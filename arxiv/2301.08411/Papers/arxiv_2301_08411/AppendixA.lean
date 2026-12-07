@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongzhichao Wan, Jieao Zhu, Linglong Dai,
    "Can Continuous Aperture MIMO Achieve Much Better Performance than Discrete MIMO?",
-   arXiv:2301.08411 (v1), https://arxiv.org/abs/2301.08411. Public domain dedication under CC0
+   arXiv:2301.08411 (v3), https://arxiv.org/abs/2301.08411. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 /-!
 # Appendix A: Extension of Lemma 2 to 2D Integral Operators
 
-This module formalizes Appendix A (Extension of Lemma 2) of Wan–Zhu–Dai (`arXiv:2301.08411v1`)
+This module formalizes Appendix A (Extension of Lemma 2) of Wan–Zhu–Dai (`arXiv:2301.08411v3`)
 under standard Lean axioms:
 
 1. **2D rectangle measure and integral operators** (`rectMeasure`, `rectKernelL2`,

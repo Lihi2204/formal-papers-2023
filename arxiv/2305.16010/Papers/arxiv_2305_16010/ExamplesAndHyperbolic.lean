@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the solution of the
    Kolmogorov-Feller equation arising in the model of biological evolution", arXiv:2305.16010
-   (v1), https://arxiv.org/abs/2305.16010v1. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2305.16010v2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Explicit `n = 1, 2` Examples, Jump-Kernel Mixtures, and Hyperbolic Reduction
 
 This module formalizes Sections 3 and 4 of Olga S. Rozanova, *"On the solution of the
-Kolmogorov-Feller equation arising in the model of biological evolution"*, `arXiv:2305.16010v1`
+Kolmogorov-Feller equation arising in the model of biological evolution"*, `arXiv:2305.16010v2`
 (`Vestnik_eng.tex`, lines 222–272), proved entirely under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -101,7 +101,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Formalization Notes
 
-Two statement discrepancies in Sections 3 and 4 of `arXiv:2305.16010v1` are documented with
+Two statement discrepancies in Sections 3 and 4 of `arXiv:2305.16010v2` are documented with
 compiling counterexamples (see `README.md#formalization-notes`):
 
 1. In Section 3 (`Vestnik_eng.tex`, line 232), `\mathcal{G}_1(t, \bar x)` omits the prefactor `k`

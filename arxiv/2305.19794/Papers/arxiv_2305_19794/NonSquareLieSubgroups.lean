@@ -36,7 +36,7 @@ import TauCeti.Geometry.Manifold.VectorField.LieBracket
 
 Formalizes Section 9.3 and the connected subgroup theory of Section 9.4 (compiled
 `DKSTP-2.tex` lines 2585–2696, including Figure `Fig. 9.1`) of Daizhan Cheng, *From DK-STP to
-Non-square General Linear Algebras and General Linear Groups*, `arXiv:2305.19794v1`, under standard
+Non-square General Linear Algebras and General Linear Groups*, `arXiv:2305.19794v2`, under standard
 Lean axioms.
 
 ## Main declarations

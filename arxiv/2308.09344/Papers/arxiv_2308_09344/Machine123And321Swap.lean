@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Bao, Giulio Cerbai, Yunseo
    Choi, Katelyn Gan, Owen Zhang, "On a conjecture on pattern-avoiding machines",
-   arXiv:2308.09344 (v1), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
+   arXiv:2308.09344 (v2), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2308_09344.Machine123And321Bounds
 # Positions of `1` and `2` and Swap Invariance in `Sort_n(123, 321)`
 
 Formalizes the `n ≥ 5` structural lemmas and `0`–`1` swap invariance of `s_{123, 321}` on
-`Sort_n(123, 321)` from Section 4 of Bao, Cerbai, Choi, Gan, and Zhang (`arXiv:2308.09344v1`)
+`Sort_n(123, 321)` from Section 4 of Bao, Cerbai, Choi, Gan, and Zhang (`arXiv:2308.09344v2`)
 under standard Lean axioms. Continues `Papers/arxiv-2308.09344/Machine123And321Bounds.lean` and is
 followed by `Papers/arxiv-2308.09344/Machine123And321Enum.lean`.
 

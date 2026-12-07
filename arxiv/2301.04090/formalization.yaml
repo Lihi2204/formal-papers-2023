@@ -29,8 +29,9 @@ sources:
     url: "https://arxiv.org/abs/2301.04090"
     source_category: "arxiv"
     arxiv: "2301.04090"
+    arxiv_version: "v5"
     submitted_date: "2023-01-01"
-    updated_date: "2023-01-01"
+    updated_date: "2024-03-29"
     venue: "arXiv:2301.04090"
     language: "en"
 

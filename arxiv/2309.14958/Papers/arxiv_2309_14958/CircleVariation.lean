@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mostafa Einollahzadeh,
    "Minimum trace norm of real symmetric and Hermitian matrices with zero diagonal",
-   arXiv:2309.14958 (v1), https://arxiv.org/abs/2309.14958v1. Original paper copyright (c) 2023
+   arXiv:2309.14958 (v2), https://arxiv.org/abs/2309.14958v2. Original paper copyright (c) 2023
    Mostafa Einollahzadeh, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Papers.arxiv_2309_14958.CircleConst
 This module formalizes the compact domain $\mathcal{X}$, rotational/order normalization,
 weight-deletion and point-merging reductions, and first-order weight and angular optimality
 conditions in Section 6 (`\label{clem2sec}`, Steps 1–3) of Mostafa Einollahzadeh, *Minimum trace
-norm of real symmetric and Hermitian matrices with zero diagonal* (`arXiv:2309.14958v1`).
+norm of real symmetric and Hermitian matrices with zero diagonal* (`arXiv:2309.14958v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ norm of real symmetric and Hermitian matrices with zero diagonal* (`arXiv:2309.1
 ## Source correspondence
 
 Formalizes Section 6 (`\label{clem2sec}`, Steps 1–3 up to equation `\label{second}`) of
-`arXiv:2309.14958v1`.
+`arXiv:2309.14958v2`.
 
 ## Formalization Notes
 

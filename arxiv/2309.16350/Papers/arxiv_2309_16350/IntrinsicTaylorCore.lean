@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,12 +24,12 @@ import Mathlib.Analysis.Calculus.Taylor
 Derivative-existence predicates (`PartialXExists`, `PartialVExists`, `IterYExists`,
 `MixedDerivExists`, `SpatialPart1`), asymmetric 2D Schwarz symmetry (`clairaut_2d_zero`),
 joint phase-space continuity of every $u \in C^\alpha$ (`continuous_of_inIntrinsicHolder`), and
-spatial $C^m$ regularity and Taylor expansion (`abs_sub_taylorX_le`) from `arXiv:2309.16350v1`
+spatial $C^m$ regularity and Taylor expansion (`abs_sub_taylorX_le`) from `arXiv:2309.16350v2`
 under standard Lean axioms.
 
 ## Source correspondence
 
-* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v1`):
+* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v2`):
   - Section 2.2, Theorem `th:main`: `PartialXExists`, `PartialVExists`, `IterYExists`,
     `MixedDerivExists`.
   - Section 4.1 (`Step I`): `continuous_of_inIntrinsicHolder`, `XiDeriv_partialX_eq_update`,
@@ -48,7 +48,9 @@ variable {d : ℕ}
 
 /-! ### 1. Derivative Existence Predicates along Folds and Flows -/
 
-private def FoldDiffExists
+/-- Inductive predicate asserting existence of all intermediate directional derivatives along the
+coordinate list `l` for multi-index `idx`. -/
+def FoldDiffExists
     (Diff : Fin d → (PhaseSpace d → ℝ) → PhaseSpace d → Prop)
     (Deriv : Fin d → (PhaseSpace d → ℝ) → PhaseSpace d → ℝ)
     (idx : Fin d → ℕ) : List (Fin d) → (PhaseSpace d → ℝ) → Prop
@@ -58,13 +60,38 @@ private def FoldDiffExists
         ∀ r < idx i, ∀ z,
           Diff i ((Deriv i)^[r] (l.foldr (fun j f ↦ (Deriv j)^[idx j] f) u)) z
 
+theorem foldDiffExists_iff_nil
+    (Diff : Fin d → (PhaseSpace d → ℝ) → PhaseSpace d → Prop)
+    (Deriv : Fin d → (PhaseSpace d → ℝ) → PhaseSpace d → ℝ)
+    (idx : Fin d → ℕ) (u : PhaseSpace d → ℝ) :
+    FoldDiffExists Diff Deriv idx [] u ↔ True := by
+  rw [FoldDiffExists]
+
+theorem foldDiffExists_iff_cons
+    (Diff : Fin d → (PhaseSpace d → ℝ) → PhaseSpace d → Prop)
+    (Deriv : Fin d → (PhaseSpace d → ℝ) → PhaseSpace d → ℝ)
+    (idx : Fin d → ℕ) (i : Fin d) (l : List (Fin d)) (u : PhaseSpace d → ℝ) :
+    FoldDiffExists Diff Deriv idx (i :: l) u ↔
+      FoldDiffExists Diff Deriv idx l u ∧
+        ∀ r < idx i, ∀ z,
+          Diff i ((Deriv i)^[r] (l.foldr (fun j f ↦ (Deriv j)^[idx j] f) u)) z := by
+  rw [FoldDiffExists]
+
 /-- Existence of all intermediate coordinate spatial derivatives along `partialX γ u`. -/
 def PartialXExists (γ : Fin d → ℕ) (u : PhaseSpace d → ℝ) : Prop :=
   FoldDiffExists XiDifferentiableAt XiDeriv γ (List.finRange d) u
 
+theorem partialXExists_def (γ : Fin d → ℕ) (u : PhaseSpace d → ℝ) :
+    PartialXExists γ u = FoldDiffExists XiDifferentiableAt XiDeriv γ (List.finRange d) u := by
+  rfl
+
 /-- Existence of all intermediate coordinate velocity derivatives along `partialV β u`. -/
 def PartialVExists (β : Fin d → ℕ) (u : PhaseSpace d → ℝ) : Prop :=
   FoldDiffExists ZiDifferentiableAt ZiDeriv β (List.finRange d) u
+
+theorem partialVExists_def (β : Fin d → ℕ) (u : PhaseSpace d → ℝ) :
+    PartialVExists β u = FoldDiffExists ZiDifferentiableAt ZiDeriv β (List.finRange d) u := by
+  rfl
 
 /-- Existence of all intermediate kinetic drift derivatives along `iterYDeriv k u`. -/
 def IterYExists (k : ℕ) (u : PhaseSpace d → ℝ) : Prop :=

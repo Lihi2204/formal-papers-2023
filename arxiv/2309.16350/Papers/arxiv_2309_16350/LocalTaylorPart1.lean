@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,16 +20,17 @@ import Mathlib.Topology.Compactness.Compact
 
 Proof of the local intrinsic Taylor bound under `LocalPart1Qual` on compact thickenings
 (`localTaylor_of_step_compact`, `localTaylor_of_part1_compact`,
-`localTaylor_galilean_of_part1_compact`) and open neighborhoods `U, Ω₀` around any basepoint
-`ζ₀ ∈ Ω` (`localTaylor_of_part1_nbhd`, `localTaylor_galilean_of_part1_nbhd`) for Section 5 of
-`arXiv:2309.16350v1` under standard Lean axioms.
+`localTaylor_homogeneous_of_part1_compact`, `localTaylor_galilean_of_part1_compact`) and open
+neighborhoods `U, Ω₀` around any basepoint `ζ₀ ∈ Ω` (`localTaylor_of_part1_nbhd`,
+`localTaylor_homogeneous_of_part1_nbhd`, `localTaylor_galilean_of_part1_nbhd`) for Section 5 of
+`arXiv:2309.16350v2` under standard Lean axioms.
 
 ## Source correspondence
 
-* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v1`):
+* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v2`):
   - Section 5, Theorem `th:main_loc` (Taylor formula, Steps I–II):
     `localTaylor_of_part1_compact`, `localTaylor_of_part1_nbhd`,
-    `localTaylor_galilean_of_part1_nbhd`.
+    `localTaylor_homogeneous_of_part1_nbhd`, `localTaylor_galilean_of_part1_nbhd`.
 -/
 
 public section
@@ -780,6 +781,177 @@ theorem localTaylor_galilean_of_part1_nbhd
     hK₂, hK₂ne, hK₂Ω, hth_cap, hth₁, hU_fn⟩ := exists_domain_chain_nbhd hΩ hζ₀ hθ
   obtain ⟨δ_q, hδq, c, hc, hbd⟩ := localTaylor_galilean_of_part1_compact hΩ hK₁ hK₁ne
     hK₂ hK₂ne hK₂Ω (by positivity) hth_cap (by positivity) hth₁ hθ hα
+    (hX_step (closure Ω₀) hK₂ hK₂ne hK₂Ω)
+  obtain ⟨U, hU_open, hU_conn, hζ₀U, hUΩ₀, hUK, hU_qd⟩ := hU_fn δ_q hδq
+  exact ⟨U, Ω₀, hU_open, hΩ₀_open, hU_conn, hΩ₀_conn, hζ₀U, hUΩ₀, hK₂, hK₂Ω, c, hc,
+    fun {_} hu hu_part z₀ hz₀ z hz ↦ hbd hu hu_part z₀ (hUK hz₀) z (hUK hz) (hU_qd z₀ hz₀ z hz)⟩
+
+/-! ### 3. Homogeneous ($B_{11} = B_{21} = B_{22} = 0$, Arbitrary Invertible $B_{12}$) Estimates -/
+
+private lemma foldr_XBi_homogeneous_seminorm_le_on {B : BlockDrift d}
+    {Ω : Set (KolmogorovGroup B.toCLM)} {θ α C_step : ℝ} (h1θ : 0 < 1 + θ) (hC1 : 1 ≤ C_step)
+    (hstep : ∀ {f : KolmogorovGroup B.toCLM → ℝ} {δ : ℝ}, 1 + θ < δ → δ ≤ α →
+      InLocalIntrinsicHolder B Ω θ δ f →
+        (∀ i : Fin d, InLocalIntrinsicHolder B Ω θ (δ - (1 + θ)) (XBiDeriv B i f)) ∧
+        (∀ i : Fin d, ∀ K, IsCompact K → K.Nonempty → K ⊆ Ω →
+          localIntrinsicHolderSeminorm B Ω K θ (δ - (1 + θ)) (XBiDeriv B i f) ≤
+            C_step * localIntrinsicHolderSeminorm B Ω K θ δ f))
+    {u : KolmogorovGroup B.toCLM → ℝ} (hu : InLocalIntrinsicHolder B Ω θ α u) (idx : Fin d → ℕ) :
+    ∀ l : List (Fin d), l.Nodup → (1 + θ) * (∑ j ∈ l.toFinset, (idx j : ℝ)) < α →
+      InLocalIntrinsicHolder B Ω θ (α - (1 + θ) * (∑ j ∈ l.toFinset, (idx j : ℝ)))
+          (l.foldr (fun j f ↦ (XBiDeriv B j)^[idx j] f) u) ∧
+        ∀ K, IsCompact K → K.Nonempty → K ⊆ Ω →
+          localIntrinsicHolderSeminorm B Ω K θ (α - (1 + θ) * (∑ j ∈ l.toFinset, (idx j : ℝ)))
+            (l.foldr (fun j f ↦ (XBiDeriv B j)^[idx j] f) u) ≤
+            C_step ^ (∑ j ∈ l.toFinset, idx j) * localIntrinsicHolderSeminorm B Ω K θ α u := by
+  intro l; induction l with
+  | nil =>
+    intro _ _
+    simp only [List.toFinset_nil, Finset.sum_empty, mul_zero, sub_zero,
+      pow_zero, one_mul, List.foldr_nil]
+    exact ⟨hu, fun _ _ _ _ ↦ le_rfl⟩
+  | cons i l ih =>
+    intro hnd hlt; rw [List.nodup_cons] at hnd
+    have hsum_eq : ∑ j ∈ (i :: l).toFinset, (idx j : ℝ) =
+        (idx i : ℝ) + ∑ j ∈ l.toFinset, (idx j : ℝ) := by
+      rw [List.toFinset_cons, Finset.sum_insert (List.mem_toFinset.not.mpr hnd.1)]
+    have hsum_nat : ∑ j ∈ (i :: l).toFinset, idx j = idx i + ∑ j ∈ l.toFinset, idx j := by
+      rw [List.toFinset_cons, Finset.sum_insert (List.mem_toFinset.not.mpr hnd.1)]
+    have hlt' : (1 + θ) * (∑ j ∈ l.toFinset, (idx j : ℝ)) < α := by
+      have : 0 ≤ (1 + θ) * (idx i : ℝ) := by positivity
+      rw [hsum_eq, mul_add] at hlt; linarith
+    obtain ⟨hreg0, hsem0⟩ := ih hnd.2 hlt'
+    let f₀ := l.foldr (fun j f ↦ (XBiDeriv B j)^[idx j] f) u
+    let δ₀ := α - (1 + θ) * (∑ j ∈ l.toFinset, (idx j : ℝ))
+    have hC0 : 0 ≤ C_step := zero_le_one.trans hC1
+    have hstep_i : ∀ r : ℕ, r ≤ idx i →
+        InLocalIntrinsicHolder B Ω θ (δ₀ - (1 + θ) * (r : ℝ)) ((XBiDeriv B i)^[r] f₀) ∧
+        ∀ K, IsCompact K → K.Nonempty → K ⊆ Ω →
+          localIntrinsicHolderSeminorm B Ω K θ (δ₀ - (1 + θ) * (r : ℝ)) ((XBiDeriv B i)^[r] f₀) ≤
+            C_step ^ (r + ∑ j ∈ l.toFinset, idx j) *
+              localIntrinsicHolderSeminorm B Ω K θ α u := by
+      intro r; induction r with
+      | zero => intro _; simpa [δ₀, f₀] using ⟨hreg0, hsem0⟩
+      | succ r ihr =>
+        intro hr; obtain ⟨hreg_r, hsem_r⟩ := ihr (Nat.le_of_succ_le hr)
+        have hgt : 1 + θ < δ₀ - (1 + θ) * (r : ℝ) := by
+          have hr1 : ((r : ℝ) + 1) ≤ (idx i : ℝ) := by exact_mod_cast hr
+          rw [hsum_eq, mul_add] at hlt; dsimp [δ₀]; nlinarith
+        have hle_α : δ₀ - (1 + θ) * (r : ℝ) ≤ α := by
+          have : 0 ≤ (1 + θ) * (∑ j ∈ l.toFinset, (idx j : ℝ)) :=
+            mul_nonneg h1θ.le (Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _)
+          have : 0 ≤ (1 + θ) * (r : ℝ) := by positivity
+          dsimp [δ₀]; linarith
+        obtain ⟨hreg_n, hstep_n⟩ := hstep hgt hle_α hreg_r
+        have heq_sub : δ₀ - (1 + θ) * (r : ℝ) - (1 + θ) = δ₀ - (1 + θ) * ((r + 1 : ℕ) : ℝ) := by
+          push_cast; ring
+        rw [Function.iterate_succ_apply', ← heq_sub]
+        refine ⟨hreg_n i, fun K hK hKne hKΩ ↦ ?_⟩
+        have hsingle := hstep_n i K hK hKne hKΩ
+        have hrpow : C_step ^ (r + 1 + ∑ j ∈ l.toFinset, idx j) =
+            C_step * C_step ^ (r + ∑ j ∈ l.toFinset, idx j) := by
+          rw [show r + 1 + ∑ j ∈ l.toFinset, idx j = (r + ∑ j ∈ l.toFinset, idx j) + 1 by ring,
+            pow_succ']
+        rw [hrpow, mul_assoc]
+        exact hsingle.trans (mul_le_mul_of_nonneg_left (hsem_r K hK hKne hKΩ) hC0)
+    obtain ⟨hreg_f, hsem_f⟩ := hstep_i (idx i) le_rfl
+    have heq_tot :
+        δ₀ - (1 + θ) * (idx i : ℝ) = α - (1 + θ) * (∑ j ∈ (i :: l).toFinset, (idx j : ℝ)) := by
+      rw [hsum_eq]; dsimp [δ₀]; ring
+    rw [List.foldr_cons, ← heq_tot, hsum_nat]; exact ⟨hreg_f, hsem_f⟩
+
+/-- Homogeneous spatial seminorm bound `‖∂_x^γ u‖_{C^{α - (1 + ϑ)|γ|}(K)} ≤ C_step ^ |γ|
+‖u‖_{C^α(K)}` on compact nonempty `K ⊆ Ω` from a single-step homogeneous spatial estimate. -/
+theorem partialXB_homogeneous_seminorm_le_of_step_on {B : BlockDrift d}
+    {Ω : Set (KolmogorovGroup B.toCLM)} {θ α C_step : ℝ} (hθ : 0 < θ) (hC1 : 1 ≤ C_step)
+    (hstep : ∀ {f : KolmogorovGroup B.toCLM → ℝ} {δ : ℝ}, 1 + θ < δ → δ ≤ α →
+      InLocalIntrinsicHolder B Ω θ δ f →
+        (∀ i : Fin d, InLocalIntrinsicHolder B Ω θ (δ - (1 + θ)) (XBiDeriv B i f)) ∧
+        (∀ i : Fin d, ∀ K, IsCompact K → K.Nonempty → K ⊆ Ω →
+          localIntrinsicHolderSeminorm B Ω K θ (δ - (1 + θ)) (XBiDeriv B i f) ≤
+            C_step * localIntrinsicHolderSeminorm B Ω K θ δ f))
+    {u : KolmogorovGroup B.toCLM → ℝ} (hu : InLocalIntrinsicHolder B Ω θ α u)
+    {γ : Fin d → ℕ} (hγ : (1 + θ) * (multiNorm γ : ℝ) < α) :
+    ∀ K, IsCompact K → K.Nonempty → K ⊆ Ω →
+      localIntrinsicHolderSeminorm B Ω K θ (α - (1 + θ) * (multiNorm γ : ℝ)) (partialXB B γ u) ≤
+        C_step ^ (multiNorm γ) * localIntrinsicHolderSeminorm B Ω K θ α u := by
+  have hmain := foldr_XBi_homogeneous_seminorm_le_on (by linarith : 0 < 1 + θ) hC1 hstep hu γ
+    (List.finRange d) (List.nodup_finRange d)
+    (by simpa [multiNorm_apply, List.toFinset_finRange] using hγ)
+  have hpx : partialXB B γ u =
+      (List.finRange d).foldr (fun i f ↦ (XBiDeriv B i)^[γ i] f) u :=
+    funext fun z ↦ partialXB_apply B γ u z
+  have hnorm_sum : (multiNorm γ : ℝ) = ∑ j ∈ (List.finRange d).toFinset, (γ j : ℝ) := by
+    simp [multiNorm_apply, List.toFinset_finRange]
+  have hnorm_nat : multiNorm γ = ∑ j ∈ (List.finRange d).toFinset, γ j := by
+    simp [multiNorm_apply, List.toFinset_finRange]
+  rw [hpx, hnorm_sum, hnorm_nat]; exact hmain.2
+
+/-- Homogeneous compact-thickening local Taylor estimate for arbitrary invertible $B_{12}$ with
+$B_{11} = B_{21} = B_{22} = 0$ under `LocalPart1Qual`, using only the homogeneous seminorm
+`localIntrinsicHolderSeminorm`. -/
+theorem localTaylor_homogeneous_of_part1_compact {B : BlockDrift d}
+    (hB : B.NonDegenerate) (h11 : B.B₁₁ = 0) (h21 : B.B₂₁ = 0) (h22 : B.B₂₂ = 0)
+    {Ω K_cap K₁ K₂ : Set (KolmogorovGroup B.toCLM)} {ρ ρ₁ θ α : ℝ}
+    (hΩ : IsOpen Ω)
+    (hK₁ : IsCompact K₁) (hK₁ne : K₁.Nonempty) (hK₂ : IsCompact K₂) (hK₂ne : K₂.Nonempty)
+    (hK₂Ω : K₂ ⊆ Ω) (hρ : 0 < ρ)
+    (hthick_cap : ∀ z ∈ K_cap, ∀ q : KolmogorovGroup B.toCLM,
+      dist (z.t, z.ξ) (q.t, q.ξ) ≤ ρ → q ∈ K₁)
+    (hρ₁ : 0 < ρ₁)
+    (hthick₁ : ∀ z ∈ K₁, ∀ q : KolmogorovGroup B.toCLM,
+      dist (z.t, z.ξ) (q.t, q.ξ) ≤ ρ₁ → q ∈ K₂)
+    (hθ : 0 < θ) (hα : 0 < α)
+    (hX_step : ∀ γ : Fin d → ℕ, (1 + θ) * (multiNorm γ : ℝ) < α →
+      ∃ C_γ ≥ (0 : ℝ), ∀ {u : KolmogorovGroup B.toCLM → ℝ},
+        InLocalIntrinsicHolder B Ω θ α u →
+        localIntrinsicHolderSeminorm B Ω K₂ θ (α - (1 + θ) * (multiNorm γ : ℝ)) (partialXB B γ u) ≤
+          C_γ * localIntrinsicHolderSeminorm B Ω K₂ θ α u) :
+    ∃ δ_q > 0, ∃ c > 0, ∀ {u : KolmogorovGroup B.toCLM → ℝ},
+      InLocalIntrinsicHolder B Ω θ α u →
+      LocalPart1Qual B Ω θ α u →
+      ∀ z₀ ∈ K_cap, ∀ z ∈ K_cap, quasiDistB θ B z z₀ ≤ δ_q →
+        |u z - intrinsicTaylorPolyB B θ α u z₀ z| ≤
+          c * localIntrinsicHolderSeminorm B Ω K₂ θ α u * quasiDistB θ B z z₀ ^ α := by
+  obtain ⟨_, hγ0, hγ1θ, _⟩ := ceil_decomp_loc hα (by linarith : 0 < 1 + θ)
+  obtain ⟨δ_x, hδ_x, C_x, hC_x, hx_loc⟩ :=
+    local_holder_x_homogeneous_of_le_one_add_theta_on_thickening hB h11 h21 h22 hΩ hK₁ hK₁ne
+      hK₂ hK₂ne hK₂Ω hρ₁ hthick₁ hθ hγ0 hγ1θ
+  refine localTaylor_of_step_compact hB hΩ hK₂ hK₂ne hK₂Ω hρ
+    hthick_cap hρ₁ hthick₁ hθ hα
+    (fun a f ↦ localIntrinsicHolderSeminorm B Ω K₂ θ a f)
+    (fun a f ↦ localIntrinsicHolderSeminorm_nonneg _ _ _ _ _ _) (fun _ _ ↦ le_rfl)
+    hX_step
+    ⟨δ_x, hδ_x, C_x, hC_x, fun {f} hf z hz h hh ↦ ?_⟩
+  exact (show θ + 1 = 1 + θ from add_comm θ 1) ▸ hx_loc hf z hz h hh
+
+/-- Homogeneous open-neighborhood local Taylor estimate for arbitrary invertible $B_{12}$ with
+$B_{11} = B_{21} = B_{22} = 0$ under `LocalPart1Qual`, using only the homogeneous seminorm
+`localIntrinsicHolderSeminorm` on `closure Ω₀`. -/
+theorem localTaylor_homogeneous_of_part1_nbhd {B : BlockDrift d}
+    (hB : B.NonDegenerate) (h11 : B.B₁₁ = 0) (h21 : B.B₂₁ = 0) (h22 : B.B₂₂ = 0)
+    {Ω : Set (KolmogorovGroup B.toCLM)} (hΩ : IsOpen Ω)
+    (ζ₀ : KolmogorovGroup B.toCLM) (hζ₀ : ζ₀ ∈ Ω) {θ α : ℝ} (hθ : 0 < θ) (hα : 0 < α)
+    (hX_step : ∀ (K : Set (KolmogorovGroup B.toCLM)),
+      IsCompact K → K.Nonempty → K ⊆ Ω →
+      ∀ γ : Fin d → ℕ, (1 + θ) * (multiNorm γ : ℝ) < α →
+      ∃ C_γ ≥ (0 : ℝ), ∀ {u : KolmogorovGroup B.toCLM → ℝ},
+        InLocalIntrinsicHolder B Ω θ α u →
+        localIntrinsicHolderSeminorm B Ω K θ (α - (1 + θ) * (multiNorm γ : ℝ)) (partialXB B γ u) ≤
+          C_γ * localIntrinsicHolderSeminorm B Ω K θ α u) :
+    ∃ (U Ω₀ : Set (KolmogorovGroup B.toCLM)),
+      IsOpen U ∧ IsOpen Ω₀ ∧ IsConnected U ∧ IsConnected Ω₀ ∧
+      ζ₀ ∈ U ∧ closure U ⊆ Ω₀ ∧ IsCompact (closure Ω₀) ∧ closure Ω₀ ⊆ Ω ∧
+      ∃ c > 0, ∀ {u : KolmogorovGroup B.toCLM → ℝ},
+        InLocalIntrinsicHolder B Ω θ α u → LocalPart1Qual B Ω θ α u →
+        ∀ z₀ ∈ U, ∀ z ∈ U,
+          |u z - intrinsicTaylorPolyB B θ α u z₀ z| ≤
+            c * localIntrinsicHolderSeminorm B Ω (closure Ω₀) θ α u *
+              quasiDistB θ B z z₀ ^ α := by
+  obtain ⟨R₀, K_cap, K₁, Ω₀, hR₀, hK₁, hK₁ne, hΩ₀_open, hΩ₀_conn,
+    hK₂, hK₂ne, hK₂Ω, hth_cap, hth₁, hU_fn⟩ := exists_domain_chain_nbhd hΩ hζ₀ hθ
+  obtain ⟨δ_q, hδq, c, hc, hbd⟩ := localTaylor_homogeneous_of_part1_compact hB h11 h21 h22 hΩ
+    hK₁ hK₁ne hK₂ hK₂ne hK₂Ω (by positivity) hth_cap (by positivity) hth₁ hθ hα
     (hX_step (closure Ω₀) hK₂ hK₂ne hK₂Ω)
   obtain ⟨U, hU_open, hU_conn, hζ₀U, hUΩ₀, hUK, hU_qd⟩ := hU_fn δ_q hδq
   exact ⟨U, Ω₀, hU_open, hΩ₀_open, hU_conn, hΩ₀_conn, hζ₀U, hUΩ₀, hK₂, hK₂Ω, c, hc,

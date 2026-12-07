@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Oshin, Hassan Almubarak, Evangelos A.
-   Theodorou, "Differentiable Robust Model Predictive Control", arXiv:2308.08426v2,
-   https://arxiv.org/abs/2308.08426v2. Original paper copyright (c) 2023 the author(s), licensed
+   Theodorou, "Differentiable Robust Model Predictive Control", arXiv:2308.08426v3,
+   https://arxiv.org/abs/2308.08426v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Calculus.Gradient
 Formalization of Pontryagin Differentiable Programming (PDP), the backward-forward DOC Riccati
 algorithm, Diff-MPC Gauss-Newton equivalence, and control constraints from Section 3 and
 Appendices C, E, F, G of Oshin,
-Almubarak, and Theodorou (`arXiv:2308.08426v2`), verified under standard Lean axioms:
+Almubarak, and Theodorou (`arXiv:2308.08426v3`), verified under standard Lean axioms:
 
 1. **Pontryagin Differentiable Programming (Corollary 4)**: operator-level PDP characterization
    `IsDifferentiablePontryaginSolution`, equivalence with `L_{zz} ∘ J = -L_{zθ}`
@@ -108,7 +108,7 @@ Almubarak, and Theodorou (`arXiv:2308.08426v2`), verified under standard Lean ax
 
 ## Formalization Notes
 
-In `arXiv:2308.08426v2`, `supplementary/7_control_constraints.tex`: box limits
+In `arXiv:2308.08426v3`, `supplementary/7_control_constraints.tex`: box limits
 $\underline{u} \le u_k \le \overline{u}$ are printed as $G u_k - \mu \le 0$ with $G = [-I; I]$ and
 $\mu = [\underline{u}; -\overline{u}]$, which is empty whenever $\underline{u} < \overline{u}$
 (`counterexample_box_control_linear_inequality_sign`); repairing $\mu$ to

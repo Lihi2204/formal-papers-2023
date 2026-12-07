@@ -1,6 +1,8 @@
 # Chromatic Numbers of Cayley Graphs of Abelian Groups: A Matrix Method
 
-Lean 4 formalization of Jonathan Cervantes and Mike Krebs, *Chromatic numbers of Cayley graphs of abelian groups: A matrix method* (`arXiv:2303.06262`, compiled source `main.tex`, `arXiv:2303.06262v1`). All definitions, constructions, lemmas, theorems, examples, and proofs are formalized completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jonathan Cervantes and Mike Krebs, *Chromatic numbers of Cayley graphs of abelian groups: A matrix method* (`arXiv:2303.06262`, compiled source `main.tex`, `arXiv:2303.06262v2`). All definitions, constructions, lemmas, theorems, examples, and proofs are formalized completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Source & Attribution
 
@@ -50,7 +52,7 @@ lake exe axioms --module Papers.arxiv_2303_06262
 
 ## Formalization Notes
 
-This section records two minor statement discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2303.06262v1`) during formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with their formalized counterexamples and sharp repairs.
+This section records two minor statement discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2303.06262v2`) during formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with their formalized counterexamples and sharp repairs.
 
 ---
 

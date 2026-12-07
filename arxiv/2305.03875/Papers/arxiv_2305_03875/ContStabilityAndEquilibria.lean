@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Pickard, Can Chen, Cooper Stansbury,
    Amit Surana, Anthony M. Bloch, Indika Rajapakse, "Kronecker Product of Tensors and
-   Hypergraphs: Structure and Dynamics", arXiv:2305.03875v2, https://arxiv.org/abs/2305.03875,
+   Hypergraphs: Structure and Dynamics", arXiv:2305.03875v4, https://arxiv.org/abs/2305.03875,
    DOI: https://doi.org/10.1137/23m1592547. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 Formalization of Property 3.1 (`main.tex`, lines 659–670,
 `\label{property: C stability}`, Section 3.1.2) and the linear (`k = 2`) hypergraph reduction
 (`main.tex:685`) from Pickard, Chen, Stansbury, Surana, Bloch, and Rajapakse, *Kronecker Product
-of Tensors and Hypergraphs: Structure and Dynamics* (`arXiv:2305.03875v2`), under standard Lean
+of Tensors and Hypergraphs: Structure and Dynamics* (`arXiv:2305.03875v4`), under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

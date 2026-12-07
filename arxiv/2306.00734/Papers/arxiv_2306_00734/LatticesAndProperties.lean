@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron J. Gutknecht, Abdullah Makkeh,
    Michael Wibral, "From Babel to Boole: The Logical Organization of Information
-   Decompositions", arXiv:2306.00734 (v1), https://arxiv.org/abs/2306.00734v1. Original paper
+   Decompositions", arXiv:2306.00734 (v2), https://arxiv.org/abs/2306.00734v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 5 (`sec:babel_to_boole:lattices_axioms`, lines 373–453, Equations 40–50
 and unnumbered inclusion-exclusion align at lines 443–448) of Gutknecht, Makkeh, and Wibral
-(`arXiv:2306.00734v1`) under standard Lean axioms:
+(`arXiv:2306.00734v2`) under standard Lean axioms:
 
 1. **Redundancy partner `I̲_∩`** (Eqs. 40–41): `underlineRedundancyDomainEquiv`, upwards Möbius
    inversion on `(𝒮, ⪰')`, symmetry, subset invariance, and boundary `I̲_∩([n]\{iⱼ}) = I(s : T)`.

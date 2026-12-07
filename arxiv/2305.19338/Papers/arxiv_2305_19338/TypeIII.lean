@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 This module proves positivity of `typeIIIFHalf k m x` on `[0, 1 / 2]` and deduces positivity of
 `F_{k,m}` on all Type III two-point measures `((1 - φ) / (1 - x)) δ_x + ((φ - x) / (1 - x)) δ_1`
 for `k ≥ 5`, `1 ≤ m ≤ √k`, `0 < φ < 1 / 2`, and `0 ≤ x ≤ φ` under standard Lean axioms
-(`arXiv:2305.19338v1`, Section 6, lines 818–820).
+(`arXiv:2305.19338v2`, Section 6, lines 818–820).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ for `k ≥ 5`, `1 ≤ m ≤ √k`, `0 < φ < 1 / 2`, and `0 ≤ x ≤ φ` under 
 
 ## Source correspondence
 
-* Section 6 (`arXiv:2305.19338v1`, lines 818–820, 879–940): positivity at `φ = 1 / 2` and
+* Section 6 (`arXiv:2305.19338v2`, lines 818–820, 879–940): positivity at `φ = 1 / 2` and
   deduction for `0 < φ < 1 / 2` via concavity in `q`.
 
 ## Formalization Notes
@@ -752,7 +752,7 @@ theorem typeIIIFHalf_pos {k m : ℕ} (hk : 5 ≤ k) (hm1 : 1 ≤ m)
 
 /-- Positivity of `F_{k,m}` on Type III two-point measures
 `((1 - φ) / (1 - x)) δ_x + ((φ - x) / (1 - x)) δ_1` for `k ≥ 5`, `1 ≤ m ≤ √k`,
-`0 < φ < 1 / 2`, and `0 ≤ x ≤ φ` (`arXiv:2305.19338v1`, Section 6, lines 818–820). -/
+`0 < φ < 1 / 2`, and `0 ≤ x ≤ φ` (`arXiv:2305.19338v2`, Section 6, lines 818–820). -/
 theorem F_km_typeIII_pos {k m : ℕ} (hk : 5 ≤ k) (hm1 : 1 ≤ m)
     (hm2 : (m : ℝ) ≤ Real.sqrt k) {φ x : ℝ} (hφ0 : 0 < φ) (hφ1 : φ < 1 / 2)
     (hx0 : 0 ≤ x) (hxφ : x ≤ φ) :

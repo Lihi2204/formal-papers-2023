@@ -39,7 +39,7 @@ This module formalizes under standard Lean axioms the Dennis–Moré characteriz
 admissibility of the unit step size, superlinear local convergence rate, regularization-multiplier
 corollaries (Section 4 and Section 4.1), and concrete two-variable, two-objective benchmark
 instantiations from L. F. Prudente and D. R. Souza, *Global convergence of a BFGS-type algorithm
-for nonconvex multiobjective optimization problems* (`arXiv:2307.08429v1`).
+for nonconvex multiobjective optimization problems* (`arXiv:2307.08429v2`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ All declarations in this module live in `namespace Papers.arxiv_2307_08429`:
 
 ## Source correspondence
 
-Anchored to `BFGS-Global.tex` (`arXiv:2307.08429v1`):
+Anchored to `BFGS-Global.tex` (`arXiv:2307.08429v2`):
 
 - `\eqref{palmas}`, `\eqref{aracaju}`:
   `tendsto_sq_mbfgsCosBetaTilde_one`, `tendsto_mbfgsQTilde_one`,

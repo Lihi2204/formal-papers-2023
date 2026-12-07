@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,12 +15,12 @@ public import Papers.arxiv_2305_18155.CriticalAsymptoticsInversion
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
-# Critical-Temperature Pointwise & Laplace Asymptotics (`arXiv:2305.18155v1`, Eq. (A.12))
+# Critical-Temperature Pointwise & Laplace Asymptotics (`arXiv:2305.18155v2`, Eq. (A.12))
 
 Formalization of the sub-upper-critical ($2 < d < 4$, $-1 < \alpha < 0$) critical-temperature
 ($T = T_c(d)$) Laplace and pointwise long-time asymptotics from Appendix Part 6 (`eq. (A.12)`)
 of Henkel and Stoimenov, *Dynamical symmetries in the non-equilibrium dynamics of the directed
-spherical model* (`arXiv:2305.18155v1`, *Nucl. Phys. B* **997**, 116379 (2023)):
+spherical model* (`arXiv:2305.18155v2`, *Nucl. Phys. B* **997**, 116379 (2023)):
 
 - `tendsto_laplace_volterra_tc_low`, `tendsto_laplace_volterra_tc_mid`: small-`p` real Laplace
   asymptotics of `IsVolterraSol d α (criticalTemp d) g`.

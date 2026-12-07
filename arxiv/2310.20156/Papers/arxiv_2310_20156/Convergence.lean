@@ -61,8 +61,8 @@ $f(x, y) = \langle K x, y \rangle + g(x) - h(y)$ in both the linear-norm (`‖K�
 
 ## Source correspondence
 
-Formalizes Section 3 (`\section{Linear Convergence of Iteration Points}`) of
-`ccspp_proximity_stronglyconvex.tex` (`arXiv:2310.20156v1`):
+Formalizes Section 3 ("Linear Convergence of Iteration Points",
+`ccspp_proximity_stronglyconvex.tex:1677-2464`, `arXiv:2310.20156v1`):
 
 - `Lemma 3.1`: `weightedStepLyapunov_le_of_step`.
 - `Proposition 3.1`: `apmm_step_lyapunov_norm`,
@@ -81,25 +81,36 @@ Formalizes Section 3 (`\section{Linear Convergence of Iteration Points}`) of
 
 ## Formalization Notes
 
-Three statement discrepancies in Section 3 of `arXiv:2310.20156v1` are repaired here (with
-compiling counterexamples in `Papers/arxiv_2310_20156/Errata.lean`):
+Three statement discrepancies and two domain/parameter adjustments in Section 3 of
+`arXiv:2310.20156v1` are recorded here (with compiling counterexamples in
+`Papers/arxiv_2310_20156/Errata.lean`):
 
-1. **Wrong iterate index in `Lemma 3.1` (`\label{eq:lemma:ksum}`, line 1693) and
-   `Proposition 3.2(i)` (`\label{prop:inequalityx*y*:k}`, line 1878)**: the compiled statements
+1. **Wrong iterate index in `Lemma 3.1` (Eq. (3.1), `ccspp_proximity_stronglyconvex.tex:1693`)
+   and `Proposition 3.2(i)` (`ccspp_proximity_stronglyconvex.tex:1878`)**: the compiled statements
    write `- (ξ / (2 * τ_{k-1})) * ‖x^k - x^{k+1}‖ ^ 2` instead of
    `- (ξ / (2 * τ_{k-1})) * ‖x^k - x^{k-1}‖ ^ 2` (matching the proofs on lines 1720 and 1945 and
    `Proposition 3.1(i)` on line 1787).
-2. **Missing exponent `2` on the left-hand norms (`Theorems 3.1 & 3.2`, `Corollaries 3.1 & 3.2`)**:
-   the compiled inequalities omit the square on `‖x^{k+1} - x^*‖ ^ 2` and `‖y^{k+1} - y^*‖ ^ 2`.
-   We formalize the exact squared-norm bounds, the square-root norm bounds, and strong convergence
-   `Tendsto`.
-3. **Inverted dual denominator (`Theorems 3.1 & 3.2`, `Corollaries 3.1 & 3.2`)**: dividing
+2. **Missing exponent `2` on the left-hand norms (`Theorems 3.1–3.2`, `Corollaries 3.1–3.2`,
+   `ccspp_proximity_stronglyconvex.tex:1997-2005,2110-2118,2251-2258,2385-2392`)**: the compiled
+   inequalities omit the square on `‖x^{k+1} - x^*‖ ^ 2` and `‖y^{k+1} - y^*‖ ^ 2`. We formalize
+   the exact squared-norm bounds, the square-root norm bounds, and strong convergence `Tendsto`.
+3. **Inverted dual denominator (`Theorems 3.1–3.2`, `Corollaries 3.1–3.2`,
+   `ccspp_proximity_stronglyconvex.tex:2002-2003,2115-2116,2256,2390`)**: dividing
    `(1 / sup σ_i - ξ * η₄ * ‖K‖ ^ 2) * ‖y^{k+1} - y^*‖ ^ 2 ≤ ξ ^ (k + 1) * D₀` by
    `1 / sup σ_i - ξ * η₄ * ‖K‖ ^ 2 > 0` places `(1 / sup σ_i - ξ * η₄ * ‖K‖ ^ 2)⁻¹` in the
    denominator rather than the numerator.
+4. **Real `ciSup` finiteness guards (`Theorems 3.1–3.2`)**: `apmm_iterates_linear_conv_*`,
+   `apmm_iterates_norm_linear_conv_*`, and `apmm_iterates_tendsto_*` add explicit `BddAbove`
+   hypotheses for `τ`, `σ`, `(ξ - α_k) ^ 2`, and `β_k ^ 2` (implicitly finite in the source, since
+   Mathlib's real `ciSup` totalizes unbounded ranges to `0`).
+5. **Strengthened hypotheses (`Theorems 3.1–3.2`, `Corollaries 3.1–3.2`)**: the finite-horizon
+   iterate bounds in `Theorems 3.1–3.2` omit redundant `ξ < 1` (retained in
+   `apmm_iterates_tendsto_*`) and `ξ * (⨆ k, τ k) * (⨆ k, σ k) * ‖K‖ ^ 2 < 1` (implied by
+   `hη₄_ge` and `hη₄_lt`); `Corollaries 3.1–3.2` omit the redundant initial-existence inequalities
+   on `τ, σ, α, β` (`ccspp_proximity_stronglyconvex.tex:2228-2236,2359-2372`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_20156
 

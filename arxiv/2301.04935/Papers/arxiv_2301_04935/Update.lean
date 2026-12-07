@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabian Schaipp, Robert M. Gower, Michael
-   Ulbrich, "A Stochastic Proximal Polyak Step Size", arXiv:2301.04935 (v1),
-   https://arxiv.org/abs/2301.04935v1. Original paper copyright (c) 2023 the author(s), licensed
+   Ulbrich, "A Stochastic Proximal Polyak Step Size", arXiv:2301.04935 (v2),
+   https://arxiv.org/abs/2301.04935v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -56,7 +56,7 @@ methods on real Hilbert spaces:
 ## Source correspondence
 
 Fabian Schaipp, Robert M. Gower, and Michael Ulbrich, *"A Stochastic Proximal Polyak Step Size"*,
-`arXiv:2301.04935v1`: Section 4.1 (`lem:prox-sps-update`, `eqn:prox-sps-update-l2`), Appendix A.1
+`arXiv:2301.04935v2`: Section 4.1 (`lem:prox-sps-update`, `eqn:prox-sps-update-l2`), Appendix A.1
 (`lem:prox-sps-update-long`, `eqn:compact_update`, `eqn:f-val-reg-2`, `lem:sps-update-unreg`,
 `eqn:f-val-unreg`), Appendix B (`lem:update-prob-general`, `eqn:update-prob-general`,
 `eqn:update-formula-general`), and Appendix C (`sec:sgd-equiv`, `eqn:sgd-naive`, `eqn:sgd-prox`).

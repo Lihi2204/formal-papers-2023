@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2311.08906`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of D. I. Borisov, A. L. Piatnitski, and E. A. Zhizhina, *"Non-local convolution type operators with potential: essential and infinite discrete spectrum"* (`arXiv:2311.08906v1`).
 
 ## Formalization Notes

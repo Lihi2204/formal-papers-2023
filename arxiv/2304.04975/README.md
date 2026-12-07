@@ -1,10 +1,12 @@
 # Inverse Problem for the Nonlinear Long Wave Runup on a Plane Sloping Beach
 
-Lean 4 formalization of **Alexei Rybkin, Efim Pelinovsky, and Noah Palmer**, *"Inverse problem for the nonlinear long wave runup on a plane sloping beach"*, [`arXiv:2304.04975v1`](https://arxiv.org/abs/2304.04975) (2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Alexei Rybkin, Efim Pelinovsky, and Noah Palmer**, *"Inverse problem for the nonlinear long wave runup on a plane sloping beach"*, [`arXiv:2304.04975v2`](https://arxiv.org/abs/2304.04975) (2023).
 
 ## Overview
 
-This formalization covers all definitions, constructions, intermediate identities, and main results of `arXiv:2304.04975v1` (`RybkinetalAML2023.tex`), solving the inverse tsunami run-up problem on a plane sloping beach: recovering the initial free-surface profile $\eta_0(x)$ at $t = 0$ from the observed moving wet/dry shoreline trajectory $x_0(t)$ under the standard tsunami zero-initial-velocity assumption $u_0(x) = 0$.
+This formalization covers all definitions, constructions, intermediate identities, and main results of `arXiv:2304.04975v2` (`RybkinetalAML2023.tex`), solving the inverse tsunami run-up problem on a plane sloping beach: recovering the initial free-surface profile $\eta_0(x)$ at $t = 0$ from the observed moving wet/dry shoreline trajectory $x_0(t)$ under the standard tsunami zero-initial-velocity assumption $u_0(x) = 0$.
 
 Every declaration in `Papers.arxiv_2304_04975` is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
 
@@ -26,7 +28,7 @@ Every declaration in `Papers.arxiv_2304_04975` is proved under **standard Lean a
 
 ## Formalization Notes
 
-* **Section 3 Repeated Abel Identity and Fundamental Shoreline Integral Equation (`RybkinetalAML2023.tex`, lines 309 and 312–322 `\label{int eq}`, `arXiv:2304.04975v1`)**:
+* **Section 3 Repeated Abel Identity and Fundamental Shoreline Integral Equation (`RybkinetalAML2023.tex`, lines 309 and 312–322 `\label{int eq}`, `arXiv:2304.04975v2`)**:
   1. **Missing $\frac{2}{\pi}$ factor on line 309 and on $\partial_s K_2(\sigma, s)$ in Equation (3.2)**: Because $(\mathcal{A}^{-1}\varphi_0)(\tau) = \frac{2}{\pi}\bigl[\varphi_0(0) + \tau\mathcal{A}(\varphi_0')(\tau)\bigr]$ carries an overall factor of $\frac{2}{\pi}$, applying $\mathcal{A}$ to $\tau(\mathcal{A}^{-1}\varphi_0)(\tau)$ and interchanging the order of integration yields
      $$\mathcal{A}\bigl(\tau \mapsto \tau(\mathcal{A}^{-1}\varphi_0)(\tau)\bigr)(\sigma) = \frac{2}{\pi}\left[\sigma\varphi_0(0) + \int_0^\sigma K_2(\sigma, s)\varphi_0'(s)\,ds\right].$$
      On line 309 of `RybkinetalAML2023.tex`, the $\frac{2}{\pi}$ prefactor is omitted, and consequently $\partial_s K_2(\sigma, s)$ in Equation (3.2) lacks the $\frac{2}{\pi}$ factor present on $-\frac{2s}{\pi}K_0(\sigma, s)$.
@@ -46,7 +48,7 @@ Every declaration in `Papers.arxiv_2304_04975` is proved under **standard Lean a
 - **Title**: *Inverse problem for the nonlinear long wave runup on a plane sloping beach*
 - **Author(s)**: Alexei Rybkin, Efim Pelinovsky, Noah Palmer
 - **Copyright**: Copyright © 2023 Alexei Rybkin, Efim Pelinovsky, Noah Palmer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.04975 (`arXiv:2304.04975v1`); arXiv math.AP (2023)
+- **Source**: https://arxiv.org/abs/2304.04975 (`arXiv:2304.04975v2`); arXiv math.AP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

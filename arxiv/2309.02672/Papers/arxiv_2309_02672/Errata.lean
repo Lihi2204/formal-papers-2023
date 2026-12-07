@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanshen Xiao, Jun Wan, Srinivas Devadas,
    "Geometry of Sensitivity: Twice Sampling and Hybrid Clipping in Differential Privacy with
-   Optimal Gaussian Noise and Application to Deep Learning", arXiv:2309.02672 (v1),
-   https://arxiv.org/abs/2309.02672v1. Original paper copyright (c) 2023 the author(s), licensed
+   Optimal Gaussian Noise and Application to Deep Learning", arXiv:2309.02672 (v2),
+   https://arxiv.org/abs/2309.02672v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Formalization Notes and Sharp Repairs for Twice Sampling
 
-Formalization of three repairable source discrepancies in `arXiv:2309.02672v1`
+Formalization of three repairable source discrepancies in `arXiv:2309.02672v2`
 (`main4-twiceSP.tex` and `appen2-ts.tex`) under standard Lean axioms:
 
 1. **Theorem 5.3 & Appendix F (`main4-twiceSP.tex:62-66`, `appen2-ts.tex:125-187`)**:

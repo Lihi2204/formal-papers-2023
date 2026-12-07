@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Zhanhong Ye, Xiang Huang, Hongsheng Liu,
    Bin Dong, "Meta-Auto-Decoder: A Meta-Learning Based Reduced Order Model for Solving
    Parametric Partial Differential Equations", arXiv:2302.08263,
-   https://arxiv.org/abs/2302.08263v1, DOI: https://doi.org/10.1007/s42967-023-00293-7. Original
+   https://arxiv.org/abs/2302.08263v2, DOI: https://doi.org/10.1007/s42967-023-00293-7. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 This module formalizes the two-dimensional elliptic and acoustic wave PDE benchmarks from Sections
 4.3 and 4.4 of Zhanhong Ye, Xiang Huang, Hongsheng Liu, and Bin Dong, *Meta-Auto-Decoder: A
 Meta-Learning Based Reduced Order Model for Solving Parametric Partial Differential Equations*
-(`arXiv:2302.08263v1`):
+(`arXiv:2302.08263v2`):
 
 1. **Variable-domain 2D Laplace's equation on subdomains of the unit disk**: the 2D Laplacian
    residual `laplaceResidual2D` and Dirichlet boundary residual `dirichletBoundaryResidual`, the
@@ -93,7 +93,7 @@ Meta-Learning Based Reduced Order Model for Solving Parametric Partial Different
 
 ## Source correspondence
 
-* `sn-article.tex` (`arXiv:2302.08263v1`):
+* `sn-article.tex` (`arXiv:2302.08263v2`):
   - `sec:laplace`, `def:laplace`, `fig:laplace_polygon_result`, `fig:laplace_ellipse_result`:
     `Papers.arxiv_2302_08263.laplaceResidual2D`,
     `Papers.arxiv_2302_08263.dirichletBoundaryResidual`, `Papers.arxiv_2302_08263.unitDisk2D`,

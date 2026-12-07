@@ -10,18 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_06925.Basic
+public import PaperLib.NumberTheory.MultipleZeta.MotivicDescent
 
+import Papers.arxiv_2309_06925.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 
 /-!
-# Section 3: Motivic Lift of Zhao's $(1, \overline{2})$ Identity (`arXiv:2309.06925v1`)
+# Section 3: Motivic Lift of Zhao's $(1, \overline{2})$ Identity (`arXiv:2309.06925v3`)
 
 This module formalizes Subsections 3.1--3.2 of Ce Xu and Jianqiang Zhao, *On some unramified
-families of motivic Euler sums* (`arXiv:2309.06925v1`), lifting Zhao's identity
+families of motivic Euler sums* (`arXiv:2309.06925v3`), lifting Zhao's identity
 $8^\ell \zeta(\{1, \overline{2}\}_\ell) = \zeta(3_\ell)$ to motivic Euler sums without assuming
 `MultipleZeta.HiroseSatoAlternatingTwoOneConjecture`.
 
@@ -39,17 +40,16 @@ $8^\ell \zeta(\{1, \overline{2}\}_\ell) = \zeta(3_\ell)$ to motivic Euler sums w
 ## Source correspondence
 
 Corresponds to Section 1 and Subsections 3.1--3.2 of `main.tex`
-(`arXiv:2309.06925v1`):
-- Equation `(1.4)` (`\label{equ:1bar2Motivic}`) and `(3.1)` (`\label{equ:1bar2MotivicAgain}`):
-  `zhao_one_neg_two_motivic`, `eight_pow_zhao_one_neg_two_motivic`
-- Equation `(3.2)` (`\label{equ:D_r1bar2}`): `zhao_deriv_mod_three`, `three_deriv_mod_three`
+(`arXiv:2309.06925v3`):
+- Equations `(1.4)` and `(3.1)`: `zhao_one_neg_two_motivic`, `eight_pow_zhao_one_neg_two_motivic`
+- Equation `(3.2)`: `zhao_deriv_mod_three`, `three_deriv_mod_three`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 

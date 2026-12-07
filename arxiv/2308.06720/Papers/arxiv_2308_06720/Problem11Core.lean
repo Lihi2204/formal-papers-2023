@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xintai Chen, Biqian Feng, Yongpeng Wu,
    Derrick Wing Kwan Ng, Robert Schober, "Joint Beamforming and Antenna Movement Design for
-   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v1),
-   https://arxiv.org/abs/2308.06720v1. Original paper copyright (c) 2023 the author(s), licensed
+   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v2),
+   https://arxiv.org/abs/2308.06720v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Papers.arxiv_2308_06720.FiniteSlaterKKT
 # Minorant CSSCA KKT Stationarity Core
 
 This module formalizes the finite-constraint minorant CSSCA KKT stationarity theory for
-Section IV-C (line 349) of `arXiv:2308.06720v1` under standard Lean axioms (`propext`,
+Section IV-C (line 349) of `arXiv:2308.06720v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), matching the Section III-A step-size rule `γ^t / ρ^t → 0`
 (line 220) and operator-valued / scalar concave quadratic minorants.
 
@@ -723,7 +723,7 @@ theorem cluster_point_kkt_of_mfcq [Fintype ι] {S : Set E} (hS_conv : Convex ℝ
 /-- Almost-sure CSSCA KKT convergence at **every** cluster point (`MapClusterPt`) satisfying
 MFCQ for smooth maximization with operator curvature `A` and finitely many concave operator
 minorant constraints (`B_g j`), under the Section III-A (line 220) step-size rule
-`γ r / τ r → 0` (Section IV-C, line 349 of `arXiv:2308.06720v1`). -/
+`γ r / τ r → 0` (Section IV-C, line 349 of `arXiv:2308.06720v2`). -/
 theorem cssca_finiteOpMinorant_ae_stationarity {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ mΩ} [Fintype ι] {S : Set E}
     (hS_conv : Convex ℝ S) (hS_comp : IsCompact S) {f : E → ℝ} {g : ι → E → ℝ} {L L_g : ℝ}

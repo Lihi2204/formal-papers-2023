@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2310.02708v1` (BD-RIS with Mutual Coupling)
+# Formalization of `arXiv:2310.02708v3` (BD-RIS with Mutual Coupling)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Beyond Diagonal Reconfigurable Intelligent Surfaces with Mutual Coupling:
-Modeling and Optimization* (`arXiv:2310.02708v1`, `FINAL_VERSION.tex`)
+Modeling and Optimization* (`arXiv:2310.02708v3`, `FINAL_VERSION.tex`)
 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms,
 zero `sorry`s, and zero imported external megatheorems.
 
@@ -10,7 +12,7 @@ zero `sorry`s, and zero imported external megatheorems.
 - **Title**: *Beyond Diagonal Reconfigurable Intelligent Surfaces with Mutual Coupling: Modeling and Optimization*
 - **Author(s)**: Hongyu Li, Shanpu Shen, Matteo Nerini, Marco Di Renzo, Bruno Clerckx
 - **Copyright**: Copyright © 2023 Hongyu Li, Shanpu Shen, Matteo Nerini, Marco Di Renzo, Bruno Clerckx (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.02708 (`arXiv:2310.02708v1`); arXiv eess.SP (2023)
+- **Source**: https://arxiv.org/abs/2310.02708 (`arXiv:2310.02708v3`); arXiv eess.SP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,7 +22,7 @@ zero `sorry`s, and zero imported external megatheorems.
 - **Formalized mathematical content (Sections II–III)**:
   All compiled definitions, multiport impedance/scattering equivalences, SISO optimization
   reformulations, duplication-matrix vectorization, closed-form triangle-inequality optimizer, and
-  algorithmic convergence analysis from `FINAL_VERSION.tex` (`arXiv:2310.02708v1`) are proved under
+  algorithmic convergence analysis from `FINAL_VERSION.tex` (`arXiv:2310.02708v3`) are proved under
   standard Lean axioms using shared `Mathlib`, `TauCeti`, and `PaperLib` carriers
   (`Matrix.fromBlocks3`, `Matrix.cayley`, `Matrix.duplicationLinearMap`, `NormedRing` Neumann
   series, and `L^∞` matrix operator norms).
@@ -93,7 +95,7 @@ lake exe axioms --module 'Papers.arxiv_2310_02708'
 ## Formalization Notes
 
 This document logs a statement discrepancy identified during formalization of
-`arXiv:2310.02708v1` (*Beyond Diagonal Reconfigurable Intelligent Surfaces with Mutual Coupling:
+`arXiv:2310.02708v3` (*Beyond Diagonal Reconfigurable Intelligent Surfaces with Mutual Coupling:
 Modeling and Optimization* by Hongyu Li, Shanpu Shen, Matteo Nerini, Marco Di Renzo, and
 Bruno Clerckx) in `FINAL_VERSION.tex`, together with concrete
 counterexamples and sharp repairs proved in Lean 4 under standard Lean axioms.

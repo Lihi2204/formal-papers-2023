@@ -22,14 +22,14 @@ Formalizes the first half of Section 7 (`main.tex:385-395`, `1223-1242`) of
 Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`):
 
 * Variable-exponent power densities and $N$-functions `varPowerDensity`, `varPowerNFunction`,
-  conjugate exponent `conjExpVar` (`\eqref{B}`, `main.tex:393`), and exponent hypotheses
+  conjugate exponent `conjExpVar` (`(B)`, `main.tex:393`), and exponent hypotheses
   `AssumesProblemExponents` (`main.tex:389`).
 * Subcritical embedding `problemSubcriticalEmbeddingCLM`
   (`\mathbb{E} →L[ℝ] L^{\delta(\cdot)p(\cdot)}`) and weighted `withDensity` operators
   `weightPosCLM`, `weightNegCLM`.
-* Weak solution predicate `IsWeakSolution` (`Definition @ main.tex:1224-1229`, `\eqref{2eq70}`).
-* Energy functional `energyFunctional` (`\eqref{2eq71}`, `main.tex:1232-1234`), Fréchet derivative
-  `energyFDeriv` (`\eqref{2eq72}`, `main.tex:1236-1239`), `hasFDerivAt_energyFunctional`, global
+* Weak solution predicate `IsWeakSolution` (`Definition @ main.tex:1224-1229`, `(7.1)`).
+* Energy functional `energyFunctional` (`(7.2)`, `main.tex:1232-1234`), Fréchet derivative
+  `energyFDeriv` (`(7.3)`, `main.tex:1236-1239`), `hasFDerivAt_energyFunctional`, global
   `C¹` smoothness `contDiff_one_energyFunctional`, and critical-point equivalence
   `fderiv_energyFunctional_eq_zero_iff` (`main.tex:1241`).
 
@@ -37,8 +37,12 @@ Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`):
 
 * `main.tex:389` writes `\delta^+ p^+ \le g^-_*`; at equality `\delta^+ p^+ = g^-_*`, essential
   slow growth `\widehat{A}_x \prec\prec \widehat{G}_x^*` fails
-  (`thmv_critical_exponent_not_slow_growth`), so strict subcriticality `\delta^+ p^+ < g^-_*` is
-  used in `AssumesProblemExponents`.
+  (`thmv_critical_exponent_not_slow_growth`), blocking a direct appeal to compact embedding
+  `Theorem 1.3` on `L^{\delta(\cdot)p(\cdot)}`. However, `varPowerNFunction (\delta * p)` still
+  satisfies uniform pointwise domination by `\widehat{G}_x + \widehat{G}_x^*`
+  (`varPower_q_pointwise_dom`), so `problemSubcriticalEmbeddingCLM` and all of Section 7
+  (`C¹` calculus, `Lemma 7.4`, `Lemma 7.5`, and `Theorem 1.6`) hold at the stated non-strict
+  bound `\delta^+ p^+ \le g^-_*`.
 -/
 
 namespace Papers.arxiv_2302_09073
@@ -52,7 +56,7 @@ public section
 /-! ### 1. Variable-exponent kernels, exponents, and weighted `withDensity` operators -/
 
 /-- Variable-exponent Hölder conjugate `\delta'(x) = \delta(x) / (\delta(x) - 1)`
-(`\eqref{B}`, `main.tex:393`). -/
+(`(B)`, `main.tex:393`). -/
 @[expose]
 def conjExpVar {X : Type*} (δ : X → ℝ) (x : X) : ℝ :=
   δ x / (δ x - 1)
@@ -103,7 +107,7 @@ theorem genFlux_weightedDiagDensity_apply {d : ℕ} (V : EuclideanSpace ℝ (Fin
     ring
 
 /-- Variable-exponent standing hypotheses for Problem `(\mathcal{P})` (`main.tex:389`):
-`1 < p^- ≤ p^+ < g^- ≤ g^+ ≤ δ^- p^- ≤ δ(x) p(x) ≤ δ^+ p^+ < g^-_*` and `1 < δ^- ≤ δ(x) ≤ δ^+`. -/
+`1 < p^- ≤ p^+ < g^- ≤ g^+ ≤ δ^- p^- ≤ δ(x) p(x) ≤ δ^+ p^+ ≤ g^-_*` and `1 < δ^- ≤ δ(x) ≤ δ^+`. -/
 structure AssumesProblemExponents {d : ℕ} (s gMinus gPlus : ℝ)
     (p δ : EuclideanSpace ℝ (Fin d) → ℝ) (pMinus pPlus δMinus δPlus : ℝ) : Prop where
   hp_meas : Measurable p
@@ -114,7 +118,7 @@ structure AssumesProblemExponents {d : ℕ} (s gMinus gPlus : ℝ)
   hδ_lo : 1 < δMinus
   hδ_le : δMinus ≤ δPlus
   hg_le_δp : gPlus ≤ δMinus * pMinus
-  hδp_lt_crit : δPlus * pPlus < fracSobolevConjugateExp d s gMinus
+  hδp_le_crit : δPlus * pPlus ≤ fracSobolevConjugateExp d s gMinus
   hp_bd : ∀ x, pMinus ≤ p x ∧ p x ≤ pPlus
   hδ_bd : ∀ x, δMinus ≤ δ x ∧ δ x ≤ δPlus
 
@@ -203,13 +207,95 @@ theorem density_conj :
 end Props
 end AssumesProblemExponents
 
-theorem varPower_q_subcritical_props {d : ℕ} {s : ℝ}
+/-- Uniform pointwise domination
+`(δ(x) p(x))⁻¹ |t|^{δ(x) p(x)} ≤ K (\widehat{G}_x(t) + \widehat{G}_x^*(t))` under
+`AssumesProblemExponents` (`δ^+ p^+ ≤ g^-_*`), yielding the continuous embedding
+`\mathbb{E} →L[ℝ] L^{δ(·)p(·)}(ℝ^d)` even at the critical endpoint `δ^+ p^+ = g^-_*`. -/
+theorem varPower_q_pointwise_dom {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus C₁ C₂ : ℝ}
     (h : AssumesG14 d s Set.univ a gMinus gPlus) (hs_hi : s * gPlus < (d : ℝ))
     (hbf : AssumesBf Set.univ (twoPointNFunctionOfDensity a) C₁ C₂)
     {p δ : EuclideanSpace ℝ (Fin d) → ℝ} {pMinus pPlus δMinus δPlus : ℝ}
     (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus) :
+    ∃ K : ℝ, 0 < K ∧ ∀ x t,
+      varPowerNFunction (fun y ↦ δ y * p y) x t ≤
+        K * (diagTrace (twoPointNFunctionOfDensity a) x t +
+          fracSobolevConjugate d s (diagTrace (twoPointNFunctionOfDensity a) x) t) := by
+  let q := fun y ↦ δ y * p y
+  obtain ⟨hC₁, hC₁₂, hbf_bd⟩ := assumesBf_iff.1 hbf
+  have hbG : UniformUnitBoundsOn Set.univ (diagTrace (twoPointNFunctionOfDensity a)) C₁ C₂ :=
+    uniformUnitBoundsOn_iff.2 ⟨hC₁, hC₁₂, fun x _ ↦ hbf_bd x (mem_univ x) x (mem_univ x)⟩
+  have hsc_star := h.hasUniformScalingBounds_univ.diagTrace_univ.fracSobolevConjugate
+    h.hd_pos h.hs0 h.isGenNFunction_univ.diagTrace h.hg_pos h.hg_le hs_hi
+  have hb_star := h.hasUniformScalingBounds_univ.diagTrace_univ.fracSobolevConjugate_unitBoundsOn
+    h.hd_pos h.hs0 h.isGenNFunction_univ.diagTrace h.hg_pos h.hg_le hs_hi hbG
+  have hΦstar := isGenNFunction_fracConjugate_univ h hs_hi
+  have hgs_le : fracSobolevConjugateExp d s gMinus ≤ fracSobolevConjugateExp d s gPlus :=
+    fracSobolevConjugateExp_mono h.hs0 h.hg_pos h.hg_le hs_hi
+  let c_star : ℝ :=
+    let b_s := fracSobolevConjugateExp d s gPlus * max 1 (C₁⁻¹ ^ (1 / gMinus))
+    min 1 (b_s ^ (-fracSobolevConjugateExp d s gPlus))
+  have hc_star_pos : 0 < c_star := hb_star.1
+  refine ⟨max C₁⁻¹ c_star⁻¹, lt_of_lt_of_le (inv_pos.2 hC₁) (le_max_left _ _), fun x t ↦ ?_⟩
+  have hqx_gt1 : 1 < q x := hexp.hq_gt_one x
+  have hqx_le_gstar : q x ≤ fracSobolevConjugateExp d s gMinus :=
+    (hexp.hq_bd x).2.trans hexp.hδp_le_crit
+  have hGx_nn : 0 ≤ diagTrace (twoPointNFunctionOfDensity a) x t :=
+    (h.isGenNFunction_univ.diagTrace.isNFunction x).nonneg t
+  have hSx_nn : 0 ≤ fracSobolevConjugate d s (diagTrace (twoPointNFunctionOfDensity a) x) t :=
+    (hΦstar.isNFunction x).nonneg t
+  rw [varPowerNFunction_apply q hqx_gt1]
+  have hdiv : |t| ^ q x / q x ≤ |t| ^ q x :=
+    div_le_self (Real.rpow_nonneg (abs_nonneg t) _) hqx_gt1.le
+  rcases le_or_gt |t| 1 with ht1 | ht1
+  · have hGlow := (h.hasUniformScalingBounds_univ.diagTrace_univ.sandwich_of_unitBounds
+      h.isGenNFunction_univ.diagTrace hbG (mem_univ x) t).1
+    rw [simonenkoLower_of_le_one h.hg_pos h.hg_le (abs_nonneg t) ht1] at hGlow
+    have hpow : |t| ^ q x ≤ |t| ^ gPlus :=
+      Real.rpow_le_rpow_of_exponent_ge' (abs_nonneg t) ht1 h.hgPlus_pos.le
+        (hexp.hg_le_δp.trans (hexp.hq_bd x).1)
+    have h1 : |t| ^ q x ≤ C₁⁻¹ * diagTrace (twoPointNFunctionOfDensity a) x t :=
+      hpow.trans (by
+        calc |t| ^ gPlus = C₁⁻¹ * (C₁ * |t| ^ gPlus) := by rw [inv_mul_cancel_left₀ hC₁.ne']
+          _ ≤ C₁⁻¹ * diagTrace (twoPointNFunctionOfDensity a) x t :=
+              mul_le_mul_of_nonneg_left hGlow (inv_nonneg.2 hC₁.le))
+    calc |t| ^ q x / q x ≤ |t| ^ q x := hdiv
+      _ ≤ C₁⁻¹ * diagTrace (twoPointNFunctionOfDensity a) x t := h1
+      _ ≤ max C₁⁻¹ c_star⁻¹ * diagTrace (twoPointNFunctionOfDensity a) x t :=
+          mul_le_mul_of_nonneg_right (le_max_left _ _) hGx_nn
+      _ ≤ max C₁⁻¹ c_star⁻¹ * (diagTrace (twoPointNFunctionOfDensity a) x t +
+            fracSobolevConjugate d s (diagTrace (twoPointNFunctionOfDensity a) x) t) :=
+          mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hSx_nn) (by positivity)
+  · have hSlow := (hsc_star.sandwich_of_unitBounds hΦstar hb_star (mem_univ x) t).1
+    rw [simonenkoLower_of_one_le hgs_le ht1.le] at hSlow
+    have hpow : |t| ^ q x ≤ |t| ^ fracSobolevConjugateExp d s gMinus :=
+      Real.rpow_le_rpow_of_exponent_le ht1.le hqx_le_gstar
+    have h1 : |t| ^ q x ≤
+        c_star⁻¹ * fracSobolevConjugate d s (diagTrace (twoPointNFunctionOfDensity a) x) t :=
+      hpow.trans (by
+        calc |t| ^ fracSobolevConjugateExp d s gMinus
+            = c_star⁻¹ * (c_star * |t| ^ fracSobolevConjugateExp d s gMinus) := by
+              rw [inv_mul_cancel_left₀ hc_star_pos.ne']
+          _ ≤ c_star⁻¹ * fracSobolevConjugate d s (diagTrace (twoPointNFunctionOfDensity a) x) t :=
+              mul_le_mul_of_nonneg_left hSlow (inv_nonneg.2 hc_star_pos.le))
+    calc |t| ^ q x / q x ≤ |t| ^ q x := hdiv
+      _ ≤ c_star⁻¹ * fracSobolevConjugate d s (diagTrace (twoPointNFunctionOfDensity a) x) t := h1
+      _ ≤ max C₁⁻¹ c_star⁻¹ *
+            fracSobolevConjugate d s (diagTrace (twoPointNFunctionOfDensity a) x) t :=
+          mul_le_mul_of_nonneg_right (le_max_right _ _) hSx_nn
+      _ ≤ max C₁⁻¹ c_star⁻¹ * (diagTrace (twoPointNFunctionOfDensity a) x t +
+            fracSobolevConjugate d s (diagTrace (twoPointNFunctionOfDensity a) x) t) :=
+          mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hGx_nn) (by positivity)
+
+theorem varPower_q_subcritical_props {d : ℕ} {s : ℝ}
+    {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
+    {gMinus gPlus C₁ C₂ : ℝ}
+    (h : AssumesG14 d s Set.univ a gMinus gPlus) (hs_hi : s * gPlus < (d : ℝ))
+    (hbf : AssumesBf Set.univ (twoPointNFunctionOfDensity a) C₁ C₂)
+    {p δ : EuclideanSpace ℝ (Fin d) → ℝ} {pMinus pPlus δMinus δPlus : ℝ}
+    (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
+    (hδp_lt : δPlus * pPlus < fracSobolevConjugateExp d s gMinus) :
     let q := fun x ↦ δ x * p x
     AssumesCA Set.univ (varPowerDensity q) (δMinus * pMinus) (δPlus * pPlus) ∧
       UniformUnitBoundsOn Set.univ (varPowerNFunction q)
@@ -220,8 +306,8 @@ theorem varPower_q_subcritical_props {d : ℕ} {s : ℝ}
           (diagTrace (twoPointNFunctionOfDensity a)) ∨
         ∃ a_exp : ℝ, AssumesG2 Set.univ (varPowerNFunction q)
           (diagTrace (twoPointNFunctionOfDensity a))
-          (fun x ↦ fracSobolevConjugate d s (diagTrace (twoPointNFunctionOfDensity a) x)) a_exp) :=
-by
+          (fun x ↦ fracSobolevConjugate d s (diagTrace (twoPointNFunctionOfDensity a) x))
+          a_exp) := by
   intro q
   obtain ⟨hd_q, hsim_q⟩ := hexp.density_q
   have hq_pos : 0 < δMinus * pMinus := zero_lt_one.trans hexp.hq_lo
@@ -259,7 +345,7 @@ by
   have hsg_q : EssentialSlowGrowthOn Set.univ (varPowerNFunction q) (fun x ↦
       fracSobolevConjugate d s (diagTrace (twoPointNFunctionOfDensity a) x)) := by
     refine essentialSlowGrowthOn_of_upperScaling_lt_rpow hd_q.isGenNFunction hq_pos hexp.hq_le
-      hsc_q hbf_q hK₁_ge1 hexp.hδp_lt_crit fun x hx t ht ↦ ?_
+      hsc_q hbf_q hK₁_ge1 hδp_lt fun x hx t ht ↦ ?_
     have ht1 : 1 ≤ |t| := hK₁_ge1.trans ht
     have hlow := (hsc_star.sandwich_of_unitBounds hΦstar hb_star hx t).1
     rw [simonenkoLower_of_one_le hgs_le ht1] at hlow
@@ -711,6 +797,15 @@ theorem weightNeg_nonneg {d : ℕ} {δ : EuclideanSpace ℝ (Fin d) → ℝ}
     (x : EuclideanSpace ℝ (Fin d)) : 0 ≤ weightNeg b x :=
   le_max_right _ _
 
+theorem weightPos_sub_weightNeg {d : ℕ} {δ : EuclideanSpace ℝ (Fin d) → ℝ}
+    [Fact (IsGenNFunction (varPowerNFunction (conjExpVar δ)))]
+    (b : MusielakOrliczSpace ℝ (varPowerNFunction (conjExpVar δ)) volume)
+    (x : EuclideanSpace ℝ (Fin d)) : weightPos b x - weightNeg b x = b x := by
+  dsimp only [weightPos, weightNeg]
+  rcases le_total 0 (b x) with h0 | h0
+  · rw [max_eq_left h0, max_eq_right (neg_nonpos.2 h0), sub_zero]
+  · rw [max_eq_right h0, max_eq_left (neg_nonneg.2 h0), zero_sub, neg_neg]
+
 theorem integrable_weightPos {d : ℕ} {s gMinus gPlus : ℝ}
     {p δ : EuclideanSpace ℝ (Fin d) → ℝ} {pMinus pPlus δMinus δPlus : ℝ}
     (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
@@ -775,8 +870,31 @@ def weightNegCLM {d : ℕ} {s gMinus gPlus : ℝ}
   weightedVarPowerCLM hexp (measurable_weightNeg b) (weightNeg_nonneg b)
     (integrable_weightNeg hexp b)
 
-/-- Subcritical embedding operator `\mathbb{E} →L[ℝ] L^{δ(·)p(·)}(\mathbb{R}^d)` for Problem
-`(\mathcal{P})`. -/
+theorem weightPosCLM_eq {d : ℕ} {s gMinus gPlus : ℝ}
+    {p δ : EuclideanSpace ℝ (Fin d) → ℝ} {pMinus pPlus δMinus δPlus : ℝ}
+    (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
+    [Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))]
+    [Fact (IsGenNFunction (varPowerNFunction p))]
+    [Fact (IsGenNFunction (varPowerNFunction (conjExpVar δ)))]
+    (b : MusielakOrliczSpace ℝ (varPowerNFunction (conjExpVar δ)) volume) :
+    weightPosCLM hexp b =
+      weightedVarPowerCLM hexp (measurable_weightPos b) (weightPos_nonneg b)
+        (integrable_weightPos hexp b) := by rfl
+
+theorem weightNegCLM_eq {d : ℕ} {s gMinus gPlus : ℝ}
+    {p δ : EuclideanSpace ℝ (Fin d) → ℝ} {pMinus pPlus δMinus δPlus : ℝ}
+    (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
+    [Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))]
+    [Fact (IsGenNFunction (varPowerNFunction p))]
+    [Fact (IsGenNFunction (varPowerNFunction (conjExpVar δ)))]
+    (b : MusielakOrliczSpace ℝ (varPowerNFunction (conjExpVar δ)) volume) :
+    weightNegCLM hexp b =
+      weightedVarPowerCLM hexp (measurable_weightNeg b) (weightNeg_nonneg b)
+        (integrable_weightNeg hexp b) := by rfl
+
+/-- Continuous embedding operator `\mathbb{E} →L[ℝ] L^{δ(·)p(·)}(\mathbb{R}^d)` for Problem
+`(\mathcal{P})`, holding for all `δ^+ p^+ ≤ g^-_*` via `varPower_q_pointwise_dom` and
+`wholeSpace_mem_and_norm_of_pointwise_dom`. -/
 def problemSubcriticalEmbeddingCLM {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus C₁ C₂ β V₀ : ℝ} {V : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -788,11 +906,47 @@ def problemSubcriticalEmbeddingCLM {d : ℕ} {s : ℝ}
     (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
     [Fact (IsGenNFunction (uncurryTwoPoint (twoPointNFunctionOfDensity a)))]
     [Fact (IsGenNFunction (weightedDiagNFunction V (twoPointNFunctionOfDensity a)))]
-    [Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))] :
+    [hq_fact : Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))] :
     WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V →L[ℝ]
       MusielakOrliczSpace ℝ (varPowerNFunction fun x ↦ δ x * p x) volume :=
-  let hq := varPower_q_subcritical_props h hs_hi hbf hexp
-  weightedSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV₁ hq.1 hq.2.1 hq.2.2.1 hq.2.2.2
+  let hdom := varPower_q_pointwise_dom h hs_hi hbf hexp
+  let hm := wholeSpace_mem_and_norm_of_pointwise_dom h hs_hi hbf ha1 hq_fact.out
+    hdom.choose_spec.1 hdom.choose_spec.2
+  let T_sob : FractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) Set.univ →L[ℝ]
+      MusielakOrliczSpace ℝ (varPowerNFunction fun x ↦ δ x * p x) volume :=
+    LinearMap.mkContinuous
+      ({ toFun := fun w ↦ (hm.choose_spec.2 w).2.1.toMusielakOrliczSpace w
+         map_add' := fun u v ↦ by
+           apply MusielakOrliczSpace.ext
+           have h_add : ⇑(u + v) =ᵐ[volume] ⇑u + ⇑v := by
+             simpa [Measure.restrict_univ] using FractionalMusielakSobolev.coeFn_add u v
+           filter_upwards [MusielakOrliczSpace.coeFn_toMusielakOrliczSpace
+               (hm.choose_spec.2 (u + v)).2.1,
+             h_add,
+             MusielakOrliczSpace.coeFn_toMusielakOrliczSpace (hm.choose_spec.2 u).2.1,
+             MusielakOrliczSpace.coeFn_toMusielakOrliczSpace (hm.choose_spec.2 v).2.1,
+             MusielakOrliczSpace.coeFn_add ((hm.choose_spec.2 u).2.1.toMusielakOrliczSpace u)
+               ((hm.choose_spec.2 v).2.1.toMusielakOrliczSpace v)] with x h1 h2 h3 h4 h5
+           rw [h1, h2, h5, Pi.add_apply, Pi.add_apply, h3, h4]
+         map_smul' := fun c u ↦ by
+           apply MusielakOrliczSpace.ext
+           have h_sm : ⇑(c • u) =ᵐ[volume] c • ⇑u := by
+             simpa [Measure.restrict_univ] using FractionalMusielakSobolev.coeFn_smul c u
+           filter_upwards [MusielakOrliczSpace.coeFn_toMusielakOrliczSpace
+               (hm.choose_spec.2 (c • u)).2.1,
+             h_sm,
+             MusielakOrliczSpace.coeFn_toMusielakOrliczSpace (hm.choose_spec.2 u).2.1,
+             MusielakOrliczSpace.coeFn_smul c ((hm.choose_spec.2 u).2.1.toMusielakOrliczSpace u)]
+             with x h1 h2 h3 h4
+           rw [RingHom.id_apply, h1, h2, h4, Pi.smul_apply, Pi.smul_apply, smul_eq_mul,
+             smul_eq_mul, h3] } :
+        FractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) Set.univ →ₗ[ℝ]
+          MusielakOrliczSpace ℝ (varPowerNFunction fun x ↦ δ x * p x) volume)
+      hm.choose fun w ↦ by
+        change ‖(hm.choose_spec.2 w).2.1.toMusielakOrliczSpace w‖ ≤ hm.choose * ‖w‖
+        rw [MusielakOrliczSpace.norm_toMusielakOrliczSpace]
+        exact (hm.choose_spec.2 w).2.2
+  T_sob.comp (toFractionalMusielakSobolevCLM hV₁)
 
 theorem coeFn_problemSubcriticalEmbeddingCLM {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -805,12 +959,20 @@ theorem coeFn_problemSubcriticalEmbeddingCLM {d : ℕ} {s : ℝ}
     (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
     [Fact (IsGenNFunction (uncurryTwoPoint (twoPointNFunctionOfDensity a)))]
     [Fact (IsGenNFunction (weightedDiagNFunction V (twoPointNFunctionOfDensity a)))]
-    [Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))]
+    [hq_fact : Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))]
     (u : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V) :
     (problemSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV₁ hexp u :
       EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[volume] ⇑u := by
-  let hq := varPower_q_subcritical_props h hs_hi hbf hexp
-  exact coeFn_weightedSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV₁ hq.1 hq.2.1 hq.2.2.1 hq.2.2.2 u
+  let hdom := varPower_q_pointwise_dom h hs_hi hbf hexp
+  let hm := wholeSpace_mem_and_norm_of_pointwise_dom h hs_hi hbf ha1 hq_fact.out
+    hdom.choose_spec.1 hdom.choose_spec.2
+  have h1 : (problemSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV₁ hexp u :
+      EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[volume] ⇑(toFractionalMusielakSobolevCLM hV₁ u) :=
+    MusielakOrliczSpace.coeFn_toMusielakOrliczSpace
+      (hm.choose_spec.2 (toFractionalMusielakSobolevCLM hV₁ u)).2.1
+  have h2 : ⇑(toFractionalMusielakSobolevCLM hV₁ u) =ᵐ[volume] ⇑u := by
+    simpa [Measure.restrict_univ] using coeFn_toFractionalMusielakSobolevCLM hV₁ u
+  exact h1.trans h2
 
 theorem tendsto_problemSubcriticalEmbeddingCLM_of_weak_tendsto_of_bdd {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -821,6 +983,7 @@ theorem tendsto_problemSubcriticalEmbeddingCLM_of_weak_tendsto_of_bdd {d : ℕ} 
     (hV : AssumesV12 V V₀)
     {p δ : EuclideanSpace ℝ (Fin d) → ℝ} {pMinus pPlus δMinus δPlus : ℝ}
     (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
+    (hδp_lt : δPlus * pPlus < fracSobolevConjugateExp d s gMinus)
     [Fact (IsGenNFunction (uncurryTwoPoint (twoPointNFunctionOfDensity a)))]
     [Fact (IsGenNFunction (weightedDiagNFunction V (twoPointNFunctionOfDensity a)))]
     [Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))]
@@ -833,13 +996,19 @@ theorem tendsto_problemSubcriticalEmbeddingCLM_of_weak_tendsto_of_bdd {d : ℕ} 
         (WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V) u₀))) :
     Tendsto (fun n ↦ problemSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV.1 hexp (u n))
       atTop (𝓝 (problemSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV.1 hexp u₀)) := by
-  let hq := varPower_q_subcritical_props h hs_hi hbf hexp
-  exact tendsto_weightedSubcriticalEmbeddingCLM_of_weak_tendsto_of_bdd h hs_hi hbf ha1 hV
-    hq.1 hq.2.1 hq.2.2.1 hq.2.2.2 hbdd hw
+  let hq := varPower_q_subcritical_props h hs_hi hbf hexp hδp_lt
+  have heq : ∀ w, problemSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV.1 hexp w =
+      weightedSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV.1 hq.1 hq.2.1 hq.2.2.1 hq.2.2.2 w :=
+    fun w ↦ MusielakOrliczSpace.ext
+      ((coeFn_problemSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV.1 hexp w).trans
+        (coeFn_weightedSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV.1
+          hq.1 hq.2.1 hq.2.2.1 hq.2.2.2 w).symm)
+  simpa only [heq] using tendsto_weightedSubcriticalEmbeddingCLM_of_weak_tendsto_of_bdd
+    h hs_hi hbf ha1 hV hq.1 hq.2.1 hq.2.2.1 hq.2.2.2 hbdd hw
 
-/-- `Definition @ main.tex:1224-1229` (`\eqref{2eq70}`): `u ∈ \mathbb{E}` is a weak solution of
-nonlocal Problem `(\mathcal{P})` (`\eqref{PV}`) if the Euler--Lagrange identity holds for every test
-function `v ∈ \mathbb{E}`. -/
+/-- `Definition 7.1` (`(7.1)`, `main.tex:1224-1229`): `u ∈ \mathbb{E}` is a weak solution of
+nonlocal Problem `(\mathcal{P})` (`main.tex:387`) if the Euler--Lagrange identity holds for every
+test function `v ∈ \mathbb{E}`. -/
 @[expose]
 def IsWeakSolution {d : ℕ} {s : ℝ}
     (a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
@@ -853,7 +1022,7 @@ def IsWeakSolution {d : ℕ} {s : ℝ}
       (∫ x, V x * twoPointFlux a x x (u x) * v x ∂volume) =
       ∫ x, b x * |u x| ^ (p x - 2) * u x * v x ∂volume
 
-/-- The Euler--Lagrange energy functional `I : \mathbb{E} → ℝ` (`\eqref{2eq71}`,
+/-- The Euler--Lagrange energy functional `I : \mathbb{E} → ℝ` (`(7.2)`,
 `main.tex:1232-1234`):
 `I(u) = J_{G_{x,y}}(u) + ∫ V(x) \widehat{G}_x(u) dx - ∫ (1 / p(x)) b(x) |u|^{p(x)} dx`. -/
 @[expose]
@@ -933,8 +1102,7 @@ theorem coeFn_weightedDiagDensityCLM {d : ℕ} {s : ℝ}
     ⇑(weightedDiagDensityCLM a V u) = ⇑u := by
   dsimp only [weightedDiagDensityCLM, ContinuousLinearMap.comp_apply,
     LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry]
-  rw [MusielakOrliczSpace.coeFn_congrEquiv]
-  rfl
+  rw [MusielakOrliczSpace.coeFn_congrEquiv, WeightedFractionalMusielakSobolev.coeFn_def u]; rfl
 
 theorem norm_weightedDiffQuotDensityCLM {d : ℕ} {s : ℝ}
     (a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
@@ -1054,7 +1222,7 @@ theorem energyFunctional_eq_modular_diff {d : ℕ} {s : ℝ}
   refine ⟨hint_w, ?_⟩
   rw [energyFunctional_def, h1, h2, heq_w]
 
-/-- Continuous linear Fréchet derivative functional `I'(u) ∈ \mathbb{E}^*` (`\eqref{2eq72}`,
+/-- Continuous linear Fréchet derivative functional `I'(u) ∈ \mathbb{E}^*` (`(7.3)`,
 `main.tex:1236-1239`). -/
 def energyFDeriv {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -1137,7 +1305,7 @@ theorem energyFDeriv_sub_apply_sub {d : ℕ} {s : ℝ}
   simp only [sub_apply, add_apply, ContinuousLinearMap.comp_apply, map_sub]
   ring
 
-/-- Integral representation `\eqref{2eq72}` (`main.tex:1236-1239`) of `energyFDeriv`. -/
+/-- Integral representation `(7.3)` (`main.tex:1236-1239`) of `energyFDeriv`. -/
 theorem energyFDeriv_apply {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus C₁ C₂ β V₀ : ℝ} {V : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -1211,7 +1379,7 @@ theorem energyFDeriv_apply {d : ℕ} {s : ℝ}
     rw [coeFn_weightedDiagDensityCLM a V u, coeFn_weightedDiagDensityCLM a V v,
       genFlux_weightedDiagDensity_apply]
 
-/-- Fréchet differentiability of `energyFunctional` (`\eqref{2eq71}`--`\eqref{2eq72}`,
+/-- Fréchet differentiability of `energyFunctional` (`(7.2)`--`(7.3)`,
 `main.tex:1235-1239`). -/
 theorem hasFDerivAt_energyFunctional {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}

@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes three interconnected algebraic structures for type I Argyres--Douglas
 theories $D_p(\mathfrak{sl}_N, [Y])$ from Sections 2.5, 3.1, 3.2, and 3.4 of
-Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`):
+Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v2`):
 
 1. **Partition operations for Type I equivalences via `YoungDiagram.boxComplement`**:
    column-addition `addFullCols` ($[Y] \mapsto [p^l, Y]$), box complementation
@@ -97,7 +97,7 @@ Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`):
   `Papers.arxiv_2311_12123.erratum_L1451_swapped_duality_counterexample`,
   `Papers.arxiv_2311_12123.erratum_L1453_double_truncation_denom_counterexample`.
 
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 
 - `subsec:ADVOA`, `eq:MqlN` (Section 2.5, lines 992--1036):
   `boundaryAdmissibleLevel`, `typeIAffineVOA`, `associatedVarietyPartition`,
@@ -123,7 +123,7 @@ Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`):
 
 ## Source notes
 
-Three statement discrepancies in Section 3.2 of `arXiv:2311.12123v1` are formalized with explicit
+Three statement discrepancies in Section 3.2 of `arXiv:2311.12123v2` are formalized with explicit
 counterexamples and sharp repaired statements:
 1. Line 1430 writes `ql - N` in place of `qN - N = (q - 1)N` for the rectangular complement
    `[(q - 1)^N]` of `[1^N]` (`erratum_L1430_ql_vs_qN_counterexample`).

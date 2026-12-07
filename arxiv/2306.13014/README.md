@@ -1,5 +1,7 @@
 # The Binomial Random Graph is a Bad Inducer (`arXiv:2306.13014`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of *The Binomial Random Graph is a Bad Inducer* by Vishesh Jain,
 Marcus Michelen, and Fan Wei (`arXiv:2306.13014`). Every definition, fact, lemma, proposition,
 corollary, worked example, and main theorem in `main.tex` is proved
@@ -10,7 +12,7 @@ with zero `sorry`s under standard Lean axioms (no external megatheorems or conje
 - **Title**: *The Binomial Random Graph is a Bad Inducer*
 - **Author(s)**: Vishesh Jain, Marcus Michelen, Fan Wei
 - **Copyright**: Copyright © 2026 Vishesh Jain, Marcus Michelen, Fan Wei (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.13014 (`arXiv:2306.13014`); DOI: https://doi.org/10.1002/rsa.70067; Random Structures & Algorithms
+- **Source**: https://arxiv.org/abs/2306.13014 (`arXiv:2306.13014v2`); DOI: https://doi.org/10.1002/rsa.70067; Random Structures & Algorithms
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,5 +1,7 @@
 # Formalization of *A Characterization of $4$-Connected Graphs with no $K_{3,3}+v$-Minor* (`arXiv:2310.12283`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 > **Important Notice (Source Discrepancies & Adjusted Formulations):** Several literal statements in the source paper (Theorem 1.1, Theorem 2.3, and Lemma 3.5 in `A_characterization_of_4-connected_graphs_with_no_K3,3+v-minor.tex`, `arXiv:2310.12283`) do not hold as stated. Specifically, $\Gamma_3$ already contains a $K_{3,3}+v$ minor, and repeated $4$-splits of $C_5^2$ (such as $K_7$) need not be $(K_{3,3}+v)$-minor-free. This repository proves explicit zero-`sorry` refutations of those literal statements under standard Lean axioms (`Papers.arxiv_2310_12283.not_literal_thm_1_1_with_gamma3`, `Papers.arxiv_2310_12283.not_literal_thm_jia`, `Papers.arxiv_2310_12283.not_literal_lem3_5`), proves standing-hypothesis non-vacuity (`Papers.arxiv_2310_12283.standing_hypotheses_nonvacuous`), and proves the sharp repaired classification (`Papers.arxiv_2310_12283.thm_1_1_classification_iff`). See [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes
@@ -56,7 +58,7 @@ All references below refer to the compiled LaTeX source `A_characterization_of_4
 - **Title**: *A Characterization of $4$-Connected Graphs with no $ K_{3,3}+v $-Minor*
 - **Author(s)**: Linsong Wei, Yuqi Xu, Weihua Yang, Yunxia Zhang
 - **Copyright**: Copyright © 2023 Linsong Wei, Yuqi Xu, Weihua Yang, Yunxia Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.12283 (`arXiv:2310.12283`); The Electronic Journal of Combinatorics
+- **Source**: https://arxiv.org/abs/2310.12283 (`arXiv:2310.12283v2`); The Electronic Journal of Combinatorics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

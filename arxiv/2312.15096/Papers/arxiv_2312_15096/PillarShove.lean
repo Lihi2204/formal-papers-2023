@@ -25,6 +25,8 @@ safe with explicit constant $8$ under `configPotential`.
 ## Main results
 
 * `pillar_shove_reachable`: full $O(|P|)$ safe pillar shove (`main.tex:331-334`).
+* `operationE_move`: Operation (e) (`enum:pillar_f`, `main.tex:337-341`), unlocking $P$'s head if
+  necessary and shoving $\langle x, y, z_b .. z'_b \rangle$ via `pillar_shove_reachable`.
 -/
 
 namespace Papers.arxiv_2312_15096
@@ -1060,6 +1062,277 @@ theorem pillar_shove_reachable {C : Finset Coord} (hnn : IsNonneg C)
     · have hall := ((hseq1.trans hseq2).trans hseq3).trans hseq4
       rwa [← hstart, hshove_eq] at hall
     · omega
+
+/-- **Operation (e)** (`enum:pillar_f`, `main.tex:337-341`): if `P` is a non-cut subpillar of a
+valid nonnegative configuration `C` to which operation (a) does not apply and `AppliesE C P` holds,
+then (after unlocking `P`'s head if necessary) the subpillar `⟨P.x, P.y, P.zb, P'.zb⟩` admits a
+pillar shove in at most `14 * (P'.zb - P.zb).toNat + 66` valid moves, preserving nonnegativity,
+decreasing `coordSumZ` by `P'.zb - P.zb`, and reducing `repairedConfigPotential` by at least
+`12 * (P'.zb - P.zb)` safely
+(`m ≤ 8 * (repairedConfigPotential C - repairedConfigPotential C')`). -/
+theorem operationE_move {C : Finset Coord} (hval : IsValidConfig C)
+    {P : Subpillar} (hPsub : IsSubpillar C P) (hPnc : IsNonCutSet C P.cubes)
+    (hnotA : ¬ AppliesA C P) (hE : AppliesE C P) :
+    ∃ (P' : Subpillar) (m : ℕ) (C' : Finset Coord),
+      IsSideAdjSubpillar C P P' ∧ P.zb < P'.zb ∧
+      m ≤ 14 * (P'.zb - P.zb).toNat + 66 ∧
+      IsMoveSeq m C C' ∧ IsNonneg C' ∧
+      coordSumZ C' = coordSumZ C - (P'.zb - P.zb) ∧
+      repairedConfigPotential C' + 12 * (P'.zb - P.zb) ≤ repairedConfigPotential C ∧
+      (m : ℤ) ≤ 8 * (repairedConfigPotential C - repairedConfigPotential C') := by
+  obtain ⟨huniq, P', hP'adj, hP'lt, hP'min, x'', y'', hside'', hne'', hnot''⟩ := appliesE_iff.mp hE
+  obtain ⟨hP'p, hside1, hov⟩ := isSideAdjPillar_iff_overlap.mp hP'adj
+  have hP'le := P'.hle
+  have hS_le : P'.zb ≤ P.zt := by
+    have : P'.zb ≤ max P.zb P'.zb := le_max_right _ _
+    have : min P.zt P'.zt ≤ P.zt := min_le_left _ _
+    omega
+  let S : Subpillar := ⟨P.x, P.y, P.zb, P'.zb, by omega⟩
+  have hSsub : IsSubpillar C S := by
+    rw [isSubpillar_iff]
+    intro c hc
+    rw [Subpillar.mem_cubes_iff] at hc
+    exact hPsub.subset ((Subpillar.mem_cubes_iff P c).mpr
+      ⟨hc.1, hc.2.1, hc.2.2.1, by dsimp [S] at hc; omega⟩)
+  have hhead' : (P'.x, P'.y, S.zt) ∈ C := hP'p.subset P'.bottom_mem_cubes
+  have hempty1 : ∀ z : ℤ, S.zb ≤ z → z ≤ S.zt - 1 → (P'.x, P'.y, z) ∉ C := by
+    intro z hz1 hz2 hc
+    let Q := pillarOf C (P'.x, P'.y, z) hc
+    have hQp := pillarOf_isPillar hc
+    have hQc := (Subpillar.mem_cubes_iff Q _).mp (mem_pillarOf hc)
+    dsimp only at hQc
+    have hQadj : IsSideAdjSubpillar C P Q := isSideAdjPillar_iff_overlap.mpr
+      ⟨hQp, by rw [← hQc.1, ← hQc.2.1]; exact hside1, by dsimp [S] at hz1 hz2; omega⟩
+    have hQP' : Q = P' := huniq P'.x P'.y hside1 Q P' hQadj hP'adj hQc.1.symm hQc.2.1.symm rfl rfl
+    have hQzb : Q.zb = P'.zb := congrArg Subpillar.zb hQP'
+    dsimp [S] at hz2
+    omega
+  have hempty2 : ∀ z : ℤ, S.zb ≤ z → z ≤ S.zt - 1 → (x'', y'', z) ∉ C := by
+    intro z hz1 hz2 hc
+    let Q := pillarOf C (x'', y'', z) hc
+    have hQp := pillarOf_isPillar hc
+    have hQc := (Subpillar.mem_cubes_iff Q _).mp (mem_pillarOf hc)
+    dsimp only at hQc
+    have hQadj : IsSideAdjSubpillar C P Q := isSideAdjPillar_iff_overlap.mpr
+      ⟨hQp, by rw [← hQc.1, ← hQc.2.1]; exact hside'', by dsimp [S] at hz1 hz2; omega⟩
+    have hQgt : P.zb < Q.zb := by
+      by_contra hle
+      exact hnot'' (hQp.subset ((Subpillar.mem_cubes_iff Q _).mpr
+        ⟨hQc.1, hQc.2.1, by dsimp only; omega, by dsimp only [S] at hz1; dsimp only; omega⟩))
+    have hmin := hP'min Q hQadj hQgt
+    dsimp [S] at hz2
+    omega
+  by_cases hSnc : IsNonCutSet C S.cubes
+  · obtain ⟨m, hm_le, hseq, hnn', hZ, _, hrpot, _⟩ := pillar_shove_reachable hval.nonneg
+      hSsub hSnc (by dsimp [S]; exact hP'lt) hside1 hside'' (Ne.symm hne'') hhead'
+      hempty1 hempty2
+    have hSzb_eq : S.zb = P.zb := rfl
+    have hSzt_eq : S.zt = P'.zb := rfl
+    rw [hSzb_eq, hSzt_eq] at hm_le hZ hrpot
+    have hm_le' : m ≤ 14 * (P'.zb - P.zb).toNat + 66 := by omega
+    have hrpot' : repairedConfigPotential (shove C S P'.x P'.y) + 12 * (P'.zb - P.zb) ≤
+        repairedConfigPotential C := by
+      have hpos : 1 ≤ P'.zb - P.zb := by omega
+      nlinarith
+    have hsafe : (m : ℤ) ≤ 8 * (repairedConfigPotential C -
+        repairedConfigPotential (shove C S P'.x P'.y)) := by
+      have h1 : 1 ≤ (P'.zb - P.zb).toNat := by omega
+      have h2 : (m : ℤ) ≤ 80 * (P'.zb - P.zb) := by
+        have : m ≤ 80 * (P'.zb - P.zb).toNat := by nlinarith
+        omega
+      omega
+    exact ⟨P', m, shove C S P'.x P'.y, hP'adj, hP'lt, hm_le', hseq, hnn', hZ, hrpot', hsafe⟩
+  · have hSlt : P'.zb < P.zt := by
+      by_contra hge
+      have heq : P'.zb = P.zt := by omega
+      have hScubes : S.cubes = P.cubes := by
+        ext c; simp only [S, Subpillar.mem_cubes_iff, heq]
+      exact hSnc (by rwa [hScubes])
+    let U : Subpillar := ⟨P.x, P.y, P'.zb + 1, P.zt, by omega⟩
+    have hPU_split : C \ S.cubes = (C \ P.cubes) ∪ U.cubes := by
+      ext c
+      simp only [S, U, Finset.mem_sdiff, Finset.mem_union, Subpillar.mem_cubes_iff]
+      constructor
+      · rintro ⟨hcC, hcnotS⟩
+        by_cases hcP : c.1 = P.x ∧ c.2.1 = P.y ∧ P.zb ≤ c.2.2 ∧ c.2.2 ≤ P.zt
+        · right; refine ⟨hcP.1, hcP.2.1, ?_, hcP.2.2.2⟩
+          by_contra hle; exact hcnotS ⟨hcP.1, hcP.2.1, hcP.2.2.1, by omega⟩
+        · exact Or.inl ⟨hcC, hcP⟩
+      · rintro (⟨hcC, hcnotP⟩ | hcU)
+        · exact ⟨hcC, fun hcS ↦ hcnotP ⟨hcS.1, hcS.2.1, hcS.2.2.1, by omega⟩⟩
+        · exact ⟨hPsub.subset ((Subpillar.mem_cubes_iff P c).mpr ⟨hcU.1, hcU.2.1, by omega,
+            hcU.2.2.2⟩), fun hcS ↦ by omega⟩
+    have hne_sdiff : (C \ P.cubes).Nonempty :=
+      ⟨(P'.x, P'.y, P'.zb), Finset.mem_sdiff.mpr ⟨hhead',
+        Finset.disjoint_right.mp (sideAdj_disjoint hP'adj) P'.bottom_mem_cubes⟩⟩
+    have hbase_conn : IsConnected (C \ P.cubes) := hPnc.connected_of_nonempty hne_sdiff
+    have hnadj_U : ¬ SetsAdj U.cubes (C \ P.cubes) := by
+      intro hadj
+      apply hSnc
+      rw [isNonCutSet_iff]; right
+      rw [hPU_split]
+      exact isConnected_union hbase_conn (isConnected_subpillar U)
+        (Or.inr (setsAdj_iff.mpr (by
+          obtain ⟨u, hu, v, hv, huv⟩ := setsAdj_iff.mp hadj
+          exact ⟨v, hv, u, hu, gridAdj_symm huv⟩)))
+    have hP'zt : P'.zt = P'.zb := by
+      by_contra hne
+      have hgt : P'.zb + 1 ≤ P'.zt := by omega
+      have hmemP' : (P'.x, P'.y, P'.zb + 1) ∈ C \ P.cubes := Finset.mem_sdiff.mpr
+        ⟨hP'p.subset ((Subpillar.mem_cubes_iff P' _).mpr ⟨rfl, rfl, by dsimp only; omega, hgt⟩),
+          Finset.disjoint_right.mp (sideAdj_disjoint hP'adj)
+            ((Subpillar.mem_cubes_iff P' _).mpr ⟨rfl, rfl, by dsimp only; omega, hgt⟩)⟩
+      have hmemU : (P.x, P.y, P'.zb + 1) ∈ U.cubes :=
+        (Subpillar.mem_cubes_iff U _).mpr ⟨rfl, rfl, le_rfl, hSlt⟩
+      exact hnadj_U (setsAdj_iff.mpr ⟨_, hmemU, _, hmemP', gridAdj_horiz hside1⟩)
+    have hP'top : IsTopmostAdjSubpillar C P P' := by
+      refine isTopmostAdjPillar_iff.mpr ⟨hP'adj, fun Q hQ hx hy ↦ ?_⟩
+      have hQP' : Q = P' := huniq P'.x P'.y hside1 Q P' hQ hP'adj hx hy rfl rfl
+      subst hQP'; exact le_rfl
+    have hPzt_eq : P.zt = P'.zb + 1 := by
+      have hge : P.zt - 1 ≤ P'.zt := by
+        by_contra hlt; exact hnotA (appliesA_iff.mpr ⟨P', hP'top, by omega⟩)
+      omega
+    let hd : Coord := (P.x, P.y, P.zt)
+    let hd' : Coord := (P'.x, P'.y, P.zt)
+    have hhd_U : hd ∈ U.cubes :=
+      (Subpillar.mem_cubes_iff U hd).mpr ⟨rfl, rfl, by dsimp [U, hd]; omega, le_rfl⟩
+    have hhd'_notC : hd' ∉ C := by
+      intro hc
+      have hnotP : hd' ∉ P.cubes := by
+        intro hp; rw [Subpillar.mem_cubes_iff] at hp
+        exact isSide_ne hside1 (Prod.ext hp.1.symm hp.2.1.symm)
+      exact hnadj_U (setsAdj_iff.mpr ⟨hd, hhd_U, hd', Finset.mem_sdiff.mpr ⟨hc, hnotP⟩,
+        gridAdj_horiz hside1⟩)
+    have hEhd_eq : C.erase hd = (C \ P.cubes) ∪ S.cubes := by
+      ext c
+      simp only [Finset.mem_erase, Finset.mem_union, Finset.mem_sdiff, Subpillar.mem_cubes_iff]
+      constructor
+      · rintro ⟨hchd, hcC⟩
+        by_cases hcP : c.1 = P.x ∧ c.2.1 = P.y ∧ P.zb ≤ c.2.2 ∧ c.2.2 ≤ P.zt
+        · right
+          have hcz : c.2.2 ≠ P.zt := fun hz ↦ hchd (by
+            rcases c with ⟨cx, cy, cz⟩; simp only [Prod.mk.injEq, hd]; exact ⟨hcP.1, hcP.2.1, hz⟩)
+          exact ⟨hcP.1, hcP.2.1, hcP.2.2.1, by dsimp [S]; omega⟩
+        · exact Or.inl ⟨hcC, hcP⟩
+      · rintro (⟨hcC, hcnotP⟩ | hcS)
+        · exact ⟨fun h ↦ hcnotP (by rw [h]; exact ⟨rfl, rfl, P.hle, le_rfl⟩), hcC⟩
+        · exact ⟨fun h ↦ by
+              have := congrArg (fun q : Coord ↦ q.2.2) h
+              dsimp [hd, S] at this hcS; omega,
+            hSsub.subset ((Subpillar.mem_cubes_iff S c).mpr hcS)⟩
+    have hEhd_conn : IsConnected (C.erase hd) := by
+      rw [hEhd_eq]
+      refine isConnected_union hbase_conn (isConnected_subpillar S) (Or.inr (setsAdj_iff.mpr
+        ⟨(P'.x, P'.y, P'.zb), Finset.mem_sdiff.mpr ⟨hhead',
+          Finset.disjoint_right.mp (sideAdj_disjoint hP'adj) P'.bottom_mem_cubes⟩,
+          (P.x, P.y, P'.zb), (Subpillar.mem_cubes_iff S _).mpr ⟨rfl, rfl, by dsimp [S]; omega,
+            le_rfl⟩, gridAdj_horiz (isSide_symm hside1)⟩))
+    let a : Coord := (P.x, P.y, P'.zb)
+    let b : Coord := (P'.x, P'.y, P'.zb)
+    have hcyc : IsFourCycle hd hd' b a := by
+      rw [isFourCycle_iff]
+      refine ⟨fun h ↦ isSide_ne hside1 (Prod.ext (congrArg (fun q : Coord ↦ q.1) h)
+          (congrArg (fun q : Coord ↦ q.2.1) h)),
+        fun h ↦ isSide_ne (isSide_symm hside1) (Prod.ext (congrArg (fun q : Coord ↦ q.1) h)
+          (congrArg (fun q : Coord ↦ q.2.1) h)),
+        gridAdj_horiz hside1, ?_, gridAdj_horiz (isSide_symm hside1), ?_⟩
+      · rw [gridAdj_iff]; dsimp [hd', b]; rw [hPzt_eq]; ring_nf; norm_num
+      · rw [gridAdj_iff]; dsimp [a, hd]; rw [hPzt_eq]; ring_nf; norm_num
+    have haC : a ∈ C := hSsub.subset ((Subpillar.mem_cubes_iff S a).mpr
+      ⟨rfl, rfl, by dsimp [S, a]; omega, le_rfl⟩)
+    have hmove : IsMove C hd hd' :=
+      isMove_iff.mpr ⟨Or.inl (isSlide_iff.mpr ⟨hPsub.subset P.top_mem_cubes, hhd'_notC, a, b,
+        hcyc, haC, hhead'⟩), hEhd_conn⟩
+    let C₁ := applyMove C hd hd'
+    have hnn₁ : IsNonneg C₁ := by
+      rw [isNonneg_iff]; intro c hc
+      rcases mem_applyMove.mp hc with rfl | ⟨_, hcC⟩
+      · have h1 := hval.nonneg.mem hhead'
+        have h2 := hval.nonneg.mem (hPsub.subset P.top_mem_cubes)
+        exact ⟨h1.1, h1.2.1, h2.2.2⟩
+      · exact hval.nonneg.mem hcC
+    have hSsub₁ : IsSubpillar C₁ S := by
+      rw [isSubpillar_iff]
+      intro c hc
+      refine mem_applyMove.mpr (Or.inr ⟨fun h ↦ ?_, hSsub.subset hc⟩)
+      rw [Subpillar.mem_cubes_iff] at hc
+      have := congrArg (fun q : Coord ↦ q.2.2) h
+      dsimp [hd, S] at this hc; omega
+    have hSnc₁ : IsNonCutSet C₁ S.cubes := by
+      rw [isNonCutSet_iff]; right
+      have hsdiff : C₁ \ S.cubes = insert hd' (C \ P.cubes) := by
+        ext c
+        simp only [C₁, Finset.mem_sdiff, mem_applyMove, Finset.mem_insert, Subpillar.mem_cubes_iff]
+        constructor
+        · rintro ⟨rfl | ⟨hchd, hcC⟩, hcnotS⟩
+          · exact Or.inl rfl
+          · right; refine ⟨hcC, fun hcP ↦ ?_⟩
+            have hcz : c.2.2 ≠ P.zt := fun hz ↦ hchd (by
+              rcases c with ⟨cx, cy, cz⟩; simp only [Prod.mk.injEq, hd]; exact ⟨hcP.1, hcP.2.1, hz⟩)
+            exact hcnotS ⟨hcP.1, hcP.2.1, hcP.2.2.1, by dsimp [S]; omega⟩
+        · rintro (rfl | ⟨hcC, hcnotP⟩)
+          · exact ⟨Or.inl rfl, fun hcS ↦ isSide_ne hside1 (Prod.ext hcS.1.symm hcS.2.1.symm)⟩
+          · exact ⟨Or.inr ⟨fun h ↦ hcnotP (by rw [h]; exact ⟨rfl, rfl, P.hle, le_rfl⟩), hcC⟩,
+              fun hcS ↦ by
+                dsimp [S] at hcS
+                exact hcnotP ⟨hcS.1, hcS.2.1, hcS.2.2.1, by omega⟩⟩
+      rw [hsdiff]
+      refine isConnected_insert_of_adj hbase_conn (Finset.mem_sdiff.mpr ⟨hhead',
+        Finset.disjoint_right.mp (sideAdj_disjoint hP'adj) P'.bottom_mem_cubes⟩) ?_
+      rw [gridAdj_iff]; dsimp [S, hd']; rw [hPzt_eq]; ring_nf; norm_num
+    have hhead'₁ : (P'.x, P'.y, S.zt) ∈ C₁ := by
+      refine mem_applyMove.mpr (Or.inr ⟨fun h ↦ ?_, hhead'⟩)
+      have := congrArg (fun q : Coord ↦ q.2.2) h
+      dsimp [S, hd] at this; omega
+    have hempty1₁ : ∀ z : ℤ, S.zb ≤ z → z ≤ S.zt - 1 → (P'.x, P'.y, z) ∉ C₁ := by
+      intro z hz1 hz2 hm
+      rcases mem_applyMove.mp hm with heq | ⟨_, hc⟩
+      · have := congrArg (fun q : Coord ↦ q.2.2) heq
+        dsimp [S, hd'] at hz2 this; omega
+      · exact hempty1 z hz1 hz2 hc
+    have hempty2₁ : ∀ z : ℤ, S.zb ≤ z → z ≤ S.zt - 1 → (x'', y'', z) ∉ C₁ := by
+      intro z hz1 hz2 hm
+      rcases mem_applyMove.mp hm with heq | ⟨_, hc⟩
+      · exact hne'' (Prod.ext (congrArg (fun q : Coord ↦ q.1) heq)
+          (congrArg (fun q : Coord ↦ q.2.1) heq))
+      · exact hempty2 z hz1 hz2 hc
+    obtain ⟨m₁, hm₁_le, hseq₁, hnn', hZ₁, _, hrpot₁, _⟩ := pillar_shove_reachable hnn₁
+      hSsub₁ hSnc₁ (by dsimp [S]; exact hP'lt) hside1 hside'' (Ne.symm hne'') hhead'₁
+      hempty1₁ hempty2₁
+    have hSzb_eq : S.zb = P.zb := rfl
+    have hSzt_eq : S.zt = P'.zb := rfl
+    rw [hSzb_eq, hSzt_eq] at hm₁_le hZ₁ hrpot₁
+    have hZ_eq : coordSumZ (shove C₁ S P'.x P'.y) = coordSumZ C - (P'.zb - P.zb) := by
+      have hZ_step := coordSumZ_applyMove (hPsub.subset P.top_mem_cubes) hhd'_notC
+      dsimp only [C₁, hd, hd'] at hZ₁ hZ_step ⊢; omega
+    have hrpot_step : repairedConfigPotential C₁ ≤ repairedConfigPotential C + 15 := by
+      have hdiff := repairedConfigPotential_applyMove (hPsub.subset P.top_mem_cubes) hhd'_notC
+      have hPnn_z : 0 ≤ P.zb := (hval.nonneg.mem (hPsub.subset P.bottom_mem_cubes)).2.2
+      have hzt2 : 1 < P.zt := by omega
+      have hw1 : cubeWeight hd = 5 := cubeWeight_of_one_lt_z hzt2
+      have hw2 : cubeWeight hd' = 5 := cubeWeight_of_one_lt_z hzt2
+      rw [repairedCubePotential_eq, repairedCubePotential_eq, hw1, hw2] at hdiff
+      have hs1 := (isSide_iff P.x P.y P'.x P'.y).mp hside1
+      have hlin : P'.x + 3 * P'.y ≤ P.x + 3 * P.y + 3 := by
+        rcases abs_cases (P.x - P'.x) with ⟨_, _⟩ | ⟨_, _⟩ <;>
+          rcases abs_cases (P.y - P'.y) with ⟨_, _⟩ | ⟨_, _⟩ <;> omega
+      dsimp [C₁, hd, hd'] at hdiff ⊢
+      linarith
+    have hrpot_tot : repairedConfigPotential (shove C₁ S P'.x P'.y) + 12 * (P'.zb - P.zb) ≤
+        repairedConfigPotential C := by
+      have hpos : 1 ≤ P'.zb - P.zb := by omega
+      nlinarith
+    have hm_le' : m₁ + 1 ≤ 14 * (P'.zb - P.zb).toNat + 66 := by omega
+    have hsafe : ((m₁ + 1 : ℕ) : ℤ) ≤ 8 * (repairedConfigPotential C -
+        repairedConfigPotential (shove C₁ S P'.x P'.y)) := by
+      have h1 : 1 ≤ (P'.zb - P.zb).toNat := by omega
+      have h2 : ((m₁ + 1 : ℕ) : ℤ) ≤ 80 * (P'.zb - P.zb) := by
+        have : m₁ + 1 ≤ 80 * (P'.zb - P.zb).toNat := by nlinarith
+        omega
+      omega
+    exact ⟨P', m₁ + 1, shove C₁ S P'.x P'.y, hP'adj, hP'lt, hm_le',
+      IsMoveSeq.cons hmove hseq₁, hnn', hZ_eq, hrpot_tot, hsafe⟩
 
 end
 

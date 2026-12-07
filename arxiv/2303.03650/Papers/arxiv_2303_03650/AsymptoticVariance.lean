@@ -44,10 +44,10 @@ $t \to \infty$ for Michael C. H. Choi and Geoffrey Wolfer,
 ## Source correspondence
 
 * `paper.tex` (`arXiv:2303.03650v4`), Section 3.5
-  (`\label{thm:Peskun}`, `\label{def:spectralgap}`).
+  (Eq. (3.18) at line 1092 and Theorem 3.7 at lines 1109–1142).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix ENNReal NNReal Topology
 
@@ -115,7 +115,7 @@ theorem genAsympVar_def [Nontrivial X] {π : X → ℝ} (hπ : IsProbDist π) (h
     {L : Matrix X X ℝ} (hL : IsReversibleGenerator π L) (hgap : 0 < genSpectralGap π L)
     (h : X → ℝ) :
     genAsympVar hπ hπ_pos hL hgap h =
-      2 * l2Inner π (genPoissonSol hπ hπ_pos hL hgap h) (h - fun _ ↦ ∑ z, π z * h z) := rfl
+      2 * l2Inner π (genPoissonSol hπ hπ_pos hL hgap h) (h - fun _ ↦ ∑ z, π z * h z) := by rfl
 
 /-- Dirichlet-energy representation $\sigma^2(h, L, \pi) = 2\langle (-L) g, g \rangle_\pi$ where
 $g = (-L)^{-1}(h - \pi(h))$. -/
@@ -146,11 +146,11 @@ theorem genAsympVar_add_const [Nontrivial X] {π : X → ℝ} (hπ : IsProbDist 
       calc ∑ z : X, π z * (h + fun _ : X ↦ c) z
           = ∑ z : X, (π z * h z + π z * c) :=
               Finset.sum_congr rfl fun z _ ↦ by
-                have hz : (h + fun _ : X ↦ c) z = h z + c := rfl
+                have hz : (h + fun _ : X ↦ c) z = h z + c := by rfl
                 rw [hz, mul_add]
         _ = (∑ z : X, π z * h z) + ∑ z : X, π z * c := Finset.sum_add_distrib
         _ = ∑ z : X, π z * h z + c := by rw [← Finset.sum_mul, hπ.sum_eq_one, one_mul]
-    have hx : (h + fun _ : X ↦ c) x = h x + c := rfl
+    have hx : (h + fun _ : X ↦ c) x = h x + c := by rfl
     change (h + fun _ : X ↦ c) x - ∑ z : X, π z * (h + fun _ : X ↦ c) z = h x - ∑ z : X, π z * h z
     rw [hsum, hx]; ring
   have hg : genPoissonSol hπ hπ_pos hL hgap (h + fun _ ↦ c) = genPoissonSol hπ hπ_pos hL hgap h :=
@@ -308,7 +308,7 @@ theorem ctmcTimeAvgVar_def (π : X → ℝ) (hπ : IsProbDist π) (L : Matrix X 
     (hL : L.IsMarkovGenerator) (h : X → ℝ) (t : ℝ) :
     ctmcTimeAvgVar π hπ L hL h t = if t ≤ 0 then 0 else
       ∫ ω, ((1 / t) * ∫ s in (0 : ℝ)..t, (h (ctmcPath ω s.toNNReal) - ∑ z, π z * h z)) ^ 2
-        ∂(ctmcLaw π hπ L hL) := rfl
+        ∂(ctmcLaw π hπ L hL) := by rfl
 
 private lemma ctmcLaw_path_expectation_pair {π : X → ℝ} (hπ : IsProbDist π)
     {L : Matrix X X ℝ} (hL : IsReversibleGenerator π L) (f : X → ℝ) {s u : ℝ} (hs : 0 ≤ s)

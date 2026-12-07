@@ -17,7 +17,7 @@ public import Papers.arxiv_2301_01553.StepConstruction
 # Local Perturbations and Density of $\mathscr{U}_d$ (Step 3)
 
 This module formalizes Step 3 of the proof of Theorem 2.2 in Shunsuke
-Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v1`),
+Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v2`),
 constructing the compactly supported local perturbations $G_{\alpha, c}$ (`perturbation`),
 proving Lemma 3.2 (`lemma_3_2`) and Lemma 3.3 (`lemma_3_3`), and establishing that $\mathscr{U}_d$
 is dense in $\mathscr{U}$ for every integer $d \ge 2$ (`dense_U_d`).

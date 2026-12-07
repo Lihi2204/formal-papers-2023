@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jobst Ziebell, "$\theta$-splitting
-   Densities and Reflection Positivity", arXiv:2308.01051, https://arxiv.org/abs/2308.01051v1,
+   Densities and Reflection Positivity", arXiv:2308.01051, https://arxiv.org/abs/2308.01051v2,
    DOI: https://doi.org/10.1007/s11005-024-01799-8. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Distribution.TestFunction.PartitionOfUnity
 
 Formalization of Section 3 (Definition 3.1, Theorem 3.2 `thm:ReflectionPositiveL2`, and the
 centered-Gaussian characterization Theorem 3.3) of Ziebell (*$\theta$-splitting Densities and
-Reflection Positivity*, `arXiv:2308.01051v1`), together with an explicit uncentered
+Reflection Positivity*, `arXiv:2308.01051v2`), together with an explicit uncentered
 counterexample on `DistSpace d` demonstrating why centering is required in Theorem 3.3.
 
 ## Main declarations

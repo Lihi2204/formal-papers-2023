@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clément Dallard, Vadim Lozin, Martin
    Milanič, Kenny Štorgel, Viktor Zamaraev, "Functionality of box intersection graphs",
-   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v1, DOI:
+   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v2, DOI:
    https://doi.org/10.1007/s00025-023-02075-2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -55,7 +55,7 @@ symmetric difference parameter for `Papers.arxiv_2301_09493.abcGraphClass`.
 
 Formalizes Theorem 5.2 (, lines 342–529) of Clément Dallard, Vadim
 Lozin, Martin Milanič, Kenny Štorgel, and Viktor Zamaraev, *Functionality of box intersection
-graphs* (`arXiv:2301.09493v1`, `main.tex`):
+graphs* (`arXiv:2301.09493v2`, `main.tex`):
 - Grid coordinates, fiber counts, and Manhattan separation: `Papers.arxiv_2301_09493.bxNat`,
   `Papers.arxiv_2301_09493.byNat`, `Papers.arxiv_2301_09493.card_filter_bxNat_eq`,
   `Papers.arxiv_2301_09493.card_filter_byNat_eq`,

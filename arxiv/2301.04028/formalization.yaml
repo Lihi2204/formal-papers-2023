@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv-2301.04028"
-  description: "Lean 4 formalization of Minoru Wakimoto, *On the characters of a certain series of N=4 superconformal modules* (`arXiv:2301.04028v1`, 2023-01-10), in `namespace Papers.arxiv_2301_04028`."
+  description: "Lean 4 formalization of Minoru Wakimoto, *On the characters of a certain series of N=4 superconformal modules* (`arXiv:2301.04028v2`, 2023-01-10), in `namespace Papers.arxiv_2301_04028`."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2301.04028"
     source_category: "arxiv"
     arxiv: "2301.04028"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
 
 classification:

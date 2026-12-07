@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2312.03563v1`
+# Formalization of `arXiv:2312.03563v6`
 
-Formalization in Lean 4 of Alan Frieze and Aditya Raut's paper on the chromatic and list chromatic numbers of the square $G_2 = G_{n, c/n}^2$ of a sparse Erdős–Rényi random graph (`arXiv:2312.03563v1`, 2023-12-06; compiled TeX title: *List chromatic number of the square of a sparse random graph*).
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Alan Frieze and Aditya Raut's paper on the chromatic and list chromatic numbers of the square $G_2 = G_{n, c/n}^2$ of a sparse Erdős–Rényi random graph (`arXiv:2312.03563v6`, 2023-12-06; compiled TeX title: *List chromatic number of the square of a sparse random graph*).
 
 ## Formalization Notes
 
-Source: Alan Frieze and Aditya Raut, *A note on the chromatic number of the square of a sparse random graph* (compiled TeX title: *List chromatic number of the square of a sparse random graph*), `arXiv:2312.03563v1` (`main.tex`).
+Source: Alan Frieze and Aditya Raut, *A note on the chromatic number of the square of a sparse random graph* (compiled TeX title: *List chromatic number of the square of a sparse random graph*), `arXiv:2312.03563v6` (`main.tex`).
 
-Two intermediate proof details in Section 2 of `arXiv:2312.03563v1` are documented below under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Both are localized to intermediate density/coloring steps and leave both Corollary 9 (`Papers.arxiv_2312_03563.holdsWhp_isChoosable_induce_compl_wEpsSet`) and Theorem 1 (`Papers.arxiv_2312_03563.holdsWhp_main_th1`) intact.
+Two intermediate proof details in Section 2 of `arXiv:2312.03563v6` are documented below under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Both are localized to intermediate density/coloring steps and leave both Corollary 9 (`Papers.arxiv_2312_03563.holdsWhp_isChoosable_induce_compl_wEpsSet`) and Theorem 1 (`Papers.arxiv_2312_03563.holdsWhp_main_th1`) intact.
 
 ### 1. Lemma 8 (`main.tex:604-606` & `main.tex:736-751`): Omitted `S ∩ V_ε = ∅` Hypothesis and `0 < c < 1` Regime
 
@@ -28,7 +30,7 @@ Two intermediate proof details in Section 2 of `arXiv:2312.03563v1` are document
 - **Title**: *A note on the chromatic number of the square of a sparse random graph*
 - **Author(s)**: Alan Frieze, Aditya Raut
 - **Copyright**: Copyright © 2023 Alan Frieze, Aditya Raut (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.03563 (`arXiv:2312.03563v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2312.03563 (`arXiv:2312.03563v6`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

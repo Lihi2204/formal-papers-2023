@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Peregudin, Igor Furtat, "New
    Dualities in Linear Systems and Optimal Output Control under Bounded Disturbances",
-   arXiv:2302.09413 (v1), https://arxiv.org/abs/2302.09413. Original paper copyright (c) 2023
+   arXiv:2302.09413 (v2), https://arxiv.org/abs/2302.09413. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,11 +30,11 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.LinearAlgebra.Matrix.DotProduct
 
 /-!
-# Ellipsoidal Approximations of Reachable and Observable Sets (`arXiv:2302.09413v1`)
+# Ellipsoidal Approximations of Reachable and Observable Sets (`arXiv:2302.09413v2`)
 
 Formalization of Section 2.2 (Theorems 1–4 and Lemma 1) of Alexey Peregudin and Igor Furtat,
 *New Dualities in Linear Systems and Optimal Output Control under Bounded Disturbances*
-(`arXiv:2302.09413v1`, `main.tex`).
+(`arXiv:2302.09413v2`, `main.tex`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Formalization of Section 2.2 (Theorems 1–4 and Lemma 1) of Alexey Peregudin an
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2302.09413v1`), Section 2.2
+Corresponds to `main.tex` (`arXiv:2302.09413v2`), Section 2.2
 (lines 209–292) and Appendix A.1 (lines 1124–1203):
 - `\label{thm:Pinf}`: `Papers.arxiv_2302_09413.easilyReachableSet_top_subset_outerEllipsoid`.
 - `\label{thm:Q1}`: `Papers.arxiv_2302_09413.innerEllipsoid_subset_hardlyObservableSet_one`.

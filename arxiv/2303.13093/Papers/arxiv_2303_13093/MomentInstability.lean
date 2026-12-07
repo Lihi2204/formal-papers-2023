@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liu Ziyin, Botao Li, Tomer Galanti,
    Masahito Ueda, "Type-II Saddles and Probabilistic Stability of Stochastic Gradient Descent",
-   arXiv:2303.13093 (v1), https://arxiv.org/abs/2303.13093. Original paper copyright (c) 2023
+   arXiv:2303.13093 (v4), https://arxiv.org/abs/2303.13093. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Probability.Independence.Integration
 This module formalizes Theorem 2, Proposition 2, and the threshold erratum counterexample from
 Ziyin, Li, Galanti,
 and Ueda, *Type-II Saddles and Probabilistic Stability of Stochastic Gradient Descent*
-(`arXiv:2303.13093v1`, Section 4.3 and Appendix B.2):
+(`arXiv:2303.13093v4`, Section 4.3 and Appendix B.2):
 
 1. **Insufficiency of $L_p$-norm stability (Theorem 2, Part 1)**: on an explicit two-point
    equiprobable Bernoulli process over `(ℕ → Bool, bernoulliProductMeasure)` with step Hessians
@@ -77,15 +77,15 @@ and Ueda, *Type-II Saddles and Probabilistic Stability of Stochastic Gradient De
 
 ## Source correspondence
 
-Corresponds to `version5_arxiv.tex` (`arXiv:2303.13093v1`):
-- Theorem 2, Part 1 (`\label{prop: moment insufficiency}` (1), `lines 257–260` & Appendix B.2,
+Corresponds to `version5_arxiv.tex` (`arXiv:2303.13093v4`):
+- Theorem 2, Part 1 (`lines 257–260` & Appendix B.2,
   `lines 721–739`): `twoPointStepCoeff`, `twoPointStepHessian`,
   `twoPoint_isProbabilisticallyStable`, `integral_norm_rpow_twoPoint`,
   `exists_probabilisticallyStable_not_isLpStable`.
-- Proposition 2 (`\label{prop: no convergence}`, `lines 743–767`):
+- Proposition 2 (`lines 743–767`):
   `integral_linearizedSGDIterate_sub`, `not_tendsto_integral_convex_dist_of_escape_dir`,
   `exists_init_not_tendsto_integral_convex_dist`, `not_isLpStable_of_escape_dir`.
-- Theorem 2, Part 2 (`\label{prop: moment insufficiency}` (2), `lines 261` & `766`):
+- Theorem 2, Part 2 (`lines 261` & `766`):
   `addHaar_setOf_isLpStable_eq_zero`, `volume_setOf_isLpStable_eq_zero`,
   `exists_strictSaddle_volume_isLpStable_zero`.
 
@@ -327,7 +327,7 @@ theorem twoPoint_isProbabilisticallyStable (E : Type*) [NormedAddCommGroup E] [N
       ≤ bernoulliProductMeasure (allFalseEvent t) := measure_mono (hsub t)
     _ = (1 / 2 : ℝ≥0∞) ^ t := bernoulliProductMeasure_allFalseEvent t
 
-/-- **Exact $p$-th moment formula for the two-point process (Appendix B.2, Eq. (32))**: for
+/-- **Exact $p$-th moment formula for the two-point process (Appendix B.2, Eqs. (37)–(38))**: for
 `lam ≠ 0` and `p > 0`,
 `𝔼[‖θ_t - θ_star‖^p] = ‖θ₀ - θ_star‖^p * (|1 - lam * c₀|^p / 2)^t`. -/
 theorem integral_norm_rpow_twoPoint (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -340,7 +340,7 @@ theorem integral_norm_rpow_twoPoint (E : Type*) [NormedAddCommGroup E] [NormedSp
     bernoulliProductMeasure_real_allFalseEvent, smul_eq_mul]
   ring
 
-/-- **Theorem 2, Part 1 (`\label{prop: moment insufficiency}` (1), lines 257–260 & Appendix B.2,
+/-- **Theorem 2, Part 1 (lines 257–260 & Appendix B.2,
 lines 721–739)**: for every nontrivial normed space `E`, every stationary point `θ_star : E`,
 every learning rate `lam > 0`, and every moment order `p > 0`, there exist a probability space
 `(Ω, P)`, i.i.d. step Hessians `H_hat`, and an initialization `θ₀` such that linearized SGD is
@@ -514,7 +514,7 @@ private lemma integrable_linearizedSGDIterate_sub {Ω E : Type*} [MeasurableSpac
     rw [hstep_eq]
     exact ih.sub (happly_int.smul lam)
 
-/-- **Expected linearized SGD trajectory (Proposition 2, Eq. (33))**: for independent step
+/-- **Expected linearized SGD trajectory (Proposition 2, Eq. (40))**: for independent step
 Hessians `H_hat` with common expectation `H`,
 `𝔼[θ_t - θ_star] = (I - λ H)^t (θ₀ - θ_star)`. -/
 theorem integral_linearizedSGDIterate_sub {Ω E : Type*} [MeasurableSpace Ω]
@@ -702,7 +702,7 @@ private lemma not_tendsto_integral_convex_dist_aux {Ω E : Type*} [MeasurableSpa
   have hle0 : δ ≤ 0 := ge_of_tendsto htend0 hge_δ
   linarith
 
-/-- **Proposition 2 (`\label{prop: no convergence}`, general convex distance form, lines 743–765)**:
+/-- **Proposition 2 (general convex distance form, lines 743–765)**:
 around a strict saddle where the expected Hessian `H` has an eigenvector `v ≠ 0` with negative
 eigenvalue `μ < 0`, for any `lam > 0`, any initialization `θ₀` overlapping with `v`
 (`⟪v, θ₀ - θ_star⟫_ℝ ≠ 0`), and any continuous convex function `f : E → ℝ` bounded below by
@@ -732,7 +732,7 @@ theorem not_tendsto_integral_convex_dist_of_escape_dir {Ω E : Type*} [Measurabl
   exact not_tendsto_integral_convex_dist_aux (hbCLM := hbCLM) hindep hmeas hint hmean hsym
     hv_ne hv hμ hlam hoverlap hf_conv hf_cont (Eventually.of_forall hf_int) hcoercive'
 
-/-- **Proposition 2 (`\label{prop: no convergence}`, existential-first quantifier order)**:
+/-- **Proposition 2 (existential-first quantifier order, lines 743–765)**:
 for every strict saddle point `θ_star`, there exists an initialization `θ₀` (namely `θ_star + v`
 along an escape eigenvector `v`) such that for every learning rate `lam > 0` and every continuous
 convex coercive distance `f : E → ℝ` (covering `‖x - θ_star‖ ^ p` for all `p ≥ 1` as well as
@@ -815,7 +815,7 @@ end EscapeDirectionInstability
 
 section MeasureZeroStability
 
-/-- **Theorem 2, Part 2 (`\label{prop: moment insufficiency}` (2), lines 261 & 766, general Haar
+/-- **Theorem 2, Part 2 (lines 261 & 766, general Haar
 measure form)**: on any finite-dimensional real inner product space `E` equipped with an additive
 Haar measure `vol`, around any strict saddle (`H` symmetric with an eigenvector `v ≠ 0` and
 eigenvalue `μ < 0`), for any `lam > 0` and `p ≥ 1`, the set of initializations `θ₀` for which
@@ -861,7 +861,7 @@ theorem addHaar_setOf_isLpStable_eq_zero {Ω E : Type*} [MeasurableSpace Ω]
     exact hv_ne (inner_self_eq_zero.mp hv_inner)
   exact measure_mono_null hsub (Measure.addHaar_affineSubspace vol H_perp hne_top)
 
-/-- **Theorem 2, Part 2 (`\label{prop: moment insufficiency}` (2), Lebesgue `volume` form)**:
+/-- **Theorem 2, Part 2 (lines 261 & 766, Lebesgue `volume` form)**:
 for `E = EuclideanSpace ℝ (Fin d)` (or any finite-dimensional real inner product space equipped
 with Lebesgue `volume`), the set of $L_p$-stable initializations around a strict saddle has
 `volume` zero for every `p ≥ 1`. -/

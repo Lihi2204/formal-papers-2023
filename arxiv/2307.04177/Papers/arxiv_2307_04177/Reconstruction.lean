@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of Section 7.2.2 of Bravetti, Grillo, Marrero, and Padrón,
 *"Kirillov structures and reduction of Hamiltonian systems by scaling and standard symmetries"*
-(`arXiv:2307.04177v1`), building on Sections 7.1 and 7.2.1 in
+(`arXiv:2307.04177v3`), building on Sections 7.1 and 7.2.1 in
 `Papers.«arxiv-2307.04177».ReconstructionConnection`.
 
 ## Main contents
@@ -29,21 +29,21 @@ Formalization of Section 7.2.2 of Bravetti, Grillo, Marrero, and Padrón,
 - **Solving the reconstruction problem** (Section 7.2.2): `scalingHorizontalLiftUnits`,
   `flatScalingConnectionUnits_scalingHorizontalLiftUnits`,
   `isMIntegralCurveOn_poissonReconstruct_integral`,
-  `isMIntegralCurveOn_scalingReconstruct_integral` (`\label{exp}`),
-  `isMIntegralCurveOn_hamiltonianScalingFunction` (`\label{r2}`/`\label{G1}`),
+  `isMIntegralCurveOn_scalingReconstruct_integral` (Eq. (64)),
+  `isMIntegralCurveOn_hamiltonianScalingFunction` (Remark 7.2 / Eq. (65)),
   `symplecticPoissonBracket_scaling_eq_neg_reeb`, `scalingReconstruct_apply_reeb_integral`
-  (`\label{exp2}`), `isMIntegralCurveOn_scalingReconstruct_reeb_integral`,
+  (Eq. (66)), `isMIntegralCurveOn_scalingReconstruct_reeb_integral`,
   `trivializedJacobiBracket`, `trivializedJacobiBracket_proj`,
   `isJacobiBracket_trivializedJacobiBracket`, `poissonScalingReconstruct_apply_reeb_integral`.
 
 ## Formalization notes
 
-- **Section 7.2.2 (L2195, L2200, `\label{exp}`, L2226)**: Line 2187 gives
-  `{F, H}_S = X_H^sig(F) = f F` (`f = {F, H}_S / F`, L2191), whereas L2200 and `\label{exp}`
+- **Section 7.2.2 (L2195, L2200, Eq. (64), L2226)**: Line 2187 gives
+  `{F, H}_S = X_H^sig(F) = f F` (`f = {F, H}_S / F`, L2191), whereas L2200 and Eq. (64)
   invert the bracket to `{H, F}_S`, and L2226 writes `{H, F}_S = -F (ℛ(h_H) ∘ p_S)` whereas
   `ℛ(h_H) ∘ p_S = X_F^sig(H / F) = {H, F}_S / F = -{F, H}_S / F` gives
-  `{F, H}_S = -F (ℛ(h_H) ∘ p_S)`. The two sign flips cancel in `\label{exp2}`, so `\label{exp2}`
-  holds verbatim while `\label{exp}` holds with `{F, H}_S`.
+  `{F, H}_S = -F (ℛ(h_H) ∘ p_S)`. The two sign flips cancel in Eq. (66), so Eq. (66)
+  holds verbatim while Eq. (64) holds with `{F, H}_S`.
 -/
 
 public section
@@ -125,8 +125,8 @@ variable [IsManifold IM ∞ S] [IsManifold IC ∞ C]
   [T2Space S] [BoundarylessManifold IM S] [T2Space C] [BoundarylessManifold IC C]
   [ContMDiffConstSMul IM ∞ ℝˣ S]
 
-/-- **Repaired trajectory reconstruction formula `\label{exp}` for Poisson scaling systems**
-(Section 7.2.2, eq. `\label{exp}` and L2264–2270). -/
+/-- **Repaired trajectory reconstruction formula Eq. (64) for Poisson scaling systems**
+(Section 7.2.2, Eq. (64) and L2264–2270). -/
 theorem isMIntegralCurveOn_poissonReconstruct_integral
     (q_P : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) ℝˣ IM S IC C)
     {B_P : C^∞⟮IM, S; ℝ⟯ →ₗ[ℝ] C^∞⟮IM, S; ℝ⟯ →ₗ[ℝ] C^∞⟮IM, S; ℝ⟯} {H : C^∞⟮IM, S; ℝ⟯}
@@ -265,7 +265,7 @@ theorem isMIntegralCurveOn_poissonReconstruct_integral
     (fun t ht ↦ flatScalingConnectionUnits_scalingHorizontalLiftUnits q_P hF x₀ hs hγ_diff ht)
     hg_diff hg0 hg_ode
 
-/-- **Repaired symplectic trajectory reconstruction formula `\label{exp}`** (Section 7.2.2). -/
+/-- **Repaired symplectic trajectory reconstruction formula Eq. (64)** (Section 7.2.2). -/
 theorem isMIntegralCurveOn_scalingReconstruct_integral
     (q_S : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) ℝˣ IM S IC C)
     {sig : SmoothTwoForm IM S} {H : C^∞⟮IM, S; ℝ⟯}
@@ -293,7 +293,7 @@ theorem isMIntegralCurveOn_scalingReconstruct_integral
       hSymp.isSymplectic.isNondegenerate H x] at hrec
   exact hrec
 
-/-- **Remark `\label{r2}` / eq. `\label{G1}`** (Section 7.2.2, L2211–2219): when `H` itself is a
+/-- **Remark 7.2 / Eq. (65)** (Section 7.2.2, L2211–2219): when `H` itself is a
 scaling function (`F = H`), `φ(t) = (H, p_S)⁻¹(H x₀, γ t)` is an integral curve of `X_H^sig`. -/
 theorem isMIntegralCurveOn_hamiltonianScalingFunction
     (q_S : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) ℝˣ IM S IC C)
@@ -409,8 +409,8 @@ theorem symplecticPoissonBracket_scaling_eq_neg_reeb (x : S) :
           ((inducedContactFormUnits q_S hF sig).reebVectorField (q_S.proj x)) := by
           rw [hbr']; ring
 
-/-- **Explicit Reeb exponential reconstruction formula `\label{exp2}`** (Section 7.2.2,
-eq. `\label{exp2}`):
+/-- **Explicit Reeb exponential reconstruction formula Eq. (66)** (Section 7.2.2,
+Eq. (66)):
 `(F(Γ t), p_S(Γ t)) = (s₀ exp(-∫_0^t ℛ_η(h_H)(γ u) du), γ t)`. -/
 theorem scalingReconstruct_apply_reeb_integral (x₀ : S) (γ : ℝ → C) (t : ℝ) :
     let φ := scalingHorizontalLiftUnits q_S hF x₀ γ
@@ -438,7 +438,7 @@ theorem scalingReconstruct_apply_reeb_integral (x₀ : S) (γ : ℝ → C) (t : 
 
 include hSymp in
 /-- **Symplectic integral-curve reconstruction in the `(F, p_S)` trivialization**
-(Section 7.2.2, eq. `\label{exp2}`): if `γ` is an integral curve of the reduced contact
+(Section 7.2.2, Eq. (66)): if `γ` is an integral curve of the reduced contact
 Hamiltonian vector field `X_{h_H}^η` (`η = inducedContactFormUnits q_S hF sig`,
 `h_H = H ∘ σ`), then
 `Γ(t) = (F, p_S)⁻¹(F x₀ * exp(-∫_0^t ℛ_η(h_H)(γ u) du), γ t)`

@@ -11,6 +11,7 @@ module
 
 public import Papers.arxiv_2304_06316.CircleMethodExpansion
 
+import Papers.arxiv_2304_06316.Transformation
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 
@@ -18,7 +19,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Explicit Remainder Integrand Bound for Non-Principal Farey Arcs (`c ∤ p`)
 
 This module proves the pointwise bound `norm_sigmaTwoErrIntegrand_le` on the non-principal
-remainder integrand `sigmaTwoErrIntegrand` (`c ∤ p`) of Lemma `\ref{b-error-1}` (`L1008–1048`) of
+remainder integrand `sigmaTwoErrIntegrand` (`c ∤ p`) of Lemma 4.2 (`L1008–1048`) of
 `main.tex` (`arXiv:2304.06316v1`) for `2 ≤ k ≤ 12` under standard
 Lean axioms, along with shared numerical and exponential prefactor bounds used by
 `CircleMethodExplicitBounds`.

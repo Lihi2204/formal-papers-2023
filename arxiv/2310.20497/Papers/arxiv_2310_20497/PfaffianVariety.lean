@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rocco Mora, "On the matrix code of
-   quadratic relationships for a Goppa code", arXiv:2310.20497 (v1),
+   quadratic relationships for a Goppa code", arXiv:2310.20497 (v2),
    https://arxiv.org/abs/2310.20497. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.RingTheory.KrullDimension.Quotient
 /-!
 # Section 4 Pfaffian Variety of a Binary Degree-2 Goppa Code
 
-This module formalizes the Pfaffian variety subsection of Section 4 of `arXiv:2310.20497v1`:
+This module formalizes the Pfaffian variety subsection of Section 4 of `arXiv:2310.20497v2`:
 the characteristic-$2$ presentation of the rank-$2$ Pfaffian ideals $\mathcal{P}_2(\mathbf{M})$ and
 $\mathcal{P}_2^+(\mathbf{M})$, the four-parameter skew-symmetric matrix family $\mathbf{A}(\lambda)$
 spanned by two Type 3 and two Type 5 relationship matrices, its $4 \times 4$ Pfaffian and
@@ -68,7 +68,7 @@ affine zero locus over the algebraic closure $\overline{E}$) under standard Lean
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.20497v1`, Section 4):
+* `main.tex` (`arXiv:2310.20497v2`, Section 4):
   `\label{prop: variety}` (L604–606, L829–871), `\label{eq: pfaffian_ideal}` (L808–813),
   `\label{eq: pfaffian_ideal+}` (L816–820), and L824–874.
 

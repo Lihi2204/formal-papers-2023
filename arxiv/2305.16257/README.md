@@ -1,10 +1,12 @@
-# Fast Online Node Labeling for Very Large Graphs (`arXiv:2305.16257v1`)
+# Fast Online Node Labeling for Very Large Graphs (`arXiv:2305.16257v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record statement discrepancies identified between the compiled LaTeX source of
 Baojian Zhou, Yifan Sun, and Reza Babanezhad, *"Fast Online Node Labeling for Very Large Graphs"*
-(`arXiv:2305.16257v1`), and the verified statements formalized in Lean 4 under standard Lean
+(`arXiv:2305.16257v2`), and the verified statements formalized in Lean 4 under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`). Each substantive discrepancy is accompanied
 by a formal counterexample theorem in `namespace Papers.arxiv_2305_16257` satisfying all
 standing assumptions of the paper, together with the amended theorem used downstream.
@@ -62,7 +64,7 @@ standing assumptions of the paper, together with the amended theorem used downst
 - **Title**: *Fast Online Node Labeling for Very Large Graphs*
 - **Author(s)**: Baojian Zhou, Yifan Sun, Reza Babanezhad
 - **Copyright**: Copyright © 2023 Baojian Zhou, Yifan Sun, Reza Babanezhad (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.16257 (`arXiv:2305.16257v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2305.16257 (`arXiv:2305.16257v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -71,7 +73,7 @@ standing assumptions of the paper, together with the amended theorem used downst
 
 This directory formalizes the mathematical definitions, algorithms, lemmas, theorems, and
 corollaries of Baojian Zhou, Yifan Sun, and Reza Babanezhad, *"Fast Online Node Labeling for
-Very Large Graphs"* (`arXiv:2305.16257v1`, both `main.tex` and `appendix.tex`, excluding empirical
+Very Large Graphs"* (`arXiv:2305.16257v2`, both `main.tex` and `appendix.tex`, excluding empirical
 experiments, dataset descriptions, runtime tables, and empirical plots in Section 6 and Appendix D)
 inside `namespace Papers.arxiv_2305_16257`.
 

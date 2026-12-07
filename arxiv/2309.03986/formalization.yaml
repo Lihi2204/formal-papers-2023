@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2309.03986"
-  description: "Lean 4 formalization of \"Noisy Computing of the $\\mathsf{OR}$ and $\\mathsf{MAX}$ Functions\" (arXiv:2309.03986)."
+  description: "Lean 4 formalization of \"Noisy Computing of the $\\mathsf{OR}$ and $\\mathsf{MAX}$ Functions\" (arXiv:2309.03986v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -53,14 +53,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See Papers/arxiv-2309.03986/README.md (## Formalization Notes) and module docstrings for six clarifications relative to arXiv:2309.03986v1: (1) Theorem 2.3 summary display writes denominator n instead of the sharp Section 4.1 denominator n - 1 (n = 2, m = 1, p = 1/16 counterexample in thm_max_lower_unshifted_denominator_counterexample); (2) Algorithm 2 (Tournament_OR) requires δ/2 tolerance rescaling to guarantee worst-case error <= δ (tournamentOrSeq_literal_delta_counterexample); (3) Algorithm 3 and Lemma 3.3 require δ/2 rescaling in Tournament_OR and the vanishing-δ regime δ -> 0 rather than arbitrary fixed δ < 1/2 (noisyOrRepairedSeq_fixed_delta_counterexample); (4) Algorithm 6 (NoisyMax) requires a Tournament_Max fallback when the sampled subset S is empty (noisyMaxNaiveEmptyPolicy_empty_counterexample); (5) Appendix B Lemma 4.6 Step (c) uses the additive KL Chernoff bound with binary Pinsker's inequality (noisyMax_eventB_binom_tail_kl) across δ < n^(-1/4); and (6) Section 5 (lines 699, 707, 717) literal single-bit fixed-δ < 1/2 and non-asymptotic n / n - 1 converse claims require the sharp (1 - 2δ) factor (counterexamples in NoisyORExtensionCounterexample.lean, sharp (1 - o(1)) repairs in NoisyORExtension.lean and NoisyMaxExtension.lean)."
+  divergences: "See README.md (## Formalization Notes) and module docstrings for six clarifications relative to arXiv:2309.03986v1: (1) Theorem 2.3 summary display writes denominator n instead of the sharp Section 4.1 denominator n - 1 (n = 2, m = 1, p = 1/16 counterexample in thm_max_lower_unshifted_denominator_counterexample); (2) Algorithm 2 (Tournament_OR) requires δ/2 tolerance rescaling to guarantee worst-case error <= δ (tournamentOrSeq_literal_delta_counterexample); (3) Algorithm 3 and Lemma 3.3 require δ/2 rescaling in Tournament_OR and the vanishing-δ regime δ -> 0 rather than arbitrary fixed δ < 1/2 (noisyOrRepairedSeq_fixed_delta_counterexample); (4) Algorithm 6 (NoisyMax) requires a Tournament_Max fallback when the sampled subset S is empty (noisyMaxNaiveEmptyPolicy_empty_counterexample); (5) Appendix B Lemma 4.6 Step (c) uses the additive KL Chernoff bound with binary Pinsker's inequality (noisyMax_eventB_binom_tail_kl) across 0 < δ <= 1 - n^(-1/4); and (6) Section 5 (lines 699, 707, 717) literal single-bit fixed-δ < 1/2 and non-asymptotic n / n - 1 converse claims require the sharp (1 - 2δ) factor (counterexamples in NoisyORExtensionCounterexample.lean, sharp (1 - o(1)) repairs in NoisyORExtension.lean and NoisyMaxExtension.lean)."
 
 review:
   status: "agent-reviewed"

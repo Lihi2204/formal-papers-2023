@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hasan Arslan, Alnour Altoum, and Hilal Karakus
-Arslan, "An Inversion Statistic on the Hyperoctahedral Group", arXiv:2307.05198 (v1),
+Arslan, "An Inversion Statistic on the Hyperoctahedral Group", arXiv:2307.05198 (v2),
 https://arxiv.org/abs/2307.05198. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ public import Papers.arxiv_2307_05198.RadixSystem
 This module formalizes the signed maximum-element insertion bijections, root-inversion length
 insertion laws, Mahonian generating-function recurrences, and concrete $B_5$ benchmarks from
 Sections 2 and 3 of Hasan Arslan, Alnour Altoum, and Hilal Karakus Arslan,
-*"An Inversion Statistic on the Hyperoctahedral Group"* (`arXiv:2307.05198v1`).
+*"An Inversion Statistic on the Hyperoctahedral Group"* (`arXiv:2307.05198v2`).
 
 Given $\pi \in B_m$ (`SignedPerm m`), inserting $\pm(m + 1)$ into position `i : Fin (m + 1)` yields
 the signed permutations $\pi_{m+1, i}$ (`insertPosMax`) and $\pi_{-(m+1), i}$
@@ -57,7 +57,7 @@ $\sum_{w \in B_n} q^{L(w)} = \prod_{i=1}^n [2i]_q$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2307.05198v1`):
+Corresponds to `main.tex` (`arXiv:2307.05198v2`):
 - Example 2.2 (Section 2, lines 155–157): `example22Perm`,
   `signedVal_example22Perm`, `flagDescentSet_example22Perm`,
   `flagPermMajorIndex_example22Perm`, `negCount_example22Perm`,

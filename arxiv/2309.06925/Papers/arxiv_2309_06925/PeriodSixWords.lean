@@ -18,12 +18,11 @@ import Mathlib.Tactic.Ring
 
 
 /-!
-# Sections 5--6: Period-6 Words for $\{1, \overline{2}\}$ Families (`arXiv:2309.06925v1`)
+# Sections 5--6: Period-6 Words for $\{1, \overline{2}\}$ Families (`arXiv:2309.06925v3`)
 
 This module develops the unified period-6 word encoding `pWord6 a s₀ N` covering all four
-alternating $\{1, \overline{2}\}$ families of Theorem 1.2 (`thm:bar21Motivic`) and Theorem 1.6
-(`thm:bar21bar2Motivic`) in Ce Xu and Jianqiang Zhao, *On some unramified families of motivic
-Euler sums* (`arXiv:2309.06925v1`).
+alternating $\{1, \overline{2}\}$ families of Theorem 1.2 and Theorem 1.6 in Ce Xu and Jianqiang
+Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309.06925v3`).
 
 ## Main declarations
 
@@ -40,8 +39,8 @@ Euler sums* (`arXiv:2309.06925v1`).
 ## Source correspondence
 
 Corresponds to Section 1 and Sections 5--6 of `main.tex`
-(`arXiv:2309.06925v1`):
-- Theorem 1.2 (`\label{thm:bar21Motivic}`) and Theorem 1.6 (`\label{thm:bar21bar2Motivic}`):
+(`arXiv:2309.06925v3`):
+- Theorem 1.2 and Theorem 1.6:
   `idxBar21`, `idxBar21Bar2`, `idxOneBar2`, `idxOneBar2One`, `pWord6`
 
 ## Formalization notes
@@ -49,7 +48,7 @@ Corresponds to Section 1 and Sections 5--6 of `main.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 
@@ -60,23 +59,23 @@ section PeriodSixWords
 /-- The period-6 letter sequence encoding all alternating $\{1, \overline{2}\}$ and
 $\{\overline{2}, 1\}$ families: $+1$ at residues $0, 1 \pmod{6}$, $-1$ at residues
 $3, 4 \pmod{6}$, and $0$ elsewhere. -/
-def periodSixLetter (k : ℕ) : LevelTwoLetter :=
+@[expose] def periodSixLetter (k : ℕ) : LevelTwoLetter :=
   match k % 6 with
   | 0 | 1 => .pos
   | 3 | 4 => .neg
   | _ => .zero
 
 /-- Valid starting residues $s_0 \in \{0, 1, 3, 4\}$ for period-6 slices. -/
-def IsValidStart6 (s₀ : ℕ) : Prop :=
+@[expose] def IsValidStart6 (s₀ : ℕ) : Prop :=
   s₀ = 0 ∨ s₀ = 1 ∨ s₀ = 3 ∨ s₀ = 4
 
 /-- Valid right-endpoint residues $e \equiv 0, 1 \pmod{6}$ (where `periodSixLetter e = .pos`). -/
-def IsValidEnd6 (e : ℕ) : Prop :=
+@[expose] def IsValidEnd6 (e : ℕ) : Prop :=
   e % 6 = 0 ∨ e % 6 = 1
 
 /-- Unified level-two word $0^a \cdot P_6[s_0, \dots, s_0 + N - 1]$ for all alternating
 $\{1, \overline{2}\}$ compositions. -/
-def pWord6 (a s₀ N : ℕ) : List LevelTwoLetter :=
+@[expose] def pWord6 (a s₀ N : ℕ) : List LevelTwoLetter :=
   List.replicate a .zero ++ List.ofFn (fun i : Fin N ↦ periodSixLetter (s₀ + i))
 
 theorem periodSixLetter_def (k : ℕ) :
@@ -226,19 +225,19 @@ end PeriodSixWords
 section FamilyEncodings
 
 /-- The repeated $\{\overline{2}, 1\}_\ell$ signed-index composition. -/
-def idxBar21 (l : ℕ) : List SignedIndex :=
+@[expose] def idxBar21 (l : ℕ) : List SignedIndex :=
   List.flatten (List.replicate l [.neg 2, .pos 1])
 
 /-- The composition $(\{\overline{2}, 1\}_\ell, \overline{2})$. -/
-def idxBar21Bar2 (l : ℕ) : List SignedIndex :=
+@[expose] def idxBar21Bar2 (l : ℕ) : List SignedIndex :=
   idxBar21 l ++ [.neg 2]
 
 /-- The repeated $\{1, \overline{2}\}_\ell$ signed-index composition. -/
-def idxOneBar2 (l : ℕ) : List SignedIndex :=
+@[expose] def idxOneBar2 (l : ℕ) : List SignedIndex :=
   List.flatten (List.replicate l [.pos 1, .neg 2])
 
 /-- The composition $(\{1, \overline{2}\}_\ell, 1)$. -/
-def idxOneBar2One (l : ℕ) : List SignedIndex :=
+@[expose] def idxOneBar2One (l : ℕ) : List SignedIndex :=
   idxOneBar2 l ++ [.pos 1]
 
 theorem idxBar21_def (l : ℕ) :

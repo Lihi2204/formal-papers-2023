@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Byrne, Lawrence Ong, Parastoo
-   Sadeghi, Badri N. Vellambi, "Preferential Pliable Index Coding", arXiv:2305.06577 (v1),
-   https://arxiv.org/abs/2305.06577v1. Original paper copyright (c) 2023 the author(s), licensed
+   Sadeghi, Badri N. Vellambi, "Preferential Pliable Index Coding", arXiv:2305.06577 (v2),
+   https://arxiv.org/abs/2305.06577v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import TauCeti.LinearAlgebra.Matrix.Echelon.RowReduce
 # Preferential Greedy Cover (`PrGrCov`) Algorithm and Results for PPICOD
 
 This module formalizes Sections IV–V and Appendices E–F of Byrne–Ong–Sadeghi–Vellambi,
-*Preferential Pliable Index Coding* (`arXiv:2305.06577v1`):
+*Preferential Pliable Index Coding* (`arXiv:2305.06577v2`):
 - **Section IV-A**: Greedy Cover (`GrCov`) satisfied set $W_1'(\mathcal{S})$ (Equation 8) and
   sub-code decoding (`grCovSatisfiedOn`, `subcode_decode_uniqueDecodedMsg`).
 - **Section IV-B & Appendix E**: `PrGrCov` satisfied set $W_1(\mathcal{S})$, fitness function
@@ -56,7 +56,7 @@ This module formalizes Sections IV–V and Appendices E–F of Byrne–Ong–Sad
 
 ## Source correspondence
 
-- `PPICOD-ISIT-extended.tex` (`arXiv:2305.06577v1`), Sections IV–V
+- `PPICOD-ISIT-extended.tex` (`arXiv:2305.06577v2`), Sections IV–V
   and Appendices E–F.
 
 ## Formalization Notes

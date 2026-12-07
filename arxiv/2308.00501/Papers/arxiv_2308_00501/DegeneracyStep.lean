@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Section 3 Step Machine: Branching Recursion and Flat Step Function
 
-This module proves **Theorem 8 (`\label{thm:fpt-for-dk}`)**: \textsc{BFVD} can be decided in
+This module proves **Theorem 7 (`main.tex:523–525`)**: \textsc{BFVD} can be decided in
 $O^*(2^{O(d(k+1)^2)})$ time (hence $O^*(2^{O(dk^2)})$ for $k \ge 1$), establishing
 fixed-parameter tractability with respect to `graphDegeneracy x.graph + x.k`.
 
@@ -41,7 +41,7 @@ fixed-parameter tractability with respect to `graphDegeneracy x.graph + x.k`.
 * `Papers.«arxiv-2308.00501».vcStep_ge_eq_vcSolve`: over-iterating `vcStep` beyond its exact
   horizon agrees identically with `vcSolve`.
 * `Papers.«arxiv-2308.00501».dkFollow_spec`: soundness and completeness of the branching tree.
-* `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_dk`: **Theorem 8 (`\label{thm:fpt-for-dk}`)**.
+* `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_dk`: **Theorem 7 (`main.tex:523–525`)**.
 * `Papers.«arxiv-2308.00501».bfvd_mem_FPT_dk`: `BFVD ∈ FPT encBFVD (fun x => graphDegeneracy + k)`.
 -/
 
@@ -417,7 +417,7 @@ theorem dkFollow_spec {G : Graph} {i j d k : ℕ}
       (hasBFVDSolution_restrictToVC_iff hss_sub).mpr hsol_cur
     exact (vcSolve_eq_true_iff hXnd hXmem_r hXvc hi hij).mpr hsol_r
 
-/-! ### Flat single-loop step machine for Theorem 8 -/
+/-! ### Flat single-loop step machine for Theorem 7 -/
 
 /-- Scan sub-state `(r, mask, Xacc)` for `paddedScanStep`. -/
 abbrev DKScanState := ℕ × ℕ × List ℕ

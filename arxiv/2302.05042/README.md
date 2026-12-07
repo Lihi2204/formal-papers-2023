@@ -1,5 +1,7 @@
 # Lattice Hexagonal Crystallization for Non-Monotone Potentials (`arXiv:2302.05042`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Senping Luo and Juncheng Wei, *"On lattice hexagonal crystallization for non-monotone potentials"* (`arXiv:2302.05042v1`, *J. Math. Phys.* 2024), adapted from the staged TeX source `Lattice-Hex-2023-02-09.tex`.
 
 ## Formalization Notes

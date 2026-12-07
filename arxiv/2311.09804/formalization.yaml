@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2311.09804"
     source_category: "arxiv"
     arxiv: "2311.09804"
+    arxiv_version: "v1"
     submitted_date: "2023-11-16"
     doi: "10.1017/jpr.2023.112"
     venue: "J. Appl. Probab. 61 (2024) 1139-1152"

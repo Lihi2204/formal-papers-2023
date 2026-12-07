@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 François Rottenberg, "Information-Theoretic Study of Time-Domain Energy-Saving Techniques in
-Radio Access", arXiv:2303.17898 (v1), https://arxiv.org/abs/2303.17898v1. Original paper
+Radio Access", arXiv:2303.17898 (v2), https://arxiv.org/abs/2303.17898v2. Original paper
 copyright (c) 2023 François Rottenberg, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Single-User Peak-Constrained Asymptotics and Energy–Spectral Efficiency Trade-off
 
 Formalization of `Section/Opt_allocation.tex` (`theor:main_SU_result`, `corol:EE_SE_trade_off`,
-`corol:max_EE`) and `Section/Appendix.tex` of François Rottenberg (`arXiv:2303.17898v1`), under
+`corol:max_EE`) and `Section/Appendix.tex` of François Rottenberg (`arXiv:2303.17898v2`), under
 standard Lean axioms.
 -/
 

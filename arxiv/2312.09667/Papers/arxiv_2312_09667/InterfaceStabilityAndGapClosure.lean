@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Habib Ammari, Silvio Barandun, Bryn Davies,
    Erik Orvehed Hiltunen, Thea Kosche, Ping Liu, "Exponentially localised interface eigenmodes
-   in finite chains of resonators", arXiv:2312.09667 (v1), https://arxiv.org/abs/2312.09667.
+   in finite chains of resonators", arXiv:2312.09667 (v2), https://arxiv.org/abs/2312.09667.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 /-!
 # Theorem 5.5 (`ℓ = 1`), Defect-Chain Stability, and Appendix B Band-Gap Closure
 
-This module completes the formalization of arXiv:2312.09667v1 under standard Lean axioms by
+This module completes the formalization of arXiv:2312.09667v2 under standard Lean axioms by
 connecting the asymptotic defect-chain eigenpair results directly to Sections 5.3, 6, and
 Appendix B:
 
@@ -46,7 +46,7 @@ open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator
 
 /-- **Theorem 5.5 (`ℓ = 1`)**: specialization of
 `subwavelength_interface_frequency_convergence_of_ell` to unit resonator length `ℓ = 1`, matching
-`(5.7)` and `(5.8)` of arXiv:2312.09667v1. In addition to the `v_b √δ` bound, for small
+`(5.7)` and `(5.8)` of arXiv:2312.09667v2. In addition to the `v_b √δ` bound, for small
 `δ ∈ (0, 1)` the genuine Helmholtz interface eigenfrequency `ω m δ` satisfies
 `‖ω_i(δ) - ω m δ‖ < A' e^{-B (4m + 1)}` with `A', B > 0` independent of `m` and `δ`. -/
 theorem subwavelength_interface_frequency_convergence {s₁ s₂ : ℝ} (hs₁ : 0 < s₁)

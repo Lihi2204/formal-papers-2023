@@ -1,17 +1,19 @@
 # Energy-Efficient URLLC Service Provision via a Near-Space Information Network
 
-Lean 4 formalization of **Puguang An, Peng Yang, Xianbin Cao, Kun Guo, Yue Gao, and Tony Q. S. Quek**, *"Energy-Efficient URLLC Service Provision via a Near-Space Information Network"*, `arXiv:2304.04163v1`.
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Puguang An, Peng Yang, Xianbin Cao, Kun Guo, Yue Gao, and Tony Q. S. Quek**, *"Energy-Efficient URLLC Service Provision via a Near-Space Information Network"*, `arXiv:2304.04163v6`.
 
 ## Formalization Notes
 
 The notes below record seven mathematical statement discrepancies and minor notational conventions identified while formalizing
 `main.tex` (*"Energy-Efficient URLLC Service Provision via a
-Near-Space Information Network"*, `arXiv:2304.04163v1`), together with their compiling Lean 4
+Near-Space Information Network"*, `arXiv:2304.04163v6`), together with their compiling Lean 4
 counterexamples and amended theorems inside `namespace Papers.arxiv_2304_04163`.
 
 ### 1. Invertibility of $\bm{\bar{H}}^{\mathrm{H}}\bm{\Theta}^{\mathrm{H}}\bm{A}(\bm{0})$ in the Pilot Matrix Formula (Appendix A, Eq. (45))
 
-- **Source location (`arXiv:2304.04163v1`)**: Appendix A (*Pilot Matrix Design*), Eq. `(45)`:
+- **Source location (`arXiv:2304.04163v6`)**: Appendix A (*Pilot Matrix Design*), Eq. `(45)`:
   $$\bm{U}_0^{\mathrm{H}} = \bm{S}\bm{D}\bm{R}\left(\bm{\bar{H}}^{\mathrm{H}}\bm{\Theta}^{\mathrm{H}}\bm{A}(\bm{0})\right)^{-1}.$$
 - **Mathematical note**: In Section II.B (Eq. `(3)`), the BS-HAP channel
   matrix $\bm{H} = \alpha \bm{a}_{\mathrm{RIS}}(\upsilon_{\mathrm{AoA}}) \bm{a}_{\mathrm{BS}}^{\mathrm{H}}(\upsilon_{\mathrm{AoD}}) \in \mathbb{C}^{N \times M}$
@@ -30,7 +32,7 @@ counterexamples and amended theorems inside `namespace Papers.arxiv_2304_04163`.
 
 ### 2. Prefactor, Exponent, Conjugate, and Squared-Gain Placement in $\mathrm{SNR}_u$ Expansions (Section III.E, Eqs. (23)–(24))
 
-- **Source location (`arXiv:2304.04163v1`)**: Section III.E (*Channel Enhancement via RIS Phase
+- **Source location (`arXiv:2304.04163v6`)**: Section III.E (*Channel Enhancement via RIS Phase
   Alignment*), Eq. `(23)` and Eq. `(24)`:
   $$\mathrm{SNR}_u = \frac{P_b G}{\sigma_0^2}\left|\bm{h}^{\mathrm{H}}\bm{\Theta}\bm{H}\bm{v}\right|
     = \frac{\alpha P_b G}{\sigma_0^2}\left|\sum_{n=1}^N \sum_{l=1}^L \beta_l e^{j(\theta_n + 2\pi(n-1)\bar{d}_{\mathrm{RIS}}(\sin\omega_l - \sin\upsilon_{\mathrm{AoA}}))}\right|^2
@@ -47,7 +49,7 @@ counterexamples and amended theorems inside `namespace Papers.arxiv_2304_04163`.
 
 ### 3. Reciprocal Slope Factor $\frac{1}{2\chi_u}$ vs. $\frac{\chi_u}{2}$ in the Piecewise Linear DEP Approximation (Section IV.A, Eq. (30))
 
-- **Source location (`arXiv:2304.04163v1`)**: Section IV.A (*DEP Approximation*), Eq. `(30)`:
+- **Source location (`arXiv:2304.04163v6`)**: Section IV.A (*DEP Approximation*), Eq. `(30)`:
   $$\Omega(\mathrm{SNR}_u) = \begin{cases} 1, & \mathrm{SNR}_u \le \mathrm{SNR}_{\mathrm{low}} \\ 0, & \mathrm{SNR}_u \ge \mathrm{SNR}_{\mathrm{up}} \\ \frac{1}{2} - \frac{1}{2\chi_u}(\mathrm{SNR}_u - \gamma_u), & \text{otherwise} \end{cases}$$
   with $\mathrm{SNR}_{\mathrm{low}} = \gamma_u - \frac{1}{\chi_u}$ and
   $\mathrm{SNR}_{\mathrm{up}} = \gamma_u + \frac{1}{\chi_u}$.
@@ -72,7 +74,7 @@ counterexamples and amended theorems inside `namespace Papers.arxiv_2304_04163`.
 
 ### 4. Omitted Factor $\frac{1}{2}$ in Expected DEP Integration by Parts and High-SNR Linearization (Section IV.A, Eqs. (31) & (33))
 
-- **Source location (`arXiv:2304.04163v1`)**: Section IV.A (*DEP Approximation*), Eq. `(31)` and Eq. `(33)`:
+- **Source location (`arXiv:2304.04163v6`)**: Section IV.A (*DEP Approximation*), Eq. `(31)` and Eq. `(33)`:
   $$\int_0^\infty \Omega(\mathrm{SNR}_k) f_{\mathrm{SNR}_k}(x)\,\mathrm{d}x
     = \chi_k \int_{\gamma_k - 1/\chi_k}^{\gamma_k + 1/\chi_k} F_{\mathrm{SNR}_k}(x)\,\mathrm{d}x
     \approx \frac{2\gamma_k}{\overline{\mathrm{SNR}}_k}.$$
@@ -101,7 +103,7 @@ counterexamples and amended theorems inside `namespace Papers.arxiv_2304_04163`.
 
 ### 5. Numerator-Dominance Condition for Case II Monotonicity in BS-Layer Power Control (Section IV.B.1 & Appendix D)
 
-- **Source location (`arXiv:2304.04163v1`)**: Section IV.B.1, Lemma 2 (Eq. `(35)`, restated in
+- **Source location (`arXiv:2304.04163v6`)**: Section IV.B.1, Lemma 2 (Eq. `(35)`, restated in
   Appendix D as Eq. `(61)`) and Appendix D (*Proof of Lemma 2*, Case II, Eq. `(62)`).
 - **Mathematical note**: On the Case II interval
   $\mathrm{SNR}_{\mathrm{low}} < P_b \Delta B \le \mathrm{SNR}_{\mathrm{up}}$, each robot's energy
@@ -135,7 +137,7 @@ counterexamples and amended theorems inside `namespace Papers.arxiv_2304_04163`.
 
 ### 6. Omitted Threshold Factor $\varepsilon_k^{\mathrm{th}}$ in the UAV Power Control Hypograph Constraint (Section IV.B.2 & Appendix E)
 
-- **Source location (`arXiv:2304.04163v1`)**: Section IV.B.2, Lemma 3 (Eq. `(39b)`),
+- **Source location (`arXiv:2304.04163v6`)**: Section IV.B.2, Lemma 3 (Eq. `(39b)`),
   Algorithm 2 (Eq. `(40)`), and Appendix E (*Proof of Lemma 3*, Eq. `(72b)`):
   $$\frac{2\gamma_k \sigma_k^2}{|g_k^L|^2 \bar{p}_u P_U} \le 1 + \frac{R_u(1 - \epsilon_u) - y - \eta_{\mathrm{EE}}(\bar{p}_b + \bar{p}_u)}{R_k}.$$
 - **Mathematical note**: In Section II.E and Appendix E (Eq. `(71a)`), the objective uses the normalized decoding error
@@ -162,7 +164,7 @@ counterexamples and amended theorems inside `namespace Papers.arxiv_2304_04163`.
 
 ### 7. Reversed Matrix Product Order in the Off-Grid Gradient Formula (Appendix B, Eq. (53))
 
-- **Source location (`arXiv:2304.04163v1`)**: Appendix B (*Proof of Theorem 1*), Eq. `(53)`:
+- **Source location (`arXiv:2304.04163v6`)**: Appendix B (*Proof of Theorem 1*), Eq. `(53)`:
   $$\psi^{(i)}(\Delta \phi_n) = 2\mathrm{Re}\!\left(\bm{a}'(\hat{\omega}_n + \Delta\phi_n)^{\mathrm{H}}\bm{U}_0\bm{\bar{H}}\bm{\Theta}(\bm{U}_0\bm{\bar{H}}\bm{\Theta})^{\mathrm{H}}\bm{a}(\hat{\omega}_n + \Delta\phi_n)\right)\varphi_1^{(i)} + 2\mathrm{Re}\!\left(\bm{a}'(\hat{\omega}_n + \Delta\phi_n)^{\mathrm{H}}\bm{U}_0\bm{\bar{H}}\bm{\Theta}\bm{\varphi}_2^{(i)}\right),$$
   with $\bm{y}_{-n} = \bm{y} - (\bm{U}_0\bm{\bar{H}}\bm{\Theta})^{\mathrm{H}}\sum_{j \ne n}\bm{a}(\hat{\omega}_j + \Delta\phi_j)x_{B,j}^{\mathrm{post}}$.
 - **Mathematical note**: Section III.C Eq. `(15)` defines
@@ -188,14 +190,14 @@ counterexamples and amended theorems inside `namespace Papers.arxiv_2304_04163`.
 - **Title**: *Energy-Efficient URLLC Service Provision via a Near-Space Information Network*
 - **Author(s)**: Puguang An, Peng Yang, Xianbin Cao, Kun Guo, Yue Gao, and Tony Q. S. Quek
 - **Copyright**: Copyright © 2023 Puguang An, Peng Yang, Xianbin Cao, Kun Guo, Yue Gao, and Tony Q. S. Quek (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.04163 (`arXiv:2304.04163v1`, submitted 2023-04-09, metadata updated 2024-02-14); arXiv cs.IT, eess.SP, math.IT (2023)
+- **Source**: https://arxiv.org/abs/2304.04163 (`arXiv:2304.04163v6`, submitted 2023-04-09, metadata updated 2024-02-14); arXiv cs.IT, eess.SP, math.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2304_04163/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2304.04163v1`. Mathematical definitions, channel models, optimization formulations, algorithms, lemmas, and theorems from the preprint have been translated and formalized in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2304_04163/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2304.04163v6`. Mathematical definitions, channel models, optimization formulations, algorithms, lemmas, and theorems from the preprint have been translated and formalized in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Overview
 
-All mathematical models, definitions, lemmas, theorems, and appendix derivations across Sections II–IV, the Section V.A benchmark parameter set and Section V.B.1 NMSE metric, and Appendices A–F of `main.tex` (`arXiv:2304.04163v1`) are formalized inside `namespace Papers.arxiv_2304_04163` using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or conditional conjectures. Empirical simulation curves in Section V.B are numerical experiments outside the scope of theorem proving, while seven mathematical statement discrepancies identified in `arXiv:2304.04163v1` are recorded with compiling Lean counterexamples and amended statements in `## Formalization Notes`.
+All mathematical models, definitions, lemmas, theorems, and appendix derivations across Sections II–IV, the Section V.A benchmark parameter set and Section V.B.1 NMSE metric, and Appendices A–F of `main.tex` (`arXiv:2304.04163v6`) are formalized inside `namespace Papers.arxiv_2304_04163` using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or conditional conjectures. Empirical simulation curves in Section V.B are numerical experiments outside the scope of theorem proving, while seven mathematical statement discrepancies identified in `arXiv:2304.04163v6` are recorded with compiling Lean counterexamples and amended statements in `## Formalization Notes`.
 
 1. **System Model, Channel Models, and URLLC Decoding Error Probability (Section II — `SystemModel.lean`)**:
    - Uniform linear array (ULA) steering vectors $\bm{a}(\bar{d}, \upsilon) \in \mathbb{C}^d$, their unit pointwise magnitude and Euclidean norm squared $\|\bm{a}(\bar{d}, \upsilon)\|_2^2 = d$, and the unitary diagonal RIS phase shift matrix $\bm{\Theta} = \mathrm{diag}(e^{j\theta_1}, \dots, e^{j\theta_N}) \in \mathbb{C}^{N \times N}$.
@@ -228,7 +230,7 @@ All mathematical models, definitions, lemmas, theorems, and appendix derivations
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2304.04163v1`) | Lean Module | Key Declarations (`namespace Papers.arxiv_2304_04163`) |
+| Paper Section (`arXiv:2304.04163v6`) | Lean Module | Key Declarations (`namespace Papers.arxiv_2304_04163`) |
 |:--- |:--- |:--- |
 | Section II (System Model, Channels, URLLC DEP, Problem Formulation) | `Papers/arxiv_2304_04163/SystemModel.lean` | `ulaSteeringVec`, `risPhaseMatrix`, `bsHapChannel`, `hapUavChannel`, `uavSnr`, `robotSnr`, `channelDispersion`, `marRate`, `urllcDep`, `codingRate_eq_marRate_iff_urllcDep_eq`, `overallDep`, `robotEnergyEfficiency`, `sysEnergyEfficiency`, `IsFeasibleJointResource`, `exists_isFeasibleJointResource_benchmark` |
 | Section III.A–III.D, Section V.B.1 & Appendix A (Off-Grid Estimation, pDFT-RP, R-OAMP) | `Papers/arxiv_2304_04163/ChannelEstimation.lean` | `offGridSteeringMatrix`, `offGridChannelVec`, `exists_offGridChannelVec_eq_hapUavChannel`, `vecComplexGaussianPdf_eq_properComplexGaussianPDFReal`, `pdftRpMatrix`, `pilotConjTranspose_mul_eq`, `det_bsHapChannel_mul_eq_zero`, `lmmsePostMean`, `lmmsePostVar`, `extrinsicVar_lmmsePostVar_pos`, `integral_bgPostDensity_eq_bgPostMean_fin`, `roampInnerLoop`, `nmse` |

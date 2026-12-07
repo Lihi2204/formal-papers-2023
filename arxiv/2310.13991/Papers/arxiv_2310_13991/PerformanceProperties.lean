@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ethungshan Shitiri, Ho-Shin Cho, "An
    $M$-ary Concentration Shift Keying with Common Detection Thresholds For Multitransmitter
-   Molecular Communication", arXiv:2310.13991 (v1), https://arxiv.org/abs/2310.13991v1, DOI:
+   Molecular Communication", arXiv:2310.13991 (v2), https://arxiv.org/abs/2310.13991v2, DOI:
    https://doi.org/10.1109/JIOT.2024.3359999. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2310_13991.TimeComplexity
 
 This module formalizes the multitransmitter distance grid, end-to-end error probability bounds,
 ISI-free comparative statics in the scaling exponent $\rho$, and simulation-grid verification from
-Section VI of Shitiri and Cho (`arXiv:2310.13991v1`) under standard Lean axioms.
+Section VI of Shitiri and Cho (`arXiv:2310.13991v2`) under standard Lean axioms.
 
 ## Main declarations
 

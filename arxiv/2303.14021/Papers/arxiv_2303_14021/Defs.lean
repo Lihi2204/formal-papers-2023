@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ewa Bednarczuk, Giovanni Bruccola, Gabriele
    Scrivanti, The Hung Tran, "Forward-Backward algorithms for weakly convex problems",
-   arXiv:2303.14021 (v1), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
+   arXiv:2303.14021 (v3), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 # Problem Formulation, Preliminaries, and Proximal Subdifferential Properties
 
 Formalizes Sections 1 and 2 of Bednarczuk, Bruccola, Scrivanti, and Tran, *Forward-Backward
-algorithms for weakly convex problems* (`arXiv:2303.14021v1`,
+algorithms for weakly convex problems* (`arXiv:2303.14021v3`,
 `13_arxiv.tex`), strictly inside
 `namespace Papers.arxiv_2303_14021` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
@@ -43,7 +43,7 @@ algorithms for weakly convex problems* (`arXiv:2303.14021v1`,
 
 ## Source correspondence
 
-Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
+Anchored to `13_arxiv.tex` (`arXiv:2303.14021v3`):
 
 * `\label{eq: ourproblem}` (`13_arxiv.tex:215`), `\label{eq: ourproblem0}` (`13_arxiv.tex:226`):
   `compositeObjective`, `shiftedNonsmooth`, `shiftedSmooth`, `shiftedSmoothGrad`,

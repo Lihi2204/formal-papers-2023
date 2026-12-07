@@ -1,10 +1,12 @@
 # Dynamical Symmetries in the Non-Equilibrium Dynamics of the Directed Spherical Model
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Title**: *Dynamical symmetries in the non-equilibrium dynamics of the directed spherical model*
 - **Authors**: Malte Henkel and Stoimen Stoimenov
-- **Preprint / Journal**: [`arXiv:2305.18155v1`](https://arxiv.org/abs/2305.18155) (`cond-mat.stat-mech`, `hep-th`, `math-ph`, `math.MP`), published in *Nuclear Physics B* **997**, 116379 (2023), DOI [`10.1016/j.nuclphysb.2023.116379`](https://doi.org/10.1016/j.nuclphysb.2023.116379)
+- **Preprint / Journal**: [`arXiv:2305.18155v2`](https://arxiv.org/abs/2305.18155) (`cond-mat.stat-mech`, `hep-th`, `math-ph`, `math.MP`), published in *Nuclear Physics B* **997**, 116379 (2023), DOI [`10.1016/j.nuclphysb.2023.116379`](https://doi.org/10.1016/j.nuclphysb.2023.116379)
 
 All Lean declarations in `Papers/arxiv_2305_18155/` live strictly inside `namespace Papers.arxiv_2305_18155` and are re-exported by [`Papers/arxiv_2305_18155.lean`](Papers/arxiv_2305_18155/).
 
@@ -13,14 +15,14 @@ All Lean declarations in `Papers/arxiv_2305_18155/` live strictly inside `namesp
 - **Title**: *Dynamical symmetries in the non-equilibrium dynamics of the directed spherical model*
 - **Author(s)**: Malte Henkel, Stoimen Stoimenov
 - **Copyright**: Copyright © 2023 Malte Henkel, Stoimen Stoimenov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.18155 (`arXiv:2305.18155v1`); DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379; Nucl. Phys. B997, 116379 (2023)
+- **Source**: https://arxiv.org/abs/2305.18155 (`arXiv:2305.18155v2`); DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379; Nucl. Phys. B997, 116379 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Module Inventory
 
-This formalization covers all mathematical constructions, asymptotic derivations, Fourier-space Lie representations, two-point Ward identities, scaling regimes, and symmetry comparisons in `stoimenov12b_spherical.tex` (`arXiv:2305.18155v1`):
+This formalization covers all mathematical constructions, asymptotic derivations, Fourier-space Lie representations, two-point Ward identities, scaling regimes, and symmetry comparisons in `stoimenov12b_spherical.tex` (`arXiv:2305.18155v2`):
 
 1. **Core Definitions (`Defs.lean`)**:
    - Directed lattice dispersion `dispOmega`, symmetric dispersion `dispOmegaSymm`, preferred-direction bias `preferredBias`, and low-momentum expansion `lowMomentumOmega` (`eqs. (5), (18)`).
@@ -47,7 +49,7 @@ This formalization covers all mathematical constructions, asymptotic derivations
 
 ## Formalization Notes
 
-During formal verification of `stoimenov12b_spherical.tex` (`arXiv:2305.18155v1`), nine minor local algebraic/analytic discrepancies were identified in the source text. In each case, `Papers/arxiv_2305_18155/Errata.lean` (and the corresponding upstream modules) provides both a formal counterexample to the literal printed expression and a verified sharp repair preserving all downstream results:
+During formal verification of `stoimenov12b_spherical.tex` (`arXiv:2305.18155v2`), nine minor local algebraic/analytic discrepancies were identified in the source text. In each case, `Papers/arxiv_2305_18155/Errata.lean` (and the corresponding upstream modules) provides both a formal counterexample to the literal printed expression and a verified sharp repair preserving all downstream results:
 
 1. **Meta-Schrödinger direct-space response prefactor (`stoimenov12b_spherical.tex:492`, eq. (22))**:
    - *Printed*: $\frac{\pi^{1/2}}{v} R^{[\mathrm{ms}]}(t, s)$.

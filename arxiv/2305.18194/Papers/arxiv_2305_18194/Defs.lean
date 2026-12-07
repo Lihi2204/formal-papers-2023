@@ -10,10 +10,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.QCalculus.Basic
+public import PaperLib.Analysis.QCalculus.TwinNumber
 public import PaperLib.LinearAlgebra.FiniteDimensional.GaussianBinomial
-public import Mathlib.Analysis.Analytic.Linear
-public import Mathlib.Algebra.Polynomial.Derivative
+public import PaperLib.Analysis.Complex.EntireOperators.SeriesEval
+public import Mathlib.Analysis.Analytic.Basic
+import PaperLib.Analysis.QCalculus.Basic
+import Mathlib.Analysis.Analytic.IteratedFDeriv
+import Mathlib.Analysis.Analytic.OfScalars
+import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -23,67 +27,71 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Section 1 foundations of arXiv:2305.18194v1:
 
-1. **General $\mathcal{R}(p, q)$-systems (`RpqSystem`)**: bundling parameters $0 < q < p \le 1$,
-   base scales $\tau_1, \tau_2 > 0$, a complex Laurent series
-   $\mathcal{R}(u, v) = \sum_{s, t \ge -l} r_{s,t} u^s v^t$ converging and analytic on a
-   punctured bidisk containing $(1, 1)$ and $(p^n, q^n)$ for $n \ge 1$, with
-   $\mathcal{R}(p^n, q^n) > 0$ ($n \ge 1$) and $\mathcal{R}(1, 1) = 0$.
+1. **General $\mathcal{R}(p, q)$-systems (`RpqSystem`) and coupled scale systems
+   (`RpqCoupledSystem`)**: `RpqSystem` captures the pure Section 1 data ($0 < q < p \le 1$, a
+   complex Laurent series $\mathcal{R}(u, v) = \sum_{s, t \ge -l} r_{s,t} u^s v^t$ analytic and
+   convergent on a punctured bidisk containing $(1, 1)$ and $(p^n, q^n)$ for $n \ge 1$, with
+   $\mathcal{R}(p^n, q^n) > 0$ for $n \ge 1$ and $\mathcal{R}(1, 1) = 0$). `RpqCoupledSystem`
+   extends `RpqSystem` with the Sections 2--4 base scales $\tau_1, \tau_2 > 0$ and the
+   characteristic-scale coupling $[n]_{\mathcal{R}(p,q)} = [n]_{\tau_1, \tau_2}$.
 2. **$\mathcal{R}(p, q)$-numbers, factorials, and binomial coefficients**: `rpqNumber`,
-   `rpqFactorial`, `rpqBinom`, and falling factorial `rpqDescFactorial`, plus the explicit
-   $(p, q)$-numbers `pqNumber`, `pqFactorial`, `pqBinom`, `pqDescFactorial` and their bridges to
-   `QAnalogue.qInt`, `QAnalogue.qFactorial`, and `qBinom` at $q' = q / p$.
+   `rpqFactorial`, `rpqBinom`, and falling factorial `rpqDescFactorial`, plus bridges for
+   `QCalculus.pqInt`, `QCalculus.pqFactorial`, `QCalculus.pqBinom`, `pqDescFactorial`, and
+   `pqBinom_eq_factorial_div_of_nonneg` to `QAnalogue.qInt`, `QAnalogue.qFactorial`, and `qBinom` at
+   $q' = q / p$.
 3. **Canonical algebra witnesses and joint non-vacuity**: Jagannathan--Srinivasa (`jsRpqSystem`),
    Charalambides $q$-limit (`charalambidesRpqSystem`), Chakrabarti--Jagannathan (`cjRpqSystem`),
    generalized $q$-Quesne (`quesneRpqSystem`), and `nonvacuity_standing_hypotheses`.
-4. **Quantum algebra $\mathcal{A}_{\mathcal{R}(p,q)}$ realization on $\mathbb{C}[X]$**:
-   operators `opA`, `opAdag`, `opN` satisfying the deformed commutation relations of Section 1.
+4. **Quantum algebra $\mathcal{A}_{\mathcal{R}(p,q)}$ realization on entire holomorphic
+   functions $\mathcal{O}(\mathbb{C})$ (`EntireHolo`)**: operators `opA`, `opAdag`, `opN`
+   satisfying the deformed commutation relations of Section 1 for arbitrary `S : RpqSystem`,
+   along with the embedding `polyToEntireHolo : Polynomial ℂ →ₐ[ℂ] EntireHolo`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2305.18194».RpqSystem`: canonical bundled $\mathcal{R}(p, q)$-deformation data.
-- `Papers.«arxiv-2305.18194».rpqNumber`, `Papers.«arxiv-2305.18194».rpqFactorial`,
-  `Papers.«arxiv-2305.18194».rpqBinom`, `Papers.«arxiv-2305.18194».rpqDescFactorial`:
+- `Papers.arxiv_2305_18194.RpqSystem`: Section 1 $\mathcal{R}(p, q)$-deformation data.
+- `Papers.arxiv_2305_18194.RpqCoupledSystem`: Sections 2--4 scale-coupled extension.
+- `Papers.arxiv_2305_18194.rpqNumber`, `Papers.arxiv_2305_18194.rpqFactorial`,
+  `Papers.arxiv_2305_18194.rpqBinom`, `Papers.arxiv_2305_18194.rpqDescFactorial`:
   $\mathcal{R}(p, q)$-deformed arithmetic operations.
-- `Papers.«arxiv-2305.18194».pqNumber`, `Papers.«arxiv-2305.18194».pqFactorial`,
-  `Papers.«arxiv-2305.18194».pqBinom`: $(p, q)$-numbers, factorials, and binomial coefficients
-  bridged to `QAnalogue.qInt`, `QAnalogue.qFactorial`, and `qBinom`.
-- `Papers.«arxiv-2305.18194».jsRpqSystem`, `Papers.«arxiv-2305.18194».charalambidesRpqSystem`,
-  `Papers.«arxiv-2305.18194».cjRpqSystem`, `Papers.«arxiv-2305.18194».quesneRpqSystem`:
+- `Papers.arxiv_2305_18194.pqDescFactorial` and `QCalculus.pqInt`, `QCalculus.pqFactorial`,
+  `QCalculus.pqBinom` bridges to `QAnalogue.qInt`, `QAnalogue.qFactorial`, and `qBinom`.
+- `Papers.arxiv_2305_18194.jsRpqSystem`, `Papers.arxiv_2305_18194.charalambidesRpqSystem`,
+  `Papers.arxiv_2305_18194.cjRpqSystem`, `Papers.arxiv_2305_18194.quesneRpqSystem`:
   concrete canonical instances.
-- `Papers.«arxiv-2305.18194».nonvacuity_standing_hypotheses`: joint inhabitation of Section 1--4
+- `Papers.arxiv_2305_18194.nonvacuity_standing_hypotheses`: joint inhabitation of Section 1--4
   standing assumptions on a genuine non-degenerate system.
-- `Papers.«arxiv-2305.18194».opA`, `Papers.«arxiv-2305.18194».opAdag`,
-  `Papers.«arxiv-2305.18194».opN`, `Papers.«arxiv-2305.18194».opA_comp_opAdag`,
-  `Papers.«arxiv-2305.18194».opAdag_comp_opA`, `Papers.«arxiv-2305.18194».comm_opN_opA`,
-  `Papers.«arxiv-2305.18194».comm_opN_opAdag`: polynomial realization of
-  $\mathcal{A}_{\mathcal{R}(p,q)}$.
+- `Papers.arxiv_2305_18194.EntireHolo`, `Papers.arxiv_2305_18194.opA`,
+  `Papers.arxiv_2305_18194.opAdag`, `Papers.arxiv_2305_18194.opN`,
+  `Papers.arxiv_2305_18194.opA_comp_opAdag`, `Papers.arxiv_2305_18194.opAdag_comp_opA`,
+  `Papers.arxiv_2305_18194.comm_opN_opA`, `Papers.arxiv_2305_18194.comm_opN_opAdag`:
+  holomorphic function realization of $\mathcal{A}_{\mathcal{R}(p,q)}$.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2305.18194v1`, Section 1):
-  - Eq. `\eqref{r10}` (`main.tex:193-208`): `RpqSystem`.
-  - Eq. `\eqref{rpqnumbers}` (`main.tex:210-212`): `rpqNumber`.
+  - Eq. `(1)` (`main.tex:193-208`): `RpqSystem`.
+  - Eq. `(2)` (`main.tex:210-212`): `rpqNumber`.
   - Factorial & binomial definitions (`main.tex:215-227`): `rpqFactorial`, `rpqBinom`.
-  - Eq. `\eqref{algN1}` & realization (`main.tex:242-252`): `opA`, `opAdag`, `opN`, and
-    commutation theorems.
+  - Eq. `(3)` & realization (`main.tex:242-252`): `EntireHolo`, `opA`, `opAdag`,
+    `opN`, and commutation theorems.
   - Remark 2.3 / Section 3.2 / Section 4.2 specializations: `jsRpqSystem`,
     `charalambidesRpqSystem`, `cjRpqSystem`, `quesneRpqSystem`.
 -/
 
-@[expose] public section
+namespace Papers.arxiv_2305_18194
+
+public section
 
 open scoped BigOperators
-
-namespace Papers.arxiv_2305_18194
 
 section RpqSystemDef
 
 /-- A canonical $\mathcal{R}(p, q)$-deformation system as introduced in Section 1 of
-`arXiv:2305.18194v1`, bundling real parameters $0 < q < p \le 1$, characteristic base scales
-$\tau_1, \tau_2 > 0$, a Laurent series $\mathcal{R}(u, v) = \sum_{s, t \ge -l} r_{s,t} u^s v^t$
-analytic and convergent on a punctured bidisk containing $(1, 1)$ and $(p^n, q^n)$ for all
-$n \ge 1$, positivity $\mathcal{R}(p^n, q^n) \in (0, \infty)$ for $n \ge 1$, and
-$\mathcal{R}(1, 1) = 0$. -/
+`arXiv:2305.18194v1`, bundling real parameters $0 < q < p \le 1$, a Laurent series
+$\mathcal{R}(u, v) = \sum_{s, t \ge -l} r_{s,t} u^s v^t$ analytic and convergent on a punctured
+bidisk containing $(1, 1)$ and $(p^n, q^n)$ for all $n \ge 1$, positivity
+$\mathcal{R}(p^n, q^n) \in (0, \infty)$ for $n \ge 1$, and $\mathcal{R}(1, 1) = 0$. -/
 structure RpqSystem where
   /-- Upper deformation parameter $p$. -/
   p : ℝ
@@ -95,14 +103,6 @@ structure RpqSystem where
   hq_lt_p : q < p
   /-- Upper bound $p \le 1$. -/
   hp_le_one : p ≤ 1
-  /-- First characteristic base scale $\tau_1 > 0$. -/
-  τ₁ : ℝ
-  /-- Second characteristic base scale $\tau_2 > 0$. -/
-  τ₂ : ℝ
-  /-- Strict positivity of $\tau_1$. -/
-  hτ₁_pos : 0 < τ₁
-  /-- Strict positivity of $\tau_2$. -/
-  hτ₂_pos : 0 < τ₂
   /-- Laurent singularity bound $l \in \mathbb{N}$. -/
   laurentOrder : ℕ
   /-- Complex Laurent coefficients $r_{s, t}$. -/
@@ -136,6 +136,19 @@ structure RpqSystem where
   R_pow_im : ∀ n : ℕ, 1 ≤ n → (R ((p : ℂ) ^ n, (q : ℂ) ^ n)).im = 0
   /-- Strict positivity of $\mathrm{Re} \mathcal{R}(p^n, q^n)$ for all $n \ge 1$. -/
   R_pow_pos : ∀ n : ℕ, 1 ≤ n → 0 < (R ((p : ℂ) ^ n, (q : ℂ) ^ n)).re
+
+/-- A scale-coupled $\mathcal{R}(p, q)$-deformation system as used throughout Sections 2--4 of
+`arXiv:2305.18194v1`, extending `RpqSystem` with characteristic base scales $\tau_1, \tau_2 > 0$
+and the coupling $[n]_{\mathcal{R}(p,q)} = [n]_{\tau_1, \tau_2}$. -/
+structure RpqCoupledSystem extends RpqSystem where
+  /-- First characteristic base scale $\tau_1 > 0$. -/
+  τ₁ : ℝ
+  /-- Second characteristic base scale $\tau_2 > 0$. -/
+  τ₂ : ℝ
+  /-- Strict positivity of $\tau_1$. -/
+  hτ₁_pos : 0 < τ₁
+  /-- Strict positivity of $\tau_2$. -/
+  hτ₂_pos : 0 < τ₂
   /-- Characteristic-scale coupling linking $\mathrm{Re}\mathcal{R}(p^n, q^n)$ to the
   $(\tau_1, \tau_2)$-deformed integer $[n]_{\tau_1, \tau_2} = \sum_{j=0}^{n-1} \tau_1^{n-1-j}
   \tau_2^j$. -/
@@ -161,8 +174,7 @@ noncomputable def rpqNumber (S : RpqSystem) (n : ℕ) : ℝ :=
 
 /-- Unfolding formula for `rpqNumber`. -/
 lemma rpqNumber_def (S : RpqSystem) (n : ℕ) :
-    rpqNumber S n = (S.R ((S.p : ℂ) ^ n, (S.q : ℂ) ^ n)).re :=
-  rfl
+    rpqNumber S n = (S.R ((S.p : ℂ) ^ n, (S.q : ℂ) ^ n)).re := by rfl
 
 @[simp]
 lemma rpqNumber_zero (S : RpqSystem) : rpqNumber S 0 = 0 := by
@@ -192,20 +204,19 @@ noncomputable def rpqFactorial (S : RpqSystem) : ℕ → ℝ
   | 0 => 1
   | n + 1 => rpqFactorial S n * rpqNumber S (n + 1)
 
-/-- Product formula for `rpqFactorial`. -/
-lemma rpqFactorial_def (S : RpqSystem) :
-    ∀ n, rpqFactorial S n = ∏ j ∈ Finset.Icc 1 n, rpqNumber S j
-  | 0 => by simp [rpqFactorial]
-  | n + 1 => by
-    rw [rpqFactorial, rpqFactorial_def S n, Finset.prod_Icc_succ_top (Nat.succ_pos n)]
-
 @[simp]
-lemma rpqFactorial_zero (S : RpqSystem) : rpqFactorial S 0 = 1 :=
-  rfl
+lemma rpqFactorial_zero (S : RpqSystem) : rpqFactorial S 0 = 1 := by rfl
 
 lemma rpqFactorial_succ (S : RpqSystem) (n : ℕ) :
-    rpqFactorial S (n + 1) = rpqFactorial S n * rpqNumber S (n + 1) :=
-  rfl
+    rpqFactorial S (n + 1) = rpqFactorial S n * rpqNumber S (n + 1) := by rfl
+
+/-- Product formula for `rpqFactorial`. -/
+lemma rpqFactorial_def (S : RpqSystem) (n : ℕ) :
+    rpqFactorial S n = ∏ j ∈ Finset.Icc 1 n, rpqNumber S j := by
+  induction n with
+  | zero => simp [rpqFactorial]
+  | succ n ih =>
+    rw [rpqFactorial_succ S n, ih, Finset.prod_Icc_succ_top (Nat.succ_pos n)]
 
 /-- Positivity of $[n]!_{\mathcal{R}(p,q)}$ for all $n \in \mathbb{N}$. -/
 lemma rpqFactorial_pos (S : RpqSystem) (n : ℕ) : 0 < rpqFactorial S n := by
@@ -226,7 +237,8 @@ noncomputable def rpqBinom (S : RpqSystem) (m n : ℕ) : ℝ :=
 /-- Unfolding formula for `rpqBinom`. -/
 lemma rpqBinom_def (S : RpqSystem) (m n : ℕ) :
     rpqBinom S m n =
-      if n ≤ m then rpqFactorial S m / (rpqFactorial S n * rpqFactorial S (m - n)) else 0 :=
+      if n ≤ m then rpqFactorial S m / (rpqFactorial S n * rpqFactorial S (m - n)) else 0 := by
+  change (if n ≤ m then rpqFactorial S m / (rpqFactorial S n * rpqFactorial S (m - n)) else 0) = _
   rfl
 
 /-- Formula for `rpqBinom S m n` when $n \le m$. -/
@@ -285,8 +297,7 @@ noncomputable def rpqDescFactorial (S : RpqSystem) (x i : ℕ) : ℝ :=
 
 /-- Unfolding formula for `rpqDescFactorial`. -/
 lemma rpqDescFactorial_def (S : RpqSystem) (x i : ℕ) :
-    rpqDescFactorial S x i = ∏ j ∈ Finset.range i, rpqNumber S (x - j) :=
-  rfl
+    rpqDescFactorial S x i = ∏ j ∈ Finset.range i, rpqNumber S (x - j) := by rfl
 
 @[simp]
 lemma rpqDescFactorial_zero (S : RpqSystem) (x : ℕ) : rpqDescFactorial S x 0 = 1 := by
@@ -327,10 +338,20 @@ at $(p^{-n}, q^{-n})$. -/
 noncomputable def rpqFixedDualNumber (S : RpqSystem) (n : ℕ) : ℝ :=
   (S.R ((S.p : ℂ) ^ (-(n : ℤ)), (S.q : ℂ) ^ (-(n : ℤ)))).re
 
+lemma rpqFixedDualNumber_def (S : RpqSystem) (n : ℕ) :
+    rpqFixedDualNumber S n = (S.R ((S.p : ℂ) ^ (-(n : ℤ)), (S.q : ℂ) ^ (-(n : ℤ)))).re := by rfl
+
 /-- Fixed-$\mathcal{R}$ dual factorial $[n]!_{\mathcal{R}(p^{-1}, q^{-1})}$. -/
 noncomputable def rpqFixedDualFactorial (S : RpqSystem) : ℕ → ℝ
   | 0 => 1
   | n + 1 => rpqFixedDualFactorial S n * rpqFixedDualNumber S (n + 1)
+
+@[simp]
+lemma rpqFixedDualFactorial_zero (S : RpqSystem) : rpqFixedDualFactorial S 0 = 1 := by rfl
+
+lemma rpqFixedDualFactorial_succ (S : RpqSystem) (n : ℕ) :
+    rpqFixedDualFactorial S (n + 1) =
+      rpqFixedDualFactorial S n * rpqFixedDualNumber S (n + 1) := by rfl
 
 /-- Fixed-$\mathcal{R}$ dual binomial coefficient $\binom{m}{n}_{\mathcal{R}(p^{-1}, q^{-1})}$. -/
 noncomputable def rpqFixedDualBinom (S : RpqSystem) (m n : ℕ) : ℝ :=
@@ -338,103 +359,45 @@ noncomputable def rpqFixedDualBinom (S : RpqSystem) (m n : ℕ) : ℝ :=
     rpqFixedDualFactorial S m / (rpqFixedDualFactorial S n * rpqFixedDualFactorial S (m - n))
   else 0
 
+lemma rpqFixedDualBinom_def (S : RpqSystem) (m n : ℕ) :
+    rpqFixedDualBinom S m n =
+      if n ≤ m then
+        rpqFixedDualFactorial S m / (rpqFixedDualFactorial S n * rpqFixedDualFactorial S (m - n))
+      else 0 := by rfl
+
 end RpqSystemDef
 
 section PqNumbersAndBridges
 
-/-- The twin-basic $(p, q)$-number $[n]_{p, q} = \sum_{j=0}^{n-1} p^{n-1-j} q^j$ (polynomial form
-agreeing with $(p^n - q^n)/(p - q)$ whenever $p \ne q$). -/
-def pqNumber (p q : ℝ) (n : ℕ) : ℝ :=
-  ∑ j ∈ Finset.range n, p ^ (n - 1 - j) * q ^ j
-
-lemma pqNumber_def (p q : ℝ) (n : ℕ) :
-    pqNumber p q n = ∑ j ∈ Finset.range n, p ^ (n - 1 - j) * q ^ j :=
-  rfl
-
-/-- For any `S : RpqSystem`, the $\mathcal{R}(p, q)$-number $[n]_{\mathcal{R}(p,q)}$ equals
-`pqNumber S.τ₁ S.τ₂ n`. -/
-lemma rpqNumber_eq_pqNumber (S : RpqSystem) (n : ℕ) :
-    rpqNumber S n = pqNumber S.τ₁ S.τ₂ n :=
-  S.R_pow_eq_pqNumber n
-
-@[simp]
-lemma pqNumber_zero (p q : ℝ) : pqNumber p q 0 = 0 := by
-  simp [pqNumber]
-
-@[simp]
-lemma pqNumber_one (p q : ℝ) : pqNumber p q 1 = 1 := by
-  simp [pqNumber]
-
-/-- Step recurrence $[n+1]_{p,q} = p^n + q [n]_{p,q}$. -/
-lemma pqNumber_succ (p q : ℝ) (n : ℕ) :
-    pqNumber p q (n + 1) = p ^ n + q * pqNumber p q n := by
-  rw [pqNumber, Finset.sum_range_succ', Nat.sub_zero, pow_zero, mul_one, add_comm]
-  congr 1
-  rw [pqNumber, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j hj ↦ ?_
-  have hj_lt : j < n := Finset.mem_range.mp hj
-  have hsub : n + 1 - 1 - (j + 1) = n - 1 - j := by omega
-  rw [hsub, pow_succ', mul_left_comm]
-
-/-- Alternate step recurrence $[n+1]_{p,q} = p [n]_{p,q} + q^n$. -/
-lemma pqNumber_succ' (p q : ℝ) (n : ℕ) :
-    pqNumber p q (n + 1) = p * pqNumber p q n + q ^ n := by
-  rw [pqNumber, Finset.sum_range_succ, Nat.add_sub_cancel, Nat.sub_self, pow_zero, one_mul]
-  congr 1
-  rw [pqNumber, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j hj ↦ ?_
-  have hj_lt : j < n := Finset.mem_range.mp hj
-  have hsub : n - j = (n - 1 - j) + 1 := by omega
-  rw [hsub, pow_succ', mul_assoc]
-
-/-- Difference identity $(p - q)[n]_{p, q} = p^n - q^n$. -/
-lemma sub_mul_pqNumber (p q : ℝ) (n : ℕ) :
-    (p - q) * pqNumber p q n = p ^ n - q ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pqNumber_succ, mul_add, ← mul_assoc, mul_comm (p - q) q, mul_assoc, ih]
-    ring
-
-/-- Quotient form $[n]_{p,q} = (p^n - q^n)/(p - q)$ when $p \ne q$. -/
-lemma pqNumber_eq_div {p q : ℝ} (hpq : p ≠ q) (n : ℕ) :
-    pqNumber p q n = (p ^ n - q ^ n) / (p - q) :=
-  eq_div_of_mul_eq (sub_ne_zero.mpr hpq) (by rw [mul_comm, sub_mul_pqNumber])
+/-- For any `S : RpqCoupledSystem`, the $\mathcal{R}(p, q)$-number $[n]_{\mathcal{R}(p,q)}$
+equals `QCalculus.pqInt S.τ₁ S.τ₂ n`. -/
+lemma rpqNumber_eq_pqInt (S : RpqCoupledSystem) (n : ℕ) :
+    rpqNumber S.toRpqSystem n = QCalculus.pqInt S.τ₁ S.τ₂ n := by
+  rw [rpqNumber_def, QCalculus.pqInt_def]
+  exact S.R_pow_eq_pqNumber n
 
 /-- Bridge to PaperLib `QAnalogue.qInt`: $[n]_{p,q} = p^{n-1} [n]_{q/p}$ for $p \ne 0$ and
 $n \ge 1$. -/
-lemma pqNumber_eq_pow_mul_qInt {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
-    ∀ n : ℕ, 1 ≤ n → pqNumber p q n = p ^ (n - 1) * QAnalogue.qInt (q / p) n
+lemma pqInt_eq_pow_mul_qInt {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
+    ∀ n : ℕ, 1 ≤ n → QCalculus.pqInt p q n = p ^ (n - 1) * QAnalogue.qInt (q / p) n
   | 0, h => absurd h (by omega)
-  | 1, _ => by simp [QAnalogue.qInt_one_right]
-  | n + 2, _ => by
-    have ih := pqNumber_eq_pow_mul_qInt hp q (n + 1) (Nat.succ_pos n)
-    rw [pqNumber_succ, ih, Nat.add_sub_cancel, show n + 2 - 1 = n + 1 from rfl,
-      QAnalogue.qInt_succ' (q / p) (n + 1)]
-    calc
-      p ^ (n + 1) + q * (p ^ n * QAnalogue.qInt (q / p) (n + 1))
-        = p ^ n * (p + q * QAnalogue.qInt (q / p) (n + 1)) := by rw [pow_succ]; ring
-      _ = p ^ n * (p * (1 + (q / p) * QAnalogue.qInt (q / p) (n + 1))) := by
-          congr 1; field_simp [hp]
-      _ = p ^ (n + 1) * (1 + (q / p) * QAnalogue.qInt (q / p) (n + 1)) := by
-          rw [pow_succ]; ring
+  | m + 1, _ => by
+    rw [QCalculus.qInt_div_eq_zpow_mul_pqInt hp q (m + 1), Nat.add_sub_cancel, ← mul_assoc,
+      ← zpow_natCast p m, ← zpow_add₀ hp]
+    have hexp : (m : ℤ) + (1 - ((m + 1 : ℕ) : ℤ)) = 0 := by push_cast; ring
+    rw [hexp, zpow_zero, one_mul]
 
-/-- Specialization at $p = 1$: $[n]_{1, q} = [n]_q$. -/
-@[simp]
-lemma pqNumber_one_left (q : ℝ) (n : ℕ) : pqNumber 1 q n = QAnalogue.qInt q n := by
-  simp [pqNumber, QAnalogue.qInt_def]
-
-/-- Positivity of $[n]_{p,q}$ for $0 < p$, $0 \le q$, and $n \ge 1$. -/
-lemma pqNumber_pos {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {n : ℕ} (hn : 1 ≤ n) :
-    0 < pqNumber p q n := by
-  rw [pqNumber_eq_pow_mul_qInt hp.ne' q n hn]
+/-- Positivity of `QCalculus.pqInt p q n` for $0 < p$, $0 \le q$, and $n \ge 1$. -/
+lemma pqInt_pos_of_nonneg {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {n : ℕ} (hn : 1 ≤ n) :
+    0 < QCalculus.pqInt p q n := by
+  rw [pqInt_eq_pow_mul_qInt hp.ne' q n hn]
   exact mul_pos (pow_pos hp _) (QCalculus.qInt_pos (div_nonneg hq hp.le) hn)
 
 /-- Inversion scaling $[n]_{p^{-1}, q^{-1}} = (p q)^{-(n-1)} [n]_{p,q}$ for $p \ne 0$ and
 $q \ne 0$. -/
-lemma pqNumber_inv {p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (n : ℕ) :
-    pqNumber p⁻¹ q⁻¹ n = (p * q)⁻¹ ^ (n - 1) * pqNumber p q n := by
-  rw [pqNumber_def, pqNumber_def, Finset.mul_sum, ← Finset.sum_range_reflect]
+lemma pqInt_inv {p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (n : ℕ) :
+    QCalculus.pqInt p⁻¹ q⁻¹ n = (p * q)⁻¹ ^ (n - 1) * QCalculus.pqInt p q n := by
+  rw [QCalculus.pqInt_def, QCalculus.pqInt_def, Finset.mul_sum, ← Finset.sum_range_reflect]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   have hj_lt : j < n := Finset.mem_range.mp hj
   have hj_le : j ≤ n - 1 := Nat.le_pred_of_lt hj_lt
@@ -454,123 +417,36 @@ lemma pqNumber_inv {p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (n : ℕ) :
     _ = p⁻¹ ^ (n - 1 - j) * p⁻¹ ^ j * (q⁻¹ ^ (n - 1 - j) * q⁻¹ ^ j) *
           (p ^ (n - 1 - j) * q ^ j) := by ring
 
-/-- The $(p, q)$-factorial $[n]!_{p,q} = \prod_{j=1}^n [j]_{p,q}$. -/
-def pqFactorial (p q : ℝ) : ℕ → ℝ
-  | 0 => 1
-  | n + 1 => pqFactorial p q n * pqNumber p q (n + 1)
-
-@[simp]
-lemma pqFactorial_zero (p q : ℝ) : pqFactorial p q 0 = 1 :=
-  rfl
-
-lemma pqFactorial_succ (p q : ℝ) (n : ℕ) :
-    pqFactorial p q (n + 1) = pqFactorial p q n * pqNumber p q (n + 1) :=
-  rfl
-
 /-- Bridge to PaperLib `QAnalogue.qFactorial`: $[n]!_{p, q} = p^{\binom{n}{2}} [n]_{q/p}!$
 for $p \ne 0$. -/
 lemma pqFactorial_eq_pow_mul_qFactorial {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
-    ∀ n : ℕ, pqFactorial p q n = p ^ (n.choose 2) * QAnalogue.qFactorial (q / p) n
+    ∀ n : ℕ, QCalculus.pqFactorial p q n = p ^ (n.choose 2) * QAnalogue.qFactorial (q / p) n
   | 0 => by simp
   | n + 1 => by
-    rw [pqFactorial_succ, pqFactorial_eq_pow_mul_qFactorial hp q n,
-      pqNumber_eq_pow_mul_qInt hp q (n + 1) (Nat.succ_pos n), QAnalogue.qFactorial_succ,
+    rw [QCalculus.pqFactorial_succ, pqFactorial_eq_pow_mul_qFactorial hp q n,
+      pqInt_eq_pow_mul_qInt hp q (n + 1) (Nat.succ_pos n), QAnalogue.qFactorial_succ,
       Nat.add_sub_cancel, Nat.choose_succ_succ, Nat.choose_one_right, pow_add]
     ring
 
-@[simp]
-lemma pqFactorial_one_left (q : ℝ) (n : ℕ) : pqFactorial 1 q n = QAnalogue.qFactorial q n := by
-  simpa using pqFactorial_eq_pow_mul_qFactorial one_ne_zero q n
-
-/-- Positivity of $[n]!_{p,q}$ for $0 < p$ and $0 \le q$. -/
-lemma pqFactorial_pos {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (n : ℕ) : 0 < pqFactorial p q n := by
+/-- Positivity of `QCalculus.pqFactorial p q n` for $0 < p$ and $0 \le q$. -/
+lemma pqFactorial_pos_of_nonneg {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (n : ℕ) :
+    0 < QCalculus.pqFactorial p q n := by
   induction n with
   | zero => simp
-  | succ n ih => exact mul_pos ih (pqNumber_pos hp hq (Nat.succ_pos n))
+  | succ n ih =>
+    rw [QCalculus.pqFactorial_succ]
+    exact mul_pos ih (pqInt_pos_of_nonneg hp hq (Nat.succ_pos n))
 
 /-- Inversion scaling $[n]!_{p^{-1}, q^{-1}} = (p q)^{-\binom{n}{2}} [n]!_{p, q}$. -/
 lemma pqFactorial_inv {p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) :
-    ∀ n : ℕ, pqFactorial p⁻¹ q⁻¹ n = (p * q)⁻¹ ^ (n.choose 2) * pqFactorial p q n
+    ∀ n : ℕ,
+      QCalculus.pqFactorial p⁻¹ q⁻¹ n = (p * q)⁻¹ ^ (n.choose 2) * QCalculus.pqFactorial p q n
   | 0 => by simp
   | n + 1 => by
-    rw [pqFactorial_succ, pqFactorial_inv hp hq n, pqNumber_inv hp hq (n + 1),
-      Nat.add_sub_cancel, pqFactorial_succ, Nat.choose_succ_succ, Nat.choose_one_right, pow_add]
+    rw [QCalculus.pqFactorial_succ, pqFactorial_inv hp hq n, pqInt_inv hp hq (n + 1),
+      Nat.add_sub_cancel, QCalculus.pqFactorial_succ, Nat.choose_succ_succ,
+      Nat.choose_one_right, pow_add]
     ring
-
-/-- The $(p, q)$-binomial coefficient $\binom{m}{n}_{p, q}$, defined over $\mathbb{R}$ by the
-$(p, q)$-Pascal recurrence so it agrees with $[m]!_{p,q}/([n]!_{p,q}[m-n]!_{p,q})$ wherever
-denominators are nonzero and equals $0$ for $m < n$. -/
-def pqBinom (p q : ℝ) : ℕ → ℕ → ℝ
-  | _, 0 => 1
-  | 0, _ + 1 => 0
-  | m + 1, n + 1 => p ^ (m - n) * pqBinom p q m n + q ^ (n + 1) * pqBinom p q m (n + 1)
-
-@[simp]
-lemma pqBinom_zero_right (p q : ℝ) (m : ℕ) : pqBinom p q m 0 = 1 := by
-  cases m <;> rfl
-
-@[simp]
-lemma pqBinom_zero_left_succ (p q : ℝ) (n : ℕ) : pqBinom p q 0 (n + 1) = 0 :=
-  rfl
-
-lemma pqBinom_succ_succ (p q : ℝ) (m n : ℕ) :
-    pqBinom p q (m + 1) (n + 1) =
-      p ^ (m - n) * pqBinom p q m n + q ^ (n + 1) * pqBinom p q m (n + 1) :=
-  rfl
-
-/-- Above-diagonal vanishing $\binom{m}{n}_{p, q} = 0$ for $m < n$. -/
-lemma pqBinom_eq_zero_of_lt (p q : ℝ) {m n : ℕ} (h : m < n) : pqBinom p q m n = 0 := by
-  induction m generalizing n with
-  | zero =>
-    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt h)
-    rfl
-  | succ m ih =>
-    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt (Nat.zero_lt_of_lt h))
-    have hmn : m < n := Nat.lt_of_succ_lt_succ h
-    rw [pqBinom_succ_succ, ih hmn, ih (Nat.lt_succ_of_lt hmn), mul_zero, mul_zero, add_zero]
-
-@[simp]
-lemma pqBinom_self (p q : ℝ) (m : ℕ) : pqBinom p q m m = 1 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pqBinom_succ_succ, Nat.sub_self, pow_zero, one_mul,
-      pqBinom_eq_zero_of_lt p q (Nat.lt_succ_self m), mul_zero, add_zero, ih]
-
-/-- Bridge to PaperLib `qBinom` (and `QAnalogue.qBinom`):
-$\binom{m}{n}_{p, q} = p^{n(m - n)} \binom{m}{n}_{q/p}$ for $p \ne 0$. -/
-lemma pqBinom_eq_pow_mul_qBinom {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
-    ∀ m n : ℕ, pqBinom p q m n = p ^ (n * (m - n)) * qBinom (q / p) m n
-  | m, 0 => by simp
-  | 0, n + 1 => by simp
-  | m + 1, n + 1 => by
-    have ih1 := pqBinom_eq_pow_mul_qBinom hp q m n
-    have ih2 := pqBinom_eq_pow_mul_qBinom hp q m (n + 1)
-    rw [pqBinom_succ_succ, ih1, ih2, qBinom_succ_succ]
-    rcases lt_or_ge m n with hlt | hle
-    · rw [qBinom_eq_zero_of_lt (q / p) hlt, qBinom_eq_zero_of_lt (q / p) (Nat.lt_succ_of_lt hlt)]
-      simp
-    · rcases eq_or_lt_of_le hle with rfl | hlt
-      · simp [qBinom_eq_zero_of_lt (q / p) (Nat.lt_succ_self _), qBinom_self]
-      · have hs : m + 1 - (n + 1) = m - n := Nat.succ_sub_succ_eq_sub m n
-        have h1 : (n + 1) * (m - n) = (m - n) + n * (m - n) := by
-          rw [Nat.succ_mul, add_comm]
-        have h2 : (n + 1) * (m - n) = (n + 1) + (n + 1) * (m - (n + 1)) := by
-          have hstep : m - n = 1 + (m - (n + 1)) := by omega
-          conv_lhs => rw [hstep, mul_add, mul_one]
-        have hq : q ^ (n + 1) = p ^ (n + 1) * (q / p) ^ (n + 1) := by
-          rw [div_pow, mul_div_cancel₀ _ (pow_ne_zero _ hp)]
-        rw [hs]
-        calc
-          p ^ (m - n) * (p ^ (n * (m - n)) * qBinom (q / p) m n) +
-              q ^ (n + 1) * (p ^ ((n + 1) * (m - (n + 1))) * qBinom (q / p) m (n + 1))
-            = p ^ ((m - n) + n * (m - n)) * qBinom (q / p) m n +
-                p ^ ((n + 1) + (n + 1) * (m - (n + 1))) *
-                  ((q / p) ^ (n + 1) * qBinom (q / p) m (n + 1)) := by
-                rw [hq, pow_add, pow_add]; ring
-          _ = p ^ ((n + 1) * (m - n)) *
-                ((q / p) ^ (n + 1) * qBinom (q / p) m (n + 1) + qBinom (q / p) m n) := by
-                rw [← h1, ← h2]; ring
 
 /-- Bridge between `qBinom q m n` and `QAnalogue.qBinom q m n`. -/
 lemma qBinom_eq_qAnalogue_qBinom (q : ℝ) :
@@ -580,6 +456,18 @@ lemma qBinom_eq_qAnalogue_qBinom (q : ℝ) :
   | m + 1, n + 1 => by
     rw [qBinom_succ_succ, QAnalogue.qBinom_succ_succ, qBinom_eq_qAnalogue_qBinom q m (n + 1),
       qBinom_eq_qAnalogue_qBinom q m n]
+
+/-- Bridge to PaperLib `qBinom` (and `QAnalogue.qBinom`):
+$\binom{m}{n}_{p, q} = p^{n(m - n)} \binom{m}{n}_{q/p}$ for $p \ne 0$. -/
+lemma pqBinom_eq_pow_mul_qBinom {p : ℝ} (hp : p ≠ 0) (q : ℝ) (m n : ℕ) :
+    QCalculus.pqBinom p q m n = p ^ (n * (m - n)) * qBinom (q / p) m n := by
+  rw [qBinom_eq_qAnalogue_qBinom]
+  rcases le_or_gt n m with hnm | hlt
+  · have hexp : ((n * (m - n) : ℕ) : ℤ) + -(↑n * (↑m - ↑n)) = 0 := by zify [hnm]; ring
+    rw [QCalculus.qBinom_div_eq_zpow_mul_pqBinom hp q hnm, ← mul_assoc, ← zpow_natCast p,
+      ← zpow_add₀ hp, hexp, zpow_zero, one_mul]
+  · rw [QCalculus.pqBinom_eq_zero_of_lt p q hlt, QAnalogue.qBinom_eq_zero_of_lt (q / p) hlt,
+      mul_zero]
 
 private lemma choose_two_decomp {m n : ℕ} (h : n ≤ m) :
     m.choose 2 = n * (m - n) + n.choose 2 + (m - n).choose 2 := by
@@ -597,77 +485,58 @@ private lemma choose_two_decomp {m n : ℕ} (h : n ≤ m) :
       rw [hm_sub]; ring
     omega
 
-/-- Factorial ratio formula $\binom{m}{n}_{p, q} [n]!_{p,q} [m - n]!_{p,q} = [m]!_{p,q}$ for
-$n \le m$ and $p \ne 0$. -/
-lemma pqBinom_mul_pqFactorial {p : ℝ} (hp : p ≠ 0) (q : ℝ) {m n : ℕ} (h : n ≤ m) :
-    pqBinom p q m n * (pqFactorial p q n * pqFactorial p q (m - n)) = pqFactorial p q m := by
-  rw [pqBinom_eq_pow_mul_qBinom hp q m n, pqFactorial_eq_pow_mul_qFactorial hp q n,
-    pqFactorial_eq_pow_mul_qFactorial hp q (m - n), pqFactorial_eq_pow_mul_qFactorial hp q m,
-    qBinom_eq_qAnalogue_qBinom]
-  have hqfac := QAnalogue.qBinom_mul_qFactorial (q / p) h
-  have hcho : m.choose 2 = n * (m - n) + n.choose 2 + (m - n).choose 2 := choose_two_decomp h
-  calc
-    p ^ (n * (m - n)) * QAnalogue.qBinom (q / p) m n *
-        (p ^ (n.choose 2) * QAnalogue.qFactorial (q / p) n *
-          (p ^ ((m - n).choose 2) * QAnalogue.qFactorial (q / p) (m - n)))
-      = (p ^ (n * (m - n)) * p ^ (n.choose 2) * p ^ ((m - n).choose 2)) *
-          (QAnalogue.qBinom (q / p) m n *
-            (QAnalogue.qFactorial (q / p) n * QAnalogue.qFactorial (q / p) (m - n))) := by ring
-    _ = p ^ (n * (m - n) + n.choose 2 + (m - n).choose 2) * QAnalogue.qFactorial (q / p) m := by
-        rw [hqfac, pow_add, pow_add]
-    _ = p ^ (m.choose 2) * QAnalogue.qFactorial (q / p) m := by rw [hcho]
-
 /-- Quotient formula $\binom{m}{n}_{p, q} = \frac{[m]!_{p,q}}{[n]!_{p,q} [m - n]!_{p,q}}$
 for $0 < p$, $0 \le q$, and $n \le m$. -/
-lemma pqBinom_eq_factorial_div {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {m n : ℕ} (h : n ≤ m) :
-    pqBinom p q m n = pqFactorial p q m / (pqFactorial p q n * pqFactorial p q (m - n)) := by
-  exact eq_div_of_mul_eq
-    (mul_ne_zero (pqFactorial_pos hp hq n).ne' (pqFactorial_pos hp hq (m - n)).ne')
-    (pqBinom_mul_pqFactorial hp.ne' q h)
+lemma pqBinom_eq_factorial_div_of_nonneg {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {m n : ℕ}
+    (h : n ≤ m) :
+    QCalculus.pqBinom p q m n =
+      QCalculus.pqFactorial p q m /
+        (QCalculus.pqFactorial p q n * QCalculus.pqFactorial p q (m - n)) :=
+  QCalculus.pqBinom_eq_pqFactorial_div h (pqFactorial_pos_of_nonneg hp hq n).ne'
+    (pqFactorial_pos_of_nonneg hp hq (m - n)).ne'
 
-/-- Reflection symmetry $\binom{m}{m - n}_{p, q} = \binom{m}{n}_{p, q}$ for $n \le m$ and
-$0 < p$, $0 \le q$. -/
-lemma pqBinom_symm {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {m n : ℕ} (h : n ≤ m) :
-    pqBinom p q m (m - n) = pqBinom p q m n := by
-  rw [pqBinom_eq_factorial_div hp hq (Nat.sub_le m n), pqBinom_eq_factorial_div hp hq h,
-    Nat.sub_sub_self h, mul_comm]
-
-/-- Positivity of $\binom{m}{n}_{p, q}$ for $0 < p$, $0 \le q$, and $n \le m$. -/
-lemma pqBinom_pos {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {m n : ℕ} (h : n ≤ m) :
-    0 < pqBinom p q m n := by
-  rw [pqBinom_eq_factorial_div hp hq h]
-  exact div_pos (pqFactorial_pos hp hq m)
-    (mul_pos (pqFactorial_pos hp hq n) (pqFactorial_pos hp hq (m - n)))
+/-- Positivity of `QCalculus.pqBinom p q m n` for $0 < p$, $0 \le q$, and $n \le m$. -/
+lemma pqBinom_pos_of_nonneg {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {m n : ℕ} (h : n ≤ m) :
+    0 < QCalculus.pqBinom p q m n := by
+  rw [pqBinom_eq_factorial_div_of_nonneg hp hq h]
+  exact div_pos (pqFactorial_pos_of_nonneg hp hq m)
+    (mul_pos (pqFactorial_pos_of_nonneg hp hq n) (pqFactorial_pos_of_nonneg hp hq (m - n)))
 
 /-- Inversion identity (Eqs. (460), (655), (876) of `arXiv:2305.18194v1`):
 $(p q)^{-n(m - n)} \binom{m}{n}_{p, q} = \binom{m}{n}_{p^{-1}, q^{-1}}$ for $0 < p, q$ and
 $n \le m$. -/
 theorem pqBinom_inv {p q : ℝ} (hp : 0 < p) (hq : 0 < q) {m n : ℕ} (h : n ≤ m) :
-    (p * q)⁻¹ ^ (n * (m - n)) * pqBinom p q m n = pqBinom p⁻¹ q⁻¹ m n := by
-  rw [pqBinom_eq_factorial_div (inv_pos.mpr hp) (inv_pos.mpr hq).le h,
-    pqBinom_eq_factorial_div hp hq.le h,
+    (p * q)⁻¹ ^ (n * (m - n)) * QCalculus.pqBinom p q m n = QCalculus.pqBinom p⁻¹ q⁻¹ m n := by
+  rw [pqBinom_eq_factorial_div_of_nonneg (inv_pos.mpr hp) (inv_pos.mpr hq).le h,
+    pqBinom_eq_factorial_div_of_nonneg hp hq.le h,
     pqFactorial_inv hp.ne' hq.ne' m, pqFactorial_inv hp.ne' hq.ne' n,
     pqFactorial_inv hp.ne' hq.ne' (m - n)]
   have hcho : m.choose 2 = n * (m - n) + n.choose 2 + (m - n).choose 2 := choose_two_decomp h
   rw [hcho, pow_add, pow_add]
   have hpq : (p * q)⁻¹ ≠ 0 := inv_ne_zero (mul_ne_zero hp.ne' hq.ne')
-  have hfn : pqFactorial p q n ≠ 0 := (pqFactorial_pos hp hq.le n).ne'
-  have hfm : pqFactorial p q (m - n) ≠ 0 := (pqFactorial_pos hp hq.le (m - n)).ne'
+  have hfn : QCalculus.pqFactorial p q n ≠ 0 := (pqFactorial_pos_of_nonneg hp hq.le n).ne'
+  have hfm : QCalculus.pqFactorial p q (m - n) ≠ 0 :=
+    (pqFactorial_pos_of_nonneg hp hq.le (m - n)).ne'
   field_simp
 
 /-- Falling $(p, q)$-factorial $[x]_{i, p, q} = \prod_{j=0}^{i-1} [x - j]_{p, q}$. -/
 def pqDescFactorial (p q : ℝ) (x i : ℕ) : ℝ :=
-  ∏ j ∈ Finset.range i, pqNumber p q (x - j)
+  ∏ j ∈ Finset.range i, QCalculus.pqInt p q (x - j)
+
+/-- Unfolding formula for `pqDescFactorial`. -/
+lemma pqDescFactorial_def (p q : ℝ) (x i : ℕ) :
+    pqDescFactorial p q x i = ∏ j ∈ Finset.range i, QCalculus.pqInt p q (x - j) := by
+  rfl
 
 @[simp]
 lemma pqDescFactorial_zero (p q : ℝ) (x : ℕ) : pqDescFactorial p q x 0 = 1 := by
   simp [pqDescFactorial]
 
-lemma pqDescFactorial_one (p q : ℝ) (x : ℕ) : pqDescFactorial p q x 1 = pqNumber p q x := by
+lemma pqDescFactorial_one (p q : ℝ) (x : ℕ) : pqDescFactorial p q x 1 = QCalculus.pqInt p q x := by
   simp [pqDescFactorial]
 
 lemma pqDescFactorial_two (p q : ℝ) (x : ℕ) :
-    pqDescFactorial p q x 2 = pqNumber p q x * pqNumber p q (x - 1) := by
+    pqDescFactorial p q x 2 = QCalculus.pqInt p q x * QCalculus.pqInt p q (x - 1) := by
   simp [pqDescFactorial, Finset.prod_range_succ]
 
 end PqNumbersAndBridges
@@ -702,7 +571,7 @@ private lemma hasSum_linear_laurent (c : ℂ) (u v : ℂ) :
 Section 4.2 of `arXiv:2305.18194v1`), given by
 $\mathcal{R}(u, v) = (u - v) / (p - q)$ with $\tau_1 = p$ and $\tau_2 = q$. -/
 noncomputable def jsRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_le : p ≤ 1) :
-    RpqSystem where
+    RpqCoupledSystem where
   p := p
   q := q
   hq_pos := hq_pos
@@ -739,76 +608,121 @@ noncomputable def jsRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp
   R_pow_eq_pqNumber n := by
     have hpq : ((p : ℂ) - q) = ((p - q : ℝ) : ℂ) := by push_cast; rfl
     have hnum : ((p : ℂ) ^ n - (q : ℂ) ^ n) = ((p ^ n - q ^ n : ℝ) : ℂ) := by push_cast; rfl
-    rw [hnum, hpq, ← Complex.ofReal_div, Complex.ofReal_re, ← pqNumber_eq_div hq_lt_p.ne',
-      pqNumber_def]
+    rw [hnum, hpq, ← Complex.ofReal_div, Complex.ofReal_re,
+      ← QCalculus.pqInt_eq_sub_div hq_lt_p.ne', QCalculus.pqInt_def]
 
 @[simp]
 lemma jsRpqSystem_p (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_le : p ≤ 1) :
-    (jsRpqSystem p q hq_pos hq_lt_p hp_le).p = p :=
+    (jsRpqSystem p q hq_pos hq_lt_p hp_le).p = p := by
   rfl
 
 @[simp]
 lemma jsRpqSystem_q (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_le : p ≤ 1) :
-    (jsRpqSystem p q hq_pos hq_lt_p hp_le).q = q :=
+    (jsRpqSystem p q hq_pos hq_lt_p hp_le).q = q := by
   rfl
 
 @[simp]
 lemma jsRpqSystem_tau1 (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_le : p ≤ 1) :
-    (jsRpqSystem p q hq_pos hq_lt_p hp_le).τ₁ = p :=
+    (jsRpqSystem p q hq_pos hq_lt_p hp_le).τ₁ = p := by
   rfl
 
 @[simp]
 lemma jsRpqSystem_tau2 (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_le : p ≤ 1) :
-    (jsRpqSystem p q hq_pos hq_lt_p hp_le).τ₂ = q :=
+    (jsRpqSystem p q hq_pos hq_lt_p hp_le).τ₂ = q := by
   rfl
 
-/-- Agreement between `rpqNumber (jsRpqSystem ...)` and `pqNumber p q`. -/
+/-- Agreement between `rpqNumber (jsRpqSystem ...).toRpqSystem` and `QCalculus.pqInt p q`. -/
 lemma rpqNumber_jsRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_le : p ≤ 1)
     (n : ℕ) :
-    rpqNumber (jsRpqSystem p q hq_pos hq_lt_p hp_le) n = pqNumber p q n := by
+    rpqNumber (jsRpqSystem p q hq_pos hq_lt_p hp_le).toRpqSystem n = QCalculus.pqInt p q n := by
   rw [rpqNumber_def]
-  change (((p : ℂ) ^ n - (q : ℂ) ^ n) / ((p : ℂ) - q)).re = pqNumber p q n
+  change (((p : ℂ) ^ n - (q : ℂ) ^ n) / ((p : ℂ) - q)).re = QCalculus.pqInt p q n
   have hcast : (((p : ℂ) ^ n - (q : ℂ) ^ n) / ((p : ℂ) - q)) =
       (((p ^ n - q ^ n) / (p - q) : ℝ) : ℂ) := by
     push_cast
     rfl
-  rw [hcast, Complex.ofReal_re, pqNumber_eq_div hq_lt_p.ne']
+  rw [hcast, Complex.ofReal_re, QCalculus.pqInt_eq_sub_div hq_lt_p.ne']
 
-/-- Agreement between `rpqFactorial (jsRpqSystem ...)` and `pqFactorial p q`. -/
+/-- Agreement between `rpqFactorial (jsRpqSystem ...).toRpqSystem` and
+`QCalculus.pqFactorial p q`. -/
 lemma rpqFactorial_jsRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_le : p ≤ 1) :
-    ∀ n : ℕ, rpqFactorial (jsRpqSystem p q hq_pos hq_lt_p hp_le) n = pqFactorial p q n
-  | 0 => rfl
+    ∀ n : ℕ,
+      rpqFactorial (jsRpqSystem p q hq_pos hq_lt_p hp_le).toRpqSystem n =
+        QCalculus.pqFactorial p q n
+  | 0 => by simp
   | n + 1 => by
     rw [rpqFactorial_succ, rpqFactorial_jsRpqSystem p q hq_pos hq_lt_p hp_le n,
-      rpqNumber_jsRpqSystem, pqFactorial_succ]
+      rpqNumber_jsRpqSystem, QCalculus.pqFactorial_succ]
 
-/-- Agreement between `rpqBinom (jsRpqSystem ...)` and `pqBinom p q`. -/
+/-- Agreement between `rpqBinom (jsRpqSystem ...).toRpqSystem` and `QCalculus.pqBinom p q`. -/
 lemma rpqBinom_jsRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_le : p ≤ 1)
     (m n : ℕ) :
-    rpqBinom (jsRpqSystem p q hq_pos hq_lt_p hp_le) m n = pqBinom p q m n := by
+    rpqBinom (jsRpqSystem p q hq_pos hq_lt_p hp_le).toRpqSystem m n =
+      QCalculus.pqBinom p q m n := by
   rcases le_or_gt n m with hle | hlt
   · rw [rpqBinom_of_le _ hle, rpqFactorial_jsRpqSystem, rpqFactorial_jsRpqSystem,
-      rpqFactorial_jsRpqSystem, pqBinom_eq_factorial_div (hq_pos.trans hq_lt_p) hq_pos.le hle]
-  · rw [rpqBinom_eq_zero_of_lt _ hlt, pqBinom_eq_zero_of_lt p q hlt]
+      rpqFactorial_jsRpqSystem,
+      pqBinom_eq_factorial_div_of_nonneg (hq_pos.trans hq_lt_p) hq_pos.le hle]
+  · rw [rpqBinom_eq_zero_of_lt _ hlt, QCalculus.pqBinom_eq_zero_of_lt p q hlt]
 
-/-- Agreement between `rpqDescFactorial (jsRpqSystem ...)` and `pqDescFactorial p q`. -/
+/-- Agreement between `rpqDescFactorial (jsRpqSystem ...).toRpqSystem` and `pqDescFactorial p q`. -/
 lemma rpqDescFactorial_jsRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_le : p ≤ 1)
     (x i : ℕ) :
-    rpqDescFactorial (jsRpqSystem p q hq_pos hq_lt_p hp_le) x i = pqDescFactorial p q x i := by
+    rpqDescFactorial (jsRpqSystem p q hq_pos hq_lt_p hp_le).toRpqSystem x i =
+      pqDescFactorial p q x i := by
   simp only [rpqDescFactorial, pqDescFactorial, rpqNumber_jsRpqSystem]
+
+/-- Evaluation of `rpqFixedDualNumber (jsRpqSystem ...).toRpqSystem`. -/
+lemma rpqFixedDualNumber_jsRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_le : p ≤ 1)
+    (m : ℕ) :
+    rpqFixedDualNumber (jsRpqSystem p q hq_pos hq_lt_p hp_le).toRpqSystem m =
+      (p⁻¹ ^ m - q⁻¹ ^ m) / (p - q) := by
+  rw [rpqFixedDualNumber_def]
+  change (((p : ℂ) ^ (-(m : ℤ)) - (q : ℂ) ^ (-(m : ℤ))) / ((p : ℂ) - q)).re = _
+  have hcast :
+      (((p : ℂ) ^ (-(m : ℤ)) - (q : ℂ) ^ (-(m : ℤ))) / ((p : ℂ) - q)) =
+        (((p⁻¹ ^ m - q⁻¹ ^ m) / (p - q) : ℝ) : ℂ) := by
+    simp only [zpow_neg, zpow_natCast, ← inv_pow]
+    push_cast
+    rfl
+  rw [hcast, Complex.ofReal_re]
 
 /-- The **Charalambides** $q$-deformation system ($p = 1$, $0 < q < 1$,
 $\mathcal{R}(u, v) = (u - v)/(1 - q)$, $\tau_1 = 1$, $\tau_2 = q$). -/
 noncomputable def charalambidesRpqSystem (q : ℝ) (hq_pos : 0 < q) (hq_lt_one : q < 1) :
-    RpqSystem :=
+    RpqCoupledSystem :=
   jsRpqSystem 1 q hq_pos hq_lt_one le_rfl
+
+lemma charalambidesRpqSystem_eq (q : ℝ) (hq_pos : 0 < q) (hq_lt_one : q < 1) :
+    charalambidesRpqSystem q hq_pos hq_lt_one = jsRpqSystem 1 q hq_pos hq_lt_one le_rfl := by
+  rfl
+
+@[simp]
+lemma charalambidesRpqSystem_p (q : ℝ) (hq_pos : 0 < q) (hq_lt_one : q < 1) :
+    (charalambidesRpqSystem q hq_pos hq_lt_one).p = 1 := by
+  rfl
+
+@[simp]
+lemma charalambidesRpqSystem_q (q : ℝ) (hq_pos : 0 < q) (hq_lt_one : q < 1) :
+    (charalambidesRpqSystem q hq_pos hq_lt_one).q = q := by
+  rfl
+
+@[simp]
+lemma charalambidesRpqSystem_tau1 (q : ℝ) (hq_pos : 0 < q) (hq_lt_one : q < 1) :
+    (charalambidesRpqSystem q hq_pos hq_lt_one).τ₁ = 1 := by
+  rfl
+
+@[simp]
+lemma charalambidesRpqSystem_tau2 (q : ℝ) (hq_pos : 0 < q) (hq_lt_one : q < 1) :
+    (charalambidesRpqSystem q hq_pos hq_lt_one).τ₂ = q := by
+  rfl
 
 /-- The **Chakrabarti--Jagannathan** $(p, q)$-deformation system (Section 3.2(c) of
 `arXiv:2305.18194v1`): $\mathcal{R}(u, v) = \frac{1 - u v}{(p^{-1} - q) u}$, with
 $\tau_1 = p^{-1}$, $\tau_2 = q$ and $0 < q < p < 1$ (so $p^{-1} > 1 > q$ and
 $\mathcal{R}(p^n, q^n) = \frac{p^{-n} - q^n}{p^{-1} - q} > 0$). -/
 noncomputable def cjRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_lt : p < 1) :
-    RpqSystem where
+    RpqCoupledSystem where
   p := p
   q := q
   hq_pos := hq_pos
@@ -898,7 +812,7 @@ noncomputable def cjRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp
     have hp_pos : 0 < p := hq_pos.trans hq_lt_p
     have h1 : 1 < p⁻¹ := (one_lt_inv₀ hp_pos).mpr hp_lt
     have hne : p⁻¹ ≠ q := by linarith [hq_lt_p.trans hp_lt]
-    rw [← pqNumber_def, pqNumber_eq_div hne]
+    rw [← QCalculus.pqInt_def, QCalculus.pqInt_eq_sub_div hne]
     have hpn : p ^ n ≠ 0 := pow_ne_zero n hp_pos.ne'
     have hsub : p⁻¹ - q ≠ 0 := sub_ne_zero.mpr hne
     rw [inv_pow]
@@ -909,7 +823,7 @@ $\mathcal{R}(u, v) = \frac{1 - u v}{(q^{-1} - p) v}$, with $\tau_1 = p$, $\tau_2
 $0 < q < p < 1$ (so $\mathcal{R}(p^n, q^n) = \frac{p^n - q^{-n}}{p - q^{-1}} =
 \frac{1 - p^n q^n}{(q^{-1} - p) q^n} > 0$; note the source typo `(xy-1)/(q^{-1}-p)y` is negated). -/
 noncomputable def quesneRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p) (hp_lt : p < 1) :
-    RpqSystem where
+    RpqCoupledSystem where
   p := p
   q := q
   hq_pos := hq_pos
@@ -999,7 +913,7 @@ noncomputable def quesneRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p)
     have hq_lt1 : q < 1 := hq_lt_p.trans hp_lt
     have h1 : 1 < q⁻¹ := (one_lt_inv₀ hq_pos).mpr hq_lt1
     have hne : p ≠ q⁻¹ := by linarith
-    rw [← pqNumber_def, pqNumber_eq_div hne]
+    rw [← QCalculus.pqInt_def, QCalculus.pqInt_eq_sub_div hne]
     have hqn : q ^ n ≠ 0 := pow_ne_zero n hq_pos.ne'
     have hsub1 : q⁻¹ - p ≠ 0 := by linarith
     have hsub2 : p - q⁻¹ ≠ 0 := sub_ne_zero.mpr hne
@@ -1009,199 +923,429 @@ noncomputable def quesneRpqSystem (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p)
     congr 1 <;> ring
 
 /-- **Public non-vacuity theorem for Section 1--4 standing hypotheses**: there exists a genuine
-`RpqSystem` with strict ordering `0 < q < p < 1`, non-degenerate indices `k = 3, n = 2`,
+`RpqCoupledSystem` with strict ordering `0 < q < p < 1`, non-degenerate indices `k = 3, n = 2`,
 non-trivial $(p,q)$-numbers, and positive $(p,q)$-binomial coefficients satisfying all Section 1
-analyticity, Laurent-convergence, vanishing, and positivity axioms simultaneously. -/
+analyticity, Laurent-convergence, vanishing, positivity, and characteristic-scale coupling axioms
+simultaneously. -/
 theorem nonvacuity_standing_hypotheses :
-    ∃ S : RpqSystem, S.p < 1 ∧ 0 < S.q ∧ S.q < S.p ∧ S.τ₁ ≠ S.τ₂ ∧
-      S.R (1, 1) = 0 ∧ 0 < rpqNumber S 1 ∧ 0 < rpqNumber S 2 ∧ 0 < rpqBinom S 3 2 := by
+    ∃ S : RpqCoupledSystem, S.p < 1 ∧ 0 < S.q ∧ S.q < S.p ∧ S.τ₁ ≠ S.τ₂ ∧
+      S.R (1, 1) = 0 ∧ 0 < rpqNumber S.toRpqSystem 1 ∧
+      0 < rpqNumber S.toRpqSystem 2 ∧ 0 < rpqBinom S.toRpqSystem 3 2 := by
   let S := jsRpqSystem (2 / 3) (1 / 3) (by norm_num) (by norm_num) (by norm_num)
   refine ⟨S, by norm_num [S], by norm_num [S], by norm_num [S], by norm_num [S], S.R_one_one,
-    rpqNumber_pos S le_rfl, rpqNumber_pos S (by omega), rpqBinom_pos S (by omega)⟩
+    rpqNumber_pos S.toRpqSystem le_rfl, rpqNumber_pos S.toRpqSystem (by omega),
+    rpqBinom_pos S.toRpqSystem (by omega)⟩
 
 end ConcreteSystems
 
 section QuantumAlgebraRealization
 
-/-- Coefficient-wise linear operator on `Polynomial ℂ` scaling `X^n` by `f n`. -/
-noncomputable def diagPolyOp (f : ℕ → ℂ) : Polynomial ℂ →ₗ[ℂ] Polynomial ℂ where
-  toFun P := P.sum fun n a ↦ Polynomial.monomial n (a * f n)
-  map_add' P Q := by
-    classical
-    simp only [Polynomial.sum_def]
-    have hP : (∑ n ∈ P.support, Polynomial.monomial n (P.coeff n * f n)) =
-        ∑ n ∈ P.support ∪ Q.support, Polynomial.monomial n (P.coeff n * f n) :=
-      Finset.sum_subset Finset.subset_union_left
-        fun n _ hn ↦ by rw [Polynomial.notMem_support_iff.mp hn, zero_mul, map_zero]
-    have hQ : (∑ n ∈ Q.support, Polynomial.monomial n (Q.coeff n * f n)) =
-        ∑ n ∈ P.support ∪ Q.support, Polynomial.monomial n (Q.coeff n * f n) :=
-      Finset.sum_subset Finset.subset_union_right
-        fun n _ hn ↦ by rw [Polynomial.notMem_support_iff.mp hn, zero_mul, map_zero]
-    have hPQ : (∑ n ∈ (P + Q).support, Polynomial.monomial n ((P + Q).coeff n * f n)) =
-        ∑ n ∈ P.support ∪ Q.support, Polynomial.monomial n ((P + Q).coeff n * f n) :=
-      Finset.sum_subset (Polynomial.support_add)
-        fun n _ hn ↦ by rw [Polynomial.notMem_support_iff.mp hn, zero_mul, map_zero]
-    rw [hP, hQ, hPQ, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun n _ ↦ ?_
-    rw [Polynomial.coeff_add, add_mul, map_add]
-  map_smul' c P := by
-    classical
-    simp only [Polynomial.sum_def, RingHom.id_apply, Finset.smul_sum]
-    have hsub : (c • P).support ⊆ P.support := fun n hn ↦ by
-      rw [Polynomial.mem_support_iff] at hn ⊢
-      intro h0
-      exact hn (by simp [h0])
-    have hcP : (∑ n ∈ (c • P).support, Polynomial.monomial n ((c • P).coeff n * f n)) =
-        ∑ n ∈ P.support, Polynomial.monomial n ((c • P).coeff n * f n) :=
-      Finset.sum_subset hsub fun n _ hn ↦ by
-        simp only [Polynomial.notMem_support_iff] at hn
-        rw [hn, zero_mul, map_zero]
-    rw [hcP]
-    refine Finset.sum_congr rfl fun n _ ↦ ?_
-    rw [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, mul_assoc, ← smul_eq_mul,
-      ← Polynomial.smul_monomial]
+open TopologicalSpace TauCeti.HolomorphicFunctions
 
-lemma diagPolyOp_monomial (f : ℕ → ℂ) (n : ℕ) (a : ℂ) :
-    diagPolyOp f (Polynomial.monomial n a) = Polynomial.monomial n (a * f n) := by
-  classical
-  by_cases ha : a = 0
-  · subst ha; simp [diagPolyOp]
-  · simp [diagPolyOp, Polynomial.sum_def, Polynomial.support_monomial n ha]
+/-- Carrier type of entire holomorphic functions $\mathcal{O}(\mathbb{C}) =
+\mathrm{TauCeti.holomorphicFunctions}\ (\top : \mathrm{Opens}\ \mathbb{C})$. -/
+abbrev EntireHolo : Type := TauCeti.holomorphicFunctions (⊤ : Opens ℂ)
+
+/-- Canonical $\mathbb{C}$-algebra embedding $\mathbb{C}[X] \hookrightarrow \mathcal{O}(\mathbb{C})$
+sending a polynomial to its evaluation function on $\mathbb{C}$. -/
+noncomputable abbrev polyToEntireHolo : Polynomial ℂ →ₐ[ℂ] EntireHolo := ofPoly
+
+lemma entireHolo_ext_taylorCoeff {f g : EntireHolo}
+    (h : ∀ n : ℕ, taylorCoeff f n = taylorCoeff g n) : f = g := by
+  refine entire_ext fun z ↦ ?_
+  rw [← (hasSum_taylorCoeff_mul_pow f z).tsum_eq,
+    ← (hasSum_taylorCoeff_mul_pow g z).tsum_eq]
+  exact tsum_congr fun n ↦ by rw [h n]
+
+private lemma norm_rpqNumber_le (S : RpqSystem) :
+    ∃ C B : ℝ, 0 ≤ C ∧ 0 ≤ B ∧ ∀ n : ℕ, ‖(rpqNumber S n : ℂ)‖ ≤ C * B ^ n := by
+  have h1 : (1 : ℂ) ≠ 0 := one_ne_zero
+  have hrad1 : ‖(1 : ℂ)‖ < S.rad₁ := by simpa using S.one_lt_rad₁
+  have hrad2 : ‖(1 : ℂ)‖ < S.rad₂ := by simpa using S.one_lt_rad₂
+  let baseTerm : ℤ × ℤ → ℂ := fun st ↦
+    if -(S.laurentOrder : ℤ) ≤ st.1 ∧ -(S.laurentOrder : ℤ) ≤ st.2 then
+      S.coeff st.1 st.2
+    else 0
+  have hsum1 : HasSum baseTerm (S.R (1, 1)) := by
+    simpa [baseTerm] using S.hasSum_laurent 1 1 h1 hrad1 h1 hrad2
+  have hnorm_sum : Summable (fun st : ℤ × ℤ ↦ ‖baseTerm st‖) := hsum1.summable.norm
+  let C : ℝ := ∑' st : ℤ × ℤ, ‖baseTerm st‖
+  let B : ℝ := (S.p⁻¹ * S.q⁻¹) ^ S.laurentOrder
+  refine ⟨C, B, tsum_nonneg fun _ ↦ norm_nonneg _,
+    pow_nonneg (mul_nonneg (inv_nonneg.mpr S.hp_pos.le) (inv_nonneg.mpr S.hq_pos.le)) _,
+    fun n ↦ ?_⟩
+  have hpn_ne : (S.p : ℂ) ^ n ≠ 0 := pow_ne_zero n (Complex.ofReal_ne_zero.mpr S.hp_pos.ne')
+  have hqn_ne : (S.q : ℂ) ^ n ≠ 0 := pow_ne_zero n (Complex.ofReal_ne_zero.mpr S.hq_pos.ne')
+  have hpn_norm : ‖(S.p : ℂ) ^ n‖ < S.rad₁ := by
+    rw [norm_pow, Complex.norm_real, Real.norm_of_nonneg S.hp_pos.le]
+    exact lt_of_le_of_lt (pow_le_one₀ S.hp_pos.le S.hp_le_one) S.one_lt_rad₁
+  have hqn_norm : ‖(S.q : ℂ) ^ n‖ < S.rad₂ := by
+    rw [norm_pow, Complex.norm_real, Real.norm_of_nonneg S.hq_pos.le]
+    exact lt_of_le_of_lt (pow_le_one₀ S.hq_pos.le S.hq_lt_one.le) S.one_lt_rad₂
+  let powTerm : ℤ × ℤ → ℂ := fun st ↦
+    if -(S.laurentOrder : ℤ) ≤ st.1 ∧ -(S.laurentOrder : ℤ) ≤ st.2 then
+      S.coeff st.1 st.2 * ((S.p : ℂ) ^ n) ^ st.1 * ((S.q : ℂ) ^ n) ^ st.2
+    else 0
+  have hsum_n : HasSum powTerm (S.R ((S.p : ℂ) ^ n, (S.q : ℂ) ^ n)) :=
+    S.hasSum_laurent ((S.p : ℂ) ^ n) ((S.q : ℂ) ^ n) hpn_ne hpn_norm hqn_ne hqn_norm
+  have hterm_le : ∀ st : ℤ × ℤ, ‖powTerm st‖ ≤ B ^ n * ‖baseTerm st‖ := by
+    intro st
+    dsimp only [powTerm, baseTerm]
+    split_ifs with hst
+    · simp only [norm_mul, norm_zpow, norm_pow, Complex.norm_real,
+        Real.norm_of_nonneg S.hp_pos.le, Real.norm_of_nonneg S.hq_pos.le]
+      have hp_pow_le : (S.p ^ n) ^ st.1 ≤ (S.p⁻¹ ^ S.laurentOrder) ^ n := by
+        have h1 : (S.p ^ n) ^ st.1 ≤ (S.p ^ n) ^ (-(S.laurentOrder : ℤ)) :=
+          zpow_le_zpow_right_of_le_one₀ (pow_pos S.hp_pos n)
+            (pow_le_one₀ S.hp_pos.le S.hp_le_one) hst.1
+        rw [zpow_neg, zpow_natCast] at h1
+        have h2 : ((S.p ^ n) ^ S.laurentOrder)⁻¹ = (S.p⁻¹ ^ S.laurentOrder) ^ n := by
+          rw [← pow_mul, mul_comm n S.laurentOrder, pow_mul, ← inv_pow, ← inv_pow]
+        rwa [h2] at h1
+      have hq_pow_le : (S.q ^ n) ^ st.2 ≤ (S.q⁻¹ ^ S.laurentOrder) ^ n := by
+        have h1 : (S.q ^ n) ^ st.2 ≤ (S.q ^ n) ^ (-(S.laurentOrder : ℤ)) :=
+          zpow_le_zpow_right_of_le_one₀ (pow_pos S.hq_pos n)
+            (pow_le_one₀ S.hq_pos.le S.hq_lt_one.le) hst.2
+        rw [zpow_neg, zpow_natCast] at h1
+        have h2 : ((S.q ^ n) ^ S.laurentOrder)⁻¹ = (S.q⁻¹ ^ S.laurentOrder) ^ n := by
+          rw [← pow_mul, mul_comm n S.laurentOrder, pow_mul, ← inv_pow, ← inv_pow]
+        rwa [h2] at h1
+      have hB_eq : (S.p⁻¹ ^ S.laurentOrder) ^ n * (S.q⁻¹ ^ S.laurentOrder) ^ n = B ^ n := by
+        dsimp [B]
+        rw [← mul_pow, ← mul_pow]
+      calc
+        ‖S.coeff st.1 st.2‖ * (S.p ^ n) ^ st.1 * (S.q ^ n) ^ st.2
+            ≤ ‖S.coeff st.1 st.2‖ * (S.p⁻¹ ^ S.laurentOrder) ^ n * (S.q ^ n) ^ st.2 :=
+              mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left hp_pow_le (norm_nonneg _))
+                (zpow_nonneg (pow_nonneg S.hq_pos.le n) _)
+        _ ≤ ‖S.coeff st.1 st.2‖ * (S.p⁻¹ ^ S.laurentOrder) ^ n *
+              (S.q⁻¹ ^ S.laurentOrder) ^ n :=
+              mul_le_mul_of_nonneg_left hq_pow_le
+                (mul_nonneg (norm_nonneg _)
+                  (pow_nonneg (pow_nonneg (inv_nonneg.mpr S.hp_pos.le) _) _))
+        _ = B ^ n * ‖S.coeff st.1 st.2‖ := by rw [mul_assoc, hB_eq, mul_comm]
+    · simp only [norm_zero, mul_zero, le_refl]
+  have hsum_bound : Summable (fun st : ℤ × ℤ ↦ B ^ n * ‖baseTerm st‖) := hnorm_sum.mul_left _
+  have hnorm_le_tsum : ‖S.R ((S.p : ℂ) ^ n, (S.q : ℂ) ^ n)‖ ≤ C * B ^ n := by
+    rw [← hsum_n.tsum_eq]
+    calc
+      ‖∑' st : ℤ × ℤ, powTerm st‖ ≤ ∑' st : ℤ × ℤ, ‖powTerm st‖ :=
+        norm_tsum_le_tsum_norm hsum_n.summable.norm
+      _ ≤ ∑' st : ℤ × ℤ, B ^ n * ‖baseTerm st‖ :=
+        hsum_n.summable.norm.tsum_le_tsum hterm_le hsum_bound
+      _ = C * B ^ n := by rw [tsum_mul_left, mul_comm]
+  calc
+    ‖(rpqNumber S n : ℂ)‖ = |(S.R ((S.p : ℂ) ^ n, (S.q : ℂ) ^ n)).re| := by
+      rw [Complex.norm_real, Real.norm_eq_abs, rpqNumber_def]
+    _ ≤ ‖S.R ((S.p : ℂ) ^ n, (S.q : ℂ) ^ n)‖ := Complex.abs_re_le_norm _
+    _ ≤ C * B ^ n := hnorm_le_tsum
+
+private lemma ofScalars_radius_top_of_bound (f : EntireHolo) (a : ℕ → ℂ) (C B : ℝ)
+    (hC : 0 ≤ C) (hB : 0 ≤ B)
+    (ha : ∀ n : ℕ, ‖a n‖ ≤ C * B ^ n * ‖taylorCoeff f n‖) :
+    (FormalMultilinearSeries.ofScalars ℂ a).radius = ⊤ := by
+  refine ENNReal.eq_top_of_forall_nnreal_le fun r ↦ ?_
+  let r' : ℝ := (r : ℝ) * B + 1
+  have hr'_nonneg : 0 ≤ r' := by positivity
+  have hsum := (hasSum_taylorCoeff_mul_pow f (r' : ℂ)).summable
+  have htend : Filter.Tendsto (fun n : ℕ ↦ ‖taylorCoeff f n * (r' : ℂ) ^ n‖)
+      Filter.atTop (nhds 0) := by
+    simpa using hsum.tendsto_atTop_zero.norm
+  obtain ⟨M, hM⟩ := htend.bddAbove_range
+  refine (FormalMultilinearSeries.ofScalars ℂ a).le_radius_of_bound (C * M) fun n ↦ ?_
+  rw [FormalMultilinearSeries.ofScalars_norm]
+  have hMn : ‖taylorCoeff f n‖ * r' ^ n ≤ M := by
+    have h1 := hM ⟨n, rfl⟩
+    simpa only [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hr'_nonneg] using h1
+  have hrB_le : (r : ℝ) * B ≤ r' := by dsimp [r']; linarith
+  calc
+    ‖a n‖ * (r : ℝ) ^ n ≤ C * B ^ n * ‖taylorCoeff f n‖ * (r : ℝ) ^ n := by gcongr; exact ha n
+    _ = C * (‖taylorCoeff f n‖ * ((r : ℝ) * B) ^ n) := by rw [mul_pow]; ring
+    _ ≤ C * (‖taylorCoeff f n‖ * r' ^ n) := by gcongr
+    _ ≤ C * M := by gcongr
+
+private lemma ofScalars_shift_radius_top_of_bound (f : EntireHolo) (a : ℕ → ℂ) (C B : ℝ)
+    (hC : 0 ≤ C) (hB : 0 ≤ B)
+    (ha : ∀ n : ℕ, ‖a n‖ ≤ C * B ^ (n + 1) * ‖taylorCoeff f (n + 1)‖) :
+    (FormalMultilinearSeries.ofScalars ℂ a).radius = ⊤ := by
+  refine ENNReal.eq_top_of_forall_nnreal_le fun r ↦ ?_
+  let r' : ℝ := (r : ℝ) * B + 1
+  have hr'_ge_one : 1 ≤ r' := by
+    dsimp [r']
+    have : 0 ≤ (r : ℝ) * B := mul_nonneg r.2 hB
+    linarith
+  have hr'_nonneg : 0 ≤ r' := by linarith
+  have hsum := (hasSum_taylorCoeff_mul_pow f (r' : ℂ)).summable
+  have htend : Filter.Tendsto (fun n : ℕ ↦ ‖taylorCoeff f n * (r' : ℂ) ^ n‖)
+      Filter.atTop (nhds 0) := by
+    simpa using hsum.tendsto_atTop_zero.norm
+  obtain ⟨M, hM⟩ := htend.bddAbove_range
+  refine (FormalMultilinearSeries.ofScalars ℂ a).le_radius_of_bound (C * B * M) fun n ↦ ?_
+  rw [FormalMultilinearSeries.ofScalars_norm]
+  have hMn : ‖taylorCoeff f (n + 1)‖ * r' ^ (n + 1) ≤ M := by
+    have h1 := hM ⟨n + 1, rfl⟩
+    simpa only [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hr'_nonneg] using h1
+  have hrB_le : (r : ℝ) * B ≤ r' := by dsimp [r']; linarith
+  have hpow_le : ((r : ℝ) * B) ^ n ≤ r' ^ (n + 1) := by
+    calc
+      ((r : ℝ) * B) ^ n ≤ r' ^ n := by gcongr
+      _ = r' ^ n * 1 := (mul_one _).symm
+      _ ≤ r' ^ n * r' := by gcongr
+      _ = r' ^ (n + 1) := (pow_succ r' n).symm
+  calc
+    ‖a n‖ * (r : ℝ) ^ n ≤ C * B ^ (n + 1) * ‖taylorCoeff f (n + 1)‖ * (r : ℝ) ^ n := by
+      gcongr; exact ha n
+    _ = C * B * (‖taylorCoeff f (n + 1)‖ * ((r : ℝ) * B) ^ n) := by
+      rw [pow_succ', mul_pow]; ring
+    _ ≤ C * B * (‖taylorCoeff f (n + 1)‖ * r' ^ (n + 1)) := by gcongr
+    _ ≤ C * B * M := by gcongr
+
+private lemma entire_and_taylorCoeff_of_radius_top {a : ℕ → ℂ}
+    (hrad : (FormalMultilinearSeries.ofScalars ℂ a).radius = ⊤) :
+    Differentiable ℂ (FormalMultilinearSeries.ofScalarsSum (E := ℂ) a) ∧
+      ∀ n : ℕ, ((Nat.factorial n : ℂ)⁻¹ *
+        iteratedDeriv n (FormalMultilinearSeries.ofScalarsSum (E := ℂ) a) 0) = a n := by
+  have hpos : 0 < (FormalMultilinearSeries.ofScalars ℂ a).radius := by
+    rw [hrad]; exact ENNReal.zero_lt_top
+  have hfps : HasFPowerSeriesOnBall (FormalMultilinearSeries.ofScalarsSum (E := ℂ) a)
+      (FormalMultilinearSeries.ofScalars ℂ a) 0 ⊤ := by
+    have h := (FormalMultilinearSeries.ofScalars ℂ a).hasFPowerSeriesOnBall hpos
+    rwa [hrad] at h
+  refine ⟨?_, fun n ↦ ?_⟩
+  · have hana : AnalyticOnNhd ℂ (FormalMultilinearSeries.ofScalarsSum (E := ℂ) a) Set.univ := by
+      simpa [Metric.eball_top] using hfps.analyticOnNhd
+    exact Complex.analyticOnNhd_univ_iff_differentiable.mp hana
+  · rw [iteratedDeriv_eq_iteratedFDeriv, hfps.iteratedFDeriv_eq_sum_of_completeSpace]
+    simp only [FormalMultilinearSeries.ofScalars_apply_eq, one_pow, smul_eq_mul, mul_one,
+      Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
+    have hne : (Nat.factorial n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
+    field_simp [hne]
+
+private noncomputable def ofPowerSeries (a : ℕ → ℂ)
+    (hrad : (FormalMultilinearSeries.ofScalars ℂ a).radius = ⊤) : EntireHolo :=
+  ofEntire (FormalMultilinearSeries.ofScalarsSum (E := ℂ) a)
+    (entire_and_taylorCoeff_of_radius_top hrad).1
+
+private lemma taylorCoeff_ofPowerSeries (a : ℕ → ℂ)
+    (hrad : (FormalMultilinearSeries.ofScalars ℂ a).radius = ⊤) (n : ℕ) :
+    taylorCoeff (ofPowerSeries a hrad) n = a n := by
+  rw [taylorCoeff_def]
+  have hext : extend (ofPowerSeries a hrad) = FormalMultilinearSeries.ofScalarsSum (E := ℂ) a :=
+    funext (extend_ofEntire _ _)
+  rw [hext]
+  exact (entire_and_taylorCoeff_of_radius_top hrad).2 n
+
+private lemma diag_radius_top (w : ℕ → ℂ)
+    (hw : ∃ C B : ℝ, 0 ≤ C ∧ 0 ≤ B ∧ ∀ n : ℕ, ‖w n‖ ≤ C * B ^ n) (f : EntireHolo) :
+    (FormalMultilinearSeries.ofScalars ℂ (fun n ↦ taylorCoeff f n * w n)).radius = ⊤ := by
+  obtain ⟨C, B, hC, hB, hbound⟩ := hw
+  refine ofScalars_radius_top_of_bound f _ C B hC hB fun n ↦ ?_
+  calc
+    ‖taylorCoeff f n * w n‖ = ‖w n‖ * ‖taylorCoeff f n‖ := by rw [norm_mul, mul_comm]
+    _ ≤ C * B ^ n * ‖taylorCoeff f n‖ := by gcongr; exact hbound n
+
+private lemma opA_radius_top (S : RpqSystem) (f : EntireHolo) :
+    (FormalMultilinearSeries.ofScalars ℂ
+      (fun n ↦ taylorCoeff f (n + 1) * (rpqNumber S (n + 1) : ℂ))).radius = ⊤ := by
+  obtain ⟨C, B, hC, hB, hbound⟩ := norm_rpqNumber_le S
+  refine ofScalars_shift_radius_top_of_bound f _ C B hC hB fun n ↦ ?_
+  calc
+    ‖taylorCoeff f (n + 1) * (rpqNumber S (n + 1) : ℂ)‖ =
+        ‖(rpqNumber S (n + 1) : ℂ)‖ * ‖taylorCoeff f (n + 1)‖ := by rw [norm_mul, mul_comm]
+    _ ≤ C * B ^ (n + 1) * ‖taylorCoeff f (n + 1)‖ := by gcongr; exact hbound (n + 1)
+
+/-- Coefficient-wise diagonal linear operator on `EntireHolo` scaling the $n$-th Maclaurin
+coefficient by `w n`, for any polynomially or geometrically bounded sequence `w : ℕ → ℂ`. -/
+noncomputable def diagHoloOp (w : ℕ → ℂ)
+    (hw : ∃ C B : ℝ, 0 ≤ C ∧ 0 ≤ B ∧ ∀ n : ℕ, ‖w n‖ ≤ C * B ^ n) :
+    EntireHolo →ₗ[ℂ] EntireHolo where
+  toFun f := ofPowerSeries (fun n ↦ taylorCoeff f n * w n) (diag_radius_top w hw f)
+  map_add' f g := entireHolo_ext_taylorCoeff fun n ↦ by
+    simp only [taylorCoeff_ofPowerSeries, taylorCoeff_add, add_mul]
+  map_smul' c f := entireHolo_ext_taylorCoeff fun n ↦ by
+    simp only [RingHom.id_apply, taylorCoeff_ofPowerSeries, taylorCoeff_smul, mul_assoc]
+
+lemma taylorCoeff_diagHoloOp (w : ℕ → ℂ)
+    (hw : ∃ C B : ℝ, 0 ≤ C ∧ 0 ≤ B ∧ ∀ n : ℕ, ‖w n‖ ≤ C * B ^ n)
+    (f : EntireHolo) (n : ℕ) :
+    taylorCoeff (diagHoloOp w hw f) n = taylorCoeff f n * w n :=
+  taylorCoeff_ofPowerSeries _ (diag_radius_top w hw f) n
 
 /-- The $\mathcal{R}(p, q)$-annihilation operator $A = \partial_{\mathcal{R}(p,q)}$ on
-$\mathbb{C}[X]$, mapping $a X^n \mapsto a [n]_{\mathcal{R}(p,q)} X^{n-1}$ (and $1 \mapsto 0$
-since $[0]_{\mathcal{R}(p,q)} = \mathcal{R}(1,1) = 0$). -/
-noncomputable def opA (S : RpqSystem) : Polynomial ℂ →ₗ[ℂ] Polynomial ℂ where
-  toFun P := P.sum fun n a ↦ Polynomial.monomial (n - 1) (a * (rpqNumber S n : ℂ))
-  map_add' P Q := by
-    classical
-    simp only [Polynomial.sum_def]
-    have hP : (∑ n ∈ P.support, Polynomial.monomial (n - 1) (P.coeff n * (rpqNumber S n : ℂ))) =
-        ∑ n ∈ P.support ∪ Q.support,
-          Polynomial.monomial (n - 1) (P.coeff n * (rpqNumber S n : ℂ)) :=
-      Finset.sum_subset Finset.subset_union_left
-        fun n _ hn ↦ by rw [Polynomial.notMem_support_iff.mp hn, zero_mul, map_zero]
-    have hQ : (∑ n ∈ Q.support, Polynomial.monomial (n - 1) (Q.coeff n * (rpqNumber S n : ℂ))) =
-        ∑ n ∈ P.support ∪ Q.support,
-          Polynomial.monomial (n - 1) (Q.coeff n * (rpqNumber S n : ℂ)) :=
-      Finset.sum_subset Finset.subset_union_right
-        fun n _ hn ↦ by rw [Polynomial.notMem_support_iff.mp hn, zero_mul, map_zero]
-    have hPQ :
-        (∑ n ∈ (P + Q).support,
-          Polynomial.monomial (n - 1) ((P + Q).coeff n * (rpqNumber S n : ℂ))) =
-        ∑ n ∈ P.support ∪ Q.support,
-          Polynomial.monomial (n - 1) ((P + Q).coeff n * (rpqNumber S n : ℂ)) :=
-      Finset.sum_subset (Polynomial.support_add)
-        fun n _ hn ↦ by rw [Polynomial.notMem_support_iff.mp hn, zero_mul, map_zero]
-    rw [hP, hQ, hPQ, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun n _ ↦ ?_
-    rw [Polynomial.coeff_add, add_mul, map_add]
-  map_smul' c P := by
-    classical
-    simp only [Polynomial.sum_def, RingHom.id_apply, Finset.smul_sum]
-    have hsub : (c • P).support ⊆ P.support := fun n hn ↦ by
-      rw [Polynomial.mem_support_iff] at hn ⊢
-      intro h0
-      exact hn (by simp [h0])
-    have hcP :
-        (∑ n ∈ (c • P).support,
-          Polynomial.monomial (n - 1) ((c • P).coeff n * (rpqNumber S n : ℂ))) =
-        ∑ n ∈ P.support,
-          Polynomial.monomial (n - 1) ((c • P).coeff n * (rpqNumber S n : ℂ)) :=
-      Finset.sum_subset hsub fun n _ hn ↦ by
-        simp only [Polynomial.notMem_support_iff] at hn
-        rw [hn, zero_mul, map_zero]
-    rw [hcP]
-    refine Finset.sum_congr rfl fun n _ ↦ ?_
-    rw [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, mul_assoc, ← smul_eq_mul,
-      ← Polynomial.smul_monomial]
+entire holomorphic functions $\mathcal{O}(\mathbb{C})$ (`EntireHolo`), mapping
+$f(z) = \sum_{n=0}^\infty c_n z^n$ to $\sum_{n=0}^\infty c_{n+1} [n+1]_{\mathcal{R}(p,q)} z^n$
+(annihilating constants since $[0]_{\mathcal{R}(p,q)} = \mathcal{R}(1,1) = 0$). -/
+noncomputable def opA (S : RpqSystem) : EntireHolo →ₗ[ℂ] EntireHolo where
+  toFun f := ofPowerSeries
+    (fun n ↦ taylorCoeff f (n + 1) * (rpqNumber S (n + 1) : ℂ)) (opA_radius_top S f)
+  map_add' f g := entireHolo_ext_taylorCoeff fun n ↦ by
+    simp only [taylorCoeff_ofPowerSeries, taylorCoeff_add, add_mul]
+  map_smul' c f := entireHolo_ext_taylorCoeff fun n ↦ by
+    simp only [RingHom.id_apply, taylorCoeff_ofPowerSeries, taylorCoeff_smul, mul_assoc]
 
-/-- The creation operator $A^\dagger = X \cdot (-)$ on $\mathbb{C}[X]$. -/
-noncomputable def opAdag : Polynomial ℂ →ₗ[ℂ] Polynomial ℂ :=
-  LinearMap.mulLeft ℂ Polynomial.X
+lemma taylorCoeff_opA (S : RpqSystem) (f : EntireHolo) (n : ℕ) :
+    taylorCoeff (opA S f) n = taylorCoeff f (n + 1) * (rpqNumber S (n + 1) : ℂ) :=
+  taylorCoeff_ofPowerSeries _ (opA_radius_top S f) n
 
-/-- The number operator $N = X \partial_X$ on $\mathbb{C}[X]$. -/
-noncomputable def opN : Polynomial ℂ →ₗ[ℂ] Polynomial ℂ :=
-  (LinearMap.mulLeft ℂ Polynomial.X).comp Polynomial.derivative
+/-- The creation operator $A^\dagger f(z) = z f(z)$ on entire holomorphic functions
+$\mathcal{O}(\mathbb{C})$ (`EntireHolo`). -/
+noncomputable def opAdag : EntireHolo →ₗ[ℂ] EntireHolo where
+  toFun f := ofPoly Polynomial.X * f
+  map_add' f g := mul_add (ofPoly Polynomial.X) f g
+  map_smul' c f := by simp only [RingHom.id_apply, mul_smul_comm]
 
-/-- Diagonal operator $[N]_{\mathcal{R}(p,q)}$ acting on $X^n$ as
-$[n]_{\mathcal{R}(p,q)} X^n$. -/
-noncomputable def rpqOpN (S : RpqSystem) : Polynomial ℂ →ₗ[ℂ] Polynomial ℂ :=
-  diagPolyOp (fun n ↦ (rpqNumber S n : ℂ))
+@[simp]
+lemma opAdag_apply (f : EntireHolo) (z : ℂ) : extend (opAdag f) z = z * extend f z := by
+  change extend (ofPoly Polynomial.X * f) z = z * extend f z
+  rw [extend_mul, extend_ofPoly, Polynomial.eval_X]
 
-/-- Shifted diagonal operator $[N + 1]_{\mathcal{R}(p,q)}$ acting on $X^n$ as
-$[n + 1]_{\mathcal{R}(p,q)} X^n$. -/
-noncomputable def rpqOpNSucc (S : RpqSystem) : Polynomial ℂ →ₗ[ℂ] Polynomial ℂ :=
-  diagPolyOp (fun n ↦ (rpqNumber S (n + 1) : ℂ))
+lemma taylorCoeff_opAdag_zero (f : EntireHolo) : taylorCoeff (opAdag f) 0 = 0 := by
+  change taylorCoeff (ofPoly Polynomial.X * f) 0 = 0
+  rw [taylorCoeff_mul, Finset.sum_range_one]
+  have h0 : taylorCoeff (ofPoly Polynomial.X) 0 = 0 := by simp
+  rw [h0, zero_mul]
 
-lemma opA_monomial (S : RpqSystem) (n : ℕ) (a : ℂ) :
-    opA S (Polynomial.monomial n a) = Polynomial.monomial (n - 1) (a * (rpqNumber S n : ℂ)) := by
-  classical
-  by_cases ha : a = 0
-  · subst ha; simp [opA]
-  · simp [opA, Polynomial.sum_def, Polynomial.support_monomial n ha]
+lemma taylorCoeff_opAdag_succ (f : EntireHolo) (n : ℕ) :
+    taylorCoeff (opAdag f) (n + 1) = taylorCoeff f n := by
+  change taylorCoeff (ofPoly Polynomial.X * f) (n + 1) = taylorCoeff f n
+  rw [taylorCoeff_mul, Finset.sum_eq_single 1]
+  · have h1 : taylorCoeff (ofPoly Polynomial.X) 1 = 1 := by simp
+    simp [h1]
+  · intro i _ hi
+    have hi0 : taylorCoeff (ofPoly Polynomial.X) i = 0 := by simp [Polynomial.coeff_X, hi.symm]
+    rw [hi0, zero_mul]
+  · intro hmem
+    exact False.elim (hmem (Finset.mem_range.mpr (by omega)))
 
-lemma opAdag_monomial (n : ℕ) (a : ℂ) :
-    opAdag (Polynomial.monomial n a) = Polynomial.monomial (n + 1) a := by
-  simp [opAdag, Polynomial.X_mul_monomial]
+/-- The number operator $N f(z) = z \partial_z f(z)$ on entire holomorphic functions
+$\mathcal{O}(\mathbb{C})$ (`EntireHolo`). -/
+noncomputable def opN : EntireHolo →ₗ[ℂ] EntireHolo where
+  toFun f := opAdag (derivOp f)
+  map_add' f g := by rw [map_add, map_add]
+  map_smul' c f := by simp only [RingHom.id_apply, map_smul]
 
-lemma opN_monomial (n : ℕ) (a : ℂ) :
-    opN (Polynomial.monomial n a) = Polynomial.monomial n (a * (n : ℂ)) := by
+@[simp]
+lemma opN_apply (f : EntireHolo) (z : ℂ) : extend (opN f) z = z * deriv (extend f) z := by
+  change extend (opAdag (derivOp f)) z = z * deriv (extend f) z
+  rw [opAdag_apply, extend_derivOp]
+
+lemma taylorCoeff_opN (f : EntireHolo) (n : ℕ) :
+    taylorCoeff (opN f) n = taylorCoeff f n * (n : ℂ) := by
+  change taylorCoeff (opAdag (derivOp f)) n = taylorCoeff f n * (n : ℂ)
   cases n with
-  | zero => simp [opN]
+  | zero =>
+    rw [taylorCoeff_opAdag_zero, Nat.cast_zero, mul_zero]
   | succ n =>
-    simp [opN, Polynomial.X_mul_monomial]
+    rw [taylorCoeff_opAdag_succ, taylorCoeff_def]
+    have hext : extend (derivOp f) = deriv (extend f) := funext (extend_derivOp f)
+    rw [hext, ← iteratedDeriv_succ', taylorCoeff_def, Nat.factorial_succ, Nat.cast_mul,
+      mul_inv_rev]
+    have hn : (n + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
+    have hfac : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
+    field_simp [hn, hfac]
 
-private lemma linearMap_eq_of_monomial {f g : Polynomial ℂ →ₗ[ℂ] Polynomial ℂ}
-    (h : ∀ n a, f (Polynomial.monomial n a) = g (Polynomial.monomial n a)) : f = g := by
-  apply LinearMap.ext
-  intro P
-  rw [← Polynomial.sum_monomial_eq P, Polynomial.sum_def, map_sum, map_sum]
-  exact Finset.sum_congr rfl fun n _ ↦ h n (P.coeff n)
+/-- Diagonal operator $[N]_{\mathcal{R}(p,q)}$ on $\mathcal{O}(\mathbb{C})$ scaling the $n$-th
+Taylor coefficient by $[n]_{\mathcal{R}(p,q)}$. -/
+noncomputable def rpqOpN (S : RpqSystem) : EntireHolo →ₗ[ℂ] EntireHolo :=
+  diagHoloOp (fun n ↦ (rpqNumber S n : ℂ)) (norm_rpqNumber_le S)
 
-/-- Quantum algebra relation $A A^\dagger = [N + 1]_{\mathcal{R}(p,q)}$ (Eq. `\eqref{algN1}` of
+lemma taylorCoeff_rpqOpN (S : RpqSystem) (f : EntireHolo) (n : ℕ) :
+    taylorCoeff (rpqOpN S f) n = taylorCoeff f n * (rpqNumber S n : ℂ) :=
+  taylorCoeff_diagHoloOp _ _ f n
+
+/-- Shifted diagonal operator $[N + 1]_{\mathcal{R}(p,q)}$ on $\mathcal{O}(\mathbb{C})$ scaling
+the $n$-th Taylor coefficient by $[n + 1]_{\mathcal{R}(p,q)}$. -/
+noncomputable def rpqOpNSucc (S : RpqSystem) : EntireHolo →ₗ[ℂ] EntireHolo :=
+  diagHoloOp (fun n ↦ (rpqNumber S (n + 1) : ℂ)) (by
+    obtain ⟨C, B, hC, hB, hbound⟩ := norm_rpqNumber_le S
+    refine ⟨C * B, B, mul_nonneg hC hB, hB, fun n ↦ ?_⟩
+    calc
+      ‖(rpqNumber S (n + 1) : ℂ)‖ ≤ C * B ^ (n + 1) := hbound (n + 1)
+      _ = (C * B) * B ^ n := by rw [pow_succ', mul_assoc])
+
+lemma taylorCoeff_rpqOpNSucc (S : RpqSystem) (f : EntireHolo) (n : ℕ) :
+    taylorCoeff (rpqOpNSucc S f) n = taylorCoeff f n * (rpqNumber S (n + 1) : ℂ) :=
+  taylorCoeff_diagHoloOp _ _ f n
+
+/-- Action of $A = \partial_{\mathcal{R}(p,q)}$ on monomials $z^n \in \mathbb{C}[X] \subset
+\mathcal{O}(\mathbb{C})$: $A(1) = 0$ and $A(z^{n+1}) = [n + 1]_{\mathcal{R}(p,q)} z^n$. -/
+theorem opA_ofPoly_X_pow_succ (S : RpqSystem) (n : ℕ) :
+    opA S (polyToEntireHolo (Polynomial.X ^ (n + 1))) =
+      (rpqNumber S (n + 1) : ℂ) • polyToEntireHolo (Polynomial.X ^ n) := by
+  refine entireHolo_ext_taylorCoeff fun k ↦ ?_
+  simp only [taylorCoeff_opA, taylorCoeff_smul, taylorCoeff_ofPoly_X_pow]
+  by_cases hkn : k = n
+  · subst hkn; simp
+  · simp [hkn]
+
+/-- Quantum algebra relation $A A^\dagger = [N + 1]_{\mathcal{R}(p,q)}$ on
+$\mathcal{O}(\mathbb{C})$ for arbitrary Section 1 `S : RpqSystem` (Eq. (3) of
 `arXiv:2305.18194v1`). -/
 theorem opA_comp_opAdag (S : RpqSystem) : (opA S).comp opAdag = rpqOpNSucc S := by
-  refine linearMap_eq_of_monomial fun n a ↦ ?_
-  simp [LinearMap.comp_apply, opAdag_monomial, opA_monomial, rpqOpNSucc, diagPolyOp_monomial]
+  ext1 f
+  refine entireHolo_ext_taylorCoeff fun n ↦ ?_
+  simp only [LinearMap.comp_apply, taylorCoeff_opA, taylorCoeff_opAdag_succ, taylorCoeff_rpqOpNSucc]
 
-/-- Quantum algebra relation $A^\dagger A = [N]_{\mathcal{R}(p,q)}$ (Eq. `\eqref{algN1}` of
+/-- Quantum algebra relation $A^\dagger A = [N]_{\mathcal{R}(p,q)}$ on
+$\mathcal{O}(\mathbb{C})$ for arbitrary Section 1 `S : RpqSystem` (Eq. (3) of
 `arXiv:2305.18194v1`). -/
 theorem opAdag_comp_opA (S : RpqSystem) : opAdag.comp (opA S) = rpqOpN S := by
-  refine linearMap_eq_of_monomial fun n a ↦ ?_
+  ext1 f
+  refine entireHolo_ext_taylorCoeff fun n ↦ ?_
   cases n with
   | zero =>
-    simp only [LinearMap.comp_apply, opA_monomial, Nat.zero_sub, rpqNumber_zero,
-      Complex.ofReal_zero, mul_zero, map_zero, rpqOpN, diagPolyOp_monomial]
+    simp only [LinearMap.comp_apply, taylorCoeff_opAdag_zero, taylorCoeff_rpqOpN,
+      rpqNumber_zero, Complex.ofReal_zero, mul_zero]
   | succ n =>
-    simp [LinearMap.comp_apply, opA_monomial, opAdag_monomial, rpqOpN, diagPolyOp_monomial]
+    simp only [LinearMap.comp_apply, taylorCoeff_opAdag_succ, taylorCoeff_opA, taylorCoeff_rpqOpN]
 
-/-- Quantum algebra commutator $[N, A] = -A$ (Eq. `\eqref{algN1}` of `arXiv:2305.18194v1`). -/
-theorem comm_opN_opA (S : RpqSystem) : opN.comp (opA S) - (opA S).comp opN = -(opA S) := by
-  refine linearMap_eq_of_monomial fun n a ↦ ?_
-  cases n with
-  | zero =>
-    simp only [LinearMap.sub_apply, LinearMap.comp_apply, opA_monomial, Nat.zero_sub,
-      rpqNumber_zero, Complex.ofReal_zero, mul_zero, map_zero, opN_monomial, Nat.cast_zero,
-      sub_zero, LinearMap.neg_apply, neg_zero]
-  | succ n =>
-    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.neg_apply, opA_monomial,
-      opN_monomial, Nat.add_sub_cancel]
-    rw [← Polynomial.monomial_neg, ← Polynomial.monomial_sub]
-    congr 1
-    push_cast
-    ring
-
-/-- Quantum algebra commutator $[N, A^\dagger] = A^\dagger$ (Eq. `\eqref{algN1}` of
+/-- Quantum algebra commutator $[N, A] = -A$ on $\mathcal{O}(\mathbb{C})$ in additive form
+$N \circ A + A = A \circ N$ for arbitrary Section 1 `S : RpqSystem` (Eq. (3) of
 `arXiv:2305.18194v1`). -/
-theorem comm_opN_opAdag : opN.comp opAdag - opAdag.comp opN = opAdag := by
-  refine linearMap_eq_of_monomial fun n a ↦ ?_
-  simp only [LinearMap.sub_apply, LinearMap.comp_apply, opAdag_monomial, opN_monomial]
-  rw [← Polynomial.monomial_sub]
-  congr 1
+theorem comm_opN_opA (S : RpqSystem) : opN.comp (opA S) + opA S = (opA S).comp opN := by
+  ext1 f
+  refine entireHolo_ext_taylorCoeff fun n ↦ ?_
+  simp only [LinearMap.add_apply, LinearMap.comp_apply, taylorCoeff_add, taylorCoeff_opN,
+    taylorCoeff_opA]
   push_cast
   ring
 
+/-- Pointwise quantum algebra commutator $[N, A](f) = N(A f) - A(N f) = -A f$ on
+$\mathcal{O}(\mathbb{C})$ for arbitrary Section 1 `S : RpqSystem`. -/
+theorem comm_opN_opA_apply (S : RpqSystem) (f : EntireHolo) :
+    opN (opA S f) - opA S (opN f) = -(opA S f) := by
+  have h := LinearMap.congr_fun (comm_opN_opA S) f
+  simp only [LinearMap.add_apply, LinearMap.comp_apply] at h
+  rw [← h]
+  abel
+
+/-- Quantum algebra commutator $[N, A^\dagger] = A^\dagger$ on $\mathcal{O}(\mathbb{C})$ in
+additive form $N \circ A^\dagger = A^\dagger \circ N + A^\dagger$ (Eq. (3) of
+`arXiv:2305.18194v1`). -/
+theorem comm_opN_opAdag : opN.comp opAdag = opAdag.comp opN + opAdag := by
+  ext1 f
+  refine entireHolo_ext_taylorCoeff fun n ↦ ?_
+  simp only [LinearMap.add_apply, LinearMap.comp_apply, taylorCoeff_add, taylorCoeff_opN]
+  cases n with
+  | zero =>
+    simp only [taylorCoeff_opAdag_zero, Nat.cast_zero, mul_zero, add_zero]
+  | succ n =>
+    simp only [taylorCoeff_opAdag_succ, taylorCoeff_opN]
+    push_cast
+    ring
+
+/-- Pointwise quantum algebra commutator $[N, A^\dagger](f) = N(A^\dagger f) - A^\dagger(N f) =
+A^\dagger f$ on $\mathcal{O}(\mathbb{C})$. -/
+theorem comm_opN_opAdag_apply (f : EntireHolo) :
+    opN (opAdag f) - opAdag (opN f) = opAdag f := by
+  have h := LinearMap.congr_fun comm_opN_opAdag f
+  simp only [LinearMap.add_apply, LinearMap.comp_apply] at h
+  rw [h]
+  abel
+
 end QuantumAlgebraRealization
+
+end
 
 end Papers.arxiv_2305_18194

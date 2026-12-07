@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marios Papachristou, M. Amin Rahimian,
-   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v1),
-   https://arxiv.org/abs/2306.15865v1, DOI: https://doi.org/10.1080/24725854.2024.2337068.
+   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v5),
+   https://arxiv.org/abs/2306.15865v5, DOI: https://doi.org/10.1080/24725854.2024.2337068.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 # Minimum Variance Unbiased Estimation with Signal DP
 
 This module formalizes Theorem 3.1 of Marios Papachristou and M. Amin Rahimian, *Differentially
-Private Distributed Estimation and Learning* (`arXiv:2306.15865v1`, Section `\label{sec:MVUE}`
+Private Distributed Estimation and Learning* (`arXiv:2306.15865v5`, Section `\label{sec:MVUE}`
 and Subsection `\label{proof:theorem:cop_min_var_unbiased_estimation_signal}`), covering:
 
 - Cost of Privacy (CoP) MSE and expected $\ell_2$ bounds for general zero-mean uncorrelated or
@@ -50,7 +50,7 @@ and Subsection `\label{proof:theorem:cop_min_var_unbiased_estimation_signal}`), 
 
 ## Source correspondence
 
-From `linear_updates.tex` (`arXiv:2306.15865v1`):
+From `linear_updates.tex` (`arXiv:2306.15865v5`):
 
 - Section `\label{sec:MVUE}` (lines 407--436): Theorem
   `\label{theorem:cop_min_var_unbiased_estimation_signal}` and `\label{eq:MVUE-signal-DP-bound}`.

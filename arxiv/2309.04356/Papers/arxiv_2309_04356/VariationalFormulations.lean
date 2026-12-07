@@ -42,23 +42,24 @@ $\mathcal{P}_1^V$, $\mathcal{P}_2^V$, and $\mathcal{P}_3^V$ of viscoelastic cont
 
 ## Source correspondence
 
-Formalizes `main.tex` (`arXiv:2309.04356v1`), Sections 3–4 and
-Remark :
-- , `\eqref{1m}`–`\eqref{6m}`, `\eqref{Mx1}`: `RigidPlasticContactLaw`,
-  `exists_rigidPlasticContactLaw`, `nonneg_of_rigidPlasticContactLaw`,
-  `inner_normal_eq_of_frictionless`, `nonneg_inner_of_rigidPlasticContactLaw`.
-- `\eqref{Am}`–`\eqref{Fm}`, `\eqref{MA}`–`\eqref{MSt}`, `\eqref{Mx2n}`: `stressElasticityOp`,
+Formalizes `main.tex` (`arXiv:2309.04356v1`), Sections 3–4 and Remark 2:
+- Section 3, `(3.1)`–`(3.7)`, and Section 4 (unnumbered integration-by-parts variational inequality
+  between `(4.8)` and `(4.9)`): `RigidPlasticContactLaw`, `exists_rigidPlasticContactLaw`,
+  `nonneg_of_rigidPlasticContactLaw`, `inner_normal_eq_of_frictionless`,
+  `nonneg_inner_of_rigidPlasticContactLaw`.
+- Section 3, `(3.8)`–`(3.12)`, and Section 4, `(4.1)`–`(4.4)`, `(4.10)`: `stressElasticityOp`,
   `stressComplianceEquiv`, `displacementElasticityOp`, `stressRelaxationOp`,
   `displacementRelaxationOp`, `isHistoryDependentWith_stressRelaxationOp`,
   `isHistoryDependentWith_displacementRelaxationOp`,
   `inner_displacementElasticityOp_add_displacementRelaxationOp`.
-- `\eqref{Mj}`–`\eqref{Msm}`, `\eqref{v13n}`, : `integrable_mul_posPart_normalTraceOp`,
-  `contactFunctional`, `contactFunctional_smul_of_nonneg`, `abs_contactFunctional_sub_left_le`,
+- Section 4, `(4.5)`–`(4.7)`, `(4.26)`, and Section 5, Remark 3 (time-independent admissible stress
+  set $\Sigma_0$): `integrable_mul_posPart_normalTraceOp`, `contactFunctional`,
+  `contactFunctional_smul_of_nonneg`, `abs_contactFunctional_sub_left_le`,
   `convexOn_contactFunctional`, `exists_subgradient_contactFunctional`, `forceVector`,
   `forceTrajectory`, `admissibleStressSetZero`, `admissibleStressSet`,
   `admissibleStressSet_eq_image_add`.
-- `\eqref{Mx8}`–`\eqref{Mx10}`, –, , ,
-  `\eqref{v1qz}`: `IsDisplacementSolution`, `IsStressSolution`, `IsStrainSolution`,
+- Section 4, `(4.11)`–`(4.13)`, Propositions 4.1–4.3, Theorem 2.2, Remark 2, `(4.33)`:
+  `IsDisplacementSolution`, `IsStressSolution`, `IsStrainSolution`,
   `inner_stress_add_contactFunctional_eq_of_isDisplacementSolution`,
   `isStressSolution_of_isDisplacementSolution`, `isStrainSolution_of_isStressSolution`,
   `exists_strainOp_eq_of_isStrainSolution`, `eq_strainOp_strainLeftInverseOp_of_isStrainSolution`,

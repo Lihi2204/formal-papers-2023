@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ricardo Gutiérrez, Adrián Canella-Ortiz,
    Carlos Pérez-Espigares, "Finding the effective dynamics to make rare events typical in
-   chaotic maps", arXiv:2304.13754 (v1), https://arxiv.org/abs/2304.13754v1, DOI:
+   chaotic maps", arXiv:2304.13754 (v3), https://arxiv.org/abs/2304.13754v3, DOI:
    https://doi.org/10.1103/PhysRevLett.131.227201. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalizes the period-2 orbit and Ulam–von Neumann / Doob coordinate conjugacy of the full
 logistic map (`Dynamics.fullLogisticMap`) from Ricardo Gutiérrez, Adrián Canella-Ortiz, and
 Carlos Pérez-Espigares, *Finding the effective dynamics to make rare events typical in chaotic
-maps* (`arXiv:2304.13754v1`), under standard Lean axioms on canonical shared `TauCeti` and
+maps* (`arXiv:2304.13754v3`), under standard Lean axioms on canonical shared `TauCeti` and
 `PaperLib` carriers:
 
 1. **Unstable period-2 orbit (Fig. 2)**: $x_\pm^* = (5 \pm \sqrt{5}) / 8 \in (0, 1)$ with minimal
@@ -54,7 +54,9 @@ maps* (`arXiv:2304.13754v1`), under standard Lean axioms on canonical shared `Ta
 * `Papers.arxiv_2304_13754.isIntervalProbDensity_arcsinePDFReal`,
   `Papers.arxiv_2304_13754.densityMeasure_arcsinePDFReal_eq_arcsineMeasure`,
   `Papers.arxiv_2304_13754.cdf_arcsinePDFReal_eq`,
+  `Papers.arxiv_2304_13754.cdf_arcsineMeasure_eq_ulamInvMap`,
   `Papers.arxiv_2304_13754.cdfConjugacy_tent_arcsine_eq_ulamVonNeumann`,
+  `Papers.arxiv_2304_13754.arcsineMeasure_eq_dynamicsArcsineMeasure`,
   `Papers.arxiv_2304_13754.doobEffectiveMap_tent_arcsine_eq_fullLogistic`,
   `Papers.arxiv_2304_13754.measurePreserving_fullLogisticMap_arcsineMeasure`,
   `Papers.arxiv_2304_13754.ergodic_fullLogisticMap_tauCeti_arcsineMeasure`,
@@ -67,7 +69,7 @@ maps* (`arXiv:2304.13754v1`), under standard Lean axioms on canonical shared `Ta
 ## Source correspondence
 
 * Main text lines 80, 107–110 and Fig. 2 in
-  `LDs_chaotic_arXiv_vdef.tex` (`arXiv:2304.13754v1`).
+  `LDs_chaotic_arXiv_vdef.tex` (`arXiv:2304.13754v3`).
 
 ## Formalization Notes
 

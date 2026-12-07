@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Jin, Emmanuel J. Candès, "Model-free
    selective inference under covariate shift via weighted conformal p-values", arXiv:2307.09291
-   (v1), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2307_09291.FiniteSampleFDR
 # Hypothesis-Conditional FDR Control, Outlier Detection, and Comparison with Algorithm 1 (Section 6)
 
 This module formalizes Section 6 (`outlier.tex`) and Appendix C.5 (`appendix.tex:1794-1964`) of
-Jin and Candès (`arXiv:2307.09291v1`) under standard Lean axioms:
+Jin and Candès (`arXiv:2307.09291v2`) under standard Lean axioms:
 
 1. **Algorithm 2 (`\label{alg:bh_cond}`, hypothesis-conditional WCS)**:
    `condWcsCalibBHSet`, `condWcsLOOCount`, `condWcsAlg{FirstStep,Hete,Homo,Dtm}Set`, and

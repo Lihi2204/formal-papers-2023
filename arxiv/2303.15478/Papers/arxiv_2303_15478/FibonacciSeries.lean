@@ -8,7 +8,12 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2303_15478.FloorGenerating
+public import Mathlib.Algebra.Order.Group.Unbundled.Abs
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import PaperLib.Data.Int.Lucas
+
+import Papers.arxiv_2303_15478.FloorGenerating
 
 /-!
 # Weighted and Alternating Fibonacci and Lucas Floor Power Series
@@ -57,12 +62,11 @@ concrete counterexample witnesses.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.15478v1`), Section 2:
-  `\label{thm_1}`, Example 1, and
-  Example 2 (lines 187–269).
+  Theorem 1, Example 1, Theorem 2, and Example 2 (lines 187–269).
 
 ## Formalization Notes
 
-* `\label{thm_1}`, `\label{thm_2}` (lines 188, 240): `p > α^s` fails for `s < 0` (`|β^s / p| =
+* Theorems 1 and 2 (lines 188, 240): `p > α^s` fails for `s < 0` (`|β^s / p| =
   φ^{-s} / p`); all four series diverge at `s = -1, p = 1, k = 1, m = 0`. Sharp condition:
   `φ ^ |s| < p`.
 * Example 1 (lines 233–235): requires `φ ^ (2 * |s|) < F_p` rather than `φ ^ s < F_p` (`F_3 = 2 > φ`
@@ -288,7 +292,7 @@ private theorem binet_two_mul_shift (a b : ℝ) (G : ℤ → ℝ)
         mul_assoc, huv, mul_one],
     zpow_add₀ Real.goldenRatio_ne_zero, zpow_add₀ Real.goldenConj_ne_zero]; ring
 
-/-! ### Weighted Fibonacci and Lucas floor power series (`\label{thm_1}` and Example 1) -/
+/-! ### Weighted Fibonacci and Lucas floor power series (Theorem 1 and Example 1) -/
 
 /-- Weighted Fibonacci floor series (`HasSum`) for `1 ≤ k`, `φ ^ |s| < p`. -/
 theorem hasSum_nat_div_mul_intFib_div_pow (m s : ℤ) {k : ℕ} (hk : 1 ≤ k) {p : ℝ}
@@ -387,7 +391,7 @@ theorem not_summable_nat_div_mul_intLucas_neg_div_one_pow :
   simpa using not_summable_int_neg_div_one Int.lucas
     (fun _ _ ↦ Int.one_le_abs (Int.lucas_ne_zero _)) (fun _ ↦ 1) (by simp)
 
-/-! #### Specializations of `\label{thm_1}` (Example 1) -/
+/-! #### Specializations of Theorem 1 (Example 1) -/
 
 private theorem goldenRatio_sq_lt_four : φ ^ |(2 : ℤ)| < (4 : ℝ) := by
   rw [show |(2 : ℤ)| = (2 : ℕ) by rfl, zpow_natCast, Real.goldenRatio_sq]
@@ -576,7 +580,7 @@ theorem not_summable_nat_div_mul_intFib_two_mul_div_intFib_three_pow :
   have h2n : (0 : ℝ) ≤ (2 : ℝ) ^ n := by positivity
   nlinarith
 
-/-! ### Alternating Fibonacci and Lucas floor power series (`\label{thm_2}` and Example 2) -/
+/-! ### Alternating Fibonacci and Lucas floor power series (Theorem 2 and Example 2) -/
 
 /-- Alternating Fibonacci floor series (`HasSum`) for `1 ≤ k`, `φ ^ |s| < p`. -/
 theorem hasSum_neg_one_zpow_mul_nat_div_mul_intFib_div_pow (m s : ℤ) {k : ℕ} (hk : 1 ≤ k) {p : ℝ}
@@ -689,7 +693,7 @@ theorem not_summable_neg_one_zpow_mul_nat_div_mul_intLucas_neg_div_one_pow :
       (fun n ↦ (-1 : ℝ) ^ ((n : ℤ) - (1 : ℤ)))
       (fun _ ↦ by rw [abs_zpow, abs_neg, abs_one, one_zpow])⟩
 
-/-! #### Specializations of `\label{thm_2}` (Example 2) -/
+/-! #### Specializations of Theorem 2 (Example 2) -/
 
 /-- Alternating Fibonacci floor series at base `2`. -/
 theorem tsum_neg_one_zpow_mul_nat_div_mul_intFib_add_div_two_pow {k : ℕ} (hk : 1 ≤ k) (m : ℤ) :

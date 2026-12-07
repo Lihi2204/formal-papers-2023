@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Qinshuang Wei, Zhenyu Gao, John-Paul Clarke, and Ufuk Topcu,
    "Risk-aware Urban Air Mobility Network Design with Overflow Redundancy",
-   arXiv:2306.05581 (v1), https://arxiv.org/abs/2306.05581.
+   arXiv:2306.05581 (v2), https://arxiv.org/abs/2306.05581.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ public import Papers.arxiv_2306_05581.Network
 Formalization of the dual variables, dual feasibility, dual objective, Lagrangian decomposition,
 and weak duality for the parametric Urban Air Mobility (UAM)
 throughput linear program from Section 3.2 and Appendix A of Wei, Gao, Clarke, and Topcu
-(`arXiv:2306.05581v1`).
+(`arXiv:2306.05581v2`).
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sjors Heefer, Christian Pfeifer, Antonio
    Reggio, Andrea Fuster, "A Cosmological Unicorn Solution to Finsler Gravity", arXiv:2306.00722
-   (v1), https://arxiv.org/abs/2306.00722v1, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
+   (v2), https://arxiv.org/abs/2306.00722v2, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 # Synthesis, Structural Bridges, and Joint Non-Vacuity Witnesses
 
 Cross-section synthesis and structural bridges for the formalization of Heefer, Pfeifer, Reggio,
-and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v1`), proved
+and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v2`), proved
 strictly under standard Lean axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ strictly under standard Lean axioms.
 
 ## Source correspondence
 
-- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v1`):
+- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v2`):
   - Sec. 2.1--2.4 (lines 174--228): Euler spray identity (Eq. (5)), Ricci flatness equivalence
     `Ric = 0 ↔ R_{μν} = 0` (line 194), Chern--Rund to Levi-Civita reduction (line 205),
     Berwald curvature equivalence (line 213), and `(pseudo-)Riemannian ⊂ Berwald ⊂ Landsberg`.

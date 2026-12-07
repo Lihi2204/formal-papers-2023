@@ -1,5 +1,7 @@
 # Note on the Summational Invariant and Corresponding Local Maxwellian for the Enskog Equation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Shigeru Takata and Aoto Takahashi**, *Note on the summational invariant and corresponding local Maxwellian for the Enskog equation* (`arXiv:2312.03183` / `arXiv:2312.03183v1`, `Note20231128.tex`; *Kinetic and Related Models*, DOI: `10.3934/krm.2023040`, 2024).
 
 ## Formalization Notes

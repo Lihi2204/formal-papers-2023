@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.NormNum
 # Matheuristic (MH): VNS, Restricted KGG Relaxation, and GRASP
 
 Formalization of Section 7 (`sn-article.tex:519-537`) of da Silva, Borges, and Schouery,
-*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v1`),
+*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v2`),
 verified under standard Lean axioms:
 
 1. **Pattern pool and incumbent (`PatternPool`)**: maintains incumbent `best` (`F_best`) and valid
@@ -104,6 +104,7 @@ noncomputable def PatternPool.insertPacking {inst : CBPPInstance ι κ}
 theorem PatternPool.insertPacking_pool {inst : CBPPInstance ι κ}
     (P : PatternPool inst) (S : CBPPPacking inst) :
     (P.insertPacking S).pool = P.pool ∪ S.bins.toFinset := by
+  cases P
   rw [PatternPool.insertPacking]
 
 /-- `PatternPool.insertPacking` monotonically grows the pattern pool. -/
@@ -628,7 +629,10 @@ theorem mhLoop_optimal_of_eq_l1Bound (inst : CBPPInstance ι κ)
       (mhLoop inst shake solveLp orderCands pickTopMove α
         vnsOuterFuel vnsInnerFuel graspRestarts vndFuel fuel P).best.bins.length ≤
         T.bins.length :=
-  packing_optimal_of_eq_l1Bound hl1
+  fun T ↦
+    (hl1 ▸ inst.l1Bound_le_length T :
+      (mhLoop inst shake solveLp orderCands pickTopMove α
+        vnsOuterFuel vnsInnerFuel graspRestarts vndFuel fuel P).best.bins.length ≤ T.bins.length)
 
 end PartialVndAndMhLoop
 

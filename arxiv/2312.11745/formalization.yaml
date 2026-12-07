@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2312.11745"
     source_category: "arxiv"
     arxiv: "2312.11745"
+    arxiv_version: "v1"
     doi: "10.1016/j.omega.2025.103405"
 
 related_formalizations:

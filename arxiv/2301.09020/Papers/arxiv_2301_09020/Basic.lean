@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Robert L. Strawderman, Benjamin R. Baer,
    "On the Role of Volterra Integral Equations in Self-Consistent, Product-Limit, Inverse
    Probability of Censoring Weighted, and Redistribution-to-the-Right Estimators for the
-   Survival Function", arXiv:2301.09020 (v1), https://arxiv.org/abs/2301.09020. Original paper
+   Survival Function", arXiv:2301.09020 (v4), https://arxiv.org/abs/2301.09020. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Topology.Separation.Hausdorff
 Formalization under standard Lean axioms of Section 2.1 of
 Robert L. Strawderman and Benjamin R. Baer, *On the Role of Volterra Integral Equations in
 Self-Consistent, Product-Limit, Inverse Probability of Censoring Weighted, and
-Redistribution-to-the-Right Estimators for the Survival Function* (`arXiv:2301.09020v1`).
+Redistribution-to-the-Right Estimators for the Survival Function* (`arXiv:2301.09020v4`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Redistribution-to-the-Right Estimators for the Survival Function* (`arXiv:2301.0
 
 ## Source correspondence
 
-Cited from compiled `main.tex` (`arXiv:2301.09020v1`):
+Cited from compiled `main.tex` (`arXiv:2301.09020v4`):
 - Section 2.1: overall subsection scope.
 - Eq. (1): `efronPhi`, `efronPhi_ae_eq_condExp`, `integral_efronPhi_eq_survivalFun`.
 - Eq. (2): `naiveSurvival`, `posNaiveSet`, `iterScheme`, `tendsto_iterScheme`.

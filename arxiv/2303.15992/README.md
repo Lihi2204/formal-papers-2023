@@ -1,10 +1,12 @@
 # On the Metric Upper Density of Birkhoff Sums for Irrational Rotations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lorenz Frühwirth and Manuel Hauke, *"On the metric upper density of Birkhoff sums for irrational rotations"*, *Nonlinearity* (2023), DOI: https://doi.org/10.1088/1361-6544/ad086f (`arXiv:2303.15992`).
 
 ## Formalization Notes
 
-**Source**: Lorenz Frühwirth and Manuel Hauke, *"On the metric upper density of Birkhoff sums for irrational rotations"*, *Nonlinearity* (2023), DOI `https://doi.org/10.1088/1361-6544/ad086f`, `arXiv:2303.15992` (`main.tex`).
+**Source**: Lorenz Frühwirth and Manuel Hauke, *"On the metric upper density of Birkhoff sums for irrational rotations"*, *Nonlinearity* (2023), DOI `https://doi.org/10.1088/1361-6544/ad086f`, `arXiv:2303.15992v2` (`main.tex`).
 
 During the Lean 4 formalization of `arXiv:2303.15992`, five statement discrepancies were identified in the compiled LaTeX source. In each case, the underlying mathematical method of Frühwirth and Hauke is sound; below we record the exact compiled source location, the formal counterexample witness to the literal printed wording, and the amended statement proved in `namespace Papers.arxiv_2303_15992`.
 

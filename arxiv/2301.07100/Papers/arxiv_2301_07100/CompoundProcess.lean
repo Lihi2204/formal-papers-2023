@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Nick Laskin, "A New Family of Fractional Counting Probability Distributions",
-   arXiv:2301.07100 (v1), https://arxiv.org/abs/2301.07100. Copyright (c) 2023 Nick Laskin
+   arXiv:2301.07100 (v2), https://arxiv.org/abs/2301.07100. Copyright (c) 2023 Nick Laskin
    (retained under CC BY 4.0), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties.
@@ -30,7 +30,7 @@ import Mathlib.Probability.Independence.Integration
 
 Formalizes Sections 6.1 (`\label{eq4.1}`–`\label{eq4.9}`) and 6.3.1
 (`\label{eq8.12}`–`\label{eq8.13}`) of Nick Laskin, *A New Family of Fractional Counting
-Probability Distributions* (`arXiv:2301.07100v1`), constructing the fractional generalized
+Probability Distributions* (`arXiv:2301.07100v2`), constructing the fractional generalized
 compound random variable `X_{\mu,\nu}^{\gamma,\sigma}(t) = \sum_{i=0}^{N(t)-1} Y_i` on canonical
 `Mathlib.ProbabilityTheory` carriers, establishing its moment generating function series and
 closed Prabhakar form, recovering higher-order moments and first moment by differentiation at `0`,
@@ -59,7 +59,7 @@ kind.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.07100v1`):
+- `main.tex` (`arXiv:2301.07100v2`):
   - Section 6.1 (`\label{eq4.1}`–`\label{eq4.9}`):
     - `\label{eq4.1}`: `frGenCompoundRV`, `frGenCompoundRV_def`, `measurable_frGenCompoundRV`.
     - `\label{eq4.2}`–`\label{eq4.4}`, `\label{eq4.7}`:

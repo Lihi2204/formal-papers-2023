@@ -33,7 +33,7 @@ Constructs an explicit non-degenerate 1D nonlinear LQR system (`A = 0, B = 1, C 
 Q = R = I, φ(x) = 10^{-6}(1 - cos x₀) e₀, μ₀ = (δ_{e₀} + δ_{-e₀}) / 2`) together with explicit
 hyperparameters `(ε, ν, η, r, M, T, J)` jointly satisfying all hypotheses of both
 `thm_landscape_repaired` (Theorem 4.7) and `thm_conv_of_algo_zoSampleMeasure` (Theorem 4.8) of
-`arXiv:2303.08431v1`, realizing the high-probability convergence guarantee under standard Lean
+`arXiv:2303.08431v5`, realizing the high-probability convergence guarantee under standard Lean
 axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ axioms.
 ## Source correspondence
 
 * `arxiv.tex`, Section 4.2 (`\label{thm: landscape}` and
-  `\label{thm: conv of algo}`, lines 489--502 and 678--730), `arXiv:2303.08431v1`.
+  `\label{thm: conv of algo}`, lines 489--502 and 678--730), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

@@ -1,22 +1,24 @@
-# Denniston Partial Difference Sets Exist in the Odd Prime Case (`arXiv:2311.00512v1`)
+# Denniston Partial Difference Sets Exist in the Odd Prime Case (`arXiv:2311.00512v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of James A. Davis, Sophie Huczynska, Laura Johnson, and John Polhill,
 *"Denniston partial difference sets exist in the odd prime case"*
-([`arXiv:2311.00512v1`](https://arxiv.org/abs/2311.00512)).
+([`arXiv:2311.00512v3`](https://arxiv.org/abs/2311.00512)).
 
 ## Source & Attribution
 
 - **Title**: *Denniston partial difference sets exist in the odd prime case*
 - **Author(s)**: James A. Davis, Sophie Huczynska, Laura Johnson, John Polhill
 - **Copyright**: Copyright © 2023 James A. Davis, Sophie Huczynska, Laura Johnson, John Polhill (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.00512 (`arXiv:2311.00512v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2311.00512 (`arXiv:2311.00512v3`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized scope**: Every compiled mathematical definition, construction, intermediate lemma, proposition, theorem, corollary, and Negative Latin Square parameter remark in `main.tex` (`arXiv:2311.00512v1`; the source preprint contains no figures), together with full self-contained proofs of Brouwer's trace-transfer lemma, Ma's quadric partial difference set theorem (Theorem 2.6), Ma's character-sum characterization, the hyperplane Singer difference set theorem, and Delsarte's dual partial difference set theorems. Section 6 records open future-work questions and contains no theorems to prove.
+- **Formalized scope**: Every compiled mathematical definition, construction, intermediate lemma, proposition, theorem, corollary, and Negative Latin Square parameter remark in `main.tex` (`arXiv:2311.00512v3`; the source preprint contains no figures), together with full self-contained proofs of Brouwer's trace-transfer lemma, Ma's quadric partial difference set theorem (Theorem 2.6), Ma's character-sum characterization, the hyperplane Singer difference set theorem, and Delsarte's dual partial difference set theorems. Section 6 records open future-work questions and contains no theorems to prove.
 - **Statement divergences**: Three minor typographical discrepancies in the source preprint (in the Section 1 Negative Latin Square `λ` formula, the Delsarte dual formulas of Theorem 4.2, and the sign of `√Δ` yielding the `r = m - 1` dual PDS in Theorem 5.2) are repaired cleanly in the main theorems and accompanied by formal counterexample/disproof theorems in [`ErrataWitnesses.lean`](Papers/arxiv_2311_00512/ErrataWitnesses.lean); see [Formalization Notes](#formalization-notes). (In addition, a minor index typo `C_i^{(p^m-1)/(p-1) - 1}` inside display equations of Case 1 of Theorem 5.1 on `main.tex:328-329` denotes `C_i^{(p^m-1)/(p-1), 2m}`.)
 
 ## Module Map
@@ -42,11 +44,11 @@ The general, paper-independent finite-field quadratic form, quadric PDS, and Del
 
 All three items below concern minor typographical discrepancies in the compiled preprint
 `main.tex`
-(`arXiv:2311.00512v1`). Each is repaired in the main Lean 4 theorems (all downstream results
+(`arXiv:2311.00512v3`). Each is repaired in the main Lean 4 theorems (all downstream results
 are proved in full under standard Lean axioms), and the literal preprint formulas are formally
 refuted in [`ErrataWitnesses.lean`](Papers/arxiv_2311_00512/ErrataWitnesses.lean).
 
-### 1. Negative Latin Square parameter formula (`main.tex:70`, `arXiv:2311.00512v1`)
+### 1. Negative Latin Square parameter formula (`main.tex:70`, `arXiv:2311.00512v3`)
 
 - **Compiled statement**: Section 1 states that Negative Latin Square type PDSs have
   parameters `(n^2, r(n+1), -n + r + 3r^2, r^2 + r)`.
@@ -64,7 +66,7 @@ refuted in [`ErrataWitnesses.lean`](Papers/arxiv_2311_00512/ErrataWitnesses.lean
     `Papers.arxiv_2311_00512.isNegativeLatinSquareParams_of_denniston_even_half`, and
     `Papers.arxiv_2311_00512.eq_half_of_isNegativeLatinSquareParams_denniston`.
 
-### 2. Delsarte dual PDS parameter formulas (Theorem 4.2, `main.tex:285-290`, `arXiv:2311.00512v1`)
+### 2. Delsarte dual PDS parameter formulas (Theorem 4.2, `main.tex:285-290`, `arXiv:2311.00512v3`)
 
 - **Compiled statement**: Theorem 4.2 defines:
   - `γ = k - λ`,
@@ -85,7 +87,7 @@ refuted in [`ErrataWitnesses.lean`](Papers/arxiv_2311_00512/ErrataWitnesses.lean
     `Finset.IsRegularPDS.exists_isRegularPDS_dualPDSNeg` in
     `PaperLib.Combinatorics.DifferenceSet.CharacterDuality`.
 
-### 3. Dual sign choice for the `r = m - 1` Denniston PDS (Theorem 5.2, `main.tex:283, 298-301, 410-413`, `arXiv:2311.00512v1`)
+### 3. Dual sign choice for the `r = m - 1` Denniston PDS (Theorem 5.2, `main.tex:283, 298-301, 410-413`, `arXiv:2311.00512v3`)
 
 - **Compiled statement**: Section 4 (`main.tex:283`, before Theorem 4.2) defines
   `D* = {χ ∈ G* : χ(D) = 1/2((λ - μ) + √Δ)}`, and Section 4 (`main.tex:298-301`) together with

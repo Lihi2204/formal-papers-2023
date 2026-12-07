@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard Haeupler, D Ellis Hershkowitz,
-   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892v1, https://arxiv.org/abs/2304.08892.
+   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892v4, https://arxiv.org/abs/2304.08892.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,10 +27,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Main Spanner Theorem and Non-Vacuity Witnesses (`arXiv:2304.08892v1`)
+# Main Spanner Theorem and Non-Vacuity Witnesses (`arXiv:2304.08892v4`)
 
 This module proves the headline spanner sparsity theorem (Theorem 1, `main.tex:228-230`)
-of Haeupler, Hershkowitz, and Tan, *Parallel Greedy Spanners* (`arXiv:2304.08892v1`),
+of Haeupler, Hershkowitz, and Tan, *Parallel Greedy Spanners* (`arXiv:2304.08892v4`),
 formalizes the `C_4` girth-4 observation (Figure 2, `main.tex:237-254`),
 and provides unconditional non-degenerate joint-hypothesis non-vacuity witnesses for all headline
 theorems in the paper.

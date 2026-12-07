@@ -9,7 +9,10 @@ module
    Modifications: AI-generated Lean 4 formalization adapted from the source preprint.
    Non-endorsement: Neither the authors nor licensors endorse this adaptation. -/
 
-public import Papers.arxiv_2303_18052.FullOrderObserver
+public import PaperLib.Analysis.ODE.UnitBallSignum
+public import Papers.arxiv_2303_18052.Preliminaries
+
+import Papers.arxiv_2303_18052.FullOrderObserver
 
 /-!
 # Constant-Gain Sliding Mode Observer and Finite-Time Output Error Settling
@@ -90,7 +93,7 @@ for Set-valued Lur'e Systems and Chattering Removing* (`arXiv:2303.18052v2`):
   $t_1 = t_0 + \max(0, \dots)$ so $t_1 \ge t_0$ holds unconditionally.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function intervalIntegral MeasureTheory Metric Set ODE
 open scoped Matrix MatrixOrder InnerProductSpace Pointwise Topology
@@ -132,7 +135,7 @@ theorem lureConstGainObserverField_def {n m p r : ℕ}
       let ey := euclideanCLM F xTilde - y t
       {v | ∃ ωTilde ∈ -𝓕 (euclideanCLM C xTilde - euclideanCLM K ey), ∃ η ∈ unitBallSgn ey,
         v = euclideanCLM A xTilde + euclideanCLM B ωTilde - euclideanCLM L ey + f₁ xTilde (u t) -
-          β • euclideanCLM (P⁻¹ * Fᵀ) η} :=
+          β • euclideanCLM (P⁻¹ * Fᵀ) η} := by
   rfl
 
 /-- Membership characterization for `lureConstGainObserverField`. -/
@@ -178,7 +181,7 @@ theorem isLureConstGainObserverSolFrom_def {n m p r : ℕ}
     (t₀ : ℝ) (xTilde : ℝ → EuclideanSpace ℝ (Fin n)) :
     IsLureConstGainObserverSolFrom A B C F P L K 𝓕 f₁ β u y t₀ xTilde =
       IsNonautDiffInclusionSolFrom
-        (lureConstGainObserverField A B C F P L K 𝓕 f₁ β u y) t₀ xTilde :=
+        (lureConstGainObserverField A B C F P L K 𝓕 f₁ β u y) t₀ xTilde := by
   rfl
 
 /-- Characterization of `IsLureConstGainObserverSolFrom`. -/
@@ -229,7 +232,7 @@ theorem lurePrintedPlusBetaObserverField_def {n m p r : ℕ}
       let ey := euclideanCLM F xTilde - y t
       {v | ∃ ωTilde ∈ -𝓕 (euclideanCLM C xTilde - euclideanCLM K ey), ∃ η ∈ unitBallSgn ey,
         v = euclideanCLM A xTilde + euclideanCLM B ωTilde - euclideanCLM L ey + f₁ xTilde (u t) +
-          β • euclideanCLM (P⁻¹ * Fᵀ) η} :=
+          β • euclideanCLM (P⁻¹ * Fᵀ) η} := by
   rfl
 
 /-- Membership characterization for `lurePrintedPlusBetaObserverField`. -/
@@ -276,7 +279,7 @@ theorem isLurePrintedPlusBetaObserverSolFrom_def {n m p r : ℕ}
     (t₀ : ℝ) (xTilde : ℝ → EuclideanSpace ℝ (Fin n)) :
     IsLurePrintedPlusBetaObserverSolFrom A B C F P L K 𝓕 f₁ β u y t₀ xTilde =
       IsNonautDiffInclusionSolFrom
-        (lurePrintedPlusBetaObserverField A B C F P L K 𝓕 f₁ β u y) t₀ xTilde :=
+        (lurePrintedPlusBetaObserverField A B C F P L K 𝓕 f₁ β u y) t₀ xTilde := by
   rfl
 
 /-- Characterization of `IsLurePrintedPlusBetaObserverSolFrom`. -/
@@ -325,7 +328,7 @@ theorem exists_isLureConstGainObserverSolFrom {n m p r l : ℕ}
       IsLureConstGainObserverSolFrom A B C F P L K 𝓕 f₁ β u y t₀ xTilde := by
   have hM : IsMarchaudMap 𝓕 := hA1.isMarchaudMap
   obtain ⟨aF, haF, bF, hbF, hFb⟩ := hF_growth
-  obtain ⟨hL₁_pos, _, hf₁_lip, _⟩ := hA2
+  obtain ⟨hL₁_pos, _, hf₁_lip, _⟩ := isLureLipschitzAssump2_iff.mp hA2
   refine exists_isNonautDiffInclusionSolFrom_of_linear_growth
     (F := lureConstGainObserverField A B C F P L K 𝓕 f₁ β u y) (t₀ := t₀) ?_ ?_ ?_ ?_ xTilde₀
   · intro t _ xTilde
@@ -549,10 +552,11 @@ theorem not_converges_printedPlusBetaObserver :
         exact (mul_le_mul_of_nonneg_left hu₁_le (abs_nonneg (x₂ i))).trans_eq (mul_one _))
     change 0 ≤ (u₁ i - u₂ i) * (x₁ i - x₂ i)
     nlinarith
-  have hA2 : IsLureLipschitzAssump2 f₁ f₂ (1 / 2) 1 :=
+  have hA2 : IsLureLipschitzAssump2 f₁ f₂ (1 / 2) 1 := isLureLipschitzAssump2_iff.mpr
     ⟨by norm_num, zero_lt_one, fun x₁ x₂ _ ↦ by simp [f₁],
       fun x₁ x₂ _ ↦ by simp [f₂]⟩
-  have hA3 : IsLureUncertaintyAssump3 θ 1 := ⟨zero_lt_one, fun _ _ _ ↦ by simp [θ]⟩
+  have hA3 : IsLureUncertaintyAssump3 θ 1 :=
+    isLureUncertaintyAssump3_iff.mpr ⟨zero_lt_one, fun _ _ _ ↦ by simp [θ]⟩
   have hh_bdd : (0 : ℝ) < 1 ∧ ∀ z w, ‖euclideanCLM (h z w)‖ ≤ 1 :=
     ⟨zero_lt_one, fun _ _ ↦ by
       simp only [h, euclideanCLM_one]
@@ -576,6 +580,7 @@ theorem not_converges_printedPlusBetaObserver :
   have hrange : Set.range (euclideanCLM B) ⊆ Set.range (euclideanCLM (P⁻¹ * Fᵀ)) := by
     simp [B, P, F]
   have hx_sol : IsLurePlantSolFrom A B C 𝓕 f₁ f₂ u θ 0 x := by
+    rw [isLurePlantSolFrom_iff]
     refine ⟨continuousOn_const, fun T hT ↦ ⟨0, intervalIntegrable_const, fun t _ ↦ by simp [x],
       Eventually.of_forall fun t ↦ ?_⟩⟩
     rw [mem_lurePlantField_iff]
@@ -706,19 +711,19 @@ theorem constGainObserver_exp_bound {n m p r l : ℕ} [NeZero n]
           Real.sqrt (inner ℝ (euclideanCLM P (xTilde t₀ - x t₀)) (xTilde t₀ - x t₀) /
             hP.isHermitian.isSymm.minEigenvalue) := by
   intro hP
-  obtain ⟨hL₁_pos, _, hf₁_lip, _⟩ := hA2
-  obtain ⟨hL₃_pos, hθ_bdd⟩ := hA3
-  obtain ⟨hε, _, hLMI, hBTP, hPf2⟩ := hA4
+  obtain ⟨hL₁_pos, _, hf₁_lip, _⟩ := isLureLipschitzAssump2_iff.mp hA2
+  obtain ⟨hL₃_pos, hθ_bdd⟩ := isLureUncertaintyAssump3_iff.mp hA3
+  obtain ⟨hε, _, hLMI, hBTP, hPf2⟩ := isLureObserverLMIAssump4With_iff.mp hA4
   have hP_symm := hP.isHermitian.isSymm
   have hL₄_nn : 0 ≤ L₄ := hL₄.le
   refine sqrt_lyapunov_exp_bound hP hε (e := fun t ↦ xTilde t - x t) ?_ ?_
   · intro T hT
-    obtain ⟨vx, hvx, hrep_x, _⟩ := hx.2 T hT
-    obtain ⟨vxT, hvxT, hrep_xT, _⟩ := hxT.2 T hT
+    obtain ⟨vx, hvx, hrep_x, _⟩ := (isLurePlantSolFrom_iff.mp hx).2 T hT
+    obtain ⟨vxT, hvxT, hrep_xT, _⟩ := (isLureConstGainObserverSolFrom_iff.mp hxT).2 T hT
     exact (error_isAC_and_lyapunov_sub hP_symm hT.le hvx hrep_x hvxT hrep_xT).2.2.1
   · intro T hT
-    obtain ⟨vx, hvx, hrep_x, hae_x⟩ := hx.2 T hT
-    obtain ⟨vxT, hvxT, hrep_xT, hae_xT⟩ := hxT.2 T hT
+    obtain ⟨vx, hvx, hrep_x, hae_x⟩ := (isLurePlantSolFrom_iff.mp hx).2 T hT
+    obtain ⟨vxT, hvxT, hrep_xT, hae_xT⟩ := (isLureConstGainObserverSolFrom_iff.mp hxT).2 T hT
     obtain ⟨_, _, _, hderiv⟩ :=
       error_isAC_and_lyapunov_sub hP_symm hT.le hvx hrep_x hvxT hrep_xT
     filter_upwards [hae_x, hae_xT, hderiv] with t htx htxT hdt
@@ -892,9 +897,9 @@ theorem constGainObserver_output_error_finite_time_bound {n m p r l : ℕ} [NeZe
     ∃ tf ∈ Set.Icc t₁ (t₁ + 2 * Real.sqrt W₁ / κ),
       ∀ t ≥ tf, lureOutput F xTilde t - lureOutput F x t = 0 := by
   intro hP M_y hMy σ κ V₀ t₁ W₁
-  obtain ⟨hL₁_pos, _, hf₁_lip, _⟩ := hA2
-  obtain ⟨hL₃_pos, hθ_bdd⟩ := hA3
-  obtain ⟨hε, _, _, hBTP, hPf2⟩ := hA4
+  obtain ⟨hL₁_pos, _, hf₁_lip, _⟩ := isLureLipschitzAssump2_iff.mp hA2
+  obtain ⟨hL₃_pos, hθ_bdd⟩ := isLureUncertaintyAssump3_iff.mp hA3
+  obtain ⟨hε, _, _, hBTP, hPf2⟩ := isLureObserverLMIAssump4With_iff.mp hA4
   have hP_symm := hP.isHermitian.isSymm
   have hMy_symm := hMy.isHermitian.isSymm
   have hMy_min_pos : 0 < hMy_symm.minEigenvalue := hMy.isSymm_minEigenvalue_pos
@@ -919,7 +924,7 @@ theorem constGainObserver_output_error_finite_time_bound {n m p r l : ℕ} [NeZe
       ∀ᵐ t ∂(volume.restrict (Set.Icc t₁ T)), deriv W t ≤ -κ * Real.sqrt (W t) := by
     intro T hT
     have ht₀T : t₀ < T := ht₁_ge.trans_lt hT
-    obtain ⟨vx, hvx, hrep_x, hae_x⟩ := hx.2 T ht₀T
+    obtain ⟨vx, hvx, hrep_x, hae_x⟩ := (isLurePlantSolFrom_iff.mp hx).2 T ht₀T
     obtain ⟨vxT, hvxT, hrep_xT, hae_xT⟩ := hxT.2 T ht₀T
     obtain ⟨hve, hrep_e, _, hderiv_e⟩ :=
       error_isAC_and_lyapunov_sub hP_symm ht₀T.le hvx hrep_x hvxT hrep_xT
@@ -1001,9 +1006,8 @@ theorem constGainObserver_output_error_finite_time_bound {n m p r l : ℕ} [NeZe
       have het : ‖xTilde t - x t‖ ≤
           Real.exp (-(ε * (t - t₀)) / (2 * hP_symm.maxEigenvalue)) *
             Real.sqrt (V₀ / hP_symm.minEigenvalue) := by
-        have hA2_loc : IsLureLipschitzAssump2 f₁ f₂ L₁ L₂ := ⟨hL₁_pos, ‹_›, hf₁_lip, ‹_›⟩
-        exact constGainObserver_exp_bound hF1 hA2_loc ⟨hL₃_pos, hθ_bdd⟩ hL₄ hh_bdd
-          ⟨hε, hP, ‹_›, hBTP, hPf2⟩ hβ hx hxT t (ht₁_ge.trans htmem.1)
+        exact constGainObserver_exp_bound hF1 hA2 hA3 hL₄ hh_bdd
+          hA4 hβ hx hxT t (ht₁_ge.trans htmem.1)
       have hcoeff : ‖euclideanCLM (M_y * F)‖ * (‖euclideanCLM (A - L * F)‖ + L₁) *
           Real.sqrt (V₀ / hP_symm.minEigenvalue) *
           Real.exp (-(ε * (t - t₀)) / (2 * hP_symm.maxEigenvalue)) ≤ σ / 2 := by
@@ -1356,9 +1360,10 @@ theorem exists_constGainObserver_finite_time_witness :
   have hF_bdd : ∀ z, ∀ w ∈ 𝓕 z, ‖w‖ ≤ 1 := fun z w hw ↦ by
     rw [EuclideanSpace.norm_eq, Fin.sum_univ_one, Real.sqrt_sq (norm_nonneg _), Real.norm_eq_abs]
     exact (mem_setValuedSgn_iff.mp (hw 0)).1
-  have hA2 : IsLureLipschitzAssump2 f₁ f₂ 1 1 :=
+  have hA2 : IsLureLipschitzAssump2 f₁ f₂ 1 1 := isLureLipschitzAssump2_iff.mpr
     ⟨zero_lt_one, zero_lt_one, fun _ _ _ ↦ by simp [f₁], fun _ _ _ ↦ by simp [f₂]⟩
-  have hA3 : IsLureUncertaintyAssump3 θ 1 := ⟨zero_lt_one, fun _ _ _ ↦ by simp [θ]⟩
+  have hA3 : IsLureUncertaintyAssump3 θ 1 :=
+    isLureUncertaintyAssump3_iff.mpr ⟨zero_lt_one, fun _ _ _ ↦ by simp [θ]⟩
   have hh_bdd : (0 : ℝ) < 1 ∧ ∀ z w, ‖euclideanCLM (h z w)‖ ≤ 1 :=
     ⟨zero_lt_one, fun _ _ ↦ by
       simp only [h, euclideanCLM_one]
@@ -1376,12 +1381,12 @@ theorem exists_constGainObserver_finite_time_witness :
   have hf2P : ∀ z w, (f₂ z w)ᵀ * P = h z w * F := fun _ _ ↦ by
     ext i j; fin_cases i; fin_cases j <;> simp [f₂, P, h, F]
   have hA4 : IsLureObserverLMIAssump4With A B C F f₂ 1 1 P L K h :=
-    ⟨zero_lt_one, Matrix.PosDef.one, hLMI, hBTP, hf2P⟩
+    isLureObserverLMIAssump4With_iff.mpr ⟨zero_lt_one, Matrix.PosDef.one, hLMI, hBTP, hf2P⟩
   obtain ⟨x, hx0, hx⟩ := exists_isLurePlantSolFrom_of_bdd hA1 ⟨1, zero_le_one, hF_bdd⟩
     continuous_fst continuous_const hA2 hA3 continuous_const continuousOn_const x₀
   have hy_cont : ContinuousOn (lureOutput F x) (Set.Ici 0) :=
-    ((euclideanCLM F).continuous.comp_continuousOn hx.1).congr
-      fun t _ ↦ (lureOutput_apply F x t).symm
+    ((euclideanCLM F).continuous.comp_continuousOn (isLurePlantSolFrom_iff.mp hx).1).congr
+      fun t _ ↦ lureOutput_apply F x t
   obtain ⟨xTilde, hxT0, hxT⟩ := exists_isLureConstGainObserverSolFrom hA1
     ⟨1, zero_le_one, 0, le_rfl, fun z w hw ↦ by simpa using hF_bdd z w hw⟩
     continuous_fst hA2 continuousOn_const hy_cont xTilde₀

@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -22,11 +22,11 @@ import Papers.arxiv_2303_06265.BodyApprox
 import Papers.arxiv_2303_06265.ConvexEnvelopeReg
 
 /-!
-# Global $C^{1,1}_{\mathrm{loc}}$ Approximation of Coercive Convex Functions (`arXiv:2303.06265v1`)
+# Global $C^{1,1}_{\mathrm{loc}}$ Approximation of Coercive Convex Functions (`arXiv:2303.06265v2`)
 
 This module formalizes the first part of Section 7 of Daniel Azagra, Anthony Cappello, and
 Piotr Hajłasz, *A geometric approach to second-order differentiability of convex functions*
-(`arXiv:2303.06265v1`):
+(`arXiv:2303.06265v2`):
 
 - **Coercive global approximation**
   (`Papers.arxiv_2303_06265.exists_convex_isC11LocOn_univ_ge_and_volume_lt_of_coercive`):
@@ -56,7 +56,7 @@ $|\{f \ne g\}| \le \varepsilon / 2 < \varepsilon$ directly.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`):
+Corresponds to `main.tex` (`arXiv:2303.06265v2`):
 - Theorem `\label{global theorem for coercive}` (Section 7, lines 835–838; proof lines 857–934):
   `Papers.arxiv_2303_06265.exists_convex_isC11LocOn_univ_ge_and_volume_lt_of_coercive`.
 - Theorem `\label{global theorem}` (Section 1, lines 248–259; proof Section 7, lines 833–838):

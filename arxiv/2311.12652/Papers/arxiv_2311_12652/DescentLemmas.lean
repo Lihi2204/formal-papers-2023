@@ -15,14 +15,14 @@ public import Papers.arxiv_2311_12652.StochasticProcess
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Appendix G Function-Value Descent, Client-Drift, and Embedding-Tracking Lemmas
+# Appendix F Function-Value Descent, Client-Drift, and Embedding-Tracking Lemmas
 
-Proves all intermediate pointwise and measure-theoretic bounds of Appendix G (Lemmas G.3, G.4, and
-G.5) on `(FedDROHistSpace, fedDROHistMeasure)` for Algorithm 2 (`FedDRO`, arXiv:2311.12652v1) under
+Proves all intermediate pointwise and measure-theoretic bounds of Appendix F (Lemmas F.2, F.3, and
+F.4) on `(FedDROHistSpace, fedDROHistMeasure)` for Algorithm 2 (`FedDRO`, arXiv:2311.12652v1) under
 standard Lean axioms, in both verbatim/repaired and tightened Cauchy-Schwarz variants.
 -/
 
-@[expose] public section
+public section
 open MeasureTheory
 open scoped BigOperators Gradient InnerProductSpace
 namespace Papers.arxiv_2311_12652
@@ -105,7 +105,7 @@ private lemma norm_sub_clientAverage_sq_le_of_lip_hetero {E : Type*} [NormedAddC
     (norm_clientAverage_sq_le _).trans
       ((mul_le_mul_of_nonneg_left hb2 (inv_nonneg.mpr (Nat.cast_nonneg K))).trans_eq (by ring))
   linarith [hhet k (clientAverage x)]
-/-- Pointwise bound on Term III ($\|\bar{y} - g(\bar{x})\|^2$) in Lemma G.3. -/
+/-- Pointwise bound on Term III ($\|\bar{y} - g(\bar{x})\|^2$) in Lemma F.2. -/
 theorem termIII_pointwise_bound (g : Fin K → ℝ^d → ℝ^d_g) {B_g : ℝ}
     (hg : ∀ k : Fin K, IsLipschitzFun (g k) B_g) (x : Fin K → ℝ^d) (barY : ℝ^d_g) :
     ‖barY - globalInnerObj g (clientAverage x)‖ ^ 2 ≤
@@ -181,7 +181,7 @@ private lemma termI_pointwise_bound_aux (hK : 0 < K) {c₁ c₂ c₃ : ℝ}
     (Finset.sum_le_sum fun k _ ↦ hterm k) (inv_nonneg.mpr hKpos.le)).trans_eq ?_)
   dsimp only [xb, gxb]; rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; field_simp [hKpos.ne']
-/-- Pointwise bound on Term I in Lemma G.3 with standard $(2, 4, 4)$ weights. -/
+/-- Pointwise bound on Term I in Lemma F.2 with standard $(2, 4, 4)$ weights. -/
 theorem termI_pointwise_bound (hK : 0 < K) (hLip : LipAssump h f g L_f L_h L_g B_f B_g)
     (x : Fin K → ℝ^d) (barY : ℝ^d_g) :
     ‖gradient (fedCompositeObj h f g) (clientAverage x) -
@@ -219,7 +219,7 @@ theorem termX_pointwise_bound (hg : ∀ k : Fin K, IsLipschitzSmoothVec (g k) L_
   norm_sub_clientAverage_sq_le_of_lip_hetero (fun m ↦ adjointJacobian (g m)) (fun m ↦ (hg m).2.2)
     (fun m y ↦ by
       rw [← adjointJacobian_globalInnerObj g y (fun j ↦ (hg j).1 y)]; exact hHet.hetero_g m y) x k
-/-- Pointwise bound on Term XII in Lemma G.5. -/
+/-- Pointwise bound on Term XII in Lemma F.4. -/
 theorem termXII_pointwise_bound (hLip : LipAssump h f g L_f L_h L_g B_f B_g)
     (hHet : BoundedHeteroAssump h g Δ_h Δ_g) (x : Fin K → ℝ^d) (barY : ℝ^d_g) (k : Fin K) :
     ‖expectedLocalGrad (h k) f (g k) (x k) barY -
@@ -312,7 +312,7 @@ theorem sub_div_mul_le_pred {I : ℕ} (hI : 0 < I) (t : ℕ) :
     Nat.cast_le.mpr (by have := Nat.mod_lt t hI; omega)
   rwa [Nat.cast_sub hI, Nat.cast_one] at hcast
 
-/-! ## Section 2: Measure-Theoretic Bounds on `fedDROHistMeasure` (Lemmas G.3, G.4, G.5) -/
+/-! ## Section 2: Measure-Theoretic Bounds on `fedDROHistMeasure` (Lemmas F.2, F.3, F.4) -/
 
 section FedDROProcess
 variable {K d d_g b_h b_g : ℕ} {Ω_h : Type u₁} {Ω_g : Type u₂} {f : ℝ^d_g → ℝ}
@@ -547,7 +547,7 @@ private lemma descent_phi_aux (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) {c�
     (mul_le_mul_of_nonneg_left (hStochSq.trans (add_le_add_right
       (mul_le_mul_of_nonneg_left hII zero_le_two) _))
       (by positivity : 0 ≤ (η t) ^ 2 * LΦ_ / 2)))).trans_eq (by ring)
-/-- Repaired one-step function-value descent bound (Lemma G.3) for general $B_g > 0$. -/
+/-- Repaired one-step function-value descent bound (Lemma F.2) for general $B_g > 0$. -/
 theorem descent_phi_repaired (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) (t : ℕ)
     (hη : 0 ≤ η t) : ΦDiff_ t ≤
       -(η t / 2) * (GPhi_ t) - (η t / 2 - (η t) ^ 2 * LΦ_) * (CAvg_ t) +
@@ -555,7 +555,7 @@ theorem descent_phi_repaired (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) (t :
       4 * B_g ^ 2 * L_f ^ 2 * η t * (YErr_ t) + (pSh_ t) + (pSg_ t) :=
   (descent_phi_aux hSLip hVar hK hb_h hb_g (c₁ := 2) (c₂ := 4)
     (termI_pointwise_bound hK (hSLip.toLipAssump hVar)) t hη).trans_eq (by ring)
-/-- Verbatim Lemma G.3 bound with coefficient $4 B_g^4 L_f^2 \eta^t$ whenever $1 \le B_g$. -/
+/-- Verbatim Lemma F.2 bound with coefficient $4 B_g^4 L_f^2 \eta^t$ whenever $1 \le B_g$. -/
 theorem descent_phi_of_one_le_bg (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) (hBg1 : 1 ≤ B_g)
     (t : ℕ) (hη : 0 ≤ η t) : ΦDiff_ t ≤
       -(η t / 2) * (GPhi_ t) - (η t / 2 - (η t) ^ 2 * LΦ_) * (CAvg_ t) +
@@ -657,7 +657,7 @@ theorem sum_termVI_bound_tight (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) (�
     (by have : 0 ≤ Var1_ := by positivity
         linarith)
     (by nlinarith [sq_nonneg Δ_h, mul_nonneg (sq_nonneg B_f) (sq_nonneg Δ_g)])
-/-- Client-averaged Term VI bound matching Appendix G Lemma G.4. -/
+/-- Client-averaged Term VI bound matching Appendix F Lemma F.3. -/
 theorem sum_termVI_bound (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) (ℓ : ℕ) :
     (K : ℝ)⁻¹ * ∑ k : Fin K,
       (∫ ω', ‖gS_ ℓ ω' k - clientAverage (gS_ ℓ ω')‖ ^ 2 ∂(μH_ (ℓ + 1))) ≤
@@ -734,7 +734,7 @@ theorem client_drift_bound_tight (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) 
       (18 * L_h ^ 2 + 18 * B_f ^ 2 * L_g ^ 2) * ((η ℓ) ^ 2 * (D_ ℓ)) +
         ((3 / 2) * Var1_) * (η ℓ) ^ 2 + ((9 / 2) * Het1_) * (η ℓ) ^ 2),
     Finset.sum_add_distrib, ← Finset.mul_sum]; ring
-/-- Verbatim Appendix G client-drift bound (Lemma G.4) on `fedDROHistMeasure`. -/
+/-- Verbatim Appendix F client-drift bound (Lemma F.3) on `fedDROHistMeasure`. -/
 theorem client_drift_bound (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) (hI : 0 < I)
     (t : ℕ) : D_ t ≤
       ((I : ℝ) - 1) * (24 * L_h ^ 2 + 24 * B_f ^ 2 * L_g ^ 2) * ∑ ℓ ∈ Ico_ t, (η ℓ) ^ 2 * (D_ ℓ) +
@@ -757,7 +757,7 @@ theorem client_drift_bound (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) (hI : 
         (4 * σ_h ^ 2 / (b_h : ℝ) + 4 * B_f ^ 2 * σ_g ^ 2 / (b_g : ℝ)) * (η ℓ) ^ 2 +
         (12 * Δ_h ^ 2 + 12 * B_f ^ 2 * Δ_g ^ 2) * (η ℓ) ^ 2),
     Finset.sum_add_distrib, ← Finset.mul_sum]; ring
-/-- Single-client Term XI bound matching Appendix G Lemma G.5. -/
+/-- Single-client Term XI bound matching Appendix F Lemma F.4. -/
 theorem termXI_bound (hb_h : 0 < b_h) (hb_g : 0 < b_g) (t : ℕ) (k : Fin K) :
     (∫ ω', ‖gS_ t ω' k‖ ^ 2 ∂(μH_ (t + 1))) ≤ 4 * (CAvg_ t) +
       (24 * L_h ^ 2 + 24 * B_f ^ 2 * L_g ^ 2) * (∫ ω, ‖X_ t ω k - bX_ t ω‖ ^ 2 ∂(μH_ t)) +
@@ -873,14 +873,14 @@ theorem descent_y_repaired_tight (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) 
       (if (t + 1) % I = 0 then 2 * (cβ_ t) * B_g ^ 2 / Kbg2_ * (DSum_ t) else 0) +
       (ySh_ t) + (ySg_ t) + (yDh_ t) + (yDg_ t) :=
   descent_y_aux hSLip hVar hHet hK hb_h hb_g le_rfl t
-/-- Sharp repaired Lemma G.5 bound valid for all iterations $t \in \mathbb{N}$. -/
+/-- Sharp repaired Lemma F.4 bound valid for all iterations $t \in \mathbb{N}$. -/
 theorem descent_y_repaired (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) (t : ℕ) :
     YErr_ (t + 1) ≤ (cβ_ t) * (YErr_ t) + (yCAvg_ t) +
       (η t) ^ 2 * (cβ_ t) * B_g ^ 2 * (96 * L_h ^ 2 + 96 * B_f ^ 2 * L_g ^ 2) / Kbg2_ * (DSum_ t) +
       (if (t + 1) % I = 0 then 2 * (cβ_ t) * B_g ^ 2 / Kbg2_ * (DSum_ t) else 0) +
       (ySh_ t) + (ySg_ t) + (yDh_ t) + (yDg_ t) :=
   descent_y_aux hSLip hVar hHet hK hb_h hb_g (by norm_num) t
-/-- Verbatim Appendix G Lemma G.5 bound on non-synchronization steps $(t + 1) \bmod I \ne 0$. -/
+/-- Verbatim Appendix F Lemma F.4 bound on non-synchronization steps $(t + 1) \bmod I \ne 0$. -/
 theorem descent_y_of_not_sync (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g) (t : ℕ)
     (hns : (t + 1) % I ≠ 0) :
     YErr_ (t + 1) ≤ (cβ_ t) * (YErr_ t) + (yCAvg_ t) +

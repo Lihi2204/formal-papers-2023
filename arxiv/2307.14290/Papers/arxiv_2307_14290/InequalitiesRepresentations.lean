@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Capaldo, Antonio Di Crescenzo,
    Alessandra Meoli, "Cumulative Information Generating Function and Generalized Gini
-   Functions", arXiv:2307.14290 (v1), https://arxiv.org/abs/2307.14290v1. Original paper copyright
+   Functions", arXiv:2307.14290 (v2), https://arxiv.org/abs/2307.14290v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Beta.Basic
 # Hölder Bounds, Beta Representations, and Equilibrium Expansions for the CIGF
 
 Formalizes the remainder of Section 3 of
-`paper_arXiv.tex` (`arXiv:2307.14290v1`), covering Propositions
+`paper_arXiv.tex` (`arXiv:2307.14290v2`), covering Propositions
 3.4–3.6 under standard Lean axioms:
 
 - **Hölder bound and symmetric two-point equality** (Proposition 3.4, and equality remark):

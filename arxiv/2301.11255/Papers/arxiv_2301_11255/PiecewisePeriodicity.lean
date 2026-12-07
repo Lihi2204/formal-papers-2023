@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -28,10 +28,10 @@ import Mathlib.Topology.Order.Bornology
 /-!
 # Lifting Piecewise $(d - 1)$-Periodic Joint Co-Tiles to $d$-Periodicity
 
-Formalizes Section 6 (Lemma 6.2 and Theorem 1.3), Corollaries 1.9 and 1.12, and Section 8.1
+Formalizes Section 6 (Lemma 6.2 and Theorem 1.3), Corollaries 1.7 and 1.10, and Section 8.1
 (Proposition 8.1 and the integer-valued co-tile example $F = \{0, 1, 3, 4, 6, 7\} \Subset
 \mathbb{Z}$) of Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon, *Periodicity of joint
-co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis 2024:13) under standard Lean
+co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis 2024:13) under standard Lean
 axioms.
 
 ## Main declarations
@@ -43,18 +43,18 @@ axioms.
   `from_piecewise_periodic_intCoTile_to_periodic_fg`,
   `from_piecewise_periodic_intCoTile_to_periodic`, `sec81ExampleTile`, `sec81IntCoTile`,
   `not_tiles_sec81ExampleTile`, `isIntCoTile_sec81ExampleTile`.
-- **Corollaries 1.9 & 1.12**: `property_star_admits_periodic_jointCoTile`,
+- **Corollaries 1.7 & 1.10**: `property_star_admits_periodic_jointCoTile`,
   `tilesPeriodically_iff_exists_property_star`,
   `tilesPeriodically_z3_iff_exists_property_star`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- Section 1 (`\label{thm:from_weakly_periodic_to_periodic}`, lines 261–348);
-- Section 6 (`\label{lem:(d-1)_to_d_periodic_functions}`, proof of
-  `\label{thm:from_weakly_periodic_to_periodic}`, lines 1147–1185);
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- Section 1 (Theorem 1.3, `main.tex:261-274`; Corollary 1.7, `main.tex:319-321`;
+  Corollary 1.10, `main.tex:344-347`);
+- Section 6 (Lemma 6.2, `main.tex:1150-1158`, and proof of Theorem 1.3, `main.tex:1164-1184`);
 - Section 8.1 (Proposition 8.1 and $F = \{0, 1, 3, 4, 6, 7\} \Subset \mathbb{Z}$,
-  lines 1321–1346).
+  `main.tex:1321-1346`).
 
 ## Formalization Notes
 

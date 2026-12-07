@@ -26,14 +26,14 @@ import TauCeti.Analysis.Complex.Conformal.SchwarzPick.Basic
 /-!
 # Non-Abelian Centralizers and Strict `S`-Map Inclusion (`arXiv:2311.04134`, §8)
 
-Formalization of Section 8 (`main.tex`, `arXiv:2311.04134v2`,
+Formalization of Section 8 (`main.tex`, `arXiv:2311.04134v3`,
 lines 1663–1710): Examples `\label{EX_Z-non-abelian}`, and
 `\label{EX_A-neq-Astar}`, plus Remarks `\label{RM_examples-not-iso}` and
 `\label{RM_PHS-commute-with-PHS}`. All proofs use standard Lean axioms only.
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2311.04134v2`, line 1695), the tangent
+In `main.tex` (`arXiv:2311.04134v3`, line 1695), the tangent
 identity for `h_*(w) = 2 log(cos(π w))` is written as `tan(Im h_*(a + i t)) = -tan(π a) tanh(π t)`,
 omitting the factor `1 / 2` inside the tangent. We prove a counterexample
 (`ex_A_neq_Astar_q_formula_counterexample`) and the sharp repaired identities

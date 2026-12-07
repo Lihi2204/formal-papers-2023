@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,11 +33,11 @@ measures (`grandCanonicalSingle`, `grandCanonicalFin`, `grandCanonicalInf`), ext
 real grand canonical free energy (`grandCanonicalFreeEnergy`, `grandCanonicalFreeEnergyPair`),
 and the exact Laplace integral and log-limit of the microcanonical partition function
 (`laplaceMicroPartitionFn`, `lintegral_laplaceMicroPartitionFn_of_notMem_domainA`,
-`tendsto_log_laplaceMicroPartitionFn`) for `arXiv:2310.02899v1`.
+`tendsto_log_laplaceMicroPartitionFn`) for `arXiv:2310.02899v2`.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - `sec:Heuristics` (`main.tex:170-215`): `grandCanonicalZ`, `grandCanonicalSingle`,
   `grandCanonicalFin`, `grandCanonicalInf`, `integral_id_grandCanonicalSingle`,

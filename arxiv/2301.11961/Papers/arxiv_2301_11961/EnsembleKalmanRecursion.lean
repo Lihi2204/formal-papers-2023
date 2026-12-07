@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuming Chen, Daniel Sanz-Alonso, Rebecca
-   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961,
+   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961v1,
    https://arxiv.org/abs/2301.11961, DOI: https://doi.org/10.1088/1361-6420/acff14. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ possibly rank-deficient forecast observation covariances ($N - 1 < d_y$), end-to
 Sherman–Morrison–Woodbury particle trajectory and log-likelihood equivalence, and Truncated
 Backpropagation Through Time (TBPTT) multi-subwindow log-likelihood decomposition from Chen,
 Sanz-Alonso, and Willett, *Reduced-Order Autodifferentiable Ensemble Kalman Filters*
-(`arXiv:2301.11961`).
+(`arXiv:2301.11961v1`).
 
 ## Main declarations
 
@@ -59,8 +59,8 @@ Sanz-Alonso, and Willett, *Reduced-Order Autodifferentiable Ensemble Kalman Filt
 
 ## Source correspondence
 
-Labels refer to `ROAD-EnKF.tex`:
-- `\label{ssec:enkf_loglike}`, `\label{eq:EnKF_like_alg}`:
+Corresponds to `ROAD-EnKF.tex`:
+- Subsection 3.2, Algorithm 1 (line 336):
   `enkfForecastStep`, `enkfObsEnsemble`, `enkfForecastMean`, `enkfForecastMean_eq_smul_sum`,
   `enkfForecastObsMean`, `enkfForecastObsMean_eq_smul_sum`, `enkfAnalysisStep`,
   `enkfAnalysisStep_eq_add_toEuclideanLin`, `enkfLogLikelihoodStep`,
@@ -68,7 +68,7 @@ Labels refer to `ROAD-EnKF.tex`:
   `exp_enkfLogLikelihoodStep_eq_gaussian_conv`, `enkfParticles`, `enkfForecastParticles`,
   `enkfParticles_eq_analysis_of_pos`, `enkfLogLikelihood`, `batchEnKFLogLikelihood`,
   `card_mul_batchEnKFLogLikelihood`, `batchEnKFLogLikelihood_eq_of_const`.
-- `\label{ssec:computational_efficiency}`, `\label{eq:solve_system}` (and TBPTT, line 416):
+- Subsection 4.2, Eq. (4.5) (and TBPTT, line 416):
   `enkfWoodburyAnalysisStep`, `enkfWoodburyLogLikelihoodStep`, `enkfWoodburyParticles`,
   `enkfWoodburyForecastParticles`, `enkfWoodburyLogLikelihood`,
   `enkfWoodburyAnalysisStep_eq_enkfAnalysisStep`,
@@ -84,7 +84,7 @@ Labels refer to `ROAD-EnKF.tex`:
 
 None.
 -/
-@[expose] public section
+public section
 
 open Matrix MeasureTheory TauCeti.Probability
 open scoped Matrix ProbabilityTheory
@@ -106,11 +106,11 @@ def enkfForecastStep (G : EuclideanSpace ℝ dz → EuclideanSpace ℝ dz)
 
 lemma enkfForecastStep_def (G : EuclideanSpace ℝ dz → EuclideanSpace ℝ dz)
     (zPrev ζ : Fin N → EuclideanSpace ℝ dz) :
-    enkfForecastStep G zPrev ζ = fun n ↦ G (zPrev n) + ζ n := rfl
+    enkfForecastStep G zPrev ζ = fun n ↦ G (zPrev n) + ζ n := by rfl
 
 @[simp, grind =] lemma enkfForecastStep_apply (G : EuclideanSpace ℝ dz → EuclideanSpace ℝ dz)
     (zPrev ζ : Fin N → EuclideanSpace ℝ dz) (n : Fin N) :
-    enkfForecastStep G zPrev ζ n = G (zPrev n) + ζ n := rfl
+    enkfForecastStep G zPrev ζ n = G (zPrev n) + ζ n := by rfl
 
 /-- Coordinate forecast observation ensemble $y_t^{f,n} = \mathcal{H}(z_t^{f,n})$ associated to a
 latent forecast ensemble `zf` and observation operator `obsOp`. -/
@@ -120,11 +120,11 @@ def enkfObsEnsemble (obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy)
 
 lemma enkfObsEnsemble_def (obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy)
     (zf : Fin N → EuclideanSpace ℝ dz) :
-    enkfObsEnsemble obsOp zf = fun n ↦ (obsOp (zf n)).ofLp := rfl
+    enkfObsEnsemble obsOp zf = fun n ↦ (obsOp (zf n)).ofLp := by rfl
 
 @[simp, grind =] lemma enkfObsEnsemble_apply (obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy)
     (zf : Fin N → EuclideanSpace ℝ dz) (n : Fin N) :
-    enkfObsEnsemble obsOp zf n = (obsOp (zf n)).ofLp := rfl
+    enkfObsEnsemble obsOp zf n = (obsOp (zf n)).ofLp := by rfl
 
 /-- Empirical forecast latent state mean $\widehat{m}_t = \frac{1}{N} \sum_{n=1}^N \widehat{z}_t^n$
 in `EuclideanSpace ℝ dz`. -/
@@ -132,10 +132,10 @@ noncomputable def enkfForecastMean (zf : Fin N → EuclideanSpace ℝ dz) : Eucl
   WithLp.toLp 2 (ensembleMean fun n ↦ (zf n).ofLp)
 
 lemma enkfForecastMean_def (zf : Fin N → EuclideanSpace ℝ dz) :
-    enkfForecastMean zf = WithLp.toLp 2 (ensembleMean fun n ↦ (zf n).ofLp) := rfl
+    enkfForecastMean zf = WithLp.toLp 2 (ensembleMean fun n ↦ (zf n).ofLp) := by rfl
 
 @[simp, grind =] lemma enkfForecastMean_ofLp (zf : Fin N → EuclideanSpace ℝ dz) :
-    (enkfForecastMean zf).ofLp = ensembleMean fun n ↦ (zf n).ofLp := rfl
+    (enkfForecastMean zf).ofLp = ensembleMean fun n ↦ (zf n).ofLp := by rfl
 
 /-- Vector-sum representation $\widehat{m}_t = N^{-1} \sum_{n=1}^N \widehat{z}_t^n$ of
 `enkfForecastMean`. -/
@@ -152,11 +152,11 @@ noncomputable def enkfForecastObsMean (obsOp : EuclideanSpace ℝ dz → Euclide
 
 lemma enkfForecastObsMean_def (obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy)
     (zf : Fin N → EuclideanSpace ℝ dz) :
-    enkfForecastObsMean obsOp zf = WithLp.toLp 2 (ensembleMean (enkfObsEnsemble obsOp zf)) := rfl
+    enkfForecastObsMean obsOp zf = WithLp.toLp 2 (ensembleMean (enkfObsEnsemble obsOp zf)) := by rfl
 
 @[simp, grind =] lemma enkfForecastObsMean_ofLp (obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy)
     (zf : Fin N → EuclideanSpace ℝ dz) :
-    (enkfForecastObsMean obsOp zf).ofLp = ensembleMean (enkfObsEnsemble obsOp zf) := rfl
+    (enkfForecastObsMean obsOp zf).ofLp = ensembleMean (enkfObsEnsemble obsOp zf) := by rfl
 
 /-- Vector-sum representation
 $\widehat{\mathcal{H}}_t = N^{-1} \sum_{n=1}^N \mathcal{H}(\widehat{z}_t^n)$ of
@@ -182,13 +182,13 @@ lemma enkfAnalysisStep_def (R : Matrix dy dy ℝ) (y : EuclideanSpace ℝ dy)
     (zf : Fin N → EuclideanSpace ℝ dz) (η : Fin N → EuclideanSpace ℝ dy) (n : Fin N) :
     enkfAnalysisStep obsOp R y zf η n =
       WithLp.toLp 2 (enkfAnalysisParticle (fun m ↦ (zf m).ofLp) (enkfObsEnsemble obsOp zf) R
-        y.ofLp (η n).ofLp n) := rfl
+        y.ofLp (η n).ofLp n) := by rfl
 
 @[simp, grind =] lemma enkfAnalysisStep_ofLp (R : Matrix dy dy ℝ) (y : EuclideanSpace ℝ dy)
     (zf : Fin N → EuclideanSpace ℝ dz) (η : Fin N → EuclideanSpace ℝ dy) (n : Fin N) :
     (enkfAnalysisStep obsOp R y zf η n).ofLp =
       enkfAnalysisParticle (fun m ↦ (zf m).ofLp) (enkfObsEnsemble obsOp zf) R
-        y.ofLp (η n).ofLp n := rfl
+        y.ofLp (η n).ofLp n := by rfl
 
 /-- Euclidean linear-operator representation of `enkfAnalysisStep`:
 $z_t^n = \widehat{z}_t^n + \widehat{\mathcal{K}}_t (y_t + \eta_t^n - \mathcal{H}(\widehat{z}_t^n))$.
@@ -219,7 +219,7 @@ lemma enkfLogLikelihoodStep_def (R : Matrix dy dy ℝ) (y : EuclideanSpace ℝ d
     (zf : Fin N → EuclideanSpace ℝ dz) :
     enkfLogLikelihoodStep obsOp R y zf =
       gaussianInnovLogLikelihoodStep (enkfInnovationCov (enkfObsEnsemble obsOp zf) R)
-        (y.ofLp - ensembleMean (enkfObsEnsemble obsOp zf)) := rfl
+        (y.ofLp - ensembleMean (enkfObsEnsemble obsOp zf)) := by rfl
 
 /-- For $N \ge 2$ and $R \succ 0$, `enkfLogLikelihoodStep obsOp R y zf` equals the exact Gaussian
 log-density $\log \mathcal{N}(y; \widehat{\mathcal{H}}, \widehat{C}_{yy} + R)$. -/
@@ -283,12 +283,12 @@ noncomputable def enkfParticles : ℕ → Fin N → EuclideanSpace ℝ dz
     enkfAnalysisStep (M.combinedObsOp (t + 1)) (M.R (t + 1)) (y (t + 1))
       (enkfForecastStep M.G (enkfParticles t) (ζ (t + 1))) (η (t + 1))
 
-@[simp, grind =] lemma enkfParticles_zero : enkfParticles M y z₀ ζ η 0 = z₀ := rfl
+@[simp, grind =] lemma enkfParticles_zero : enkfParticles M y z₀ ζ η 0 = z₀ := by rfl
 
 @[simp, grind =] lemma enkfParticles_succ (t : ℕ) :
     enkfParticles M y z₀ ζ η (t + 1) =
       enkfAnalysisStep (M.combinedObsOp (t + 1)) (M.R (t + 1)) (y (t + 1))
-        (enkfForecastStep M.G (enkfParticles M y z₀ ζ η t) (ζ (t + 1))) (η (t + 1)) := rfl
+        (enkfForecastStep M.G (enkfParticles M y z₀ ζ η t) (ζ (t + 1))) (η (t + 1)) := by rfl
 
 /-- Forecast latent particle ensemble $\widehat{z}_t^{1:N} = G(z_{t-1}^{1:N}) + \zeta_t^{1:N}$ at
 assimilation step `t` (`1 ≤ t`). -/
@@ -297,11 +297,11 @@ noncomputable def enkfForecastParticles (t : ℕ) : Fin N → EuclideanSpace ℝ
 
 lemma enkfForecastParticles_def (t : ℕ) :
     enkfForecastParticles M y z₀ ζ η t =
-      enkfForecastStep M.G (enkfParticles M y z₀ ζ η (t - 1)) (ζ t) := rfl
+      enkfForecastStep M.G (enkfParticles M y z₀ ζ η (t - 1)) (ζ t) := by rfl
 
 @[simp, grind =] lemma enkfForecastParticles_succ (t : ℕ) :
     enkfForecastParticles M y z₀ ζ η (t + 1) =
-      enkfForecastStep M.G (enkfParticles M y z₀ ζ η t) (ζ (t + 1)) := rfl
+      enkfForecastStep M.G (enkfParticles M y z₀ ζ η t) (ζ (t + 1)) := by rfl
 
 /-- At every assimilation step `1 ≤ t`, `enkfParticles` is obtained by applying `enkfAnalysisStep`
 to `enkfForecastParticles`. -/
@@ -323,7 +323,7 @@ lemma enkfLogLikelihood_def (T : ℕ) :
     enkfLogLikelihood M y z₀ ζ η T =
       ∑ t ∈ Finset.Icc 1 T,
         enkfLogLikelihoodStep (M.combinedObsOp t) (M.R t) (y t)
-          (enkfForecastParticles M y z₀ ζ η t) := rfl
+          (enkfForecastParticles M y z₀ ζ η t) := by rfl
 
 @[simp, grind =] lemma enkfLogLikelihood_zero : enkfLogLikelihood M y z₀ ζ η 0 = 0 := by
   simp [enkfLogLikelihood_def]
@@ -352,7 +352,7 @@ lemma batchEnKFLogLikelihood_def {ι : Type*} (M : ReducedOrderSSM dz du dy) (IB
     (ζ : ι → ℕ → Fin N → EuclideanSpace ℝ dz) (η : ι → ℕ → Fin N → EuclideanSpace ℝ dy)
     (T : ℕ) :
     batchEnKFLogLikelihood M IB y z₀ ζ η T =
-      (IB.card : ℝ)⁻¹ * ∑ i ∈ IB, enkfLogLikelihood M (y i) (z₀ i) (ζ i) (η i) T := rfl
+      (IB.card : ℝ)⁻¹ * ∑ i ∈ IB, enkfLogLikelihood M (y i) (z₀ i) (ζ i) (η i) T := by rfl
 
 @[simp, grind =] lemma batchEnKFLogLikelihood_singleton {ι : Type*} (M : ReducedOrderSSM dz du dy)
     (i : ι) (y : ι → ℕ → EuclideanSpace ℝ dy) (z₀ : ι → Fin N → EuclideanSpace ℝ dz)
@@ -371,7 +371,7 @@ theorem card_mul_batchEnKFLogLikelihood {ι : Type*} (M : ReducedOrderSSM dz du 
     (IB.card : ℝ) * batchEnKFLogLikelihood M IB y z₀ ζ η T =
       ∑ i ∈ IB, enkfLogLikelihood M (y i) (z₀ i) (ζ i) (η i) T := by
   have hne : (IB.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hIB.card_pos.ne'
-  rw [batchEnKFLogLikelihood_def, mul_inv_cancel_left₀ hne]
+  rw [batchEnKFLogLikelihood_def M, mul_inv_cancel_left₀ hne]
 
 /-- When all instances in a nonempty batch `IB` share a common log-likelihood value `c`,
 `batchEnKFLogLikelihood` equals `c`. -/
@@ -382,7 +382,7 @@ theorem batchEnKFLogLikelihood_eq_of_const {ι : Type*} (M : ReducedOrderSSM dz 
     (hc : ∀ i ∈ IB, enkfLogLikelihood M (y i) (z₀ i) (ζ i) (η i) T = c) :
     batchEnKFLogLikelihood M IB y z₀ ζ η T = c := by
   have hne : (IB.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hIB.card_pos.ne'
-  rw [batchEnKFLogLikelihood_def, Finset.sum_congr rfl hc, Finset.sum_const, nsmul_eq_mul,
+  rw [batchEnKFLogLikelihood_def M, Finset.sum_congr rfl hc, Finset.sum_const, nsmul_eq_mul,
     inv_mul_cancel_left₀ hne]
 
 end EnKFSequentialRecursion
@@ -409,7 +409,7 @@ lemma enkfWoodburyAnalysisStep_def (obsOp : EuclideanSpace ℝ dz → EuclideanS
       let yf := enkfObsEnsemble obsOp zf
       let δ := y.ofLp + (η n).ofLp - yf n
       WithLp.toLp 2 (enkfLinearSystemParticle (fun m ↦ (zf m).ofLp) yf R δ
-        (enkfCapacitanceSol yf R δ) n) := rfl
+        (enkfCapacitanceSol yf R δ) n) := by rfl
 
 @[simp, grind =] lemma enkfWoodburyAnalysisStep_ofLp
     (obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy) (R : Matrix dy dy ℝ)
@@ -419,7 +419,7 @@ lemma enkfWoodburyAnalysisStep_def (obsOp : EuclideanSpace ℝ dz → EuclideanS
       enkfLinearSystemParticle (fun m ↦ (zf m).ofLp) (enkfObsEnsemble obsOp zf) R
         (y.ofLp + (η n).ofLp - enkfObsEnsemble obsOp zf n)
         (enkfCapacitanceSol (enkfObsEnsemble obsOp zf) R
-          (y.ofLp + (η n).ofLp - enkfObsEnsemble obsOp zf n)) n := rfl
+          (y.ofLp + (η n).ofLp - enkfObsEnsemble obsOp zf n)) n := by rfl
 
 /-- $O(N^3)$ Woodbury/Sylvester single-step EnKF log-likelihood increment evaluating the
 log-determinant and Mahalanobis quadratic form through the $N \times N$ capacitance matrix
@@ -442,7 +442,7 @@ lemma enkfWoodburyLogLikelihoodStep_def (obsOp : EuclideanSpace ℝ dz → Eucli
       let v := ((normalizedAnomalyMatrix yf)ᵀ * R⁻¹) *ᵥ δ;
       -(1 / 2 : ℝ) * ((Fintype.card dy : ℝ) * Real.log (2 * Real.pi) +
         Real.log (enkfEnsembleCapacitance yf R).det + Real.log R.det +
-        (dotProduct δ (R⁻¹ *ᵥ δ) - dotProduct v ((enkfEnsembleCapacitance yf R)⁻¹ *ᵥ v))) := rfl
+        (dotProduct δ (R⁻¹ *ᵥ δ) - dotProduct v ((enkfEnsembleCapacitance yf R)⁻¹ *ᵥ v))) := by rfl
 
 /-- Single-step particle update agreement between $O(N^3)$ `enkfWoodburyAnalysisStep` and direct
 $O(d_y^3)$ `enkfAnalysisStep` for $N \ge 2$ and $R \succ 0$. -/
@@ -487,12 +487,14 @@ noncomputable def enkfWoodburyParticles : ℕ → Fin N → EuclideanSpace ℝ d
     enkfWoodburyAnalysisStep (M.combinedObsOp (t + 1)) (M.R (t + 1)) (y (t + 1))
       (enkfForecastStep M.G (enkfWoodburyParticles t) (ζ (t + 1))) (η (t + 1))
 
-@[simp, grind =] lemma enkfWoodburyParticles_zero : enkfWoodburyParticles M y z₀ ζ η 0 = z₀ := rfl
+@[simp, grind =] lemma enkfWoodburyParticles_zero : enkfWoodburyParticles M y z₀ ζ η 0 = z₀ :=
+  by rfl
 
 @[simp, grind =] lemma enkfWoodburyParticles_succ (t : ℕ) :
     enkfWoodburyParticles M y z₀ ζ η (t + 1) =
       enkfWoodburyAnalysisStep (M.combinedObsOp (t + 1)) (M.R (t + 1)) (y (t + 1))
-        (enkfForecastStep M.G (enkfWoodburyParticles M y z₀ ζ η t) (ζ (t + 1))) (η (t + 1)) := rfl
+        (enkfForecastStep M.G (enkfWoodburyParticles M y z₀ ζ η t) (ζ (t + 1))) (η (t + 1)) :=
+  by rfl
 
 /-- Forecast latent particle ensemble along the $O(N^3)$ Woodbury EnKF recursion. -/
 noncomputable def enkfWoodburyForecastParticles (t : ℕ) : Fin N → EuclideanSpace ℝ dz :=
@@ -500,11 +502,11 @@ noncomputable def enkfWoodburyForecastParticles (t : ℕ) : Fin N → EuclideanS
 
 lemma enkfWoodburyForecastParticles_def (t : ℕ) :
     enkfWoodburyForecastParticles M y z₀ ζ η t =
-      enkfForecastStep M.G (enkfWoodburyParticles M y z₀ ζ η (t - 1)) (ζ t) := rfl
+      enkfForecastStep M.G (enkfWoodburyParticles M y z₀ ζ η (t - 1)) (ζ t) := by rfl
 
 @[simp, grind =] lemma enkfWoodburyForecastParticles_succ (t : ℕ) :
     enkfWoodburyForecastParticles M y z₀ ζ η (t + 1) =
-      enkfForecastStep M.G (enkfWoodburyParticles M y z₀ ζ η t) (ζ (t + 1)) := rfl
+      enkfForecastStep M.G (enkfWoodburyParticles M y z₀ ζ η t) (ζ (t + 1)) := by rfl
 
 /-- Sequential $T$-step $O(N^3)$ Woodbury EnKF log-likelihood estimator. -/
 noncomputable def enkfWoodburyLogLikelihood (T : ℕ) : ℝ :=
@@ -516,7 +518,7 @@ lemma enkfWoodburyLogLikelihood_def (T : ℕ) :
     enkfWoodburyLogLikelihood M y z₀ ζ η T =
       ∑ t ∈ Finset.Icc 1 T,
         enkfWoodburyLogLikelihoodStep (M.combinedObsOp t) (M.R t) (y t)
-          (enkfWoodburyForecastParticles M y z₀ ζ η t) := rfl
+          (enkfWoodburyForecastParticles M y z₀ ζ η t) := by rfl
 
 @[simp, grind =] lemma enkfWoodburyLogLikelihood_zero :
     enkfWoodburyLogLikelihood M y z₀ ζ η 0 = 0 := by simp [enkfWoodburyLogLikelihood_def]
@@ -541,7 +543,7 @@ lemma enkfSubwindowLogLikelihood_def (t₀ t₁ : ℕ) :
     enkfSubwindowLogLikelihood M y z₀ ζ η t₀ t₁ =
       ∑ t ∈ Finset.Ioc t₀ t₁,
         enkfLogLikelihoodStep (M.combinedObsOp t) (M.R t) (y t)
-          (enkfForecastParticles M y z₀ ζ η t) := rfl
+          (enkfForecastParticles M y z₀ ζ η t) := by rfl
 
 @[simp, grind =] lemma enkfSubwindowLogLikelihood_self (t : ℕ) :
     enkfSubwindowLogLikelihood M y z₀ ζ η t t = 0 := by simp [enkfSubwindowLogLikelihood_def]

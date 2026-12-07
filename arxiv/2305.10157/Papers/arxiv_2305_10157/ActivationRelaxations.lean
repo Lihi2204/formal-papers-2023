@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Eiras, Adel Bibi, Rudy Bunel,
    Krishnamurthy Dj Dvijotham, Philip Torr, M. Pawan Kumar, "Efficient Error Certification for
-   Physics-Informed Neural Networks", arXiv:2305.10157 (v1), https://arxiv.org/abs/2305.10157.
+   Physics-Informed Neural Networks", arXiv:2305.10157 (v2), https://arxiv.org/abs/2305.10157.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 Formalizes Appendix C (`\label{app:tanh_relaxations}`, `main.tex:1407-1546`, Tables 2 and 3,
 Figures 6 and 7) of *Efficient Error Certification for Physics-Informed Neural Networks*
-(`arXiv:2305.10157v1`) under standard Lean axioms:
+(`arXiv:2305.10157v2`) under standard Lean axioms:
 
 1. **Tangent-secant gap `τ` and factored affine lines (`main.tex:1412-1413`)**: `tangentSecantGap`,
    `tangentSecantGap_eq_zero_iff`, `factoredAffineFun`, factored `AffineFun`, `tangentLine`,
@@ -59,7 +59,7 @@ From `main.tex`:
 
 ## Source notes
 
-In `arXiv:2305.10157v1` (`main.tex:1426-1511`): Table 2 (`(R₁, R₃)`) and Table 3 (`(R₁, R₃)`,
+In `arXiv:2305.10157v2` (`main.tex:1426-1511`): Table 2 (`(R₁, R₃)`) and Table 3 (`(R₁, R₃)`,
 `(R₂, R₄)`, `(R₁, R₄)`) combine upper/lower lines via `α β₁ + (1 - α) β₂` instead of
 `AffineFun.convexComb`; several cells misprint `σ`/`σ'` for `σ'`/`σ''`, write
 `τ_{y₁, u_b}(σ', l_b, d₃)` for `τ_{0, u_b}(σ'', l_b, d₃)`, or omit the endpoint secant fallback.

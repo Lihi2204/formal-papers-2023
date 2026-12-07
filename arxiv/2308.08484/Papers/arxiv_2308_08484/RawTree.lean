@@ -1211,7 +1211,7 @@ private theorem verifyMappingBool_iff (inst : MergeTreeEditInstance) (M : List (
     let T₂ := L₂.toEdgeMergeTree h2
     let iso : TreeIso (T₁.restrict K₁.toFinset hValid1).toRootedTree
         (T₂.restrict K₂.toFinset hValid2).toRootedTree :=
-      TreeIso.of_isAncestor_iff f g
+      TreeIso.ofIsAncestorIff f g
         (fun u hu ↦ by
           rw [EdgeMergeTree.restrict_verts, List.mem_toFinset] at hu ⊢
           obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hu

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mads J. Damgaard, "Self-adjointness of a
-   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v1),
+   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v4),
    https://arxiv.org/abs/2311.12870. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 This module formalizes the finite-sum sectorwise orthogonality, Young-type tower estimates,
 and master adjoint pairing inequality on $W_\Sigma$ from Section 8 of Mads J. Damgaard,
 *Self-adjointness of a simplified Dirac interaction operator without any cutoffs*
-(`arXiv:2311.12870v1`), proved under standard Lean axioms.
+(`arXiv:2311.12870v4`), proved under standard Lean axioms.
 
 It also provides genuine-carrier counterexamples for two Section 7–8 statement discrepancies: the
 missing coordinate supremum in the Section 7 unit-shell bound
@@ -41,12 +41,12 @@ in the Section 8 $W_\Sigma$ remainder estimate
 
 ## Formalization notes
 
-* Section 7, lines 1812–1832 (`\label{braket_bound_v1}`, `arXiv:2311.12870v1`): after summing over
+* Section 7, lines 1812–1832 (`\label{braket_bound_v1}`, `arXiv:2311.12870v4`): after summing over
   $l$, the displayed bound leaves the factor $(2i_l + 1)$ unmaximized; for an arbitrary fixed index
   (e.g. $l = 0$ on $X_{2,(0,10)}$), the inequality fails
   (`not_norm_shellPiece_aPlusSector_sq_le_at_index`), whereas `Finset.univ.sup i` repairs the
   uniform bound (`memLp_shellBox_aPlusSector`, `norm_shellPiece_cutoffAPlusLp_sq_le`).
-* Section 8, lines 2390–2405 (`arXiv:2311.12870v1`): bounding $\|\psi\|^{-1}$ above by
+* Section 8, lines 2390–2405 (`arXiv:2311.12870v4`): bounding $\|\psi\|^{-1}$ above by
   $(\sum_{m=0}^M \|\chi^{(m)}_m\|)^{-1}$ implicitly assumes
   $\sum_{m=0}^M \|\chi^{(m)}_m\| \le \|\psi\|$, which fails already for four equal unit-norm base
   sectors (`exists_sum_base_norm_gt_norm_sum_mkCandidateChi`). Grouping the tower by fixed step $k$
@@ -491,7 +491,7 @@ theorem exists_unit_norm_smooth_candidate_base (m : ℕ) :
       ((h1.trans ((EventuallyEq.of_eq hpt).trans h2)).symm)
   exact ⟨χm, f, R, hR, hχm_norm, hf_cont, hf_cs, hχm_ae, hf_van, hMinus, hPlus⟩
 
-/-- **Counterexample for Section 8 Erratum** (`main.tex` lines 2390–2405, `arXiv:2311.12870v1`):
+/-- **Counterexample for Section 8 Erratum** (`main.tex` lines 2390–2405, `arXiv:2311.12870v4`):
 there exists a genuine vector $\psi = \sum_{m=0}^M \ket{\chi^{(m)}} \in W_\Sigma \subseteq
 \mathrm{Dom}(\hat H_\mathrm{I})$ (with $M = 3$ and unit-norm base sectors $\|\chi_m\| = 1$)
 for which $\|\psi\| < \sum_{m=0}^M \|\chi_m\|$. -/
@@ -531,7 +531,7 @@ theorem exists_sum_base_norm_gt_norm_sum_mkCandidateChi :
   linarith
 
 /-- **Counterexample for Section 7 Erratum** (`main.tex` lines 1812–1832, `\label{braket_bound_v1}`,
-`arXiv:2311.12870v1`): without taking `Finset.univ.sup i` over the shell coordinates, the
+`arXiv:2311.12870v4`): without taking `Finset.univ.sup i` over the shell coordinates, the
 unit-shell upper bound for the symmetric cutoff $\hat A^{R+}_1$ (`r = 1 / R`, $R \ge 11$) fails at
 fixed coordinate index `l = 0` (`m = 1`, `i = ![0, 10]`). -/
 theorem not_norm_shellPiece_aPlusSector_sq_le_at_index {R : ℝ} (hR : 11 ≤ R) :

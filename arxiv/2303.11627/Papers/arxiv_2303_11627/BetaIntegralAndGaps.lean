@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 /-!
 # Integral Transform Asymptotics, Canonical Product Bound, and Eigenvalue Gaps
 
-Formalization of the integral transform `\label{eq7}`, the Lemma 2 canonical product bound
+Formalization of the integral transform Eq. (14), the Lemma 2 canonical product bound
 (lines 960, 977), and the Agranovich power-gap lemma (lines 891–914) in Section 3.5 of
 M. V. Kukushkin, *Schatten-von Neumann classes with more subtle asymptotics than one of the power
 type* (`arXiv:2303.11627v1`).
@@ -308,7 +308,7 @@ theorem tendsto_betaIntegral_zero {n : ℝ → ℝ} {p : ℕ} {ρ t₀ : ℝ}
     (fun _ _ ↦ by norm_num) (by simpa using tendsto_rpow_neg_atTop (half_pos (sub_pos.mpr hp1)))
     htend (by simpa using htend)
 
-/-- Integral-transform asymptotics (`\label{eq7}`, Section 3.5 line 805):
+/-- Integral-transform asymptotics (Eq. (14), Section 3.5 line 805):
 $\ln r \cdot n(r) / r^\rho \to 0$ implies $\ln r \cdot \beta(r) \to 0$ when $p < \rho < p + 1$. -/
 theorem tendsto_log_mul_betaIntegral_zero {n : ℝ → ℝ} {p : ℕ} {ρ t₀ : ℝ}
     (ht₀ : 0 < t₀) (hmono : Monotone n) (hzero : ∀ t ≤ t₀, n t = 0)

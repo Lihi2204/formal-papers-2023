@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 Smooth 2D differential-operator realization of the 2D Darboux space $D_{\mathrm{III}}$ system
 on `SmoothSection (darbouxThreeDomain α β)`, exact algebraic commutator and Casimir verification
 in `Module.End ℝ (SmoothSection (darbouxThreeDomain α β))`, separation of variables, Whittaker
-ODE solutions, and Section 3.3 errata counterexamples (`arXiv:2302.11945v1`, Section 3.3, lines
+ODE solutions, and Section 3.3 errata counterexamples (`arXiv:2302.11945v2`, Section 3.3, lines
 576–605).
 
 ## Main declarations
@@ -51,7 +51,7 @@ ODE solutions, and Section 3.3 errata counterexamples (`arXiv:2302.11945v1`, Sec
 
 ## Source correspondence
 
-* Section 3.3 (lines 576–605) of Marquette–Zhang–Zhang, `arXiv:2302.11945v1`.
+* Section 3.3 (lines 576–605) of Marquette–Zhang–Zhang, `arXiv:2302.11945v2`.
 
 ## Formalization Notes
 
@@ -202,7 +202,7 @@ theorem pdeX₁_def (α β : ℝ) :
     pdeX₁ α β = partialX _ (isOpen_darbouxThreeDomain α β) := by rfl
 
 /-- Second-order integral $\hat{X}_2$ on `SmoothSection (darbouxThreeDomain α β)`
-(`arXiv:2302.11945v1`, lines 585–587). -/
+(`arXiv:2302.11945v2`, lines 585–587). -/
 noncomputable def pdeX₂ (α β c₃ : ℝ) :
     Module.End ℝ (SmoothSection (darbouxThreeDomain α β)) :=
   let hU := isOpen_darbouxThreeDomain α β

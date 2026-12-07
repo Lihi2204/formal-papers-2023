@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahico Saito, Emanuele Zappala,
-   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v3, https://arxiv.org/abs/2305.04173v3.
+   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v5, https://arxiv.org/abs/2305.04173v5.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.LinearAlgebra.Quotient.Basic
 
 This module formalizes low-dimensional Hochschild, Yang–Baxter, and Yang–Baxter Hochschild (`YBH`)
 cohomology up to dimension 3 (Sections 3.1–3.3 of Masahico Saito and Emanuele Zappala,
-*Yang-Baxter Hochschild Cohomology*, `arXiv:2305.04173v3`), under standard Lean axioms:
+*Yang-Baxter Hochschild Cohomology*, `arXiv:2305.04173v5`), under standard Lean axioms:
 
 1. **Hochschild cohomology up to dimension 3** (Section 3.1): cochain spaces `C0H`, `C1H`, `C2H`,
    `C3H`, differentials `d0H`, `d1H`, `d2H`, cochain-complex identities `d1H_comp_d0H` and

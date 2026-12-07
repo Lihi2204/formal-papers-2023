@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melanija Mitrovic, Mahouton Norbert
    Hounkonnou, Paula Catarino, "Constructive semigroups with apartness -- a state of the art",
-   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v1. Original paper copyright (c) 2023 the
+   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -45,12 +45,12 @@ and verified via `@[constructive_zf]` (zero `Classical.choice`).
 
 ## Source correspondence
 
-* Section 3.1.4 (`\label{ch-msa-314}`, lines 1477–1582; Appendix 3119–3319):
+* Section 3.1.4 (lines 1477–1582; Appendix 3119–3319):
   `DefinesApartnessOn`, `QuotientRelCompat`, `lemma_ch_msa_l2b`,
   `coequivSetoid`, `coequivQuotApart`, `thm_ch_msa_t_coe`,
   `cokerRel`, `cmrth2Lift`, `thm_ch_msa_cmrth2`,
   `thm_ch_msa_BHM_1`, `thm_ch_msa_basicfactor_repaired`.
-* Section 3.1.5 (`\label{ch-msa-315}`, lines 1586–1652; Appendix 3321–3439):
+* Section 3.1.5 (lines 1586–1652; Appendix 3321–3439):
   `lemma_ch_msa_cbl`, `pullbackRel`, `thm_ch_msa_cp11`, `thm_ch_msa_cqo12_repaired`.
 
 ## Source notes
@@ -63,11 +63,16 @@ and verified via `@[constructive_zf]` (zero `Classical.choice`).
 * `thm_ch_msa_basicfactor_repaired` (iii) repairs `(iii)` to `IsSetoidInj` (injectivity and
   factorization) since parts `(iv)` and `(v)` characterize when the lifted map is strongly
   extensional or a-injective.
-* `thm_ch_msa_cqo12_repaired` strengthens `σ` from `IsCoquasiorder` to `IsCoorder` (matching
-  its proof invocation of `ch-msa-cp11` (iii)), from which `IsSEMap apS apT f` also follows.
+* `thm_ch_msa_cqo12_repaired` strengthens Theorem 18 `σ` from `IsCoquasiorder` to `IsCoorder`
+  (matching its proof invocation of Theorem 17 (iii)), from which `IsSEMap apS apT f` also
+  follows.
+* Choice-free quotient lifts for general `[sT : Setoid T]` (`cmrth2Lift`, `basicfactorLift`,
+  `cqo12Lift`) target `Quotient sT` (canonically apartness-isomorphic to `(T, sT, apT)` via
+  `setoidQuot_mk_isApartBij`) because `Quotient.lift` requires `=` rather than `sT.r`; direct
+  `T`-valued counterparts (`*_eq`) are provided for `eqSetoid T`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07290
 
@@ -79,6 +84,7 @@ section QuotientApartness
 
 /-- Condition `(Ap 6)`: `α` defines an apartness `apQ` on `Quotient ε` when
 `(⟦x⟧, ⟦y⟧) ∈ apQ ↔ (x, y) ∈ α`. -/
+@[expose]
 def DefinesApartnessOn {S : Type*} (ε : Setoid S)
     (apQ : SetRel (Quotient ε) (Quotient ε)) (α : SetRel S S) : Prop :=
   ∀ ⦃x y : S⦄, (Quotient.mk ε x, Quotient.mk ε y) ∈ apQ ↔ (x, y) ∈ α
@@ -99,6 +105,7 @@ theorem definesApartnessOn_iff {S : Type*} {ε : Setoid S}
 
 /-- Condition `(Ap 6')`: `α` is compatible with `ε` (`ε x a → ε y b → ((x, y) ∈ α ↔ (a, b) ∈ α)`).
 -/
+@[expose]
 def QuotientRelCompat {S : Type*} (ε : Setoid S) (α : SetRel S S) : Prop :=
   ∀ ⦃x a y b : S⦄, ε x a → ε y b → ((x, y) ∈ α ↔ (a, b) ∈ α)
 
@@ -131,6 +138,7 @@ theorem lemma_ch_msa_l2b {S : Type*} {ε : Setoid S}
 
 /-- Canonical constructive quotient relation on `Quotient ε` induced by a `QuotientRelCompat`
 relation `α`. -/
+@[expose]
 def quotientApart {S : Type*} (ε : Setoid S) (α : SetRel S S)
     (h : QuotientRelCompat ε α) : SetRel (Quotient ε) (Quotient ε) :=
   {p | Quotient.lift₂ (s₁ := ε) (s₂ := ε) (fun x y ↦ (x, y) ∈ α)
@@ -195,6 +203,7 @@ section CoequivQuotient
 variable {S : Type*} [Setoid S]
 
 /-- The equivalence relation `(κᶜ : SetRel S S)` induced by a co-equivalence `κ`. -/
+@[expose]
 def coequivSetoid (ap : SetRel S S) [IsApartness ap] {κ : SetRel S S} (hκ : IsCoequiv ap κ) :
     Setoid S where
   r x y := (x, y) ∈ (κᶜ : SetRel S S)
@@ -245,6 +254,7 @@ theorem coequivSetoid_compat (ap : SetRel S S) [IsApartness ap] {κ : SetRel S S
   quotientRelCompat_of_disjoint hκ.1.2 fun _ _ hxy hmem ↦ hxy hmem
 
 /-- Canonical apartness relation on `Quotient (coequivSetoid ap hκ)` induced by `κ`. -/
+@[expose]
 def coequivQuotApart (ap : SetRel S S) [IsApartness ap] {κ : SetRel S S}
     (hκ : IsCoequiv ap κ) :
     SetRel (Quotient (coequivSetoid ap hκ)) (Quotient (coequivSetoid ap hκ)) :=
@@ -352,6 +362,7 @@ variable {T : Type*} [sT : Setoid T]
 
 /-- Canonical constructive apartness on `Quotient sT` induced by an apartness `apT` on
 `(T, sT)`. -/
+@[expose]
 def setoidQuotApart (apT : SetRel T T) [IsApartness apT] :
     SetRel (Quotient sT) (Quotient sT) :=
   quotientApart sT apT fun _ _ _ _ hx hy ↦ IsApartness.congr hx hy
@@ -406,6 +417,7 @@ end SetoidQuotient
 section CokerAndFirstIso
 
 /-- The co-kernel relation `coker f = {(x, y) | (f x, f y) ∈ apT}` induced by `f : S → T`. -/
+@[expose]
 def cokerRel {S T : Type*} (apT : SetRel T T) (f : S → T) : SetRel S S :=
   Prod.map f f ⁻¹' apT
 
@@ -420,6 +432,7 @@ theorem mem_cokerRel_iff {S T : Type*} {apT : SetRel T T} {f : S → T} {x y : S
     (x, y) ∈ cokerRel apT f ↔ (f x, f y) ∈ apT := Iff.rfl
 
 /-- The setoid kernel `ker f` of `f : S → T` with respect to `[sT : Setoid T]`: `f x ≈ f y`. -/
+@[expose]
 def setoidKer {S T : Type*} [sT : Setoid T] (f : S → T) : Setoid S where
   r x y := f x ≈ f y
   iseqv := ⟨fun _ ↦ Setoid.refl _, fun h ↦ Setoid.symm h, fun h₁ h₂ ↦ Setoid.trans h₁ h₂⟩
@@ -439,6 +452,7 @@ section CokerHelpers
 variable {S T : Type*} [sT : Setoid T]
 
 /-- Canonical quotient apartness on `Quotient (setoidKer f)` induced by `cokerRel apT f`. -/
+@[expose]
 def cokerQuotApart (apT : SetRel T T) [IsApartness apT] (f : S → T) :
     SetRel (Quotient (setoidKer f)) (Quotient (setoidKer f)) :=
   quotientApart (setoidKer f) (cokerRel apT f)
@@ -475,6 +489,7 @@ theorem cokerQuotApart_isApartness (apT : SetRel T T) [IsApartness apT] (f : S �
 
 /-- Constructive quotient lift `Quotient (setoidKer f) → Quotient sT` factoring
 `Quotient.mk sT ∘ f` without requiring choice on `T`. -/
+@[expose]
 def cmrth2Lift (f : S → T) : Quotient (setoidKer f) → Quotient sT :=
   Quotient.lift (s := setoidKer f) (fun x ↦ Quotient.mk sT (f x)) fun _ _ h ↦ Quotient.sound h
 
@@ -548,6 +563,7 @@ theorem cmrth2Lift_isApartBij (apT : SetRel T T) [IsApartness apT] {f : S → T}
 end CokerHelpers
 
 /-- Direct quotient lift `Quotient (setoidKer f) → T` when `[Setoid T]` is `eqSetoid T`. -/
+@[expose]
 def cmrth2LiftEq {S T : Type*} (f : S → T) :
     Quotient (setoidKer (sT := eqSetoid T) f) → T :=
   Quotient.lift (s := setoidKer (sT := eqSetoid T) f) f fun _ _ h ↦ h
@@ -679,6 +695,7 @@ section BHMAndSecondIso
 
 /-- Canonical quotient apartness on `Quotient ε` induced by a cotransitive relation `κ` disjoint
 from `ε`. -/
+@[expose]
 def bhmApart {S : Type*} (ε : Setoid S) (κ : SetRel S S) (hcot : IsCotrans κ)
     (hdisj : ∀ ⦃x y : S⦄, ε x y → (x, y) ∉ κ) : SetRel (Quotient ε) (Quotient ε) :=
   quotientApart ε κ (quotientRelCompat_of_disjoint hcot hdisj)
@@ -783,6 +800,7 @@ variable {S T : Type*} [sT : Setoid T]
 
 /-- Constructive quotient lift `Quotient (setoidKer f) → Quotient sT` for the Second
 Apartness Isomorphism Theorem. -/
+@[expose]
 def basicfactorLift (f : S → T) : Quotient (setoidKer f) → Quotient sT :=
   Quotient.lift (s := setoidKer f) (fun x ↦ Quotient.mk sT (f x)) fun _ _ h ↦ Quotient.sound h
 
@@ -847,6 +865,7 @@ theorem basicfactorLift_isAInjective_iff (apT : SetRel T T) [IsApartness apT] (f
 end BasicFactorHelpers
 
 /-- Direct quotient lift `Quotient (setoidKer f) → T` when `[Setoid T]` is `eqSetoid T`. -/
+@[expose]
 def basicfactorLiftEq {S T : Type*} (f : S → T) :
     Quotient (setoidKer (sT := eqSetoid T) f) → T :=
   Quotient.lift (s := setoidKer (sT := eqSetoid T) f) f fun _ _ h ↦ h
@@ -964,6 +983,7 @@ theorem kappaCoequiv {τ : SetRel S S} (hτ : IsCoquasiorder ap τ) :
   · exact Or.inl hyx
 
 /-- The Birkhoff quotient setoid `κ_τᶜ` on `S` associated with a co-quasiorder `τ`. -/
+@[expose]
 def cblSetoid {τ : SetRel S S} (hτ : IsCoquasiorder ap τ) : Setoid S :=
   coequivSetoid ap (kappaCoequiv ap hτ)
 
@@ -992,6 +1012,7 @@ theorem cblQuot_mk_eq_iff {τ : SetRel S S} (hτ : IsCoquasiorder ap τ) (x y : 
   coequivQuot_mk_eq_iff ap (kappaCoequiv ap hτ) x y
 
 /-- Canonical quotient apartness on `Quotient (cblSetoid ap hτ)` induced by `τ ∪ τ.inv`. -/
+@[expose]
 def cblApart {τ : SetRel S S} (hτ : IsCoquasiorder ap τ) :
     SetRel (Quotient (cblSetoid ap hτ)) (Quotient (cblSetoid ap hτ)) :=
   coequivQuotApart ap (kappaCoequiv ap hτ)
@@ -1022,6 +1043,7 @@ theorem cblSetoid_compat_rel {τ : SetRel S S} (hτ : IsCoquasiorder ap τ) :
   quotientRelCompat_of_disjoint hτ.2 fun _ _ hxy hmem ↦ ((cblSetoid_r_iff ap hτ).mp hxy).1 hmem
 
 /-- Canonical quotient co-order `Υ_τ` on `Quotient (cblSetoid ap hτ)` induced by `τ`. -/
+@[expose]
 def cblCoorder {τ : SetRel S S} (hτ : IsCoquasiorder ap τ) :
     SetRel (Quotient (cblSetoid ap hτ)) (Quotient (cblSetoid ap hτ)) :=
   quotientApart (cblSetoid ap hτ) τ (cblSetoid_compat_rel ap hτ)
@@ -1093,6 +1115,7 @@ end ConstructiveBirkhoff
 section PullbackAndCoorderFactorizations
 
 /-- The pullback relation `μ_f = {(x, y) | (f x, f y) ∈ σ}` along `f : S → T`. -/
+@[expose]
 def pullbackRel {S T : Type*} (σ : SetRel T T) (f : S → T) : SetRel S S :=
   Prod.map f f ⁻¹' σ
 
@@ -1148,6 +1171,7 @@ variable {S T : Type*} [Setoid S] [Setoid T] (apS : SetRel S S) (apT : SetRel T 
 
 /-- Canonical map `Quotient (cblSetoid apS hμ) → Quotient (cblSetoid apT hσ)` induced by
 `f : S → T`. -/
+@[expose]
 def cp11Lift : Quotient (cblSetoid apS hμ) → Quotient (cblSetoid apT hσ) :=
   Quotient.lift (s := cblSetoid apS hμ) (fun x ↦ Quotient.mk (cblSetoid apT hσ) (f x))
     fun _ _ h ↦ Quotient.sound h
@@ -1287,6 +1311,7 @@ variable {S T : Type*} [Setoid S] [sT : Setoid T]
 
 /-- Constructive Birkhoff factorization `Quotient (cblSetoid apS hτ) → Quotient sT` when
 `σ` is a co-order on a tight apartness set `T` and `pullbackRel σ f ⊆ τ`. -/
+@[expose]
 def cqo12Lift : Quotient (cblSetoid apS hτ) → Quotient sT :=
   Quotient.lift (s := cblSetoid apS hτ) (fun x ↦ Quotient.mk sT (f x))
     fun _ _ hxy ↦ Quotient.sound (cqo12_lift_compat apS apT hτ hσ hsub hxy)
@@ -1330,6 +1355,7 @@ variable {S T : Type*} [Setoid S]
 
 /-- Direct constructive Birkhoff factorization `Quotient (cblSetoid apS hτ) → T` when `[Setoid T]`
 is `eqSetoid T`. -/
+@[expose]
 def cqo12LiftEq : Quotient (cblSetoid apS hτ) → T :=
   Quotient.lift (s := cblSetoid apS hτ) f fun _ _ hxy ↦
     @cqo12_lift_compat S T _ (eqSetoid T) apS apT _ ht τ hτ σ hσ f hsub _ _ hxy

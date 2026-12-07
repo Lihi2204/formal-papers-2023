@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ling-Hua Chang, Po-Ning Chen, Fady Alajaji,
    "On Decoder Ties for the Binary Symmetric Channel with Arbitrarily Distributed Input",
-   arXiv:2303.08175 (v1), https://arxiv.org/abs/2303.08175v1, DOI:
+   arXiv:2303.08175 (v2), https://arxiv.org/abs/2303.08175v2, DOI:
    https://doi.org/10.3390/e25040668. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2303_08175.Basic
 /-!
 # First-Level Partition of Tie-Inducing and Tie-Free Error Sets
 
-Formalizes Section 3.1 and Section 3.2 of Chang–Chen–Alajaji (`arXiv:2303.08175v1`):
+Formalizes Section 3.1 and Section 3.2 of Chang–Chen–Alajaji (`arXiv:2303.08175v2`):
 
 * Competing tie indices $\mathcal{I}_i(y^n)$ (`competingTieIndices`) and their symmetry across tied
   codewords.
@@ -47,7 +47,7 @@ Formalizes Section 3.1 and Section 3.2 of Chang–Chen–Alajaji (`arXiv:2303.08
 
 ## Source correspondence
 
-From `paper-revised.tex` (`arXiv:2303.08175v1`):
+From `paper-revised.tex` (`arXiv:2303.08175v2`):
 
 * Section 3.1, `\eqref{equal}` and Remark 2: `competingTieIndices`,
   `competingTieIndices_nonempty_iff`, `mem_competingTieIndices_iff_mem_tieSet`.

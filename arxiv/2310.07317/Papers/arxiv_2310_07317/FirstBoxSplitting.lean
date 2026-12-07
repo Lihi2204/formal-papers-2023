@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Aicardi, "Fuss-Catalan
-   Triangles", arXiv:2310.07317 (v1), https://arxiv.org/abs/2310.07317v1. Original paper copyright
+   Triangles", arXiv:2310.07317 (v2), https://arxiv.org/abs/2310.07317v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2310_07317.ArcDiagrams
 
 /-!
-# Restriction and First-Box Splitting of Double Planar Partitions (`arXiv:2310.07317v1`, §3.1)
+# Restriction and First-Box Splitting of Double Planar Partitions (`arXiv:2310.07317v2`, §3.1)
 
 Formalization of monotone-embedding restriction and the first-box interval splitting decomposition
 for double planar partitions $\mathcal{P}\mathcal{P}_n$ used in the Section 3.1 Proposition of
-Francesca Aicardi, *"Fuss-Catalan Triangles"* (`arXiv:2310.07317v1`).
+Francesca Aicardi, *"Fuss-Catalan Triangles"* (`arXiv:2310.07317v2`).
 
 ## Main declarations
 

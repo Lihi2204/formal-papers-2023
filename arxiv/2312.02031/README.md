@@ -1,5 +1,7 @@
 # Virtual Quantum Markov Chains (`arXiv:2312.02031v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yu-Ao Chen, Chengkai Zhu, Keming He, Mingrui Jing, and Xin Wang, *Virtual Quantum Markov Chains* (`arXiv:2312.02031v2`, published DOI `10.1109/tit.2025.3568128`).
 
 ## Source & Attribution
@@ -17,11 +19,6 @@ Lean 4 formalization of Yu-Ao Chen, Chengkai Zhu, Keming He, Mingrui Jing, and X
 All definitions, theorems, structural examples, semidefinite-programming dualities, sharp repairs, and counterexample disproofs in `Papers.arxiv_2312_02031` (as well as the supporting reusable library modules `PaperLib.InformationTheory.QuantumChannel.HermitianPreserving` and `PaperLib.Analysis.Matrix.TraceNormDuality`) are formalized and machine-checked **strictly under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms and no `sorry`s.
 
 **Important scope notice**: **Proposition 3** in `arXiv:2312.02031v2` (additivity of virtual non-Markovianity under tensor products) does not hold in full generality as stated and is formally **refuted** by public counterexample theorems under standard Lean axioms (alongside standing-hypothesis non-vacuity theorems, general subadditivity, and sharp repaired additivity conditions). In addition, local statement discrepancies in **Eq. (36)**, **Example 1** ($p = 1$ linear-independence remark), and **Eq. (66) / Appendix C (Eqs. (S12)–(S14))** are formally witnessed and repaired; see [Formalization Notes](#formalization-notes) for full mathematical details.
-
-## Refuted Key Results
-
-- **Proposition 3 (Section 3, `main.tex:655-705`, `arXiv:2312.02031v2`)**: Refuted by `Papers.arxiv_2312_02031.prop4_disproof_samplingOverhead_not_additive` and `Papers.arxiv_2312_02031.prop4_strict_subadditivity_exists`, which exhibit an explicit diagonal VQMC state $\rho$ on `Fin 2 × (Fin 3 × Fin 2)` satisfying $\nu(\rho \otimes \rho) < 2\nu(\rho)$. Standing-hypothesis non-vacuity is proved in `Papers.arxiv_2312_02031.prop4_nonvacuous_samplingOverhead`, general tensor-product subadditivity $\nu(\rho \otimes \sigma) \le \nu(\rho) + \nu(\sigma)$ is proved in `Papers.arxiv_2312_02031.samplingOverhead_tripartiteTensor_le`, and sharp additivity repairs (symmetric dual optimizers, or one factor being a QMC) are proved in `Papers.arxiv_2312_02031.samplingOverhead_tripartiteTensor_eq_of_symmetric_dual`, `Papers.arxiv_2312_02031.samplingOverhead_tripartiteTensor_eq_of_isQMC_right`, and `Papers.arxiv_2312_02031.samplingOverhead_tripartiteTensor_eq_of_isQMC_left`. See [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Proposition 3): None (Section 4 and the remaining results do not depend on Proposition 3).
 
 ## Formalization Overview & Module Map
 
@@ -57,9 +54,7 @@ This document records mathematical statement discrepancies and local equation ty
 
 ---
 
-### 1. Refuted Key Results (Sharp Repairs Formalized)
-
-### 1.1 Proposition 3: Sampling overhead is subadditive, not generally additive (`main.tex:655-705`, `arXiv:2312.02031v2`)
+### 1. Proposition 3: Sampling overhead is subadditive, not generally additive (`main.tex:655-705`, `arXiv:2312.02031v2`)
 
 - **Compiled source claim (Proposition 3, `main.tex:655-705`)**: Proposition 3 states that for any two VQMCs $\rho_{ABC}$ and $\sigma_{\hat{A}\hat{B}\hat{C}}$, the optimal sampling overhead is additive: $\nu(\rho_{ABC} \otimes \sigma_{\hat{A}\hat{B}\hat{C}}) = \nu(\rho_{ABC}) + \nu(\sigma_{\hat{A}\hat{B}\hat{C}})$.
 - **Discrepancy**: In the dual proof, the tensor construction $\widetilde{K} = K_1 \otimes K_2$ with $\widetilde{M}, \widetilde{N}$ computes $\operatorname{Tr}(\widetilde{M}) = \frac{1}{2}(\operatorname{Tr} N_1 \operatorname{Tr} N_2 + \operatorname{Tr} M_1 \operatorname{Tr} M_2) = 1$, omitting the cross terms $\frac{1}{2}\operatorname{Tr}(\operatorname{Tr}_A(K_1 \rho_{AB}^{T_B}))\operatorname{Tr}(N_2 - M_2)$ and $\frac{1}{2}\operatorname{Tr}(\operatorname{Tr}_{\hat{A}}(K_2 \sigma_{\hat{A}\hat{B}}^{T_{\hat{B}}}))\operatorname{Tr}(N_1 - M_1)$. When the dual-optimal witnesses violate $M_i = N_i$ or have non-traceless contractions, $(\widetilde{K}, \widetilde{M}, \widetilde{N})$ fails the trace constraints, and strict subadditivity $\nu(\rho \otimes \rho) < 2\nu(\rho)$ can occur even for diagonal VQMCs.
@@ -71,6 +66,7 @@ This document records mathematical statement discrepancies and local equation ty
   - `Papers.arxiv_2312_02031.prop4_nonvacuous_samplingOverhead`: exhibits genuine VQMCs on `Fin 2 × (Fin 3 × Fin 2)` satisfying $\nu(\rho \otimes \sigma) = \nu(\rho) + \nu(\sigma)$.
   - `Papers.arxiv_2312_02031.samplingOverhead_tripartiteTensor_le`: proves universal subadditivity $\nu(\rho \otimes \sigma) \le \nu(\rho) + \nu(\sigma)$ for all VQMCs.
   - `Papers.arxiv_2312_02031.samplingOverhead_tripartiteTensor_eq_of_symmetric_dual`, `Papers.arxiv_2312_02031.samplingOverhead_tripartiteTensor_eq_of_isQMC_right`, and `Papers.arxiv_2312_02031.samplingOverhead_tripartiteTensor_eq_of_isQMC_left`: prove exact additivity when both factors admit symmetric dual optimizers ($M_i = N_i \ge 0$) or when either factor is a QMC.
+- **Downstream results not formalized (depend on Proposition 3)**: None (Section 4 and the remaining results do not depend on Proposition 3).
 
 ---
 

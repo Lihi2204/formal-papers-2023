@@ -1,5 +1,7 @@
 # Formalization of *Surfaces associated with first-order ODEs* (`arXiv:2312.04489v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 During the formalization of Antonio J. Pan-Collantes and José A. Álvarez-García, *"Surfaces associated with first-order ODEs"* (`arXiv:2312.04489v4`, source file `04_resubmissionMJM.tex`), three implicit hypotheses / edge-case clarifications were identified and made explicit in the Lean 4 formalization under standard Lean axioms.

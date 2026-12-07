@@ -43,7 +43,12 @@ and Müller (`arXiv:2301.00228v1`).
   second-order one-sided/central finite-difference operators, discrete Hooke stress, D2Q5 upwind
   streaming links, and bounded $(M+3) \times (N+3)$ rectangular lattices.
 - `Papers.arxiv_2301_00228.tensionLoadProfile`, `Papers.arxiv_2301_00228.shearLoadProfile`,
+  `Papers.arxiv_2301_00228.rectShearBoundaryAcc`,
   `Papers.arxiv_2301_00228.rectShearBenchmarkLattice`,
+  `Papers.arxiv_2301_00228.rectShearBenchmarkLattice_bottom_dirichlet`,
+  `Papers.arxiv_2301_00228.rectShearBenchmarkLattice_topEdge_neumann`,
+  `Papers.arxiv_2301_00228.rectShearBenchmarkLattice_topLeftCorner_neumann`,
+  `Papers.arxiv_2301_00228.rectShearBenchmarkLattice_cell_closure`,
   `Papers.arxiv_2301_00228.plateWithHole_pointQ_valid`,
   `Papers.arxiv_2301_00228.benchSquareParams_instantiation`,
   `Papers.arxiv_2301_00228.coupledAlgorithmStep_concrete_witness`:
@@ -53,20 +58,20 @@ and Müller (`arXiv:2301.00228v1`).
 ## Source correspondence
 
 Corresponds to `templateArxiv.tex` (`arXiv:2301.00228v1`),
-Sections 3.2 and 4 (lines 360–364, 404–405, 518–598):
-- Second-order finite-difference stencils and discrete Hooke stress (lines 360–364, 404–405):
+Sections 3.2 and 4 (`templateArxiv.tex:360-364, 404-405, 518-598`):
+- Second-order finite-difference stencils and discrete Hooke stress
+  (`templateArxiv.tex:360-364, 404-405`):
   `centralDiffX`, `centralDiffY`, `centralFdDiv`, `centralFdCurl`, `centralFdGrad`,
   `centralFdRotGrad`, `rectDiff1D`, `rectDiff1D_quadratic_exact`, `rectFdDiv`, `rectFdCurl`,
   `rectFdGrad`, `rectFdRotGrad`, `rectFdStrain`, `rectFdCauchyStress`, `rectElasticLattice`.
-- Section 4 benchmark regimes (lines 518–598): `tensionLoadProfile`, `shearLoadProfile`,
-  `rectShearBenchmarkLattice`, `plateWithHole_pointQ_valid`, `benchSquareParams_instantiation`,
-  `coupledAlgorithmStep_concrete_witness`.
+- Section 4 benchmark regimes (`templateArxiv.tex:518-598`): `tensionLoadProfile`,
+  `shearLoadProfile`, `rectShearBenchmarkLattice`, `plateWithHole_pointQ_valid`,
+  `benchSquareParams_instantiation`, `coupledAlgorithmStep_concrete_witness`.
 
 ## Formalization notes
 
 All proofs in this module rely only on standard Lean axioms. For collegial notes on source
-conventions and minor typographical discrepancies, see `Papers/arxiv_2301_00228/README.md`
-(`## Formalization Notes`).
+conventions and minor typographical discrepancies, see `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -399,6 +404,21 @@ noncomputable def rectElasticLattice (M N : ℕ) (dh : ℝ)
   fdRotGrad := rectFdRotGrad dh
   boundaryAcc := bAcc
 
+/-- Definitional unfolding of `rectElasticLattice`. -/
+theorem rectElasticLattice_def (M N : ℕ) (dh : ℝ)
+    (bAcc : Fin (M + 3) × Fin (N + 3) →
+      (Fin (M + 3) × Fin (N + 3) → EuclideanSpace ℝ (Fin 2)) →
+      (Fin (M + 3) × Fin (N + 3) → EuclideanSpace ℝ (Fin 2)) → EuclideanSpace ℝ (Fin 2)) :
+    rectElasticLattice M N dh bAcc =
+      { coord := fun k ↦ ((k.1.val : ℤ), (k.2.val : ℤ))
+        isBoundary := rectIsBoundary
+        fdDiv := rectFdDiv dh
+        fdCurl := rectFdCurl dh
+        fdGrad := rectFdGrad dh
+        fdRotGrad := rectFdRotGrad dh
+        boundaryAcc := bAcc } := by
+  rfl
+
 end FiniteDifferenceLattices
 
 /-! ### 2. Benchmark Traction Profiles, Hole Geometry, and Concrete $5 \times 5$ Verification -/
@@ -470,36 +490,219 @@ theorem shearLoadProfile_at_ramp_end (mu : ℝ) {len cShear : ℝ}
   rw [shearLoadProfile_def]
   field_simp [hlen.ne', hc.ne']
 
-/-- Concrete $(M+3) \times (N+3)$ rectangular shear-benchmark lattice at physical time `t`:
-enforces homogeneous Dirichlet clamping ($\mathbf{u}^* = 0$) via `dirichletBoundaryAcc` on the
-bottom edge `j = 0`, and applies `neumannBoundaryAcc` with discrete Hooke stress
-`rectFdCauchyStress` (and horizontal shear traction `shearLoadProfile` on the top edge
-`j = N + 2`, traction-free on lateral edges) on all remaining boundary nodes. -/
+/-- Boundary acceleration operator for the $(M+3) \times (N+3)$ rectangular shear-benchmark
+lattice at physical time `t`: enforces homogeneous Dirichlet clamping ($\mathbf{u}^* = 0$) via
+`dirichletBoundaryAcc` on the bottom edge `j = 0`, and applies the finite-volume
+`neumannBoundaryAcc` cell balance (Section 3.1, Eq. (29), `templateArxiv.tex:310-313, 345-363`;
+Section 4.2, `templateArxiv.tex:541-566`) on every non-bottom boundary node using the exact
+intersection of the centered $\Delta h \times \Delta h$ cell with
+$[0, (M+2)\Delta h] \times [0, (N+2)\Delta h]$:
+- flat top/left/right edge cells have volume $\Delta h^2 / 2$ and three active internal neighbors
+  (one perpendicular face of length $\Delta h$ and two lateral half-faces of length $\Delta h / 2$),
+- top-left and top-right corner cells have volume $\Delta h^2 / 4$ and two orthogonal internal faces
+  of length $\Delta h / 2$, and
+- the top external segment of length `hx` ($\Delta h$ on flat top nodes, $\Delta h / 2$ at top
+  corners) carries horizontal shear traction `shearLoadProfile mu len P.cShear t`, while lateral
+  external edges are traction-free. -/
+@[expose] noncomputable def rectShearBoundaryAcc (M N : ℕ) (lam mu rho len : ℝ)
+    (P : PlaneStrainLBMParams) (t : ℝ) (k : Fin (M + 3) × Fin (N + 3))
+    (u uDot : Fin (M + 3) × Fin (N + 3) → EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
+  if k.2.val = 0 then
+    dirichletBoundaryAcc P.dt 0 (u k) (uDot k)
+  else
+    let hx : ℝ := if k.1.val = 0 ∨ k.1.val = M + 2 then P.dh / 2 else P.dh
+    let hy : ℝ := if k.2.val = N + 2 then P.dh / 2 else P.dh
+    let vCell : ℝ := hx * hy
+    let hasNbr : Fin 4 → Bool :=
+      ![decide (0 < k.1.val), decide (k.1.val < M + 2),
+        decide (0 < k.2.val), decide (k.2.val < N + 2)]
+    let neighbors : Finset (Fin 4) := Finset.univ.filter (fun d ↦ hasNbr d = true)
+    let nbrNode : Fin 4 → Fin (M + 3) × Fin (N + 3) := fun d ↦
+      if d = 0 then (⟨k.1.val - 1, by omega⟩, k.2)
+      else if d = 1 then
+        if _ : k.1.val < M + 2 then (⟨k.1.val + 1, by omega⟩, k.2) else k
+      else if d = 2 then (k.1, ⟨k.2.val - 1, by omega⟩)
+      else
+        if _ : k.2.val < N + 2 then (k.1, ⟨k.2.val + 1, by omega⟩) else k
+    let sigmaK := rectFdCauchyStress lam mu P.dh u k
+    let sigmaNbr : Fin 4 → Matrix (Fin 2) (Fin 2) ℝ :=
+      fun d ↦ rectFdCauchyStress lam mu P.dh u (nbrNode d)
+    let segLen : Fin 4 → ℝ := ![hy, hy, hx, hx]
+    let nIn : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
+      ![-planarBasis 0, planarBasis 0, -planarBasis 1, planarBasis 1]
+    let extTraction : EuclideanSpace ℝ (Fin 2) :=
+      if k.2.val = N + 2 then
+        (hx * shearLoadProfile mu len P.cShear t) • planarBasis 0
+      else 0
+    neumannBoundaryAcc neighbors rho vCell sigmaK sigmaNbr segLen nIn extTraction
+
+/-- Concrete $(M+3) \times (N+3)$ rectangular shear-benchmark lattice at physical time `t`
+with bottom Dirichlet clamping (`j = 0`) and multi-neighbor finite-volume Neumann cells on all
+remaining boundary nodes (`rectShearBoundaryAcc`). -/
 noncomputable def rectShearBenchmarkLattice (M N : ℕ) (lam mu rho len : ℝ)
     (P : PlaneStrainLBMParams) (t : ℝ) :
     DiscreteElasticLattice (Fin (M + 3) × Fin (N + 3)) :=
-  rectElasticLattice M N P.dh fun k u uDot ↦
-    if k.2.val = 0 then
-      dirichletBoundaryAcc P.dt 0 (u k) (uDot k)
-    else
-      let iIn : Fin (M + 3) :=
-        if k.1.val = 0 then ⟨1, by omega⟩
-        else if k.1.val = M + 2 then ⟨M + 1, by omega⟩
-        else k.1
-      let jIn : Fin (N + 3) :=
-        if k.2.val = N + 2 then ⟨N + 1, by omega⟩ else k.2
+  rectElasticLattice M N P.dh (rectShearBoundaryAcc M N lam mu rho len P t)
+
+/-- Definitional unfolding of `rectShearBenchmarkLattice`. -/
+theorem rectShearBenchmarkLattice_def (M N : ℕ) (lam mu rho len : ℝ)
+    (P : PlaneStrainLBMParams) (t : ℝ) :
+    rectShearBenchmarkLattice M N lam mu rho len P t =
+      rectElasticLattice M N P.dh (rectShearBoundaryAcc M N lam mu rho len P t) := by rfl
+
+/-- Bottom-edge homogeneous Dirichlet acceleration in `rectShearBenchmarkLattice`: whenever
+`k.2.val = 0`, `boundaryAcc` reduces to `dirichletBoundaryAcc P.dt 0 (u k) (uDot k)`. -/
+theorem rectShearBenchmarkLattice_bottom_dirichlet {M N : ℕ} (lam mu rho len : ℝ)
+    (P : PlaneStrainLBMParams) (t : ℝ)
+    (u uDot : Fin (M + 3) × Fin (N + 3) → EuclideanSpace ℝ (Fin 2))
+    {k : Fin (M + 3) × Fin (N + 3)} (hk : k.2.val = 0) :
+    (rectShearBenchmarkLattice M N lam mu rho len P t).boundaryAcc k u uDot =
+      dirichletBoundaryAcc P.dt 0 (u k) (uDot k) := by
+  have hdef := rectShearBenchmarkLattice_def M N lam mu rho len P t
+  rw [hdef, rectElasticLattice_def]
+  dsimp only []
+  rw [rectShearBoundaryAcc]
+  simp only [hk, ↓reduceIte]
+
+/-- Top flat-edge Neumann cell balance in `rectShearBenchmarkLattice`: for `0 < k.1.val`,
+`k.1.val < M + 2`, and `k.2.val = N + 2`, `boundaryAcc` evaluates `neumannBoundaryAcc` on the
+half-cell of volume `P.dh ^ 2 / 2` with all three internal neighbors (left, right, and bottom) of
+lengths `P.dh / 2`, `P.dh / 2`, and `P.dh`. -/
+theorem rectShearBenchmarkLattice_topEdge_neumann {M N : ℕ} (lam mu rho len : ℝ)
+    (P : PlaneStrainLBMParams) (t : ℝ)
+    (u uDot : Fin (M + 3) × Fin (N + 3) → EuclideanSpace ℝ (Fin 2))
+    {k : Fin (M + 3) × Fin (N + 3)}
+    (hkx0 : 0 < k.1.val) (hkx1 : k.1.val < M + 2) (hky : k.2.val = N + 2) :
+    (rectShearBenchmarkLattice M N lam mu rho len P t).boundaryAcc k u uDot =
       let sigmaK := rectFdCauchyStress lam mu P.dh u k
-      let sigmaNbr : Fin 1 → Matrix (Fin 2) (Fin 2) ℝ :=
-        fun _ ↦ rectFdCauchyStress lam mu P.dh u (iIn, jIn)
-      let segLen : Fin 1 → ℝ := fun _ ↦ P.dh
-      let nIn : Fin 1 → EuclideanSpace ℝ (Fin 2) :=
-        fun _ ↦ if k.2.val = N + 2 then -planarBasis 1
-          else if k.1.val = 0 then planarBasis 0 else -planarBasis 0
+      let nbrs : Fin 3 → Fin (M + 3) × Fin (N + 3) :=
+        ![(⟨k.1.val - 1, by omega⟩, k.2),
+          (⟨k.1.val + 1, by omega⟩, k.2),
+          (k.1, ⟨k.2.val - 1, by omega⟩)]
+      let segLen : Fin 3 → ℝ := ![P.dh / 2, P.dh / 2, P.dh]
+      let nIn : Fin 3 → EuclideanSpace ℝ (Fin 2) :=
+        ![-planarBasis 0, planarBasis 0, -planarBasis 1]
       let extTraction : EuclideanSpace ℝ (Fin 2) :=
-        if k.2.val = N + 2 then
-          (P.dh * shearLoadProfile mu len P.cShear t) • planarBasis 0
-        else 0
-      neumannBoundaryAcc Finset.univ rho (P.dh ^ 2 / 2) sigmaK sigmaNbr segLen nIn extTraction
+        (P.dh * shearLoadProfile mu len P.cShear t) • planarBasis 0
+      neumannBoundaryAcc Finset.univ rho (P.dh ^ 2 / 2) sigmaK
+        (fun r ↦ rectFdCauchyStress lam mu P.dh u (nbrs r)) segLen nIn extTraction := by
+  have hkx_not : ¬ (k.1.val = 0 ∨ k.1.val = M + 2) := by omega
+  have hN0 : N + 2 ≠ 0 := by omega
+  have hNpos : 0 < N + 2 := by omega
+  have hNlt : ¬ (N + 2 < N + 2) := by omega
+  rw [rectShearBenchmarkLattice_def, rectElasticLattice_def]
+  dsimp only []
+  rw [rectShearBoundaryAcc]
+  simp only [hkx_not, hky, hN0, hNpos, hNlt, ↓reduceIte, hkx0, hkx1, decide_true, decide_false]
+  have hfilt : (Finset.univ.filter fun d : Fin 4 ↦
+      (![true, true, true, false] : Fin 4 → Bool) d = true) = ({0, 1, 2} : Finset (Fin 4)) := by
+    decide
+  have hv : P.dh * (P.dh / 2) = P.dh ^ 2 / 2 := by ring
+  rw [hfilt, hv]
+  simp only [neumannBoundaryAcc_def, Fin.sum_univ_three]
+  congr 2
+  have h01 : (0 : Fin 4) ≠ 1 := by decide
+  have h02 : (0 : Fin 4) ≠ 2 := by decide
+  have h12 : (1 : Fin 4) ≠ 2 := by decide
+  rw [Finset.sum_insert (by simp [h01, h02]), Finset.sum_insert (by simp [h12]),
+    Finset.sum_singleton]
+  simp [add_assoc]
+
+/-- Top-left corner Neumann quarter-cell balance in `rectShearBenchmarkLattice`: at `(0, N + 2)`,
+`boundaryAcc` evaluates `neumannBoundaryAcc` on the quarter-cell of volume `P.dh ^ 2 / 4` with
+two orthogonal internal faces of length `P.dh / 2` (right and bottom) and half-width top shear
+traction `((P.dh / 2) * shearLoadProfile ...) • e_0`. -/
+theorem rectShearBenchmarkLattice_topLeftCorner_neumann (M N : ℕ) (lam mu rho len : ℝ)
+    (P : PlaneStrainLBMParams) (t : ℝ)
+    (u uDot : Fin (M + 3) × Fin (N + 3) → EuclideanSpace ℝ (Fin 2)) :
+    let k : Fin (M + 3) × Fin (N + 3) := (0, ⟨N + 2, by omega⟩)
+    let sigmaK := rectFdCauchyStress lam mu P.dh u k
+    let nbrs : Fin 2 → Fin (M + 3) × Fin (N + 3) :=
+      ![(⟨1, by omega⟩, ⟨N + 2, by omega⟩), (0, ⟨N + 1, by omega⟩)]
+    let segLen : Fin 2 → ℝ := ![P.dh / 2, P.dh / 2]
+    let nIn : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![planarBasis 0, -planarBasis 1]
+    let extTraction : EuclideanSpace ℝ (Fin 2) :=
+      ((P.dh / 2) * shearLoadProfile mu len P.cShear t) • planarBasis 0
+    (rectShearBenchmarkLattice M N lam mu rho len P t).boundaryAcc k u uDot =
+      neumannBoundaryAcc Finset.univ rho (P.dh ^ 2 / 4) sigmaK
+        (fun r ↦ rectFdCauchyStress lam mu P.dh u (nbrs r)) segLen nIn extTraction := by
+  intro k sigmaK nbrs segLen nIn extTraction
+  have hk0 : k.1.val = 0 := rfl
+  have hk1 : k.2.val = N + 2 := rfl
+  have hN0 : N + 2 ≠ 0 := by omega
+  have hNpos : 0 < N + 2 := by omega
+  have hMpos : 0 < M + 2 := by omega
+  rw [rectShearBenchmarkLattice_def, rectElasticLattice_def]
+  dsimp only []
+  rw [rectShearBoundaryAcc]
+  simp only [hk0, hk1, hN0, hNpos, hMpos, true_or, ↓reduceIte, lt_irrefl, decide_false,
+    decide_true]
+  have hfilt : (Finset.univ.filter fun d : Fin 4 ↦
+      (![false, true, true, false] : Fin 4 → Bool) d = true) = ({1, 2} : Finset (Fin 4)) := by
+    decide
+  have hv : (P.dh / 2) * (P.dh / 2) = P.dh ^ 2 / 4 := by ring
+  rw [hfilt, hv]
+  simp only [neumannBoundaryAcc_def, Fin.sum_univ_two]
+  congr 2
+  have h12 : (1 : Fin 4) ≠ 2 := by decide
+  rw [Finset.sum_insert (by simp [h12]), Finset.sum_singleton]
+  simp [k, sigmaK, nbrs, segLen, nIn]
+
+/-- Closed-cell normal balance for `rectShearBenchmarkLattice`: at every non-bottom boundary node
+(`k.2.val ≠ 0`), the sum of internal interface vectors `l_{kr} n_{kr}` plus the external boundary
+face vectors vanishes identically (validating both 3-neighbor flat edges and 2-neighbor top
+corners). -/
+theorem rectShearBenchmarkLattice_cell_closure {M N : ℕ} (P : PlaneStrainLBMParams)
+    {k : Fin (M + 3) × Fin (N + 3)} (hk2 : k.2.val ≠ 0) :
+    let hx : ℝ := if k.1.val = 0 ∨ k.1.val = M + 2 then P.dh / 2 else P.dh
+    let hy : ℝ := if k.2.val = N + 2 then P.dh / 2 else P.dh
+    let hasNbr : Fin 4 → Bool :=
+      ![decide (0 < k.1.val), decide (k.1.val < M + 2),
+        decide (0 < k.2.val), decide (k.2.val < N + 2)]
+    let neighbors : Finset (Fin 4) := Finset.univ.filter (fun d ↦ hasNbr d = true)
+    let segLen : Fin 4 → ℝ := ![hy, hy, hx, hx]
+    let nIn : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
+      ![-planarBasis 0, planarBasis 0, -planarBasis 1, planarBasis 1]
+    let extTop : EuclideanSpace ℝ (Fin 2) :=
+      if k.2.val = N + 2 then hx • planarBasis 1 else 0
+    let extLeft : EuclideanSpace ℝ (Fin 2) :=
+      if k.1.val = 0 then hy • (-planarBasis 0) else 0
+    let extRight : EuclideanSpace ℝ (Fin 2) :=
+      if k.1.val = M + 2 then hy • planarBasis 0 else 0
+    (∑ d ∈ neighbors, segLen d • nIn d) + (extTop + extLeft + extRight) = 0 := by
+  intro hx hy hasNbr neighbors segLen nIn extTop extLeft extRight
+  have hsum : (∑ d ∈ neighbors, segLen d • nIn d) =
+      ∑ d : Fin 4, if hasNbr d = true then segLen d • nIn d else 0 := by
+    simp [neighbors, Finset.sum_filter]
+  rw [hsum, Fin.sum_univ_four]
+  have h0 : hasNbr 0 = decide (0 < k.1.val) := rfl
+  have h1 : hasNbr 1 = decide (k.1.val < M + 2) := rfl
+  have h2 : hasNbr 2 = decide (0 < k.2.val) := rfl
+  have h3 : hasNbr 3 = decide (k.2.val < N + 2) := rfl
+  have hky : 0 < k.2.val := Nat.pos_of_ne_zero hk2
+  have hkyFin : (0 : Fin (N + 3)) < k.2 := hky
+  have hne : (0 : ℕ) ≠ M + 2 := by omega
+  by_cases hx0 : k.1.val = 0 <;> by_cases hxM : k.1.val = M + 2 <;>
+    by_cases hyN : k.2.val = N + 2
+  · omega
+  · omega
+  · simp [h0, h1, h2, h3, hx0, hyN, extTop, extLeft, extRight, segLen, nIn]
+  · have hltM : k.1.val < M + 2 := by omega
+    have hltN : k.2.val < N + 2 := by omega
+    simp [h0, h1, h2, h3, hx0, hyN, hltN, hkyFin, extTop, extLeft, extRight, segLen, nIn]
+  · simp [h0, h1, h2, h3, hxM, hyN, extTop, extLeft, extRight, segLen, nIn]
+  · have hposX : 0 < k.1.val := by omega
+    have hltN : k.2.val < N + 2 := by omega
+    simp [h0, h1, h2, h3, hxM, hyN, hltN, hkyFin, extTop, extLeft, extRight, segLen, nIn]
+  · have hposX : 0 < k.1.val := by omega
+    have hltM : k.1.val < M + 2 := by omega
+    simp [h0, h1, h2, h3, hx0, hxM, hyN, hposX, hltM, extTop, extLeft, extRight, segLen, nIn]
+  · have hposX : 0 < k.1.val := by omega
+    have hltM : k.1.val < M + 2 := by omega
+    have hltN : k.2.val < N + 2 := by omega
+    simp [h0, h1, h2, h3, hx0, hxM, hyN, hposX, hltM, hltN, hkyFin, extTop, extLeft, extRight,
+      segLen, nIn]
 
 /-- Geometric validity of probe point $Q = (-0.175 L, 0.025 L)$ for the plate-with-a-circular-hole
 benchmark (square domain $[-L/2, L/2]^2$ with centered circular hole of diameter $0.266 L$, i.e.
@@ -617,8 +820,7 @@ theorem coupledAlgorithmStep_concrete_witness :
         dirichletBoundaryAcc P.dt 0 (st0.u (2, 0)) (st0.uDot (2, 0)) := by
       rw [computeGridAcc_def]
       simp only [h20, ↓reduceIte]
-      simp only [lat0, latStep, rectShearBenchmarkLattice, rectElasticLattice,
-        Fin.val_zero, ↓reduceIte]
+      exact rectShearBenchmarkLattice_bottom_dirichlet 1 1 1 1 P _ st0.u st0.uDot rfl
     dsimp only [stUnsync]
     rw [coupledAlgorithmStep_def]
     simp only [Bool.false_eq_true, ↓reduceIte, hacc]

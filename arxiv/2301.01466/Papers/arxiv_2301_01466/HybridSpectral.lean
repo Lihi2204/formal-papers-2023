@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "A Probabilistic Perspective on Feller, Pollard and the Complete
-Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v1,
+Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v2,
 https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 Nomvelo Karabo Sibisi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 This module completes Section 6 of Nomvelo Karabo Sibisi,
 *A Probabilistic Perspective on Feller, Pollard and the Complete Monotonicity of the
-Mittag-Leffler Function* (`arXiv:2301.01466v1`), establishing the Laplace transform identity for
+Mittag-Leffler Function* (`arXiv:2301.01466v2`), establishing the Laplace transform identity for
 $s_{\alpha, \beta}^\gamma(\cdot \mid t)$ (`eq:LaplaceSabg`) and the hybrid Gamma-mixture
 derivation (`lines 1319–1330`) across the entire subordinator parameter range $0 < \alpha < 1$.
 
@@ -55,7 +55,7 @@ All declarations below are in `Papers.arxiv_2301_01466`:
 
 ## Source correspondence
 
-In `MittagLeffler.tex` (`arXiv:2301.01466v1`, Section 6):
+In `MittagLeffler.tex` (`arXiv:2301.01466v2`, Section 6):
 * `\label{eq:LaplaceSabg}`:
   `causalConv_rhoThree_stableSubDensity_eq_laplace_spectralDensityS` (together with
   `integrableOn_exp_neg_mul_spectralDensityS` from `Papers.arxiv_2301_01466.BromwichInversion`).

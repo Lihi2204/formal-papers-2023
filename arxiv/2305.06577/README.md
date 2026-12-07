@@ -1,4 +1,6 @@
-# Preferential Pliable Index Coding (`arXiv:2305.06577v1`)
+# Preferential Pliable Index Coding (`arXiv:2305.06577v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the mathematical definitions, theoretical
 characteristics, Pareto boundary calculation methods, greedy cover coding algorithms, and
@@ -6,18 +8,18 @@ appendix proofs from:
 
 - **Authors**: Daniel Byrne, Lawrence Ong, Parastoo Sadeghi, and Badri N. Vellambi
 - **Title**: *Preferential Pliable Index Coding*
-- **Source**: `arXiv:2305.06577v1` (https://arxiv.org/abs/2305.06577, 2023)
+- **Source**: `arXiv:2305.06577v2` (https://arxiv.org/abs/2305.06577, 2023)
 
 ## Formalization Notes
 
 The notes below record a minor formula discrepancy observed in the compiled LaTeX source of
 Daniel Byrne, Lawrence Ong, Parastoo Sadeghi, and Badri N. Vellambi, *Preferential Pliable Index
-Coding*, `arXiv:2305.06577v1` (`PPICOD-ISIT-extended.tex`), together
+Coding*, `arXiv:2305.06577v2` (`PPICOD-ISIT-extended.tex`), together
 with its amended statement and compiling witness in Lean 4.
 
 ### 1. Proposition 8 (`PPICOD-ISIT-extended.tex`, lines 613–615)
 
-- **Compiled source statement (`arXiv:2305.06577v1`)**:
+- **Compiled source statement (`arXiv:2305.06577v2`)**:
   > **Proposition 8.** Choosing $\eta_i = \min_{j \in [1:m]} P_{i,j}$, for all $i \in [1:n]$,
   > Algorithm 1 always produces a code that achieves
   > $s^* = \min\big\{m, \sum_{i \in [1:n]} \min_{j \in [1:m]} P_{i,j}\big\}$.
@@ -68,7 +70,7 @@ with its amended statement and compiling witness in Lean 4.
 - **Title**: *Preferential Pliable Index Coding*
 - **Author(s)**: Daniel Byrne, Lawrence Ong, Parastoo Sadeghi, Badri N. Vellambi
 - **Copyright**: Copyright © 2023 Daniel Byrne, Lawrence Ong, Parastoo Sadeghi, Badri N. Vellambi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.06577 (`arXiv:2305.06577v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2305.06577 (`arXiv:2305.06577v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

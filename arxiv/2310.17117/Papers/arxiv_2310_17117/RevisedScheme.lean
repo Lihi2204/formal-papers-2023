@@ -15,20 +15,20 @@ public import PaperLib.NumericalAnalysis.FiniteElement.DiscreteMaxPrinciple
 /-!
 # Revised Finite Difference Scheme (rFDM) for the Random Drift CDF Model
 
-This module formalizes Sections `\label{sec:num}` and `\label{sec:ana}` of Duan, Liu, and Yue
-(`CDF20231015.tex`, `arXiv:2310.17117`):
+This module formalizes Sections 2 and 3 of Duan, Liu, and Yue (`CDF20231015.tex`,
+`arXiv:2310.17117v1`):
 
-1. **Grid, diffusion coefficients, differences, and recovered PDF (`\label{sec:num}`)**:
+1. **Grid, diffusion coefficients, differences, and recovered PDF (Section 2)**:
    `gridStep`, `gridPoint`, `midPoint`, `diffCoeff`, boundary-revised coefficients
    `rFdmDiffCoeff` (`a_{1/2} = a_{K-1/2} = 0`), `forwardDiff`, `upwindDiff`, `rFdmResidual`,
    `rFdmEquation`, and `rFdmRecoveredPdf`.
-2. **M-matrix structure, stability, positivity, `[0, 1]`-invariance, and monotonicity
-   (`\label{sec:ana}`)**: `rFdmStepMatrix`, `rFdmStep`, `rFdmIter`, `rFdmStep_iff_rFdmEquation`,
+2. **M-matrix structure, stability, positivity, `[0, 1]`-invariance, and monotonicity (Section 3)**:
+   `rFdmStepMatrix`, `rFdmStep`, `rFdmIter`, `rFdmStep_iff_rFdmEquation`,
    Z-matrix, strict row diagonal dominance (`rowDomMargin = 1`), P-matrix, nonsingular M-matrix,
    and monotone matrix properties for arbitrary `M : ℝ → ℝ`, `ℓ_∞` unconditional stability,
    positivity, `[0, 1]`-invariance, CDF monotonicity via the increment matrix on cell
    probabilities, and explicit zero-entry counterexamples for `(B⁻¹)`.
-3. **Conservation laws and pure-drift steady states (`\label{sec:ana}` and Remark)**:
+3. **Conservation laws and pure-drift steady states (Section 3 and Remark 2.1)**:
    `discreteCellProb`, `discreteTotalProb`, `discreteTotalProb_rFdmIter`, `discreteExpectation`,
    `discreteExpectation_rFdmIter_pureDrift`, `rFdmStep_pureDrift_interior_indep_bdry`,
    `rFdmStep_pureDrift_eq_self_iff`, and concrete `K = 3, τ = 1` non-vacuity witnesses.
@@ -87,7 +87,7 @@ This module formalizes Sections `\label{sec:num}` and `\label{sec:ana}` of Duan,
       `discreteExpectation_rFdmStep_pureDrift`, `discreteExpectation_rFdmIter_pureDrift`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -98,7 +98,7 @@ namespace Papers.arxiv_2310_17117
 section GridAndOperators
 
 /-- Spatial step size `h = 1 / K` for a uniform partition of `[0, 1]` into `K` subintervals. -/
-noncomputable def gridStep (K : ℕ) : ℝ := 1 / (K : ℝ)
+@[expose] noncomputable def gridStep (K : ℕ) : ℝ := 1 / (K : ℝ)
 theorem gridStep_def (K : ℕ) : gridStep K = 1 / (K : ℝ) := rfl
 @[simp, grind =] theorem gridStep_apply (K : ℕ) : gridStep K = 1 / (K : ℝ) := rfl
 
@@ -109,12 +109,12 @@ theorem gridStep_pos {K : ℕ} (hK : 1 ≤ K) : 0 < gridStep K := by rw [gridSte
 theorem gridStep_ne_zero {K : ℕ} (hK : 1 ≤ K) : gridStep K ≠ 0 := (gridStep_pos hK).ne'
 
 /-- Spatial grid point `x_i = i / K`. -/
-noncomputable def gridPoint (K i : ℕ) : ℝ := (i : ℝ) / K
+@[expose] noncomputable def gridPoint (K i : ℕ) : ℝ := (i : ℝ) / K
 theorem gridPoint_def (K i : ℕ) : gridPoint K i = (i : ℝ) / K := rfl
 @[simp, grind =] theorem gridPoint_apply (K i : ℕ) : gridPoint K i = (i : ℝ) / K := rfl
 
 /-- Spatial midpoint `x_{i - 1/2} = (i - 1/2) / K`. -/
-noncomputable def midPoint (K i : ℕ) : ℝ := ((i : ℝ) - 1 / 2) / K
+@[expose] noncomputable def midPoint (K i : ℕ) : ℝ := ((i : ℝ) - 1 / 2) / K
 theorem midPoint_def (K i : ℕ) : midPoint K i = ((i : ℝ) - 1 / 2) / K := rfl
 @[simp, grind =] theorem midPoint_apply (K i : ℕ) : midPoint K i = ((i : ℝ) - 1 / 2) / K := rfl
 
@@ -128,7 +128,7 @@ theorem midPoint_mem_Ioo {K i : ℕ} (hi1 : 1 ≤ i) (hiK : i ≤ K) :
   exact ⟨div_pos (by linarith) hKpos, (div_lt_one hKpos).mpr (by linarith)⟩
 
 /-- Degenerate Wright–Fisher diffusion coefficient `a(x) = x * (1 - x)`. -/
-def diffCoeff (x : ℝ) : ℝ := x * (1 - x)
+@[expose] def diffCoeff (x : ℝ) : ℝ := x * (1 - x)
 theorem diffCoeff_def (x : ℝ) : diffCoeff x = x * (1 - x) := rfl
 @[simp, grind =] theorem diffCoeff_apply (x : ℝ) : diffCoeff x = x * (1 - x) := rfl
 
@@ -142,7 +142,7 @@ theorem diffCoeff_pos_of_mem_Ioo {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) : 0 
 
 /-- Boundary-revised diffusion coefficient `a_{i - 1/2}`: equals `a(x_{i - 1/2})` for
 `2 ≤ i < K`, and `0` at `i ≤ 1` or `K ≤ i` (so `a_{1/2} = a_{K - 1/2} = 0`). -/
-noncomputable def rFdmDiffCoeff (K i : ℕ) : ℝ :=
+@[expose] noncomputable def rFdmDiffCoeff (K i : ℕ) : ℝ :=
   if i ≤ 1 ∨ K ≤ i then 0 else diffCoeff (midPoint K i)
 
 theorem rFdmDiffCoeff_def (K i : ℕ) :
@@ -178,7 +178,7 @@ theorem rFdmDiffCoeff_pos_of_interior {K i : ℕ} (hi2 : 2 ≤ i) (hiK : i < K) 
 
 /-- First-order cell difference `D_h F_i = (F_i - F_{i-1}) / h` for `1 ≤ i ≤ K`, and `0` outside
 `{1, ..., K}`. -/
-noncomputable def forwardDiff (K : ℕ) (F : Fin (K + 1) → ℝ) (i : ℕ) : ℝ :=
+@[expose] noncomputable def forwardDiff (K : ℕ) (F : Fin (K + 1) → ℝ) (i : ℕ) : ℝ :=
   if hi : 1 ≤ i ∧ i ≤ K then (F ⟨i, by omega⟩ - F ⟨i - 1, by omega⟩) / gridStep K else 0
 
 theorem forwardDiff_def (K : ℕ) (F : Fin (K + 1) → ℝ) (i : ℕ) :
@@ -197,7 +197,7 @@ theorem forwardDiff_of_mem {K i : ℕ} (F : Fin (K + 1) → ℝ) (hi1 : 1 ≤ i)
 /-- Upwind first-order difference `D_h^{up} F_i` at interior index `0 < i < K`: equals
 `D_h F_i` when `0 ≤ M(x_i)` and `D_h F_{i+1}` when `M(x_i) < 0` (and `0` outside `{1, ..., K-1}`).
 -/
-noncomputable def upwindDiff (K : ℕ) (M : ℝ → ℝ) (F : Fin (K + 1) → ℝ) (i : ℕ) : ℝ :=
+@[expose] noncomputable def upwindDiff (K : ℕ) (M : ℝ → ℝ) (F : Fin (K + 1) → ℝ) (i : ℕ) : ℝ :=
   if 0 < i ∧ i < K then
     if 0 ≤ M (gridPoint K i) then forwardDiff K F i else forwardDiff K F (i + 1)
   else 0
@@ -222,7 +222,7 @@ theorem upwindDiff_of_neg {K i : ℕ} (M : ℝ → ℝ) (F : Fin (K + 1) → ℝ
 
 /-- Residual of the revised finite-difference equation at node `i` advancing `Fprev` to `Fnext`
 with time step `τ` and drift `M`. -/
-noncomputable def rFdmResidual (K : ℕ) (τ : ℝ) (M : ℝ → ℝ)
+@[expose] noncomputable def rFdmResidual (K : ℕ) (τ : ℝ) (M : ℝ → ℝ)
     (Fprev Fnext : Fin (K + 1) → ℝ) (i : Fin (K + 1)) : ℝ :=
   (Fnext i - Fprev i) / τ -
     (rFdmDiffCoeff K (i.1 + 1) * forwardDiff K Fnext (i.1 + 1) -
@@ -247,7 +247,7 @@ theorem rFdmResidual_def (K : ℕ) (τ : ℝ) (M : ℝ → ℝ)
 
 /-- Interior discrete equation of the revised finite-difference scheme: `rFdmResidual = 0` at every
 interior node `0 < i.1 < K`. -/
-def rFdmEquation (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev Fnext : Fin (K + 1) → ℝ) : Prop :=
+@[expose] def rFdmEquation (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev Fnext : Fin (K + 1) → ℝ) : Prop :=
   ∀ i : Fin (K + 1), 0 < i.1 → i.1 < K → rFdmResidual K τ M Fprev Fnext i = 0
 
 theorem rFdmEquation_def (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev Fnext : Fin (K + 1) → ℝ) :
@@ -262,7 +262,7 @@ theorem rFdmEquation_def (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev Fnext : F
 /-- Recovered probability density `f_i` from the discrete CDF `F` for `3 ≤ K` (where the near-left
 `i ∈ {0, 1}`, interior `2 ≤ i ≤ K - 2`, and near-right `i ∈ {K - 1, K}` index ranges are pairwise
 disjoint; returns `0` for `K < 3`). -/
-noncomputable def rFdmRecoveredPdf (K : ℕ) (F : Fin (K + 1) → ℝ) (i : Fin (K + 1)) : ℝ :=
+@[expose] noncomputable def rFdmRecoveredPdf (K : ℕ) (F : Fin (K + 1) → ℝ) (i : Fin (K + 1)) : ℝ :=
   if hK : 3 ≤ K then
     if hi1 : i.1 ≤ 1 then (F ⟨i.1 + 1, by omega⟩ - F i) / gridStep K
     else if hiK : K - 1 ≤ i.1 then (F i - F ⟨i.1 - 1, by omega⟩) / gridStep K
@@ -407,7 +407,7 @@ private lemma cPlus_nonneg (K : ℕ) {τ : ℝ} (hτ : 0 ≤ τ) (M : ℝ → �
 enforce Dirichlet boundary values (`1` on the diagonal, `0` elsewhere), and interior rows
 `0 < i < K` assemble the central-difference diffusion and upwind-convection stencil for both
 `0 ≤ M(x_i)` and `M(x_i) < 0`. -/
-noncomputable def rFdmStepMatrix (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) :
+@[expose] noncomputable def rFdmStepMatrix (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) :
     Matrix (Fin (K + 1)) (Fin (K + 1)) ℝ :=
   Matrix.of fun i j ↦
     if i.1 = 0 ∨ i.1 = K then if i = j then 1 else 0
@@ -612,7 +612,7 @@ theorem rFdmStepMatrix_mulVec_eq_iff {K : ℕ} (hK : 1 ≤ K) {τ : ℝ} (hτ : 
         rw [mul_zero] at hmul; field_simp [hτ.ne'] at hmul; linarith
 
 /-- One implicit time step `rFdmStep K τ M Fprev = (rFdmStepMatrix K τ M)⁻¹ *ᵥ Fprev`. -/
-noncomputable def rFdmStep (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev : Fin (K + 1) → ℝ) :
+@[expose] noncomputable def rFdmStep (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev : Fin (K + 1) → ℝ) :
     Fin (K + 1) → ℝ := (rFdmStepMatrix K τ M)⁻¹ *ᵥ Fprev
 
 theorem rFdmStep_def (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev : Fin (K + 1) → ℝ) :
@@ -622,7 +622,7 @@ theorem rFdmStep_def (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev : Fin (K + 1)
     rFdmStep K τ M Fprev = (rFdmStepMatrix K τ M)⁻¹ *ᵥ Fprev := rfl
 
 /-- Time-step iteration `rFdmIter K τ M F₀ n = (rFdmStep K τ M)^[n] F₀`. -/
-noncomputable def rFdmIter (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (F₀ : Fin (K + 1) → ℝ) (n : ℕ) :
+@[expose] noncomputable def rFdmIter (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (F₀ : Fin (K + 1) → ℝ) (n : ℕ) :
     Fin (K + 1) → ℝ := (rFdmStep K τ M)^[n] F₀
 
 theorem rFdmIter_def (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (F₀ : Fin (K + 1) → ℝ) (n : ℕ) :
@@ -819,7 +819,7 @@ theorem rFdmIter_mem_Icc (K : ℕ) {τ : ℝ} (hτ : 0 ≤ τ) (M : ℝ → ℝ)
   | succ k ih => rw [rFdmIter_succ]; exact rFdmStep_mem_Icc K hτ M ih i
 
 /-- Discrete cell probability `p_i = F_{i+1} - F_i` on subinterval `[x_i, x_{i+1}]`. -/
-def discreteCellProb (K : ℕ) (F : Fin (K + 1) → ℝ) (i : Fin K) : ℝ :=
+@[expose] def discreteCellProb (K : ℕ) (F : Fin (K + 1) → ℝ) (i : Fin K) : ℝ :=
   F i.succ - F i.castSucc
 
 theorem discreteCellProb_def (K : ℕ) (F : Fin (K + 1) → ℝ) (i : Fin K) :
@@ -1048,7 +1048,7 @@ end MMatrixAndStability
 section ConservationAndSteadyState
 
 /-- Total discrete probability `P_{total} = ∑ i : Fin K, discreteCellProb K F i`. -/
-def discreteTotalProb (K : ℕ) (F : Fin (K + 1) → ℝ) : ℝ :=
+@[expose] def discreteTotalProb (K : ℕ) (F : Fin (K + 1) → ℝ) : ℝ :=
   ∑ i : Fin K, discreteCellProb K F i
 
 theorem discreteTotalProb_def (K : ℕ) (F : Fin (K + 1) → ℝ) :
@@ -1117,7 +1117,7 @@ theorem discreteTotalProb_rFdmIter (K : ℕ) {τ : ℝ} (hτ : 0 ≤ τ) (M : �
 
 /-- Discrete expectation `E_h` defined by the trapezoidal rule:
 `1 - ∑_{i=1}^{K-1} F_i h - (h/2) F_0 - (h/2) F_K`. -/
-noncomputable def discreteExpectation (K : ℕ) (F : Fin (K + 1) → ℝ) : ℝ :=
+@[expose] noncomputable def discreteExpectation (K : ℕ) (F : Fin (K + 1) → ℝ) : ℝ :=
   1 - (∑ i : Fin (K + 1), if 0 < i.1 ∧ i.1 < K then F i * gridStep K else 0) -
     (gridStep K / 2) * F 0 - (gridStep K / 2) * F (Fin.last K)
 

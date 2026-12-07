@@ -12,11 +12,13 @@ module
 -/
 
 public import Mathlib.Analysis.Normed.Lp.lpSpace
-public import Mathlib.MeasureTheory.Measure.Count
-public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-public import Papers.arxiv_2301_02908.LebesgueSpaces
+public import Papers.arxiv_2301_02908.Porosity
 public import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Basic
-public import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Discrete
+
+import Mathlib.MeasureTheory.Measure.Count
+import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+import Papers.arxiv_2301_02908.LebesgueSpaces
+import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Discrete
 
 /-!
 # Non-$\sigma$-Porous Subsets of Sequence Spaces $\ell^p(A)$ and $c_0(\Omega)$
@@ -48,7 +50,7 @@ Non-porous Subsets of Lebesgue Spaces* (`arXiv:2301.02908v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_02908
 
@@ -63,7 +65,7 @@ variable {A : Type*}
 
 /-- The lower-envelope subset $\Gamma_g := \{f \in \ell^p(A) : |f| \ge |g|\}$ in Mathlib's
 canonical sequence space `lp (fun _ : A ↦ ℂ) p`. -/
-def gammaSetSeqLp (p : ℝ≥0∞) (g : lp (fun _ : A ↦ ℂ) p) : Set (lp (fun _ : A ↦ ℂ) p) :=
+@[expose] def gammaSetSeqLp (p : ℝ≥0∞) (g : lp (fun _ : A ↦ ℂ) p) : Set (lp (fun _ : A ↦ ℂ) p) :=
   {f : lp (fun _ : A ↦ ℂ) p | ∀ j : A, ‖g j‖ ≤ ‖f j‖}
 
 /-- Defining formula for `gammaSetSeqLp`. -/
@@ -248,7 +250,7 @@ variable {Ω : Type*} [TopologicalSpace Ω]
 
 /-- The lower-envelope subset $\Gamma_g := \{f \in c_0(\Omega) : |f| \ge |g|\}$ in
 $C_0(\Omega, \mathbb{C})$ from Remark 2.8. -/
-def gammaSetC0 (g : C₀(Ω, ℂ)) : Set C₀(Ω, ℂ) :=
+@[expose] def gammaSetC0 (g : C₀(Ω, ℂ)) : Set C₀(Ω, ℂ) :=
   {f : C₀(Ω, ℂ) | ∀ x : Ω, ‖g x‖ ≤ ‖f x‖}
 
 /-- Defining formula for `gammaSetC0`. -/

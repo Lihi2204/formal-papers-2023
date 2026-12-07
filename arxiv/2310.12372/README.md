@@ -1,5 +1,7 @@
 # On Groups Occurring as Absolute Centers of Finite Groups
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors:** Georgiana Fasolă and Marius Tărnăuceanu
 - **Source:** `arXiv:2310.12372v1` (October 19, 2023); *Communications in Algebra* (2023), DOI `10.1080/00927872.2023.2274954`
 - **Umbrella module:** `Papers.arxiv_2310_12372` (`Papers/arxiv_2310_12372.lean`)

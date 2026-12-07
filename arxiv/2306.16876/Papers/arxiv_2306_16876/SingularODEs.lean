@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shivani Aeri, Rakesh Kumar,
 Dumitru Baleanu, and Kottakkaran Sooppy Nisar, "Vieta-Lucas Wavelet based schemes
-for the numerical solution of the singular models", arXiv:2306.16876 (v1),
+for the numerical solution of the singular models", arXiv:2306.16876 (v2),
 https://arxiv.org/abs/2306.16876v1. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ initial-value and two-point Dirichlet boundary-value formulations, the origin re
 homogeneous initial slope, and the five benchmark singular differential equation models with closed
 analytic solutions studied in Shivani Aeri, Rakesh Kumar, Dumitru Baleanu, and Kottakkaran Sooppy
 Nisar, *"Vieta-Lucas Wavelet based schemes for the numerical solution of the singular models"*,
-`arXiv:2306.16876v1`.
+`arXiv:2306.16876v2`.
 
 All differential equation predicates explicitly guard against totalized division by zero,
 totalized logarithms on nonpositive arguments, and totalized derivatives at points where a

@@ -1,5 +1,7 @@
 # *Once upon a time step: A closed-loop approach to robust MPC design* (`arXiv:2303.11021v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Lemma 1 (`Lem:Farkas`, `CLR_main.tex`, lines 806–811, `arXiv:2303.11021v1`): Omitted nonemptiness or trivial-recession hypothesis**

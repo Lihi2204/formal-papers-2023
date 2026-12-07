@@ -1,5 +1,7 @@
 # Adjoint and Direct Characteristic Equations for Two-Dimensional Compressible Euler Flows (`arXiv:2305.03499v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the linear-algebraic and differential-form analysis of direct and adjoint characteristic equations for the two-dimensional steady compressible Euler equations by Kevin Ancourt, Jacques Peter, and Olivier Atinault.
 
 ## Source & Attribution

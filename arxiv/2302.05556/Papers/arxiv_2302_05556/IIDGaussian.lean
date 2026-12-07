@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takayuki Ishizaki, Taichi Ichimura,
    Takahiro Kawaguchi, Yuichiro Yano, Yuko Hanado, "Higher-Order Allan Variance for Atomic
-   Clocks of Arbitrary Order: Mathematical Foundation", arXiv:2302.05556 (v1),
+   Clocks of Arbitrary Order: Mathematical Foundation", arXiv:2302.05556 (v3),
    https://arxiv.org/abs/2302.05556, DOI: https://doi.org/10.1088/1681-7575/ad02fe. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import TauCeti.Probability.Independence.InfinitePi
 Measure-theoretic formalization of discrete-time scalar and vector independent and identically
 distributed Gaussian processes, their automatic mean-zero and mutual-independence properties,
 invariance under disjoint-block linear aggregation, and almost-sure strong law of large numbers
-(`arXiv:2302.05556v1`, `manuscript4.0.tex`, Sections II.B, III,
+(`arXiv:2302.05556v3`, `manuscript4.0.tex`, Sections II.B, III,
 and IV.B).
 
 ## Main declarations
@@ -70,7 +70,7 @@ and IV.B).
 
 ## Source correspondence
 
-Corresponds to `arXiv:2302.05556v1` (`manuscript4.0.tex`):
+Corresponds to `arXiv:2302.05556v3` (`manuscript4.0.tex`):
 - Section II.B (lines 303–313, discrete-time IID Gaussian process definition and equivalence with
   mean-zero mutually independent identically distributed Gaussian sequences):
   `Papers.«arxiv-2302.05556».IsIIDGaussianProcess`,

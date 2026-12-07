@@ -46,7 +46,7 @@ Riccati-Hessian quadratic lower bound `hessianQuad_lower_bound` and simultaneous
 
 ## Source correspondence
 
-* `arxiv.tex`, Sections 4 and 6 (`\label{lemma:lip of G}`, `arXiv:2303.08431v1`).
+* `arxiv.tex`, Sections 4 and 6 (`\label{lemma:lip of G}`, `arXiv:2303.08431v5`).
 
 ## Formalization Notes
 

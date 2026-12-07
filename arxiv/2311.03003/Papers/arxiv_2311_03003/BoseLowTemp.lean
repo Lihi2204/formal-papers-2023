@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu. M. Poluektov, A. A. Soroka, "Quantum
    distribution functions in systems with an arbitrary number of particles", arXiv:2311.03003
-   (v1), https://arxiv.org/abs/2311.03003. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2311.03003. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalizes the fixed-particle-number low-temperature Bose chemical potential `μ(T)`, ground-level
 occupancy, positive residual entropy (`T → 0⁺`, Nernst holds while Planck fails for `z₀ > 1`),
-and the excited-state activation onset temperature `T₁` of `arXiv:2311.03003v1`
+and the excited-state activation onset temperature `T₁` of `arXiv:2311.03003v2`
 under standard Lean axioms.
 
 ## Main declarations

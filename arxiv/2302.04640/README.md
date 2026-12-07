@@ -1,17 +1,19 @@
-# Prefixes of the Fibonacci word (`arXiv:2302.04640v1`)
+# Prefixes of the Fibonacci word (`arXiv:2302.04640v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of Jeffrey Shallit's paper
-*"Prefixes of the Fibonacci word"* (`arXiv:2302.04640v1`), proved under standard Lean axioms
+*"Prefixes of the Fibonacci word"* (`arXiv:2302.04640v2`), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record minor statement discrepancies identified while formalizing Jeffrey Shallit,
-*"Prefixes of the Fibonacci word"* (`arXiv:2302.04640v1`).
+*"Prefixes of the Fibonacci word"* (`arXiv:2302.04640v2`).
 
-### 1. Negative-Index Lucas Reflection Sign (Section 2, line 141 of `mprop6.tex` in `arXiv:2302.04640v1`)
+### 1. Negative-Index Lucas Reflection Sign (Section 2, line 141 of `mprop6.tex` in `arXiv:2302.04640v2`)
 
-- **Source location**: Section 2, p. 2 (`mprop6.tex`, lines 138–142 of `arXiv:2302.04640v1`).
+- **Source location**: Section 2, p. 2 (`mprop6.tex`, lines 138–142 of `arXiv:2302.04640v2`).
 - **Source statement**: After recalling the Binet formulas $F_n = (\alpha^n - \beta^n)/\sqrt{5}$ and
   $L_n = \alpha^n + \beta^n$ (where $\alpha = (1 + \sqrt{5})/2$ and $\beta = (1 - \sqrt{5})/2$),
   lines 138–142 write:
@@ -33,10 +35,10 @@ The notes below record minor statement discrepancies identified while formalizin
     `Int.lucas_neg_natCast` ($L_{-n} = (-1)^n L_n$ for all $n \in \mathbb{N}$) and
     `Papers.arxiv_2302_04640.coe_intLucas_neg` ($L_{-n} = (-1)^n L_n$ for all $n \in \mathbb{Z}$).
 
-### 2. Case 2 Crossover Threshold at $i = 7$ (Section 3, line 423 of `mprop6.tex` in `arXiv:2302.04640v1`)
+### 2. Case 2 Crossover Threshold at $i = 7$ (Section 3, line 423 of `mprop6.tex` in `arXiv:2302.04640v2`)
 
 - **Source location**: Section 3, proof of Theorem 5, Case 2 (`mprop6.tex`, lines 422–425 of
-  `arXiv:2302.04640v1`).
+  `arXiv:2302.04640v2`).
 - **Source statement**: After proving $\rho(2k + 2, k + 1) \ge \rho(2k + 1, k + 1) > 0$ for
   $k \ge 4$ and $\rho(2k + 1, k + 2) \le \rho(2k + 2, k + 2) < 0$ for $k \ge 1$, lines 422–425
   write:
@@ -59,10 +61,10 @@ The notes below record minor statement discrepancies identified while formalizin
     `Papers.arxiv_2302_04640.case2F_ceil_half_le_case2G`, and
     `Papers.arxiv_2302_04640.min_case2_ceil_half_le_max`.
 
-### 3. Strict vs. Non-Strict Inequality in `largest_index` (Section 4, lines 626–631 of `mprop6.tex` in `arXiv:2302.04640v1`)
+### 3. Strict vs. Non-Strict Inequality in `largest_index` (Section 4, lines 626–631 of `mprop6.tex` in `arXiv:2302.04640v2`)
 
 - **Source location**: Section 4 (*Final remarks*), p. 9 (`mprop6.tex`, lines 626–631 of
-  `arXiv:2302.04640v1`).
+  `arXiv:2302.04640v2`).
 - **Source statement**: Lines 626–631 write:
   > Given a rational number $p/q < \alpha^2$, `Walnut` can also determine the largest $n$ for which
   > $e(n) < p/q$, as follows:
@@ -95,10 +97,10 @@ The notes below record minor statement discrepancies identified while formalizin
 - **Title**: *Prefixes of the Fibonacci word*
 - **Author(s)**: Jeffrey Shallit (School of Computer Science, University of Waterloo)
 - **Copyright**: Copyright © 2023 Jeffrey Shallit (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2302.04640> (formalized version: `arXiv:2302.04640v1`, submitted 9 February 2023, updated 10 February 2023; arXiv `cs.FL`)
+- **Source**: <https://arxiv.org/abs/2302.04640> (formalized version: `arXiv:2302.04640v2`, submitted 9 February 2023, updated 10 February 2023; arXiv `cs.FL`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) (<https://creativecommons.org/licenses/by/4.0/>, legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The original work is provided on an "as-is" and "as-available" basis without warranties of any kind, as set forth in Section 5 of the `CC BY 4.0` legal code (<https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2302_04640.lean` and `Papers/arxiv_2302_04640/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from `arXiv:2302.04640v1`. Mathematical definitions, automaton-assisted claims, lemmas, and theorems have been translated into machine-checked Lean 4 proofs. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2302_04640.lean` and `Papers/arxiv_2302_04640/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from `arXiv:2302.04640v2`. Mathematical definitions, automaton-assisted claims, lemmas, and theorems have been translated into machine-checked Lean 4 proofs. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Mathematical Overview and Scope
 

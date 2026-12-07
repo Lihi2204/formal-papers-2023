@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Daniel McGinnis,
 "A complex analogue of the Goodman-Pollack-Wenger theorem",
-arXiv:2303.16467 (arXiv:2303.16467v1), https://arxiv.org/abs/2303.16467.
+arXiv:2303.16467 (arXiv:2303.16467v2), https://arxiv.org/abs/2303.16467.
 Original paper copyright (c) 2023 Daniel McGinnis, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Normed.Module.Convex
 
 This module constructs an explicit counterexample in `ℂ^1` (`EuclideanSpace ℂ (Fin 1)`) showing
 that the compactness hypothesis on the member sets cannot be omitted from the main theorem of
-Daniel McGinnis, *A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v1`),
+Daniel McGinnis, *A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v2`),
 even when every member set is nonempty, `ℝ`-convex, and bounded.
 
 In `ℂ^1`, we define three nonempty, bounded, `ℝ`-convex sets:
@@ -63,12 +63,12 @@ entirely under standard Lean axioms.
 ## Source correspondence
 
 - Theorem 3.4 (`main.tex`, lines 196–199,
-  `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.counterexample_thm_main_without_compactness`.
+  `arXiv:2303.16467v2`): `Papers.arxiv_2303_16467.counterexample_thm_main_without_compactness`.
 
 ## Formalization Notes
 
 In Theorem 3.4 (`main.tex`, lines 196–199,
-`arXiv:2303.16467v1`), the statement omits a compactness hypothesis on the convex sets in `𝓕`.
+`arXiv:2303.16467v2`), the statement omits a compactness hypothesis on the convex sets in `𝓕`.
 The proof relies on nearest-point projections to compact convex sets (and their continuity) and
 fails for non-compact bounded convex sets, as witnessed by `errataFamily` in `ℂ^1` (and by its
 four-set lift in `Papers.arxiv_2303_16467.ErrataDimTwo` in `ℂ^2`).

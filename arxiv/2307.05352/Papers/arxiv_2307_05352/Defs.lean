@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Baur, Benedikt Fesl, Wolfgang
    Utschick, "Leveraging Variational Autoencoders for Parameterized MMSE Estimation",
-   arXiv:2307.05352 (v1), https://arxiv.org/abs/2307.05352, DOI:
+   arXiv:2307.05352 (v3), https://arxiv.org/abs/2307.05352, DOI:
    https://doi.org/10.1109/TSP.2024.3439097. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ public import TauCeti.Probability.Moments.Covariance
 /-!
 # Core Definitions for VAE-Parameterized MMSE Estimation
 
-Shared definitions and evaluation lemmas for `arXiv:2307.05352v1` (*Leveraging Variational
+Shared definitions and evaluation lemmas for `arXiv:2307.05352v3` (*Leveraging Variational
 Autoencoders for Parameterized MMSE Estimation* by Michael Baur, Benedikt Fesl, and Wolfgang
 Utschick), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` probability, matrix, and
 information-theoretic carriers.

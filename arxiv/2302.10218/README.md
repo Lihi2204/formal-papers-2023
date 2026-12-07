@@ -1,5 +1,7 @@
 # On Lacunary Statistical Convergence and Lacunary Strong Cesàro Convergence by Moduli
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of María del Pilar Romero de la Rosa, *"On lacunary statistical convergence and lacunary strong Cesàro convergence by moduli"*, `arXiv:2302.10218v1` (submitted 2023-02-17).
 
 ## Source & Attribution

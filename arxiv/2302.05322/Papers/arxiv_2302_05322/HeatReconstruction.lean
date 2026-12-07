@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuval Zelig, Shai Dekel, "Numerical Methods
    For PDEs Over Manifolds Using Spectral Physics Informed Neural Networks", arXiv:2302.05322
-   (v1), https://arxiv.org/abs/2302.05322. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2302.05322. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -39,7 +39,7 @@ import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 Formalization of the 1D heat-equation spectral reconstruction block, periodic Sobolev truncation
 error, end-to-end spectral PINN approximation, and training losses from Yuval Zelig and Shai
 Dekel, *Numerical Methods For PDEs Over Manifolds Using Spectral Physics Informed Neural Networks*
-(`arXiv:2302.05322v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2302.05322v3`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -72,7 +72,7 @@ Dekel, *Numerical Methods For PDEs Over Manifolds Using Spectral Physics Informe
 
 ## Formalization Notes
 
-- In `arXiv:2302.05322v1`, `\label{thm:4}` states `r ∈ ℕ`, whereas its Appendix proof explicitly
+- In `arXiv:2302.05322v3`, `\label{thm:4}` states `r ∈ ℕ`, whereas its Appendix proof explicitly
   requires `r ≥ 1`. At `r = 0`, the truncation error `‖u - u_K‖_{L²}` does not decay with `K`:
   `thm4_r_zero_counterexample` constructs an explicit odd-sine function `f` with
   `sobolevDerivEnergy f ≤ 1` whose truncation error strictly exceeds `1 / 2` for every cutoff `K`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qingwen Wang, Ying Jiang, Shiguang Feng,
    Lvzhou Li, "Universal approach to deterministic spatial search via alternating quantum
-   walks", arXiv:2307.16133, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
+   walks", arXiv:2307.16133v4, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,27 +21,27 @@ import Mathlib.Tactic.Ring
 /-!
 # Deterministic Spatial Search on Complete Bipartite Graphs (Theorem 3)
 
-Formalizes Theorem 3 (`main.tex:384-441`) from Wang, Jiang, Feng, and Li (`arXiv:2307.16133`)
+Formalizes Theorem 3 (`main.tex:384-441`) from Wang, Jiang, Feng, and Li (`arXiv:2307.16133v4`)
 unconditionally for **all** `N₁ ≥ 1, N₂ ≥ 1` on `completeBipartiteGraph (Fin N₁) (Fin N₂)` using
-the adjacency matrix `A` as Hamiltonian, together with the spectral identities Eqs. (25)–(30) and
-a proof that the paper's fixed-time Eq. (31) (`t = π / √(N₁ N₂)`) fails at `N₁ = 2` (repaired
-unconditionally via a 1-oracle-call sequence `W(π/2) S(π) W(π/4)`).
+the adjacency matrix `A` as Hamiltonian, together with the spectral identities (`main.tex:391-429`)
+and a proof that the paper's fixed-time unnumbered equation (`t = π / √(N₁ N₂)`, `main.tex:434`)
+fails at `N₁ = 2` (repaired unconditionally via a 1-oracle-call sequence `W(π/2) S(π) W(π/4)`).
 
 ## Main definitions
 
 * `Papers.arxiv_2307_16133.bipartiteLeftState` / `bipartiteRightState`: uniform superposition
   states `|s₁⟩`, `|s₂⟩` on the two parts `V₁ = Fin N₁` and `V₂ = Fin N₂`.
 * `Papers.arxiv_2307_16133.bipartiteEtaPlus` / `bipartiteEtaMinus`: normalized adjacency
-  eigenvectors `|η_+⟩`, `|η_-⟩` with eigenvalues `± √(N₁ N₂)` (`main.tex:398-401`, Eq. (26)).
+  eigenvectors `|η_+⟩`, `|η_-⟩` with eigenvalues `± √(N₁ N₂)` (`main.tex:398-401`).
 
 ## Main results
 
 * `Papers.arxiv_2307_16133.bipartite_adj_action_left_right`: `A |s₁⟩ = √(N₁ N₂) |s₂⟩`,
-  `A |s₂⟩ = √(N₁ N₂) |s₁⟩`, and `A |η_±⟩ = ± √(N₁ N₂) |η_±⟩` (Eqs. (25)–(26)).
-* `Papers.arxiv_2307_16133.bipartite_walkOp_pi_div_sqrt_eq_phaseOp`: Eq. (30) (`main.tex:428`),
+  `A |s₂⟩ = √(N₁ N₂) |s₁⟩`, and `A |η_±⟩ = ± √(N₁ N₂) |η_±⟩` (`main.tex:391-401`).
+* `Papers.arxiv_2307_16133.bipartite_walkOp_pi_div_sqrt_eq_phaseOp`: `main.tex:428`,
   `exp(-i A π / √(N₁ N₂))` acts as `I - 2 |s₁⟩⟨s₁|` on `span{|s₁⟩, |m⟩}`.
-* `Papers.arxiv_2307_16133.eq31_fixed_time_counterexample_two`: fixed-time Eq. (31) fails at
-  `N₁ = 2` for every `N₂ ≥ 1` and every `p, γ, θ`.
+* `Papers.arxiv_2307_16133.eq31_fixed_time_counterexample_two`: fixed-time schedule
+  (`main.tex:434`) fails at `N₁ = 2` for every `N₂ ≥ 1` and every `p, γ, θ`.
 * `Papers.arxiv_2307_16133.bipartite_search_two_left`: unconditional deterministic solution at
   `N₁ = 2` (`W(π/2) S(π) W(π/4) |s₁⟩ = -|m⟩`, `p = 2`, 1 nontrivial oracle call).
 * `Papers.arxiv_2307_16133.theorem3_completeBipartite`: **Theorem 3** unconditionally for all
@@ -80,12 +80,12 @@ noncomputable def bipartiteRightState (N₁ N₂ : ℕ) : EuclideanSpace ℂ (Fi
     | Sum.inr _ => ((Real.sqrt (N₂ : ℝ))⁻¹ : ℂ)
 
 /-- Eigenvector `|η_+⟩ = (|s₁⟩ + |s₂⟩) / √2` with eigenvalue `+√(N₁ N₂)`
-(`main.tex:399`, Eq. (26)). -/
+(`main.tex:399`). -/
 noncomputable def bipartiteEtaPlus (N₁ N₂ : ℕ) : EuclideanSpace ℂ (Fin N₁ ⊕ Fin N₂) :=
   ((Real.sqrt 2)⁻¹ : ℂ) • (bipartiteLeftState N₁ N₂ + bipartiteRightState N₁ N₂)
 
 /-- Eigenvector `|η_-⟩ = (|s₁⟩ - |s₂⟩) / √2` with eigenvalue `-√(N₁ N₂)`
-(`main.tex:399`, Eq. (26)). -/
+(`main.tex:399`). -/
 noncomputable def bipartiteEtaMinus (N₁ N₂ : ℕ) : EuclideanSpace ℂ (Fin N₁ ⊕ Fin N₂) :=
   ((Real.sqrt 2)⁻¹ : ℂ) • (bipartiteLeftState N₁ N₂ - bipartiteRightState N₁ N₂)
 
@@ -157,7 +157,7 @@ theorem isHermitian_completeBipartite_adjMatrix (N₁ N₂ : ℕ) :
   ext u v
   simp [Matrix.conjTranspose_apply, SimpleGraph.adjMatrix_apply, SimpleGraph.adj_comm]
 
-/-- **Eqs. (25)–(26) (`main.tex:389-402`)**: Action of the adjacency matrix `A` of `K(N₁, N₂)` on
+/-- **Unnumbered Eqs. (`main.tex:391-401`)**: Action of the adjacency matrix `A` of `K(N₁, N₂)` on
 `|s₁⟩`, `|s₂⟩`, `|η_+⟩`, and `|η_-⟩`. -/
 theorem bipartite_adj_action_left_right {N₁ N₂ : ℕ} (hN₁ : 0 < N₁) (hN₂ : 0 < N₂) :
     let A := (completeBipartiteGraph (Fin N₁) (Fin N₂)).adjMatrix ℂ
@@ -335,7 +335,7 @@ theorem bipartite_walkOp_action {N₁ N₂ : ℕ} (hN₁ : 0 < N₁) (hN₂ : 0 
       exact bipartite_adj_eq_zero_of_ortho hN₁ hN₂ hv1 hv2
     rw [toEuclideanLin_walkOp_of_eigenvector hv0 t, mul_zero, Complex.exp_zero, one_smul]
 
-/-- **Eq. (30) (`main.tex:428`)**: At `t = π / √(N₁ N₂)`, `walkOp A t` agrees with
+/-- **Unnumbered Eq. (`main.tex:428`)**: At `t = π / √(N₁ N₂)`, `walkOp A t` agrees with
 `phaseOp |s₁⟩ π = I - 2 |s₁⟩⟨s₁|` on every vector in `span{|s₁⟩, |m⟩}` (for `m ∈ V₁`). -/
 theorem bipartite_walkOp_pi_div_sqrt_eq_phaseOp {N₁ N₂ : ℕ} (hN₁ : 0 < N₁) (hN₂ : 0 < N₂)
     (i : Fin N₁) (a b : ℂ) :
@@ -441,8 +441,8 @@ private lemma altSearchProd_eq_groverPhaseProd_bipartite {N₁ N₂ : ℕ} (hN�
   obtain ⟨_, _, _, heq⟩ := hspan p θ 1 0
   simpa using heq
 
-/-- **Fixed-time Eq. (31) counterexample at `N₁ = 2` (`main.tex:434`)**: for every `N₂ ≥ 1` and
-every `i : Fin 2`, the fixed-time schedule `t_k = π / √(2 N₂)` in Eq. (31) cannot prepare
+/-- **Fixed-time unnumbered Eq. (`main.tex:434`) counterexample at `N₁ = 2`**: for every `N₂ ≥ 1`
+and every `i : Fin 2`, the fixed-time schedule `t_k = π / √(2 N₂)` (`main.tex:434`) cannot prepare
 `|Sum.inl i⟩` from `|s₁⟩` for any `(p, γ, θ)`. -/
 theorem eq31_fixed_time_counterexample_two {N₂ : ℕ} (hN₂ : 0 < N₂) (i : Fin 2) :
     let A := (completeBipartiteGraph (Fin 2) (Fin N₂)).adjMatrix ℂ

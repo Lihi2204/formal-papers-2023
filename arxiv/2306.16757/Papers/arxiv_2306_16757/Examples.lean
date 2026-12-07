@@ -31,8 +31,10 @@ Theorems 1, 2, and 3:
 * **Example 4** (`ex:strict-potential`, `main.tex:522-526`): mixed weak/strict 2D covering of
   `[-1, 1] × ℝ`;
 * **Appendix A 3D example** (`sec:3dexample`, `main.tex:774-1025`): pairwise satisfiability and
-  global unsatisfiability of `c₁ ∧ c₂ ∧ c₃`, together with the closed interval
-  `I₁ = [-27/20, √3]` over `x = 0` (`main.tex:1013`).
+  global unsatisfiability of `c₁ ∧ c₂ ∧ c₃`, the closed interval `I₁ = [-27/20, √3]` over
+  `x = 0` (`main.tex:1013`), and the 4-interval mixed open/closed covering
+  (`ex3D_mixed_covering_unsat`, `main.tex:1016-1022`) via
+  `isUnsat_flaggedCell_propagation_of_dim_le_one`.
 -/
 
 public section
@@ -614,5 +616,421 @@ theorem ex3D_closed_interval_I1_unsat :
     ConstraintRel.holds_lt, ConstraintRel.holds_gt, evalRat_ex3DPoly2, evalRat_ex3DPoly3] at hholds
   rcases hholds with ⟨h2, h3⟩
   linarith [hu.2.1, hw1]
+
+/-- Projection polynomial `p₄(x, y) = y² + x² - 3` (`disc(p₂)`, `main.tex:928`). -/
+noncomputable def ex3Dp4 : MvPolynomial (Fin 2) ℚ :=
+  X 1 ^ 2 + X 0 ^ 2 - C 3
+
+/-- Projection polynomial `p₆(x, y) = y + 27/20` (`res(p₂, p₃)` normalized, `main.tex:930`). -/
+noncomputable def ex3Dp6 : MvPolynomial (Fin 2) ℚ :=
+  X 1 + C (27 / 20)
+
+/-- Resultant `q₁₂(x, y) = (y² + x²)² + y² + x² - 3` eliminating `z` between `p₁` and `p₂`
+(`main.tex:859, 1016`), defining the right endpoint `y ≈ -1.14` of `I₂`. -/
+noncomputable def ex3Dq12 : MvPolynomial (Fin 2) ℚ :=
+  (X 1 ^ 2 + X 0 ^ 2) ^ 2 + X 1 ^ 2 + X 0 ^ 2 - C 3
+
+private theorem evalRat_ex3Dp4 (u : Fin 2 → ℝ) :
+    evalRat u ex3Dp4 = u 1 ^ 2 + u 0 ^ 2 - 3 := by
+  simp only [ex3Dp4, evalRat_sub, evalRat_add, evalRat_pow, evalRat_C, evalRat_X, Rat.cast_ofNat]
+
+private theorem evalRat_ex3Dp6 (u : Fin 2 → ℝ) :
+    evalRat u ex3Dp6 = u 1 + 27 / 20 := by
+  simp only [ex3Dp6, evalRat_add, evalRat_C, evalRat_X]
+  norm_num
+
+private theorem evalRat_ex3Dq12 (u : Fin 2 → ℝ) :
+    evalRat u ex3Dq12 = (u 1 ^ 2 + u 0 ^ 2) ^ 2 + u 1 ^ 2 + u 0 ^ 2 - 3 := by
+  simp only [ex3Dq12, evalRat_sub, evalRat_add, evalRat_pow, evalRat_C, evalRat_X, Rat.cast_ofNat]
+
+/-- **Appendix A (`main.tex:997, 1016-1022`).**
+Formalization of the modified CAlC method's four-interval mixed open/closed covering over
+`s = (0)` using samples `a₁ = 0`, `a₂ = -3/2`, `a₃ = -2`, `a₄ = 2` and flags
+`closed = ![true, false, true, true]`.
+1. The four flagged cells `I₁, I₂, I₃, I₄` cover `{0} × ℝ` (with `I₂` unclosed because `c₁` is
+   non-strict) and each is UNSAT for `ex3DFormula`.
+2. By `isUnsat_flaggedCell_propagation_of_dim_le_one` (`m = 1 ≤ 1`), the derived base cell at
+   `x = 0` is UNSAT for `ex3DFormula`, with propagated flag `decide (∀ j, closed j = true) = false`
+   (since `closed 1 = false`, matching `main.tex:1020-1022`). -/
+theorem ex3D_mixed_covering_unsat :
+    let P : Fin 4 → Finset (MvPolynomial (Fin 2) ℚ) :=
+      ![{ex3Dp4, ex3Dp6}, {ex3Dp4, ex3Dq12}, {ex3Dp4}, {ex3Dp4}]
+    let s : Fin 1 → ℝ := ![0]
+    let s' : Fin 4 → ℝ := ![0, -(3 / 2), -2, 2]
+    let closed : Fin 4 → Bool := ![true, false, true, true]
+    (cylinderSet ({s} : Set (Fin 1 → ℝ)) ⊆
+      ⋃ j, flaggedCell (closed j) (P j) (Fin.snoc (α := fun _ ↦ ℝ) s (s' j))) ∧
+    (∀ j, IsUnsat ex3DFormula (by omega : 2 ≤ 3)
+      (flaggedCell (closed j) (P j) (Fin.snoc (α := fun _ ↦ ℝ) s (s' j)))) ∧
+    decide (∀ j, closed j = true) = false ∧
+    IsUnsat ex3DFormula (Nat.le_of_succ_le (by omega : 2 ≤ 3))
+      (flaggedCell (decide (∀ j, closed j = true)) (collinsCoveringProj P) s) := by
+  let P : Fin 4 → Finset (MvPolynomial (Fin 2) ℚ) :=
+    ![{ex3Dp4, ex3Dp6}, {ex3Dp4, ex3Dq12}, {ex3Dp4}, {ex3Dp4}]
+  let s : Fin 1 → ℝ := ![0]
+  let s' : Fin 4 → ℝ := ![0, -(3 / 2), -2, 2]
+  let closed : Fin 4 → Bool := ![true, false, true, true]
+  have hP0 : P 0 = {ex3Dp4, ex3Dp6} := rfl
+  have hP1 : P 1 = {ex3Dp4, ex3Dq12} := rfl
+  have hP2 : P 2 = {ex3Dp4} := rfl
+  have hP3 : P 3 = {ex3Dp4} := rfl
+  have hc0 : closed 0 = true := rfl
+  have hc1 : closed 1 = false := rfl
+  have hc2 : closed 2 = true := rfl
+  have hc3 : closed 3 = true := rfl
+  have hv0 (a b : ℝ) : (![a, b] : Fin 2 → ℝ) 0 = a := rfl
+  have hv1 (a b : ℝ) : (![a, b] : Fin 2 → ℝ) 1 = b := rfl
+  have hsnoc (t : ℝ) : Fin.snoc (α := fun _ ↦ ℝ) s t = ![0, t] := by
+    funext k
+    fin_cases k
+    · exact snoc1_ex_zero s t
+    · exact snoc1_ex_one s t
+  -- Cell `I₁`: `{x² + y² < 3 ∧ y > -27/20}` ⊆ `S(P 0, (0, 0))` ⊆ `{x² + y² < 3 ∧ y > -27/20}`.
+  let K0 : Set (Fin 2 → ℝ) := {u | u 0 ^ 2 + u 1 ^ 2 < 3 ∧ -(27 / 20 : ℝ) < u 1}
+  have hK0_isCell : IsCell K0 := by
+    refine isCell_of_isConnected ⟨⟨0, by norm_num [K0]⟩, fun U V hU hV hUV hKU hKV ↦ ?_⟩
+    have h0K : (0 : Fin 2 → ℝ) ∈ K0 := by norm_num [K0]
+    have hS_pre (u : Fin 2 → ℝ) (hu : u ∈ K0) :
+        IsPreconnected ((fun t : ℝ ↦ t • u) '' Icc (0 : ℝ) 1) ∧
+          ((fun t : ℝ ↦ t • u) '' Icc (0 : ℝ) 1 ⊆ K0) := by
+      refine ⟨(isConnected_Icc (zero_le_one : (0 : ℝ) ≤ 1)).isPreconnected.image _
+        (continuous_id.smul continuous_const).continuousOn, ?_⟩
+      rintro _ ⟨t, ⟨ht0, ht1⟩, rfl⟩
+      have ht2 : t ^ 2 ≤ 1 := by nlinarith
+      constructor
+      · change (t * u 0) ^ 2 + (t * u 1) ^ 2 < 3
+        have : (t * u 0) ^ 2 + (t * u 1) ^ 2 = t ^ 2 * (u 0 ^ 2 + u 1 ^ 2) := by ring
+        rw [this]
+        have hnn : 0 ≤ u 0 ^ 2 + u 1 ^ 2 := by positivity
+        nlinarith [hu.1]
+      · change -(27 / 20 : ℝ) < t * u 1
+        rcases le_or_gt 0 (u 1) with hu1 | hu1
+        · have : 0 ≤ t * u 1 := mul_nonneg ht0 hu1
+          linarith
+        · nlinarith [hu.2]
+    by_cases h0U : (0 : Fin 2 → ℝ) ∈ U
+    · rcases hKV with ⟨u, huK, huV⟩
+      obtain ⟨hS_conn, hS_sub⟩ := hS_pre u huK
+      rcases hS_conn U V hU hV (hS_sub.trans hUV)
+          ⟨0, ⟨0, ⟨le_rfl, zero_le_one⟩, zero_smul ℝ u⟩, h0U⟩
+          ⟨u, ⟨1, ⟨zero_le_one, le_rfl⟩, one_smul ℝ u⟩, huV⟩ with ⟨w, hwS, hwU, hwV⟩
+      exact ⟨w, hS_sub hwS, hwU, hwV⟩
+    · have h0V : (0 : Fin 2 → ℝ) ∈ V := (hUV h0K).resolve_left h0U
+      rcases hKU with ⟨u, huK, huU⟩
+      obtain ⟨hS_conn, hS_sub⟩ := hS_pre u huK
+      rcases hS_conn U V hU hV (hS_sub.trans hUV)
+          ⟨u, ⟨1, ⟨zero_le_one, le_rfl⟩, one_smul ℝ u⟩, huU⟩
+          ⟨0, ⟨0, ⟨le_rfl, zero_le_one⟩, zero_smul ℝ u⟩, h0V⟩ with ⟨w, hwS, hwU, hwV⟩
+      exact ⟨w, hS_sub hwS, hwU, hwV⟩
+  have hK0_eq : maxSignInvariantCell (P 0 : Set _) (Fin.snoc (α := fun _ ↦ ℝ) s (s' 0)) = K0 := by
+    have hmem : Fin.snoc (α := fun _ ↦ ℝ) s (s' 0) ∈ K0 := by
+      rw [hsnoc]; norm_num [K0, s', hv0, hv1]
+    have hinv : IsSignInvariantFor (P 0 : Set _) K0 := by
+      rw [isSignInvariantFor_iff]
+      intro q hq
+      rw [hP0] at hq
+      simp only [Finset.coe_insert, Finset.coe_singleton, mem_insert_iff, mem_singleton_iff] at hq
+      refine TauCeti.signInvariant_def.2 fun x hx y hy ↦ ?_
+      rcases hq with rfl | rfl
+      · have hxneg : evalRat x ex3Dp4 < 0 := by rw [evalRat_ex3Dp4]; linarith [hx.1]
+        have hyneg : evalRat y ex3Dp4 < 0 := by rw [evalRat_ex3Dp4]; linarith [hy.1]
+        rw [sign_eq_neg_one_iff.2 hxneg, sign_eq_neg_one_iff.2 hyneg]
+      · have hxpos : 0 < evalRat x ex3Dp6 := by rw [evalRat_ex3Dp6]; linarith [hx.2]
+        have hypos : 0 < evalRat y ex3Dp6 := by rw [evalRat_ex3Dp6]; linarith [hy.2]
+        rw [sign_eq_one_iff.2 hxpos, sign_eq_one_iff.2 hypos]
+    refine Subset.antisymm (fun u hu ↦ ?_) (subset_maxSignInvariantCell hK0_isCell hmem hinv)
+    have hsc := mem_signClass.1
+      (maxSignInvariantCell_subset_signClass (P 0 : Set _) (Fin.snoc (α := fun _ ↦ ℝ) s (s' 0)) hu)
+    have hp4 := hsc ex3Dp4 (by rw [hP0]; simp)
+    have hp6 := hsc ex3Dp6 (by rw [hP0]; simp)
+    have h0_p4 : evalRat (Fin.snoc (α := fun _ ↦ ℝ) s (s' 0)) ex3Dp4 < 0 := by
+      rw [hsnoc, evalRat_ex3Dp4, hv0, hv1]; norm_num [s']
+    have h0_p6 : 0 < evalRat (Fin.snoc (α := fun _ ↦ ℝ) s (s' 0)) ex3Dp6 := by
+      rw [hsnoc, evalRat_ex3Dp6, hv1]; norm_num [s']
+    have hu4 : evalRat u ex3Dp4 < 0 :=
+      sign_eq_neg_one_iff.1 (hp4.trans (sign_eq_neg_one_iff.2 h0_p4))
+    have hu6 : 0 < evalRat u ex3Dp6 := sign_eq_one_iff.1 (hp6.trans (sign_eq_one_iff.2 h0_p6))
+    rw [evalRat_ex3Dp4] at hu4
+    rw [evalRat_ex3Dp6] at hu6
+    exact ⟨by linarith, by linarith⟩
+  -- Segment `J₁` inside `I₂ = S(P 1, (0, -3/2))`: `{0} × (-√3, -5/4)`.
+  let J1 : Set (Fin 2 → ℝ) := (fun t : ℝ ↦ (![0, t] : Fin 2 → ℝ)) '' Ioo (-Real.sqrt 3) (-(5 / 4))
+  have hsqrt3_gt : (5 / 4 : ℝ) < Real.sqrt 3 := by
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 5 / 4)]
+    exact Real.sqrt_lt_sqrt (by positivity) (by norm_num)
+  have hsqrt3_gt1 : (1 : ℝ) < Real.sqrt 3 := by
+    rw [← Real.sqrt_one]
+    exact Real.sqrt_lt_sqrt zero_le_one (by norm_num)
+  have hsqrt3_lt2 : Real.sqrt 3 < 2 := by
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+    exact Real.sqrt_lt_sqrt (by positivity) (by norm_num)
+  have hJ1_sub : J1 ⊆ maxSignInvariantCell (P 1 : Set _) (Fin.snoc (α := fun _ ↦ ℝ) s (s' 1)) := by
+    have hcell : IsCell J1 :=
+      isCell_of_isConnected ((isConnected_Ioo (by linarith : -Real.sqrt 3 < -(5 / 4))).image _
+        (continuous_pi fun k ↦ by
+          fin_cases k <;> [exact continuous_const; exact continuous_id]).continuousOn)
+    have hmem : Fin.snoc (α := fun _ ↦ ℝ) s (s' 1) ∈ J1 := by
+      refine ⟨-(3 / 2), ⟨?_, by norm_num⟩, ?_⟩
+      · rw [neg_lt, neg_neg]
+        rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 3 / 2)]
+        exact Real.sqrt_lt_sqrt (by positivity) (by norm_num)
+      · rw [hsnoc]; rfl
+    have hinv : IsSignInvariantFor (P 1 : Set _) J1 := by
+      rw [isSignInvariantFor_iff]
+      intro q hq
+      rw [hP1] at hq
+      simp only [Finset.coe_insert, Finset.coe_singleton, mem_insert_iff, mem_singleton_iff] at hq
+      refine TauCeti.signInvariant_def.2 fun x hx y hy ↦ ?_
+      rcases hx with ⟨a, ⟨ha1, ha2⟩, rfl⟩
+      rcases hy with ⟨b, ⟨hb1, hb2⟩, rfl⟩
+      have hsq_lt (t : ℝ) (ht1 : -Real.sqrt 3 < t) (ht2 : t < -(5 / 4)) : t ^ 2 < 3 := by
+        have ht_neg : t < 0 := by linarith
+        have hpos : -t < Real.sqrt 3 := by linarith
+        have hsq : (-t) ^ 2 < (Real.sqrt 3) ^ 2 := by nlinarith
+        rw [neg_sq, Real.sq_sqrt (by norm_num)] at hsq
+        exact hsq
+      have hsq_gt (t : ℝ) (ht2 : t < -(5 / 4)) : (25 / 16 : ℝ) < t ^ 2 := by nlinarith
+      rcases hq with rfl | rfl
+      · have hax : evalRat ![0, a] ex3Dp4 < 0 := by
+          rw [evalRat_ex3Dp4, hv0, hv1]; linarith [hsq_lt a ha1 ha2]
+        have hby : evalRat ![0, b] ex3Dp4 < 0 := by
+          rw [evalRat_ex3Dp4, hv0, hv1]; linarith [hsq_lt b hb1 hb2]
+        rw [sign_eq_neg_one_iff.2 hax, sign_eq_neg_one_iff.2 hby]
+      · have hax : 0 < evalRat ![0, a] ex3Dq12 := by
+          rw [evalRat_ex3Dq12, hv0, hv1]
+          have ha_gt := hsq_gt a ha2
+          nlinarith
+        have hby : 0 < evalRat ![0, b] ex3Dq12 := by
+          rw [evalRat_ex3Dq12, hv0, hv1]
+          have hb_gt := hsq_gt b hb2
+          nlinarith
+        rw [sign_eq_one_iff.2 hax, sign_eq_one_iff.2 hby]
+    exact subset_maxSignInvariantCell hcell hmem hinv
+  -- Segment `J₂` inside `I₃ = S(P 2, (0, -2))`: `{0} × (-∞, -√3)`.
+  let J2 : Set (Fin 2 → ℝ) := (fun t : ℝ ↦ (![0, t] : Fin 2 → ℝ)) '' Iio (-Real.sqrt 3)
+  have hJ2_sub : J2 ⊆ maxSignInvariantCell (P 2 : Set _) (Fin.snoc (α := fun _ ↦ ℝ) s (s' 2)) := by
+    have hcell : IsCell J2 :=
+      isCell_of_isConnected (isConnected_Iio.image _ (continuous_pi fun k ↦ by
+        fin_cases k <;> [exact continuous_const; exact continuous_id]).continuousOn)
+    have hmem : Fin.snoc (α := fun _ ↦ ℝ) s (s' 2) ∈ J2 :=
+      ⟨-2, by change (-2 : ℝ) < -Real.sqrt 3; linarith, by rw [hsnoc]; rfl⟩
+    have hinv : IsSignInvariantFor (P 2 : Set _) J2 := by
+      rw [isSignInvariantFor_iff]
+      intro q hq
+      rw [hP2] at hq
+      rw [Finset.coe_singleton, mem_singleton_iff] at hq
+      subst hq
+      refine TauCeti.signInvariant_def.2 fun x hx y hy ↦ ?_
+      rcases hx with ⟨a, ha, rfl⟩
+      rcases hy with ⟨b, hb, rfl⟩
+      have ha3 : 3 < a ^ 2 := by
+        have h1 : Real.sqrt 3 < -a := by linarith [mem_Iio.1 ha]
+        have h2 : (Real.sqrt 3) ^ 2 < (-a) ^ 2 := by nlinarith [Real.sqrt_nonneg 3]
+        rwa [Real.sq_sqrt (by norm_num), neg_sq] at h2
+      have hb3 : 3 < b ^ 2 := by
+        have h1 : Real.sqrt 3 < -b := by linarith [mem_Iio.1 hb]
+        have h2 : (Real.sqrt 3) ^ 2 < (-b) ^ 2 := by nlinarith [Real.sqrt_nonneg 3]
+        rwa [Real.sq_sqrt (by norm_num), neg_sq] at h2
+      have hax : 0 < evalRat ![0, a] ex3Dp4 := by rw [evalRat_ex3Dp4, hv0, hv1]; linarith
+      have hby : 0 < evalRat ![0, b] ex3Dp4 := by rw [evalRat_ex3Dp4, hv0, hv1]; linarith
+      rw [sign_eq_one_iff.2 hax, sign_eq_one_iff.2 hby]
+    exact subset_maxSignInvariantCell hcell hmem hinv
+  -- Segment `J₃` inside `I₄ = S(P 3, (0, 2))`: `{0} × (√3, ∞)`.
+  let J3 : Set (Fin 2 → ℝ) := (fun t : ℝ ↦ (![0, t] : Fin 2 → ℝ)) '' Ioi (Real.sqrt 3)
+  have hJ3_sub : J3 ⊆ maxSignInvariantCell (P 3 : Set _) (Fin.snoc (α := fun _ ↦ ℝ) s (s' 3)) := by
+    have hcell : IsCell J3 :=
+      isCell_of_isConnected (isConnected_Ioi.image _ (continuous_pi fun k ↦ by
+        fin_cases k <;> [exact continuous_const; exact continuous_id]).continuousOn)
+    have hmem : Fin.snoc (α := fun _ ↦ ℝ) s (s' 3) ∈ J3 :=
+      ⟨2, by change Real.sqrt 3 < 2; exact hsqrt3_lt2, by rw [hsnoc]; rfl⟩
+    have hinv : IsSignInvariantFor (P 3 : Set _) J3 := by
+      rw [isSignInvariantFor_iff]
+      intro q hq
+      rw [hP3] at hq
+      rw [Finset.coe_singleton, mem_singleton_iff] at hq
+      subst hq
+      refine TauCeti.signInvariant_def.2 fun x hx y hy ↦ ?_
+      rcases hx with ⟨a, ha, rfl⟩
+      rcases hy with ⟨b, hb, rfl⟩
+      have ha3 : 3 < a ^ 2 := by
+        have h1 : Real.sqrt 3 < a := mem_Ioi.1 ha
+        have h2 : (Real.sqrt 3) ^ 2 < a ^ 2 := by nlinarith [Real.sqrt_nonneg 3]
+        rwa [Real.sq_sqrt (by norm_num)] at h2
+      have hb3 : 3 < b ^ 2 := by
+        have h1 : Real.sqrt 3 < b := mem_Ioi.1 hb
+        have h2 : (Real.sqrt 3) ^ 2 < b ^ 2 := by nlinarith [Real.sqrt_nonneg 3]
+        rwa [Real.sq_sqrt (by norm_num)] at h2
+      have hax : 0 < evalRat ![0, a] ex3Dp4 := by rw [evalRat_ex3Dp4, hv0, hv1]; linarith
+      have hby : 0 < evalRat ![0, b] ex3Dp4 := by rw [evalRat_ex3Dp4, hv0, hv1]; linarith
+      rw [sign_eq_one_iff.2 hax, sign_eq_one_iff.2 hby]
+    exact subset_maxSignInvariantCell hcell hmem hinv
+  -- 1. Covering of `{s} × ℝ` by the mixed flagged cells.
+  have hcov : cylinderSet ({s} : Set (Fin 1 → ℝ)) ⊆
+      ⋃ j, flaggedCell (closed j) (P j) (Fin.snoc (α := fun _ ↦ ℝ) s (s' j)) := by
+    intro u hu
+    have hu_init : Fin.init u = s := mem_singleton_iff.1 (mem_cylinderSet.1 hu)
+    have hu0 : u 0 = 0 := by
+      have h0 : Fin.init u 0 = s 0 := congrFun hu_init 0
+      simpa [Fin.init_def, s] using h0
+    have hu_eq : u = ![0, u 1] := by
+      funext k
+      fin_cases k <;> [exact hu0; rfl]
+    rcases le_or_gt (u 1) (-Real.sqrt 3) with hle_neg | hgt_neg
+    · refine mem_iUnion.2 ⟨2, ?_⟩
+      rw [hc2, flaggedCell_true]
+      have hlim : Filter.Tendsto (fun n : ℕ ↦ (![0, u 1 - 1 / ((n : ℝ) + 1)] : Fin 2 → ℝ))
+          Filter.atTop (𝓝 u) := by
+        rw [tendsto_pi_nhds]
+        intro k
+        rcases (by fin_cases k <;> decide : k = 0 ∨ k = 1) with rfl | rfl
+        · change Filter.Tendsto (fun _ : ℕ ↦ (0 : ℝ)) Filter.atTop (𝓝 (u 0))
+          simpa only [hu0] using tendsto_const_nhds
+        · have hsub : Filter.Tendsto (fun n : ℕ ↦ u 1 - 1 / ((n : ℝ) + 1))
+              Filter.atTop (𝓝 (u 1 - 0)) :=
+            tendsto_const_nhds.sub tendsto_one_div_add_atTop_nhds_zero_nat
+          change Filter.Tendsto (fun n : ℕ ↦ u 1 - 1 / ((n : ℝ) + 1)) Filter.atTop (𝓝 (u 1))
+          simpa only [sub_zero] using hsub
+      refine mem_closure_of_tendsto hlim (Filter.Eventually.of_forall fun n ↦ hJ2_sub ?_)
+      refine ⟨u 1 - 1 / ((n : ℝ) + 1), ?_, rfl⟩
+      rw [mem_Iio]
+      have : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+      linarith
+    · rcases le_or_gt (u 1) (-(27 / 20 : ℝ)) with hle_mid | hgt_mid
+      · refine mem_iUnion.2 ⟨1, ?_⟩
+        rw [hc1, flaggedCell_false]
+        exact hJ1_sub ⟨u 1, ⟨hgt_neg, by linarith⟩, hu_eq.symm⟩
+      · rcases le_or_gt (u 1) (Real.sqrt 3) with hle_pos | hgt_pos
+        · refine mem_iUnion.2 ⟨0, ?_⟩
+          rw [hc0, flaggedCell_true, hK0_eq]
+          rcases lt_or_eq_of_le hle_pos with hlt_pos | heq_pos
+          · refine subset_closure ⟨?_, hgt_mid⟩
+            rw [hu0, zero_pow two_ne_zero, zero_add]
+            have h1 : -Real.sqrt 3 < u 1 := hgt_neg
+            nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+          · have hlim : Filter.Tendsto
+                (fun n : ℕ ↦ (![0, Real.sqrt 3 - 1 / ((n : ℝ) + 2)] : Fin 2 → ℝ))
+                Filter.atTop (𝓝 u) := by
+              rw [tendsto_pi_nhds]
+              intro k
+              rcases (by fin_cases k <;> decide : k = 0 ∨ k = 1) with rfl | rfl
+              · change Filter.Tendsto (fun _ : ℕ ↦ (0 : ℝ)) Filter.atTop (𝓝 (u 0))
+                simpa only [hu0] using tendsto_const_nhds
+              · have hzero : Filter.Tendsto (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 2))
+                    Filter.atTop (𝓝 0) := by
+                  have h1 := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp
+                    (Filter.tendsto_add_atTop_nat 1)
+                  simpa only [Function.comp_def, Nat.cast_add, Nat.cast_one, add_assoc,
+                    one_add_one_eq_two] using h1
+                have hsub : Filter.Tendsto (fun n : ℕ ↦ Real.sqrt 3 - 1 / ((n : ℝ) + 2))
+                    Filter.atTop (𝓝 (Real.sqrt 3 - 0)) := tendsto_const_nhds.sub hzero
+                change Filter.Tendsto (fun n : ℕ ↦ Real.sqrt 3 - 1 / ((n : ℝ) + 2))
+                  Filter.atTop (𝓝 (u 1))
+                simpa only [sub_zero, heq_pos] using hsub
+            refine mem_closure_of_tendsto hlim (Filter.Eventually.of_forall fun n ↦ ?_)
+            have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 2) := by positivity
+            have hle_half : (1 : ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 := by
+              have h2 : (2 : ℝ) ≤ (n : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) n]
+              exact one_div_le_one_div_of_le zero_lt_two h2
+            refine ⟨?_, ?_⟩
+            · rw [hv0, hv1, zero_pow two_ne_zero, zero_add]
+              have hle_sqrt : Real.sqrt 3 - 1 / ((n : ℝ) + 2) < Real.sqrt 3 := by linarith
+              have hnn : 0 ≤ Real.sqrt 3 - 1 / ((n : ℝ) + 2) := by linarith
+              have hsq : (Real.sqrt 3 - 1 / ((n : ℝ) + 2)) ^ 2 < (Real.sqrt 3) ^ 2 := by nlinarith
+              rwa [Real.sq_sqrt (by norm_num)] at hsq
+            · rw [hv1]; linarith
+        · refine mem_iUnion.2 ⟨3, ?_⟩
+          rw [hc3, flaggedCell_true]
+          exact subset_closure (hJ3_sub ⟨u 1, hgt_pos, hu_eq.symm⟩)
+  -- 2. Each parent flagged cell is UNSAT for `ex3DFormula`.
+  have hunsat : ∀ j, IsUnsat ex3DFormula (by omega : 2 ≤ 3)
+      (flaggedCell (closed j) (P j) (Fin.snoc (α := fun _ ↦ ℝ) s (s' j))) := by
+    intro j
+    rcases (by fin_cases j <;> decide : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3) with rfl | rfl | rfl | rfl
+    · rw [hc0, flaggedCell_true, hK0_eq]
+      rw [isUnsat_iff]
+      intro u hu w hwu hholds
+      have hw0 : w 0 = u 0 := by have h := congrFun hwu 0; rw [projCoords_apply] at h; exact h
+      have hw1 : w 1 = u 1 := by have h := congrFun hwu 1; rw [projCoords_apply] at h; exact h
+      have hK0_cl : closure K0 ⊆ {v : Fin 2 → ℝ | v 0 ^ 2 + v 1 ^ 2 ≤ 3 ∧ -(27 / 20 : ℝ) ≤ v 1} :=
+        closure_minimal (fun v hv ↦ ⟨le_of_lt hv.1, le_of_lt hv.2⟩)
+          ((isClosed_le (((continuous_apply 0).pow 2).add ((continuous_apply 1).pow 2))
+            continuous_const).inter (isClosed_le continuous_const (continuous_apply 1)))
+      have hu_cl := hK0_cl hu
+      simp only [ex3DFormula, Formula.holds_and, Formula.holds_atom, ex3Dc1, ex3Dc2, ex3Dc3,
+        Constraint.holds_iff, ConstraintRel.holds_ge, ConstraintRel.holds_lt,
+        ConstraintRel.holds_gt, evalRat_ex3DPoly1, evalRat_ex3DPoly2, evalRat_ex3DPoly3] at hholds
+      rcases hholds with ⟨-, h2, h3⟩
+      rw [hw0, hw1] at h2 h3
+      linarith [hu_cl.2]
+    · rw [hc1, flaggedCell_false]
+      rw [isUnsat_iff]
+      intro u hu w hwu hholds
+      have hw0 : w 0 = u 0 := by have h := congrFun hwu 0; rw [projCoords_apply] at h; exact h
+      have hw1 : w 1 = u 1 := by have h := congrFun hwu 1; rw [projCoords_apply] at h; exact h
+      have hsc := mem_signClass.1
+        (maxSignInvariantCell_subset_signClass (P 1 : Set _)
+          (Fin.snoc (α := fun _ ↦ ℝ) s (s' 1)) hu)
+        ex3Dq12 (by rw [hP1]; simp)
+      have h0_pos : 0 < evalRat (Fin.snoc (α := fun _ ↦ ℝ) s (s' 1)) ex3Dq12 := by
+        rw [hsnoc, evalRat_ex3Dq12, hv0, hv1]; norm_num [s']
+      have hu_pos : 0 < evalRat u ex3Dq12 :=
+        sign_eq_one_iff.1 (hsc.trans (sign_eq_one_iff.2 h0_pos))
+      rw [evalRat_ex3Dq12] at hu_pos
+      simp only [ex3DFormula, Formula.holds_and, Formula.holds_atom, ex3Dc1, ex3Dc2, ex3Dc3,
+        Constraint.holds_iff, ConstraintRel.holds_ge, ConstraintRel.holds_lt,
+        ConstraintRel.holds_gt, evalRat_ex3DPoly1, evalRat_ex3DPoly2, evalRat_ex3DPoly3] at hholds
+      rcases hholds with ⟨h1, h2, -⟩
+      rw [hw0, hw1] at h1 h2
+      have hnn : 0 ≤ u 1 ^ 2 + u 0 ^ 2 := by positivity
+      have hz2 : (u 1 ^ 2 + u 0 ^ 2) ^ 2 ≤ w 2 ^ 2 := by nlinarith
+      linarith
+    · rw [hc2, flaggedCell_true]
+      refine isUnsat_closure_of_violates_strict_constraint (c := ⟨ex3Dp4, .lt⟩)
+        ((Constraint.isStrict_iff _).2 ConstraintRel.isStrict_lt)
+        (fun w hw ↦ ?_) fun u hu hholds ↦ ?_
+      · simp only [ex3DFormula, Formula.holds_and, Formula.holds_atom, ex3Dc2,
+          Constraint.holds_iff, ConstraintRel.holds_lt, evalRat_ex3DPoly2, evalRat_ex3Dp4] at hw ⊢
+        have h2 := hw.2.1
+        have hw0 : projCoords (by omega : 2 ≤ 3) w 0 = w 0 := by rw [projCoords_apply]; rfl
+        have hw1 : projCoords (by omega : 2 ≤ 3) w 1 = w 1 := by rw [projCoords_apply]; rfl
+        rw [hw0, hw1]
+        nlinarith [sq_nonneg (w 2)]
+      · have hsc := mem_signClass.1
+          (maxSignInvariantCell_subset_signClass (P 2 : Set _)
+            (Fin.snoc (α := fun _ ↦ ℝ) s (s' 2)) hu)
+          ex3Dp4 (by rw [hP2]; simp)
+        have h0_pos : 0 < evalRat (Fin.snoc (α := fun _ ↦ ℝ) s (s' 2)) ex3Dp4 := by
+          rw [hsnoc, evalRat_ex3Dp4, hv0, hv1]; norm_num [s']
+        have hu_pos : 0 < evalRat u ex3Dp4 :=
+          sign_eq_one_iff.1 (hsc.trans (sign_eq_one_iff.2 h0_pos))
+        simp only [Constraint.holds_iff, ConstraintRel.holds_lt] at hholds
+        linarith
+    · rw [hc3, flaggedCell_true]
+      refine isUnsat_closure_of_violates_strict_constraint (c := ⟨ex3Dp4, .lt⟩)
+        ((Constraint.isStrict_iff _).2 ConstraintRel.isStrict_lt)
+        (fun w hw ↦ ?_) fun u hu hholds ↦ ?_
+      · simp only [ex3DFormula, Formula.holds_and, Formula.holds_atom, ex3Dc2,
+          Constraint.holds_iff, ConstraintRel.holds_lt, evalRat_ex3DPoly2, evalRat_ex3Dp4] at hw ⊢
+        have h2 := hw.2.1
+        have hw0 : projCoords (by omega : 2 ≤ 3) w 0 = w 0 := by rw [projCoords_apply]; rfl
+        have hw1 : projCoords (by omega : 2 ≤ 3) w 1 = w 1 := by rw [projCoords_apply]; rfl
+        rw [hw0, hw1]
+        nlinarith [sq_nonneg (w 2)]
+      · have hsc := mem_signClass.1
+          (maxSignInvariantCell_subset_signClass (P 3 : Set _)
+            (Fin.snoc (α := fun _ ↦ ℝ) s (s' 3)) hu)
+          ex3Dp4 (by rw [hP3]; simp)
+        have h0_pos : 0 < evalRat (Fin.snoc (α := fun _ ↦ ℝ) s (s' 3)) ex3Dp4 := by
+          rw [hsnoc, evalRat_ex3Dp4, hv0, hv1]; norm_num [s']
+        have hu_pos : 0 < evalRat u ex3Dp4 :=
+          sign_eq_one_iff.1 (hsc.trans (sign_eq_one_iff.2 h0_pos))
+        simp only [Constraint.holds_iff, ConstraintRel.holds_lt] at hholds
+        linarith
+  have hdec : decide (∀ j, closed j = true) = false := by
+    refine decide_eq_false fun h ↦ ?_
+    have h1 := h 1
+    simp [hc1] at h1
+  exact ⟨hcov, hunsat, hdec, isUnsat_flaggedCell_propagation_of_dim_le_one
+    (by omega : 1 + 1 ≤ 3) (by omega : 1 ≤ 1) ex3DFormula P s s' closed hcov hunsat⟩
 
 end Papers.arxiv_2306_16757

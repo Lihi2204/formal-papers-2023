@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mumtaz Hussain, Junjie Shi, "An
-   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v1.
+   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.NumberTheory.DiophantineApproximation.Dirichlet
 This module formalizes the Diophantine shrinking-target sets, asymptotic growth exponents,
 simultaneous Dirichlet approximation bounds, shifted-rational counting estimates, and
 growth/nonemptiness calculus for *An exponentially shrinking problem* by Mumtaz Hussain and
-Junjie Shi (`arXiv:2302.10379v1`).
+Junjie Shi (`arXiv:2302.10379v2`).
 
 ## Main declarations
 

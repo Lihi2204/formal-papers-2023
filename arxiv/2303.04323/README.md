@@ -1,5 +1,7 @@
 # Geometry-informed dynamic mode decomposition in origami dynamics (`arXiv:2303.04323v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following statement and typographical discrepancies in the compiled LaTeX source of Shuaifeng Li, Yasuhiro Miyazawa, Koshiro Yamaguchi, Panayotis G. Kevrekidis, and Jinkyu Yang, *"Geometry-informed dynamic mode decomposition in origami dynamics"* (`arXiv:2303.04323v1`), were identified and resolved during formalization:

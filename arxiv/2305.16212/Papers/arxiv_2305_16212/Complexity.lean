@@ -192,27 +192,38 @@ theorem iterations_isBigO {ι : Type*}
   Cslib.CostIsBigO.of_le_add_mul 0 2 fun i ↦ by
     simpa using (iterations_le_two_mul_card (hb₁ i) (hb₂ i) (hw₁ i) (hw₂ i) (dv₁ i) (dv₂ i)).2
 
-/-- Main asymptotic complexity theorem (`main.tex:591–592`): the total `Δ`-evaluation cost of
-Algorithm 1 is `O(N) · (C_{Δ₁} + C_{Δ₂})`, formalized via `Cslib.CostIsBigO`. -/
-theorem totalDeltaCost_isBigO {ι : Type*} (c₁ c₂ : ℕ)
+/-- Main asymptotic complexity theorem (`main.tex:591–592`): when per-instance call costs
+`c₁ i, c₂ i` are bounded by monotone functions `C₁ N, C₂ N` of `N = |Uᵢ|`, the total
+`Δ`-evaluation cost of Algorithm 1 is `O(N) · (C₁(N) + C₂(N))`, formalized via
+`Cslib.CostIsBigO`. -/
+theorem totalDeltaCost_isBigO {ι : Type*} (C₁ C₂ : ℕ → ℕ)
+    (hC₁ : Monotone C₁) (hC₂ : Monotone C₂)
+    (c₁ c₂ : ι → ℕ)
     (U : ι → Finset Var) (f₁ f₂ : ι → Finset Var → Finset Var) (dv₁ dv₂ : ι → Finset Var)
+    (hc₁ : ∀ i, c₁ i ≤ C₁ (U i).card) (hc₂ : ∀ i, c₂ i ≤ C₂ (U i).card)
     (hb₁ : ∀ i, BoundedBy (U i) (f₁ i)) (hb₂ : ∀ i, BoundedBy (U i) (f₂ i))
     (hw₁ : ∀ i, WeaklyExtensiveOn (U i) (f₁ i)) (hw₂ : ∀ i, WeaklyExtensiveOn (U i) (f₂ i)) :
-    Cslib.CostIsBigO Filter.atTop (fun n : ℕ ↦ (n : ℝ) * ((c₁ + c₂ : ℕ) : ℝ))
+    Cslib.CostIsBigO Filter.atTop (fun n : ℕ ↦ (n : ℝ) * ((C₁ n + C₂ n : ℕ) : ℝ))
       (fun i ↦ (U i).card)
-      (fun i ↦ totalDeltaCost c₁ c₂ (commonVarSetState (U i) (f₁ i) (f₂ i) (dv₁ i) (dv₂ i))) := by
-  refine Cslib.CostIsBigO.of_le_nat (F := fun n ↦ (n + 1) * (c₁ + c₂)) ?_ ?_ ?_
+      (fun i ↦ totalDeltaCost (c₁ i) (c₂ i)
+        (commonVarSetState (U i) (f₁ i) (f₂ i) (dv₁ i) (dv₂ i))) := by
+  refine Cslib.CostIsBigO.of_le_nat (F := fun n ↦ (n + 1) * (C₁ n + C₂ n)) ?_ ?_ ?_
   · intro m n hmn
-    exact Nat.mul_le_mul_right (c₁ + c₂) (Nat.add_le_add_right hmn 1)
+    exact Nat.mul_le_mul (Nat.add_le_add_right hmn 1) (Nat.add_le_add (hC₁ hmn) (hC₂ hmn))
   · rw [Asymptotics.isBigO_iff]
     refine ⟨2, Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩⟩
     have hn' : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    have hc : (0 : ℝ) ≤ ((c₁ + c₂ : ℕ) : ℝ) := Nat.cast_nonneg _
+    have hc : (0 : ℝ) ≤ ((C₁ n + C₂ n : ℕ) : ℝ) := Nat.cast_nonneg _
     rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
     push_cast
     nlinarith
   · intro i
-    exact totalDeltaCost_le (hb₁ i) (hb₂ i) (hw₁ i) (hw₂ i) (dv₁ i) (dv₂ i) c₁ c₂
+    calc
+      totalDeltaCost (c₁ i) (c₂ i) (commonVarSetState (U i) (f₁ i) (f₂ i) (dv₁ i) (dv₂ i))
+        ≤ ((U i).card + 1) * (c₁ i + c₂ i) :=
+          totalDeltaCost_le (hb₁ i) (hb₂ i) (hw₁ i) (hw₂ i) (dv₁ i) (dv₂ i) (c₁ i) (c₂ i)
+      _ ≤ ((U i).card + 1) * (C₁ (U i).card + C₂ (U i).card) :=
+          Nat.mul_le_mul_left _ (Nat.add_le_add (hc₁ i) (hc₂ i))
 
 end UpperBounds
 

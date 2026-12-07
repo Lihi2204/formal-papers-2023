@@ -1,5 +1,7 @@
 # Quickest Change Detection with Controlled Sensing (`arXiv:2310.17223v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Quickest Change Detection with Controlled Sensing* (`arXiv:2310.17223v1`), Sections 2–4 and the Appendix, together with shared sequential change-point foundations in [`PaperLib.Statistics.Sequential.LaiLowerBound`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Statistics/Sequential/LaiLowerBound.lean).
 
 All formalized theorems, amended statements, joint non-vacuity witnesses, and counterexamples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.

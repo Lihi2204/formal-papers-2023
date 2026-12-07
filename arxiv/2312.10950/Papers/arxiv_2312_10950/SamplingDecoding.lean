@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanwen Yao, Waleed Abu Laban, Christian
    Häger, Alexandre Graell i Amat, Henry D. Pfister, "Belief Propagation Decoding of Quantum
-   LDPC Codes with Guided Decimation", arXiv:2312.10950 (v1), https://arxiv.org/abs/2312.10950v1.
+   LDPC Codes with Guided Decimation", arXiv:2312.10950 (v2), https://arxiv.org/abs/2312.10950v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 Formalizes Section 2.3 (Eqs. 13–14), Section 4.1 (`\label{subsec:sampling}`, Eqs. 29–30, and
 Theorem 1 `\label{thm:DQML_vs_sampling}`), and Appendix A (`main.tex:1903–1959`, Eqs. 44–45) of
 Yao, Abu Laban, Häger, Graell i Amat, and Pfister, *Belief Propagation Decoding of Quantum LDPC
-Codes with Guided Decimation* (`arXiv:2312.10950v1`), under standard Lean axioms on top of
+Codes with Guided Decimation* (`arXiv:2312.10950v2`), under standard Lean axioms on top of
 `Papers.arxiv_2312_10950.StabilizerCodes`.
 
 ## Main declarations
@@ -41,7 +41,7 @@ Codes with Guided Decimation* (`arXiv:2312.10950v1`), under standard Lean axioms
 
 ## Formalization notes
 
-In Appendix A, Equation (45) (`main.tex:1934–1957`, `arXiv:2312.10950v1`), a misplaced parenthesis
+In Appendix A, Equation (45) (`main.tex:1934–1957`, `arXiv:2312.10950v2`), a misplaced parenthesis
 on line 1955 prints $1 - (1 - P_{\mathrm{DQML}}^2)$ instead of $1 - (1 - P_{\mathrm{DQML}})^2$
 (and lines 1952–1954 omit the sum over $S$ inside the square). The sharp repair is proved in
 `samplingErrorProb_le_one_sub_sq`, and the literal inequality is refuted on the 3-qubit

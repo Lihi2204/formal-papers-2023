@@ -15,37 +15,38 @@ public import Papers.arxiv_2303_06515.GeneralizationBound
 /-!
 # Convergence Rates, Universal Consistency, and Constrained Penalty Convergence
 
-Formalizes Section 5 (`\label{convergence-rates}`, line 426), Appendix B
+Formalizes Section 5 (line 426), Appendix B
 Lemmas 6–7, and Appendix C Theorem 2 and
 Corollary 2 of Bertsimas &
 Villalobos Carballo, *"Multistage Stochastic Optimization via Kernels"* (`arXiv:2303.06515v1`).
 
 ## Main declarations & source correspondence
-* Appendix B Lemma 6 (`\label{rate_conv}`, `\eqref{sum_bound}`, lines 974–1007):
+* Appendix B Lemma 6 (Eq. (44), lines 974–1007):
   `lemma6_sum_bound`, `lemma6_rate_conv_popMin`, `lemma6_rate_conv_avgIterate`,
   `rate_conv_smokEmpiricalMin` (with corrected $\|\mathbf{u}^\lambda - \mathbf{u}^0\|^2$ numerator).
-* Section 5 Theorem 1 (`\label{convergence-rates}`, lines 405–415) & Appendix C Theorem 2
-  (`\label{convergence-rates-final}`, lines 1026–1042): `theorem2_convergence_rate_penalized`,
+* Section 5 Theorem 1 (lines 405–415) & Appendix C Theorem 2
+  (lines 1026–1042): `theorem2_convergence_rate_penalized`,
   `theorem2_convergence_rate_bddBelow`, `theorem1_convergence_rate`,
   `theorem1_convergence_rate_bddBelow`.
-* Section 5 Corollary 1 (`\label{corollary}`, lines 416–426):
+* Section 5 Corollary 1 (lines 416–426):
   `inf_expectedLoss_eq_uncondExpectedCost`, `corollary1_l1_convergence`,
   `corollary1_convergence_in_probability`.
-* Appendix B Lemma 7 (`\label{const-violation}`, lines 1009–1021) & Appendix C Corollary 2
-  (`\label{corollary-final}`, lines 1044–1085): `lemma7_constraintViolation_le`,
+* Appendix B Lemma 7 (lines 1009–1021) & Appendix C Corollary 2
+  (lines 1044–1085): `lemma7_constraintViolation_le`,
   `lemma7_constraintViolation_le_of_lower_bound`, `lemma7_tendsto_constraintViolation_zero`,
   `corollary2a_constraintViolation_eventually_lt`, `corollary2a_constraintViolation_tendsto_zero`,
   `corollary2b_penalized_l1_convergence`, `corollary2c_expected_cost_asymptotic_le`.
 
 ## Formalization Notes
-* **Appendix B, Lemma 6 (lines 978, 992–995, 1004)**: drops the exponent $2$ on
-  $\|\mathbf{u}^\lambda - \mathbf{u}^0\|_{\mathcal{H}}^2$, prints $P_1$ for $P_2$ in
-  $\varepsilon_n = P_2 \eta_n^2$, and compares $E^\lambda(\mathbf{u}^*_{\mathcal{S}})$ directly
-  to the population trajectory minimum; `rate_conv_smokEmpiricalMin` bridges empirical and
-  population minimization via Rademacher generalization (`GeneralizationBound.lean`).
-* **Appendix B, Lemma 7 (line 1018)**: drops $-c_0$ from the violation numerator; both
-  `lemma7_constraintViolation_le_of_lower_bound` ($c \ge c_0$) and unconditional
-  `lemma7_constraintViolation_le` (from `Assumption2 c C`) are formalized.
+* **Theorem 1 / Theorem 2 & Appendix B, Lemma 6 (lines 405–415, 978, 992–1004)**: Lemma 6 drops
+  the exponent $2$ on $\|\mathbf{u}^\lambda - \mathbf{u}^0\|_{\mathcal{H}}^2$, prints $P_1$ for
+  $P_2$, and compares $E^\lambda(\mathbf{u}^*_{\mathcal{S}})$ to the population minimum;
+  `rate_conv_smokEmpiricalMin` bridges via `GeneralizationBound.lean`, and the uniform
+  $\mathcal{O}(\eta/\lambda)$ forms (`theorem1_convergence_rate_bddBelow`,
+  `theorem2_convergence_rate_bddBelow`) require bounded-below cost `E_star ≤ expectedLoss` and
+  `lam ≤ 1` (without needing `η ≤ 1`).
+* **Appendix B, Lemma 7 (line 1018)**: drops $-c_0$; `lemma7_constraintViolation_le_of_lower_bound`
+  and `lemma7_constraintViolation_le` require only continuity of each $g_q$.
 -/
 
 public section
@@ -244,7 +245,7 @@ theorem norm_smokAvgIterate_le {M : ℕ} {L : DecisionVec T r → FullData X W �
         rw [← Finset.sum_mul]
         field_simp [hsum_pos.ne']
 
-/-- **Appendix B, Lemma 6 (`\eqref{sum_bound}`, lines 988–996, corrected with squared initial
+/-- **Appendix B, Lemma 6 (Eq. (44), lines 988–996, corrected with squared initial
 distance)**: expected step-size-weighted population excess risk along the SMOK trajectory. -/
 theorem lemma6_sum_bound {N : ℕ} {L : DecisionVec T r → FullData X W → ℝ}
     {μ : Measure (FullData X W)} [IsProbabilityMeasure μ] {κ C lam P₂ : ℝ}
@@ -372,7 +373,7 @@ theorem lemma6_sum_bound {N : ℕ} {L : DecisionVec T r → FullData X W → ℝ
         hit₀_norm n) (sq_nonneg _)
   rw [hlhs_eq, hrhs_eq] at hint_mono; linarith
 
-/-- **Appendix B, Lemma 6 (`\label{rate_conv}`, lines 974–1007) for `smokPopMin`**:
+/-- **Appendix B, Lemma 6 (lines 974–1007) for `smokPopMin`**:
 expected excess regularized risk of $\mathbf{u}^{N^*}$ with corrected
 $\|\mathbf{u}^\lambda - \mathbf{u}^0\|_{\mathcal{H}}^2$ numerator. -/
 theorem lemma6_rate_conv_popMin {M : ℕ} {L : DecisionVec T r → FullData X W → ℝ}
@@ -704,7 +705,7 @@ theorem theorem2_convergence_rate_bddBelow {M : ℕ} {L : DecisionVec T r → Fu
     (hA1 : Assumption1 (X := X) (W := W) H κ) (hL2 : Assumption2 L C) (hL3 : Assumption3 L)
     (hmeas : ∀ v, Measurable (fun z ↦ L v z)) (hL0 : Integrable (fun z ↦ L 0 z) μ)
     (hlam : 0 < lam) (hlam1 : lam ≤ 1) (hP₁ : 0 < P₁) (hP₂ : 0 ≤ P₂)
-    (hη_le_one : P₁ / √(M + 1 : ℝ) ≤ 1) (hη_le : (P₁ / √(M + 1 : ℝ)) * lam ≤ 1)
+    (hη_le : (P₁ / √(M + 1 : ℝ)) * lam ≤ 1)
     (hlow : ∀ u : ProductRKHS H r, E_star ≤ expectedLoss H L μ u)
     {u_lam : ProductRKHS H r} (hmin : IsMinOn (regExpectedLoss H L μ lam) Set.univ u_lam) :
     let η : ℝ := P₁ / √(M + 1 : ℝ)
@@ -712,13 +713,17 @@ theorem theorem2_convergence_rate_bddBelow {M : ℕ} {L : DecisionVec T r → Fu
           (smokEmpiricalMin H L lam (fun _ ↦ η) (fun _ ↦ P₂ * η ^ 2) (smokZeroInit H) S) -
         regExpectedLoss H L μ lam u_lam) ∂(Measure.pi fun _ : Fin (M + 1) ↦ μ)) ≤
       ((expectedLoss H L μ 0 - E_star) / P₁ ^ 2 + 2 * P₂ * κ * C + 8 * κ ^ 2 * C ^ 2 +
-        2 * P₂ * κ * C + P₂ ^ 2 + 2 * rademacherConst T r * κ ^ 2 * C ^ 2 / P₁) *
+        2 * P₂ * κ * C + P₂ ^ 2 * P₁ ^ 2 + 2 * rademacherConst T r * κ ^ 2 * C ^ 2 / P₁) *
         (η / lam) := by
   intro η; rcases (assumption1_iff (X := X) (W := W) H κ).mp hA1 with ⟨hκ, _, _, _⟩
   have hC : 0 ≤ C := ((assumption2_iff L C).mp hL2).1
   have hMpos : (0 : ℝ) < (M + 1 : ℝ) := by positivity
   have hrt_pos : 0 < √(M + 1 : ℝ) := Real.sqrt_pos.mpr hMpos
+  have hrt_ge_one : (1 : ℝ) ≤ √(M + 1 : ℝ) :=
+    calc (1 : ℝ) = √1 := Real.sqrt_one.symm
+      _ ≤ √(M + 1 : ℝ) := Real.sqrt_le_sqrt (by linarith [Nat.cast_nonneg (α := ℝ) M])
   have hη : 0 < η := div_pos hP₁ hrt_pos
+  have hη_le_P₁ : η ≤ P₁ := div_le_self hP₁.le hrt_ge_one
   have hlam_norm : (lam / 2) * ‖u_lam‖ ^ 2 ≤ expectedLoss H L μ 0 - E_star := by
     have hopt : regExpectedLoss H L μ lam u_lam ≤ regExpectedLoss H L μ lam 0 :=
       hmin (Set.mem_univ 0)
@@ -753,16 +758,17 @@ theorem theorem2_convergence_rate_bddBelow {M : ℕ} {L : DecisionVec T r → Fu
   have hterm3 : 2 * P₂ * κ * C * η ^ 2 ≤ (2 * P₂ * κ * C) * (η / lam) :=
     mul_le_mul_of_nonneg_left (by nlinarith [hη.le, (le_div_iff₀ hlam).mpr hη_le,
       show η * (1 / lam) = η / lam from by ring]) (by positivity)
-  have hterm4 : P₂ ^ 2 * η ^ 3 ≤ P₂ ^ 2 * (η / lam) := by
-    have hη2_le : η ^ 2 ≤ 1 := by nlinarith [mul_le_mul hη_le_one hη_le_one hη.le zero_le_one]
+  have hterm4 : P₂ ^ 2 * η ^ 3 ≤ (P₂ ^ 2 * P₁ ^ 2) * (η / lam) := by
+    have hη2_le : η ^ 2 ≤ P₁ ^ 2 := by nlinarith [mul_le_mul hη_le_P₁ hη_le_P₁ hη.le hP₁.le]
     have hη_le_div : η ≤ η / lam := (le_div_iff₀ hlam).mpr (mul_le_of_le_one_right hη.le hlam1)
-    exact mul_le_mul_of_nonneg_left (by nlinarith [hη.le, hη2_le, hη_le_div]) (sq_nonneg _)
+    simpa only [show η ^ 3 = η ^ 2 * η from by ring, mul_assoc] using
+      mul_le_mul_of_nonneg_left (mul_le_mul hη2_le hη_le_div hη.le (sq_nonneg _)) (sq_nonneg P₂)
   have hterm5 : 2 * rademacherConst T r * κ ^ 2 * C ^ 2 / (lam * √(M + 1 : ℝ)) =
       (2 * rademacherConst T r * κ ^ 2 * C ^ 2 / P₁) * (η / lam) := by
     dsimp only [η]; field_simp [hP₁.ne', hlam.ne', hrt_pos.ne']
   linarith
 
-/-- **Section 5, Theorem 1 (`\label{convergence-rates}`, lines 405–415)** for unpenalized cost $c$
+/-- **Section 5, Theorem 1 (lines 405–415)** for unpenalized cost $c$
 ($\psi = 0$ specialization of `theorem2_convergence_rate_penalized`). -/
 theorem theorem1_convergence_rate {M : ℕ} {c : DecisionVec T r → FullData X W → ℝ}
     {μ : Measure (FullData X W)} [IsProbabilityMeasure μ] {κ C lam η P₂ : ℝ}
@@ -786,7 +792,7 @@ theorem theorem1_convergence_rate_bddBelow {M : ℕ} {c : DecisionVec T r → Fu
     (hA1 : Assumption1 (X := X) (W := W) H κ) (hc2 : Assumption2 c C) (hc3 : Assumption3 c)
     (hmeas : ∀ v, Measurable (fun z ↦ c v z)) (hc0 : Integrable (fun z ↦ c 0 z) μ)
     (hlam : 0 < lam) (hlam1 : lam ≤ 1) (hP₁ : 0 < P₁) (hP₂ : 0 ≤ P₂)
-    (hη_le_one : P₁ / √(M + 1 : ℝ) ≤ 1) (hη_le : (P₁ / √(M + 1 : ℝ)) * lam ≤ 1)
+    (hη_le : (P₁ / √(M + 1 : ℝ)) * lam ≤ 1)
     (hlow : ∀ u : ProductRKHS H r, E_star ≤ expectedLoss H c μ u)
     {u_lam : ProductRKHS H r} (hmin : IsMinOn (regExpectedLoss H c μ lam) Set.univ u_lam) :
     let η : ℝ := P₁ / √(M + 1 : ℝ)
@@ -794,9 +800,9 @@ theorem theorem1_convergence_rate_bddBelow {M : ℕ} {c : DecisionVec T r → Fu
           (smokEmpiricalMin H c lam (fun _ ↦ η) (fun _ ↦ P₂ * η ^ 2) (smokZeroInit H) S) -
         regExpectedLoss H c μ lam u_lam) ∂(Measure.pi fun _ : Fin (M + 1) ↦ μ)) ≤
       ((expectedLoss H c μ 0 - E_star) / P₁ ^ 2 + 2 * P₂ * κ * C + 8 * κ ^ 2 * C ^ 2 +
-        2 * P₂ * κ * C + P₂ ^ 2 + 2 * rademacherConst T r * κ ^ 2 * C ^ 2 / P₁) *
+        2 * P₂ * κ * C + P₂ ^ 2 * P₁ ^ 2 + 2 * rademacherConst T r * κ ^ 2 * C ^ 2 / P₁) *
         (η / lam) :=
-  theorem2_convergence_rate_bddBelow H hA1 hc2 hc3 hmeas hc0 hlam hlam1 hP₁ hP₂ hη_le_one
+  theorem2_convergence_rate_bddBelow H hA1 hc2 hc3 hmeas hc0 hlam hlam1 hP₁ hP₂
     hη_le hlow hmin
 
 end Theorems1And2
@@ -887,7 +893,7 @@ theorem inf_expectedLoss_eq_uncondExpectedCost {L : DecisionVec T r → FullData
     _ = (∫ z, L (evalAugmentedRule uBar z) z ∂μ) + δ := by
         rw [integral_add hint_bar (integrable_const δ)]; simp [Measure.real_def]
 
-/-- **Section 5, Corollary 1 (`\label{corollary}`, lines 416–422)**:
+/-- **Section 5, Corollary 1 (lines 416–422)**:
 under Assumptions 1–3, with universal kernels, $\lambda_N \to 0$,
 $\lambda_N \sqrt{N} \to \infty$, $\eta_N = P_1 / \sqrt{N}$, and $\varepsilon_N = P_2 \eta_N^2$,
 Algorithm 2 converges in $L_1$ to the optimal augmented rule cost $E(\mathbf{u}^*)$ over
@@ -917,17 +923,17 @@ theorem corollary1_l1_convergence {c : DecisionVec T r → FullData X W → ℝ}
   intro δ hδ
   obtain ⟨u_δ, hu_δ⟩ := hgap.2 (δ / 3) (by positivity)
   rcases eventually_smok_schedule (P₁ := P₁) hlam_zero hlam_sqrt with
-    ⟨hlam_ev1, hsqrt_ev, hη1_ev⟩
+    ⟨hlam_ev1, hsqrt_ev, _⟩
   let K_rate : ℝ := (expectedLoss H c μ 0 - uncondExpectedCost c μ uStar) / P₁ ^ 2 +
-    2 * P₂ * κ * C + 8 * κ ^ 2 * C ^ 2 + 2 * P₂ * κ * C + P₂ ^ 2 +
+    2 * P₂ * κ * C + 8 * κ ^ 2 * C ^ 2 + 2 * P₂ * κ * C + P₂ ^ 2 * P₁ ^ 2 +
     2 * rademacherConst T r * κ ^ 2 * C ^ 2 / P₁
   have hM_ev := hlam_ev1.and ((eventually_smok_norm_lt hlam_zero (s := ‖u_δ‖ ^ 2) (b := δ / 3)
-    (by positivity)).and (hsqrt_ev.and (hη1_ev.and
+    (by positivity)).and (hsqrt_ev.and
       (eventually_smok_rate_lt hlam_sqrt (K := K_rate) (P₁ := P₁) (b := δ / 3)
-        (by positivity)))))
+        (by positivity))))
   obtain ⟨M₀, hM₀⟩ := Filter.eventually_atTop.mp hM_ev
   refine ⟨M₀, fun M hM ↦ ?_⟩
-  rcases hM₀ M hM with ⟨hlam1, hlam_uδ, hsqrt_M, hη_le1, hrate_M⟩
+  rcases hM₀ M hM with ⟨hlam1, hlam_uδ, hsqrt_M, hrate_M⟩
   let η : ℝ := P₁ / √(M + 1 : ℝ)
   let P := Measure.pi (fun _ : Fin (M + 1) ↦ μ)
   let u_S : (Fin (M + 1) → FullData X W) → ProductRKHS H r :=
@@ -937,7 +943,7 @@ theorem corollary1_l1_convergence {c : DecisionVec T r → FullData X W → ℝ}
   obtain ⟨u_lam, hu_lam_min⟩ :=
     (existsUnique_isMinOn_regExpectedLoss H hA1 hc2 hc3 hmeas hc0 (hlam_pos (M + 1))).exists
   have hbd := theorem1_convergence_rate_bddBelow (M := M) H hA1 hc2 hc3 hmeas hc0
-    (hlam_pos (M + 1)) hlam1 hP₁ hP₂ hη_le1 hη_lam hge_star hu_lam_min
+    (hlam_pos (M + 1)) hlam1 hP₁ hP₂ hη_lam hge_star hu_lam_min
   have hreg_uδ : regExpectedLoss H c μ (lam (M + 1)) u_lam - uncondExpectedCost c μ uStar <
       2 * (δ / 3) := by
     have h1 : regExpectedLoss H c μ (lam (M + 1)) u_lam ≤
@@ -1062,9 +1068,8 @@ private lemma integrable_constraintViolation_evalDecision {c : DecisionVec T r �
 
 private lemma expectedLoss_constraintViolation_continuous {c : DecisionVec T r → FullData X W → ℝ}
     {g : Fin Q → DecisionVec T r → ℝ} {μ : Measure (FullData X W)} [IsProbabilityMeasure μ]
-    {κ C C_pen ψ : ℝ} (hA1 : Assumption1 (X := X) (W := W) H κ)
-    (hc2 : Assumption2 c C) (hm_c : ∀ v, Measurable (fun z ↦ c v z))
-    (hc0 : Integrable (fun z ↦ c 0 z) μ) (hψ : 0 < ψ)
+    {κ C C_pen ψ : ℝ} (hA1 : Assumption1 (X := X) (W := W) H κ) (hc2 : Assumption2 c C)
+    (hm_c : ∀ v, Measurable (fun z ↦ c v z)) (hc0 : Integrable (fun z ↦ c 0 z) μ) (hψ : 0 < ψ)
     (hp2 : Assumption2 (penalizedLoss c g ψ) C_pen)
     (hm_p : ∀ v, Measurable (fun z ↦ penalizedLoss c g ψ v z))
     (hp0 : Integrable (fun z ↦ penalizedLoss c g ψ 0 z) μ) :
@@ -1075,6 +1080,33 @@ private lemma expectedLoss_constraintViolation_continuous {c : DecisionVec T r �
       hp0 u).2]
   exact ((continuous_expectedLoss H hA1 hp2 hm_p hp0).sub
     (continuous_expectedLoss H hA1 hc2 hm_c hc0)).div_const ψ
+
+private lemma integrable_constraintViolation_of_continuous {c : DecisionVec T r → FullData X W → ℝ}
+    {g : Fin Q → DecisionVec T r → ℝ} {μ : Measure (FullData X W)} [IsProbabilityMeasure μ]
+    {κ C ψ : ℝ} (hA1 : Assumption1 (X := X) (W := W) H κ) (hc2 : Assumption2 c C)
+    (hm_c : ∀ v, Measurable (fun z ↦ c v z)) (hc0 : Integrable (fun z ↦ c 0 z) μ) (hψ : 0 < ψ)
+    (hg_cont : ∀ q, Continuous (g q)) (u : ProductRKHS H r) :
+    Integrable (fun z ↦ constraintViolation g (evalDecision H u z)) μ ∧
+    ∫ z, constraintViolation g (evalDecision H u z) ∂μ =
+      (expectedLoss H (penalizedLoss c g ψ) μ u - expectedLoss H c μ u) / ψ := by
+  rcases (assumption1_iff (X := X) (W := W) H κ).mp hA1 with ⟨hκ, hk_cont, _, hk_bdd⟩
+  have hcv_cont : Continuous (constraintViolation g) := by
+    rw [show constraintViolation g = fun v ↦ ∑ q : Fin Q, max (0 : ℝ) (g q v) ^ 2 from
+      funext (constraintViolation_def g)]; fun_prop
+  obtain ⟨B, hB⟩ := (isCompact_closedBall (0 : DecisionVec T r) (κ * ‖u‖))
+    |>.exists_bound_of_continuousOn hcv_cont.continuousOn
+  have hint_V : Integrable (fun z ↦ constraintViolation g (evalDecision H u z)) μ :=
+    Integrable.of_bound ((hcv_cont.comp (continuous_evalDecision_of_continuous_stageKernel H
+      hk_cont u)).measurable.aestronglyMeasurable) B (ae_of_all _ fun z ↦
+      hB _ (mem_closedBall_zero_iff.mpr (norm_evalDecision_le_of_kernel_sq_le H hκ
+        (fun t ↦ hk_bdd t z) u)))
+  have hint_c := integrable_loss_evalDecision H hκ hk_cont hk_bdd hc2 hm_c hc0 u
+  have hfun : (fun z ↦ penalizedLoss c g ψ (evalDecision H u z) z) =
+      fun z ↦ c (evalDecision H u z) z + ψ * constraintViolation g (evalDecision H u z) :=
+    funext fun z ↦ penalizedLoss_def c g ψ _ z
+  refine ⟨hint_V, ?_⟩
+  rw [expectedLoss_def, expectedLoss_def, hfun, integral_add hint_c (hint_V.const_mul ψ),
+    integral_const_mul]; field_simp [hψ.ne']; ring
 
 private lemma expectedLoss_penalized_hat_le {c : DecisionVec T r → FullData X W → ℝ}
     {g : Fin Q → DecisionVec T r → ℝ} {μ : Measure (FullData X W)} [IsProbabilityMeasure μ]
@@ -1098,18 +1130,17 @@ private lemma expectedLoss_penalized_hat_le {c : DecisionVec T r → FullData X 
       regExpectedLoss H (penalizedLoss c g ψ) μ lam u_hat := hmin (Set.mem_univ u_hat)
   simp_rw [regExpectedLoss_def] at hmin_le; rw [hE_hat] at hmin_le; linarith
 
-/-- **Appendix B, Lemma 7 (`\label{const-violation}`, lines 1009–1021) — Unconditional Form**:
-given a feasible RKHS rule $\hat{\mathbf{u}}$ with $c(\hat{\mathbf{u}}(\mathbf{z}), \mathbf{z})
-\le C_0$, using `Assumption2 c C` to lower-bound $E^\lambda(\mathbf{u}^{\lambda, \psi}) \ge
-E(0) - \frac{\kappa^2 C^2}{2 \lambda}$ without assuming $c \ge 0$. -/
+/-- **Appendix B, Lemma 7 (lines 1009–1021) — Unconditional Form**:
+given continuous constraints $g_q$ and a feasible RKHS rule $\hat{\mathbf{u}}$ with
+$c(\hat{\mathbf{u}}(\mathbf{z}), \mathbf{z}) \le C_0$, using `Assumption2 c C` to lower-bound
+$E^\lambda(\mathbf{u}^{\lambda, \psi}) \ge E(0) - \frac{\kappa^2 C^2}{2 \lambda}$ without
+assuming $c \ge 0$ or global Lipschitz continuity of `penalizedLoss`. -/
 theorem lemma7_constraintViolation_le {c : DecisionVec T r → FullData X W → ℝ}
     {g : Fin Q → DecisionVec T r → ℝ} {μ : Measure (FullData X W)} [IsProbabilityMeasure μ]
-    {κ C C_pen C₀ lam ψ : ℝ} (hA1 : Assumption1 (X := X) (W := W) H κ)
+    {κ C C₀ lam ψ : ℝ} (hA1 : Assumption1 (X := X) (W := W) H κ)
     (hc2 : Assumption2 c C) (hm_c : ∀ v, Measurable (fun z ↦ c v z))
     (hc0 : Integrable (fun z ↦ c 0 z) μ) (hlam : 0 < lam) (hψ : 0 < ψ)
-    (hp2 : Assumption2 (penalizedLoss c g ψ) C_pen)
-    (hm_p : ∀ v, Measurable (fun z ↦ penalizedLoss c g ψ v z))
-    (hp0 : Integrable (fun z ↦ penalizedLoss c g ψ 0 z) μ)
+    (hg_cont : ∀ q, Continuous (g q))
     {u_hat : ProductRKHS H r} (hfeas : ∀ z, IsVecFeasible g (evalDecision H u_hat z))
     (hC₀ : ∀ z, c (evalDecision H u_hat z) z ≤ C₀)
     {u_lam_psi : ProductRKHS H r}
@@ -1117,8 +1148,7 @@ theorem lemma7_constraintViolation_le {c : DecisionVec T r → FullData X W → 
     ∫ z, constraintViolation g (evalDecision H u_lam_psi z) ∂μ ≤
       (C₀ + (lam / 2) * ‖u_hat‖ ^ 2 - (expectedLoss H c μ 0 - (κ * C) ^ 2 / (2 * lam))) / ψ := by
   rcases (assumption1_iff (X := X) (W := W) H κ).mp hA1 with ⟨hκ, hk_cont, _, hk_bdd⟩
-  have hV := integrable_constraintViolation_evalDecision H hA1 hc2 hm_c hc0 hψ hp2 hm_p hp0
-    u_lam_psi
+  have hV := integrable_constraintViolation_of_continuous H hA1 hc2 hm_c hc0 hψ hg_cont u_lam_psi
   have hhat := expectedLoss_penalized_hat_le H hA1 hc2 hm_c hc0 hfeas hC₀ hmin
   have hlip := abs_expectedLoss_sub_le H hκ hk_cont hk_bdd hc2 hm_c hc0 u_lam_psi 0
   rw [sub_zero] at hlip
@@ -1131,41 +1161,36 @@ theorem lemma7_constraintViolation_le {c : DecisionVec T r → FullData X W → 
       (lam * ‖u_lam_psi‖ - κ * C) ^ 2 / (2 * lam) := by field_simp [hlam.ne']; ring
   rw [hV.2]; exact div_le_div_of_nonneg_right (by linarith) hψ.le
 
-/-- **Appendix B, Lemma 7 (`\label{const-violation}`, line 1018) — Lower-Bounded Cost Form**:
-when $c_0 \le c(\mathbf{v}, \mathbf{z})$ everywhere, the constraint violation is bounded by
-$(C_0 + \frac{\lambda}{2} \|\hat{\mathbf{u}}\|^2 - c_0) / \psi$. -/
+/-- **Appendix B, Lemma 7 (line 1018) — Lower-Bounded Cost Form**:
+when $c_0 \le c(\mathbf{v}, \mathbf{z})$ everywhere and each $g_q$ is continuous, the constraint
+violation is bounded by $(C_0 + \frac{\lambda}{2} \|\hat{\mathbf{u}}\|^2 - c_0) / \psi$. -/
 theorem lemma7_constraintViolation_le_of_lower_bound {c : DecisionVec T r → FullData X W → ℝ}
     {g : Fin Q → DecisionVec T r → ℝ} {μ : Measure (FullData X W)} [IsProbabilityMeasure μ]
-    {κ C C_pen c₀ C₀ lam ψ : ℝ} (hA1 : Assumption1 (X := X) (W := W) H κ)
+    {κ C c₀ C₀ lam ψ : ℝ} (hA1 : Assumption1 (X := X) (W := W) H κ)
     (hc2 : Assumption2 c C) (hm_c : ∀ v, Measurable (fun z ↦ c v z))
     (hc0 : Integrable (fun z ↦ c 0 z) μ) (hlam : 0 < lam) (hψ : 0 < ψ)
-    (hp2 : Assumption2 (penalizedLoss c g ψ) C_pen)
-    (hm_p : ∀ v, Measurable (fun z ↦ penalizedLoss c g ψ v z))
-    (hp0 : Integrable (fun z ↦ penalizedLoss c g ψ 0 z) μ)
+    (hg_cont : ∀ q, Continuous (g q))
     (hc_low : ∀ v z, c₀ ≤ c v z) {u_hat : ProductRKHS H r}
     (hfeas : ∀ z, IsVecFeasible g (evalDecision H u_hat z))
     (hC₀ : ∀ z, c (evalDecision H u_hat z) z ≤ C₀) {u_lam_psi : ProductRKHS H r}
     (hmin : IsMinOn (regExpectedLoss H (penalizedLoss c g ψ) μ lam) Set.univ u_lam_psi) :
     ∫ z, constraintViolation g (evalDecision H u_lam_psi z) ∂μ ≤
       (C₀ + (lam / 2) * ‖u_hat‖ ^ 2 - c₀) / ψ := by
-  have hV := integrable_constraintViolation_evalDecision H hA1 hc2 hm_c hc0 hψ hp2 hm_p hp0
-    u_lam_psi
+  have hV := integrable_constraintViolation_of_continuous H hA1 hc2 hm_c hc0 hψ hg_cont u_lam_psi
   have hhat := expectedLoss_penalized_hat_le H hA1 hc2 hm_c hc0 hfeas hC₀ hmin
   have hc0_le := const_le_expectedLoss_of_le H hA1 hc2 hm_c hc0 hc_low u_lam_psi
   have hnn : 0 ≤ (lam / 2) * ‖u_lam_psi‖ ^ 2 := by positivity
   rw [hV.2]; exact div_le_div_of_nonneg_right (by linarith) hψ.le
 
-/-- **Appendix B, Lemma 7 (`\label{const-violation}`, line 1012)**:
+/-- **Appendix B, Lemma 7 (line 1012)**:
 expected squared constraint violation of $\mathbf{u}^{\lambda, \psi}$ vanishes as
-$\psi \to \infty$. -/
+$\psi \to \infty$ for any continuous constraints $g_q$. -/
 theorem lemma7_tendsto_constraintViolation_zero {c : DecisionVec T r → FullData X W → ℝ}
     {g : Fin Q → DecisionVec T r → ℝ} {μ : Measure (FullData X W)} [IsProbabilityMeasure μ]
     {κ C C₀ lam : ℝ} (hA1 : Assumption1 (X := X) (W := W) H κ)
     (hc2 : Assumption2 c C) (hm_c : ∀ v, Measurable (fun z ↦ c v z))
-    (hc0 : Integrable (fun z ↦ c 0 z) μ) (hlam : 0 < lam) {C_pen : ℝ → ℝ}
-    (hp2 : ∀ ψ, 0 < ψ → Assumption2 (penalizedLoss c g ψ) (C_pen ψ))
-    (hm_p : ∀ ψ, 0 < ψ → ∀ v, Measurable (fun z ↦ penalizedLoss c g ψ v z))
-    (hp0 : ∀ ψ, 0 < ψ → Integrable (fun z ↦ penalizedLoss c g ψ 0 z) μ)
+    (hc0 : Integrable (fun z ↦ c 0 z) μ) (hlam : 0 < lam)
+    (hg_cont : ∀ q, Continuous (g q))
     {u_hat : ProductRKHS H r} (hfeas : ∀ z, IsVecFeasible g (evalDecision H u_hat z))
     (hC₀ : ∀ z, c (evalDecision H u_hat z) z ≤ C₀) {u_lam_psi : ℝ → ProductRKHS H r}
     (hmin : ∀ ψ, 0 < ψ →
@@ -1178,8 +1203,7 @@ theorem lemma7_tendsto_constraintViolation_zero {c : DecisionVec T r → FullDat
     (Filter.Eventually.of_forall fun ψ ↦
       integral_nonneg fun z ↦ constraintViolation_nonneg g (evalDecision H (u_lam_psi ψ) z)) ?_
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with ψ hψ
-  exact lemma7_constraintViolation_le H hA1 hc2 hm_c hc0 hlam hψ (hp2 ψ hψ) (hm_p ψ hψ)
-    (hp0 ψ hψ) hfeas hC₀ (hmin ψ hψ)
+  exact lemma7_constraintViolation_le H hA1 hc2 hm_c hc0 hlam hψ hg_cont hfeas hC₀ (hmin ψ hψ)
 
 end Lemma7
 
@@ -1191,7 +1215,7 @@ variable {X : Type*} {T Q : ℕ} {W : Fin T → Type*}
 variable (H : Fin T → Type*) [∀ t, NormedAddCommGroup (H t)] [∀ t, InnerProductSpace ℝ (H t)]
   [∀ t, CompleteSpace (H t)] [∀ t, RKHS ℝ (H t) (PrefixData X W t) ℝ] {r : Fin T → ℕ}
 
-/-- **Appendix C, Corollary 2a (`\label{corollary-final}`, line 1049)**:
+/-- **Appendix C, Corollary 2a (line 1049)**:
 for any tolerance $\delta > 0$, for all sufficiently large penalty parameters $\psi$ and all
 sufficiently large sample sizes $M + 1$, the expected squared constraint violation of Algorithm 2's
 solution $\mathbf{u}^*_{\mathcal{S}, \psi}$ is strictly less than $\delta$. -/
@@ -1234,15 +1258,15 @@ theorem corollary2a_constraintViolation_eventually_lt
     const_le_expectedLoss_of_le H hA1 (hp2 ψ hψ) (hm_p ψ hψ) (hp0 ψ hψ)
       fun v z ↦ (hc_low _ z).trans (le_penalizedLoss c g hψ.le _ z)
   rcases eventually_smok_schedule (P₁ := P₁) hlam_zero hlam_sqrt with
-    ⟨hlam_ev1, hsqrt_ev, hη1_ev⟩
+    ⟨hlam_ev1, hsqrt_ev, _⟩
   let K_ψ : ℝ := (expectedLoss H (penalizedLoss c g ψ) μ 0 - c₀) / P₁ ^ 2 +
-    2 * P₂ * κ * C_pen ψ + 8 * κ ^ 2 * (C_pen ψ) ^ 2 + 2 * P₂ * κ * C_pen ψ + P₂ ^ 2 +
+    2 * P₂ * κ * C_pen ψ + 8 * κ ^ 2 * (C_pen ψ) ^ 2 + 2 * P₂ * κ * C_pen ψ + P₂ ^ 2 * P₁ ^ 2 +
     2 * rademacherConst T r * κ ^ 2 * (C_pen ψ) ^ 2 / P₁
   filter_upwards [hlam_ev1,
     eventually_smok_norm_lt hlam_zero (s := ‖u_hat‖ ^ 2) (b := ψ * (δ / 4)) (by positivity),
-    hsqrt_ev, hη1_ev,
+    hsqrt_ev,
     eventually_smok_rate_lt hlam_sqrt (K := K_ψ) (P₁ := P₁) (b := ψ * (δ / 4)) (by positivity)]
-    with M hlam1 hlam_hat hsqrt_M hη_le1 hrate_M
+    with M hlam1 hlam_hat hsqrt_M hrate_M
   let η : ℝ := P₁ / √(M + 1 : ℝ)
   let P := Measure.pi (fun _ : Fin (M + 1) ↦ μ)
   let u_S : (Fin (M + 1) → FullData X W) → ProductRKHS H r :=
@@ -1253,7 +1277,7 @@ theorem corollary2a_constraintViolation_eventually_lt
   obtain ⟨u_lam, hu_lam_min⟩ := (existsUnique_isMinOn_regExpectedLoss H hA1 (hp2 ψ hψ) (hp3 ψ hψ)
     (hm_p ψ hψ) (hp0 ψ hψ) (hlam_pos (M + 1))).exists
   have hbd := theorem2_convergence_rate_bddBelow (M := M) H hA1 (hp2 ψ hψ) (hp3 ψ hψ)
-    (hm_p ψ hψ) (hp0 ψ hψ) (hlam_pos (M + 1)) hlam1 hP₁ hP₂ hη_le1 hη_lam hlow_ψ hu_lam_min
+    (hm_p ψ hψ) (hp0 ψ hψ) (hlam_pos (M + 1)) hlam1 hP₁ hP₂ hη_lam hlow_ψ hu_lam_min
   have hreg_hat : regExpectedLoss H (penalizedLoss c g ψ) μ (lam (M + 1)) u_lam ≤
       C₀ + (lam (M + 1) / 2) * ‖u_hat‖ ^ 2 := by
     rw [regExpectedLoss_def]
@@ -1307,7 +1331,7 @@ theorem corollary2a_constraintViolation_eventually_lt
   have hC₀_lt : C₀ - c₀ < ψ * (δ / 2) := ((div_lt_iff₀ hψ).mp hgap_ψ).trans_eq (mul_comm _ _)
   exact hint_mono.trans_lt ((div_lt_iff₀ hψ).mpr (by linarith [hbd.trans_lt hrate_M]))
 
-/-- **Appendix C, Corollary 2a (`\label{corollary-final}`, Limit Form)**:
+/-- **Appendix C, Corollary 2a (Limit Form)**:
 if $L_V(\psi)$ is the $M \to \infty$ limit of expected constraint violation at penalty $\psi$,
 then $L_V(\psi) \to 0$ as $\psi \to \infty$. -/
 theorem corollary2a_constraintViolation_tendsto_zero
@@ -1345,7 +1369,7 @@ theorem corollary2a_constraintViolation_tendsto_zero
     integral_nonneg fun S ↦ integral_nonneg fun z ↦ constraintViolation_nonneg g _)
   rw [Real.dist_eq, sub_zero, abs_of_nonneg hLV_nn]; linarith
 
-/-- **Appendix C, Corollary 2b (`\label{corollary-final}`, line 1050)**:
+/-- **Appendix C, Corollary 2b (line 1050)**:
 for every $\psi > 0$, Algorithm 2 applied to the penalized loss $c^\psi$ converges in $L_1$ to the
 optimal penalized augmented-rule cost $E^\psi(\mathbf{u}^\psi)$ over $\mathcal{F}$. -/
 theorem corollary2b_penalized_l1_convergence {c : DecisionVec T r → FullData X W → ℝ}
@@ -1369,7 +1393,7 @@ theorem corollary2b_penalized_l1_convergence {c : DecisionVec T r → FullData X
   corollary1_l1_convergence H hA1 hp2 hp3 hm_p hp0 hP₁ hP₂ uPsi huPsi lam hlam_pos hlam_zero
     hlam_sqrt
 
-/-- **Appendix C, Corollary 2c (`\label{corollary-final}`, line 1051)**:
+/-- **Appendix C, Corollary 2c (line 1051)**:
 for every $\psi > 0$, the expected unpenalized cost $\mathbb{E}[E(\mathbf{u}^*_{\mathcal{S},
 \psi})]$ is asymptotically bounded above by the constrained optimum $E(\mathbf{u}^*)$ over
 feasible rules in $\mathcal{F}$ (expressed both as `∀ δ > 0, ∀ᶠ M, 𝔼[E(u^*_{S,ψ})] ≤ E(u^*) + δ`

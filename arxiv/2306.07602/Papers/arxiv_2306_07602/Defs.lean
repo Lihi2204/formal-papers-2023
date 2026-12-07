@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juemin Lin, Jianchun Wu, "Deciding whether
-   a mapping torus is of full rank", arXiv:2306.07602, https://arxiv.org/abs/2306.07602.
+   a mapping torus is of full rank", arXiv:2306.07602v1, https://arxiv.org/abs/2306.07602v1.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Data.Int.ModEq
 
 This module defines the paper-level abbreviations and matrix types used throughout the
 formalization of Juemin Lin and Jianchun Wu, *Deciding whether a mapping torus is of full rank*
-(`arXiv:2306.07602`):
+(`arXiv:2306.07602v1`):
 - Orbit subgroups `orbitSubgroup`, generating orbit sets `IsGeneratingOrbitSet`, minimal
   generating orbit sets `IsMinGeneratingOrbitSet`, and minimal orbit generator count `minOrbitGen`
   (Section 2, Definition 2.1).

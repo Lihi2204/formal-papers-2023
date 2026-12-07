@@ -24,14 +24,14 @@ Zuluaga Botero, *An alternative definition of tense operators on residuated latt
 - `KalmanAlgebra L`: Kalman's construction `K(L) = {(a, b) ∈ L × L | a * b = ⊥}` carrying a
   `DRLAlgebra` structure for every `ICRDLAlgebra L`.
 - `KalmanAlgebra.G`, `KalmanAlgebra.H`, `KalmanAlgebra.F`, `KalmanAlgebra.P`: lifted tense
-  operators on `KalmanAlgebra L` (Lemma 22, `\label{lf}`).
+  operators on `KalmanAlgebra L` (Lemma 22).
 - `KalmanAlgebra.instTenseDRLAlgebra`: for every `StrongTenseICRDLAlgebra L`, `K(L)` is a
-  `TenseDRLAlgebra` (Lemma 23, `\label{kalmanH}`). Also includes a finite counterexample on
+  `TenseDRLAlgebra` (Lemma 23). Also includes a finite counterexample on
   `SixElemKalmanCounterexample` showing `(t4)` fails in `K(L)` without `(T4_inf)`, and a finite
   counterexample on `KalmanAlgebra ThreeChainAsymDual` showing the literal `F(x * y)` printing in
   Lemma 20 `(t8)` fails.
 - `ConeAlgebra A`: the upper cone `C(A) = {x ∈ A | c ≤ x}` carrying a `StrongTenseICRDLAlgebra`
-  structure for every `TenseDRLAlgebra A` (Lemma 24, `\label{tDRL to tICRL}`, object part).
+  structure for every `TenseDRLAlgebra A` (Lemma 24, object part).
 
 Morphism classes, functors `K` and `C`, natural isomorphisms `α` and `β`, condition `(CK^\cdot)`,
 and the categorical equivalence (Theorem 28) are formalized in `KalmanEquivalence.lean`.
@@ -48,15 +48,15 @@ Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 5
 (lines 496–627):
 
 - Kalman DRL-algebra `K(L)` (lines 500–515): `KalmanAlgebra`, `KalmanAlgebra.instDRLAlgebra`.
-- Lemma 22 (`\label{lf}`, lines 526–535): `KalmanAlgebra.G`, `KalmanAlgebra.H`,
+- Lemma 22 (lines 526–535): `KalmanAlgebra.G`, `KalmanAlgebra.H`,
   `KalmanAlgebra.F`, `KalmanAlgebra.P`, `KalmanAlgebra.F_eq_inv_G_inv`,
   `KalmanAlgebra.P_eq_inv_H_inv`.
-- Lemma 23 (`\label{kalmanH}`, lines 538–598): `KalmanAlgebra.instTenseDRLAlgebra`.
-- Cone ICRDL-algebra `C(A)` and Lemma 24 object part (`\label{tDRL to tICRL}`, lines 603–627):
+- Lemma 23 (lines 538–598): `KalmanAlgebra.instTenseDRLAlgebra`.
+- Cone ICRDL-algebra `C(A)` and Lemma 24 object part (lines 603–627):
   `ConeAlgebra`, `ConeAlgebra.instICRDLAlgebra`, `ConeAlgebra.instStrongTenseICRDLAlgebra`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10876
 
@@ -220,10 +220,12 @@ instance instCommResiduatedLattice : CommResiduatedLattice (KalmanAlgebra L) whe
       rwa [mul_comm]
 
 /-- Involutive negation `~(a, b) := (b, a)` on `KalmanAlgebra L`. -/
+@[expose]
 def invKalman (x : KalmanAlgebra L) : KalmanAlgebra L :=
   ⟨x.snd, x.fst, mul_comm x.snd x.fst ▸ x.mul_eq_bot⟩
 
 /-- Center element `c := (⊥, ⊥)` of `KalmanAlgebra L`. -/
+@[expose]
 def centerKalman : KalmanAlgebra L :=
   ⟨⊥, ⊥, bot_mul ⊥⟩
 
@@ -260,6 +262,7 @@ section Tense
 variable {L : Type*} [TenseICRDLAlgebra L]
 
 /-- Lifted future necessity operator `G_K(a, b) := (G a, F b)` on `KalmanAlgebra L`. -/
+@[expose]
 def G (x : KalmanAlgebra L) : KalmanAlgebra L :=
   ⟨TenseICRDLAlgebra.G x.fst, TenseICRDLAlgebra.F x.snd, by
     apply le_bot_iff.mp
@@ -270,6 +273,7 @@ def G (x : KalmanAlgebra L) : KalmanAlgebra L :=
       _ = ⊥ := TenseICRDLAlgebra.F_bot⟩
 
 /-- Lifted past necessity operator `H_K(a, b) := (H a, P b)` on `KalmanAlgebra L`. -/
+@[expose]
 def H (x : KalmanAlgebra L) : KalmanAlgebra L :=
   ⟨TenseICRDLAlgebra.H x.fst, TenseICRDLAlgebra.P x.snd, by
     apply le_bot_iff.mp
@@ -280,6 +284,7 @@ def H (x : KalmanAlgebra L) : KalmanAlgebra L :=
       _ = ⊥ := TenseICRDLAlgebra.P_bot⟩
 
 /-- Lifted future possibility operator `F_K(a, b) := (F a, G b)` on `KalmanAlgebra L`. -/
+@[expose]
 def F (x : KalmanAlgebra L) : KalmanAlgebra L :=
   ⟨TenseICRDLAlgebra.F x.fst, TenseICRDLAlgebra.G x.snd, by
     apply le_bot_iff.mp
@@ -292,6 +297,7 @@ def F (x : KalmanAlgebra L) : KalmanAlgebra L :=
       _ = ⊥ := TenseICRDLAlgebra.F_bot⟩
 
 /-- Lifted past possibility operator `P_K(a, b) := (P a, H b)` on `KalmanAlgebra L`. -/
+@[expose]
 def P (x : KalmanAlgebra L) : KalmanAlgebra L :=
   ⟨TenseICRDLAlgebra.P x.fst, TenseICRDLAlgebra.H x.snd, by
     apply le_bot_iff.mp
@@ -407,6 +413,7 @@ inductive SixElemKalmanCounterexample : Type
 namespace SixElemKalmanCounterexample
 
 /-- Order relation `0 < {a, b} < c < d < 1`. -/
+@[expose]
 def le : SixElemKalmanCounterexample → SixElemKalmanCounterexample → Prop
   | zero, _ => True
   | _, one => True
@@ -420,6 +427,7 @@ instance instDecidableRelLe : DecidableRel le := fun x y ↦ by
   cases x <;> cases y <;> unfold le <;> infer_instance
 
 /-- Join on `SixElemKalmanCounterexample`. -/
+@[expose]
 def sup :
     SixElemKalmanCounterexample → SixElemKalmanCounterexample → SixElemKalmanCounterexample
   | zero, y => y
@@ -431,6 +439,7 @@ def sup :
   | _, _ => c
 
 /-- Meet on `SixElemKalmanCounterexample`. -/
+@[expose]
 def inf :
     SixElemKalmanCounterexample → SixElemKalmanCounterexample → SixElemKalmanCounterexample
   | one, y => y
@@ -445,6 +454,7 @@ def inf :
   | _, _ => zero
 
 /-- Drastic monoidal product (`1 * x = x * 1 = x`, `x * y = 0` for `x, y < 1`). -/
+@[expose]
 def mul :
     SixElemKalmanCounterexample → SixElemKalmanCounterexample → SixElemKalmanCounterexample
   | one, y => y
@@ -452,6 +462,7 @@ def mul :
   | _, _ => zero
 
 /-- Residual implication of drastic product on `0 < {a, b} < c < d < 1`. -/
+@[expose]
 def himp :
     SixElemKalmanCounterexample → SixElemKalmanCounterexample → SixElemKalmanCounterexample
   | x, y => if le x y then one else if x = one then y else d
@@ -492,6 +503,7 @@ instance instICRDLAlgebra : ICRDLAlgebra SixElemKalmanCounterexample where
   one_eq_top := rfl
 
 /-- Right adjoint operator `G = H` (`0 ↦ 0, a ↦ a, b ↦ 0, c ↦ a, d ↦ d, 1 ↦ 1`). -/
+@[expose]
 def opG : SixElemKalmanCounterexample → SixElemKalmanCounterexample
   | zero | b => zero
   | a | c => a
@@ -499,6 +511,7 @@ def opG : SixElemKalmanCounterexample → SixElemKalmanCounterexample
   | one => one
 
 /-- Left adjoint operator `F = P` (`0 ↦ 0, a ↦ a, b ↦ d, c ↦ d, d ↦ d, 1 ↦ 1`). -/
+@[expose]
 def opF : SixElemKalmanCounterexample → SixElemKalmanCounterexample
   | zero => zero
   | a => a
@@ -548,6 +561,7 @@ inductive ThreeChainAsymDual : Type
 namespace ThreeChainAsymDual
 
 /-- Order relation `zero < mid < one` on `ThreeChainAsymDual`. -/
+@[expose]
 def le : ThreeChainAsymDual → ThreeChainAsymDual → Prop
   | zero, _ => True
   | _, one => True
@@ -558,6 +572,7 @@ instance instDecidableRelLe : DecidableRel le := fun x y ↦ by
   cases x <;> cases y <;> unfold le <;> infer_instance
 
 /-- Join on `ThreeChainAsymDual`. -/
+@[expose]
 def sup : ThreeChainAsymDual → ThreeChainAsymDual → ThreeChainAsymDual
   | zero, y => y
   | x, zero => x
@@ -565,6 +580,7 @@ def sup : ThreeChainAsymDual → ThreeChainAsymDual → ThreeChainAsymDual
   | mid, mid => mid
 
 /-- Meet on `ThreeChainAsymDual`. -/
+@[expose]
 def inf : ThreeChainAsymDual → ThreeChainAsymDual → ThreeChainAsymDual
   | one, y => y
   | x, one => x
@@ -572,6 +588,7 @@ def inf : ThreeChainAsymDual → ThreeChainAsymDual → ThreeChainAsymDual
   | mid, mid => mid
 
 /-- Heyting implication on `ThreeChainAsymDual`. -/
+@[expose]
 def himp : ThreeChainAsymDual → ThreeChainAsymDual → ThreeChainAsymDual
   | x, y => if le x y then one else y
 
@@ -611,11 +628,13 @@ instance instICRDLAlgebra : ICRDLAlgebra ThreeChainAsymDual where
   one_eq_top := rfl
 
 /-- Operator `G` on `ThreeChainAsymDual` (`zero ↦ zero, mid ↦ zero, one ↦ one`). -/
+@[expose]
 def opG : ThreeChainAsymDual → ThreeChainAsymDual
   | zero | mid => zero
   | one => one
 
 /-- Left adjoint `P` of `opG` (`zero ↦ zero, mid ↦ one, one ↦ one`). -/
+@[expose]
 def opP : ThreeChainAsymDual → ThreeChainAsymDual
   | zero => zero
   | mid | one => one
@@ -775,21 +794,25 @@ section Tense
 variable {A : Type*} [TenseDRLAlgebra A]
 
 /-- Lifted `G` on `ConeAlgebra A`. -/
+@[expose]
 def G (x : ConeAlgebra A) : ConeAlgebra A :=
   ⟨TenseDRLAlgebra.G x.val,
     TenseDRLAlgebra.G_center.symm.trans_le (TenseDRLAlgebra.G_mono x.center_le)⟩
 
 /-- Lifted `H` on `ConeAlgebra A`. -/
+@[expose]
 def H (x : ConeAlgebra A) : ConeAlgebra A :=
   ⟨TenseDRLAlgebra.H x.val,
     TenseDRLAlgebra.H_center.symm.trans_le (TenseDRLAlgebra.H_mono x.center_le)⟩
 
 /-- Lifted `F` on `ConeAlgebra A`. -/
+@[expose]
 def F (x : ConeAlgebra A) : ConeAlgebra A :=
   ⟨TenseDRLAlgebra.F x.val,
     TenseDRLAlgebra.F_center.symm.trans_le (TenseDRLAlgebra.F_mono x.center_le)⟩
 
 /-- Lifted `P` on `ConeAlgebra A`. -/
+@[expose]
 def P (x : ConeAlgebra A) : ConeAlgebra A :=
   ⟨TenseDRLAlgebra.P x.val,
     TenseDRLAlgebra.P_center.symm.trans_le (TenseDRLAlgebra.P_mono x.center_le)⟩

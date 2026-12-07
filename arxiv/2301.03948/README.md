@@ -1,8 +1,10 @@
 # Uniqueness of Norm and Faithfulness of some Product Banach Algebras
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of H. V. Dedania and J. G. Patel, *"Uniqueness of Norm and Faithfulness of some product Banach Algebras"* (`arXiv:2301.03948v1`, `Article_JGP_.tex`).
 
-All definitions, lemmas, propositions, theorems, corollaries, and examples in the compiled TeX source `Article_JGP_.tex` (`arXiv:2301.03948v1`) are formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Three statements in `Article_JGP_.tex`—the necessity direction of Theorem 2.15 (`Article_JGP_.tex:163`), the submultiplicativity claim for $|(a, b)|$ in Definition 2.2 (`Article_JGP_.tex:79`), and the radical formula $\mathrm{rad}(\mathcal{A} \times_0 \mathbb{C}) = \mathbb{C}$ in Definition 2.16 (`Article_JGP_.tex:172`)—do not hold in the stated generality; each is formally refuted via a public standard-Lean-axioms counterexample theorem and replaced by a sharp repaired theorem (see `## Refuted Key Results` and `## Formalization Notes` below).
+All definitions, lemmas, propositions, theorems, corollaries, and examples in the compiled TeX source `Article_JGP_.tex` (`arXiv:2301.03948v1`) are formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Three statements in `Article_JGP_.tex`—the necessity direction of Theorem 2.15 (`Article_JGP_.tex:163`), the submultiplicativity claim for $|(a, b)|$ in Definition 2.2 (`Article_JGP_.tex:79`), and the radical formula $\mathrm{rad}(\mathcal{A} \times_0 \mathbb{C}) = \mathbb{C}$ in Definition 2.16 (`Article_JGP_.tex:172`)—do not hold in the stated generality; each is formally refuted via a public standard-Lean-axioms counterexample theorem and replaced by a sharp repaired theorem (see `## Formalization Notes` below).
 
 ## Source & Attribution
 
@@ -30,6 +32,7 @@ Three statements in `Article_JGP_.tex` (`arXiv:2301.03948v1`) require refinement
 - **Lean declarations**:
   - Counterexamples: `Papers.arxiv_2301_03948.not_submultiplicative_vecNormMaxSub` and `Papers.arxiv_2301_03948.not_definition_2_2_vecNormMaxSub_submultiplicative` (`Papers/arxiv_2301_03948/DirectSumConvolution.lean`).
   - Repair: Replacing $\|a - b\|$ by $\|a + b\|$ gives the pullback of the product norm along the algebra isomorphism $(a, b) \mapsto (a + b, b) : \mathcal{A} \times_d \mathcal{B} \xrightarrow{\sim} \mathcal{A} \times \mathcal{B}$, which is a genuine submultiplicative algebra norm (`Papers.arxiv_2301_03948.DirectSumProd.normMaxAdd`) equivalent to $\|(a, b)\|_1$ (`Papers.arxiv_2301_03948.DirectSumProd.normMaxAdd_equiv_normOne`).
+- **Dependent downstream results**: None (all subsequent results are independent of Definition 2.2's secondary norm formula and are formalized in full).
 
 ### 2. Necessity Direction for Uniqueness of Norm on $\mathcal{A} \times_m \mathcal{X}$ (Theorem 2.15)
 
@@ -40,6 +43,7 @@ Three statements in `Article_JGP_.tex` (`arXiv:2301.03948v1`) require refinement
   - Sufficiency and partial necessity on $\mathcal{A}$: `Papers.arxiv_2301_03948.hasUniqueAlgebraNorm_moduleProd_of_unique`, `Papers.arxiv_2301_03948.algebraNorm_le_const_mul_norm_of_hasUniqueAlgebraNorm_moduleProd`, and `Papers.arxiv_2301_03948.completeAlgebraNormClasses_eq_singleton_of_hasUniqueAlgebraNorm_moduleProd` (`Papers/arxiv_2301_03948/ModuleProduct.lean`).
   - Counterexamples: `Papers.arxiv_2301_03948.not_hasUniqueAlgebraNorm_zeroMul_lp2_of_moduleProd`, `Papers.arxiv_2301_03948.not_hasUniqueAlgebraNorm_zeroMul_lp2`, and `Papers.arxiv_2301_03948.not_theorem_2_15_necessity` (`Papers/arxiv_2301_03948/ModuleProductCounterexample.lean`), proved via `SeqL2.hasUniqueAlgebraNorm_clm_seqL2`, `hasUniqueAlgebraNorm_moduleProd_seqL2`, and `infinite_algebraNormClasses_zeroMul_seqL2`.
   - Repaired equivalence (under trivial bimodule action): `Papers.arxiv_2301_03948.hasUniqueAlgebraNorm_moduleProd_iff_of_zero_action` (`Papers/arxiv_2301_03948/ModuleProduct.lean`).
+- **Dependent downstream results**: None (all subsequent results in Section 2.4 and Section 3 are independent of Theorem 2.15 and are formalized in full).
 
 ### 3. Jacobson Radical of $\mathcal{A} \times_0 \mathbb{C}$ (Definition 2.16)
 
@@ -49,12 +53,7 @@ Three statements in `Article_JGP_.tex` (`arXiv:2301.03948v1`) require refinement
 - **Lean declarations**:
   - Exact radical characterization and equivalence: `Papers.arxiv_2301_03948.mem_nonUnitalJacobson_nullProd_iff`, `Papers.arxiv_2301_03948.scalarIdeal_le_nonUnitalJacobson_nullProd`, and `Papers.arxiv_2301_03948.nonUnitalJacobson_nullProd_eq_scalarIdeal_iff` (`Papers/arxiv_2301_03948/NullProductExamples.lean`).
   - Counterexamples: `Papers.arxiv_2301_03948.strictlyUpperTri2_jacobson_ne_scalarIdeal` and `Papers.arxiv_2301_03948.not_nullProd_jacobson_eq_scalarIdeal` (`Papers/arxiv_2301_03948/NullProductExamples.lean`).
-
-## Refuted Key Results
-
-- **Theorem 2.15 (necessity direction) (`Article_JGP_.tex:163`, `arXiv:2301.03948v1`)**: refuted by `Papers.arxiv_2301_03948.not_theorem_2_15_necessity` and `Papers.arxiv_2301_03948.not_hasUniqueAlgebraNorm_zeroMul_lp2_of_moduleProd` (`Papers/arxiv_2301_03948/ModuleProductCounterexample.lean`), showing that for $\mathcal{A} = \mathcal{B}(\ell^2(\mathbb{N}))$ and $\mathcal{X} = \ell^2(\mathbb{N})$ with left operator evaluation and trivial right action, $\mathcal{A} \times_m \mathcal{X}$ has a unique algebra norm while $\mathcal{X}$ (with zero multiplication) admits infinitely many inequivalent algebra norms. Sufficiency (`Papers.arxiv_2301_03948.hasUniqueAlgebraNorm_moduleProd_of_unique`), partial necessity on $\mathcal{A}$ (`Papers.arxiv_2301_03948.algebraNorm_le_const_mul_norm_of_hasUniqueAlgebraNorm_moduleProd`, `Papers.arxiv_2301_03948.completeAlgebraNormClasses_eq_singleton_of_hasUniqueAlgebraNorm_moduleProd`), and full equivalence under vanishing bimodule action (`Papers.arxiv_2301_03948.hasUniqueAlgebraNorm_moduleProd_iff_of_zero_action`) are proved in `Papers/arxiv_2301_03948/ModuleProduct.lean`; see `## Formalization Notes` §2. Dependent downstream results: None (all subsequent results in Section 2.4 and Section 3 are independent of Theorem 2.15 and are formalized in full).
-- **Definition 2.2 (submultiplicativity of $|(a, b)|$) (, `Article_JGP_.tex:79`, `arXiv:2301.03948v1`)**: refuted by `Papers.arxiv_2301_03948.not_submultiplicative_vecNormMaxSub` and `Papers.arxiv_2301_03948.not_definition_2_2_vecNormMaxSub_submultiplicative` (`Papers/arxiv_2301_03948/DirectSumConvolution.lean`), exhibiting $x = (1, 1) \in \mathbb{C} \times_d \mathbb{C}$ with $|x| = 1$ and $|x \times_d x| = |(3, 1)| = 2 > 1$. Repaired via `Papers.arxiv_2301_03948.DirectSumProd.normMaxAdd` and `Papers.arxiv_2301_03948.DirectSumProd.normMaxAdd_equiv_normOne`; see `## Formalization Notes` §1. Dependent downstream results: None (all subsequent results are independent of Definition 2.2's secondary norm formula and are formalized in full).
-- **Definition 2.16 (Jacobson radical $\mathrm{rad}(\mathcal{A} \times_0 \mathbb{C}) = \mathbb{C}$) (, `Article_JGP_.tex:172`, `arXiv:2301.03948v1`)**: refuted by `Papers.arxiv_2301_03948.not_nullProd_jacobson_eq_scalarIdeal` and `Papers.arxiv_2301_03948.strictlyUpperTri2_jacobson_ne_scalarIdeal` (`Papers/arxiv_2301_03948/NullProductExamples.lean`). Repaired via `Papers.arxiv_2301_03948.mem_nonUnitalJacobson_nullProd_iff` and `Papers.arxiv_2301_03948.nonUnitalJacobson_nullProd_eq_scalarIdeal_iff`; see `## Formalization Notes` §3. Dependent downstream results: None (all subsequent results in Section 2.4 and Section 3 are independent of Definition 2.16's radical identity and are formalized in full).
+- **Dependent downstream results**: None (all subsequent results in Section 2.4 and Section 3 are independent of Definition 2.16's radical identity and are formalized in full).
 
 ## Module Map
 

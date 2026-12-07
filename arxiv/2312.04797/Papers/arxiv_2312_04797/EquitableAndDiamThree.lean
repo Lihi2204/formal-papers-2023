@@ -58,11 +58,11 @@ standard Lean axioms.
 
 * `main.tex` lines 102–143, lines 154–155 and 195–255
   (`\label{Cn}`(iv)–(v)), and lines 715–743.
-* **Erratum 1 (`arXiv:2312.04797v1` line 138)**: constant row sums on $1 \le i < j$
+* **Erratum 1 (`arXiv:2312.04797v2` line 138)**: constant row sums on $1 \le i < j$
   alone do not imply quotient spectrum inclusion
   (`erratum_strictlyUpperEquitable_spectrum_not_subset` on `pawGraph`);
   `equitable_quotient_spectrum_subset` proves `\label{quo}` under equitability on all $(i, j)$.
-* **Erratum 2 (`arXiv:2312.04797v1` line 154, `\label{Cn}`(iv))**: $G_{6, 3, 1, 1}$ violates
+* **Erratum 2 (`arXiv:2312.04797v2` line 154, `\label{Cn}`(iv))**: $G_{6, 3, 1, 1}$ violates
   $2 \le r \le d - 1$ (`erratum_graphGndra_six_three_one_one`: $q_4(G_{6, 3, 1, 1}) = 2 \ne 3$);
   `signlessLapEigenvalues_graphGndra_six_three_two_one` proves the intended $r = 2$ statement.
 -/

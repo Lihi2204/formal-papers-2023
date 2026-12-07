@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yueqi Sheng, Qiang Wu, "Central limit
-   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v1),
+   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v2),
    https://arxiv.org/abs/2312.15774, DOI: https://doi.org/10.1063/5.0213436. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 # Second Moments and Covariance of the Base Talagrand Basis
 
 This module formalizes Section 3.2 of `main.tex`
-(`arXiv:2312.15774v1`), computing the asymptotic variance and covariance of the base Talagrand
+(`arXiv:2312.15774v2`), computing the asymptotic variance and covariance of the base Talagrand
 basis components `T_{1,2}`, `T_1`, and `S_1` in the high-temperature regime `0 ≤ β < betaPrime S`.
 
 ## Main declarations
@@ -33,7 +33,7 @@ basis components `T_{1,2}`, `T_1`, and `S_1` in the high-temperature regime `0 �
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2312.15774v1`):
+- `main.tex` (`arXiv:2312.15774v2`):
   - Section 3.2 (`\label{lem:var T12}`, `\label{thm: variance}`, `\label{lem: T1 var}`,
     `\label{lem:relation1}`, `\label{lem: S1 var}`, `\label{lem:relation2}`,
     `\label{lem: var s1t1}`, lines 901–1262).

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xintai Chen, Biqian Feng, Yongpeng Wu,
    Derrick Wing Kwan Ng, Robert Schober, "Joint Beamforming and Antenna Movement Design for
-   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v1),
-   https://arxiv.org/abs/2308.06720v1. Original paper copyright (c) 2023 the author(s), licensed
+   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v2),
+   https://arxiv.org/abs/2308.06720v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ delegating to `GameTheory.hilbertProjection`, smooth Lipschitz-gradient descent 
 (`smooth_mvt_bound`), Young's squared-norm inequality (`norm_sq_add_young`), and the threshold
 upcrossing lemma (`tendsto_zero_of_summable_mul_of_lipschitz`) delegating to
 `Optimization.tendsto_zero_of_summable_mul_of_lipschitz`, used in the CSSCA convergence proofs
-(`arXiv:2308.06720v1`, Section IV-C).
+(`arXiv:2308.06720v2`, Section IV-C).
 -/
 
 public section

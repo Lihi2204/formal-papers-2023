@@ -16,12 +16,12 @@ public import PaperLib.RingTheory.StanleyReisner.EdgeRingDim
 public import Mathlib.RingTheory.Depth.Basic
 
 /-!
-# Depth–Dimension Pair Sets of Graph Edge Ideals (`arXiv:2301.04763v1`, Sections 1–3)
+# Depth–Dimension Pair Sets of Graph Edge Ideals (`arXiv:2301.04763v2`, Sections 1–3)
 
 This module formalizes the core sets of depth–dimension pairs of edge rings of finite connected
 simple graphs and finite connected chordal simple graphs from Akihiro Higashitani, Akane Kanno,
 and Ryota Ueji, *Behaviors of pairs of dimensions and depths of edge ideals*
-(`arXiv:2301.04763v1`), together with the integer lattice sets $C^*(n)$, $C^-(n)$, and $C'(n)$,
+(`arXiv:2301.04763v2`), together with the integer lattice sets $C^*(n)$, $C^-(n)$, and $C'(n)$,
 their algebraic characterizations, and explicit evaluations for $n \le 13$.
 
 1. **Sets of depth–dimension pairs on connected and chordal simple graphs**:
@@ -62,7 +62,7 @@ their algebraic characterizations, and explicit evaluations for $n \le 13$.
 
 ## Source correspondence
 
-- Source document: `main.tex` (`arXiv:2301.04763v1`).
+- Source document: `main.tex` (`arXiv:2301.04763v2`).
 - Section 1 (Introduction, lines 153–186): `graphDepthDim`, `chordalGraphDepthDim`, `cStar`,
   `chordalGraphDepthDim_subset_graphDepthDim`.
 - Section 2.4 (`On the sets C^*(n) and C^-(n)`, lines 298–312): `cMinus`,
@@ -78,7 +78,7 @@ their algebraic characterizations, and explicit evaluations for $n \le 13$.
 ## Formalization Notes
 
 - **Statement discrepancies in Example 3.5 (`\label{ex:C^*}`, `main.tex` lines 676–677,
-  `arXiv:2301.04763v1`)**:
+  `arXiv:2301.04763v2`)**:
   In Example 3.5, the displayed equations for $n = 11$ and $n = 12$ list
   $C^*(11) = C^-(11) \cup \{(6, 6), (6, 7), (6, 8)\}$ and
   $C^*(12) = C^-(12) \cup \{(7, 8), (7, 9), (8, 9)\}$. Under the paper's definition of $C^*(n)$

@@ -25,23 +25,23 @@ and Section 3), and Tijdeman's constant-threshold optimality remark (Section 1) 
 *On sequences of integers with small prime factors* (`main.tex`),
 proved unconditionally under standard Lean axioms:
 
-* `Nat.exists_abs_card_smoothUpToReal_sub_log_pow_div_prod_le` and
-  `Nat.isBigO_card_smoothUpToReal_sub_log_pow_div_prod`: Ennola's asymptotic formula for the
+* `exists_abs_card_smoothUpToReal_sub_log_pow_div_prod_le` and
+  `isBigO_card_smoothUpToReal_sub_log_pow_div_prod`: Ennola's asymptotic formula for the
   smooth-number counting function $\Psi(x, y) = |\mathcal{S}(x, y)|$ in the range
   $2 \le y \le (\log x)^{1 / 2}$,
   $$\Psi(x, y) = \frac{(\log x)^r}{\prod_{i = 1}^r (i \log p_i)}
     \bigl(1 + O\bigl(y^2 (\log x)^{-1} (\log y)^{-1}\bigr)\bigr),
     \qquad r = \pi(\lfloor y \rfloor_+);$$
-* `Nat.exists_uniform_infinite_smoothSeq_gap_upper_bound`,
-  `Nat.exists_infinite_smoothSeq_gap_upper_bound`, and
-  `Nat.exists_infinite_isSmoothSeq_gap_upper_bound`: there exists an absolute constant $c_1 > 0$
+* `exists_uniform_infinite_smoothSeq_gap_upper_bound`,
+  `exists_infinite_smoothSeq_gap_upper_bound`, and
+  `exists_infinite_isSmoothSeq_gap_upper_bound`: there exists an absolute constant $c_1 > 0$
   such that for every nondecreasing function $y : (0, \infty) \to [3, \infty)$, infinitely many
   indices $i \ge 1$ of the $y$-smooth sequence $(n_i)_{i = 1}^\infty$ satisfy
   $$n_{i + 1} - n_i < \frac{n_i \exp(c_1 y(n_i))}{(\log n_i)^{r - 1}},
     \qquad r = \pi\bigl(\lfloor y(\sqrt{n_i}) \rfloor_+\bigr);$$
-* `Nat.infinite_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`,
-  `Nat.forall_exists_gt_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`, and
-  `Nat.infinite_isSmoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`: for any constant threshold
+* `infinite_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`,
+  `forall_exists_gt_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`, and
+  `infinite_isSmoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`: for any constant threshold
   $y_0 \ge 3$ and any exponent $c < \pi(\lfloor y_0 \rfloor_+) - 1$, there are infinitely many
   indices $i$ (and hence arbitrarily large terms $n_i \ge 3$) with
   $n_{i + 1} - n_i < n_i / (\log n_i)^c$, showing that Tijdeman's lower-bound exponent range cannot
@@ -49,35 +49,35 @@ proved unconditionally under standard Lean axioms:
 
 ## Main declarations
 
-- `Nat.exists_abs_card_smoothUpToReal_sub_log_pow_div_prod_le`,
-  `Nat.isBigO_card_smoothUpToReal_sub_log_pow_div_prod`: Ennola's smooth-counting asymptotic in
+- `exists_abs_card_smoothUpToReal_sub_log_pow_div_prod_le`,
+  `isBigO_card_smoothUpToReal_sub_log_pow_div_prod`: Ennola's smooth-counting asymptotic in
   explicit existential and `Asymptotics.IsBigO` forms.
-- `Nat.exists_uniform_infinite_smoothSeq_gap_upper_bound`: uniform upper bound producing infinitely
+- `exists_uniform_infinite_smoothSeq_gap_upper_bound`: uniform upper bound producing infinitely
   many small gaps $n_{i + 1} - n_i$ with a single absolute constant $c_1 > 0$.
-- `Nat.exists_infinite_smoothSeq_gap_upper_bound`,
-  `Nat.exists_infinite_isSmoothSeq_gap_upper_bound`: per-function and abstract `Nat.IsSmoothSeq`
+- `exists_infinite_smoothSeq_gap_upper_bound`,
+  `exists_infinite_isSmoothSeq_gap_upper_bound`: per-function and abstract `IsSmoothSeq`
   specializations of the upper bound of Theorem 1.
-- `Nat.infinite_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`,
-  `Nat.forall_exists_gt_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`,
-  `Nat.infinite_isSmoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`: failure of
+- `infinite_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`,
+  `forall_exists_gt_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`,
+  `infinite_isSmoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`: failure of
   $n_{i + 1} - n_i > n_i / (\log n_i)^c$ for infinitely many (arbitrarily large) $n_i \ge 3$
   whenever $c < \pi(\lfloor y_0 \rfloor_+) - 1$.
 
 ## Source correspondence
 
-- Section 2, Lemma 4 (`\label{lem 2}`, lines 211–221):
-  `Nat.exists_abs_card_smoothUpToReal_sub_log_pow_div_prod_le`,
-  `Nat.isBigO_card_smoothUpToReal_sub_log_pow_div_prod`.
-- Section 1, Theorem 1 (`\label{Theorem 1}`, Eq. `\label{7}`, lines 158–163) and Section 3, Eqs.
-  `\label{a}`–`\label{g}` and `\label{19a}`–`\label{23}` (lines 297–405):
-  `Nat.exists_uniform_infinite_smoothSeq_gap_upper_bound`,
-  `Nat.exists_infinite_smoothSeq_gap_upper_bound`,
-  `Nat.exists_infinite_isSmoothSeq_gap_upper_bound`.
-- Section 1, p. 1 (lines 128–129, failure of Eq. `\label{2}` for arbitrarily large $n_i$ when
+- Section 2, Lemma 4 (lines 211–221):
+  `exists_abs_card_smoothUpToReal_sub_log_pow_div_prod_le`,
+  `isBigO_card_smoothUpToReal_sub_log_pow_div_prod`.
+- Section 1, Theorem 1 (Eq. `(7)`, lines 158–163) and Section 3, Eqs. `(19)`–`(30)`
+  (lines 297–405):
+  `exists_uniform_infinite_smoothSeq_gap_upper_bound`,
+  `exists_infinite_smoothSeq_gap_upper_bound`,
+  `exists_infinite_isSmoothSeq_gap_upper_bound`.
+- Section 1, p. 1 (lines 128–129, failure of Eq. `(2)` for arbitrarily large $n_i$ when
   $c < \pi(y) - 1$):
-  `Nat.infinite_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`,
-  `Nat.forall_exists_gt_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`,
-  `Nat.infinite_isSmoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`.
+  `infinite_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`,
+  `forall_exists_gt_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`,
+  `infinite_isSmoothSeq_const_gap_lt_of_lt_primeCounting_sub_one`.
 
 ## Formalization notes
 
@@ -86,7 +86,7 @@ None.
 
 public section
 
-namespace Nat
+namespace Papers.arxiv_2308_02444
 
 /-! ### Section 2: Ennola's Smooth-Number Counting Asymptotic (Lemma 4) -/
 
@@ -206,12 +206,12 @@ private lemma four_le_sqrt_of_exp_sixteen_le {X : ℝ} (hX : Real.exp 16 ≤ X) 
 private lemma exists_gap_upper_bound_case_large {y : ℝ → ℝ}
     (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
     {X : ℝ} (hX : Real.exp 16 ≤ X) (hy_large : (Real.log X) ^ ((1 : ℝ) / 4) < y (Real.sqrt X)) :
-    ∃ i : ℕ, 1 ≤ i ∧ Real.sqrt X < (Nat.smoothSeq y i : ℝ) ∧
-      (Nat.smoothSeq y (i + 1) : ℝ) ≤ X ∧
-      (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i <
-        (Nat.smoothSeq y i : ℝ) * Real.exp (9 * y (Nat.smoothSeq y i)) /
-          (Real.log (Nat.smoothSeq y i)) ^
-            (Nat.primeCounting ⌊y (Real.sqrt (Nat.smoothSeq y i))⌋₊ - 1) := by
+    ∃ i : ℕ, 1 ≤ i ∧ Real.sqrt X < (smoothSeq y i : ℝ) ∧
+      (smoothSeq y (i + 1) : ℝ) ≤ X ∧
+      (smoothSeq y (i + 1) : ℝ) - smoothSeq y i <
+        (smoothSeq y i : ℝ) * Real.exp (9 * y (smoothSeq y i)) /
+          (Real.log (smoothSeq y i)) ^
+            (Nat.primeCounting ⌊y (Real.sqrt (smoothSeq y i))⌋₊ - 1) := by
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
   have hX_pos : 0 < X := lt_of_lt_of_le (Real.exp_pos 16) hX
   have hlogX_ge : 16 ≤ Real.log X := by
@@ -229,22 +229,22 @@ private lemma exists_gap_upper_bound_case_large {y : ℝ → ℝ}
       exact Nat.mul_le_mul_left 2 (Nat.pow_log_le_self 2 (by omega))
     have hleR : ((2 ^ k : ℕ) : ℝ) ≤ 2 * (M : ℝ) := by exact_mod_cast hle_nat
     exact hleR.trans (mul_le_mul_of_nonneg_left (Nat.floor_le (by positivity)) (by norm_num))
-  rcases (Nat.mem_smoothSeqSet_iff_exists_smoothSeq hy2).mp
-      (Nat.two_pow_mem_smoothSeqSet hy2 k) with ⟨i, hi, hi_eq⟩
-  set ni := Nat.smoothSeq y i
+  rcases (mem_smoothSeqSet_iff_exists_smoothSeq hy2).mp
+      (two_pow_mem_smoothSeqSet hy2 k) with ⟨i, hi, hi_eq⟩
+  set ni := smoothSeq y i
   have hni_gt : Real.sqrt X < (ni : ℝ) := hi_eq.symm ▸ h2k_gt
   have hni_le2 : (ni : ℝ) ≤ 2 * Real.sqrt X := hi_eq.symm ▸ h2k_le
   have hni_pos : 0 < (ni : ℝ) := by linarith
-  have hsucc_le : (Nat.smoothSeq y (i + 1) : ℝ) ≤ X := by
-    have h2 : (Nat.smoothSeq y (i + 1) : ℝ) ≤ 2 * (ni : ℝ) := by
-      exact_mod_cast Nat.smoothSeq_succ_le_two_mul hy_mono hy2 hi
+  have hsucc_le : (smoothSeq y (i + 1) : ℝ) ≤ X := by
+    have h2 : (smoothSeq y (i + 1) : ℝ) ≤ 2 * (ni : ℝ) := by
+      exact_mod_cast smoothSeq_succ_le_two_mul hy_mono hy2 hi
     have h4 : 4 * Real.sqrt X ≤ X := by
       have hsq : Real.sqrt X * Real.sqrt X = X := Real.mul_self_sqrt hX_pos.le
       nlinarith
     linarith
   have hni_le_X : (ni : ℝ) ≤ X := by
-    have hlt : (ni : ℝ) < (Nat.smoothSeq y (i + 1) : ℝ) := by
-      exact_mod_cast Nat.strictMono_smoothSeq hy2 (Nat.lt_succ_self i)
+    have hlt : (ni : ℝ) < (smoothSeq y (i + 1) : ℝ) := by
+      exact_mod_cast strictMono_smoothSeq hy2 (Nat.lt_succ_self i)
     exact hlt.le.trans hsucc_le
   refine ⟨i, hi, hni_gt, hsucc_le, ?_⟩
   have hlog_ni_ge8 : 8 ≤ Real.log (ni : ℝ) := by
@@ -309,8 +309,8 @@ private lemma exists_gap_upper_bound_case_large {y : ℝ → ℝ}
         _ ≤ Real.exp (y ni) := Real.exp_le_exp.mpr hy_ni_ge3
     linarith
   calc
-    (Nat.smoothSeq y (i + 1) : ℝ) - ni < (ni : ℝ) * 2 := by
-      linarith [Nat.smoothSeq_gap_lt_two_mul hy_mono hy2 hi]
+    (smoothSeq y (i + 1) : ℝ) - ni < (ni : ℝ) * 2 := by
+      linarith [smoothSeq_gap_lt_two_mul hy_mono hy2 hi]
     _ < (ni : ℝ) * (Real.exp (9 * y ni) / (Real.log (ni : ℝ)) ^ (r' - 1)) :=
       mul_lt_mul_of_pos_left hratio_gt2 hni_pos
     _ = (ni : ℝ) * Real.exp (9 * y ni) / (Real.log (ni : ℝ)) ^ (r' - 1) :=
@@ -639,12 +639,12 @@ private lemma exists_gap_upper_bound_case_small {y : ℝ → ℝ}
     (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
     {X : ℝ} (hX : Real.exp ((30000 : ℝ) ^ 2) ≤ X)
     (hy_small : y (Real.sqrt X) ≤ (Real.log X) ^ ((1 : ℝ) / 4)) :
-    ∃ i : ℕ, 1 ≤ i ∧ Real.sqrt X < (Nat.smoothSeq y i : ℝ) ∧
-      (Nat.smoothSeq y (i + 1) : ℝ) ≤ X ∧
-      (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i <
-        (Nat.smoothSeq y i : ℝ) * Real.exp (9 * y (Nat.smoothSeq y i)) /
-          (Real.log (Nat.smoothSeq y i)) ^
-            (Nat.primeCounting ⌊y (Real.sqrt (Nat.smoothSeq y i))⌋₊ - 1) := by
+    ∃ i : ℕ, 1 ≤ i ∧ Real.sqrt X < (smoothSeq y i : ℝ) ∧
+      (smoothSeq y (i + 1) : ℝ) ≤ X ∧
+      (smoothSeq y (i + 1) : ℝ) - smoothSeq y i <
+        (smoothSeq y i : ℝ) * Real.exp (9 * y (smoothSeq y i)) /
+          (Real.log (smoothSeq y i)) ^
+            (Nat.primeCounting ⌊y (Real.sqrt (smoothSeq y i))⌋₊ - 1) := by
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
   have hX_pos : 0 < X := lt_of_lt_of_le (Real.exp_pos _) hX
   set L := Real.log X
@@ -662,7 +662,7 @@ private lemma exists_gap_upper_bound_case_small {y : ℝ → ℝ}
   have hr_ge2 : 2 ≤ r := two_le_primeCounting_floor hY_ge3
   have hrlogY_pos : 0 < (r : ℝ) * Real.log Y := by positivity
   set AX := Nat.smoothUpToReal X Y \ Nat.smoothUpToReal (Real.sqrt X) Y
-  have hAX_mem : ∀ m ∈ AX, Real.sqrt X < (m : ℝ) ∧ (m : ℝ) ≤ X ∧ m ∈ Nat.smoothSeqSet y := by
+  have hAX_mem : ∀ m ∈ AX, Real.sqrt X < (m : ℝ) ∧ (m : ℝ) ≤ X ∧ m ∈ smoothSeqSet y := by
     intro m hm
     rcases Finset.mem_sdiff.mp hm with ⟨hmX, hm_not⟩
     rw [Nat.mem_smoothUpToReal_iff_maxPrimeFac_le (by linarith)] at hmX hm_not
@@ -671,8 +671,8 @@ private lemma exists_gap_upper_bound_case_small {y : ℝ → ℝ}
       push Not at hle
       exact hm_not ⟨hmX.1, hle, hmX.2.2⟩
     have hm_pos : (0 : ℝ) < m := by linarith
-    have hm_seq : m ∈ Nat.smoothSeqSet y := by
-      rw [Nat.mem_smoothSeqSet_iff]
+    have hm_seq : m ∈ smoothSeqSet y := by
+      rw [mem_smoothSeqSet_iff]
       exact ⟨hmX.1, hmX.2.2.trans
         (hy_mono (show (0 : ℝ) < Real.sqrt X by positivity) hm_pos hm_gt.le)⟩
     exact ⟨hm_gt, hmX.2.1, hm_seq⟩
@@ -718,24 +718,24 @@ private lemma exists_gap_upper_bound_case_small {y : ℝ → ℝ}
   have hb_AX : b ∈ AX := (Finset.mem_filter.mp hb_Ik).1
   rcases hAX_mem a ha_AX with ⟨ha_gt_sq, _, ha_seq⟩
   rcases hAX_mem b hb_AX with ⟨_, hb_le_X, hb_seq⟩
-  rcases (Nat.mem_smoothSeqSet_iff_exists_smoothSeq hy2).mp ha_seq with ⟨i, hi, hi_eq⟩
-  rcases (Nat.mem_smoothSeqSet_iff_exists_smoothSeq hy2).mp hb_seq with ⟨i', _, hi'_eq⟩
+  rcases (mem_smoothSeqSet_iff_exists_smoothSeq hy2).mp ha_seq with ⟨i, hi, hi_eq⟩
+  rcases (mem_smoothSeqSet_iff_exists_smoothSeq hy2).mp hb_seq with ⟨i', _, hi'_eq⟩
   have hii' : i + 1 ≤ i' := by
-    have hlt_seq : Nat.smoothSeq y i < Nat.smoothSeq y i' := by omega
-    exact (Nat.strictMono_smoothSeq hy2).lt_iff_lt.mp hlt_seq
-  have hsucc_le_b : Nat.smoothSeq y (i + 1) ≤ b :=
-    ((Nat.strictMono_smoothSeq hy2).monotone hii').trans_eq hi'_eq
-  set ni := Nat.smoothSeq y i
+    have hlt_seq : smoothSeq y i < smoothSeq y i' := by omega
+    exact (strictMono_smoothSeq hy2).lt_iff_lt.mp hlt_seq
+  have hsucc_le_b : smoothSeq y (i + 1) ≤ b :=
+    ((strictMono_smoothSeq hy2).monotone hii').trans_eq hi'_eq
+  set ni := smoothSeq y i
   have hni_eq_a : ni = a := hi_eq
   have hni_gt_sq : Real.sqrt X < (ni : ℝ) := hni_eq_a.symm ▸ ha_gt_sq
-  have hsucc_le_X : (Nat.smoothSeq y (i + 1) : ℝ) ≤ X :=
-    (by exact_mod_cast hsucc_le_b : (Nat.smoothSeq y (i + 1) : ℝ) ≤ b).trans hb_le_X
+  have hsucc_le_X : (smoothSeq y (i + 1) : ℝ) ≤ X :=
+    (by exact_mod_cast hsucc_le_b : (smoothSeq y (i + 1) : ℝ) ≤ b).trans hb_le_X
   refine ⟨i, hi, hni_gt_sq, hsucc_le_X, ?_⟩
   have hni_gt_div : X / (2 : ℝ) ^ h < (ni : ℝ) :=
     hni_eq_a.symm ▸ (Finset.mem_filter.mp ha_Ik).2.1
   have hni_le_X : (ni : ℝ) ≤ X := by
-    have hlt : (ni : ℝ) < (Nat.smoothSeq y (i + 1) : ℝ) := by
-      exact_mod_cast Nat.strictMono_smoothSeq hy2 (Nat.lt_succ_self i)
+    have hlt : (ni : ℝ) < (smoothSeq y (i + 1) : ℝ) := by
+      exact_mod_cast strictMono_smoothSeq hy2 (Nat.lt_succ_self i)
     exact hlt.le.trans hsucc_le_X
   have hni_pos : 0 < (ni : ℝ) := by linarith
   have hlen_eq : X / (2 : ℝ) ^ (h - 1) - X / (2 : ℝ) ^ h = X / (2 : ℝ) ^ h := by
@@ -749,10 +749,10 @@ private lemma exists_gap_upper_bound_case_small {y : ℝ → ℝ}
       ((Ikh.card - 1 : ℕ) : ℝ) := by
     rw [Nat.cast_sub (by omega : 1 ≤ Ikh.card), Nat.cast_one]
     linarith
-  have hgap_step1 : (Nat.smoothSeq y (i + 1) : ℝ) - ni <
+  have hgap_step1 : (smoothSeq y (i + 1) : ℝ) - ni <
       3 * ((ni : ℝ) / L ^ (r - 1)) * ((r : ℝ) * Real.log Y) ^ r := by
-    have hsub_le_ba : (Nat.smoothSeq y (i + 1) : ℝ) - ni ≤ (b : ℝ) - a := by
-      have h1 : (Nat.smoothSeq y (i + 1) : ℝ) ≤ b := by exact_mod_cast hsucc_le_b
+    have hsub_le_ba : (smoothSeq y (i + 1) : ℝ) - ni ≤ (b : ℝ) - a := by
+      have h1 : (smoothSeq y (i + 1) : ℝ) ≤ b := by exact_mod_cast hsucc_le_b
       have h2 : (ni : ℝ) = a := by exact_mod_cast hni_eq_a
       linarith
     have hdiv_le : (X / (2 : ℝ) ^ h) / ((Ikh.card - 1 : ℕ) : ℝ) ≤
@@ -796,7 +796,7 @@ private lemma exists_gap_upper_bound_case_small {y : ℝ → ℝ}
         pow_le_pow_left₀ hrlogY_pos.le hbase r
       _ ≤ ((s : ℝ) * Real.log (y ni)) ^ s :=
         pow_le_pow_right₀ hbase_ge1 hr_le_s
-  have hgap_eq22 : (Nat.smoothSeq y (i + 1) : ℝ) - ni <
+  have hgap_eq22 : (smoothSeq y (i + 1) : ℝ) - ni <
       3 * ((ni : ℝ) / (Real.log (ni : ℝ)) ^ (r' - 1)) * ((s : ℝ) * Real.log (y ni)) ^ s := by
     refine hgap_step1.trans_le ?_
     have hdiv_ni : (ni : ℝ) / L ^ (r - 1) ≤ (ni : ℝ) / (Real.log (ni : ℝ)) ^ (r' - 1) :=
@@ -810,7 +810,7 @@ private lemma exists_gap_upper_bound_case_small {y : ℝ → ℝ}
         (3 * ((s : ℝ) * Real.log (y ni)) ^ s) := by ring
   rw [hassoc] at hgap_eq22
   calc
-    (Nat.smoothSeq y (i + 1) : ℝ) - ni
+    (smoothSeq y (i + 1) : ℝ) - ni
       < ((ni : ℝ) / (Real.log (ni : ℝ)) ^ (r' - 1)) *
           (3 * ((s : ℝ) * Real.log (y ni)) ^ s) := hgap_eq22
     _ < ((ni : ℝ) / (Real.log (ni : ℝ)) ^ (r' - 1)) * Real.exp (9 * y ni) :=
@@ -819,7 +819,7 @@ private lemma exists_gap_upper_bound_case_small {y : ℝ → ℝ}
     _ = (ni : ℝ) * Real.exp (9 * y ni) / (Real.log (ni : ℝ)) ^ (r' - 1) :=
         div_mul_eq_mul_div _ _ _
 
-/-! ### Section 3: Theorem 1 Upper Bound (`\label{7}`) -/
+/-! ### Section 3: Theorem 1 Upper Bound (Eq. `(7)`) -/
 
 /-- **Uniform upper bound on smooth-sequence consecutive gaps**: there exists an absolute constant
 $c_1 > 0$ such that for every function $y : \mathbb{R} \to \mathbb{R}$ that is nondecreasing on
@@ -831,40 +831,40 @@ theorem exists_uniform_infinite_smoothSeq_gap_upper_bound :
       MonotoneOn y (Set.Ioi 0) →
       (∀ x > 0, 3 ≤ y x) →
       {i : ℕ | 1 ≤ i ∧
-        (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i <
-          (Nat.smoothSeq y i : ℝ) * Real.exp (c₁ * y (Nat.smoothSeq y i)) /
-            (Real.log (Nat.smoothSeq y i)) ^
-              (Nat.primeCounting ⌊y (Real.sqrt (Nat.smoothSeq y i))⌋₊ - 1)}.Infinite := by
+        (smoothSeq y (i + 1) : ℝ) - smoothSeq y i <
+          (smoothSeq y i : ℝ) * Real.exp (c₁ * y (smoothSeq y i)) /
+            (Real.log (smoothSeq y i)) ^
+              (Nat.primeCounting ⌊y (Real.sqrt (smoothSeq y i))⌋₊ - 1)}.Infinite := by
   refine ⟨9, by norm_num, fun y hy_mono hy_ge ↦ ?_⟩
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
   refine Set.infinite_of_forall_exists_gt fun N ↦ ?_
-  set X := max (Real.exp ((30000 : ℝ) ^ 2)) (((Nat.smoothSeq y N + 1 : ℕ) : ℝ) ^ 2)
+  set X := max (Real.exp ((30000 : ℝ) ^ 2)) (((smoothSeq y N + 1 : ℕ) : ℝ) ^ 2)
   have hX_ge : Real.exp ((30000 : ℝ) ^ 2) ≤ X := le_max_left _ _
-  have hX_sq : (((Nat.smoothSeq y N + 1 : ℕ) : ℝ) ^ 2) ≤ X := le_max_right _ _
-  have hex : ∃ i : ℕ, 1 ≤ i ∧ Real.sqrt X < (Nat.smoothSeq y i : ℝ) ∧
-      (Nat.smoothSeq y (i + 1) : ℝ) ≤ X ∧
-      (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i <
-        (Nat.smoothSeq y i : ℝ) * Real.exp (9 * y (Nat.smoothSeq y i)) /
-          (Real.log (Nat.smoothSeq y i)) ^
-            (Nat.primeCounting ⌊y (Real.sqrt (Nat.smoothSeq y i))⌋₊ - 1) := by
+  have hX_sq : (((smoothSeq y N + 1 : ℕ) : ℝ) ^ 2) ≤ X := le_max_right _ _
+  have hex : ∃ i : ℕ, 1 ≤ i ∧ Real.sqrt X < (smoothSeq y i : ℝ) ∧
+      (smoothSeq y (i + 1) : ℝ) ≤ X ∧
+      (smoothSeq y (i + 1) : ℝ) - smoothSeq y i <
+        (smoothSeq y i : ℝ) * Real.exp (9 * y (smoothSeq y i)) /
+          (Real.log (smoothSeq y i)) ^
+            (Nat.primeCounting ⌊y (Real.sqrt (smoothSeq y i))⌋₊ - 1) := by
     by_cases hcase : (Real.log X) ^ ((1 : ℝ) / 4) < y (Real.sqrt X)
     · exact exists_gap_upper_bound_case_large hy_mono hy_ge
         ((Real.exp_le_exp.mpr (by norm_num : (16 : ℝ) ≤ (30000 : ℝ) ^ 2)).trans hX_ge) hcase
     · push Not at hcase
       exact exists_gap_upper_bound_case_small hy_mono hy_ge hX_ge hcase
   rcases hex with ⟨i, hi1, hni_gt, _, hgap⟩
-  have hsqrt_ge : ((Nat.smoothSeq y N + 1 : ℕ) : ℝ) ≤ Real.sqrt X := by
+  have hsqrt_ge : ((smoothSeq y N + 1 : ℕ) : ℝ) ≤ Real.sqrt X := by
     calc
-      ((Nat.smoothSeq y N + 1 : ℕ) : ℝ)
-        = Real.sqrt (((Nat.smoothSeq y N + 1 : ℕ) : ℝ) ^ 2) :=
+      ((smoothSeq y N + 1 : ℕ) : ℝ)
+        = Real.sqrt (((smoothSeq y N + 1 : ℕ) : ℝ) ^ 2) :=
           (Real.sqrt_sq (Nat.cast_nonneg _)).symm
       _ ≤ Real.sqrt X := Real.sqrt_le_sqrt hX_sq
-  have hlt_seq : Nat.smoothSeq y N < Nat.smoothSeq y i := by
-    have hltR : ((Nat.smoothSeq y N + 1 : ℕ) : ℝ) < (Nat.smoothSeq y i : ℝ) :=
+  have hlt_seq : smoothSeq y N < smoothSeq y i := by
+    have hltR : ((smoothSeq y N + 1 : ℕ) : ℝ) < (smoothSeq y i : ℝ) :=
       hsqrt_ge.trans_lt hni_gt
-    have hle_nat : Nat.smoothSeq y N + 1 ≤ Nat.smoothSeq y i := by exact_mod_cast hltR.le
+    have hle_nat : smoothSeq y N + 1 ≤ smoothSeq y i := by exact_mod_cast hltR.le
     omega
-  exact ⟨i, ⟨hi1, hgap⟩, (Nat.strictMono_smoothSeq hy2).lt_iff_lt.mp hlt_seq⟩
+  exact ⟨i, ⟨hi1, hgap⟩, (strictMono_smoothSeq hy2).lt_iff_lt.mp hlt_seq⟩
 
 /-- **Upper bound on smooth-sequence consecutive gaps**: for every function
 $y : \mathbb{R} \to \mathbb{R}$ that is nondecreasing on $(0, \infty)$ with $y(x) \ge 3$ for all
@@ -875,21 +875,21 @@ theorem exists_infinite_smoothSeq_gap_upper_bound
     (y : ℝ → ℝ) (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x) :
     ∃ c₁ > 0,
       {i : ℕ | 1 ≤ i ∧
-        (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i <
-          (Nat.smoothSeq y i : ℝ) * Real.exp (c₁ * y (Nat.smoothSeq y i)) /
-            (Real.log (Nat.smoothSeq y i)) ^
-              (Nat.primeCounting ⌊y (Real.sqrt (Nat.smoothSeq y i))⌋₊ - 1)}.Infinite := by
+        (smoothSeq y (i + 1) : ℝ) - smoothSeq y i <
+          (smoothSeq y i : ℝ) * Real.exp (c₁ * y (smoothSeq y i)) /
+            (Real.log (smoothSeq y i)) ^
+              (Nat.primeCounting ⌊y (Real.sqrt (smoothSeq y i))⌋₊ - 1)}.Infinite := by
   obtain ⟨c₁, hc₁, h⟩ := exists_uniform_infinite_smoothSeq_gap_upper_bound
   exact ⟨c₁, hc₁, h y hy_mono hy_ge⟩
 
 /-- Consecutive-gap upper bound transported to any $1$-indexed strictly increasing enumeration $n$
-satisfying `Nat.IsSmoothSeq y n`, where $y : \mathbb{R} \to \mathbb{R}$ is nondecreasing on
+satisfying `IsSmoothSeq y n`, where $y : \mathbb{R} \to \mathbb{R}$ is nondecreasing on
 $(0, \infty)$ with $y(x) \ge 3$ for all $x > 0$: there exists $c_1 > 0$ such that infinitely many
 $i \ge 1$ satisfy
 $n_{i + 1} - n_i < n_i \exp(c_1 y(n_i)) / (\log n_i)^{\pi(\lfloor y(\sqrt{n_i}) \rfloor_+) - 1}$. -/
 theorem exists_infinite_isSmoothSeq_gap_upper_bound
     {y : ℝ → ℝ} {n : ℕ → ℕ} (hy_mono : MonotoneOn y (Set.Ioi 0))
-    (hy_ge : ∀ x > 0, 3 ≤ y x) (hn : Nat.IsSmoothSeq y n) :
+    (hy_ge : ∀ x > 0, 3 ≤ y x) (hn : IsSmoothSeq y n) :
     ∃ c₁ > 0,
       {i : ℕ | 1 ≤ i ∧
         (n (i + 1) : ℝ) - n i <
@@ -912,10 +912,10 @@ $y_0$-smooth sequence $(n_i)_{i = 1}^\infty$ satisfy $n_i \ge 3$ and
 $$n_{i + 1} - n_i < \frac{n_i}{(\log n_i)^c}.$$ -/
 theorem infinite_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one
     {y₀ c : ℝ} (hy₀ : 3 ≤ y₀) (hc : c < (Nat.primeCounting ⌊y₀⌋₊ : ℝ) - 1) :
-    {i : ℕ | 3 ≤ Nat.smoothSeq (fun _ ↦ y₀) i ∧
-      (Nat.smoothSeq (fun _ ↦ y₀) (i + 1) : ℝ) - Nat.smoothSeq (fun _ ↦ y₀) i <
-        (Nat.smoothSeq (fun _ ↦ y₀) i : ℝ) /
-          (Real.log (Nat.smoothSeq (fun _ ↦ y₀) i)) ^ c}.Infinite := by
+    {i : ℕ | 3 ≤ smoothSeq (fun _ ↦ y₀) i ∧
+      (smoothSeq (fun _ ↦ y₀) (i + 1) : ℝ) - smoothSeq (fun _ ↦ y₀) i <
+        (smoothSeq (fun _ ↦ y₀) i : ℝ) /
+          (Real.log (smoothSeq (fun _ ↦ y₀) i)) ^ c}.Infinite := by
   let y : ℝ → ℝ := fun _ ↦ y₀
   have hy_ge : ∀ x > 0, 3 ≤ y x := fun _ _ ↦ hy₀
   have hy2 : ∀ x > 0, 2 ≤ y x := fun _ _ ↦ by linarith
@@ -930,10 +930,10 @@ theorem infinite_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one
   refine Set.infinite_of_forall_exists_gt fun N ↦ ?_
   rcases hinf.exists_gt (max N ⌊B⌋₊) with ⟨i, ⟨_, hgap⟩, hi_gt⟩
   have hN_lt : N < i := (le_max_left N ⌊B⌋₊).trans_lt hi_gt
-  have hfl_lt : ⌊B⌋₊ < Nat.smoothSeq y i :=
-    ((le_max_right N ⌊B⌋₊).trans_lt hi_gt).trans_le (Nat.le_smoothSeq hy2 i)
-  have hB_lt : B < (Nat.smoothSeq y i : ℝ) := Nat.lt_of_floor_lt hfl_lt
-  set ni := Nat.smoothSeq y i
+  have hfl_lt : ⌊B⌋₊ < smoothSeq y i :=
+    ((le_max_right N ⌊B⌋₊).trans_lt hi_gt).trans_le (le_smoothSeq hy2 i)
+  have hB_lt : B < (smoothSeq y i : ℝ) := Nat.lt_of_floor_lt hfl_lt
+  set ni := smoothSeq y i
   have h3_lt_ni : (3 : ℝ) < (ni : ℝ) := (le_max_left _ _).trans_lt hB_lt
   have hni_ge3 : 3 ≤ ni := by
     have hlt_nat : 3 < ni := by exact_mod_cast h3_lt_ni
@@ -974,22 +974,22 @@ any $c < \pi(\lfloor y_0 \rfloor_+) - 1$, and any bound $M \in \mathbb{N}$, ther
 such that $n_i > M$, $n_i \ge 3$, and $n_{i + 1} - n_i < n_i / (\log n_i)^c$. -/
 theorem forall_exists_gt_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one
     {y₀ c : ℝ} (hy₀ : 3 ≤ y₀) (hc : c < (Nat.primeCounting ⌊y₀⌋₊ : ℝ) - 1) (M : ℕ) :
-    ∃ i ≥ 1, M < Nat.smoothSeq (fun _ ↦ y₀) i ∧ 3 ≤ Nat.smoothSeq (fun _ ↦ y₀) i ∧
-      (Nat.smoothSeq (fun _ ↦ y₀) (i + 1) : ℝ) - Nat.smoothSeq (fun _ ↦ y₀) i <
-        (Nat.smoothSeq (fun _ ↦ y₀) i : ℝ) /
-          (Real.log (Nat.smoothSeq (fun _ ↦ y₀) i)) ^ c := by
+    ∃ i ≥ 1, M < smoothSeq (fun _ ↦ y₀) i ∧ 3 ≤ smoothSeq (fun _ ↦ y₀) i ∧
+      (smoothSeq (fun _ ↦ y₀) (i + 1) : ℝ) - smoothSeq (fun _ ↦ y₀) i <
+        (smoothSeq (fun _ ↦ y₀) i : ℝ) /
+          (Real.log (smoothSeq (fun _ ↦ y₀) i)) ^ c := by
   have hy2 : ∀ x > 0, 2 ≤ (fun _ : ℝ ↦ y₀) x := fun _ _ ↦ by linarith
   have hinf := infinite_smoothSeq_const_gap_lt_of_lt_primeCounting_sub_one hy₀ hc
   rcases hinf.exists_gt (max 1 M) with ⟨i, ⟨hni3, hgap⟩, hi_gt⟩
   have hi1 : 1 ≤ i := (le_max_left 1 M).trans hi_gt.le
-  have hM_lt : M < Nat.smoothSeq (fun _ ↦ y₀) i :=
-    ((le_max_right 1 M).trans_lt hi_gt).trans_le (Nat.le_smoothSeq hy2 i)
+  have hM_lt : M < smoothSeq (fun _ ↦ y₀) i :=
+    ((le_max_right 1 M).trans_lt hi_gt).trans_le (le_smoothSeq hy2 i)
   exact ⟨i, hi1, hM_lt, hni3, hgap⟩
 
-/-- Abstract `Nat.IsSmoothSeq` version of Tijdeman's constant-threshold optimality bound. -/
+/-- Abstract `IsSmoothSeq` version of Tijdeman's constant-threshold optimality bound. -/
 theorem infinite_isSmoothSeq_const_gap_lt_of_lt_primeCounting_sub_one
     {y₀ c : ℝ} {n : ℕ → ℕ} (hy₀ : 3 ≤ y₀) (hc : c < (Nat.primeCounting ⌊y₀⌋₊ : ℝ) - 1)
-    (hn : Nat.IsSmoothSeq (fun _ ↦ y₀) n) :
+    (hn : IsSmoothSeq (fun _ ↦ y₀) n) :
     {i : ℕ | 1 ≤ i ∧ 3 ≤ n i ∧
       (n (i + 1) : ℝ) - n i < (n i : ℝ) / (Real.log (n i)) ^ c}.Infinite := by
   have hy2 : ∀ x > 0, 2 ≤ (fun _ : ℝ ↦ y₀) x := fun _ _ ↦ by linarith
@@ -1005,4 +1005,4 @@ theorem infinite_isSmoothSeq_const_gap_lt_of_lt_primeCounting_sub_one
   · rw [hn.eq_smoothSeq hy2 hi1, hn.eq_smoothSeq hy2 (by omega : 1 ≤ i + 1)]
     exact hgap
 
-end Nat
+end Papers.arxiv_2308_02444

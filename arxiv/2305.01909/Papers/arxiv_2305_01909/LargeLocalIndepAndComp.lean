@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Sun, "Some Ramsey-type results",
-   arXiv:2305.01909 (v1), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
+   arXiv:2305.01909 (v2), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,7 +36,7 @@ join counterexample separating the two boundedness properties.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2305.01909v1`):
+Corresponds to `main.tex` (`arXiv:2305.01909v2`):
 - `main.tex:233`: uniform boundedness of vertex-parameter $h$-index (`vertexHIndex`) across
   $\mathcal{H}$-free graphs (`bounded_localIndep_vertexHIndex_iff`,
   `bounded_neighborComp_vertexHIndex_iff`).
@@ -47,7 +47,7 @@ Corresponds to `main.tex` (`arXiv:2305.01909v1`):
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2305.01909v1`, Theorem
+In `main.tex` (`arXiv:2305.01909v2`, Theorem
 `\label{finite, local stable number}`, lines 234–246 and proof lines 450–452), condition `(2)`
 (uniformly bounded count of vertices with $c(N(v)) \ge c_1$) is stated to be equivalent to `(1)`
 and `(3)` ($\mathcal{H} \le \{K_{n,n}, nK_{1,n}, K_n + E_n, K_n^n\}$), via the claim on line 451

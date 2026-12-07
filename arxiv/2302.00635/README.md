@@ -1,5 +1,7 @@
 # Shared SAT Solvers and SAT Memory in Distributed Business Applications (`arXiv:2302.00635`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Sergejs Kozlovičs, *Shared SAT Solvers and SAT Memory in Distributed Business Applications* (`arXiv:2302.00635`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical propositional logic, CNF, DIMACS, Tseitin, model-counting, and Boolean circuit carriers from `Mathlib`, `Cslib`, and `CslibFrontier`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Sergejs Kozlovičs, *Shared SAT Solvers and 
 - **Title**: *Shared SAT Solvers and SAT Memory in Distributed Business Applications*
 - **Author(s)**: Sergejs Kozlovičs
 - **Copyright**: Copyright © 2023 Sergejs Kozlovičs (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.00635 (`arXiv:2302.00635`); DOI: https://doi.org/10.1007/978-3-031-09850-5_14
+- **Source**: https://arxiv.org/abs/2302.00635 (`arXiv:2302.00635v1`); DOI: https://doi.org/10.1007/978-3-031-09850-5_14
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

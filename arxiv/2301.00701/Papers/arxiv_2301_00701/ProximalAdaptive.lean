@@ -25,7 +25,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 
 Convergence rate and weak iterate convergence analysis for proximal algorithms with explicit
 closed-loop adaptive step sizes and inertial averaging in real Hilbert spaces, formalized from
-Sections 4.2, 4.3, and 5 of Attouch, Boț, and Nguyen (`arXiv:2301.00701v1`).
+Sections 4.2, 4.3, and 5 of Attouch, Boț, and Nguyen (`arXiv:2301.00701v2`).
 
 Given an admissible convex $C^1$ objective $f : H \to \mathbb{R}$ and exponent $p \ge 1$, this
 module studies three discrete schemes derived by proximal-explicit temporal discretization and
@@ -73,7 +73,7 @@ discrete averaging of closed-loop steepest descent:
 ## Source correspondence
 
 Anchored to `ABN-closed-loop-january-2-2023.tex`
-(`arXiv:2301.00701v1`), Sections 4.2, 4.3, and 5:
+(`arXiv:2301.00701v2`), Sections 4.2, 4.3, and 5:
 
 - `\label{algo:prox-vbased}`, `\label{thm:prox-adapt-vel}`:
   `proxAdaptive_isMinOn_of_gradient_eq_zero`, `proxAdaptiveVel_lam_pos`,

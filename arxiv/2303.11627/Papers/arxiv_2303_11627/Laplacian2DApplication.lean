@@ -42,13 +42,13 @@ and `PaperLib` carriers.
 
 ## Main declarations
 
-- `rectDomain2`, `H_Lap2`, `dirichletSin2D`, `dirichletSin2D_boundary_and_laplacian`: 2D square
+- `rectDomain2`, `HLap2`, `dirichletSin2D`, `dirichletSin2D_boundary_and_laplacian`: 2D square
   domain, $L^2(\Omega)$, and Dirichlet sine eigenfunctions solving $-\Delta e_{m,n} = \lambda_{m,n}
   e_{m,n}$.
 - `dirichletSin2DBasis`, `lap2PairEquiv`, `lapEig2D_mono`, `lapEig2D_weyl_bounds`: complete
   orthonormal basis of $L^2(\Omega)$ ordered by non-decreasing Dirichlet eigenvalue with exact
   2D Weyl law $k + 1 \le \lambda_k(-\Delta) \le 8(k + 1)$.
-- `M_Lap2`, `dense_M_Lap2`, `lap2OpOnCore`, `lap2OpOnCore_ae_eq`, `lap2Nullspace_trivial`:
+- `MLap2`, `dense_M_Lap2`, `lap2OpOnCore`, `lap2OpOnCore_ae_eq`, `lap2Nullspace_trivial`:
   explicit differential operator $L = a_2 \Delta + a_0$ on the smooth core $\mathfrak{M}_\Delta$
   and proof that $\mathrm{N}(L^\ast) = \{0\}$ under sectorial coefficient hypotheses
   (`-a₂ ∈ closedSector θ \ {0}`, `a₀ ∈ closedSector θ`).
@@ -199,7 +199,7 @@ theorem mem_rectDomain2_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ rectDomain2 ↔ x 0 ∈ Ioo 0 Real.pi ∧ x 1 ∈ Ioo 0 Real.pi := by rfl
 
 /-- Ambient Hilbert space $L^2(\Omega)$ for the 2D Dirichlet operator $L := a_2 \Delta + a_0$. -/
-abbrev H_Lap2 : Type :=
+abbrev HLap2 : Type :=
   MeasureTheory.Lp ℂ 2 (MeasureTheory.volume.restrict rectDomain2)
 
 /-- Orthonormal 2D Dirichlet sine eigenfunctions $e_{m,n}(x) = e_m(x_0) e_n(x_1)$ on $\Omega$. -/
@@ -362,8 +362,8 @@ private theorem memLp_dirichletSin2D (m n : ℕ) :
     (mul_le_of_le_one_right (Real.sqrt_nonneg _) (Real.abs_sin_le_one _))
     (by positivity) (Real.sqrt_nonneg _)
 
-/-- The 2D Dirichlet eigenfunction $e_{m,n}$ regarded as an element of `H_Lap2`. -/
-noncomputable def dirichletSin2DLp (m n : ℕ) : H_Lap2 :=
+/-- The 2D Dirichlet eigenfunction $e_{m,n}$ regarded as an element of `HLap2`. -/
+noncomputable def dirichletSin2DLp (m n : ℕ) : HLap2 :=
   (memLp_dirichletSin2D m n).toLp (dirichletSin2D m n)
 
 private theorem coeFn_dirichletSin2DLp (m n : ℕ) :
@@ -373,11 +373,11 @@ private theorem coeFn_dirichletSin2DLp (m n : ℕ) :
 
 private noncomputable def lap2ProdEquiv :
     Lp ℂ 2 ((volume.restrict (Ioo (0 : ℝ) Real.pi)).prod
-      (volume.restrict (Ioo (0 : ℝ) Real.pi))) ≃ₗᵢ[ℂ] H_Lap2 :=
+      (volume.restrict (Ioo (0 : ℝ) Real.pi))) ≃ₗᵢ[ℂ] HLap2 :=
   Lp.compMeasurePreservingₗᵢEquiv ℂ hmp_e2D (hmp_e2D.symm e2D) (ae_of_all _ e2D.apply_symm_apply)
 
 /-- Complete orthonormal `HilbertBasis` of $L^2((0, \pi)^2)$ formed by `{dirichletSin2DLp m n}`. -/
-noncomputable def dirichletSin2DBasis : HilbertBasis (ℕ × ℕ) ℂ H_Lap2 :=
+noncomputable def dirichletSin2DBasis : HilbertBasis (ℕ × ℕ) ℂ HLap2 :=
   (HilbertBasis.prod dirichletSinBasis dirichletSinBasis).mapₗᵢ lap2ProdEquiv
 
 private theorem dirichletSin2DBasis_eq (p : ℕ × ℕ) :
@@ -579,7 +579,7 @@ theorem lapEig2D_weyl_bounds (k : ℕ) :
   exact ⟨by exact_mod_cast hlb, by exact_mod_cast hub⟩
 
 /-- Ordered 2D Dirichlet Hilbert basis indexed by `ℕ` via `lap2PairEquiv`. -/
-noncomputable def dirichletSin2DNatBasis : HilbertBasis ℕ ℂ H_Lap2 :=
+noncomputable def dirichletSin2DNatBasis : HilbertBasis ℕ ℂ HLap2 :=
   HilbertBasis.mkOfOrthogonalEqBot
     (orthonormal_iff_ite.mpr fun i j ↦
       (orthonormal_iff_ite.mp dirichletSin2DBasis.orthonormal
@@ -602,32 +602,32 @@ private theorem dirichletSin2DNatBasis_apply (k : ℕ) :
 
 /-- Smooth boundary-vanishing dense core $\mathfrak{M}_{\Delta} = \mathrm{span}\{e_{m,n}\}
 \subseteq L^2((0, \pi)^2)$. -/
-noncomputable def M_Lap2 : Submodule ℂ H_Lap2 :=
+noncomputable def MLap2 : Submodule ℂ HLap2 :=
   Submodule.span ℂ (Set.range fun p : ℕ × ℕ ↦ dirichletSin2DLp p.1 p.2)
 
-private theorem M_Lap2_eq_span_basis :
-    M_Lap2 = Submodule.span ℂ (Set.range dirichletSin2DNatBasis) := by
-  unfold M_Lap2; congr 1; ext v; constructor
+private theorem MLap2_eq_span_basis :
+    MLap2 = Submodule.span ℂ (Set.range dirichletSin2DNatBasis) := by
+  unfold MLap2; congr 1; ext v; constructor
   · rintro ⟨p, rfl⟩
     refine ⟨lap2PairEquiv.symm p, ?_⟩
     rw [dirichletSin2DNatBasis_apply, lap2PairEquiv.apply_symm_apply]
   · rintro ⟨k, rfl⟩; exact ⟨lap2PairEquiv k, (dirichletSin2DNatBasis_apply k).symm⟩
 
-/-- Density of `M_Lap2` in $L^2((0, \pi)^2)$. -/
-theorem dense_M_Lap2 : Dense (M_Lap2 : Set H_Lap2) := by
-  rw [M_Lap2_eq_span_basis]; exact dense_span_hilbertBasis dirichletSin2DNatBasis
+/-- Density of `MLap2` in $L^2((0, \pi)^2)$. -/
+theorem dense_M_Lap2 : Dense (MLap2 : Set HLap2) := by
+  rw [MLap2_eq_span_basis]; exact dense_span_hilbertBasis dirichletSin2DNatBasis
 
 /-- Canonical smooth representative of $f \in \mathfrak{M}_\Delta$ on $\mathbb{E}^2$. -/
-noncomputable def lap2SmoothRep (f : M_Lap2) (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
+noncomputable def lap2SmoothRep (f : MLap2) (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   ∑' k : ℕ, ⟪dirichletSin2DNatBasis k, f.1⟫_ℂ *
     dirichletSin2D (lap2PairEquiv k).1 (lap2PairEquiv k).2 x
 
-private theorem lap2SmoothRep_finSupport (f : M_Lap2) :
+private theorem lap2SmoothRep_finSupport (f : MLap2) :
     (Function.support (fun k : ℕ ↦ ⟪dirichletSin2DNatBasis k, f.1⟫_ℂ)).Finite :=
   span_coeff_support_finite dirichletSin2DNatBasis dirichletSin2DNatBasis.orthonormal
-    (M_Lap2_eq_span_basis ▸ f.2)
+    (MLap2_eq_span_basis ▸ f.2)
 
-private theorem lap2SmoothRep_summable (f : M_Lap2) (x : EuclideanSpace ℝ (Fin 2)) :
+private theorem lap2SmoothRep_summable (f : MLap2) (x : EuclideanSpace ℝ (Fin 2)) :
     Summable (fun k : ℕ ↦ ⟪dirichletSin2DNatBasis k, f.1⟫_ℂ *
       dirichletSin2D (lap2PairEquiv k).1 (lap2PairEquiv k).2 x) :=
   summable_of_ne_finset_zero (s := (lap2SmoothRep_finSupport f).toFinset) fun k hk ↦ by
@@ -635,7 +635,7 @@ private theorem lap2SmoothRep_summable (f : M_Lap2) (x : EuclideanSpace ℝ (Fin
       by_contra h; exact hk ((lap2SmoothRep_finSupport f).mem_toFinset.mpr h)
     simp [h0]
 
-private theorem lap2SmoothRep_eq_finset_sum (f : M_Lap2) :
+private theorem lap2SmoothRep_eq_finset_sum (f : MLap2) :
     (lap2SmoothRep f : EuclideanSpace ℝ (Fin 2) → ℂ) = fun x ↦
       ∑ k ∈ (lap2SmoothRep_finSupport f).toFinset, ⟪dirichletSin2DNatBasis k, f.1⟫_ℂ *
         dirichletSin2D (lap2PairEquiv k).1 (lap2PairEquiv k).2 x := funext fun x ↦ by
@@ -678,7 +678,7 @@ private theorem laplacian_sum_dirichletSin2D (s : Finset ℕ) (c : ℕ → ℂ)
     rw [hneg]; ring
 
 private theorem sum_smul_dirichletSin2D_coeFn (s : Finset ℕ) (c : ℕ → ℂ) :
-    ((∑ j ∈ s, c j • dirichletSin2DNatBasis j : H_Lap2) : EuclideanSpace ℝ (Fin 2) → ℂ) =ᵐ[
+    ((∑ j ∈ s, c j • dirichletSin2DNatBasis j : HLap2) : EuclideanSpace ℝ (Fin 2) → ℂ) =ᵐ[
       volume.restrict rectDomain2] fun x ↦
         ∑ j ∈ s, c j * dirichletSin2D (lap2PairEquiv j).1 (lap2PairEquiv j).2 x := by
   induction s using Finset.induction_on with
@@ -696,17 +696,17 @@ private theorem sum_smul_dirichletSin2D_coeFn (s : Finset ℕ) (c : ℕ → ℂ)
       dirichletSin2DNatBasis_apply j ▸ coeFn_dirichletSin2DLp _ _] with x hx hadd hsmul hbasis
     rw [hadd, Pi.add_apply, hsmul, Pi.smul_apply, smul_eq_mul, hbasis, hx, Finset.sum_insert hj]
 
-private theorem lap2SmoothRep_contDiff (f : M_Lap2) : ContDiff ℝ 2 (lap2SmoothRep f) := by
+private theorem lap2SmoothRep_contDiff (f : MLap2) : ContDiff ℝ 2 (lap2SmoothRep f) := by
   rw [lap2SmoothRep_eq_finset_sum f]
   exact ContDiff.sum fun k _ ↦
     contDiff_const.mul (contDiff_dirichletSin2D (lap2PairEquiv k).1 (lap2PairEquiv k).2)
 
-private theorem memLp_lap2SmoothRep (f : M_Lap2) :
+private theorem memLp_lap2SmoothRep (f : MLap2) :
     MemLp (lap2SmoothRep f) 2 (volume.restrict rectDomain2) := by
   rw [lap2SmoothRep_eq_finset_sum f]
   exact MeasureTheory.memLp_finsetSum _ fun k _ ↦ (memLp_dirichletSin2D _ _).const_mul _
 
-private theorem memLp_laplacian_lap2SmoothRep (f : M_Lap2) :
+private theorem memLp_laplacian_lap2SmoothRep (f : MLap2) :
     MemLp (Δ (lap2SmoothRep f)) 2 (volume.restrict rectDomain2) := by
   have heq : Δ (lap2SmoothRep f) = fun x ↦
       ∑ k ∈ (lap2SmoothRep_finSupport f).toFinset,
@@ -715,9 +715,9 @@ private theorem memLp_laplacian_lap2SmoothRep (f : M_Lap2) :
     ext x; rw [lap2SmoothRep_eq_finset_sum f]; exact laplacian_sum_dirichletSin2D _ _ x
   rw [heq]; exact MeasureTheory.memLp_finsetSum _ fun k _ ↦ (memLp_dirichletSin2D _ _).const_mul _
 
-/-- Differential operator $L := a_2 \Delta + a_0$ acting on `M_Lap2 ⊆ L²((0, π)²)`
+/-- Differential operator $L := a_2 \Delta + a_0$ acting on `MLap2 ⊆ L²((0, π)²)`
 (`main.tex` line 657). -/
-noncomputable def lap2OpOnCore (a₂ a₀ : ℂ) : M_Lap2 →ₗ[ℂ] H_Lap2 where
+noncomputable def lap2OpOnCore (a₂ a₀ : ℂ) : MLap2 →ₗ[ℂ] HLap2 where
   toFun f := a₂ • ((memLp_laplacian_lap2SmoothRep f).toLp (Δ (lap2SmoothRep f))) + a₀ • f.1
   map_add' f g := by
     have hadd_fn : lap2SmoothRep (f + g) = lap2SmoothRep f + lap2SmoothRep g := funext fun x ↦ by
@@ -762,7 +762,7 @@ noncomputable def lap2OpOnCore (a₂ a₀ : ℂ) : M_Lap2 →ₗ[ℂ] H_Lap2 whe
     simp only [smul_add, smul_smul]; ring_nf
 
 /-- A.e. differential formula `(lap2OpOnCore a₂ a₀ f) x = a₂ Δf(x) + a₀ f(x)`. -/
-theorem lap2OpOnCore_ae_eq (a₂ a₀ : ℂ) (f : M_Lap2) :
+theorem lap2OpOnCore_ae_eq (a₂ a₀ : ℂ) (f : MLap2) :
     (lap2OpOnCore a₂ a₀ f : EuclideanSpace ℝ (Fin 2) → ℂ) =ᵐ[volume.restrict rectDomain2]
       fun x ↦ a₂ * Δ (lap2SmoothRep f) x + a₀ * lap2SmoothRep f x := by
   let s := (lap2SmoothRep_finSupport f).toFinset
@@ -787,7 +787,7 @@ theorem lap2OpOnCore_ae_eq (a₂ a₀ : ℂ) (f : M_Lap2) :
   rw [lap2OpOnCore, LinearMap.coe_mk, AddHom.coe_mk, h1, Pi.add_apply, h2, h3, Pi.smul_apply,
     Pi.smul_apply, smul_eq_mul, smul_eq_mul, h4, h5]
 
-private theorem lap2OpOnCore_repr (a₂ a₀ : ℂ) (f : M_Lap2) (k : ℕ) :
+private theorem lap2OpOnCore_repr (a₂ a₀ : ℂ) (f : MLap2) (k : ℕ) :
     ⟪dirichletSin2DNatBasis k, lap2OpOnCore a₂ a₀ f⟫_ℂ =
       (-a₂ * (lapEig2D (lap2PairEquiv k) : ℂ) + a₀) * ⟪dirichletSin2DNatBasis k, f.1⟫_ℂ := by
   let s := (lap2SmoothRep_finSupport f).toFinset
@@ -824,7 +824,7 @@ noncomputable def lap2Eig (a₂ a₀ : ℂ) (k : ℕ) : ℂ :=
   -a₂ * (lapEig2D (lap2PairEquiv k) : ℂ) + a₀
 
 private theorem lap2OpOnCore_basis (a₂ a₀ : ℂ) (k : ℕ)
-    (hk : dirichletSin2DNatBasis k ∈ M_Lap2) :
+    (hk : dirichletSin2DNatBasis k ∈ MLap2) :
     lap2OpOnCore a₂ a₀ ⟨dirichletSin2DNatBasis k, hk⟩ =
       lap2Eig a₂ a₀ k • dirichletSin2DNatBasis k := by
   refine dirichletSin2DNatBasis.repr.injective ?_
@@ -894,11 +894,11 @@ private theorem lap2Eig_props {a₂ a₀ : ℂ} {θ : ℝ} (hθ0 : 0 ≤ θ) (h�
 $\mathrm{N}(L^\ast) = \{0\}$ (`main.tex` line 658). -/
 theorem lap2Nullspace_trivial {a₂ a₀ : ℂ} {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ : θ < Real.pi / 2)
     (ha₂_ne : -a₂ ≠ 0) (ha₂ : -a₂ ∈ Complex.closedSector θ) (ha₀ : a₀ ∈ Complex.closedSector θ)
-    {g : H_Lap2} (hg : ∀ f : M_Lap2, ⟪g, lap2OpOnCore a₂ a₀ f⟫_ℂ = 0) : g = 0 := by
+    {g : HLap2} (hg : ∀ f : MLap2, ⟪g, lap2OpOnCore a₂ a₀ f⟫_ℂ = 0) : g = 0 := by
   have hpos := (lap2Eig_props hθ0 hθ ha₂_ne ha₂ ha₀).2.1
   have hzero : ∀ k : ℕ, ⟪dirichletSin2DNatBasis k, g⟫_ℂ = 0 := fun k ↦ by
-    have hk_mem : dirichletSin2DNatBasis k ∈ M_Lap2 :=
-      M_Lap2_eq_span_basis ▸ Submodule.subset_span ⟨k, rfl⟩
+    have hk_mem : dirichletSin2DNatBasis k ∈ MLap2 :=
+      MLap2_eq_span_basis ▸ Submodule.subset_span ⟨k, rfl⟩
     have h0 := hg ⟨dirichletSin2DNatBasis k, hk_mem⟩
     rw [lap2OpOnCore_basis a₂ a₀ k hk_mem, inner_smul_right] at h0
     have hne : lap2Eig a₂ a₀ k ≠ 0 := norm_pos_iff.mp (hpos k)
@@ -910,31 +910,31 @@ theorem lap2Nullspace_trivial {a₂ a₀ : ℂ} {θ : ℝ} (hθ0 : 0 ≤ θ) (h�
 /-- Compact embedding $\mathfrak{H}_+ \subset\subset L^2((0, \pi)^2)$ for $L := a_2\Delta + a_0$. -/
 noncomputable def lap2EmbedOp {a₂ a₀ : ℂ} {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ : θ < Real.pi / 2)
     (ha₂_ne : -a₂ ≠ 0) (ha₂ : -a₂ ∈ Complex.closedSector θ) (ha₀ : a₀ ∈ Complex.closedSector θ) :
-    H_Lap2 →L[ℂ] H_Lap2 :=
+    HLap2 →L[ℂ] HLap2 :=
   dirichletSin2DNatBasis.repr.symm.toLinearIsometry.toContinuousLinearMap ∘L
     diagWeightOp (lap2Eig a₂ a₀) (lap2Eig_props hθ0 hθ ha₂_ne ha₂ ha₀).2.2.1 ∘L
     dirichletSin2DNatBasis.repr.toLinearIsometry.toContinuousLinearMap
 
 private theorem lap2EmbedOp_mem (a₂ a₀ : ℂ) {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ : θ < Real.pi / 2)
     (ha₂_ne : -a₂ ≠ 0) (ha₂ : -a₂ ∈ Complex.closedSector θ) (ha₀ : a₀ ∈ Complex.closedSector θ)
-    (f : M_Lap2) : lap2EmbedOp hθ0 hθ ha₂_ne ha₂ ha₀ f.1 ∈ M_Lap2 := by
+    (f : MLap2) : lap2EmbedOp hθ0 hθ ha₂_ne ha₂ ha₀ f.1 ∈ MLap2 := by
   have hmem : lap2EmbedOp hθ0 hθ ha₂_ne ha₂ ha₀ f.1 ∈
       Submodule.span ℂ (Set.range dirichletSin2DNatBasis) := by
     rw [mem_span_range_basis_iff_finSupp]
     have hf_fin := (mem_span_range_basis_iff_finSupp dirichletSin2DNatBasis f.1).mp
-      ((SetLike.ext_iff.mp M_Lap2_eq_span_basis f.1).mp f.2)
+      ((SetLike.ext_iff.mp MLap2_eq_span_basis f.1).mp f.2)
     rw [mem_finSuppSubmodule_iff] at hf_fin ⊢
     refine hf_fin.subset fun k hk ↦ ?_
     simp only [Function.mem_support, ne_eq] at hk ⊢
     intro hfk; apply hk
     rw [lap2EmbedOp]; simp [diagWeightOp_apply, hfk]
-  exact (SetLike.ext_iff.mp M_Lap2_eq_span_basis _).mpr hmem
+  exact (SetLike.ext_iff.mp MLap2_eq_span_basis _).mpr hmem
 
-/-- Densely defined differential operator `L := a₂Δ + a₀` transported to `M_Lap2 →ₗ[ℂ] H_Lap2`
+/-- Densely defined differential operator `L := a₂Δ + a₀` transported to `MLap2 →ₗ[ℂ] HLap2`
 by `lap2FormOp f = lap2OpOnCore a₂ a₀ (lap2EmbedOp f)`. -/
 noncomputable def lap2FormOp {a₂ a₀ : ℂ} {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ : θ < Real.pi / 2)
     (ha₂_ne : -a₂ ≠ 0) (ha₂ : -a₂ ∈ Complex.closedSector θ) (ha₀ : a₀ ∈ Complex.closedSector θ) :
-    M_Lap2 →ₗ[ℂ] H_Lap2 where
+    MLap2 →ₗ[ℂ] HLap2 where
   toFun f := lap2OpOnCore a₂ a₀ ⟨lap2EmbedOp hθ0 hθ ha₂_ne ha₂ ha₀ f.1,
     lap2EmbedOp_mem a₂ a₀ hθ0 hθ ha₂_ne ha₂ ha₀ f⟩
   map_add' f g := by
@@ -957,7 +957,7 @@ theorem lap2_satisfies_H1_H2 {a₂ a₀ : ℂ} {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ
   have hp := lap2Eig_props hθ0 hθ ha₂_ne ha₂ ha₀
   refine ⟨isCompactEmbedding_conj dirichletSin2DNatBasis hp.2.1 hp.2.2.1,
     satisfiesH2_of_repr_diag dirichletSin2DNatBasis hθ0 hθ hp.1 hp.2.1 hp.2.2.1 rfl
-      M_Lap2_eq_span_basis (lap2FormOp hθ0 hθ ha₂_ne ha₂ ha₀) fun f ↦ ?_⟩
+      MLap2_eq_span_basis (lap2FormOp hθ0 hθ ha₂_ne ha₂ ha₀) fun f ↦ ?_⟩
   ext k
   rw [dirichletSin2DNatBasis.repr_apply_apply]
   change ⟪dirichletSin2DNatBasis k,
@@ -1142,7 +1142,7 @@ for constant complex coefficients $a_2 = 1 \ne 0$ and $a_0 = 2$ (where $-a_0/a_2
 Dirichlet eigenvalue of $\Delta$, i.e. $2$ is a Dirichlet eigenvalue of $-\Delta$), the nonzero
 Dirichlet eigenfunction $e_{0,0} \in L^2((0, \pi)^2)$ vanishes on all four edges of $(0, \pi)^2$,
 solves $\overline{a_2}\Delta e_{0,0} + \overline{a_0} e_{0,0} = 0$, and is orthogonal to the
-entire range of $L = \Delta + 2$ on the dense core `M_Lap2` (so $\mathrm{N}(L^\ast) \ne \{0\}$). -/
+entire range of $L = \Delta + 2$ on the dense core `MLap2` (so $\mathrm{N}(L^\ast) \ne \{0\}$). -/
 theorem erratum_L658_laplacian_nullspace :
     let a₂ : ℂ := 1
     let a₀ : ℂ := 2
@@ -1152,7 +1152,7 @@ theorem erratum_L658_laplacian_nullspace :
       (∀ x : EuclideanSpace ℝ (Fin 2),
         starRingEnd ℂ a₂ * Δ (dirichletSin2D 0 0) x +
           starRingEnd ℂ a₀ * dirichletSin2D 0 0 x = 0) ∧
-      (∀ f : M_Lap2, ⟪dirichletSin2DLp 0 0, lap2OpOnCore a₂ a₀ f⟫_ℂ = 0) := by
+      (∀ f : MLap2, ⟪dirichletSin2DLp 0 0, lap2OpOnCore a₂ a₀ f⟫_ℂ = 0) := by
   intro a₂ a₀
   have hne0 : dirichletSin2DLp 0 0 ≠ 0 := fun h0 ↦ by
     have hnorm : ‖dirichletSin2DLp 0 0‖ = 1 := by

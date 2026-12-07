@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Kagey, William Keehn, "Counting
-   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v1),
-   https://arxiv.org/abs/2311.13072v1. Original paper copyright (c) 2023 the author(s), licensed
+   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v2),
+   https://arxiv.org/abs/2311.13072v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 4.1 (together with the modular reflection and Euler totient lemmas of
 Section 3) of Peter Kagey and William Keehn, *Counting tilings of the $n \times m$ grid, cylinder,
-and torus* (`arXiv:2311.13072v1`), under standard Lean axioms:
+and torus* (`arXiv:2311.13072v2`), under standard Lean axioms:
 
 1. **Modular reflection solutions and divisor-totient sums** over $\mathbb{Z}/n\mathbb{Z}$
    (`torus_card_flip_sol_odd`, `torus_card_flip_sol_even_even`, `torus_card_flip_sol_even_odd`,
@@ -57,7 +57,7 @@ and torus* (`arXiv:2311.13072v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2311.13072v1`):
+- `main.tex` (`arXiv:2311.13072v2`):
   - Section 3, Lemma 3.0.1 (`\label{lem:flip_solution}`, `main.tex:978-998`):
     `torus_card_flip_sol_odd`, `torus_card_flip_sol_even_even`, `torus_card_flip_sol_even_odd`.
   - Section 3, Lemma 3.0.2 (`\label{lem:eulerPhi}`, `main.tex:1018-1034`):

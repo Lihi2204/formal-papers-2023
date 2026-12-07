@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 Large-`Q` asymptotics of multi-gossip consensus factors, stochastic consensus MSE recurrences,
 and repaired non-convex convergence theorems for `DFedSAM` and `DFedSAM-MGS` in
-`arXiv:2302.04083v1` (*Improving the Model Consistency of Decentralized Federated Learning*).
+`arXiv:2302.04083v2` (*Improving the Model Consistency of Decentralized Federated Learning*).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ and repaired non-convex convergence theorems for `DFedSAM` and `DFedSAM-MGS` in
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2302.04083v1`):
+From `main.tex` (`arXiv:2302.04083v2`):
 
 * Multi-gossip asymptotics in Remark `\label{re:MGS}` (`main.tex:489-492`):
   `tendsto_sharpConsensusFactor_atTop`, `tendsto_phiMetric_atTop`.
@@ -62,7 +62,7 @@ From `main.tex` (`arXiv:2302.04083v1`):
 
 ## Formalization notes
 
-In `arXiv:2302.04083v1`, Theorem `\label{th:conve_DFedSAM}` and Lemmas `\label{bounded_e_x}` and
+In `arXiv:2302.04083v2`, Theorem `\label{th:conve_DFedSAM}` and Lemmas `\label{bounded_e_x}` and
 `\label{bounded_e_x_MG}` drop the consensus initialization hypothesis `IsConsensusInit x₀`, omit
 the network-coupled step-size condition `1 - λ ≫ η K L` needed to absorb the consensus coupling,
 and drop the consensus-drift term from the linear round-descent error. Here every convergence

@@ -1,10 +1,12 @@
-# Cascading Failures: Dynamics, Stability and Control (`arXiv:2305.00838v1`)
+# Cascading Failures: Dynamics, Stability and Control (`arXiv:2305.00838v2`)
 
-Lean 4 formalization of Stefanny Ramirez, Maaike Odijk, and Dario Bauso, *Cascading failures: dynamics, stability and control* (`arXiv:2305.00838v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Stefanny Ramirez, Maaike Odijk, and Dario Bauso, *Cascading failures: dynamics, stability and control* (`arXiv:2305.00838v2`).
 
 ## Formalization Notes
 
-The notes below record minor mathematical statement discrepancies encountered while formalizing Stefanny Ramirez, Maaike Odijk, and Dario Bauso, *Cascading failures: dynamics, stability and control* (`arXiv:2305.00838v1`), together with the corresponding compiling counterexamples and amended theorems in `Papers.arxiv_2305_00838.FinancialNetwork`.
+The notes below record minor mathematical statement discrepancies encountered while formalizing Stefanny Ramirez, Maaike Odijk, and Dario Bauso, *Cascading failures: dynamics, stability and control* (`arXiv:2305.00838v2`), together with the corresponding compiling counterexamples and amended theorems in `Papers.arxiv_2305_00838.FinancialNetwork`.
 
 ### 1. Section 3, Theorem 1: Boundary Behavior at Equality in `(13)`
 
@@ -42,14 +44,14 @@ The notes below record minor mathematical statement discrepancies encountered wh
 - **Title**: *Cascading failures: dynamics, stability and control*
 - **Author(s)**: Stefanny Ramirez, Maaike Odijk, Dario Bauso
 - **Copyright**: Copyright © 2023 Stefanny Ramirez, Maaike Odijk, Dario Bauso (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.00838 (`arXiv:2305.00838v1`, submitted 2023-05-01); arXiv `math.OC` (2023)
+- **Source**: https://arxiv.org/abs/2305.00838 (`arXiv:2305.00838v2`, submitted 2023-05-01); arXiv `math.OC` (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All definitions, lemmas, propositions, theorems, and control/benchmark formulations from Sections 2–5 of `arXiv:2305.00838v1` are formalized inside `namespace Papers.arxiv_2305_00838.FinancialNetwork` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All definitions, lemmas, propositions, theorems, and control/benchmark formulations from Sections 2–5 of `arXiv:2305.00838v2` are formalized inside `namespace Papers.arxiv_2305_00838.FinancialNetwork` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Model and orthant reformulation (Section 2)**: discrete-time equity dynamics $V(t + 1) = C V(t) + D p - \phi(v)$, market values $v(t) = \hat{C} V(t)$, shifted market-value errors $x(t) = v(t) - \underline{v}$, symmetric bang-bang input $U(x)$ and offset $\mathbf{1}(\beta / 2)$, orthant reflection matrices $J^{(r)}$, positive-orthant dynamics $X(t + 1) = A^{(r)} X(t) + b^{(r)}(X(t))$, safe cones $\mathcal{S}^{(r)}$, and healthy/failed block partitions.
 - **Positive-systems analysis, stability, and large-scale estimates (Section 3)**: offset-vector nonnegativity (Lemma 1), structure-matrix nonnegativity under decoupled cross-holdings (Lemma 2), positive invariance of the orthant and safe cone (Theorem 1), equilibrium existence/uniqueness and asymptotic Schur stability under row-sum contraction (Theorem 2), healthy-component invariance under bounded failed states (Theorem 3), and large-scale network safety link thresholds $\hat{k}_i$, binomial failed-neighbor distributions, exceedance function $\hat{F}_n(\tau)$, and cascade size estimate $\widehat{|\mathcal{N}^{(r)}|}$ (Subsection 3.1).

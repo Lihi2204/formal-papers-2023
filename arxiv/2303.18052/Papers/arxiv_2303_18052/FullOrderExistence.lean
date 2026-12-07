@@ -61,7 +61,7 @@ Systems and Chattering Removing* (`arXiv:2303.18052v2`), Section 3:
     `exists_local_isLureFullObserverSolOn`, `not_exists_isLurePlantSolFrom_cubic_feedback`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function intervalIntegral MeasureTheory Metric Set ODE
 open scoped Matrix MatrixOrder InnerProductSpace Pointwise Topology
@@ -106,7 +106,7 @@ theorem lureFullObserverField_def {n m p r l : ℕ}
       let ey := euclideanCLM F xTilde - y t
       {v | ∃ ωTilde ∈ -𝓕 (euclideanCLM C xTilde - euclideanCLM K ey), ∃ η ∈ unitBallSgn ey,
         v = euclideanCLM A xTilde + euclideanCLM B ωTilde - euclideanCLM L ey + f₁ xTilde (u t) -
-          (β * ‖(euclideanCLM (h xTilde (u t)))‖) • euclideanCLM (P⁻¹ * Fᵀ) η} :=
+          (β * ‖(euclideanCLM (h xTilde (u t)))‖) • euclideanCLM (P⁻¹ * Fᵀ) η} := by
   rfl
 
 /-- Membership characterization for `lureFullObserverField`. -/
@@ -154,7 +154,8 @@ theorem isLureFullObserverSolFrom_def {n m p r l : ℕ}
     (β : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin r)) (y : ℝ → EuclideanSpace ℝ (Fin p))
     (t₀ : ℝ) (xTilde : ℝ → EuclideanSpace ℝ (Fin n)) :
     IsLureFullObserverSolFrom A B C F P L K 𝓕 f₁ h β u y t₀ xTilde =
-      IsNonautDiffInclusionSolFrom (lureFullObserverField A B C F P L K 𝓕 f₁ h β u y) t₀ xTilde :=
+      IsNonautDiffInclusionSolFrom
+        (lureFullObserverField A B C F P L K 𝓕 f₁ h β u y) t₀ xTilde := by
   rfl
 
 /-- Characterization of `IsLureFullObserverSolFrom`. -/
@@ -312,17 +313,21 @@ theorem exists_isLurePlantSolFrom_of_continuousOn {n m r l : ℕ}
       IsLurePlantSolFrom A B C 𝓕 f₁ f₂ u θ t₀ x := by
   have hM : IsMarchaudMap 𝓕 := hA1.isMarchaudMap
   obtain ⟨aF, haF, bF, hbF, hFb⟩ := hF_growth
-  obtain ⟨hL₁_pos, hL₂_pos, hf₁_lip, hf₂_lip⟩ := hA2
-  obtain ⟨hL₃_pos, hθb⟩ := hA3
+  obtain ⟨hL₁_pos, hL₂_pos, hf₁_lip, hf₂_lip⟩ := isLureLipschitzAssump2_iff.mp hA2
+  obtain ⟨hL₃_pos, hθb⟩ := isLureUncertaintyAssump3_iff.mp hA3
+  simp only [isLurePlantSolFrom_iff]
   refine exists_isNonautDiffInclusionSolFrom_of_linear_growth
     (F := lurePlantField A B C 𝓕 f₁ f₂ u θ) (t₀ := t₀) ?_ ?_ ?_ ?_ x₀
   · intro t _ x
     obtain ⟨w, hw⟩ := hM.nonempty (euclideanCLM C x)
     exact ⟨(euclideanCLM A) x + euclideanCLM B (-w) + f₁ x (u t) +
-      (euclideanCLM (f₂ x (u t))) (θ t x (u t)), -w, Set.mem_neg.mpr (by simpa using hw), rfl⟩
-  · intro t _ x v₁ ⟨ω₁, hω₁, hv₁⟩ v₂ ⟨ω₂, hω₂, hv₂⟩ a b ha hb hab
+      (euclideanCLM (f₂ x (u t))) (θ t x (u t)),
+      mem_lurePlantField_iff.mpr ⟨-w, Set.mem_neg.mpr (by simpa using hw), rfl⟩⟩
+  · intro t _ x v₁ hv₁_mem v₂ hv₂_mem a b ha hb hab
+    obtain ⟨ω₁, hω₁, hv₁⟩ := mem_lurePlantField_iff.mp hv₁_mem
+    obtain ⟨ω₂, hω₂, hv₂⟩ := mem_lurePlantField_iff.mp hv₂_mem
     have hconv : Convex ℝ (-𝓕 (euclideanCLM C x)) := (hM.convex (euclideanCLM C x)).neg
-    refine ⟨a • ω₁ + b • ω₂, hconv hω₁ hω₂ ha hb hab, ?_⟩
+    refine mem_lurePlantField_iff.mpr ⟨a • ω₁ + b • ω₂, hconv hω₁ hω₂ ha hb hab, ?_⟩
     rw [hv₁, hv₂]
     have h1 : a • f₁ x (u t) + b • f₁ x (u t) = f₁ x (u t) := by
       rw [← add_smul, hab, one_smul]
@@ -393,7 +398,8 @@ theorem exists_isLurePlantSolFrom_of_continuousOn {n m r l : ℕ}
         (hf₂_cont.comp_continuousOn (continuousOn_const.prodMk hu_cont)))
     refine ⟨‖euclideanCLM B‖ * aF + M₁ + M₂ * L₃, by positivity,
       ‖euclideanCLM A‖ + ‖euclideanCLM B‖ * bF * ‖euclideanCLM C‖ + L₁ + L₂ * L₃, by positivity,
-      fun t ht x v ⟨ω, hω, hv⟩ ↦ ?_⟩
+      fun t ht x v hv_mem ↦ ?_⟩
+    obtain ⟨ω, hω, hv⟩ := mem_lurePlantField_iff.mp hv_mem
     subst hv
     have hωn : ‖ω‖ ≤ aF + bF * (‖euclideanCLM C‖ * ‖x‖) := by
       have h1 := hFb (euclideanCLM C x) (-ω) (Set.mem_neg.mp hω)
@@ -578,7 +584,7 @@ theorem exists_isLureFullObserverSolFrom {n m p r l : ℕ}
       IsLureFullObserverSolFrom A B C F P L K 𝓕 f₁ h β u y t₀ xTilde := by
   have hM : IsMarchaudMap 𝓕 := hA1.isMarchaudMap
   obtain ⟨aF, haF, bF, hbF, hFb⟩ := hF_growth
-  obtain ⟨hL₁_pos, _, hf₁_lip, _⟩ := hA2
+  obtain ⟨hL₁_pos, _, hf₁_lip, _⟩ := isLureLipschitzAssump2_iff.mp hA2
   obtain ⟨ah, hah, bh, hbh, hhb⟩ := hh_growth
   refine exists_isNonautDiffInclusionSolFrom_of_linear_growth
     (F := lureFullObserverField A B C F P L K 𝓕 f₁ h β u y) (t₀ := t₀)
@@ -807,7 +813,8 @@ theorem exists_local_isLurePlantSolOn {n m r l : ℕ}
   have hM_nn : 0 ≤ M := by dsimp only [M, Mf₁, Mf₂, Mθ]; positivity
   have hv_bdd : ∀ t ∈ Set.Icc t₀ (t₀ + 1), ∀ z,
       ∀ v ∈ lurePlantField A B C 𝓕 f₁ f₂ u θ t (retr z), ‖v‖ ≤ M := by
-    intro t ht z v ⟨ω, hω, hv⟩
+    intro t ht z v hv_mem
+    obtain ⟨ω, hω, hv⟩ := mem_lurePlantField_iff.mp hv_mem
     subst hv; let w := retr z
     have hw : ‖w‖ ≤ R := hretr_norm z
     have hwu : (w, u t) ∈ closedBall 0 R ×ˢ closedBall 0 Mu := by
@@ -890,11 +897,13 @@ theorem exists_local_isLurePlantSolOn {n m r l : ℕ}
       obtain ⟨w, hw⟩ := hM.nonempty (euclideanCLM C (retr z))
       exact ⟨(euclideanCLM A) (retr z) + euclideanCLM B (-w) + f₁ (retr z) (u t) +
         (euclideanCLM (f₂ (retr z) (u t))) (θ t (retr z) (u t)),
-        -w, Set.mem_neg.mpr (by simpa using hw), rfl⟩)
-    (fun t _ z v₁ ⟨ω₁, hω₁, hv₁⟩ v₂ ⟨ω₂, hω₂, hv₂⟩ a b ha hb hab ↦ by
+        mem_lurePlantField_iff.mpr ⟨-w, Set.mem_neg.mpr (by simpa using hw), rfl⟩⟩)
+    (fun t _ z v₁ hv₁_mem v₂ hv₂_mem a b ha hb hab ↦ by
+      obtain ⟨ω₁, hω₁, hv₁⟩ := mem_lurePlantField_iff.mp hv₁_mem
+      obtain ⟨ω₂, hω₂, hv₂⟩ := mem_lurePlantField_iff.mp hv₂_mem
       have hconv : Convex ℝ (-𝓕 (euclideanCLM C (retr z))) :=
         (hM.convex (euclideanCLM C (retr z))).neg
-      refine ⟨a • ω₁ + b • ω₂, hconv hω₁ hω₂ ha hb hab, ?_⟩
+      refine mem_lurePlantField_iff.mpr ⟨a • ω₁ + b • ω₂, hconv hω₁ hω₂ ha hb hab, ?_⟩
       rw [hv₁, hv₂]
       have h1 : a • f₁ (retr z) (u t) + b • f₁ (retr z) (u t) = f₁ (retr z) (u t) := by
         rw [← add_smul, hab, one_smul]

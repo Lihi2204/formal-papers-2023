@@ -1,5 +1,7 @@
 # Groups of Binary Operations and Binary $G$-Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Pavel S. Gevorgyan
 - **Publication**: *Topology and its Applications* **201** (2016), 18–28
   ([doi:10.1016/j.topol.2015.12.024](https://doi.org/10.1016/j.topol.2015.12.024))

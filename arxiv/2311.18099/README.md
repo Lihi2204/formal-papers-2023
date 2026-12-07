@@ -1,5 +1,7 @@
 # Dual Schubert polynomials via a Cauchy identity (`arXiv:2311.18099`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zachary Hamaker, *Dual Schubert polynomials via a Cauchy identity* (`arXiv:2311.18099v1`), verified in `namespace Papers.arxiv_2311_18099` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All compiled definitions, lemmas, propositions, theorems, corollaries, and mathematical remarks in `DualSchubNote.tex` are formalized; four minor discrepancies in the source preprint are documented with verified counterexamples and adjusted statements in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution

@@ -33,7 +33,7 @@ hull of modules* (`arXiv:2309.12621`). Example 4.7 (`lines 602–631`) lives in
   `isSimpleRing_maximalRightQuotient`, `isPrimeRing_maximalRightQuotient`,
   `isSemiprimeRing_maximalRightQuotient`.
 - **Endomorphism rigidity over right rings of quotients (Thm 4.1, Rem 4.2, Cor 4.3)**:
-  `endRingEquivOfIsRelDense_of_isRightQuotientRing`,
+  `endRingEquivOfIsRelDenseOfIsRightQuotientRing`,
   `isRelDense_rightRangeSubmodule_injectiveHull`,
   `isRelDense_rightRangeSubmodule_of_isNonsingular`,
   `isRelDense_rightRangeSubmodule_of_injective_projective`, `endRingEquivOfProjective`.
@@ -47,21 +47,21 @@ hull of modules* (`arXiv:2309.12621`). Example 4.7 (`lines 602–631`) lives in
 ## Source correspondence
 
 - `main.tex`, Corollary 2.19 (lines 409–410), Remark 2.20
-  (`\label{qiemqi3}`, lines 412–413), and Section 4 part 1 (lines 541–598):
+  (lines 412–413), and Section 4 part 1 (lines 541–598):
   - Cor 2.19 (409–410): `maximalRightQuotient_isQuasiContinuous_right`,
     `maximalRightQuotient_isQuasiContinuous_self`.
-  - Rem 2.20 (`\label{qiemqi3}`, 412–413): `isSimpleRing_maximalRightQuotient`,
+  - Rem 2.20 (412–413): `isSimpleRing_maximalRightQuotient`,
     `isPrimeRing_maximalRightQuotient`, `isSemiprimeRing_maximalRightQuotient`.
-  - Thm 4.1 (`\label{subprojectivemaximal}`, 549–555):
-    `endRingEquivOfIsRelDense_of_isRightQuotientRing`.
+  - Thm 4.1 (549–555):
+    `endRingEquivOfIsRelDenseOfIsRightQuotientRing`.
   - Rem 4.2(i)–(iii) (558–565): `isRelDense_rightRangeSubmodule_injectiveHull`,
     `isRelDense_rightRangeSubmodule_of_isNonsingular`,
     `isRelDense_rightRangeSubmodule_of_injective_projective`.
-  - Cor 4.3 (`\label{subprojectivemaximal2}`, 572–574): `endRingEquivOfProjective`.
+  - Cor 4.3 (572–574): `endRingEquivOfProjective`.
   - Ex 4.4 (576–580): `ColumnFiniteMatrix`, `endFinsuppRingEquivColumnFiniteMatrix`,
     `Ring.cofiniteConstSubring`, `cofiniteConstSubring_isMaximalRightQuotientRing`,
     `endFinsuppCofiniteConstEquivColumnFiniteMatrix`.
-  - Thm 4.5 (`\label{maximalrational}`, 583–591): `endRationalHullFinsuppEquivColumnFiniteMatrix`.
+  - Thm 4.5 (583–591): `endRationalHullFinsuppEquivColumnFiniteMatrix`.
   - Cor 4.6 (596–598): `maximalRightQuotientEndEquivEndRationalHull`.
 
 ## Formalization notes
@@ -300,7 +300,7 @@ section EndomorphismRigidityPaper
 /-- **Theorem 4.1**: for a right ring of quotients
 $\iota : R \to+* H$ and a right $H$-module $M$, if $\iota(R)$ is $M_R$-dense in $H_R$, then
 $\mathrm{End}_H(M) \simeq \mathrm{End}_R(M)$ via restriction of scalars along $\iota$. -/
-def endRingEquivOfIsRelDense_of_isRightQuotientRing {R : Type u} {H : Type v} {M : Type w}
+def endRingEquivOfIsRelDenseOfIsRightQuotientRing {R : Type u} {H : Type v} {M : Type w}
     [Ring R] [Ring H] {ι : R →+* H} (_hι : ι.IsRightQuotientRing)
     [AddCommGroup M] [Module Hᵐᵒᵖ M]
     (hden : @Submodule.IsRelDense M Rᵐᵒᵖ H _ _ ι.rightModule _ (Module.compHom M ι.op)
@@ -308,10 +308,10 @@ def endRingEquivOfIsRelDense_of_isRightQuotientRing {R : Type u} {H : Type v} {M
     Module.End Hᵐᵒᵖ M ≃+* @Module.End Rᵐᵒᵖ M _ _ (Module.compHom M ι.op) :=
   RingHom.endRingEquivOfIsRelDense ι hden
 
-/-- **Theorem 4.1 (`\label{subprojectivemaximal}`, compatible-instance form)**: when $M$ carries an
+/-- **Theorem 4.1 (compatible-instance form)**: when $M$ carries an
 explicit right $R$-module structure compatible with $\iota : R \to+* H$ and $\iota(R)$ is
 $M_R$-dense in $H_R$, $\mathrm{End}_H(M) \simeq \mathrm{End}_R(M)$. -/
-def endRingEquivOfRelDense_of_isRightQuotientRing {R : Type u} {H : Type v} {M : Type w}
+def endRingEquivOfRelDenseOfIsRightQuotientRing {R : Type u} {H : Type v} {M : Type w}
     [Ring R] [Ring H] {ι : R →+* H} (_hι : ι.IsRightQuotientRing)
     [AddCommGroup M] [Module Hᵐᵒᵖ M] [Module Rᵐᵒᵖ M]
     (hsmul : ∀ (m : M) (r : R), MulOpposite.op r • m = MulOpposite.op (ι r) • m)
@@ -422,7 +422,7 @@ def endRingEquivOfProjective {R : Type u} {H : Type v} {M : Type w}
     [Ring R] [Ring H] {ι : R →+* H} (hι : ι.IsRightQuotientRing)
     [AddCommGroup M] [Module Hᵐᵒᵖ M] [Module.Projective Hᵐᵒᵖ M] :
     Module.End Hᵐᵒᵖ M ≃+* @Module.End Rᵐᵒᵖ M _ _ (Module.compHom M ι.op) :=
-  endRingEquivOfIsRelDense_of_isRightQuotientRing hι
+  endRingEquivOfIsRelDenseOfIsRightQuotientRing hι
     (isRelDense_rightRangeSubmodule_of_injective_projective hι
       (f := (LinearMap.id : M →ₗ[Hᵐᵒᵖ] M)) Function.injective_id)
 
@@ -1001,7 +1001,7 @@ noncomputable def endRationalHullFinsuppEquivColumnFiniteMatrix
   let e1 : Module.End Rᵐᵒᵖ (Module.RationalHull Rᵐᵒᵖ (Λ →₀ M)) ≃+*
       Module.End Rᵐᵒᵖ (Λ →₀ (n → Q)) := (rationalHullFinsuppFreeEquiv R eM Λ h).conjRingEquiv
   let e2 : Module.End Rᵐᵒᵖ (Λ →₀ (n → Q)) ≃+* Module.End Qᵐᵒᵖ (Λ →₀ (n → Q)) :=
-    (endRingEquivOfRelDense_of_isRightQuotientRing
+    (endRingEquivOfRelDenseOfIsRightQuotientRing
       (Ring.toMaximalRightQuotient_isRightQuotientRing R)
       (fun m r ↦ by
         ext k i; rw [Finsupp.smul_apply, Pi.smul_apply]

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Nonlinear Contraction Well-Posedness for the KdV--KdV Time-Dependent Delay System
 
 This module formalizes Theorem 2.7 from Capistrano-Filho, Chentouf,
-Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`), proving local-in-time well-posedness and
+Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v3`), proving local-in-time well-posedness and
 existence and uniqueness of mild solutions in a closed ball of `BourgainSpace L T` via Banach's
 contraction mapping theorem (`ContractingWith.exists_fixedPoint'`,
 `ContractingWith.fixedPoint_unique'`).
@@ -49,7 +49,7 @@ contraction mapping theorem (`ContractingWith.exists_fixedPoint'`,
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   * Theorem 2.7 (lines 743--770): `kdvPicardMap`, `kdvPicardMildSol`,
     `norm_kdvPicardMap_le`, `norm_kdvPicardMap_sub_le`, `kdv_nonlinear_contraction_wellPosed`.
 

@@ -4,8 +4,8 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tim Booker, Manuel Miranda, Jesús A. Moreno
    López, José María Ramos Fernández, Max Reddel, Valeria Widler, Filippo Zimmaro, Alberto
    Antonioni, The Anh Han, "Discriminatory or Samaritan -- which AI is needed for humanity? An
-   Evolutionary Game Theory Analysis of Hybrid Human-AI populations", arXiv:2306.17747 (v1),
-   https://arxiv.org/abs/2306.17747v1. Original paper copyright (c) 2023 the author(s), licensed
+   Evolutionary Game Theory Analysis of Hybrid Human-AI populations", arXiv:2306.17747 (v2),
+   https://arxiv.org/abs/2306.17747v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Hybrid Human-AI Evolutionary Prisoner's Dilemma: Source Discrepancies and Counterexamples
 
 Formalization of the four mathematical discrepancies in the compiled preprint of
-Booker et al. (`arXiv:2306.17747v1`), together with genuine Prisoner's Dilemma counterexamples
+Booker et al. (`arXiv:2306.17747v2`), together with genuine Prisoner's Dilemma counterexamples
 and algebraic identities relating the printed expressions to the intended model formulas
 established in `Papers.arxiv_2306_17747.Defs`.
 

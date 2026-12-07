@@ -1,5 +1,7 @@
 # Lean 4 Formalization of *Metric dimension in a prime ideal sum graph of a commutative ring* (arXiv:2303.05931)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Metric dimension in a prime ideal sum graph of a commutative ring*

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
 
 This module establishes the uniform vertical-strip Stirling estimates for `Complex.Gamma` and
 the vertical-line Cauchy and residue contour-shifting theorems used across the Mellin-Barnes
-and residue-expansion proofs in `arXiv:2312.03261v1`:
+and residue-expansion proofs in `arXiv:2312.03261v2`:
 
 1. **Uniform vertical-strip Stirling bounds**:
    two-sided uniform bounds on closed vertical strips away from the real axis
@@ -56,7 +56,7 @@ and residue-expansion proofs in `arXiv:2312.03261v1`:
 ## Source correspondence
 
 * Analytic Mellin-Barnes preliminaries supporting Theorem 1, Proposition 1, and Examples 1–5
-  of `arXiv:2312.03261v1`: Stirling vertical-strip asymptotics for $\Gamma(\sigma + iy)$,
+  of `arXiv:2312.03261v2`: Stirling vertical-strip asymptotics for $\Gamma(\sigma + iy)$,
   decay along left-shifted contour lines $\mathrm{Re}(z) = \gamma_k \to -\infty$, and
   vertical-line Cauchy/residue contour shifts.
 -/

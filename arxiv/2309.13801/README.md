@@ -1,5 +1,7 @@
 # A Formalized Extension of the Substitution Lemma in Coq (`arXiv:2309.13801v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Maria J. D. Lima and Flávio L. C. de
 Moura, *A Formalized Extension of the Substitution Lemma in Coq* (`arXiv:2309.13801v1`, EPTCS 389,
 2023, pp. 80–95, `doi:10.4204/EPTCS.389.7`).

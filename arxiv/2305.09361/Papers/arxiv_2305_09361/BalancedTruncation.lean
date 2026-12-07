@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. A. Hamadi, K. Jbilou, A. Ratnani, "A
    model reduction method for large-scale linear multidimensional dynamical systems",
-   arXiv:2305.09361v1, https://arxiv.org/abs/2305.09361. Public domain dedication under CC0 1.0
+   arXiv:2305.09361v2, https://arxiv.org/abs/2305.09361. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.SingularValues
 
 This module formalizes Section 4 (lines 745–780) of Hamadi, Jbilou, and Ratnani,
 *A model reduction method for large-scale linear multidimensional dynamical systems*
-(`arXiv:2305.09361v1`), under standard Lean axioms inside `namespace Papers.arxiv_2305_09361`:
+(`arXiv:2305.09361v2`), under standard Lean axioms inside `namespace Papers.arxiv_2305_09361`:
 
 1. **Fourth-Order Gramians and Cholesky-Like Factorizations** (Eq. (45), lines
    748–756): infinite-horizon reachability and observability Gramians `MLTISystem4.reachGramian`

@@ -1,5 +1,7 @@
 # Limit Theorems for Random Motzkin Paths Near Boundary (`arXiv:2304.00924v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Włodzimierz Bryc and Yizao Wang, *"Limit theorems for random Motzkin paths near boundary"*, `arXiv:2304.00924v3`, published in *Bernoulli* (2024), DOI [`10.3150/23-bej1669`](https://doi.org/10.3150/23-bej1669).
 
 ## Formalization Notes

@@ -30,7 +30,7 @@ Section 4):
    state-block recovery $F_q^{-1} (F_q \;\; 0) x = x_1$ for invertible $F_q$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Matrix MatrixOrder InnerProductSpace Pointwise Topology
@@ -56,7 +56,7 @@ def block2x2Fin {q d : ℕ} (A₁₁ : Matrix (Fin q) (Fin q) ℝ) (A₁₂ : Ma
 theorem block2x2Fin_def {q d : ℕ} (A₁₁ : Matrix (Fin q) (Fin q) ℝ) (A₁₂ : Matrix (Fin q) (Fin d) ℝ)
     (A₂₁ : Matrix (Fin d) (Fin q) ℝ) (A₂₂ : Matrix (Fin d) (Fin d) ℝ) :
     block2x2Fin A₁₁ A₁₂ A₂₁ A₂₂ =
-      Matrix.reindex finSumFinEquiv finSumFinEquiv (Matrix.fromBlocks A₁₁ A₁₂ A₂₁ A₂₂) := rfl
+      Matrix.reindex finSumFinEquiv finSumFinEquiv (Matrix.fromBlocks A₁₁ A₁₂ A₂₁ A₂₂) := by rfl
 
 /-- Stack two row-block matrices `B₁ : Matrix (Fin q) (Fin m) ℝ` and
 `B₂ : Matrix (Fin d) (Fin m) ℝ` vertically into `Matrix (Fin (q + d)) (Fin m) ℝ`. -/
@@ -68,7 +68,7 @@ def blockRowsFin {q d m : ℕ} (B₁ : Matrix (Fin q) (Fin m) ℝ) (B₂ : Matri
 theorem blockRowsFin_def {q d m : ℕ} (B₁ : Matrix (Fin q) (Fin m) ℝ)
     (B₂ : Matrix (Fin d) (Fin m) ℝ) :
     blockRowsFin B₁ B₂ =
-      Matrix.reindex finSumFinEquiv (Equiv.refl (Fin m)) (Matrix.fromRows B₁ B₂) := rfl
+      Matrix.reindex finSumFinEquiv (Equiv.refl (Fin m)) (Matrix.fromRows B₁ B₂) := by rfl
 
 /-- Concatenate two column-block matrices `C₁ : Matrix (Fin m) (Fin q) ℝ` and
 `C₂ : Matrix (Fin m) (Fin d) ℝ` horizontally into `Matrix (Fin m) (Fin (q + d)) ℝ`. -/
@@ -80,7 +80,7 @@ def blockColsFin {m q d : ℕ} (C₁ : Matrix (Fin m) (Fin q) ℝ) (C₂ : Matri
 theorem blockColsFin_def {m q d : ℕ} (C₁ : Matrix (Fin m) (Fin q) ℝ)
     (C₂ : Matrix (Fin m) (Fin d) ℝ) :
     blockColsFin C₁ C₂ =
-      Matrix.reindex (Equiv.refl (Fin m)) finSumFinEquiv (Matrix.fromCols C₁ C₂) := rfl
+      Matrix.reindex (Equiv.refl (Fin m)) finSumFinEquiv (Matrix.fromCols C₁ C₂) := by rfl
 
 /-- Transposing `block2x2Fin` transposes the block grid and each block. -/
 @[simp]
@@ -222,7 +222,7 @@ def finAddVec {q d : ℕ} (x₁ : EuclideanSpace ℝ (Fin q)) (x₂ : EuclideanS
 
 /-- Definitional unfolding of `finAddVec`. -/
 theorem finAddVec_def {q d : ℕ} (x₁ : EuclideanSpace ℝ (Fin q)) (x₂ : EuclideanSpace ℝ (Fin d)) :
-    finAddVec x₁ x₂ = WithLp.toLp 2 (Sum.elim x₁.ofLp x₂.ofLp ∘ finSumFinEquiv.symm) := rfl
+    finAddVec x₁ x₂ = WithLp.toLp 2 (Sum.elim x₁.ofLp x₂.ofLp ∘ finSumFinEquiv.symm) := by rfl
 
 /-- Extract the first block component in `EuclideanSpace ℝ (Fin q)` from
 `x : EuclideanSpace ℝ (Fin (q + d))`. -/
@@ -231,7 +231,7 @@ def finAddFst {q d : ℕ} (x : EuclideanSpace ℝ (Fin (q + d))) : EuclideanSpac
 
 /-- Definitional unfolding of `finAddFst`. -/
 theorem finAddFst_def {q d : ℕ} (x : EuclideanSpace ℝ (Fin (q + d))) :
-    finAddFst x = WithLp.toLp 2 (fun i ↦ x.ofLp (finSumFinEquiv (Sum.inl i))) := rfl
+    finAddFst x = WithLp.toLp 2 (fun i ↦ x.ofLp (finSumFinEquiv (Sum.inl i))) := by rfl
 
 /-- Extract the second block component in `EuclideanSpace ℝ (Fin d)` from
 `x : EuclideanSpace ℝ (Fin (q + d))`. -/
@@ -240,7 +240,7 @@ def finAddSnd {q d : ℕ} (x : EuclideanSpace ℝ (Fin (q + d))) : EuclideanSpac
 
 /-- Definitional unfolding of `finAddSnd`. -/
 theorem finAddSnd_def {q d : ℕ} (x : EuclideanSpace ℝ (Fin (q + d))) :
-    finAddSnd x = WithLp.toLp 2 (fun j ↦ x.ofLp (finSumFinEquiv (Sum.inr j))) := rfl
+    finAddSnd x = WithLp.toLp 2 (fun j ↦ x.ofLp (finSumFinEquiv (Sum.inr j))) := by rfl
 
 @[simp, grind =]
 theorem finAddFst_finAddVec {q d : ℕ} (x₁ : EuclideanSpace ℝ (Fin q))
@@ -362,7 +362,7 @@ theorem block2x2Fin_euclideanCLM_finAddVec {q d : ℕ} (A₁₁ : Matrix (Fin q)
   simp only [euclideanCLM_apply_ofLp, block2x2Fin_def, Matrix.reindex_apply,
     Matrix.submatrix_mulVec_equiv, finAddVec_def, WithLp.ofLp_toLp, Equiv.symm_symm,
     Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id, Matrix.fromBlocks_mulVec]
-  rfl
+  simp [euclideanCLM_apply_ofLp]
 
 /-- Action of `(euclideanCLM (blockRowsFin B₁ B₂))` on `ω : EuclideanSpace ℝ (Fin m)`. -/
 @[simp]
@@ -386,7 +386,7 @@ theorem blockColsFin_euclideanCLM_finAddVec {m q d : ℕ} (C₁ : Matrix (Fin m)
     Matrix.submatrix_mulVec_equiv, Equiv.refl_symm, Equiv.coe_refl, finAddVec_def,
     Equiv.symm_symm, Function.comp_assoc, Equiv.symm_comp_self,
     Function.comp_id, Matrix.fromCols_mulVec_sumElim]
-  rfl
+  simp [euclideanCLM_apply_ofLp]
 
 /-- Blockwise evaluation of `(euclideanCLM (blockColsFin C₁ C₂))` on an arbitrary vector
 `x : EuclideanSpace ℝ (Fin (q + d))`. -/

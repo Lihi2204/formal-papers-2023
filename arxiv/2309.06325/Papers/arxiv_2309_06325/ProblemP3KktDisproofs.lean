@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,11 @@ import Mathlib.Tactic.Positivity
 import Papers.arxiv_2309_06325.SignalAndRates
 
 /-!
-# Concrete Lemma 1 Source Discrepancy Disproofs for Problem `P₃` (`arXiv:2309.06325v1`)
+# Concrete Lemma 1 Source Discrepancy Disproofs for Problem `P₃` (`arXiv:2309.06325v4`)
 
 Concrete radial-nonvanishing theorems and explicit standard-Lean-axioms counterexamples refuting
-printed Lemma 1 discrepancies on Problem `P₃` (Section IV-B of `arXiv:2309.06325v1`).
+printed Lemma 1 and Appendix A discrepancies on Problem `P₃` (Section IV-B and Appendix A of
+`arXiv:2309.06325v4`).
 
 ## Main declarations
 
@@ -35,18 +36,20 @@ printed Lemma 1 discrepancies on Problem `P₃` (Section IV-B of `arXiv:2309.063
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.06325v1`):
-- Section IV-B, Lemma 1 (`\label{lem:1}`, lines 666–735): Eqs. (59), (63)–(65) and unconstrained
-  stationarity (lines 682, 692).
+In `main.tex` (`arXiv:2309.06325v4`):
+- Section IV-B, Lemma 1 (lines 920–968): Eqs. (46)–(48) (lines 928–942).
+- Appendix A (lines 1284–1335): Eqs. (53), (56), (57) (unconstrained stationarity and `L(f̄)`
+  derivative terms, lines 1288–1310).
 
 ## Formalization Notes
 
 - `fderiv_stinSatObjP3_ne_zero` and `fderiv_stinProblemP3Obj_sat_ne_zero` prove `∂f₁ / ∂f̄ ≠ 0`
-  everywhere for `K_t > 0`, refuting Lemma 1's unconstrained stationarity at lines 682, 692.
+  everywhere for `K_t > 0`, refuting Appendix A's unconstrained stationarity at Eq. (53)
+  (line 1288) and Eq. (57) (lines 1307–1309).
 - `counterexample_lemma1_L_deriv_and_epsHat` refutes `L(f̄)`-divided private-SU terms,
-  `+ L(f̄) / (∇L · f̄)`, and missing `2 ^ ε_hat` in Eqs. (59), (63)–(65).
+  `+ L(f̄) / (∇L · f̄)`, and missing `2 ^ ε_hat` in Eqs. (46)–(48) and Appendix A Eqs. (56)–(57).
 - `stinP3Sat_omitted_leakage_iff_collinear` and `counterexample_lemma1_omitted_KI_and_leakage`
-  refute omitting `+ K_t I` in `A(f̄)` (Eq. (64)) and the leakage sum in `B(f̄)` (Eq. (65))
+  refute omitting `+ K_t I` in `A(f̄)` (Eq. (47)) and the leakage sum in `B(f̄)` (Eq. (48))
   even at an exact concrete sphere-KKT stationary point.
 -/
 
@@ -159,7 +162,8 @@ theorem fderiv_stinSatObjP3_radial {M : Type*} [Fintype M] [DecidableEq M] {K_s 
       (posDef_stinP3LeakMat K_s hPs.le hPt.le z_hat hΦ hε j) hf).ne')
 
 /-- Nonvanishing of the unconstrained Fréchet derivative of `stinSatObjP3` whenever `0 < K_t`
-(refuting Lemma 1's unconstrained `∂f₁ / ∂f̄ = 0` claim at lines 682, 692). -/
+(refuting Appendix A's unconstrained `∂f₁ / ∂f̄ = 0` claim at Eqs. (53), (57), lines 1288,
+1307–1309). -/
 theorem fderiv_stinSatObjP3_ne_zero {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (hKt : 0 < K_t) (K_t_int : Finset (Fin K_t))
     (hDec : (commonDecoderFinset (K_s := K_s) K_t_int).Nonempty)
@@ -199,7 +203,7 @@ theorem fderiv_stinProblemP3Obj_sat_ne_zero {M N : Type*} [Fintype M] [Decidable
 /-! ### 2. Omitted-`K_t I` / Omitted-Leakage Operators and Collinearity Criterion -/
 
 /-- Stage-1 left-hand matrix omitting the unit-sphere `+ K_t I` Lagrange multiplier block
-(Eq. `\label{A}`, lines 702–705, after dropping the malformed `L / (∇L f̄)` term). -/
+(Eq. (47), lines 937–939, after dropping the malformed `L / (∇L f̄)` term). -/
 noncomputable def stinP3MatAOmittedKI {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t)) (P_s P_t σ_sq μ ε_hat : ℝ) (ω : Fin K_t → ℝ)
     (g_hat : Fin K_s → M → ℂ) (Ψ_sat : Fin K_s → Matrix M M ℂ)
@@ -224,7 +228,7 @@ theorem stinP3MatAOmittedKI_def {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t
         (stinP3PrivNum P_s σ_sq g_hat Ψ_sat) 0 f_bar := by rfl
 
 /-- Stage-1 right-hand matrix omitting the terrestrial leakage matrix sum
-`∑ j, (f̄ᴴ L_j f̄)⁻¹ L_j` (Eq. `\label{B}`, lines 708–711, without `L(f̄)` division). -/
+`∑ j, (f̄ᴴ L_j f̄)⁻¹ L_j` (Eq. (48), lines 940–942, without `L(f̄)` division). -/
 noncomputable def stinP3MatBOmittedLeakage {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t)) (P_s P_t σ_sq μ : ℝ) (ε ω : Fin K_t → ℝ)
     (g_hat : Fin K_s → M → ℂ) (Ψ_sat : Fin K_s → Matrix M M ℂ)
@@ -560,11 +564,12 @@ private lemma stinP3LeakMat_fin1_diag (ε₀ : ℝ) :
     exact mat1_ext (by simp)
 
 /-- Concrete Lemma 1 counterexample (`K_s = 1, K_t = 1, M = Fin 1`) refuting:
-(i) dividing private-SU terms by `L(f̄)` in Eqs. (59), (64), (65) (both individually on `Q₀` at
-`f_bar0 = ![0, 1]` and on the full private-SU Fréchet derivative `fderiv ℝ (sumLogRayleigh ...)`
-at `f_bar1 = ![3/5, 4/5]` where `L(f_bar1) = 57/50 ≠ 1`),
-(ii) the malformed `+ L(f̄) / (∇L(f̄) f̄)` sign/quotient in Eqs. (59), (64) (`1/2 ≠ -2`, `1 ≠ -1`),
-and (iii) omitting `2^{ε̂}` from `λ^{sat}` in Eq. (63). -/
+(i) dividing private-SU terms by `L(f̄)` in Eqs. (47), (48) and Appendix A Eqs. (56), (57) (both
+individually on `Q₀` at `f_bar0 = ![0, 1]` and on the full private-SU Fréchet derivative
+`fderiv ℝ (sumLogRayleigh ...)` at `f_bar1 = ![3/5, 4/5]` where `L(f_bar1) = 57/50 ≠ 1`),
+(ii) the malformed `+ L(f̄) / (∇L(f̄) f̄)` sign/quotient in Eq. (47) and Appendix A Eqs. (56), (57)
+(`1/2 ≠ -2`, `1 ≠ -1`),
+and (iii) omitting `2^{ε̂}` from `λ^{sat}` in Eq. (46). -/
 theorem counterexample_lemma1_L_deriv_and_epsHat :
     let K_t_int : Finset (Fin 1) := Finset.univ;
     let P_s : ℝ := 1;
@@ -763,7 +768,7 @@ theorem counterexample_lemma1_L_deriv_and_epsHat :
   · linarith
 
 /-- Concrete Lemma 1 counterexample (`K_s = 1, K_t = 1, M = Fin 1`) refuting the omission of
-`+ K_t I` in `A(f̄)` (Eq. (64)) and the leakage sum in `B(f̄)` (Eq. (65)):
+`+ K_t I` in `A(f̄)` (Eq. (47)) and the leakage sum in `B(f̄)` (Eq. (48)):
 (a) with `ε = ![1]` (`L₀ = diag(1, 2)`), for every `f_c ≠ 0, f_p ≠ 0`, `L₀ f̄` is never collinear
 with `f̄`, so `(B')⁻¹ A' f̄ ≠ λ^{sat} f̄` at any unit-sphere KKT point with both streams active;
 (b) at the exact concrete true unit-sphere KKT stationary point `f_bar = stackPrecoderSat ![3/5]

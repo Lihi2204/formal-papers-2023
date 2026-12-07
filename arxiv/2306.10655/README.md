@@ -1,10 +1,12 @@
-# An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Origins (`arXiv:2306.10655v4`)
+# An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Origins (`arXiv:2306.10655v2`)
 
-Lean 4 formalization of N. S. Witte's paper *An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Origins* (`arXiv:2306.10655v4`), compiled source `2f1_products_v-4.tex`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of N. S. Witte's paper *An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Origins* (`arXiv:2306.10655v2`), compiled source `2f1_products_v-4.tex`.
 
 ## Formalization Notes
 
-All entries below refer to compiled claims in N. S. Witte, *"An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Origins"* (`arXiv:2306.10655v4`, source file `2f1_products_v-4.tex`). Every entry is accompanied in the Lean formalization by a verified counterexample and a proved amended statement.
+All entries below refer to compiled claims in N. S. Witte, *"An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Origins"* (`arXiv:2306.10655v2`, source file `2f1_products_v-4.tex`). Every entry is accompanied in the Lean formalization by a verified counterexample and a proved amended statement.
 
 ### 1. Poles of the bare ${}_2\mathrm{F}_1$ factor in Section 1 (lines 183–184)
 
@@ -45,7 +47,7 @@ All entries below refer to compiled claims in N. S. Witte, *"An Infinite Product
 - **Title**: *An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Origins*
 - **Author(s)**: N. S. Witte
 - **Copyright**: Copyright © 2023 N. S. Witte (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.10655 (`arXiv:2306.10655v4`); arXiv math.CA (2023)
+- **Source**: https://arxiv.org/abs/2306.10655 (`arXiv:2306.10655v2`); arXiv math.CA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

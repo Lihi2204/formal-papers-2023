@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2308.14354v1`
+# Formalization of `arXiv:2308.14354v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record two quantifier-domain oversights in Martin Lind,
-*Some remarks related to the density of $\{(b^n\pmod n)/n:n\in\mathbb{N}\}$* (`arXiv:2308.14354v1`),
+*Some remarks related to the density of $\{(b^n\pmod n)/n:n\in\mathbb{N}\}$* (`arXiv:2308.14354v2`),
 along with concrete counterexamples and sharp amended statements in Lean 4.
 
 ### 1. Domain of $\beta_k(\alpha)$ in Theorem 9(2)
 
-- **Source location**: `arXiv:2308.14354v1`, Section 3, Theorem 9(2) (,
+- **Source location**: `arXiv:2308.14354v2`, Section 3, Theorem 9(2) (,
   , eq. (18), `main.tex` lines 349–353).
 - **Note**: Equation (18) states that for *each* $\alpha \in \mathbb{Z}^*[q-1]$ and
   $k \in \{1, \ldots, q-1\}$, $\beta_k(\alpha)$ is the unique solution in $\mathbb{Z}^*[q]$ to
@@ -30,7 +32,7 @@ along with concrete counterexamples and sharp amended statements in Lean 4.
 
 ### 2. Standing Coprimality Assumption $\gcd(b, q) = 1$ in Proposition 3(i)
 
-- **Source location**: `arXiv:2308.14354v1`, Section 1, Proposition 3(i) (,
+- **Source location**: `arXiv:2308.14354v2`, Section 1, Proposition 3(i) (,
   , `main.tex` lines 130–136).
 - **Note**: Proposition 3(i) states *"Let $b \in \mathbb{N}, b \ge 2$ and $q \in \mathbb{P}$.
   If $b^2 \not\equiv 1 \pmod{q}$, then (3) holds"* without repeating the Section 3 standing
@@ -53,7 +55,7 @@ along with concrete counterexamples and sharp amended statements in Lean 4.
 - **Title**: *Some remarks related to the density of $\{(b^n\pmod n)/n:n\in\mathbb{N}\}$*
 - **Author(s)**: Martin Lind
 - **Copyright**: Copyright © 2023 Martin Lind (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.14354 (`arXiv:2308.14354v1`); arXiv math.NT (2023)
+- **Source**: https://arxiv.org/abs/2308.14354 (`arXiv:2308.14354v2`); arXiv math.NT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -61,7 +63,7 @@ along with concrete counterexamples and sharp amended statements in Lean 4.
 ## Scope
 
 This repository formalizes all mathematical definitions, lemmas, propositions, theorems,
-corollaries, and concrete computations from Martin Lind's preprint (`arXiv:2308.14354v1`) in
+corollaries, and concrete computations from Martin Lind's preprint (`arXiv:2308.14354v2`) in
 Lean 4 (`v4.36.0`), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
@@ -111,7 +113,7 @@ Lean 4 (`v4.36.0`), verified under standard Lean axioms (`propext`, `Classical.c
 
 ## Paper-to-Module Mapping
 
-| Paper Reference (`arXiv:2308.14354v1`) | Lean File | Primary Declaration(s) |
+| Paper Reference (`arXiv:2308.14354v2`) | Lean File | Primary Declaration(s) |
 | --- | --- | --- |
 | Section 1, eq. (1) | `Defs.lean` | `seqSet`, `seqSet_subset_Ico`, `seqSet_subset_Icc` |
 | Section 1, eq. (3) | `Defs.lean` | `primePairSeqSet`, `limitRationalSet` |

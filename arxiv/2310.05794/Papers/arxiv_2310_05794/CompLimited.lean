@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saulo Queiroz, João P. Vilela, Edmundo
    Monteiro, "Computation-Limited Signals: A Channel Capacity Regime Constrained by
-   Computational Complexity", arXiv:2310.05794 (v1), https://arxiv.org/abs/2310.05794v1, DOI:
+   Computational Complexity", arXiv:2310.05794 (v3), https://arxiv.org/abs/2310.05794v3, DOI:
    https://doi.org/10.1109/LCOMM.2024.3417711. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2310_05794.Throughput
 
 This module formalizes Section IV ("Computation-Limited Signals") of Queiroz, Vilela, and
 Monteiro, *Computation-Limited Signals: A Channel Capacity Regime Constrained by Computational
-Complexity* (`arXiv:2310.05794v1`), covering:
+Complexity* (`arXiv:2310.05794v3`), covering:
 
 1. **Section IV-A (`\label{subsec:algcapacity}`, `\eqref{eq:scc1}`)**: The spectro-computational
    (SC) algorithmic capacity $SC_C(W) = B_{\max}(W)/\mathcal{L}(W)$, pointwise and asymptotic

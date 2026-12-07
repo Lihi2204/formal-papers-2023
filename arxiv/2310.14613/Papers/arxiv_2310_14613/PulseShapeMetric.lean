@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Borisevich, "Optimal Modulation
-   Current for Gain-Switching Lasers", arXiv:2310.14613 (v1), https://arxiv.org/abs/2310.14613.
+   Current for Gain-Switching Lasers", arXiv:2310.14613 (v2), https://arxiv.org/abs/2310.14613.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 # Optical Pulse Shape Metric
 
 Formalization of Section 3 (Sections 3.1 and 3.2) of Alex Borisevich,
-*Optimal Modulation Current for Gain-Switching Lasers* (`arXiv:2310.14613v1`), covering:
+*Optimal Modulation Current for Gain-Switching Lasers* (`arXiv:2310.14613v2`), covering:
 
 - Continuous-time optical pulse shape metric $\rho[f]$ on $[0, T]$ and on $\mathbb{R}$,
   defined as peak amplitude normalized by pulse energy ($\|f\|_\infty / \|f\|_1$).

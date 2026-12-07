@@ -21,7 +21,7 @@ import TauCeti.Algebra.Polynomial.Card.BoundedCoeff
 
 This module formalizes the parametric trace-polynomial construction of Salem numbers `α` of
 prescribed degree `2 * t` for which `α ^ n - 1` is an algebraic unit, following Toufik Zaïmi's
-preprint *On Salem numbers which are exceptional units* (`arXiv:2309.07723v1`,
+preprint *On Salem numbers which are exceptional units* (`arXiv:2309.07723v2`,
 `main.tex`, lines 222–237 and 737–842).
 
 ## Main declarations

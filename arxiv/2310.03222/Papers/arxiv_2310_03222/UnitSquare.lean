@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Frieze, Wesley Pegden, "The Bright
-   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v2,
+   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v1,
    DOI: https://doi.org/10.37236/12651. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -47,7 +47,7 @@ on `[0, 1]^2`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.03222v2`):
+* `main.tex` (`arXiv:2310.03222v1`):
   - `main.tex:148, 154, 160-164` (`\eqref{e.ahlfors}` on `[0, 1]^2`): `UnitSquare`,
     `unitSquareMeasure`, `unitSquare_isDiamAhlforsRegular`, `instIsAhlforsRegularUnitSquare`.
   - `main.tex:148, 154, 167-174` (constant-factor approximation on `Ω(√n)` instances and typical

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruizhong Wei, "Combinatorial Analysis of
-   Coded Caching Schemes", arXiv:2311.15178 (v1), https://arxiv.org/abs/2311.15178. Original
+   Coded Caching Schemes", arXiv:2311.15178 (v2), https://arxiv.org/abs/2311.15178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -64,7 +64,7 @@ $s(F, K, Z) \ge \lceil K(F - Z) / (Z + 1) \rceil$, and optimal concrete construc
 
 ## Source correspondence
 
-Corresponds to `optimal-4.tex` (`arXiv:2311.15178v1`), Section 2
+Corresponds to `optimal-4.tex` (`arXiv:2311.15178v2`), Section 2
 (`\label{s.PDA}`, lines 270–434):
 * Lemma `\label{l.simple}` (lines 270–291): `Papers.arxiv_2311_15178.minPackets_zero`,
   `Papers.arxiv_2311_15178.minPackets_self`, `Papers.arxiv_2311_15178.minPackets_sub_one`,

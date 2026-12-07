@@ -18,8 +18,8 @@ import Mathlib.RingTheory.Int.Basic
 /-!
 # Classification of Machin Formulas with Powers of Two and Størmer's Unit-Fraction Corollary
 
-Formalizes Section 2 (`\label{sec:powers2}`, `\label{eq:0}`, `\label{theo:power2}`, Remark
-lines 269–272) and Størmer's unit-fraction classification in Section 1 (`\label{eq:1/mk}`,
+Formalizes Section 2 (Equation (11), Theorem 1, Remark
+lines 269–272) and Størmer's unit-fraction classification in Section 1 (Equation (8),
 lines 174–182) of Gasull, Luca, and Varona, *Three essays on Machin's type formulas*
 (`arXiv:2302.00154v2`), under standard Lean axioms together with
 `LehmerSequence.biluHanrotVoutier_ge_five` (via `LucasSequence.biluHanrotVoutier_defective` and
@@ -27,7 +27,7 @@ lines 174–182) of Gasull, Luca, and Varona, *Three essays on Machin's type for
 `PaperLib.NumberTheory.Diophantine.TwoPowerShift`):
 `twoPowerMachinSporadic`, `twoPowerMachinFamilyOne`, `twoPowerMachinFamilyTwo`,
 `IsTwoPowerMachinQuadruple`, Remark evaluations at `a₂ = 0`, soundness, weight uniqueness
-(`eq_of_arctan_combo_eq_pi_div_four`), the complete `\label{theo:power2}` equivalences
+(`eq_of_arctan_combo_eq_pi_div_four`), the complete Theorem 1 equivalences
 (`two_power_machin_eq_pi_div_four_iff`, `rat_mul_arctan_twoPowerShift_eq_pi_div_four_iff`,
 `not_rat_mul_arctan_self_eq_pi_div_four`), and Størmer's unit-fraction classification
 (`stormer_two_term_unit_fraction_lt_iff`, `stormer_two_term_unit_fraction_iff`).
@@ -795,7 +795,7 @@ theorem stormer_two_term_unit_fraction_iff {x₁ x₂ : ℚ} {m₁ m₂ : ℕ}
       first | linarith [machin_two_term_formula] | linarith [hermann_two_term_formula]
             | linarith [hutton_two_term_formula] | linarith [euler_two_term_formula]
 
-/-- Section 2 equal-argument exclusion (`\label{sec:powers2}`, line 240): for `z ∈ ℚ ∩ (0, 1]`,
+/-- Section 2 equal-argument exclusion (line 240): for `z ∈ ℚ ∩ (0, 1]`,
 `arctan z / π ∈ ℚ \ {0}` holds if and only if `z = 1`. -/
 theorem arctan_rat_eq_rat_mul_pi_of_pos_le_one {z : ℚ} (hz0 : 0 < z) (hz1 : z ≤ 1) :
     (∃ q : ℚ, q ≠ 0 ∧ arctan (z : ℝ) = (q : ℝ) * π) ↔ z = 1 := by
@@ -807,7 +807,7 @@ theorem arctan_rat_eq_rat_mul_pi_of_pos_le_one {z : ℚ} (hz0 : 0 < z) (hz1 : z 
     exact ⟨1 / 4, by norm_num, by push_cast; rw [arctan_one]; ring⟩
 
 /-- When `z₁ = z₂ = z ∈ ℚ ∩ (0, 1)`, no rational linear combination
-`x₁ * arctan z + x₂ * arctan z` can equal `π / 4` (`\label{sec:powers2}`, line 240). -/
+`x₁ * arctan z + x₂ * arctan z` can equal `π / 4` (Section 2, line 240). -/
 theorem not_rat_mul_arctan_self_eq_pi_div_four {x₁ x₂ z : ℚ} (hz0 : 0 < z) (hz1 : z < 1) :
     (x₁ : ℝ) * arctan (z : ℝ) + (x₂ : ℝ) * arctan (z : ℝ) ≠ π / 4 := by
   simpa [add_mul] using single_weight_ne_pi_div_four (x := x₁ + x₂) hz0 hz1

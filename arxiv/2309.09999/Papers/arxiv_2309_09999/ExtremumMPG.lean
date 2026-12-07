@@ -14,6 +14,7 @@ public import Papers.arxiv_2309_09999.EdgeDeletion
 import PaperLib.Combinatorics.StructuralDecomposition.CombinatorialWagner
 import PaperLib.Combinatorics.StructuralDecomposition.WagnerPlanarMap
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Papers.arxiv_2309_09999.Exactness
 import Papers.arxiv_2309_09999.CycleSeparation
 
 /-!

@@ -1,5 +1,7 @@
 # Energy Translation Symmetries and Dynamics of Separable Autonomous Two-Dimensional ODEs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2302.10053v2` by Johannes G. Borgqvist, Fredrik Ohlsson, and Ruth E. Baker. Every definition, theorem, proposition, analytical application, and proof is verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or unproven hypotheses; one printed sign discrepancy in Equation (3.27) (`eq:SIR_I_lift`) is refuted for the printed expression (`sirLiftIPrinted`) and repaired (`sirLiftI`) under `## Formalization Notes` below.
 
 ## Source & Attribution

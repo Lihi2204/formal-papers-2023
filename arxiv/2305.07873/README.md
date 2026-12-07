@@ -1,5 +1,7 @@
 # Geometric Properties of Planar and Spherical Interception Curves (`arXiv:2305.07873v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yagub N. Aliyev, *"Geometric Properties of Planar and Spherical Interception Curves"* (`arXiv:2305.07873v1`, *Axioms* 2023, 12(7), 704). All formalized statements and proofs are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2305_07873`, stated directly on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`EuclideanSpace ℝ (Fin 2)`, `EuclideanSpace ℝ (Fin 3)`, `Metric.sphere 0 1`, `EuclideanGeometry.Sphere`, `InnerProductGeometry.angle`, `InnerProductGeometry.sphericalAngle`, `InnerProductGeometry.SphericalSimplex`, `Metric.sphericalDist`, `Metric.sphericalCircle`, `stereographic`, `NNReal.agm`, `ProbabilityTheory.beta`, `TauCeti.Real.lemniscateConstant`, `Real.incompleteEllipticE`, `Real.incompleteEllipticF`, `Real.gudermannian`, and `Real.coth`).
 
 ## Source & Attribution

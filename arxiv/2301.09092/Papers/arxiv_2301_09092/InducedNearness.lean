@@ -66,8 +66,8 @@ metric induced nearness from compactification topological nearness.
 
 ## Source correspondence
 
-- `main.tex`, `\label{s3}` (§4, lines 288–353):
-  - `\label{nl}` and $\mathcal{N}_E(L)$ corollary (288–298): `inducedNearness`,
+- `main.tex`, Section 4 (§4, lines 288–353):
+  - Definition 4.6 and $\mathcal{N}_E(L)$ Corollary 4.7 (288–298): `inducedNearness`,
     `entourageBallFamily`, `entourageBallFamily_mem_coarseLSR`,
     `exists_entourageBallFamily_superset_of_mem_coarseLSR`.
   - Coarse induced nearness theorem (299–304): `isNearness_inducedNearness_coarseLSR`,
@@ -79,13 +79,13 @@ metric induced nearness from compactification topological nearness.
     `isHerrlichNearness_inducedNearness_coarseLSR`, `mem_inducedNearness_onePoint_discrete_iff`,
     `mem_inducedNearness_onePoint_discreteReal_iff`,
     `isHerrlichNearness_inducedNearness_onePoint_discreteReal`.
-  - `\label{11}` and dyadic $\mathbb{N}$ example (317–330):
+  - Proposition 4.11 and dyadic $\mathbb{N}$ Example 4.12 (317–330):
     `higson_closure_iInter_nonempty_of_mem_inducedNearness_coarseLSR`,
     `higsonCorona_iInter_nonempty_of_mem_inducedNearness_coarseLSR`,
     `singleton_zero_mem_inducedNearness_and_higsonCorona_eq_empty_real`, `dyadicMultiplePowers`,
     `dyadicNearnessCounterFamily`, `higsonCorona_iInter_dyadicNearnessCounterFamily_nonempty`,
     `dyadicNearnessCounterFamily_notMem_inducedNearness_metricLSR`.
-  - Bunches, near clusters, `\label{2222}`, and compactification corollary (331–353): `IsBunch`,
+  - Bunches, near clusters, Proposition 4.14, and Corollary 4.15 (331–353): `IsBunch`,
     `IsNearCluster`, `iInter_closure_nonempty_of_isBunch_inducedNearness_metricLSR`,
     `not_subset_of_isBunch_inducedNearness_metricLSR`, `topologicalNearness`,
     `isNearness_topologicalNearness`, `isHerrlichNearness_topologicalNearness`,
@@ -95,7 +95,7 @@ metric induced nearness from compactification topological nearness.
     `inducedNearness_metricLSR_eq_topologicalNearness_unitInterval`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_09092
 
@@ -112,7 +112,7 @@ section InducedNearnessAndBalls
 by a large scale resemblance $\mathfrak{C}$: $\mathcal{A} \in \mathfrak{N}_{\mathfrak{C}}$ iff
 $\bigcap_{A \in \mathcal{A}} \overline{A} \neq \emptyset$ or some $\mathcal{B} \in \mathfrak{C}$
 consisting solely of $\mathfrak{C}$-unbounded subsets corefines $\mathcal{A}$. -/
-def inducedNearness {X : Type*} [TopologicalSpace X] (ℭ : LargeScaleResemblance X) :
+@[expose] def inducedNearness {X : Type*} [TopologicalSpace X] (ℭ : LargeScaleResemblance X) :
     Set (Set (Set X)) :=
   {𝒜 : Set (Set X) |
     (⋂ A ∈ 𝒜, closure A).Nonempty ∨
@@ -194,7 +194,7 @@ theorem nearnessClosure_inducedNearness_eq_closure {X : Type*} [TopologicalSpace
 
 /-- The **entourage ball family** $\mathcal{N}_E(L) = \{L' \subseteq X \mid L \subseteq E(L') \land
 L' \subseteq E(L)\}$ centered at $L \subseteq X$ for a binary relation $E$ on $X$. -/
-def entourageBallFamily {X : Type*} (E : SetRel X X) (L : Set X) : Set (Set X) :=
+@[expose] def entourageBallFamily {X : Type*} (E : SetRel X X) (L : Set X) : Set (Set X) :=
   {L' : Set X | L ⊆ E.image L' ∧ L' ⊆ E.image L}
 theorem entourageBallFamily_def {X : Type*} (E : SetRel X X) (L : Set X) :
     entourageBallFamily E L = {L' : Set X | L ⊆ E.image L' ∧ L' ⊆ E.image L} := rfl
@@ -673,7 +673,8 @@ theorem singleton_zero_mem_inducedNearness_and_higsonCorona_eq_empty_real :
 
 /-- The dyadic power sequence $A_{n+1} = \{2^{(n+1)k} \mid k \ge 1\} \subseteq \mathbb{N}$ for
 $n \in \mathbb{N}$. -/
-def dyadicMultiplePowers (n : ℕ) : Set ℕ := {m : ℕ | ∃ k : ℕ, 1 ≤ k ∧ m = 2 ^ ((n + 1) * k)}
+@[expose] def dyadicMultiplePowers (n : ℕ) : Set ℕ :=
+  {m : ℕ | ∃ k : ℕ, 1 ≤ k ∧ m = 2 ^ ((n + 1) * k)}
 theorem dyadicMultiplePowers_def (n : ℕ) :
     dyadicMultiplePowers n = {m : ℕ | ∃ k : ℕ, 1 ≤ k ∧ m = 2 ^ ((n + 1) * k)} := rfl
 @[simp, grind =] theorem mem_dyadicMultiplePowers_iff {n m : ℕ} :
@@ -681,7 +682,7 @@ theorem dyadicMultiplePowers_def (n : ℕ) :
 
 /-- The countable family $\{A_{n+1} \mid n \in \mathbb{N}\} \subseteq \mathcal{P}(\mathbb{N})$ of
 dyadic multiple-power sets, refuting the converse of the Higson corona intersection criterion. -/
-def dyadicNearnessCounterFamily : Set (Set ℕ) := Set.range dyadicMultiplePowers
+@[expose] def dyadicNearnessCounterFamily : Set (Set ℕ) := Set.range dyadicMultiplePowers
 theorem dyadicNearnessCounterFamily_def :
     dyadicNearnessCounterFamily = Set.range dyadicMultiplePowers := rfl
 @[simp, grind =] theorem mem_dyadicNearnessCounterFamily_iff {A : Set ℕ} :
@@ -786,7 +787,8 @@ section BunchesAndTopologicalNearness
 /-- Predicate asserting that $\mathcal{C} \subseteq \mathcal{P}(X)$ is a **bunch** in
 $(X, \mathfrak{N})$: $\mathcal{C}$ is nonempty, belongs to $\mathfrak{N}$, distributes over binary
 unions, and satisfies $\overline{A} \in \mathcal{C} \implies A \in \mathcal{C}$. -/
-def IsBunch {X : Type*} [TopologicalSpace X] (𝔑 : Set (Set (Set X))) (𝒞 : Set (Set X)) : Prop :=
+@[expose] def IsBunch {X : Type*} [TopologicalSpace X] (𝔑 : Set (Set (Set X)))
+    (𝒞 : Set (Set X)) : Prop :=
   𝒞.Nonempty ∧ 𝒞 ∈ 𝔑 ∧ (∀ A B : Set X, A ∪ B ∈ 𝒞 ↔ A ∈ 𝒞 ∨ B ∈ 𝒞) ∧
     ∀ A : Set X, closure A ∈ 𝒞 → A ∈ 𝒞
 
@@ -832,7 +834,7 @@ theorem IsBunch.empty_notMem {X : Type*} [TopologicalSpace X] {𝔑 : Set (Set (
 /-- Predicate asserting that $\mathcal{C} \subseteq \mathcal{P}(X)$ is a **near cluster** in
 $(X, \mathfrak{N})$: $\mathcal{C}$ is a bunch and $\{A\} \cup \mathcal{C} \in \mathfrak{N}$ implies
 $A \in \mathcal{C}$. -/
-def IsNearCluster {X : Type*} [TopologicalSpace X] (𝔑 : Set (Set (Set X)))
+@[expose] def IsNearCluster {X : Type*} [TopologicalSpace X] (𝔑 : Set (Set (Set X)))
     (𝒞 : Set (Set X)) : Prop :=
   IsBunch 𝔑 𝒞 ∧ ∀ A : Set X, insert A 𝒞 ∈ 𝔑 → A ∈ 𝒞
 theorem isNearCluster_def {X : Type*} [TopologicalSpace X] (𝔑 : Set (Set (Set X)))
@@ -969,7 +971,8 @@ theorem exists_mem_inducedNearness_metricLSR_nat_not_subset_bunch :
 /-- The **topological nearness** $\mathfrak{N}_Y$ on $X$ associated with a map $\iota : X \to Y$
 into a topological space $Y$: $\mathcal{A} \in \mathfrak{N}_Y$ iff $\bigcap_{A \in \mathcal{A}}
 \overline{\iota(A)} \neq \emptyset$. -/
-def topologicalNearness {X Y : Type*} [TopologicalSpace Y] (ι : X → Y) : Set (Set (Set X)) :=
+@[expose] def topologicalNearness {X Y : Type*} [TopologicalSpace Y] (ι : X → Y) :
+    Set (Set (Set X)) :=
   {𝒜 : Set (Set X) | (⋂ A ∈ 𝒜, closure (ι '' A)).Nonempty}
 theorem topologicalNearness_def {X Y : Type*} [TopologicalSpace Y] (ι : X → Y) :
     topologicalNearness ι = {𝒜 : Set (Set X) | (⋂ A ∈ 𝒜, closure (ι '' A)).Nonempty} := rfl

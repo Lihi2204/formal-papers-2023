@@ -1,5 +1,7 @@
 # Two-Disk Compound Symmetry Groups (`arXiv:2302.12950`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Robert A. Hearn, William Kretschmer, Tomas Rokicki, Benjamin Streeter, and Eric Vergo, *"Two-Disk Compound Symmetry Groups"* (`arXiv:2302.12950`, Proceedings of Bridges 2023, pp. 29–36), verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Robert A. Hearn, William Kretschmer, Tomas Rokicki, Benj
 - **Title**: *Two-Disk Compound Symmetry Groups*
 - **Author(s)**: Robert A. Hearn, William Kretschmer, Tomas Rokicki, Benjamin Streeter, Eric Vergo
 - **Copyright**: Copyright © 2023 Robert A. Hearn, William Kretschmer, Tomas Rokicki, Benjamin Streeter, Eric Vergo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.12950 (`arXiv:2302.12950`); Proceedings of Bridges 2023: Mathematics, Art, Music, Architecture, Culture, pp. 29-36 (2023)
+- **Source**: https://arxiv.org/abs/2302.12950 (`arXiv:2302.12950v1`); Proceedings of Bridges 2023: Mathematics, Art, Music, Architecture, Culture, pp. 29-36 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

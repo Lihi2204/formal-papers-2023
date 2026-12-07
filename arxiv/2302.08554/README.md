@@ -1,5 +1,7 @@
 # Chebyshev Distances for Systems of $\max$-Product and $\max$-Łukasiewicz Fuzzy Relational Equations (`arXiv:2302.08554v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Chebyshev distances associated to the second members of systems of Max-product/Lukasiewicz Fuzzy relational equations* by Ismaïl Baaj (`arXiv:2302.08554v1`, `cs.AI`, 2023).
 
 ## Formalization Notes

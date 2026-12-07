@@ -1,5 +1,7 @@
 # Analytical approximations of Lotka-Volterra integrals
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Niklas L. P. Lundström and Gunnar J. Söderbacka, *"Analytical approximations of Lotka-Volterra integrals"* (`LV_2024_05.tex`, `arXiv:2311.03069v2`, submitted 2023-11-06, revised 2024-05-12).
 
 ## Formalization Notes

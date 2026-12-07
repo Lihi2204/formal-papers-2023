@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard A. Moser, Michael Lunglmayr,
    "Spiking Neural Networks in the Alexiewicz Topology: A New Perspective on Analysis and Error
-   Bounds", arXiv:2305.05772 (v1), https://arxiv.org/abs/2305.05772v1. Original paper copyright
+   Bounds", arXiv:2305.05772 (v2), https://arxiv.org/abs/2305.05772v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Formalizes the three-spike resonance witness and lower bound `γ(α) ∈ [2, 3]`
 feedforward SNNs, a counterexample and sharp
 repair for the literal `Γ_α(x) = ⌈γ(α) x⌉` composition formula in Theorem 4, Eq. (28), and a
 concrete witness for the three-layer SNN in Eq. (39) of Moser & Lunglmayr
-(`arXiv:2305.05772v1`).
+(`arXiv:2305.05772v2`).
 -/
 
 public section

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juemin Lin, Jianchun Wu, "Deciding whether
-   a mapping torus is of full rank", arXiv:2306.07602, https://arxiv.org/abs/2306.07602.
+   a mapping torus is of full rank", arXiv:2306.07602v1, https://arxiv.org/abs/2306.07602v1.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # Basis-Extension Criterion via 2 × n Maximal-Minor GCD
 
-This module proves `minOrbitGen_lt_of_twoVec_minorGcd_eq_one` for
-Juemin Lin and Jianchun Wu, *Deciding whether a mapping torus is of full rank* (`arXiv:2306.07602`),
-by reducing any $2 \times n$ integer matrix ($n \ge 3$) with maximal-minor GCD $1$ to $[I_2 \mid 0]$
-via unimodular row and column operations.
+This module proves `minOrbitGen_lt_of_twoVec_minorGcd_eq_one` for Juemin Lin and Jianchun Wu,
+*Deciding whether a mapping torus is of full rank* (`arXiv:2306.07602v1`), by reducing any
+$2 \times n$ integer matrix ($n \ge 3$) with maximal-minor GCD $1$ to $[I_2 \mid 0]$ via unimodular
+row and column operations.
 
 All results in this module rely only on standard Lean axioms.
 -/

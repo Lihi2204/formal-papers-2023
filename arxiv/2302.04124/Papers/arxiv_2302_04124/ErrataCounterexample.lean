@@ -18,15 +18,15 @@ public import Papers.arxiv_2302_04124.FWIFormulation
 
 This module records two formal counterexamples on concrete finite-dimensional complex Helmholtz
 systems (`Fin 2` and `Fin 1`) illustrating minor notation/conjugation discrepancies in
-`2022_EGN.tex` (`arXiv:2302.04124v1`) over `ℂ`, together with a joint non-vacuity domain witness
-for a discrete 1D Helmholtz acoustic system:
+`EGN_final_2024.tex` (`arXiv:2302.04124v2`) over `ℂ`, together with a joint non-vacuity domain
+witness for a discrete 1D Helmholtz acoustic system:
 
-1. **Equation (17) (`GN_Hessian`, line 240)**: Over `ℂ` (where superscript `T` denotes conjugate
+1. **Equation (17) (`GN_Hessian`, line 227)**: Over `ℂ` (where superscript `T` denotes conjugate
    transpose), `∑_i J_iᴴ J_i = (Sᴴ S) ⊙ (Uᴴ U)ᵀ` (`gnHessianMatrix_eq_hadamard_transpose`).
    Omitting the outer transpose on `(Uᴴ U)` yields `(Sᴴ S) ⊙ (Uᴴ U)`, which differs from
    `∑_i J_iᴴ J_i` whenever `Uᴴ U` is non-real Hermitian
    (`gnHessian_complex_transpose_counterexample`).
-2. **Equation (26) (`fixedpoint`, line 325)**: Over `ℂ`, the unprojected Frobenius inner product
+2. **Equation (27) (`fixedpoint`, line 370)**: Over `ℂ`, the unprojected Frobenius inner product
    ratio `⟨S(α) diag(δm) U(α)ᴴ, Δd⟩_F / ⟨S(α) diag(δm) U(α)ᴴ, S(0) diag(δm) U(α)ᴴ⟩_F` can have
    nonzero imaginary part and hence cannot equal a real step length `α : ℝ`
    (`stepLength_complex_inner_product_counterexample`), whereas taking `RCLike.re` on both inner
@@ -103,7 +103,7 @@ end Equation17Counterexample
 
 section Equation27Counterexample
 
-/-- **Counterexample to unprojected complex Frobenius inner products in Equation (26)**:
+/-- **Counterexample to unprojected complex Frobenius inner products in Equation (27)**:
 on a `1 × 1` complex Helmholtz system (`Δ = 0`, `ω = 1`, `P = 1`, `B = 1`, `m = (1)`,
 `d = (I)`, `δm = (1)`), at `α = 0` the unprojected ratio
 `⟨S(0) diag(δm) U(0)ᴴ, Δd⟩_F / ⟨S(0) diag(δm) U(0)ᴴ, S(0) diag(δm) U(0)ᴴ⟩_F` equals

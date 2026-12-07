@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu. M. Poluektov, A. A. Soroka, "Quantum
    distribution functions in systems with an arbitrary number of particles", arXiv:2311.03003
-   (v1), https://arxiv.org/abs/2311.03003. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2311.03003. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Section 2 Thermodynamics: Multi-Level Fermi Systems and Low-Temperature Behavior
 
-Formalizes the multi-level and thermodynamic parts of Section 2 (`arXiv:2311.03003v1`) under
+Formalizes the multi-level and thermodynamic parts of Section 2 (`arXiv:2311.03003v2`) under
 standard Lean axioms:
 * Numerical Stirling accuracy estimates at `N = 16` (`\label{03}`–`\label{04}`) and `N = 2`
   (`Q-distribution-functions_2.tex:107-118`).

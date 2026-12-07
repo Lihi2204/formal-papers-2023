@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chikara Nakayama, Tsuyoshi Yoneda,
    "Universality of almost periodic orbits in certain composite functions", arXiv:2310.00290
-   (v1), https://arxiv.org/abs/2310.00290. Original paper copyright (c) 2025 the author(s),
+   (v7), https://arxiv.org/abs/2310.00290. Original paper copyright (c) 2025 the author(s),
    licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ Formalization of the discrete-time dynamical system setup, Lipschitz orbit estim
 hypercube grid discretization, finite pattern extraction, approximating orbit construction,
 exponential error bound, eventual periodicity, and finite trigonometric expansion from
 Chikara Nakayama and Tsuyoshi Yoneda, *Universality of almost periodic orbits in certain
-composite functions* (`arXiv:2310.00290v1`, `main.tex`).
+composite functions* (`arXiv:2310.00290v7`, `main.tex`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ composite functions* (`arXiv:2310.00290v1`, `main.tex`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2310.00290v1`, lines 120–172 and
+Corresponds to `main.tex` (`arXiv:2310.00290v7`, lines 120–172 and
 319–523):
 - `\label{Phi}`, `\label{optimal estimate}`: `Papers.arxiv_2310_00290.hypercube`,
   `Papers.arxiv_2310_00290.compositeOrbit`,

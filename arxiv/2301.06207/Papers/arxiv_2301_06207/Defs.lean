@@ -9,7 +9,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_06207.PseudoBoolean
+public import PaperLib.Optimization.Combinatorial.PseudoBoolean.Basic
 public import Mathlib.Data.ENat.Lattice
 
 /-!
@@ -18,7 +18,7 @@ public import Mathlib.Data.ENat.Lattice
 This module formalizes Section 1 and the foundational results of Section 2 of Matthias Walter,
 *The Binary Linearization Complexity of Pseudo-Boolean Functions* (`arXiv:2301.06207v3`):
 
-1. **Pseudo-Boolean functions, affine functions, and linearizations (`\eqref{eq_linearization}`)**:
+1. **Pseudo-Boolean functions, affine functions, and linearizations (Equation (1))**:
    - Canonical representation of pseudo-Boolean functions
      $f : (\iota \to \mathrm{Bool}) \to \mathbb{R}$ over a finite variable index type $\iota$
      (including $\iota = \mathrm{Fin}\,n$).
@@ -29,13 +29,13 @@ This module formalizes Section 1 and the foundational results of Section 2 of Ma
 2. **Boolean function families $\mathcal{B}$, $\mathcal{C}$, $\mathcal{M}$ and IP formulations**:
    - All Boolean functions $\mathcal{B}$ (`booleanFamily`), potentially complemented variable
      products $g_{I,J}(x) = \prod_{i \in I} x_i \prod_{j \in J} (1 - x_j)$ in $\mathcal{C}$
-     (`complementProduct`, `complementProductFamily`, `\eqref{eq_complement_products}`), and
+     (`complementProduct`, `complementProductFamily`, Equation (3)), and
      monomials $g_{I,\varnothing}(x) = \prod_{i \in I} x_i$ in $\mathcal{M}$ (`monomialFn`,
      `monomialFamily`), with $\mathcal{M} \subseteq \mathcal{C} \subseteq \mathcal{B}$.
-   - General no-good IP constraints (`SatisfiesNoGood`, `\eqref{eq_no_good}`) and exactness
+   - General no-good IP constraints (`SatisfiesNoGood`, Equation (2)) and exactness
      characterization `satisfiesNoGood_toReal_iff`.
    - Fortet's perfect IP formulation for $g_{I,J} \in \mathcal{C}$ (`SatisfiesFortet`,
-     `\eqref{eq_complement_linearization}`) and exactness characterizations
+     Equation (4)) and exactness characterizations
      `satisfiesFortet_toReal_iff` and `satisfiesFortet_toReal_iff_of_nonempty`.
 3. **Nonlinear part $\widetilde{f}$ and Propositions 1–4**:
    - Nonlinear part $\widetilde{f}(x) = f(x) - f(\mathbb{O}) - \sum_i (f(\mathbbm{e}^i) -
@@ -45,7 +45,7 @@ This module formalizes Section 1 and the foundational results of Section 2 of Ma
      \mathrm{lc}_{\mathcal{G}}(f)$ (`thm_nonlinear_part`).
    - **Proposition 2**: $\mathrm{lc}_{\mathcal{G}}(f) = 0 \iff
      f \text{ is affine}$, and $\mathrm{lc}_{\mathcal{G}}(\widetilde{f}) = 0 \iff
-     \widetilde{f} = 0$, bridged with `Optimization.PseudoBoolean.IsAffinePoly`
+     \widetilde{f} = 0$, bridged with `PaperLib.Optimization.PseudoBoolean.IsAffinePoly`
      (`thm_zero_affine`, `isAffine_iff_nonlinearPart_eq_zero`,
      `isAffine_iff_isAffinePoly_mobiusCoeff`).
    - **Proposition 3**: for $\mathcal{G}' \subseteq \mathcal{G}$,
@@ -56,19 +56,19 @@ This module formalizes Section 1 and the foundational results of Section 2 of Ma
      see `BasicResults.lean` for the full combined statement `thm_lc_monomials`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_06207
 
 open scoped BigOperators
-open Optimization.PseudoBoolean
+open PaperLib.Optimization.PseudoBoolean
 
 /-! ### Section 1: Pseudo-Boolean Functions, Affine Functions, and Linearizations -/
 
 section LinearizationDefs
 
 /-- The zero vertex $\mathbb{O} \in \{0, 1\}^\iota$, i.e., `fun _ ↦ false`. -/
-def zeroVec (ι : Type*) : ι → Bool := fun _ ↦ false
+@[expose] def zeroVec (ι : Type*) : ι → Bool := fun _ ↦ false
 
 @[simp]
 lemma zeroVec_apply {ι : Type*} (i : ι) : zeroVec ι i = false := rfl
@@ -78,7 +78,7 @@ lemma toReal_zeroVec_apply {ι : Type*} (i : ι) : (zeroVec ι i).toReal = 0 := 
 
 /-- The affine pseudo-Boolean function $x \mapsto a^{\intercal} x + \beta =
 \sum_{i \in \iota} a_i x_i + \beta$ on $\{0, 1\}^\iota$. -/
-def affineFn {ι : Type*} [Fintype ι] (a : ι → ℝ) (β : ℝ) (x : ι → Bool) : ℝ :=
+@[expose] def affineFn {ι : Type*} [Fintype ι] (a : ι → ℝ) (β : ℝ) (x : ι → Bool) : ℝ :=
   (∑ i : ι, a i * (x i).toReal) + β
 
 /-- Definitional unfolding of `affineFn`. -/
@@ -121,12 +121,13 @@ lemma affineFn_zero {ι : Type*} [Fintype ι] (x : ι → Bool) :
 /-- A pseudo-Boolean function $f : (\iota \to \mathrm{Bool}) \to \mathbb{R}$ is affine if there
 exist $a : \iota \to \mathbb{R}$ and $\beta \in \mathbb{R}$ such that
 $f(x) = a^{\intercal} x + \beta$ for all $x \in \{0, 1\}^\iota$. -/
+@[expose]
 def IsAffine {ι : Type*} [Fintype ι] (f : (ι → Bool) → ℝ) : Prop :=
   ∃ (a : ι → ℝ) (β : ℝ), ∀ x : ι → Bool, f x = affineFn a β x
 
 /-- A linearization of $f : (\iota \to \mathrm{Bool}) \to \mathbb{R}$ of size $k$ with respect to
 a family $\mathcal{G} \subseteq ((\iota \to \mathrm{Bool}) \to \mathbb{R})$, representing Equation
-`\eqref{eq_linearization}`:
+(1):
 $$f(x) = a^{\intercal} x + \beta + \sum_{i=1}^k b_i g_i(x) \qquad \forall x \in \{0, 1\}^\iota$$
 with $g_i \in \mathcal{G}$ for all $i$. -/
 structure Linearization {ι : Type*} [Fintype ι]
@@ -146,6 +147,7 @@ structure Linearization {ι : Type*} [Fintype ι]
   eq_linearization : ∀ x : ι → Bool, f x = affineFn a β x + ∑ i : Fin k, b i * g i x
 
 /-- Proposition that $f$ admits a linearization of size $k$ with respect to $\mathcal{G}$. -/
+@[expose]
 def HasLinearizationOfSize {ι : Type*} [Fintype ι]
     (G : Set ((ι → Bool) → ℝ)) (f : (ι → Bool) → ℝ) (k : ℕ) : Prop :=
   Nonempty (Linearization G f k)
@@ -175,14 +177,14 @@ lemma hasLinearizationOfSize_zero_iff {ι : Type*} [Fintype ι]
 /-- Natural-number valued linearization complexity $\mathrm{lc}_{\mathcal{G}}(f) \in
 \mathbb{N}$, defined as $\inf \{k \in \mathbb{N} \mid \text{HasLinearizationOfSize } \mathcal{G}\;
 f\;k\}$. -/
-noncomputable def linComplexityNat {ι : Type*} [Fintype ι]
+@[expose] noncomputable def linComplexityNat {ι : Type*} [Fintype ι]
     (G : Set ((ι → Bool) → ℝ)) (f : (ι → Bool) → ℝ) : ℕ :=
   sInf {k : ℕ | HasLinearizationOfSize G f k}
 
 /-- The linearization complexity $\mathrm{lc}_{\mathcal{G}}(f) \in \mathbb{N}_\infty$,
 defined as the minimum size $k$ of a linearization of $f$ with respect to $\mathcal{G}$ (and $\top$
 if no linearization exists). -/
-noncomputable def linComplexity {ι : Type*} [Fintype ι]
+@[expose] noncomputable def linComplexity {ι : Type*} [Fintype ι]
     (G : Set ((ι → Bool) → ℝ)) (f : (ι → Bool) → ℝ) : ℕ∞ :=
   sInf ((Nat.cast : ℕ → ℕ∞) '' {k : ℕ | HasLinearizationOfSize G f k})
 
@@ -279,10 +281,12 @@ section FamiliesAndFormulations
 
 /-- A pseudo-Boolean function $g : (\iota \to \mathrm{Bool}) \to \mathbb{R}$ is Boolean-valued if
 $g(x) \in \{0, 1\}$ for all $x \in \{0, 1\}^\iota$. -/
+@[expose]
 def IsBooleanValued {ι : Type*} (g : (ι → Bool) → ℝ) : Prop :=
   ∀ x : ι → Bool, g x = 0 ∨ g x = 1
 
 /-- The family $\mathcal{B}$ of all Boolean functions $g : \{0, 1\}^\iota \to \{0, 1\}$. -/
+@[expose]
 def booleanFamily (ι : Type*) : Set ((ι → Bool) → ℝ) :=
   {g | IsBooleanValued g}
 
@@ -290,8 +294,9 @@ def booleanFamily (ι : Type*) : Set ((ι → Bool) → ℝ) :=
 lemma mem_booleanFamily_iff {ι : Type*} {g : (ι → Bool) → ℝ} :
     g ∈ booleanFamily ι ↔ ∀ x : ι → Bool, g x = 0 ∨ g x = 1 := Iff.rfl
 
-/-- Product of potentially complemented variables (`\eqref{eq_complement_products}`):
+/-- Product of potentially complemented variables (Equation (3)):
 $$g_{I,J}(x) \coloneqq \prod_{i \in I} x_i \cdot \prod_{j \in J} (1 - x_j).$$ -/
+@[expose]
 def complementProduct {ι : Type*} (I J : Finset ι) (x : ι → Bool) : ℝ :=
   (∏ i ∈ I, (x i).toReal) * (∏ j ∈ J, (1 - (x j).toReal))
 
@@ -333,6 +338,7 @@ lemma complementProduct_mem_booleanFamily {ι : Type*} (I J : Finset ι) :
 
 /-- The family $\mathcal{C} \subseteq \mathcal{B}$ of products of potentially complemented
 variables $g_{I,J}$. -/
+@[expose]
 def complementProductFamily (ι : Type*) : Set ((ι → Bool) → ℝ) :=
   {g | ∃ I J : Finset ι, g = complementProduct I J}
 
@@ -341,6 +347,7 @@ lemma mem_complementProductFamily_iff {ι : Type*} {g : (ι → Bool) → ℝ} :
     g ∈ complementProductFamily ι ↔ ∃ I J : Finset ι, g = complementProduct I J := Iff.rfl
 
 /-- The monomial function $g_{I,\varnothing}(x) = \prod_{i \in I} x_i$. -/
+@[expose]
 def monomialFn {ι : Type*} (I : Finset ι) (x : ι → Bool) : ℝ :=
   complementProduct I ∅ x
 
@@ -353,6 +360,7 @@ lemma monomialFn_eq_ite {ι : Type*} (I : Finset ι) (x : ι → Bool) :
   simpa [monomialFn] using complementProduct_eq_ite I ∅ x
 
 /-- The family $\mathcal{M} \subseteq \mathcal{C}$ of monomials $g_{I,\varnothing}$. -/
+@[expose]
 def monomialFamily (ι : Type*) : Set ((ι → Bool) → ℝ) :=
   {g | ∃ I : Finset ι, g = monomialFn I}
 
@@ -378,7 +386,7 @@ lemma monomialFamily_subset_booleanFamily {ι : Type*} :
   monomialFamily_subset_complementProductFamily.trans complementProductFamily_subset_booleanFamily
 
 /-- The coordinate-mismatch sum $\sum_{j : \bar{x}_j = 0} x_j + \sum_{j : \bar{x}_j = 1} (1 - x_j)$
-appearing in the no-good constraints `\eqref{eq_no_good}`. -/
+appearing in the no-good constraints (2). -/
 def hammingMismatchSum {ι : Type*} [Fintype ι] (xBar : ι → Bool) (x : ι → ℝ) : ℝ :=
   (∑ j ∈ Finset.univ.filter (fun j ↦ xBar j = false), x j) +
     (∑ j ∈ Finset.univ.filter (fun j ↦ xBar j = true), (1 - x j))
@@ -432,7 +440,7 @@ lemma one_le_hammingMismatchSum_toReal_of_ne {ι : Type*} [Fintype ι]
     simp only [hxj₀, Bool.toReal_false, sub_zero] at hle2
     linarith
 
-/-- The $2^n$ no-good constraints `\eqref{eq_no_good}` linking an auxiliary variable $y$ to a
+/-- The $2^n$ no-good constraints (2) linking an auxiliary variable $y$ to a
 Boolean function $g : (\iota \to \mathrm{Bool}) \to \mathbb{R}$:
 $$\begin{aligned}
   \sum_{j : \bar{x}_j = 0} x_j + \sum_{j : \bar{x}_j = 1} (1 - x_j) + y &\ge 1
@@ -440,12 +448,12 @@ $$\begin{aligned}
   \sum_{j : \bar{x}_j = 0} x_j + \sum_{j : \bar{x}_j = 1} (1 - x_j) + (1 - y) &\ge 1
     \quad \forall \bar{x} \in \{0,1\}^\iota : g(\bar{x}) = 0.
 \end{aligned}$$ -/
-def SatisfiesNoGood {ι : Type*} [Fintype ι]
+@[expose] def SatisfiesNoGood {ι : Type*} [Fintype ι]
     (g : (ι → Bool) → ℝ) (x : ι → ℝ) (y : ℝ) : Prop :=
   (∀ xBar : ι → Bool, g xBar = 1 → 1 ≤ hammingMismatchSum xBar x + y) ∧
     (∀ xBar : ι → Bool, g xBar = 0 → 1 ≤ hammingMismatchSum xBar x + (1 - y))
 
-/-- Exactness of the no-good IP constraints `\eqref{eq_no_good}`: for any Boolean function
+/-- Exactness of the no-good IP constraints (2): for any Boolean function
 $g \in \mathcal{B}$, binary vector $x \in \{0, 1\}^\iota$, and $y \in [0, 1]$, `SatisfiesNoGood`
 holds if and only if $y = g(x)$. -/
 theorem satisfiesNoGood_toReal_iff {ι : Type*} [Fintype ι]
@@ -488,7 +496,7 @@ theorem satisfiesNoGood_toReal_iff {ι : Type*} [Fintype ι]
         have hm := one_le_hammingMismatchSum_toReal_of_ne hne
         linarith
 
-/-- Binary-$y$ form of `\eqref{eq_no_good}`: for $g \in \mathcal{B}$,
+/-- Binary-$y$ form of the no-good constraints (2): for $g \in \mathcal{B}$,
 $x \in \{0, 1\}^\iota$, and $y \in \{0, 1\}$, `SatisfiesNoGood` holds iff $y = g(x)$. -/
 theorem satisfiesNoGood_toReal_iff_of_bool {ι : Type*} [Fintype ι]
     {g : (ι → Bool) → ℝ} (hg : g ∈ booleanFamily ι)
@@ -498,7 +506,7 @@ theorem satisfiesNoGood_toReal_iff_of_bool {ι : Type*} [Fintype ι]
   · exact satisfiesNoGood_toReal_iff hg x le_rfl zero_le_one
   · exact satisfiesNoGood_toReal_iff hg x zero_le_one le_rfl
 
-/-- The no-good formulation `\eqref{eq_no_good}` for a Boolean function $g \in \mathcal{B}$ on
+/-- The no-good formulation (2) for a Boolean function $g \in \mathcal{B}$ on
 $\{0, 1\}^\iota$ consists of $2^{|\iota|}$ linear inequalities. -/
 theorem card_noGood_inequalities {ι : Type*} [Fintype ι]
     {g : (ι → Bool) → ℝ} (hg : g ∈ booleanFamily ι) :
@@ -520,17 +528,17 @@ theorem card_noGood_inequalities {ι : Type*} [Fintype ι]
   rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_univ, Fintype.card_fun,
     Fintype.card_bool]
 
-/-- Fortet's linear inequalities `\eqref{eq_complement_linearization}` for a complemented product
+/-- Fortet's linear inequalities (4) for a complemented product
 $g_{I,J} \in \mathcal{C}$:
 $$y \le x_i \;(\forall i \in I), \quad y \le 1 - x_j \;(\forall j \in J), \quad
   1 - y \le \sum_{i \in I} (1 - x_i) + \sum_{j \in J} x_j, \quad y \ge 0.$$ -/
-def SatisfiesFortet {ι : Type*} (I J : Finset ι) (x : ι → ℝ) (y : ℝ) : Prop :=
+@[expose] def SatisfiesFortet {ι : Type*} (I J : Finset ι) (x : ι → ℝ) (y : ℝ) : Prop :=
   (∀ i ∈ I, y ≤ x i) ∧
     (∀ j ∈ J, y ≤ 1 - x j) ∧
     (1 - y ≤ (∑ i ∈ I, (1 - x i)) + (∑ j ∈ J, x j)) ∧
     0 ≤ y
 
-/-- Exactness of Fortet's IP formulation `\eqref{eq_complement_linearization}`: for every binary
+/-- Exactness of Fortet's IP formulation (4): for every binary
 point $x \in \{0, 1\}^\iota$ and scalar $y \le 1$, `SatisfiesFortet` holds if and only if
 $y = g_{I,J}(x)$. -/
 theorem satisfiesFortet_toReal_iff {ι : Type*} (I J : Finset ι) (x : ι → Bool)
@@ -592,7 +600,7 @@ theorem satisfiesFortet_toReal_iff {ι : Type*} (I J : Finset ι) (x : ι → Bo
         linarith
 
 /-- For any non-trivial complemented product ($I \ne \varnothing$ or $J \ne \varnothing$), Fortet's
-inequalities `\eqref{eq_complement_linearization}` alone imply $y \le 1$, so `SatisfiesFortet` holds
+inequalities (4) alone imply $y \le 1$, so `SatisfiesFortet` holds
 if and only if $y = g_{I,J}(x)$ without an explicit $y \le 1$ bound. -/
 theorem satisfiesFortet_toReal_iff_of_nonempty {ι : Type*} {I J : Finset ι}
     (hne : I.Nonempty ∨ J.Nonempty) (x : ι → Bool) (y : ℝ) :
@@ -627,7 +635,7 @@ def linearPartCoeff {ι : Type*} [DecidableEq ι] (f : (ι → Bool) → ℝ) (i
 \mathbb{R}$ (Section 2, p. 3):
 $$\widetilde{f}(x) \coloneqq f(x) - f(\mathbb{O}) - \sum_{i \in \iota} \big(f(\mathbbm{e}^i) -
   f(\mathbb{O})\big) x_i.$$ -/
-def nonlinearPart {ι : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] def nonlinearPart {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f : (ι → Bool) → ℝ) (x : ι → Bool) : ℝ :=
   f x - f (zeroVec ι) - ∑ i : ι, (f (unitExp i) - f (zeroVec ι)) * (x i).toReal
 
@@ -846,12 +854,9 @@ lemma mobiusCoeff_const_false {ι : Type*} [Fintype ι] (f : (ι → Bool) → �
 lemma mobiusCoeff_unitExp {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f : (ι → Bool) → ℝ) (i : ι) :
     mobiusCoeff f (unitExp i) = f (unitExp i) - f (zeroVec ι) := by
-  let S : Finset (ι → Bool) := Finset.univ.filter (· ≤ unitExp i)
-  have hS :
-      mobiusCoeff f (unitExp i) =
-        ∑ β ∈ S, (-1 : ℝ) ^ (monomialDeg (unitExp i) - monomialDeg β) * f β :=
-    mobiusCoeff_def f (unitExp i)
-  rw [hS, ← Finset.sum_filter_add_sum_filter_not S (fun β ↦ β i = false)]
+  rw [mobiusCoeff_def]
+  set S : Finset (ι → Bool) := _
+  rw [← Finset.sum_filter_add_sum_filter_not S (fun β ↦ β i = false)]
   have hflt_false :
       S.filter (fun β ↦ β i = false) = {zeroVec ι} := by
     ext β
@@ -898,7 +903,8 @@ private lemma unitExp_injective {ι : Type*} [DecidableEq ι] :
   rw [unitExp_same, unitExp_of_ne hne] at hi
   exact Bool.noConfusion hi
 
-/-- Bridge between `IsAffine f` and `Optimization.PseudoBoolean.IsAffinePoly (mobiusCoeff f)`. -/
+/-- Bridge between `IsAffine f` and
+`PaperLib.Optimization.PseudoBoolean.IsAffinePoly (mobiusCoeff f)`. -/
 theorem isAffine_iff_isAffinePoly_mobiusCoeff {ι : Type*} [Fintype ι]
     {f : (ι → Bool) → ℝ} :
     IsAffine f ↔ IsAffinePoly (mobiusCoeff f) := by
@@ -1023,7 +1029,7 @@ theorem linComplexityNat_mono {ι : Type*} [Fintype ι]
 
 /-- The characteristic vector $\chi(X) \in \{0, 1\}^\iota$ of a subset $X \subseteq \iota$,
 defined via $\chi(X)_i = \mathrm{true} \iff i \in X$ (Section 2, proof of Proposition 4). -/
-def charVec {ι : Type*} [DecidableEq ι] (X : Finset ι) : ι → Bool :=
+@[expose] def charVec {ι : Type*} [DecidableEq ι] (X : Finset ι) : ι → Bool :=
   fun i ↦ decide (i ∈ X)
 
 @[simp]
@@ -1043,7 +1049,7 @@ lemma charVec_boolSupport {ι : Type*} [Fintype ι] [DecidableEq ι] (x : ι →
   simp [charVec]
 
 /-- The Lagrange characteristic polynomial expansion from the proof of Proposition 4
-(, Section 2, p. 3):
+(Section 2, p. 3):
 $$p(x) \coloneqq \sum_{X \subseteq \iota} f(\chi(X)) \cdot \prod_{i \in X} x_i \cdot
   \prod_{i \notin X} (1 - x_i).$$ -/
 def lagrangeCubeExpansion {ι : Type*} [Fintype ι] [DecidableEq ι]

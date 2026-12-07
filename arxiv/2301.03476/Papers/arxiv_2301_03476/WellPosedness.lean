@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charles Pierre, Guy Vallet, "A mathematical
-   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v1),
+   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v2),
    https://arxiv.org/abs/2301.03476. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 Local Lipschitz regularity of $F(t, X^+)$, Picard–Lindelöf maximal solutions, nonnegativity,
 Gronwall bounds, and global existence/uniqueness for `(S+)` and `(S)` in Charles Pierre and Guy
 Vallet, *A mathematical model of marine mucilage, the case of the liga on the Basque coast*
-(`arXiv:2301.03476v1`, `hal_2023_01.tex`), proved under standard Lean axioms:
+(`arXiv:2301.03476v2`, `hal_2023_01.tex`), proved under standard Lean axioms:
 - **Lemma 2**: `posPartLipConst`, `locallyLipschitz_mucilageFieldPosPart`,
   `posPartSolutionOn_eqOn`, `exists_maximal_posPartSolution`.
 - **Lemma 3** & **Theorem 1(1)**:

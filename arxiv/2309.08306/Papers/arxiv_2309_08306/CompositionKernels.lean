@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -82,15 +82,14 @@ $H^2(\mathbb{T})$) if and only if $\varphi$ is nonconstant (`∀ u : Circle, φ 
 ## Source correspondence
 
 - `main.tex`, Subsection 2.2 (lines 248–288):
-  - `\label{thm CphiM}` (Theorem 2.11, line 251) and injectivity / dimension preservation in its
-    proof (line 273):
+  - Theorem 2.11 (line 251) and injectivity / dimension preservation in its proof (line 273):
     `Papers.arxiv_2309_08306.compositionOpInner`,
     `Papers.arxiv_2309_08306.injective_compositionOpInner`,
     `Papers.arxiv_2309_08306.rank_map_compositionOpInner`,
     `Papers.arxiv_2309_08306.not_isNearlyBackwardShiftInvariant_map_compositionOpInner`.
-  - `\label{lem alpha}` (Lemma 2.12, line 259):
+  - Lemma 2.12 (line 259):
     `Papers.arxiv_2309_08306.ae_exists_ne_diskFunction_eq_of_not_const_of_isInnerMultiplier`.
-  - `\label{cor TM}` (Corollary 2.13, line 284):
+  - Corollary 2.13 (line 284):
     `Papers.arxiv_2309_08306.map_compositionOpInner_ker_toeplitz_ne`,
     `Papers.arxiv_2309_08306.map_compositionOpInner_modelSpace_ne`.
   - Unlabelled final theorem of Subsection 2.2 (Theorem 2.14, line 287):

@@ -71,26 +71,26 @@ Fibonacci numbers ($F_k = L_n^2$) and Fibonacci-square Lucas numbers ($L_k = F_n
 
 ## Source correspondence
 
-- Section 1 (`\label{Int}`, Equations `\label{I2}`, lines 68--81) and Section 3
-  (`\label{Mai}`, Theorem 2 `\label{T1}`, Equations `\label{M1}`, lines 180--193):
+- Section 1 (Introduction, Equations (2)–(3), lines 68--81) and Section 3
+  (Main Results, Theorem 2, Equations (8)–(9), lines 180--193):
   `fib_eq_lucas_mul_lucas_ordered_iff`, `lucas_eq_fib_mul_fib_ordered_iff`,
   `fib_four_eq_lucas_two_mul_lucas_one`, `lucas_one_eq_fib_two_mul_fib_one`,
   `fib_eq_lucas_mul_lucas_ne_zero_iff`, `lucas_eq_fib_mul_fib_ne_zero_iff`,
   `fib_eq_lucas_mul_lucas_nat_iff`, `lucas_eq_fib_mul_fib_nat_iff`.
-- Section 3, Lemma 4 (`\label{T2}`, lines 268--270):
+- Section 3, Lemma 4 (lines 268--270):
   `not_forall_fib_lucas_eq_on_lemma4_range`,
   `bounds_of_fib_eq_lucas_mul_lucas_or_lucas_eq_fib_mul_fib`.
-- Section 3, proof of Theorem 2 (`\label{Mai}`, lines 290--298 and 314--322):
+- Section 3, proof of Theorem 2 (lines 290--298 and 314--322):
   `pos_and_log_abs_goldenConj_ne_zero`,
   `log_goldenRatio_div_log_abs_goldenConj_eq_neg_one`,
   `not_irrational_log_goldenRatio_div_log_abs_goldenConj`.
-- Section 3, Corollary 1 (`\label{T3}`, lines 338--343):
+- Section 3, Corollary 1 (lines 338--343):
   `exists_common_fib_lucas_term_two`, `fib_eq_lucas_pos_iff`,
   `common_pos_index_fib_lucas_iff`, `fib_eq_lucas_iff`, `range_fib_inter_range_lucas`.
-- Section 3, Corollary 2 (`\label{T4}`, lines 347--352):
+- Section 3, Corollary 2 (lines 347--352):
   `fib_eq_lucas_sq_iff`, `exists_fib_eq_lucas_sq_val_iff`,
   `fib_one_eq_lucas_one_sq`, `fib_two_eq_lucas_one_sq`.
-- Section 3, Corollary 3 (`\label{T5}`, lines 356--361):
+- Section 3, Corollary 3 (lines 356--361):
   `lucas_eq_fib_sq_iff`, `exists_lucas_eq_fib_sq_val_iff`,
   `lucas_one_eq_fib_one_sq`, `lucas_one_eq_fib_two_sq`, `lucas_three_eq_fib_three_sq`.
 
@@ -99,25 +99,25 @@ Fibonacci numbers ($F_k = L_n^2$) and Fibonacci-square Lucas numbers ($L_k = F_n
 Four statement or proof-step discrepancies in Section 3 of `arXiv:2312.02577v1` are recorded with
 compiling witnesses alongside their repaired statements (see `README.md#formalization-notes`):
 
-1. **Theorem 2 (`\label{T1}`, lines 180--193)**: Section 1 (line 76) restricts to $1 \le m \le n$
-   by multiplicative symmetry, whereas Theorem 2 states "Let $k$, $m$, and $n$ be a non-zero
-   integer" without repeating $m \le n$, omitting the swapped triples $(4, 2, 1), (8, 4, 2)$ for
-   $F_k = L_m L_n$ and $(1, 2, 1), (2, 4, 1), (2, 4, 2)$ for $L_k = F_m F_n$
+1. **Theorem 2 (Section 3, Equations (8)–(9), lines 180--193)**: Section 1 (line 76) restricts to
+   $1 \le m \le n$ by multiplicative symmetry, whereas Theorem 2 states "Let $k$, $m$, and $n$ be a
+   non-zero integer" without repeating $m \le n$, omitting the swapped triples $(4, 2, 1)$,
+   $(8, 4, 2)$ for $F_k = L_m L_n$ and $(1, 2, 1)$, $(2, 4, 1)$, $(2, 4, 2)$ for $L_k = F_m F_n$
    (`fib_four_eq_lucas_two_mul_lucas_one`, `lucas_one_eq_fib_two_mul_fib_one`). Both the ordered
    ($1 \le m \le n$) and full unordered ($k, m, n \neq 0$) classifications are formalized.
-2. **Lemma 4 (`\label{T2}`, lines 268--270)**: The English phrasing states that both equations
+2. **Lemma 4 (Section 3, lines 268--270)**: The English phrasing states that both equations
    "are satisfied for all the ordered triples of $(k, m, n)$ over the ranges $k < 4n$,
    $1 \le m \le n$, and $n < 2.25 \times 10^{27}$", inverting the intended implication that every
    ordered positive-integer solution lies within those bounds
    (`not_forall_fib_lucas_eq_on_lemma4_range`,
    `bounds_of_fib_eq_lucas_mul_lucas_or_lucas_eq_fib_mul_fib`).
-3. **Proof of Theorem 2 (`\label{Mai}`, lines 290--298 and 314--322)**: The reduction step sets
+3. **Proof of Theorem 2 (Section 3, lines 290--298 and 314--322)**: The reduction step sets
    $\tau = \log \alpha / \log |\beta|$ and invokes the continued-fraction reduction lemma for
    irrational $\tau$, whereas $|\beta| = \alpha^{-1}$ implies $\tau = -1 \in \mathbb{Z}$
    (`log_goldenRatio_div_log_abs_goldenConj_eq_neg_one`,
    `not_irrational_log_goldenRatio_div_log_abs_goldenConj`). In this formalization, Theorem 2 is
    proved directly via consecutive Fibonacci--Lucas sandwich inequalities.
-4. **Corollary 1 (`\label{T3}`, lines 338--343)**: Section 1 (line 56) defines the sequences
+4. **Corollary 1 (Section 3, lines 338--343)**: Section 1 (line 56) defines the sequences
    $\{F_n\}_{n \ge 0}$ and $\{L_n\}_{n \ge 0}$ starting at index $0$, where $L_0 = 2 = F_3$ gives
    the common term $2$ (`exists_common_fib_lucas_term_two`), omitted because the corollary proof
    specializes $F_k = L_m L_n$ at $m = 1$ with positive indices $k, n \ge 1$. Both the
@@ -125,7 +125,7 @@ compiling witnesses alongside their repaired statements (see `README.md#formaliz
    zero-indexed range intersection $\{1, 2, 3\}$ (`range_fib_inter_range_lucas`) are formalized.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_02577
 

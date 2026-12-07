@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Porter,
-   "Strongly Reduced Lattice Bases", arXiv:2304.12135 (v1),
-   https://arxiv.org/abs/2304.12135v1 (2023). Original paper copyright (c) 2023
+   "Strongly Reduced Lattice Bases", arXiv:2304.12135 (v2),
+   https://arxiv.org/abs/2304.12135v2 (2023). Original paper copyright (c) 2023
    Christian Porter, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2304_12135.StronglyReduced
 Explicit rank-5 `D₅*` half-integer lattice sharpness witness for the four-vector exactness
 threshold and the `5 / 4` length bound of strongly reduced bases, together with statement
 clarification counterexamples for Christian Porter, *Strongly Reduced Lattice Bases*
-(`arXiv:2304.12135v1`), inside `namespace Papers.arxiv_2304_12135`.
+(`arXiv:2304.12135v2`), inside `namespace Papers.arxiv_2304_12135`.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ clarification counterexamples for Christian Porter, *Strongly Reduced Lattice Ba
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2304.12135v1`):
+Corresponds to `main.tex` (`arXiv:2304.12135v2`):
 - Sharpness of the four-vector exactness remark (line 130) and `\label{successiveminima}`
   (lines 88–90) at rank `5`: `isStronglyReduced_halfIntFiveBasis`,
   `euclideanSuccessiveMin_halfIntFiveLattice`, `norm_sq_last_halfIntFiveBasis`.
@@ -49,11 +49,11 @@ Corresponds to `main.tex` (`arXiv:2304.12135v1`):
 ## Formalization Notes
 
 - In the Gram–Schmidt squared-norm expansion (line 76) and equation `\label{1}` (line 114) of
-  `arXiv:2304.12135v1`, the Gram–Schmidt coefficients are written with transposed subscripts
+  `arXiv:2304.12135v2`, the Gram–Schmidt coefficients are written with transposed subscripts
   $\mu_{i,j}$ (for $j > i$) and $\mu_{j,k}$ (for $k > j$) rather than $\mu_{j,i}$ and $\mu_{k,j}$.
   `errata_transposed_gsoMu_counterexample` exhibits a strongly reduced planar lattice basis where
   the transposed sum evaluates to `4` while the true squared norm is `5`.
-- In Condition 1 of strong reduction (line 101 of `arXiv:2304.12135v1`), interpreting the clause
+- In Condition 1 of strong reduction (line 101 of `arXiv:2304.12135v2`), interpreting the clause
   universally over *all* linearly independent successive-minima tuples would leave no strongly
   reduced basis on $\mathbb{Z}^2$ (`not_forall_minima_triangular_int_lattice_two`).
 -/

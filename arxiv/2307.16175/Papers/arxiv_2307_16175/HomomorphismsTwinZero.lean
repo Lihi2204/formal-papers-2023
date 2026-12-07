@@ -47,12 +47,12 @@ $\phi$-$\delta$-$S$-twin zero and free twin zero theory.
 
 - `main.tex` (`arXiv:2307.16175v1`, Section 3, lines 459--511):
   - $(\phi, \phi')$-homomorphism (`main.tex:461`): `IsPhiHom`.
-  - Remark 2 (, `main.tex:463-471`): `colon_univ_map_of_surjective`,
+  - Remark 2 (`main.tex:463-471`): `colon_univ_map_of_surjective`,
     `evalSet_map_of_isPhiHom`.
-  - Theorem 3.1 (, `main.tex:472-479`): `isPhiDeltaSPrimary_map_iff`.
+  - Theorem 3.1 (`main.tex:472-479`): `isPhiDeltaSPrimary_map_iff`.
   - Corollary 3.2 (`main.tex:481-488`): `IsPhiDeltaSPrimary.comap`,
     `isPhiDeltaSPrimary_comap_iff_of_surjective`.
-  - Theorem 3.3 (, `main.tex:490-492`): `phiDeltaSPrimaryQuotientOrderIso`,
+  - Theorem 3.3 (`main.tex:490-492`): `phiDeltaSPrimaryQuotientOrderIso`,
     `phiDeltaSPrimaryQuotientOrderIsoExists`.
   - Definition 3.4 (`main.tex:494-496`): `IsTwinZero`,
     `exists_isTwinZero_of_isPhiDeltaSPrimary_of_not_isDeltaSPrimary`.
@@ -224,13 +224,13 @@ theorem IsPhiDeltaSPrimary.comap {φ : SubmoduleReduction R M} {φ' : SubmoduleR
 
 end ComapSemiring
 
-/-! ### Quotient correspondence (Theorem 3.3 / ) -/
+/-! ### Quotient correspondence (Theorem 3.3) -/
 
 section QuotientCorrespondence
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
-/-- Theorem 3.3 (, fixed $s \in S$): when $K.\mathrm{mkQ} : M \to M / K$ is a
+/-- Theorem 3.3 (fixed $s \in S$): when $K.\mathrm{mkQ} : M \to M / K$ is a
 $(\phi, \phi')$-homomorphism, mapping along $K.\mathrm{mkQ}$ and pulling back along
 $K.\mathrm{mkQ}$ give an order isomorphism between $\phi$-$\delta$-$S$-primary submodules of $M$
 containing $K$ (associated to $s$) and $\phi'$-$\delta$-$S$-primary submodules of $M / K$
@@ -272,7 +272,7 @@ theorem phiDeltaSPrimaryQuotientOrderIso_symm_apply (K : Submodule R M)
     ((phiDeltaSPrimaryQuotientOrderIso K hφ δ S s).symm N').1 = N'.1.comap K.mkQ :=
   rfl
 
-/-- Theorem 3.3 (, existential $\exists s \in S$): order isomorphism between
+/-- Theorem 3.3 (existential $\exists s \in S$): order isomorphism between
 $\phi$-$\delta$-$S$-primary submodules of $M$ containing $K$ and $\phi'$-$\delta$-$S$-primary
 submodules of $M / K$. -/
 @[expose] def phiDeltaSPrimaryQuotientOrderIsoExists (K : Submodule R M)

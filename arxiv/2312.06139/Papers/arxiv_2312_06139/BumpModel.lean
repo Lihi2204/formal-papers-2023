@@ -53,7 +53,7 @@ under standard Lean axioms.
   `appendix.tex`, Algorithm 2.
 * Potential bump set and worst-case optimality under identical preferences: `pdes.tex`, Section
   2.3 and `appendix.tex`.
-* Big-M MIP formulation: `pdes.tex`, Section 2.4 (`\label{eq1}`–`\label{eq7}`).
+* Big-M MIP formulation: `pdes.tex`, Section 2.4, Equations (3)–(9).
 
 ## Formalization Notes
 

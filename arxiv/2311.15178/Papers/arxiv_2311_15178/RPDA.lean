@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruizhong Wei, "Combinatorial Analysis of
-   Coded Caching Schemes", arXiv:2311.15178 (v1), https://arxiv.org/abs/2311.15178. Original
+   Coded Caching Schemes", arXiv:2311.15178 (v2), https://arxiv.org/abs/2311.15178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ families, and column-replication / column-deletion constructions.
 
 ## Source correspondence
 
-Corresponds to `optimal-4.tex` (`arXiv:2311.15178v1`):
+Corresponds to `optimal-4.tex` (`arXiv:2311.15178v2`):
 * Lemma `\label{l.necessary}` (Section 3, lines 462–472):
   `Papers.arxiv_2311_15178.rpda_necessary_K`,
   `Papers.arxiv_2311_15178.rpda_necessary_K_rat`.

@@ -10,9 +10,11 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 See README.md. -/
 
 public import Papers.arxiv_2309_09999.OddCycleCondition
-public import Papers.arxiv_2309_09999.NecSufConditions
-public import PaperLib.Combinatorics.StructuralDecomposition.PlanarMapSurgery
+public import Papers.arxiv_2309_09999.EDiamond
+public import Papers.arxiv_2309_09999.TilingCollections
 
+import PaperLib.Combinatorics.StructuralDecomposition.PlanarMapSurgery
+import Papers.arxiv_2309_09999.SecondFundamentalV2
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Tactic.FinCases
 

@@ -35,7 +35,7 @@ variational quantum eigensolver algorithm by using linear combination of unitari
 * `Papers.arxiv_2302_08679.adjacentZDiff`: the `(2n - 1)`-step adjacent-pair XOR map
   `b ↦ (b_{k-1} ^^ b_k)` generating all `2^(2n-1)` even-weight `Z`-masks (`main.tex:452`).
 * `Papers.arxiv_2302_08679.doubleG`, `doubleGPrime`, `tripleG`: explicit rank-2 and rank-3 group
-  elements matching Eqs. (27)–(42) and Tables 8–11 (`main.tex:365–449`).
+  elements matching Eqs. (33)–(48) and Tables 8–11 (`main.tex:365–449`).
 
 ## Main results
 
@@ -48,13 +48,16 @@ variational quantum eigensolver algorithm by using linear combination of unitari
   bijection from `(Fin (2 * n - 1) → Bool)` onto even-weight `Z`-masks on `Fin (2 * n)`, and
   `adjacentZDiff_occ_parity` / `adjacentZDiff_vir_parity` prove the occupied and virtual `Z`-weight
   parities both equal the single bridge bit `b (n - 1)` (`main.tex:452`).
+* `Papers.arxiv_2302_08679.pauliStringMat_iz_mul_xy_head0`: exact Pauli product identity
+  `P_IZ(adjacentZDiff b) * P_XY(e₀) = (-1)^((|y|-1)/2) • P_XY(y)` where `y` flips bit `0` of
+  `adjacentZDiff b`.
 * `Papers.arxiv_2302_08679.doubleGroup_projective_relations`,
   `doubleGroupPrime_eq28_eq30_literal_ne`, `doubleGroupPrime_repaired_relations`: exact rank-2
-  identities for Eqs. (27)–(30), disproof of the swapped `G'₂₁`/`G'₂₂` labels in literal
-  Eqs. (28) & (30), and sharp repair.
+  identities for Eqs. (33)–(36), disproof of the swapped `G'₂₁`/`G'₂₂` labels in literal
+  Eqs. (34) & (36), and sharp repair.
 * `Papers.arxiv_2302_08679.tripleGroup_eq11_eq12_literal_false`,
   `tripleGroup_repaired_relations`: disproof of the involution-violating right-hand sides in
-  literal `eq:triplegroup11` (`main.tex:407`) and `eq:triplegroup12` (`main.tex:409`), and
+  literal Eq. (42) (`main.tex:407`) and Eq. (44) (`main.tex:409`), and
   verification of all 12 repaired rank-3 relations on explicit 3-qubit Pauli strings.
 -/
 
@@ -63,6 +66,7 @@ public section
 namespace Papers.arxiv_2302_08679
 
 open Matrix
+open PaperLib.QuantumInformation (piKronecker piKronecker_apply piKronecker_mul)
 
 /-! ### 1. General rank-`n` Pauli subgroups `G₁(n)` and `G₂(n)` -/
 
@@ -171,9 +175,9 @@ private theorem xy_mul_comm_sign {n : ℕ} (a b : Fin n → Bool) :
     pauliStringMat (xyMaskToPauli a) * pauliStringMat (xyMaskToPauli b) =
       ((-1 : ℂ) ^ (Finset.univ.filter fun k : Fin n ↦ a k ≠ b k).card) •
         (pauliStringMat (xyMaskToPauli b) * pauliStringMat (xyMaskToPauli a)) := by
-  simp only [pauliStringMat_eq_tensorMat, tensorMat_mul]
+  simp only [pauliStringMat_eq_piKronecker, piKronecker_mul]
   ext y x
-  simp only [tensorMat_apply, Matrix.smul_apply, smul_eq_mul]
+  simp only [piKronecker_apply, Matrix.smul_apply, smul_eq_mul]
   have hsite (k : Fin n) :
       (pauliLetterMat (xyMaskToPauli a k) * pauliLetterMat (xyMaskToPauli b k)) (y k) (x k) =
         (if a k ≠ b k then (-1 : ℂ) else 1) *
@@ -181,12 +185,12 @@ private theorem xy_mul_comm_sign {n : ℕ} (a b : Fin n → Bool) :
     cases ha : a k <;> cases hb : b k
     · simp [xyMaskToPauli, ha, hb]
     · simp only [xyMaskToPauli, ha, hb, Bool.false_eq_true, ↓reduceIte, pauliLetterMat_X,
-        pauliLetterMat_Y, ne_eq, not_false_eq_true, pauliX_mul_pauliY, pauliY_mul_pauliX,
+        pauliLetterMat_Y, ne_eq, not_false_eq_true, pauliX_mul_pauliY_eq, pauliY_mul_pauliX_eq,
         Matrix.smul_apply, smul_eq_mul]
       ring
     · simp only [xyMaskToPauli, ha, hb, Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte,
-        pauliLetterMat_X, pauliLetterMat_Y, ne_eq, not_false_eq_true, pauliX_mul_pauliY,
-        pauliY_mul_pauliX, Matrix.smul_apply, smul_eq_mul]
+        pauliLetterMat_X, pauliLetterMat_Y, ne_eq, not_false_eq_true, pauliX_mul_pauliY_eq,
+        pauliY_mul_pauliX_eq, Matrix.smul_apply, smul_eq_mul]
       ring
     · simp [xyMaskToPauli, ha, hb]
   rw [Finset.prod_congr rfl fun k _ => hsite k, Finset.prod_mul_distrib]
@@ -489,7 +493,7 @@ theorem adjacentZDiff_bijective {n : ℕ} (hn : 1 ≤ n) :
   obtain ⟨b, _, rfl⟩ := hmem
   rw [hleft b]
 
-/-! ### 3. Rank-2 doubles groups (Eqs. 27–30, Tables 8–9) and rank-3 triples groups (Eqs. 31–42) -/
+/-! ### 3. Rank-2 doubles groups (Eqs. 33–36, Tables 8–9) and rank-3 triples groups (Eqs. 37–48) -/
 
 /-- Explicit 2-qubit Pauli matrices for `G₁ = {YX, XY}` and `G₂ = {XX, YY}` (`main.tex:371`). -/
 noncomputable def doubleG (p r : Fin 2) : Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ :=
@@ -509,13 +513,13 @@ noncomputable def doubleGPrime (p r : Fin 2) : Matrix (Fin 2 → Bool) (Fin 2 �
 
 private theorem twoQubit_pauli_mul (a₁ a₂ b₁ b₂ : PauliLetter) :
     pauliStringMat ![a₁, a₂] * pauliStringMat ![b₁, b₂] =
-      tensorMat ![pauliLetterMat a₁ * pauliLetterMat b₁,
+      piKronecker ![pauliLetterMat a₁ * pauliLetterMat b₁,
         pauliLetterMat a₂ * pauliLetterMat b₂] := by
-  rw [pauliStringMat_eq_tensorMat, pauliStringMat_eq_tensorMat, tensorMat_mul]
+  rw [pauliStringMat_eq_piKronecker, pauliStringMat_eq_piKronecker, piKronecker_mul]
   congr 1; funext k; fin_cases k <;> rfl
 
-/-- **Rank-2 group relations Eqs. (27)–(30) for `G`** (`\label{eq:group1}`–`\label{eq:group4}`,
-`main.tex:365–370`): hold exactly up to the `±1, ±i` single-qubit Pauli phases. -/
+/-- **Rank-2 group relations Eqs. (33)–(36) for `G`** (`main.tex:365–370`): hold exactly up to the
+`±1, ±i` single-qubit Pauli phases. -/
 theorem doubleGroup_projective_relations :
     let ZZ := pauliStringMat ![.Z, .Z]
     let IZ := pauliStringMat ![.I, .Z]
@@ -536,9 +540,9 @@ theorem doubleGroup_projective_relations :
         s * (pauliLetterMat c₁ (y 0) (x 0) * pauliLetterMat c₂ (y 1) (x 1))) →
       pauliStringMat ![a₁, a₂] * pauliStringMat ![b₁, b₂] = s • pauliStringMat ![c₁, c₂] := by
     intro a₁ a₂ b₁ b₂ c₁ c₂ s h
-    rw [twoQubit_pauli_mul, pauliStringMat_eq_tensorMat]
+    rw [twoQubit_pauli_mul, pauliStringMat_eq_piKronecker]
     ext y x
-    simp only [tensorMat_apply, Matrix.smul_apply, smul_eq_mul, Fin.prod_univ_two,
+    simp only [piKronecker_apply, Matrix.smul_apply, smul_eq_mul, Fin.prod_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one]
     exact h y x
   have hstep1 : ∀ (a₁ a₂ b₁ b₂ c₁ c₂ : PauliLetter),
@@ -555,12 +559,12 @@ theorem doubleGroup_projective_relations :
     first | apply hstep | apply hstep1
     intro y x
     simp only [pauliLetterMat_I, pauliLetterMat_X, pauliLetterMat_Y, pauliLetterMat_Z,
-      pauliX_mul_pauliZ_eq, pauliY_mul_pauliZ, mul_one, Matrix.smul_apply, smul_eq_mul]
+      pauliX_mul_pauliZ_eq, pauliY_mul_pauliZ_eq, mul_one, Matrix.smul_apply, smul_eq_mul]
     first | (ring; done) | (ring_nf; rw [Complex.I_sq]; ring)
 
-/-- **Counterexample to literal `G'` index labels in Eqs. (28) & (30)** (`main.tex:367, 369, 371`):
+/-- **Counterexample to literal `G'` index labels in Eqs. (34) & (36)** (`main.tex:367, 369, 371`):
 with `G'₁₁ = IZ`, `G'₂₁ = II`, `G'₂₂ = ZZ`, we have `G'₁₁ · (I ⊗ Z) = II = G'₂₁ ≠ G'₂₂` and
-`G'₁₁ · (Z ⊗ I) = ZZ = G'₂₂ ≠ G'₂₁` (and likewise in Eq. (30), `G'₂₁ · (I ⊗ Z) = G'₁₁ ≠ G'₁₂`). -/
+`G'₁₁ · (Z ⊗ I) = ZZ = G'₂₂ ≠ G'₂₁` (and likewise in Eq. (36), `G'₂₁ · (I ⊗ Z) = G'₁₁ ≠ G'₁₂`). -/
 theorem doubleGroupPrime_eq28_eq30_literal_ne :
     let IZ := pauliStringMat ![.I, .Z]
     let ZI := pauliStringMat ![.Z, .I]
@@ -576,7 +580,7 @@ theorem doubleGroupPrime_eq28_eq30_literal_ne :
       pauliLetterMat a₂ * pauliLetterMat b₂ = pauliLetterMat c₂ →
       pauliStringMat ![a₁, a₂] * pauliStringMat ![b₁, b₂] = pauliStringMat ![c₁, c₂] := by
     intro a₁ a₂ b₁ b₂ c₁ c₂ h₁ h₂
-    rw [twoQubit_pauli_mul, pauliStringMat_eq_tensorMat]
+    rw [twoQubit_pauli_mul, pauliStringMat_eq_piKronecker]
     congr 1; funext k; fin_cases k
     · simpa using h₁
     · simpa using h₂
@@ -595,16 +599,16 @@ theorem doubleGroupPrime_eq28_eq30_literal_ne :
   have hne1 : doubleGPrime 1 0 ≠ doubleGPrime 1 1 := by
     intro h
     have hv := congrFun (congrFun h ![true, false]) ![true, false]
-    simp [doubleGPrime, pauliStringMat_eq_tensorMat, tensorMat_apply, Fin.prod_univ_two] at hv
+    simp [doubleGPrime, pauliStringMat_eq_piKronecker, piKronecker_apply, Fin.prod_univ_two] at hv
     norm_num at hv
   have hne2 : doubleGPrime 0 0 ≠ doubleGPrime 0 1 := by
     intro h
     have hv := congrFun (congrFun h ![true, false]) ![true, false]
-    simp [doubleGPrime, pauliStringMat_eq_tensorMat, tensorMat_apply, Fin.prod_univ_two] at hv
+    simp [doubleGPrime, pauliStringMat_eq_piKronecker, piKronecker_apply, Fin.prod_univ_two] at hv
     norm_num at hv
   exact ⟨h1, h1 ▸ hne1, h2, h3, h3 ▸ hne2, h4⟩
 
-/-- **Disproof of literal rank-3 Eqs. `eq:triplegroup11` and `eq:triplegroup12`**
+/-- **Disproof of literal rank-3 Eqs. (42) and (44)**
 (`main.tex:407, 409`): since `(Z ⊗ Z ⊗ I)^2 = 1` and `(I ⊗ Z ⊗ Z)^2 = 1`, no distinct group
 elements `G₂₂, G₂₃, G₂₄` can satisfy `G₂₂ · (Z ⊗ Z ⊗ I) = G₂₃` and `G₂₃ · (Z ⊗ Z ⊗ I) = G₂₄`,
 or `G₂₃ · (I ⊗ Z ⊗ Z) = G₂₄` and `G₂₄ · (I ⊗ Z ⊗ Z) = G₂₂`. -/
@@ -649,14 +653,14 @@ noncomputable def tripleG (p : Fin 2) (r : Fin 4) : Matrix (Fin 3 → Bool) (Fin
 
 private theorem threeQubit_pauli_mul (a₁ a₂ a₃ b₁ b₂ b₃ : PauliLetter) :
     pauliStringMat ![a₁, a₂, a₃] * pauliStringMat ![b₁, b₂, b₃] =
-      tensorMat ![pauliLetterMat a₁ * pauliLetterMat b₁,
+      piKronecker ![pauliLetterMat a₁ * pauliLetterMat b₁,
         pauliLetterMat a₂ * pauliLetterMat b₂,
         pauliLetterMat a₃ * pauliLetterMat b₃] := by
-  rw [pauliStringMat_eq_tensorMat, pauliStringMat_eq_tensorMat, tensorMat_mul]
+  rw [pauliStringMat_eq_piKronecker, pauliStringMat_eq_piKronecker, piKronecker_mul]
   congr 1; funext k; fin_cases k <;> rfl
 
-/-- **Repaired rank-3 group identities** (`main.tex:401–414`): with `eq:triplegroup11` repaired to
-`G₂₃ · (Z ⊗ Z ⊗ I) = G₂₂` and `eq:triplegroup12` repaired to `G₂₄ · (I ⊗ Z ⊗ Z) = G₂₃`, all 24
+/-- **Repaired rank-3 group identities** (`main.tex:401–414`): with Eq. (42) repaired to
+`G₂₃ · (Z ⊗ Z ⊗ I) = G₂₂` and Eq. (44) repaired to `G₂₄ · (I ⊗ Z ⊗ Z) = G₂₃`, all 24
 projective relations hold simultaneously on `tripleG`. -/
 theorem tripleGroup_repaired_relations :
     let ZZI := pauliStringMat ![.Z, .Z, .I]
@@ -690,9 +694,9 @@ theorem tripleGroup_repaired_relations :
       pauliStringMat ![a₁, a₂, a₃] * pauliStringMat ![b₁, b₂, b₃] =
         s • pauliStringMat ![c₁, c₂, c₃] := by
     intro a₁ a₂ a₃ b₁ b₂ b₃ c₁ c₂ c₃ s h
-    rw [threeQubit_pauli_mul, pauliStringMat_eq_tensorMat]
+    rw [threeQubit_pauli_mul, pauliStringMat_eq_piKronecker]
     ext y x
-    simp only [tensorMat_apply, Matrix.smul_apply, smul_eq_mul, Fin.prod_univ_three,
+    simp only [piKronecker_apply, Matrix.smul_apply, smul_eq_mul, Fin.prod_univ_three,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
     exact h y x
   have hstep1 : ∀ (a₁ a₂ a₃ b₁ b₂ b₃ c₁ c₂ c₃ : PauliLetter),
@@ -713,7 +717,124 @@ theorem tripleGroup_repaired_relations :
     first | apply hstep | apply hstep1
     intro y x
     simp only [pauliLetterMat_I, pauliLetterMat_X, pauliLetterMat_Y, pauliLetterMat_Z,
-      pauliX_mul_pauliZ_eq, pauliY_mul_pauliZ, mul_one, Matrix.smul_apply, smul_eq_mul]
+      pauliX_mul_pauliZ_eq, pauliY_mul_pauliZ_eq, mul_one, Matrix.smul_apply, smul_eq_mul]
     first | (ring; done) | (ring_nf; rw [Complex.I_sq]; ring)
+
+private theorem complex_I_pow_even_div {k : ℕ} (hk : Even k) :
+    Complex.I ^ k = (-1 : ℂ) ^ (k / 2) := by
+  obtain ⟨m, rfl⟩ := hk
+  have hdiv : (m + m) / 2 = m := by omega
+  rw [hdiv, ← two_mul, pow_mul, Complex.I_sq]
+
+/-- **Exact Pauli-string product identity** for the `(2n - 1)`-step `Select(U)` construction:
+multiplying `P_IZ(adjacentZDiff b)` onto the reference `XY` string `Y_{active 0} X_1 ⋯ X_{2n-1}`
+produces `(-1)^((|y| - 1)/2) • P_XY(y)` where `y` flips bit `0` of `adjacentZDiff b`. -/
+theorem pauliStringMat_iz_mul_xy_head0 {N n : ℕ} (hn : 1 ≤ n)
+    (active : Fin (2 * n) → Fin N) (hact : StrictMono active) (b : Fin (2 * n - 1) → Bool) :
+    let c := adjacentZDiff b
+    let y : Fin (2 * n) → Bool := fun k ↦ if k.val = 0 then !c k else c k
+    pauliStringMat (rankNIZString active c) *
+      pauliStringMat (rankNXYString active (fun k ↦ decide (k.val = 0))) =
+    ((-1 : ℂ) ^ ((boolWeight y - 1) / 2)) • pauliStringMat (rankNXYString active y) := by
+  intro c y
+  have herase0 : Finset.univ.erase (⟨0, by omega⟩ : Fin (2 * n)) =
+      Finset.univ.filter (fun k : Fin (2 * n) ↦ 0 < k.val) := by
+    ext k
+    simp only [Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, and_true, true_and]
+    constructor
+    · intro h; exact Nat.pos_of_ne_zero fun hv => h (Fin.ext hv)
+    · intro h heq; exact Nat.ne_of_gt h (by simpa using congrArg Fin.val heq)
+  have hev_c : Even (boolWeight c) := adjacentZDiff_even b
+  have hprod_phase :
+      pauliStringMat (rankNIZString active c) *
+        pauliStringMat (rankNXYString active (fun k ↦ decide (k.val = 0))) =
+      ((if c ⟨0, by omega⟩ then -Complex.I else 1) *
+        ∏ k ∈ Finset.univ.filter (fun k : Fin (2 * n) ↦ 0 < k.val),
+          if c k then Complex.I else 1) •
+        pauliStringMat (rankNXYString active y) := by
+    simp only [pauliStringMat_eq_piKronecker, piKronecker_mul]
+    ext row col
+    simp only [piKronecker_apply, Matrix.smul_apply, smul_eq_mul]
+    let S : Finset (Fin N) := Finset.univ.image active
+    rw [← Finset.prod_mul_prod_compl S, ← Finset.prod_mul_prod_compl S, ← mul_assoc]
+    congr 1
+    · rw [Finset.prod_image (fun u _ v _ huv => hact.injective huv),
+        Finset.prod_image (fun u _ v _ huv => hact.injective huv)]
+      have hpt (t : Fin (2 * n)) :
+          (pauliLetterMat (rankNIZString active c (active t)) *
+            pauliLetterMat (rankNXYString active (fun k ↦ decide (k.val = 0)) (active t)))
+              (row (active t)) (col (active t)) =
+          (if t.val = 0 then (if c ⟨0, by omega⟩ then -Complex.I else 1)
+           else if c t then Complex.I else 1) *
+            pauliLetterMat (rankNXYString active y (active t))
+              (row (active t)) (col (active t)) := by
+        rw [rankNIZString_apply_active hact, rankNXYString_apply_active hact,
+          rankNXYString_apply_active hact]
+        by_cases ht0 : t.val = 0
+        · have ht_eq : t = ⟨0, by omega⟩ := Fin.ext ht0
+          have hct0 : c t = c ⟨0, by omega⟩ := congrArg c ht_eq
+          have hyt0 : y t = !c ⟨0, by omega⟩ := by
+            rw [ht_eq]; simp only [y, ↓reduceIte]
+          simp only [ht0, ↓reduceIte, decide_true, hct0, hyt0]
+          cases hc0 : c ⟨0, by omega⟩
+          · simp
+          · simp [pauliZ_mul_pauliY_eq]
+        · simp only [ht0, ↓reduceIte, decide_false, y]
+          cases hct : c t
+          · simp
+          · simp [pauliZ_mul_pauliX_eq]
+      rw [Finset.prod_congr rfl fun t _ => hpt t, Finset.prod_mul_distrib]
+      congr 1
+      rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ (⟨0, by omega⟩ : Fin (2 * n)))]
+      simp only [↓reduceIte, herase0]
+      congr 1
+      refine Finset.prod_congr rfl fun k hk => ?_
+      have hpos : k.val ≠ 0 := Nat.ne_of_gt (Finset.mem_filter.mp hk).2
+      rw [ite_eq_right hpos]
+    · refine Finset.prod_congr rfl fun m hm => ?_
+      have hnot : ∀ t : Fin (2 * n), active t ≠ m := fun t ht =>
+        Finset.mem_compl.mp hm (ht ▸ Finset.mem_image_of_mem active (Finset.mem_univ t))
+      rw [rankNIZString_apply_inactive _ hnot, rankNXYString_apply_inactive _ hnot,
+        rankNXYString_apply_inactive _ hnot, pauliLetterMat_I, one_mul]
+  rw [hprod_phase]
+  congr 1
+  set wTail := (Finset.univ.filter fun k : Fin (2 * n) ↦ 0 < k.val ∧ c k = true).card
+  have hprod_tail : (∏ k ∈ Finset.univ.filter (fun k : Fin (2 * n) ↦ 0 < k.val),
+      if c k then Complex.I else 1) = Complex.I ^ wTail := by
+    rw [← Finset.prod_filter, Finset.prod_const, Finset.filter_filter]
+  have hwc : boolWeight c = (if c ⟨0, by omega⟩ = true then 1 else 0) + wTail := by
+    rw [boolWeight_eq, Finset.card_filter,
+      ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ (⟨0, by omega⟩ : Fin (2 * n))),
+      herase0, ← Finset.card_filter, Finset.filter_filter]
+  have hwy : boolWeight y = (if c ⟨0, by omega⟩ = true then 0 else 1) + wTail := by
+    rw [boolWeight_eq, Finset.card_filter,
+      ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ (⟨0, by omega⟩ : Fin (2 * n))),
+      herase0]
+    have h0 : (if y ⟨0, by omega⟩ = true then 1 else 0) =
+        if c ⟨0, by omega⟩ = true then 0 else 1 := by
+      simp only [y, ↓reduceIte]
+      cases c ⟨0, by omega⟩ <;> rfl
+    rw [h0]; congr 1
+    have hsum_eq : (∑ k ∈ Finset.univ.filter (fun k : Fin (2 * n) ↦ 0 < k.val),
+        if y k = true then 1 else 0) =
+        ∑ k ∈ Finset.univ.filter (fun k : Fin (2 * n) ↦ 0 < k.val),
+          if c k = true then 1 else 0 := by
+      refine Finset.sum_congr rfl fun k hk => ?_
+      have hne : k.val ≠ 0 := Nat.ne_of_gt (Finset.mem_filter.mp hk).2
+      simp only [y, hne, ↓reduceIte]
+    rw [hsum_eq, ← Finset.card_filter, Finset.filter_filter]
+  rw [hprod_tail]
+  cases hc0 : c ⟨0, by omega⟩
+  · simp only [hc0, Bool.false_eq_true, ↓reduceIte, zero_add, one_mul] at hwc hwy ⊢
+    have hev_t : Even wTail := by rwa [hwc] at hev_c
+    have hdiv : (1 + wTail - 1) / 2 = wTail / 2 := by omega
+    rw [hwy, hdiv, complex_I_pow_even_div hev_t]
+  · simp only [hc0, ↓reduceIte, zero_add] at hwc hwy ⊢
+    have hodd_t : Odd wTail := by
+      rw [hwc, add_comm, Nat.even_add_one, Nat.not_even_iff_odd] at hev_c; exact hev_c
+    obtain ⟨m, hm⟩ := hodd_t
+    have hdiv : (2 * m + 1 - 1) / 2 = m := by omega
+    rw [hwy, hm, hdiv, pow_succ, pow_mul, Complex.I_sq]
+    linear_combination -((-1 : ℂ) ^ m) * Complex.I_sq
 
 end Papers.arxiv_2302_08679

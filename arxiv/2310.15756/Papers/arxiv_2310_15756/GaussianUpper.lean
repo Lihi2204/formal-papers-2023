@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Longguang Li, "On the Low-SNR Asymptotic
    Capacity of Two Types of Optical Wireless Channels under Average-Intensity Constraints",
-   arXiv:2310.15756 (v1), https://arxiv.org/abs/2310.15756v1. Public domain dedication under CC0
+   arXiv:2310.15756 (v5), https://arxiv.org/abs/2310.15756v5. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -54,7 +54,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-In `TwoOpticalChannels.tex` (`arXiv:2310.15756v1`):
+In `TwoOpticalChannels.tex` (`arXiv:2310.15756v5`):
 
 - Section `\label{secteq11}`, auxiliary distribution $R(y)$:
   `gaussianAuxDensity`, `gaussianAuxMeasure`, `isProbabilityMeasure_gaussianAuxMeasure`.

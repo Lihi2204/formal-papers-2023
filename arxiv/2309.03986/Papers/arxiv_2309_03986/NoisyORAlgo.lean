@@ -10,10 +10,13 @@ module
 -/
 
 public import Papers.arxiv_2309_03986.NoisyOR
+public import Papers.arxiv_2309_03986.NoisyORLower
 public import Papers.arxiv_2309_03986.ProdBernoulli
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
+import Papers.arxiv_2309_03986.SeqCompose
+import Papers.arxiv_2309_03986.TournamentSeq
 
 /-!
 # Actual Algorithm 3 (`NoisyOR`) Sequential Strategies and Performance Guarantees
@@ -51,9 +54,8 @@ $\mathsf{OR}$ and $\mathsf{MAX}$ Functions"* (`arXiv:2309.03986v1`), and proves:
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 2.3 (`\label{thm:or-upper}`, lines 244–250).
-  - Section 3.2 (`\label{alg:noisyor}`, `\label{lemma:sno_error}`,
-    `\label{lemma:number-queries-or}`, lines 381–478).
+  - Section 2.3 (lines 244–250).
+  - Section 3.2 (lines 381–478).
 
 ## Formalization Notes
 
@@ -80,7 +82,7 @@ namespace Papers.arxiv_2309_03986
 /-! ### Actual Algorithm 3 (`NoisyOR`) Realizations and Finite/Asymptotic Guarantees -/
 
 /-- Active candidate index list $\mathbf{y}$ collected in Lines 1–5 of Algorithm 3
-(`\textsc{NoisyOR}`, `\label{alg:noisyor}`). -/
+(`\textsc{NoisyOR}`). -/
 def activeIndices {n : ℕ} (v : Fin n → Bool) : List (Fin n) :=
   (List.finRange n).filter fun i ↦ v i
 
@@ -119,7 +121,7 @@ private noncomputable def noisyOrWith (n : ℕ) (δ p : ℝ)
     SeqStrategy (Fin n) Bool :=
   (SeqStrategy.seqFinM n fun i ↦ checkBitSeq δ p i).bind (noisyOrCont δ tor)
 
-/-- Literal Algorithm 3 (`\textsc{NoisyOR}`, `\label{alg:noisyor}`): runs `CheckBit(x_i, δ, p)` on
+/-- Literal Algorithm 3 (`\textsc{NoisyOR}`): runs `CheckBit(x_i, δ, p)` on
 all `n` bits, collects active indices `S`, returns `false` if `S = []`, `true` if `|S| ≥
 max(log n, n δ log(1/δ))`, and `Tournament_OR(S, δ, p)` (`tournamentOrSeq`) otherwise. -/
 noncomputable def noisyOrSeq (n : ℕ) (δ p : ℝ) : SeqStrategy (Fin n) Bool :=
@@ -197,11 +199,11 @@ private lemma stage1_outputProb_eq_prodBernoulliWeight {n : ℕ} {δ p : ℝ}
   have hν := orQueryEnv_mem_Icc_or hp0.le (by linarith) x
   rw [SeqStrategy.outputProb_seqFinM _ _ hν, prodBernoulliWeight_def]
   refine Finset.prod_congr rfl fun i _ ↦ ?_
-  have hfin := (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).1
+  have hfin := (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).left
   have hsum := sum_bool_outputProb_eq_one_or (checkBitSeq δ p i) hν hfin
   cases hvi : v i
-  · simp; linarith
-  · simp
+  · simp only [Bool.false_eq_true, ↓reduceIte]; linarith
+  · simp only [↓reduceIte]
 
 private lemma stage1_coord_good_prob_sum {n : ℕ} {δ p : ℝ}
     (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2)
@@ -237,7 +239,7 @@ private lemma stage1_coord_good_prob_sum {n : ℕ} {δ p : ℝ}
     by_cases hi : i = i₀
     · subst hi; simp
     · simp [hi, add_comm, sum_bool_outputProb_eq_one_or (f i) hν
-        (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).1]
+        (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).left]
   simp_rw [hcoord, Finset.prod_ite_eq', Finset.mem_univ]
   simp only [↓reduceIte]
   have herr := checkBitSeq_errorProb_eq hδ0 hδ12 hp0 hp12 x i₀
@@ -279,11 +281,11 @@ private lemma noisyOrWith_expectedTotalQueries_le {n : ℕ} {δ p : ℝ}
     fun i ↦ checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i
   obtain ⟨hs₁_fin, hs₁_le⟩ :=
     SeqStrategy.expectedTotalQueries_seqFinM_le n (fun i ↦ checkBitSeq δ p i) hν
-      (fun i ↦ (hf_eq i).1)
+      (fun i ↦ (hf_eq i).left)
   have hs₁_bound : s₁.expectedTotalQueries (orQueryEnv p x) ≤
       (n : ℝ) * checkBitExpectedQueries δ p := by
     refine hs₁_le.trans (le_of_eq ?_)
-    simp_rw [fun i ↦ (hf_eq i).2]
+    simp_rw [fun i ↦ (hf_eq i).right]
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   have hk_bound : ∀ v : Fin n → Bool,
       (noisyOrCont δ tor v).ennrealExpectedTotalQueries (orQueryEnv p x) ≠ ⊤ ∧
@@ -298,7 +300,7 @@ private lemma noisyOrWith_expectedTotalQueries_le {n : ℕ} {δ p : ℝ}
       exact htor_fin (activeIndices v).length (fun j ↦ (activeIndices v)[j])
         (Nat.pos_of_ne_zero hr0) hcut
   obtain ⟨htot_fin, htot_eq⟩ := SeqStrategy.expectedTotalQueries_bind s₁ (noisyOrCont δ tor) hν
-    hs₁_fin (fun v ↦ (hk_bound v).1)
+    hs₁_fin (fun v ↦ (hk_bound v).left)
   refine ⟨htot_fin, htot_eq.le.trans ?_⟩
   have hsum1 : ∑ v : Fin n → Bool, s₁.outputProb (orQueryEnv p x) v = 1 :=
     sum_outputProb_eq_one_fin s₁ hν hs₁_fin
@@ -308,7 +310,7 @@ private lemma noisyOrWith_expectedTotalQueries_le {n : ℕ} {δ p : ℝ}
     calc ∑ v : Fin n → Bool, s₁.outputProb (orQueryEnv p x) v *
           (noisyOrCont δ tor v).expectedTotalQueries (orQueryEnv p x)
       _ ≤ ∑ v : Fin n → Bool, s₁.outputProb (orQueryEnv p x) v * torMax :=
-          Finset.sum_le_sum fun v _ ↦ mul_le_mul_of_nonneg_left (hk_bound v).2
+          Finset.sum_le_sum fun v _ ↦ mul_le_mul_of_nonneg_left (hk_bound v).right
             (s₁.outputProb_nonneg (orQueryEnv p x) v)
       _ = (∑ v : Fin n → Bool, s₁.outputProb (orQueryEnv p x) v) * torMax :=
           (Finset.sum_mul _ _ _).symm
@@ -337,7 +339,8 @@ theorem noisyOrSeq_expectedTotalQueries_le (n : ℕ) {δ p : ℝ}
     (torMax := torMax) (by positivity) fun r ys _ hr_lt ↦ by
       refine ⟨tournamentOrSeq_ennrealExpectedTotalQueries_ne_top hδ0 hδ12 hp0 hp12 x r ys, ?_⟩
       refine (tournamentOrSeq_expectedTotalQueries_le hδ0 hδ12 hp0 hp12 x r ys).trans ?_
-      refine (tournamentOr_error_and_queries_bounds r hδ0 hδ12 hp0 hp12).2.2.2.2.trans ?_
+      obtain ⟨_, _, _, _, hq_bd⟩ := tournamentOr_error_and_queries_bounds r hδ0 hδ12 hp0 hp12
+      refine hq_bd.trans ?_
       dsimp only [torMax]
       gcongr
   simpa [noisyOrSeq_def, noisyOrExpectedQueriesBound_def, torMax] using hres
@@ -375,7 +378,8 @@ theorem noisyOrRepairedSeq_expectedTotalQueries_le (n : ℕ) {δ p : ℝ}
       refine ⟨tournamentOrSeq_ennrealExpectedTotalQueries_ne_top hδ2_pos hδ2_lt hp0 hp12 x r ys,
         ?_⟩
       refine (tournamentOrSeq_expectedTotalQueries_le hδ2_pos hδ2_lt hp0 hp12 x r ys).trans ?_
-      refine (tournamentOr_error_and_queries_bounds r hδ2_pos hδ2_lt hp0 hp12).2.2.2.2.trans ?_
+      obtain ⟨_, _, _, _, hq_bd⟩ := tournamentOr_error_and_queries_bounds r hδ2_pos hδ2_lt hp0 hp12
+      refine hq_bd.trans ?_
       dsimp only [torMax]
       have hlog2_nn : 0 ≤ Real.log (1 / (δ / 2)) :=
         (Real.log_pos ((one_lt_div hδ2_pos).mpr (by linarith))).le
@@ -416,9 +420,9 @@ private lemma noisyOrWith_errorProb_true_le {n : ℕ} {δ p : ℝ}
     stage1_coord_good_prob_sum hδ0 hδ12 hp0 hp12 x i₀ hi₀
   have hcont_good : ∀ v ∈ goodA,
       1 - e₂ ≤ (noisyOrCont δ tor v).outputProb (orQueryEnv p x) true := fun v hv ↦ by
-    have hvi : v i₀ = true := (Finset.mem_filter.mp hv).2
+    have hvi : v i₀ = true := (Finset.mem_filter.mp hv).right
     have hmem : i₀ ∈ activeIndices v := (mem_activeIndices_iff v i₀).mpr hvi
-    obtain ⟨j₀, hj₀⟩ := List.getElem_of_mem hmem
+    obtain ⟨j₀, hj₀_lt, hj₀_eq⟩ := List.getElem_of_mem hmem
     have hr_pos : 0 < (activeIndices v).length := by
       rw [List.length_pos_iff_exists_mem]; exact ⟨i₀, hmem⟩
     dsimp only [noisyOrCont]
@@ -426,11 +430,10 @@ private lemma noisyOrWith_errorProb_true_le {n : ℕ} {δ p : ℝ}
     · omega
     · simp only [SeqStrategy.outputProb_pure, ↓reduceIte]; linarith
     · refine htor (activeIndices v).length (fun j ↦ (activeIndices v)[j]) ⟨⟨j₀, ?_⟩, ?_⟩
-      · exact hj₀.1
-      · simpa [hj₀.2] using hi₀
-  have hcb := (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).1
-  have hcb1 : checkBitErrorProb δ p ≤ 1 :=
-    (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).2.1.trans (by linarith)
+      · exact hj₀_lt
+      · simpa [hj₀_eq] using hi₀
+  obtain ⟨hcb, hcb_le, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  have hcb1 : checkBitErrorProb δ p ≤ 1 := hcb_le.trans (by linarith)
   have h1e₂ : 0 ≤ 1 - e₂ := by linarith
   have h1cb : 0 ≤ 1 - checkBitErrorProb δ p := by linarith
   have hprod : 1 - (checkBitErrorProb δ p + e₂) ≤
@@ -454,7 +457,7 @@ private lemma noisyOrWith_errorProb_true_le {n : ℕ} {δ p : ℝ}
   rw [SeqStrategy.errorProb_def]
   linarith
 
-/-- **Lemma 3.3 Case 1 (`\label{lemma:sno_error}`, lines 416–420)** for `noisyOrRepairedSeq`:
+/-- **Lemma 3.3 Case 1 (lines 416–420)** for `noisyOrRepairedSeq`:
 for any `n : ℕ`, `δ ∈ (0, 1/2)`, `p ∈ (0, 1/2)`, and `x : Fin n → Bool` with
 `noisyOrFun x = true`,
 `(noisyOrRepairedSeq n δ p).errorProb (orQueryEnv p x) true ≤ checkBitErrorProb δ p + δ ≤ 2 * δ`.
@@ -464,7 +467,7 @@ theorem noisyOrRepairedSeq_errorProb_true_le {n : ℕ} {δ p : ℝ}
     {x : Fin n → Bool} (hx : noisyOrFun x = true) :
     (noisyOrRepairedSeq n δ p).errorProb (orQueryEnv p x) true ≤ checkBitErrorProb δ p + δ ∧
     (noisyOrRepairedSeq n δ p).errorProb (orQueryEnv p x) true ≤ 2 * δ := by
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨_, hcb_err, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   have hle : (noisyOrRepairedSeq n δ p).errorProb (orQueryEnv p x) true ≤
       checkBitErrorProb δ p + δ := by
     rw [noisyOrRepairedSeq_def]
@@ -473,12 +476,12 @@ theorem noisyOrRepairedSeq_errorProb_true_le {n : ℕ} {δ p : ℝ}
     have hδ2_pos : 0 < δ / 2 := by linarith
     have hδ2_lt : δ / 2 < 1 / 2 := by linarith
     have htor := tournamentOrSeq_errorProb_true_le hδ2_pos hδ2_lt hp0 hp12 ys hhas
-    have hbd := (tournamentOr_error_and_queries_bounds r hδ0 hδ12 hp0 hp12).2.1
+    obtain ⟨_, hbd, _⟩ := tournamentOr_error_and_queries_bounds r hδ0 hδ12 hp0 hp12
     rw [tournamentOrRescaledSeq_def]
     rw [SeqStrategy.errorProb_def] at htor
     rw [tournamentOrErrorBound_def] at hbd
     linarith
-  exact ⟨hle, by linarith [hcb.2.1]⟩
+  exact ⟨hle, by linarith⟩
 
 /-- Worst-case `OR(x) = 1` error bound `≤ 3δ` for literal unrescaled Algorithm 3 (`noisyOrSeq`).
 -/
@@ -486,17 +489,17 @@ theorem noisyOrSeq_errorProb_true_le {n : ℕ} {δ p : ℝ}
     (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2)
     {x : Fin n → Bool} (hx : noisyOrFun x = true) :
     (noisyOrSeq n δ p).errorProb (orQueryEnv p x) true ≤ 3 * δ := by
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨_, hcb_err, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   have hle : (noisyOrSeq n δ p).errorProb (orQueryEnv p x) true ≤
       checkBitErrorProb δ p + 2 * δ := by
     rw [noisyOrSeq_def]
     refine noisyOrWith_errorProb_true_le hδ0 hδ12 hp0 hp12 hx
       (tournamentOrSeq δ p) (e₂ := 2 * δ) (by linarith) (by linarith) fun r ys hhas ↦ ?_
     have htor := tournamentOrSeq_errorProb_true_le hδ0 hδ12 hp0 hp12 ys hhas
-    have hmax := (tournamentMax_error_and_queries_bounds r hδ0 hδ12 hp0 hp12).2.1
+    obtain ⟨_, hmax, _⟩ := tournamentMax_error_and_queries_bounds r hδ0 hδ12 hp0 hp12
     rw [SeqStrategy.errorProb_def] at htor
-    linarith [hcb.2.1]
-  linarith [hcb.2.1]
+    linarith
+  linarith
 
 private lemma noisyOrWith_errorProb_false_le {n : ℕ} {δ p : ℝ}
     (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2)
@@ -513,7 +516,7 @@ private lemma noisyOrWith_errorProb_false_le {n : ℕ} {δ p : ℝ}
   let s₁ := SeqStrategy.seqFinM n fun i ↦ checkBitSeq δ p i
   have hs₁_fin : s₁.ennrealExpectedTotalQueries (orQueryEnv p x) ≠ ⊤ :=
     (SeqStrategy.expectedTotalQueries_seqFinM_le n (fun i ↦ checkBitSeq δ p i) hν
-      fun i ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).1).1
+      fun i ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).left).left
   have hsum1 : ∑ v : Fin n → Bool, s₁.outputProb (orQueryEnv p x) v = 1 :=
     sum_outputProb_eq_one_fin s₁ hν hs₁_fin
   have herr_sum : (noisyOrWith n δ p tor).errorProb (orQueryEnv p x) false =
@@ -549,13 +552,12 @@ private lemma noisyOrWith_errorProb_false_le {n : ℕ} {δ p : ℝ}
     dsimp only [q_real]
     have hc := checkBitSeq_errorProb_eq hδ0 hδ12 hp0 hp12 x i
     have hsum := sum_bool_outputProb_eq_one_or (checkBitSeq δ p i) hν
-      (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).1
+      (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).left
     rw [hallZero i, SeqStrategy.errorProb_def] at hc
     linarith
-  have hq_le : ∀ i : Fin n, q_real i ≤ δ := fun i ↦ by
-    rw [hq_val i]; exact (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).2.1
-  have hq_nn : ∀ i : Fin n, 0 ≤ q_real i := fun i ↦ by
-    rw [hq_val i]; exact (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).1
+  obtain ⟨hcb_nn, hcb_err, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  have hq_le : ∀ i : Fin n, q_real i ≤ δ := fun i ↦ by rw [hq_val i]; exact hcb_err
+  have hq_nn : ∀ i : Fin n, 0 ≤ q_real i := fun i ↦ by rw [hq_val i]; exact hcb_nn
   have hind_mono : Monotone
       (fun v : Fin n → Bool ↦
         if noisyOrStage1Cutoff n δ ≤ (boolCountTrue v : ℝ) then (1 : ℝ) else 0) := by
@@ -614,7 +616,7 @@ private lemma noisyOrWith_errorProb_false_le {n : ℕ} {δ p : ℝ}
     _ ≤ Bin(n, δ_ui).real {k : ℕ | noisyOrStage1Cutoff n δ ≤ (k : ℝ)} + e₂ := by
         linarith
 
-/-- **Lemma 3.3 Case 2 (`\label{lemma:sno_error}`, lines 422–427)** for literal `noisyOrSeq`:
+/-- **Lemma 3.3 Case 2 (lines 422–427)** for literal `noisyOrSeq`:
 on any all-zero input `x` (`noisyOrFun x = false`), `(noisyOrSeq n δ p).errorProb (orQueryEnv p x)
 false ≤ noisyOrZeroErrorBound n δ_ui p_ui`. -/
 theorem noisyOrSeq_errorProb_false_le (n : ℕ) (δ p : unitInterval)
@@ -624,15 +626,15 @@ theorem noisyOrSeq_errorProb_false_le (n : ℕ) (δ p : unitInterval)
     (noisyOrSeq n (δ : ℝ) (p : ℝ)).errorProb (orQueryEnv (p : ℝ) x) false ≤
       noisyOrZeroErrorBound n δ p := by
   have hallZero := noisyOrFun_eq_false_iff.mp hx
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨hcb_nn, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   rw [noisyOrSeq_def]
   refine (noisyOrWith_errorProb_false_le hδ0 hδ12 hp0 hp12 hx (tournamentOrSeq (δ : ℝ) (p : ℝ))
-    hcb.1 fun r ys hr ↦ ?_).trans_eq ?_
+    hcb_nn fun r ys hr ↦ ?_).trans_eq ?_
   · rw [tournamentOrSeq_errorProb_false hδ0 hδ12 hp0 hp12 ys (fun m ↦ hallZero (ys m))]
     split_ifs <;> linarith
   · rw [noisyOrZeroErrorBound_def]
 
-/-- **Lemma 3.3 Case 2 (`\label{lemma:sno_error}`, lines 422–427)** for `noisyOrRepairedSeq`:
+/-- **Lemma 3.3 Case 2 (lines 422–427)** for `noisyOrRepairedSeq`:
 on any all-zero input `x` (`noisyOrFun x = false`), `(noisyOrRepairedSeq n δ p).errorProb
 (orQueryEnv p x) false ≤ noisyOrZeroErrorBound n δ_ui p_ui`. -/
 theorem noisyOrRepairedSeq_errorProb_false_le (n : ℕ) (δ p : unitInterval)
@@ -642,16 +644,16 @@ theorem noisyOrRepairedSeq_errorProb_false_le (n : ℕ) (δ p : unitInterval)
     (noisyOrRepairedSeq n (δ : ℝ) (p : ℝ)).errorProb (orQueryEnv (p : ℝ) x) false ≤
       noisyOrZeroErrorBound n δ p := by
   have hallZero := noisyOrFun_eq_false_iff.mp hx
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨hcb_nn, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   rw [noisyOrRepairedSeq_def]
   refine (noisyOrWith_errorProb_false_le hδ0 hδ12 hp0 hp12 hx
-    (tournamentOrRescaledSeq (δ : ℝ) (p : ℝ)) hcb.1
+    (tournamentOrRescaledSeq (δ : ℝ) (p : ℝ)) hcb_nn
     fun r ys hr ↦ ?_).trans_eq ?_
   · rw [tournamentOrRescaledSeq_def,
       tournamentOrSeq_errorProb_false (by linarith) (by linarith) hp0 hp12 ys
         (fun m ↦ hallZero (ys m))]
     split_ifs
-    · exact hcb.1
+    · exact hcb_nn
     · exact checkBitErrorProb_half_le hδ0 hδ12 hp0 hp12
   · rw [noisyOrZeroErrorBound_def]
 
@@ -679,19 +681,19 @@ theorem noisyOr_stage1_tail_eventually_le {δ : ℕ → ℝ}
   let δ_ui : unitInterval := ⟨δ n, (hδ0 n).le, (hδ12 n).le.trans (by norm_num)⟩
   have hδ1 : δ n < 1 := (hδ12 n).trans (by norm_num)
   by_cases hnδ : 1 ≤ (n : ℝ) * δ n
-  · have h1 := noisyOr_allZero_tail_regime1 n δ_ui (hδ0 n) hδ_exp
-    have h2 := (noisyOr_regime1_exp_neg_kl_le_delta (hδ0 n) hδ1 hnδ hloglogδ).2
-    exact (h1.1.trans h1.2).trans h2
+  · obtain ⟨h1a, h1b⟩ := noisyOr_allZero_tail_regime1 n δ_ui (hδ0 n) hδ_exp
+    have h2 := (noisyOr_regime1_exp_neg_kl_le_delta (hδ0 n) hδ1 hnδ hloglogδ).right
+    exact (h1a.trans h1b).trans h2
   · push Not at hnδ
     have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
     have hδ_le_inv : δ n ≤ 1 / (n : ℝ) := (le_div_iff₀ hn_pos).mpr (by linarith)
     have hδ_le_log : δ n ≤ Real.log (n : ℝ) / (n : ℝ) :=
       hδ_le_inv.trans (div_le_div_of_nonneg_right hlogn1 hn_pos.le)
-    have h1 := noisyOr_allZero_tail_regime2 (by omega : 1 ≤ n) δ_ui (hδ0 n) hδ1 hδ_le_log
-    have h2 := (noisyOr_regime2_exp_neg_kl_le_delta hn3 (hδ0 n) hδ_le_inv hloglogn).2
-    exact (h1.1.trans h1.2).trans h2
+    obtain ⟨h1a, h1b⟩ := noisyOr_allZero_tail_regime2 (by omega : 1 ≤ n) δ_ui (hδ0 n) hδ1 hδ_le_log
+    have h2 := (noisyOr_regime2_exp_neg_kl_le_delta hn3 (hδ0 n) hδ_le_inv hloglogn).right
+    exact (h1a.trans h1b).trans h2
 
-/-- **Lemma 3.3 (`\label{lemma:sno_error}`) in the Vanishing-$\delta$ Regime**: for any
+/-- **Lemma 3.3 in the Vanishing-$\delta$ Regime**: for any
 $p \in (0, 1/2)$ and $\delta_n \in (0, 1/2)$ with $\delta_n \to 0^+$, `noisyOrRepairedSeq`
 eventually achieves worst-case error probability at most $2\delta_n$ on every bit sequence
 $\mathbf{x} \in \{0, 1\}^n$. -/
@@ -705,12 +707,12 @@ theorem noisyOrRepairedSeq_errorProb_le_eventually {p : ℝ} (hp0 : 0 < p) (hp12
   let δ_ui : unitInterval := ⟨δ n, (hδ0 n).le, (hδ12 n).le.trans (by norm_num)⟩
   by_cases hor : noisyOrFun x = true
   · rw [hor]
-    exact (noisyOrRepairedSeq_errorProb_true_le (hδ0 n) (hδ12 n) hp0 hp12 hor).2
+    exact (noisyOrRepairedSeq_errorProb_true_le (hδ0 n) (hδ12 n) hp0 hp12 hor).right
   · have hfx : noisyOrFun x = false := Bool.eq_false_iff.mpr hor
     rw [hfx]
     have h1 := noisyOrRepairedSeq_errorProb_false_le n δ_ui p_ui (hδ0 n) (hδ12 n) hp0 hp12 hfx
     have h2 := (noisyOrZeroErrorBound_le_two_mul_delta n δ_ui p_ui (hδ0 n) (hδ12 n)
-      hp0 hp12 htail).2
+      hp0 hp12 htail).right
     exact h1.trans h2
 
 /-! ### Fixed-`δ < 1/2` Counterexample to Literal Lemma 3.3 -/
@@ -727,7 +729,7 @@ private lemma prodBernoulli_mean_var_countTrue (q : ℝ) :
     obtain ⟨ih_mean, ih_var⟩ := prodBernoulli_mean_var_countTrue q n
     let e : (Fin (n + 1) → Bool) ≃ Bool × (Fin n → Bool) :=
       { toFun := fun y ↦ (y 0, Fin.tail y)
-        invFun := fun p ↦ Fin.cons p.1 p.2
+        invFun := fun p ↦ Fin.cons p.fst p.snd
         left_inv := fun y ↦ Fin.cons_self_tail y
         right_inv := fun ⟨_, _⟩ ↦ by ext <;> simp }
     have hcntT : ∀ (y' : Fin n → Bool),
@@ -756,7 +758,7 @@ private lemma prodBernoulli_mean_var_countTrue (q : ℝ) :
       sum_prodBernoulliWeight_eq_one _
     have hsum_d :
         (∑ y' : Fin n → Bool,
-          prodBernoulliWeight (fun _ : Fin n ↦ q) y' * ((boolCountTrue y' : ℝ) - (n : ℝ) * q)) =
+          prodBernoulliWeight (fun _ ↦ q) y' * ((boolCountTrue y' : ℝ) - (n : ℝ) * q)) =
         0 := by
       simp_rw [mul_sub, Finset.sum_sub_distrib, ih_mean, ← Finset.sum_mul, hsum_w, one_mul,
         sub_self]
@@ -827,7 +829,7 @@ private lemma prodBernoulli_chebyshev_ge {n : ℕ} {q c : ℝ} (hq0 : 0 ≤ q) (
     1 - (n : ℝ) * q * (1 - q) / ((n : ℝ) * q - c) ^ 2 ≤
       ∑ y : Fin n → Bool,
         if c ≤ (boolCountTrue y : ℝ) then prodBernoulliWeight (fun _ ↦ q) y else 0 := by
-  have hvar := (prodBernoulli_mean_var_countTrue q n).2
+  have hvar := (prodBernoulli_mean_var_countTrue q n).right
   have hgap : 0 < (n : ℝ) * q - c := by linarith
   have hlow : (∑ y : Fin n → Bool,
       if (boolCountTrue y : ℝ) < c then
@@ -874,7 +876,7 @@ private lemma noisyOrWith_errorProb_false_ge_tail {n : ℕ} {δ p : ℝ}
   let s₁ := SeqStrategy.seqFinM n fun i ↦ checkBitSeq δ p i
   have hs₁_fin : s₁.ennrealExpectedTotalQueries (orQueryEnv p x) ≠ ⊤ :=
     (SeqStrategy.expectedTotalQueries_seqFinM_le n (fun i ↦ checkBitSeq δ p i) hν
-      fun i ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).1).1
+      fun i ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).left).left
   have hsum1 := sum_outputProb_eq_one_fin s₁ hν hs₁_fin
   have herr_sum : (noisyOrWith n δ p tor).errorProb (orQueryEnv p x) false =
       ∑ v : Fin n → Bool, s₁.outputProb (orQueryEnv p x) v *
@@ -954,7 +956,7 @@ private lemma noisyOr_fixed_delta_counterexample_core :
         9 / 20 := fun i ↦ by
     have hc := checkBitSeq_errorProb_eq hδ0 hδ12 hp0 hp12 (orZeroVec 1000) i
     have hsum := sum_bool_outputProb_eq_one_or (checkBitSeq (9 / 20) (9 / 20) i) hν
-      (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 (orZeroVec 1000) i).1
+      (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 (orZeroVec 1000) i).left
     rw [orZeroVec_apply, SeqStrategy.errorProb_def, herr1] at hc
     linarith
   have hprob_eq :
@@ -997,7 +999,7 @@ private lemma noisyOr_fixed_delta_counterexample_core :
         (((1000 : ℕ) : ℝ) * (9 / 20) - 382.5) ^ 2 := by norm_num
   linarith [hcheb.trans hmono_sum]
 
-/-- **Explicit Fixed-`δ < 1/2` Counterexample to Literal Lemma 3.3 (`\label{lemma:sno_error}`)**:
+/-- **Explicit Fixed-`δ < 1/2` Counterexample to Literal Lemma 3.3**:
 at `n = 1000`, `δ = 9 / 20 < 1/2`, `p = 9 / 20 < 1/2`, and `x = orZeroVec 1000` (`OR(x) = false`),
 because `δ log(1/δ) < δ` when `δ > 1/e`, the Stage 1 Line 8 threshold falls strictly below the
 mean `n δ`, so literal `noisyOrSeq` errors with probability `> 2δ = 9/10`. -/
@@ -1034,7 +1036,7 @@ theorem noisyOrRepairedSeq_fixed_delta_counterexample :
     (orZeroVec 1000) (tournamentOrRescaledSeq (9 / 20) (9 / 20))
   exact ⟨hδ0, hδ12, hp0, hp12, hor, by rw [hor, noisyOrRepairedSeq_def]; exact htail.trans_le hge⟩
 
-/-- **Theorem 2.2 Joint Summary (`\label{thm:or-upper}`, Section 2.3 lines 244–250 &
+/-- **Theorem 2.2 Joint Summary (Section 2.3 lines 244–250 &
 Section 3.2)**:
 for any $p \in (0, 1/2)$ and vanishing error parameter sequence $\delta_n \in (0, 1/2)$ with
 $\delta_n \to 0^+$, running `noisyOrRescaledSeq n (δ n) p` (Algorithm 3 with tolerance
@@ -1067,13 +1069,13 @@ theorem thm_or_upper_summary {p : ℝ} (hp0 : 0 < p) (hp12 : p < 1 / 2)
     simpa using hδ_tendsto.div_const (2 : ℝ)
   refine ⟨fun n x hx ↦ ?_, ?_, fun n x ↦ ?_, ?_⟩
   · rw [hx, noisyOrRescaledSeq_def]
-    have h := (noisyOrRepairedSeq_errorProb_true_le (hδ2_pos n) (hδ2_lt n) hp0 hp12 hx).2
+    have h := (noisyOrRepairedSeq_errorProb_true_le (hδ2_pos n) (hδ2_lt n) hp0 hp12 hx).right
     linarith
   · filter_upwards [noisyOrRepairedSeq_errorProb_le_eventually hp0 hp12 hδ2_pos hδ2_lt
       hδ2_tendsto] with n hn x
     rw [noisyOrRescaledSeq_def]
     linarith [hn x]
-  · exact (noisyOrRescaledSeq_expectedTotalQueries_le n (hδ_pos n) (hδ_lt n) hp0 hp12 x).2
+  · exact (noisyOrRescaledSeq_expectedTotalQueries_le n (hδ_pos n) (hδ_lt n) hp0 hp12 x).right
   · have hmain := noisyOrRepaired_upper_bound_asymptotic_ratio hp0 hp12 hδ2_pos hδ2_lt hδ2_tendsto
     have hlog_top := tendsto_log_one_div_atTop_or hδ_pos hδ_tendsto
     have hlog_inv_zero : Tendsto (fun n : ℕ ↦ (Real.log (1 / δ n))⁻¹) atTop (nhds 0) :=
@@ -1105,7 +1107,7 @@ theorem thm_or_upper_summary {p : ℝ} (hp0 : 0 < p) (hp12 : p < 1 / 2)
     rw [hlog_eq] at hlog2_ne ⊢
     field_simp [hn_ne, hkl_ne, hlog_ne, hlog2_ne]
 
-/-- **Theorem 2.2 Joint Summary on `RandSeqPolicy` (`\label{thm:or-upper}`, Section 2.3
+/-- **Theorem 2.2 Joint Summary on `RandSeqPolicy` (Section 2.3
 lines 244–250 & Section 3.2)**:
 exact analogue of `thm_or_upper_summary` packaged on the canonical
 `RandSeqPolicy Unit (Fin n) Bool` policy `noisyOrRescaledPolicy n (δ n) p`, sharing the same
@@ -1133,9 +1135,9 @@ theorem thm_or_upper_policy_summary {p : ℝ} (hp0 : 0 < p) (hp12 : p < 1 / 2)
     RandSeqPolicy.deterministic_ennrealExpectedTotalQueries,
     RandSeqPolicy.deterministic_expectedTotalQueries]
   refine ⟨h1, h2, fun n x ↦ ?_, h3, h4⟩
-  exact (noisyOrRescaledSeq_expectedTotalQueries_le n (hδ_pos n) (hδ_lt n) hp0 hp12 x).1
+  exact (noisyOrRescaledSeq_expectedTotalQueries_le n (hδ_pos n) (hδ_lt n) hp0 hp12 x).left
 
-/-- **Uniform $(1 + \varepsilon)$ Theorem 2.2 Corollary (`\label{thm:or-upper}`, Section 2.3
+/-- **Uniform $(1 + \varepsilon)$ Theorem 2.2 Corollary (Section 2.3
 lines 244–250)**: for any $p \in (0, 1/2)$, any eventually positive sequence
 $\delta : \mathbb{N} \to \mathbb{R}$ with $\delta_n \to 0^+$, and any $\varepsilon > 0$,
 eventually as $n \to \infty$, `noisyOrRescaledPolicy n (δ n) p` simultaneously achieves worst-case
@@ -1155,12 +1157,12 @@ theorem thm_or_upper_policy_uniform {p : ℝ} (hp0 : 0 < p) (hp12 : p < 1 / 2)
   have hδ'_pos : ∀ n, 0 < δ' n := fun n ↦ by
     dsimp only [δ']
     split_ifs with h
-    · exact h.1
+    · exact h.left
     · positivity
   have hδ'_lt : ∀ n, δ' n < 1 / 2 := fun n ↦ by
     dsimp only [δ']
     split_ifs with h
-    · exact h.2
+    · exact h.right
     · rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
       linarith [show (0 : ℝ) ≤ (n : ℝ) by positivity]
   have hδ_lt : ∀ᶠ n in atTop, δ n < 1 / 2 :=
@@ -1212,8 +1214,9 @@ private lemma noisyOr_expectedTotalQueries_pos_of_errorProb_le {Ω : Type*} [Mea
     have hν₁ : ∀ q : Fin n, orQueryEnv p (orZeroVec n) q ∈ Set.Ioo 0 1 := fun q ↦ by
       rw [orQueryEnv_def]; exact bscBitParam_mem_Ioo hp0 hp1 _
     have hν₀_icc : ∀ q : Fin n, orQueryEnv p x q ∈ Set.Icc 0 1 :=
-      fun q ↦ ⟨(hν₀ q).1.le, (hν₀ q).2.le⟩
-    have hbh := pol.leCam_bretagnolle_huber_errorProb hν₀ hν₁ (by decide : true ≠ false) hfin
+      fun q ↦ ⟨(hν₀ q).left.le, (hν₀ q).right.le⟩
+    obtain ⟨hbh1, hbh2⟩ :=
+      pol.leCam_bretagnolle_huber_errorProb hν₀ hν₁ (by decide : true ≠ false) hfin
     have herr_x : pol.errorProb (orQueryEnv p x) true ≤ δ := by simpa [hor] using herr x
     have herr_0 : pol.errorProb (orQueryEnv p (orZeroVec n)) false ≤ δ := by
       simpa using herr (orZeroVec n)
@@ -1221,7 +1224,7 @@ private lemma noisyOr_expectedTotalQueries_pos_of_errorProb_le {Ω : Type*} [Mea
         (1 / 4) * Real.exp (-∑ q : Fin n, pol.expectedQueryCount (orQueryEnv p x) q *
           InformationTheory.binaryKLDiv (orQueryEnv p x q) (orQueryEnv p (orZeroVec n) q)) ≤
         δ :=
-      (hbh.1.trans hbh.2).trans (max_le herr_x herr_0)
+      (hbh1.trans hbh2).trans (max_le herr_x herr_0)
     have hexp_le :
         Real.exp (-∑ q : Fin n, pol.expectedQueryCount (orQueryEnv p x) q *
           InformationTheory.binaryKLDiv (orQueryEnv p x q) (orQueryEnv p (orZeroVec n) q)) ≤
@@ -1269,7 +1272,7 @@ private lemma noisyOrRescaledPolicy_errorProb_le_of_exp_neg_three {n : ℕ} {δ 
   have hδ2_lt : δ / 2 < 1 / 2 := by linarith
   by_cases hor : noisyOrFun x = true
   · rw [hor]
-    have h := (noisyOrRepairedSeq_errorProb_true_le hδ2_pos hδ2_lt hp0 hp12 hor).2
+    have h := (noisyOrRepairedSeq_errorProb_true_le hδ2_pos hδ2_lt hp0 hp12 hor).right
     linarith
   · have hfx : noisyOrFun x = false := Bool.eq_false_iff.mpr hor
     rw [hfx]
@@ -1279,27 +1282,33 @@ private lemma noisyOrRescaledPolicy_errorProb_le_of_exp_neg_three {n : ℕ} {δ 
       exact Real.exp_le_exp.mpr (by norm_num)
     let δ_ui : unitInterval := ⟨δ / 2, hδ2_pos.le, by linarith⟩
     let p_ui : unitInterval := ⟨p, hp0.le, by linarith⟩
-    have htail1 := noisyOr_allZero_tail_regime1 n δ_ui hδ2_pos hδ2_exp1
+    obtain ⟨htail1a, htail1b⟩ := noisyOr_allZero_tail_regime1 n δ_ui hδ2_pos hδ2_exp1
     have htail2 := noisyOr_regime1_exp_neg_kl_le_delta_of_exp_neg_three hδ2_pos hδ_exp hnδ
     have htail : Bin(n, δ_ui).real {k : ℕ | noisyOrStage1Cutoff n (δ / 2) ≤ (k : ℝ)} ≤ δ / 2 :=
-      (htail1.1.trans htail1.2).trans htail2
+      (htail1a.trans htail1b).trans htail2
     have herr := noisyOrRepairedSeq_errorProb_false_le n δ_ui p_ui hδ2_pos hδ2_lt hp0 hp12 hfx
     have hbd := (noisyOrZeroErrorBound_le_two_mul_delta n δ_ui p_ui hδ2_pos hδ2_lt hp0 hp12
-      htail).2
+      htail).right
     dsimp only [δ_ui, p_ui] at herr hbd
     linarith [herr.trans hbd]
 
-/-- **Concrete intended-domain witness for `noisyOrRescaledPolicy` at `n = 192`, `δ = 1 / 32`,
-`p = 1 / 4`**: unconditionally satisfies every parameter and Regime-1 tail hypothesis (`2 ≤ n`,
-`δ / 2 = 1 / 64 ≤ exp(-3)`, `n * (δ / 2) = 3`), achieving error probability at most `δ`, finite
-strictly positive expected queries bounded by `noisyOrRepairedExpectedQueriesBound n (δ / 2) p`
-for every `x : Fin n → Bool`, and explicit error, positive-query, and Theorem 2.1 lower-bound
-guarantees on the nontrivial instances `orZeroVec n` and `orUnitVec (0 : Fin n)`. -/
+/-- **Concrete intended-domain witness for `noisyOrRescaledSeq` on a uniform `Fin 2` `RandSeqPolicy`
+at `n = 192`, `δ = 1 / 32`, `p = 1 / 4`**: unconditionally satisfies every parameter and
+Regime-1 tail hypothesis (`2 ≤ n`, `δ / 2 = 1 / 64 ≤ exp(-3)`, `n * (δ / 2) = 3`), achieving error
+probability at most `δ`, finite strictly positive expected queries bounded by
+`noisyOrRepairedExpectedQueriesBound n (δ / 2) p` for every `x : Fin n → Bool`, and explicit error,
+positive-query, and Theorem 2.1 lower-bound guarantees on `orZeroVec n` and
+`orUnitVec (0 : Fin n)`. -/
 theorem exists_noisyOrAlgo_intended_domain_witness :
     let n : ℕ := 192
     let δ : ℝ := 1 / 32
     let p : ℝ := 1 / 4
-    let pol := noisyOrRescaledPolicy n δ p
+    let pol : RandSeqPolicy (Fin 2) (Fin n) Bool :=
+      { μ := (PMF.ofFintype (fun _ : Fin 2 ↦ (2⁻¹ : ℝ≥0∞))
+          (by simp [ENNReal.mul_inv_cancel])).toMeasure
+        isProb := PMF.toMeasure.isProbabilityMeasure _
+        strategy := fun _ ↦ noisyOrRescaledSeq n δ p
+        measurable_step := fun _ _ ↦ MeasurableSet.of_discrete }
     2 ≤ n ∧ 0 < δ ∧ δ < 1 / 2 ∧ 0 < p ∧ p < 1 / 2 ∧
       δ / 2 ≤ Real.exp (-3) ∧ 3 ≤ (n : ℝ) * (δ / 2) ∧
       noisyOrFun (orZeroVec n) = false ∧ noisyOrFun (orUnitVec (0 : Fin n)) = true ∧
@@ -1320,6 +1329,28 @@ theorem exists_noisyOrAlgo_intended_domain_witness :
       (n : ℝ) * Real.log (1 / (4 * δ)) / bscKL p ≤
         pol.expectedTotalQueries (orQueryEnv p (orZeroVec n)) := by
   dsimp only
+  set pol : RandSeqPolicy (Fin 2) (Fin 192) Bool :=
+    { μ := (PMF.ofFintype (fun _ : Fin 2 ↦ (2⁻¹ : ℝ≥0∞))
+        (by simp [ENNReal.mul_inv_cancel])).toMeasure
+      isProb := PMF.toMeasure.isProbabilityMeasure _
+      strategy := fun _ ↦ noisyOrRescaledSeq 192 (1 / 32) (1 / 4)
+      measurable_step := fun _ _ ↦ MeasurableSet.of_discrete }
+  have henn (ν : Fin 192 → ℝ) : pol.ennrealExpectedTotalQueries ν =
+      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)).ennrealExpectedTotalQueries ν := by
+    rw [RandSeqPolicy.ennrealExpectedTotalQueries_def, noisyOrRescaledPolicy_def]
+    dsimp only [pol]
+    rw [lintegral_const, measure_univ, mul_one,
+      RandSeqPolicy.deterministic_ennrealExpectedTotalQueries]
+  have hqt_eq (ν : Fin 192 → ℝ) : pol.expectedTotalQueries ν =
+      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)).expectedTotalQueries ν := by
+    rw [RandSeqPolicy.expectedTotalQueries_def, henn, RandSeqPolicy.expectedTotalQueries_def]
+  have herr_eq (ν : Fin 192 → ℝ) (a : Bool) : pol.errorProb ν a =
+      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)).errorProb ν a := by
+    rw [RandSeqPolicy.errorProb_def, RandSeqPolicy.outputProb_def,
+      RandSeqPolicy.ennrealOutputProb_def, noisyOrRescaledPolicy_def]
+    dsimp only [pol]
+    rw [lintegral_const, measure_univ, mul_one, ← RandSeqPolicy.deterministic_ennrealOutputProb,
+      ← RandSeqPolicy.outputProb_def, ← RandSeqPolicy.errorProb_def]
   have hδ0 : (0 : ℝ) < 1 / 32 := by norm_num
   have hδ12 : (1 / 32 : ℝ) < 1 / 2 := by norm_num
   have hδ14 : (1 / 32 : ℝ) < 1 / 4 := by norm_num
@@ -1337,42 +1368,34 @@ theorem exists_noisyOrAlgo_intended_domain_witness :
     linarith
   have hnδ : (3 : ℝ) ≤ (192 : ℝ) * ((1 / 32 : ℝ) / 2) := by norm_num
   have herr_all : ∀ x : Fin 192 → Bool,
-      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)).errorProb
-        (orQueryEnv (1 / 4) x) (noisyOrFun x) ≤ 1 / 32 :=
-    fun x ↦ noisyOrRescaledPolicy_errorProb_le_of_exp_neg_three hδ0 hδ12 hp0 hp12 hδ_exp hnδ x
+      pol.errorProb (orQueryEnv (1 / 4) x) (noisyOrFun x) ≤ 1 / 32 := fun x ↦ by
+    rw [herr_eq]
+    exact noisyOrRescaledPolicy_errorProb_le_of_exp_neg_three hδ0 hδ12 hp0 hp12 hδ_exp hnδ x
   have hq_all : ∀ x : Fin 192 → Bool,
-      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)).ennrealExpectedTotalQueries
-          (orQueryEnv (1 / 4) x) ≠ ⊤ ∧
-      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)).expectedTotalQueries
-          (orQueryEnv (1 / 4) x) ≤
+      pol.ennrealExpectedTotalQueries (orQueryEnv (1 / 4) x) ≠ ⊤ ∧
+      pol.expectedTotalQueries (orQueryEnv (1 / 4) x) ≤
         noisyOrRepairedExpectedQueriesBound 192 ((1 / 32) / 2) (1 / 4) := fun x ↦ by
+    rw [henn, hqt_eq]
     have hq := noisyOrRescaledSeq_expectedTotalQueries_le 192 hδ0 hδ12 hp0 hp12 x
     simpa [noisyOrRescaledPolicy_def] using hq
   have hall : ∀ x : Fin 192 → Bool,
-      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)).errorProb
-          (orQueryEnv (1 / 4) x) (noisyOrFun x) ≤ 1 / 32 ∧
-      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)).ennrealExpectedTotalQueries
-          (orQueryEnv (1 / 4) x) ≠ ⊤ ∧
-      0 < (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)).expectedTotalQueries
-          (orQueryEnv (1 / 4) x) ∧
-      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)).expectedTotalQueries
-          (orQueryEnv (1 / 4) x) ≤
-        noisyOrRepairedExpectedQueriesBound 192 ((1 / 32) / 2) (1 / 4) := fun x ↦
-    ⟨herr_all x, (hq_all x).1,
-      noisyOr_expectedTotalQueries_pos_of_errorProb_le
-        (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)) hp0 hp12 hδ0 hδ14 herr_all x (hq_all x).1,
-      (hq_all x).2⟩
-  have h0 := hall (orZeroVec 192)
-  have h1 := hall (orUnitVec (0 : Fin 192))
+      pol.errorProb (orQueryEnv (1 / 4) x) (noisyOrFun x) ≤ 1 / 32 ∧
+      pol.ennrealExpectedTotalQueries (orQueryEnv (1 / 4) x) ≠ ⊤ ∧
+      0 < pol.expectedTotalQueries (orQueryEnv (1 / 4) x) ∧
+      pol.expectedTotalQueries (orQueryEnv (1 / 4) x) ≤
+        noisyOrRepairedExpectedQueriesBound 192 ((1 / 32) / 2) (1 / 4) := fun x ↦ by
+    obtain ⟨hqx1, hqx2⟩ := hq_all x
+    exact ⟨herr_all x, hqx1,
+      noisyOr_expectedTotalQueries_pos_of_errorProb_le pol hp0 hp12 hδ0 hδ14 herr_all x hqx1,
+      hqx2⟩
+  obtain ⟨h0_err, h0_fin, h0_pos, h0_le⟩ := hall (orZeroVec 192)
+  obtain ⟨h1_err, _, h1_pos, h1_le⟩ := hall (orUnitVec (0 : Fin 192))
   have hlow : (192 : ℝ) * Real.log (1 / (4 * (1 / 32))) / bscKL (1 / 4) ≤
-      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4)).expectedTotalQueries
-        (orQueryEnv (1 / 4) (orZeroVec 192)) :=
-    noisyOr_query_complexity_lower_bound_seq (noisyOrRescaledPolicy 192 (1 / 32) (1 / 4))
-      hp0 hp12 hδ0 herr_all h0.2.1 le_rfl
+      pol.expectedTotalQueries (orQueryEnv (1 / 4) (orZeroVec 192)) :=
+    noisyOr_query_complexity_lower_bound_seq pol hp0 hp12 hδ0 herr_all h0_fin le_rfl
   refine ⟨by decide, hδ0, hδ12, hp0, hp12, hδ_exp, hnδ, noisyOrFun_orZeroVec 192,
-    noisyOrFun_orUnitVec (0 : Fin 192), hall, ?_, h0.2.2.1, h0.2.2.2, ?_, h1.2.2.1, h1.2.2.2,
-    hlow⟩
-  · simpa [noisyOrFun_orZeroVec] using h0.1
-  · simpa [noisyOrFun_orUnitVec] using h1.1
+    noisyOrFun_orUnitVec (0 : Fin 192), hall, ?_, h0_pos, h0_le, ?_, h1_pos, h1_le, hlow⟩
+  · simpa [noisyOrFun_orZeroVec] using h0_err
+  · simpa [noisyOrFun_orUnitVec] using h1_err
 
 end Papers.arxiv_2309_03986

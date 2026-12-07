@@ -1,5 +1,7 @@
 # Network-Assisted Full-Duplex Cell-Free Massive MIMO: Spectral and Energy Efficiencies (`arXiv:2304.07161v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 > **Important Notice — Refuted Strong-Duality & Exact-Penalty Claims in Propositions 1–2**:
 > In `arXiv:2304.07161v1`, the unregularized strong penalty duality and finite-`λ` exact-penalty
 > optimality claims of **Proposition 1** (Section III-B, `ArXiv.tex:1050–1063`, strong-duality
@@ -12,7 +14,7 @@
 > on compactified domains with asymptotic `λ → ∞` convergence in
 > `Papers.arxiv_2304_07161.proposition1_compact_strong_duality` and
 > `Papers.arxiv_2304_07161.proposition2_compact_strong_duality`; see
-> [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes).
+> [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
@@ -36,15 +38,6 @@ witnesses from `arXiv:2304.07161v1` (`ArXiv.tex`).
 All declarations in `Papers/arxiv_2304_07161/` reside strictly inside `namespace Papers.arxiv_2304_07161`
 with zero `sorry`s and only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-## Refuted Key Results
-
-The following printed claims in `arXiv:2304.07161v1` are refuted by explicit standard-axiom
-counterexamples under all standing assumptions:
-
-1. **Proposition 1 (Section III-B, `ArXiv.tex:1050–1063`; strong-duality identity in Eq. (51), `arXiv:2304.07161v1`)**: The unregularized strong duality claim in Eq. (51) is disproved by `Papers.arxiv_2304_07161.exists_strong_duality_gap_se_unregularized` (taking `b_0 = ε → 0^+`, `a_0 = 1 - ε → 1` with unbounded uplink auxiliaries keeps `\widetilde{S}_{ul,0}` positive and constant while capturing full DL rate), and the finite-`λ` exact-penalty optimality claim of Proposition 1 is disproved even on the compactified domain `\mathcal{F}_{\delta, R}` by `Papers.arxiv_2304_07161.exists_finite_lambda_gap_se_compact` (quadratic penalty `C(ε) ≤ 2ε^2` is dominated by linear `Ω(ε)` UL surrogate gains). The compactified asymptotic repair (`λ → ∞`, `sup_{λ ≥ 0} inf = p^*`, minimizer existence, and `C(p_λ) → 0`) and lossless binary equivalence under `∀ l, 0 < sUL l` are proved in `Papers.arxiv_2304_07161.proposition1_compact_strong_duality` and `Papers.arxiv_2304_07161.optimalValue_seBinaryCompact_eq`. No formal theorem assumes the refuted unregularized or finite-`λ` claim, and all downstream Algorithm 1 SCA descent, convergence, and Fritz-John stationarity results in `SpectralEfficiencySCA.lean` are proved unconditionally on the penalty relaxation and compactified asymptotic duality (zero dependent results depend on finite-`λ` exactness).
-
-2. **Proposition 2 (Section IV-B, `ArXiv.tex:1430–1444`; strong-duality identity in Eq. (80), `arXiv:2304.07161v1`)**: The unregularized strong duality claim in Eq. (80) is disproved by `Papers.arxiv_2304_07161.exists_strong_duality_gap_ee_unregularized` (even with strictly positive circuit power floor `0 < effectiveCircuitPowerFloor d cp`), and the finite-`λ` exact-penalty optimality claim of Proposition 2 is disproved even on the compactified domain `\mathcal{H}_{\delta, R, \delta_P, R_P}` by `Papers.arxiv_2304_07161.exists_finite_lambda_gap_ee_compact` (quadratic penalty `C(ε) ≤ 2ε^2` vs. linear `-t(ε)` gain). The compactified asymptotic repair and lossless binary equivalence under `∀ l, 0 < sUL l` and `0 < effectiveCircuitPowerFloor d cp` are proved in `Papers.arxiv_2304_07161.proposition2_compact_strong_duality` and `Papers.arxiv_2304_07161.optimalValue_eeBinaryCompact_eq`. No formal theorem assumes the refuted unregularized or finite-`λ` claim, and all downstream Algorithm 2 SCA descent, convergence, and Fritz-John stationarity results in `EnergyEfficiencySCA.lean` are proved unconditionally on the penalty relaxation and compactified asymptotic duality (zero dependent results depend on finite-`λ` exactness).
-
 ## Formalization Notes
 
 During formalization of `arXiv:2304.07161v1` (`ArXiv.tex`), all
@@ -55,28 +48,40 @@ explicit standard-axiom Lean counterexamples and repaired formulations:
    Proposition 1 asserts strong duality (Eq. (51)) on `\widetilde{\mathcal{F}}` (`IsFeasibleSERelax`)
    and exact finite-`\lambda^*` equivalence. Without bounding the uplink surrogate denominator
    `\Phi_\ell` away from `0` and bounding the auxiliary variables, setting `b_0 = \varepsilon \to 0^+`
-   and `a_0 = 1 - \varepsilon \to 1` yields a strict duality gap
+   and `a_0 = 1 - \varepsilon \to 1` with unbounded uplink auxiliaries keeps `\widetilde{S}_{ul,0}`
+   positive and constant while capturing full DL rate, yielding a strict duality gap
    (`Papers.arxiv_2304_07161.exists_strong_duality_gap_se_unregularized`). Even on the
-   compactified domain `IsFeasibleSERelaxCompact` (`0 < \delta`, `0 \le R`), the quadratic penalty
-   growth `C(\varepsilon) \le 2\varepsilon^2` is dominated by linear `\Omega(\varepsilon)` UL
-   surrogate gains (`Papers.arxiv_2304_07161.exists_finite_lambda_gap_se_compact`), ruling out
-   finite-`\lambda` exactness for every `\lambda \ge 0`. On `IsFeasibleSERelaxCompact`,
+   compactified domain `\mathcal{F}_{\delta, R}` (`IsFeasibleSERelaxCompact`, `0 < \delta`, `0 \le R`),
+   the quadratic penalty growth `C(\varepsilon) \le 2\varepsilon^2` is dominated by linear
+   `\Omega(\varepsilon)` UL surrogate gains
+   (`Papers.arxiv_2304_07161.exists_finite_lambda_gap_se_compact`), ruling out finite-`\lambda`
+   exactness for every `\lambda \ge 0`. On `IsFeasibleSERelaxCompact`,
    `Papers.arxiv_2304_07161.proposition1_compact_strong_duality` establishes asymptotic zero
-   violation, asymptotic strong duality as `\lambda \to \infty`, `\sup_{\lambda \ge 0} \inf = p^*`,
-   and existence of minimizers, while `Papers.arxiv_2304_07161.optimalValue_seBinaryCompact_eq`
-   establishes lossless binary equivalence whenever `∀ l, 0 < sUL l`.
+   violation (`C(p_\lambda) \to 0`), asymptotic strong duality as `\lambda \to \infty`,
+   `\sup_{\lambda \ge 0} \inf = p^*`, and existence of minimizers, while
+   `Papers.arxiv_2304_07161.optimalValue_seBinaryCompact_eq` establishes lossless binary
+   equivalence whenever `∀ l, 0 < sUL l`. No formal theorem assumes the unregularized or
+   finite-`\lambda` claim, and all downstream Algorithm 1 SCA descent, convergence, and Fritz-John
+   stationarity results in `SpectralEfficiencySCA.lean` are proved unconditionally on the penalty
+   relaxation and compactified asymptotic duality (zero dependent results depend on finite-`\lambda`
+   exactness).
 
 2. **Proposition 2 (Section IV-B, `ArXiv.tex:1430–1444`; strong-duality identity in Eq. (80))**:
    Proposition 2 asserts the analogous unregularized strong duality (Eq. (80)) and finite-`\lambda^*`
    claims for the energy-efficiency Lagrangian on `\widetilde{\mathcal{H}}` (`IsFeasibleEERelax`).
-   The same degeneracy and quadratic penalty scaling persist even when
-   `0 < effectiveCircuitPowerFloor d cp`, disproved by
+   The same degeneracy and quadratic penalty scaling (`C(\varepsilon) \le 2\varepsilon^2` vs. linear
+   `-t(\varepsilon)` gain) persist even when `0 < effectiveCircuitPowerFloor d cp` and on the
+   compactified domain `\mathcal{H}_{\delta, R, \delta_P, R_P}`, disproved by
    `Papers.arxiv_2304_07161.exists_strong_duality_gap_ee_unregularized` and
    `Papers.arxiv_2304_07161.exists_finite_lambda_gap_ee_compact`. The sharp compact-domain
    repair and lossless binary equivalence under `∀ l, 0 < sUL l` and
    `0 < effectiveCircuitPowerFloor d cp` are proved in
    `Papers.arxiv_2304_07161.proposition2_compact_strong_duality` and
-   `Papers.arxiv_2304_07161.optimalValue_eeBinaryCompact_eq`.
+   `Papers.arxiv_2304_07161.optimalValue_eeBinaryCompact_eq`. No formal theorem assumes the
+   unregularized or finite-`\lambda` claim, and all downstream Algorithm 2 SCA descent, convergence,
+   and Fritz-John stationarity results in `EnergyEfficiencySCA.lean` are proved unconditionally on
+   the penalty relaxation and compactified asymptotic duality (zero dependent results depend on
+   finite-`\lambda` exactness).
 
 3. **Backhaul rate mode assignment swap (Section II-C: backhaul rate `R_m^{NAFD}(x)` at `ArXiv.tex:821–825` vs. total rate-dependent backhaul power `P_{bh}^{NAFD}` at `ArXiv.tex:854–858`)**:
    The backhaul-rate equation at `ArXiv.tex:821–825` defines

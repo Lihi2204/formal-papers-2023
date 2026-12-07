@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -67,7 +67,7 @@ Source files in `arXiv:2304.07278`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset PaperLib.Optimization.SimplexMixture
 open scoped BigOperators
@@ -88,7 +88,7 @@ noncomputable def logDesignObj [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ → 
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.logDesignObj`. -/
 lemma logDesignObj_def [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : Pol → ℝ) :
-    logDesignObj ε dHat μ = ∑ i : ℐ, Real.log (ε + ∑ π : Pol, μ π * dHat π i) :=
+    logDesignObj ε dHat μ = ∑ i : ℐ, Real.log (ε + ∑ π : Pol, μ π * dHat π i) := by
   rfl
 
 /-- First variation `δf(μ)(π) = ∑ i : ℐ, dHat π i / (ε + ∑ π' : Pol, μ π' * dHat π' i)` of the
@@ -100,14 +100,14 @@ noncomputable def logDesignFirstVar [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ
 /-- Unfolding formula for `Papers.arxiv_2304_07278.logDesignFirstVar`. -/
 lemma logDesignFirstVar_def [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : Pol → ℝ) :
     logDesignFirstVar ε dHat μ =
-      fun π ↦ ∑ i : ℐ, dHat π i / (ε + ∑ π' : Pol, μ π' * dHat π' i) :=
+      fun π ↦ ∑ i : ℐ, dHat π i / (ε + ∑ π' : Pol, μ π' * dHat π' i) := by
   rfl
 
 @[simp, grind =]
 lemma logDesignFirstVar_apply [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : Pol → ℝ)
     (π : Pol) :
     logDesignFirstVar ε dHat μ π =
-      ∑ i : ℐ, dHat π i / (ε + ∑ π' : Pol, μ π' * dHat π' i) :=
+      ∑ i : ℐ, dHat π i / (ε + ∑ π' : Pol, μ π' * dHat π' i) := by
   rfl
 
 /-- Shifted ratio functional
@@ -119,14 +119,14 @@ noncomputable def logDesignRatio [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ �
 /-- Unfolding formula for `Papers.arxiv_2304_07278.logDesignRatio`. -/
 lemma logDesignRatio_def [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : Pol → ℝ) :
     logDesignRatio ε dHat μ =
-      fun π ↦ ∑ i : ℐ, (ε + dHat π i) / (ε + ∑ π' : Pol, μ π' * dHat π' i) :=
+      fun π ↦ ∑ i : ℐ, (ε + dHat π i) / (ε + ∑ π' : Pol, μ π' * dHat π' i) := by
   rfl
 
 @[simp, grind =]
 lemma logDesignRatio_apply [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : Pol → ℝ)
     (π : Pol) :
     logDesignRatio ε dHat μ π =
-      ∑ i : ℐ, (ε + dHat π i) / (ε + ∑ π' : Pol, μ π' * dHat π' i) :=
+      ∑ i : ℐ, (ε + dHat π i) / (ε + ∑ π' : Pol, μ π' * dHat π' i) := by
   rfl
 
 /-- `PMF` wrapper for `Papers.arxiv_2304_07278.logDesignObj` via `PMF.toProbDist`. -/
@@ -135,7 +135,7 @@ noncomputable def logDesignObjPMF [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ �
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.logDesignObjPMF`. -/
 lemma logDesignObjPMF_def [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : PMF Pol) :
-    logDesignObjPMF ε dHat μ = logDesignObj ε dHat μ.toProbDist :=
+    logDesignObjPMF ε dHat μ = logDesignObj ε dHat μ.toProbDist := by
   rfl
 
 @[simp, grind =]
@@ -151,7 +151,7 @@ noncomputable def logDesignFirstVarPMF [Fintype ℐ] (ε : ℝ) (dHat : Pol → 
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.logDesignFirstVarPMF`. -/
 lemma logDesignFirstVarPMF_def [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : PMF Pol) :
-    logDesignFirstVarPMF ε dHat μ = logDesignFirstVar ε dHat μ.toProbDist :=
+    logDesignFirstVarPMF ε dHat μ = logDesignFirstVar ε dHat μ.toProbDist := by
   rfl
 
 @[simp, grind =]
@@ -168,7 +168,7 @@ noncomputable def logDesignRatioPMF [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.logDesignRatioPMF`. -/
 lemma logDesignRatioPMF_def [Fintype ℐ] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : PMF Pol) :
-    logDesignRatioPMF ε dHat μ = logDesignRatio ε dHat μ.toProbDist :=
+    logDesignRatioPMF ε dHat μ = logDesignRatio ε dHat μ.toProbDist := by
   rfl
 
 @[simp, grind =]
@@ -279,13 +279,13 @@ def stepOccupancyPair (dHatStep : (Fin H → S → A) → S → A → ℝ)
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.stepOccupancyPair`. -/
 lemma stepOccupancyPair_def (dHatStep : (Fin H → S → A) → S → A → ℝ) :
-    stepOccupancyPair dHatStep = fun π p ↦ dHatStep π p.1 p.2 :=
+    stepOccupancyPair dHatStep = fun π p ↦ dHatStep π p.1 p.2 := by
   rfl
 
 @[simp, grind =]
 lemma stepOccupancyPair_apply (dHatStep : (Fin H → S → A) → S → A → ℝ)
     (π : Fin H → S → A) (p : S × A) :
-    stepOccupancyPair dHatStep π p = dHatStep π p.1 p.2 :=
+    stepOccupancyPair dHatStep π p = dHatStep π p.1 p.2 := by
   rfl
 
 /-- Uncurried full-horizon occupancy map `(Fin H → S → A) → Fin H × S × A → ℝ`. -/
@@ -295,13 +295,13 @@ def mdpOccupancyTriple (dHat : Fin H → (Fin H → S → A) → S → A → ℝ
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.mdpOccupancyTriple`. -/
 lemma mdpOccupancyTriple_def (dHat : Fin H → (Fin H → S → A) → S → A → ℝ) :
-    mdpOccupancyTriple dHat = fun π x ↦ dHat x.1 π x.2.1 x.2.2 :=
+    mdpOccupancyTriple dHat = fun π x ↦ dHat x.1 π x.2.1 x.2.2 := by
   rfl
 
 @[simp, grind =]
 lemma mdpOccupancyTriple_apply (dHat : Fin H → (Fin H → S → A) → S → A → ℝ)
     (π : Fin H → S → A) (x : Fin H × S × A) :
-    mdpOccupancyTriple dHat π x = dHat x.1 π x.2.1 x.2.2 :=
+    mdpOccupancyTriple dHat π x = dHat x.1 π x.2.1 x.2.2 := by
   rfl
 
 variable [Fintype S] [Fintype A] [DecidableEq S]

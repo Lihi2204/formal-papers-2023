@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Frieze, Wesley Pegden, "The Bright
-   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v2,
+   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v1,
    DOI: https://doi.org/10.37236/12651. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.Probability.Moments.Azuma
 
 This module formalizes Warnke's exponential concentration inequality for observables of independent
 random variables satisfying a typical Lipschitz condition on a high-probability event `Γ`, as used
-in `arXiv:2310.03222v2`. The proof uses coordinate-splicing expectations on `Measure.pi μ`,
+in `arXiv:2310.03222v1`. The proof uses coordinate-splicing expectations on `Measure.pi μ`,
 predictable stopping weights guarding bad-exposure events, and single-coordinate Hoeffding MGF
 induction along `TauCeti.integral_integral_update_pi`, under standard Lean axioms.
 
@@ -47,7 +47,7 @@ induction along `TauCeti.integral_integral_update_pi`, under standard Lean axiom
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.03222v2`):
+* `main.tex` (`arXiv:2310.03222v1`):
   - `main.tex:196-198` (`\label{Wcon}` typical Lipschitz condition): `HasTypicalBoundedDifferences`,
     `hasTypicalBoundedDifferences_def`, `hasTypicalBoundedDifferences_iff`,
     `HasTypicalBoundedDifferences.abs_sub_le_add_indicator_compl`.
@@ -57,7 +57,7 @@ induction along `TauCeti.integral_integral_update_pi`, under standard Lean axiom
 
 ## Formalization Notes
 
-* `main.tex:194-205` (`arXiv:2310.03222v2`):
+* `main.tex:194-205` (`arXiv:2310.03222v1`):
   omits Warnke's hypothesis `∀ k, c k ≤ d k` from Lutz Warnke, "On the method of typical bounded
   differences", *Combinatorics, Probability and Computing* 25(2) (2016), Theorem 2, p. 272
   (`0 < c_k ≤ d_k`), which is required when `P(X ∉ Γ) = 0` (`exists_counterexample_without_le`).

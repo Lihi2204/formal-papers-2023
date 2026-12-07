@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Kummer Integral, Relevance Diagram & Initial-Noise Limits (`arXiv:2305.18155v1`, Sec. 3.2)
+# Kummer Integral, Relevance Diagram & Initial-Noise Limits (`arXiv:2305.18155v2`, Sec. 3.2)
 
 Formalization of the thermal-noise Kummer integral, the relevance diagram, and the initial-noise
 correlator scaling limits from Section 3 (`sec:reponse-corr`, L505–595) of Henkel and Stoimenov,
 *Dynamical symmetries in the non-equilibrium dynamics of the directed spherical model*
-(`arXiv:2305.18155v1`, *Nucl. Phys. B* **997**, 116379 (2023)):
+(`arXiv:2305.18155v2`, *Nucl. Phys. B* **997**, 116379 (2023)):
 1. Kummer evaluation of the thermal-noise integral
    (`integral_exp_mul_rpow_eq_confluentHypergeometric`, `eq:Ctilde`, L510–518) and divergence guard
    (`not_intervalIntegrable_exp_mul_rpow_of_le_neg_one`,

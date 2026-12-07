@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,13 +41,13 @@ Complete stability classification for the three-compartment HIV/AIDS submodel `(
 
 ## Source correspondence
 
-* Paper: `arXiv:2309.12385v1` (`Template3.tex`).
-* Proposition `\label{lemma_hiv}` (`Template3.tex:407-413`) and Section `\label{sec-hiv-only}`.
-* Appendices `\label{appendix:A1}` and `\label{appendix:A2}` (`Template3.tex:1300-1369`).
+* Paper: `arXiv:2309.12385v2` (`Template3.tex`).
+* Proposition 1 (`Template3.tex:407-413`) and Section 2.1.
+* Appendices A.1 and A.2 (`Template3.tex:1300-1369`).
 
 ## Formalization Notes
 
-* In `\label{lemma_hiv}` item ii (`Template3.tex:411`) and `\label{appendix:A2}`
+* In Proposition 1 item ii (`Template3.tex:411`) and Appendix A.2
   (`Template3.tex:1367-1368`), `E_h*` is stated to be GAS in `Ω_h`, overlooking the invariant
   disease-free equilibrium `E_{h_0} ∈ Ω_h`. We prove GAS on `{x ∈ hivOmega Λ μ | 0 < x 1}` and
   refute GAS on `hivOmega` in `exists_hivEndemic_not_gas_on_hivOmega`.
@@ -288,7 +288,7 @@ private lemma not_isLyapunovStable_hivField_of_planar_det_neg
 /-! ### 2. Subcritical Regime (`hivRh < 1`) -/
 
 /-- When `hivRh Λ β_h σ₁ μ < 1`, the disease-free equilibrium `hivDFE Λ μ` is locally
-asymptotically stable (`\label{lemma_hiv}` item i). -/
+asymptotically stable (Proposition 1 item i). -/
 theorem hiv_dfe_las_of_Rh_lt_one {Λ β_h σ₁ μ μ_h : ℝ}
     (hσ₁ : 0 ≤ σ₁) (hμ : 0 < μ) (hμ_h : 0 ≤ μ_h) (hRh : hivRh Λ β_h σ₁ μ < 1) :
     ODE.IsLocallyAsymptoticallyStable (hivField Λ β_h σ₁ μ μ_h) (hivDFE Λ μ) :=
@@ -299,7 +299,7 @@ theorem hiv_dfe_las_of_Rh_lt_one {Λ β_h σ₁ μ μ_h : ℝ}
 
 /-- When `hivRh Λ β_h σ₁ μ < 1`, the disease-free equilibrium `hivDFE Λ μ` is globally
 asymptotically stable in `hivOmega Λ μ`
-(`\label{lemma_hiv}` item i, Appendix `\label{appendix:A1}`). -/
+(Proposition 1 item i, Appendix A.1). -/
 theorem hiv_dfe_gas_of_Rh_lt_one {Λ β_h σ₁ μ μ_h : ℝ}
     (hΛ : 0 ≤ Λ) (hβ : 0 ≤ β_h) (hσ₁ : 0 ≤ σ₁) (hμ : 0 < μ) (hμ_h : 0 ≤ μ_h)
     (hRh : hivRh Λ β_h σ₁ μ < 1) :
@@ -374,7 +374,7 @@ theorem hiv_dfe_gas_of_Rh_lt_one {Λ β_h σ₁ μ μ_h : ℝ}
   · simpa only [hivDFE_apply_two] using hx2_lim
 
 /-- When `hivRh Λ β_h σ₁ μ < 1`, the algebraic endemic point `hivEndemic` is not Lyapunov stable
-(`\label{lemma_hiv}` item i). -/
+(Proposition 1 item i). -/
 theorem not_isLyapunovStable_hivEndemic_of_Rh_lt_one {Λ β_h σ₁ μ μ_h : ℝ}
     (hβ : β_h ≠ 0) (hσ₁ : 0 ≤ σ₁) (hμ : 0 < μ) (hμ_h : 0 ≤ μ_h)
     (hRh : hivRh Λ β_h σ₁ μ < 1) :
@@ -404,7 +404,7 @@ theorem not_isLyapunovStable_hivEndemic_of_Rh_lt_one {Λ β_h σ₁ μ μ_h : �
 /-! ### 3. Supercritical Regime (`1 < hivRh`) -/
 
 /-- When `1 < hivRh Λ β_h σ₁ μ`, the disease-free equilibrium `hivDFE Λ μ` is not Lyapunov stable
-(`\label{lemma_hiv}` item ii). -/
+(Proposition 1 item ii). -/
 theorem not_isLyapunovStable_hivDFE_of_one_lt_Rh {Λ β_h σ₁ μ μ_h : ℝ}
     (hσ₁ : 0 ≤ σ₁) (hμ : 0 < μ) (hRh : 1 < hivRh Λ β_h σ₁ μ) :
     ¬ ODE.IsLyapunovStable (hivField Λ β_h σ₁ μ μ_h) (hivDFE Λ μ) := by
@@ -424,7 +424,7 @@ theorem not_isLyapunovStable_hivDFE_of_one_lt_Rh {Λ β_h σ₁ μ μ_h : ℝ}
   exact not_isLyapunovStable_hivField_of_planar_det_neg (hivField_hivDFE hμ.ne') rfl hdet
 
 /-- When `1 < hivRh Λ β_h σ₁ μ`, the endemic equilibrium `hivEndemic` is locally asymptotically
-stable (`\label{lemma_hiv}` item ii). -/
+stable (Proposition 1 item ii). -/
 theorem hiv_endemic_las_of_one_lt_Rh {Λ β_h σ₁ μ μ_h : ℝ}
     (hβ : 0 < β_h) (hσ₁ : 0 ≤ σ₁) (hμ : 0 < μ) (hμ_h : 0 ≤ μ_h)
     (hRh : 1 < hivRh Λ β_h σ₁ μ) :
@@ -457,7 +457,7 @@ private lemma abs_sub_five_le_exp_sub_one_sub (r : ℝ) : |r| - 5 ≤ Real.exp r
 
 /-- When `1 < hivRh Λ β_h σ₁ μ`, the endemic equilibrium `hivEndemic` is globally asymptotically
 stable in the positive-infectious invariant region `{x ∈ hivOmega Λ μ | 0 < x 1}`
-(`\label{lemma_hiv}` item ii, Appendix `\label{appendix:A2}`). -/
+(Proposition 1 item ii, Appendix A.2). -/
 theorem hiv_endemic_gas_of_one_lt_Rh {Λ β_h σ₁ μ μ_h : ℝ}
     (hβ : 0 < β_h) (hσ₁ : 0 ≤ σ₁) (hμ : 0 < μ) (hμ_h : 0 ≤ μ_h)
     (hRh : 1 < hivRh Λ β_h σ₁ μ) :
@@ -741,7 +741,7 @@ theorem hiv_endemic_gas_of_one_lt_Rh {Λ β_h σ₁ μ μ_h : ℝ}
 
 /-- Whenever `0 ≤ Λ`, `0 < β_h`, `0 < μ`, and `1 < hivRh Λ β_h σ₁ μ`, `hivEndemic`
 is **not** globally asymptotically stable on all of `hivOmega Λ μ` because `hivDFE ∈ hivOmega Λ μ`
-is an invariant equilibrium not converging to `hivEndemic` (`\label{lemma_hiv}` item ii erratum).
+is an invariant equilibrium not converging to `hivEndemic` (Proposition 1 item ii erratum).
 -/
 theorem not_isGloballyAsymptoticallyStableIn_hivOmega_hivEndemic_of_one_lt_Rh
     {Λ β_h σ₁ μ μ_h : ℝ} (hΛ : 0 ≤ Λ) (hβ : 0 < β_h) (hμ : 0 < μ)

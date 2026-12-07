@@ -17,62 +17,66 @@ public import Papers.arxiv_2302_09660.CotangentSl2
 /-!
 # Classification of $k$-Symplectic Structures on Quadratic Lie Algebras of Dimension $\le 6$
 
-This module formalizes the Section 3 classification (`main.tex:547-582`) and Tables 1–4
-(`main.tex:806-904`) of Ait Brik and Boucetta (`arXiv:2302.09660v1`) across all indecomposable
+This module formalizes the Section 3 classification (`main.tex:573-608`) and Tables 1–4
+(`main.tex:832-929`) of Ait Brik and Boucetta (`arXiv:2302.09660v1`) across all indecomposable
 (and discussed decomposable) quadratic real Lie algebras of dimension $\le 6$:
 
-* **Dimension 3** (`main.tex:550`, Table 1):
+* **Dimension 3** (`main.tex:576`, Table 1):
   $\mathfrak{su}(2)$ admits no $k$-symplectic structure (`isEmpty_kSymplecticStructure_su2`), while
   $\mathfrak{sl}(2, \mathbb{R})$ admits a $k$-symplectic structure if and only if $k = 2$
   (`nonempty_kSymplecticStructure_sl2_iff`).
-* **Dimension 4** (`main.tex:552-554`, Table 2):
+* **Dimension 4** (`main.tex:578-580`, Table 2):
   $\mathrm{osc}(4, \lambda)$ (`isEmpty_kSymplecticStructure_osc4`), $\mathfrak{g}_{1,4}$
   (`LieAlgG14`, `isEmpty_kSymplecticStructure_g14`), and the decomposable algebras
   $\mathfrak{su}(2) \times \mathbb{R}$ (`isEmpty_kSymplecticStructure_su2_prod_real`) and
   $\mathfrak{sl}(2, \mathbb{R}) \times \mathbb{R}$ (`isEmpty_kSymplecticStructure_sl2_prod_real`)
   admit no $k$-symplectic structure for any $k$.
-* **Dimension 5** (`main.tex:556-558`, Table 3):
-  $\mathfrak{g}_{1,5}$ (`LieAlgG15`, 3-step nilpotent and non-abelian) admits no $k$-symplectic
-  structure for any $k$ (`isEmpty_kSymplecticStructure_g15`), nor do the decomposable algebras
+* **Dimension 5** (`main.tex:582-584`, Table 3):
+  $\mathfrak{g}_{1,5}$ (`LieAlgG15`, 3-step nilpotent and non-abelian, matching the printed Table 3
+  brackets `lieAlgG15_brackets`) admits no $k$-symplectic structure for any $k$
+  (`isEmpty_kSymplecticStructure_g15`), nor do the decomposable algebras
   $\mathrm{osc}(4, \lambda) \times \mathbb{R}$ and $\mathfrak{g}_{1,4} \times \mathbb{R}$.
-* **Dimension 6** (`main.tex:560-582`, Table 4):
+* **Dimension 6** (`main.tex:586-608`, Table 4):
   - Double extensions with non-nilpotent derivation: $\mathrm{osc}(6, (\lambda_1, \lambda_2))$,
     $\mathfrak{l}_{2, \lambda}$ (`LieAlgL2`), repaired $\mathfrak{n}_2(2, 2)$ (`LieAlgN2`, together
     with the Jacobi failure `not_jacobi_literal_table4_n2` for the literal `-e₃` entry in
-    `main.tex:885`), $\mathfrak{n}_3(2, 2)$ (`LieAlgN3`), $\mathfrak{n}_4(2, 2)$ (`LieAlgN4`),
+    `main.tex:911`), $\mathfrak{n}_3(2, 2)$ (`LieAlgN3`), $\mathfrak{n}_4(2, 2)$ (`LieAlgN4`),
     $\mathfrak{n}_5(2, 2)$ (`LieAlgN5`), and $\mathfrak{n}_6(2, 2)$ (`LieAlgN6`) admit no
     $k$-symplectic structure for any $k$.
   - The remaining 6-dimensional indecomposable algebras admitting $k$-symplectic structures,
     $\mathfrak{n}_1(2, 2)$ and $\mathfrak{so}(3, 1)$, are formalized in
     `SixDimClassification.lean`.
   - $T^*\mathfrak{su}(2)$ (no $k$-symplectic structure) and $T^*\mathfrak{sl}(2, \mathbb{R})$
-    ($k$-symplectic if and only if $k = 2$, refuting `main.tex:772-774`) are proved in
-    `CotangentSU2.lean` and `CotangentSl2.lean`.
+    ($k$-symplectic if and only if $k = 2$, refuting Proposition 3.2 at `main.tex:798-800`) are
+    proved in `CotangentSU2.lean` and `CotangentSl2.lean`.
 
 ## Source correspondence
 
-* Section 3 low-dimensional classification (`main.tex:547-582`).
-* Tables 1–4 (`main.tex:806-904`).
+* Section 3 low-dimensional classification (`main.tex:573-608`).
+* Tables 1–4 (`main.tex:832-929`).
 
 ## Formalization Notes
 
-* **Case 1 — Table 4 entry for $\mathfrak{n}_2(2, 2)$ (`main.tex:885`)**: The printed bracket
+* **Table 4 entry for $\mathfrak{n}_2(2, 2)$ (`main.tex:911`)**: The printed bracket
   $[e_6, e_5] = -t e_4 - e_3$ violates the Jacobi identity on $(e_6, e_2, e_5)$ for every
   $t \in \mathbb{R}$ (`not_jacobi_literal_table4_n2`); Baum and Kath's double-extension bracket
   $[e_6, e_5] = -t e_4 - e_5$ (`LieAlgN2`) satisfies Jacobi, preserves the printed metric, and
   admits no $k$-symplectic structure (`isEmpty_kSymplecticStructure_n2`).
-* **Minor prose slip (`main.tex:556`)**: For 5-dimensional nilpotent $\mathfrak{g}_{1,5}$,
-  `main.tex:556` writes "no 5-symplectic structure" where dimension $5 = r(k + 1)$ forces $k = 4$
+* **Minor prose slip (`main.tex:582`)**: For 5-dimensional nilpotent $\mathfrak{g}_{1,5}$,
+  `main.tex:582` writes "no 5-symplectic structure" where dimension $5 = r(k + 1)$ forces $k = 4$
   ($(5 - 1)$-symplectic); `isEmpty_kSymplecticStructure_g15` rules out all $k$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 namespace Papers.arxiv_2302_09660
 
 open LieAlgebra Matrix Module
+open scoped Papers.arxiv_2302_09660
+
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-! ### Finite-dimensional abelian quadratic base spaces and nilpotency helpers -/
 
@@ -240,7 +244,8 @@ theorem isNilpotent_doubleExt_of_pow_eq_zero {L : Type*} [LieRing L] [LieAlgebra
     LieRing.IsNilpotent (DoubleExt BL A) := by
   let f := A.1.toLinearMap
   let subM : ℕ → Submodule ℝ (DoubleExt BL A) := fun k ↦
-    { carrier := {z : DoubleExt BL A | z.coordBar = 0 ∧ z.mid ∈ LinearMap.range (f ^ k)}
+    { carrier := {z : DoubleExt BL A |
+        DoubleExt.coordBar z = 0 ∧ z.mid ∈ LinearMap.range (f ^ k)}
       zero_mem' := ⟨rfl, ⟨0, map_zero _⟩⟩
       add_mem' ha hb := ⟨by simp [ha.1, hb.1], add_mem ha.2 hb.2⟩
       smul_mem' c _ ha := ⟨by simp [ha.1], Submodule.smul_mem _ c ha.2⟩ }
@@ -259,7 +264,7 @@ theorem isNilpotent_doubleExt_of_pow_eq_zero {L : Type*} [LieRing L] [LieAlgebra
         Submodule.span_le]
       rintro _ ⟨x, -, z, hz, rfl⟩
       obtain ⟨hzBar, u, hu⟩ := ih hz
-      refine ⟨DoubleExt.coordBar_lie x z, ⟨x.coordBar • u, ?_⟩⟩
+      refine ⟨DoubleExt.coordBar_lie x z, ⟨DoubleExt.coordBar x • u, ?_⟩⟩
       rw [pow_succ', Module.End.mul_eq_comp, LinearMap.comp_apply, map_smul, hu, map_smul,
         DoubleExt.mid_lie, trivial_lie_zero, hzBar, zero_smul, sub_zero, zero_add]
       rfl
@@ -275,7 +280,8 @@ theorem isNilpotent_doubleExt_of_pow_eq_zero {L : Type*} [LieRing L] [LieAlgebra
     rw [SetLike.mem_coe, Submodule.mem_bot]
     refine DoubleExt.ext ?_ ?_ (DoubleExt.coordBar_lie x z)
     · simp [hz_mid]
-    · simp [hzBar, hz_mid, trivial_lie_zero]
+    · rw [DoubleExt.mid_lie]
+      simp [hzBar, hz_mid, trivial_lie_zero]
   exact (LieModule.isNilpotent_iff ℝ (DoubleExt BL A) (DoubleExt BL A)).mpr ⟨r + 2, hlcs_bot⟩
 
 /-! ### Dimension 3: $\mathfrak{su}(2)$ and $\mathfrak{sl}(2, \mathbb{R})$ -/
@@ -341,7 +347,7 @@ def g14SkewDeriv : skewDerivations (AbelianLieSpace.matrixForm g14MatrixM) :=
   AbelianLieSpace.matrixSkewDeriv g14MatrixM g14MatrixT fun u v ↦ by
     simp [g14MatrixM, g14MatrixT, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
 
-/-- Indecomposable 4-dimensional solvable quadratic Lie algebra `𝔤_{1,4}` (`main.tex:832`). -/
+/-- Indecomposable 4-dimensional solvable quadratic Lie algebra `𝔤_{1,4}` (`main.tex:858`). -/
 abbrev LieAlgG14 : Type :=
   DoubleExt (AbelianLieSpace.matrixForm g14MatrixM) g14SkewDeriv
 
@@ -432,7 +438,7 @@ structure. -/
 theorem isEmpty_kSymplecticStructure_su2_prod_real (k : ℕ) :
     IsEmpty (KSymplecticStructure k (TauCeti.SU2.lieAlgebra × AbelianLieSpace 1)) :=
   isEmpty_kSymplecticStructure_prod_abelianOne
-    (killingForm ℝ TauCeti.SU2.lieAlgebra) center_eq_bot_of_isSimple k
+    (killingForm ℝ _) center_eq_bot_of_isSimple k
 
 /-- Decomposable 4-dimensional quadratic Lie algebra `𝔰𝔩(2, ℝ) × ℝ` admits no $k$-symplectic
 structure. -/
@@ -464,9 +470,63 @@ def g15SkewDeriv : skewDerivations (AbelianLieSpace.matrixForm g15MatrixM) :=
     simp [g15MatrixM, g15MatrixT, Matrix.mulVec, dotProduct, Fin.sum_univ_three]; ring
 
 /-- Indecomposable 5-dimensional 3-step nilpotent quadratic Lie algebra `𝔤_{1,5}`
-(`main.tex:845-846`). -/
+(`main.tex:871-872`). -/
 abbrev LieAlgG15 : Type :=
   DoubleExt (AbelianLieSpace.matrixForm g15MatrixM) g15SkewDeriv
+
+/-- Explicit Table 3 bracket verification for `LieAlgG15` (`main.tex:871-872`):
+`[e₂, e₃] = e₁`, `[e₃, e₄] = -e₁`, `[e₅, e₂] = e₃`, `[e₅, e₃] = e₂ - e₄`, `[e₅, e₄] = e₃`. -/
+theorem lieAlgG15_brackets :
+    let e₁ : LieAlgG15 := DoubleExt.eVec
+    let e₂ : LieAlgG15 := DoubleExt.ofMid ⟨![1, 0, 0]⟩
+    let e₃ : LieAlgG15 := DoubleExt.ofMid ⟨![0, 1, 0]⟩
+    let e₄ : LieAlgG15 := DoubleExt.ofMid ⟨![0, 0, 1]⟩
+    let e₅ : LieAlgG15 := DoubleExt.barVec
+    ⁅e₂, e₃⁆ = e₁ ∧ ⁅e₃, e₄⁆ = -e₁ ∧ ⁅e₅, e₂⁆ = e₃ ∧ ⁅e₅, e₃⁆ = e₂ - e₄ ∧ ⁅e₅, e₄⁆ = e₃ := by
+  intro e₁ e₂ e₃ e₄ e₅
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · refine DoubleExt.ext ?_ ?_ (by simp [e₁, DoubleExt.coordBar_lie])
+    · rw [DoubleExt.coordE_lie]
+      simp only [e₂, e₃, e₁, DoubleExt.mid_ofMid, DoubleExt.coordE_eVec]
+      simp [g15SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, g15MatrixM, g15MatrixT,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    · rw [DoubleExt.mid_lie]
+      simp [e₂, e₃, trivial_lie_zero, e₁]
+  · refine DoubleExt.ext ?_ ?_ (by simp [e₁, DoubleExt.coordBar_lie])
+    · rw [DoubleExt.coordE_lie]
+      simp only [e₃, e₄, e₁, DoubleExt.mid_ofMid, DoubleExt.coordE_neg, DoubleExt.coordE_eVec]
+      simp [g15SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, g15MatrixM, g15MatrixT,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    · rw [DoubleExt.mid_lie]
+      simp [e₃, e₄, trivial_lie_zero, e₁]
+  · refine DoubleExt.ext ?_ ?_ (by simp [e₃, DoubleExt.coordBar_lie])
+    · rw [DoubleExt.coordE_lie]
+      simp [e₅, e₃]
+    · rw [DoubleExt.mid_lie]
+      simp only [e₅, e₂, e₃, DoubleExt.mid_barVec, DoubleExt.mid_ofMid, DoubleExt.coordBar_barVec,
+        DoubleExt.coordBar_ofMid, trivial_lie_zero, one_smul, zero_smul, zero_add, sub_zero]
+      ext i; fin_cases i <;>
+        simp [g15SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, g15MatrixT, Matrix.mulVec,
+          dotProduct, Fin.sum_univ_three]
+  · refine DoubleExt.ext ?_ ?_ (by simp [e₂, e₄, DoubleExt.coordBar_lie])
+    · rw [DoubleExt.coordE_lie]
+      simp [e₅, e₂, e₄]
+    · rw [DoubleExt.mid_lie]
+      simp only [e₅, e₂, e₃, e₄, DoubleExt.mid_barVec, DoubleExt.mid_ofMid, DoubleExt.mid_sub,
+        DoubleExt.coordBar_barVec, DoubleExt.coordBar_ofMid, trivial_lie_zero, one_smul, zero_smul,
+        zero_add, sub_zero]
+      ext i; fin_cases i <;>
+        simp [g15SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, g15MatrixT, Matrix.mulVec,
+          dotProduct, Fin.sum_univ_three]
+  · refine DoubleExt.ext ?_ ?_ (by simp [e₃, DoubleExt.coordBar_lie])
+    · rw [DoubleExt.coordE_lie]
+      simp [e₅, e₃]
+    · rw [DoubleExt.mid_lie]
+      simp only [e₅, e₃, e₄, DoubleExt.mid_barVec, DoubleExt.mid_ofMid, DoubleExt.coordBar_barVec,
+        DoubleExt.coordBar_ofMid, trivial_lie_zero, one_smul, zero_smul, zero_add, sub_zero]
+      ext i; fin_cases i <;>
+        simp [g15SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, g15MatrixT, Matrix.mulVec,
+          dotProduct, Fin.sum_univ_three]
 
 instance instIsNilpotentLieAlgG15 : LieRing.IsNilpotent LieAlgG15 := by
   refine isNilpotent_doubleExt_of_pow_eq_zero _ g15SkewDeriv (r := 3) ?_
@@ -504,11 +564,12 @@ theorem isEmpty_kSymplecticStructure_g15 (k : ℕ) :
   have hab : IsLieAbelian LieAlgG15 :=
     isLieAbelian_of_dim_sub_one_symplectic
       (DoubleExt.metric (AbelianLieSpace.matrixForm g15MatrixM) g15SkewDeriv) hdim S
-  let x₁ : LieAlgG15 := ⟨0, ⟨![1, 0, 0]⟩, 0⟩
-  let x₂ : LieAlgG15 := ⟨0, ⟨![0, 1, 0]⟩, 0⟩
-  have h0 : (⁅x₁, x₂⁆).coordE = 0 := by rw [trivial_lie_zero]; rfl
-  rw [DoubleExt.coordE_lie] at h0
-  simp [x₁, x₂, g15SkewDeriv, g15MatrixM, g15MatrixT, Matrix.mulVec, dotProduct,
+  let x₁ : LieAlgG15 := DoubleExt.ofMid ⟨![1, 0, 0]⟩
+  let x₂ : LieAlgG15 := DoubleExt.ofMid ⟨![0, 1, 0]⟩
+  have h0 : DoubleExt.coordE ⁅x₁, x₂⁆ = 0 := by rw [trivial_lie_zero]; simp
+  rw [DoubleExt.coordE_lie,
+    show x₁.mid = ⟨![1, 0, 0]⟩ from rfl, show x₂.mid = ⟨![0, 1, 0]⟩ from rfl] at h0
+  simp [g15SkewDeriv, g15MatrixM, g15MatrixT, Matrix.mulVec, dotProduct,
     Fin.sum_univ_three] at h0
 
 /-- Decomposable 5-dimensional quadratic Lie algebra `osc(4, λ) × ℝ` (`λ ≠ 0`) admits no
@@ -584,13 +645,13 @@ instance instIsQuadraticN6Base : IsQuadraticLieForm (AbelianLieSpace.matrixForm 
     (by ext i j; fin_cases i <;> fin_cases j <;>
       simp [n6MatrixM, Matrix.mul_apply, Fin.sum_univ_four])
 
-/-- Skew-symmetric derivation defining `𝔩_{2, λ}` (`main.tex:862-864`). -/
+/-- Skew-symmetric derivation defining `𝔩_{2, λ}` (`main.tex:888-890`). -/
 def l2SkewDeriv (lam : ℝ) : skewDerivations (AbelianLieSpace.matrixForm l2MatrixM) :=
   AbelianLieSpace.matrixSkewDeriv l2MatrixM
     !![0, 1, 0, 0; 1, 0, 0, 0; 0, 0, 0, -lam; 0, 0, lam, 0] fun u v ↦ by
       simp [l2MatrixM, Matrix.mulVec, dotProduct, Fin.sum_univ_four]; ring
 
-/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔩_{2, λ}` (`main.tex:862-864`). -/
+/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔩_{2, λ}` (`main.tex:888-890`). -/
 abbrev LieAlgL2 (lam : ℝ) : Type :=
   DoubleExt (AbelianLieSpace.matrixForm l2MatrixM) (l2SkewDeriv lam)
 
@@ -610,12 +671,12 @@ def n2SkewDeriv (t : ℝ) : skewDerivations (AbelianLieSpace.matrixForm nNeutral
     !![1, -t, 0, 0; t, 1, 0, 0; 0, 0, -1, -t; 0, 0, t, -1] fun u v ↦ by
       simp [nNeutralMatrixM, Matrix.mulVec, dotProduct, Fin.sum_univ_four]; ring
 
-/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔫₂(2, 2)` (`main.tex:883-886`,
+/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔫₂(2, 2)` (`main.tex:909-912`,
 with `[e₆, e₅] = -t e₄ - e₅`). -/
 abbrev LieAlgN2 (t : ℝ) : Type :=
   DoubleExt (AbelianLieSpace.matrixForm nNeutralMatrixM) (n2SkewDeriv t)
 
-/-- The literal bracket printed for `𝔫₂(2, 2)` in `main.tex:885` (`[e₆, e₅] = -t e₄ - e₃` instead of
+/-- The literal bracket printed for `𝔫₂(2, 2)` in `main.tex:911` (`[e₆, e₅] = -t e₄ - e₃` instead of
 `-t e₄ - e₅`) violates the Jacobi identity on `(e₆, e₂, e₅)` for every `t : ℝ`. -/
 theorem not_jacobi_literal_table4_n2 (t : ℝ) :
     let litBr : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) := fun x y ↦
@@ -661,13 +722,13 @@ theorem isEmpty_kSymplecticStructure_n2 (t : ℝ) (k : ℕ) :
   have hpos : 0 < (1 + t ^ 2) ^ m := pow_pos (by positivity) m
   linarith
 
-/-- Skew-symmetric derivation defining `𝔫₃(2, 2)` (`main.tex:888-889`). -/
+/-- Skew-symmetric derivation defining `𝔫₃(2, 2)` (`main.tex:914-915`). -/
 def n3SkewDeriv (ep : ℝ) : skewDerivations (AbelianLieSpace.matrixForm nNeutralMatrixM) :=
   AbelianLieSpace.matrixSkewDeriv nNeutralMatrixM
     !![0, -1, ep, 0; 1, 0, 0, ep; 0, 0, 0, -1; 0, 0, 1, 0] fun u v ↦ by
       simp [nNeutralMatrixM, Matrix.mulVec, dotProduct, Fin.sum_univ_four]; ring
 
-/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔫₃(2, 2)` (`main.tex:888-889`). -/
+/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔫₃(2, 2)` (`main.tex:914-915`). -/
 abbrev LieAlgN3 (ep : ℝ) : Type :=
   DoubleExt (AbelianLieSpace.matrixForm nNeutralMatrixM) (n3SkewDeriv ep)
 
@@ -681,13 +742,13 @@ theorem isEmpty_kSymplecticStructure_n3 (ep : ℝ) (k : ℕ) :
       simp [n3SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, Matrix.mulVec, dotProduct,
         Fin.sum_univ_four]
 
-/-- Skew-symmetric derivation defining `𝔫₄(2, 2)` (`main.tex:891-893`). -/
+/-- Skew-symmetric derivation defining `𝔫₄(2, 2)` (`main.tex:917-919`). -/
 def n4SkewDeriv (t : ℝ) : skewDerivations (AbelianLieSpace.matrixForm n4MatrixM) :=
   AbelianLieSpace.matrixSkewDeriv n4MatrixM
     !![0, -1, 0, 0; 1, 0, 0, 0; 0, 0, 0, -t; 0, 0, t, 0] fun u v ↦ by
       simp [n4MatrixM, Matrix.mulVec, dotProduct, Fin.sum_univ_four]; ring
 
-/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔫₄(2, 2)` (`main.tex:891-893`). -/
+/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔫₄(2, 2)` (`main.tex:917-919`). -/
 abbrev LieAlgN4 (t : ℝ) : Type :=
   DoubleExt (AbelianLieSpace.matrixForm n4MatrixM) (n4SkewDeriv t)
 
@@ -701,13 +762,13 @@ theorem isEmpty_kSymplecticStructure_n4 (t : ℝ) (k : ℕ) :
       simp [n4SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, Matrix.mulVec, dotProduct,
         Fin.sum_univ_four]
 
-/-- Skew-symmetric derivation defining `𝔫₅(2, 2)` (`main.tex:895-896`). -/
+/-- Skew-symmetric derivation defining `𝔫₅(2, 2)` (`main.tex:921-922`). -/
 def n5SkewDeriv : skewDerivations (AbelianLieSpace.matrixForm nNeutralMatrixM) :=
   AbelianLieSpace.matrixSkewDeriv nNeutralMatrixM
     !![1, 1, 0, 0; 0, 1, 0, 0; 0, 0, -1, 1; 0, 0, 0, -1] fun u v ↦ by
       simp [nNeutralMatrixM, Matrix.mulVec, dotProduct, Fin.sum_univ_four]; ring
 
-/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔫₅(2, 2)` (`main.tex:895-896`). -/
+/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔫₅(2, 2)` (`main.tex:921-922`). -/
 abbrev LieAlgN5 : Type :=
   DoubleExt (AbelianLieSpace.matrixForm nNeutralMatrixM) n5SkewDeriv
 
@@ -721,13 +782,13 @@ theorem isEmpty_kSymplecticStructure_n5 (k : ℕ) :
       simp [n5SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, Matrix.mulVec, dotProduct,
         Fin.sum_univ_four]
 
-/-- Skew-symmetric derivation defining `𝔫₆(2, 2)` (`main.tex:898-899`). -/
+/-- Skew-symmetric derivation defining `𝔫₆(2, 2)` (`main.tex:924-925`). -/
 def n6SkewDeriv (t : ℝ) : skewDerivations (AbelianLieSpace.matrixForm n6MatrixM) :=
   AbelianLieSpace.matrixSkewDeriv n6MatrixM
     !![1, 0, 0, 0; 0, -1, 0, 0; 0, 0, t, 0; 0, 0, 0, -t] fun u v ↦ by
       simp [n6MatrixM, Matrix.mulVec, dotProduct, Fin.sum_univ_four]; ring
 
-/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔫₆(2, 2)` (`main.tex:898-899`). -/
+/-- Indecomposable 6-dimensional solvable quadratic Lie algebra `𝔫₆(2, 2)` (`main.tex:924-925`). -/
 abbrev LieAlgN6 (t : ℝ) : Type :=
   DoubleExt (AbelianLieSpace.matrixForm n6MatrixM) (n6SkewDeriv t)
 

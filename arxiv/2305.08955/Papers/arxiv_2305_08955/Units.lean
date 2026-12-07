@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex J. Best, Christopher Birkbeck,
    Riccardo Brasca, Eric Rodriguez Boidi, "Fermat's Last Theorem for regular primes",
-   arXiv:2305.08955 (v1), https://arxiv.org/abs/2305.08955v1. Original paper copyright (c) 2023
+   arXiv:2305.08955 (v2), https://arxiv.org/abs/2305.08955v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Papers.arxiv_2305_08955.Cyclotomic
 
 This module formalizes the cyclotomic unit factorization and regular-prime definitions from
 Section 3 (*About the proof of case I*) of Best, Birkbeck, Brasca, and Rodriguez Boidi,
-*Fermat's Last Theorem for regular primes (short paper)* (`arXiv:2305.08955v1`).
+*Fermat's Last Theorem for regular primes (short paper)* (`arXiv:2305.08955v2`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Section 3 (*About the proof of case I*) of Best, Birkbeck, Brasca, and Rodriguez
 
 ## Source correspondence
 
-Citing `main.tex` (`arXiv:2305.08955v1`):
+Citing `main.tex` (`arXiv:2305.08955v2`):
 
 - Section 3, Lemma 3 and Listing 5 (`unit_lemma_gal_conj`, lines 190–200):
   `galConj`, `IsGalConjReal`, `isGalConjReal_iff_mem_maximalRealSubfield`, `primitiveRootUnit'`,

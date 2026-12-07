@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,8 +19,8 @@ public import Papers.arxiv_2306_00196.SingleArmRelaxation
 This module formalizes the continuous-time restless bandit (`CTRB`) single-arm and $N$-arm problem
 setup, Poisson uniformization bridges to `Matrix.IsMarkovGenerator` and `Matrix.uniformizedChain`,
 rate-independent continuous-time unichain policies and Markov decision processes, and the
-single-armed continuous-time linear programming relaxation (`LP-CT`, `\eqref{eq:lp-single-cont}`)
-from Section 5 of `arXiv:2306.00196v1`:
+single-armed continuous-time linear programming relaxation (`LP-CT`, Eq. (LP-CT))
+from Section 5 of `arXiv:2306.00196v3`:
 
 1. **Continuous-time MDP rate kernels and generator uniformization**: `ctExitRate`,
    `IsCTMDPRateKernel`, `maxExitRate`, `ctActionGenerator`, `ctPolicyGenerator`,
@@ -35,7 +35,7 @@ from Section 5 of `arXiv:2306.00196v1`:
    `ctSingleArmAverageReward`, `ctSingleArmActiveRate`, `IsCTUnichainMDP`,
    `isCTUnichainMDP_iff_isUnichainMDP_uniformizedKernel`, `IsCTUnichainMDP.isCTUnichainPolicy`, and
    `nonempty_inter_ctUniqueClosedClass_of_isCTUnichainMDP`.
-3. **Continuous-time single-armed LP relaxation (`\eqref{eq:lp-single-cont}`) and $N$-arm bound**:
+3. **Continuous-time single-armed LP relaxation (Eq. (LP-CT)) and $N$-arm bound**:
    `IsCTSingleArmLPFeasible`, `isCTSingleArmLPFeasible_iff_isSingleArmLPFeasible_uniformizedKernel`,
    `IsCTSingleArmLPOptimal`, `ctPolicyStationary_inducedSingleArmPolicy`,
    `ctSingleArmAverageReward_inducedSingleArmPolicy`,
@@ -73,22 +73,28 @@ from Section 5 of `arXiv:2306.00196v1`:
   `Papers.arxiv_2306_00196.ctSingleArmActiveRate_inducedSingleArmPolicy`,
   `Papers.arxiv_2306_00196.IsCTNArmStationaryJointDist`,
   `Papers.arxiv_2306_00196.isCTSingleArmLPFeasible_empiricalArmOccupancy`,
-  `Papers.arxiv_2306_00196.nArmAverageReward_le_singleArmLPObj_of_isCTSingleArmLPOptimal`
+  `Papers.arxiv_2306_00196.nArmAverageReward_le_singleArmLPObj_of_isCTSingleArmLPOptimal`,
+  `Papers.arxiv_2306_00196.ctTimeAvgDist`,
+  `Papers.arxiv_2306_00196.nArmCTFiniteHorizonAvgReward`,
+  `Papers.arxiv_2306_00196.IsCTNArmTrajectoryDist`,
+  `Papers.arxiv_2306_00196.isCTNArmTrajectoryDist_const`,
+  `Papers.arxiv_2306_00196.eventually_nArmCTFiniteHorizonAvgReward_le_singleArmLPObj_add`,
+  and `tendsto_nArmCTFiniteHorizonAvgReward_le_singleArmLPObj_of_isCTSingleArmLPOptimal`
 
 ## Source correspondence
 
 * `RB-Break-UGAP-neurips23f.tex`:
-  `\label{sec:cont-rb}`, `\eqref{eq:N-arm-formulation-ct}`,
-  `\eqref{eq:hard-budget-constraint-ct}`, `\eqref{eq:lp-single-cont}`,
-  `\eqref{eq:expect-budget-constraint-cont}`, `\eqref{eq:flow-balance-equation-cont}`,
-  `\eqref{eq:non-negative-constraint-cont}`.
+  Section 5, Eq. (14),
+  Eq. (15), Eq. (LP-CT),
+  Eq. (16), Eq. (17),
+  Eq. (18).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -102,6 +108,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Total outgoing transition rate $G(s, a) = \sum_{s' \neq s} G(s, a, s')$ from state `s` under
 action `a`. -/
+@[expose]
 def ctExitRate (G : S → Fin 2 → S → ℝ) (s : S) (a : Fin 2) : ℝ :=
   ∑ s' ∈ Finset.univ.erase s, G s a s'
 
@@ -115,6 +122,7 @@ lemma ctExitRate_apply (G : S → Fin 2 → S → ℝ) (s : S) (a : Fin 2) :
 /-- Predicate characterizing a continuous-time single-arm MDP transition rate kernel
 $G = \{G(s, a, s')\}_{s, s' \in \mathbb{S}, a \in \{0, 1\}}$ with nonnegative off-diagonal rates
 and conservative diagonal $G(s, a, s) = -\sum_{s' \neq s} G(s, a, s')$. -/
+@[expose]
 def IsCTMDPRateKernel (G : S → Fin 2 → S → ℝ) : Prop :=
   (∀ s a s', s' ≠ s → 0 ≤ G s a s') ∧ (∀ s a, G s a s = -∑ s' ∈ Finset.univ.erase s, G s a s')
 
@@ -159,6 +167,7 @@ theorem IsCTMDPRateKernel.sum_eq_zero {G : S → Fin 2 → S → ℝ} (hG : IsCT
 
 /-- Maximum single-arm exit transition rate $g_{\max} = \max_{s \in \mathbb{S}, a \in \{0, 1\}}
 G(s, a)$, defined via the `ℝ≥0` finite supremum over `S × Fin 2`. -/
+@[expose]
 noncomputable def maxExitRate (G : S → Fin 2 → S → ℝ) : ℝ :=
   ((Finset.univ.sup (fun sa : S × Fin 2 ↦ Real.toNNReal (ctExitRate G sa.1 sa.2)) : NNReal) : ℝ)
 
@@ -209,6 +218,7 @@ section CTGenerators
 variable {S : Type*}
 
 /-- Action-fixed generator matrix $Q_a(s, s') = G(s, a, s')$ for action `a : Fin 2`. -/
+@[expose]
 def ctActionGenerator (G : S → Fin 2 → S → ℝ) (a : Fin 2) : Matrix S S ℝ :=
   Matrix.of fun s s' ↦ G s a s'
 
@@ -221,6 +231,7 @@ lemma ctActionGenerator_apply (G : S → Fin 2 → S → ℝ) (a : Fin 2) (s s' 
 
 /-- Single-arm continuous-time generator matrix $G^{\bar{\pi}}(s, s') = \sum_{a \in \{0, 1\}}
 G(s, a, s') \bar{\pi}(a \mid s)$ induced by a policy `π : Matrix S (Fin 2) ℝ`. -/
+@[expose]
 def ctPolicyGenerator (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ) : Matrix S S ℝ :=
   Matrix.of fun s s' ↦ ∑ a : Fin 2, G s a s' * π s a
 
@@ -313,6 +324,7 @@ theorem departureRate_ctPolicyGenerator_le_maxExitRate (G : S → Fin 2 → S �
 
 /-- Uniformized discrete-time MDP transition kernel $P_\gamma(s, a, s') = \mathbf{1}_{\{s' = s\}}
 + G(s, a, s') / \gamma$ at clock rate `γ : ℝ`. -/
+@[expose]
 noncomputable def uniformizedKernel (G : S → Fin 2 → S → ℝ) (γ : ℝ)
     (s : S) (a : Fin 2) (s' : S) : ℝ :=
   if s' = s then 1 - ctExitRate G s a / γ else G s a s' / γ
@@ -399,6 +411,7 @@ variable {S : Type*} [Fintype S]
 /-- Rate-independent continuous-time unichain property of a policy `π` under rate kernel `G`:
 `ctPolicyGenerator G π` is a Markov generator possessing a unique stationary probability
 distribution `ν` (`ν ᵥ* ctPolicyGenerator G π = 0`). -/
+@[expose]
 def IsCTUnichainPolicy (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ) : Prop :=
   (ctPolicyGenerator G π).IsMarkovGenerator ∧
     ∃! ν : S → ℝ, IsProbDist ν ∧ ν ᵥ* ctPolicyGenerator G π = 0
@@ -432,6 +445,7 @@ theorem IsCTUnichainPolicy.nonempty_state {G : S → Fin 2 → S → ℝ} {π : 
 
 /-- Unique stationary state distribution $\nu^{\bar{\pi}}$ of a continuous-time unichain policy
 `π`. -/
+@[expose]
 noncomputable def ctPolicyStationary {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hUπ : IsCTUnichainPolicy G π) : S → ℝ :=
   hUπ.existsUnique_stationary.choose
@@ -459,6 +473,7 @@ theorem eq_ctPolicyStationary {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fi
 
 /-- Rate-independent recurrent class (positive stationary support) of a continuous-time unichain
 policy `π`. -/
+@[expose]
 def ctUniqueClosedClass {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hUπ : IsCTUnichainPolicy G π) : Set S :=
   {s : S | 0 < ctPolicyStationary hUπ s}
@@ -486,6 +501,7 @@ theorem nonempty_ctUniqueClosedClass {G : S → Fin 2 → S → ℝ} {π : Matri
 
 /-- Stationary state-action occupancy measure $y^{\bar{\pi}}(s, a) = \nu^{\bar{\pi}}(s)
 \bar{\pi}(a \mid s)$ of a continuous-time unichain policy `π`. -/
+@[expose]
 noncomputable def ctPolicyStateActionOccupancy {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hUπ : IsCTUnichainPolicy G π) (sa : S × Fin 2) : ℝ :=
   ctPolicyStationary hUπ sa.1 * π sa.1 sa.2
@@ -501,6 +517,7 @@ lemma ctPolicyStateActionOccupancy_apply {G : S → Fin 2 → S → ℝ} {π : M
 
 /-- Long-run average reward $V_1^{\bar{\pi}} = \sum_{s, a} r(s, a) y^{\bar{\pi}}(s, a)$ of a
 continuous-time unichain single-armed policy `π`. -/
+@[expose]
 noncomputable def ctSingleArmAverageReward (r : S → Fin 2 → ℝ) {G : S → Fin 2 → S → ℝ}
     {π : Matrix S (Fin 2) ℝ} (hUπ : IsCTUnichainPolicy G π) : ℝ :=
   ∑ s : S, ∑ a : Fin 2, r s a * ctPolicyStateActionOccupancy hUπ (s, a)
@@ -522,6 +539,7 @@ theorem ctSingleArmAverageReward_eq_sum_stationary (r : S → Fin 2 → ℝ) {G 
 
 /-- Stationary active-action fraction $\sum_{s \in \mathbb{S}} y^{\bar{\pi}}(s, 1)$ of a
 continuous-time unichain single-armed policy `π`. -/
+@[expose]
 noncomputable def ctSingleArmActiveRate {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hUπ : IsCTUnichainPolicy G π) : ℝ :=
   ∑ s : S, ctPolicyStateActionOccupancy hUπ (s, 1)
@@ -560,6 +578,7 @@ theorem isCTUnichainPolicy_iff_isUnichain_uniformized {G : S → Fin 2 → S →
   exact and_iff_right hGen
 
 /-- Canonical strictly dominating single-arm uniformization rate $g_{\max} + 1$. -/
+@[expose]
 noncomputable def ctCanonicalRate (G : S → Fin 2 → S → ℝ) : ℝ := maxExitRate G + 1
 
 lemma ctCanonicalRate_def (G : S → Fin 2 → S → ℝ) : ctCanonicalRate G = maxExitRate G + 1 := rfl
@@ -663,6 +682,7 @@ theorem ctSingleArmActiveRate_eq_singleArmActiveRate {G : S → Fin 2 → S → 
 
 /-- Rate-independent continuous-time unichain MDP condition: `G` is a continuous-time MDP rate
 kernel and every deterministic stationary policy `d : S → Fin 2` is unichain in continuous time. -/
+@[expose]
 def IsCTUnichainMDP (G : S → Fin 2 → S → ℝ) : Prop :=
   IsCTMDPRateKernel G ∧ ∀ d : S → Fin 2, IsCTUnichainPolicy G (deterministicPolicyMatrix d)
 
@@ -751,6 +771,7 @@ variable {S : Type*} [Fintype S]
 
 /-- Feasibility of a state-action occupancy vector `y : S × Fin 2 → ℝ` for the continuous-time
 single-armed linear program with active budget fraction `α`. -/
+@[expose]
 def IsCTSingleArmLPFeasible (G : S → Fin 2 → S → ℝ) (α : ℝ) (y : S × Fin 2 → ℝ) : Prop :=
   (∑ s : S, y (s, 1) = α) ∧ (∀ s : S, ∑ s' : S, ∑ a : Fin 2, y (s', a) * G s' a s = 0) ∧
     (∑ sa : S × Fin 2, y sa = 1) ∧ (∀ sa : S × Fin 2, 0 ≤ y sa)
@@ -795,6 +816,7 @@ theorem IsCTSingleArmLPFeasible.nonempty_state {G : S → Fin 2 → S → ℝ} {
 
 /-- Optimality of a state-action occupancy vector `yOpt` for the continuous-time single-armed LP
 relaxation with active budget fraction `α`. -/
+@[expose]
 def IsCTSingleArmLPOptimal (G : S → Fin 2 → S → ℝ) (r : S → Fin 2 → ℝ) (α : ℝ)
     (yOpt : S × Fin 2 → ℝ) : Prop :=
   IsCTSingleArmLPFeasible G α yOpt ∧
@@ -926,6 +948,7 @@ theorem ctSingleArmActiveRate_inducedSingleArmPolicy {G : S → Fin 2 → S → 
 /-- Stationary joint state-action distribution of an $N$-armed continuous-time restless bandit
 policy satisfying `IsProbDist μ`, the hard budget constraint $\sum_{i=1}^N A_i = B$, and per-arm
 continuous-time generator flow balance. -/
+@[expose]
 def IsCTNArmStationaryJointDist (N : ℕ) (G : S → Fin 2 → S → ℝ) (B : ℕ)
     (μ : (Fin N → S) × (Fin N → Fin 2) → ℝ) : Prop :=
   IsProbDist μ ∧ (∀ x, 0 < μ x → ∑ i : Fin N, (x.2 i).val = B) ∧
@@ -1020,5 +1043,426 @@ theorem nArmAverageReward_le_singleArmLPObj_of_isCTSingleArmLPOptimal {N B : ℕ
   rw [← singleArmLPObj_empiricalArmOccupancy r μ]
   exact hyOpt.le_obj (isCTSingleArmLPFeasible_empiricalArmOccupancy hG hN hB hμ)
 end CTSingleArmLPUniformizedAndNArm
+
+/-! ### Part 4: Eq. `(14)` Continuous-Time Cesàro Relaxation Upper Bound -/
+
+section CTNArmCesaroRelaxation
+variable {S : Type*} [Fintype S]
+
+private lemma tendsto_finset_sum_ct {ι α : Type*} (s : Finset ι) {l : Filter α}
+    {f : ι → α → ℝ} {a : ι → ℝ} (hf : ∀ i ∈ s, Tendsto (f i) l (𝓝 (a i))) :
+    Tendsto (fun x ↦ ∑ i ∈ s, f i x) l (𝓝 (∑ i ∈ s, a i)) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [tendsto_const_nhds]
+  | insert i s hi ih =>
+    simp only [Finset.sum_insert hi]
+    exact (hf i (Finset.mem_insert_self i s)).add
+      (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
+
+/-- Continuous-time finite-horizon time-averaged distribution
+$\frac{1}{T} \int_0^T \mu(t)\,dt$ of a time-indexed family `μ : ℝ → Ω → ℝ`. -/
+@[expose]
+noncomputable def ctTimeAvgDist {Ω : Type*} (μ : ℝ → Ω → ℝ) (T : ℝ) (x : Ω) : ℝ :=
+  (1 / T) * ∫ t in (0 : ℝ)..T, μ t x
+
+lemma ctTimeAvgDist_def {Ω : Type*} (μ : ℝ → Ω → ℝ) (T : ℝ) :
+    ctTimeAvgDist μ T = fun x ↦ (1 / T) * ∫ t in (0 : ℝ)..T, μ t x := rfl
+
+@[simp, grind =]
+lemma ctTimeAvgDist_apply {Ω : Type*} (μ : ℝ → Ω → ℝ) (T : ℝ) (x : Ω) :
+    ctTimeAvgDist μ T x = (1 / T) * ∫ t in (0 : ℝ)..T, μ t x := rfl
+
+/-- Continuous-time finite-horizon $N$-armed Cesàro time-average reward
+$\frac{1}{T} \int_0^T \frac{1}{N} \sum_{i=1}^N \mathbb{E}[r(S_i(t), A_i(t))]\,dt$
+matching Eq. (14). -/
+@[expose]
+noncomputable def nArmCTFiniteHorizonAvgReward {N : ℕ} (r : S → Fin 2 → ℝ)
+    (μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ) (T : ℝ) : ℝ :=
+  (1 / T) * ∫ t in (0 : ℝ)..T, nArmAverageReward N r (μ t)
+
+lemma nArmCTFiniteHorizonAvgReward_def {N : ℕ} (r : S → Fin 2 → ℝ)
+    (μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ) (T : ℝ) :
+    nArmCTFiniteHorizonAvgReward r μ T =
+      (1 / T) * ∫ t in (0 : ℝ)..T, nArmAverageReward N r (μ t) := rfl
+
+/-- The continuous-time finite-horizon $N$-armed average reward equals `nArmAverageReward`
+evaluated at `ctTimeAvgDist μ T` whenever each coordinate `t ↦ μ t x` is interval integrable on
+`0..T`. -/
+theorem nArmCTFiniteHorizonAvgReward_eq_nArmAverageReward_ctTimeAvgDist {N : ℕ}
+    (r : S → Fin 2 → ℝ) {μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ} {T : ℝ}
+    (hint : ∀ x : (Fin N → S) × (Fin N → Fin 2), IntervalIntegrable (fun t ↦ μ t x) volume 0 T) :
+    nArmCTFiniteHorizonAvgReward r μ T = nArmAverageReward N r (ctTimeAvgDist μ T) := by
+  rw [nArmCTFiniteHorizonAvgReward_def, nArmAverageReward_def]
+  simp_rw [nArmAverageReward_def, ctTimeAvgDist_apply]
+  have hint_prod : ∀ x ∈ (Finset.univ : Finset ((Fin N → S) × (Fin N → Fin 2))),
+      IntervalIntegrable (fun t ↦ μ t x * ∑ i : Fin N, r (x.1 i) (x.2 i)) volume 0 T :=
+    fun x _ ↦ (hint x).mul_const _
+  rw [intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_finsetSum hint_prod]
+  simp_rw [intervalIntegral.integral_mul_const]
+  rw [mul_left_comm]
+  congr 1; rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_; rw [mul_assoc]
+
+section CTTrajectory
+variable [DecidableEq S]
+
+private lemma fin_two_val_cast_eq_ite_ct (a : Fin 2) :
+    ((a.val : ℕ) : ℝ) = if a = 1 then 1 else 0 := by fin_cases a <;> simp
+
+/-- Valid continuous-time $N$-armed policy trajectory law
+`μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ` satisfying for all `t ≥ 0`: probability normalization,
+continuity on `[0, ∞)`, the hard budget constraint Eq. (15)
+($\sum_{i=1}^N A_i(t) = B$), and the Kolmogorov forward integral identity under rate kernel `G`. -/
+@[expose]
+def IsCTNArmTrajectoryDist (N : ℕ) (G : S → Fin 2 → S → ℝ) (B : ℕ)
+    (μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ) : Prop :=
+  (∀ t : ℝ, 0 ≤ t → IsProbDist (μ t)) ∧
+    (∀ x : (Fin N → S) × (Fin N → Fin 2), ContinuousOn (fun t ↦ μ t x) (Set.Ici 0)) ∧
+    (∀ t : ℝ, 0 ≤ t → ∀ x : (Fin N → S) × (Fin N → Fin 2),
+      0 < μ t x → ∑ i : Fin N, (x.2 i).val = B) ∧
+    (∀ T : ℝ, 0 ≤ T → ∀ i : Fin N, ∀ s : S,
+      (∑ x : (Fin N → S) × (Fin N → Fin 2) with x.1 i = s, μ T x) -
+          (∑ x : (Fin N → S) × (Fin N → Fin 2) with x.1 i = s, μ 0 x) =
+        ∫ t in (0 : ℝ)..T, ∑ s' : S, ∑ a : Fin 2, armMarginal (μ t) i (s', a) * G s' a s)
+
+lemma isCTNArmTrajectoryDist_def (N : ℕ) (G : S → Fin 2 → S → ℝ) (B : ℕ)
+    (μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ) : IsCTNArmTrajectoryDist N G B μ =
+      ((∀ t : ℝ, 0 ≤ t → IsProbDist (μ t)) ∧
+        (∀ x : (Fin N → S) × (Fin N → Fin 2), ContinuousOn (fun t ↦ μ t x) (Set.Ici 0)) ∧
+        (∀ t : ℝ, 0 ≤ t → ∀ x : (Fin N → S) × (Fin N → Fin 2),
+          0 < μ t x → ∑ i : Fin N, (x.2 i).val = B) ∧
+        (∀ T : ℝ, 0 ≤ T → ∀ i : Fin N, ∀ s : S,
+          (∑ x : (Fin N → S) × (Fin N → Fin 2) with x.1 i = s, μ T x) -
+              (∑ x : (Fin N → S) × (Fin N → Fin 2) with x.1 i = s, μ 0 x) =
+            ∫ t in (0 : ℝ)..T,
+              ∑ s' : S, ∑ a : Fin 2, armMarginal (μ t) i (s', a) * G s' a s)) := rfl
+
+/-- Every stationary continuous-time joint distribution `IsCTNArmStationaryJointDist N G B μ`
+defines a constant `IsCTNArmTrajectoryDist`. -/
+theorem isCTNArmTrajectoryDist_const {N B : ℕ} {G : S → Fin 2 → S → ℝ}
+    {μ : (Fin N → S) × (Fin N → Fin 2) → ℝ} (hμ : IsCTNArmStationaryJointDist N G B μ) :
+    IsCTNArmTrajectoryDist N G B (fun _ ↦ μ) := by
+  refine ⟨fun _ _ ↦ hμ.isProbDist, fun _ ↦ continuousOn_const, fun _ _ _ hx ↦ hμ.budget hx,
+    fun T _ i s ↦ ?_⟩
+  simp_rw [hμ.flow_balance i s, intervalIntegral.integral_zero, sub_self]
+
+private lemma intervalIntegrable_of_isCTNArmTrajectoryDist {N B : ℕ} {G : S → Fin 2 → S → ℝ}
+    {μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ} (hμ : IsCTNArmTrajectoryDist N G B μ)
+    {T : ℝ} (hT : 0 ≤ T) (x : (Fin N → S) × (Fin N → Fin 2)) :
+    IntervalIntegrable (fun t ↦ μ t x) volume 0 T := by
+  refine ((hμ.2.1 x).mono ?_).intervalIntegrable
+  rw [Set.uIcc_of_le hT]
+  exact fun _ ht ↦ ht.1
+
+private lemma intervalIntegrable_armMarginal_of_isCTNArmTrajectoryDist {N B : ℕ}
+    {G : S → Fin 2 → S → ℝ} {μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ}
+    (hμ : IsCTNArmTrajectoryDist N G B μ) {T : ℝ} (hT : 0 ≤ T) (i : Fin N) (sa : S × Fin 2) :
+    IntervalIntegrable (fun t ↦ armMarginal (μ t) i sa) volume 0 T := by
+  simp_rw [armMarginal_apply, Finset.sum_filter]
+  simpa only [Finset.sum_fn] using IntervalIntegrable.sum Finset.univ fun x _ ↦ by
+    by_cases hx : x.1 i = sa.1 ∧ x.2 i = sa.2
+    · simp [hx, intervalIntegrable_of_isCTNArmTrajectoryDist hμ hT x]
+    · simp [hx]
+
+private lemma isProbDist_ctTimeAvgDist {Ω : Type*} [Fintype Ω] {μ : ℝ → Ω → ℝ}
+    (hProb : ∀ t ≥ 0, IsProbDist (μ t))
+    (hInt : ∀ T ≥ 0, ∀ x, IntervalIntegrable (fun t ↦ μ t x) volume 0 T)
+    {T : ℝ} (hT : 0 < T) : IsProbDist (ctTimeAvgDist μ T) := by
+  refine isProbDist_iff.mpr ⟨fun x ↦ ?_, ?_⟩
+  · rw [ctTimeAvgDist_apply]
+    refine mul_nonneg (by positivity) (intervalIntegral.integral_nonneg hT.le fun t ht ↦ ?_)
+    exact (hProb t ht.1).nonneg x
+  · simp_rw [ctTimeAvgDist_apply, ← Finset.mul_sum]
+    rw [← intervalIntegral.integral_finsetSum fun x _ ↦ hInt T hT.le x]
+    have hcongr : ∫ t in (0 : ℝ)..T, ∑ x : Ω, μ t x = ∫ _t in (0 : ℝ)..T, (1 : ℝ) := by
+      refine intervalIntegral.integral_congr fun t ht ↦ ?_
+      rw [Set.uIcc_of_le hT.le] at ht
+      exact (hProb t ht.1).sum_eq_one
+    rw [hcongr, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one,
+      one_div_mul_cancel hT.ne']
+
+private lemma empiricalArmOccupancy_ctTimeAvgDist_mem_Icc {N B : ℕ} (hN : 0 < N)
+    {G : S → Fin 2 → S → ℝ} {μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ}
+    (hμ : IsCTNArmTrajectoryDist N G B μ) {T : ℝ} (hT : 0 < T) (sa : S × Fin 2) :
+    empiricalArmOccupancy (ctTimeAvgDist μ T) sa ∈ Set.Icc (0 : ℝ) 1 := by
+  have hprob := isProbDist_ctTimeAvgDist hμ.1
+    (fun T' hT' x ↦ intervalIntegrable_of_isCTNArmTrajectoryDist hμ hT' x) hT
+  refine ⟨?_, ?_⟩
+  · rw [empiricalArmOccupancy_apply]
+    refine mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ ↦ ?_)
+    rw [armMarginal_apply]
+    exact Finset.sum_nonneg fun x _ ↦ hprob.nonneg x
+  · rw [empiricalArmOccupancy_apply]
+    have hle : ∀ i : Fin N, armMarginal (ctTimeAvgDist μ T) i sa ≤ 1 := fun i ↦ by
+      rw [← hprob.sum_eq_one, armMarginal_apply, Finset.sum_filter]
+      refine Finset.sum_le_sum fun x _ ↦ ?_
+      split_ifs
+      · exact le_rfl
+      · exact hprob.nonneg x
+    calc (1 / (N : ℝ)) * ∑ i : Fin N, armMarginal (ctTimeAvgDist μ T) i sa
+        ≤ (1 / (N : ℝ)) * ∑ _i : Fin N, (1 : ℝ) :=
+          mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ hle i) (by positivity)
+      _ = 1 := by simp [Nat.cast_ne_zero.mpr hN.ne']
+
+private lemma empiricalArmOccupancy_ctTimeAvgDist_budget {N B : ℕ} (hN : 0 < N) {α : ℝ}
+    (hB : (B : ℝ) = α * (N : ℝ)) {G : S → Fin 2 → S → ℝ}
+    {μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ} (hμ : IsCTNArmTrajectoryDist N G B μ)
+    {T : ℝ} (hT : 0 < T) :
+    ∑ s : S, empiricalArmOccupancy (ctTimeAvgDist μ T) (s, 1) = α := by
+  have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  have hprobAvg := isProbDist_ctTimeAvgDist hμ.1
+    (fun T' hT' x ↦ intervalIntegrable_of_isCTNArmTrajectoryDist hμ hT' x) hT
+  have hbudAvg : ∀ x : (Fin N → S) × (Fin N → Fin 2),
+      0 < ctTimeAvgDist μ T x → ∑ i : Fin N, (x.2 i).val = B := by
+    intro x hx
+    rw [ctTimeAvgDist_apply] at hx
+    have hint_pos : 0 < ∫ t in (0 : ℝ)..T, μ t x := by
+      by_contra hle; push Not at hle
+      have hmul : (1 / T) * ∫ t in (0 : ℝ)..T, μ t x ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (by positivity) hle
+      linarith
+    have hex : ∃ t ∈ Set.Icc (0 : ℝ) T, 0 < μ t x := by
+      by_contra hnone; push Not at hnone
+      have hzero : ∫ t in (0 : ℝ)..T, μ t x = 0 := by
+        have hcongr : ∫ t in (0 : ℝ)..T, μ t x = ∫ _t in (0 : ℝ)..T, (0 : ℝ) := by
+          refine intervalIntegral.integral_congr fun t ht ↦ ?_
+          rw [Set.uIcc_of_le hT.le] at ht
+          exact le_antisymm (hnone t ht) ((hμ.1 t ht.1).nonneg x)
+        rw [hcongr, intervalIntegral.integral_zero]
+      linarith
+    obtain ⟨t, ht, ht_pos⟩ := hex
+    exact hμ.2.2.1 t ht.1 x ht_pos
+  simp_rw [empiricalArmOccupancy_apply, ← Finset.mul_sum]
+  rw [Finset.sum_comm]
+  simp_rw [sum_state_armMarginal, Finset.sum_filter]
+  rw [Finset.sum_comm]
+  have hact_sum : ∑ x : (Fin N → S) × (Fin N → Fin 2), ∑ i : Fin N,
+      (if x.2 i = 1 then ctTimeAvgDist μ T x else 0) = (B : ℝ) := by
+    calc ∑ x : (Fin N → S) × (Fin N → Fin 2), ∑ i : Fin N,
+            (if x.2 i = 1 then ctTimeAvgDist μ T x else 0)
+        = ∑ x : (Fin N → S) × (Fin N → Fin 2),
+            ctTimeAvgDist μ T x * ∑ i : Fin N, ((x.2 i).val : ℝ) := by
+          refine Finset.sum_congr rfl fun x _ ↦ ?_
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [fin_two_val_cast_eq_ite_ct (x.2 i)]; split_ifs <;> ring
+      _ = ∑ x : (Fin N → S) × (Fin N → Fin 2), ctTimeAvgDist μ T x * (B : ℝ) := by
+          refine Finset.sum_congr rfl fun x _ ↦ ?_
+          rcases eq_or_lt_of_le (hprobAvg.nonneg x) with hx0 | hx_pos
+          · rw [← hx0, zero_mul, zero_mul]
+          · rw [← Nat.cast_sum, hbudAvg x hx_pos]
+      _ = (B : ℝ) := by rw [← Finset.sum_mul, hprobAvg.sum_eq_one, one_mul]
+  rw [hact_sum, hB]; field_simp [hN_ne]
+
+private lemma armMarginal_ctTimeAvgDist {N B : ℕ} {G : S → Fin 2 → S → ℝ}
+    {μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ} (hμ : IsCTNArmTrajectoryDist N G B μ)
+    {T : ℝ} (hT : 0 ≤ T) (i : Fin N) (sa : S × Fin 2) :
+    armMarginal (ctTimeAvgDist μ T) i sa = (1 / T) * ∫ t in (0 : ℝ)..T, armMarginal (μ t) i sa := by
+  simp_rw [armMarginal_apply, ctTimeAvgDist_apply, ← Finset.mul_sum, Finset.sum_filter]
+  congr 1
+  symm
+  have hif : ∀ x : (Fin N → S) × (Fin N → Fin 2),
+      (if x.1 i = sa.1 ∧ x.2 i = sa.2 then ∫ t in (0 : ℝ)..T, μ t x else 0) =
+        ∫ t in (0 : ℝ)..T, (if x.1 i = sa.1 ∧ x.2 i = sa.2 then μ t x else 0) :=
+    fun x ↦ by split_ifs <;> simp
+  simp_rw [hif]
+  refine intervalIntegral.integral_finsetSum fun x _ ↦ ?_
+  by_cases hx : x.1 i = sa.1 ∧ x.2 i = sa.2
+  · simp [hx, intervalIntegrable_of_isCTNArmTrajectoryDist hμ hT x]
+  · simp [hx]
+
+/-- Continuous-time Kolmogorov flow-balance error bound for `empiricalArmOccupancy
+(ctTimeAvgDist μ T)` along any `IsCTNArmTrajectoryDist`: bounded by `1 / T`. -/
+theorem abs_empiricalArmOccupancy_ctTimeAvgDist_flow_error_le {N B : ℕ} (hN : 0 < N)
+    {G : S → Fin 2 → S → ℝ} {μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ}
+    (hμ : IsCTNArmTrajectoryDist N G B μ) {T : ℝ} (hT : 0 < T) (s : S) :
+    |∑ s' : S, ∑ a : Fin 2, empiricalArmOccupancy (ctTimeAvgDist μ T) (s', a) * G s' a s| ≤
+      1 / T := by
+  have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  let stateMarg (t : ℝ) (i : Fin N) : ℝ :=
+    ∑ x : (Fin N → S) × (Fin N → Fin 2) with x.1 i = s, μ t x
+  have hstep : ∀ i : Fin N,
+      ∑ s' : S, ∑ a : Fin 2, armMarginal (ctTimeAvgDist μ T) i (s', a) * G s' a s =
+        (1 / T) * (stateMarg T i - stateMarg 0 i) := fun i ↦ by
+    simp_rw [armMarginal_ctTimeAvgDist hμ hT.le]
+    have hswap :
+        ∑ s' : S, ∑ a : Fin 2, ((1 / T) * ∫ t in (0 : ℝ)..T, armMarginal (μ t) i (s', a)) *
+            G s' a s =
+          (1 / T) * ∫ t in (0 : ℝ)..T,
+            ∑ s' : S, ∑ a : Fin 2, armMarginal (μ t) i (s', a) * G s' a s := by
+      calc ∑ s' : S, ∑ a : Fin 2,
+              ((1 / T) * ∫ t in (0 : ℝ)..T, armMarginal (μ t) i (s', a)) * G s' a s
+          = (1 / T) * ∑ s' : S, ∑ a : Fin 2,
+              ∫ t in (0 : ℝ)..T, armMarginal (μ t) i (s', a) * G s' a s := by
+            rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s' _ ↦ ?_
+            rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun a _ ↦ ?_
+            rw [mul_assoc, intervalIntegral.integral_mul_const]
+        _ = (1 / T) * ∫ t in (0 : ℝ)..T,
+              ∑ s' : S, ∑ a : Fin 2, armMarginal (μ t) i (s', a) * G s' a s := by
+            congr 1; symm
+            have hint1 : ∀ s' ∈ (Finset.univ : Finset S), IntervalIntegrable
+                (fun t ↦ ∑ a : Fin 2, armMarginal (μ t) i (s', a) * G s' a s) volume 0 T :=
+              fun s' _ ↦ by
+                simpa only [Finset.sum_fn] using IntervalIntegrable.sum Finset.univ fun a _ ↦
+                  (intervalIntegrable_armMarginal_of_isCTNArmTrajectoryDist
+                    hμ hT.le i (s', a)).mul_const _
+            rw [intervalIntegral.integral_finsetSum hint1]
+            refine Finset.sum_congr rfl fun s' _ ↦
+              intervalIntegral.integral_finsetSum fun a _ ↦
+                (intervalIntegrable_armMarginal_of_isCTNArmTrajectoryDist
+                  hμ hT.le i (s', a)).mul_const _
+    rw [hswap, ← hμ.2.2.2 T hT.le i s]
+  have havg :
+      ∑ s' : S, ∑ a : Fin 2, empiricalArmOccupancy (ctTimeAvgDist μ T) (s', a) * G s' a s =
+        (1 / (N : ℝ)) * ∑ i : Fin N, (1 / T) * (stateMarg T i - stateMarg 0 i) := by
+    simp_rw [empiricalArmOccupancy_apply]
+    calc ∑ s' : S, ∑ a : Fin 2,
+            ((1 / (N : ℝ)) * ∑ i : Fin N, armMarginal (ctTimeAvgDist μ T) i (s', a)) * G s' a s
+        = ∑ s' : S, ∑ a : Fin 2, ∑ i : Fin N,
+            (1 / (N : ℝ)) * (armMarginal (ctTimeAvgDist μ T) i (s', a) * G s' a s) := by
+          refine Finset.sum_congr rfl fun s' _ ↦ Finset.sum_congr rfl fun a _ ↦ ?_
+          rw [Finset.mul_sum, Finset.sum_mul]; refine Finset.sum_congr rfl fun i _ ↦ by ring
+      _ = ∑ s' : S, ∑ i : Fin N, ∑ a : Fin 2,
+            (1 / (N : ℝ)) * (armMarginal (ctTimeAvgDist μ T) i (s', a) * G s' a s) :=
+          Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+      _ = ∑ i : Fin N, ∑ s' : S, ∑ a : Fin 2,
+            (1 / (N : ℝ)) * (armMarginal (ctTimeAvgDist μ T) i (s', a) * G s' a s) :=
+          Finset.sum_comm
+      _ = (1 / (N : ℝ)) * ∑ i : Fin N,
+            ∑ s' : S, ∑ a : Fin 2, armMarginal (ctTimeAvgDist μ T) i (s', a) * G s' a s := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s' _ ↦ (Finset.mul_sum ..).symm
+      _ = (1 / (N : ℝ)) * ∑ i : Fin N, (1 / T) * (stateMarg T i - stateMarg 0 i) := by
+          congr 1; exact Finset.sum_congr rfl fun i _ ↦ hstep i
+  have hbound : ∀ i : Fin N, |stateMarg T i - stateMarg 0 i| ≤ 1 := fun i ↦ by
+    have h01 : ∀ t : ℝ, 0 ≤ t → 0 ≤ stateMarg t i ∧ stateMarg t i ≤ 1 := fun t ht ↦ by
+      refine ⟨Finset.sum_nonneg fun x _ ↦ (hμ.1 t ht).nonneg x, ?_⟩
+      dsimp only [stateMarg]
+      rw [← (hμ.1 t ht).sum_eq_one, Finset.sum_filter]
+      exact Finset.sum_le_sum fun x _ ↦ by split_ifs <;> simp [(hμ.1 t ht).nonneg x]
+    rw [abs_sub_le_iff]
+    constructor <;> linarith [(h01 T hT.le).1, (h01 T hT.le).2, (h01 0 le_rfl).1, (h01 0 le_rfl).2]
+  rw [havg, abs_mul, abs_of_pos (by positivity)]
+  calc (1 / (N : ℝ)) * |∑ i : Fin N, (1 / T) * (stateMarg T i - stateMarg 0 i)|
+      ≤ (1 / (N : ℝ)) * ∑ i : Fin N, |(1 / T) * (stateMarg T i - stateMarg 0 i)| :=
+        mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
+    _ ≤ (1 / (N : ℝ)) * ∑ _i : Fin N, (1 / T) := by
+        refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ ?_) (by positivity)
+        rw [abs_mul, abs_of_pos (by positivity)]
+        simpa using mul_le_mul_of_nonneg_left (hbound i) (by positivity : (0 : ℝ) ≤ 1 / T)
+    _ = 1 / T := by simp [hN_ne]
+
+/-- **Eq. `(14)` Continuous-time Cesàro relaxation upper bound (Eq. (14),
+Eq. (LP-CT)):** for any valid continuous-time $N$-armed trajectory law
+`μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ` with hard budget $B = \alpha N$ and any optimal
+`LP-CT` occupancy `yOpt`, `nArmCTFiniteHorizonAvgReward r μ T ≤ singleArmLPObj r yOpt + ε`
+eventually as `T → ∞`. -/
+theorem eventually_nArmCTFiniteHorizonAvgReward_le_singleArmLPObj_add {N B : ℕ} (hN : 0 < N)
+    {G : S → Fin 2 → S → ℝ} (r : S → Fin 2 → ℝ) {α : ℝ} (hB : (B : ℝ) = α * (N : ℝ))
+    {μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ} (hμ : IsCTNArmTrajectoryDist N G B μ)
+    {yOpt : S × Fin 2 → ℝ} (hyOpt : IsCTSingleArmLPOptimal G r α yOpt)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ T : ℝ in atTop, nArmCTFiniteHorizonAvgReward r μ T ≤ singleArmLPObj r yOpt + ε := by
+  by_contra hnot
+  have hfreq : ∃ᶠ T : ℝ in atTop, singleArmLPObj r yOpt + ε < nArmCTFiniteHorizonAvgReward r μ T :=
+    (Filter.not_eventually.mp hnot).mono fun _ h ↦ not_le.mp h
+  have hseq_ex : ∀ k : ℕ, ∃ T : ℝ, (k + 1 : ℝ) ≤ T ∧
+      singleArmLPObj r yOpt + ε < nArmCTFiniteHorizonAvgReward r μ T := fun k ↦
+    Filter.frequently_atTop.mp hfreq (k + 1 : ℝ)
+  choose Tseq hT_ge hT_prop using hseq_ex
+  let seq : ℕ → S × Fin 2 → ℝ := fun k ↦ empiricalArmOccupancy (ctTimeAvgDist μ (Tseq k))
+  have hT_pos : ∀ k : ℕ, 0 < Tseq k := fun k ↦ lt_of_lt_of_le (by positivity) (hT_ge k)
+  have hK : IsCompact (Set.pi Set.univ fun _ : S × Fin 2 ↦ Set.Icc (0 : ℝ) 1) :=
+    isCompact_univ_pi fun _ ↦ isCompact_Icc
+  have hmem : ∀ k : ℕ, seq k ∈ Set.pi Set.univ fun _ : S × Fin 2 ↦ Set.Icc (0 : ℝ) 1 :=
+    fun k sa _ ↦ empiricalArmOccupancy_ctTimeAvgDist_mem_Icc hN hμ (hT_pos k) sa
+  obtain ⟨yInf, _, ψ, hψ_mono, hyInf_lim⟩ := hK.tendsto_subseq hmem
+  have hT_tendsto : Tendsto (fun k : ℕ ↦ (1 : ℝ) / Tseq (ψ k)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun k : ℕ ↦ (1 : ℝ) / ((ψ k + 1 : ℕ) : ℝ)) atTop (𝓝 0) :=
+      tendsto_one_div_atTop_nhds_zero_nat.comp
+        (tendsto_atTop_atTop.mpr fun b ↦ ⟨b, fun k hk ↦ by
+          have hkψ : k ≤ ψ k := hψ_mono.id_le k
+          omega⟩)
+    refine squeeze_zero_norm (fun k ↦ ?_) h1
+    have hpos := hT_pos (ψ k)
+    rw [Real.norm_eq_abs, abs_of_pos (by positivity)]
+    have hle : ((ψ k + 1 : ℕ) : ℝ) ≤ Tseq (ψ k) := by
+      rw [Nat.cast_add, Nat.cast_one]; linarith [hT_ge (ψ k)]
+    exact one_div_le_one_div_of_le (by positivity) hle
+  have hyInf_feas : IsCTSingleArmLPFeasible G α yInf := by
+    rw [isCTSingleArmLPFeasible_iff]
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · have hconst : ∀ k : ℕ, ∑ s : S, seq (ψ k) (s, 1) = α := fun k ↦
+        empiricalArmOccupancy_ctTimeAvgDist_budget hN hB hμ (hT_pos (ψ k))
+      have hlim : Tendsto (fun k ↦ ∑ s : S, seq (ψ k) (s, 1)) atTop
+          (𝓝 (∑ s : S, yInf (s, 1))) :=
+        tendsto_finset_sum_ct _ fun s _ ↦
+          (continuous_apply (s, 1)).continuousAt.tendsto.comp hyInf_lim
+      exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr fun k ↦ (hconst k).symm)
+    · intro s
+      have herr : Tendsto (fun k ↦
+          ∑ s' : S, ∑ a : Fin 2, seq (ψ k) (s', a) * G s' a s) atTop (𝓝 0) := by
+        refine squeeze_zero_norm (fun k ↦ ?_) hT_tendsto
+        rw [Real.norm_eq_abs]
+        exact abs_empiricalArmOccupancy_ctTimeAvgDist_flow_error_le hN hμ (hT_pos (ψ k)) s
+      have hlim : Tendsto (fun k ↦
+          ∑ s' : S, ∑ a : Fin 2, seq (ψ k) (s', a) * G s' a s) atTop
+          (𝓝 (∑ s' : S, ∑ a : Fin 2, yInf (s', a) * G s' a s)) := by
+        refine tendsto_finset_sum_ct _ fun s' _ ↦ tendsto_finset_sum_ct _ fun a _ ↦ ?_
+        exact ((continuous_apply (s', a)).continuousAt.tendsto.comp hyInf_lim).mul_const _
+      exact tendsto_nhds_unique hlim herr
+    · have hconst : ∀ k : ℕ, ∑ sa : S × Fin 2, seq (ψ k) sa = 1 := fun k ↦ by
+        have hprob := isProbDist_ctTimeAvgDist hμ.1
+          (fun T' hT' x ↦ intervalIntegrable_of_isCTNArmTrajectoryDist hμ hT' x) (hT_pos (ψ k))
+        simp_rw [seq, empiricalArmOccupancy_apply, ← Finset.mul_sum]
+        rw [Finset.sum_comm]
+        simp_rw [sum_armMarginal, hprob.sum_eq_one, Finset.sum_const, Finset.card_univ,
+          Fintype.card_fin, nsmul_eq_mul, mul_one]
+        exact one_div_mul_cancel (Nat.cast_ne_zero.mpr hN.ne')
+      have hlim : Tendsto (fun k ↦ ∑ sa : S × Fin 2, seq (ψ k) sa) atTop
+          (𝓝 (∑ sa : S × Fin 2, yInf sa)) :=
+        tendsto_finset_sum_ct _ fun sa _ ↦ (continuous_apply sa).continuousAt.tendsto.comp hyInf_lim
+      exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr fun k ↦ (hconst k).symm)
+    · intro sa
+      have hlim : Tendsto (fun k ↦ seq (ψ k) sa) atTop (𝓝 (yInf sa)) :=
+        (continuous_apply sa).continuousAt.tendsto.comp hyInf_lim
+      exact ge_of_tendsto hlim (Eventually.of_forall fun k ↦ (hmem (ψ k) sa (Set.mem_univ _)).1)
+  have hobj_lim : Tendsto (fun k ↦ singleArmLPObj r (seq (ψ k))) atTop
+      (𝓝 (singleArmLPObj r yInf)) := by
+    refine tendsto_finset_sum_ct _ fun s _ ↦ tendsto_finset_sum_ct _ fun a _ ↦ ?_
+    exact tendsto_const_nhds.mul ((continuous_apply (s, a)).continuousAt.tendsto.comp hyInf_lim)
+  have hge : singleArmLPObj r yOpt + ε ≤ singleArmLPObj r yInf := by
+    refine ge_of_tendsto hobj_lim (Eventually.of_forall fun k ↦ ?_)
+    have hval := hT_prop (ψ k)
+    have hint : ∀ x, IntervalIntegrable (fun t ↦ μ t x) volume 0 (Tseq (ψ k)) :=
+      fun x ↦ intervalIntegrable_of_isCTNArmTrajectoryDist hμ (hT_pos (ψ k)).le x
+    rw [nArmCTFiniteHorizonAvgReward_eq_nArmAverageReward_ctTimeAvgDist r hint,
+      ← singleArmLPObj_empiricalArmOccupancy] at hval
+    exact hval.le
+  linarith [hyOpt.le_obj hyInf_feas]
+
+/-- **Eq. `(14)` Continuous-time Cesàro limit upper bound ($V_N^\pi \le V_1^{\mathrm{rel}}$):**
+if the finite-horizon continuous-time Cesàro average reward of any valid $N$-armed trajectory law
+`μ` with hard budget $B = \alpha N$ converges to `V`, then `V ≤ singleArmLPObj r yOpt`. -/
+theorem tendsto_nArmCTFiniteHorizonAvgReward_le_singleArmLPObj_of_isCTSingleArmLPOptimal
+    {N B : ℕ} (hN : 0 < N) {G : S → Fin 2 → S → ℝ} (r : S → Fin 2 → ℝ) {α : ℝ}
+    (hB : (B : ℝ) = α * (N : ℝ)) {μ : ℝ → (Fin N → S) × (Fin N → Fin 2) → ℝ}
+    (hμ : IsCTNArmTrajectoryDist N G B μ) {yOpt : S × Fin 2 → ℝ}
+    (hyOpt : IsCTSingleArmLPOptimal G r α yOpt) {V : ℝ}
+    (hV : Tendsto (nArmCTFiniteHorizonAvgReward r μ) atTop (𝓝 V)) :
+    V ≤ singleArmLPObj r yOpt := by
+  by_contra hlt
+  push Not at hlt
+  let ε := (V - singleArmLPObj r yOpt) / 2
+  have hε : 0 < ε := by dsimp only [ε]; linarith
+  have hev := eventually_nArmCTFiniteHorizonAvgReward_le_singleArmLPObj_add hN r hB hμ hyOpt hε
+  have hle : V ≤ singleArmLPObj r yOpt + ε := le_of_tendsto hV hev
+  dsimp only [ε] at hle
+  linarith
+
+end CTTrajectory
+
+end CTNArmCesaroRelaxation
 
 end Papers.arxiv_2306_00196

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernd Schröder, "Small Representations of
    Permutation Groups by Embedding the Domain in an Ordered Set", arXiv:2308.10394,
-   https://arxiv.org/abs/2308.10394v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2308.10394v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.GroupTheory.GroupAction.Transitive
 Formalizes invariant block systems, orbit-cut block partitions, restricted permutations `G|_B`,
 induced groups `G ↺ B` and `G ↺ ℬ`, the partition action kernel `N`, and the transitivity and
 cardinality lemmas from Section 2 of Bernd Schröder, *Small Representations of Permutation
-Groups by Embedding the Domain in an Ordered Set* (`arXiv:2308.10394v1`).
+Groups by Embedding the Domain in an Ordered Set* (`arXiv:2308.10394v3`).
 
 All proofs use only the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/

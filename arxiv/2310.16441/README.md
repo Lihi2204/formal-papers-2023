@@ -1,5 +1,7 @@
 # Grokking in Linear Estimators — A Solvable Model that Groks without Understanding (`arXiv:2310.16441v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical results in Noam Levi, Alon Beck, and Yohai Bar-Sinai, *Grokking in Linear Estimators -- A Solvable Model that Groks without Understanding* (`arXiv:2310.16441v1`, ICLR 2024).
 
 ## Scope

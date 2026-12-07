@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Measure.OpenPos
 /-!
 # Annular Dirichlet Positivity, Multiplicity Bounds, and Sign Counterexamples
 
-Complements `AnnulusSturmLiouvilleSpectrum` for Section 3 of Yongqian Han (`arXiv:2311.18308v1`),
+Complements `AnnulusSturmLiouvilleSpectrum` for Section 3 of Yongqian Han (`arXiv:2311.18308v2`),
 under standard Lean axioms, by proving:
 1. Strict positivity `0 < ζ 0`, annular Sobolev regularity `H¹₀(R) ∩ H^∞(R) ∩ C^∞(R)`, and
    weak/Dirichlet eigenvalue membership for the Dirichlet problem on `annulusOpens R₁ R₂`.
@@ -59,7 +59,7 @@ under standard Lean axioms, by proving:
 
 ## Source correspondence
 
-* Section 3 of `main.tex` (`arXiv:2311.18308v1`, lines 459–495).
+* Section 3 of `main.tex` (`arXiv:2311.18308v2`, lines 459–495).
 
 ## Formalization Notes
 

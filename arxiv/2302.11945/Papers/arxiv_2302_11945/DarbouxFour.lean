@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Tactic.NoncommRing
 Self-contained Lean 4 formalization of the abstract cubic symmetry algebra $Q_4(3)$ of Section 3.4
 (2D Darboux space $D_{\mathrm{IV}}$) of Ian Marquette, Junze Zhang, and Yao-Zhong Zhang,
 *Infinite-dimensional representations of cubic and quintic algebras and special functions*
-(`arXiv:2302.11945v1`).
+(`arXiv:2302.11945v2`).
 
 ## Main declarations
 

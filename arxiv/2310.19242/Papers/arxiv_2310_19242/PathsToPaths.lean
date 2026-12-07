@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anant Asthana, Shreev Goyal, "Rainbow Stars
    and Rota's Basis Conjecture for Graphic Matroids", arXiv:2310.19242,
-   https://arxiv.org/abs/2310.19242v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2310.19242v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2310_19242.Decompositions
 # Paths-to-Paths Counterexample on Four Vertices
 
 This module formalizes Section 4 of Asthana and Goyal
-(`arXiv:2310.19242v1`, *"Rainbow Stars and Rota's Basis Conjecture for Graphic Matroids"*),
+(`arXiv:2310.19242v2`, *"Rainbow Stars and Rota's Basis Conjecture for Graphic Matroids"*),
 constructing the `4`-vertex, `9`-edge, `3`-colored multigraph `pathCounterexampleGraph` (`Fin 4`
 vertices, `Fin 3 × Fin 3` edges) whose color classes under `pathCounterexampleColoring` (`0` = red,
 `1` = blue, `2` = green) induce three monochromatic spanning paths (`0 - 2 - 3 - 1`,
@@ -61,7 +61,7 @@ vertices, `Fin 3 × Fin 3` edges) whose color classes under `pathCounterexampleC
 
 ## Source correspondence
 
-Source paper: Anant Asthana and Shreev Goyal, `arXiv:2310.19242v1` (`main.tex`):
+Source paper: Anant Asthana and Shreev Goyal, `arXiv:2310.19242v2` (`main.tex`):
 
 * Section 4, Proposition:
   `pathCounterexampleGraph`, `isMonoSpanningPathColoring_pathCounterexampleGraph`,

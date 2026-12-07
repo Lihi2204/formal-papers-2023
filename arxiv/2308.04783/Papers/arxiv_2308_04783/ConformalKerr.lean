@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. García-Parrado, "An ideal conformally
-   covariant characterization of the Kerr conformal structure", arXiv:2308.04783 (v1),
+   covariant characterization of the Kerr conformal structure", arXiv:2308.04783 (v2),
    https://arxiv.org/abs/2308.04783. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Convex.PathConnected
 
 Formalization of Section 5 of A. García-Parrado,
 *"An ideal conformally covariant characterization of the Kerr conformal structure"*
-(`arXiv:2308.04783v1`):
+(`arXiv:2308.04783v2`):
 
 1. **Lemma 1 (`lem:rescaling-properties`, Eqs. 36a--36h) and Remark 2**: conformal rescaling laws
    under $g_{ab} = \Theta^2 \tilde{g}_{ab}$ and `IsConformallyCovariantWeight` statements

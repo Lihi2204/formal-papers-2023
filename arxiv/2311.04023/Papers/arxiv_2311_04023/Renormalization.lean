@@ -29,13 +29,13 @@ annulus-crossing phase of weight-dependent random connection models* (`arXiv:231
   K C_{\mathrm{mix}} \lambda r^{-\zeta}$.
 - `Papers.arxiv_2311_04023.gouere_jl_renormalization_annulus`: corollary replacing
   $\mathbb{P}_\lambda(G(r))$ by $\mathbb{P}_\lambda(C(r))$.
-- `Papers.arxiv_2311_04023.criticalAnnulusIntensity_pos`: **Lemma 3** of `arXiv:2311.04023v2`
+- `Papers.arxiv_2311_04023.criticalAnnulusIntensity_pos`: **Lemma 3** of `arXiv:2311.04023v3`
   ($\widehat{\lambda}_c > 0$ when $H(\lambda_0, 1/20)$ fails under monotonicity and mixing).
 
 ## Source correspondence
 
 - `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex`
-  (Section 3, `arXiv:2311.04023v2`):
+  (Section 3, `arXiv:2311.04023v3`):
   - Renormalization inequality for $\mathbb{P}_\lambda(C(10r))$: `gouere_jl_renormalization`,
     `gouere_jl_renormalization_annulus`.
   - Lemma 3 ($\neg H(\lambda, 1/20)$ + monotonicity + mixing $\implies \widehat{\lambda}_c > 0$):
@@ -284,7 +284,7 @@ private lemma annulusCrossingEvent_ten_subset {d : ℕ} (M : GeneralizedWDRCM d)
 
 /-! ### 2. Gouéré–Jahnel–Lüchtrath renormalization inequality -/
 
-/-- **Renormalization inequality** (`arXiv:2311.04023v2`, Section 3): under `IsMixing M zeta`,
+/-- **Renormalization inequality** (`arXiv:2311.04023v3`, Section 3): under `IsMixing M zeta`,
 there exist dimension-dependent $K > 0$ and mixing constant $C_{\mathrm{mix}} > 0$ such that for
 all $\lambda > 0$ and $r > 0$,
 $$\mathbb{P}_\lambda(C(10r)) \le K \mathbb{P}_\lambda(G(r))^2 + \mathbb{P}_\lambda(F(r)) +
@@ -406,7 +406,7 @@ theorem gouere_jl_renormalization_annulus {d : ℕ} (M : GeneralizedWDRCM d) {ze
 
 /-! ### 3. Lemma 3: Absence of bad long edges implies $\widehat{\lambda}_c > 0$ -/
 
-/-- **Lemma 3** (`arXiv:2311.04023v2`, Section 3): suppose $H(\lambda_0, 1/20)$ does not hold
+/-- **Lemma 3** (`arXiv:2311.04023v3`, Section 3): suppose $H(\lambda_0, 1/20)$ does not hold
 for some $\lambda_0 > 0$, and assume both `IsMonotone` and `IsMixing`. Then
 $\widehat{\lambda}_c > 0$. -/
 theorem criticalAnnulusIntensity_pos {d : ℕ} (M : GeneralizedWDRCM d)

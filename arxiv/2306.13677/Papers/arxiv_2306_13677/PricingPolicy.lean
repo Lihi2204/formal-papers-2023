@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Lang Tong, "Dynamic Net
-   Metering for Energy Communities", arXiv:2306.13677 (v1), https://arxiv.org/abs/2306.13677v1,
+   Metering for Energy Communities", arXiv:2306.13677 (v3), https://arxiv.org/abs/2306.13677v3,
    DOI: https://doi.org/10.1109/TEMPR.2024.3354162. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.Compact
 
 This module formalizes Section IV-A and Section IV-B (together with Proposition 1 and its proof in
 Appendix C, plus the device KKT complementarity conditions) of Ahmed S. Alahmed and Lang Tong,
-*Dynamic Net Metering for Energy Communities* (`arXiv:2306.13677v1`), under standard Lean axioms:
+*Dynamic Net Metering for Energy Communities* (`arXiv:2306.13677v3`), under standard Lean axioms:
 
 1. **Section IV-A Dynamic NEM Pricing Policy (`DNEM1_v2.tex`, Proposition 1 `\label{corol:NZprice}`;
    `AppProofs/NZprice_proof_v2.tex`)**: `dnemPrice`, `dnemPayment`, price bounds in

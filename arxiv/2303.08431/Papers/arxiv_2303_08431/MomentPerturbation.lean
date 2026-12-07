@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 This module proves finite-matrix trace-spectral-Frobenius inequalities, closed-loop block
 spectral norm bounds, and the perturbation bounds for `E_K`, `SigmaPsiPsi`, `SigmaGPsi`, and
-`SigmaGx` (Lemma 6.10 of `arXiv:2303.08431v1`) under standard Lean axioms.
+`SigmaGx` (Lemma 6.10 of `arXiv:2303.08431v5`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ spectral norm bounds, and the perturbation bounds for `E_K`, `SigmaPsiPsi`, `Sig
 
 ## Source correspondence
 
-* `arxiv.tex`, Lemma 6.10 (`\label{lemma: bound Sigma}`, lines 1144--1199), `arXiv:2303.08431v1`.
+* `arxiv.tex`, Lemma 6.10 (`\label{lemma: bound Sigma}`, lines 1144--1199), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

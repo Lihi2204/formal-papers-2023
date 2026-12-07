@@ -1,5 +1,7 @@
 # Integral Means of Solutions of the One-Dimensional Poisson Equation with Robin Boundary Conditions (`arXiv:2312.12535v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This document records three minor statement-level discrepancies identified while formalizing Christos Papadimitriou's *Integral means of solutions of the one-dimensional Poisson equation with Robin boundary conditions* (`arXiv:2312.12535v1`; published in *Journal of Mathematical Analysis and Applications*, 2025, DOI `10.1016/j.jmaa.2024.128706`). Each discrepancy admits an adjusted formulation under which all downstream results in Section 4 and Section 5 of the paper hold as stated.

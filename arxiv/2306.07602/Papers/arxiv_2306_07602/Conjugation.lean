@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juemin Lin, Jianchun Wu, "Deciding whether
-   a mapping torus is of full rank", arXiv:2306.07602, https://arxiv.org/abs/2306.07602.
+   a mapping torus is of full rank", arXiv:2306.07602v1, https://arxiv.org/abs/2306.07602v1.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 # Section 3 (Part 1): Conjugation Reductions to Type $\mathcal{H}$ and $\mathcal{H}_n$
 
 This module formalizes the three conjugation and vector-GCD results from Section 3 of Juemin Lin
-and Jianchun Wu, *Deciding whether a mapping torus is of full rank* (`arXiv:2306.07602`):
+and Jianchun Wu, *Deciding whether a mapping torus is of full rank* (`arXiv:2306.07602v1`):
 - `prop_3_2_exists_conj_typeH` (Proposition 3.2): every $n \times n$ integer
   matrix ($n \ge 3$) is integrally conjugate to a type $\mathcal{H}$ matrix with the same
   top-left entry.

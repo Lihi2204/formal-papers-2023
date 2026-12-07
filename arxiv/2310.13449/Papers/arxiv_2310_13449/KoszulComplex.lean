@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiquan Ren, "Differential Calculus on
    Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology",
-   arXiv:2310.13449 (v1, arXiv:2310.13449v1), https://arxiv.org/abs/2310.13449. Original paper
+   arXiv:2310.13449 (v1, arXiv:2310.13449v2), https://arxiv.org/abs/2310.13449. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import TauCeti.RingTheory.KoszulComplex.Basis
 
 Formalization of the second part of Section 2 (`\label{s2}`, lines 278–489) of Shiquan Ren,
 *Differential Calculus on Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent
-Homology* (`arXiv:2310.13449v1`, `main.tex`), covering the
+Homology* (`arXiv:2310.13449v2`, `main.tex`), covering the
 $1$-indexed weight Koszul boundary and graded Leibniz rule, the $\mathbb{N}$-
 and $\mathbb{Z}$-graded weight Koszul chain complexes with the sharp exactness characterization
 $\mathrm{Ideal.span}(w(V)) = \top$, unit/field/weakly-regular exactness criteria, the
@@ -75,7 +75,7 @@ semilinear/$R$-linear repairs. All results are proved under standard Lean axioms
 
 ## Formalization Notes
 
-1. **Proposition 2.2 (`\label{pr-88.8}`, `arXiv:2310.13449v1`, lines 328–441)**: Over a commutative
+1. **Proposition 2.2 (`\label{pr-88.8}`, `arXiv:2310.13449v2`, lines 328–441)**: Over a commutative
    integral domain with $2$ invertible, assuming $w(v) \neq 0$ on a finite vertex set $V$ does not
    imply exactness when $\mathrm{Ideal.span}(w(V)) \neq \top$; on $R = \mathbb{Z}[1/2]$,
    $V = \mathrm{Fin}\,2$, and $w = (3, 6)$, both degree-$0$ surjectivity and degree-$1$ exactness
@@ -83,7 +83,7 @@ semilinear/$R$-linear repairs. All results are proved under standard Lean axioms
    $R$ is nontrivial. Exactness in all degrees holds if and only if
    $\mathrm{Ideal.span}(w(V)) = \top$ (`vertexKoszulComplex_exact_and_surjective_iff_span_eq_top`,
    `forall_vertexKoszulComplexInt_exactAt_iff_span_eq_top`).
-2. **Proposition 2.3 (`\label{pr-068a}`, `arXiv:2310.13449v1`, lines 448–488)**: When
+2. **Proposition 2.3 (`\label{pr-068a}`, `arXiv:2310.13449v2`, lines 448–488)**: When
    $f_{\varphi,w} \neq \mathrm{id}_R$, the $R$-linear map $\mathrm{Ext}_*(\varphi)$ does not
    intertwine $\delta_1(w)$ with $f_{\varphi,w}$ at degree $1 \to 0$
    (`prop24_counterexample_deg_one_zero`) and does not commute with $\delta_2(w)$ at degree

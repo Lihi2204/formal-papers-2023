@@ -1,18 +1,20 @@
 # An Efficient Global Algorithm for One-Bit Maximum-Likelihood MIMO Detection
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *An Efficient Global Algorithm for One-Bit Maximum-Likelihood MIMO Detection*
 - **Author(s)**: Cheng-Yang Yu, Mingjie Shao, Wei-Kun Chen, Ya-Feng Liu, Wing-Kin Ma
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2306.15167 (`arXiv:2306.15167v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2306.15167 (`arXiv:2306.15167v2`); arXiv cs.IT (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview and Scope
 
-This directory contains a Lean 4 formalization of `arXiv:2306.15167v1`, which develops an exact
+This directory contains a Lean 4 formalization of `arXiv:2306.15167v2`, which develops an exact
 global optimization algorithm for one-bit maximum-likelihood (ML) multiple-input multiple-output
 (MIMO) signal detection:
 
@@ -82,7 +84,7 @@ and concrete non-degenerate MIMO detection recovery) are formalized in `SignalMo
 ## Formalization Notes
 
 The compiled source `OneBitMIMO_SPAWC_revision.tex`
-(`arXiv:2306.15167v1`) contains two minor, cleanly repairable mathematical discrepancies (plus one
+(`arXiv:2306.15167v2`) contains two minor, cleanly repairable mathematical discrepancies (plus one
 typographical index slip noted alongside Erratum 2). Both are formalized with standard-Lean-axioms
 counterexample theorems and sharp repairs, and every downstream result in the paper holds under the
 repaired statements.
@@ -90,7 +92,7 @@ repaired statements.
 ### 1. Missing factor $1/2$ in the standard Gaussian kernel displays (Section II & Section III-A)
 
 - **Source locations**: `OneBitMIMO_SPAWC_revision.tex:317` and `OneBitMIMO_SPAWC_revision.tex:359`
-  (`arXiv:2306.15167v1`).
+  (`arXiv:2306.15167v2`).
 - **Discrepancy**: Line 317 writes
   $\Phi(z) = \int_{-\infty}^z \frac{1}{\sqrt{2\pi}} e^{-t^2}\,dt$ and line 359 writes
   $\phi(t) = \frac{1}{\sqrt{2\pi}} e^{-t^2}$, both stating that $\Phi$ and $\phi$ are the CDF and
@@ -114,7 +116,7 @@ repaired statements.
 
 - **Source locations**: `OneBitMIMO_SPAWC_revision.tex:390, 440` (Problem `\eqref{eq:rel}` and
   Algorithm 1 `\label{Alg:OTF}`) and `OneBitMIMO_SPAWC_revision.tex:519, 546, 569` (Problem
-  `\eqref{eq:rel2}` and Algorithm 2 `\label{Alg:OTF2}`) in `arXiv:2306.15167v1`.
+  `\eqref{eq:rel2}` and Algorithm 2 `\label{Alg:OTF2}`) in `arXiv:2306.15167v2`.
 - **Discrepancy**: The paper permits initializing and solving the relaxed MILP `\eqref{eq:rel}` and
   its LP relaxation `\eqref{eq:rel2}` for an arbitrary subset $\mathcal{S} \subseteq \mathcal{C}$
   and assumes that an optimal solution $(\bar{\mathbf{x}}, \bar{\mathbf{w}})$ or

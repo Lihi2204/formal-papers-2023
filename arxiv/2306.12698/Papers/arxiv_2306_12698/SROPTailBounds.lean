@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Leblanc, Mathias Hofer, Siddharth
    Sivankutty, Hervé Rigneault, Laurent Jacques, "Interferometric lensless imaging: rank-one
-   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v1),
-   https://arxiv.org/abs/2306.12698v1, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
+   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v3),
+   https://arxiv.org/abs/2306.12698v3, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -71,21 +71,19 @@ sketching model:
 
 ## Source correspondence
 
-Corresponds to `paper.tex` (`arXiv:2306.12698v1`):
-- Section V-A (`\label{sec:setup}`, `paper.tex:815-825`): discrete-phase SLM sketching model.
+Corresponds to `paper.tex` (`arXiv:2306.12698v3`):
+- Section V-A (`paper.tex:815-825`): discrete-phase SLM sketching model.
 - Appendix C:
-  - Lemma 5 (`\label{lem:control-srop-l1}`,
-    `paper.tex:1049-1059`).
-  - Lemma 6 (`\label{lemma:concentration_ROPs}`,
-    `paper.tex:1062-1077`).
-  - Lemma 7 (`\label{lemma:concentration_ROPs_for_Ac}`, `paper.tex:1082-1099`).
+  - Lemma 5 (`paper.tex:1049-1059`).
+  - Lemma 6 (`paper.tex:1062-1077`).
+  - Lemma 7 (`paper.tex:1082-1099`).
 
 ## Formalization Notes
 
-- At `paper.tex:1051` (`\label{lem:control-srop-l1}`, `arXiv:2306.12698v1`), the prose statement
+- At `paper.tex:1051` (Lemma 5, `arXiv:2306.12698v3`), the prose statement
   writes $\|\xi\|_{\psi_1} \le \kappa^2$ for $\xi = \boldsymbol{\alpha}^* \boldsymbol{I}
   \boldsymbol{\alpha}$ without the homogeneous matrix factor $\|\boldsymbol{I}\|_F$ (which the
-  subsequent proof of `\label{lemma:concentration_ROPs}` at `paper.tex:1070` restores via
+  subsequent proof of Lemma 6 at `paper.tex:1070` restores via
   normalization $\|\boldsymbol{I}\|_F = 1$). Without $\|\boldsymbol{I}\|_F$, scaling a nonzero
   hollow Hermitian matrix makes $\|\xi\|_{\psi_1}$ arbitrarily large while $\kappa = 1$ stays fixed
   (`exists_psi1ENorm_sropOp_gt_kappa_sq`); the homogeneous bound is proved in
@@ -550,9 +548,11 @@ theorem integral_abs_sropOp_le_frobNorm {Ω : Type*} [MeasurableSpace Ω] {P : M
     have hsq_val : ∫ ω, ξ ω ^ 2 ∂P = frobNorm I ^ 2 := by
       simpa [ξ] using integral_sq_sropOp_of_isHollow h hH hHol m
     have hsq_int : Integrable (fun ω ↦ ξ ω ^ 2) P := by
-      by_contra hni
-      rw [integral_undef hni] at hsq_val
-      nlinarith [sq_pos_of_pos hf_pos]
+      have h1 : ∫ ω, (frobNorm I ^ 2)⁻¹ * ξ ω ^ 2 ∂P = 1 := by
+        rw [integral_const_mul, hsq_val, inv_mul_cancel₀ (pow_ne_zero 2 hf_pos.ne')]
+      have h2 := (integrable_of_integral_eq_one h1).const_mul (frobNorm I ^ 2)
+      rwa [show (fun ω ↦ frobNorm I ^ 2 * ((frobNorm I ^ 2)⁻¹ * ξ ω ^ 2)) = fun ω ↦ ξ ω ^ 2 by
+        funext ω; field_simp [hf_pos.ne']] at h2
     have habs_int : Integrable (fun ω ↦ |ξ ω|) P := (integrable_sropOp_coord h I m).abs
     have hpt (ω : Ω) : (|ξ ω| - frobNorm I) ^ 2 =
         ξ ω ^ 2 - 2 * frobNorm I * |ξ ω| + frobNorm I ^ 2 := by
@@ -829,9 +829,15 @@ theorem measureReal_sropOp_l1_notMem_lt {Ω : Type*} [MeasurableSpace Ω] {P : M
       let ξ (m : Fin M) (ω : Ω) : ℝ := sropOp (fun m' q ↦ α m' q ω) I m
       let μ_m (m : Fin M) : ℝ := ∫ ω', |ξ m ω'| ∂P
       let Y (m : Fin M) (ω : Ω) : ℝ := |ξ m ω| - μ_m m
-      have hindY : iIndepFun Y P := (iIndepFun_sketch_rows h).comp
-        (fun m (v : Fin Q → ℂ) ↦ |(frobInner (rankOneSketch v) I).re| - μ_m m)
-        fun m ↦ ((measurable_re_frobInner_rankOneSketch I).norm).sub measurable_const
+      have hindY : iIndepFun Y P := by
+        have hcomp := (iIndepFun_sketch_rows h).comp
+          (fun m (v : Fin Q → ℂ) ↦ |(frobInner (rankOneSketch v) I).re| - μ_m m)
+          fun m ↦ ((measurable_re_frobInner_rankOneSketch I).norm).sub measurable_const
+        have hEq : (fun m ↦
+            (fun (v : Fin Q → ℂ) ↦ |(frobInner (rankOneSketch v) I).re| - μ_m m) ∘
+              (fun ω q ↦ α m q ω)) = Y := by
+          ext m ω; simp [Y, ξ, sropOp_apply]
+        exact hEq ▸ hcomp
       have hY_subexp (m : Fin M) : TauCeti.Probability.HasSubexponentialMGF (Y m)
           (1 * (512 * (sropSubGammaScaleConst : ℝ)) * u) P := by
         have hK : 1 * (512 * (sropSubGammaScaleConst : ℝ)) * u = 512 * (S : ℝ) := by
@@ -945,7 +951,7 @@ private lemma re_frobInner_avgSketchMatrix_eq {Q M : ℕ} (α : Fin M → Fin Q 
     rw [map_inv₀, Complex.conj_natCast, Complex.ofReal_inv, Complex.ofReal_natCast]
   rw [avgSketchMatrix_def, frobInner_smul_left, hsum, hM_star, Complex.mul_re,
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Complex.re_sum]
-  rfl
+  simp [sropOp_apply]
 
 /-- Universal positive rate constant for $\ell_1$-concentration of empirically centered SROP
 operators under unit-modulus sketching. -/
@@ -1045,9 +1051,17 @@ theorem measureReal_centeredSropOp_l1_notMem_lt {Ω : Type*} [MeasurableSpace Ω
       let μ_m (m : Fin M) : ℝ := ∫ ω', |ξ m ω'| ∂P
       let Y (m : Fin M) (ω : Ω) : ℝ := |ξ m ω| - μ_m m
       have hind_rows := iIndepFun_sketch_rows h.toIsSROPSketchDist
-      have hindY : iIndepFun Y P := hind_rows.comp
-        (fun m (v : Fin Q → ℂ) ↦ |(frobInner (rankOneSketch v) (hollowPart J)).re| - μ_m m)
-        fun m ↦ ((measurable_re_frobInner_rankOneSketch (hollowPart J)).norm).sub measurable_const
+      have hindY : iIndepFun Y P := by
+        have hcomp := hind_rows.comp
+          (fun m (v : Fin Q → ℂ) ↦
+            |(frobInner (rankOneSketch v) (hollowPart J)).re| - μ_m m)
+          fun m ↦ ((measurable_re_frobInner_rankOneSketch (hollowPart J)).norm).sub measurable_const
+        have hEq : (fun m ↦
+            (fun (v : Fin Q → ℂ) ↦
+              |(frobInner (rankOneSketch v) (hollowPart J)).re| - μ_m m) ∘
+              (fun ω q ↦ α m q ω)) = Y := by
+          ext m ω; simp [Y, ξ, sropOp_apply]
+        exact hEq ▸ hcomp
       have hY_subexp (m : Fin M) : TauCeti.Probability.HasSubexponentialMGF (Y m)
           (1 * (512 * (sropSubGammaScaleConst : ℝ)) * u) P := by
         have hK : 1 * (512 * (sropSubGammaScaleConst : ℝ)) * u = 512 * (S : ℝ) := by
@@ -1064,9 +1078,15 @@ theorem measureReal_centeredSropOp_l1_notMem_lt {Ω : Type*} [MeasurableSpace Ω
       let E₁ : Set Ω := {ω | 2 * 1 * (M : ℝ) * t * u ≤ |∑ m ∈ Finset.univ, Y m ω|}
       have hE₁_le : P.real E₁ ≤ 2 * Real.exp (-x) :=
         measureReal_abs_sum_srop_bernstein_le hM hindY zero_lt_one hu_pos ht_pos hY_subexp hY_mean
-      have hindξ : iIndepFun ξ P := hind_rows.comp
-        (fun _ (v : Fin Q → ℂ) ↦ (frobInner (rankOneSketch v) (hollowPart J)).re)
-        fun _ ↦ measurable_re_frobInner_rankOneSketch (hollowPart J)
+      have hindξ : iIndepFun ξ P := by
+        have hcomp := hind_rows.comp
+          (fun _ (v : Fin Q → ℂ) ↦ (frobInner (rankOneSketch v) (hollowPart J)).re)
+          fun _ ↦ measurable_re_frobInner_rankOneSketch (hollowPart J)
+        have hEq : (fun m ↦
+            (fun (v : Fin Q → ℂ) ↦ (frobInner (rankOneSketch v) (hollowPart J)).re) ∘
+              (fun ω q ↦ α m q ω)) = ξ := by
+          ext m ω; simp [ξ, sropOp_apply]
+        exact hEq ▸ hcomp
       have hξ_subexp (m : Fin M) : TauCeti.Probability.HasSubexponentialMGF (ξ m)
           ((1 / 2 : ℝ) * (512 * (sropSubGammaScaleConst : ℝ)) * u) P := by
         have hK : (1 / 2 : ℝ) * (512 * (sropSubGammaScaleConst : ℝ)) * u = 256 * (S : ℝ) := by
@@ -1281,7 +1301,7 @@ theorem exists_psi1ENorm_sropOp_gt_kappa_sq :
   let I : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun j k ↦ if j = k then 0 else 2
   have hH : I.IsHermitian := by
     ext j k; fin_cases j <;> fin_cases k <;> simp [I]
-  have hHol : IsHollow I := fun q ↦ by simp [I]
+  have hHol : IsHollow I := isHollow_iff.mpr fun q ↦ by simp [I]
   refine ⟨I, hH, hHol, ?_⟩
   let g : Fin 4 × Fin 4 → ℝ := fun p ↦
     |4 * (star (slmPhaseVal p.1) * slmPhaseVal p.2).re|

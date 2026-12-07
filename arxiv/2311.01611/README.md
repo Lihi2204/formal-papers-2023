@@ -1,5 +1,7 @@
 # Formalization of *Pseudorandomness of the Schrödinger map equation* (`arXiv:2311.01611v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following mathematical discrepancies were identified while formalizing Sandeep Kumar, *Pseudorandomness of the Schrödinger map equation* (`arXiv:2311.01611v1`, `PseduorandomSME.tex`). Each entry cites the exact location in `PseduorandomSME.tex`, states the verified repair used in the formalization, and references a compiling Lean 4 counterexample on genuine domain objects.

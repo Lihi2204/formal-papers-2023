@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2306.00734"
     source_category: "arxiv"
     arxiv: "2306.00734"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-06-01"
     updated_date: "2023-10-25"
     venue: "arXiv cs.IT (2023)"

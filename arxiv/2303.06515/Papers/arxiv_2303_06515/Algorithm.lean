@@ -97,7 +97,7 @@ instance instHasOrthogonalProjectionDictListSpan (D : List (FullData X W)) :
   infer_instance
 
 /-- Orthogonal projection $\Pi_{\mathbf{D}}(\mathbf{u})$ onto the dictionary subspace
-`dictListSpan H D` (`\eqref{def_proj}`). -/
+`dictListSpan H D` (Eq. (12)). -/
 def dictProj (D : List (FullData X W)) : ProductRKHS H r →L[ℝ] ProductRKHS H r :=
   (dictListSpan (r := r) H D).starProjection
 
@@ -143,7 +143,7 @@ private lemma norm_sub_starProjection_sq_le {E : Type*} [NormedAddCommGroup E]
     rw [hsplit, norm_add_sq_real, horth, mul_zero, add_zero]
   linarith [sq_nonneg ‖U.starProjection u - v‖]
 
-/-- **Least-squares characterization `\eqref{LS}`**: `dictProj H D u` minimizes
+/-- **Least-squares characterization (Eq. (13))**: `dictProj H D u` minimizes
 $\|\mathbf{u} - \hat{\mathbf{u}}\|_{\mathcal{H}}^2$ over all $\hat{\mathbf{u}} \in
 \mathrm{dictListSpan}\;H\;D$. -/
 theorem norm_sub_dictProj_sq_le (D : List (FullData X W)) (u : ProductRKHS H r)
@@ -158,7 +158,7 @@ private lemma multistageKernelExpansion_coord' {M : ℕ} (D : Fin M → FullData
       singleKernelExpansion (H := H t) (fun m ↦ prefixDataProj t (D m)) (A t i) := by
   rw [multistageKernelExpansion_def]
 
-/-- Normal-equation characterization of `\eqref{LS}`: a matrix representation `A` on dictionary
+/-- Normal-equation characterization of Eq. (13): a matrix representation `A` on dictionary
 `D_out` equals `multistageSampleProj H D_out (multistageKernelExpansion H D_in A_in)` whenever it
 satisfies the stagewise Gram normal equations
 $\mathbf{K}_t[\mathbf{D}_{\mathrm{out}}, \mathbf{D}_{\mathrm{out}}] (\mathbf{A}_t)^\top =
@@ -225,7 +225,7 @@ theorem multistageKernelExpansion_eq_sampleProj_of_normal_eq {M M_tilde : ℕ}
       (Submodule.starProjection_apply_eq_zero_iff _).mpr horth, add_zero]
   exact hproj_eq.symm
 
-/-- **Corrected closed-form least-squares solution `\eqref{LSsolution}`**: when each stage Gram
+/-- **Corrected closed-form least-squares solution (Eq. (14))**: when each stage Gram
 matrix $K_t = \mathbf{K}_t[\mathbf{D}_{\mathrm{out}}, \mathbf{D}_{\mathrm{out}}]$ is nonsingular
 (`IsUnit K_t.det`), the transposed parameter matrix
 $\mathbf{A}_t = \tilde{\mathbf{A}}_t \mathbf{K}_t[\mathbf{D}_{\mathrm{in}},
@@ -498,19 +498,21 @@ theorem smokStep_dict_eq_kompDict (L : DecisionVec T r → FullData X W → ℝ)
     (it : SMOKIterate X W H r) (z : FullData X W) :
     (smokStep H L lam η ε it z).dict =
       kompDict H (fsgdStep H L lam η it.u z) ε (it.dict ++ [z]) := by
-  rw [smokStep]
+  unfold smokStep
+  exact Eq.refl (kompDict H (fsgdStep H L lam η it.u z) ε (it.dict ++ [z]))
 
 theorem smokStep_u_eq_komp (L : DecisionVec T r → FullData X W → ℝ) (lam η ε : ℝ)
     (it : SMOKIterate X W H r) (z : FullData X W) :
     (smokStep H L lam η ε it z).u = komp H (fsgdStep H L lam η it.u z) ε (it.dict ++ [z]) := by
-  rw [smokStep, komp_def]
+  unfold smokStep
+  exact (komp_def H (fsgdStep H L lam η it.u z) ε (it.dict ++ [z])).symm
 
 theorem smokStep_memSpan (L : DecisionVec T r → FullData X W → ℝ) (lam η ε : ℝ)
     (it : SMOKIterate X W H r) (z : FullData X W) :
     (smokStep H L lam η ε it z).MemSpan H :=
   dictProj_mem H _ _
 
-/-- Projected stochastic gradient `\eqref{proj_grad}`:
+/-- Projected stochastic gradient (Eq. (15)):
 $\tilde{\nabla}_{\mathbf{u}} E^\lambda_n(\mathbf{u}^n) =
 \frac{\mathbf{u}^n - \Pi_{\mathbf{D}^{n+1}}[\mathbf{u}^n - \eta_n \nabla_{\mathbf{u}}
 E^\lambda_n(\mathbf{u}^n)]}{\eta_n}$. -/
@@ -521,9 +523,10 @@ def projectedGrad (L : DecisionVec T r → FullData X W → ℝ) (lam η ε : �
 theorem projectedGrad_def (L : DecisionVec T r → FullData X W → ℝ) (lam η ε : ℝ)
     (it : SMOKIterate X W H r) (z : FullData X W) :
     projectedGrad H L lam η ε it z = (1 / η) • (it.u - (smokStep H L lam η ε it z).u) := by
-  rw [projectedGrad]
+  unfold projectedGrad
+  exact Eq.refl ((1 / η) • (it.u - (smokStep H L lam η ε it z).u))
 
-/-- **SMOK update identity `\eqref{SMOK_step}`**: whenever $\eta \ne 0$,
+/-- **SMOK update identity (Eq. (16))**: whenever $\eta \ne 0$,
 $\mathbf{u}^{n+1} = \mathbf{u}^n - \eta \tilde{\nabla}_{\mathbf{u}} E^\lambda_n(\mathbf{u}^n)$. -/
 theorem smokStep_u_eq_sub_projectedGrad (L : DecisionVec T r → FullData X W → ℝ) (lam : ℝ)
     {η : ℝ} (hη : η ≠ 0) (ε : ℝ) (it : SMOKIterate X W H r) (z : FullData X W) :
@@ -630,7 +633,7 @@ theorem smokZeroInit_memSpan : (smokZeroInit (X := X) (W := W) H (r := r)).MemSp
 
 /-- Empirical-argmin output $\mathbf{u}^*_{\mathcal{S}} =
 \mathrm{argmin}_{u \in \{\mathbf{u}^1, \dots, \mathbf{u}^N\}} E^\lambda_{\mathcal{S}}(u)$
-of `Algorithm 2` (`\label{SMOK}`, line 375, for $N = M + 1 \ge 1$). -/
+of `Algorithm 2` (line 375, for $N = M + 1 \ge 1$). -/
 def smokEmpiricalMin {M : ℕ} (L : DecisionVec T r → FullData X W → ℝ) (lam : ℝ)
     (η ε : Fin (M + 1) → ℝ) (it₀ : SMOKIterate X W H r) (S : Fin (M + 1) → FullData X W) :
     ProductRKHS H r :=
@@ -657,7 +660,7 @@ theorem regEmpiricalLoss_smokEmpiricalMin_le {M : ℕ} (L : DecisionVec T r → 
     (fun m : Fin (M + 1) ↦ regEmpiricalLoss H L S lam (smokIterate H L lam η ε it₀ S m.succ)) n
 
 /-- Pre-step empirical-argmin variant over $\{\mathbf{u}^0, \dots, \mathbf{u}^{N-1}\}$ aligned with
-the telescoping index set of Lemma 6 (`\eqref{min_bound}`). -/
+the telescoping index set of Lemma 6 (Eq. (48)). -/
 def smokEmpiricalMinPre {M : ℕ} (L : DecisionVec T r → FullData X W → ℝ) (lam : ℝ)
     (η ε : Fin (M + 1) → ℝ) (it₀ : SMOKIterate X W H r) (S : Fin (M + 1) → FullData X W) :
     ProductRKHS H r :=
@@ -686,7 +689,7 @@ theorem regEmpiricalLoss_smokEmpiricalMinPre_le {M : ℕ} (L : DecisionVec T r �
 
 /-- Population-argmin iterate $\mathbf{u}^{N^*} =
 \mathrm{argmin}_{u \in \{\mathbf{u}^0, \dots, \mathbf{u}^{N-1}\}} E^\lambda(u)$ appearing in
-the statement of Lemma 6 (`\label{rate_conv}`, lines 978 & 1004). -/
+the statement of Lemma 6 (lines 978 & 1004). -/
 def smokPopMin [MeasurableSpace (FullData X W)] {M : ℕ}
     (L : DecisionVec T r → FullData X W → ℝ) (μ : Measure (FullData X W)) (lam : ℝ)
     (η ε : Fin (M + 1) → ℝ) (it₀ : SMOKIterate X W H r) (S : Fin (M + 1) → FullData X W) :

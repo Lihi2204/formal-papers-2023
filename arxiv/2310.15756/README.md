@@ -1,18 +1,20 @@
-# Low-SNR Asymptotic Capacity of Two Types of Optical Wireless Channels (`arXiv:2310.15756v1`)
+# Low-SNR Asymptotic Capacity of Two Types of Optical Wireless Channels (`arXiv:2310.15756v5`)
 
-Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Longguang Li, *"On the Low-SNR Asymptotic Capacity of Two Types of Optical Wireless Channels under Average-Intensity Constraints"* (`arXiv:2310.15756v1`), staged at `TwoOpticalChannels.tex`.
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Longguang Li, *"On the Low-SNR Asymptotic Capacity of Two Types of Optical Wireless Channels under Average-Intensity Constraints"* (`arXiv:2310.15756v5`), staged at `TwoOpticalChannels.tex`.
 
 ## Formalization Notes
 
-Both main theorems of Longguang Li, *"On the Low-SNR Asymptotic Capacity of Two Types of Optical Wireless Channels under Average-Intensity Constraints"* (`arXiv:2310.15756v1`, `TwoOpticalChannels.tex`)—namely Theorem 1 (`\label{thm1}`, formalized as [`gaussianChannelCapacity_tendsto`](Papers/arxiv_2310_15756/GaussianLower.lean)) and Theorem 2 (`\label{thm2}`, formalized as [`poissonChannelCapacity_tendsto`](Papers/arxiv_2310_15756/PoissonLower.lean))—are true and are proved unconditionally under standard Lean axioms.
+Both main theorems of Longguang Li, *"On the Low-SNR Asymptotic Capacity of Two Types of Optical Wireless Channels under Average-Intensity Constraints"* (`arXiv:2310.15756v5`, `TwoOpticalChannels.tex`)—namely Theorem 1 (`\label{thm1}`, formalized as [`gaussianChannelCapacity_tendsto`](Papers/arxiv_2310_15756/GaussianLower.lean)) and Theorem 2 (`\label{thm2}`, formalized as [`poissonChannelCapacity_tendsto`](Papers/arxiv_2310_15756/PoissonLower.lean))—are true and are proved unconditionally under standard Lean axioms.
 
-Four intermediate inequality steps in Section 3.2 of `arXiv:2310.15756v1` do not hold as written. Each is documented below alongside its compiling Lean counterexample in [`ErrataAndWitnesses.lean`](Papers/arxiv_2310_15756/ErrataAndWitnesses.lean) and the amended bound used in the formalization.
+Four intermediate inequality steps in Section 3.2 of `arXiv:2310.15756v5` do not hold as written. Each is documented below alongside its compiling Lean counterexample in [`ErrataAndWitnesses.lean`](Papers/arxiv_2310_15756/ErrataAndWitnesses.lean) and the amended bound used in the formalization.
 
 ---
 
 ### 1. Poisson PMF Secant Slope and Supremum Claim (Section 3.2.1, eqs. `\eqref{eq:addm1245}` & `\eqref{eq:supachi1}`–`\eqref{eq:supachi2}`, lines 970–975 & 989–995)
 
-- **Source statement (`arXiv:2310.15756v1`)**: For dark current $\lambda > 0$, threshold $\eta$, and $X > 0$, lines 992–994 claim
+- **Source statement (`arXiv:2310.15756v5`)**: For dark current $\lambda > 0$, threshold $\eta$, and $X > 0$, lines 992–994 claim
   $$\sup_{X > 0} \left\{ \frac{\mathrm{Poi}_{\lambda + X}(\eta - 1)}{X} \right\} = \frac{\mathrm{Poi}_{\eta - 2}(\eta - 1)}{\eta - \lambda - 2}$$
   and line 971 (`\eqref{eq:addm1245}`) applies
   $$\mathrm{Poi}_{\lambda + X}(\eta - 1) \le \mathrm{Poi}_{\lambda}(\eta - 1) + \frac{\mathrm{Poi}_{\eta - 2}(\eta - 1)}{\eta - \lambda - 2} X.$$
@@ -27,7 +29,7 @@ Four intermediate inequality steps in Section 3.2 of `arXiv:2310.15756v1` do not
 
 ### 2. Exponential–Polynomial Secant Slope Claim (Section 3.2.1, eq. `\eqref{eq:firref2}`, lines 1072–1088)
 
-- **Source statement (`arXiv:2310.15756v1`)**: For $0 \le X \le \eta - \lambda$, lines 1085–1086 claim
+- **Source statement (`arXiv:2310.15756v5`)**: For $0 \le X \le \eta - \lambda$, lines 1085–1086 claim
   $$\sup_{0 \le X \le \eta - \lambda} \left\{ \frac{e^{-(\lambda + X)}(\lambda + X)^\eta}{X} \right\} = \frac{e^{-(\eta - 1)}(\eta - 1)^\eta}{\eta - \lambda - 1}$$
   and line 1073 (`\eqref{eq:firref2}`) applies
   $$e^{-(\lambda + X)}(\lambda + X)^\eta \le e^{-\lambda}\lambda^\eta + \frac{e^{-(\eta - 1)}(\eta - 1)^\eta}{\eta - \lambda - 1} X.$$
@@ -41,7 +43,7 @@ Four intermediate inequality steps in Section 3.2 of `arXiv:2310.15756v1` do not
 
 ### 3. Supremum Attainment of $\bigl(1 + \log(1 + X/\lambda)\bigr)\frac{e^{-(\lambda + X)}(\lambda + X)^\eta}{(\eta - 1)!}$ (Section 3.2.1, eqs. `\eqref{eq:supachi}`–`\eqref{eq:m34d}`, lines 1145–1150 & 1158)
 
-- **Source statement (`arXiv:2310.15756v1`)**: Lines 1145–1147 (`\eqref{eq:supachi}`–`\eqref{eq:m34d}`) and line 1158 claim that
+- **Source statement (`arXiv:2310.15756v5`)**: Lines 1145–1147 (`\eqref{eq:supachi}`–`\eqref{eq:m34d}`) and line 1158 claim that
   $$f(X) := \left(1 + \log\left(1 + \frac{X}{\lambda}\right)\right)\frac{e^{-(\lambda + X)}(\lambda + X)^\eta}{(\eta - 1)!}$$
   attains its supremum over $X > \eta - \lambda$ at $X = \eta + 1 - \lambda$ (where $u = \lambda + X = \eta + 1$).
 - **Note**: Writing $u = \lambda + X > \eta$ and $\Phi(u) = (1 + \log(u/\lambda)) e^{-u} u^\eta$, differentiation at $u = \eta + 1$ yields
@@ -55,7 +57,7 @@ Four intermediate inequality steps in Section 3.2 of `arXiv:2310.15756v1` do not
 
 ### 4. Lower-Tail Poisson Chernoff Substitution (Section 3.2.2, eq. `\eqref{eq:mm444}`, lines 1386–1389)
 
-- **Source statement (`arXiv:2310.15756v1`)**: For $\rho = \lambda + \eta_0$ and $\eta = \lfloor \eta' \rfloor$ satisfying $\eta' - 1 < \eta \le \eta' < \rho$, lines 1387–1388 write
+- **Source statement (`arXiv:2310.15756v5`)**: For $\rho = \lambda + \eta_0$ and $\eta = \lfloor \eta' \rfloor$ satisfying $\eta' - 1 < \eta \le \eta' < \rho$, lines 1387–1388 write
   $$\sum_{y=0}^{\eta-1}\mathrm{Poi}_{\lambda + \eta_0}(y) \le e^{-\eta\log\frac{\eta}{\lambda + \eta_0} + \eta - \eta_0 - \lambda} \le e^{-(\eta' - 1)\log\frac{\eta' - 1}{\lambda + \eta_0} + \eta' - \eta_0 - \lambda}.$$
 - **Note**: For fixed $\rho > 0$, the lower-tail Chernoff exponent $g(\xi) := -\xi\log(\xi/\rho) + \xi - \rho$ has derivative $g'(\xi) = -\log(\xi/\rho) > 0$ on $(0, \rho)$, so $g$ is strictly increasing on $(0, \rho)$. Since $\eta' - 1 < \eta$, one has $g(\eta' - 1) < g(\eta)$ rather than $g(\eta) \le g(\eta' - 1)$ (for example, $g(39/10) < g(4)$ when $\rho = 11$, and likewise without parenthesizing the linear term at $(\lambda, \eta_0, \eta', \eta) = (1, 20, 41/10, 4)$).
 - **Compiling Lean counterexamples ([`ErrataAndWitnesses.lean`](Papers/arxiv_2310_15756/ErrataAndWitnesses.lean))**: [`strictMonoOn_lowerTailChernoffExp`](Papers/arxiv_2310_15756/ErrataAndWitnesses.lean), [`not_paper_lower_tail_chernoff_mono_claim`](Papers/arxiv_2310_15756/ErrataAndWitnesses.lean), and [`not_paper_lower_tail_line1388_literal_claim`](Papers/arxiv_2310_15756/ErrataAndWitnesses.lean).
@@ -66,14 +68,14 @@ Four intermediate inequality steps in Section 3.2 of `arXiv:2310.15756v1` do not
 - **Title**: *On the Low-SNR Asymptotic Capacity of Two Types of Optical Wireless Channels under Average-Intensity Constraints*
 - **Author(s)**: Longguang Li
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2310.15756 (`arXiv:2310.15756v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2310.15756 (`arXiv:2310.15756v5`); arXiv cs.IT (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Main Results
 
-All theorems, lemmas, and definitions in the compiled source text (`arXiv:2310.15756v1`) are formalized unconditionally under standard Lean axioms inside `namespace Papers.arxiv_2310_15756` using genuine measure-theoretic probability kernels (`ProbabilityTheory.gaussianReal` and `ProbabilityTheory.poissonMeasure`), Kullback–Leibler divergence, and Shannon/binary entropy:
+All theorems, lemmas, and definitions in the compiled source text (`arXiv:2310.15756v5`) are formalized unconditionally under standard Lean axioms inside `namespace Papers.arxiv_2310_15756` using genuine measure-theoretic probability kernels (`ProbabilityTheory.gaussianReal` and `ProbabilityTheory.poissonMeasure`), Kullback–Leibler divergence, and Shannon/binary entropy:
 
 1. **Channel Models & Auxiliary Lemmas (Section 2 & Appendices A–C)**:
    - Admissible input distributions [`IsAdmissibleInput`](Papers/arxiv_2310_15756/ChannelModel.lean), Gaussian optical intensity kernel [`gaussianOpticalKernel`](Papers/arxiv_2310_15756/ChannelModel.lean) (`x ↦ 𝒩(x, 1)`), Poisson optical intensity kernel [`poissonOpticalKernel`](Papers/arxiv_2310_15756/ChannelModel.lean) (`x ↦ Poi(max(λ + x, 0))`), and single-letter capacities [`gaussianChannelCapacity`](Papers/arxiv_2310_15756/ChannelModel.lean) and [`poissonChannelCapacity`](Papers/arxiv_2310_15756/ChannelModel.lean).
@@ -95,11 +97,11 @@ All theorems, lemmas, and definitions in the compiled source text (`arXiv:2310.1
      $$\lim_{\mathcal{E} \to 0^+} \frac{\mathsf{C}_{\mathrm{P}}(\lambda, \mathcal{E})}{\mathcal{E}\log\log(1/\mathcal{E})} = 1.$$
 
 4. **Repaired Intermediate Inequalities & Witnesses**:
-   - Four intermediate inequalities in Section 3.2 of `arXiv:2310.15756v1` fail as written and are refuted by compiling Lean counterexamples in [`ErrataAndWitnesses.lean`](Papers/arxiv_2310_15756/ErrataAndWitnesses.lean) and replaced by amended bounds in [`PoissonAsymptotics.lean`](Papers/arxiv_2310_15756/PoissonAsymptotics.lean) and [`ErrataAndWitnesses.lean`](Papers/arxiv_2310_15756/ErrataAndWitnesses.lean); see `## Formalization Notes` for full details.
+   - Four intermediate inequalities in Section 3.2 of `arXiv:2310.15756v5` fail as written and are refuted by compiling Lean counterexamples in [`ErrataAndWitnesses.lean`](Papers/arxiv_2310_15756/ErrataAndWitnesses.lean) and replaced by amended bounds in [`PoissonAsymptotics.lean`](Papers/arxiv_2310_15756/PoissonAsymptotics.lean) and [`ErrataAndWitnesses.lean`](Papers/arxiv_2310_15756/ErrataAndWitnesses.lean); see `## Formalization Notes` for full details.
 
 ## Section-to-Module Mapping
 
-| Source Section (`TwoOpticalChannels.tex`, `arXiv:2310.15756v1`) | Formalization Module | Key Declarations |
+| Source Section (`TwoOpticalChannels.tex`, `arXiv:2310.15756v5`) | Formalization Module | Key Declarations |
 |:--- |:--- |:--- |
 | Top-level export | [`Papers/arxiv_2310_15756.lean`](Papers/arxiv_2310_15756/) | Re-exports all seven submodules |
 | Section 2, Lemma 2, eqs. `eq:dpi`–`eq:fi` | [`ChannelModel.lean`](Papers/arxiv_2310_15756/ChannelModel.lean) | `IsAdmissibleInput`, `binaryInputMeasure`, `gaussianOpticalKernel`, `poissonOpticalKernel`, `gaussianChannelCapacity`, `poissonChannelCapacity`, `gaussianPDFReal_sub_le`, `binary_fano_lower_bound` |

@@ -1,5 +1,7 @@
 # Bright and Dark Breathers of the Benjamin–Ono Equation on the Traveling Periodic Background
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jinbing Chen and Dmitry E. Pelinovsky, *Bright and dark breathers of the Benjamin–Ono equation on the traveling periodic background* (`arXiv:2312.10268v1`, `BObreathersRev.tex`).
 
 All compiled definitions, intermediate constructions, Theorem 1, Lax spectral and eigenfunction characterizations (P1)–(P3), Figure 1–3 concrete witnesses, and adjusted formulations of four minor source statement discrepancies are formalized inside `namespace Papers.arxiv_2312_10268` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.

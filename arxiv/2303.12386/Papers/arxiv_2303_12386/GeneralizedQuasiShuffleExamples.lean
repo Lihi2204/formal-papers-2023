@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Section 3.1 Counterexamples and Worked Examples for Generalized Quasi-Shuffle Products
 
 Formalization of the Section 3.1 counterexamples (documented in `README.md`,
-`## Formalization Notes`) and worked Examples `ex:3` and `ex:4` from Masataka Satoh,
+`## Formalization Notes`) and worked Examples 3.12 and 3.13 from Masataka Satoh,
 *Generalized quasi-shuffle products* (`arXiv:2303.12386v1`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -28,34 +28,43 @@ Formalization of the Section 3.1 counterexamples (documented in `README.md`,
   `PaperLemmaL1Condition`: verbatim Section 3.1 predicates from `main.tex` (lines 581–584,
   687–693, and 921–931) and range-membership characterization of decomposability.
 - `diaErratum2`, `diaErratum2_comm`, `diaErratum2_paperDecomposable`,
-  `diaErratum2_head_mul_tail_ne`: Source discrepancy 1 counterexample (`0 ⋄ 0 = 0·1 + 0·2` on
-  `Fin 3`, `ℚ`) refuting `main.tex` line 587 ($F(\alpha \diamond \beta) R(\alpha \diamond \beta) =
+  `diaErratum2_head_mul_tail_ne`: Discrepancy 1 counterexample (`0 ⋄ 0 = 0·1 + 0·2` on
+  `Fin 3`, `ℚ`) refuting `main.tex:587` ($F(\alpha \diamond \beta) R(\alpha \diamond \beta) =
   \alpha \diamond \beta$ for decomposable $\diamond$).
 - `diaErratumNonComm`, `diaErratumNonComm_factorizable`, `diaErratumNonComm_paperDecomposable`,
   `diaErratumNonComm_paperAssocEq`, `diaErratumNonComm_paperTailCancel`,
-  `diaErratumNonComm_not_assoc`: Source discrepancy 2 counterexample showing Theorem `main`
-  (lines 935–939) fails for non-commutative $\diamond$ without right-side symmetry of the
+  `diaErratumNonComm_not_assoc`: Discrepancy 2 counterexample showing Theorem 3.10
+  (`main.tex:935-939`) fails for non-commutative $\diamond$ without right-side symmetry of the
   $l \ge 2$ cancellation identity.
 - `diaErratumConst`, `diaErratumConst_comm`, `diaErratumConst_paperDecomposable`,
   `diaErratumConst_head_mul_tail`, `diaErratumConst_paperAssocEq`,
-  `diaErratumConst_paperTailCancel`, `diaErratumConst_not_assoc`: Source discrepancy 3
-  counterexample (`a ⋄ a = 1` on `Bool`, `ℚ`) showing Theorems `main` and `thm:main2` fail when
+  `diaErratumConst_paperTailCancel`, `diaErratumConst_not_assoc`: Discrepancy 3
+  counterexample (`a ⋄ a = 1` on `Bool`, `ℚ`) showing Theorems 3.10 and 3.11 fail when
   nonzero length-$0$ constants are allowed.
 - `diaErratumL2Const`, `diaErratumL2Const_comm`, `diaErratumL2Const_paperDecomposable`,
   `diaErratumL2Const_paperLemmaL1`, `diaErratumL2Const_not_propP1`,
-  `diaErratumL2Const_not_paperAssocEq`: Source discrepancy 4 counterexample (`a ⋄ a = 1`,
-  `a ⋄ b = -ab`, `b ⋄ b = -bb` on `Bool`, `ℚ`) showing Proposition `p1` (lines 762–768) and
-  Lemma `l2` (lines 811–827) fail when nonzero length-$0$ constants are allowed.
+  `diaErratumL2Const_not_paperAssocEq`: Discrepancy 4 counterexample (`a ⋄ a = 1`,
+  `a ⋄ b = -ab`, `b ⋄ b = -bb` on `Bool`, `ℚ`) showing Proposition 3.6 (`main.tex:762-768`) and
+  Lemma 3.8 (`main.tex:811-827`) fail when nonzero length-$0$ constants are allowed.
 - `not_paperHeadMulTail_of_paperDecomposable`,
   `not_genQuasiShuffle_assoc_of_paperAssoc_nonComm`,
   `not_genQuasiShuffle_assoc_of_paperAssoc_comm`,
   `not_paperPropP1_of_paperDecomposable`,
   `not_paperLemmaL2_of_paperDecomposable`: negated-universal disproof theorems under all standing
-  hypotheses (`[CommRing R] [Algebra ℚ R]`) for Source discrepancies 1–4.
-- `diaEx3`, `diaEx3_genQuasiShuffle_assoc`, `diaEx3_identities`: Example `ex:3` on `Bool` over
+  hypotheses (`[CommRing R] [Algebra ℚ R]`) for Discrepancies 1–4.
+- `diaEx3_lemmaL1Condition`, `diaEx3_not_iterTail_general_x`, `not_paperLemmaL1_general_x`:
+  Discrepancy 5 counterexample (`diaEx3 ℚ` with $x = 2 \cdot \mathbf{1}$) showing Lemma 3.5(i)
+  (`main.tex:681-685`) fails for general $x \in \mathcal{R}\langle L \rangle$ when $x$ remains
+  inside $F(\cdots)$ (whereas `genQuasiShuffle_iterTail_word_iff` holds for basis words $w \in L^*$,
+  and `genQuasiShuffle_iterTail_iff` holds for all $x \in \mathcal{R}\langle L \rangle$).
+- `diaEx4_lemmaL1Condition`, `diaEx4_zero_one_tailOp_ne_pow`, `not_propP2_without_pos_diaLen`:
+  Discrepancy 6 counterexample (`diaEx4 ℚ 0` at $(0, 1)$, where $0 \diamond 1 = 0$) showing
+  Proposition 3.7 (`main.tex:791-796`) requires the $1 \le l(\alpha, \beta)$ guard for the
+  exponent $k - 1$.
+- `diaEx3`, `diaEx3_genQuasiShuffle_assoc`, `diaEx3_identities`: Example 3.12 on `Bool` over
   any `CommRing R`.
 - `diaEx4`, `diaEx4_genQuasiShuffle_assoc`, `diaEx4_identities`, `diaEx4_assoc_examples`:
-  Example `ex:4` (integral shuffle product on `Fin 3` over any `CommRing R`).
+  Example 3.13 (integral shuffle product on `Fin 3` over any `CommRing R`).
 - `diaMultiHeadLen2`, `diaMultiHeadLen2_comm`, `diaMultiHeadLen2_factorizable`,
   `diaMultiHeadLen2_assoc`, `diaMultiHeadLen2_genQuasiShuffle_assoc`: concrete non-monomial
   length-$2$ single-tail example (`a ⋄ a = ab + bb`, `a ⋄ b = -ab`, `b ⋄ b = -bb`) demonstrating
@@ -70,16 +79,16 @@ Formalization of the Section 3.1 counterexamples (documented in `README.md`,
 
 ## Source correspondence
 
-- Section 3.1 decomposability & associativity predicates (`main.tex`, lines 581–587, 687–693,
-  921–931): `IsPaperDecomposable`, `isPaperDecomposable_iff`, `IsPaperAssocEq`,
+- Section 3.1 decomposability & associativity predicates (`main.tex:581-587`, `687-693`,
+  `921-931`): `IsPaperDecomposable`, `isPaperDecomposable_iff`, `IsPaperAssocEq`,
   `IsPaperTailCancel`, `PaperLemmaL1Condition`.
-- Example `ex:3` (`main.tex`, lines 1017–1062): `diaEx3`, `diaEx3_assoc`,
+- Example 3.12 (`main.tex:1017-1062`): `diaEx3`, `diaEx3_assoc`,
   `diaEx3_genQuasiShuffle_assoc`, `diaEx3_identities`.
-- Example `ex:4` (`main.tex`, lines 1065–1101): `diaEx4`, `diaEx4_assoc`,
+- Example 3.13 (`main.tex:1065-1101`): `diaEx4`, `diaEx4_assoc`,
   `diaEx4_genQuasiShuffle_assoc`, `diaEx4_identities`, `diaEx4_assoc_examples`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_12386
 
@@ -96,7 +105,7 @@ noncomputable def supportMaxLen {R : Type*} [CommRing R] {L : Type*}
 
 /-- Verbatim decomposability predicate: there exists a word $w$ such that whenever
 $R(\alpha \diamond \beta) \notin \mathcal{R}L$, $w = R(\alpha \diamond \beta)$. -/
-def IsPaperDecomposable {R : Type*} [CommRing R] {L : Type*}
+@[expose] def IsPaperDecomposable {R : Type*} [CommRing R] {L : Type*}
     (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L) : Prop :=
   ∃ w : FreeMonoid L, ∀ a b : L,
     (∃ u ∈ (tailOp (diaSingle dia a b)).coeff.support, u.toList.length ≠ 1) →
@@ -105,7 +114,7 @@ def IsPaperDecomposable {R : Type*} [CommRing R] {L : Type*}
 /-- Verbatim three-letter associativity equation
 $(F(\alpha \diamond \beta) \diamond \gamma) R(\alpha \diamond \beta) =
 (\alpha \diamond F(\beta \diamond \gamma)) R(\beta \diamond \gamma)$. -/
-def IsPaperAssocEq {R : Type*} [CommRing R] {L : Type*}
+@[expose] def IsPaperAssocEq {R : Type*} [CommRing R] {L : Type*}
     (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L) : Prop :=
   ∀ a b c : L,
     diaLetter dia (headOp R L (diaSingle dia a b)) (letterSingle c) *
@@ -115,7 +124,7 @@ def IsPaperAssocEq {R : Type*} [CommRing R] {L : Type*}
 
 /-- Verbatim one-sided $l(\alpha, \beta) \ge 2$ tail-cancellation condition using `supportMaxLen`
 (applies also when $a \diamond b$ contains length-$0$ constants). -/
-def IsPaperTailCancel {R : Type*} [CommRing R] {L : Type*}
+@[expose] def IsPaperTailCancel {R : Type*} [CommRing R] {L : Type*}
     (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L) : Prop :=
   ∀ a b c : L, 2 ≤ supportMaxLen (diaSingle dia a b) →
     have : Nonempty L := ⟨a⟩
@@ -124,7 +133,7 @@ def IsPaperTailCancel {R : Type*} [CommRing R] {L : Type*}
 
 /-- Verbatim iterated tail-cancellation condition $\gamma \diamond F(R^{k'}(\alpha \diamond \beta))
 = -\gamma F(R^{k'}(\alpha \diamond \beta))$ using `supportMaxLen`. -/
-def PaperLemmaL1Condition {R : Type*} [CommRing R] {L : Type*}
+@[expose] def PaperLemmaL1Condition {R : Type*} [CommRing R] {L : Type*}
     (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L) : Prop :=
   ∀ (a b c : L) (k' : ℕ),
     2 ≤ supportMaxLen (diaSingle dia a b) → 1 ≤ k' → k' < supportMaxLen (diaSingle dia a b) →
@@ -227,7 +236,7 @@ private lemma supportMaxLen_single_of_ne_zero {R : Type*} [CommRing R] {L : Type
     supportMaxLen (MonoidAlgebra.single w c) = w.toList.length := by
   classical simp [supportMaxLen, Finsupp.support_single, hc]
 
-/-! #### Source discrepancy 1 (`main.tex`, line 587 & proof of Theorem `main`, lines 992–995) -/
+/-! #### Discrepancy 1 (`main.tex:587` & proof of Theorem 3.10, `main.tex:992-995`) -/
 
 /-- Source discrepancy 1 counterexample (`L = Fin 3`, `R = ℚ`): `0 ⋄ 0 = 0·1 + 0·2` and `0`
 elsewhere. -/
@@ -302,7 +311,7 @@ theorem diaErratum2_head_mul_tail_ne :
   rw [Finsupp.single_eq_same, Finsupp.single_eq_of_ne hneq1.symm] at hev
   norm_num at hev
 
-/-! #### Source discrepancy 2 (Theorem `main`, non-commutative asymmetry) -/
+/-! #### Discrepancy 2 (Theorem 3.10, non-commutative asymmetry) -/
 
 /-- Source discrepancy 2 counterexample (`L = Bool` with `a = true`, `b = false`, `R = ℚ`):
 `a ⋄ b = -ab`, `b ⋄ b = -bb`, and `a ⋄ a = b ⋄ a = 0`. -/
@@ -410,7 +419,7 @@ theorem diaErratumNonComm_not_assoc :
     MonoidAlgebra.coeff_add, MonoidAlgebra.coeff_single] at hev
   simp [FreeMonoid.ext_iff] at hev
 
-/-! #### Source discrepancy 3 (Theorems `main` & `thm:main2`: nonzero length-0 constant terms) -/
+/-! #### Discrepancy 3 (Theorems 3.10 & 3.11: nonzero length-0 constant terms) -/
 
 /-- Source discrepancy 3 counterexample (`L = Bool`, `R = ℚ`): `true ⋄ true = 1` and `0`
 elsewhere. -/
@@ -434,8 +443,8 @@ theorem diaErratumConst_paperDecomposable : IsPaperDecomposable diaErratumConst 
   · simp at hu
   · simp at hu
   · simp at hu
-  · rw [diaErratumConst_apply, MonoidAlgebra.one_def, tailOp_single_of_ne_zero _ one_ne_zero]
-    rfl
+  · rw [diaErratumConst_apply, MonoidAlgebra.one_def, tailOp_single_of_ne_zero _ one_ne_zero,
+      tailWord_one]
 
 theorem diaErratumConst_head_mul_tail (a b : Bool) :
     headOp ℚ Bool (diaSingle diaErratumConst a b) * tailOp (diaSingle diaErratumConst a b) =
@@ -479,7 +488,7 @@ theorem diaErratumConst_not_assoc :
     MonoidAlgebra.coeff_add, MonoidAlgebra.coeff_single] at hev
   simp [FreeMonoid.ext_iff] at hev
 
-/-! #### Source discrepancy 4 (Proposition `p1` & Lemma `l2`: nonzero length-0 constant terms) -/
+/-! #### Discrepancy 4 (Proposition 3.6 & Lemma 3.8: nonzero length-0 constant terms) -/
 
 /-- Source discrepancy 4 counterexample (`L = Bool`, `R = ℚ`): `true ⋄ true = 1`, `true ⋄ false =
 false ⋄ true = -ab`, `false ⋄ false = -bb`. -/
@@ -520,8 +529,8 @@ private lemma diaErratumL2Const_tail (a b : Bool) :
         MonoidAlgebra.single (FreeMonoid.of true * FreeMonoid.of false) (-1) := by
       simp [MonoidAlgebra.single_neg]
     rw [hw, tailOp_single_of_ne_zero _ hm1, tailWord_of_mul]
-  · rw [diaErratumL2Const_apply, MonoidAlgebra.one_def, tailOp_single_of_ne_zero _ one_ne_zero]
-    rfl
+  · rw [diaErratumL2Const_apply, MonoidAlgebra.one_def, tailOp_single_of_ne_zero _ one_ne_zero,
+      tailWord_one, wordSingle_def]
 
 theorem diaErratumL2Const_paperDecomposable : IsPaperDecomposable diaErratumL2Const := by
   classical
@@ -578,8 +587,7 @@ theorem diaErratumL2Const_paperLemmaL1 : PaperLemmaL1Condition diaErratumL2Const
   have hk1' : k' = 1 := by omega
   subst hk1'
   have hit : iterTailOp 1 (diaSingle diaErratumL2Const a b) = letterSingle false := by
-    change tailOp (diaSingle diaErratumL2Const a b) = letterSingle false
-    rw [diaErratumL2Const_tail]
+    rw [iterTailOp_succ_steps, iterTailOp_zero_steps, diaErratumL2Const_tail]
     cases a <;> cases b
     · rfl
     · rfl
@@ -611,10 +619,7 @@ theorem diaErratumL2Const_not_propP1 :
       | add v₁ v₂ ih₁ ih₂ => simp [map_add, ih₁, ih₂]
       | single d r =>
         have hsingle : lettersToWordAlgebra ℚ Bool (Finsupp.single d r) =
-            MonoidAlgebra.single (FreeMonoid.of d) r := by
-          change (Finsupp.llift (WordAlgebra ℚ Bool) ℚ ℚ Bool fun x =>
-            MonoidAlgebra.single (FreeMonoid.of x) 1) (Finsupp.single d r) = _
-          simp
+            MonoidAlgebra.single (FreeMonoid.of d) r := lettersToWordAlgebra_single d r
         rw [hsingle, MonoidAlgebra.coeff_single]
         have hne : (1 : FreeMonoid Bool) ≠ FreeMonoid.of d := fun h => by
           have := congrArg FreeMonoid.toList h; simp at this
@@ -759,7 +764,7 @@ theorem not_paperLemmaL2_of_paperDecomposable :
 
 end SourceCounterexamples
 
-/-! ### Section 2: Worked Examples `ex:3`, `ex:4`, and Multi-Head Single-Tail Sharpness -/
+/-! ### Section 2: Worked Examples 3.12, 3.13, and Multi-Head Single-Tail Sharpness -/
 
 section WorkedExamples
 
@@ -808,49 +813,60 @@ private lemma iterTail_len2_neg {R : Type*} [CommRing R] [Nontrivial R] {L : Typ
     rw [hx, iterTailOp_succ_single_of_ne_zero 0 _ hm1]; simp
   rw [hit]; exact ⟨headLetter_letterSingle e, by simp⟩
 
+/-- Example 3.12 (`diaEx3 R`) satisfies `LemmaL1Condition`. -/
+theorem diaEx3_lemmaL1Condition (R : Type*) [CommRing R] :
+    LemmaL1Condition (diaEx3 R) (diaEx3_factorizable R) := by
+  intro a b c k' h2 hk1 hklt
+  cases subsingleton_or_nontrivial R
+  · exact Subsingleton.elim _ _
+  · have hm1 : (-1 : R) ≠ 0 := neg_ne_zero.mpr one_ne_zero
+    have hd_is_false :
+        headLetter (iterTailOp k' (diaSingle (diaEx3 R) a b)) = false ∧
+        headOp R Bool (iterTailOp k' (diaSingle (diaEx3 R) a b)) = letterSingle false := by
+      have hlen2 : ∀ d e : Bool,
+          diaSingle (diaEx3 R) a b =
+            MonoidAlgebra.single (FreeMonoid.of d * FreeMonoid.of e) (-1) →
+          headLetter (iterTailOp k' (diaSingle (diaEx3 R) a b)) = e ∧
+          headOp R Bool (iterTailOp k' (diaSingle (diaEx3 R) a b)) = letterSingle e := by
+        intro d e hw
+        have hlen : diaLen (diaEx3 R) (diaEx3_factorizable R) a b = 2 := by
+          rw [diaLen_eq_of_single (diaEx3_factorizable R) hm1 hw (by simp)]; simp
+        exact iterTail_len2_neg hw hk1 (by omega)
+      cases a <;> cases b
+      · exact hlen2 false false (by simp [MonoidAlgebra.single_neg])
+      · exact hlen2 true false (by simp [MonoidAlgebra.single_neg])
+      · exact hlen2 true false (by simp [MonoidAlgebra.single_neg])
+      · have hw : diaSingle (diaEx3 R) true true =
+            MonoidAlgebra.single
+              (FreeMonoid.of true * FreeMonoid.of false * FreeMonoid.of false) (-1) := by
+          simp [diaEx3_apply, MonoidAlgebra.single_neg]
+        have hlen : diaLen (diaEx3 R) (diaEx3_factorizable R) true true = 3 := by
+          rw [diaLen_eq_of_single (diaEx3_factorizable R) hm1 hw (by simp)]; simp
+        rcases (by omega : k' = 1 ∨ k' = 2) with rfl | rfl
+        · have hit : iterTailOp 1 (diaSingle (diaEx3 R) true true) =
+              wordSingle (FreeMonoid.of false * FreeMonoid.of false) := by
+            rw [hw, iterTailOp_succ_single_of_ne_zero 0 _ hm1]
+            simp [mul_assoc, tailWord_of_mul]
+          rw [hit]; exact ⟨headLetter_single_of_mul false _ one_ne_zero, by simp⟩
+        · have hit : iterTailOp 2 (diaSingle (diaEx3 R) true true) = letterSingle false := by
+            rw [hw, iterTailOp_succ_single_of_ne_zero 1 _ hm1]
+            simp [Function.iterate_succ_apply', mul_assoc, tailWord_of_mul]
+          rw [hit]; exact ⟨headLetter_letterSingle false, by simp⟩
+    dsimp only
+    rw [hd_is_false.1, hd_is_false.2]
+    cases c <;> simp [MonoidAlgebra.single_mul_single]
+
 theorem diaEx3_assoc (R : Type*) [CommRing R] :
     IsAssocDia (diaEx3 R) (diaEx3_factorizable R) := by
   cases subsingleton_or_nontrivial R
   · refine isAssocDia_of_comm (diaEx3 R) (diaEx3_comm R) (diaEx3_factorizable R)
       (fun _ _ _ => Subsingleton.elim _ _) (fun _ _ _ _ => Subsingleton.elim _ _)
   · have hm1 : (-1 : R) ≠ 0 := neg_ne_zero.mpr one_ne_zero
-    have hl1 : LemmaL1Condition (diaEx3 R) (diaEx3_factorizable R) := by
-      intro a b c k' h2 hk1 hklt
-      have hd_is_false :
-          headLetter (iterTailOp k' (diaSingle (diaEx3 R) a b)) = false ∧
-          headOp R Bool (iterTailOp k' (diaSingle (diaEx3 R) a b)) = letterSingle false := by
-        have hlen2 : ∀ d e : Bool,
-            diaSingle (diaEx3 R) a b =
-              MonoidAlgebra.single (FreeMonoid.of d * FreeMonoid.of e) (-1) →
-            headLetter (iterTailOp k' (diaSingle (diaEx3 R) a b)) = e ∧
-            headOp R Bool (iterTailOp k' (diaSingle (diaEx3 R) a b)) = letterSingle e := by
-          intro d e hw
-          have hlen : diaLen (diaEx3 R) (diaEx3_factorizable R) a b = 2 := by
-            rw [diaLen_eq_of_single (diaEx3_factorizable R) hm1 hw (by simp)]; simp
-          exact iterTail_len2_neg hw hk1 (by omega)
-        cases a <;> cases b
-        · exact hlen2 false false (by simp [MonoidAlgebra.single_neg])
-        · exact hlen2 true false (by simp [MonoidAlgebra.single_neg])
-        · exact hlen2 true false (by simp [MonoidAlgebra.single_neg])
-        · have hw : diaSingle (diaEx3 R) true true =
-              MonoidAlgebra.single
-                (FreeMonoid.of true * FreeMonoid.of false * FreeMonoid.of false) (-1) := by
-            simp [diaEx3_apply, MonoidAlgebra.single_neg]
-          have hlen : diaLen (diaEx3 R) (diaEx3_factorizable R) true true = 3 := by
-            rw [diaLen_eq_of_single (diaEx3_factorizable R) hm1 hw (by simp)]; simp
-          rcases (by omega : k' = 1 ∨ k' = 2) with rfl | rfl
-          · have hit : iterTailOp 1 (diaSingle (diaEx3 R) true true) =
-                wordSingle (FreeMonoid.of false * FreeMonoid.of false) := by
-              rw [hw, iterTailOp_succ_single_of_ne_zero 0 _ hm1]; congr 1
-            rw [hit]; exact ⟨headLetter_single_of_mul false _ one_ne_zero, by simp⟩
-          · have hit : iterTailOp 2 (diaSingle (diaEx3 R) true true) = letterSingle false := by
-              rw [hw, iterTailOp_succ_single_of_ne_zero 1 _ hm1]; congr 1
-            rw [hit]; exact ⟨headLetter_letterSingle false, by simp⟩
-      dsimp only
-      rw [hd_is_false.1, hd_is_false.2]
-      cases c <;> simp [MonoidAlgebra.single_mul_single]
+    have hl1 := diaEx3_lemmaL1Condition R
     refine isAssocDia_of_comm (diaEx3 R) (diaEx3_comm R) (diaEx3_factorizable R) ?_
-      (fun a b c h2 => hl1 a b c 1 h2 le_rfl (by omega))
+      (fun a b c h2 => by
+        simpa only [iterTailOp_succ_steps, iterTailOp_zero_steps] using
+          hl1 a b c 1 h2 le_rfl (by omega))
     intro a b c
     exact diaSingle_assoc_of_card_le_two (by decide) (diaEx3 R) (diaEx3_comm R)
       (diaEx3_factorizable R) a b c ⟨fun hle1 => by
@@ -1109,8 +1125,7 @@ theorem diaEx4_identities {R : Type*} [CommRing R] (hbar : R) :
     simp only [genQuasiShuffle_letterSingle_letterSingle]
     simp [diaEx4_apply, neg_mul, MonoidAlgebra.single_mul_single, mul_assoc, mul_add]
 
-/-- Intermediate three-letter associativity equations from Example `ex:4` (`main.tex`,
-lines 1080–1084):
+/-- Intermediate three-letter associativity equations from Example 3.13 (`main.tex:1080-1084`):
 $(F(a \diamond c) \diamond b) R(a \diamond c) = 0 = (a \diamond F(c \diamond b)) R(c \diamond b)$
 and $(F(a \diamond a) \diamond c) R(a \diamond a) = -\hbar ac =
 (a \diamond F(a \diamond c)) R(a \diamond c)$. -/
@@ -1283,13 +1298,15 @@ theorem diaMultiHeadLen2_assoc :
     rw [hlen] at hklt
     have hk' : k' = 1 := by omega
     subst hk'
-    change diaSingle diaMultiHeadLen2 c (headLetter (tailOp (diaSingle diaMultiHeadLen2 a b))) =
-      -(letterSingle c * headOp ℚ Bool (tailOp (diaSingle diaMultiHeadLen2 a b)))
+    rw [iterTailOp_succ_steps, iterTailOp_zero_steps]
+    dsimp only
     rw [htail, headLetter_letterSingle, headOp_single, headWord_of]
     cases c <;> simp [MonoidAlgebra.single_mul_single]
   refine isAssocDia_of_comm diaMultiHeadLen2 diaMultiHeadLen2_comm
     diaMultiHeadLen2_factorizable ?_
-    (fun a b c h2 => hl1 a b c 1 h2 le_rfl (by rw [hlen]; omega))
+    (fun a b c h2 => by
+      simpa only [iterTailOp_succ_steps, iterTailOp_zero_steps] using
+        hl1 a b c 1 h2 le_rfl (by rw [hlen]; omega))
   intro a b c
   exact diaSingle_assoc_of_card_le_two (by decide) diaMultiHeadLen2 diaMultiHeadLen2_comm
     diaMultiHeadLen2_factorizable a b c
@@ -1302,7 +1319,7 @@ theorem diaMultiHeadLen2_genQuasiShuffle_assoc (x y z : WordAlgebra ℚ Bool) :
 
 /-- Non-commutative associative witness (`L = Bool`, `R = ℚ`) lifting the right-zero semigroup
 $x \diamond_0 y = y$ via `liftClassicalDia`, demonstrating non-vacuity of non-commutative
-`IsAssocDia` in Theorem `main`. -/
+`IsAssocDia` in Theorem 3.10. -/
 noncomputable def diaNonCommAssoc :
     (Bool →₀ ℚ) →ₗ[ℚ] (Bool →₀ ℚ) →ₗ[ℚ] WordAlgebra ℚ Bool :=
   liftClassicalDia
@@ -1357,6 +1374,110 @@ theorem nonvacuity_repaired_genQuasiShuffle_assoc :
     ⟨diaNonCommAssoc_factorizable, diaNonCommAssoc_not_comm, diaNonCommAssoc_assoc,
       diaNonCommAssoc_genQuasiShuffle_assoc⟩⟩
 
-end WorkedExamples
+/-- Discrepancy 5 counterexample (`main.tex:681-685`): on `diaEx3 ℚ`, Lemma 3.5(i) with `x` inside
+$F(\cdots)$ fails for general $x \in \mathbb{Q}\langle L \rangle$ ($x = 2 \cdot \mathbf{1}$,
+$y = \mathbf{1}$, $k = 1 < 3$). -/
+theorem diaEx3_not_iterTail_general_x :
+    let x : WordAlgebra ℚ Bool := (2 : ℚ) • 1; let y : WordAlgebra ℚ Bool := 1
+    1 ≤ (1 : ℕ) ∧ 1 < diaLen (diaEx3 ℚ) (diaEx3_factorizable ℚ) true true ∧
+    genQuasiShuffle (diaEx3 ℚ) (iterTailOp 1 (diaSingle (diaEx3 ℚ) true true) * x) y ≠
+      headOp ℚ Bool (iterTailOp 1 (diaSingle (diaEx3 ℚ) true true) * x) *
+        genQuasiShuffle (diaEx3 ℚ) (iterTailOp 2 (diaSingle (diaEx3 ℚ) true true) * x) y := by
+  have hm1 : (-1 : ℚ) ≠ 0 := by norm_num
+  have hw : diaSingle (diaEx3 ℚ) true true = MonoidAlgebra.single
+      (FreeMonoid.of true * FreeMonoid.of false * FreeMonoid.of false) (-1) := by
+    simp [diaEx3_apply, MonoidAlgebra.single_neg]
+  have hlen : diaLen (diaEx3 ℚ) (diaEx3_factorizable ℚ) true true = 3 := by
+    rw [diaLen_eq_of_single (diaEx3_factorizable ℚ) hm1 hw (by simp)]; simp
+  refine ⟨le_rfl, by omega, fun heq => ?_⟩
+  rw [show iterTailOp 1 (diaSingle (diaEx3 ℚ) true true) =
+        wordSingle (FreeMonoid.of false * FreeMonoid.of false) from by
+      rw [hw, iterTailOp_succ_single_of_ne_zero 0 _ hm1]
+      simp [mul_assoc, tailWord_of_mul],
+    show iterTailOp 2 (diaSingle (diaEx3 ℚ) true true) = letterSingle false from by
+      rw [hw, iterTailOp_succ_single_of_ne_zero 1 _ hm1]
+      simp [Function.iterate_succ_apply', mul_assoc, tailWord_of_mul]] at heq
+  rw [show genQuasiShuffle (diaEx3 ℚ)
+        (wordSingle (FreeMonoid.of false * FreeMonoid.of false) * ((2 : ℚ) • 1)) 1 =
+        (2 : ℚ) • wordSingle (FreeMonoid.of false * FreeMonoid.of false) from by
+      rw [mul_smul_comm, mul_one, map_smul, LinearMap.smul_apply, genQuasiShuffle_one_right],
+    show headOp ℚ Bool (wordSingle (FreeMonoid.of false * FreeMonoid.of false) * ((2 : ℚ) • 1)) *
+        genQuasiShuffle (diaEx3 ℚ) (letterSingle false * ((2 : ℚ) • 1)) 1 =
+        (4 : ℚ) • wordSingle (FreeMonoid.of false * FreeMonoid.of false) from by
+      rw [mul_smul_comm, mul_one, map_smul, headOp_single, headWord_of_mul, mul_smul_comm, mul_one,
+        map_smul, LinearMap.smul_apply, genQuasiShuffle_one_right, smul_mul_smul_comm,
+        MonoidAlgebra.single_mul_single, one_mul]; norm_num] at heq
+  have hc := congrArg (fun f : WordAlgebra ℚ Bool =>
+    f.coeff (FreeMonoid.of false * FreeMonoid.of false)) heq
+  simp only [MonoidAlgebra.coeff_smul, wordSingle_def, MonoidAlgebra.coeff_single] at hc
+  norm_num at hc
 
+/-- Negated-universal disproof under `[CommRing R] [Algebra ℚ R]`: the literal general-$x$ form of
+Lemma 3.5(i) (`main.tex:681-685`) with $x$ inside $F(\cdots)$ fails for arbitrary
+$x \in \mathcal{R}\langle L \rangle$ (`genQuasiShuffle_iterTail_word_iff` holds for basis words). -/
+theorem not_paperLemmaL1_general_x :
+    ¬ ∀ (R : Type) [CommRing R] [Algebra ℚ R] (L : Type)
+        (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L),
+        IsCommDia dia → ∀ (hfac : IsFactorizableDia dia), LemmaL1Condition dia hfac →
+        ∀ (a b : L) (x y : WordAlgebra R L) (k : ℕ), 1 ≤ k → k < diaLen dia hfac a b →
+          genQuasiShuffle dia (iterTailOp k (diaSingle dia a b) * x) y =
+            headOp R L (iterTailOp k (diaSingle dia a b) * x) *
+              genQuasiShuffle dia (iterTailOp (k + 1) (diaSingle dia a b) * x) y := by
+  intro h; have hce := diaEx3_not_iterTail_general_x
+  exact hce.2.2 (h ℚ Bool (diaEx3 ℚ) (diaEx3_comm ℚ) (diaEx3_factorizable ℚ)
+    (diaEx3_lemmaL1Condition ℚ) true true ((2 : ℚ) • 1) 1 1 hce.1 hce.2.1)
+
+/-- Example 3.13 (`diaEx4 hbar`) satisfies `LemmaL1Condition`. -/
+theorem diaEx4_lemmaL1Condition {R : Type*} [CommRing R] (hbar : R) :
+    LemmaL1Condition (diaEx4 hbar) (diaEx4_factorizable hbar) := by
+  intro a b c k' h2 hk1 hklt
+  have hlen_le : diaLen (diaEx4 hbar) (diaEx4_factorizable hbar) a b ≤ 2 := by
+    cases subsingleton_or_nontrivial R
+    · rw [diaLen_eq_zero_of_eq_zero (diaEx4_factorizable hbar) (Subsingleton.elim _ _)]; omega
+    · have hm1 : (-1 : R) ≠ 0 := neg_ne_zero.mpr one_ne_zero
+      have hl2 : ∀ u v d e : Fin 3,
+          diaSingle (diaEx4 hbar) u v = -wordSingle (FreeMonoid.of d * FreeMonoid.of e) →
+          diaLen (diaEx4 hbar) (diaEx4_factorizable hbar) u v ≤ 2 := fun u v d e h => by
+        rw [wordSingle_def, ← MonoidAlgebra.single_neg] at h
+        rw [diaLen_eq_of_single (diaEx4_factorizable hbar) hm1 h (by simp)]; simp
+      fin_cases a <;> fin_cases b <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+      · by_cases hh : hbar = 0
+        · rw [diaLen_eq_zero_of_eq_zero (diaEx4_factorizable hbar) (by simp [hh])]; omega
+        · have h0 : diaSingle (diaEx4 hbar) 0 0 = MonoidAlgebra.single (FreeMonoid.of 0) hbar := by
+            rw [diaEx4_apply, MonoidAlgebra.smul_single', mul_one]
+          rw [diaLen_eq_of_single (diaEx4_factorizable hbar) hh h0 (by simp)]; simp
+      · rw [diaLen_eq_zero_of_eq_zero (diaEx4_factorizable hbar) (by simp)]; omega
+      · exact hl2 0 2 0 2 (by simp)
+      · rw [diaLen_eq_zero_of_eq_zero (diaEx4_factorizable hbar) (by simp)]; omega
+      · exact hl2 1 1 1 2 (by simp)
+      · exact hl2 1 2 1 2 (by simp)
+      · exact hl2 2 0 0 2 (by simp)
+      · exact hl2 2 1 1 2 (by simp)
+      · exact hl2 2 2 2 2 (by simp)
+  have hk1' : k' = 1 := by omega
+  subst hk1'
+  simpa only [iterTailOp_succ_steps, iterTailOp_zero_steps] using
+    ((diaEx4_assoc hbar).2 a b c h2).1
+
+/-- Discrepancy 6 counterexample (`main.tex:791-796`): on `diaEx4 (0 : ℚ)` at `(0, 1)`, where
+$0 \diamond 1 = 0$ and $l(0, 1) = 0$, Proposition 3.7 fails without `1 ≤ diaLen`
+because $R(0) = 0 \neq \mathbf{1} = F(R(0))^{0 - 1}$. -/
+theorem diaEx4_zero_one_tailOp_ne_pow :
+    tailOp (diaSingle (diaEx4 (0 : ℚ)) 0 1) ≠
+      (headOp ℚ (Fin 3) (tailOp (diaSingle (diaEx4 (0 : ℚ)) 0 1))) ^
+        (diaLen (diaEx4 (0 : ℚ)) (diaEx4_factorizable (0 : ℚ)) 0 1 - 1) := by
+  rw [diaLen_eq_zero_of_eq_zero (diaEx4_factorizable (0 : ℚ)) (by simp)]; simp [diaEx4_apply]
+
+/-- Negated-universal disproof under `[CommRing R] [Algebra ℚ R]`: Proposition 3.7
+(`main.tex:791-796`) requires the explicit `1 ≤ diaLen` guard for `k - 1`. -/
+theorem not_propP2_without_pos_diaLen :
+    ¬ ∀ (R : Type) [CommRing R] [Algebra ℚ R] (L : Type)
+        (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L),
+        IsCommDia dia → ∀ (hfac : IsFactorizableDia dia), LemmaL1Condition dia hfac →
+        ∀ a b : L, tailOp (diaSingle dia a b) =
+          (headOp R L (tailOp (diaSingle dia a b))) ^ (diaLen dia hfac a b - 1) := fun h =>
+  diaEx4_zero_one_tailOp_ne_pow (h ℚ (Fin 3) (diaEx4 (0 : ℚ)) (diaEx4_comm (0 : ℚ))
+    (diaEx4_factorizable (0 : ℚ)) (diaEx4_lemmaL1Condition (0 : ℚ)) 0 1)
+
+end WorkedExamples
 end Papers.arxiv_2303_12386

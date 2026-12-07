@@ -57,12 +57,12 @@ to `Heisenberg.vecX`, `Heisenberg.vecY`, `HeisenbergKepler.tauForm`, and
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`):
-- `\label{SecToHamilton}`: `nonholonomicOperatorField`, `almostPoissonBracket`,
+- Section 2: `nonholonomicOperatorField`, `almostPoissonBracket`,
   `almostPoissonBracket_eq_sum`, `isSkewSymmetricOperatorField_nonholonomicOperatorField`,
   `isNonholonomicHamiltonAutoOn_iff_hasDerivAt_noncanonicalHamiltonianVec`,
   `hasDerivAt_comp_almostPoissonBracket`,
   `almostPoissonBracket_eq_zero_iff_const_of_isNonholonomicHamiltonAutoOn`.
-- `\label{SecKepler}`: `heisenbergCartConstraint`, `heisenbergCylConstraint`,
+- Section 3: `heisenbergCartConstraint`, `heisenbergCylConstraint`,
   `frameVector_heisenbergCartConstraint_zero`, `frameVector_heisenbergCartConstraint_one`,
   `constraintForm_heisenbergCartConstraint`, `frameDeriv_heisenbergCartConstraint_zero`,
   `frameDeriv_heisenbergCartConstraint_one`,
@@ -75,9 +75,11 @@ From `heisenberg-motion.tex` (`arXiv:2311.15746`):
 None (see `NonholonomicCounterexamples` for Section 2 counterexamples).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
+
+open PaperLib
 
 namespace Nonholonomic
 
@@ -176,7 +178,7 @@ theorem nonholonomicOperatorField_def {m k : ℕ} (f : (Fin (m + k) → ℝ) →
         (fun sp ↦ Fin.addCases (motive := fun _ ↦ ℝ) (fun i ↦ if i = sp then 1 else 0)
           (fun j ↦ f (qPart qp) j sp) rq) s) (fun rp ↦ Fin.addCases (motive := fun _ ↦ ℝ)
         (fun sq ↦ Fin.addCases (motive := fun _ ↦ ℝ) (fun i ↦ if rp = i then -1 else 0)
-          (fun j ↦ -f (qPart qp) j rp) sq) (fun _ ↦ 0) s) r := rfl
+          (fun j ↦ -f (qPart qp) j rp) sq) (fun _ ↦ 0) s) r := by rfl
 
 @[simp, grind =] theorem nonholonomicOperatorField_apply {m k : ℕ}
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (qp : Fin (m + k + m) → ℝ)
@@ -185,7 +187,7 @@ theorem nonholonomicOperatorField_def {m k : ℕ} (f : (Fin (m + k) → ℝ) →
         (fun sp ↦ Fin.addCases (motive := fun _ ↦ ℝ) (fun i ↦ if i = sp then 1 else 0)
           (fun j ↦ f (qPart qp) j sp) rq) s) (fun rp ↦ Fin.addCases (motive := fun _ ↦ ℝ)
         (fun sq ↦ Fin.addCases (motive := fun _ ↦ ℝ) (fun i ↦ if rp = i then -1 else 0)
-          (fun j ↦ -f (qPart qp) j rp) sq) (fun _ ↦ 0) s) r := rfl
+          (fun j ↦ -f (qPart qp) j rp) sq) (fun _ ↦ 0) s) r := by rfl
 
 /-- Independent configuration components of `(nonholonomicOperatorField f qp).mulVec v`. -/
 lemma mulVec_nonholonomicOperatorField_castAdd_castAdd {m k : ℕ}
@@ -218,12 +220,12 @@ noncomputable def almostPoissonBracket {m k : ℕ} (f : (Fin (m + k) → ℝ) �
 
 theorem almostPoissonBracket_def {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (F H : (Fin (m + k + m) → ℝ) → ℝ) (qp : Fin (m + k + m) → ℝ) : almostPoissonBracket f F H qp =
-      Dynamics.noncanonicalBracket (nonholonomicOperatorField f) F H qp := rfl
+      Dynamics.noncanonicalBracket (nonholonomicOperatorField f) F H qp := by rfl
 
 @[simp, grind =] theorem almostPoissonBracket_apply {m k : ℕ}
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (F H : (Fin (m + k + m) → ℝ) → ℝ)
     (qp : Fin (m + k + m) → ℝ) : almostPoissonBracket f F H qp =
-      Dynamics.noncanonicalBracket (nonholonomicOperatorField f) F H qp := rfl
+      Dynamics.noncanonicalBracket (nonholonomicOperatorField f) F H qp := by rfl
 
 /-- Coordinate sum formula for `almostPoissonBracket` on differentiable observables `F, H` at
 `qp`: $\{F, H\} = \sum_{i=1}^m \left( \frac{\partial H}{\partial p_i} X_i F -
@@ -451,13 +453,13 @@ noncomputable def heisenbergCartConstraint (q : Fin (2 + 1) → ℝ) (_j : Fin 1
   if i = 0 then -q 1 / 2 else q 0 / 2
 
 theorem heisenbergCartConstraint_def (q : Fin (2 + 1) → ℝ) (j : Fin 1) (i : Fin 2) :
-    heisenbergCartConstraint q j i = if i = 0 then -q 1 / 2 else q 0 / 2 := rfl
+    heisenbergCartConstraint q j i = if i = 0 then -q 1 / 2 else q 0 / 2 := by rfl
 
 @[simp, grind =] theorem heisenbergCartConstraint_zero (q : Fin (2 + 1) → ℝ) (j : Fin 1) :
-    heisenbergCartConstraint q j 0 = -q 1 / 2 := rfl
+    heisenbergCartConstraint q j 0 = -q 1 / 2 := by rfl
 
 @[simp, grind =] theorem heisenbergCartConstraint_one (q : Fin (2 + 1) → ℝ) (j : Fin 1) :
-    heisenbergCartConstraint q j 1 = q 0 / 2 := rfl
+    heisenbergCartConstraint q j 1 = q 0 / 2 := by rfl
 
 /-- Cylindrical Heisenberg horizontal constraint coefficients `f^0_0(r, θ, z) = 0`,
 `f^0_1(r, θ, z) = r^2 / 2` on $\mathbb{R}^3$ (`Fin (2 + 1) → ℝ`). -/
@@ -465,13 +467,13 @@ noncomputable def heisenbergCylConstraint (q : Fin (2 + 1) → ℝ) (_j : Fin 1)
   if i = 0 then 0 else (q 0) ^ 2 / 2
 
 theorem heisenbergCylConstraint_def (q : Fin (2 + 1) → ℝ) (j : Fin 1) (i : Fin 2) :
-    heisenbergCylConstraint q j i = if i = 0 then 0 else (q 0) ^ 2 / 2 := rfl
+    heisenbergCylConstraint q j i = if i = 0 then 0 else (q 0) ^ 2 / 2 := by rfl
 
 @[simp, grind =] theorem heisenbergCylConstraint_zero (q : Fin (2 + 1) → ℝ) (j : Fin 1) :
-    heisenbergCylConstraint q j 0 = 0 := rfl
+    heisenbergCylConstraint q j 0 = 0 := by rfl
 
 @[simp, grind =] theorem heisenbergCylConstraint_one (q : Fin (2 + 1) → ℝ) (j : Fin 1) :
-    heisenbergCylConstraint q j 1 = (q 0) ^ 2 / 2 := rfl
+    heisenbergCylConstraint q j 1 = (q 0) ^ 2 / 2 := by rfl
 
 /-- Coordinate evaluation of `frameVector f i q` on $\mathbb{R}^3$ (`Fin (2 + 1) → ℝ`). -/
 lemma frameVector_3_eval (f : (Fin (2 + 1) → ℝ) → Fin 1 → Fin 2 → ℝ)

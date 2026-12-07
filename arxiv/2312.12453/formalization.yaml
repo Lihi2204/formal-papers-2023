@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2312.12453"
     source_category: "arxiv"
     arxiv: "2312.12453"
+    arxiv_version: "v1"
     doi: "10.4204/EPTCS"
 
 related_formalizations:

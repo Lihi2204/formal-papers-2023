@@ -24,9 +24,8 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 
 This module formalizes the multiobjective fractional programming setup `(P)`, the Dinkelbach-type
 parametric problem `(P_{xBar})`, the Henig dilating cones `K_ε` and their positive polar cones
-`K_ε^*`, Proposition 1 (`\label{l60}`), Lemma 2 (`\label{l61}`), and Theorem 9
-(`\label{optimalite classic}`) from Section 4 of Moustaid, Laghdir, Dali, and Rikouane
-(`arXiv:2302.10297v1`).
+`K_ε^*`, Proposition 1, Lemma 2, and Theorem 9 from Section 4 of Moustaid, Laghdir, Dali, and
+Rikouane (`arXiv:2302.10297v1`).
 
 ## Main declarations & source correspondence (`arXiv:2302.10297v1`)
 
@@ -37,14 +36,14 @@ parametric problem `(P_{xBar})`, the Henig dilating cones `K_ε` and their posit
   `orthant_sub_zero_subset_interior_henigPolarCone`, `mem_strictDualCone_orthant_iff`.
 * Fractional/parametric setup (lines 390–394, 406–408): `fracFeasibleSet`, `fracRatio`,
   `fracObj`, `paramObj`.
-* Proposition 1 (`\label{l60}`, lines 402–405): `isHenigProperlyEfficient_fracObj_iff`
+* Proposition 1 (lines 402–405): `isHenigProperlyEfficient_fracObj_iff`
   (punctured `-K_ε^* \ {0}`) and `not_unpunctured_l60_of_mem` (disproof of unpunctured `-K_ε^*`
   at `x = xBar`).
-* Lemma 2 (`\label{l61}`, lines 409–441):
+* Lemma 2 (lines 409–441):
   `isHenigProperlyEfficient_fracObj_iff_paramObj_of_bddRatio` (under a uniform denominator-ratio
   bound), `isHenigProperlyEfficient_fracObj_iff_paramObj_of_pos_bounds`, and
   `exists_counterexample_unbounded_l61` (counterexample on `ℓ²(ℕ, ℝ)` without ratio bound).
-* Theorem 9 (`\label{optimalite classic}`, lines 745–784): `HasMoreauRockafellarCQ`,
+* Theorem 9 (lines 745–784): `HasMoreauRockafellarCQ`,
   `subdifferential_add_erealIndicator_comp_eq`, `isHenigProperlyEfficient_paramObj_iff_kkt_of_cq`,
   and `isHenigProperlyEfficient_fracObj_iff_kkt_of_cq`.
 -/
@@ -435,7 +434,7 @@ theorem paramObj_apply {m : ℕ} (f g : Fin m → X → ℝ) (xBar x : X) :
       (WithLp.toLp 2 (fun i ↦ f i x - (f i xBar / g i xBar) * g i x) : WithTop _) := by
   unfold paramObj; rfl
 
-/-! ### Proposition 1 (`\label{l60}`) and counterexample to unpunctured `-K_ε^*` -/
+/-! ### Proposition 1 and counterexample to unpunctured `-K_ε^*` -/
 
 private lemma henigPolarCone_ne_univ {m : ℕ} (hm : 1 ≤ m) {ε : ℝ} (hε : 0 < ε) :
     (henigPolarCone m ε : Set (EuclideanSpace ℝ (Fin m))) ≠ Set.univ := by
@@ -529,7 +528,7 @@ private lemma isHenigProperlyEfficient_coe_iff_forall_henigPolarCone {X : Type u
     refine hNo x hx ⟨?_, fun h0 ↦ hlt.2 (neg_eq_zero.mp (by simpa [neg_sub] using h0))⟩
     change -(F x - F xBar) ∈ henigPolarCone m ε; simpa [neg_sub] using hlt.1
 
-/-- **Proposition 1 (`\label{l60}`, paper lines 402–405, repaired with punctured cone)**:
+/-- **Proposition 1 (paper lines 402–405, repaired with punctured cone)**:
 for `1 ≤ m`, `xBar` is a Henig properly efficient solution of `(P)` if and only if
 `xBar ∈ fracFeasibleSet C KY h` and there exists `ε > 0` such that no `x ∈ fracFeasibleSet C KY h`
 has `fracRatio f g x - fracRatio f g xBar ∈ -K_ε^* \ {0}`. -/
@@ -544,7 +543,7 @@ theorem isHenigProperlyEfficient_fracObj_iff {X : Type u} {Y : Type v}
   isHenigProperlyEfficient_coe_iff_forall_henigPolarCone hm (fracRatio f g)
     (fracFeasibleSet C KY h) xBar
 
-/-- **Erratum disproof for Proposition 1 (`\label{l60}`, line 404)**: without puncturing `-K_ε^*`
+/-- **Counterexample to unpunctured Proposition 1 (line 404)**: without puncturing `-K_ε^*`
 by `{0}`, the witness `x = xBar` satisfies `fracRatio f g xBar - fracRatio f g xBar = 0 ∈ -K_ε^*`
 for every feasible point `xBar` and every `ε : ℝ`. -/
 theorem not_unpunctured_l60_of_mem {X : Type u} {Y : Type v} [AddCommGroup Y] [Module ℝ Y]
@@ -554,7 +553,7 @@ theorem not_unpunctured_l60_of_mem {X : Type u} {Y : Type v} [AddCommGroup Y] [M
       fracRatio f g x - fracRatio f g xBar ∈ -(henigPolarCone m ε : Set _) :=
   ⟨xBar, hxBar, by simp⟩
 
-/-! ### Lemma 2 (`\label{l61}`) and infinite-dimensional counterexample -/
+/-! ### Lemma 2 and infinite-dimensional counterexample -/
 
 private lemma rescale_neg_henigPolarCone {m : ℕ} (hm : 1 ≤ m) {M : ℝ} (hM : 0 < M)
     {w r : Fin m → ℝ} (hw_pos : ∀ i, 0 < w i) (hw_ratio : ∀ i j, w i ≤ M * w j)
@@ -661,7 +660,7 @@ private lemma exists_eps_neg_henigPolarCone_of_mul {m : ℕ} (hm : 1 ≤ m) {M �
 private def paramVec {X : Type u} {m : ℕ} (f g : Fin m → X → ℝ) (xBar x : X) :
     EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 (fun i ↦ f i x - (f i xBar / g i xBar) * g i x)
 
-/-- **Lemma 2 (`\label{l61}`, paper lines 409–441, repaired under uniform denominator-ratio
+/-- **Lemma 2 (paper lines 409–441, repaired under uniform denominator-ratio
 bound)**: under `1 ≤ m`, `g_i(x) > 0` on `fracFeasibleSet C KY h`, and a uniform denominator-ratio
 bound `∃ M > 0, ∀ x ∈ fracFeasibleSet C KY h, ∀ i j, g i x ≤ M * g j x`, `xBar` is Henig
 properly efficient for `(P)` if and only if `xBar` is Henig properly efficient for `(P_{xBar})`. -/
@@ -760,7 +759,7 @@ private lemma memℓp_inv_cube : Memℓp (fun k : ℕ ↦ 1 / ((k : ℝ) + 1) ^ 
 private lemma memℓp_inv_one : Memℓp (fun k : ℕ ↦ 1 / ((k : ℝ) + 1)) 2 := by
   simpa only [Real.rpow_one] using memℓp_inv_rpow (p := (1 : ℝ)) (by norm_num)
 
-/-- **Infinite-dimensional counterexample to unguarded Lemma 2 (`\label{l61}`) on `ℓ²(ℕ, ℝ)`**:
+/-- **Infinite-dimensional counterexample to unguarded Lemma 2 on `ℓ²(ℕ, ℝ)`**:
 with `m = 2`, `C = {x ∈ ℓ²(ℕ, ℝ) | ∀ k, 0 ≤ x k}`, `f₁(x) = 1`,
 `g₁(x) = 1 + ∑' k, x_k / (k + 1)^3`, `f₂(x) = ∑' k, x_k / (k + 1)^3`, and
 `g₂(x) = 1 + ∑' k, x_k / (k + 1)`, all convexity/concavity and `f_i ≥ 0, g_i > 0` hypotheses hold,
@@ -865,7 +864,7 @@ theorem exists_counterexample_unbounded_l61 :
     · have h0 := congrFun (congrArg WithLp.ofLp hzero) 0
       rw [PiLp.zero_apply, euclid_sub_apply, hr0_val] at h0; simp [hn2] at h0
 
-/-! ### Theorem 9 (`\label{optimalite classic}`): Classical KKT optimality under CQ -/
+/-! ### Theorem 9: Classical KKT optimality under CQ -/
 
 /-- Slater-type Moreau–Rockafellar constraint qualification `(C.Q.M₀.R₀)` (paper lines 748–753):
 there exists `a ∈ C ∩ dom h` with `h(a) ∈ -int(Y_+)`. -/
@@ -1301,7 +1300,7 @@ private lemma vecScalarize_paramObj_add_ind {X : Type u} {Y : Type v}
       · simp [hxC, hxh, hw, EReal.add_top_of_ne_bot (EReal.coe_ne_bot _)]
   · simp [hxC, EReal.add_top_of_ne_bot (EReal.coe_ne_bot _)]
 
-/-- **Theorem 9 (`\label{optimalite classic}`, paper lines 745–784, parametric form)**:
+/-- **Theorem 9 (paper lines 745–784, parametric form)**:
 under `(C.Q.M₀.R₀)`, `xBar ∈ fracFeasibleSet C KY h` is a Henig properly efficient solution of
 `(P_{xBar})` if and only if there exist `lam : Fin m → ℝ` with `∀ i, 0 < lam i` and
 `yStar ∈ dualCone KY` with `yStar yBar = 0` such that
@@ -1439,7 +1438,7 @@ theorem isHenigProperlyEfficient_paramObj_iff_kkt_of_cq
     rw [vecScalarize_paramObj_add_ind C KY h f g xBar zStar hzStar_eval]
     simpa only [hzStar_single] using hsub_ind
 
-/-- **Theorem 9 (`\label{optimalite classic}`, paper lines 745–784, fractional form)**:
+/-- **Theorem 9 (paper lines 745–784, fractional form)**:
 under `(C.Q.M₀.R₀)` and a uniform denominator-ratio bound on `fracFeasibleSet C KY h`,
 `xBar ∈ fracFeasibleSet C KY h` is a Henig properly efficient solution of `(P)` if and only if
 there exist `lam : Fin m → ℝ` with `∀ i, 0 < lam i` and `yStar ∈ dualCone KY` with

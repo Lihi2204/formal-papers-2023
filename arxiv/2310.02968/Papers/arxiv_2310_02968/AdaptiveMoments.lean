@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akira Horiguchi, Li Ma, Botond T. Szabó,
    "Sampling depth trade-off in function estimation under a two-level design", arXiv:2310.02968
-   (v1), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 Fourth-moment bounds for `doubleThreshEstF` and `threshEstG`, integrability of adaptive estimator
 errors, deterministic main-event norm splitting, and sub-exponential `m` growth domination helpers
-supporting Theorems 4 and 8 of `arXiv:2310.02968v1` under standard Lean axioms.
+supporting Theorems 4 and 8 of `arXiv:2310.02968v3` under standard Lean axioms.
 -/
 
 public section

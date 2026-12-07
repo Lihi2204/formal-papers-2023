@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -27,7 +27,7 @@ import TauCeti.Topology.MetricSpace.SeparatedBalls
 /-!
 # Real Polynomial Root Perturbation and Generic Measure-Zero Loci
 
-Real-algebraic and measure-theoretic root lemmas for `arXiv:2307.15350v1`
+Real-algebraic and measure-theoretic root lemmas for `arXiv:2307.15350v3`
 (`arXiv_version.tex`, Appendix A, Lemmas 1–4):
 
 ## Main declarations
@@ -51,27 +51,27 @@ Real-algebraic and measure-theoretic root lemmas for `arXiv:2307.15350v1`
 
 ## Source correspondence
 
-- Appendix A, `\label{realsimple}` (lines 720–722):
+- Appendix A, Lemma 1 (`arXiv_version.tex:720-722`):
   `exists_simple_real_root_in_ball`, `existsUnique_simple_real_root_in_ball`.
-- Appendix A, `\label{simpleroots}` (lines 724–729):
+- Appendix A, Lemma 2 (`arXiv_version.tex:724-729`):
   `sortedRealRoots`, `eventually_natDegree_eq_of_tendsto_coeff`,
   `eventually_length_sortedRealRoots_eq`, `eventually_forall_sortedRealRoots_getElem_dist_lt`,
   `tendsto_sortedRealRoots_getElem`.
-- Appendix A, `\label{PolyLemma}` (lines 731–733):
+- Appendix A, Lemma 3 (`arXiv_version.tex:731-733`):
   `mvPolynomial_eq_zero_or_volume_zero`, `mvPolynomial_eq_zero_or_volume_zero_fin`.
-- Appendix A, `\label{discriminantLemma}` (lines 735–740) and resultant coprimality:
+- Appendix A, Lemma 4 (`arXiv_version.tex:735-740`) and resultant coprimality:
   `volume_nonSeparable_locus_eq_zero`, `exists_nonzero_mvPoly_all_double_root`,
   `resultant_ne_zero_of_no_common_complex_root`, `volume_common_root_locus_eq_zero`.
 
 ## Formalization Notes
 
-1. **Appendix A, `\label{discriminantLemma}` (lines 735–740)**: the literal statement fails
+1. **Appendix A, Lemma 4 (`arXiv_version.tex:735-740`)**: the literal statement fails
    without a separability hypothesis, witnessed by `(X - C (MvPolynomial.X 0)) ^ 2`
    (`exists_nonzero_mvPoly_all_double_root`); repaired in
    `volume_nonSeparable_locus_eq_zero`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -290,7 +290,7 @@ def sortedRealRoots (P : ℝ[X]) : List ℝ :=
 
 /-- Unfolding equation for `sortedRealRoots`. -/
 theorem sortedRealRoots_def (P : ℝ[X]) :
-    sortedRealRoots P = P.roots.toFinset.sort (· ≤ ·) := rfl
+    sortedRealRoots P = P.roots.toFinset.sort (· ≤ ·) := (rfl)
 
 /-- The zero polynomial has empty sorted real root list. -/
 @[simp, grind =]

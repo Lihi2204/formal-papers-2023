@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Braden L. Crimmins, J. Alex Halderman,
    Bradley Sturt, "Improving the Security of United States Elections with Robust Optimization",
-   arXiv:2308.02306 (v1), https://arxiv.org/abs/2308.02306v1. Original paper copyright (c) 2023
+   arXiv:2308.02306 (v2), https://arxiv.org/abs/2308.02306v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 # Robust Logic and Accuracy Testing: Decision-Variable and Constraint Reduction
 
 Formalizes Improvement 1 (Section 5.1, with proof of `lem:decrease_p` in Appendix F.2) from
-Crimmins, Halderman, and Sturt (`arXiv:2308.02306v1`) under standard Lean axioms, eliminating
+Crimmins, Halderman, and Sturt (`arXiv:2308.02306v2`) under standard Lean axioms, eliminating
 redundant overvote indicators `p^σ_{b, c}` outside `𝒞̂^σ` and continuous vote-equality variables
 `y_{i, j}` outside `𝒫(Σ̂)`.
 
@@ -41,7 +41,7 @@ redundant overvote indicators `p^σ_{b, c}` outside `𝒞̂^σ` and continuous v
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2308.02306v1`), lines 700–776
+- `main.tex` (`arXiv:2308.02306v2`), lines 700–776
   (`appx:improvements:reducingdecisions`, `lem:decrease_p`, `prob:reduced_variables:p`,
   `prob:reduced_variables:defeated`, `prob:reduced_variables:y`) and lines 1519–1531.
 

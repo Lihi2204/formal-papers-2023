@@ -1,6 +1,8 @@
-# Rich doctrines and Henkin's Theorem (`arXiv:2310.08374v1`)
+# Rich doctrines and Henkin's Theorem (`arXiv:2310.08374v2`)
 
-Lean 4 formalization of **Francesca Guffanti**, *Rich doctrines and Henkin's Theorem* (`arXiv:2310.08374v1`, 2023), covering every definition, construction, lemma, proposition, theorem, example, remark, and appendix result in `Rich_doct.tex`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Francesca Guffanti**, *Rich doctrines and Henkin's Theorem* (`arXiv:2310.08374v2`, 2023), covering every definition, construction, lemma, proposition, theorem, example, remark, and appendix result in `Rich_doct.tex`.
 
 All theorems are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry` and no external axioms. Three minor repairable discrepancies in the source proofs/intermediate claims are documented under [`## Formalization Notes`](#formalization-notes) below alongside their formal counterexample and repairs; every proposition and theorem of the paper is proved in full.
 
@@ -9,7 +11,7 @@ All theorems are proved under **standard Lean axioms** (`propext`, `Classical.ch
 - **Title**: *Rich doctrines and Henkin's Theorem*
 - **Author(s)**: Francesca Guffanti
 - **Copyright**: Copyright © 2023 Francesca Guffanti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.08374 (`arXiv:2310.08374v1`); arXiv math.CT (2023)
+- **Source**: https://arxiv.org/abs/2310.08374 (`arXiv:2310.08374v2`); arXiv math.CT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion `README.md` (`## Formalization Notes`) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -72,7 +74,7 @@ Public umbrella: `Papers/arxiv_2310_08374.lean` (namespace `Papers.arxiv_2310_08
 
 ## Formalization Notes
 
-Three minor local discrepancies in `Rich_doct.tex` (`arXiv:2310.08374v1`) are repaired cleanly without altering any proposition or theorem statement of the paper:
+Three minor local discrepancies in `Rich_doct.tex` (`arXiv:2310.08374v2`) are repaired cleanly without altering any proposition or theorem statement of the paper:
 
 1. **Choice of index cardinal $\Lambda$ in Section 3.2 (`Rich_doct.tex:482`, `Rich_doct.tex:500–506`, `Rich_doct.tex:1024`)**: The source sets $\Lambda = \mathrm{card}\big(\bigsqcup_{X \in \mathrm{ob}\mathbb{C}} P(X)\big)$ and recursively chooses ordinals $d^B_j < \Lambda$ strictly exceeding all preceding $d^B_h$ ($h < j$) and all labels $x_a^{(B,k)}$ ($k \le j$), and in Section 3.4 chooses a fresh label $k \in \Lambda$ avoiding a finite set. When $\mathbb{C}$ and all fibers of $P$ are finite (for instance, $\mathbb{C} = \mathbf{1}$ with $P(\mathbf{t}) = \mathrm{Bool}$, where $\Lambda = 2$), or when $\mathrm{card}\big(\bigsqcup_X P(X)\big)$ is a singular infinite cardinal, fresh ordinals below $\Lambda$ can fail to exist. In `Papers/arxiv_2310_08374/RichIndexing.lean`, we set $\Lambda := \mathrm{succ}\big(\max(\aleph_0, |\bigsqcup_{X \in \mathrm{ob}\mathbb{C}} P(X)|)\big)$ (`Papers.arxiv_2310_08374.richCard`), which is an uncountable regular cardinal (`richCard_isRegular`, `aleph0_lt_richCard`, `mk_sigma_fiber_lt_richCard`), so all downstream statements hold unchanged.
 2. **Transfinite recursion order in the proof of Theorem `thm:weak_univ_prop` (`Rich_doct.tex:660–693`)**: The source recurses over $\mathrm{ob}\mathbb{C} \times \Lambda$ in the lexicographic order $(B, j)$, whereas $d^B_j$ is only guaranteed to exceed constant labels in $\bar{X}^{(B, k)}$ for the *same* object $B$ and could already appear in $\bar{X}^{(A, i)}$ for an earlier object $A < B$. In `Papers/arxiv_2310_08374/WeakUniversal.lean` (`richWeakConsts`), we recurse directly on the ordinal $\lambda \in \Lambda$ using well-foundedness of `<` on `RichIdx P`, so every entry of $\bar{X}^{(B,j)}$ is assigned at a strictly smaller stage $\mu < d^B_j$ (`lt_witnessIdx_of_mem`) and $(B, d^B_j)$ is assigned at stage $d^B_j$ via richness of $R$. Theorem `thm:weak_univ_prop` (`richCompletion_weak_universal`) holds unchanged.

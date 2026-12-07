@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonas Bayer, Aleksey Gonus, Christoph
    Benzmüller, Dana S. Scott, "Category Theory in Isabelle/HOL as a Basis for Meta-logical
-   Investigation", arXiv:2306.09074 (v1), https://arxiv.org/abs/2306.09074, DOI:
+   Investigation", arXiv:2306.09074 (v2), https://arxiv.org/abs/2306.09074, DOI:
    https://doi.org/10.1007/978-3-031-42753-4_5. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2306_09074.FreeFunctorNatTrans
 # Section 4 (Part 1): Monoidal, Braided, Symmetric, and Left Closed Monoidal Categories
 
 Formalizes Definitions 5–10 and the accompanying theorems in Section 4.2 of Bayer, Gonus,
-Benzmüller, and Scott (`arXiv:2306.09074v1`):
+Benzmüller, and Scott (`arXiv:2306.09074v2`):
 - **Definition 5 (`def:mc`, `paper.tex:245-258`)**: Monoidal Category in one-sorted free logic
   (`FreeMonoidalCategory`), with tensor bifunctor `⊗`, associator `α_{A,B,C}`, unit object `e`,
   left/right unitors `λ_A, ρ_A`, triangular identity, and pentagonal identity.

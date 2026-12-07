@@ -15,7 +15,7 @@ public import Papers.arxiv_2312_01683.Defs
 /-!
 # Section 3.2: Analytical Expressions of Copositivity for 4th-Order 3D Symmetric Tensors
 
-Formalizes Section 3.2 of Song and Liu (`arXiv:2312.01683v1`, `main.tex:435-548`):
+Formalizes Section 3.2 of Song and Liu (`arXiv:2312.01683v3`, `main.tex:435-548`):
 - Canonical ternary quartic forms `polyA`, `polyB`, `polyC`, and `polyD`, their sum-of-squares /
   orthant decompositions, nonnegativity, and zero-locus characterizations (`main.tex:445-447,
   515, 526, 625-661`).

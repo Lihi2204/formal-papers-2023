@@ -9,10 +9,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_03986.SeqCompose
+public import Papers.arxiv_2309_03986.Defs
+public import Papers.arxiv_2309_03986.SequentialPolicy
 public import Papers.arxiv_2309_03986.Subroutines
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Papers.arxiv_2309_03986.SeqCompose
 
 /-!
 # Explicit `SeqStrategy` Realizations of `CheckBit` and `NoisyCompare`
@@ -46,9 +48,8 @@ their stopping-time output probabilities and expected query counts directly via 
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 3.2, Algorithm 1 (`\label{alg:checkbit}`) and Lemma 3.1 (`\label{lemma:check-bit}`).
-  - Section 4.2, Algorithm 4 (`\label{alg:noisycompare}`) and Lemma 4.1
-    (`\label{lemma:noisy-compare}`).
+  - Section 3.2, Algorithm 1 and Lemma 3.1.
+  - Section 4.2, Algorithm 4 and Lemma 4.1.
 
 ## Formalization Notes
 
@@ -66,13 +67,13 @@ namespace Papers.arxiv_2309_03986
 
 /-- Net difference `(# true observations) - (# false observations)` along query history `hist`. -/
 def netObs {Q : Type*} (hist : List (Q × Bool)) : ℤ :=
-  hist.foldl (fun acc qb ↦ if qb.2 then acc + 1 else acc - 1) 0
+  hist.foldl (fun acc qb ↦ if qb.snd then acc + 1 else acc - 1) 0
 
 @[simp]
 theorem netObs_nil {Q : Type*} : netObs ([] : List (Q × Bool)) = 0 := (rfl)
 
 private lemma foldl_step_eq_add_netObs {Q : Type*} (hist : List (Q × Bool)) (a : ℤ) :
-    hist.foldl (fun acc qb ↦ if qb.2 then acc + 1 else acc - 1) a = a + netObs hist := by
+    hist.foldl (fun acc qb ↦ if qb.snd then acc + 1 else acc - 1) a = a + netObs hist := by
   induction hist generalizing a with
   | nil => simp [netObs]
   | cons qb rest ih =>
@@ -82,7 +83,7 @@ private lemma foldl_step_eq_add_netObs {Q : Type*} (hist : List (Q × Bool)) (a 
     split_ifs <;> ring
 
 theorem netObs_cons {Q : Type*} (qb : Q × Bool) (hist : List (Q × Bool)) :
-    netObs (qb :: hist) = (if qb.2 then 1 else -1) + netObs hist := by
+    netObs (qb :: hist) = (if qb.snd then 1 else -1) + netObs hist := by
   conv_lhs => rw [netObs]; simp only [List.foldl_cons]
   rw [foldl_step_eq_add_netObs]
   split_ifs <;> ring
@@ -99,13 +100,13 @@ def checkBitWalkFrom (K : ℕ) (d₀ : ℤ) : SeqStrategy Unit Bool where
 def checkBitWalkStrategy (K : ℕ) : SeqStrategy Unit Bool :=
   checkBitWalkFrom K 0
 
-/-- Literal Bayesian-posterior formulation of Algorithm 1 (`\textsc{CheckBit}`,
-`\label{alg:checkbit}`) and Algorithm 4 (`\textsc{NoisyCompare}`, `\label{alg:noisycompare}`):
+/-- Literal Bayesian-posterior formulation of Algorithm 1 (`\textsc{CheckBit}`) and Algorithm 4
+(`\textsc{NoisyCompare}`):
 starts at prior `α = 1/2`, updates `α ← bayesUpdate p obs α` after each query observation, and
 halts as soon as `α ∉ (δ, 1 - δ)`. -/
 noncomputable def checkBitBayes (δ p : ℝ) : SeqStrategy Unit Bool where
   step := fun hist ↦
-    let α := hist.foldl (fun a qb ↦ bayesUpdate p qb.2 a) (1 / 2)
+    let α := hist.foldl (fun a qb ↦ bayesUpdate p qb.snd a) (1 / 2)
     @ite _ (α ∈ Set.Ioo δ (1 - δ)) (Classical.propDecidable _)
       (Sum.inl ()) (Sum.inr (@decide (1 - δ ≤ α) (Classical.propDecidable _)))
 
@@ -120,13 +121,13 @@ noncomputable def noisyCompareSeq {n : ℕ} (δ p : ℝ) (i j : Fin n) :
 
 private lemma foldl_bayesUpdate_eq_checkBitPosterior {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (hist : List (Unit × Bool)) (d₀ : ℤ) :
-    hist.foldl (fun a qb ↦ bayesUpdate p qb.2 a) (checkBitPosterior p d₀) =
+    hist.foldl (fun a qb ↦ bayesUpdate p qb.snd a) (checkBitPosterior p d₀) =
       checkBitPosterior p (d₀ + netObs hist) := by
   induction hist generalizing d₀ with
   | nil => simp [netObs]
   | cons qb rest ih =>
     simp only [List.foldl_cons, netObs_cons]
-    cases hb : qb.2
+    cases hb : qb.snd
     · simp only [Bool.false_eq_true, ↓reduceIte]
       rw [bayesUpdate_false_checkBitPosterior hp0 hp1 d₀, ih (d₀ - 1)]
       congr 1; ring
@@ -144,7 +145,7 @@ theorem checkBitBayes_eq_checkBitWalkStrategy {δ p : ℝ}
   refine congrArg SeqStrategy.mk (funext fun hist ↦ ?_)
   dsimp only [checkBitBayes, checkBitWalkStrategy, checkBitWalkFrom]
   have hfold :
-      hist.foldl (fun a qb ↦ bayesUpdate p qb.2 a) (1 / 2) =
+      hist.foldl (fun a qb ↦ bayesUpdate p qb.snd a) (1 / 2) =
         checkBitPosterior p (0 + netObs hist) := by
     rw [← checkBitPosterior_zero p]
     exact foldl_bayesUpdate_eq_checkBitPosterior hp0 hp1 hist 0
@@ -268,8 +269,8 @@ private lemma discrete_subharmonic_nonpos {K : ℕ} {q : ℝ} (hq0 : 0 < q) (hq1
   have hT_ne : T.Nonempty := ⟨z₀, Finset.mem_filter.mpr ⟨hz₀_mem, rfl⟩⟩
   let z₁ : ℤ := T.max' hT_ne
   have hz₁_T : z₁ ∈ T := T.max'_mem hT_ne
-  have hz₁_S : z₁ ∈ S := (Finset.mem_filter.mp hz₁_T).1
-  have hz₁_eq : w z₁ = w z₀ := (Finset.mem_filter.mp hz₁_T).2
+  have hz₁_S : z₁ ∈ S := (Finset.mem_filter.mp hz₁_T).left
+  have hz₁_eq : w z₁ = w z₀ := (Finset.mem_filter.mp hz₁_T).right
   have hz₁_icc : -(K : ℤ) ≤ z₁ ∧ z₁ ≤ (K : ℤ) := Finset.mem_Icc.mp hz₁_S
   have hw_le : ∀ z : ℤ, |z| ≤ (K : ℤ) → w z ≤ w z₁ := fun z hz ↦ by
     rw [hz₁_eq]
@@ -378,7 +379,8 @@ theorem checkBitWalkFrom_ennrealExpectedTotalQueries_ne_top {K : ℕ} (hK : 1 �
           (checkBitWalkFrom K z).ennrealExpectedTotalQueries (fun _ ↦ r) ≤
             ENNReal.ofReal (B z) :=
         (checkBitWalkFrom K z).ennrealExpectedTotalQueries_le_of_forall _ fun n ↦
-          evalTree_expectedTotalQueries_le_of_barrier hq0.le q.2.2 B hB_nn hB_step n z hz_le
+          evalTree_expectedTotalQueries_le_of_barrier
+            hq0.le (unitInterval.le_one q) B hB_nn hB_step n z hz_le
       exact (hle.trans_lt ENNReal.ofReal_lt_top).ne
     · let B : ℤ → ℝ := fun y ↦ (K : ℝ) ^ 2 - (y : ℝ) ^ 2
       have hB_nn : ∀ y : ℤ, |y| ≤ (K : ℤ) → 0 ≤ B y := fun y hy ↦ by
@@ -396,13 +398,14 @@ theorem checkBitWalkFrom_ennrealExpectedTotalQueries_ne_top {K : ℕ} (hK : 1 �
           (checkBitWalkFrom K z).ennrealExpectedTotalQueries (fun _ ↦ r) ≤
             ENNReal.ofReal (B z) :=
         (checkBitWalkFrom K z).ennrealExpectedTotalQueries_le_of_forall _ fun n ↦
-          evalTree_expectedTotalQueries_le_of_barrier hq0.le q.2.2 B hB_nn hB_step n z hz_le
+          evalTree_expectedTotalQueries_le_of_barrier
+            hq0.le (unitInterval.le_one q) B hB_nn hB_step n z hz_le
       exact (hle.trans_lt ENNReal.ofReal_lt_top).ne
     · let B : ℤ → ℝ := fun y ↦ ((K : ℝ) - y) / (2 * r - 1)
       have hden : 0 < 2 * r - 1 := by linarith
       have hB_nn : ∀ y : ℤ, |y| ≤ (K : ℤ) → 0 ≤ B y := fun y hy ↦ by
         dsimp only [B]
-        have hy_le : (y : ℝ) ≤ (K : ℝ) := by exact_mod_cast (abs_le.mp hy).2
+        have hy_le : (y : ℝ) ≤ (K : ℝ) := by exact_mod_cast (abs_le.mp hy).right
         exact div_nonneg (sub_nonneg.mpr hy_le) hden.le
       have hB_step : ∀ y : ℤ, |y| < (K : ℤ) →
           1 + r * B (y + 1) + (1 - r) * B (y - 1) ≤ B y := fun y _ ↦ by
@@ -425,7 +428,8 @@ theorem checkBitWalkFrom_ennrealExpectedTotalQueries_ne_top {K : ℕ} (hK : 1 �
           (checkBitWalkFrom K z).ennrealExpectedTotalQueries (fun _ ↦ r) ≤
             ENNReal.ofReal (B z) :=
         (checkBitWalkFrom K z).ennrealExpectedTotalQueries_le_of_forall _ fun n ↦
-          evalTree_expectedTotalQueries_le_of_barrier hq0.le q.2.2 B hB_nn hB_step n z hz_le
+          evalTree_expectedTotalQueries_le_of_barrier
+            hq0.le (unitInterval.le_one q) B hB_nn hB_step n z hz_le
       exact (hle.trans_lt ENNReal.ofReal_lt_top).ne
 
 /-- Convergence to zero of the horizon-`n` non-termination probability of `checkBitWalkFrom`,
@@ -434,7 +438,7 @@ theorem checkBitWalkFrom_sum_outputProb_eq_one {K : ℕ} (hK : 1 ≤ K)
     {q : unitInterval} (hq0 : 0 < (q : ℝ)) (z : ℤ) :
     (checkBitWalkFrom K z).outputProb (fun _ ↦ (q : ℝ)) false +
       (checkBitWalkFrom K z).outputProb (fun _ ↦ (q : ℝ)) true = 1 := by
-  have hν : ∀ u : Unit, (fun _ : Unit ↦ (q : ℝ)) u ∈ Set.Icc 0 1 := fun _ ↦ q.2
+  have hν : ∀ u : Unit, (fun _ : Unit ↦ (q : ℝ)) u ∈ Set.Icc 0 1 := fun _ ↦ q.property
   have hfin := checkBitWalkFrom_ennrealExpectedTotalQueries_ne_top hK hq0 z
   have hbound : ∀ n : ℕ,
       (n : ℝ) * ((checkBitWalkFrom K z).evalTree n).outputProb (fun _ ↦ (q : ℝ)) none ≤
@@ -478,7 +482,7 @@ private lemma tendsto_evalTree_expectedTotalQueries_of_ne_top {K : ℕ} (hK : 1 
     Tendsto (fun n : ℕ ↦
         ((checkBitWalkFrom K z).evalTree n).expectedTotalQueries (fun _ ↦ (q : ℝ)))
       atTop (nhds ((checkBitWalkFrom K z).expectedTotalQueries (fun _ ↦ (q : ℝ)))) := by
-  have hν : ∀ u : Unit, (fun _ : Unit ↦ (q : ℝ)) u ∈ Set.Icc 0 1 := fun _ ↦ q.2
+  have hν : ∀ u : Unit, (fun _ : Unit ↦ (q : ℝ)) u ∈ Set.Icc 0 1 := fun _ ↦ q.property
   have hfin := checkBitWalkFrom_ennrealExpectedTotalQueries_ne_top hK hq0 z
   have hbdd : BddAbove (Set.range fun n : ℕ ↦
       ((checkBitWalkFrom K z).evalTree n).expectedTotalQueries (fun _ ↦ (q : ℝ))) :=
@@ -563,11 +567,13 @@ private lemma checkBitWalkFrom_expectedTotalQueries_eq_of_poisson {K : ℕ} (hK 
     (by
       dsimp only [u]
       have hzk : (K : ℤ) ≤ |(K : ℤ)| := le_abs_self _
-      rw [checkBitWalkFrom_expectedTotalQueries_of_le_abs q.2.1 q.2.2 hzk, hv_upper, sub_self])
+      rw [checkBitWalkFrom_expectedTotalQueries_of_le_abs (unitInterval.nonneg q)
+        (unitInterval.le_one q) hzk, hv_upper, sub_self])
     (by
       dsimp only [u]
       have hzk : (K : ℤ) ≤ |-(K : ℤ)| := by rw [abs_neg]; exact le_abs_self _
-      rw [checkBitWalkFrom_expectedTotalQueries_of_le_abs q.2.1 q.2.2 hzk, hv_lower, sub_self])
+      rw [checkBitWalkFrom_expectedTotalQueries_of_le_abs (unitInterval.nonneg q)
+        (unitInterval.le_one q) hzk, hv_lower, sub_self])
     (fun z hz ↦ by
       dsimp only [u]
       rw [checkBitWalkFrom_expectedTotalQueries_poisson hK hq0 hz, ← hv_poiss z hz]
@@ -717,7 +723,7 @@ theorem checkBitBayes_expectedTotalQueries_eq {δ p : ℝ} (hδ0 : 0 < δ) (hδ1
     rw [checkBitWalkFrom_expectedTotalQueries_of_one_sub hK hp0 hp12 h0_le]
     exact gamblerRuinStepsFrom_zero_eq_checkBitExpectedQueries hδ0 hδ12 hp0 hp12
 
-/-- **Algorithm 1 (`\label{alg:checkbit}`) & Lemma 3.1 (`\label{lemma:check-bit}`)** for the
+/-- **Algorithm 1 & Lemma 3.1** for the
 actual lifted coordinate strategy `checkBitSeq δ p i : SeqStrategy (Fin n) Bool` under `orQueryEnv
 p x`. -/
 theorem checkBitSeq_errorProb_eq {n : ℕ} {δ p : ℝ} (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2)
@@ -753,12 +759,13 @@ theorem checkBitSeq_lemma_check_bit {n : ℕ} {δ p : ℝ} (hδ0 : 0 < δ) (hδ1
       Real.log (1 / δ) / bscKL p + 1 / (1 - 2 * p) ∧
     (checkBitSeq δ p i).expectedTotalQueries (orQueryEnv p x) ≤
       2 / (1 - Real.binEntropy p) + 3 * Real.log (1 / δ) / bscKL p := by
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨_, hcb_err, _, hcb_q1, hcb_q2, hcb_q3⟩ :=
+    checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   rw [checkBitSeq_errorProb_eq hδ0 hδ12 hp0 hp12 x i,
-    (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).2]
-  exact ⟨hcb.2.1, hcb.2.2.2.1, hcb.2.2.2.1.trans hcb.2.2.2.2.1, hcb.2.2.2.2.2⟩
+    (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i).right]
+  exact ⟨hcb_err, hcb_q1, hcb_q1.trans hcb_q2, hcb_q3⟩
 
-/-- **Algorithm 4 (`\label{alg:noisycompare}`) & Lemma 4.1 (`\label{lemma:noisy-compare}`)** for
+/-- **Algorithm 4 & Lemma 4.1** for
 the actual lifted pairwise-comparison strategy `noisyCompareSeq δ p i j` under `maxQueryEnv p x`:
 estimates `decide (x i < x j)` with exact error `checkBitErrorProb δ p` and exact expected query
 count `checkBitExpectedQueries δ p`. -/
@@ -796,9 +803,10 @@ theorem noisyCompareSeq_lemma_noisy_compare {n : ℕ} {δ p : ℝ}
       (checkBitThreshold δ p : ℝ) / (1 - 2 * p) ∧
     (noisyCompareSeq δ p i j).expectedTotalQueries (maxQueryEnv p x) ≤
       Real.log (1 / δ) / bscKL p + 1 / (1 - 2 * p) := by
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨_, hcb_err, _, hcb_q1, hcb_q2, _⟩ :=
+    checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   rw [noisyCompareSeq_errorProb_eq hδ0 hδ12 hp0 hp12 x i j,
-    (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i j).2]
-  exact ⟨hcb.2.1, hcb.2.2.2.1, hcb.2.2.2.1.trans hcb.2.2.2.2.1⟩
+    (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x i j).right]
+  exact ⟨hcb_err, hcb_q1, hcb_q1.trans hcb_q2⟩
 
 end Papers.arxiv_2309_03986

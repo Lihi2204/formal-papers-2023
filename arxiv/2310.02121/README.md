@@ -1,5 +1,7 @@
 # Fast Algorithm for Centralized Multi-Agent Maze Exploration (`arXiv:2310.02121v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the discrete maze formulation, Heat Equation-Driven Area Coverage (HEDAC)
 Neumann finite-difference discretization, Jacobi convergence and discrete maximum principles,
 Black-Red Successive Over-Relaxation (BR SOR) solver, and centralized multi-agent exploration

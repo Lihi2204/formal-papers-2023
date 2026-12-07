@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florent Barret, Niccolò Torri,
    "Hydrodynamic limit of the Schelling model with spontaneous Glauber and Kawasaki dynamics",
-   arXiv:2302.09866v2, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
+   arXiv:2302.09866v4, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module develops the one-dimensional binomial cumulative distribution polyno
 the finite-range and limiting reaction nonlinearities $g_K, g_\infty, r_K', h_K, h_\infty,
 h_\infty^+, H_\infty$, the exact convex subdifferential characterization
 $\partial H_\infty(q) = [h_\infty(q), h_\infty^+(q)]$, and the local mean-field law of large
-numbers and drift convergence estimates for the Schelling model (`arXiv:2302.09866v2`). All
+numbers and drift convergence estimates for the Schelling model (`arXiv:2302.09866v4`). All
 results are proved under standard Lean axioms.
 
 ## Main declarations

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Hasheminejad, Pouria Ramazi,
-   "Equilibration of Coordinating Imitation and Best-Response Dynamics", arXiv:2306.03243 (v1),
-   https://arxiv.org/abs/2306.03243v1, DOI: https://doi.org/10.1109/LCSYS.2023.3292049. Original
+   "Equilibration of Coordinating Imitation and Best-Response Dynamics", arXiv:2306.03243 (v3),
+   https://arxiv.org/abs/2306.03243v3, DOI: https://doi.org/10.1109/LCSYS.2023.3292049. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 # Equilibration of Ring-Structured Populations
 
 This file formalizes Proposition `prop_ring_equilibrates` (`main.tex:420-422`) of
-`arXiv:2306.03243v1`, showing that every ring network `SimpleGraph.cycleGraph n` equilibrates
+`arXiv:2306.03243v3`, showing that every ring network `SimpleGraph.cycleGraph n` equilibrates
 under the coordinating best-response and imitation dynamics with an arbitrary persistent
 activation sequence.
 
@@ -38,7 +38,7 @@ activation sequence.
 ## Source correspondence
 
 Formalizes Section 3.2 (`main.tex:418-432`, Proposition `prop_ring_equilibrates`) of
-`arXiv:2306.03243v1`.
+`arXiv:2306.03243v3`.
 
 ## Formalization Notes
 

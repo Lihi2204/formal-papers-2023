@@ -47,8 +47,9 @@ asymptotic ensemble-average angular speed `Ω`, and the cluster distance matrix 
 
 * Section II (`DraftCayley.tex`), Eq. `(2.1)` (`eq:Kuramoto`), and Eqs. `(2.2)`–`(2.6)`.
 * Section III (`DraftCayley.tex`): zero row-sum and zero eigenvalue of `L_α`.
-* See `README.md#formalization-notes` for notes on the vertex degree dummy index and Eq. `(2.3)`
-  modulus placement (`pairwiseKuramotoOrder` vs. `pairwiseCoherence`).
+* See `README.md#formalization-notes` for notes on the vertex degree dummy index, Eq. `(2.3)`
+  modulus placement (`pairwiseKuramotoOrder` vs. `pairwiseCoherence`), and the `C.card ≤ 1`
+  guard in `clusterMean`.
 -/
 
 public section
@@ -377,6 +378,27 @@ noncomputable def clusterMean (C : Finset V) (θT : V → ℝ) : ℂ :=
   if C.card ≤ 1 then 1
   else (((C.card : ℝ) * ((C.card : ℝ) - 1)) : ℂ)⁻¹ *
     ∑ j ∈ C, ∑ l ∈ C, Complex.exp (Complex.I * ((θT j - θT l : ℝ) : ℂ))
+
+/-- Unfolding lemma for `clusterMean`. -/
+theorem clusterMean_def (C : Finset V) (θT : V → ℝ) :
+    clusterMean C θT =
+      if C.card ≤ 1 then 1
+      else (((C.card : ℝ) * ((C.card : ℝ) - 1)) : ℂ)⁻¹ *
+        ∑ j ∈ C, ∑ l ∈ C, Complex.exp (Complex.I * ((θT j - θT l : ℝ) : ℂ)) := by
+  rw [clusterMean]
+
+/-- A singleton cluster has phase coherence `1`. -/
+@[simp]
+theorem clusterMean_singleton (v : V) (θT : V → ℝ) :
+    clusterMean ({v} : Finset V) θT = 1 := by
+  simp [clusterMean]
+
+/-- On clusters with `2 ≤ C.card`, `clusterMean` equals the unguarded Sec. II formula. -/
+theorem clusterMean_of_two_le {C : Finset V} (hC : 2 ≤ C.card) (θT : V → ℝ) :
+    clusterMean C θT =
+      (((C.card : ℝ) * ((C.card : ℝ) - 1)) : ℂ)⁻¹ *
+        ∑ j ∈ C, ∑ l ∈ C, Complex.exp (Complex.I * ((θT j - θT l : ℝ) : ℂ)) := by
+  simp [clusterMean, show ¬C.card ≤ 1 by omega]
 
 /-- Symmetric `m × m` cluster distance matrix `Φ_{ij} = |m_i - m_j|` (`DraftCayley.tex`,
 Section II). -/

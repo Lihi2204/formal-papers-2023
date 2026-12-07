@@ -1323,7 +1323,7 @@ private lemma log4_and_log9_bounds :
 (Section 6.1). -/
 theorem inline_nonvacuity_witness :
     IsInlineParams (-2) (-3) ∧
-      ∃ A B : ℝ, conicPoly1 (-2) (-3) A B = 0 ∧ conicPoly2 (-2) (-3) A B = 0 := by
+      ∃ A B : ℝ, A ≠ 0 ∧ B ≠ 0 ∧ conicPoly1 (-2) (-3) A B = 0 ∧ conicPoly2 (-2) (-3) A B = 0 := by
   refine ⟨(isInlineParams_iff (-2) (-3)).mpr ⟨by norm_num, by norm_num, by norm_num⟩, ?_⟩
   obtain ⟨hl4_lo, hl4_hi, hl9_lo, hl9_hi⟩ := log4_and_log9_bounds
   have hl2 : lambda2 (-2) (-3) = 96 / 125 := by rw [lambda2_apply]; norm_num
@@ -1375,7 +1375,24 @@ theorem inline_nonvacuity_witness :
   let A : ℝ :=
     -(lambda2 (-2) (-3) * B ^ 2 + lambda5 (-2) (-3) * B + lambda6 (-2) (-3)) /
       (lambda3 (-2) (-3) * B + lambda4 (-2) (-3))
-  exact ⟨A, B, (conicSystem_iff_reducedCubicB hq_ne).mpr ⟨rfl, hB_root⟩⟩
+  have hsol : conicPoly1 (-2) (-3) A B = 0 ∧ conicPoly2 (-2) (-3) A B = 0 :=
+    (conicSystem_iff_reducedCubicB hq_ne).mpr ⟨rfl, hB_root⟩
+  have hB_ne : B ≠ 0 := by
+    intro h0
+    rw [h0] at hB_root
+    linarith
+  have hA_ne : A ≠ 0 := by
+    intro h0
+    have h2 := hsol.2
+    rw [h0] at h2
+    simp only [conicPoly2_apply, mu1_apply, mu2_apply, mu3_apply, mu4_apply, zero_mul, mul_zero,
+      ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero, zero_add] at h2
+    rw [hm5, hm6] at h2
+    have hm5_neg : 9 * (18 * Real.log 9 - 80) / 64 < 0 := by linarith
+    have hm6_pos : 0 < 54 * Real.log 9 := by linarith
+    have hB_le : B ≤ 0 := hB_mem.2
+    nlinarith
+  exact ⟨A, B, hA_ne, hB_ne, hsol.1, hsol.2⟩
 
 end Section6FreeSurfaceAndStaggered
 

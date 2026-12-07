@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,17 +16,15 @@ public import Papers.arxiv_2307_16224.IFIStructure
 # Main IFI Theorems, Direct-Sum Square Criterion, Full Transitivity, and Conversion
 
 This module completes the IFI/IC/strongly-IFI theory from Sections 1 and 2 of Chekhlov and
-Danchev (`arXiv:2307.16224`), together with the conversion and simplicity characterizations in
+Danchev (`arXiv:2307.16224v1`), together with the conversion and simplicity characterizations in
 Subsections 2.1 and 2.2:
 
-- Main Theorem: classification of IFI-groups (`isIFI_iff`,
-  `isIFI_iff_of_isAddPGroup`) and torsion strongly IFI-groups
-  (`isIFI_iff_of_isAddTorsion_strongly`), plus `IsIFI.isIC_of_isAddTorsion`.
-- Theorem: for a $p$-group $G$, $\bigoplus_{i \in \iota} G$ is IFI for
-  all nonempty $\iota$ when $G$ is IC (`isIFI_directSum_of_isIC`), with sharp finite iff
-  (`isIFI_directSum_iff_isIC`) and infinite-index counterexample
-  (`exists_isAddPGroup_isIFI_directSum_not_isIC` for $m = \omega$, logged in
-  `README.md#formalization-notes`).
+- Theorem 2.5: classification of IFI-groups (`isIFI_iff`, `isIFI_iff_of_isAddPGroup`) and torsion
+  strongly IFI-groups (`isIFI_iff_of_isAddTorsion_strongly`), plus `IsIFI.isIC_of_isAddTorsion`.
+- Theorem 2.1: for a $p$-group $G$, $\bigoplus_{i \in \iota} G$ is IFI for all nonempty $\iota$
+  when $G$ is IC (`isIFI_directSum_of_isIC`), with sharp finite iff (`isIFI_directSum_iff_isIC`)
+  and infinite-index counterexample (`exists_isAddPGroup_isIFI_directSum_not_isIC` for
+  $m = \omega$, logged in `README.md#formalization-notes`).
 - Full transitivity (`isStronglyIFI_of_isHomogeneous_isFullyTransitive_isIdempotentType`,
   `isIFI_of_isHomogeneous_isFullyTransitive_isIdempotentType`, `IsFullyTransitive.of_isCompl`,
   `isIFI_and_isFullyTransitive_of_isCompl`).
@@ -39,28 +37,28 @@ Subsections 2.1 and 2.2:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Section 2, Theorem `\label{square}`: `isIFI_directSum_of_isIC`,
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Section 2, Theorem 2.1 (`main.tex:275, 281-283`): `isIFI_directSum_of_isIC`,
     `isIFI_directSum_iff_isIC`, `exists_isAddPGroup_isIFI_directSum_not_isIC`
-  - Section 2, Theorem `\label{main}`: `isIFI_iff`, `isIFI_iff_of_isAddPGroup`,
+  - Section 2, Theorem 2.5 (`main.tex:297-313`): `isIFI_iff`, `isIFI_iff_of_isAddPGroup`,
     `isIFI_iff_of_isAddTorsion_strongly`
-  - Section 2, Proposition & Corollary:
+  - Section 2, Proposition 2.6 (`main.tex:315-317`) & Corollary 2.7 (`main.tex:319-320`):
     `isIFI_of_isHomogeneous_isFullyTransitive_isIdempotentType`,
     `IsFullyTransitive.of_isCompl`, `isIFI_and_isFullyTransitive_of_isCompl`
-  - Section 2, Proposition: `IsIFI.isIC_of_isAddTorsion`
-  - Subsection 2.1, Proposition `\label{conver}`: `isIFI_iff_of_isAddTorsion_isISI`,
+  - Section 2, Proposition 2.8 (`main.tex:324-325`): `IsIFI.isIC_of_isAddTorsion`
+  - Subsection 2.1, Proposition 2.31 (`main.tex:613-618`): `isIFI_iff_of_isAddTorsion_isISI`,
     `exists_isMixed_isISI_and_not_isIFI`,
     `isSISimple_and_idempotent_of_isIFI_of_isAddTorsionFree`
-  - Subsection 2.2: `IsFISimple.isAddPGroup_or_isDivisible_isAddTorsionFree`,
+  - Subsection 2.2 (`main.tex:647-680`): `IsFISimple.isAddPGroup_or_isDivisible_isAddTorsionFree`,
     `isSISimple_of_isHomogeneous_isFullyTransitive_isIdempotentType`,
     `isSISimple_iff_of_isAddTorsion`, `IsIFI.isStronglyISI_of_isAddTorsionFree`
 
 ## Formalization Notes
 
-- In Section 2 (`main.tex:275,281-283`), Theorem `\label{square}` states that for any
-  ordinal $m \ge 2$ (finite or infinite) and any $p$-group $G$, $G^{(m)}$ is an IFI-group iff
-  $G$ is an IC-group. For infinite $m = \omega$ and $G = (\mathbb{Z}/4\mathbb{Z}) \times
-  (\mathbb{Z}/2\mathbb{Z})$, $\bigoplus_{\mathbb{N}} G$ is IFI while $\neg \mathrm{IsIC}(G)$
+- In Section 2 (`main.tex:275, 281-283`), Theorem 2.1 states that for any ordinal $m \ge 2$
+  (finite or infinite) and any $p$-group $G$, $G^{(m)}$ is an IFI-group iff $G$ is an IC-group.
+  For infinite $m = \omega$ and $G = (\mathbb{Z}/4\mathbb{Z}) \times (\mathbb{Z}/2\mathbb{Z})$,
+  $\bigoplus_{\mathbb{N}} G$ is IFI while $\neg \mathrm{IsIC}(G)$
   (`exists_isAddPGroup_isIFI_directSum_not_isIC`). Both directions hold for every finite
   nonempty index type (`isIFI_directSum_iff_isIC`).
 -/
@@ -102,7 +100,7 @@ private lemma isIFI_of_prime_cases {G : Type*} [AddCommGroup G] {p : ℕ} (hp : 
     · exact (@isFISimple_of_prime_nsmul_eq_zero G _ hnt p hp hpG).isStronglyIFI.isIFI
     · exact isIFI_of_prime_sq_nsmul_eq_zero_of_rank_eq hp hp2G hpG hrank
 
-/-- Specialization of Theorem `\label{main}`(i) to $p$-groups. -/
+/-- Specialization of Theorem 2.5(i) (`main.tex:297-313`) to $p$-groups. -/
 theorem isIFI_iff_of_isAddPGroup {G : Type*} [AddCommGroup G] {p : ℕ} (hp : p.Prime)
     (hG : IsAddPGroup p G) :
     IsIFI G ↔ Nontrivial G ∧ ((∀ x : G, p • x = 0) ∨
@@ -181,7 +179,7 @@ private lemma isAddTorsionFree_of_isIFI_of_not_isAddTorsion {G : Type*} [AddComm
   exact ht₀ (e.injective
     (((Subtype.ext (congrArg (Subtype.val : R → G) hm0) : e t₀ = 0)).trans (map_zero e).symm))
 
-/-- Theorem `\label{main}`(i): A non-zero group $G$ is an IFI-group if and only if either:
+/-- Theorem 2.5(i) (`main.tex:297-310`): A non-zero group $G$ is an IFI-group if and only if either:
 - for some prime $p$, $pG = \{0\}$, or $p^2 G = \{0\}$ with $\mathrm{rank}(G) = \mathrm{rank}(pG)$;
   or
 - $G$ is a homogeneous torsion-free IFI-group of idempotent type. -/
@@ -211,8 +209,8 @@ theorem isIFI_iff (G : Type*) [AddCommGroup G] :
     · exact isIFI_of_prime_cases hp hnt hc
     · exact hIFI
 
-/-- Theorem `\label{main}`(ii): A non-zero torsion group $G$ is a strongly IFI-group if and only
-if it is an elementary $p$-group for some prime $p$. -/
+/-- Theorem 2.5(ii) (`main.tex:311`): A non-zero torsion group $G$ is a strongly IFI-group if and
+only if it is an elementary $p$-group for some prime $p$. -/
 theorem isIFI_iff_of_isAddTorsion_strongly {G : Type*} [AddCommGroup G] (htor : IsAddTorsion G) :
     IsStronglyIFI G ↔ ∃ p : ℕ, p.Prime ∧ Nontrivial G ∧ ∀ x : G, p • x = 0 :=
   ⟨fun h ↦ (isStronglyISI_iff_of_isAddTorsion htor).mp h.isStronglyISI,
@@ -220,7 +218,7 @@ theorem isIFI_iff_of_isAddTorsion_strongly {G : Type*} [AddCommGroup G] (htor : 
       let _ : Nontrivial G := hnt
       (isFISimple_of_prime_nsmul_eq_zero hp hpG).isStronglyIFI⟩
 
-/-- Section 2 (Proposition): Every torsion IFI-group is an IC-group. -/
+/-- Proposition 2.8 (`main.tex:324`): Every torsion IFI-group is an IC-group. -/
 theorem IsIFI.isIC_of_isAddTorsion {G : Type*} [AddCommGroup G] (htor : IsAddTorsion G)
     (hG : IsIFI G) :
     IsIC G := by
@@ -247,8 +245,8 @@ private lemma isAddPGroup_directSum {ι G : Type*} [AddCommGroup G] {p : ℕ}
     rw [← Nat.sub_add_cancel hle, pow_add, mul_nsmul', (hG (x i)).choose_spec, smul_zero]
   · rw [DFinsupp.notMem_support_iff.mp hi, smul_zero]
 
-/-- Theorem `\label{square}` (sufficiency, valid for every nonempty index set $\iota$, finite or
-infinite): if $G$ is a $p$-group (`IsAddPGroup p G`) and an IC-group, then
+/-- Theorem 2.1 (`main.tex:281-283`, sufficiency, valid for every nonempty index set $\iota$, finite
+or infinite): if $G$ is a $p$-group (`IsAddPGroup p G`) and an IC-group, then
 $\bigoplus_{i \in \iota} G$ is an IFI-group. -/
 theorem isIFI_directSum_of_isIC {ι G : Type*} [Nonempty ι] [AddCommGroup G] {p : ℕ}
     (hp : p.Prime) (hG : IsAddPGroup p G) (hIC : IsIC G) :
@@ -303,9 +301,9 @@ private lemma mul_left_cancel_natCast_cardinal {m : ℕ} (hm : 0 < m) {a b : Car
       max_eq_right (le_trans Cardinal.natCast_le_aleph0 hb_le)] at h
     exact h
 
-/-- Theorem `\label{square}` (sharp finite characterization): for a $p$-group $G$ and a finite
-nonempty index type $\iota$ (in particular, any finite $|\iota| \ge 2$), $\bigoplus_{i \in \iota} G$
-is an IFI-group if and only if $G$ is an IC-group. -/
+/-- Theorem 2.1 (`main.tex:281-283`, sharp finite characterization): for a $p$-group $G$ and a
+finite nonempty index type $\iota$ (in particular, any finite $|\iota| \ge 2$),
+$\bigoplus_{i \in \iota} G$ is an IFI-group if and only if $G$ is an IC-group. -/
 theorem isIFI_directSum_iff_isIC {ι : Type*} [Finite ι] [Nonempty ι] {G : Type*} [AddCommGroup G]
     {p : ℕ} (hp : p.Prime) (hG : IsAddPGroup p G) :
     IsIFI (⨁ _ : ι, G) ↔ IsIC G := by
@@ -343,7 +341,7 @@ theorem isIFI_directSum_iff_isIC {ι : Type*} [Finite ι] [Nonempty ι] {G : Typ
         Cardinal.lift_inj.mp (mul_left_cancel_natCast_cardinal Fintype.card_pos hrank_ds)
       exact isIC_of_prime_sq_nsmul_eq_zero_of_rank_eq hp hp2G hpG hrankG
 
-/-- Erratum witness for Theorem `\label{square}` (`main.tex:275,281-283`): for the infinite
+/-- Discrepancy witness for Theorem 2.1 (`main.tex:275,281-283`): for the infinite
 ordinal $m = \omega$ ($\iota = \mathbb{N}$), the $2$-group $G = (\mathbb{Z}/4\mathbb{Z}) \times
 (\mathbb{Z}/2\mathbb{Z})$ is not an IC-group ($\mathrm{rank}(G) = 2 \ne 1 = \mathrm{rank}(2G)$),
 yet $\bigoplus_{n \in \mathbb{N}} G$ is an IFI-group because
@@ -572,7 +570,7 @@ theorem isStronglyIFI_of_isHomogeneous_isFullyTransitive_isIdempotentType {G : T
         change (N₀ : ℤ) • y ∈ F; rw [natCast_zsmul]
         have hNy0 : N₀ • y ≠ 0 := fun h0 ↦ hy0 (htf.eq_of_nsmul_eq_nsmul_of_addCommute hN₀_pos.ne'
           (AddCommute.all _ _) (h0.trans (smul_zero N₀).symm))
-        obtain ⟨φ, hφ⟩ := hft x₀ (N₀ • y) fun p ↦ by
+        obtain ⟨φ, hφ⟩ := hft x₀ (N₀ • y) hx₀0 fun p ↦ by
           by_cases hp : p ∈ S₀
           · have hdiv := coe_le_pHeight_finset_prod_nsmul y S₀ f₀ p hp
             have hfeq : (f₀ p : ℕ∞) = pHeight G p.1 x₀ := by
@@ -604,7 +602,7 @@ theorem isStronglyIFI_of_isHomogeneous_isFullyTransitive_isIdempotentType {G : T
           exact hq_not_U ((Subtype.ext ((Nat.prime_dvd_prime_iff_eq q.2 r.2).mp
             (q.2.dvd_of_dvd_pow hrd))) ▸ hrU)
         · change (Nq : ℤ) • y ∈ F; rw [natCast_zsmul]
-          obtain ⟨φ, hφ⟩ := hft (xp q hq) (Nq • y) fun r ↦ by
+          obtain ⟨φ, hφ⟩ := hft (xp q hq) (Nq • y) (hxp0 q hq) fun r ↦ by
             by_cases hrU : r ∈ U
             · have hdiv := coe_le_pHeight_finset_prod_nsmul y U fq r hrU
               have hfeq : (fq r : ℕ∞) = pHeight G r.1 (xp q hq) := by
@@ -648,7 +646,7 @@ theorem isIFI_of_isHomogeneous_isFullyTransitive_isIdempotentType {G : Type*} [A
 theorem IsFullyTransitive.of_isCompl {G : Type*} [AddCommGroup G] {A B : AddSubgroup G}
     (hAB : IsCompl A B) (hG : IsFullyTransitive G) :
     IsFullyTransitive A := by
-  intro x y hxy
+  intro x y hx hxy
   let e : A × B ≃+ G := addProdEquivOfIsCompl hAB
   let πA : G →+ A := (AddMonoidHom.fst A B).comp e.symm.toAddMonoidHom
   have hπA : ∀ a : A, πA (a : G) = a := fun a ↦ by
@@ -657,7 +655,8 @@ theorem IsFullyTransitive.of_isCompl {G : Type*} [AddCommGroup G] {A B : AddSubg
   have hp_eq : ∀ (a : A) (p : ℕ), pHeight G p (a : G) = pHeight A p a := fun a p ↦
     le_antisymm (by simpa [hπA a] using pHeight_le_map πA p (a : G))
       (pHeight_le_map A.subtype p a)
-  obtain ⟨φ, hφ⟩ := hG x.1 y.1 fun p ↦ by rw [hp_eq, hp_eq]; exact hxy p
+  obtain ⟨φ, hφ⟩ := hG x.1 y.1 (Subtype.coe_ne_coe.mpr hx) fun p ↦ by
+    rw [hp_eq, hp_eq]; exact hxy p
   refine ⟨πA.comp (φ.comp A.subtype), ?_⟩
   change πA (φ x.1) = y; rw [hφ, hπA]
 
@@ -692,8 +691,8 @@ end FullTransitivityHeredity
 
 section ConversionAndSimplicity
 
-/-- Proposition `\label{conver}`(i): A torsion ISI-group $G$ is an IFI-group if and only if $G$
-is a $p$-group for some prime $p$ satisfying $p^2 G = \{0\}$ and, whenever $pG \ne \{0\}$,
+/-- Proposition 2.31(i) (`main.tex:613-614`): A torsion ISI-group $G$ is an IFI-group if and only
+if $G$ is a $p$-group for some prime $p$ satisfying $p^2 G = \{0\}$ and, whenever $pG \ne \{0\}$,
 $\mathrm{rank}(G) = \mathrm{rank}(pG)$. -/
 theorem isIFI_iff_of_isAddTorsion_isISI {G : Type*} [AddCommGroup G] (htor : IsAddTorsion G)
     (hISI : IsISI G) :
@@ -743,7 +742,7 @@ private lemma isSISimple_int : IsSISimple ℤ := by
     he_d ▸ (isStronglyInvariant_iff S).mp hSsi e.toAddMonoidHom ⟨d, hd_mem⟩
   simpa using S.zsmul_mem h1S x
 
-/-- Proposition `\label{conver}`(ii): There exists a mixed ISI-group which is not an IFI-group
+/-- Proposition 2.31(ii) (`main.tex:615`): There exists a mixed ISI-group which is not an IFI-group
 (witnessed by $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}$). -/
 theorem exists_isMixed_isISI_and_not_isIFI :
     ∃ (G : Type) (_ : AddCommGroup G), IsMixed G ∧ IsISI G ∧ ¬ IsIFI G := by
@@ -814,7 +813,7 @@ theorem exists_isMixed_isISI_and_not_isIFI :
         (n := 2) (by decide) (AddCommute.all _ _) (by decide)
       exact (by decide : (1 : ZMod 2) ≠ 0) (congrArg Prod.fst h10)
 
-/-- Proposition `\label{conver}`(iii): Every torsion-free IFI-group is a si-simple group of
+/-- Proposition 2.31(iii) (`main.tex:617`): Every torsion-free IFI-group is a si-simple group of
 idempotent type. -/
 theorem isSISimple_and_idempotent_of_isIFI_of_isAddTorsionFree {G : Type*} [AddCommGroup G]
     [IsAddTorsionFree G] (hG : IsIFI G) :
@@ -823,7 +822,7 @@ theorem isSISimple_and_idempotent_of_isIFI_of_isAddTorsionFree {G : Type*} [AddC
       (isIFI_iff_isStronglyIFI_of_isAddTorsionFree.mp hG).isStronglyISI,
     fun _ ha ↦ isIdempotentType_of_isIFI_of_isAddTorsionFree hG ha⟩
 
-/-- Subsection 2.2 (after Lemma `\label{01}`): Every fi-simple group is either a non-zero
+/-- Subsection 2.2 (after Lemma 2.32, `main.tex:647`): Every fi-simple group is either a non-zero
 elementary $p$-group for some prime $p$ or a non-zero torsion-free divisible group. -/
 theorem IsFISimple.isAddPGroup_or_isDivisible_isAddTorsionFree {G : Type*} [AddCommGroup G]
     (h : IsFISimple G) :

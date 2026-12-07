@@ -19,8 +19,8 @@ import Mathlib.Topology.MetricSpace.Contracting
 
 Uniform-in-$(\sigma, T)$ Banach fixed-point theorem in `ViscousFourierPair`, tame Moser $k = 5$
 propagation along Picard iterates, and proofs of both the sharper bare-$\hat{\psi}_0$ and
-$(1 + \sigma \|\xi\|)$-weighted forms of Lemma 4.1 (`\eqref{viscoNL2}` and `\eqref{viscoNLinf}`,
-`arXiv:2310.06449v1`, Sections 1.3 and 4.1).
+$(1 + \sigma \|\xi\|)$-weighted forms of Lemma 4.1 (Eqs. (1.30)–(1.31),
+`arXiv:2310.06449v2`, Sections 1.3 and 4.1).
 -/
 
 public section
@@ -1274,7 +1274,7 @@ theorem viscous_perturbation_stability_bare {ρm ρbar : ℝ} (hρ₀ : 0 < ρba
   simpa only [isFourierViscousSol_iff_gen] using
     hcore hσ hT hψc hψi hdφ hφi hψm hφm le_rfl hsm
 
-/-- **Lemma 4.1 / Theorem 1.3 Part 1** (`\label{voices}`, `\eqref{viscoNL2}`, `\eqref{viscoNLinf}`,
+/-- **Lemma 4.1 / Theorem 1.3 Part 1** (Eqs. (1.30)–(1.31),
 `PaperStabGMP.tex:358-378` and `1105-1133`):
 Uniform-in-$(\sigma, T)$ viscous perturbation stability on $\mathbb{R}^2 \times [0, T]$ with
 $(1 + \|\xi\|)^3 (1 + \sigma \|\xi\|) \hat{\psi}_0$ and

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yogesh J. Bagul, "Stringent bounds for the
-   non-zero Bernoulli numbers", arXiv:2303.14532 (v1), https://arxiv.org/abs/2303.14532.
+   non-zero Bernoulli numbers", arXiv:2303.14532 (v7), https://arxiv.org/abs/2303.14532.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.NumberTheory.BernoulliPolynomial.EvenBounds
 # Best Possible Constants and Sharpness Comparisons for Even Bernoulli Numbers
 
 This module formalizes Theorems 2.6 and 2.8 and Remark 3 from Section 2 of Yogesh J. Bagul,
-"Stringent bounds for the non-zero Bernoulli numbers" (`arXiv:2303.14532v1`), proved under
+"Stringent bounds for the non-zero Bernoulli numbers" (`arXiv:2303.14532v7`), proved under
 standard Lean axioms:
 * Auxiliary monotonicity function $h_m(x) = p_m^x \left(1 - \frac{1}{\zeta_m(x)}\right)$ ($m \ge 1$,
   $x \ge 2$), its strict antitonicity on $[2, \infty)$, its limit $\lim_{x \to \infty} h_m(x) = 1$,
@@ -514,7 +514,7 @@ private lemma m1_prefactor_mul_iff_le {k : ℕ} (hk : 1 ≤ k) (lhs rhs : ℝ) :
 public section
 
 /-- The optimal upper-bound constant $\beta = 9\left(1 - \frac{8}{\pi^2}\right)$ in Theorem 2.6
-of Bagul (`arXiv:2303.14532v1`, eq. (2.7)). -/
+of Bagul (`arXiv:2303.14532v7`, eq. (2.7)). -/
 @[expose] noncomputable def thm2_6_beta : ℝ :=
   9 * (1 - 8 / Real.pi ^ 2)
 
@@ -535,7 +535,7 @@ theorem thm2_6_beta_bounds : 0 < thm2_6_beta ∧ thm2_6_beta < 2 := by
     linarith
 
 /-- Numerical enclosure $1.704 < 9\left(1 - \frac{8}{\pi^2}\right) < 1.705$ matching
-$\beta \approx 1.704875$ in Theorem 2.6 of Bagul (`arXiv:2303.14532v1`). -/
+$\beta \approx 1.704875$ in Theorem 2.6 of Bagul (`arXiv:2303.14532v7`). -/
 theorem thm2_6_beta_approx : (1704 / 1000 : ℝ) < thm2_6_beta ∧ thm2_6_beta < (1705 / 1000 : ℝ) := by
   have hlo : (31415 / 10000 : ℝ) < Real.pi := by linarith [Real.pi_gt_d4]
   have hhi : Real.pi < (31416 / 10000 : ℝ) := by linarith [Real.pi_lt_d4]
@@ -551,7 +551,7 @@ theorem thm2_6_beta_approx : (1704 / 1000 : ℝ) < thm2_6_beta ∧ thm2_6_beta <
       div_lt_div_of_pos_left (by norm_num) (by positivity) hpi2_hi
     linarith
 
-/-- **Theorem 2.6** (Bagul, `arXiv:2303.14532v1`, eq. (2.7), valid for all $k \ge 1$):
+/-- **Theorem 2.6** (Bagul, `arXiv:2303.14532v7`, eq. (2.7), valid for all $k \ge 1$):
 for every $k \ge 1$,
 $\frac{2(2k)!}{\pi^{2k}(2^{2k} - 1)} \frac{3^{2k}}{3^{2k} - 1} < |B_{2k}| \le
 \frac{2(2k)!}{\pi^{2k}(2^{2k} - 1)} \frac{3^{2k}}{3^{2k} - \beta}$
@@ -628,7 +628,7 @@ theorem thm2_6_eq_at_one :
   ring
 
 /-- Counterexample at $k = 1$ to the strict upper inequality stated for all $k \in \mathbb{N}$
-in Theorem 2.6 (eq. (2.7)) of Bagul (`arXiv:2303.14532v1`). -/
+in Theorem 2.6 (eq. (2.7)) of Bagul (`arXiv:2303.14532v7`). -/
 theorem thm2_6_strict_counterexample_at_one :
     ¬ (|(_root_.bernoulli (2 * 1) : ℝ)| <
       2 * ((2 * 1)! : ℝ) / (Real.pi ^ (2 * 1) * ((2 : ℝ) ^ (2 * 1) - 1)) *
@@ -712,7 +712,7 @@ theorem thm2_6_upper_best_possible (β : ℝ) :
       (by linarith)
 
 /-- Alzer's optimal upper-bound exponent $\delta = 2 + \frac{\ln(1 - 6/\pi^2)}{\ln 2}$
-from eq. (1.9) of Bagul (`arXiv:2303.14532v1`). -/
+from eq. (1.9) of Bagul (`arXiv:2303.14532v7`). -/
 @[expose] noncomputable def alzerDelta : ℝ :=
   2 + Real.log (1 - 6 / Real.pi ^ 2) / Real.log 2
 
@@ -731,7 +731,7 @@ theorem two_rpow_alzerDelta : (2 : ℝ) ^ alzerDelta = 4 * (1 - 6 / Real.pi ^ 2)
       Real.log (1 - 6 / Real.pi ^ 2) by field_simp [hlog2_ne],
     Real.exp_log harg_pos]
 
-/-- **Remark 3** (Bagul, `arXiv:2303.14532v1`, lower-bound comparison with Alzer (1.9)):
+/-- **Remark 3** (Bagul, `arXiv:2303.14532v7`, lower-bound comparison with Alzer (1.9)):
 for every $k \ge 1$, the lower bound in (2.7) strictly dominates Alzer's lower bound (1.9)
 with $\theta = 0$. -/
 theorem remark3_lower_stronger {k : ℕ} (hk : 1 ≤ k) :
@@ -758,7 +758,7 @@ theorem remark3_lower_stronger {k : ℕ} (hk : 1 ≤ k) :
     linarith
   exact lt_mul_of_one_lt_right hpref_pos h3_gt1
 
-/-- **Remark 3** (Bagul, `arXiv:2303.14532v1`, upper-bound comparison with Alzer (1.9)):
+/-- **Remark 3** (Bagul, `arXiv:2303.14532v7`, upper-bound comparison with Alzer (1.9)):
 for every $k \ge 2$, the upper bound in (2.7) strictly improves upon Alzer's upper bound (1.9)
 with $\delta = 2 + \frac{\ln(1 - 6/\pi^2)}{\ln 2}$. -/
 theorem remark3_upper_stronger {k : ℕ} (hk : 2 ≤ k) :
@@ -882,7 +882,7 @@ theorem remark3_upper_le {k : ℕ} (hk : 1 ≤ k) :
 
 /-- The optimal upper-bound constant
 $\beta' = p_m^2 \left[1 - \frac{8}{\pi^2} \prod_{n=1}^{m-1} \frac{p_n^2}{p_n^2 - 1}\right]$
-in Theorem 2.8 of Bagul (`arXiv:2303.14532v1`). -/
+in Theorem 2.8 of Bagul (`arXiv:2303.14532v7`). -/
 @[expose] noncomputable def thm2_8_beta (m : ℕ) : ℝ :=
   (nthPrime m : ℝ) ^ 2 *
     (1 - 8 / Real.pi ^ 2 * ∏ n ∈ Finset.Icc 1 (m - 1),
@@ -917,7 +917,7 @@ theorem thm2_8_beta_bounds {m : ℕ} (hm : 1 ≤ m) :
     linarith
   nlinarith
 
-/-- **Theorem 2.8** (Bagul, `arXiv:2303.14532v1`, valid for all $m \ge 2$ and $k \ge 1$):
+/-- **Theorem 2.8** (Bagul, `arXiv:2303.14532v7`, valid for all $m \ge 2$ and $k \ge 1$):
 for every $m \ge 2$ and $k \ge 1$,
 $\prod_{n=1}^{m-1} \frac{p_n^{2k}}{p_n^{2k} - 1} \cdot \frac{p_m^{2k}}{p_m^{2k} - 1} <
 \frac{\pi^{2k}(2^{2k} - 1)}{2(2k)!} |B_{2k}| \le
@@ -1001,7 +1001,7 @@ theorem thm2_8_eq_at_one {m : ℕ} (hm : 1 ≤ m) :
   ring
 
 /-- Counterexample at $k = 1$ to the strict upper inequality stated for all $k \in \mathbb{N}$
-in Theorem 2.8 of Bagul (`arXiv:2303.14532v1`). -/
+in Theorem 2.8 of Bagul (`arXiv:2303.14532v7`). -/
 theorem thm2_8_strict_counterexample_at_one {m : ℕ} (hm : 2 ≤ m) :
     ¬ (Real.pi ^ (2 * 1) * ((2 : ℝ) ^ (2 * 1) - 1) / (2 * ((2 * 1)! : ℝ)) *
         |(_root_.bernoulli (2 * 1) : ℝ)| <

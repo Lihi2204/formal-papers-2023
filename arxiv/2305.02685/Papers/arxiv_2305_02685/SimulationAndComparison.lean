@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Michał G. Ciszewski, Jakob Söhl, Ton Leenen, Bart van Trigt, and Geurt Jongbloed, "Testing for no
-effect in regression problems: a permutation approach", arXiv:2305.02685 (v1),
-https://arxiv.org/abs/2305.02685v1. Original paper copyright (c) 2023 the author(s), licensed under
+effect in regression problems: a permutation approach", arXiv:2305.02685 (v3),
+https://arxiv.org/abs/2305.02685v3. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Gaussian.Independence
 
 Formalizes the simulation scenarios, rank-correlation comparisons, and linear-regression
 permutation test comparison of Appendix A (`main.tex`, lines 518–812) of
-Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2305.02685v1`), building on the
+Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2305.02685v3`), building on the
 hypothesis classes $\mathcal{F}_{\mathrm{LR}}$ (`linearRegressionClass`) and
 $\mathcal{F}_{\mathrm{NN}}$ (`feedforwardNetClass`) defined in `RegressionModels.lean`:
 
@@ -56,7 +56,7 @@ $\mathcal{F}_{\mathrm{NN}}$ (`feedforwardNetClass`) defined in `RegressionModels
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.02685v1`, Appendix A):
+- `main.tex` (`arXiv:2305.02685v3`, Appendix A):
   - Simulation scenarios (`lines 541–785`): `scenario1_null_and_zero_correlations`,
     `scenario23_zero_correlations`, `scenario23_not_indepFun`, `scenario23_not_null_linear`,
     `scenario23_not_null_neuralNet`, `scenario4_bivariateGaussian_properties`.
@@ -647,7 +647,7 @@ end SimulationScenarios
 section PesarinComparison
 
 /-- Pesarin's permutation test statistic for linear regression (Appendix A, `line 793` of
-`arXiv:2305.02685v1`):
+`arXiv:2305.02685v3`):
 $$T^*_\beta(x, y) = \sum_{i=1}^n x_i y_i.$$ -/
 @[expose, nolint defsWithUnderscore] def pesarinTestStat {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, x i * y i

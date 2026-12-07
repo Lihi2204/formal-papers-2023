@@ -1,5 +1,7 @@
 # Improved Complexity Analysis of the Sinkhorn and Greenkhorn Algorithms for Optimal Transport
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jianzhou Luo, Dingchuan Yang, and Ke Wei, *Improved Complexity Analysis of the Sinkhorn and Greenkhorn Algorithms for Optimal Transport* (`arXiv:2305.14939v2`), built on canonical matrix scaling and Sinkhorn carriers from `TauCeti` and `Mathlib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

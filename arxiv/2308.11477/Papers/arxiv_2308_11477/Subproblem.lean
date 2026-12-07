@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes the original per-leaf, per-target pricing subproblem (`\label{subold}`, Section 2) and
 the merged per-leaf pricing subproblem (`\label{subnew}`, Section 3.1) of Patel, Desaulniers, and
-Lodi (`arXiv:2308.11477v1`), proving that merging the `|T|` target subproblems for leaf `l` into
+Lodi (`arXiv:2308.11477v2`), proving that merging the `|T|` target subproblems for leaf `l` into
 a single MIP preserves exact reduced costs and column-generation pricing optimality.
 
 ## Main declarations
@@ -44,7 +44,7 @@ a single MIP preserves exact reduced costs and column-generation pricing optimal
 
 ## Source correspondence
 
-Formalizes `DTreeCGNew.tex` (`arXiv:2308.11477v1`, Section 2
+Formalizes `DTreeCGNew.tex` (`arXiv:2308.11477v2`, Section 2
 `\label{subold}` eqs. (2a)–(2h), and Section 3.1 `\label{sec:mergedsp}` `\label{subnew}`
 eqs. (3a)–(3j)).
 

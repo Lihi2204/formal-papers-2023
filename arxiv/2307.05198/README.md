@@ -1,21 +1,23 @@
-# An Inversion Statistic on the Hyperoctahedral Group (`arXiv:2307.05198v1`)
+# An Inversion Statistic on the Hyperoctahedral Group (`arXiv:2307.05198v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **"An Inversion Statistic on the Hyperoctahedral Group"** by Hasan Arslan,
-Alnour Altoum, and Hilal Karakus Arslan (`arXiv:2307.05198v1`, 2023-07-11).
+Alnour Altoum, and Hilal Karakus Arslan (`arXiv:2307.05198v2`, 2023-07-11).
 
 ## Formalization Notes
 
 The notes below record four localized statement discrepancies noted while formalizing Hasan Arslan,
 Alnour Altoum, and Hilal Karakus Arslan, *"An Inversion Statistic on the Hyperoctahedral Group"*,
-`arXiv:2307.05198v1` (2023-07-11). Each item below cites the exact compiled location in
-`main.tex` (`arXiv:2307.05198v1`), explains the discrepancy, gives a
+`arXiv:2307.05198v2` (2023-07-11). Each item below cites the exact compiled location in
+`main.tex` (`arXiv:2307.05198v2`), explains the discrepancy, gives a
 compiling counterexample on the paper's carriers, and points to the amended theorem proved under standard
 Lean axioms. None of these items affect the validity of the paper's main theorems,
 bijections, or generating-function identities.
 
 ### 1. Section 2, Eq. (4) (`main.tex` line 139)
 
-- **Source statement (`arXiv:2307.05198v1`, Section 2, Eq. (4), line 139)**:
+- **Source statement (`arXiv:2307.05198v2`, Section 2, Eq. (4), line 139)**:
   $$\sum_{w \in B_n} q^{\mathrm{fmaj}(w)} = \prod_{i=1}^n [2i]_q = \prod_{i=1}^n q^{L(w)}.$$
 - **Note**:
   The far right-hand side writes a product $\prod_{i=1}^n q^{L(w)}$ indexed by $i \in \{1, \dots, n\}$
@@ -34,7 +36,7 @@ bijections, or generating-function identities.
 
 ### 2. Section 2, Definition 2.3 and Eq. (6) (`main.tex` lines 161–167)
 
-- **Source statement (`arXiv:2307.05198v1`, Section 2, Definition 2.3 and Eq. (6), lines 161–167)**:
+- **Source statement (`arXiv:2307.05198v2`, Section 2, Definition 2.3 and Eq. (6), lines 161–167)**:
   In the $B_n$-type number system with bases $B_i = 2^i i!$, any positive integer $x$ can be
   uniquely written in the form $x = d_{n-1} B_{n-1} + \dots + d_1 B_1 + d_0 B_0$, where
   $n \in \mathbb{Z}^+$ and $d_i \in \{0, 1, \dots, 2i + 1\}$ for each $i = 0, \dots, n - 1$.
@@ -58,7 +60,7 @@ bijections, or generating-function identities.
 
 ### 3. Section 2, Algorithm 1 (`main.tex` lines 199–210)
 
-- **Source listing (`arXiv:2307.05198v1`, Section 2, Algorithm 1, lines 199–210)**:
+- **Source listing (`arXiv:2307.05198v2`, Section 2, Algorithm 1, lines 199–210)**:
   Line 203 bounds the digit-extraction loop by `for i in range(1, x):` (at most $x - 1$ iterations
   before checking `if x == 0: break`), and line 206 writes `x=x//h` with an undefined identifier `h`
   in place of the divisor variable `m = 2 * i`.
@@ -79,7 +81,7 @@ bijections, or generating-function identities.
 
 ### 4. Section 3, Theorem 3.1 Prose Specialization (`main.tex` lines 255–256)
 
-- **Source statement (`arXiv:2307.05198v1`, Section 3, Theorem 3.1, lines 250–256)**:
+- **Source statement (`arXiv:2307.05198v2`, Section 3, Theorem 3.1, lines 250–256)**:
   Eq. (8) (line 253) states
   $$\mathrm{inv}_i(w) = r_{n+1-i} + 2\,\bigl\lvert\{(j, n + 1 - i) : j < n + 1 - i,\;
     \beta_j < \beta_{n+1-i},\; r_{n+1-i} \ne 0\}\bigr\rvert + \mathrm{inv}_i(\beta),$$
@@ -111,7 +113,7 @@ bijections, or generating-function identities.
 - **Copyright**: Copyright © 2023 Hasan Arslan, Alnour Altoum, and Hilal Karakus Arslan (retained
   under the source license below).
 - **Source**: [https://arxiv.org/abs/2307.05198](https://arxiv.org/abs/2307.05198), exact formalized
-  version `arXiv:2307.05198v1` (2023-07-11, `arXiv math.CO`).
+  version `arXiv:2307.05198v2` (2023-07-11, `arXiv math.CO`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
   (legal code:
@@ -122,14 +124,14 @@ bijections, or generating-function identities.
   ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2307_05198.lean` and
   `Papers/arxiv_2307_05198/*.lean`) together with `README.md` constitute an
-  AI-generated formal mathematical adaptation of `arXiv:2307.05198v1`, translating its definitions,
+  AI-generated formal mathematical adaptation of `arXiv:2307.05198v2`, translating its definitions,
   theorems, proofs, algorithms, and worked examples into machine-checked Lean 4. No endorsement by
   or affiliation with Hasan Arslan, Alnour Altoum, or Hilal Karakus Arslan is implied.
 
 ## Mathematical Scope
 
 Every compiled definition, lemma, proposition, theorem, corollary, numbered identity, algorithm, and
-worked example in `arXiv:2307.05198v1` (Sections 1–3, including the symmetric-group
+worked example in `arXiv:2307.05198v2` (Sections 1–3, including the symmetric-group
 Haglund–Remmel–Wilson identity recalled in the concluding Question and all $48$ rows of the $B_3$
 enumeration and bijection table) is formalized unconditionally in **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero unproved conjecture
@@ -198,7 +200,7 @@ inversion table $I(w) = (\mathrm{inv}_1(w) : \cdots : \mathrm{inv}_n(w))$.
 
 All declarations in the modules below reside in `namespace Papers.arxiv_2307_05198`:
 
-| Source Section (`arXiv:2307.05198v1`) | Mathematical Content | Module & Key Declarations |
+| Source Section (`arXiv:2307.05198v2`) | Mathematical Content | Module & Key Declarations |
 |:--- |:--- |:--- |
 | Section 2 (Eqs. (2)–(4), Theorem 2.1, Example 2.2) | Flag major index $\mathrm{fmaj}$, Adin–Roichman formula, Mahonian product $\prod_{i=1}^n [2i]_q$, and Example 2.2 in $B_5$ | `SignedInsertion.lean`, `MahonianBijection.lean`: `example22Perm`, `flagMajorIndex_example22Perm`, `sum_pow_flagMajorIndex_eq_prod_qNumber`, `sum_pow_flagMajorIndex_eq_sum_pow_rootLength` |
 | Section 2 & Section 3 Question ($S_n$) | Symmetric group inversions, descents, major index, MacMahon equidistribution, and Haglund–Remmel–Wilson identity | `SymmetricStatistics.lean`: `leftInversionsAt`, `sum_pow_card_inversions_eq_sum_pow_majorIndex`, `haglund_remmel_wilson_laurent`, `haglund_remmel_wilson_identity` |
@@ -210,7 +212,7 @@ All declarations in the modules below reside in `namespace Papers.arxiv_2307_051
 
 ## Indexing Conventions
 
-Lean's finite canonical carrier `Fin n` is $0$-indexed (`0, …, n - 1`), whereas `arXiv:2307.05198v1`
+Lean's finite canonical carrier `Fin n` is $0$-indexed (`0, …, n - 1`), whereas `arXiv:2307.05198v2`
 writes coordinates and slice indices $1$-indexed (`1, …, n`):
 - A $1$-indexed slice index $i \in \{1, \dots, n\}$ corresponds to $0$-indexed `i : Fin n` with
   `i.rev : Fin n` representing coordinate $n + 1 - i$ (`(i.rev).val = n - 1 - i.val`), so

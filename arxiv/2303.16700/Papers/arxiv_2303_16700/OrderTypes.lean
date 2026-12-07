@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    "Disjointness graphs of segments in R^2 are almost all hamiltonian",
-   arXiv:2303.16700 (v1), https://arxiv.org/abs/2303.16700v1.
+   arXiv:2303.16700 (v2), https://arxiv.org/abs/2303.16700v2.
    Copyright (c) 2023 J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -20,7 +20,7 @@ Defines oriented and unoriented planar order-type equivalence (`SameOrientedOrde
 and spanning cycles, defines the canonical convex $6$-point configuration $C_6$ (`convexHexagon`),
 and defines the `PlanarSignTree` certificate AST, adapted from Section 1 of J. Leaños, Christophe
 Ndjatchi, and L. M. Ríos-Castro, *Disjointness graphs of segments in $\mathbb{R}^2$ are almost
-all hamiltonian* (`arXiv:2303.16700v1`).
+all hamiltonian* (`arXiv:2303.16700v2`).
 
 ## Main declarations
 

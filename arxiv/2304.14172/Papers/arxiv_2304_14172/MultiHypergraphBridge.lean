@@ -250,6 +250,55 @@ theorem isCompleteMultiHypergraph_stripEmptyEdgesMulti_iff (H : MultiHypergraph 
     IsCompleteMultiHypergraph (stripEmptyEdgesMulti H) ↔ IsCompleteMultiHypergraph H :=
   containsSimpleBergeMulti_stripEmptyEdgesMulti_iff H ⊤
 
+/-- The toughness `τ(H) ∈ EReal` (`arXiv:2304.14172v3`, `arxiv.tex:175-176`) for a
+`MultiHypergraph`: `⊤` if `H` is Berge-complete (`IsCompleteMultiHypergraph H`), otherwise the
+supremum of all `t : ℝ` for which `H` is `t`-tough (`IsMultiHypergraphTough H t`). -/
+noncomputable def multiHypergraphToughness (H : MultiHypergraph V E) : EReal := by
+  classical exact
+    if IsCompleteMultiHypergraph H then ⊤
+    else sSup (Real.toEReal '' {t : ℝ | IsMultiHypergraphTough H t})
+
+/-- Definitional unfolding of `multiHypergraphToughness`. -/
+theorem multiHypergraphToughness_def (H : MultiHypergraph V E) :
+    multiHypergraphToughness H = by
+      classical exact
+        if IsCompleteMultiHypergraph H then ⊤
+        else sSup (Real.toEReal '' {t : ℝ | IsMultiHypergraphTough H t}) := (rfl)
+
+/-- Every Berge-complete multi-hypergraph has `multiHypergraphToughness H = ⊤`. -/
+theorem multiHypergraphToughness_eq_top_of_isComplete {H : MultiHypergraph V E}
+    (hc : IsCompleteMultiHypergraph H) : multiHypergraphToughness H = ⊤ := by
+  dsimp only [multiHypergraphToughness]; split_ifs; rfl
+
+/-- A real threshold `t` satisfies `(t : EReal) ≤ multiHypergraphToughness H` if and only if `H`
+is Berge-complete or `t`-tough (`arxiv.tex:174-176`). -/
+@[simp]
+theorem coe_le_multiHypergraphToughness_iff {H : MultiHypergraph V E} {t : ℝ} :
+    ((t : ℝ) : EReal) ≤ multiHypergraphToughness H ↔
+      IsCompleteMultiHypergraph H ∨ IsMultiHypergraphTough H t := by
+  dsimp only [multiHypergraphToughness]; split_ifs with hc
+  · exact iff_of_true le_top (Or.inl hc)
+  · simp only [hc, false_or]
+    refine ⟨fun h S hSV hcomp ↦ ?_, fun h ↦ le_sSup ⟨t, h, rfl⟩⟩
+    have hc_pos : (0 : ℝ) < ((multiHypergraphDelete H S).componentCount : ℝ) := by
+      exact_mod_cast (show 0 < (multiHypergraphDelete H S).componentCount by omega)
+    let q : ℝ := (S.card : ℝ) / ((multiHypergraphDelete H S).componentCount : ℝ)
+    have hle_q : sSup (Real.toEReal '' {r : ℝ | IsMultiHypergraphTough H r}) ≤ (q : EReal) := by
+      refine sSup_le fun _ ⟨r, hr, heq⟩ ↦ heq ▸ EReal.coe_le_coe_iff.mpr ?_
+      exact (le_div_iff₀ hc_pos).mpr (hr S hSV hcomp)
+    exact (le_div_iff₀ hc_pos).mp (EReal.coe_le_coe_iff.mp (h.trans hle_q))
+
+/-- Stripping empty hyperedges preserves `multiHypergraphToughness`. -/
+@[simp]
+theorem multiHypergraphToughness_stripEmptyEdgesMulti (H : MultiHypergraph V E) :
+    multiHypergraphToughness (stripEmptyEdgesMulti H) = multiHypergraphToughness H := by
+  dsimp only [multiHypergraphToughness]; split_ifs
+  · rfl
+  · rename_i h₁ h₂; exact absurd ((isCompleteMultiHypergraph_stripEmptyEdgesMulti_iff H).mp h₁) h₂
+  · rename_i h₁ h₂; exact absurd ((isCompleteMultiHypergraph_stripEmptyEdgesMulti_iff H).mpr h₂) h₁
+  · simp only [isMultiHypergraphTough_stripEmptyEdgesMulti_iff]
+
+
 /-- `H` has a *simple Berge-`k`-factor* if it contains a Berge copy of a `k`-regular graph. -/
 def HasSimpleBergeKFactorMulti (H : MultiHypergraph V E) (k : ℕ) : Prop :=
   ∃ F : SimpleGraph H.verts, (∀ v : H.verts, (F.neighborSet v).encard = k) ∧
@@ -383,6 +432,83 @@ theorem hasBergeKFactorMulti_of_isCompleteMultiHypergraph {H : MultiHypergraph V
     (hVcard : k + 1 ≤ H.verts.card) : HasBergeKFactorMulti H k :=
   (hasSimpleBergeKFactorMulti_of_isCompleteMultiHypergraph hc
     hk heven hVcard).toHasBergeKFactorMulti
+
+/-- For `k = 1`, a `MultiHypergraph` has a simple Berge-`1`-factor if and only if it has a
+multigraph Berge-`1`-factor. -/
+theorem hasSimpleBergeKFactorMulti_one_iff_hasBergeKFactorMulti_one (H : MultiHypergraph V E) :
+    HasSimpleBergeKFactorMulti H 1 ↔ HasBergeKFactorMulti H 1 := by
+  classical
+  refine ⟨HasSimpleBergeKFactorMulti.toHasBergeKFactorMulti, ?_⟩
+  rintro ⟨F, hF, hdeg⟩
+  obtain ⟨hloop, _, hlink⟩ := containsBergeMultiGraph_iff.mp hF
+  have _ : F.Loopless := hloop
+  have hsimp : F.Simple := ⟨fun e f x y he hf ↦ by
+    have h1 := hdeg x
+    rw [Nat.cast_one, Set.encard_eq_one] at h1
+    obtain ⟨g, hg⟩ := h1
+    have heg : e ∈ ({g} : Set H.edges) := hg ▸ ⟨y, he⟩
+    have hfg : f ∈ ({g} : Set H.edges) := hg ▸ ⟨y, hf⟩
+    rw [Set.mem_singleton_iff] at heg hfg
+    exact heg.trans hfg.symm⟩
+  let G : SimpleGraph H.verts :=
+    { Adj := fun u v ↦ F.Adj u v
+      symm := ⟨fun _ _ h ↦ h.symm⟩
+      loopless := ⟨fun x ⟨ed, hed⟩ ↦ hloop.not_isLoopAt ed x hed⟩ }
+  have hadj_edge : ∀ e : G.edgeSet, ∃ ed : H.edges,
+      ∃ u v : H.verts, (e : Sym2 H.verts) = s(u, v) ∧ F.IsLink ed u v := by
+    rintro ⟨e, he⟩
+    induction e using Sym2.ind with | _ u v =>
+    obtain ⟨ed, hed⟩ := he
+    exact ⟨ed, u, v, rfl, hed⟩
+  let pick : G.edgeSet → H.edges := fun e ↦ Classical.choose (hadj_edge e)
+  have hpick_spec : ∀ e : G.edgeSet,
+      ∃ u v : H.verts, (e : Sym2 H.verts) = s(u, v) ∧ F.IsLink (pick e) u v :=
+    fun e ↦ Classical.choose_spec (hadj_edge e)
+  have hpick_inj : Function.Injective pick := by
+    intro e₁ e₂ heq
+    obtain ⟨u₁, v₁, hs₁, hl₁⟩ := hpick_spec e₁
+    obtain ⟨u₂, v₂, hs₂, hl₂⟩ := hpick_spec e₂
+    rw [← heq] at hl₂
+    apply Subtype.ext
+    rw [hs₁, hs₂, Sym2.eq_iff]
+    exact hl₁.eq_and_eq_or_eq_and_eq hl₂
+  have hGdeg : ∀ v : H.verts, (G.neighborSet v).encard = 1 := fun v ↦ by
+    rw [← Nat.cast_one (R := ℕ∞), ← hdeg v]
+    exact Set.encard_congr
+      { toFun := fun ⟨w, hw⟩ ↦ ⟨pick ⟨s(v, w), hw⟩, by
+          obtain ⟨u, u', hs, hl⟩ := hpick_spec ⟨s(v, w), hw⟩
+          rcases Sym2.eq_iff.mp hs with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+          · exact ⟨w, hl⟩
+          · exact ⟨w, hl.symm⟩⟩
+        invFun := fun ⟨ed, hed⟩ ↦ ⟨Classical.choose (hed : ∃ w, F.IsLink ed v w),
+          ⟨ed, Classical.choose_spec (hed : ∃ w, F.IsLink ed v w)⟩⟩
+        left_inv := fun ⟨w, hw⟩ ↦ Subtype.ext (by
+          dsimp only
+          obtain ⟨u, u', hs, hl⟩ := hpick_spec ⟨s(v, w), hw⟩
+          have hvw : F.IsLink (pick ⟨s(v, w), hw⟩) v w := by
+            rcases Sym2.eq_iff.mp hs with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+            · exact hl
+            · exact hl.symm
+          have hspec := Classical.choose_spec (⟨w, hvw⟩ : F.Inc (pick ⟨s(v, w), hw⟩) v)
+          exact (hvw.right_unique hspec).symm)
+        right_inv := fun ⟨ed, hed⟩ ↦ Subtype.ext (by
+          dsimp only
+          have hed' := Classical.choose_spec (hed : ∃ w, F.IsLink ed v w)
+          let e₀ : G.edgeSet := ⟨s(v, Classical.choose (hed : ∃ w, F.IsLink ed v w)), ⟨ed, hed'⟩⟩
+          obtain ⟨u, u', hs, hl⟩ := hpick_spec e₀
+          have hl' : F.IsLink (pick e₀) v (Classical.choose (hed : ∃ w, F.IsLink ed v w)) := by
+            rcases Sym2.eq_iff.mp hs with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+            · exact hl
+            · exact hl.symm
+          exact hsimp.eq_of_isLink hl' hed') }
+  refine ⟨G, hGdeg, ⟨⟨pick, hpick_inj⟩, fun e w hw ↦ ?_⟩⟩
+  obtain ⟨u, v, hs, hl⟩ := hpick_spec e
+  have hmem := hlink (pick e) u v hl
+  rw [hs, Sym2.mem_iff] at hw
+  rcases hw with rfl | rfl
+  · exact hmem.1
+  · exact hmem.2
+
 
 end MultiHypergraphBergeAndCompleteness
 
@@ -556,6 +682,44 @@ theorem hasBergeKFactorMulti_iff_toSimpleHypergraph_of_inc_inj {H : MultiHypergr
             rw [eEquiv.symm_apply_apply]; exact hw⟩⟩
         left_inv := fun ⟨s, _⟩ ↦ Subtype.ext (eEquiv.apply_symm_apply s)
         right_inv := fun ⟨e, _⟩ ↦ Subtype.ext (eEquiv.symm_apply_apply e) }
+
+/-- A simple Berge-`k`-factor of `toSimpleHypergraph H` lifts to a simple Berge-`k`-factor of
+`H`. -/
+theorem HasSimpleBergeKFactor.toMulti {H : MultiHypergraph V E} {k : ℕ}
+    (h : HasSimpleBergeKFactor (toSimpleHypergraph H) k) : HasSimpleBergeKFactorMulti H k := by
+  classical
+  obtain ⟨F, hdeg, hcb⟩ := hasSimpleBergeKFactor_iff.mp h
+  obtain ⟨φ, hφ⟩ := containsSimpleBerge_iff.mp hcb
+  have hmem : ∀ e : F.edgeSet, ∃ e' ∈ H.edges, (H.inc e' : Set V) = (φ e : Set V) := by
+    intro e
+    obtain ⟨e', he', heq⟩ := (φ e).2
+    exact ⟨e', he', heq⟩
+  let pick : F.edgeSet → H.edges := fun e ↦
+    ⟨Classical.choose (hmem e), (Classical.choose_spec (hmem e)).1⟩
+  have hpick_eq : ∀ e : F.edgeSet, (H.inc (pick e).1 : Set V) = (φ e : Set V) :=
+    fun e ↦ (Classical.choose_spec (hmem e)).2
+  have hpick_inj : Function.Injective pick := by
+    intro e₁ e₂ heq
+    apply φ.injective
+    apply Subtype.ext
+    rw [← hpick_eq e₁, ← hpick_eq e₂, congrArg Subtype.val heq]
+  refine ⟨F, hdeg, containsSimpleBergeMulti_iff.mpr ⟨⟨pick, hpick_inj⟩, fun e v hv ↦ ?_⟩⟩
+  have hv' := hφ e v hv
+  rw [← hpick_eq e] at hv'
+  exact Finset.mem_coe.mp hv'
+
+/-- When `H.inc` is injective on `H.edges` and `toSimpleHypergraph H` is linear, simple and
+multigraph Berge-`k`-factors of `H` coincide for all `k`. -/
+theorem hasSimpleBergeKFactorMulti_iff_hasBergeKFactorMulti_of_inc_inj_isLinear
+    {H : MultiHypergraph V E}
+    (hinj : ∀ e₁ ∈ H.edges, ∀ e₂ ∈ H.edges, H.inc e₁ = H.inc e₂ → e₁ = e₂)
+    (hlin : (toSimpleHypergraph H).IsLinear) (k : ℕ) :
+    HasSimpleBergeKFactorMulti H k ↔ HasBergeKFactorMulti H k := by
+  refine ⟨HasSimpleBergeKFactorMulti.toHasBergeKFactorMulti, fun h ↦ ?_⟩
+  rw [hasBergeKFactorMulti_iff_toSimpleHypergraph_of_inc_inj hinj k,
+    ← hasSimpleBergeKFactor_iff_hasBergeKFactor_of_isLinear hlin k] at h
+  exact h.toMulti
+
 
 /-- Hypergraph associated with `G[X, Y]` (`arxiv.tex:147-149`): vertices `Y`, edges `X`,
 `inc x = N_G(x) ∩ Y`. -/
@@ -947,7 +1111,7 @@ theorem hasBergeKFactorMulti_of_hasNoMultiHypergraphCutset {H : MultiHypergraph 
 
 /-- Graph isomorphism `(associatedMultiHypergraph G X Y).leviGraph ≃g G` when `G` is bipartite with
 `X ∪ Y = Set.univ` (`arxiv.tex:147-149`). -/
-noncomputable def associatedMultiHypergraph_leviGraphIso [Finite V] {G : SimpleGraph V}
+noncomputable def associatedMultiHypergraphLeviGraphIso [Finite V] {G : SimpleGraph V}
     {X Y : Set V} (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) :
     (associatedMultiHypergraph G X Y).leviGraph ≃g G := by
   classical
@@ -979,19 +1143,19 @@ noncomputable def associatedMultiHypergraph_leviGraphIso [Finite V] {G : SimpleG
               (mem_associatedMultiHypergraph_edges_iff.mp x.2) h))
                 (H.not_leviGraph_adj_inr_inr x y) }
 
-/-- Application of `associatedMultiHypergraph_leviGraphIso` on `Sum.inl`. -/
+/-- Application of `associatedMultiHypergraphLeviGraphIso` on `Sum.inl`. -/
 @[simp] theorem associatedMultiHypergraph_leviGraphIso_inl [Finite V] {G : SimpleGraph V}
     {X Y : Set V} (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ)
     (v : (associatedMultiHypergraph G X Y).verts) :
-    associatedMultiHypergraph_leviGraphIso hXY hcov (Sum.inl v) = v.1 := by
-  dsimp [associatedMultiHypergraph_leviGraphIso]
+    associatedMultiHypergraphLeviGraphIso hXY hcov (Sum.inl v) = v.1 := by
+  dsimp [associatedMultiHypergraphLeviGraphIso]
 
-/-- Application of `associatedMultiHypergraph_leviGraphIso` on `Sum.inr`. -/
+/-- Application of `associatedMultiHypergraphLeviGraphIso` on `Sum.inr`. -/
 @[simp] theorem associatedMultiHypergraph_leviGraphIso_inr [Finite V] {G : SimpleGraph V}
     {X Y : Set V} (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ)
     (x : (associatedMultiHypergraph G X Y).edges) :
-    associatedMultiHypergraph_leviGraphIso hXY hcov (Sum.inr x) = x.1 := by
-  dsimp [associatedMultiHypergraph_leviGraphIso]
+    associatedMultiHypergraphLeviGraphIso hXY hcov (Sum.inr x) = x.1 := by
+  dsimp [associatedMultiHypergraphLeviGraphIso]
 
 private lemma iso_strongDeleteCompCount_eq {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁}
     {G₂ : SimpleGraph V₂} (e : G₁ ≃g G₂) (S : Set V₁) :
@@ -1049,7 +1213,7 @@ private lemma iso_hasTwoKFactor_mp {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁}
 
 private lemma associatedMultiHypergraph_levi_images [Finite V] {G : SimpleGraph V} {X Y : Set V}
     (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) :
-    let e := associatedMultiHypergraph_leviGraphIso hXY hcov
+    let e := associatedMultiHypergraphLeviGraphIso hXY hcov
     let H := associatedMultiHypergraph G X Y
     e '' leviXMulti H = X ∧ e '' leviYMulti H = Y := by
   intro e H; constructor
@@ -1068,7 +1232,7 @@ private lemma associatedMultiHypergraph_levi_images [Finite V] {G : SimpleGraph 
 theorem associatedMultiHypergraph_isMultiHypergraphTough_iff [Finite V] {G : SimpleGraph V}
     {X Y : Set V} (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) (hno : NoIsolatedX G X)
     (t : ℝ) : IsMultiHypergraphTough (associatedMultiHypergraph G X Y) t ↔ IsYTough G Y t := by
-  let e := associatedMultiHypergraph_leviGraphIso hXY hcov
+  let e := associatedMultiHypergraphLeviGraphIso hXY hcov
   have hY : e '' leviYMulti (associatedMultiHypergraph G X Y) = Y :=
     (associatedMultiHypergraph_levi_images hXY hcov).2
   refine (isMultiHypergraphTough_iff_leviGraph_isYTough _
@@ -1082,7 +1246,7 @@ theorem associatedMultiHypergraph_hasBergeKFactorMulti_iff [Finite V] {G : Simpl
     {X Y : Set V} (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) (k : ℕ) :
     HasBergeKFactorMulti (associatedMultiHypergraph G X Y) k ↔ HasTwoKFactor G X Y k := by
   obtain ⟨hX, hY⟩ := associatedMultiHypergraph_levi_images hXY hcov
-  let e := associatedMultiHypergraph_leviGraphIso hXY hcov
+  let e := associatedMultiHypergraphLeviGraphIso hXY hcov
   refine (hasBergeKFactorMulti_iff_leviGraph_hasTwoKFactor _ k).trans
     ⟨iso_hasTwoKFactor_mp e hX hY k, iso_hasTwoKFactor_mp e.symm
       ((congrArg (e.symm '' ·) hX.symm).trans (by simp [e, Set.image_image]))
@@ -1259,6 +1423,56 @@ theorem exists_intended_domain_multiHypergraph_factor :
       obtain ⟨e, h1, h3⟩ := hex; fin_cases e <;> revert h1 h3 <;> decide,
     ⟨{1, 3}, Finset.subset_univ _, witnessMultiLoopParallel_cutset⟩,
     witnessMultiLoopParallel_one_tough, witnessMultiLoopParallel_hasBergeOneFactor⟩
+
+/-- Concrete `Fin 4` non-collapse evaluation witness for `multiHypergraphToughness` in the
+non-complete regime with a loop and parallel hyperedges: `¬ IsCompleteMultiHypergraph H` and
+`multiHypergraphToughness H = ((1 : ℝ) : EReal)`. -/
+theorem exists_intended_domain_multiHypergraph_toughness :
+    ∃ H : MultiHypergraph (Fin 4) (Fin 7),
+      H.verts = Finset.univ ∧
+      ¬ IsCompleteMultiHypergraph H ∧
+      multiHypergraphToughness H = ((1 : ℝ) : EReal) := by
+  have hnot_comp : ¬ IsCompleteMultiHypergraph witnessMultiLoopParallel := fun ⟨φ, hφ⟩ ↦ by
+    let v₁ : witnessMultiLoopParallel.verts := ⟨1, Finset.mem_univ 1⟩
+    let v₃ : witnessMultiLoopParallel.verts := ⟨3, Finset.mem_univ 3⟩
+    let e13 : (⊤ : SimpleGraph witnessMultiLoopParallel.verts).edgeSet := ⟨s(v₁, v₃), by decide⟩
+    have hex : ∃ e : Fin 7, (1 : Fin 4) ∈ witnessMultiLoopParallel.inc e ∧
+        (3 : Fin 4) ∈ witnessMultiLoopParallel.inc e :=
+      ⟨(φ e13).1, hφ e13 v₁ (by simp [e13]), hφ e13 v₃ (by simp [e13])⟩
+    obtain ⟨e, h1, h3⟩ := hex; fin_cases e <;> revert h1 h3 <;> decide
+  have hcut := witnessMultiLoopParallel_cutset
+  have hnot_gt : ∀ r : ℝ, 1 < r → ¬ IsMultiHypergraphTough witnessMultiLoopParallel r := by
+    intro r hgt hr
+    have hineq := hr {1, 3} (Finset.subset_univ _) hcut
+    have hcard : ({1, 3} : Finset (Fin 4)).card = 2 := by decide
+    have hc2 :
+        (2 : ℝ) ≤ ((multiHypergraphDelete witnessMultiLoopParallel {1, 3}).componentCount : ℝ) :=
+      by exact_mod_cast hcut
+    rw [hcard] at hineq
+    norm_num at hineq
+    nlinarith
+  have hle : multiHypergraphToughness witnessMultiLoopParallel ≤ ((1 : ℝ) : EReal) := by
+    by_contra hnot
+    have hlt : ((1 : ℝ) : EReal) < multiHypergraphToughness witnessMultiLoopParallel :=
+      lt_of_not_ge hnot
+    cases hval : multiHypergraphToughness witnessMultiLoopParallel with
+    | bot => rw [hval] at hlt; exact not_lt_bot hlt
+    | top =>
+      have ht : ((2 : ℝ) : EReal) ≤ multiHypergraphToughness witnessMultiLoopParallel := by
+        rw [hval]; exact le_top
+      rcases coe_le_multiHypergraphToughness_iff.mp ht with hc | ht2
+      · exact hnot_comp hc
+      · exact hnot_gt 2 (by norm_num) ht2
+    | coe r =>
+      rw [hval, EReal.coe_lt_coe_iff] at hlt
+      have ht : ((r : ℝ) : EReal) ≤ multiHypergraphToughness witnessMultiLoopParallel := by
+        rw [hval]
+      rcases coe_le_multiHypergraphToughness_iff.mp ht with hc | htr
+      · exact hnot_comp hc
+      · exact hnot_gt r hlt htr
+  have hge : ((1 : ℝ) : EReal) ≤ multiHypergraphToughness witnessMultiLoopParallel :=
+    coe_le_multiHypergraphToughness_iff.mpr (Or.inr witnessMultiLoopParallel_one_tough)
+  exact ⟨witnessMultiLoopParallel, rfl, hnot_comp, le_antisymm hle hge⟩
 
 end MultiHypergraphIntendedWitness
 

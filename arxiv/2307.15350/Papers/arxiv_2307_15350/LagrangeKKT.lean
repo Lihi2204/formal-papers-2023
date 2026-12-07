@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -29,7 +29,7 @@ elementary Lagrange multiplier theorem on quadratic level sets
 persistence of pair regularity (`eventually_isRegularPairParam`), and candidate reduction along
 intersecting risks (`lagrange_pair_candidate_mem_sortedRealRoots`) for Kennerberg and Wit
 (2023), *Optimal worst-risk minimization in structural equation models with random coefficients*
-(`arXiv:2307.15350v1`).
+(`arXiv:2307.15350v3`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ intersecting risks (`lagrange_pair_candidate_mem_sortedRealRoots`) for Kennerber
 
 ## Source correspondence
 
-From `arXiv_version.tex` (`arXiv:2307.15350v1`):
+From `arXiv_version.tex` (`arXiv:2307.15350v3`):
 - Appendix A, Theorem 1 Part 2, Steps 1–5 (lines 907–1061):
   `kkt_caratheodory_of_isMinOn`, `lagrange_multiplier_exists_of_isMinOn_eq`, `pairFullNullSet`,
   `eventually_isRegularPairParam`, `lagrange_pair_candidate_mem_sortedRealRoots`.
@@ -56,7 +56,7 @@ From `arXiv_version.tex` (`arXiv:2307.15350v1`):
   higher-$k$ counterexamples.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_15350
 
@@ -472,7 +472,7 @@ noncomputable def diffCovMatrixPoly (p : ℕ) :
 theorem diffCovMatrixPoly_def (p : ℕ) :
     diffCovMatrixPoly p = Matrix.of fun i j ↦
       MvPolynomial.X (Sum.inl (Sum.inl (symIdxOf i j))) -
-        MvPolynomial.X (Sum.inr (Sum.inl (symIdxOf i j))) := rfl
+        MvPolynomial.X (Sum.inr (Sum.inl (symIdxOf i j))) := (rfl)
 
 /-- Universal difference cross-moment vector `b₁ - b₂` over `MvPolynomial (PairParamIdx p) ℝ`. -/
 noncomputable def diffCrossVecPoly (p : ℕ) : Fin p → MvPolynomial (PairParamIdx p) ℝ :=
@@ -481,13 +481,13 @@ noncomputable def diffCrossVecPoly (p : ℕ) : Fin p → MvPolynomial (PairParam
 
 theorem diffCrossVecPoly_def (p : ℕ) :
     diffCrossVecPoly p = fun i ↦ MvPolynomial.X (Sum.inl (Sum.inr (Sum.inl i))) -
-      MvPolynomial.X (Sum.inr (Sum.inr (Sum.inl i))) := rfl
+      MvPolynomial.X (Sum.inr (Sum.inr (Sum.inl i))) := (rfl)
 
 /-- Universal determinant polynomial `det(G₁ - G₂)`. -/
 noncomputable def detDiffPoly (p : ℕ) : MvPolynomial (PairParamIdx p) ℝ :=
   (diffCovMatrixPoly p).det
 
-theorem detDiffPoly_def (p : ℕ) : detDiffPoly p = (diffCovMatrixPoly p).det := rfl
+theorem detDiffPoly_def (p : ℕ) : detDiffPoly p = (diffCovMatrixPoly p).det := (rfl)
 
 /-- Universal constraint-critical incompatibility polynomial
 `det(G₁ - G₂) (c₁ - c₂) - (b₁ - b₂)ᵀ adj(G₁ - G₂) (b₁ - b₂)`. -/
@@ -502,7 +502,7 @@ theorem critIncompatPoly_def (p : ℕ) :
         (MvPolynomial.X (Sum.inl (Sum.inr (Sum.inr ()))) -
           MvPolynomial.X (Sum.inr (Sum.inr (Sum.inr ())))) -
       ∑ i : Fin p, diffCrossVecPoly p i *
-        ((diffCovMatrixPoly p).adjugate *ᵥ diffCrossVecPoly p) i := rfl
+        ((diffCovMatrixPoly p).adjugate *ᵥ diffCrossVecPoly p) i := (rfl)
 
 private lemma eval_diffCovMatrixPoly {p : ℕ} (θ : PairParam p) :
     (MvPolynomial.eval θ).mapMatrix (diffCovMatrixPoly p) =
@@ -601,6 +601,7 @@ theorem diff_grad_ne_zero_of_quadRiskDiffAt_eq_zero {p : ℕ} {θ : PairParam p}
 `det M(λ)` has degree `p` and is separable; `M(λ) β = C(λ)` is inconsistent at every root of
 `det M(λ) = 0`; `lagrangePolyAt θ` has degree `2p`, is separable, and has no common real root
 with `det M(λ)`; `eval θ (detDiffPoly p) ≠ 0`; and `eval θ (critIncompatPoly p) ≠ 0`. -/
+@[expose]
 def IsRegularPairParam {p : ℕ} (hp : 0 < p) (θ : PairParam p) : Prop :=
   (detPencilAt θ).natDegree = p ∧
   (detPencilAt θ).Separable ∧
@@ -624,7 +625,7 @@ theorem isRegularPairParam_iff {p : ℕ} (hp : 0 < p) (θ : PairParam p) :
       (lagrangePolyAt θ).Separable ∧
       (∀ lam : ℝ, (lagrangePolyAt θ).eval lam = 0 → (detPencilAt θ).eval lam ≠ 0) ∧
       MvPolynomial.eval θ (detDiffPoly p) ≠ 0 ∧
-      MvPolynomial.eval θ (critIncompatPoly p) ≠ 0 := Iff.rfl
+      MvPolynomial.eval θ (critIncompatPoly p) ≠ 0 := (Iff.rfl)
 
 /-- Combined measurable Lebesgue-null exceptional set `pairFullNullSet p hp ⊆ PairParam p`
 covering pencil degeneracy, critical inconsistency, Lagrange non-separability/coprimality, and
@@ -642,7 +643,7 @@ theorem pairFullNullSet_def (p : ℕ) (hp : 0 < p) :
         (generic_pencil_inconsistent_on_det_zero p hp).choose ∪
         (generic_lagrangePoly_separable_and_coprime p).choose ∪
         {θ | MvPolynomial.eval θ (detDiffPoly p) = 0} ∪
-        {θ | MvPolynomial.eval θ (critIncompatPoly p) = 0} := rfl
+        {θ | MvPolynomial.eval θ (critIncompatPoly p) = 0} := (rfl)
 
 theorem measurableSet_pairFullNullSet (p : ℕ) (hp : 0 < p) :
     MeasurableSet (pairFullNullSet p hp) := by

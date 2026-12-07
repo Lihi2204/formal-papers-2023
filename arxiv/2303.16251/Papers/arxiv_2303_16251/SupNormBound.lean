@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.Measure
 /-!
 # Extending Uniform `L²` Error Bounds to `L∞` on Convex Compact Sets
 
-Section VI.A (`\label{sec:apx:extLinf}`) and Appendix E (`\label{app:apx:lemLinfProof}`) of
+Section VI.A (`application.tex:10–111`) and Appendix E (`appendix.tex:1002–1297`) of
 `arXiv:2303.16251v1` under standard Lean axioms.
 
 ## Main declarations
@@ -48,25 +48,25 @@ Section VI.A (`\label{sec:apx:extLinf}`) and Appendix E (`\label{app:apx:lemLinf
 
 ## Source correspondence
 
-* `\label{eq:apx:Lhat}`, `\label{eq:apx:Dhat}`, `\label{eq:apx:fshift}`
-  (`application.tex:38–64`): `baseApproxLipConst`, `baseApproxOscConst`, and `affineShift`.
-* `\label{fig:apx:Kgeo}`, `\label{fig:apx:centroidK}`, and `\label{app:apx:lemLinfProof}`
-  (`appendix.tex:1002–1297`): `centroidInradius`, `conicRadiusFactor`,
-  `ball_subset_inter_closedBall`, `opt_d_factor_le_of_one_lt`, `opt_d_factor_le_two`.
-* `\label{lem:apx:extLinf}` and `\label{eq:apx:lemDLinfBound}` (`application.tex:67–103`):
+* Eq. (23), Eq. (24), Eq. (25) (`application.tex:38–64`):
+  `baseApproxLipConst`, `baseApproxOscConst`, and `affineShift`.
+* Figure 4, Figure 5, and Appendix E (`appendix.tex:1002–1297`): `centroidInradius`,
+  `conicRadiusFactor`, `ball_subset_inter_closedBall`, `opt_d_factor_le_of_one_lt`,
+  `opt_d_factor_le_two`.
+* Lemma 2 and Eq. (26) (`application.tex:67–103`):
   `sSup_abs_affineShift_sub_le_of_lipschitz`, `sSup_abs_taylorShift_sub_le_of_lipschitz`,
   `sSup_abs_affineShift_sub_le_of_boundedOsc`, `sSup_abs_affineShift_sub_le_of_abs_le`.
 
 ## Formalization notes
 
-* In `\label{lem:apx:extLinf}` (`application.tex:86–100`) and `\label{app:apx:lemLinfProof}`
-  (`appendix.tex:1258–1296`), the single-branch conic bound requires `ε_N ≤ (2 / n) * M * r *
-  (r / D) ^ (n / 2)` (otherwise `B(c_K, r) ⊆ S_d` yields the global branch `((n + 2) / 2) *
-  (D / r) ^ (n / 2) * ε_N`); `exists_counterexample_extLinf_lipschitz_unconditional` refutes the
-  unconditional single-branch statement.
-* In `\label{eq:apx:lemDLinfBound}` (`application.tex:88–95`), adding `D̂` inside the geometric
-  prefactor `supNormGeomFactor` fails on small-diameter convex sets `K` where `supNormGeomFactor <
-  1`; `exists_counterexample_extLinf_bounded_unamended` refutes the unamended formula, while
+* In Lemma 2 (`application.tex:86–100`) and Appendix E (`appendix.tex:1258–1296`), the
+  single-branch conic bound requires `ε_N ≤ (2 / n) * M * r * (r / D) ^ (n / 2)` (otherwise
+  `B(c_K, r) ⊆ S_d` yields the global branch `((n + 2) / 2) * (D / r) ^ (n / 2) * ε_N`);
+  `exists_counterexample_extLinf_lipschitz_unconditional` refutes the unconditional single-branch
+  statement.
+* In Eq. (26) (`application.tex:88–95`), adding `D̂` inside the geometric prefactor
+  `supNormGeomFactor` fails on small-diameter convex sets `K` where `supNormGeomFactor < 1`;
+  `exists_counterexample_extLinf_bounded_unamended` refutes the unamended formula, while
   `sSup_abs_affineShift_sub_le_of_boundedOsc` proves the sharp bound with `D̂` added outside.
 -/
 public section
@@ -746,10 +746,16 @@ theorem exists_counterexample_extLinf_lipschitz_unconditional :
     have hrelu_le : |Real.relu (⟪w₀, x⟫_ℝ + 1)| ≤ 2 := by
       rw [relu_eq_ite]; split_ifs <;> [norm_num; linarith [abs_le.mp hu_le]]
     simpa [f, hgrad0, fHat, baseApprox_apply, γ₀, affineShift_apply] using hrelu_le
+  have hmeas : Measurable (fun x ↦ affineShift f (gradient f 0) (f 0) x - fHat x) := by
+    have h1 : Measurable (fun x ↦ affineShift f (gradient f 0) (f 0) x) := by
+      simp only [affineShift_apply, f, hgrad0, inner_zero_left, sub_zero]
+      exact measurable_const
+    exact h1.sub (measurable_baseApprox measurable_relu ![1] ![γ₀])
   refine ⟨K, f, fHat, gradient f 0, f 0, convex_closedBall 0 _, isCompact_closedBall 0 _, h0K,
     Metric.measure_closedBall_pos volume 0 (by norm_num), subset_rfl, by linarith,
     differentiableAt_const 0, rfl, rfl, fun _ _ _ _ ↦ by simp [f], hfHat_lip,
-    l2UnifNorm_le_of_abs_le measurableSet_closedBall (by norm_num) herr_bd,
+    l2UnifNorm_le_of_abs_le measurableSet_closedBall (by norm_num) hmeas.aestronglyMeasurable
+      herr_bd,
     lt_of_lt_of_le (b := 1) ?_ (le_csSup ⟨2, fun _ ⟨x, hx, hEq⟩ ↦
       hEq.symm.trans_le (herr_bd x hx)⟩ ⟨0, h0K, by
         simp [f, hgrad0, fHat, baseApprox_apply, γ₀, affineShift_apply, relu_eq_ite]; norm_num⟩)⟩

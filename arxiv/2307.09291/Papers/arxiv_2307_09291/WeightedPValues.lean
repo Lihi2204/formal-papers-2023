@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Jin, Emmanuel J. Candès, "Model-free
    selective inference under covariate shift via weighted conformal p-values", arXiv:2307.09291
-   (v1), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ public import Mathlib.MeasureTheory.Measure.WithDensity
 # Covariate Shift, Weighted Conformal P-Values, and Selective FDR Control
 
 Foundational probability, nonconformity score, weighted conformal p-value, and finite-sample
-super-uniformity theory for Jin and Candès (arXiv:2307.09291v1):
+super-uniformity theory for Jin and Candès (arXiv:2307.09291v2):
 
 1. **Covariate shift and weighted exchangeability (`IsCovariateShift`)**:
    Radon--Nikodym density representation `Q = P.withDensity (fun z ↦ ENNReal.ofReal (w z.1))`,

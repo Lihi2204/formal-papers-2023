@@ -1,5 +1,7 @@
 # Comparison Theorem for Infinite-Dimensional Linear Impulsive Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Comparison theorem for infinite-dimensional linear impulsive systems* by Vladyslav Bivziuk, Sergey Dashkovskiy, and Vitalii Slynko (`arXiv:2308.05615v1`, `math.DS`, submitted 2023-08-10; source: `revision.tex`).
 
 ## Formalization Notes

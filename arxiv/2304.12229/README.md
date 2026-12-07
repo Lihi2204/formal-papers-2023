@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2304.12229v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Zohreh Aliabadi and Tekgül Kalaycı, *"A note on the hull and
 linear complementary pair of cyclic codes"* ([`arXiv:2304.12229v1`](https://arxiv.org/abs/2304.12229)),
 verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using

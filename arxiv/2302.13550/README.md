@@ -1,13 +1,15 @@
-# Dynamic Programming in Probability Spaces via Optimal Transport (arXiv:2302.13550v1)
+# Dynamic Programming in Probability Spaces via Optimal Transport (arXiv:2302.13550v2)
 
-Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of *Dynamic Programming in Probability Spaces via Optimal Transport* by Antonio Terpin, Nicolas Lanzetti, and Florian Dörfler (`Papers/arxiv_2302_13550/`, `arXiv:2302.13550v1`), built on `Mathlib`, `TauCeti`, and shared `PaperLib` infrastructure.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of *Dynamic Programming in Probability Spaces via Optimal Transport* by Antonio Terpin, Nicolas Lanzetti, and Florian Dörfler (`Papers/arxiv_2302_13550/`, `arXiv:2302.13550v2`), built on `Mathlib`, `TauCeti`, and shared `PaperLib` infrastructure.
 
 ## Source & Attribution
 
 - **Title**: *Dynamic Programming in Probability Spaces via Optimal Transport*
 - **Author(s)**: Antonio Terpin, Nicolas Lanzetti, Florian Dörfler
 - **Copyright**: Copyright © 2023 Antonio Terpin, Nicolas Lanzetti, Florian Dörfler (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.13550 (`arXiv:2302.13550v1`); DOI: https://doi.org/10.1137/23M1560902; SIAM Journal on Control and Optimization, 62(2), 1183-1206 (2024)
+- **Source**: https://arxiv.org/abs/2302.13550 (`arXiv:2302.13550v2`); DOI: https://doi.org/10.1137/23M1560902; SIAM Journal on Control and Optimization, 62(2), 1183-1206 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -36,7 +38,7 @@ Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of *Dyn
 
 ## Source-to-Lean Correspondence
 
-| Source location (`arXiv:2302.13550v1`) | Lean declaration(s) |
+| Source location (`arXiv:2302.13550v2`) | Lean declaration(s) |
 | :--- | :--- |
 | `sections/1_Introduction.tex:6,54,70` (Example 1.1: deterministic optimal control; distribution steering; multi-agent systems) | `Papers.arxiv_2302_13550.groundFeedbackTraj`, `Papers.arxiv_2302_13550.probFeedbackStateTraj`, `Papers.arxiv_2302_13550.isAdmissibleProbControl_graphPlan`, `Papers.arxiv_2302_13550.probTrajectoryCost_graphPlan_add`, `Papers.arxiv_2302_13550.iInf_probTrajectoryCost_dirac_groundFeedbackTraj_eq_groundOptimalCost`, `Papers.arxiv_2302_13550.probOptimalCost_dirac_le_groundOptimalCost`, `Papers.arxiv_2302_13550.probCostToGo_dirac`, `Papers.arxiv_2302_13550.probOptimalCost_dirac`, `Papers.arxiv_2302_13550.probFeedbackStateTraj_empiricalMeasure`, `Papers.arxiv_2302_13550.multiAgent_trajectoryCost_eq_probTrajectoryCost` |
 | `sections/2_Background.tex:77` (Section 2 remark on expected value as optimal transport) | `MeasureTheory.transportCost_fst_eq_lintegral`, `MeasureTheory.transportCost_snd_eq_lintegral` |
@@ -55,19 +57,19 @@ Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of *Dyn
 
 ## Formalization Notes
 
-During formalization of `arXiv:2302.13550v1`, three minor repairable source discrepancies were identified, verified with compiling Lean 4 counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and proved in sharp repaired form across all downstream claims:
+During formalization of `arXiv:2302.13550v2`, three minor repairable source discrepancies were identified, verified with compiling Lean 4 counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and proved in sharp repaired form across all downstream claims:
 
-1. **Grid robots input set (`sections/3A_Problem.tex:72`, grid robots input example, `arXiv:2302.13550v1`)**:
+1. **Grid robots input set (`sections/3A_Problem.tex:72`, grid robots input example, `arXiv:2302.13550v2`)**:
    - Line 72 states that at each time-step a robot on $X_k = \{-1, 0, +1\}$ "can either move to the origin ($v_k = 0$) and stay there forever or change position ($v_k = -1$), so that $U_k = \{0, 1\}$ and $f_k(x_k, v_k) = x_k v_k$." With literal $U_k = \{0, 1\}$, multiplicative dynamics $x_k v_k$ can only map $x_k = -1$ to $0$ or $-1$, never $+1$, contradicting $v_k = -1$ earlier in the same sentence, the table headers $(0, -1)$ on lines 76 and 84, the pushforward distributions $\mu_{k+1}^{(1)} = 0.7 \delta_0 + 0.3 \delta_1$ and $\mu_{k+1}^{(2)} = 0.5 \delta_0 + 0.5 \delta_1$ (`sections/3A_Problem.tex:106`), and the reuse of the same grid system with $U_k = \{-1, 0\}$ in Counterexample 5.3 (`sections/5_Examples.tex:159`).
    - **Disproofs**: `Papers.arxiv_2302_13550.gridNegOne_mul_zeroOne_ne_posOne` and `Papers.arxiv_2302_13550.map_mul_zeroOne_apply_posOne_eq_zero` (`Papers/arxiv_2302_13550/Examples.lean`).
    - **Repaired formalization**: `Papers.arxiv_2302_13550.GridInput` models the intended `{-1, 0} ⊆ ℝ` with Polish Borel structure, proving `Papers.arxiv_2302_13550.map_gridDynamics_gridRobotsPlanOne`, `Papers.arxiv_2302_13550.map_gridDynamics_gridRobotsPlanTwo`, `Papers.arxiv_2302_13550.not_exists_graphPlan_gridRobotsPlanOne`, and `Papers.arxiv_2302_13550.exists_graphPlan_gridRobotsPlanTwo`.
 
-2. **Integrator cost-to-go coefficient (`sections/5_Examples.tex:10, 25, 29`, Example 5.1, `arXiv:2302.13550v1`)**:
+2. **Integrator cost-to-go coefficient (`sections/5_Examples.tex:10, 25, 29`, Example 5.1, `arXiv:2302.13550v2`)**:
    - For $f_k(x_k, u_k) = x_k + u_k$, $g_k(x_k, u_k) = \|u_k\|^2$, and terminal equality barrier $g_N(x_N, r_N) = 0$ if $x_N = r_N$ else $+\infty$, lines 10, 25, and 29 write $j_k(x_k, r_N) = \frac{N - k}{N^2}\|r_N - x_k\|^2$ and $J_k(\mu_k, \rho_N) = \frac{N - k}{N^2} W_2^2(\mu_k, \rho_N)$. Along the optimal uniform interpolation $u_t = \frac{r_N - x_k}{N - k}$ over the $N - k$ remaining steps, the exact cost-to-go for every $k < N$ is $j_k(x_k, r_N) = \frac{1}{N - k}\|r_N - x_k\|^2$ and $J_k(\mu_k, \rho_N) = \frac{1}{N - k} W_2^2(\mu_k, \rho_N)$ (matching $\frac{N - k}{N^2}$ only at $k = 0$, and differing at e.g. $N = 2, k = 1$ where $1 \neq \frac{1}{4}$).
    - **Disproofs**: `Papers.arxiv_2302_13550.twoMarginalGroundCostToGo_integrator_finTwo_one_ne` and `Papers.arxiv_2302_13550.probCostToGo_integrator_finTwo_one_ne` (`Papers/arxiv_2302_13550/Examples.lean`).
    - **Repaired formalization**: `Papers.arxiv_2302_13550.twoMarginalGroundCostToGo_integrator_castSucc`, `Papers.arxiv_2302_13550.twoMarginalDpaStepCost_integrator_feedback`, `Papers.arxiv_2302_13550.probCostToGo_integrator_castSucc`, `Papers.arxiv_2302_13550.probOptimalCost_integrator`, `Papers.arxiv_2302_13550.exists_optimal_plan_integrator`, and `Papers.arxiv_2302_13550.probCostToGo_integrator_liftedMapPlan_eq`.
 
-3. **Off-diagonal ground cost in Counterexample 5.3 (`sections/5_Examples.tex:161`, multi-marginal necessity counterexample, `arXiv:2302.13550v1`)**:
+3. **Off-diagonal ground cost in Counterexample 5.3 (`sections/5_Examples.tex:161`, multi-marginal necessity counterexample, `arXiv:2302.13550v2`)**:
    - Note on numbering: in the bundled `sections/5_Examples.tex`, an earlier linear-dynamics example is commented out, so this counterexample compiles as Counterexample 5.3 (and the subsequent stochastic local-noise counterexample as Counterexample 5.4); the Lean identifiers retain the `54`/`55` suffixes.
    - With $N = 2$, $X_k = R_k = \{-1, 0, 1\}$, $U_k = \{-1, 0\}$, $f_k(x_k, u_k) = x_k u_k$, and $g_k((x_k, u_k), r_k) = g_2(x_2, r_2) = |x_k - r_k|^2$, line 161 states that $\tilde{j}_0(\pm 1, \mp 1) = 6$, obtained by applying $u_0 = 0$ (and subsequently any input). While $u_0 = 0$ indeed gives $|\pm 1 - (\mp 1)|^2 + |0 - (\mp 1)|^2 + |0 - (\mp 1)|^2 = 4 + 1 + 1 = 6$, choosing $u_0 = -1$ (giving $x_1 = \mp 1$) and $u_1 = 0$ (giving $x_2 = 0$) achieves the exact minimum $|\pm 1 - (\mp 1)|^2 + |\mp 1 - (\mp 1)|^2 + |0 - (\mp 1)|^2 = 4 + 0 + 1 = 5 < 6$. The overall separation $\tilde{J}_0(\mu_0, \rho) = 2 > 0 = J_0(\mu_0, \rho, \rho, \rho)$ remains unaffected because the diagonal cost $\tilde{j}_0(\pm 1, \pm 1) = 2$ is still smaller than $5$.
    - **Disproofs**: `Papers.arxiv_2302_13550.tildeGroundCost54_flip_ne_six` (alongside `Papers.arxiv_2302_13550.dpaStepCost_uZero_flip_eq_six` and `Papers.arxiv_2302_13550.trajCost_uZero_flip_eq_six`, `Papers/arxiv_2302_13550/Counterexamples.lean`).

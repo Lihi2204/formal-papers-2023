@@ -15,7 +15,7 @@ public import Papers.arxiv_2302_00154.GoldenSectionNorms
 /-!
 # Classification of Machin-Type Formulas with Powers of the Golden Section
 
-This module completes Section 4 (`\label{sec:phi}`) of Gasull, Luca, and Varona,
+This module completes Section 4 of Gasull, Luca, and Varona,
 *Three essays on Machin's type formulas* (`arXiv:2302.00154v2`), under standard Lean axioms,
 classifying all two-term Machin-type formulas
 $$a \arctan(\phi^\kappa) + b \arctan(\phi^\ell) = \frac{\pi}{4}$$
@@ -56,10 +56,10 @@ $(\kappa, \ell) \mapsto (\pm \kappa, \pm \ell)$, we prove that:
 ## Source correspondence
 
 `Machin-three-issues-final.tex` (`arXiv:2302.00154v2`, Sections 1
-and 4 `\label{sec:phi}`): four positive identities (`goldenMachin_pos_*`), trivial diagonal
+and 4): four positive identities (`goldenMachin_pos_*`), trivial diagonal
 family and sign-flip symmetries (`half_arctan_goldenRatio_zpow_add_neg`,
 `rat_mul_arctan_goldenRatio_zpow_neg_*_iff`, `goldenMachin_diagonal_witness`), and the 16-element
-classification `\label{eq:phikl}` (`goldenMachinSolutions`, `IsGoldenMachinQuadruple`,
+classification of Equation (37) (`goldenMachinSolutions`, `IsGoldenMachinQuadruple`,
 `rat_mul_arctan_goldenRatio_pow_eq_pi_div_four_iff`,
 `rat_mul_arctan_goldenRatio_zpow_eq_pi_div_four_iff`).
 
@@ -68,7 +68,7 @@ classification `\label{eq:phikl}` (`goldenMachinSolutions`, `IsGoldenMachinQuadr
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_00154
 
@@ -79,7 +79,7 @@ open scoped goldenRatio
 
 /-- The explicit 16-element set of rational-exponent golden-section Machin quadruples
 `(a, b, κ, ℓ)` with `κ ≠ 0`, `ℓ ≠ 0`, `|ℓ| ≤ |κ|`, and `κ + ℓ ≠ 0`. -/
-def goldenMachinSolutions : Set (ℚ × ℚ × ℤ × ℤ) :=
+@[expose] def goldenMachinSolutions : Set (ℚ × ℚ × ℤ × ℤ) :=
   {(1 / 3, 1 / 3, 3, 1), (1, 1, -3, -1), (-1, 1, -3, 1), (1, -1, 3, -1),
    (1 / 5, 2 / 5, 6, 2), (1, 2, -6, -2), (-1 / 3, 2 / 3, -6, 2), (1, -2, 6, -2),
    (1 / 7, 3 / 7, 5, 3), (1, 3, -5, -3), (-1 / 5, 3 / 5, -5, 3), (1, -3, 5, -3),
@@ -111,7 +111,7 @@ theorem mem_goldenMachinSolutions_iff {a b : ℚ} {κ ℓ : ℤ} :
 
 /-- Predicate asserting that `(a, b, κ, ℓ)` belongs to the 16-element solution set
 `goldenMachinSolutions`. -/
-def IsGoldenMachinQuadruple (a b : ℚ) (κ ℓ : ℤ) : Prop :=
+@[expose] def IsGoldenMachinQuadruple (a b : ℚ) (κ ℓ : ℤ) : Prop :=
   (a, b, κ, ℓ) ∈ goldenMachinSolutions
 
 /-- Definitional unfolding of `IsGoldenMachinQuadruple`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinyan Guo, Chenchen Mou, Xianjin Yang,
    Chao Zhou, "Decoding Mean Field Games from Population and Environment Observations By
-   Gaussian Processes", arXiv:2312.06625 (v1), https://arxiv.org/abs/2312.06625. Original paper
+   Gaussian Processes", arXiv:2312.06625 (v2), https://arxiv.org/abs/2312.06625. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ singular, the Gaussian negative log-likelihood reformulation (`Subsection \ref{s
 an explicit counterexample for the unscaled penalty weight in the probabilistic display, and a
 non-vacuity witness on `Real.MaternRKHS`, from Sections 3.4–3.5 of Guo, Mou, Yang, and Zhou,
 "Decoding Mean Field Games from Population and Environment Observations By Gaussian Processes"
-(`arXiv:2312.06625v1`), under standard Lean axioms.
+(`arXiv:2312.06625v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,12 +58,12 @@ non-vacuity witness on `Real.MaternRKHS`, from Sections 3.4–3.5 of Guo, Mou, Y
 
 ## Source correspondence
 
-* Subsection `\ref{sub:eximi}` (`arXiv:2312.06625v1`, `Theorem \ref{exi11}`, `\eqref{exp1df}`,
+* Subsection `\ref{sub:eximi}` (`arXiv:2312.06625v2`, `Theorem \ref{exi11}`, `\eqref{exp1df}`,
   `\eqref{mfg1dform2}`): `stationarySublevelC1`, `stationaryCompactSetC`,
   `isCompact_stationaryCompactSetC`, `exists_minimizer_stationaryFinObjective`,
   `exists_minimizer_stationaryOptObjective_representer`,
   `exists_minimizer_stationaryOptObjective_dualSubspace`.
-* Subsection `\ref{sub:probpersp}` (`arXiv:2312.06625v1`, lines 654–677):
+* Subsection `\ref{sub:probpersp}` (`arXiv:2312.06625v2`, lines 654–677):
   `stationaryNegLogLikelihood`, `stationaryNegLogLikelihood_eq_half_finObjective_add_const`,
   `isMinOn_stationaryNegLogLikelihood_iff`.
 

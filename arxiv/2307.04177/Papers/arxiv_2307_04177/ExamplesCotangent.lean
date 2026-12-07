@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.Topology.FiberBundle.Separation
 
 Formalizes the general-manifold cotangent bundle examples of Bravetti, Grillo, Marrero, and Padrón,
 *"Kirillov structures and reduction of Hamiltonian systems by scaling and standard symmetries"*
-(`arXiv:2307.04177v1`), on canonical `TauCeti.CotangentBundle` carriers:
+(`arXiv:2307.04177v3`), on canonical `TauCeti.CotangentBundle` carriers:
 
 1. **Nominal slit cotangent bundle (`SlitCotangent IQ Q`)**: smooth open submanifold
    `T*Q \ 0_Q ⊆ T*Q` with pulled-back canonical Liouville 1-form `slitCotangentLiouvilleForm`,
@@ -305,6 +305,11 @@ def slitCotangentSymplecticForm :
     SmoothTwoForm (IQ.prod 𝓘(ℝ, EQ →L[ℝ] ℝ)) (SlitCotangent IQ Q) :=
   SmoothForm.mpullback SlitCotangent.val SlitCotangent.contMDiff_val
     (CotangentBundle.symplecticForm IQ Q)
+
+theorem slitCotangentSymplecticForm_eq_mpullback :
+    slitCotangentSymplecticForm IQ Q =
+      SmoothForm.mpullback SlitCotangent.val SlitCotangent.contMDiff_val
+        (CotangentBundle.symplecticForm IQ Q) := by rfl
 
 /-- Exactness of the canonical symplectic 2-form on `SlitCotangent IQ Q`: `ω_Q = -dλ_Q`. -/
 theorem slitCotangentSymplecticForm_eq_neg_mextDerivₗ :

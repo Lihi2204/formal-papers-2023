@@ -1,18 +1,20 @@
-# Topological Defects as Lagrangian Correspondences (`arXiv:2301.04143v1`)
+# Topological Defects as Lagrangian Correspondences (`arXiv:2301.04143v3`)
 
-Formalization in Lean 4 of Alex S. Arvanitakis, *"Topological defects as lagrangian correspondences"*, [`arXiv:2301.04143v1`](https://arxiv.org/abs/2301.04143) (`arXivV3.tex`; Phys. Rev. D 107, 066016, 2023), verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero additional axioms, and zero conjectures.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Alex S. Arvanitakis, *"Topological defects as lagrangian correspondences"*, [`arXiv:2301.04143v3`](https://arxiv.org/abs/2301.04143) (`arXivV3.tex`; Phys. Rev. D 107, 066016, 2023), verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero additional axioms, and zero conjectures.
 
 All compiled mathematical claims of `arXivV3.tex` (`Sections 1–5`) are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, with full formal counterexamples, adjusted formulations, and non-vacuity witnesses on `CotangentBundle 𝓘(ℝ) ℝ` for the two Case-1 sign discrepancies documented in [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes
 
-Source paper: Alex S. Arvanitakis, *"Topological defects as lagrangian correspondences"*, `arXiv:2301.04143v1` (`arXivV3.tex`; DOI: `10.1103/PhysRevD.107.066016`, Phys. Rev. D 107, 066016, 2023).
+Source paper: Alex S. Arvanitakis, *"Topological defects as lagrangian correspondences"*, `arXiv:2301.04143v3` (`arXivV3.tex`; DOI: `10.1103/PhysRevD.107.066016`, Phys. Rev. D 107, 066016, 2023).
 
 All compiled discrepancies below are Case-1 sign repairs: the paper's main conclusions (`dS/dt₁₂ = 0` when the Hamiltonians match, or `h₂ = h₁ - ∂S^D₁₂/∂t₁₂` for a time-dependent defect action) remain valid after repairing the intermediate signs, and all downstream claims are proved under standard Lean axioms.
 
 ### 1. Sign of the worldline variation (`eq. (18)`, `arXivV3.tex:212`)
 
-- **Source text (`arXivV3.tex:212`, `arXiv:2301.04143v1`)**:
+- **Source text (`arXivV3.tex:212`, `arXiv:2301.04143v3`)**:
   > `\delta S = \Gamma_{12}^\star (h_1 - h_2)|_{\tau=0} = 0.`
 - **Mathematical discrepancy and repair**:
   From `eq:foldedcurve` (`Γ₁₂(τ) = (γ₁(t₁₂ - τ), γ₂(t₁₂ + τ))`), `arXivV3.tex:199` establishes `δ Γ₁₂^*(H₁₂) = d/dτ Γ₁₂^*(h₂ - h₁)` (`deriv_foldedHamiltonian`), and the variation of `S = ∫_0^{+∞} (Γ₁₂^* Θ₁₂ - Γ₁₂^* H₁₂ dτ)` contributes `-∫_0^{+∞} d/dτ Γ₁₂^*(h₂ - h₁) dτ = +(h₂ - h₁)|_{τ=0}` under the vanishing tail and adapted boundary condition `Θ₁₂|_{Γ₁₂(0)} = 0` (not `h₁ - h₂`). Thus the sharp derivative formula is `dS/dt₁₂ = h₂(γ₂ t₀) - h₁(γ₁ t₀)` (and the vanishing condition `dS/dt₁₂ = 0` still holds iff `h₂(γ₂ t₀) = h₁(γ₁ t₀)`).
@@ -22,7 +24,7 @@ All compiled discrepancies below are Case-1 sign repairs: the paper's main concl
 
 ### 2. Sign in the time-dependent defect jump formula (`arXivV3.tex:274`)
 
-- **Source text (`arXivV3.tex:274`, `arXiv:2301.04143v1`)**:
+- **Source text (`arXivV3.tex:274`, `arXiv:2301.04143v3`)**:
   > `The effect is to introduce a discontinuity in the hamiltonians, so $h_2=h_1+\pd S^\mathrm{D}_{12}/\pd t_{12}$ on the defect.`
 - **Mathematical discrepancy and repair**:
   For `S = S^D₁₂(t₁₂) + ∫_0^{+∞} (Γ₁₂^* Θ₁₂ - Γ₁₂^* H₁₂ dτ)`, combining the endpoint variation `∂S^D₁₂/∂t₁₂` with the repaired bulk variation `h₂ - h₁` gives `dS/dt₁₂ = ∂S^D₁₂/∂t₁₂ + h₂ - h₁`. Therefore topological invariance (`dS/dt₁₂ = 0`) holds iff `h₂ = h₁ - ∂S^D₁₂/∂t₁₂`, with a minus sign rather than a plus sign.
@@ -32,14 +34,14 @@ All compiled discrepancies below are Case-1 sign repairs: the paper's main concl
 
 ### Typographic notation note (not a substantive mathematical error)
 
-- **`arXivV3.tex:109` (`arXiv:2301.04143v1`)**: displays `\theta_\beta - \theta_\alpha = g_{\alpha\beta}` without the exterior derivative `\dr` on the right-hand side (`θ_β - θ_α = d g_αβ`). The text immediately above (`arXivV3.tex:107`, *"scalar functions $g_{\alpha\beta}$ describing a `gauge transformation' from $\theta_\alpha$ to $\theta_\beta$"*) and the Wu–Yang action formula below (`arXivV3.tex:114-115`) confirm the intended identity is `θ_β - θ_α = d g_αβ`, which is formalized directly in `Papers.arxiv_2301_04143.WuYangPatchSystem` and the overlap lemmas in [`Papers/arxiv_2301_04143/WuYangPrescription.lean`](Papers/arxiv_2301_04143/WuYangPrescription.lean).
+- **`arXivV3.tex:109` (`arXiv:2301.04143v3`)**: displays `\theta_\beta - \theta_\alpha = g_{\alpha\beta}` without the exterior derivative `\dr` on the right-hand side (`θ_β - θ_α = d g_αβ`). The text immediately above (`arXivV3.tex:107`, *"scalar functions $g_{\alpha\beta}$ describing a `gauge transformation' from $\theta_\alpha$ to $\theta_\beta$"*) and the Wu–Yang action formula below (`arXivV3.tex:114-115`) confirm the intended identity is `θ_β - θ_α = d g_αβ`, which is formalized directly in `Papers.arxiv_2301_04143.WuYangPatchSystem` and the overlap lemmas in [`Papers/arxiv_2301_04143/WuYangPrescription.lean`](Papers/arxiv_2301_04143/WuYangPrescription.lean).
 
 ## Source & Attribution
 
 - **Title**: *Topological defects as lagrangian correspondences*
 - **Author(s)**: Alex S. Arvanitakis
 - **Copyright**: Copyright © 2023 Alex S. Arvanitakis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.04143 (`arXiv:2301.04143v1`); DOI: https://doi.org/10.1103/PhysRevD.107.066016; Phys. Rev. D 107, 066016, 2023
+- **Source**: https://arxiv.org/abs/2301.04143 (`arXiv:2301.04143v3`); DOI: https://doi.org/10.1103/PhysRevD.107.066016; Phys. Rev. D 107, 066016, 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

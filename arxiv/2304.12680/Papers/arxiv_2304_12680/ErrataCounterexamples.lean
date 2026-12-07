@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prathamesh Mayekar, Jonathan Scarlett,
    Vincent Y. F. Tan, "Communication-Constrained Bandits under Additive Gaussian Noise",
-   arXiv:2304.12680 (v1), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
+   arXiv:2304.12680 (v2), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2304_12680.InformationBounds
 # Appendix B Counterexamples
 
 Formal disproofs (under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) of two
-erroneous claims in Mayekar, Scarlett, and Tan (`arXiv:2304.12680v1`):
+erroneous claims in Mayekar, Scarlett, and Tan (`arXiv:2304.12680v2`):
 
 1. **`fact2_counterexample` (Fact 2, `\label{fact2}`, `main.tex`
    lines 1163–1166)**: Fact 2 claims $\chi^2(P \Vert Q) \le c \, D(P \Vert Q)$ whenever

@@ -49,11 +49,11 @@ Hamiltonian : Time reversal in Clifford Algebra $Cl_3(\mathbb{R})$ and Pseudo-Su
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.08097v1`), Section 2
-  (`\label{sectionbiortho}`, lines 112–150 and 163–176): Definition 1, Theorem 1,
-  Remark (Auerbach), and equation `\label{pgamma}`.
+  (lines 112–150 and 163–176): Definition 1, Theorem 1,
+  Remark 1 (Auerbach), and Eq. (1).
 - In Section 2, Theorem 1 omits unit normalization $\langle v_j \mid v_j \rangle = 1$ (and
   invertibility of $T$, which fails at $\cos \theta = 3/5$), and substituting the stated matrix
-  $T$ into equation `\label{pgamma}` does not match the displayed matrices `eGamma`; see
+  $T$ into Eq. (1) does not match the displayed matrices `eGamma` in Eq. (3); see
   `counterexample_non_unit_norm`, `counterexample_paperTransform_singular`,
   `counterexample_paperTransform_eq1_eq2`, and `README.md#formalization-notes`.
 -/
@@ -207,13 +207,20 @@ theorem biorthogonal_of_paperTransform {θ φ : ℝ} (hθ : Real.cos θ ≠ 3 / 
 normalization, does not yield a bi-orthogonal pair even for `T = I` (`θ = 0`). -/
 theorem counterexample_non_unit_norm :
     ∃ v : Fin 2 → EuclideanSpace ℂ (Fin 2),
+      (∀ j : Fin 2, v j ≠ 0) ∧
       (∀ j k : Fin 2, j ≠ k → inner ℂ (v j) (v k) = 0) ∧
       ¬ IsBiorthogonalPair
           (fun j ↦ applyMat (paperTransform 0 0) (v j))
           (fun j ↦ applyMat ((paperTransform 0 0)⁻¹)ᴴ (v j)) := by
   let v : Fin 2 → EuclideanSpace ℂ (Fin 2) := fun j ↦
     if j = 0 then WithLp.toLp 2 ![2, 0] else WithLp.toLp 2 ![0, 1]
-  refine ⟨v, ?_, ?_⟩
+  refine ⟨v, ?_, ?_, ?_⟩
+  · intro j h
+    fin_cases j
+    · have h0 := congrArg (fun u : EuclideanSpace ℂ (Fin 2) ↦ u 0) h
+      simp [v] at h0
+    · have h1 := congrArg (fun u : EuclideanSpace ℂ (Fin 2) ↦ u 1) h
+      simp [v] at h1
   · intro j k hjk
     fin_cases j <;> fin_cases k
     · exact absurd rfl hjk
@@ -302,7 +309,7 @@ theorem biorthogonal_of_unitTransform {θ φ : ℝ} (hθ : Real.cos θ ≠ 0)
   rw [det_unitTransform, isUnit_iff_ne_zero, ne_eq, Complex.ofReal_eq_zero]
   exact hθ
 
-/-- Outer-product matrix construction (equation `\label{pgamma}` of Section 2) evaluated on the
+/-- Outer-product matrix construction (Eq. (1) of Section 2, `main.tex`, line 145) evaluated on the
 orthonormal basis `|v_j⟩ = (1/√2)(1, (-1)^(j-1))ᵀ` with Hermitian transformation `T`. -/
 noncomputable def sigmaFromTransform (T : Matrix (Fin 2) (Fin 2) ℂ) (m : Fin 3) :
     Matrix (Fin 2) (Fin 2) ℂ :=
@@ -452,11 +459,24 @@ theorem counterexample_paperTransform_eq1_eq2 :
   have hpos2 : 0 < (Real.sqrt 3 / 2)⁻¹ * (c / 2 + 2 * s) := by positivity
   linarith
 
-/-- Auerbach's theorem (Remark in Section 2): every finite-dimensional normed space over `𝕜`
+/-- Auerbach's theorem (Remark 1 in Section 2): every finite-dimensional normed space over `𝕜`
 (`ℝ` or `ℂ`) admits an Auerbach bi-orthogonal basis. -/
 theorem exists_auerbach_biorthogonal_finDim {𝕜 E : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E] :
     ∃ b : Module.Basis (Fin (Module.finrank 𝕜 E)) 𝕜 E, b.IsAuerbach :=
   TauCeti.exists_isAuerbach_basis
+
+/-- Non-vacuity witness for `IsBiorthogonalPair`: for every `|θ| < π / 2` and `φ : ℝ`, the
+unit-coefficient transform `unitTransform θ φ` acts on the standard basis to produce a genuine
+non-orthogonal (when `θ ≠ 0`) bi-orthogonal pair. -/
+theorem biorthogonal_nonvacuous (θ φ : ℝ) (hθ : Real.cos θ ≠ 0) :
+    let v : Fin 2 → EuclideanSpace ℂ (Fin 2) := fun j ↦
+      WithLp.toLp 2 (fun i ↦ if i = j then (1 : ℂ) else 0)
+    IsBiorthogonalPair
+      (fun j ↦ applyMat (unitTransform θ φ) (v j))
+      (fun j ↦ applyMat ((unitTransform θ φ)⁻¹)ᴴ (v j)) := by
+  intro v
+  refine biorthogonal_of_unitTransform hθ fun j k ↦ ?_
+  fin_cases j <;> fin_cases k <;> (rw [inner_euclidean2]; simp [v])
 
 end Papers.arxiv_2304_08097

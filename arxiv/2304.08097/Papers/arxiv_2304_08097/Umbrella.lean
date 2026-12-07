@@ -11,21 +11,21 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_08097.CliffordBasic
-public import Papers.arxiv_2304_08097.BiorthogonalSystem
-public import Papers.arxiv_2304_08097.GalileiGroup
-public import Papers.arxiv_2304_08097.LevyLeblond
-public import Papers.arxiv_2304_08097.RashbaHamiltonian
-public import Papers.arxiv_2304_08097.TimeReversalClifford
-public import Papers.arxiv_2304_08097.RashbaSpectrum
-public import Papers.arxiv_2304_08097.RashbaBiorthogonal
-public import Papers.arxiv_2304_08097.FourierCompleteness
-public import Papers.arxiv_2304_08097.SUSYPseudoSUSY
+import Papers.arxiv_2304_08097.CliffordBasic
+import Papers.arxiv_2304_08097.BiorthogonalSystem
+import Papers.arxiv_2304_08097.GalileiGroup
+import Papers.arxiv_2304_08097.LevyLeblond
+import Papers.arxiv_2304_08097.RashbaHamiltonian
+import Papers.arxiv_2304_08097.TimeReversalClifford
+import Papers.arxiv_2304_08097.RashbaSpectrum
+import Papers.arxiv_2304_08097.RashbaBiorthogonal
+import Papers.arxiv_2304_08097.FourierCompleteness
+import Papers.arxiv_2304_08097.SUSYPseudoSUSY
 
 /-!
 # Formalization of `arXiv:2304.08097v1`
 
-Umbrella module exporting the Lean 4 formalization of Arindam Chakraborty,
+Umbrella module importing the Lean 4 formalization of Arindam Chakraborty,
 *Bi-orthogonal spinors associated to $\mathcal{T}$-pseudo-Hermitian Rashba Hamiltonian :
 Time reversal in Clifford Algebra $Cl_3(\mathbb{R})$ and Pseudo-Supersymmetry*
 (`arXiv:2304.08097v1`, April 2023), verified under standard Lean axioms (`propext`,
@@ -55,8 +55,8 @@ Time reversal in Clifford Algebra $Cl_3(\mathbb{R})$ and Pseudo-Supersymmetry*
   \mathcal{C}_2$ bi-orthogonality, planar spin vector (Remark 7), and bi-orthogonal continuity law
   (Remark 8).
 - `Papers.arxiv_2304_08097.RashbaBiorthogonal`: Section 5 Proposition 1, projection operators
-  $\Pi_1^+, \Pi_2^+$, negative-momentum plane-wave eigenspinors, Brody associated states (Remark 9),
-  and Section 6.1 Inference 1.
+  $\Pi_1^+, \Pi_2^+$, negative-momentum plane-wave eigenspinors, Brody associated states
+  (Remark 10), and Section 6.1 Inference 1.
 - `Papers.arxiv_2304_08097.FourierCompleteness`: Section 5 translation eigenfunctions, symmetric
   2D Fourier inversion, spectral translation formula, Plancherel theorem, Gelfand triple, and
   finite-dimensional unitary eigenbasis completeness.

@@ -1,10 +1,12 @@
 # A Bijection Between Strongly Stable and Totally Symmetric Partitions
 
-Lean 4 formalization of Seth Ireland's paper *A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v1`). All declarations live in `namespace Papers.arxiv_2302_02505`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Seth Ireland's paper *A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v2`). All declarations live in `namespace Papers.arxiv_2302_02505`.
 
 ## Formalization Notes
 
-Five verified statement and proof discrepancies in `arXiv:2302.02505v1` (`main.tex`) are documented with explicit mathematical explanations, compiling Lean counterexamples, and amended statements in [Formalization Notes](#formalization-notes):
+Five verified statement and proof discrepancies in `arXiv:2302.02505v2` (`main.tex`) are documented with explicit mathematical explanations, compiling Lean counterexamples, and amended statements in [Formalization Notes](#formalization-notes):
 
 1. **Example 2.3 (line 148)**: explicit cell list omits `(1, 0, 0)`, leaving 9 cells that fail downward closure (`Papers.arxiv_2302_02505.planeTenLiteralCells_card`, `Papers.arxiv_2302_02505.planeTenLiteralCells_not_isLowerSet`).
 2. **Proof of Proposition 4.5 (line 420)**: intermediate arm length at $\tilde{\alpha} = \alpha - e_j$ is $h_j = 0$, not $h_j = 1$ (`Papers.arxiv_2302_02505.prop4_5_proof_armLength_counterexample`).
@@ -12,19 +14,19 @@ Five verified statement and proof discrepancies in `arXiv:2302.02505v1` (`main.t
 4. **Proof of Proposition 5.2 (lines 478–492)**: intermediate Borel-move divisibility inequality $k_{d-1} \le c_d$ can fail for an arbitrary minimal generator $g = \mathbf{x}^c$ with $\psi(g) \mid \psi(m)$ (`Papers.arxiv_2302_02505.prop5_2_proof_counterexample`).
 5. **Section 6, $q$-TSPP display (line 681)**: left-hand sum is written over minimal-side partitions $\tilde{\mathcal{T}}_3(n)$ rather than all totally symmetric plane partitions in the $n \times n \times n$ box $\bigcup_{k=0}^n \tilde{\mathcal{T}}_3(k)$ (`Papers.arxiv_2302_02505.sec6_qTSPP_minSide_counterexample_poly`, `Papers.arxiv_2302_02505.sec6_qTSPP_minSide_counterexample_rat`).
 
-### Statement and Proof Discrepancies (`arXiv:2302.02505v1`)
+### Statement and Proof Discrepancies (`arXiv:2302.02505v2`)
 
 This document records five verified statement and proof discrepancies identified while formalizing
 Seth Ireland, *A Bijection Between Strongly Stable and Totally Symmetric Partitions*,
-`arXiv:2302.02505v1` (`2023-02-05`, compiled source `main.tex`).
-All statements are phrased relative to `arXiv:2302.02505v1`. Each entry gives the exact compiled
+`arXiv:2302.02505v2` (`2023-02-05`, compiled source `main.tex`).
+All statements are phrased relative to `arXiv:2302.02505v2`. Each entry gives the exact compiled
 source location, the mathematical explanation, the compiling Lean counterexample (proved under
 standard Lean axioms), and the repaired formalization.
 
-### 1. Example 2.3: Omitted Cell in Plane Partition of 10 (`arXiv:2302.02505v1`, Section 2, line 148)
+### 1. Example 2.3: Omitted Cell in Plane Partition of 10 (`arXiv:2302.02505v2`, Section 2, line 148)
 
 - **Source location**: `main.tex`, Section 2, Example 2.3, line 148
-  (`arXiv:2302.02505v1`).
+  (`arXiv:2302.02505v2`).
 - **Note**: Example 2.3 introduces a "plane partition of 10" in $\mathcal{P}_3(3)$ and lists
   its cells explicitly as
   $$P = \{(0,0,0),(0,0,1),(0,1,0),(0,1,1),(1,1,0),(1,0,1),(1,2,0),(0,2,0),(2,0,0)\}.$$
@@ -44,10 +46,10 @@ standard Lean axioms), and the repaired formalization.
     `Papers.arxiv_2302_02505.volume_planeTenRepairedPartition` (`volume = 10`), and
     `Papers.arxiv_2302_02505.artinianIdealEquivPartition_planeTenIdeal` matching Example 4.4.
 
-### 2. Proof of Proposition 4.5: Arm Length Value and Set Typo (`arXiv:2302.02505v1`, Section 4, line 420)
+### 2. Proof of Proposition 4.5: Arm Length Value and Set Typo (`arXiv:2302.02505v2`, Section 4, line 420)
 
 - **Source location**: `main.tex`, Section 4, proof of
-  Proposition 4.5, line 420 (`arXiv:2302.02505v1`).
+  Proposition 4.5, line 420 (`arXiv:2302.02505v2`).
 - **Note**: In the reverse direction ($\varphi(I)$ strongly stable $\implies I$ strongly
   stable), for $\mathbf{x}^\alpha \in G(I)$ divisible by $x_j$, the proof sets
   $\tilde{\alpha} = (a_1, \dots, a_j - 1, \dots, a_d) \in \varphi(I)$ with hook vector
@@ -68,10 +70,10 @@ standard Lean axioms), and the repaired formalization.
     `Papers.arxiv_2302_02505.stronglyStableIdealEquivPartition` establish the full equivalence via
     the Borel-exchange characterization `MultidimYoungDiagram.isStronglyStable_iff_notMem_exchange`.
 
-### 3. Proof of Proposition 5.1: Pairwise Differences in Intermediate Display (`arXiv:2302.02505v1`, Section 5, line 459)
+### 3. Proof of Proposition 5.1: Pairwise Differences in Intermediate Display (`arXiv:2302.02505v2`, Section 5, line 459)
 
 - **Source location**: `main.tex`, Section 5, proof of
-  Proposition 5.1, line 459 (`arXiv:2302.02505v1`).
+  Proposition 5.1, line 459 (`arXiv:2302.02505v2`).
 - **Note**: In verifying $\psi(m x_{q+1} / x_q) = \psi(m) / x_q$ for
   $m = \mathbf{x}^{(a_1, \dots, a_d)}$, line 459 prints the intermediate right-hand side as
   $$\mathbf{x}^{(a_1, a_2 - a_1, a_3 - a_2, \dots, a_q - a_{q-1} - 1, a_{q+1} - a_q, a_{q+2} - a_{q+1}, \dots, a_d - a_{d-1})},$$
@@ -92,10 +94,10 @@ standard Lean axioms), and the repaired formalization.
     `Papers.arxiv_2302_02505.monomial_prefixSum_exchange_succ` prove Proposition 5.1 directly via
     cumulative prefix sums (`MvPolynomial.prefixSum_sub_single_add_single_succ`).
 
-### 4. Proof of Proposition 5.2: Intermediate Inequality $k_{d-1} \le c_d$ (`arXiv:2302.02505v1`, Section 5, lines 478–492)
+### 4. Proof of Proposition 5.2: Intermediate Inequality $k_{d-1} \le c_d$ (`arXiv:2302.02505v2`, Section 5, lines 478–492)
 
 - **Source location**: `main.tex`, Section 5, proof of
-  Proposition 5.2, lines 478–492 (`arXiv:2302.02505v1`).
+  Proposition 5.2, lines 478–492 (`arXiv:2302.02505v2`).
 - **Note**: In the reverse direction ($\psi(m) \in \psi(I) \implies m \in I$), given an
   arbitrary minimal monomial generator $g = \mathbf{x}^c \in G(I)$ and monomial $m = \mathbf{x}^a$
   satisfying $\psi(g) \mid \psi(m)$, the proof defines
@@ -116,10 +118,10 @@ standard Lean axioms), and the repaired formalization.
     Proposition 5.2 cleanly using the degree-and-prefix-sum characterization of Borel moves
     (`MvPolynomial.IsDescStronglyStable.mem_monomialUpperSet_iff_prefixSum`).
 
-### 5. Section 6, $q$-TSPP Display: Minimal-Side vs. Full-Box Index Set (`arXiv:2302.02505v1`, Section 6, line 681)
+### 5. Section 6, $q$-TSPP Display: Minimal-Side vs. Full-Box Index Set (`arXiv:2302.02505v2`, Section 6, line 681)
 
 - **Source location**: `main.tex`, Section 6, line 681
-  (`arXiv:2302.02505v1`).
+  (`arXiv:2302.02505v2`).
 - **Note**: Line 681 displays the $q$-TSPP orbit-counting identity as
   $$\sum_{P \in \tilde{\mathcal{T}}_3(n)} q^{|P / S_3|} =
     \prod_{1 \le i \le j \le k \le n} \frac{1 - q^{i+j+k-1}}{1 - q^{i+j+k-2}}.$$
@@ -158,10 +160,10 @@ standard Lean axioms), and the repaired formalization.
 - **Title**: *A Bijection Between Strongly Stable and Totally Symmetric Partitions*
 - **Author**: Seth Ireland (Department of Mathematics, Colorado State University)
 - **Copyright**: Copyright © 2023 Seth Ireland (retained under the source paper license)
-- **Source**: [https://arxiv.org/abs/2302.02505](https://arxiv.org/abs/2302.02505) (`arXiv:2302.02505v1`, dated `2023-02-05`; source TeX at `main.tex`)
+- **Source**: [https://arxiv.org/abs/2302.02505](https://arxiv.org/abs/2302.02505) (`arXiv:2302.02505v2`, dated `2023-02-05`; source TeX at `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Pursuant to Section 5 of CC BY 4.0 ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)), the original source material and this adapted formalization are provided "as-is" without warranties or representations of any kind.
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2302_02505.lean`, `Papers/arxiv_2302_02505/*.lean`), and `README.md` constitute an AI-generated adapted work derived from Seth Ireland's preprint (`arXiv:2302.02505v1`), translating and formalizing its mathematical definitions, examples, theorems, and proofs in Lean 4 (with minor repairs documented in `## Formalization Notes`). No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2302_02505.lean`, `Papers/arxiv_2302_02505/*.lean`), and `README.md` constitute an AI-generated adapted work derived from Seth Ireland's preprint (`arXiv:2302.02505v2`), translating and formalizing its mathematical definitions, examples, theorems, and proofs in Lean 4 (with minor repairs documented in `## Formalization Notes`). No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Scope Notes
 

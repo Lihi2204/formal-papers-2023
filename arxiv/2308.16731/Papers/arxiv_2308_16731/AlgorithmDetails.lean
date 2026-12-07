@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pierre-David Letourneau, Dalton Jones, Matthew Morse, M. Harper Langston, "An Efficient Framework
 for Global Non-Convex Polynomial Optimization over the Hypercube", arXiv:2308.16731
-(arXiv:2308.16731v1), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
+(arXiv:2308.16731v2), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Papers.arxiv_2308_16731.MeasureExtension
 
 Formalization of the Burer–Monteiro reformulation, equality-constrained augmented Lagrangian
 saddle-point theory, and unique-minimizer location extraction from Appendix B.1 of Letourneau,
-Jones, Morse, and Langston (`arXiv:2308.16731v1`; tail-moment truncation and Chebyshev moment
+Jones, Morse, and Langston (`arXiv:2308.16731v2`; tail-moment truncation and Chebyshev moment
 matrices appear in `Papers.«arxiv-2308.16731».TailAndChebyshev`):
 
 1. **Burer–Monteiro SDP factorization, normalization, and full-problem equivalence**
@@ -110,7 +110,7 @@ matrices appear in `Papers.«arxiv-2308.16731».TailAndChebyshev`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.16731v1`):
+* `main.tex` (`arXiv:2308.16731v2`):
   - `\label{sec:algorithm}`, `\label{eq:reformulationcontinuous_BM}`,
     `\label{eq:reformulationcontinuous_BM_general}`, `\label{eq:augmented_lagrangian}`,
     `\label{alg:alternating_saddle_point}`:
@@ -135,7 +135,7 @@ matrices appear in `Papers.«arxiv-2308.16731».TailAndChebyshev`):
 
 ## Formalization Notes
 
-* In `\label{eq:reformulationcontinuous_BM}` (`arXiv:2308.16731v1`), the displayed constraints omit
+* In `\label{eq:reformulationcontinuous_BM}` (`arXiv:2308.16731v2`), the displayed constraints omit
   the total unit-mass equation `∑_l μ^(l)_{1,0} = 1` (counted by `+ 1` in
   `K = L · D ((d + 1)^2 + d^2 + 1) + 1`), without which the objective is unbounded below on
   `p = -1` (`bmUnnormalized_unbounded_counterexample`); `\label{eq:reformulationcontinuous_BM}`

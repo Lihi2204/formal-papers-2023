@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blanquicett, Janko Gravner, David
    Sivakoff, Luke Wilson, "Two-dimensional supercritical growth dynamics with one-dimensional
-   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v1, DOI:
+   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v2, DOI:
    https://doi.org/10.1214/25-aap2198. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,14 +58,14 @@ binomial, set-Bernoulli, and Markov probability bounds used throughout the growt
 
 ## Source correspondence
 
-`lng2.tex` (`arXiv:2305.04378v1`):
+`lng2.tex` (`arXiv:2305.04378v2`):
 - Lemma 2.1 (`\label{lemma-prelim-1}`, lines 601–610): test-sequence characterizations.
 - Lemma 2.4 (`\label{lemma-binom}`, lines 651–654): binomial and set-Bernoulli bounds.
 - Lemma 2.5 (`\label{lemma-markov}`, lines 659–663): Markov convergence criteria.
 
 ## Formalization Notes
 
-1. `lng2.tex` (`arXiv:2305.04378v1`), Lemma 2.1
+1. `lng2.tex` (`arXiv:2305.04378v2`), Lemma 2.1
    (`\label{lemma-prelim-1}`, lines 596 and 607–610): line 596 artificially declares
    $X \ge_{\mathrm{p}} \alpha$ whenever $\alpha < 0$, which falsifies "$X \ge_{\mathrm{p}} \alpha
    \iff \mathbb{P}(X \le t) \to 0$ for all $t \lesssim p^{-\alpha}$" when $\alpha < 0$

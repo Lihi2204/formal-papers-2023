@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Soroosh Shafiee, Fatma Kılınç-Karzan,
    "Constrained Optimization of Rank-One Functions with Indicator Variables", arXiv:2303.18158
-   (v1), https://arxiv.org/abs/2303.18158. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2303.18158. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the

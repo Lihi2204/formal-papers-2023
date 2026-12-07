@@ -723,6 +723,7 @@ def RetOk (K : Arch) (d : ℕ) (R : Val → Assert) : Prop :=
 
 /-- Base return compatibility at nesting depth `0` for `Assert.retInt K`. -/
 theorem retOk_retInt (K : Arch) : RetOk K 0 (Assert.retInt K) := by
+  cases K
   intro v σ hv _
   exact Assert.entails_retInt hv
 
@@ -753,130 +754,132 @@ theorem ch2o_exec_to_axN (K : Arch) (Γ : TypeEnv) (δ : FunEnv)
     ∀ (n : ℕ) (R : Val → Assert) (J : String → Assert) (T : ℕ → Assert)
       (C : Option ℤ → Assert) (Q : Assert),
       RetOk K σ.length R →
+      (∀ l, Assert.entails (J l) Assert.false) →
       (∀ σ', out = .normal σ' → Assert.entails (assertStack σ') Q) →
       (∀ d σ', out = .throw d σ' → Assert.entails (assertStack σ') (T d)) →
       AxStmtN K Γ δ n R J T C (assertStack σ) s Q := by
   induction hex with
   | skip =>
-    intro n R J T C Q _ hQ _
+    intro n R J T C Q _ _ hQ _
     exact axN_weaken (Assert.entails_refl _) (hQ _ rfl) (fun _ => Assert.entails_refl _)
-      (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _)
-      (fun _ => Assert.entails_refl _) axN_skip
+      (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _) axN_skip
   | @assign n_idx _ _ z hlt heval =>
-    intro n R J T C Q _ hQ _
+    intro n R J T C Q _ _ hQ _
     apply axN_do_assign (z := z)
     intro ρ m hstk
     obtain ⟨a, v, hρa, hma, hset⟩ := assertStack_set (some z) hstk hlt
     exact ⟨a, v, hρa, hma, heval.evalRVal_of_assertStack hstk,
       (hQ _ rfl).apply (by simpa [optIntToVal_some] using hset)⟩
   | throw =>
-    intro n R J T C Q _ _ hT
+    intro n R J T C Q _ _ _ hT
     exact axN_weaken (hT _ _ rfl) (Assert.entails_refl _) (fun _ => Assert.entails_refl _)
-      (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _)
-      (fun _ => Assert.entails_refl _) axN_throw
+      (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _) axN_throw
   | ret heval =>
-    intro n R J T C Q hR _ _
+    intro n R J T C Q hR _ _ _
     exact axN_return (fun _ _ hstk => heval.evalRVal_of_assertStack hstk)
       (hR _ _ heval.inRange le_rfl)
   | compNormal hex1 _ ih1 ih2 =>
-    intro n R J T C Q hR hQ hT
+    intro n R J T C Q hR hJ hQ hT
     have hlen1 := hex1.length_eq.1 _ rfl
     exact axN_comp
-      (ih1 n R J T C (assertStack _) hR (fun _ h => by cases h; exact Assert.entails_refl _)
-        (fun _ _ h => by cases h))
-      (ih2 n R J T C Q (hlen1.symm ▸ hR) hQ hT)
+      (ih1 n R J T C (assertStack _) hR hJ
+        (fun _ h => by cases h; exact Assert.entails_refl _) (fun _ _ h => by cases h))
+      (ih2 n R J T C Q (hlen1.symm ▸ hR) hJ hQ hT)
   | compRet _ ih1 =>
-    intro n R J T C Q hR _ _
+    intro n R J T C Q hR hJ _ _
     exact axN_comp
-      (ih1 n R J T C Assert.false hR (fun _ h => by cases h) (fun _ _ h => by cases h))
-      axN_false
+      (ih1 n R J T C Assert.false hR hJ (fun _ h => by cases h) (fun _ _ h => by cases h))
+      (axN_false fun l _ => hJ l)
   | compThrow _ ih1 =>
-    intro n R J T C Q hR _ hT
+    intro n R J T C Q hR hJ _ hT
     exact axN_comp
-      (ih1 n R J T C Assert.false hR (fun _ h => by cases h) hT)
-      axN_false
+      (ih1 n R J T C Assert.false hR hJ (fun _ h => by cases h) hT)
+      (axN_false fun l _ => hJ l)
   | ifTrue heval hz _ ih =>
-    intro n R J T C Q hR hQ hT
+    intro n R J T C Q hR hJ hQ hT
     exact axN_if_true (fun _ _ hstk => heval.evalRVal_of_assertStack hstk) hz
-      (ih n R J T C Q hR hQ hT)
+      (ih n R J T C Q hR hJ hQ hT) (fun l _ => hJ l)
   | ifFalse heval _ ih =>
-    intro n R J T C Q hR hQ hT
+    intro n R J T C Q hR hJ hQ hT
     exact axN_if_false (fun _ _ hstk => heval.evalRVal_of_assertStack hstk)
-      (ih n R J T C Q hR hQ hT)
+      (ih n R J T C Q hR hJ hQ hT) (fun l _ => hJ l)
   | loopNormal hex1 _ ih1 ih2 =>
-    intro n R J T C Q hR hQ hT
+    intro n R J T C Q hR hJ hQ hT
     have hlen1 := hex1.length_eq.1 _ rfl
     cases n with
     | zero => exact axN_zero
     | succ n' =>
       exact ax_loop_unroll_step
-        (ih1 n' R J T C (assertStack _) hR (fun _ h => by cases h; exact Assert.entails_refl _)
-          (fun _ _ h => by cases h))
-        (ih2 n' R J T C Q (hlen1.symm ▸ hR) hQ hT)
+        (ih1 n' R J T C (assertStack _) hR hJ
+          (fun _ h => by cases h; exact Assert.entails_refl _) (fun _ _ h => by cases h))
+        (ih2 n' R J T C Q (hlen1.symm ▸ hR) hJ hQ hT)
   | loopRet _ ih1 =>
-    intro n R J T C Q hR _ _
+    intro n R J T C Q hR hJ _ _
     cases n with
     | zero => exact axN_zero
     | succ n' =>
       exact ax_loop_unroll_step
-        (ih1 n' R J T C Assert.false hR (fun _ h => by cases h) (fun _ _ h => by cases h))
-        axN_false
+        (ih1 n' R J T C Assert.false hR hJ (fun _ h => by cases h) (fun _ _ h => by cases h))
+        (axN_false fun l _ => hJ l)
   | loopThrow _ ih1 =>
-    intro n R J T C Q hR _ hT
+    intro n R J T C Q hR hJ _ hT
     cases n with
     | zero => exact axN_zero
     | succ n' =>
       exact ax_loop_unroll_step
-        (ih1 n' R J T C Assert.false hR (fun _ h => by cases h) hT)
-        axN_false
+        (ih1 n' R J T C Assert.false hR hJ (fun _ h => by cases h) hT)
+        (axN_false fun l _ => hJ l)
   | catchNormal _ ih =>
-    intro n R J T C Q hR hQ _
-    exact axN_catch (ih n R J (Assert.catchThrowEnv Q T) C Q hR
+    intro n R J T C Q hR hJ hQ _
+    exact axN_catch (ih n R J (Assert.catchThrowEnv Q T) C Q hR hJ
       (fun _ h => by cases h; exact hQ _ rfl) (fun _ _ h => by cases h))
   | catchRet _ ih =>
-    intro n R J T C Q hR _ _
-    exact axN_catch (ih n R J (Assert.catchThrowEnv Q T) C Q hR
+    intro n R J T C Q hR hJ _ _
+    exact axN_catch (ih n R J (Assert.catchThrowEnv Q T) C Q hR hJ
       (fun _ h => by cases h) (fun _ _ h => by cases h))
   | catchThrowZero _ ih =>
-    intro n R J T C Q hR hQ _
-    exact axN_catch (ih n R J (Assert.catchThrowEnv Q T) C Q hR
+    intro n R J T C Q hR hJ hQ _
+    exact axN_catch (ih n R J (Assert.catchThrowEnv Q T) C Q hR hJ
       (fun _ h => by cases h)
       (fun d σ' h => by cases h; simpa using hQ _ rfl))
   | catchThrowSucc _ ih =>
-    intro n R J T C Q hR _ hT
-    exact axN_catch (ih n R J (Assert.catchThrowEnv Q T) C Q hR
+    intro n R J T C Q hR hJ _ hT
+    exact axN_catch (ih n R J (Assert.catchThrowEnv Q T) C Q hR hJ
       (fun _ h => by cases h)
       (fun d σ' h => by cases h; simpa using hT _ _ rfl))
   | localNormal _ ih =>
-    intro n R J T C Q hR hQ _
+    intro n R J T C Q hR hJ hQ _
     apply axN_local
     rw [← optIntToVal_none]
     apply axN_weaken (sep_varPointsTo_shift_entails_assertStack_cons none _)
-      (Assert.entails_refl _) (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _)
+      (Assert.entails_refl _) (fun _ => Assert.entails_refl _)
       (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _)
     exact ih n _ _ _ _ (Assert.liftLocal Q) hR.liftLocal
+      (fun l => Assert.liftLocal_entails_false (hJ l))
       (fun _ h => by
         cases h
         exact Assert.entails_trans (assertStack_cons_entails_liftLocal _ _)
           (Assert.liftLocal_mono (hQ _ rfl)))
       (fun _ _ h => by cases h)
   | localRet _ ih =>
-    intro n R J T C Q hR _ _
+    intro n R J T C Q hR hJ _ _
     apply axN_local
     rw [← optIntToVal_none]
     apply axN_weaken (sep_varPointsTo_shift_entails_assertStack_cons none _)
-      (Assert.entails_refl _) (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _)
+      (Assert.entails_refl _) (fun _ => Assert.entails_refl _)
       (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _)
     exact ih n _ _ _ _ (Assert.liftLocal Q) hR.liftLocal
+      (fun l => Assert.liftLocal_entails_false (hJ l))
       (fun _ h => by cases h) (fun _ _ h => by cases h)
   | localThrow _ ih =>
-    intro n R J T C Q hR _ hT
+    intro n R J T C Q hR hJ _ hT
     apply axN_local
     rw [← optIntToVal_none]
     apply axN_weaken (sep_varPointsTo_shift_entails_assertStack_cons none _)
-      (Assert.entails_refl _) (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _)
+      (Assert.entails_refl _) (fun _ => Assert.entails_refl _)
       (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _)
     exact ih n _ _ _ _ (Assert.liftLocal Q) hR.liftLocal
+      (fun l => Assert.liftLocal_entails_false (hJ l))
       (fun _ h => by cases h)
       (fun _ _ h => by
         cases h
@@ -891,81 +894,83 @@ theorem ch2o_execInf_to_axN (K : Arch) (Γ : TypeEnv) (δ : FunEnv) (n : ℕ) :
     ∀ (s : CStmt) (σ : CH2OStore) (R : Val → Assert) (J : String → Assert)
       (T : ℕ → Assert) (C : Option ℤ → Assert) (Q : Assert),
       RetOk K σ.length R →
+      (∀ l, Assert.entails (J l) Assert.false) →
       CH2OExecInfStmt K s σ →
       AxStmtN K Γ δ n R J T C (assertStack σ) s Q := by
   induction n with
   | zero =>
-    intro _ _ _ _ _ _ _ _ _
+    intro _ _ _ _ _ _ _ _ _ _
     exact axN_zero
   | succ n' ihN =>
     intro s
     induction s with
     | sSkip =>
-      intro _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
+      intro _ _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
     | sDo _ =>
-      intro _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
+      intro _ _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
     | sGoto _ =>
-      intro _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
+      intro _ _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
     | sThrow _ =>
-      intro _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
+      intro _ _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
     | sReturn _ =>
-      intro _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
+      intro _ _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
     | sCase _ =>
-      intro _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
+      intro _ _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
     | sSwitch _ _ =>
-      intro _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
+      intro _ _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
     | sLabel _ _ =>
-      intro _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
+      intro _ _ _ _ _ _ _ _ hinf; cases CH2OExecInfStmt.unfold hinf
     | sComp s1 s2 ih1 ih2 =>
-      intro σ R J T C Q hR hinf
+      intro σ R J T C Q hR hJ hinf
       cases CH2OExecInfStmt.unfold hinf with
       | compLeft hinf1 =>
-        exact axN_comp (ih1 σ R J T C Assert.false hR hinf1) axN_false
+        exact axN_comp (ih1 σ R J T C Assert.false hR hJ hinf1) (axN_false fun l _ => hJ l)
       | compRight hex1 hinf2 =>
         have hlen1 := hex1.length_eq.1 _ rfl
         exact axN_comp
-          (ch2o_exec_to_axN K Γ δ hex1 (n' + 1) R J T C (assertStack _) hR
+          (ch2o_exec_to_axN K Γ δ hex1 (n' + 1) R J T C (assertStack _) hR hJ
             (fun _ h => by cases h; exact Assert.entails_refl _)
             (fun _ _ h => by cases h))
-          (ih2 _ R J T C Q (hlen1.symm ▸ hR) hinf2)
+          (ih2 _ R J T C Q (hlen1.symm ▸ hR) hJ hinf2)
     | sIf e s1 s2 ih1 ih2 =>
-      intro σ R J T C Q hR hinf
+      intro σ R J T C Q hR hJ hinf
       cases CH2OExecInfStmt.unfold hinf with
       | ifTrue heval hz hinf1 =>
         exact axN_if_true (fun _ _ hstk => heval.evalRVal_of_assertStack hstk) hz
-          (ih1 σ R J T C Q hR hinf1)
+          (ih1 σ R J T C Q hR hJ hinf1) (fun l _ => hJ l)
       | ifFalse heval hinf2 =>
         exact axN_if_false (fun _ _ hstk => heval.evalRVal_of_assertStack hstk)
-          (ih2 σ R J T C Q hR hinf2)
+          (ih2 σ R J T C Q hR hJ hinf2) (fun l _ => hJ l)
     | sLoop body ihBody =>
-      intro σ R J T C Q hR hinf
+      intro σ R J T C Q hR hJ hinf
       cases CH2OExecInfStmt.unfold hinf with
       | loopBody hinfB =>
         exact ax_loop_unroll_step
-          (AxStmtN.mono (Nat.le_succ n') (ihBody σ R J T C Assert.false hR hinfB))
-          axN_false
+          (AxStmtN.mono (Nat.le_succ n') (ihBody σ R J T C Assert.false hR hJ hinfB))
+          (axN_false fun l _ => hJ l)
       | loopIter hexB hinfL =>
         have hlen1 := hexB.length_eq.1 _ rfl
         exact ax_loop_unroll_step
-          (ch2o_exec_to_axN K Γ δ hexB n' R J T C (assertStack _) hR
+          (ch2o_exec_to_axN K Γ δ hexB n' R J T C (assertStack _) hR hJ
             (fun _ h => by cases h; exact Assert.entails_refl _)
             (fun _ _ h => by cases h))
-          (ihN (.sLoop body) _ R J T C Q (hlen1.symm ▸ hR) hinfL)
+          (ihN (.sLoop body) _ R J T C Q (hlen1.symm ▸ hR) hJ hinfL)
     | sCatch body ihBody =>
-      intro σ R J T C Q hR hinf
+      intro σ R J T C Q hR hJ hinf
       cases CH2OExecInfStmt.unfold hinf with
       | catchBody hinfB =>
-        exact axN_catch (ihBody σ R J (Assert.catchThrowEnv Q T) C Q hR hinfB)
+        exact axN_catch (ihBody σ R J (Assert.catchThrowEnv Q T) C Q hR hJ hinfB)
     | sLocal τ body ihBody =>
-      intro σ R J T C Q hR hinf
+      intro σ R J T C Q hR hJ hinf
       cases CH2OExecInfStmt.unfold hinf with
       | localBody hinfB =>
         apply axN_local
         rw [← optIntToVal_none]
         apply axN_weaken (sep_varPointsTo_shift_entails_assertStack_cons none σ)
-          (Assert.entails_refl _) (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _)
+          (Assert.entails_refl _) (fun _ => Assert.entails_refl _)
           (fun _ => Assert.entails_refl _) (fun _ => Assert.entails_refl _)
-        exact ihBody (none :: σ) _ _ _ _ (Assert.liftLocal Q) hR.liftLocal hinfB
+        exact ihBody (none :: σ) _ _ _ _ (Assert.liftLocal Q) hR.liftLocal
+          (fun l => Assert.liftLocal_entails_false (hJ l)) hinfB
 
 /-- **Theorem (Soundness of CH2O big-step semantics with respect to CH2O Core C small-step
 semantics for functions)** (`thm:ch2o_cbsem__ch2o_rs.exec_func`, `main.tex:797-806`). -/
@@ -982,10 +987,10 @@ theorem ch2o_cbsem_to_ch2o_rs_exec_func (K : Arch) (n : ℕ) (s : CStmt)
     refine AxStmt.of_forall fun k => ?_
     rcases hcbσ with ⟨v, hex⟩ | hinf
     · exact ch2o_exec_to_axN K Γ δ hex k _ _ _ _ _
-        ((retOk_retInt K).mono (Nat.zero_le _))
+        ((retOk_retInt K).mono (Nat.zero_le _)) (fun _ => Assert.entails_refl _)
         (fun _ h => by cases h) (fun _ _ h => by cases h)
     · exact ch2o_execInf_to_axN K Γ δ k s σ _ _ _ _ _
-        ((retOk_retInt K).mono (Nat.zero_le _)) hinf
+        ((retOk_retInt K).mono (Nat.zero_le _)) (fun _ => Assert.entails_refl _) hinf
   exact ax_stmt_adequate hax hd hstk hstar
 
 /-- **Theorem (Soundness of CH2O big-step semantics with respect to CH2O Core C small-step

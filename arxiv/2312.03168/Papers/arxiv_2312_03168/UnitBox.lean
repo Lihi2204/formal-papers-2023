@@ -66,7 +66,7 @@ weighted-Delannoy recurrence.
 
 ## Source correspondence
 
-* Section 5.1, `\label{prop4_2}` (lines 661–703):
+* Section 5.1, Proposition 5.1 (Eqs. (5.1)–(5.2), lines 661–703):
   `totalAttachments_unitBox`, `boxAggregatesTo_unitBox_iff`, `boxProb_unitBox_addIndicatorBox`,
   `numGrowthDirsProb_unitBox`, `growthMoment_one_unitBox`.
 * Section 5.1, two- and three-dimensional examples (lines 705–717):
@@ -76,7 +76,7 @@ weighted-Delannoy recurrence.
 * Section 5.1, asymptotic corollary (lines 718–730): `growthMoment_one_unitBox_eq_prod`,
   `cor51_isBigO_counterexample`, `tendsto_growthMoment_one_unitBox_of_tendsto_atTop`,
   `tendsto_growthMoment_one_unitBox_of_isTheta`.
-* Section 5.2, `\label{trans}` (lines 732–770): `unitBoxStepProb`,
+* Section 5.2, Example 5.3 and Eq. (5.3) (lines 732–770): `unitBoxStepProb`,
   `boxProb_unitBox_two_both`, `boxProb_unitBox_two_first`, `boxProb_unitBox_two_second`,
   `unitBoxStepProb_succ_two`, `unitBoxStepProb_succ_two_of_two_le`, `delannoyWeight`,
   `unitBoxStepProb_succ_eq_sum_delannoyWeight`,
@@ -276,8 +276,8 @@ theorem attachmentCount_unitBox_addIndicatorBox {l : ℕ} (x : Fin l → ℕ+) {
     mul_right_cancel₀ htot_ne heq
   exact_mod_cast hnum
 
-/-- Probability that $x + 1^l$ grows by $1$ in $k$ directions (`\label{prop4_2}`, $1 \le k \le l$):
-$P(X = k) = \frac{2^k E_{l - k}(x_1, \dots, x_l)}{|T|}$. -/
+/-- Probability that $x + 1^l$ grows by $1$ in $k$ directions (Proposition 5.1(3), Eq. (5.2),
+$1 \le k \le l$): $P(X = k) = \frac{2^k E_{l - k}(x_1, \dots, x_l)}{|T|}$. -/
 theorem numGrowthDirsProb_unitBox {l : ℕ} (x : Fin l → ℕ+) {k : ℕ} (hk1 : 1 ≤ k) (hkl : k ≤ l) :
     numGrowthDirsProb x (unitBox l) k =
       (2 : ℝ) ^ k * elemSymm (l - k) (fun i ↦ (x i : ℝ)) /
@@ -1138,7 +1138,7 @@ theorem unitBoxStepProb_succ_eq_sum_predDirFinset {l : ℕ} (n : ℕ) (x z : Fin
   obtain ⟨hne, hz⟩ := mem_predDirFinset_iff.mp hI
   rw [boxProb_sub_eq_delannoyWeight hne hz, mul_comm]
 
-/-- Multidimensional weighted-Delannoy recurrence (`\label{trans}`, lines 760–767) for all boxes
+/-- Multidimensional weighted-Delannoy recurrence (Eq. (5.3), lines 760–767) for all boxes
 $z \in \mathbb{Z}_{>0}^l$ using the zero-extended $n$-step probability `unitBoxStepProbExt`:
 $p^{(n+1)}_{x, z} = \sum_{k=1}^l \sum_{|I| = k} A_I(z) p^{(n)}_{x, z - \sum_{j \in I} e_j}$. -/
 theorem unitBoxStepProb_succ_eq_sum_delannoyWeight {l : ℕ} (n : ℕ) (x z : Fin l → ℕ+) :

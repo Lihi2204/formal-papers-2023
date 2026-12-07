@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pierre Marion, Raphaël Berthier,
    "Leveraging the two timescale regime to demonstrate convergence of neural networks",
-   arXiv:2304.09576 (v1), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
+   arXiv:2304.09576 (v2), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ Differentiability and explicit gradient formulas (`main.tex:641-650`), Lemma 1
 (`\label{lemma:upper-bound-b}`, `main.tex:655-675`), local Lipschitzness of the two-timescale
 gradient-flow vector field, and Lemma 8 (`\label{lemma:loss-locally-a-lip}`, `main.tex:896-933`)
 for Pierre Marion and Raphaël Berthier, *"Leveraging the two-timescale regime to demonstrate
-convergence of neural networks"* (`arXiv:2304.09576v1`):
+convergence of neural networks"* (`arXiv:2304.09576v2`):
 
 1. **Gradients of `loss` and derivative of `corrVec`** (`hasGradientAt_loss_a`, `gradient_loss_a`,
    `hasGradientAt_loss_u`, `gradient_loss_u`, `hasFDerivAt_corrVec_of_pos`,
@@ -38,7 +38,7 @@ convergence of neural networks"* (`arXiv:2304.09576v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.09576v1`): Appendix A,
+- `main.tex` (`arXiv:2304.09576v2`): Appendix A,
   `\label{eq:def-gradient-u}` and `\label{eq:def-gradient-a}` (`main.tex:641-650`),
   Lemma 1 (`\label{lemma:upper-bound-b}`, `main.tex:655-675`), and Lemma 8
   (`\label{lemma:loss-locally-a-lip}`, `main.tex:896-933`).

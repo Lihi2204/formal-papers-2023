@@ -39,18 +39,18 @@ topological classification of invariant surfaces of the Heisenberg Kepler proble
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3):
-- `\label{ThSurfaceGeometry}` (1a): `nonempty_homeomorph_sphere_invariantSurfaceCartBounded`,
+- Corollary 3.6 (1a): `nonempty_homeomorph_sphere_invariantSurfaceCartBounded`,
   `isCompact_invariantSurfaceCartBounded`, `ellipsoid_eq_invariantSurfaceCartBounded`,
   `nonempty_homeomorph_sphere_ellipsoid`.
 
 ## Formalization Notes
 
 In `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3):
-- Item 1(a) of `\label{ThSurfaceGeometry}` (`H < 0`) requires intersecting with the negative-energy
+- Item 1(a) of Corollary 3.6 (`H < 0`) requires intersecting with the negative-energy
   bound `ρ(x, y, z)^2 ≤ k / |H|` (`invariantSurfaceCartBounded`) to obtain a compact `S^2` sheet.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
@@ -121,7 +121,7 @@ noncomputable def rotQuad (θ₀ x y : ℝ) : ℝ :=
 
 /-- Unfolding formula for `rotQuad`. -/
 lemma rotQuad_def (θ₀ x y : ℝ) :
-    rotQuad θ₀ x y = Real.cos (2 * θ₀) * (x ^ 2 - y ^ 2) + 2 * Real.sin (2 * θ₀) * x * y := rfl
+    rotQuad θ₀ x y = Real.cos (2 * θ₀) * (x ^ 2 - y ^ 2) + 2 * Real.sin (2 * θ₀) * x * y := by rfl
 
 private lemma rotQuad_symmRot (θ₀ u v : ℝ) :
     rotQuad θ₀ (Real.cos θ₀ * u - Real.sin θ₀ * v) (Real.sin θ₀ * u + Real.cos θ₀ * v) =
@@ -377,8 +377,7 @@ theorem mem_invariantSurfaceCartBounded_zero_iff {k H F₃ : ℝ}
     have hsurf_eq := (mul_eq_zero.mp hzero).resolve_left (by positivity)
     rw [mem_invariantSurfaceCartBounded_iff, mem_invariantSurfaceCart_iff]
     simp only [mul_zero, Real.cos_zero, one_mul, Real.sin_zero, zero_mul, add_zero]
-    exact ⟨by rw [show √((u ^ 2 + v ^ 2) ^ 2 + 16 * z ^ 2) = rhoSq (u, v, z) from rfl]; linarith,
-      hbdd⟩
+    exact ⟨by rw [← rhoSq_def (u, v, z)]; linarith, hbdd⟩
 
 /-- For negative energy `H < 0` with `0 < k`, `0 < F₃`, and `-k^2 / (2 F₃) ≤ H`, the bounded
 invariant surface `invariantSurfaceCartBounded k H F₃ θ₀` is homeomorphic to the unit 2-sphere

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. Areshidze, L. -E. Persson, G. Tephnadze,
    "On the divergence of F\'ejer means with respect to Vilenkin systems on the set of measure
-   zero", arXiv:2311.13780 (v1), https://arxiv.org/abs/2311.13780. Original paper copyright (c)
+   zero", arXiv:2311.13780 (v2), https://arxiv.org/abs/2311.13780. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Walsh Specialization, Partial-Sum Divergence Corollaries, and Source Discrepancy Witnesses
 
-This module proves the Section 4 corollaries of `arXiv:2311.13780v1` (`Theorem_111` for
+This module proves the Section 4 corollaries of `arXiv:2311.13780v2` (`Theorem_111` for
 Walsh–Fejér means and `Theorem_11111` for Vilenkin and Walsh partial sums) directly on the
 canonical `Vilenkin.Group` and `Vilenkin.haarMeasure` carriers (specializing to `walshModuli`,
 `fun _ ↦ 2`), defines the maximal operators `maximalPartialSum` and `maximalFejerMean`
@@ -50,7 +50,7 @@ counterexamples witnessing compiled-source indexing discrepancies.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2311.13780v1`):
+Corresponds to `main.tex` (`arXiv:2311.13780v2`):
 - Dyadic modulus specialization (L236) and maximal operators (L264–267):
   `Papers.arxiv_2311_13780.walshModuli`,
   `Papers.arxiv_2311_13780.maximalPartialSum`,

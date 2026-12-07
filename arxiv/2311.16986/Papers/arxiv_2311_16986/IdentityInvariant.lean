@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tigran Bakaryan, Yuliang Gu, Naira
    Hovakimyan, Tarek Abdelzaher, Christian Lebiere, "Multi-population opinion dynamics model",
-   arXiv:2311.16986 (v2), https://arxiv.org/abs/2311.16986v2. Original paper copyright (c) 2023 the
+   arXiv:2311.16986 (v1), https://arxiv.org/abs/2311.16986v1. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Basic
 This module formalizes Section 4 (`\label{sec:3}`, Identity-Invariant Multi-Population Model) and
 Subsection 7.1 (`\label{sec:4}`, Decaying Effects Case Study) of Tigran Bakaryan, Yuliang Gu,
 Naira Hovakimyan, Tarek Abdelzaher, and Christian Lebiere, *Multi-population opinion dynamics
-model* (`arXiv:2311.16986v2`), under standard Lean axioms.
+model* (`arXiv:2311.16986v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -85,7 +85,7 @@ model* (`arXiv:2311.16986v2`), under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `arXiv:2311.16986v2`, Section 4, `\eqref{multi-p-invar}` includes the
+- In `arXiv:2311.16986v1`, Section 4, `\eqref{multi-p-invar}` includes the
   time-dependent factor $\beta_i(t)$ in the numerator while omitting $\beta_i(t)$ from the
   normalization constant $Z_\beta$, and states without range bounds on $\beta_i(t)$ that
   well-definiteness (and $\Omega^N = [-1, 1]^N$ invariance) follows from the autonomous result

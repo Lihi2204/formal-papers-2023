@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paolo Dolce, "A note on some Diophantine
-   inequalities over adelic curves", arXiv:2308.02998, https://arxiv.org/abs/2308.02998.
+   inequalities over adelic curves", arXiv:2308.02998v1, https://arxiv.org/abs/2308.02998.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,9 +55,9 @@ This module formalizes Section 3.1 (the first gap principle) of Paolo Dolce,
 ## Source correspondence
 
 * `Dioph_Inequalities.tex`:
-  * `\label{eps1}`: `Papers.arxiv_2308_02998.setIntegral_neg_log_sub_inter_archSet_ge`.
-  * `\label{eps2}`: `Papers.arxiv_2308_02998.setIntegral_neg_log_sub_inter_nonarchSet_ge`.
-  * `\label{prop:gap1}` and `\label{eq: cond_h_1}`:
+  * Eq. (5): `Papers.arxiv_2308_02998.setIntegral_neg_log_sub_inter_archSet_ge`.
+  * Eq. (6): `Papers.arxiv_2308_02998.setIntegral_neg_log_sub_inter_nonarchSet_ge`.
+  * Proposition 3.1 and Eq. (4):
     `Papers.arxiv_2308_02998.logHeight_div_ge_one_add_half_eps`,
     `Papers.arxiv_2308_02998.logHeight_div_ge_one_add_half_eps_of_lintegral`,
     `Papers.arxiv_2308_02998.logHeight_injOn_of_gap1`.
@@ -66,24 +66,24 @@ This module formalizes Section 3.1 (the first gap principle) of Paolo Dolce,
 
 ## Formalization notes
 
-* In `\label{prop:gap1}` (`\label{eq: cond_h_1}`), the source writes the height threshold with the
+* In Proposition 3.1 (Eq. (4)), the source writes the height threshold with the
   opposite overall sign: `h(β₁) ≥ 2 * log A + (4 * log A - 2 * h(2) - log 4) / ε`. Rearranging
-  the inequality at the end of the proof of `\label{prop:gap1}` requires
+  the inequality at the end of the proof of Proposition 3.1 requires
   `h(β₁) ≥ -2 * log A + (2 * h(2) + log 4 - 4 * log A) / ε` (`sharpGap1Threshold X A ε`),
   alongside `0 < h(β₁)` so the quotient `h(β₂) / h(β₁)` is defined.
-* In Remark 3.2, matching the sign reversal in `\label{eq: cond_h_1}`, the source states the
+* In Remark 3.2, matching the sign reversal in Eq. (4), the source states the
   parameter condition as `log A ≤ (2 * h(2) + log 4) / (2 * ε + 4)`, whereas
   `sharpGap1Threshold X A ε ≤ 0` holds if and only if
   `(2 * h(2) + log 4) / (2 * ε + 4) ≤ log A` (`sharpGap1Threshold_nonpos_iff`). Exact
-  counterexamples on `NumberField.adelicCurve ℚ` for both `\label{eq: cond_h_1}` and Remark 3.2
+  counterexamples on `NumberField.adelicCurve ℚ` for both Eq. (4) and Remark 3.2
   are recorded in `Errata.lean`.
-* In the derivations of `\label{eps1}` and `\label{eps2}`, the source integrates over `Ω_∞` and
+* In the derivations of Eqs. (5) and (6), the source integrates over `Ω_∞` and
   `Ω_0` using `∫_Ω θ dμ ≥ ∫_S θ dμ` even though `θ` is only assumed defined and nonnegative on
   `S`. Integrating directly over `S ∩ X.archSet` and `S ∩ X.nonarchSet` yields the same bound
   over `S` without extending `θ` off `S`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped ENNReal

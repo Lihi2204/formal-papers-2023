@@ -1,5 +1,7 @@
 # Euler-type integrals for the generalized hypergeometric matrix function (`arXiv:2302.14322`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Pal and Kumari's paper
 *Euler-type integrals for the generalized hypergeometric matrix function* (`arXiv:2302.14322v1`),
 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
@@ -10,7 +12,7 @@ and Corollaries 2.3 and 2.4, paired with explicit `Fin 1` counterexamples to the
 literal claims in Theorems 2.2, 2.3, 2.4, and 2.7 and Corollaries 2.3 and 2.4. Theorem 2.6
 (`main.tex:284-302`) is irreparably false under its standing and local hypotheses and is therefore
 refuted (`Papers.arxiv_2302_14322.thm5_disproof`) rather than proved; see
-[Formalization Notes](#formalization-notes) and [Refuted Key Results](#refuted-key-results) below.
+[Formalization Notes](#formalization-notes) below.
 
 ## Source & Attribution
 
@@ -21,19 +23,6 @@ refuted (`Papers.arxiv_2302_14322.thm5_disproof`) rather than proved; see
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 2.6** (`main.tex:284-302`, `arXiv:2302.14322v1`): Refuted under standard Lean axioms by
-  `Papers.arxiv_2302_14322.thm5_disproof` on `Fin 1` (`P = !![1]`, `Q = !![1]`, `R = !![3]`), which
-  satisfies every §1/§2 standing and local hypothesis (`IsHermitian`, `Commute`, and positive
-  stability of `P`, `Q`, `R`, `R - P`, `R - Q`, `R - Q - P`) while the left-hand
-  `{}_4F_3(\dots; 1)` series converges to a strictly positive value and the right-hand summands
-  diverge exponentially (`≥ 2 ^ m / (2 * m + 1)`), violating both `tsum` equality and ordered
-  partial-sum convergence. All §1/§2 standing hypotheses are simultaneously inhabited on a genuinely
-  non-Hermitian `Fin 2` commuting triple by `Papers.arxiv_2302_14322.thm5_standing_nonvacuity`.
-  See [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Theorem 2.6): None.
 
 ## Module Map
 

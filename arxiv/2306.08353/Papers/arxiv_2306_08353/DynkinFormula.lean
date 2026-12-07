@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yen-Chi Lee, Yun-Feng Lo, Jen-Ming Wu,
    Min-Hsiu Hsieh, "Characterizing First Arrival Position Channels: Noise Distribution and
-   Capacity Analysis", arXiv:2306.08353 (v1), https://arxiv.org/abs/2306.08353. Original paper
+   Capacity Analysis", arXiv:2306.08353 (v3), https://arxiv.org/abs/2306.08353. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,11 +23,11 @@ import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
-# Stopping-Time Dynkin Formula and Bounded-Domain Elliptic BVP (`arXiv:2306.08353v1`, Section III-B)
+# Stopping-Time Dynkin Formula and Bounded-Domain Elliptic BVP (`arXiv:2306.08353v3`, Section III-B)
 
 This module formalizes the stopping-time Dynkin expectation identity and the general-drift bounded
 open-domain elliptic Dirichlet boundary value representation from Section III-B (`section3.tex`,
-lines 186–245) of Lee, Lo, Wu, and Hsieh (`arXiv:2306.08353v1`) under standard Lean axioms.
+lines 186–245) of Lee, Lo, Wu, and Hsieh (`arXiv:2306.08353v3`) under standard Lean axioms.
 
 ## Main declarations
 

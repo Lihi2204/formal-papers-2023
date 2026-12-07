@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong-fu Chou, "Early-Stopped Technique for
-   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v1),
+   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v4),
    https://arxiv.org/abs/2306.08533. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,7 +26,7 @@ This module formalizes the Hamming-shell undetected-error decompositions, nested
 narrow-sense BCH supercode inclusions, and exact shell-subtraction identities for early-stopped
 Berlekamp--Massey malfunction probabilities from Section 2.1 (`Heuristic 1` and `Heuristic 2`)
 and Section 2.2 (Equations (1)--(2)) of Hong-fu Chou, *Early-Stopped Technique for BCH Decoding
-Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v1`), under standard Lean axioms.
+Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v4`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v1`), under standa
 ## Source correspondence
 
 Formalizes `Heuristic 1`, `Heuristic 2`, Equation (1), and the shell decomposition in
-Equation (2) of `esbm010821.tex` (`arXiv:2306.08533v1`),
+Equation (2) of `esbm010821.tex` (`arXiv:2306.08533v4`),
 Sections 2.1--2.2 (lines 105--120).
 
 ## Formalization Notes

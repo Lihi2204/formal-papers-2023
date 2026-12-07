@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2312_06180.VariationalEquivalence
 
+import Papers.arxiv_2312_06180.MatrixMeasure
+
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -25,29 +27,29 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
 # Auxiliary ODE Parameter Threshold, Weighted Jacobian Contraction, and Riccati Criterion
 
-Formalizes Section III-B (Proposition III.3 `\label{proposition2}`, Theorem III.4
-`\label{theorem1}`, and Remark III.5 `\label{remark2}` / `\label{ric}`) of Yin, Jayawardhana,
+Formalizes Section III-B (Proposition III.3, Theorem III.4,
+and Remark III.5 / Eq. (44)) of Yin, Jayawardhana,
 and Trenn (*Contraction analysis of time-varying DAE systems via auxiliary ODE systems*,
 arXiv:2312.06180v1) under standard Lean axioms.
 
 ## Main declarations and source correspondence
 
 * `ieeecolor.tex` (`arXiv:2312.06180v1`):
-  - Proposition III.3 (`\label{proposition2}`, `\label{auxode11}`–`\label{auxode14}`, Footnote 2,
+  - Proposition III.3 (Eqs. (35)–(38), Footnote 2,
     lines 655–760) ↔ `variation_of_constants_isAuxiliaryODESolution`,
     `norm_l1LinearPropagator_symm_le_of_lower_bound`,
     `norm_l1LinearPropagator_le_of_variational_exp_stable`, `norm_alg_sens_comp_propagator_le`,
     `auxiliaryODE_exp_decay_of_variational_exp_stable`,
     `TimeVaryingDAE.not_isVariationalUGES_and_not_isContracting_of_auxiliaryODE_unstable`,
     `exam3DAE_auxiliaryODE_gamma_four_from_prop2`.
-  - Total time derivatives (line 596) and Theorem III.4 (`\label{j1}`, lines 771–876) ↔
+  - Total time derivatives (line 596) and Theorem III.4 (Eq. (40), lines 771–876) ↔
     `TimeVaryingDAE.totalDerivMatrix`, `TimeVaryingDAE.dJacGw`, `TimeVaryingDAE.dJacGz`,
     `TimeVaryingDAE.weightedAuxiliaryJacobianAt`,
     `TimeVaryingDAE.hasDerivAt_totalDerivMatrix_of_isSolution`,
     `TimeVaryingDAE.isVariationalUGES_of_weightedAuxiliaryJacobian_lpLogNorm_le`,
     `TimeVaryingDAE.isContracting_of_weightedAuxiliaryJacobian_lpLogNorm_le`,
     `TimeVaryingDAE.isContracting_of_lpLogNorm_weightedAuxiliaryJacobianAt_le`.
-  - Remark III.5 (`\label{remark2}`, lines 891–911) ↔
+  - Remark III.5 (lines 891–911) ↔
     `hasDerivAt_transpose_mul_self`, `auxiliaryODEMatrix_transpose_eq`,
     `lpLogNorm_two_weightedAuxiliaryJacobian_le_iff_riccati`.
 
@@ -56,7 +58,7 @@ arXiv:2312.06180v1) under standard Lean axioms.
 See `README.md#formalization-notes` and `Papers/arxiv_2312_06180/Counterexamples.lean` for
 the factor $\underline{c}^{-1}$ in line 737, initial-sensitivity factor $1 + K_0$ in Footnote 2,
 two-time weight condition $\|M(t)^{-1}\|_q \|M(t_0)\|_q \le C_M$ in Theorem III.4, and negative
-lower-block signs and factor $-2\beta P(t)$ in `\label{ric}`.
+lower-block signs and factor $-2\beta P(t)$ in Eq. (44).
 -/
 
 public section

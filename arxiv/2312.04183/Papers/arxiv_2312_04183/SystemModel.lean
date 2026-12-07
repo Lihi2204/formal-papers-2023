@@ -60,14 +60,14 @@ Amin Radbord, Italo Atzeni, and Antti Tölli, *"Enhanced Uplink Data Detection f
 
 ## Source correspondence
 
-* Section I Notation & Section III-A (`\label{sec:Intro}`, `\label{sec:Ex_A}`):
+* Section I Notation & Section III-A:
   `phiErf`, `complexPhiErf`, `omegaArcsin`.
-* Section II, Eq. `\eqref{eq:Q}` (`\label{sec:Sys}`):
+* Section II, Eq. (1):
   `oneBitScale`, `oneBitQuantizeScalar`, `oneBitQuantizeSet`, `oneBitQuantizeVec`,
   `oneBitQuantizeMat`.
-* Section II-A, Eqs. `\eqref{eq:Yp}`, `\eqref{rp}`, `\eqref{eq:Ap}`, `\eqref{eq:h_hat_k}`,
-  `\eqref{eq:Crp}` (`\label{sec:SM_A}`) and Section III-A, Eqs. `\eqref{eq:zeta}`,
-  `\eqref{eq:eta}`, `\eqref{eq:Crrp}` (`\label{sec:Ex_A}`): `channelBlockCov`, `kroneckerPilot`,
+* Section II-A, Eqs. (2), (4), (6), (7),
+  (19) and Section III-A, Eqs. (16),
+  (17), (20): `channelBlockCov`, `kroneckerPilot`,
   `kroneckerPilotUE`, `receivedPilotMat`, `receivedPilotVec`, `vec_receivedPilotMat`,
   `quantizedPilotVec`, `pilotSignalCov`, `alphaParam`, `betaParam`, `zetaParam`, `etaParam`,
   `pilotBussgangGain`, `quantizedPilotCovClosedForm`, `quantizedCrossCovClosedForm`,

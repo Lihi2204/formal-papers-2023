@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Eiras, Adel Bibi, Rudy Bunel,
    Krishnamurthy Dj Dvijotham, Philip Torr, M. Pawan Kumar, "Efficient Error Certification for
-   Physics-Informed Neural Networks", arXiv:2305.10157 (v1), https://arxiv.org/abs/2305.10157.
+   Physics-Informed Neural Networks", arXiv:2305.10157 (v2), https://arxiv.org/abs/2305.10157.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Greedy Input Branching and Squared-Error Interval Bounds (`arXiv:2305.10157v1`)
+# Greedy Input Branching and Squared-Error Interval Bounds (`arXiv:2305.10157v2`)
 
 Formalizes squared-error interval bounds and Section 4.3 / Algorithm 1
 (`\label{alg:greedy_input_branching}`, `main.tex:541-587`) of
-*Efficient Error Certification for Physics-Informed Neural Networks* (`arXiv:2305.10157v1`) under
+*Efficient Error Certification for Physics-Informed Neural Networks* (`arXiv:2305.10157v2`) under
 standard Lean axioms:
 
 - **Squared-error interval bounds**: `sq_le_max_sq_of_mem_Icc` and `sq_add_sq_le_max_sq_of_mem_Icc`.

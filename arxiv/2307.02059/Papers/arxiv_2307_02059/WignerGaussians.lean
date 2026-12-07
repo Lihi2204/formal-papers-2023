@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fattah Sakuldee, Behnam Tonekaboni, "Noise
-   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v1),
-   https://arxiv.org/abs/2307.02059v1. Original paper copyright (c) 2023 the author(s), licensed
+   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v4),
+   https://arxiv.org/abs/2307.02059v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Gaussian Spread States, Vacuum State, and Non-Gaussian Mixtures
 
 Exact Wigner representation and normalization of displaced Gaussian spread states, coherent-state
-mixtures, and the harmonic-oscillator vacuum state for `arXiv:2307.02059v1`:
+mixtures, and the harmonic-oscillator vacuum state for `arXiv:2307.02059v4`:
 
 * Normalized Gaussian wavepacket `gaussianSpreadVec σ` (`main.tex:133–134`, Eq. `(11)`) and
   displaced Gaussian density state `gaussianSpreadState β σ` (`main.tex:131–135`).

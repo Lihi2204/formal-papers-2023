@@ -1,5 +1,7 @@
 # Nonlinear Approximation with Subsampled Rank-1 Lattices (`arXiv:2303.17541v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Felix Bartel and Fabian Taubert, *"Nonlinear Approximation with Subsampled Rank-1 Lattices"* (`arXiv:2303.17541v2`, updated June 2023; initial `v1` submitted March 2023), proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

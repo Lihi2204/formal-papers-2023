@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rocco Mora, "On the matrix code of
-   quadratic relationships for a Goppa code", arXiv:2310.20497 (v1),
+   quadratic relationships for a Goppa code", arXiv:2310.20497 (v2),
    https://arxiv.org/abs/2310.20497. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 /-!
 # Section 3 Goppa Code Representations and Möbius Classification
 
-This module formalizes Section 3 of `arXiv:2310.20497v1`: $r$-Goppa code representations
+This module formalizes Section 3 of `arXiv:2310.20497v2`: $r$-Goppa code representations
 $(\mathbf{x}', \mathbf{y}')$ (`IsGoppaRepresentation`), Lagrange interpolation and binary
 Patterson-squaring constructions of Goppa polynomials, the exact affine characterization of Möbius
 transformations preserving $r$-Goppa code representations (`mobiusPair_isGoppaRepresentation_iff`),
@@ -60,7 +60,7 @@ over $\mathbb{F}_8$ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.20497v1`, Section 3, L533–600):
+* `main.tex` (`arXiv:2310.20497v2`, Section 3, L533–600):
   Definition 3.1 (L536–538), Remark 3.2 (L539–541), `\label{eq: supp_mult_prime}` (L548–553),
   `\label{prop: f_affine}` (Proposition 3.3, L554–587), and full-support vs non-full-support
   candidate map analysis (L589–599).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Piotr Bialas, Zdzislaw Burda, Desmond A.
-   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v1),
+   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v3),
    https://arxiv.org/abs/2307.14472, DOI: https://doi.org/10.1103/PhysRevE.108.064108. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,7 +38,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Critical Singularities of `φ(β, r)` Across `β ∈ (2, 3)`, `β = 3`, and `β > 3`
 
 Formalizes the critical-point radial singularity analysis of `thermoPotential β r` (`φ(β, r)`) as
-`r → critR β⁺` from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v1`, Section 3 and Appendix):
+`r → critR β⁺` from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v3`, Section 3 and Appendix):
 
 * Higher radial derivatives `∂_α^2 rMap(β, α)` and `∂_r^3 φ(β, r)` in the fluid phase.
 * Regime `2 < β < 3`: leading singular exponent `critExponent β = (3 - β) / (β - 2)`,
@@ -55,7 +55,7 @@ Formalizes the critical-point radial singularity analysis of `thermoPotential β
 
 ## Source correspondence & errata
 
-* `main.tex` (`arXiv:2307.14472v1`), Section 3 (`L421-L443`) and
+* `main.tex` (`arXiv:2307.14472v3`), Section 3 (`L421-L443`) and
   Appendix (`L560-L713`).
 * Case-1 repair: `main.tex:622` states `E = (β - 2) D`; true value `critE β = critD β / (β - 2)`
   (`eq_622_paper_counterexample`).

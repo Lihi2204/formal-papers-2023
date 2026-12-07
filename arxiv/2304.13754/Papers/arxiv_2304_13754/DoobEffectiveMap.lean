@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ricardo Gutiérrez, Adrián Canella-Ortiz,
    Carlos Pérez-Espigares, "Finding the effective dynamics to make rare events typical in
-   chaotic maps", arXiv:2304.13754 (v1), https://arxiv.org/abs/2304.13754v1, DOI:
+   chaotic maps", arXiv:2304.13754 (v3), https://arxiv.org/abs/2304.13754v3, DOI:
    https://doi.org/10.1103/PhysRevLett.131.227201. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Doob Effective Map via Cumulative-Distribution Conjugacy
 
 This module formalizes the deterministic coordinate-conjugacy construction of the Doob effective
-map $f^D = \gamma \circ f \circ \gamma^{-1}$ from `arXiv:2304.13754v1` under standard Lean axioms.
+map $f^D = \gamma \circ f \circ \gamma^{-1}$ from `arXiv:2304.13754v3` under standard Lean axioms.
 Given an interval map $f$ with strictly positive integrable invariant density $\rho$ on $[a, b]$
 and a target Doob stationary density $\rho^D$ on $[a_D, b_D]$, the cumulative distribution
 functions $F$ and $F^D$ define a strictly increasing homeomorphism
@@ -76,8 +76,8 @@ preserving fixed points, periodic orbits, minimal periods, and stability multipl
 
 ## Source correspondence
 
-* Main text lines 98–105, Eq. `\label{effmap}` in
-  `LDs_chaotic_arXiv_vdef.tex` (`arXiv:2304.13754v1`):
+* Main text lines 98–105, Eq. (3) in
+  `LDs_chaotic_arXiv_vdef.tex` (`arXiv:2304.13754v3`):
   `cdfConjugacy`, `doobEffectiveMap`, `semiconj_cdfConjugacyHomeomorph`,
   `map_densityMeasure_cdfConjugacy`, `measurePreserving_doobEffectiveMap`,
   `ergodic_doobEffectiveMap_iff`.
@@ -85,7 +85,7 @@ preserving fixed points, periodic orbits, minimal periods, and stability multipl
   `isFixedPt_doobEffectiveMap_iff`, `isPeriodicPt_doobEffectiveMap_iff`,
   `minimalPeriod_doobEffectiveMap`, `hasDerivAt_doobEffectiveMap_of_isFixedPt`,
   `hasDerivAt_iterate_doobEffectiveMap_of_isPeriodicPt`.
-* Supplemental Material §S1.4 lines 965–996, Eqs. `\label{gamma}` and `\label{fD}` plus the
+* Supplemental Material §S1.4 lines 965–996, Eqs. (S20) and (S21) plus the
   commutative diagram (lines 984–991) in
   `LDs_chaotic_arXiv_vdef.tex`:
   `IsIntervalProbDensity`, `densityMeasure`, `cdf_cdfConjugacy`, `cdfConjugacyHomeomorph`,

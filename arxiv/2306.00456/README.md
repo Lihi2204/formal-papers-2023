@@ -1,5 +1,7 @@
 # Riemann-Roch for the ring $\mathbb{Z}$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alain Connes and Caterina Consani, *Riemann--Roch for the ring $\mathbb{Z}$* (`arXiv:2306.00456v1`; published version: *Comptes Rendus. Mathématique* 362 (2024), 489--500, DOI `10.5802/crmath.543`).
 
 ## Source & Attribution

@@ -1,10 +1,12 @@
 # Centralizers of non-elliptic univalent self-maps and the embeddability problem in the unit disc
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Title:** Centralizers of non-elliptic univalent self-maps and the embeddability problem in the unit disc
 - **Authors:** Manuel D. Contreras, Santiago Díaz-Madrigal, Pavel Gumenyuk
-- **Identifier:** `arXiv:2311.04134` (`math.CV`, 2023)
+- **Identifier:** `arXiv:2311.04134v3` (`math.CV`, 2023)
 
 ## Overview
 

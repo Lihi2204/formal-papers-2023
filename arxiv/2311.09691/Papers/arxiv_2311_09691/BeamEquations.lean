@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Kalosha, Yevgeniia Yevgenieva,
    Alexander Zuyev, "Partial Stabilization of an Orbiting Satellite Model with a Flexible
-   Attachment", arXiv:2311.09691, https://arxiv.org/abs/2311.09691v1, DOI:
+   Attachment", arXiv:2311.09691, https://arxiv.org/abs/2311.09691v2, DOI:
    https://doi.org/10.1007/s10958-025-07875-1. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -53,7 +53,7 @@ closed-loop dissipation identity $\dot{\mathcal{V}} = -\nu_1 \gamma_1^2 - \nu_2 
 
 ## Source correspondence
 
-* `satellite.tex` (`arXiv:2311.09691v1`):
+* `satellite.tex` (`arXiv:2311.09691v2`):
   * Section `\ref{sec_model}`, Dynamics of the flexible boom and Truncated system:
     `Papers.arxiv_2311_09691.boomPosVec`,
     `Papers.arxiv_2311_09691.boomVelVec`,
@@ -76,7 +76,7 @@ closed-loop dissipation identity $\dot{\mathcal{V}} = -\nu_1 \gamma_1^2 - \nu_2 
 
 ## Formalization Notes
 
-* `satellite.tex` (`arXiv:2311.09691v1`, line 182,
+* `satellite.tex` (`arXiv:2311.09691v2`, line 182,
   `\eqref{eq:ext_forces2}`): the second line of `\eqref{eq:ext_forces2}` prints
   `-(\dot\omega_3 - \omega_1\omega_2) w_1` instead of `-(\dot\omega_3 + \omega_1\omega_2) w_1`
   (which appears accurately in `\eqref{eq:BeamEq}` on line 189); the degree-3 term

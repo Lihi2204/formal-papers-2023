@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 # Wiener–Lévy Resolvent Lemma and Integral/Integro-Differential Equations
 
 Formalizes Lemma 2.1 (Wiener–Lévy resolvent lemma for Hartley transforms) and Theorems 4.3, 4.4,
-and 4.5 (Fredholm, Barbashin, and Cauchy-type equations) from `arXiv:2306.12378v2`, under standard
+and 4.5 (Fredholm, Barbashin, and Cauchy-type equations) from `arXiv:2306.12378v3`, under standard
 Lean axioms.
 -/
 public section

@@ -21,7 +21,7 @@ This module formalizes the analytical bounds for Section 4.2 (Remark 4.1, Algori
 `\textsc{NoisyMax}`, Lemma 4.3 error bounds, Lemma 4.4 conditional expected-query bounds, and
 Theorem 2.4 query-bound asymptotics) from Banghua Zhu, Ziao Wang, Nadim Ghaddar, Jiantao Jiao,
 and Lele Wang, *"Noisy Computing of the $\mathsf{OR}$ and $\mathsf{MAX}$ Functions"*
-(`arXiv:2309.03986v1`), in Lean with standard axioms. The explicit `RandSeqPolicy` realizations
+(`arXiv:2309.03986v1`), under standard Lean axioms. The explicit `RandSeqPolicy` realizations
 (`noisyMaxPolicy`, `noisyMaxRescaledPolicy`, `noisyMaxNaiveEmptyPolicy`), finite-sample guarantees,
 empty-`S` counterexample, and Theorem 2.4 summary live in `NoisyMaxAlgo.lean`.
 
@@ -37,19 +37,18 @@ empty-`S` counterexample, and Theorem 2.4 summary live in `NoisyMaxAlgo.lean`.
     `maxIndices_eq_singleton_of_injective`, `sum_maxIndices_eq_of_strictMaxIndex`,
     `sum_maxIndices_eq_of_injective`,
     `RandSeqPolicy.errorProb_le_of_strictMaxIndex_of_sum_maxIndices_ge`.
-- **Theorem 2.3 (`\label{thm:max-lower}`) `maxIndices` & Asymptotic `RandSeqPolicy` Lower Bounds**:
+- **Theorem 2.3 `maxIndices` & Asymptotic `RandSeqPolicy` Lower Bounds**:
   - `RandSeqPolicy.thm_max_lower_ennrealQueries_of_maxIndices`,
     `RandSeqPolicy.thm_max_lower_ennrealQueries_iSup_of_maxIndices`,
     `noisyMax_minimax_lower_bound_seq_maxIndices`,
     `thm_max_lower_policy_uniform`, `thm_max_lower_policy_uniform_maxIndices`.
-- **Remark 4.1 (`\label{sec:max-upper}`, line 546)**:
+- **Remark 4.1 (line 546)**:
   - `naiveKnockoutErrorBound`, `naiveKnockoutExpectedQueries`,
     `naiveKnockout_error_and_queries_bounds`.
-- **Algorithm 6 (`\label{alg:noisymax}`) & Lemma 4.3 (`\label{lemma:error-prob-max}`)**:
+- **Algorithm 6 & Lemma 4.3**:
   - `noisyMaxErrorBound`, `noisyMaxCaseErrorBound`, `noisyMaxErrorBound_le_three_mul_delta`,
     `noisyMaxCaseErrorBound_le_three_mul_delta`, `noisyMax_event_error_union_bound`.
-- **Section 4.2.2 Query Analysis, Lemma 4.4 (`\label{lemma:number-queries-max}`), & Theorem 2.4
-  (`\label{thm:max-upper}`)**:
+- **Section 4.2.2 Query Analysis, Lemma 4.4, & Theorem 2.4**:
   - `noisyMaxConditionalQueries`, `noisyMaxGoodEventBound`, `noisyMaxBadEventBound`,
     `noisyMaxBadEventProbBound`, `noisyMaxTotalExpectedQueriesBound`.
   - `noisyMaxConditionalQueries_nonneg`, `noisyMaxConditionalQueries_le`,
@@ -60,14 +59,14 @@ empty-`S` counterexample, and Theorem 2.4 summary live in `NoisyMaxAlgo.lean`.
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 2.3 (`\label{thm:max-lower}`, lines 252–258; `\label{thm:max-upper}`, lines 260–266).
-  - Section 4.1 (`\label{sec:max-lower}`, lines 486–511).
-  - Section 4.2 (`\label{sec:max-upper}`, lines 515–694): Remark 4.1, Algorithm 6, Lemma 4.3,
+  - Section 2.3 (lines 252–258; lines 260–266).
+  - Section 4.1 (lines 486–511).
+  - Section 4.2 (lines 515–694): Remark 4.1, Algorithm 6, Lemma 4.3,
     and Lemma 4.4.
 
 ## Formalization Notes
 
-See `Papers/arxiv-2309.03986/NoisyMaxAlgo.lean` for the empty-$\mathcal{S}$ fallback witness
+See `Papers/arxiv_2309_03986/NoisyMaxAlgo.lean` for the empty-$\mathcal{S}$ fallback witness
 (`noisyMaxNaiveEmptyPolicy_empty_counterexample`).
 -/
 
@@ -89,7 +88,7 @@ noncomputable def maxIndices {n : ℕ} (x : Fin n → ℝ) : Finset (Fin n) := b
 
 /-- Membership in `maxIndices x`: $i \in \mathrm{maxIndices}\ x$ iff $x_j \le x_i$ for all
 $j \in \mathrm{Fin}\ n$. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_maxIndices_iff {n : ℕ} {x : Fin n → ℝ} {i : Fin n} :
     i ∈ maxIndices x ↔ ∀ j : Fin n, x j ≤ x i := by
   unfold maxIndices
@@ -114,7 +113,7 @@ theorem maxIndices_eq_filter {n : ℕ} (x : Fin n → ℝ)
     [DecidablePred fun i : Fin n ↦ ∀ j : Fin n, x j ≤ x i] :
     maxIndices x = Finset.univ.filter fun i : Fin n ↦ ∀ j : Fin n, x j ≤ x i := by
   ext i
-  simp
+  simp [mem_maxIndices_iff]
 
 /-- Any member `i ∈ maxIndices x` bounds all coordinates `x j ≤ x i`. -/
 theorem apply_le_of_mem_maxIndices {n : ℕ} {x : Fin n → ℝ} {i : Fin n}
@@ -202,7 +201,7 @@ theorem RandSeqPolicy.errorProb_le_of_strictMaxIndex_of_sum_maxIndices_ge
     (hge : 1 - ε ≤ ∑ a ∈ maxIndices x, pol.outputProb ν a) :
     pol.errorProb ν i ≤ ε := by
   rw [sum_maxIndices_eq_of_strictMaxIndex hi] at hge
-  rw [RandSeqPolicy.errorProb_def]
+  rw [pol.errorProb_def]
   linarith
 
 private lemma randSeqPolicy_tendsto_evalTree_outputProb {Ω Q α : Type*} [MeasurableSpace Ω]
@@ -348,9 +347,14 @@ theorem noisyMax_minimax_lower_bound_seq_maxIndices {n : ℕ} [NeZero n] (hn : 2
     fun x _ ↦ by rw [maxQueryEnv_def]; exact bscBitParam_mem_Icc hp0.le hp1.le _
   have hS_ne : S.Nonempty := by
     let s0 : SeqStrategy (Fin n × Fin n) (Fin n) := ⟨fun _ ↦ Sum.inr (0 : Fin n)⟩
-    let pol0 : RandSeqPolicy Unit (Fin n × Fin n) (Fin n) := RandSeqPolicy.deterministic s0
+    let pol0 : RandSeqPolicy (Fin 2) (Fin n × Fin n) (Fin n) :=
+      { μ := (PMF.ofFintype (fun _ : Fin 2 ↦ (2⁻¹ : ℝ≥0∞))
+          (by simp [ENNReal.mul_inv_cancel])).toMeasure
+        isProb := PMF.toMeasure.isProbabilityMeasure _
+        strategy := fun _ ↦ s0
+        measurable_step := fun _ _ ↦ MeasurableSet.of_discrete }
     refine ⟨⨆ x : Fin n → ℝ, (1 - ∑ a ∈ maxIndices x, pol0.outputProb (maxQueryEnv p x) a),
-      Unit, inferInstance, pol0, fun x ↦ ?_, rfl⟩
+      Fin 2, inferInstance, pol0, fun x ↦ ?_, rfl⟩
     have htend :
         Tendsto (fun k : ℕ ↦ (s0.evalTree k).expectedTotalQueries (maxQueryEnv p x))
           atTop (nhds 0) := by
@@ -363,11 +367,12 @@ theorem noisyMax_minimax_lower_bound_seq_maxIndices {n : ℕ} [NeZero n] (hn : 2
       rw [heq]
       exact tendsto_const_nhds
     have hfin0 : pol0.ennrealExpectedTotalQueries (maxQueryEnv p x) = 0 := by
-      rw [RandSeqPolicy.deterministic_ennrealExpectedTotalQueries,
+      rw [RandSeqPolicy.ennrealExpectedTotalQueries_def]
+      dsimp only [pol0]
+      rw [lintegral_const, measure_univ, mul_one,
         s0.ennrealExpectedTotalQueries_eq_of_tendsto (hν x) htend, ENNReal.ofReal_zero]
     have hq0 : pol0.expectedTotalQueries (maxQueryEnv p x) = 0 := by
-      rw [RandSeqPolicy.deterministic_expectedTotalQueries,
-        s0.expectedTotalQueries_eq_of_tendsto (hν x) le_rfl htend]
+      rw [RandSeqPolicy.expectedTotalQueries_def, hfin0, ENNReal.toReal_zero]
     exact ⟨by rw [hfin0]; exact ENNReal.zero_ne_top, by rw [hq0]; exact hm0⟩
   have hS_bdd : BddBelow S := by
     refine ⟨0, fun r hr ↦ ?_⟩
@@ -398,14 +403,13 @@ theorem noisyMax_minimax_lower_bound_seq_maxIndices {n : ℕ} [NeZero n] (hn : 2
     dsimp only [f]
     linarith
   obtain ⟨x, hx_inj, hx_lb⟩ := pol.thm_max_lower_errorProb hn hp0 hp12
-    (hpol (maxBaseSeq n)).1 (hpol (maxBaseSeq n)).2
+    (hpol (maxBaseSeq n)).left (hpol (maxBaseSeq n)).right
   rw [RandSeqPolicy.errorProb_def,
     ← sum_maxIndices_eq_of_injective hx_inj (fun a ↦ pol.outputProb (maxQueryEnv p x) a)]
     at hx_lb
   exact hx_lb.trans (le_ciSup hbdd x)
 
-/-- **Uniform $(1 - \varepsilon)$ Theorem 2.3 Lower Bound for Arbitrary `RandSeqPolicy`
-(`\label{thm:max-lower}`)**:
+/-- **Uniform $(1 - \varepsilon)$ Theorem 2.3 Lower Bound for Arbitrary `RandSeqPolicy`**:
 for any $p \in (0, 1/2)$, $n_k \to \infty$, $\delta_k \to 0^+$ (eventually positive), and
 $\varepsilon > 0$, eventually every unbounded randomized adaptive sequential policy `pol` achieving
 error probability at most $\delta_k$ on every injective input $y : \mathrm{Fin}\ (n_k) \to
@@ -475,8 +479,7 @@ theorem thm_max_lower_policy_uniform {Ω : Type*} {p : ℝ} (hp0 : 0 < p) (hp12 
   rw [RandSeqPolicy.expectedTotalQueries_def]
   exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp he
 
-/-- **Uniform $(1 - \varepsilon)$ Theorem 2.3 Lower Bound under Tied-Input `maxIndices` Mass
-(`\label{thm:max-lower}`)**:
+/-- **Uniform $(1 - \varepsilon)$ Theorem 2.3 Lower Bound under Tied-Input `maxIndices` Mass**:
 same uniform $(1 - \varepsilon)$ expected-query lower bound as `thm_max_lower_policy_uniform`,
 requiring only that the total output probability mass over `maxIndices y` is at least $1 - \delta_k$
 on every input $y : \mathrm{Fin}\ (n_k) \to \mathbb{R}$. -/
@@ -550,19 +553,20 @@ theorem naiveKnockout_error_and_queries_bounds {n : ℕ} (hn : 2 ≤ n) {δ p : 
   have htol_pos : 0 < δ / ((n - 1 : ℕ) : ℝ) := div_pos hδ0 hn1_pos
   have htol_lt12 : δ / ((n - 1 : ℕ) : ℝ) < 1 / 2 :=
     (div_le_self hδ0.le hn1_ge1).trans_lt hδ12
-  have hcb := checkBit_error_and_queries_bounds htol_pos htol_lt12 hp0 hp12
-  have herr_nn : 0 ≤ naiveKnockoutErrorBound n δ p := mul_nonneg hn1_pos.le hcb.1
+  obtain ⟨hcb_nn, hcb_err, hcb_qnn, hcb_q1, hcb_q2, _⟩ :=
+    checkBit_error_and_queries_bounds htol_pos htol_lt12 hp0 hp12
+  have herr_nn : 0 ≤ naiveKnockoutErrorBound n δ p := mul_nonneg hn1_pos.le hcb_nn
   have herr_le : naiveKnockoutErrorBound n δ p ≤ δ := by
     calc naiveKnockoutErrorBound n δ p
       _ ≤ ((n - 1 : ℕ) : ℝ) * (δ / ((n - 1 : ℕ) : ℝ)) :=
-          mul_le_mul_of_nonneg_left hcb.2.1 hn1_pos.le
+          mul_le_mul_of_nonneg_left hcb_err hn1_pos.le
       _ = δ := mul_div_cancel₀ δ hn1_pos.ne'
-  have hq_nn : 0 ≤ naiveKnockoutExpectedQueries n δ p := mul_nonneg hn1_pos.le hcb.2.2.1
+  have hq_nn : 0 ≤ naiveKnockoutExpectedQueries n δ p := mul_nonneg hn1_pos.le hcb_qnn
   have hq_le1 :
       naiveKnockoutExpectedQueries n δ p ≤
         ((n - 1 : ℕ) : ℝ) * Real.log (((n - 1 : ℕ) : ℝ) / δ) / bscKL p +
           ((n - 1 : ℕ) : ℝ) / (1 - 2 * p) := by
-    have hstep := mul_le_mul_of_nonneg_left (hcb.2.2.2.1.trans hcb.2.2.2.2.1) hn1_pos.le
+    have hstep := mul_le_mul_of_nonneg_left (hcb_q1.trans hcb_q2) hn1_pos.le
     rw [one_div_div] at hstep
     calc naiveKnockoutExpectedQueries n δ p
       _ ≤ ((n - 1 : ℕ) : ℝ) *
@@ -584,8 +588,8 @@ theorem naiveKnockout_error_and_queries_bounds {n : ℕ} (hn : 2 ≤ n) {δ p : 
     · exact div_le_div_of_nonneg_right hn1_le_n h12_pos.le
   exact ⟨herr_nn, herr_le, hq_nn, hq_le1, hq_le2⟩
 
-/-- Three-stage error probability bound for Algorithm 6 (`\textsc{NoisyMax}`,
-`\label{alg:noisymax}`, Lemma 4.3, lines 620–626):
+/-- Three-stage error probability bound for Algorithm 6 (`\textsc{NoisyMax}`, Lemma 4.3, lines
+620–626):
 where $s = |\mathcal{S}|$ is the size of the sampled subset $\mathbf{y}$ in Line 5 and
 $t = |\mathcal{T}|$ is the size of the filtered candidate set $\mathbf{z}$ in Line 10. -/
 noncomputable def noisyMaxErrorBound (s t : ℕ) (δ p : ℝ) : ℝ :=
@@ -614,18 +618,18 @@ theorem noisyMaxCaseErrorBound_def (xStarInS : Bool) (s t : ℕ) (δ p : ℝ) :
         (if xStarInS then 0 else checkBitErrorProb δ p) +
         tournamentMaxErrorBound t δ p := (rfl)
 
-/-- **Lemma 4.3 (Error probability of `\textsc{NoisyMax}`, `\label{lemma:error-prob-max}`)**:
+/-- **Lemma 4.3 (Error probability of `\textsc{NoisyMax}`)**:
 for all candidate subset sizes $s, t \in \mathbb{N}$, $\delta \in (0, 1/2)$, and $p \in (0, 1/2)$,
 $$0 \le \mathrm{noisyMaxErrorBound}\ s\ t\ \delta\ p \le 3\delta.$$ -/
 theorem noisyMaxErrorBound_le_three_mul_delta (s t : ℕ) {δ p : ℝ}
     (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2) :
     0 ≤ noisyMaxErrorBound s t δ p ∧
     noisyMaxErrorBound s t δ p ≤ 3 * δ := by
-  have hs := tournamentMax_error_and_queries_bounds s hδ0 hδ12 hp0 hp12
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
-  have ht := tournamentMax_error_and_queries_bounds t hδ0 hδ12 hp0 hp12
+  obtain ⟨hs_nn, hs_err, _⟩ := tournamentMax_error_and_queries_bounds s hδ0 hδ12 hp0 hp12
+  obtain ⟨hcb_nn, hcb_err, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨ht_nn, ht_err, _⟩ := tournamentMax_error_and_queries_bounds t hδ0 hδ12 hp0 hp12
   rw [noisyMaxErrorBound_def]
-  exact ⟨by linarith [hs.1, hcb.1, ht.1], by linarith [hs.2.1, hcb.2.1, ht.2.1]⟩
+  exact ⟨by linarith, by linarith⟩
 
 /-- Both cases $x^* \in \mathcal{S}$ and $x^* \in \mathcal{S}^c$ in the proof of Lemma 4.3
 (Section 4.2.1, lines 625–627) are bounded above by `noisyMaxErrorBound s t δ p ≤ 3 * δ`, with
@@ -636,20 +640,22 @@ theorem noisyMaxCaseErrorBound_le_three_mul_delta (xStarInS : Bool) (s t : ℕ) 
     noisyMaxCaseErrorBound xStarInS s t δ p ≤ noisyMaxErrorBound s t δ p ∧
     noisyMaxCaseErrorBound xStarInS s t δ p ≤ 3 * δ ∧
     noisyMaxCaseErrorBound true s t δ p ≤ 2 * δ := by
-  have hs := tournamentMax_error_and_queries_bounds s hδ0 hδ12 hp0 hp12
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
-  have ht := tournamentMax_error_and_queries_bounds t hδ0 hδ12 hp0 hp12
+  obtain ⟨hs_nn, hs_err, _⟩ := tournamentMax_error_and_queries_bounds s hδ0 hδ12 hp0 hp12
+  obtain ⟨hcb_nn, hcb_err, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨ht_nn, ht_err, _⟩ := tournamentMax_error_and_queries_bounds t hδ0 hδ12 hp0 hp12
   have htot := noisyMaxErrorBound_le_three_mul_delta s t hδ0 hδ12 hp0 hp12
   have hle : noisyMaxCaseErrorBound xStarInS s t δ p ≤ noisyMaxErrorBound s t δ p := by
     rw [noisyMaxCaseErrorBound_def, noisyMaxErrorBound_def]
-    cases xStarInS <;> simp [hcb.1]
+    cases xStarInS <;> simp [hcb_nn]
   have hnn : 0 ≤ noisyMaxCaseErrorBound xStarInS s t δ p := by
     rw [noisyMaxCaseErrorBound_def]
-    cases xStarInS <;> simp <;> linarith [hs.1, hcb.1, ht.1]
-  refine ⟨hnn, hle, hle.trans htot.2, ?_⟩
+    cases xStarInS
+    · simp only [Bool.false_eq_true, ↓reduceIte]; linarith
+    · simp only [↓reduceIte]; linarith
+  refine ⟨hnn, hle, hle.trans htot.right, ?_⟩
   rw [noisyMaxCaseErrorBound_def]
   simp only [↓reduceIte, add_zero]
-  linarith [hs.2.1, ht.2.1]
+  linarith
 
 /-- Measure-theoretic 3-event decomposition in the proof of Lemma 4.3 (Section 4.2.1, line 624):
 if the overall error event $\mathcal{E}$ is contained in
@@ -667,8 +673,8 @@ theorem noisyMax_event_error_union_bound {Ω : Type*} [MeasurableSpace Ω] (μ :
 
 /-! ### Section 4.2.2: Query Analysis of `NoisyMax`, Lemma 4.4, and Theorem 2.4 -/
 
-/-- Conditional expected number of queries made by Algorithm 6 (`\textsc{NoisyMax}`,
-`\label{alg:noisymax}`) given subset sizes $s = |\mathcal{S}|$ and $t = |\mathcal{T}|$
+/-- Conditional expected number of queries made by Algorithm 6 (`\textsc{NoisyMax}`) given subset
+sizes $s = |\mathcal{S}|$ and $t = |\mathcal{T}|$
 (Section 4.2.2, lines 651–654):
 the sum of `tournamentMaxExpectedQueries s δ p` (Line 5), $(n - s)$ calls to
 `\textsc{NoisyCompare}` (Line 8), and `tournamentMaxExpectedQueries t δ p` (Line 10). -/
@@ -751,13 +757,13 @@ $p \in (0, 1/2)$. -/
 theorem noisyMaxConditionalQueries_nonneg (n s t : ℕ) {δ p : ℝ}
     (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2) :
     0 ≤ noisyMaxConditionalQueries n s t δ p := by
-  have hs := tournamentMax_error_and_queries_bounds s hδ0 hδ12 hp0 hp12
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
-  have ht := tournamentMax_error_and_queries_bounds t hδ0 hδ12 hp0 hp12
+  obtain ⟨_, _, hs_qnn, _⟩ := tournamentMax_error_and_queries_bounds s hδ0 hδ12 hp0 hp12
+  obtain ⟨_, _, hcb_qnn, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨_, _, ht_qnn, _⟩ := tournamentMax_error_and_queries_bounds t hδ0 hδ12 hp0 hp12
   have hns : 0 ≤ ((n - s : ℕ) : ℝ) * checkBitExpectedQueries δ p :=
-    mul_nonneg (Nat.cast_nonneg _) hcb.2.2.1
+    mul_nonneg (Nat.cast_nonneg _) hcb_qnn
   rw [noisyMaxConditionalQueries_def]
-  linarith [hs.2.2.1, ht.2.2.1]
+  linarith
 
 /-- General upper bound on `noisyMaxConditionalQueries n s t δ p` for arbitrary subset sizes
 $s, t \in \mathbb{N}$ (Section 4.2.2, line 654). -/
@@ -768,17 +774,18 @@ theorem noisyMaxConditionalQueries_le (n s t : ℕ) {δ p : ℝ}
         tournamentConst *
           (((s : ℝ) + (t : ℝ)) / (1 - Real.binEntropy p) +
             ((s : ℝ) + (t : ℝ)) * Real.log (1 / δ) / bscKL p) := by
-  have hs := (tournamentMax_error_and_queries_bounds s hδ0 hδ12 hp0 hp12).2.2.2
-  have ht := (tournamentMax_error_and_queries_bounds t hδ0 hδ12 hp0 hp12).2.2.2
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨_, _, _, hs⟩ := tournamentMax_error_and_queries_bounds s hδ0 hδ12 hp0 hp12
+  obtain ⟨_, _, _, ht⟩ := tournamentMax_error_and_queries_bounds t hδ0 hδ12 hp0 hp12
+  obtain ⟨_, _, hcb_qnn, hcb_q1, hcb_q2, _⟩ :=
+    checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   have hns_le : ((n - s : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast Nat.sub_le n s
-  have hcb_kl := hcb.2.2.2.1.trans hcb.2.2.2.2.1
+  have hcb_kl := hcb_q1.trans hcb_q2
   have hmid :
       ((n - s : ℕ) : ℝ) * checkBitExpectedQueries δ p ≤
         (n : ℝ) * Real.log (1 / δ) / bscKL p + (n : ℝ) / (1 - 2 * p) := by
     calc ((n - s : ℕ) : ℝ) * checkBitExpectedQueries δ p
       _ ≤ (n : ℝ) * (Real.log (1 / δ) / bscKL p + 1 / (1 - 2 * p)) :=
-          mul_le_mul hns_le hcb_kl hcb.2.2.1 (Nat.cast_nonneg n)
+          mul_le_mul hns_le hcb_kl hcb_qnn (Nat.cast_nonneg n)
       _ = (n : ℝ) * Real.log (1 / δ) / bscKL p + (n : ℝ) / (1 - 2 * p) := by ring
   have hst_eq :
       tournamentConst *
@@ -1006,8 +1013,7 @@ theorem tendsto_noisyMaxGoodEventBound_ratio_one {p : ℝ} (hp0 : 0 < p) (hp12 :
   rw [noisyMaxGoodEventBound_def]
   field_simp [hn_ne, hlog_ne, hkl_ne, h12_ne, hent_ne]
 
-/-- **Lemma 4.4 (`\label{lemma:number-queries-max}`) and Theorem 2.4 (`\label{thm:max-upper}`,
-lines 263, 637, 690–692)**:
+/-- **Lemma 4.4 and Theorem 2.4 (lines 263, 637, 690–692)**:
 for any $p \in (0, 1/2)$ and vanishing error tolerance $\delta_n \to 0^+$ as $n \to \infty$,
 the total expected query bound `noisyMaxTotalExpectedQueriesBound n (δ n) p` of Algorithm 6
 (`\textsc{NoisyMax}`) satisfies

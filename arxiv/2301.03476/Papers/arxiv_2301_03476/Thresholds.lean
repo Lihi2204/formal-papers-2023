@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charles Pierre, Guy Vallet, "A mathematical
-   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v1),
+   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v2),
    https://arxiv.org/abs/2301.03476. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,10 +25,10 @@ Forward invariance of the minimal nitrogen and carbon quota thresholds
 $Q_N \ge Q_{\mathrm{min}}^N$ and $Q_C \ge Q_{\mathrm{min}}^C$ (biological relevance), exact
 sub-threshold quota integral formulas, diatom exponential decay under nutrient limitation, and
 asymptotic diatom extinction for Charles Pierre and Guy Vallet, *A mathematical model of marine
-mucilage, the case of the liga on the Basque coast* (`arXiv:2301.03476v1`, 2023-01-09), proved
+mucilage, the case of the liga on the Basque coast* (`arXiv:2301.03476v2`, 2023-01-09), proved
 under standard Lean axioms.
 
-## Source correspondence (`arXiv:2301.03476v1`, `hal_2023_01.tex`)
+## Source correspondence (`arXiv:2301.03476v2`, `hal_2023_01.tex`)
 
 - **Section 4, Theorem 1(3)** (`\label{theo:main-result}`, lines 740–742) and **Section 4.2,
   Lemma 5** (`\label{seuil}`, lines 1141–1157, proof lines 1175–1199): Stampacchia monotonicity of

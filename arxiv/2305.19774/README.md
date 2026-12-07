@@ -1,5 +1,7 @@
 # Ambiguity in Solving Imaging Inverse Problems with Deep Learning Based Operators
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Davide Evangelista, Elena Morotti, Elena Loli Piccolomini, and James Nagy**, *Ambiguity in solving imaging inverse problems with deep learning based operators* (`arXiv:2305.19774v1`).
 
 ## Source & Attribution

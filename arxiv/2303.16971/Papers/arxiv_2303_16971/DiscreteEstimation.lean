@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk Tasche, "Sparse joint shift in
-   multinomial classification", arXiv:2303.16971 (v1), https://arxiv.org/abs/2303.16971, DOI:
+   multinomial classification", arXiv:2303.16971 (v3), https://arxiv.org/abs/2303.16971, DOI:
    https://doi.org/10.3934/fods.2024012. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Estimating Sparse Joint Shift When All Features Are Discrete
 
 Formalizes Appendix C of Dirk Tasche, *Sparse joint shift in multinomial
-classification* (`arXiv:2303.16971v1`): countable measurable decompositions generating the coarse
+classification* (`arXiv:2303.16971v3`): countable measurable decompositions generating the coarse
 feature sub-`σ`-algebra `F` and its finite cell-wise refinement `H`,
 cell-wise and series representations of class posteriors `P[A_i | H]`, class-conditional densities
 `h_i` and `f_i`, marginal feature densities `h` and `h_Q`, their difference, the cell-wise
@@ -52,13 +52,13 @@ formula, and the crisp-classifier linear systems (`\label{eq:linearC}` and `\lab
 
 ## Source correspondence
 
-* `SparseJointShift.tex` (`arXiv:2303.16971v1`): Appendix C
+* `SparseJointShift.tex` (`arXiv:2303.16971v3`): Appendix C
   (`\label{se:instant}`, lines 1672–1803).
 
 ## Typographical and notation notes
 
 In the unnumbered display equations for `f_i` and `h_Q` (lines 1720–1721 and 1734 of
-`arXiv:2303.16971v1`), the indicator subscript is printed as `\mathbf{1}_{F_N}` with an unbound
+`arXiv:2303.16971v3`), the indicator subscript is printed as `\mathbf{1}_{F_N}` with an unbound
 capital `N` inside `\sum_{n \in \mathbb{N}}`; this is formalized with the bound summation index
 `F n`.
 -/

@@ -1,19 +1,21 @@
-# Universal Approximation of Dynamical System Control Families (`arXiv:2312.12903v1`)
+# Universal Approximation of Dynamical System Control Families (`arXiv:2312.12903v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A Minimal Control Family of Dynamical Systems for Universal Approximation*
 - **Author(s)**: Yifei Duan, Yongqiang Cai
 - **Copyright**: Copyright © 2023 Yifei Duan, Yongqiang Cai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.12903 (`arXiv:2312.12903v1`); arXiv eess.SY (2025)
+- **Source**: https://arxiv.org/abs/2312.12903 (`arXiv:2312.12903v2`); arXiv eess.SY (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized target**: All compiled definitions, propositions, lemmas, theorems, corollaries, and Remark 1 in `root.tex` (`arXiv:2312.12903v1`, 1,078 compiled lines; 23 core numbered/named statements plus Remark 1). Section 4.6 (`Universal interpolation property`) contains only prose discussion of future work and zero formal claims.
-- **Errata repaired and documented**: Two mathematical errata in `root.tex` (`arXiv:2312.12903v1`) are proved false via explicit counterexamples on canonical carriers and proved in repaired form; see [Formalization Notes](#formalization-notes).
+- **Formalized target**: All compiled definitions, propositions, lemmas, theorems, corollaries, and Remark 1 in `root.tex` (`arXiv:2312.12903v2`, 1,078 compiled lines; 23 core numbered/named statements plus Remark 1). Section 4.6 (`Universal interpolation property`) contains only prose discussion of future work and zero formal claims.
+- **Errata repaired and documented**: Two mathematical errata in `root.tex` (`arXiv:2312.12903v2`) are proved false via explicit counterexamples on canonical carriers and proved in repaired form; see [Formalization Notes](#formalization-notes).
 - **Namespace & Carriers**: Every declaration lives strictly inside `namespace Papers.arxiv_2312_12903`, built over `EuclideanSpace ℝ (Fin d)` (`Vec d`), `TauCeti.flowOfLipschitz`, `Diffeomorph`, `Diffeomorph.IsOrientationPreserving`, `Real.relu`, and the universal approximation theorems in `PaperLib.NumericalAnalysis.NeuralNetwork.NonPolynomialUniversal`.
 
 ## Module Map
@@ -68,11 +70,11 @@
 
 ## Formalization Notes
 
-This note records mathematical errata identified while formalizing Yifei Duan and Yongqiang Cai, *A Minimal Control Family of Dynamical Systems for Universal Approximation* (`arXiv:2312.12903v1`, compiled source `root.tex`).
+This note records mathematical errata identified while formalizing Yifei Duan and Yongqiang Cai, *A Minimal Control Family of Dynamical Systems for Universal Approximation* (`arXiv:2312.12903v2`, compiled source `root.tex`).
 
 ### 1. Index Typo in Lemma 3 (`root.tex:461`)
 
-* **Compiled claim (`arXiv:2312.12903v1`, `root.tex:459–462`, Lemma 3)**:
+* **Compiled claim (`arXiv:2312.12903v2`, `root.tex:459–462`, Lemma 3)**:
   Lemma 3 states that for $d \ge 2$, $\alpha > 0$, and $\max(1, \alpha)|a w_d| < 1$, for every compact domain $\mathcal{K} \subset \mathbb{R}^d$ there exists $\Phi \in \mathcal{H}(\mathcal{F}_1)$ agreeing with $T^{(j)}$ on $\mathcal{K}$, where $T^{(j)}$ updates the $j$-th coordinate via $y^{(j)} = x^{(j)} + a \sigma_\alpha(w \cdot x + \beta)$ (`root.tex:454`). In addition, line 538 writes $\vec{\boldsymbol{\gamma}} = ((1 + \alpha a w_d a)/(1 + a w_d), 1, \dots, 1)$ with a duplicated factor $a$.
 * **Mathematical obstruction**:
   The assumption $\max(1, \alpha)|a w_d| < 1$ constrains the last coordinate weight $w_d$ rather than the modified coordinate weight $w_j$. When $j \neq d$, $T^{(j)}$ need not even be injective: taking $d = 2$, $j = 0$ (first coordinate in $0$-based indexing), $w = e_0$, $a = -1$, $\beta = 0$, and $\alpha = 1$, we have $\max(1, \alpha)|a w_1| = 0 < 1$, yet $T^{(0)}(e_0) = (1 - 1, 0) = (0, 0) = T^{(0)}(0)$. Since every map in $\mathcal{H}(\mathcal{F}_1)$ is a finite composition of global Lipschitz ODE flows and therefore injective, no $\Phi \in \mathcal{H}(\mathcal{F}_1)$ can match $T^{(0)}$ on the closed unit ball around $0$.
@@ -83,7 +85,7 @@ This note records mathematical errata identified while formalizing Yifei Duan an
 
 ### 2. Omitted $\pm$ Signs in Corollary 2 (`root.tex:900–909`)
 
-* **Compiled claim (`arXiv:2312.12903v1`, `root.tex:900–909`, Corollary 2)**:
+* **Compiled claim (`arXiv:2312.12903v2`, `root.tex:900–909`, Corollary 2)**:
   Eq. (17) defines the finite generator family
   $$\mathcal{F}^*_0 = \{ x \mapsto E_{ij} x \text{ or } x \mapsto e_i \mid i, j = 1, \dots, d \}$$
   without $\pm$ signs, and defines $\mathcal{F}^*_1 := \mathcal{F}^*_0 \cup \{\mathrm{ReLU}\}$ and $\mathcal{F}^*_2 := \mathcal{F}^*_0 \cup \{\pm \mathrm{ReLU}\}$. Corollary 2 states that $\mathcal{H}(\mathcal{F}^*_2)$ has the $C$-UAP for $\mathrm{Diff}_0(\mathbb{R}^d)$ and $\mathcal{H}(\mathcal{F}^*_1)$ has the $C$-UAP for $\mathrm{Diff}_0(\mathbb{R}^d)$ if and only if $d \ge 2$.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gioni Mexi, Somayeh Shamsi, Mathieu
    Besançon, Pierre Le Bodic, "Probabilistic Lookahead Strong Branching via a Stochastic
-   Abstract Branching Model", arXiv:2312.07041 (v1), https://arxiv.org/abs/2312.07041v1. Original
+   Abstract Branching Model", arXiv:2312.07041 (v4), https://arxiv.org/abs/2312.07041v4. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2312_07041.PandoraMVB
 # Minimum Known Depth and Proposition 1 (Nodes Used)
 
 This module formalizes the first part of Section 4.2 of Mexi, Shamsi,
-Besançon, and Le Bodic (`arXiv:2312.07041v1`) on top of `Papers.arxiv_2312_07041.Assumptions`
+Besançon, and Le Bodic (`arXiv:2312.07041v4`) on top of `Papers.arxiv_2312_07041.Assumptions`
 and `Papers.arxiv_2312_07041.PandoraMVB` under standard Lean axioms:
 
 - **Minimum known depth**: `minKnownSymDepth` (`ℕ∞`) and `minKnownDepthNat` (`ℕ`), set
@@ -49,7 +49,7 @@ and `Papers.arxiv_2312_07041.PandoraMVB` under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2312.07041v1` (`dynamiclookahead.tex`),
+Corresponds to `arXiv:2312.07041v4` (`dynamiclookahead.tex`),
 Section 4.2:
 - Minimum known depth `d^*_i` and gain-depth equivalence: `minKnownSymDepth`, `minKnownDepthNat`,
   `minKnownDepthNat_eq_svbDepthNat_of_forall_geomMeanGain_le`.

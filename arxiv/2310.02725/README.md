@@ -1,5 +1,7 @@
 # Insights into Oscillator Network Dynamics Using a Phase-Isostable Framework
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical results of Rachel Nicks, Robert Allen, and Stephen Coombes,
 *Insights into oscillator network dynamics using a phase-isostable framework*
 (`arXiv:2310.02725v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Wang, Guoce Xin, Yingrui Zhang,
-   "Inverting the General Order Sweep Map", arXiv:2307.15357v1, https://arxiv.org/abs/2307.15357v1.
+   "Inverting the General Order Sweep Map", arXiv:2307.15357v2, https://arxiv.org/abs/2307.15357v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Vertical Shift Algorithm ($\mathrm{VIB}$) for Path Diagrams
 
 Formalization of Section 3 of Ying Wang, Guoce Xin, and Yingrui Zhang,
-*"Inverting the General Order Sweep Map"* (`arXiv:2307.15357v1`), proving correctness and
+*"Inverting the General Order Sweep Map"* (`arXiv:2307.15357v2`), proving correctness and
 termination of Algorithm $\mathrm{VIB}$ under standard Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ termination of Algorithm $\mathrm{VIB}$ under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2307.15357v1` (`1_OrderSweepGeneral.tex`, Section 3, lines 463--583; Figure 7
+- `arXiv:2307.15357v2` (`1_OrderSweepGeneral.tex`, Section 3, lines 463--583; Figure 7
   `EmptyRow.pdf`).
 -/
 

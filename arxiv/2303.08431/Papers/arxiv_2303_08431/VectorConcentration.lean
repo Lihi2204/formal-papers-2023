@@ -26,7 +26,7 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 # Vector Bernstein and Popoviciu Concentration Bounds
 
 This module proves the high-probability vector Bernstein and Popoviciu concentration bounds
-(`e₂` and `e₄`) used in Section 6.7 of `arXiv:2303.08431v1`.
+(`e₂` and `e₄`) used in Section 6.7 of `arXiv:2303.08431v5`.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ This module proves the high-probability vector Bernstein and Popoviciu concentra
 ## Source correspondence
 
 * `arxiv.tex`, Section 6.7 (`\label{eq:e_2}`,
-  `arxiv.tex:1282--1304`), `arXiv:2303.08431v1`.
+  `arxiv.tex:1282--1304`), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

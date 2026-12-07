@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Shakov, "Infinite Primes From Integer
-   Partitions", arXiv:2311.03322 (v1), https://arxiv.org/abs/2311.03322. Original paper
+   Partitions", arXiv:2311.03322 (v3), https://arxiv.org/abs/2311.03322. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Data.Nat.Prime.Nth
 # Bijection Between Positive Integers and Ferrers Diagrams
 
 This module completes Section 1 and Section 2 of Anton Shakov's *Infinite Primes From Integer
-Partitions* (`arXiv:2311.03322v1`), constructing the 1-indexed prime enumeration `nthPrime` and
+Partitions* (`arXiv:2311.03322v3`), constructing the 1-indexed prime enumeration `nthPrime` and
 the full bijection $\mathcal{F} : \mathbf{N} \simeq \mathrm{YoungDiagram}$ (`ferrersEquiv`) using
 `Papers.arxiv_2311_03322.infinite_primes` (proved non-circularly in
 `Papers.arxiv_2311_03322.PartitionBound`), together with prime-power formulas and explicit

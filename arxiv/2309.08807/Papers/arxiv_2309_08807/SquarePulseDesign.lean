@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Andre Luiz P. de Lima, Andrew K. Harter,
 Michael J. Martin, and Anatoly Zlotnik, "Optimal Ensemble Control of Matter-Wave Splitting in
-Bose-Einstein Condensates", arXiv:2309.08807 (v1), https://arxiv.org/abs/2309.08807.
+Bose-Einstein Condensates", arXiv:2309.08807 (v2), https://arxiv.org/abs/2309.08807.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -35,7 +35,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 This module formalizes Section III of Andre Luiz P. de Lima, Andrew K.
 Harter, Michael J. Martin, and Anatoly Zlotnik, *"Optimal Ensemble Control of Matter-Wave Splitting
-in Bose-Einstein Condensates"*, `arXiv:2309.08807v1`, under standard Lean axioms.
+in Bose-Einstein Condensates"*, `arXiv:2309.08807v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ in Bose-Einstein Condensates"*, `arXiv:2309.08807v1`, under standard Lean axioms
 
 ## Source correspondence
 
-Corresponds to Section III of `arXiv:2309.08807v1`:
+Corresponds to Section III of `arXiv:2309.08807v2`:
 - Single-system double square-pulse design (`\label{sec:singlesq}`, `\eqref{eq:time_evolution}`,
   `\eqref{eq:Square_Design_one}`): `SquarePulseParams`, `squarePulseEnvelope`, `becPropagator`,
   `squarePulseEvolution`, `squarePulseTrajectory`, `nominalSquarePulseCost`.

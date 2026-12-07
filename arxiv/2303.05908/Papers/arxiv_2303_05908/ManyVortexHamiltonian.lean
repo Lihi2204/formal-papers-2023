@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ thin energy-shell approximate eigenvectors, free unitary propagator
 $e^{-i\tau \hat{H}_0 / \hbar}$ with exact $N$-vortex sector conservation, initial single-vortex
 pure state $|\boldsymbol{1}_f\rangle$, and strictly positive initial energy and Heisenberg time
 uncertainties from Sections 3–5 of S. V. Talalov, *The turbulence development at its initial
-stage: a scenario based on the idea of vortices decay* (`arXiv:2303.05908v1`,
+stage: a scenario based on the idea of vortices decay* (`arXiv:2303.05908v3`,
 https://arxiv.org/abs/2303.05908), verified under standard Lean axioms.
 
 ## Main declarations
@@ -63,7 +63,7 @@ https://arxiv.org/abs/2303.05908), verified under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v1`),
+Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v3`),
 Section 3, Section 4, and
 Section 5 (initial energy spread $\delta\mathcal{E}_f$ and Heisenberg time scale $\delta t$).
 

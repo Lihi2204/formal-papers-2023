@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fangshuo Liao, Junhyung Lyle Kim, Cruz
    Barnum, Anastasios Kyrillidis, "On the Error-Propagation of Inexact Hotelling's Deflation for
-   Principal Component Analysis", arXiv:2310.04283 (v1), https://arxiv.org/abs/2310.04283.
+   Principal Component Analysis", arXiv:2310.04283 (v2), https://arxiv.org/abs/2310.04283.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Error Propagation When Using Power Iteration in Hotelling's Deflation
 
 This module formalizes the power-iteration deflation procedure and its constant-base error
-propagation analysis (Section 4 and Appendices B.2–B.3 of `arXiv:2310.04283v1`) under standard
+propagation analysis (Section 4 and Appendices B.2–B.3 of `arXiv:2310.04283v2`) under standard
 Lean axioms.
 
 ## Main declarations
@@ -58,12 +58,12 @@ Lean axioms.
 
 ## Formalization Notes
 
-* In Lemma 4.8 (`arXiv:2310.04283v1`), the display and proof drop the square on
+* In Lemma 4.8 (`arXiv:2310.04283v2`), the display and proof drop the square on
   `λ_k*` when passing from Lemma 4.7 (`2.4 / λ_k*^2`) to `4.8 / λ_k*`,
   causing the literal `4.8 / λ_k*` bound to fail for `λ_k* < 1`
   (`counterexample_pw_top_eig_diff_missing_sq`), whereas the corrected bound holds with
   `(24 / 5) / λ_k*^2` (`pw_top_eig_diff_corrected`) and `λ_k*` cancels in Theorem 4.1.
-* In Lemma 4.8 (`arXiv:2310.04283v1`), propagating the omitted `σ_j*`
+* In Lemma 4.8 (`arXiv:2310.04283v2`), propagating the omitted `σ_j*`
   numerator correction from Lemma 4.4 changes the per-step growth factor in
   the proof from `𝒢_k = 1 + c₀ λ_k* λ_{k+1}* / 𝒯_k` to `1 + c₀ λ_k* / 𝒯_k`.
 -/

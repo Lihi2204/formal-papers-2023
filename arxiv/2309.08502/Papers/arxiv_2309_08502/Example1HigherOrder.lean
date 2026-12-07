@@ -29,7 +29,7 @@ import Papers.arxiv_2309_08502.MainTheorems
 
 This module complements `Papers.arxiv_2309_08502.Examples` with direct irreducibility theorems
 for Section 3, Example 1 (`JSSK2023v4.tex`, lines 288–300) of Jitender Singh and Sanjeev Kumar,
-*Irreducibility via location of zeros* (`arXiv:2309.08502v1`), bypassing the paper's higher-order
+*Irreducibility via location of zeros* (`arXiv:2309.08502v2`), bypassing the paper's higher-order
 derivation of Theorem 1 for `ℓ ≥ 2`.
 
 ## Main declarations
@@ -595,7 +595,7 @@ private lemma example1Poly_contra_of_val_gt {p ℓ m k d A E : ℕ} {ε : ℤ} (
       omega
 
 /-- Unconditional irreducibility of `example1Poly p ℓ m k d ε` in `ℤ[X]` for all `ℓ ≥ 1` under
-the parameter assumptions of Section 3, Example 1 (`arXiv:2309.08502v1`, lines 288–300): prime
+the parameter assumptions of Section 3, Example 1 (`arXiv:2309.08502v2`, lines 288–300): prime
 `p ≥ 1 + d`, `m > ℓ`, `k ≥ m + ℓ`, `d ≥ 1`, `p.Coprime ℓ`, and `ε ∈ {1, -1}`. -/
 theorem irreducible_example1Poly {p ℓ m k d : ℕ} {ε : ℤ} (hp : p.Prime)
     (hℓ1 : 1 ≤ ℓ) (hm : ℓ < m) (hk : m + ℓ ≤ k) (hd1 : 1 ≤ d) (hpd : 1 + d ≤ p)
@@ -822,7 +822,7 @@ theorem irreducible_example1Poly {p ℓ m k d : ℕ} {ε : ℤ} (hp : p.Prime)
       hgt_h₂ hndvd_hr₁₂.2 h₂_eq h₁_eq hE1
 
 /-- Unconditional irreducibility of `example1Poly p ℓ m k d ε` in `ℤ[X]` for all `1 ≤ ℓ ≤ 5`
-under the exact parameter assumptions of Section 3, Example 1 (`arXiv:2309.08502v1`, lines
+under the exact parameter assumptions of Section 3, Example 1 (`arXiv:2309.08502v2`, lines
 288–300): prime `p ≥ 1 + d`, `m > ℓ`, `k ≥ m + ℓ`, `d ≥ 1`, `p.Coprime ℓ`, `k.Coprime ℓ`, and
 `ε ∈ {1, -1}`. -/
 theorem irreducible_example1Poly_of_ell_le_five {p ℓ m k d : ℕ} {ε : ℤ} (hp : p.Prime)

@@ -1,7 +1,9 @@
 # Kronecker Product of Tensors and Hypergraphs: Structure and Dynamics
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Kronecker Product of Tensors and Hypergraphs: Structure and Dynamics*
-(`arXiv:2305.03875v2`), verified under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2305.03875v4`), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero external megatheorems and zero conditional conjecture or preprint
 hypotheses.
 
@@ -10,7 +12,7 @@ hypotheses.
 The notes below record mathematical statement discrepancies and precision notes identified while
 formalizing Joshua Pickard, Can Chen, Cooper Stansbury, Amit Surana, Anthony M. Bloch, and Indika
 Rajapakse, *Kronecker Product of Tensors and Hypergraphs: Structure and Dynamics*,
-`arXiv:2305.03875v2` (`main.tex`, DOI:
+`arXiv:2305.03875v4` (`main.tex`, DOI:
 `https://doi.org/10.1137/23m1592547`). Each item cites the compiled source location, links a
 verified Lean 4 counterexample on canonical carriers satisfying the paper's standing assumptions,
 and identifies the amended theorem proved under standard Lean axioms.
@@ -215,7 +217,7 @@ and identifies the amended theorem proved under standard Lean axioms.
 - **Title**: *Kronecker Product of Tensors and Hypergraphs: Structure and Dynamics*
 - **Author(s)**: Joshua Pickard, Can Chen, Cooper Stansbury, Amit Surana, Anthony M. Bloch, Indika Rajapakse
 - **Copyright**: Copyright © 2024 Joshua Pickard, Can Chen, Cooper Stansbury, Amit Surana, Anthony M. Bloch, Indika Rajapakse (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.03875 (`arXiv:2305.03875v2`); DOI: https://doi.org/10.1137/23m1592547; *SIAM Journal on Matrix Analysis and Applications* (2024)
+- **Source**: https://arxiv.org/abs/2305.03875 (`arXiv:2305.03875v4`); DOI: https://doi.org/10.1137/23m1592547; *SIAM Journal on Matrix Analysis and Applications* (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -232,7 +234,7 @@ and identifies the amended theorem proved under standard Lean axioms.
   empirical MATLAB runtime comparisons for random 3rd-order tensors; the underlying algebraic
   factorizations they invoke (Properties 2.11, 2.15, and 2.18) are proved in Section 2, while
   hardware timing measurements are outside theorem scope.
-- **Statement discrepancies**: Four statement discrepancies in `arXiv:2305.03875v2` (two-level
+- **Statement discrepancies**: Four statement discrepancies in `arXiv:2305.03875v4` (two-level
   block-Hankel/Toeplitz preservation in Property 2.9, a transposed index inequality in the proof
   prose of Property 2.17, the $(k-1)!$ normalization factor between combinatorial and tensor
   Kronecker hypergraphs for $k \ge 3$, and unweighted $k \ge 3$ `odeco` / zero-mode / nonzero

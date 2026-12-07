@@ -1,7 +1,9 @@
-# Sampling Depth Trade-Off in Function Estimation Under a Two-Level Design (`arXiv:2310.02968v1`)
+# Sampling Depth Trade-Off in Function Estimation Under a Two-Level Design (`arXiv:2310.02968v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Akira Horiguchi, Li Ma, and Botond T. Szabó,
-*Sampling depth trade-off in function estimation under a two-level design* (`arXiv:2310.02968v1`).
+*Sampling depth trade-off in function estimation under a two-level design* (`arXiv:2310.02968v3`).
 
 All definitions, propositions, lemmas, theorems, corollaries, and formalization-note counterexamples
 and repairs from Sections 2 and S.1–S.13 are formalized inside `namespace Papers.arxiv_2310_02968`
@@ -15,7 +17,7 @@ pinch-force / orthosis illustrations and contain no additional mathematical theo
 
 - **Title:** *Sampling depth trade-off in function estimation under a two-level design*
 - **Authors:** Akira Horiguchi, Li Ma, Botond T. Szabó
-- **Source:** https://arxiv.org/abs/2310.02968 (`arXiv:2310.02968v1`)
+- **Source:** https://arxiv.org/abs/2310.02968 (`arXiv:2310.02968v3`)
 - **Copyright:** Original paper copyright © 2023 the author(s).
 - **License:** Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/ (full legal code:
@@ -103,7 +105,7 @@ Reusable paper-independent foundations added in `PaperLib/`:
 
 ## Source-to-Lean Theorem Map
 
-| Paper item | Source location (`arXiv:2310.02968v1`) | Lean declaration (`Papers.arxiv_2310_02968.*`) |
+| Paper item | Source location (`arXiv:2310.02968v3`) | Lean declaration (`Papers.arxiv_2310_02968.*`) |
 | --- | --- | --- |
 | Models `(1)`–`(3)` | `bodytext.tex:49-85` | `TwoLevelBayesSetup`, `TwoLevelFreqSetup`, `exists_canonical_twoLevelBayesSetup`, `exists_canonical_twoLevelFreqSetup` |
 | Theorem 1 (`thm:lbbayesriskg`) | `bodytext.tex:105-114`, `proofs_v5.tex:243-328` | `iInf_bayesRisk_popFunc_eq`, `bayesRisk_popFunc_rate`, `iInf_bayesRisk_popFunc_rate` |
@@ -126,7 +128,7 @@ Reusable paper-independent foundations added in `PaperLib/`:
 ## Formalization Notes
 
 1. **Sobolev-ellipsoid complement bound display `(S.24)` (`eq: UB:complement` in
-   `mainarxiv.tex`, `proofs_v5.tex:366-369`, `arXiv:2310.02968v1`):**
+   `mainarxiv.tex`, `proofs_v5.tex:366-369`, `arXiv:2310.02968v3`):**
    In Section S.3 (proof of Theorem 6, and by reference Theorem 2, `proofs_v5.tex:397-402`),
    display `(S.24)` (`eq: UB:complement`) bounds the complement probability
    $\pi_\Lambda(g \notin \mathcal{S}(\alpha, 2^{r/2} R_n))$ of the infinite-mode Gaussian process
@@ -145,7 +147,7 @@ Reusable paper-independent foundations added in `PaperLib/`:
    (`Papers.arxiv_2310_02968.karhunenLoevePartial_notMem_sobolevEllipsoid_le_of_polyDecay`).
 
 2. **Misprinted exponent denominator in Supplementary Theorem S.12 (`proofs_v5.tex:846`,
-   `arXiv:2310.02968v1`):**
+   `arXiv:2310.02968v3`):**
    The statement of Theorem S.12 (compiled as `Theorem S.12` in `mainarxiv.tex` since the theorem
    counter is not reset after Theorem 8; `proofs_v5.tex:840-848`) prints the misspecified
    thresholding rate for $g^*$ as $m^{-1} + (nm)^{-2(\beta \wedge \alpha)/(1+2\alpha)}$
@@ -157,7 +159,7 @@ Reusable paper-independent foundations added in `PaperLib/`:
    rate holds with denominator $1 + 2\beta$ (`Papers.arxiv_2310_02968.misspecified_threshEstG_rate`).
 
 3. **Sharp regularity lower bound $\ge 1/2$ in adaptive Theorems 4 and 8 (`bodytext.tex:183-190`,
-   `bodytext.tex:288-295`, `arXiv:2310.02968v1`):**
+   `bodytext.tex:288-295`, `arXiv:2310.02968v3`):**
    Theorems 4 and 8 are stated for all $\alpha > 0$ (and $\tilde\alpha > 0$), while the data-driven
    Lepskii thresholds in display `(5)` (`eq:thresholdadaptg`, `bodytext.tex:176-178`) and
    display `(7)` (`eq:thresholdadaptf`, `bodytext.tex:277-282`) are capped by the search grids

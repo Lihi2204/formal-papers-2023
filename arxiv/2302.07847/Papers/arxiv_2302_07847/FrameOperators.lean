@@ -16,6 +16,7 @@ See README.md. -/
 
 public import Papers.arxiv_2302_07847.Defs
 public import PaperLib.Analysis.HilbertCStarModule.L2
+import PaperLib.Analysis.HilbertCStarModule.Surjectivity
 
 /-!
 # Controlled Analysis, Synthesis, and Frame Operators (`arXiv:2302.07847`)
@@ -51,7 +52,7 @@ $T_{(C,C')} T_{(C,C')}^* x = \sum_{i \in I} C' T_i^* T_i C x$; the sum is
 $T_{(C,C')}^* T_{(C,C')} x$ (`controlledAnalysisOp.symm.comp controlledAnalysisOp`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder CStarAlgebra InnerProductSpace
 open Filter Topology
@@ -153,8 +154,8 @@ lemma cfcSqrt_bessel_data (C C' : AdjointableEnd A H) (T : I → AdjointableEnd 
 /-- The analysis operator `T_{(C,C')} : AdjointableMap A H (L2 I A H)` of a `(C, C')`-controlled
 Bessel `*`-operator sequence satisfying `C * C' = C' * C` and `C, C'` commuting with
 `(T i).symm * T i`. -/
-noncomputable def controlledAnalysisOp (C C' : AdjointableEnd A H) (T : I → AdjointableEnd A H)
-    (hB : IsControlledStarBessel C C' T) (hCC' : C * C' = C' * C)
+@[expose] noncomputable def controlledAnalysisOp (C C' : AdjointableEnd A H)
+    (T : I → AdjointableEnd A H) (hB : IsControlledStarBessel C C' T) (hCC' : C * C' = C' * C)
     (hcommT : ∀ i : I, C * ((T i).symm * T i) = ((T i).symm * T i) * C)
     (hcommT' : ∀ i : I, C' * ((T i).symm * T i) = ((T i).symm * T i) * C') :
     AdjointableMap A H (L2 I A H) :=
@@ -174,8 +175,8 @@ lemma controlledAnalysisOp_apply (C C' : AdjointableEnd A H) (T : I → Adjointa
 
 /-- The synthesis operator `T^*_{(C,C')} : AdjointableMap A (L2 I A H) H`, the adjoint of
 `controlledAnalysisOp`. -/
-noncomputable def controlledSynthesisOp (C C' : AdjointableEnd A H) (T : I → AdjointableEnd A H)
-    (hB : IsControlledStarBessel C C' T) (hCC' : C * C' = C' * C)
+@[expose] noncomputable def controlledSynthesisOp (C C' : AdjointableEnd A H)
+    (T : I → AdjointableEnd A H) (hB : IsControlledStarBessel C C' T) (hCC' : C * C' = C' * C)
     (hcommT : ∀ i : I, C * ((T i).symm * T i) = ((T i).symm * T i) * C)
     (hcommT' : ∀ i : I, C' * ((T i).symm * T i) = ((T i).symm * T i) * C') :
     AdjointableMap A (L2 I A H) H :=
@@ -205,8 +206,8 @@ theorem hasSum_controlledSynthesisOp (C C' : AdjointableEnd A H) (T : I → Adjo
     (cfcSqrt_bessel_data C C' T hB.choose hB.choose_spec hCC' hcommT hcommT').2.2.2 y
 
 /-- The controlled frame operator `S_{(C,C')} := T^*_{(C,C')} ∘ T_{(C,C')} : AdjointableEnd A H`. -/
-noncomputable def controlledFrameOp (C C' : AdjointableEnd A H) (T : I → AdjointableEnd A H)
-    (hB : IsControlledStarBessel C C' T) (hCC' : C * C' = C' * C)
+@[expose] noncomputable def controlledFrameOp (C C' : AdjointableEnd A H)
+    (T : I → AdjointableEnd A H) (hB : IsControlledStarBessel C C' T) (hCC' : C * C' = C' * C)
     (hcommT : ∀ i : I, C * ((T i).symm * T i) = ((T i).symm * T i) * C)
     (hcommT' : ∀ i : I, C' * ((T i).symm * T i) = ((T i).symm * T i) * C') :
     AdjointableEnd A H :=

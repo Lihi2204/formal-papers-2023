@@ -545,7 +545,7 @@ def bilinearCone (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   {X | ∃ x y : Fin n → ℝ, X = symOuter x y}
 theorem bilinearCone_def (n : ℕ) :
     bilinearCone n = {X | ∃ x y : Fin n → ℝ, X = symOuter x y} := by rfl
-@[simp, grind =] theorem mem_bilinearCone_iff {X : Matrix (Fin n) (Fin n) ℝ} :
+@[grind =] theorem mem_bilinearCone_iff {X : Matrix (Fin n) (Fin n) ℝ} :
     X ∈ bilinearCone n ↔ ∃ x y : Fin n → ℝ, X = symOuter x y := Iff.rfl
 
 /-- The tangent space `T_{x₀} = \{y x₀ᵀ + x₀ yᵀ : y ∈ ℝⁿ\}` at `x₀ ∈ ℝⁿ`. -/
@@ -553,7 +553,7 @@ def tangentSpace (x₀ : Fin n → ℝ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   {X | ∃ y : Fin n → ℝ, X = symOuter y x₀}
 theorem tangentSpace_def (x₀ : Fin n → ℝ) :
     tangentSpace x₀ = {X | ∃ y : Fin n → ℝ, X = symOuter y x₀} := by rfl
-@[simp, grind =] theorem mem_tangentSpace_iff {x₀ : Fin n → ℝ} {X : Matrix (Fin n) (Fin n) ℝ} :
+@[grind =] theorem mem_tangentSpace_iff {x₀ : Fin n → ℝ} {X : Matrix (Fin n) (Fin n) ℝ} :
     X ∈ tangentSpace x₀ ↔ ∃ y : Fin n → ℝ, X = symOuter y x₀ := Iff.rfl
 theorem tangentSpace_subset_bilinearCone (x₀ : Fin n → ℝ) : tangentSpace x₀ ⊆ bilinearCone n := by
   rintro X ⟨y, rfl⟩; exact ⟨y, x₀, rfl⟩
@@ -566,7 +566,7 @@ def tangentSubmodule (x₀ : Fin n → ℝ) : Submodule ℝ (Matrix (Fin n) (Fin
   smul_mem' := by rintro c _ ⟨y, rfl⟩; exact ⟨c • y, (symOuter_smul_left c y x₀).symm⟩
 @[simp, grind =] theorem coe_tangentSubmodule (x₀ : Fin n → ℝ) :
     (tangentSubmodule x₀ : Set (Matrix (Fin n) (Fin n) ℝ)) = tangentSpace x₀ := by rfl
-@[simp, grind =] theorem mem_tangentSubmodule_iff {x₀ : Fin n → ℝ} {X : Matrix (Fin n) (Fin n) ℝ} :
+@[grind =] theorem mem_tangentSubmodule_iff {x₀ : Fin n → ℝ} {X : Matrix (Fin n) (Fin n) ℝ} :
     X ∈ tangentSubmodule x₀ ↔ X ∈ tangentSpace x₀ := Iff.rfl
 
 /-- Orthogonal projection `X_T = (x₀ x₀ᵀ) X + X (x₀ x₀ᵀ) - (x₀ᵀ X x₀) (x₀ x₀ᵀ)` onto `T_{x₀}`. -/
@@ -829,7 +829,7 @@ theorem traceNorm_rankOneLift_sub_traceNorm_le {X : Matrix (Fin n) (Fin n) ℝ}
     rw [projTangent_one hx₀, frobeniusNorm_rankOneLift_eq_dotProduct, hx₀]
   rw [hnorm1, one_mul] at hcs; linarith [(neg_le_abs _).trans hcs]
 
-/-- **Pinching operator norm inequalities** (Eq. (12)):
+/-- **Pinching operator norm inequalities** (Eq. (22)):
 for unit `x₀` (`x₀ ⬝ᵥ x₀ = 1`), `‖X_T‖ ≤ 2 ‖X‖` and `‖X_{T^\perp}‖ ≤ ‖X‖`. -/
 theorem spectralNorm_projTangent_le {x₀ : Fin n → ℝ} (hx₀ : dotProduct x₀ x₀ = 1)
     (X : Matrix (Fin n) (Fin n) ℝ) :
@@ -1042,7 +1042,7 @@ theorem isRobustPhaseLiftMinimizer_def (a : Fin m → Fin n → ℝ) (b : Fin m 
     IsRobustPhaseLiftMinimizer a b X_hat ↔ X_hat.PosSemidef ∧
       ∀ X : Matrix (Fin n) (Fin n) ℝ, X.PosSemidef →
         vecL1 (measureOp a X_hat - b) ≤ vecL1 (measureOp a X - b) := Iff.rfl
-@[simp, grind =] theorem isRobustPhaseLiftMinimizer_iff {a : Fin m → Fin n → ℝ}
+@[grind =] theorem isRobustPhaseLiftMinimizer_iff {a : Fin m → Fin n → ℝ}
     {b : Fin m → ℝ} {X_hat : Matrix (Fin n) (Fin n) ℝ} :
     IsRobustPhaseLiftMinimizer a b X_hat ↔ X_hat.PosSemidef ∧
       ∀ X : Matrix (Fin n) (Fin n) ℝ, X.PosSemidef →
@@ -1056,7 +1056,7 @@ theorem isRobustPhaseLiftSuboptimal_def (a : Fin m → Fin n → ℝ) (b : Fin m
     (x₀ : Fin n → ℝ) (X_hat : Matrix (Fin n) (Fin n) ℝ) :
     IsRobustPhaseLiftSuboptimal a b x₀ X_hat ↔ X_hat.PosSemidef ∧
       vecL1 (measureOp a X_hat - b) ≤ vecL1 (measureOp a (rankOneLift x₀) - b) := Iff.rfl
-@[simp, grind =] theorem isRobustPhaseLiftSuboptimal_iff {a : Fin m → Fin n → ℝ}
+@[grind =] theorem isRobustPhaseLiftSuboptimal_iff {a : Fin m → Fin n → ℝ}
     {b : Fin m → ℝ} {x₀ : Fin n → ℝ} {X_hat : Matrix (Fin n) (Fin n) ℝ} :
     IsRobustPhaseLiftSuboptimal a b x₀ X_hat ↔ X_hat.PosSemidef ∧
       vecL1 (measureOp a X_hat - b) ≤ vecL1 (measureOp a (rankOneLift x₀) - b) := Iff.rfl
@@ -1079,7 +1079,7 @@ theorem hasL1L2RIP_def (a : Fin m → Fin n → ℝ) (k : ℕ) (c₁ c₂ : ℝ)
     HasL1L2RIP a k c₁ c₂ ↔ ∀ X : Matrix (Fin n) (Fin n) ℝ, X.IsSymm → X.rank ≤ k →
       c₁ * frobeniusNorm X ≤ (1 / (m : ℝ)) * measureL1 a X ∧
         (1 / (m : ℝ)) * measureL1 a X ≤ c₂ * frobeniusNorm X := Iff.rfl
-@[simp, grind =] theorem hasL1L2RIP_iff {a : Fin m → Fin n → ℝ} {k : ℕ} {c₁ c₂ : ℝ} :
+@[grind =] theorem hasL1L2RIP_iff {a : Fin m → Fin n → ℝ} {k : ℕ} {c₁ c₂ : ℝ} :
     HasL1L2RIP a k c₁ c₂ ↔ ∀ X : Matrix (Fin n) (Fin n) ℝ, X.IsSymm → X.rank ≤ k →
       c₁ * frobeniusNorm X ≤ (1 / (m : ℝ)) * measureL1 a X ∧
         (1 / (m : ℝ)) * measureL1 a X ≤ c₂ * frobeniusNorm X := Iff.rfl
@@ -1092,7 +1092,7 @@ def HasUpperNuclearRIP (a : Fin m → Fin n → ℝ) (C₀ : ℝ) : Prop :=
 theorem hasUpperNuclearRIP_def (a : Fin m → Fin n → ℝ) (C₀ : ℝ) :
     HasUpperNuclearRIP a C₀ ↔ ∀ X : Matrix (Fin n) (Fin n) ℝ, X.IsSymm →
       (1 / (m : ℝ)) * measureL1 a X ≤ C₀ * Matrix.traceNorm X := Iff.rfl
-@[simp, grind =] theorem hasUpperNuclearRIP_iff {a : Fin m → Fin n → ℝ} {C₀ : ℝ} :
+@[grind =] theorem hasUpperNuclearRIP_iff {a : Fin m → Fin n → ℝ} {C₀ : ℝ} :
     HasUpperNuclearRIP a C₀ ↔ ∀ X : Matrix (Fin n) (Fin n) ℝ, X.IsSymm →
       (1 / (m : ℝ)) * measureL1 a X ≤ C₀ * Matrix.traceNorm X := Iff.rfl
 
@@ -1104,7 +1104,7 @@ def HasPSDUpperNuclearRIP (a : Fin m → Fin n → ℝ) (C₀ : ℝ) : Prop :=
 theorem hasPSDUpperNuclearRIP_def (a : Fin m → Fin n → ℝ) (C₀ : ℝ) :
     HasPSDUpperNuclearRIP a C₀ ↔ ∀ X : Matrix (Fin n) (Fin n) ℝ, X.PosSemidef →
       (1 / (m : ℝ)) * measureL1 a X ≤ C₀ * Matrix.traceNorm X := Iff.rfl
-@[simp, grind =] theorem hasPSDUpperNuclearRIP_iff {a : Fin m → Fin n → ℝ} {C₀ : ℝ} :
+@[grind =] theorem hasPSDUpperNuclearRIP_iff {a : Fin m → Fin n → ℝ} {C₀ : ℝ} :
     HasPSDUpperNuclearRIP a C₀ ↔ ∀ X : Matrix (Fin n) (Fin n) ℝ, X.PosSemidef →
       (1 / (m : ℝ)) * measureL1 a X ≤ C₀ * Matrix.traceNorm X := Iff.rfl
 theorem HasUpperNuclearRIP.hasPSDUpperNuclearRIP {a : Fin m → Fin n → ℝ} {C₀ : ℝ}
@@ -1121,7 +1121,7 @@ theorem hasROBCOn_def (a : Fin m → Fin n → ℝ) (U : Set (Matrix (Fin n) (Fi
     HasROBCOn a U s c ↔ ∀ X ∈ U, ∀ S : Finset (Fin m), (S.card : ℝ) ≤ s * (m : ℝ) →
       c * frobeniusNorm X ≤
         (1 / (m : ℝ)) * (measureL1On a Sᶜ X - measureL1On a S X) := Iff.rfl
-@[simp, grind =] theorem hasROBCOn_iff {a : Fin m → Fin n → ℝ}
+@[grind =] theorem hasROBCOn_iff {a : Fin m → Fin n → ℝ}
     {U : Set (Matrix (Fin n) (Fin n) ℝ)} {s c : ℝ} :
     HasROBCOn a U s c ↔ ∀ X ∈ U, ∀ S : Finset (Fin m), (S.card : ℝ) ≤ s * (m : ℝ) →
       c * frobeniusNorm X ≤
@@ -1133,14 +1133,14 @@ theorem HasROBCOn.mono_set {a : Fin m → Fin n → ℝ} {U V : Set (Matrix (Fin
 def HasROBC (a : Fin m → Fin n → ℝ) (s c : ℝ) : Prop := HasROBCOn a (bilinearCone n) s c
 theorem hasROBC_def (a : Fin m → Fin n → ℝ) (s c : ℝ) :
     HasROBC a s c ↔ HasROBCOn a (bilinearCone n) s c := Iff.rfl
-@[simp, grind =] theorem hasROBC_iff {a : Fin m → Fin n → ℝ} {s c : ℝ} :
+@[grind =] theorem hasROBC_iff {a : Fin m → Fin n → ℝ} {s c : ℝ} :
     HasROBC a s c ↔ HasROBCOn a (bilinearCone n) s c := Iff.rfl
 /-- Non-uniform `s`-robust outlier bound condition on the tangent space `tangentSpace x₀`. -/
 def HasTangentROBC (a : Fin m → Fin n → ℝ) (x₀ : Fin n → ℝ) (s c : ℝ) : Prop :=
   HasROBCOn a (tangentSpace x₀) s c
 theorem hasTangentROBC_def (a : Fin m → Fin n → ℝ) (x₀ : Fin n → ℝ) (s c : ℝ) :
     HasTangentROBC a x₀ s c ↔ HasROBCOn a (tangentSpace x₀) s c := Iff.rfl
-@[simp, grind =] theorem hasTangentROBC_iff {a : Fin m → Fin n → ℝ} {x₀ : Fin n → ℝ} {s c : ℝ} :
+@[grind =] theorem hasTangentROBC_iff {a : Fin m → Fin n → ℝ} {x₀ : Fin n → ℝ} {s c : ℝ} :
     HasTangentROBC a x₀ s c ↔ HasROBCOn a (tangentSpace x₀) s c := Iff.rfl
 theorem HasROBC.hasTangentROBC {a : Fin m → Fin n → ℝ} {s c : ℝ} (h : HasROBC a s c)
     (x₀ : Fin n → ℝ) : HasTangentROBC a x₀ s c :=

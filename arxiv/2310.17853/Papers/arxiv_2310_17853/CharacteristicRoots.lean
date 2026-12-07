@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Rahman polynomials",
-   arXiv:2310.17853 (arXiv:2310.17853v1), https://arxiv.org/abs/2310.17853, DOI:
+   arXiv:2310.17853 (arXiv:2310.17853v2), https://arxiv.org/abs/2310.17853, DOI:
    https://doi.org/10.1007/s11139-024-00966-8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Binomial and multinomial weight recurrences, first-moment summation formulas for $K_n^{(1)}$ and
 $K_n^{(2)}$, secular determinant factorizations for $F^{(1)}$ and $F^{(2)}$, eigenvalue sum rules,
 spectral bounds, and interlacing existence of $n$ pairwise distinct real eigenvalues in Ryu Sasaki,
-*Rahman polynomials*, `arXiv:2310.17853v1`, formalized under standard Lean axioms.
+*Rahman polynomials*, `arXiv:2310.17853v2`, formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ spectral bounds, and interlacing existence of $n$ pairwise distinct real eigenva
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2310.17853v1`):
+Source file: `main.tex` (`arXiv:2310.17853v2`):
 
 - `\label{sum1form}`, `\label{sumform2}` (`main.tex:562-580`):
   `mul_binomWeight`, `mul_binomWeight_of_pos`, `mul_multinomWeight`, `sum_coord_mul_rahmanKernel1`,

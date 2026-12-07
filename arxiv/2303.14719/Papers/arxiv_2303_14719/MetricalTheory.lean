@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Shirandami, "Dense forests
-   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v1),
+   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v2),
    https://arxiv.org/abs/2303.14719, DOI: https://doi.org/10.1007/s00209-023-03331-5. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2303_14719.MetricalObstruction
 
 Complete, `sorry`-free Lean 4 formalization under standard Lean axioms of the measure-theoretic
 parts of Section 4 (The Metrical Theory) and Theorem `\label{metrical theorem}` of Victor
-Shirandami, *Dense Forests Constructed from Grids* (`arXiv:2303.14719v1`,
+Shirandami, *Dense Forests Constructed from Grids* (`arXiv:2303.14719v2`,
 `main.tex`, lines 126–144 and 513–595), building on the quantitative
 visibility obstruction in `Papers.arxiv_2303_14719.MetricalObstruction`.
 
@@ -32,7 +32,7 @@ visibility obstruction in `Papers.arxiv_2303_14719.MetricalObstruction`.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2303.14719v1`, lines 126–144 and
+Anchored to `main.tex` (`arXiv:2303.14719v2`, lines 126–144 and
 513–595):
 - Equation `\label{X}` & Lemma `\label{measure lemma}` (lines 513–552): `badRotationSet`,
   `measure_badRotationSet_le`.

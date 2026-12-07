@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. Pandis, "Some results of topological
-   genericity", arXiv:2309.15042v1, https://arxiv.org/abs/2309.15042v1, DOI:
+   genericity", arXiv:2309.15042v2, https://arxiv.org/abs/2309.15042v2, DOI:
    https://doi.org/10.1007/s00025-024-02200-9. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.PSeries
 This module formalizes the topological genericity results for Taylor series of functions and
 higher derivatives in the complex disc algebra `Complex.DiskAlgebra` ($A(\mathbb{D})$) from
 C. Pandis, *Some results of topological genericity* (`main.tex`,
-`arXiv:2309.15042v1`). All results are proved unconditionally under standard Lean axioms:
+`arXiv:2309.15042v2`). All results are proved unconditionally under standard Lean axioms:
 
 1. **Taylor coefficient functionals and derivative convergence on $A(\mathbb{D})$**:
    - `diskAlgebraToHardy` embeds `Complex.DiskAlgebra` contractively into
@@ -74,7 +74,7 @@ C. Pandis, *Some results of topological genericity* (`main.tex`,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2309.15042v1`):
+* `main.tex` (`arXiv:2309.15042v2`):
   - Lines 402–403: disc algebra carrier `Complex.DiskAlgebra`, convergence in $A(\mathbb{D})$
     implying locally uniform convergence on $\mathbb{D}$
     (`tendstoLocallyUniformlyOn_iteratedDeriv_of_tendsto_diskAlgebra`).

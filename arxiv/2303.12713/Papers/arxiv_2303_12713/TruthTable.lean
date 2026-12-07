@@ -11,11 +11,12 @@ module
 -/
 
 public import Papers.arxiv_2303_12713.Defs
+public import PaperLib.LinearAlgebra.Matrix.ApproximateRankBounds
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.RowCol
 public import Mathlib.LinearAlgebra.Span.Basic
 
+import Mathlib.LinearAlgebra.Matrix.RowCol
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum

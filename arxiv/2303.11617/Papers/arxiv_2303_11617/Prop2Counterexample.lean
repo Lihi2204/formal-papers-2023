@@ -30,7 +30,7 @@ import Mathlib.Topology.Instances.CantorSet
 # Counterexample to Proposition 2 Without Lipschitz Continuity of `σ`
 
 Formalization of the Cantor-inverse counterexample showing that Proposition 2
-of Magueresse and Badia (`arXiv:2303.11617v1`) requires Lipschitz continuity (local absolute
+of Magueresse and Badia (`arXiv:2303.11617v3`) requires Lipschitz continuity (local absolute
 continuity) of the activation `σ`, rather than only continuity, almost-everywhere
 differentiability, and bounded `σ'`.
 
@@ -54,7 +54,7 @@ differentiability, and bounded `σ'`.
 
 ## Formalization Notes
 
-In `arXiv:2303.11617v1` (`5.decomposition.tex` L98–106), `\label{prop:nns}` omits Lipschitz
+In `arXiv:2303.11617v3` (`5.decomposition.tex` L98–106), `\label{prop:nns}` omits Lipschitz
 continuity of `σ`. Theorem `prop2_counterexample_without_lipschitz` exhibits a continuous,
 bounded, almost-everywhere differentiable `σ` with `‖σ'‖_{L^∞(ℝ)} ≤ 2` for which a depth-3
 `[1, 1, 1, 1]` network has `‖∇u_σ‖_{L^∞((0, 1))} = ⊤`; see `NetworkApproximation.lean` for the

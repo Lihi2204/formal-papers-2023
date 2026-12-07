@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maël Dumas, Anthony Perez, "An improved
-   kernelization algorithm for Trivially Perfect Editing", arXiv:2306.16899,
+   kernelization algorithm for Trivially Perfect Editing", arXiv:2306.16899v2,
    https://arxiv.org/abs/2306.16899. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 # General Kernelization Strategy and Quadratic Vertex Bound (Theorem 1)
 
 This module formalizes **Theorem 1** (`thm:strategy`, [DPT23], proved in Section 3.4 of
-Dumas and Perez 2023, `arXiv:2306.16899`) and its immediate corollary giving the explicit
+Dumas and Perez 2023, `arXiv:2306.16899v2`) and its immediate corollary giving the explicit
 `276k² + 58k` vertex bound for instances reduced under Rules 1–5:
 
 * `thm_strategy`: If `(G, k)` is a YES-instance of Trivially Perfect Editing reduced under

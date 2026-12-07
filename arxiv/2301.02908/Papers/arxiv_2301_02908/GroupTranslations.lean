@@ -12,12 +12,14 @@ module
 -/
 
 public import Mathlib.GroupTheory.OrderOfElement
-public import Mathlib.MeasureTheory.Function.LpSpace.Complete
-public import Mathlib.MeasureTheory.Function.LpSpace.Indicator
+public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Group.Measure
 public import Mathlib.MeasureTheory.Measure.Count
-public import Mathlib.MeasureTheory.Measure.Regular
 public import Papers.arxiv_2301_02908.Porosity
+
+import Mathlib.MeasureTheory.Function.LpSpace.Complete
+import Mathlib.MeasureTheory.Function.LpSpace.Indicator
+import Mathlib.MeasureTheory.Measure.Regular
 
 /-!
 # Weighted Translation Operators on $L^p(G, \mu)$ and Non-$\sigma$-Porosity
@@ -52,7 +54,7 @@ Theorem 3.6 from Section 3 of Ivković, Öztop, and Tabatabaie,
 ## Source correspondence
 
 * `main.tex`:
-  * Left translation $L_a$ and Definition 3.2 (`\label{wth}`, lines 349–360)
+  * Left translation $L_a$ and Definition 3.2 (lines 349–360)
   * Theorem 3.3 (lines 389–411)
   * Example 3.4 (lines 413–415)
   * Corollary 3.5 (lines 419–425)
@@ -63,7 +65,7 @@ Theorem 3.6 from Section 3 of Ivković, Öztop, and Tabatabaie,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_02908
 
@@ -78,7 +80,7 @@ variable {G : Type*} [Group G]
 
 /-- Pointwise left translation `(L_a f)(x) := f(a⁻¹ * x)` of a complex-valued function on a group
 `G` by `a : G` (line 349). -/
-def leftTranslateFn (a : G) (f : G → ℂ) (x : G) : ℂ :=
+@[expose] def leftTranslateFn (a : G) (f : G → ℂ) (x : G) : ℂ :=
   f (a⁻¹ * x)
 
 /-- Defining formula for `leftTranslateFn`. -/
@@ -106,7 +108,7 @@ theorem leftTranslateFn_mul (a b : G) (f : G → ℂ) :
   simp [leftTranslateFn, mul_assoc]
 
 /-- Pointwise weighted left translation `(T_{a, w} f)(x) := w(x) f(a⁻¹ * x)` from Definition 3.2. -/
-def weightedTranslateFn (a : G) (w : G → ℝ) (f : G → ℂ) (x : G) : ℂ :=
+@[expose] def weightedTranslateFn (a : G) (w : G → ℝ) (f : G → ℂ) (x : G) : ℂ :=
   (w x : ℂ) * f (a⁻¹ * x)
 
 /-- Defining formula for `weightedTranslateFn`. -/
@@ -122,7 +124,7 @@ theorem weightedTranslateFn_apply (a : G) (w : G → ℝ) (f : G → ℂ) (x : G
 
 /-- The iterate weight product `φ_n(x) := ∏_{k=0}^{n-1} w((a^k)⁻¹ * x)` from line 359:
 `φ_n := w · L_a w · ... · L_{a^{n-1}} w`. -/
-def iterWeightProduct (a : G) (w : G → ℝ) (n : ℕ) (x : G) : ℝ :=
+@[expose] def iterWeightProduct (a : G) (w : G → ℝ) (n : ℕ) (x : G) : ℝ :=
   ∏ k ∈ Finset.range n, w ((a ^ k)⁻¹ * x)
 
 /-- Defining formula for `iterWeightProduct`. -/
@@ -512,7 +514,8 @@ theorem weightedTranslationLp_pow_apply (p : ℝ≥0∞) [Fact (1 ≤ p)] (μ : 
 /-- The finite-support lower-envelope subset
 `{f ∈ L^p(G, μ) | ∀ t ∈ F, c ≤ ‖f t‖}` used in the proofs of Theorem 3.3 (line 400) and
 Theorem 3.6 (line 437). -/
-def finsetLowerBoundLp (p : ℝ≥0∞) (μ : Measure G) (F : Finset G) (c : ℝ) : Set (Lp ℂ p μ) :=
+@[expose] def finsetLowerBoundLp (p : ℝ≥0∞) (μ : Measure G) (F : Finset G) (c : ℝ) :
+    Set (Lp ℂ p μ) :=
   {f : Lp ℂ p μ | ∀ t ∈ F, c ≤ ‖f t‖}
 
 private noncomputable def discretePhase (z : ℂ) : ℂ :=

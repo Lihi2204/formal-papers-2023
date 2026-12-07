@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jingcheng Lu and Eitan Tadmor, "Revisting high-resolution schemes with van Albada slope limiter",
-arXiv:2304.00437 (v1), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
+arXiv:2304.00437 (v2), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalization of the cell-average second-order spatial accuracy analysis, universal refutation of
 the literal equation (3.3), and cell-average smooth-extremum behavior of
-the simplified van Albada limiter from Sections 1 and 3.1 of Lu and Tadmor (arXiv:2304.00437v1):
+the simplified van Albada limiter from Sections 1 and 3.1 of Lu and Tadmor (arXiv:2304.00437v2):
 
 1. **Repaired cell-average Taylor asymptotics and reconstruction accuracy**: exact third-order
    asymptotic expansion `vaCellAvgDeriv_isBigO_cube` showing the corrected $\frac{5}{24} u'''(x)$
@@ -59,7 +59,7 @@ the simplified van Albada limiter from Sections 1 and 3.1 of Lu and Tadmor (arXi
 
 ## Source correspondence
 
-Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v1):
+Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v2):
 - Section 1 and Section 3.1:
   `vaCellAvgDeriv_isBigO_cube`, `vaCellAvgDeriv_second_order`,
   `musclLinearPoly_cellAvg_error_bound`, polynomial counterexamples
@@ -775,7 +775,7 @@ theorem not_vaCellAvgDeriv_paper_formula_quadratic :
   ring
 
 /-- Universal refutation of the literal cell-average Taylor expansion `\label{eq:VA-cell}` in
-Section 3.1 of `arXiv:2304.00437v1`: it is false that for every $C^4$ function $u : \mathbb{R} \to
+Section 3.1 of `arXiv:2304.00437v2`: it is false that for every $C^4$ function $u : \mathbb{R} \to
 \mathbb{R}$ and every point $x \in \mathbb{R}$ with $u'(x) \neq 0$,
 $\psi_{\mathrm{vA}}(\partial_x^- \bar{u}(x), \partial_x^+ \bar{u}(x)) =
 u'(x) + \bigl(\frac{1}{6} u'''(x) + \frac{1}{24} u^{(4)}(x) -

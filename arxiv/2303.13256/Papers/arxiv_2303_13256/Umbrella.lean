@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2303_13256.BenchmarkExamples
-public import Papers.arxiv_2303_13256.Defs
+import Papers.arxiv_2303_13256.Defs
 public import Papers.arxiv_2303_13256.ParametricShapes
 public import Papers.arxiv_2303_13256.RuntimeComplexity
 public import Papers.arxiv_2303_13256.RuntimeCounterexample

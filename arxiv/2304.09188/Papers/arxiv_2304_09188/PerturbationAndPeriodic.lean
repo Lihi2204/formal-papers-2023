@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcus Stålhammar, Cristiane Morais Smith,
-   "Fractal Nodal Band Structures", arXiv:2304.09188 (v1), https://arxiv.org/abs/2304.09188v1,
+   "Fractal Nodal Band Structures", arXiv:2304.09188 (v4), https://arxiv.org/abs/2304.09188v4,
    DOI: https://doi.org/10.1103/PhysRevResearch.5.043043. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Perturbation Stability, Symmetry Breaking, and Periodic Models
 
 This module formalizes Appendices A.2 and B of Stålhammar and Morais Smith
-(`arXiv:2304.09188v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2304.09188v4`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 * **$\mathcal{PT}$-symmetry preservation & stability (Appendix A.2, Eq. (A17), Fig. 7)**:
   characterization of $\mathcal{PT}$-preserving Pauli perturbations (`M.map star = M`),
@@ -46,7 +46,7 @@ This module formalizes Appendices A.2 and B of Stålhammar and Morais Smith
 
 ## Source correspondence
 
-* `Main_Resub.tex` (`arXiv:2304.09188v1`):
+* `Main_Resub.tex` (`arXiv:2304.09188v4`):
   - Appendix A.2, Eq. (A17) & Fig. 7 ->
     `unperturbedMandelbrotHam`, `ptPreservingPerturbation`, `perturbedMandelbrotHam`,
     `affinePTPerturbation`, `constShiftMandelbrotHam`, `exists_affinePT_ep2_on_ray`,

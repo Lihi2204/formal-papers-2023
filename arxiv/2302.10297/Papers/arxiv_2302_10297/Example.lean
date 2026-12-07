@@ -29,7 +29,7 @@ all hypotheses of Theorems 5, 6, 7, 8, and 9 are jointly satisfiable.
   `convex_exampleC`, `isClosed_exampleC`, `exampleH`, `isVecProper_exampleH`,
   `isConeConvex_exampleH`, `isConeEpiClosed_exampleH`, `isStrictStarConeLsc_exampleH`,
   `exampleF`, `exampleFProse`, `exampleG`, `exampleXBar`.
-* Feasible set, CQ failure, and sequential optimality (`\label{4.2}`, lines 795–807):
+* Feasible set, CQ failure, and sequential optimality (Theorem 6, lines 795–807):
   `fracFeasibleSet_example_eq`, `not_hasMoreauRockafellarCQ_example`,
   `isHenigProperlyEfficient_exampleQ`, `isHenigProperlyEfficient_exampleQProse`.
 * Classical KKT failure without CQ (`(Q_unres)`): `exampleCUnres`,
@@ -37,13 +37,13 @@ all hypotheses of Theorems 5, 6, 7, 8, and 9 are jointly satisfiable.
   `not_kkt_exampleQUnres`.
 * Infinite-dimensional joint witness (`ℓ²(ℕ, ℝ)`): `exists_hilbert_joint_witness`.
 
-## Source correspondence & errata
+## Source correspondence
 
 Read against `Sequential_Henig_proper_optimality_conditions__1_.tex`
 (`arXiv:2302.10297v1`, lines 785–807). Display `(Q)` (line 790) writes objective
 `(2x/(y+3), 2x/(y²+1))` (`exampleF`, `exampleG`), whereas line 794 writes `f₂(x,y) = -2x`
 (`exampleFProse`) and `g₂(x,y) = -y²-1`. Both `exampleF` and `exampleFProse` are proved Henig
-properly efficient at `(0, 1/2)` via Theorem 6 (`\label{4.2}`) using explicit conjugate-epigraph
+properly efficient at `(0, 1/2)` via Theorem 6 using explicit conjugate-epigraph
 sequences (`c^*_n = (-4, 1/(n+1))` for `exampleF` and `c^*_n = (0, 1/(n+1))` for `exampleFProse`).
 -/
 
@@ -481,7 +481,7 @@ private lemma isHenigProperlyEfficient_example_of_linear
 
 /-- **Example 1 (`(Q)`, paper lines 789–807)**: `(x̄, ȳ) = (0, 1/2)` is a Henig properly
 efficient solution of `(Q)` despite the failure of `(C.Q.M₀.R₀)`, verified via Lemma 2
-(`isHenigProperlyEfficient_fracObj_iff_paramObj_of_pos_bounds`) and Theorem 6 (`\label{4.2}`,
+(`isHenigProperlyEfficient_fracObj_iff_paramObj_of_pos_bounds`) and Theorem 6 (
 `isHenigProperlyEfficient_paramObj_iff_seq_conjEpigraph`) using the explicit conjugate-epigraph
 sequences `λ = (1, 1)`, `x^*_{1,n} = (2, 0)`, `x^*_{2,n} = (2, 0)`, `w^*_{i,n} = (0, 0)`,
 `c^*_n = (-4, 1/(n+1))`, `u^*_n = (0, 0)`, `y^*_n = v^*_n = (0, 0)`. -/
@@ -559,7 +559,7 @@ theorem isHenigProperlyEfficient_exampleQUnres :
 
 /-- **Failure of classical KKT conditions without CQ on `(Q_unres)`**: although `(0, 1/2)` is
 Henig properly efficient for `(Q_unres)`, there exist no `λ₁, λ₂ > 0` and `y^* ∈ ℝ²_+`
-satisfying the KKT subdifferential inclusion of Theorem 9 (`\label{optimalite classic}`),
+satisfying the KKT subdifferential inclusion of Theorem 9,
 because `h(x, 1/2) = (0, √(x² + 1/4) - 1/2) = O(x²)` for `x < 0` while
 `λ₁ f₁(x, 1/2) + λ₂ f₂(x, 1/2) = 2(λ₁ + λ₂) x < 0`. -/
 theorem not_kkt_exampleQUnres :

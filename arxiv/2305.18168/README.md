@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2305.18168v1`
+# Formalization of `arXiv:2305.18168v2`
 
-Lean 4 formalization of Umpon Jairuk and Sikarin Yoo-Kong, *One-parameter discrete-time Calogero-Moser system* (`arXiv:2305.18168v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Umpon Jairuk and Sikarin Yoo-Kong, *One-parameter discrete-time Calogero-Moser system* (`arXiv:2305.18168v2`).
 
 All formalized declarations compile without `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms. Where certain statements of the preprint do not extend to general non-rigid solutions of the one-parameter discrete-time Calogero–Moser equation of motion, this formalization proves the definitions, algebraic/analytic derivations, sharp amended formulations (for minor discrepancies in `\label{OCM27}`, `main.tex:843`, and `\label{OCM160}`, documented with counterexamples where applicable in `## Formalization Notes`), standing-hypothesis non-vacuity witnesses, and explicit standard-Lean-axioms counterexamples, while omitting downstream corollaries that rely on those statements (documented below and in `## Formalization Notes`).
 
 ## Formalization Notes
 
-This note documents mathematical discrepancies between the compiled LaTeX source (`main.tex`, `arXiv:2305.18168v1`) of Umpon Jairuk and Sikarin Yoo-Kong, *One-parameter discrete-time Calogero-Moser system*, and the verified Lean 4 statements in `Papers.arxiv_2305_18168`. Every counterexample and disproof below is proved without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on genuine matrix/real/complex carriers satisfying all standing and local assumptions of the paper.
+This note documents mathematical discrepancies between the compiled LaTeX source (`main.tex`, `arXiv:2305.18168v2`) of Umpon Jairuk and Sikarin Yoo-Kong, *One-parameter discrete-time Calogero-Moser system*, and the verified Lean 4 statements in `Papers.arxiv_2305_18168`. The preprint `main.tex` states its results as numbered display equations rather than `\begin{proposition}`/`\begin{theorem}` environments. Every counterexample and disproof below is proved without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on genuine matrix/real/complex carriers satisfying all standing and local assumptions of the paper.
 
 ### 1. Non-Equivalence of Lax Compatibility and Confirmation of Non-Conservation of `Tr(L_λ^2)` (Sections 2 & 4, `main.tex:513–516, 681`)
 
@@ -42,7 +44,7 @@ This note documents mathematical discrepancies between the compiled LaTeX source
 
 ### 5. `M̂_RS N_RS = Ñ_RS M_RS` and Universal Closure (Section 3, `main.tex:445–448, 649–655`)
 
-- **Source statement**: Section 3 asserts that `M_RS` and `N_RS` satisfy Eq. `(3.7)` (`\label{OCM77}`, `M̂_RS N_RS = Ñ_RS M_RS`, `main.tex:649`) and deduces Eq. `(3.8)` (`main.tex:653`) and the Lagrangian closure relation Eq. `(1.10)` (`\label{OCM78}`, `main.tex:655`, `main.tex:445–448`).
+- **Source statement**: Section 3 asserts that `M_RS` and `N_RS` satisfy Eq. `(3.7)` (`\label{OCM77}`, `M̂_RS N_RS = Ñ_RS M_RS`, `main.tex:649` — formatted as display Eq. `(3.7)` rather than a `\begin{prop}` environment, referenced as Proposition 3.7 at `main.tex:649`) and deduces Eq. `(3.8)` (`main.tex:653`) and the Lagrangian closure relation Eq. `(1.10)` (`\label{OCM78}`, `main.tex:655`, `main.tex:445–448`).
 - **Note**:
   1. Appendix A's auxiliary squares `h_i^2, h̃_i^2` depend on each directed edge `(x, x̃)` rather than solely on vertices, cannot all be real positive at `N = 2` (`rsAuxSq_rsAuxNextSq_not_all_pos_fin_two`; in general for `N ≥ 1` via `∑_i h_i^2 + ∑_i h̃_i^2 = 0`, Section 9), and even over `ℂ` allowing arbitrary edge-weight functions `(h_edge, ht_edge)` solving all eight `rsAuxSq` / `rsAuxNextSq` plaquette equations, Eq. `(3.7)` fails on genuine `OCM4`-compatible non-rigid `oneParamDiscreteCMEq` plaquettes (`rsTemporalMatrix_OCM77_false`).
   2. Universal Lagrangian closure Eq. `(1.10)` fails on genuine `OCM4`-compatible non-rigid plaquettes satisfying `oneParamDiscreteCMEq` in both directions, and `\label{OCM43}` (and even exact standard CM `λ = 0` closure), for every choice of separation parameters `p, q : ℝ`.
@@ -51,6 +53,7 @@ This note documents mathematical discrepancies between the compiled LaTeX source
   - `Papers.arxiv_2305_18168.ocm78_nonrigid_plaquette_nonvacuous` certifies the genuine `OCM4`-compatible non-rigid `N = 2`, `λ = 3` plaquette `x = ![0, 1]`, `xt = ![-6, 7/13]`, `xh = ![4/9, 5]`, `xth = ![-58/13, 31/9]`, verifying `M̂ N = Ñ M`, `oneParamDiscreteCMEq` at `x` with real backward partners at `xt` and `xh`, distinct particles, nonzero denominators, invertible `temporalLaxMatrix` edge matrices, non-rigidity, and vanishing standard CM (`λ = 0`) closure.
   - `Papers.arxiv_2305_18168.ocm78_closure_false` proves that on this plaquette `plaquetteClosureResidual` equals `Real.log (859775 / 1198553) ≠ 0` for all `p, q : ℝ`.
   - `Papers.arxiv_2305_18168.rsTemporalMatrix_OCM77_false` proves both existence of complex edge weights `(h_edge, ht_edge)` satisfying all eight plaquette `rsAuxSq` / `rsAuxNextSq` equations and universal failure (`IsUnit` on all four `M_RS` matrices, `M̂_RS * N_RS ≠ Ñ_RS * M_RS`, and `Real.log ‖M̂_RS.det‖ + Real.log ‖N_RS.det‖ ≠ Real.log ‖Ñ_RS.det‖ + Real.log ‖M_RS.det‖`) for *every* choice of `(h_edge, ht_edge)` satisfying those eight equations.
+  - **Downstream results not formalized** (depend on Eq. `(3.7)` `\label{OCM77}` and Eq. `(1.10)` `\label{OCM78}`): unconditional discrete Lagrangian 1-form closure on general non-rigid solutions.
 
 ### 6. Classical r-Matrix Discrepancies (Section 4, `main.tex:667–680`)
 
@@ -66,7 +69,8 @@ This note documents mathematical discrepancies between the compiled LaTeX source
   - `standardCMLax_rMatrix_identity` proves `{L ⊗, L} = [r_{12}, L ⊗ 1] - [r_{21}, 1 ⊗ L]` for all `N`.
   - `Papers.arxiv_2305_18168.spatialLaxAlt_ne_spatialLaxMatrix` separates `\label{OCM143}` from `\label{OCM111}`.
   - `Papers.arxiv_2305_18168.literal_ocm142_fails_for_nonSkew` and `Papers.arxiv_2305_18168.literal_ocm142_fails_all_N` refute literal Eq. `(4.3)` for all `N ≥ 2` and all `P`.
-  - `Papers.arxiv_2305_18168.poissonTensor_spatialLax_eq_zero`, `Papers.arxiv_2305_18168.poissonTensor_spatialLaxAlt_eq_zero`, and `Papers.arxiv_2305_18168.deformedRMatrix_ocm_fails` refute Eq. `(4.4)` for both `r_{21}^λ` and `r_{12}^λ` and for both `\label{OCM111}` and `\label{OCM143}`.
+  - `Papers.arxiv_2305_18168.poissonTensor_spatialLax_eq_zero`, `Papers.arxiv_2305_18168.poissonTensor_spatialLaxAlt_eq_zero`, and `Papers.arxiv_2305_18168.deformedRMatrix_ocm_fails` negate Eq. `(4.4)` for both `r_{21}^λ` and `r_{12}^λ` and for both `\label{OCM111}` and `\label{OCM143}`.
+  - **Downstream results not formalized** (depend on Eq. `(4.4)` `\label{OCM}`): Poisson-integrability via `r_{12}^λ`.
 
 ### 7. Exact-Solution Equations `\label{OCM85}`, Symmetry `U⁻¹ E Ũ = Ũ⁻¹ E U`, and `\label{OCM13}` (Section 5, `main.tex:702–785`)
 
@@ -77,7 +81,8 @@ This note documents mathematical discrepancies between the compiled LaTeX source
   3. The general-`p` conjugation derived from `(L̃_λ - M) E = p E` uses `Λ - p • 1` and shifts `λ • 1` to `λ ((Λ - p • 1)⁻¹ Λ)`, not `p + Λ` and `λ • 1`. Along valid non-rigid solutions of `oneParamDiscreteCMEq`, `Y(n, m)` cannot satisfy Eq. `(5.7)`: the trace of `X(1)` equals `Tr(X(0))`, whereas `Tr(P⁻¹ Y₀ P + λ • 1) = Tr(Y₀) + N λ`.
 - **Repair & Disproofs**:
   - `repaired_ocm85_eq`, `repaired_ocm86_eq`, `repaired_ocm89_of_ocm85`, `repaired_ocm811_of_ocm86`, `repaired_conjugation_step`, `ocm11_step`, `ocm11_iter`, `ocm13_shifted_iter`, and `charpoly_rigid_spectrum_of_ocm13` formalize the exact amended identities and conjugation recursions.
-  - `Papers.arxiv_2305_18168.ocm85_ocm86_nonzero_p_counterexample`, `Papers.arxiv_2305_18168.ocm812_transpose_assumption_false`, and `Papers.arxiv_2305_18168.ocm13_nonrigid_trajectory_false` refute the literal Section 5 claims.
+  - `Papers.arxiv_2305_18168.ocm85_ocm86_nonzero_p_counterexample`, `Papers.arxiv_2305_18168.ocm812_transpose_assumption_false`, and `Papers.arxiv_2305_18168.ocm13_nonrigid_trajectory_false` negate the literal Section 5 claims.
+  - **Downstream results not formalized** (depend on Eqs. `(5.1c)`–`(5.1d)`, `main.tex:745`, and Eq. `(5.7)` `\label{OCM13}`): unconditional extraction of general non-rigid trajectories as eigenvalues of `\label{OCM13}`.
 
 ### 8. Continuum Limit, Continuous Lagrangian, and Hamiltonian (Section 6, `main.tex:794–848`)
 
@@ -90,7 +95,7 @@ This note documents mathematical discrepancies between the compiled LaTeX source
   2. The literal `\label{OCM158}` Lagrangian uses linear `dZ_i` instead of `(1/2) (dZ_i)²`, flips the sign of the potential terms, and writes `+ ln |Z_i - Z_k|` instead of `- ln |Z_i - Z_k|` (so its `λ → 0` limit diverges from the `1/r²` Lagrangian by `4 ln |Z_i - Z_k|`, and it fails the Euler–Lagrange equation for `\label{OCM156}`). Similarly, `main.tex:843` omits the `1/2` factor on both kinetic and potential terms, and `\label{OCM160}` omits `1/2` on `P_i²` and flips the sign of the logarithmic term.
 - **Repair & Counterexamples**:
   - `repairedOCM151Residual`, `continuousOneParamCMLagrangian`, `continuousCMLimitLagrangian`, and `continuousOneParamCMHamiltonian` implement the repaired expressions and satisfy `oneParamDiscreteCM_movingFrame_iff`, `tendsto_ocm156_continuumLimit`, `repaired_ocm158_eulerLagrange`, `tendsto_continuousOneParamCMLagrangian_zero`, and `repaired_ocm160_legendre_and_hamilton`.
-  - `Papers.arxiv_2305_18168.ocm151_literal_counterexample`, `Papers.arxiv_2305_18168.ocm158_literal_counterexample`, and `Papers.arxiv_2305_18168.ocm160_literal_counterexample` refute the literal printed expressions.
+  - `Papers.arxiv_2305_18168.ocm151_literal_counterexample`, `Papers.arxiv_2305_18168.ocm158_literal_counterexample`, and `Papers.arxiv_2305_18168.ocm160_literal_counterexample` negate the literal printed expressions.
 
 ### 9. Appendix A Determinant, Real Positivity, and Boundary Term (Appendix A, `main.tex:971–1001`)
 
@@ -100,29 +105,18 @@ This note documents mathematical discrepancies between the compiled LaTeX source
   2. `main.tex:977, 979` drop the leading `-` sign in `h̃_i^2` (and print `x̂` in one factor); `main.tex:986` prints `- ln |x̃_1 - x̃_2 - λ|` instead of `+`; `main.tex:994, 997, 1001` omit `ln |·|` on `\det M_RS`; `main.tex:996` drops off-diagonal `x` and `x̃` factors and fails to cancel `∑ ln |x̃_i - x_j + λ|`; and the final identity `main.tex:997, 1001` omits the exact discrete-time boundary difference `(1/2) ∑ ln |x̃_i - x̃_j + λ| - (1/2) ∑ ln |x_i - x_j + λ|`.
 - **Repair & Counterexamples**:
   - `det_rsTemporalMatrix`, `det_rsTemporalMatrix_sq_eq`, `log_norm_det_rsTemporalMatrix_eq`, `log_norm_det_rsTemporalMatrix_eq_sub_add_boundary`, and `log_abs_cauchySubMatrix_plus_half_log_rsAuxSq_eq` prove the exact general-`N` formulas and boundary-term identities over `ℂ` (and `ℝ` via `cauchySubMatrix` + `rsAuxSq` / `rsAuxNextSq`).
-  - `Papers.arxiv_2305_18168.rsAuxSq_rsAuxNextSq_not_all_pos_fin_two`, `Papers.arxiv_2305_18168.appendixA_literal_det_eq_false`, `Papers.arxiv_2305_18168.appendixA_log_missing_boundary_false`, and `Papers.arxiv_2305_18168.appendixA_literal_line_typos_false` establish the obstruction and refute the literal Appendix A equations.
+  - `Papers.arxiv_2305_18168.rsAuxSq_rsAuxNextSq_not_all_pos_fin_two`, `Papers.arxiv_2305_18168.appendixA_literal_det_eq_false`, `Papers.arxiv_2305_18168.appendixA_log_missing_boundary_false`, and `Papers.arxiv_2305_18168.appendixA_literal_line_typos_false` establish the obstruction and negate the literal Appendix A equations.
+  - **Downstream results not formalized** (depend on Appendix A real positivity and omitted boundary term): real-valued `M_RS` logarithmic factorization at `N ≥ 2` without boundary terms (repaired over `ℂ` with explicit boundary terms in `Papers/arxiv_2305_18168/AppendixRSDet.lean`).
 
 ## Source & Attribution
 
 - **Title**: *One-parameter discrete-time Calogero-Moser system*
 - **Author(s)**: Umpon Jairuk, Sikarin Yoo-Kong
 - **Copyright**: Copyright © 2023 Umpon Jairuk, Sikarin Yoo-Kong (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.18168 (`arXiv:2305.18168v1`); arXiv nlin.SI (2023)
+- **Source**: https://arxiv.org/abs/2305.18168 (`arXiv:2305.18168v2`); arXiv nlin.SI (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-The preprint `main.tex` states its results as numbered display equations rather than `\begin{proposition}`/`\begin{theorem}` environments; each refuted compiled claim below gives its compiled equation/section reference, `main.tex` line, `arXiv:2305.18168v1`, and public standard-Lean-axioms disproof theorem(s).
-
-- **Eq. (3.7) (`\label{OCM77}`, `main.tex:649`), Eq. (3.8) (`main.tex:653`), and Eq. (1.10) (`\label{OCM78}`, `main.tex:445–448`, `arXiv:2305.18168v1`)** (the Section 3 closure claim — formatted as display Eq. (3.7) rather than a `\begin{prop}` environment — referenced as Proposition 3.7 (main.tex:649)): disproved by `Papers.arxiv_2305_18168.rsTemporalMatrix_OCM77_false` and `Papers.arxiv_2305_18168.ocm78_closure_false`, with genuine `OCM4`-compatible plaquette non-vacuity witness `Papers.arxiv_2305_18168.ocm78_nonrigid_plaquette_nonvacuous` (see `## Formalization Notes`). Downstream results not formalized (depend on refuted Eq. (3.7) `\label{OCM77}` and Eq. (1.10) `\label{OCM78}`): unconditional discrete Lagrangian 1-form closure on general non-rigid solutions.
-
-- **Eq. (4.4) (`\label{OCM}`, `main.tex:679`, `arXiv:2305.18168v1`)**: disproved by `Papers.arxiv_2305_18168.poissonTensor_spatialLax_eq_zero`, `Papers.arxiv_2305_18168.poissonTensor_spatialLaxAlt_eq_zero`, and `Papers.arxiv_2305_18168.deformedRMatrix_ocm_fails` (see `## Formalization Notes`). Downstream results not formalized (depend on refuted Eq. (4.4) `\label{OCM}`): Poisson-integrability via `r_{12}^λ`.
-
-- **Eq. (5.1c) (`\label{OCM85}`, `main.tex:702`), Eq. (5.1d) (`\label{OCM86}`, `main.tex:706`), Section 5 symmetry (`main.tex:745`), and Eq. (5.7) (`\label{OCM13}`, `main.tex:780`, `arXiv:2305.18168v1`)**: disproved by `Papers.arxiv_2305_18168.ocm85_ocm86_nonzero_p_counterexample`, `Papers.arxiv_2305_18168.ocm812_transpose_assumption_false`, and `Papers.arxiv_2305_18168.ocm13_nonrigid_trajectory_false` (see `## Formalization Notes`). Downstream results not formalized (depend on refuted Eqs. (5.1c)–(5.1d), `main.tex:745`, and Eq. (5.7) `\label{OCM13}`): unconditional extraction of general non-rigid trajectories as eigenvalues of `\label{OCM13}`.
-
-- **Appendix A real `N = 2` RS weight positivity (`main.tex:971`) and determinant identity (Eqs. (A.14)–(A.15), `main.tex:997, 1001`, `arXiv:2305.18168v1`)**: disproved by `Papers.arxiv_2305_18168.rsAuxSq_rsAuxNextSq_not_all_pos_fin_two`, `Papers.arxiv_2305_18168.appendixA_literal_det_eq_false`, `Papers.arxiv_2305_18168.appendixA_log_missing_boundary_false`, and `Papers.arxiv_2305_18168.appendixA_literal_line_typos_false` (see `## Formalization Notes`). Downstream results not formalized (depend on refuted Appendix A real positivity and omitted boundary term): real-valued `M_RS` logarithmic factorization at `N ≥ 2` without boundary terms (repaired over `ℂ` with explicit boundary terms in `Papers/arxiv_2305_18168/AppendixRSDet.lean`).
 
 ## Module Overview
 

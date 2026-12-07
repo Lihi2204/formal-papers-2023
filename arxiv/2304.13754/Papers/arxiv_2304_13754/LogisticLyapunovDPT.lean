@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ricardo Gutiérrez, Adrián Canella-Ortiz,
    Carlos Pérez-Espigares, "Finding the effective dynamics to make rare events typical in
-   chaotic maps", arXiv:2304.13754 (v1), https://arxiv.org/abs/2304.13754v1, DOI:
+   chaotic maps", arXiv:2304.13754 (v3), https://arxiv.org/abs/2304.13754v3, DOI:
    https://doi.org/10.1103/PhysRevLett.131.227201. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -30,7 +30,7 @@ Formalizes the dynamical-phase-transition (DPT) trajectory convergence and criti
 divergence for the finite-time Lyapunov exponent `logisticLyapunovObs` of
 `Dynamics.fullLogisticMap` from Ricardo Gutiérrez, Adrián Canella-Ortiz, and Carlos
 Pérez-Espigares, *Finding the effective dynamics to make rare events typical in chaotic maps*
-(`arXiv:2304.13754v1`), under standard Lean axioms:
+(`arXiv:2304.13754v3`), under standard Lean axioms:
 
 1. **Exact Ulam–von Neumann trigonometric representation**: Maps finite-horizon Lebesgue partition
    sums to trigonometric integrals
@@ -53,7 +53,7 @@ Pérez-Espigares, *Finding the effective dynamics to make rare events typical in
 ## Source correspondence
 
 * Main text line 125 and Fig. 3 in
-  `LDs_chaotic_arXiv_vdef.tex` (`arXiv:2304.13754v1`).
+  `LDs_chaotic_arXiv_vdef.tex` (`arXiv:2304.13754v3`).
 
 ## Formalization Notes
 

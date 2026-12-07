@@ -10,6 +10,9 @@ module
    original authors is implied. See README.md.
 -/
 
+public import PaperLib.Optimization.FirstOrder.Smoothness
+public import PaperLib.Probability.MarkovChain.FiniteMixing
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.ProductMeasure
 public import Papers.arxiv_2306_06715.Defs

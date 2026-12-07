@@ -3,13 +3,14 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xu Du, Jingzhe Wang, Xiaohua Zhou, Yijie
    Mao, "A Bi-level Globalization Strategy for Non-convex Consensus ADMM and ALADIN",
-   arXiv:2309.02660, https://arxiv.org/abs/2309.02660. Public domain dedication under CC0 1.0
+   arXiv:2309.02660v1, https://arxiv.org/abs/2309.02660. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
    README.md.
 -/
 
+public import PaperLib.Optimization.VariationalAnalysis.Subderivative
 public import Papers.arxiv_2309_02660.Algorithms
 
 import Mathlib.Algebra.Order.Star.Real
@@ -21,32 +22,29 @@ import Mathlib.Topology.Order.LeftRight
 
 Formalization of Section 4.1 and Appendices B–D of Xu Du, Jingzhe Wang,
 Xiaohua Zhou, and Yijie Mao, *"A Bi-level Globalization Strategy for Non-convex Consensus ADMM and
-ALADIN"* (`arXiv:2309.02660`), proved under standard Lean axioms:
+ALADIN"* (`arXiv:2309.02660v1`), proved under standard Lean axioms:
 
-1. **One-sided directional derivatives (`\eqref{eq: directional derivative1}`)**: `HasDirDerivAt`,
-   `dirDeriv`, `HasDirDerivAt.dirDeriv_eq`, linearity (`HasDirDerivAt.add`,
-   `HasDirDerivAt.const_mul`, `HasDirDerivAt.sum`), and compatibility with Fréchet gradients
-   (`HasGradientAt.hasDirDerivAt`).
-2. **Directional derivatives of $\ell_1$ penalty gaps (`\eqref{eq: directional derivative2}`)**:
+1. **One-sided directional derivatives (Eq. (18))**: reuses
+   `VariationalAnalysis.HasDirDerivAt` and `VariationalAnalysis.dirDeriv` from
+   `PaperLib.Optimization.VariationalAnalysis.Subderivative`.
+2. **Directional derivatives of $\ell_1$ penalty gaps (Eq. (20))**:
    `hasDirDerivAt_l1Norm_sub` and `hasDirDerivAt_l1Norm_sub_towards`.
-3. **Lemma 1 (`\label{Lemma: directional derivative}`, Appendix B `\eqref{eq: linear}`–
-   `\eqref{eq: directional derivative}`)**: finite-$t$ linearization remainder identity
+3. **Lemma 1 (Appendix B Eq. (36)–
+   Eq. (38))**: finite-$t$ linearization remainder identity
    `meritFun_consensusIncrement_taylor_eq` and the directional derivative formula
    `hasDirDerivAt_meritFun_consensusIncrement` / `dirDeriv_meritFun_consensusIncrement`.
 4. **Directional derivative at consensus**: `hasDirDerivAt_meritFun_const` and
    `dirDeriv_meritFun_const`.
-5. **Theorem 1 (`\label{theorem: decrease1}`, Appendix C `\eqref{eq: NLP approx}`–
-   `\eqref{eq: NLP inequality}`)**: `dirDeriv_meritFun_localStepCaladin_eq`,
+5. **Theorem 1 (Appendix C Eq. (39)–
+   Eq. (41))**: `dirDeriv_meritFun_localStepCaladin_eq`,
    `theorem_decrease1_caladin`, and the CADMM-Prox specialization `theorem_decrease1_cadmm`.
-6. **Theorem 2 (`\label{theorem: decrease}`, Appendix D `\eqref{eq: global inequality}`) &
-   Remark 3 (`\eqref{eq: lower}`)**: `dirDeriv_meritFun_consensusIncrement_le_of_stationarity`,
+6. **Theorem 2 (Appendix D Eq. (44)) &
+   Remark 4 (Eq. (27))**: `dirDeriv_meritFun_consensusIncrement_le_of_stationarity`,
    `theorem_decrease2_nonpos`, `theorem_decrease2_strict`, and
    `meritFun_const_lt_self_of_lowerLevelObj_lt`.
 
 ## Main declarations
 
-- `HasDirDerivAt`, `dirDeriv`, `HasDirDerivAt.dirDeriv_eq`, `HasDirDerivAt.add`,
-  `HasDirDerivAt.const_mul`, `HasDirDerivAt.sum`, `HasGradientAt.hasDirDerivAt`.
 - `hasDirDerivAt_l1Norm_sub`, `hasDirDerivAt_l1Norm_sub_towards`.
 - `meritFun_consensusIncrement_taylor_eq`, `hasDirDerivAt_meritFun_consensusIncrement`,
   `dirDeriv_meritFun_consensusIncrement`.
@@ -58,64 +56,48 @@ ALADIN"* (`arXiv:2309.02660`), proved under standard Lean axioms:
 
 ## Source correspondence
 
-- `\eqref{eq: directional derivative1}`: `HasDirDerivAt`, `dirDeriv`, `HasDirDerivAt.dirDeriv_eq`.
-- `\eqref{eq: directional derivative2}`: `hasDirDerivAt_l1Norm_sub`,
+- Eq. (18): `VariationalAnalysis.HasDirDerivAt`,
+  `VariationalAnalysis.dirDeriv`, `VariationalAnalysis.HasDirDerivAt.dirDeriv_eq`.
+- Eq. (20): `hasDirDerivAt_l1Norm_sub`,
   `hasDirDerivAt_l1Norm_sub_towards`.
-- `\label{Lemma: directional derivative}`, `\eqref{eq: linear}`,
-  `\eqref{eq: directional derivative0}`, `\eqref{eq: directional derivative}`:
+- Lemma 1, Eq. (36),
+  Eq. (19), Eq. (38):
   `meritFun_consensusIncrement_taylor_eq`, `hasDirDerivAt_meritFun_consensusIncrement`,
   `dirDeriv_meritFun_consensusIncrement`.
-- `\label{theorem: decrease1}`, `\eqref{eq: purpose}`, `\eqref{eq: assumption}`,
-  `\eqref{eq: NLP inequality}`: `dirDeriv_meritFun_localStepCaladin_eq`,
+- Theorem 1, Eq. (21), Eq. (22),
+  Eq. (41): `dirDeriv_meritFun_localStepCaladin_eq`,
   `theorem_decrease1_caladin`, `theorem_decrease1_cadmm`.
-- `\label{theorem: decrease}`, `\eqref{eq: consensus descent}`, `\eqref{eq: condition}`,
-  `\eqref{eq: global inequality}`: `dirDeriv_meritFun_consensusIncrement_le_of_stationarity`,
+- Theorem 2, Eq. (24), Eq. (25),
+  Eq. (44): `dirDeriv_meritFun_consensusIncrement_le_of_stationarity`,
   `theorem_decrease2_nonpos`, `theorem_decrease2_strict`.
-- `\eqref{eq: lower}`, `\label{remark: lower}`: `meritFun_const_lt_self_of_lowerLevelObj_lt`.
+- Eq. (27), Remark 4: `meritFun_const_lt_self_of_lowerLevelObj_lt`.
 
 ## Formalization Notes
 
-None in this module (Theorem 2 strict inequality requires non-zero consensus increment
-$\Delta\tilde{x} \neq 0$, formalized explicitly in `theorem_decrease2_strict`).
+- Lemma 1 and Theorems 1–2 follow Appendices B–D in assuming Fréchet differentiability and
+  gradients $\nabla F_i^z$ (matching `TAC.tex:626, 1057, 1099, 1131`; non-smooth counterexamples
+  for both Theorems 1 and 2 are in `Errata.lean`).
+- Theorem 2 (`theorem_decrease2_nonpos` / `theorem_decrease2_strict`) additionally requires exact
+  gradient stationarity $g_i = \nabla F_i^z(x_i^+)$ (as in Appendix D, rather than Algorithm 1
+  Step 2's linearized $g_i$), and strict negativity (`theorem_decrease2_strict`) requires
+  non-consensus $\exists i,\, x_i^+ \neq y^+$ ($\Delta\tilde{x} \neq 0$); see `Errata.lean` for
+  compiling counterexamples when either hypothesis is dropped.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_02660
 
 open Filter Matrix Set
+open VariationalAnalysis (HasDirDerivAt dirDeriv hasDirDerivAt_def)
 open scoped BigOperators Gradient InnerProductSpace Topology
 
-/-! ### 1. One-Sided Directional Derivatives -/
+/-! ### 1. One-Sided Directional Derivative Helpers -/
 
 section DirectionalDerivative
 
-section AlgebraicDirDeriv
-
-variable {E : Type*} [AddCommGroup E] [Module ℝ E]
-
-/-- One-sided directional derivative `\eqref{eq: directional derivative1}`:
-$\mathrm{D}\Lambda(\xi)[p] = \lim_{t \to 0^+} \frac{\Lambda(\xi + t p) - \Lambda(\xi)}{t}$. -/
-def HasDirDerivAt (Λ : E → ℝ) (d : ℝ) (ξ p : E) : Prop :=
-  Filter.Tendsto (fun t : ℝ ↦ (Λ (ξ + t • p) - Λ ξ) / t) (𝓝[>] 0) (𝓝 d)
-
-lemma hasDirDerivAt_def (Λ : E → ℝ) (d : ℝ) (ξ p : E) :
-    HasDirDerivAt Λ d ξ p =
-      Filter.Tendsto (fun t : ℝ ↦ (Λ (ξ + t • p) - Λ ξ) / t) (𝓝[>] 0) (𝓝 d) := rfl
-
-/-- Value of the one-sided directional derivative `\eqref{eq: directional derivative1}` along
-`𝓝[>] 0`. -/
-noncomputable def dirDeriv (Λ : E → ℝ) (ξ p : E) : ℝ :=
-  limUnder (𝓝[>] 0) (fun t : ℝ ↦ (Λ (ξ + t • p) - Λ ξ) / t)
-
-lemma dirDeriv_def (Λ : E → ℝ) (ξ p : E) :
-    dirDeriv Λ ξ p = limUnder (𝓝[>] 0) (fun t : ℝ ↦ (Λ (ξ + t • p) - Λ ξ) / t) := rfl
-
-lemma HasDirDerivAt.dirDeriv_eq {Λ : E → ℝ} {d : ℝ} {ξ p : E} (h : HasDirDerivAt Λ d ξ p) :
-    dirDeriv Λ ξ p = d :=
-  h.limUnder_eq
-
-lemma HasDirDerivAt.add {Λ₁ Λ₂ : E → ℝ} {d₁ d₂ : ℝ} {ξ p : E}
+private lemma hasDirDerivAt_add {E : Type*} [AddCommGroup E] [Module ℝ E]
+    {Λ₁ Λ₂ : E → ℝ} {d₁ d₂ : ℝ} {ξ p : E}
     (h₁ : HasDirDerivAt Λ₁ d₁ ξ p) (h₂ : HasDirDerivAt Λ₂ d₂ ξ p) :
     HasDirDerivAt (fun x ↦ Λ₁ x + Λ₂ x) (d₁ + d₂) ξ p := by
   rw [hasDirDerivAt_def]
@@ -125,8 +107,8 @@ lemma HasDirDerivAt.add {Λ₁ Λ₂ : E → ℝ} {d₁ d₂ : ℝ} {ξ p : E}
   rw [hfun]
   exact Filter.Tendsto.add h₁ h₂
 
-lemma HasDirDerivAt.const_mul {Λ : E → ℝ} {d : ℝ} {ξ p : E} (c : ℝ)
-    (h : HasDirDerivAt Λ d ξ p) :
+private lemma hasDirDerivAt_const_mul {E : Type*} [AddCommGroup E] [Module ℝ E]
+    {Λ : E → ℝ} {d : ℝ} {ξ p : E} (c : ℝ) (h : HasDirDerivAt Λ d ξ p) :
     HasDirDerivAt (fun x ↦ c * Λ x) (c * d) ξ p := by
   rw [hasDirDerivAt_def]
   have hfun : (fun t : ℝ ↦ (c * Λ (ξ + t • p) - c * Λ ξ) / t) =
@@ -135,50 +117,12 @@ lemma HasDirDerivAt.const_mul {Λ : E → ℝ} {d : ℝ} {ξ p : E} (c : ℝ)
   rw [hfun]
   exact Filter.Tendsto.const_mul c h
 
-lemma HasDirDerivAt.sum {α : Type*} (s : Finset α) {Λ : α → E → ℝ} {d : α → ℝ} {ξ p : E}
-    (h : ∀ i ∈ s, HasDirDerivAt (Λ i) (d i) ξ p) :
-    HasDirDerivAt (fun x ↦ ∑ i ∈ s, Λ i x) (∑ i ∈ s, d i) ξ p := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    simp [hasDirDerivAt_def]
-  | insert a s ha ih =>
-    have hfn : (fun x ↦ ∑ i ∈ insert a s, Λ i x) = fun x ↦ Λ a x + ∑ i ∈ s, Λ i x := by
-      ext x; exact Finset.sum_insert ha
-    rw [hfn, Finset.sum_insert ha]
-    exact (h a (Finset.mem_insert_self a s)).add
-      (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
-
-lemma HasDirDerivAt.comp_eval {ι : Type*} (i : ι) {g : E → ℝ} {d : ℝ} {x p : ι → E}
-    (h : HasDirDerivAt g d (x i) (p i)) :
-    HasDirDerivAt (fun w : ι → E ↦ g (w i)) d x p :=
-  h
-
-lemma HasDirDerivAt.sum_coord {ι : Type*} (s : Finset ι) {g : ι → E → ℝ} {d : ι → ℝ}
-    {x p : ι → E} (h : ∀ i ∈ s, HasDirDerivAt (g i) (d i) (x i) (p i)) :
-    HasDirDerivAt (fun w : ι → E ↦ ∑ i ∈ s, g i (w i)) (∑ i ∈ s, d i) x p :=
-  HasDirDerivAt.sum s fun i hi ↦ HasDirDerivAt.comp_eval i (h i hi)
-
-end AlgebraicDirDeriv
-
-lemma HasFDerivAt.hasDirDerivAt {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {f : F → ℝ} {L : F →L[ℝ] ℝ} {ξ p : F} (h : HasFDerivAt f L ξ) :
-    HasDirDerivAt f (L p) ξ p := by
-  have hline : HasDerivAt (fun t : ℝ ↦ ξ + t • p) p 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const p).const_add ξ
-  have h0 : ξ + (0 : ℝ) • p = ξ := by simp
-  have h' : HasFDerivAt f L (ξ + (0 : ℝ) • p) := h0.symm ▸ h
-  have hcomp : HasDerivAt (fun t : ℝ ↦ f (ξ + t • p)) (L p) 0 :=
-    h'.comp_hasDerivAt (0 : ℝ) hline
-  have hslope := hasDerivAt_iff_tendsto_slope.mp hcomp
-  rw [hasDirDerivAt_def]
-  refine (hslope.mono_left (nhdsGT_le_nhdsNE (0 : ℝ))).congr fun t ↦ ?_
-  simp [slope_def_field]
-
-lemma HasGradientAt.hasDirDerivAt {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
-    [CompleteSpace F] {f : F → ℝ} {g ξ p : F} (h : HasGradientAt f g ξ) :
+private lemma hasDirDerivAt_of_hasGradientAt {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℝ F] [CompleteSpace F] {f : F → ℝ} {g ξ p : F}
+    (h : HasGradientAt f g ξ) :
     HasDirDerivAt f ⟪g, p⟫_ℝ ξ p := by
-  simpa only [InnerProductSpace.toDual_apply_apply] using HasFDerivAt.hasDirDerivAt h.hasFDerivAt
+  simpa only [InnerProductSpace.toDual_apply_apply] using
+    VariationalAnalysis.hasDirDerivAt_of_hasFDerivAt h.hasFDerivAt p
 
 end DirectionalDerivative
 
@@ -188,7 +132,7 @@ section L1GapDirDeriv
 
 variable {κ : Type*} [Fintype κ]
 
-/-- Directional derivative `\eqref{eq: directional derivative2}` of $x \mapsto \|x - y\|_1$ at
+/-- Directional derivative Eq. (20) of $x \mapsto \|x - y\|_1$ at
 $x = y$ in direction $p$: $\mathrm{D}(\|\cdot - y\|_1)(y)[p] = \|p\|_1$. -/
 theorem hasDirDerivAt_l1Norm_sub (y p : EuclideanSpace ℝ κ) :
     HasDirDerivAt (fun x ↦ l1Norm (x - y)) (l1Norm p) y p := by
@@ -229,7 +173,7 @@ section MeritDirDeriv
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- Finite-$t$ linearization remainder identity `\eqref{eq: linear}` from Appendix B on
+/-- Finite-$t$ linearization remainder identity Eq. (36) from Appendix B on
 $t \in (0, 1)$:
 $\Phi^{(z, y^+)}(x^+ + t\Delta\tilde{x}) = \Phi^{(z, y^+)}(x^+) +
 t\bigl(\sum_i \langle \nabla F_i^z(x_i^+), \Delta\tilde{x}_i \rangle -
@@ -299,7 +243,7 @@ private lemma hasDirDerivAt_sum_piLp {ι κ : Type*} (s : Finset ι)
     exact Filter.Tendsto.add (h a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
 
-/-- Lemma 1 (`\label{Lemma: directional derivative}`, `\eqref{eq: directional derivative0}`):
+/-- Lemma 1 (Eq. (19)):
 one-sided directional derivative of $\Phi^{(z, y^+)}$ at $x^+$ along
 $\Delta\tilde{x} = y^+ - x^+$. -/
 theorem hasDirDerivAt_meritFun_consensusIncrement
@@ -323,10 +267,15 @@ theorem hasDirDerivAt_meritFun_consensusIncrement
     simp only [Finset.sum_add_distrib, mul_neg, Finset.sum_neg_distrib, sub_eq_add_neg]
   rw [hfn, hsum]
   refine hasDirDerivAt_sum_piLp Finset.univ fun i _ ↦ ?_
-  have h1 := HasGradientAt.hasDirDerivAt
+  have h1 := hasDirDerivAt_of_hasGradientAt
     (differentiableAt_proxObj (z := z) γ (hf i)).hasGradientAt (p := ΔxTilde i)
-  have h2 := (hasDirDerivAt_l1Norm_sub_towards (xPlus i) yPlus).const_mul (σ i)
-  exact h1.add h2
+  have h2 := hasDirDerivAt_const_mul (σ i) (hasDirDerivAt_l1Norm_sub_towards (xPlus i) yPlus)
+  rw [← consensusIncrement_apply yPlus xPlus i] at h2
+  have hfn_i : subMerit (f i) z γ (σ i) yPlus =
+      fun x ↦ proxObj (f i) z γ x + σ i * l1Norm (x - yPlus) :=
+    funext fun _ ↦ subMerit_def _ _ _ _ _ _
+  rw [hfn_i]
+  exact hasDirDerivAt_add h1 h2
 
 /-- Value form of Lemma 1:
 $\mathrm{D}\Phi^{(z, y^+)}(x^+)[\Delta\tilde{x}] =
@@ -361,10 +310,14 @@ theorem hasDirDerivAt_meritFun_const
     rw [Finset.sum_add_distrib]
   rw [hfn, hsum]
   refine hasDirDerivAt_sum_piLp Finset.univ fun i _ ↦ ?_
-  have h1 := HasGradientAt.hasDirDerivAt
+  have h1 := hasDirDerivAt_of_hasGradientAt
     (differentiableAt_proxObj (z := z) γ (hf i)).hasGradientAt (p := p i)
-  have h2 := (hasDirDerivAt_l1Norm_sub y (p i)).const_mul (σ i)
-  exact h1.add h2
+  have h2 := hasDirDerivAt_const_mul (σ i) (hasDirDerivAt_l1Norm_sub y (p i))
+  have hfn_i : subMerit (f i) z γ (σ i) y =
+      fun x ↦ proxObj (f i) z γ x + σ i * l1Norm (x - y) :=
+    funext fun _ ↦ subMerit_def _ _ _ _ _ _
+  rw [hfn_i]
+  exact hasDirDerivAt_add h1 h2
 
 /-- Value form of the directional derivative of $\Phi^{(z, y)}$ at consensus $(y, \dots, y)$ in
 direction $p$. -/
@@ -384,8 +337,8 @@ section Theorem1LocalStep
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- Exact directional derivative identity `\eqref{eq: NLP inequality}` for the linearized
-CALADIN-Prox local step `\eqref{eq: local update}`:
+/-- Exact directional derivative identity Eq. (41) for the linearized
+CALADIN-Prox local step Eq. (12):
 $\mathrm{D}\Phi^{(z, y)}(y)[\Delta x] =
 -\sum_i \langle \lambda_i, \Delta x_i \rangle - \sum_i \|\Delta x_i\|_{B_i}^2 +
 \sum_i \sigma_i \|\Delta x_i\|_1$. -/
@@ -411,7 +364,7 @@ theorem dirDeriv_meritFun_localStepCaladin_eq [DecidableEq κ]
   rw [dirDeriv_meritFun_const z γ σ hf Δx]
   simp only [hgrad, sub_eq_add_neg, Finset.sum_add_distrib, Finset.sum_neg_distrib]
 
-/-- Theorem 1 (`\label{theorem: decrease1}`, `\eqref{eq: purpose}`–`\eqref{eq: assumption}`):
+/-- Theorem 1 (Eq. (21)–Eq. (22)):
 under $\sum_i \sigma_i \|\Delta x_i\|_1 < \sum_i \langle \lambda_i, \Delta x_i \rangle +
 \sum_i \|\Delta x_i\|_{B_i}^2$, the CALADIN-Prox local increment $\Delta x$ is a strict descent
 direction of $\Phi^{(z, y)}$ at consensus $(y, \dots, y)$. -/
@@ -429,7 +382,7 @@ theorem theorem_decrease1_caladin [DecidableEq κ]
   rw [dirDeriv_meritFun_localStepCaladin_eq z γ hB hf lam σ]
   linarith
 
-/-- Theorem 1 specialization to CADMM-Prox (`\eqref{eq: local update3}`, $B_i = \rho I$ with
+/-- Theorem 1 specialization to CADMM-Prox (Eq. (13), $B_i = \rho I$ with
 $\rho > 0$): under $\sum_i \sigma_i \|\Delta x_i\|_1 < \sum_i \langle \lambda_i, \Delta x_i \rangle
 + \rho \sum_i \|\Delta x_i\|^2$, $\mathrm{D}\Phi^{(z, y)}(y)[\Delta x] < 0$. -/
 theorem theorem_decrease1_cadmm
@@ -464,7 +417,7 @@ section Theorem2ConsensusStep
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- Upper bound `\eqref{eq: global inequality}` from Appendix D on the directional derivative of
+/-- Upper bound Eq. (44) from Appendix D on the directional derivative of
 $\Phi^{(z, y^+)}$ at $x^+$ along $\Delta\tilde{x} = y^+ - x^+$ for any dual-stationarity triple
 $(g, \Delta\tilde{x}, \lambda^+)$ satisfying $B_i \Delta\tilde{x}_i + \lambda_i^+ + g_i = 0$. -/
 theorem dirDeriv_meritFun_consensusIncrement_le_of_stationarity
@@ -507,7 +460,7 @@ theorem dirDeriv_meritFun_consensusIncrement_le_of_stationarity
 
 /-- Theorem 2 (non-positive form): when
 $g_i = \nabla F_i^z(x_i^+)$, $B_i \succ 0$, and $\sigma_i > \|\lambda_i^+\|_\infty$
-(`\eqref{eq: condition}`), $\mathrm{D}\Phi^{(z, y^+)}(x^+)[\Delta\tilde{x}] \le 0$. -/
+(Eq. (25)), $\mathrm{D}\Phi^{(z, y^+)}(x^+)[\Delta\tilde{x}] \le 0$. -/
 theorem theorem_decrease2_nonpos
     {f : ι → EuclideanSpace ℝ κ → ℝ} (z : EuclideanSpace ℝ κ) (γ : ℝ)
     {B : ι → Matrix κ κ ℝ} (hB : ∀ i : ι, (B i).PosDef)
@@ -533,7 +486,7 @@ theorem theorem_decrease2_nonpos
     Finset.sum_nonneg fun i _ ↦ mul_nonneg (sub_nonneg.mpr (hcond i).le) (l1Norm_nonneg _)
   linarith
 
-/-- Theorem 2 (strict descent form, `\eqref{eq: consensus descent}`):
+/-- Theorem 2 (strict descent form, Eq. (24)):
 under $g_i = \nabla F_i^z(x_i^+)$, $B_i \succ 0$, $\sigma_i > \|\lambda_i^+\|_\infty$, and
 non-consensus $\exists i,\, x_i^+ \neq y^+$ ($\Delta\tilde{x} \neq 0$),
 $\mathrm{D}\Phi^{(z, y^+)}(x^+)[\Delta\tilde{x}] < 0$. -/
@@ -558,7 +511,10 @@ theorem theorem_decrease2_strict
   have hzero : ∑ i : ι, ⟪∇ (proxObj (f i) z γ) (xPlus i) - g i, ΔxTilde i⟫_ℝ = 0 := by
     simp [hg]
   obtain ⟨i₀, hi₀⟩ := hne
-  have hdx_ne : ΔxTilde i₀ ≠ 0 := sub_ne_zero.mpr hi₀.symm
+  have hdx_ne : ΔxTilde i₀ ≠ 0 := by
+    dsimp only [ΔxTilde]
+    rw [consensusIncrement_apply]
+    exact sub_ne_zero.mpr hi₀.symm
   have hquad_pos : 0 < ∑ i : ι, quadForm (B i) (ΔxTilde i) :=
     Finset.sum_pos' (fun i _ ↦ quadForm_nonneg_of_posSemidef (hB i).posSemidef _)
       ⟨i₀, Finset.mem_univ i₀, quadForm_pos_of_posDef (hB i₀) hdx_ne⟩
@@ -566,8 +522,8 @@ theorem theorem_decrease2_strict
     Finset.sum_nonneg fun i _ ↦ mul_nonneg (sub_nonneg.mpr (hcond i).le) (l1Norm_nonneg _)
   linarith
 
-/-- One-step lower-level merit decrease characterization `\eqref{eq: lower}` (Remark
-`\ref{remark: lower}`): $\Phi^{(z, y^+)}(y^+) < \Phi^{(z, z)}(z)$ holds if and only if the
+/-- One-step lower-level merit decrease characterization Eq. (27) (Remark 4):
+$\Phi^{(z, y^+)}(y^+) < \Phi^{(z, z)}(z)$ holds if and only if the
 lower-level consensus objective strictly decreases at $y^+$ relative to $z$. -/
 theorem meritFun_const_lt_self_of_lowerLevelObj_lt
     (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ) (γ : ℝ)

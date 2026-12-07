@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Barak Budnick, Ofer Biham, Eytan Katzav,
    "The distribution of shortest path lengths on trees of a given size in subcritical
-   Erdos-Renyi networks", arXiv:2310.01591 (v1), https://arxiv.org/abs/2310.01591v1, DOI:
+   Erdos-Renyi networks", arXiv:2310.01591 (v2), https://arxiv.org/abs/2310.01591v2, DOI:
    https://doi.org/10.1103/PhysRevE.108.044310. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 This module formalizes Section II of Barak Budnick, Ofer Biham, and Eytan Katzav,
 *The distribution of shortest path lengths on trees of a given size in subcritical
-Erdős–Rényi networks* (`arXiv:2310.01591v1`, Phys. Rev. E 108, 044310, 2023), Eqs. (7)–(8),
+Erdős–Rényi networks* (`arXiv:2310.01591v2`, Phys. Rev. E 108, 044310, 2023), Eqs. (7)–(8),
 (10)–(13), and (18)–(32):
 
 1. Conditional conditioning relation $P(L = \ell \mid L < \infty) = P(L = \ell) / P(L < \infty)$

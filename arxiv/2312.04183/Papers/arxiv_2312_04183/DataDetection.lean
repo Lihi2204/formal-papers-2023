@@ -28,14 +28,14 @@ Detection"* (`arXiv:2312.04183v3`).
 
 ## Main declarations & source correspondence
 
-* Section V-A, Eq. `\eqref{eq:E_kl}` (`\label{sec:DD_A}`): `constellationGrid`,
+* Section V-A, Eq. (36): `constellationGrid`,
   `card_constellationGrid`, `esudExpectedSet`, `esudDist`, `IsEsudMinimizer`,
   `exists_isEsudMinimizer`, `interferingSliceGrid`, `card_interferingSliceGrid`,
   `hsudAvgExpectedSymbol`, `hsudDist`, `IsHsudMinimizer`, `exists_isHsudMinimizer`, `genieDist`,
   `IsGenieMinimizer`, `exists_isGenieMinimizer`, `esudDist_le_genieDist_of_isEsudMinimizer`, and
   16-QAM specializations (`card_constellationGrid_qam16`, `card_interferingSliceGrid_qam16`,
   `exists_isEsudMinimizer_qam16`, `exists_isHsudMinimizer_qam16`, `exists_isGenieMinimizer_qam16`).
-* Section V-B & V-C, Table I (`\label{sec:DD_B}`, `\label{sec:DD_C}`, `\label{Table:I}`):
+* Section V-B & V-C, Table I:
   `jdDistSq`, `jdDist`, `IsJdMinimizer`, `exists_isJdMinimizer`, `exists_isJdMinimizer_qam16`,
   `sum_esudDist_sq_le_jdDistSq`, `njdCandidateGrid`, `card_njdCandidateGrid_of_card_eq`,
   `IsNjdMinimizer`, `exists_isNjdMinimizer`, `isNjdMinimizer_const_iff_isJdMinimizer`,
@@ -43,7 +43,7 @@ Detection"* (`arXiv:2312.04183v3`).
   `IsNjdClosestSet`, `exists_isNjdClosestSet`, `isHsudMinimizer_of_mem_isNjdClosestSet_one`,
   `isNjdMinimizer_of_isNjdClosestSet_one`, `isNjdClosestSet_card_ge_eq_self`,
   `card_le_card_constellationGrid`, `rmlSearchComplexity`, `rmlSearchComplexity_eq_of_le`.
-* Appendix D, Eq. `\eqref{eq:RML}` (`\label{sec:App D}`): `realStackVec`, `rmlChannelMat`,
+* Appendix D, Eq. (85): `realStackVec`, `rmlChannelMat`,
   `rmlChannelMat_transpose_mulVec`, `rmlTheta`, `rmlTheta_pos`, `rmlObjective`,
   `rmlObjective_eq_sum_realStackVec`, `rmlObjective_eq_sum_col_dotProduct`, `rmlObjective_pos`,
   `IsRmlMinimizer`, `exists_isRmlMinimizer`, `exists_isRmlMinimizer_qam16`.
@@ -190,7 +190,7 @@ theorem card_interferingSliceGrid_qam16 {K_idx : Type*} [Fintype K_idx] [Decidab
 
 /-- Heuristic SUD (H-SUD) average expected soft-estimated symbol
 $\bar{\mathsf{E}}_{k, l_k} = \frac{1}{L^{K-1}} \sum_{\mathbf{x}_{-k} \in \mathcal{S}^{K-1}}
-\mathsf{E}_k(s_{l_k}, \mathbf{x}_{-k})$ (Section V-A, Eq. `\eqref{eq:E_kl}`). -/
+\mathsf{E}_k(s_{l_k}, \mathbf{x}_{-k})$ (Section V-A, Eq. (36)). -/
 def hsudAvgExpectedSymbol {K_idx : Type*} [Fintype K_idx] [DecidableEq K_idx]
     (S : Finset ℂ) (E_k : (K_idx → ℂ) → ℂ) (k : K_idx) (s : ℂ) : ℂ :=
   ((1 / ((S.card : ℝ) ^ (Fintype.card K_idx - 1)) : ℝ) : ℂ) *
@@ -648,7 +648,7 @@ theorem rmlTheta_pos {ρ : ℝ} (hρ : 0 < ρ) (K : ℕ) : 0 < rmlTheta ρ K := 
   rw [rmlTheta_def]; positivity
 
 /-- RML objective $\sum_{m=1}^{2M} \log\big(1 + \exp(-\theta\,\tilde{r}_m\,
-\tilde{\mathbf{g}}_m^{\mathrm{T}}\tilde{\mathbf{x}})\big)$ (Appendix D, Eq. `\eqref{eq:RML}`). -/
+\tilde{\mathbf{g}}_m^{\mathrm{T}}\tilde{\mathbf{x}})\big)$ (Appendix D, Eq. (85)). -/
 def rmlObjective (ρ : ℝ) (K : ℕ) {M_idx K_idx : Type*} [Fintype M_idx] [Fintype K_idx]
     (H : Matrix M_idx K_idx ℂ) (r : M_idx → ℂ) (x : K_idx → ℂ) : ℝ :=
   ∑ m : M_idx ⊕ M_idx,
@@ -671,7 +671,7 @@ theorem rmlObjective_eq_sum_realStackVec (ρ : ℝ) (K : ℕ) {M_idx K_idx : Typ
         realStackVec (H *ᵥ x) m)) := by
   simp_rw [rmlObjective_def, rmlChannelMat_transpose_mulVec]
 
-/-- Column dot-product form of `rmlObjective` matching Eq. `\eqref{eq:RML}`, where
+/-- Column dot-product form of `rmlObjective` matching Eq. (85), where
 `fun k ↦ rmlChannelMat H k m` is the $m$-th column $\tilde{\mathbf{g}}_m$ of
 $\tilde{\mathbf{G}}$. -/
 theorem rmlObjective_eq_sum_col_dotProduct (ρ : ℝ) (K : ℕ) {M_idx K_idx : Type*}
@@ -694,7 +694,7 @@ theorem rmlObjective_pos (ρ : ℝ) (K : ℕ) {M_idx K_idx : Type*}
 
 /-- Predicate characterizing an RML minimizer
 $\mathbf{x}^{\star} \in \arg\min_{\mathbf{x} \in \mathcal{S}^K} f_{\mathrm{RML}}(\mathbf{x})$
-(Appendix D, Eq. `\eqref{eq:RML}`). -/
+(Appendix D, Eq. (85)). -/
 def IsRmlMinimizer (ρ : ℝ) (K : ℕ) {M_idx K_idx : Type*}
     [Fintype M_idx] [Fintype K_idx] [DecidableEq K_idx]
     (S : Finset ℂ) (H : Matrix M_idx K_idx ℂ) (r : M_idx → ℂ) (x_star : K_idx → ℂ) : Prop :=

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Quanyan Zhu, "Detection in
    Human-sensor Systems under Quantum Prospect Theory using Bayesian Persuasion Frameworks",
-   arXiv:2303.11566 (v1), https://arxiv.org/abs/2303.11566. Original paper copyright (c) 2023
+   arXiv:2303.11566 (v2), https://arxiv.org/abs/2303.11566. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 /-!
 # Quantum Prospect Theory Detection Model in Human–Sensor Systems
 
-Formalization of Section 2 of Hu and Zhu (`arXiv:2303.11566v1`):
+Formalization of Section 2 of Hu and Zhu (`arXiv:2303.11566v2`):
 priors, discrete/continuous signal densities, entangled prospect states and mixed density
 operators, quantum Bayes posteriors, Born-rule detection metrics and interference, probability
 weighting, human receiver weighted risk, and Stackelberg Bayesian persuasion equilibrium.
@@ -58,7 +58,7 @@ section PriorsAndDistributions
 @[expose] def IsValidPrior (p₀ p₁ : ℝ) : Prop := 0 ≤ p₀ ∧ 0 ≤ p₁ ∧ p₀ + p₁ = 1
 
 /-- Unfolding characterization of `IsValidPrior`. -/
-@[simp, grind =] lemma isValidPrior_iff (p₀ p₁ : ℝ) :
+@[grind =] lemma isValidPrior_iff (p₀ p₁ : ℝ) :
     IsValidPrior p₀ p₁ ↔ 0 ≤ p₀ ∧ 0 ≤ p₁ ∧ p₀ + p₁ = 1 := Iff.rfl
 
 /-- Nonnegativity of `p₀` in a valid prior. -/
@@ -83,7 +83,7 @@ lemma IsValidPrior.p₁_le_one {p₀ p₁ : ℝ} (hp : IsValidPrior p₀ p₁) :
   (∀ s, 0 ≤ f s) ∧ ∑ s, f s = 1
 
 /-- Unfolding characterization of `IsDiscreteDist`. -/
-@[simp, grind =] lemma isDiscreteDist_iff {S : Type*} [Fintype S] (f : S → ℝ) :
+@[grind =] lemma isDiscreteDist_iff {S : Type*} [Fintype S] (f : S → ℝ) :
     IsDiscreteDist f ↔ (∀ s, 0 ≤ f s) ∧ ∑ s, f s = 1 := Iff.rfl
 
 /-- Nonnegativity of pointwise probabilities in `IsDiscreteDist`. -/
@@ -99,7 +99,7 @@ lemma IsDiscreteDist.sum_eq_one {S : Type*} [Fintype S] {f : S → ℝ} (hf : Is
     (μ : MeasureTheory.Measure S) (f : S → ℝ) : Prop := (∀ᵐ s ∂μ, 0 ≤ f s) ∧ ∫ s, f s ∂μ = 1
 
 /-- Unfolding characterization of `IsProbDensity`. -/
-@[simp, grind =] lemma isProbDensity_iff {S : Type*} [MeasurableSpace S]
+@[grind =] lemma isProbDensity_iff {S : Type*} [MeasurableSpace S]
     (μ : MeasureTheory.Measure S) (f : S → ℝ) :
     IsProbDensity μ f ↔ (∀ᵐ s ∂μ, 0 ≤ f s) ∧ ∫ s, f s ∂μ = 1 := Iff.rfl
 
@@ -361,19 +361,25 @@ lemma posteriorAbnormal_le_one {ρ₀ ρ₁ : H →ₗ[ℂ] H} (hρ₀ : ρ₀.I
   linarith [posteriorNormal_nonneg hρ₀ hρ₁ hp₀ hp₁ Φ,
     posteriorNormal_add_posteriorAbnormal_eq_one ρ₀ ρ₁ p₀ p₁ Φ hden.ne']
 
-/-- False alarm probability $P_F = \mathrm{Re}\,\mathrm{Tr}(P \rho_0)$ under hypothesis $H_0$. -/
-noncomputable def falseAlarmRate (ρ₀ P : H →ₗ[ℂ] H) : ℝ := (LinearMap.trace ℂ H (P * ρ₀)).re
+/-- False alarm probability $P_F = \mathrm{Re}\,\mathrm{Tr}(P \rho_0)$ under hypothesis $H_0$ on a
+finite-dimensional Hilbert space. -/
+noncomputable def falseAlarmRate [FiniteDimensional ℂ H] (ρ₀ P : H →ₗ[ℂ] H) : ℝ :=
+  ∑ i, (⟪stdOrthonormalBasis ℂ H i, (P * ρ₀) (stdOrthonormalBasis ℂ H i)⟫_ℂ).re
 
 /-- Unfolding identity for `falseAlarmRate`. -/
-lemma falseAlarmRate_def (ρ₀ P : H →ₗ[ℂ] H) :
-    falseAlarmRate ρ₀ P = (LinearMap.trace ℂ H (P * ρ₀)).re := (rfl)
+lemma falseAlarmRate_def [FiniteDimensional ℂ H] (ρ₀ P : H →ₗ[ℂ] H) :
+    falseAlarmRate ρ₀ P = (LinearMap.trace ℂ H (P * ρ₀)).re := by
+  rw [falseAlarmRate, LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℂ H), Complex.re_sum]
 
-/-- Detection probability $P_D = \mathrm{Re}\,\mathrm{Tr}(P \rho_1)$ under hypothesis $H_1$. -/
-noncomputable def detectionRate (ρ₁ P : H →ₗ[ℂ] H) : ℝ := (LinearMap.trace ℂ H (P * ρ₁)).re
+/-- Detection probability $P_D = \mathrm{Re}\,\mathrm{Tr}(P \rho_1)$ under hypothesis $H_1$ on a
+finite-dimensional Hilbert space. -/
+noncomputable def detectionRate [FiniteDimensional ℂ H] (ρ₁ P : H →ₗ[ℂ] H) : ℝ :=
+  ∑ i, (⟪stdOrthonormalBasis ℂ H i, (P * ρ₁) (stdOrthonormalBasis ℂ H i)⟫_ℂ).re
 
 /-- Unfolding identity for `detectionRate`. -/
-lemma detectionRate_def (ρ₁ P : H →ₗ[ℂ] H) :
-    detectionRate ρ₁ P = (LinearMap.trace ℂ H (P * ρ₁)).re := (rfl)
+lemma detectionRate_def [FiniteDimensional ℂ H] (ρ₁ P : H →ₗ[ℂ] H) :
+    detectionRate ρ₁ P = (LinearMap.trace ℂ H (P * ρ₁)).re := by
+  rw [detectionRate, LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℂ H), Complex.re_sum]
 
 /-- Conditional action probability
 $\mathbb{P}(a = 1 \mid \Phi) = \mathrm{Re}\langle \Phi, P \Phi \rangle$. -/
@@ -557,10 +563,11 @@ theorem IsStarProjection.isPositive_one_sub {P : H →ₗ[ℂ] H} (hP : IsStarPr
 theorem falseAlarmRate_mem_Icc {ρ₀ P : H →ₗ[ℂ] H}
     (hρ₀ : QuantumInformation.IsDensityOperator ρ₀)
     (hP₀ : P.IsPositive) (hP₁ : (1 - P).IsPositive) : falseAlarmRate ρ₀ P ∈ Set.Icc 0 1 := by
+  rw [falseAlarmRate_def]
   refine ⟨QuantumInformation.re_trace_mul_nonneg_of_isPositive hP₀ hρ₀.isPositive, ?_⟩
   have hnonneg := QuantumInformation.re_trace_mul_nonneg_of_isPositive hP₁ hρ₀.isPositive
   rw [sub_mul, one_mul, map_sub, Complex.sub_re, hρ₀.trace_eq_one, Complex.one_re] at hnonneg
-  rw [falseAlarmRate_def]; linarith
+  linarith
 
 /-- For a density operator $\rho_1$ and effect $0 \le P \le \mathbf{1}$, $P_D \in [0, 1]$. -/
 theorem detectionRate_mem_Icc {ρ₁ P : H →ₗ[ℂ] H}
@@ -678,6 +685,13 @@ lemma prospectWeight_def (ε z : ℝ) : prospectWeight ε z = z ^ ε := (rfl)
 /-- Boundary value $w(1; \epsilon) = 1$. -/
 @[simp, grind =] lemma prospectWeight_one (ε : ℝ) : prospectWeight ε 1 = 1 := Real.one_rpow ε
 
+/-- Linear exponent specialization $w(z; 1) = z$. -/
+@[simp, grind =] lemma prospectWeight_one_exp (z : ℝ) :
+    prospectWeight 1 z = z := Real.rpow_one z
+
+/-- Linear exponent specialization $w(\cdot; 1) = \mathrm{id}$. -/
+lemma prospectWeight_one_eq_id : prospectWeight 1 = id := funext Real.rpow_one
+
 /-- Nonnegativity of $w(z; \epsilon)$ for $z \ge 0$. -/
 lemma prospectWeight_nonneg (ε : ℝ) {z : ℝ} (hz : 0 ≤ z) :
     0 ≤ prospectWeight ε z := Real.rpow_nonneg hz ε
@@ -693,8 +707,8 @@ theorem monotoneOn_prospectWeight {ε : ℝ} (hε : 0 < ε) :
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-/-- Human receiver's prospect-weighted risk objective. -/
-noncomputable def humanWeightedRisk (w : ℝ → ℝ) (u₀₀ u₀₁ u₁₀ u₁₁ : ℝ)
+/-- Human receiver's prospect-weighted risk objective on a finite-dimensional Hilbert space. -/
+noncomputable def humanWeightedRisk [FiniteDimensional ℂ H] (w : ℝ → ℝ) (u₀₀ u₀₁ u₁₀ u₁₁ : ℝ)
     (ρ₁ ρ₀ P : H →ₗ[ℂ] H) (p₀ p₁ : ℝ) (Φ : H) : ℝ :=
   w (posteriorNormal ρ₀ ρ₁ p₀ p₁ Φ * falseAlarmRate ρ₀ P) * u₀₁ +
     w (posteriorAbnormal ρ₀ ρ₁ p₀ p₁ Φ * detectionRate ρ₁ P) * u₁₁ +
@@ -702,7 +716,7 @@ noncomputable def humanWeightedRisk (w : ℝ → ℝ) (u₀₀ u₀₁ u₁₀ u
     w (posteriorAbnormal ρ₀ ρ₁ p₀ p₁ Φ * (1 - detectionRate ρ₁ P)) * u₁₀
 
 /-- Unfolding identity for `humanWeightedRisk`. -/
-lemma humanWeightedRisk_def (w : ℝ → ℝ) (u₀₀ u₀₁ u₁₀ u₁₁ : ℝ)
+lemma humanWeightedRisk_def [FiniteDimensional ℂ H] (w : ℝ → ℝ) (u₀₀ u₀₁ u₁₀ u₁₁ : ℝ)
     (ρ₁ ρ₀ P : H →ₗ[ℂ] H) (p₀ p₁ : ℝ) (Φ : H) :
     humanWeightedRisk w u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ P p₀ p₁ Φ =
       w (posteriorNormal ρ₀ ρ₁ p₀ p₁ Φ * falseAlarmRate ρ₀ P) * u₀₁ +
@@ -718,7 +732,7 @@ private lemma one_sub_mem_Icc {a : ℝ} (ha : a ∈ Set.Icc 0 1) : 1 - a ∈ Set
 
 /-- Dominance monotonicity of `humanWeightedRisk` under $u_{00}, u_{11} < 0$, $u_{01}, u_{10} > 0$,
 and monotone $w$ on $[0, 1]$ when $P_F^* \le P_F'$ and $P_D' \le P_D^*$. -/
-theorem humanWeightedRisk_mono {w : ℝ → ℝ} (hw : MonotoneOn w (Set.Icc 0 1))
+theorem humanWeightedRisk_mono [FiniteDimensional ℂ H] {w : ℝ → ℝ} (hw : MonotoneOn w (Set.Icc 0 1))
     {u₀₀ u₀₁ u₁₀ u₁₁ : ℝ} (hu₀₀ : u₀₀ < 0) (hu₁₁ : u₁₁ < 0) (hu₀₁ : 0 < u₀₁) (hu₁₀ : 0 < u₁₀)
     {ρ₁ ρ₀ P₁ P₂ : H →ₗ[ℂ] H} {p₀ p₁ : ℝ} {Φ : H}
     (hq₀ : posteriorNormal ρ₀ ρ₁ p₀ p₁ Φ ∈ Set.Icc 0 1)
@@ -744,23 +758,29 @@ theorem humanWeightedRisk_mono {w : ℝ → ℝ} (hw : MonotoneOn w (Set.Icc 0 1
       (mul_mem_Icc hq₁ (one_sub_mem_Icc hPD₂))
       (mul_le_mul_of_nonneg_left (by linarith) hq₁.1)) hu₁₀.le)
 
-/-- Follower optimality predicate for the human receiver. -/
-@[expose] def IsOptimalReceiverMeasurement (w : ℝ → ℝ) (u₀₀ u₀₁ u₁₀ u₁₁ : ℝ)
-    (ρ₁ ρ₀ P_star : H →ₗ[ℂ] H) (p₀ p₁ : ℝ) (Φ : H) : Prop :=
-  P_star.IsPositive ∧ (1 - P_star).IsPositive ∧ ∀ P : H →ₗ[ℂ] H, P.IsPositive →
-    (1 - P).IsPositive → humanWeightedRisk w u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ P_star p₀ p₁ Φ ≤
-      humanWeightedRisk w u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ P p₀ p₁ Φ
+/-- Follower optimality predicate for the human receiver on a finite-dimensional Hilbert space,
+requiring strictly positive Bayes evidence $p_0 \mathrm{Re}\langle\Phi, \rho_0 \Phi\rangle +
+p_1 \mathrm{Re}\langle\Phi, \rho_1 \Phi\rangle > 0$ so the quantum Bayes posteriors are
+well-defined. -/
+@[expose] def IsOptimalReceiverMeasurement [FiniteDimensional ℂ H] (w : ℝ → ℝ)
+    (u₀₀ u₀₁ u₁₀ u₁₁ : ℝ) (ρ₁ ρ₀ P_star : H →ₗ[ℂ] H) (p₀ p₁ : ℝ) (Φ : H) : Prop :=
+  0 < p₀ * (⟪Φ, ρ₀ Φ⟫_ℂ).re + p₁ * (⟪Φ, ρ₁ Φ⟫_ℂ).re ∧
+    P_star.IsPositive ∧ (1 - P_star).IsPositive ∧ ∀ P : H →ₗ[ℂ] H, P.IsPositive →
+      (1 - P).IsPositive → humanWeightedRisk w u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ P_star p₀ p₁ Φ ≤
+        humanWeightedRisk w u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ P p₀ p₁ Φ
 
 /-- Unfolding characterization of `IsOptimalReceiverMeasurement`. -/
-@[simp, grind =] lemma isOptimalReceiverMeasurement_iff (w : ℝ → ℝ) (u₀₀ u₀₁ u₁₀ u₁₁ : ℝ)
-    (ρ₁ ρ₀ P_star : H →ₗ[ℂ] H) (p₀ p₁ : ℝ) (Φ : H) :
+@[grind =] lemma isOptimalReceiverMeasurement_iff [FiniteDimensional ℂ H] (w : ℝ → ℝ)
+    (u₀₀ u₀₁ u₁₀ u₁₁ : ℝ) (ρ₁ ρ₀ P_star : H →ₗ[ℂ] H) (p₀ p₁ : ℝ) (Φ : H) :
     IsOptimalReceiverMeasurement w u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ P_star p₀ p₁ Φ ↔
-      P_star.IsPositive ∧ (1 - P_star).IsPositive ∧ ∀ P : H →ₗ[ℂ] H, P.IsPositive →
-        (1 - P).IsPositive → humanWeightedRisk w u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ P_star p₀ p₁ Φ ≤
-          humanWeightedRisk w u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ P p₀ p₁ Φ := Iff.rfl
+      0 < p₀ * (⟪Φ, ρ₀ Φ⟫_ℂ).re + p₁ * (⟪Φ, ρ₁ Φ⟫_ℂ).re ∧
+        P_star.IsPositive ∧ (1 - P_star).IsPositive ∧ ∀ P : H →ₗ[ℂ] H, P.IsPositive →
+          (1 - P).IsPositive → humanWeightedRisk w u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ P_star p₀ p₁ Φ ≤
+            humanWeightedRisk w u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ P p₀ p₁ Φ := Iff.rfl
 
-/-- Sender–receiver Bayesian persuasion Stackelberg equilibrium. -/
-@[expose] def IsBayesianPersuasionSolution
+/-- Sender–receiver Bayesian persuasion Stackelberg equilibrium on a finite-dimensional
+Hilbert space. -/
+@[expose] def IsBayesianPersuasionSolution [FiniteDimensional ℂ H]
     (V : (H →ₗ[ℂ] H) → (H →ₗ[ℂ] H) → (H →ₗ[ℂ] H) → ℝ) (w : ℝ → ℝ)
     (u₀₀ u₀₁ u₁₀ u₁₁ p₀ p₁ : ℝ) (Φ : H) (ρ₁_star ρ₀_star P_star : H →ₗ[ℂ] H) : Prop :=
   QuantumInformation.IsDensityOperator ρ₁_star ∧ QuantumInformation.IsDensityOperator ρ₀_star ∧
@@ -771,7 +791,7 @@ theorem humanWeightedRisk_mono {w : ℝ → ℝ} (hw : MonotoneOn w (Set.Icc 0 1
       V ρ₁ ρ₀ P ≤ V ρ₁_star ρ₀_star P_star
 
 /-- Unfolding characterization of `IsBayesianPersuasionSolution`. -/
-@[simp, grind =] lemma isBayesianPersuasionSolution_iff
+@[grind =] lemma isBayesianPersuasionSolution_iff [FiniteDimensional ℂ H]
     (V : (H →ₗ[ℂ] H) → (H →ₗ[ℂ] H) → (H →ₗ[ℂ] H) → ℝ) (w : ℝ → ℝ)
     (u₀₀ u₀₁ u₁₀ u₁₁ p₀ p₁ : ℝ) (Φ : H) (ρ₁_star ρ₀_star P_star : H →ₗ[ℂ] H) :
     IsBayesianPersuasionSolution V w u₀₀ u₀₁ u₁₀ u₁₁ p₀ p₁ Φ ρ₁_star ρ₀_star P_star ↔

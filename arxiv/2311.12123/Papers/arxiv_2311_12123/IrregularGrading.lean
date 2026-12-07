@@ -26,7 +26,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes the inner order-$n$ grading automorphisms of $\mathfrak{sl}_N(\mathbb{C})$ and their
 graded Cartan coefficient matrices attached to an `IrregularHitchinDatum` from Section 2.1 of
-Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`).
+Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`).
   `witness644Leading_spec`, `witness866_spec`, `witness345_spec`,
   `witness424_unramified_traceless`.
 
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 
 * `subsec:hitchin_review` (`eq:auto`, `eq:ukmatrix`, `eq:subleadulform`, `eq:intordpolecoeff`):
   `gradingPhase`, `blockCyclePerm`, `gradingConjAut`, `gradedCartanCoeff`, `gradedCartanSl`,

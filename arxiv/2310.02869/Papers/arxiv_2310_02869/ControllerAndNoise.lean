@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amartya Mukherjee, Ruikun Zhou, Haocheng
    Chang, Jun Liu, "Harmonic Control Lyapunov Barrier Functions for Constrained Optimal Control
-   with Reach-Avoid Specifications", arXiv:2310.02869 (v1), https://arxiv.org/abs/2310.02869.
+   with Reach-Avoid Specifications", arXiv:2310.02869 (v2), https://arxiv.org/abs/2310.02869.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.WeakMaximumPrinciple
 Section 3 (Theorem `thm:lambda`, safety condition `eq:sup_inf`, Section 3.1 saddle points,
 Section 3.2 noise bounds `eq:noise_bounds`--`eq:z_upper_bound`, and Remark 1) of Amartya Mukherjee,
 Ruikun Zhou, Haocheng Chang, and Jun Liu, *Harmonic Control Lyapunov Barrier Functions for
-Constrained Optimal Control with Reach-Avoid Specifications* (`arXiv:2310.02869v1`).
+Constrained Optimal Control with Reach-Avoid Specifications* (`arXiv:2310.02869v2`).
 
 ## Main declarations
 
@@ -117,7 +117,7 @@ the outer supremum in `eq:lambda` is bounded above, `0 < V` on `safeRegion`, and
 theorem exists_controller_of_supInfRateRatio_le_neg [TopologicalSpace F]
     {S SGoal SUnsafe : Set E} {f : E → F → E} {U : Set F} {V : E → ℝ} {lam : ℝ}
     (hUcomp : IsCompact U) (hUne : U.Nonempty)
-    (hfcont : ∀ s ∈ safeRegion S SGoal SUnsafe, Continuous (f s))
+    (hfcont : ∀ s ∈ safeRegion S SGoal SUnsafe, ContinuousOn (f s) U)
     (hbdd : BddAbove ((fun x ↦ sInf ((fun u ↦ ⟪gradient V x, f x u⟫_ℝ / V x) '' U)) ''
       safeRegion S SGoal SUnsafe))
     (hVpos : ∀ s ∈ safeRegion S SGoal SUnsafe, 0 < V s)
@@ -129,7 +129,7 @@ theorem exists_controller_of_supInfRateRatio_le_neg [TopologicalSpace F]
       ∃ u ∈ U, ⟪gradient V s, f s u⟫_ℝ + lam * V s ≤ 0 := by
     intro s hs
     have hcont_u : ContinuousOn (fun u ↦ ⟪gradient V s, f s u⟫_ℝ / V s) U :=
-      ((continuous_const.inner (hfcont s hs)).div_const (V s)).continuousOn
+      (continuousOn_const.inner (hfcont s hs)).div_const (V s)
     obtain ⟨u₀, hu₀U, hu₀min⟩ := hUcomp.exists_isMinOn hUne hcont_u
     have hle_inf : ⟪gradient V s, f s u₀⟫_ℝ / V s ≤
         sInf ((fun u ↦ ⟪gradient V s, f s u⟫_ℝ / V s) '' U) := by
@@ -169,15 +169,17 @@ theorem IsHarmonicCLBFWith.isCLBFWith_of_forall_exists_rate
     (hpart : IsReachAvoidPartition S SGoal SUnsafe)
     (hfr : frontier S ⊆ SUnsafe)
     (h : IsHarmonicCLBFWith S SGoal SUnsafe V c)
-    (hconn : IsPreconnected (safeInterior S SGoal SUnsafe))
-    (hmeetGoal : (frontier (safeInterior S SGoal SUnsafe) ∩ closure SGoal).Nonempty)
-    (hmeetUnsafe : (frontier (safeInterior S SGoal SUnsafe) ∩ SUnsafe).Nonempty)
+    (hmeetGoal : ∀ x ∈ safeInterior S SGoal SUnsafe,
+      (frontier (connectedComponentIn (safeInterior S SGoal SUnsafe) x) ∩
+        closure SGoal).Nonempty)
+    (hmeetUnsafe : ∀ x ∈ safeInterior S SGoal SUnsafe,
+      (frontier (connectedComponentIn (safeInterior S SGoal SUnsafe) x) ∩ SUnsafe).Nonempty)
     (hlam_pos : 0 < lam)
     (hpoint : ∀ s ∈ safeRegion S SGoal SUnsafe,
       ∃ u ∈ U, ⟪gradient V s, f s u⟫_ℝ + lam * V s ≤ 0) :
     IsCLBFWith S (closure SGoal) SUnsafe f U V c lam := by
   classical
-  have h14 := h.satisfies_clbf_properties_one_to_four hpart hfr hconn hmeetGoal hmeetUnsafe
+  have h14 := h.satisfies_clbf_properties_one_to_four hpart hfr hmeetGoal hmeetUnsafe
   refine
     { c_pos := h.c_pos
       lam_pos := hlam_pos
@@ -199,9 +201,9 @@ theorem IsHarmonicCLBFWith.isCLBFWith_of_forall_exists_rate
     exact (Classical.choose_spec (hpoint s hs)).2
 
 /-- **Theorem 5 (`thm:lambda`, `root.tex` lines 259--296)**: let `V` be a harmonic CLBF under a
-reach-avoid partition with `frontier S ⊆ SUnsafe`, preconnected `safeInterior` meeting both
-`closure SGoal` and `SUnsafe`, compact nonempty control set `U`, continuous vector field `f s`,
-and bounded outer supremum. If `0 < lam` satisfies
+reach-avoid partition with `frontier S ⊆ SUnsafe`, per-component boundary contact with both
+`closure SGoal` and `SUnsafe`, compact nonempty control set `U`, vector field `f s` continuous on
+`U`, and bounded outer supremum. If `0 < lam` satisfies
 `lam ≤ -supInfRateRatio S SGoal SUnsafe f U V`, then `V` satisfies condition (5) and hence is a
 CLBF on `(S, closure SGoal, SUnsafe)` with parameters `(c, lam)`. -/
 theorem IsHarmonicCLBFWith.isCLBFWith_of_supInfRateRatio_le_neg
@@ -210,23 +212,25 @@ theorem IsHarmonicCLBFWith.isCLBFWith_of_supInfRateRatio_le_neg
     (hpart : IsReachAvoidPartition S SGoal SUnsafe)
     (hfr : frontier S ⊆ SUnsafe)
     (h : IsHarmonicCLBFWith S SGoal SUnsafe V c)
-    (hconn : IsPreconnected (safeInterior S SGoal SUnsafe))
-    (hmeetGoal : (frontier (safeInterior S SGoal SUnsafe) ∩ closure SGoal).Nonempty)
-    (hmeetUnsafe : (frontier (safeInterior S SGoal SUnsafe) ∩ SUnsafe).Nonempty)
+    (hmeetGoal : ∀ x ∈ safeInterior S SGoal SUnsafe,
+      (frontier (connectedComponentIn (safeInterior S SGoal SUnsafe) x) ∩
+        closure SGoal).Nonempty)
+    (hmeetUnsafe : ∀ x ∈ safeInterior S SGoal SUnsafe,
+      (frontier (connectedComponentIn (safeInterior S SGoal SUnsafe) x) ∩ SUnsafe).Nonempty)
     (hUcomp : IsCompact U) (hUne : U.Nonempty)
-    (hfcont : ∀ s ∈ safeRegion S SGoal SUnsafe, Continuous (f s))
+    (hfcont : ∀ s ∈ safeRegion S SGoal SUnsafe, ContinuousOn (f s) U)
     (hbdd : BddAbove ((fun x ↦ sInf ((fun u ↦ ⟪gradient V x, f x u⟫_ℝ / V x) '' U)) ''
       safeRegion S SGoal SUnsafe))
     (hlam_pos : 0 < lam)
     (hlam : lam ≤ -supInfRateRatio S SGoal SUnsafe f U V) :
     IsCLBFWith S (closure SGoal) SUnsafe f U V c lam := by
   have : Nonempty F := ⟨hUne.some⟩
-  have h14 := h.satisfies_clbf_properties_one_to_four hpart hfr hconn hmeetGoal hmeetUnsafe
+  have h14 := h.satisfies_clbf_properties_one_to_four hpart hfr hmeetGoal hmeetUnsafe
   have hVpos : ∀ s ∈ safeRegion S SGoal SUnsafe, 0 < V s := fun s hs ↦
     h14.2.1 s ⟨hs.1, fun hcl ↦ (mem_safeRegion.mp hs).2.1 hcl⟩
   obtain ⟨π, hπU, hπdec⟩ :=
     exists_controller_of_supInfRateRatio_le_neg hUcomp hUne hfcont hbdd hVpos hlam
-  exact h.isCLBFWith_of_forall_exists_rate hpart hfr hconn hmeetGoal hmeetUnsafe hlam_pos
+  exact h.isCLBFWith_of_forall_exists_rate hpart hfr hmeetGoal hmeetUnsafe hlam_pos
     fun s hs ↦ ⟨π s, hπU s hs, hπdec s hs⟩
 
 end HarmonicDecayRateCriterion
@@ -256,7 +260,7 @@ admissible feedback controller `π : E → F` with `⟪gradient V s, f s (π s)�
 theorem exists_controller_nonpos_of_supInfInner_le_zero [TopologicalSpace F]
     {S SGoal SUnsafe : Set E} {f : E → F → E} {U : Set F} {V : E → ℝ}
     (hUcomp : IsCompact U) (hUne : U.Nonempty)
-    (hfcont : ∀ s ∈ safeRegion S SGoal SUnsafe, Continuous (f s))
+    (hfcont : ∀ s ∈ safeRegion S SGoal SUnsafe, ContinuousOn (f s) U)
     (hbdd : BddAbove ((fun x ↦ sInf ((fun u ↦ ⟪gradient V x, f x u⟫_ℝ) '' U)) ''
       safeRegion S SGoal SUnsafe))
     (hsup : supInfInner S SGoal SUnsafe f U V ≤ 0) :
@@ -267,7 +271,7 @@ theorem exists_controller_nonpos_of_supInfInner_le_zero [TopologicalSpace F]
       ∃ u ∈ U, ⟪gradient V s, f s u⟫_ℝ ≤ 0 := by
     intro s hs
     have hcont_u : ContinuousOn (fun u ↦ ⟪gradient V s, f s u⟫_ℝ) U :=
-      (continuous_const.inner (hfcont s hs)).continuousOn
+      continuousOn_const.inner (hfcont s hs)
     obtain ⟨u₀, hu₀U, hu₀min⟩ := hUcomp.exists_isMinOn hUne hcont_u
     have hle_inf : ⟪gradient V s, f s u₀⟫_ℝ ≤
         sInf ((fun u ↦ ⟪gradient V s, f s u⟫_ℝ) '' U) := by
@@ -304,11 +308,13 @@ theorem IsHarmonicCLBFWith.not_enter_unsafe_before_goal_of_supInfInner_le_zero
     (hpart : IsReachAvoidPartition S SGoal SUnsafe)
     (hfr : frontier S ⊆ SUnsafe)
     (h : IsHarmonicCLBFWith S SGoal SUnsafe V c)
-    (hconn : IsPreconnected (safeInterior S SGoal SUnsafe))
-    (hmeetGoal : (frontier (safeInterior S SGoal SUnsafe) ∩ closure SGoal).Nonempty)
-    (hmeetUnsafe : (frontier (safeInterior S SGoal SUnsafe) ∩ SUnsafe).Nonempty)
+    (hmeetGoal : ∀ x ∈ safeInterior S SGoal SUnsafe,
+      (frontier (connectedComponentIn (safeInterior S SGoal SUnsafe) x) ∩
+        closure SGoal).Nonempty)
+    (hmeetUnsafe : ∀ x ∈ safeInterior S SGoal SUnsafe,
+      (frontier (connectedComponentIn (safeInterior S SGoal SUnsafe) x) ∩ SUnsafe).Nonempty)
     (hUcomp : IsCompact U) (hUne : U.Nonempty)
-    (hfcont : ∀ s ∈ safeRegion S SGoal SUnsafe, Continuous (f s))
+    (hfcont : ∀ s ∈ safeRegion S SGoal SUnsafe, ContinuousOn (f s) U)
     (hbdd : BddAbove ((fun x ↦ sInf ((fun u ↦ ⟪gradient V x, f x u⟫_ℝ) '' U)) ''
       safeRegion S SGoal SUnsafe))
     (hsup : supInfInner S SGoal SUnsafe f U V ≤ 0) :
@@ -321,7 +327,7 @@ theorem IsHarmonicCLBFWith.not_enter_unsafe_before_goal_of_supInfInner_le_zero
           HasDerivWithinAt x (f (x t) (π (x t))) (Ici t) t) →
         ∀ {t₁ : ℝ}, t₁ ∈ Icc 0 T → (∀ t ∈ Icc 0 t₁, x t ∉ closure SGoal) →
           x t₁ ∈ safeRegion S SGoal SUnsafe ∧ V (x t₁) ≤ V (x 0) := by
-  have h14 := h.satisfies_clbf_properties_one_to_four hpart hfr hconn hmeetGoal hmeetUnsafe
+  have h14 := h.satisfies_clbf_properties_one_to_four hpart hfr hmeetGoal hmeetUnsafe
   obtain ⟨π, hπU, hπdec⟩ :=
     exists_controller_nonpos_of_supInfInner_le_zero hUcomp hUne hfcont hbdd hsup
   refine ⟨π, hπU, fun {x T} hx0 hxS hxcont hode {t₁} ht₁ hnoGoal ↦ ?_⟩

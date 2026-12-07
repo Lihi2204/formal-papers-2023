@@ -21,14 +21,14 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Event-Triggered Impulsive Safety Maneuvers
 
-Formalization of Section 4 ("Impulsive Safety Maneuvers", equations `\eqref{trigger:int_time}`
-and Proposition 2) of:
+Formalization of Section 4 ("Impulsive Safety Maneuvers", Eqs. (12)–(13) at `main.tex:419-427`,
+Proposition 2 at `main.tex:429-431`, and Remark 3 at `main.tex:435-440`) of:
 Pio Ong and Aaron D. Ames, *"Intermittent Safety Filters for Event-Triggered Safety Maneuvers with
 Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
 
 ## Main declarations
 
-* **Predicted inter-event rate and maneuver trigger functional**:
+* **Predicted inter-event rate and maneuver trigger functional (Eq. (12), `main.tex:419-421`)**:
   `Papers.arxiv_2304_08684.predictedInterEventRate`,
   `Papers.arxiv_2304_08684.predictedInterEventRate_def`,
   `Papers.arxiv_2304_08684.predictedInterEventRate_apply`,
@@ -41,7 +41,7 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
   `Papers.arxiv_2304_08684.hasDerivAt_predictedAvgInterEventTime`,
   `Papers.arxiv_2304_08684.strictMonoOn_predictedAvgInterEventTime`.
 * **Second-impulse maneuver trigger and two-step safety maneuver trajectories
-  (`\eqref{trigger:int_time}`)**:
+  (Eq. (13), `main.tex:423-427`)**:
   `Papers.arxiv_2304_08684.IsSecondImpulseTrigger`,
   `Papers.arxiv_2304_08684.isSecondImpulseTrigger_def`,
   `Papers.arxiv_2304_08684.isSecondImpulseTrigger_iff`,
@@ -55,7 +55,7 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
   `Papers.arxiv_2304_08684.isSafetyManeuverTrajectory_def`,
   `Papers.arxiv_2304_08684.isSafetyManeuverTrajectory_iff`.
 * **Safety, two-step MIET, single-step MIET, and two-step inter-event improvement (Proposition 2,
-  Remark 1)**:
+  Remark 3)**:
   `Papers.arxiv_2304_08684.impulsiveSafetyManeuver_safety_and_nonZeno`,
   `Papers.arxiv_2304_08684.impulsiveSafetyManeuver_safety_and_nonZeno_of_preJump`,
   `Papers.arxiv_2304_08684.impulsiveSafetyManeuver_singleStep_miet`,
@@ -65,11 +65,17 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
 
 ## Formalization Notes
 
-None in Section 4. (Standing assumption: the predicted inter-event time `τp` takes nonnegative
-values `0 ≤ τp r` for `0 ≤ r`.)
+* **`arXiv:2304.08684v1` Section 4, Eq. (13) (`main.tex:422-427`)**:
+  Prose at `main.tex:422` writes `τ_p(h(x(t_i)))` where Eq. (13) (`main.tex:426`) writes
+  `τ_p(h(x(t_{i+1})))` (the post-jump state at the start of `[t_{i+1}, t_{i+2}]`).
+  `IsSecondImpulseTrigger` follows Eq. (13) (`x(t_{i+1})`) and enforces `a ≤ t` (`t ≥ t_{i+1}`)
+  for monotone jump times; `IsSecondImpulseTrigger.of_eq_min` and
+  `IsSecondImpulseTrigger.eq_min_of_triggers` include the standing nonnegativity condition
+  `0 ≤ τ_p(h(x(t_{i+1})))` of a predicted inter-event duration, and
+  `impulsiveSafetyManeuver_singleStep_miet` establishes single-step MIET under `0 < τMin ≤ τ_p`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 
@@ -81,6 +87,7 @@ section ManeuverTriggerDefs
 
 /-- Predicted inter-event time rate of change along flow `F`:
 `τp'(x) = deriv τp (h x) * lieDeriv F h x`. -/
+@[expose]
 noncomputable def predictedInterEventRate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : E → E) (h : E → ℝ) (τp : ℝ → ℝ) (x : E) : ℝ :=
   deriv τp (h x) * Dynamics.lieDeriv F h x
@@ -97,7 +104,7 @@ theorem predictedInterEventRate_apply {E : Type*} [NormedAddCommGroup E] [Normed
     predictedInterEventRate F h τp x = deriv τp (h x) * Dynamics.lieDeriv F h x := rfl
 
 /-- Second-impulse maneuver trigger functional `Ξ_τ(x) = (1 + τp'(x)) / 2`. -/
-noncomputable def maneuverTriggerFn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] noncomputable def maneuverTriggerFn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : E → E) (h : E → ℝ) (τp : ℝ → ℝ) (x : E) : ℝ :=
   (1 + predictedInterEventRate F h τp x) / 2
 
@@ -114,7 +121,7 @@ theorem maneuverTriggerFn_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 
 /-- Predicted average inter-event time `((t - tPrev) + τp (h (x t))) / 2` starting from the
 first impulse time `tPrev`. -/
-noncomputable def predictedAvgInterEventTime {E : Type*} (τp : ℝ → ℝ) (h : E → ℝ)
+@[expose] noncomputable def predictedAvgInterEventTime {E : Type*} (τp : ℝ → ℝ) (h : E → ℝ)
     (tPrev : ℝ) (x : ℝ → E) (t : ℝ) : ℝ :=
   ((t - tPrev) + τp (h (x t))) / 2
 
@@ -199,11 +206,11 @@ end ManeuverTriggerDefs
 
 section ManeuverTrajectories
 
-/-- Second-impulse trigger characterization (`\eqref{trigger:int_time}`):
+/-- Second-impulse trigger characterization (Eq. (13), `main.tex:423-427`):
 `b = min {t ≥ a | Ξ(y t) ≤ 0 ∨ (a + τp (h (y a)) ≤ t ∧ Ξ_τ(y t) ≤ 0)}`, capturing
 `min {t_safe, t_τ}` when both triggers exist as well as `t_safe` when `Ξ_τ` never turns
 nonpositive after `a + τp (h (y a))`. -/
-def IsSecondImpulseTrigger {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsSecondImpulseTrigger {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : E → E) (h : E → ℝ) (dBar : ℝ) (α τp : ℝ → ℝ)
     (y : ℝ → E) (a b : ℝ) : Prop :=
   IsLeast
@@ -306,12 +313,12 @@ theorem of_safetyOnly {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 end IsSecondImpulseTrigger
 
-/-- Event-triggered safety maneuver trajectory (`\eqref{trigger:greedy}` alternating with
-`\eqref{trigger:int_time}`): an `IsImpulsiveArc` whose even steps `2 * k → 2 * k + 1` use the
+/-- Event-triggered safety maneuver trajectory (Eq. (11) at `main.tex:305-311` alternating with
+Eq. (13) at `main.tex:423-427`): an `IsImpulsiveArc` whose even steps `2 * k → 2 * k + 1` use the
 greedy trigger `IsEventTrigger`, whose odd steps `2 * k + 1 → 2 * k + 2` use
 `IsSecondImpulseTrigger`, and whose finite-jump terminal ray (if `N = n`) preserves
 `0 < greedyTriggerFn F h dBar α (x n s)` for all `s ≥ t n`. -/
-def IsSafetyManeuverTrajectory {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsSafetyManeuverTrajectory {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : E → E) (G : E → U → E) (K : E → U) (h : E → ℝ) (dBar : ℝ) (α τp : ℝ → ℝ)
     (d : ℝ → E) (N : ℕ∞) (t : ℕ → ℝ) (x : ℕ → ℝ → E) : Prop :=
   IsImpulsiveArc F G K d N t x ∧
@@ -356,7 +363,7 @@ theorem isSafetyManeuverTrajectory_iff {E U : Type*} [NormedAddCommGroup E] [Nor
 
 end ManeuverTrajectories
 
-/-! ### Global Safety and Non-Zeno Guarantees (Proposition 2 & Remark 1) -/
+/-! ### Global Safety and Non-Zeno Guarantees (Proposition 2 & Remark 3) -/
 
 section Proposition2AndRemark1
 
@@ -725,7 +732,8 @@ theorem impulsiveSafetyManeuver_singleStep_miet
         linarith [hτp_ge _ hx_nonneg]
       exact (min_le_right _ _).trans hτMin_le
 
-/-- **Remark 1 (Two-Step Inter-Event Time Comparison)**: when the second impulse occurs after
+/-- **Remark 3 (Two-Step Inter-Event Time Comparison, `main.tex:435-440`)**:
+when the second impulse occurs after
 the dwell `t₁ + τp (h x₁) ≤ t₂` with predicted subsequent inter-event time
 `τp (h x₁) ≤ τp (h x₂)`, the two-step average inter-event time
 `((t₂ - t₁) + τp (h x₂)) / 2` is at least the baseline predicted inter-event time

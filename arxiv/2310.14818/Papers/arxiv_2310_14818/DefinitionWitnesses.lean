@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mike R Jeffrey, "Elementary catastrophes
    underlying bifurcations of vector fields and PDEs", arXiv:2310.14818,
-   https://arxiv.org/abs/2310.14818v1, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
+   https://arxiv.org/abs/2310.14818v2, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module provides non-vacuity, negative, and subrank-separation witnesses for
 in `Papers.arxiv_2310_14818.Definitions`, including the closing-remarks family
 `\mathbf{F} = (x_1 + x_2^2, x_1^2 + \alpha_1 x_1 + \alpha_2 + x_2^2 + k x_1)` from Section
 `\label{sec:conc}` of Mike R. Jeffrey, *Elementary catastrophes underlying bifurcations of vector
-fields and PDEs* (`arXiv:2310.14818v1`), under standard Lean axioms.
+fields and PDEs* (`arXiv:2310.14818v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ fields and PDEs* (`arXiv:2310.14818v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v1`):
+* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v2`):
   - Section `\label{sec:intro}`, `\label{sec:bg}`: non-vacuity and sharpness of
     `HasFullSubrankAt`, `IsUnderlyingCatastropheAt`, `IsFullUnderlyingCatastropheAt`.
   - Section `\label{sec:conc}` (line 919): `k = 0` vs `k ≠ 0` subrank separation family.

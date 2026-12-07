@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Jun Gao, Hong Liu, "Many
    Hamiltonian subsets in large graphs with given density", arXiv:2301.07467
-   (arXiv:2301.07467v2), https://arxiv.org/abs/2301.07467,
+   (arXiv:2301.07467v1), https://arxiv.org/abs/2301.07467,
    DOI: https://doi.org/10.1017/s0963548323000317. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -14,10 +14,10 @@ module
 public import Papers.arxiv_2301_07467.WheelAndChain
 
 /-!
-# Closing an $\ell$-Chain into an $\ell'$-Wheel (`arXiv:2301.07467v2`)
+# Closing an $\ell$-Chain into an $\ell'$-Wheel (`arXiv:2301.07467v1`)
 
 This module formalizes under standard Lean axioms Proposition 3.3 (Section 3, Step 3,
-`\label{prop:wheel}`) from `arXiv:2301.07467v2`: given a chain `C : Chain G l` and a path
+`\label{prop:wheel}`) from `arXiv:2301.07467v1`: given a chain `C : Chain G l` and a path
 `P : G.Walk u₁ u₂` between vertices `u₁ ∈ (C.nodes i₀).cycle.support` and
 `u₂ ∈ (C.nodes j₀).cycle.support` with `i₀ + 3 ≤ j₀` whose internal vertices avoid `C.verts`,
 `Chain.closeToWheel` closes the sub-chain between `i₀` and `j₀` into a `Wheel G l'` satisfying
@@ -29,7 +29,7 @@ This module formalizes under standard Lean axioms Proposition 3.3 (Section 3, St
 
 ## Source correspondence
 
-- Section 3, Step 3 (`main.tex`, `arXiv:2301.07467v2`, lines 609–632, Proposition 3.3
+- Section 3, Step 3 (`main.tex`, `arXiv:2301.07467v1`, lines 609–632, Proposition 3.3
   `\label{prop:wheel}`): `Chain.closeToWheel`.
 -/
 

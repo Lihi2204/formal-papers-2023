@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huanshui Zhang, Hongxia Wang, "Optimization
-   Methods Rooting in Optimal Control", arXiv:2312.01334v1, https://arxiv.org/abs/2312.01334v1.
+   Methods Rooting in Optimal Control", arXiv:2312.01334v3, https://arxiv.org/abs/2312.01334v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 # Varying-Step Convergence Analysis for Algorithm 1
 
 This module formalizes Theorem 2 (Eqs. (27)–(28)) and Remark 8 from Section 3 of Zhang and Wang
-(`arXiv:2312.01334v1`), analyzing the varying-step Algorithm 1 recursion
+(`arXiv:2312.01334v3`), analyzing the varying-step Algorithm 1 recursion
 $x_{k+1} = x_k - \bar g_k(x_k)$ ($k = 0, \dots, N$).
 
 ## Main declarations

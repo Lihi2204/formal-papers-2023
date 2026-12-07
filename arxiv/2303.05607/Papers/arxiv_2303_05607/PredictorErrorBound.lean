@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dinesh Krishnamoorthy, "An Improved Data
    Augmentation Scheme for Model Predictive Control Policy Approximation", arXiv:2303.05607
-   (v1), https://arxiv.org/abs/2303.05607v1, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
+   (v2), https://arxiv.org/abs/2303.05607v2, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import PaperLib.Statistics.Asymptotic.MEstimator
 /-!
 # Piecewise-Affine Predictor Solution Manifold and Policy Approximation Error Bound
 
-Formalization of Section II.B of `arXiv:2303.05607v1`, characterizing the approximation error
+Formalization of Section II.B of `arXiv:2303.05607v2`, characterizing the approximation error
 incurred when training a parametric policy on samples generated purely by the first-order
 sensitivity predictor without Newton/SQP corrector iterations:
 
@@ -65,7 +65,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v1`,
+Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v2`,
 lines 261–301):
 - `\label{asm:inexactManifold}`: `piecewiseAffineState`, `piecewiseAffineAction`,
   `HasQuadraticPredictorError`, `hasQuadraticPredictorError_of_lipschitzDerivative`.
@@ -83,7 +83,7 @@ lines 261–301):
 ## Formalization notes
 
 See `Papers/arxiv_2303_05607/README.md` (`## Formalization Notes`) for verified mathematical
-discrepancies in `arXiv:2303.05607v1`.
+discrepancies in `arXiv:2303.05607v2`.
 -/
 
 public section

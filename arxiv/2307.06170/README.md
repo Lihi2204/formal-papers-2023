@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2307.06170v1`: Exponential Stability of Damped Euler–Bernoulli Beam
+# Formalization of `arXiv:2307.06170v2`: Exponential Stability of Damped Euler–Bernoulli Beam
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Onur Baysal, Alemdar Hasanov, and Alexandre Kawano,
 *Exponential stability of damped Euler-Bernoulli beam controlled by boundary springs and dampers*
-(`arXiv:2307.06170v1`, Journal of Mathematical Analysis and Applications, 2024).
+(`arXiv:2307.06170v2`, Journal of Mathematical Analysis and Applications, 2024).
 
 ## Formalization Notes
 
 This document records statement discrepancies identified while formalizing Onur Baysal, Alemdar
 Hasanov, and Alexandre Kawano, *Exponential stability of damped Euler-Bernoulli beam controlled by
-boundary springs and dampers* (`arXiv:2307.06170v1`,
+boundary springs and dampers* (`arXiv:2307.06170v2`,
 `Bound-control_paper_F_2_.tex`). Each item below is accompanied by a
 compiling disproof or verification theorem and its sharp amended formulation proved in Lean 4 under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -107,7 +109,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Exponential stability of damped Euler-Bernoulli beam controlled by boundary springs and dampers*
 - **Author(s)**: Onur Baysal, Alemdar Hasanov, Alexandre Kawano
 - **Copyright**: Copyright © 2024 Onur Baysal, Alemdar Hasanov, Alexandre Kawano (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.06170 (`arXiv:2307.06170v1`); DOI: https://doi.org/10.1016/j.jmaa.2023.128031; Journal of Mathematical Analysis and Applications
+- **Source**: https://arxiv.org/abs/2307.06170 (`arXiv:2307.06170v2`); DOI: https://doi.org/10.1016/j.jmaa.2023.128031; Journal of Mathematical Analysis and Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -116,7 +118,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Scope**: 100% of the paper's compiled mathematical definitions, propositions, lemmas, theorems,
   corollaries, remarks, special cases, non-vacuity witnesses, and numerical benchmark energy/auxiliary
-  formulas (`arXiv:2307.06170v1`, `Bound-control_paper_F_2_.tex`)
+  formulas (`arXiv:2307.06170v2`, `Bound-control_paper_F_2_.tex`)
   are formalized with zero `sorry`. Section 5.1 outlines a Method of Lines Hermite-cubic FEM /
   backward-difference numerical discretization scheme and Section 5.2 displays numerical plots
   (Figs. 1–6) without mathematical theorems; the exact analytical test-trajectory energy/auxiliary

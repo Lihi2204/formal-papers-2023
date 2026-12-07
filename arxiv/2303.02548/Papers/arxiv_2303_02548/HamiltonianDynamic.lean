@@ -11,8 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_02548.WalkLifting
+public import Papers.arxiv_2303_02548.Basic
 public import PaperLib.Combinatorics.SimpleGraph.Hamiltonian
+
+import Papers.arxiv_2303_02548.WalkLifting
 
 /-!
 # Ore and Dirac Theorems for Dynamic Cycles and Simple-Graph Hamiltonian Connectedness
@@ -20,8 +22,8 @@ public import PaperLib.Combinatorics.SimpleGraph.Hamiltonian
 This module formalizes Ore's Hamiltonian-connected theorem on finite simple graphs, shared
 cycle-closing and `walkUp`/`walkDown` helpers, and part (a) of the dynamic Ore theorem for
 spanning dynamic $H$-cycles with at most one parallel-edge change. Part (b) (spanning $H$-cycles
-with `0` changes), spanning $H$-path theorems, and Dirac corollaries live in
-`Papers/arxiv_2303_02548/DynamicOreCycles.lean`.
+with `0` changes) lives in `Papers/arxiv_2303_02548/DynamicOreCycles.lean`, while spanning
+$H$-path theorems and Dirac corollaries live in `Papers/arxiv_2303_02548/DynamicOrePaths.lean`.
 
 ## Main declarations
 
@@ -33,8 +35,8 @@ with `0` changes), spanning $H$-path theorems, and Dirac corollaries live in
 
 ## Source correspondence
 
-Corresponds to Ore's Hamiltonian-connectedness theorem and Section 3 (`theo:Dynamic Ore` (a)) of
-`main.tex` (lines 283–357).
+Corresponds to Ore's Hamiltonian-connectedness theorem and Section 3 Theorem 9(a)
+(`main.tex:283-286`).
 
 ## Formalization Notes
 
@@ -574,9 +576,9 @@ end SharedGraphHelpers
 
 section DynamicOrePartA
 
-/-- **Dynamic Ore theorem (`theo:Dynamic Ore` (a)) under `IsAdjDynamicEdgeSet`**: if `G` is
-finite, nonempty, every `auxGraph G H c u` is complete `k_u`-partite (`2 ≤ k_u`), and every pair
-of distinct vertices not joined by an adjacent-dynamic edge set satisfies
+/-- **Dynamic Ore theorem (Theorem 9(a), `main.tex:283-286`) under `IsAdjDynamicEdgeSet`**: if
+`G` is finite, nonempty, every `auxGraph G H c u` is complete `k_u`-partite (`2 ≤ k_u`), and every
+pair of distinct vertices not joined by an adjacent-dynamic edge set satisfies
 `V(G).ncard ≤ adjDynamicDegree G H c u + adjDynamicDegree G H c v`, then `G` admits a spanning
 dynamic `H`-cycle with at most one parallel-edge change. -/
 theorem hamiltonianDynamicCycle_of_ore_adjDynamic {V E C : Type*} (G : Graph V E) [G.Loopless]
@@ -628,7 +630,7 @@ theorem hamiltonianDynamicCycle_of_ore_adjDynamic {V E C : Type*} (G : Graph V E
     rw [hW_supp, List.mem_map]
     exact ⟨⟨z, hz⟩, List.mem_append_left _ (hT_ham.mem_support ⟨z, hz⟩), rfl⟩
 
-/-- **Verbatim Dynamic Ore theorem (`theo:Dynamic Ore` (a))** when `H` is loopless and
+/-- **Verbatim Dynamic Ore theorem (Theorem 9(a), `main.tex:283-286`)** when `H` is loopless and
 complete multipartite, phrased directly in terms of `IsDynamicEdgeSet` and `dynamicDegree`. -/
 theorem hamiltonianDynamicCycle_of_ore_loopless_completeMultipartite {V E C : Type*}
     (G : Graph V E) [G.Loopless] (H : LoopedGraph C) (hloop : H.loopSet = ∅)
@@ -664,7 +666,7 @@ lemma fin_ofNat_add_one {n : ℕ} [NeZero n] (a : Fin n) (d : ℕ) :
 
 /-- Walk advancing `d` steps forward along a cyclic enumeration `v : Fin n ≃ W` starting from
 `v a`. -/
-def walkUp {W : Type*} {S : SimpleGraph W} {n : ℕ} [NeZero n]
+@[expose] def walkUp {W : Type*} {S : SimpleGraph W} {n : ℕ} [NeZero n]
     (v : Fin n ≃ W) (hc : ∀ i : Fin n, S.Adj (v i) (v (i + 1))) (a : Fin n) :
     (d : ℕ) → S.Walk (v a) (v (a + Fin.ofNat n d))
   | 0 => SimpleGraph.Walk.nil.copy rfl (by simp)
@@ -729,7 +731,7 @@ private lemma fin_sub_add_cancel_ofNat {n : ℕ} [NeZero n] (a : Fin n) {d s : �
 
 /-- Walk stepping `d` vertices backward along a cyclic enumeration `v : Fin n ≃ W` starting from
 `v a`. -/
-def walkDown {W : Type*} {S : SimpleGraph W} {n : ℕ} [NeZero n]
+@[expose] def walkDown {W : Type*} {S : SimpleGraph W} {n : ℕ} [NeZero n]
     (v : Fin n ≃ W) (hc : ∀ i : Fin n, S.Adj (v i) (v (i + 1))) (a : Fin n) (d : ℕ) :
     S.Walk (v a) (v (a - Fin.ofNat n d)) :=
   (walkUp v hc (a - Fin.ofNat n d) d).reverse.copy (by congr 1; simp) rfl

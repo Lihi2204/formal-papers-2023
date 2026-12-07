@@ -1,10 +1,10 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Minibatch
-   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307,
+   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Mini-Batch
+   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307v3,
    https://arxiv.org/abs/2306.00307, DOI: https://doi.org/10.1137/23m1576372. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,24 +16,23 @@ public import Papers.arxiv_2306_00307.Problem
 import Mathlib.Algebra.Order.Star.Real
 
 /-!
-# Sampling Operator, Gram-Matrix Resolvent, and Mini-Batch Representer Theorem (`arXiv:2306.00307`)
+# Sampling Operator, Resolvent, and Mini-Batch Representer (`arXiv:2306.00307v3`)
 
 This module formalizes the finite-dimensional reduction of the infinite-dimensional Hilbert-space
 mini-batch subproblems and full-batch Moreau-envelope problem of Xianjin Yang and Houman Owhadi,
-*A Minibatch Method for Solving Nonlinear PDEs with Gaussian Processes*
-(`arXiv:2306.00307`, `StochasticGP.tex`):
+*A Mini-Batch Method for Solving Nonlinear PDEs with Gaussian Processes*
+(`arXiv:2306.00307v3`, `MinibatchGP.tex`):
 
 1. **Sampling block spaces, restriction/patching maps, and flat vector coordinates**:
    `BlockSpace`, `FlatIdx`, `restrictBox`, `patchOutside`, `toFlatVec`, and `ofFlatVec`, together
    with inner-product / dot-product isometric identifications and box-constraint preservation.
-2. **Sampling operator, Gram matrix, and resolvent identities (Lemma `solm`)**:
+2. **Sampling operator, Gram matrix, and resolvent identities (Lemma 2.4)**:
    `samplingOp`, `gramMatrix`, positive semidefiniteness of the Gram matrix, strict positive
    definiteness and invertibility of `gramMatrix phi I + γ • 1` for `0 < γ`, explicit finite-sum
    adjoint formula `samplingOp_adjoint_apply`, Gram factorization `samplingOp_comp_adjoint`, and the
    infinite-to-finite-dimensional resolvent identities `samplingOp_comp_adjoint_add_smul_symm`,
-   `samplingOp_resolvent_adjoint_eq`, and
-   `id_sub_samplingOp_resolvent`.
-3. **Representer formula and reduced objective (Lemma `nlreprelm` & Eq. `\label{nldefpsi}`)**:
+   `samplingOp_resolvent_adjoint_eq`, and `id_sub_samplingOp_resolvent`.
+3. **Representer formula and reduced objective (Lemma 2.5 & Eq. (3.15))**:
    `representerMap`, `reducedBatchObj`, `reducedFullObj`, the exact completing-the-square
    identities `miniBatchObj_add_prox_eq_reducedBatchObj` and `relaxedObj_eq_reducedFullObj_add`,
    the full representer characterization `isMinOn_miniBatchObj_iff_reducedBatchObj`, convexity of
@@ -58,33 +57,31 @@ mini-batch subproblems and full-batch Moreau-envelope problem of Xianjin Yang an
 
 ## Source correspondence
 
-- Lemma `\label{solm}` (`lines 432–450`, Eqs. `\label{eqre0}`):
+- Lemma 2.4 (`MinibatchGP.tex:446-464`, Eqs. (2.13)–(2.14)):
   `samplingOp`, `gramMatrix`, `gramMatrix_posSemidef`, `gramMatrix_add_smul_posDef`,
   `samplingOp_adjoint_apply`, `samplingOp_comp_adjoint`,
   `bijective_samplingOp_adjoint_comp_add_smul`, `bijective_samplingOp_comp_adjoint_add_smul`,
   `samplingOp_comp_adjoint_add_smul_symm`, `samplingOp_resolvent_adjoint_eq`,
   `id_sub_samplingOp_resolvent`.
-- Lemma `\label{nlreprelm}` and Appendix proof (`lines 453–470`, `1165–1191`, Eqs.
-  `\label{nluzprli}`):
+- Lemma 2.5 and Appendix A proof (`MinibatchGP.tex:467-484`, `1201-1227`, Eqs. (2.15)–(2.17)):
   `representerMap`, `reducedBatchObj`, `miniBatchObj_add_prox_eq_reducedBatchObj`,
   `representer_of_isMinOn_miniBatchObj`, `isMinOn_reducedBatchObj_of_isMinOn_miniBatchObj`,
   `isMinOn_reducedBatchObj_patchOutside`, `eq_patchOutside_of_isMinOn_miniBatchObj`,
   `isMinOn_miniBatchObj_iff_reducedBatchObj`, `exists_isMinOn_miniBatchObj`.
-- Section 3.3 Corollary `\label{nlproxmp}` (`lines 696–698`, Eq. `\label{nldefpsi}`):
+- Section 3.3 Corollary 3.9 (`MinibatchGP.tex:710-726`, Eq. (3.15)):
   `reducedFullObj`, `relaxedObj_eq_reducedFullObj_add`,
   `isMinOn_relaxedObj_iff_reducedFullObj`, `convexOn_reducedFullQuad`.
 
 ## Formalization Notes
 
 None in the finite-dimensional reduction results formalized in this module; note that for
-`\gamma = 0` in Lemma `\label{nlreprelm}`, coordinates outside `\mathcal{I}` are not forced
-to match `\bar{\boldsymbol{z}}`, though `patchOutside I zBar zDag` remains a valid minimizer
+`γ = 0` in Lemma 2.5, coordinates outside `I` are not forced
+to match `z̄`, though `patchOutside I zBar zDag` remains a valid minimizer
 in `Optimization.productSet X` (`isMinOn_reducedBatchObj_patchOutside`), and uniqueness outside
-`\mathcal{I}`
-holds whenever `\gamma > 0` (`eq_patchOutside_of_isMinOn_miniBatchObj`).
+`I` holds whenever `γ > 0` (`eq_patchOutside_of_isMinOn_miniBatchObj`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -124,12 +121,12 @@ def restrictBox (I : Finset (Fin N)) : LatentSpace n →L[ℝ] BlockSpace n I :=
 
 /-- Definitional unfolding of `restrictBox`. -/
 theorem restrictBox_def (I : Finset (Fin N)) (z : LatentSpace n) :
-    restrictBox I z = WithLp.toLp 2 fun i : I ↦ z i.1 := rfl
+    restrictBox I z = WithLp.toLp 2 fun i : I ↦ z i.1 := by rfl
 
 /-- Block-coordinate evaluation of `restrictBox`. -/
 @[simp, grind =]
 theorem restrictBox_apply (I : Finset (Fin N)) (z : LatentSpace n) (i : I) :
-    restrictBox I z i = z i.1 := rfl
+    restrictBox I z i = z i.1 := by rfl
 
 /-- Squared Euclidean norm of `restrictBox I z` equals `∑ i ∈ I, ‖z i‖ ^ 2`. -/
 theorem norm_sq_restrictBox (I : Finset (Fin N)) (z : LatentSpace n) :
@@ -146,7 +143,7 @@ def patchOutside (I : Finset (Fin N)) (zBar z : LatentSpace n) : LatentSpace n :
 
 /-- Definitional unfolding of `patchOutside`. -/
 theorem patchOutside_def (I : Finset (Fin N)) (zBar z : LatentSpace n) :
-    patchOutside I zBar z = WithLp.toLp 2 fun i ↦ if i ∈ I then z i else zBar i := rfl
+    patchOutside I zBar z = WithLp.toLp 2 fun i ↦ if i ∈ I then z i else zBar i := by rfl
 
 /-- Inside `I`, `patchOutside I zBar z` agrees with `z`. -/
 @[simp, grind =]
@@ -216,12 +213,12 @@ def toFlatVec (I : Finset (Fin N)) : BlockSpace n I →ₗ[ℝ] (FlatIdx n I →
 
 /-- Definitional unfolding of `toFlatVec`. -/
 theorem toFlatVec_def (I : Finset (Fin N)) (v : BlockSpace n I) (p : FlatIdx n I) :
-    toFlatVec I v p = v p.1 p.2 := rfl
+    toFlatVec I v p = v p.1 p.2 := by rfl
 
 /-- Evaluation of `toFlatVec` at a sigma index `p : FlatIdx n I`. -/
 @[simp, grind =]
 theorem toFlatVec_apply (I : Finset (Fin N)) (v : BlockSpace n I) (p : FlatIdx n I) :
-    toFlatVec I v p = v p.1 p.2 := rfl
+    toFlatVec I v p = v p.1 p.2 := by rfl
 
 /-- Linear un-flattening map `(FlatIdx n I → ℝ) →ₗ[ℝ] BlockSpace n I`. -/
 def ofFlatVec (I : Finset (Fin N)) : (FlatIdx n I → ℝ) →ₗ[ℝ] BlockSpace n I where
@@ -232,12 +229,12 @@ def ofFlatVec (I : Finset (Fin N)) : (FlatIdx n I → ℝ) →ₗ[ℝ] BlockSpac
 /-- Definitional unfolding of `ofFlatVec`. -/
 theorem ofFlatVec_def (I : Finset (Fin N)) (c : FlatIdx n I → ℝ) :
     ofFlatVec I c =
-      WithLp.toLp 2 fun i : I ↦ WithLp.toLp 2 fun j : Fin (n i.1) ↦ c ⟨i, j⟩ := rfl
+      WithLp.toLp 2 fun i : I ↦ WithLp.toLp 2 fun j : Fin (n i.1) ↦ c ⟨i, j⟩ := by rfl
 
 /-- Block and entry evaluation of `ofFlatVec`. -/
 @[simp, grind =]
 theorem ofFlatVec_apply (I : Finset (Fin N)) (c : FlatIdx n I → ℝ) (i : I) (j : Fin (n i.1)) :
-    ofFlatVec I c i j = c ⟨i, j⟩ := rfl
+    ofFlatVec I c i j = c ⟨i, j⟩ := by rfl
 
 /-- Left inverse relation `ofFlatVec I (toFlatVec I v) = v`. -/
 @[simp, grind =]
@@ -295,20 +292,24 @@ def samplingOp (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
 /-- Definitional unfolding of `samplingOp`. -/
 theorem samplingOp_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (I : Finset (Fin N)) (u : U) :
-    samplingOp phi I u = WithLp.toLp 2 fun i : I ↦ evalVec (phi i.1) u := rfl
+    samplingOp phi I u = WithLp.toLp 2 fun i : I ↦ evalVec (phi i.1) u := by
+  ext i j
+  simp [samplingOp, evalVecCLM_apply]
 
 /-- Block-coordinate evaluation of `samplingOp`. -/
 @[simp, grind =]
 theorem samplingOp_apply (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (I : Finset (Fin N)) (u : U) (i : I) :
-    samplingOp phi I u i = evalVec (phi i.1) u := rfl
+    samplingOp phi I u i = evalVec (phi i.1) u := by
+  simp [samplingOp, evalVecCLM_apply]
 
 private lemma norm_sq_samplingOp_sub (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (I : Finset (Fin N)) (u : U) (z : LatentSpace n) :
     ‖samplingOp phi I u - restrictBox I z‖ ^ 2 = ∑ i ∈ I, ‖evalVec (phi i) u - z i‖ ^ 2 := by
   rw [PiLp.norm_sq_eq_of_L2]
   have h : ∀ i : I, ‖(samplingOp phi I u - restrictBox I z) i‖ ^ 2 =
-      ‖evalVec (phi i.1) u - z i.1‖ ^ 2 := fun i ↦ rfl
+      ‖evalVec (phi i.1) u - z i.1‖ ^ 2 := fun i ↦ by
+    rw [PiLp.sub_apply, samplingOp_apply, restrictBox_apply]
   change ∑ i : I, ‖(samplingOp phi I u - restrictBox I z) i‖ ^ 2 =
     ∑ i ∈ I, ‖evalVec (phi i) u - z i‖ ^ 2
   simp_rw [h]
@@ -330,13 +331,13 @@ def gramMatrix (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
 /-- Definitional unfolding of `gramMatrix`. -/
 theorem gramMatrix_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (I : Finset (Fin N)) :
-    gramMatrix phi I = Matrix.of fun p q ↦ phi p.1.1 p.2 (covOp U (phi q.1.1 q.2)) := rfl
+    gramMatrix phi I = Matrix.of fun p q ↦ phi p.1.1 p.2 (covOp U (phi q.1.1 q.2)) := by rfl
 
 /-- Entrywise evaluation of `gramMatrix`. -/
 @[simp, grind =]
 theorem gramMatrix_apply (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (I : Finset (Fin N)) (p q : FlatIdx n I) :
-    gramMatrix phi I p q = phi p.1.1 p.2 (covOp U (phi q.1.1 q.2)) := rfl
+    gramMatrix phi I p q = phi p.1.1 p.2 (covOp U (phi q.1.1 q.2)) := by rfl
 
 /-- The Gram matrix `gramMatrix phi I` is symmetric (Hermitian over `ℝ`). -/
 theorem gramMatrix_isHermitian (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -514,7 +515,7 @@ section Representer
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 variable {N : ℕ} {n : Fin N → ℕ}
 
-/-- Explicit finite-dimensional representer map (`\label{nluzprli}`, line 463):
+/-- Explicit finite-dimensional representer map (`MinibatchGP.tex:475`, Eq. (2.16)):
 `u†(z) = S_I^* (K(ϕ_I, ϕ_I) + (λ |I| / β) I)⁻¹ z_I`. -/
 def representerMap (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (I : Finset (Fin N)) (lam beta : ℝ) (z : LatentSpace n) : U :=
@@ -530,7 +531,7 @@ theorem representerMap_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
       (samplingOp phi I).adjoint
         (ofFlatVec I
           ((gramMatrix phi I + (lam * (I.card : ℝ) / beta) • 1)⁻¹ *ᵥ
-            toFlatVec I (restrictBox I z))) := rfl
+            toFlatVec I (restrictBox I z))) := by rfl
 
 private lemma representerMap_eq_resolvent (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     {I : Finset (Fin N)} (hI : I.Nonempty) {lam beta : ℝ} (hlam : 0 < lam) (hbeta : 0 < beta)
@@ -545,7 +546,7 @@ private lemma representerMap_eq_resolvent (phi : ∀ i : Fin N, Fin (n i) → St
   intro δ hδ
   rw [representerMap_def, samplingOp_resolvent_adjoint_eq phi I hδ (restrictBox I z)]
 
-/-- Reduced finite-dimensional mini-batch objective (`\label{nlmzp}`, line 468):
+/-- Reduced finite-dimensional mini-batch objective (`MinibatchGP.tex:480`, Eq. (2.17)):
 `(λ / 2) z_I^T (K(ϕ_I, ϕ_I) + (λ |I| / β) I)⁻¹ z_I + (2 |I|)⁻¹ ∑_{i ∈ I} (f_i(z_i) - y_i)^2`
 plus the proximal term `(γ / 2) ‖z - zBar‖^2`. -/
 def reducedBatchObj (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -570,9 +571,9 @@ theorem reducedBatchObj_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U
             ((gramMatrix phi I + (lam * (I.card : ℝ) / beta) • 1)⁻¹ *ᵥ
               toFlatVec I (restrictBox I z))) +
         (2 * (I.card : ℝ))⁻¹ * ∑ i ∈ I, (f i (z i) - y i) ^ 2 +
-        (gamma / 2) * ‖z - zBar‖ ^ 2 := rfl
+        (gamma / 2) * ‖z - zBar‖ ^ 2 := by rfl
 
-/-- Reduced finite-dimensional full-sample objective `ψ(z)` (`\label{nldefpsi}`, line 697):
+/-- Reduced finite-dimensional full-sample objective `ψ(z)` (`MinibatchGP.tex:716`, Eq. (3.15)):
 `(λ / 2) z^T (K(ϕ, ϕ) + (λ N / β) I)⁻¹ z + (2 N)⁻¹ ∑_i (f_i(z_i) - y_i)^2`. -/
 def reducedFullObj (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
@@ -592,7 +593,7 @@ theorem reducedFullObj_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
           (toFlatVec Finset.univ (restrictBox Finset.univ z) ⬝ᵥ
             ((gramMatrix phi Finset.univ + (lam * (N : ℝ) / beta) • 1)⁻¹ *ᵥ
               toFlatVec Finset.univ (restrictBox Finset.univ z))) +
-        (2 * (N : ℝ))⁻¹ * ∑ i : Fin N, (f i (z i) - y i) ^ 2 := rfl
+        (2 * (N : ℝ))⁻¹ * ∑ i : Fin N, (f i (z i) - y i) ^ 2 := by rfl
 
 /-- Over `Finset.univ`, `reducedBatchObj` splits as `reducedFullObj` plus the proximal term. -/
 theorem reducedBatchObj_univ (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -724,7 +725,7 @@ theorem relaxedObj_eq_reducedFullObj_add (hN : 0 < N)
     Finset.card_univ, Fintype.card_fin] at h
   exact h
 
-/-- Representer formula (`\label{nluzprli}`, Lemma `\label{nlreprelm}`): any minimizer
+/-- Representer formula (`MinibatchGP.tex:475`, Eq. (2.16), Lemma 2.5): any minimizer
 `(uDag, zDag)` of `miniBatchObj phi f y lam beta I u z + (gamma / 2) * ‖z - zBar‖ ^ 2` over
 `Set.univ ×ˢ Optimization.productSet X` satisfies `uDag = representerMap phi I lam beta zDag`. -/
 theorem representer_of_isMinOn_miniBatchObj
@@ -757,7 +758,7 @@ theorem representer_of_isMinOn_miniBatchObj
     nlinarith [norm_nonneg (uDag - representerMap phi I lam beta zDag)]
   exact sub_eq_zero.mp (norm_eq_zero.mp hzero)
 
-/-- Reduced finite-dimensional minimization (`\label{nlmzp}`, Lemma `\label{nlreprelm}`):
+/-- Reduced finite-dimensional minimization (`MinibatchGP.tex:480`, Eq. (2.17), Lemma 2.5):
 if `(uDag, zDag)` minimizes `miniBatchObj phi f y lam beta I u z + (gamma / 2) * ‖z - zBar‖ ^ 2`
 over `Set.univ ×ˢ Optimization.productSet X`, then `zDag` minimizes
 `reducedBatchObj phi f y lam beta I gamma zBar` over `Optimization.productSet X`. -/
@@ -805,11 +806,9 @@ private lemma reducedBatchObj_patchOutside_le
   rw [hsum, norm_sq_sub_eq_patchOutside_add I zBar z]
   ring
 
-/-- For `0 ≤ gamma` and `zBar ∈ Optimization.productSet X`, the patched vector `patchOutside I zBar
-zDag`
-belongs to `Optimization.productSet X` and also minimizes `reducedBatchObj` over
-`Optimization.productSet X`
-(Lemma `\label{nlreprelm}`). -/
+/-- For `0 ≤ gamma` and `zBar ∈ Optimization.productSet X`, the patched vector
+`patchOutside I zBar zDag` belongs to `Optimization.productSet X` and also minimizes
+`reducedBatchObj` over `Optimization.productSet X` (Lemma 2.5, `MinibatchGP.tex:467-484`). -/
 theorem isMinOn_reducedBatchObj_patchOutside
     {phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U}
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ}
@@ -835,9 +834,8 @@ theorem isMinOn_reducedBatchObj_patchOutside
   exact hle.trans (hz_min hz)
 
 /-- When `0 < gamma` and `zBar ∈ Optimization.productSet X`, any minimizer `(uDag, zDag)` of the
-proximal
-mini-batch objective agrees with `zBar` outside `I`, i.e. `zDag = patchOutside I zBar zDag`
-(Lemma `\label{nlreprelm}`). -/
+proximal mini-batch objective agrees with `zBar` outside `I`, i.e. `zDag = patchOutside I zBar zDag`
+(Lemma 2.5, `MinibatchGP.tex:467-484`). -/
 theorem eq_patchOutside_of_isMinOn_miniBatchObj
     {phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U}
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ}
@@ -872,8 +870,8 @@ theorem eq_patchOutside_of_isMinOn_miniBatchObj
 
 /-- Full equivalence between minimizing the infinite-dimensional proximal mini-batch objective over
 `Set.univ ×ˢ Optimization.productSet X` and minimizing `reducedBatchObj` over
-`Optimization.productSet X` paired with
-the representer formula `uDag = representerMap phi I lam beta zDag` (Lemma `\label{nlreprelm}`). -/
+`Optimization.productSet X` paired with the representer formula
+`uDag = representerMap phi I lam beta zDag` (Lemma 2.5, `MinibatchGP.tex:467-484`). -/
 theorem isMinOn_miniBatchObj_iff_reducedBatchObj
     {phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U}
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ}
@@ -1011,8 +1009,7 @@ theorem convexOn_reducedFullQuad (phi : ∀ i : Fin N, Fin (n i) → StrongDual 
 
 /-- Existence of a constrained minimizer `(uDag, zDag)` for the proximal mini-batch objective over
 `Set.univ ×ˢ Optimization.productSet X` when each `X i` is compact and nonempty and each `f i` is
-continuous
-on `X i` (Lemma `\label{nlreprelm}`). -/
+continuous on `X i` (Lemma 2.5, `MinibatchGP.tex:467-484`). -/
 theorem exists_isMinOn_miniBatchObj
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)

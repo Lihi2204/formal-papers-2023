@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Du, Philip B. Zhang, "Enumerations of
    some pattern-avoiding Fishburn permutations", arXiv:2302.13767,
-   https://arxiv.org/abs/2302.13767v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.13767v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,12 +15,12 @@ public import PaperLib.Combinatorics.PermutationPattern.FerrersWilf
 public import PaperLib.Combinatorics.PermutationPattern.SchroderPatterns
 
 /-!
-# Classical Permutation Patterns and Poset Identities for `arXiv:2302.13767v1`
+# Classical Permutation Patterns and Poset Identities for `arXiv:2302.13767v3`
 
 Canonical definitions, explicit index-inequality characterizations, direct-sum decompositions,
 poset containment relations, and computable sum-indecomposability for the classical permutation
 patterns studied in Yujie Du and Philip B. Zhang, *On enumeration of pattern-avoiding Fishburn
-permutations* (`arXiv:2302.13767v1`, staged in `Fishburn.tex`):
+permutations* (`arXiv:2302.13767v3`, staged in `Fishburn.tex`):
 
 - The seven classical patterns not already named in
   `PaperLib.Combinatorics.PermutationPattern`: length-4 patterns `perm2134` (`2134`) and
@@ -54,7 +54,7 @@ permutations* (`arXiv:2302.13767v1`, staged in `Fishburn.tex`):
 
 ## Source correspondence
 
-- `Fishburn.tex` (`arXiv:2302.13767v1`):
+- `Fishburn.tex` (`arXiv:2302.13767v3`):
   - Section 1 (, direct-sum definitions, ):
     classical pattern constants, direct-sum decompositions, and subpattern embeddings into `3142`.
 

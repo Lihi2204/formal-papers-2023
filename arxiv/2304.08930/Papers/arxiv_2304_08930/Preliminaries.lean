@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Geanina Zaharia, Diana-Rodica Munteanu, "A Method for Solving quadratic Equations in Real
-Quaternion Algebra by using Scilab software", arXiv:2304.08930v2,
+Quaternion Algebra by using Scilab software", arXiv:2304.08930v3,
 https://arxiv.org/abs/2304.08930. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import PaperLib.Algebra.Quaternion.QuadraticEquation
 # Preliminaries on Generalized Quaternion Algebras
 
 Formalization of Section 2 (`PRELIMINARIES`, lines 80–167 of
-`main.tex`, `arXiv:2304.08930v2`) on the generalized quaternion
+`main.tex`, `arXiv:2304.08930v3`) on the generalized quaternion
 algebra `ℍ[K, α, β] = QuaternionAlgebra K α 0 β`:
 
 1. **Basis and multiplication table (Eq. (1))**: basis coordinate identities, basis

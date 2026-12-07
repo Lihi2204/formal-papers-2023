@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,8 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2301_12543.Foliation
-public import Papers.arxiv_2301_12543.NormalizedField
+public import Papers.arxiv_2301_12543.MetricCalculus
 
+import Papers.arxiv_2301_12543.NormalizedField
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Analysis.Normed.Module.ContinuousInverse
@@ -24,7 +25,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Reg
 
 This module establishes the 1-dimensional intersection of a trajectory-tangent rank-2 foliation
 distribution with a complementary CLF span and constructs the continuous unit-slope function `β` of
-Section 7 Proposition 7.2 of Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
+Section 7 Proposition 7.2 of Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v3`
 (`lyapunov.tex`), under standard Lean axioms.
 
 ## Main declarations
@@ -41,8 +42,7 @@ Section 7 Proposition 7.2 of Massimo Marino and Doriano Brogioli, `arXiv:2301.12
 
 ## Source correspondence
 
-* Section 7 (`\label{prop:geo:foliation:CLF}`,
-  lines 1337–1402 of `arXiv:2301.12543v2`).
+* Section 7, Proposition 7.2 (lines 1460–1530 of `arXiv:2301.12543v3`).
 
 ## Formalization notes
 

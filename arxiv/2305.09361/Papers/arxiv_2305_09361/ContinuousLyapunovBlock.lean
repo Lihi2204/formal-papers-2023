@@ -24,7 +24,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 This module formalizes the continuous-time tensor Lyapunov theory and extended tensor block Arnoldi
 (ETBAA) projection method described in the concluding remark of Section 5.2 (lines 1044–1046) of
 Hamadi, Jbilou, and Ratnani, *A model reduction method for large-scale linear multidimensional
-dynamical systems* (`arXiv:2305.09361v1`), inside `namespace Papers.arxiv_2305_09361` under
+dynamical systems* (`arXiv:2305.09361v2`), inside `namespace Papers.arxiv_2305_09361` under
 standard Lean axioms:
 
 1. **Unique Solvability, Symmetry, and `PosDef` Bridge for Continuous-Time Lyapunov Equations**:
@@ -64,7 +64,7 @@ Corresponds to `ML_MOR_arxiv_ver.tex`, Section 5.2 Remark
 
 ## Formalization Notes
 
-* Section 5.2 Remark (`arXiv:2305.09361v1`, line 1045) writes the continuous-time Lyapunov equation
+* Section 5.2 Remark (`arXiv:2305.09361v2`, line 1045) writes the continuous-time Lyapunov equation
   as `𝒜 * 𝒳 - 𝒳 * 𝒜ᵀ = ℬ * ℬᵀ`, whereas continuous-time MLTI systems `x'(t) = 𝒜 * x(t) + ℬ * u(t)`
   yield `𝒜 * 𝒳 + 𝒳 * 𝒜ᵀ + ℬ * ℬᵀ = 0` (equivalently `(-𝒜) * 𝒳 + 𝒳 * (-𝒜)ᵀ = ℬ * ℬᵀ`). Whenever
   `𝒜 = 𝒜ᵀ` and `ℬ ≠ 0`, `tr(𝒜 * 𝒳 - 𝒳 * 𝒜ᵀ) = 0 < ‖ℬ‖² = tr(ℬ * ℬᵀ)`, so the printed equation has
@@ -899,7 +899,7 @@ theorem not_exists_contLyap_minus_of_isSymm {J₁ J₂ K₁ K₂ : ℕ}
   rw [hX] at htr_lhs
   linarith
 
-/-- **Concrete Hurwitz counterexample to the minus-sign typo (`arXiv:2305.09361v1`, line 1045)**:
+/-- **Concrete Hurwitz counterexample to the minus-sign typo (`arXiv:2305.09361v2`, line 1045)**:
 on `Tensor4 2 1 2 1 ℝ`, the coupled symmetric negative-definite Hurwitz tensor
 `A = ![![-2, 1], ![1, -2]]` and nonzero input `B = ![1, 0]` satisfy `(-A).PosDef` (so all tensor
 eigenvalues have strictly negative real part), yet `A * X - X * Aᵀ = B * Bᵀ` admits **no**

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng-Yang Yu, Mingjie Shao, Wei-Kun Chen,
    Ya-Feng Liu, Wing-Kin Ma, "An Efficient Global Algorithm for One-Bit Maximum-Likelihood MIMO
-   Detection", arXiv:2306.15167 (v1), https://arxiv.org/abs/2306.15167v1. Public domain dedication
+   Detection", arXiv:2306.15167 (v2), https://arxiv.org/abs/2306.15167v2. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # MILP Reformulation of One-Bit Maximum-Likelihood MIMO Detection
 
-This module formalizes Section III-A of `arXiv:2306.15167v1`, including:
+This module formalizes Section III-A of `arXiv:2306.15167v2`, including:
 - The derivative, strict convexity, and supporting tangent line inequality of the scalar negative
   log-CDF function $z \mapsto -\log \Phi(z)$.
 - The gradient $\nabla g_i(\bx)$ of the per-antenna loss $g_i(\bx)$, proved to be the actual
@@ -54,7 +54,7 @@ This module formalizes Section III-A of `arXiv:2306.15167v1`, including:
 
 ## Source correspondence
 
-- `OneBitMIMO_SPAWC_revision.tex` (`arXiv:2306.15167v1`):
+- `OneBitMIMO_SPAWC_revision.tex` (`arXiv:2306.15167v2`):
   - `\label{eq:ML2}` (lines 339–350): `epigraphObj`, `IsEpigraphFeasible`, `IsEpigraphOptimal`,
     `isEpigraphOptimal_iff_isMLOptimal`.
   - `\label{eq:convex}` (lines 351–359): `negLogStdNormalCDFDeriv`,

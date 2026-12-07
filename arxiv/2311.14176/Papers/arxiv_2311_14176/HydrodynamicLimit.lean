@@ -27,7 +27,7 @@ Formalizes Proposition 2.5 (`pr:limit-profile`, `main.tex` lines 385–392, prov
 heat flow $\partial_t \rho = \frac{1}{2} \Delta \rho$ on `UnitAddTorus (Fin d)`,
 counterexamples to literal display discrepancies, and the sharp repaired Lipschitz hydrodynamic
 limit) of Federico Sau, *Concentration and local smoothness of the averaging process*
-(`arXiv:2311.14176v1`).
+(`arXiv:2311.14176v2`).
 
 All declarations are proved under standard Lean axioms.
 
@@ -50,7 +50,7 @@ All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2311.14176v1`):
+* `main.tex` (`arXiv:2311.14176v2`):
   * Section 2.2 (Proposition 2.5 `pr:limit-profile`, Corollary 2.6 `cor:HDL`, lines 385–404).
   * Section 6 (proof of Proposition 2.5, lines 881–892).
 

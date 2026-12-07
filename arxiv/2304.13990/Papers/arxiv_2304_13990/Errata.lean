@@ -20,7 +20,7 @@ public import Papers.arxiv_2304_13990.Decomposition
 
 Concrete counterexample on canonical carriers for the dimension formula in Section 3
 (`Cartesian_Symmetry_Classes_1402_09_10.tex`, lines 413–418) of Gholami and Zamani
-(`arXiv:2304.13990v1`).
+(`arXiv:2304.13990v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Concrete counterexample on canonical carriers for the dimension formula in Secti
 ## Formalization note
 
 - **Section 3, third theorem (`Cartesian_Symmetry_Classes_1402_09_10.tex`, lines 413–418,
-  `arXiv:2304.13990v1`)**: In the transition from line 436 to line 437 of the proof and in the
+  `arXiv:2304.13990v2`)**: In the transition from line 436 to line 437 of the proof and in the
   displayed theorem statement (line 416), the outer summation $\sum_{j=1}^k$ over the $k$
   nontrivial orbits was omitted, leaving a single product
   $\prod_{\ell \ne j} \frac{1}{m_\ell} \sum_{d \mid m_\ell} c_{m_\ell / d}(q_\ell)$ (with free

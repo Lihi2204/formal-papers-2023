@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2305_18929.Basic
 
+import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
@@ -46,28 +47,28 @@ counterexample to the literal implicit stepsize inequality in `arXiv:2305.18929v
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`):
 
-* Section 5 (`alg:Clip21-GD`) and Section 5.2 (`lem:multinode-clippedEF21` Lyapunov potential):
-  `multiNodeState`, `multiNodeIter`, `multiNodeVel`, `multiNodePrevVel`, `multiNodeAvgVel`,
-  `multiNodeMaxGradNorm`, `multiNodeEta`, `multiNodeLyapunovCoeff`, `multiNodeLyapunov`.
-* Appendix I.1 (`claim:bound_diff_case_on_multinode`): `multiNode_norm_grad_sub_vel_le`.
-* Appendix I.1 (`claim:v_0_multinode`): `multiNode_norm_avgVel_zero_le_of_le`,
+* Section 5 (Algorithm 2, lines 383–399) and Section 5.2 (Lemma 5.4 Lyapunov potential, lines
+  492–507): `multiNodeState`, `multiNodeIter`, `multiNodeVel`, `multiNodePrevVel`,
+  `multiNodeAvgVel`, `multiNodeMaxGradNorm`, `multiNodeEta`, `multiNodeLyapunovCoeff`,
+  `multiNodeLyapunov`.
+* Appendix I.1 (Claim I.1, lines 1357–1363): `multiNode_norm_grad_sub_vel_le`.
+* Appendix I.1 (Claim I.2, lines 1379–1384): `multiNode_norm_avgVel_zero_le_of_le`,
   `multiNode_norm_avgVel_zero_le`.
-* Appendix I.1 (`claim:v_k_multinode`): `multiNode_norm_avgVel_succ_le`,
+* Appendix I.1 (Claim I.3, lines 1403–1409): `multiNode_norm_avgVel_succ_le`,
   `multiNode_norm_avgVel_le_of_pos`.
-* Appendix I.1 (`claim:stepsize_multinode_on`): `multiNode_four_mul_LMax_mul_sqrt_le`.
+* Appendix I.1 (Claim I.4, lines 1445–1455): `multiNode_four_mul_LMax_mul_sqrt_le`.
 
 ## Formalization Notes
 
-* In Lemma `lem:multinode-clippedEF21` (`\eqref{eq:stepsize_multi_node_clipped_EF21}`,
-  lines 499–506 of `Clip21-neurIPS.tex`), the first stepsize bound `γ ≤ φ_0 / (B - τ)^2` is
-  implicit in `γ` because `φ_0 = F_0 + A * D_0^2` with
+* In Lemma 5.4, Equation (13) (lines 499–506 of `Clip21-neurIPS.tex`), the first stepsize bound
+  `γ ≤ φ_0 / (B - τ)^2` is implicit in `γ` because `φ_0 = F_0 + A * D_0^2` with
   `A = γ / (2 * (1 - (1 - η) * (1 - η / 2)))`. When `F_0 = 0` and `(B - τ)^2 > c_η * D_0^2`
   (e.g. `n = 2`, `τ = 1`, `f_0(x) = (x - 2)^2 / 2`, `f_1(x) = (x + 2)^2 / 2`, `x_0 = 0`,
   `f_inf = 2`, where `B = 2 > τ` and `φ_0(γ) = (4 / 5) * γ`), no `γ > 0` satisfies the literal
   bound (`not_exists_pos_stepsize_multiNode_literal`), and `B = τ` makes `(B - τ)^2 = 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,7 +105,7 @@ def multiNodeState {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) 
 /-- Unfolding formula for `multiNodeState` at `0`. -/
 @[simp, grind =] theorem multiNodeState_zero {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) : multiNodeState f γ τ x₀ vInit 0 =
-      (x₀, fun i ↦ vInit i + clip τ (gradient (f i) x₀ - vInit i)) := rfl
+      (x₀, fun i ↦ vInit i + clip τ (gradient (f i) x₀ - vInit i)) := by rfl
 
 /-- Unfolding formula for `multiNodeState` at `k + 1`. -/
 @[simp, grind =] theorem multiNodeState_succ {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
@@ -112,7 +113,7 @@ def multiNodeState {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) 
       let st := multiNodeState f γ τ x₀ vInit k
       (st.1 - γ • ((n : ℝ)⁻¹ • ∑ i : Fin n, st.2 i),
         fun i ↦ st.2 i + clip τ (gradient (f i)
-          (st.1 - γ • ((n : ℝ)⁻¹ • ∑ j : Fin n, st.2 j)) - st.2 i)) := rfl
+          (st.1 - γ • ((n : ℝ)⁻¹ • ∑ j : Fin n, st.2 j)) - st.2 i)) := by rfl
 
 /-- Multi-node `Clip21-GD` iterate `x_k`. -/
 def multiNodeIter {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) (vInit : Fin n → E) (k : ℕ) :
@@ -120,7 +121,7 @@ def multiNodeIter {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) (
 
 /-- Unfolding formula for `multiNodeIter`. -/
 theorem multiNodeIter_def {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) (vInit : Fin n → E)
-    (k : ℕ) : multiNodeIter f γ τ x₀ vInit k = (multiNodeState f γ τ x₀ vInit k).1 := rfl
+    (k : ℕ) : multiNodeIter f γ τ x₀ vInit k = (multiNodeState f γ τ x₀ vInit k).1 := by rfl
 
 /-- Per-worker multi-node `Clip21-GD` gradient shift `v_k^i`. -/
 def multiNodeVel {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) (vInit : Fin n → E) (k : ℕ) :
@@ -128,7 +129,7 @@ def multiNodeVel {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) (v
 
 /-- Unfolding formula for `multiNodeVel`. -/
 theorem multiNodeVel_def {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) (vInit : Fin n → E)
-    (k : ℕ) : multiNodeVel f γ τ x₀ vInit k = (multiNodeState f γ τ x₀ vInit k).2 := rfl
+    (k : ℕ) : multiNodeVel f γ τ x₀ vInit k = (multiNodeState f γ τ x₀ vInit k).2 := by rfl
 
 /-- Average multi-node `Clip21-GD` gradient estimator `v_k = (n : ℝ)⁻¹ • ∑ i, v_k^i`. -/
 def multiNodeAvgVel {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) (vInit : Fin n → E) (k : ℕ) :
@@ -137,45 +138,45 @@ def multiNodeAvgVel {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
 /-- Unfolding formula for `multiNodeAvgVel`. -/
 theorem multiNodeAvgVel_def {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) (vInit : Fin n → E)
     (k : ℕ) : multiNodeAvgVel f γ τ x₀ vInit k =
-      (n : ℝ)⁻¹ • ∑ i : Fin n, multiNodeVel f γ τ x₀ vInit k i := rfl
+      (n : ℝ)⁻¹ • ∑ i : Fin n, multiNodeVel f γ τ x₀ vInit k i := by rfl
 
 /-- Initial iterate `multiNodeIter ... 0 = x₀`. -/
 @[simp, grind =] theorem multiNodeIter_zero {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
-    (vInit : Fin n → E) : multiNodeIter f γ τ x₀ vInit 0 = x₀ := rfl
+    (vInit : Fin n → E) : multiNodeIter f γ τ x₀ vInit 0 = x₀ := by rfl
 
 /-- Iterate recursion `x_{k+1} = x_k - γ • v_k`. -/
 @[simp, grind =] theorem multiNodeIter_succ {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (k : ℕ) : multiNodeIter f γ τ x₀ vInit (k + 1) =
-      multiNodeIter f γ τ x₀ vInit k - γ • multiNodeAvgVel f γ τ x₀ vInit k := rfl
+      multiNodeIter f γ τ x₀ vInit k - γ • multiNodeAvgVel f γ τ x₀ vInit k := by rfl
 
 /-- Initial per-worker shift `v_0^i = vInit i + clip τ (gradient (f i) x₀ - vInit i)`. -/
 @[simp, grind =] theorem multiNodeVel_zero {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (i : Fin n) : multiNodeVel f γ τ x₀ vInit 0 i =
-      vInit i + clip τ (gradient (f i) x₀ - vInit i) := rfl
+      vInit i + clip τ (gradient (f i) x₀ - vInit i) := by rfl
 
 /-- Per-worker shift recursion at `k + 1`. -/
 @[simp, grind =] theorem multiNodeVel_succ {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (k : ℕ) (i : Fin n) : multiNodeVel f γ τ x₀ vInit (k + 1) i =
       multiNodeVel f γ τ x₀ vInit k i + clip τ (gradient (f i) (multiNodeIter f γ τ x₀ vInit k -
-        γ • multiNodeAvgVel f γ τ x₀ vInit k) - multiNodeVel f γ τ x₀ vInit k i) := rfl
+        γ • multiNodeAvgVel f γ τ x₀ vInit k) - multiNodeVel f γ τ x₀ vInit k i) := by rfl
 
 /-- Per-worker shift recursion written in terms of `multiNodeIter ... (k + 1)`. -/
 theorem multiNodeVel_succ_apply {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (k : ℕ) (i : Fin n) : multiNodeVel f γ τ x₀ vInit (k + 1) i =
       multiNodeVel f γ τ x₀ vInit k i + clip τ (gradient (f i)
-        (multiNodeIter f γ τ x₀ vInit (k + 1)) - multiNodeVel f γ τ x₀ vInit k i) := rfl
+        (multiNodeIter f γ τ x₀ vInit (k + 1)) - multiNodeVel f γ τ x₀ vInit k i) := by rfl
 
 /-- Initial average velocity `v_0`. -/
 @[simp, grind =] theorem multiNodeAvgVel_zero {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) : multiNodeAvgVel f γ τ x₀ vInit 0 =
-      (n : ℝ)⁻¹ • ∑ i : Fin n, (vInit i + clip τ (gradient (f i) x₀ - vInit i)) := rfl
+      (n : ℝ)⁻¹ • ∑ i : Fin n, (vInit i + clip τ (gradient (f i) x₀ - vInit i)) := by rfl
 
 /-- Average velocity recursion `v_{k+1}`. -/
 @[simp, grind =] theorem multiNodeAvgVel_succ {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (k : ℕ) : multiNodeAvgVel f γ τ x₀ vInit (k + 1) =
       (n : ℝ)⁻¹ • ∑ i : Fin n, (multiNodeVel f γ τ x₀ vInit k i + clip τ (gradient (f i)
         (multiNodeIter f γ τ x₀ vInit k - γ • multiNodeAvgVel f γ τ x₀ vInit k) -
-        multiNodeVel f γ τ x₀ vInit k i)) := rfl
+        multiNodeVel f γ τ x₀ vInit k i)) := by rfl
 
 /-- Previous worker velocity `v_{k-1}^i` (returning `vInit` at `k = 0` and `multiNodeVel ... k`
 at `k + 1`). -/
@@ -191,12 +192,12 @@ theorem multiNodePrevVel_def {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (
 
 /-- Previous worker velocity at `0` equals `vInit`. -/
 @[simp, grind =] theorem multiNodePrevVel_zero {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
-    (vInit : Fin n → E) : multiNodePrevVel f γ τ x₀ vInit 0 = vInit := rfl
+    (vInit : Fin n → E) : multiNodePrevVel f γ τ x₀ vInit 0 = vInit := by rfl
 
 /-- Previous worker velocity at `k + 1` equals `multiNodeVel ... k`. -/
 @[simp, grind =] theorem multiNodePrevVel_succ {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (k : ℕ) :
-    multiNodePrevVel f γ τ x₀ vInit (k + 1) = multiNodeVel f γ τ x₀ vInit k := rfl
+    multiNodePrevVel f γ τ x₀ vInit (k + 1) = multiNodeVel f γ τ x₀ vInit k := by rfl
 
 /-- Unified worker update identity `v_k^i = v_{k-1}^i + clip τ (∇ f_i(x_k) - v_{k-1}^i)` for
 all `k : ℕ`. -/
@@ -213,7 +214,7 @@ def multiNodeMaxGradNorm {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (x₀ 
 /-- Unfolding formula for `multiNodeMaxGradNorm`. -/
 theorem multiNodeMaxGradNorm_def {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (x₀ : E) :
     multiNodeMaxGradNorm hn f x₀ =
-      Finset.sup' Finset.univ ⟨⟨0, hn⟩, Finset.mem_univ _⟩ fun i ↦ ‖gradient (f i) x₀‖ := rfl
+      Finset.sup' Finset.univ ⟨⟨0, hn⟩, Finset.mem_univ _⟩ fun i ↦ ‖gradient (f i) x₀‖ := by rfl
 
 /-- Every initial local gradient norm is bounded by `multiNodeMaxGradNorm`. -/
 theorem norm_grad_le_multiNodeMaxGradNorm {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (x₀ : E)
@@ -233,7 +234,7 @@ def multiNodeEta {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (τ : ℝ) (x�
 /-- Unfolding formula for `multiNodeEta`. -/
 theorem multiNodeEta_def {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (τ : ℝ) (x₀ : E) :
     multiNodeEta hn f τ x₀ =
-      let B := multiNodeMaxGradNorm hn f x₀; if B ≤ τ then 1 else τ / B := rfl
+      let B := multiNodeMaxGradNorm hn f x₀; if B ≤ τ then 1 else τ / B := by rfl
 
 /-- When `τ < B`, `multiNodeEta` equals `τ / B`. -/
 theorem multiNodeEta_of_lt {n : ℕ} (hn : 0 < n) {f : Fin n → E → ℝ} {τ : ℝ} {x₀ : E}
@@ -273,7 +274,7 @@ def multiNodeLyapunovCoeff (η γ : ℝ) : ℝ := γ / (2 * (1 - (1 - η) * (1 -
 
 /-- Unfolding formula for `multiNodeLyapunovCoeff`. -/
 theorem multiNodeLyapunovCoeff_def (η γ : ℝ) :
-    multiNodeLyapunovCoeff η γ = γ / (2 * (1 - (1 - η) * (1 - η / 2))) := rfl
+    multiNodeLyapunovCoeff η γ = γ / (2 * (1 - (1 - η) * (1 - η / 2))) := by rfl
 
 /-- For `0 < η ≤ 1`, the Lyapunov denominator `2 * (1 - (1 - η) * (1 - η / 2))` is at least
 `2 * η > 0`. -/
@@ -312,7 +313,7 @@ theorem multiNodeLyapunov_def {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (
       ((n : ℝ)⁻¹ * ∑ i : Fin n, f i (multiNodeIter f γ τ x₀ vInit k)) - fInf +
         multiNodeLyapunovCoeff (multiNodeEta hn f τ x₀) γ * (n : ℝ)⁻¹ *
           ∑ i : Fin n, ‖gradient (f i) (multiNodeIter f γ τ x₀ vInit k) -
-            multiNodeVel f γ τ x₀ vInit k i‖ ^ 2 := rfl
+            multiNodeVel f γ τ x₀ vInit k i‖ ^ 2 := by rfl
 
 /-- Initial Lyapunov value `φ_0`. -/
 @[simp, grind =] theorem multiNodeLyapunov_zero {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ)
@@ -320,7 +321,7 @@ theorem multiNodeLyapunov_def {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (
       ((n : ℝ)⁻¹ * ∑ i : Fin n, f i x₀) - fInf +
         multiNodeLyapunovCoeff (multiNodeEta hn f τ x₀) γ * (n : ℝ)⁻¹ *
           ∑ i : Fin n, ‖gradient (f i) x₀ -
-            (vInit i + clip τ (gradient (f i) x₀ - vInit i))‖ ^ 2 := rfl
+            (vInit i + clip τ (gradient (f i) x₀ - vInit i))‖ ^ 2 := by rfl
 
 /-- Lyapunov value `φ_{k+1}` at `k + 1`. -/
 @[simp, grind =] theorem multiNodeLyapunov_succ {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ)
@@ -330,7 +331,7 @@ theorem multiNodeLyapunov_def {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (
       ((n : ℝ)⁻¹ * ∑ i : Fin n, f i xNext) - fInf +
         multiNodeLyapunovCoeff (multiNodeEta hn f τ x₀) γ * (n : ℝ)⁻¹ *
           ∑ i : Fin n, ‖gradient (f i) xNext - (multiNodeVel f γ τ x₀ vInit k i +
-            clip τ (gradient (f i) xNext - multiNodeVel f γ τ x₀ vInit k i))‖ ^ 2 := rfl
+            clip τ (gradient (f i) xNext - multiNodeVel f γ τ x₀ vInit k i))‖ ^ 2 := by rfl
 
 /-- Nonnegativity of `multiNodeLyapunov` when `0 ≤ γ`, `0 < τ`, and `fInf` lower-bounds the
 average objective. -/

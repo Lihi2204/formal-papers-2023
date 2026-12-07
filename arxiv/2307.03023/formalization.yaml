@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2307.03023"
     source_category: "arxiv"
     arxiv: "2307.03023"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     doi: "10.4153/s0008414x24000257"
     venue: "Canadian Journal of Mathematics"
 

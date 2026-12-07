@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,25 +18,25 @@ public import Papers.arxiv_2301_12405.LogicAndResizing
 # Basic Domain Theory: Escardó–Knapp Lifting Monad and Free Pointed Dcpos
 
 Chapter 3, Section 3.4 (`mainmatter/basic-domain-theory.tex`, lines 600–1193) of Tom de Jong,
-*Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v1`),
+*Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v8`),
 formalized under standard Lean axioms.
 
 ## Source correspondence
 
-- ,  → `DiscretePoset.free_vdcpo`, `FlatPointed`,
+- §3.2 & §3.4 (`flat-gives-LPO`) → `DiscretePoset.free_vdcpo`, `FlatPointed`,
   `flatSearchChain`, `lpoType_of_omegaCompleteData_flatNat`, `lpoProp_of_isVdcpo_flatNat`
-- , ,  →
+- §3.4 (`def:lifting-bot`, `lifting-is-plus-one-iff-em`, `lifting-equality`) →
   `Lifting`, `Lifting.eta`, `Lifting.bot`, `Lifting.equivPart`,
   `Lifting.forallIsEquivDataSumElimEquivEM`, `Lifting.ext_iff`, `Lifting.eq_iff_biimpl_comm`
-- , , , ,
-   → `Lifting.kleisliExt`, `Lifting.kleisliExt_eta`,
+- §3.4 (`lifting-is-monad`, `eta-ext`, `ext-eta`, `comp-ext`, `def:lifting-functor`) →
+  `Lifting.kleisliExt`, `Lifting.kleisliExt_eta`,
   `Lifting.kleisliExt_apply_eta`, `Lifting.kleisliExt_comp`, `Lifting.map`
-- , ,
-  , ,
-  ,  → `Lifting.le_iff_exists_map`,
-  `Lifting.isLocallySmallOrder`, `Lifting.kleisliExtScottHom`, `Lifting.eq_subsingletonSup_eta`,
-  `Lifting.free_pointed_vdcpo`, `IsSubsingletonComplete`, `Lifting.free_subsingletonComplete`
-- , ,  →
+- §3.4 (`lifting-order`, `lifting-is-pointed-dcpo`, `lifting-extension-is-continuous`,
+  `lifting-element-as-sup`, `lifting-is-free`, `lifting-is-free2`) →
+  `Lifting.le_iff_exists_map`, `Lifting.isLocallySmallOrder`, `Lifting.kleisliExtScottHom`,
+  `Lifting.eq_subsingletonSup_eta`, `Lifting.free_pointed_vdcpo`, `IsSubsingletonComplete`,
+  `Lifting.free_subsingletonComplete`
+- §3.4 (`lifting-order-alt`, `lifting-is-pointed-dcpo-alt`, `lifting-is-free3`) →
   `LiftingPoset`, `LiftingPoset.etaScottHom`, `LiftingPoset.free_pointed_vdcpo`
 
 ## Formalization Notes

@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2311.10618"
     source_category: "arxiv"
     arxiv: "2311.10618"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     doi: "10.1016/j.difgeo.2026.102387"
 
 related_formalizations:

@@ -1,5 +1,7 @@
 # Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning (`arXiv:2304.07278v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (`namespace Papers.arxiv_2304_07278`) of the full paper under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorem axioms.
 
 ## Source & Attribution
@@ -20,7 +22,6 @@ All compiled definitions, algorithms, lemmas, and theorems in `arXiv:2304.07278v
 
 The following implicit conventions and minor typographical slips in the source preprint are clarified in the formalization without altering any theorem statement:
 
-- **Standing non-degeneracy hypothesis (`2 ≤ H * |S| * |A|`)**: In Theorems 1–3 and Lemma 4 (`thm_main`, `thm_main_RFE`, `thm_main_single`, `lemma_occupancy`), the formalization explicitly assumes `2 ≤ H * |S| * |A|` so that `log(H * |S| * |A| / δ) ≥ log 2 > 0` for all `0 < δ < 1`, excluding the degenerate single-step, single-state, single-action case `H = |S| = |A| = 1`.
 - **Active-cell guard (`1 ≤ Nhat`) in Lemmas 3 and 5**: In the empirical variance and uniform `‖V‖_∞ ≤ H` concentration bounds (`measureReal_singleReward_pessimism_and_variance_le`, `measureReal_rewardFree_uniform_tape_concentration_le`), the formalization makes explicit the active-cell domain guard `1 ≤ Nhat h s a`, avoiding division by zero when a state-action pair has zero trimmed samples (where the VI-LCB penalty saturates at `H`).
 - **Order-preserving Stage 2 subsampling**: In Algorithm 1 Stage 1.2 and Stage 2 (`StageOneSampling.lean`, `MainResults.lean`), the formalization retains the first `Nhat h s a` visits in episode order rather than subsampling uniformly at random. Because Stage 1.2 episodes are i.i.d., order-preserving subsampling is distributionally identical to random subsampling (`stageOneTwoJointPMF_map_runEpisodes`).
 - **Telescoping base term in Lemma 4 (`analysis.tex`, Step 2.1, l. 559)**: The intermediate telescoping display for `d̂_{h+1}^π(s, a) - d_{h+1}^π(s, a)` omits the initial-step discrepancy term; the formalization tracks this term explicitly as `initPropErr` in `stageOneOneEmpOcc_sub_detOcc_eq` and absorbs it within the `(1 / 2) * d + ξ / (8 * N)` budget.
@@ -34,12 +35,12 @@ The following implicit conventions and minor typographical slips in the source p
 | Compiled source item | Source location | Lean declaration(s) |
 |:--- |:--- |:--- |
 | Algorithm 1 (Two-stage exploration and planning) | `algorithm.tex:227-274` | `algMainStageOnePMF`, `algMainPolicy`, `algMainTotalEpisodes` |
-| Algorithm 2 (Step-`h` Frank–Wolfe subroutine) | `algorithm.tex:279-314` | `algSubroutineStep`, `algSubroutineStepTmax`, `optPolicyStep` |
-| Algorithm 3 (Behavior-policy Frank–Wolfe subroutine) | `algorithm.tex:318-363` | `algSubroutineBehavior`, `algSubroutineBehaviorTmax`, `optPolicyFull` |
+| Algorithm 2 (Step-`h` Frank–Wolfe subroutine) | `algorithm.tex:279-314` | `algSubroutineStepDP`, `algSubroutineStep`, `algSubroutineStepTmax`, `optPolicyStep` |
+| Algorithm 3 (Behavior-policy Frank–Wolfe subroutine) | `algorithm.tex:318-363` | `algSubroutineBehaviorDP`, `algSubroutineBehavior`, `algSubroutineBehaviorTmax`, `optPolicyFull` |
 | Algorithm 4 (Pessimistic model-based offline VI-LCB) | `offline-algorithm.tex:69-98` | `offlinePolicy`, `offlineValue`, `offlineQValue`, `offlinePenalty` |
 | Lemma 1 (Frank–Wolfe iteration complexity) | `algorithm.tex:548-552`, `proof-iteration-complexity.tex:2-58` | `algSubroutineStep_terminates`, `algSubroutineBehavior_terminates`, `exists_le_isFrankWolfeStopped_frankWolfeState`, `isFrankWolfeStopped_frankWolfeRun` |
-| Stopping-rule near-optimality | `analysis.tex:79-84` | `algSubroutineStep_empOcc_ratio_le`, `algSubroutineBehavior_empOcc_ratio_le`, `stageOneTwoBehaviorPolicy_near_optimal` |
-| Lemma 2 (Kiefer–Wolfowitz log-design optimality) | `algorithm.tex:686-693` | `kieferWolfowitz_mdp_ratio_le`, `kieferWolfowitz_mdp_firstVar_le`, `logDesignRatio_le_card_of_isMaxOn`, `logDesignRatioPMF_le_card_of_isMaxOn` |
+| Stopping-rule near-optimality | `analysis.tex:79-84` | `algSubroutineStepDP_empOcc_ratio_le`, `algSubroutineBehaviorDP_empOcc_ratio_le`, `stageOneTwoBehaviorPolicy_near_optimal` |
+| Lemma 2 (Kiefer–Wolfowitz log-design optimality) | `algorithm.tex:703-710` | `kieferWolfowitz_mdp_ratio_le`, `kieferWolfowitz_mdp_firstVar_le`, `logDesignRatio_le_card_of_isMaxOn`, `logDesignRatioPMF_le_card_of_isMaxOn` |
 | Theorem 1 (Reward-agnostic RL) | `main-results.tex:7-28` | `thm_main`, `sampleComplexity_rewardAgnostic_le` |
 | Theorem 2 (Reward-free RL) | `main-results.tex:56-76` | `thm_main_RFE`, `sampleComplexity_rewardFree_le` |
 | Theorem 3 (Single-reward RL) | `analysis.tex:9-27` | `thm_main_single` |
@@ -49,7 +50,6 @@ The following implicit conventions and minor typographical slips in the source p
 
 ## Module Map
 
-- `Papers/arxiv_2304_07278.lean` — Root barrel re-exporting all 16 submodules.
 - `Papers/arxiv_2304_07278/LogDesign.lean` — Regularized log-design objective and Kiefer–Wolfowitz duality (Lemma 2).
 - `Papers/arxiv_2304_07278/FrankWolfe.lean` — Frank–Wolfe exploration subroutines (Algorithms 2 and 3), iteration-complexity bounds (Lemma 1), and `lowerSampleBoundNat`.
 - `Papers/arxiv_2304_07278/CategoricalWeights.lean` — Categorical empirical mean/variance and single-function empirical Bernstein bounds.
@@ -58,8 +58,8 @@ The following implicit conventions and minor typographical slips in the source p
 - `Papers/arxiv_2304_07278/OfflineConcentration.lean` — Single-reward and reward-free offline pessimism and variance concentration (Lemmas 3 and 5).
 - `Papers/arxiv_2304_07278/FiniteHorizonMDP.lean` — Inhomogeneous finite-horizon MDPs, trajectory PMFs, occupancies, VI-LCB regret decomposition, and Bellman total variance.
 - `Papers/arxiv_2304_07278/EmpiricalOccupancy.lean` — Stage 1.1 thresholded empirical transition kernel, recursive empirical occupancies, active set `I_h`, and quadratic bootstrap tools.
-- `Papers/arxiv_2304_07278/AugmentedMDP.lean` — Augmented absorbing MDPs `M_b` and `M_b^h`, policy extension/restriction, and exploration ratio bounds.
-- `Papers/arxiv_2304_07278/OccupancyLemma.lean` — Sequential Stage 1.1 sampling PMF `stageOneOnePMF`, empirical mixture occupancies, and round equivalence.
+- `Papers/arxiv_2304_07278/AugmentedMDP.lean` — Augmented absorbing MDPs `M_b` and `M_b^h`, policy extension/restriction, DP-wired Frank–Wolfe subroutines (`algSubroutineStepDP`, `algSubroutineBehaviorDP`), and exploration ratio bounds.
+- `Papers/arxiv_2304_07278/OccupancyLemma.lean` — Sequential Stage 1.1 sampling PMF `stageOneOnePMF` (`N` initial states plus `H - 1` exploration rounds, `N * H` episodes), empirical mixture occupancies, and round equivalence.
 - `Papers/arxiv_2304_07278/OccupancyDecomposition.lean` — Exact telescoping identity (`initPropErr`, `betaStepTerm`, `stageOneOneLowVisitErr`), prefix congruences, and summand bounds.
 - `Papers/arxiv_2304_07278/OccupancyConcentration.lean` — Inductive Stage 1.1 concentration proving Lemma 4 (`lemma_occupancy_explicit`, `lemma_occupancy`).
 - `Papers/arxiv_2304_07278/MasterRegret.lean` — Deterministic regret bound and quadratic bootstrap unifying single-reward (`κ = 1`) and reward-free (`κ = |S|`) regimes.

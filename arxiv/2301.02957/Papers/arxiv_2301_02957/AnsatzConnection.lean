@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chang Liu, Antwan D. Clark,
    "Semi-Analytical Solutions of Shallow Water Waves with Idealised Bottom Topographies",
-   arXiv:2301.02957 (v1), https://arxiv.org/abs/2301.02957v1, DOI:
+   arXiv:2301.02957 (v3), https://arxiv.org/abs/2301.02957v3, DOI:
    https://doi.org/10.1080/03091929.2023.2169283. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 Formalizes the polynomial structure of Adomian Decomposition Method (ADM) iterates and the
 ansatz connection for the two-dimensional rotating shallow water equations with idealised
 parabolic bottom topography, together with the relative integral squared error residual
-identities (Sections 2 and 4 of `arXiv:2301.02957v1`).
+identities (Sections 2 and 4 of `arXiv:2301.02957v3`).
 
 ## Main declarations
 
@@ -48,10 +48,10 @@ identities (Sections 2 and 4 of `arXiv:2301.02957v1`).
 ## Source correspondence
 
 - Lemma 2.1 (, equations `(8a)`–`(11c)`) and
-  Theorem 2.2 (, equations `(12a)`–`(13c)`) in Section 2 of `arXiv:2301.02957v1`
+  Theorem 2.2 (, equations `(12a)`–`(13c)`) in Section 2 of `arXiv:2301.02957v3`
   (`GAFD-2022-0015-main.tex`).
 - Relative integral squared error functionals (–
-  ) in Section 4 of `arXiv:2301.02957v1`.
+  ) in Section 4 of `arXiv:2301.02957v3`.
 
 ## Formalization notes
 

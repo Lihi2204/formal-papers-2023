@@ -20,8 +20,8 @@ import Mathlib.Tactic.Ring
 # Likelihoods, Symplectic Fenchel Polars, and Bipotentials
 
 This module formalizes Section 2 of Marius Buliga, *Dissipation and the information content of the
-deviation from hamiltonian dynamics* (`arXiv:2304.14158v1`, Version: 27.04.2023), building on the
-shared definitions in `Papers.arxiv-2304.14158.Defs`:
+deviation from hamiltonian dynamics* (`arXiv:2304.14158v2`, Version: 27.04.2023), building on the
+shared definitions in `Papers.arxiv_2304_14158.Defs`:
 
 * Maximal likelihood `π_max`, three-variable likelihoods, information content `I = -ln π`, and
   tempered likelihoods.
@@ -36,23 +36,27 @@ shared definitions in `Papers.arxiv-2304.14158.Defs`:
 
 Read against `main.tex` (`arXiv:2304.14158`, Version: 27.04.2023):
 
-* `\label{maxlike}` (`main.tex:211-216`): `maxLikelihood_def`, `maxLikelihood_mem_Ioc`,
+* Eq. (3) (`main.tex:211-216`): `maxLikelihood_def`, `maxLikelihood_mem_Ioc`,
   `maxLikelihood_smul_right`, `maxLikelihood_smul_left`, `maxLikelihood_eq_one_of_pos`.
-* `\label{deflikelihood}` (`main.tex:218-235`): `infoContent3_def`, `isLikelihood_def`,
+* Definition 2.1 (`main.tex:218-235`): `infoContent3_def`, `isLikelihood_def`,
   `isTemperedLikelihood_maxLikelihood`.
-* `\label{convexdef}`, `\label{fenchel}` (`main.tex:238-270`): subgradient/polar `_def`/`_apply`
+* Definition 2.2 and Theorem 2.3 (`main.tex:238-270`): subgradient/polar `_def`/`_apply`
   lemmas, `fenchel_{right,left}_ineq`, `fenchel_{right,left}_eq_iff`,
   `{leftPolar_rightPolar,rightPolar_leftPolar}_{eq,symp_eq}`.
-* `\label{sepdlikes}` (`main.tex:273-296`): `separableBipotential_def`,
+* Theorem 2.4 (`main.tex:273-296`): `separableBipotential_def`,
   `infoContent3_sep{Right,Left}Likelihood`, `isBipotential_separableBipotential`,
   `isLikelihood_sep{Right,Left}Likelihood{,_symp}`, `sepRightLikelihood_eq_sepLeftLikelihood`.
-* `\label{bipodef}`, `\label{bsimp}` (`main.tex:301-339`): `bipotentialOf_def`,
+* Definition 2.5, Theorem 2.6, Definition 2.7 (`main.tex:301-339`): `bipotentialOf_def`,
   `isLikelihood_iff_isBipotential`, `sympBipotential_def`, `minSympBipotential_def`,
   `isTemperedLikelihood_iff_{sympBipotential_nonneg,minSympBipotential_le}`.
 
 ## Formalization notes
 
-None.
+* Definition 2.5 (`main.tex:301-308`) leaves slice convexity and lower semicontinuity implicit
+  (required by Theorem 2.6, `main.tex:313-318`); formalized with
+  `PaperLib.Bipotential.IsBipotential`.
+* Theorems 2.3–2.4 (`main.tex:253-292`) require `f` to be proper (`∀ z, f z ≠ ⊥` and
+  `∃ z₀, f z₀ ≠ ⊤`) so `f^{*R}_d` and `f^{*L}_d` remain `ℝ ∪ {+∞}`-valued per Definition 2.2.
 -/
 
 public section

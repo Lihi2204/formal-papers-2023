@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abel Douzal and Ferdinand Jacobé de
-   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v1),
+   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v2),
    https://arxiv.org/abs/2306.02041. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Measure.Lebesgue.Steiner.Basic
 
 This companion module to `Papers.arxiv-2306.02041.LpBalls` formalizes the inner-convexity ratio
 $m_{\mathrm{CI}}$ from Section 4.2 and Table 1 of Abel Douzal and Ferdinand Jacobé de Naurois,
-*Continuous Convexity Measures* (arXiv:2306.02041v1) on the $\ell^p(\mathbb{R}^2)$ unit balls
+*Continuous Convexity Measures* (arXiv:2306.02041v2) on the $\ell^p(\mathbb{R}^2)$ unit balls
 $L_p$ via double Steiner symmetrization (with $m_{\mathrm{prob}}$ treated in
 `Papers.arxiv-2306.02041.LpBallsProb`).
 
@@ -38,7 +38,7 @@ $L_p$ via double Steiner symmetrization (with $m_{\mathrm{prob}}$ treated in
 
 ## Source correspondence
 
-References to arXiv:2306.02041v1 (`main_eng.tex`):
+References to arXiv:2306.02041v2 (`main_eng.tex`):
 - Section 4.2 (lines 316–368) and Table 1 (line 426): exact value, monotonicity, and $p \to 0^+$
   limit of $m_{\mathrm{CI}}(L_p)$.
 

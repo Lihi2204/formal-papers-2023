@@ -1,5 +1,7 @@
 # The Extension of the Desargues Theorem, the Converse, Symmetry and Enumeration (`arXiv:2302.03243v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Aiden A. Bruen, *"The Extension of the Desargues Theorem, the Converse, Symmetry and Enumeration"* (`arXiv:2302.03243v1`), covering all definitions, constructions, intermediate lemmas, propositions, theorems, examples, and remarks across Sections 2–12 of `BruenDesarguesExtension.tex`.
 
 **Scope & Axioms**: All formalizations, non-vacuity witnesses, and boundary counterexamples are proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, using canonical projective-geometry types from `Mathlib` and `PaperLib` (`ℙ K V`, `Projectivization.Subspace`, `Projectivization.Independent`, `Projectivization.joinLine`, `Projectivization.InGeneralPosition`, `Projectivization.IsProjectiveFrame`, `Projectivization.Subspace.dualAnnihilator`, and `PaperLib.LinearAlgebra.Projectivization.{Subspace,Frame,Collineation.Lattice}`).

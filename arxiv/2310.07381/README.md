@@ -1,20 +1,22 @@
-# Extremal Mechanisms for Pointwise Maximal Leakage (`arXiv:2310.07381v1`)
+# Extremal Mechanisms for Pointwise Maximal Leakage (`arXiv:2310.07381v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, corollaries,
 algorithms, and examples of Leonhard Grosse, Sara Saeidian, and Tobias Oechtering, *"Extremal
-Mechanisms for Pointwise Maximal Leakage"* (`arXiv:2310.07381v1`), verified `sorry`-free under
+Mechanisms for Pointwise Maximal Leakage"* (`arXiv:2310.07381v3`), verified `sorry`-free under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified during the Lean 4 formalization of
 Leonhard Grosse, Sara Saeidian, and Tobias Oechtering, *"Extremal Mechanisms for Pointwise Maximal
-Leakage"* (`arXiv:2310.07381v1`, submitted 2023-10-11; published in *IEEE Transactions on
+Leakage"* (`arXiv:2310.07381v3`, submitted 2023-10-11; published in *IEEE Transactions on
 Information Forensics and Security*, 2024, DOI `10.1109/TIFS.2024.3449556`).
 
 ### 1. Lemma 2 (`sections/regions.tex`): Omitted Positive-Marginal Condition $P_Y(y) > 0$
 
-- **Source location (`arXiv:2310.07381v1`)**: Section IV-B, Lemma 2.
+- **Source location (`arXiv:2310.07381v3`)**: Section IV-B, Lemma 2.
 - **Note**: Lemma 2 states that for any privacy mechanism $\bm{P} \in
   \mathcal{M}_N(\varepsilon)$ with $\varepsilon$ in the $k$-th privacy region ($k \in [N - 1]$),
   every column of $\bm{P}$ contains at most $k - 1$ zero entries. However, the feasible polytope
@@ -33,7 +35,7 @@ Information Forensics and Security*, 2024, DOI `10.1109/TIFS.2024.3449556`).
 
 ### 2. Remark 2 (`sections/lp.tex`, Eq. (14)): Strict Inequality Under Uniform Priors for $k \ge 2$
 
-- **Source location (`arXiv:2310.07381v1`)**: Section IV-E, Remark 2 (`\label{remark:LPsize}`,
+- **Source location (`arXiv:2310.07381v3`)**: Section IV-E, Remark 2 (`\label{remark:LPsize}`,
   Eq. (14) / `\label{eq:LPorderupperbound}`).
 - **Note**: Remark 2 upper bounds the number of vertices of the lift polytope
   $\mathbf{V}(k, P_X)$ by
@@ -59,7 +61,7 @@ Information Forensics and Security*, 2024, DOI `10.1109/TIFS.2024.3449556`).
 
 ### 3. Example 3 (`sections/lp.tex`, Section IV-E, Example 3): Prior-Dependent Membership of $(e^\varepsilon, 0, r_3(1))^T$ and Nonpositivity of $r_3(3)$ in Privacy Region $2$
 
-- **Source location (`arXiv:2310.07381v1`)**: Section IV-E, Example 3 (unnumbered displayed set of
+- **Source location (`arXiv:2310.07381v3`)**: Section IV-E, Example 3 (unnumbered displayed set of
   vectors in $\mathbf{V}^*(2, P_X)$).
 - **Note**: Example 3 considers an arbitrary ternary prior $P_X$ ($N = 3$) with
   $\varepsilon$ in the second privacy region ($k = 2$, i.e., $\varepsilon_1(P_X) \le \varepsilon <
@@ -103,7 +105,7 @@ Information Forensics and Security*, 2024, DOI `10.1109/TIFS.2024.3449556`).
 - **Title**: *Extremal Mechanisms for Pointwise Maximal Leakage*
 - **Author(s)**: Leonhard Grosse, Sara Saeidian, Tobias Oechtering
 - **Copyright**: Copyright © 2023 Leonhard Grosse, Sara Saeidian, Tobias Oechtering (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.07381 (`arXiv:2310.07381v1`); DOI: https://doi.org/10.1109/TIFS.2024.3449556; arXiv cs.IT (2023); *IEEE Transactions on Information Forensics and Security*, vol. 19, pp. 8200–8215, 2024
+- **Source**: https://arxiv.org/abs/2310.07381 (`arXiv:2310.07381v3`); DOI: https://doi.org/10.1109/TIFS.2024.3449556; arXiv cs.IT (2023); *IEEE Transactions on Information Forensics and Security*, vol. 19, pp. 8200–8215, 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -133,7 +135,7 @@ Information Forensics and Security*, 2024, DOI `10.1109/TIFS.2024.3449556`).
   `sections/numericalResults.tex`) reports Monte Carlo synthetic-data plots comparing empirical
   mutual information and sample Pearson correlation across $10$ random trials of sample size
   $n = 1000$, and contains no mathematical theorems, propositions, or lemmas.
-- **Formalization notes**: Three boundary/statement discrepancies in `arXiv:2310.07381v1` (Lemma 2
+- **Formalization notes**: Three boundary/statement discrepancies in `arXiv:2310.07381v3` (Lemma 2
   missing $P_Y(y) > 0$, Remark 2 uniform-prior equality claim in Eq. (14) for $k \ge 2$, and
   Example 3 prior-dependent membership of $(e^\varepsilon, 0, r_3(1))^T$ and nonpositivity of
   $r_3(3)$ in privacy region $2$) are documented with compiling Lean counterexamples and sharp
@@ -144,7 +146,7 @@ Information Forensics and Security*, 2024, DOI `10.1109/TIFS.2024.3449556`).
 All declarations reside in `namespace Papers.arxiv_2310_07381` and are re-exported by
 `Papers/arxiv_2310_07381.lean`:
 
-| Paper Section (`arXiv:2310.07381v1`) | Lean Module | Key Formalized Results |
+| Paper Section (`arXiv:2310.07381v3`) | Lean Module | Key Formalized Results |
 |:--- |:--- |:--- |
 | Sec. II & III (`preliminaries.tex`, `tradeoff_problem.tex`) | `Papers/arxiv_2310_07381/Defs.lean` | Full-support ordered priors (`IsFullSupportOrderedPrior`), privacy thresholds & regions (`privacyThreshold`, `InPrivacyRegion`, `existsUnique_inPrivacyRegion`), sub-linear/sub-convex utilities (Def. 4: `IsSublinear`, `subconvexUtility`, data-processing & convexity), column-permutation equivalence (Rem. 1: `AreColumnEquiv`), mutual information utility matching `InformationTheory.mutualInfo` (`miUtility_eq_mutualInfo_toReal`), randomized response PML & Schur-convexity (Prop. 1: `pointwiseMaximalLeakage_rrKernel`, `rrMaxPML_match`, `rrMaxPML_isSchurConvexOn`). |
 | Sec. III-A/B & App. A (`tradeoff_problem.tex`, `appendix.tex`) | `Papers/arxiv_2310_07381/PolytopeAndCardinality.lean` | Feasible sets $\mathcal{M}_{N,M}(\varepsilon)$ and $\mathcal{M}_N(\varepsilon)$, alphabet cardinality bound $M \le N$ via null-space perturbation (Thm. 1: `exists_card_le_ge_subconvexUtility`, `exists_mem_feasibleMechanismsN_ge`), compact polyhedron & polytope characterization with extreme-point attainment (Lem. 1: `isCompactPolyhedron_feasibleMechanismsN`, `isPolytope_feasibleMechanismsN`, `exists_mem_extremePoints_feasibleMechanismsN_ge`). |

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason M. Klusowski, Jonathan W. Siegel,
-   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v1),
+   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v3),
    https://arxiv.org/abs/2307.07679, DOI: https://doi.org/10.1109/tit.2025.3564227.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # Scaling-Parameter Convergence and Residual Coordinate Asymptotics
 
 Formalizes the core scaling-sequence convergence and coordinate asymptotics for Proposition
-`bar-alpha-lemma` in Section 3.4 of Klusowski and Siegel (`arXiv:2307.07679v1`):
+`bar-alpha-lemma` in Section 3.4 of Klusowski and Siegel (`arXiv:2307.07679v3`):
 1. `alphaSeq_tendsto_one`: convergence `α_n → 1` via double-sum sandwiching against the
    Möbius iteration `recFuncPhi β φ`.
 2. `r_coeff_asymptotics`: uniform residual coordinate asymptotics
@@ -41,7 +41,7 @@ Every result in this module is proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-`matching-pursuit.tex` (`arXiv:2307.07679v1`):
+`matching-pursuit.tex` (`arXiv:2307.07679v3`):
 * `bar-alpha-lemma` (lines 699–879).
 -/
 

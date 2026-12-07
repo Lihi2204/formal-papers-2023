@@ -3,18 +3,18 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_07278.OccupancyConcentration
 public import Papers.arxiv_2304_07278.StageOneSampling
-public import Papers.arxiv_2304_07278.StageTwoOffline
 
+import Papers.arxiv_2304_07278.OccupancyConcentration
+import Papers.arxiv_2304_07278.StageTwoOffline
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
@@ -39,12 +39,11 @@ theorems from `arXiv:2304.07278` under standard Lean axioms:
 
 ## Source correspondence
 
-- `algorithm.tex`: Algorithm `\label{alg:main}` (ll. 227–274),
+- `algorithm.tex`: Algorithm 1 (ll. 227–274),
   episode count `N_tot = K + N H` (l. 43).
-- `main-results.tex`: Theorems `\label{thm:main}`, sample complexities
-  `\label{eq:sample-complexity-implication}` and
-  `\label{eq:sample-complexity-implication-reward-free}`.
-- `analysis.tex`: Theorem `\label{thm:main-single}` (ll. 9–33).
+- `main-results.tex`: Theorem 1, reward-agnostic sample complexity
+  (ll. 36–40), and reward-free sample complexity (ll. 81–85).
+- `analysis.tex`: Theorem 3 (ll. 9–33).
 
 ## Formalization Notes
 
@@ -603,7 +602,6 @@ theorem thm_main {c_m : ℝ} (p : ℕ) (hc_m : 0 < c_m) :
         (P : Fin H → S → A → PMF S) (ρ : PMF S) (r : Fin m_reward → Fin H → S → A → ℝ)
         {δ ε : ℝ},
         1 ≤ H → 1 ≤ K → 1 ≤ N → N ≤ K * H →
-        2 ≤ H * Fintype.card S * Fintype.card A →
         0 < δ → δ < 1 → 0 < ε → ε < 1 →
         1 ≤ m_reward →
         (m_reward : ℝ) ≤ c_m * ((H * Fintype.card S * Fintype.card A : ℕ) : ℝ) ^ p →
@@ -626,111 +624,132 @@ theorem thm_main {c_m : ℝ} (p : ℕ) (hc_m : 0 < c_m) :
     have : 2 ≤ max (3 * c_m) 2 := le_max_right _ _
     dsimp only [C_log]; positivity
   refine ⟨200000, C_log * CK0, max 2 (C_log * CN0), by norm_num, by positivity, by positivity, ?_⟩
-  intro H K N m_reward S A _ _ _ _ _ _ _ _ _ _ P ρ r δ ε hH hK hN hNKH hHSA hδ0 hδ1 hε0 hε1
+  intro H K N m_reward S A _ _ _ _ _ _ _ _ _ _ P ρ r δ ε hH hK hN hNKH hδ0 hδ1 hε0 hε1
     hm1 hm_ub hr hK_thr hN_thr δ₀ ξ
-  have hm_pos : (0 : ℝ) < m_reward := Nat.cast_pos.mpr hm1
-  have hm1_r : (1 : ℝ) ≤ m_reward := Nat.one_le_cast.mpr hm1
-  have hδ₀0 : 0 < δ₀ := by dsimp only [δ₀]; positivity
-  have hδ₀1 : δ₀ < 1 := by dsimp only [δ₀]; rw [div_lt_one (by positivity)]; linarith
-  obtain ⟨hKH2, hHSA_KH, hlogHSA_pos, _⟩ :=
-    KH_ge_of_N_thresh hH hK hNKH hHSA hδ0 hδ1 (le_max_left _ _) hN_thr
-  have hK_thr0 : CK0 * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) *
-      Real.log ((K * H : ℝ) / δ₀) / ε ^ 2 ≤ (K : ℝ) := by
-    have hlog := log_div_three_mul_le hc_m hHSA
-      (by exact_mod_cast hHSA_KH : ((H * Fintype.card S * Fintype.card A : ℕ) : ℝ) ≤ (K * H : ℝ))
-      hδ0 hδ1 hm1 (by simpa only [Nat.cast_mul] using hm_ub)
-    have hK_ub : C_log * CK0 * ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ)) *
-        Real.log ((K * H : ℝ) / δ) / ε ^ 2 ≤ (K : ℝ) := by
-      calc C_log * CK0 * ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ)) *
-            Real.log ((K * H : ℝ) / δ) / ε ^ 2
-          = (C_log * CK0) * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) *
-            Real.log ((K * H : ℝ) / δ) / ε ^ 2 := by ring
-        _ ≤ (K : ℝ) := hK_thr
-    calc CK0 * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) *
-          Real.log ((K * H : ℝ) / δ₀) / ε ^ 2
-        = CK0 * ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ)) *
-          Real.log ((K * H : ℝ) / δ₀) / ε ^ 2 := by ring
-      _ ≤ (K : ℝ) := scale_K_thresh_of_log (δ₀ := δ₀)
-          ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ))
-          hCK0.le (by positivity) hε0 hlog hK_ub
-  have hN_thr0 : CN0 * √((H : ℝ) ^ 9 * (Fintype.card S : ℝ) ^ 7 *
-        (Fintype.card A : ℝ) ^ 7 * (K : ℝ)) *
-      Real.log ((H * Fintype.card S * Fintype.card A : ℝ) / δ₀) ≤ (N : ℝ) := by
-    have hlog := log_div_three_mul_le hc_m hHSA (by push_cast; exact le_rfl) hδ0 hδ1 hm1 hm_ub
-    exact scale_N_thresh_of_log hCN0.le (Real.sqrt_nonneg _) (le_max_right _ _)
-      hlogHSA_pos.le hlog hN_thr
-  have hξ_nn : 0 ≤ ξ := xi_nonneg_of_params hHSA hδ₀0 hδ₀1 (by norm_num) rfl
-  let Good₁ : StageOneOneData H N S A → Prop := StageOneOneGood (K := K) P ρ ξ
-  let Good₂ : StageOneOneData H N S A →
-      (Fin K → (Fin (H + 1) → S) × (Fin H → A)) → Prop := fun data1 trajs ↦
-    let Nhat := stageOneTwoSampleBound K N ξ δ₀ data1
-    (∀ h s a, Nhat h s a ≤ stageOneTwoVisitCount trajs h s a) ∧
-    ∀ i : Fin m_reward, SingleRewardOfflineGood (stageTwoSubsampledKernel Nhat trajs)
-      Nhat (r i) P 10 (Real.log ((K * H : ℝ) / δ₀))
-  have hA : ((stageOneOnePMF P ρ K N ξ).toMeasure).real {data1 | ¬ Good₁ data1} ≤ δ₀ :=
-    lemma_occupancy_explicit P ρ (le_refl 200000) hH hK hN hNKH hHSA hδ₀0 hδ₀1 rfl
-  have hB : ∀ data1, Good₁ data1 →
-      ((pmfPi fun _ : Fin K ↦
-          mixEpisodePMF P ρ (stageOneTwoBehaviorPolicy K ξ data1)).toMeasure).real
-        {trajs | ¬ Good₂ data1 trajs} ≤ δ₀ + (m_reward : ℝ) * δ₀ := fun data1 h1 ↦ by
-    obtain ⟨hm, hAct, hKH12, _⟩ :=
-      stageOneTwoSampleBound_schedule_spec hH hN hξ_nn hδ₀0 hδ₀1 K data1
-    let Nhat := stageOneTwoSampleBound K N ξ δ₀ data1
-    have hvisit_le := measureReal_stageOneTwoVisitCount_lt_le (K := K) hHSA hδ₀0 hδ₀1 P ρ
-      (fun h π s a ↦ (h1.1 h π s a).1)
-    let BadI : Fin m_reward → Set (Fin H → S → A → Fin K → S) := fun i ↦
-      {Z | ¬ SingleRewardOfflineGood (tapeEmpiricalKernel Nhat hm Z) Nhat (r i) P 10
-        (Real.log ((K * H : ℝ) / δ₀))}
-    have hcov : {Z | ¬ ∀ i : Fin m_reward, SingleRewardOfflineGood
-          (tapeEmpiricalKernel Nhat hm Z) Nhat (r i) P 10 (Real.log ((K * H : ℝ) / δ₀))} ⊆
-        ⋃ i ∈ (Finset.univ : Finset (Fin m_reward)), BadI i := fun Z hZ ↦ by
-      simp only [Set.mem_ofPred_eq, not_forall] at hZ
-      obtain ⟨i, hi⟩ := hZ
-      exact Set.mem_biUnion (Finset.mem_univ i) hi
-    have htape_le : (transitionTapeMeasure (K := K) P).real
-        {Z | ¬ ∀ i : Fin m_reward, SingleRewardOfflineGood (tapeEmpiricalKernel Nhat hm Z)
-          Nhat (r i) P 10 (Real.log ((K * H : ℝ) / δ₀))} ≤ (m_reward : ℝ) * δ₀ := by
-      calc (transitionTapeMeasure (K := K) P).real _
-          ≤ (transitionTapeMeasure (K := K) P).real (⋃ i ∈ Finset.univ, BadI i) :=
-            measureReal_mono hcov (measure_ne_top _ _)
-        _ ≤ ∑ i ∈ (Finset.univ : Finset (Fin m_reward)),
-              (transitionTapeMeasure (K := K) P).real (BadI i) :=
-            measureReal_biUnion_finset_le _ _
-        _ ≤ ∑ _i ∈ (Finset.univ : Finset (Fin m_reward)), δ₀ := by
-            refine Finset.sum_le_sum fun i _ ↦ ?_
-            have hi := measureReal_singleReward_pessimism_and_variance_le
-              hH hK hδ₀0 hδ₀1 hm hAct hKH12 le_rfl (hr i) P
-            refine le_trans (measureReal_mono ?_ (measure_ne_top _ _)) hi
-            intro Z hZ hconcZ
-            exact (Set.mem_ofPred_eq.mp hZ) ((SingleRewardOfflineGood_iff _ _ _ _ _ _).mpr hconcZ)
-        _ = (m_reward : ℝ) * δ₀ := by simp [Finset.sum_const, nsmul_eq_mul]
-    exact measureReal_stageTwoSubsampled_bad_le P ρ (stageOneTwoBehaviorPolicy K ξ data1) hm
-      (fun Phat ↦ ∀ i : Fin m_reward, SingleRewardOfflineGood Phat Nhat (r i) P 10
-        (Real.log ((K * H : ℝ) / δ₀))) hvisit_le htape_le
-  have hpair := pmf_bind_pair_bad_le (stageOneOnePMF P ρ K N ξ)
-    (fun data1 ↦ pmfPi fun _ : Fin K ↦
-      mixEpisodePMF P ρ (stageOneTwoBehaviorPolicy K ξ data1))
-    (GoodA := Good₁) (GoodB := Good₂) (by positivity) hA hB
-  rw [← algMainStageOnePMF_def] at hpair
-  have hsum_δ : δ₀ + (δ₀ + (m_reward : ℝ) * δ₀) ≤ δ := by
-    have hmul : (2 + (m_reward : ℝ)) * δ₀ ≤ (3 * (m_reward : ℝ)) * δ₀ :=
-      mul_le_mul_of_nonneg_right (by linarith) hδ₀0.le
-    have heq2 : (3 * (m_reward : ℝ)) * δ₀ = δ := by dsimp only [δ₀]; field_simp [hm_pos.ne']
-    linarith
-  refine (measureReal_mono (fun ω hω ↦ ?_) (measure_ne_top _ _)).trans (hpair.trans hsum_δ)
-  rintro ⟨h1, hvisit, hgood⟩
-  apply hω; intro i
-  have hPhat := stageTwoSubsampledKernel_valid hvisit
-  have hnear := (stageOneTwoBehaviorPolicy_near_optimal hK hH hN hξ_nn ω.1
-    (optDetPolicy P (r i))).2
-  obtain ⟨hpess, hvar⟩ := (SingleRewardOfflineGood_iff _ _ _ _ _ _).mp (hgood i)
-  rw [stageOneTwoSampleBound_def] at hPhat hpess hvar
-  have hreg_ω := hreg hH hK hN hNKH hHSA hδ₀0 hδ₀1 hε0 hε1 rfl hK_thr0 hN_thr0 (hr i)
-    (stageOneTwoMeanOcc_nonneg K ξ ω.1) hnear
-    (fun h s a ↦ (h1.1 h (optDetPolicy P (r i)) s a).1)
-    (fun h s a ↦ (h1.1 h (optDetPolicy P (r i)) s a).2)
-    (fun h ↦ h1.2 h (optDetPolicy P (r i))) hPhat hpess hvar
-  simpa only [algMainPolicy_def, stageOneTwoSampleBound_def, mul_one] using hreg_ω
+  by_cases hHSA : 2 ≤ H * Fintype.card S * Fintype.card A
+  · have hm_pos : (0 : ℝ) < m_reward := Nat.cast_pos.mpr hm1
+    have hm1_r : (1 : ℝ) ≤ m_reward := Nat.one_le_cast.mpr hm1
+    have hδ₀0 : 0 < δ₀ := by dsimp only [δ₀]; positivity
+    have hδ₀1 : δ₀ < 1 := by dsimp only [δ₀]; rw [div_lt_one (by positivity)]; linarith
+    obtain ⟨hKH2, hHSA_KH, hlogHSA_pos, _⟩ :=
+      KH_ge_of_N_thresh hH hK hNKH hHSA hδ0 hδ1 (le_max_left _ _) hN_thr
+    have hK_thr0 : CK0 * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) *
+        Real.log ((K * H : ℝ) / δ₀) / ε ^ 2 ≤ (K : ℝ) := by
+      have hlog := log_div_three_mul_le hc_m hHSA
+        (by exact_mod_cast hHSA_KH : ((H * Fintype.card S * Fintype.card A : ℕ) : ℝ) ≤ (K * H : ℝ))
+        hδ0 hδ1 hm1 (by simpa only [Nat.cast_mul] using hm_ub)
+      have hK_ub : C_log * CK0 * ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ)) *
+          Real.log ((K * H : ℝ) / δ) / ε ^ 2 ≤ (K : ℝ) := by
+        calc C_log * CK0 * ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ)) *
+              Real.log ((K * H : ℝ) / δ) / ε ^ 2
+            = (C_log * CK0) * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) *
+              Real.log ((K * H : ℝ) / δ) / ε ^ 2 := by ring
+          _ ≤ (K : ℝ) := hK_thr
+      calc CK0 * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) *
+            Real.log ((K * H : ℝ) / δ₀) / ε ^ 2
+          = CK0 * ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ)) *
+            Real.log ((K * H : ℝ) / δ₀) / ε ^ 2 := by ring
+        _ ≤ (K : ℝ) := scale_K_thresh_of_log (δ₀ := δ₀)
+            ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ))
+            hCK0.le (by positivity) hε0 hlog hK_ub
+    have hN_thr0 : CN0 * √((H : ℝ) ^ 9 * (Fintype.card S : ℝ) ^ 7 *
+          (Fintype.card A : ℝ) ^ 7 * (K : ℝ)) *
+        Real.log ((H * Fintype.card S * Fintype.card A : ℝ) / δ₀) ≤ (N : ℝ) := by
+      have hlog := log_div_three_mul_le hc_m hHSA (by push_cast; exact le_rfl) hδ0 hδ1 hm1 hm_ub
+      exact scale_N_thresh_of_log hCN0.le (Real.sqrt_nonneg _) (le_max_right _ _)
+        hlogHSA_pos.le hlog hN_thr
+    have hξ_nn : 0 ≤ ξ := xi_nonneg_of_params hHSA hδ₀0 hδ₀1 (by norm_num) rfl
+    let Good₁ : StageOneOneData H N S A → Prop := StageOneOneGood (K := K) P ρ ξ
+    let Good₂ : StageOneOneData H N S A →
+        (Fin K → (Fin (H + 1) → S) × (Fin H → A)) → Prop := fun data1 trajs ↦
+      let Nhat := stageOneTwoSampleBound K N ξ δ₀ data1
+      (∀ h s a, Nhat h s a ≤ stageOneTwoVisitCount trajs h s a) ∧
+      ∀ i : Fin m_reward, SingleRewardOfflineGood (stageTwoSubsampledKernel Nhat trajs)
+        Nhat (r i) P 10 (Real.log ((K * H : ℝ) / δ₀))
+    have hA : ((stageOneOnePMF P ρ K N ξ).toMeasure).real {data1 | ¬ Good₁ data1} ≤ δ₀ :=
+      lemma_occupancy_explicit P ρ (le_refl 200000) hH hK hN hNKH hδ₀0 hδ₀1 rfl
+    have hB : ∀ data1, Good₁ data1 →
+        ((pmfPi fun _ : Fin K ↦
+            mixEpisodePMF P ρ (stageOneTwoBehaviorPolicy K ξ data1)).toMeasure).real
+          {trajs | ¬ Good₂ data1 trajs} ≤ δ₀ + (m_reward : ℝ) * δ₀ := fun data1 h1 ↦ by
+      obtain ⟨hm, hAct, hKH12, _⟩ :=
+        stageOneTwoSampleBound_schedule_spec hH hN hξ_nn hδ₀0 hδ₀1 K data1
+      let Nhat := stageOneTwoSampleBound K N ξ δ₀ data1
+      have hvisit_le := measureReal_stageOneTwoVisitCount_lt_le (K := K) hHSA hδ₀0 hδ₀1 P ρ
+        (fun h π s a ↦ (h1.1 h π s a).1)
+      let BadI : Fin m_reward → Set (Fin H → S → A → Fin K → S) := fun i ↦
+        {Z | ¬ SingleRewardOfflineGood (tapeEmpiricalKernel Nhat hm Z) Nhat (r i) P 10
+          (Real.log ((K * H : ℝ) / δ₀))}
+      have hcov : {Z | ¬ ∀ i : Fin m_reward, SingleRewardOfflineGood
+            (tapeEmpiricalKernel Nhat hm Z) Nhat (r i) P 10 (Real.log ((K * H : ℝ) / δ₀))} ⊆
+          ⋃ i ∈ (Finset.univ : Finset (Fin m_reward)), BadI i := fun Z hZ ↦ by
+        simp only [Set.mem_ofPred_eq, not_forall] at hZ
+        obtain ⟨i, hi⟩ := hZ
+        exact Set.mem_biUnion (Finset.mem_univ i) hi
+      have htape_le : (transitionTapeMeasure (K := K) P).real
+          {Z | ¬ ∀ i : Fin m_reward, SingleRewardOfflineGood (tapeEmpiricalKernel Nhat hm Z)
+            Nhat (r i) P 10 (Real.log ((K * H : ℝ) / δ₀))} ≤ (m_reward : ℝ) * δ₀ := by
+        calc (transitionTapeMeasure (K := K) P).real _
+            ≤ (transitionTapeMeasure (K := K) P).real (⋃ i ∈ Finset.univ, BadI i) :=
+              measureReal_mono hcov (measure_ne_top _ _)
+          _ ≤ ∑ i ∈ (Finset.univ : Finset (Fin m_reward)),
+                (transitionTapeMeasure (K := K) P).real (BadI i) :=
+              measureReal_biUnion_finset_le _ _
+          _ ≤ ∑ _i ∈ (Finset.univ : Finset (Fin m_reward)), δ₀ := by
+              refine Finset.sum_le_sum fun i _ ↦ ?_
+              have hi := measureReal_singleReward_pessimism_and_variance_le
+                hH hK hδ₀0 hδ₀1 hm hAct hKH12 le_rfl (hr i) P
+              refine le_trans (measureReal_mono ?_ (measure_ne_top _ _)) hi
+              intro Z hZ hconcZ
+              exact (Set.mem_ofPred_eq.mp hZ) ((SingleRewardOfflineGood_iff _ _ _ _ _ _).mpr hconcZ)
+          _ = (m_reward : ℝ) * δ₀ := by simp [Finset.sum_const, nsmul_eq_mul]
+      exact measureReal_stageTwoSubsampled_bad_le P ρ (stageOneTwoBehaviorPolicy K ξ data1) hm
+        (fun Phat ↦ ∀ i : Fin m_reward, SingleRewardOfflineGood Phat Nhat (r i) P 10
+          (Real.log ((K * H : ℝ) / δ₀))) hvisit_le htape_le
+    have hpair := pmf_bind_pair_bad_le (stageOneOnePMF P ρ K N ξ)
+      (fun data1 ↦ pmfPi fun _ : Fin K ↦
+        mixEpisodePMF P ρ (stageOneTwoBehaviorPolicy K ξ data1))
+      (GoodA := Good₁) (GoodB := Good₂) (by positivity) hA hB
+    rw [← algMainStageOnePMF_def] at hpair
+    have hsum_δ : δ₀ + (δ₀ + (m_reward : ℝ) * δ₀) ≤ δ := by
+      have hmul : (2 + (m_reward : ℝ)) * δ₀ ≤ (3 * (m_reward : ℝ)) * δ₀ :=
+        mul_le_mul_of_nonneg_right (by linarith) hδ₀0.le
+      have heq2 : (3 * (m_reward : ℝ)) * δ₀ = δ := by dsimp only [δ₀]; field_simp [hm_pos.ne']
+      linarith
+    refine (measureReal_mono (fun ω hω ↦ ?_) (measure_ne_top _ _)).trans (hpair.trans hsum_δ)
+    rintro ⟨h1, hvisit, hgood⟩
+    apply hω; intro i
+    have hPhat := stageTwoSubsampledKernel_valid hvisit
+    have hnear := (stageOneTwoBehaviorPolicy_near_optimal hK hH hN hξ_nn ω.1
+      (optDetPolicy P (r i))).2
+    obtain ⟨hpess, hvar⟩ := (SingleRewardOfflineGood_iff _ _ _ _ _ _).mp (hgood i)
+    rw [stageOneTwoSampleBound_def] at hPhat hpess hvar
+    have hreg_ω := hreg hH hK hN hNKH hHSA hδ₀0 hδ₀1 hε0 hε1 rfl hK_thr0 hN_thr0 (hr i)
+      (stageOneTwoMeanOcc_nonneg K ξ ω.1) hnear
+      (fun h s a ↦ (h1.1 h (optDetPolicy P (r i)) s a).1)
+      (fun h s a ↦ (h1.1 h (optDetPolicy P (r i)) s a).2)
+      (fun h ↦ h1.2 h (optDetPolicy P (r i))) hPhat hpess hvar
+    simpa only [algMainPolicy_def, stageOneTwoSampleBound_def, mul_one] using hreg_ω
+  · have hS : 1 ≤ Fintype.card S := Fintype.card_pos
+    have hA : 1 ≤ Fintype.card A := Fintype.card_pos
+    have hprod1 : H * Fintype.card S * Fintype.card A = 1 := by
+      have hpos : 1 ≤ H * Fintype.card S * Fintype.card A :=
+        Nat.mul_pos (Nat.mul_pos hH hS) hA
+      omega
+    have hA1 : Fintype.card A = 1 := Nat.eq_one_of_mul_eq_one_left hprod1
+    let _ : Subsingleton A := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    have hempty : {ω : StageOneOneData H N S A × (Fin K → (Fin (H + 1) → S) × (Fin H → A)) |
+        ¬ ∀ i : Fin m_reward,
+          policyVInitial P (r i) (detToMarkovPolicy (optDetPolicy P (r i))) ρ -
+            detPolicyVInitial P (r i) (algMainPolicy ξ δ₀ 10 1 ω.1 ω.2 (r i)) ρ ≤ ε} = ∅ := by
+      ext ω
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_not]
+      intro i
+      rw [Subsingleton.elim (algMainPolicy ξ δ₀ 10 1 ω.1 ω.2 (r i)) (optDetPolicy P (r i)),
+        detPolicyVInitial_def, sub_self]
+      exact hε0.le
+    rw [hempty, measureReal_empty]
+    exact hδ0.le
 
 /-- **Single-reward end-to-end regret guarantee (`thm:main-single`)**: for any single fixed
 reward `r ∈ [0, 1]`, under sample thresholds `K ≥ c_K H^3 |S| |A| log(KH/δ) / ε^2` and
@@ -743,7 +762,6 @@ theorem thm_main_single :
         [MeasurableSpace A] [MeasurableSingletonClass A]
         (P : Fin H → S → A → PMF S) (ρ : PMF S) (r : Fin H → S → A → ℝ) {δ ε : ℝ},
         1 ≤ H → 1 ≤ K → 1 ≤ N → N ≤ K * H →
-        2 ≤ H * Fintype.card S * Fintype.card A →
         0 < δ → δ < 1 → 0 < ε → ε < 1 →
         (∀ h s a, 0 ≤ r h s a ∧ r h s a ≤ 1) →
         c_K * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) *
@@ -758,9 +776,9 @@ theorem thm_main_single :
             detPolicyVInitial P r (algMainPolicy ξ δ₀ 10 1 ω.1 ω.2 r) ρ ≤ ε)} ≤ δ := by
   obtain ⟨c_xi, c_K, c_N, hc_xi, hc_K, hc_N, hmain⟩ := thm_main (c_m := 1) 0 (by norm_num)
   refine ⟨c_xi, c_K, c_N, hc_xi, hc_K, hc_N, ?_⟩
-  intro H K N S A _ _ _ _ _ _ _ _ _ _ P ρ r δ ε hH hK hN hNKH hHSA hδ0 hδ1 hε0 hε1 hr
+  intro H K N S A _ _ _ _ _ _ _ _ _ _ P ρ r δ ε hH hK hN hNKH hδ0 hδ1 hε0 hε1 hr
     hK_thr hN_thr δ₀ ξ
-  have hm := hmain P ρ (fun _ : Fin 1 ↦ r) hH hK hN hNKH hHSA hδ0 hδ1 hε0 hε1 le_rfl
+  have hm := hmain P ρ (fun _ : Fin 1 ↦ r) hH hK hN hNKH hδ0 hδ1 hε0 hε1 le_rfl
     (by simp) (fun _ ↦ hr) hK_thr hN_thr
   have hδ_eq : δ / (3 * ((1 : ℕ) : ℝ)) = δ₀ := by dsimp [δ₀]; simp
   simpa only [hδ_eq, forall_const] using hm
@@ -777,7 +795,6 @@ theorem thm_main_RFE :
         [MeasurableSpace A] [MeasurableSingletonClass A]
         (P : Fin H → S → A → PMF S) (ρ : PMF S) {δ ε : ℝ},
         1 ≤ H → 1 ≤ K → 1 ≤ N → N ≤ K * H →
-        2 ≤ H * Fintype.card S * Fintype.card A →
         0 < δ → δ < 1 → 0 < ε → ε < 1 →
         c_K * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ) *
           Real.log ((K * H : ℝ) / δ) / ε ^ 2 ≤ (K : ℝ) →
@@ -794,74 +811,96 @@ theorem thm_main_RFE :
   obtain ⟨CK0, CN0, hCK0, hCN0, hreg⟩ :=
     stageTwo_rewardFree_regret_of_good (cb := 64) (c_xi := 200000) (by norm_num) (by norm_num)
   refine ⟨200000, 3 * CK0, max 2 (3 * CN0), by norm_num, by positivity, by positivity, ?_⟩
-  intro H K N S A _ _ _ _ _ _ _ _ _ _ P ρ δ ε hH hK hN hNKH hHSA hδ0 hδ1 hε0 hε1
+  intro H K N S A _ _ _ _ _ _ _ _ _ _ P ρ δ ε hH hK hN hNKH hδ0 hδ1 hε0 hε1
     hK_thr hN_thr δ₀ ξ
-  have hδ₀0 : 0 < δ₀ := by dsimp only [δ₀]; positivity
-  have hδ₀1 : δ₀ < 1 := by dsimp only [δ₀]; linarith
-  obtain ⟨hKH2, _, hlogHSA_pos, _⟩ :=
-    KH_ge_of_N_thresh hH hK hNKH hHSA hδ0 hδ1 (le_max_left _ _) hN_thr
-  have hK_thr0 : CK0 * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ) *
-      Real.log ((K * H : ℝ) / δ₀) / ε ^ 2 ≤ (K : ℝ) := by
-    have hK_ub : (3 : ℝ) * CK0 *
-        ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ)) *
-        Real.log ((K * H : ℝ) / δ) / ε ^ 2 ≤ (K : ℝ) := by
-      calc (3 : ℝ) * CK0 * ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ)) *
-            Real.log ((K * H : ℝ) / δ) / ε ^ 2
-          = (3 * CK0) * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ) *
-            Real.log ((K * H : ℝ) / δ) / ε ^ 2 := by ring
-        _ ≤ (K : ℝ) := hK_thr
-    calc CK0 * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ) *
-          Real.log ((K * H : ℝ) / δ₀) / ε ^ 2
-        = CK0 * ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ)) *
-          Real.log ((K * H : ℝ) / δ₀) / ε ^ 2 := by ring
-      _ ≤ (K : ℝ) := scale_K_thresh_of_log (δ₀ := δ₀)
-          ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ))
-          hCK0.le (by positivity) hε0
-          (log_div_three_le (by exact_mod_cast hKH2 : (2 : ℝ) ≤ (K * H : ℝ)) hδ0 hδ1) hK_ub
-  have hN_thr0 : CN0 * √((H : ℝ) ^ 9 * (Fintype.card S : ℝ) ^ 7 *
-        (Fintype.card A : ℝ) ^ 7 * (K : ℝ)) *
-      Real.log ((H * Fintype.card S * Fintype.card A : ℝ) / δ₀) ≤ (N : ℝ) :=
-    scale_N_thresh_of_log hCN0.le (Real.sqrt_nonneg _) (le_max_right _ _) hlogHSA_pos.le
-      (log_div_three_le (by exact_mod_cast hHSA :
-        (2 : ℝ) ≤ (H * Fintype.card S * Fintype.card A : ℝ)) hδ0 hδ1) hN_thr
-  have hξ_nn : 0 ≤ ξ := xi_nonneg_of_params hHSA hδ₀0 hδ₀1 (by norm_num) rfl
-  let Good₁ : StageOneOneData H N S A → Prop := StageOneOneGood (K := K) P ρ ξ
-  let Good₂ : StageOneOneData H N S A →
-      (Fin K → (Fin (H + 1) → S) × (Fin H → A)) → Prop := fun data1 trajs ↦
-    let Nhat := stageOneTwoSampleBound K N ξ δ₀ data1
-    (∀ h s a, Nhat h s a ≤ stageOneTwoVisitCount trajs h s a) ∧
-    RewardFreeOfflineGood (stageTwoSubsampledKernel Nhat trajs) Nhat P 64
-      (Real.log ((K * H : ℝ) / δ₀))
-  have hA : ((stageOneOnePMF P ρ K N ξ).toMeasure).real {data1 | ¬ Good₁ data1} ≤ δ₀ :=
-    lemma_occupancy_explicit P ρ (le_refl 200000) hH hK hN hNKH hHSA hδ₀0 hδ₀1 rfl
-  have hB : ∀ data1, Good₁ data1 →
-      ((pmfPi fun _ : Fin K ↦
-          mixEpisodePMF P ρ (stageOneTwoBehaviorPolicy K ξ data1)).toMeasure).real
-        {trajs | ¬ Good₂ data1 trajs} ≤ 2 * δ₀ := fun data1 h1 ↦
-    measureReal_stageTwoSubsampled_rewardFree_of_stageOneOne_le hH hK hN hHSA hξ_nn hδ₀0 hδ₀1
-      le_rfl P ρ (fun h π s a ↦ (h1.1 h π s a).1)
-  have hpair := pmf_bind_pair_bad_le (stageOneOnePMF P ρ K N ξ)
-    (fun data1 ↦ pmfPi fun _ : Fin K ↦
-      mixEpisodePMF P ρ (stageOneTwoBehaviorPolicy K ξ data1))
-    (GoodA := Good₁) (GoodB := Good₂) (by positivity) hA hB
-  rw [← algMainStageOnePMF_def] at hpair
-  refine (measureReal_mono (fun ω hω ↦ ?_) (measure_ne_top _ _)).trans
-    (hpair.trans_eq (by dsimp only [δ₀]; ring))
-  rintro ⟨h1, hvisit, hgood⟩
-  apply hω
-  have hPhat := stageTwoSubsampledKernel_valid hvisit
-  have hnear : ∀ π : Fin H → S → A,
-      (∑ h : Fin H, ∑ s : S, ∑ a : A,
-        (1 / ((K : ℝ) * (H : ℝ)) + stageOneOneEmpOcc ξ ω.1 π h s a) /
-          (1 / ((K : ℝ) * (H : ℝ)) + stageOneTwoMeanOcc K ξ ω.1 h s a)) ≤
-        2 * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := fun π ↦
-    (stageOneTwoBehaviorPolicy_near_optimal hK hH hN hξ_nn ω.1 π).2
-  have hgood' := (RewardFreeOfflineGood_iff _ _ _ _ _).mp hgood
-  rw [stageOneTwoSampleBound_def] at hPhat hgood'
-  have hreg_ω := hreg hH hK hN hNKH hHSA hδ₀0 hδ₀1 hε0 hε1 rfl hK_thr0 hN_thr0
-    (stageOneTwoMeanOcc_nonneg K ξ ω.1) hnear (fun π h s a ↦ (h1.1 h π s a).1)
-    (fun π h s a ↦ (h1.1 h π s a).2) (fun π h ↦ h1.2 h π) hPhat hgood'
-  simpa only [algMainPolicy_def, stageOneTwoSampleBound_def] using hreg_ω
+  by_cases hHSA : 2 ≤ H * Fintype.card S * Fintype.card A
+  · have hδ₀0 : 0 < δ₀ := by dsimp only [δ₀]; positivity
+    have hδ₀1 : δ₀ < 1 := by dsimp only [δ₀]; linarith
+    obtain ⟨hKH2, _, hlogHSA_pos, _⟩ :=
+      KH_ge_of_N_thresh hH hK hNKH hHSA hδ0 hδ1 (le_max_left _ _) hN_thr
+    have hK_thr0 : CK0 * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ) *
+        Real.log ((K * H : ℝ) / δ₀) / ε ^ 2 ≤ (K : ℝ) := by
+      have hK_ub : (3 : ℝ) * CK0 *
+          ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ)) *
+          Real.log ((K * H : ℝ) / δ) / ε ^ 2 ≤ (K : ℝ) := by
+        calc (3 : ℝ) * CK0 * ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ)) *
+              Real.log ((K * H : ℝ) / δ) / ε ^ 2
+            = (3 * CK0) * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ) *
+              Real.log ((K * H : ℝ) / δ) / ε ^ 2 := by ring
+          _ ≤ (K : ℝ) := hK_thr
+      calc CK0 * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ) *
+            Real.log ((K * H : ℝ) / δ₀) / ε ^ 2
+          = CK0 * ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ)) *
+            Real.log ((K * H : ℝ) / δ₀) / ε ^ 2 := by ring
+        _ ≤ (K : ℝ) := scale_K_thresh_of_log (δ₀ := δ₀)
+            ((H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 2 * (Fintype.card A : ℝ))
+            hCK0.le (by positivity) hε0
+            (log_div_three_le (by exact_mod_cast hKH2 : (2 : ℝ) ≤ (K * H : ℝ)) hδ0 hδ1) hK_ub
+    have hN_thr0 : CN0 * √((H : ℝ) ^ 9 * (Fintype.card S : ℝ) ^ 7 *
+          (Fintype.card A : ℝ) ^ 7 * (K : ℝ)) *
+        Real.log ((H * Fintype.card S * Fintype.card A : ℝ) / δ₀) ≤ (N : ℝ) :=
+      scale_N_thresh_of_log hCN0.le (Real.sqrt_nonneg _) (le_max_right _ _) hlogHSA_pos.le
+        (log_div_three_le (by exact_mod_cast hHSA :
+          (2 : ℝ) ≤ (H * Fintype.card S * Fintype.card A : ℝ)) hδ0 hδ1) hN_thr
+    have hξ_nn : 0 ≤ ξ := xi_nonneg_of_params hHSA hδ₀0 hδ₀1 (by norm_num) rfl
+    let Good₁ : StageOneOneData H N S A → Prop := StageOneOneGood (K := K) P ρ ξ
+    let Good₂ : StageOneOneData H N S A →
+        (Fin K → (Fin (H + 1) → S) × (Fin H → A)) → Prop := fun data1 trajs ↦
+      let Nhat := stageOneTwoSampleBound K N ξ δ₀ data1
+      (∀ h s a, Nhat h s a ≤ stageOneTwoVisitCount trajs h s a) ∧
+      RewardFreeOfflineGood (stageTwoSubsampledKernel Nhat trajs) Nhat P 64
+        (Real.log ((K * H : ℝ) / δ₀))
+    have hA : ((stageOneOnePMF P ρ K N ξ).toMeasure).real {data1 | ¬ Good₁ data1} ≤ δ₀ :=
+      lemma_occupancy_explicit P ρ (le_refl 200000) hH hK hN hNKH hδ₀0 hδ₀1 rfl
+    have hB : ∀ data1, Good₁ data1 →
+        ((pmfPi fun _ : Fin K ↦
+            mixEpisodePMF P ρ (stageOneTwoBehaviorPolicy K ξ data1)).toMeasure).real
+          {trajs | ¬ Good₂ data1 trajs} ≤ 2 * δ₀ := fun data1 h1 ↦
+      measureReal_stageTwoSubsampled_rewardFree_of_stageOneOne_le hH hK hN hHSA hξ_nn hδ₀0 hδ₀1
+        le_rfl P ρ (fun h π s a ↦ (h1.1 h π s a).1)
+    have hpair := pmf_bind_pair_bad_le (stageOneOnePMF P ρ K N ξ)
+      (fun data1 ↦ pmfPi fun _ : Fin K ↦
+        mixEpisodePMF P ρ (stageOneTwoBehaviorPolicy K ξ data1))
+      (GoodA := Good₁) (GoodB := Good₂) (by positivity) hA hB
+    rw [← algMainStageOnePMF_def] at hpair
+    refine (measureReal_mono (fun ω hω ↦ ?_) (measure_ne_top _ _)).trans
+      (hpair.trans_eq (by dsimp only [δ₀]; ring))
+    rintro ⟨h1, hvisit, hgood⟩
+    apply hω
+    have hPhat := stageTwoSubsampledKernel_valid hvisit
+    have hnear : ∀ π : Fin H → S → A,
+        (∑ h : Fin H, ∑ s : S, ∑ a : A,
+          (1 / ((K : ℝ) * (H : ℝ)) + stageOneOneEmpOcc ξ ω.1 π h s a) /
+            (1 / ((K : ℝ) * (H : ℝ)) + stageOneTwoMeanOcc K ξ ω.1 h s a)) ≤
+          2 * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := fun π ↦
+      (stageOneTwoBehaviorPolicy_near_optimal hK hH hN hξ_nn ω.1 π).2
+    have hgood' := (RewardFreeOfflineGood_iff _ _ _ _ _).mp hgood
+    rw [stageOneTwoSampleBound_def] at hPhat hgood'
+    have hreg_ω := hreg hH hK hN hNKH hHSA hδ₀0 hδ₀1 hε0 hε1 rfl hK_thr0 hN_thr0
+      (stageOneTwoMeanOcc_nonneg K ξ ω.1) hnear (fun π h s a ↦ (h1.1 h π s a).1)
+      (fun π h s a ↦ (h1.1 h π s a).2) (fun π h ↦ h1.2 h π) hPhat hgood'
+    simpa only [algMainPolicy_def, stageOneTwoSampleBound_def] using hreg_ω
+  · have hS : 1 ≤ Fintype.card S := Fintype.card_pos
+    have hA : 1 ≤ Fintype.card A := Fintype.card_pos
+    have hprod1 : H * Fintype.card S * Fintype.card A = 1 := by
+      have hpos : 1 ≤ H * Fintype.card S * Fintype.card A :=
+        Nat.mul_pos (Nat.mul_pos hH hS) hA
+      omega
+    have hA1 : Fintype.card A = 1 := Nat.eq_one_of_mul_eq_one_left hprod1
+    let _ : Subsingleton A := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    have hempty : {ω : StageOneOneData H N S A × (Fin K → (Fin (H + 1) → S) × (Fin H → A)) |
+        ¬ ∀ r : Fin H → S → A → ℝ, (∀ h s a, 0 ≤ r h s a ∧ r h s a ≤ 1) →
+          policyVInitial P r (detToMarkovPolicy (optDetPolicy P r)) ρ -
+            detPolicyVInitial P r (algMainPolicy ξ δ₀ 64 (Fintype.card S : ℝ) ω.1 ω.2 r) ρ ≤
+              ε} = ∅ := by
+      ext ω
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_not]
+      intro r _
+      rw [Subsingleton.elim (algMainPolicy ξ δ₀ 64 (Fintype.card S : ℝ) ω.1 ω.2 r)
+          (optDetPolicy P r), detPolicyVInitial_def, sub_self]
+      exact hε0.le
+    rw [hempty, measureReal_empty]
+    exact hδ0.le
 
 end MainTheorems
 
@@ -883,8 +922,7 @@ theorem sampleComplexity_rewardAgnostic_le {c_m : ℝ} (p : ℕ) (hc_m : 0 < c_m
         [MeasurableSpace A] [MeasurableSingletonClass A]
         (P : Fin H → S → A → PMF S) (ρ : PMF S) (r : Fin m_reward → Fin H → S → A → ℝ)
         {δ : ℝ},
-        1 ≤ H → 2 ≤ H * Fintype.card S * Fintype.card A →
-        0 < δ → δ < 1 →
+        1 ≤ H → 0 < δ → δ < 1 →
         1 ≤ m_reward →
         (m_reward : ℝ) ≤ c_m * ((H * Fintype.card S * Fintype.card A : ℕ) : ℝ) ^ p →
         (∀ i h s a, 0 ≤ r i h s a ∧ r i h s a ≤ 1) →
@@ -912,18 +950,67 @@ theorem sampleComplexity_rewardAgnostic_le {c_m : ℝ} (p : ℕ) (hc_m : 0 < c_m
   let C_tot : ℝ := 16 * max c_K 2 * (8 * max c_K 2 + 5)
   have hC_tot_pos : 0 < C_tot := by dsimp only [C_tot]; positivity
   refine ⟨c_xi, C_tot, hc_xi, hC_tot_pos, ?_⟩
-  intro H m_reward S A _ _ _ _ _ _ _ _ _ _ P ρ r δ hH hHSA hδ0 hδ1 hm1 hm_ub hr
+  intro H m_reward S A _ _ _ _ _ _ _ _ _ _ P ρ r δ hH hδ0 hδ1 hm1 hm_ub hr
   have hS : 1 ≤ Fintype.card S := Fintype.card_pos
   have hA : 1 ≤ Fintype.card A := Fintype.card_pos
-  obtain ⟨hK_thr_pos, _, hKN⟩ := exists_KN_of_thresholds hH hS hA hHSA hδ0 hδ1
-    hc_K hc_N le_rfl (Nat.one_le_cast.mpr hS)
-  refine ⟨_, hK_thr_pos, ?_⟩
-  intro ε hε0 hε1
-  obtain ⟨K, N, hK1, hN1, hNKH, htot, hK_lb, hN_lb, hmax, hsmall⟩ := hKN hε0 hε1
-  have hprob := hmain P ρ r hH hK1 hN1 hNKH hHSA hδ0 hδ1 hε0 hε1 hm1 hm_ub hr
-    (by simpa only [mul_one] using hK_lb) hN_lb
-  exact ⟨K, N, hK1, hN1, hNKH, htot, by simpa only [mul_one] using hmax,
-    fun h ↦ by simpa only [mul_one] using hsmall h, hprob⟩
+  by_cases hHSA : 2 ≤ H * Fintype.card S * Fintype.card A
+  · obtain ⟨hK_thr_pos, _, hKN⟩ := exists_KN_of_thresholds hH hS hA hHSA hδ0 hδ1
+      hc_K hc_N le_rfl (Nat.one_le_cast.mpr hS)
+    refine ⟨_, hK_thr_pos, ?_⟩
+    intro ε hε0 hε1
+    obtain ⟨K, N, hK1, hN1, hNKH, htot, hK_lb, hN_lb, hmax, hsmall⟩ := hKN hε0 hε1
+    have hprob := hmain P ρ r hH hK1 hN1 hNKH hδ0 hδ1 hε0 hε1 hm1 hm_ub hr
+      (by simpa only [mul_one] using hK_lb) hN_lb
+    exact ⟨K, N, hK1, hN1, hNKH, htot, by simpa only [mul_one] using hmax,
+      fun h ↦ by simpa only [mul_one] using hsmall h, hprob⟩
+  · have hprod1 : H * Fintype.card S * Fintype.card A = 1 := by
+      have hpos : 1 ≤ H * Fintype.card S * Fintype.card A :=
+        Nat.mul_pos (Nat.mul_pos hH hS) hA
+      omega
+    have hHS1 : H * Fintype.card S = 1 := Nat.eq_one_of_mul_eq_one_right hprod1
+    have hH1 : H = 1 := Nat.eq_one_of_mul_eq_one_right hHS1
+    have hS1 : Fintype.card S = 1 := Nat.eq_one_of_mul_eq_one_left hHS1
+    have hA1 : Fintype.card A = 1 := Nat.eq_one_of_mul_eq_one_left hprod1
+    let _ : Subsingleton A := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    have hC_ge : (672 : ℝ) ≤ C_tot := by
+      have : 2 ≤ max c_K 2 := le_max_right _ _
+      dsimp only [C_tot]; nlinarith
+    refine ⟨100, by norm_num, ?_⟩
+    intro ε hε0 hε1
+    refine ⟨1, 1, le_rfl, le_rfl, by omega, by rw [algMainTotalEpisodes_apply, hH1], ?_, ?_, ?_⟩
+    · rw [algMainTotalEpisodes_apply, hH1]
+      exact le_trans (by norm_num) (le_max_left _ _)
+    · intro hsmall
+      rw [algMainTotalEpisodes_apply, hH1, hS1, hA1]
+      have hε_le : ε ≤ 1 / 10 := by
+        have hsq : ε ^ 2 ≤ (1 / 10 : ℝ) ^ 2 := by linarith
+        nlinarith
+      have hδε_le : δ * ε ≤ 1 / 10 := by
+        calc δ * ε ≤ 1 * (1 / 10) := mul_le_mul hδ1.le hε_le hε0.le zero_le_one
+          _ = 1 / 10 := one_mul _
+      have hlog_ge : (0.69 : ℝ) ≤ Real.log ((1 : ℝ) / (δ * ε)) := by
+        have h2_le : (2 : ℝ) ≤ (1 : ℝ) / (δ * ε) :=
+          (le_div_iff₀ (mul_pos hδ0 hε0)).mpr (by linarith)
+        linarith [Real.log_two_gt_d9, Real.log_le_log zero_lt_two h2_le]
+      have hinv_ge : (100 : ℝ) ≤ 1 / ε ^ 2 :=
+        (le_div_iff₀ (sq_pos_of_pos hε0)).mpr (by linarith)
+      simp only [Nat.cast_one, one_pow, mul_one]
+      rw [mul_div_assoc]
+      calc ((1 + 1 * 1 : ℕ) : ℝ) = 2 := by norm_num
+        _ ≤ C_tot * ((0.69 : ℝ) * 100) := by linarith only [hC_ge]
+        _ ≤ C_tot * (Real.log (1 / (δ * ε)) * (1 / ε ^ 2)) := by gcongr
+        _ = C_tot * (Real.log (1 / (δ * ε)) / ε ^ 2) := by ring
+    · dsimp only
+      let δ₀ := δ / (3 * (m_reward : ℝ))
+      let ξ := c_xi * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 3 * (Fintype.card A : ℝ) ^ 3 *
+        Real.log ((H * Fintype.card S * Fintype.card A : ℝ) / δ₀)
+      refine le_trans (le_of_eq ((congrArg _ ?_).trans measureReal_empty)) hδ0.le
+      ext ω
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_not]
+      intro i
+      rw [Subsingleton.elim (algMainPolicy ξ δ₀ 10 1 ω.1 ω.2 (r i)) (optDetPolicy P (r i)),
+        detPolicyVInitial_def, sub_self]
+      exact hε0.le
 
 /-- **Reward-free sample complexity (`eq:sample-complexity-implication-reward-free`)**: choosing
 `K` sufficiently large and `N = ⌈c_N √(H^9 |S|^7 |A|^7 K) log(HSA/δ)⌉₊` yields total episode
@@ -936,7 +1023,7 @@ theorem sampleComplexity_rewardFree_le :
         [Nonempty S] [Nonempty A] [MeasurableSpace S] [MeasurableSingletonClass S]
         [MeasurableSpace A] [MeasurableSingletonClass A]
         (P : Fin H → S → A → PMF S) (ρ : PMF S) {δ : ℝ},
-        1 ≤ H → 2 ≤ H * Fintype.card S * Fintype.card A → 0 < δ → δ < 1 →
+        1 ≤ H → 0 < δ → δ < 1 →
         ∃ K_thresh : ℝ, 0 < K_thresh ∧
           ∀ {ε : ℝ}, 0 < ε → ε < 1 →
             ∃ K N : ℕ, 1 ≤ K ∧ 1 ≤ N ∧ N ≤ K * H ∧
@@ -962,18 +1049,67 @@ theorem sampleComplexity_rewardFree_le :
   let C_tot : ℝ := 16 * max c_K 2 * (8 * max c_K 2 + 5)
   have hC_tot_pos : 0 < C_tot := by dsimp only [C_tot]; positivity
   refine ⟨c_xi, C_tot, hc_xi, hC_tot_pos, ?_⟩
-  intro H S A _ _ _ _ _ _ _ _ _ _ P ρ δ hH hHSA hδ0 hδ1
+  intro H S A _ _ _ _ _ _ _ _ _ _ P ρ δ hH hδ0 hδ1
   have hS : 1 ≤ Fintype.card S := Fintype.card_pos
   have hA : 1 ≤ Fintype.card A := Fintype.card_pos
-  obtain ⟨hK_thr_pos, _, hKN⟩ := exists_KN_of_thresholds hH hS hA hHSA hδ0 hδ1
-    hc_K hc_N (Nat.one_le_cast.mpr hS) le_rfl
-  refine ⟨_, hK_thr_pos, ?_⟩
-  intro ε hε0 hε1
-  obtain ⟨K, N, hK1, hN1, hNKH, htot, hK_lb, hN_lb, hmax, hsmall⟩ := hKN hε0 hε1
-  have hprob := hmain P ρ hH hK1 hN1 hNKH hHSA hδ0 hδ1 hε0 hε1
-    (by convert hK_lb using 1; ring) hN_lb
-  exact ⟨K, N, hK1, hN1, hNKH, htot, by convert hmax using 2; ring,
-    fun h ↦ by convert hsmall h using 1; ring, hprob⟩
+  by_cases hHSA : 2 ≤ H * Fintype.card S * Fintype.card A
+  · obtain ⟨hK_thr_pos, _, hKN⟩ := exists_KN_of_thresholds hH hS hA hHSA hδ0 hδ1
+      hc_K hc_N (Nat.one_le_cast.mpr hS) le_rfl
+    refine ⟨_, hK_thr_pos, ?_⟩
+    intro ε hε0 hε1
+    obtain ⟨K, N, hK1, hN1, hNKH, htot, hK_lb, hN_lb, hmax, hsmall⟩ := hKN hε0 hε1
+    have hprob := hmain P ρ hH hK1 hN1 hNKH hδ0 hδ1 hε0 hε1
+      (by convert hK_lb using 1; ring) hN_lb
+    exact ⟨K, N, hK1, hN1, hNKH, htot, by convert hmax using 2; ring,
+      fun h ↦ by convert hsmall h using 1; ring, hprob⟩
+  · have hprod1 : H * Fintype.card S * Fintype.card A = 1 := by
+      have hpos : 1 ≤ H * Fintype.card S * Fintype.card A :=
+        Nat.mul_pos (Nat.mul_pos hH hS) hA
+      omega
+    have hHS1 : H * Fintype.card S = 1 := Nat.eq_one_of_mul_eq_one_right hprod1
+    have hH1 : H = 1 := Nat.eq_one_of_mul_eq_one_right hHS1
+    have hS1 : Fintype.card S = 1 := Nat.eq_one_of_mul_eq_one_left hHS1
+    have hA1 : Fintype.card A = 1 := Nat.eq_one_of_mul_eq_one_left hprod1
+    let _ : Subsingleton A := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    have hC_ge : (672 : ℝ) ≤ C_tot := by
+      have : 2 ≤ max c_K 2 := le_max_right _ _
+      dsimp only [C_tot]; nlinarith
+    refine ⟨100, by norm_num, ?_⟩
+    intro ε hε0 hε1
+    refine ⟨1, 1, le_rfl, le_rfl, by omega, by rw [algMainTotalEpisodes_apply, hH1], ?_, ?_, ?_⟩
+    · rw [algMainTotalEpisodes_apply, hH1]
+      exact le_trans (by norm_num) (le_max_left _ _)
+    · intro hsmall
+      rw [algMainTotalEpisodes_apply, hH1, hS1, hA1]
+      have hε_le : ε ≤ 1 / 10 := by
+        have hsq : ε ^ 2 ≤ (1 / 10 : ℝ) ^ 2 := by linarith
+        nlinarith
+      have hδε_le : δ * ε ≤ 1 / 10 := by
+        calc δ * ε ≤ 1 * (1 / 10) := mul_le_mul hδ1.le hε_le hε0.le zero_le_one
+          _ = 1 / 10 := one_mul _
+      have hlog_ge : (0.69 : ℝ) ≤ Real.log ((1 : ℝ) / (δ * ε)) := by
+        have h2_le : (2 : ℝ) ≤ (1 : ℝ) / (δ * ε) :=
+          (le_div_iff₀ (mul_pos hδ0 hε0)).mpr (by linarith)
+        linarith [Real.log_two_gt_d9, Real.log_le_log zero_lt_two h2_le]
+      have hinv_ge : (100 : ℝ) ≤ 1 / ε ^ 2 :=
+        (le_div_iff₀ (sq_pos_of_pos hε0)).mpr (by linarith)
+      simp only [Nat.cast_one, one_pow, mul_one]
+      rw [mul_div_assoc]
+      calc ((1 + 1 * 1 : ℕ) : ℝ) = 2 := by norm_num
+        _ ≤ C_tot * ((0.69 : ℝ) * 100) := by linarith only [hC_ge]
+        _ ≤ C_tot * (Real.log (1 / (δ * ε)) * (1 / ε ^ 2)) := by gcongr
+        _ = C_tot * (Real.log (1 / (δ * ε)) / ε ^ 2) := by ring
+    · dsimp only
+      let δ₀ := δ / 3
+      let ξ := c_xi * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 3 * (Fintype.card A : ℝ) ^ 3 *
+        Real.log ((H * Fintype.card S * Fintype.card A : ℝ) / δ₀)
+      refine le_trans (le_of_eq ((congrArg _ ?_).trans measureReal_empty)) hδ0.le
+      ext ω
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_not]
+      intro r _
+      rw [Subsingleton.elim (algMainPolicy ξ δ₀ 64 (Fintype.card S : ℝ) ω.1 ω.2 r)
+          (optDetPolicy P r), detPolicyVInitial_def, sub_self]
+      exact hε0.le
 
 /-- Joint `[Nontrivial]` non-vacuity witness on `S = Fin 2`, `A = Fin 2`, `H = 2`, non-degenerate
 `ρ`, `P`, `r`, `δ = 1 / 2`, `ε = 1 / 2` simultaneously satisfying all hypotheses of
@@ -1079,9 +1215,9 @@ theorem exists_nontrivial_mainResults_witness :
       (N : ℝ) :=
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _)
       (Real.sqrt_nonneg _)) hlogHSA_nn).trans hN_lb
-  have hprob1 := hsingle P ρ r (by decide) hK1 hN1 hNKH (by decide) (by norm_num) (by norm_num)
+  have hprob1 := hsingle P ρ r (by decide) hK1 hN1 hNKH (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) hr hK_thr1 hN_thr1
-  have hprob2 := hrfe P ρ (by decide) hK1 hN1 hNKH (by decide) (by norm_num) (by norm_num)
+  have hprob2 := hrfe P ρ (by decide) hK1 hN1 hNKH (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) hK_thr2 hN_thr2
   exact ⟨Fin 2, Fin 2, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,

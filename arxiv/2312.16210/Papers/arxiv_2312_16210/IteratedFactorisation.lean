@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James H. Davenport, Matthew England, Scott
    McCallum, Ali K. Uncu, "Iterated Resultants and Rational Functions in Real Quantifier
-   Elimination", arXiv:2312.16210 (v1), https://arxiv.org/abs/2312.16210, DOI:
+   Elimination", arXiv:2312.16210 (v2), https://arxiv.org/abs/2312.16210, DOI:
    https://doi.org/10.1007/s11786-025-00606-4. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Factorisation of Iterated Univariate Resultants
 
 Formalization of Section 3 and the Section 7.1 real-root factor note
-of Davenport, England, McCallum, and Uncu (`arXiv:2312.16210v1`). For `f, g, h ∈ ℤ[x, y, z]`, we
+of Davenport, England, McCallum, and Uncu (`arXiv:2312.16210v2`). For `f, g, h ∈ ℤ[x, y, z]`, we
 compute the iterated Sylvester resultants under `z ≻ y ≻ x` (Subsection 3.1) and `x ≻ y ≻ z`
 (Subsection 3.2), prove their factorisations, plex Gröbner-basis ideal and elimination-ideal
 identities, complex genuine/spurious root-locus characterizations, and real-root decomposition.
@@ -51,7 +51,7 @@ identities, complex genuine/spurious root-locus characterizations, and real-root
 
 ## Source correspondence
 
-* `arXiv:2312.16210v1`, Section 3.1 (`\label{eq:2}`–`\label{eq:root2}`), Section 3.2, Section 7.1.
+* `arXiv:2312.16210v2`, Section 3.1 (Equations (3.1)–(3.6)), Section 3.2, Section 7.1.
 
 ## Formalization Notes
 
@@ -289,30 +289,30 @@ noncomputable def genuineFactorX : Polynomial ℤ :=
   (Polynomial.X ^ 2 + Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X - 1)
 
 /-- Spurious factor `x (5 x^3 + 6 x^2 - 3 x - 2)` of `res_y(res_z(f,g), res_z(f,h))` in `ℤ[x]`. -/
-noncomputable def spuriousFactorFG_FH : Polynomial ℤ :=
+noncomputable def spuriousFactorFgFh : Polynomial ℤ :=
   Polynomial.X * (5 * Polynomial.X ^ 3 + 6 * Polynomial.X ^ 2 - 3 * Polynomial.X - 2)
 
 /-- Spurious factor `5 x^4 + 6 x^3 + x^2 - 1` of `res_y(res_z(f,g), res_z(g,h))` in `ℤ[x]`. -/
-noncomputable def spuriousFactorFG_GH : Polynomial ℤ :=
+noncomputable def spuriousFactorFgGh : Polynomial ℤ :=
   5 * Polynomial.X ^ 4 + 6 * Polynomial.X ^ 3 + Polynomial.X ^ 2 - 1
 
 theorem genuineFactorX_def : genuineFactorX =
     (Polynomial.X ^ 2 + Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X - 1) := by rfl
-theorem spuriousFactorFG_FH_def : spuriousFactorFG_FH =
+theorem spuriousFactorFG_FH_def : spuriousFactorFgFh =
     Polynomial.X * (5 * Polynomial.X ^ 3 + 6 * Polynomial.X ^ 2 - 3 * Polynomial.X - 2) := by rfl
-theorem spuriousFactorFG_GH_def : spuriousFactorFG_GH =
+theorem spuriousFactorFG_GH_def : spuriousFactorFgGh =
     5 * Polynomial.X ^ 4 + 6 * Polynomial.X ^ 3 + Polynomial.X ^ 2 - 1 := by rfl
 
 /-- Iterated resultant `res_y(res_z(f, g), res_z(f, h))` under `z ≻ y ≻ x`. -/
-noncomputable def iteratedRes_zy_fg_fh : Polynomial ℤ :=
+noncomputable def iteratedResZyFgFh : Polynomial ℤ :=
   iteratedResultant3 2 1 sec3PolyF sec3PolyG sec3PolyF sec3PolyH
 
 /-- Iterated resultant `res_y(res_z(f, g), res_z(g, h))` under `z ≻ y ≻ x`. -/
-noncomputable def iteratedRes_zy_fg_gh : Polynomial ℤ :=
+noncomputable def iteratedResZyFgGh : Polynomial ℤ :=
   iteratedResultant3 2 1 sec3PolyF sec3PolyG sec3PolyG sec3PolyH
 
 /-- Iterated resultant `res_y(res_z(f, h), res_z(g, h))` under `z ≻ y ≻ x`. -/
-noncomputable def iteratedRes_zy_fh_gh : Polynomial ℤ :=
+noncomputable def iteratedResZyFhGh : Polynomial ℤ :=
   iteratedResultant3 2 1 sec3PolyF sec3PolyH sec3PolyG sec3PolyH
 
 private lemma toUnivariateAt2_sec3PolyF : toUnivariateAt (2 : Fin 3) sec3PolyF =
@@ -379,46 +379,46 @@ private lemma map_zy_gh :
 /-- **Equation (3.1)**: expanded and factored forms of
 `res_y(res_z(f, g), res_z(f, h))` under `z ≻ y ≻ x`. -/
 theorem iteratedRes_zy_fg_fh_eq :
-    iteratedRes_zy_fg_fh =
+    iteratedResZyFgFh =
       5 * Polynomial.X ^ 8 + 16 * Polynomial.X ^ 7 + 14 * Polynomial.X ^ 6 -
         2 * Polynomial.X ^ 5 - 12 * Polynomial.X ^ 4 - 8 * Polynomial.X ^ 3 +
         3 * Polynomial.X ^ 2 + 2 * Polynomial.X ∧
-    iteratedRes_zy_fg_fh = spuriousFactorFG_FH * genuineFactorX := by
+    iteratedResZyFgFh = spuriousFactorFgFh * genuineFactorX := by
   have hb : (2 * Polynomial.X ^ 2 - 1 : Polynomial ℤ) ≠ 0 := fun h ↦ by
     have := congr_arg (fun p : Polynomial ℤ ↦ p.coeff 0) h; norm_num at this
-  have hexp : iteratedRes_zy_fg_fh = 5 * Polynomial.X ^ 8 + 16 * Polynomial.X ^ 7 +
+  have hexp : iteratedResZyFgFh = 5 * Polynomial.X ^ 8 + 16 * Polynomial.X ^ 7 +
       14 * Polynomial.X ^ 6 - 2 * Polynomial.X ^ 5 - 12 * Polynomial.X ^ 4 -
       8 * Polynomial.X ^ 3 + 3 * Polynomial.X ^ 2 + 2 * Polynomial.X := by
-    rw [iteratedRes_zy_fg_fh, iteratedResultant3, map_mvFin1Equiv_resultant, resZ_fg_eq,
+    rw [iteratedResZyFgFh, iteratedResultant3, map_mvFin1Equiv_resultant, resZ_fg_eq,
       resZ_fh_eq, map_zy_fg, map_zy_fh, resultant_X_sq_add_C_quad (by norm_num) hb]; ring
-  exact ⟨hexp, hexp.trans (by rw [spuriousFactorFG_FH, genuineFactorX]; ring)⟩
+  exact ⟨hexp, hexp.trans (by rw [spuriousFactorFgFh, genuineFactorX]; ring)⟩
 
 /-- **Equation (3.2)**: expanded and factored forms of
 `res_y(res_z(f, g), res_z(g, h))` under `z ≻ y ≻ x`. -/
 theorem iteratedRes_zy_fg_gh_eq :
-    iteratedRes_zy_fg_gh =
+    iteratedResZyFgGh =
       5 * Polynomial.X ^ 8 + 16 * Polynomial.X ^ 7 + 18 * Polynomial.X ^ 6 +
         8 * Polynomial.X ^ 5 - 5 * Polynomial.X ^ 4 - 8 * Polynomial.X ^ 3 -
         2 * Polynomial.X ^ 2 + 1 ∧
-    iteratedRes_zy_fg_gh = genuineFactorX * spuriousFactorFG_GH := by
+    iteratedResZyFgGh = genuineFactorX * spuriousFactorFgGh := by
   have hb : (2 * Polynomial.X ^ 2 : Polynomial ℤ) ≠ 0 := fun h ↦ by
     have := congr_arg (fun p : Polynomial ℤ ↦ p.coeff 2) h; norm_num at this
-  have hexp : iteratedRes_zy_fg_gh = 5 * Polynomial.X ^ 8 + 16 * Polynomial.X ^ 7 +
+  have hexp : iteratedResZyFgGh = 5 * Polynomial.X ^ 8 + 16 * Polynomial.X ^ 7 +
       18 * Polynomial.X ^ 6 + 8 * Polynomial.X ^ 5 - 5 * Polynomial.X ^ 4 -
       8 * Polynomial.X ^ 3 - 2 * Polynomial.X ^ 2 + 1 := by
-    rw [iteratedRes_zy_fg_gh, iteratedResultant3, map_mvFin1Equiv_resultant, resZ_fg_eq,
+    rw [iteratedResZyFgGh, iteratedResultant3, map_mvFin1Equiv_resultant, resZ_fg_eq,
       resZ_gh_eq, map_zy_fg, map_zy_gh, resultant_X_sq_add_C_quad (by norm_num) hb]; ring
-  exact ⟨hexp, hexp.trans (by rw [genuineFactorX, spuriousFactorFG_GH]; ring)⟩
+  exact ⟨hexp, hexp.trans (by rw [genuineFactorX, spuriousFactorFgGh]; ring)⟩
 
 /-- **Equation (3.3)**: expanded and factored forms of
 `res_y(res_z(f, h), res_z(g, h))` under `z ≻ y ≻ x`. -/
 theorem iteratedRes_zy_fh_gh_eq :
-    iteratedRes_zy_fh_gh =
+    iteratedResZyFhGh =
       2 * Polynomial.X ^ 4 + 4 * Polynomial.X ^ 3 + 2 * Polynomial.X ^ 2 - 2 ∧
-    iteratedRes_zy_fh_gh = 2 * genuineFactorX := by
-  have hexp : iteratedRes_zy_fh_gh =
+    iteratedResZyFhGh = 2 * genuineFactorX := by
+  have hexp : iteratedResZyFhGh =
       2 * Polynomial.X ^ 4 + 4 * Polynomial.X ^ 3 + 2 * Polynomial.X ^ 2 - 2 := by
-    rw [iteratedRes_zy_fh_gh, iteratedResultant3, map_mvFin1Equiv_resultant, resZ_fh_eq,
+    rw [iteratedResZyFhGh, iteratedResultant3, map_mvFin1Equiv_resultant, resZ_fh_eq,
       resZ_gh_eq, map_zy_fh, map_zy_gh]
     set P := Polynomial.C (2 : Polynomial ℤ) * Polynomial.X ^ 2 +
       Polynomial.C (2 * Polynomial.X ^ 2 - 1) * Polynomial.X +
@@ -441,27 +441,27 @@ theorem iteratedRes_zy_fh_gh_eq :
   exact ⟨hexp, hexp.trans (by rw [genuineFactorX]; ring)⟩
 
 /-- `genuineFactorX` divides all three iterated resultants over `ℤ[X]`, and up to rational
-constants `iteratedRes_zy_fh_gh` divides both `iteratedRes_zy_fg_fh` and `iteratedRes_zy_fg_gh`
+constants `iteratedResZyFhGh` divides both `iteratedResZyFgFh` and `iteratedResZyFgGh`
 in `ℚ[X]`. -/
 theorem genuineFactorX_dvd_and_rat_dvd :
-    genuineFactorX ∣ iteratedRes_zy_fg_fh ∧
-    genuineFactorX ∣ iteratedRes_zy_fg_gh ∧
-    genuineFactorX ∣ iteratedRes_zy_fh_gh ∧
-    iteratedRes_zy_fh_gh.map (algebraMap ℤ ℚ) ∣ iteratedRes_zy_fg_fh.map (algebraMap ℤ ℚ) ∧
-    iteratedRes_zy_fh_gh.map (algebraMap ℤ ℚ) ∣ iteratedRes_zy_fg_gh.map (algebraMap ℤ ℚ) := by
+    genuineFactorX ∣ iteratedResZyFgFh ∧
+    genuineFactorX ∣ iteratedResZyFgGh ∧
+    genuineFactorX ∣ iteratedResZyFhGh ∧
+    iteratedResZyFhGh.map (algebraMap ℤ ℚ) ∣ iteratedResZyFgFh.map (algebraMap ℤ ℚ) ∧
+    iteratedResZyFhGh.map (algebraMap ℤ ℚ) ∣ iteratedResZyFgGh.map (algebraMap ℤ ℚ) := by
   have hhalf : (Polynomial.C (1 / 2 : ℚ)) * 2 = 1 := by
     rw [← Polynomial.C_ofNat, ← Polynomial.C_mul]; norm_num
-  refine ⟨⟨spuriousFactorFG_FH, by rw [iteratedRes_zy_fg_fh_eq.2, mul_comm]⟩,
-    ⟨spuriousFactorFG_GH, iteratedRes_zy_fg_gh_eq.2⟩,
+  refine ⟨⟨spuriousFactorFgFh, by rw [iteratedRes_zy_fg_fh_eq.2, mul_comm]⟩,
+    ⟨spuriousFactorFgGh, iteratedRes_zy_fg_gh_eq.2⟩,
     ⟨2, by rw [iteratedRes_zy_fh_gh_eq.2, mul_comm]⟩,
-    ⟨Polynomial.C (1 / 2 : ℚ) * spuriousFactorFG_FH.map (algebraMap ℤ ℚ), ?_⟩,
-    ⟨Polynomial.C (1 / 2 : ℚ) * spuriousFactorFG_GH.map (algebraMap ℤ ℚ), ?_⟩⟩ <;>
+    ⟨Polynomial.C (1 / 2 : ℚ) * spuriousFactorFgFh.map (algebraMap ℤ ℚ), ?_⟩,
+    ⟨Polynomial.C (1 / 2 : ℚ) * spuriousFactorFgGh.map (algebraMap ℤ ℚ), ?_⟩⟩ <;>
     simp only [iteratedRes_zy_fg_fh_eq.2, iteratedRes_zy_fg_gh_eq.2, iteratedRes_zy_fh_gh_eq.2,
       Polynomial.map_mul, Polynomial.map_ofNat]
   · linear_combination (genuineFactorX.map (algebraMap ℤ ℚ)) *
-      (spuriousFactorFG_FH.map (algebraMap ℤ ℚ)) * hhalf.symm
+      (spuriousFactorFgFh.map (algebraMap ℤ ℚ)) * hhalf.symm
   · linear_combination (genuineFactorX.map (algebraMap ℤ ℚ)) *
-      (spuriousFactorFG_GH.map (algebraMap ℤ ℚ)) * hhalf.symm
+      (spuriousFactorFgGh.map (algebraMap ℤ ℚ)) * hhalf.symm
 
 /-! ### Equation (3.4): Plex Gröbner basis ideal and elimination ideal under `z ≻ y ≻ x` -/
 
@@ -567,15 +567,15 @@ private lemma genuine_ne_zero_of_spurious {x : ℂ}
       have hbad : (1 : ℂ) = 0 := by linear_combination hminus - (x + 2) * hx1
       norm_num at hbad
 
-/-- **Equation (3.6)**: The complex roots of `spuriousFactorFG_FH` equal the
+/-- **Equation (3.6)**: The complex roots of `spuriousFactorFgFh` equal the
 set difference between `{x : ∃ y z₁, f=g=0 ∧ ∃ z₂ ≠ z₁, f=h=0}` and `genuineComplexRootSet`. -/
 theorem spuriousRootSet_fg_fh_eq :
-    {x : ℂ | Polynomial.aeval x spuriousFactorFG_FH = 0} =
+    {x : ℂ | Polynomial.aeval x spuriousFactorFgFh = 0} =
       {x : ℂ | ∃ y : ℂ, ∃ z₁ : ℂ,
         aeval ![x, y, z₁] sec3PolyF = 0 ∧ aeval ![x, y, z₁] sec3PolyG = 0 ∧
         ∃ z₂ : ℂ, z₂ ≠ z₁ ∧ aeval ![x, y, z₂] sec3PolyF = 0 ∧
           aeval ![x, y, z₂] sec3PolyH = 0} \ genuineComplexRootSet := by
-  ext x; simp only [Set.mem_ofPred_eq, Set.mem_sdiff, spuriousFactorFG_FH, map_mul, map_sub,
+  ext x; simp only [Set.mem_ofPred_eq, Set.mem_sdiff, spuriousFactorFgFh, map_mul, map_sub,
     map_add, map_pow, map_ofNat, Polynomial.aeval_X]
   constructor
   · intro hx
@@ -649,15 +649,15 @@ theorem genuineRealRootSet_eq :
 /-! ### Subsection 3.2: Ordering `x ≻ y ≻ z` -/
 
 /-- Iterated resultant `res_y(res_x(f, g), res_x(f, h))` under `x ≻ y ≻ z`. -/
-noncomputable def iteratedRes_xy_fg_fh : Polynomial ℤ :=
+noncomputable def iteratedResXyFgFh : Polynomial ℤ :=
   iteratedResultant3 0 0 sec3PolyF sec3PolyG sec3PolyF sec3PolyH
 
 /-- Iterated resultant `res_y(res_x(f, g), res_x(g, h))` under `x ≻ y ≻ z`. -/
-noncomputable def iteratedRes_xy_fg_gh : Polynomial ℤ :=
+noncomputable def iteratedResXyFgGh : Polynomial ℤ :=
   iteratedResultant3 0 0 sec3PolyF sec3PolyG sec3PolyG sec3PolyH
 
 /-- Iterated resultant `res_y(res_x(h, g), res_x(f, h))` under `x ≻ y ≻ z`. -/
-noncomputable def iteratedRes_xy_hg_fh : Polynomial ℤ :=
+noncomputable def iteratedResXyHgFh : Polynomial ℤ :=
   iteratedResultant3 0 0 sec3PolyH sec3PolyG sec3PolyF sec3PolyH
 
 private lemma toUnivariateAt0_sec3PolyF : toUnivariateAt (0 : Fin 3) sec3PolyF =
@@ -769,8 +769,8 @@ private lemma resultant_Q_sec3PolySfh :
     Polynomial.resultant_C_right, coeff_sec3PolyQ_two]; ring
 
 /-- **Equation (3.7)**: Under `x ≻ y ≻ z`, `res_y(res_x(f, g), res_x(f, h)) = (z^2 - 1)^2`. -/
-theorem iteratedRes_xy_fg_fh_eq : iteratedRes_xy_fg_fh = (Polynomial.X ^ 2 - 1) ^ 2 := by
-  rw [iteratedRes_xy_fg_fh, iteratedResultant3, map_mvFin1Equiv_resultant, resX_fg_eq,
+theorem iteratedRes_xy_fg_fh_eq : iteratedResXyFgFh = (Polynomial.X ^ 2 - 1) ^ 2 := by
+  rw [iteratedResXyFgFh, iteratedResultant3, map_mvFin1Equiv_resultant, resX_fg_eq,
     resX_fh_eq, map_Sfg_eq, map_Sfh_eq, Polynomial.resultant.eq_def, natDegree_sec3PolySfg,
     natDegree_sec3PolySfh, ← Polynomial.resultant.eq_def,
     show sec3PolySfh = sec3PolyQ + sec3PolySfg * (-1) by
@@ -790,20 +790,20 @@ theorem iteratedRes_xy_fg_fh_eq : iteratedRes_xy_fg_fh = (Polynomial.X ^ 2 - 1) 
   rw [h42, hcoeff, resultant_sec3PolySfg_Q]; ring
 
 /-- **Equation (3.8)**: Under `x ≻ y ≻ z`, `res_y(res_x(f, g), res_x(g, h)) = (z^2 - 1)^4`. -/
-theorem iteratedRes_xy_fg_gh_eq : iteratedRes_xy_fg_gh = (Polynomial.X ^ 2 - 1) ^ 4 := by
+theorem iteratedRes_xy_fg_gh_eq : iteratedResXyFgGh = (Polynomial.X ^ 2 - 1) ^ 4 := by
   have hQlc : sec3PolyQ.leadingCoeff = 1 := by
     rw [Polynomial.leadingCoeff, natDegree_sec3PolyQ, coeff_sec3PolyQ_two]
-  rw [iteratedRes_xy_fg_gh, iteratedResultant3, map_mvFin1Equiv_resultant, resX_fg_eq,
+  rw [iteratedResXyFgGh, iteratedResultant3, map_mvFin1Equiv_resultant, resX_fg_eq,
     resX_gh_eq, map_Sfg_eq, map_Q2_eq, Polynomial.resultant.eq_def, natDegree_sec3PolySfg,
     ← Polynomial.resultant.eq_def,
     Polynomial.resultant_pow_right (hm := le_of_eq natDegree_sec3PolySfg)
       (hg := by rw [hQlc]; norm_num), natDegree_sec3PolyQ, resultant_sec3PolySfg_Q]; ring
 
 /-- **Equation (3.9)**: Under `x ≻ y ≻ z`, `res_y(res_x(h, g), res_x(f, h)) = (z^2 - 1)^4`. -/
-theorem iteratedRes_xy_hg_fh_eq : iteratedRes_xy_hg_fh = (Polynomial.X ^ 2 - 1) ^ 4 := by
+theorem iteratedRes_xy_hg_fh_eq : iteratedResXyHgFh = (Polynomial.X ^ 2 - 1) ^ 4 := by
   have hQlc : sec3PolyQ.leadingCoeff = 1 := by
     rw [Polynomial.leadingCoeff, natDegree_sec3PolyQ, coeff_sec3PolyQ_two]
-  rw [iteratedRes_xy_hg_fh, iteratedResultant3, map_mvFin1Equiv_resultant, resX_hg_eq,
+  rw [iteratedResXyHgFh, iteratedResultant3, map_mvFin1Equiv_resultant, resX_hg_eq,
     resX_fh_eq, map_Q2_eq, map_Sfh_eq, Polynomial.resultant.eq_def, natDegree_sec3PolySfh,
     ← Polynomial.resultant.eq_def,
     Polynomial.resultant_pow_left (hf := by rw [hQlc]; norm_num)

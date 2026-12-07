@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2305.05632v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Benedek Kovács and Zoltán Lóránt Nagy, *"Avoiding intersections of given size in finite affine spaces AG(n,2)"* (`arXiv:2305.05632v3`, *Journal of Combinatorial Theory, Series A*, 2025, DOI `10.1016/j.jcta.2024.105959`).
 
 ## Conditional Hypotheses

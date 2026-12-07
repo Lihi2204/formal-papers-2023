@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dingding Li, Chao Zhang, "On the solutions
-   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218,
+   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218v1,
    https://arxiv.org/abs/2311.00218, DOI: https://doi.org/10.3934/dcds.2023148. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,11 +29,12 @@ estimates, uniform constants on `(1, p₀]` (`s * p₀ < N`), and uniform `L^q` 
   measurability, `fracFlux_swap`, `abs_fracFlux`, `abs_powerFlux`), `pro_3_2_levelSet_le`,
   `pro_3_2_lorentz_sol`, `pro_3_2_strip_tail`, `rem_3_3_uniform_bounds`,
   `uniform_eLpNorm_fracFlux_le`, `uniform_eLpNorm_powerFlux_le`, `rem_3_4_powerFlux_bdd`.
-* **Source (`main.tex`)**: Section 3 `\label{pro3.2}`
-  (lines 423–507), `\label{rem3.3}` (lines 508–511), and Theorem 3.4 proof & remark (604–641).
-* **Errata**: (`main.tex:437–441, 468–473`) the strip tail holds on `interactionStrip Ω`
-  (`pro_3_2_strip_tail`), not all of `ℝ^N × ℝ^N`; (`main.tex:639–641`) uniform `L^q(Ω)` bounds
-  apply to `{|u_p|^{p-2} u_p}` (`rem_3_4_powerFlux_bdd`), not `{u_p}`.
+* **Source (`main.tex`, `arXiv:2311.00218v1`)**: Section 3 Proposition 3.3 (lines 423–507),
+  Remark 3.4 (lines 508–511), and Theorem 3.5 proof & Remark 3.6 (lines 604–641).
+* **Source notes**: (`main.tex:437–441, 468–473`) the strip tail holds on `interactionStrip Ω`
+  (`pro_3_2_strip_tail`), not all of `ℝ^N × ℝ^N`; (`main.tex:508–511`) the uniform bound on
+  `(1, 2)` requires `s * p < N` (failing for `N = 1`, `s ∈ (1/2, 1)`); (`main.tex:639–641`)
+  uniform `L^q(Ω)` bounds apply to `{|u_p|^{p-2} u_p}` (`rem_3_4_powerFlux_bdd`), not `{u_p}`.
 -/
 
 public section
@@ -180,14 +181,14 @@ private lemma measure_stripSet_eq_mk {Ω : Set E} {u v : E → ℝ} (h : u =ᵐ[
 
 end FluxMeasureHelpers
 
-/-! ### 2. Proposition 3.2 Part 1: Level-Set Decay and Lorentz `L^{p,∞}` Regularity -/
+/-! ### 2. Proposition 3.3 Part 1: Level-Set Decay and Lorentz `L^{p,∞}` Regularity -/
 
 section Prop32Part1
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- **Proposition 3.2 (Level-set tail on `Ω`)** (`\label{pro3.2}`, `main.tex:444–455`):
+/-- **Proposition 3.3 (Level-set tail on `Ω`)** (`main.tex:444–455`):
 for a renormalized solution `u` to `(-Δ)_p^s u = f` (`0 ≤ f ∈ L¹(Ω)`, `s * p < N`, `1 < p`)
 and every `k > 0`,
 `volume {x ∈ Ω | k < |u x|} ≤ C_S^{p^*} M^{N / (N - s p)} k^{N (1 - p) / (N - s p)}`. -/
@@ -272,7 +273,7 @@ theorem pro_3_2_levelSet_le [Nontrivial E] {p s : ℝ} (hp : 1 < p) (hs0 : 0 < s
       (Real.rpow_pos_of_pos hk pStar)).ne') (Or.inl ENNReal.ofReal_ne_top), mul_comm]
   exact hcomb
 
-/-- **Proposition 3.2 (Part 1, Lorentz regularity)** (`\label{pro3.2}`, `main.tex:433, 456–458`):
+/-- **Proposition 3.3 (Part 1, Lorentz regularity)** (`main.tex:433, 456–458`):
 a renormalized solution `u` to `(-Δ)_p^s u = f` (`0 ≤ f ∈ L¹(Ω)`, `1 < p`, `s * p < N`)
 belongs to the weak Lebesgue space `L^{N(p-1)/(N-sp), ∞}(Ω)`. -/
 theorem pro_3_2_lorentz_sol [Nontrivial E] {p s : ℝ} (hp : 1 < p) (hs0 : 0 < s) (hs1 : s < 1)
@@ -321,15 +322,15 @@ theorem pro_3_2_lorentz_sol [Nontrivial E] {p s : ℝ} (hp : 1 < p) (hs0 : 0 < s
 
 end Prop32Part1
 
-/-! ### 3. Repaired Proposition 3.2 Part 2 and Remark 3.3 Uniform Bounds -/
+/-! ### 3. Repaired Proposition 3.3 Part 2 and Remark 3.4 Uniform Bounds -/
 
 section Prop32Part2AndRem33
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- **Repaired Proposition 3.2 (Part 2, interaction strip tail)** (`\label{pro3.2}`,
-`main.tex:437–441, 460–506`): for a renormalized solution `u` to `(-Δ)_p^s u = f`
+/-- **Repaired Proposition 3.3 (Part 2, interaction strip tail)**
+(`main.tex:437–441, 460–506`): for a renormalized solution `u` to `(-Δ)_p^s u = f`
 (`0 ≤ f ∈ L¹(Ω)`, `1 < p`, `s * p < N`) and every `h > 0`, the interaction-strip tail satisfies
 `(volume.prod volume) {z ∈ interactionStrip Ω | h < |u z.1 - u z.2| / ‖z.1 - z.2‖ ^ (N / p + s)}
   ≤ ENNReal.ofReal ((1 + 2 * volume.real (interactionNbr Ω) * C_S ^ p^*) *
@@ -492,8 +493,8 @@ theorem pro_3_2_strip_tail [Nontrivial E] {p s : ℝ} (hp : 1 < p) (hs0 : 0 < s)
   have hCS_nn : 0 ≤ C_S ^ pStar := Real.rpow_nonneg (fracSobolevConst_pos hN_pos hp_pos hs0).le _
   rw [← ENNReal.ofReal_add (by positivity) (by positivity)]; congr 1; ring
 
-/-- **Remark 3.3 (Uniform constants for `p ∈ Set.Ioc 1 p₀`)** (`\label{rem3.3}`,
-`main.tex:508–511`): given `0 < s < 1` and `1 < p₀` with `s * p₀ < N`, there exists `C₀ > 0`
+/-- **Remark 3.4 (Uniform constants for `p ∈ Set.Ioc 1 p₀`)**
+(`main.tex:508–511`): given `0 < s < 1` and `1 < p₀` with `s * p₀ < N`, there exists `C₀ > 0`
 depending only on `E`, `s`, `p₀`, `Ω`, `f` such that the level-set and interaction-strip tail
 bounds hold uniformly for all `p ∈ Set.Ioc 1 p₀` and all renormalized solutions `u`. -/
 theorem rem_3_3_uniform_bounds [Nontrivial E] {s p₀ : ℝ} (hs0 : 0 < s) (hs1 : s < 1)
@@ -551,7 +552,7 @@ theorem rem_3_3_uniform_bounds [Nontrivial E] {s p₀ : ℝ} (hs0 : 0 < s) (hs1 
           (Real.rpow_nonneg hM_nn _) (by positivity))
         (Real.rpow_nonneg hh.le _)))⟩
 
-/-- **Remark 3.3 (`p ∈ (1, 2)` when `2 ≤ dim E`)** (`\label{rem3.3}`, `main.tex:508–511`):
+/-- **Remark 3.4 (`p ∈ (1, 2)` when `2 ≤ dim E`)** (`main.tex:508–511`):
 whenever `2 ≤ Module.finrank ℝ E` and `0 < s < 1`, we have `s * 2 < dim E`, so the uniform
 level-set and interaction-strip tail constants hold over the full range `p ∈ Set.Ioo 1 2`. -/
 theorem rem_3_3_uniform_bounds_two [Nontrivial E] (hN : 2 ≤ Module.finrank ℝ E) {s : ℝ}
@@ -748,7 +749,7 @@ theorem uniform_eLpNorm_powerFlux_le [Nontrivial E] {s p₀ q : ℝ} (hs0 : 0 < 
   exact Real.rpow_le_rpow_of_exponent_le ht.le
     (neg_le_neg (div_le_div_of_nonneg_left (Nat.cast_nonneg N) hN_sub_sp (by nlinarith [hp.1])))
 
-/-- **Repaired Remark after Theorem 3.4 (`main.tex:639–641`)**: for any sequence `p n → 1⁺`
+/-- **Repaired Remark 3.6 (`main.tex:639–641`)**: for any sequence `p n → 1⁺`
 with `1 < p n` and `s * p n < N`, and any sequence of renormalized solutions `u n` to
 `(-Δ)_{p_n}^s u_n = f` (`0 ≤ f ∈ L¹(Ω)`), the power-flux sequence `{|u_n|^{p_n - 2} u_n}` is
 uniformly bounded in `L^q(Ω)` for every `1 ≤ q < N / (N - s)`. -/

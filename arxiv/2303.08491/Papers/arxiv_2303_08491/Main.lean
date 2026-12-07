@@ -92,7 +92,7 @@ deriving all introduction corollaries:
     `exists_continuous_surjective_ultrafilterRemainder_doubleArrow`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_08491
 
@@ -136,14 +136,14 @@ noncomputable def familySurjectionFromNatRemainder
 /-- Definitional formula for `familySurjectionFromNatRemainder`. -/
 theorem familySurjectionFromNatRemainder_def (X : Set Cardinal.continuum.{0}.ord.ToType) :
     familySurjectionFromNatRemainder X =
-      (familyQuotientMap (Set.empty_subset X)).comp doubleArrowSurjectionFromNatRemainder := rfl
+      (familyQuotientMap (Set.empty_subset X)).comp doubleArrowSurjectionFromNatRemainder := by rfl
 
 /-- Pointwise evaluation of `familySurjectionFromNatRemainder`. -/
 @[simp, grind =]
 theorem familySurjectionFromNatRemainder_apply (X : Set Cardinal.continuum.{0}.ord.ToType)
     (U : {U : Ultrafilter ℕ // U.IsFree}) :
     familySurjectionFromNatRemainder X U =
-      familyQuotientMap (Set.empty_subset X) (doubleArrowSurjectionFromNatRemainder U) := rfl
+      familyQuotientMap (Set.empty_subset X) (doubleArrowSurjectionFromNatRemainder U) := by rfl
 
 /-- For every `X : Set Cardinal.continuum.{0}.ord.ToType`, `familySurjectionFromNatRemainder X` is
 surjective onto `FamilySpace X`. -/
@@ -188,7 +188,7 @@ theorem clopensToFiniteQuotient_def (X : Set Cardinal.continuum.{0}.ord.ToType) 
           map_inf' := fun a b ↦ InfHomClass.map_inf _ a b
           map_top' := TopHomClass.map_top _
           map_bot' := BotHomClass.map_bot _ }
-        (Clopens.comap (familySurjectionFromNatRemainder X)) := rfl
+        (Clopens.comap (familySurjectionFromNatRemainder X)) := by rfl
 
 /-- Pointwise evaluation of `clopensToFiniteQuotient`. -/
 @[simp, grind =]
@@ -196,7 +196,7 @@ theorem clopensToFiniteQuotient_apply (X : Set Cardinal.continuum.{0}.ord.ToType
     (K : Clopens (FamilySpace X)) :
     clopensToFiniteQuotient X K =
       (Order.Ideal.finiteQuotientOrderIsoClopens ℕ).symm
-        (Clopens.comap (familySurjectionFromNatRemainder X) K) := rfl
+        (Clopens.comap (familySurjectionFromNatRemainder X) K) := by rfl
 
 /-- For every `X : Set Cardinal.continuum.{0}.ord.ToType`, `clopensToFiniteQuotient X` is
 injective. -/
@@ -226,7 +226,7 @@ theorem clopensToFiniteQuotient_factor {X Y : Set Cardinal.continuum.{0}.ord.ToT
 
 /-- The Boolean subalgebra $\mathcal{B}_X$ of $\mathcal{P}(\omega)/\mathit{fin}$ defined as the
 range of `clopensToFiniteQuotient X`. -/
-noncomputable def pwModFinSubalgebra (X : Set Cardinal.continuum.{0}.ord.ToType) :
+@[expose] noncomputable def pwModFinSubalgebra (X : Set Cardinal.continuum.{0}.ord.ToType) :
     BooleanSubalgebra (Order.Ideal.finiteIdeal ℕ).BooleanQuotient :=
   (clopensToFiniteQuotient X).rangeSubalgebra
 
@@ -325,12 +325,12 @@ noncomputable def clopensIsoPwModFinSubalgebra
 /-- Definitional formula for `clopensIsoPwModFinSubalgebra`. -/
 theorem clopensIsoPwModFinSubalgebra_def (X : Set Cardinal.continuum.{0}.ord.ToType) :
     (clopensIsoPwModFinSubalgebra X : Clopens (FamilySpace X) → pwModFinSubalgebra X) =
-      (clopensToFiniteQuotient X).rangeRestrict := rfl
+      (clopensToFiniteQuotient X).rangeRestrict := by rfl
 
 @[simp, grind =]
 theorem clopensIsoPwModFinSubalgebra_apply (X : Set Cardinal.continuum.{0}.ord.ToType)
     (K : Clopens (FamilySpace X)) :
-    clopensIsoPwModFinSubalgebra X K = (clopensToFiniteQuotient X).rangeRestrict K := rfl
+    clopensIsoPwModFinSubalgebra X K = (clopensToFiniteQuotient X).rangeRestrict K := by rfl
 
 @[simp, grind =]
 theorem clopensIsoPwModFinSubalgebra_symm_apply

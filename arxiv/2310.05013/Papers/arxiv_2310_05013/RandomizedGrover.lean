@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang Li, Hanxiang Shen, Weiguo Gao,
    Yingzhou Li, "Resource Efficient Boolean Function Solver on Quantum Computer",
-   arXiv:2310.05013 (v1), https://arxiv.org/abs/2310.05013, DOI:
+   arXiv:2310.05013 (v3), https://arxiv.org/abs/2310.05013, DOI:
    https://doi.org/10.22331/q-2024-10-10-1500. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Randomized Grover's Algorithm, Counterexample, and Multi-Shot Constraints
 
 Formalization of Section 4.1, Eqs. (10)–(15), and the Section 5.2 single-shot ceiling bound from
-`arXiv:2310.05013v1` under standard Lean axioms:
+`arXiv:2310.05013v3` under standard Lean axioms:
 1. Equation-group solution sets (`groupSolutionSet`), inhomogeneous `K`-step Grover operator
    products `G_K ⋯ G_1` (`randomizedGroverProd`), fixed cyclic splitting schedules
    (`cyclicGroupSeq`), and solution-inclusion phase invariance.
@@ -57,7 +57,7 @@ Formalization of Section 4.1, Eqs. (10)–(15), and the Section 5.2 single-shot 
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2310.05013v1`):
+From `main.tex` (`arXiv:2310.05013v3`):
 - Section 4.1 (`\label{sec:Algorithm}`, Eq. (10), `main.tex:1298-1315`): `groupSolutionSet`,
   `solutionSet_subset_groupSolutionSet`, `mem_solutionSet_iff_forall_mem_groupSolutionSet`,
   `randomizedGroverProd`, `oraclePhaseFlip_ket_neg_of_subset`, `cyclicGroupSeq`.

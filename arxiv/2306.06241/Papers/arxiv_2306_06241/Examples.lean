@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgenii Reznichenko, "Almost
-   paratopological groups", arXiv:2306.06241v1, https://arxiv.org/abs/2306.06241. Original paper
+   paratopological groups", arXiv:2306.06241v2, https://arxiv.org/abs/2306.06241. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Topology.Separation.Regular
 # Counterexamples and Intended-Domain Non-Vacuity Witnesses
 
 This module provides concrete topological-group examples accompanying the formalization of
-Evgenii Reznichenko, *Almost paratopological groups* (`arXiv:2306.06241v1`):
+Evgenii Reznichenko, *Almost paratopological groups* (`arXiv:2306.06241v2`):
 
 1. **Non-$T_1$ topological-group counterexample** (`CounterexampleRealPerm2Group`,
    `counterexample_without_t1`): the product $G = (\mathbb{R}, +, \bot) \times (S_2, \top)$ of the

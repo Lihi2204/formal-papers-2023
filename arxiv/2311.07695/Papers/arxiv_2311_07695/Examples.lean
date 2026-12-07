@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vishnu Murali, Ashutosh Trivedi, Majid
    Zamani, "Co-Buchi Barrier Certificates for Discrete-time Dynamical Systems",
-   arXiv:2311.07695, https://arxiv.org/abs/2311.07695. Original paper copyright (c) 2023 the
+   arXiv:2311.07695v1, https://arxiv.org/abs/2311.07695. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,12 +25,12 @@ import Mathlib.Tactic.NormNum
 This module formalizes concrete examples, room-temperature case studies, the strict separation of
 CBBCs from the state triplet approach, and non-degenerate continuous-space intended-domain
 non-vacuity witnesses for all headline structures and theorems of Murali, Trivedi, and Zamani,
-*Co-Büchi Barrier Certificates for Discrete-time Dynamical Systems* (`arXiv:2311.07695`).
+*Co-Büchi Barrier Certificates for Discrete-time Dynamical Systems* (`arXiv:2311.07695v1`).
 
 ## Main results
 
 - `Papers.arxiv_2311_07695.example31_no_standard_barrier` and
-  `Papers.arxiv_2311_07695.example31_visitsAtMost_two`: Example 3.1 (`ex:bar_visit_finite`,
+  `Papers.arxiv_2311_07695.example31_visitsAtMost_two`: Example 1 (`ex:bar_visit_finite`,
   `main.tex:323-330`).
 - `Papers.arxiv_2311_07695.roomTempVisit_isCoBuchiBarrier` and
   `Papers.arxiv_2311_07695.roomTempVisit_visitsAtMost_four`: Case Study 6.1
@@ -39,15 +39,15 @@ non-vacuity witnesses for all headline structures and theorems of Murali, Trived
 - `Papers.arxiv_2311_07695.roomTempAut_isProductCoBuchiBarrier` and
   `Papers.arxiv_2311_07695.roomTempAut_traces_le_uca`: Case Study 6.2
   (`subsec:case_studies_aut`, `main.tex:575-610`) across `[17, 40]`.
-- `Papers.arxiv_2311_07695.example71StateTripletProof`: Example 7.1 (`main.tex:714-747`),
+- `Papers.arxiv_2311_07695.example71StateTripletProof`: Example 3 (`main.tex:714-747`),
   providing a concrete continuous-space intended-domain witness for Theorem 4 (`lifting_theorem`).
 - `Papers.arxiv_2311_07695.example72NBA_language`,
   `Papers.arxiv_2311_07695.example72_no_stateTripletProof`, and
-  `Papers.arxiv_2311_07695.example72_has_productCBBC`: Example 7.2 (`main.tex:752-766`),
+  `Papers.arxiv_2311_07695.example72_has_productCBBC`: Example 4 (`main.tex:752-766`),
   proving that CBBCs strictly generalize the state triplet approach.
 - `Papers.arxiv_2311_07695.sosVisitWitness_nonempty` and
   `Papers.arxiv_2311_07695.sosProductWitness_nonempty`: concrete continuous-space polynomial
-  non-vacuity witnesses for Lemma 5.1 (`CoBuchiSOSCertificate`) and repaired Lemma 5.2
+  non-vacuity witnesses for Lemma 1 (`CoBuchiSOSCertificate`) and repaired Lemma 2
   (`ProductSOSCertificate`).
 -/
 
@@ -58,9 +58,9 @@ open Cslib Cslib.Automata Cslib.Automata.NA Cslib.Automata.ωAcceptor
 
 namespace Papers.arxiv_2311_07695
 
-/-! ### Example 3.1 (`ex:bar_visit_finite`, `main.tex:323-330`) -/
+/-! ### Example 1 (`ex:bar_visit_finite`, `main.tex:323-330`) -/
 
-/-- The finite-state system of Example 3.1 (`main.tex:324`): `\Xx = {0, 1, 5}`, `\Xx_0 = {0}`,
+/-- The finite-state system of Example 1 (`main.tex:324`): `\Xx = {0, 1, 5}`, `\Xx_0 = {0}`,
 `f(0) = 1`, `f(1) = 5`, `f(5) = 5`. -/
 noncomputable def example31System : DiscreteSystem ℝ where
   stateSet := {0, 1, 5}
@@ -71,10 +71,10 @@ noncomputable def example31System : DiscreteSystem ℝ where
     intro x _
     by_cases h : x = 0 <;> simp [h]
 
-/-- Target region `\Xx_{VF} = {0, 1}` of Example 3.1 (`main.tex:325`). -/
+/-- Target region `\Xx_{VF} = {0, 1}` of Example 1 (`main.tex:325`). -/
 def example31VisitSet : Set ℝ := {0, 1}
 
-/-- No standard barrier certificate (Definition 2.1) can verify Example 3.1 because `0 ∈ \Xx_0 ∩
+/-- No standard barrier certificate (Definition 2.1) can verify Example 1 because `0 ∈ \Xx_0 ∩
 \Xx_{VF}` (`main.tex:326`). -/
 theorem example31_no_standard_barrier :
     ¬ ∃ B : ℝ → ℝ, IsBarrierCertificate example31System example31VisitSet B := by
@@ -83,7 +83,8 @@ theorem example31_no_standard_barrier :
   have hgt : 0 < B 0 := hB.unsafe_pos 0 (Or.inl rfl)
   linarith
 
-/-- Exact rational form of the degree-2 polynomial CBBC in Example 3.1 (`main.tex:329`):
+/-- Exact rational form of the degree-2 polynomial CBBC in Example 1 (`main.tex:329`, where
+the source prints rounded decimals and `xy` for `xi`):
 `B(x, i) = -(1/6)i^2 - x + (5/6)i + (1/3)x i - 2/3`. -/
 noncomputable def example31CBBC (x : ℝ) (i : ℕ) : ℝ :=
   -(1 / 6 : ℝ) * (i : ℝ) ^ 2 - x + (5 / 6 : ℝ) * (i : ℝ) + (1 / 3 : ℝ) * x * (i : ℝ) -
@@ -126,7 +127,7 @@ theorem example31_isCoBuchiBarrier :
     · exfalso
       simp [example31System, example31VisitSet] at hmem
 
-/-- Every state sequence of Example 3.1 visits `{0, 1}` at most twice (`main.tex:329`). -/
+/-- Every state sequence of Example 1 visits `{0, 1}` at most twice (`main.tex:329`). -/
 theorem example31_visitsAtMost_two {xs : ωSequence ℝ} (hxs : example31System.IsStateSeq xs) :
     VisitsAtMost xs example31VisitSet 2 :=
   visitsAtMost_of_isCoBuchiBarrier example31_isCoBuchiBarrier hxs
@@ -224,7 +225,7 @@ noncomputable def roomTempAutSystem : DiscreteSystem ℝ where
 noncomputable def roomTempAutLabel (x : ℝ) : RoomLabel :=
   if 28 < x then RoomLabel.a else if 25 ≤ x then RoomLabel.b else RoomLabel.c
 
-/-- Automaton `\Aa_c` from Figure 5 (`fig:aut_case_study`, `main.tex:581-593`):
+/-- Automaton `\Aa_c` from Figure 6 (`fig:aut_case_study`, `main.tex:581-593`):
 `0 --b--> 1`, `1 --a,b,c--> 0`, `0 --a,c--> 0`, `Q_0 = {0}`, `Q_{Acc} = {1}`. -/
 def roomTempAut : NA.Buchi (Fin 2) RoomLabel where
   Tr q σ q' := (q = 0 ∧ σ = RoomLabel.b ∧ q' = 1) ∨
@@ -308,9 +309,9 @@ theorem roomTempAut_traces_le_uca :
     roomTempAutSystem.traces roomTempAutLabel ≤ language (toUCA roomTempAut) :=
   traces_le_uca_of_isProductCoBuchiBarrier roomTempAut_isProductCoBuchiBarrier
 
-/-! ### Example 7.1 (`fig:aut_eg_1`, `fig:aut_eg_4`, `main.tex:714-747`): witness for Theorem 4 -/
+/-! ### Example 3 (`fig:aut_eg_1`, `fig:aut_eg_4`, `main.tex:714-747`): witness for Theorem 4 -/
 
-/-- Two-letter alphabet `{a, b}` used in Examples 7.1 and 7.2 (`main.tex:715, 753`). -/
+/-- Two-letter alphabet `{a, b}` used in Examples 3 and 4 (`main.tex:715, 753`). -/
 inductive ABLabel : Type
   /-- Label `a`. -/
   | a
@@ -341,7 +342,7 @@ noncomputable def example71System : DiscreteSystem ℝ where
 noncomputable def example71Label (x : ℝ) : ABLabel :=
   if x ≤ 0 then ABLabel.b else ABLabel.a
 
-/-- Concrete `StateTripletProof` for Example 7.1, demonstrating joint non-vacuity of Theorem 4
+/-- Concrete `StateTripletProof` for Example 3, demonstrating joint non-vacuity of Theorem 4
 (`lifting_theorem` and `lifting_theorem_unroll`) on a continuous-space system (`main.tex:738-743`).
 -/
 noncomputable def example71StateTripletProof :
@@ -416,9 +417,9 @@ noncomputable def example71StateTripletProof :
               · simpa using hex₂.start
             · exact absurd h12 (by decide)
 
-/-! ### Example 7.2 (`fig:aut_eg_2`, `main.tex:752-766`): strict separation from state triplets -/
+/-! ### Example 4 (`fig:aut_eg_2`, `main.tex:752-766`): strict separation from state triplets -/
 
-/-- NBA `\Aa_{b_2}` from Figure 9 (`fig:aut_eg_2`, `main.tex:752-766`): single state `q_0`,
+/-- NBA `\Aa_{b_2}` from Figure 10 (`fig:aut_eg_2`, `main.tex:752-766`): single state `q_0`,
 `Q_0 = Q_{Acc} = {q_0}`, single self-loop on label `a`. -/
 def example72NBA : NA.Buchi Unit ABLabel where
   Tr _ σ _ := σ = ABLabel.a
@@ -506,7 +507,7 @@ theorem example72_has_productCBBC :
         linarith }
   exact ⟨5, B, hB, traces_disjoint_buchi_of_isProductCoBuchiBarrier hB⟩
 
-/-! ### Continuous-space polynomial non-vacuity witnesses for Lemma 5.1 & repaired Lemma 5.2 -/
+/-! ### Continuous-space polynomial non-vacuity witnesses for Lemma 1 & repaired Lemma 2 -/
 
 private theorem isSumSq_const_nonneg {σ : Type*} {c : ℝ} (hc : 0 ≤ c) :
     IsSumSq (MvPolynomial.C c : MvPolynomial σ ℝ) := by
@@ -518,11 +519,11 @@ private theorem isSumSq_const_nonneg {σ : Type*} {c : ℝ} (hc : 0 ≤ c) :
   exact h0
 
 /-- Continuous-space polynomial system on `[0, 1] ∪ [2, 3]` with `f(x) = x / 4`, `\Xx_0 = \Xx_{VF}
-= [2, 3]` witnessing joint non-vacuity of Lemma 5.1 (`CoBuchiSOSCertificate`). -/
+= [2, 3]` witnessing joint non-vacuity of Lemma 1 (`CoBuchiSOSCertificate`). -/
 theorem sosVisitWitness_nonempty :
     ∃ (S : DiscreteSystem (Fin 1 → ℝ)) (visitSet : Set (Fin 1 → ℝ))
       (fPoly : Fin 1 → MvPolynomial (Fin 1) ℝ) (g0N : Fin 1 → MvPolynomial (Fin 1) ℝ)
-      (g0V gV gN : Fin 2 → MvPolynomial (Fin 1) ℝ) (B : MvPolynomial (Fin 1 ⊕ Unit) ℝ),
+      (g0V gV gN : Fin 2 → MvPolynomial (Fin 1) ℝ) (B : MvPolynomial (CoBuchiVar 1) ℝ),
       Nonempty (CoBuchiSOSCertificate S visitSet 1 fPoly g0N g0V gV gN B) ∧
         (∀ xs, S.IsStateSeq xs → VisitsAtMost xs visitSet 1) := by
   let x₀ : MvPolynomial (Fin 1) ℝ := MvPolynomial.X 0
@@ -554,13 +555,13 @@ theorem sosVisitWitness_nonempty :
         intro r
         fin_cases r <;> (simp [gN, x₀]; linarith [hx_le.1, hx_le.2]) }
   let visitSet : Set (Fin 1 → ℝ) := BasicSemialgebraic gV
-  let xVar : MvPolynomial (Fin 1 ⊕ Unit) ℝ := MvPolynomial.X (Sum.inl 0)
-  let iVar : MvPolynomial (Fin 1 ⊕ Unit) ℝ := MvPolynomial.X (Sum.inr ())
-  let B : MvPolynomial (Fin 1 ⊕ Unit) ℝ := xVar + MvPolynomial.C 3 * iVar - MvPolynomial.C 7
-  have h1_sos : IsSumSq (1 : MvPolynomial (Fin 1 ⊕ Unit) ℝ) := by
-    have h0 := isSumSq_const_nonneg (σ := Fin 1 ⊕ Unit) (show (0 : ℝ) ≤ 1 by norm_num)
+  let xVar : MvPolynomial (CoBuchiVar 1) ℝ := MvPolynomial.X (Sum.inl 0)
+  let iVar : MvPolynomial (CoBuchiVar 1) ℝ := MvPolynomial.X (Sum.inr default)
+  let B : MvPolynomial (CoBuchiVar 1) ℝ := xVar + MvPolynomial.C 3 * iVar - MvPolynomial.C 7
+  have h1_sos : IsSumSq (1 : MvPolynomial (CoBuchiVar 1) ℝ) := by
+    have h0 := isSumSq_const_nonneg (σ := CoBuchiVar 1) (show (0 : ℝ) ≤ 1 by norm_num)
     rwa [map_one] at h0
-  have h3_sos : IsSumSq (MvPolynomial.C (3 : ℝ) : MvPolynomial (Fin 1 ⊕ Unit) ℝ) :=
+  have h3_sos : IsSumSq (MvPolynomial.C (3 : ℝ) : MvPolynomial (CoBuchiVar 1) ℝ) :=
     isSumSq_const_nonneg (by norm_num)
   have hlam0N_sos : IsSumSq ((xVar + 1) * (xVar + 1)) := by
     have h0 := IsSumSq.sq_add (xVar + 1) IsSumSq.zero
@@ -631,27 +632,27 @@ theorem sosVisitWitness_nonempty :
       cond1 := by
         rw [hsubst]
         have heq : -(xVar + MvPolynomial.C (3 * 0 - 7)) -
-            ∑ r : Fin 1, (![(xVar + 1) * (xVar + 1)] : Fin 1 → MvPolynomial (Fin 1 ⊕ Unit) ℝ) r *
+            ∑ r : Fin 1, (![(xVar + 1) * (xVar + 1)] : Fin 1 → MvPolynomial (CoBuchiVar 1) ℝ) r *
               liftState1 (g0N r) =
             (xVar + MvPolynomial.C (1 / 2 : ℝ)) * (xVar + MvPolynomial.C (1 / 2 : ℝ)) +
               MvPolynomial.C (31 / 4 : ℝ) := by
           simp only [Fin.sum_univ_one, Matrix.cons_val_zero, g0N, liftState1_C]
           have h31 : MvPolynomial.C (31 / 4 : ℝ) =
               (MvPolynomial.C (7 : ℝ) + 1 - MvPolynomial.C (1 / 4 : ℝ) :
-                MvPolynomial (Fin 1 ⊕ Unit) ℝ) := by
+                MvPolynomial (CoBuchiVar 1) ℝ) := by
             rw [← map_one MvPolynomial.C, ← map_add, ← map_sub]
             congr 1
             norm_num
           have hsq : MvPolynomial.C (1 / 2 : ℝ) * MvPolynomial.C (1 / 2 : ℝ) =
-              (MvPolynomial.C (1 / 4 : ℝ) : MvPolynomial (Fin 1 ⊕ Unit) ℝ) := by
+              (MvPolynomial.C (1 / 4 : ℝ) : MvPolynomial (CoBuchiVar 1) ℝ) := by
             rw [← map_mul]; congr 1; norm_num
           have h2 : MvPolynomial.C (1 / 2 : ℝ) + MvPolynomial.C (1 / 2 : ℝ) =
-              (1 : MvPolynomial (Fin 1 ⊕ Unit) ℝ) := by
+              (1 : MvPolynomial (CoBuchiVar 1) ℝ) := by
             rw [← map_add, show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, map_one]
-          have hm1 : MvPolynomial.C (-1 : ℝ) = -(1 : MvPolynomial (Fin 1 ⊕ Unit) ℝ) := by
+          have hm1 : MvPolynomial.C (-1 : ℝ) = -(1 : MvPolynomial (CoBuchiVar 1) ℝ) := by
             rw [map_neg, map_one]
           have h0 : MvPolynomial.C (3 * (0 : ℝ) - 7) =
-              -(MvPolynomial.C (7 : ℝ) : MvPolynomial (Fin 1 ⊕ Unit) ℝ) := by
+              -(MvPolynomial.C (7 : ℝ) : MvPolynomial (CoBuchiVar 1) ℝ) := by
             rw [← map_neg]; congr 1; norm_num
           rw [h31, hm1, h0]
           linear_combination -xVar * h2 - hsq
@@ -660,7 +661,7 @@ theorem sosVisitWitness_nonempty :
           (isSumSq_const_nonneg (by norm_num))
       cond2 := by
         rw [hsubst]
-        convert isSumSq_const_nonneg (σ := Fin 1 ⊕ Unit) (c := (1 : ℝ)) (by norm_num) using 1
+        convert isSumSq_const_nonneg (σ := CoBuchiVar 1) (c := (1 : ℝ)) (by norm_num) using 1
         rw [Fin.sum_univ_two]
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, zero_mul, one_mul, zero_add, gV, x₀]
         rw [map_sub liftState1, liftState1_C, liftState1_X]
@@ -672,7 +673,7 @@ theorem sosVisitWitness_nonempty :
         ring
       cond3 := by
         rw [hsubst]
-        convert isSumSq_const_nonneg (σ := Fin 1 ⊕ Unit) (c := (1 / 2 : ℝ)) (by norm_num) using 1
+        convert isSumSq_const_nonneg (σ := CoBuchiVar 1) (c := (1 / 2 : ℝ)) (by norm_num) using 1
         rw [Fin.sum_univ_two]
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, zero_mul, one_mul, add_zero, gV, x₀]
         rw [map_sub liftState1, liftState1_C, liftState1_X]
@@ -695,7 +696,7 @@ theorem sosVisitWitness_nonempty :
           (xVar + MvPolynomial.C (3 * ((ℓ : ℕ) : ℝ) - 7)) -
           MvPolynomial.C 3 * (MvPolynomial.C (1 / 4) * xVar) = 0
         have h1 : MvPolynomial.C (1 / 4 : ℝ) + MvPolynomial.C 3 * MvPolynomial.C (1 / 4 : ℝ) =
-            (1 : MvPolynomial (Fin 1 ⊕ Unit) ℝ) := by
+            (1 : MvPolynomial (CoBuchiVar 1) ℝ) := by
           rw [← map_mul, ← map_add, show (1 / 4 : ℝ) + 3 * (1 / 4) = 1 by norm_num, map_one]
         linear_combination -xVar * h1
       cond5 := fun ℓ ↦ by
@@ -712,11 +713,11 @@ theorem sosVisitWitness_nonempty :
           MvPolynomial.C 3 * (MvPolynomial.C (1 / 4) * xVar - MvPolynomial.C 2) =
           MvPolynomial.C 3
         have h1 : MvPolynomial.C (1 / 4 : ℝ) + MvPolynomial.C 3 * MvPolynomial.C (1 / 4 : ℝ) =
-            (1 : MvPolynomial (Fin 1 ⊕ Unit) ℝ) := by
+            (1 : MvPolynomial (CoBuchiVar 1) ℝ) := by
           rw [← map_mul, ← map_add, show (1 / 4 : ℝ) + 3 * (1 / 4) = 1 by norm_num, map_one]
         have h2 : (MvPolynomial.C (3 * ((ℓ : ℕ) : ℝ) - 7) -
             MvPolynomial.C (3 * (((ℓ : ℕ) + 1 : ℕ) : ℝ) - 7) +
-            MvPolynomial.C 3 * MvPolynomial.C 2 : MvPolynomial (Fin 1 ⊕ Unit) ℝ) =
+            MvPolynomial.C 3 * MvPolynomial.C 2 : MvPolynomial (CoBuchiVar 1) ℝ) =
             MvPolynomial.C (3 : ℝ) := by
           rw [← map_mul, ← map_sub, ← map_add]
           congr 1
@@ -726,7 +727,7 @@ theorem sosVisitWitness_nonempty :
   exact ⟨S, visitSet, fPoly, g0N, gV, gV, gN, B, ⟨hcert⟩,
     fun _ hxs ↦ visitsAtMost_of_isCoBuchiBarrier (isCoBuchiBarrier_of_sos hcert) hxs⟩
 
-/-- Concrete continuous-space polynomial witness showing joint non-vacuity of repaired Lemma 5.2
+/-- Concrete continuous-space polynomial witness showing joint non-vacuity of repaired Lemma 2
 (`ProductSOSCertificate`) and `isProductCoBuchiBarrier_of_sos`. -/
 theorem sosProductWitness_nonempty :
     ∃ (S : DiscreteSystem (Fin 1 → ℝ)) (L : (Fin 1 → ℝ) → ABLabel)

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joannes Vermant, Klara Stokes, "Structural
-   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v1),
-   https://arxiv.org/abs/2305.07588v1. Original paper copyright (c) 2023 the author(s), licensed
+   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v3),
+   https://arxiv.org/abs/2305.07588v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Topology.Constructions
 /-!
 # Hypergraph Connectivity, Banana Motions, and Coset-Graph Sections
 
-This module formalizes Sections 3.4 and 3.5 of Vermant and Stokes (`arXiv:2305.07588v1`):
+This module formalizes Sections 3.4 and 3.5 of Vermant and Stokes (`arXiv:2305.07588v3`):
 
 * **Disconnecting sets and Theorem `banana`** (Section 3.4, L735–765): the trace adjacency
   graph `traceGraph Γ V₀` on $V \setminus V_0$, disconnecting sets `IsDisconnectingSet`, the
@@ -61,7 +61,7 @@ This module formalizes Sections 3.4 and 3.5 of Vermant and Stokes (`arXiv:2305.0
 
 ## Source correspondence
 
-Corresponds to Sections 3.4 and 3.5 of `arXiv:2305.07588v1`
+Corresponds to Sections 3.4 and 3.5 of `arXiv:2305.07588v3`
 (`First_revision27August2024.tex`, lines 735–849):
 
 * Hypergraph paths and disconnecting sets (L739–740): `traceGraph`, `IsDisconnectingSet`,
@@ -76,7 +76,7 @@ Corresponds to Sections 3.4 and 3.5 of `arXiv:2305.07588v1`
 
 ## Formalization Notes
 
-* Theorem `\label{banana}` (`arXiv:2305.07588v1`, L740–759): the text defines the deleted
+* Theorem `\label{banana}` (`arXiv:2305.07588v3`, L740–759): the text defines the deleted
   hypergraph $\Gamma[V \setminus V_0]$ with strictly contained hyperedges
   $E(V \setminus V_0) = \{e \in E \mid e \subseteq V \setminus V_0\}$. For hyperedges of size
   $\ge 3$ intersecting both $V_0$ and multiple components of
@@ -422,7 +422,7 @@ end BananaTheorem
 section BananaErratum
 
 /-- The adjacency graph of the strictly induced hypergraph $(V \setminus V_0, E(V \setminus V_0))$
-where $E(V \setminus V_0) = \{e \in E \mid e \subseteq V \setminus V_0\}$ (`arXiv:2305.07588v1`,
+where $E(V \setminus V_0) = \{e \in E \mid e \subseteq V \setminus V_0\}$ (`arXiv:2305.07588v3`,
 L740). -/
 def strictInducedAdjGraph {V E : Type*} (Γ : IncidenceHypergraph V E) (V₀ : Set V) :
     SimpleGraph { v : V // v ∉ V₀ } where
@@ -462,7 +462,7 @@ def strictBananaRealisation :
     | Sum.inl v => if v = 2 then ⊤ else ⊥
     | Sum.inr _ => ⊥
 
-/-- Counterexample for Erratum #2 (`arXiv:2305.07588v1`, L740–759): with disconnecting set
+/-- Counterexample for Erratum #2 (`arXiv:2305.07588v3`, L740–759): with disconnecting set
 $V_0 = \{2\}$ in `strictBananaHypergraph` and $\sigma = \mathrm{swap}(0, 1) \in \rho(2) \setminus
 \{1\}$, the singleton $\{0\}$ is a connected component of `strictInducedAdjGraph` (and satisfies
 the intersection hypotheses with $K_1 = \{0\}, K_2 = \{3\}$), yet the resulting tuple

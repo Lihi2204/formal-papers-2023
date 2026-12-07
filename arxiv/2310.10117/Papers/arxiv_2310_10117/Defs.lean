@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chuan He, Le Peng, Ju Sun, "Federated
-   Learning with Convex Global and Local Constraints", arXiv:2310.10117 (v1),
+   Learning with Convex Global and Local Constraints", arXiv:2310.10117 (v3),
    https://arxiv.org/abs/2310.10117. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 # Definitions for Federated Learning with Convex Global and Local Constraints
 
 Core canonical-carrier definitions, problem formulations, optimality notions, subproblem merits,
-maximal monotone KKT operator, and algorithm orbits for `arXiv:2310.10117v1` ("Federated Learning
+maximal monotone KKT operator, and algorithm orbits for `arXiv:2310.10117v3` ("Federated Learning
 with Convex Global and Local Constraints" by Chuan He, Le Peng, and Ju Sun).
 
 ## Main declarations

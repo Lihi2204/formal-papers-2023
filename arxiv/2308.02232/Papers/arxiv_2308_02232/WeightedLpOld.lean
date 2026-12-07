@@ -467,7 +467,7 @@ theorem markovOpOld_apply {I : Type*} {π : I → ℝ} (hπ : ∀ i, 0 < π i)
 theorem norm_markovOpOld_le_one {I : Type*} {π : I → ℝ} (hπ : ∀ i, 0 < π i)
     {P : I → I → ℝ} (hP : IsMarkovMatrix P) (hrev : IsReversible P π)
     (p : ℝ≥0∞) [hp : Fact (1 ≤ p)] : ‖markovOpOld hπ hP hrev p‖ ≤ 1 :=
-  LinearMap.mkContinuous_norm_le _ zero_le_one _
+  (LinearMap.mkContinuous_norm_le _ zero_le_one _ : ‖markovOpOld hπ hP hrev p‖ ≤ 1)
 
 /-- For `p = 2`, the equivalence `phiEquiv ∘ toWeightedL2OldEquiv` intertwines `markovOp` on
 `WeightedL2 hπ` with `markovOpOld` on `WeightedLpOld 2 hπ` (`Error_term.tex` lines 413--421). -/
@@ -476,7 +476,8 @@ theorem markovOpOld_two_intertwine {I : Type*} {π : I → ℝ} (hπ : ∀ i, 0 
     markovOpOld hπ hP hrev 2 ((WeightedLpOld.toWeightedL2OldEquiv hπ).symm (phiEquiv hπ μ)) =
       (WeightedLpOld.toWeightedL2OldEquiv hπ).symm (phiEquiv hπ (markovOp hπ hP hrev μ)) := by
   apply WeightedLp.ext; intro i
-  rw [markovOpOld_apply, WeightedLpOld.toWeightedL2OldEquiv_symm_apply, phiEquiv_markovOp]
+  rw [markovOpOld_apply hπ hP hrev, WeightedLpOld.toWeightedL2OldEquiv_symm_apply,
+    phiEquiv_markovOp hπ hP hrev]
   exact tsum_congr fun j ↦ by rw [WeightedLpOld.toWeightedL2OldEquiv_symm_apply]
 
 end MarkovAction

@@ -1,5 +1,7 @@
 # Formalization of Li and Tan (`arXiv:2312.09499`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Gaoyu Li and Zhongquan Tan, *The limit theorems on extreme order statistics and partial sums of i.i.d. random variables*, `arXiv:2312.09499` (`math.PR`, 2023-12-14).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Oussama Sifour, Soulaimane Berkane, and Abdelhamid Tayebi, "Modeling of Four-Winged Micro
-Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187.
+Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import Papers.arxiv_2301_03187.BlockPartition
 # Reduced 6-DOF Body Dynamical Model via Wing Kinematics Assignment
 
 Formalizes Section 6.2 (`\label{eq31}`, lines 555–576) and Appendix D (`\label{apen4}`,
-lines 924–958) of `arXiv:2301.03187v1` under standard Lean axioms, deriving the torque-eliminated
+lines 924–958) of `arXiv:2301.03187v2` under standard Lean axioms, deriving the torque-eliminated
 6-DOF body dynamical system $\mathcal{C}^t_\Theta \dot{\xi}_B + \mathcal{D}^t_\Theta \xi_B +
 \mathcal{V}^t_\Theta = \mathcal{F}^t_\Theta$ from the full 18-DOF model (`FullModel`,
 `BlockPartition`):
@@ -29,7 +29,7 @@ lines 924–958) of `arXiv:2301.03187v1` under standard Lean axioms, deriving th
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2301.03187v1`), Appendix D (`\label{apen4}`,
+In `main.tex` (`arXiv:2301.03187v2`), Appendix D (`\label{apen4}`,
 lines 926–956) contains: (i) opposite signs on `K\tilde{S}_{22}\tilde{C}_{21} -
 \tilde{S}_{11}\tilde{C}_{11} + K\tilde{N}_{21} - \tilde{N}_{11}`, `(K\tilde{C}_{22} -
 \tilde{C}_{12})\dot{\xi}_w`, `K\tilde{S}_{22}\tilde{C}_{22}`, and `+\tilde{F}_{g1} -

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas L. Athey, Daniel J. Tward, Ulrich
    Mueller, Laurent Younes, Joshua T. Vogelstein, Michael I. Miller, "Preserving Derivative
-   Information while Transforming Neuronal Curves", arXiv:2303.09649 (v1),
+   Information while Transforming Neuronal Curves", arXiv:2303.09649 (v2),
    https://arxiv.org/abs/2303.09649. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.Compact
 This module formalizes the first-order cubic Hermite spline constructions (`methods.tex`,
 lines 24--28; `2-erroranalysis.tex`, Proposition 2) and the one-dimensional interpolation and
 bidirectional Taylor second-derivative bounds (`supplement.tex`) of Athey et al.,
-*Preserving Derivative Information while Transforming Neuronal Curves* (`arXiv:2303.09649v1`).
+*Preserving Derivative Information while Transforming Neuronal Curves* (`arXiv:2303.09649v2`).
 
 ## Main declarations
 

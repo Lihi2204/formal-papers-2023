@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alexey Semenov, Alexander Shen, Nikolay
 Vereshchagin, "Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)",
-arXiv:2303.13185 (v1), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
+arXiv:2303.13185 (v2), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import TauCeti.Computability.Primrec.List
 Formalization of the Blum-measure complexity and Busy-Beaver part of Section 1
 (*Сложность с ограничениями на ресурсы*, compiled lines 94–206) of Alexey Semenov, Alexander
 Shen, and Nikolay Vereshchagin, *Kolmogorov's Last Discovery? (Kolmogorov and algorithmic
-statistics)* (`arXiv:2303.13185v1`), under standard Lean axioms:
+statistics)* (`arXiv:2303.13185v2`), under standard Lean axioms:
 
 - Machine-independent Blum-measure plain complexity $K^t_\Phi(x)$
   (`Papers.«arxiv-2303.13185».blumPlainComplexity`), antitonicity, stabilization, and
@@ -86,7 +86,7 @@ appear in Section 1):
 
 ## Formalization notes
 
-In `arXiv:2303.13185v1`, Section 1 (`kolmogorov-algorithmic-statistics.tex`, lines 200–206),
+In `arXiv:2303.13185v2`, Section 1 (`kolmogorov-algorithmic-statistics.tex`, lines 200–206),
 resource-bounded complexity at budget `B(k)` is informally described as invariant under arbitrary
 computable resource transformations and under $O(1)$ changes to $k$. For any computable
 transformation $f : \mathbb{N} \to \mathbb{N}$ of the time/cost bound alone, an $O(1)$ shift in

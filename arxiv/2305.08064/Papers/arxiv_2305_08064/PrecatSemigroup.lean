@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Tim Stokes, "Ehresmann-Schein-Nambooripad theorems for classes of biunary
-   semigroups", arXiv:2305.08064 (v1), https://arxiv.org/abs/2305.08064.
+   semigroups", arXiv:2305.08064 (v2), https://arxiv.org/abs/2305.08064.
    Copyright (c) 2023 Tim Stokes, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -24,7 +24,7 @@ import Mathlib.Algebra.Group.Equiv.Basic
 
 Algebraic foundation for biunary semigroups, their morphisms, subsemigroups, congruences,
 varieties and quasivarieties, and the hierarchy of precat-semigroups and subclasses studied by Tim
-Stokes (`arXiv:2305.08064v1`, Section 1 and Subsections 2.1–2.7).
+Stokes (`arXiv:2305.08064v2`, Section 1 and Subsections 2.1–2.7).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ Stokes (`arXiv:2305.08064v1`, Section 1 and Subsections 2.1–2.7).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.08064v1`):
+- `main.tex` (`arXiv:2305.08064v2`):
   - Section 1 (`\label{sec:intro}`, lines 64–95): `Papers.arxiv_2305_08064.IsLocalisable`,
     `Papers.arxiv_2305_08064.IsEhresmann`, `Papers.arxiv_2305_08064.PartialFnBiunary`.
   - Subsection 2.1 (Definitions 2.1–2.2, lines 134–179):
@@ -92,7 +92,7 @@ Stokes (`arXiv:2305.08064v1`, Section 1 and Subsections 2.1–2.7).
 
 ## Formalization Notes
 
-In `arXiv:2305.08064v1`, Definition 2.2 (`main.tex`, line 170) prints the right match-up condition
+In `arXiv:2305.08064v2`, Definition 2.2 (`main.tex`, line 170) prints the right match-up condition
 with a typographical transposition in the innermost product as $D(R(x)y) = R(x D(R(y)x))$ rather
 than the dual law $D(R(x)y) = R(x D(R(x)y))$ used in Proposition 2.8 and
 Subsection 2.4 (`main.tex`, lines 250–254). `Papers.arxiv_2305_08064.IsRightMatchUp` formalizes

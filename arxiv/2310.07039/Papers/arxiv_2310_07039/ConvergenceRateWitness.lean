@@ -30,9 +30,9 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Intended-Domain Non-Vacuity Witness for Convergence Rate Theorems
 
-Joint intended-domain witness verifying that all hypotheses of `Theorem \ref{thm:conv rate}`
+Joint intended-domain witness verifying that all hypotheses of Theorem 3.5
 (`lipschitzInterp_convergence_rate`, `limsup_iSup_lipschitzInterp_convergence_rate`),
-`Corollary \ref{cor:FSS}` (`altLipschitzCeiling_convergence_rate`,
+Corollary 3.6 (`altLipschitzCeiling_convergence_rate`,
 `altLipschitzFloor_convergence_rate`), and the asymmetric boundary-regression rate theorems
 (`asymLipschitzCeiling_convergence_rate`, `asymLipschitzFloor_convergence_rate`) are jointly
 satisfied on the unit hypercube `[0, 1]^d ⊂ PiLp p (Fin d → ℝ)` (`1 ≤ d`, `1 ≤ p`, `α ∈ (0, 1]`)
@@ -47,7 +47,7 @@ snowflaked Lipschitz target function `f(x) = dist(toSnowflaking x, toSnowflaking
   in `ConvergenceRate.lean`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open Metric.Snowflaking (toSnowflaking ofSnowflaking)
@@ -198,14 +198,23 @@ theorem convergenceRate_unitCube_nonvacuity (d : ℕ) (hd : 1 ≤ d) (p : ℝ≥
               (fun i ↦ toSnowflaking (s i ω)) (fun i ↦ g (s i ω) + e i ω) 1
               (toSnowflaking x) - g x|) '' 𝓧) ∂P ≤ C) ∧
       (∃ C : ℝ, 0 ≤ C ∧
-        Filter.limsup (fun n ↦ ⨆ g : {g : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
-            LipschitzOnWith (1 : ℝ≥0) (g ∘ ofSnowflaking)
-              (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))},
-            (convRateSeq d α 1 n)⁻¹ * ∫ ω, sSup ((fun x ↦
-              |lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
-                (Finset.range (n + 1)) (rangeSucc_nonempty n)
-                (fun i ↦ toSnowflaking (s i ω)) (fun i ↦ g.1 (s i ω) + e i ω) 1
-                (toSnowflaking x) - g.1 x|) '' 𝓧) ∂P) atTop ≤ C) ∧
+        Filter.IsBoundedUnder (· ≤ ·) atTop
+            (fun n ↦ ⨆ g : {g : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
+                LipschitzOnWith (1 : ℝ≥0) (g ∘ ofSnowflaking)
+                  (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))},
+                (convRateSeq d α 1 n)⁻¹ * ∫ ω, sSup ((fun x ↦
+                  |lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
+                    (Finset.range (n + 1)) (rangeSucc_nonempty n)
+                    (fun i ↦ toSnowflaking (s i ω)) (fun i ↦ g.1 (s i ω) + e i ω) 1
+                    (toSnowflaking x) - g.1 x|) '' 𝓧) ∂P) ∧
+          Filter.limsup (fun n ↦ ⨆ g : {g : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
+              LipschitzOnWith (1 : ℝ≥0) (g ∘ ofSnowflaking)
+                (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))},
+              (convRateSeq d α 1 n)⁻¹ * ∫ ω, sSup ((fun x ↦
+                |lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
+                  (Finset.range (n + 1)) (rangeSucc_nonempty n)
+                  (fun i ↦ toSnowflaking (s i ω)) (fun i ↦ g.1 (s i ω) + e i ω) 1
+                  (toSnowflaking x) - g.1 x|) '' 𝓧) ∂P) atTop ≤ C) ∧
       (∃ C : ℝ, 0 ≤ C ∧
         ∀ᶠ n in atTop, ∀ (g : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ),
           LipschitzOnWith (1 : ℝ≥0) (g ∘ ofSnowflaking)

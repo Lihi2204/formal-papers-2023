@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marios Papachristou, M. Amin Rahimian,
-   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v1),
-   https://arxiv.org/abs/2306.15865v1, DOI: https://doi.org/10.1080/24725854.2024.2337068.
+   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v5),
+   https://arxiv.org/abs/2306.15865v5, DOI: https://doi.org/10.1080/24725854.2024.2337068.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 # Online Learning of Expected Values with Differential Privacy
 
 Formalizes Section 4 and Appendices A.3--A.4 of
-`arXiv:2306.15865v1`: Alg 4/5 Signal & Network DP, Theorems 4.1 & 4.2,
+`arXiv:2306.15865v5`: Alg 4/5 Signal & Network DP, Theorems 4.1 & 4.2,
 `erratum_online_network_nonconstant_init`, and `online_learning_joint_witness`.
 
 ## Source correspondence
-`linear_updates.tex` (`arXiv:2306.15865v1`): lines 459--468, 490--501, 532--541, 762--855.
+`linear_updates.tex` (`arXiv:2306.15865v5`): lines 459--468, 490--501, 532--541, 762--855.
 
 ## Formalization Notes
 - Line 466 claims Alg 4 Network DP sensitivity tends to $1$; limit is `maxNeighborWeight G A i`.
@@ -1204,7 +1204,7 @@ private lemma twoByTwo_spectralBeta_eq_half :
       show hH.eigenvalues₀ k₁ = 1 / 2 by linarith]; norm_num
   exact ⟨hA, hDS, hβ⟩
 
-/-- Erratum counterexample for Theorem 4.2(1) (`arXiv:2306.15865v1`, lines 532--537): with
+/-- Erratum counterexample for Theorem 4.2(1) (`arXiv:2306.15865v5`, lines 532--537): with
 $\nu_0 = (1, -1)^\top$, $\|\nu_t - \mathbf{1} m\|_2 > 0$ for every $t \ge 1$. -/
 theorem erratum_online_network_nonconstant_init (t : ℕ) :
     let A : Matrix (Fin 2) (Fin 2) ℝ := !![(3 / 4 : ℝ), 1 / 4; 1 / 4, 3 / 4]

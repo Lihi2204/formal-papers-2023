@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Narad Rampersad, Jeffrey Shallit,
-   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v1),
+   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v3),
    https://arxiv.org/abs/2302.00405. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the first half of Section 11 (*Going further*, `rssums3.tex:1335-1406`) of
 Narad Rampersad and Jeffrey Shallit, *Rudin-Shapiro Sums Via Automata Theory and Logic*
-(`arXiv:2302.00405v1`), under standard Lean axioms:
+(`arXiv:2302.00405v3`), under standard Lean axioms:
 
 1. **Overlapping `00`-count and sequences $a'(n)$, $s'(n)$, $t'(n)$** (`rssums3.tex:1338-1379`,
    Table 2 `\label{tab2}`): canonical binary `00`-block count `count00`, recursive sign sequence

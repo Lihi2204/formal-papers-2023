@@ -1,5 +1,7 @@
 # Wright's Strict Finitistic Logic in the Classical Metatheory: The Propositional Case (`arXiv:2301.12070`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Takahiro Yamada
 - **Paper**: *Wright's Strict Finitistic Logic in the Classical Metatheory: The Propositional Case*, *Journal of Philosophical Logic* (2023), DOI `10.1007/s10992-022-09698-w`
 - **Source**: [`arXiv:2301.12070v1`](https://arxiv.org/abs/2301.12070) (`SF_Prop_26Dec2022.tex`, dated 26 December 2022 / submitted 2023-01-27)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hironobu Yoshida, "Uniqueness of steady
    states of Gorini-Kossakowski-Sudarshan-Lindblad equations: a simple proof", arXiv:2309.00335
-   (v1), https://arxiv.org/abs/2309.00335v1, DOI: https://doi.org/10.1103/PhysRevA.109.022218.
+   (v4), https://arxiv.org/abs/2309.00335v4, DOI: https://doi.org/10.1103/PhysRevA.109.022218.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ with finite-dimensional existence of a NESS and Frigerio's commutant characteriz
   interpolation, uniqueness, and positive definiteness of the NESS.
 * Appendix A (`sec:frigerio`): commutant characterization and Frigerio's criterion when a
   unique positive definite NESS exists.
-* Formalized from `arXiv:2309.00335v1` (`uniqueness_Lindblad.tex`).
+* Formalized from `arXiv:2309.00335v4` (`uniqueness_Lindblad.tex`).
 
 ## Formalization Notes
 

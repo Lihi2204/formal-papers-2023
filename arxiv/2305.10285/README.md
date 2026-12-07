@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2305.10285v1` in Lean 4
+# Formalization of `arXiv:2305.10285v2` in Lean 4
 
-Lean 4 formalization of *Monitored non-adiabatic and coherent-controlled quantum unital Otto heat engines: First four cumulants* (`arXiv:2305.10285v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Monitored non-adiabatic and coherent-controlled quantum unital Otto heat engines: First four cumulants* (`arXiv:2305.10285v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Monitored non-adiabatic and coherent-controlled quantum unital Otto heat engines: First four cumulants*
 - **Author(s)**: Abdelkader El Makouri, Abdallah Slaoui, Rachid Ahl Laamara
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2305.10285 (`arXiv:2305.10285v1`); DOI: https://doi.org/10.1103/PhysRevE.108.044114; Phys. Rev. E 108, 044114 (2023)
+- **Source**: https://arxiv.org/abs/2305.10285 (`arXiv:2305.10285v2`); DOI: https://doi.org/10.1103/PhysRevE.108.044114; Phys. Rev. E 108, 044114 (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers Sections II–III and Appendices A–D of `ElMakouri-Slaoui-AhlLaamara.tex` (`arXiv:2305.10285v1`), together with the diagrams `QOttocycle.pdf`, `Ottochannel.pdf`, `CSC.pdf`, and `WMWUM.pdf`, using canonical quantum-channel, density-matrix, von Neumann entropy, partial-trace, and cumulant carriers from `Mathlib`, `TauCeti`, and `PaperLib`. All theorems and disproofs use strictly standard Lean axioms with zero `sorry`s.
+This formalization covers Sections II–III and Appendices A–D of `ElMakouri-Slaoui-AhlLaamara.tex` (`arXiv:2305.10285v2`), together with the diagrams `QOttocycle.pdf`, `Ottochannel.pdf`, `CSC.pdf`, and `WMWUM.pdf`, using canonical quantum-channel, density-matrix, von Neumann entropy, partial-trace, and cumulant carriers from `Mathlib`, `TauCeti`, and `PaperLib`. All theorems and disproofs use strictly standard Lean axioms with zero `sorry`s.
 
 The numerical analysis sections and figure suites (`Efficiencyandtworkk.pdf`, `Skew0.2.pdf`, `BOF1.pdf`, `BOF.pdf`, `AVSK0.20.7.pdf`, `AVSKLMK0.2.0.5.pdf`, and `WMWUM.pdf` panels `(a)`–`(f)`) are formalized via exact analytical theorems, derivative/limit statements, and parameter witnesses proving all qualitative regime reversals, work crossings, critical `δ_c` thresholds, skewness/kurtosis order flips, third/fourth cumulant bound violations, tighter-than-Otto efficiency bounds, and positive unmonitored equal-gap and large-`δ` Landau–Zener work. Localized mathematical misstatements, missing domain hypotheses, and typographical/convention discrepancies identified in the source text are proved by explicit counterexamples and repaired in-module (see [Formalization Notes](#formalization-notes)).
 
@@ -36,7 +38,7 @@ The numerical analysis sections and figure suites (`Efficiencyandtworkk.pdf`, `S
 
 ## Formalization Notes
 
-This note records localized mathematical misstatements, missing domain restrictions, sign/convention discrepancies, and typographical errors found in the compiled LaTeX source (`ElMakouri-Slaoui-AhlLaamara.tex`, `arXiv:2305.10285v1`) during Lean 4 formalization, together with verified counterexamples and sharp repairs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This note records localized mathematical misstatements, missing domain restrictions, sign/convention discrepancies, and typographical errors found in the compiled LaTeX source (`ElMakouri-Slaoui-AhlLaamara.tex`, `arXiv:2305.10285v2`) during Lean 4 formalization, together with verified counterexamples and sharp repairs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Diagonal Pauli-channel decomposition and unmonitored coherence (Section II.C, `ElMakouri-Slaoui-AhlLaamara.tex:192-196`, Eq. `PauliU`; Section II.E, `.tex:304`; Section II.F, `.tex:357, 361`, Eq. `444`)**
    - **Source statements**: Eq. (194) (`PauliU`) asserts that every unital qubit channel can be written in the fixed `H₂` eigenbasis as $\mathcal{E}(\rho) = \sum_{i=0}^3 p_i \sigma_i \rho \sigma_i^\dagger$, and Section II.F (`ElMakouri-Slaoui-AhlLaamara.tex:361`) invokes this diagonal Pauli form to deduce that unmonitored $\langle Q_M \rangle^{um}$ is coherence-independent for arbitrary unital channels. In addition, `.tex:304` writes $H_2$ instead of $H_1$ inside $E_4 = \mathrm{Tr}[\rho_4 H_1]$, and Eq. (357) (`444`) writes $\rho_4^{deph}$ (unmonitored vs. $V \rho_3^{deph} V^\dagger$) and $V^+$ for $V^\dagger$.

@@ -1,11 +1,13 @@
-# MgNO: Efficient Parameterization of Linear Operators via Multigrid (`arXiv:2310.19809v1`)
+# MgNO: Efficient Parameterization of Linear Operators via Multigrid (`arXiv:2310.19809v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *MgNO: Efficient Parameterization of Linear Operators via Multigrid*
 - **Author(s)**: Juncai He, Xinliang Liu, Jinchao Xu
 - **Copyright**: Copyright © 2023 Juncai He, Xinliang Liu, Jinchao Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.19809 (`arXiv:2310.19809v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2310.19809 (`arXiv:2310.19809v3`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 All mathematical definitions, universal approximation theorems, convolutional multigrid algorithms,
 complexity bounds, boundary-preserving discretization theorems, and concrete Courant $\mathcal P_1$
-Dirichlet Poisson multigrid convergence proofs from the compiled source (`arXiv:2310.19809v1`,
+Dirichlet Poisson multigrid convergence proofs from the compiled source (`arXiv:2310.19809v3`,
 following active `\input` files up to `\end{document}`) are formalized inside
 `namespace Papers.arxiv_2310_19809` and verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with no custom axioms, no axiomatized external pillars, and no
@@ -84,7 +86,7 @@ Section 4 and Appendix B/D remain outside formalization scope.
 
 ## Correspondence with Source Text
 
-| Source Location (`arXiv:2310.19809v1`) | Mathematical Item | Lean Declaration(s) |
+| Source Location (`arXiv:2310.19809v3`) | Mathematical Item | Lean Declaration(s) |
 |:--- |:--- |:--- |
 | `NOwNeuron.tex` | Shallow neural operator on Sobolev spaces | [`ShallowNeuralOp`](Papers/arxiv_2310_19809/Defs.lean), [`ShallowNeuralOp.eval`](Papers/arxiv_2310_19809/Defs.lean) |
 | `NOwNeuron.tex`, `Appendix_Approx.tex` | Universal approximation for shallow neural operators & 5-step proof | [`step1_piecewise_rank_approx`](Papers/arxiv_2310_19809/ShallowApprox.lean), [`step2_finite_dim_discretization`](Papers/arxiv_2310_19809/ShallowApprox.lean), [`step3_shallow_nn_cube_approx`](Papers/arxiv_2310_19809/ShallowApprox.lean), [`step4_shallow_neural_op_realization`](Papers/arxiv_2310_19809/ShallowApprox.lean), [`thm_snn_approx`](Papers/arxiv_2310_19809/ShallowApprox.lean), [`thm_snn_approx_inf`](Papers/arxiv_2310_19809/ShallowApprox.lean), [`thm_snn_approx_gelu`](Papers/arxiv_2310_19809/ShallowApprox.lean) |

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Du, Philip B. Zhang, "Enumerations of
    some pattern-avoiding Fishburn permutations", arXiv:2302.13767,
-   https://arxiv.org/abs/2302.13767v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.13767v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.Sum
 # Binomial Enumerations of `F_n(321, 1423, 2143)` and `F_n(321, 3142, 2143)`
 
 Formalization of Subsections 3.1 and 3.2 from Yujie Du and Philip B. Zhang, *On enumeration of
-pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v1`, staged in
+pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v3`, staged in
 `Fishburn.tex`), proving under standard Lean axioms that
 `|F_n(321, σ₁, σ₂)| = n.choose 2 + 1` for all `n : ℕ` for `(1423, 2143)` and `(3142, 2143)`:
 
@@ -40,7 +40,7 @@ pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v1`, staged in
 
 ## Source correspondence
 
-- `Fishburn.tex` (`arXiv:2302.13767v1`):
+- `Fishburn.tex` (`arXiv:2302.13767v3`):
   - Subsection 3.1: Proposition (line 462, `prop_1423_2143_1`), Proposition (line 485,
     `prop_1423_2143_2`), Theorem  (line 458, `thm_1423_2143`).
   - Subsection 3.2: Theorem  (line 547, `thm_3142_2143`).

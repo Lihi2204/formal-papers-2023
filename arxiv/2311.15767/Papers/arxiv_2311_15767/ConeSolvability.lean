@@ -13,9 +13,9 @@ module
 
 public import Papers.arxiv_2311_15767.LinearOptimality
 public import Mathlib.Analysis.Normed.Lp.lpSpace
-public import Mathlib.Analysis.Normed.Module.Completion
 public import Mathlib.Topology.Instances.ENat
 
+import Mathlib.Analysis.Normed.Module.Completion
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
@@ -175,9 +175,11 @@ theorem exists_alg_same_cost_of_diam_lt_top {𝕂 ℱ 𝒢 : Type*} [RCLike 𝕂
       A_r.info = N_r ∧
       (N.IsNonAdaptive → N_r.IsNonAdaptive) ∧
       diamInfo N_r.eval S C ≤ diamInfo N.eval S C / ENNReal.ofReal r ∧
-      worstCaseErr A_r.eval S C ≤ diamInfo N.eval S C / ENNReal.ofReal r + ENNReal.ofReal δ :=
-  exists_alg_same_cost_of_diam_lt_top_posHom hS.isPosHomogeneous
-    (fun L hL ↦ (hΛ L hL).isPosHomogeneous) hC N hdiam hr hδ
+      worstCaseErr A_r.eval S C ≤ diamInfo N.eval S C / ENNReal.ofReal r + ENNReal.ofReal δ := by
+  obtain ⟨N_r, A_r, hinfo, hna, hdiam', herr⟩ :=
+    exists_alg_same_cost_of_diam_lt_top_posHom hS.isPosHomogeneous
+      (fun L hL ↦ (hΛ L hL).isPosHomogeneous) hC N hdiam hr hδ
+  exact ⟨N_r, A_r, hinfo, hna, hdiam', herr⟩
 
 /-- Positively homogeneous form of Proposition `lem:not-solvable`: on a cone `C`,
 `(S, C, Λ)` is uniformly solvable iff `minErr n S C Λ = 0` for some `n : ℕ`. -/
@@ -325,53 +327,20 @@ private def stage1Out {𝕂 ℱ ℋ' : Type*} {m : ℕ} {Λ : Set (ℱ → 𝕂)
   Q.recovery (stage1Vec m y hm)
 
 private def twoStageNextMeas {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂] [NormedAddCommGroup ℋ']
-    [DecidableEq ℋ'] (Λ : Set (ℱ → 𝕂)) (hΛ_ne : Λ.Nonempty) (t : ℝ)
+    [DecidableEq ℋ'] {Λ : Set (ℱ → 𝕂)} (t : ℝ)
     {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
     (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ) (y : List 𝕂) : ℱ → 𝕂 :=
   if hlt : y.length < m then
     Q.info.selector ⟨y.length, hlt⟩ (fun i : Fin y.length ↦ y[i.1]'i.2)
   else
     let q : ℋ' := stage1Out Q y (not_lt.mp hlt)
-    if q = 0 then hΛ_ne.some
+    if q = 0 then 0
     else if hr : y.length - m < kFn q then
       let R : ℝ := 2 * t * ‖q‖
       (AFn q).info.selector ⟨y.length - m, hr⟩
         (fun i : Fin (y.length - m) ↦
           ((R⁻¹ : ℝ) : 𝕂) * y[m + i.1]'(by have := i.2; omega))
-    else hΛ_ne.some
-
-private lemma twoStageNextMeas_mem {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂] [NormedAddCommGroup ℋ']
-    [DecidableEq ℋ'] (Λ : Set (ℱ → 𝕂)) (hΛ_ne : Λ.Nonempty) (t : ℝ)
-    {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
-    (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ) (y : List 𝕂) :
-    twoStageNextMeas Λ hΛ_ne t Q kFn AFn y ∈ Λ := by
-  dsimp only [twoStageNextMeas]
-  split_ifs
-  · exact Q.info.mem_pool _ _
-  · exact hΛ_ne.some_mem
-  · exact (AFn _).info.mem_pool _ _
-  · exact hΛ_ne.some_mem
-
-private lemma twoStageNextMeas_lt {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂] [NormedAddCommGroup ℋ']
-    [DecidableEq ℋ'] (Λ : Set (ℱ → 𝕂)) (hΛ_ne : Λ.Nonempty) (t : ℝ)
-    {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
-    (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ) {y : List 𝕂} (hlt : y.length < m) :
-    twoStageNextMeas Λ hΛ_ne t Q kFn AFn y =
-      Q.info.selector ⟨y.length, hlt⟩ (fun i : Fin y.length ↦ y[i.1]'i.2) := by
-  simp only [twoStageNextMeas, hlt, ↓reduceDIte]
-
-private lemma twoStageNextMeas_stage2 {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂] [NormedAddCommGroup ℋ']
-    [DecidableEq ℋ'] (Λ : Set (ℱ → 𝕂)) (hΛ_ne : Λ.Nonempty) (t : ℝ)
-    {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
-    (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ) {y : List 𝕂}
-    (hm : m ≤ y.length) (hq : stage1Out Q y hm ≠ 0)
-    (hr : y.length - m < kFn (stage1Out Q y hm)) :
-    twoStageNextMeas Λ hΛ_ne t Q kFn AFn y =
-      (AFn (stage1Out Q y hm)).info.selector ⟨y.length - m, hr⟩
-        (fun i : Fin (y.length - m) ↦
-          (((2 * t * ‖stage1Out Q y hm‖)⁻¹ : ℝ) : 𝕂) * y[m + i.1]'(by have := i.2; omega)) := by
-  have hnlt : ¬ y.length < m := not_lt.mpr hm
-  simp only [twoStageNextMeas, hnlt, ↓reduceDIte, hq, ↓reduceIte, hr]
+    else 0
 
 private def twoStageStop {𝕂 ℱ ℋ' : Type*} [NormedAddCommGroup ℋ'] [DecidableEq ℋ']
     {m : ℕ} {Λ : Set (ℱ → 𝕂)} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ) (y : List 𝕂) : Bool :=
@@ -379,6 +348,45 @@ private def twoStageStop {𝕂 ℱ ℋ' : Type*} [NormedAddCommGroup ℋ'] [Deci
   else
     let q : ℋ' := stage1Out Q y (not_lt.mp hlt)
     if q = 0 then false else decide (y.length < m + kFn q)
+
+private lemma twoStageNextMeas_mem {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂] [NormedAddCommGroup ℋ']
+    [DecidableEq ℋ'] {Λ : Set (ℱ → 𝕂)} (t : ℝ)
+    {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
+    (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ) (y : List 𝕂)
+    (hy : twoStageStop Q kFn y = true) :
+    twoStageNextMeas t Q kFn AFn y ∈ Λ := by
+  dsimp only [twoStageStop, twoStageNextMeas] at hy ⊢
+  by_cases hlt : y.length < m
+  · simp only [hlt, ↓reduceDIte]
+    exact Q.info.mem_pool _ _
+  · simp only [hlt, ↓reduceDIte] at hy ⊢
+    by_cases hq : stage1Out Q y (not_lt.mp hlt) = 0
+    · simp [hq] at hy
+    · simp only [hq, ↓reduceIte, decide_eq_true_eq] at hy ⊢
+      have hr : y.length - m < kFn (stage1Out Q y (not_lt.mp hlt)) := by omega
+      simp only [hr, ↓reduceDIte]
+      exact (AFn _).info.mem_pool _ _
+
+private lemma twoStageNextMeas_lt {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂] [NormedAddCommGroup ℋ']
+    [DecidableEq ℋ'] {Λ : Set (ℱ → 𝕂)} (t : ℝ)
+    {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
+    (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ) {y : List 𝕂} (hlt : y.length < m) :
+    twoStageNextMeas t Q kFn AFn y =
+      Q.info.selector ⟨y.length, hlt⟩ (fun i : Fin y.length ↦ y[i.1]'i.2) := by
+  simp only [twoStageNextMeas, hlt, ↓reduceDIte]
+
+private lemma twoStageNextMeas_stage2 {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂] [NormedAddCommGroup ℋ']
+    [DecidableEq ℋ'] {Λ : Set (ℱ → 𝕂)} (t : ℝ)
+    {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
+    (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ) {y : List 𝕂}
+    (hm : m ≤ y.length) (hq : stage1Out Q y hm ≠ 0)
+    (hr : y.length - m < kFn (stage1Out Q y hm)) :
+    twoStageNextMeas t Q kFn AFn y =
+      (AFn (stage1Out Q y hm)).info.selector ⟨y.length - m, hr⟩
+        (fun i : Fin (y.length - m) ↦
+          (((2 * t * ‖stage1Out Q y hm‖)⁻¹ : ℝ) : 𝕂) * y[m + i.1]'(by have := i.2; omega)) := by
+  have hnlt : ¬ y.length < m := not_lt.mpr hm
+  simp only [twoStageNextMeas, hnlt, ↓reduceDIte, hq, ↓reduceIte, hr]
 
 private lemma twoStageStop_lt {𝕂 ℱ ℋ' : Type*} [NormedAddCommGroup ℋ'] [DecidableEq ℋ']
     {m : ℕ} {Λ : Set (ℱ → 𝕂)} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
@@ -427,14 +435,14 @@ private lemma twoStageRecovery_ge {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂] [No
   simp only [twoStageRecovery, hm, ↓reduceDIte, hq, ↓reduceIte, hmk]
 
 private lemma twoStage_stage1_stream {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂] [NormedAddCommGroup ℋ']
-    [DecidableEq ℋ'] (Λ : Set (ℱ → 𝕂)) (hΛ_ne : Λ.Nonempty) (t : ℝ)
+    [DecidableEq ℋ'] {Λ : Set (ℱ → 𝕂)} (t : ℝ)
     {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
     (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ) (f : ℱ) :
     ∀ j : ℕ, (hj : j < m) →
-      twoStageNextMeas Λ hΛ_ne t Q kFn AFn
-        (evalStream (twoStageNextMeas Λ hΛ_ne t Q kFn AFn) f j) f =
+      twoStageNextMeas t Q kFn AFn
+        (evalStream (twoStageNextMeas t Q kFn AFn) f j) f =
         Q.info.eval f ⟨j, hj⟩ := by
-  let next := twoStageNextMeas Λ hΛ_ne t Q kFn AFn
+  let next := twoStageNextMeas t Q kFn AFn
   intro j
   induction j using Nat.strong_induction_on with
   | ind j ih =>
@@ -444,39 +452,39 @@ private lemma twoStage_stage1_stream {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂] 
       have hnext : next (evalStream next f j) f =
           Q.info.selector ⟨(evalStream next f j).length, hlt⟩
             (fun i : Fin (evalStream next f j).length ↦ (evalStream next f j)[i.1]'i.2) f :=
-        congrFun (twoStageNextMeas_lt Λ hΛ_ne t Q kFn AFn hlt) f
-      rw [show twoStageNextMeas Λ hΛ_ne t Q kFn AFn (evalStream next f j) f =
+        congrFun (twoStageNextMeas_lt t Q kFn AFn hlt) f
+      rw [show twoStageNextMeas t Q kFn AFn (evalStream next f j) f =
         next (evalStream next f j) f from rfl, hnext, Q.info.eval_apply f ⟨j, hj⟩]
       refine congrFun (selector_congr Q.info hlt hj hlen _ _ fun i hik hij ↦ ?_) f
       rw [evalStream_getElem_of_lt next f hij]
       exact ih i hij (hij.trans hj)
 
 private lemma twoStage_stage1Out {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂] [NormedAddCommGroup ℋ']
-    [DecidableEq ℋ'] (Λ : Set (ℱ → 𝕂)) (hΛ_ne : Λ.Nonempty) (t : ℝ)
+    [DecidableEq ℋ'] {Λ : Set (ℱ → 𝕂)} (t : ℝ)
     {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
     (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ) (f : ℱ) {n : ℕ}
-    (hn : m ≤ (evalStream (twoStageNextMeas Λ hΛ_ne t Q kFn AFn) f n).length) :
-    stage1Out Q (evalStream (twoStageNextMeas Λ hΛ_ne t Q kFn AFn) f n) hn = Q.eval f := by
-  let next := twoStageNextMeas Λ hΛ_ne t Q kFn AFn
+    (hn : m ≤ (evalStream (twoStageNextMeas t Q kFn AFn) f n).length) :
+    stage1Out Q (evalStream (twoStageNextMeas t Q kFn AFn) f n) hn = Q.eval f := by
+  let next := twoStageNextMeas t Q kFn AFn
   have hlen : (evalStream next f n).length = n := length_evalStream next f n
   have hmn : m ≤ n := by rw [← hlen]; exact hn
   have hvec : stage1Vec m (evalStream next f n) hn = Q.info.eval f := by
     ext i
     have hi : i.1 < n := lt_of_lt_of_le i.2 hmn
     rw [stage1Vec, evalStream_getElem_of_lt next f hi]
-    exact twoStage_stage1_stream Λ hΛ_ne t Q kFn AFn f i.1 i.2
+    exact twoStage_stage1_stream t Q kFn AFn f i.1 i.2
   rw [stage1Out, hvec, Alg.eval_apply]
 
 private lemma twoStage_stage2_stream {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂]
     [AddCommGroup ℱ] [Module 𝕂 ℱ] [NormedAddCommGroup ℋ'] [DecidableEq ℋ']
-    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsPosHomogeneous 𝕂 L) (hΛ_ne : Λ.Nonempty) {t : ℝ}
+    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsPosHomogeneous 𝕂 L) {t : ℝ}
     (ht : 0 < t) {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
     (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ) (f : ℱ) (hq : Q.eval f ≠ 0) :
     ∀ j : ℕ, (hj : j < kFn (Q.eval f)) →
-      (((2 * t * ‖Q.eval f‖)⁻¹ : ℝ) : 𝕂) * twoStageNextMeas Λ hΛ_ne t Q kFn AFn
-        (evalStream (twoStageNextMeas Λ hΛ_ne t Q kFn AFn) f (m + j)) f =
+      (((2 * t * ‖Q.eval f‖)⁻¹ : ℝ) : 𝕂) * twoStageNextMeas t Q kFn AFn
+        (evalStream (twoStageNextMeas t Q kFn AFn) f (m + j)) f =
         (AFn (Q.eval f)).info.eval ((((2 * t * ‖Q.eval f‖)⁻¹ : ℝ) : 𝕂) • f) ⟨j, hj⟩ := by
-  let next := twoStageNextMeas Λ hΛ_ne t Q kFn AFn
+  let next := twoStageNextMeas t Q kFn AFn
   let q := Q.eval f
   let R : ℝ := 2 * t * ‖q‖
   have hR : 0 < R := mul_pos (mul_pos two_pos ht) (norm_pos_iff.mpr hq)
@@ -488,7 +496,7 @@ private lemma twoStage_stage2_stream {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂]
       have hm : m ≤ (evalStream next f (m + j)).length := by omega
       have hr_eq : (evalStream next f (m + j)).length - m = j := by omega
       have hq_eq : stage1Out Q (evalStream next f (m + j)) hm = q :=
-        twoStage_stage1Out Λ hΛ_ne t Q kFn AFn f hm
+        twoStage_stage1Out t Q kFn AFn f hm
       have hq_ne : stage1Out Q (evalStream next f (m + j)) hm ≠ 0 := by
         rw [hq_eq]; exact hq
       have hr : (evalStream next f (m + j)).length - m <
@@ -499,8 +507,8 @@ private lemma twoStage_stage2_stream {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂]
             (fun i : Fin j ↦
               (AFn q).info.eval (((R⁻¹ : ℝ) : 𝕂) • f) ⟨i.1, i.2.trans hj⟩) := by
         rw [show next (evalStream next f (m + j)) =
-          twoStageNextMeas Λ hΛ_ne t Q kFn AFn (evalStream next f (m + j)) from rfl,
-          twoStageNextMeas_stage2 Λ hΛ_ne t Q kFn AFn hm hq_ne hr]
+          twoStageNextMeas t Q kFn AFn (evalStream next f (m + j)) from rfl,
+          twoStageNextMeas_stage2 t Q kFn AFn hm hq_ne hr]
         refine stage2_selector_congr AFn hq_eq hr hj hr_eq _ _ fun i hik hij ↦ ?_
         have hmi : m + i < m + j := by omega
         rw [hq_eq, evalStream_getElem_of_lt next f hmi]
@@ -515,7 +523,7 @@ private lemma twoStage_stage2_stream {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂]
 private lemma twoStageVarAlg_exists {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂]
     [AddCommGroup ℱ] [Module 𝕂 ℱ] [NormedAddCommGroup 𝒢] [NormedSpace 𝕂 𝒢]
     [NormedAddCommGroup ℋ'] [DecidableEq ℋ']
-    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsPosHomogeneous 𝕂 L) (hΛ_ne : Λ.Nonempty)
+    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsPosHomogeneous 𝕂 L)
     (C : Set ℱ) {t : ℝ} (ht : 0 < t)
     {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (kFn : ℋ' → ℕ)
     (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ) :
@@ -525,13 +533,13 @@ private lemma twoStageVarAlg_exists {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂]
         if Q.eval f = 0 then 0
         else ((2 * t * ‖Q.eval f‖ : ℝ) : 𝕂) •
           (AFn (Q.eval f)).eval ((((2 * t * ‖Q.eval f‖)⁻¹ : ℝ) : 𝕂) • f)) := by
-  let next := twoStageNextMeas Λ hΛ_ne t Q kFn AFn
+  let next := twoStageNextMeas t Q kFn AFn
   have hstop_lt : ∀ f : ℱ, ∀ n < m, twoStageStop Q kFn (evalStream next f n) = true :=
     fun f n hn ↦ twoStageStop_lt Q kFn (by simpa using hn)
   have hstop_m : ∀ f : ℱ, Q.eval f = 0 → twoStageStop Q kFn (evalStream next f m) = false := by
     intro f hq
     have hm : m ≤ (evalStream next f m).length := by simp
-    rw [twoStageStop_ge Q kFn hm, twoStage_stage1Out Λ hΛ_ne t Q kFn AFn f hm, hq,
+    rw [twoStageStop_ge Q kFn hm, twoStage_stage1Out t Q kFn AFn f hm, hq,
       ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
   have hstop_mk : ∀ f : ℱ, Q.eval f ≠ 0 →
       (∀ n, m ≤ n → n < m + kFn (Q.eval f) →
@@ -540,11 +548,11 @@ private lemma twoStageVarAlg_exists {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂]
     intro f hq
     refine ⟨fun n hmn hn ↦ ?_, ?_⟩
     · have hm : m ≤ (evalStream next f n).length := by simpa using hmn
-      rw [twoStageStop_ge Q kFn hm, twoStage_stage1Out Λ hΛ_ne t Q kFn AFn f hm,
+      rw [twoStageStop_ge Q kFn hm, twoStage_stage1Out t Q kFn AFn f hm,
         ite_eq_right_iff.mpr (fun h ↦ absurd h hq), length_evalStream]
       exact decide_eq_true_eq.mpr hn
     · have hm : m ≤ (evalStream next f (m + kFn (Q.eval f))).length := by simp
-      rw [twoStageStop_ge Q kFn hm, twoStage_stage1Out Λ hΛ_ne t Q kFn AFn f hm,
+      rw [twoStageStop_ge Q kFn hm, twoStage_stage1Out t Q kFn AFn f hm,
         ite_eq_right_iff.mpr (fun h ↦ absurd h hq), length_evalStream]
       simp
   have hterm : ∀ f : ℱ, ∃ n : ℕ, twoStageStop Q kFn (evalStream next f n) = false := fun f ↦ by
@@ -553,8 +561,8 @@ private lemma twoStageVarAlg_exists {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂]
     · exact ⟨m + kFn (Q.eval f), (hstop_mk f hq).2⟩
   let N : VarInfoMapping 𝕂 ℱ Λ C :=
     { nextMeas := next
-      mem_pool := twoStageNextMeas_mem Λ hΛ_ne t Q kFn AFn
       stop := twoStageStop Q kFn
+      mem_pool := twoStageNextMeas_mem t Q kFn AFn
       terminates := fun f _ ↦ hterm f }
   let A : VarAlg 𝕂 ℱ 𝒢 Λ C := ⟨N, twoStageRecovery t Q kFn AFn⟩
   have hcost : ∀ f : ℱ, A.cost f = m + if Q.eval f = 0 then 0 else kFn (Q.eval f) := by
@@ -589,11 +597,11 @@ private lemma twoStageVarAlg_exists {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂]
   · simp only [hq, ↓reduceIte, add_zero]
     have hm : m ≤ (evalStream next f m).length := by simp
     exact twoStageRecovery_zero t Q kFn AFn hm
-      ((twoStage_stage1Out Λ hΛ_ne t Q kFn AFn f hm).trans hq)
+      ((twoStage_stage1Out t Q kFn AFn f hm).trans hq)
   · simp only [hq, ↓reduceIte]
     have hm : m ≤ (evalStream next f (m + kFn (Q.eval f))).length := by simp
     have hq_eq : stage1Out Q (evalStream next f (m + kFn (Q.eval f))) hm = Q.eval f :=
-      twoStage_stage1Out Λ hΛ_ne t Q kFn AFn f hm
+      twoStage_stage1Out t Q kFn AFn f hm
     have hq_ne : stage1Out Q (evalStream next f (m + kFn (Q.eval f))) hm ≠ 0 := by
       rw [hq_eq]; exact hq
     have hmk : m + kFn (stage1Out Q (evalStream next f (m + kFn (Q.eval f))) hm) ≤
@@ -612,14 +620,14 @@ private lemma twoStageVarAlg_exists {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂]
             (((2 * t * ‖Q.eval f‖)⁻¹ : ℝ) : 𝕂) := by rw [hq_eq]
       dsimp only
       rw [hscal, evalStream_getElem_of_lt next f hmi]
-      exact twoStage_stage2_stream hΛ hΛ_ne ht Q kFn AFn f hq i hi₂
+      exact twoStage_stage2_stream hΛ ht Q kFn AFn f hq i hi₂
 
 private lemma twoStageVarAlg_epsApprox {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂]
     [NormedAddCommGroup ℱ] [NormedSpace 𝕂 ℱ]
     [NormedAddCommGroup 𝒢] [NormedSpace 𝕂 𝒢]
     [NormedAddCommGroup ℋ'] [DecidableEq ℋ']
     {S : ℱ → 𝒢} (hS : IsLinearMap 𝕂 S) {Λ : Set (ℱ → 𝕂)}
-    (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L) (hΛ_ne : Λ.Nonempty)
+    (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L)
     (C : Set ℱ) {t ε : ℝ} (ht : 0 < t) (hε : 0 < ε)
     {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ' Λ) (hQ_dom : ∀ f ∈ C, ‖f‖ ≤ 2 * t * ‖Q.eval f‖)
     (kFn : ℋ' → ℕ) (AFn : (q : ℋ') → Alg (kFn q) 𝕂 ℱ 𝒢 Λ)
@@ -634,7 +642,7 @@ private lemma twoStageVarAlg_epsApprox {𝕂 ℱ 𝒢 ℋ' : Type*} [RCLike 𝕂
         else ((2 * t * ‖Q.eval f‖ : ℝ) : 𝕂) •
           (AFn (Q.eval f)).eval ((((2 * t * ‖Q.eval f‖)⁻¹ : ℝ) : 𝕂) • f)) := by
   obtain ⟨A, hcost, heval⟩ := twoStageVarAlg_exists
-    (fun L hL r _ f ↦ (hΛ L hL).map_smul (r : 𝕂) f) hΛ_ne C ht Q kFn AFn
+    (fun L hL r _ f ↦ (hΛ L hL).map_smul (r : 𝕂) f) C ht Q kFn AFn
   refine ⟨A, fun f hf ↦ ?_, hcost, heval⟩
   rw [heval f]
   by_cases hq : Q.eval f = 0
@@ -683,7 +691,7 @@ private lemma exists_varAlg_solvable_core {𝕂 ℱ 𝒢 ℋ : Type*} [RCLike �
     [NormedAddCommGroup 𝒢] [NormedSpace 𝕂 𝒢]
     [NormedAddCommGroup ℋ] [NormedSpace 𝕂 ℋ]
     {S : ℱ → 𝒢} {T : ℱ → ℋ} {Λ : Set (ℱ → 𝕂)} {t : ℝ}
-    (hAss : GeneralConeAss 𝕂 S T Λ t) (hΛ_ne : Λ.Nonempty)
+    (hAss : GeneralConeAss 𝕂 S T Λ t)
     (hS : IsUniformlySolvable S (Metric.closedBall (0 : ℱ) 1) Λ)
     (hT : IsUniformlySolvable T (Metric.closedBall (0 : ℱ) 1) Λ)
     {ε : ℝ} (hε : 0 < ε) :
@@ -758,7 +766,7 @@ private lemma exists_varAlg_solvable_core {𝕂 ℱ 𝒢 ℋ : Type*} [RCLike �
       ENNReal.ofReal (ε / (2 * t * ‖q‖)) :=
     fun q hq ↦ ((hstep2 q).choose_spec.choose_spec hq).2
   obtain ⟨A, hA_eps, hA_cost, _⟩ := twoStageVarAlg_epsApprox hAss.linear_sol hAss.linear_meas
-    hΛ_ne (inflationCone T t) ht hε Q_m hQ_dom kFn AFn hAFn_err
+    (inflationCone T t) ht hε Q_m hQ_dom kFn AFn hAFn_err
   refine ⟨A, hA_eps, ?_, ?_⟩
   · have hQ0 : Q_m.eval 0 = 0 := hQ_hom.2.map_zero
     rw [hA_cost 0, hQ0, ite_eq_left_iff.mpr (fun h ↦ absurd rfl h), add_zero, hm_eq]
@@ -794,18 +802,17 @@ private lemma exists_varAlg_solvable_core {𝕂 ℱ 𝒢 ℋ : Type*} [RCLike �
     rw [hk_eq]
     exact add_le_add le_rfl (infoComp_anti S (Metric.closedBall (0 : ℱ) 1) Λ harg_le)
 
-/-- Theorem 2 (`thm:solvable`, full version, `L1070-1081`): under `GeneralConeAss 𝕂 S T Λ t`
-and `Λ.Nonempty`, if `(S, B_ℱ, Λ)` and `(T, B_ℱ, Λ)` are uniformly solvable, then
-`(S, inflationCone T t, Λ)` is weakly solvable, and for every `ε > 0` there is an
-`ε`-approximating algorithm `A : VarAlg 𝕂 ℱ 𝒢 Λ (inflationCone T t)` whose cost at every
-nonzero `f ∈ inflationCone T t` is bounded by
-`infoComp (1 / (5 * t)) T B_ℱ Λ + infoComp (ε / (7 * t * ‖T f‖)) S B_ℱ Λ`. -/
+/-- Theorem 2 (`thm:solvable`, full version, `L1070-1081`): under `GeneralConeAss 𝕂 S T Λ t`,
+if `(S, B_ℱ, Λ)` and `(T, B_ℱ, Λ)` are uniformly solvable, then `(S, inflationCone T t, Λ)` is
+weakly solvable, and for every `ε > 0` there is an `ε`-approximating algorithm
+`A : VarAlg 𝕂 ℱ 𝒢 Λ (inflationCone T t)` whose cost at every nonzero `f ∈ inflationCone T t`
+is bounded by `infoComp (1 / (5 * t)) T B_ℱ Λ + infoComp (ε / (7 * t * ‖T f‖)) S B_ℱ Λ`. -/
 theorem thm_solvable_full {𝕂 ℱ 𝒢 ℋ : Type*} [RCLike 𝕂]
     [NormedAddCommGroup ℱ] [NormedSpace 𝕂 ℱ]
     [NormedAddCommGroup 𝒢] [NormedSpace 𝕂 𝒢]
     [NormedAddCommGroup ℋ] [NormedSpace 𝕂 ℋ]
     {S : ℱ → 𝒢} {T : ℱ → ℋ} {Λ : Set (ℱ → 𝕂)} {t : ℝ}
-    (hAss : GeneralConeAss 𝕂 S T Λ t) (hΛ_ne : Λ.Nonempty)
+    (hAss : GeneralConeAss 𝕂 S T Λ t)
     (hS : IsUniformlySolvable S (Metric.closedBall (0 : ℱ) 1) Λ)
     (hT : IsUniformlySolvable T (Metric.closedBall (0 : ℱ) 1) Λ) :
     IsWeaklySolvable S (inflationCone T t) Λ ∧
@@ -817,9 +824,9 @@ theorem thm_solvable_full {𝕂 ℱ 𝒢 ℋ : Type*} [RCLike 𝕂]
               infoComp (1 / (5 * t)) T (Metric.closedBall (0 : ℱ) 1) Λ +
                 infoComp (ε / (7 * t * ‖T f‖)) S (Metric.closedBall (0 : ℱ) 1) Λ := by
   refine ⟨fun ε hε ↦ ?_, fun ε hε ↦ ?_⟩
-  · obtain ⟨A, hA_eps, _, _⟩ := exists_varAlg_solvable_core hAss hΛ_ne hS hT hε
+  · obtain ⟨A, hA_eps, _, _⟩ := exists_varAlg_solvable_core hAss hS hT hε
     exact ⟨A, hA_eps⟩
-  · obtain ⟨A, hA_eps, _, hA_cost⟩ := exists_varAlg_solvable_core hAss hΛ_ne hS hT hε
+  · obtain ⟨A, hA_eps, _, hA_cost⟩ := exists_varAlg_solvable_core hAss hS hT hε
     exact ⟨A, hA_eps, hA_cost⟩
 
 /-- Theorem 2 (`thm:solvable`, short version, `L391-397`): stated directly for uniformly
@@ -831,7 +838,6 @@ theorem thm_solvable_short {𝕂 ℱ 𝒢 ℋ : Type*} [RCLike 𝕂]
     {S : ℱ → 𝒢} {T : ℱ → ℋ} {Λ : Set (ℱ → 𝕂)}
     (hPS : IsLinearProblem 𝕂 S (Metric.closedBall (0 : ℱ) 1) Λ)
     (hPT : IsLinearProblem 𝕂 T (Metric.closedBall (0 : ℱ) 1) Λ)
-    (hΛ_ne : Λ.Nonempty)
     (hS : IsUniformlySolvable S (Metric.closedBall (0 : ℱ) 1) Λ)
     (hT : IsUniformlySolvable T (Metric.closedBall (0 : ℱ) 1) Λ)
     {t : ℝ} (ht : 0 < t) :
@@ -843,7 +849,7 @@ theorem thm_solvable_short {𝕂 ℱ 𝒢 ℋ : Type*} [RCLike 𝕂]
             (A.cost f : ℕ∞) ≤
               infoComp (1 / (5 * t)) T (Metric.closedBall (0 : ℱ) 1) Λ +
                 infoComp (ε / (7 * t * ‖T f‖)) S (Metric.closedBall (0 : ℱ) 1) Λ :=
-  thm_solvable_full ⟨ht, hPS.linear_sol, hPT.linear_sol, hPS.linear_meas⟩ hΛ_ne hS hT
+  thm_solvable_full ⟨ht, hPS.linear_sol, hPT.linear_sol, hPS.linear_meas⟩ hS hT
 
 end SolvableOnCones
 
@@ -947,7 +953,7 @@ theorem exists_varAlg_ball_bound_of_tendsto {𝕂 ℱ 𝒢 ℋ : Type*} [RCLike 
     [NormedAddCommGroup 𝒢] [NormedSpace 𝕂 𝒢]
     [NormedAddCommGroup ℋ] [NormedSpace 𝕂 ℋ]
     {S : ℱ → 𝒢} (T : ℱ →L[𝕂] ℋ) {Λ : Set (ℱ → 𝕂)} {t r : ℝ}
-    (hAss : GeneralConeAss 𝕂 S T Λ t) (hΛ_ne : Λ.Nonempty)
+    (hAss : GeneralConeAss 𝕂 S T Λ t)
     (hS : IsUniformlySolvable S (Metric.closedBall (0 : ℱ) 1) Λ)
     (hT : IsUniformlySolvable T (Metric.closedBall (0 : ℱ) 1) Λ)
     (hT_ne : T ≠ 0) (hr : 0 < r)
@@ -977,7 +983,7 @@ theorem exists_varAlg_ball_bound_of_tendsto {𝕂 ℱ 𝒢 ℋ : Type*} [RCLike 
   have hcomp : m ≤ infoComp ε S (Metric.closedBall (0 : ℱ) (14 * t * ‖T‖ * r)) Λ :=
     hm_le.trans
       (infoComp_closedBall_scale (isLinearProblem_closedBall hAss.linear_sol hAss.linear_meas) hc)
-  obtain ⟨A, hA_eps, hA0, hAf⟩ := exists_varAlg_solvable_core hAss hΛ_ne hS hT hε
+  obtain ⟨A, hA_eps, hA0, hAf⟩ := exists_varAlg_solvable_core hAss hS hT hε
   exact ⟨A, hA_eps, varAlg_setCost_ball_bound T hAss A hA0 hAf hcomp⟩
 
 /-- Remark 8 (`rem:explicit-algorithms`, `L1144-1146`): given any positively homogeneous pilot
@@ -992,7 +998,7 @@ theorem varAlg_of_explicit_hom_algs {𝕂 ℱ 𝒢 ℋ : Type*} [RCLike 𝕂]
     [NormedAddCommGroup 𝒢] [NormedSpace 𝕂 𝒢]
     [NormedAddCommGroup ℋ] [NormedSpace 𝕂 ℋ]
     {S : ℱ → 𝒢} {T : ℱ → ℋ} {Λ : Set (ℱ → 𝕂)} {t ε : ℝ}
-    (hAss : GeneralConeAss 𝕂 S T Λ t) (hΛ_ne : Λ.Nonempty) (hε : 0 < ε)
+    (hAss : GeneralConeAss 𝕂 S T Λ t) (hε : 0 < ε)
     {m : ℕ} (Q : Alg m 𝕂 ℱ ℋ Λ) (hQ_hom : IsPosHomogeneous 𝕂 Q.eval)
     (hQ_err : worstCaseErr Q.eval T (Metric.closedBall (0 : ℱ) 1) ≤ ENNReal.ofReal (1 / (2 * t)))
     (kFn : ℋ → ℕ) (AFn : (q : ℋ) → Alg (kFn q) 𝕂 ℱ 𝒢 Λ)
@@ -1023,7 +1029,7 @@ theorem varAlg_of_explicit_hom_algs {𝕂 ℱ 𝒢 ℋ : Type*} [RCLike 𝕂]
       _ = t * ‖Q.eval f‖ + (1 / 2) * ‖f‖ := by field_simp [ht.ne']
     linarith
   obtain ⟨A, hA_eps, hA_cost, hA_eval⟩ := twoStageVarAlg_epsApprox hAss.linear_sol hAss.linear_meas
-    hΛ_ne (inflationCone T t) ht hε Q hQ_dom kFn AFn hA_err
+    (inflationCone T t) ht hε Q hQ_dom kFn AFn hA_err
   refine ⟨A, hA_eps, fun f _ hq ↦ ?_, fun f _ hq ↦ ?_, fun f hq ↦ ?_, fun f hq ↦ ?_⟩
   · simp only [hA_cost f, hq, ↓reduceIte, add_zero]
   · simp only [hA_cost f, hq, ↓reduceIte]
@@ -1398,8 +1404,8 @@ theorem coneSolvability_joint_witness :
     rw [mem_inflationCone_iff, hSe₀, one_mul]
   exact ⟨diagCompactOp, continuousDualPool, seqL2_not_finiteDimensional,
     diagCompactOp_apply, rfl, hAss, hΛ_ne, hS, hS_ne, htend, hcone_ne,
-    thm_solvable_full hAss hΛ_ne hS hS,
-    exists_varAlg_ball_bound_of_tendsto diagCompactOp hAss hΛ_ne hS hS hS_ne zero_lt_one htend⟩
+    thm_solvable_full hAss hS hS,
+    exists_varAlg_ball_bound_of_tendsto diagCompactOp hAss hS hS hS_ne zero_lt_one htend⟩
 
 end JointWitness
 

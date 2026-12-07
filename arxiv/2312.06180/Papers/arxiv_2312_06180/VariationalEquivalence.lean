@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2312_06180.Preliminaries
 
+import Papers.arxiv_2312_06180.MatrixMeasure
+
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
@@ -21,7 +23,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
 # Variational Equivalence and Nonlinear Auxiliary Stability Transfer
 
-Formalizes Section III-A (Proposition III.1 `\label{proposition1}` and the post-Proposition-1
+Formalizes Section III-A (Proposition III.1 and the post-Proposition-1
 reduced-system exponential decay property) together with the matrix-inverse derivative, canonical
 implicit algebraic velocity, and nonlinear Lemma III.2 of Yin,
 Jayawardhana, and Trenn (*Contraction analysis of time-varying DAE systems via auxiliary ODE
@@ -67,13 +69,12 @@ All proofs rely solely on standard Lean axioms.
 ## Source correspondence
 
 * `ieeecolor.tex` (`arXiv:2312.06180v1`):
-  - Implicit algebraic derivative and Lemma III.2 (`\label{auxode}`, lines
+  - Implicit algebraic derivative and Lemma III.2 (Eq. (28), lines
     587–622) ↔ `hasDerivAt_matrix_inv`, `continuousWithinAt_matrix_inv`, `TimeVaryingDAE.algVel`,
     `TimeVaryingDAE.hasDerivAt_alg_of_isSolution`,
     `TimeVaryingDAE.hasDerivAt_algVel_of_isSolution`, `isVariationalDAESolution_canon_alg`,
     `TimeVaryingDAE.isVariationalUGES_of_auxiliaryODE_uges`.
-  - Proposition III.1 (`\label{proposition1}`, lines 232–553; `\label{varitaj}`,
-    `\label{pf13}`–`\label{pf16}`) ↔
+  - Proposition III.1 (lines 232–553; Eq. (13), Eqs. (23)–(27)) ↔
     `TimeVaryingDAE.isVariationalSolutionAlong_of_flow_deriv`,
     `TimeVaryingDAE.isVariationalSolutionAlong_of_contDiff_flow`,
     `isVariationalDAESolution_eq_of_eq_init`, `TimeVaryingDAE.isVariationalUGES_of_isContracting`,
@@ -81,14 +82,14 @@ All proofs rely solely on standard Lean axioms.
     `TimeVaryingDAE.isContractingOn_of_isVariationalUGES`,
     `TimeVaryingDAE.isContracting_of_isVariationalUGES`,
     `TimeVaryingDAE.isContracting_iff_isVariationalUGES`.
-  - Post-Proposition-1 reduced decay remark (`\label{eq:re}`, lines 557–558) ↔
+  - Post-Proposition-1 reduced decay remark (Eq. (6), lines 557–558) ↔
     `TimeVaryingDAE.reducedVariational_exp_decay_of_isVariationalUGES`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` and `Papers/arxiv_2312_06180/Counterexamples.lean` for:
 - Initial algebraic sensitivity bound $\|(\partial g / \partial z)^{-1}(\partial g / \partial w)\|_p
-  \le K_0$ at $t_0$ in `UGES ⇒ Contracting` of Proposition III.1 (`\label{proposition1}`, lines
+  \le K_0$ at $t_0$ in `UGES ⇒ Contracting` of Proposition III.1 (lines
   232–234 and 468–552; counterexample `prop1CounterexampleDAE` when unbounded on $\mathbb{R}^n$),
   yielding prefactor $c(1 + K_0)$ in `isContracting_of_isVariationalUGES` and trajectory prefactor
   $c(1 + \|(\partial g / \partial z(t_0))^{-1}(\partial g / \partial w(t_0))\|_p)$ in

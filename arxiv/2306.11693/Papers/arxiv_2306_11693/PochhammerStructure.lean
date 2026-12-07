@@ -24,7 +24,7 @@ and Chu--Vandermonde identities, the deformed $\widetilde{W}_{1+\infty}$ structu
 $N(q_1, q_2, m, n, p)$ together with its Pope--Romans--Shen hypergeometric-like rewriting and
 homogeneous symbol polynomial $M(q_1, q_2, m, n, p)$, and the bivariate generating-function and
 factorial-rescaling bridges connecting celestial soft-current OPEs to $\widetilde{W}_{1+\infty}$
-commutators (`arXiv:2306.11693v4`) under standard Lean axioms.
+commutators (`arXiv:2306.11693v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,39 +57,39 @@ commutators (`arXiv:2306.11693v4`) under standard Lean axioms.
 
 ## Source correspondence
 
-* Equations `\eqref{pochhammer1}`--`\eqref{pochhammer2}` (`arXiv:2306.11693v4`, lines 268--271):
+* Equations `\eqref{pochhammer1}`--`\eqref{pochhammer2}` (`arXiv:2306.11693v2`, lines 268--271):
   `ascPoch`, `descPoch`, `ascPoch_eq_prod_range`, `descPoch_eq_prod_range`,
   `ascPoch_natCast_eq_ascFactorial`, `descPoch_natCast_eq_descFactorial`,
   `ascPoch_natCast_eq_factorial_div`, `descPoch_natCast_eq_factorial_div`.
 * Equations `\eqref{pochhammer3}`, `\eqref{th-symbol1}`, `\eqref{th-symbol2}`
-  (`arXiv:2306.11693v4`, lines 448--465): `descPoch_eq_neg_one_pow_mul_ascPoch`,
+  (`arXiv:2306.11693v2`, lines 448--465): `descPoch_eq_neg_one_pow_mul_ascPoch`,
   `descPoch_eq_ascPoch_sub`, `descPoch_sub_self_eq_neg_one_pow_mul_ascPoch`,
   `descPoch_sub_self_eq_ascPoch`, `ascPoch_one_sub_eq_neg_one_pow_mul_descPoch`,
   `descPoch_sub_self_left`, `descPoch_neg_sub_one_eq_neg_one_pow_mul_ascPoch`,
   `factorial_div_mul_descPoch_neg`, `factorial_div_mul_descPoch_neg_of_eq`.
-* Theorem 4.3 (`\ref{th-new-generators}`, `arXiv:2306.11693v4`, lines 717--748) $x = p$ Pochhammer
+* Theorem 4.3 (`\ref{th-new-generators}`, `arXiv:2306.11693v2`, lines 717--748) $x = p$ Pochhammer
   factor $(2 - p)_p$: `ascPoch_two_sub_self`, `ascPoch_two_sub_self_of_two_le`.
-* Proposition 3.2 (`\eqref{Wgeneral}`, `\eqref{N-def}`, `arXiv:2306.11693v4`, lines 251--281):
+* Proposition 3.2 (`\eqref{Wgeneral}`, `\eqref{N-def}`, `arXiv:2306.11693v2`, lines 251--281):
   `structureN`, `structureN_swap`, `structureN_zero`, `structureN_one`, `structureN_two`,
   `structureN_three`, `structureN_eq_zero_of_wedge`,
   `factorial_mul_softCurrentModeCoeff_eq_structureN`.
-* Lemma 3.3 (`\eqref{N-lemma-eq}`, `(3.8)`, `arXiv:2306.11693v4`, lines 284--295): `structureNAlt`,
+* Lemma 3.3 (`\eqref{N-lemma-eq}`, `(3.8)`, `arXiv:2306.11693v2`, lines 284--295): `structureNAlt`,
   `structureN_eq_structureNAlt`.
-* Section 3.2 Equation `(3.9)` (`arXiv:2306.11693v4`, lines 305--316): `symbolM`,
+* Section 3.2 Equation `(3.9)` (`arXiv:2306.11693v2`, lines 305--316): `symbolM`,
   `symbolM_mul_scale`, `coeff_structureNAlt_scale_top`,
   `symbolM_eq_neg_one_pow_mul_coeff_structureNAlt`,
   `symbolM_eq_neg_one_pow_mul_coeff_structureN`, and
   `symbolM_ne_coeff_structureN_counterexample` (capturing the exact $(-1)^p$ sign relating the
   $(-1)^{-x}$ convention in `symbolM` to the $(-1)^{p - x}$ convention in `structureNAlt`).
 * Proposition 2.3 (`\eqref{soft-current-OPEallspins}`, `\eqref{soft-current-commutator}`,
-  `arXiv:2306.11693v4`, lines 158--210): `softCurrentModeCoeff`, `softCurrentOPESum`,
+  `arXiv:2306.11693v2`, lines 158--210): `softCurrentModeCoeff`, `softCurrentOPESum`,
   `softCurrentOPESum_eq_softCurrentModeCoeff`, `softCurrentModeCoeff_eq_zero_of_lt`,
   `softCurrentOPESum_eq_softCurrentModeCoeff_all`.
 
 ## Formalization Notes
 
 * Section 3.1 Lemma 3.3 (`\eqref{N-lemma-eq}`, `(3.8)`, lines 284--295) and Section 3.2 Equation
-  `(3.9)` (`arXiv:2306.11693v4`, lines 305--316): Lemma 3.3 expands $N(q_1, q_2, m, n, p)$ with sign
+  `(3.9)` (`arXiv:2306.11693v2`, lines 305--316): Lemma 3.3 expands $N(q_1, q_2, m, n, p)$ with sign
   $(-1)^{p - x}$, whereas Equation `(3.9)` defines $M(q_1, q_2, m, n, p)$ with sign
   $(-1)^{-x} = (-1)^x$. Consequently, the homogeneous total-degree-$p$ component of
   $N(q_1, q_2, m, n, p)$ in $(m, n)$ is $(-1)^p M(q_1, q_2, m, n, p)$ rather than
@@ -845,7 +845,7 @@ theorem symbolM_eq_neg_one_pow_mul_coeff_structureN (q₁ q₂ m n : R) (p : ℕ
 
 /-- Concrete counterexample at $p = 1$, $q_1 = q_2 = 2$, $m = 1$, $n = 0$ over $\mathbb{C}$
 showing that `symbolM` ($= 2$) disagrees in sign with the degree-$1$ homogeneous component of
-`structureN` ($= -2$) in Section 3.2 Equation `(3.8)` (`arXiv:2306.11693v4`, lines 305--316). -/
+`structureN` ($= -2$) in Section 3.2 Equation `(3.8)` (`arXiv:2306.11693v2`, lines 305--316). -/
 theorem symbolM_ne_coeff_structureN_counterexample :
     symbolM (2 : ℂ) 2 1 0 1 = 2 ∧
       (structureN (C (2 : ℂ)) (C 2) (C 1 * X) (C 0 * X) 1).coeff 1 = -2 ∧

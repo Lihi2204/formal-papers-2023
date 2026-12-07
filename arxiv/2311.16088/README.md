@@ -1,5 +1,7 @@
 # Long-Range First-Passage Percolation on the Torus (`arXiv:2311.16088v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Remco van der Hofstad and Bas Lodewijks, *Long-range first-passage percolation on the torus* (`arXiv:2311.16088v2`, arXiv math.PR, October 20, 2025; compiled TeX source `LRFPP_vdHofstad_Lodewijks_JSP_v2.tex`, dated November 28, 2023).
 
 ## Formalization Notes

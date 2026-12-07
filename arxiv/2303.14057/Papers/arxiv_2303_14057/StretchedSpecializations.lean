@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 John Engbers, David Galvin, and Cliff Smyth (Clifford Smyth),
-"Reciprocals of thinned exponential series", arXiv:2303.14057v1 (4-arxiv-submission-2.tex,
-2023-03-24), https://arxiv.org/abs/2303.14057v1. Original paper copyright (c) 2023 the author(s),
+"Reciprocals of thinned exponential series", arXiv:2303.14057v2 (4-arxiv-submission-2.tex,
+2023-03-24), https://arxiv.org/abs/2303.14057v2. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ weights `w_σ` (Section 4.3, ), `(1, 2)` agreement with
 `weightR2` and `permWeightR2`, and Section 4.4 recoveries of Gessel's `r`-stretched increasing-run
 theorem (`\cite[Proposition 2.4]{Gessel}`) and David and Barton's bounded-run theorem
 (`\cite[pp. 156--157]{DavidBarton}`) from Engbers, Galvin, and Smyth, *"Reciprocals of thinned
-exponential series"* ([arXiv:2303.14057v1](https://arxiv.org/abs/2303.14057v1),
+exponential series"* ([arXiv:2303.14057v2](https://arxiv.org/abs/2303.14057v2),
 `4-arxiv-submission-2.tex`), proved under standard Lean axioms.
 
 ## Main declarations & source correspondence (`4-arxiv-submission-2.tex`)

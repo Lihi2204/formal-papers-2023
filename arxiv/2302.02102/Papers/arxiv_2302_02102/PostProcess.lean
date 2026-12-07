@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Post-Processing Reversal Rules, Route Validity Check, Fallback Sort, and Full Pipeline
 
-Formalization of Section 3.3 (`\label{sec_post_process}`, `lines 240–264`, Equations (4)–(5) and
+Formalization of Section 3.3 (`lines 240–264`, Equations (4)–(5) and
 the sequence validity fallback) together with the end-to-end hierarchical TSP routing pipeline of
 Xiaotong Guo, Baichuan Mo, and Qingyi Wang, *Amazon Last-Mile Delivery Trajectory Prediction Using
 Hierarchical TSP with Customized Cost Matrix* (`arXiv:2302.02102`,
@@ -67,6 +67,7 @@ Hierarchical TSP with Customized Cost Matrix* (`arXiv:2302.02102`,
     `Papers.arxiv_2302_02102.hierarchicalTSPPipeline_spec`.
   - `Papers.arxiv_2302_02102.sampleDeliveryInstance_eq4_reversal_witness`,
     `Papers.arxiv_2302_02102.volume_reversal_witness`,
+    `Papers.arxiv_2302_02102.multiPackage_volume_reversal_witness`,
     `Papers.arxiv_2302_02102.fallback_sort_witness`,
     `Papers.arxiv_2302_02102.sampleDeliveryInstance_pipeline_witness`.
 
@@ -88,14 +89,13 @@ Hierarchical TSP with Customized Cost Matrix* (`arXiv:2302.02102`,
 
 ## Formalization Notes
 
-None for Section 3.3. The source equations (4)–(5) share the duplicate `\label{eq_planned_time}`
-in LaTeX, leave rounding of `p%` of stops unspecified (formalized via ceiling `prefixCount`), and
-omit explicit denominator positivity guards `p^+ > 0` / `v^+ > 0`, which are enforced explicitly
-via `0 < pPlus` and `0 < vPlus` (`shouldReverseByServiceTime_iff_mul`,
-`shouldReverseByVolume_iff_mul`).
+The source equations (4)–(5) share the duplicate LaTeX label `eq_planned_time`, leave rounding of
+`p%` of stops unspecified (formalized via ceiling `prefixCount`), and omit explicit denominator
+positivity guards `p^+ > 0` / `v^+ > 0`, which are enforced explicitly via `0 < pPlus` and
+`0 < vPlus` (`shouldReverseByServiceTime_iff_mul`, `shouldReverseByVolume_iff_mul`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_02102
 
@@ -115,30 +115,37 @@ structure PostProcessParams where
 
 /-- Finalized post-processing parameters from Section 3.3 (`lines 254, 261`): `p = 15`,
 `θ = 1.22`, `η = 3`. -/
+@[expose]
 def paperDefaultPostParams : PostProcessParams :=
   ⟨15, 1.22, 3⟩
 
 namespace DeliveryInstance
 
-/-- Total package volume `depth × width × height` of customer stop `s`. -/
+/-- Total package volume `∑ (depth × width × height)` across all packages at customer stop
+`s`. -/
+@[expose]
 def stopVolume (I : DeliveryInstance) (s : Fin I.numStops) : ℝ :=
-  (I.packageDims s).1 * (I.packageDims s).2.1 * (I.packageDims s).2.2
+  ((I.packageDims s).map fun d ↦ d.1 * d.2.1 * d.2.2).sum
 
 lemma stopVolume_def (I : DeliveryInstance) (s : Fin I.numStops) :
-    I.stopVolume s = (I.packageDims s).1 * (I.packageDims s).2.1 * (I.packageDims s).2.2 :=
+    I.stopVolume s = ((I.packageDims s).map fun d ↦ d.1 * d.2.1 * d.2.2).sum :=
   rfl
 
-/-- Package volume is nonnegative whenever all three package dimensions are nonnegative. -/
+/-- Package volume is nonnegative whenever all package dimensions at every stop are
+nonnegative. -/
 lemma stopVolume_nonneg (I : DeliveryInstance)
-    (hd : ∀ s, 0 ≤ (I.packageDims s).1 ∧ 0 ≤ (I.packageDims s).2.1 ∧ 0 ≤ (I.packageDims s).2.2)
+    (hd : ∀ s, ∀ d ∈ I.packageDims s, 0 ≤ d.1 ∧ 0 ≤ d.2.1 ∧ 0 ≤ d.2.2)
     (s : Fin I.numStops) :
     0 ≤ I.stopVolume s :=
-  mul_nonneg (mul_nonneg (hd s).1 (hd s).2.1) (hd s).2.2
+  List.sum_nonneg fun x hx ↦ by
+    obtain ⟨d, hdMem, rfl⟩ := List.mem_map.mp hx
+    exact mul_nonneg (mul_nonneg (hd s d hdMem).1 (hd s d hdMem).2.1) (hd s d hdMem).2.2
 
 end DeliveryInstance
 
 /-- Extracts the ordered list of customer stops `s : Fin I.numStops` from a stop sequence
 `seq : List (Fin (I.numStops + 1))` by discarding depot `0`. -/
+@[expose]
 def customerStops (I : DeliveryInstance) (seq : List (Fin (I.numStops + 1))) :
     List (Fin I.numStops) :=
   seq.filterMap (Fin.cases none some)
@@ -155,22 +162,22 @@ lemma customerStops_nil (I : DeliveryInstance) :
 @[simp]
 lemma customerStops_cons_zero (I : DeliveryInstance) (seq : List (Fin (I.numStops + 1))) :
     customerStops I (0 :: seq) = customerStops I seq := by
-  rw [customerStops_def, List.filterMap_cons_none rfl]
-  rfl
+  rw [customerStops_def I, customerStops_def I, List.filterMap_cons_none rfl]
 
 @[simp]
 lemma customerStops_cons_succ (I : DeliveryInstance) (s : Fin I.numStops)
     (seq : List (Fin (I.numStops + 1))) :
     customerStops I (s.succ :: seq) = s :: customerStops I seq := by
-  simp [customerStops_def]
+  simp [customerStops_def I]
 
 @[simp]
 lemma customerStops_reverse (I : DeliveryInstance) (seq : List (Fin (I.numStops + 1))) :
     customerStops I seq.reverse = (customerStops I seq).reverse := by
-  simp [customerStops_def, List.filterMap_reverse]
+  simp [customerStops_def I, List.filterMap_reverse]
 
 /-- Reverses the customer delivery stops while keeping depot `0` anchored at the front whenever the
 route starts at `0`. -/
+@[expose]
 def reverseCustomerStops {n : ℕ} (seq : List (Fin (n + 1))) : List (Fin (n + 1)) :=
   match seq with
   | [] => []
@@ -237,12 +244,12 @@ lemma customerStops_reverseCustomerStops (I : DeliveryInstance)
     (seq : List (Fin (I.numStops + 1))) :
     customerStops I (reverseCustomerStops seq) = (customerStops I seq).reverse := by
   cases seq with
-  | nil => simp
+  | nil => simp [customerStops_nil I]
   | cons a rest =>
     induction a using Fin.cases with
-    | zero => simp
+    | zero => simp [customerStops_cons_zero I, customerStops_reverse I]
     | succ s =>
-      rw [reverseCustomerStops_ne_zero_cons (Fin.succ_ne_zero s) rest, customerStops_reverse]
+      rw [reverseCustomerStops_ne_zero_cons (Fin.succ_ne_zero s) rest, customerStops_reverse I]
 
 /-- Contrast with naive full-list reversal: reversing `(0 :: rest)` directly with `List.reverse`
 moves depot `0` away from the head whenever `rest` is nonempty and `0 ∉ rest`. -/
@@ -258,6 +265,7 @@ theorem naive_reverse_fails_validity {n : ℕ} {rest : List (Fin (n + 1))} (hne 
 /-- Number of stops in the first/last `p%` of a length-`n` customer stop sequence: ceiling
 `min n ⌈n * p / 100⌉`. Equals `0` when `n = 0`, and lies in `[1, n]` whenever `1 ≤ p` and
 `1 ≤ n`. -/
+@[expose]
 def prefixCount (p n : ℕ) : ℕ :=
   min n ((n * p + 99) / 100)
 
@@ -282,10 +290,12 @@ lemma prefixCount_pos {p n : ℕ} (hp : 1 ≤ p) (hn : 1 ≤ n) :
   exact Nat.le_min.mpr ⟨hn, h2⟩
 
 /-- First `p%` slice of customer stops. -/
+@[expose]
 def firstSlice {α : Type*} (p : ℕ) (stops : List α) : List α :=
   stops.take (prefixCount p stops.length)
 
 /-- Last `p%` slice of customer stops. -/
+@[expose]
 def lastSlice {α : Type*} (p : ℕ) (stops : List α) : List α :=
   (stops.reverse.take (prefixCount p stops.length)).reverse
 
@@ -310,46 +320,76 @@ lemma lastSlice_reverse {α : Type*} (p : ℕ) (stops : List α) :
   simp [firstSlice, lastSlice]
 
 /-- Average planned service time `p^+` over the first `p%` of customer stops `stops`. -/
+@[expose]
 noncomputable def avgPlannedServiceTimeFirst (I : DeliveryInstance) (p : ℕ)
     (stops : List (Fin I.numStops)) : ℝ :=
   ((firstSlice p stops).map I.plannedServiceTime).sum / ((firstSlice p stops).length : ℝ)
 
 /-- Average planned service time `p^-` over the last `p%` of customer stops `stops`. -/
+@[expose]
 noncomputable def avgPlannedServiceTimeLast (I : DeliveryInstance) (p : ℕ)
     (stops : List (Fin I.numStops)) : ℝ :=
   ((lastSlice p stops).map I.plannedServiceTime).sum / ((lastSlice p stops).length : ℝ)
 
 /-- Total package volume `v^+` over the first `p%` of customer stops `stops`. -/
+@[expose]
 def totalPackageVolFirst (I : DeliveryInstance) (p : ℕ) (stops : List (Fin I.numStops)) : ℝ :=
   ((firstSlice p stops).map I.stopVolume).sum
 
 /-- Total package volume `v^-` over the last `p%` of customer stops `stops`. -/
+@[expose]
 def totalPackageVolLast (I : DeliveryInstance) (p : ℕ) (stops : List (Fin I.numStops)) : ℝ :=
   ((lastSlice p stops).map I.stopVolume).sum
+
+private lemma avgPlannedServiceTimeFirst_eq (I : DeliveryInstance) (p : ℕ)
+    (stops : List (Fin I.numStops)) :
+    avgPlannedServiceTimeFirst I p stops =
+      ((firstSlice p stops).map I.plannedServiceTime).sum / ((firstSlice p stops).length : ℝ) :=
+  rfl
+
+private lemma avgPlannedServiceTimeLast_eq (I : DeliveryInstance) (p : ℕ)
+    (stops : List (Fin I.numStops)) :
+    avgPlannedServiceTimeLast I p stops =
+      ((lastSlice p stops).map I.plannedServiceTime).sum / ((lastSlice p stops).length : ℝ) :=
+  rfl
+
+private lemma totalPackageVolFirst_eq (I : DeliveryInstance) (p : ℕ)
+    (stops : List (Fin I.numStops)) :
+    totalPackageVolFirst I p stops = ((firstSlice p stops).map I.stopVolume).sum :=
+  rfl
+
+private lemma totalPackageVolLast_eq (I : DeliveryInstance) (p : ℕ)
+    (stops : List (Fin I.numStops)) :
+    totalPackageVolLast I p stops = ((lastSlice p stops).map I.stopVolume).sum :=
+  rfl
 
 @[simp]
 lemma avgPlannedServiceTimeFirst_reverse (I : DeliveryInstance) (p : ℕ)
     (stops : List (Fin I.numStops)) :
     avgPlannedServiceTimeFirst I p stops.reverse = avgPlannedServiceTimeLast I p stops := by
-  simp [avgPlannedServiceTimeFirst, avgPlannedServiceTimeLast, List.map_reverse]
+  rw [avgPlannedServiceTimeFirst_eq I, avgPlannedServiceTimeLast_eq I]
+  simp [List.map_reverse]
 
 @[simp]
 lemma avgPlannedServiceTimeLast_reverse (I : DeliveryInstance) (p : ℕ)
     (stops : List (Fin I.numStops)) :
     avgPlannedServiceTimeLast I p stops.reverse = avgPlannedServiceTimeFirst I p stops := by
-  simp [avgPlannedServiceTimeFirst, avgPlannedServiceTimeLast, List.map_reverse]
+  rw [avgPlannedServiceTimeLast_eq I, avgPlannedServiceTimeFirst_eq I]
+  simp [List.map_reverse]
 
 @[simp]
 lemma totalPackageVolFirst_reverse (I : DeliveryInstance) (p : ℕ)
     (stops : List (Fin I.numStops)) :
     totalPackageVolFirst I p stops.reverse = totalPackageVolLast I p stops := by
-  simp [totalPackageVolFirst, totalPackageVolLast, List.map_reverse]
+  rw [totalPackageVolFirst_eq I, totalPackageVolLast_eq I]
+  simp [List.map_reverse]
 
 @[simp]
 lemma totalPackageVolLast_reverse (I : DeliveryInstance) (p : ℕ)
     (stops : List (Fin I.numStops)) :
     totalPackageVolLast I p stops.reverse = totalPackageVolFirst I p stops := by
-  simp [totalPackageVolFirst, totalPackageVolLast, List.map_reverse]
+  rw [totalPackageVolLast_eq I, totalPackageVolFirst_eq I]
+  simp [List.map_reverse]
 
 lemma avgPlannedServiceTimeFirst_nonneg (I : DeliveryInstance) (p : ℕ)
     (stops : List (Fin I.numStops)) (hnonneg : ∀ s, 0 ≤ I.plannedServiceTime s) :
@@ -387,6 +427,7 @@ section ReversalRules
 
 /-- Guarded Eq. (4) planned-service-time reversal condition (`lines 250–254`):
 `0 < p^+` and `p^- / p^+ ≥ θ`. -/
+@[expose]
 def ShouldReverseByServiceTime (I : DeliveryInstance) (params : PostProcessParams)
     (seq : List (Fin (I.numStops + 1))) : Prop :=
   let stops := customerStops I seq
@@ -409,7 +450,7 @@ lemma shouldReverseByServiceTime_iff (I : DeliveryInstance) (params : PostProces
       0 < avgPlannedServiceTimeFirst I params.p (customerStops I seq) ∧
         params.θ ≤ avgPlannedServiceTimeLast I params.p (customerStops I seq) /
           avgPlannedServiceTimeFirst I params.p (customerStops I seq) :=
-  Iff.rfl
+  Iff.of_eq (shouldReverseByServiceTime_def I params seq)
 
 /-- Multiplication characterization of `ShouldReverseByServiceTime`, clearing division under the
 explicit positive-denominator guard `0 < p^+`. -/
@@ -419,11 +460,12 @@ lemma shouldReverseByServiceTime_iff_mul (I : DeliveryInstance) (params : PostPr
       0 < avgPlannedServiceTimeFirst I params.p (customerStops I seq) ∧
         params.θ * avgPlannedServiceTimeFirst I params.p (customerStops I seq) ≤
           avgPlannedServiceTimeLast I params.p (customerStops I seq) := by
-  rw [shouldReverseByServiceTime_iff]
+  rw [shouldReverseByServiceTime_iff I]
   refine and_congr_right fun hpos ↦ le_div_iff₀ hpos
 
 /-- Guarded Eq. (5) package-volume reversal condition (`lines 256–261`):
 `0 < v^+` and `v^- / v^+ ≥ η`. -/
+@[expose]
 def ShouldReverseByVolume (I : DeliveryInstance) (params : PostProcessParams)
     (seq : List (Fin (I.numStops + 1))) : Prop :=
   let stops := customerStops I seq
@@ -446,7 +488,7 @@ lemma shouldReverseByVolume_iff (I : DeliveryInstance) (params : PostProcessPara
       0 < totalPackageVolFirst I params.p (customerStops I seq) ∧
         params.η ≤ totalPackageVolLast I params.p (customerStops I seq) /
           totalPackageVolFirst I params.p (customerStops I seq) :=
-  Iff.rfl
+  Iff.of_eq (shouldReverseByVolume_def I params seq)
 
 /-- Multiplication characterization of `ShouldReverseByVolume`, clearing division under the
 explicit positive-denominator guard `0 < v^+`. -/
@@ -456,7 +498,7 @@ lemma shouldReverseByVolume_iff_mul (I : DeliveryInstance) (params : PostProcess
       0 < totalPackageVolFirst I params.p (customerStops I seq) ∧
         params.η * totalPackageVolFirst I params.p (customerStops I seq) ≤
           totalPackageVolLast I params.p (customerStops I seq) := by
-  rw [shouldReverseByVolume_iff]
+  rw [shouldReverseByVolume_iff I]
   refine and_congr_right fun hpos ↦ le_div_iff₀ hpos
 
 private lemma not_reversed_ratio_of_one_lt {θ a b : ℝ} (hθ : 1 < θ)
@@ -490,16 +532,24 @@ theorem not_shouldReverseByVolume_reverseCustomerStops {I : DeliveryInstance}
   exact not_reversed_ratio_of_one_lt hη hrev.1 hrev.2
 
 /-- Stage 1 post-processing reversal operator (Eq. 4, planned service time). -/
+@[expose]
 noncomputable def reverseByServiceTime (I : DeliveryInstance) (params : PostProcessParams)
     (seq : List (Fin (I.numStops + 1))) : List (Fin (I.numStops + 1)) :=
   let _ : Decidable (ShouldReverseByServiceTime I params seq) := Classical.propDecidable _
   if ShouldReverseByServiceTime I params seq then reverseCustomerStops seq else seq
 
+private lemma reverseByServiceTime_eq (I : DeliveryInstance) (params : PostProcessParams)
+    (seq : List (Fin (I.numStops + 1))) :
+    reverseByServiceTime I params seq =
+      (let _ : Decidable (ShouldReverseByServiceTime I params seq) := Classical.propDecidable _
+      if ShouldReverseByServiceTime I params seq then reverseCustomerStops seq else seq) :=
+  rfl
+
 /-- When Eq. (4) holds, `reverseByServiceTime` returns `reverseCustomerStops seq`. -/
 lemma reverseByServiceTime_of_pos (I : DeliveryInstance) (params : PostProcessParams)
     {seq : List (Fin (I.numStops + 1))} (h : ShouldReverseByServiceTime I params seq) :
     reverseByServiceTime I params seq = reverseCustomerStops seq := by
-  unfold reverseByServiceTime
+  rw [reverseByServiceTime_eq I]
   split_ifs
   rfl
 
@@ -507,21 +557,29 @@ lemma reverseByServiceTime_of_pos (I : DeliveryInstance) (params : PostProcessPa
 lemma reverseByServiceTime_of_neg (I : DeliveryInstance) (params : PostProcessParams)
     {seq : List (Fin (I.numStops + 1))} (h : ¬ ShouldReverseByServiceTime I params seq) :
     reverseByServiceTime I params seq = seq := by
-  unfold reverseByServiceTime
+  rw [reverseByServiceTime_eq I]
   split_ifs
   rfl
 
 /-- Stage 2 post-processing reversal operator (Eq. 5, package volume). -/
+@[expose]
 noncomputable def reverseByVolume (I : DeliveryInstance) (params : PostProcessParams)
     (seq : List (Fin (I.numStops + 1))) : List (Fin (I.numStops + 1)) :=
   let _ : Decidable (ShouldReverseByVolume I params seq) := Classical.propDecidable _
   if ShouldReverseByVolume I params seq then reverseCustomerStops seq else seq
 
+private lemma reverseByVolume_eq (I : DeliveryInstance) (params : PostProcessParams)
+    (seq : List (Fin (I.numStops + 1))) :
+    reverseByVolume I params seq =
+      (let _ : Decidable (ShouldReverseByVolume I params seq) := Classical.propDecidable _
+      if ShouldReverseByVolume I params seq then reverseCustomerStops seq else seq) :=
+  rfl
+
 /-- When Eq. (5) holds, `reverseByVolume` returns `reverseCustomerStops seq`. -/
 lemma reverseByVolume_of_pos (I : DeliveryInstance) (params : PostProcessParams)
     {seq : List (Fin (I.numStops + 1))} (h : ShouldReverseByVolume I params seq) :
     reverseByVolume I params seq = reverseCustomerStops seq := by
-  unfold reverseByVolume
+  rw [reverseByVolume_eq I]
   split_ifs
   rfl
 
@@ -529,7 +587,7 @@ lemma reverseByVolume_of_pos (I : DeliveryInstance) (params : PostProcessParams)
 lemma reverseByVolume_of_neg (I : DeliveryInstance) (params : PostProcessParams)
     {seq : List (Fin (I.numStops + 1))} (h : ¬ ShouldReverseByVolume I params seq) :
     reverseByVolume I params seq = seq := by
-  unfold reverseByVolume
+  rw [reverseByVolume_eq I]
   split_ifs
   rfl
 
@@ -557,6 +615,7 @@ theorem reverseByVolume_idempotent {I : DeliveryInstance} {params : PostProcessP
 /-- Combined two-stage post-processing reversal rule (`lines 250–261`): first test Eq. (4)
 (service time); routes already reversed by Eq. (4) are kept fixed, while remaining routes are
 tested by Eq. (5) (package volume). -/
+@[expose]
 noncomputable def postProcessReversal (I : DeliveryInstance) (params : PostProcessParams)
     (seq : List (Fin (I.numStops + 1))) : List (Fin (I.numStops + 1)) :=
   let _ : Decidable (ShouldReverseByServiceTime I params seq) := Classical.propDecidable _
@@ -565,11 +624,21 @@ noncomputable def postProcessReversal (I : DeliveryInstance) (params : PostProce
   else if ShouldReverseByVolume I params seq then reverseCustomerStops seq
   else seq
 
+private lemma postProcessReversal_eq (I : DeliveryInstance) (params : PostProcessParams)
+    (seq : List (Fin (I.numStops + 1))) :
+    postProcessReversal I params seq =
+      (let _ : Decidable (ShouldReverseByServiceTime I params seq) := Classical.propDecidable _
+      let _ : Decidable (ShouldReverseByVolume I params seq) := Classical.propDecidable _
+      if ShouldReverseByServiceTime I params seq then reverseCustomerStops seq
+      else if ShouldReverseByVolume I params seq then reverseCustomerStops seq
+      else seq) :=
+  rfl
+
 /-- When Eq. (4) triggers, `postProcessReversal` returns `reverseCustomerStops seq`. -/
 lemma postProcessReversal_of_serviceTime (I : DeliveryInstance) (params : PostProcessParams)
     {seq : List (Fin (I.numStops + 1))} (hs : ShouldReverseByServiceTime I params seq) :
     postProcessReversal I params seq = reverseCustomerStops seq := by
-  unfold postProcessReversal
+  rw [postProcessReversal_eq I]
   split_ifs
   rfl
 
@@ -580,7 +649,7 @@ lemma postProcessReversal_of_volume (I : DeliveryInstance) (params : PostProcess
     (hns : ¬ ShouldReverseByServiceTime I params seq)
     (hv : ShouldReverseByVolume I params seq) :
     postProcessReversal I params seq = reverseCustomerStops seq := by
-  unfold postProcessReversal
+  rw [postProcessReversal_eq I]
   split_ifs
   rfl
 
@@ -590,7 +659,7 @@ lemma postProcessReversal_of_neither (I : DeliveryInstance) (params : PostProces
     (hns : ¬ ShouldReverseByServiceTime I params seq)
     (hnv : ¬ ShouldReverseByVolume I params seq) :
     postProcessReversal I params seq = seq := by
-  unfold postProcessReversal
+  rw [postProcessReversal_eq I]
   split_ifs
   rfl
 
@@ -599,7 +668,7 @@ lemma postProcessReversal_perm (I : DeliveryInstance) (params : PostProcessParam
     (seq : List (Fin (I.numStops + 1))) :
     (postProcessReversal I params seq).Perm seq := by
   classical
-  unfold postProcessReversal
+  rw [postProcessReversal_eq I]
   split_ifs
   · exact reverseCustomerStops_perm seq
   · exact reverseCustomerStops_perm seq
@@ -610,7 +679,7 @@ lemma postProcessReversal_head?_zero (I : DeliveryInstance) (params : PostProces
     {seq : List (Fin (I.numStops + 1))} (hhead : seq.head? = some 0) :
     (postProcessReversal I params seq).head? = some 0 := by
   classical
-  unfold postProcessReversal
+  rw [postProcessReversal_eq I]
   split_ifs
   · exact reverseCustomerStops_head?_zero hhead
   · exact reverseCustomerStops_head?_zero hhead
@@ -655,6 +724,7 @@ section ValidityAndFallback
 /-- Sequence validity predicate (`line 263`): the first stop is the depot `0` (`INIT`) and the
 estimated sequence contains the exact same stop IDs (with multiplicity `1`) as the route
 `List.finRange (I.numStops + 1)`. -/
+@[expose]
 def IsValidRouteSequence (I : DeliveryInstance) (seq : List (Fin (I.numStops + 1))) : Prop :=
   seq.head? = some 0 ∧ seq.Perm (List.finRange (I.numStops + 1))
 
@@ -666,7 +736,7 @@ lemma isValidRouteSequence_def (I : DeliveryInstance) (seq : List (Fin (I.numSto
 @[simp, grind =]
 lemma isValidRouteSequence_iff (I : DeliveryInstance) {seq : List (Fin (I.numStops + 1))} :
     IsValidRouteSequence I seq ↔ seq.head? = some 0 ∧ seq.Perm (List.finRange (I.numStops + 1)) :=
-  Iff.rfl
+  Iff.of_eq (isValidRouteSequence_def I seq)
 
 instance instDecidableIsValidRouteSequence (I : DeliveryInstance)
     (seq : List (Fin (I.numStops + 1))) :
@@ -688,6 +758,7 @@ lemma isValidRouteSequence_postProcessReversal (I : DeliveryInstance) (params : 
 
 /-- Total computable lexicographic `Ordering` on `ZoneId`, comparing `major.area`, `major.index`,
 `inner.num`, and `inner.letter`. -/
+@[expose]
 def zoneIdCmp (z₁ z₂ : ZoneId) : Ordering :=
   (compare z₁.major.area z₂.major.area).then
     ((compare z₁.major.index z₂.major.index).then
@@ -695,6 +766,7 @@ def zoneIdCmp (z₁ z₂ : ZoneId) : Ordering :=
         (compare z₁.inner.letter z₂.inner.letter)))
 
 /-- Computable total preorder relation on `ZoneId` induced by `zoneIdCmp`. -/
+@[expose]
 def zoneIdLe (z₁ z₂ : ZoneId) : Bool :=
   (zoneIdCmp z₁ z₂).isLE
 
@@ -802,6 +874,7 @@ lemma zoneIdLe_antisymm {z₁ z₂ : ZoneId} (h₁₂ : zoneIdLe z₁ z₂ = tru
 
 /-- Fallback sequence obtained by sorting all customer stops `List.finRange I.numStops` by their
 `ZoneId` (with depot `0` placed first, `line 263`). -/
+@[expose]
 def zoneSortedFallbackSequence (I : DeliveryInstance) : List (Fin (I.numStops + 1)) :=
   let sortedStops := (List.finRange I.numStops).mergeSort fun s₁ s₂ ↦
     zoneIdLe (I.zoneId (I.stopZone s₁)) (I.zoneId (I.stopZone s₂))
@@ -873,6 +946,7 @@ theorem zoneSortedFallbackSequence_contiguous (I : DeliveryInstance) :
 /-- Full Section 3.3 post-processing (`lines 249–263`): applies the two-stage reversal rule
 (`postProcessReversal`), checks route validity (`IsValidRouteSequence`), and falls back to
 `zoneSortedFallbackSequence` whenever either validity criterion fails. -/
+@[expose]
 noncomputable def applyPostProcessing (I : DeliveryInstance) (params : PostProcessParams)
     (seq : List (Fin (I.numStops + 1))) : List (Fin (I.numStops + 1)) :=
   let seq' := postProcessReversal I params seq
@@ -905,9 +979,11 @@ theorem applyPostProcessing_eq_fallback_of_not_isValid (I : DeliveryInstance)
     (params : PostProcessParams) {seq : List (Fin (I.numStops + 1))}
     (hnot : ¬ IsValidRouteSequence I (postProcessReversal I params seq)) :
     applyPostProcessing I params seq = zoneSortedFallbackSequence I := by
-  dsimp only [applyPostProcessing]
-  split_ifs
-  rfl
+  rw [show applyPostProcessing I params seq =
+      if IsValidRouteSequence I (postProcessReversal I params seq) then
+        postProcessReversal I params seq
+      else zoneSortedFallbackSequence I from rfl]
+  exact ite_eq_right_iff.mpr fun h ↦ absurd h hnot
 
 /-- **End-to-End Hierarchical TSP Prediction Pipeline**: solves the customized zone-level Tour-TSP
 (`optimalZoneSequence`), solves intra-zone Path-TSPs via Algorithm 1 (`completeStopSequence`), and
@@ -965,8 +1041,8 @@ private lemma plannedServiceTime_sample_eq (s : Fin sampleDeliveryInstance.numSt
   rfl
 
 private lemma stopVolume_sample_eq (s : Fin sampleDeliveryInstance.numStops) :
-    sampleDeliveryInstance.stopVolume s = (10 + (s.1 : ℝ)) * 8 * 6 :=
-  rfl
+    sampleDeliveryInstance.stopVolume s = (10 + (s.1 : ℝ)) * 8 * 6 := by
+  simp [DeliveryInstance.stopVolume, sampleDeliveryInstance_packageDims_eq]
 
 private lemma not_shouldReverse_sample_rev_init :
     let badSeq : List (Fin (sampleDeliveryInstance.numStops + 1)) :=
@@ -1099,7 +1175,7 @@ theorem volume_reversal_witness :
       stopTravelTime := Matrix.of fun i j ↦ (Int.natAbs ((i : ℤ) - (j : ℤ)) : ℝ)
       stopCoord := fun _ ↦ 0
       plannedServiceTime := fun _ ↦ 30
-      packageDims := fun s ↦ if s = 0 then (2, 5, 1) else (4, 5, 2)
+      packageDims := fun s ↦ if s = 0 then [(2, 5, 1)] else [(4, 5, 2)]
     }
     let seq : List (Fin (I.numStops + 1)) := [0, 1, 2]
     ¬ ShouldReverseByServiceTime I paperDefaultPostParams seq ∧
@@ -1131,6 +1207,56 @@ theorem volume_reversal_witness :
     ⟨rfl, by decide⟩
   have hrev_eq : reverseCustomerStops seq = [0, 2, 1] := by decide
   refine ⟨hnot_svc, hvol, ?_⟩
+  rw [applyPostProcessing_eq_postProcessReversal_of_isValid _ _ hval_seq,
+    postProcessReversal_of_volume _ _ hnot_svc hvol, hrev_eq]
+
+/-- Multi-package Eq. (5) witness: stop `0` has two small packages (`2×2×1 + 3×2×1 = 10`) and
+stop `1` has two larger packages (`4×5×1 + 2×5×2 = 40`), so `v^- / v^+ = 4 ≥ 3` triggers Eq. (5)
+while equal service times avoid Eq. (4). -/
+theorem multiPackage_volume_reversal_witness :
+    let I : DeliveryInstance := {
+      numZones := 1
+      numStops := 2
+      zoneId := fun _ ↦ zoneA2Dot2A
+      stopZone := fun _ ↦ 0
+      stopTravelTime := Matrix.of fun i j ↦ (Int.natAbs ((i : ℤ) - (j : ℤ)) : ℝ)
+      stopCoord := fun _ ↦ 0
+      plannedServiceTime := fun _ ↦ 30
+      packageDims := fun s ↦
+        if s = 0 then [(2, 2, 1), (3, 2, 1)] else [(4, 5, 1), (2, 5, 2)]
+    }
+    let seq : List (Fin (I.numStops + 1)) := [0, 1, 2]
+    I.stopVolume 0 = 10 ∧
+      I.stopVolume 1 = 40 ∧
+      ¬ ShouldReverseByServiceTime I paperDefaultPostParams seq ∧
+      ShouldReverseByVolume I paperDefaultPostParams seq ∧
+      applyPostProcessing I paperDefaultPostParams seq = [0, 2, 1] := by
+  intro I seq
+  have hcust : customerStops I seq = [0, 1] := by decide
+  have hfirst : firstSlice paperDefaultPostParams.p ([0, 1] : List (Fin I.numStops)) = [0] := by
+    decide
+  have hlast : lastSlice paperDefaultPostParams.p ([0, 1] : List (Fin I.numStops)) = [1] := by
+    decide
+  have hnot_svc : ¬ ShouldReverseByServiceTime I paperDefaultPostParams seq := by
+    rw [shouldReverseByServiceTime_iff_mul, hcust, avgPlannedServiceTimeFirst,
+      avgPlannedServiceTimeLast, hfirst, hlast]
+    dsimp [I, paperDefaultPostParams]
+    norm_num
+  have hvol0 : I.stopVolume 0 = 10 := by
+    dsimp [I, DeliveryInstance.stopVolume]
+    norm_num
+  have hvol1 : I.stopVolume 1 = 40 := by
+    dsimp [I, DeliveryInstance.stopVolume]
+    norm_num
+  have hvol : ShouldReverseByVolume I paperDefaultPostParams seq := by
+    rw [shouldReverseByVolume_iff_mul, hcust, totalPackageVolFirst, totalPackageVolLast,
+      hfirst, hlast]
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, hvol0, hvol1]
+    norm_num [paperDefaultPostParams]
+  have hval_seq : IsValidRouteSequence I seq :=
+    ⟨rfl, by decide⟩
+  have hrev_eq : reverseCustomerStops seq = [0, 2, 1] := by decide
+  refine ⟨hvol0, hvol1, hnot_svc, hvol, ?_⟩
   rw [applyPostProcessing_eq_postProcessReversal_of_isValid _ _ hval_seq,
     postProcessReversal_of_volume _ _ hnot_svc hvol, hrev_eq]
 

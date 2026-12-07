@@ -31,8 +31,8 @@ built strictly on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers inside
 `namespace Papers.arxiv_2311_16332`:
 
 1. **Optimal control, product densities, SDRE, and TT surrogates (Sect. 2)**:
-   `productDensity`, `finiteHorizonCost`, `semilinearRhs`, `sdreFeedback`, `IsSdreSolution`,
-   `ttInterpOpCount`, `ttCrossSample`.
+   `productDensity`, `finiteHorizonCost`, `infiniteHorizonCost`, `semilinearRhs`, `sdreFeedback`,
+   `IsSdreSolution`, `ttInterpOpCount`, `ttCrossSample`.
 2. **Statistical POD, quadratic-bilinear reduction, and greedy initialization (Sect. 3)**:
    `snapshotMatrix`, `spodEnergyRatio`, `spodResidualRatio`, `reducedRhs`, `fullClosedLoopRhs`,
    `kronSelf`, `QuadBilinearSystem`, `QuadBilinearSystem.eval`, `QuadBilinearSystem.reduce`,
@@ -89,6 +89,23 @@ theorem finiteHorizonCost_eq_integral {d m : ℕ} (L : (Fin d → ℝ) → (Fin 
     (T : ℝ) (y : ℝ → Fin d → ℝ) (u : ℝ → Fin m → ℝ) :
     finiteHorizonCost L T y u = ∫ t in (0 : ℝ)..T, L (y t) (u t) := by
   simp [finiteHorizonCost, Dynamics.bolzaCost_apply]
+
+/-- Infinite-horizon optimal control cost `J_∞(u; x, μ) = ∫ t in Set.Ici 0, L (y t) (u t)`
+(Sect. 2.2, L253–254). -/
+noncomputable def infiniteHorizonCost {d m : ℕ} (L : (Fin d → ℝ) → (Fin m → ℝ) → ℝ)
+    (y : ℝ → Fin d → ℝ) (u : ℝ → Fin m → ℝ) : ℝ :=
+  ∫ t in Set.Ici (0 : ℝ), L (y t) (u t)
+
+/-- Definitional expansion of `infiniteHorizonCost`. -/
+theorem infiniteHorizonCost_def {d m : ℕ} (L : (Fin d → ℝ) → (Fin m → ℝ) → ℝ)
+    (y : ℝ → Fin d → ℝ) (u : ℝ → Fin m → ℝ) :
+    infiniteHorizonCost L y u = ∫ t in Set.Ici (0 : ℝ), L (y t) (u t) := by rfl
+
+/-- Integral representation of `infiniteHorizonCost`. -/
+@[simp, grind =]
+theorem infiniteHorizonCost_eq_integral {d m : ℕ} (L : (Fin d → ℝ) → (Fin m → ℝ) → ℝ)
+    (y : ℝ → Fin d → ℝ) (u : ℝ → Fin m → ℝ) :
+    infiniteHorizonCost L y u = ∫ t in Set.Ici (0 : ℝ), L (y t) (u t) := by rfl
 
 /-- Semilinear state-dependent ODE right-hand side `A(y) y + B(y) u`. -/
 def semilinearRhs {d m : ℕ} (A : (Fin d → ℝ) → Matrix (Fin d) (Fin d) ℝ)
@@ -509,7 +526,7 @@ theorem burgersHomogBdry_def :
 theorem mem_burgersHomogBdry_iff {ξ : ℝ × ℝ} :
     ξ ∈ burgersHomogBdry ↔ ξ ∈ frontier burgersDomain ∧ ξ ∉ burgersControlBdry := Iff.rfl
 
-/-- Random Fourier initial condition `ỹ_0(ξ; μ)` from eq. (21) (`ic_stat`). -/
+/-- Random Fourier initial condition `ỹ_0(ξ; μ)` from eq. (34) (`ic_stat`). -/
 noncomputable def burgersInitCond (M1 M2 : ℕ) (γ : ℝ) (y0 : (ℝ × ℝ) → ℝ)
     (μ : Fin (M1 * M2) → ℝ) (ξ : ℝ × ℝ) : ℝ :=
   y0 ξ + ∑ i : Fin M1, ∑ j : Fin M2,
@@ -730,9 +747,9 @@ structure TaylorHoodNSData (d_v d_p M : ℕ) where
   /-- Divergence matrix second component `D_2 ∈ ℝ^{d_p × d_v}`. -/
   D₂ : Matrix (Fin d_p) (Fin d_v) ℝ
   /-- Stokes lifting basis columns `Ỹ = [Ỹ_0 ... Ỹ_M] ∈ ℝ^{d_v × (M+1)}`. -/
-  Y_tilde : Matrix (Fin d_v) (Fin (M + 1)) ℝ
+  YTilde : Matrix (Fin d_v) (Fin (M + 1)) ℝ
   /-- Control lifting basis columns `U = [U_1 U_2] ∈ ℝ^{d_v × 2}`. -/
-  U_ctrl : Matrix (Fin d_v) (Fin 2) ℝ
+  UCtrl : Matrix (Fin d_v) (Fin 2) ℝ
   /-- Control penalty weight `δ > 0`. -/
   δ : ℝ
 
@@ -744,210 +761,210 @@ variable {d_v d_p l M : ℕ} (data : TaylorHoodNSData d_v d_p M)
 def D : Matrix (Fin d_p) (Fin d_v) ℝ := data.D₁ + data.D₂
 
 /-- Symmetric discrete vorticity matrix `D_vort = (D_2 - D_1)ᵀ (D_2 - D_1)` (L1079). -/
-def D_vort : Matrix (Fin d_v) (Fin d_v) ℝ := (data.D₂ - data.D₁)ᵀ * (data.D₂ - data.D₁)
+def DVort : Matrix (Fin d_v) (Fin d_v) ℝ := (data.D₂ - data.D₁)ᵀ * (data.D₂ - data.D₁)
 
 /-- Parameterized lifting advection-reaction matrix `C(μ̃)` (L1064). -/
-def C_mu (μ_tilde : Fin (M + 1) → ℝ) : Matrix (Fin d_v) (Fin d_v) ℝ :=
-  ∑ j : Fin (M + 1), μ_tilde j • (data.F (data.Y_tildeᵀ j) + data.Fstar (data.Y_tildeᵀ j))
+def CMu (μ_tilde : Fin (M + 1) → ℝ) : Matrix (Fin d_v) (Fin d_v) ℝ :=
+  ∑ j : Fin (M + 1), μ_tilde j • (data.F (data.YTildeᵀ j) + data.Fstar (data.YTildeᵀ j))
 
 /-- Bilinear state-control coupling vector `F_{yu}(y ⊗ u)` (L1065). -/
-def F_yu_apply (y : Fin d_v → ℝ) (u : Fin 2 → ℝ) : Fin d_v → ℝ :=
-  ∑ k : Fin 2, u k • ((data.F (data.U_ctrlᵀ k) + data.Fstar (data.U_ctrlᵀ k)) *ᵥ y)
+def FYuApply (y : Fin d_v → ℝ) (u : Fin 2 → ℝ) : Fin d_v → ℝ :=
+  ∑ k : Fin 2, u k • ((data.F (data.UCtrlᵀ k) + data.Fstar (data.UCtrlᵀ k)) *ᵥ y)
 
 /-- Parameterized control input matrix `B(μ̃)` with columns `(A U_k + ∑_j μ̃_j (F(Ỹ_j) U_k +
 F(U_k) Ỹ_j))` (L1066). -/
-def B_mu (μ_tilde : Fin (M + 1) → ℝ) : Matrix (Fin d_v) (Fin 2) ℝ :=
-  data.A * data.U_ctrl + Matrix.of fun i k ↦
+def BMu (μ_tilde : Fin (M + 1) → ℝ) : Matrix (Fin d_v) (Fin 2) ℝ :=
+  data.A * data.UCtrl + Matrix.of fun i k ↦
     ∑ j : Fin (M + 1), μ_tilde j *
-      ((data.F (data.Y_tildeᵀ j) *ᵥ data.U_ctrlᵀ k +
-        data.F (data.U_ctrlᵀ k) *ᵥ data.Y_tildeᵀ j) i)
+      ((data.F (data.YTildeᵀ j) *ᵥ data.UCtrlᵀ k +
+        data.F (data.UCtrlᵀ k) *ᵥ data.YTildeᵀ j) i)
 
 /-- Quadratic control term `F_{uu}(u ⊗ u)` (L1067). -/
-def F_uu_apply (u : Fin 2 → ℝ) : Fin d_v → ℝ :=
-  ∑ j : Fin 2, ∑ k : Fin 2, (u j * u k) • (data.F (data.U_ctrlᵀ j) *ᵥ data.U_ctrlᵀ k)
+def FUuApply (u : Fin 2 → ℝ) : Fin d_v → ℝ :=
+  ∑ j : Fin 2, ∑ k : Fin 2, (u j * u k) • (data.F (data.UCtrlᵀ j) *ᵥ data.UCtrlᵀ k)
 
 /-- Parameterized lifting forcing `f(μ̃) = -A Ỹ μ̃ - ∑_j μ̃_j F(Ỹ_j) Ỹ μ̃` (L1068). -/
-def f_mu (μ_tilde : Fin (M + 1) → ℝ) : Fin d_v → ℝ :=
-  -(data.A *ᵥ (data.Y_tilde *ᵥ μ_tilde)) -
-    ∑ j : Fin (M + 1), μ_tilde j • (data.F (data.Y_tildeᵀ j) *ᵥ (data.Y_tilde *ᵥ μ_tilde))
+def fMu (μ_tilde : Fin (M + 1) → ℝ) : Fin d_v → ℝ :=
+  -(data.A *ᵥ (data.YTilde *ᵥ μ_tilde)) -
+    ∑ j : Fin (M + 1), μ_tilde j • (data.F (data.YTildeᵀ j) *ᵥ (data.YTilde *ᵥ μ_tilde))
 
 /-- Full lifting forcing `f_0(μ̃, u) = -A ỹ(μ̃, u) - F(ỹ(μ̃, u)) ỹ(μ̃, u)` (L1049). -/
-def f0_lift (μ_tilde : Fin (M + 1) → ℝ) (u : Fin 2 → ℝ) : Fin d_v → ℝ :=
-  let y_tilde := stokesLift data.Y_tilde data.U_ctrl μ_tilde u;
+def f0Lift (μ_tilde : Fin (M + 1) → ℝ) (u : Fin 2 → ℝ) : Fin d_v → ℝ :=
+  let y_tilde := stokesLift data.YTilde data.UCtrl μ_tilde u;
   -(data.A *ᵥ y_tilde) - data.F y_tilde *ᵥ y_tilde
 
 /-- Reduced mass matrix `E^ℓ = (U^ℓ)ᵀ E U^ℓ` (L1107). -/
-def E_red (U_l : Matrix (Fin d_v) (Fin l) ℝ) : Matrix (Fin l) (Fin l) ℝ :=
+def ERed (U_l : Matrix (Fin d_v) (Fin l) ℝ) : Matrix (Fin l) (Fin l) ℝ :=
   U_lᵀ * data.E * U_l
 
 /-- Reduced stiffness matrix `A^ℓ = (U^ℓ)ᵀ A U^ℓ` (L1108). -/
-def A_red (U_l : Matrix (Fin d_v) (Fin l) ℝ) : Matrix (Fin l) (Fin l) ℝ :=
+def ARed (U_l : Matrix (Fin d_v) (Fin l) ℝ) : Matrix (Fin l) (Fin l) ℝ :=
   U_lᵀ * data.A * U_l
 
 /-- Reduced parameterized convection matrix `C^ℓ(μ̃)` (L1109). -/
-def C_red (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ) :
+def CRed (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ) :
     Matrix (Fin l) (Fin l) ℝ :=
-  U_lᵀ * data.C_mu μ_tilde * U_l
+  U_lᵀ * data.CMu μ_tilde * U_l
 
 /-- Reduced bilinear coupling `F_{yu}^ℓ(y^ℓ ⊗ u)` (L1110). -/
-def F_yu_red_apply (U_l : Matrix (Fin d_v) (Fin l) ℝ) (y_l : Fin l → ℝ) (u : Fin 2 → ℝ) :
+def FYuRedApply (U_l : Matrix (Fin d_v) (Fin l) ℝ) (y_l : Fin l → ℝ) (u : Fin 2 → ℝ) :
     Fin l → ℝ :=
-  ∑ k : Fin 2, u k • ((U_lᵀ * (data.F (data.U_ctrlᵀ k) + data.Fstar (data.U_ctrlᵀ k)) * U_l) *ᵥ
+  ∑ k : Fin 2, u k • ((U_lᵀ * (data.F (data.UCtrlᵀ k) + data.Fstar (data.UCtrlᵀ k)) * U_l) *ᵥ
     y_l)
 
 /-- Reduced convective matrix `F^ℓ(y^ℓ) = ∑ k, y^ℓ_k (U^ℓ)ᵀ F(U^ℓ_k) U^ℓ` (L1111). -/
-def F_red (U_l : Matrix (Fin d_v) (Fin l) ℝ) (y_l : Fin l → ℝ) : Matrix (Fin l) (Fin l) ℝ :=
+def FRed (U_l : Matrix (Fin d_v) (Fin l) ℝ) (y_l : Fin l → ℝ) : Matrix (Fin l) (Fin l) ℝ :=
   ∑ k : Fin l, y_l k • (U_lᵀ * data.F (U_lᵀ k) * U_l)
 
 /-- Reduced control input matrix `B^ℓ(μ̃) = (U^ℓ)ᵀ B(μ̃)` (L1112). -/
-def B_red (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ) :
+def BRed (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ) :
     Matrix (Fin l) (Fin 2) ℝ :=
-  U_lᵀ * data.B_mu μ_tilde
+  U_lᵀ * data.BMu μ_tilde
 
 /-- Reduced quadratic control term `F_{uu}^ℓ(u ⊗ u)` (L1113). -/
-def F_uu_red_apply (U_l : Matrix (Fin d_v) (Fin l) ℝ) (u : Fin 2 → ℝ) : Fin l → ℝ :=
-  U_lᵀ *ᵥ data.F_uu_apply u
+def FUuRedApply (U_l : Matrix (Fin d_v) (Fin l) ℝ) (u : Fin 2 → ℝ) : Fin l → ℝ :=
+  U_lᵀ *ᵥ data.FUuApply u
 
 /-- Reduced forcing `f^ℓ(μ̃) = (U^ℓ)ᵀ f(μ̃)` (L1114). -/
-def f_red (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ) : Fin l → ℝ :=
-  U_lᵀ *ᵥ data.f_mu μ_tilde
+def fRed (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ) : Fin l → ℝ :=
+  U_lᵀ *ᵥ data.fMu μ_tilde
 
 /-- Full vorticity + control stage cost `yᵀ D_vort y + δ |u|^2` (eq. `disc_cost_NS`). -/
 def fullStageCost (y : Fin d_v → ℝ) (u : Fin 2 → ℝ) : ℝ :=
-  y ⬝ᵥ (data.D_vort *ᵥ y) + data.δ * (u ⬝ᵥ u)
+  y ⬝ᵥ (data.DVort *ᵥ y) + data.δ * (u ⬝ᵥ u)
 
 /-- Reduced vorticity matrix `D^ℓ_{vort} = (U^ℓ)ᵀ D_{vort} U^ℓ` (L1123). -/
-def D_vort_red (U_l : Matrix (Fin d_v) (Fin l) ℝ) : Matrix (Fin l) (Fin l) ℝ :=
-  U_lᵀ * data.D_vort * U_l
+def DVortRed (U_l : Matrix (Fin d_v) (Fin l) ℝ) : Matrix (Fin l) (Fin l) ℝ :=
+  U_lᵀ * data.DVort * U_l
 
 /-- Effective control weight matrix `R = δ I_2 + Uᵀ D_{vort} U` (L1124). -/
-def R_eff : Matrix (Fin 2) (Fin 2) ℝ :=
-  data.δ • (1 : Matrix (Fin 2) (Fin 2) ℝ) + data.U_ctrlᵀ * data.D_vort * data.U_ctrl
+def REff : Matrix (Fin 2) (Fin 2) ℝ :=
+  data.δ • (1 : Matrix (Fin 2) (Fin 2) ℝ) + data.UCtrlᵀ * data.DVort * data.UCtrl
 
 /-- Reduced inflow-state cross matrix `Y^ℓ_{vort} = Ỹᵀ D_{vort} U^ℓ` (L1125). -/
-def Y_vort_red (U_l : Matrix (Fin d_v) (Fin l) ℝ) : Matrix (Fin (M + 1)) (Fin l) ℝ :=
-  data.Y_tildeᵀ * data.D_vort * U_l
+def YVortRed (U_l : Matrix (Fin d_v) (Fin l) ℝ) : Matrix (Fin (M + 1)) (Fin l) ℝ :=
+  data.YTildeᵀ * data.DVort * U_l
 
 /-- Reduced control-state cross matrix `U^ℓ_{vort} = Uᵀ D_{vort} U^ℓ` (L1126). -/
-def U_vort_red (U_l : Matrix (Fin d_v) (Fin l) ℝ) : Matrix (Fin 2) (Fin l) ℝ :=
-  data.U_ctrlᵀ * data.D_vort * U_l
+def UVortRed (U_l : Matrix (Fin d_v) (Fin l) ℝ) : Matrix (Fin 2) (Fin l) ℝ :=
+  data.UCtrlᵀ * data.DVort * U_l
 
 /-- Shifted reduced stage cost appearing in eq. `red_cost_NS` (L1119), omitting the
 `u`-dependent `2 μ̃ᵀ Ỹᵀ D_vort U u` and `μ̃ᵀ Ỹᵀ D_vort Ỹ μ̃` terms. -/
 def reducedShiftedStageCost (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ)
     (y_l : Fin l → ℝ) (u : Fin 2 → ℝ) : ℝ :=
-  y_l ⬝ᵥ (data.D_vort_red U_l *ᵥ y_l) + u ⬝ᵥ (data.R_eff *ᵥ u) +
-    2 * (μ_tilde ⬝ᵥ (data.Y_vort_red U_l *ᵥ y_l)) +
-    2 * (u ⬝ᵥ (data.U_vort_red U_l *ᵥ y_l))
+  y_l ⬝ᵥ (data.DVortRed U_l *ᵥ y_l) + u ⬝ᵥ (data.REff *ᵥ u) +
+    2 * (μ_tilde ⬝ᵥ (data.YVortRed U_l *ᵥ y_l)) +
+    2 * (u ⬝ᵥ (data.UVortRed U_l *ᵥ y_l))
 
 /-- SDRE reduced state matrix `𝒜^ℓ(y^ℓ) = -(E^ℓ)⁻¹ (A^ℓ + C^ℓ(μ̃) + F^ℓ(y^ℓ))` (L1199). -/
-noncomputable def sdreA_red (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ)
+noncomputable def sdreARed (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ)
     (y_l : Fin l → ℝ) : Matrix (Fin l) (Fin l) ℝ :=
-  -(data.E_red U_l)⁻¹ * (data.A_red U_l + data.C_red U_l μ_tilde + data.F_red U_l y_l)
+  -(data.ERed U_l)⁻¹ * (data.ARed U_l + data.CRed U_l μ_tilde + data.FRed U_l y_l)
 
 /-- SDRE reduced input matrix `ℬ^ℓ(y^ℓ)` acting on `u` (L1202). -/
-noncomputable def sdreB_red (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ)
+noncomputable def sdreBRed (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ)
     (y_l : Fin l → ℝ) : Matrix (Fin l) (Fin 2) ℝ :=
-  -(data.E_red U_l)⁻¹ * (Matrix.of (fun i k ↦
-    ((U_lᵀ * (data.F (data.U_ctrlᵀ k) + data.Fstar (data.U_ctrlᵀ k)) * U_l) *ᵥ y_l) i) +
-    data.B_red U_l μ_tilde)
+  -(data.ERed U_l)⁻¹ * (Matrix.of (fun i k ↦
+    ((U_lᵀ * (data.F (data.UCtrlᵀ k) + data.Fstar (data.UCtrlᵀ k)) * U_l) *ᵥ y_l) i) +
+    data.BRed U_l μ_tilde)
 
 /-- Definitional expansion of `TaylorHoodNSData.D`. -/
 theorem D_def : data.D = data.D₁ + data.D₂ := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.D_vort`. -/
-theorem D_vort_def : data.D_vort = (data.D₂ - data.D₁)ᵀ * (data.D₂ - data.D₁) := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.C_mu`. -/
+/-- Definitional expansion of `TaylorHoodNSData.DVort`. -/
+theorem D_vort_def : data.DVort = (data.D₂ - data.D₁)ᵀ * (data.D₂ - data.D₁) := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.CMu`. -/
 theorem C_mu_def (μ_tilde : Fin (M + 1) → ℝ) :
-    data.C_mu μ_tilde =
-      ∑ j : Fin (M + 1), μ_tilde j • (data.F (data.Y_tildeᵀ j) + data.Fstar (data.Y_tildeᵀ j)) := by
+    data.CMu μ_tilde =
+      ∑ j : Fin (M + 1), μ_tilde j • (data.F (data.YTildeᵀ j) + data.Fstar (data.YTildeᵀ j)) := by
   rfl
-/-- Definitional expansion of `TaylorHoodNSData.F_yu_apply`. -/
+/-- Definitional expansion of `TaylorHoodNSData.FYuApply`. -/
 theorem F_yu_apply_def (y : Fin d_v → ℝ) (u : Fin 2 → ℝ) :
-    data.F_yu_apply y u =
-      ∑ k : Fin 2, u k • ((data.F (data.U_ctrlᵀ k) + data.Fstar (data.U_ctrlᵀ k)) *ᵥ y) := by
+    data.FYuApply y u =
+      ∑ k : Fin 2, u k • ((data.F (data.UCtrlᵀ k) + data.Fstar (data.UCtrlᵀ k)) *ᵥ y) := by
   rfl
-/-- Definitional expansion of `TaylorHoodNSData.B_mu`. -/
+/-- Definitional expansion of `TaylorHoodNSData.BMu`. -/
 theorem B_mu_def (μ_tilde : Fin (M + 1) → ℝ) :
-    data.B_mu μ_tilde = data.A * data.U_ctrl + Matrix.of fun i k ↦
+    data.BMu μ_tilde = data.A * data.UCtrl + Matrix.of fun i k ↦
       ∑ j : Fin (M + 1), μ_tilde j *
-        ((data.F (data.Y_tildeᵀ j) *ᵥ data.U_ctrlᵀ k +
-          data.F (data.U_ctrlᵀ k) *ᵥ data.Y_tildeᵀ j) i) := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.F_uu_apply`. -/
+        ((data.F (data.YTildeᵀ j) *ᵥ data.UCtrlᵀ k +
+          data.F (data.UCtrlᵀ k) *ᵥ data.YTildeᵀ j) i) := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.FUuApply`. -/
 theorem F_uu_apply_def (u : Fin 2 → ℝ) :
-    data.F_uu_apply u =
-      ∑ j : Fin 2, ∑ k : Fin 2, (u j * u k) • (data.F (data.U_ctrlᵀ j) *ᵥ data.U_ctrlᵀ k) := by
+    data.FUuApply u =
+      ∑ j : Fin 2, ∑ k : Fin 2, (u j * u k) • (data.F (data.UCtrlᵀ j) *ᵥ data.UCtrlᵀ k) := by
   rfl
-/-- Definitional expansion of `TaylorHoodNSData.f_mu`. -/
+/-- Definitional expansion of `TaylorHoodNSData.fMu`. -/
 theorem f_mu_def (μ_tilde : Fin (M + 1) → ℝ) :
-    data.f_mu μ_tilde = -(data.A *ᵥ (data.Y_tilde *ᵥ μ_tilde)) -
+    data.fMu μ_tilde = -(data.A *ᵥ (data.YTilde *ᵥ μ_tilde)) -
       ∑ j : Fin (M + 1), μ_tilde j •
-        (data.F (data.Y_tildeᵀ j) *ᵥ (data.Y_tilde *ᵥ μ_tilde)) := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.f0_lift`. -/
+        (data.F (data.YTildeᵀ j) *ᵥ (data.YTilde *ᵥ μ_tilde)) := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.f0Lift`. -/
 theorem f0_lift_def (μ_tilde : Fin (M + 1) → ℝ) (u : Fin 2 → ℝ) :
-    data.f0_lift μ_tilde u =
-      let y_tilde := stokesLift data.Y_tilde data.U_ctrl μ_tilde u;
+    data.f0Lift μ_tilde u =
+      let y_tilde := stokesLift data.YTilde data.UCtrl μ_tilde u;
       -(data.A *ᵥ y_tilde) - data.F y_tilde *ᵥ y_tilde := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.E_red`. -/
+/-- Definitional expansion of `TaylorHoodNSData.ERed`. -/
 theorem E_red_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) :
-    data.E_red U_l = U_lᵀ * data.E * U_l := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.A_red`. -/
+    data.ERed U_l = U_lᵀ * data.E * U_l := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.ARed`. -/
 theorem A_red_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) :
-    data.A_red U_l = U_lᵀ * data.A * U_l := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.C_red`. -/
+    data.ARed U_l = U_lᵀ * data.A * U_l := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.CRed`. -/
 theorem C_red_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ) :
-    data.C_red U_l μ_tilde = U_lᵀ * data.C_mu μ_tilde * U_l := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.F_yu_red_apply`. -/
+    data.CRed U_l μ_tilde = U_lᵀ * data.CMu μ_tilde * U_l := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.FYuRedApply`. -/
 theorem F_yu_red_apply_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) (y_l : Fin l → ℝ) (u : Fin 2 → ℝ) :
-    data.F_yu_red_apply U_l y_l u =
-      ∑ k : Fin 2, u k • ((U_lᵀ * (data.F (data.U_ctrlᵀ k) + data.Fstar (data.U_ctrlᵀ k)) * U_l)
+    data.FYuRedApply U_l y_l u =
+      ∑ k : Fin 2, u k • ((U_lᵀ * (data.F (data.UCtrlᵀ k) + data.Fstar (data.UCtrlᵀ k)) * U_l)
         *ᵥ y_l) := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.F_red`. -/
+/-- Definitional expansion of `TaylorHoodNSData.FRed`. -/
 theorem F_red_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) (y_l : Fin l → ℝ) :
-    data.F_red U_l y_l = ∑ k : Fin l, y_l k • (U_lᵀ * data.F (U_lᵀ k) * U_l) := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.B_red`. -/
+    data.FRed U_l y_l = ∑ k : Fin l, y_l k • (U_lᵀ * data.F (U_lᵀ k) * U_l) := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.BRed`. -/
 theorem B_red_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ) :
-    data.B_red U_l μ_tilde = U_lᵀ * data.B_mu μ_tilde := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.F_uu_red_apply`. -/
+    data.BRed U_l μ_tilde = U_lᵀ * data.BMu μ_tilde := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.FUuRedApply`. -/
 theorem F_uu_red_apply_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) (u : Fin 2 → ℝ) :
-    data.F_uu_red_apply U_l u = U_lᵀ *ᵥ data.F_uu_apply u := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.f_red`. -/
+    data.FUuRedApply U_l u = U_lᵀ *ᵥ data.FUuApply u := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.fRed`. -/
 theorem f_red_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ) :
-    data.f_red U_l μ_tilde = U_lᵀ *ᵥ data.f_mu μ_tilde := by rfl
+    data.fRed U_l μ_tilde = U_lᵀ *ᵥ data.fMu μ_tilde := by rfl
 /-- Definitional expansion of `TaylorHoodNSData.fullStageCost`. -/
 theorem fullStageCost_def (y : Fin d_v → ℝ) (u : Fin 2 → ℝ) :
-    data.fullStageCost y u = y ⬝ᵥ (data.D_vort *ᵥ y) + data.δ * (u ⬝ᵥ u) := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.D_vort_red`. -/
+    data.fullStageCost y u = y ⬝ᵥ (data.DVort *ᵥ y) + data.δ * (u ⬝ᵥ u) := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.DVortRed`. -/
 theorem D_vort_red_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) :
-    data.D_vort_red U_l = U_lᵀ * data.D_vort * U_l := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.R_eff`. -/
+    data.DVortRed U_l = U_lᵀ * data.DVort * U_l := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.REff`. -/
 theorem R_eff_def :
-    data.R_eff = data.δ • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
-      data.U_ctrlᵀ * data.D_vort * data.U_ctrl := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.Y_vort_red`. -/
+    data.REff = data.δ • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
+      data.UCtrlᵀ * data.DVort * data.UCtrl := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.YVortRed`. -/
 theorem Y_vort_red_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) :
-    data.Y_vort_red U_l = data.Y_tildeᵀ * data.D_vort * U_l := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.U_vort_red`. -/
+    data.YVortRed U_l = data.YTildeᵀ * data.DVort * U_l := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.UVortRed`. -/
 theorem U_vort_red_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) :
-    data.U_vort_red U_l = data.U_ctrlᵀ * data.D_vort * U_l := by rfl
+    data.UVortRed U_l = data.UCtrlᵀ * data.DVort * U_l := by rfl
 /-- Definitional expansion of `TaylorHoodNSData.reducedShiftedStageCost`. -/
 theorem reducedShiftedStageCost_def (U_l : Matrix (Fin d_v) (Fin l) ℝ)
     (μ_tilde : Fin (M + 1) → ℝ) (y_l : Fin l → ℝ) (u : Fin 2 → ℝ) :
     data.reducedShiftedStageCost U_l μ_tilde y_l u =
-      y_l ⬝ᵥ (data.D_vort_red U_l *ᵥ y_l) + u ⬝ᵥ (data.R_eff *ᵥ u) +
-      2 * (μ_tilde ⬝ᵥ (data.Y_vort_red U_l *ᵥ y_l)) +
-      2 * (u ⬝ᵥ (data.U_vort_red U_l *ᵥ y_l)) := by rfl
-/-- Definitional expansion of `TaylorHoodNSData.sdreA_red`. -/
+      y_l ⬝ᵥ (data.DVortRed U_l *ᵥ y_l) + u ⬝ᵥ (data.REff *ᵥ u) +
+      2 * (μ_tilde ⬝ᵥ (data.YVortRed U_l *ᵥ y_l)) +
+      2 * (u ⬝ᵥ (data.UVortRed U_l *ᵥ y_l)) := by rfl
+/-- Definitional expansion of `TaylorHoodNSData.sdreARed`. -/
 theorem sdreA_red_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ)
     (y_l : Fin l → ℝ) :
-    data.sdreA_red U_l μ_tilde y_l =
-      -(data.E_red U_l)⁻¹ * (data.A_red U_l + data.C_red U_l μ_tilde + data.F_red U_l y_l) := by
+    data.sdreARed U_l μ_tilde y_l =
+      -(data.ERed U_l)⁻¹ * (data.ARed U_l + data.CRed U_l μ_tilde + data.FRed U_l y_l) := by
   rfl
-/-- Definitional expansion of `TaylorHoodNSData.sdreB_red`. -/
+/-- Definitional expansion of `TaylorHoodNSData.sdreBRed`. -/
 theorem sdreB_red_def (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ)
     (y_l : Fin l → ℝ) :
-    data.sdreB_red U_l μ_tilde y_l = -(data.E_red U_l)⁻¹ * (Matrix.of (fun i k ↦
-      ((U_lᵀ * (data.F (data.U_ctrlᵀ k) + data.Fstar (data.U_ctrlᵀ k)) * U_l) *ᵥ y_l) i) +
-      data.B_red U_l μ_tilde) := by rfl
+    data.sdreBRed U_l μ_tilde y_l = -(data.ERed U_l)⁻¹ * (Matrix.of (fun i k ↦
+      ((U_lᵀ * (data.F (data.UCtrlᵀ k) + data.Fstar (data.UCtrlᵀ k)) * U_l) *ᵥ y_l) i) +
+      data.BRed U_l μ_tilde) := by rfl
 
 end TaylorHoodNSData
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Farhodjon Arzikulov, Utkirbek Khakimov,
-   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v1,
+   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v4,
    https://arxiv.org/abs/2310.11519. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Low-Dimensional Semisimple Levi Factors and Peirce Basis Characterizations
 
 Structure and Peirce basis characterizations of almost inner Rickart associative algebras
-`A = S ⊕ N` from `arXiv:2310.11519v1` whose semisimple Levi subalgebra `S` is one-dimensional or
+`A = S ⊕ N` from `arXiv:2310.11519v4` whose semisimple Levi subalgebra `S` is one-dimensional or
 two-dimensional and whose nilpotent radical `N` is commutative, proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -49,7 +49,7 @@ two-dimensional and whose nilpotent radical `N` is commutative, proved under sta
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2310.11519v1`): L238–317 (`lemma_1_41*`),
+- `main.tex` (`arXiv:2310.11519v4`): L238–317 (`lemma_1_41*`),
   L319–444 (`IsPeirce14Basis`, `theorem_1_4*`), L606–870 (`IsPeirce2*`, `theorem_2_forward*`),
   L1007–1016 (`remark_1007`).
 - See `README.md#formalization-notes` for Condition (B) in codimension one, incompatibility of

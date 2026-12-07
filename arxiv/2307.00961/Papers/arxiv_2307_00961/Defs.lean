@@ -43,7 +43,7 @@ ring `K`.
   - Definition 2.4 & Eq. (2.5) (lines 188–195): `ThreeHomLeibnizAlgebra`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_00961
 
@@ -57,20 +57,20 @@ variable {K : Type u} {L : Type v} {M : Type w} [CommRing K]
   [AddCommGroup L] [Module K L] [AddCommGroup M] [Module K M]
 
 /-- Convenience evaluation of a binary alternating map on two arguments. -/
-def alt2 (f : L [⋀^Fin 2]→ₗ[K] M) (x y : L) : M := f ![x, y]
+@[expose] def alt2 (f : L [⋀^Fin 2]→ₗ[K] M) (x y : L) : M := f ![x, y]
 
 /-- Convenience evaluation of a ternary alternating map on three arguments. -/
-def alt3 (f : L [⋀^Fin 3]→ₗ[K] M) (x y z : L) : M := f ![x, y, z]
+@[expose] def alt3 (f : L [⋀^Fin 3]→ₗ[K] M) (x y z : L) : M := f ![x, y, z]
 
-lemma alt2_def (f : L [⋀^Fin 2]→ₗ[K] M) (x y : L) : alt2 f x y = f ![x, y] := rfl
+lemma alt2_def (f : L [⋀^Fin 2]→ₗ[K] M) (x y : L) : alt2 f x y = f ![x, y] := by rfl
 
-lemma alt3_def (f : L [⋀^Fin 3]→ₗ[K] M) (x y z : L) : alt3 f x y z = f ![x, y, z] := rfl
-
-@[simp]
-lemma alt2_zero (x y : L) : alt2 (0 : L [⋀^Fin 2]→ₗ[K] M) x y = 0 := rfl
+lemma alt3_def (f : L [⋀^Fin 3]→ₗ[K] M) (x y z : L) : alt3 f x y z = f ![x, y, z] := by rfl
 
 @[simp]
-lemma alt3_zero (x y z : L) : alt3 (0 : L [⋀^Fin 3]→ₗ[K] M) x y z = 0 := rfl
+lemma alt2_zero (x y : L) : alt2 (0 : L [⋀^Fin 2]→ₗ[K] M) x y = 0 := by rfl
+
+@[simp]
+lemma alt3_zero (x y z : L) : alt3 (0 : L [⋀^Fin 3]→ₗ[K] M) x y z = 0 := by rfl
 
 @[simp]
 lemma alt2_add_left (f : L [⋀^Fin 2]→ₗ[K] M) (x₁ x₂ y : L) :
@@ -272,7 +272,7 @@ lemma alt3_cycle_right (f : L [⋀^Fin 3]→ₗ[K] M) (x y z : L) : alt3 f z x y
   rw [alt3_swap_12 f x z y, alt3_swap_23 f x y z, neg_neg]
 
 /-- Construct a binary alternating map from a bilinear map that vanishes on the diagonal. -/
-def mkAlt2 (B : L →ₗ[K] L →ₗ[K] M) (hdiag : ∀ x, B x x = 0) : L [⋀^Fin 2]→ₗ[K] M where
+@[expose] def mkAlt2 (B : L →ₗ[K] L →ₗ[K] M) (hdiag : ∀ x, B x x = 0) : L [⋀^Fin 2]→ₗ[K] M where
   toFun v := B (v 0) (v 1)
   map_update_add' := by
     intro inst v i x y
@@ -303,11 +303,11 @@ def mkAlt2 (B : L →ₗ[K] L →ₗ[K] M) (hdiag : ∀ x, B x x = 0) : L [⋀^F
 
 @[simp]
 lemma mkAlt2_apply (B : L →ₗ[K] L →ₗ[K] M) (hdiag : ∀ x, B x x = 0) (v : Fin 2 → L) :
-    mkAlt2 B hdiag v = B (v 0) (v 1) := rfl
+    mkAlt2 B hdiag v = B (v 0) (v 1) := by rfl
 
 @[simp]
 lemma alt2_mkAlt2 (B : L →ₗ[K] L →ₗ[K] M) (hdiag : ∀ x, B x x = 0) (x y : L) :
-    alt2 (mkAlt2 B hdiag) x y = B x y := rfl
+    alt2 (mkAlt2 B hdiag) x y = B x y := by rfl
 
 end AlternatingHelpers
 
@@ -343,9 +343,9 @@ namespace ThreeHomLieAlgebra
 variable {K : Type u} {L : Type v} [CommRing K] [AddCommGroup L] [Module K L]
 
 /-- Evaluation of the 3-Hom-Lie bracket on three elements `x, y, z ∈ L`. -/
-def br (A : ThreeHomLieAlgebra K L) (x y z : L) : L := alt3 A.bracket x y z
+@[expose] def br (A : ThreeHomLieAlgebra K L) (x y z : L) : L := alt3 A.bracket x y z
 
-lemma br_def (A : ThreeHomLieAlgebra K L) (x y z : L) : A.br x y z = A.bracket ![x, y, z] := rfl
+lemma br_def (A : ThreeHomLieAlgebra K L) (x y z : L) : A.br x y z = A.bracket ![x, y, z] := by rfl
 
 @[simp]
 lemma twist_br (A : ThreeHomLieAlgebra K L) (x y z : L) :
@@ -450,7 +450,7 @@ lemma br_self_13 (A : ThreeHomLieAlgebra K L) (x y : L) : A.br x y x = 0 :=
 def IsRegular (A : ThreeHomLieAlgebra K L) : Prop := Function.Bijective A.twist
 
 lemma isRegular_iff (A : ThreeHomLieAlgebra K L) :
-    A.IsRegular ↔ Function.Bijective A.twist := Iff.rfl
+    A.IsRegular ↔ Function.Bijective A.twist := by rfl
 
 /-- The linear automorphism `α : L ≃ₗ[K] L` of a regular 3-Hom-Lie algebra. -/
 noncomputable def twistEquiv {A : ThreeHomLieAlgebra K L} (hA : A.IsRegular) : L ≃ₗ[K] L :=
@@ -458,7 +458,7 @@ noncomputable def twistEquiv {A : ThreeHomLieAlgebra K L} (hA : A.IsRegular) : L
 
 @[simp]
 lemma twistEquiv_apply {A : ThreeHomLieAlgebra K L} (hA : A.IsRegular) (x : L) :
-    A.twistEquiv hA x = A.twist x := rfl
+    A.twistEquiv hA x = A.twist x := by rfl
 
 @[simp]
 lemma twist_twistEquiv_symm {A : ThreeHomLieAlgebra K L} (hA : A.IsRegular) (x : L) :
@@ -508,7 +508,7 @@ def id (A : ThreeHomLieAlgebra K L) : ThreeHomLieHom A A where
   map_bracket _ _ _ := rfl
 
 @[simp]
-lemma id_apply (A : ThreeHomLieAlgebra K L) (x : L) : ThreeHomLieHom.id A x = x := rfl
+lemma id_apply (A : ThreeHomLieAlgebra K L) (x : L) : ThreeHomLieHom.id A x = x := by rfl
 
 /-- Composition of 3-Hom-Lie algebra homomorphisms. -/
 def comp {L'' : Type*} [AddCommGroup L''] [Module K L'']
@@ -522,7 +522,7 @@ def comp {L'' : Type*} [AddCommGroup L''] [Module K L'']
 lemma comp_apply {L'' : Type*} [AddCommGroup L''] [Module K L'']
     {A : ThreeHomLieAlgebra K L} {B : ThreeHomLieAlgebra K L'} {C : ThreeHomLieAlgebra K L''}
     (g : ThreeHomLieHom B C) (f : ThreeHomLieHom A B) (x : L) :
-    (g.comp f) x = g (f x) := rfl
+    (g.comp f) x = g (f x) := by rfl
 
 /-- A 3-Hom-Lie algebra homomorphism is an isomorphism if its underlying linear map is bijective. -/
 def IsIso {A : ThreeHomLieAlgebra K L} {B : ThreeHomLieAlgebra K L'}
@@ -601,9 +601,9 @@ namespace ThreeHomLieAlgebra
 variable {K : Type u} {L : Type v} [CommRing K] [AddCommGroup L] [Module K L]
 
 /-- The wedge of two elements `x, y ∈ L` in the exterior square `⋀[K]^2 L`. -/
-def wedge2 (x y : L) : ⋀[K]^2 L := exteriorPower.ιMulti K 2 ![x, y]
+@[expose] def wedge2 (x y : L) : ⋀[K]^2 L := exteriorPower.ιMulti K 2 ![x, y]
 
-lemma wedge2_def (x y : L) : wedge2 (K := K) x y = exteriorPower.ιMulti K 2 ![x, y] := rfl
+lemma wedge2_def (x y : L) : wedge2 (K := K) x y = exteriorPower.ιMulti K 2 ![x, y] := by rfl
 
 @[simp]
 lemma wedge2_add_left (x₁ x₂ y : L) :
@@ -692,7 +692,7 @@ def fundamentalBracketAltInner (A : ThreeHomLieAlgebra K L) (x₁ x₂ : L) :
         ext y₂
         simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.add_apply, map_add, br_add_right,
           wedge2_add_left]
-        abel
+        abel_nf
       map_smul' := fun c a ↦ by
         ext y₂
         simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply, RingHom.id_apply,
@@ -937,9 +937,9 @@ variable {K : Type u} {L : Type v} {V : Type w} [CommRing K]
   {A : ThreeHomLieAlgebra K L}
 
 /-- Pointwise evaluation of a 3-Hom-Lie representation `ρ(x, y)(v)`. -/
-def act (R : ThreeHomLieRep A V) (x y : L) : V →ₗ[K] V := alt2 R.rho x y
+@[expose] def act (R : ThreeHomLieRep A V) (x y : L) : V →ₗ[K] V := alt2 R.rho x y
 
-lemma act_def (R : ThreeHomLieRep A V) (x y : L) : R.act x y = R.rho ![x, y] := rfl
+lemma act_def (R : ThreeHomLieRep A V) (x y : L) : R.act x y = R.rho ![x, y] := by rfl
 
 /-- The equivalent linear map `⋀[K]^2 L →ₗ[K] End_K(V)` from the exterior square. -/
 noncomputable def rhoExterior (R : ThreeHomLieRep A V) : ⋀[K]^2 L →ₗ[K] (V →ₗ[K] V) :=
@@ -1012,7 +1012,7 @@ lemma act_jacobi_apply (R : ThreeHomLieRep A V) (x y a b : L) (v : V) :
 def IsRegular (R : ThreeHomLieRep A V) : Prop := Function.Bijective R.twist
 
 lemma isRegular_iff (R : ThreeHomLieRep A V) :
-    R.IsRegular ↔ Function.Bijective R.twist := Iff.rfl
+    R.IsRegular ↔ Function.Bijective R.twist := by rfl
 
 /-- The linear automorphism `β : V ≃ₗ[K] V` of a regular representation. -/
 noncomputable def twistEquiv {R : ThreeHomLieRep A V} (hR : R.IsRegular) : V ≃ₗ[K] V :=
@@ -1020,7 +1020,7 @@ noncomputable def twistEquiv {R : ThreeHomLieRep A V} (hR : R.IsRegular) : V ≃
 
 @[simp]
 lemma twistEquiv_apply {R : ThreeHomLieRep A V} (hR : R.IsRegular) (v : V) :
-    R.twistEquiv hR v = R.twist v := rfl
+    R.twistEquiv hR v = R.twist v := by rfl
 
 @[simp]
 lemma twist_twistEquiv_symm {R : ThreeHomLieRep A V} (hR : R.IsRegular) (v : V) :
@@ -1050,7 +1050,7 @@ namespace ThreeHomLieAlgebra
 variable {K : Type u} {L : Type v} [CommRing K] [AddCommGroup L] [Module K L]
 
 /-- The adjoint action map `ad(x, y)(z) = [x, y, z]` as a binary alternating map into `End_K(L)`. -/
-def adMap (A : ThreeHomLieAlgebra K L) : L [⋀^Fin 2]→ₗ[K] (L →ₗ[K] L) :=
+@[expose] def adMap (A : ThreeHomLieAlgebra K L) : L [⋀^Fin 2]→ₗ[K] (L →ₗ[K] L) :=
   mkAlt2
     { toFun := fun x ↦
         { toFun := fun y ↦
@@ -1065,10 +1065,10 @@ def adMap (A : ThreeHomLieAlgebra K L) : L [⋀^Fin 2]→ₗ[K] (L →ₗ[K] L) 
 
 @[simp]
 lemma alt2_adMap (A : ThreeHomLieAlgebra K L) (x y z : L) :
-    alt2 A.adMap x y z = A.br x y z := rfl
+    alt2 A.adMap x y z = A.br x y z := by rfl
 
 /-- Every 3-Hom-Lie algebra `(L, [·, ·, ·], α)` carries its adjoint representation `(L; ad, α)`. -/
-def adjointRep (A : ThreeHomLieAlgebra K L) : ThreeHomLieRep A L where
+@[expose] def adjointRep (A : ThreeHomLieAlgebra K L) : ThreeHomLieRep A L where
   rho := A.adMap
   twist := A.twist
   rho_twist := fun x y ↦ by
@@ -1104,14 +1104,14 @@ def adjointRep (A : ThreeHomLieAlgebra K L) : ThreeHomLieRep A L where
 
 @[simp]
 lemma adjointRep_act (A : ThreeHomLieAlgebra K L) (x y z : L) :
-    A.adjointRep.act x y z = A.br x y z := rfl
+    A.adjointRep.act x y z = A.br x y z := by rfl
 
 @[simp]
 lemma adjointRep_twist (A : ThreeHomLieAlgebra K L) :
-    A.adjointRep.twist = A.twist := rfl
+    A.adjointRep.twist = A.twist := by rfl
 
 lemma adjointRep_isRegular_iff (A : ThreeHomLieAlgebra K L) :
-    A.adjointRep.IsRegular ↔ A.IsRegular := Iff.rfl
+    A.adjointRep.IsRegular ↔ A.IsRegular := by rfl
 
 end ThreeHomLieAlgebra
 
@@ -1143,7 +1143,7 @@ structure ThreeHomLeibnizAlgebra where
 end ThreeHomLeibniz
 
 /-- Every 3-Hom-Lie algebra is canonically a 3-Hom-Leibniz algebra. -/
-def ThreeHomLieAlgebra.toThreeHomLeibnizAlgebra {K : Type u} {L : Type v}
+@[expose] def ThreeHomLieAlgebra.toThreeHomLeibnizAlgebra {K : Type u} {L : Type v}
     [CommRing K] [AddCommGroup L] [Module K L]
     (A : ThreeHomLieAlgebra K L) : ThreeHomLeibnizAlgebra K L where
   bracket :=
@@ -1164,13 +1164,13 @@ def ThreeHomLieAlgebra.toThreeHomLeibnizAlgebra {K : Type u} {L : Type v}
 lemma ThreeHomLieAlgebra.toThreeHomLeibnizAlgebra_bracket {K : Type u} {L : Type v}
     [CommRing K] [AddCommGroup L] [Module K L]
     (A : ThreeHomLieAlgebra K L) (x y z : L) :
-    A.toThreeHomLeibnizAlgebra.bracket x y z = A.br x y z := rfl
+    A.toThreeHomLeibnizAlgebra.bracket x y z = A.br x y z := by rfl
 
 @[simp]
 lemma ThreeHomLieAlgebra.toThreeHomLeibnizAlgebra_twist {K : Type u} {L : Type v}
     [CommRing K] [AddCommGroup L] [Module K L]
     (A : ThreeHomLieAlgebra K L) :
-    A.toThreeHomLeibnizAlgebra.twist = A.twist := rfl
+    A.toThreeHomLeibnizAlgebra.twist = A.twist := by rfl
 
 /-- A homomorphism between two 3-Hom-Leibniz algebras. -/
 @[ext]
@@ -1205,7 +1205,7 @@ structure ThreeHomLeibnizSubalgebra {K : Type u} {L : Type v}
     x ∈ toSubmodule → y ∈ toSubmodule → z ∈ toSubmodule → A.bracket x y z ∈ toSubmodule
 
 /-- Predicate asserting that a `K`-submodule `S` is a 3-Hom-Leibniz subalgebra of `A`. -/
-def ThreeHomLeibnizAlgebra.IsSubalgebra {K : Type u} {L : Type v}
+@[expose] def ThreeHomLeibnizAlgebra.IsSubalgebra {K : Type u} {L : Type v}
     [CommRing K] [AddCommGroup L] [Module K L]
     (A : ThreeHomLeibnizAlgebra K L) (S : Submodule K L) : Prop :=
   (∀ x ∈ S, A.twist x ∈ S) ∧ (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, A.bracket x y z ∈ S)

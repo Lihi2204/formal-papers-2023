@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 N. S. Witte, "An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
-its Probabilistic Origins", arXiv:2306.10655v4, https://arxiv.org/abs/2306.10655. Original
+its Probabilistic Origins", arXiv:2306.10655v2, https://arxiv.org/abs/2306.10655. Original
 paper copyright (c) 2023 N. S. Witte, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,12 +22,12 @@ import Papers.arxiv_2306_10655.GrowthBounds
 import Papers.arxiv_2306_10655.SuperExponentialBridge
 
 /-!
-# Saddle-Point Upper Bounds and Large-Order Steepest-Descent Asymptotics (`arXiv:2306.10655v4`)
+# Saddle-Point Upper Bounds and Large-Order Steepest-Descent Asymptotics (`arXiv:2306.10655v2`)
 
 Formalization of Section 4 Propositions 4.4 and 4.5 (`\label{tUpperBounds}` through
 `\label{tLargeOrder}`) from N. S. Witte, *An Infinite Product of the Incomplete Beta Function-type
 Hypergeometric Function and its Probabilistic Origins*
-(`2f1_products_v-4.tex`, `arXiv:2306.10655v4`, lines 1192--1270),
+(`2f1_products_v-4.tex`, `arXiv:2306.10655v2`, lines 1192--1270),
 together with verified errata disproofs and repaired asymptotics for `\label{tSteepDescent}` and
 `\label{tAsymptotic}` under standard Lean axioms.
 
@@ -53,7 +53,7 @@ together with verified errata disproofs and repaired asymptotics for `\label{tSt
 
 ## Source correspondence
 
-Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v4`):
+Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v2`):
 - Proposition 4.4 (`\label{tUpperBounds}`, lines 1192--1226):
   `r0Sup`, `alpha_mul_exp_r0Sup`, `mul_div_lt_r0Sup`, `abs_tCoeff_le_tMinSup`,
   `exists_exp_r0Sup_eq_div_add_isBigO`, `exp_r0Sup_sub_approx_isBigO`.

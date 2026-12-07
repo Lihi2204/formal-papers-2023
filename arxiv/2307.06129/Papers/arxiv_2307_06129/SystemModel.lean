@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Yumeng Zhang, Bruno Clerckx,
    "Channel Estimation for Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Group-Connected Architectures", arXiv:2307.06129 (v1), https://arxiv.org/abs/2307.06129v1.
+   Group-Connected Architectures", arXiv:2307.06129 (v3), https://arxiv.org/abs/2307.06129v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.Analysis.Matrix.Frobenius
 # Group-Connected BD-RIS System Model and Channel Vectorization
 
 Formalization of Section II (System Model, equations `(1)`–`(2)`, and Remark 1) and the pilot
-pattern / block-extraction primitives of Section III (`arXiv:2307.06129v1`).
+pattern / block-extraction primitives of Section III (`arXiv:2307.06129v3`).
 
 ## Main declarations
 

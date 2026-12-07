@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Zhao, Xinyu Zhou, Yang Li, Liangxin
    Qian, "Optimizing Utility-Energy Efficiency for the Metaverse over Wireless Networks under
-   Physical Layer Security", arXiv:2303.04683 (v1), https://arxiv.org/abs/2303.04683. Original
+   Physical Layer Security", arXiv:2303.04683 (v2), https://arxiv.org/abs/2303.04683. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module completes the analysis of Section 5.1, Section 5.2
 (`\label{secproveP1v2}`, Algorithm 1 `\label{algo:MN}` and Theorem 1 `\label{thm:main}`), and
-Appendix A of `arXiv:2303.04683v1` in the single-user ($N \le 1$) regime,
+Appendix A of `arXiv:2303.04683v2` in the single-user ($N \le 1$) regime,
 establishing global convergence and quantitative $\varepsilon$-global optimality for the repaired
 full-step ($\zeta = 1$, $J_i = 0$) modified Newton / Dinkelbach iteration:
 

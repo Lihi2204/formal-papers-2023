@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2311.14528v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the self-contained mathematical results of Maria Colombo, Gianluca Crippa, Elio Marconi, and Laura V. Spinolo on the nonlocal LWR compactness estimate (`arXiv:2311.14528v1`, `JEDP20.tex`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Source & Attribution

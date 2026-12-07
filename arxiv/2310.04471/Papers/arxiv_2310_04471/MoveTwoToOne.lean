@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of Section 6.2.3 (Move-Two-to-One Neighborhood, `sn-article.tex:400-402`) of
 da Silva, Borges, and Schouery, *Fast Neighborhood Search Heuristics for the Colored Bin Packing
-Problem* (`arXiv:2310.04471v1`), verified under standard Lean axioms:
+Problem* (`arXiv:2310.04471v2`), verified under standard Lean axioms:
 
 1. **Validity and tight-color characterization**: `IsValidMoveTwoToOne`, `isValidMoveTwoToOne_iff`,
    `isValidMoveTwoToOne_symm`, `IsValidMoveTwoToOne.to_isPattern_insert`,
@@ -36,7 +36,9 @@ Problem* (`arXiv:2310.04471v1`), verified under standard Lean axioms:
    `applyMoveTwoToOne_dominance_of_resCap_le` and `applyMoveTwoToOne_dominance_of_resCap_lt`.
 3. **Quadratic-time algorithm via `auxMoveOverAlg`**: `moveTwoToOneFast`,
    `bestMoveTwoToOnePacking`, `moveTwoToOneFastSteps`, global optimality `moveTwoToOneFast_correct`,
-   and the `Θ(n^2)` work bound `moveTwoToOneFast_steps_le` (`≤ 6 * (Fintype.card ι) ^ 2`).
+   and the two-sided `Θ(n^2)` work bounds `moveTwoToOneFast_steps_ge`
+   (`(Fintype.card ι) ^ 2 ≤ 4 * moveTwoToOneFastSteps inst S`), `moveTwoToOneFast_steps_le`
+   (`≤ 6 * (Fintype.card ι) ^ 2`), and `moveTwoToOneFast_steps_theta`.
 
 ## Main declarations
 
@@ -55,7 +57,9 @@ Problem* (`arXiv:2310.04471v1`), verified under standard Lean axioms:
   `Papers.arxiv_2310_04471.bestMoveTwoToOnePacking`,
   `Papers.arxiv_2310_04471.moveTwoToOneFastSteps`,
   `Papers.arxiv_2310_04471.moveTwoToOneFast_correct`,
-  `Papers.arxiv_2310_04471.moveTwoToOneFast_steps_le`.
+  `Papers.arxiv_2310_04471.moveTwoToOneFast_steps_le`,
+  `Papers.arxiv_2310_04471.moveTwoToOneFast_steps_ge`,
+  `Papers.arxiv_2310_04471.moveTwoToOneFast_steps_theta`.
 
 ## Source correspondence
 
@@ -925,12 +929,22 @@ noncomputable def bestMoveTwoToOneOfList [DecidableEq ι] (inst : CBPPInstance �
         classical
         exact if moveTwoToOneObj inst S t ≤ moveTwoToOneObj inst S u then some t else some u
 
-/-- Evaluation of `bestMoveTwoToOneOfList` on the empty list. -/
+/-- Characterization of `bestMoveTwoToOneOfList` returning `none` (iff the candidate list is
+empty). -/
 @[simp]
 theorem bestMoveTwoToOneOfList_nil [DecidableEq ι] (inst : CBPPInstance ι κ)
-    (S : CBPPPacking inst) :
-    bestMoveTwoToOneOfList inst S [] = none := by
-  rw [bestMoveTwoToOneOfList]
+    (S : CBPPPacking inst) (L : List (ι × ι × Finset ι)) :
+    bestMoveTwoToOneOfList inst S L = none ↔ L = [] := by
+  induction L with
+  | nil => simp [bestMoveTwoToOneOfList]
+  | cons t ts _ =>
+    simp only [bestMoveTwoToOneOfList, List.cons_ne_nil, iff_false]
+    cases bestMoveTwoToOneOfList inst S ts with
+    | none => simp
+    | some u =>
+      classical
+      dsimp only
+      split_ifs <;> simp
 
 /-- Evaluation of `bestMoveTwoToOneOfList` on a cons when the tail yields `none`. -/
 theorem bestMoveTwoToOneOfList_cons_none [DecidableEq ι] (inst : CBPPInstance ι κ)
@@ -947,20 +961,6 @@ theorem bestMoveTwoToOneOfList_cons_some [DecidableEq ι] (inst : CBPPInstance �
       classical
       exact if moveTwoToOneObj inst S t ≤ moveTwoToOneObj inst S u then some t else some u) := by
   rw [bestMoveTwoToOneOfList, h]
-
-private lemma bestMoveTwoToOneOfList_eq_none_iff [DecidableEq ι] (inst : CBPPInstance ι κ)
-    (S : CBPPPacking inst) (L : List (ι × ι × Finset ι)) :
-    bestMoveTwoToOneOfList inst S L = none ↔ L = [] := by
-  induction L with
-  | nil => simp [bestMoveTwoToOneOfList]
-  | cons t ts ih =>
-    simp only [bestMoveTwoToOneOfList, List.cons_ne_nil, iff_false]
-    cases bestMoveTwoToOneOfList inst S ts with
-    | none => simp
-    | some u =>
-      classical
-      dsimp only
-      split_ifs <;> simp
 
 private lemma bestMoveTwoToOneOfList_mem [DecidableEq ι] {inst : CBPPInstance ι κ}
     {S : CBPPPacking inst} {L : List (ι × ι × Finset ι)} {t : ι × ι × Finset ι}
@@ -995,7 +995,7 @@ private lemma bestMoveTwoToOneOfList_le [DecidableEq ι] {inst : CBPPInstance ι
     cases hb : bestMoveTwoToOneOfList inst S as with
     | none =>
       rw [hb] at h
-      have hnil := (bestMoveTwoToOneOfList_eq_none_iff inst S as).mp hb
+      have hnil := (bestMoveTwoToOneOfList_nil inst S as).mp hb
       cases Option.some.inj h
       subst hnil
       intro u hu
@@ -1242,7 +1242,7 @@ theorem moveTwoToOneFast_correct [DecidableEq ι] (inst : CBPPInstance ι κ)
     exact moveTwoToOneForItem_sound hi hfor
   have hnone : moveTwoToOneFast inst S = none ↔
       ∀ i j : ι, ∀ B : Finset ι, ¬ IsValidMoveTwoToOne inst S i j B := by
-    rw [moveTwoToOneFast_def, bestMoveTwoToOneOfList_eq_none_iff]
+    rw [moveTwoToOneFast_def, bestMoveTwoToOneOfList_nil]
     constructor
     · intro hnil i j B hval
       obtain ⟨B₀, _, hmem0, _⟩ := moveTwoToOneForItem_dom hval
@@ -1338,6 +1338,154 @@ theorem moveTwoToOneFast_steps_le [DecidableEq ι] (inst : CBPPInstance ι κ)
       ≤ (sortedRemItems inst S).length * (6 * Fintype.card ι) := hsum
     _ ≤ Fintype.card ι * (6 * Fintype.card ι) := Nat.mul_le_mul_right _ hlen
     _ = 6 * (Fintype.card ι) ^ 2 := by ring
+
+private lemma list_sum_map_ge {α : Type*} (f : α → ℕ) (M : ℕ) :
+    ∀ L : List α, (∀ x ∈ L, M ≤ f x) → L.length * M ≤ (L.map f).sum
+  | [], _ => by simp
+  | x :: xs, h => by
+    have hx := h x List.mem_cons_self
+    have ih := list_sum_map_ge f M xs fun y hy ↦ h y (List.mem_cons_of_mem x hy)
+    simp only [List.map_cons, List.sum_cons, List.length_cons]
+    nlinarith
+
+private lemma bin_card_le_two_mul_removable [DecidableEq ι] (inst : CBPPInstance ι κ)
+    (B S : Finset ι) (hperm : B.HasNonAdjColorPerm inst.color)
+    (hS : ∀ x, x ∈ S ↔ x ∈ B ∧ (B.erase x).HasNonAdjColorPerm inst.color) :
+    B.card ≤ 2 * S.card := by
+  classical
+  cases ht : B.tightColor inst.color with
+  | some g =>
+    have hsub : B.filter (fun x ↦ inst.color x = g) ⊆ S := by
+      intro x hx
+      rw [Finset.mem_filter] at hx
+      exact (hS x).mpr ⟨hx.1, Finset.hasNonAdjColorPerm_erase_of_eq_tightColor hx.1 (hx.2 ▸ ht)⟩
+    have hcard := (Finset.tightColor_eq_some_iff).mp ht
+    have hle := Finset.card_le_card hsub
+    omega
+  | none =>
+    have hsub : B ⊆ S := by
+      intro x hx
+      refine (hS x).mpr ⟨hx, ?_⟩
+      rw [Finset.hasNonAdjColorPerm_iff]
+      intro g
+      have h1 := (Finset.hasNonAdjColorPerm_iff B inst.color).mp hperm g
+      have h2 := (Finset.tightColor_eq_none_iff.mp ht) g
+      have h3 : ((B.erase x).filter fun i ↦ inst.color i = g).card ≤
+          (B.filter fun i ↦ inst.color i = g).card :=
+        Finset.card_le_card (Finset.filter_subset_filter _ (Finset.erase_subset _ _))
+      have h4 : (B.erase x).card + 1 = B.card := by
+        rw [Finset.card_erase_of_mem hx]; exact Nat.sub_add_cancel (Finset.card_pos.mpr ⟨x, hx⟩)
+      omega
+    have hle := Finset.card_le_card hsub
+    omega
+
+private lemma list_disjoint_sum_card_le {α : Type*} (U : Finset α) :
+    ∀ L : List (Finset α), L.Pairwise Disjoint → (∀ A ∈ L, A ⊆ U) →
+      (L.map Finset.card).sum ≤ U.card
+  | [], _, _ => by simp
+  | A :: L, hp, hsub => by
+    classical
+    rw [List.pairwise_cons] at hp
+    have ih := list_disjoint_sum_card_le (U \ A) L hp.2 fun B hB ↦
+      Finset.subset_sdiff.mpr ⟨hsub B (List.mem_cons_of_mem A hB), (hp.1 B hB).symm⟩
+    have hA : A ⊆ U := hsub A List.mem_cons_self
+    have hcard : (U \ A).card + A.card = U.card := by
+      rw [Finset.card_sdiff_of_subset hA]; exact Nat.sub_add_cancel (Finset.card_le_card hA)
+    simp only [List.map_cons, List.sum_cons]
+    omega
+
+private lemma list_foldr_union_card_le {α : Type*} [DecidableEq α] :
+    ∀ L : List (Finset α),
+      (L.foldr (fun A B : Finset α ↦ A ∪ B) ∅).card ≤ (L.map Finset.card).sum
+  | [] => by simp
+  | A :: L => by
+    simp only [List.map_cons, List.sum_cons]
+    change (A ∪ L.foldr (fun A B : Finset α ↦ A ∪ B) ∅).card ≤ _
+    exact (Finset.card_union_le _ _).trans (Nat.add_le_add_left (list_foldr_union_card_le L) _)
+
+private lemma mem_foldr_union_of_mem {α : Type*} [DecidableEq α] {x : α} :
+    ∀ {L : List (Finset α)}, (∃ B ∈ L, x ∈ B) →
+      x ∈ L.foldr (fun A B : Finset α ↦ A ∪ B) ∅
+  | [], ⟨_, hB, _⟩ => by simp at hB
+  | A :: L, ⟨B, hB, hxB⟩ => by
+    change x ∈ A ∪ L.foldr (fun A B : Finset α ↦ A ∪ B) ∅
+    rw [Finset.mem_union]
+    rcases List.mem_cons.mp hB with rfl | hmem
+    · exact Or.inl hxB
+    · exact Or.inr (mem_foldr_union_of_mem ⟨B, hmem, hxB⟩)
+
+private lemma sortedRemItems_length_ge (inst : CBPPInstance ι κ) (S : CBPPPacking inst) :
+    Fintype.card ι ≤ 2 * (sortedRemItems inst S).length := by
+  classical
+  let f : Finset ι → Finset ι := fun B ↦ B.filter fun x ↦ (B.erase x).HasNonAdjColorPerm inst.color
+  let remSet : Finset ι := Finset.univ.filter fun i ↦ IsRemovableItem inst S i
+  have hcov : (Finset.univ : Finset ι) ⊆ S.bins.foldr (fun A B : Finset ι ↦ A ∪ B) ∅ :=
+    fun i _ ↦ mem_foldr_union_of_mem (S.cover i)
+  have hcard_univ : Fintype.card ι ≤ (S.bins.map Finset.card).sum := by
+    rw [← Finset.card_univ]
+    exact (Finset.card_le_card hcov).trans (list_foldr_union_card_le S.bins)
+  have htwo : (S.bins.map Finset.card).sum ≤ 2 * (S.bins.map (fun B ↦ (f B).card)).sum := by
+    have hgen : ∀ L : List (Finset ι), (∀ B ∈ L, B.HasNonAdjColorPerm inst.color) →
+        (L.map Finset.card).sum ≤ 2 * (L.map (fun B ↦ (f B).card)).sum := by
+      intro L hL
+      induction L with
+      | nil => simp
+      | cons B bs ih =>
+        have hB := bin_card_le_two_mul_removable inst B (f B) (hL B List.mem_cons_self)
+          fun x ↦ Finset.mem_filter
+        have ib := ih fun C hC ↦ hL C (List.mem_cons_of_mem B hC)
+        simp only [List.map_cons, List.sum_cons]
+        omega
+    exact hgen S.bins fun B hB ↦ (S.valid B hB).2
+  have hdisj : (S.bins.map f).Pairwise Disjoint := by
+    rw [List.pairwise_map]
+    exact S.pairwiseDisjoint.imp fun h ↦
+      h.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _)
+  have hsub : ∀ A ∈ S.bins.map f, A ⊆ remSet := by
+    intro A hA x hx
+    rcases List.mem_map.mp hA with ⟨B, hB, rfl⟩
+    rw [Finset.mem_filter] at hx ⊢
+    refine ⟨Finset.mem_univ _, ?_⟩
+    rw [isRemovableItem_def, ← eq_binOf_of_mem hB hx.1]
+    exact hx.2
+  have hsum_rem : (S.bins.map (fun B ↦ (f B).card)).sum ≤ remSet.card := by
+    have hmap : S.bins.map (fun B ↦ (f B).card) = (S.bins.map f).map Finset.card := by
+      rw [List.map_map]; rfl
+    rw [hmap]
+    exact list_disjoint_sum_card_le remSet (S.bins.map f) hdisj hsub
+  have hlen_rem : remSet.card = (sortedRemItems inst S).length := by
+    rw [sortedRemItems_def, (List.mergeSort_perm _ _).length_eq]
+    have hperm : (Finset.univ.toList.filter fun i ↦ decide (IsRemovableItem inst S i)).Perm
+        remSet.toList := by
+      refine (List.perm_ext_iff_of_nodup ((Finset.nodup_toList _).filter _)
+        (Finset.nodup_toList _)).mpr fun x ↦ ?_
+      simp [remSet]
+    rw [hperm.length_eq, Finset.length_toList]
+  omega
+
+/-- Matching quadratic `Ω(n^2)` lower bound (Section 6.2.3):
+`(Fintype.card ι) ^ 2 ≤ 4 * moveTwoToOneFastSteps inst S`. -/
+theorem moveTwoToOneFast_steps_ge [DecidableEq ι] (inst : CBPPInstance ι κ)
+    (S : CBPPPacking inst) :
+    (Fintype.card ι) ^ 2 ≤ 4 * moveTwoToOneFastSteps inst S := by
+  rw [moveTwoToOneFastSteps_def]
+  have hsum : (sortedRemItems inst S).length * (sortedRemItems inst S).length ≤
+      ((sortedRemItems inst S).map fun i ↦
+        (auxMoveOverAlg inst (sortedRemItems inst S) (tempBins inst S i)
+          (moveTwoToOneExcl inst S i)).totalSteps).sum := by
+    refine list_sum_map_ge _ (sortedRemItems inst S).length (sortedRemItems inst S) fun i _ ↦ ?_
+    have h1 := auxMoveOverAlg_steps_ge inst (sortedRemItems inst S) (tempBins inst S i)
+      (moveTwoToOneExcl inst S i)
+    omega
+  have hhalf := sortedRemItems_length_ge inst S
+  nlinarith
+
+/-- Combined two-sided `Θ(n^2)` step bound for `moveTwoToOneFast` (`sn-article.tex:401`). -/
+theorem moveTwoToOneFast_steps_theta [DecidableEq ι] (inst : CBPPInstance ι κ)
+    (S : CBPPPacking inst) :
+    (Fintype.card ι) ^ 2 ≤ 4 * moveTwoToOneFastSteps inst S ∧
+      moveTwoToOneFastSteps inst S ≤ 6 * (Fintype.card ι) ^ 2 :=
+  ⟨moveTwoToOneFast_steps_ge inst S, moveTwoToOneFast_steps_le inst S⟩
 
 end MoveTwoToOneAlgorithm
 

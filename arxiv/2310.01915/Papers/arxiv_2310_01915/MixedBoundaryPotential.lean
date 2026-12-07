@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Sattin, L. Salasnich, "Revisiting the
    Toda-Brumer-Duff criterion for order-chaos transition in dynamical systems", arXiv:2310.01915
-   (v1), https://arxiv.org/abs/2310.01915, DOI: https://doi.org/10.1016/j.physd.2024.134067.
+   (v2), https://arxiv.org/abs/2310.01915, DOI: https://doi.org/10.1016/j.physd.2024.134067.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.MetricSpace.Bounded
 
 Formalizes Subsection 3.3 (`Eq:11`, `fig:4`, `fig:5`) of F. Sattin and L. Salasnich,
 *Revisiting the Toda-Brumer-Duff criterion for order-chaos transition in dynamical systems*
-(`arXiv:2310.01915v1`, `toda5.tex:331--353`):
+(`arXiv:2310.01915v2`, `toda5.tex:331--353`):
 $V(a; x, y) = \frac{1}{2}(x^2 - y^2) + a \exp(x^2 + y^2)$.
 
 ## Main declarations

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baruch Meerson, "Geometrical optics of
-   first-passage functionals of random acceleration", arXiv:2302.04029 (v1),
-   https://arxiv.org/abs/2302.04029v1, DOI: https://doi.org/10.1103/PhysRevE.107.064122. Original
+   first-passage functionals of random acceleration", arXiv:2302.04029 (v3),
+   https://arxiv.org/abs/2302.04029v3, DOI: https://doi.org/10.1103/PhysRevE.107.064122. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -76,11 +76,11 @@ critical branch satisfying $\dot{x}(T) = 0$.
 
 Formalizes Section III.D (, Eqs. --) and Footnote
 `\bibitem{minmax}` (for $n = 2$) of Baruch Meerson, *Geometrical optics of first-passage
-functionals of random acceleration*, `arXiv:2302.04029v1` (`M6.tex`).
+functionals of random acceleration*, `arXiv:2302.04029v3` (`M6.tex`).
 
 ## Formalization Notes
 
-Two typographical discrepancies in `arXiv:2302.04029v1` Section III.D are recorded and verified:
+Two typographical discrepancies in `arXiv:2302.04029v3` Section III.D are recorded and verified:
 1. In Eq. , the numerator exponentials are printed as $e^{t/T_*}$ rather than
    $e^{\pi(t/T_* - 1)}$; the printed expression does not satisfy $x(0) = 1$ (see
    `printed_x2t_zero_ne_one`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qingwen Wang, Ying Jiang, Shiguang Feng,
    Lvzhou Li, "Universal approach to deterministic spatial search via alternating quantum
-   walks", arXiv:2307.16133, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
+   walks", arXiv:2307.16133v4, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,8 +26,8 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Exact Deterministic Quantum Search with Fixed Diffusion Phase (Lemma 1)
 
-Analysis of Lemma 1 (`\label{l1}`, `main.tex:100-105`) from Wang, Jiang, Feng, and Li
-(`arXiv:2307.16133`): alternating `U₁(π) = I - 2 |s⟩⟨s|` and `U₂(β) = I - (1 - e^{-iβ}) |m⟩⟨m|`.
+Analysis of Lemma 1 (`main.tex:100-105`) from Wang, Jiang, Feng, and Li
+(`arXiv:2307.16133v4`): alternating `U₁(π) = I - 2 |s⟩⟨s|` and `U₂(β) = I - (1 - e^{-iβ}) |m⟩⟨m|`.
 
 ## Mathematical findings
 
@@ -43,9 +43,9 @@ Analysis of Lemma 1 (`\label{l1}`, `main.tex:100-105`) from Wang, Jiang, Feng, a
      `2p + 1 ≤ 5 / (2 |⟨m|s⟩|)` for all `|⟨m|s⟩| ≤ 1/2`),
    * `√3 / 2 ≤ |⟨m|s⟩| < 1`: `p = 2` (so `2p + 1 = 5`),
    * `|⟨m|s⟩| = 1`: `p = 1` with `β₁ = 0`,
-   * general `|arcsin |⟨m|s⟩| - π/4| ≥ δ > 0`: `p ≤ C(δ) / |⟨m|s⟩|`.
+   * general `||⟨m|s⟩|² - 1/2| ≥ δ > 0`: `2p + 1 ≤ (π / (3 δ) + 5) / |⟨m|s⟩|`.
 3. **Dual formulation and `1 / √2` quarter-turn bypass**: Reversing Lemma 1 yields the exact
-   dual operator product used in Eqs. (13), (16), and (21) of `main.tex`. When `|⟨m|s⟩| = 1 / √2`
+   dual operator product used in Eqs. (5), (7), and (10) of `main.tex`. When `|⟨m|s⟩| = 1 / √2`
    and a quarter-turn `diag(1, -i)` is available instead of `U₁(π)`, one call suffices.
 
 ## Main results
@@ -56,9 +56,11 @@ Analysis of Lemma 1 (`\label{l1}`, `main.tex:100-105`) from Wang, Jiang, Feng, a
 * `Papers.arxiv_2307_16133.lemma1_iff_ne_inv_sqrt_two`
 * `Papers.arxiv_2307_16133.lemma1_of_le_half`
 * `Papers.arxiv_2307_16133.lemma1_of_ge_sqrt_three_div_two`
+* `Papers.arxiv_2307_16133.lemma1_of_bounded_away_from_inv_sqrt_two`
 * `Papers.arxiv_2307_16133.lemma1_dual_of_le_half`
 * `Papers.arxiv_2307_16133.lemma1_dual_of_ge_sqrt_three_div_two`
 * `Papers.arxiv_2307_16133.lemma1_dual_of_ne_inv_sqrt_two`
+* `Papers.arxiv_2307_16133.lemma1_dual_of_bounded_away_from_inv_sqrt_two`
 * `Papers.arxiv_2307_16133.long_one_step_inv_sqrt_two`
 -/
 
@@ -714,8 +716,7 @@ private lemma exists_final_beta_hit {V : Type*} [Fintype V] [DecidableEq V]
     rw [hα₁, ha]
     have hexp : Complex.exp (-Complex.I * (β : ℂ)) * Complex.exp (Complex.I * (α₁ : ℂ)) =
         Complex.exp (Complex.I * (α₂ : ℂ)) * Complex.exp (-Complex.I * (σ : ℂ)) := by
-      rw [← Complex.exp_add, ← Complex.exp_add]
-      congr 1; simp only [β]; push_cast; ring
+      rw [← Complex.exp_add, ← Complex.exp_add]; congr 1; simp only [β]; push_cast; ring
     calc Complex.exp (-Complex.I * (β : ℂ)) *
             ((Real.cos γ₀ : ℂ) * Complex.exp (Complex.I * (α₁ : ℂ)))
         = (Real.cos γ₀ : ℂ) * (Complex.exp (-Complex.I * (β : ℂ)) *
@@ -746,11 +747,8 @@ private lemma exists_final_beta_hit {V : Type*} [Fintype V] [DecidableEq V]
               (Real.cos γ₀ : ℂ) ^ 2 + (Real.sin γ₀ : ℂ) ^ 2) := by ring
       _ = -Complex.exp (Complex.I * (α₂ : ℂ)) := by rw [h2σ, one_mul, hsc, mul_one]
   have hcoeff2 : -(Real.sin (2 * θ) : ℂ) * (Complex.exp (-Complex.I * (β : ℂ)) * a) -
-      (Real.cos (2 * θ) : ℂ) * b = 0 := by
-    rw [ha_phase, hα₂, hb, hcos_sign, hsin_γ]
-    ring
-  conv_rhs at hstep =>
-    rw [hcoeff1, hcoeff2, zero_smul, add_zero, he₁_eq, hu_exp, smul_smul]
+      (Real.cos (2 * θ) : ℂ) * b = 0 := by rw [ha_phase, hα₂, hb, hcos_sign, hsin_γ]; ring
+  conv_rhs at hstep => rw [hcoeff1, hcoeff2, zero_smul, add_zero, he₁_eq, hu_exp, smul_smul]
   refine ⟨β, α₂ + αu + Real.pi, ?_⟩
   rw [hstep, smul_smul]
   have hphase : Complex.exp (-Complex.I * ((α₂ + αu + Real.pi : ℝ) : ℂ)) *
@@ -762,13 +760,13 @@ private lemma exists_final_beta_hit {V : Type*} [Fintype V] [DecidableEq V]
         Complex.exp (-Complex.I * (α₂ : ℂ)) * Complex.exp (-Complex.I * (αu : ℂ)) *
           Complex.exp (-Complex.I * (Real.pi : ℂ)) := by
       rw [← Complex.exp_add, ← Complex.exp_add]; congr 1; push_cast; ring
-    rw [hsplit, hpi]
     have h1 : Complex.exp (-Complex.I * (α₂ : ℂ)) * Complex.exp (Complex.I * (α₂ : ℂ)) = 1 := by
       rw [← Complex.exp_add, show -Complex.I * (α₂ : ℂ) + Complex.I * (α₂ : ℂ) = 0 by ring,
         Complex.exp_zero]
     have h2 : Complex.exp (-Complex.I * (αu : ℂ)) * Complex.exp (Complex.I * (αu : ℂ)) = 1 := by
       rw [← Complex.exp_add, show -Complex.I * (αu : ℂ) + Complex.I * (αu : ℂ) = 0 by ring,
         Complex.exp_zero]
+    rw [hsplit, hpi]
     calc Complex.exp (-Complex.I * (α₂ : ℂ)) * Complex.exp (-Complex.I * (αu : ℂ)) * -1 *
             (-Complex.exp (Complex.I * (α₂ : ℂ)) * Complex.exp (Complex.I * (αu : ℂ)))
         = (Complex.exp (-Complex.I * (α₂ : ℂ)) * Complex.exp (Complex.I * (α₂ : ℂ))) *
@@ -1081,70 +1079,78 @@ theorem lemma1_of_ge_sqrt_three_div_two {V : Type*} [Fintype V] [DecidableEq V]
       · rw [abs_le]; constructor <;> linarith
       · exact le_min (by linarith) (by linarith))
 
-/-- **General Repaired Lemma 1 (`|⟨m|s⟩| ∈ (0, 1] \ {1 / √2}`)**: exact deterministic search
-holds for every non-singular overlap, with an explicit step-count bound. -/
-theorem lemma1_of_ne_inv_sqrt_two {V : Type*} [Fintype V] [DecidableEq V]
+/-- **Quantitative Repaired Lemma 1 away from `1 / √2`**: whenever
+`δ ≤ |‖⟪m, s⟫_ℂ‖² - 1 / 2|` (`δ > 0`), exact preparation holds with explicit uniform bound
+`2p + 1 ≤ (π / (3 δ) + 5) / ‖⟪m, s⟫_ℂ‖`. -/
+theorem lemma1_of_bounded_away_from_inv_sqrt_two {V : Type*} [Fintype V] [DecidableEq V]
     {s m : EuclideanSpace ℂ V} (hs : ‖s‖ = 1) (hm : ‖m‖ = 1)
-    (hpos : 0 < ‖⟪m, s⟫_ℂ‖) (hne : ‖⟪m, s⟫_ℂ‖ ≠ (Real.sqrt 2)⁻¹) :
+    (hpos : 0 < ‖⟪m, s⟫_ℂ‖) {δ : ℝ} (hδ : 0 < δ)
+    (haway : δ ≤ |‖⟪m, s⟫_ℂ‖ ^ 2 - 1 / 2|) :
     ∃ (p : ℕ) (γ : ℝ) (β : Fin p → ℝ),
       1 ≤ p ∧
+      ((2 * p + 1 : ℕ) : ℝ) ≤ (Real.pi / (3 * δ) + 5) / ‖⟪m, s⟫_ℂ‖ ∧
       m = Complex.exp (-Complex.I * (γ : ℂ)) •
         Matrix.toEuclideanLin (groverPhaseProd s m β) s := by
   set x : ℝ := ‖⟪m, s⟫_ℂ‖
   have hle1 : x ≤ 1 := inner_norm_le_one hs hm
+  have hpi3 : 0 < Real.pi / (3 * δ) := by positivity
   by_cases hx1 : x = 1
   · obtain ⟨γ, heq⟩ := lemma1_of_eq_one hs hm hx1
-    exact ⟨1, γ, fun _ ↦ 0, le_rfl, heq⟩
+    refine ⟨1, γ, fun _ ↦ 0, le_rfl, ?_, heq⟩
+    rw [hx1, div_one]; norm_num; linarith
   · have hlt1 : x < 1 := lt_of_le_of_ne hle1 hx1
     by_cases hx_lo : x ≤ 1 / 2
-    · obtain ⟨p, γ, β, hp1, _, _, _, heq⟩ := lemma1_of_le_half hs hm hpos hx_lo
-      exact ⟨p, γ, β, hp1, heq⟩
+    · obtain ⟨p, γ, β, hp1, _, h2p, _, heq⟩ := lemma1_of_le_half hs hm hpos hx_lo
+      refine ⟨p, γ, β, hp1, h2p.trans ?_, heq⟩
+      rw [show (5 : ℝ) / (2 * x) = (5 / 2 : ℝ) / x by ring]
+      exact div_le_div_of_nonneg_right (by linarith) hpos.le
     · by_cases hx_hi : Real.sqrt 3 / 2 ≤ x
       · obtain ⟨γ, β, heq⟩ := lemma1_of_ge_sqrt_three_div_two hs hm hx_hi hlt1
-        exact ⟨2, γ, β, by omega, heq⟩
-      · -- Middle band `1/2 < x < √3/2`, `x ≠ 1/√2`: step down by `2η` every 2 steps!
-        push Not at hx_lo hx_hi
+        refine ⟨2, γ, β, by omega, ?_, heq⟩
+        rw [le_div_iff₀ hpos]; norm_num; nlinarith
+      · push Not at hx_lo hx_hi
+        have hne : x ≠ (Real.sqrt 2)⁻¹ := fun heq ↦ by
+          have hx2 : x ^ 2 = 1 / 2 := by
+            rw [heq, inv_pow, Real.sq_sqrt (by norm_num)]; norm_num
+          rw [hx2, sub_self, abs_zero] at haway; linarith
         set θ : ℝ := Real.arcsin x
         have hθ_gt : Real.pi / 6 < θ := by
           have hpi6 : Real.arcsin (1 / 2) = Real.pi / 6 := by
             rw [← Real.sin_pi_div_six, Real.arcsin_sin (by linarith [Real.pi_pos])
               (by linarith [Real.pi_pos])]
-          rw [← hpi6]
-          exact Real.arcsin_lt_arcsin (by linarith) hx_lo hlt1.le
+          exact hpi6 ▸ Real.arcsin_lt_arcsin (by linarith) hx_lo hlt1.le
         have hθ_lt : θ < Real.pi / 3 := by
-          have hpi3 : Real.arcsin (Real.sqrt 3 / 2) = Real.pi / 3 := by
+          have hpi3' : Real.arcsin (Real.sqrt 3 / 2) = Real.pi / 3 := by
             rw [← Real.sin_pi_div_three, Real.arcsin_sin (by linarith [Real.pi_pos])
               (by linarith [Real.pi_pos])]
-          rw [← hpi3]
-          exact Real.arcsin_lt_arcsin (by linarith) hx_hi (by
+          exact hpi3' ▸ Real.arcsin_lt_arcsin (by linarith) hx_hi (by
             have : Real.sqrt 3 < 2 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
             linarith)
-        have hθ_ne : θ ≠ Real.pi / 4 := by
-          intro heq
-          apply hne
-          have := congrArg Real.sin heq
-          rw [Real.sin_arcsin (by linarith) hlt1.le, Real.sin_pi_div_four] at this
-          rw [this]
-          have h2 : Real.sqrt 2 ≠ 0 := by positivity
+        have hθ_ne : θ ≠ Real.pi / 4 := fun heq ↦ hne <| by
+          have hs := congrArg Real.sin heq
+          rw [Real.sin_arcsin (by linarith) hlt1.le, Real.sin_pi_div_four] at hs
+          rw [hs]; have h2 : Real.sqrt 2 ≠ 0 := by positivity
           field_simp; rw [Real.sq_sqrt (by norm_num)]
         set γ₀ : ℝ := min (2 * θ) (Real.pi - 2 * θ)
         set η : ℝ := Real.pi / 2 - γ₀
-        have hη_eq : η = Real.pi / 2 - γ₀ := rfl
         have hη_pos : 0 < η := by
-          simp only [η, γ₀]
-          rcases lt_or_gt_of_ne hθ_ne with h | h
+          simp only [η, γ₀]; rcases lt_or_gt_of_ne hθ_ne with h | h
           · rw [min_eq_left (by linarith)]; linarith
           · rw [min_eq_right (by linarith)]; linarith
         have hη_lt : η < Real.pi / 6 := by
-          simp only [η, γ₀]
-          rcases lt_or_gt_of_ne hθ_ne with h | h
+          simp only [η, γ₀]; rcases lt_or_gt_of_ne hθ_ne with h | h
           · rw [min_eq_left (by linarith)]; linarith
           · rw [min_eq_right (by linarith)]; linarith
+        have hγ_pos : 0 < γ₀ := by
+          simp only [γ₀]; exact lt_min (by linarith) (by linarith)
+        have hγ_le : γ₀ ≤ Real.pi / 2 := min_two_mul_le_pi_div_two θ
+        have hφ₀_ge : Real.pi / 6 < Real.pi / 2 - θ := by linarith
+        have hφ₀_le : Real.pi / 2 - θ < Real.pi / 3 := by linarith
         set φ₀ : ℝ := Real.pi / 2 - θ
-        have hφ₀_eq : φ₀ = Real.pi / 2 - θ := rfl
         set r : ℕ := Nat.floor (φ₀ / (2 * η))
-        have hr_le : (r : ℝ) * (2 * η) ≤ φ₀ :=
-          (le_div_iff₀ (by positivity)).mp (Nat.floor_le (div_nonneg (by linarith) (by positivity)))
+        have hr_le_div : (r : ℝ) ≤ φ₀ / (2 * η) :=
+          Nat.floor_le (div_nonneg (by linarith [hφ₀_ge]) (by positivity))
+        have hr_le : (r : ℝ) * (2 * η) ≤ φ₀ := (le_div_iff₀ (by positivity)).mp hr_le_div
         have hr_gt : φ₀ - 2 * η < (r : ℝ) * (2 * η) := by
           have h1 := (div_lt_iff₀ (by positivity)).mp (Nat.lt_floor_add_one (φ₀ / (2 * η)))
           linarith
@@ -1154,71 +1160,97 @@ theorem lemma1_of_ne_inv_sqrt_two {V : Type*} [Fintype V] [DecidableEq V]
             else Real.pi / 2 + η - (φ₀ - ((j / 2 : ℕ) : ℝ) * (2 * η))
           else γ₀
         obtain ⟨γ, β, heq⟩ := groverPhaseProd_of_angle_chain hs hm hpos hlt1
-          (k := 2 * r + 1) φ
-          (by simp [φ, φ₀, θ, x])
-          (by simp [φ, γ₀, θ, x])
-          (fun j hj ↦ by
+          (k := 2 * r + 1) φ (by simp [φ, φ₀, θ, x]) (by simp [φ, γ₀, θ, x])
+          (fun j _ ↦ by
             by_cases hjr : j ≤ 2 * r
             · simp only [φ, hjr, ↓reduceIte]
-              have hdiv_le : ((j / 2 : ℕ) : ℝ) ≤ (r : ℝ) := by exact_mod_cast (by omega : j / 2 ≤ r)
+              have hdiv_le : ((j / 2 : ℕ) : ℝ) ≤ (r : ℝ) := by
+                exact_mod_cast (by omega : j / 2 ≤ r)
               by_cases hev : j % 2 = 0
               · simp only [hev, ↓reduceIte]
-                constructor <;> nlinarith
+                exact ⟨by nlinarith [hr_le, hη_pos], by nlinarith [hφ₀_le, hη_pos, Real.pi_pos]⟩
               · simp only [hev, ↓reduceIte]
                 have hdiv_lt : ((j / 2 : ℕ) : ℝ) + 1 ≤ (r : ℝ) := by
                   exact_mod_cast (by omega : j / 2 + 1 ≤ r)
-                constructor <;> nlinarith
-            · simp only [φ, hjr, ↓reduceIte]
-              constructor <;> linarith)
+                exact ⟨by nlinarith [hφ₀_le, hη_pos, Real.pi_pos], by nlinarith [hr_le, hη_pos]⟩
+            · simp only [φ, hjr, ↓reduceIte]; exact ⟨hγ_pos.le, hγ_le⟩)
           (fun j hj ↦ by
-            change |φ j - γ₀| ≤ φ (j + 1) ∧
-              φ (j + 1) ≤ min (φ j + γ₀) (Real.pi - (φ j + γ₀))
+            change |φ j - γ₀| ≤ φ (j + 1) ∧ φ (j + 1) ≤ min (φ j + γ₀) (Real.pi - (φ j + γ₀))
             by_cases hjr : j < 2 * r
-            · have hj1 : j ≤ 2 * r := hjr.le
-              have hj2 : j + 1 ≤ 2 * r := hjr
+            · have hj1 : j ≤ 2 * r := hjr.le; have hj2 : j + 1 ≤ 2 * r := hjr
               simp only [φ, hj1, hj2, ↓reduceIte]
+              have hdiv_lt : ((j / 2 : ℕ) : ℝ) + 1 ≤ (r : ℝ) := by
+                exact_mod_cast (by omega : j / 2 + 1 ≤ r)
+              set cur : ℝ := φ₀ - ((j / 2 : ℕ) : ℝ) * (2 * η)
+              have hcur : 2 * η ≤ cur ∧ cur ≤ φ₀ := ⟨by nlinarith, by nlinarith [hη_pos]⟩
+              have hsum_id : γ₀ + η = Real.pi / 2 := by dsimp only [η]; ring
               by_cases hev : j % 2 = 0
               · have hodd : ¬ (j + 1) % 2 = 0 := by omega
-                have hdiv : (j + 1) / 2 = j / 2 := by omega
-                simp only [hev, hodd, hdiv, ↓reduceIte]
-                set cur : ℝ := φ₀ - ((j / 2 : ℕ) : ℝ) * (2 * η)
-                have hcur_eq : cur = φ₀ - ((j / 2 : ℕ) : ℝ) * (2 * η) := rfl
-                have hdiv_lt : ((j / 2 : ℕ) : ℝ) + 1 ≤ (r : ℝ) := by
-                  exact_mod_cast (by omega : j / 2 + 1 ≤ r)
-                have hcur_ge : 2 * η ≤ cur := by nlinarith
-                have hcur_le : cur ≤ φ₀ := by nlinarith
-                constructor
-                · rw [abs_le]; constructor <;> linarith
-                · exact le_min (by linarith) (by linarith)
+                simp only [hev, hodd, show (j + 1) / 2 = j / 2 by omega, ↓reduceIte]
+                exact ⟨by rw [abs_le]; constructor <;>
+                  linarith [hcur.1, hcur.2, hsum_id, hφ₀_le, Real.pi_pos],
+                  le_min (by linarith [hcur.1, hsum_id]) (by linarith [hcur.2, hsum_id])⟩
               · have hev' : (j + 1) % 2 = 0 := by omega
-                have hdiv : (j + 1) / 2 = j / 2 + 1 := by omega
-                simp only [hev, hev', hdiv, ↓reduceIte]
-                set cur : ℝ := φ₀ - ((j / 2 : ℕ) : ℝ) * (2 * η)
-                have hcur_eq : cur = φ₀ - ((j / 2 : ℕ) : ℝ) * (2 * η) := rfl
-                have hdiv_lt : ((j / 2 : ℕ) : ℝ) + 1 ≤ (r : ℝ) := by
-                  exact_mod_cast (by omega : j / 2 + 1 ≤ r)
-                have hcur_ge : 2 * η ≤ cur := by nlinarith
-                have hcur_le : cur ≤ φ₀ := by nlinarith
-                have hnext : φ₀ - ((j / 2 + 1 : ℕ) : ℝ) * (2 * η) = cur - 2 * η := by
-                  simp only [cur]; push_cast; ring
-                rw [hnext]
-                constructor
-                · rw [show Real.pi / 2 + η - cur - γ₀ = 2 * η - cur by linarith,
-                    abs_of_nonpos (by linarith)]; linarith
-                · exact le_min (by linarith) (by linarith)
+                simp only [hev, hev', show (j + 1) / 2 = j / 2 + 1 by omega, ↓reduceIte]
+                rw [show φ₀ - ((j / 2 + 1 : ℕ) : ℝ) * (2 * η) = cur - 2 * η by
+                  simp only [cur]; push_cast; ring]
+                exact ⟨by rw [show Real.pi / 2 + η - cur - γ₀ = 2 * η - cur by linarith [hsum_id],
+                  abs_of_nonpos (by linarith [hcur.1])]; linarith [hcur.1],
+                  le_min (by linarith [hcur.1, hsum_id]) (by linarith [hcur.2, hsum_id])⟩
             · have hjeq : j = 2 * r := by omega
               subst hjeq
               simp only [φ, le_rfl, ↓reduceIte, Nat.mul_mod_right,
-                show ¬ (2 * r + 1 ≤ 2 * r) by omega,
-                show 2 * r / 2 = r by omega]
+                show ¬ (2 * r + 1 ≤ 2 * r) by omega, show 2 * r / 2 = r by omega]
               set cur : ℝ := φ₀ - (r : ℝ) * (2 * η)
-              have hcur_eq : cur = φ₀ - (r : ℝ) * (2 * η) := rfl
-              have hcur0 : 0 ≤ cur := by linarith
-              have hcur_lt : cur < 2 * η := by linarith
-              constructor
-              · rw [abs_le]; constructor <;> linarith
-              · exact le_min (by linarith) (by linarith))
-        exact ⟨2 * r + 2, γ, β, by omega, heq⟩
+              have hcur : 0 ≤ cur ∧ cur < 2 * η := ⟨by linarith, by linarith⟩
+              have hsum_id : γ₀ + η = Real.pi / 2 := by dsimp only [η]; ring
+              exact ⟨by rw [abs_le]; constructor <;> linarith [hcur.1, hcur.2, hsum_id, hη_lt],
+                le_min (by linarith [hcur.1]) (by linarith [hcur.2, hsum_id])⟩)
+        have hη_abs : η = |Real.pi / 2 - 2 * θ| := by
+          rcases le_total (2 * θ) (Real.pi - 2 * θ) with h | h
+          · rw [show η = Real.pi / 2 - min (2 * θ) (Real.pi - 2 * θ) from rfl,
+              min_eq_left h, abs_of_nonneg (by linarith)]
+          · rw [show η = Real.pi / 2 - min (2 * θ) (Real.pi - 2 * θ) from rfl, min_eq_right h,
+              show Real.pi / 2 - (Real.pi - 2 * θ) = 2 * θ - Real.pi / 2 by ring,
+              abs_of_nonpos (by linarith)]; ring
+        have hcos2 : Real.cos (2 * θ) = -2 * (x ^ 2 - 1 / 2) := by
+          rw [Real.cos_two_mul, Real.cos_sq', Real.sin_arcsin (by linarith) hlt1.le]; ring
+        have hη_ge : 2 * δ ≤ η := by
+          calc 2 * δ ≤ 2 * |x ^ 2 - 1 / 2| := by linarith
+            _ = |Real.cos (2 * θ)| := by rw [hcos2, abs_mul, show |(-2 : ℝ)| = 2 by norm_num]
+            _ = |Real.sin (Real.pi / 2 - 2 * θ)| := by rw [Real.sin_pi_div_two_sub]
+            _ ≤ |Real.pi / 2 - 2 * θ| := Real.abs_sin_le_abs
+            _ = η := hη_abs.symm
+        have hr_bd : (r : ℝ) ≤ Real.pi / (12 * δ) := by
+          calc (r : ℝ) ≤ φ₀ / (2 * η) := hr_le_div
+            _ ≤ (Real.pi / 3) / (2 * (2 * δ)) :=
+                div_le_div₀ (by positivity) hφ₀_le.le (by positivity) (by linarith)
+            _ = Real.pi / (12 * δ) := by ring
+        have h4r : 4 * (r : ℝ) + 5 ≤ Real.pi / (3 * δ) + 5 := by
+          calc 4 * (r : ℝ) + 5 ≤ 4 * (Real.pi / (12 * δ)) + 5 := by linarith
+            _ = Real.pi / (3 * δ) + 5 := by ring
+        refine ⟨2 * r + 2, γ, β, by omega, ?_, heq⟩
+        rw [show ((2 * (2 * r + 2) + 1 : ℕ) : ℝ) = 4 * (r : ℝ) + 5 by push_cast; ring,
+          le_div_iff₀ hpos]
+        exact (mul_le_mul h4r hlt1.le hpos.le (by linarith)).trans_eq (mul_one _)
+
+/-- **General Repaired Lemma 1 (`|⟨m|s⟩| ∈ (0, 1] \ {1 / √2}`)**: exact deterministic search
+holds for every non-singular overlap. -/
+theorem lemma1_of_ne_inv_sqrt_two {V : Type*} [Fintype V] [DecidableEq V]
+    {s m : EuclideanSpace ℂ V} (hs : ‖s‖ = 1) (hm : ‖m‖ = 1)
+    (hpos : 0 < ‖⟪m, s⟫_ℂ‖) (hne : ‖⟪m, s⟫_ℂ‖ ≠ (Real.sqrt 2)⁻¹) :
+    ∃ (p : ℕ) (γ : ℝ) (β : Fin p → ℝ),
+      1 ≤ p ∧
+      m = Complex.exp (-Complex.I * (γ : ℂ)) •
+        Matrix.toEuclideanLin (groverPhaseProd s m β) s := by
+  have hδ : 0 < |‖⟪m, s⟫_ℂ‖ ^ 2 - 1 / 2| := abs_pos.mpr fun h0 ↦ hne <| by
+    have hsq : ‖⟪m, s⟫_ℂ‖ ^ 2 = ((Real.sqrt 2)⁻¹) ^ 2 := by
+      rw [inv_pow, Real.sq_sqrt (by norm_num)]; linarith
+    have hpos2 : 0 < ‖⟪m, s⟫_ℂ‖ + (Real.sqrt 2)⁻¹ := by positivity
+    nlinarith
+  obtain ⟨p, γ, β, hp1, _, heq⟩ :=
+    lemma1_of_bounded_away_from_inv_sqrt_two hs hm hpos hδ le_rfl
+  exact ⟨p, γ, β, hp1, heq⟩
 
 /-- **Complete iff characterization of Lemma 1 (`main.tex:100-105`)**:
 For any unit states `s, m` with `0 < ‖⟪m, s⟫_ℂ‖`, deterministic preparation by
@@ -1237,10 +1269,10 @@ theorem lemma1_iff_ne_inv_sqrt_two {V : Type*} [Fintype V] [DecidableEq V]
     obtain ⟨p, γ, β, _, heq⟩ := lemma1_of_ne_inv_sqrt_two hs hm hpos hne
     exact ⟨p, γ, β, heq⟩
 
-/-! ### 4. Dual Form (for Eqs. (13), (16), (21)) and Quarter-Turn `1 / √2` Bypass -/
+/-! ### 4. Dual Form (for Eqs. (5), (7), (10)) and Quarter-Turn `1 / √2` Bypass -/
 
 /-- Dual alternating product `∏_{k=1}^p U₂(θ_k) R` where `U₂(θ) = phaseOp w₀ θ` and `R` acts
-as `2|w₁⟩⟨w₁| - I` on `span{w₀, w₁}` (matching Eqs. (13), (16), and (21) of `main.tex`). -/
+as `2|w₁⟩⟨w₁| - I` on `span{w₀, w₁}` (matching Eqs. (5), (7), and (10) of `main.tex`). -/
 theorem dual_of_groverPhaseProd {V : Type*} [Fintype V] [DecidableEq V]
     {w₀ w₁ : EuclideanSpace ℂ V} (hw₀ : ‖w₀‖ = 1) (hw₁ : ‖w₁‖ = 1)
     {R : Matrix V V ℂ}
@@ -1384,6 +1416,25 @@ theorem lemma1_dual_of_ne_inv_sqrt_two {V : Type*} [Fintype V] [DecidableEq V]
   exact ⟨p, -γ + (p : ℝ) * Real.pi, fun k ↦ -β k.rev, hp1,
     dual_of_groverPhaseProd hw₀ hw₁ hR_w₁ hR_w₀ heq⟩
 
+/-- Dual form of repaired Lemma 1 away from `1 / √2`: whenever
+`δ ≤ |‖⟪w₀, w₁⟫_ℂ‖² - 1 / 2|` (`δ > 0`), `2p + 1 ≤ (π / (3 δ) + 5) / ‖⟪w₀, w₁⟫_ℂ‖`. -/
+theorem lemma1_dual_of_bounded_away_from_inv_sqrt_two {V : Type*} [Fintype V] [DecidableEq V]
+    {w₀ w₁ : EuclideanSpace ℂ V} (hw₀ : ‖w₀‖ = 1) (hw₁ : ‖w₁‖ = 1)
+    (hpos : 0 < ‖⟪w₀, w₁⟫_ℂ‖) {δ : ℝ} (hδ : 0 < δ)
+    (haway : δ ≤ |‖⟪w₀, w₁⟫_ℂ‖ ^ 2 - 1 / 2|)
+    {R : Matrix V V ℂ}
+    (hR_w₁ : Matrix.toEuclideanLin R w₁ = w₁)
+    (hR_w₀ : Matrix.toEuclideanLin R w₀ = (2 * ⟪w₁, w₀⟫_ℂ) • w₁ - w₀) :
+    ∃ (p : ℕ) (γ : ℝ) (θ : Fin p → ℝ),
+      1 ≤ p ∧
+      ((2 * p + 1 : ℕ) : ℝ) ≤ (Real.pi / (3 * δ) + 5) / ‖⟪w₀, w₁⟫_ℂ‖ ∧
+      w₁ = Complex.exp (-Complex.I * (γ : ℂ)) •
+        Matrix.toEuclideanLin (finProd fun k : Fin p ↦ phaseOp w₀ (θ k) * R) w₀ := by
+  obtain ⟨p, γ, β, hp1, hbd, heq⟩ :=
+    lemma1_of_bounded_away_from_inv_sqrt_two hw₁ hw₀ hpos hδ haway
+  exact ⟨p, -γ + (p : ℝ) * Real.pi, fun k ↦ -β k.rev, hp1, hbd,
+    dual_of_groverPhaseProd hw₀ hw₁ hR_w₁ hR_w₀ heq⟩
+
 /-- **Long's 1-step quarter-turn bypass at `|⟨w₀|w₁⟩| = 1 / √2`**: if `e₁, e₂` are orthonormal,
 `w₀ = (1/√2)(e₁ + e₂)`, and `W` acts as `W e₁ = e₁` and `W e₂ = -i e₂`, then a single call
 `phaseOp w₀ (-π/2) * W` prepares `e₁` up to global phase `e^{i π / 4}`. -/
@@ -1401,28 +1452,22 @@ theorem long_one_step_inv_sqrt_two {V : Type*} [Fintype V] [DecidableEq V]
   have he₂₁ : ⟪e₂, e₁⟫_ℂ = 0 := by rw [← inner_conj_symm, horth]; simp
   set r : ℂ := ((Real.sqrt 2 : ℝ) : ℂ)⁻¹
   have hr2 : r ^ 2 = (2 : ℂ)⁻¹ := by
-    simp only [r, inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-    norm_num
+    simp only [r, inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; norm_num
   have hsq2 : r * r = (2 : ℂ)⁻¹ := by rw [← sq, hr2]
   have hexp_half : Complex.exp (-Complex.I * ((-(Real.pi / 2) : ℝ) : ℂ)) = Complex.I := by
     rw [show -Complex.I * ((-(Real.pi / 2) : ℝ) : ℂ) = (Real.pi : ℂ) / 2 * Complex.I by
       push_cast; ring, Complex.exp_pi_div_two_mul_I]
-  have hexp_quarter : Complex.exp (-Complex.I * ((Real.pi / 4 : ℝ) : ℂ)) =
-      r * (1 - Complex.I) := by
+  have hexp_quarter : Complex.exp (-Complex.I * ((Real.pi / 4 : ℝ) : ℂ)) = r * (1 - Complex.I) := by
     rw [show -Complex.I * ((Real.pi / 4 : ℝ) : ℂ) = ((-(Real.pi / 4) : ℝ) : ℂ) * Complex.I by
       push_cast; ring, Complex.exp_mul_I]
+    have h2 : Real.sqrt 2 ≠ 0 := by positivity
     have hcos_r : Real.cos (-(Real.pi / 4)) = (Real.sqrt 2)⁻¹ := by
-      rw [Real.cos_neg, Real.cos_pi_div_four]
-      have h2 : Real.sqrt 2 ≠ 0 := by positivity
-      field_simp; rw [Real.sq_sqrt (by norm_num)]
+      rw [Real.cos_neg, Real.cos_pi_div_four]; field_simp; rw [Real.sq_sqrt (by norm_num)]
     have hsin_r : Real.sin (-(Real.pi / 4)) = -(Real.sqrt 2)⁻¹ := by
-      rw [Real.sin_neg, Real.sin_pi_div_four]
-      have h2 : Real.sqrt 2 ≠ 0 := by positivity
-      field_simp; rw [Real.sq_sqrt (by norm_num)]
+      rw [Real.sin_neg, Real.sin_pi_div_four]; field_simp; rw [Real.sq_sqrt (by norm_num)]
     rw [← Complex.ofReal_cos, ← Complex.ofReal_sin, hcos_r, hsin_r, Complex.ofReal_neg,
       Complex.ofReal_inv]
-    change r + (-r) * Complex.I = r * (1 - Complex.I)
-    ring
+    change r + (-r) * Complex.I = r * (1 - Complex.I); ring
   have hw₀' : w₀ = r • e₁ + r • e₂ := hw₀
   have hWw₀ : Matrix.toEuclideanLin W w₀ = r • e₁ + (r * (-Complex.I)) • e₂ := by
     rw [hw₀', map_add, map_smul, map_smul, hWe₁, hWe₂, smul_smul]
@@ -1430,41 +1475,22 @@ theorem long_one_step_inv_sqrt_two {V : Type*} [Fintype V] [DecidableEq V]
     rw [hWw₀, hw₀']
     simp only [inner_add_left, inner_add_right, inner_smul_left, inner_smul_right,
       he₁₁, he₂₂, horth, he₂₁, mul_one, mul_zero, add_zero, zero_add]
-    have hconj : starRingEnd ℂ r = r := by
-      simp only [r, map_inv₀, Complex.conj_ofReal]
+    have hconj : starRingEnd ℂ r = r := by simp only [r, map_inv₀, Complex.conj_ofReal]
     rw [hconj]
     calc r * r + r * -Complex.I * r = (r * r) * (1 - Complex.I) := by ring
       _ = (2 : ℂ)⁻¹ * (1 - Complex.I) := by rw [hsq2]
   rw [toEuclideanLin_mul_apply, toEuclideanLin_phaseOp, hexp_half, hinner, hWw₀, hw₀', hexp_quarter]
-  have h2_ne : (2 : ℂ) ≠ 0 := by norm_num
   have hI2 : Complex.I ^ 2 = -1 := Complex.I_sq
   ext i
   simp only [WithLp.ofLp_smul, WithLp.ofLp_sub, WithLp.ofLp_add, Pi.smul_apply, Pi.sub_apply,
     Pi.add_apply, smul_eq_mul]
-  have hcoeff1 : r * (1 - Complex.I) *
-      (r - (1 - Complex.I) * ((2 : ℂ)⁻¹ * (1 - Complex.I)) * r) = 1 := by
-    calc r * (1 - Complex.I) * (r - (1 - Complex.I) * ((2 : ℂ)⁻¹ * (1 - Complex.I)) * r)
-        = r ^ 2 * ((1 - Complex.I) - (2 : ℂ)⁻¹ * (1 - 3 * Complex.I + 3 * Complex.I ^ 2 -
-            Complex.I * Complex.I ^ 2)) := by ring
-      _ = (2 : ℂ)⁻¹ * 2 := by rw [hr2, hI2]; ring
-      _ = 1 := inv_mul_cancel₀ h2_ne
-  have hcoeff2 : r * (1 - Complex.I) *
-      (r * -Complex.I - (1 - Complex.I) * ((2 : ℂ)⁻¹ * (1 - Complex.I)) * r) = 0 := by
-    calc r * (1 - Complex.I) *
-            (r * -Complex.I - (1 - Complex.I) * ((2 : ℂ)⁻¹ * (1 - Complex.I)) * r)
-        = r ^ 2 * (1 - Complex.I) *
-            (-Complex.I - (2 : ℂ)⁻¹ * (1 - 2 * Complex.I + Complex.I ^ 2)) := by ring
-      _ = 0 := by rw [hI2]; ring
-  have hlin : r * (1 - Complex.I) *
-      (r * e₁.ofLp i + r * -Complex.I * e₂.ofLp i -
-        (1 - Complex.I) * ((2 : ℂ)⁻¹ * (1 - Complex.I)) * (r * e₁.ofLp i + r * e₂.ofLp i)) =
-      (r * (1 - Complex.I) * (r - (1 - Complex.I) * ((2 : ℂ)⁻¹ * (1 - Complex.I)) * r)) *
-          e₁.ofLp i +
-      (r * (1 - Complex.I) * (r * -Complex.I -
-          (1 - Complex.I) * ((2 : ℂ)⁻¹ * (1 - Complex.I)) * r)) * e₂.ofLp i := by ring
-  rw [hlin, hcoeff1, hcoeff2]
-  ring
-
+  calc e₁.ofLp i = (r ^ 2 * 2) * e₁.ofLp i := by
+        rw [hr2, inv_mul_cancel₀ (by norm_num : (2 : ℂ) ≠ 0), one_mul]
+    _ = r ^ 2 * ((1 - Complex.I) - (2 : ℂ)⁻¹ * (1 - 3 * Complex.I + 3 * Complex.I ^ 2 -
+          Complex.I * Complex.I ^ 2)) * e₁.ofLp i + r ^ 2 * (1 - Complex.I) *
+          (-Complex.I - (2 : ℂ)⁻¹ * (1 - 2 * Complex.I + Complex.I ^ 2)) * e₂.ofLp i := by
+        rw [hI2]; ring
+    _ = r * (1 - Complex.I) * (r * e₁.ofLp i + r * -Complex.I * e₂.ofLp i - (1 - Complex.I) *
+          ((2 : ℂ)⁻¹ * (1 - Complex.I)) * (r * e₁.ofLp i + r * e₂.ofLp i)) := by ring
 end Repairs
-
 end Papers.arxiv_2307_16133

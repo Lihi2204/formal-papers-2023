@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anant Asthana, Shreev Goyal, "Rainbow Stars
    and Rota's Basis Conjecture for Graphic Matroids", arXiv:2310.19242,
-   https://arxiv.org/abs/2310.19242v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2310.19242v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2310_19242.Decompositions
 # Rainbow Star Decompositions for Distinct-Center Monochromatic Stars
 
 Formalization of Section 3.1 (`\label{thm:starsdifferent}` and `\label{prop:onlyone}`) of Asthana
-and Goyal (`arXiv:2310.19242v1`, *"Rainbow Stars and Rota's Basis Conjecture for Graphic
+and Goyal (`arXiv:2310.19242v2`, *"Rainbow Stars and Rota's Basis Conjecture for Graphic
 Matroids"*): when an `n`-vertex connected finite multigraph `G` is edge-colored with `n - 1` colors
 so that every color class is a spanning star with a distinct center, `G` admits a decomposition
 into `n - 1` edge-disjoint rainbow spanning stars (`StarsToStars`), and this decomposition is
@@ -48,7 +48,7 @@ unique.
 
 ## Source correspondence
 
-Source paper: Anant Asthana and Shreev Goyal, `arXiv:2310.19242v1` (`main.tex`), Section 3.1:
+Source paper: Anant Asthana and Shreev Goyal, `arXiv:2310.19242v2` (`main.tex`), Section 3.1:
 
 * `\label{thm:starsdifferent}`: `distinctCenterRainbowStar`,
   `distinctCenterRainbowStar_isRainbowSpanningStarAt`,

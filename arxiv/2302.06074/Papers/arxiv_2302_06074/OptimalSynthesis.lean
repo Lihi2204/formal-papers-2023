@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v3, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Asymptotically Optimal Reversible Circuit Synthesis (Theorems 1 and 11)
 
-This module formalizes Section 3 of arXiv:2302.06074v1 ("Asymptotically optimal synthesis of
+This module formalizes Section 3 of arXiv:2302.06074v3 ("Asymptotically optimal synthesis of
 reversible circuits" by Xian Wu Lvzhou Li): the target-state encoding `P_{map}`, the iterative
 main-swap reduction (**Theorem 11**), the main asymptotically optimal `O(2^n n / log n)`
 zero-ancilla synthesis theorem (**Theorem 1**), and the worked `n = 8, m = 2` example

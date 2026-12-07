@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giulia Ferrandi, Michiel E. Hochstenbach,
-   "Limited memory gradient methods for unconstrained optimization", arXiv:2308.15145v1,
-   https://arxiv.org/abs/2308.15145v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Limited memory gradient methods for unconstrained optimization", arXiv:2308.15145v2,
+   https://arxiv.org/abs/2308.15145v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ rank-deficient Cholesky, pivoted QR, and SVD Lyapunov decompositions.
 
 ## Main declarations & source correspondence
 
-Read against `lmsd2.tex` (`arXiv:2308.15145v1`):
+Read against `lmsd2.tex` (`arXiv:2308.15145v2`):
 - **Proposition 6 (`\label{prop:ls-sym}`, `\eqref{eq:lya}`, `lmsd2.tex:646-670`)**:
   `prop_ls_sym_B`, `prop_ls_sym_H`, `symmFrobeniusLeastSquares_m_one`,
   `symmFrobeniusLeastSquares_H_m_one`, `symmFrobeniusLeastSquares_residual_ge`,

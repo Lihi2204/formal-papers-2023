@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jingcheng Lu and Eitan Tadmor, "Revisting high-resolution schemes with van Albada slope limiter",
-arXiv:2304.00437 (v1), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
+arXiv:2304.00437 (v2), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Normed.Group.Tannery
 
 Formalization of the infinite-lattice $\ell^1(\mathbb{Z})$ semi-discrete non-staggered MUSCL TVD
 theory and central-upwind / Rusanov specializations from Section 3.2.2 of Lu and Tadmor
-(arXiv:2304.00437v1):
+(arXiv:2304.00437v2):
 
 1. **Infinite-lattice $\ell^1(\mathbb{Z})$ semi-discrete TVD stability and global ODE existence**:
    unconditional summability `summable_musclVanAlbada_tv_deriv`, exact summation-by-parts
@@ -69,7 +69,7 @@ theory and central-upwind / Rusanov specializations from Section 3.2.2 of Lu and
 
 ## Source correspondence
 
-Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v1),
+Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v2),
 Section 2.2 and Section 3.2.2:
 - Infinite-lattice semi-discrete TVD on `ℤ`: `summable_musclVanAlbada_tv_deriv`,
   `tsum_musclVanAlbada_tv_deriv_eq`, `tsum_musclVanAlbada_tv_deriv_le_zero`,

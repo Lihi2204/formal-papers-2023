@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifei Duan, Yongqiang Cai, "A Minimal
-   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v1),
+   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v2),
    https://arxiv.org/abs/2312.12903. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.Diffeomorph.Perturbation
 
 Formalization of the Brenier–Gangbo $L^p$ density pillar from Section 4.4 of Yifei Duan and
 Yongqiang Cai, *A Minimal Control Family of Dynamical Systems for Universal Approximation*
-(`arXiv:2312.12903v1`, `root.tex`, line 935, citing
+(`arXiv:2312.12903v2`, `root.tex`, line 935, citing
 `\cite{Brenier2003Approximation}`): for $d \ge 2$ and $1 \le p < \infty$, the
 orientation-preserving diffeomorphism group $\mathrm{Diff}_0(\mathbb{R}^d)$ is dense in
 $C(\Omega, \mathbb{R}^d)$ with respect to the $L^p(\Omega)$ norm on any compact set
@@ -41,7 +41,7 @@ Section 4.5 is formalized separately in `WhitneyGraphDiffeo.lean`.)
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2312.12903v1`):
+* `root.tex` (`arXiv:2312.12903v2`):
   - Section 4.4 (`root.tex:935`): `exists_diffZero_lp_approx_of_continuousOn`.
 
 ## Formalization Notes

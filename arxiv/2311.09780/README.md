@@ -1,5 +1,7 @@
 # Model Checking for Closed-Loop Robot Reactive Planning
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Model Checking for Closed-Loop Robot Reactive Planning* by Christopher
 Chandler, Bernd Porr, Alice Miller, and Giulia Lafratta, proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -10,7 +12,7 @@ Chandler, Bernd Porr, Alice Miller, and Giulia Lafratta, proved under standard L
 - **Author(s)**: Christopher Chandler, Bernd Porr, Alice Miller, Giulia Lafratta
 - **Copyright**: Copyright © 2023 Christopher Chandler, Bernd Porr, Alice Miller, Giulia Lafratta
   (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.09780 (`arXiv:2311.09780`); DOI:
+- **Source**: https://arxiv.org/abs/2311.09780 (`arXiv:2311.09780v1`); DOI:
   https://doi.org/10.4204/EPTCS.395.6; EPTCS 395, 2023, pp. 77-94
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hasan Arslan, Alnour Altoum, and Hilal Karakus
-Arslan, "An Inversion Statistic on the Hyperoctahedral Group", arXiv:2307.05198 (v1),
+Arslan, "An Inversion Statistic on the Hyperoctahedral Group", arXiv:2307.05198 (v2),
 https://arxiv.org/abs/2307.05198. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ This module formalizes the positive-root slice decomposition $\Psi_i$, the $i$-i
 $\mathrm{inv}_i(w)$, the inversion table $I(w)$, the enumeration rank in the $B_n$-type radix
 system, and the iterative order-removal reconstruction bijection from Section 3 of Hasan Arslan,
 Alnour Altoum, and Hilal Karakus Arslan, *"An Inversion Statistic on the Hyperoctahedral Group"*
-(`arXiv:2307.05198v1`).
+(`arXiv:2307.05198v2`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ Alnour Altoum, and Hilal Karakus Arslan, *"An Inversion Statistic on the Hyperoc
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2307.05198v1`, Section 3,
+Corresponds to `main.tex` (`arXiv:2307.05198v2`, Section 3,
 lines 241–462):
 - Positive-root slices $\Psi_i$, $i$-inversion count $\mathrm{inv}_i(w)$, inversion table $I(w)$,
   and rank (lines 245–248): `posRootsSlice`, `mem_posRootsSlice_iff`,
@@ -104,7 +104,7 @@ lines 241–462):
 ## Formalization Notes
 
 In the second sentence of Theorem 3.1 on lines 255–256 of
-`main.tex` (`arXiv:2307.05198v1`), after Equation
+`main.tex` (`arXiv:2307.05198v2`), after Equation
 writes $\{(j, n + 1 - i) : j < n + 1 - i, \beta_j < \beta_{n+1-i}, r_{n+1-i} \ne 0\}$, the prose
 specialization for $r_{n+1-i} = 1$ writes $\{(i, j) : i < j, \beta_j < \beta_{n+1-i}\}$, reusing
 the outer parameter $i$ in the bound condition $i < j$ in place of $j < n + 1 - i$. For

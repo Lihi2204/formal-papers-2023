@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathanael Bosch, Philipp Hennig, Filip
    Tronarp, "Probabilistic Exponential Integrators", arXiv:2305.14978,
-   https://arxiv.org/abs/2305.14978v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.14978v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 Complete formalization in Lean with standard axioms of the probabilistic exponential
 Rosenbrock-type ODE solver and the three benchmark initial-value problems in Bosch, Hennig, and
-Tronarp (*Probabilistic Exponential Integrators*, `arXiv:2305.14978v1`): local linearization
+Tronarp (*Probabilistic Exponential Integrators*, `arXiv:2305.14978v2`): local linearization
 around the filtering mean $E_0 \mu_n$, step-dependent IOUP rate updates $L_n = J_n$, default `EK1`
 Rosenbrock steps and multi-step runs, vanishing spatial Fréchet derivative of the Rosenbrock
 remainder at the linearization point, exact reduction to fixed-rate probabilistic exponential
@@ -85,7 +85,7 @@ model.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2305.14978v1`):
+- `paper.tex` (`arXiv:2305.14978v2`):
   - `\label{sec:rosenbrock}`, `\label{eq:rosenbrock-ivp}`:
     `rosenbrockLinearizationPoint`, `rosenbrockLocalJacobian`, `rosenbrockRemainder`,
     `peiRosenbrockStep`, `peiRosenbrockEk1Step`, `peiRosenbrockRun`, `peiRosenbrockEk1Run`,
@@ -103,7 +103,7 @@ model.
     `reactionDiffusionGridSize`, `reactionDiffusionDiffusion`, `reactionDiffusionTimeSpan`,
     `neumannDiscreteLaplacian`, `logisticReaction`, `reactionDiffusionSemilinearField`,
     `reactionDiffusionInitialCondition`.
-- `appendix.tex` (`arXiv:2305.14978v1`):
+- `appendix.tex` (`arXiv:2305.14978v2`):
   - `\label{appendix:experiments}`, `\label{eq:burgers-ode}`:
     `burgersDiscreteLaplacian_apply`, `isSymm_burgersDiscreteLaplacian`,
     `posSemidef_neg_burgersDiscreteLaplacian`, `burgersAdvection_apply`,

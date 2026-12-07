@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yalin Rao, Vivekananda Roy, "Necessary and
    sufficient conditions for posterior propriety for generalized linear mixed models",
-   arXiv:2302.00665 (v1), https://arxiv.org/abs/2302.00665v1. Original paper copyright (c) 2023
+   arXiv:2302.00665 (v2), https://arxiv.org/abs/2302.00665v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Papers.arxiv_2302_00665.Necessity
 
 This module formalizes Section 5 of Yalin Rao and Vivekananda Roy,
 *"Necessary and sufficient conditions for posterior propriety for generalized linear mixed models"*
-(`arXiv:2302.00665v1`), together with link-cdf verifications (probit and logistic) and a
+(`arXiv:2302.00665v2`), together with link-cdf verifications (probit and logistic) and a
 full-rank $(X, Z)$ benchmark exercising improper power priors and the approximate independence
 Jeffreys' prior $\pi_J(\beta, \tau)$:
 
@@ -109,7 +109,7 @@ Jeffreys' prior $\pi_J(\beta, \tau)$:
 
 ## Source correspondence
 
-Anchored to `glmmpropriety_final.tex` (`arXiv:2302.00665v1`):
+Anchored to `glmmpropriety_final.tex` (`arXiv:2302.00665v2`):
 - Section 2.1.1 (, Corollaries 1 & 2, lines 335–375): binary GLMM propriety
   witnesses (`ex_fullRank_binary_gammaPrior_proper`, `ex_fullRank_binary_powerPrior_proper`).
 - Section 3.1 (, Theorem 4 & Corollary 4, lines 505–549): necessary

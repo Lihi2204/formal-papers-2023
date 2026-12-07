@@ -1,5 +1,7 @@
 # Exploring the Approximation Capabilities of Multiplicative Neural Networks for Smooth Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Ido Ben-Shaul, Tomer Galanti, and Shai Dekel, *"Exploring the
 Approximation Capabilities of Multiplicative Neural Networks for Smooth Functions"*
 (`arXiv:2301.04605v1`, `arxiv_version.tex`), proved under standard

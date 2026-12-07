@@ -1,5 +1,7 @@
 # Random Walks and Moving Boundaries: Estimating Diffusant Penetration into Dense Rubbers
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors:** Surendra Nepal, Magnus Ögren, Yosief Wondmagegne, and Adrian Muntean
 * **Publication:** *Probabilistic Engineering Mechanics* **74** (2023), 103546 ([DOI: 10.1016/j.probengmech.2023.103546](https://doi.org/10.1016/j.probengmech.2023.103546))
 * **arXiv version:** `arXiv:2305.08520v1`

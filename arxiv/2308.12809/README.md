@@ -1,5 +1,7 @@
 # Matrix elements of $SO(3)$ in $\mathfrak{sl}_3$ representations as bispectral multivariate functions (`arXiv:2308.12809v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nicolas Crampé, Julien Gaboriaud, Loïc Poulain d’Andecy, and Luc Vinet,
 *Matrix elements of $SO(3)$ in $\mathfrak{sl}_3$ representations as bispectral multivariate
 functions*, `arXiv:2308.12809v2` (`rotation-su3_v2.tex`), published in *Journal of Mathematical

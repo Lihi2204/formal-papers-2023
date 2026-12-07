@@ -1,5 +1,7 @@
 # Spectrahedral Geometry of Graph Sparsifiers (`arXiv:2306.06204`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Catherine Babecki, Stefan Steinerberger, and Rekha R. Thomas, *"Spectrahedral Geometry of Graph Sparsifiers"*, `arXiv:2306.06204v1` (DOI `10.1137/23m1610069`).

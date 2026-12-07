@@ -1,5 +1,7 @@
 # Minimally Comparing Relational Abstract Domains (`arXiv:2305.16212`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, Algorithm 1 (`CommonVarSet`), termination,
 fixed-point correctness, complexity analysis, entailment carry-over elimination, and concrete
 relational abstract domain instantiations from Kenny Ballou and Elena Sherman, *"Minimally
@@ -13,7 +15,7 @@ All proofs are verified with zero `sorry`s under standard Lean axioms (`propext`
 - **Title**: *Minimally Comparing Relational Abstract Domains*
 - **Author(s)**: Kenny Ballou, Elena Sherman
 - **Copyright**: Copyright © 2023 Kenny Ballou, Elena Sherman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.16212 (`arXiv:2305.16212`); DOI: https://doi.org/10.1007/978-3-031-45332-8_8
+- **Source**: https://arxiv.org/abs/2305.16212 (`arXiv:2305.16212v1`); DOI: https://doi.org/10.1007/978-3-031-45332-8_8
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -35,7 +37,6 @@ formal proof.
 | `Papers.arxiv_2305_16212.Algorithm` | Counterexamples to the unextended literal hypotheses, repaired termination (`terminates_of_weaklyExtensive`, `terminates_in_card_of_extensive`), `Ensure` postcondition (`commonVarSetState_eq_s1_s2`), Equation (1) correctness and minimality (`commonVarSet_isFixedPoint`, `commonVarSet_isMinimal`, `domainCommonVarSet_isMinimal`), bridges to `OrderHom.nextFixed`, `OrderHom.lfp`, and finite Kleene iteration, monotonicity in `Δ`, best/worst cases, and `fullSetCommonVarSet_isMinimal` for general `ClosureOperator`s. |
 | `Papers.arxiv_2305_16212.Complexity` | Exact per-operator call bounds (`calls1_le_card_add_one`, `calls2_le_card_add_one`), iteration bounds (`iterations_le_two_mul_card`, `iterations_le_card_of_extensive`), non-asymptotic and `Cslib.CostIsBigO` `O(N) · (C_{Δ₁} + C_{Δ₂})` cost theorems (`totalDeltaCost_le`, `totalDeltaCost_isBigO`, `iterations_isBigO`), and the alternating-chain `Θ(N)` tightness family (`altOp1`, `altOp2`, `altChain_exact_complexity`). |
 | `Papers.arxiv_2305_16212.Domains` | Precision outcome partition (`precisionOutcome_partition`), disjoint-support entailment factorization (`precisionLE_inter_iff_of_disjoint_vars`), carry-over and incomparability disentanglement (`carryOver_precision_of_unchanged`, `disentangle_incomparable_of_disjoint`), reachability and connected-component operators (`reachClosure`, `ccClosure`, `commonVarSet_reach_subset_cc`), `ConstraintFormula.ccDomain` end-to-end factorization (`ccDomain_algorithm1_precision_factorization`), `ZoneInvariant` and Figure 1 / Section 3.2 walkthrough (`fig1_incoming_precision`, `fig1_false_full_carryover`, `fig1_false_minimal_comparison`, `fig1_true_walkthrough`), the 7-interval Relational Predicates partition (`predBasis_partition`), and unconditional non-vacuity witnesses (`nonvacuity_commonVarSet_zones`, `nonvacuity_disentanglement`, `nonvacuity_ccDomain_factorization`). |
-| `Papers.arxiv_2305_16212` | Public re-export umbrella for the package. |
 
 ## Source Correspondence
 
@@ -43,9 +44,9 @@ formal proof.
 | :--- | :--- |
 | Precision relations `⪯`, `≡`, `≺`, `≻`, `≺≻` (§1, §4.4, §5; `main.tex:196–202, 703–709, 741, 802`) | `PrecisionLE`, `PrecisionEquiv`, `PrecisionLT`, `PrecisionGT`, `PrecisionIncomp`, `PrecisionOutcome`, `precisionOutcome_partition` |
 | Carry-over precision & incomparability disentanglement (§1, §2.1–2.2, §5.1–5.2; `main.tex:204–210, 289–295, 789–794, 828–834`) | `precisionLE_inter_iff_of_disjoint_vars`, `carryOver_precision_of_unchanged`, `disentangle_incomparable_of_disjoint`, `models_split_of_cc_closed`, `ccDomain_algorithm1_precision_factorization` |
-| Figure 1 running example & Section 3.2 walkthrough (`\label{fig:example}`, `main.tex:278–405, 540–557`) | `ZoneConstraint`, `ZoneInvariant`, `Fig1Var`, `fig1_incoming_precision`, `fig1_false_full_carryover`, `fig1_false_minimal_comparison`, `fig1_true_walkthrough` |
-| Problem definition Equation (1) (`\label{probDef}`, `main.tex:451–463`) | `IsCommonVarFixedPoint`, `IsMinimalCommonVarFixedPoint`, `commonVarSet_isFixedPoint`, `commonVarSet_isMinimal`, `toSub_commonVarSet_eq_nextFixed`, `toSub_commonVarSet_eq_lfp`, `toSub_commonVarSet_eq_iterate_card` |
-| Algorithm 1 `CommonVarSet` (`\label{alg:fixed-point-union}`, `main.tex:466–496`) | `CommonVarState`, `initState`, `step`, `runFuel`, `commonVarSetState`, `commonVarSet`, `domainCommonVarSet`, `domainCommonVarSet_isMinimal` |
+| Figure 1 running example & Section 3.2 walkthrough (`main.tex:278–405, 540–557`) | `ZoneConstraint`, `ZoneInvariant`, `Fig1Var`, `fig1_incoming_precision`, `fig1_false_full_carryover`, `fig1_false_minimal_comparison`, `fig1_true_walkthrough` |
+| Problem definition Equation (1) (`main.tex:451–463`) | `IsCommonVarFixedPoint`, `IsMinimalCommonVarFixedPoint`, `commonVarSet_isFixedPoint`, `commonVarSet_isMinimal`, `toSub_commonVarSet_eq_nextFixed`, `toSub_commonVarSet_eq_lfp`, `toSub_commonVarSet_eq_iterate_card` |
+| Algorithm 1 `CommonVarSet` (`main.tex:466–496`) | `CommonVarState`, `initState`, `step`, `runFuel`, `commonVarSetState`, `commonVarSet`, `domainCommonVarSet`, `domainCommonVarSet_isMinimal` |
 | Termination proof (`main.tex:470–471, 568–589`) | `termination_counterexample_empty`, `termination_counterexample_nonempty`, `step_card_sum_gt_of_weaklyExtensive`, `terminates_of_weaklyExtensive`, `commonVarSetState_eq_s1_s2`, `terminates_in_card_of_extensive` |
 | Complexity `O(N) · (C_{Δ₁} + C_{Δ₂})` & worst-case single-variable growth (`main.tex:591–598`) | `calls1_le_card_add_one`, `calls2_le_card_add_one`, `iterations_le_two_mul_card`, `iterations_le_card_of_extensive`, `totalDeltaCost_le`, `iterations_isBigO`, `totalDeltaCost_isBigO`, `altChain_exact_complexity` |
 | Best/worst cases & `Δ`-quality monotonicity (`main.tex:445–447, 559–567, 1064–1083`) | `commonVarSet_worst_case_full`, `commonVarSet_best_case_empty`, `commonVarSet_mono_operators` |

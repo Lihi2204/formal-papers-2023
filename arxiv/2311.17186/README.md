@@ -1,7 +1,9 @@
 # Higher order interactions lead to "reluctant" synchrony breaking
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Sören von der Gracht, Eddie Nijholt, and Bob Rink,
-*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v2`, DOI
+*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v3`, DOI
 `10.1098/rspa.2023.0945`).
 
 > **Scope & Formalization Note Disclosure:** Every declaration in this formalization lives inside
@@ -11,17 +13,16 @@ Formalization in Lean 4 (`v4.36.0`) of Sören von der Gracht, Eddie Nijholt, and
 > $y_0(\lambda), y_1(\lambda) \sim \lambda^{\hat{p}}$ for $\hat{p} = \min(s_1, \dots, s_n, 1)$
 > is unconditionally refuted along the pitchfork branch of **Example 5.1** and repaired using the
 > sharp leading invariant $\tilde{p} = \min(s_\Sigma, \min(2 \min_i s_i, 1))$
-> (`genericComponentOrder`); see [`## Refuted Key Results`](#refuted-key-results) and
-> `## Formalization Notes`.
+> (`genericComponentOrder`); see [`## Formalization Notes`](#formalization-notes).
 
 ## Formalization Notes
 
 ### 1. Theorem 4.2 Leading Auxiliary Order Exponent $\hat{p}$
 
-- **Compiled location**: `main.tex` (Section 4, Theorem 4.2 and its proof at `main.tex:660-662`),
-  contrasted with Section 5, Example 5.1 and Eq. (5.1) (`main.tex:784-830`), in Sören von der
-  Gracht, Eddie Nijholt, and Bob Rink, *Higher order interactions lead to "reluctant" synchrony
-  breaking* (`arXiv:2311.17186v2`).
+- **Compiled location**: `main.tex` (Section 4, Theorem 4.2 at `main.tex:508-511` and its proof at
+  `main.tex:660-662`), contrasted with Section 5, Example 5.1 and Eq. (5.1) (`main.tex:784-830`), in
+  Sören von der Gracht, Eddie Nijholt, and Bob Rink, *Higher order interactions lead to "reluctant"
+  synchrony breaking* (`arXiv:2311.17186v3`).
 
 - **Note**: On a fully synchrony-breaking core branch $x(\lambda) = (x_0(\lambda), \dots,
   x_k(\lambda))$ with component orders $x_i(\lambda) \sim \lambda^{s_i}$ ($s_i = \infty$ if
@@ -88,47 +89,18 @@ Formalization in Lean 4 (`v4.36.0`) of Sören von der Gracht, Eddie Nijholt, and
     whenever `genericComponentOrder x = paperHatOrder x` (in particular whenever $1 \le \min_i s_i$
     or $\sum_{i=0}^k x_i(\lambda) \sim \lambda^{\min_i s_i}$, covering Examples 4.3, 5.2, and 5.3,
     and Remark 6).
+- **Downstream results not formalized**: None (every downstream claim is formalized and holds under
+  the adjusted formulation).
 
 ## Source & Attribution
 
 - **Title**: *Higher order interactions lead to "reluctant" synchrony breaking*
 - **Author(s)**: Sören von der Gracht, Eddie Nijholt, Bob Rink
 - **Copyright**: Copyright © 2023 Sören von der Gracht, Eddie Nijholt, Bob Rink (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.17186 (`arXiv:2311.17186`, staged `arXiv:2311.17186v2`); DOI: https://doi.org/10.1098/rspa.2023.0945; *Proceedings of the Royal Society A*
+- **Source**: https://arxiv.org/abs/2311.17186 (`arXiv:2311.17186`, staged `arXiv:2311.17186v3`); DOI: https://doi.org/10.1098/rspa.2023.0945; *Proceedings of the Royal Society A*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 4.2 component-order exponent (`main.tex:508-511`, `main.tex:660-662`, `arXiv:2311.17186v2`)** —
-  disproved by `Papers.arxiv_2311_17186.Hypernetwork.not_hasAsymptoticPower_paperHatOrder_ex2BranchPos`
-  (`PitchforkCore.lean:917-956`), with joint standing-hypothesis non-vacuity proved in
-  `Papers.arxiv_2311_17186.Hypernetwork.ex2Core_exists_open_dense_reluctantBifurcation`
-  (`ReluctantBifurcation.lean:1429-1471`); see `## Formalization Notes`. The paper states that for a generic
-  smooth auxiliary response $F$, the continued auxiliary components satisfy
-  $y_0(\lambda), y_1(\lambda) \sim \lambda^{\hat{p}}$ with $\hat{p} = \min(s_1, \dots, s_n, 1)$
-  (`paperHatOrder`). Because half-permutation symmetry forces the linear $\mathbf{X}$-part of $F$
-  to depend solely on the core coordinate sum $\sum_{i=0}^k x_i$, whenever the core coordinates
-  exhibit leading-order cancellation ($\sum_i x_i = o(\lambda^{\min_i s_i})$ with
-  $\min_i s_i < 1$), the $\lambda^{\hat{p}}$ term vanishes identically for **every** smooth
-  half-permutation-invariant response $F$. Along the positive pitchfork branch
-  $x^+(\lambda) = (\sqrt{\lambda}, -\sqrt{\lambda}, 0)$ of Example 5.1 (`main.tex:784-830`),
-  `paperHatOrder ex2BranchPos = 1 / 2`, yet for every smooth half-permutation-invariant $F$ with
-  $F(0,0;0) = 0$ and $\partial_Y F(0,0;0) \ne 0$, every local solution $y(\lambda) \to 0$ of either
-  auxiliary slice satisfies $y(\lambda) = O(\lambda^1)$ and
-  $\neg \mathrm{HasAsymptoticPower}(y, \hat{p})$ (matching the concrete stable equilibria in
-  `ex2AugBranchPos_stability_and_asymptotics` and `ex2AugBranchNeg_stability_and_asymptotics`,
-  `PitchforkCore.lean:630-684`, where $y_0, y_1 \sim \lambda^1$ and
-  $y_0 - y_1 \sim \lambda^{3/2}$). Replacing `paperHatOrder x` by the sharp invariant
-  `genericComponentOrder x` ($\tilde{p} = \min(s_\Sigma, \min(2 \min_i s_i, 1)) < \bar{p}$, where
-  $s_\Sigma$ is the order of $\sum_i x_i(\lambda)$) repairs Theorem 4.2 in full generality
-  (`exists_open_dense_reluctantBifurcation_augmented`,
-  `exists_open_dense_reluctantBifurcation_partialAugmented`), while
-  `exists_open_dense_reluctantBifurcation_augmented_paperHatOrder` recovers `paperHatOrder x`
-  whenever $\tilde{p} = \hat{p}$ (e.g., when $1 \le \min_i s_i$ or
-  $\sum_i x_i(\lambda) \sim \lambda^{\min_i s_i}$). Downstream results not formalized: none (every
-  downstream claim is formalized and holds under the adjusted formulation).
 
 ## Truthful Formalization Scope
 

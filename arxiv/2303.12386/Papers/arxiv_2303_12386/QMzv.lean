@@ -39,25 +39,25 @@ Formalization of Sections 2.2 and 2.3 of Masataka Satoh, *Generalized quasi-shuf
   evaluation $\zeta_q : \widehat{\mathfrak{H}}^0 \to \mathbb{Q}[[q]]$.
 - `indexQStuffle`, `qStuffle`, `qStuffle_comm`, `qStuffle_assoc`, `qStuffle_mem_qHatOne`,
   `qStuffle_mem_qHatZero`, `qZeta_qStuffle`:
-  $q$-stuffle product $\ast_q$ with $e_k \diamond_q e_l = e_{k+l}$ and Proposition `qst:hom`
+  $q$-stuffle product $\ast_q$ with $e_k \diamond_q e_l = e_{k+l}$ and Proposition 2.13
   ($\zeta_q(w)\zeta_q(u) = \zeta_q(w \ast_q u)$ on $\widehat{\mathfrak{H}}^0$).
 - `qPolylog`, `qLi`, `qActionA`, `qActionB`, `qWordAction`, `qAction`,
   `qAction_qGenA_pow_qPolylog`, `qLi_eq_qAction_one`:
   extended multiple $q$-polylogarithms $\mathrm{Li}^q_{k_1, \dots, k_r}(z)$, action of
-  $\widehat{\mathfrak{H}}^1$ on $\mathbb{Q}[[q, z]]$, Lemma on line 460
-  ($a^{n-1} \mathrm{Li}^q_{1, k_2, \dots, k_r}(z) = \mathrm{Li}^q_{n, k_2, \dots, k_r}(z)$),
-  and Proposition `ex11` ($\mathrm{Li}^q_w = w \cdot 1$ for $w \in \widehat{\mathfrak{H}}^1$).
+  $\widehat{\mathfrak{H}}^1$ on $\mathbb{Q}[[q, z]]$, Lemma 2.17 (`main.tex:460`,
+  $a^{n-1} \mathrm{Li}^q_{1, k_2, \dots, k_r}(z) = \mathrm{Li}^q_{n, k_2, \dots, k_r}(z)$),
+  and Proposition 2.18 ($\mathrm{Li}^q_w = w \cdot 1$ for $w \in \widehat{\mathfrak{H}}^1$).
 
 ## Source correspondence
 
 Sections 2.2–2.3 (lines 378–515) of `main.tex`:
-- Subsection `\label{chapter:qmzv}` (lines 384–407): `QAlgebra`, `QHatOne`, `QHatZero`,
+- Section 2.2 (lines 384–407): `QAlgebra`, `QHatOne`, `QHatZero`,
   `qOneIndexEquiv`, `instAlgebraLaurentPolynomialPowerSeries`, `qMzv`, `qZeta`.
-- Definition `\label{def:stuffle}` & Proposition `\label{qst:hom}` (lines 409–428):
+- Definition 2.12 & Proposition 2.13 (lines 409–428):
   `qStuffle`, `qStuffle_comm`, `qStuffle_assoc`, `qStuffle_mem_qHatOne`, `qStuffle_mem_qHatZero`,
   `qZeta_qStuffle`.
-- Subsection `\label{Multiple_q-poly}` (lines 434–515): `qPolylog`, `qLi`, `qActionA`, `qActionB`,
-  `qAction`, Lemma on line 460 (`qAction_qGenA_pow_qPolylog`), and Proposition `\label{ex11}`
+- Section 2.3 (lines 434–515): `qPolylog`, `qLi`, `qActionA`, `qActionB`,
+  `qAction`, Lemma 2.17 (line 460, `qAction_qGenA_pow_qPolylog`), and Proposition 2.18
   (`qLi_eq_qAction_one`).
 
 ## Formalization notes
@@ -65,7 +65,7 @@ Sections 2.2–2.3 (lines 378–515) of `main.tex`:
 None in Sections 2.2 and 2.3 (lines 378–515).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_12386
 
@@ -94,18 +94,18 @@ noncomputable def qGenB : QAlgebra := MonoidAlgebra.single (FreeMonoid.of .b) 1
 /-- The word generator $e_k = a^k b \in \widehat{\mathfrak{H}}$ for $k \ge 0$. -/
 noncomputable def qGenE (k : ℕ) : QAlgebra := qGenA ^ k * qGenB
 
-lemma qGenA_def : qGenA = MonoidAlgebra.single (FreeMonoid.of .a) 1 := rfl
-lemma qGenB_def : qGenB = MonoidAlgebra.single (FreeMonoid.of .b) 1 := rfl
-lemma qGenE_def (k : ℕ) : qGenE k = qGenA ^ k * qGenB := rfl
+lemma qGenA_def : qGenA = MonoidAlgebra.single (FreeMonoid.of .a) 1 := by rfl
+lemma qGenB_def : qGenB = MonoidAlgebra.single (FreeMonoid.of .b) 1 := by rfl
+lemma qGenE_def (k : ℕ) : qGenE k = qGenA ^ k * qGenB := by rfl
 @[simp] lemma qGenE_zero : qGenE 0 = qGenB := by simp [qGenE_def]
 lemma qGenE_succ (k : ℕ) : qGenE (k + 1) = qGenA * qGenE k := by
   rw [qGenE_def, pow_succ', mul_assoc, ← qGenE_def]
 
 /-- A word $w \in \{a, b\}^*$ lies in $\widehat{\mathfrak{H}}^1$ iff $w = 1$ or ends with $b$. -/
-def IsQOneWord (w : QWord) : Prop := w = 1 ∨ w.toList.getLast? = some .b
+@[expose] def IsQOneWord (w : QWord) : Prop := w = 1 ∨ w.toList.getLast? = some .b
 /-- A word $w \in \{a, b\}^*$ lies in $\widehat{\mathfrak{H}}^0$ iff $w = 1$ or starts with $a$
 and ends with $b$. -/
-def IsQZeroWord (w : QWord) : Prop :=
+@[expose] def IsQZeroWord (w : QWord) : Prop :=
   w = 1 ∨ (w.toList.head? = some .a ∧ w.toList.getLast? = some .b)
 
 @[simp, grind =] lemma isQOneWord_iff (w : QWord) :
@@ -132,10 +132,10 @@ noncomputable def QHatZero : Submodule (LaurentPolynomial ℚ) QAlgebra :=
 
 lemma qHatOne_def : QHatOne =
     MonoidAlgebra.supported (LaurentPolynomial ℚ) (LaurentPolynomial ℚ)
-      {w : QWord | IsQOneWord w} := rfl
+      {w : QWord | IsQOneWord w} := by rfl
 lemma qHatZero_def : QHatZero =
     MonoidAlgebra.supported (LaurentPolynomial ℚ) (LaurentPolynomial ℚ)
-      {w : QWord | IsQZeroWord w} := rfl
+      {w : QWord | IsQZeroWord w} := by rfl
 
 private lemma mem_qSupported_iff {S : Set QWord} {f : QAlgebra} :
     f ∈ MonoidAlgebra.supported (LaurentPolynomial ℚ) (LaurentPolynomial ℚ) S ↔
@@ -174,9 +174,9 @@ def qWordOfIndex : List ℕ → QWord
   | [] => 1
   | k :: ks => FreeMonoid.of .a ^ k * FreeMonoid.of .b * qWordOfIndex ks
 
-@[simp] lemma qWordOfIndex_nil : qWordOfIndex [] = 1 := rfl
+@[simp] lemma qWordOfIndex_nil : qWordOfIndex [] = 1 := by rfl
 @[simp] lemma qWordOfIndex_cons (k : ℕ) (ks : List ℕ) :
-    qWordOfIndex (k :: ks) = FreeMonoid.of .a ^ k * FreeMonoid.of .b * qWordOfIndex ks := rfl
+    qWordOfIndex (k :: ks) = FreeMonoid.of .a ^ k * FreeMonoid.of .b * qWordOfIndex ks := by rfl
 
 private lemma toList_of_a_pow (k : ℕ) :
     (FreeMonoid.of QLetter.a ^ k).toList = List.replicate k .a := by
@@ -261,8 +261,8 @@ def qOneIndexEquiv : List ℕ ≃ {w : QWord // IsQOneWord w} where
       (w.2.elim (fun h1 ↦ Or.inl ⟨by simp [h1], rfl⟩) Or.inr)
 
 @[simp, grind =] lemma qOneIndexEquiv_apply (ks : List ℕ) :
-    (qOneIndexEquiv ks).1 = qWordOfIndex ks := rfl
-@[simp] lemma qOneIndexEquiv_nil : (qOneIndexEquiv []).1 = 1 := rfl
+    (qOneIndexEquiv ks).1 = qWordOfIndex ks := by rfl
+lemma qOneIndexEquiv_nil : (qOneIndexEquiv []).1 = 1 := by rfl
 
 lemma single_qOneIndex_cons (k : ℕ) (ks : List ℕ) :
     MonoidAlgebra.single (qOneIndexEquiv (k :: ks)).1 (1 : LaurentPolynomial ℚ) =
@@ -275,7 +275,8 @@ lemma single_qOneIndex_cons (k : ℕ) (ks : List ℕ) :
 
 /-- An index list $[k_1, \dots, k_r]$ is admissible for $\widehat{\mathfrak{H}}^0$ iff it is empty
 or $k_1 \ge 1$. -/
-def IsAdmissibleQIndex (ks : List ℕ) : Prop := ks = [] ∨ ∃ k ≥ 1, ∃ rest, ks = k :: rest
+@[expose] def IsAdmissibleQIndex (ks : List ℕ) : Prop :=
+  ks = [] ∨ ∃ k ≥ 1, ∃ rest, ks = k :: rest
 
 @[simp] lemma isAdmissibleQIndex_nil : IsAdmissibleQIndex [] := Or.inl rfl
 @[simp, grind =] lemma isAdmissibleQIndex_cons (k : ℕ) (ks : List ℕ) :
@@ -334,7 +335,7 @@ lemma algebraMap_laurent_C (r : ℚ) :
 /-- The $q$-integer $[m]_q = \sum_{j=0}^{m-1} q^j \in \mathbb{Q}[[q]]$. -/
 noncomputable def qInt (m : ℕ) : PowerSeries ℚ := ∑ j ∈ Finset.range m, PowerSeries.X ^ j
 
-lemma qInt_def (m : ℕ) : qInt m = ∑ j ∈ Finset.range m, PowerSeries.X ^ j := rfl
+lemma qInt_def (m : ℕ) : qInt m = ∑ j ∈ Finset.range m, PowerSeries.X ^ j := by rfl
 @[simp] lemma qInt_zero : qInt 0 = 0 := by simp [qInt_def]
 @[simp] lemma qInt_one : qInt 1 = 1 := by simp [qInt_def]
 
@@ -368,7 +369,7 @@ noncomputable def qSingleTerm (k m : ℕ) : PowerSeries ℚ :=
   PowerSeries.X ^ (k * (m + 1)) * (qInt (m + 1))⁻¹ ^ k
 
 lemma qSingleTerm_def (k m : ℕ) :
-    qSingleTerm k m = PowerSeries.X ^ (k * (m + 1)) * (qInt (m + 1))⁻¹ ^ k := rfl
+    qSingleTerm k m = PowerSeries.X ^ (k * (m + 1)) * (qInt (m + 1))⁻¹ ^ k := by rfl
 @[simp] lemma qSingleTerm_zero (m : ℕ) : qSingleTerm 0 m = 1 := by simp [qSingleTerm_def]
 lemma qSingleTerm_add (a b m : ℕ) : qSingleTerm a m * qSingleTerm b m = qSingleTerm (a + b) m := by
   simp only [qSingleTerm_def, add_mul, pow_add]; ring
@@ -478,7 +479,8 @@ noncomputable def qZeta : QAlgebra →ₗ[LaurentPolynomial ℚ] PowerSeries ℚ
     if h : IsQZeroWord w then qMzv (qOneIndexEquiv.symm ⟨w, isQZeroWord_imp_one h⟩) else 0
 
 lemma qZeta_def : qZeta = qLinearLift fun w ↦
-    if h : IsQZeroWord w then qMzv (qOneIndexEquiv.symm ⟨w, isQZeroWord_imp_one h⟩) else 0 := rfl
+    if h : IsQZeroWord w then qMzv (qOneIndexEquiv.symm ⟨w, isQZeroWord_imp_one h⟩) else 0 := by
+  rfl
 
 lemma qZeta_single_of_isQZeroWord {w : QWord} (hw : IsQZeroWord w) (c : LaurentPolynomial ℚ) :
     qZeta (MonoidAlgebra.single w c) =
@@ -503,7 +505,7 @@ lemma qZeta_qOneIndex {ks : List ℕ} (hks : IsAdmissibleQIndex ks) :
 
 end QMZVDef
 
-/-! ### Section 3: $q$-Stuffle Product $\ast_q$ and Proposition `qst:hom` -/
+/-! ### Section 3: $q$-Stuffle Product $\ast_q$ and Proposition 2.13 -/
 
 section QStuffle
 
@@ -625,7 +627,7 @@ lemma qStuffle_def : qStuffle = qBilinearLift fun u v ↦
         ((indexQStuffle (qOneIndexEquiv.symm ⟨u, hu⟩) (qOneIndexEquiv.symm ⟨v, hv⟩)).map
           fun cs ↦ MonoidAlgebra.single (qOneIndexEquiv cs).1 1).sum
       else 0
-    else 0 := rfl
+    else 0 := by rfl
 
 lemma qStuffle_single_oneWord {u v : QWord} (hu : IsQOneWord u) (hv : IsQOneWord v)
     (c d : LaurentPolynomial ℚ) :
@@ -972,7 +974,7 @@ noncomputable def qPolylog : List ℕ → PowerSeries (PowerSeries ℚ)
   | k :: rest =>
     PowerSeries.mk fun m ↦ match m with | 0 => 0 | m0 + 1 => qSingleTerm k m0 * qMzvBound m0 rest
 
-@[simp] lemma qPolylog_nil : qPolylog [] = 1 := rfl
+@[simp] lemma qPolylog_nil : qPolylog [] = 1 := by rfl
 @[simp] lemma qPolylog_cons_coeff_zero (k : ℕ) (rest : List ℕ) :
     PowerSeries.coeff 0 (qPolylog (k :: rest)) = 0 := by simp [qPolylog]
 @[simp] lemma qPolylog_cons_coeff_succ (k m0 : ℕ) (rest : List ℕ) :
@@ -986,7 +988,7 @@ noncomputable def qLi : QAlgebra →ₗ[LaurentPolynomial ℚ] PowerSeries (Powe
     if h : IsQOneWord w then qPolylog (qOneIndexEquiv.symm ⟨w, h⟩) else 0
 
 lemma qLi_def : qLi = qLinearLift fun w ↦
-    if h : IsQOneWord w then qPolylog (qOneIndexEquiv.symm ⟨w, h⟩) else 0 := rfl
+    if h : IsQOneWord w then qPolylog (qOneIndexEquiv.symm ⟨w, h⟩) else 0 := by rfl
 
 lemma qLi_single_oneWord {w : QWord} (hw : IsQOneWord w) (c : LaurentPolynomial ℚ) :
     qLi (MonoidAlgebra.single w c) = c • qPolylog (qOneIndexEquiv.symm ⟨w, hw⟩) := by
@@ -1056,7 +1058,7 @@ $b \cdot g = \left(\sum_{m \ge 1} z^m\right) g = \frac{z}{1 - z} g$. -/
 noncomputable def qActionB (g : PowerSeries (PowerSeries ℚ)) : PowerSeries (PowerSeries ℚ) :=
   qPosGeomZ * g
 
-lemma qActionB_def (g : PowerSeries (PowerSeries ℚ)) : qActionB g = qPosGeomZ * g := rfl
+lemma qActionB_def (g : PowerSeries (PowerSeries ℚ)) : qActionB g = qPosGeomZ * g := by rfl
 
 @[simp] lemma qActionB_coeff_zero (g : PowerSeries (PowerSeries ℚ)) :
     PowerSeries.coeff 0 (qActionB g) = 0 := by
@@ -1138,7 +1140,7 @@ noncomputable def qAction :
       PowerSeries (PowerSeries ℚ) →ₗ[LaurentPolynomial ℚ] PowerSeries (PowerSeries ℚ) :=
   qLinearLift fun w ↦ qListAction w.toList
 
-lemma qAction_def : qAction = qLinearLift fun w ↦ qListAction w.toList := rfl
+lemma qAction_def : qAction = qLinearLift fun w ↦ qListAction w.toList := by rfl
 
 lemma qAction_single (w : QWord) (c : LaurentPolynomial ℚ) (g : PowerSeries (PowerSeries ℚ)) :
     qAction (MonoidAlgebra.single w c) g = c • qWordAction w g := by

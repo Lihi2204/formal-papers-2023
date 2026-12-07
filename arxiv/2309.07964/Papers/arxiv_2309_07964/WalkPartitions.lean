@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Greg Bodwin, Lily Wang, "Improved Shortest Path Restoration Lemmas for Multiple Edge
-   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v1),
-   https://arxiv.org/abs/2309.07964v1. Original paper copyright (c) 2023 the author(s), licensed
+   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v2),
+   https://arxiv.org/abs/2309.07964v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -12,7 +12,7 @@ module
 public import Papers.arxiv_2309_07964.Defs
 
 /-!
-# Walk Slices, Contiguous Walk Partitions, and Restorability (`arXiv:2309.07964v1`, Section 2)
+# Walk Slices, Contiguous Walk Partitions, and Restorability (`arXiv:2309.07964v2`, Section 2)
 
 Index-based walk slices, inductive contiguous walk partitions, chain-to-partition and
 partition-to-chain conversions, `(q, r)`-restorability relative to `f` edge faults, and
@@ -30,7 +30,7 @@ monotonicity of restorability.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2309.07964v1`, Section 2):
+Corresponds to `main.tex` (`arXiv:2309.07964v2`, Section 2):
 - Section 2 Definition (Restorable): `IsRestorable`, `IsRestorableNat`.
 - Section 2 Remark (Monotonicity of Restorability): `isRestorable_add_one_left`,
   `isRestorable_add_one_right`, `not_isRestorable_of_not_add_one_left`,

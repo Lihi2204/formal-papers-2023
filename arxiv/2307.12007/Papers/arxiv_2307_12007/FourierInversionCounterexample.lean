@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subham De, "Meromorphic Continuation Of
-   Global Zeta Function For Number Fields", arXiv:2307.12007 (v1),
-   https://arxiv.org/abs/2307.12007v1, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
+   Global Zeta Function For Number Fields", arXiv:2307.12007 (v3),
+   https://arxiv.org/abs/2307.12007v3, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2307_12007.RestrictedFourier
 
 This module formalizes the boundary counterexample for Section 1.3 (Proposition 1.3.2(iii),
 `main.tex` lines 248–252) of Subham De, *Meromorphic Continuation Of Global Zeta Function For Number
-Fields* (`arXiv:2307.12007v1`):
+Fields* (`arXiv:2307.12007v3`):
 
 * On the compact circle group `Circle` with normalized Haar probability measure
   `TauCeti.haarProb Circle` (regarded as a single-factor restricted direct product with $H = \top$),
@@ -38,13 +38,13 @@ Fields* (`arXiv:2307.12007v1`):
 
 ## Source correspondence
 
-* Section 1.3 (`arXiv:2307.12007v1`, lines 248–252):
+* Section 1.3 (`arXiv:2307.12007v3`, lines 248–252):
   - Proposition 1.3.2(iii) boundary counterexample:
     `exists_continuous_integrable_not_integrable_l1FourierTransform_circle`.
 
 ## Formalization notes
 
-* In `arXiv:2307.12007v1`, Proposition 1.3.2(iii) (lines 248–252) asserts that
+* In `arXiv:2307.12007v3`, Proposition 1.3.2(iii) (lines 248–252) asserts that
   $\hat{f} \in L^1(\hat{G})$ without assuming $\widehat{f_\nu} \in L^1(\widehat{G_\nu})$ at the
   finitely many ramified places $\nu \in S_0$.
   `exists_continuous_integrable_not_integrable_l1FourierTransform_circle` constructs a continuous

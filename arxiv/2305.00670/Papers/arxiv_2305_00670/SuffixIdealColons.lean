@@ -20,7 +20,7 @@ public import Papers.arxiv_2305_00670.BaseCaseAndPowerColon
 
 Formalizes the monomial-ideal colon distributivity, variable-renaming lemmas, and suffix-adjoined
 path-power ideal colon decomposition from Section 3 of Jiawen Shan and Dancheng Lu, *Regularity of
-powers of path ideals of line graphs* (`arXiv:2305.00670v1`,
+powers of path ideals of line graphs* (`arXiv:2305.00670v3`,
 `main.tex`; published version DOI `10.1080/00927872.2024.2367170`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 

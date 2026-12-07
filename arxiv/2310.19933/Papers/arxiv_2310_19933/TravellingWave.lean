@@ -34,7 +34,7 @@ import Mathlib.Topology.Order.Monotone
 
 Formalizes Section 4.3 of T. Lorenzi, F. R. Macfarlane, and K. J. Painter, *Derivation and
 travelling wave analysis of phenotype-structured haptotaxis models of cancer invasion*
-(`arXiv:2310.19933v2`), together with Section 5.1.1 quadratic invading-front and counterexample
+(`arXiv:2310.19933v3`), together with Section 5.1.1 quadratic invading-front and counterexample
 witnesses, under standard Lean axioms.
 
 ## Main declarations (`namespace Papers.arxiv_2310_19933`)
@@ -55,7 +55,7 @@ witnesses, under standard Lean axioms.
 
 ## Formalization Notes
 
-In `arXiv:2310.19933v2` (Section 4.3, lines 429, 434, 450–460), Eq. (4.13) and
+In `arXiv:2310.19933v3` (Section 4.3, lines 429, 434, 450–460), Eq. (4.13) and
 Eq. (4.14) omit the factor `α` (`tw_dominantPhenotype_ode_unscaled_counterexample`), while
 Eq. (4.17) and Eq. (4.18) omit `0 < yBar` on `Supp(ρ)` and uniform
 non-degeneracy ahead of the bulk (`tw_stationary_bulk_counterexample`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abel Douzal and Ferdinand Jacobé de
-   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v1),
+   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v2),
    https://arxiv.org/abs/2306.02041. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Measure.Haar.InnerProductSpace
 
 This module formalizes the foundational carriers, hyperspace transformations, axiomatic properties,
 and six catalogued convexity measures studied in Abel Douzal and Ferdinand Jacobé de Naurois,
-*Continuous Convexity Measures* (arXiv:2306.02041v1).
+*Continuous Convexity Measures* (arXiv:2306.02041v2).
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ and six catalogued convexity measures studied in Abel Douzal and Ferdinand Jacob
 
 ## Source correspondence
 
-References to arXiv:2306.02041v1 (`main_eng.tex`):
+References to arXiv:2306.02041v2 (`main_eng.tex`):
 - Section 2.1 (lines 155–169): convexity measure axioms and remoteness stability.
 - Section 3.1 (lines 216–218): non-point compact carrier $\mathbf{C}'(\mathbb{R}^n)$
   (`ConvexityMeasure.NontrivialCompacts`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seth Brown, Saumya Sinha, Andrew Schaefer,
    "Markov Decision Process Design: A Framework for Integrating Strategic and Operational
-   Decisions", arXiv:2304.03765 (v1), https://arxiv.org/abs/2304.03765v1. Original paper
+   Decisions", arXiv:2304.03765 (v4), https://arxiv.org/abs/2304.03765v4. Original paper
    copyright (c) 2023 Seth Brown, Saumya Sinha, and Andrew J. Schaefer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import Papers.arxiv_2304_03765.BilevelFormulation
 Formalization of Section 3.1 (`\label{sec:examples}`, lines 378–421) of
 Seth Brown, Saumya Sinha, and Andrew Schaefer,
 *Markov Decision Process Design: A Framework for Integrating Strategic and Operational Decisions*
-(`arXiv:2304.03765v1`), embedding mixed-integer component procurement under budgetary and
+(`arXiv:2304.03765v4`), embedding mixed-integer component procurement under budgetary and
 operability constraints into `MdpDesignProgram` and establishing bilevel equivalence,
 optimistic/pessimistic coincidence, global concavity/continuity, and a non-degenerate witness.
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saeed Damadi, Golnaz Moharrer, Mostafa
-   Cham, "The Backpropagation algorithm for a math student", arXiv:2301.09977 (v1),
-   https://arxiv.org/abs/2301.09977v1. Original paper copyright (c) 2023 the author(s), licensed
+   Cham, "The Backpropagation algorithm for a math student", arXiv:2301.09977 (v3),
+   https://arxiv.org/abs/2301.09977v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.ToeplitzConvolution
 # 2D Valid Convolution as Doubly Block-Toeplitz Matrix Multiplication
 
 This module formalizes Subsection 3.5 (*Convolution as matrix multiplication*,
-`IJCNN2023_conference.tex:1006-1056`) of `arXiv:2301.09977v1` by specializing and recalling the
+`IJCNN2023_conference.tex:1006-1056`) of `arXiv:2301.09977v3` by specializing and recalling the
 canonical definitions and theorems from
 `PaperLib.NumericalAnalysis.LinearAlgebra.ToeplitzConvolution`:
 
@@ -53,7 +53,7 @@ canonical definitions and theorems from
 
 ## Source correspondence
 
-From `IJCNN2023_conference.tex` (`arXiv:2301.09977v1`),
+From `IJCNN2023_conference.tex` (`arXiv:2301.09977v3`),
 Subsection 3.5 (`Convolution as matrix multiplication`, lines 1006–1056):
 
 - Lines 1008–1015 & `figures/convolution.tex`: `conv2dValid`, bridged to `NeuralNetwork.Conv2DLayer`

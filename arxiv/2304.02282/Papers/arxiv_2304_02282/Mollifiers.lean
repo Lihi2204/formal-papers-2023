@@ -56,20 +56,20 @@ for training physics-informed neural networks under respecting causality* (`arXi
 ## Source correspondence
 
 * `Eskin_PINN_2023.tex`:
-  * `\label{eq14}`, `\label{eq20}`: `heavisideStep`, `heavisideStep_neg_eq_one_sub`,
+  * Eqs. (14) and (20): `heavisideStep`, `heavisideStep_neg_eq_one_sub`,
     `heavisideDist`, `lineDerivOp_heavisideDist`.
-  * `\label{eq22}`: `cauchyKernelUnnorm`, `cauchyKernel`, `integral_cauchyKernelUnnorm`,
+  * Eq. (22): `cauchyKernelUnnorm`, `cauchyKernel`, `integral_cauchyKernelUnnorm`,
     `integral_cauchyKernel`, `tendsto_integral_cauchyKernel_mul`,
     `tendsto_integral_cauchyKernelUnnorm_mul`.
-  * `\label{eq43}`: `logisticHeaviside`, `logisticHeaviside_neg`,
+  * Eq. (43): `logisticHeaviside`, `logisticHeaviside_neg`,
     `tendsto_logisticHeaviside_atTop`.
-  * `\label{eq47}`: `gaussianKernel`, `integral_gaussianKernel`,
+  * Eq. (47): `gaussianKernel`, `integral_gaussianKernel`,
     `tendsto_integral_gaussianKernel_mul`.
-  * `\label{eq69}`: `deltaDeriv_succ_apply`.
+  * Eq. (69): `deltaDeriv_succ_apply`.
 
 ## Formalization Notes
 
-* **Eq. (22) normalization discrepancy (`\label{eq22}`, line 278)**: the printed kernel
+* **Eq. (22) normalization discrepancy (Section 2.3, line 278)**: the printed kernel
   `cauchyKernelUnnorm σ x = σ / (x^2 + σ^2)` integrates over `ℝ` to `π` rather than `1`
   (`integral_cauchyKernelUnnorm`), so pairing against bounded continuous test functions converges
   to `π * f a` (`tendsto_integral_cauchyKernelUnnorm_mul`); `cauchyKernel` includes the `1 / π`

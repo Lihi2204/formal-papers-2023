@@ -59,7 +59,7 @@ well-posedness and simplex invariance, formalized under standard Lean axioms.
 
 ## Source correspondence
 
-* `Main.tex` (`arXiv:2302.02280v1`):
+* `Main.tex` (`arXiv:2302.02280v2`):
   * Section 2: dimensional state
     equations, quadratic cost functional, admissible controls $\mathcal{U}$, and parameter
     positivity.

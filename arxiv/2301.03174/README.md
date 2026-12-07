@@ -1,20 +1,22 @@
-# Augmented Quaternion and Augmented Unit Quaternion Optimization (`arXiv:2301.03174v1`)
+# Augmented Quaternion and Augmented Unit Quaternion Optimization (`arXiv:2301.03174v2`)
 
-Lean 4 formalization of the mathematical theory, Lie group structure, kinematical error and stabilization analysis, spherical equality-constrained optimization models, and motion-operator discontinuity results of Liqun Qi, Xiangke Wang, and Chunfeng Cui, *"Augmented Quaternion and Augmented Unit Quaternion Optimization"* (`arXiv:2301.03174v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory, Lie group structure, kinematical error and stabilization analysis, spherical equality-constrained optimization models, and motion-operator discontinuity results of Liqun Qi, Xiangke Wang, and Chunfeng Cui, *"Augmented Quaternion and Augmented Unit Quaternion Optimization"* (`arXiv:2301.03174v2`).
 
 ## Source & Attribution
 
 - **Title**: *Augmented Quaternion and Augmented Unit Quaternion Optimization*
 - **Author(s)**: Liqun Qi, Xiangke Wang, Chunfeng Cui
 - **Copyright**: Copyright © 2023 Liqun Qi, Xiangke Wang, Chunfeng Cui (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.03174 (`arXiv:2301.03174v1`); arXiv cs.RO (2023)
+- **Source**: https://arxiv.org/abs/2301.03174 (`arXiv:2301.03174v2`); arXiv cs.RO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, proposition, theorem, corollary, optimization formulation, calibration/SLAM example, and appendix discontinuity claim in `arXiv:2301.03174v1` is formalized inside `namespace Papers.arxiv_2301_03174` using only standard Lean axioms.
+Every definition, proposition, theorem, corollary, optimization formulation, calibration/SLAM example, and appendix discontinuity claim in `arXiv:2301.03174v2` is formalized inside `namespace Papers.arxiv_2301_03174` using only standard Lean axioms.
 
 In Section 2, the unit-quaternion logarithm $\ln \tilde q := [0, \theta\vec l]$ on $0 \le \theta < 2\pi$ omits the half-angle factor $\theta/2$ used in Sections 3–4 (creating an ambiguity on $[\pi, 2\pi)$). In Section 4 (Theorems 4.1 and 4.2), two factor-of-2 algebraic slips in Eqs. (21) and (23) (propagating into Eq. (25) and the unweighted quadratic Lyapunov derivative in Eq. (27)) and the implicit non-antipodal initial-attitude condition $\tilde p_e(0) \neq -\tilde 1$ in the double cover $\mathbb{AU}$ are documented with formal counterexamples and sharp repairs under `## Formalization Notes` below and in `Papers/arxiv_2301_03174/{Algebra,Kinematics}.lean`.
 
@@ -32,7 +34,7 @@ In Section 2, the unit-quaternion logarithm $\ln \tilde q := [0, \theta\vec l]$ 
 
 ## Formalization Notes
 
-Sections 3, 5, and the Appendix (Section 7) of `arXiv:2301.03174v1` are formalized directly without statement changes. Three mathematical discrepancies in Sections 2 and 4 are accompanied by counterexamples proved under standard Lean axioms and sharp repaired theorems:
+Sections 3, 5, and the Appendix (Section 7) of `arXiv:2301.03174v2` are formalized directly without statement changes. Three mathematical discrepancies in Sections 2 and 4 are accompanied by counterexamples proved under standard Lean axioms and sharp repaired theorems:
 
 1. **Section 2: Unit-quaternion parameterization and logarithm domain.**
    - *Source text*: Section 2 writes $\tilde q = [\cos\theta, \vec{l}\sin\theta]$ with $0 \le \theta < 2\pi$ and $\|\vec{l}\| = 1$ and defines $\ln\tilde q := [0, \theta\vec{l}]$, whereas Sections 3 and 4 use the half-angle parameterization $\tilde p = [\cos(\theta/2), \vec{l}\sin(\theta/2)]$ and $\ln x := [0, (\theta/2)\vec{l}, \frac{1}{2}\vec{t}]$.

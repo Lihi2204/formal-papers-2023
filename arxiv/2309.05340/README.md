@@ -1,5 +1,7 @@
 # Commutator Nilpotency for Somewhere-to-Below Shuffles (`arXiv:2309.05340v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Darij Grinberg, *Commutator nilpotency for somewhere-to-below shuffles*
 (`arXiv:2309.05340v2`, source `s2b2.tex` dated version 2.0, September 20, 2023), verified
 unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

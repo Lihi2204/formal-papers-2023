@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2309.13554`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the partial differential equation identities, critical-mass dichotomy, self-similar and radial reductions, Lagrangian Newtonian and parabolic Duhamel formulas, operator-split Stochastic Interacting Particle-Field (SIPF) algorithms, unconditional numerical stability bounds, blowup Fourier asymptotics, and formalization notes counterexamples from *A Novel Stochastic Interacting Particle-Field Algorithm for 3D Parabolic-Parabolic Keller-Segel Chemotaxis System* (`arXiv:2309.13554`).
 
 ## Scope
@@ -80,7 +82,7 @@ Every item below corresponds to a typographic discrepancy in the compiled TeX so
 - **Title**: *A Novel Stochastic Interacting Particle-Field Algorithm for 3D Parabolic-Parabolic Keller-Segel Chemotaxis System*
 - **Author(s)**: Zhongjian Wang, Jack Xin, Zhiwen Zhang
 - **Copyright**: Copyright © 2025 Zhongjian Wang, Jack Xin, Zhiwen Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.13554 (`arXiv:2309.13554`, staged journal-accepted source `TDKS-JSC-Final.tex`, publication/update date `2025-01-29`); DOI: https://doi.org/10.1007/s10915-025-02816-1; *Journal of Scientific Computing* (2025)
+- **Source**: https://arxiv.org/abs/2309.13554 (`arXiv:2309.13554v2`, staged journal-accepted source `TDKS-JSC-Final.tex`, publication/update date `2025-01-29`); DOI: https://doi.org/10.1007/s10915-025-02816-1; *Journal of Scientific Computing* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`TDKS-JSC-Final.tex`). Minor typographic discrepancies in five display/pseudocode formulas are documented with machine-checked counterexamples in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.

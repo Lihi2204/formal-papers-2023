@@ -1,5 +1,7 @@
 # Winding Number Criterion for the Origin to Belong to the Numerical Range of a Matrix on a Loop of Matrices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Cheng Guo and Shanhui Fan, *"Winding number criterion for the origin to belong to the numerical range of a matrix on a loop of matrices"* (`arXiv:2311.00849v1`).
 
 ## Overview

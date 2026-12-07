@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifei Duan, Yongqiang Cai, "A Minimal
-   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v1),
+   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v2),
    https://arxiv.org/abs/2312.12903. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.MetricSpace.UniformConvergence
 # Core Definitions and Composition Approximation for Control-Family UAP
 
 Foundational definitions and preliminary propositions for Yifei Duan and Yongqiang Cai,
-*A Minimal Control Family of Dynamical Systems for Universal Approximation* (`arXiv:2312.12903v1`,
+*A Minimal Control Family of Dynamical Systems for Universal Approximation* (`arXiv:2312.12903v2`,
 Section 2 `\label{sec:main}` and Section 3.1 `\label{sec:proof}`):
 the $C(\Omega)$- and $L^p(\Omega)$-universal approximation properties (`HasCUAP`, `HasLpUAP`),
 autonomous Lipschitz ODE flow maps (`flowMap`) and their semigroup composition laws,
@@ -57,7 +57,7 @@ families $\mathcal{F}_0$, $\mathcal{F}_1$, and $\mathcal{F}_2$.
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2312.12903v1`):
+* `root.tex` (`arXiv:2312.12903v2`):
   - Definition 1 (`root.tex:101-112`): `HasCUAP`, `HasLpUAP`.
   - Proposition 1 (`root.tex:127-131`):
     `composition_approximation`.

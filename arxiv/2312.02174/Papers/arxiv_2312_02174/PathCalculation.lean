@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kanel-Belov, Rodion Zaytsev,
-   "Insolvability of $x^x = a$ in elementary functions", arXiv:2312.02174 (v1),
+   "Insolvability of $x^x = a$ in elementary functions", arXiv:2312.02174 (v2),
    https://arxiv.org/abs/2312.02174. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 This module formalizes Section 3 ("Permutation": Subsection 3.1 "Path choice" and Subsection 3.2
 "Path calculation") of Alexey Kanel-Belov and Rodion Zaytsev,
-*"Insolvability of $x^x = a$ in elementary functions"* (`arXiv:2312.02174v1`):
+*"Insolvability of $x^x = a$ in elementary functions"* (`arXiv:2312.02174v2`):
 
 1. **First part of the path (Section 3.2, equations (99)–(103), Figures 2 & 3)**:
    - Starting from $a = 0$ and the unique real root $x_0 = \mathrm{realRoot}$ of $x + e^x = 0$,

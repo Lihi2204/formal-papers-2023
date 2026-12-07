@@ -12,7 +12,6 @@ module
 
 public import PaperLib.Analysis.SeveralComplexVariables.BorelUnitSum
 public import PaperLib.Analysis.SeveralComplexVariables.FiniteOrderEntire
-public import Papers.arxiv_2307_05549.Equations
 public import TauCeti.Analysis.Complex.PartialDeriv
 
 import PaperLib.Analysis.SeveralComplexVariables.SliceRootBounds
@@ -28,24 +27,25 @@ import Mathlib.Topology.Connected.Basic
 # Section 4 Key Lemmas, Growth-Order Closure, and Shift-Polynomial Cancellation
 
 This module formalizes the four value-distribution and polynomial-exponential lemmas from
-Section 4 of `arXiv:2307.05549` (`\label{lem-3.1}`–`\label{lem-3.4}`), together with multivariate
-growth-order closure for partial derivatives and functional-equation factors, transcendence
-non-degeneracy lemmas, and polynomial shift-cancellation identities used in the proofs of
-Theorems 3.1–3.4.
+Section 4 of `arXiv:2307.05549v1` (Lemmas 4.1–4.4 at `main.tex:686-710`), together with
+multivariate growth-order closure for partial derivatives and functional-equation factors,
+transcendence non-degeneracy lemmas, and polynomial shift-cancellation identities used in the
+proofs of Theorems 3.1–3.4.
 
 ## Main declarations
 
 * `Papers.arxiv_2307_05549.lemma41_finite_order_product_factor`,
   `Papers.arxiv_2307_05549.lemma41_finite_order_ne_zero`: Hadamard-type finite-order divisor
-  factorization in $\mathbb{C}^n$ (`\label{lem-3.1}`, Ronkin / Stoll).
+  factorization in $\mathbb{C}^n$ (Lemma 4.1 at `main.tex:686-688`, Ronkin / Stoll).
 * `Papers.arxiv_2307_05549.lemma42_cexp_finite_order_poly`: Pólya's finite-order exponential
-  composition criterion: if $\alpha$ is entire on $\mathbb{C}^n$ and
-  $e^{\alpha(z)}$ has finite multivariate order, then $\alpha$ is a multivariate polynomial.
+  composition criterion (Lemma 4.2 at `main.tex:689-695`): if $\alpha$ is entire on
+  $\mathbb{C}^n$ and $e^{\alpha(z)}$ has finite multivariate order, then $\alpha$ is a
+  multivariate polynomial.
 * `Papers.arxiv_2307_05549.lemma43_borel_unit_sum`: three-term polynomial-exponential unit-sum
-  splitting (`\label{lem-3.3}`, Hu–Li–Yang).
+  splitting (Lemma 4.3 at `main.tex:696-702`, Hu–Li–Yang).
 * `Papers.arxiv_2307_05549.lemma44_borel_linear_indep`: linear independence of
-  polynomial-exponential sums with pairwise non-constant exponent differences (`\label{lem-3.4}`,
-  Hu–Li–Yang).
+  polynomial-exponential sums with pairwise non-constant exponent differences (Lemma 4.4 at
+  `main.tex:704-710`, Hu–Li–Yang).
 * `Papers.arxiv_2307_05549.isFiniteMvOrder_partialDeriv`: partial derivatives of finite-order
   entire functions on $\mathbb{C}^n$ have finite multivariate order.
 * `Papers.arxiv_2307_05549.isTranscendental_ne_zero`,
@@ -57,12 +57,13 @@ Theorems 3.1–3.4.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2307.05549`, Section 4):
+In `main.tex` (`arXiv:2307.05549v1`, Section 4):
 
-* `\label{lem-3.1}`: `lemma41_finite_order_product_factor`, `lemma41_finite_order_ne_zero`.
-* `\label{lem-3.2}`: `lemma42_cexp_finite_order_poly`.
-* `\label{lem-3.3}`: `lemma43_borel_unit_sum`.
-* `\label{lem-3.4}`: `lemma44_borel_linear_indep`.
+* Lemma 4.1 (`main.tex:686-688`): `lemma41_finite_order_product_factor`,
+  `lemma41_finite_order_ne_zero`.
+* Lemma 4.2 (`main.tex:689-695`): `lemma42_cexp_finite_order_poly`.
+* Lemma 4.3 (`main.tex:696-702`): `lemma43_borel_unit_sum`.
+* Lemma 4.4 (`main.tex:704-710`): `lemma44_borel_linear_indep`.
 
 ## Formalization Notes
 
@@ -75,9 +76,9 @@ namespace Papers.arxiv_2307_05549
 
 open Complex MvPolynomial Filter Topology Metric Set
 
-/-! ### Section 4 Key Lemmas (`\label{lem-3.1}`–`\label{lem-3.4}`) -/
+/-! ### Section 4 Key Lemmas (Lemmas 4.1–4.4 at `main.tex:686-710`) -/
 
-/-- **Lemma 4.1 (`\label{lem-3.1}`, Ronkin / Stoll — product factorization).**
+/-- **Lemma 4.1 (`main.tex:686-688`, Ronkin / Stoll — product factorization).**
 If entire functions `u, v : (Fin n → ℂ) → ℂ` of finite multivariate order satisfy
 `u z * v z = eval z Q * exp (eval z g)` for polynomials `Q, g` with `Q ≠ 0`, then `u` and `v`
 factor as `eval z Q₁ * exp (eval z h₁)` and `eval z Q₂ * exp (eval z h₂)` with `Q₁ * Q₂ = Q`
@@ -94,7 +95,7 @@ theorem lemma41_finite_order_product_factor {n : ℕ} {u v : (Fin n → ℂ) →
       (∀ z, v z = eval z Q₂ * exp (eval z h₂)) :=
   exists_poly_mul_exp_of_mul_eq_poly_mul_exp hu hv hfu hfv hQ huv
 
-/-- **Lemma 4.1 (`\label{lem-3.1}`, Ronkin / Stoll — zero-free case).**
+/-- **Lemma 4.1 (`main.tex:686-688`, Ronkin / Stoll — zero-free case).**
 If an entire function `u : (Fin n → ℂ) → ℂ` of finite multivariate order is nowhere zero, then
 `u z = exp (eval z P)` for some multivariate polynomial `P : MvPolynomial (Fin n) ℂ`. -/
 theorem lemma41_finite_order_ne_zero {n : ℕ} {u : (Fin n → ℂ) → ℂ}
@@ -125,7 +126,7 @@ private lemma differentiable_eval {n : ℕ} (P : MvPolynomial (Fin n) ℂ) :
     convert hP.add hQ using 1
     ext z; simp
 
-/-- **Lemma 4.2 (`\label{lem-3.2}`, Pólya).**
+/-- **Lemma 4.2 (`main.tex:689-695`, Pólya).**
 If `α : (Fin n → ℂ) → ℂ` is entire and `z ↦ exp (α z)` has finite multivariate order, then `α`
 coincides with the evaluation of a multivariate polynomial `P : MvPolynomial (Fin n) ℂ`. -/
 theorem lemma42_cexp_finite_order_poly {n : ℕ} {α : (Fin n → ℂ) → ℂ}
@@ -173,7 +174,7 @@ theorem lemma42_cexp_finite_order_poly {n : ℕ} {α : (Fin n → ℂ) → ℂ}
   simp only [map_add, eval_C]
   linear_combination hdiff
 
-/-- **Lemma 4.3 (`\label{lem-3.3}`, Hu–Li–Yang three-term unit-sum splitting).**
+/-- **Lemma 4.3 (`main.tex:696-702`, Hu–Li–Yang three-term unit-sum splitting).**
 If `N₁(z) exp(d₁(z)) + N₂(z) exp(d₂(z)) + N₃(z) exp(d₃(z)) = D(z)` for all `z : Fin n → ℂ`,
 where `D ≠ 0`, `N₃ ≠ 0`, and `d₃` is non-constant, then either `d₁` and `d₂ - d₃` are constant
 with `N₁ exp(d₁) = D` and `N₂ exp(d₂) + N₃ exp(d₃) = 0`, or `d₂` and `d₁ - d₃` are constant with
@@ -193,7 +194,7 @@ theorem lemma43_borel_unit_sum {n : ℕ} {N₁ N₂ N₃ D d₁ d₂ d₃ : MvPo
         eval z N₃ * exp (eval z d₃) = 0)) :=
   borel_unit_sum_three_split hD hN₃ hd₃ hsum
 
-/-- **Lemma 4.4 (`\label{lem-3.4}`, Hu–Li–Yang linear independence).**
+/-- **Lemma 4.4 (`main.tex:704-710`, Hu–Li–Yang linear independence).**
 If `∑ i ∈ s, eval z (P i) * exp (eval z (g i)) = 0` for all `z : Fin n → ℂ` and `g i - g j` is
 non-constant whenever `i ≠ j` in `s`, then `P i = 0` for all `i ∈ s`. -/
 theorem lemma44_borel_linear_indep {ι : Type*} {n : ℕ} (s : Finset ι)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ Formalization of the Section 4 empirical moment estimators, Euclidean parameteri
 `shiftedEnvParam` ($\tau$-weighted worst-risk objective), and coordinatewise Strong Law of Large
 Numbers convergence (`ae_tendsto_empEnvParam`, `ae_tendsto_multiEnvParam`) for Kennerberg and Wit
 (2023), *Optimal worst-risk minimization in structural equation models with random coefficients*
-(`arXiv:2307.15350v1`).
+(`arXiv:2307.15350v3`).
 
 ## Main declarations
 
@@ -34,8 +34,8 @@ Numbers convergence (`ae_tendsto_empEnvParam`, `ae_tendsto_multiEnvParam`) for K
 
 ## Source correspondence
 
-From `arXiv_version.tex` (`arXiv:2307.15350v1`):
-- Section 4 (`\eqref{plugin}`, lines 474–490): `empPredRisk`, `empEnvParam`, `worstRiskSupOfParam`,
+From `arXiv_version.tex` (`arXiv:2307.15350v3`):
+- Section 4 (Eq. (4.12), lines 474–490): `empPredRisk`, `empEnvParam`, `worstRiskSupOfParam`,
   `worstRiskMinimizersOfParam`.
 - Section 4.1 (`a_i, b_i, c_i`, empirical $\hat{a}_i, \hat{b}_i, \hat{c}_i$, and SLLN convergence,
   lines 491–513, 1026–1060): `empCovSecondMoment`, `empCrossMoment`, `empTargetSq`,
@@ -48,7 +48,7 @@ From `arXiv_version.tex` (`arXiv:2307.15350v1`):
   $\tau$-weights $(1+\tau)\theta_i - \tau\theta_O$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_15350
 
@@ -66,11 +66,11 @@ noncomputable def empCovSecondMoment (X : ℕ → Ω → Fin p → ℝ) (m : ℕ
 
 lemma empCovSecondMoment_def (X : ℕ → Ω → Fin p → ℝ) (m : ℕ) (ω : Ω) :
     empCovSecondMoment X m ω =
-      Matrix.of fun u v ↦ (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, X t ω u * X t ω v := rfl
+      Matrix.of fun u v ↦ (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, X t ω u * X t ω v := (rfl)
 
 @[simp, grind =]
 lemma empCovSecondMoment_apply (X : ℕ → Ω → Fin p → ℝ) (m : ℕ) (ω : Ω) (u v : Fin p) :
-    empCovSecondMoment X m ω u v = (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, X t ω u * X t ω v := rfl
+    empCovSecondMoment X m ω u v = (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, X t ω u * X t ω v := (rfl)
 
 lemma empCovSecondMoment_isSymm (X : ℕ → Ω → Fin p → ℝ) (m : ℕ) (ω : Ω) :
     (empCovSecondMoment X m ω).IsSymm := by
@@ -83,19 +83,19 @@ noncomputable def empCrossMoment (X : ℕ → Ω → Fin p → ℝ) (Y : ℕ →
   fun u ↦ (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, X t ω u * Y t ω
 
 lemma empCrossMoment_def (X : ℕ → Ω → Fin p → ℝ) (Y : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω) :
-    empCrossMoment X Y m ω = fun u ↦ (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, X t ω u * Y t ω := rfl
+    empCrossMoment X Y m ω = fun u ↦ (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, X t ω u * Y t ω := (rfl)
 
 @[simp, grind =]
 lemma empCrossMoment_apply (X : ℕ → Ω → Fin p → ℝ) (Y : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω)
     (u : Fin p) :
-    empCrossMoment X Y m ω u = (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, X t ω u * Y t ω := rfl
+    empCrossMoment X Y m ω u = (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, X t ω u * Y t ω := (rfl)
 
 /-- Empirical target second moment `m⁻¹ ∑_{t < m} Y_t^2`. -/
 noncomputable def empTargetSq (Y : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω) : ℝ :=
   (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, (Y t ω) ^ 2
 
 lemma empTargetSq_def (Y : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω) :
-    empTargetSq Y m ω = (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, (Y t ω) ^ 2 := rfl
+    empTargetSq Y m ω = (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, (Y t ω) ^ 2 := (rfl)
 
 /-- Empirical prediction risk `m⁻¹ ∑_{t < m} (Y_t - β ⋅ X_t)^2`. -/
 noncomputable def empPredRisk (Y : ℕ → Ω → ℝ) (X : ℕ → Ω → Fin p → ℝ) (m : ℕ) (ω : Ω)
@@ -104,7 +104,7 @@ noncomputable def empPredRisk (Y : ℕ → Ω → ℝ) (X : ℕ → Ω → Fin p
 
 lemma empPredRisk_def (Y : ℕ → Ω → ℝ) (X : ℕ → Ω → Fin p → ℝ) (m : ℕ) (ω : Ω)
     (β : Fin p → ℝ) :
-    empPredRisk Y X m ω β = (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, (Y t ω - β ⬝ᵥ X t ω) ^ 2 := rfl
+    empPredRisk Y X m ω β = (m : ℝ)⁻¹ * ∑ t ∈ Finset.range m, (Y t ω - β ⬝ᵥ X t ω) ^ 2 := (rfl)
 
 /-- Empirical second-moment parameter vector packed in `EnvParam p`. -/
 noncomputable def empEnvParam (X : ℕ → Ω → Fin p → ℝ) (Y : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω) :
@@ -113,7 +113,7 @@ noncomputable def empEnvParam (X : ℕ → Ω → Fin p → ℝ) (Y : ℕ → Ω
 
 lemma empEnvParam_def (X : ℕ → Ω → Fin p → ℝ) (Y : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω) :
     empEnvParam X Y m ω =
-      envParamOf (empCovSecondMoment X m ω) (empCrossMoment X Y m ω) (empTargetSq Y m ω) := rfl
+      envParamOf (empCovSecondMoment X m ω) (empCrossMoment X Y m ω) (empTargetSq Y m ω) := (rfl)
 
 @[simp]
 lemma symMatrixOf_empEnvParam (X : ℕ → Ω → Fin p → ℝ) (Y : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω) :
@@ -137,7 +137,7 @@ noncomputable def popEnvParam [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω →
 
 lemma popEnvParam_def [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → Fin p → ℝ) (Y : Ω → ℝ) :
     popEnvParam μ X Y =
-      envParamOf (covSecondMoment μ X) (crossMoment μ X Y) (∫ ω, (Y ω) ^ 2 ∂μ) := rfl
+      envParamOf (covSecondMoment μ X) (crossMoment μ X Y) (∫ ω, (Y ω) ^ 2 ∂μ) := (rfl)
 
 lemma covSecondMoment_isSymm [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → Fin p → ℝ) :
     (covSecondMoment μ X).IsSymm := by
@@ -166,7 +166,7 @@ def quadFormOfEnvParam (θ : EnvParam p) (β : Fin p → ℝ) : ℝ :=
 
 lemma quadFormOfEnvParam_def (θ : EnvParam p) (β : Fin p → ℝ) :
     quadFormOfEnvParam θ β =
-      β ⬝ᵥ (symMatrixOf θ *ᵥ β) - 2 * (crossVecOf θ ⬝ᵥ β) + targetSqOf θ := rfl
+      β ⬝ᵥ (symMatrixOf θ *ᵥ β) - 2 * (crossVecOf θ ⬝ᵥ β) + targetSqOf θ := (rfl)
 
 lemma quadFormOfEnvParam_empEnvParam (X : ℕ → Ω → Fin p → ℝ) (Y : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω)
     (β : Fin p → ℝ) :
@@ -237,7 +237,7 @@ lemma predRisk_eq_quadFormOfEnvParam [MeasurableSpace Ω] {μ : Measure Ω} {Y :
 def shiftedEnvParam (τ : ℝ) (θ₀ θ₁ : EnvParam p) : EnvParam p := (1 + τ) • θ₁ - τ • θ₀
 
 lemma shiftedEnvParam_def (τ : ℝ) (θ₀ θ₁ : EnvParam p) :
-    shiftedEnvParam τ θ₀ θ₁ = (1 + τ) • θ₁ - τ • θ₀ := rfl
+    shiftedEnvParam τ θ₀ θ₁ = (1 + τ) • θ₁ - τ • θ₀ := (rfl)
 
 @[simp]
 lemma shiftedEnvParam_zero (θ₀ θ₁ : EnvParam p) : shiftedEnvParam 0 θ₀ θ₁ = θ₁ := by
@@ -278,7 +278,7 @@ def worstRiskSupOfParam (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam
 lemma worstRiskSupOfParam_def (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p) (hk : 0 < k)
     (β : Fin p → ℝ) :
     worstRiskSupOfParam τ θ₀ θ hk β =
-      worstRiskSup τ (quadFormOfEnvParam θ₀) (fun i ↦ quadFormOfEnvParam (θ i)) hk β := rfl
+      worstRiskSup τ (quadFormOfEnvParam θ₀) (fun i ↦ quadFormOfEnvParam (θ i)) hk β := (rfl)
 
 lemma worstRiskSupOfParam_eq_sup {τ : ℝ} (hτ : 0 ≤ 1 + τ) (θ₀ : EnvParam p)
     (θ : Fin k → EnvParam p) (hk : 0 < k) (β : Fin p → ℝ) :
@@ -298,6 +298,7 @@ lemma worstRiskSupOfParam_eq_sup {τ : ℝ} (hτ : 0 ≤ 1 + τ) (θ₀ : EnvPar
     linarith [mul_le_mul_of_nonneg_left hle hτ]
 
 /-- Set of global minimizers of `worstRiskSupOfParam τ θ₀ θ hk`. -/
+@[expose]
 def worstRiskMinimizersOfParam (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p) (hk : 0 < k) :
     Set (Fin p → ℝ) :=
   {β | IsMinOn (worstRiskSupOfParam τ θ₀ θ hk) Set.univ β}
@@ -305,7 +306,7 @@ def worstRiskMinimizersOfParam (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → E
 lemma worstRiskMinimizersOfParam_def (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p)
     (hk : 0 < k) :
     worstRiskMinimizersOfParam τ θ₀ θ hk =
-      {β | IsMinOn (worstRiskSupOfParam τ θ₀ θ hk) Set.univ β} := rfl
+      {β | IsMinOn (worstRiskSupOfParam τ θ₀ θ hk) Set.univ β} := (rfl)
 
 @[simp]
 lemma mem_worstRiskMinimizersOfParam_iff (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p)
@@ -333,7 +334,7 @@ noncomputable def euclidDist {p : ℕ} (x y : Fin p → ℝ) : ℝ :=
 
 lemma euclidDist_def {p : ℕ} (x y : Fin p → ℝ) :
     euclidDist x y =
-      dist (WithLp.toLp 2 x : EuclideanSpace ℝ (Fin p)) (WithLp.toLp 2 y) := rfl
+      dist (WithLp.toLp 2 x : EuclideanSpace ℝ (Fin p)) (WithLp.toLp 2 y) := (rfl)
 
 lemma euclidDist_eq_sqrt {p : ℕ} (x y : Fin p → ℝ) :
     euclidDist x y = √(∑ i : Fin p, (x i - y i) ^ 2) := by
@@ -386,7 +387,7 @@ noncomputable def setEuclidDist {p : ℕ} (x : Fin p → ℝ) (S : Set (Fin p �
 
 lemma setEuclidDist_def {p : ℕ} (x : Fin p → ℝ) (S : Set (Fin p → ℝ)) :
     setEuclidDist x S =
-      Metric.infDist (WithLp.toLp 2 x : EuclideanSpace ℝ (Fin p)) (WithLp.toLp 2 '' S) := rfl
+      Metric.infDist (WithLp.toLp 2 x : EuclideanSpace ℝ (Fin p)) (WithLp.toLp 2 '' S) := (rfl)
 
 @[simp]
 lemma setEuclidDist_singleton {p : ℕ} (x y : Fin p → ℝ) :

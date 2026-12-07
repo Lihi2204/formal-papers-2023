@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,38 +18,38 @@ public import Papers.arxiv_2301_12405.LogicAndResizing
 
 Chapter 4, Sections 4.7–4.9 (`mainmatter/continuous-and-algebraic.tex`, lines 1091–1540) of
 Tom de Jong, *Domain Theory in Constructive and Predicative Univalent Foundations*
-(`arXiv:2301.12405v1`), formalized under standard Lean axioms.
+(`arXiv:2301.12405v8`), formalized under standard Lean axioms.
 
 ## Source correspondence
 
-- , , ,
-   → `IsDirectedFamily.comp_equiv`, `IsSupFamily.comp_equiv`,
+- §4.7 (`basis-approximating`, `basis-small-way-below`, `tacitly-use-small-basis`) →
+  `IsDirectedFamily.comp_equiv`, `IsSupFamily.comp_equiv`,
   `SmallBasis`, `SmallBasis.ddsetIdx`, `SmallBasis.ddsetFam`, `SmallBasis.ddsetPowerset`,
   `HasUnspecifiedSmallBasis`, `IsSmallBasisMap`, `SmallBasis.ddsetIdxEquiv`
-- , ,
-   → `SmallBasis.toStructurallyContinuous`,
+- §4.7 (`structural-continuity-if-small-basis`, `below-in-terms-of-way-below-basis`,
+  `locally-small-if-small-basis`) → `SmallBasis.toStructurallyContinuous`,
   `HasUnspecifiedSmallBasis.isContinuousVdcpo`, `SmallBasis.le_iff_forall_vWayBelow`,
   `SmallBasis.ddsetPowerset_le_iff`, `SmallBasis.locallySmallOrderData`,
   `SmallBasis.isLocallySmallOrder`, `SmallBasis.smallTypeData_vWayBelow`,
   `SmallBasis.small_vWayBelow`
-- , ,
-  , ,
-  ,  →
+- §4.7 (`nullary-interpolation-basis`, `unary-interpolation-basis`, `binary-interpolation-basis`,
+  `subbasis-lemma`, `small-basis-closed-under-continuous-retracts`,
+  `exponential-is-locally-small`) →
   `SmallBasis.exists_vWayBelow`, `SmallBasis.exists_vWayBelow_between`,
   `SmallBasis.exists_vWayBelow_binary`, `subbasis_lemma`, `subbasis_lemma_subtype`,
   `SmallBasis.ofSubbasis`, `SmallBasis.retract`, `HasUnspecifiedSmallBasis.ofScottRetract`,
   `SmallBasis.vScottHom_le_iff`, `SmallBasis.locallySmallOrderData_vScottHom`,
   `HasUnspecifiedSmallBasis.isLocallySmallOrder_vScottHom`
-- , ,
-   → `SmallCompactBasis`, `SmallCompactBasis.dsetIdx`,
+- §4.8 (`structural-algebraicity-if-small-compact-basis`, `small-and-compact-basis`) →
+  `SmallCompactBasis`, `SmallCompactBasis.dsetIdx`,
   `SmallCompactBasis.dsetFam`, `SmallCompactBasis.dsetPowerset`,
   `HasUnspecifiedSmallCompactBasis`, `SmallCompactBasis.toStructurallyAlgebraic`,
   `HasUnspecifiedSmallCompactBasis.isAlgebraicVdcpo`, `SmallCompactBasis.toSmallBasis`,
   `SmallBasis.toSmallCompactBasis`, `isSmallCompactBasisMap_iff`,
   `SmallCompactBasis.exists_map_eq_of_isVCompact`
-- , ,
-  , ,
-   → `omegaSmallCompactBasis`,
+- §4.9 (`Omega-small-compact-basis`, `lifting-has-small-compact-basis`,
+  `powerset-small-compact-basis`, `lifting-structurally-algebraic-but-no-small-basis`) →
+  `omegaSmallCompactBasis`,
   `omegaStructurallyAlgebraic`, `isEmpty_compl_range_twoToOmega`, `liftingSmallCompactBasis`,
   `liftingStructurallyAlgebraic`, `isEmpty_compl_range_liftingBasisMap`,
   `powersetSmallCompactBasis`, `powersetStructurallyAlgebraic`, `not_injective_listToPowerset`,

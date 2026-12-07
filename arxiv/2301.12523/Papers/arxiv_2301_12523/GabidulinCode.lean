@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ousmane Ndiaye, Peter Arnaud Kidoudou, and Hervé Tale Kalachi, "Generalized Subspace Subcodes in
-the Rank Metric", arXiv:2301.12523 (v1), https://arxiv.org/abs/2301.12523. Original paper
+the Rank Metric", arXiv:2301.12523 (v2), https://arxiv.org/abs/2301.12523. Original paper
 copyright (c) 2023 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -24,7 +24,7 @@ import Mathlib.FieldTheory.Finite.Basic
 # Linearized ($q$-)Polynomials and Gabidulin Codes
 
 This module formalizes Section 4.1 of Ndiaye--Kidoudou--Kalachi (*Generalized
-Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v1`) on canonical `PaperLib` and
+Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v2`) on canonical `PaperLib` and
 `TauCeti` carriers:
 
 1. **Frobenius powers and the non-commutative $q$-polynomial ring $\mathcal{P}_{q^m}$**:
@@ -59,7 +59,7 @@ Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v1`) on canonical `Paper
 
 ## Source correspondence
 
-* `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v1`),
+* `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v2`),
   Section 4.1, lines 520–546.
 -/
 

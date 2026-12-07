@@ -18,9 +18,9 @@ import TauCeti.NumberTheory.ModularForms.DedekindEta.Basic
 /-!
 # Section 10 ($M = 2$, Ramond): Parameters, 2-Isogeny Formulas, and Leading Asymptotics
 
-Formalizes **Proposition 10.2 `1)`–`3)`** (`\label{n4:prop:2023-106b}`, `main.tex:4291–4360`) of
+Formalizes **Proposition 10.2 `1)`–`3)`** (`main.tex:4291–4360`) of
 Minoru Wakimoto, *On the characters of a certain series of N=4 superconformal modules*
-(`arXiv:2301.04028v1`):
+(`arXiv:2301.04028v2`):
 
 - `indexIMR_two` ($I^{[2], R} = \{0, 1\}$),
 - `prop_10_2_1_params` (central charge and Ramond highest-weight parameters),
@@ -38,7 +38,7 @@ open Complex Filter Topology ModularForm PaperLib.Algebra.Lie.AffineA11
   PaperLib.Algebra.Vertex.SmallN4
 open scoped Real ModularForm
 
-/-! ### Proposition 10.2 (`\label{n4:prop:2023-106b}`, `main.tex:4291–4360`): $M = 2$ (Ramond) -/
+/-! ### Proposition 10.2 (`main.tex:4291–4360`): $M = 2$ (Ramond) -/
 
 /-- The $M = 2$ Ramond index set is $I^{[2], R} = \{0, 1\}$ (`main.tex:4055, 4293`). -/
 theorem indexIMR_two : indexIMR 2 = {0, 1} := by
@@ -54,7 +54,7 @@ theorem indexIMR_two : indexIMR 2 = {0, 1} := by
     omega
   · rintro (rfl | rfl) <;> norm_num
 
-/-- **Proposition 10.2 1) (`\label{n4:prop:2023-106b}`, `main.tex:4295–4304`)**: central charge and
+/-- **Proposition 10.2 1) (`main.tex:4295–4304`)**: central charge and
 Ramond highest-weight parameters for $M = 2$, $j \in I^{[2], R} = \{0, 1\}$. -/
 theorem prop_10_2_1_params :
     centralChargeM 2 = -3 ∧
@@ -63,7 +63,7 @@ theorem prop_10_2_1_params :
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [centralChargeM_def, weightHR_def, chargeSR_def] <;> norm_num
 
-/-- **Proposition 10.2 2) (`\label{n4:prop:2023-106b}`, `main.tex:4305–4342`)**: conditional on
+/-- **Proposition 10.2 2) (`main.tex:4305–4342`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, simplified $(\eta(2\tau)/\eta(\tau))^3$ 2-isogeny formulas for
 $\mathrm{ch}^{(\pm)}_{V^{[2, j]R}}(\tau, z)$ ($j \in \{0, 1\}$) on $\mathcal{S}_{N=4}$. -/
 theorem prop_10_2_2_chars (hKW : KacWakimotoA11AdmissibleConjecture)
@@ -166,7 +166,7 @@ theorem prop_10_2_2_chars (hKW : KacWakimotoA11AdmissibleConjecture)
     rw [hnum_id, h2_00_10]
     field_simp [h2_01, h2z_01, h10, heta1, heta2, hE, I_ne_zero]
 
-/-- **Proposition 10.2 3) (`\label{n4:prop:2023-106b}`, `main.tex:4343–4358`)**: conditional on
+/-- **Proposition 10.2 3) (`main.tex:4343–4358`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, leading-term $q$-asymptotics as
 $\mathrm{Im}\,\tau \to +\infty$ for fixed $z \in \mathbb{C}$ with $\mathrm{Im}\,z < 0$ (both
 `(i)` $j = 0$ and `(ii)` $j = 1$, for both `(+)` and `(-)`). -/

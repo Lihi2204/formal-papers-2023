@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2302.14481"
     source_category: "arxiv"
     arxiv: "2302.14481"
+    arxiv_version: "v4"
     doi: "10.5281/zenodo.14340125"
     venue: "Integers (2024) #A112 (27 pages)"
 

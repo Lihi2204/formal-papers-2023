@@ -1,14 +1,16 @@
 # A Shooting-Newton Procedure for Solving Fractional Terminal Value Problems
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, theorems, discretization
 identities, and analytical benchmark problems in Luigi Brugnano, Gianmarco Gurioli, and Felice
 Iavernaro, *"A shooting-Newton procedure for solving fractional terminal value problems"*,
-`arXiv:2312.08516v1` (*Applied Mathematics and Computations* 489 (2025) 129164).
+`arXiv:2312.08516v5` (*Applied Mathematics and Computations* 489 (2025) 129164).
 
 ## Formalization Notes
 
 Source audited: Luigi Brugnano, Gianmarco Gurioli, and Felice Iavernaro, *"A shooting-Newton
-procedure for solving fractional terminal value problems"*, `arXiv:2312.08516v1`
+procedure for solving fractional terminal value problems"*, `arXiv:2312.08516v5`
 (`ShootingNewton5.tex`), verified under standard Lean axioms.
 
 All numbered theorems, definitions, and analytical benchmark formulas in Sections 1–4 hold as
@@ -19,7 +21,7 @@ carriers satisfying all standing assumptions alongside the intended identity.
 ### 1. Subinterval Summation Index in the Memory-Term Displays $G_{n-1}^\alpha(c, \rho_\ell)$
 
 - **Source location**: `ShootingNewton5.tex`
-  (`arXiv:2312.08516v1`), Section 3.1, unnumbered displays at lines 534–535 (graded mesh) and lines
+  (`arXiv:2312.08516v5`), Section 3.1, unnumbered displays at lines 534–535 (graded mesh) and lines
   546–547 (uniform mesh), paired with the subinterval memory-term decomposition (lines 538–541).
 - **Note**: In the graded-mesh memory display
   $$G_{n-1}^\alpha(c, \rho_\ell) = \rho_\ell + \frac{1}{\Gamma(\alpha)} \sum_{\nu=1}^{n-1}
@@ -46,7 +48,7 @@ carriers satisfying all standing assumptions alongside the intended identity.
 ### 2. Step-Size Exponent in the Section 4 Fixed-Point Iteration Display
 
 - **Source location**: `ShootingNewton5.tex`
-  (`arXiv:2312.08516v1`), Section 4, unnumbered display at line 683.
+  (`arXiv:2312.08516v5`), Section 4, unnumbered display at line 683.
 - **Note**: Introducing the fixed-point solver for the discrete `FHBVM(k, s)`
   stage equation (line 554), line 683 writes
   $$\bm{\gamma}^{n, j+1} = \mathcal{P}_s^\top \Omega \otimes I_m
@@ -68,10 +70,10 @@ carriers satisfying all standing assumptions alongside the intended identity.
 - **Title**: *A shooting-Newton procedure for solving fractional terminal value problems*
 - **Author(s)**: Luigi Brugnano, Gianmarco Gurioli, Felice Iavernaro
 - **Copyright**: Copyright © 2023 Luigi Brugnano, Gianmarco Gurioli, Felice Iavernaro (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2312.08516 (`arXiv:2312.08516v1`); DOI: https://doi.org/10.1016/j.amc.2024.129164; *Applied Mathematics and Computations* 489 (2025) 129164
+- **Source**: https://arxiv.org/abs/2312.08516 (`arXiv:2312.08516v5`); DOI: https://doi.org/10.1016/j.amc.2024.129164; *Applied Mathematics and Computations* 489 (2025) 129164
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2312.08516v1`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2312.08516v5`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 

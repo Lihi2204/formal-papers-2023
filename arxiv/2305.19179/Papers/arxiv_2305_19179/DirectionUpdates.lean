@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,13 +20,13 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 /-!
 # Direction Update Rules, Random Projector Moments, and Initial Smoothness Estimate
 
-Formalization of the direction update schemes (`\label{alg:forward_estimate}`,
-`\label{alg:ortho_random}`), random subspace projector requirements
-(`\label{assump:random_projector}`) and moment bounds, Special Cases (a)–(c)
-(`\label{sec:special_cases}`, `ms.tex:474-486`), and initial finite-difference Lipschitz
-Hessian estimator (`\label{eq:m0}` in `numerics.tex`) for Damien Scieur, *Adaptive Quasi-Newton
+Formalization of the direction update schemes (Algorithm 1,
+Algorithm 2), random subspace projector requirements
+(Requirement 1a) and moment bounds, Special Cases (a)–(c)
+(Section 3.3.2, `ms.tex:474-486`), and initial finite-difference Lipschitz
+Hessian estimator (Eq. (33) in `numerics.tex`) for Damien Scieur, *Adaptive Quasi-Newton
 and Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates*
-(`arXiv:2305.19179v1`), under standard Lean axioms.
+(`arXiv:2305.19179v2`), under standard Lean axioms.
 
 ## Source notes
 
@@ -37,7 +37,7 @@ and Anderson Acceleration Framework with Explicit Global (Accelerated) Convergen
   producing the same forward iterate and projector.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -132,11 +132,11 @@ def dropFirstCol (A : Matrix (Fin d) (Fin (k + 1)) ℝ) : Matrix (Fin d) (Fin k)
   Matrix.of fun i j ↦ A i j.succ
 
 theorem dropFirstCol_def (A : Matrix (Fin d) (Fin (k + 1)) ℝ) :
-    dropFirstCol A = Matrix.of fun i j ↦ A i j.succ := rfl
+    dropFirstCol A = Matrix.of fun i j ↦ A i j.succ := by with_unfolding_all rfl
 
 @[simp, grind =]
 theorem dropFirstCol_apply (A : Matrix (Fin d) (Fin (k + 1)) ℝ) (i : Fin d) (j : Fin k) :
-    dropFirstCol A i j = A i j.succ := rfl
+    dropFirstCol A i j = A i j.succ := by with_unfolding_all rfl
 
 /-- Dropping the first column preserves column orthonormality. -/
 theorem isOrthonormalCols_dropFirstCol {A : Matrix (Fin d) (Fin (k + 1)) ℝ}
@@ -151,7 +151,8 @@ def appendCol (A : Matrix (Fin d) (Fin k) ℝ) (v : EuclideanSpace ℝ (Fin d)) 
   Matrix.of fun i j ↦ Fin.lastCases (v i) (fun j' ↦ A i j') j
 
 theorem appendCol_def (A : Matrix (Fin d) (Fin k) ℝ) (v : EuclideanSpace ℝ (Fin d)) :
-    appendCol A v = Matrix.of fun i j ↦ Fin.lastCases (v i) (fun j' ↦ A i j') j := rfl
+    appendCol A v = Matrix.of fun i j ↦ Fin.lastCases (v i) (fun j' ↦ A i j') j := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem appendCol_apply_castSucc (A : Matrix (Fin d) (Fin k) ℝ)
@@ -212,7 +213,8 @@ def forwardResidual (D_tilde : Matrix (Fin d) (Fin k) ℝ) (g : EuclideanSpace �
   g - D_tilde.toEuclideanLin (D_tildeᵀ.toEuclideanLin g)
 
 theorem forwardResidual_def (D_tilde : Matrix (Fin d) (Fin k) ℝ) (g : EuclideanSpace ℝ (Fin d)) :
-    forwardResidual D_tilde g = g - D_tilde.toEuclideanLin (D_tildeᵀ.toEuclideanLin g) := rfl
+    forwardResidual D_tilde g = g - D_tilde.toEuclideanLin (D_tildeᵀ.toEuclideanLin g) := by
+  with_unfolding_all rfl
 
 /-- Normalized negative orthogonal forward direction `-(‖r‖⁻¹ • r)`. -/
 def forwardDir (D_tilde : Matrix (Fin d) (Fin k) ℝ) (g : EuclideanSpace ℝ (Fin d)) :
@@ -220,7 +222,8 @@ def forwardDir (D_tilde : Matrix (Fin d) (Fin k) ℝ) (g : EuclideanSpace ℝ (F
   -(‖forwardResidual D_tilde g‖⁻¹ • forwardResidual D_tilde g)
 
 theorem forwardDir_def (D_tilde : Matrix (Fin d) (Fin k) ℝ) (g : EuclideanSpace ℝ (Fin d)) :
-    forwardDir D_tilde g = -(‖forwardResidual D_tilde g‖⁻¹ • forwardResidual D_tilde g) := rfl
+    forwardDir D_tilde g = -(‖forwardResidual D_tilde g‖⁻¹ • forwardResidual D_tilde g) := by
+  with_unfolding_all rfl
 
 theorem transpose_toEuclideanLin_forwardResidual {D_tilde : Matrix (Fin d) (Fin k) ℝ}
     (hD : IsOrthonormalCols D_tilde) (g : EuclideanSpace ℝ (Fin d)) :
@@ -256,8 +259,8 @@ theorem toEuclideanLin_gramProj_eq_self_of_forwardResidual_eq_zero
   rw [gramProj_eq_mul_transpose hD, ← toEuclideanLin_mul_apply]
   rw [forwardResidual_def, sub_eq_zero] at hres; exact hres.symm
 
-/-- Single-step theorem for `\label{alg:forward_estimate}` /
-`\label{thm:forward_estimate_properties}`: appending `forwardDir D_prev (gradient f x)` when the
+/-- Single-step theorem for Algorithm 1 /
+Theorem 3: appending `forwardDir D_prev (gradient f x)` when the
 residual is nonzero yields orthonormal `D_next` with `condNumber = 1` and `ReqProjectorGrad`. -/
 theorem forwardEstimateStep_props (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) {D_prev : Matrix (Fin d) (Fin k) ℝ}
@@ -309,7 +312,7 @@ def forwardEstimateDrop (N : ℕ) :
   | ⟨0, D⟩ => ⟨0, D⟩
   | ⟨k + 1, D⟩ => if k + 1 = N then ⟨k, dropFirstCol D⟩ else ⟨k + 1, D⟩
 
-/-- Single guarded step of Algorithm 1 (`\label{alg:forward_estimate}`): prune when full, then
+/-- Single guarded step of Algorithm 1: prune when full, then
 append `forwardDir` if the orthogonal residual is nonzero (or keep `D_tilde` if `0`). -/
 def forwardEstimateStep (N : ℕ) (s : Σ k : ℕ, Matrix (Fin d) (Fin k) ℝ)
     (g : EuclideanSpace ℝ (Fin d)) : Σ k : ℕ, Matrix (Fin d) (Fin k) ℝ :=
@@ -363,7 +366,7 @@ private lemma forwardEstimateStep_inv_props {N : ℕ} (hN : 0 < N)
     obtain ⟨hD_next, -, hcond, hproj⟩ := forwardEstimateStep_props f x hD' hres
     exact ⟨hk', hD_next, hcond, hproj⟩
 
-/-- **Theorem (`\label{thm:forward_estimate_properties}`):** for `0 < N`, every iterate `t` of
+/-- **Theorem (Theorem 3):** for `0 < N`, every iterate `t` of
 `forwardEstimateSeq` keeps buffer size `≤ N`, orthonormal columns, `ReqBoundedCond ... 1`,
 and `ReqProjectorGrad f ... (x t)`. -/
 theorem forwardEstimateSeq_props (f : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -449,20 +452,21 @@ section RandomProjector
 
 variable {d N : ℕ}
 
-/-- Forward evaluation points `Y i = x + h • D.col i` for `\label{alg:ortho_random}`. -/
+/-- Forward evaluation points `Y i = x + h • D.col i` for Algorithm 2. -/
 def orthoRandomY (x : EuclideanSpace ℝ (Fin d)) (h : ℝ) (D : Matrix (Fin d) (Fin N) ℝ)
     (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   x + h • WithLp.toLp 2 (D.col i)
 
 theorem orthoRandomY_def (x : EuclideanSpace ℝ (Fin d)) (h : ℝ) (D : Matrix (Fin d) (Fin N) ℝ)
-    (i : Fin N) : orthoRandomY x h D i = x + h • WithLp.toLp 2 (D.col i) := rfl
+    (i : Fin N) : orthoRandomY x h D i = x + h • WithLp.toLp 2 (D.col i) := by
+  with_unfolding_all rfl
 
-/-- Base points `Z = [x, ..., x]` for `\label{alg:ortho_random}`. -/
+/-- Base points `Z = [x, ..., x]` for Algorithm 2. -/
 def orthoRandomZ (x : EuclideanSpace ℝ (Fin d)) (N : ℕ) : Fin N → EuclideanSpace ℝ (Fin d) :=
   fun _ ↦ x
 
 theorem orthoRandomZ_def (x : EuclideanSpace ℝ (Fin d)) (N : ℕ) :
-    orthoRandomZ x N = fun _ ↦ x := rfl
+    orthoRandomZ x N = fun _ ↦ x := by with_unfolding_all rfl
 
 private lemma norm_col_of_isOrthonormalCols {D : Matrix (Fin d) (Fin N) ℝ}
     (hD : IsOrthonormalCols D) (i : Fin N) : ‖WithLp.toLp 2 (D.col i)‖ = 1 := by
@@ -470,7 +474,7 @@ private lemma norm_col_of_isOrthonormalCols {D : Matrix (Fin d) (Fin N) ℝ}
     ext k; simp [Matrix.toLpLin_apply, Matrix.mulVec_single, Matrix.col_apply]
   rw [hcol, norm_toEuclideanLin_of_isOrthonormalCols hD]; simp
 
-/-- In `\label{alg:ortho_random}`, `dirMatrix (orthoRandomY x h D) (orthoRandomZ x N) = D`. -/
+/-- In Algorithm 2, `dirMatrix (orthoRandomY x h D) (orthoRandomZ x N) = D`. -/
 theorem dirMatrix_orthoRandom {D : Matrix (Fin d) (Fin N) ℝ} (hD : IsOrthonormalCols D)
     (x : EuclideanSpace ℝ (Fin d)) {h : ℝ} (hh : 0 < h) :
     dirMatrix (orthoRandomY x h D) (orthoRandomZ x N) = D := by
@@ -481,7 +485,7 @@ theorem dirMatrix_orthoRandom {D : Matrix (Fin d) (Fin N) ℝ} (hD : IsOrthonorm
     rw [hdiff, norm_smul, Real.norm_of_nonneg hh.le, norm_col_of_isOrthonormalCols hD i, mul_one]
   rw [dirMatrix_apply, hnorm, hdiff]; simp [Matrix.col_apply, mul_div_cancel_left₀ _ hh.ne']
 
-/-- In `\label{alg:ortho_random}`, `errorVector` is the constant vector `[h, ..., h]`. -/
+/-- In Algorithm 2, `errorVector` is the constant vector `[h, ..., h]`. -/
 theorem errorVector_orthoRandom {D : Matrix (Fin d) (Fin N) ℝ} (hD : IsOrthonormalCols D)
     (x : EuclideanSpace ℝ (Fin d)) {h : ℝ} (hh : 0 ≤ h) :
     errorVector (orthoRandomY x h D) (orthoRandomZ x N) x = WithLp.toLp 2 (fun _ ↦ h) := by
@@ -489,7 +493,7 @@ theorem errorVector_orthoRandom {D : Matrix (Fin d) (Fin N) ℝ} (hD : IsOrthono
   simp [errorVector_apply, orthoRandomY_def, orthoRandomZ_def, norm_smul,
     Real.norm_of_nonneg hh, norm_col_of_isOrthonormalCols hD i]
 
-/-- In `\label{alg:ortho_random}`, `‖errorVector‖ = √N * h`. -/
+/-- In Algorithm 2, `‖errorVector‖ = √N * h`. -/
 theorem norm_errorVector_orthoRandom {D : Matrix (Fin d) (Fin N) ℝ} (hD : IsOrthonormalCols D)
     (x : EuclideanSpace ℝ (Fin d)) {h : ℝ} (hh : 0 ≤ h) :
     ‖errorVector (orthoRandomY x h D) (orthoRandomZ x N) x‖ = Real.sqrt N * h := by
@@ -499,7 +503,7 @@ theorem norm_errorVector_orthoRandom {D : Matrix (Fin d) (Fin N) ℝ} (hD : IsOr
     simp [Real.norm_eq_abs, sq_abs, nsmul_eq_mul]
   exact (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp hsq
 
-/-- Summary properties of `\label{alg:ortho_random}` (`ms.tex:303`): `dirMatrix = D`,
+/-- Summary properties of Algorithm 2 (`ms.tex:303`): `dirMatrix = D`,
 `‖ε‖ / ‖D‖ = √N * h`, `condNumber D = 1`, and `ReqBoundedCond D 1`. -/
 theorem orthoRandom_props {D : Matrix (Fin d) (Fin N) ℝ} (hN : 0 < N)
     (hD : IsOrthonormalCols D) (x : EuclideanSpace ℝ (Fin d)) {h : ℝ} (hh : 0 < h) :
@@ -510,8 +514,9 @@ theorem orthoRandom_props {D : Matrix (Fin d) (Fin N) ℝ} (hN : 0 < N)
     reqBoundedCond_of_isOrthonormalCols hD⟩
   rw [norm_errorVector_orthoRandom hD x hh.le, l2_opNorm_of_isOrthonormalCols hN hD, div_one]
 
-/-- Requirement 1a (`\label{assump:random_projector}`): `P` is an integrable random symmetric
+/-- Requirement 1a: `P` is an integrable random symmetric
 idempotent projector with expectation `(N / d) • 1`. -/
+@[expose]
 def HasRandomProjectorMean (Ω : Type*) [MeasureSpace Ω] (d N : ℕ)
     (P : Ω → Matrix (Fin d) (Fin d) ℝ) : Prop :=
   Integrable P ∧ (∀ ω, (P ω).IsSymm ∧ P ω * P ω = P ω) ∧
@@ -521,14 +526,15 @@ theorem hasRandomProjectorMean_def (Ω : Type*) [MeasureSpace Ω] (d N : ℕ)
     (P : Ω → Matrix (Fin d) (Fin d) ℝ) :
     HasRandomProjectorMean Ω d N P =
       (Integrable P ∧ (∀ ω, (P ω).IsSymm ∧ P ω * P ω = P ω) ∧
-        ∫ ω, P ω = ((N : ℝ) / d) • (1 : Matrix (Fin d) (Fin d) ℝ)) := rfl
+        ∫ ω, P ω = ((N : ℝ) / d) • (1 : Matrix (Fin d) (Fin d) ℝ)) := by with_unfolding_all rfl
 
 @[simp, grind =]
 theorem hasRandomProjectorMean_iff {Ω : Type*} [MeasureSpace Ω] {d N : ℕ}
     {P : Ω → Matrix (Fin d) (Fin d) ℝ} :
     HasRandomProjectorMean Ω d N P ↔
       Integrable P ∧ (∀ ω, (P ω).IsSymm ∧ P ω * P ω = P ω) ∧
-        ∫ ω, P ω = ((N : ℝ) / d) • (1 : Matrix (Fin d) (Fin d) ℝ) := Iff.rfl
+        ∫ ω, P ω = ((N : ℝ) / d) • (1 : Matrix (Fin d) (Fin d) ℝ) := by
+  with_unfolding_all exact Iff.rfl
 
 private lemma norm_toEuclideanLin_sq_eq_inner {Q : Matrix (Fin d) (Fin d) ℝ}
     (hQsymm : Q.IsSymm) (hQid : Q * Q = Q) (u : EuclideanSpace ℝ (Fin d)) :
@@ -716,7 +722,7 @@ def coordDirMatrix {d : ℕ} (ω : Fin d) : Matrix (Fin d) (Fin 1) ℝ :=
   Matrix.of fun i _ ↦ if i = ω then 1 else 0
 
 theorem coordDirMatrix_def {d : ℕ} (ω : Fin d) :
-    coordDirMatrix ω = Matrix.of fun i _ ↦ if i = ω then 1 else 0 := rfl
+    coordDirMatrix ω = Matrix.of fun i _ ↦ if i = ω then 1 else 0 := by with_unfolding_all rfl
 
 /-- Each coordinate basis matrix `coordDirMatrix ω` has orthonormal columns. -/
 theorem isOrthonormalCols_coordDirMatrix {d : ℕ} (ω : Fin d) :
@@ -725,10 +731,11 @@ theorem isOrthonormalCols_coordDirMatrix {d : ℕ} (ω : Fin d) :
   simp [coordDirMatrix_def, Matrix.mul_apply]
 
 /-- Uniform measure `(d : ℝ≥0∞)⁻¹ • Measure.count` on `Fin d`. -/
+@[expose]
 def uniformFinMeasure (d : ℕ) : Measure (Fin d) := (d : ℝ≥0∞)⁻¹ • Measure.count
 
 /-- `MeasureSpace (Fin d)` equipped with the uniform probability measure `uniformFinMeasure d`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def uniformFinMeasureSpace (d : ℕ) : MeasureSpace (Fin d) := ⟨uniformFinMeasure d⟩
 
 /-- When `0 < d`, `uniformFinMeasure d` is a probability measure on `Fin d`. -/
@@ -744,6 +751,7 @@ theorem isProbabilityMeasure_uniformFinMeasure {d : ℕ} (hd : 0 < d) :
 section UniformCoordSpace
 
 /-- Local uniform `MeasureSpace` instance on `Fin d`. -/
+@[instance_reducible]
 local instance instUniformFinMeasureSpace (d : ℕ) : MeasureSpace (Fin d) :=
   uniformFinMeasureSpace d
 
@@ -794,7 +802,7 @@ section InitialSmoothness
 
 variable {d : ℕ}
 
-/-- Initial finite-difference Lipschitz Hessian estimator `M₀` (`\label{eq:m0}` in
+/-- Initial finite-difference Lipschitz Hessian estimator `M₀` (Eq. (33) in
 `numerics.tex:40`). -/
 def initialSmoothnessEst (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x₀ : EuclideanSpace ℝ (Fin d)) (h τ : ℝ) : ℝ :=
@@ -807,7 +815,7 @@ theorem initialSmoothnessEst_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     initialSmoothnessEst f x₀ h τ =
       (2 / ‖(τ * h) • gradient f x₀‖ ^ 2) *
         ‖gradient f (x₀ + (τ * h) • gradient f x₀) - gradient f x₀ -
-          τ • (gradient f (x₀ + h • gradient f x₀) - gradient f x₀)‖ := rfl
+          τ • (gradient f (x₀ + h • gradient f x₀) - gradient f x₀)‖ := by with_unfolding_all rfl
 
 theorem initialSmoothnessEst_nonneg (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x₀ : EuclideanSpace ℝ (Fin d)) (h τ : ℝ) : 0 ≤ initialSmoothnessEst f x₀ h τ := by
@@ -890,7 +898,7 @@ theorem one_sub_gramProj_mul_eq_zero_of_isUnit {D : Matrix (Fin d) (Fin d) ℝ} 
   rw [gramProj_eq_one_of_isUnit hD]
   simp
 
-/-- Special Case (a) (`ms.tex:479-483`, `\label{sec:special_cases}`): as the finite-difference
+/-- Special Case (a) (`ms.tex:479-483`, Section 3.3.2): as the finite-difference
 step `h → 0⁺` along unit directions `u i` (`‖u i‖ = 1`), the secant column
 `gradDiffCol f (fun j ↦ z j + h • u j) z i` converges to `TauCeti.hessianOperator f (z i) (u i)`. -/
 theorem tendsto_gradDiffCol_hessian {N : ℕ} {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}

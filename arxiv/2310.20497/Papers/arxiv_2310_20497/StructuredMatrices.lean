@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rocco Mora, "On the matrix code of
-   quadratic relationships for a Goppa code", arXiv:2310.20497 (v1),
+   quadratic relationships for a Goppa code", arXiv:2310.20497 (v2),
    https://arxiv.org/abs/2310.20497. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 This module formalizes the block-rank machinery and the first four families of sparse low-rank
 structured relationship matrices (Types 1, 2, 3, and 4) in $\mathscr{C}_{\mathrm{mat}}(\mathcal{A})$
 with respect to the canonical monomial-Frobenius family $\mathcal{A}$ (`canonicalBasisWord`) from
-`arXiv:2310.20497v1`, together with their exact block shapes, matrix ranks, minimum degree bounds,
+`arXiv:2310.20497v2`, together with their exact block shapes, matrix ranks, minimum degree bounds,
 and linear dependency relations under standard Lean axioms.
 
 ## Main declarations
@@ -63,7 +63,7 @@ and linear dependency relations under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.20497v1`, Section 4, L609–748):
+* `main.tex` (`arXiv:2310.20497v2`, Section 4, L609–748):
   block shape (L609–620), Type 1 (L621–642), Type 2 (L644–663), Remark 4.2 (L664–676),
   Type 3 (L678–698), Remark 4.3 (L699–705), Type 4 (L707–740, L747), and Remark 4.4
   (`\label{remark: lindep4}`, L741–746).

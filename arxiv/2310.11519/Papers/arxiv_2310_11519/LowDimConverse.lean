@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Farhodjon Arzikulov, Utkirbek Khakimov,
-   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v1,
+   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v4,
    https://arxiv.org/abs/2310.11519. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,10 +23,10 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
 /-!
-# Converse Characterizations for Two-Dimensional Split Levi Subalgebras (`arXiv:2310.11519v1`)
+# Converse Characterizations for Two-Dimensional Split Levi Subalgebras (`arXiv:2310.11519v4`)
 
 Converse structure characterizations for almost inner Rickart associative algebras `A = S ⊕ N`
-from `arXiv:2310.11519v1` whose semisimple Levi subalgebra `S = F p₁ ⊕ F p₂` is two-dimensional
+from `arXiv:2310.11519v4` whose semisimple Levi subalgebra `S = F p₁ ⊕ F p₂` is two-dimensional
 and split, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -38,7 +38,7 @@ and split, proved under standard Lean axioms (`propext`, `Classical.choice`, `Qu
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2310.11519v1`): L652–659, L870–1005
+- `main.tex` (`arXiv:2310.11519v4`): L652–659, L870–1005
   (`theorem_2_converse*`, `innerQuadAnn_p1_eq_peirceCorner_p2_of_case2`).
 -/
 

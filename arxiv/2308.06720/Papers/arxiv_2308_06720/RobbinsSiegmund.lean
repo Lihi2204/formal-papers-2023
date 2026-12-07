@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xintai Chen, Biqian Feng, Yongpeng Wu,
    Derrick Wing Kwan Ng, Robert Schober, "Joint Beamforming and Antenna Movement Design for
-   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v1),
-   https://arxiv.org/abs/2308.06720v1. Original paper copyright (c) 2023 the author(s), licensed
+   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v2),
+   https://arxiv.org/abs/2308.06720v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import PaperLib.Probability.StochasticApproximation.RobbinsSiegmund
 # Robbins–Siegmund Almost-Sure Convergence and Conditional-Expectation Lemmas
 
 Probabilistic building blocks used in the almost-sure CSSCA convergence proofs
-(`arXiv:2308.06720v1`, Section IV-C, line 349): conditional-expectation squared-norm variance bound
+(`arXiv:2308.06720v2`, Section IV-C, line 349): conditional-expectation squared-norm variance bound
 (`condExp_norm_sq_add_le`), Robbins–Siegmund almost-sure convergence (`robbins_siegmund_ae_zero`),
 and almost-sure summability (`ae_summable_of_nonneg_of_summable_integral`,
 `ae_summable_sq_of_condExp_le`, `tail_robbins_siegmund_ae_summable`).

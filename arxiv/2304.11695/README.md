@@ -1,10 +1,12 @@
 # Hankel Determinant for a General Subclass of $m$-Fold Symmetric Bi-Univalent Functions Defined by Ruscheweyh Operators
 
-Complete Lean 4 formalization of `arXiv:2304.11695v1` (`Hankel-Sabir-etal-2023.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of `arXiv:2304.11695v2` (`Hankel-Sabir-etal-2023.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The following minor typographical discrepancies appear in the compiled LaTeX source `Hankel-Sabir-etal-2023.tex` (`arXiv:2304.11695v1`). None of them affect the validity of the main theorem (Theorem 2.1) or its specialization chain.
+The following minor typographical discrepancies appear in the compiled LaTeX source `Hankel-Sabir-etal-2023.tex` (`arXiv:2304.11695v2`). None of them affect the validity of the main theorem (Theorem 2.1) or its specialization chain.
 
 ### 1. Lemma 1.1, eq. (1.9) (`Hankel-Sabir-etal-2023.tex:252`)
 
@@ -41,14 +43,14 @@ The following minor typographical discrepancies appear in the compiled LaTeX sou
 - **Title**: *Hankel determinant for a general subclass of m-fold symmetric bi-univalent functions defined by Ruscheweyh operator*
 - **Author(s)**: Pishtiwan Othman Sabir, Ravi P. Agarwal, Shabaz Jalil MohammedFaeq, Pshtiwan Othman Mohammed, Nejmeddine Chorfi, Thabet Abdeljawad
 - **Copyright**: Copyright © 2023 Pishtiwan Othman Sabir, Ravi P. Agarwal, Shabaz Jalil MohammedFaeq, Pshtiwan Othman Mohammed, Nejmeddine Chorfi, Thabet Abdeljawad (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.11695 (`arXiv:2304.11695v1`); arXiv math.CV (2023)
+- **Source**: https://arxiv.org/abs/2304.11695 (`arXiv:2304.11695v2`); arXiv math.CV (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all definitions, preliminary lemmas, main theorem, and corollaries of `arXiv:2304.11695v1` under standard Lean axioms:
+This formalization covers all definitions, preliminary lemmas, main theorem, and corollaries of `arXiv:2304.11695v2` under standard Lean axioms:
 
 - **Carathéodory coefficient estimates and $m$-fold root extraction** (`Papers/arxiv_2304_11695/Caratheodory.lean`):
   - Carathéodory's inequality $|h_k| \le 2$ ($k \ge 1$) and the Carathéodory–Toeplitz bound $|h_2 - h_1^2/2| \le 2 - |h_1|^2/2$ for $h \in \mathcal{P}$ (Lemma 1.1, eqs. (1.8)–(1.9)), together with a counterexample to the printed right-hand side $2 - |h_2|^2/2$ (see `## Formalization Notes`).
@@ -70,7 +72,7 @@ This formalization covers all definitions, preliminary lemmas, main theorem, and
 
 | File | Primary declarations | Source correspondence |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2304_11695.lean` | Umbrella re-export | Full paper `arXiv:2304.11695v1` |
+| `Papers/arxiv_2304_11695.lean` | Umbrella re-export | Full paper `arXiv:2304.11695v2` |
 | `Papers/arxiv_2304_11695/Caratheodory.lean` | `norm_taylorCoeffZero_le_two_of_isNormalizedCaratheodory`, `norm_taylorCoeffZero_two_sub_half_sq_le`, `exists_coeff_two_three_of_isNormalizedCaratheodory_of_im_zero`, `exists_reduced_isNormalizedCaratheodory` | Section 1, eqs. (1.2), (1.6), Lemmas 1.1–1.2 |
 | `Papers/arxiv_2304_11695/BiUnivalent.lean` | `taylorHankelDet_two_two`, `rotateConj`, `isMFoldBiUnivalent_rotateConj`, `norm_hankelDet_mFold_rotateConj` | Section 1, eqs. (1.3)–(1.5), (1.7) |
 | `Papers/arxiv_2304_11695/RuscheweyhSubclass.lean` | `mFoldRuscheweyhOp`, `ruscheweyhCombOp`, `IsRuscheweyhMFoldBiUnivalent`, `exists_isRuscheweyhMFoldBiUnivalent_ne_id`, `hankelDet_mFold_eq_of_caratheodory_pair` | Section 1 (L236), Section 2, Definition 2.1, eqs. (2.1)–(2.2), (2.7)–(2.21) |

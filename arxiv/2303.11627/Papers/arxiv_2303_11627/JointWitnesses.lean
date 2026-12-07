@@ -279,7 +279,7 @@ end TheoremOneWitness
 
 section TheoremsTwoThreeWitnesses
 
-/-- Joint non-vacuity witness for Theorem 2 (`\label{T2}`, `main.tex` lines 839–845) on the
+/-- Joint non-vacuity witness for Theorem 2 (`main.tex` lines 839–845) on the
 non-normal Example 2 operator `B = example2NonNormalOp (3/2) (π/4)`. -/
 theorem theorem2_joint_witness :
     let B := example2NonNormalOp (3 / 2) (Real.pi / 4)
@@ -547,7 +547,7 @@ private lemma theorem3_witness_of_kappa {α κ : ℝ} (hα : 0 < α) (hκ : 0 < 
   exact ⟨B, hB_comp, hsec, hnonnorm, hB_star,
     sectorial_logPowDeriv_isLittleO_of_realPart hB_comp hsec hα ho_re⟩
 
-/-- Joint non-vacuity witness for Theorem 3 (`\label{T3}`, `main.tex` lines 865–879 and 1033) on
+/-- Joint non-vacuity witness for Theorem 3 (`main.tex` lines 865–879 and 1033) on
 non-normal subtle-asymptotic operators in both the `α = 3/2 > 1` regime
 (`theorem3_abelLidskii_with_gaps`) and the `0 < α = 2/3 < 1` regime
 (`theorem3_abelLidskii_with_gaps_of_lt_one`). -/

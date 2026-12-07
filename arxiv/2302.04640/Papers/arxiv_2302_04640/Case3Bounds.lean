@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "Prefixes of the Fibonacci
-   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023
+   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,8 +12,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit,
-"Prefixes of the Fibonacci word", arXiv:2302.04640 (v1),
-https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023 the
+"Prefixes of the Fibonacci word", arXiv:2302.04640 (v2),
+https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023 the
 author(s), licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -39,7 +39,7 @@ antitonicity properties, bilateral Binet identities on `Int.fib` and `Int.lucas`
 sign characterizations at `j' = ⌊i / 6⌋`, remainder-modulo-`6` comparison identities, and the
 quantitative lower bounds `case3_bound_one` (`j = 1`) and `case3_bound_ge_two` (`j ≥ 2`) for prefix
 lengths `n = F_i - F_{2j+1} ∈ B_2` from Section 3 of Jeffrey Shallit, *Prefixes of the Fibonacci
-word* (`arXiv:2302.04640v1`), all proved under standard Lean axioms.
+word* (`arXiv:2302.04640v2`), all proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -76,7 +76,7 @@ word* (`arXiv:2302.04640v1`), all proved under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Section 3, Case 3 (`n ∈ B_2`, lines 479–608, Figure 3 , Equation (4)
-) of `arXiv:2302.04640v1` (`mprop6.tex`):
+) of `arXiv:2302.04640v2` (`mprop6.tex`):
 - Section 3, lines 486–491 — `Papers.arxiv_2302_04640.case3R`,
   `Papers.arxiv_2302_04640.case3S`, `Papers.arxiv_2302_04640.case3Psi`,
   `Papers.arxiv_2302_04640.case3R_le_case3S_iff_nonneg`.

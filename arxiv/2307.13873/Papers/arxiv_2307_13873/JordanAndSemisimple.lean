@@ -55,7 +55,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.13873v1`):
+- `main.tex` (`arXiv:2307.13873v7`):
   - Lemma `\label{Trace}` (lines 1395–1408): `eigenvalue_mem_baseField_of_charpoly_eq_sq`,
     `eigenvalue_mem_zmod_of_charpoly_eq_sq`.
   - Theorem `\label{CriterionPSLJordan}` (lines 1415–1570):

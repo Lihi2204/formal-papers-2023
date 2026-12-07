@@ -30,12 +30,12 @@ erase the subcritical annulus-crossing phase of weight-dependent random connecti
 - `Papers.arxiv_2311_04023.theorem_1_part1`: **Theorem 1(1)** — in a classical WDRCM,
   $H(\lambda)$ is independent of $\lambda > 0$ and is equivalent to $\widehat{\lambda}_c = 0$.
 - `Papers.arxiv_2311_04023.theorem_1`: combined dichotomy theorem (`Theorem 1` of
-  `arXiv:2311.04023v2`).
+  `arXiv:2311.04023v3`).
 
 ## Source correspondence
 
 - `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex`
-  (Section 3, `arXiv:2311.04023v2`):
+  (Section 3, `arXiv:2311.04023v3`):
   - Theorem 1(1): `theorem_1_part1`.
   - Theorem 1(2)(a): `theorem_1_part2a`.
   - Theorem 1(2)(b): `theorem_1_part2b`.
@@ -96,7 +96,7 @@ theorem not_tendsto_annulusCrossingProbReal_of_hasLongEdgesAt_three {d : ℕ}
     (fun r ↦ longEdgeProbReal_nonneg M lam r 3)
     (fun r ↦ longEdgeProbReal_le_one M lam r 3)).mp hL_tendsto hH3
 
-/-- **Theorem 1(2)(a)** (`arXiv:2311.04023v2`, Section 3): in a generalized weight-dependent
+/-- **Theorem 1(2)(a)** (`arXiv:2311.04023v3`, Section 3): in a generalized weight-dependent
 random connection model, if $H(\lambda)$ holds for all $\lambda > 0$, then
 $\widehat{\lambda}_c = 0$. -/
 theorem theorem_1_part2a {d : ℕ} (M : GeneralizedWDRCM d)
@@ -112,7 +112,7 @@ theorem theorem_1_part2a {d : ℕ} (M : GeneralizedWDRCM d)
 
 /-! ### 2. Theorem 1(2)(b), Theorem 1(1), and the main dichotomy -/
 
-/-- **Theorem 1(2)(b)** (`arXiv:2311.04023v2`, Section 3): in a generalized weight-dependent
+/-- **Theorem 1(2)(b)** (`arXiv:2311.04023v3`, Section 3): in a generalized weight-dependent
 random connection model satisfying the monotonicity and mixing hypotheses, if $H(\lambda)$ does
 not hold for some $\lambda > 0$, then $\widehat{\lambda}_c > 0$. -/
 theorem theorem_1_part2b {d : ℕ} (M : GeneralizedWDRCM d)
@@ -123,7 +123,7 @@ theorem theorem_1_part2b {d : ℕ} (M : GeneralizedWDRCM d)
     hnoH ((hasLongEdgesAt_iff_hasLongEdges M lam (by norm_num : (0 : ℝ) < 1 / 20)).mp h20)
   exact criticalAnnulusIntensity_pos M hmono hmix hlam hno20
 
-/-- **Theorem 1(1)** (`arXiv:2311.04023v2`, Section 3): in a classical weight-dependent random
+/-- **Theorem 1(1)** (`arXiv:2311.04023v3`, Section 3): in a classical weight-dependent random
 connection model, the property $H(\lambda)$ does not depend on $\lambda > 0$, and is equivalent
 to $\widehat{\lambda}_c = 0$. -/
 theorem theorem_1_part1 {d : ℕ} (C : ClassicalWDRCM d) :
@@ -152,7 +152,7 @@ theorem ClassicalWDRCM.criticalAnnulusIntensity_pos_iff {d : ℕ} (C : Classical
       ¬ HasLongEdges C.toGeneralizedWDRCM lam := by
   rw [(theorem_1_part1 C).2 lam hlam, pos_iff_ne_zero]
 
-/-- **Theorem 1** (`arXiv:2311.04023v2`, Section 3): complete dichotomy for the existence of a
+/-- **Theorem 1** (`arXiv:2311.04023v3`, Section 3): complete dichotomy for the existence of a
 subcritical annulus-crossing phase ($\widehat{\lambda}_c > 0$ vs. $\widehat{\lambda}_c = 0$) in
 classical and generalized weight-dependent random connection models. -/
 theorem theorem_1 {d : ℕ} :

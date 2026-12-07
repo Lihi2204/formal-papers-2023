@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Johannes G. Borgqvist, Fredrik Ohlsson,
 Xingjian Zhou, Ruth E. Baker, "Construction of integrable generalised travelling wave models and
-analytical solutions using Lie symmetries", arXiv:2310.08296 (v1),
+analytical solutions using Lie symmetries", arXiv:2310.08296 (v2),
 https://arxiv.org/abs/2310.08296. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Classic Travelling Wave Models: Aronson–Newman Diffusion and Liénard Oscillators
 
 This module formalizes the two remaining introductory examples from Section 1 (lines 104–110) of
-Borgqvist, Ohlsson, Zhou, and Baker (`arXiv:2310.08296v1`):
+Borgqvist, Ohlsson, Zhou, and Baker (`arXiv:2310.08296v2`):
 
 1. **Aronson–Newman density-dependent diffusion analytical travelling-wave solution (line 104)**:
    For $D(u) = u^{-1}$, $\mu(u) = 0$, and $g(u) = u(1 - u)$, the sigmoid ansatz

@@ -22,17 +22,15 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 # Stationary Ergodic Initial Laws and Subcritical Poisson Sprinkling for Activated Random Walk
 
 Formalization of Section 4 of Lionel Levine and Vittoria Silvestri,
-*Universality Conjectures for Activated Random Walk* (`arXiv:2306.01698v1`,
+*Universality Conjectures for Activated Random Walk* (`arXiv:2306.01698v2`,
 `universality-conjectures-ARW_arxiv_v1.tex`), on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers. Internal reductions, Poisson-sprinkling ergodicity, thermodynamic stabilization coupling,
-and uniqueness of the subcritical limit measure are proved under standard Lean axioms; results
-depending on Rolla–Sidoravicius–Zindy threshold sharpness (`rsz_thresholdDensity_universality`,
-`existsUnique_rsz_thresholdDensity`, `ae_fixatesLocallyState_of_lt_criticalDensity`,
-`ae_fixatesLocallyState_poissonSprinkle`, `ae_eventually_box_terminalBoolConfig_poissonSprinkle`,
+and subcritical fixation (`rolla_sidoravicius_zindy_subcritical_fixatesLocally` is proved in
+`PaperLib`) are proved under standard Lean axioms; results invoking the nontrivial critical-density
+bounds `0 < ζ_c ≤ 1` (`rsz_thresholdDensity_universality`, `existsUnique_rsz_thresholdDensity`,
 `IsSubcriticalUniversalLimit.unique`, `existsUnique_subcriticalUniversalLimit_iff`, and
-`exists_d2_stationaryErgodic_witness`) invoke the registered `ThresholdSharpness` pillars
-(`rolla_sidoravicius_zindy_criticalDensity_bounds` and
-`rolla_sidoravicius_zindy_subcritical_fixatesLocally`) in addition to standard Lean axioms.
+`exists_d2_stationaryErgodic_witness`) additionally depend on the single external `PaperLib`
+megatheorem axiom `PaperLib.ProbabilityTheory.rolla_sidoravicius_zindy_criticalDensity_bounds`.
 
 ## Main declarations
 
@@ -60,7 +58,7 @@ depending on Rolla–Sidoravicius–Zindy threshold sharpness (`rsz_thresholdDen
 ## Source correspondence
 
 - **Section 4**:
-  - `\label{t.RSZ}` (lines 356–359): `rsz_thresholdDensity_universality` and
+  - Theorem 8 (Rolla–Sidoravicius–Zindy, lines 356–359): `rsz_thresholdDensity_universality` and
     `existsUnique_rsz_thresholdDensity`.
   - Section 4.1 prose stabilization under Poisson sprinkling (lines 361–367):
     `IsErgodicARWStateLawOfDensity`, `poissonSprinkleFieldLaw`, `sprinkleARWConfig`,
@@ -69,7 +67,7 @@ depending on Rolla–Sidoravicius–Zindy threshold sharpness (`rsz_thresholdDen
     `stateTerminalSleepInd`, `stateTerminalSleepBool`,
     `exists_box_terminalBoolConfig_eq_of_fixatesLocallyState`,
     `ae_eventually_box_terminalBoolConfig_poissonSprinkle`, and `subcriticalSprinkledLaw`.
-  - `\label{c.subcritical}` (lines 368–376): `IsSubcriticalUniversalLimit`,
+  - Conjecture 9 (lines 368–376): `IsSubcriticalUniversalLimit`,
     `IsSubcriticalUniversalLimit.unique`, `UniversalSubcriticalLimitProp`, and
     `existsUnique_subcriticalUniversalLimit_iff`.
 
@@ -1050,9 +1048,9 @@ theorem IsSubcriticalUniversalLimit.unique {d : ℕ} [NeZero d] {lam : ℝ} (hla
     exact congrArg ENNReal.ofReal hreal
   exact hP_lim₁.unique hP_lim₂
 
-/-- **Universal limit of subcritical measures** (`\label{c.subcritical}`, lines 368–376): existence
-of a limiting probability measure `μ` on `{0, s}^{ℤ^d}` of asymptotic density `ζ_c` to which the
-sprinkled stabilization laws `μ_t` converge as `t ↑ ζ_c - ζ₀`, independently of `ν₀`. -/
+/-- **Universal limit of subcritical measures** (Section 4.1, Conjecture 9, lines 368–376):
+existence of a limiting probability measure `μ` on `{0, s}^{ℤ^d}` of asymptotic density `ζ_c` to
+which the sprinkled stabilization laws `μ_t` converge as `t ↑ ζ_c - ζ₀`, independently of `ν₀`. -/
 def UniversalSubcriticalLimitProp (d : ℕ) (lam : ℝ) : Prop :=
   ∃ μ : Measure ((Fin d → ℤ) → Bool), IsSubcriticalUniversalLimit d lam μ
 

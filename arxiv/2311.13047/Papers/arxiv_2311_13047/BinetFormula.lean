@@ -21,7 +21,7 @@ import Papers.arxiv_2311_13047.Irreducibility
 /-!
 # Binet-Like Formula and Subunit Root Tail Bound for $L_n^{(k)}$
 
-This module establishes the exact Binet-like formula `\eqref{eq2.6}` (left) for $k$-generalized
+This module establishes the exact Binet-like formula Eq. (2.7) (left) for $k$-generalized
 Lucas numbers and bounds the contribution of each complex root of $\Psi_k$ inside the open unit
 disk, from Section 2.1 of Batte and Luca (`arXiv:2311.13047`).
 
@@ -35,20 +35,20 @@ disk, from Section 2.1 of Batte and Luca (`arXiv:2311.13047`).
 
 ## Source correspondence
 
-* Section 2.1, `\eqref{eq2.6}` (left): `genLucas_binet`, `norm_sub_root_tail_lt`.
+* Section 2.1, Eq. (2.7) (left): `genLucas_binet`, `norm_sub_root_tail_lt`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Finset Complex
 
 namespace Papers.arxiv_2311_13047
 
-/-! ### Exact Binet-Like Formula `\eqref{eq2.6}` (Left) and Subunit Root Tail Bound -/
+/-! ### Exact Binet-Like Formula Eq. (2.7) (Left) and Subunit Root Tail Bound -/
 
 private lemma sum_root_pow_div_derivative {k : ℕ} (hk : 2 ≤ k) :
     let P : ℂ[X] := (charPoly k).map (Int.castRingHom ℂ)

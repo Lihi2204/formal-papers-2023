@@ -45,10 +45,10 @@ Formalizes Sections 3.2 and 3.3 of Kudo, Yamamoto, and Hoshi (`arXiv:2306.00271`
 ## Source correspondence
 
 - `trhepd3.tex` (`arXiv:2306.00271`):
-  - Section 3.2 (Algorithm 1, `\label{rp1}`–`\label{rp4}`): `cumulRightTransform`,
-    `untransformedIterate`, `rhstIterate`, `rhstIterate_eq_untransformedIterate_mul`,
-    `rhst_ratio_invariant`, `rhst_reflection_invariant`, `rhst_inv_upper_step`,
-    `algorithm1_reflection_matrix_eq`.
+  - Section 3.2 (Algorithm 1, steps 1–4 of the RHST procedure, lines 532–536):
+    `cumulRightTransform`, `untransformedIterate`, `rhstIterate`,
+    `rhstIterate_eq_untransformedIterate_mul`, `rhst_ratio_invariant`,
+    `rhst_reflection_invariant`, `rhst_inv_upper_step`, `algorithm1_reflection_matrix_eq`.
   - Section 3.2 (Gershgorin condition number estimator): `gershgorinRowRadius`,
     `gershgorinUpperBound`, `gershgorinLowerBound`, `gershgorinCondEst`,
     `eigenvalue_norm_le_gershgorinUpperBound`, `gershgorinLowerBound_le_eigenvalue_norm`,
@@ -64,7 +64,7 @@ None in Sections 3.2–3.3; see `README.md#formalization-notes` and
 stage equations of Section 3.4.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_00271
 
@@ -78,7 +78,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Cumulative right-hand transformation product $T^{(k)} = T_1 T_2 \cdots T_k$
 (`1` when `k = 0`). -/
-def cumulRightTransform (T : ℕ → Matrix n n ℂ) : ℕ → Matrix n n ℂ
+@[expose] def cumulRightTransform (T : ℕ → Matrix n n ℂ) : ℕ → Matrix n n ℂ
   | 0 => 1
   | k + 1 => cumulRightTransform T k * T (k + 1)
 
@@ -100,7 +100,7 @@ theorem isUnit_cumulRightTransform {T : ℕ → Matrix n n ℂ} (hT : ∀ k, IsU
 
 /-- Untransformed single-step linear solver trajectory $\hat{Z}_k = \bar{Z}_{k-1}\cdots\bar{Z}_0
 \hat{Z}_0$. -/
-def untransformedIterate (Zbar : ℕ → Matrix (n ⊕ n) (n ⊕ n) ℂ)
+@[expose] def untransformedIterate (Zbar : ℕ → Matrix (n ⊕ n) (n ⊕ n) ℂ)
     (Z₀ : Matrix (n ⊕ n) n ℂ) : ℕ → Matrix (n ⊕ n) n ℂ
   | 0 => Z₀
   | i + 1 => Zbar i * untransformedIterate Zbar Z₀ i
@@ -122,7 +122,7 @@ lemma untransformedIterate_succ (Zbar : ℕ → Matrix (n ⊕ n) (n ⊕ n) ℂ)
 
 /-- RHST trajectory $\hat{Z}_i^{(i)}$ defined by $\hat{Z}_0^{(0)} = \hat{Z}_0$ and
 $\hat{Z}_{i+1}^{(i+1)} = (\bar{Z}_i \hat{Z}_i^{(i)}) T_{i+1}$ (Algorithm 1). -/
-def rhstIterate (Zbar : ℕ → Matrix (n ⊕ n) (n ⊕ n) ℂ) (T : ℕ → Matrix n n ℂ)
+@[expose] def rhstIterate (Zbar : ℕ → Matrix (n ⊕ n) (n ⊕ n) ℂ) (T : ℕ → Matrix n n ℂ)
     (Z₀ : Matrix (n ⊕ n) n ℂ) : ℕ → Matrix (n ⊕ n) n ℂ
   | 0 => Z₀
   | i + 1 => (Zbar i * rhstIterate Zbar T Z₀ i) * T (i + 1)
@@ -256,7 +256,7 @@ section GershgorinBound
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Deleted row-sum Gershgorin disk radius $r_k(Q) = \sum_{j \ne k} \|Q_{k,j}\|$. -/
-noncomputable def gershgorinRowRadius (Q : Matrix n n ℂ) (k : n) : ℝ :=
+@[expose] noncomputable def gershgorinRowRadius (Q : Matrix n n ℂ) (k : n) : ℝ :=
   ∑ j ∈ Finset.univ.erase k, ‖Q k j‖
 
 /-- Definitional expansion of `gershgorinRowRadius`. -/
@@ -264,7 +264,7 @@ lemma gershgorinRowRadius_def (Q : Matrix n n ℂ) (k : n) :
     gershgorinRowRadius Q k = ∑ j ∈ Finset.univ.erase k, ‖Q k j‖ := rfl
 
 /-- Gershgorin upper spectral bound $\max_k (\|Q_{k,k}\| + r_k(Q))$. -/
-noncomputable def gershgorinUpperBound (Q : Matrix n n ℂ)
+@[expose] noncomputable def gershgorinUpperBound (Q : Matrix n n ℂ)
     (hne : (Finset.univ : Finset n).Nonempty) : ℝ :=
   Finset.univ.sup' hne fun k ↦ ‖Q k k‖ + gershgorinRowRadius Q k
 
@@ -275,7 +275,7 @@ lemma gershgorinUpperBound_def (Q : Matrix n n ℂ)
       Finset.univ.sup' hne fun k ↦ ‖Q k k‖ + gershgorinRowRadius Q k := rfl
 
 /-- Gershgorin lower spectral bound $\min_k (\|Q_{k,k}\| - r_k(Q))$. -/
-noncomputable def gershgorinLowerBound (Q : Matrix n n ℂ)
+@[expose] noncomputable def gershgorinLowerBound (Q : Matrix n n ℂ)
     (hne : (Finset.univ : Finset n).Nonempty) : ℝ :=
   Finset.univ.inf' hne fun k ↦ ‖Q k k‖ - gershgorinRowRadius Q k
 
@@ -288,7 +288,7 @@ lemma gershgorinLowerBound_def (Q : Matrix n n ℂ)
 /-- Gershgorin condition-number estimator
 $\xi(Q) = \frac{\max_k (\|Q_{k,k}\| + r_k(Q))}{\min_k (\|Q_{k,k}\| - r_k(Q))}$
 (Section 3.2). -/
-noncomputable def gershgorinCondEst (Q : Matrix n n ℂ)
+@[expose] noncomputable def gershgorinCondEst (Q : Matrix n n ℂ)
     (hne : (Finset.univ : Finset n).Nonempty) : ℝ :=
   gershgorinUpperBound Q hne / gershgorinLowerBound Q hne
 
@@ -366,7 +366,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Stack two $n \times n$ blocks $U, V$ vertically into a $2n \times n$ matrix
 $\begin{pmatrix} U \\ V \end{pmatrix}$. -/
-def stackBlocks (U V : Matrix n n ℂ) : Matrix (n ⊕ n) n ℂ :=
+@[expose] def stackBlocks (U V : Matrix n n ℂ) : Matrix (n ⊕ n) n ℂ :=
   Matrix.of fun i j ↦ match i with
     | Sum.inl r => U r j
     | Sum.inr r => V r j

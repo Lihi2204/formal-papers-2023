@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onur Baysal, Alemdar Hasanov, Alexandre
    Kawano, "Exponential stability of damped Euler-Bernoulli beam controlled by boundary springs
-   and dampers", arXiv:2307.06170 (v1), https://arxiv.org/abs/2307.06170v1, DOI:
+   and dampers", arXiv:2307.06170 (v2), https://arxiv.org/abs/2307.06170v2, DOI:
    https://doi.org/10.1016/j.jmaa.2023.128031. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Counterexample to Squared Boundary Damper Weights in Section 4.3 (`Theorem 2`, `eq. 20bb`)
 
-This module proves that the third line of eq. `(20bb)` in Theorem 2 of `arXiv:2307.06170v1`, as
+This module proves that the third line of eq. `(20bb)` in Theorem 2 of `arXiv:2307.06170v2`, as
 printed with squared damper coefficients `k_a^2, k_v^2` in the numerator
 `inf_{[0,T]} [k_a^2 u_{xt}(ℓ,t)^2 + k_v^2 u_t(ℓ,t)^2] / (2 m ‖u_t‖_{L^∞(0,T;L^2)}^2)`, fails to
 imply the claimed exponential decay estimate `(22b)`. Scaling an exact complex cantilever eigenmode

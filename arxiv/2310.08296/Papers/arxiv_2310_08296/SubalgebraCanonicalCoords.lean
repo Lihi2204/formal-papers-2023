@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Johannes G. Borgqvist, Fredrik Ohlsson,
 Xingjian Zhou, Ruth E. Baker, "Construction of integrable generalised travelling wave models and
-analytical solutions using Lie symmetries", arXiv:2310.08296 (v1),
+analytical solutions using Lie symmetries", arXiv:2310.08296 (v2),
 https://arxiv.org/abs/2310.08296. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes the canonical coordinates $(s_2, r_2)$ for the ideal sub-
 $\mathcal{L}_G = \mathrm{Span}\{X_G\}$, the inverse coordinate and derivative transformations
 $z(s_2)$ and $u(s_2)$, and the canonical-coordinate expressions for the first- and second-order
 differential invariants $v$ and $w$ from Section 3.2, Supplementary Material Section 2.1, and
-Supplementary Material Section 6.1 of Borgqvist, Ohlsson, Zhou, and Baker (`arXiv:2310.08296v1`).
+Supplementary Material Section 6.1 of Borgqvist, Ohlsson, Zhou, and Baker (`arXiv:2310.08296v2`).
 
 ## Main declarations
 

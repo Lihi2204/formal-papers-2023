@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christof Schötz, "Variance Inequalities for
-   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v1),
+   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v4),
    https://arxiv.org/abs/2310.13668. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Auxiliary $\mathcal{G}$-Convexity Lemmas and Basic Properties
 
 Formalization of Appendices A.1–A.2 and the first half of Section 4.1 of Christof Schötz,
-*Variance Inequalities for Transformed Fréchet Means in Hadamard Spaces* (`arXiv:2310.13668v1`):
+*Variance Inequalities for Transformed Fréchet Means in Hadamard Spaces* (`arXiv:2310.13668v4`):
 one-sided secant approximation (`lmm:middleDeriv`), explicit two-point interpolation and
 second derivatives in $\mathcal{G}$ (`lmm:gconv:solve`, `lmm:secondDerivInG`), and
 elementary $\mathcal{G}$-convexity properties (`prp:gconv:set`, `prp:gconv:elem`,

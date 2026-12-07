@@ -69,7 +69,7 @@ line 281):
 - Second integrality lemma (lines 163–166): `lemma_2_2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_11990
 
@@ -118,7 +118,7 @@ variable {n : ℕ}
 
 /-- The affine step map $B_i(x) = (p_i x + k_i) / q$ with index $i \in \mathbb{Z}$ reduced modulo
 $n$. -/
-def step (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ) (x : ℚ) : ℚ :=
+@[expose] def step (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ) (x : ℚ) : ℚ :=
   ((p (i : ZMod n) : ℚ) * x + (k (i : ZMod n) : ℚ)) / (q : ℚ)
 
 /-- Definitional unfolding of `step`. -/
@@ -138,7 +138,7 @@ theorem step_eq_of_modEq (q : ℤ) (p k : ZMod n → ℤ) {i j : ℤ}
   simp [step, intCast_zmod_eq_of_modEq h]
 
 /-- The $m$-fold forward composition $B_i \circ B_{i+1} \circ \dots \circ B_{i+m-1}(x)$. -/
-def compFrom (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ) : ℕ → ℚ → ℚ
+@[expose] def compFrom (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ) : ℕ → ℚ → ℚ
   | 0, x => x
   | m + 1, x => step q p k i (compFrom q p k (i + 1) m x)
 
@@ -174,7 +174,7 @@ theorem compFrom_add_natCast (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ) (m : ℕ
     rw [hidx, ih (i + 1)]
 
 /-- The length-$n$ cyclic composition $B_i \circ B_{i+1} \circ \dots \circ B_{i+n-1}(x)$. -/
-def cyclicComp (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ) (x : ℚ) : ℚ :=
+@[expose] def cyclicComp (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ) (x : ℚ) : ℚ :=
   compFrom q p k i n x
 
 /-- Definitional unfolding of `cyclicComp`. -/
@@ -220,7 +220,7 @@ variable {n : ℕ}
 
 /-- The product $p_i p_{i+1} \cdots p_{i+b-1}$ of $b$ consecutive multipliers starting at $i$,
 with indices reduced modulo $n$. -/
-def fragProd (p : ZMod n → ℤ) (i : ℤ) (b : ℕ) : ℤ :=
+@[expose] def fragProd (p : ZMod n → ℤ) (i : ℤ) (b : ℕ) : ℤ :=
   ∏ t ∈ Finset.range b, p ((i + (t : ℤ) : ℤ) : ZMod n)
 
 /-- Definitional unfolding of `fragProd`. -/
@@ -283,7 +283,7 @@ theorem fragProd_eq_of_modEq (p : ZMod n → ℤ) {i j : ℤ}
   rw [intCast_zmod_eq_of_modEq (h.add_right (t : ℤ))]
 
 /-- The full cycle product $p_0 p_1 \cdots p_{n-1}$. -/
-def mulProd [NeZero n] (p : ZMod n → ℤ) : ℤ :=
+@[expose] def mulProd [NeZero n] (p : ZMod n → ℤ) : ℤ :=
   ∏ j : ZMod n, p j
 
 /-- Definitional unfolding of `mulProd`. -/
@@ -312,7 +312,7 @@ theorem fragProd_length [NeZero n] (p : ZMod n → ℤ) (i : ℤ) :
   · intro _ _; rfl
 
 /-- The cycle denominator $q^n - p_0 p_1 \cdots p_{n-1}$. -/
-def denom [NeZero n] (q : ℤ) (p : ZMod n → ℤ) : ℤ :=
+@[expose] def denom [NeZero n] (q : ℤ) (p : ZMod n → ℤ) : ℤ :=
   q ^ n - mulProd p
 
 /-- Definitional unfolding of `denom`. -/
@@ -384,7 +384,7 @@ variable {n : ℕ}
 
 /-- The numerator of the $i$-th rational cycle term $x_i$:
 $\sum_{r=0}^{n-1} (p_i \cdots p_{i+r-1}) k_{i+r} q^{n-1-r}$. -/
-def cycleNum (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ) : ℤ :=
+@[expose] def cycleNum (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ) : ℤ :=
   ∑ r ∈ Finset.range n,
     fragProd p i r * k ((i + (r : ℤ) : ℤ) : ZMod n) * q ^ (n - 1 - r)
 
@@ -471,7 +471,7 @@ theorem q_mul_cycleNum_sub [NeZero n] (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ)
     _ = k (i : ZMod (m + 1)) * (q * q ^ m - mulProd p) := by rw [htail_prod]
 
 /-- The $i$-th rational cycle term $x_i = N_i / (q^n - p_0 \cdots p_{n-1})$. -/
-def cycleTerm [NeZero n] (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ) : ℚ :=
+@[expose] def cycleTerm [NeZero n] (q : ℤ) (p k : ZMod n → ℤ) (i : ℤ) : ℚ :=
   (cycleNum q p k i : ℚ) / (denom q p : ℚ)
 
 /-- Definitional unfolding of `cycleTerm`. -/
@@ -627,7 +627,7 @@ section UnitTerms
 variable {n : ℕ} [NeZero n]
 
 /-- The $i$-th unit term $U_i = q^i / (q^n - p_0 \cdots p_{n-1})$. -/
-def unitTerm (q : ℤ) (p : ZMod n → ℤ) (i : ℕ) : ℚ :=
+@[expose] def unitTerm (q : ℤ) (p : ZMod n → ℤ) (i : ℕ) : ℚ :=
   (q : ℚ) ^ i / (denom q p : ℚ)
 
 /-- Definitional unfolding of `unitTerm`. -/

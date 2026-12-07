@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,42 +19,42 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Counterexamples for Statement Discrepancies in `arXiv:2305.19179v1` (Part I)
+# Counterexamples for Statement Discrepancies in `arXiv:2305.19179v2` (Part I)
 
 Concrete compiling counterexamples on canonical Euclidean spaces (`EuclideanSpace ℝ (Fin d)`) and
 matrices satisfying all standing hypotheses of Damien Scieur, *Adaptive Quasi-Newton and Anderson
-Acceleration Framework with Explicit Global (Accelerated) Convergence Rates* (`arXiv:2305.19179v1`),
+Acceleration Framework with Explicit Global (Accelerated) Convergence Rates* (`arXiv:2305.19179v2`),
 for statement discrepancies documented in `README.md#formalization-notes` (see also
-`Papers/arxiv-2305.19179/ErrataRates.lean` for the Theorem 5 factor-`2` and Theorem 8 `(t + 1) ^ 3`
+`Papers/arxiv_2305_19179/ErrataRates.lean` for the Theorem 5 factor-`2` and Theorem 8 `(t + 1) ^ 3`
 rate-constant counterexamples).
 
 ## Main declarations
 
 * `erratum_minimal_decrease_eval_count`: refutes the cumulative evaluation bound
-  `2 t + log_2 (M₀ / L)` (`ms.tex:406`, `\label{thm:minimal_decrease}`) for `M₀ = L / 8` and
+  `2 t + log_2 (M₀ / L)` (`ms.tex:406`, Theorem 4) for `M₀ = L / 8` and
   `t = 1` on the globally strongly convex objective `cosQuad1D` (tight `L = 1`, unique global
   minimizer `0`).
 * `erratum_rate_nonconvex_and_starconvex_without_M0_bound` and
-  `erratum_rate_randomconvex_without_M0_bound`: refute `\label{thm:rate_nonconvex}`,
-  `\label{thm:rate_starconvex}`, and `\label{thm:rate_randomconvex}` (`ms.tex:411-437`) when
+  `erratum_rate_randomconvex_without_M0_bound`: refute Theorem 5,
+  Theorem 6, and Theorem 7 (`ms.tex:411-437`) when
   `M₀ ≤ 2 L` is omitted, using `cosQuad1D` (tight `L = 1`) and `M₀ = 400000`.
 * `erratum_prop_bound_lambdas`: refutes the quadratic bound `λ_t^(2) ≤ (L / 2) δ + ...` in
-  `missingproofs.tex:676` (`\label{prop:bound_lambdas}`) using `accel_nonvacuity_witness` at
+  `missingproofs.tex:676` (Proposition 15) using `accel_nonvacuity_witness` at
   `L = 0`, `P_i = 1`, `t = 2`, where the claimed upper bound is `0` while `0 < λ_2^(2)`.
 * `erratum_alg_subroutine_acc_threshold`: refutes the small-step acceptance threshold
-  `‖D α‖ ≤ (√3 - 1) γ_M` in `accelerated_algorithm_full.tex:35` (`\label{alg:subroutine_acc}`)
+  `‖D α‖ ≤ (√3 - 1) γ_M` in `accelerated_algorithm_full.tex:35` (Algorithm 6)
   on the strictly convex positive-definite quadratic `Q = !![1, 10; 10, 101]` (`L = 0`, `M = 2`,
   `γ_M = 11`, `‖D α‖ = 9`), where neither `IsAccelLargeStep` nor the printed condition holds
   while the repaired `4 γ_M / (√3 - 1)` threshold holds.
 * `erratum_type1_subproblem_radius_bound`: refutes the un-preconditioned eigenvalue lower bound
-  `r ≥ -λ_min(H)` in `solvingsubproblem.tex:19, 25, 47` (`\label{eq:subproblem_type_1_plain}`,
-  `\label{eq:subproblem_type_1_preco}`) in both directions on a strongly convex 1D quadratic.
-* `erratum_alg_accelerated_lambda_weights`: refutes `prop:bound_lambdas` (`missingproofs.tex:693`),
+  `r ≥ -λ_min(H)` in `solvingsubproblem.tex:19, 25, 47` (Eq. (30),
+  Eq. (31)) in both directions on a strongly convex 1D quadratic.
+* `erratum_alg_accelerated_lambda_weights`: refutes Proposition 15 (`missingproofs.tex:693`),
   its `12 √3 max(M₀, 4 L)` bound, and the `ms.tex:445` cubic rate term under the literal
-  `(b_{t+1}, B_t)` weights at `accelerated_algorithm_full.tex:74, 76` (`alg:accelerated_algo`).
+  `(b_{t+1}, B_t)` weights at `accelerated_algorithm_full.tex:74, 76` (Algorithm 7).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -184,7 +184,7 @@ constant `L = 1` and unique global minimizer `0` (`f 0 = 0`). -/
 def cosQuad1D (x : EuclideanSpace ℝ (Fin 1)) : ℝ := 50 * (x 0) ^ 2 + (1 - Real.cos (x 0))
 
 theorem cosQuad1D_def (x : EuclideanSpace ℝ (Fin 1)) :
-    cosQuad1D x = 50 * (x 0) ^ 2 + (1 - Real.cos (x 0)) := rfl
+    cosQuad1D x = 50 * (x 0) ^ 2 + (1 - Real.cos (x 0)) := by with_unfolding_all rfl
 
 private lemma cosQuad1D_deriv1 (u : ℝ) :
     HasDerivAt (fun t : ℝ ↦ 50 * t ^ 2 + (1 - Real.cos t)) (100 * u + Real.sin u) u := by
@@ -264,7 +264,7 @@ private lemma cosQuad1D_sublevel : HasBoundedSublevel cosQuad1D eZero 0 (11 / 10
   rw [sub_zero, norm_fin1_eq_abs]
   exact (sq_le_sq₀ (abs_nonneg _) (by norm_num)).mp (by simpa [sq_abs] using hsq)
 
-/-- **Erratum (`ms.tex:406`, `\label{thm:minimal_decrease}`):** the claimed cumulative backtracking
+/-- **Erratum (`ms.tex:406`, Theorem 4):** the claimed cumulative backtracking
 evaluation bound `2 * t + log_2 (M₀ / L)` fails whenever `M₀ < L` on the globally strongly convex
 function `cosQuad1D` (tight `L = 1`, unique global minimizer `0`, `M₀ = 1 / 8`, `t = 1`:
 `2 * 1 + log_2 ((1 / 8) / 1) = -1 < 1 ≤ k 0`). -/
@@ -481,12 +481,12 @@ private lemma cosQuad1D_large_M0_trajectory :
   exact ⟨x, y, z, M, k, α, hx0, by rw [hM0]; norm_num, hM_low, hD_i, htraj 2, hP_all, hε_all,
     hκ_all, hgrad_12, hx2_val⟩
 
-/-- **Erratum (`ms.tex:411-426`, `\label{thm:rate_nonconvex}` and `\label{thm:rate_starconvex}`):**
+/-- **Erratum (`ms.tex:411-426`, Theorem 5 and Theorem 6):**
 both global rate bounds fail when the implicit `M₀ ≤ 2 L` condition (`ms.tex:412, 420`) is omitted.
 On the strongly convex `1`-Hessian-Lipschitz function `cosQuad1D` starting at
 `x₀ = EuclideanSpace.single 0 1` with `M₀ = 400000` (`t = 2`, `M_min = 100000`, `δ = 1 / 100`,
-`κ = 1`, `R = 11 / 10`, `f_star = 0`), every hypothesis in `thm:rate_nonconvex` and
-`thm:rate_starconvex` holds jointly while both conclusions fail. -/
+`κ = 1`, `R = 11 / 10`, `f_star = 0`), every hypothesis in Theorem 5 and
+Theorem 6 holds jointly while both conclusions fail. -/
 theorem erratum_rate_nonconvex_and_starconvex_without_M0_bound :
     ∃ (x : ℕ → EuclideanSpace ℝ (Fin 1)) (y z : ℕ → Fin 1 → EuclideanSpace ℝ (Fin 1))
       (M : ℕ → ℝ) (k : ℕ → ℕ) (α : ℕ → EuclideanSpace ℝ (Fin 1)),
@@ -574,10 +574,11 @@ theorem erratum_rate_nonconvex_and_starconvex_without_M0_bound :
 section Erratum2RandomConvex
 
 /-- Local uniform probability measure space on `Fin 1` for the Theorem 7 erratum counterexample. -/
+@[instance_reducible]
 local instance instErratumFin1MeasureSpace : MeasureSpace (Fin 1) :=
   uniformFinMeasureSpace 1
 
-/-- **Erratum (`ms.tex:430-437`, `\label{thm:rate_randomconvex}`):** the random-subspace convex
+/-- **Erratum (`ms.tex:430-437`, Theorem 7):** the random-subspace convex
 convergence rate also fails when `M₀ ≤ 2 L` is omitted (`d = N = 1`, `Ω = Fin 1`, `t = 2`,
 `M₀ = 400000`, `cosQuad1D`, where `C₃ = 3 / 200` under both `randomConvexTrajectoryConst` and
 `randomConvexRateConst`). -/
@@ -657,7 +658,7 @@ private lemma isUnit_of_isUnit_transpose_mul_self_sq {n : ℕ} {D : Matrix (Fin 
   rw [Matrix.det_mul, Matrix.det_transpose] at hdet
   exact (Matrix.isUnit_iff_isUnit_det D).mpr (isUnit_of_mul_isUnit_left hdet)
 
-/-- **Erratum (`missingproofs.tex:676`, `\label{prop:bound_lambdas}`):** the claimed quadratic
+/-- **Erratum (`missingproofs.tex:676`, Proposition 15):** the claimed quadratic
 bound `λ_t^(2) ≤ (L / 2) * δ + max_{i=0..t} ‖(I - P_i) ∇f(x_i) P_i‖` (and even with `∇²f(x_i)`
 in place of `∇f(x_i)`) fails on `accel_nonvacuity_witness` at `L = 0`, `t = 2`, and `P_i = 1`,
 where the upper bound vanishes while `0 < lam₂ 2`. -/
@@ -712,7 +713,7 @@ end Erratum3BoundLambdas
 
 section Erratum4SubroutineThreshold
 
-/-- **Erratum (`accelerated_algorithm_full.tex:35`, `\label{alg:subroutine_acc}`):** the printed
+/-- **Erratum (`accelerated_algorithm_full.tex:35`, Algorithm 6):** the printed
 small-step threshold `‖D α‖ ≤ (√3 - 1) γ_M` fails even on a strictly convex positive-definite
 quadratic `f(u₁, u₂) = ((u₁ + 10 u₂)^2 + u₂^2) / 2` (`Q = !![1, 10; 10, 101]`, `L = 0`, unique
 global minimizer `0`) at `M = 2 ≥ 2 L` when `IsAccelLargeStep` fails (`γ_M = 11`, `‖D α‖ = 9`),
@@ -959,8 +960,8 @@ end Erratum4SubroutineThreshold
 
 section Erratum5Type1RadiusBound
 
-/-- **Erratum (`solvingsubproblem.tex:19, 25, 47`, `\label{eq:subproblem_type_1_plain}` and
-`\label{eq:subproblem_type_1_preco}`):** the un-preconditioned bound `r ≥ -λ_min(H)` fails in both
+/-- **Erratum (`solvingsubproblem.tex:19, 25, 47`, Eq. (30) and
+Eq. (31)):** the un-preconditioned bound `r ≥ -λ_min(H)` fails in both
 directions on a globally strongly convex objective `f u = (3 / 2) * u 0 + (u 0) ^ 2` when
 `Dᵀ * D ≠ 1`:
 1. When `D = 2 • 1`, `H = -4 • 1` (`λ_min(H) = -4`), `M = 1`, `∇f(0) = (3 / 2) • eZero`, the true
@@ -1154,7 +1155,7 @@ private lemma erratum7_norm_of_fo {z s : EuclideanSpace ℝ (Fin 1)} {c M : ℝ}
 
 /-- **Erratum (`accelerated_algorithm_full.tex:74, 76`, `missingproofs.tex:693`, `ms.tex:445`):**
 under the literal `(b_{t+1}, B_t)` lambda-initialization weights printed in
-`\label{alg:accelerated_algo}` (even with the repaired `M 0` step-0 initialization at line `51`),
+Algorithm 7 (even with the repaired `M 0` step-0 initialization at line `51`),
 a large-step failure at `t = 1` sets `λ_2^(2) ≥ (4 / √3) · 216 · M_2 ≥ 432 / √3`, simultaneously
 refuting `12 √3 max(M₀, 4 L)` (`bound_lambdas_paper` at `t = 2`),
 `5 (b_{t+1}^3 / B_t^2) max(M₀, 4 L)` (`missingproofs.tex:693` at `t = 3`), and the
@@ -1262,8 +1263,8 @@ theorem erratum_alg_accelerated_lambda_weights :
     have hfo := type1Model_first_order htraj3.1.2.2.1.2.1
     have hmat : type1Matrix (1 : Matrix (Fin 1) (Fin 1) ℝ) 1
         (errorVector (dirPair (x 0)).1 (dirPair (x 0)).2 (x 0)) 1 = (1 + 1 / 2 : ℝ) • 1 := by
-      change subproblemMatrix 1 1 _ = _
-      rw [l2_opNorm_mat11_one, hε_norm (x 0), one_mul, mul_one]
+      rw [type1Matrix_def, ← subproblemMatrix_def, l2_opNorm_mat11_one, hε_norm (x 0),
+        one_mul, mul_one]
       exact erratum7_subproblemMatrix_one_smul 1
     rw [hx0, hD_eq, hG_eq, hM1, ← hx0, hmat, Matrix.transpose_one, Matrix.mul_one, hgrad,
       toEuclideanLin_one_apply, map_smul, LinearMap.smul_apply, toEuclideanLin_one_apply,

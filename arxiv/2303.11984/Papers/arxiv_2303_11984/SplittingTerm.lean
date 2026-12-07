@@ -22,14 +22,14 @@ Polyhedral Join over the Independence Complex of a Forest* (`arXiv:2303.11984v1`
 ## Main declarations
 
 - `Papers.arxiv_2303_11984.splittingTerm`: elementary summand `Σ^r (*_i X_i^{*k_i})`.
-- `Papers.arxiv_2303_11984.splittingTerm_join_homeomorph`,
-  `Papers.arxiv_2303_11984.splittingTerm_simplex_homeomorph`,
-  `Papers.arxiv_2303_11984.splittingTerm_sphere_homeomorph`,
-  `Papers.arxiv_2303_11984.polyhedralJoinEmptySubcomplex_simplex_singleton_homeomorph`:
+- `Papers.arxiv_2303_11984.splittingTermJoinHomeomorph`,
+  `Papers.arxiv_2303_11984.splittingTermSimplexHomeomorph`,
+  `Papers.arxiv_2303_11984.splittingTermSphereHomeomorph`,
+  `Papers.arxiv_2303_11984.polyhedralJoinEmptySubcomplexSimplexSingletonHomeomorph`:
   homeomorphism identifications for elementary summands and single-vertex simplices.
 - `Papers.arxiv_2303_11984.wedgeSum_join_homotopyEquiv`,
   `Papers.arxiv_2303_11984.wedgeSum_suspension_homotopyEquiv`: `n`-ary Proposition 2.4.
-- `Papers.arxiv_2303_11984.circleCWComplex_pj`,
+- `Papers.arxiv_2303_11984.circleCWComplexPj`,
   `Papers.arxiv_2303_11984.circleFinite_pj`: finite CW structure on `Circle`.
 
 ## Source correspondence
@@ -64,13 +64,13 @@ private lemma exists_pos_of_sum_pos {ι : Type*} [Fintype ι] {k : ι → ℕ}
 
 /-- Finite CW complex structure on `Circle` transported from `TauCeti.WedgeSum`. -/
 @[instance_reducible]
-def circleCWComplex_pj : CWComplex (univ : Set Circle) :=
+def circleCWComplexPj : CWComplex (univ : Set Circle) :=
   homeomorphFiniteCWComplex.{0, 0}
     (TauCeti.WedgeSum.uniqueHomeomorph (fun _ : PUnit.{1} ↦ (1 : Circle)))
 
-/-- Finiteness of `circleCWComplex_pj`. -/
+/-- Finiteness of `circleCWComplexPj`. -/
 theorem circleFinite_pj :
-    let _ := circleCWComplex_pj; RelCWComplex.Finite (univ : Set Circle) :=
+    let _ := circleCWComplexPj; RelCWComplex.Finite (univ : Set Circle) :=
   homeomorphFiniteCWComplex_finite.{0, 0}
     (TauCeti.WedgeSum.uniqueHomeomorph (fun _ : PUnit.{1} ↦ (1 : Circle)))
 
@@ -191,7 +191,7 @@ private def joinPowCast {X : Type u} [TopologicalSpace X] {m n : ℕ} (h : m = n
 
 /-- Factor-absorption homeomorphism for `splittingTerm`: joining `ULift (X v)` increments the
 `v`-th join exponent `k v` by `1`. -/
-def splittingTerm_join_homeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
+def splittingTermJoinHomeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
     (X : ι → Type u) [∀ i, TopologicalSpace (X i)] [∀ i, CompactSpace (X i)]
     [∀ i, T2Space (X i)] (r : ℕ) (k : ι → ℕ) (v : ι) :
     TopJoin (splittingTerm X r k) (ULift.{w} (X v)) ≃ₜ
@@ -217,7 +217,7 @@ def splittingTerm_join_homeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
 
 /-- Homeomorphism identifying the polyhedral join over `simplex V` with `splittingTerm` at
 `r = 0` and indicator exponent `k i = if i ∈ V then 1 else 0`. -/
-def splittingTerm_simplex_homeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
+def splittingTermSimplexHomeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
     (V : Finset ι) (X : ι → Type u) [∀ i, TopologicalSpace (X i)] [∀ i, T2Space (X i)]
     [hCW : ∀ i, CWComplex (univ : Set (X i))] [hFin : ∀ i, RelCWComplex.Finite (univ : Set (X i))] :
     ↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex (simplex V) X) ≃ₜ
@@ -246,7 +246,7 @@ def splittingTerm_simplex_homeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
     ((IndexedTopJoin.subjoinHomeomorph A).symm.trans (IndexedTopJoin.congrHomeomorph eFib))
 
 /-- Identification `splittingTerm X r 0 ≃ₜ ULift S^{r - 1}` for `r : ℕ`. -/
-def splittingTerm_sphere_homeomorph {ι : Type w} (X : ι → Type u)
+def splittingTermSphereHomeomorph {ι : Type w} (X : ι → Type u)
     [∀ i, TopologicalSpace (X i)] (r : ℕ) :
     splittingTerm X r 0 ≃ₜ ULift.{max u w} (sphere (0 : EuclideanSpace ℝ (Fin r)) 1) :=
   let _ : ∀ i, IsEmpty (TopJoin.joinPow (X i) 0) := fun _ ↦ inferInstanceAs (IsEmpty PEmpty)
@@ -260,24 +260,24 @@ private def splittingTermCast {ι : Type w} (X : ι → Type u) [∀ i, Topologi
     splittingTerm X r₁ k₁ ≃ₜ splittingTerm X r₂ k₂ := hr ▸ hk ▸ Homeomorph.refl _
 
 /-- Homeomorphism identifying `ULift (X v)` with `splittingTerm X 0 (Function.update 0 v 1)`. -/
-def splittingTerm_single_one_homeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
+def splittingTermSingleOneHomeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
     (X : ι → Type u) [∀ i, TopologicalSpace (X i)] [∀ i, CompactSpace (X i)]
     [∀ i, T2Space (X i)] (v : ι) :
     ULift.{w} (X v) ≃ₜ splittingTerm X 0 (Function.update (0 : ι → ℕ) v 1) :=
   let _ : IsEmpty (splittingTerm X 0 0) :=
     IndexedTopJoin.isEmpty_of_forall fun _ ↦ inferInstanceAs (IsEmpty PEmpty)
-  TopJoin.homeomorphEmptyLeft.symm.trans (splittingTerm_join_homeomorph X 0 0 v)
+  TopJoin.homeomorphEmptyLeft.symm.trans (splittingTermJoinHomeomorph X 0 0 v)
 
 /-- Homeomorphism identifying `Z*(simplex {v}; X)` with `ULift (X v)`. -/
-def polyhedralJoinEmptySubcomplex_simplex_singleton_homeomorph {ι : Type w} [Finite ι]
+def polyhedralJoinEmptySubcomplexSimplexSingletonHomeomorph {ι : Type w} [Finite ι]
     [DecidableEq ι] (v : ι) (X : ι → Type u) [∀ i, TopologicalSpace (X i)] [∀ i, T2Space (X i)]
     [hCW : ∀ i, CWComplex (univ : Set (X i))] [hFin : ∀ i, RelCWComplex.Finite (univ : Set (X i))] :
     ↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex (simplex {v}) X) ≃ₜ ULift.{w} (X v) := by
   have _ (i : ι) := compactSpace_of_cw' (A := X i)
   have hEq : (fun i : ι ↦ if i ∈ ({v} : Finset ι) then 1 else 0) =
       Function.update (0 : ι → ℕ) v 1 := by funext i; by_cases hi : i = v <;> simp [hi]
-  exact (splittingTerm_simplex_homeomorph {v} X).trans
-    ((splittingTermCast X rfl hEq).trans (splittingTerm_single_one_homeomorph X v).symm)
+  exact (splittingTermSimplexHomeomorph {v} X).trans
+    ((splittingTermCast X rfl hEq).trans (splittingTermSingleOneHomeomorph X v).symm)
 
 private abbrev finOptEquiv (n : ℕ) : Option (Fin (n + 1)) ≃ Fin (n + 2) where
   toFun := fun | none => Fin.last (n + 1) | some i => i.castSucc
@@ -439,7 +439,7 @@ theorem splittingTerm_wedge_join {ι : Type w} [Fintype ι] [DecidableEq ι]
   obtain ⟨eC⟩ := TauCeti.WedgeSum.homotopyEquivCongr_of_pathConnected
     (fun _ ↦ isClosed_singleton) (fun a ↦ hep_inl_pj (hpt a))
     (fun _ ↦ isClosed_singleton) (fun a ↦ hasHomotopyExtensionProperty_of_mem_skeletonLT_one
-      (hpt' a)) (fun a ↦ (splittingTerm_join_homeomorph X (r a) (k a) v).toHomotopyEquiv)
+      (hpt' a)) (fun a ↦ (splittingTermJoinHomeomorph X (r a) (k a) v).toHomotopyEquiv)
   exact ⟨pt', hpt', htwo, ⟨((TopJoin.homotopyEquivCongr e (.refl _)).trans eW).trans eC⟩⟩
 
 lemma splittingTerm_wedge_unit {ι : Type w} [Fintype ι] (X : ι → Type u)

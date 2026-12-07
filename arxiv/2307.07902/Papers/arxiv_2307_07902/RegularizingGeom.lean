@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "On the regularization of
-   sequences and associated weight functions", arXiv:2307.07902 (v1),
+   sequences and associated weight functions", arXiv:2307.07902 (v3),
    https://arxiv.org/abs/2307.07902, DOI: https://doi.org/10.36045/j.bbms.230808. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.MonotoneContinuity
 # Geometric Regularization: Regularizing Functions, Domains, and Principal Indices
 
 Complete formalization of Sections 5.1–5.3 of Gerhard Schindl, *"On the regularization of
-sequences and associated weight functions"* (`arXiv:2307.07902v1`) under standard Lean axioms;
+sequences and associated weight functions"* (`arXiv:2307.07902v3`) under standard Lean axioms;
 see `Papers/arxiv_2307_07902/SlopeIntervals.lean` for Section 5.4.
 
 ## Main declarations
@@ -48,19 +48,19 @@ see `Papers/arxiv_2307_07902/SlopeIntervals.lean` for Section 5.4.
 
 ## Source correspondence
 
-* `arXiv:2307.07902v1`, Section 5.1 (`\label{regufunctionsect}`,
+* `arXiv:2307.07902v3`, Section 5.1 (`\label{regufunctionsect}`,
   L753–769): regularizing functions, blow-up threshold `T`, continuity, standard kernels, and
   natural domain `J^φ`.
-* `arXiv:2307.07902v1`, Section 5.2 (`\label{geomnotsect}`, L770–810): order-isomorphism
+* `arXiv:2307.07902v3`, Section 5.2 (`\label{geomnotsect}`, L770–810): order-isomorphism
   reparametrization `φ ∘ ψ⁻¹`, stripe `B_t`, supporting segment `D_t` properties `(2.1)`–`(2.2)`,
   and small-`t` stabilization at `S_0`.
-* `arXiv:2307.07902v1`, Section 5.3 (`\label{principalsect}`, L812–850): principal indices
+* `arXiv:2307.07902v3`, Section 5.3 (`\label{principalsect}`, L812–850): principal indices
   `(i)`–`(iv)`, finite vs.
   infinite principal index criteria.
 
 ## Formalization Notes
 
-* `arXiv:2307.07902v1`, Section 5.3, item `(iii)` (L820): states for `φ = +∞` and finite `a_ι`
+* `arXiv:2307.07902v3`, Section 5.3, item `(iii)` (L820): states for `φ = +∞` and finite `a_ι`
   that `a_p / p ≥ a_ι` for all sufficiently large `p ≥ 1` suffices for finitely many principal
   indices without normalizing `a_0 ≤ 0`. `principalFiniteCounterexample` (`a_0 = 2`,
   `a_p = 1 / p` for `p ≥ 1`) satisfies `a_ι = 0` and `a_p / p > 0` for all `p ≥ 1`, yet every

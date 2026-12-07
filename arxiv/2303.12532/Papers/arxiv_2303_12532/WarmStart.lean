@@ -28,9 +28,9 @@ axioms:
 1. **Unlabeled side sets**: `posUnlabeledSet` (`P_u`), `negUnlabeledSet` (`N_u`), `p5ExtendZ`.
 2. **Problems `(P5)` & `(P5')`**: `IsSideFixedCore`,
    `IsP5Feasible`, `IsP5Optimal`, `IsP5PosFeasible`, `IsP5PosOptimal`.
-3. **Lemma 2 & adaptation**: `lemma2_p5_upper_bound`,
+3. **Lemma 8 & adaptation**: `lemma2_p5_upper_bound`,
    `p5_infeasible_le_imp_neg`, `lemma2_p5_fix_neg`, and positive-side counterparts.
-4. **Problem `(P6)` — Case 1 erratum & repair**: counterexample to literal
+4. **Problem `(P6)` — mixed-sign discrepancy & repair**: counterexample to literal
    mixed-sign `(P6)` (`IsP6LiteralFeasible`, `p6_literal_mixed_sign_erratum_counterexample`) and
    equivalence with repaired `(P6)` (`IsP6Feasible`, `IsP6Optimal`,
    `theorem_p6_repaired_equivalence`).
@@ -39,10 +39,10 @@ axioms:
 
 ## Formalization Notes
 
-- **Case 1 (`C2S3VM-as-warm-start.tex:121`)**: literal `(P6)` uses
+- **Problem `(P6)` bias sign (`C2S3VM-as-warm-start.tex:121`)**: literal `(P6)` uses
   `y_i (⟪ω, x^i⟫ - b) ≥ 1 - ξ_i` alongside `+ b` on unlabeled constraints
-  (`\label{constraintc11a}`–`\label{constraintc2b1a}`), giving strictly larger optimal value than
-  `(P3)` when `S_n ≠ ∅` (`p6_literal_mixed_sign_erratum_counterexample`). Repaired to `+ b` in
+  (`C2S3VM-as-warm-start.tex:124-132`), giving strictly larger optimal value than `(P3)` when
+  `S_n ≠ ∅` (`p6_literal_mixed_sign_erratum_counterexample`). Repaired to `+ b` in
   `IsP6Feasible` (`theorem_p6_repaired_equivalence`).
 -/
 
@@ -497,7 +497,7 @@ theorem exists_cs3vmFeasible_of_isP5Feasible_le [Fintype ιL] [Fintype ιU] [Non
     (isP5Feasible_unlabeled_core ((zero_le_one.trans (one_le_bigMBound xL xU f)).trans hM) hfeas)
     (isP5Feasible_iff.mp hfeas).2.2.2 hobj
 
-/-- **Lemma 2 part (a)**: for `M = bigMBound xL xU fBar`, every `(P5)`-feasible
+/-- **Lemma 8 part (a)**: for `M = bigMBound xL xU fBar`, every `(P5)`-feasible
 point has objective at least `f*`. -/
 theorem lemma2_p5_upper_bound [Fintype ιL] [Fintype ιU] [Nonempty (ιL ⊕ ιU)] [DecidableEq ιU]
     {xL : ιL → H} {yL : ιL → ℝ} {xU : ιU → H} {C₁ C₂ : ℝ} (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
@@ -535,7 +535,7 @@ theorem p5_infeasible_le_imp_neg [Fintype ιL] [Fintype ιU] [DecidableEq ιU] {
     fun i _ ↦ ⟨hfeasStar.2.1 i, hfeasStar.2.2.1 i⟩,
     ⟨le_of_not_gt (mem_negUnlabeledSet.not.mp hnot), hfeasStar.2.1 s⟩, hc⟩, hfStar⟩
 
-/-- **Lemma 2 part (b)**: if `f* ≤ fBar` and the optimal value `fTilde` of
+/-- **Lemma 8 part (b)**: if `f* ≤ fBar` and the optimal value `fTilde` of
 `(P5)` satisfies `fBar < fTilde`, then `s ∈ negUnlabeledSet xU w* b*`. -/
 theorem lemma2_p5_fix_neg [Fintype ιL] [Fintype ιU] [DecidableEq ιU] {xL : ιL → H} {yL : ιL → ℝ}
     {xU : ιU → H} {S_p S_n : Finset ιU} {s : ιU} {C₁ C₂ : ℝ} {τ : ℕ} {M fBar : ℝ} {wStar : H}
@@ -564,7 +564,7 @@ theorem exists_cs3vmFeasible_of_isP5PosFeasible_le [Fintype ιL] [Fintype ιU] [
     (isP5PosFeasible_unlabeled_core ((zero_le_one.trans (one_le_bigMBound xL xU f)).trans hM)
       hfeas) (isP5PosFeasible_iff.mp hfeas).2.2.2 hobj
 
-/-- Positive-side adaptation of Lemma 2 part (a). -/
+/-- Positive-side adaptation of Lemma 8 part (a). -/
 theorem lemma2_p5Pos_upper_bound [Fintype ιL] [Fintype ιU] [Nonempty (ιL ⊕ ιU)] [DecidableEq ιU]
     {xL : ιL → H} {yL : ιL → ℝ} {xU : ιU → H} {C₁ C₂ : ℝ} (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
     (hy : ∀ i, yL i = 1 ∨ yL i = -1) {S_p S_n : Finset ιU} {s : ιU} {τ : ℕ} {fBar : ℝ}
@@ -601,7 +601,7 @@ theorem p5Pos_infeasible_le_imp_pos [Fintype ιL] [Fintype ιU] [DecidableEq ιU
     fun i _ ↦ ⟨hfeasStar.2.1 i, hfeasStar.2.2.1 i⟩,
     ⟨hfeasStar.2.2.1 s, le_of_not_gt (mem_posUnlabeledSet.not.mp hnot)⟩, hc⟩, hfStar⟩
 
-/-- Positive-side adaptation of Lemma 2 part (b). -/
+/-- Positive-side adaptation of Lemma 8 part (b). -/
 theorem lemma2_p5Pos_fix_pos [Fintype ιL] [Fintype ιU] [DecidableEq ιU] {xL : ιL → H}
     {yL : ιL → ℝ} {xU : ιU → H} {S_p S_n : Finset ιU} {s : ιU} {C₁ C₂ : ℝ} {τ : ℕ} {M fBar : ℝ}
     {wStar : H} {bStar : ℝ} {ξStar : ιL → ℝ} {ηStar : ℝ × ℝ} {zStar : ιU → ℝ}
@@ -622,8 +622,8 @@ section ProblemP6ErratumAndRepair
 
 variable {ιL ιU H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Literal Problem `(P6)` as printed on line 121, using `-b` on labeled samples alongside `+b`
-on unlabeled samples. -/
+/-- Literal Problem `(P6)` as printed at `C2S3VM-as-warm-start.tex:121`, using `-b` on labeled
+samples alongside `+b` on unlabeled samples. -/
 def IsP6LiteralFeasible [Fintype ιU] [DecidableEq ιU] (xL : ιL → H) (yL : ιL → ℝ) (xU : ιU → H)
     (S_p S_n : Finset ιU) (τ : ℕ) (M : ℝ) (w : H) (b : ℝ) (ξ : ιL → ℝ) (η : ℝ × ℝ)
     (z : ιU → ℝ) : Prop :=
@@ -670,7 +670,7 @@ lemma isP6LiteralOptimal_def [Fintype ιL] [Fintype ιU] [DecidableEq ιU] (xL :
         IsP6LiteralFeasible xL yL xU S_p S_n τ M w' b' ξ' η' z' →
         cs3vmObj C₁ C₂ w ξ η ≤ cs3vmObj C₁ C₂ w' ξ' η' := by rw [isP6LiteralOptimal_def]
 
-/-- **Case 1 Erratum Counterexample for literal `(P6)`**:
+/-- **Counterexample for literal `(P6)` (`C2S3VM-as-warm-start.tex:121`)**:
 on `EuclideanSpace ℝ (Fin 2)` with `xL = ![!₂[2, 0], !₂[0, 0]]`, `yL = ![1, -1]`,
 `xU = ![!₂[0, 0]]`, `τ = 0`, `C₁ = 1`, `C₂ = 1`, `M = validBigM`, `S_p = ∅`, `S_n = {0}`,
 `(w* = !₂[1, 0], b* = -1)` is optimal for `(P3)` with objective `1 / 2` and `S_n ⊆ N_u`, yet every
@@ -954,18 +954,18 @@ structure WIRCMTrace [Fintype ιL] [Fintype ιU] [Nonempty (ιL ⊕ ιU)] [Decid
   /-- Labeled slack iterate at step `t`. -/ ξ : ℕ → (ιL → ℝ)
   /-- Cardinality slack pair iterate at step `t`. -/ η : ℕ → ℝ × ℝ
   /-- Unlabeled binary variable iterate at step `t`. -/ z : ℕ → (ιU → ℝ)
-  /-- Positive fixed-side index set at step `t`. -/ S_p : ℕ → Finset ιU
-  /-- Negative fixed-side index set at step `t`. -/ S_n : ℕ → Finset ιU
+  /-- Positive fixed-side index set at step `t`. -/ Sp : ℕ → Finset ιU
+  /-- Negative fixed-side index set at step `t`. -/ Sn : ℕ → Finset ιU
   /-- Candidate unlabeled index tested at step `t`. -/ s : ℕ → ιU
   init_feasible : IsCS3VMFeasible xL yL xU τ
     (bigMBound xL xU (cs3vmObj C₁ C₂ (w 0) (ξ 0) (η 0))) (w 0) (b 0) (ξ 0) (η 0) (z 0)
-  init_Sp : S_p 0 = ∅
-  init_Sn : S_n 0 = ∅
-  s_fresh : ∀ t < T, s t ∉ S_p t ∪ S_n t
+  init_Sp : Sp 0 = ∅
+  init_Sn : Sn 0 = ∅
+  s_fresh : ∀ t < T, s t ∉ Sp t ∪ Sn t
   step : ∀ t < T, WIRCMStep xL yL xU C₁ C₂ τ B_max
     (bigMBound xL xU (cs3vmObj C₁ C₂ (w 0) (ξ 0) (η 0))) (s t) (w t) (b t) (ξ t) (η t) (z t)
-    (S_p t) (S_n t) (w (t + 1)) (b (t + 1)) (ξ (t + 1)) (η (t + 1)) (z (t + 1))
-    (S_p (t + 1)) (S_n (t + 1))
+    (Sp t) (Sn t) (w (t + 1)) (b (t + 1)) (ξ (t + 1)) (η (t + 1)) (z (t + 1))
+    (Sp (t + 1)) (Sn (t + 1))
 
 private lemma p6Feasible_insert_Sn [Fintype ιU] [DecidableEq ιU] {xL : ιL → H} {yL : ιL → ℝ}
     {xU : ιU → H} {S_p S_n : Finset ιU} {s : ιU} {τ : ℕ} {M : ℝ} {w : H} {b : ℝ} {ξ : ιL → ℝ}
@@ -1021,23 +1021,23 @@ theorem wircm_invariant_and_optimality [Fintype ιL] [Fintype ιU] [Nonempty (ι
     let f₀ := cs3vmObj C₁ C₂ (tr.w 0) (tr.ξ 0) (tr.η 0)
     let M := bigMBound xL xU f₀
     let fStar := cs3vmObj C₁ C₂ wStar ξStar ηStar
-    (∀ t ≤ T, tr.S_p t ⊆ posUnlabeledSet xU wStar bStar ∧
-      tr.S_n t ⊆ negUnlabeledSet xU wStar bStar ∧ Disjoint (tr.S_p t) (tr.S_n t) ∧
+    (∀ t ≤ T, tr.Sp t ⊆ posUnlabeledSet xU wStar bStar ∧
+      tr.Sn t ⊆ negUnlabeledSet xU wStar bStar ∧ Disjoint (tr.Sp t) (tr.Sn t) ∧
       fStar ≤ cs3vmObj C₁ C₂ (tr.w t) (tr.ξ t) (tr.η t) ∧
-      cs3vmObj C₁ C₂ (tr.w t) (tr.ξ t) (tr.η t) ≤ f₀ ∧ IsP6Feasible xL yL xU (tr.S_p t)
-        (tr.S_n t) τ M (tr.w t) (tr.b t) (tr.ξ t) (tr.η t) (tr.z t)) ∧
+      cs3vmObj C₁ C₂ (tr.w t) (tr.ξ t) (tr.η t) ≤ f₀ ∧ IsP6Feasible xL yL xU (tr.Sp t)
+        (tr.Sn t) τ M (tr.w t) (tr.b t) (tr.ξ t) (tr.η t) (tr.z t)) ∧
     (∀ {w : H} {b : ℝ} {ξ : ιL → ℝ} {η : ℝ × ℝ} {z : ιU → ℝ},
-      IsP6Optimal xL yL xU (tr.S_p T) (tr.S_n T) C₁ C₂ τ M w b ξ η z →
-        IsCS3VMOptimal xL yL xU C₁ C₂ τ M w b ξ η (p5ExtendZ (tr.S_p T) (tr.S_n T) z) ∧
+      IsP6Optimal xL yL xU (tr.Sp T) (tr.Sn T) C₁ C₂ τ M w b ξ η z →
+        IsCS3VMOptimal xL yL xU C₁ C₂ τ M w b ξ η (p5ExtendZ (tr.Sp T) (tr.Sn T) z) ∧
         cs3vmObj C₁ C₂ w ξ η = fStar) := by
   intro f₀ M fStar
   have hM_nn : 0 ≤ M := zero_le_one.trans (one_le_bigMBound xL xU f₀)
   have hopt' := isCS3VMOptimal_iff.mp hopt
-  let Inv (t : ℕ) : Prop := tr.S_p t ⊆ posUnlabeledSet xU wStar bStar ∧
-    tr.S_n t ⊆ negUnlabeledSet xU wStar bStar ∧ Disjoint (tr.S_p t) (tr.S_n t) ∧
+  let Inv (t : ℕ) : Prop := tr.Sp t ⊆ posUnlabeledSet xU wStar bStar ∧
+    tr.Sn t ⊆ negUnlabeledSet xU wStar bStar ∧ Disjoint (tr.Sp t) (tr.Sn t) ∧
     fStar ≤ cs3vmObj C₁ C₂ (tr.w t) (tr.ξ t) (tr.η t) ∧
     cs3vmObj C₁ C₂ (tr.w t) (tr.ξ t) (tr.η t) ≤ f₀ ∧
-    IsP6Feasible xL yL xU (tr.S_p t) (tr.S_n t) τ M (tr.w t) (tr.b t) (tr.ξ t) (tr.η t) (tr.z t)
+    IsP6Feasible xL yL xU (tr.Sp t) (tr.Sn t) τ M (tr.w t) (tr.b t) (tr.ξ t) (tr.η t) (tr.z t)
   have hinv : ∀ t ≤ T, Inv t := fun t ht ↦ by
     induction t with
     | zero =>
@@ -1052,8 +1052,8 @@ theorem wircm_invariant_and_optimality [Fintype ιL] [Fintype ιU] [Nonempty (ι
       obtain ⟨hSp_t, hSn_t, hdisj_t, hfStar_t, hft_le, hp6_t⟩ := ih ht_lt.le
       have hstep := tr.step t ht_lt; rw [wircmStep_def] at hstep; dsimp only at hstep
       have hunch (h : tr.w (t + 1) = tr.w t ∧ tr.b (t + 1) = tr.b t ∧ tr.ξ (t + 1) = tr.ξ t ∧
-          tr.η (t + 1) = tr.η t ∧ tr.z (t + 1) = tr.z t ∧ tr.S_p (t + 1) = tr.S_p t ∧
-          tr.S_n (t + 1) = tr.S_n t) : Inv (t + 1) := by
+          tr.η (t + 1) = tr.η t ∧ tr.z (t + 1) = tr.z t ∧ tr.Sp (t + 1) = tr.Sp t ∧
+          tr.Sn (t + 1) = tr.Sn t) : Inv (t + 1) := by
         dsimp only [Inv]; rw [h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1,
           h.2.2.2.2.2.2]; exact ⟨hSp_t, hSn_t, hdisj_t, hfStar_t, hft_le, hp6_t⟩
       split_ifs at hstep with hbudget hneg_s hpos_s

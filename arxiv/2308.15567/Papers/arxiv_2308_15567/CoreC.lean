@@ -11,29 +11,28 @@ module
 -/
 
 public import Cslib.Foundations.Semantics.LTS.Basic
-public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Logic.Relation
-import Mathlib.Data.Set.Finite.Lattice
-import Mathlib.Data.Set.Finite.Range
-import Mathlib.Tactic.NormNum
+public import Papers.arxiv_2308_15567.CoreCMem
 
 /-!
-# CH2O Core C Architecture, Syntax, Memory, and Small-Step Semantics
+# CH2O Core C Syntax, Typing, Expression Small-Step (`EStep`), and `RCStep`
 
-This module formalizes the CH2O Core C foundation targeted by Stefan Wils and Bart Jacobs,
-*"Certifying C program correctness with respect to CH2O with VeriFast"* (`arXiv:2308.15567`),
-building on Robbert Krebbers's CH2O formalization of C11.
+This module formalizes the CH2O Core C syntax, static typing, expression small-step semantics
+(`EStep`) with sequence-point locksets, and `ρ`-extended statement small-step semantics (`RCStep`)
+targeted by Stefan Wils and Bart Jacobs, *"Certifying C program correctness with respect to CH2O
+with VeriFast"* (`arXiv:2308.15567`), building on Robbert Krebbers's CH2O formalization of C11.
 
 ## Main definitions
 
-- `Arch` and `lp64`: C11 integer rank architecture parameters (Section 2.4.1).
-- `CType`, `TypeEnv`, `TypeEnv.Valid`: Core C types and type environments `Γ`.
-- `CExpr`, `CStmt`, `FunEnv`, `FunEnv.Valid`: Core C expressions, statements, and
-  function environments `δ` with de Bruijn indexed local variables.
-- `Mem`: heap memory mapping allocated addresses to values (including indeterminate
-  uninitialized cells `Val.vIndet`), with disjoint union for separation logic.
-- `RCStep`, `RCStepStar`, `rcStepLTS`: `ρ`-extended small-step operational semantics
-  `Γ \ δ \ ρ ⊢_s S1 ⇒ S2` and its reflexive-transitive closure.
+- `CExpr`, `CStmt`, `CStmt.hasLabel`, `CStmt.hasCase`, `FunEnv`, `FunEnv.Valid`: Core C expressions,
+  statements, and function environments `δ` with de Bruijn indexed local variables.
+- `CExprTyped`, `CStmtTyped`: static typing predicates for Core C expressions and statements.
+- `EStep`, `Lockset`: nondeterministic small-step expression semantics with sequence-point
+  locksets.
+- `ExprHole`, `StmtExprSlot`, `StmtCtxFrame`, `Focus`, `CState`, `RCStep`, `RCStepStar`,
+  `rcStepLTS`: `ρ`-extended small-step operational semantics `Γ \ δ \ ρ ⊢_s S1 ⇒ S2` including
+  `kIfL`/`kIfR` cross-branch `goto` frames, `switch`/`case` dispatch, and `eCall0`/`eCall1`
+  function calls inspecting `Γ` and `δ`.
 - `ch2oRsExecFuncCorrect`, `ch2oRsExecProgCorrect`: CH2O small-step function and program
   correctness predicates (`def:ch2o_rs.exec_func_correct`, `def:ch2o_rs.exec_prog_correct`).
 -/
@@ -42,339 +41,7 @@ public section
 
 namespace Papers.arxiv_2308_15567
 
-/-! ### Architecture Rank and Integer Data Model -/
-
-/-- Integer ranks in the C11 standard (`char`, `short`, `int`, `long`, `long long`). -/
-inductive IntRank : Type where
-  | char : IntRank
-  | short : IntRank
-  | int : IntRank
-  | long : IntRank
-  | longLong : IntRank
-  deriving DecidableEq, Repr
-
-/-- C11 architecture specification `K` providing bit-widths for integer ranks. -/
-@[ext]
-structure Arch : Type where
-  /-- Bit-width of each integer rank. -/
-  bitwidth : IntRank → ℕ
-  /-- Minimum width of `char` is at least 8 bits (C11 §5.2.4.2.1). -/
-  char_ge : 8 ≤ bitwidth .char
-  /-- `short` is at least as wide as `char` and at least 16 bits. -/
-  short_ge : max 16 (bitwidth .char) ≤ bitwidth .short
-  /-- `int` is at least as wide as `short`. -/
-  int_ge : bitwidth .short ≤ bitwidth .int
-  /-- `long` is at least as wide as `int` and at least 32 bits. -/
-  long_ge : max 32 (bitwidth .int) ≤ bitwidth .long
-  /-- `long long` is at least as wide as `long` and at least 64 bits. -/
-  longLong_ge : max 64 (bitwidth .long) ≤ bitwidth .longLong
-
-/-- Minimum representable two's-complement signed `int` value under architecture `K`. -/
-def Arch.intMin (K : Arch) : ℤ := -(2 ^ (K.bitwidth .int - 1) : ℤ)
-
-/-- Maximum representable two's-complement signed `int` value under architecture `K`. -/
-def Arch.intMax (K : Arch) : ℤ := (2 ^ (K.bitwidth .int - 1) : ℤ) - 1
-
-/-- Predicate stating that an integer `z` fits within signed `int` bounds for `K`. -/
-def Arch.inRange (K : Arch) (z : ℤ) : Prop :=
-  K.intMin ≤ z ∧ z ≤ K.intMax
-
-instance Arch.instDecidableInRange (K : Arch) (z : ℤ) : Decidable (K.inRange z) :=
-  inferInstanceAs (Decidable (K.intMin ≤ z ∧ z ≤ K.intMax))
-
-/-- Signed `int` bit-width is always at least 16 bits. -/
-theorem Arch.int_bitwidth_ge_16 (K : Arch) : 16 ≤ K.bitwidth .int := by
-  have h1 := K.short_ge
-  have h2 := K.int_ge
-  omega
-
-/-- Lower bound on `K.intMin` (at most `-32768`). -/
-theorem Arch.intMin_le_neg_32768 (K : Arch) : K.intMin ≤ -32768 := by
-  unfold Arch.intMin
-  have h16 : 15 ≤ K.bitwidth .int - 1 := by
-    have := K.int_bitwidth_ge_16
-    omega
-  have hpow : (2 : ℤ) ^ 15 ≤ (2 : ℤ) ^ (K.bitwidth .int - 1) :=
-    pow_le_pow_right₀ (by norm_num) h16
-  omega
-
-/-- Upper bound on `K.intMax` (at least `32767`). -/
-theorem Arch.intMax_ge_32767 (K : Arch) : 32767 ≤ K.intMax := by
-  unfold Arch.intMax
-  have h16 : 15 ≤ K.bitwidth .int - 1 := by
-    have := K.int_bitwidth_ge_16
-    omega
-  have hpow : (2 : ℤ) ^ 15 ≤ (2 : ℤ) ^ (K.bitwidth .int - 1) :=
-    pow_le_pow_right₀ (by norm_num) h16
-  omega
-
-/-- Zero is always in the signed `int` range of any valid architecture `K`. -/
-theorem Arch.inRange_zero (K : Arch) : K.inRange 0 := by
-  have hmin := K.intMin_le_neg_32768
-  have hmax := K.intMax_ge_32767
-  exact ⟨by omega, by omega⟩
-
-/-- One is always in the signed `int` range of any valid architecture `K`. -/
-theorem Arch.inRange_one (K : Arch) : K.inRange 1 := by
-  have hmin := K.intMin_le_neg_32768
-  have hmax := K.intMax_ge_32767
-  exact ⟨by omega, by omega⟩
-
-/-- The LP64 architecture model (`char` 8, `short` 16, `int` 32, `long` 64, `long long` 64),
-used in Section 2.4.1 (`main.tex:314`). -/
-def lp64 : Arch where
-  bitwidth
-    | .char => 8
-    | .short => 16
-    | .int => 32
-    | .long => 64
-    | .longLong => 64
-  char_ge := by decide
-  short_ge := by decide
-  int_ge := by decide
-  long_ge := by decide
-  longLong_ge := by decide
-
-/-- Minimum signed `int` in LP64 (`-2147483648`). -/
-@[simp]
-theorem lp64_intMin : lp64.intMin = -2147483648 := by
-  decide
-
-/-- Maximum signed `int` in LP64 (`2147483647`). -/
-@[simp]
-theorem lp64_intMax : lp64.intMax = 2147483647 := by
-  decide
-
-/-- Explicit characterization of `lp64.inRange z`. -/
-theorem lp64_inRange_iff (z : ℤ) : lp64.inRange z ↔ -2147483648 ≤ z ∧ z ≤ 2147483647 := by
-  simp [Arch.inRange]
-
-/-! ### Core C Types, Values, Operators, and Syntax -/
-
-/-- Core C types (`void`, `int`, pointers, arrays, and named struct/union tags). -/
-inductive CType : Type where
-  | void : CType
-  | int : CType
-  | ptr : CType → CType
-  | array : CType → ℕ → CType
-  | compound : String → CType
-  deriving DecidableEq, Repr
-
-/-- Function signature in a Core C type environment `Γ`. -/
-@[ext]
-structure FunSig : Type where
-  /-- Parameter types of the function. -/
-  params : List CType
-  /-- Return type of the function. -/
-  ret : CType
-  deriving DecidableEq, Repr
-
-/-- Type environment `Γ` mapping compound tags to fields and function names to signatures
-(Krebbers Def 3.3.3; `main.tex:765`). -/
-@[ext]
-structure TypeEnv : Type where
-  /-- Field layouts of named `struct`/`union` compound types. -/
-  compounds : String → Option (List CType)
-  /-- Declared function signatures. -/
-  funs : String → Option FunSig
-
-/-- Validity predicate `✓ Γ` on a type environment `Γ` (Krebbers Def 3.3.6; `main.tex:780`):
-every declared compound type has a non-empty field list. -/
-def TypeEnv.Valid (Γ : TypeEnv) : Prop :=
-  ∀ tag fs, Γ.compounds tag = some fs → fs ≠ []
-
-/-- Construct `TypeEnv.Valid` pointwise. -/
-theorem TypeEnv.Valid.of_forall {Γ : TypeEnv}
-    (h : ∀ tag fs, Γ.compounds tag = some fs → fs ≠ []) : Γ.Valid :=
-  h
-
-/-- Empty type environment (valid). -/
-def TypeEnv.empty : TypeEnv where
-  compounds := fun _ => none
-  funs := fun _ => none
-
-/-- The empty type environment is valid. -/
-theorem TypeEnv.valid_empty : TypeEnv.empty.Valid := by
-  intro _ _ h
-  simp [TypeEnv.empty] at h
-
-/-- Runtime values in CH2O Core C: signed integers, memory addresses, or indeterminate
-(uninitialized) values. -/
-inductive Val : Type where
-  | vInt : ℤ → Val
-  | vPtr : ℕ → Val
-  | vIndet : Val
-  deriving DecidableEq, Repr
-
-/-- Unary operators in Core C expressions. -/
-inductive CUnOp : Type where
-  | neg : CUnOp
-  | not : CUnOp
-  deriving DecidableEq, Repr
-
-/-- Binary operators in Core C expressions (arithmetic and comparison). -/
-inductive CBinOp : Type where
-  | add : CBinOp
-  | sub : CBinOp
-  | mul : CBinOp
-  | div : CBinOp
-  | mod : CBinOp
-  | eq : CBinOp
-  | ne : CBinOp
-  | lt : CBinOp
-  | le : CBinOp
-  | gt : CBinOp
-  | ge : CBinOp
-  deriving DecidableEq, Repr
-
-/-- Checked C11 unary integer operation under architecture `K`.
-Returns `none` on signed overflow (e.g. negating `intMin`). -/
-def evalCUnOp (K : Arch) (op : CUnOp) (z : ℤ) : Option ℤ :=
-  if K.inRange z then
-    match op with
-    | .neg => if K.inRange (-z) then some (-z) else none
-    | .not => some (if z = 0 then 1 else 0)
-  else
-    none
-
-/-- Checked C11 binary integer operation under architecture `K`.
-Returns `none` on signed overflow, division/modulo by zero, or `intMin / (-1)`. -/
-def evalCBinOp (K : Arch) (op : CBinOp) (z1 z2 : ℤ) : Option ℤ :=
-  if K.inRange z1 ∧ K.inRange z2 then
-    match op with
-    | .add => if K.inRange (z1 + z2) then some (z1 + z2) else none
-    | .sub => if K.inRange (z1 - z2) then some (z1 - z2) else none
-    | .mul => if K.inRange (z1 * z2) then some (z1 * z2) else none
-    | .div =>
-      if z2 ≠ 0 ∧ K.inRange (Int.tdiv z1 z2) then some (Int.tdiv z1 z2) else none
-    | .mod =>
-      if z2 ≠ 0 ∧ K.inRange (Int.tdiv z1 z2) ∧ K.inRange (Int.tmod z1 z2) then
-        some (Int.tmod z1 z2)
-      else none
-    | .eq => some (if z1 = z2 then 1 else 0)
-    | .ne => some (if z1 ≠ z2 then 1 else 0)
-    | .lt => some (if z1 < z2 then 1 else 0)
-    | .le => some (if z1 ≤ z2 then 1 else 0)
-    | .gt => some (if z1 > z2 then 1 else 0)
-    | .ge => some (if z1 ≥ z2 then 1 else 0)
-  else
-    none
-
-/-- Every successful unary evaluation produces an in-range `int`. -/
-theorem evalCUnOp_inRange {K : Arch} {op : CUnOp} {z r : ℤ}
-    (h : evalCUnOp K op z = some r) : K.inRange r := by
-  unfold evalCUnOp at h
-  by_cases hz : K.inRange z
-  · simp only [hz, ↓reduceIte] at h
-    cases op with
-    | neg =>
-      by_cases hneg : K.inRange (-z)
-      · simp only [hneg, ↓reduceIte, Option.some.injEq] at h
-        subst h; exact hneg
-      · simp [hneg] at h
-    | not =>
-      simp only [Option.some.injEq] at h
-      subst h
-      by_cases h0 : z = 0
-      · simp [h0, K.inRange_one]
-      · simp [h0, K.inRange_zero]
-  · simp [hz] at h
-
-/-- Every successful binary evaluation produces an in-range `int`. -/
-theorem evalCBinOp_inRange {K : Arch} {op : CBinOp} {z1 z2 r : ℤ}
-    (h : evalCBinOp K op z1 z2 = some r) : K.inRange r := by
-  unfold evalCBinOp at h
-  by_cases hz : K.inRange z1 ∧ K.inRange z2
-  · simp only [hz.1, hz.2, and_self, ↓reduceIte] at h
-    cases op with
-    | add =>
-      by_cases hr : K.inRange (z1 + z2)
-      · simp only [hr, ↓reduceIte] at h; cases h; exact hr
-      · simp only [hr, ↓reduceIte] at h; cases h
-    | sub =>
-      by_cases hr : K.inRange (z1 - z2)
-      · simp only [hr, ↓reduceIte] at h; cases h; exact hr
-      · simp only [hr, ↓reduceIte] at h; cases h
-    | mul =>
-      by_cases hr : K.inRange (z1 * z2)
-      · simp only [hr, ↓reduceIte] at h; cases h; exact hr
-      · simp only [hr, ↓reduceIte] at h; cases h
-    | div =>
-      by_cases hr : z2 ≠ 0 ∧ K.inRange (Int.tdiv z1 z2)
-      · simp only [hr.1, hr.2, ne_eq, not_false_eq_true, and_self, ↓reduceIte] at h
-        cases h; exact hr.2
-      · simp only [hr, ↓reduceIte] at h; cases h
-    | mod =>
-      by_cases hr : z2 ≠ 0 ∧ K.inRange (Int.tdiv z1 z2) ∧ K.inRange (Int.tmod z1 z2)
-      · simp only [hr.1, hr.2.1, hr.2.2, ne_eq, not_false_eq_true, and_self, ↓reduceIte] at h
-        cases h; exact hr.2.2
-      · simp only [hr, ↓reduceIte] at h; cases h
-    | eq => cases h; split_ifs <;> [exact K.inRange_one; exact K.inRange_zero]
-    | ne => cases h; split_ifs <;> [exact K.inRange_one; exact K.inRange_zero]
-    | lt => cases h; split_ifs <;> [exact K.inRange_one; exact K.inRange_zero]
-    | le => cases h; split_ifs <;> [exact K.inRange_one; exact K.inRange_zero]
-    | gt => cases h; split_ifs <;> [exact K.inRange_one; exact K.inRange_zero]
-    | ge => cases h; split_ifs <;> [exact K.inRange_one; exact K.inRange_zero]
-  · simp only [hz, ↓reduceIte] at h; cases h
-
-/-- Evaluation of logical negation `not` on an in-range integer. -/
-theorem evalCUnOp_not_of_inRange {K : Arch} {z : ℤ} (hz : K.inRange z) :
-    evalCUnOp K .not z = some (if z = 0 then 1 else 0) := by
-  simp [evalCUnOp, hz]
-
-/-- Evaluation of equality comparison on in-range integers. -/
-theorem evalCBinOp_eq_of_inRange {K : Arch} {z1 z2 : ℤ} (h1 : K.inRange z1) (h2 : K.inRange z2) :
-    evalCBinOp K .eq z1 z2 = some (if z1 = z2 then 1 else 0) := by
-  simp [evalCBinOp, h1, h2]
-
-/-- Evaluation of inequality comparison on in-range integers. -/
-theorem evalCBinOp_ne_of_inRange {K : Arch} {z1 z2 : ℤ} (h1 : K.inRange z1) (h2 : K.inRange z2) :
-    evalCBinOp K .ne z1 z2 = some (if z1 ≠ z2 then 1 else 0) := by
-  simp [evalCBinOp, h1, h2]
-
-/-- Evaluation of `<` comparison on in-range integers. -/
-theorem evalCBinOp_lt_of_inRange {K : Arch} {z1 z2 : ℤ} (h1 : K.inRange z1) (h2 : K.inRange z2) :
-    evalCBinOp K .lt z1 z2 = some (if z1 < z2 then 1 else 0) := by
-  simp [evalCBinOp, h1, h2]
-
-/-- Evaluation of `≤` comparison on in-range integers. -/
-theorem evalCBinOp_le_of_inRange {K : Arch} {z1 z2 : ℤ} (h1 : K.inRange z1) (h2 : K.inRange z2) :
-    evalCBinOp K .le z1 z2 = some (if z1 ≤ z2 then 1 else 0) := by
-  simp [evalCBinOp, h1, h2]
-
-/-- Evaluation of `>` comparison on in-range integers. -/
-theorem evalCBinOp_gt_of_inRange {K : Arch} {z1 z2 : ℤ} (h1 : K.inRange z1) (h2 : K.inRange z2) :
-    evalCBinOp K .gt z1 z2 = some (if z1 > z2 then 1 else 0) := by
-  simp [evalCBinOp, h1, h2]
-
-/-- Evaluation of `≥` comparison on in-range integers. -/
-theorem evalCBinOp_ge_of_inRange {K : Arch} {z1 z2 : ℤ} (h1 : K.inRange z1) (h2 : K.inRange z2) :
-    evalCBinOp K .ge z1 z2 = some (if z1 ≥ z2 then 1 else 0) := by
-  simp [evalCBinOp, h1, h2]
-
-/-- Evaluation of subtraction on in-range integers whose difference is in range. -/
-theorem evalCBinOp_sub_of_inRange {K : Arch} {z1 z2 : ℤ}
-    (h1 : K.inRange z1) (h2 : K.inRange z2) (hr : K.inRange (z1 - z2)) :
-    evalCBinOp K .sub z1 z2 = some (z1 - z2) := by
-  simp [evalCBinOp, h1, h2, hr]
-
-/-- Evaluation of addition on in-range integers whose sum is in range. -/
-theorem evalCBinOp_add_of_inRange {K : Arch} {z1 z2 : ℤ}
-    (h1 : K.inRange z1) (h2 : K.inRange z2) (hr : K.inRange (z1 + z2)) :
-    evalCBinOp K .add z1 z2 = some (z1 + z2) := by
-  simp [evalCBinOp, h1, h2, hr]
-
-/-- Division by zero fails (`evalCBinOp K .div z 0 = none`). -/
-theorem evalCBinOp_div_zero (K : Arch) (z : ℤ) : evalCBinOp K .div z 0 = none := by
-  simp [evalCBinOp]
-
-/-- Signed addition overflow fails (`evalCBinOp K .add z1 z2 = none`). -/
-theorem evalCBinOp_add_of_not_inRange {K : Arch} {z1 z2 : ℤ} (h : ¬ K.inRange (z1 + z2)) :
-    evalCBinOp K .add z1 z2 = none := by
-  unfold evalCBinOp
-  by_cases hz : K.inRange z1 ∧ K.inRange z2
-  · simp only [hz.1, hz.2, and_self, ↓reduceIte, h]
-  · simp only [hz, ↓reduceIte]
+/-! ### Core C Expressions, Statements, and Static Typing -/
 
 /-- CH2O Core C expressions `expr K` (Krebbers Def 6.1.4; `main.tex:610`).
 Local variables are referenced by de Bruijn index `eVar n` (evaluating to their address);
@@ -410,6 +77,55 @@ inductive CStmt : Type where
   | sLabel : String → CStmt → CStmt
   | sLocal : CType → CStmt → CStmt
   deriving DecidableEq, Repr
+
+/-- Check whether statement `s` contains a label definition `sLabel l _`. -/
+@[simp] def CStmt.hasLabel (l : String) : CStmt → Bool
+  | .sLabel l' s => (l == l') || s.hasLabel l
+  | .sComp s1 s2 => s1.hasLabel l || s2.hasLabel l
+  | .sLoop s => s.hasLabel l
+  | .sIf _ s1 s2 => s1.hasLabel l || s2.hasLabel l
+  | .sSwitch _ s => s.hasLabel l
+  | .sCatch s => s.hasLabel l
+  | .sLocal _ s => s.hasLabel l
+  | _ => false
+
+@[simp] theorem CStmt.hasLabel_sSkip (l : String) : CStmt.sSkip.hasLabel l = false := by rfl
+@[simp] theorem CStmt.hasLabel_sDo (l : String) (e : CExpr) :
+    (CStmt.sDo e).hasLabel l = false := by rfl
+@[simp] theorem CStmt.hasLabel_sGoto (l l' : String) :
+    (CStmt.sGoto l').hasLabel l = false := by rfl
+@[simp] theorem CStmt.hasLabel_sThrow (l : String) (d : ℕ) :
+    (CStmt.sThrow d).hasLabel l = false := by rfl
+@[simp] theorem CStmt.hasLabel_sReturn (l : String) (e : Option CExpr) :
+    (CStmt.sReturn e).hasLabel l = false := by rfl
+@[simp] theorem CStmt.hasLabel_sCase (l : String) (c : Option ℤ) :
+    (CStmt.sCase c).hasLabel l = false := by rfl
+@[simp] theorem CStmt.hasLabel_sComp (l : String) (s1 s2 : CStmt) :
+    (CStmt.sComp s1 s2).hasLabel l = (s1.hasLabel l || s2.hasLabel l) := by rfl
+@[simp] theorem CStmt.hasLabel_sLoop (l : String) (s : CStmt) :
+    (CStmt.sLoop s).hasLabel l = s.hasLabel l := by rfl
+@[simp] theorem CStmt.hasLabel_sIf (l : String) (e : CExpr) (s1 s2 : CStmt) :
+    (CStmt.sIf e s1 s2).hasLabel l = (s1.hasLabel l || s2.hasLabel l) := by rfl
+@[simp] theorem CStmt.hasLabel_sSwitch (l : String) (e : CExpr) (s : CStmt) :
+    (CStmt.sSwitch e s).hasLabel l = s.hasLabel l := by rfl
+@[simp] theorem CStmt.hasLabel_sCatch (l : String) (s : CStmt) :
+    (CStmt.sCatch s).hasLabel l = s.hasLabel l := by rfl
+@[simp] theorem CStmt.hasLabel_sLabel (l l' : String) (s : CStmt) :
+    (CStmt.sLabel l' s).hasLabel l = ((l == l') || s.hasLabel l) := by rfl
+@[simp] theorem CStmt.hasLabel_sLocal (l : String) (τ : CType) (s : CStmt) :
+    (CStmt.sLocal τ s).hasLabel l = s.hasLabel l := by rfl
+
+/-- Check whether statement `s` directly contains a `sCase c` target (stopping at nested
+`sSwitch` boundaries). -/
+@[simp] def CStmt.hasCase (c : Option ℤ) : CStmt → Bool
+  | .sCase c' => decide (c = c')
+  | .sComp s1 s2 => s1.hasCase c || s2.hasCase c
+  | .sLoop s => s.hasCase c
+  | .sIf _ s1 s2 => s1.hasCase c || s2.hasCase c
+  | .sCatch s => s.hasCase c
+  | .sLabel _ s => s.hasCase c
+  | .sLocal _ s => s.hasCase c
+  | _ => false
 
 /-- Shift all de Bruijn indices in a Core C expression `e` at or above cutoff `c` by `1`. -/
 def CExpr.shift (c : ℕ) : CExpr → CExpr
@@ -455,20 +171,33 @@ inductive CExprTyped (K : Arch) : ℕ → CExpr → Prop where
       CExprTyped K n e → CExprTyped K n (.eUnOp op e)
   | binOp {n : ℕ} {op : CBinOp} {e1 e2 : CExpr} :
       CExprTyped K n e1 → CExprTyped K n e2 → CExprTyped K n (.eBinOp op e1 e2)
+  | ifExpr {n : ℕ} {e0 e1 e2 : CExpr} :
+      CExprTyped K n e0 → CExprTyped K n e1 → CExprTyped K n e2 →
+      CExprTyped K n (.eIf e0 e1 e2)
+  | comma {n : ℕ} {e1 e2 : CExpr} :
+      CExprTyped K n e1 → CExprTyped K n e2 → CExprTyped K n (.eComma e1 e2)
+  | castInt {n : ℕ} {e : CExpr} :
+      CExprTyped K n e → CExprTyped K n (.eCast .int e)
 
 /-- Static typing predicate for Core C statements returning `int` (or diverging) in a context of
 `n` `int` locals (corresponding to Krebbers Def 6.2.7; `main.tex:780`). -/
 inductive CStmtTyped (K : Arch) : ℕ → CStmt → Prop where
   | skip {n : ℕ} : CStmtTyped K n .sSkip
   | doExpr {n : ℕ} {e : CExpr} : CExprTyped K n e → CStmtTyped K n (.sDo e)
+  | goto {n : ℕ} {l : String} : CStmtTyped K n (.sGoto l)
   | throw {n d : ℕ} : CStmtTyped K n (.sThrow d)
   | ret {n : ℕ} {e : CExpr} : CExprTyped K n e → CStmtTyped K n (.sReturn (some e))
+  | caseStmt {n : ℕ} {c : Option ℤ} : CStmtTyped K n (.sCase c)
   | comp {n : ℕ} {s1 s2 : CStmt} :
       CStmtTyped K n s1 → CStmtTyped K n s2 → CStmtTyped K n (.sComp s1 s2)
   | loop {n : ℕ} {s : CStmt} : CStmtTyped K n s → CStmtTyped K n (.sLoop s)
   | ifStmt {n : ℕ} {e : CExpr} {s1 s2 : CStmt} :
       CExprTyped K n e → CStmtTyped K n s1 → CStmtTyped K n s2 → CStmtTyped K n (.sIf e s1 s2)
+  | switchStmt {n : ℕ} {e : CExpr} {s : CStmt} :
+      CExprTyped K n e → CStmtTyped K n s → CStmtTyped K n (.sSwitch e s)
   | catchStmt {n : ℕ} {s : CStmt} : CStmtTyped K n s → CStmtTyped K n (.sCatch s)
+  | labelStmt {n : ℕ} {l : String} {s : CStmt} :
+      CStmtTyped K n s → CStmtTyped K n (.sLabel l s)
   | localInt {n : ℕ} {s : CStmt} : CStmtTyped K (n + 1) s → CStmtTyped K n (.sLocal .int s)
 
 /-- Validity predicate `Γ ⊢ δ` on a Core C function environment `δ`
@@ -487,261 +216,84 @@ def FunEnv.empty : FunEnv := fun _ => none
 
 /-- The empty function environment is valid under any `Γ`. -/
 theorem FunEnv.valid_empty (K : Arch) (Γ : TypeEnv) : FunEnv.Valid K Γ FunEnv.empty := by
+  cases K
   intro f s h
   simp [FunEnv.empty] at h
 
-/-! ### Heap Memory with Finite Support and Separation Algebra -/
-
-/-- Heap memory in Core C mapping allocated addresses `ℕ` to runtime values `Val`,
-with finite allocated domain so fresh allocation is always possible. -/
-@[ext]
-structure Mem : Type where
-  /-- Lookup function from address to optional stored value. -/
-  cells : ℕ → Option Val
-  /-- Only finitely many addresses are allocated. -/
-  finite : { a : ℕ | cells a ≠ none }.Finite
-
-namespace Mem
-
-/-- Empty heap memory with no allocated cells. -/
-def empty : Mem where
-  cells := fun _ => none
-  finite := by simp
-
-@[simp]
-theorem cells_empty (a : ℕ) : Mem.empty.cells a = none := by rfl
-
-/-- Singleton heap memory containing one allocated cell `a ↦ v`. -/
-def singleton (a : ℕ) (v : Val) : Mem where
-  cells := fun b => if b = a then some v else none
-  finite := by
-    refine (Set.finite_singleton a).subset ?_
-    intro b hb
-    simp only [Set.mem_ofPred_eq] at hb
-    by_contra hne
-    rw [Set.mem_singleton_iff] at hne
-    exact hb (by simp [hne])
-
-@[simp]
-theorem cells_singleton_self (a : ℕ) (v : Val) : (singleton a v).cells a = some v := by
-  simp [singleton]
-
-@[simp]
-theorem cells_singleton_of_ne {a b : ℕ} (h : b ≠ a) (v : Val) :
-    (singleton a v).cells b = none := by
-  simp [singleton, h]
-
-/-- Insert or overwrite cell `a` with value `v` in memory `m`. -/
-def insert (m : Mem) (a : ℕ) (v : Val) : Mem where
-  cells := fun b => if b = a then some v else m.cells b
-  finite := by
-    refine (m.finite.insert a).subset ?_
-    intro b hb
-    simp only [Set.mem_ofPred_eq] at hb
-    by_cases hba : b = a
-    · exact Set.mem_insert_iff.mpr (Or.inl hba)
-    · simp only [hba, ↓reduceIte] at hb
-      exact Set.mem_insert_of_mem a hb
-
-@[simp]
-theorem cells_insert_self (m : Mem) (a : ℕ) (v : Val) :
-    (m.insert a v).cells a = some v := by
-  simp [insert]
-
-@[simp]
-theorem cells_insert_of_ne (m : Mem) {a b : ℕ} (h : b ≠ a) (v : Val) :
-    (m.insert a v).cells b = m.cells b := by
-  simp [insert, h]
-
-/-- Deallocate address `a` from memory `m`. -/
-def free (m : Mem) (a : ℕ) : Mem where
-  cells := fun b => if b = a then none else m.cells b
-  finite := by
-    refine m.finite.subset ?_
-    intro b hb
-    simp only [Set.mem_ofPred_eq] at hb ⊢
-    by_cases hba : b = a
-    · simp [hba] at hb
-    · simpa [hba] using hb
-
-@[simp]
-theorem cells_free_self (m : Mem) (a : ℕ) : (m.free a).cells a = none := by
-  simp [free]
-
-@[simp]
-theorem cells_free_of_ne (m : Mem) {a b : ℕ} (h : b ≠ a) :
-    (m.free a).cells b = m.cells b := by
-  simp [free, h]
-
-/-- Disjointness of two heap memories (no address is allocated in both). -/
-def Disjoint (m1 m2 : Mem) : Prop :=
-  ∀ a, m1.cells a = none ∨ m2.cells a = none
-
-/-- Left-biased union of two heap memories (commutative on disjoint heaps). -/
-def union (m1 m2 : Mem) : Mem where
-  cells := fun a => match m1.cells a with | some v => some v | none => m2.cells a
-  finite := by
-    refine (m1.finite.union m2.finite).subset ?_
-    intro a ha
-    simp only [Set.mem_ofPred_eq] at ha
-    cases h1 : m1.cells a with
-    | some v => exact Or.inl (by simp [h1])
-    | none =>
-      simp only [h1] at ha
-      exact Or.inr ha
-
-/-- Lookup in a memory union. -/
-theorem cells_union (m1 m2 : Mem) (a : ℕ) :
-    (union m1 m2).cells a =
-      match m1.cells a with | some v => some v | none => m2.cells a := by
-  rfl
-
-theorem disjoint_symm {m1 m2 : Mem} (h : Disjoint m1 m2) : Disjoint m2 m1 :=
-  fun a => (h a).symm
-
-/-- If two heaps are disjoint and `m1` holds a value at `a`, then `a` is unallocated in `m2`. -/
-theorem Disjoint.cells_eq_none_of_some {m1 m2 : Mem} (hd : Disjoint m1 m2) {a : ℕ} {v : Val}
-    (h : m1.cells a = some v) : m2.cells a = none := by
-  rcases hd a with h1 | h2
-  · rw [h] at h1; cases h1
-  · exact h2
-
-theorem disjoint_empty_left (m : Mem) : Disjoint empty m :=
-  fun _ => Or.inl rfl
-
-theorem disjoint_empty_right (m : Mem) : Disjoint m empty :=
-  fun _ => Or.inr rfl
-
-@[simp]
-theorem union_empty_left (m : Mem) : union empty m = m := by
-  ext a
-  simp [union]
-
-@[simp]
-theorem union_empty_right (m : Mem) : union m empty = m := by
-  ext a
-  simp only [union]
-  cases m.cells a <;> rfl
-
-theorem union_comm {m1 m2 : Mem} (h : Disjoint m1 m2) : union m1 m2 = union m2 m1 := by
-  ext a
-  simp only [union]
-  rcases h a with h1 | h2
-  · cases m2.cells a <;> simp [h1]
-  · cases m1.cells a <;> simp [h2]
-
-theorem union_assoc (m1 m2 m3 : Mem) : union (union m1 m2) m3 = union m1 (union m2 m3) := by
-  ext a
-  simp only [union]
-  cases m1.cells a <;> rfl
-
-theorem disjoint_union_left {m1 m2 m3 : Mem} :
-    Disjoint (union m1 m2) m3 ↔ Disjoint m1 m3 ∧ Disjoint m2 m3 := by
-  constructor
-  · intro h
-    refine ⟨fun a => ?_, fun a => ?_⟩
-    · rcases h a with h12 | h3
-      · simp only [union] at h12
-        cases h1 : m1.cells a with
-        | none => exact Or.inl rfl
-        | some v => simp [h1] at h12
-      · exact Or.inr h3
-    · rcases h a with h12 | h3
-      · simp only [union] at h12
-        cases h1 : m1.cells a with
-        | none => exact Or.inl (by simpa [h1] using h12)
-        | some v => simp [h1] at h12
-      · exact Or.inr h3
-  · rintro ⟨h13, h23⟩ a
-    rcases h13 a with h1 | h3
-    · rcases h23 a with h2 | h3'
-      · exact Or.inl (by simp [union, h1, h2])
-      · exact Or.inr h3'
-    · exact Or.inr h3
-
-theorem disjoint_union_right {m1 m2 m3 : Mem} :
-    Disjoint m1 (union m2 m3) ↔ Disjoint m1 m2 ∧ Disjoint m1 m3 := by
-  constructor
-  · intro h
-    have h' := disjoint_union_left.mp (disjoint_symm h)
-    exact ⟨disjoint_symm h'.1, disjoint_symm h'.2⟩
-  · rintro ⟨h12, h13⟩
-    exact disjoint_symm (disjoint_union_left.mpr ⟨disjoint_symm h12, disjoint_symm h13⟩)
-
-theorem disjoint_singleton_left {a : ℕ} {v : Val} {m : Mem} :
-    Disjoint (singleton a v) m ↔ m.cells a = none := by
-  constructor
-  · intro h
-    rcases h a with hs | hm
-    · simp at hs
-    · exact hm
-  · intro hm b
-    by_cases hba : b = a
-    · subst hba; exact Or.inr hm
-    · exact Or.inl (cells_singleton_of_ne hba v)
-
-theorem union_singleton_eq_insert {a : ℕ} {v : Val} {m : Mem} :
-    union (singleton a v) m = m.insert a v := by
-  ext b
-  by_cases hba : b = a
-  · subst hba; simp [union]
-  · simp [union, hba]
-
-theorem cells_union_of_left {m1 m2 : Mem} {a : ℕ} {v : Val} (h : m1.cells a = some v) :
-    (union m1 m2).cells a = some v := by
-  simp [union, h]
-
-theorem cells_union_of_right {m1 m2 : Mem} (hd : Disjoint m1 m2) {a : ℕ} {v : Val}
-    (h : m2.cells a = some v) : (union m1 m2).cells a = some v := by
-  rw [union_comm hd]
-  exact cells_union_of_left h
-
-theorem insert_union_left {m1 m2 : Mem} {a : ℕ} {v : Val} (h2 : m2.cells a = none) :
-    (union m1 m2).insert a v = union (m1.insert a v) m2 := by
-  ext b
-  by_cases hba : b = a
-  · subst hba; simp [union]
-  · simp [union, hba]
-
-theorem disjoint_insert_left {m1 m2 : Mem} {a : ℕ} {v : Val}
-    (hd : Disjoint m1 m2) (h2 : m2.cells a = none) : Disjoint (m1.insert a v) m2 := by
-  intro b
-  by_cases hba : b = a
-  · subst hba; exact Or.inr h2
-  · simpa [hba] using hd b
-
-theorem free_union_singleton {a : ℕ} {v : Val} {m : Mem} (hm : m.cells a = none) :
-    (union (singleton a v) m).free a = m := by
-  ext b
-  by_cases hba : b = a
-  · subst hba; simp [hm]
-  · simp [union, hba]
-
-theorem free_insert_of_none {m : Mem} {a : ℕ} {v : Val} (hm : m.cells a = none) :
-    (m.insert a v).free a = m := by
-  rw [← union_singleton_eq_insert]
-  exact free_union_singleton hm
-
-/-- Because every heap has a finite allocated domain, a fresh unallocated address always exists. -/
-theorem exists_fresh (m : Mem) : ∃ a : ℕ, m.cells a = none := by
-  have hinf : (Set.univ : Set ℕ).Infinite := Set.infinite_univ
-  have hdiff : ((Set.univ : Set ℕ) \ { a : ℕ | m.cells a ≠ none }).Infinite :=
-    hinf.sdiff m.finite
-  obtain ⟨a, _, ha⟩ := hdiff.nonempty
-  simp only [Set.mem_ofPred_eq, not_not] at ha
-  exact ⟨a, ha⟩
-
-end Mem
-
-/-! ### Core C Expression Evaluation and `ρ`-Extended Small-Step Semantics (`rcstep`) -/
+/-! ### Core C Small-Step Expression Evaluation (`EStep`), Locksets, and `RCStep` -/
 
 /-- Local variable stack `ρ` mapping de Bruijn indices to allocated heap addresses
 (Krebbers Def 6.1.10; `main.tex:767`). -/
 abbrev Stack : Type := List ℕ
 
-/-- Evaluate a Core C expression as a signed integer rvalue in `(K, ρ, m)`.
-Returns `none` on undefined behavior (out-of-bounds integer, unallocated or uninitialized
-local variable read, division by zero, or unsupported expression). -/
+/-- Sequence-point lockset: finite set of heap addresses written since the previous
+sequence point (Krebbers Ch. 6). -/
+abbrev Lockset : Type := Finset ℕ
+
+/-- Small-step operational semantics `Γ \ ρ ⊢_e (e, m, Ω) ⇒ (e', m', Ω')` for Core C
+expressions with nondeterministic subexpression evaluation order and sequence-point locksets
+(Krebbers Def 6.1.12). -/
+inductive EStep (K : Arch) (ρ : Stack) :
+    CExpr × Mem × Lockset → CExpr × Mem × Lockset → Prop where
+  | var {n a : ℕ} {m : Mem} {Ω : Lockset} :
+      ρ[n]? = some a → EStep K ρ (.eVar n, m, Ω) (.eVal (.vPtr a), m, Ω)
+  | loadCongr {e e' : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K ρ (e, m, Ω) (e', m', Ω') → EStep K ρ (.eLoad e, m, Ω) (.eLoad e', m', Ω')
+  | loadVal {a : ℕ} {v : Val} {m : Mem} {Ω : Lockset} :
+      a ∉ Ω → m.cells a = some v → v.Defined K →
+      EStep K ρ (.eLoad (.eVal (.vPtr a)), m, Ω) (.eVal v, m, Ω)
+  | assignL {e1 e1' e2 : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K ρ (e1, m, Ω) (e1', m', Ω') →
+      EStep K ρ (.eAssign e1 e2, m, Ω) (.eAssign e1' e2, m', Ω')
+  | assignR {e1 e2 e2' : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K ρ (e2, m, Ω) (e2', m', Ω') →
+      EStep K ρ (.eAssign e1 e2, m, Ω) (.eAssign e1 e2', m', Ω')
+  | assignVal {a : ℕ} {v : Val} {m : Mem} {Ω : Lockset} :
+      a ∉ Ω → m.cells a ≠ none → v.Defined K →
+      EStep K ρ (.eAssign (.eVal (.vPtr a)) (.eVal v), m, Ω) (.eVal v, m.insert a v, insert a Ω)
+  | unOpCongr {op : CUnOp} {e e' : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K ρ (e, m, Ω) (e', m', Ω') → EStep K ρ (.eUnOp op e, m, Ω) (.eUnOp op e', m', Ω')
+  | unOpVal {op : CUnOp} {z r : ℤ} {m : Mem} {Ω : Lockset} :
+      evalCUnOp K op z = some r →
+      EStep K ρ (.eUnOp op (.eVal (.vInt z)), m, Ω) (.eVal (.vInt r), m, Ω)
+  | binOpCongrL {op : CBinOp} {e1 e1' e2 : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K ρ (e1, m, Ω) (e1', m', Ω') →
+      EStep K ρ (.eBinOp op e1 e2, m, Ω) (.eBinOp op e1' e2, m', Ω')
+  | binOpCongrR {op : CBinOp} {e1 e2 e2' : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K ρ (e2, m, Ω) (e2', m', Ω') →
+      EStep K ρ (.eBinOp op e1 e2, m, Ω) (.eBinOp op e1 e2', m', Ω')
+  | binOpVal {op : CBinOp} {z1 z2 r : ℤ} {m : Mem} {Ω : Lockset} :
+      evalCBinOp K op z1 z2 = some r →
+      EStep K ρ (.eBinOp op (.eVal (.vInt z1)) (.eVal (.vInt z2)), m, Ω) (.eVal (.vInt r), m, Ω)
+  | call1Congr {f : String} {e e' : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K ρ (e, m, Ω) (e', m', Ω') →
+      EStep K ρ (.eCall1 f e, m, Ω) (.eCall1 f e', m', Ω')
+  | ifCongr {e0 e0' e1 e2 : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K ρ (e0, m, Ω) (e0', m', Ω') →
+      EStep K ρ (.eIf e0 e1 e2, m, Ω) (.eIf e0' e1 e2, m', Ω')
+  | ifTrue {z : ℤ} {e1 e2 : CExpr} {m : Mem} {Ω : Lockset} :
+      K.inRange z → z ≠ 0 → EStep K ρ (.eIf (.eVal (.vInt z)) e1 e2, m, Ω) (e1, m, ∅)
+  | ifFalse {e1 e2 : CExpr} {m : Mem} {Ω : Lockset} :
+      EStep K ρ (.eIf (.eVal (.vInt 0)) e1 e2, m, Ω) (e2, m, ∅)
+  | commaCongr {e1 e1' e2 : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K ρ (e1, m, Ω) (e1', m', Ω') →
+      EStep K ρ (.eComma e1 e2, m, Ω) (.eComma e1' e2, m', Ω')
+  | commaVal {v : Val} {e2 : CExpr} {m : Mem} {Ω : Lockset} :
+      EStep K ρ (.eComma (.eVal v) e2, m, Ω) (e2, m, ∅)
+  | castCongr {τ : CType} {e e' : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K ρ (e, m, Ω) (e', m', Ω') → EStep K ρ (.eCast τ e, m, Ω) (.eCast τ e', m', Ω')
+  | castInt {z : ℤ} {m : Mem} {Ω : Lockset} :
+      K.inRange z → EStep K ρ (.eCast .int (.eVal (.vInt z)), m, Ω) (.eVal (.vInt z), m, Ω)
+
+/-- Values cannot take any expression step. -/
+theorem not_eStep_eVal (K : Arch) (ρ : Stack) (v : Val) (m m' : Mem) (Ω Ω' : Lockset)
+    (e' : CExpr) : ¬ EStep K ρ (.eVal v, m, Ω) (e', m', Ω') := by
+  cases K
+  intro h
+  cases h
+
+/-- Pure integer rvalue specification evaluator for side-effect-free Core C expressions in
+`(K, ρ, m)`. Used as a reasoning bridge to `EStep` and `CH2OEval`. -/
 def evalRVal (K : Arch) (ρ : Stack) (m : Mem) : CExpr → Option ℤ
   | .eVal (.vInt z) => if K.inRange z then some z else none
   | .eLoad (.eVar n) =>
@@ -751,6 +303,10 @@ def evalRVal (K : Arch) (ρ : Stack) (m : Mem) : CExpr → Option ℤ
       | some (.vInt z) => if K.inRange z then some z else none
       | _ => none
     | none => none
+  | .eLoad (.eVal (.vPtr a)) =>
+    match m.cells a with
+    | some (.vInt z) => if K.inRange z then some z else none
+    | _ => none
   | .eUnOp op e =>
     match evalRVal K ρ m e with
     | some z => evalCUnOp K op z
@@ -769,13 +325,12 @@ theorem evalRVal_inRange {K : Arch} {ρ : Stack} {m : Mem} {e : CExpr} {z : ℤ}
     cases v with
     | vInt w =>
       simp only [evalRVal] at h
-      by_cases hr : K.inRange w
-      · simp only [hr, ↓reduceIte, Option.some.injEq] at h; subst h; exact hr
-      · simp [hr] at h
-    | vPtr _ => simp [evalRVal] at h
-    | vIndet => simp [evalRVal] at h
-  | eLoad e' _ =>
-    cases e' with
+      split_ifs at h with hw
+      cases h
+      exact hw
+    | vPtr _ | vIndet => simp [evalRVal] at h
+  | eLoad e0 _ =>
+    cases e0 with
     | eVar n =>
       simp only [evalRVal] at h
       cases hρ : ρ[n]? with
@@ -788,28 +343,42 @@ theorem evalRVal_inRange {K : Arch} {ρ : Stack} {m : Mem} {e : CExpr} {z : ℤ}
           cases v with
           | vInt w =>
             simp only [hm] at h
-            by_cases hr : K.inRange w
-            · simp only [hr, ↓reduceIte, Option.some.injEq] at h; subst h; exact hr
-            · simp [hr] at h
-          | vPtr _ => simp [hm] at h
-          | vIndet => simp [hm] at h
+            split_ifs at h with hw
+            cases h
+            exact hw
+          | vPtr _ | vIndet => simp [hm] at h
+    | eVal v =>
+      cases v with
+      | vPtr a =>
+        simp only [evalRVal] at h
+        cases hm : m.cells a with
+        | none => simp [hm] at h
+        | some u =>
+          cases u with
+          | vInt w =>
+            simp only [hm] at h
+            split_ifs at h with hw
+            cases h
+            exact hw
+          | vPtr _ | vIndet => simp [hm] at h
+      | _ => simp [evalRVal] at h
     | _ => simp [evalRVal] at h
-  | eUnOp op e' _ =>
+  | eUnOp op e0 _ =>
     simp only [evalRVal] at h
-    cases he : evalRVal K ρ m e' with
-    | none => simp [he] at h
-    | some w =>
-      simp only [he] at h
+    cases he0 : evalRVal K ρ m e0 with
+    | none => simp [he0] at h
+    | some z0 =>
+      simp only [he0] at h
       exact evalCUnOp_inRange h
   | eBinOp op e1 e2 _ _ =>
     simp only [evalRVal] at h
-    cases h1 : evalRVal K ρ m e1 with
-    | none => simp [h1] at h
-    | some w1 =>
-      cases h2 : evalRVal K ρ m e2 with
-      | none => simp [h1, h2] at h
-      | some w2 =>
-        simp only [h1, h2] at h
+    cases he1 : evalRVal K ρ m e1 with
+    | none => simp [he1] at h
+    | some z1 =>
+      cases he2 : evalRVal K ρ m e2 with
+      | none => simp [he1, he2] at h
+      | some z2 =>
+        simp only [he1, he2] at h
         exact evalCBinOp_inRange h
   | _ => simp [evalRVal] at h
 
@@ -820,11 +389,10 @@ theorem evalRVal_union_left {K : Arch} {ρ : Stack} {m1 m2 : Mem} {e : CExpr} {z
   induction e generalizing z with
   | eVal v =>
     cases v with
-    | vInt w => exact h
-    | vPtr _ => simp [evalRVal] at h
-    | vIndet => simp [evalRVal] at h
-  | eLoad e' _ =>
-    cases e' with
+    | vInt _ => exact h
+    | vPtr _ | vIndet => simp [evalRVal] at h
+  | eLoad e0 _ =>
+    cases e0 with
     | eVar n =>
       simp only [evalRVal] at h ⊢
       cases hρ : ρ[n]? with
@@ -836,27 +404,79 @@ theorem evalRVal_union_left {K : Arch} {ρ : Stack} {m1 m2 : Mem} {e : CExpr} {z
         | some v =>
           rw [Mem.cells_union_of_left hm]
           simpa [hm] using h
+    | eVal v =>
+      cases v with
+      | vPtr a =>
+        simp only [evalRVal] at h ⊢
+        cases hm : m1.cells a with
+        | none => simp [hm] at h
+        | some u =>
+          rw [Mem.cells_union_of_left hm]
+          simpa [hm] using h
+      | _ => simp [evalRVal] at h
     | _ => simp [evalRVal] at h
-  | eUnOp op e' ih =>
+  | eUnOp op e0 ih =>
     simp only [evalRVal] at h ⊢
-    cases he : evalRVal K ρ m1 e' with
-    | none => simp [he] at h
-    | some w =>
-      rw [ih he]
-      simpa [he] using h
+    cases he0 : evalRVal K ρ m1 e0 with
+    | none => simp [he0] at h
+    | some z0 =>
+      simp only [he0] at h
+      rw [ih he0]
+      exact h
   | eBinOp op e1 e2 ih1 ih2 =>
     simp only [evalRVal] at h ⊢
-    cases h1 : evalRVal K ρ m1 e1 with
-    | none => simp [h1] at h
-    | some w1 =>
-      cases h2 : evalRVal K ρ m1 e2 with
-      | none => simp [h1, h2] at h
-      | some w2 =>
-        rw [ih1 h1, ih2 h2]
-        simpa [h1, h2] using h
+    cases he1 : evalRVal K ρ m1 e1 with
+    | none => simp [he1] at h
+    | some z1 =>
+      cases he2 : evalRVal K ρ m1 e2 with
+      | none => simp [he1, he2] at h
+      | some z2 =>
+        simp only [he1, he2] at h
+        rw [ih1 he1, ih2 he2]
+        exact h
   | _ => simp [evalRVal] at h
 
-/-- Evaluate a statement-expression `SDo e` in `(K, ρ, m)`:
+@[simp] theorem evalRVal_eVal_vInt (K : Arch) (ρ : Stack) (m : Mem) (z : ℤ) :
+    evalRVal K ρ m (.eVal (.vInt z)) = if K.inRange z then some z else none := by rfl
+
+theorem evalRVal_eVal_vInt_of_inRange {K : Arch} {ρ : Stack} {m : Mem} {z : ℤ} (hz : K.inRange z) :
+    evalRVal K ρ m (.eVal (.vInt z)) = some z := by
+  simp [evalRVal_eVal_vInt, hz]
+
+@[simp] theorem evalRVal_eVal_vPtr (K : Arch) (ρ : Stack) (m : Mem) (a : ℕ) :
+    evalRVal K ρ m (.eVal (.vPtr a)) = none := by rfl
+
+@[simp] theorem evalRVal_eVal_vIndet (K : Arch) (ρ : Stack) (m : Mem) :
+    evalRVal K ρ m (.eVal .vIndet) = none := by rfl
+
+@[simp] theorem evalRVal_eLoad_eVar (K : Arch) (ρ : Stack) (m : Mem) (n : ℕ) :
+    evalRVal K ρ m (.eLoad (.eVar n)) =
+      match ρ[n]? with
+      | some a =>
+        match m.cells a with
+        | some (.vInt z) => if K.inRange z then some z else none
+        | _ => none
+      | none => none := by rfl
+
+@[simp] theorem evalRVal_eLoad_eVal_vPtr (K : Arch) (ρ : Stack) (m : Mem) (a : ℕ) :
+    evalRVal K ρ m (.eLoad (.eVal (.vPtr a))) =
+      match m.cells a with
+      | some (.vInt z) => if K.inRange z then some z else none
+      | _ => none := by rfl
+
+@[simp] theorem evalRVal_eUnOp (K : Arch) (ρ : Stack) (m : Mem) (op : CUnOp) (e : CExpr) :
+    evalRVal K ρ m (.eUnOp op e) =
+      match evalRVal K ρ m e with
+      | some z => evalCUnOp K op z
+      | none => none := by rfl
+
+@[simp] theorem evalRVal_eBinOp (K : Arch) (ρ : Stack) (m : Mem) (op : CBinOp) (e1 e2 : CExpr) :
+    evalRVal K ρ m (.eBinOp op e1 e2) =
+      match evalRVal K ρ m e1, evalRVal K ρ m e2 with
+      | some z1, some z2 => evalCBinOp K op z1 z2
+      | _, _ => none := by rfl
+
+/-- Single-step specification evaluator for a statement-level expression `sDo e` under stack `ρ`:
 handles local variable assignment `eAssign (eVar n) rhs` (allowing initialization of
 `Val.vIndet` cells) as well as pure rvalue expressions. -/
 def evalDo (K : Arch) (ρ : Stack) (m : Mem) : CExpr → Option Mem
@@ -871,30 +491,6 @@ def evalDo (K : Arch) (ρ : Stack) (m : Mem) : CExpr → Option Mem
     match evalRVal K ρ m e with
     | some _ => some m
     | none => none
-
-@[simp] theorem evalRVal_eVal_vInt (K : Arch) (ρ : Stack) (m : Mem) (z : ℤ) :
-    evalRVal K ρ m (.eVal (.vInt z)) = if K.inRange z then some z else none := by rfl
-
-@[simp] theorem evalRVal_eLoad_eVar (K : Arch) (ρ : Stack) (m : Mem) (n : ℕ) :
-    evalRVal K ρ m (.eLoad (.eVar n)) =
-      match ρ[n]? with
-      | some a =>
-        match m.cells a with
-        | some (.vInt z) => if K.inRange z then some z else none
-        | _ => none
-      | none => none := by rfl
-
-@[simp] theorem evalRVal_eUnOp (K : Arch) (ρ : Stack) (m : Mem) (op : CUnOp) (e : CExpr) :
-    evalRVal K ρ m (.eUnOp op e) =
-      match evalRVal K ρ m e with
-      | some z => evalCUnOp K op z
-      | none => none := by rfl
-
-@[simp] theorem evalRVal_eBinOp (K : Arch) (ρ : Stack) (m : Mem) (op : CBinOp) (e1 e2 : CExpr) :
-    evalRVal K ρ m (.eBinOp op e1 e2) =
-      match evalRVal K ρ m e1, evalRVal K ρ m e2 with
-      | some z1, some z2 => evalCBinOp K op z1 z2
-      | _, _ => none := by rfl
 
 @[simp] theorem evalDo_eAssign_eVar (K : Arch) (ρ : Stack) (m : Mem) (n : ℕ) (rhs : CExpr) :
     evalDo K ρ m (.eAssign (.eVar n) rhs) =
@@ -911,49 +507,465 @@ theorem evalDo_assign_union {K : Arch} {ρ : Stack} {m1 m2 : Mem} {n a : ℕ} {r
     (hc : m1.cells a = some v) (hr : evalRVal K ρ m1 rhs = some z) :
     evalDo K ρ (Mem.union m1 m2) (.eAssign (.eVar n) rhs) =
       some (Mem.union (m1.insert a (.vInt z)) m2) := by
-  have hm2 : m2.cells a = none := by
-    rcases hd a with h1 | h2
-    · rw [hc] at h1; cases h1
-    · exact h2
+  have hm2 : m2.trees a = none := hd.trees_eq_none_of_some (Mem.trees_eq_of_cells_eq_some hc)
   rw [evalDo_eAssign_eVar, hρ, evalRVal_union_left hr]
   dsimp only
   rw [Mem.cells_union_of_left hc]
   simp only [Mem.insert_union_left hm2]
 
+/-- Small-step expression reduction preserves pure rvalue evaluation and never mutates memory
+or the lockset when starting from `∅`. -/
+theorem evalRVal_preserves_eStep {K : Arch} {ρ : Stack} {m1 m2 m' : Mem} {e e' : CExpr}
+    {Ω' : Lockset} {z : ℤ}
+    (hr : evalRVal K ρ m1 e = some z)
+    (hstep : EStep K ρ (e, Mem.union m1 m2, ∅) (e', m', Ω')) :
+    m' = Mem.union m1 m2 ∧ Ω' = ∅ ∧ evalRVal K ρ m1 e' = some z := by
+  induction e generalizing e' z with
+  | eVal v => cases hstep
+  | eLoad e0 _ =>
+    cases e0 with
+    | eVar n =>
+      cases hstep with
+      | loadCongr hsub =>
+        cases hsub with
+        | var ha =>
+          simp only [evalRVal_eLoad_eVar, ha] at hr
+          simpa [evalRVal_eLoad_eVal_vPtr] using hr
+    | eVal v =>
+      cases v with
+      | vPtr a =>
+        cases hstep with
+        | loadCongr hsub => cases hsub
+        | loadVal _ hm _ =>
+          simp only [evalRVal_eLoad_eVal_vPtr] at hr
+          cases hm1 : m1.cells a with
+          | none => simp [hm1] at hr
+          | some u =>
+            cases u with
+            | vInt w =>
+              simp only [hm1] at hr
+              split_ifs at hr with hw
+              cases hr
+              rw [Mem.cells_union_of_left hm1] at hm
+              cases hm
+              exact ⟨rfl, rfl, by simp [hw]⟩
+            | vPtr _ | vIndet => simp [hm1] at hr
+      | _ => simp [evalRVal] at hr
+    | _ => simp [evalRVal] at hr
+  | eUnOp op e0 ih =>
+    simp only [evalRVal_eUnOp] at hr
+    cases he0 : evalRVal K ρ m1 e0 with
+    | none => simp [he0] at hr
+    | some w =>
+      simp only [he0] at hr
+      cases hstep with
+      | unOpCongr hsub =>
+        obtain ⟨hm', hΩ', he0'⟩ := ih he0 hsub
+        exact ⟨hm', hΩ', by simp [he0', hr]⟩
+      | unOpVal hcu =>
+        simp only [evalRVal_eVal_vInt] at he0
+        split_ifs at he0; cases he0
+        rw [hr] at hcu; cases hcu
+        exact ⟨rfl, rfl, by simp [evalCUnOp_inRange hr]⟩
+  | eBinOp op e1 e2 ih1 ih2 =>
+    simp only [evalRVal_eBinOp] at hr
+    cases he1 : evalRVal K ρ m1 e1 with
+    | none => simp [he1] at hr
+    | some w1 =>
+      cases he2 : evalRVal K ρ m1 e2 with
+      | none => simp [he1, he2] at hr
+      | some w2 =>
+        simp only [he1, he2] at hr
+        cases hstep with
+        | binOpCongrL hsub =>
+          obtain ⟨hm', hΩ', he1'⟩ := ih1 he1 hsub
+          exact ⟨hm', hΩ', by simp [he1', he2, hr]⟩
+        | binOpCongrR hsub =>
+          obtain ⟨hm', hΩ', he2'⟩ := ih2 he2 hsub
+          exact ⟨hm', hΩ', by simp [he1, he2', hr]⟩
+        | binOpVal hcb =>
+          simp only [evalRVal_eVal_vInt] at he1 he2
+          split_ifs at he1; split_ifs at he2; cases he1; cases he2
+          rw [hr] at hcb; cases hcb
+          exact ⟨rfl, rfl, by simp [evalCBinOp_inRange hr]⟩
+  | _ => simp [evalRVal] at hr
+
+/-- Any non-value expression that succeeds under `evalRVal` can take an `EStep` progress step. -/
+theorem evalRVal_progress_of_not_val {K : Arch} {ρ : Stack} {m1 m2 : Mem} {e : CExpr} {z : ℤ}
+    (hr : evalRVal K ρ m1 e = some z) (hnval : ∀ v, e ≠ .eVal v) :
+    ∃ e', EStep K ρ (e, Mem.union m1 m2, ∅) (e', Mem.union m1 m2, ∅) := by
+  induction e generalizing z with
+  | eVal v => exact False.elim (hnval v rfl)
+  | eLoad e0 _ =>
+    cases e0 with
+    | eVar n =>
+      simp only [evalRVal_eLoad_eVar] at hr
+      cases ha : ρ[n]? with
+      | none => simp [ha] at hr
+      | some a => exact ⟨.eLoad (.eVal (.vPtr a)), .loadCongr (.var ha)⟩
+    | eVal v =>
+      cases v with
+      | vPtr a =>
+        simp only [evalRVal_eLoad_eVal_vPtr] at hr
+        cases hm1 : m1.cells a with
+        | none => simp [hm1] at hr
+        | some u =>
+          cases u with
+          | vInt w =>
+            simp only [hm1] at hr
+            split_ifs at hr with hw
+            cases hr
+            exact ⟨.eVal (.vInt z),
+              .loadVal (by simp) (Mem.cells_union_of_left hm1) (Val.defined_vInt.mpr hw)⟩
+          | vPtr _ | vIndet => simp [hm1] at hr
+      | _ => simp [evalRVal] at hr
+    | _ => simp [evalRVal] at hr
+  | eUnOp op e0 ih =>
+    simp only [evalRVal_eUnOp] at hr
+    cases he0 : evalRVal K ρ m1 e0 with
+    | none => simp [he0] at hr
+    | some w =>
+      simp only [he0] at hr
+      by_cases hval : ∃ v, e0 = .eVal v
+      · rcases hval with ⟨v, rfl⟩
+        cases v with
+        | vInt w' =>
+          simp only [evalRVal_eVal_vInt] at he0; split_ifs at he0; cases he0
+          exact ⟨.eVal (.vInt z), .unOpVal hr⟩
+        | vPtr _ | vIndet => simp [evalRVal] at he0
+      · obtain ⟨e0', hstep⟩ := ih he0 (fun v h => hval ⟨v, h⟩)
+        exact ⟨.eUnOp op e0', .unOpCongr hstep⟩
+  | eBinOp op e1 e2 ih1 ih2 =>
+    simp only [evalRVal_eBinOp] at hr
+    cases he1 : evalRVal K ρ m1 e1 with
+    | none => simp [he1] at hr
+    | some w1 =>
+      cases he2 : evalRVal K ρ m1 e2 with
+      | none => simp [he1, he2] at hr
+      | some w2 =>
+        simp only [he1, he2] at hr
+        by_cases hval1 : ∃ v1, e1 = .eVal v1
+        · rcases hval1 with ⟨v1, rfl⟩
+          cases v1 with
+          | vInt w1' =>
+            simp only [evalRVal_eVal_vInt] at he1; split_ifs at he1; cases he1
+            by_cases hval2 : ∃ v2, e2 = .eVal v2
+            · rcases hval2 with ⟨v2, rfl⟩
+              cases v2 with
+              | vInt w2' =>
+                simp only [evalRVal_eVal_vInt] at he2; split_ifs at he2; cases he2
+                exact ⟨.eVal (.vInt z), .binOpVal hr⟩
+              | vPtr _ | vIndet => simp [evalRVal] at he2
+            · obtain ⟨e2', hstep⟩ := ih2 he2 (fun v h => hval2 ⟨v, h⟩)
+              exact ⟨.eBinOp op (.eVal (.vInt w1)) e2', .binOpCongrR hstep⟩
+          | vPtr _ | vIndet => simp [evalRVal] at he1
+        · obtain ⟨e1', hstep⟩ := ih1 he1 (fun v h => hval1 ⟨v, h⟩)
+          exact ⟨.eBinOp op e1' e2, .binOpCongrL hstep⟩
+  | _ => simp [evalRVal] at hr
+
+/-! ### Expression Call Contexts (`ExprHole`, `StmtExprSlot`) and `RCStep` -/
+
+/-- One-hole expression evaluation context for dispatching `eCall0` / `eCall1` inside
+statements (`RCStep`). -/
+inductive ExprHole : Type where
+  | top : ExprHole
+  | load : ExprHole → ExprHole
+  | assignL : ExprHole → CExpr → ExprHole
+  | assignR : CExpr → ExprHole → ExprHole
+  | unOp : CUnOp → ExprHole → ExprHole
+  | binOpL : CBinOp → ExprHole → CExpr → ExprHole
+  | binOpR : CBinOp → CExpr → ExprHole → ExprHole
+  | call1 : String → ExprHole → ExprHole
+  | if0 : ExprHole → CExpr → CExpr → ExprHole
+  | comma1 : ExprHole → CExpr → ExprHole
+  | cast : CType → ExprHole → ExprHole
+  deriving DecidableEq, Repr
+
+/-- Plug expression `e` into expression context `hole`. -/
+def ExprHole.fill : ExprHole → CExpr → CExpr
+  | .top, e => e
+  | .load h, e => .eLoad (h.fill e)
+  | .assignL h e2, e => .eAssign (h.fill e) e2
+  | .assignR e1 h, e => .eAssign e1 (h.fill e)
+  | .unOp op h, e => .eUnOp op (h.fill e)
+  | .binOpL op h e2, e => .eBinOp op (h.fill e) e2
+  | .binOpR op e1 h, e => .eBinOp op e1 (h.fill e)
+  | .call1 f h, e => .eCall1 f (h.fill e)
+  | .if0 h e1 e2, e => .eIf (h.fill e) e1 e2
+  | .comma1 h e2, e => .eComma (h.fill e) e2
+  | .cast τ h, e => .eCast τ (h.fill e)
+
+/-- Statement-level expression position enclosing an `ExprHole`. -/
+inductive StmtExprSlot : Type where
+  | sDo : ExprHole → StmtExprSlot
+  | sReturn : ExprHole → StmtExprSlot
+  | sIf : ExprHole → CStmt → CStmt → StmtExprSlot
+  | sSwitch : ExprHole → CStmt → StmtExprSlot
+  deriving DecidableEq, Repr
+
+/-- Plug expression `e` into statement expression slot `slot`. -/
+def StmtExprSlot.fill : StmtExprSlot → CExpr → CStmt
+  | .sDo h, e => .sDo (h.fill e)
+  | .sReturn h, e => .sReturn (some (h.fill e))
+  | .sIf h s1 s2, e => .sIf (h.fill e) s1 s2
+  | .sSwitch h s, e => .sSwitch (h.fill e) s
+
+theorem StmtExprSlot.fill_ne_sSkip (slot : StmtExprSlot) (e : CExpr) :
+    slot.fill e ≠ .sSkip := by
+  cases slot <;> simp [StmtExprSlot.fill]
+
+theorem StmtExprSlot.fill_ne_sThrow (slot : StmtExprSlot) (e : CExpr) (d : ℕ) :
+    slot.fill e ≠ .sThrow d := by
+  cases slot <;> simp [StmtExprSlot.fill]
+
+theorem StmtExprSlot.fill_ne_sComp (slot : StmtExprSlot) (e : CExpr) (s1 s2 : CStmt) :
+    slot.fill e ≠ .sComp s1 s2 := by
+  cases slot <;> simp [StmtExprSlot.fill]
+
+theorem StmtExprSlot.fill_ne_sCatch (slot : StmtExprSlot) (e : CExpr) (s : CStmt) :
+    slot.fill e ≠ .sCatch s := by
+  cases slot <;> simp [StmtExprSlot.fill]
+
+theorem StmtExprSlot.fill_ne_sLocal (slot : StmtExprSlot) (e : CExpr) (τ : CType) (s : CStmt) :
+    slot.fill e ≠ .sLocal τ s := by
+  cases slot <;> simp [StmtExprSlot.fill]
+
+theorem StmtExprSlot.fill_ne_sLoop (slot : StmtExprSlot) (e : CExpr) (s : CStmt) :
+    slot.fill e ≠ .sLoop s := by
+  cases slot <;> simp [StmtExprSlot.fill]
+
+theorem ExprHole.fill_call0_ne_eVar (h : ExprHole) (f : String) (n : ℕ) :
+    h.fill (.eCall0 f) ≠ .eVar n := by
+  cases h <;> simp [ExprHole.fill]
+
+theorem ExprHole.fill_call0_ne_eVal (h : ExprHole) (f : String) (v : Val) :
+    h.fill (.eCall0 f) ≠ .eVal v := by
+  cases h <;> simp [ExprHole.fill]
+
+theorem ExprHole.fill_call1_ne_eVar (h : ExprHole) (f : String) (arg : CExpr) (n : ℕ) :
+    h.fill (.eCall1 f arg) ≠ .eVar n := by
+  cases h <;> simp [ExprHole.fill]
+
+theorem ExprHole.fill_call1_ne_eVal (h : ExprHole) (f : String) (arg : CExpr) (v : Val) :
+    h.fill (.eCall1 f arg) ≠ .eVal v := by
+  cases h <;> simp [ExprHole.fill]
+
+theorem StmtExprSlot.fill_call0_ne_sDo_eVal (slot : StmtExprSlot) (f : String) (v : Val) :
+    slot.fill (.eCall0 f) ≠ .sDo (.eVal v) := by
+  cases slot with
+  | sDo h =>
+    simp only [StmtExprSlot.fill, ne_eq, CStmt.sDo.injEq]
+    exact ExprHole.fill_call0_ne_eVal h f v
+  | _ => simp [StmtExprSlot.fill]
+
+theorem StmtExprSlot.fill_call1_ne_sDo_eVal (slot : StmtExprSlot) (f : String) (arg : CExpr)
+    (v : Val) : slot.fill (.eCall1 f arg) ≠ .sDo (.eVal v) := by
+  cases slot with
+  | sDo h =>
+    simp only [StmtExprSlot.fill, ne_eq, CStmt.sDo.injEq]
+    exact ExprHole.fill_call1_ne_eVal h f arg v
+  | _ => simp [StmtExprSlot.fill]
+
+theorem evalRVal_hole_eCall0_eq_none (K : Arch) (ρ : Stack) (m : Mem) (h : ExprHole)
+    (f : String) : evalRVal K ρ m (h.fill (.eCall0 f)) = none := by
+  cases K; cases m
+  induction h with
+  | top => rfl
+  | load h' =>
+    simp only [ExprHole.fill]
+    cases h0 : h'.fill (.eCall0 f) with
+    | eVar n => exact False.elim (ExprHole.fill_call0_ne_eVar h' f n h0)
+    | eVal v => exact False.elim (ExprHole.fill_call0_ne_eVal h' f v h0)
+    | _ => rfl
+  | assignL | assignR | call1 | if0 | comma1 | cast => simp [ExprHole.fill, evalRVal]
+  | unOp op h' ih => simp [ExprHole.fill, ih]
+  | binOpL op h' e2 ih => simp [ExprHole.fill, ih]
+  | binOpR op e1 h' ih => simp [ExprHole.fill, ih]
+
+theorem evalRVal_hole_eCall1_eq_none (K : Arch) (ρ : Stack) (m : Mem) (h : ExprHole)
+    (f : String) (arg : CExpr) : evalRVal K ρ m (h.fill (.eCall1 f arg)) = none := by
+  cases K; cases m
+  induction h with
+  | top => rfl
+  | load h' =>
+    simp only [ExprHole.fill]
+    cases h0 : h'.fill (.eCall1 f arg) with
+    | eVar n => exact False.elim (ExprHole.fill_call1_ne_eVar h' f arg n h0)
+    | eVal v => exact False.elim (ExprHole.fill_call1_ne_eVal h' f arg v h0)
+    | _ => rfl
+  | assignL | assignR | call1 | if0 | comma1 | cast => simp [ExprHole.fill, evalRVal]
+  | unOp op h' ih => simp [ExprHole.fill, ih]
+  | binOpL op h' e2 ih => simp [ExprHole.fill, ih]
+  | binOpR op e1 h' ih => simp [ExprHole.fill, ih]
+
+theorem evalRVal_assign_ptr_ne_slot_call0 {K : Arch} {ρ : Stack} {m : Mem} {a : ℕ}
+    {rhs : CExpr} {z : ℤ} {slot : StmtExprSlot} {f : String}
+    (hr : evalRVal K ρ m rhs = some z)
+    (heq : slot.fill (.eCall0 f) = .sDo (.eAssign (.eVal (.vPtr a)) rhs)) : False := by
+  cases slot with
+  | sDo h =>
+    simp only [StmtExprSlot.fill, CStmt.sDo.injEq] at heq
+    cases h with
+    | assignL h' _ =>
+      simp only [ExprHole.fill, CExpr.eAssign.injEq] at heq
+      exact ExprHole.fill_call0_ne_eVal h' f (.vPtr a) heq.1
+    | assignR _ h' =>
+      simp only [ExprHole.fill, CExpr.eAssign.injEq] at heq
+      rw [← heq.2, evalRVal_hole_eCall0_eq_none] at hr
+      cases hr
+    | _ => simp [ExprHole.fill] at heq
+  | _ => simp [StmtExprSlot.fill] at heq
+
+theorem evalRVal_assign_ptr_ne_slot_call1 {K : Arch} {ρ : Stack} {m : Mem} {a : ℕ}
+    {rhs : CExpr} {z : ℤ} {slot : StmtExprSlot} {f : String} {arg : CExpr}
+    (hr : evalRVal K ρ m rhs = some z)
+    (heq : slot.fill (.eCall1 f arg) = .sDo (.eAssign (.eVal (.vPtr a)) rhs)) : False := by
+  cases slot with
+  | sDo h =>
+    simp only [StmtExprSlot.fill, CStmt.sDo.injEq] at heq
+    cases h with
+    | assignL h' _ =>
+      simp only [ExprHole.fill, CExpr.eAssign.injEq] at heq
+      exact ExprHole.fill_call1_ne_eVal h' f arg (.vPtr a) heq.1
+    | assignR _ h' =>
+      simp only [ExprHole.fill, CExpr.eAssign.injEq] at heq
+      rw [← heq.2, evalRVal_hole_eCall1_eq_none] at hr
+      cases hr
+    | _ => simp [ExprHole.fill] at heq
+  | _ => simp [StmtExprSlot.fill] at heq
+
+theorem evalRVal_assign_var_ne_slot_call0 {K : Arch} {ρ : Stack} {m : Mem} {idx : ℕ}
+    {rhs : CExpr} {z : ℤ} {slot : StmtExprSlot} {f : String}
+    (hr : evalRVal K ρ m rhs = some z)
+    (heq : slot.fill (.eCall0 f) = .sDo (.eAssign (.eVar idx) rhs)) : False := by
+  cases slot with
+  | sDo h =>
+    simp only [StmtExprSlot.fill, CStmt.sDo.injEq] at heq
+    cases h with
+    | assignL h' _ =>
+      simp only [ExprHole.fill, CExpr.eAssign.injEq] at heq
+      exact ExprHole.fill_call0_ne_eVar h' f idx heq.1
+    | assignR _ h' =>
+      simp only [ExprHole.fill, CExpr.eAssign.injEq] at heq
+      rw [← heq.2, evalRVal_hole_eCall0_eq_none] at hr
+      cases hr
+    | _ => simp [ExprHole.fill] at heq
+  | _ => simp [StmtExprSlot.fill] at heq
+
+theorem evalRVal_assign_var_ne_slot_call1 {K : Arch} {ρ : Stack} {m : Mem} {idx : ℕ}
+    {rhs : CExpr} {z : ℤ} {slot : StmtExprSlot} {f : String} {arg : CExpr}
+    (hr : evalRVal K ρ m rhs = some z)
+    (heq : slot.fill (.eCall1 f arg) = .sDo (.eAssign (.eVar idx) rhs)) : False := by
+  cases slot with
+  | sDo h =>
+    simp only [StmtExprSlot.fill, CStmt.sDo.injEq] at heq
+    cases h with
+    | assignL h' _ =>
+      simp only [ExprHole.fill, CExpr.eAssign.injEq] at heq
+      exact ExprHole.fill_call1_ne_eVar h' f arg idx heq.1
+    | assignR _ h' =>
+      simp only [ExprHole.fill, CExpr.eAssign.injEq] at heq
+      rw [← heq.2, evalRVal_hole_eCall1_eq_none] at hr
+      cases hr
+    | _ => simp [ExprHole.fill] at heq
+  | _ => simp [StmtExprSlot.fill] at heq
+
+theorem evalRVal_ret_ne_slot_call0 {K : Arch} {ρ : Stack} {m : Mem} {e : CExpr} {z : ℤ}
+    {slot : StmtExprSlot} {f : String}
+    (hr : evalRVal K ρ m e = some z)
+    (heq : slot.fill (.eCall0 f) = .sReturn (some e)) : False := by
+  cases slot with
+  | sReturn h =>
+    simp only [StmtExprSlot.fill, CStmt.sReturn.injEq, Option.some.injEq] at heq
+    rw [← heq, evalRVal_hole_eCall0_eq_none] at hr
+    cases hr
+  | _ => simp [StmtExprSlot.fill] at heq
+
+theorem evalRVal_ret_ne_slot_call1 {K : Arch} {ρ : Stack} {m : Mem} {e : CExpr} {z : ℤ}
+    {slot : StmtExprSlot} {f : String} {arg : CExpr}
+    (hr : evalRVal K ρ m e = some z)
+    (heq : slot.fill (.eCall1 f arg) = .sReturn (some e)) : False := by
+  cases slot with
+  | sReturn h =>
+    simp only [StmtExprSlot.fill, CStmt.sReturn.injEq, Option.some.injEq] at heq
+    rw [← heq, evalRVal_hole_eCall1_eq_none] at hr
+    cases hr
+  | _ => simp [StmtExprSlot.fill] at heq
+
+theorem evalRVal_if_ne_slot_call0 {K : Arch} {ρ : Stack} {m : Mem} {e : CExpr} {s1 s2 : CStmt}
+    {z : ℤ} {slot : StmtExprSlot} {f : String}
+    (hr : evalRVal K ρ m e = some z)
+    (heq : slot.fill (.eCall0 f) = .sIf e s1 s2) : False := by
+  cases slot with
+  | sIf h _ _ =>
+    simp only [StmtExprSlot.fill, CStmt.sIf.injEq] at heq
+    rw [← heq.1, evalRVal_hole_eCall0_eq_none] at hr
+    cases hr
+  | _ => simp [StmtExprSlot.fill] at heq
+
+theorem evalRVal_if_ne_slot_call1 {K : Arch} {ρ : Stack} {m : Mem} {e : CExpr} {s1 s2 : CStmt}
+    {z : ℤ} {slot : StmtExprSlot} {f : String} {arg : CExpr}
+    (hr : evalRVal K ρ m e = some z)
+    (heq : slot.fill (.eCall1 f arg) = .sIf e s1 s2) : False := by
+  cases slot with
+  | sIf h _ _ =>
+    simp only [StmtExprSlot.fill, CStmt.sIf.injEq] at heq
+    rw [← heq.1, evalRVal_hole_eCall1_eq_none] at hr
+    cases hr
+  | _ => simp [StmtExprSlot.fill] at heq
+
 /-- Single context frame in a Core C statement execution context. -/
 inductive StmtCtxFrame : Type where
-  | kComp : CStmt → StmtCtxFrame
+  | kCompL : CStmt → CStmt → StmtCtxFrame
+  | kCompR : CStmt → CStmt → StmtCtxFrame
+  | kIfL : CExpr → CStmt → CStmt → StmtCtxFrame
+  | kIfR : CExpr → CStmt → CStmt → StmtCtxFrame
+  | kSwitch : CStmt → StmtCtxFrame
   | kLoop : CStmt → StmtCtxFrame
   | kCatch : StmtCtxFrame
-  | kLabel : String → StmtCtxFrame
+  | kLabel : String → CStmt → StmtCtxFrame
   | kLocal : ℕ → CType → StmtCtxFrame
+  | kCall : StmtExprSlot → List ℕ → StmtCtxFrame
   deriving DecidableEq, Repr
+
+/-- Legacy sequential composition frame `.kComp s`, realized as `.kCompL .sSkip s`. -/
+def StmtCtxFrame.kComp (s : CStmt) : StmtCtxFrame := .kCompL .sSkip s
 
 /-- Local statement execution context (innermost frame at the head). -/
 abbrev StmtCtx : Type := List StmtCtxFrame
 
 /-- Effective de Bruijn stack inside execution context `k` extending outer stack `ρ`. -/
-def effStack : StmtCtx → Stack → Stack
+@[simp] def effStack : StmtCtx → Stack → Stack
   | [], ρ => ρ
   | .kLocal a _ :: k, ρ => a :: effStack k ρ
+  | .kCall _ params :: _, _ => params
   | _ :: k, ρ => effStack k ρ
 
 @[simp] theorem effStack_nil (ρ : Stack) : effStack [] ρ = ρ := by rfl
 
 @[simp] theorem effStack_kLocal (a : ℕ) (τ : CType) (k : StmtCtx) (ρ : Stack) :
     effStack (.kLocal a τ :: k) ρ = a :: effStack k ρ := by rfl
-
+@[simp] theorem effStack_kCall (slot : StmtExprSlot) (params : List ℕ)
+    (k : StmtCtx) (ρ : Stack) :
+    effStack (.kCall slot params :: k) ρ = params := by rfl
 @[simp] theorem effStack_kComp (s : CStmt) (k : StmtCtx) (ρ : Stack) :
     effStack (.kComp s :: k) ρ = effStack k ρ := by rfl
-
+@[simp] theorem effStack_kCompL (s1 s2 : CStmt) (k : StmtCtx) (ρ : Stack) :
+    effStack (.kCompL s1 s2 :: k) ρ = effStack k ρ := by rfl
+@[simp] theorem effStack_kCompR (s1 s2 : CStmt) (k : StmtCtx) (ρ : Stack) :
+    effStack (.kCompR s1 s2 :: k) ρ = effStack k ρ := by rfl
+@[simp] theorem effStack_kIfL (e : CExpr) (s1 s2 : CStmt) (k : StmtCtx) (ρ : Stack) :
+    effStack (.kIfL e s1 s2 :: k) ρ = effStack k ρ := by rfl
+@[simp] theorem effStack_kIfR (e : CExpr) (s1 s2 : CStmt) (k : StmtCtx) (ρ : Stack) :
+    effStack (.kIfR e s1 s2 :: k) ρ = effStack k ρ := by rfl
+@[simp] theorem effStack_kSwitch (s : CStmt) (k : StmtCtx) (ρ : Stack) :
+    effStack (.kSwitch s :: k) ρ = effStack k ρ := by rfl
 @[simp] theorem effStack_kLoop (s : CStmt) (k : StmtCtx) (ρ : Stack) :
     effStack (.kLoop s :: k) ρ = effStack k ρ := by rfl
-
 @[simp] theorem effStack_kCatch (k : StmtCtx) (ρ : Stack) :
     effStack (.kCatch :: k) ρ = effStack k ρ := by rfl
-
-@[simp] theorem effStack_kLabel (l : String) (k : StmtCtx) (ρ : Stack) :
-    effStack (.kLabel l :: k) ρ = effStack k ρ := by rfl
+@[simp] theorem effStack_kLabel (l : String) (s : CStmt) (k : StmtCtx) (ρ : Stack) :
+    effStack (.kLabel l s :: k) ρ = effStack k ρ := by rfl
 
 /-- Focus / direction of a CH2O Core C small-step machine state (Krebbers Ch. 6). -/
 inductive Focus : Type where
@@ -962,10 +974,13 @@ inductive Focus : Type where
   | ret : Val → Focus
   | throw : ℕ → Focus
   | goto : String → Focus
+  | findLabel : String → CStmt → Focus
   | switch : Option ℤ → Focus
+  | findCase : Option ℤ → CStmt → Focus
   deriving DecidableEq, Repr
 
-/-- Execution state of CH2O Core C small-step semantics: statement context, focus, and heap. -/
+/-- Execution state of CH2O Core C small-step semantics: statement context, focus, heap,
+and active sequence-point lockset. -/
 @[ext]
 structure CState : Type where
   /-- Local execution context surrounding the focus. -/
@@ -974,111 +989,295 @@ structure CState : Type where
   focus : Focus
   /-- Heap memory. -/
   mem : Mem
+  /-- Sequence-point lockset of heap addresses written since the last sequence point. -/
+  lockset : Lockset
 
 /-- Initial state entering statement `s` with memory `m`. -/
-def CState.init (s : CStmt) (m : Mem) : CState := ⟨[], .down s, m⟩
+def CState.init (s : CStmt) (m : Mem) : CState := ⟨[], .down s, m, ∅⟩
 
 @[simp] theorem CState.init_eq (s : CStmt) (m : Mem) :
-    CState.init s m = ⟨[], .down s, m⟩ := by rfl
+    CState.init s m = ⟨[], .down s, m, ∅⟩ := by rfl
 
 /-- Terminal return state with integer value `z` and memory `m`. -/
-def CState.retVal (z : ℤ) (m : Mem) : CState := ⟨[], .ret (.vInt z), m⟩
+def CState.retVal (z : ℤ) (m : Mem) : CState := ⟨[], .ret (.vInt z), m, ∅⟩
 
 @[simp] theorem CState.retVal_eq (z : ℤ) (m : Mem) :
-    CState.retVal z m = ⟨[], .ret (.vInt z), m⟩ := by rfl
+    CState.retVal z m = ⟨[], .ret (.vInt z), m, ∅⟩ := by rfl
 
 /-- CH2O `ρ`-extended small-step operational semantics `Γ \ δ \ ρ ⊢_s S1 ⇒ S2`
 (Krebbers Def 8.6.3; `main.tex:763-769`).
-All local variables declared via `sLocal` are heap-allocated at fresh addresses with
-initial indeterminate value `Val.vIndet` and deallocated on scope exit. -/
+Expressions reduce step-by-step via `EStep` with sequence-point lockset tracking (`lockset`),
+function calls (`eCall0`, `eCall1`) inspect `Γ` and `δ` via `kCall`, local variables declared
+via `sLocal` are heap-allocated at fresh addresses with initial indeterminate value `Val.vIndet`
+and deallocated on scope exit, `sIf` tracks `kIfL`/`kIfR` frames for cross-branch `goto`,
+`sSwitch`/`sCase` dispatch via `findCase`, and `goto` checks label membership (`hasLabel`)
+before propagating out of enclosing scopes. -/
 inductive RCStep (K : Arch) (Γ : TypeEnv) (δ : FunEnv) (ρ : Stack) :
     CState → CState → Prop where
-  | skip {k : StmtCtx} {m : Mem} :
-      RCStep K Γ δ ρ ⟨k, .down .sSkip, m⟩ ⟨k, .up, m⟩
-  | doStep {k : StmtCtx} {e : CExpr} {m m' : Mem} :
-      evalDo K (effStack k ρ) m e = some m' →
-      RCStep K Γ δ ρ ⟨k, .down (.sDo e), m⟩ ⟨k, .up, m'⟩
-  | gotoDown {k : StmtCtx} {l : String} {m : Mem} :
-      RCStep K Γ δ ρ ⟨k, .down (.sGoto l), m⟩ ⟨k, .goto l, m⟩
-  | throwDown {k : StmtCtx} {d : ℕ} {m : Mem} :
-      RCStep K Γ δ ρ ⟨k, .down (.sThrow d), m⟩ ⟨k, .throw d, m⟩
-  | retDown {k : StmtCtx} {e : CExpr} {z : ℤ} {m : Mem} :
-      evalRVal K (effStack k ρ) m e = some z →
-      RCStep K Γ δ ρ ⟨k, .down (.sReturn (some e)), m⟩ ⟨k, .ret (.vInt z), m⟩
-  | compDown {k : StmtCtx} {s1 s2 : CStmt} {m : Mem} :
-      RCStep K Γ δ ρ ⟨k, .down (.sComp s1 s2), m⟩ ⟨.kComp s2 :: k, .down s1, m⟩
-  | compUp {k : StmtCtx} {s2 : CStmt} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kComp s2 :: k, .up, m⟩ ⟨k, .down s2, m⟩
-  | compRet {k : StmtCtx} {s2 : CStmt} {v : Val} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kComp s2 :: k, .ret v, m⟩ ⟨k, .ret v, m⟩
-  | compThrow {k : StmtCtx} {s2 : CStmt} {d : ℕ} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kComp s2 :: k, .throw d, m⟩ ⟨k, .throw d, m⟩
-  | compGoto {k : StmtCtx} {s2 : CStmt} {l : String} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kComp s2 :: k, .goto l, m⟩ ⟨k, .goto l, m⟩
-  | compSwitch {k : StmtCtx} {s2 : CStmt} {c : Option ℤ} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kComp s2 :: k, .switch c, m⟩ ⟨k, .switch c, m⟩
-  | loopDown {k : StmtCtx} {s : CStmt} {m : Mem} :
-      RCStep K Γ δ ρ ⟨k, .down (.sLoop s), m⟩ ⟨.kLoop s :: k, .down s, m⟩
-  | loopUp {k : StmtCtx} {s : CStmt} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kLoop s :: k, .up, m⟩ ⟨k, .down (.sLoop s), m⟩
-  | loopRet {k : StmtCtx} {s : CStmt} {v : Val} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kLoop s :: k, .ret v, m⟩ ⟨k, .ret v, m⟩
-  | loopThrow {k : StmtCtx} {s : CStmt} {d : ℕ} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kLoop s :: k, .throw d, m⟩ ⟨k, .throw d, m⟩
-  | loopGoto {k : StmtCtx} {s : CStmt} {l : String} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kLoop s :: k, .goto l, m⟩ ⟨k, .goto l, m⟩
-  | loopSwitch {k : StmtCtx} {s : CStmt} {c : Option ℤ} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kLoop s :: k, .switch c, m⟩ ⟨k, .switch c, m⟩
-  | ifTrue {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {z : ℤ} {m : Mem} :
-      evalRVal K (effStack k ρ) m e = some z → z ≠ 0 →
-      RCStep K Γ δ ρ ⟨k, .down (.sIf e s1 s2), m⟩ ⟨k, .down s1, m⟩
-  | ifFalse {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {m : Mem} :
-      evalRVal K (effStack k ρ) m e = some 0 →
-      RCStep K Γ δ ρ ⟨k, .down (.sIf e s1 s2), m⟩ ⟨k, .down s2, m⟩
-  | catchDown {k : StmtCtx} {s : CStmt} {m : Mem} :
-      RCStep K Γ δ ρ ⟨k, .down (.sCatch s), m⟩ ⟨.kCatch :: k, .down s, m⟩
-  | catchUp {k : StmtCtx} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kCatch :: k, .up, m⟩ ⟨k, .up, m⟩
-  | catchThrowZero {k : StmtCtx} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kCatch :: k, .throw 0, m⟩ ⟨k, .up, m⟩
-  | catchThrowSucc {k : StmtCtx} {d : ℕ} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kCatch :: k, .throw (d + 1), m⟩ ⟨k, .throw d, m⟩
-  | catchRet {k : StmtCtx} {v : Val} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kCatch :: k, .ret v, m⟩ ⟨k, .ret v, m⟩
-  | catchGoto {k : StmtCtx} {l : String} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kCatch :: k, .goto l, m⟩ ⟨k, .goto l, m⟩
-  | catchSwitch {k : StmtCtx} {c : Option ℤ} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kCatch :: k, .switch c, m⟩ ⟨k, .switch c, m⟩
-  | labelDown {k : StmtCtx} {l : String} {s : CStmt} {m : Mem} :
-      RCStep K Γ δ ρ ⟨k, .down (.sLabel l s), m⟩ ⟨.kLabel l :: k, .down s, m⟩
-  | labelUp {k : StmtCtx} {l : String} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kLabel l :: k, .up, m⟩ ⟨k, .up, m⟩
-  | labelRet {k : StmtCtx} {l : String} {v : Val} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kLabel l :: k, .ret v, m⟩ ⟨k, .ret v, m⟩
-  | labelThrow {k : StmtCtx} {l : String} {d : ℕ} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kLabel l :: k, .throw d, m⟩ ⟨k, .throw d, m⟩
-  | labelGoto {k : StmtCtx} {l l' : String} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kLabel l :: k, .goto l', m⟩ ⟨k, .goto l', m⟩
-  | labelSwitch {k : StmtCtx} {l : String} {c : Option ℤ} {m : Mem} :
-      RCStep K Γ δ ρ ⟨.kLabel l :: k, .switch c, m⟩ ⟨k, .switch c, m⟩
-  | localDown {k : StmtCtx} {τ : CType} {s : CStmt} {m : Mem} {a : ℕ} :
-      m.cells a = none →
-      RCStep K Γ δ ρ ⟨k, .down (.sLocal τ s), m⟩ ⟨.kLocal a τ :: k, .down s, m.insert a .vIndet⟩
-  | localUp {k : StmtCtx} {a : ℕ} {τ : CType} {m : Mem} :
-      m.cells a ≠ none →
-      RCStep K Γ δ ρ ⟨.kLocal a τ :: k, .up, m⟩ ⟨k, .up, m.free a⟩
-  | localRet {k : StmtCtx} {a : ℕ} {τ : CType} {v : Val} {m : Mem} :
-      m.cells a ≠ none →
-      RCStep K Γ δ ρ ⟨.kLocal a τ :: k, .ret v, m⟩ ⟨k, .ret v, m.free a⟩
-  | localThrow {k : StmtCtx} {a : ℕ} {τ : CType} {d : ℕ} {m : Mem} :
-      m.cells a ≠ none →
-      RCStep K Γ δ ρ ⟨.kLocal a τ :: k, .throw d, m⟩ ⟨k, .throw d, m.free a⟩
-  | localGoto {k : StmtCtx} {a : ℕ} {τ : CType} {l : String} {m : Mem} :
-      m.cells a ≠ none →
-      RCStep K Γ δ ρ ⟨.kLocal a τ :: k, .goto l, m⟩ ⟨k, .goto l, m.free a⟩
-  | localSwitch {k : StmtCtx} {a : ℕ} {τ : CType} {c : Option ℤ} {m : Mem} :
-      m.cells a ≠ none →
-      RCStep K Γ δ ρ ⟨.kLocal a τ :: k, .switch c, m⟩ ⟨k, .switch c, m.free a⟩
+  | skip {k : StmtCtx} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .down .sSkip, m, Ω⟩ ⟨k, .up, m, ∅⟩
+  | doExpr {k : StmtCtx} {e e' : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K (effStack k ρ) (e, m, Ω) (e', m', Ω') →
+      RCStep K Γ δ ρ ⟨k, .down (.sDo e), m, Ω⟩ ⟨k, .down (.sDo e'), m', Ω'⟩
+  | doVal {k : StmtCtx} {v : Val} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .down (.sDo (.eVal v)), m, Ω⟩ ⟨k, .up, m, ∅⟩
+  | gotoDown {k : StmtCtx} {l : String} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .down (.sGoto l), m, Ω⟩ ⟨k, .goto l, m, ∅⟩
+  | throwDown {k : StmtCtx} {d : ℕ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .down (.sThrow d), m, Ω⟩ ⟨k, .throw d, m, ∅⟩
+  | retExpr {k : StmtCtx} {e e' : CExpr} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K (effStack k ρ) (e, m, Ω) (e', m', Ω') →
+      RCStep K Γ δ ρ ⟨k, .down (.sReturn (some e)), m, Ω⟩ ⟨k, .down (.sReturn (some e')), m', Ω'⟩
+  | retVal {k : StmtCtx} {z : ℤ} {m : Mem} {Ω : Lockset} : K.inRange z →
+      RCStep K Γ δ ρ ⟨k, .down (.sReturn (some (.eVal (.vInt z)))), m, Ω⟩ ⟨k, .ret (.vInt z), m, ∅⟩
+  | caseDown {k : StmtCtx} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .down (.sCase c), m, Ω⟩ ⟨k, .up, m, ∅⟩
+  | call0 {k : StmtCtx} {s : CStmt} {slot : StmtExprSlot} {f : String} {sig : FunSig}
+      {body : CStmt} {m : Mem} {Ω : Lockset} :
+      s = slot.fill (.eCall0 f) →
+      Γ.funs f = some sig → sig.params = [] → δ f = some body →
+      RCStep K Γ δ ρ ⟨k, .down s, m, Ω⟩
+        ⟨.kCall slot [] :: k, .down body, m, ∅⟩
+  | call1 {k : StmtCtx} {s : CStmt} {slot : StmtExprSlot} {f : String} {sig : FunSig} {τ : CType}
+      {body : CStmt} {v : Val} {m : Mem} {a : ℕ} {Ω : Lockset} :
+      s = slot.fill (.eCall1 f (.eVal v)) →
+      Γ.funs f = some sig → sig.params = [τ] → δ f = some body → v.Defined K →
+      m.trees a = none →
+      RCStep K Γ δ ρ ⟨k, .down s, m, Ω⟩
+        ⟨.kCall slot [a] :: k, .down body, m.insert a v, ∅⟩
+  | callRet {k : StmtCtx} {slot : StmtExprSlot} {params : List ℕ} {v : Val}
+      {m : Mem} {Ω : Lockset} :
+      (∀ a ∈ params, m.trees a ≠ none) →
+      RCStep K Γ δ ρ ⟨.kCall slot params :: k, .ret v, m, Ω⟩
+        ⟨k, .down (slot.fill (.eVal v)), m.freeList params, ∅⟩
+  | compDown {k : StmtCtx} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .down (.sComp s1 s2), m, Ω⟩ ⟨.kCompL s1 s2 :: k, .down s1, m, Ω⟩
+  | compLUp {k : StmtCtx} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCompL s1 s2 :: k, .up, m, Ω⟩ ⟨.kCompR s1 s2 :: k, .down s2, m, Ω⟩
+  | compLRet {k : StmtCtx} {s1 s2 : CStmt} {v : Val} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCompL s1 s2 :: k, .ret v, m, Ω⟩ ⟨k, .ret v, m, Ω⟩
+  | compLThrow {k : StmtCtx} {s1 s2 : CStmt} {d : ℕ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCompL s1 s2 :: k, .throw d, m, Ω⟩ ⟨k, .throw d, m, Ω⟩
+  | compLGotoOut {k : StmtCtx} {s1 s2 : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s2.hasLabel l = false → RCStep K Γ δ ρ ⟨.kCompL s1 s2 :: k, .goto l, m, Ω⟩ ⟨k, .goto l, m, Ω⟩
+  | compLGotoIn {k : StmtCtx} {s1 s2 : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s2.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨.kCompL s1 s2 :: k, .goto l, m, Ω⟩ ⟨.kCompR s1 s2 :: k, .findLabel l s2, m, Ω⟩
+  | compLSwitch {k : StmtCtx} {s1 s2 : CStmt} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCompL s1 s2 :: k, .switch c, m, Ω⟩ ⟨k, .switch c, m, Ω⟩
+  | compRUp {k : StmtCtx} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCompR s1 s2 :: k, .up, m, Ω⟩ ⟨k, .up, m, Ω⟩
+  | compRRet {k : StmtCtx} {s1 s2 : CStmt} {v : Val} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCompR s1 s2 :: k, .ret v, m, Ω⟩ ⟨k, .ret v, m, Ω⟩
+  | compRThrow {k : StmtCtx} {s1 s2 : CStmt} {d : ℕ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCompR s1 s2 :: k, .throw d, m, Ω⟩ ⟨k, .throw d, m, Ω⟩
+  | compRGotoOut {k : StmtCtx} {s1 s2 : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s1.hasLabel l = false → RCStep K Γ δ ρ ⟨.kCompR s1 s2 :: k, .goto l, m, Ω⟩ ⟨k, .goto l, m, Ω⟩
+  | compRGotoIn {k : StmtCtx} {s1 s2 : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s1.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨.kCompR s1 s2 :: k, .goto l, m, Ω⟩ ⟨.kCompL s1 s2 :: k, .findLabel l s1, m, Ω⟩
+  | compRSwitch {k : StmtCtx} {s1 s2 : CStmt} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCompR s1 s2 :: k, .switch c, m, Ω⟩ ⟨k, .switch c, m, Ω⟩
+  | loopDown {k : StmtCtx} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .down (.sLoop s), m, Ω⟩ ⟨.kLoop s :: k, .down s, m, Ω⟩
+  | loopUp {k : StmtCtx} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kLoop s :: k, .up, m, Ω⟩ ⟨k, .down (.sLoop s), m, Ω⟩
+  | loopRet {k : StmtCtx} {s : CStmt} {v : Val} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kLoop s :: k, .ret v, m, Ω⟩ ⟨k, .ret v, m, Ω⟩
+  | loopThrow {k : StmtCtx} {s : CStmt} {d : ℕ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kLoop s :: k, .throw d, m, Ω⟩ ⟨k, .throw d, m, Ω⟩
+  | loopGotoOut {k : StmtCtx} {s : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s.hasLabel l = false → RCStep K Γ δ ρ ⟨.kLoop s :: k, .goto l, m, Ω⟩ ⟨k, .goto l, m, Ω⟩
+  | loopGotoIn {k : StmtCtx} {s : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨.kLoop s :: k, .goto l, m, Ω⟩ ⟨.kLoop s :: k, .findLabel l s, m, Ω⟩
+  | loopSwitch {k : StmtCtx} {s : CStmt} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kLoop s :: k, .switch c, m, Ω⟩ ⟨k, .switch c, m, Ω⟩
+  | ifExpr {k : StmtCtx} {e e' : CExpr} {s1 s2 : CStmt} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K (effStack k ρ) (e, m, Ω) (e', m', Ω') →
+      RCStep K Γ δ ρ ⟨k, .down (.sIf e s1 s2), m, Ω⟩ ⟨k, .down (.sIf e' s1 s2), m', Ω'⟩
+  | ifTrue {k : StmtCtx} {z : ℤ} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} : K.inRange z → z ≠ 0 →
+      RCStep K Γ δ ρ ⟨k, .down (.sIf (.eVal (.vInt z)) s1 s2), m, Ω⟩
+        ⟨.kIfL (.eVal (.vInt z)) s1 s2 :: k, .down s1, m, ∅⟩
+  | ifFalse {k : StmtCtx} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .down (.sIf (.eVal (.vInt 0)) s1 s2), m, Ω⟩
+        ⟨.kIfR (.eVal (.vInt 0)) s1 s2 :: k, .down s2, m, ∅⟩
+  | ifLUp {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kIfL e s1 s2 :: k, .up, m, Ω⟩ ⟨k, .up, m, Ω⟩
+  | ifLRet {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {v : Val} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kIfL e s1 s2 :: k, .ret v, m, Ω⟩ ⟨k, .ret v, m, Ω⟩
+  | ifLThrow {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {d : ℕ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kIfL e s1 s2 :: k, .throw d, m, Ω⟩ ⟨k, .throw d, m, Ω⟩
+  | ifLGotoOut {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s2.hasLabel l = false →
+      RCStep K Γ δ ρ ⟨.kIfL e s1 s2 :: k, .goto l, m, Ω⟩ ⟨k, .goto l, m, Ω⟩
+  | ifLGotoIn {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s2.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨.kIfL e s1 s2 :: k, .goto l, m, Ω⟩
+        ⟨.kIfR e s1 s2 :: k, .findLabel l s2, m, Ω⟩
+  | ifLSwitch {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kIfL e s1 s2 :: k, .switch c, m, Ω⟩ ⟨k, .switch c, m, Ω⟩
+  | ifRUp {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kIfR e s1 s2 :: k, .up, m, Ω⟩ ⟨k, .up, m, Ω⟩
+  | ifRRet {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {v : Val} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kIfR e s1 s2 :: k, .ret v, m, Ω⟩ ⟨k, .ret v, m, Ω⟩
+  | ifRThrow {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {d : ℕ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kIfR e s1 s2 :: k, .throw d, m, Ω⟩ ⟨k, .throw d, m, Ω⟩
+  | ifRGotoOut {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s1.hasLabel l = false →
+      RCStep K Γ δ ρ ⟨.kIfR e s1 s2 :: k, .goto l, m, Ω⟩ ⟨k, .goto l, m, Ω⟩
+  | ifRGotoIn {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s1.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨.kIfR e s1 s2 :: k, .goto l, m, Ω⟩
+        ⟨.kIfL e s1 s2 :: k, .findLabel l s1, m, Ω⟩
+  | ifRSwitch {k : StmtCtx} {e : CExpr} {s1 s2 : CStmt} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kIfR e s1 s2 :: k, .switch c, m, Ω⟩ ⟨k, .switch c, m, Ω⟩
+  | switchExpr {k : StmtCtx} {e e' : CExpr} {s : CStmt} {m m' : Mem} {Ω Ω' : Lockset} :
+      EStep K (effStack k ρ) (e, m, Ω) (e', m', Ω') →
+      RCStep K Γ δ ρ ⟨k, .down (.sSwitch e s), m, Ω⟩ ⟨k, .down (.sSwitch e' s), m', Ω'⟩
+  | switchValMatch {k : StmtCtx} {z : ℤ} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      K.inRange z → s.hasCase (some z) = true →
+      RCStep K Γ δ ρ ⟨k, .down (.sSwitch (.eVal (.vInt z)) s), m, Ω⟩
+        ⟨.kSwitch s :: k, .findCase (some z) s, m, ∅⟩
+  | switchValDefault {k : StmtCtx} {z : ℤ} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      K.inRange z → s.hasCase (some z) = false → s.hasCase none = true →
+      RCStep K Γ δ ρ ⟨k, .down (.sSwitch (.eVal (.vInt z)) s), m, Ω⟩
+        ⟨.kSwitch s :: k, .findCase none s, m, ∅⟩
+  | switchValSkip {k : StmtCtx} {z : ℤ} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      K.inRange z → s.hasCase (some z) = false → s.hasCase none = false →
+      RCStep K Γ δ ρ ⟨k, .down (.sSwitch (.eVal (.vInt z)) s), m, Ω⟩ ⟨k, .up, m, ∅⟩
+  | switchUp {k : StmtCtx} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kSwitch s :: k, .up, m, Ω⟩ ⟨k, .up, m, Ω⟩
+  | switchRet {k : StmtCtx} {s : CStmt} {v : Val} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kSwitch s :: k, .ret v, m, Ω⟩ ⟨k, .ret v, m, Ω⟩
+  | switchThrow {k : StmtCtx} {s : CStmt} {d : ℕ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kSwitch s :: k, .throw d, m, Ω⟩ ⟨k, .throw d, m, Ω⟩
+  | switchGotoOut {k : StmtCtx} {s : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s.hasLabel l = false → RCStep K Γ δ ρ ⟨.kSwitch s :: k, .goto l, m, Ω⟩ ⟨k, .goto l, m, Ω⟩
+  | switchGotoIn {k : StmtCtx} {s : CStmt} {l : String} {m : Mem} {Ω : Lockset} :
+      s.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨.kSwitch s :: k, .goto l, m, Ω⟩ ⟨.kSwitch s :: k, .findLabel l s, m, Ω⟩
+  | switchSwitchIn {k : StmtCtx} {s : CStmt} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      s.hasCase c = true →
+      RCStep K Γ δ ρ ⟨.kSwitch s :: k, .switch c, m, Ω⟩ ⟨.kSwitch s :: k, .findCase c s, m, Ω⟩
+  | switchSwitchOut {k : StmtCtx} {s : CStmt} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      s.hasCase c = false →
+      RCStep K Γ δ ρ ⟨.kSwitch s :: k, .switch c, m, Ω⟩ ⟨k, .switch c, m, Ω⟩
+  | findCaseEq {k : StmtCtx} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .findCase c (.sCase c), m, Ω⟩ ⟨k, .up, m, ∅⟩
+  | findCaseCompL {k : StmtCtx} {c : Option ℤ} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      s1.hasCase c = true →
+      RCStep K Γ δ ρ ⟨k, .findCase c (.sComp s1 s2), m, Ω⟩
+        ⟨.kCompL s1 s2 :: k, .findCase c s1, m, Ω⟩
+  | findCaseCompR {k : StmtCtx} {c : Option ℤ} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      s2.hasCase c = true →
+      RCStep K Γ δ ρ ⟨k, .findCase c (.sComp s1 s2), m, Ω⟩
+        ⟨.kCompR s1 s2 :: k, .findCase c s2, m, Ω⟩
+  | findCaseLoop {k : StmtCtx} {c : Option ℤ} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      s.hasCase c = true →
+      RCStep K Γ δ ρ ⟨k, .findCase c (.sLoop s), m, Ω⟩ ⟨.kLoop s :: k, .findCase c s, m, Ω⟩
+  | findCaseIfL {k : StmtCtx} {c : Option ℤ} {e : CExpr} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      s1.hasCase c = true →
+      RCStep K Γ δ ρ ⟨k, .findCase c (.sIf e s1 s2), m, Ω⟩
+        ⟨.kIfL e s1 s2 :: k, .findCase c s1, m, Ω⟩
+  | findCaseIfR {k : StmtCtx} {c : Option ℤ} {e : CExpr} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      s2.hasCase c = true →
+      RCStep K Γ δ ρ ⟨k, .findCase c (.sIf e s1 s2), m, Ω⟩
+        ⟨.kIfR e s1 s2 :: k, .findCase c s2, m, Ω⟩
+  | findCaseCatch {k : StmtCtx} {c : Option ℤ} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      s.hasCase c = true →
+      RCStep K Γ δ ρ ⟨k, .findCase c (.sCatch s), m, Ω⟩ ⟨.kCatch :: k, .findCase c s, m, Ω⟩
+  | findCaseLabel {k : StmtCtx} {c : Option ℤ} {l : String} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      s.hasCase c = true →
+      RCStep K Γ δ ρ ⟨k, .findCase c (.sLabel l s), m, Ω⟩ ⟨.kLabel l s :: k, .findCase c s, m, Ω⟩
+  | findCaseLocal {k : StmtCtx} {c : Option ℤ} {τ : CType} {s : CStmt} {m : Mem} {a : ℕ}
+      {Ω : Lockset} : s.hasCase c = true → m.trees a = none →
+      RCStep K Γ δ ρ ⟨k, .findCase c (.sLocal τ s), m, Ω⟩
+        ⟨.kLocal a τ :: k, .findCase c s, m.insert a .vIndet, Ω⟩
+  | catchDown {k : StmtCtx} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .down (.sCatch s), m, Ω⟩ ⟨.kCatch :: k, .down s, m, Ω⟩
+  | catchUp {k : StmtCtx} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCatch :: k, .up, m, Ω⟩ ⟨k, .up, m, Ω⟩
+  | catchThrowZero {k : StmtCtx} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCatch :: k, .throw 0, m, Ω⟩ ⟨k, .up, m, Ω⟩
+  | catchThrowSucc {k : StmtCtx} {d : ℕ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCatch :: k, .throw (d + 1), m, Ω⟩ ⟨k, .throw d, m, Ω⟩
+  | catchRet {k : StmtCtx} {v : Val} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCatch :: k, .ret v, m, Ω⟩ ⟨k, .ret v, m, Ω⟩
+  | catchGoto {k : StmtCtx} {l : String} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCatch :: k, .goto l, m, Ω⟩ ⟨k, .goto l, m, Ω⟩
+  | catchSwitch {k : StmtCtx} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kCatch :: k, .switch c, m, Ω⟩ ⟨k, .switch c, m, Ω⟩
+  | labelDown {k : StmtCtx} {l : String} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .down (.sLabel l s), m, Ω⟩ ⟨.kLabel l s :: k, .down s, m, Ω⟩
+  | labelUp {k : StmtCtx} {l : String} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kLabel l s :: k, .up, m, Ω⟩ ⟨k, .up, m, Ω⟩
+  | labelRet {k : StmtCtx} {l : String} {s : CStmt} {v : Val} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kLabel l s :: k, .ret v, m, Ω⟩ ⟨k, .ret v, m, Ω⟩
+  | labelThrow {k : StmtCtx} {l : String} {s : CStmt} {d : ℕ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kLabel l s :: k, .throw d, m, Ω⟩ ⟨k, .throw d, m, Ω⟩
+  | labelGotoNe {k : StmtCtx} {l l' : String} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      l' ≠ l → s.hasLabel l' = false →
+      RCStep K Γ δ ρ ⟨.kLabel l s :: k, .goto l', m, Ω⟩ ⟨k, .goto l', m, Ω⟩
+  | labelGotoIn {k : StmtCtx} {l l' : String} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      l' ≠ l → s.hasLabel l' = true →
+      RCStep K Γ δ ρ ⟨.kLabel l s :: k, .goto l', m, Ω⟩ ⟨.kLabel l s :: k, .findLabel l' s, m, Ω⟩
+  | labelGotoEq {k : StmtCtx} {l : String} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kLabel l s :: k, .goto l, m, Ω⟩ ⟨.kLabel l s :: k, .down s, m, ∅⟩
+  | labelSwitch {k : StmtCtx} {l : String} {s : CStmt} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨.kLabel l s :: k, .switch c, m, Ω⟩ ⟨k, .switch c, m, Ω⟩
+  | findLabelEq {k : StmtCtx} {l : String} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      RCStep K Γ δ ρ ⟨k, .findLabel l (.sLabel l s), m, Ω⟩ ⟨.kLabel l s :: k, .down s, m, ∅⟩
+  | findLabelNe {k : StmtCtx} {l l' : String} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      l ≠ l' → s.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨k, .findLabel l (.sLabel l' s), m, Ω⟩
+        ⟨.kLabel l' s :: k, .findLabel l s, m, Ω⟩
+  | findLabelCompL {k : StmtCtx} {l : String} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      s1.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨k, .findLabel l (.sComp s1 s2), m, Ω⟩
+        ⟨.kCompL s1 s2 :: k, .findLabel l s1, m, Ω⟩
+  | findLabelCompR {k : StmtCtx} {l : String} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      s2.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨k, .findLabel l (.sComp s1 s2), m, Ω⟩
+        ⟨.kCompR s1 s2 :: k, .findLabel l s2, m, Ω⟩
+  | findLabelLoop {k : StmtCtx} {l : String} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      s.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨k, .findLabel l (.sLoop s), m, Ω⟩ ⟨.kLoop s :: k, .findLabel l s, m, Ω⟩
+  | findLabelIfL {k : StmtCtx} {l : String} {e : CExpr} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      s1.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨k, .findLabel l (.sIf e s1 s2), m, Ω⟩
+        ⟨.kIfL e s1 s2 :: k, .findLabel l s1, m, Ω⟩
+  | findLabelIfR {k : StmtCtx} {l : String} {e : CExpr} {s1 s2 : CStmt} {m : Mem} {Ω : Lockset} :
+      s2.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨k, .findLabel l (.sIf e s1 s2), m, Ω⟩
+        ⟨.kIfR e s1 s2 :: k, .findLabel l s2, m, Ω⟩
+  | findLabelCatch {k : StmtCtx} {l : String} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      s.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨k, .findLabel l (.sCatch s), m, Ω⟩ ⟨.kCatch :: k, .findLabel l s, m, Ω⟩
+  | findLabelSwitch {k : StmtCtx} {l : String} {e : CExpr} {s : CStmt} {m : Mem} {Ω : Lockset} :
+      s.hasLabel l = true →
+      RCStep K Γ δ ρ ⟨k, .findLabel l (.sSwitch e s), m, Ω⟩ ⟨.kSwitch s :: k, .findLabel l s, m, Ω⟩
+  | findLabelLocal {k : StmtCtx} {l : String} {τ : CType} {s : CStmt} {m : Mem} {a : ℕ}
+      {Ω : Lockset} : s.hasLabel l = true → m.trees a = none →
+      RCStep K Γ δ ρ ⟨k, .findLabel l (.sLocal τ s), m, Ω⟩
+        ⟨.kLocal a τ :: k, .findLabel l s, m.insert a .vIndet, Ω⟩
+  | localDown {k : StmtCtx} {τ : CType} {s : CStmt} {m : Mem} {a : ℕ} {Ω : Lockset} :
+      m.trees a = none →
+      RCStep K Γ δ ρ ⟨k, .down (.sLocal τ s), m, Ω⟩
+        ⟨.kLocal a τ :: k, .down s, m.insert a .vIndet, Ω⟩
+  | localUp {k : StmtCtx} {a : ℕ} {τ : CType} {m : Mem} {Ω : Lockset} :
+      m.trees a ≠ none → RCStep K Γ δ ρ ⟨.kLocal a τ :: k, .up, m, Ω⟩ ⟨k, .up, m.free a, Ω⟩
+  | localRet {k : StmtCtx} {a : ℕ} {τ : CType} {v : Val} {m : Mem} {Ω : Lockset} :
+      m.trees a ≠ none → RCStep K Γ δ ρ ⟨.kLocal a τ :: k, .ret v, m, Ω⟩ ⟨k, .ret v, m.free a, Ω⟩
+  | localThrow {k : StmtCtx} {a : ℕ} {τ : CType} {d : ℕ} {m : Mem} {Ω : Lockset} :
+      m.trees a ≠ none →
+      RCStep K Γ δ ρ ⟨.kLocal a τ :: k, .throw d, m, Ω⟩ ⟨k, .throw d, m.free a, Ω⟩
+  | localGoto {k : StmtCtx} {a : ℕ} {τ : CType} {l : String} {m : Mem} {Ω : Lockset} :
+      m.trees a ≠ none →
+      RCStep K Γ δ ρ ⟨.kLocal a τ :: k, .goto l, m, Ω⟩ ⟨k, .goto l, m.free a, Ω⟩
+  | localSwitch {k : StmtCtx} {a : ℕ} {τ : CType} {c : Option ℤ} {m : Mem} {Ω : Lockset} :
+      m.trees a ≠ none →
+      RCStep K Γ δ ρ ⟨.kLocal a τ :: k, .switch c, m, Ω⟩ ⟨k, .switch c, m.free a, Ω⟩
 
 /-- Reflexive-transitive closure `Γ \ δ \ ρ ⊢_s S1 ⇒* S2` of `RCStep` (`main.tex:769`). -/
 abbrev RCStepStar (K : Arch) (Γ : TypeEnv) (δ : FunEnv) (ρ : Stack) : CState → CState → Prop :=
@@ -1106,6 +1305,7 @@ theorem rcStepLTS_canReach_iff (K : Arch) (Γ : TypeEnv) (δ : FunEnv) (ρ : Sta
 /-- A terminal return state `CState.retVal z m` cannot take any `RCStep` transition. -/
 theorem not_rcStep_retVal (K : Arch) (Γ : TypeEnv) (δ : FunEnv) (ρ : Stack)
     (z : ℤ) (m : Mem) (S' : CState) : ¬ RCStep K Γ δ ρ (CState.retVal z m) S' := by
+  cases K; cases m; cases S'
   intro h
   cases h
 
@@ -1131,11 +1331,7 @@ theorem HeapStackInit.of_parts {K : Arch} {n : ℕ} {ρ : Stack} {m : Mem}
   ⟨hlen, hnd, hall⟩
 
 /-- Correctness of a Core C function body `s` with `n` `int` parameters in CH2O small-step
-semantics (`def:ch2o_rs.exec_func_correct`, `main.tex:771-785`).
-Given valid `Γ` (`✓ Γ`), valid `δ` (`Γ ⊢ δ`), well-typedness of `s` returning `int`,
-an initialized stack `ρ` of `n` `int` parameters in memory `m₀`, and any reachable state `S`
-from `CState.init s m₀`, either `S` can take another `RCStep` (progress) or `S` is a return
-state with an in-range integer value `z` and memory `m`. -/
+semantics (`def:ch2o_rs.exec_func_correct`, `main.tex:771-785`). -/
 def ch2oRsExecFuncCorrect (K : Arch) (n : ℕ) (s : CStmt) : Prop :=
   ∀ (Γ : TypeEnv) (δ : FunEnv) (ρ : Stack) (m₀ : Mem),
     Γ.Valid → δ.Valid K Γ → CStmtTyped K n s → HeapStackInit K n ρ m₀ →
@@ -1158,8 +1354,7 @@ def ch2oRsExecProgCorrect (K : Arch) (s : CStmt) : Prop :=
 
 /-- Equivalence between `ch2oRsExecProgCorrect` and 0-parameter `ch2oRsExecFuncCorrect`. -/
 theorem ch2oRsExecProgCorrect_eq_func (K : Arch) (s : CStmt) :
-    ch2oRsExecProgCorrect K s ↔ ch2oRsExecFuncCorrect K 0 s := by
-  rfl
+    ch2oRsExecProgCorrect K s ↔ ch2oRsExecFuncCorrect K 0 s := by rfl
 
 /-- Characterization of `ch2oRsExecProgCorrect`: entering `s` with empty stack `[]` and any
 initial memory `m₀` never gets stuck before returning an `int`. -/

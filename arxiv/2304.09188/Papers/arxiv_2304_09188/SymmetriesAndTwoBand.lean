@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcus Stålhammar, Cristiane Morais Smith,
-   "Fractal Nodal Band Structures", arXiv:2304.09188 (v1), https://arxiv.org/abs/2304.09188v1,
+   "Fractal Nodal Band Structures", arXiv:2304.09188 (v4), https://arxiv.org/abs/2304.09188v4,
    DOI: https://doi.org/10.1103/PhysRevResearch.5.043043. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the $2 \times 2$ degeneracy classification, Fermi surface criteria,
 discrete non-Hermitian symmetries, and two-dimensional Multibrot and Newton fractal models from
-Section 2, Section 5, and Appendix A.1 of Stålhammar and Morais Smith (`arXiv:2304.09188v1`).
+Section 2, Section 5, and Appendix A.1 of Stålhammar and Morais Smith (`arXiv:2304.09188v4`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Section 2, Section 5, and Appendix A.1 of Stålhammar and Morais Smith (`arXiv:2
 
 ## Source correspondence
 
-* `Main_Resub.tex` (`arXiv:2304.09188v1`):
+* `Main_Resub.tex` (`arXiv:2304.09188v4`):
   - Section 1 (`line 111`) & Section 2 (`lines 140–152`) & Section 4 (`line 220`):
     `HasRepeatedEigenvalue2`, `IsExceptionalPoint2`, `IsNondefectiveDegeneracy2`, identity-shift
     invariance, and eigenvalue/eigenvector coalescence.

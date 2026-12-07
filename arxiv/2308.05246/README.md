@@ -1,13 +1,15 @@
-# Classification of Frobenius Algebra Structures on Two-Dimensional Vector Spaces over Any Base Field (`arXiv:2308.05246v1`)
+# Classification of Frobenius Algebra Structures on Two-Dimensional Vector Spaces over Any Base Field (`arXiv:2308.05246v2`)
 
-Complete Lean 4 formalization of D. Asrorov, U. Bekbaev, and I. Rakhimov, *Classification of Frobenius algebra structures on two-dimensional vector space over any base field* (`arXiv:2308.05246v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of D. Asrorov, U. Bekbaev, and I. Rakhimov, *Classification of Frobenius algebra structures on two-dimensional vector space over any base field* (`arXiv:2308.05246v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 ## Source & Attribution
 
 - **Title**: *Classification of Frobenius algebra structures on two-dimensional vector space over any base field*
 - **Author(s)**: D. Asrorov, U. Bekbaev, I. Rakhimov
 - **Copyright**: Copyright © 2023 D. Asrorov, U. Bekbaev, I. Rakhimov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.05246 (`arXiv:2308.05246v1`); arXiv math.RA (2023)
+- **Source**: https://arxiv.org/abs/2308.05246 (`arXiv:2308.05246v2`); arXiv math.RA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,9 +56,9 @@ Complete Lean 4 formalization of D. Asrorov, U. Bekbaev, and I. Rakhimov, *Class
 
 ## Formalization Notes
 
-All items below document compiled statements in `main.tex` (`arXiv:2308.05246v1`) that require refinement under the paper's standing hypotheses. Each divergence is accompanied by a compiling counterexample on canonical carriers and a proved sharp repair inside `namespace Papers.arxiv_2308_05246`.
+All items below document compiled statements in `main.tex` (`arXiv:2308.05246v2`) that require refinement under the paper's standing hypotheses. Each divergence is accompanied by a compiling counterexample on canonical carriers and a proved sharp repair inside `namespace Papers.arxiv_2308_05246`.
 
-### 1. Section 2, Theorem 6 (`main.tex:377-386`, `arXiv:2308.05246v1`)
+### 1. Section 2, Theorem 6 (`main.tex:377-386`, `arXiv:2308.05246v2`)
 
 1. **`Aut(A_{4,2}(1, 0, 0))` and `Aut(A_{4,2}(1, β₁, 0))` (`main.tex:380-381`)**:
    - The source lists `Aut(A_{4,2}(1, 0, 0)) = { [[p, 0], [s, 1]] : p ≠ 0, s ∈ F }` and, for `β₁ ≠ 0`, `Aut(A_{4,2}(1, β₁, 0)) = { [[1, 0], [s, 1]] : s ∈ F }`.
@@ -76,7 +78,7 @@ All items below document compiled statements in `main.tex` (`arXiv:2308.05246v1`
    - Counterexample over `GF(4)`: `Papers.arxiv_2308_05246.erratum_aut_algA11_2_gf4` (`[[t, 0], [t(t - 1), 1]] ∈ G_{6, t} \ Aut(A_{11,2}(t))` while `[[t, 0], [t, 1]] ∈ Aut(A_{11,2}(t)) \ G_{6, t}`).
    - Sharp repair: `Papers.arxiv_2308_05246.mem_autSubgroup_algA11_2_iff`.
 
-### 2. Section 2, Theorem 7 (`main.tex:390-397`, `arXiv:2308.05246v1`)
+### 2. Section 2, Theorem 7 (`main.tex:390-397`, `arXiv:2308.05246v2`)
 
 1. **`Aut(A_{3,3}(2, 0, 0))` (`main.tex:393`)**:
    - The source lists `Aut(A_{3,3}(2, 0, 0)) = G₇ = { [[1, 0], [1 + 2t, t]] : t ≠ 0 }`.
@@ -102,13 +104,13 @@ All items below document compiled statements in `main.tex` (`arXiv:2308.05246v1`
    - Counterexample over `ZMod 3`: `Papers.arxiv_2308_05246.erratum_aut_algA13_3_zmod3`.
    - Sharp repair: `Papers.arxiv_2308_05246.mem_autSubgroup_algA13_iff`.
 
-### 3. Section 3 (`main.tex:616-637`, `arXiv:2308.05246v1`) — `G_{6,0}` congruence orbits when `β₁ = 0`
+### 3. Section 3 (`main.tex:616-637`, `arXiv:2308.05246v2`) — `G_{6,0}` congruence orbits when `β₁ = 0`
 
 - The `G_{6, β₁}` canonical-form list (`main.tex:622-637`) implicitly assumes `β₁ ≠ 0`. When `β₁ = 0`, `G_{6,0} = { [[p, 0], [0, 1]] : p ≠ 0 }`, so the first two families overlap at `[[a, 0], [0, d]]` and invertible matrices with `b ≠ 0, d ≠ 0` (such as `[[0, 1], [1, 1]]`) are omitted from all four families.
 - Counterexample over `ZMod 2`: `Papers.arxiv_2308_05246.g6_zero_erratum_zmod2`.
 - Sharp repair: `Papers.arxiv_2308_05246.exists_bilinOrbitEquiv_g6_zero` and `Papers.arxiv_2308_05246.bilinOrbitEquiv_g6_zero_iff` for `β₁ = 0`, alongside `Papers.arxiv_2308_05246.exists_bilinOrbitEquiv_g6` and `Papers.arxiv_2308_05246.bilinOrbitEquiv_g6_iff` for `β₁ ≠ 0`.
 
-### 4. Section 3, Lemmas 3.1, 3.2, and 3.3 (`main.tex:682-922`, `arXiv:2308.05246v1`)
+### 4. Section 3, Lemmas 3.1, 3.2, and 3.3 (`main.tex:682-922`, `arXiv:2308.05246v2`)
 
 1. **Lemma 3.1 item 17 (`main.tex:744-748`) and Lemma 3.2 item 2 (`main.tex:766-770`)**:
    - Both omit the condition `b + c ≠ 0` (present in the `G₄` derivation at `main.tex:582` and in Lemma 3.3 item 2 at `main.tex:859`), causing the off-diagonal family `[[0, b], [c, 0]]` (`bc ≠ 0`) to overlap the skew family `[[a, b], [-b, 0]]` (`b^2 ≠ 0`) whenever `a = 0, c = -b`.
@@ -130,7 +132,7 @@ All items below document compiled statements in `main.tex` (`arXiv:2308.05246v1`
    - Counterexamples: `Papers.arxiv_2308_05246.l3_a3_200_overlap_zmod3`, `Papers.arxiv_2308_05246.l3_a3_202_overlap_zmod3`, and `Papers.arxiv_2308_05246.l3_a3_2a42_erratum_zmod3`.
    - Sharp repairs: `Papers.arxiv_2308_05246.pair_classification_char3` together with `exists_algPairOrbit_algA3_3_200`, `algPairOrbit_algA3_3_200_iff`, `exists_algPairOrbit_algA3_3_2_0_2`, `algPairOrbit_algA3_3_2_0_2_iff`, `exists_algPairOrbit_algA3_3_2a42_ne_zero`, and `algPairOrbit_algA3_3_2a42_ne_zero_iff`.
 
-### 5. Section 4, Theorem 8 (Main Theorem, `main.tex:928-1249`, `arXiv:2308.05246v1`)
+### 5. Section 4, Theorem 8 (Main Theorem, `main.tex:928-1249`, `arXiv:2308.05246v2`)
 
 1. **`Char(F) ≠ 2, 3`, `A_3(1/2, α₄, 1/2)` (`main.tex:941-945`)**:
    - For fixed `α₄ ≠ 0`, the source relation `b ↦ -b` is exact (`Papers.arxiv_2308_05246.algPairOrbit_algA3_half_a4_half_frob_iff`), whereas across raw `α₄ ∈ F×` the full pair-isomorphism relation is `(α₄, a, b) ~ (r^2 α₄, a, r b)` for `r ≠ 0`.

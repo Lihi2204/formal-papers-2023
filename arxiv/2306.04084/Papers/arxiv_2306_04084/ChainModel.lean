@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Naoki Marumo, Takeru Matsuda, and Yuto Miyatake, "Modelling the discretization error of initial
-value problems using the Wishart distribution", arXiv:2306.04084 (v1),
-https://arxiv.org/abs/2306.04084v1. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
+value problems using the Wishart distribution", arXiv:2306.04084 (v2),
+https://arxiv.org/abs/2306.04084v2. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
 and Yuto Miyatake, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ Formalization of the chain log-determinant optimization problem `\eqref{form2}` 
 lines 329–338) and its complete equivalence with the rooted DAG problem `\eqref{prob:form1}`
 specialized to the chain digraph `0 → 1 → ⋯ → n` (Section 3, line 364) of Naoki Marumo, Takeru
 Matsuda, and Yuto Miyatake, *Modelling the discretization error of initial value problems using the
-Wishart distribution* (`arXiv:2306.04084v1`).
+Wishart distribution* (`arXiv:2306.04084v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ All declarations live in `namespace Papers.arxiv_2306_04084`.
 
 ## Source correspondence
 
-- `arxiv_v2.tex` (`arXiv:2306.04084v1`):
+- `arxiv_v2.tex` (`arXiv:2306.04084v2`):
   - Lines 329–338: `chainPrimalFeasible`, `posDef_of_chainPrimalFeasible`,
     `chainPrimalObj`, `exp_neg_half_chainPrimalSummand_eq_wishartLikelihoodFactor`,
     `chainPrimal_iff_sigmaModel`, `isLeast_chainPrimalObj_iff_sigmaModel`.

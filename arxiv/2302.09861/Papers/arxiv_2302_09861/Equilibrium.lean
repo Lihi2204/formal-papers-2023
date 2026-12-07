@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang Sun, Jin Xu, Junjie Zhou, "Effort
    Discrimination and Curvature of Contest Technology in Conflict Networks", arXiv:2302.09861
-   (v1), https://arxiv.org/abs/2302.09861. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2302.09861. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -48,7 +48,7 @@ profiles.
 
 ## Source correspondence
 
-Anchored to `2023_0219_DeUe.tex` (`arXiv:2302.09861v1`):
+Anchored to `2023_0219_DeUe.tex` (`arXiv:2302.09861v2`):
 
 - `\label{prop:de-eqm}`, `\label{eq:de-MC}`: `deEqmTotalEffort`,
   `deEqmEffort`, `deEqmMarginalCost`, `deEqmProfile`, `deEqmEffort_foc`, `deEqmPayoff_eq`,

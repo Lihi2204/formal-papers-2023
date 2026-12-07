@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amit Acharya, "A Hidden Convexity in
    Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent
-   plasticity", arXiv:2310.03201 (v1), https://arxiv.org/abs/2310.03201v1. Original paper
+   plasticity", arXiv:2310.03201 (v3), https://arxiv.org/abs/2310.03201v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module formalizes the dual variational functional, dual first variation, sp
 regularity and admissible dual variation predicates, and the pointwise Lagrangian chain rule along
 the dual-to-primal (DtP) map for Section 4 of Amit Acharya, *A Hidden Convexity in Continuum
 Mechanics, with application to classical, continuous-time, rate-(in)dependent plasticity*
-(`arXiv:2310.03201v1`), under standard Lean axioms. Space-time integration by parts, forward
+(`arXiv:2310.03201v3`), under standard Lean axioms. Space-time integration by parts, forward
 Euler–Lagrange/boundary/initial vanishing, converse recovery, and dual existence continue in
 `Papers.arxiv_2310_03201.RateDependentPlasticityConverse`.
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ait Sadi Nassima and Chemlal Rezki,
 "Dynamical properties of a cellular automaton model of language shift in Algeria",
-arXiv:2304.01229 (v1), https://arxiv.org/abs/2304.01229. Original paper copyright (c) 2023
+arXiv:2304.01229 (v2), https://arxiv.org/abs/2304.01229. Original paper copyright (c) 2023
 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
 Section 5). Modifications: mathematical statements and proofs translated and formalized in
@@ -16,7 +16,7 @@ public import Papers.arxiv_2304_01229.Model
 
 This module formalizes two-dimensional rectangular cylinder sets `[w]_{(i, j)}` on `(ℤ × ℤ) → A`
 and the fixed-point attracting-basin results for the cellular automaton `languageShiftCA Pz Pe`
-studied by Ait Sadi and Chemlal (`arXiv:2304.01229v1`). Using `Dynamics.attractingBasin` for the
+studied by Ait Sadi and Chemlal (`arXiv:2304.01229v2`). Using `Dynamics.attractingBasin` for the
 product topology on `(ℤ × ℤ) → Fin 4`, we establish discrete-alphabet convergence criteria,
 shift/transpose invariance, threshold/configuration monotonicity, fixed-point cylinder exclusion
 for `r ≠ allThreeConfig`, the exterior `0`-barrier for `4 ≤ Pz ∨ 4 ≤ Pe`, single-cell `[3]`
@@ -62,11 +62,11 @@ behavior at `(1, 1)` versus `(9, 9)`, domino/tromino `[3]` cylinder inclusions a
 
 ## Source correspondence
 
-* `arXiv:2304.01229v1`, Section 2 (l. 132–140): `z2RectSupport`, `z2RectCylinder`,
+* `arXiv:2304.01229v2`, Section 2 (l. 132–140): `z2RectSupport`, `z2RectCylinder`,
   `exists_cylinder_eq_z2RectCylinder`, `isOpen_z2RectCylinder`, `isClosed_z2RectCylinder`,
   `z2RectCylinder_nonempty`, `shift_mem_z2RectCylinder_iff`,
   `transposeZ2Config_mem_z2RectCylinder_iff`.
-* `arXiv:2304.01229v1`, Section 3.2 (l. 614–623): `mem_attractingBasin_z2_iff_forall_eventually`,
+* `arXiv:2304.01229v2`, Section 3.2 (l. 614–623): `mem_attractingBasin_z2_iff_forall_eventually`,
   `mem_attractingBasin_z2_iff_z2Box`, `mem_attractingBasin_allThreeConfig_iff`,
   `not_cylinder_subset_attractingBasin_of_ne_allThreeConfig`,
   `not_z2RectCylinder_subset_attractingBasin_of_ne_allThreeConfig`,
@@ -74,14 +74,14 @@ behavior at `(1, 1)` versus `(9, 9)`, domino/tromino `[3]` cylinder inclusions a
   `z2RectCylinder_patThree1x1_subset_attractingBasin_one_one`,
   `attractingBasin_languageShiftCA_nine_nine`, `singleThreeZeroConfig`,
   `not_z2RectCylinder_patThree1x1_subset_attractingBasin_nine_nine`.
-* `arXiv:2304.01229v1`, Section 3.2, Proposition 9 (l. 744–781): `patThreeHoriz2`, `patThreeVert2`,
+* `arXiv:2304.01229v2`, Section 3.2, Proposition 9 (l. 744–781): `patThreeHoriz2`, `patThreeVert2`,
   `patThreeHoriz3`, `patThreeVert3`, `z2RectCylinder_patThreeHoriz2_subset_attractingBasin_two_two`,
   `z2RectCylinder_patThreeVert2_subset_attractingBasin_two_two`,
   `languageShiftCA_three_three_iterate_five_eq_three`,
   `z2RectCylinder_patThreeHoriz3_subset_attractingBasin_three_three`,
   `z2RectCylinder_patThreeVert3_subset_attractingBasin_three_three`,
   `cylinders_subset_attractingBasin_two_two_and_three_three`.
-* `arXiv:2304.01229v1`, Section 3.2, Proposition 10 (l. 783–800):
+* `arXiv:2304.01229v2`, Section 3.2, Proposition 10 (l. 783–800):
   `card_filter_add_mem_z2Box_le_three`,
   `div_two_languageShiftCA_iterate_eq_zero_of_eq_zero_outside_z2Box`,
   `mod_two_languageShiftCA_iterate_eq_zero_of_eq_zero_outside_z2Box`,

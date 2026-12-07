@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Szilárd Csaba László, "On the convergence
    of an inertial proximal algorithm with a Tikhonov regularization term", arXiv:2302.02115,
-   https://arxiv.org/abs/2302.02115v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.02115v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Convex.Subdifferential
 
 Formalization of the weak-convergence and rate analysis from Szilárd Csaba László's preprint
 *On the convergence of an inertial proximal algorithm with a Tikhonov regularization term*
-(`arXiv:2302.02115v1`), establishing fast convergence rates for objective values, discrete
+(`arXiv:2302.02115v4`), establishing fast convergence rates for objective values, discrete
 velocities, and subgradients, weak convergence of iterates to a global minimizer via Opial's
 lemma, and boundedness of iterates in the subcritical regime $1 < p < q + 1$. All results are
 proved under standard Lean axioms.

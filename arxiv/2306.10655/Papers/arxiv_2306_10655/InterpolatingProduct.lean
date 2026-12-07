@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 N. S. Witte, "An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
-its Probabilistic Origins", arXiv:2306.10655v4, https://arxiv.org/abs/2306.10655. Original
+its Probabilistic Origins", arXiv:2306.10655v2, https://arxiv.org/abs/2306.10655. Original
 paper copyright (c) 2023 N. S. Witte, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -25,13 +25,13 @@ import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
-# Product Asymptotics, Simon's Constant, and `G(t)` (`arXiv:2306.10655v4`)
+# Product Asymptotics, Simon's Constant, and `G(t)` (`arXiv:2306.10655v2`)
 
 Formalization of the leading consecutive-product asymptotic `2F1-product_asymptotic:b`, Simon's
 infinite-product constant `constant`, and the analytic interpolating function $G(t)$ (`gFun`) from
 N. S. Witte, *An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
 its Probabilistic Origins* (`2f1_products_v-4.tex`,
-`arXiv:2306.10655v4`, lines 216--226 and 248--280).
+`arXiv:2306.10655v2`, lines 216--226 and 248--280).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ its Probabilistic Origins* (`2f1_products_v-4.tex`,
 
 ## Source correspondence
 
-Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v4`):
+Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v2`):
 - `\label{constant}` (lines 222--226): `simonConstant`, `multipliable_simonConstant_prod`,
   `simonConstant_pos`, `simonConstant_eq_div_asympProductConst`, `simonConstant_eq_hypergeom_prod`,
   `simonConstant_alpha_zero`.

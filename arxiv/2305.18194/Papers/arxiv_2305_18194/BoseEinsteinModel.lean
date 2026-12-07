@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2305_18194.Defs
 public import Papers.arxiv_2305_18194.HypergeometricSums
 public import PaperLib.Probability.ProbabilityMassFunction.Basic
 public import Mathlib.Probability.Distributions.Geometric
@@ -244,7 +245,7 @@ theorem pq_geom_sum_law {τ₁ τ₂ θ : ℝ} (hτ₂ : 0 < τ₂) (hτ : τ₂
         ∏ i : Fin (k + 1), (1 - θ * (τ₂ / τ₁) ^ i.1) ∧
     (∑ w : Fin (k + 1) → Fin (n + 1) with (∑ i : Fin (k + 1), (w i : ℕ)) = n,
         ((geomProdPMF k hτ₂ hτ hθ₀ hθ₁) (fun i ↦ (w i : ℕ))).toReal) =
-      θ ^ n * τ₁ ^ (-((k * n + k * (k + 1) / 2 : ℕ) : ℤ)) * pqBinom τ₁ τ₂ (k + n) n *
+      θ ^ n * τ₁ ^ (-((k * n + k * (k + 1) / 2 : ℕ) : ℤ)) * QCalculus.pqBinom τ₁ τ₂ (k + n) n *
         ∏ i : Fin (k + 1), (τ₁ ^ i.1 - θ * τ₂ ^ i.1) := by
   have hsum_congr :
       (∑ w : Fin (k + 1) → Fin (n + 1) with (∑ i : Fin (k + 1), (w i : ℕ)) = n,
@@ -284,7 +285,7 @@ theorem pq_geom_sum_law {τ₁ τ₂ θ : ℝ} (hτ₂ : 0 < τ₂) (hτ : τ₂
   have hτ₁ : τ₁ ≠ 0 := (hτ₂.trans_le hτ).ne'
   rw [hq, prod_one_sub_geom_eq τ₁ τ₂ θ hτ₁ k,
     show QAnalogue.qBinom (τ₂ / τ₁) (k + n) n =
-        τ₁ ^ (-((k * n : ℕ) : ℤ)) * pqBinom τ₁ τ₂ (k + n) n from by
+        τ₁ ^ (-((k * n : ℕ) : ℤ)) * QCalculus.pqBinom τ₁ τ₂ (k + n) n from by
       rw [pqBinom_eq_pow_mul_qBinom hτ₁ τ₂ (k + n) n, qBinom_eq_qAnalogue_qBinom,
         Nat.add_sub_cancel, mul_comm n k, zpow_neg, zpow_natCast,
         inv_mul_cancel_left₀ (pow_ne_zero _ hτ₁)],
@@ -330,13 +331,13 @@ evaluates to $p^{k n - \sum_{j=1}^k (k - j + 1) x_j} q^{\sum_{j=1}^k (k - j + 1)
 \binom{k + n}{n}_{p, q}$ for $\sum_{j=1}^k x_j \le n$ and $0$ otherwise. -/
 noncomputable def pqBoseEinsteinWeight (p q : ℝ) (k n : ℕ) (x : Fin k → ℕ) : ℝ :=
   if (∑ j : Fin k, x j) ≤ n then
-    (p ^ (k * n - weightedDescSum x) * q ^ weightedDescSum x) / pqBinom p q (k + n) n
+    (p ^ (k * n - weightedDescSum x) * q ^ weightedDescSum x) / QCalculus.pqBinom p q (k + n) n
   else 0
 
 lemma pqBoseEinsteinWeight_def (p q : ℝ) (k n : ℕ) (x : Fin k → ℕ) :
     pqBoseEinsteinWeight p q k n x =
       if (∑ j : Fin k, x j) ≤ n then
-        (p ^ (k * n - weightedDescSum x) * q ^ weightedDescSum x) / pqBinom p q (k + n) n
+        (p ^ (k * n - weightedDescSum x) * q ^ weightedDescSum x) / QCalculus.pqBinom p q (k + n) n
       else 0 := by unfold pqBoseEinsteinWeight; rfl
 
 private lemma weightedDescSum_le_mul {k n : ℕ} {x : Fin k → ℕ}
@@ -354,7 +355,8 @@ lemma isProbDist_pqBoseEinsteinWeight {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (k
     ProbabilityTheory.IsProbDist
       (fun x : Fin k → Fin (n + 1) ↦ pqBoseEinsteinWeight p q k n (fun j ↦ (x j : ℕ))) := by
   rw [ProbabilityTheory.isProbDist_iff]
-  have hden : 0 < pqBinom p q (k + n) n := pqBinom_pos hp hq (Nat.le_add_left n k)
+  have hden : 0 < QCalculus.pqBinom p q (k + n) n :=
+    pqBinom_pos_of_nonneg hp hq (Nat.le_add_left n k)
   refine ⟨fun x ↦ ?_, ?_⟩
   · rw [pqBoseEinsteinWeight_def]; split_ifs
     · exact div_nonneg (mul_nonneg (pow_nonneg hp.le _) (pow_nonneg hq _)) hden.le
@@ -446,7 +448,7 @@ theorem pq_geom_cond_eq_boseEinstein {p q θ : ℝ} (hp : 0 < p) (hq : 0 < q) (h
     ((geomProdPMF k hq hqp hθ₀ hθ₁) (Fin.snoc x (n - ∑ j : Fin k, x j))).toReal /
       (∑ z : Fin (k + 1) → Fin (n + 1) with (∑ i : Fin (k + 1), (z i : ℕ)) = n,
         ((geomProdPMF k hq hqp hθ₀ hθ₁) (fun i ↦ (z i : ℕ))).toReal) =
-      (p ^ weightedDescSum x * q ^ (k * n - weightedDescSum x)) / pqBinom p q (k + n) n ∧
+      (p ^ weightedDescSum x * q ^ (k * n - weightedDescSum x)) / QCalculus.pqBinom p q (k + n) n ∧
     ((geomProdPMF k hq hqp hθ₀ hθ₁) (Fin.snoc x (n - ∑ j : Fin k, x j))).toReal /
       (∑ z : Fin (k + 1) → Fin (n + 1) with (∑ i : Fin (k + 1), (z i : ℕ)) = n,
         ((geomProdPMF k hq hqp hθ₀ hθ₁) (fun i ↦ (z i : ℕ))).toReal) =
@@ -470,7 +472,8 @@ theorem pq_geom_cond_eq_boseEinstein {p q θ : ℝ} (hp : 0 < p) (hq : 0 < q) (h
     have hmul_sub : k * ∑ j : Fin k, x j + k * (n - ∑ j : Fin k, x j) = k * n := by
       rw [← mul_add, Nat.add_sub_of_le hx]
     rw [h1, weightedDescSum_def]; omega
-  have hbin_ne : pqBinom p q (k + n) n ≠ 0 := (pqBinom_pos hp hq.le (Nat.le_add_left n k)).ne'
+  have hbin_ne : QCalculus.pqBinom p q (k + n) n ≠ 0 :=
+    (pqBinom_pos_of_nonneg hp hq.le (Nat.le_add_left n k)).ne'
   have hqbin_ne : QAnalogue.qBinom (q / p) (k + n) n ≠ 0 := fun h0 ↦ hbin_ne (by
     rw [pqBinom_eq_pow_mul_qBinom hp.ne' q (k + n) n, qBinom_eq_qAnalogue_qBinom, h0, mul_zero])
   have hprod_ne : (∏ i : Fin (k + 1), (1 - θ * (q / p) ^ i.1)) ≠ 0 :=
@@ -479,11 +482,12 @@ theorem pq_geom_cond_eq_boseEinstein {p q θ : ℝ} (hp : 0 < p) (hq : 0 < q) (h
   have hpadd : p ^ (k * n) = p ^ W * p ^ (k * n - W) := by rw [← pow_add, Nat.add_sub_of_le hW_le]
   have hqadd : q ^ (k * n) = q ^ W * q ^ (k * n - W) := by rw [← pow_add, Nat.add_sub_of_le hW_le]
   have hdirect : ((geomProdPMF k hq hqp hθ₀ hθ₁) xfull).toReal / S =
-      (p ^ W * q ^ (k * n - W)) / pqBinom p q (k + n) n := by
+      (p ^ W * q ^ (k * n - W)) / QCalculus.pqBinom p q (k + n) n := by
     rw [geomProdPMF_weight_factor hq hqp hθ₀ hθ₁ k n xfull hsum_full, hwt_full,
       show S = θ ^ n * QAnalogue.qBinom (q / p) (k + n) n *
         ∏ i : Fin (k + 1), (1 - θ * (q / p) ^ i.1) from (pq_geom_sum_law hq hqp hθ₀ hθ₁ k n).1,
-      show pqBinom p q (k + n) n = p ^ (k * n) * QAnalogue.qBinom (q / p) (k + n) n from by
+      show QCalculus.pqBinom p q (k + n) n =
+          p ^ (k * n) * QAnalogue.qBinom (q / p) (k + n) n from by
         rw [pqBinom_eq_pow_mul_qBinom hp.ne' q (k + n) n, qBinom_eq_qAnalogue_qBinom,
           Nat.add_sub_cancel, mul_comm n k],
       hpadd, div_pow]
@@ -548,10 +552,10 @@ private lemma sum_weighted_desc_tail_le {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) 
     (hm : m ≤ n) :
     (∑ tl : Fin k → Fin (n + 1) with (∑ j : Fin k, (tl j : ℕ)) ≤ m,
       p ^ (k * m - weightedDescSum (fun j ↦ (tl j : ℕ))) *
-        q ^ weightedDescSum (fun j ↦ (tl j : ℕ))) = pqBinom p q (k + m) m := by
+        q ^ weightedDescSum (fun j ↦ (tl j : ℕ))) = QCalculus.pqBinom p q (k + m) m := by
   have h1 := (isProbDist_pqBoseEinsteinWeight hp hq k m).sum_eq_one
   simp_rw [pqBoseEinsteinWeight_def, ← Finset.sum_filter, ← Finset.sum_div] at h1
-  rw [← (div_eq_one_iff_eq (pqBinom_pos hp hq (Nat.le_add_left m k)).ne').mp h1]
+  rw [← (div_eq_one_iff_eq (pqBinom_pos_of_nonneg hp hq (Nat.le_add_left m k)).ne').mp h1]
   have hle : ∀ tl : Fin k → Fin (n + 1), (∑ j : Fin k, (tl j : ℕ)) ≤ m →
       ∀ j : Fin k, (tl j : ℕ) ≤ m := fun tl _ j ↦ by
     have := Finset.single_le_sum (fun i _ ↦ Nat.zero_le (tl i : ℕ)) (Finset.mem_univ j); omega
@@ -608,23 +612,22 @@ private lemma tsum_pqBoseEinsteinPMF_mul {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q)
   exact Finset.sum_congr rfl fun x _ ↦ by
     rw [toReal_pqBoseEinsteinPMF_apply, toReal_pqBoseEinsteinFinPMF_apply]
 
-private lemma pqDescFactorial_def (p q : ℝ) (x i : ℕ) :
-    pqDescFactorial p q x i = ∏ j ∈ Finset.range i, pqNumber p q (x - j) := rfl
-
 private lemma pqDescFactorial_mul_pqFactorial (p q : ℝ) :
-    ∀ {x i : ℕ}, i ≤ x → pqDescFactorial p q x i * pqFactorial p q (x - i) = pqFactorial p q x
+    ∀ {x i : ℕ}, i ≤ x →
+      pqDescFactorial p q x i * QCalculus.pqFactorial p q (x - i) = QCalculus.pqFactorial p q x
   | _, 0, _ => by simp
   | x, i + 1, h => by
     have hsub : x - i = (x - (i + 1)) + 1 := by omega
     rw [pqDescFactorial_def, Finset.prod_range_succ, ← pqDescFactorial_def, mul_assoc,
-      mul_comm (pqNumber p q (x - i)), hsub, ← pqFactorial_succ, ← hsub]
+      mul_comm (QCalculus.pqInt p q (x - i)), hsub, ← QCalculus.pqFactorial_succ, ← hsub]
     exact pqDescFactorial_mul_pqFactorial p q (Nat.le_of_succ_le h)
 
 private lemma pqDescFactorial_eq_factorial_mul_binom {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q)
     {x i : ℕ} (h : i ≤ x) :
-    pqDescFactorial p q x i = pqFactorial p q i * pqBinom p q x i := by
-  rw [pqBinom_eq_factorial_div hp hq h, ← pqDescFactorial_mul_pqFactorial p q h]
-  field_simp [(pqFactorial_pos hp hq (x - i)).ne', (pqFactorial_pos hp hq i).ne']
+    pqDescFactorial p q x i = QCalculus.pqFactorial p q i * QCalculus.pqBinom p q x i := by
+  rw [pqBinom_eq_factorial_div_of_nonneg hp hq h, ← pqDescFactorial_mul_pqFactorial p q h]
+  field_simp [(pqFactorial_pos_of_nonneg hp hq (x - i)).ne',
+    (pqFactorial_pos_of_nonneg hp hq i).ne']
 
 private lemma pqDescFactorial_eq_zero_of_lt (p q : ℝ) {x i : ℕ} (h : x < i) :
     pqDescFactorial p q x i = 0 := by
@@ -632,17 +635,18 @@ private lemma pqDescFactorial_eq_zero_of_lt (p q : ℝ) {x i : ℕ} (h : x < i) 
 
 private lemma pqBinom_ratio_eq_descFactorial {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q)
     {m n i : ℕ} (hi : i ≤ n) :
-    pqBinom p q (m + n) (n - i) / pqBinom p q (m + n) n =
+    QCalculus.pqBinom p q (m + n) (n - i) / QCalculus.pqBinom p q (m + n) n =
       pqDescFactorial p q n i / pqDescFactorial p q (m + i) i := by
-  rw [pqBinom_eq_factorial_div hp hq (by omega), pqBinom_eq_factorial_div hp hq (by omega),
+  rw [pqBinom_eq_factorial_div_of_nonneg hp hq (by omega),
+    pqBinom_eq_factorial_div_of_nonneg hp hq (by omega),
     show m + n - (n - i) = m + i by omega, show m + n - n = m by omega]
   have hm := pqDescFactorial_mul_pqFactorial p q (show i ≤ m + i by omega)
   rw [Nat.add_sub_cancel] at hm
   have hdi : pqDescFactorial p q (m + i) i ≠ 0 := fun h0 ↦
-    (pqFactorial_pos hp hq (m + i)).ne' (by rw [← hm, h0, zero_mul])
+    (pqFactorial_pos_of_nonneg hp hq (m + i)).ne' (by rw [← hm, h0, zero_mul])
   rw [← pqDescFactorial_mul_pqFactorial p q hi, ← hm]
-  field_simp [(pqFactorial_pos hp hq (n - i)).ne', (pqFactorial_pos hp hq m).ne',
-    (pqFactorial_pos hp hq (m + n)).ne', hdi]
+  field_simp [(pqFactorial_pos_of_nonneg hp hq (n - i)).ne',
+    (pqFactorial_pos_of_nonneg hp hq m).ne', (pqFactorial_pos_of_nonneg hp hq (m + n)).ne', hdi]
 
 /-- **Univariate marginal of $X_1$ for `pqBoseEinsteinPMF`** (`main.tex:892, 1043` repaired):
 $P(X_1 = x_1) = p^{n - x_1} q^{(k+1) x_1} \binom{k + n - x_1}{n - x_1}_{p,q} /
@@ -650,8 +654,8 @@ $P(X_1 = x_1) = p^{n - x_1} q^{(k+1) x_1} \binom{k + n - x_1}{n - x_1}_{p,q} /
 theorem pq_boseEinstein_marginal_fst {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (k n x₁ : ℕ) :
     (((pqBoseEinsteinPMF hp hq (k + 1) n).map (fun x ↦ x 0)) x₁).toReal =
       if x₁ ≤ n then
-        p ^ (n - x₁) * q ^ ((k + 1) * x₁) * pqBinom p q (k + (n - x₁)) (n - x₁) /
-          pqBinom p q (k + 1 + n) n
+        p ^ (n - x₁) * q ^ ((k + 1) * x₁) * QCalculus.pqBinom p q (k + (n - x₁)) (n - x₁) /
+          QCalculus.pqBinom p q (k + 1 + n) n
       else 0 := by
   classical
   rw [pqBoseEinsteinPMF_def, PMF.map_comp, toReal_map_apply_fintype]
@@ -674,7 +678,7 @@ theorem pq_boseEinstein_marginal_fst {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (k 
     have hsum_wt :
         (∑ tl : Fin k → Fin (n + 1),
           pqBoseEinsteinWeight p q (k + 1) n (Fin.cons x₁ fun j ↦ (tl j : ℕ))) =
-        (p ^ (n - x₁) * q ^ ((k + 1) * x₁) / pqBinom p q (k + 1 + n) n) *
+        (p ^ (n - x₁) * q ^ ((k + 1) * x₁) / QCalculus.pqBinom p q (k + 1 + n) n) *
           ∑ tl : Fin k → Fin (n + 1) with (∑ j : Fin k, (tl j : ℕ)) ≤ n - x₁,
             p ^ (k * (n - x₁) - weightedDescSum (fun j ↦ (tl j : ℕ))) *
               q ^ weightedDescSum (fun j ↦ (tl j : ℕ)) := by
@@ -696,8 +700,8 @@ private lemma sum_pqBoseEinstein_fst_mul {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q)
     (f : ℕ → ℝ) :
     (∑' x : Fin (k + 1) → ℕ, ((pqBoseEinsteinPMF hp hq (k + 1) n) x).toReal * f (x 0)) =
       ∑ x₁ ∈ Finset.range (n + 1),
-        (p ^ (n - x₁) * q ^ ((k + 1) * x₁) * pqBinom p q (k + (n - x₁)) (n - x₁) /
-          pqBinom p q (k + 1 + n) n) * f x₁ := by
+        (p ^ (n - x₁) * q ^ ((k + 1) * x₁) * QCalculus.pqBinom p q (k + (n - x₁)) (n - x₁) /
+          QCalculus.pqBinom p q (k + 1 + n) n) * f x₁ := by
   rw [tsum_pqBoseEinsteinPMF_mul hp hq (k + 1) n (fun x ↦ f (x 0)),
     ← Finset.sum_fiberwise_of_maps_to (s := Finset.univ) (t := Finset.range (n + 1))
       (g := fun x : Fin (k + 1) → Fin (n + 1) ↦ (x 0 : ℕ))
@@ -718,7 +722,7 @@ theorem pq_boseEinstein_fact_moment_fst {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) 
     (∑' x : Fin (k + 1) → ℕ,
       ((pqBoseEinsteinPMF hp hq (k + 1) n) x).toReal *
         (p ^ (-((i₁ * x 0 : ℕ) : ℤ)) * pqDescFactorial p q (x 0) i₁)) =
-      p ^ (-((i₁ * n : ℕ) : ℤ)) * q ^ ((k + 1) * i₁) * pqFactorial p q i₁ *
+      p ^ (-((i₁ * n : ℕ) : ℤ)) * q ^ ((k + 1) * i₁) * QCalculus.pqFactorial p q i₁ *
         pqDescFactorial p q n i₁ / pqDescFactorial p q (k + 1 + i₁) i₁ := by
   rw [sum_pqBoseEinstein_fst_mul hp hq k n
     (fun x₁ ↦ p ^ (-((i₁ * x₁ : ℕ) : ℤ)) * pqDescFactorial p q x₁ i₁)]
@@ -729,18 +733,19 @@ theorem pq_boseEinstein_fact_moment_fst {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) 
     have hsum_r :
         (∑ r ∈ Finset.range (n - i₁ + 1),
           (p ^ (n - (i₁ + r)) * q ^ ((k + 1) * (i₁ + r)) *
-              pqBinom p q (k + (n - (i₁ + r))) (n - (i₁ + r)) / pqBinom p q (k + 1 + n) n) *
+              QCalculus.pqBinom p q (k + (n - (i₁ + r))) (n - (i₁ + r)) /
+              QCalculus.pqBinom p q (k + 1 + n) n) *
             (p ^ (-((i₁ * (i₁ + r) : ℕ) : ℤ)) * pqDescFactorial p q (i₁ + r) i₁)) =
-        (p ^ (-((i₁ * n : ℕ) : ℤ)) * q ^ ((k + 1) * i₁) * pqFactorial p q i₁ /
-            pqBinom p q (k + 1 + n) n) *
+        (p ^ (-((i₁ * n : ℕ) : ℤ)) * q ^ ((k + 1) * i₁) * QCalculus.pqFactorial p q i₁ /
+            QCalculus.pqBinom p q (k + 1 + n) n) *
           ∑ r ∈ Finset.range (n - i₁ + 1),
             p ^ ((n - i₁ - r) * (i₁ + 1)) * q ^ ((k + 1) * r) *
-              pqBinom p q ((i₁ + 1) + r - 1) r *
-              pqBinom p q ((k + 1) + (n - i₁ - r) - 1) (n - i₁ - r) := by
+              QCalculus.pqBinom p q ((i₁ + 1) + r - 1) r *
+              QCalculus.pqBinom p q ((k + 1) + (n - i₁ - r) - 1) (n - i₁ - r) := by
       rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun r hr ↦ ?_
       have hrle : r ≤ n - i₁ := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
       rw [pqDescFactorial_eq_factorial_mul_binom hp hq (by omega),
-        ← pqBinom_symm hp hq (show i₁ ≤ i₁ + r by omega), Nat.add_sub_cancel_left i₁ r]
+        ← QCalculus.pqBinom_sub_self p q (show i₁ ≤ i₁ + r by omega), Nat.add_sub_cancel_left i₁ r]
       have h4 : p ^ (n - i₁ - r) * p ^ (-((i₁ * (i₁ + r) : ℕ) : ℤ)) =
           p ^ (-((i₁ * n : ℕ) : ℤ)) * p ^ ((n - i₁ - r) * (i₁ + 1)) := by
         rw [← zpow_natCast, ← zpow_natCast, ← zpow_add₀ hp.ne', ← zpow_add₀ hp.ne']
@@ -749,9 +754,10 @@ theorem pq_boseEinstein_fact_moment_fst {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) 
         show (k + 1) + (n - i₁ - r) - 1 = k + (n - (i₁ + r)) by omega,
         show n - (i₁ + r) = n - i₁ - r by omega, mul_add, pow_add]
       calc _ = (p ^ (n - i₁ - r) * p ^ (-((i₁ * (i₁ + r) : ℕ) : ℤ))) *
-            (q ^ ((k + 1) * i₁) * q ^ ((k + 1) * r) * pqFactorial p q i₁ *
-              pqBinom p q (i₁ + r) r * pqBinom p q (k + (n - i₁ - r)) (n - i₁ - r)) /
-            pqBinom p q (k + 1 + n) n := by ring
+            (q ^ ((k + 1) * i₁) * q ^ ((k + 1) * r) * QCalculus.pqFactorial p q i₁ *
+              QCalculus.pqBinom p q (i₁ + r) r *
+              QCalculus.pqBinom p q (k + (n - i₁ - r)) (n - i₁ - r)) /
+            QCalculus.pqBinom p q (k + 1 + n) n := by ring
         _ = _ := by rw [h4]; ring
     rw [hsum_r, ← pq_multiset_vandermonde hp.ne' q (Nat.succ_pos i₁) (Nat.succ_pos k) (n - i₁),
       show (i₁ + 1) + (k + 1) - 1 + (n - i₁) = k + 1 + n by omega, div_mul_eq_mul_div,
@@ -770,7 +776,7 @@ theorem pq_boseEinstein_bivariate_marginal {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ 
     (((pqBoseEinsteinPMF hp hq (k + 2) n).map (fun x ↦ (x 0, x 1))) (a, b)).toReal =
       if a + b ≤ n then
         p ^ (2 * n - 2 * a - b) * q ^ ((k + 2) * a + (k + 1) * b) *
-          pqBinom p q (k + (n - a - b)) (n - a - b) / pqBinom p q (k + 2 + n) n
+          QCalculus.pqBinom p q (k + (n - a - b)) (n - a - b) / QCalculus.pqBinom p q (k + 2 + n) n
       else 0 := by
   classical
   rw [pqBoseEinsteinPMF_def, PMF.map_comp, toReal_map_apply_fintype]
@@ -807,7 +813,7 @@ theorem pq_boseEinstein_bivariate_marginal {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ 
         (∑ tl : Fin k → Fin (n + 1),
           pqBoseEinsteinWeight p q (k + 2) n (Fin.cons a (Fin.cons b fun j ↦ (tl j : ℕ)))) =
         (p ^ (2 * n - 2 * a - b) * q ^ ((k + 2) * a + (k + 1) * b) /
-            pqBinom p q (k + 2 + n) n) *
+            QCalculus.pqBinom p q (k + 2 + n) n) *
           ∑ tl : Fin k → Fin (n + 1) with (∑ j : Fin k, (tl j : ℕ)) ≤ n - a - b,
             p ^ (k * (n - a - b) - weightedDescSum (fun j ↦ (tl j : ℕ))) *
               q ^ weightedDescSum (fun j ↦ (tl j : ℕ)) := by
@@ -839,7 +845,8 @@ private lemma sum_pqBoseEinstein_biv_mul {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q)
       ((pqBoseEinsteinPMF hp hq (k + 2) n) x).toReal * f (x 0) (x 1)) =
       ∑ a ∈ Finset.range (n + 1), ∑ b ∈ Finset.range (n - a + 1),
         (p ^ (2 * n - 2 * a - b) * q ^ ((k + 2) * a + (k + 1) * b) *
-          pqBinom p q (k + (n - a - b)) (n - a - b) / pqBinom p q (k + 2 + n) n) * f a b := by
+          QCalculus.pqBinom p q (k + (n - a - b)) (n - a - b) /
+          QCalculus.pqBinom p q (k + 2 + n) n) * f a b := by
   rw [tsum_pqBoseEinsteinPMF_mul hp hq (k + 2) n (fun x ↦ f (x 0) (x 1)),
     ← Finset.sum_fiberwise_of_maps_to (s := Finset.univ)
       (t := Finset.range (n + 1) ×ˢ Finset.range (n + 1))
@@ -854,7 +861,7 @@ private lemma sum_pqBoseEinstein_biv_mul {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q)
         ((pqBoseEinsteinFinPMF hp hq (k + 2) n) y).toReal * f (y 0 : ℕ) (y 1 : ℕ)) =
       (if a + b ≤ n then
         p ^ (2 * n - 2 * a - b) * q ^ ((k + 2) * a + (k + 1) * b) *
-          pqBinom p q (k + (n - a - b)) (n - a - b) / pqBinom p q (k + 2 + n) n
+          QCalculus.pqBinom p q (k + (n - a - b)) (n - a - b) / QCalculus.pqBinom p q (k + 2 + n) n
       else 0) * f a b := fun b ↦ by
     have hm := pq_boseEinstein_bivariate_marginal hp hq k n a b
     rw [pqBoseEinsteinPMF_def, PMF.map_comp, toReal_map_apply_fintype] at hm
@@ -924,14 +931,15 @@ theorem pq_boseEinstein_mixed_moment {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (k 
             pqDescFactorial p q (x 1) i₂))) =
       p ^ ((i₁ * i₂ + i₂ : ℤ) - ((i₁ + i₂) * n : ℤ)) *
         q ^ ((k + 1) * (i₁ + i₂) + (i₂ + 1) * i₁) *
-        pqFactorial p q i₁ * pqFactorial p q i₂ * pqDescFactorial p q n (i₁ + i₂) /
+        QCalculus.pqFactorial p q i₁ * QCalculus.pqFactorial p q i₂ *
+        pqDescFactorial p q n (i₁ + i₂) /
         pqDescFactorial p q (k + 2 + i₁ + i₂) (i₁ + i₂) := by
   rw [sum_pqBoseEinstein_biv_mul hp hq k n (fun a b ↦
     p ^ (-((i₁ * a : ℕ) : ℤ)) * pqDescFactorial p q a i₁ *
       (p ^ (-((i₂ * (a + b) : ℕ) : ℤ)) * q ^ (i₂ * a) * pqDescFactorial p q b i₂))]
   let T : ℕ → ℕ → ℝ := fun a b ↦
     (p ^ (2 * n - 2 * a - b) * q ^ ((k + 2) * a + (k + 1) * b) *
-      pqBinom p q (k + (n - a - b)) (n - a - b) / pqBinom p q (k + 2 + n) n) *
+      QCalculus.pqBinom p q (k + (n - a - b)) (n - a - b) / QCalculus.pqBinom p q (k + 2 + n) n) *
       (p ^ (-((i₁ * a : ℕ) : ℤ)) * pqDescFactorial p q a i₁ *
         (p ^ (-((i₂ * (a + b) : ℕ) : ℤ)) * q ^ (i₂ * a) * pqDescFactorial p q b i₂))
   change (∑ a ∈ Finset.range (n + 1), ∑ b ∈ Finset.range (n - a + 1), T a b) = _
@@ -942,31 +950,32 @@ theorem pq_boseEinstein_mixed_moment {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (k 
         ring)]
     set C : ℝ := p ^ ((i₁ * i₂ + i₂ : ℤ) - ((i₁ + i₂) * n : ℤ)) *
       q ^ ((k + 1) * (i₁ + i₂) + (i₂ + 1) * i₁) *
-      pqFactorial p q i₁ * pqFactorial p q i₂ / pqBinom p q (k + 2 + n) n
+      QCalculus.pqFactorial p q i₁ * QCalculus.pqFactorial p q i₂ /
+      QCalculus.pqBinom p q (k + 2 + n) n
     have houter : ∀ c ∈ Finset.range (n - (i₁ + i₂) + 1),
         (∑ a' ∈ Finset.range (c + 1), T (i₁ + a') (i₂ + (c - a'))) =
         C * (p ^ ((n - (i₁ + i₂) - c) * (i₁ + i₂ + 2)) * q ^ ((k + 1) * c) *
-          pqBinom p q ((i₁ + i₂ + 2) + c - 1) c *
-          pqBinom p q ((k + 1) + (n - (i₁ + i₂) - c) - 1) (n - (i₁ + i₂) - c)) := by
+          QCalculus.pqBinom p q ((i₁ + i₂ + 2) + c - 1) c *
+          QCalculus.pqBinom p q ((k + 1) + (n - (i₁ + i₂) - c) - 1) (n - (i₁ + i₂) - c)) := by
       intro c hc
       have hcle : c ≤ n - (i₁ + i₂) := Nat.lt_succ_iff.mp (Finset.mem_range.mp hc)
       have hterm : ∀ a' ∈ Finset.range (c + 1), T (i₁ + a') (i₂ + (c - a')) =
           (C * (p ^ ((n - (i₁ + i₂) - c) * (i₁ + i₂ + 2)) * q ^ ((k + 1) * c) *
-            pqBinom p q ((k + 1) + (n - (i₁ + i₂) - c) - 1) (n - (i₁ + i₂) - c))) *
+            QCalculus.pqBinom p q ((k + 1) + (n - (i₁ + i₂) - c) - 1) (n - (i₁ + i₂) - c))) *
             (p ^ ((c - a') * (i₁ + 1)) * q ^ ((i₂ + 1) * a') *
-              pqBinom p q ((i₁ + 1) + a' - 1) a' *
-              pqBinom p q ((i₂ + 1) + (c - a') - 1) (c - a')) := fun a' ha' ↦ by
+              QCalculus.pqBinom p q ((i₁ + 1) + a' - 1) a' *
+              QCalculus.pqBinom p q ((i₂ + 1) + (c - a') - 1) (c - a')) := fun a' ha' ↦ by
         have ha'le : a' ≤ c := Nat.lt_succ_iff.mp (Finset.mem_range.mp ha')
         dsimp only [T]
         rw [pqDescFactorial_eq_factorial_mul_binom hp hq (by omega),
           pqDescFactorial_eq_factorial_mul_binom hp hq (by omega),
-          ← pqBinom_symm hp hq (show i₁ ≤ i₁ + a' by omega),
-          ← pqBinom_symm hp hq (show i₂ ≤ i₂ + (c - a') by omega),
+          ← QCalculus.pqBinom_sub_self p q (show i₁ ≤ i₁ + a' by omega),
+          ← QCalculus.pqBinom_sub_self p q (show i₂ ≤ i₂ + (c - a') by omega),
           Nat.add_sub_cancel_left i₁ a', Nat.add_sub_cancel_left i₂ (c - a'),
-          show pqBinom p q (k + (n - (i₁ + a') - (i₂ + (c - a'))))
+          show QCalculus.pqBinom p q (k + (n - (i₁ + a') - (i₂ + (c - a'))))
               (n - (i₁ + a') - (i₂ + (c - a'))) =
-              pqBinom p q ((k + 1) + (n - (i₁ + i₂) - c) - 1) (n - (i₁ + i₂) - c) from
-            congrArg₂ (pqBinom p q) (by omega) (by omega),
+              QCalculus.pqBinom p q ((k + 1) + (n - (i₁ + i₂) - c) - 1) (n - (i₁ + i₂) - c) from
+            congrArg₂ (QCalculus.pqBinom p q) (by omega) (by omega),
           show (i₁ + 1) + a' - 1 = i₁ + a' by omega,
           show (i₂ + 1) + (c - a') - 1 = i₂ + (c - a') by omega]
         have hp_exp :
@@ -988,10 +997,11 @@ theorem pq_boseEinstein_mixed_moment {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (k 
                   p ^ (-((i₁ * (i₁ + a') : ℕ) : ℤ)) *
                   p ^ (-((i₂ * (i₁ + a' + (i₂ + (c - a'))) : ℕ) : ℤ))) *
                 (q ^ ((k + 2) * (i₁ + a') + (k + 1) * (i₂ + (c - a'))) * q ^ (i₂ * (i₁ + a'))) *
-                pqFactorial p q i₁ * pqFactorial p q i₂ *
-                pqBinom p q ((k + 1) + (n - (i₁ + i₂) - c) - 1) (n - (i₁ + i₂) - c) *
-                pqBinom p q (i₁ + a') a' * pqBinom p q (i₂ + (c - a')) (c - a') /
-                pqBinom p q (k + 2 + n) n := by ring
+                QCalculus.pqFactorial p q i₁ * QCalculus.pqFactorial p q i₂ *
+                QCalculus.pqBinom p q ((k + 1) + (n - (i₁ + i₂) - c) - 1) (n - (i₁ + i₂) - c) *
+                QCalculus.pqBinom p q (i₁ + a') a' *
+                QCalculus.pqBinom p q (i₂ + (c - a')) (c - a') /
+                QCalculus.pqBinom p q (k + 2 + n) n := by ring
           _ = _ := by rw [hp_exp, hq_exp]; dsimp only [C]; ring
       rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum,
         ← pq_multiset_vandermonde hp.ne' q (Nat.succ_pos i₁) (Nat.succ_pos i₂) c,
@@ -1021,11 +1031,11 @@ theorem pq_boseEinstein_weighted_snd {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (k 
       ((pqBoseEinsteinPMF hp hq (k + 2) n) x).toReal *
         (p ^ (-((i₂ * (x 0 + x 1) : ℕ) : ℤ)) * q ^ (i₂ * x 0) *
           pqDescFactorial p q (x 1) i₂)) =
-      p ^ (-((i₂ * (n - 1) : ℕ) : ℤ)) * q ^ ((k + 1) * i₂) * pqFactorial p q i₂ *
+      p ^ (-((i₂ * (n - 1) : ℕ) : ℤ)) * q ^ ((k + 1) * i₂) * QCalculus.pqFactorial p q i₂ *
         pqDescFactorial p q n i₂ / pqDescFactorial p q (k + 2 + i₂) i₂ := by
   have hmix := pq_boseEinstein_mixed_moment hp hq k n 0 i₂
   simp only [zero_mul, mul_zero, Nat.cast_zero, neg_zero, zpow_zero, pqDescFactorial_zero,
-    mul_one, one_mul, zero_add, pqFactorial_zero, add_zero] at hmix
+    mul_one, one_mul, zero_add, QCalculus.pqFactorial_zero, add_zero] at hmix
   rw [hmix]
   cases n with
   | zero => cases i₂ with
@@ -1043,38 +1053,38 @@ $\mathrm{Cov}(p^{-X_1} [X_1]_{p,q}, p^{-(X_1 + X_2)} q^{X_1} [X_2]_{p,q})
 theorem pq_boseEinstein_cov {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (k n : ℕ) :
     (∑' x : Fin (k + 2) → ℕ,
       ((pqBoseEinsteinPMF hp hq (k + 2) n) x).toReal *
-        ((p ^ (-((x 0 : ℕ) : ℤ)) * pqNumber p q (x 0)) *
-          (p ^ (-((x 0 + x 1 : ℕ) : ℤ)) * q ^ (x 0) * pqNumber p q (x 1)))) -
+        ((p ^ (-((x 0 : ℕ) : ℤ)) * QCalculus.pqInt p q (x 0)) *
+          (p ^ (-((x 0 + x 1 : ℕ) : ℤ)) * q ^ (x 0) * QCalculus.pqInt p q (x 1)))) -
       (∑' x : Fin (k + 2) → ℕ,
         ((pqBoseEinsteinPMF hp hq (k + 2) n) x).toReal *
-          (p ^ (-((x 0 : ℕ) : ℤ)) * pqNumber p q (x 0))) *
+          (p ^ (-((x 0 : ℕ) : ℤ)) * QCalculus.pqInt p q (x 0))) *
       (∑' x : Fin (k + 2) → ℕ,
         ((pqBoseEinsteinPMF hp hq (k + 2) n) x).toReal *
-          (p ^ (-((x 0 + x 1 : ℕ) : ℤ)) * q ^ (x 0) * pqNumber p q (x 1))) =
-      p ^ (1 - (2 * n : ℤ)) * q ^ (2 * k + 3) * pqNumber p q n *
-        (p * q * pqNumber p q (n - 1) * pqNumber p q (k + 3) -
-          pqNumber p q n * pqNumber p q (k + 4)) /
-        ((pqNumber p q (k + 3)) ^ 2 * pqNumber p q (k + 4)) := by
+          (p ^ (-((x 0 + x 1 : ℕ) : ℤ)) * q ^ (x 0) * QCalculus.pqInt p q (x 1))) =
+      p ^ (1 - (2 * n : ℤ)) * q ^ (2 * k + 3) * QCalculus.pqInt p q n *
+        (p * q * QCalculus.pqInt p q (n - 1) * QCalculus.pqInt p q (k + 3) -
+          QCalculus.pqInt p q n * QCalculus.pqInt p q (k + 4)) /
+        ((QCalculus.pqInt p q (k + 3)) ^ 2 * QCalculus.pqInt p q (k + 4)) := by
   have h1 := pq_boseEinstein_fact_moment_fst hp hq (k + 1) n 1
   have h2 := pq_boseEinstein_weighted_snd hp hq k n 1
   have h12 := pq_boseEinstein_mixed_moment hp hq k n 1 1
   simp only [one_mul, mul_one, zero_add, one_add_one_eq_two, pqDescFactorial_one,
-    pqFactorial_succ, pqFactorial_zero, pqNumber_one, pqDescFactorial_two,
-    show k + 1 + 1 + 1 = k + 3 by omega, show k + 1 + 1 = k + 2 by omega,
-    show k + 2 + 1 + 1 = k + 4 by omega] at h1 h2 h12
+    QCalculus.pqFactorial_succ, QCalculus.pqFactorial_zero, QCalculus.pqInt_one_right,
+    pqDescFactorial_two, show k + 1 + 1 + 1 = k + 3 by omega,
+    show k + 1 + 1 = k + 2 by omega, show k + 2 + 1 + 1 = k + 4 by omega] at h1 h2 h12
   rw [show (∑' x : Fin (k + 2) → ℕ,
       ((pqBoseEinsteinPMF hp hq (k + 2) n) x).toReal *
-        ((p ^ (-((x 0 : ℕ) : ℤ)) * pqNumber p q (x 0)) *
-          (p ^ (-((x 0 + x 1 : ℕ) : ℤ)) * q ^ (x 0) * pqNumber p q (x 1)))) =
+        ((p ^ (-((x 0 : ℕ) : ℤ)) * QCalculus.pqInt p q (x 0)) *
+          (p ^ (-((x 0 + x 1 : ℕ) : ℤ)) * q ^ (x 0) * QCalculus.pqInt p q (x 1)))) =
       p ^ ((2 : ℤ) - ((2 * n : ℕ) : ℤ)) * q ^ ((k + 1) * 2 + 2) *
-        (pqNumber p q n * pqNumber p q (n - 1)) /
-        (pqNumber p q (k + 4) * pqNumber p q (k + 3)) from by
+        (QCalculus.pqInt p q n * QCalculus.pqInt p q (n - 1)) /
+        (QCalculus.pqInt p q (k + 4) * QCalculus.pqInt p q (k + 3)) from by
       convert h12 using 1; push_cast; ring, h1, h2]
   cases n with
   | zero => simp
   | succ m =>
-    have hp3 : pqNumber p q (k + 3) ≠ 0 := (pqNumber_pos hp hq (by omega)).ne'
-    have hp4 : pqNumber p q (k + 4) ≠ 0 := (pqNumber_pos hp hq (by omega)).ne'
+    have hp3 : QCalculus.pqInt p q (k + 3) ≠ 0 := (pqInt_pos_of_nonneg hp hq (by omega)).ne'
+    have hp4 : QCalculus.pqInt p q (k + 4) ≠ 0 := (pqInt_pos_of_nonneg hp hq (by omega)).ne'
     simp only [Nat.add_sub_cancel]; push_cast
     have hp1 : p ^ (1 - 2 * ((m : ℤ) + 1)) = p ^ (-((m : ℤ) + 1)) * p ^ (-(m : ℤ)) := by
       rw [← zpow_add₀ hp.ne']; congr 1; ring
@@ -1089,10 +1099,11 @@ theorem pq_boseEinstein_cov {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (k n : ℕ) 
 for all $p, q \in \mathbb{R}$ and $1 \le x$,
 $[x]_{p, q}^2 = q \, [x]_{p, q} [x - 1]_{p, q} + p^{x - 1} [x]_{p, q}$. -/
 theorem pqNumber_sq_eq (p q : ℝ) {x : ℕ} (hx : 1 ≤ x) :
-    (pqNumber p q x) ^ 2 =
-      q * (pqNumber p q x * pqNumber p q (x - 1)) + p ^ (x - 1) * pqNumber p q x := by
+    (QCalculus.pqInt p q x) ^ 2 =
+      q * (QCalculus.pqInt p q x * QCalculus.pqInt p q (x - 1)) +
+        p ^ (x - 1) * QCalculus.pqInt p q x := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hx
-  rw [Nat.add_sub_cancel, pqNumber_succ]; ring
+  rw [Nat.add_sub_cancel, QCalculus.pqInt_succ']; ring
 
 end MarginalsAndMoments
 

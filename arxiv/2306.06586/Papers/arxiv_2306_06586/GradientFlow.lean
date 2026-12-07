@@ -73,13 +73,13 @@ models with the quartic double-well potential on periodic boxes.
 - Formalization note on `arXiv:2306.06586v1`, Section 1 (`main.tex:153`): in the introductory prose
   following eq. (1.1), the `L²` gradient-flow operator is written informally as `𝒢 = I`, whereas in
   Section 2.1 (`main.tex:251`), Corollary 2.4 (`main.tex:337`), Section 3.1 (`main.tex:434`),
-  Corollary 3.3 (`main.tex:525`), and the Allen–Cahn system eq. (4.2a) (`main.tex:618`), the
+  Corollary 3.2 (`main.tex:525`), and the Allen–Cahn system eq. (4.2a) (`main.tex:618`), the
   dissipative operator is `𝒢 = -I` (and `-M I` with `M ≥ 0`). Indeed, `𝒢 = +I` violates
   dissipativity `(𝒢 μ, μ) ≤ 0` on nonzero constant potentials (`not_isDissipativeBoxOp_id`), while
   `l2FlowOp μ = -μ` satisfies `(𝒢 μ, μ) = -‖μ‖² ≤ 0` (`isDissipativeBoxOp_l2FlowOp`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,6 +97,7 @@ variable {d : ℕ}
 
 /-- Ginzburg–Landau free-energy density `(ε² / 2) * ‖spatialGrad φ x‖² + F(φ x)` with interfacial
 stiffness parameter `ε` and bulk potential `F`. -/
+@[expose]
 def freeEnergyDensity (ε : ℝ) (F : ℝ → ℝ) (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (ε ^ 2 / 2) * ‖spatialGrad φ x‖ ^ 2 + F (φ x)
@@ -107,6 +108,7 @@ theorem freeEnergyDensity_def (ε : ℝ) (F : ℝ → ℝ) (φ : EuclideanSpace 
     freeEnergyDensity ε F φ x = (ε ^ 2 / 2) * ‖spatialGrad φ x‖ ^ 2 + F (φ x) := rfl
 
 /-- Unit-stiffness (`ε = 1`) free-energy density `(1 / 2) * ‖spatialGrad φ x‖² + F(φ x)`. -/
+@[expose]
 def unitFreeEnergyDensity (F : ℝ → ℝ) (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := freeEnergyDensity 1 F φ x
 theorem unitFreeEnergyDensity_def (F : ℝ → ℝ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -118,6 +120,7 @@ theorem unitFreeEnergyDensity_def (F : ℝ → ℝ) (φ : EuclideanSpace ℝ (Fi
 
 /-- Total Ginzburg–Landau free energy `∫ x in euclideanBox a b, freeEnergyDensity ε F φ x` on the
 rectangular box `euclideanBox a b`. -/
+@[expose]
 def freeEnergy (a b : EuclideanSpace ℝ (Fin d)) (ε : ℝ) (F : ℝ → ℝ)
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   ∫ x in euclideanBox a b, freeEnergyDensity ε F φ x
@@ -127,6 +130,7 @@ theorem freeEnergy_def (a b : EuclideanSpace ℝ (Fin d)) (ε : ℝ) (F : ℝ �
 
 /-- Unit-stiffness (`ε = 1`) split free-energy functional
 `(1 / 2) * ∫ ‖spatialGrad φ x‖² + ∫ F(φ x)` on `euclideanBox a b`. -/
+@[expose]
 def unitFreeEnergy (a b : EuclideanSpace ℝ (Fin d)) (F : ℝ → ℝ)
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   (1 / 2) * (∫ x in euclideanBox a b, ‖spatialGrad φ x‖ ^ 2) + ∫ x in euclideanBox a b, F (φ x)
@@ -169,6 +173,7 @@ theorem freeEnergy_one_eq_unitFreeEnergy (a b : EuclideanSpace ℝ (Fin d)) {F :
   rw [freeEnergy_eq_add a b 1 hF hφ, unitFreeEnergy_def]; norm_num
 
 /-- Variational chemical potential `-ε² * Δ φ x + f(φ x)` associated with the free energy. -/
+@[expose]
 def chemicalPotential (ε : ℝ) (f : ℝ → ℝ) (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := -ε ^ 2 * Δ φ x + f (φ x)
 theorem chemicalPotential_def (ε : ℝ) (f : ℝ → ℝ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -178,6 +183,7 @@ theorem chemicalPotential_def (ε : ℝ) (f : ℝ → ℝ) (φ : EuclideanSpace 
     chemicalPotential ε f φ x = -ε ^ 2 * Δ φ x + f (φ x) := rfl
 
 /-- Unit-stiffness (`ε = 1`) chemical potential `-Δ φ x + f(φ x)`. -/
+@[expose]
 def unitChemicalPotential (f : ℝ → ℝ) (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := -Δ φ x + f (φ x)
 theorem unitChemicalPotential_def (f : ℝ → ℝ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -191,6 +197,7 @@ theorem chemicalPotential_one (f : ℝ → ℝ) (φ : EuclideanSpace ℝ (Fin d)
     chemicalPotential 1 f φ = unitChemicalPotential f φ := by ext x; simp
 
 /-- The quartic Ginzburg–Landau double-well bulk potential `F(φ) = (1 / 4) * (φ² - 1)²`. -/
+@[expose]
 def doubleWellPotential (φ : ℝ) : ℝ := (1 / 4 : ℝ) * (φ ^ 2 - 1) ^ 2
 theorem doubleWellPotential_def :
     doubleWellPotential = fun φ : ℝ ↦ (1 / 4 : ℝ) * (φ ^ 2 - 1) ^ 2 := rfl
@@ -198,6 +205,7 @@ theorem doubleWellPotential_def :
     doubleWellPotential φ = (1 / 4 : ℝ) * (φ ^ 2 - 1) ^ 2 := rfl
 
 /-- Derivative `f(φ) = φ * (φ² - 1)` of `doubleWellPotential`. -/
+@[expose]
 def doubleWellDeriv (φ : ℝ) : ℝ := φ * (φ ^ 2 - 1)
 theorem doubleWellDeriv_def : doubleWellDeriv = fun φ : ℝ ↦ φ * (φ ^ 2 - 1) := rfl
 @[simp, grind =] theorem doubleWellDeriv_apply (φ : ℝ) : doubleWellDeriv φ = φ * (φ ^ 2 - 1) := rfl
@@ -227,6 +235,7 @@ theorem hasDerivAt_doubleWellPotential (φ : ℝ) :
 /-- Predicate expressing that a spatial operator `G` on scalar fields is dissipative on
 `euclideanBox a b` for `C²` box-periodic chemical potentials: `G μ` is continuous on the box and
 `∫ x in euclideanBox a b, G μ x * μ x ≤ 0`. -/
+@[expose]
 def IsDissipativeBoxOp (a b : EuclideanSpace ℝ (Fin d))
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ)) : Prop :=
   ∀ μ : EuclideanSpace ℝ (Fin d) → ℝ, ContDiff ℝ 2 μ → IsBoxPeriodic a b μ →
@@ -267,12 +276,14 @@ theorem IsDissipativeBoxOp.integral_mul_self_nonpos {a b : EuclideanSpace ℝ (F
     ∫ x in euclideanBox a b, G μ x * μ x ≤ 0 := (hG μ hμ hper).2
 
 /-- Unit-mobility `L²` gradient-flow operator `l2FlowOp μ x = -μ x` (`𝒢 = -I`). -/
+@[expose]
 def l2FlowOp (μ : EuclideanSpace ℝ (Fin d) → ℝ) : EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ -μ x
 theorem l2FlowOp_def (μ : EuclideanSpace ℝ (Fin d) → ℝ) : l2FlowOp μ = fun x ↦ -μ x := rfl
 @[simp, grind =] theorem l2FlowOp_apply (μ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : l2FlowOp μ x = -μ x := rfl
 
 /-- Allen–Cahn `L²` mobility operator `allenCahnFlowOp M μ x = -M * μ x` (`𝒢 = -M I`). -/
+@[expose]
 def allenCahnFlowOp (M : ℝ) (μ : EuclideanSpace ℝ (Fin d) → ℝ) :
     EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ -M * μ x
 theorem allenCahnFlowOp_def (M : ℝ) (μ : EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -281,12 +292,14 @@ theorem allenCahnFlowOp_def (M : ℝ) (μ : EuclideanSpace ℝ (Fin d) → ℝ) 
     (x : EuclideanSpace ℝ (Fin d)) : allenCahnFlowOp M μ x = -M * μ x := rfl
 
 /-- Unit-mobility `H⁻¹` gradient-flow operator `hMinusOneFlowOp μ = Δ μ` (`𝒢 = Δ`). -/
+@[expose]
 def hMinusOneFlowOp (μ : EuclideanSpace ℝ (Fin d) → ℝ) : EuclideanSpace ℝ (Fin d) → ℝ := Δ μ
 theorem hMinusOneFlowOp_def (μ : EuclideanSpace ℝ (Fin d) → ℝ) : hMinusOneFlowOp μ = Δ μ := rfl
 @[simp, grind =] theorem hMinusOneFlowOp_apply (μ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : hMinusOneFlowOp μ x = Δ μ x := rfl
 
 /-- Cahn–Hilliard `H⁻¹` mobility operator `cahnHilliardFlowOp M μ x = M * Δ μ x` (`𝒢 = M Δ`). -/
+@[expose]
 def cahnHilliardFlowOp (M : ℝ) (μ : EuclideanSpace ℝ (Fin d) → ℝ) :
     EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ M * Δ μ x
 theorem cahnHilliardFlowOp_def (M : ℝ) (μ : EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -370,6 +383,7 @@ variable {d : ℕ}
 
 /-- Pointwise continuous gradient-flow system at time `t`:
 `∂_t φ(t, x) = G(μ t)(x)` with `μ(t, x) = -ε² Δ φ(t, x) + f(φ(t, x))`. -/
+@[expose]
 def IsGradientFlowSolution
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (ε : ℝ) (f : ℝ → ℝ) (φ μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) (t : ℝ) : Prop :=
@@ -387,6 +401,7 @@ theorem isGradientFlowSolution_def
 
 /-- Unit-stiffness (`ε = 1`) continuous gradient-flow system:
 `∂_t φ(t, x) = G(μ t)(x)` and `μ(t, x) = -Δ φ(t, x) + f(φ(t, x))`. -/
+@[expose]
 def IsUnitGradientFlowSolution
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (f : ℝ → ℝ) (φ μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) (t : ℝ) : Prop :=
@@ -409,6 +424,7 @@ theorem isGradientFlowSolution_one_iff_isUnitGradientFlowSolution
     IsGradientFlowSolution G 1 f φ μ t ↔ IsUnitGradientFlowSolution G f φ μ t := by simp
 
 /-- Continuous Allen–Cahn phase-field equation `∂_t φ = -M μ`, `μ = -ε² Δ φ + f(φ)`. -/
+@[expose]
 def IsAllenCahnSolution (M ε : ℝ) (f : ℝ → ℝ)
     (φ μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) (t : ℝ) : Prop :=
   IsGradientFlowSolution (allenCahnFlowOp M) ε f φ μ t
@@ -422,6 +438,7 @@ theorem isAllenCahnSolution_def (M ε : ℝ) (f : ℝ → ℝ)
         μ t x = -ε ^ 2 * Δ (φ t) x + f (φ t x) := by simp [IsAllenCahnSolution]
 
 /-- Continuous Cahn–Hilliard phase-field equation `∂_t φ = M Δ μ`, `μ = -ε² Δ φ + f(φ)`. -/
+@[expose]
 def IsCahnHilliardSolution (M ε : ℝ) (f : ℝ → ℝ)
     (φ μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) (t : ℝ) : Prop :=
   IsGradientFlowSolution (cahnHilliardFlowOp M) ε f φ μ t
@@ -576,12 +593,14 @@ section IEQ
 variable {d : ℕ}
 
 /-- IEQ scalar auxiliary transformation `r(φ) = √(F(φ) + A₁)`. -/
+@[expose]
 def ieqAux (F : ℝ → ℝ) (A₁ φ : ℝ) : ℝ := Real.sqrt (F φ + A₁)
 theorem ieqAux_def (F : ℝ → ℝ) (A₁ : ℝ) : ieqAux F A₁ = fun φ ↦ Real.sqrt (F φ + A₁) := rfl
 @[simp, grind =] theorem ieqAux_apply (F : ℝ → ℝ) (A₁ φ : ℝ) :
     ieqAux F A₁ φ = Real.sqrt (F φ + A₁) := rfl
 
 /-- IEQ chain-rule weight `P(φ) = f(φ) / (2 * √(F(φ) + A₁))`. -/
+@[expose]
 def ieqWeight (F f : ℝ → ℝ) (A₁ φ : ℝ) : ℝ := f φ / (2 * Real.sqrt (F φ + A₁))
 theorem ieqWeight_def (F f : ℝ → ℝ) (A₁ : ℝ) :
     ieqWeight F f A₁ = fun φ ↦ f φ / (2 * Real.sqrt (F φ + A₁)) := rfl
@@ -612,6 +631,7 @@ theorem hasDerivAt_ieqAux {F f : ℝ → ℝ} {A₁ φ : ℝ} (hF : HasDerivAt F
 
 /-- Continuous IEQ reformulated gradient-flow system at time `t`:
 `∂_t φ = G μ`, `μ = -Δ φ + 2 r P`, `∂_t r = P * ∂_t φ`, and `P = ieqWeight F f A₁ φ`. -/
+@[expose]
 def IsIEQFlowSolution
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (F f : ℝ → ℝ) (A₁ : ℝ) (φ μ r P : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) (t : ℝ) : Prop :=
@@ -667,6 +687,7 @@ theorem isIEQFlowSolution_iff_isUnitGradientFlowSolution
 /-- Weight-parametric first-order semi-discrete IEQ step:
 `(φ_new - φ_old) / Δt = G μ_new`, `μ_new = -Δ φ_new + 2 r_new P_old`, and
 `r_new - r_old = P_old * (φ_new - φ_old)`. -/
+@[expose]
 def IsIEQStepWithWeight (Δt : ℝ)
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (P_old φ_old r_old φ_new μ_new r_new : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
@@ -690,6 +711,7 @@ theorem isIEQStepWithWeight_def (Δt : ℝ)
 
 /-- First-order semi-discrete IEQ scheme step with explicit weight
 `P_old x = ieqWeight F f A₁ (φ_old x)`. -/
+@[expose]
 def IsIEQStep (Δt : ℝ)
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (F f : ℝ → ℝ) (A₁ : ℝ)
@@ -725,6 +747,7 @@ theorem isIEQStep_iff_isIEQStepWithWeight {Δt : ℝ}
   simp [isIEQStep_def]
 
 /-- IEQ modified energy `(1 / 2) * ∫ ‖spatialGrad φ x‖² + ∫ (r x)²` on `euclideanBox a b`. -/
+@[expose]
 def ieqModifiedEnergy (a b : EuclideanSpace ℝ (Fin d))
     (φ r : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   (1 / 2) * (∫ x in euclideanBox a b, ‖spatialGrad φ x‖ ^ 2) + ∫ x in euclideanBox a b, (r x) ^ 2
@@ -850,6 +873,7 @@ section LSmooth1D
 
 /-- Global one-dimensional `L`-smoothness of `c : ℝ → ℝ`: `0 ≤ L`, `c` is differentiable on `ℝ`,
 and `|deriv c x - deriv c y| ≤ L * |x - y|` for all `x, y : ℝ`. -/
+@[expose]
 def IsLSmooth1D (L : ℝ) (c : ℝ → ℝ) : Prop :=
   0 ≤ L ∧ Differentiable ℝ c ∧ ∀ x y : ℝ, |deriv c x - deriv c y| ≤ L * |x - y|
 theorem isLSmooth1D_def (L : ℝ) (c : ℝ → ℝ) :
@@ -860,6 +884,7 @@ theorem isLSmooth1D_def (L : ℝ) (c : ℝ → ℝ) :
       0 ≤ L ∧ Differentiable ℝ c ∧ ∀ x y : ℝ, |deriv c x - deriv c y| ≤ L * |x - y| := Iff.rfl
 
 /-- Subset-restricted one-dimensional `L`-smoothness of `c : ℝ → ℝ` on `K : Set ℝ`. -/
+@[expose]
 def IsLSmoothOn1D (L : ℝ) (K : Set ℝ) (c : ℝ → ℝ) : Prop :=
   0 ≤ L ∧ Differentiable ℝ c ∧ ∀ x ∈ K, ∀ y ∈ K, |deriv c x - deriv c y| ≤ L * |x - y|
 theorem isLSmoothOn1D_def (L : ℝ) (K : Set ℝ) (c : ℝ → ℝ) :

@@ -23,7 +23,7 @@ Formalization of the $\mathrm{U}(n)$-invariant Hermitian inner product on $V_n$,
 the $\mathrm{Ad}(\mathrm{U}(n))$-invariant trace inner product on $\mathfrak{gl}(n, \mathbb{C})$,
 and the real Hilbert space $\mathrm{i}\mathfrak{u}(n) = \mathrm{HermitianEnd}$ from Section 3 of
 Zhiqi Chen, Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
-(`arXiv:2301.13203v1`), proved in Lean with standard axioms.
+(`arXiv:2301.13203v3`), proved in Lean with standard axioms.
 
 ## Main declarations
 

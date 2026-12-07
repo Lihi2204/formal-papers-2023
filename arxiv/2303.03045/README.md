@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2303.03045v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title:** Ground states and Gibbs measures of Ising model with competing interactions and an external field on a Cayley tree  
 **Authors:** M. M. Rahmatullaev, M. A. Rasulova, and J. N. Asqarov  
 **Source:** `arXiv:2303.03045v1` (pinned to `arxiv_metadata.json`, submitted 2023-03-06; DOI: `10.1007/s10955-023-03129-z`; compiled source at `main.tex`)

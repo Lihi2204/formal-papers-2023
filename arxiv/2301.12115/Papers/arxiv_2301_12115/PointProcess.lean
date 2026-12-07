@@ -55,7 +55,7 @@ to establish:
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2301.12115v1, Section 2.1, lines 123–163):
+- `main.tex` (arXiv:2301.12115v2, Section 2.1, lines 123–163):
   - Lemma 2 (Splitting Property, lines 123–136): `renyiConditionRoot`, `renyiFinsetCond`,
     `renyiFinsetCondLeft`, `renyiFinsetCondRight`, `renyiFinsetCond_splitting`,
     `renyiCountCond_splitting`, `map_renyiPointConfigCond_left_right`,

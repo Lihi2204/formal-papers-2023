@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander V. Gheorghiu, David J. Pym,
-   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v1,
-   https://arxiv.org/abs/2301.02125v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v3,
+   https://arxiv.org/abs/2301.02125v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Mathlib.ModelTheory.Syntax
 # First-Order Logic Programming and Nominal Unification Constraints
 
 Formalization of Section 7 (, lines 2175–2394) of Alexander V. Gheorghiu and
-David J. Pym, *Defining Logical Systems via Algebraic Constraints on Proofs* (`arXiv:2301.02125v1`),
+David J. Pym, *Defining Logical Systems via Algebraic Constraints on Proofs* (`arXiv:2301.02125v3`),
 covering the Basic Logic Programming language (`BLP`), its operational sequent calculus `LB`, and
 the unification constraint system `LB ⊕ U` with nominal labels and unconditional faithfulness.
 Fresh-nominal adequacy/completeness (`LBUDeriv.adequate`, `LBUDeriv.complete_of_isOneShot`) live

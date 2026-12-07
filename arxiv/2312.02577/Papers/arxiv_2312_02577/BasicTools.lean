@@ -173,7 +173,7 @@ $\Gamma_i \ne 0$):
    `abs_lt_two_mul_abs_exp_sub_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_02577
 

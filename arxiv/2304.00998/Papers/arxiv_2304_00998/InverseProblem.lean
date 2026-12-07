@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravshan Ashurov, Yusuf Fayziev, Muattar
    Khudoykulova, "Forward and Inverse Problems for Subdiffusion Equation with Time-Dependent
-   Coefficients", arXiv:2304.00998 (v1), https://arxiv.org/abs/2304.00998. Original paper copyright
+   Coefficients", arXiv:2304.00998 (v2), https://arxiv.org/abs/2304.00998. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import PaperLib.Analysis.SpecialFunctions.KilbasSaigoMonotonicity
 
 Formalizes Section 4 (`Proof of Theorem \ref{th4}`, `main.tex:504-610`) and Theorem 1.4
 (`\label{th4}`, `\label{ux}`, `\label{fk}`, `\label{uff}`, `main.tex:265-291`) of
-`arXiv:2304.00998v1`: given $\varphi, \Psi \in D(A)$, the inverse problem `(1.2)`, `(1.6)` of
+`arXiv:2304.00998v2`: given $\varphi, \Psi \in D(A)$, the inverse problem `(1.2)`, `(1.6)` of
 determining the pair $\{u(t), f\}$ satisfying
 $\partial_t^\alpha u(t) + t^\beta A u(t) = t^\mu f$ on $(0, T]$,
 $\lim_{t \to 0^+} J^{\alpha - 1}_t u(t) = \varphi$, and $u(T) = \Psi$ admits a unique strong

@@ -33,8 +33,13 @@ Vamvakari, *On $q$-Order Statistics* (`arXiv:2311.12634`).
   - `Papers.arxiv_2311_12634.orderedPart3Inversions`, `Papers.arxiv_2311_12634.orderedPart3`,
     `Papers.arxiv_2311_12634.sum_orderedPart3_pow_inversions`,
     `Papers.arxiv_2311_12634.sum_orderedPart3_pow_inversions_inv`,
-    `Papers.arxiv_2311_12634.qmultinomialseries_counterexample`: cross-block inversion expansion
-    for ordered 3-partitions and counterexample to raw subset-element weights.
+    `Papers.arxiv_2311_12634.orderedPartInversions`, `Papers.arxiv_2311_12634.orderedPart`,
+    `Papers.arxiv_2311_12634.mem_orderedPart`,
+    `Papers.arxiv_2311_12634.sum_orderedPart_pow_inversions`,
+    `Papers.arxiv_2311_12634.sum_orderedPart_pow_inversions_inv`,
+    `Papers.arxiv_2311_12634.qmultinomialseries_counterexample`: cross-block inversion expansions
+    for ordered 3-partitions and general `m`-partitions, plus counterexample to raw
+    subset-element weights.
   - `Papers.arxiv_2311_12634.binaryMatrix`,
     `Papers.arxiv_2311_12634.sum_binaryMatrix_pow_weight`,
     `Papers.arxiv_2311_12634.qmultinomialseries2_counterexample`: $(0, 1)$-matrix summation
@@ -56,36 +61,39 @@ Vamvakari, *On $q$-Order Statistics* (`arXiv:2311.12634`).
 
 From `Vamvakari.tex` (Section 2.1, lines 94--152):
 
-* `\label{vandermonde}` (line 98): `Papers.arxiv_2311_12634.qVandermonde_falling`,
+* Unnumbered $q$-Vandermonde equation (line 98): `Papers.arxiv_2311_12634.qVandermonde_falling`,
   `Papers.arxiv_2311_12634.qVandermonde_binom_counterexample`.
-* `\label{q-identity1}` (line 103): `Papers.arxiv_2311_12634.sum_neg_one_pow_qBinom_div_qInt`,
+* Eq. (3) (line 103): `Papers.arxiv_2311_12634.sum_neg_one_pow_qBinom_div_qInt`,
   `Papers.arxiv_2311_12634.sum_neg_one_pow_qBinom_div_qReal`.
-* `\label{q-identity2}` (line 108):
+* Eq. (4) (line 108):
   `Papers.arxiv_2311_12634.sum_neg_one_pow_qBinom_div_qInt_inv`,
   `Papers.arxiv_2311_12634.sum_neg_one_pow_qBinom_div_qReal_inv`.
-* Line 111 & `\label{qbinom1}` (line 115): `Papers.arxiv_2311_12634.prod_one_add_mul_pow`,
+* Line 111 & Eq. (5) (line 115): `Papers.arxiv_2311_12634.prod_one_add_mul_pow`,
   `Papers.arxiv_2311_12634.prod_Icc_one_add_mul_pow`,
   `Papers.arxiv_2311_12634.prod_one_sub_mul_inv_pow_qInv`,
   `Papers.arxiv_2311_12634.prod_one_sub_mul_inv_pow`,
   `Papers.arxiv_2311_12634.prod_Icc_one_sub_mul_inv_pow`.
-* `\label{qmultinomialseries}` (line 141): `Papers.arxiv_2311_12634.permInversions`,
+* Eq. (9) (line 141): `Papers.arxiv_2311_12634.permInversions`,
   `Papers.arxiv_2311_12634.sum_perm_pow_inversions`,
   `Papers.arxiv_2311_12634.orderedPart3Inversions`, `Papers.arxiv_2311_12634.orderedPart3`,
   `Papers.arxiv_2311_12634.sum_orderedPart3_pow_inversions`,
+  `Papers.arxiv_2311_12634.orderedPartInversions`, `Papers.arxiv_2311_12634.orderedPart`,
+  `Papers.arxiv_2311_12634.sum_orderedPart_pow_inversions`,
+  `Papers.arxiv_2311_12634.sum_orderedPart_pow_inversions_inv`,
   `Papers.arxiv_2311_12634.qmultinomialseries_counterexample`.
-* `\label{qmultinomialseries2}` (line 148): `Papers.arxiv_2311_12634.binaryMatrix`,
+* Eq. (10) (line 148): `Papers.arxiv_2311_12634.binaryMatrix`,
   `Papers.arxiv_2311_12634.sum_binaryMatrix_pow_weight`,
   `Papers.arxiv_2311_12634.qmultinomialseries2_counterexample`.
 
 ## Formalization Notes
 
-* `\label{vandermonde}` (line 98) writes $\binom{x+y}{n}_q$ on the left-hand side while the
+* Line 98 ($q$-Vandermonde) writes $\binom{x+y}{n}_q$ on the left-hand side while the
   right-hand side sums products of $q$-falling factorials $[x]_k [y]_{n-k}$ without dividing by
   $[n]_q!$. The identity holds for the $q$-falling factorial $[x+y]_{q,n}$
   (`Papers.arxiv_2311_12634.qVandermonde_falling`) and fails as written for $\binom{x+y}{n}_q$
   at $n = 2$, $x = y = 1$ for every $0 < q < 1$
   (`Papers.arxiv_2311_12634.qVandermonde_binom_counterexample`).
-* `\label{qmultinomialseries}` (line 141) and `\label{qmultinomialseries2}` (line 148): the raw
+* Eq. (9) (line 141) and Eq. (10) (line 148): the raw
   subset-element weights $m_{j,1} + \cdots + m_{j,k_j} - \binom{k_j + 1}{2}$ in $\{1,\dots,n\}$
   without shifting by previously chosen blocks yield $2q + 2q^2 + 2q^3 \ne \binom{3}{1,1,1}_q$
   for $(k_1, k_2, k_3) = (1, 1, 1)$
@@ -97,7 +105,7 @@ From `Vamvakari.tex` (Section 2.1, lines 94--152):
   (`Papers.arxiv_2311_12634.sum_orderedPart3_pow_inversions`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_12634
 
@@ -109,7 +117,7 @@ section InversionsAndMultinomial
 
 /-- Number of inversions of a permutation $\sigma$ of `Fin n`, i.e., pairs $(i, j)$ with $i < j$
 and $\sigma(j) < \sigma(i)$. -/
-def permInversions {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=
+@[expose, nolint defsWithUnderscore] def permInversions {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=
   (Finset.univ.inversions σ).card
 
 /-- Defining inversion-set cardinality formula for `QCalculus.permInversions`. -/
@@ -237,6 +245,7 @@ theorem sum_perm_pow_inversions_inv {K : Type*} [Field K] {q : K} (hq : q ≠ 0)
 
 /-- Number of cross-block inversions of an ordered 3-partition $(A, B, C)$ of `Fin n`: pairs
 $(x, y)$ in $A \times B$, $A \times C$, or $B \times C$ with $y < x$. -/
+@[expose, nolint defsWithUnderscore]
 def orderedPart3Inversions {n : ℕ} (A B C : Finset (Fin n)) : ℕ :=
   ((A ×ˢ B).filter fun p ↦ p.2 < p.1).card +
     ((A ×ˢ C).filter fun p ↦ p.2 < p.1).card +
@@ -251,7 +260,7 @@ theorem orderedPart3Inversions_def {n : ℕ} (A B C : Finset (Fin n)) :
 
 /-- The finset of ordered 3-partitions $(A, B, C)$ of `Fin n` with block cardinalities
 $(a, b, c)$. -/
-def orderedPart3 (n a b c : ℕ) :
+@[expose, nolint defsWithUnderscore] def orderedPart3 (n a b c : ℕ) :
     Finset (Finset (Fin n) × Finset (Fin n) × Finset (Fin n)) :=
   ((Finset.univ : Finset (Fin n)).powersetCard a ×ˢ
     ((Finset.univ : Finset (Fin n)).powersetCard b ×ˢ
@@ -545,6 +554,307 @@ theorem sum_orderedPart3_pow_inversions_inv {K : Type*} [Field K] {q : K} (hq : 
   rw [← qMultinom_inv_three hq a b c, ← sum_orderedPart3_pow_inversions q⁻¹ habc]
   refine Finset.sum_congr rfl fun p _ ↦ (inv_pow q _).symm
 
+/-- Number of cross-block inversions of an ordered `m`-partition `P : Fin m → Finset (Fin n)`:
+pairs `(x, y)` with `x ∈ P i`, `y ∈ P j`, `i < j`, and `y < x`. -/
+@[expose, nolint defsWithUnderscore]
+def orderedPartInversions {m n : ℕ} (P : Fin m → Finset (Fin n)) : ℕ :=
+  ∑ i : Fin m, ∑ j : Fin m,
+    if i < j then ((P i ×ˢ P j).filter fun p ↦ p.2 < p.1).card else 0
+
+/-- Defining sum-of-cardinalities formula for `orderedPartInversions`. -/
+theorem orderedPartInversions_def {m n : ℕ} (P : Fin m → Finset (Fin n)) :
+    orderedPartInversions P =
+      ∑ i : Fin m, ∑ j : Fin m,
+        if i < j then ((P i ×ˢ P j).filter fun p ↦ p.2 < p.1).card else 0 := rfl
+
+/-- The finset of ordered `m`-partitions `P : Fin m → Finset (Fin n)` of `Fin n` with block
+cardinalities `k : Fin m → ℕ`. -/
+@[expose, nolint defsWithUnderscore]
+def orderedPart (m n : ℕ) (k : Fin m → ℕ) : Finset (Fin m → Finset (Fin n)) :=
+  Finset.univ.filter fun P ↦
+    (∀ j : Fin m, (P j).card = k j) ∧
+      (∀ i j : Fin m, i ≠ j → Disjoint (P i) (P j)) ∧
+      Finset.univ.biUnion P = Finset.univ
+
+/-- Defining filtered formula for `orderedPart`. -/
+theorem orderedPart_def (m n : ℕ) (k : Fin m → ℕ) :
+    orderedPart m n k =
+      Finset.univ.filter fun P : Fin m → Finset (Fin n) ↦
+        (∀ j : Fin m, (P j).card = k j) ∧
+          (∀ i j : Fin m, i ≠ j → Disjoint (P i) (P j)) ∧
+          Finset.univ.biUnion P = Finset.univ := rfl
+
+/-- Membership characterization for `orderedPart`. -/
+theorem mem_orderedPart {m n : ℕ} {k : Fin m → ℕ} {P : Fin m → Finset (Fin n)} :
+    P ∈ orderedPart m n k ↔
+      (∀ j : Fin m, (P j).card = k j) ∧
+        (∀ i j : Fin m, i ≠ j → Disjoint (P i) (P j)) ∧
+        Finset.univ.biUnion P = Finset.univ := by
+  simp [orderedPart_def]
+
+/-- General `(r + 1)`-part repaired $q$-multinomial ordered-partition expansion: summing
+$q^{\mathrm{inv}(P)}$ over all ordered `m`-partitions `P` of `Fin n` with block sizes
+`k : Fin m → ℕ` summing to `n` equals $\binom{n}{k_0, \ldots, k_{m-1}}_q$ over any
+commutative semiring `A` (`Vamvakari.tex` Eq. (9)). -/
+theorem sum_orderedPart_pow_inversions {A : Type*} [CommSemiring A] (q : A) :
+    ∀ {m n : ℕ} (k : Fin m → ℕ), (∑ j : Fin m, k j) = n →
+      (∑ P ∈ orderedPart m n k, q ^ orderedPartInversions P) =
+        QAnalogue.qMultinom q (List.ofFn k)
+  | 0, n, k, hk => by
+    simp only [Fin.sum_univ_zero] at hk
+    subst hk
+    have huniq : orderedPart 0 0 k = {Fin.elim0} := by
+      ext P
+      simp only [mem_orderedPart, Finset.mem_singleton]
+      constructor
+      · intro _; ext j; exact j.elim0
+      · intro hP; subst hP
+        refine ⟨fun j ↦ j.elim0, fun i ↦ i.elim0, ?_⟩
+        ext x; exact x.elim0
+    rw [huniq, Finset.sum_singleton]
+    have hinv : orderedPartInversions (Fin.elim0 : Fin 0 → Finset (Fin 0)) = 0 := by
+      simp [orderedPartInversions_def]
+    rw [hinv, pow_zero, List.ofFn_zero, QAnalogue.qMultinom_nil]
+  | m + 1, n, k, hk => by
+    have hsub_sum : ∑ j : Fin m, (k ∘ Fin.succ) j = n - k 0 := by
+      have hs := Fin.sum_univ_succ k
+      rw [hk] at hs
+      exact Nat.eq_sub_of_add_eq' hs.symm
+    have ih := sum_orderedPart_pow_inversions q (k ∘ Fin.succ) hsub_sum
+    have hk0n : k 0 ≤ n := by
+      have hs := Fin.sum_univ_succ k
+      rw [hk] at hs
+      exact Nat.le.intro hs.symm
+    let S1 := (Finset.univ : Finset (Fin n)).powersetCard (k 0)
+    let S2 := orderedPart m (n - k 0) (k ∘ Fin.succ)
+    let mkEmb : ∀ S : Finset (Fin n), S.card = k 0 → Fin (n - k 0) ↪ Fin n := fun S hS ↦
+      let hSc : Sᶜ.card = n - k 0 := by
+        rw [Finset.card_compl, Fintype.card_fin, hS]
+      ⟨fun i ↦ (Sᶜ.orderIsoOfFin hSc i : Fin n),
+        Subtype.coe_injective.comp (Sᶜ.orderIsoOfFin hSc).injective⟩
+    have hmkEmb_mem : ∀ (S : Finset (Fin n)) (hS : S.card = k 0) (i : Fin (n - k 0)),
+        mkEmb S hS i ∈ Sᶜ := fun S hS i ↦
+      (Sᶜ.orderIsoOfFin (by rw [Finset.card_compl, Fintype.card_fin, hS]) i).2
+    have hmkEmb_lt : ∀ (S : Finset (Fin n)) (hS : S.card = k 0) (i j : Fin (n - k 0)),
+        mkEmb S hS i < mkEmb S hS j ↔ i < j := fun S hS i j ↦
+      (Sᶜ.orderIsoOfFin (by rw [Finset.card_compl, Fintype.card_fin, hS])).lt_iff_lt
+    have hbij :
+        (∑ p ∈ S1.sigma (fun _ ↦ S2),
+            q ^ ((∑ i ∈ p.1, (i : ℕ)) - (k 0).choose 2) * q ^ orderedPartInversions p.2) =
+          ∑ P ∈ orderedPart (m + 1) n k, q ^ orderedPartInversions P := by
+      refine Finset.sum_bij
+        (fun p hp ↦
+          have hS : p.1.card = k 0 := (Finset.mem_powersetCard.mp (Finset.mem_sigma.mp hp).1).2
+          Fin.cons p.1 (fun j ↦ (p.2 j).map (mkEmb p.1 hS)))
+        ?_ ?_ ?_ ?_
+      · intro p hp
+        obtain ⟨hp1, hp2⟩ := Finset.mem_sigma.mp hp
+        have hS : p.1.card = k 0 := (Finset.mem_powersetCard.mp hp1).2
+        obtain ⟨hQcard, hQdisj, hQunion⟩ := mem_orderedPart.mp hp2
+        rw [mem_orderedPart]
+        refine ⟨?_, ?_, ?_⟩
+        · intro j
+          refine Fin.cases hS (fun j' ↦ ?_) j
+          simp only [Fin.cons_succ, Finset.card_map]
+          exact hQcard j'
+        · intro i j
+          refine Fin.cases ?_ (fun i' ↦ ?_) i <;> refine Fin.cases ?_ (fun j' ↦ ?_) j <;>
+            intro hij
+          · exact absurd rfl hij
+          · simp only [Fin.cons_zero, Fin.cons_succ, Finset.disjoint_left, Finset.mem_map]
+            rintro x hx ⟨t, -, rfl⟩
+            exact Finset.mem_compl.mp (hmkEmb_mem p.1 hS t) hx
+          · simp only [Fin.cons_zero, Fin.cons_succ, Finset.disjoint_right, Finset.mem_map]
+            rintro x hx ⟨t, -, rfl⟩
+            exact Finset.mem_compl.mp (hmkEmb_mem p.1 hS t) hx
+          · have hij' : i' ≠ j' := fun h ↦ hij (congrArg Fin.succ h)
+            simp only [Fin.cons_succ]
+            rw [Finset.disjoint_map]
+            exact hQdisj i' j' hij'
+        · ext x
+          simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, iff_true]
+          by_cases hx : x ∈ p.1
+          · exact ⟨0, by simpa using hx⟩
+          · have hxSc : x ∈ p.1ᶜ := Finset.mem_compl.mpr hx
+            have hSc : p.1ᶜ.card = n - k 0 := by rw [Finset.card_compl, Fintype.card_fin, hS]
+            let idx := (p.1ᶜ.orderIsoOfFin hSc).symm ⟨x, hxSc⟩
+            have hidx_univ : idx ∈ Finset.univ.biUnion p.2 := hQunion.symm ▸ Finset.mem_univ idx
+            obtain ⟨j', -, hj'⟩ := Finset.mem_biUnion.mp hidx_univ
+            refine ⟨j'.succ, ?_⟩
+            simp only [Fin.cons_succ, Finset.mem_map]
+            refine ⟨idx, hj', ?_⟩
+            dsimp only [mkEmb, Function.Embedding.coeFn_mk, idx]
+            exact congrArg Subtype.val ((p.1ᶜ.orderIsoOfFin hSc).apply_symm_apply ⟨x, hxSc⟩)
+      · rintro ⟨S₁, Q₁⟩ hp₁ ⟨S₂, Q₂⟩ hp₂ heq
+        have hSeq : S₁ = S₂ := by
+          have := congrFun heq 0
+          simpa using this
+        subst hSeq
+        have hS₁ : S₁.card = k 0 :=
+          (Finset.mem_powersetCard.mp (Finset.mem_sigma.mp hp₁).1).2
+        have hQeq : Q₁ = Q₂ := by
+          ext j x
+          have hj := congrFun heq j.succ
+          simp only [Fin.cons_succ] at hj
+          exact Finset.ext_iff.mp (Finset.map_injective (mkEmb S₁ hS₁) hj) x
+        rw [hQeq]
+      · intro P hP
+        obtain ⟨hPcard, hPdisj, hPunion⟩ := mem_orderedPart.mp hP
+        have hS : (P 0).card = k 0 := hPcard 0
+        have hSc : (P 0)ᶜ.card = n - k 0 := by rw [Finset.card_compl, Fintype.card_fin, hS]
+        let φ := (P 0)ᶜ.orderIsoOfFin hSc
+        let Q : Fin m → Finset (Fin (n - k 0)) :=
+          fun j ↦ Finset.univ.filter fun i ↦ (φ i : Fin n) ∈ P j.succ
+        have hQmap : ∀ j : Fin m, (Q j).map (mkEmb (P 0) hS) = P j.succ := by
+          intro j
+          ext x
+          simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and, Q, mkEmb,
+            Function.Embedding.coeFn_mk]
+          constructor
+          · rintro ⟨i, hi, rfl⟩; exact hi
+          · intro hxP
+            have hxSc : x ∈ (P 0)ᶜ :=
+              Finset.mem_compl.mpr
+                (Finset.disjoint_right.mp (hPdisj 0 j.succ (Fin.succ_ne_zero j).symm) hxP)
+            refine ⟨φ.symm ⟨x, hxSc⟩, ?_, congrArg Subtype.val (φ.apply_symm_apply ⟨x, hxSc⟩)⟩
+            rw [φ.apply_symm_apply]
+            exact hxP
+        have hQmem : Q ∈ S2 := by
+          rw [mem_orderedPart]
+          refine ⟨fun j ↦ ?_, fun i j hij ↦ ?_, ?_⟩
+          · have hc := congrArg Finset.card (hQmap j)
+            rwa [Finset.card_map, hPcard j.succ] at hc
+          · rw [Finset.disjoint_left]
+            intro i₀ hi₀ hj₀
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and, Q] at hi₀ hj₀
+            exact Finset.disjoint_left.mp
+              (hPdisj i.succ j.succ (fun h ↦ hij (Fin.succ_injective _ h))) hi₀ hj₀
+          · ext i₀
+            simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_filter, Q,
+              iff_true]
+            have hx : (φ i₀ : Fin n) ∈ Finset.univ.biUnion P := hPunion.symm ▸ Finset.mem_univ _
+            obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.mp hx
+            refine Fin.cases (fun h0 ↦ ?_) (fun j' hj' ↦ ⟨j', hj'⟩) j hj
+            exact absurd h0 (Finset.mem_compl.mp (φ i₀).2)
+        refine ⟨⟨P 0, Q⟩, Finset.mem_sigma.mpr
+          ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hS⟩, hQmem⟩, ?_⟩
+        ext j x
+        refine Fin.cases ?_ (fun j' ↦ ?_) j
+        · simp
+        · simp only [Fin.cons_succ]
+          exact Finset.ext_iff.mp (hQmap j') x
+      · rintro ⟨S, Q⟩ hp
+        obtain ⟨hp1, hp2⟩ := Finset.mem_sigma.mp hp
+        have hS : S.card = k 0 := (Finset.mem_powersetCard.mp hp1).2
+        obtain ⟨_, hQdisj, hQunion⟩ := mem_orderedPart.mp hp2
+        dsimp only
+        let P : Fin (m + 1) → Finset (Fin n) :=
+          Fin.cons S (fun j ↦ (Q j).map (mkEmb S hS))
+        have hP0_union : Finset.univ.biUnion (fun j : Fin m ↦ (Q j).map (mkEmb S hS)) = Sᶜ := by
+          ext x
+          simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_map]
+          constructor
+          · rintro ⟨j, i, -, rfl⟩; exact hmkEmb_mem S hS i
+          · intro hxSc
+            have hSc : Sᶜ.card = n - k 0 := by rw [Finset.card_compl, Fintype.card_fin, hS]
+            let idx := (Sᶜ.orderIsoOfFin hSc).symm ⟨x, hxSc⟩
+            have hidx : idx ∈ Finset.univ.biUnion Q := hQunion.symm ▸ Finset.mem_univ idx
+            obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.mp hidx
+            refine ⟨j, idx, hj, ?_⟩
+            dsimp only [mkEmb, Function.Embedding.coeFn_mk, idx]
+            exact congrArg Subtype.val ((Sᶜ.orderIsoOfFin hSc).apply_symm_apply ⟨x, hxSc⟩)
+        have hP0_disj : Pairwise fun i j : Fin m ↦
+            Disjoint ((S ×ˢ (Q i).map (mkEmb S hS)).filter fun r ↦ r.2 < r.1)
+              ((S ×ˢ (Q j).map (mkEmb S hS)).filter fun r ↦ r.2 < r.1) := by
+          intro i j hij
+          rw [Finset.disjoint_left]
+          intro r hr1 hr2
+          have h1 : r.2 ∈ (Q i).map (mkEmb S hS) :=
+            (Finset.mem_product.mp (Finset.mem_filter.mp hr1).1).2
+          have h2 : r.2 ∈ (Q j).map (mkEmb S hS) :=
+            (Finset.mem_product.mp (Finset.mem_filter.mp hr2).1).2
+          obtain ⟨a, ha, haa⟩ := Finset.mem_map.mp h1
+          obtain ⟨b, hb, hbb⟩ := Finset.mem_map.mp h2
+          exact Finset.disjoint_left.mp (hQdisj i j hij) ha
+            ((mkEmb S hS).injective (haa.trans hbb.symm) ▸ hb)
+        have hfilter_biUnion :
+            Finset.univ.biUnion (fun j : Fin m ↦
+              (S ×ˢ (Q j).map (mkEmb S hS)).filter fun r ↦ r.2 < r.1) =
+            (S ×ˢ Sᶜ).filter fun r ↦ r.2 < r.1 := by
+          ext ⟨x, y⟩
+          simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_filter,
+            Finset.mem_product, ← hP0_union]
+          constructor
+          · rintro ⟨j, ⟨hx, hy⟩, hlt⟩
+            exact ⟨⟨hx, j, hy⟩, hlt⟩
+          · rintro ⟨⟨hx, hyu⟩, hlt⟩
+            obtain ⟨j, hy⟩ := hyu
+            exact ⟨j, ⟨hx, hy⟩, hlt⟩
+        have hhead : (∑ j : Fin (m + 1), if (0 : Fin (m + 1)) < j then
+            ((P 0 ×ˢ P j).filter fun r ↦ r.2 < r.1).card else 0) =
+            (∑ i ∈ S, (i : ℕ)) - (k 0).choose 2 := by
+          rw [Fin.sum_univ_succ]
+          simp only [lt_irrefl, ite_false, zero_add]
+          have hpos : ∀ j : Fin m, (0 : Fin (m + 1)) < j.succ := fun j ↦ Fin.succ_pos j
+          simp_rw [hpos, ite_true, P, Fin.cons_zero, Fin.cons_succ]
+          rw [← Finset.card_biUnion (fun i _ j _ hij ↦ hP0_disj hij), hfilter_biUnion,
+            card_product_filter_lt_compl, hS]
+        have htail : (∑ i : Fin m, ∑ j : Fin (m + 1), if i.succ < j then
+            ((P i.succ ×ˢ P j).filter fun r ↦ r.2 < r.1).card else 0) =
+            orderedPartInversions Q := by
+          rw [orderedPartInversions_def]
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [Fin.sum_univ_succ]
+          simp only [Fin.not_lt_zero, ite_false, zero_add]
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          by_cases hij : i < j
+          · simp only [hij, Fin.succ_lt_succ_iff, ite_true, P, Fin.cons_succ]
+            refine Finset.card_nbij (fun r ↦ (mkEmb S hS r.1, mkEmb S hS r.2)) ?_ ?_ ?_ |>.symm
+            · rintro ⟨a, b⟩ hab
+              simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_product] at hab ⊢
+              exact ⟨⟨Finset.mem_map_of_mem _ hab.1.1, Finset.mem_map_of_mem _ hab.1.2⟩,
+                (hmkEmb_lt S hS b a).mpr hab.2⟩
+            · rintro ⟨a₁, b₁⟩ _ ⟨a₂, b₂⟩ _ h
+              simp only [Prod.mk.injEq] at h
+              exact Prod.ext ((mkEmb S hS).injective h.1) ((mkEmb S hS).injective h.2)
+            · rintro ⟨x, y⟩ hxy
+              simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_product,
+                Finset.mem_map] at hxy
+              obtain ⟨⟨⟨a, ha, rfl⟩, ⟨b, hb, rfl⟩⟩, hlt⟩ := hxy
+              exact ⟨(a, b), Finset.mem_coe.mpr (Finset.mem_filter.mpr
+                ⟨Finset.mem_product.mpr ⟨ha, hb⟩, (hmkEmb_lt S hS b a).mp hlt⟩), rfl⟩
+          · simp only [hij, Fin.succ_lt_succ_iff, ite_false]
+        have hinv_eq : orderedPartInversions P =
+            ((∑ i ∈ S, (i : ℕ)) - (k 0).choose 2) + orderedPartInversions Q := by
+          change (∑ i : Fin (m + 1), ∑ j : Fin (m + 1),
+            if i < j then ((P i ×ˢ P j).filter fun r ↦ r.2 < r.1).card else 0) = _
+          rw [Fin.sum_univ_succ, hhead, htail]
+        rw [hinv_eq, pow_add]
+    rw [← hbij, Finset.sum_sigma]
+    have hinner : ∀ S ∈ S1,
+        (∑ Q ∈ S2, q ^ ((∑ i ∈ S, (i : ℕ)) - (k 0).choose 2) * q ^ orderedPartInversions Q) =
+          q ^ ((∑ i ∈ S, (i : ℕ)) - (k 0).choose 2) *
+            QAnalogue.qMultinom q (List.ofFn (k ∘ Fin.succ)) :=
+      fun S _ ↦ by rw [← Finset.mul_sum, ih]
+    rw [Finset.sum_congr rfl hinner, ← Finset.sum_mul, sum_powersetCard_qBinom q hk0n]
+    have hsum_tail : k 0 + (List.ofFn (k ∘ Fin.succ)).sum = n := by
+      rw [List.sum_ofFn, ← hk, Fin.sum_univ_succ]
+      rfl
+    have hcons := QAnalogue.qMultinom_cons q (k 0) (List.ofFn (k ∘ Fin.succ))
+    rw [hsum_tail] at hcons
+    have hof : k 0 :: List.ofFn (k ∘ Fin.succ) = List.ofFn k := (List.ofFn_succ (f := k)).symm
+    rw [← hcons, hof]
+
+/-- Base-inverted general `(r + 1)`-part $q$-multinomial ordered-partition expansion over a
+field `K` with $q \ne 0$. -/
+theorem sum_orderedPart_pow_inversions_inv {K : Type*} [Field K] {q : K} (hq : q ≠ 0)
+    {m n : ℕ} (k : Fin m → ℕ) (hk : (∑ j : Fin m, k j) = n) :
+    (∑ P ∈ orderedPart m n k, (q ^ orderedPartInversions P)⁻¹) =
+      (q ^ tailPairSum (List.ofFn k))⁻¹ * QAnalogue.qMultinom q (List.ofFn k) := by
+  rw [← qMultinom_inv_eq_tailPairSum hq (List.ofFn k),
+    ← sum_orderedPart_pow_inversions q⁻¹ k hk]
+  refine Finset.sum_congr rfl fun P _ ↦ (inv_pow q _).symm
+
 /-- Counterexample to the raw-index $q$-multinomial expansion: for
 every $0 < q < 1$, summing the raw 1-based weights over disjoint 1-subsets $(A_1, A_2)$ of
 `Fin 3` yields $2q + 2q^2 + 2q^3 \ne \binom{3}{1, 1, 1}_q$. -/
@@ -579,6 +889,7 @@ theorem qmultinomialseries_counterexample {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) 
 
 /-- Finset of $(0, 1)$-matrices $M : \mathrm{Fin}\,r \times \mathrm{Fin}\,n \to \mathrm{Fin}\,2$
 with row sums $\sum_i M_{j,i} = k_j$ for each $j$. -/
+@[expose, nolint defsWithUnderscore]
 def binaryMatrix (r n : ℕ) (k : Fin r → ℕ) : Finset (Fin r → Fin n → Fin 2) :=
   Finset.univ.filter fun M ↦ ∀ j : Fin r, (∑ i : Fin n, (M j i : ℕ)) = k j
 
@@ -588,7 +899,7 @@ theorem binaryMatrix_def (r n : ℕ) (k : Fin r → ℕ) :
       Finset.univ.filter fun M : Fin r → Fin n → Fin 2 ↦
         ∀ j : Fin r, (∑ i : Fin n, (M j i : ℕ)) = k j := rfl
 
-/-- Evaluation of the $(0, 1)$-matrix weighted sum in `\label{qmultinomialseries2}` over any
+/-- Evaluation of the $(0, 1)$-matrix weighted sum in Eq. (10) over any
 commutative semiring `A`: summing $\prod_{j=1}^r q^{\sum_{i=1}^n i\,k_{j,i} - \binom{k_j + 1}{2}}$
 over all $0$-$1$ matrices with row sums $k_j \le n$ yields the product of $q$-binomial coefficients
 $\prod_{j=1}^r \binom{n}{k_j}_q$. -/
@@ -651,7 +962,7 @@ theorem sum_binaryMatrix_pow_weight {A : Type*} [CommSemiring A] (q : A) (r n : 
       rw [hrow_wt]
   rw [hbij, sum_powersetCard_add_one_qBinom q (hk j)]
 
-/-- Counterexample to the literal $(0, 1)$-matrix formula in `\label{qmultinomialseries2}`: for
+/-- Counterexample to the literal $(0, 1)$-matrix formula in Eq. (10): for
 $n = 2$, $(k_1, k_2) = (1, 1)$, and every $0 < q$, summing the row-weight product over
 `binaryMatrix 2 2 ![1, 1]` yields $(1 + q)^2 \ne 1 + q = \binom{2}{1, 1}_q$. -/
 theorem qmultinomialseries2_counterexample {q : ℝ} (hq0 : 0 < q) :
@@ -934,7 +1245,7 @@ theorem sum_neg_one_pow_qBinom_div_qReal {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1)
     have hfall_ne : qFallingReal q (y + n) n ≠ 0 := by
       rw [qFallingReal_add_natCast_eq_prod, Finset.prod_ne_zero_iff]
       intro j _
-      exact qReal_ne_zero hq0.le hq1 (by positivity)
+      exact qReal_ne_zero hq0 hq1 (by positivity)
     rw [hnum, hden, qPochhammer_self_eq_one_sub_pow_mul_qFactorial, qBinomReal_def, inv_div]
     field_simp [pow_ne_zero n h1q, hfall_ne, (qFactorial_pos hq0.le n).ne']
   have hlhs :
@@ -985,7 +1296,7 @@ theorem sum_neg_one_pow_qBinom_div_qReal_inv {q : ℝ} (hq0 : 0 < q) (hq1 : q �
   rw [← hinv]
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  have hqr_ne : qReal q (y + k) ≠ 0 := qReal_ne_zero hq0.le hq1 (by positivity)
+  have hqr_ne : qReal q (y + k) ≠ 0 := qReal_ne_zero hq0 hq1 (by positivity)
   rw [qBinom_inv hq0.ne' hkn, qReal_inv hq0 hq1 y, qReal_inv hq0 hq1 (y + k),
     Real.inv_rpow hq0.le]
   have hpow1 : (q ^ (((k + 1).choose 2 : ℝ) - (n : ℝ) * (y + k)))⁻¹ =

@@ -1,5 +1,7 @@
 # Lean 4 Formalization of Garra–Maltese (`arXiv:2309.13400`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Roberto Garra and Francesco Maltese, *"A note on nonlinear diffusive equations on Poincar\'e half plane"*, `arXiv:2309.13400` (`math.AP`, 2023).
 
 All definitions, propositions, theorems, and geometric realizations in this formalization are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or megatheorems. All compiled results of Sections 1–2 are formalized faithfully on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, with the Laguerre / Bessel–Clifford $C_0$ example (Eq. (2.8), `main.tex:195-205`) resolved via a formal disproof of the literal sign and sharp repairs in [`LaguerreCase.lean`](Papers/arxiv_2309_13400/LaguerreCase.lean) and [Formalization Notes](#formalization-notes).
@@ -9,7 +11,7 @@ All definitions, propositions, theorems, and geometric realizations in this form
 - **Title**: *A note on nonlinear diffusive equations on Poincar\'e half plane*
 - **Author(s)**: Roberto Garra, Francesco Maltese
 - **Copyright**: Copyright © 2023 Roberto Garra, Francesco Maltese (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.13400 (`arXiv:2309.13400`); arXiv math.AP (2023)
+- **Source**: https://arxiv.org/abs/2309.13400 (`arXiv:2309.13400v1`); arXiv math.AP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,10 +1,12 @@
-# Elastic Bounds for Anisotropic Layers (`arXiv:2309.04512v1`)
+# Elastic Bounds for Anisotropic Layers (`arXiv:2309.04512v2`)
 
-Lean 4 formalization of Paolo Vannucci, *"Elastic bounds for anisotropic layers"* (`arXiv:2309.04512v1`, *Proc. R. Soc. A* **480**, 20230662, DOI `10.1098/rspa.2023.0662`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Paolo Vannucci, *"Elastic bounds for anisotropic layers"* (`arXiv:2309.04512v2`, *Proc. R. Soc. A* **480**, 20230662, DOI `10.1098/rspa.2023.0662`).
 
 ## Scope
 
-All definitions, necessary and sufficient thermodynamic positive-definiteness bounds, polar-invariant characterizations, technical-constant criteria, and material-symmetry specializations across Sections 1–4 of `arXiv:2309.04512v1` (Equations (1)–(64)) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms. Where the source preprint contains minor algebraic or typographical slips (Equations (6), (10)/(19), (24), (25), and (38)), both the exact amended statements and explicit Lean counterexamples to the unamended formulas are provided; see `## Formalization Notes`.
+All definitions, necessary and sufficient thermodynamic positive-definiteness bounds, polar-invariant characterizations, technical-constant criteria, and material-symmetry specializations across Sections 1–4 of `arXiv:2309.04512v2` (Equations (1)–(64)) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms. Where the source preprint contains minor algebraic or typographical slips (Equations (6), (10)/(19), (24), (25), and (38)), both the exact amended statements and explicit Lean counterexamples to the unamended formulas are provided; see `## Formalization Notes`.
 
 ## Module Map
 
@@ -16,7 +18,7 @@ All definitions, necessary and sufficient thermodynamic positive-definiteness bo
 
 ## Formalization Notes
 
-The notes below record minor mathematical discrepancies identified in the compiled LaTeX source (`article.tex`) of Paolo Vannucci, *"Elastic bounds for anisotropic layers"* (`arXiv:2309.04512v1`), together with the repaired Lean 4 statements and compiling counterexamples in `namespace Papers.arxiv_2309_04512`.
+The notes below record minor mathematical discrepancies identified in the compiled LaTeX source (`article.tex`) of Paolo Vannucci, *"Elastic bounds for anisotropic layers"* (`arXiv:2309.04512v2`), together with the repaired Lean 4 statements and compiling counterexamples in `namespace Papers.arxiv_2309_04512`.
 
 1. **Section 1, Equation (6) (`article.tex`, line 181) — Unweighted Poisson-ratio sum bound**:
    - *Printed statement*: For a general 3D orthotropic or anisotropic elastic material, the paper states $\nu_{12} + \nu_{23} + \nu_{31} < 3/2$.
@@ -50,7 +52,7 @@ The notes below record minor mathematical discrepancies identified in the compil
 - **Title**: *Elastic bounds for anisotropic layers*
 - **Author(s)**: Paolo Vannucci
 - **Copyright**: Copyright © 2023 Paolo Vannucci (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.04512 (`arXiv:2309.04512v1`); DOI: https://doi.org/10.1098/rspa.2023.0662; arXiv `physics.class-ph` (2023)
+- **Source**: https://arxiv.org/abs/2309.04512 (`arXiv:2309.04512v2`); DOI: https://doi.org/10.1098/rspa.2023.0662; arXiv `physics.class-ph` (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

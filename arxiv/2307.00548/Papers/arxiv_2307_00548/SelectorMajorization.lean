@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: João Domingos, João Xavier, "Robust Target
-   Localization in 2D: A Value-at-Risk Approach", arXiv:2307.00548 (v1),
+   Localization in 2D: A Value-at-Risk Approach", arXiv:2307.00548 (v2),
    https://arxiv.org/abs/2307.00548. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Selector Majorization Theorem and Continuous Percentiles
 
-Section 3.1 (`subsection:selection_problems`) of Domingos and Xavier (`arXiv:2307.00548v1`):
+Section 3.1 (`subsection:selection_problems`) of Domingos and Xavier (`arXiv:2307.00548v2`):
 partitions and `M`-th selectors (`def:selection_function`), the Selector Majorization Theorem
 (`thm:majorization_theorem`), necessity of boundary-agreement along selection boundaries
 (`remark:necessity_of_assumption`), the canonical selection partition for `p_L` and proof that
@@ -52,7 +52,7 @@ continuous atoms satisfy boundary agreement (`lemma:percentiles_composed_continu
 
 ## Source correspondence
 
-* `main_new.tex` (`arXiv:2307.00548v1`):
+* `main_new.tex` (`arXiv:2307.00548v2`):
   - Definition `\label{def:selection_function}` / `\eqref{eqn:selection_function_2}`:
     `IsSelectionPartition`, `IsMSelector`.
   - Theorem `\label{thm:majorization_theorem}` / `\eqref{eqn:majorizer}`:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 François Rottenberg, "Information-Theoretic Study of Time-Domain Energy-Saving Techniques in
-Radio Access", arXiv:2303.17898 (v1), https://arxiv.org/abs/2303.17898v1. Original paper
+Radio Access", arXiv:2303.17898 (v2), https://arxiv.org/abs/2303.17898v2. Original paper
 copyright (c) 2023 François Rottenberg, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -33,7 +33,7 @@ Formalization of the characteristic rate $R_{\mathrm{a}}$ (`Section/Opt_allocati
 and $\alpha$ (`Remark [Scaling of R_a]` and `Remark [Scaling of N_a]`), and peak-constrained
 thresholds $R_{\max}$, $\tilde{R}$, $P_{\mathrm{a}}$, and $\tilde{P}$ for François Rottenberg,
 *Information-Theoretic Study of Time-Domain Energy-Saving Techniques in Radio Access*
-(`arXiv:2303.17898v1`), under standard Lean axioms.
+(`arXiv:2303.17898v2`), under standard Lean axioms.
 
 ## Main declarations
 

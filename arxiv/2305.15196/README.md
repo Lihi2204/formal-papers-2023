@@ -1,20 +1,22 @@
 # Feature-Aligned N-BEATS with Sinkhorn Divergence
 
-Lean 4 formalization of the mathematical theory of **Feature-aligned N-BEATS with Sinkhorn divergence** (`arXiv:2305.15196v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory of **Feature-aligned N-BEATS with Sinkhorn divergence** (`arXiv:2305.15196v3`).
 
 ## Source & Attribution
 
 - **Title**: *Feature-aligned N-BEATS with Sinkhorn divergence*
 - **Author(s)**: Joonhun Lee, Myeongho Jeon, Myungjoo Kang, Kyunghyun Park
 - **Copyright**: Copyright © 2023 Joonhun Lee, Myeongho Jeon, Myungjoo Kang, Kyunghyun Park (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.15196 (`arXiv:2305.15196v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2305.15196 (`arXiv:2305.15196v3`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2305.15196v1` (`iclr2024_final.tex`).
+- **Formalized version**: `arXiv:2305.15196v3` (`iclr2024_final.tex`).
 - **Mathematical coverage**: Formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); covers the doubly residual N-BEATS architecture, multi-source domain generalization risk analysis (Proposition 2.1), stack-wise marginal feature probability measures (Definition 3.1), Euclidean `1`-Lipschitz normalizing maps `softmax` and `tanh` (Remark 3.2), accumulated stack Lipschitz bounds (Lemma 3.4 and Appendices A and B), entropic regularized quadratic Wasserstein-2 cost and debiased Sinkhorn divergence (Definition 3.5), the stack-wise Sinkhorn alignment representation bound and its dual/pullback intermediate steps (Theorem 3.6 and Appendix B), the composite training objective, empirical mini-batch feature measures, alternating optimization and Algorithm 1 gradient updates (Section 3.3, Eq. (3.8), and Algorithm 1), and the forecasting/dispersion metrics (`sMAPE`, `MASE`, `KL`, and `MMD` in Section 4 and Appendices D–E).
 - **Statement notes**: Two statement discrepancies in the restatement of multi-source domain generalization risk in Proposition 2.1, together with the finite-cost / finite-second-moment convention for real-valued Theorem 3.6, the `2 ≤ γ` domain requirement for `softmax` into `(0, 1)^γ`, the inter-stack/Algorithm 1 index conventions, and Appendix A basis standardization, are documented under `## Formalization Notes` below.
 - **Empirical benchmarks**: Tables 1–11 and Figures 1–8 report numerical benchmark results, hyperparameter sweeps, and training/UMAP visualizations on the FRED, NCEI, Tourism, M3, and M4 datasets; all mathematical formulas, evaluation metrics, and basis constructions in those sections are formalized.
@@ -23,7 +25,7 @@ Lean 4 formalization of the mathematical theory of **Feature-aligned N-BEATS wit
 
 ### Multi-Source Domain Generalization Risk (Proposition 2.1)
 
-In Proposition 2.1 (`iclr2024_final.tex:154–161`, `arXiv:2305.15196v1`), for a class $\mathcal{H}$ of hypotheses $h : \mathcal{X} \to [0, 1]$, thresholded pairwise-difference class $\widetilde{\mathcal{H}} := \{\mathrm{sgn}(\lvert h(\cdot) - h'(\cdot)\rvert - t) : h, h' \in \mathcal{H},\; t \in [0, 1]\}$, convex-hull mixture $\mathbb{P}_{\mathcal{X}}^* = \sum_{k=1}^K \pi_k^* \mathbb{P}_{\mathcal{X}}^k \in \operatorname*{arg\,min}_{\mathbb{P}_{\mathcal{X}}' \in \Lambda} d_{\mathcal{H}}(\mathbb{P}_{\mathcal{X}}^T, \mathbb{P}_{\mathcal{X}}')$, and deterministic labeling functions $f^1, \dots, f^K, f^T$, the paper restates Theorem 1 of Albuquerque et al. (2019) as
+In Proposition 2.1 (`iclr2024_final.tex:154–161`, `arXiv:2305.15196v3`), for a class $\mathcal{H}$ of hypotheses $h : \mathcal{X} \to [0, 1]$, thresholded pairwise-difference class $\widetilde{\mathcal{H}} := \{\mathrm{sgn}(\lvert h(\cdot) - h'(\cdot)\rvert - t) : h, h' \in \mathcal{H},\; t \in [0, 1]\}$, convex-hull mixture $\mathbb{P}_{\mathcal{X}}^* = \sum_{k=1}^K \pi_k^* \mathbb{P}_{\mathcal{X}}^k \in \operatorname*{arg\,min}_{\mathbb{P}_{\mathcal{X}}' \in \Lambda} d_{\mathcal{H}}(\mathbb{P}_{\mathcal{X}}^T, \mathbb{P}_{\mathcal{X}}')$, and deterministic labeling functions $f^1, \dots, f^K, f^T$, the paper restates Theorem 1 of Albuquerque et al. (2019) as
 $$
 R^T(h) \le \sum_{k=1}^K \pi_k^* R^k(h) + d_{\mathcal{H}}(\mathbb{P}_{\mathcal{X}}^T, \mathbb{P}_{\mathcal{X}}^*) + \max_{i \neq j} d_{\widetilde{\mathcal{H}}}(\mathbb{P}_{\mathcal{X}}^i, \mathbb{P}_{\mathcal{X}}^j) + \lambda_{(\mathbb{P}_{\mathcal{X}}^T, \mathbb{P}_{\mathcal{X}}^*)}.
 $$

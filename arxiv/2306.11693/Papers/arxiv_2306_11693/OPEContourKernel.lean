@@ -17,7 +17,7 @@ public import Papers.arxiv_2306_11693.PochhammerStructure
 /-!
 # Shared Mixed-Derivative, Laurent-Mode, and Parametric Contour Fubini Engine
 
-This module provides the shared analytic and contour-integration engine for `arXiv:2306.11693v4`
+This module provides the shared analytic and contour-integration engine for `arXiv:2306.11693v2`
 under standard Lean axioms: finite Leibniz expansions and mixed-derivative commutation for
 $\partial_{\bar z}^{p - x} \partial_{\bar w}^x (g(\bar w) / (\bar z - \bar w))$, iterated
 derivatives of finite Laurent mode expansions, contour-residue evaluations around $0$ and $\bar w$,

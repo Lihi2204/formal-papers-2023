@@ -38,19 +38,19 @@ import Mathlib.Tactic.Ring
 /-!
 # Three-Particle Periodic Toda Lattice with Balanced Loss-Gain
 
-Formalization of Section III ("Periodic Toda lattice with three particles", Eqs. (10)–16) of
+Formalization of Section III ("Periodic Toda lattice with three particles", Eqs. (10)–(14)) of
 Supriyo Ghosh and Pijush K. Ghosh, *Quantum Integrability and Chaos in periodic Toda Lattice with
 Balanced Loss-Gain* (`arXiv:2310.20217v1`).
 
 ## Main Results
 
-- **Classical Hamiltonian & Equations of Motion (Eqs. 10–12)**:
+- **Classical Hamiltonian & Equations of Motion (Eqs. 10–11, `toda.tex:347-366`)**:
   `threeParticleHam` and `threeParticle_hamiltons_equations`, deriving the three second-order
   equations of motion with balanced loss-gain (`γ + 0 + (-γ) = 0`) and velocity-mediated coupling.
-- **Orthogonal Jacobi Coordinate Transformation (Eqs. 13–15)**:
+- **Orthogonal Jacobi Coordinate Transformation (Eqs. 12–13, `toda.tex:376-395`)**:
   `jacobiMatrix`, `jacobiMatrix_mem_orthogonalGroup`, `threeParticleHam_eq_jacobi`, and
   `threeParticleHamJacobi_not_nonneg` (non-positive-definiteness even for `a / b < 0`).
-- **Quantization & Conserved Momentum Commutativity (Eq. 16)**:
+- **Quantization & Conserved Momentum Commutativity (Eq. 14, `toda.tex:402-409`)**:
   `quantumThreeParticleHam`, `quantumThreeParticleMomentum`, and `quantumThreeParticle_commute`
   proving $[\widehat{H}, \widehat{\Pi}] = 0$ on $C^3$ wavefunctions under standard Lean axioms.
 -/
@@ -63,7 +63,7 @@ namespace Papers.arxiv_2310_20217
 
 open scoped Matrix
 
-/-! ### 1. Classical Three-Particle Hamiltonian and Equations of Motion (Eqs. 10–12) -/
+/-! ### 1. Classical Three-Particle Hamiltonian and Equations of Motion (Eqs. 10–11) -/
 
 /-- First generalized momentum $\Pi_1 = p_1 + \frac{\gamma}{4}(q_2 + q_3)$ (Eq. 11). -/
 def genMom1 (γ _q₁ q₂ q₃ p₁ : ℝ) : ℝ :=
@@ -265,10 +265,10 @@ private theorem partial_q3_threeParticleHam (a b γ q₁ q₂ q₃ p₁ p₂ p�
   · subst hb; simp only [zero_mul, Real.exp_zero]; ring
   · field_simp [hb]
 
-/-- **Equations of Motion & Balanced Loss-Gain (Eq. 12)**: Any differentiable phase-space
-trajectory solving Hamilton's canonical equations for `threeParticleHam` satisfies the three
-coupled second-order Toda equations with balanced loss-gain (`+γ` on $q_1$, `0` on $q_2$, `-γ` on
-$q_3$, whose diagonal damping trace `γ + 0 + (-γ)` vanishes identically). -/
+/-- **Equations of Motion & Balanced Loss-Gain (`toda.tex:358-365`)**: Any differentiable
+phase-space trajectory solving Hamilton's canonical equations for `threeParticleHam` satisfies the
+three coupled second-order Toda equations with balanced loss-gain (`+γ` on $q_1$, `0` on $q_2$,
+`-γ` on $q_3$, whose diagonal damping trace `γ + 0 + (-γ)` vanishes identically). -/
 theorem threeParticle_hamiltons_equations (a b γ : ℝ) (q₁ q₂ q₃ p₁ p₂ p₃ : ℝ → ℝ)
     (hq₁ : Differentiable ℝ q₁) (hq₂ : Differentiable ℝ q₂) (hq₃ : Differentiable ℝ q₃)
     (hp₁ : Differentiable ℝ p₁) (hp₂ : Differentiable ℝ p₂) (hp₃ : Differentiable ℝ p₃)
@@ -344,10 +344,10 @@ theorem threeParticle_hamiltons_equations (a b γ : ℝ) (q₁ q₂ q₃ p₁ p�
   · rw [hddq₂, hp₁t, hp₃t]; ring
   · rw [hddq₃, hp₁t, hp₂t]; ring
 
-/-! ### 2. Orthogonal Jacobi Coordinate Transformation (Eqs. 13–15) -/
+/-! ### 2. Orthogonal Jacobi Coordinate Transformation (Eqs. 12–13) -/
 
 /-- Orthogonal $3 \times 3$ Jacobi coordinate matrix transforming $(q_1, q_2, q_3)$ to
-$(Q_1, Q_2, Q_3)$ (Eq. 13). -/
+$(Q_1, Q_2, Q_3)$ (`toda.tex:377-379`). -/
 def jacobiMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
   ![![1 / Real.sqrt 2, -1 / Real.sqrt 2, 0],
     ![1 / Real.sqrt 6, 1 / Real.sqrt 6, -2 / Real.sqrt 6],
@@ -361,7 +361,7 @@ theorem jacobiMatrix_def :
         ![1 / Real.sqrt 3, 1 / Real.sqrt 3, 1 / Real.sqrt 3]] := by
   dsimp [jacobiMatrix]
 
-/-- Linear Jacobi coordinate map $v \mapsto J v$ (Eq. 13). -/
+/-- Linear Jacobi coordinate map $v \mapsto J v$ (`toda.tex:377-379`). -/
 def jacobiTransform (v : Fin 3 → ℝ) : Fin 3 → ℝ :=
   jacobiMatrix.mulVec v
 
@@ -419,7 +419,7 @@ theorem jacobiMatrix_mem_orthogonalGroup :
   ⟨jacobiMatrix_transpose_mul, jacobiMatrix_mul_transpose⟩
 
 /-- First modified Jacobi generalized momentum
-$\tilde{\Pi}_1 = -P_1 - \frac{\gamma}{4\sqrt{3}}(Q_2 + \sqrt{2} Q_3)$ (Eq. 15). -/
+$\tilde{\Pi}_1 = -P_1 - \frac{\gamma}{4\sqrt{3}}(Q_2 + \sqrt{2} Q_3)$ (Eq. 13). -/
 def jacobiGenMom1 (γ _Q₁ Q₂ Q₃ P₁ : ℝ) : ℝ :=
   -P₁ - (γ / (4 * Real.sqrt 3)) * (Q₂ + Real.sqrt 2 * Q₃)
 
@@ -429,7 +429,7 @@ theorem jacobiGenMom1_def (γ Q₁ Q₂ Q₃ P₁ : ℝ) :
   dsimp [jacobiGenMom1]
 
 /-- Second modified Jacobi generalized momentum
-$\tilde{\Pi}_2 = -P_2 + \frac{\gamma}{4\sqrt{3}}(Q_1 - \sqrt{6} Q_3)$ (Eq. 15). -/
+$\tilde{\Pi}_2 = -P_2 + \frac{\gamma}{4\sqrt{3}}(Q_1 - \sqrt{6} Q_3)$ (Eq. 13). -/
 def jacobiGenMom2 (γ Q₁ _Q₂ Q₃ P₂ : ℝ) : ℝ :=
   -P₂ + (γ / (4 * Real.sqrt 3)) * (Q₁ - Real.sqrt 6 * Q₃)
 
@@ -439,7 +439,7 @@ theorem jacobiGenMom2_def (γ Q₁ Q₂ Q₃ P₂ : ℝ) :
   dsimp [jacobiGenMom2]
 
 /-- Third modified Jacobi generalized momentum
-$\tilde{\Pi}_3 = 2 P_3 - \frac{\gamma}{\sqrt{6}}(Q_1 + \sqrt{3} Q_2)$ (Eq. 15). -/
+$\tilde{\Pi}_3 = 2 P_3 - \frac{\gamma}{\sqrt{6}}(Q_1 + \sqrt{3} Q_2)$ (Eq. 13). -/
 def jacobiGenMom3 (γ Q₁ Q₂ _Q₃ P₃ : ℝ) : ℝ :=
   2 * P₃ - (γ / Real.sqrt 6) * (Q₁ + Real.sqrt 3 * Q₂)
 
@@ -449,7 +449,7 @@ theorem jacobiGenMom3_def (γ Q₁ Q₂ Q₃ P₃ : ℝ) :
   dsimp [jacobiGenMom3]
 
 /-- Three-particle periodic Toda Hamiltonian rewritten in Jacobi coordinates $(Q_k, P_k)$
-(Eq. 14). -/
+(Eq. 12). -/
 def threeParticleHamJacobi (a b γ Q₁ Q₂ Q₃ P₁ P₂ P₃ : ℝ) : ℝ :=
   let pi1 := jacobiGenMom1 γ Q₁ Q₂ Q₃ P₁
   let pi2 := jacobiGenMom2 γ Q₁ Q₂ Q₃ P₂
@@ -474,7 +474,7 @@ private theorem sqrt_six_eq : Real.sqrt 6 = Real.sqrt 2 * Real.sqrt 3 := by
   rw [← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
   norm_num
 
-/-- **Hamiltonian Equivalence in Jacobi Coordinates (Eqs. 13–15)**: Under $(Q_1, Q_2, Q_3) =
+/-- **Hamiltonian Equivalence in Jacobi Coordinates (Eqs. 12–13)**: Under $(Q_1, Q_2, Q_3) =
 J(q_1, q_2, q_3)$ and $(P_1, P_2, P_3) = J(p_1, p_2, p_3)$, `threeParticleHam` equals
 `threeParticleHamJacobi`. -/
 theorem threeParticleHam_eq_jacobi (a b γ q₁ q₂ q₃ p₁ p₂ p₃ : ℝ) :
@@ -535,7 +535,7 @@ theorem threeParticleHamJacobi_not_nonneg (a b γ : ℝ) :
   have hab : -(a / b * 2) ≤ 2 * |a / b| := by linarith [neg_le_abs (a / b)]
   linarith [hsq]
 
-/-! ### 3. Quantization, Conserved Momentum and Commutativity (Eqs. 16–17) -/
+/-! ### 3. Quantization, Conserved Momentum and Commutativity (Eq. 14) -/
 
 /-- Partial derivative $\partial_{Q_1} \psi(Q_1, Q_2, Q_3)$. -/
 def partialQ1 (ψ : ℝ × ℝ × ℝ → ℂ) (q : ℝ × ℝ × ℝ) : ℂ :=
@@ -604,7 +604,7 @@ theorem opPiTilde3_def (γ : ℝ) (ψ : ℝ × ℝ × ℝ → ℂ) (q : ℝ × �
   dsimp [opPiTilde3]
 
 /-- Quantized three-particle periodic Toda Hamiltonian $\widehat{H}$ in Jacobi coordinates
-with $\hbar = 1$ (Eq. 14 quantized). -/
+with $\hbar = 1$ (Eq. 12 quantized). -/
 def quantumThreeParticleHam (a b γ : ℝ) (ψ : ℝ × ℝ × ℝ → ℂ) (q : ℝ × ℝ × ℝ) : ℂ :=
   opPiTilde3 γ (opPiTilde3 γ ψ) q / 4 -
     opPiTilde1 γ (opPiTilde1 γ ψ) q / 2 -
@@ -626,7 +626,7 @@ theorem quantumThreeParticleHam_def (a b γ : ℝ) (ψ : ℝ × ℝ × ℝ → �
 
 /-- Conserved total momentum operator
 $\widehat{\Pi} = -2\sqrt{3}i\partial_{Q_3} + \frac{\gamma}{\sqrt{2}}(Q_1 + \sqrt{3} Q_2)$
-associated with translation invariance (Eq. 16). -/
+associated with translation invariance (Eq. 14). -/
 def quantumThreeParticleMomentum (γ : ℝ) (ψ : ℝ × ℝ × ℝ → ℂ) (q : ℝ × ℝ × ℝ) : ℂ :=
   -2 * Real.sqrt 3 * Complex.I * partialQ3 ψ q +
     ((γ / Real.sqrt 2 * (q.1 + Real.sqrt 3 * q.2.1) : ℝ) : ℂ) * ψ q
@@ -918,9 +918,9 @@ private theorem opPiTilde3_comm_momentum (γ : ℝ) {ψ : ℝ × ℝ × ℝ → 
     quantumThreeParticleMomentum_def, opPiTilde3_def, hq3_pi3]
   ring
 
-/-- **Exact Quantum Commutativity $[\widehat{H}, \widehat{\Pi}] = 0$ (Eqs. 16–17)**: For any $C^3$
-wavefunction $\psi : \mathbb{R}^3 \to \mathbb{C}$, the quantized three-particle Toda Hamiltonian
-and the conserved momentum operator $\widehat{\Pi}$ commute pointwise. -/
+/-- **Exact Quantum Commutativity $[\widehat{H}, \widehat{\Pi}] = 0$ (Eq. 14, `toda.tex:402-409`)**:
+For any $C^3$ wavefunction $\psi : \mathbb{R}^3 \to \mathbb{C}$, the quantized three-particle Toda
+Hamiltonian and the conserved momentum operator $\widehat{\Pi}$ commute pointwise. -/
 theorem quantumThreeParticle_commute (a b γ : ℝ) {ψ : ℝ × ℝ × ℝ → ℂ} (hψ : ContDiff ℝ 3 ψ)
     (q : ℝ × ℝ × ℝ) :
     quantumThreeParticleHam a b γ (quantumThreeParticleMomentum γ ψ) q =

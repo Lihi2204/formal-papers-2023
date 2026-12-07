@@ -14,6 +14,7 @@ module
 
 public import CslibFrontier.Computability.Circuit.Quantum.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import PaperLib.LinearAlgebra.QuantumInformation.LinearCombinationUnitaries
 
 import CslibFrontier.Foundations.LinearAlgebra.Matrix.UnitaryGroup
 import Mathlib.Tactic.Linarith
@@ -37,9 +38,11 @@ variational quantum eigensolver algorithm by using linear combination of unitari
 * `Papers.arxiv_2302_08679.lcuReflect`: the oblivious reflection `R = 1 - 2(|a₀⟩⟨a₀| ⊗ 1)`
   (`main.tex:199`).
 * `Papers.arxiv_2302_08679.lcuSelectMatrix`: the block-diagonal `Select(U)` operator
-  mapping `|a⟩ ⊗ |ψ⟩ ↦ |a⟩ ⊗ U_a |ψ⟩` (`\label{eq:selectdef}`, `main.tex:189`).
-* `Papers.arxiv_2302_08679.lcuWalk`: the asymmetric LCU walk `(B_L† ⊗ 1) Select(U) (B_R ⊗ 1)`,
-  specializing when `B_L = B_R = B` to `W = (B† ⊗ 1) Select(U) (B ⊗ 1)` (`main.tex:198`).
+  mapping `|a⟩ ⊗ |ψ⟩ ↦ |a⟩ ⊗ U_a |ψ⟩` via `PaperLib.QuantumInformation.lcuSelect`
+  (Eq. (23), `main.tex:189`).
+* `Papers.arxiv_2302_08679.lcuWalk`: the asymmetric LCU walk `(B_L† ⊗ 1) Select(U) (B_R ⊗ 1)`
+  built on `PaperLib.QuantumInformation.lcuSelect`, specializing when `B_L = B_R = B` to
+  `W = (B† ⊗ 1) Select(U) (B ⊗ 1)` (Eqs. (23), (25), `main.tex:189, 198`).
 * `Papers.arxiv_2302_08679.paddingRotation`: the single-qubit rotation padding any
   subnormalization `0 < s ≤ 2` to exact `s' = 2` for one-step oblivious amplitude amplification.
 
@@ -48,13 +51,13 @@ variational quantum eigensolver algorithm by using linear combination of unitari
 * `Papers.arxiv_2302_08679.lcuSelectMatrix_mem_unitaryGroup`: `Select(U)` is unitary whenever
   each `U_a` is unitary.
 * `Papers.arxiv_2302_08679.lcuSelectMatrix_mulVec_ket`: exact action
-  `Select(U)(|a⟩ ⊗ |ψ⟩) = |a⟩ ⊗ U_a |ψ⟩`.
+  `Select(U)(|a⟩ ⊗ |ψ⟩) = |a⟩ ⊗ U_a |ψ⟩` (Eq. (23), `main.tex:189`).
 * `Papers.arxiv_2302_08679.lcuWalk_blockEncode`: exact LCU block-encoding identity for general
   `(B_L, B_R)` and real-coefficient symmetric `B`.
 * `Papers.arxiv_2302_08679.oaa_oneStep_matrix_eq` and `oaa_oneStep_mulVec_eq`: exact general
   one-step oblivious amplitude amplification identity
   `-W R W† R W (|a₀⟩ ⊗ ψ) = (3/s - 4/s^3)(|a₀⟩ ⊗ U ψ) + (1 - 4/s^2) Φ_⊥` for any `s ≠ 0`.
-* `Papers.arxiv_2302_08679.oaa_oneStep_exact_of_eq_two`: exact Eq. (20) (`main.tex:194`) when
+* `Papers.arxiv_2302_08679.oaa_oneStep_exact_of_eq_two`: exact Eq. (24) (`main.tex:194`) when
   `s = 2`.
 * `Papers.arxiv_2302_08679.oaa_oneStep_literal_s_le_two_false`: counterexample at `s = 1`
   showing that the unpadded operator `-W R W† R W` does not equal `+U` when `s < 2`
@@ -87,12 +90,12 @@ def lcuReflect [DecidableEq α] [DecidableEq β] (a₀ : α) : Matrix (α × β)
   (1 : Matrix (α × β) (α × β) ℂ) - (2 : ℂ) • ancillaProj (β := β) a₀
 
 /-- The `Select(U)` operator on `α × β` acting as `|a⟩ ⊗ |ψ⟩ ↦ |a⟩ ⊗ U_a |ψ⟩`
-(`\label{eq:selectdef}`, `main.tex:189`). -/
-def lcuSelectMatrix [DecidableEq α] (U : α → Matrix β β ℂ) : Matrix (α × β) (α × β) ℂ :=
-  Matrix.of fun p q ↦ if p.1 = q.1 then U p.1 p.2 q.2 else 0
+(Eq. (23), `main.tex:189`), reusing `PaperLib.QuantumInformation.lcuSelect`. -/
+abbrev lcuSelectMatrix [DecidableEq α] (U : α → Matrix β β ℂ) : Matrix (α × β) (α × β) ℂ :=
+  PaperLib.QuantumInformation.lcuSelect U
 
 /-- The LCU walk operator `W = (B_L† ⊗ 1) Select(U) (B_R ⊗ 1)` on `α × β`, generalizing
-Eq. (21) (`main.tex:198`) to allow separate left/right state-preparation unitaries for complex
+Eq. (25) (`main.tex:198`) to allow separate left/right state-preparation unitaries for complex
 LCU coefficients. -/
 def lcuWalk [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
     (B_L B_R : Matrix α α ℂ) (U : α → Matrix β β ℂ) : Matrix (α × β) (α × β) ℂ :=
@@ -166,7 +169,7 @@ theorem lcuSelectMatrix_apply [DecidableEq α] (U : α → Matrix β β ℂ) (p 
     lcuSelectMatrix U p q = if p.1 = q.1 then U p.1 p.2 q.2 else 0 := by rfl
 
 /-- `Select(U)` acts on computational basis states by `Select(U)(|a⟩ ⊗ ψ) = |a⟩ ⊗ U_a ψ`
-(`\label{eq:selectdef}`, `main.tex:189`). -/
+(Eq. (23), `main.tex:189`). -/
 theorem lcuSelectMatrix_mulVec_ket [Fintype α] [DecidableEq α] [Fintype β]
     (U : α → Matrix β β ℂ) (a : α) (ψ : β → ℂ) :
     lcuSelectMatrix U *ᵥ kronVec (Cslib.Quantum.ket a).ofLp ψ =
@@ -181,40 +184,30 @@ theorem lcuSelectMatrix_mulVec_ket [Fintype α] [DecidableEq α] [Fintype β]
   · intro c _ hc; simp [hc]
   · intro h; exact absurd (Finset.mem_univ a) h
 
+/-- `Select(U)` acts on computational basis states by `Select(U)(|a⟩ ⊗ ψ) = |a⟩ ⊗ U_a ψ`
+(alias for `lcuSelectMatrix_mulVec_ket`). -/
+theorem lcuSelect_mulVec_ket [Fintype α] [DecidableEq α] [Fintype β]
+    (U : α → Matrix β β ℂ) (a : α) (ψ : β → ℂ) :
+    PaperLib.QuantumInformation.lcuSelect U *ᵥ kronVec (Cslib.Quantum.ket a).ofLp ψ =
+      kronVec (Cslib.Quantum.ket a).ofLp (U a *ᵥ ψ) :=
+  lcuSelectMatrix_mulVec_ket U a ψ
+
 /-- Adjoint of `Select(U)` is `Select(a ↦ (U a)ᴴ)`. -/
 theorem lcuSelectMatrix_conjTranspose [DecidableEq α] (U : α → Matrix β β ℂ) :
-    (lcuSelectMatrix U)ᴴ = lcuSelectMatrix (fun a ↦ (U a)ᴴ) := by
-  ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-  by_cases h : a₁ = a₂
-  · subst h; simp [conjTranspose_apply, lcuSelectMatrix_apply]
-  · have h' : a₂ ≠ a₁ := Ne.symm h
-    simp [conjTranspose_apply, lcuSelectMatrix_apply, h, h']
+    (lcuSelectMatrix U)ᴴ = lcuSelectMatrix (fun a ↦ (U a)ᴴ) :=
+  PaperLib.QuantumInformation.lcuSelect_conjTranspose U
 
 /-- Multiplicativity of `Select`: `Select(U) * Select(V) = Select(a ↦ U a * V a)`. -/
 theorem lcuSelectMatrix_mul [Fintype α] [DecidableEq α] [Fintype β]
     (U V : α → Matrix β β ℂ) :
-    lcuSelectMatrix U * lcuSelectMatrix V = lcuSelectMatrix (fun a ↦ U a * V a) := by
-  ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-  simp only [Matrix.mul_apply, lcuSelectMatrix_apply, Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single a₁]
-  · by_cases h : a₁ = a₂
-    · subst h; simp
-    · simp [h]
-  · intro c _ hc; simp [Ne.symm hc]
-  · intro h; exact absurd (Finset.mem_univ a₁) h
+    lcuSelectMatrix U * lcuSelectMatrix V = lcuSelectMatrix (fun a ↦ U a * V a) :=
+  PaperLib.QuantumInformation.lcuSelect_mul U V
 
 /-- `Select(U)` is unitary whenever each `U a` is unitary. -/
 theorem lcuSelectMatrix_mem_unitaryGroup [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
     {U : α → Matrix β β ℂ} (hU : ∀ a, U a ∈ Matrix.unitaryGroup β ℂ) :
-    lcuSelectMatrix U ∈ Matrix.unitaryGroup (α × β) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff, star_eq_conjTranspose, lcuSelectMatrix_conjTranspose,
-    lcuSelectMatrix_mul]
-  ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-  have h1 : U a₁ * (U a₁)ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp (hU a₁)
-  by_cases ha : a₁ = a₂
-  · subst ha
-    simp [lcuSelectMatrix_apply, h1, Matrix.one_apply]
-  · simp [lcuSelectMatrix_apply, ha]
+    lcuSelectMatrix U ∈ Matrix.unitaryGroup (α × β) ℂ :=
+  PaperLib.QuantumInformation.lcuSelect_mem_unitaryGroup hU
 
 /-- `lcuWalk B_L B_R U` is unitary whenever `B_L`, `B_R`, and all `U a` are unitary. -/
 theorem lcuWalk_mem_unitaryGroup [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
@@ -227,8 +220,8 @@ theorem lcuWalk_mem_unitaryGroup [Fintype α] [DecidableEq α] [Fintype β] [Dec
     exact Matrix.mem_unitaryGroup_iff'.mp hL
   have h1 : B_Lᴴ ⊗ₖ (1 : Matrix β β ℂ) ∈ Matrix.unitaryGroup (α × β) ℂ :=
     Matrix.kronecker_mem_unitary hLstar (one_mem _)
-  have h2 : lcuSelectMatrix U ∈ Matrix.unitaryGroup (α × β) ℂ :=
-    lcuSelectMatrix_mem_unitaryGroup hU
+  have h2 : PaperLib.QuantumInformation.lcuSelect U ∈ Matrix.unitaryGroup (α × β) ℂ :=
+    PaperLib.QuantumInformation.lcuSelect_mem_unitaryGroup hU
   have h3 : B_R ⊗ₖ (1 : Matrix β β ℂ) ∈ Matrix.unitaryGroup (α × β) ℂ :=
     Matrix.kronecker_mem_unitary hR (one_mem _)
   exact mul_mem (mul_mem h1 h2) h3
@@ -241,8 +234,8 @@ theorem lcuWalk_blockEncode [Fintype α] [DecidableEq α] [Fintype β] [Decidabl
       ketBra a₀ ⊗ₖ (∑ a : α, (star (B_L a a₀) * B_R a a₀) • U a) := by
   ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
   simp only [ancillaProj, lcuWalk, Matrix.mul_apply, kroneckerMap_apply, ketBra_apply,
-    Matrix.one_apply, conjTranspose_apply, lcuSelectMatrix_apply, Matrix.sum_apply,
-    Matrix.smul_apply, smul_eq_mul, Fintype.sum_prod_type]
+    Matrix.one_apply, conjTranspose_apply, PaperLib.QuantumInformation.lcuSelect_apply,
+    Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Fintype.sum_prod_type]
   by_cases ha : a₁ = a₀ ∧ a₂ = a₀
   · obtain ⟨ha1, ha2⟩ := ha
     rw [ha1, ha2]
@@ -289,7 +282,7 @@ theorem lcuWalk_blockEncode [Fintype α] [DecidableEq α] [Fintype β] [Decidabl
       rw [hleft, zero_mul]
     · simp [h₂]
 
-/-- **Standard symmetric LCU block encoding** (`\label{eq:lcuprepare}`,
+/-- **Standard symmetric LCU block encoding** (Eq. (22),
 `main.tex:184–190`): when `B |a₀⟩ = (1/√s) ∑_a √(c a) |a⟩` with `0 ≤ c a` and `0 < s`,
 `Π W Π = |a₀⟩⟨a₀| ⊗ ((1/s) • ∑_a c a • U a)`. -/
 theorem lcuWalk_symm_blockEncode [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
@@ -315,7 +308,7 @@ section ObliviousAmplitudeAmplification
 
 variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 
-/-- **General one-step oblivious amplitude amplification matrix identity** (generalizing Eq. (20),
+/-- **General one-step oblivious amplitude amplification matrix identity** (generalizing Eq. (24),
 `main.tex:194–200`): if `W` and `U` are unitary and `Π W Π = |a₀⟩⟨a₀| ⊗ (s⁻¹ • U)` with `s ≠ 0`,
 then
 `-W R W† R W Π = (3/s - 4/s³) • (|a₀⟩⟨a₀| ⊗ U) + (1 - 4/s²) • (1 - Π) W Π`. -/
@@ -430,7 +423,7 @@ theorem oaa_oneStep_mulVec_eq {W : Matrix (α × β) (α × β) ℂ} {U : Matrix
   rw [hPvec, hTvec] at hM
   simpa only [neg_mulVec, ← Matrix.mulVec_mulVec] using hM
 
-/-- **Exact one-step oblivious amplitude amplification for `s = 2`** (Eq. (20), `main.tex:194`):
+/-- **Exact one-step oblivious amplitude amplification for `s = 2`** (Eq. (24), `main.tex:194`):
 when `Π W Π = |a₀⟩⟨a₀| ⊗ ((1/2) • U)` with `W` and `U` unitary,
 `-W R W† R W (|a₀⟩ ⊗ ψ) = |a₀⟩ ⊗ U ψ`. -/
 theorem oaa_oneStep_exact_of_eq_two {W : Matrix (α × β) (α × β) ℂ} {U : Matrix β β ℂ}
@@ -443,7 +436,7 @@ theorem oaa_oneStep_exact_of_eq_two {W : Matrix (α × β) (α × β) ℂ} {U : 
   rw [oaa_oneStep_mulVec_eq hW hU hblock ψ]
   norm_num
 
-/-- **Counterexample to unpadded `s ≤ 2` in Eq. (20)** (`main.tex:192–195`): for `s = 1 ≤ 2`,
+/-- **Counterexample to unpadded `s ≤ 2` in Eq. (24)** (`main.tex:192–195`): for `s = 1 ≤ 2`,
 the unpadded operator `-W R W† R W` applies `-U` rather than `+U` on `|0⟩ ⊗ |0⟩`. -/
 theorem oaa_oneStep_literal_s_le_two_false :
     ∃ (W : Matrix (Bool × Bool) (Bool × Bool) ℂ) (U : Matrix Bool Bool ℂ) (s : ℝ)
@@ -506,7 +499,7 @@ theorem paddingRotation_mem_unitaryGroup {s : ℝ} (hs0 : 0 ≤ s) (hs2 : s ≤ 
       Bool.true_eq_false, ↓reduceIte, Complex.star_def, Complex.conj_ofReal, Matrix.one_apply]
     linear_combination hsqC
 
-/-- **Sharp repair of Eq. (20) for all `0 < s ≤ 2` via 1-qubit padding**: tensoring `W` with the
+/-- **Sharp repair of Eq. (24) for all `0 < s ≤ 2` via 1-qubit padding**: tensoring `W` with the
 single-qubit rotation `paddingRotation s` produces a unitary `W_pad = paddingRotation s ⊗ W` on
 `(Bool × α) × β` whose exact subnormalization is `2`, so a single step of oblivious amplitude
 amplification applies `U` exactly. -/

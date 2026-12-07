@@ -30,7 +30,7 @@ import Papers.arxiv_2309_08502.FactorizationLemmas
 This module formalizes under standard Lean axioms the main root-enclosure theorems, prime-power
 irreducibility criteria, prime/prime-power corollaries, and concrete higher-order witnesses from
 Sections 1 and 2 of Jitender Singh and Sanjeev Kumar, *Irreducibility via location of zeros*
-(`arXiv:2309.08502v1`).
+(`arXiv:2309.08502v2`).
 
 ## Main declarations
 

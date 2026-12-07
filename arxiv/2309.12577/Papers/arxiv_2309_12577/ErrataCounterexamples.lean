@@ -20,7 +20,7 @@ import Mathlib.Analysis.Matrix.Order
 /-!
 # Genuine-Carrier Counterexamples for Source Paper Errata
 
-Counterexamples for errata 1–7 of `arXiv:2309.12577v1` under standard Lean axioms:
+Counterexamples for errata 1–7 of `arXiv:2309.12577v2` under standard Lean axioms:
 1–2. `|E| = 6 ≠ 3 = N` & `consensusStageCost` vs `completeLaplacianCost`.
 3. `K = \mathcal{L} \otimes F` failure & non-stabilizing `u = 0` achieving strictly lower cost
    than `X(0)ᵀ P X(0)` in Lemma 2.

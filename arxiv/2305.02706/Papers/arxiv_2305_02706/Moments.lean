@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun-Feng Lo, Yen-Chi Lee, Min-Hsiu Hsieh,
    "Capacity Bounds for Vertically-Drifted First Arrival Position Channels under a Covariance
-   Constraint", arXiv:2305.02706 (v1), https://arxiv.org/abs/2305.02706v1. Original paper
+   Constraint", arXiv:2305.02706 (v4), https://arxiv.org/abs/2305.02706v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Probability.Independence.CharacteristicFunction
 
 Formalization of Section 3.A of:
 Yun-Feng Lo, Yen-Chi Lee, and Min-Hsiu Hsieh, *"Capacity Bounds for Vertically-Drifted First
-Arrival Position Channels under a Covariance Constraint"*, `arXiv:2305.02706v1`.
+Arrival Position Channels under a Covariance Constraint"*, `arXiv:2305.02706v4`.
 Direct PDF non-factorizability and weak stability (Section 3.B) appear in
 `Papers.arxiv_2305_02706.WeakStability`.
 

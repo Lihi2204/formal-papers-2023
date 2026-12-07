@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Szilárd Csaba László, "On the convergence
    of an inertial proximal algorithm with a Tikhonov regularization term", arXiv:2302.02115,
-   https://arxiv.org/abs/2302.02115v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.02115v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ Sequence-indexed Tikhonov regularization estimates, specializations along $c_k =
 general discrete Lyapunov energy and one-step inequality, and power-schedule asymptotic
 positivity, exact order estimates, and summed energy inequalities for Szilárd Csaba László's
 preprint *On the convergence of an inertial proximal algorithm with a Tikhonov regularization term*
-(`arXiv:2302.02115v1`). All results are proved under standard Lean axioms.
+(`arXiv:2302.02115v4`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 

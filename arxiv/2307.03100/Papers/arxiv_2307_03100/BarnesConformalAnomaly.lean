@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. S. Dowker, "Note on a numerical equality
-   regarding the eta invariant on Berger spheres", arXiv:2307.03100 (v1),
+   regarding the eta invariant on Berger spheres", arXiv:2307.03100 (v2),
    https://arxiv.org/abs/2307.03100. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Analysis.MellinTransform.Basic
 This module formalizes under standard Lean axioms the analytic spectral zeta-function theory
 underlying the round even-sphere Dirac conformal anomaly and its higher-order Bernoulli (Nörlund)
 polynomial representation in J. S. Dowker, *"Note on a numerical equality regarding the eta
-invariant on Berger spheres"*, `arXiv:2307.03100v1`.
+invariant on Berger spheres"*, `arXiv:2307.03100v2`.
 
 1. **Holomorphic Barnes generating kernel and Mellin kernel**:
    We construct the removable-singularity holomorphic Barnes generating kernel

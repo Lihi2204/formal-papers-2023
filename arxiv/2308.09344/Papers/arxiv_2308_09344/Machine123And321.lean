@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Bao, Giulio Cerbai, Yunseo
    Choi, Katelyn Gan, Owen Zhang, "On a conjecture on pattern-avoiding machines",
-   arXiv:2308.09344 (v1), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
+   arXiv:2308.09344 (v2), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import PaperLib.Combinatorics.PermutationPattern.StackSorting
 # The `(123, 321)`-Machine: `123`-Avoidance
 
 Formalizes the `123`-avoidance property of `(123, 321)`-sortable permutations from Section 4 of
-Bao, Cerbai, Choi, Gan, and Zhang (`arXiv:2308.09344v1`) under standard Lean axioms. Boundary-entry
+Bao, Cerbai, Choi, Gan, and Zhang (`arXiv:2308.09344v2`) under standard Lean axioms. Boundary-entry
 lemmas continue in `Papers/arxiv-2308.09344/Machine123And321Bounds.lean`, the `0`–`1` swap
 invariance in `Papers/arxiv-2308.09344/Machine123And321Swap.lean`, and the enumeration recurrence,
 closed-form count, and final equidistribution conjecture in

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaosong Liu, "Fisher zeros and critical
-   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414,
+   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414v2,
    https://arxiv.org/abs/2312.05414. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Section 6.2: Universal Distance and Strip Bounds for Fisher Zeros
 
 Formalization of Section 6.2, Theorem 6.1, and Theorem 1.5 of Shaosong Liu, *Fisher Zeros and its
-Critical Behavior for the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414`), under standard
+Critical Behavior for the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v2`), under standard
 Lean axioms.
 
 We define the iterated preimage sets $\mathfrak{P} = \bigcup_{j \ge 0} f^{-j}(-1)$ and
@@ -67,13 +67,13 @@ strip $[-3, \infty) \times [-R, R]$.
 
 ## Source correspondence
 
-- `\label{positive distance for zeros and real line}` (Theorem 1.5):
+- Section 1.4 (Theorem 1.5):
   `allZerosSet_eq_iUnion_roots_polyM`, `exists_pos_dist_closure_allZerosSet_nonnegReal`,
   `exists_pos_dist_closure_iUnion_roots_polyM_nonnegReal`.
-- `\label{positive distance}` (Theorem 6.1, items 1 and 2):
+- Section 6 (Theorem 6.1, items 1 and 2):
   `exists_pos_dist_closure_preimageSetP_nonnegReal`, `exists_strip_closure_preimageSetP`,
   `exists_strip_closure_allZerosSet`.
-- Section 6.2 (`\label{location of Cn}` and preimage-tree lemmas):
+- Section 6.2 (Lemma 6.4, Lemma 6.10, and preimage-tree lemmas):
   `leftHalfPlaneNegThree_subset_fatouSet`, `re_ge_neg_three_of_mem_allZerosSet`,
   `disjoint_allZerosSet_nonnegReal`, `exists_bound_seedSet`, `exists_seed_iterate_invBranchH`.
 
@@ -82,7 +82,7 @@ strip $[-3, \infty) \times [-R, R]$.
 None (Section 6.2 strip and forward-orbit errata and their repairs live in `JuliaSetSupport`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_05414
 
@@ -91,7 +91,7 @@ open Complex Filter Metric Set Topology
 /-! ### Iterated Preimage Sets of $-1$ and $-3$ under $f(x) = (x^2 - x + 4)/(x + 3)$ -/
 
 /-- The $j$-th iterated preimage set $f^{-j}(-1)$ under $f(x) = (x^2 - x + 4)/(x + 3)$. -/
-def preimageAt : ℕ → Set ℂ
+@[expose] def preimageAt : ℕ → Set ℂ
   | 0 => {-1}
   | j + 1 => {x : ℂ | x ≠ -3 ∧ ratF x ∈ preimageAt j}
 
@@ -109,7 +109,7 @@ theorem mem_preimageAt_succ {j : ℕ} {x : ℂ} :
 
 /-- The union $\mathfrak{P} = \bigcup_{j=0}^{\infty} f^{-j}(-1)$ of all iterated preimages of
 $-1$ under $f$. -/
-def preimageSetP : Set ℂ := ⋃ j : ℕ, preimageAt j
+@[expose] def preimageSetP : Set ℂ := ⋃ j : ℕ, preimageAt j
 
 theorem preimageSetP_def : preimageSetP = ⋃ j : ℕ, preimageAt j := rfl
 
@@ -118,7 +118,7 @@ theorem mem_preimageSetP {x : ℂ} : x ∈ preimageSetP ↔ ∃ j : ℕ, x ∈ p
   Set.mem_iUnion
 
 /-- The $n$-th iterated preimage set $f^{-n}(-3)$ of the pole $-3$ under $f$. -/
-def polePreimageAt : ℕ → Set ℂ
+@[expose] def polePreimageAt : ℕ → Set ℂ
   | 0 => {-3}
   | n + 1 => {x : ℂ | x ≠ -3 ∧ ratF x ∈ polePreimageAt n}
 
@@ -136,7 +136,7 @@ theorem mem_polePreimageAt_succ {n : ℕ} {x : ℂ} :
 
 /-- The set $\mathfrak{P} \cup \bigcup_{n=0}^{\infty} f^{-n}(-3)$ of all complex zeros of all
 numerator polynomials $M_n(x)$ ($n \ge 0$). -/
-def allZerosSet : Set ℂ := preimageSetP ∪ ⋃ n : ℕ, polePreimageAt n
+@[expose] def allZerosSet : Set ℂ := preimageSetP ∪ ⋃ n : ℕ, polePreimageAt n
 
 theorem allZerosSet_def : allZerosSet = preimageSetP ∪ ⋃ n : ℕ, polePreimageAt n := rfl
 
@@ -464,7 +464,7 @@ theorem re_le_sixteen_of_ratF_re_le_eleven {x : ℂ} (hx : x ≠ -3) (hfx : (rat
   linarith
 
 /-- The bounded seed subset of `allZerosSet` in the half-plane $\{\Re(z) \le 16\}$. -/
-def seedSet : Set ℂ := allZerosSet ∩ {z : ℂ | z.re ≤ 16}
+@[expose] def seedSet : Set ℂ := allZerosSet ∩ {z : ℂ | z.re ≤ 16}
 
 theorem seedSet_def : seedSet = allZerosSet ∩ {z : ℂ | z.re ≤ 16} := rfl
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Dimitrios Los and Thomas Sauerwald, "Balanced Allocations in Batches: The Tower of Two Choices",
-arXiv:2302.04399 (v1), https://arxiv.org/abs/2302.04399 (SPAA 2023,
+arXiv:2302.04399 (v2), https://arxiv.org/abs/2302.04399 (SPAA 2023,
 https://doi.org/10.1145/3558481.3591088). Original paper copyright (c) 2023 Dimitrios Los and
 Thomas Sauerwald, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Binomial.Basic
 This module formalizes the multinomial thinning engine, scaled Binomial mode-tail
 anti-concentration, and Observation 5.1 (`\label{obs:simple_lower}`, lines 1150–1158) from
 Section 5 ("Lower Bounds on the Gap") of Dimitrios Los and Thomas Sauerwald,
-*Balanced Allocations in Batches: The Tower of Two Choices* (`arXiv:2302.04399v1`).
+*Balanced Allocations in Batches: The Tower of Two Choices* (`arXiv:2302.04399v2`).
 Theorem 5.2 (`\label{thm:lower}`) is formalized in `Papers.«arxiv-2302.04399».AdaptiveLowerBound`.
 
 ## Main declarations

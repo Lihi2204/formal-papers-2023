@@ -1,30 +1,32 @@
 # Leveraging the Two-Timescale Regime to Demonstrate Convergence of Neural Networks
 
-Lean 4 formalization of the mathematical results in **Pierre Marion and Raphaël Berthier**, *Leveraging the two-timescale regime to demonstrate convergence of neural networks* (`arXiv:2304.09576v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical results in **Pierre Marion and Raphaël Berthier**, *Leveraging the two-timescale regime to demonstrate convergence of neural networks* (`arXiv:2304.09576v2`).
 
 ## Source & Attribution
 
 - **Title**: *Leveraging the two timescale regime to demonstrate convergence of neural networks*
 - **Author(s)**: Pierre Marion, Raphaël Berthier
 - **Copyright**: Copyright © 2023 Pierre Marion, Raphaël Berthier (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.09576 (`arXiv:2304.09576v1`, posted 2023-04-19); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2304.09576 (`arXiv:2304.09576v2`, posted 2023-04-19); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All compiled definitions, intermediate lemmas, propositions, theorems, and the non-uniform initialization counterexample in `arXiv:2304.09576v1` are formalized inside `namespace Papers.arxiv_2304_09576` and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero axiomatized external theorems, and zero unproven conjecture assumptions:
+All compiled definitions, intermediate lemmas, propositions, theorems, and the non-uniform initialization counterexample in `arXiv:2304.09576v2` are formalized inside `namespace Papers.arxiv_2304_09576` and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero axiomatized external theorems, and zero unproven conjecture assumptions:
 
 - **Target function class, admissible activations, and shallow network ODEs** (`TargetAndActivation`, `Defs`): piecewise-constant target class $\mathcal{F}_{n, \Delta v, \Delta f, M}$ (`piecewiseConstantClass`, Definition 1), odd-shifted $C^2$ sigmoidal activations (`IsAdmissibleActivation`) with explicit witness `quinticSigmoid`, shallow network `evalNet`, quadratic $L^2([0, 1])$ loss `loss`, open separated position domain $\mathcal{U}_\eta$ (`validPosSet`), $D$-good initializations `IsGoodInit` (Definition 2), and maximal forward ODE trajectories `slowMaxSol` and `gfMaxSol`.
 - **Gradients, Hessian spectrum, fast-minimizer sensitivity, and Heaviside limit** (`GradientBounds`, `HessianSpectrum`, `FastMinSensitivity`, `HeavisideProjection`, `StepGradientControl`): exact $a$- and $u$-gradients, local Lipschitzness of the gradient-flow vector field, correlation bounds (Lemma 1), Hessian decomposition and $\Delta(u)/8$ spectral lower bound (Lemma 2, Proposition 1), differentiability and sensitivity of $a_\eta^*(u)$ (Lemma 3), envelope theorem (Remark 1), global Lipschitz regularity of $G(u) = \nabla_u L_\eta(a_\eta^*(u), u)$ on $\mathcal{U}_\eta$ (Proposition 2), explicit Heaviside approximation $a_0^*(u)$ and decoupled local loss formula (`loss_aStar_zero_eq`), uniform $M$ and $2M$ bounds (Lemmas 5–6), $\|a_\eta^*(u) - a_0^*(u)\|$ bound (Lemma 7), flanking-neuron gradient formulas and perturbation bounds (Lemmas 4 and 6), local $a$-Lipschitz loss bounds (Lemma 8), $\eta$-proximity $L^2$ recovery bound (Lemma 9), and the non-uniform initialization local-minimum counterexample (Appendix D.1).
 - **Uniform initialization and convergence theorems** (`UniformInit`, `SlowTrajectoryEngine`, `SlowSystemDynamics`, `FastLayerTracking`, `MainTheorem`): $1 - \delta$ high-probability $D$-goodness for i.i.d. uniform initial positions along with the product measure `uniformPosMeasure` (Lemma 10), finite-time alignment and global $L^2$ convergence in the two-timescale limit (Proposition 3, Theorem 2), exponential fast-layer tracking along the two-timescale gradient flow (Proposition 4), main convergence theorem at $T = 6 / (\varepsilon (\Delta f)^2)$ with explicit universal constants $C_1 = 2^{-21}$, $C_2 = 2^{-36}$ (Theorem 1: `thm_main`, `thm_main_explicit`, `thm_main_ennreal_explicit`, `thm_main_of_isGoodInit`), and joint non-vacuity witness `thm_main_nonvacuity`.
 
-Numerical SGD experiments and empirical plots in Section 6 and Appendix C of `arXiv:2304.09576v1` lie outside formal theorem scope. Every numbered theorem, proposition, lemma, and definition holds verbatim; see [Formalization Notes](#formalization-notes) below for details on minor intermediate constant adjustments in the informal proofs.
+Numerical SGD experiments and empirical plots in Section 6 and Appendix C of `arXiv:2304.09576v2` lie outside formal theorem scope. Every numbered theorem, proposition, lemma, and definition holds verbatim; see [Formalization Notes](#formalization-notes) below for details on minor intermediate constant adjustments in the informal proofs.
 
 ## Source-to-Module Mapping
 
-| Source item (`arXiv:2304.09576v1`) | Lean module | Key declarations |
+| Source item (`arXiv:2304.09576v2`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
 | Umbrella export | `Papers/arxiv_2304_09576.lean` | Re-exports all 12 modules below |
 | §2 Definition 1 (piecewise-constant target class $\mathcal{F}_{n, \Delta v, \Delta f, M}$), $\sigma_\eta$, $\sigma_0$ | `Papers/arxiv_2304_09576/TargetAndActivation.lean` | `IsPiecewiseConstantSpec`, `piecewiseConstantClass`, `IsAdmissibleActivation`, `quinticSigmoid`, `sigma0`, `sigmaEta` |
@@ -43,7 +45,7 @@ Numerical SGD experiments and empirical plots in Section 6 and Appendix C of `ar
 
 ## Formalization Notes
 
-Every numbered theorem, proposition, lemma, and definition in `arXiv:2304.09576v1` holds verbatim as formalized. A few minor intermediate constant slips in the informal proofs in `main.tex` are resolved directly in the Lean proofs without altering any theorem statement:
+Every numbered theorem, proposition, lemma, and definition in `arXiv:2304.09576v2` holds verbatim as formalized. A few minor intermediate constant slips in the informal proofs in `main.tex` are resolved directly in the Lean proofs without altering any theorem statement:
 
 - **Proposition 3 (`SlowSystemDynamics.lean`, `SlowTrajectoryEngine.lean`)**: In the informal proof of Proposition 3 in Appendix B, the leading factor of $1/2$ from Lemma 4 is omitted in a few intermediate drift estimates. The Lean proof (`slowMaxSol_trap_control` and `prop_final_control_slow_system`) tracks the exact factor of $1/2$ throughout and proves the stated result verbatim with $D = 2^{13/2} \sqrt{m+1} M \sqrt{\eta} / \Delta f$ and $\mathcal{T} = 6 / (\Delta f)^2$.
 - **Proposition 4 (`FastLayerTracking.lean`)**: In the informal proof of Proposition 4, the initial Lyapunov bound at $t = 0$ is written with $2M\sqrt{m+1}$ instead of $3M\sqrt{m+1}$ (as appears in the proposition statement). The formal proof (`fastLayerTracking_bounds_of_isLocalForwardODESol`, `norm_sub_aStar_le_of_isLocalForwardODESol`) uses the exact $3M\sqrt{m+1}$ initial bound via `norm_aStar_le_three_mul` and strictly generalizes the statement by dropping the unused hypothesis that each target piece contains at least two neurons.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    "Disjointness graphs of segments in R^2 are almost all hamiltonian",
-   arXiv:2303.16700 (v1), https://arxiv.org/abs/2303.16700v1.
+   arXiv:2303.16700 (v2), https://arxiv.org/abs/2303.16700v2.
    Copyright (c) 2023 J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -22,7 +22,7 @@ Complete characterization of Hamiltonicity for edge disjointness graphs $D(P)$
 (`segmentDisjointnessGraph P`) of finite planar point sets $P \subset \mathbb{R}^2$ in general
 position, together with the exact enumeration of the $8$ non-Hamiltonian planar order types,
 adapted from J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro, *Disjointness graphs of
-segments in $\mathbb{R}^2$ are almost all hamiltonian* (`arXiv:2303.16700v1`).
+segments in $\mathbb{R}^2$ are almost all hamiltonian* (`arXiv:2303.16700v2`).
 
 Synthesizing the Chvátal–Erdős / thrackle-and-connectivity regime $|P| \geq 9$
 (`Thrackles`, `GridInequality`, `ConnectivityAndLargeN`), the orientation-sign certificate trees

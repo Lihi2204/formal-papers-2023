@@ -1,5 +1,7 @@
 # On the Absence and Non-Uniqueness of Classical Solutions of Mixed Problems for the Telegraph Equation with a Nonlinear Potential
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of V. I. Korzyuk and J. V. Rudzko, *"On the Absence and Non-Uniqueness of Classical Solutions of Mixed Problems for the Telegraph Equation with a Nonlinear Potential"* (`arXiv:2303.17483v1`).
 
 ## Formalization Notes

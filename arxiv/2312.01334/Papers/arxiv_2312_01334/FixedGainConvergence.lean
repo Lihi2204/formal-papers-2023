@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huanshui Zhang, Hongxia Wang, "Optimization
-   Methods Rooting in Optimal Control", arXiv:2312.01334v1, https://arxiv.org/abs/2312.01334v1.
+   Methods Rooting in Optimal Control", arXiv:2312.01334v3, https://arxiv.org/abs/2312.01334v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Topology.MetricSpace.Basic
 This module formalizes the backward-induction derivative formulas (Eqs. (15), (23), (28)),
 Theorem 1, the parameter monotonicity and large-horizon limits (Remarks 5 and 6), and the
 second-derivative Newton comparison $|\phi^{(2)}(x_*)| < |f^{(3)}(x_*)/f^{(2)}(x_*)|$
-(Remark 7) from Section 3 of Zhang and Wang (`arXiv:2312.01334v1`).
+(Remark 7) from Section 3 of Zhang and Wang (`arXiv:2312.01334v3`).
 
 ## Main declarations
 

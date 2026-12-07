@@ -1,5 +1,7 @@
 # Formalization of arXiv:2306.16407
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A proof of the Etzion-Silberstein conjecture for monotone and
 MDS-constructible Ferrers diagrams* by Alessandro Neri and Mima Stanojkovski.
 
@@ -120,7 +122,7 @@ source statement, together with the repaired Lean theorem.
 - **Title**: *A proof of the Etzion-Silberstein conjecture for monotone and MDS-constructible
   Ferrers diagrams*
 - **Author(s)**: Alessandro Neri, Mima Stanojkovski
-- **Source**: https://arxiv.org/abs/2306.16407 (`arXiv:2306.16407`, revised manuscript matching
+- **Source**: https://arxiv.org/abs/2306.16407 (`arXiv:2306.16407v2`, revised manuscript matching
   *Journal of Combinatorial Theory, Series A*, 2024, https://doi.org/10.1016/j.jcta.2024.105937;
   exact arXiv `vN` version identifier is not recorded in the staged source metadata)
 - **Copyright**: Copyright © 2024 Alessandro Neri and Mima Stanojkovski, retained under the

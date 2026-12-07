@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nishant Kumar, Sudhan Majhi, and
 Ashish K. Upadhyay, "A Direct and New Construction of Near-Optimal Multiple ZCZ Sequence Sets",
-arXiv:2301.02144 (v1), https://arxiv.org/abs/2301.02144v1. Original paper copyright (c) 2023 the
+arXiv:2301.02144 (v2), https://arxiv.org/abs/2301.02144v2. Original paper copyright (c) 2023 the
 author(s), licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section III (`Proposed Construction`: Theorem 1, Remark 1, Corollary 1,
 and Remark 2) of Nishant Kumar, Sudhan Majhi, and Ashish K. Upadhyay, *"A Direct and New
-Construction of Near-Optimal Multiple ZCZ Sequence Sets"* (`arXiv:2301.02144v1`).
+Construction of Near-Optimal Multiple ZCZ Sequence Sets"* (`arXiv:2301.02144v2`).
 
 ## Main declarations
 

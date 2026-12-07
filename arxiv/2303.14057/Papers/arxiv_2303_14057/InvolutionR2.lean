@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 John Engbers, David Galvin, and Cliff Smyth (Clifford Smyth),
-"Reciprocals of thinned exponential series", arXiv:2303.14057v1 (4-arxiv-submission-2.tex,
-2023-03-24), https://arxiv.org/abs/2303.14057v1. Original paper copyright (c) 2023 the author(s),
+"Reciprocals of thinned exponential series", arXiv:2303.14057v2 (4-arxiv-submission-2.tex,
+2023-03-24), https://arxiv.org/abs/2303.14057v2. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2303_14057.Defs
 Formalization of the inductive sign-reversing involution `i_n` on ordered set partitions with
 restricted block sizes for the non-stretched (`b = 1`, `r = 2`) setting, following Engbers,
 Galvin, and Smyth, *"Reciprocals of thinned exponential series"*
-([arXiv:2303.14057v1](https://arxiv.org/abs/2303.14057v1), `4-arxiv-submission-2.tex`).
+([arXiv:2303.14057v2](https://arxiv.org/abs/2303.14057v2), `4-arxiv-submission-2.tex`).
 
 ## Main declarations
 - **Block order**: `BlockLt` (`∀ x ∈ C, ∀ y ∈ D, x < y`), `instDecidableBlockLt`, `blockLt_iff`,

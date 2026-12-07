@@ -1,5 +1,7 @@
 # `arxiv-2307.08429` — Global Convergence of a BFGS-Type Algorithm for Nonconvex Multiobjective Optimization Problems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of:
 
 > L. F. Prudente and D. R. Souza, *Global convergence of a BFGS-type algorithm for nonconvex multiobjective optimization problems*, `arXiv:2307.08429v2` (2023; updated 2024); *Computational Optimization and Applications*, DOI: `10.1007/s10589-024-00571-x`.

@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Classical Dyadic Reluctant Core and $O(\lambda^4)$ Augmented Realization
 
 Formalizes Example 5.2 of Sören von der Gracht, Eddie Nijholt, and
-Bob Rink, *Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v2`),
+Bob Rink, *Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v3`),
 under standard Lean axioms:
 
 1. **Three-slot dyadic reluctant core and five-slot extension**: constructs `ex3Core` and
@@ -75,7 +75,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- Section 5, Example 5.2 (`arXiv:2311.17186v2`, `main.tex`
+- Section 5, Example 5.2 (`arXiv:2311.17186v3`, `main.tex`
   lines 864–973 and `examples/ex3.tex`).
 
 ## Formalization Notes

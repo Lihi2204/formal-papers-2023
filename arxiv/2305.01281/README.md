@@ -1,5 +1,7 @@
 # Addressing Parameter Choice Issues in Unsupervised Domain Adaptation by Aggregation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two mathematical discrepancies in the compiled source `iclr2023_conference.tex` (`arXiv:2305.01281v1`) that become false if read literally across all $\delta \in (0, 1)$ or with a $\delta$-independent sample-size threshold, together with their adjusted formulations and machine-checked counterexamples in `Papers/arxiv_2305_01281/Errata.lean`.

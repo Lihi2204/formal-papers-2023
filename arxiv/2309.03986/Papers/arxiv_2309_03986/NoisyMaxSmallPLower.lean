@@ -31,7 +31,7 @@ standard Lean axioms.
     `QueryTree.one_sub_errorProb_le_sum_expectedQueryCount`.
   - `RandSeqPolicy.one_sub_errorProb_le_sum_ennrealExpectedQueryCount`,
     `RandSeqPolicy.one_sub_errorProb_le_sum_expectedQueryCount`.
-- **Flip perturbation & tight small-$p$ $\Omega(n)$ lower bound (`\label{sec:extension}`)**:
+- **Flip perturbation & tight small-$p$ $\Omega(n)$ lower bound**:
   - `maxFlipSeq`, `maxFlipSeq_def`, `injective_maxFlipSeq`, `strictMaxIndex_maxFlipSeq`,
     `maxIndex_maxFlipSeq`, `maxQueryEnv_maxFlipSeq_eq_of_not_mem`,
     `maxQueryEnv_maxFlipSeq_eq_of_not_directed`.
@@ -42,7 +42,7 @@ standard Lean axioms.
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 5 (`\label{sec:extension}`, lines 699 and 707): $(n - 1)(1 - 2\delta)$ small-$p$
+  - Section 5 (lines 699 and 707): $(n - 1)(1 - 2\delta)$ small-$p$
     lower bound via disjoint directed flip filters.
 
 ## Formalization Notes
@@ -110,17 +110,17 @@ theorem QueryTree.sumTV_le_sum_expectedQueryCount {Q α : Type*} [DecidableEq Q]
       have hhit : (∑ q ∈ S, if q₀ = q then (1 : ℝ) else 0) = 1 := by
         rw [Finset.sum_ite_eq]; simp [hq]
       have hF_nn : 0 ≤ (1 - ν q₀) * ∑ q ∈ S, onFalse.expectedQueryCount ν q :=
-        mul_nonneg (sub_nonneg.mpr (hν q₀).2)
+        mul_nonneg (sub_nonneg.mpr (hν q₀).right)
           (Finset.sum_nonneg fun q _ ↦ onFalse.expectedQueryCount_nonneg hν q)
       have hT_nn : 0 ≤ ν q₀ * ∑ q ∈ S, onTrue.expectedQueryCount ν q :=
-        mul_nonneg (hν q₀).1
+        mul_nonneg (hν q₀).left
           (Finset.sum_nonneg fun q _ ↦ onTrue.expectedQueryCount_nonneg hν q)
       linarith
     · have hhit : (∑ q ∈ S, if q₀ = q then (1 : ℝ) else 0) = 0 := by
         rw [Finset.sum_ite_eq]; simp [hq]
       have hq₀_eq : ν q₀ = μ q₀ := h_other q₀ hq
-      have h1_nn : 0 ≤ 1 - ν q₀ := sub_nonneg.mpr (hν q₀).2
-      have h0_nn : 0 ≤ ν q₀ := (hν q₀).1
+      have h1_nn : 0 ≤ 1 - ν q₀ := sub_nonneg.mpr (hν q₀).right
+      have h0_nn : 0 ≤ ν q₀ := (hν q₀).left
       have htv_eq :
           (QueryTree.node q₀ onFalse onTrue).sumTV ν μ =
             (1 - ν q₀) * onFalse.sumTV ν μ + ν q₀ * onTrue.sumTV ν μ := by
@@ -186,11 +186,12 @@ theorem QueryTree.one_sub_errorProb_le_sum_expectedQueryCount {Q α : Type*}
   have hsep : ∀ y : α, (1 : ℝ) ≤ L false y + L true y := fun y ↦ by
     dsimp only [L]; by_cases hy0 : y = y₀
     · subst hy0; simp [hne]
-    · simp [hy0]; split_ifs <;> norm_num
+    · simp only [hy0, ne_eq, Bool.false_eq_true, ↓reduceIte, not_false_eq_true]
+      split_ifs <;> norm_num
   have hlecam := (leCam_two_point_pmf L false true (T.prob ν₀) (T.prob ν₁) T.output 1
     (T.prob_nonneg hν₀) (T.prob_nonneg hν₁) (T.sum_prob_eq_one ν₀) (T.sum_prob_eq_one ν₁)
-    (fun _ ↦ by dsimp [L]; split_ifs <;> norm_num)
-    (fun _ ↦ by dsimp [L]; split_ifs <;> norm_num) hsep).1
+    (fun _ ↦ by dsimp only [L]; split_ifs <;> norm_num)
+    (fun _ ↦ by dsimp only [L]; split_ifs <;> norm_num) hsep).left
   have heq0 : (∑ ω : T.Transcript, T.prob ν₀ ω * L false (T.output ω)) = T.errorProb ν₀ y₀ := by
     simpa [L] using (queryTree_errorProb_eq_sum T ν₀ y₀).symm
   have heq1 : (∑ ω : T.Transcript, T.prob ν₁ ω * L true (T.output ω)) = T.errorProb ν₁ y₁ := by
@@ -372,30 +373,30 @@ theorem maxIndex_maxFlipSeq {n : ℕ} [NeZero n] (x : Fin n → ℝ) (j : Fin n)
   maxIndex_eq_of_strictMaxIndex (strictMaxIndex_maxFlipSeq x j)
 
 theorem maxQueryEnv_maxFlipSeq_eq_of_not_mem {n : ℕ} [NeZero n] (p : ℝ) (x : Fin n → ℝ)
-    (j : Fin n) {q : Fin n × Fin n} (hq : q.1 ≠ j ∧ q.2 ≠ j) :
+    (j : Fin n) {q : Fin n × Fin n} (hq : q.fst ≠ j ∧ q.snd ≠ j) :
     maxQueryEnv p x q = maxQueryEnv p (maxFlipSeq x j) q := by
-  simp [maxQueryEnv_apply, maxFlipSeq_def, hq.1, hq.2]
+  simp [maxQueryEnv_apply, maxFlipSeq_def, hq.left, hq.right]
 
 /-- On injective `x`, lifting coordinate `j` above `x (maxIndex x)` only alters comparisons
-`(q.1, q.2)` where `j` appears as the strictly smaller coordinate (`(q.1 = j ∧ x j < x q.2) ∨
-(q.2 = j ∧ x j < x q.1)`). -/
+`(q.fst, q.snd)` where `j` appears as the strictly smaller coordinate (`(q.fst = j ∧ x j < x q.snd)
+∨ (q.snd = j ∧ x j < x q.fst)`). -/
 theorem maxQueryEnv_maxFlipSeq_eq_of_not_directed {n : ℕ} [NeZero n] (p : ℝ) {x : Fin n → ℝ}
     (hx : Function.Injective x) (j : Fin n) {q : Fin n × Fin n}
-    (hq : ¬((q.1 = j ∧ x j < x q.2) ∨ (q.2 = j ∧ x j < x q.1))) :
+    (hq : ¬((q.fst = j ∧ x j < x q.snd) ∨ (q.snd = j ∧ x j < x q.fst))) :
     maxQueryEnv p x q = maxQueryEnv p (maxFlipSeq x j) q := by
   have hmax : ∀ k : Fin n, x k ≤ x (maxIndex x) :=
     (isMaxIndex_def x (maxIndex x)).mp (isMaxIndex_maxIndex x)
   rw [maxQueryEnv_apply, maxQueryEnv_apply, maxFlipSeq_def, maxFlipSeq_def]
-  by_cases h1 : q.1 = j <;> by_cases h2 : q.2 = j
+  by_cases h1 : q.fst = j <;> by_cases h2 : q.snd = j
   · simp [h1, h2]
   · rw [h1]
-    have hnot : ¬(x j < x q.2) := fun hlt ↦ hq (Or.inl ⟨h1, hlt⟩)
-    have hnot' : ¬(x (maxIndex x) + 1 < x q.2) := by linarith [hmax q.2]
+    have hnot : ¬(x j < x q.snd) := fun hlt ↦ hq (Or.inl ⟨h1, hlt⟩)
+    have hnot' : ¬(x (maxIndex x) + 1 < x q.snd) := by linarith [hmax q.snd]
     simp [h2, hnot, hnot']
   · rw [h2]
-    have hle : x q.1 ≤ x j := not_lt.mp fun hlt ↦ hq (Or.inr ⟨h2, hlt⟩)
-    have hlt : x q.1 < x j := lt_of_le_of_ne hle (hx.ne h1)
-    have hlt' : x q.1 < x (maxIndex x) + 1 := by linarith [hmax q.1]
+    have hle : x q.fst ≤ x j := not_lt.mp fun hlt ↦ hq (Or.inr ⟨h2, hlt⟩)
+    have hlt : x q.fst < x j := lt_of_le_of_ne hle (hx.ne h1)
+    have hlt' : x q.fst < x (maxIndex x) + 1 := by linarith [hmax q.fst]
     simp [h1, hlt, hlt']
   · simp [h1, h2]
 
@@ -403,11 +404,11 @@ private noncomputable def directedFlipSet {n : ℕ} (x : Fin n → ℝ) (j : Fin
     Finset (Fin n × Fin n) := by
   classical
   exact Finset.univ.filter fun q : Fin n × Fin n ↦
-    (q.1 = j ∧ x j < x q.2) ∨ (q.2 = j ∧ x j < x q.1)
+    (q.fst = j ∧ x j < x q.snd) ∨ (q.snd = j ∧ x j < x q.fst)
 
 private lemma mem_directedFlipSet_iff {n : ℕ} {x : Fin n → ℝ} {j : Fin n}
     {q : Fin n × Fin n} :
-    q ∈ directedFlipSet x j ↔ (q.1 = j ∧ x j < x q.2) ∨ (q.2 = j ∧ x j < x q.1) := by
+    q ∈ directedFlipSet x j ↔ (q.fst = j ∧ x j < x q.snd) ∨ (q.snd = j ∧ x j < x q.fst) := by
   unfold directedFlipSet
   classical
   simp
@@ -447,7 +448,7 @@ theorem RandSeqPolicy.noisyMax_small_p_ennrealExpectedTotalQueries_lower_bound
       ENNReal.ofReal (1 - 2 * δ) ≤
         ∑ q ∈ directedFlipSet x j, pol.ennrealExpectedQueryCount (maxQueryEnv p x) q :=
     fun j hj ↦ by
-      have hj_ne : j ≠ maxIndex x := (Finset.mem_erase.mp hj).1
+      have hj_ne : j ≠ maxIndex x := (Finset.mem_erase.mp hj).left
       have hμ : ∀ q : Fin n × Fin n, maxQueryEnv p (maxFlipSeq x j) q ∈ Set.Icc 0 1 :=
         smallP_maxQueryEnv_mem_Icc hp0 hp1 (maxFlipSeq x j)
       have h_other : ∀ q : Fin n × Fin n, q ∉ directedFlipSet x j →
@@ -502,7 +503,7 @@ theorem QueryTree.noisyMax_small_p_expectedTotalQueries_lower_bound
   have hcoord : ∀ j ∈ Finset.univ.erase (maxIndex x),
       1 - 2 * δ ≤ ∑ q ∈ directedFlipSet x j, T.expectedQueryCount (maxQueryEnv p x) q :=
     fun j hj ↦ by
-      have hj_ne : j ≠ maxIndex x := (Finset.mem_erase.mp hj).1
+      have hj_ne : j ≠ maxIndex x := (Finset.mem_erase.mp hj).left
       have hμ : ∀ q : Fin n × Fin n, maxQueryEnv p (maxFlipSeq x j) q ∈ Set.Icc 0 1 :=
         smallP_maxQueryEnv_mem_Icc hp0 hp1 (maxFlipSeq x j)
       have h_other : ∀ q : Fin n × Fin n, q ∉ directedFlipSet x j →

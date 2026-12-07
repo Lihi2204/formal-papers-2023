@@ -11,11 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Cslib.Probability.PMF
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Basic.Real.Basic
 public import Papers.arxiv_2304_07652.KllAnalysis
-public import Papers.arxiv_2304_07652.KllSketch
+import Cslib.Probability.PMF
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Basic.Real.Basic
+import Papers.arxiv_2304_07652.KllSketch
 import CslibFrontier.Probability.PMF
 import CslibFrontier.Probability.PMF.Uniform
 import Mathlib.Algebra.BigOperators.Ring.Finset

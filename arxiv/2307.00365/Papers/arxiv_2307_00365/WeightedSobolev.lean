@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Zhang, Christof Schütte, "Understanding
    recent deep-learning techniques for identifying collective variables of molecular dynamics",
-   arXiv:2307.00365 (v1), https://arxiv.org/abs/2307.00365v1. Original paper copyright (c) 2023
+   arXiv:2307.00365 (v2), https://arxiv.org/abs/2307.00365v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 
 Formalization under standard Lean axioms of the weighted Sobolev Hilbert space $H^1(\mu)$
 associated with the invariant Gibbs measure $\mu(\mathrm{d}x) = Z^{-1} e^{-\beta V(x)}\,\mathrm{d}x$
-of overdamped Langevin dynamics (`arXiv:2307.00365v1`, Sections 2.1 and 2.3).
+of overdamped Langevin dynamics (`arXiv:2307.00365v2`, Sections 2.1 and 2.3).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ of overdamped Langevin dynamics (`arXiv:2307.00365v1`, Sections 2.1 and 2.3).
 
 ## Source correspondence
 
-`draft.tex` (`arXiv:2307.00365v1`):
+`draft.tex` (`arXiv:2307.00365v2`):
 * Section 2.1 (`\label{subsec-operators}`, eqs. (3)–(4)) and Section 2.3 (`\label{subsec-var}`,
   Theorem 1): weighted Sobolev space $H^1(\mu)$ and Dirichlet form
   $\mathcal{E}(f, g) = \beta^{-1} \mathbf{E}_\mu(\nabla f \cdot \nabla g)$.

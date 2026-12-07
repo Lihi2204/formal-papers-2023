@@ -29,40 +29,45 @@ Malik, Murray, Grigori, Buluc, and Demmel, `arXiv:2301.12584`) under standard Le
    `SparseRowSampler.updateEntry_of_no_overflow`)**: sorted insert/erase on the single leaf
    containing row `r` plus ancestor `leftGram + rankTwoEntryDelta` updates along the root-to-leaf
    path when leaf capacity `≤ R ^ 2` is preserved, with balanced rebuild fallback on leaf overflow.
-2. **Complexity bounds (`sparseBuildOps`, `sparseStorageScalars`, `sparseQueryOps`,
-   `sparseSingleUpdateOps`, `sum_sparseBuildOps_isBigO`, `sum_sparseStorageScalars_isBigO`)**:
-   explicit non-asymptotic and `Asymptotics.IsBigO` bounds for construction (`O(R nnz(U))`),
-   persistent storage (`O(nnz(U))`, exact match with `SparseRowSampler.storageScalars`, `0` Gram
-   matrices when `nnz(U) ≤ R ^ 2`), query (`O(R^2 log ⌈I / R⌉ + R^2)`), and single-entry update
-   (`O(R log ⌈I / R⌉)`).
-3. **Appendix A.8 depth erratum and `8 × 2` witness (`erratumSparseDepthU`,
-   `erratumSparseDepth_witness`, `sparseWitnessU`, `sparseWitnessSampler`, `sparseWitness_metrics`,
-   `sparseWitness_exactness`)**: concrete `16 × 2` dense matrix separating balanced tree depth
-   (`3`) from greedy leaf count (`8`) and `⌈nnz(U) / R^2⌉ + 1` (`9`), plus exact inversion and
-   in-place update verification on `sparseWitnessU`.
+2. **Complexity bounds & instrumented execution cost (`sparseBuildOps`, `sparseStorageScalars`,
+   `sparseQueryOps`, `sparseSingleUpdateOps`, `buildSparseRowSamplerWithCost`,
+   `SparseRowSampler.querySampleWithCost`, `SparseRowSampler.updateEntryWithCost`,
+   `sum_sparseBuildOps_isBigO`, `sum_sparseStorageScalars_isBigO`)**: explicit non-asymptotic,
+   `Asymptotics.IsBigO`, and executed operation-count bounds for construction (`O(R nnz(U))`),
+   persistent storage (`O(nnz(U))`), query (`O(R^2 log ⌈I / R⌉ + R^2)`), and single-entry update
+   (`O(R log ⌈I / R⌉)` when leaf capacity is preserved, or `O(R nnz(U))` on leaf overflow).
+3. **Appendix A.8 depth & leaf-overflow errata and `8 × 2` witness (`erratumSparseDepthU`,
+   `erratumSparseDepth_witness`, `erratumOverflowU`, `erratumSparseOverflow_witness`,
+   `sparseWitnessU`, `sparseWitnessSampler`, `sparseWitness_metrics`, `sparseWitness_exactness`)**:
+   concrete `16 × 2` matrix separating balanced tree depth (`3`) from greedy leaf count (`8`) and
+   `⌈nnz(U) / R^2⌉ + 1` (`9`), concrete `5 × 2` matrix exhibiting zero-to-nonzero leaf overflow
+   fallback (`LeafCapacityPreserved` false, `updateEntryOps = 29`), and exact inversion/update
+   verification on `sparseWitnessU`.
 
 ## Main declarations
 
 - `Papers.arxiv_2301_12584.updateLeafRows`, `SparseSegTree.LeafCapacityPreserved`,
   `SparseSegTree.updateEntry`, `SparseSegTree.updateEntry_isSparseValid`,
   `SparseRowSampler.updateEntry`, `SparseRowSampler.updateEntry_of_leafCapacityPreserved`,
-  `SparseRowSampler.updateEntry_of_no_overflow`.
+  `SparseRowSampler.updateEntry_of_no_overflow`, `SparseRowSampler.depthBound`.
 - `Papers.arxiv_2301_12584.sparseBuildOps`, `sparseBuildOps_le`, `sparseStorageScalars`,
   `buildSparseRowSampler_storageScalars`, `sparseStorageScalars_of_le`, `sparseStorageScalars_le`,
   `sparseQueryOps`, `sparseQueryOps_le`, `sparseSingleUpdateOps`, `sparseSingleUpdateOps_le`,
+  `buildSparseRowSamplerWithCost`, `SparseRowSampler.querySampleWithCost`,
+  `SparseRowSampler.updateEntryOps`, `SparseRowSampler.updateEntryWithCost`,
   `sum_sparseBuildOps_le`, `sum_sparseStorageScalars_le`, `sparseBuildOps_isBigO`,
   `sparseStorageScalars_isBigO`, `sparseQueryOps_isBigO_log`, `sparseSingleUpdateOps_isBigO_log`,
   `sum_sparseBuildOps_isBigO`, `sum_sparseStorageScalars_isBigO`.
 - `Papers.arxiv_2301_12584.erratumSparseDepthU`, `erratumSparseDepth_witness`,
-  `sparseWitnessU`, `sparseWitnessSampler`, `sparseWitness_metrics`, `sparseWitness_exactness`.
+  `erratumOverflowU`, `erratumSparseOverflow_witness`, `sparseWitnessU`, `sparseWitnessSampler`,
+  `sparseWitness_metrics`, `sparseWitness_exactness`.
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Appendix A.7 (`\label{appendix:efficient_single_element_updates}`,
-  Algorithm 5 `\label{alg:singlerow_update}`): `SparseRowSampler.updateEntry` and
+- `neurips_2023.tex`, Appendix A.7 (Algorithm 5): `SparseRowSampler.updateEntry` and
   `sparseSingleUpdateOps`.
-- `neurips_2023.tex`, Appendix A.8 (`\label{appendix:sparse_input_extension}`, Corollary A.1
-  `\label{cor:sparse_inputs}`, lines 1563–1663): complexity bounds and Appendix A.8 witnesses.
+- `neurips_2023.tex`, Appendix A.8 (Corollary A.1, lines 1563–1663): complexity bounds,
+  instrumented execution cost, and Appendix A.8 witnesses.
 
 ## Formalization Notes
 
@@ -72,8 +77,12 @@ Malik, Murray, Grigori, Buluc, and Demmel, `arXiv:2301.12584`) under standard Le
   (`matrixNnz = 32`, `L = 8`), balanced tree depth is `3 < 8 < 9 = ⌈32 / 4⌉ + 1`
   (`erratumSparseDepth_witness`), and by Erratum 1 (`SparsePartition.lean`) `L` itself can
   exceed `⌈nnz(U) / R^2⌉ + 1`. Balanced binary construction instead yields depth
-  `≤ Nat.clog 2 ⌈I / R⌉ + 1` (`sparseGreedySegments_clog_le`,
-  `buildSparseSegTree_depth_eq`).
+  `≤ Nat.clog 2 ⌈I / R⌉ + 1` (`sparseGreedySegments_clog_le`, `buildSparseSegTree_depth_eq`).
+- Appendix A.8 (lines 1572–1582 & 1631–1638 of `neurips_2023.tex`): claims single-entry updates
+  always run in `O(R log(I_j / R))` time via Algorithm 5 without guarding against zero-to-nonzero
+  leaf overflow. When a leaf already holds `R^2` nonzeros and a `0 ↦ u_hat ≠ 0` update occurs
+  (`erratumSparseOverflow_witness`), in-place updating violates leaf capacity `≤ R^2`, so
+  `SparseRowSampler.updateEntry` falls back to `buildSparseRowSampler` (`O(R nnz)`).
 -/
 
 public section
@@ -620,7 +629,9 @@ theorem sparseQueryOps_le {I R : ℕ} (U : Matrix (Fin I) (Fin R) ℝ) :
     omega
 
 /-- Worst-case scalar arithmetic operation count for updating a single entry of `U` along a
-root-to-leaf path (`(4 * R + 3)` leaf/root row/col ops + `d * (2 * R + 1)` ancestor ops). -/
+root-to-leaf path when leaf capacity `≤ R ^ 2` is preserved (`(4 * R + 3)` leaf/root row/col ops +
+`d * (2 * R + 1)` ancestor ops; see `SparseRowSampler.updateEntryOps` for both branches including
+overflow rebuild). -/
 noncomputable def sparseSingleUpdateOps {I R : ℕ} (U : Matrix (Fin I) (Fin R) ℝ) : ℕ :=
   if I = 0 ∨ R = 0 then 0
   else (4 * R + 3) + Nat.clog 2 (sparseGreedySegments U).length * (2 * R + 1)
@@ -991,5 +1002,392 @@ theorem sparseWitness_exactness :
     rw [sparseQuerySample_eq_iff sparseWitnessSampler hC (by norm_num)]
     simp only [hp, Fin.sum_univ_eight, hq]
     norm_num
+
+/-! ### 5. Instrumented Execution Cost Wrappers and Leaf-Overflow Witness -/
+
+/-- Balanced sparse segment-tree depth invariant:
+`srs.tree.depth ≤ Nat.clog 2 ((I + R - 1) / R) + 1`. -/
+def SparseRowSampler.depthBound {I R : ℕ} (srs : SparseRowSampler I R) : Prop :=
+  srs.tree.depth ≤ Nat.clog 2 ((I + R - 1) / R) + 1
+
+/-- `buildSparseRowSampler` satisfies `depthBound`. -/
+theorem buildSparseRowSampler_depthBound {I R : ℕ} (U : Matrix (Fin I) (Fin R) ℝ)
+    (hI : 0 < I) (hR : 0 < R) : (buildSparseRowSampler U hI hR).depthBound := by
+  rw [SparseRowSampler.depthBound, buildSparseRowSampler_tree, buildSparseSegTree_depth_eq]
+  exact sparseGreedySegments_clog_le U
+
+/-- `SparseRowSampler.updateEntry` preserves `depthBound` in both the in-place path-update
+branch (`LeafCapacityPreserved`) and the leaf-overflow rebuild branch. -/
+theorem SparseRowSampler.updateEntry_depthBound {I R : ℕ} (srs : SparseRowSampler I R)
+    (hdb : srs.depthBound) (r : Fin I) (c : Fin R) (u_hat : ℝ) :
+    (srs.updateEntry r c u_hat).depthBound := by
+  classical
+  by_cases hcap : srs.tree.LeafCapacityPreserved srs.U r c u_hat
+  · rw [SparseRowSampler.depthBound,
+      (srs.updateEntry_of_leafCapacityPreserved r c u_hat hcap).2.2.1]
+    exact hdb
+  · rw [SparseRowSampler.depthBound]
+    unfold SparseRowSampler.updateEntry
+    rw [dite_eq_right hcap]
+    exact buildSparseRowSampler_depthBound _ srs.hI srs.hR
+
+/-- Instrumented `buildSparseRowSampler` pairing the constructed `SparseRowSampler` with its
+executed construction operation count. -/
+noncomputable def buildSparseRowSamplerWithCost {I R : ℕ} (U : Matrix (Fin I) (Fin R) ℝ)
+    (hI : 0 < I) (hR : 0 < R) : SparseRowSampler I R × ℕ :=
+  let srs := buildSparseRowSampler U hI hR
+  (srs, matrixNnz U + 2 * R * matrixNnz U + srs.tree.internalCount * R ^ 2)
+
+/-- First component of `buildSparseRowSamplerWithCost` equals `buildSparseRowSampler`. -/
+@[simp]
+theorem buildSparseRowSamplerWithCost_fst {I R : ℕ} (U : Matrix (Fin I) (Fin R) ℝ)
+    (hI : 0 < I) (hR : 0 < R) :
+    (buildSparseRowSamplerWithCost U hI hR).1 = buildSparseRowSampler U hI hR := by rfl
+
+/-- Executed construction cost of `buildSparseRowSamplerWithCost` equals `sparseBuildOps U` and
+is bounded by `4 * R * matrixNnz U`. -/
+theorem buildSparseRowSamplerWithCost_snd_le {I R : ℕ} (U : Matrix (Fin I) (Fin R) ℝ)
+    (hI : 0 < I) (hR : 0 < R) :
+    (buildSparseRowSamplerWithCost U hI hR).2 = sparseBuildOps U ∧
+      (buildSparseRowSamplerWithCost U hI hR).2 ≤ 4 * R * matrixNnz U := by
+  have heq : (buildSparseRowSamplerWithCost U hI hR).2 = sparseBuildOps U := by
+    dsimp only [buildSparseRowSamplerWithCost]
+    rw [buildSparseRowSampler_tree, buildSparseSegTree_internalCount, sparseBuildOps_def]
+  exact ⟨heq, heq ▸ sparseBuildOps_le U⟩
+
+private lemma list_length_le_rowNnz_sum {I R : ℕ} (U : Matrix (Fin I) (Fin R) ℝ) (lo hi : ℕ) :
+    (sparseLeafRows U lo hi).length ≤ segmentNnz U lo hi := by
+  rw [← sum_rowNnz_sparseLeafRows U lo hi]
+  have hgen :
+      ∀ l : List (Fin I), (∀ s ∈ l, 1 ≤ rowNnz U s) → l.length ≤ (l.map (rowNnz U)).sum := by
+    intro l hl
+    induction l with
+    | nil => simp
+    | cons a t ih =>
+      simp only [List.length_cons, List.map_cons, List.sum_cons]
+      have ha := hl a (List.mem_cons_self ..)
+      have ht := ih fun s hs ↦ hl s (List.mem_cons_of_mem a hs)
+      omega
+  exact hgen _ fun s hs ↦ ((mem_sparseLeafRows U lo hi s).mp hs).2.2
+
+/-- Instrumented zero-skipping sparse segment-tree search returning
+`(t.searchFrom U h C low d, ops)` where `ops` counts traversed internal branch evaluations
+(`4 * R^2 + 2`) and sparse leaf scan operations (`2 * segmentNnz + 4 * rows.length`). -/
+noncomputable def SparseSegTree.searchFromWithCost {I R : ℕ} (t : SparseSegTree I R)
+    (U : Matrix (Fin I) (Fin R) ℝ) (h : Fin R → ℝ) (C low d : ℝ) : ℕ × ℕ :=
+  match t with
+  | .leaf lo _ rows =>
+    (sparseScanAux (fun s ↦ C⁻¹ * (sparseRowDot U h s) ^ 2) lo rows low d,
+      2 * (rows.map (rowNnz U)).sum + 4 * rows.length)
+  | .node _ _ _ leftGram left right =>
+    let cutoff := low + branchThreshold h C leftGram (Matrix.of 1)
+    let res := if d < cutoff then left.searchFromWithCost U h C low d
+      else right.searchFromWithCost U h C cutoff d
+    (res.1, 4 * R ^ 2 + 2 + res.2)
+
+/-- First component of `SparseSegTree.searchFromWithCost` equals `SparseSegTree.searchFrom`. -/
+theorem SparseSegTree.searchFromWithCost_fst {I R : ℕ} (t : SparseSegTree I R)
+    (U : Matrix (Fin I) (Fin R) ℝ) (h : Fin R → ℝ) (C low d : ℝ) :
+    (t.searchFromWithCost U h C low d).1 = t.searchFrom U h C low d := by
+  induction t generalizing low with
+  | leaf =>
+    simp only [SparseSegTree.searchFromWithCost, SparseSegTree.searchFrom_leaf]
+  | node _ _ _ _ _ _ ihl ihr =>
+    simp only [SparseSegTree.searchFromWithCost, SparseSegTree.searchFrom_node]
+    split_ifs <;> simp [ihl, ihr]
+
+/-- Executed search cost of `SparseSegTree.searchFromWithCost` is bounded by
+`t.depth * (4 * R^2 + 2) + 6 * R^2` for any sparse-valid `t`. -/
+theorem SparseSegTree.searchFromWithCost_snd_le {I R : ℕ} {U : Matrix (Fin I) (Fin R) ℝ}
+    {t : SparseSegTree I R} (ht : t.IsSparseValid U) (h : Fin R → ℝ) (C low d : ℝ) :
+    (t.searchFromWithCost U h C low d).2 ≤ t.depth * (4 * R ^ 2 + 2) + 6 * R ^ 2 := by
+  induction ht generalizing low with
+  | @leaf lo hi rows _ _ hcap hrows =>
+    simp only [SparseSegTree.searchFromWithCost, SparseSegTree.leaf_depth, zero_mul, zero_add]
+    have hsum : (rows.map (rowNnz U)).sum = segmentNnz U lo hi := by
+      rw [hrows, sum_rowNnz_sparseLeafRows]
+    have hlen : rows.length ≤ segmentNnz U lo hi := by
+      rw [hrows]; exact list_length_le_rowNnz_sum U lo hi
+    omega
+  | @node lo mid hi leftGram left right _ _ _ _ _ _ _ _ _ _ ihl ihr =>
+    simp only [SparseSegTree.searchFromWithCost, SparseSegTree.node_depth]
+    have hbranch :
+        (if d < low + branchThreshold h C leftGram (Matrix.of 1)
+         then left.searchFromWithCost U h C low d
+         else right.searchFromWithCost U h C
+           (low + branchThreshold h C leftGram (Matrix.of 1)) d).2 ≤
+          max left.depth right.depth * (4 * R ^ 2 + 2) + 6 * R ^ 2 := by
+      split_ifs
+      · exact le_trans (ihl low) (Nat.add_le_add_right (Nat.mul_le_mul_right _ (le_max_left _ _)) _)
+      · exact le_trans (ihr _) (Nat.add_le_add_right (Nat.mul_le_mul_right _ (le_max_right _ _)) _)
+    nlinarith
+
+/-- Instrumented `sparseQuerySample` returning `(sparseQuerySample srs h d, ops)` where `ops`
+tracks normalizing-constant `C` evaluation (either `4 * R^2` from cached `rootGram`, or
+`2 * nnz + 2 * rows.length ≤ 4 * R^2` in single-leaf scratch) plus `searchFromWithCost`. -/
+noncomputable def SparseRowSampler.querySampleWithCost {I R : ℕ} (srs : SparseRowSampler I R)
+    (h : Fin R → ℝ) (d : ℝ) : Fin I × ℕ :=
+  let cCost := match srs.rootGram, srs.tree with
+    | some _, _ => 4 * R ^ 2
+    | none, .leaf _ _ rows => 2 * (rows.map (rowNnz srs.U)).sum + 2 * rows.length
+    | none, .node _ _ _ _ _ _ => 0
+  let res := srs.tree.searchFromWithCost srs.U h (sparseSamplerC srs h) 0 d
+  (⟨res.1, by
+    have hlt := SparseSegTree.searchFrom_lt_hi srs.U srs.valid h (sparseSamplerC srs h) 0 d
+    rw [SparseSegTree.searchFromWithCost_fst]
+    exact lt_of_lt_of_eq hlt srs.root_hi⟩, cCost + res.2)
+
+/-- First component of `srs.querySampleWithCost h d` equals `sparseQuerySample srs h d`. -/
+@[simp]
+theorem SparseRowSampler.querySampleWithCost_fst {I R : ℕ} (srs : SparseRowSampler I R)
+    (h : Fin R → ℝ) (d : ℝ) :
+    (srs.querySampleWithCost h d).1 = sparseQuerySample srs h d := by
+  ext
+  simp [SparseRowSampler.querySampleWithCost, sparseQuerySample_def,
+    srs.tree.searchFromWithCost_fst]
+
+/-- Executed sparse query cost of `srs.querySampleWithCost h d` is bounded by
+`16 * (R^2 * Nat.clog 2 ⌈I / R⌉ + R^2)` whenever `srs.depthBound` holds. -/
+theorem SparseRowSampler.querySampleWithCost_snd_le {I R : ℕ} (srs : SparseRowSampler I R)
+    (hdb : srs.depthBound) (h : Fin R → ℝ) (d : ℝ) :
+    (srs.querySampleWithCost h d).2 ≤ 16 * (R ^ 2 * Nat.clog 2 ((I + R - 1) / R) + R ^ 2) := by
+  have hres := SparseSegTree.searchFromWithCost_snd_le srs.valid h (sparseSamplerC srs h) 0 d
+  have h1R2 : 1 ≤ R ^ 2 := Nat.one_le_pow 2 R srs.hR
+  have hcCost : (match srs.rootGram, srs.tree with
+      | some _, _ => 4 * R ^ 2
+      | none, .leaf _ _ rows => 2 * (rows.map (rowNnz srs.U)).sum + 2 * rows.length
+      | none, .node _ _ _ _ _ _ => 0) ≤ 4 * R ^ 2 := by
+    cases hrg : srs.rootGram with
+    | some G => simp
+    | none =>
+      have hval := srs.valid
+      cases ht : srs.tree with
+      | leaf lo hi rows =>
+        rw [ht] at hval
+        cases hval with
+        | leaf _ _ _ hrows =>
+          simp only
+          have hsum : (rows.map (rowNnz srs.U)).sum = segmentNnz srs.U lo hi := by
+            rw [hrows, sum_rowNnz_sparseLeafRows]
+          have hlen : rows.length ≤ segmentNnz srs.U lo hi := by
+            rw [hrows]; exact list_length_le_rowNnz_sum srs.U lo hi
+          omega
+      | node => simp
+  have hdepth : srs.tree.depth * (4 * R ^ 2 + 2) ≤
+      6 * (R ^ 2 * Nat.clog 2 ((I + R - 1) / R)) + 6 * R ^ 2 := by
+    have h42 : 4 * R ^ 2 + 2 ≤ 6 * R ^ 2 := by omega
+    calc srs.tree.depth * (4 * R ^ 2 + 2)
+        ≤ (Nat.clog 2 ((I + R - 1) / R) + 1) * (6 * R ^ 2) := Nat.mul_le_mul hdb h42
+      _ = 6 * (R ^ 2 * Nat.clog 2 ((I + R - 1) / R)) + 6 * R ^ 2 := by ring
+  dsimp only [SparseRowSampler.querySampleWithCost]
+  omega
+
+/-- Exact executed operation count of `srs.updateEntry r c u_hat` covering **both** control-flow
+branches of Algorithm 5 + leaf-overflow fallback:
+- when `srs.tree.LeafCapacityPreserved srs.U r c u_hat` holds, executes the in-place root-to-leaf
+  path update (`2*R + 1 + tree.depth * (2*R + 1)` plus optional `2*R + 1` for `rootGram`);
+- on zero-to-nonzero leaf overflow (`¬ LeafCapacityPreserved`), executes the `buildSparseRowSampler`
+  rebuild (`sparseBuildOps (matrixUpdateEntry srs.U r c u_hat)`). -/
+noncomputable def SparseRowSampler.updateEntryOps {I R : ℕ} (srs : SparseRowSampler I R)
+    (r : Fin I) (c : Fin R) (u_hat : ℝ) : ℕ := by
+  classical
+  exact
+    if srs.tree.LeafCapacityPreserved srs.U r c u_hat then
+      let treeOps := 2 * R + 1 + srs.tree.depth * (2 * R + 1)
+      let gramOps := if srs.rootGram.isSome then 2 * R + 1 else 0
+      treeOps + gramOps
+    else
+      sparseBuildOps (matrixUpdateEntry srs.U r c u_hat)
+
+/-- Instrumented `SparseRowSampler.updateEntry` pairing the updated sampler with its executed
+operation count `srs.updateEntryOps r c u_hat`. -/
+noncomputable def SparseRowSampler.updateEntryWithCost {I R : ℕ} (srs : SparseRowSampler I R)
+    (r : Fin I) (c : Fin R) (u_hat : ℝ) : SparseRowSampler I R × ℕ :=
+  (srs.updateEntry r c u_hat, srs.updateEntryOps r c u_hat)
+
+/-- First component of `srs.updateEntryWithCost r c u_hat` equals `srs.updateEntry r c u_hat`. -/
+@[simp]
+theorem SparseRowSampler.updateEntryWithCost_fst {I R : ℕ} (srs : SparseRowSampler I R)
+    (r : Fin I) (c : Fin R) (u_hat : ℝ) :
+    (srs.updateEntryWithCost r c u_hat).1 = srs.updateEntry r c u_hat := by rfl
+
+/-- Second component of `srs.updateEntryWithCost r c u_hat` equals `srs.updateEntryOps r c u_hat`.
+-/
+@[simp]
+theorem SparseRowSampler.updateEntryWithCost_snd {I R : ℕ} (srs : SparseRowSampler I R)
+    (r : Fin I) (c : Fin R) (u_hat : ℝ) :
+    (srs.updateEntryWithCost r c u_hat).2 = srs.updateEntryOps r c u_hat := by rfl
+
+/-- When leaf capacity `≤ R^2` is preserved, `srs.updateEntryWithCost` executes the in-place path
+cost bounded by `10 * R * (Nat.clog 2 ⌈I / R⌉ + 1)` under `srs.depthBound`. -/
+theorem SparseRowSampler.updateEntryWithCost_snd_of_preserved {I R : ℕ}
+    (srs : SparseRowSampler I R) (hdb : srs.depthBound) (r : Fin I) (c : Fin R) (u_hat : ℝ)
+    (hcap : srs.tree.LeafCapacityPreserved srs.U r c u_hat) :
+    (srs.updateEntryWithCost r c u_hat).2 ≤ 10 * R * (Nat.clog 2 ((I + R - 1) / R) + 1) := by
+  dsimp only [SparseRowSampler.updateEntryWithCost, SparseRowSampler.updateEntryOps]
+  rw [ite_eq_left hcap]
+  have hR1 : 1 ≤ R := srs.hR
+  have hgram : (if srs.rootGram.isSome then 2 * R + 1 else 0) ≤ 2 * R + 1 := by
+    split_ifs <;> omega
+  have hanc : srs.tree.depth * (2 * R + 1) ≤ (Nat.clog 2 ((I + R - 1) / R) + 1) * (3 * R) :=
+    Nat.mul_le_mul hdb (by omega)
+  nlinarith
+
+/-- Whenever `srs.U r c ≠ 0 ∨ u_hat = 0`, `srs.updateEntryWithCost` satisfies the in-place
+`O(R log ⌈I / R⌉)` bound `≤ 10 * R * (Nat.clog 2 ⌈I / R⌉ + 1)` under `srs.depthBound`. -/
+theorem SparseRowSampler.updateEntryWithCost_snd_of_no_overflow {I R : ℕ}
+    (srs : SparseRowSampler I R) (hdb : srs.depthBound) (r : Fin I) (c : Fin R) (u_hat : ℝ)
+    (hno : srs.U r c ≠ 0 ∨ u_hat = 0) :
+    (srs.updateEntryWithCost r c u_hat).2 ≤ 10 * R * (Nat.clog 2 ((I + R - 1) / R) + 1) :=
+  srs.updateEntryWithCost_snd_of_preserved hdb r c u_hat
+    (SparseSegTree.LeafCapacityPreserved.of_no_overflow srs.valid r c u_hat hno)
+
+private lemma matrixNnz_matrixUpdateEntry_le {I R : ℕ} (U : Matrix (Fin I) (Fin R) ℝ)
+    (r : Fin I) (c : Fin R) (u_hat : ℝ) :
+    matrixNnz (matrixUpdateEntry U r c u_hat) ≤ matrixNnz U + 1 := by
+  rw [matrixNnz_def, matrixNnz_def]
+  have hrow_ne : ∀ s ≠ r, rowNnz (matrixUpdateEntry U r c u_hat) s = rowNnz U s := fun s hs ↦
+    rowNnz_matrixUpdateEntry_of_ne U hs c u_hat
+  have hrow_r : rowNnz (matrixUpdateEntry U r c u_hat) r ≤ rowNnz U r + 1 := by
+    rw [rowNnz_def, rowNnz_def]
+    have hsub : Finset.univ.filter (fun j : Fin R ↦ matrixUpdateEntry U r c u_hat r j ≠ 0) ⊆
+        insert c (Finset.univ.filter (fun j : Fin R ↦ U r j ≠ 0)) := by
+      intro j hj
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, matrixUpdateEntry_apply] at hj
+      by_cases hjc : j = c
+      · subst hjc; exact Finset.mem_insert_self ..
+      · exact Finset.mem_insert_of_mem (by simpa [hjc] using hj)
+    exact le_trans (Finset.card_le_card hsub) (Finset.card_insert_le _ _)
+  have hsplit1 := Finset.add_sum_erase Finset.univ (rowNnz (matrixUpdateEntry U r c u_hat))
+    (Finset.mem_univ r)
+  have hsplit2 := Finset.add_sum_erase Finset.univ (rowNnz U) (Finset.mem_univ r)
+  have hrest : (∑ s ∈ Finset.univ.erase r, rowNnz (matrixUpdateEntry U r c u_hat) s) =
+      ∑ s ∈ Finset.univ.erase r, rowNnz U s :=
+    Finset.sum_congr rfl fun s hs ↦ hrow_ne s (Finset.mem_erase.mp hs).1
+  linarith
+
+/-- On zero-to-nonzero leaf overflow (`¬ LeafCapacityPreserved`), `srs.updateEntryWithCost`
+executes the full rebuild fallback in `sparseBuildOps U' ≤ 4 * R * (matrixNnz srs.U + 1)` ops. -/
+theorem SparseRowSampler.updateEntryWithCost_snd_of_overflow {I R : ℕ}
+    (srs : SparseRowSampler I R) (r : Fin I) (c : Fin R) (u_hat : ℝ)
+    (hovf : ¬ srs.tree.LeafCapacityPreserved srs.U r c u_hat) :
+    (srs.updateEntryWithCost r c u_hat).2 = sparseBuildOps (matrixUpdateEntry srs.U r c u_hat) ∧
+      (srs.updateEntryWithCost r c u_hat).2 ≤ 4 * R * (matrixNnz srs.U + 1) := by
+  dsimp only [SparseRowSampler.updateEntryWithCost, SparseRowSampler.updateEntryOps]
+  rw [ite_eq_right hovf]
+  refine ⟨rfl, le_trans (sparseBuildOps_le _) ?_⟩
+  exact Nat.mul_le_mul_left (4 * R) (matrixNnz_matrixUpdateEntry_le srs.U r c u_hat)
+
+/-- Concrete `5 × 2` sparse matrix with `matrixNnz = 4 = R^2` (single leaf `[0, 5)`) and zero row
+`2`, used to exhibit zero-to-nonzero leaf overflow in `SparseRowSampler.updateEntry`. -/
+def erratumOverflowU : Matrix (Fin 5) (Fin 2) ℝ :=
+  Matrix.of fun i _ ↦ if i.1 < 2 then 1 else 0
+
+private theorem erratumOverflowU_rowNnz (s : Fin 5) :
+    rowNnz erratumOverflowU s = if s.1 < 2 then 2 else 0 := by
+  rw [rowNnz_def, Finset.card_filter, Fin.sum_univ_two]
+  fin_cases s <;> norm_num [erratumOverflowU]
+
+/-- **Appendix A.8 Zero-to-Nonzero Leaf Overflow Witness**: on `erratumOverflowU : Matrix (Fin 5)
+(Fin 2) ℝ`, `matrixNnz = 4 = R^2` gives a single-leaf tree `[0, 5)` (`depth = 0`, `leafCount = 1`).
+Updating zero entry `(2, 0)` to `1` increases the leaf nonzero count to `5 > R^2 = 4`, violating
+`LeafCapacityPreserved` and triggering the `buildSparseRowSampler` rebuild fallback (`2` leaves,
+`depth = 1`, `segments = [(0, 2), (2, 5)]`, `updateEntryOps = 29`). -/
+theorem erratumSparseOverflow_witness :
+    let srs := buildSparseRowSampler erratumOverflowU (by decide) (by decide)
+    let r2 : Fin 5 := ⟨2, by decide⟩
+    let c0 : Fin 2 := 0
+    let srs' := srs.updateEntry r2 c0 1
+    matrixNnz erratumOverflowU = 4 ∧
+    srs.segments = [(0, 5)] ∧
+    srs.tree.depth = 0 ∧
+    ¬ srs.tree.LeafCapacityPreserved srs.U r2 c0 1 ∧
+    segmentNnz (matrixUpdateEntry srs.U r2 c0 1) 0 5 = 5 ∧
+    srs'.segments = [(0, 2), (2, 5)] ∧
+    srs'.tree.leafCount = 2 ∧
+    srs'.tree.depth = 1 ∧
+    srs.updateEntryOps r2 c0 1 = sparseBuildOps (matrixUpdateEntry erratumOverflowU r2 c0 1) ∧
+    srs.updateEntryOps r2 c0 1 = 29 := by
+  intro srs r2 c0 srs'
+  have hsrsU : srs.U = erratumOverflowU := buildSparseRowSampler_U erratumOverflowU _ _
+  have hnnz : matrixNnz erratumOverflowU = 4 := by
+    rw [matrixNnz_def, Fin.sum_univ_five]
+    simp only [erratumOverflowU_rowNnz]; decide
+  have hsegs : srs.segments = [(0, 5)] := by
+    rw [buildSparseRowSampler_segments]
+    refine (eq_sparseGreedySegments_of_greedy erratumOverflowU (by decide) (by decide) [(0, 5)]
+      (by decide) rfl rfl ?_ (fun m hm ↦ by simp at hm) ?_).symm
+    · intro p hp
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp; exact ⟨by decide, by decide, by rw [segmentNnz_zero_self, hnnz]; decide⟩
+    · intro p hp hlt
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp; exact absurd hlt (by decide)
+  have htree : srs.tree = SparseSegTree.leaf 0 5 (sparseLeafRows erratumOverflowU 0 5) := by
+    have hval := srs.valid
+    cases ht : srs.tree with
+    | leaf lo hi rows =>
+      have hlo : lo = 0 := by rw [← SparseSegTree.leaf_lo lo hi rows, ← ht]; exact srs.root_lo
+      have hhi : hi = 5 := by rw [← SparseSegTree.leaf_hi lo hi rows, ← ht]; exact srs.root_hi
+      subst hlo hhi
+      rw [ht] at hval
+      cases hval with
+      | leaf _ _ _ hrows => rw [hrows, hsrsU]
+    | node =>
+      have hic : srs.tree.internalCount = 0 := by
+        rw [show srs.tree = buildSparseSegTree erratumOverflowU (by decide) (by decide) from
+            buildSparseRowSampler_tree erratumOverflowU (by decide) (by decide),
+          buildSparseSegTree_internalCount,
+          ← buildSparseRowSampler_segments erratumOverflowU (by decide) (by decide), hsegs]
+        decide
+      rw [ht, SparseSegTree.node_internalCount] at hic; omega
+  have hdepth : srs.tree.depth = 0 := by rw [htree, SparseSegTree.leaf_depth]
+  let U' := matrixUpdateEntry erratumOverflowU r2 c0 1
+  have hU'_row (s : Fin 5) :
+      rowNnz U' s = match s.1 with | 0 => 2 | 1 => 2 | 2 => 1 | _ => 0 := by
+    rw [rowNnz_def, Finset.card_filter, Fin.sum_univ_two]
+    fin_cases s <;> norm_num [U', matrixUpdateEntry_apply, erratumOverflowU, r2, c0]
+  have hseg'_eval (lo hi : ℕ) :
+      segmentNnz U' lo hi =
+        (if lo ≤ 0 ∧ 0 < hi then 2 else 0) + (if lo ≤ 1 ∧ 1 < hi then 2 else 0) +
+        (if lo ≤ 2 ∧ 2 < hi then 1 else 0) := by
+    rw [segmentNnz_def, Fin.sum_univ_five]
+    simp only [hU'_row]; norm_num
+  have hseg05 : segmentNnz (matrixUpdateEntry srs.U r2 c0 1) 0 5 = 5 := by
+    rw [hsrsU]; exact (hseg'_eval 0 5).trans (by decide)
+  have hnot : ¬ srs.tree.LeafCapacityPreserved srs.U r2 c0 1 := by
+    rw [htree]
+    dsimp only [SparseSegTree.LeafCapacityPreserved]
+    rw [hseg05]
+    decide
+  have hsrs'_eq : srs' = buildSparseRowSampler U' (by decide) (by decide) := by
+    dsimp only [srs', SparseRowSampler.updateEntry]
+    rw [dite_eq_right hnot]; simp only [hsrsU, U']
+  let target' : List (ℕ × ℕ) := [(0, 2), (2, 5)]
+  have hsegs' : sparseGreedySegments U' = target' := by
+    refine (eq_sparseGreedySegments_of_greedy U' (by decide) (by decide) target'
+      (by decide) (by decide) (by decide) ?_ ?_ ?_).symm
+    · intro p hp
+      simp only [target', List.mem_cons, List.not_mem_nil, or_false] at hp
+      rcases hp with rfl | rfl <;> · rw [hseg'_eval]; decide
+    · intro m hm
+      match m with | 0 => rfl
+    · intro p hp hlt
+      simp only [target', List.mem_cons, List.not_mem_nil, or_false] at hp
+      rcases hp with rfl | rfl
+      · rw [hseg'_eval]; decide
+      · exfalso; dsimp at hlt; omega
+  have hsrs'_segs : srs'.segments = [(0, 2), (2, 5)] := by
+    rw [hsrs'_eq, buildSparseRowSampler_segments, hsegs']
+  have hsrs'_lc : srs'.tree.leafCount = 2 := by
+    rw [hsrs'_eq, buildSparseRowSampler_tree, buildSparseSegTree_leafCount, hsegs']; decide
+  have hsrs'_depth : srs'.tree.depth = 1 := by
+    rw [hsrs'_eq, buildSparseRowSampler_tree, buildSparseSegTree_depth_eq, hsegs']; decide
+  have hops_eq : srs.updateEntryOps r2 c0 1 = sparseBuildOps U' := by
+    dsimp only [SparseRowSampler.updateEntryOps]; rw [ite_eq_right hnot, hsrsU]
+  have hnnz' : matrixNnz U' = 5 := by rw [← segmentNnz_zero_self, hseg'_eval]; decide
+  have hops_val : srs.updateEntryOps r2 c0 1 = 29 := by
+    rw [hops_eq, sparseBuildOps_def, hnnz', hsegs']; decide
+  exact ⟨hnnz, hsegs, hdepth, hnot, hseg05, hsrs'_segs, hsrs'_lc, hsrs'_depth, hops_eq, hops_val⟩
 
 end Papers.arxiv_2301_12584

@@ -1,5 +1,7 @@
 # Simba: A Scalable Bilevel Preconditioned Gradient Method for Fast Evasion of Flat Areas and Saddle Points (`arXiv:2309.05309v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled source `template.tex` (`arXiv:2309.05309v1`, strictly preceding `\end{document}` at line 723).

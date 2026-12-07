@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charles Pierre, Guy Vallet, "A mathematical
-   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v1),
+   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v2),
    https://arxiv.org/abs/2301.03476. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,17 +18,17 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
-# Sensitivity Linear Variational ODE, Lemma 9, and Main Theorem (`arXiv:2301.03476v1`)
+# Sensitivity Linear Variational ODE, Lemma 9, and Main Theorem (`arXiv:2301.03476v2`)
 
 Carathéodory well-posedness of the parameter-sensitivity linear variational ODE `\eqref{ODENabla}`,
 the Murat–Trombetti and Fubini weak-gradient identification of $\nabla_A X(\cdot, A)$
 (Lemma 9), the combined statement of Theorem 1
 (`\label{theo:main-result}`, parts 1–4), and a joint Table 2 intended-domain non-vacuity witness
 for Charles Pierre and Guy Vallet, *A mathematical model of marine mucilage, the case of the liga
-on the Basque coast* (`arXiv:2301.03476v1`, 2023-01-09, `hal_2023_01.tex`), proved under standard
+on the Basque coast* (`arXiv:2301.03476v2`, 2023-01-09, `hal_2023_01.tex`), proved under standard
 Lean axioms.
 
-## Source correspondence (`arXiv:2301.03476v1`, `hal_2023_01.tex`)
+## Source correspondence (`arXiv:2301.03476v2`, `hal_2023_01.tex`)
 
 - **Section 4.3, `\eqref{ODENabla}`** (lines 1434–1452): `SensitivitySpace`, `sensLinOp`,
   `sensForcing`, `sensField`, `IsSensitivityODESolutionOn`, `isCaratheodoryLipschitzOn_sensField`,

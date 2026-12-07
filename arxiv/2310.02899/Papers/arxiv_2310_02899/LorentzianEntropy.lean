@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,7 +34,7 @@ limiting entropy `limitEntropy` (`s`) and its extended `EReal` forms (`limitEntr
 `negLimitEntropyE2`), concavity of `log Z_n` and `s_n` via bivariate Lorentzian polynomials,
 the repaired Cauchy–Schwarz upper bound, the single-term / Stirling `liminf` lower bound, and
 pointwise and compact-set uniform boundedness of `|s_n|` (`thm:microcanonical entropy regularity`)
-for `arXiv:2310.02899v1`, proved under standard Lean axioms.
+for `arXiv:2310.02899v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ for `arXiv:2310.02899v1`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - `sec:Heuristics` (`main.tex:184-186`) and `thm:limiting microcanonical entropy`
   (`main.tex:396`): `microEntropy`, `limitEntropy`.

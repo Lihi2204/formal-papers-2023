@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omar Al Ghattas, Jiajun Bao, Daniel
-   Sanz-Alonso, "Ensemble Kalman Filters with Resampling", arXiv:2308.08751 (v1),
+   Sanz-Alonso, "Ensemble Kalman Filters with Resampling", arXiv:2308.08751 (v2),
    https://arxiv.org/abs/2308.08751, DOI: https://doi.org/10.1137/23M1594935. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Probability.Independence.Integration
 Establishes $L^q$ square-root calculus helpers, quadratic trace inequality, one-step fiberwise
 $L^q$ bounds on `renkfStepKernel`, process-lifted one-step $L^q$ bounds on `IsREnKFProcess`,
 the initial step law, and the exact trace expectation of standard Gaussian sample covariance
-matrices for *Ensemble Kalman Filters with Resampling* (`arXiv:2308.08751v1`), using standard
+matrices for *Ensemble Kalman Filters with Resampling* (`arXiv:2308.08751v2`), using standard
 Lean axioms only.
 
 ## Main declarations

@@ -1,5 +1,7 @@
 # Parking Functions, Fubini Rankings, and Boolean Intervals in the Weak Order (`arxiv-2306.14734`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of Jennifer Elder,
 Pamela E. Harris, Jan Kretschmann, and J. Carlos Martínez Mori,
 *Parking functions, Fubini rankings, and Boolean intervals in the weak order of $\mathfrak{S}_n$*

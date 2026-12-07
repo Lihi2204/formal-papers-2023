@@ -9,14 +9,14 @@ module
    endorsement by the original author is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_03096.Herbst
-public import Papers.arxiv_2301_03096.InterchangeMLS
-public import Papers.arxiv_2301_03096.SupremumHoeffding
-public import Papers.arxiv_2301_03096.SingleHoeffding
-public import Papers.arxiv_2301_03096.SamplingSuprema
-public import Papers.arxiv_2301_03096.SamplingBennett
-public import Papers.arxiv_2301_03096.RademacherComparison
-public import Papers.arxiv_2301_03096.NonSymmetricExample
+import Papers.arxiv_2301_03096.Herbst
+import Papers.arxiv_2301_03096.InterchangeMLS
+import Papers.arxiv_2301_03096.SupremumHoeffding
+import Papers.arxiv_2301_03096.SingleHoeffding
+import Papers.arxiv_2301_03096.SamplingSuprema
+import Papers.arxiv_2301_03096.SamplingBennett
+import Papers.arxiv_2301_03096.RademacherComparison
+import Papers.arxiv_2301_03096.NonSymmetricExample
 
 /-!
 # Concentration Bounds for Sampling Without Replacement and Hoeffding Statistics
@@ -34,7 +34,7 @@ Formalization in Lean 4 (under standard Lean axioms) of Bartłomiej Polaczyk,
 * `Papers.arxiv_2301_03096.SupremumHoeffding`: Bernstein and positive MGF inequalities for
   suprema of Hoeffding statistics (`Section 4`, Proposition 4.1, Lemma 4.2).
 * `Papers.arxiv_2301_03096.SingleHoeffding`: Bennett, Bernstein, and double-centered Bennett
-  inequalities for single Hoeffding statistics (`Section 3`, Theorems 3.1, 3.3, Proposition 3.4,
+  inequalities for single Hoeffding statistics (`Section 3`, Theorems 3.1, 3.3, Proposition 3.5,
   Remark 3.2).
 * `Papers.arxiv_2301_03096.SamplingSuprema`: Hoeffding convex-increasing comparison (`Lemma 2.1`,
   `Appendix A`) and Bernstein inequality (`Proposition 2.5`) for suprema under sampling without

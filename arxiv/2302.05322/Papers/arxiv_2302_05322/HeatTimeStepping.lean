@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuval Zelig, Shai Dekel, "Numerical Methods
    For PDEs Over Manifolds Using Spectral Physics Informed Neural Networks", arXiv:2302.05322
-   (v1), https://arxiv.org/abs/2302.05322. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2302.05322. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.Sigmoid
 
 Formalization of Section 4.1 and its Appendix proof
 (L1511–1604) from Yuval Zelig and Shai Dekel, *Numerical Methods For PDEs Over Manifolds Using
-Spectral Physics Informed Neural Networks* (`arXiv:2302.05322v1`), proved under standard Lean
+Spectral Physics Informed Neural Networks* (`arXiv:2302.05322v3`), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

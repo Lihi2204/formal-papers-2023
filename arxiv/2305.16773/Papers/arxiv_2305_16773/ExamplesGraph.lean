@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Lledó, Ignacio Sevillano,
-   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v1),
+   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v2),
    https://arxiv.org/abs/2305.16773, DOI: https://doi.org/10.1016/j.laa.2024.01.016. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 # Graph-Theoretic and Matrix Examples (Sections 2 and 3)
 
 Formalization of the graph-theoretic and matrix examples from Sections 2 and 3 of
-*Geometric and spectral analysis on weighted digraphs* (`arXiv:2305.16773v1`), together with
+*Geometric and spectral analysis on weighted digraphs* (`arXiv:2305.16773v2`), together with
 characteristic-polynomial computations and spectral discrepancy verifications for `exa:w_digrph`:
 
 1. `exa:graphs_1` (`fig:e_2_2`): `graphs1Exa`, a 5-vertex, 6-arc multidigraph with a bidirectional

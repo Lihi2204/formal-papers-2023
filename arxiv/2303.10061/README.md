@@ -1,5 +1,7 @@
 # The Nonlocal Advection Diffusion Equation and the Two-Slit Experiment in Quantum Mechanics (`arXiv:2303.10061v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, integral and differential equations,
 asymptotic space-time dilation estimates, operator semigroup constructions, Theorem 3.1, and
 two-slit benchmark initial data from Glenn Webb, *"The nonlocal advection diffusion equation and

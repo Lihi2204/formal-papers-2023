@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,13 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2306_00196.DiscreteOptimality
+public import Papers.arxiv_2306_00196.DisagreementPeriods
+public import Papers.arxiv_2306_00196.JointMarkovChain
+public import Papers.arxiv_2306_00196.LeaderFollower
+public import Papers.arxiv_2306_00196.SingleArmRelaxation
+public import Papers.arxiv_2306_00196.VirtualAdvice
+
+import Papers.arxiv_2306_00196.DiscreteOptimality
 
 /-!
 # Two-State Unichain Counterexample for State-Only Synchronization
 
 This module formalizes the exact-rational two-state unichain restless bandit instance documented in
-`Papers/arxiv_2306_00196/README.md` (`## Formalization Notes`) for `arXiv:2306.00196v1`:
+`Papers/arxiv_2306_00196/README.md` (`## Formalization Notes`) for `arXiv:2306.00196v3`:
 
 1. **State-only synchronization time**: `stateSyncTime`, `isStoppingTime_stateSyncTime`,
    `stateMeanSyncTime`, `stateRealMeanSyncTime`, and `stateMaxMeanSyncTime`.
@@ -43,7 +49,8 @@ This module formalizes the exact-rational two-state unichain restless bandit ins
 
 * `Papers.arxiv_2306_00196.stateSyncTime`, `Papers.arxiv_2306_00196.stateMeanSyncTime`,
   `Papers.arxiv_2306_00196.stateRealMeanSyncTime`,
-  `Papers.arxiv_2306_00196.stateMaxMeanSyncTime`
+  `Papers.arxiv_2306_00196.stateMaxMeanSyncTime`,
+  `Papers.arxiv_2306_00196.hasFiniteSyncTime_iff_forall_stateMeanSyncTime_lt_top`
 * `Papers.arxiv_2306_00196.errataDTRBKernel`,
   `Papers.arxiv_2306_00196.isUnichainMDP_errataDTRBKernel`,
   `Papers.arxiv_2306_00196.errataDTRBPolicy`,
@@ -64,9 +71,9 @@ This module formalizes the exact-rational two-state unichain restless bandit ins
 ## Source correspondence
 
 * `RB-Break-UGAP-neurips23f.tex`:
-  `\label{alg:main-alg}`, `\eqref{eq:synctime}`.
+  Algorithm 1, Eq. (9).
 * `DT-proof-neurips23f.tex`:
-  Definition 1, `\label{lem:disagree-period-length}`.
+  Definition 1, Lemma 4.
 
 ## Formalization notes
 
@@ -74,7 +81,7 @@ Formalizes the counterexample and sharp repair documented in `Papers/arxiv_2306_
 (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -88,6 +95,7 @@ variable {S : Type*}
 
 /-- Pathwise state-only synchronization time $\min \{t \ge 0 : S(t) = \widehat{S}(t)\}$, defined as
 the first entrance time of `ω : ℕ → LFState S` into `stateSyncSet S`. -/
+@[expose]
 noncomputable def stateSyncTime (S : Type*) (ω : ℕ → LFState S) : WithTop ℕ :=
   MeasureTheory.hittingAfter (fun n w ↦ w n) (stateSyncSet S) 0 ω
 
@@ -113,6 +121,7 @@ section Mean
 variable [Fintype S] [DecidableEq S] [MeasurableSpace S] [DiscreteMeasurableSpace S]
 
 /-- Expected state-only synchronization time valued in `ℝ≥0∞` under `leaderFollowerKernel hP hπ`. -/
+@[expose]
 noncomputable def stateMeanSyncTime {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π) (x : LFState S) : ℝ≥0∞ :=
   (leaderFollowerKernel hP hπ).meanSetHittingTime (stateSyncSet S) x
@@ -129,6 +138,7 @@ lemma stateMeanSyncTime_apply {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fi
       (leaderFollowerKernel hP hπ).meanSetHittingTime (stateSyncSet S) x := rfl
 
 /-- Real-valued expected state-only synchronization time from initial quadruple `x : LFState S`. -/
+@[expose]
 noncomputable def stateRealMeanSyncTime {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π) (x : LFState S) : ℝ :=
   (stateMeanSyncTime hP hπ x).toReal
@@ -143,6 +153,7 @@ lemma stateRealMeanSyncTime_apply {P : S → Fin 2 → S → ℝ} {π : Matrix S
     stateRealMeanSyncTime hP hπ x = (stateMeanSyncTime hP hπ x).toReal := rfl
 
 /-- Worst-case expected state-only synchronization time over all `x : LFState S`. -/
+@[expose]
 noncomputable def stateMaxMeanSyncTime {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π) : ℝ :=
   (⨆ x : LFState S, stateMeanSyncTime hP hπ x).toReal
@@ -150,6 +161,87 @@ noncomputable def stateMaxMeanSyncTime {P : S → Fin 2 → S → ℝ} {π : Mat
 lemma stateMaxMeanSyncTime_def {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π) :
     stateMaxMeanSyncTime hP hπ = (⨆ x : LFState S, stateMeanSyncTime hP hπ x).toReal := rfl
+
+/-- Assumption 1 finiteness (`HasFiniteSyncTime hP hπ`, joint state-action synchronization) holds
+if and only if the state-only expected synchronization time `stateMeanSyncTime hP hπ x` is finite
+for every initial quadruple `x : LFState S`. -/
+theorem hasFiniteSyncTime_iff_forall_stateMeanSyncTime_lt_top {P : S → Fin 2 → S → ℝ}
+    {π : Matrix S (Fin 2) ℝ} (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π) :
+    HasFiniteSyncTime hP hπ ↔ ∀ x : LFState S, stateMeanSyncTime hP hπ x < ⊤ := by
+  constructor
+  · intro hSA x
+    exact lt_of_le_of_lt
+      (Kernel.meanSetHittingTime_anti (leaderFollowerKernel hP hπ) x
+        (syncSet_subset_stateSyncSet S))
+      (hSA x)
+  · intro hFin
+    let κ := leaderFollowerKernel hP hπ
+    let M : ℝ≥0∞ := ⨆ y : LFState S, stateMeanSyncTime hP hπ y
+    have hM_lt_top : M < ⊤ := by
+      rcases isEmpty_or_nonempty (LFState S) with hEmpty | _
+      · simp [M]
+      · obtain ⟨x₀, hx₀⟩ := Finite.exists_max (stateMeanSyncTime hP hπ)
+        exact (iSup_le hx₀).trans_lt (hFin x₀)
+    let g : LFState S → ℝ≥0∞ := fun x ↦
+      if x ∈ syncSet S then 0
+      else if x.1 = x.2.2.1 then 1 + M else stateMeanSyncTime hP hπ x
+    have hg_lt_top : ∀ x : LFState S, g x < ⊤ := fun x ↦ by
+      dsimp only [g]
+      split_ifs
+      · simp
+      · exact ENNReal.add_lt_top.mpr ⟨ENNReal.one_lt_top, hM_lt_top⟩
+      · exact hFin x
+    have hle : ∀ x : LFState S, meanSyncTime hP hπ x ≤ g x := fun x ↦ by
+      refine κ.meanSetHittingTime_le_of_superharmonic
+        (DiscreteMeasurableSpace.forall_measurableSet (syncSet S))
+        Measurable.of_discrete (fun y hy_notMem ↦ ?_) x
+      have hterm : ∀ z : LFState S,
+          κ y {z} * g z = κ y {z} * stateMeanSyncTime hP hπ z := fun z ↦ by
+        by_cases hact : z.2.1 = z.2.2.2
+        · by_cases hst : z ∈ stateSyncSet S
+          · have hsync : z ∈ syncSet S := ⟨hst, hact⟩
+            have hst_zero : stateMeanSyncTime hP hπ z = 0 :=
+              κ.meanSetHittingTime_eq_zero_of_mem
+                (DiscreteMeasurableSpace.forall_measurableSet (stateSyncSet S)) hst
+            have hg0 : g z = 0 := by dsimp only [g]; split_ifs; rfl
+            rw [hg0, hst_zero]
+          · have hnotSync : z ∉ syncSet S := fun h ↦ hst h.1
+            have hst' : z.1 ≠ z.2.2.1 := hst
+            have hg_eq : g z = stateMeanSyncTime hP hπ z := by
+              dsimp only [g]; split_ifs; rfl
+            rw [hg_eq]
+        · have hmat0 : leaderFollowerMatrix P π y z = 0 := by
+            simp [leaderFollowerMatrix_apply, hact]
+          have hκ0 : κ y {z} = 0 := by
+            rw [show κ = leaderFollowerKernel hP hπ from rfl,
+              leaderFollowerKernel_apply_singleton, hmat0, ENNReal.ofReal_zero]
+          simp [hκ0]
+      have hint_eq :
+          (∫⁻ z, g z ∂κ y) = ∫⁻ z, stateMeanSyncTime hP hπ z ∂κ y := by
+        rw [lintegral_fintype, lintegral_fintype]
+        refine Finset.sum_congr rfl fun z _ ↦ ?_
+        rw [mul_comm _ (κ y {z}), mul_comm _ (κ y {z}), hterm z]
+      rw [hint_eq]
+      by_cases hy_state : y ∈ stateSyncSet S
+      · have hle_M : (∫⁻ z, stateMeanSyncTime hP hπ z ∂κ y) ≤ M := by
+          calc (∫⁻ z, stateMeanSyncTime hP hπ z ∂κ y)
+              ≤ ∫⁻ _z, M ∂κ y := lintegral_mono fun z ↦ le_iSup (stateMeanSyncTime hP hπ) z
+            _ = M * (κ y) Set.univ := lintegral_const M
+            _ = M := by simp
+        have hgeq : 1 + ∫⁻ z, stateMeanSyncTime hP hπ z ∂κ y ≤ 1 + M := add_le_add le_rfl hle_M
+        have hy_st : y.1 = y.2.2.1 := hy_state
+        have hgy : g y = 1 + M := by dsimp only [g]; split_ifs; rfl
+        rw [hgy]; exact hgeq
+      · have hpois : stateMeanSyncTime hP hπ y = 1 + ∫⁻ z, stateMeanSyncTime hP hπ z ∂κ y := by
+          simpa [κ, stateMeanSyncTime_apply] using
+            κ.meanSetHittingTime_eq_one_add_lintegral
+              (DiscreteMeasurableSpace.forall_measurableSet (stateSyncSet S)) hy_state
+        have hy_st : y.1 ≠ y.2.2.1 := hy_state
+        have hgy : g y = stateMeanSyncTime hP hπ y := by
+          dsimp only [g]; split_ifs; rfl
+        rw [hgy, hpois]
+    intro x
+    exact lt_of_le_of_lt (hle x) (hg_lt_top x)
 end Mean
 end StateOnlySync
 
@@ -157,6 +249,7 @@ end StateOnlySync
 
 /-- Two-state MDP transition kernel on `Fin 2`: at `s = 0`, action `0` stays at `0` and action `1`
 jumps to `1` deterministically; at `s = 1`, both actions transition uniformly to `{0, 1}`. -/
+@[expose]
 noncomputable def errataDTRBKernel (s a s' : Fin 2) : ℝ :=
   if s = 0 then
     if a = 0 then (if s' = 0 then 1 else 0)
@@ -202,6 +295,7 @@ theorem isUnichainMDP_errataDTRBKernel : IsUnichainMDP errataDTRBKernel := by
   · exact ⟨1, by simp [M, errataDTRBKernel_apply]⟩
 
 /-- Uniform single-armed policy $\bar{\pi}(a \mid s) = 1/2$ on `Fin 2`. -/
+@[expose]
 noncomputable def errataDTRBPolicy : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun _ _ ↦ 1 / 2
 
@@ -217,6 +311,7 @@ theorem isStochasticMatrix_errataDTRBPolicy : IsStochasticMatrix errataDTRBPolic
 
 /-- Stationary state distribution $\nu = (1/2, 1/2)$ of `errataDTRBPolicy` under
 `errataDTRBKernel`. -/
+@[expose]
 noncomputable def errataDTRBStationary : Fin 2 → ℝ := fun _ ↦ 1 / 2
 
 lemma errataDTRBStationary_def : errataDTRBStationary = fun _ ↦ 1 / 2 := rfl
@@ -231,6 +326,7 @@ theorem isProbDist_errataDTRBStationary : IsProbDist errataDTRBStationary := by
 
 /-- Uniform state-action occupancy $y(s, a) = 1/4$ on `Fin 2 × Fin 2` for active rate $\alpha =
 1/2$. -/
+@[expose]
 noncomputable def errataDTRBOccupancy : Fin 2 × Fin 2 → ℝ := fun _ ↦ 1 / 4
 
 lemma errataDTRBOccupancy_def : errataDTRBOccupancy = fun _ ↦ 1 / 4 := rfl
@@ -270,6 +366,7 @@ theorem policyStationary_errataDTRBPolicy :
 
 /-- Sample trajectory starting at `(0, 0, 0, 1)` (states equal at `0`, actions disagree), moving
 to `(0, 0, 1, 0)` at `t = 1` (states separated, actions agree), and synchronizing at `t = 2`. -/
+@[expose]
 def errataSamplePath : ℕ → LFState (Fin 2)
   | 0 => (0, 0, 0, 1)
   | 1 => (0, 0, 1, 0)
@@ -425,10 +522,12 @@ private lemma errata_reach_syncSet (x : LFState (Fin 2)) :
 
 /-- Expected state-only synchronization time profile on `LFState (Fin 2)` for `errataDTRBKernel`.
 -/
+@[expose]
 noncomputable def errataStateSyncProfile (x : LFState (Fin 2)) : ℝ :=
   if x.1 = x.2.2.1 then 0 else 2
 
 /-- Expected joint synchronization time profile on `LFState (Fin 2)` for `errataDTRBKernel`. -/
+@[expose]
 noncomputable def errataJointSyncProfile (x : LFState (Fin 2)) : ℝ :=
   if x.1 = x.2.2.1 ∧ x.2.1 = x.2.2.2 then 0
   else if x.1 = 0 ∧ x.2.2.1 = 0 then 3 else 2
@@ -635,6 +734,7 @@ theorem maxMeanSyncTime_errataDTRB :
 
 /-- Valid `FTVA` action selector for `N = 2`, `B = 1` that breaks ties at `aHat = ![0, 0]` or
 `![1, 1]` by flipping arm `0` when `s 0 = sHat 0` and flipping arm `1` when `s 0 ≠ sHat 0`. -/
+@[expose]
 def errataFTVASelect (s sHat aHat : Fin 2 → Fin 2) : Fin 2 → Fin 2 :=
   if aHat 0 ≠ aHat 1 then aHat
   else if s 0 = sHat 0 then
@@ -661,6 +761,7 @@ theorem isFTVAActionSelection_errataFTVASelect (s sHat aHat : Fin 2 → Fin 2) :
 
 /-- Exact rational stationary joint distribution of `ftvaJointMatrix` on `(Fin 2 → Fin 2) ×
 (Fin 2 → Fin 2)` under `errataDTRBKernel`, `errataDTRBPolicy`, and `errataFTVASelect`. -/
+@[expose]
 noncomputable def errataStationaryDist (ssHat : (Fin 2 → Fin 2) × (Fin 2 → Fin 2)) : ℝ :=
   match ssHat.1 0, ssHat.1 1, ssHat.2 0, ssHat.2 1 with
   | 0, 0, 0, 0 | 1, 1, 1, 1 => 1 / 12

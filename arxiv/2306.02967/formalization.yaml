@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2306_02967"
-  description: "Lean 4 formalization of \"Synthesis of Distributed Protocols by Enumeration Modulo Isomorphisms\" (arXiv:2306.02967v1)."
+  description: "Lean 4 formalization of \"Synthesis of Distributed Protocols by Enumeration Modulo Isomorphisms\" (arXiv:2306.02967v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2306.02967"
     source_category: "arxiv"
     arxiv: "2306.02967"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
     note: "arXiv open-access preprint under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
 

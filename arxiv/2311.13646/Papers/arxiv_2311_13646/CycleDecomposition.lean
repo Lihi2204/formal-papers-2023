@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wolfdieter Lang, "Four Sequences of Length
-   28 and the Gregorian Calendar", arXiv:2311.13646 (v1), https://arxiv.org/abs/2311.13646.
+   28 and the Gregorian Calendar", arXiv:2311.13646 (v2), https://arxiv.org/abs/2311.13646.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Tactic.FinCases
 # Cyclic Length-28 Sequences and Periodic Run-Length Decompositions of `M(d, D)`
 
 Formalizes the main result of Wolfdieter Lang, *Four Sequences of Length 28 and the Gregorian
-Calendar* (`arXiv:2311.13646v1`, Section 2, Figures 1–4, Equations (2.1)–(2.12), and Table 3):
+Calendar* (`arXiv:2311.13646v2`, Section 2, Figures 1–4, Equations (2.1)–(2.12), and Table 3):
 every multiplicity sequence `M(d, D)` of length `400` (`1 ≤ d ≤ 31`, `D ∈ Fin 7`) is composed of
 cyclic contiguous pieces of one of four length-28 sequences `S_1, S_{29}, S_{30}, S_{31}`.
 

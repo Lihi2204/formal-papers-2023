@@ -1,5 +1,7 @@
 # Symmetric Case of Locks, Bombs and Testing Model (`arXiv:2307.01810`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This document records statement, formula, and numerical-table discrepancies identified in `main.tex` (`arXiv:2307.01810v1`, *Symmetric Case of Locks, Bombs and Testing Model* by Isaac M. Sonin), together with their compiling Lean 4 counterexamples and sharp amended theorems in `Papers/arxiv_2307_01810/`.

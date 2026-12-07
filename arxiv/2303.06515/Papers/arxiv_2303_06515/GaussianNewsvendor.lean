@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 Formalizes the single-stage standard normal newsvendor objective
 $f(a) = \mathbb{E}_{\epsilon \sim \mathcal{N}(0,1)}[2[a - \epsilon]^+ + [\epsilon - a]^+]$ from
-Appendix D (`\eqref{optimum_a}`) of Dimitris Bertsimas and Kimberly Villalobos Carballo,
+Appendix D (Eq. (56)) of Dimitris Bertsimas and Kimberly Villalobos Carballo,
 *"Multistage Stochastic Optimization via Kernels"* (`arXiv:2303.06515v1`).
 
 ## Main declarations
@@ -41,12 +41,12 @@ Appendix D (`\eqref{optimum_a}`) of Dimitris Bertsimas and Kimberly Villalobos C
 
 ## Source correspondence
 
-* Appendix D (`\eqref{optimum_a}`, lines 1101–1108): closed-form Gaussian newsvendor formula,
+* Appendix D (Eq. (56), lines 1101–1108): closed-form Gaussian newsvendor formula,
   strict convexity, and global/upper-capped minimizer characterizations.
 
 ## Formalization Notes
 
-* Display `\eqref{optimum_a}` (lines 1103–1106) writes $\min_a$ on intermediate lines while
+* Display Eq. (56) (lines 1103–1106) writes $\min_a$ on intermediate lines while
   returning the minimizer $a_0 = -\sqrt{2}\,\mathrm{erf}^{-1}(1/3) < 0$, which is distinct from
   the minimum value $f(a_0) = 3 e^{-a_0^2 / 2} / \sqrt{2\pi} > 0$
   (`optimalNewsvendorQuantile_ne_min_val`).

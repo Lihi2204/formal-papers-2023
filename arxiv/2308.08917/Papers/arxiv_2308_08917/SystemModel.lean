@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Swati
 Bhattacharya, K. V. S. Hari, and Yonina C. Eldar, "Unfolding for Joint Channel Estimation and Symbol
-Detection in MIMO Communication Systems", arXiv:2308.08917 (v1), https://arxiv.org/abs/2308.08917v1.
+Detection in MIMO Communication Systems", arXiv:2308.08917 (v2), https://arxiv.org/abs/2308.08917v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Convex.Hull
 /-!
 # Uplink MIMO System Model, QAM Constellations, and ADMIN Detection
 
-Formalizes Sections II and III-A of `arXiv:2308.08917v1` (Bhattacharya, Hari, and Eldar):
+Formalizes Sections II and III-A of `arXiv:2308.08917v2` (Bhattacharya, Hari, and Eldar):
 
 1. **Block-fading uplink MIMO transmission
    (`Papers.arxiv_2308_08917.UplinkRealization.fullRx_eq`)**: proves Eq. (1),
@@ -65,7 +65,7 @@ Formalizes Sections II and III-A of `arXiv:2308.08917v1` (Bhattacharya, Hari, an
 
 ## Source correspondence
 
-- `arXiv:2308.08917v1` (`doubleColumn_finalJournal_ver1.tex`), Section II (Eq. (1)) and
+- `arXiv:2308.08917v2` (`doubleColumn_finalJournal_ver1.tex`), Section II (Eq. (1)) and
   Section III-A (Eqs. (2)–(6)).
 
 ## Formalization Notes

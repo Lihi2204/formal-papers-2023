@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Michael Timothy Bennett, "Computational Dualism and Objective Superintelligence",
-arXiv:2302.00843 (v1), https://arxiv.org/abs/2302.00843 (DOI: 10.1007/978-3-031-65572-2_3).
+arXiv:2302.00843 (v7), https://arxiv.org/abs/2302.00843 (DOI: 10.1007/978-3-031-65572-2_3).
 Original paper copyright (c) 2023 Michael Timothy Bennett, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Data.Set.Finite.Powerset
 
 Formalization of the pancomputational environment model and abstraction layers from Section 2 of
 Michael Timothy Bennett, *Computational Dualism and Objective Superintelligence*
-(`arXiv:2302.00843v1`, <https://arxiv.org/abs/2302.00843>).
+(`arXiv:2302.00843v7`, <https://arxiv.org/abs/2302.00843>).
 
 Given a type of states `Φ : Type u`, declarative programs are subsets `f : Set Φ` (truth
 conditions). A declarative program `f` is a fact about `φ : Φ` when `φ ∈ f`, a set of programs

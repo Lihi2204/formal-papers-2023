@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federico Zullo, "Integral representations
-   and zeros of the Lommel function and the hypergeometric $_1F_2$ function", arXiv:2312.00426v1,
-   https://arxiv.org/abs/2312.00426v1. Original paper copyright (c) 2023 the author(s), licensed
+   and zeros of the Lommel function and the hypergeometric $_1F_2$ function", arXiv:2312.00426v3,
+   https://arxiv.org/abs/2312.00426v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,11 +27,11 @@ import Papers.arxiv_2312_00426.Monotonicity
 import Papers.arxiv_2312_00426.PolyaTheorem
 
 /-!
-# Zero Distribution of Hypergeometric `₁F₂` Functions (`arXiv:2312.00426v1`, Section 4)
+# Zero Distribution of Hypergeometric `₁F₂` Functions (`arXiv:2312.00426v3`, Section 4)
 
 Formalization of Corollaries `\ref{corhy1}`, `\ref{corhy4}`, `\ref{corhy2}`, `\ref{corvhy1}`,
 and `\ref{corvhy2}` (`Lommel.tex:525-569`) from Federico Zullo's *Integral representations and
-zeros of the Lommel function and the hypergeometric $_1F_2$ function* (`arXiv:2312.00426v1`).
+zeros of the Lommel function and the hypergeometric $_1F_2$ function* (`arXiv:2312.00426v3`).
 
 ## Main declarations
 

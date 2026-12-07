@@ -1,5 +1,7 @@
 # Hook lengths in self-conjugate partitions
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Hook lengths in self-conjugate partitions* by Tewodros Amdeberhan, George E. Andrews, Ken Ono, and Ajit Singh (`arXiv:2312.02933`, DOI `10.1090/bproc/220`). All definitions, theorems, lemmas, corollaries, and examples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2312_02933`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *Hook lengths in self-conjugate partitions* by Tewodros 
 - **Title**: *Hook lengths in self-conjugate partitions*
 - **Author(s)**: Tewodros Amdeberhan, George E. Andrews, Ken Ono, Ajit Singh
 - **Copyright**: Copyright © 2024 Tewodros Amdeberhan, George E. Andrews, Ken Ono, Ajit Singh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.02933 (`arXiv:2312.02933`); DOI: https://doi.org/10.1090/bproc/220; Proceedings of the American Mathematical Society, Series B (Rank #249)
+- **Source**: https://arxiv.org/abs/2312.02933 (`arXiv:2312.02933v3`); DOI: https://doi.org/10.1090/bproc/220; Proceedings of the American Mathematical Society, Series B (Rank #249)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

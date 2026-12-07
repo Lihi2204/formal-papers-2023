@@ -1,5 +1,7 @@
 # Rooted Partitions and Number-Theoretic Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Bruce E. Sagan
 - **Source**: `arXiv:2310.19098v1` (*The Ramanujan Journal*, DOI `10.1007/s11139-023-00821-2`)
 - **Umbrella module**: `Papers.arxiv_2310_19098` (`Papers/arxiv_2310_19098.lean`)

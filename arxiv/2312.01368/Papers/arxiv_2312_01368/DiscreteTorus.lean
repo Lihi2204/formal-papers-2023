@@ -943,7 +943,7 @@ theorem toReal_klDiv_le_transport_add_fisherInfo (N : ℕ) [NeZero N] (ν : Meas
 
 /-! ### Part 5: Discrete Torus HWI Inequality & Witness -/
 
-/-- Theorem 4.1 (`\label{HWIdiscreteTorus}`, `main.tex` lines 257–260): for the uniform probability
+/-- Theorem 4.1 (`main.tex` lines 257–260): for the uniform probability
 measure `μ` on `ℤ / Nℤ` (`ZMod N`, `[NeZero N]`) and any strictly positive probability measure `ν`
 on `ZMod N`,
 `H(ν | μ) ≤ √2 W_c(ν, μ) √I(ν | μ)`. -/
@@ -987,6 +987,75 @@ theorem discrete_torus_hwi_inequality (N : ℕ) [NeZero N] (ν : Measure (ZMod N
               rw [hs2]; field_simp [hs2_ne, hsI_ne]
           _ = Real.sqrt 2 * W * Real.sqrt I := by field_simp [hs2_ne]; ring
       linarith
+
+private lemma klDiv_torusUniformMeasure_ne_top (N : ℕ) [NeZero N] (ν : Measure (ZMod N))
+    [IsProbabilityMeasure ν] :
+    InformationTheory.klDiv ν (torusUniformMeasure N) ≠ ⊤ := by
+  refine InformationTheory.klDiv_ne_top_iff.mpr ⟨?_, Integrable.of_finite⟩
+  refine Measure.AbsolutelyContinuous.mk fun s _ hμs ↦ ?_
+  have hsub : ∀ x ∈ s, False := fun x hx ↦ by
+    have hpos_x : 0 < (torusUniformMeasure N).real {x} := by
+      rw [torusUniformMeasure_real_singleton]
+      exact inv_pos.mpr (Nat.cast_pos.mpr (NeZero.pos N))
+    have h0 : (torusUniformMeasure N) {x} = 0 :=
+      nonpos_iff_eq_zero.mp (hμs ▸ measure_mono (Set.singleton_subset_iff.mpr hx))
+    simp [Measure.real, h0] at hpos_x
+  simp [Set.eq_empty_iff_forall_notMem.mpr hsub]
+
+/-- Monotonicity of extended-nonnegative discrete Fisher information along the discrete torus
+random walk flow for all `0 ≤ t` without a full-support assumption. -/
+theorem torusFisherInfoENNReal_torusSrwFlow_le (N : ℕ) [NeZero N] (ν : Measure (ZMod N))
+    [IsProbabilityMeasure ν] {t : ℝ} (ht : 0 ≤ t) :
+    torusFisherInfoENNReal N (torusSrwFlow N t ν) ≤ torusFisherInfoENNReal N ν := by
+  by_cases hν : ∀ x : ZMod N, 0 < ν.real {x}
+  · have hνt : ∀ x : ZMod N, 0 < (torusSrwFlow N t ν).real {x} := by
+      rcases eq_or_lt_of_le ht with rfl | ht_pos
+      · simpa [torusSrwFlow_zero] using hν
+      · exact fun x ↦ torusSrwFlow_real_singleton_pos N ht_pos ν x
+    rw [torusFisherInfoENNReal_of_pos N _ hνt, torusFisherInfoENNReal_of_pos N _ hν]
+    exact ENNReal.ofReal_le_ofReal (torusFisherInfo_torusSrwFlow_le N ν hν ht)
+  · rw [(torusFisherInfoENNReal_eq_top_iff N ν).mpr (not_forall.mp hν)]
+    exact le_top
+
+/-- **Theorem 4.1 (`ℝ≥0∞` form, `main.tex` lines 257–260)**:
+for the uniform probability measure `μ` on `ℤ / Nℤ` (`ZMod N`, `[NeZero N]`) and every
+probability measure `ν` on `ZMod N` (without any full-support positivity hypothesis),
+`H(ν | μ) ≤ √2 W_c(ν, μ) I(ν | μ)^(1/2)`. -/
+theorem discrete_torus_hwi_inequality_ennreal (N : ℕ) [NeZero N] (ν : Measure (ZMod N))
+    [IsProbabilityMeasure ν] :
+    InformationTheory.klDiv ν (torusUniformMeasure N) ≤
+      ENNReal.ofReal (Real.sqrt 2 * torusWc N ν (torusUniformMeasure N)) *
+        (torusFisherInfoENNReal N ν) ^ (1 / 2 : ℝ) := by
+  by_cases hν : ∀ x : ZMod N, 0 < ν.real {x}
+  · have hI0 : 0 ≤ torusFisherInfo N ν := torusFisherInfo_nonneg N ν hν
+    have hrhs_eq : ENNReal.ofReal (Real.sqrt 2 * torusWc N ν (torusUniformMeasure N)) *
+          (torusFisherInfoENNReal N ν) ^ (1 / 2 : ℝ) =
+        ENNReal.ofReal (Real.sqrt 2 * torusWc N ν (torusUniformMeasure N) *
+          Real.sqrt (torusFisherInfo N ν)) := by
+      rw [torusFisherInfoENNReal_of_pos N _ hν,
+        ENNReal.ofReal_rpow_of_nonneg hI0 (by norm_num), ← Real.sqrt_eq_rpow,
+        ← ENNReal.ofReal_mul (mul_nonneg (Real.sqrt_nonneg _) (torusWc_nonneg N ν _))]
+    rw [← ENNReal.ofReal_toReal (klDiv_torusUniformMeasure_ne_top N ν), hrhs_eq]
+    exact ENNReal.ofReal_le_ofReal (discrete_torus_hwi_inequality N ν hν)
+  · have htop : torusFisherInfoENNReal N ν = ⊤ :=
+      (torusFisherInfoENNReal_eq_top_iff N ν).mpr (not_forall.mp hν)
+    obtain ⟨x₀, hx₀⟩ := not_forall.mp hν
+    have hν_ne : ν ≠ torusUniformMeasure N := by
+      intro heq
+      have hpos_x : 0 < (torusUniformMeasure N).real {x₀} := by
+        rw [torusUniformMeasure_real_singleton]
+        exact inv_pos.mpr (Nat.cast_pos.mpr (NeZero.pos N))
+      exact hx₀ (heq ▸ hpos_x)
+    have hWsq_pos : 0 < torusTransportCostSq N ν (torusUniformMeasure N) :=
+      lt_of_le_of_ne (torusTransportCostSq_nonneg N ν (torusUniformMeasure N)) fun h0 ↦
+        hν_ne ((torusTransportCostSq_eq_zero_iff N ν (torusUniformMeasure N)).mp h0.symm)
+    have hW_pos : 0 < torusWc N ν (torusUniformMeasure N) := by
+      rw [torusWc_def]
+      exact Real.sqrt_pos.mpr hWsq_pos
+    have hcoeff_pos : ENNReal.ofReal (Real.sqrt 2 * torusWc N ν (torusUniformMeasure N)) ≠ 0 :=
+      ENNReal.ofReal_ne_zero_iff.2 (mul_pos (Real.sqrt_pos.mpr (by norm_num)) hW_pos)
+    rw [htop, ENNReal.top_rpow_of_pos (by norm_num), ENNReal.mul_top hcoeff_pos]
+    exact le_top
 
 /-- Intended-domain non-vacuity witness on `ZMod 4`: the non-uniform strictly positive
 probability measure `ν` with `ν {0} = 1/2` and `ν {1} = ν {2} = ν {3} = 1/6` satisfies all

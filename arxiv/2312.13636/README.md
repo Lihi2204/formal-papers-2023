@@ -1,5 +1,7 @@
 # Quantum Optimization Algorithms in Operations Research (`arXiv:2312.13636`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical formulations, equations, asymptotic
 complexity comparisons, and complexity-theoretic statements in Florian Klug, *"Quantum
 Optimization Algorithms in Operations Research: Methods, Applications, and Implications"*

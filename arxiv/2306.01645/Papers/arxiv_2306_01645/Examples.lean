@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea I. Luppi, Eckehard Olbrich, Conor
    Finn, Laura E. Suárez, Fernando E. Rosas, Pedro A. M. Mediano, Jürgen Jost, "Quantifying
-   synergy and redundancy in multiplex networks", arXiv:2306.01645 (v1),
+   synergy and redundancy in multiplex networks", arXiv:2306.01645 (v2),
    https://arxiv.org/abs/2306.01645. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.NormNum
 
 This module formalizes the shortest-path prevalence proportions, the concrete seven-vertex
 multiplex network example, and finite redundancy-lattice benchmarks of Luppi et al.,
-*Quantifying synergy and redundancy in multiplex networks* (`arXiv:2306.01645v1`):
+*Quantifying synergy and redundancy in multiplex networks* (`arXiv:2306.01645v2`):
 
 - **Global and path-length-stratified prevalence proportions**: partition of distinct reachable
   ordered vertex pairs on $G_1 \sqcup G_2$ into the four active shortest-path modes
@@ -57,7 +57,7 @@ multiplex network example, and finite redundancy-lattice benchmarks of Luppi et 
 
 ## Source correspondence
 
-- `arXiv_version_UPDATED.tex` (`arXiv:2306.01645v1`):
+- `arXiv_version_UPDATED.tex` (`arXiv:2306.01645v2`):
   - Results, Conceptualising synergy and redundancy of networks (lines 140–156), and Footnotes 2–3:
     `reachableDistinctPairs`, `modePairs`, `modeProportion`, `sum_modeProportion_eq_one`,
     `lengthPairs`, `modeLengthPairs`, `modeLengthProportion`, `sum_modeLengthProportion_eq_one`,

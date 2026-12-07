@@ -16,9 +16,11 @@ See README.md. -/
 
 public import Papers.arxiv_2302_07847.Defs
 public import Papers.arxiv_2302_07847.Examples
-public import Papers.arxiv_2302_07847.Transformations
-public import Papers.arxiv_2302_07847.RangeAndInvertibility
+public import PaperLib.Analysis.HilbertCStarModule.Surjectivity
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Papers.arxiv_2302_07847.Transformations
+import Papers.arxiv_2302_07847.RangeAndInvertibility
+import PaperLib.Analysis.HilbertCStarModule.OperatorRange
 
 /-!
 # Counterexamples for Source Discrepancies (`arXiv:2302.07847`)
@@ -26,17 +28,20 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 This module provides compiling Lean 4 counterexamples on genuine Hilbert `C*`-modules demonstrating
 why the extra hypotheses in `README.md#formalization-notes` are necessary:
 
-1. `counterexample_douglas_nonclosed_range`: Section 1, Theorem `\ref{3}` (Douglas factorization)
+1. `counterexample_douglas_nonclosed_range`: Section 1, Theorem 1.4 (Douglas factorization)
    without closed range of `T` on `A = ℕ →ᵇ ℂ`, `E = F = L2 ℕ A A`, `G = L2 Unit A A`.
 2. `counterexample_example2_shift_not_module_linear`: Section 2, Example 2.2 (index-shifting map
    fails `ℓ^∞(ℕ)`-module linearity).
-3. `counterexample_prop3_noncommuting_controls`: Section 2, Proposition 3 without mutual
+3. `counterexample_prop3_noncommuting_controls`: Section 2, Proposition 2.5 without mutual
    commutativity `C * C' = C' * C` on `A = ℂ`, `H = EuclideanSpace ℂ (Fin 2)`.
-4. `counterexample_thm2_lower_bound_of_N`: Section 2, Theorem 2 showing
+4. `counterexample_thm2_lower_bound_of_N`: Section 2, Theorem 2.7 showing
    `‖Q⁻¹‖⁻¹ • A ≤ N` fails when `A > B`, while the sharp bound `‖Q⁻¹‖⁻¹ • B ≤ N` holds.
-5. `counterexample_thm3_zero_homomorphism`: Section 2, Theorem 3 when `φ = 0` sends nonzero frame
-   bounds to `0`.
-6. `counterexample_thm4_zero_divisors`: Section 3, Theorem 4 over `A = ℂ × ℂ` showing nonzero
+5. `counterexample_thm2_best_bounds_not_guaranteed`: Section 2, Theorem 2.7 over `A = C([0,1], ℂ)`
+   showing `{T i}` can have best positive bounds `(1, 1)` while `{T i * Q}` has no best
+   positive bounds.
+6. `counterexample_thm3_zero_homomorphism`: Section 2, Theorem 2.8 with bijective `θ = id` and
+   projection `φ = Prod.fst : ℂ × ℂ → ℂ` sending a nonzero lower bound `(0, 1)` to `0`.
+7. `counterexample_thm4_zero_divisors`: Section 3, Theorem 3.2 over `A = ℂ × ℂ` showing nonzero
    lower bounds `A₁, A₂ ≠ 0` with zero divisors allow non-invertible closed-range `U`.
 
 ## Main declarations
@@ -45,6 +50,7 @@ why the extra hypotheses in `README.md#formalization-notes` are necessary:
 * `Papers.arxiv_2302_07847.counterexample_example2_shift_not_module_linear`.
 * `Papers.arxiv_2302_07847.counterexample_prop3_noncommuting_controls`.
 * `Papers.arxiv_2302_07847.counterexample_thm2_lower_bound_of_N`.
+* `Papers.arxiv_2302_07847.counterexample_thm2_best_bounds_not_guaranteed`.
 * `Papers.arxiv_2302_07847.counterexample_thm3_zero_homomorphism`.
 * `Papers.arxiv_2302_07847.counterexample_thm4_zero_divisors`.
 
@@ -59,7 +65,7 @@ Each theorem in this file proves an explicit counterexample to the unamended sta
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder CStarAlgebra InnerProductSpace WithCStarModule
 open BoundedContinuousFunction Filter Topology
@@ -83,12 +89,13 @@ private lemma summable_of_nonneg_le {A : Type*} [NonUnitalCStarAlgebra A] [Parti
   have hsum_le : ∑ n ∈ t, u n ≤ ∑ n ∈ t, v n := Finset.sum_le_sum fun n _ ↦ huv n
   exact (CStarAlgebra.norm_le_norm_of_le_of_nonneg hsum_le hsum_nn).trans_lt (hs₀ t ht)
 
-/-- **Counterexample to Section 1, Theorem `\ref{3}` (`main.tex` lines 160–171)**: over
+/-- **Counterexample to Section 1, Theorem 1.4 (`main.tex` lines 160–171)**: over
 `A = ℕ →ᵇ ℂ`, `E = F = L2 ℕ A A`, and `G = L2 Unit A A`, the diagonal operator
 `(T x)_n = (n + 1)^{-1/2} x_n` has dense range (so `closure (range T^*) = E` is orthogonally
 complemented) and satisfies `(1)` and `(2)` against `(T' g)_n = (n + 1)^{-1/2} g(())_n e_n`,
 yet `T' 1 ∉ range T` because `T` does not have closed range. -/
 theorem counterexample_douglas_nonclosed_range :
+    (
     let A := ℕ →ᵇ ℂ
     let E := L2 ℕ A A
     let G := L2 Unit A A
@@ -227,7 +234,8 @@ theorem counterexample_douglas_nonclosed_range :
     IsOrthComplemented A (LinearMap.range T.adjoint.toLinearMap).topologicalClosure ∧
     (∃ l : ℝ, 0 < l ∧ T'.comp T'.symm ≤ l • (T.comp T.symm)) ∧
     (∃ μ : ℝ, 0 < μ ∧ ∀ x : E, ‖T'.adjoint x‖ ≤ μ * ‖T.adjoint x‖) ∧
-    ¬ (Set.range T' ⊆ Set.range T) := by
+    ¬ (Set.range T' ⊆ Set.range T)
+    ) := by
   intro A E G Tfun T mkDiag T'fun S'fun T'
   have hT_apply : ∀ x : E, T x = Tfun x := fun _ ↦ rfl
   have hT_adj : T.adjoint = T.toContinuousLinearMap := rfl
@@ -319,10 +327,12 @@ section Section2Counterexamples
 /-- **Counterexample to Section 2, Example 2.2 (`main.tex` line 250)**: the odd-index shift map
 `{a_n} ↦ {a_{2k+1}}` on `ℕ →ᵇ ℂ` is not `(ℕ →ᵇ ℂ)`-module linear. -/
 theorem counterexample_example2_shift_not_module_linear :
+    (
     let Kshift : (ℕ →ᵇ ℂ) → (ℕ →ᵇ ℂ) := fun a ↦
       BoundedContinuousFunction.ofNormedAddCommGroupDiscrete
         (fun k : ℕ ↦ a (2 * k + 1)) ‖a‖ fun _ ↦ BoundedContinuousFunction.norm_coe_le_norm a _
-    ∃ c a : ℕ →ᵇ ℂ, Kshift (c * a) ≠ c * Kshift a := by
+    ∃ c a : ℕ →ᵇ ℂ, Kshift (c * a) ≠ c * Kshift a
+    ) := by
   intro Kshift
   let c : ℕ →ᵇ ℂ :=
     BoundedContinuousFunction.ofNormedAddCommGroupDiscrete
@@ -333,12 +343,13 @@ theorem counterexample_example2_shift_not_module_linear :
   have h0 := congrArg (fun f : ℕ →ᵇ ℂ ↦ f 0) h
   simp [Kshift, c, a] at h0
 
-/-- **Counterexample to Section 2, Theorem 2 (`\label{eq10}`, `main.tex` line 371)**: over
+/-- **Counterexample to Section 2, Theorem 2.7 (Eq. (2.7), `main.tex` line 371)**: over
 `A = ℂ` and `H = ℂ`, taking `K = (1 / 4 : ℂ) • 1`, `T _ = 1`, `C = C' = 1`,
 and `Q = (2 : ℂ) • 1` yields best positive frame bounds `(A, B) = (4, 1)` for `{T}` and
 `(M, N) = (8, 2)` for `{T Q}`. The corrected inequality `‖Q⁻¹‖⁻¹ • B ≤ N` holds (`2 ≤ 2`),
 whereas the printed inequality `‖Q⁻¹‖⁻¹ • A ≤ N` (`8 ≤ 2`) is false. -/
 theorem counterexample_thm2_lower_bound_of_N :
+    (
     let H := ℂ
     let K : AdjointableEnd ℂ H := ((1 / 4 : ℝ) : ℂ) • (1 : AdjointableEnd ℂ H)
     let Q : AdjointableEnd ℂ H := ((2 : ℝ) : ℂ) • (1 : AdjointableEnd ℂ H)
@@ -346,7 +357,8 @@ theorem counterexample_thm2_lower_bound_of_N :
     ∃ (hQ : IsUnit Q),
       IsBestPosFrameBounds 1 1 K T (4 : ℂ) (1 : ℂ) ∧
       IsBestPosFrameBounds 1 1 K (fun i : Unit ↦ T i * Q) (8 : ℂ) (2 : ℂ) ∧
-      ¬ ((‖(↑hQ.unit⁻¹ : AdjointableEnd ℂ H)‖⁻¹ • (4 : ℂ)) ≤ (2 : ℂ)) := by
+      ¬ ((‖(↑hQ.unit⁻¹ : AdjointableEnd ℂ H)‖⁻¹ • (4 : ℂ)) ≤ (2 : ℂ))
+    ) := by
   intro H K Q T
   let Qinv : AdjointableEnd ℂ H := ((1 / 2 : ℝ) : ℂ) • (1 : AdjointableEnd ℂ H)
   have hQQinv : Q * Qinv = 1 := by
@@ -447,22 +459,668 @@ theorem counterexample_thm2_lower_bound_of_N :
   rw [hnorm_Qinv] at hbad
   norm_num [Complex.le_def] at hbad
 
-/-- **Counterexample to Section 2, Theorem 3 (`main.tex` line 426)**: when `φ = 0`, the image
-`φ A_bd = 0` violates the strictly nonzero lower-bound condition of Definition 2.1. -/
+/-- Wrapper around `ℂ` carrying a `ℂ × ℂ`-module action and `(ℂ × ℂ)`-valued inner product
+supported on the first coordinate, used in `counterexample_thm3_zero_homomorphism`. -/
+@[ext]
+structure FstCStarMod where
+  /-- Underlying complex scalar. -/
+  val : ℂ
+
+namespace FstCStarMod
+
+instance : Zero FstCStarMod where zero := ⟨0⟩
+instance : Add FstCStarMod where add x y := ⟨x.val + y.val⟩
+instance : Neg FstCStarMod where neg x := ⟨-x.val⟩
+instance : Sub FstCStarMod where sub x y := ⟨x.val - y.val⟩
+instance : SMul ℕ FstCStarMod where smul n x := ⟨n • x.val⟩
+instance : SMul ℤ FstCStarMod where smul n x := ⟨n • x.val⟩
+instance : SMul ℂ FstCStarMod where smul z x := ⟨z * x.val⟩
+
+instance : AddCommGroup FstCStarMod :=
+  Function.Injective.addCommGroup FstCStarMod.val
+    (fun _ _ h ↦ FstCStarMod.ext h)
+    rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
+instance : Module ℂ FstCStarMod :=
+  Function.Injective.module ℂ
+    { toFun := FstCStarMod.val
+      map_zero' := rfl
+      map_add' := fun _ _ ↦ rfl }
+    (fun _ _ h ↦ FstCStarMod.ext h)
+    (fun _ _ ↦ rfl)
+
+instance : SMul (ℂ × ℂ) FstCStarMod where
+  smul a x := ⟨a.1 * x.val⟩
+
+noncomputable instance : Norm FstCStarMod where
+  norm x := ‖x.val‖
+
+instance : Inner (ℂ × ℂ) FstCStarMod where
+  inner x y := (star x.val * y.val, 0)
+
+noncomputable instance : CStarModule (ℂ × ℂ) FstCStarMod where
+  inner_add_right := fun {x y z} ↦ by
+    ext
+    · change star x.val * (y.val + z.val) = star x.val * y.val + star x.val * z.val
+      ring
+    · simp [Inner.inner]
+  inner_self_nonneg := fun {x} ↦
+    Prod.le_def.mpr ⟨star_mul_self_nonneg x.val, le_rfl⟩
+  inner_self := fun {x} ↦ by
+    refine ⟨fun h ↦ ?_, fun h ↦ by subst h; change (star (0 : ℂ) * 0, (0 : ℂ)) = (0, 0); simp⟩
+    have h1 := congrArg Prod.fst h
+    simp only [Inner.inner, Prod.fst_zero, mul_eq_zero, star_eq_zero, or_self] at h1
+    exact FstCStarMod.ext h1
+  inner_op_smul_right := fun {a x y} ↦ by
+    ext
+    · change star x.val * (a.1 * y.val) = a.1 * (star x.val * y.val)
+      ring
+    · simp [Inner.inner]
+  inner_smul_right_complex := fun {z x y} ↦ by
+    ext
+    · change star x.val * (z * y.val) = z * (star x.val * y.val)
+      ring
+    · simp [Inner.inner]
+  star_inner := fun x y ↦ by
+    ext <;> simp [Inner.inner, mul_comm]
+  norm_eq_sqrt_norm_inner_self := fun x ↦ by
+    change ‖x.val‖ = Real.sqrt ‖(star x.val * x.val, (0 : ℂ))‖
+    rw [Prod.norm_mk, norm_zero, max_eq_left (norm_nonneg _), norm_mul, norm_star, ← sq,
+      Real.sqrt_sq (norm_nonneg _)]
+
+noncomputable instance : NormedAddCommGroup FstCStarMod :=
+  .ofCore (CStarModule.normedSpaceCore (ℂ × ℂ))
+
+noncomputable instance : NormedSpace ℂ FstCStarMod :=
+  .ofCore (CStarModule.normedSpaceCore (ℂ × ℂ))
+
+noncomputable instance : CompleteSpace FstCStarMod := by
+  refine Metric.complete_of_cauchySeq_tendsto fun f hf ↦ ?_
+  have hval : CauchySeq (fun n ↦ (f n).val) := by
+    rw [Metric.cauchySeq_iff] at hf ⊢
+    intro ε hε
+    obtain ⟨N, hN⟩ := hf ε hε
+    refine ⟨N, fun m hm n hn ↦ ?_⟩
+    have hmn := hN m hm n hn
+    rw [dist_eq_norm] at hmn ⊢
+    exact hmn
+  obtain ⟨z, hz⟩ := cauchySeq_tendsto_of_complete hval
+  refine ⟨⟨z⟩, ?_⟩
+  rw [Metric.tendsto_atTop] at hz ⊢
+  intro ε hε
+  obtain ⟨N, hN⟩ := hz ε hε
+  refine ⟨N, fun n hn ↦ ?_⟩
+  have hnz := hN n hn
+  rw [dist_eq_norm] at hnz ⊢
+  exact hnz
+
+instance : Nontrivial FstCStarMod :=
+  ⟨⟨⟨0⟩, ⟨1⟩, fun h ↦ one_ne_zero (congrArg FstCStarMod.val h).symm⟩⟩
+
+end FstCStarMod
+
+/-- **Counterexample to Section 2, Theorem 2.8 (`main.tex` line 426)**: even with nontrivial
+spaces, a unital `*-homomorphism` `φ : ℂ × ℂ →⋆ₙₐ[ℂ] ℂ` (first projection), and the identity map
+`θ = id` (which is bijective, hence surjective, satisfies `⟪ι (θ x), ι (θ y)⟫_ℂ = φ ⟪x, y⟫_A`,
+and commutes with `T_i, T_i^*, C, C', K, K^*`), the nonzero lower frame bound `A_bd = (0, 1)`
+satisfies `φ A_bd = 0`, violating the strictly nonzero bound requirement of Definition 2.1. -/
 theorem counterexample_thm3_zero_homomorphism :
-    let H := ℂ
-    let φ : ℂ →⋆ₙₐ[ℂ] ℂ := 0
-    let θ : H → H := fun _ ↦ 0
-    IsControlledStarKOperatorFrameWith (1 : AdjointableEnd ℂ H) 1 1 (fun _ : Unit ↦ 1)
-      (1 : ℂ) (1 : ℂ) ∧
-    (∀ x y : H, ⟪θ x, θ y⟫_ℂ = φ ⟪x, y⟫_ℂ) ∧
-    φ (1 : ℂ) = 0 := by
-  intro H φ θ
-  have h1 : IsPosInvertible (1 : AdjointableEnd ℂ H) := isPosInvertible_one
-  refine ⟨⟨⟨h1, h1, one_ne_zero, fun _ ↦ (hasSum_fintype _).summable,
-    fun x ↦ by simp⟩,
-    one_ne_zero, fun x ↦ by simp⟩,
-    fun x y ↦ by simp [θ, φ], rfl⟩
+    (
+    let A := ℂ × ℂ
+    let B := ℂ
+    let H₁ := FstCStarMod
+    let H₂ := ℂ
+    let ι : H₁ ≃ₗ[ℂ] H₂ :=
+      { toFun := FstCStarMod.val
+        invFun := FstCStarMod.mk
+        left_inv := fun _ ↦ rfl
+        right_inv := fun _ ↦ rfl
+        map_add' := fun _ _ ↦ rfl
+        map_smul' := fun _ _ ↦ rfl }
+    let φ : A →⋆ₙₐ[ℂ] B :=
+      { toFun := Prod.fst
+        map_zero' := rfl
+        map_add' := fun _ _ ↦ rfl
+        map_smul' := fun _ _ ↦ rfl
+        map_mul' := fun _ _ ↦ rfl
+        map_star' := fun _ ↦ rfl }
+    let θ : H₁ → H₁ := id
+    let C : AdjointableEnd A H₁ := 1
+    let C' : AdjointableEnd A H₁ := 1
+    let K : AdjointableEnd A H₁ := 1
+    let T : Unit → AdjointableEnd A H₁ := fun _ ↦ 1
+    let A_bd : A := ((0 : ℂ), (1 : ℂ))
+    let B_bd : A := ((1 : ℂ), (1 : ℂ))
+    Nontrivial H₁ ∧
+    Function.Surjective θ ∧
+    (∀ x y : H₁, ⟪ι (θ x), ι (θ y)⟫_B = φ ⟪x, y⟫_A) ∧
+    (∀ (i : Unit) (x : H₁), θ (T i x) = T i (θ x)) ∧
+    (∀ (i : Unit) (x : H₁), θ ((T i).adjoint x) = (T i).adjoint (θ x)) ∧
+    (∀ x : H₁, θ (C x) = C (θ x)) ∧
+    (∀ x : H₁, θ (C' x) = C' (θ x)) ∧
+    (∀ x : H₁, θ (K x) = K (θ x)) ∧
+    (∀ x : H₁, θ (K.adjoint x) = K.adjoint (θ x)) ∧
+    IsControlledStarKOperatorFrameWith C C' K T A_bd B_bd ∧
+    φ A_bd = 0 ∧
+    ¬ IsControlledStarKOperatorFrameWith (1 : AdjointableEnd B H₂) 1 1 (fun _ : Unit ↦ 1)
+      (φ A_bd) (φ B_bd)
+    ) := by
+  intro A B H₁ H₂ ι φ θ C C' K T A_bd B_bd
+  have h1 : IsPosInvertible (1 : AdjointableEnd A H₁) := isPosInvertible_one
+  have hA_ne : A_bd ≠ 0 := by intro h; simpa [A_bd] using congrArg Prod.snd h
+  have hB_ne : B_bd ≠ 0 := by intro h; simpa [B_bd] using congrArg Prod.fst h
+  have hwith : IsControlledStarKOperatorFrameWith C C' K T A_bd B_bd := by
+    refine ⟨⟨h1, h1, hB_ne, fun _ ↦ (hasSum_fintype _).summable, fun x ↦ ?_⟩, hA_ne, fun x ↦ ?_⟩
+    · rw [(hasSum_fintype _).tsum_eq, Fintype.sum_unique]
+      dsimp only [T, C, C', B_bd]
+      simp only [AdjointableMap.one_apply]
+      have hB_one : ((1 : ℂ), (1 : ℂ)) = (1 : A) := rfl
+      rw [hB_one, one_mul, star_one, mul_one]
+    · rw [(hasSum_fintype _).tsum_eq, Fintype.sum_unique]
+      rw [show K.adjoint x = x by simp [K]]
+      dsimp only [T, C, C', A_bd]
+      simp only [AdjointableMap.one_apply]
+      have hzero : ((0 : ℂ), (1 : ℂ)) * ⟪x, x⟫_A * star ((0 : ℂ), (1 : ℂ)) = 0 := by
+        ext
+        · change (0 : ℂ) * (star x.val * x.val) * star 0 = 0
+          simp
+        · change (1 : ℂ) * 0 * star 1 = 0
+          simp
+      rw [hzero]
+      exact inner_self_nonneg
+  refine ⟨inferInstance, Function.surjective_id, fun x y ↦ ?_,
+    fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl,
+    hwith, rfl, fun hbad ↦ hbad.lower_ne_zero rfl⟩
+  dsimp only [θ, id_eq, ι, φ, Inner.inner]
+  exact mul_comm _ _
+
+private noncomputable def thm2QFun (n : ℕ) (t : Set.Icc (0 : ℝ) 1) : ℝ :=
+  max 1 (min 2 (1 + ((n : ℝ) + 2) * ((t : ℝ) - 1 / 2)))
+
+private lemma thm2QFun_continuous (n : ℕ) : Continuous (thm2QFun n) :=
+  continuous_const.max (continuous_const.min
+    (continuous_const.add (continuous_const.mul (continuous_subtype_val.sub continuous_const))))
+
+private lemma thm2QFun_one_le (n : ℕ) (t : Set.Icc (0 : ℝ) 1) : 1 ≤ thm2QFun n t :=
+  le_max_left _ _
+
+private lemma thm2QFun_le_two (n : ℕ) (t : Set.Icc (0 : ℝ) 1) : thm2QFun n t ≤ 2 :=
+  max_le (by norm_num) (min_le_left _ _)
+
+private noncomputable def thm2QMap (n : ℕ) : C(Set.Icc (0 : ℝ) 1, ℂ) :=
+  ⟨fun t ↦ (thm2QFun n t : ℂ), Complex.continuous_ofReal.comp (thm2QFun_continuous n)⟩
+
+private noncomputable def thm2QInvMap (n : ℕ) : C(Set.Icc (0 : ℝ) 1, ℂ) :=
+  ⟨fun t ↦ (((thm2QFun n t)⁻¹ : ℝ) : ℂ),
+    Complex.continuous_ofReal.comp
+      ((thm2QFun_continuous n).inv₀ fun t ↦ ne_of_gt (by linarith [thm2QFun_one_le n t]))⟩
+
+private lemma thm2QMap_star (n : ℕ) : star (thm2QMap n) = thm2QMap n := by
+  ext t
+  change star (thm2QFun n t : ℂ) = (thm2QFun n t : ℂ)
+  simp
+
+private lemma thm2QInvMap_star (n : ℕ) : star (thm2QInvMap n) = thm2QInvMap n := by
+  ext t
+  change star (((thm2QFun n t)⁻¹ : ℝ) : ℂ) = (((thm2QFun n t)⁻¹ : ℝ) : ℂ)
+  simp
+
+private lemma thm2_eval_nonneg (f : C(Set.Icc (0 : ℝ) 1, ℂ)) (hf : 0 ≤ f)
+    (t : Set.Icc (0 : ℝ) 1) : 0 ≤ (f t).re ∧ (f t).im = 0 := by
+  rw [CStarAlgebra.nonneg_iff_eq_star_mul_self] at hf
+  obtain ⟨g, hg⟩ := hf
+  have hft : f t = star (g t) * g t := congrArg (fun u : C(Set.Icc (0 : ℝ) 1, ℂ) ↦ u t) hg
+  rw [hft]
+  have hnn := Complex.nonneg_iff.mp (star_mul_self_nonneg (g t))
+  exact ⟨hnn.1, hnn.2.symm⟩
+
+private lemma thm2_eval_le (f g : C(Set.Icc (0 : ℝ) 1, ℂ)) (hfg : f ≤ g)
+    (t : Set.Icc (0 : ℝ) 1) : (f t).re ≤ (g t).re ∧ (f t).im = (g t).im := by
+  have h0 := thm2_eval_nonneg (g - f) (sub_nonneg.mpr hfg) t
+  change 0 ≤ (g t - f t).re ∧ (g t - f t).im = 0 at h0
+  simp only [Complex.sub_re, Complex.sub_im, sub_nonneg, sub_eq_zero] at h0
+  exact ⟨h0.1, h0.2.symm⟩
+
+private lemma thm2_nonneg_of_real (r : Set.Icc (0 : ℝ) 1 → ℝ) (hrc : Continuous r)
+    (hr0 : ∀ t, 0 ≤ r t) :
+    (0 : C(Set.Icc (0 : ℝ) 1, ℂ)) ≤ ⟨fun t ↦ (r t : ℂ), Complex.continuous_ofReal.comp hrc⟩ := by
+  let s : C(Set.Icc (0 : ℝ) 1, ℂ) := ⟨fun t ↦ (Real.sqrt (r t) : ℂ),
+    Complex.continuous_ofReal.comp (Real.continuous_sqrt.comp hrc)⟩
+  have hss : star s * s = ⟨fun t ↦ (r t : ℂ), Complex.continuous_ofReal.comp hrc⟩ := by
+    ext t
+    change star (Real.sqrt (r t) : ℂ) * (Real.sqrt (r t) : ℂ) = (r t : ℂ)
+    rw [Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul, Real.mul_self_sqrt (hr0 t)]
+  rw [← hss]
+  exact star_mul_self_nonneg s
+
+private lemma thm2_nonneg_of_re (D : C(Set.Icc (0 : ℝ) 1, ℂ))
+    (hre : ∀ t, 0 ≤ (D t).re) (him : ∀ t, (D t).im = 0) :
+    (0 : C(Set.Icc (0 : ℝ) 1, ℂ)) ≤ D := by
+  have hD : D = ⟨fun t ↦ ((D t).re : ℂ),
+      Complex.continuous_ofReal.comp (Complex.continuous_re.comp D.continuous)⟩ := by
+    ext t
+    exact Complex.ext rfl (him t)
+  rw [hD]
+  exact thm2_nonneg_of_real _ (Complex.continuous_re.comp D.continuous) hre
+
+private noncomputable def thm2QOp :
+    AdjointableEnd C(Set.Icc (0 : ℝ) 1, ℂ)
+      (L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ)) :=
+  let Qfun : L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ) →
+      L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ) := fun x ↦
+    ⟨fun n : ℕ ↦ thm2QMap n • x n, by
+      refine summable_of_nonneg_le (fun _ ↦ inner_self_nonneg) (fun n ↦ ?_)
+        (x.summable_inner.const_smul (4 : ℝ))
+      rw [CStarModule.inner_op_smul_left, CStarModule.inner_op_smul_right, thm2QMap_star n]
+      refine sub_nonneg.mp (thm2_nonneg_of_re _ (fun t ↦ ?_) (fun t ↦ ?_))
+      · have hre := (thm2_eval_nonneg ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).1
+        have him := (thm2_eval_nonneg ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).2
+        have hDre : (((4 : ℝ) • ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) -
+            thm2QMap n * ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) * thm2QMap n) t).re =
+            (4 - thm2QFun n t ^ 2) * (⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re := by
+          change ((4 : ℝ) • ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t -
+            (thm2QFun n t : ℂ) * ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t *
+              (thm2QFun n t : ℂ)).re = _
+          simp [Complex.real_smul, Complex.mul_re, him]
+          ring
+        rw [hDre]
+        have h0q : 0 ≤ thm2QFun n t := by linarith [thm2QFun_one_le n t]
+        have h4 : 0 ≤ 4 - thm2QFun n t ^ 2 := by nlinarith [thm2QFun_le_two n t]
+        exact mul_nonneg h4 hre
+      · have him := (thm2_eval_nonneg ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).2
+        change ((4 : ℝ) • ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t -
+          (thm2QFun n t : ℂ) * ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t *
+            (thm2QFun n t : ℂ)).im = 0
+        simp [Complex.real_smul, Complex.mul_im, him]⟩
+  AdjointableMap.ofIsAdjointPair Qfun Qfun fun x y ↦ by
+    rw [L2.inner_eq_tsum, L2.inner_eq_tsum]
+    refine tsum_congr fun n ↦ ?_
+    change ⟪thm2QMap n * x n, y n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) =
+      ⟪x n, thm2QMap n * y n⟫_C(Set.Icc (0 : ℝ) 1, ℂ)
+    simp only [WithCStarModule.inner_def, star_mul, thm2QMap_star n]
+    ring
+
+private noncomputable def thm2QInvOp :
+    AdjointableEnd C(Set.Icc (0 : ℝ) 1, ℂ)
+      (L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ)) :=
+  let QinvFun : L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ) →
+      L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ) := fun x ↦
+    ⟨fun n : ℕ ↦ thm2QInvMap n • x n, by
+      refine summable_of_nonneg_le (fun _ ↦ inner_self_nonneg) (fun n ↦ ?_) x.summable_inner
+      rw [CStarModule.inner_op_smul_left, CStarModule.inner_op_smul_right, thm2QInvMap_star n]
+      refine sub_nonneg.mp (thm2_nonneg_of_re _ (fun t ↦ ?_) (fun t ↦ ?_))
+      · have hre := (thm2_eval_nonneg ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).1
+        have him := (thm2_eval_nonneg ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).2
+        have hDre : ((⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) -
+            thm2QInvMap n * ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) * thm2QInvMap n) t).re =
+            (1 - (thm2QFun n t)⁻¹ ^ 2) * (⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re := by
+          change (⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t -
+            (((thm2QFun n t)⁻¹ : ℝ) : ℂ) * ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t *
+              (((thm2QFun n t)⁻¹ : ℝ) : ℂ)).re = _
+          simp [Complex.mul_re, him]
+          ring
+        rw [hDre]
+        have h0inv : 0 ≤ (thm2QFun n t)⁻¹ :=
+          inv_nonneg.mpr (by linarith [thm2QFun_one_le n t])
+        have h1inv : (thm2QFun n t)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (thm2QFun_one_le n t)
+        have h1 : 0 ≤ 1 - (thm2QFun n t)⁻¹ ^ 2 := by nlinarith
+        exact mul_nonneg h1 hre
+      · have him := (thm2_eval_nonneg ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).2
+        change (⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t -
+          (((thm2QFun n t)⁻¹ : ℝ) : ℂ) * ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t *
+            (((thm2QFun n t)⁻¹ : ℝ) : ℂ)).im = 0
+        simp [Complex.mul_im, him]⟩
+  AdjointableMap.ofIsAdjointPair QinvFun QinvFun fun x y ↦ by
+    rw [L2.inner_eq_tsum, L2.inner_eq_tsum]
+    refine tsum_congr fun n ↦ ?_
+    change ⟪thm2QInvMap n * x n, y n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) =
+      ⟪x n, thm2QInvMap n * y n⟫_C(Set.Icc (0 : ℝ) 1, ℂ)
+    simp only [WithCStarModule.inner_def, star_mul, thm2QInvMap_star n]
+    ring
+
+private lemma thm2QMap_mul_inv (n : ℕ) : thm2QMap n * thm2QInvMap n = 1 := by
+  ext t
+  change (thm2QFun n t : ℂ) * (((thm2QFun n t)⁻¹ : ℝ) : ℂ) = 1
+  rw [← Complex.ofReal_mul, mul_inv_cancel₀ (by linarith [thm2QFun_one_le n t]),
+    Complex.ofReal_one]
+
+private lemma thm2QOp_mul_inv : thm2QOp * thm2QInvOp = 1 := by
+  refine AdjointableMap.ext fun x ↦ L2.ext fun n ↦ ?_
+  simp only [AdjointableMap.mul_apply, AdjointableMap.one_apply]
+  change thm2QMap n * (thm2QInvMap n * x n) = x n
+  rw [← mul_assoc, thm2QMap_mul_inv n, one_mul]
+
+private lemma thm2QInvOp_mul_self : thm2QInvOp * thm2QOp = 1 := by
+  refine AdjointableMap.ext fun x ↦ L2.ext fun n ↦ ?_
+  simp only [AdjointableMap.mul_apply, AdjointableMap.one_apply]
+  change thm2QInvMap n * (thm2QMap n * x n) = x n
+  rw [← mul_assoc, mul_comm (thm2QInvMap n), thm2QMap_mul_inv n, one_mul]
+
+private lemma thm2_l2_inner_re_tsum
+    (x : L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ)) (t : Set.Icc (0 : ℝ) 1) :
+    Summable (fun n : ℕ ↦ (⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re) ∧
+      (⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re =
+        ∑' n : ℕ, (⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re := by
+  let ev : C(Set.Icc (0 : ℝ) 1, ℂ) →L[ℂ] ℂ :=
+    LinearMap.mkContinuous
+      { toFun := fun f ↦ f t
+        map_add' := fun _ _ ↦ rfl
+        map_smul' := fun _ _ ↦ rfl }
+      1 fun f ↦ by simpa using ContinuousMap.norm_coe_le_norm f t
+  let evalRe : C(Set.Icc (0 : ℝ) 1, ℂ) →L[ℝ] ℝ := Complex.reCLM.comp (ev.restrictScalars ℝ)
+  refine ⟨(evalRe.hasSum x.summable_inner.hasSum).summable, ?_⟩
+  rw [L2.inner_eq_tsum]
+  exact evalRe.map_tsum x.summable_inner
+
+private lemma thm2QOp_inner_coord_re
+    (x : L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ))
+    (n : ℕ) (t : Set.Icc (0 : ℝ) 1) :
+    (⟪(thm2QOp x) n, (thm2QOp x) n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re =
+      thm2QFun n t ^ 2 * (⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re := by
+  have him := (thm2_eval_nonneg ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).2
+  have hQn : ⟪(thm2QOp x) n, (thm2QOp x) n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) =
+      thm2QMap n * ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) * thm2QMap n := by
+    change ⟪thm2QMap n * x n, thm2QMap n * x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) = _
+    simp only [WithCStarModule.inner_def, star_mul, thm2QMap_star n]
+    ring
+  rw [hQn]
+  change ((thm2QFun n t : ℂ) * ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t * (thm2QFun n t : ℂ)).re = _
+  simp [Complex.mul_re, him]
+  ring
+
+private noncomputable def thm2NkFun (k : ℕ) (t : Set.Icc (0 : ℝ) 1) : ℝ :=
+  max 1 (min 2 (2 + ((k : ℝ) + 3) * ((t : ℝ) - 1 / 2)))
+
+private lemma thm2NkFun_continuous (k : ℕ) : Continuous (thm2NkFun k) :=
+  continuous_const.max (continuous_const.min (continuous_const.add
+    (continuous_const.mul (continuous_subtype_val.sub continuous_const))))
+
+private lemma thm2NkFun_one_le (k : ℕ) (t : Set.Icc (0 : ℝ) 1) : 1 ≤ thm2NkFun k t :=
+  le_max_left _ _
+
+private lemma thm2QFun_le_nkFun (k n : ℕ) (t : Set.Icc (0 : ℝ) 1) :
+    thm2QFun n t ≤ thm2NkFun k t := by
+  by_cases ht : (t : ℝ) ≤ 1 / 2
+  · have hq1 : thm2QFun n t = 1 := by
+      dsimp [thm2QFun]
+      have hle1 : 1 + ((n : ℝ) + 2) * ((t : ℝ) - 1 / 2) ≤ 1 := by
+        nlinarith [show (0 : ℝ) ≤ (n : ℝ) + 2 by positivity]
+      rw [min_eq_right (by linarith), max_eq_left hle1]
+    rw [hq1]
+    exact thm2NkFun_one_le k t
+  · have hnk2 : thm2NkFun k t = 2 := by
+      dsimp [thm2NkFun]
+      have hge2 : 2 ≤ 2 + ((k : ℝ) + 3) * ((t : ℝ) - 1 / 2) := by
+        nlinarith [show (0 : ℝ) ≤ (k : ℝ) + 3 by positivity]
+      rw [min_eq_left hge2, max_eq_right (by norm_num)]
+    rw [hnk2]
+    exact thm2QFun_le_two n t
+
+private noncomputable def thm2Nk (k : ℕ) : C(Set.Icc (0 : ℝ) 1, ℂ) :=
+  ⟨fun t ↦ (thm2NkFun k t : ℂ), Complex.continuous_ofReal.comp (thm2NkFun_continuous k)⟩
+
+private lemma thm2Nk_nonneg (k : ℕ) : (0 : C(Set.Icc (0 : ℝ) 1, ℂ)) ≤ thm2Nk k :=
+  thm2_nonneg_of_real (thm2NkFun k) (thm2NkFun_continuous k)
+    (fun t ↦ by linarith [thm2NkFun_one_le k t])
+
+private lemma thm2Nk_upper_le (k : ℕ)
+    (x : L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ)) :
+    ⟪thm2QOp x, thm2QOp x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) ≤
+      thm2Nk k * ⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) * star (thm2Nk k) := by
+  have hNk_sa : star (thm2Nk k) = thm2Nk k := by
+    ext t
+    change star (thm2NkFun k t : ℂ) = (thm2NkFun k t : ℂ)
+    simp
+  rw [hNk_sa]
+  refine sub_nonneg.mp (thm2_nonneg_of_re _ (fun t ↦ ?_) (fun t ↦ ?_))
+  · have him_xx := (thm2_eval_nonneg ⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).2
+    obtain ⟨hsum1, htsum1⟩ := thm2_l2_inner_re_tsum x t
+    obtain ⟨hsum2, htsum2⟩ := thm2_l2_inner_re_tsum (thm2QOp x) t
+    have hterm_le : ∀ n : ℕ,
+        (⟪(thm2QOp x) n, (thm2QOp x) n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re ≤
+          thm2NkFun k t ^ 2 * (⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re := by
+      intro n
+      have hre_n := (thm2_eval_nonneg ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).1
+      rw [thm2QOp_inner_coord_re]
+      have hsq : thm2QFun n t ^ 2 ≤ thm2NkFun k t ^ 2 := by
+        have h0q : 0 ≤ thm2QFun n t := by linarith [thm2QFun_one_le n t]
+        nlinarith [thm2QFun_le_nkFun k n t]
+      nlinarith
+    have hle_tsum := hsum2.tsum_le_tsum hterm_le (hsum1.mul_left (thm2NkFun k t ^ 2))
+    rw [tsum_mul_left, ← htsum1, ← htsum2] at hle_tsum
+    have hDre : ((thm2Nk k * ⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) * thm2Nk k -
+        ⟪thm2QOp x, thm2QOp x⟫_C(Set.Icc (0 : ℝ) 1, ℂ)) t).re =
+        thm2NkFun k t ^ 2 * (⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re -
+          (⟪thm2QOp x, thm2QOp x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re := by
+      change ((thm2NkFun k t : ℂ) * ⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t *
+        (thm2NkFun k t : ℂ) - ⟪thm2QOp x, thm2QOp x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re = _
+      simp [Complex.mul_re, him_xx]
+      ring
+    linarith
+  · have him_xx := (thm2_eval_nonneg ⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).2
+    have him_Qx := (thm2_eval_nonneg ⟪thm2QOp x, thm2QOp x⟫_C(Set.Icc (0 : ℝ) 1, ℂ)
+      inner_self_nonneg t).2
+    change ((thm2NkFun k t : ℂ) * ⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t * (thm2NkFun k t : ℂ) -
+      ⟪thm2QOp x, thm2QOp x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).im = 0
+    simp [Complex.mul_im, him_xx, him_Qx]
+
+private lemma thm2QOp_lower_le
+    (x : L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ)) :
+    ⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) ≤ ⟪thm2QOp x, thm2QOp x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) := by
+  refine sub_nonneg.mp (thm2_nonneg_of_re _ (fun t ↦ ?_) (fun t ↦ ?_))
+  · obtain ⟨hsum1, htsum1⟩ := thm2_l2_inner_re_tsum x t
+    obtain ⟨hsum2, htsum2⟩ := thm2_l2_inner_re_tsum (thm2QOp x) t
+    have hterm_le : ∀ n : ℕ, (⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re ≤
+        (⟪(thm2QOp x) n, (thm2QOp x) n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re := by
+      intro n
+      have hre_n := (thm2_eval_nonneg ⟪x n, x n⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).1
+      rw [thm2QOp_inner_coord_re]
+      have hsq : 1 ≤ thm2QFun n t ^ 2 := by nlinarith [thm2QFun_one_le n t]
+      nlinarith
+    have hle_tsum := hsum1.tsum_le_tsum hterm_le hsum2
+    change (⟪thm2QOp x, thm2QOp x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t -
+      ⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).re ≥ 0
+    simp only [Complex.sub_re]
+    linarith
+  · have him_xx := (thm2_eval_nonneg ⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) inner_self_nonneg t).2
+    have him_Qx := (thm2_eval_nonneg ⟪thm2QOp x, thm2QOp x⟫_C(Set.Icc (0 : ℝ) 1, ℂ)
+      inner_self_nonneg t).2
+    change (⟪thm2QOp x, thm2QOp x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t -
+      ⟪x, x⟫_C(Set.Icc (0 : ℝ) 1, ℂ) t).im = 0
+    simp [him_xx, him_Qx]
+
+private lemma thm2Nk_frame (k : ℕ) :
+    IsControlledStarKOperatorFrameWith
+      (1 : AdjointableEnd C(Set.Icc (0 : ℝ) 1, ℂ)
+        (L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ)))
+      1 1 (fun _ : Unit ↦ (1 : AdjointableEnd C(Set.Icc (0 : ℝ) 1, ℂ)
+        (L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ))) * thm2QOp)
+      (1 : C(Set.Icc (0 : ℝ) 1, ℂ)) (thm2Nk k) := by
+  have h1pos : IsPosInvertible (1 : AdjointableEnd C(Set.Icc (0 : ℝ) 1, ℂ)
+      (L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ))) := isPosInvertible_one
+  have hNk_ne : thm2Nk k ≠ 0 := by
+    intro h0
+    have ht0 := congrArg (fun u : C(Set.Icc (0 : ℝ) 1, ℂ) ↦ (u ⟨1 / 2, by norm_num⟩).re) h0
+    change (thm2NkFun k ⟨1 / 2, by norm_num⟩ : ℂ).re = (0 : ℂ).re at ht0
+    simp only [Complex.ofReal_re, Complex.zero_re] at ht0
+    linarith [thm2NkFun_one_le k ⟨1 / 2, by norm_num⟩]
+  refine ⟨⟨h1pos, h1pos, hNk_ne, fun _ ↦ (hasSum_fintype _).summable, fun x ↦ ?_⟩,
+    one_ne_zero, fun x ↦ ?_⟩
+  · rw [(hasSum_fintype _).tsum_eq, Fintype.sum_unique]
+    simp only [AdjointableMap.mul_apply, AdjointableMap.one_apply]
+    exact thm2Nk_upper_le k x
+  · rw [(hasSum_fintype _).tsum_eq, Fintype.sum_unique]
+    rw [show (1 : AdjointableEnd C(Set.Icc (0 : ℝ) 1, ℂ)
+      (L2 ℕ C(Set.Icc (0 : ℝ) 1, ℂ) C(Set.Icc (0 : ℝ) 1, ℂ))).adjoint x = x by simp]
+    simp only [AdjointableMap.mul_apply, AdjointableMap.one_apply, one_mul, star_one, mul_one]
+    exact thm2QOp_lower_le x
+
+/-- **Counterexample to Section 2, Theorem 2.7 (`main.tex` lines 366–399)**: over the
+`C*`-algebra `A = C(Set.Icc (0 : ℝ) 1, ℂ)` and `H = L2 ℕ A A`, the family `T _ = 1` with
+`C = C' = K = 1` has best positive frame bounds `(1, 1)`, and the diagonal multiplication
+operator `(Q x)_n = q_n • x_n` (`1 ≤ q_n ≤ 2`, converging pointwise to `1` on `[0, 1/2]` and `2`
+on `(1/2, 1]`) satisfies every hypothesis of Theorem 2.7, yet `{T i * Q}` admits no best
+positive frame bounds `(M_bd, N_bd)` in `A`. -/
+theorem counterexample_thm2_best_bounds_not_guaranteed :
+    (
+    let A := C(Set.Icc (0 : ℝ) 1, ℂ)
+    let H := L2 ℕ A A
+    let C : AdjointableEnd A H := 1
+    let C' : AdjointableEnd A H := 1
+    let K : AdjointableEnd A H := 1
+    let T : Unit → AdjointableEnd A H := fun _ ↦ 1
+    ∃ Q : AdjointableEnd A H, ∃ (hQ : IsUnit Q),
+      IsBestPosFrameBounds C C' K T (1 : A) (1 : A) ∧
+      Q * C = C * Q ∧ Q * C' = C' * Q ∧
+      (↑hQ.unit⁻¹ : AdjointableEnd A H) * K.symm =
+        K.symm * (↑hQ.unit⁻¹ : AdjointableEnd A H) ∧
+      ¬ ∃ M_bd N_bd : A,
+        IsBestPosFrameBounds C C' K (fun i : Unit ↦ T i * Q) M_bd N_bd
+    ) := by
+  intro A H C C' K T
+  have hQ : IsUnit thm2QOp := ⟨⟨thm2QOp, thm2QInvOp, thm2QOp_mul_inv, thm2QInvOp_mul_self⟩, rfl⟩
+  have h1pos : IsPosInvertible (1 : AdjointableEnd A H) := isPosInvertible_one
+  have hbest_T : IsBestPosFrameBounds C C' K T (1 : A) (1 : A) := by
+    have hwith : IsControlledStarKOperatorFrameWith C C' K T (1 : A) (1 : A) := by
+      refine ⟨⟨h1pos, h1pos, one_ne_zero, fun _ ↦ (hasSum_fintype _).summable, fun x ↦ ?_⟩,
+        one_ne_zero, fun x ↦ ?_⟩
+      · simp [T, C, C']
+      · simp [T, C, C', K]
+    refine ⟨zero_le_one, zero_le_one, hwith, fun A' B' hA' hB' hAB' ↦ ?_⟩
+    let x₀ : H := L2.single 0 (1 : A)
+    have hx₀ : ⟪x₀, x₀⟫_A = 1 := by
+      dsimp [x₀]
+      rw [L2.inner_single_left, L2.single_apply_self, WithCStarModule.inner_def, star_one, mul_one]
+    have hlow := hAB'.lower_le x₀
+    have hup := hAB'.upper_le x₀
+    rw [(hasSum_fintype _).tsum_eq, Fintype.sum_unique] at hlow hup
+    rw [show K.adjoint x₀ = x₀ by simp [K]] at hlow
+    dsimp only [T, C, C'] at hlow hup
+    simp only [AdjointableMap.one_apply, hx₀, mul_one] at hlow hup
+    have hA'_sa : star A' = A' := (IsSelfAdjoint.of_nonneg hA').star_eq
+    have hB'_sa : star B' = B' := (IsSelfAdjoint.of_nonneg hB').star_eq
+    rw [hA'_sa] at hlow
+    rw [hB'_sa] at hup
+    refine ⟨sub_nonneg.mp (thm2_nonneg_of_re ((1 : A) - A') (fun t ↦ ?_) (fun t ↦ ?_)),
+      sub_nonneg.mp (thm2_nonneg_of_re (B' - (1 : A)) (fun t ↦ ?_) (fun t ↦ ?_))⟩
+    · have hle := (thm2_eval_le (A' * A') 1 hlow t).1
+      have hre := (thm2_eval_nonneg A' hA' t).1
+      have him := (thm2_eval_nonneg A' hA' t).2
+      change (A' t * A' t).re ≤ (1 : ℂ).re at hle
+      simp only [Complex.mul_re, him, mul_zero, sub_zero, Complex.one_re] at hle
+      change 0 ≤ (1 - A' t).re
+      simp only [Complex.sub_re, Complex.one_re]
+      nlinarith [sq_nonneg ((A' t).re - 1)]
+    · change (1 - A' t).im = 0
+      simp [(thm2_eval_nonneg A' hA' t).2]
+    · have hle := (thm2_eval_le 1 (B' * B') hup t).1
+      have hre := (thm2_eval_nonneg B' hB' t).1
+      have him := (thm2_eval_nonneg B' hB' t).2
+      change (1 : ℂ).re ≤ (B' t * B' t).re at hle
+      simp only [Complex.mul_re, him, mul_zero, sub_zero, Complex.one_re] at hle
+      change 0 ≤ (B' t - 1).re
+      simp only [Complex.sub_re, Complex.one_re]
+      nlinarith [sq_nonneg ((B' t).re - 1)]
+    · change (B' t - 1).im = 0
+      simp [(thm2_eval_nonneg B' hB' t).2]
+  have hK_symm : K.symm = K := h1pos.symm_eq
+  refine ⟨thm2QOp, hQ, hbest_T,
+    AdjointableMap.ext fun x ↦ by dsimp only [C]; rfl,
+    AdjointableMap.ext fun x ↦ by dsimp only [C']; rfl,
+    AdjointableMap.ext fun x ↦ by
+      rw [hK_symm]
+      dsimp only [K]
+      simp only [AdjointableMap.mul_apply, AdjointableMap.one_apply],
+    fun ⟨M_bd, N_bd, hTQ_best⟩ ↦ ?_⟩
+  have hN_nn := hTQ_best.2.1
+  have hTQ_with := hTQ_best.2.2.1
+  have hN_sa : star N_bd = N_bd := (IsSelfAdjoint.of_nonneg hN_nn).star_eq
+  have hq_le_N : ∀ (n : ℕ) (t : Set.Icc (0 : ℝ) 1), thm2QFun n t ≤ (N_bd t).re := by
+    intro n t
+    let xn : H := L2.single n (1 : A)
+    have hup := hTQ_with.upper_le xn
+    rw [(hasSum_fintype _).tsum_eq, Fintype.sum_unique] at hup
+    dsimp only [T, C, C'] at hup
+    simp only [AdjointableMap.mul_apply, AdjointableMap.one_apply] at hup
+    have hQx : thm2QOp xn = L2.single n (thm2QMap n) := by
+      refine L2.ext fun m ↦ ?_
+      change thm2QMap m * (L2.single n (1 : A) m) = L2.single n (thm2QMap n) m
+      by_cases hmn : m = n
+      · subst hmn; simp
+      · simp [hmn]
+    have hL : ⟪thm2QOp xn, thm2QOp xn⟫_A = thm2QMap n * thm2QMap n := by
+      rw [hQx, L2.inner_single_left, L2.single_apply_self, WithCStarModule.inner_def,
+        thm2QMap_star n]
+    have hR : ⟪xn, xn⟫_A = 1 := by
+      dsimp [xn]
+      rw [L2.inner_single_left, L2.single_apply_self, WithCStarModule.inner_def, star_one, mul_one]
+    rw [hL, hR, mul_one, hN_sa] at hup
+    have hle := (thm2_eval_le (thm2QMap n * thm2QMap n) (N_bd * N_bd) hup t).1
+    have hre := (thm2_eval_nonneg N_bd hN_nn t).1
+    have him := (thm2_eval_nonneg N_bd hN_nn t).2
+    change ((thm2QFun n t : ℂ) * (thm2QFun n t : ℂ)).re ≤ (N_bd t * N_bd t).re at hle
+    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, him] at hle
+    have h0 : 0 ≤ thm2QFun n t := by linarith [thm2QFun_one_le n t]
+    nlinarith [sq_nonneg ((N_bd t).re - thm2QFun n t)]
+  have hmem_plus : ∀ k : ℕ, 1 / 2 + 1 / ((k : ℝ) + 3) ∈ Set.Icc (0 : ℝ) 1 := fun k ↦ by
+    have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    have h13 : (1 : ℝ) / ((k : ℝ) + 3) ≤ 1 / 3 :=
+      one_div_le_one_div_of_le (by norm_num) (by linarith)
+    have hpos : (0 : ℝ) < 1 / ((k : ℝ) + 3) := by positivity
+    exact ⟨by linarith, by linarith⟩
+  have hmem_minus : ∀ k : ℕ, 1 / 2 - 1 / ((k : ℝ) + 3) ∈ Set.Icc (0 : ℝ) 1 := fun k ↦ by
+    have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    have h13 : (1 : ℝ) / ((k : ℝ) + 3) ≤ 1 / 3 :=
+      one_div_le_one_div_of_le (by norm_num) (by linarith)
+    have hpos : (0 : ℝ) < 1 / ((k : ℝ) + 3) := by positivity
+    exact ⟨by linarith, by linarith⟩
+  let t_half : Set.Icc (0 : ℝ) 1 := ⟨1 / 2, by norm_num⟩
+  have hN_half_ge2 : 2 ≤ (N_bd t_half).re := by
+    have ht_gt : ∀ k : ℕ, 2 ≤ (N_bd ⟨1 / 2 + 1 / ((k : ℝ) + 3), hmem_plus k⟩).re := by
+      intro k
+      have hle := hq_le_N (k + 1) ⟨1 / 2 + 1 / ((k : ℝ) + 3), hmem_plus k⟩
+      have hq2 : thm2QFun (k + 1) ⟨1 / 2 + 1 / ((k : ℝ) + 3), hmem_plus k⟩ = 2 := by
+        dsimp [thm2QFun]
+        have hk0 : (k : ℝ) + 3 ≠ 0 := by positivity
+        have hmul : (((k + 1 : ℕ) : ℝ) + 2) * (1 / 2 + 1 / ((k : ℝ) + 3) - 1 / 2) = 1 := by
+          push_cast; field_simp; ring
+        rw [hmul]
+        norm_num
+      linarith
+    have htend : Tendsto (fun k : ℕ ↦ (⟨1 / 2 + 1 / ((k : ℝ) + 3), hmem_plus k⟩ :
+        Set.Icc (0 : ℝ) 1)) atTop (𝓝 t_half) := by
+      rw [tendsto_subtype_rng]
+      have h0 : Tendsto (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 3)) atTop (𝓝 0) :=
+        tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+      simpa [t_half] using tendsto_const_nhds.add h0
+    have hcont : Continuous (fun t : Set.Icc (0 : ℝ) 1 ↦ (N_bd t).re) :=
+      Complex.continuous_re.comp N_bd.continuous
+    exact ge_of_tendsto (hcont.continuousAt.tendsto.comp htend) (Eventually.of_forall ht_gt)
+  have hN_half_le1 : (N_bd t_half).re ≤ 1 := by
+    have hk_le : ∀ k : ℕ, (N_bd ⟨1 / 2 - 1 / ((k : ℝ) + 3), hmem_minus k⟩).re ≤ 1 := by
+      intro k
+      have hN_le_Nk := (hTQ_best.2.2.2 (1 : A) (thm2Nk k) zero_le_one
+        (thm2Nk_nonneg k) (thm2Nk_frame k)).2
+      have hpt := (thm2_eval_le N_bd (thm2Nk k) hN_le_Nk
+        ⟨1 / 2 - 1 / ((k : ℝ) + 3), hmem_minus k⟩).1
+      have hNk1 : (thm2Nk k ⟨1 / 2 - 1 / ((k : ℝ) + 3), hmem_minus k⟩).re = 1 := by
+        change max 1 (min 2 (2 + ((k : ℝ) + 3) * (1 / 2 - 1 / ((k : ℝ) + 3) - 1 / 2))) = 1
+        have hk0 : (k : ℝ) + 3 ≠ 0 := by positivity
+        have hmul : 2 + ((k : ℝ) + 3) * (1 / 2 - 1 / ((k : ℝ) + 3) - 1 / 2) = 1 := by
+          field_simp; ring
+        rw [hmul]
+        norm_num
+      linarith
+    have htend : Tendsto (fun k : ℕ ↦ (⟨1 / 2 - 1 / ((k : ℝ) + 3), hmem_minus k⟩ :
+        Set.Icc (0 : ℝ) 1)) atTop (𝓝 t_half) := by
+      rw [tendsto_subtype_rng]
+      have h0 : Tendsto (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 3)) atTop (𝓝 0) :=
+        tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+      simpa [t_half] using tendsto_const_nhds.sub h0
+    have hcont : Continuous (fun t : Set.Icc (0 : ℝ) 1 ↦ (N_bd t).re) :=
+      Complex.continuous_re.comp N_bd.continuous
+    exact le_of_tendsto (hcont.continuousAt.tendsto.comp htend) (Eventually.of_forall hk_le)
+  linarith
 
 /-- **Counterexample to Section 2, Proposition 3 (`main.tex` line 297)**: over `A = ℂ` and
 `H = EuclideanSpace ℂ (Fin 2)`, non-commuting positive invertible operators
@@ -470,6 +1128,7 @@ theorem counterexample_thm3_zero_homomorphism :
 `T` is not a `(C, C')`-controlled `*-K`-operator frame because `⟪C x, C' x⟫_ℂ` is non-real at
 `x = (I, 1)`. -/
 theorem counterexample_prop3_noncommuting_controls :
+    (
     let H := EuclideanSpace ℂ (Fin 2)
     let Cfun : H → H := fun x ↦ !₂[(2 : ℂ) * x 0 + x 1, x 0 + x 1]
     let C'fun : H → H := fun x ↦ !₂[x 0, (4 : ℂ) * x 1]
@@ -489,7 +1148,8 @@ theorem counterexample_prop3_noncommuting_controls :
     (∀ i : Unit, C * T i = T i * C) ∧ (∀ i : Unit, C' * T i = T i * C') ∧
     C * K = K * C ∧ C' * K = K * C' ∧
     IsStarKOperatorFrame K T ∧
-    ¬ IsControlledStarKOperatorFrame C C' K T := by
+    ¬ IsControlledStarKOperatorFrame C C' K T
+    ) := by
   intro H Cfun C'fun C C' T K
   let CinvFun : H → H := fun x ↦ !₂[x 0 - x 1, -x 0 + (2 : ℂ) * x 1]
   let Cinv : AdjointableEnd ℂ H := AdjointableMap.ofIsAdjointPair CinvFun CinvFun fun x y ↦ by
@@ -593,6 +1253,7 @@ section Section3Counterexample
 `U (z₁, z₂) = (z₁, 0)` satisfies every hypothesis of Theorem 4 with nonzero lower bounds
 `A₁ = A₂ = (1, 0) ≠ 0`, yet `U` is not invertible. -/
 theorem counterexample_thm4_zero_divisors :
+    (
     let A := ℂ × ℂ
     let H := A
     let p : A := (1, 0)
@@ -612,7 +1273,8 @@ theorem counterexample_thm4_zero_divisors :
       (fun i : Unit ↦ T i * U) p (1 : A) ∧
     IsControlledStarKOperatorFrameWith (1 : AdjointableEnd A H) 1 1
       (fun i : Unit ↦ T i * U.symm) p (1 : A) ∧
-    ¬ IsUnit U := by
+    ¬ IsUnit U
+    ) := by
   intro A H p U T
   have hU_apply : ∀ x : H, U x = p * x := fun _ ↦ rfl
   have hp_ne : p ≠ 0 := by

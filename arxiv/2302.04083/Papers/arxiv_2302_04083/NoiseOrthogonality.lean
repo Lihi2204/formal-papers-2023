@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 
 Causal past-sample factorization of `DFedSAM-MGS` local iterates together with conditional
 variance and `L²` martingale orthogonality bounds for mini-batch stochastic gradient noise in
-`arXiv:2302.04083v1` (*Improving the Model Consistency of Decentralized Federated Learning*).
+`arXiv:2302.04083v2` (*Improving the Model Consistency of Decentralized Federated Learning*).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ variance and `L²` martingale orthogonality bounds for mini-batch stochastic gra
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2302.04083v1`):
+From `main.tex` (`arXiv:2302.04083v2`):
 
 * Unbiased mini-batch gradient expectation and variance steps in Lemma `\label{y_x_delta}`
   (`main.tex:826-833`) and Theorem `\label{th:conve_DFedSAM}` (`main.tex:1036-1052`,

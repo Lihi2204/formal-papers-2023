@@ -1,8 +1,10 @@
-# Solution of the Basel Problem Using the Feynman Integral Trick (`arXiv:2312.04608v1`)
+# Solution of the Basel Problem Using the Feynman Integral Trick (`arXiv:2312.04608v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-**Paper:** F. L. Freitas, *Solution of the Basel problem using the Feynman integral trick*, `arXiv:2312.04608v1` (`basel.tex`).
+**Paper:** F. L. Freitas, *Solution of the Basel problem using the Feynman integral trick*, `arXiv:2312.04608v2` (`basel.tex`).
 
 The main theorem ($\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}$), Apostol's identity recalled in Section 1, and every step of the Feynman-integral derivation for $\alpha \in [-2, 2]$ in Section 2 hold unconditionally as intended. Two auxiliary trigonometric identities displayed in Section 2 omit routine branch/sign hypotheses when stated in general form; both hypotheses hold unconditionally on the paper's parameter range $\alpha \in (-2, 2)$ with $u = \arccos(\alpha / 2) \in (0, \pi)$, and counterexamples alongside sharp amended theorems are formalized in [`ParametricIntegral.lean`](Papers/arxiv_2312_04608/ParametricIntegral.lean).
 
@@ -10,7 +12,7 @@ The main theorem ($\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}$), Apostol'
 
 ### 1. Principal-Branch Condition in the $\arctan$ Difference Identity (Line 80)
 
-- **Source location (`arXiv:2312.04608v1`):** `basel.tex`, Section 2, Equation (9) (line 80).
+- **Source location (`arXiv:2312.04608v2`):** `basel.tex`, Section 2, Equation (9) (line 80).
 - **Printed statement:**
   $$\arctan(x) - \arctan(y) = \arctan\left(\frac{x - y}{1 + xy}\right).$$
 - **Discrepancy:** With the standard principal branch $\arctan : \mathbb{R} \to (-\pi / 2, \pi / 2)$, this equality holds when $xy > -1$ (so that $\arctan(x) - \arctan(y) \in (-\pi / 2, \pi / 2)$). When $xy < -1$ (even with $1 + xy \ne 0$), the left-hand side lies outside $(-\pi / 2, \pi / 2)$ and differs from the right-hand side by $\pm \pi$.
@@ -23,7 +25,7 @@ The main theorem ($\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}$), Apostol'
 
 ### 2. Sign Condition in the Half-Angle Identity (Line 92)
 
-- **Source location (`arXiv:2312.04608v1`):** `basel.tex`, Section 2, Equation (11) (lines 89–93).
+- **Source location (`arXiv:2312.04608v2`):** `basel.tex`, Section 2, Equation (11) (lines 89–93).
 - **Printed statement:** After substituting $\alpha = 2 \cos u$,
   $$\sqrt{\frac{1 - \cos u}{1 + \cos u}} = \sqrt{\frac{2 \sin^2(u / 2)}{2 \cos^2(u / 2)}} = \tan\left(\frac{u}{2}\right).$$
 - **Discrepancy:** Since $\sqrt{t^2} = |t|$, the ratio equals $|\tan(u / 2)|$ whenever $\cos(u / 2) \ne 0$, matching $\tan(u / 2)$ only when $\tan(u / 2) \ge 0$ (for instance on the principal interval $u \in [0, \pi)$). Outside intervals where $\tan(u / 2) \ge 0$, the sign is negated—even for choices of $u$ solving $\alpha = 2 \cos u$ with $\alpha \in (-2, 2)$.
@@ -39,14 +41,14 @@ The main theorem ($\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}$), Apostol'
 - **Title**: Solution of the Basel problem using the Feynman integral trick
 - **Author**: F. L. Freitas
 - **Copyright**: Copyright © 2023 F. L. Freitas (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2312.04608 (`arXiv:2312.04608v1`, staged source `basel.tex`, `arXiv math.CA`, 2023-12-07)
+- **Source**: https://arxiv.org/abs/2312.04608 (`arXiv:2312.04608v2`, staged source `basel.tex`, `arXiv math.CA`, 2023-12-07)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original source work is provided under CC BY 4.0 without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of https://creativecommons.org/licenses/by/4.0/legalcode.
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv-2312.04608.lean` and `Papers/arxiv-2312.04608/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from the source preprint, translating its mathematical statements, derivations, and theorems into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original author or copyright holder is implied.
 
 ## Mathematical Scope
 
-This formalization covers all formalizable identities, calculations, and theorems in Sections 1 and 2 of F. L. Freitas, *"Solution of the Basel problem using the Feynman integral trick"* (`arXiv:2312.04608v1`, `basel.tex` lines 18–160; Section 3 is the qualitative concluding commentary). Every theorem is proved in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, no auxiliary axioms, no open-conjecture hypotheses, and no reliance on pre-evaluated zeta or polylogarithm constants—following the paper's proof via parametric integration, differentiation under the integral sign, substitution, completing the square, elementary trigonometric reductions, the symmetry $I(2) = 4 I(0)$, and power-series term-by-term integration.
+This formalization covers all formalizable identities, calculations, and theorems in Sections 1 and 2 of F. L. Freitas, *"Solution of the Basel problem using the Feynman integral trick"* (`arXiv:2312.04608v2`, `basel.tex` lines 18–160; Section 3 is the qualitative concluding commentary). Every theorem is proved in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, no auxiliary axioms, no open-conjecture hypotheses, and no reliance on pre-evaluated zeta or polylogarithm constants—following the paper's proof via parametric integration, differentiation under the integral sign, substitution, completing the square, elementary trigonometric reductions, the symmetry $I(2) = 4 I(0)$, and power-series term-by-term integration.
 
 Routine domain hypotheses implicit in standard calculus notation are made explicit in Lean:
 - $\alpha \in (-2, 2)$ and $\alpha \in [-2, 2]$ for convergence, differentiability under the integral sign, and closed-form evaluation of $I(\alpha)$, as well as $\alpha > -2$ for integrability of the substituted rational integrand $\int_0^1 (1 + \alpha u + u^2)^{-1}\,\mathrm{d}u$.
@@ -55,7 +57,7 @@ Routine domain hypotheses implicit in standard calculus notation are made explic
 
 ## Section-to-Module Mapping
 
-| Source Location (`basel.tex`, `arXiv:2312.04608v1`) | Module | Principal Lean Declarations |
+| Source Location (`basel.tex`, `arXiv:2312.04608v2`) | Module | Principal Lean Declarations |
 |:--- |:--- |:--- |
 | §1 Eq. (1) (line 23) & §2 Eq. (22) (line 158): $\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}$ | [`BaselTheorem.lean`](Papers/arxiv_2312_04608/BaselTheorem.lean) | `Papers.arxiv_2312_04608.hasSum_one_div_nat_succ_sq_basel`, `Papers.arxiv_2312_04608.tsum_one_div_nat_succ_sq_basel`, `Papers.arxiv_2312_04608.hasSum_subtype_one_le_one_div_sq_basel`, `Papers.arxiv_2312_04608.tsum_subtype_one_le_one_div_sq_basel`, `Papers.arxiv_2312_04608.hasSum_one_div_nat_sq_basel`, `Papers.arxiv_2312_04608.tsum_one_div_nat_sq_basel`, `Papers.arxiv_2312_04608.tendsto_sum_Icc_one_div_nat_sq_basel` |
 | §1 Eq. (2) (line 31): Apostol's identity $\sum_{n=1}^\infty \frac{1}{n^2} = \int_0^1 \int_0^1 \frac{\mathrm{d}x\,\mathrm{d}y}{1 - xy} = \frac{\pi^2}{6}$ | [`SeriesAndApostol.lean`](Papers/arxiv_2312_04608/SeriesAndApostol.lean), [`BaselTheorem.lean`](Papers/arxiv_2312_04608/BaselTheorem.lean) | `Papers.arxiv_2312_04608.integral_unit_square_one_div_one_sub_mul_eq_tsum`, `Papers.arxiv_2312_04608.integral_unit_square_dx_dy_one_div_one_sub_mul_eq_tsum`, `Papers.arxiv_2312_04608.setIntegral_unitSquare_one_div_one_sub_mul_eq_tsum`, `Papers.arxiv_2312_04608.integral_unit_square_one_div_one_sub_mul_basel`, `Papers.arxiv_2312_04608.integral_unit_square_dx_dy_one_div_one_sub_mul_basel`, `Papers.arxiv_2312_04608.setIntegral_unitSquare_one_div_one_sub_mul_basel` |

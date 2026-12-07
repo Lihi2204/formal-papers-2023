@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabian Schaipp, Robert M. Gower, Michael
-   Ulbrich, "A Stochastic Proximal Polyak Step Size", arXiv:2301.04935 (v1),
-   https://arxiv.org/abs/2301.04935v1. Original paper copyright (c) 2023 the author(s), licensed
+   Ulbrich, "A Stochastic Proximal Polyak Step Size", arXiv:2301.04935 (v2),
+   https://arxiv.org/abs/2301.04935v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -57,7 +57,7 @@ Properties of the truncated affine model `fModel`, composite model `psiModel`, a
 ## Source correspondence
 
 Fabian Schaipp, Robert M. Gower, and Michael Ulbrich, *"A Stochastic Proximal Polyak Step Size"*,
-`arXiv:2301.04935v1`: Section 2 (integral preservation of weak convexity), Section 4.3
+`arXiv:2301.04935v2`: Section 2 (integral preservation of weak convexity), Section 4.3
 (`lem:sps-model-properties`, `prop:one-sided-model-reg`, `eqn:glob-bounded-grads`,
 `eq:davis-b4-translated`, `lem:smooth-basic-ineq`, `eqn:general-basic-ineq-reg`,
 `eqn:general-model-value-reg`), Appendix A.2 (`eqn:basic-ineq-reg`), and Appendix B

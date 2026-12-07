@@ -22,9 +22,9 @@ sources:
     url: "https://arxiv.org/abs/2310.17285"
     source_category: "arxiv"
     arxiv: "2310.17285"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2023-10-26"
-    updated_date: "2023-10-26"
+    updated_date: "2024-10-07"
 
 classification:
   arxiv:

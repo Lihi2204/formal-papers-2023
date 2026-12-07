@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xintai Chen, Biqian Feng, Yongpeng Wu,
    Derrick Wing Kwan Ng, Robert Schober, "Joint Beamforming and Antenna Movement Design for
-   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v1),
-   https://arxiv.org/abs/2308.06720v1. Original paper copyright (c) 2023 the author(s), licensed
+   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v2),
+   https://arxiv.org/abs/2308.06720v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ Proves `cssca_op_ae_error_and_summable_step_sq`, `cssca_convexConstrained_op_ae_
 (negative-definite self-adjoint curvature `A : E →L[ℝ] E`), and
 `cssca_convexConstrained_ae_stationarity` (scalar `ε < 0`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), matching `γ^t / τ^t → 0` in Section III-A (line 220) and
-Section IV-C (line 349) of `arXiv:2308.06720v1`.
+Section IV-C (line 349) of `arXiv:2308.06720v2`.
 -/
 
 public section
@@ -740,7 +740,7 @@ theorem cssca_op_ae_error_and_summable_step_sq
   exact ⟨he_post_0, hsum_γd2⟩
 
 /-- Almost-sure CSSCA convergence for convex-constrained smooth maximization with negative-definite
-self-adjoint curvature operator `A : E →L[ℝ] E` (Section IV-C, line 349 of `arXiv:2308.06720v1`)
+self-adjoint curvature operator `A : E →L[ℝ] E` (Section IV-C, line 349 of `arXiv:2308.06720v2`)
 under the two-timescale condition `γ r / τ r → 0` (Section III-A, line 220). -/
 theorem cssca_convexConstrained_op_ae_stationarity
     {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -792,7 +792,7 @@ theorem cssca_convexConstrained_op_ae_stationarity
     (hvi · ω) (fun _ ↦ rfl) he_post_0 hd_0 hcl⟩
 
 /-- Almost-sure CSSCA convergence for convex-constrained smooth maximization (Section IV-C,
-line 349 of `arXiv:2308.06720v1`) under `γ r / τ r → 0` (Section III-A, line 220):
+line 349 of `arXiv:2308.06720v2`) under `γ r / τ r → 0` (Section III-A, line 220):
 `‖xHat r ω - x r ω‖ → 0` a.s. and every cluster point of `(x r ω)` is variational-inequality
 stationary on `C`. -/
 theorem cssca_convexConstrained_ae_stationarity

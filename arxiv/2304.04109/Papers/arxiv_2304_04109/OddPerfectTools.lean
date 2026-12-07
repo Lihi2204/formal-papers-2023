@@ -53,10 +53,10 @@ standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.04109v1`):
-  - Lemma 2.3 (`\label{L2.3}`, lines 303–306): `lemma_2_3`
-  - Lemma 2.4 (`\label{L2.4}`, lines 307–310): `lemma_2_4`
-  - Lemma 2.5 (`\label{L2.5}`, lines 311–314): `lemma_2_5`
-  - Lemma 2.6 (`\label{L2.6}`, lines 319–328): `lemma_2_6_a`, `lemma_2_6_b`, `lemma_2_6_b_eq`,
+  - Lemma 2.3 (`main.tex:303–306`): `lemma_2_3`
+  - Lemma 2.4 (`main.tex:307–310`): `lemma_2_4`
+  - Lemma 2.5 (`main.tex:311–314`): `lemma_2_5`
+  - Lemma 2.6 (`main.tex:319–328`): `lemma_2_6_a`, `lemma_2_6_b`, `lemma_2_6_b_eq`,
     `lemma_2_6_b_of_one_le`, `lemma_2_6_b_literal_counterexample`
 
 ## Formalization Notes
@@ -586,7 +586,7 @@ private lemma lemma_2_3_case_three {n p α : ℕ} {s : Finset ℕ} {e : ℕ → 
     rw [Nat.deficient_iff_sigma_one_lt_two_mul] at hdef
     exact Nat.not_lt_of_gt hD_sig hdef
 
-/-- Lemma 2.3 (`\label{L2.3}`, McDaniel 1970): there is no odd perfect number of the form
+/-- Lemma 2.3 (`main.tex:303–306`, McDaniel 1970): there is no odd perfect number of the form
 $n = p^{\alpha} q_1^{2e_1} \cdots q_t^{2e_t}$ with
 $e_1 \equiv \cdots \equiv e_t \equiv 1 \pmod 3$. -/
 theorem lemma_2_3 {n p α : ℕ} {s : Finset ℕ} {e : ℕ → ℕ}
@@ -799,7 +799,7 @@ theorem lemma_2_3 {n p α : ℕ} {s : Finset ℕ} {e : ℕ → ℕ}
     have hmul := mul_lt_mul_of_pos_right hpe_lt hs_pos
     linarith
 
-/-- Lemma 2.4 (`\label{L2.4}`, Starni 2006): if $n = p^{\alpha} 3^{2\beta} d^{2\beta}$ is an odd
+/-- Lemma 2.4 (`main.tex:307–310`, Starni 2006): if $n = p^{\alpha} 3^{2\beta} d^{2\beta}$ is an odd
 perfect number with $d$ square-free and $\gcd(3, d) = \gcd(p, d) = 1$, then
 $3^{2\beta} \mid \sigma_1(p^{\alpha})$. -/
 theorem lemma_2_4 {n p α β d : ℕ} (ho : Odd n) (hp : n.Perfect) (hpr : p.Prime)
@@ -888,12 +888,12 @@ theorem lemma_2_4 {n p α β d : ℕ} (ho : Odd n) (hp : n.Perfect) (hpr : p.Pri
         omega
     exact hcop_other.dvd_of_dvd_mul_right h3_dvd_sig
 
-/-- Lemma 2.5 (`\label{L2.5}`, Sylvester 1888): there is no odd perfect number $n$ divisible by
+/-- Lemma 2.5 (`main.tex:311–314`, Sylvester 1888): there is no odd perfect number $n$ divisible by
 $105 = 3 \cdot 5 \cdot 7$. -/
 theorem lemma_2_5 {n : ℕ} (ho : Odd n) (hp : n.Perfect) : ¬ 105 ∣ n :=
   hp.not_one_hundred_five_dvd_of_odd ho
 
-/-- Lemma 2.6(a) (`\label{L2.6}`, Dandapat–Hunsucker–Pomerance 1975): for primes $p, q$
+/-- Lemma 2.6(a) (`main.tex:319–324`, Dandapat–Hunsucker–Pomerance 1975): for primes $p, q$
 with $q \ne 2$ and $p \equiv 1 \pmod q$ (note $p \equiv 1 \pmod q$ already implies $p \ne q$),
 $q^b \parallel \sigma_1(p^c) \iff q^b \parallel c + 1$. -/
 theorem lemma_2_6_a {p q b c : ℕ} (hp : p.Prime) (hq : q.Prime)
@@ -901,7 +901,7 @@ theorem lemma_2_6_a {p q b c : ℕ} (hp : p.Prime) (hq : q.Prime)
     (q ^ b ∥ σ 1 (p ^ c)) ↔ (q ^ b ∥ c + 1) :=
   Nat.isExactDivisor_pow_sigma_one_prime_pow_of_modEq_one hp hq hq2 hmod
 
-/-- Lemma 2.6(b) (`\label{L2.6}`, Dandapat–Hunsucker–Pomerance 1975, $b > a_q(p)$): for primes
+/-- Lemma 2.6(b) (`main.tex:325–327`, Dandapat–Hunsucker–Pomerance 1975, $b > a_q(p)$): for primes
 $p, q$ with $q \ne 2$, $p \not\equiv 1 \pmod q$, and $a_q(p) < b$ (generalizing $p \ne q$, since
 $a_q(q) = 0$ and the equivalence holds trivially when $p = q$),
 $q^b \parallel \sigma_1(p^c) \iff
@@ -913,8 +913,8 @@ theorem lemma_2_6_b {p q b c : ℕ} (hp : p.Prime) (hq : q.Prime)
         (q ^ (b - Nat.multOrderPadicVal q p) ∥ c + 1) :=
   Nat.isExactDivisor_pow_sigma_one_prime_pow_iff_isExactDivisor_of_lt hp hq hq2 hmod hlt
 
-/-- Lemma 2.6(b) boundary case ($b = a_q(p)$): for distinct primes $p, q$ with $q \ne 2$ and
-$p \not\equiv 1 \pmod q$, $q^{a_q(p)} \parallel \sigma_1(p^c) \iff
+/-- Lemma 2.6(b) boundary case ($b = a_q(p)$, `main.tex:325–327`): for distinct primes $p, q$ with
+$q \ne 2$ and $p \not\equiv 1 \pmod q$, $q^{a_q(p)} \parallel \sigma_1(p^c) \iff
 \mathrm{ord}_q(p) \mid c + 1 \land q \nmid c + 1$. -/
 theorem lemma_2_6_b_eq {p q c : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
     (hq2 : q ≠ 2) (hmod : ¬ p ≡ 1 [MOD q]) :
@@ -922,9 +922,9 @@ theorem lemma_2_6_b_eq {p q c : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ 
       orderOf (p : ZMod q) ∣ c + 1 ∧ ¬ q ∣ c + 1 :=
   Nat.isExactDivisor_pow_multOrderPadicVal_sigma_one_prime_pow_iff hp hq hpq hq2 hmod
 
-/-- Lemma 2.6(b) (`\label{L2.6}`, unified sharp form for all $b \ge 1$): for primes $p, q$ with
-$q \ne 2$, $p \not\equiv 1 \pmod q$, and $1 \le b$ (generalizing $p \ne q$, since for $p = q$ both
-sides fail for $b \ge 1$),
+/-- Lemma 2.6(b) (`main.tex:325–327`, unified sharp form for all $b \ge 1$): for primes $p, q$
+with $q \ne 2$, $p \not\equiv 1 \pmod q$, and $1 \le b$ (generalizing $p \ne q$, since for $p = q$
+both sides fail for $b \ge 1$),
 $q^b \parallel \sigma_1(p^c) \iff a_q(p) \le b \land \mathrm{ord}_q(p) \mid c + 1 \land
 v_q(c + 1) = b - a_q(p)$. -/
 theorem lemma_2_6_b_of_one_le {p q b c : ℕ} (hp : p.Prime) (hq : q.Prime)
@@ -935,8 +935,8 @@ theorem lemma_2_6_b_of_one_le {p q b c : ℕ} (hp : p.Prime) (hq : q.Prime)
         padicValNat q (c + 1) = b - Nat.multOrderPadicVal q p :=
   Nat.isExactDivisor_pow_sigma_one_prime_pow_of_not_modEq_one hp hq hq2 hmod hb
 
-/-- Counterexample to the literal divisibility wording of Lemma 2.6(b) (`\label{L2.6}`,
-`main.tex:326`, `arXiv:2304.04109v1`): taking
+/-- Counterexample to the literal divisibility wording of Lemma 2.6(b) (`main.tex:326`,
+`arXiv:2304.04109v1`): taking
 $(p, q, b, c) = (5, 3, 2, 17)$ satisfies all hypotheses of Lemma 2.6(b) together with
 $b \ge a_3(5)$, $\mathrm{ord}_3(5) \mid 17 + 1$, and $3^{2 - a_3(5)} \mid 17 + 1$, yet
 $3^2 \nparallel \sigma_1(5^{17})$ (in fact $3^3 \parallel \sigma_1(5^{17})$). -/

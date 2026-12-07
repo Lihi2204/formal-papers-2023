@@ -60,14 +60,14 @@ together with their open-value supports and canonical secondary-space band reali
 
 ## Source correspondence
 
-* `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v1`):
+* `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v2`):
   - Single-fold linear, triangular, and trapezoidal distributions: `\label{def.4}`, and critical
     values in `\label{thm.3}`, `\label{thm.5}`.
   - Triangular and trapezoidal two-fold distributions: `\label{def.11}` and `\label{def.12}`.
 
 ## Formalization Notes
 
-* In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v1`, `\label{thm.4}` part I,
+* In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v2`, `\label{thm.4}` part I,
   lines 383–388 and proof lines 402–413), $\xi_{\sup}(\alpha)$ for $\xi \sim \mathcal{TRI}(a, b, c)$
   is written with threshold $\frac{b-a}{c-a}$ and first branch $a + \sqrt{(1-\alpha)(b-a)(c-a)}$ for
   $0 < \alpha \le \frac{b-a}{c-a}$. Since $\xi_{\sup}(\alpha) = \Phi^{-1}(1 - \alpha)$, the
@@ -76,7 +76,7 @@ together with their open-value supports and canonical secondary-space band reali
   $\alpha = \frac{1}{5} \in (0, \frac{1}{5}]$, $\xi_{\sup}(\frac{1}{5}) = 3$, whereas the printed
   first-branch expression equals $2 \ne 3$ (`exists_triangularUD_optimisticVal_ne_printed`). The
   repaired formula is proved in `optimisticVal_of_triangularUD`.
-* Analogously, in `\label{thm.5}` part I (`arXiv:2302.01710v1`, lines 448–454),
+* Analogously, in `\label{thm.5}` part I (`arXiv:2302.01710v2`, lines 448–454),
   $\xi_{\sup}(\alpha) = \Phi^{-1}(1 - \alpha)$ for $\xi \sim \mathcal{TRA}(a, b, c, d)$ switches at
   $\frac{d-c}{d+c-a-b}$ and $\frac{d+c-2b}{d+c-a-b}$ with reversed outer branches rather than
   $\frac{b-a}{d+c-a-b}$ and $\frac{2c-a-b}{d+c-a-b}$. For $(a, b, c, d) = (0, 1, 2, 3)$ at

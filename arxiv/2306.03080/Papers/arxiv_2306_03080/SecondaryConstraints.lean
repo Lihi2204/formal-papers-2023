@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauricio Valenzuela, "Quantization of
-   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v1),
+   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v2),
    https://arxiv.org/abs/2306.03080. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Formalizes the Dirac secondary constraint chain `c_{(n)}`, its exact alternating
 time derivatives `d^n c_{(0)} / dt^n = (-1)^n c_{(n)}`, Cauchy-surface initial-condition
 equivalence (via constant-derivative and Grönwall criteria), ineffective first-class constraints,
 Castellani gauge-symmetry generator reduction, and non-vacuity witnesses for Section 2 of Mauricio
-Valenzuela, *Quantization of counterexamples to Dirac's conjecture* (`arXiv:2306.03080v1`), under
+Valenzuela, *Quantization of counterexamples to Dirac's conjecture* (`arXiv:2306.03080v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -53,7 +53,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-`main.tex` (Section 2, `arXiv:2306.03080v1`):
+`main.tex` (Section 2, `arXiv:2306.03080v2`):
 * Eqs. (6)–(7) (`main.tex:177–183`): `iteratedDeriv_comp_eq_diracSecondaryConstraint`,
   `diracSecondaryConstraint_eq_zero_of_primary_eq_zero`, `constraint_eq_zero_of_deriv_eq_zero`.
 * Eq. (9) (`main.tex:195–197`) and lines 186–205:

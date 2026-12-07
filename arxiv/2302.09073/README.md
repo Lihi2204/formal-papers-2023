@@ -1,5 +1,7 @@
 # On the Fractional Musielak–Sobolev Spaces in $\mathbb{R}^d$: Embedding Results & Applications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2302.09073v1` by Anouar Bahrouni, Hlel Missaoui, and Hichem Ounaies.
 
 ## Source & Attribution
@@ -16,7 +18,7 @@ Lean 4 formalization of `arXiv:2302.09073v1` by Anouar Bahrouni, Hlel Missaoui, 
 
 This directory formalizes the mathematical definitions, lemmas, propositions, theorems, claims, remarks, and Section 8.1 benchmark examples of `arXiv:2302.09073v1` (`main.tex`) unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
-Several minor statement discrepancies in `arXiv:2302.09073v1` (such as swapped complementary Simonenko exponents, tacit two-point $(A_1)$ continuity and subcritical upper growth $s g^+ < d$, whole-space $(S_+)$ scaling, a variable-exponent Luxemburg norm prefactor, and strict subcriticality plus local positivity of $b$ in Problem $(\mathcal{P})$) are documented collegially in [Formalization Notes](#formalization-notes) alongside standard-Lean-axioms counterexamples and repaired statements that carry all downstream theorems through to the weak-solution existence theorem (Theorem 1.6).
+Several minor statement discrepancies in `arXiv:2302.09073v1` (such as swapped complementary Simonenko exponents, tacit two-point $(A_1)$ continuity, subcritical upper growth $s g^+ < d$, and $(\mathcal{B}_f)$ in Theorems 1.2–1.3, whole-space $(S_+)$ scaling, a variable-exponent Luxemburg norm prefactor, and variational positivity of $b$ in Problem $(\mathcal{P})$) are documented collegially in [Formalization Notes](#formalization-notes) alongside standard-Lean-axioms counterexamples and repaired statements that carry all downstream theorems through to the weak-solution existence theorem (Theorem 1.6).
 
 ## Formalization Notes
 
@@ -34,16 +36,19 @@ All discrepancies noted below are local, repairable statement or proof adjustmen
 ### 2. Radial Density Monotonicity in Lemma 2.8
 
 - **Source location**: `main.tex:521-523` (Lemma 2.8), `arXiv:2302.09073v1`.
-- **Observation**: Lemma 2.8 states that under $(g_1)$–$(g_4)$, $G_{x,y}(\sigma t) \ge \sigma^{g^-} G_{x,y}(t)$ for $\sigma \in [0, 1]$ implies convexity of $t \mapsto G_{x,y}(t^{1/g^-})$ on $[0, \infty)$. Differentiating $s \mapsto G_{x,y}(s^{1/g^-})$ yields $\frac{1}{g^-} s^{\frac{2}{g^-} - 1} a(x,y, s^{1/g^-})$, which is automatically nondecreasing when $g^- \ge 2$ or when $a(x,y,\cdot)$ is nondecreasing on $(0, \infty)$, whereas for $g^- \in (1, 2)$ an oscillatory radial density satisfying $(g_1)$–$(g_4)$ can make $s^{\frac{2}{g^-} - 1} a(x,y,s^{1/g^-})$ locally decreasing (Lemma 2.8 is not invoked in subsequent proofs of the paper).
-- **Counterexample**: `Papers.arxiv_2302_09073.lem55_counterexample` (with $g^- = 3/2$, $g^+ = 5/2$).
+- **Observation**: Lemma 2.8 states that under $(g_1)$–$(g_4)$,
+  $$\bigl(g_{x,y}(\tau) - g_{x,y}(\sigma)\bigr)(\tau - \sigma) \ge 4 G_{x,y}\!\left(\frac{\tau - \sigma}{2}\right), \qquad \forall \tau, \sigma \in \mathbb{R} \setminus \{0\},\ x, y \in \mathbb{R}^d.$$
+  This inequality requires the radial density $t \mapsto a(x, y, t)$ to be nondecreasing on $(0, \infty)$ (when $g^- < 2$, a decreasing radial density can still satisfy $(g_1)$–$(g_5)$, $(\mathcal{B}_f)$, and $(A_1)$ while violating Lemma 2.8). Taking $d = 3$, $s = 1/2$, $g^- = g^+ = 3/2$, and $a(x, y, t) = t^{-1/2}$ (so $G_{x,y}(t) = \frac{2}{3}|t|^{3/2}$) at $\tau = 9$, $\sigma = 1$ gives $(g(9) - g(1))(9 - 1) = (3 - 1)\cdot 8 = 16 < \frac{64}{3} = 4 G\bigl(\frac{9 - 1}{2}\bigr)$. Lemma 2.8 is invoked in the paper's proof of Lemma 7.5 (`main.tex:1284, 1288`); in our formalization of Lemma 7.5 (`lemps_palais_smale`), monotonicity of the Musielak modular derivative suffices directly without invoking Lemma 2.8.
+- **Counterexample**: `Papers.arxiv_2302_09073.lem55_counterexample` (with $d = 3$, $s = 1/2$, $g^- = g^+ = 3/2$, $a(x,y,t) = t^{-1/2}$, $\tau = 9$, $\sigma = 1$).
 - **Repaired statement**: `Papers.arxiv_2302_09073.lem55_repaired` (under `MonotoneOn (a x y) (Ioi 0)`).
 
-### 3. Subcritical Upper Bound $s g^+ < d$ and Two-Point Local Continuity $(A_1)$ in Sobolev Embeddings
+### 3. Subcritical Upper Bound $s g^+ < d$, $(\mathcal{B}_f)$, and Two-Point Local Continuity $(A_1)$ in Sobolev Embeddings
 
-- **Source location**: `main.tex:554-558` (Lemma 2.10(2)), `main.tex:575-582` (Theorem 2.13), and `main.tex:316-331` (Theorem 1.1), `arXiv:2302.09073v1`.
+- **Source location**: `main.tex:554-558` (Lemma 2.10(2)), `main.tex:575-582` (Theorem 2.13), `main.tex:316-331` (Theorem 1.1), and `main.tex:340, 345` (Theorems 1.2 and 1.3), `arXiv:2302.09073v1`.
 - **Observation**:
-  1. Standing assumption $(g_4)$ (`main.tex:272`) writes $s g^- < d$ and $g^+ < g^-_* = \frac{d g^-}{d - s g^-}$, which allows $s g^+ \ge d$ (e.g. $d = 3$, $s = 1/2$, $g^- = 3$, $g^+ = 6 < g^-_* = 9$). Lemma 2.10 (`main.tex:553`) explicitly assumes $g^-, g^+ \in (1, d/s)$ (i.e. $s g^+ < d$), and without $s g^+ < d$ the upper conjugate exponent $g^+_* = \frac{d g^+}{d - s g^+}$ is nonpositive or infinite and polynomial upper scaling of $\widehat{G}_x^*$ fails ($G(t) = t^6 / 6$ in $d = 3, s = 1/2$ yields exponential/divergent Donaldson–Trudinger behavior).
+  1. Standing assumption $(g_4)$ (`main.tex:428`) writes $s g^- < d$ and $g^+ < g^-_* = \frac{d g^-}{d - s g^-}$, which allows $s g^+ \ge d$ (e.g. $d = 2$, $s = 2/3$, $g^- = 2$, $g^+ = 3 < g^-_* = 6$, where $s g^+ = 2 = d$). Lemma 2.10 (`main.tex:554`) explicitly assumes $g^-, g^+ \in (1, d/s)$ (i.e. $s g^+ < d$), and without $s g^+ < d$ the upper conjugate exponent $g^+_* = \frac{d g^+}{d - s g^+}$ is nonpositive or undefined and polynomial upper scaling of $\widehat{G}_x^*$ fails (for the double-phase kernel $a(x,y,t) = 1 + t$, i.e. $G_{x,y}(t) = |t|^2/2 + |t|^3/3$, in $d = 2, s = 2/3$, $\widehat{G}_x^*$ grows exponentially and fails polynomial scaling bounds for every pair of finite exponents).
   2. As in the cited literature (Harjulehto–Hästö, Chapter 6; Azroul–Benkirane–Shimi–Srati), Sobolev embeddings in variable-exponent and Musielak spaces require two-point local $(A_1)$ continuity (`MeasureTheory.TwoPointA1`). Without $(A_1)$, a two-point kernel with a diagonal jump between $x = y$ and $x \neq y$ satisfies $(g_1)$–$(g_5)$ and $(\mathcal{B}_f)$ while violating both the bounded-domain continuous embedding Theorem 2.13(1) and the whole-space continuous embedding Theorem 1.1(1).
+  3. Theorems 1.2 and 1.3 (`main.tex:340, 345`) also omit $(\mathcal{B}_f)$ on $G_{x,y}$ from their statement hypotheses while invoking $(\mathcal{B}_f)$ on $\widehat{G}_x$ (as well as Theorem 1.1) in their proofs (`main.tex:953, 1013, 1048`).
 - **Counterexamples**: `Papers.arxiv_2302_09073.lem2_2_without_subcritical_upper_counterexample` and `Papers.arxiv_2302_09073.thm2_and_thm1_without_twoPointA1_counterexample`.
 - **Repaired statements**: `Papers.arxiv_2302_09073.lem2_2`, `Papers.arxiv_2302_09073.thm2_bounded_continuous_embedding`, `Papers.arxiv_2302_09073.thm2_bounded_compact_embedding`, `Papers.arxiv_2302_09073.thm1_1_continuous_embedding`, and `Papers.arxiv_2302_09073.thm1_2_continuous_embedding` (carried explicitly in `thm_comp1`, `thm_compact`, `thm_lions_sobolev`, `thm_lions`, `thm_strauss`, and `thm_weak_solution_exists`).
 
@@ -57,18 +62,18 @@ All discrepancies noted below are local, repairable statement or proof adjustmen
 ### 5. Normalization Prefactor in Lemma 7.2
 
 - **Source location**: `main.tex:1244-1248` (Lemma 7.2), `arXiv:2302.09073v1`.
-- **Observation**: Under the $1/r(x)$-normalized variable-exponent modulars $\int \frac{1}{r(x)} |v(x)|^{r(x)}\,dx$, taking constant exponents $h_1 \equiv 9$, $h_2 \equiv 2$ ($h_1 h_2 \equiv 18$) and $u = \mathbf{1}_B$ on a ball $B \subset \mathbb{R}^d$ of measure $|B| = 18$ gives $\int_B \frac{1}{18} |u|^{18}\,dx = 1$, hence $\|u\|_{L^{h_1 h_2}} = 1$, whereas $\int_B \frac{1}{2} (|u|^9 / \lambda)^2\,dx = 9/\lambda^2$ gives $\||u|^{h_1}\|_{L^{h_2}} = 3 > 1 = \max(\|u\|_{L^{h_1 h_2}}^{h_1^-}, \|u\|_{L^{h_1 h_2}}^{h_1^+})$. Inserting the prefactor $(\max(1, h_1^+))^{1/h_2^-}$ restores the inequality in full generality.
+- **Observation**: Under the $1/r(x)$-normalized variable-exponent modulars $\int \frac{1}{r(x)} |v(x)|^{r(x)}\,dx$, taking constant exponents $h_1 \equiv 9$, $h_2 \equiv 2$ ($h_1 h_2 \equiv 18$) and $u = \mathbf{1}_B$ on a ball $B \subset \mathbb{R}^d$ of measure $|B| = 18$ gives $\int_B \frac{1}{18} |u|^{18}\,dx = 1$, hence $\|u\|_{L^{h_1 h_2}} = 1$, whereas $\int_B \frac{1}{2} (|u|^9 / \lambda)^2\,dx = 9/\lambda^2$ gives $\||u|^{h_1}\|_{L^{h_2}} = 3 > 2 = \|u\|_{L^{h_1 h_2}}^{h_1^-} + \|u\|_{L^{h_1 h_2}}^{h_1^+}$. Inserting the prefactor $(\max(1, h_1^+))^{1/h_2^-}$ restores the inequality in full generality.
 - **Counterexample**: `Papers.arxiv_2302_09073.lempx_unrepaired_counterexample`.
 - **Repaired statement**: `Papers.arxiv_2302_09073.lempx_repaired`.
 
-### 6. Strict Subcriticality $\delta^+ p^+ < g^-_*$ and Local Positivity of $b$ in Theorem 1.6
+### 6. Variational Positivity of $b$ in Theorem 1.6 (and Proof-Internal Note on $\delta^+ p^+ = g^-_*$)
 
-- **Source location**: `main.tex:389-398` and `main.tex:1307-1314` (Theorem 1.6), `arXiv:2302.09073v1`.
+- **Source location**: `main.tex:389-398`, `main.tex:1252-1314` (Lemma 7.4, Lemma 7.5, Theorem 1.6), `arXiv:2302.09073v1`.
 - **Observation**:
-  1. `main.tex:389` writes $\delta^+ p^+ \le g^-_*$, whereas essential slow growth $\frac{1}{\delta(x) p(x)} |t|^{\delta(x) p(x)} \prec\prec \widehat{G}_x^*(t)$ (required to apply the compact embedding Theorem 1.3 in Lemma 7.5) fails at the critical equality $\delta^+ p^+ = g^-_*$.
-  2. `main.tex:392-398` requires only $b \in L^{\delta'(\cdot)}(\mathbb{R}^d)$ (condition `(B)`). When $b(x) \le 0$ a.e., testing the weak formulation of Problem $(\mathcal{P})$ (`main.tex:1224-1242`) with $v = u$ forces $u = 0$ a.e., so no nontrivial weak solution exists; `main.tex:1309-1311` implicitly assumes a test function $v \in \mathbb{E}$ with $\int_{\mathbb{R}^d} \frac{b(x)}{p(x)} |v|^{p(x)}\,dx > 0$. Requiring $b(x) \ge b_0 > 0$ a.e. on a ball where $V$ is integrable (`AssumesWeightBPos`) guarantees $\inf_{\mathbb{E}} I < 0$ and yields a nontrivial global minimizer.
-- **Counterexamples**: `Papers.arxiv_2302_09073.thmv_critical_exponent_not_slow_growth` and `Papers.arxiv_2302_09073.thmv_nonpos_weight_no_nontrivial_solution`.
-- **Repaired statement & non-vacuity**: `Papers.arxiv_2302_09073.thm_weak_solution_exists` and `Papers.arxiv_2302_09073.thmv_nonvacuous`.
+  1. `main.tex:392-398` requires only $b \in L^{\delta'(\cdot)}(\mathbb{R}^d)$ (condition `(B)`). When $b(x) \le 0$ a.e., testing the weak formulation of Problem $(\mathcal{P})$ (`main.tex:1224-1242`) with $v = u$ forces $u = 0$ a.e., so no nontrivial weak solution exists; `main.tex:1309-1311` implicitly assumes a test function $v \in \mathbb{E}$ with $b(x) \ge 0$ a.e. on $\{v \ne 0\}$ and $\int_{\mathbb{R}^d} \frac{b(x)}{p(x)} |v|^{p(x)}\,dx > 0$ (`AssumesWeightBVar`, automatic when $b \ge 0$ a.e. via `assumesWeightBVar_of_nonneg` and implied by local ball positivity `AssumesWeightBPos` via `assumesWeightBVar_of_weightBPos`), ensuring $\inf_{\mathbb{E}} I < 0$ (`thm_weak_solution_exists_of_neg_energy`) and yielding a nontrivial global minimizer.
+  2. *Proof-internal note on the critical endpoint $\delta^+ p^+ = g^-_*$*: `main.tex:389` allows the non-strict upper bound $\delta^+ p^+ \le g^-_*$. At equality $\delta^+ p^+ = g^-_*$, essential slow growth $\frac{1}{\delta(x) p(x)} |t|^{\delta(x) p(x)} \prec\prec \widehat{G}_x^*(t)$ fails (`thmv_critical_exponent_not_slow_growth`), blocking the source proof's direct call to compact embedding Theorem 1.3 on $L^{\delta(\cdot)p(\cdot)}(\mathbb{R}^d)$ (`main.tex:1256, 1299`). Nevertheless, the $C^1$ variational calculus (`VariationalCalculus.lean`), Lemma 7.4 (`lemv1_coercive`), Lemma 7.5 (`lemps_palais_smale`), and Theorem 1.6 (`thm_weak_solution_exists`) all hold at the paper's stated non-strict bound $\delta^+ p^+ \le g^-_*$: uniform pointwise domination $(\delta(x)p(x))^{-1} |t|^{\delta(x)p(x)} \le K(\widehat{G}_x(t) + \widehat{G}_x^*(t))$ (`varPower_q_pointwise_dom`) still yields the continuous embedding $\mathbb{E} \hookrightarrow L^{\delta(\cdot)p(\cdot)}(\mathbb{R}^d)$ (`problemSubcriticalEmbeddingCLM`), and truncating $b = b_k + r_k$ with $b_k = b \mathbf{1}_{B_k(0) \cap \{|b| \le k\}}$ together with Theorem 1.2 (`thm_comp1`) yields the convergence of the reaction terms in Lemma 7.5 and Theorem 1.6.
+- **Counterexamples / Obstructions**: `Papers.arxiv_2302_09073.thmv_nonpos_weight_no_nontrivial_solution` and `Papers.arxiv_2302_09073.thmv_critical_exponent_not_slow_growth`.
+- **Repaired statements & non-vacuity**: `Papers.arxiv_2302_09073.thm_weak_solution_exists`, `Papers.arxiv_2302_09073.thm_weak_solution_exists_of_neg_energy`, `Papers.arxiv_2302_09073.thm_weak_solution_exists_of_weightBPos`, and `Papers.arxiv_2302_09073.thmv_nonvacuous`.
 
 ### 7. Proof-Internal Notes on Theorem 1.4 and Theorem 1.5
 
@@ -81,7 +86,6 @@ All discrepancies noted below are local, repairable statement or proof adjustmen
 
 | Module | Description |
 | :--- | :--- |
-| `Papers/arxiv_2302_09073.lean` | Umbrella module re-exporting all submodules for `arXiv:2302.09073v1`. |
 | `Assumptions.lean` | Standing hypotheses `(g_1)-(g_5)`, `$(\mathcal{B}_f)$`, `(A_1)`, `(1.1)`, `(G_1)`, `(G_2)`, open-domain extension `extendDensity`, `assumesG5_of_lt_dim`, and non-vacuity `assumesG14_nonvacuous`. |
 | `Preliminaries.lean` | Section 2 preliminaries (`rem1_*`, `young_ineq`, `lem1_*`, `lem3`, `lemhol`, `lem55_repaired`, `rem2_*`, `lem2_*`, `lemAux`, `weak_diff_gagliardo`, `prop_s_plus_*`, `joint_norm_properties`) plus `lempx_repaired` and `rempx`. |
 | `ContinuousEmbedding.lean` | Bounded Lipschitz embeddings (`thm2_bounded_*`), lattice-cube modular estimates (`thm1_claim_unit_sphere_sup_lt_top`), and whole-space continuous embeddings (`thm1_1_continuous_embedding`, `thm1_2_continuous_embedding`). |
@@ -89,10 +93,11 @@ All discrepancies noted below are local, repairable statement or proof adjustmen
 | `CompactEmbedding.lean` | Uniform exterior tail control (`thm_comp1_claim`) and whole-space compact embeddings (`thm_comp1`, `thm_compact`). |
 | `LionsAndStrauss.lean` | Lions-type concentration-compactness lemma (`thm_lions_claim_repaired`, `thm_lions_sobolev`, `thm_lions`), radial space `RadialFractionalMusielakSobolev`, and Strauss radial compact embedding (`thm_strauss`). |
 | `VariationalCalculus.lean` | Variable-exponent densities, weak solution predicate `IsWeakSolution`, energy functional `energyFunctional`, `C¹` Fréchet derivative `energyFDeriv`, and critical-point equivalence `fderiv_energyFunctional_eq_zero_iff`. |
-| `Application.lean` | Coercivity (`lemv1_coercive`), Palais–Smale compactness (`lemps_palais_smale`), weak-solution existence (`thm_weak_solution_exists`), and joint non-vacuity witness (`thmv_nonvacuous`). |
+| `ReactionConvergence.lean` | Reaction-term truncation convergence (`tendsto_reaction_pairing_zero`, `tendsto_reaction_modular_diff`) up to the critical endpoint $\delta^+ p^+ \le g^-_*$. |
+| `Application.lean` | Coercivity (`lemv1_coercive`), Palais–Smale compactness (`lemps_palais_smale`), variational and local positivity conditions (`AssumesWeightBVar`, `AssumesWeightBPos`), weak-solution existence (`thm_weak_solution_exists`, `thm_weak_solution_exists_of_neg_energy`, `thm_weak_solution_exists_of_weightBPos`), and joint non-vacuity witness (`thmv_nonvacuous`). |
 | `Examples.lean` | Section 8.1 benchmark kernels: variable-exponent (`example1_variable_exponent`), spatially homogeneous Orlicz (`example2_orlicz`), and nonlocal double-phase + operator splitting (`example3_double_phase`, `example3_double_phase_operator_splitting`). |
 | `Counterexamples.lean` | Standard-Lean-axioms counterexamples for Remark 2.4, Lemma 2.5(5), Lemma 4.2(2), Lemma 2.8, Theorem 2.13 / Theorem 1.1 without $(A_1)$, and Lemma 2.10(2) without $s g^+ < d$. |
-| `CounterexamplesWholeSpace.lean` | Standard-Lean-axioms counterexamples for unrepaired whole-space Proposition 2.16, Lemma 7.2, and Theorem 1.6 at $b \le 0$ or $\delta^+ p^+ = g^-_*$. |
+| `CounterexamplesWholeSpace.lean` | Standard-Lean-axioms counterexamples for unrepaired whole-space Proposition 2.16, Lemma 7.2, Theorem 1.6 at $b \le 0$, and proof-internal slow-growth obstruction at $\delta^+ p^+ = g^-_*$. |
 
 ### Reusable Background Modules (`PaperLib/Analysis/MusielakSobolev/`)
 
@@ -115,16 +120,16 @@ All Lean declarations in the paper modules reside in `namespace Papers.arxiv_230
 | Theorem 1.3 (Compact embedding $\mathbb{E} \hookrightarrow L^{\widehat{A}_x}(\mathbb{R}^d)$ under `(G_1)` or `(G_2)`) | `344-364`, `981-1084` | `weightedSubcriticalEmbeddingCLM`, `thm_compact` |
 | Theorem 1.4 (Lions-type vanishing lemma) | `367-375`, `1085-1176` | `thm_lions_sobolev`, `thm_lions` |
 | Radial space $W^{s, G_{x,y}}_{\mathrm{rad}}(\mathbb{R}^d)$ & Theorem 1.5 (Strauss radial compact embedding) | `376-383`, `1177-1222` | `IsRadiallySymmetricFn`, `IsRadiallySymmetric`, `RadialFractionalMusielakSobolev`, `radialSubcriticalEmbeddingCLM`, `thm_strauss` |
-| Theorem 1.6 (Existence of nontrivial weak solution to Problem $(\mathcal{P})$) | `385-398`, `1305-1315` | `AssumesProblemExponents`, `AssumesWeightBPos`, `thm_weak_solution_exists`, `thmv_nonvacuous` |
+| Theorem 1.6 (Existence of nontrivial weak solution to Problem $(\mathcal{P})$) | `385-398`, `1305-1315` | `AssumesProblemExponents`, `AssumesWeightBVar`, `AssumesWeightBPos`, `thm_weak_solution_exists`, `thm_weak_solution_exists_of_neg_energy`, `thm_weak_solution_exists_of_weightBPos`, `thmv_nonvacuous` |
 | Definition 2.1 (Generalized $N$-function $G_{x,y}$) | `440-447` | `MeasureTheory.IsNFunction`, `MeasureTheory.IsGenNFunction`, `MeasureTheory.IsGenNFunctionDensity`, `MeasureTheory.twoPointNFunctionOfDensity` |
 | Definition 2.2 ($\Delta_2$-condition) | `448-451` | `MeasureTheory.SatisfiesDelta2`, `MeasureTheory.HasUniformScalingBoundsOn` |
 | Definition 2.3 (Equation (2.2), Complementary function $\widetilde{G}_{x,y}$) | `452-460` | `MeasureTheory.nComplement`, `MeasureTheory.genComplement` |
 | Remark 2.4 (Simonenko bounds, complementary bounds, $\Delta_2$, Young's inequality) | `465-476` | `rem1_diag_simonenko`, `rem1_complement_repaired`, `rem1_delta2`, `young_ineq` |
 | Musielak–Orlicz modular & Luxemburg space $L^{\widehat{G}_x}(\Omega)$ | `478-493` | `MeasureTheory.musielakIntegral`, `MeasureTheory.musielakLuxemburgNorm`, `MeasureTheory.MusielakOrliczSpace` |
 | Lemma 2.5(1)–(5) (Scaling bounds for $\widehat{G}_x$ and $\widetilde{\widehat{G}}_x$) | `494-507` | `lem1_1`, `lem1_2`, `lem1_3_repaired`, `lem1_4`, `lem1_5_repaired` |
-| Lemma 2.6 (Unit-ball norm vs. modular equivalence) | `508-511` | `lem3` |
+| Lemma 2.6 (Norm-modular upper bound $\|u\| \le J(u) + 1$) | `508-511` | `lem3` |
 | Lemma 2.7 (Musielak–Orlicz Hölder inequality (2.6)) | `513-519` | `lemhol` |
-| Lemma 2.8 (Convexity of $t \mapsto G_{x,y}(t^{1/g^-})$) | `521-523` | `lem55_repaired` |
+| Lemma 2.8 (Two-point flux monotonicity lower bound $(g(\tau) - g(\sigma))(\tau - \sigma) \ge 4 G((\tau - \sigma)/2)$) | `521-523` | `lem55_repaired` |
 | Fractional Musielak–Sobolev space $W^{s, G_{x,y}}(\Omega)$ & Remark 2.9 | `525-543` | `MeasureTheory.FractionalMusielakSobolev`, `rem2_banach_separable_reflexive` |
 | Fractional Sobolev conjugate $\widehat{G}_x^*$ & Lemma 2.10(1)–(3) | `544-563` | `MeasureTheory.fracSobolevConjugate`, `MeasureTheory.fracSobolevConjugateExp`, `lem2_1`, `lem2_2`, `lem2_3` |
 | Definition 2.11 (Fractional boundedness condition $(\mathcal{B}_f)$) | `564-569` | `AssumesBf`, `MeasureTheory.UniformUnitBoundsOn` |
@@ -133,7 +138,7 @@ All Lean declarations in the paper modules reside in `namespace Papers.arxiv_230
 | Lemma 2.14 (Auxiliary $N$-function $\widehat{R}_x$ and slow-growth comparison) | `583-615` | `lemAux`, `lemAux_uniform` |
 | Definition 2.15 (Fractional Musielak $g_{x,y}$-Laplacian & functional $J_{s, G_{x,y}}$) | `617-632` | `twoPointFlux`, `MeasureTheory.fracGagliardoModular`, `MeasureTheory.fracGagliardoFDeriv`, `weak_diff_gagliardo` |
 | Proposition 2.16 ($(S_+)$-type property of $J'_{s, G_{x,y}}$) | `633-639` | `prop_s_plus_repaired_joint`, `prop_s_plus_repaired_of_strong` |
-| Remark 3.1, Lemma 3.2, Lemma 3.3 (Joint modular norm properties) | `645-737` | `MeasureTheory.fracJointNorm`, `joint_norm_properties` |
+| Remark 3.1, Lemma 3.2, Lemma 3.3 (Joint modular norm properties) | `645-737` | `MeasureTheory.FractionalMusielakSobolev.jointLuxemburgNorm`, `joint_norm_properties` |
 | Claim (`main.tex:749-750`, Unit-sphere conjugate modular bound $C < \infty$) | `749-772` | `cube_conjugate_modular_le_jointModular_rpow`, `thm1_claim_unit_sphere_sup_lt_top` |
 | Lemma 4.1 (Norm-modular inequalities on $\mathbb{E}$) | `816-845` | `lem33` |
 | Lemma 4.2 (Unit-ball complementary scaling bounds) | `847-876` | `lemAux1_repaired` |
@@ -152,7 +157,7 @@ Full mathematical details, `main.tex:<line>` citations, repaired Lean statements
 
 1. `Papers.arxiv_2302_09073.rem1_and_lemAux1_2_counterexample` & `Papers.arxiv_2302_09073.lem1_5_counterexample` — reversed complementary Simonenko exponents in Remark 2.4, Lemma 2.5(3),(5), and Lemma 4.2(2).
 2. `Papers.arxiv_2302_09073.lem55_counterexample` — radial density monotonicity hypothesis needed in Lemma 2.8 when $g^- < 2$.
-3. `Papers.arxiv_2302_09073.lem2_2_without_subcritical_upper_counterexample` & `Papers.arxiv_2302_09073.thm2_and_thm1_without_twoPointA1_counterexample` — explicit $s g^+ < d$ and Harjulehto–Hästö two-point $(A_1)$ hypotheses in Lemma 2.10(2), Theorem 2.13, and Theorem 1.1.
+3. `Papers.arxiv_2302_09073.lem2_2_without_subcritical_upper_counterexample` & `Papers.arxiv_2302_09073.thm2_and_thm1_without_twoPointA1_counterexample` — explicit $s g^+ < d$, $(\mathcal{B}_f)$, and Harjulehto–Hästö two-point $(A_1)$ hypotheses in Lemma 2.10(2), Theorem 2.13, Theorem 1.1, Theorem 1.2, and Theorem 1.3.
 4. `Papers.arxiv_2302_09073.prop_s_plus_unrepaired_counterexample` — mass-preserving dilation obstruction to Proposition 2.16 for $J'_{s, G}$ alone on $\mathbb{R}^d$.
 5. `Papers.arxiv_2302_09073.lempx_unrepaired_counterexample` — $(\max(1, h_1^+))^{1/h_2^-}$ prefactor in Lemma 7.2.
-6. `Papers.arxiv_2302_09073.thmv_critical_exponent_not_slow_growth` & `Papers.arxiv_2302_09073.thmv_nonpos_weight_no_nontrivial_solution` — strict subcriticality $\delta^+ p^+ < g^-_*$ and local positivity of $b$ in Theorem 1.6.
+6. `Papers.arxiv_2302_09073.thmv_nonpos_weight_no_nontrivial_solution` & `Papers.arxiv_2302_09073.thmv_critical_exponent_not_slow_growth` — variational positivity of $b$ in Theorem 1.6 and proof-internal slow-growth obstruction to compact embedding Theorem 1.3 at $\delta^+ p^+ = g^-_*$.

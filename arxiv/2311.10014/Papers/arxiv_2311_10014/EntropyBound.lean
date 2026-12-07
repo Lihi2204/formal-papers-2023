@@ -32,6 +32,7 @@ distance `0`.
   reverse Shannon-entropy chain rules on the uniform distribution over shortest paths.
 * `Papers.arxiv_2311_10014.counting_shortest_paths_unreachable`,
   `Papers.arxiv_2311_10014.shortestPathCount_self_le_one`,
+  `Papers.arxiv_2311_10014.theorem1Bound_zero_ge_two`,
   `Papers.arxiv_2311_10014.counting_shortest_paths_sq_le`,
   `Papers.arxiv_2311_10014.counting_shortest_paths`,
   `Papers.arxiv_2311_10014.counting_shortest_paths_abstract`:
@@ -776,74 +777,111 @@ theorem shortestPathCount_self_le_one {α : Type u} {β : Type v} (G : Graph α 
     | cons e h p' => simp at hlen
   exact (Set.ncard_le_ncard hsub (Set.finite_singleton _)).trans_eq (Set.ncard_singleton _)
 
-/-- Squared form of Theorem 1 for distinct endpoints in a bounded-degree multigraph. -/
+/-- At `t = 0`, `theorem1Bound Δ 0 ≥ 2` whenever `2 ≤ Δ`. -/
+theorem theorem1Bound_zero_ge_two {Δ : ℕ} (hΔ : 2 ≤ Δ) :
+    (2 : ℝ) ≤ theorem1Bound Δ 0 := by
+  have hΔpos : (0 : ℝ) < Δ := by exact_mod_cast (by omega : 0 < Δ)
+  have hfc_pos : 0 < floorCeilProd Δ := by
+    rw [floorCeilProd_def]
+    exact Nat.mul_pos (by omega) (by omega)
+  have hfc_rpos : (0 : ℝ) < floorCeilProd Δ := Nat.cast_pos.mpr hfc_pos
+  have hexp : (((0 : ℕ) : ℝ) - 1) / 2 ≤ 0 := by norm_num
+  have hrpow := Real.rpow_le_rpow_of_nonpos hfc_rpos (floorCeilProd_le_sq_half Δ) hexp
+  have hrhs : (((Δ : ℝ) / 2) ^ 2) ^ ((((0 : ℕ) : ℝ) - 1) / 2) = 2 / (Δ : ℝ) := by
+    rw [← Real.rpow_natCast ((Δ : ℝ) / 2) 2, ← Real.rpow_mul (by positivity)]
+    have hmul : ((2 : ℕ) : ℝ) * ((((0 : ℕ) : ℝ) - 1) / 2) = -1 := by norm_num
+    rw [hmul, Real.rpow_neg_one, inv_div]
+  rw [hrhs] at hrpow
+  rw [theorem1Bound_def]
+  calc (2 : ℝ) = (Δ : ℝ) * (2 / (Δ : ℝ)) := by field_simp
+    _ ≤ (Δ : ℝ) * (floorCeilProd Δ : ℝ) ^ ((((0 : ℕ) : ℝ) - 1) / 2) :=
+        mul_le_mul_of_nonneg_left hrpow hΔpos.le
+
+/-- Squared form of Theorem 1 in a bounded-degree multigraph whenever `1 ≤ Δ ∨ x ≠ y`. -/
 theorem counting_shortest_paths_sq_le {α : Type u} {β : Type v} (G : Graph α β) (Δ : ℕ)
-    (hdeg : ∀ v ∈ V(G), G.eDegree v ≤ (Δ : ℕ∞)) {x y : α} (hne : x ≠ y) :
+    (hdeg : ∀ v ∈ V(G), G.eDegree v ≤ (Δ : ℕ∞)) {x y : α} (h : 1 ≤ Δ ∨ x ≠ y) :
     shortestPathCount G x y ^ 2 ≤ Δ ^ 2 * (floorCeilProd Δ) ^ (G.dist x y - 1) := by
-  by_cases hr : G.Reachable x y
-  · have ht : 1 ≤ G.dist x y := hr.pos_dist_of_ne hne
-    have hfin : ∀ v ∈ V(G), (G.incidenceSet v).Finite := fun v hv ↦
-      (Graph.finite_incidenceSet_iff_eDegree_lt_top G v).mpr
-        (lt_of_le_of_lt (hdeg v hv) (ENat.natCast_lt_top Δ))
-    have hdeg_le : ∀ v ∈ V(G), G.degree v ≤ Δ := fun v hv ↦ by
-      have he : (G.degree v : ℕ∞) ≤ (Δ : ℕ∞) := by
-        rw [Graph.cast_degree_eq (hfin v hv)]
-        exact hdeg v hv
-      exact Nat.cast_le.mp he
-    have hd₀ : towardDegree G y x ≤ Δ := by
-      have hadd : G.edist x x + G.edist x y = G.edist x y := by
-        rw [Graph.edist_self hr.left_mem, zero_add]
-      have hle := towardDegree_add_towardDegree_le hr hadd (hfin x hr.left_mem)
-      exact le_add_self.trans (hle.trans (hdeg_le x hr.left_mem))
-    have hdₜ : towardDegree G x y ≤ Δ := by
-      have hadd : G.edist x y + G.edist y y = G.edist x y := by
-        rw [Graph.edist_self hr.right_mem, add_zero]
-      have hle := towardDegree_add_towardDegree_le hr hadd (hfin y hr.right_mem)
-      exact le_self_add.trans (hle.trans (hdeg_le y hr.right_mem))
-    have hM : ∀ (i : Fin (G.dist x y - 1)) (p : G.Walk x y) (hp : p.IsGeodesic),
-        let v := walkVertex p ⟨i.1 + 1, by rw [hp.length_eq_dist]; omega⟩
-        towardDegree G x v * towardDegree G y v ≤ floorCeilProd Δ := fun i p hp ↦ by
-      intro v
-      have hv : v ∈ V(G) := walkVertex_mem_vertexSet p hr.left_mem _
-      have hadd :=
-        edist_walkVertex_add_of_isGeodesic hp ⟨i.1 + 1, by rw [hp.length_eq_dist]; omega⟩
-      have hsum : towardDegree G x v + towardDegree G y v ≤ Δ :=
-        (towardDegree_add_towardDegree_le hr hadd (hfin v hv)).trans (hdeg_le v hv)
-      exact mul_le_floorCeilProd hsum
-    have hbound := counting_shortest_paths_of_layer_prod_le G x y hr ht hfin Δ Δ
-      (fun _ ↦ floorCeilProd Δ) hd₀ hdₜ hM
-    simpa [sq, Finset.prod_const, Finset.card_univ, Fintype.card_fin] using hbound
-  · rw [counting_shortest_paths_unreachable G hr]
-    simp
+  by_cases hxy : x = y
+  · subst hxy
+    have hΔ : 1 ≤ Δ := h.resolve_right (fun hne ↦ hne rfl)
+    have h1 : shortestPathCount G x x ≤ 1 := shortestPathCount_self_le_one G x
+    have hpow : shortestPathCount G x x ^ 2 ≤ 1 := by
+      calc shortestPathCount G x x ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h1 2
+        _ = 1 := by norm_num
+    rw [Graph.dist_self, Nat.zero_sub, pow_zero, mul_one]
+    exact hpow.trans (Nat.one_le_pow 2 Δ hΔ)
+  · by_cases hr : G.Reachable x y
+    · have ht : 1 ≤ G.dist x y := hr.pos_dist_of_ne hxy
+      have hfin : ∀ v ∈ V(G), (G.incidenceSet v).Finite := fun v hv ↦
+        (Graph.finite_incidenceSet_iff_eDegree_lt_top G v).mpr
+          (lt_of_le_of_lt (hdeg v hv) (ENat.natCast_lt_top Δ))
+      have hdeg_le : ∀ v ∈ V(G), G.degree v ≤ Δ := fun v hv ↦ by
+        have he : (G.degree v : ℕ∞) ≤ (Δ : ℕ∞) := by
+          rw [Graph.cast_degree_eq (hfin v hv)]
+          exact hdeg v hv
+        exact Nat.cast_le.mp he
+      have hd₀ : towardDegree G y x ≤ Δ := by
+        have hadd : G.edist x x + G.edist x y = G.edist x y := by
+          rw [Graph.edist_self hr.left_mem, zero_add]
+        have hle := towardDegree_add_towardDegree_le hr hadd (hfin x hr.left_mem)
+        exact le_add_self.trans (hle.trans (hdeg_le x hr.left_mem))
+      have hdₜ : towardDegree G x y ≤ Δ := by
+        have hadd : G.edist x y + G.edist y y = G.edist x y := by
+          rw [Graph.edist_self hr.right_mem, add_zero]
+        have hle := towardDegree_add_towardDegree_le hr hadd (hfin y hr.right_mem)
+        exact le_self_add.trans (hle.trans (hdeg_le y hr.right_mem))
+      have hM : ∀ (i : Fin (G.dist x y - 1)) (p : G.Walk x y) (hp : p.IsGeodesic),
+          let v := walkVertex p ⟨i.1 + 1, by rw [hp.length_eq_dist]; omega⟩
+          towardDegree G x v * towardDegree G y v ≤ floorCeilProd Δ := fun i p hp ↦ by
+        intro v
+        have hv : v ∈ V(G) := walkVertex_mem_vertexSet p hr.left_mem _
+        have hadd :=
+          edist_walkVertex_add_of_isGeodesic hp ⟨i.1 + 1, by rw [hp.length_eq_dist]; omega⟩
+        have hsum : towardDegree G x v + towardDegree G y v ≤ Δ :=
+          (towardDegree_add_towardDegree_le hr hadd (hfin v hv)).trans (hdeg_le v hv)
+        exact mul_le_floorCeilProd hsum
+      have hbound := counting_shortest_paths_of_layer_prod_le G x y hr ht hfin Δ Δ
+        (fun _ ↦ floorCeilProd Δ) hd₀ hdₜ hM
+      simpa [sq, Finset.prod_const, Finset.card_univ, Fintype.card_fin] using hbound
+    · rw [counting_shortest_paths_unreachable G hr]
+      simp
 
 /-- **Theorem 1** (`arXiv:2311.10014`, `main.tex:89-92`): in a multigraph of maximum degree at
-most `Δ`, the number of shortest paths between distinct vertices `x ≠ y` at distance `t` is at
-most `Δ * (⌊Δ / 2⌋ * ⌈Δ / 2⌉)^((t - 1) / 2)`. -/
+most `Δ`, the number of shortest paths between vertices `x, y` at distance `t` satisfies
+`n_G(x, y) ≤ Δ * (⌊Δ / 2⌋ * ⌈Δ / 2⌉)^((t - 1) / 2)` whenever `2 ≤ Δ ∨ x ≠ y`. -/
 theorem counting_shortest_paths {α : Type u} {β : Type v} (G : Graph α β) (Δ : ℕ)
-    (hdeg : ∀ v ∈ V(G), G.eDegree v ≤ (Δ : ℕ∞)) {x y : α} (hne : x ≠ y) :
+    (hdeg : ∀ v ∈ V(G), G.eDegree v ≤ (Δ : ℕ∞)) {x y : α} (h : 2 ≤ Δ ∨ x ≠ y) :
     (shortestPathCount G x y : ℝ) ≤ theorem1Bound Δ (G.dist x y) := by
-  by_cases hr : G.Reachable x y
-  · have ht : 1 ≤ G.dist x y := hr.pos_dist_of_ne hne
-    have hsq := counting_shortest_paths_sq_le G Δ hdeg hne
-    have hsq_real : (shortestPathCount G x y : ℝ) ^ 2 ≤
-        (Δ : ℝ) ^ 2 * (floorCeilProd Δ : ℝ) ^ (G.dist x y - 1) := by
-      exact_mod_cast hsq
-    have hthm_sq : (theorem1Bound Δ (G.dist x y)) ^ 2 =
-        (Δ : ℝ) ^ 2 * (floorCeilProd Δ : ℝ) ^ (G.dist x y - 1) := by
-      rw [theorem1Bound_def, mul_pow, ← Real.rpow_natCast ((floorCeilProd Δ : ℝ) ^ _) 2,
-        ← Real.rpow_mul (Nat.cast_nonneg _)]
-      have hexp : (((G.dist x y : ℝ) - 1) / 2) * (2 : ℕ) = ((G.dist x y - 1 : ℕ) : ℝ) := by
-        rw [Nat.cast_sub ht]
-        push_cast
-        ring
-      rw [hexp, Real.rpow_natCast]
-    have hnn : 0 ≤ theorem1Bound Δ (G.dist x y) := by
-      rw [theorem1Bound_def]
+  by_cases hxy : x = y
+  · subst hxy
+    have hΔ : 2 ≤ Δ := h.resolve_right (fun hne ↦ hne rfl)
+    have h1 : (shortestPathCount G x x : ℝ) ≤ 1 := by
+      exact_mod_cast shortestPathCount_self_le_one G x
+    have h2 : (2 : ℝ) ≤ theorem1Bound Δ 0 := theorem1Bound_zero_ge_two hΔ
+    rw [Graph.dist_self]
+    linarith
+  · by_cases hr : G.Reachable x y
+    · have ht : 1 ≤ G.dist x y := hr.pos_dist_of_ne hxy
+      have hsq := counting_shortest_paths_sq_le G Δ hdeg (Or.inr hxy)
+      have hsq_real : (shortestPathCount G x y : ℝ) ^ 2 ≤
+          (Δ : ℝ) ^ 2 * (floorCeilProd Δ : ℝ) ^ (G.dist x y - 1) := by
+        exact_mod_cast hsq
+      have hthm_sq : (theorem1Bound Δ (G.dist x y)) ^ 2 =
+          (Δ : ℝ) ^ 2 * (floorCeilProd Δ : ℝ) ^ (G.dist x y - 1) := by
+        rw [theorem1Bound_def, mul_pow, ← Real.rpow_natCast ((floorCeilProd Δ : ℝ) ^ _) 2,
+          ← Real.rpow_mul (Nat.cast_nonneg _)]
+        have hexp : (((G.dist x y : ℝ) - 1) / 2) * (2 : ℕ) = ((G.dist x y - 1 : ℕ) : ℝ) := by
+          rw [Nat.cast_sub ht]
+          push_cast
+          ring
+        rw [hexp, Real.rpow_natCast]
+      have hnn : 0 ≤ theorem1Bound Δ (G.dist x y) := by
+        rw [theorem1Bound_def]
+        exact mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+      nlinarith [sq_nonneg ((shortestPathCount G x y : ℝ) - theorem1Bound Δ (G.dist x y)),
+        hsq_real, hthm_sq]
+    · rw [counting_shortest_paths_unreachable G hr, Nat.cast_zero, theorem1Bound_def]
       exact mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-    nlinarith [sq_nonneg ((shortestPathCount G x y : ℝ) - theorem1Bound Δ (G.dist x y)),
-      hsq_real, hthm_sq]
-  · rw [counting_shortest_paths_unreachable G hr, Nat.cast_zero, theorem1Bound_def]
-    exact mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
 
 /-- **Abstract bound** (`arXiv:2311.10014`, `main.tex:81`): for any multigraph of maximum degree
 at most `Δ` and any vertices `x, y`, `n_G(x, y) ≤ 2 * (Δ / 2)^(d_G(x, y))`. -/
@@ -858,7 +896,8 @@ theorem counting_shortest_paths_abstract {α : Type u} {β : Type v} (G : Graph 
     linarith
   · by_cases hr : G.Reachable x y
     · have ht : 1 ≤ G.dist x y := hr.pos_dist_of_ne hxy
-      exact (counting_shortest_paths G Δ hdeg hxy).trans (theorem1Bound_le_abstractBound ht)
+      exact (counting_shortest_paths G Δ hdeg (Or.inr hxy)).trans
+        (theorem1Bound_le_abstractBound ht)
     · rw [counting_shortest_paths_unreachable G hr, Nat.cast_zero, abstractBound_def]
       positivity
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadja Gruber, Johannes Schwab, Sebastien
    Court, Elke Gizewski, Markus Haltmeier, "Variational multichannel multiclass segmentation
-   using unsupervised lifting with CNNs", arXiv:2302.02214 (v1),
+   using unsupervised lifting with CNNs", arXiv:2302.02214 (v2),
    https://arxiv.org/abs/2302.02214. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -56,12 +56,12 @@ standard axioms.
 
 Formalizes the Gabor filter bank input lifting, filter parameter configuration, regularization
 parameter `\lambda = 0.2`, and three-phase texture segmentation from Section 3.1
-(`arXiv:2302.02214v1`).
+(`arXiv:2302.02214v2`).
 
 ## References
 
 * N. Gruber, J. Schwab, S. Court, E. Gizewski, M. Haltmeier, *Variational multichannel multiclass
-  segmentation using unsupervised lifting with CNNs*, arXiv:2302.02214v1 (2023).
+  segmentation using unsupervised lifting with CNNs*, arXiv:2302.02214v2 (2023).
 -/
 
 @[expose] public section

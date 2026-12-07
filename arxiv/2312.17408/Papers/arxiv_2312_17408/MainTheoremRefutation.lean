@@ -41,7 +41,7 @@ independent of `M`), refuting both lifespan bounds and sonic-line formation simu
 
 ## Source correspondence
 
-Refutes `Theorem \ref{thm:main}` (`supersonic.tex`, lines 423–487, `arXiv:2312.17408v1`) under
+Refutes `Theorem \ref{thm:main}` (`supersonic.tex`, lines 423–487, `arXiv:2312.17408v2`) under
 standard Lean axioms only; see `Papers/arxiv_2312_17408/README.md` (`## Refuted Key Results` and
 `## Formalization Notes`).
 -/

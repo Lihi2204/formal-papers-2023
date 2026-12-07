@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2302.09666v1`: Synchronizing Many Filesystems in Near Linear Time
+# Formalization of `arXiv:2302.09666v2`: Synchronizing Many Filesystems in Near Linear Time
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Elod P. Csirmaz and Laszlo Csirmaz, *"Synchronizing Many Filesystems in
-Near Linear Time"* (`arXiv:2302.09666v1`, `synchronizing-v2.tex`).
+Near Linear Time"* (`arXiv:2302.09666v2`, `synchronizing-v2.tex`).
 
 All definitions, structural theorems, algorithms, correctness proofs, and complexity step/flag
 bounds in this formalization are proved **under standard Lean axioms** (`propext`,
@@ -12,7 +14,7 @@ bounds in this formalization are proved **under standard Lean axioms** (`propext
 - **Title**: *Synchronizing Many Filesystems in Near Linear Time*
 - **Author(s)**: Elod P. Csirmaz, Laszlo Csirmaz
 - **Copyright**: Copyright © 2023 Elod P. Csirmaz, Laszlo Csirmaz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.09666 (`arXiv:2302.09666v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2302.09666 (`arXiv:2302.09666v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -120,14 +122,14 @@ bounds in this formalization are proved **under standard Lean axioms** (`propext
 ## Formalization Notes
 
 This note documents discrepancies found while formalizing Elod P. Csirmaz and Laszlo Csirmaz,
-*"Synchronizing Many Filesystems in Near Linear Time"* (`arXiv:2302.09666v1`,
+*"Synchronizing Many Filesystems in Near Linear Time"* (`arXiv:2302.09666v2`,
 `synchronizing-v2.tex`), together with formalized counterexamples
 and sharp repairs proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Section 8.2: Finite Indegree Alone Does Not Imply Finite Equivalence Classes (`synchronizing-v2.tex:2869-2870`)
 
 - **Source location**: Section 8.2 (*Filesystems on directed acyclic graphs*),
-  `synchronizing-v2.tex:2869-2870` (`arXiv:2302.09666v1`):
+  `synchronizing-v2.tex:2869-2870` (`arXiv:2302.09666v2`):
   > "It is clear that $\simeq$ is an equivalence relation, and factoring the filesystem by $\simeq$ yields the DAG. If every vertex in the DAG has finite indegree, then the equivalence classes are also finite."
 - **Mathematical discrepancy**: On an infinite directed acyclic graph in which every vertex is
   reachable from a source and every vertex has finite indegree, an equivalence class of
@@ -162,7 +164,7 @@ and sharp repairs proved under standard Lean axioms (`propext`, `Classical.choic
 ### 2. Theorem 6 (State-Based Update Detector): Finite-Difference Guard on Infinite Namespaces (`synchronizing-v2.tex:921-929`)
 
 - **Source location**: Section 3.1 (*Update detector*), Theorem 6 (`synchronizing-v2.tex:921-929`,
-  `arXiv:2302.09666v1`): defines
+  `arXiv:2302.09666v2`): defines
   $A_{\Phi \to \Psi} = \{\langle n, \Phi(n), \Psi(n)\rangle : n \in \mathbb{N} \text{ and } \Phi(n) \neq \Psi(n)\}$
   and states that $A_{\Phi \to \Psi}$ is canonical and $A_{\Phi \to \Psi}\Phi = \Psi$.
 - **Mathematical scope on infinite namespaces**: Because `Papers.arxiv_2302_09666.ForestNamespace`

@@ -9,12 +9,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_03986.Basic
-public import Papers.arxiv_2309_03986.NoisyORLower
+public import Mathlib.Probability.Distributions.Binomial
+public import Papers.arxiv_2309_03986.Defs
 public import Papers.arxiv_2309_03986.Subroutines
-public import Papers.arxiv_2309_03986.TournamentSeq
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Papers.arxiv_2309_03986.Basic
 
 /-!
 # Upper Bound Cutoffs, Error Bounds, and Asymptotics for `NoisyOR`
@@ -22,20 +22,20 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 This module formalizes the analytical error-probability and expected-query bounds for Section 3.2
 (`\textsc{NoisyOR}`, Algorithm 3, Lemmas 3.3 and 3.4) from Banghua Zhu, Ziao Wang, Nadim Ghaddar,
 Jiantao Jiao, and Lele Wang, *"Noisy Computing of the $\mathsf{OR}$ and $\mathsf{MAX}$ Functions"*
-(`arXiv:2309.03986v1`), in Lean with standard axioms. The explicit `SeqStrategy` realizations
+(`arXiv:2309.03986v1`), under standard Lean axioms. The explicit `SeqStrategy` realizations
 (`noisyOrSeq`, `noisyOrRepairedSeq`, `noisyOrRescaledSeq`), finite-sample guarantees, fixed-`δ`
 counterexamples, and Theorem 2.2 summary live in `NoisyORAlgo.lean`.
 
 ## Main declarations
 
-- **Error Bounds (Lemma 3.3, `\label{lemma:sno_error}`)**:
+- **Error Bounds (Lemma 3.3)**:
   - `noisyOrStage1Cutoff`, `noisyOrOneErrorBound`, `noisyOrZeroErrorBound`,
     `noisyOrOneErrorBound_le_two_mul_delta`, `noisyOr_allZero_tail_regime1`,
     `noisyOr_allZero_tail_regime2`, `noisyOrZeroErrorBound_le_two_mul_delta`,
     `noisyOr_regime1_exp_neg_kl_le_delta`,
     `noisyOr_regime1_exp_neg_kl_le_delta_of_exp_neg_three`,
     `noisyOr_regime2_exp_neg_kl_le_delta`.
-- **Query Analysis Bounds & Asymptotics (Lemma 3.4, `\label{lemma:number-queries-or}`)**:
+- **Query Analysis Bounds & Asymptotics (Lemma 3.4)**:
   - `noisyOrExpectedQueriesBound`, `noisyOrRepairedExpectedQueriesBound`,
     `noisyOrExpectedQueries_le_bound`, `noisyOrExpectedQueriesBound_le`,
     `checkBitExpectedQueries_sandwich`.
@@ -45,13 +45,12 @@ counterexamples, and Theorem 2.2 summary live in `NoisyORAlgo.lean`.
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 2.3 (`\label{thm:or-upper}`, lines 244–250).
-  - Section 3.2 (`\label{sec:or-upper}`, `\label{alg:noisyor}`, `\label{lemma:sno_error}`,
-    `\label{lemma:number-queries-or}`, lines 381–478).
+  - Section 2.3 (lines 244–250).
+  - Section 3.2 (lines 381–478).
 
 ## Formalization Notes
 
-See `Papers/arxiv-2309.03986/NoisyORAlgo.lean` and `Papers/arxiv-2309.03986/README.md`
+See `Papers/arxiv_2309_03986/NoisyORAlgo.lean` and `README.md`
 (`## Formalization Notes`) for the Algorithm 3 `δ/2` `\textsc{Tournament\_OR}` rescaling and
 fixed-`δ` Lemma 3.3 counterexamples.
 -/
@@ -66,8 +65,8 @@ namespace Papers.arxiv_2309_03986
 /-! ### Section 3.2: Proposed `NoisyOR` Algorithm (Algorithm 3), Error Analysis (Lemma 3.3),
 and Query Complexity (Lemma 3.4 & Theorem 2.2) -/
 
-/-- Candidate set cutoff $\max\left(\log n, \, n \delta \log(1/\delta)\right)$ in Line 9 of
-Algorithm 3 (`\textsc{NoisyOR}`, `\label{alg:noisyor}`). -/
+/-- Candidate set cutoff $\max\left(\log n, \, n \delta \log(1/\delta)\right)$ in Line 8 of
+Algorithm 3 (`\textsc{NoisyOR}`). -/
 noncomputable def noisyOrStage1Cutoff (n : ℕ) (δ : ℝ) : ℝ :=
   max (Real.log (n : ℝ)) ((n : ℝ) * δ * Real.log (1 / δ))
 
@@ -113,7 +112,7 @@ theorem noisyOrOneErrorBound_def (r : ℕ) (δ p : ℝ) :
 /-- Error probability upper bound of `\textsc{NoisyOR}` (Algorithm 3) on the all-zero input
 sequence $\mathbf{x}_0$ ($\mathsf{OR}(\mathbf{x}_0) = 0$): bounded by the union bound of
 $\mathbb{P}(\mathcal{B}) \le \mathbb{P}(\mathrm{Binom}(n, \delta) \ge
-  \mathrm{noisyOrStage1Cutoff}(n, \delta))$ (Stage 1 candidate count reaching Line 9 threshold)
+  \mathrm{noisyOrStage1Cutoff}(n, \delta))$ (Stage 1 candidate count reaching Line 8 threshold)
 and $\mathbb{P}(\mathcal{E}_0 \mid \mathcal{B}^c) \le \mathrm{checkBitErrorProb}(\delta, p)$
 (`\textsc{Tournament\_OR}` returning $1$ on an all-zero candidate vector in Line 11). -/
 noncomputable def noisyOrZeroErrorBound (n : ℕ) (δ p : unitInterval) : ℝ :=
@@ -127,17 +126,17 @@ theorem noisyOrZeroErrorBound_def (n : ℕ) (δ p : unitInterval) :
         checkBitErrorProb (δ : ℝ) (p : ℝ) := by
   unfold noisyOrZeroErrorBound; rfl
 
-/-- **Lemma 3.3, Case 1 (`\label{lemma:sno_error}`, lines 416–420 of `.tex`)**:
+/-- **Lemma 3.3, Case 1 (lines 416–420 of `.tex`)**:
 for any candidate set size $r \in \mathbb{N}$, $\delta \in (0, 1/2)$, and $p \in (0, 1/2)$,
 on an input sequence with $\mathsf{OR}(\mathbf{x}) = 1$, the error probability upper bound
 `noisyOrOneErrorBound r δ p` is nonnegative and at most $2\delta$. -/
 theorem noisyOrOneErrorBound_le_two_mul_delta (r : ℕ) {δ p : ℝ}
     (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2) :
     0 ≤ noisyOrOneErrorBound r δ p ∧ noisyOrOneErrorBound r δ p ≤ 2 * δ := by
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
-  have htour := tournamentOr_error_and_queries_bounds r hδ0 hδ12 hp0 hp12
+  obtain ⟨hcb_nn, hcb_err, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨htour_nn, htour_err, _⟩ := tournamentOr_error_and_queries_bounds r hδ0 hδ12 hp0 hp12
   unfold noisyOrOneErrorBound
-  exact ⟨add_nonneg hcb.1 htour.1, by linarith [hcb.2.1, htour.2.1]⟩
+  exact ⟨add_nonneg hcb_nn htour_nn, by linarith⟩
 
 private lemma mul_log_one_div_le_one_sub {x : ℝ} (hx : 0 < x) :
     x * Real.log (1 / x) ≤ 1 - x := by
@@ -146,7 +145,7 @@ private lemma mul_log_one_div_le_one_sub {x : ℝ} (hx : 0 < x) :
     _ ≤ x * (1 / x - 1) := mul_le_mul_of_nonneg_left hlog hx.le
     _ = 1 - x := by field_simp [hx.ne']
 
-/-- **Lemma 3.3, Case 2 Regime 1 (`\label{lemma:sno_error}`, lines 431–438 of `.tex`)**:
+/-- **Lemma 3.3, Case 2 Regime 1 (lines 431–438 of `.tex`)**:
 for $\delta \in (0, 1/\exp 1]$, the Stage 1 false-positive count tail above
 $n \delta \log(1/\delta)$ (and hence above `noisyOrStage1Cutoff n δ`) satisfies
 $$\mathbb{P}\left(\mathrm{Binom}(n, \delta) \ge \mathrm{noisyOrStage1Cutoff}(n, \delta)\right)
@@ -180,7 +179,7 @@ theorem noisyOr_allZero_tail_regime1 (n : ℕ) (δ : unitInterval)
   simp only [Set.mem_ofPred_eq] at hk ⊢
   linarith [le_noisyOrStage1Cutoff_right n (δ : ℝ)]
 
-/-- **Lemma 3.3, Case 2 Regime 2 (`\label{lemma:sno_error}`, lines 440–447 of `.tex`)**:
+/-- **Lemma 3.3, Case 2 Regime 2 (lines 440–447 of `.tex`)**:
 for $n \ge 1$ and $\delta \in (0, (\log n)/n]$ with $\delta < 1$, the Stage 1 false-positive
 count tail above $\log n$ (and hence above `noisyOrStage1Cutoff n δ`) satisfies
 $$\mathbb{P}\left(\mathrm{Binom}(n, \delta) \ge \mathrm{noisyOrStage1Cutoff}(n, \delta)\right)
@@ -212,7 +211,7 @@ theorem noisyOr_allZero_tail_regime2 {n : ℕ} (hn : 1 ≤ n) (δ : unitInterval
   · rw [hset]
     exact chernoff_binom_kl_threshold n δ hδ0 hδ1 hδ_le hq1
 
-/-- **Lemma 3.3, Case 2 (`\label{lemma:sno_error}`, lines 422–427 of `.tex`)**:
+/-- **Lemma 3.3, Case 2 (lines 422–427 of `.tex`)**:
 for any $n \in \mathbb{N}$, $\delta, p \in (0, 1/2)$, whenever the Stage 1 cutoff tail event
 $\mathcal{B}$ has probability at most $\delta$, the all-zero error bound
 `noisyOrZeroErrorBound n δ p` is at most $2\delta$. -/
@@ -221,9 +220,9 @@ theorem noisyOrZeroErrorBound_le_two_mul_delta (n : ℕ) (δ p : unitInterval)
     (hp0 : 0 < (p : ℝ)) (hp12 : (p : ℝ) < 1 / 2)
     (hB : Bin(n, δ).real {k : ℕ | noisyOrStage1Cutoff n (δ : ℝ) ≤ (k : ℝ)} ≤ (δ : ℝ)) :
     0 ≤ noisyOrZeroErrorBound n δ p ∧ noisyOrZeroErrorBound n δ p ≤ 2 * (δ : ℝ) := by
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨hcb_nn, hcb_err, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   unfold noisyOrZeroErrorBound
-  exact ⟨add_nonneg measureReal_nonneg hcb.1, by linarith [hcb.2.1]⟩
+  exact ⟨add_nonneg measureReal_nonneg hcb_nn, by linarith⟩
 
 /-- **Explicit Regime 1 KL lower bound and $o(\delta)$ tail decay** (lines 434–438 of `.tex`):
 via `binaryKLDiv_ge_mul_log_div_add_sub`, for $\delta \in (0, 1)$,
@@ -444,7 +443,7 @@ theorem noisyOrExpectedQueries_le_bound (n r : ℕ) {δ p : ℝ}
     (hr : (r : ℝ) ≤ noisyOrStage1Cutoff n δ) :
     (n : ℝ) * checkBitExpectedQueries δ p + tournamentOrExpectedQueries r δ p ≤
       noisyOrExpectedQueriesBound n δ p := by
-  have htour := (tournamentOr_error_and_queries_bounds r hδ0 hδ12 hp0 hp12).2.2.2.2
+  obtain ⟨_, _, _, _, htour⟩ := tournamentOr_error_and_queries_bounds r hδ0 hδ12 hp0 hp12
   have hent_pos : 0 < 1 - Real.binEntropy p := one_sub_binEntropy_pos p
   have hkl_pos : 0 < bscKL p := bscKL_pos hp0 hp12
   have hlog_pos : 0 < Real.log (1 / δ) := Real.log_pos ((one_lt_div hδ0).mpr (by linarith))
@@ -474,9 +473,9 @@ theorem noisyOrExpectedQueriesBound_le (n : ℕ) {δ p : ℝ}
         tournamentConst *
           (noisyOrStage1Cutoff n δ / (1 - Real.binEntropy p) +
             noisyOrStage1Cutoff n δ * Real.log (1 / δ) / bscKL p) := by
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨_, _, _, hcb_q1, hcb_q2, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   have h1 : checkBitExpectedQueries δ p ≤ Real.log (1 / δ) / bscKL p + 1 / (1 - 2 * p) :=
-    hcb.2.2.2.1.trans hcb.2.2.2.2.1
+    hcb_q1.trans hcb_q2
   have hmul := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg n)
   unfold noisyOrExpectedQueriesBound
   linarith [show (n : ℝ) * (Real.log (1 / δ) / bscKL p + 1 / (1 - 2 * p)) =
@@ -554,8 +553,8 @@ theorem checkBitExpectedQueries_sandwich {δ p : ℝ}
     (1 - 2 * δ) * ((Real.log (1 / δ) - Real.log 2) / bscKL p) ≤
       checkBitExpectedQueries δ p ∧
     checkBitExpectedQueries δ p ≤ Real.log (1 / δ) / bscKL p + 1 / (1 - 2 * p) := by
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
-  refine ⟨?_, hcb.2.2.2.1.trans hcb.2.2.2.2.1⟩
+  obtain ⟨_, _, _, hcb_q1, hcb_q2, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  refine ⟨?_, hcb_q1.trans hcb_q2⟩
   rw [checkBitExpectedQueries_def]
   set K : ℕ := checkBitThreshold δ p
   set r : ℝ := (1 - p) / p
@@ -623,8 +622,8 @@ theorem tendsto_log_one_div_atTop_or {δ : ℕ → ℝ} (hδ0 : ∀ k, 0 < δ k)
   rw [heq]
   exact Real.tendsto_log_atTop.comp hinv
 
-/-- **Lemma 3.4 & Theorem 2.2 Relative Excess Vanishing (`\label{lemma:number-queries-or}`,
-`\label{thm:or-upper}`)**: for fixed $p \in (0, 1/2)$ and any sequence $\delta : \mathbb{N} \to
+/-- **Lemma 3.4 & Theorem 2.2 Relative Excess Vanishing**: for fixed $p \in (0, 1/2)$ and any
+sequence $\delta : \mathbb{N} \to
 \mathbb{R}$ with $\delta_n \in (0, 1/2)$ and $\delta_n \to 0$,
 $$\lim_{n \to \infty}
   \frac{\mathrm{noisyOrExpectedQueriesBound}(n, \delta_n, p) -
@@ -683,7 +682,7 @@ theorem noisyOr_upper_bound_asymptotic_excess {p : ℝ} {δ : ℕ → ℝ}
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow_lim hhigh_lim ?_ ?_
   · filter_upwards [eventually_ge_atTop 1, hlog_top.eventually_gt_atTop 0] with n hn hlog_pos
     have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
-    have hsw := (checkBitExpectedQueries_sandwich (hδ0 n) (hδ12 n) hp0 hp12).1
+    have hsw := (checkBitExpectedQueries_sandwich (hδ0 n) (hδ12 n) hp0 hp12).left
     have hcut_nn : 0 ≤ noisyOrStage1Cutoff n (δ n) :=
       noisyOrStage1Cutoff_nonneg n (hδ0 n).le (hδ1 n).le
     have htour_nn :
@@ -729,8 +728,8 @@ theorem noisyOr_upper_bound_asymptotic_excess {p : ℝ} {δ : ℕ → ℝ}
       field_simp [hn_pos.ne', hkl_pos.ne', hlog_pos.ne', h12_pos.ne', hent_pos.ne']
     rwa [hsim] at hdiv
 
-/-- **Lemma 3.4 & Theorem 2.2 Asymptotic $(1 + o(1))$ Ratio (`\label{lemma:number-queries-or}`,
-`\label{thm:or-upper}`)**: for fixed $p \in (0, 1/2)$ and any sequence $\delta : \mathbb{N} \to
+/-- **Lemma 3.4 & Theorem 2.2 Asymptotic $(1 + o(1))$ Ratio**: for fixed $p \in (0, 1/2)$ and any
+sequence $\delta : \mathbb{N} \to
 \mathbb{R}$ with $\delta_n \in (0, 1/2)$ and $\delta_n \to 0$,
 $$\lim_{n \to \infty}
   \frac{\mathrm{noisyOrExpectedQueriesBound}(n, \delta_n, p)}
@@ -821,6 +820,5 @@ theorem noisyOrRepaired_upper_bound_asymptotic_ratio {p : ℝ} {δ : ℕ → ℝ
   unfold noisyOrRepairedExpectedQueriesBound noisyOrExpectedQueriesBound
   field_simp [hn_pos.ne', hkl_pos.ne', hlog_pos.ne', hent_pos.ne']
   ring
-
 
 end Papers.arxiv_2309_03986

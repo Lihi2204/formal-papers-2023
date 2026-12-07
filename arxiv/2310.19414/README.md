@@ -1,5 +1,7 @@
 # `arxiv-2310.19414` — Semigroups of Transformations Whose Characters Belong to a Given Semigroup
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of:
 
 > Mosarof Sarkar and Shubh N. Singh, *Semigroups of transformations whose characters belong to a given semigroup*, *Communications in Algebra* (published online 2024-12-01, DOI: `10.1080/00927872.2024.2430408`), `arXiv:2310.19414v1` (`main.tex`).

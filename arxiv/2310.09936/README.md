@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2310.09936v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Álvaro Castañeda and Fernanda Torres,
 *A nonautonomous $C^r-$topological equivalence involving contractions and unbounded nonlinearities*
 (`arXiv:2310.09936v1`), verified solely under standard Lean axioms (`propext`, `Classical.choice`,
@@ -19,42 +21,7 @@ and **Theorem 4.2** via shift reduction to $f_0(t, 0) = 0$, whole-line flow exte
 $L^{2m}$ Lyapunov crossing-time homeomorphisms `(crossH, crossG)`, and proves **Theorem 5.2** by
 establishing $C^1$ regularity of `(crossH 0, crossG 0)` and lifting to a $C^r$-continuous
 topological equivalence via Whitney $C^\infty$ diffeomorphism approximation; see
-[Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes).
-
-## Refuted Key Results
-
-All refutations below are proved solely under standard Lean axioms, retaining every standing and
-local hypothesis `(2.3)`, **(P1)--(P5)** (for any $r \ge 1$), **(N)**, and $K \gamma < \alpha$,
-whose joint non-vacuity on $\mathbb{R}^n$ ($n \ge 1$) is proved in
-`Papers.arxiv_2310_09936.joint_standing_hypotheses_nonvacuous`:
-
-- **Lemma 3.3(i)** (Section 3, `main.tex:359-362`, `arXiv:2310.09936v1`) — refuted by
-  `Papers.arxiv_2310_09936.disproof_lemma_3_3_part_i` and (even restricted to strictly positive
-  times $t > 0$) `Papers.arxiv_2310_09936.disproof_lemma_3_3_part_i_pos_time` (see
-  [Formalization Notes](#formalization-notes)).
-- **Lemma 3.3(ii)** (Section 3, `main.tex:359-363`, `arXiv:2310.09936v1`) — refuted by
-  `Papers.arxiv_2310_09936.disproof_lemma_3_3_part_ii` and (even for $t > 0$)
-  `Papers.arxiv_2310_09936.disproof_lemma_3_3_part_ii_pos_time` (see
-  [Formalization Notes](#formalization-notes)).
-- **Lemma 3.5 (uniform-in-time continuity step)** (Section 3, `main.tex:553, 598-602`,
-  `arXiv:2310.09936v1`) — refuted by
-  `Papers.arxiv_2310_09936.disproof_lemma_3_5_uniform_in_time` (while the fixed-$t$ statement of
-  Lemma 3.5 holds and is proved in
-  `Papers.arxiv_2310_09936.lemma_3_5_zStarIter_uniformContinuous_fixed_time`; see
-  [Formalization Notes](#formalization-notes)).
-- **Palmer--Lin construction $(H, G)$ for Definitions 3.1, 4.1, and 5.1**
-  (`main.tex:247-340, 611-628, 774-776, 886-887`, `arXiv:2310.09936v1`) — refuted by
-  `Papers.arxiv_2310_09936.disproof_palmer_lin_maps_top_equiv`, showing that for every bounded
-  continuous solution $z^*$ of (3.2) on the model system $A(t) = -2 I_n$, $f(t, y) = y$, the pair
-  $(H, G)$ violates Definition 3.1 (ii) for $H$ and Definition 3.1 (iii) for $G$, and therefore
-  fails Definitions 3.1, 4.1, and 5.1 (see [Formalization Notes](#formalization-notes)).
-
-**Downstream results not formalized:** None (Theorems 3.6, 4.2, and 5.2 hold generally and are all
-formally proved in `LyapunovEquivalence.lean` and `Section5.lean`; only Lemma 3.3, the
-uniform-in-time step of Lemma 3.5, and the specific Palmer--Lin maps $(H, G)$ are refuted). All
-sound portions of Section 3 and Section 4 for the Palmer--Lin maps (Picard convergence, Remark 3.2,
-conjugacy, spatial homeomorphisms, joint continuity on $\mathbb{R}^+ \times \mathbb{R}^n$,
-Lemma 3.4, and fixed-time Lemma 3.5) are proved in `Papers/arxiv_2310_09936/Section3.lean`.
+[Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -87,8 +54,8 @@ Lemma 3.4, and fixed-time Lemma 3.5) are proved in `Papers/arxiv_2310_09936/Sect
   $f(t, y) = y$ on `Vec n` ($n > 0$), joint non-vacuity (`joint_standing_hypotheses_nonvacuous`),
   Section 2 counterexamples (`disproof_proposition_2_4_upper_literal`,
   `disproof_proposition_2_4_lower_literal`,
-  `disproof_proposition_2_2_uniqueness_without_initial_zero`), and the refuted key results listed
-  above.
+  `disproof_proposition_2_2_uniqueness_without_initial_zero`), and the negated claims in
+  [Formalization Notes](#formalization-notes).
 - [`ShiftReduction.lean`](Papers/arxiv_2310_09936/ShiftReduction.lean): bounded continuous solution `exists_bounded_sol_from_zero`,
   shifted nonlinearity `shiftedF`, hypothesis preservation, and equivalence transfer lemmas.
 - [`FlowExtension.lean`](Papers/arxiv_2310_09936/FlowExtension.lean) and [`YFlowBounds.lean`](Papers/arxiv_2310_09936/YFlowBounds.lean): whole-line
@@ -141,11 +108,20 @@ Lemma 3.4, and fixed-time Lemma 3.5) are proved in `Papers/arxiv_2310_09936/Sect
 This document records mathematical discrepancies identified in Álvaro Castañeda and Fernanda Torres,
 *A nonautonomous $C^r-$topological equivalence involving contractions and unbounded nonlinearities*
 (`arXiv:2310.09936v1`, `main.tex`), all verified in Lean 4 solely
-under standard Lean axioms.
+under standard Lean axioms, retaining every standing and local hypothesis `(2.3)`, **(P1)--(P5)**
+(for any $r \ge 1$), **(N)**, and $K \gamma < \alpha$, whose joint non-vacuity on $\mathbb{R}^n$
+($n \ge 1$) is proved in `Papers.arxiv_2310_09936.joint_standing_hypotheses_nonvacuous`.
+
+**Downstream results not formalized:** None (Theorems 3.6, 4.2, and 5.2 hold generally and are all
+formally proved in `LyapunovEquivalence.lean` and `Section5.lean`; only Lemma 3.3, the
+uniform-in-time step of Lemma 3.5, and the specific Palmer--Lin maps $(H, G)$ are negated). All
+sound portions of Section 3 and Section 4 for the Palmer--Lin maps (Picard convergence, Remark 3.2,
+conjugacy, spatial homeomorphisms, joint continuity on $\mathbb{R}^+ \times \mathbb{R}^n$,
+Lemma 3.4, and fixed-time Lemma 3.5) are proved in `Papers/arxiv_2310_09936/Section3.lean`.
 
 ---
 
-### 1. Refuted Key Lemma 3.3 (Section 3, `main.tex:359-366`)
+### 1. Lemma 3.3 (Section 3, `main.tex:359-366`)
 
 **Compiled claim (`main.tex:359-366`, `arXiv:2310.09936v1`):** Under **(P1)--(P4)**, **(N)**, and
 $K \gamma < \alpha$, the solutions of (3.3), (3.5), and (3.7) satisfy:

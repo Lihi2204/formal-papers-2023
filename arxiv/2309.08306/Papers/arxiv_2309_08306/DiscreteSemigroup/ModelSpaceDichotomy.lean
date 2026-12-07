@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see

@@ -51,7 +51,7 @@ classifications of generalized Cayley graphs:
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 4:
+`arXiv:2310.19370v2`, Section 4:
 
 * Section 4, Lemma 4.1 (`\label{lem4.0}`): `genCayleyOmega_conj`, `genCayleyBigOmega_conj`,
   `genCayleyMho_conj`, `IsGenCayleySet.conj`, `genCayleyConjIso`.

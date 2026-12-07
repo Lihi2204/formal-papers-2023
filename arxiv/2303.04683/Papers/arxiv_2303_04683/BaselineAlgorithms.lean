@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Zhao, Xinyu Zhou, Yang Li, Liangxin
    Qian, "Optimizing Utility-Energy Efficiency for the Metaverse over Wireless Networks under
-   Physical Layer Security", arXiv:2303.04683 (v1), https://arxiv.org/abs/2303.04683. Original
+   Physical Layer Security", arXiv:2303.04683 (v2), https://arxiv.org/abs/2303.04683. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Bandwidth-Only Waterfilling, Alternating Optimization, and Metaverse Network Witness
 
-Formalizes Appendix C (`\label{sec:baseline model}`, Subsections C.2–C.3) of `arXiv:2303.04683v1`
+Formalizes Appendix C (`\label{sec:baseline model}`, Subsections C.2–C.3) of `arXiv:2303.04683v2`
 and re-exports `PowerAllocation` (Appendix C.1 & D.2–D.4), culminating in an intended-domain
 2-user heterogeneous Metaverse wireless FDMA network witness.
 

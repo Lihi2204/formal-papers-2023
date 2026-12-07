@@ -98,7 +98,8 @@ noncomputable def transcriptKL (pol : RandQueryPolicy ι Q α) (ν μ : Q → �
 theorem sum_expectedQueryCount_eq_expectedTotalQueries [Fintype Q] [DecidableEq Q]
     (pol : RandQueryPolicy ι Q α) (ν : Q → ℝ) :
     ∑ q : Q, pol.expectedQueryCount ν q = pol.expectedTotalQueries ν := by
-  unfold expectedQueryCount expectedTotalQueries
+  change ∑ q : Q, (∑ s : ι, pol.weight s * (pol.tree s).expectedQueryCount ν q) =
+    ∑ s : ι, pol.weight s * (pol.tree s).expectedTotalQueries ν
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun s _ ↦ ?_
   rw [← Finset.mul_sum, QueryTree.sum_expectedQueryCount_eq_expectedTotalQueries]
@@ -110,7 +111,7 @@ theorem expectedQueryCount_nonneg [DecidableEq Q] (pol : RandQueryPolicy ι Q α
   Finset.sum_nonneg fun s _ ↦
     mul_nonneg (pol.weight_nonneg s) ((pol.tree s).expectedQueryCount_nonneg hν q)
 
-/-- **Lemma A.3 for Randomized Policies (Divergence Decomposition, `\label{lem:div}`)**:
+/-- **Lemma A.3 for Randomized Policies (Divergence Decomposition)**:
 for any randomized adaptive query policy `pol` and query environments $\nu, \mu : Q \to (0, 1)$,
 $$\mathrm{pol}.\mathrm{transcriptKL}\ \nu\ \mu =
   \sum_{q \in Q} \mathrm{pol}.\mathrm{expectedQueryCount}\ \nu\ q \cdot
@@ -149,7 +150,7 @@ theorem leCam_two_point_errorProb [DecidableEq α] (pol : RandQueryPolicy ι Q �
           (1 / 2) * (pol.weight s * (pol.tree s).errorProb ν₀ y₀) +
             (1 / 2) * (pol.weight s * (pol.tree s).errorProb ν₁ y₁) := by
       intro s
-      have hs := ((pol.tree s).leCam_bretagnolle_huber_errorProb hν₀ hν₁ hne).1
+      have hs := ((pol.tree s).leCam_bretagnolle_huber_errorProb hν₀ hν₁ hne).left
       have htan :
           Real.exp m * (1 + (-(pol.tree s).transcriptKL ν₀ ν₁) - m) ≤
             Real.exp (-(pol.tree s).transcriptKL ν₀ ν₁) := by
@@ -349,8 +350,8 @@ theorem evalTreeAux_outputProb_mono [DecidableEq α] (s : SeqStrategy Q α) {ν 
       simp only [QueryTree.outputProb_node]
       exact add_le_add
         (mul_le_mul_of_nonneg_left (evalTreeAux_outputProb_mono s hν a hnm' _)
-          (sub_nonneg.mpr (hν q).2))
-        (mul_le_mul_of_nonneg_left (evalTreeAux_outputProb_mono s hν a hnm' _) (hν q).1)
+          (sub_nonneg.mpr (hν q).right))
+        (mul_le_mul_of_nonneg_left (evalTreeAux_outputProb_mono s hν a hnm' _) (hν q).left)
 
 /-- Antitonicity of non-termination probability `outputProb _ none` in the truncation horizon
 `n`. -/
@@ -373,8 +374,8 @@ theorem evalTreeAux_outputProb_none_anti [DecidableEq α] (s : SeqStrategy Q α)
       simp only [QueryTree.outputProb_node]
       exact add_le_add
         (mul_le_mul_of_nonneg_left (evalTreeAux_outputProb_none_anti s hν hnm' _)
-          (sub_nonneg.mpr (hν q).2))
-        (mul_le_mul_of_nonneg_left (evalTreeAux_outputProb_none_anti s hν hnm' _) (hν q).1)
+          (sub_nonneg.mpr (hν q).right))
+        (mul_le_mul_of_nonneg_left (evalTreeAux_outputProb_none_anti s hν hnm' _) (hν q).left)
 
 /-- Monotonicity of `expectedQueryCount _ q` in the truncation horizon `n`. -/
 theorem evalTreeAux_expectedQueryCount_mono [DecidableEq Q] (s : SeqStrategy Q α) {ν : Q → ℝ}
@@ -396,8 +397,9 @@ theorem evalTreeAux_expectedQueryCount_mono [DecidableEq Q] (s : SeqStrategy Q �
       exact add_le_add
         (add_le_add le_rfl
           (mul_le_mul_of_nonneg_left (evalTreeAux_expectedQueryCount_mono s hν q hnm' _)
-            (sub_nonneg.mpr (hν q₀).2)))
-        (mul_le_mul_of_nonneg_left (evalTreeAux_expectedQueryCount_mono s hν q hnm' _) (hν q₀).1)
+            (sub_nonneg.mpr (hν q₀).right)))
+        (mul_le_mul_of_nonneg_left
+          (evalTreeAux_expectedQueryCount_mono s hν q hnm' _) (hν q₀).left)
 
 /-- Monotonicity of `expectedTotalQueries` in the truncation horizon `n`. -/
 theorem evalTreeAux_expectedTotalQueries_mono (s : SeqStrategy Q α) {ν : Q → ℝ}
@@ -419,8 +421,9 @@ theorem evalTreeAux_expectedTotalQueries_mono (s : SeqStrategy Q α) {ν : Q →
       exact add_le_add
         (add_le_add le_rfl
           (mul_le_mul_of_nonneg_left (evalTreeAux_expectedTotalQueries_mono s hν hnm' _)
-            (sub_nonneg.mpr (hν q₀).2)))
-        (mul_le_mul_of_nonneg_left (evalTreeAux_expectedTotalQueries_mono s hν hnm' _) (hν q₀).1)
+            (sub_nonneg.mpr (hν q₀).right)))
+        (mul_le_mul_of_nonneg_left
+          (evalTreeAux_expectedTotalQueries_mono s hν hnm' _) (hν q₀).left)
 
 theorem evalTree_outputProb_mono [DecidableEq α] (s : SeqStrategy Q α) {ν : Q → ℝ}
     (hν : ∀ q, ν q ∈ Set.Icc 0 1) (a : α) :

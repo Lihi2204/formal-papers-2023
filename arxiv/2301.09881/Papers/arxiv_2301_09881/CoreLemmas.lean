@@ -26,17 +26,17 @@ and Ittai Abraham, *Fever: Optimal Responsive View Synchronisation* (`arXiv:2301
 
 * `FeverExecution.view_monotonicity`: Condition (1) of the view synchronisation task
   (Section 2, line 301).
-* `FeverExecution.lemma1_partial_clock_sync`: Lemma 1 (`\label{lem1}`, lines 418–441), proving
+* `FeverExecution.lemma1_partial_clock_sync`: Lemma 1 (Section 4, lines 418–441), proving
   that `(†_{Γ, τ})` holds at all global times `τ ≥ 0`.
-* `FeverExecution.lemma2_first_initial_view`: Lemma 2 (`\label{lem2}`, lines 443–454),
+* `FeverExecution.lemma2_first_initial_view`: Lemma 2 (Section 4, lines 443–454),
   characterizing the first entry time `t(v)` into an initial view `v`.
 * `FeverExecution.qc_epoch_sequential`: Sequentiality of QCs within an epoch (Section 4,
   line 462).
-* `FeverExecution.lemma3_next_initial_view_time`: Lemma 3 (`\label{lem3}`, lines 466–472),
+* `FeverExecution.lemma3_next_initial_view_time`: Lemma 3 (Section 4, lines 466–472),
   expressing `t(v + k)` as the exact minimum over `t(v) + k * Γ` and `s_j + (k - 1 - j) * Γ`.
 * `FeverExecution.initial_view_vc_sent_by`: Unconditional VC broadcast bound for every initial
   view with a correct leader.
-* `FeverExecution.lemma4_honest_leader_qcs`: Repaired Lemma 4 (`\label{lem4}`, lines 479–484),
+* `FeverExecution.lemma4_honest_leader_qcs`: Repaired Lemma 4 (Section 4, lines 479–484),
   showing that a correct leader `lead(v)` with `t(v) ≥ GST` produces QCs for all views in
   `[v, v + k - 2)` by time `min (t(v + k)) (t(v) + Γ + 2 * δ + (j + 1) * Γ)` and all correct
   processors receive them.
@@ -184,7 +184,7 @@ private theorem lemma1_aux : ∀ m : ℕ, ∀ τ : ℝ, 0 ≤ τ →
       have hsucc : P.viewClock (u + 1) = P.viewClock u + P.Γ := P.viewClock_succ u
       linarith
 
-/-- **Lemma 1** (`\label{lem1}`, Section 4 lines 418–441 of `arXiv:2301.09881`): for every global
+/-- **Lemma 1** (Section 4, lines 418–441 of `arXiv:2301.09881`): for every global
 time `τ ≥ 0`, partial clock synchronisation `(†_{Γ, τ})` holds. -/
 theorem lemma1_partial_clock_sync {τ : ℝ} (hτ : 0 ≤ τ) :
     PartialClockSync P E.byzantine P.Γ (fun p => E.toRawTrace.clock p τ) :=
@@ -309,7 +309,7 @@ theorem lemma2_exists_enter {v : ℕ} (hv : P.IsInitial v) :
   rw [heq] at hw
   exact ⟨p, hp, hw, le_antisymm hle hge⟩
 
-/-- **Lemma 2** (`\label{lem2}`, Section 4 lines 443–454 of `arXiv:2301.09881`): if `v` is initial
+/-- **Lemma 2** (Section 4, lines 443–454 of `arXiv:2301.09881`): if `v` is initial
 and `τ` is the first time any correct processor enters a view `≥ v`, then `τ = t(v)`, and:
 (i) a correct processor enters view `v` at `τ`;
 (ii) no correct processor enters any view `v' > v` at `τ`; and
@@ -422,7 +422,7 @@ noncomputable def lemma3RHS (v : ℕ) : ℝ := by
     else
       E.tView v + (P.k : ℝ) * P.Γ
 
-/-- **Lemma 3** (`\label{lem3}`, Section 4 lines 466–472 of `arXiv:2301.09881`): for any initial
+/-- **Lemma 3** (Section 4, lines 466–472 of `arXiv:2301.09881`): for any initial
 view `v`, the first time `t(v + k)` at which any correct processor enters view `v + k` is the
 minimum of `{t(v) + k * Γ} ∪ {s_j + (k - 1 - j) * Γ : j ∈ [0, k), s_j ↓}`. -/
 theorem lemma3_next_initial_view_time {v : ℕ} (hv : P.IsInitial v) :
@@ -1108,13 +1108,13 @@ private theorem lemma4_run {v : ℕ} (hv : P.IsInitial v)
       · exact ih (d - 2) (by omega) (m + 2) (by omega) h2
       · exact hdone
 
-/-- **Lemma 4 (repaired)** (`\label{lem4}`, Section 4 lines 479–484 of `arXiv:2301.09881`):
+/-- **Lemma 4 (repaired)** (Section 4, lines 479–484 of `arXiv:2301.09881`):
 if `v` is initial, `lead(v)` is correct, and `t(v) ≥ GST`, then for every `j ∈ [0, k - 2)`:
 1. `lead(v)` produces a QC for `v + j` at some time `tp ≤ s_j ≤ t(v + k)`;
 2. the first receipt time satisfies `s_j ≤ t(v) + Γ + 2 * δ + (j + 1) * Γ ≤ t(v) + k * Γ`; and
 3. every correct processor receives a QC for `v + j` by `t(v) + Γ + 2 * δ + (j + 1) * Γ + δ`.
 
-See `Witnesses.counterexample_lemma4_fast_quorum` for why the literal phrasing "all correct
+See `counterexample_lemma4_fast_quorum` for why the literal phrasing "all correct
 processors see QCs before entering `v + k`" requires this fast-quorum clarification. -/
 theorem lemma4_honest_leader_qcs {v : ℕ} (hv : P.IsInitial v)
     (hlead : P.lead v ∉ E.byzantine) (hgst : E.gst ≤ E.tView v)

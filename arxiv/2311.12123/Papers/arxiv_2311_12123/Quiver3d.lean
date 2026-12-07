@@ -27,10 +27,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Three-Dimensional Quiver Gauge Theories, Mirrors, and Reductions
 Formalizes the 3d $\mathcal{N}=4$ linear and star-shaped quiver gauge theories in Sections 2.4,
-3.3, and Appendix A of Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`), on canonical
+3.3, and Appendix A of Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v2`), on canonical
 `Quiver`, `TauCeti.LineQuiver`, `Quiver.nakajimaExpectedDim`, `TauCeti.AugmentedQuiver`,
 `Nat.Partition`, `LieAlgebra.SpecialLinear.sl`, and `Matrix.SpecialLinearGroup` carriers.
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 - Appendix A (`app:Trhosigma`, L3149--3255): `two_mul_titsForm_lineQuiver`, `tRhoSigmaFlavor`,
   `tRhoSigmaGaugeInt`, `tRhoSigma_excess`, `tRhoSigma_isBalanced_iff`,
   `tRhoSigma_balanced_run_of_count`, `tRhoSigma_higgsDim_eq`,
@@ -610,7 +610,7 @@ theorem tSuN_coulombDim (N : ℕ) :
       tRhoSigmaDimVec (TauCeti.Nat.Partition.ones N) (TauCeti.Nat.Partition.ones N) a) =
       (N : ℤ) * ((N : ℤ) - 1) := by
   rw [← (tRhoSigma_mirror_dims (ones_dominates_self N)).1, tSuN_higgsDim]
-/-- Counterexample for Appendix A (line 3194, arXiv:2311.12123v1): `σ^T < ρ` fails goodness on
+/-- Counterexample for Appendix A (line 3194, arXiv:2311.12123v2): `σ^T < ρ` fails goodness on
 `N = 3`, `ρ = [2, 1]`, `σ = [3]` (`gauge = -1`), whereas `T(su(2))` satisfies
 `σ^T.StrictlyDominates ρ`. -/
 theorem erratum_L3194_dominance_order_counterexample :
@@ -642,7 +642,7 @@ def slNilpotentCone (N : ℕ) : Set (LieAlgebra.SpecialLinear.sl (Fin N) ℂ) :=
 theorem slNilpotentCone_def (N : ℕ) :
     slNilpotentCone N =
       {M : LieAlgebra.SpecialLinear.sl (Fin N) ℂ | (M : Matrix (Fin N) (Fin N) ℂ) ^ N = 0} := by rfl
-/-- Counterexample for Appendix A (line 3234, arXiv:2311.12123v1):
+/-- Counterexample for Appendix A (line 3234, arXiv:2311.12123v2):
 `{M ∈ SL(N, ℂ) | M ^ N = 0}` is empty for every `N ≥ 1` because `det(M) = 1` forces
 `det(M ^ N) = 1 ≠ 0`. -/
 theorem erratum_L3234_nilpotentCone_SL_empty {N : ℕ} (hN : 1 ≤ N) :
@@ -1194,7 +1194,7 @@ theorem mirrorQuiverLt_hFree_even {N : ℕ} (d : IrregularHitchinDatum N) :
     conv_rhs => rw [← Nat.div_add_mod d.n d.q]
     exact dvd_add (dvd_mul_of_dvd_left h1 _) h2
   exact d.coprime_q_n.gcd_eq_one ▸ Nat.dvd_gcd h1 hn
-/-- Counterexample for Section 2.4.1 (step 4, line 703, arXiv:2311.12123v1): on
+/-- Counterexample for Section 2.4.1 (step 4, line 703, arXiv:2311.12123v2): on
 $D_3^5(\mathfrak{sl}_6, [1^6])$ ($m = 1, q = 3, n = 5, \mu = 1, \nu = 2$), joining Tail B to
 $\mathfrak{u}(N - \nu - 1) = \mathfrak{u}(3)$ instead of $\mathfrak{u}(N - \mu - 1) =
 \mathfrak{u}(4)$ breaks goodness at $\mathfrak{u}(4)$ (`Nf = 5 < 8`) and balance at

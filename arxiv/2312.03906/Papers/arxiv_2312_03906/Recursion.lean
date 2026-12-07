@@ -37,9 +37,8 @@ and `Lemma normalizing`) from Gamarnik--Smedira (`arXiv:2312.03906v1`).
 ## Source correspondence
 
 - `sections/definitions.tex`: telescoping product (lines 76–98),
-  `eq:f_n` (lines 118–119), and Proposition `\label{recursion}` (lines 123–130).
-- `sections/preliminaries.tex`: Lemma `\label{recursive}`
-  (lines 7–12) and Lemma `\label{normalizing}` (lines 42–45).
+  Equation `(4)` (lines 118–119), and Proposition 2 (lines 123–130).
+- `sections/preliminaries.tex`: Lemma 3 (lines 7–12) and Lemma 4 (lines 42–45).
 
 ## Formalization Notes
 
@@ -676,7 +675,7 @@ theorem recursive_deconstruction_mul {G : SimpleGraph V} [DecidableRel G.Adj]
         _ = ∑ ns' ∈ Fintype.piFinset (fun _ : Fin ws.length ↦ S),
               (partitionFn G U' M N (assignPrefix β (v :: ws) (Fin.cons n₀ ns')) : ℝ) := rfl
 
-/-- **Lemma (Recursive Deconstruction)** (`\label{recursive}`, `sections/preliminaries.tex:7–12`):
+/-- **Lemma 3 (Recursive Deconstruction)** (`sections/preliminaries.tex:7–12`):
 $x(G[U], v \leftarrow n, \beta) = x(G[U], v \leftarrow 0, \beta) \cdot U_n(\mathbf{x})$. -/
 theorem recursive_deconstruction {G : SimpleGraph V} [DecidableRel G.Adj]
     {U : Finset V} {M N : ℕ} (hMN : M ≤ N) {β : V → Option ℕ}
@@ -716,7 +715,7 @@ private lemma marginalProb_update_eq_zero_of_not_feasible {G : SimpleGraph V} [D
   rw [marginalProb_def]
   split_ifs <;> simp [h0]
 
-/-- **Lemma (Normalizing Term)** (`\label{normalizing}`, `sections/preliminaries.tex:42–45`):
+/-- **Lemma 4 (Normalizing Term)** (`sections/preliminaries.tex:42–45`):
 $x(G[U], v \leftarrow 0, \beta) = L_b(\mathbf{x})^{-1}$. -/
 theorem normalizing_term {G : SimpleGraph V} [DecidableRel G.Adj]
     {U : Finset V} {M N : ℕ} (hMN : M ≤ N) {β : V → Option ℕ}
@@ -757,7 +756,7 @@ theorem normalizing_term {G : SimpleGraph V} [DecidableRel G.Adj]
   rw [hmul] at hsum2
   exact eq_inv_of_mul_eq_one_left hsum2
 
-/-- **Proposition (Recursion)** (`\label{recursion}`, `sections/definitions.tex:123–130`):
+/-- **Proposition 2 (Recursion)** (`sections/definitions.tex:123–130`):
 $x(G[U], v \leftarrow n, \beta) = f_{n, b}(\mathbf{x})$ for every $n \in [0, M]$. -/
 theorem marginalProb_eq_recursionMap {G : SimpleGraph V} [DecidableRel G.Adj]
     {U : Finset V} {M N : ℕ} (hMN : M ≤ N) {β : V → Option ℕ}

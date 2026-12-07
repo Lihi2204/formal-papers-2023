@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baojian Zhou, Yifan Sun, Reza Babanezhad,
-   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v1),
+   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v2),
    https://arxiv.org/abs/2305.16257. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,7 +13,7 @@ public import Papers.arxiv_2305_16257.Defs
 import Mathlib.Algebra.Order.Star.Real
 
 /-!
-# Basic Kernel Presentations and Spectral Bounds (`arXiv:2305.16257v1`)
+# Basic Kernel Presentations and Spectral Bounds (`arXiv:2305.16257v2`)
 
 Spectral properties of weighted Laplacians and normalized adjacency (`normAdj`), positive
 definiteness and invertibility of basic kernels (`symBasicKernelNorm`, `basicKernelUnnorm`,

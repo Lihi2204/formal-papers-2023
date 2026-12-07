@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juemin Lin, Jianchun Wu, "Deciding whether
-   a mapping torus is of full rank", arXiv:2306.07602, https://arxiv.org/abs/2306.07602.
+   a mapping torus is of full rank", arXiv:2306.07602v1, https://arxiv.org/abs/2306.07602v1.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2306_07602.Defs
 # Section 2: Preliminaries on Orbit Generators, Entry GCD, and Mapping Tori
 
 This module formalizes all results of Section 2 of Juemin Lin and Jianchun Wu,
-*Deciding whether a mapping torus is of full rank* (`arXiv:2306.07602`):
+*Deciding whether a mapping torus is of full rank* (`arXiv:2306.07602v1`):
 - `lemma_2_2_minOrbitGen_sub_smul_one` (Lemma 2.2): $m_A = m_{A - \lambda I}$.
 - `lemma_2_3_rank_mappingTorus` and `lemma_2_3_rank_mappingTorusOfAddAut` (Lemma 2.3):
   $\mathrm{rank}(\mathbb{Z}^n \rtimes_\phi \mathbb{Z}) = m_A + 1$ (Levitt--Metaftsis).
@@ -40,14 +40,14 @@ theorem lemma_2_2_minOrbitGen_sub_smul_one {n : ℕ} (A : Matrix (Fin n) (Fin n)
     minOrbitGen (A - c • 1) = minOrbitGen A :=
   Matrix.minOrbitGen_sub_smul_one A c
 
-/-- **Lemma 2.3 (`\label{LM}`, Levitt--Metaftsis, GL version)**: The rank of the free abelian
+/-- **Lemma 2.3 (Levitt--Metaftsis, GL version)**: The rank of the free abelian
 mapping torus $\mathbb{Z}^n \rtimes_g \mathbb{Z}$ induced by $g \in GL_n(\mathbb{Z})$ equals
 $m_g + 1$. -/
 theorem lemma_2_3_rank_mappingTorus {n : ℕ} (g : GL (Fin n) ℤ) :
     Group.rank (mappingTorus g) = minOrbitGen (g : Matrix (Fin n) (Fin n) ℤ) + 1 :=
   FreeByCyclic.rank_freeAbelianMappingTorus g
 
-/-- **Lemma 2.3 (`\label{LM}`, Levitt--Metaftsis, automorphism version)**: The rank of the free
+/-- **Lemma 2.3 (Levitt--Metaftsis, automorphism version)**: The rank of the free
 abelian mapping torus $\mathbb{Z}^n \rtimes_\phi \mathbb{Z}$ induced by
 $\phi \in \mathrm{Aut}(\mathbb{Z}^n)$ equals $m_A + 1$, where $A \in GL_n(\mathbb{Z})$ is the
 matrix of $\phi$ in the standard basis. -/

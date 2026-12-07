@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Hydrodynamic Scaling, GHD Transport, and Hydrodynamic Green's Function
 
 Formalizes Sections 5.1–5.3 (and introductory transport equations of Section 1) of Etienne Granet,
-*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v1`, under standard Lean axioms:
+*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v2`, under standard Lean axioms:
 
 1. **Hydrodynamic scaling and GHD transport** (§1 & §5.1–§5.2): rescaled coordinates, scaling
    predicates `IsHydrodynamicLimit` and `IsSmoothHydrodynamicLimit` with Euler-scale and short-time
@@ -40,7 +40,7 @@ Formalizes Sections 5.1–5.3 (and introductory transport equations of Section 1
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`): `\label{ghdlike}` (L188–L192),
+In `main.tex` (`arXiv:2303.17494v2`): `\label{ghdlike}` (L188–L192),
 `\label{hydro}` (L738–L754), `\label{smooth}` (L760), L764, `\label{ghdeq}` (L772–L780),
 `\label{hydrodynamicG}` (Lemma 3, L788–L883), `\label{gequal}` (L800), `\label{derivdetal}`
 (L804–L808), `\label{kbarq}` (L819), `\label{sum1}` (L831), `\label{decompo}` (L834),

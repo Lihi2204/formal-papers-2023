@@ -1,5 +1,7 @@
 # Conway's Game of Life is Omniperiodic (`arXiv:2312.02799v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Conway's Game of Life is Omniperiodic* by Nico Brown, Carson Cheng,
 Tanner Jacobi, Maia Karpovich, Matthias Merzenich, David Raucci, and Mitchell Riley. All main
 theorems and constructions are proved under standard Lean axioms (`propext`, `Classical.choice`,
@@ -29,16 +31,13 @@ theorems and constructions are proved under standard Lean axioms (`propext`, `Cl
   `Papers.arxiv_2312_02799.isStrictlyVolatile_robsP16`), `(p14)` Tumbler (`gallery14Config`) is
   not strictly volatile of period `14`: along its `14`-generation orbit on an `11 × 9` grid, six
   cells—specifically `(2, 4)`, `(3, 4)`, `(4, 4)`, `(6, 4)`, `(7, 4)`, and `(8, 4)`—become alive and
-  oscillate with minimal period `7 < 14`.
-- **Refuted key result — Section 2.7 (`omniperiodicity.tex:580`, `arXiv:2312.02799v1`):**
-  Strict volatility of `(p14)` Tumbler is disproved under standard Lean axioms (`propext`,
-  `Classical.choice`, `Quot.sound`) in
-  `Papers.arxiv_2312_02799.not_isStrictlyVolatile_gallery14` (with all six period-`7` live
-  cells verified in `Papers.arxiv_2312_02799.gallery14_period7_cells`, and standing-hypothesis
-  non-vacuity verified in `Papers.arxiv_2312_02799.isFiniteOscillator_gallery14`). Downstream
-  results not formalized (depend on refuted Section 2.7 strict-volatility remark): None
-  (omniperiodicity uses only `Dynamics.IsFiniteOscillator`, which holds for `(p14)` Tumbler in
-  `Papers.arxiv_2312_02799.isFiniteOscillator_gallery14`).
+  oscillate with minimal period `7 < 14`. Strict volatility of `(p14)` Tumbler is disproved under
+  standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
+  `Papers.arxiv_2312_02799.not_isStrictlyVolatile_gallery14` (with all six period-`7` live cells
+  verified in `Papers.arxiv_2312_02799.gallery14_period7_cells`, and standing-hypothesis
+  non-vacuity verified in `Papers.arxiv_2312_02799.isFiniteOscillator_gallery14`). No downstream
+  results are affected (omniperiodicity uses only `Dynamics.IsFiniteOscillator`, which holds for
+  `(p14)` Tumbler in `Papers.arxiv_2312_02799.isFiniteOscillator_gallery14`).
 - **Period-1 still life (`omniperiodicity.tex:141, 580`):** Section 1 reserves the term
   *oscillator* for patterns of period `≥ 2` (calling period-`1` patterns *still lifes*). Under
   `Dynamics.IsStrictlyVolatile`, any period-`1` still life such as `(p1)` Block (`gallery1Config`)

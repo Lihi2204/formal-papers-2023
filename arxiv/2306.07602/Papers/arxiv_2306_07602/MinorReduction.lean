@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juemin Lin, Jianchun Wu, "Deciding whether
-   a mapping torus is of full rank", arXiv:2306.07602, https://arxiv.org/abs/2306.07602.
+   a mapping torus is of full rank", arXiv:2306.07602v1, https://arxiv.org/abs/2306.07602v1.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.LinearCombination
 # Minor-GCD Basis Extension and Lemma 3.6 Reduction
 
 This module formalizes Lemma 3.6 of Juemin Lin and Jianchun Wu, *Deciding whether a mapping torus
-is of full rank* (`arXiv:2306.07602`), using `minOrbitGen_lt_of_twoVec_minorGcd_eq_one` imported
+is of full rank* (`arXiv:2306.07602v1`), using `minOrbitGen_lt_of_twoVec_minorGcd_eq_one` imported
 and re-exported from `Papers.arxiv_2306_07602.BasisExtension`:
 - `lemma_3_6_caseI`, `lemma_3_6_caseII`, `lemma_3_6_caseIII`, and
   `lemma_3_6_minOrbitGen_lt_of_typeHn`: any type $\mathcal{H}_n$ matrix satisfying condition (I),

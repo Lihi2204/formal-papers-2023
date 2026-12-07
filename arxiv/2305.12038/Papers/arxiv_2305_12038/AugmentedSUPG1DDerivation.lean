@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahdi Esmaily, Dongjie Jia,
    "Stabilized finite element methods for the time-spectral convection-diffusion equation",
-   arXiv:2305.12038 (v1), https://arxiv.org/abs/2305.12038v1. Original paper copyright (c) 2023
+   arXiv:2305.12038 (v4), https://arxiv.org/abs/2305.12038v4. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Complex.Sqrt
 # Appendix C Derivation, Characteristic Factorization, and Non-Singularity for 1D ASU
 
 This module formalizes the full algebraic derivation of the augmented SUPG (ASU) modified
-parameters from Appendix C of Esmaily and Jia (`arXiv:2305.12038v1`),
+parameters from Appendix C of Esmaily and Jia (`arXiv:2305.12038v4`),
 together with branch-cut-free factorization of the discrete characteristic polynomial and
 non-singularity of the ASU denominator on $|\beta| < \pi^2 / 3$.
 
@@ -41,7 +41,7 @@ non-singularity of the ASU denominator on $|\beta| < \pi^2 / 3$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.12038v1`):
+* `main.tex` (`arXiv:2305.12038v4`):
   * Appendix C, –: `asu_charRootPlus_mul_step_div`
     through `asu_derivation_unique_roots`.
   * Section 2.8: `discreteCharPoly_asu_factor`,

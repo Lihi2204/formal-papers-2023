@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. F. Barna, L. Matyas, "Analytic solutions
    for irregular diffusion equations with concentration dependent diffusion coefficients",
-   arXiv:2310.01466 (v1), https://arxiv.org/abs/2310.01466v1. Original paper copyright (c) 2023
+   arXiv:2310.01466 (v2), https://arxiv.org/abs/2310.01466v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Self-Similar Solutions for Power-Law Diffusion (`β = 1`, `n = -1`)
 
-Formalizes Subsection 2.3.2 of Barna and Mátyás (`arXiv:2310.01466v1`), analyzing the
+Formalizes Subsection 2.3.2 of Barna and Mátyás (`arXiv:2310.01466v2`), analyzing the
 exponential-linear self-similar profile for `β = 1, n = -1` (Eq. (21), Eqs. (22)–(26),
 Eq. (27)):
 

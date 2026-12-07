@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon J. A. Malham, "Coagulation,
-   non-associative algebras and binary trees", arXiv:2307.00029 (v1),
+   non-associative algebras and binary trees", arXiv:2307.00029 (v2),
    https://arxiv.org/abs/2307.00029. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ Formalizes level word-coding, lexicographic tree order, word-code magma algebra,
 linearised flow, Grassmannian coordinate-patch normalization, and non-planar binary tree
 equivalence, symmetry orbit cardinality, and truncated expansions from Sections 3, 4, and 5(i) of
 Simon J. A. Malham, *"Coagulation, non-associative algebras and binary trees"*,
-`arXiv:2307.00029v1`, under standard Lean axioms.
+`arXiv:2307.00029v2`, under standard Lean axioms.
 
 ## Source correspondence & errata
 
@@ -27,7 +27,7 @@ Simon J. A. Malham, *"Coagulation, non-associative algebras and binary trees"*,
   `proc:treeorder`, Example `ex:wordordering`, Prescription `prescription:Grassmannian`, Table
   `table:nonplanartrees`, word-code Remark, Equations `eq:approx`, `eq:approxnp`, `eq:order3`
   (`coagtrees.tex:1057-1309`, `1405-1410`), and Section 5(i) (`coagtrees.tex:1518-1542`).
-* Errata (`arXiv:2307.00029v1`): (1) `coagtrees.tex:1201-1203` states `B_m` attaches tree grade
+* Errata (`arXiv:2307.00029v2`): (1) `coagtrees.tex:1201-1203` states `B_m` attaches tree grade
   before `B̂_m`, giving `0 ≠ 1` at `∨` (`deriv_solExpVec_vee_ne_preScaled`); post-multiplying by
   output grade (`branchMatrixOp`) satisfies `∂_t f̂ = B_m f̂` (`hasDerivAt_solExpVec`).
   (2) Equation `eq:order3` (`coagtrees.tex:1407-1410`) omits `2^{σ(12)} = 2` on `(dt)^2 ξ(12)`

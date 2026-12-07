@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Yumoto, Tatsuhiro Misumi, "Equivalence
-   of lattice operators and graph matrices", arXiv:2311.11320 (v1),
-   https://arxiv.org/abs/2311.11320v1, DOI: https://doi.org/10.1093/ptep/ptae009. Original paper
+   of lattice operators and graph matrices", arXiv:2311.11320 (v3),
+   https://arxiv.org/abs/2311.11320v3, DOI: https://doi.org/10.1093/ptep/ptae009. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module formalizes the topological singular-homology Betti-number identities
 circles $T^1$ (`Circle`) and closed unit intervals $B^1 = [0, 1] \subset \mathbb{R}$
 (`unitInterval`), as well as the total Betti-number identities for $D$-dimensional spheres,
 cylinders, tori, and hypercubes, from Jun Yumoto and Tatsuhiro Misumi, *"Equivalence of lattice
-operators and graph matrices"* (`arXiv:2311.11320v1`), under standard Lean axioms.
+operators and graph matrices"* (`arXiv:2311.11320v3`), under standard Lean axioms.
 
 Every manifold is represented as a genuine topological space equipped with its standard Euclidean
 or product topology, and all Betti numbers are genuine rational singular homology ranks

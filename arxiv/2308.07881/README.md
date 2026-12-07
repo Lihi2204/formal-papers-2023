@@ -1,5 +1,7 @@
 # Representations of Smith Algebras Which Are Free over the Cartan Subalgebra (`arXiv:2308.07881`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vyacheslav Futorny, Samuel A. Lopes, and Eduardo M. Mendonça,
 *Representations of Smith algebras which are free over the Cartan subalgebra* (`arXiv:2308.07881`,
 *Journal of Algebra*, 2024, DOI `10.1016/j.jalgebra.2023.11.030`), proved unconditionally under
@@ -78,7 +80,7 @@ Paper definitions and theorems are stated directly on canonical shared carriers:
 - **Title**: *Representations of Smith algebras which are free over the Cartan subalgebra*
 - **Author(s)**: Vyacheslav Futorny, Samuel A. Lopes, Eduardo M. Mendonça
 - **Copyright**: Copyright © 2024 Vyacheslav Futorny, Samuel A. Lopes, Eduardo M. Mendonça (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.07881 (`arXiv:2308.07881`); DOI: https://doi.org/10.1016/j.jalgebra.2023.11.030; Journal of Algebra (Rank #77)
+- **Source**: https://arxiv.org/abs/2308.07881 (`arXiv:2308.07881v2`); DOI: https://doi.org/10.1016/j.jalgebra.2023.11.030; Journal of Algebra (Rank #77)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

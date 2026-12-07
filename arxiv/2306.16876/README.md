@@ -1,19 +1,21 @@
-# Vieta-Lucas Wavelet Based Schemes for the Numerical Solution of the Singular Models (`arXiv:2306.16876v1`)
+# Vieta-Lucas Wavelet Based Schemes for the Numerical Solution of the Singular Models (`arXiv:2306.16876v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Shivani Aeri, Rakesh Kumar, Dumitru Baleanu, and Kottakkaran Sooppy Nisar**,
 *"Vieta-Lucas Wavelet based schemes for the numerical solution of the singular models"*,
-`arXiv:2306.16876v1` (2023).
+`arXiv:2306.16876v2` (2023).
 
 ## Formalization Notes
 
 The notes below record statement discrepancies identified during the Lean 4 formalization of
 Shivani Aeri, Rakesh Kumar, Dumitru Baleanu, and Kottakkaran Sooppy Nisar, *"Vieta-Lucas Wavelet
-based schemes for the numerical solution of the singular models"*, `arXiv:2306.16876v1`
+based schemes for the numerical solution of the singular models"*, `arXiv:2306.16876v2`
 (`main.tex`).
 
 ### 1. Theorem 7.4 (`main.tex`, lines 736–764): Sign Reversal in the Rational Tail Integral and Active-Cell Dilation Factor
 
-#### Source Statement (`arXiv:2306.16876v1`, `main.tex` lines 737–740 and 748–760)
+#### Source Statement (`arXiv:2306.16876v2`, `main.tex` lines 737–740 and 748–760)
 
 For $M > 2$ and a function $Y$ on $[0, 2]$ satisfying $|Y''(\zeta)| \le H$ (Theorem 7.2),
 Theorem 7.4 states
@@ -81,7 +83,7 @@ Two arithmetic and indexing steps in this derivation affect the displayed right-
 - **Title**: *Vieta-Lucas Wavelet based schemes for the numerical solution of the singular models*
 - **Authors**: Shivani Aeri, Rakesh Kumar, Dumitru Baleanu, and Kottakkaran Sooppy Nisar
 - **Copyright**: Copyright © 2023 Shivani Aeri, Rakesh Kumar, Dumitru Baleanu, and Kottakkaran Sooppy Nisar (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2306.16876v1 (`arXiv:2306.16876v1`, submitted 2023-06-29; `math.NA`)
+- **Source**: https://arxiv.org/abs/2306.16876v2 (`arXiv:2306.16876v2`, submitted 2023-06-29; `math.NA`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is licensed without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of the CC BY 4.0 license (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv-2306.16876/`, `Papers/arxiv-2306.16876.lean`, and the accompanying documentation (`README.md`) constitute an AI-generated formalization adapted from `arXiv:2306.16876v1`, translating the mathematical definitions, statements, and proofs into Lean 4 and repairing one statement discrepancy in the Section 7 error-bound formula. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -89,7 +91,7 @@ Two arithmetic and indexing steps in this derivation affect the displayed right-
 ## Mathematical Scope
 
 Every formalizable definition, proposition, lemma, theorem, corollary, remark, and benchmark ODE
-solution in Sections 1–8 of `arXiv:2306.16876v1` is formalized and proved in **Lean with standard
+solution in Sections 1–8 of `arXiv:2306.16876v2` is formalized and proved in **Lean with standard
 axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external
 postulates:
 
@@ -133,7 +135,7 @@ postulates:
 
 ## Section-to-Module Mapping
 
-| Source Section (`arXiv:2306.16876v1`) | Lean Module | Highlights |
+| Source Section (`arXiv:2306.16876v2`) | Lean Module | Highlights |
 |:--- |:--- |:--- |
 | Sections 2 & 3 (`main.tex:112–305, 416`) | `Papers/arxiv-2306.16876/VietaLucas.lean` | `eval_C_eq_two_mul_cos_arccos`, `C_eq_sum_vietaLucasPowerCoeff`, `integral_eval_C_mul_eval_C_vietaLucasWeight`, `mul_mk_eval_C_eq`, `hasSum_eval_C_mul_pow`, `vietaLucas_ode_real`, `eval_C_eq_rodrigues`, `roots_C_real`, `pow_eq_sum_eval_C`, `shiftedVietaLucas`, `derivative_shiftedVietaLucas_eq_sum` |
 | Section 4 (`main.tex:306–362, 390–400, 439–467`) | `Papers/arxiv-2306.16876/Wavelets.lean` | `normalizedVietaLucas`, `waveletSupport`, `vietaLucasWavelet`, `waveletVec`, `waveletMeasure`, `integral_vietaLucasWavelet_mul_waveletMeasure`, `waveletCoeff`, `truncatedWaveletSeries` |

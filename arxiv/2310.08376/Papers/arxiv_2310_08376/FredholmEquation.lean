@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clemens Etl, Mauro Ballicchia, Mihail
    Nedjalkov, Josef Weinbub, "Wigner transport in linear electromagnetic fields",
-   arXiv:2310.08376 (v1), https://arxiv.org/abs/2310.08376, DOI:
+   arXiv:2310.08376 (v2), https://arxiv.org/abs/2310.08376, DOI:
    https://doi.org/10.1088/1751-8121/ad29a8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes Section 2.2.2, Appendix A, and Appendix B of Clemens Etl, Mauro Ballicchia,
 Mihail Nedjalkov, and Josef Weinbub, *Wigner transport in linear electromagnetic fields*
-(`arXiv:2310.08376v1`):
+(`arXiv:2310.08376v2`):
 
 * Properties of the 15-point central finite-difference phase-space stencil on `stencilPairs`:
   exact count of `15` active scattering transitions, unit total weight `∑ α_{i,j} = 1`, total
@@ -70,17 +70,17 @@ Mihail Nedjalkov, and Josef Weinbub, *Wigner transport in linear electromagnetic
 
 ## Source correspondence
 
-* Section 2.2.2 (`\label{gamma}`, lines 439–455 of `arXiv:2310.08376v1`):
+* Section 2.2.2 (`\label{gamma}`, lines 439–455 of `arXiv:2310.08376v2`):
   `finiteDiff_wignerRHS_add_gamma_eq_sum_stencil`, `linearField_finiteDiff_integralForm_eq`,
   `isFiniteDiffWignerPDESolutionOn_hamiltonian`, `isFiniteDiffWignerPDESolutionOn_of_fredholm`,
   `linearField_finiteDiff_integralForm_witness`, `mixedPartialPy2X_sq_mul`,
   `centralDiffPy2X_sq_mul`, `mixedPartialPxPyY_mul_mul`, `centralDiffPxPyY_mul_mul`.
-* Appendix A (`\label{writtenOut}`, lines 951–989 of `arXiv:2310.08376v1`):
+* Appendix A (`\label{writtenOut}`, lines 951–989 of `arXiv:2310.08376v2`):
   `card_filter_wignerStencilAlphaInt_ne_zero`, `sum_wignerStencilAlphaInt`,
   `sum_wignerStencilAlpha`, `sum_abs_wignerStencilAlphaInt`, `sum_abs_wignerStencilAlpha`,
   `sum_wignerStencilAlpha_mul_eq_writtenOut`.
 * Appendix B (`\label{RE}`, lines 990–1031 of
-  `arXiv:2310.08376v1`): `IsFredholmSecondKindSolution`, `IsAdjointFredholmSolution`,
+  `arXiv:2310.08376v2`): `IsFredholmSecondKindSolution`, `IsAdjointFredholmSolution`,
   `fredholmResolventTerm`, `adjointResolventTerm`, `isFredholmSecondKindSolution_tsum_resolvent`,
   `isAdjointFredholmSolution_tsum_resolvent`, `fredholm_exchange_lemma`,
   `fredholm_exchange_lemma_Icc`, `eval_eq_of_isAdjointFredholmSolution_kernel`,

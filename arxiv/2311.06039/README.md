@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2311.06039v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Stationary Phase Branch Shift in Continuum Mean-Field Integrals (Sections 3–4, `aipsamp8.tex` lines 118 and 177–178)**

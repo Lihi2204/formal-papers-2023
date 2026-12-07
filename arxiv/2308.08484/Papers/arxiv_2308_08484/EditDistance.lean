@@ -450,7 +450,7 @@ theorem exists_editReach_restrict (T : EdgeMergeTree V) (K : Finset V) (hK : T.V
       rcases S.contract_inducedWeight_cases c hc hKsub with
         ⟨hw_eq, hdel⟩ | ⟨v₀, hv₀, hc_in_v₀, _, _, _⟩
       · have hiso : EdgeMergeTree.Iso ((S.contract c hc).restrict K hKS') (S.restrict K hKS) :=
-          { toTreeIso := S.contract_restrictTreeIso c hc hKsub hKS' hKS
+          { toTreeIso := S.contractRestrictTreeIso c hc hKsub hKS' hKS
             map_weight := fun v hv hne ↦ by
               rw [restrict_verts] at hv
               rw [restrict_root, contract_root] at hne

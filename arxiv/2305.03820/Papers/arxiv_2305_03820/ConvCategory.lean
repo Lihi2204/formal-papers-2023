@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Hanks, Baike She, Matthew Hale, Evan
    Patterson, Matthew Klawonn, James Fairbanks, "Modeling Model Predictive Control: A Category
    Theoretic Framework for Multistage Control Problems", arXiv:2305.03820,
-   https://arxiv.org/abs/2305.03820v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.03820v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ public import Mathlib.CategoryTheory.Products.Basic
 
 This module formalizes the category-theoretic background and the strict symmetric monoidal category
 $\mathbf{Conv}$ of Rockafellar convex bifunctions over finite-dimensional Euclidean spaces from
-Sections 3, 4.1, and 4.2 of Hanks et al. (`arXiv:2305.03820v1`).
+Sections 3, 4.1, and 4.2 of Hanks et al. (`arXiv:2305.03820v2`).
 
 Objects of $\mathbf{Conv}$ (`ConvObj`) represent Euclidean spaces $\mathbb{R}^n$, and morphisms
 from $\mathbb{R}^m$ to $\mathbb{R}^n$ are jointly convex extended-real bifunctions
@@ -55,7 +55,7 @@ module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2305.03820v1`,
+Anchored to `main.tex` (`arXiv:2305.03820v2`,
 `\label{sec:background}` and `\label{sec:ConvCat}`):
 
 - `\label{def:cat}`, `\label{def:functor}` (`main.tex:459-551`):

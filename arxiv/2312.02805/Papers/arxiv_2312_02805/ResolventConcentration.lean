@@ -21,12 +21,12 @@ import TauCeti.Topology.ContinuousMap.Ascoli
 Pointwise and Banach-norm `L²` concentration bounds for the sparse resolvent method in Section 4
 of `arXiv:2312.02805v1`, proved under standard Lean axioms:
 
-1. **Pointwise Efron–Stein variance bounds** (`Theorem 2.7` variance half & `Proposition 4.7`
-   pointwise step): `integral_norm_sq_linearResolventExp_sub_le`,
+1. **Pointwise Efron–Stein variance bounds** (`Theorem 2.9` variance half & `Section 4.1
+   Proposition 1.7` pointwise step): `integral_norm_sq_linearResolventExp_sub_le`,
    `integral_norm_sq_weightedResolventFunctional_sub_le`,
    `integral_norm_sq_resolventFunctionalG_sub_le`, and `tendsto_variance_resolventFunctionalG`.
-2. **`WeightedContSpace` Banach-norm concentration** (`Proposition 4.7`,
-   `\label{pap1-Banachconcentration}`): `tendsto_sq_norm_constResolventElem_sub_expectation` and
+2. **`WeightedContSpace` Banach-norm concentration** (`Section 4.1 Proposition 1.7`):
+   `tendsto_sq_norm_constResolventElem_sub_expectation` and
    `tendsto_sq_norm_weightedResolventElem_sub_expectation`.
 
 ## Main declarations
@@ -40,10 +40,8 @@ of `arXiv:2312.02805v1`, proved under standard Lean axioms:
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`):
-* Section 2.2 (`\label{pap1-Resolventtheorem}`) and Section 4.1
-  (`\label{pap1-Banachconcentration}`, `\label{pap1-GNconcentration}`,
-  `\label{pap1-gNconcentration}`): Proposition 4.7 concentration in `WeightedContSpace` for `g_N`
-  and `G_N`.
+* Section 2.2 (Theorem 2.9) and Section 4.1 (`main.tex:1941–2068`):
+  Proposition 1.7 concentration in `WeightedContSpace` for `g_N` and `G_N`.
 -/
 
 public section
@@ -309,7 +307,7 @@ theorem integral_norm_sq_resolventFunctionalG_sub_le {Ω : ℕ → Type*}
   field_simp [hN0, hz.ne']
 
 /-- Variance of `resolventFunctionalG` vanishes as `N → ∞` in the sparse inhomogeneous Erdős–Rényi
-regime (`Var[G_N(u, z)] → 0` in Theorem 2.7). -/
+regime (`Var[G_N(u, z)] → 0` in Theorem 2.9). -/
 theorem tendsto_variance_resolventFunctionalG {Ω : ℕ → Type*}
     [∀ N, MeasurableSpace (Ω N)] {P : ∀ N, Measure (Ω N)}
     {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ} {ε : ℕ → ℝ} {lam : ℝ}
@@ -331,7 +329,7 @@ theorem tendsto_variance_resolventFunctionalG {Ω : ℕ → Type*}
   exact integral_norm_sq_resolventFunctionalG_sub_le hf hCf_pos.le hf_bdd
     (hε_nn (N + 1)) (hw (N + 1)) hM lam hz hu
 
-/-! ### Section 2: `WeightedContSpace` Banach-norm concentration (Proposition 4.7) -/
+/-! ### Section 2: `WeightedContSpace` Banach-norm concentration (Section 4.1 Proposition 1.7) -/
 
 private lemma integrable_constResolventElem {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
@@ -655,7 +653,7 @@ private lemma exists_finite_kernel_cover {f : ℝ → ℝ → ℝ} (hf : IsLipsc
   simpa [g, max_eq_left hy0, min_eq_left hyW] using hdist.le
 
 /-- Banach-space `L²` concentration for `constResolventElem` (`‖G_N - E[G_N]‖ → 0` in `L²` under
-the `WeightedContSpace` norm, Proposition 4.7). -/
+the `WeightedContSpace` norm, Section 4.1 Proposition 1.7). -/
 theorem tendsto_sq_norm_constResolventElem_sub_expectation {Ω : ℕ → Type*}
     [∀ N, MeasurableSpace (Ω N)] {P : ∀ N, Measure (Ω N)}
     {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ} {ε : ℕ → ℝ} {lam : ℝ}
@@ -879,7 +877,7 @@ private lemma norm_weightedResolventFunctional_x_approx {Ω : Type*}
     _ = σ / 2 := by ring
 
 /-- Banach-space `L²` concentration for `weightedResolventElem` (`‖g_N - E[g_N]‖ → 0` in `L²` under
-the `WeightedContSpace` norm, Proposition 4.7). -/
+the `WeightedContSpace` norm, Section 4.1 Proposition 1.7). -/
 theorem tendsto_sq_norm_weightedResolventElem_sub_expectation {Ω : ℕ → Type*}
     [∀ N, MeasurableSpace (Ω N)] {P : ∀ N, Measure (Ω N)}
     {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ} {ε : ℕ → ℝ} {lam : ℝ}

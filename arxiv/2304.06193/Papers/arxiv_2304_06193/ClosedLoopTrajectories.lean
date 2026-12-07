@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas H. Barbara, Ruigang Wang, Ian R.
    Manchester, "Learning Over Contracting and Lipschitz Closed-Loops for Partially-Observed
-   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v1),
+   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v2),
    https://arxiv.org/abs/2304.06193. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_2304_06193.YoulaArchitecture
 public import Papers.arxiv_2304_06193.AuxiliaryLemmas
 
 /-!
-# Closed-Loop Trajectory Decomposition & Observer Error Decay (`arXiv:2304.06193v1`)
+# Closed-Loop Trajectory Decomposition & Observer Error Decay (`arXiv:2304.06193v2`)
 
 This module formalizes the closed-loop state, innovation, and control-input projections of
 `youlaClosedLoopSystem` (`eqn:cl-dynamics`, `proof.tex` lines 123–146) together with the subsystem

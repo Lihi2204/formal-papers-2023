@@ -1,5 +1,7 @@
 # On the non-parabolicity of $Sol_3$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the non-parabolicity of $Sol_3$* by Leonardo Bonorino, Giovanni Nunes, Álvaro Ramos, Jaime Ripoll, Lisandra Sauer, and Miriam Telichevesky (`arXiv:2312.16302v1`).
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Divya Jindal, Jyoti, and Lalit Kumar Vashisht, "Sums of Frames from the Weyl--Heisenberg Group
-and Applications to Frame Algorithm", arXiv:2306.09493 (v1), https://arxiv.org/abs/2306.09493
+and Applications to Frame Algorithm", arXiv:2306.09493 (v2), https://arxiv.org/abs/2306.09493
 (also published in Advances in Pure and Applied Mathematics, 2026, DOI:
 10.21494/ISTE.OP.2026.1441). Original paper copyright (c) 2023 the authors, licensed under CC BY
 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Papers.arxiv_2306_09493.HilbertFrameSums
 Formalization of all four `L²(ℝ)` examples in Section 3 (`\label{finiteexa}`, `\label{dualexa}`,
 `\label{operexa1}`, `\label{bddexa}`) of Divya Jindal, Jyoti, and Lalit Kumar Vashisht,
 *Sums of Frames from the Weyl--Heisenberg Group and Applications to Frame Algorithm*,
-`arXiv:2306.09493v1`, including both verified counterexamples to the printed bounds/constructions
+`arXiv:2306.09493v2`, including both verified counterexamples to the printed bounds/constructions
 and sharp repaired bounds.
 
 ## Main declarations

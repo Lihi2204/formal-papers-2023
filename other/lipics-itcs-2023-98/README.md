@@ -1,5 +1,7 @@
 # Efficient Algorithms for Certifying Lower Bounds on the Discrepancy of Random Matrices
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.ITCS.2023.98`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Prayaag Venkat $\square$ へ술, *"Efficient Algorithms for Certifying Lower Bounds on the Discrepancy of Random Matrices"*, LIPIcs ITCS 2023 (`lipics-itcs-2023-98`), proving all main certification theorems (Theorems 1–4), the underlying polynomial-time LLL `GapSVP` decider (Theorem 5), the polynomial-time `NP`/`coNP` dual-basis lattice verifiers via Banaszczyk's transference theorem, the `2√n` approximate John ellipsoid transform, Algorithm 1, and Lemmas 8–10 unconditionally under standard Lean axioms.
 
 ## Source & Attribution

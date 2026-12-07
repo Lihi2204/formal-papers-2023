@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 Pointwise norm extraction from continuous `MemLp ... ∞` Fourier profiles, automatic
 $L^1(\mathbb{R}^2)$ integrability of $(1 + \|\xi\|)^3$-weighted initial/terminal Fourier transforms,
 and physical-space $L^2(\mathbb{R}^2)$ / $L^\infty(\mathbb{R}^2)$ algebraic decay of
-$(\psi, \nabla \varphi, \sigma \nabla^2 \varphi)$ from `fbSplitWeight` (`arXiv:2310.06449v1`,
+$(\psi, \nabla \varphi, \sigma \nabla^2 \varphi)$ from `fbSplitWeight` (`arXiv:2310.06449v2`,
 Sections 1.2, 3.3.3, and 4.1).
 -/
 
@@ -94,7 +94,7 @@ theorem fourierHatReal_psi0_reg {ψ₀ : Plane → ℝ} (hψ_int : Integrable ψ
 
 /-- Pointwise bound and $L^1(\mathbb{R}^2)$ integrability of `fourierHatReal φT` and
 `‖ξ‖ * ‖fourierHatReal φT ξ‖` from inviscid weighted `MemLp` control of
-`(1 + ‖ξ‖) ^ 3 • fourierHatGrad φT ξ` (`\eqref{aiaiaia}`). -/
+`(1 + ‖ξ‖) ^ 3 • fourierHatGrad φT ξ` (Theorem 1.2, `PaperStabGMP.tex:324-326`). -/
 theorem fourierHatGrad_phiT_inviscid_reg {φT : Plane → ℝ}
     (hφ_int : Integrable φT volume) (hdφ : Differentiable ℝ φT)
     (hφ' : Integrable (fderiv ℝ φT) volume)
@@ -340,7 +340,7 @@ theorem physical_decay_of_fbSplitWeight {c T σ ε₁ ε₂ K : ℝ} (hc : 0 < c
 
 /-- Uniform-in-$(\sigma, T)$ physical-space $L^2(\mathbb{R}^2)$ and $L^\infty(\mathbb{R}^2)$
 algebraic decay of the viscous Hessian `σ • iteratedFDeriv ℝ 2 φ_t` for $\sigma > 0$
-(`\eqref{viscoNL2}` and `\eqref{viscoNLinf}`, `PaperStabGMP.tex:1118-1127`). -/
+(Eqs. (1.30)–(1.31), `PaperStabGMP.tex:1118-1127`). -/
 theorem viscous_hessian_decay_of_fbSplitWeight {c T σ ε₁ ε₂ K : ℝ} (hc : 0 < c) (hσ : 0 < σ)
     (hε₁ : 0 ≤ ε₁) (hε₂ : 0 ≤ ε₂) (hK : 0 ≤ K) {Φ : Plane → ℂ} {t : ℝ} (ht : t ∈ Icc 0 T)
     (hΦ_int : Integrable Φ volume)

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven D Miller, "A Cluster Expansion Proof
-   That The Stochastic Exponential Of A Brownian Motion Is A Martingale", arXiv:2302.01087 (v1),
-   https://arxiv.org/abs/2302.01087v1. Original paper copyright (c) 2023 the author(s), licensed
+   That The Stochastic Exponential Of A Brownian Motion Is A Martingale", arXiv:2302.01087 (v2),
+   https://arxiv.org/abs/2302.01087v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Probability.Independence.Integration
 This module formalizes under standard Lean axioms the cluster-expansion martingale theorem,
 conditional real-power moment calculus, necessary and sufficient martingale characterization,
 divergent-energy collapse in probability, and submartingale/supermartingale power regimes for the
-Brownian Doléans–Dade stochastic exponential in `arXiv:2302.01087v1`:
+Brownian Doléans–Dade stochastic exponential in `arXiv:2302.01087v2`:
 
 1. **Integrated weighted white-noise cumulant truncation**: evaluates the first, second, and
    higher-order classical and combinatorial diagonal cumulants of `horizonWhiteNoiseL2` and proves
@@ -81,15 +81,15 @@ Brownian Doléans–Dade stochastic exponential in `arXiv:2302.01087v1`:
 
 ## Source correspondence
 
-* `arXiv:2302.01087v1`, Section 1, Eqs. (1.5)–(1.8):
+* `arXiv:2302.01087v2`, Section 1, Eqs. (1.5)–(1.8):
   `integral_detStochasticExp_eq_one_via_cluster`, `martingale_detStochasticExp_via_cluster`,
   `martingale_stochasticExp_iff_forall_integral_eq_one`,
   `martingale_stochasticExp_of_exp_quadVar_integrable`.
-* `arXiv:2302.01087v1`, Section 2.1, Eqs. (2.5)–(2.6) & Section 2.2, Eqs. (2.30)–(2.32):
+* `arXiv:2302.01087v2`, Section 2.1, Eqs. (2.5)–(2.6) & Section 2.2, Eqs. (2.30)–(2.32):
   `cumulant_horizonWhiteNoiseL2_one`, `cumulant_horizonWhiteNoiseL2_two`,
   `cumulant_horizonWhiteNoiseL2_of_three_le`, `diagCumulant_horizonWhiteNoiseL2_of_three_le`,
   `hasSum_cgfSeriesTerm_horizonWhiteNoiseL2`.
-* `arXiv:2302.01087v1`, Section 2.2, Theorem 2.8, Eqs. (2.24)–(2.33), and line 318:
+* `arXiv:2302.01087v2`, Section 2.2, Theorem 2.8, Eqs. (2.24)–(2.33), and line 318:
   `cluster_expansion_identity_detStochasticExp`, `integral_detStochasticExp_eq_one_via_cluster`,
   `condExp_rpow_detStochasticExp`, `martingale_detStochasticExp_via_cluster`,
   `martingale_stochasticExp_iff_forall_integral_eq_one`,
@@ -98,7 +98,7 @@ Brownian Doléans–Dade stochastic exponential in `arXiv:2302.01087v1`:
   `errata_eq_2_26_wiener_extra_factorial_ne_mgf`,
   `tendstoInMeasure_detStochasticExp_zero_of_tendsto_energyPhi`,
   `tendstoInMeasure_clamp_detStochasticExp_zero_of_lintegral_sq_eq_top`.
-* `arXiv:2302.01087v1`, Abstract (line 57) & Section 2.2, Corollary 2.9, Eqs. (2.34)–(2.36)
+* `arXiv:2302.01087v2`, Abstract (line 57) & Section 2.2, Corollary 2.9, Eqs. (2.34)–(2.36)
   (generalized to arbitrary measurable `IsLocallyL2 ψ` without requiring global boundedness of
   `energyPhi ψ`): `stochasticExpMoment`, `integral_rpow_detStochasticExp`,
   `integral_abs_rpow_detStochasticExp`, `monotone_stochasticExpMoment`,
@@ -108,12 +108,12 @@ Brownian Doléans–Dade stochastic exponential in `arXiv:2302.01087v1`:
 
 ## Formalization Notes
 
-* `arXiv:2302.01087v1`, Section 2.1, Definition 2.3, Eq. (2.7) and Section 2.2, Proof of
+* `arXiv:2302.01087v2`, Section 2.1, Definition 2.3, Eq. (2.7) and Section 2.2, Proof of
   Theorem 2.8, Eq. (2.26) (line 262): retaining `1 / m!` alongside the ordered `m`-simplex integral
   divides the `m`-th moment of `horizonWhiteNoiseL2` by `(m!)^2`, yielding a value strictly below
   `1 = E[Z(t)]` on standard Wiener space for `ψ(u) = exp(-u)`
   (`errata_eq_2_26_wiener_extra_factorial_ne_mgf`).
-* `arXiv:2302.01087v1`, Section 1, line 86 and Section 2.2, Theorem 2.8, Eq. (2.25): the source
+* `arXiv:2302.01087v2`, Section 1, line 86 and Section 2.2, Theorem 2.8, Eq. (2.25): the source
   equates `exp(‖ψ‖_{L^2(ℝ)}^2)` with `exp((1 / 2) ∫_0^t |ψ(u)|^2 du)` and states global `L²`
   integrability as required for the martingale property. Even for smooth, strictly positive
   `ψ(u) = 2 exp(-u) ∈ L²(ℝ≥0)`, `exp(∫_0^∞ ψ(u)^2 du) ≠ exp((1 / 2) ∫_0^1 ψ(u)^2 du)`

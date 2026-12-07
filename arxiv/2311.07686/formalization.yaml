@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2311.07686"
     source_category: "arxiv"
     arxiv: "2311.07686"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2024-05-01"
     updated_date: "2025-05-13"
     doi: "10.1109/OJCOMS.2024.3386559"

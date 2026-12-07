@@ -3,7 +3,7 @@ module
 Adapted (AI-generated Lean 4 formalization) from:
 Robert M. Polzin, Ilja Klebanov, Nikolas Nüsken, Péter Koltai,
 "Coherent set identification via direct low rank maximum likelihood estimation",
-arXiv:2308.07663 (v1), https://arxiv.org/abs/2308.07663.
+arXiv:2308.07663 (v3), https://arxiv.org/abs/2308.07663.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2308_07663.FrobeniusKL
 # Section 7 Example 21 and Remark 22: Piecewise Expanding Tripling Map
 
 This module formalizes Example 21, Table 2 (unperturbed $\varepsilon = 0$ exact values), and
-Remark 22 from Section 7 of `arXiv:2308.07663v1` (*Coherent set identification via direct low rank
+Remark 22 from Section 7 of `arXiv:2308.07663v3` (*Coherent set identification via direct low rank
 maximum likelihood estimation* by Robert M. Polzin, Ilja Klebanov, Nikolas Nüsken, and Péter
 Koltai) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 

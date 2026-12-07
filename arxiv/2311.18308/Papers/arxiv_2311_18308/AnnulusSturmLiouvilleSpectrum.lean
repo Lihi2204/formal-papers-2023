@@ -27,7 +27,7 @@ import TauCeti.Order.Northcott.Enumeration
 # Regular Sturm–Liouville Spectral Theorems on the Annulus
 
 Full regular Sturm–Liouville spectral theorems for separated and `SL(2, ℝ)` coupled boundary
-conditions on `(R₁, R₂)` (`0 < R₁ < R₂`) from Section 3 of Yongqian Han (`arXiv:2311.18308v1`)
+conditions on `(R₁, R₂)` (`0 < R₁ < R₂`) from Section 3 of Yongqian Han (`arXiv:2311.18308v2`)
 under standard Lean axioms, proving existence of a monotone sequence of real eigenvalues
 `μ j → ∞` and smooth orthonormal eigenfunctions `V j` in `L²((R₁, R₂), r dr)`.
 
@@ -42,7 +42,7 @@ under standard Lean axioms, proving existence of a monotone sequence of real eig
 
 ## Source correspondence
 
-* Section 3 of `main.tex` (`arXiv:2311.18308v1`, lines 459–489).
+* Section 3 of `main.tex` (`arXiv:2311.18308v2`, lines 459–489).
 
 ## Formalization Notes
 

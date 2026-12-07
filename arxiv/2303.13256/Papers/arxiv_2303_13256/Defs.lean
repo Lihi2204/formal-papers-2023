@@ -46,7 +46,7 @@ pp. 34–48, 2023), under standard Lean axioms.
   `Papers.«arxiv-2303.13256».rc`, `Papers.«arxiv-2303.13256».irc`: full and innermost
   derivational and runtime complexity functions valued in `ℕ∞`.
 * `Papers.«arxiv-2303.13256».CostSizeProduct`,
-  `Papers.«arxiv-2303.13256».costSizeProduct_extendedWellFoundedSet`: cost-size products
+  `Papers.«arxiv-2303.13256».costSizeProductExtendedWellFoundedSet`: cost-size products
   (`def:cs-tuples`, `def:natural-prod-order`) and Lemma 1 (`lemma:natural-prod-is-wf`)
   recalled 1:1 from `PaperLib.Computability.TermRewriting.CostSizeProduct`.
 -/
@@ -119,7 +119,7 @@ abbrev costSizeGe {α : Type u} {β : Type v}
 /-- Lemma 1 (`lemma:natural-prod-is-wf`, `main.tex:1012–1015`): for any extended well-founded
 cost set `C` and quasi-ordered size set `S`, `(C × S, ≻, ≽)` is an extended well-founded set. -/
 @[expose]
-def costSizeProduct_extendedWellFoundedSet {α : Type u} {β : Type v}
+def costSizeProductExtendedWellFoundedSet {α : Type u} {β : Type v}
     (C : ExtendedWellFoundedSet α) (S : QuasiOrderedSet β) :
     ExtendedWellFoundedSet (CostSizeProduct C S) :=
   PaperLib.TermRewriting.CostSizeProduct.extendedWellFoundedSet C S
@@ -138,7 +138,7 @@ theorem costSizeProduct_is_wellFounded {α : Type u} {β : Type v}
       (∀ {p q : CostSizeProduct C S}, costSizeGt C S p q → costSizeGe C S p q) ∧
       (∀ {p q r : CostSizeProduct C S},
         costSizeGt C S p q → costSizeGe C S q r → costSizeGt C S p r) := by
-  let W := costSizeProduct_extendedWellFoundedSet C S
+  let W := costSizeProductExtendedWellFoundedSet C S
   exact ⟨W.gt_terminating, W.ge_refl, W.ge_trans, W.gt_trans, W.ge_of_gt, W.gt_of_gt_of_ge⟩
 
 /-! ### Simple first-order curried types and syntax signatures (`main.tex:713–739`) -/
@@ -276,10 +276,27 @@ namespace Term
 variable {B : Type u} {F : Type v} {V : B → Type w} {sig : SyntaxSignature B F}
 
 /-- Underlying pre-term of a well-typed term. -/
+@[expose]
 def toPreTerm : ∀ {σ : SimpleType B}, Term sig V σ → PreTerm B F V
   | _, .sym f => .sym f
   | _, .var (ι := ι) x => .var ι x
   | _, .app s t => .app s.toPreTerm t.toPreTerm
+
+@[simp]
+theorem toPreTerm_sym (f : F) :
+    (Term.sym f : Term sig V _).toPreTerm = .sym f :=
+  rfl
+
+@[simp]
+theorem toPreTerm_var {ι : B} (x : V ι) :
+    (Term.var x : Term sig V (.base ι)).toPreTerm = .var ι x :=
+  rfl
+
+@[simp]
+theorem toPreTerm_app {ι : B} {τ : SimpleType B}
+    (s : Term sig V (.arrow ι τ)) (t : Term sig V (.base ι)) :
+    (Term.app s t).toPreTerm = .app s.toPreTerm t.toPreTerm :=
+  rfl
 
 /-- Every well-typed `Term sig V σ` satisfies `PreTerm.HasType sig · σ`. -/
 theorem toPreTerm_hasType {σ : SimpleType B} (s : Term sig V σ) :
@@ -290,6 +307,7 @@ theorem toPreTerm_hasType {σ : SimpleType B} (s : Term sig V σ) :
   | app _ _ ihs iht => exact .app ihs iht
 
 /-- Reconstruct a `Term sig V σ` from a pre-term carrying `p.HasType sig σ`. -/
+@[expose]
 noncomputable def ofTypedPreTerm : ∀ (p : PreTerm B F V) {σ : SimpleType B},
     p.HasType sig σ → Term sig V σ
   | .sym f, σ, hp =>
@@ -368,12 +386,24 @@ theorem toPreTerm_injective {σ : SimpleType B} :
 
 /-- Canonical equivalence between `Term sig V σ` and pre-terms typing to `σ`
 (`main.tex:743–753`). -/
+@[expose]
 noncomputable def equivTypedPreTerm (σ : SimpleType B) :
     Term sig V σ ≃ { p : PreTerm B F V // p.HasType sig σ } where
   toFun s := ⟨s.toPreTerm, s.toPreTerm_hasType⟩
   invFun p := ofTypedPreTerm p.1 p.2
   left_inv s := ofTypedPreTerm_toPreTerm s
   right_inv p := Subtype.ext (toPreTerm_ofTypedPreTerm p.1 p.2)
+
+@[simp]
+theorem equivTypedPreTerm_apply (σ : SimpleType B) (s : Term sig V σ) :
+    (equivTypedPreTerm (sig := sig) (V := V) σ s).1 = s.toPreTerm :=
+  rfl
+
+@[simp]
+theorem equivTypedPreTerm_symm_apply (σ : SimpleType B)
+    (p : { p : PreTerm B F V // p.HasType sig σ }) :
+    (equivTypedPreTerm (sig := sig) (V := V) σ).symm p = ofTypedPreTerm p.1 p.2 :=
+  rfl
 
 /-- Set `vars(s)` of sort-tagged variables occurring in `s` (`main.tex:759–760`). -/
 @[expose]
@@ -618,14 +648,25 @@ structure Subst (sig : SyntaxSignature B F) (V : B → Type w) : Type (max u v w
 namespace Subst
 
 /-- Domain `dom(γ) = {x ∈ X | γ(x) ≠ x}` of a substitution `γ` (`main.tex:779`). -/
+@[expose]
 def dom (γ : Subst sig V) : Set (Σ ι : B, V ι) :=
   { v | γ.toFun v.2 ≠ .var v.2 }
+
+@[simp]
+theorem mem_dom_iff {γ : Subst sig V} {v : Σ ι : B, V ι} :
+    v ∈ γ.dom ↔ γ.toFun v.2 ≠ .var v.2 :=
+  Iff.rfl
 
 /-- Identity substitution `x ↦ x`. -/
 @[expose]
 def id : Subst sig V where
   toFun x := .var x
   finite_dom := by simp
+
+@[simp]
+theorem id_toFun {ι : B} (x : V ι) :
+    (id (sig := sig) (V := V)).toFun x = .var x :=
+  rfl
 
 /-- Restrict a substitution `γ` (or arbitrary map `g`) to a finite variable set `S`, sending
 variables outside `S` to themselves. -/
@@ -742,12 +783,36 @@ variable {B : Type u} {F : Type v} {V : B → Type w} {sig : SyntaxSignature B F
 
 /-- A family of type-preserving term relations `→` is monotonic if application preserves `→`
 in both the function and argument positions (`main.tex:788–792`). -/
+@[expose]
 def IsMonotonicRel
     (Rel : ∀ {σ : SimpleType B}, Term sig V σ → Term sig V σ → Prop) : Prop :=
   (∀ {ι : B} {τ : SimpleType B} {s s' : Term sig V (.arrow ι τ)} (t : Term sig V (.base ι)),
     Rel s s' → Rel (.app s t) (.app s' t)) ∧
   (∀ {ι : B} {τ : SimpleType B} (s : Term sig V (.arrow ι τ)) {t t' : Term sig V (.base ι)},
     Rel t t' → Rel (.app s t) (.app s t'))
+
+theorem isMonotonicRel_iff
+    {Rel : ∀ {σ : SimpleType B}, Term sig V σ → Term sig V σ → Prop} :
+    IsMonotonicRel @Rel ↔
+      (∀ {ι : B} {τ : SimpleType B} {s s' : Term sig V (.arrow ι τ)} (t : Term sig V (.base ι)),
+        Rel s s' → Rel (.app s t) (.app s' t)) ∧
+      (∀ {ι : B} {τ : SimpleType B} (s : Term sig V (.arrow ι τ)) {t t' : Term sig V (.base ι)},
+        Rel t t' → Rel (.app s t) (.app s t')) :=
+  Iff.rfl
+
+theorem IsMonotonicRel.app_left
+    {Rel : ∀ {σ : SimpleType B}, Term sig V σ → Term sig V σ → Prop}
+    (hmono : IsMonotonicRel @Rel) {ι : B} {τ : SimpleType B}
+    {s s' : Term sig V (.arrow ι τ)} (t : Term sig V (.base ι)) (h : Rel s s') :
+    Rel (.app s t) (.app s' t) :=
+  hmono.1 t h
+
+theorem IsMonotonicRel.app_right
+    {Rel : ∀ {σ : SimpleType B}, Term sig V σ → Term sig V σ → Prop}
+    (hmono : IsMonotonicRel @Rel) {ι : B} {τ : SimpleType B}
+    (s : Term sig V (.arrow ι τ)) {t t' : Term sig V (.base ι)} (h : Rel t t') :
+    Rel (.app s t) (.app s t') :=
+  hmono.2 s h
 
 /-- A rewrite rule `ℓ → r` (`main.tex:794–798`): a pair of terms of the same type `ty` such
 that `ℓ` has a head symbol `headSym ∈ F` (`ℓ = f ℓ₁ … ℓₖ`) and `vars(r) ⊆ vars(ℓ)`. -/
@@ -881,12 +946,24 @@ theorem not_isConstructor_of_isDefinedSymbol {R : TRS sig V} {f : F}
   exact fun h ↦ h ρ hρ hEq
 
 /-- Set `D` of defined symbols of `R`. -/
+@[expose]
 def definedSymbols (R : TRS sig V) : Set F :=
   { f | IsDefinedSymbol R f }
 
+@[simp]
+theorem mem_definedSymbols_iff {R : TRS sig V} {f : F} :
+    f ∈ definedSymbols R ↔ IsDefinedSymbol R f :=
+  Iff.rfl
+
 /-- Set `C` of constructors of `R`. -/
+@[expose]
 def constructors (R : TRS sig V) : Set F :=
   { f | IsConstructor R f }
+
+@[simp]
+theorem mem_constructors_iff {R : TRS sig V} {f : F} :
+    f ∈ constructors R ↔ IsConstructor R f :=
+  Iff.rfl
 
 /-- Partition `F = D ⊎ C` of the signature into defined symbols and constructors
 (`main.tex:817–818`, `1951–1952`). -/
@@ -1134,6 +1211,7 @@ inductive PackedStep
       PackedStep step ⟨σ, s⟩ ⟨σ, t⟩
 
 /-- Set `T_b(F)` of all basic terms embedded in `PackedTerm sig V` (`main.tex:823–828`). -/
+@[expose]
 def basicTermSet (R : TRS sig V) : Set (PackedTerm sig V) :=
   { p | ∃ (ι : B) (h : p.1 = .base ι), IsBasicTerm R (h ▸ p.2) }
 
@@ -1190,21 +1268,80 @@ theorem derivationHeight_packedStep_eq
       ((relatesInSteps_packedStep_iff (q := ⟨σ, t⟩)).mpr ⟨rfl, hsteps⟩)
 
 /-- Full derivational complexity `dc_R(n) = comp(n, →_R, T(F, X))` (`main.tex:924`). -/
+@[expose]
 noncomputable def dc (R : TRS sig V) (n : ℕ) : ℕ∞ :=
   PaperLib.TermRewriting.complexity PackedTerm.size (PackedStep (FullStep R)) Set.univ n
 
 /-- Innermost derivational complexity `idc_R(n) = comp(n, →_R^i, T(F, X))` (`main.tex:925`). -/
+@[expose]
 noncomputable def idc (R : TRS sig V) (n : ℕ) : ℕ∞ :=
   PaperLib.TermRewriting.complexity PackedTerm.size (PackedStep (InnermostStep R)) Set.univ n
 
 /-- Full runtime complexity `rc_R(n) = comp(n, →_R, T_b(F))` (`main.tex:924`). -/
+@[expose]
 noncomputable def rc (R : TRS sig V) (n : ℕ) : ℕ∞ :=
   PaperLib.TermRewriting.complexity PackedTerm.size (PackedStep (FullStep R)) (basicTermSet R) n
 
 /-- Innermost runtime complexity `irc_R(n) = comp(n, →_R^i, T_b(F))` (`main.tex:925`). -/
+@[expose]
 noncomputable def irc (R : TRS sig V) (n : ℕ) : ℕ∞ :=
   PaperLib.TermRewriting.complexity PackedTerm.size
     (PackedStep (InnermostStep R)) (basicTermSet R) n
+
+/-- Upper-bound characterization of `dc R n`: `dc R n ≤ k` iff every term `s` with `|s| ≤ n`
+satisfies `termDerivationHeight (FullStep R) s ≤ k`. -/
+theorem dc_le_iff {R : TRS sig V} {n : ℕ} {k : ℕ∞} :
+    dc R n ≤ k ↔
+      ∀ {σ : SimpleType B} (s : Term sig V σ),
+        s.size ≤ n → termDerivationHeight (FullStep R) s ≤ k := by
+  rw [dc, PaperLib.TermRewriting.complexity_le_iff]
+  refine ⟨fun h σ s hsz ↦ ?_, fun h p _ hsz ↦ ?_⟩
+  · simpa [derivationHeight_packedStep_eq] using h ⟨σ, s⟩ (Set.mem_univ _) hsz
+  · rcases p with ⟨σ, s⟩
+    simpa [derivationHeight_packedStep_eq] using h s hsz
+
+/-- For `n = 0`, `dc R 0 = 0` since every term satisfies `1 ≤ |s|`. -/
+@[simp]
+theorem dc_zero (R : TRS sig V) : dc R 0 = 0 :=
+  PaperLib.TermRewriting.complexity_eq_zero_of_forall_lt_size fun p _ ↦ p.2.one_le_size
+
+/-- Upper-bound characterization of `idc R n`: `idc R n ≤ k` iff every term `s` with `|s| ≤ n`
+satisfies `termDerivationHeight (InnermostStep R) s ≤ k`. -/
+theorem idc_le_iff {R : TRS sig V} {n : ℕ} {k : ℕ∞} :
+    idc R n ≤ k ↔
+      ∀ {σ : SimpleType B} (s : Term sig V σ),
+        s.size ≤ n → termDerivationHeight (InnermostStep R) s ≤ k := by
+  rw [idc, PaperLib.TermRewriting.complexity_le_iff]
+  refine ⟨fun h σ s hsz ↦ ?_, fun h p _ hsz ↦ ?_⟩
+  · simpa [derivationHeight_packedStep_eq] using h ⟨σ, s⟩ (Set.mem_univ _) hsz
+  · rcases p with ⟨σ, s⟩
+    simpa [derivationHeight_packedStep_eq] using h s hsz
+
+/-- For `n = 0`, `idc R 0 = 0` since every term satisfies `1 ≤ |s|`. -/
+@[simp]
+theorem idc_zero (R : TRS sig V) : idc R 0 = 0 :=
+  PaperLib.TermRewriting.complexity_eq_zero_of_forall_lt_size fun p _ ↦ p.2.one_le_size
+
+/-- Upper-bound characterization of `rc R n`: `rc R n ≤ k` iff every basic term `s` of base
+sort `ι` with `|s| ≤ n` satisfies `termDerivationHeight (FullStep R) s ≤ k`. -/
+theorem rc_le_iff {R : TRS sig V} {n : ℕ} {k : ℕ∞} :
+    rc R n ≤ k ↔
+      ∀ {ι : B} (s : Term sig V (.base ι)),
+        IsBasicTerm R s → s.size ≤ n → termDerivationHeight (FullStep R) s ≤ k := by
+  rw [rc, PaperLib.TermRewriting.complexity_le_iff]
+  refine ⟨fun h ι s hbs hsz ↦ ?_, fun h p hp hsz ↦ ?_⟩
+  · simpa [derivationHeight_packedStep_eq] using
+      h ⟨.base ι, s⟩ (mem_basicTermSet_base.mpr hbs) hsz
+  · rcases p with ⟨σ, s⟩
+    obtain ⟨ι, hσ, hbs⟩ := hp
+    dsimp at hσ hbs
+    subst hσ
+    simpa [derivationHeight_packedStep_eq] using h s hbs hsz
+
+/-- For `n = 0`, `rc R 0 = 0` since every term satisfies `1 ≤ |s|`. -/
+@[simp]
+theorem rc_zero (R : TRS sig V) : rc R 0 = 0 :=
+  PaperLib.TermRewriting.complexity_eq_zero_of_forall_lt_size fun p _ ↦ p.2.one_le_size
 
 /-- Upper-bound characterization of `irc R n`: `irc R n ≤ k` iff every basic term `s` of base
 sort `ι` with `|s| ≤ n` satisfies `termDerivationHeight (InnermostStep R) s ≤ k`. -/

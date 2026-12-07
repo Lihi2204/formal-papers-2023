@@ -1,13 +1,14 @@
 # Bit-Interleaved Multiple Access: Improved Fairness, Reliability, and Latency for Massive IoT Networks (`arXiv:2304.05599v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ferdi Kara, Hakan Kaya, Halim Yanikomeroglu, Benjamin K. Ng, and
 Chan-Tong Lam, *"Bit-Interleaved Multiple Access: Improved Fairness, Reliability, and Latency for
 Massive IoT Networks"* (`arXiv:2304.05599v1`, https://arxiv.org/abs/2304.05599). All Theorems 1–3,
 Propositions 1–5, Corollaries 1–2, Remarks 2, 3, and 5, and Appendices A–D are formalized under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); the unconditional sum-rate
 and universal fairness dominance claims in Section V-B Remark 1 and Section V-C Remark 4 are
-formally disproved on valid system parameters (see `## Refuted Key Results` and
-`## Formalization Notes`).
+formally disproved on valid system parameters (see `## Formalization Notes`).
 
 ## Source & Attribution
 
@@ -58,9 +59,11 @@ Devices are indexed 0-based by `i : Fin L` (corresponding to paper index $i_{\ma
 
 ## Formalization Notes
 
-The following minor typographical discrepancies in `main.tex`
-(`arXiv:2304.05599v1`) were verified with concrete separation witnesses and formalized with sharp
-repairs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+The following minor typographical discrepancies and counterexample-refuted simulation-section
+remarks in `main.tex` (`arXiv:2304.05599v1`) were verified with concrete separation witnesses
+and formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`; see
+`Papers.arxiv_2304_05599.validPowerAllocation_three_qpsk_proposed` for non-vacuity of the standing
+NOMA hypotheses):
 
 1. **Omitted square root in conditional BER (Theorem 3, Eq. (24), `main.tex:749-756`):**
    Eq. (24) prints $\mathrm{Q}(3\rho\gamma_i / (M_{bw} - 1))$ without the square root inside
@@ -112,40 +115,20 @@ repairs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
    The inequality $C_{\mathrm{sum}}^{\mathrm{BIMA}} \ge C_{\mathrm{sum}}^{(\mathrm{conv})}$ does not
    hold unconditionally across all valid power allocations and statistical channel orderings;
    disproved under standard Lean axioms in
-   `Papers.arxiv_2304_05599.remark1_conv_sum_rate_gt_bima_counterexample` (see
-   `## Refuted Key Results` below).
+   `Papers.arxiv_2304_05599.remark1_conv_sum_rate_gt_bima_counterexample` at $L = 2$,
+   $M = (4, 4)$, valid power allocation $\alpha = (1/5, 4/5)$, Rayleigh SCO variances
+   $\sigma_0^2 = 10000 > \sigma_1^2 = 1$, $\delta = 0$, and $\rho = 1$.
 8. **Universal finite-SNR fairness dominance inequalities (Section V-C Remark 4, `main.tex:1169-1171`):**
    The strict fairness inequalities $\mathsf{JFI}_{\mathsf{v}}^{\mathrm{BIMA}} >
    \mathsf{JFI}_{\mathsf{v}}^{(\mathrm{conv})}$ and $\mathsf{PFI}_{\mathsf{v}}^{\mathrm{BIMA}} >
    \mathsf{PFI}_{\mathsf{v}}^{(\mathrm{conv})}$ fail at finite SNR in both ergodic-capacity ICO
    and outage-probability SCO regimes; disproved under standard Lean axioms in
-   `Papers.arxiv_2304_05599.errata_remark4_ico_ec_fairness_counterexample` and
-   `Papers.arxiv_2304_05599.errata_remark4_sco_op_pfi_counterexample` (see
-   `## Refuted Key Results` below).
+   `Papers.arxiv_2304_05599.errata_remark4_ico_ec_fairness_counterexample` (ICO ergodic capacity
+   for $L = 2, M = (4, 4), \alpha = (1/5, 4/5)$) and
+   `Papers.arxiv_2304_05599.errata_remark4_sco_op_pfi_counterexample` (SCO outage proportional
+   fairness for $L = 2, M = (4, 4), \alpha = (1/5, 4/5), \sigma^2 = (3, 1), R_{\mathrm{target}} = (1, 1), \rho = 1$).
 
-## Refuted Key Results
-
-Two simulation-section remarks in `arXiv:2304.05599v1` state unconditional inequalities across all
-SNRs and channel scenarios that do not hold in general; both are disproved under standard Lean
-axioms on valid system parameters (see `## Formalization Notes` above for typographical repairs,
-and `Papers.arxiv_2304_05599.validPowerAllocation_three_qpsk_proposed` for non-vacuity of the
-standing NOMA hypotheses):
-
-- **Section V-B Remark 1 (`main.tex:1058-1060`, `arXiv:2304.05599v1`):** Claims
-  $C_{\mathrm{sum}}^{\mathrm{BIMA}} \ge C_{\mathrm{sum}}^{(\mathrm{conv})}$ unconditionally.
-  Disproved by `Papers.arxiv_2304_05599.remark1_conv_sum_rate_gt_bima_counterexample` at $L = 2$,
-  $M = (4, 4)$, valid power allocation $\alpha = (1/5, 4/5)$, Rayleigh SCO variances
-  $\sigma_0^2 = 10000 > \sigma_1^2 = 1$, $\delta = 0$, and $\rho = 1$.
-- **Section V-C Remark 4 (`main.tex:1169-1171`, `arXiv:2304.05599v1`):** Claims
-  $\mathsf{JFI}_{\mathsf{v}}^{\mathrm{BIMA}} > \mathsf{JFI}_{\mathsf{v}}^{(\mathrm{conv})}$ and
-  $\mathsf{PFI}_{\mathsf{v}}^{\mathrm{BIMA}} > \mathsf{PFI}_{\mathsf{v}}^{(\mathrm{conv})}$ for all
-  scenarios and $\mathsf{v} \in \{\mathsf{EC}, \mathsf{OP}, \mathsf{BER}\}$. Disproved by
-  `Papers.arxiv_2304_05599.errata_remark4_ico_ec_fairness_counterexample` (ICO ergodic capacity
-  for $L = 2, M = (4, 4), \alpha = (1/5, 4/5)$) and
-  `Papers.arxiv_2304_05599.errata_remark4_sco_op_pfi_counterexample` (SCO outage proportional
-  fairness for $L = 2, M = (4, 4), \alpha = (1/5, 4/5), \sigma^2 = (3, 1), R_{\mathrm{target}} = (1, 1), \rho = 1$).
-
-Downstream results not formalized (depend on refuted Remark 1 / Remark 4): None — all Theorems 1–3,
+Downstream results not formalized (depend on Remark 1 / Remark 4): None — all Theorems 1–3,
 Propositions 1–5, Corollaries 1–2, Remarks 2, 3, and 5, and Appendices A–D are formalized in full.
 
 ## Module Map

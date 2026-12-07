@@ -1,5 +1,7 @@
 # On the Role of the Integrable Toda Model in One-Dimensional Molecular Dynamics
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Giancarlo Benettin, Giuseppe Orsatti, and Antonio Ponno,
 *On the role of the integrable Toda model in one-dimensional molecular dynamics*,
 `arXiv:2307.00596v1` (published in *J. Stat. Phys.* **190**, 131 (2023),

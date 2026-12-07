@@ -1,5 +1,7 @@
 # Notification Timing for On-Demand Personnel Scheduling (`arXiv:2312.06139`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, optimization models, algorithms, structural
 propositions, lemmas, corollaries, and theorems in **Notification Timing for On-Demand Personnel
 Scheduling** by Prakash Gawas, Antoine Legrain, and Louis-Martin Rousseau (`arXiv:2312.06139`,
@@ -9,7 +11,7 @@ Scheduling** by Prakash Gawas, Antoine Legrain, and Louis-Martin Rousseau (`arXi
 
 The notes below record mathematical statement discrepancies identified in the compiled LaTeX source of
 Prakash Gawas, Antoine Legrain, and Louis-Martin Rousseau, *Notification Timing for On-Demand
-Personnel Scheduling* (`arXiv:2312.06139v2`, 2023; revised 2025-04-08), together with the
+Personnel Scheduling* (`arXiv:2312.06139v3`, 2023; revised 2025-04-08), together with the
 corresponding counterexamples and amended formulations proved under standard Lean axioms in
 `Papers.arxiv_2312_06139`.
 
@@ -41,7 +43,7 @@ corresponding counterexamples and amended formulations proved under standard Lea
   per-employee delay vector $\mathbf{r} = [r_1, \dots, r_M]$ with $r_i \in \mathbb{Z}^+$, maps a
   $\mathrm{Subset\text{-}Sum}$ instance $([a_j]_{j \in A}, W)$ (encoded in binary following Karp 1972
   and Garey and Johnson 1979) to an explicit schedule instance of $M = N + \sum_{j \in A} a_j + 1$
-  employees (with $r_i = 0$ on the first stable block in the response-delay definition, Eq. (11)),
+  employees (with $r_i = 0$ on the first stable block in the response-delay definition, Eq. (10)),
   states that this construction runs in polynomial operations, and concludes in Theorem 2.3 (Appendix
   Theorem 3) that $\mathrm{NTP}(I)$ is $\mathrm{NP}$-complete.
 - **Discrepancy, counterexample & repair**: Under binary integer encoding, a single-item
@@ -128,7 +130,7 @@ corresponding counterexamples and amended formulations proved under standard Lea
 - **Title**: *Notification Timing for On-Demand Personnel Scheduling*
 - **Author(s)**: Prakash Gawas, Antoine Legrain, Louis-Martin Rousseau
 - **Copyright**: Copyright © 2023–2025 Prakash Gawas, Antoine Legrain, Louis-Martin Rousseau (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.06139 (`arXiv:2312.06139v2`, 2023; revised 2025-04-08); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2312.06139 (`arXiv:2312.06139v3`, 2023; revised 2025-04-08); arXiv math.OC
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -182,7 +184,6 @@ repairs, are documented in `## Formalization Notes`.
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2312_06139.lean` | Top-level umbrella re-exporting all formalization modules. |
 | `Papers/arxiv_2312_06139/BumpModel.lean` | Offline `NTPInstance`, shift-preference bump chains (`Algorithm 2`), `Theorem 2.1`, `Corollary 2.1`, and continuous–discrete `MIP_{NTP}` equivalence. |
 | `Papers/arxiv_2312_06139/NoBumpMakespan.lean` | Schedule makespan, `IsNoBumpSchedule`, `canonicalNBS`, `Proposition 2.1`, delay-shift invariance, and `Example 1` / `Figure 1` analysis. |
 | `Papers/arxiv_2312_06139/SubsetSumReduction.lean` | `SubsetSumInstance`, `reducedNTP`, `blockSchedule` (Section 2.7), `Propositions 2.2–2.6`, `Corollaries 2.2–2.4`, `Lemmas 2.1–2.3`, `Theorem 2.2`, and `Example 2` / `Figure 2`. |

@@ -413,6 +413,11 @@ theorem jwdsScoreRat_eq {k : ℕ} (G : Fin k → SimpleGraph V) [∀ i, Decidabl
 def subgraphDensity (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) : ℝ :=
   (subgraphDensityRat G S : ℝ)
 
+/-- Explicit rational-cast formula for `subgraphDensity`. -/
+theorem subgraphDensity_eq (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) :
+    subgraphDensity G S = (subgraphDensityRat G S : ℝ) := by
+  rfl
+
 /-- The JWDS objective `q(S; λ) = d(S) + λ ∑_{i < j} J(S_i, S_j)` for a real weight `λ : ℝ`
 (Problem 1, `main.tex:694-702`). -/
 def jwdsScore {k : ℕ} (G : Fin k → SimpleGraph V) [∀ i, DecidableRel (G i).Adj]
@@ -505,11 +510,34 @@ theorem jwdsScore_const {k : ℕ} (G : Fin k → SimpleGraph V) [∀ i, Decidabl
   push_cast
   rfl
 
-/-- For sufficiently large `λ` (specifically `λ > |V| * ∑_i |E_i|`), every maximizer of
-`jwdsScore G · λ` must select the exact same vertex subset across all snapshots (DCS). -/
+/-- The sum of induced edge counts `∑_i |E_i(T)|` equals the total multiplicity of edges
+with both endpoints in `T` in the flattened graph sequence (`main.tex:706-708`). -/
+theorem sum_inducedEdgeCount_eq_weighted {k : ℕ} (G : Fin k → SimpleGraph V)
+    [∀ i, DecidableRel (G i).Adj] (T : Finset V) :
+    ∑ i : Fin k, inducedEdgeCount (G i) T =
+      ∑ e ∈ Finset.univ.filter (fun e : Sym2 V => ∀ v ∈ e, v ∈ T),
+        (Finset.univ.filter fun i : Fin k => e ∈ (G i).edgeFinset).card := by
+  have hlhs : ∑ i : Fin k, inducedEdgeCount (G i) T =
+      ∑ i : Fin k, ∑ e : Sym2 V,
+        if ∀ v ∈ e, v ∈ T then (if e ∈ (G i).edgeFinset then 1 else 0) else 0 := by
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [inducedEdgeCount, inducedEdges, Finset.card_filter,
+      ← Finset.univ_inter (G i).edgeFinset, ← Finset.sum_ite_mem]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    by_cases h1 : e ∈ (G i).edgeFinset <;> by_cases h2 : ∀ v ∈ e, v ∈ T <;> simp [h1, h2]
+  rw [hlhs, Finset.sum_comm, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  by_cases he : ∀ v ∈ e, v ∈ T
+  · rw [Finset.card_filter]
+    simp
+  · simp [he]
+
+/-- For sufficiently large `λ` (specifically `λ > (∑_i |E_i|) / 2`, which holds in particular
+for `λ = ∑_i |E_i|` when `∑_i |E_i| > 0`), every maximizer of `jwdsScore G · λ` must select the
+exact same vertex subset across all snapshots (DCS, `main.tex:705-709`). -/
 theorem eq_of_isMax_jwdsScore_large_lam {k : ℕ} (G : Fin k → SimpleGraph V)
     [∀ i, DecidableRel (G i).Adj] {lam : ℝ}
-    (hlam : (Fintype.card V : ℝ) * (∑ i : Fin k, ((G i).edgeFinset.card : ℝ)) < lam)
+    (hlam : (∑ i : Fin k, ((G i).edgeFinset.card : ℝ)) / 2 < lam)
     {S : Fin k → Finset V}
     (hmax : ∀ T : Fin k → Finset V, jwdsScore G T lam ≤ jwdsScore G S lam) :
     ∀ i j : Fin k, S i = S j := by
@@ -518,64 +546,240 @@ theorem eq_of_isMax_jwdsScore_large_lam {k : ℕ} (G : Fin k → SimpleGraph V)
   wlog hij : i < j generalizing i j
   · have hji : j < i := lt_of_le_of_ne (le_of_not_gt hij) (fun h => hne (by rw [h]))
     exact this j i (Ne.symm hne) hji
-  have hV_pos : (0 : ℝ) < (Fintype.card V : ℝ) := by
-    have : Nonempty V := by
-      by_contra hempty
-      rw [not_nonempty_iff] at hempty
-      exact hne (Subsingleton.elim _ _)
-    exact_mod_cast Fintype.card_pos
-  have hjac_gap_q : (1 : ℚ) / (Fintype.card V : ℚ) ≤ 1 - jaccard (S i) (S j) :=
-    one_sub_jaccard_ge_inv_card hne
-  have hjac_sum_gap_q : jaccardSumRat S + 1 / (Fintype.card V : ℚ) ≤ (k.choose 2 : ℚ) := by
+  let T : Finset V := Finset.univ.biUnion S
+  have hT_nonempty : T.Nonempty := by
+    by_contra hemp
+    rw [Finset.not_nonempty_iff_eq_empty] at hemp
+    have hSi : S i = ∅ := Finset.subset_empty.mp
+      (hemp ▸ Finset.subset_biUnion_of_mem S (Finset.mem_univ i))
+    have hSj : S j = ∅ := Finset.subset_empty.mp
+      (hemp ▸ Finset.subset_biUnion_of_mem S (Finset.mem_univ j))
+    exact hne (hSi.trans hSj.symm)
+  have hT_pos : (0 : ℚ) < (T.card : ℚ) := by exact_mod_cast Finset.card_pos.mpr hT_nonempty
+  let gapQ : ℚ := ∑ a : Fin k, ∑ b ∈ Finset.univ.filter (a < ·), (1 - jaccard (S a) (S b))
+  have hgap_eq : (k.choose 2 : ℚ) - jaccardSumRat S = gapQ := by
     have hconst : (k.choose 2 : ℚ) = jaccardSumRat (fun _ : Fin k => (∅ : Finset V)) :=
       (jaccardSumRat_const (V := V) (k := k) ∅).symm
     rw [hconst]
     unfold jaccardSumRat
-    have hsub : (∑ a : Fin k, ∑ b ∈ Finset.univ.filter (a < ·),
-          jaccard (∅ : Finset V) ∅) -
-        (∑ a : Fin k, ∑ b ∈ Finset.univ.filter (a < ·), jaccard (S a) (S b)) =
-        ∑ a : Fin k, ∑ b ∈ Finset.univ.filter (a < ·), (1 - jaccard (S a) (S b)) := by
-      simp only [jaccard_self, ← Finset.sum_sub_distrib]
-    have hge : 1 - jaccard (S i) (S j) ≤
-        ∑ a : Fin k, ∑ b ∈ Finset.univ.filter (a < ·), (1 - jaccard (S a) (S b)) := by
-      have hterm : ∀ a : Fin k, 0 ≤
-          ∑ b ∈ Finset.univ.filter (a < ·), (1 - jaccard (S a) (S b)) := fun a =>
-        Finset.sum_nonneg fun b _ => sub_nonneg.mpr (jaccard_le_one (S a) (S b))
+    simp only [jaccard_self, ← Finset.sum_sub_distrib]
+    rfl
+  have hgap_pos_q : 0 < gapQ := by
+    have h1 : 0 < 1 - jaccard (S i) (S j) := by
+      have hV_pos : (0 : ℚ) < (Fintype.card V : ℚ) := by
+        have : Nonempty V := ⟨hT_nonempty.choose⟩
+        exact_mod_cast Fintype.card_pos
+      have hdiv : (0 : ℚ) < 1 / (Fintype.card V : ℚ) := one_div_pos.mpr hV_pos
+      exact lt_of_lt_of_le hdiv (one_sub_jaccard_ge_inv_card hne)
+    have hterm : ∀ a : Fin k, 0 ≤
+        ∑ b ∈ Finset.univ.filter (a < ·), (1 - jaccard (S a) (S b)) := fun a =>
+      Finset.sum_nonneg fun b _ => sub_nonneg.mpr (jaccard_le_one (S a) (S b))
+    have hle : 1 - jaccard (S i) (S j) ≤ gapQ :=
       calc 1 - jaccard (S i) (S j)
           ≤ ∑ b ∈ Finset.univ.filter (i < ·), (1 - jaccard (S i) (S b)) :=
             Finset.single_le_sum
               (fun b _ => sub_nonneg.mpr (jaccard_le_one (S i) (S b)))
               (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hij⟩)
-        _ ≤ ∑ a : Fin k, ∑ b ∈ Finset.univ.filter (a < ·), (1 - jaccard (S a) (S b)) :=
-            Finset.single_le_sum (fun a _ => hterm a) (Finset.mem_univ i)
+        _ ≤ gapQ := Finset.single_le_sum (fun a _ => hterm a) (Finset.mem_univ i)
+    exact lt_of_lt_of_le h1 hle
+  have hrow_le_gap : ∀ a : Fin k,
+      ∑ b ∈ Finset.univ.erase a, (1 - jaccard (S a) (S b)) ≤ gapQ := by
+    intro a
+    let f : Fin k → Fin k → ℚ := fun c d => 1 - jaccard (S c) (S d)
+    have hf_nn : ∀ c d, 0 ≤ f c d := fun c d => sub_nonneg.mpr (jaccard_le_one (S c) (S d))
+    have hf_comm : ∀ c d, f c d = f d c := fun c d => by simp [f, jaccard_comm]
+    have hpart : Finset.univ.erase a =
+        Finset.univ.filter (a < ·) ∪ Finset.univ.filter (· < a) := by
+      ext b
+      simp only [Finset.mem_erase, Finset.mem_univ, and_true, Finset.mem_union,
+        Finset.mem_filter, true_and]
+      rw [ne_comm]
+      exact ne_iff_lt_or_gt
+    have hdisj : Disjoint (Finset.univ.filter (a < ·)) (Finset.univ.filter (· < a)) := by
+      rw [Finset.disjoint_left]
+      intro b hb1 hb2
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb1 hb2
+      exact lt_asymm hb1 hb2
+    rw [hpart, Finset.sum_union hdisj]
+    have hlt_le : ∑ b ∈ Finset.univ.filter (· < a), f a b ≤
+        ∑ b ∈ Finset.univ.erase a, ∑ d ∈ Finset.univ.filter (b < ·), f b d := by
+      calc ∑ b ∈ Finset.univ.filter (· < a), f a b
+          = ∑ b ∈ Finset.univ.filter (· < a), f b a :=
+            Finset.sum_congr rfl fun b _ => hf_comm a b
+        _ ≤ ∑ b ∈ Finset.univ.filter (· < a),
+              ∑ d ∈ Finset.univ.filter (b < ·), f b d :=
+            Finset.sum_le_sum fun b hb =>
+              Finset.single_le_sum (fun d _ => hf_nn b d)
+                (Finset.mem_filter.mpr ⟨Finset.mem_univ a,
+                  (Finset.mem_filter.mp hb).2⟩)
+        _ ≤ ∑ b ∈ Finset.univ.erase a, ∑ d ∈ Finset.univ.filter (b < ·), f b d :=
+            Finset.sum_le_sum_of_subset_of_nonneg
+              (fun b hb => Finset.mem_erase.mpr
+                ⟨ne_of_lt (Finset.mem_filter.mp hb).2, Finset.mem_univ b⟩)
+              (fun b _ _ => Finset.sum_nonneg fun d _ => hf_nn b d)
+    have hsplit_gap : gapQ =
+        (∑ b ∈ Finset.univ.filter (a < ·), f a b) +
+          ∑ b ∈ Finset.univ.erase a, ∑ d ∈ Finset.univ.filter (b < ·), f b d := by
+      dsimp only [gapQ, f]
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ a)]
     linarith
-  have hjac_sum_gap : (jaccardSumRat S : ℝ) + 1 / (Fintype.card V : ℝ) ≤ (k.choose 2 : ℝ) := by
-    have hcast : ((jaccardSumRat S + 1 / (Fintype.card V : ℚ) : ℚ) : ℝ) ≤
-        ((k.choose 2 : ℚ) : ℝ) := Rat.cast_le.mpr hjac_sum_gap_q
+  have hfrac_le_gap : ∀ a : Fin k,
+      ((T.card : ℚ) - ((S a).card : ℚ)) / (T.card : ℚ) ≤ gapQ := by
+    intro a
+    have hSa_sub : S a ⊆ T := Finset.subset_biUnion_of_mem S (Finset.mem_univ a)
+    have hsub_eq : (T.card : ℚ) - ((S a).card : ℚ) = ((T \ S a).card : ℚ) := by
+      rw [Finset.card_sdiff_of_subset hSa_sub, Nat.cast_sub (Finset.card_le_card hSa_sub)]
+    have hcover : T \ S a ⊆ (Finset.univ.erase a).biUnion (fun b => S b \ S a) := by
+      intro x hx
+      rw [Finset.mem_sdiff] at hx
+      obtain ⟨b, _, hxb⟩ := Finset.mem_biUnion.mp hx.1
+      have hba : b ≠ a := fun h => hx.2 (h ▸ hxb)
+      exact Finset.mem_biUnion.mpr ⟨b, Finset.mem_erase.mpr ⟨hba, Finset.mem_univ b⟩,
+        Finset.mem_sdiff.mpr ⟨hxb, hx.2⟩⟩
+    have hcard_cover : (T \ S a).card ≤ ∑ b ∈ Finset.univ.erase a, (S b \ S a).card :=
+      (Finset.card_le_card hcover).trans Finset.card_biUnion_le
+    have hdiv_le : ((T.card : ℚ) - ((S a).card : ℚ)) / (T.card : ℚ) ≤
+        ∑ b ∈ Finset.univ.erase a, ((S b \ S a).card : ℚ) / (T.card : ℚ) := by
+      rw [hsub_eq, ← Finset.sum_div]
+      exact div_le_div_of_nonneg_right (by exact_mod_cast hcard_cover) hT_pos.le
+    have hterm_le : ∀ b ∈ Finset.univ.erase a,
+        ((S b \ S a).card : ℚ) / (T.card : ℚ) ≤ 1 - jaccard (S a) (S b) := by
+      intro b _
+      by_cases hU : (S a ∪ S b).Nonempty
+      · have hU_pos : (0 : ℚ) < ((S a ∪ S b).card : ℚ) := by
+          exact_mod_cast Finset.card_pos.mpr hU
+        have hU_le_T : ((S a ∪ S b).card : ℚ) ≤ (T.card : ℚ) := by
+          exact_mod_cast Finset.card_le_card (Finset.union_subset hSa_sub
+            (Finset.subset_biUnion_of_mem S (Finset.mem_univ b)))
+        have hsdiff_sub : S b \ S a ⊆ (S a ∪ S b) \ (S a ∩ S b) := by
+          intro x hx
+          rw [Finset.mem_sdiff] at hx
+          exact Finset.mem_sdiff.mpr ⟨Finset.mem_union_right _ hx.1, fun h =>
+            hx.2 (Finset.mem_inter.mp h).1⟩
+        have h1 : ((S b \ S a).card : ℚ) / (T.card : ℚ) ≤
+            ((S b \ S a).card : ℚ) / ((S a ∪ S b).card : ℚ) :=
+          div_le_div_of_nonneg_left (Nat.cast_nonneg _) hU_pos hU_le_T
+        have h2 : ((S b \ S a).card : ℚ) / ((S a ∪ S b).card : ℚ) ≤
+            (((S a ∪ S b) \ (S a ∩ S b)).card : ℚ) / ((S a ∪ S b).card : ℚ) :=
+          div_le_div_of_nonneg_right (by exact_mod_cast Finset.card_le_card hsdiff_sub) hU_pos.le
+        have h3 : (((S a ∪ S b) \ (S a ∩ S b)).card : ℚ) / ((S a ∪ S b).card : ℚ) =
+            1 - jaccard (S a) (S b) := by
+          rw [jaccard_eq_div hU, one_sub_div hU_pos.ne',
+            ← Nat.cast_sub (Finset.card_le_card Finset.inter_subset_union),
+            ← Finset.card_sdiff_of_subset Finset.inter_subset_union]
+        exact h1.trans (h2.trans_eq h3)
+      · rw [Finset.not_nonempty_iff_eq_empty, Finset.union_eq_empty] at hU
+        simp only [hU.2, Finset.empty_sdiff, Finset.card_empty, Nat.cast_zero, zero_div,
+          sub_nonneg]
+        exact jaccard_le_one (S a) ∅
+    exact (hdiv_le.trans (Finset.sum_le_sum hterm_le)).trans (hrow_le_gap a)
+  have hdens_sub : ∀ a : Fin k,
+      subgraphDensityRat (G a) (S a) - subgraphDensityRat (G a) T ≤
+        ((G a).edgeFinset.card : ℚ) / 2 * gapQ := by
+    intro a
+    by_cases he : inducedEdgeCount (G a) (S a) = 0
+    · have hd0 : subgraphDensityRat (G a) (S a) = 0 := by simp [subgraphDensityRat, he]
+      rw [hd0, zero_sub]
+      have h1 : -subgraphDensityRat (G a) T ≤ 0 :=
+        neg_nonpos.mpr (subgraphDensityRat_nonneg (G a) T)
+      have h2 : 0 ≤ ((G a).edgeFinset.card : ℚ) / 2 * gapQ :=
+        mul_nonneg (by positivity) hgap_pos_q.le
+      exact h1.trans h2
+    · have hSa_sub : S a ⊆ T := Finset.subset_biUnion_of_mem S (Finset.mem_univ a)
+      have hSa_two : 2 ≤ (S a).card := by
+        obtain ⟨e, he_mem⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero he)
+        rw [mem_inducedEdges] at he_mem
+        obtain ⟨u, v⟩ := e
+        have huv : (G a).Adj u v := (G a).mem_edgeFinset.mp he_mem.1
+        have hne_uv : u ≠ v := huv.ne
+        have hu : u ∈ S a := he_mem.2 u (Sym2.mem_mk_left u v)
+        have hv : v ∈ S a := he_mem.2 v (Sym2.mem_mk_right u v)
+        exact Finset.one_lt_card.mpr ⟨u, hu, v, hv, hne_uv⟩
+      have hSa_pos : (0 : ℚ) < ((S a).card : ℚ) := by
+        exact_mod_cast (lt_of_lt_of_le (by omega : 0 < 2) hSa_two)
+      have hSa_ge2 : (2 : ℚ) ≤ ((S a).card : ℚ) := by exact_mod_cast hSa_two
+      have he_mono : (inducedEdgeCount (G a) (S a) : ℚ) ≤ (inducedEdgeCount (G a) T : ℚ) := by
+        exact_mod_cast Finset.card_le_card (inducedEdges_mono hSa_sub)
+      have he_le_m : (inducedEdgeCount (G a) (S a) : ℚ) ≤ ((G a).edgeFinset.card : ℚ) := by
+        exact_mod_cast inducedEdgeCount_le_edgeFinset_card (G a) (S a)
+      have hdiff_le : subgraphDensityRat (G a) (S a) - subgraphDensityRat (G a) T ≤
+          (inducedEdgeCount (G a) (S a) : ℚ) *
+            (((T.card : ℚ) - ((S a).card : ℚ)) / (((S a).card : ℚ) * (T.card : ℚ))) := by
+        unfold subgraphDensityRat
+        have hdiv : (inducedEdgeCount (G a) (S a) : ℚ) / (T.card : ℚ) ≤
+            (inducedEdgeCount (G a) T : ℚ) / (T.card : ℚ) :=
+          div_le_div_of_nonneg_right he_mono hT_pos.le
+        have hid : (inducedEdgeCount (G a) (S a) : ℚ) / ((S a).card : ℚ) -
+            (inducedEdgeCount (G a) (S a) : ℚ) / (T.card : ℚ) =
+            (inducedEdgeCount (G a) (S a) : ℚ) *
+              (((T.card : ℚ) - ((S a).card : ℚ)) / (((S a).card : ℚ) * (T.card : ℚ))) := by
+          field_simp [hSa_pos.ne', hT_pos.ne']
+        linarith
+      have hnum_nn : 0 ≤ (T.card : ℚ) - ((S a).card : ℚ) := by
+        have : (S a).card ≤ T.card := Finset.card_le_card hSa_sub
+        have : ((S a).card : ℚ) ≤ (T.card : ℚ) := by exact_mod_cast this
+        linarith
+      have hprod_le : (inducedEdgeCount (G a) (S a) : ℚ) *
+            (((T.card : ℚ) - ((S a).card : ℚ)) / (((S a).card : ℚ) * (T.card : ℚ))) ≤
+          ((G a).edgeFinset.card : ℚ) / 2 *
+            (((T.card : ℚ) - ((S a).card : ℚ)) / (T.card : ℚ)) := by
+        have hstep1 : (inducedEdgeCount (G a) (S a) : ℚ) / ((S a).card : ℚ) ≤
+            ((G a).edgeFinset.card : ℚ) / 2 :=
+          div_le_div₀ (Nat.cast_nonneg _) he_le_m (by norm_num) hSa_ge2
+        have hrew1 : (inducedEdgeCount (G a) (S a) : ℚ) *
+            (((T.card : ℚ) - ((S a).card : ℚ)) / (((S a).card : ℚ) * (T.card : ℚ))) =
+            ((inducedEdgeCount (G a) (S a) : ℚ) / ((S a).card : ℚ)) *
+              (((T.card : ℚ) - ((S a).card : ℚ)) / (T.card : ℚ)) := by
+          field_simp [hSa_pos.ne', hT_pos.ne']
+        rw [hrew1]
+        exact mul_le_mul_of_nonneg_right hstep1 (div_nonneg hnum_nn hT_pos.le)
+      have hstep2 : ((G a).edgeFinset.card : ℚ) / 2 *
+            (((T.card : ℚ) - ((S a).card : ℚ)) / (T.card : ℚ)) ≤
+          ((G a).edgeFinset.card : ℚ) / 2 * gapQ :=
+        mul_le_mul_of_nonneg_left (hfrac_le_gap a) (by positivity)
+      exact hdiff_le.trans (hprod_le.trans hstep2)
+  have htotal_dens_q : totalDensityRat G S - totalDensityRat G (fun _ => T) ≤
+      (∑ a : Fin k, ((G a).edgeFinset.card : ℚ)) / 2 * gapQ := by
+    unfold totalDensityRat
+    rw [← Finset.sum_sub_distrib, Finset.sum_div, Finset.sum_mul]
+    exact Finset.sum_le_sum fun a _ => hdens_sub a
+  have htotal_dens : (totalDensityRat G S : ℝ) - (totalDensityRat G (fun _ => T) : ℝ) ≤
+      (∑ a : Fin k, ((G a).edgeFinset.card : ℝ)) / 2 * (gapQ : ℝ) := by
+    have hcast : ((totalDensityRat G S - totalDensityRat G (fun _ => T) : ℚ) : ℝ) ≤
+        (((∑ a : Fin k, ((G a).edgeFinset.card : ℚ)) / 2 * gapQ : ℚ) : ℝ) :=
+      Rat.cast_le.mpr htotal_dens_q
     push_cast at hcast
     exact hcast
-  have hdens_le : (totalDensityRat G S : ℝ) ≤ ∑ a : Fin k, ((G a).edgeFinset.card : ℝ) := by
-    unfold totalDensityRat
-    push_cast
-    exact Finset.sum_le_sum fun a _ =>
-      by exact_mod_cast subgraphDensityRat_le_edgeFinset_card (G a) (S a)
-  have hlam_pos : 0 < lam := by
-    have hnn : 0 ≤ (Fintype.card V : ℝ) * (∑ a : Fin k, ((G a).edgeFinset.card : ℝ)) := by
-      positivity
-    linarith
-  have hcmp := hmax (fun _ => ∅)
-  have hempty_score : jwdsScore G (fun _ => ∅) lam = lam * (k.choose 2 : ℝ) := by
-    rw [jwdsScore_const]
-    simp
-  rw [hempty_score] at hcmp
-  unfold jwdsScore at hcmp
-  have hmul : (∑ a : Fin k, ((G a).edgeFinset.card : ℝ)) < lam * (1 / (Fintype.card V : ℝ)) := by
-    rw [mul_one_div, lt_div_iff₀ hV_pos, mul_comm]
-    exact hlam
-  have hstep : lam * ((jaccardSumRat S : ℝ) + 1 / (Fintype.card V : ℝ)) ≤
-      lam * (k.choose 2 : ℝ) :=
-    mul_le_mul_of_nonneg_left hjac_sum_gap hlam_pos.le
+  have hgap_eq_r : (k.choose 2 : ℝ) - (jaccardSumRat S : ℝ) = (gapQ : ℝ) := by
+    have hcast : (((k.choose 2 : ℚ) - jaccardSumRat S : ℚ) : ℝ) = (gapQ : ℝ) := by
+      rw [hgap_eq]
+    push_cast at hcast
+    exact hcast
+  have hgap_pos : (0 : ℝ) < (gapQ : ℝ) := by exact_mod_cast hgap_pos_q
+  have hcmp := hmax (fun _ => T)
+  rw [jwdsScore_eq, jwdsScore_eq, jaccardSumRat_const] at hcmp
+  push_cast at hcmp
+  have hmul : (∑ a : Fin k, ((G a).edgeFinset.card : ℝ)) / 2 * (gapQ : ℝ) <
+      lam * (gapQ : ℝ) :=
+    mul_lt_mul_of_pos_right hlam hgap_pos
+  have hlam_eq : lam * (k.choose 2 : ℝ) - lam * (jaccardSumRat S : ℝ) = lam * (gapQ : ℝ) := by
+    rw [← mul_sub, hgap_eq_r]
   linarith
+
+/-- For a non-empty graph sequence (`∑_i |E_i| > 0`), choosing `λ = ∑_i |E_i|` literally as in
+Section 2 (`main.tex:705`) forces every maximizer of `jwdsScore` to be constant across snapshots. -/
+theorem eq_of_isMax_jwdsScore_sum_edges {k : ℕ} (G : Fin k → SimpleGraph V)
+    [∀ i, DecidableRel (G i).Adj]
+    (hm : 0 < ∑ i : Fin k, (G i).edgeFinset.card)
+    {S : Fin k → Finset V}
+    (hmax : ∀ T : Fin k → Finset V,
+      jwdsScore G T (∑ i : Fin k, ((G i).edgeFinset.card : ℝ)) ≤
+        jwdsScore G S (∑ i : Fin k, ((G i).edgeFinset.card : ℝ))) :
+    ∀ i j : Fin k, S i = S j :=
+  eq_of_isMax_jwdsScore_large_lam G
+    (half_lt_self (show (0 : ℝ) < ∑ i : Fin k, ((G i).edgeFinset.card : ℝ) by
+      exact_mod_cast hm))
+    hmax
 
 end CoreDefs
 
@@ -609,7 +813,8 @@ theorem JWDSInstance.snapshotGraph_adj (inst : JWDSInstance) (i : Fin inst.snaps
     (inst.snapshotGraph i).Adj u v ↔
       u ≠ v ∧ ((u.val, v.val) ∈ inst.snapshots[i.val] ∨
         (v.val, u.val) ∈ inst.snapshots[i.val]) :=
-  SimpleGraph.fromRel_adj _ _ _
+  SimpleGraph.fromRel_adj
+    (fun a b : Fin inst.numVertices => (a.val, b.val) ∈ inst.snapshots[i.val]) u v
 
 /-- Computable decidability of adjacency in `JWDSInstance.snapshotGraph`. -/
 instance JWDSInstance.instDecidableRelSnapshotGraph (inst : JWDSInstance)

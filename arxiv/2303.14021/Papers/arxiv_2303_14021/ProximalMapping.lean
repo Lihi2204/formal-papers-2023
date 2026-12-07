@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ewa Bednarczuk, Giovanni Bruccola, Gabriele
    Scrivanti, The Hung Tran, "Forward-Backward algorithms for weakly convex problems",
-   arXiv:2303.14021 (v1), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
+   arXiv:2303.14021 (v3), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 Formalizes Section 3 and the standing sharpness, problem, iterate, and
 step-size definitions of Sections 4–5 of Bednarczuk, Bruccola, Scrivanti, and Tran,
-*Forward-Backward algorithms for weakly convex problems* (`arXiv:2303.14021v1`,
+*Forward-Backward algorithms for weakly convex problems* (`arXiv:2303.14021v3`,
 `13_arxiv.tex`), strictly inside
 `namespace Papers.arxiv_2303_14021`.
 
@@ -44,7 +44,7 @@ step-size definitions of Sections 4–5 of Bednarczuk, Bruccola, Scrivanti, and 
 
 ## Source correspondence
 
-Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
+Anchored to `13_arxiv.tex` (`arXiv:2303.14021v3`):
 
 * `\label{def:prox}` (`13_arxiv.tex:543, 551, 556–557`), `\label{def:epssol}`
   (`13_arxiv.tex:569`), `\label{def:eps_prox}` (`13_arxiv.tex:580`), `\label{def:crit}`
@@ -64,13 +64,13 @@ Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
 
 ## Formalization notes
 
-* Definition 3 (`\label{def:prox}`, `13_arxiv.tex:551`, `arXiv:2303.14021v1`): states on a
+* Definition 3 (`\label{def:prox}`, `13_arxiv.tex:551`, `arXiv:2303.14021v3`): states on a
   general Hilbert space `X` that when `h` is bounded from below (without assuming `1 / α > ρ`),
   `dom prox_{α h} = X`. This holds on proper spaces (in particular finite-dimensional Hilbert
   spaces) for proper lower-semicontinuous `h` (`multivaluedDom_proxMap_eq_univ_of_bddBelow`),
   whereas on `ℓ^2(ℕ, ℝ)` there exist `h ∈ Γ_2` with `h ≥ 0` and `α = 1` such that
   `prox_{α h}(0) = ∅` (`not_multivaluedDom_proxMap_eq_univ_of_bddBelow_hilbert`).
-* Lemma 1 (`\label{cor:proxsub:2}`, `13_arxiv.tex:612–619`, `arXiv:2303.14021v1`): states
+* Lemma 1 (`\label{cor:proxsub:2}`, `13_arxiv.tex:612–619`, `arXiv:2303.14021v3`): states
   universal quantification "for any `e ∈ X`" with `‖e‖ ^ 2 / (2 * α) ≤ ε`, whereas the cited
   perturbation theorem (and its application in the proof of Proposition 4, `13_arxiv.tex:949`) is
   existential. Disproved on `h(x) = x ^ 2 / 2` in `not_cor_proxsub_2_forall`; proved existentially

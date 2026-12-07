@@ -42,7 +42,7 @@ import Papers.arxiv_2307_08429.BFGSPotential
 This module formalizes under standard Lean axioms the local strong-convexity and smoothness
 neighborhood bounds, steepest-descent error bound, and R-linear convergence and Hölder-power
 summability of iterates from Section 4 of L. F. Prudente and D. R. Souza, *Global convergence of a
-BFGS-type algorithm for nonconvex multiobjective optimization problems* (`arXiv:2307.08429v1`).
+BFGS-type algorithm for nonconvex multiobjective optimization problems* (`arXiv:2307.08429v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ All declarations in this module live in `namespace Papers.arxiv_2307_08429`:
 
 ## Source correspondence
 
-Anchored to `BFGS-Global.tex` (`arXiv:2307.08429v1`):
+Anchored to `BFGS-Global.tex` (`arXiv:2307.08429v2`):
 
 - `\label{sec:superlinear}`, `\eqref{sconvex}`:
   `exists_ball_hessian_bounds`, `forall_obj_lt_of_tendsto_isMBFGSSequence`,

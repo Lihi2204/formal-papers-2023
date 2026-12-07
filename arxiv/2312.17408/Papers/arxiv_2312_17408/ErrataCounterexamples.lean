@@ -97,7 +97,7 @@ integrals, and $2 \times 2$ hyperbolic systems) witnessing the mathematical obse
 ## Source correspondence
 
 Corresponds to `Papers/arxiv_2312_17408/README.md` (`## Formalization Notes`) and
-`supersonic.tex` (`arXiv:2312.17408v1`, lines 132–139, 176, 228–241,
+`supersonic.tex` (`arXiv:2312.17408v2`, lines 132–139, 176, 228–241,
 292–293, 363, 377, 381, 432–435, 457, 549–551, 597–598, 665, 737, 839, and 861–872).
 
 ## Formalization notes

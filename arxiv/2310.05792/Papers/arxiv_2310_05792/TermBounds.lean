@@ -27,7 +27,7 @@ This module formalizes the polynomial step-size and perturbation-radius schedule
 constants, the drift bound `termI1_le` (Lemma C.1), and the general and Lipschitz-loss / `λ = 0`
 bias bounds `termI2_le_of_lipschitzLoss` and `termI2_le_of_lam_zero` (Lemma C.2) from Haitong
 Liu, Qiang Li, and Hoi-To Wai, *Two-timescale Derivative Free Optimization for Performative
-Prediction with Markovian Data* (`arXiv:2310.05792v1`), proved under standard Lean axioms
+Prediction with Markovian Data* (`arXiv:2310.05792v4`), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 

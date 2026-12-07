@@ -59,8 +59,7 @@ Formalization of the reduced three-parameter quadratic integral at the end of Ap
 
 ## Source correspondence
 
-From `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix
-`\label{AppendixIntegrals}`):
+From `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix A):
 - Reduced combination `\widetilde{F}` and basis integrals `F_1, F_2, F_3`: `tildeA`, `tildeD`,
   `tildeB`, `tildeH`, `four_mul_appendixSolution_sub_eight_mul_cylHamiltonian`,
   `quadIntegralAnsatz_tilde_eq_linear_comb`, `firstIntegralF1_eq_expanded`,
@@ -70,16 +69,17 @@ From `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix
 
 ## Formalization Notes
 
-In `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix
-`\label{AppendixIntegrals}`):
+In `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix A):
 - In the reduced coefficient `\widetilde{d}`, the second term is printed as
   `c_3 x - \frac{4 c_2 z}{r}` rather than `c_3 r - \frac{4 c_2 z}{r}` (cf.
   `tildeDLiteralTypo_counterexample` and `tildeD`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
+
+open PaperLib
 
 namespace HeisenbergKepler
 
@@ -131,7 +131,7 @@ noncomputable def tildeA (c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : ℝ :=
   2 * q 2 * (2 * c4 * q 2 - c2 * Real.cos (2 * q 1) + c3 * Real.sin (2 * q 1))
 
 lemma tildeA_def (c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : tildeA c2 c3 c4 q =
-    2 * q 2 * (2 * c4 * q 2 - c2 * Real.cos (2 * q 1) + c3 * Real.sin (2 * q 1)) := rfl
+    2 * q 2 * (2 * c4 * q 2 - c2 * Real.cos (2 * q 1) + c3 * Real.sin (2 * q 1)) := by rfl
 
 /-- Reduced coefficient `\widetilde{d}(r, θ, z)` of `\widetilde{F}` (repaired from the source's
 literal `c_3 x` typo to `c_3 r`). -/
@@ -141,7 +141,7 @@ noncomputable def tildeD (c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : ℝ :=
 
 lemma tildeD_def (c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : tildeD c2 c3 c4 q =
     (c2 * q 0 + 4 * c3 * q 2 / q 0) * Real.cos (2 * q 1) -
-      (c3 * q 0 - 4 * c2 * q 2 / q 0) * Real.sin (2 * q 1) - 4 * c4 * q 0 * q 2 := rfl
+      (c3 * q 0 - 4 * c2 * q 2 / q 0) * Real.sin (2 * q 1) - 4 * c4 * q 0 * q 2 := by rfl
 
 /-- Reduced coefficient `\widetilde{b}(r, θ, z)` of `\widetilde{F}`. -/
 noncomputable def tildeB (c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : ℝ :=
@@ -151,7 +151,7 @@ noncomputable def tildeB (c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : ℝ :=
 
 lemma tildeB_def (c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : tildeB c2 c3 c4 q =
     ((-c3 * (q 0) ^ 2 + 2 * c2 * q 2) * Real.cos (2 * q 1) - (c2 * (q 0) ^ 2 + 2 * c3 * q 2) *
-      Real.sin (2 * q 1) + c4 * ((q 0) ^ 4 + 4 * (q 2) ^ 2)) / (q 0) ^ 2 := rfl
+      Real.sin (2 * q 1) + c4 * ((q 0) ^ 4 + 4 * (q 2) ^ 2)) / (q 0) ^ 2 := by rfl
 
 /-- Reduced coefficient `\widetilde{h}(r, θ, z)` of `\widetilde{F}`. -/
 noncomputable def tildeH (k c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : ℝ :=
@@ -161,7 +161,7 @@ noncomputable def tildeH (k c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : ℝ :=
 lemma tildeH_def (k c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : tildeH k c2 c3 c4 q =
     (k / √((q 0) ^ 4 + 16 * (q 2) ^ 2)) *
       ((q 0) ^ 2 * (c3 * Real.cos (2 * q 1) + c2 * Real.sin (2 * q 1)) +
-        8 * c4 * (q 2) ^ 2) := rfl
+        8 * c4 * (q 2) ^ 2) := by rfl
 
 /-- Literal source form of `\widetilde{d}` preserving the `c_3 x` typo (`x = r \cos θ`). -/
 noncomputable def tildeDLiteralTypo (c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : ℝ :=
@@ -170,7 +170,7 @@ noncomputable def tildeDLiteralTypo (c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : ℝ :
 
 lemma tildeDLiteralTypo_def (c2 c3 c4 : ℝ) (q : Fin 3 → ℝ) : tildeDLiteralTypo c2 c3 c4 q =
     (c2 * q 0 + 4 * c3 * q 2 / q 0) * Real.cos (2 * q 1) - (c3 * (q 0 * Real.cos (q 1)) -
-      4 * c2 * q 2 / q 0) * Real.sin (2 * q 1) - 4 * c4 * q 0 * q 2 := rfl
+      4 * c2 * q 2 / q 0) * Real.sin (2 * q 1) - 4 * c4 * q 0 * q 2 := by rfl
 
 /-- Exact algebraic reduction `\widetilde{F} = 4 F - 8 c_7 H` (`c 6` stands for `c_7`) from the
 appendix parameter solution at `ψ = 0, s = 0, c_1 = c_5 = c_6 = c_8 = c_9 = 0` (`c 0, c 4, c 5,
@@ -303,7 +303,7 @@ private lemma partialDeriv_tildeH (k c2 c3 c4 : ℝ) {q : Fin 3 → ℝ} (hr : q
   · rw [hline 2]; simp [Pi.single_eq_same]; field_simp [hsne, hDpos.ne']; ring
 
 /-- PDE verification for the reduced three-parameter coefficients: at every `q` with `q 0 ≠ 0`,
-`tildeA`, `tildeD`, `tildeB`, and `tildeH` are differentiable and satisfy `(Sys1)`–`(Sys6)`. -/
+`tildeA`, `tildeD`, `tildeB`, and `tildeH` are differentiable and satisfy Eqs. (A.2)–(A.7). -/
 theorem tilde_satisfies_sys1_to_sys6 (k c2 c3 c4 : ℝ) {q : Fin 3 → ℝ} (hr : q 0 ≠ 0) :
     DifferentiableAt ℝ (tildeA c2 c3 c4) q ∧ DifferentiableAt ℝ (tildeD c2 c3 c4) q ∧
       DifferentiableAt ℝ (tildeB c2 c3 c4) q ∧ DifferentiableAt ℝ (tildeH k c2 c3 c4) q ∧

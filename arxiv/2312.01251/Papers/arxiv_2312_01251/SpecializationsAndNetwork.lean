@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gokberk Yaylali, Dionysios S. Kalogerias,
-   "Stochastic Resource Allocation via Dual Tail Waterfilling", arXiv:2312.01251 (v1),
+   "Stochastic Resource Allocation via Dual Tail Waterfilling", arXiv:2312.01251 (v2),
    https://arxiv.org/abs/2312.01251. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 # Utility Specializations, Fading Laws, and 3-Terminal Network Evaluation
 
 This module formalizes Sections III-D and IV of Gokberk Yaylali and Dionysios S. Kalogerias,
-*Stochastic Resource Allocation via Dual Tail Waterfilling* (`arXiv:2312.01251v1`):
+*Stochastic Resource Allocation via Dual Tail Waterfilling* (`arXiv:2312.01251v2`):
 
 1. **Section III-D — Common Utilities (`\label{sec:utilities}`)**:
    - Weighted sumrate utility (`sumrateUtility`, `concaveOn_sumrateUtility`,
@@ -261,7 +261,7 @@ theorem optimalVaR_weibullMeasure_eq {κ ν σ α lam μ : ℝ} (hκ : 0 < κ) (
       ← Real.rpow_mul hlog_pos.le]; push_cast; ring_nf
   rw [hsq]; ring_nf
 
-/-- Displayed Eq. (37) from Section III-D of `arXiv:2312.01251v1`, where the exponent
+/-- Displayed Eq. (37) from Section III-D of `arXiv:2312.01251v2`, where the exponent
 $2 / \kappa$ on $-\log(1 - \alpha)$ was transcribed as a linear prefactor $2 / \kappa$. -/
 @[expose] noncomputable def weibullVaRDisplayedFormula (κ ν σ α lam μ : ℝ) : ℝ :=
   max (Real.log (-(2 / κ) * ν ^ 2 * (lam / (μ * α * σ ^ 2)) * Real.log (1 - α))) 0

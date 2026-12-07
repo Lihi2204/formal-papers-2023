@@ -1,5 +1,7 @@
 # Two Finite Element Approaches for the Porous Medium Equation (`arXiv:2303.14216v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the continuous formulations, analytical benchmarks, conforming $P_1$
 log-density finite element scheme, and mixed $P_0 \times RT_0$ finite element scheme for the porous
 medium equation (PME) from Arjun Vijaywargiya and Guosheng Fu.
@@ -34,11 +36,14 @@ and amended theorem statements in `Papers/arxiv_2303_14216/`.
   - `obtuseMesh2D` in `Papers/arxiv_2303_14216/DiscreteWitnesses.lean` constructs a single obtuse
     triangle in $\mathbb{R}^2$ with vertices $(0, 0), (2, 0), (1, 1/2)$. It satisfies the Delaunay
     circumsphere condition (`obtuseMesh2D_isDelaunay`), while its longest edge has strictly negative
-    weight (`obtuseMesh2D_totalEdgeWeight_neg`, `obtuseMesh2D_not_forall_totalEdgeWeight_nonneg`).
-  - `Papers/arxiv_2303_14216/LogDensityScheme.lean` states and proves Theorem 2.3 under
-    the sharp condition `∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e`
-    (`uniform_bounds_logDensityStep_edgeStiffness` and
-    `uniform_bounds_nodal_logDensityStep_edgeStiffness`).
+    weight (`obtuseMesh2D_totalEdgeWeight_neg`, `obtuseMesh2D_not_forall_totalEdgeWeight_nonneg`),
+    and `obtuseMesh2D_violates_uniform_bounds` exhibits a concrete discrete step starting in
+    $[1, 4/3]$ whose unique solution leaves $[1, 4/3]$.
+  - `Papers/arxiv_2303_14216/LogDensityScheme.lean` states and proves Theorem 2.3 (in both
+    single-step and `ℕ`-indexed trajectory forms) under the sharp condition
+    `∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e` (`uniform_bounds_logDensityStep_edgeStiffness`,
+    `uniform_bounds_nodal_logDensityStep_edgeStiffness`,
+    `uniform_bounds_logDensitySeq_edgeStiffness`).
 
 ### 2. Mixed-Method Energy Dissipation Hypotheses and Notation (`main.tex`, Theorem 3.1, lines 589–601)
 
@@ -105,34 +110,35 @@ and amended theorem statements in `Papers/arxiv_2303_14216/`.
 
 - **Axioms**: Every theorem and lemma in `Papers.arxiv_2303_14216` is verified in Lean 4 under
   standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
-- **Mathematical coverage**: All continuous PDE formulations and properties ((1),
-  (2), (3), (26)), all conforming $P_1$ log-density scheme
-  definitions and theorems (Theorem 2.1, unique solvability via variational convexity and
-  coercivity, Newton linearization, and repaired uniform bound preservation Theorem 2.3),
-  all mixed $P_0 \times RT_0$ scheme definitions and theorems (static condensation (41),
-  mass conservation and Delaunay energy dissipation Theorem 3.1, and CFL positivity
-  preservation Theorem 3.2 / (40)), and all analytical benchmark profiles and exact formulas in Section 4
+- **Mathematical coverage**: All continuous PDE formulations and properties ((1), (2), (3), (26))
+  on general bounded Lipschitz domains (`IsBoundedLipschitzDomain`), all conforming $P_1$ log-density
+  scheme definitions and theorems (both single-step and full `ℕ`-indexed trajectory forms of
+  Theorem 2.1, unique solvability Theorem 2.2 via variational convexity and coercivity, Newton
+  linearization, and repaired uniform bound preservation Theorem 2.3), all mixed $P_0 \times RT_0$
+  scheme definitions and theorems (static condensation (41), single-step and trajectory forms of
+  mass conservation and Delaunay energy dissipation Theorem 3.1, and CFL positivity preservation
+  Theorem 3.2 / (40)), and all analytical benchmark profiles and exact formulas in Section 4
   ((42), (44), (46), (47), (48)) are formalized.
-- **Out of scope**: Empirical floating-point convergence tables and NGSolve simulation plots in
-  Section 4 (Tables 1, 2 and Figures 1–6) are numerical experiments and
-  are not formalized; see `## Formalization Notes` for minor statement discrepancies
-  identified and repaired in the discrete and benchmark statements.
+- **Numerical experiments**: Empirical floating-point convergence tables and NGSolve simulation plots
+  in Section 4 (Tables 1, 2 and Figures 1–6) are numerical experiments; see
+  `## Formalization Notes` for minor statement discrepancies identified and repaired in the
+  discrete and benchmark statements.
 
 ## Module Structure
 
-All declarations reside in `namespace Papers.arxiv_2303_14216` and are exported via
-`Papers/arxiv_2303_14216.lean`:
+All declarations reside in `namespace Papers.arxiv_2303_14216` across the modules in
+`Papers/arxiv_2303_14216/`:
 
 | Module | Contents | Source Reference |
 |:--- |:--- |:--- |
-| `Continuous.lean` | Density, log-density, and mixed PME PDE predicates, equivalences, mass conservation, positivity, energy dissipation, and bounded unit-cube witnesses | Sections 1–3 ((1), (2), (3), (26)) |
+| `Continuous.lean` | Density, log-density, and mixed PME PDE predicates, equivalences, mass conservation, positivity, and energy dissipation on general bounded Lipschitz domains (`IsBoundedLipschitzDomain`), plus unit-cube and Euclidean-ball witnesses | Sections 1–3 ((1), (2), (3), (26)) |
 | `ContinuousBenchmarks.lean` | 1D and $d$-dimensional Barenblatt exact solutions, mass conservation, waiting-time initial data and exact waiting time, merging Gaussians, and complex-support initial data | Section 4 ((42), (44), (46), (47), (48)) |
 | `SimplexEdgeWeights.lean` | Barycentric affine reconstruction, local $P_1$ gradients, and general-$d$ Xu–Zikatan edge weights | Section 2 (Section 2.1, (9)) |
 | `ConformingP1Mesh.lean` | Conforming simplicial triangulations (`SimplicialMesh`), nodal hat basis, $H^1$-conforming $P_1$ space, Delaunay circumsphere condition, and continuous/lumped/edge operators | Section 2 (Section 2.1, (4), (8), (9)) |
-| `LogDensityScheme.lean` | Semi-discrete and fully discrete log-density schemes, positivity, mass conservation, energy dissipation, and repaired uniform bound preservation | Section 2 ((5), (6), (7), Theorem 2.1, Theorem 2.3) |
-| `LogDensitySolvability.lean` | Nodal matrix-vector residual, variational energy functional, strict convexity, coercivity, unique solvability, and Newton linearization | Section 2 ((17), (19), Theorem 2.2, Remark 2.2) |
+| `LogDensityScheme.lean` | Semi-discrete and fully discrete log-density schemes (single-step and `ℕ`-indexed trajectories), positivity, mass conservation, energy dissipation, and repaired uniform bound preservation | Section 2 ((5), (6), (7), Theorem 2.1, Theorem 2.3) |
+| `LogDensitySolvability.lean` | Nodal matrix-vector residual, variational energy functional, strict convexity, coercivity, single-step and trajectory unique solvability, and Newton linearization | Section 2 ((17), (19), Theorem 2.2, Remark 2.2) |
 | `DelaunayEdges2D.lean` | 2D triangle edge combinatorics, outward unit normals, canonical edge orientations, and nonnegativity of interior edge weights on 2D Delaunay meshes | Sections 2–3 ((9), (33)) |
 | `MixedRT0Space.lean` | Piecewise constant space $Q_h$ and lowest-order Raviart–Thomas space $\mathbf{V}_h$ with global interior-edge flux isomorphism | Section 3 ((28), (30)) |
 | `MixedRT0Operators.lean` | Discrete mixed operators $\mathcal{M}_h, \bar{\mathcal{M}}_h, \mathcal{A}_h, \bar{\mathcal{A}}_h$, upwind density flux trace, Delaunay velocity mass nonnegativity, and exact variational identities | Section 3 ((32), (33), (36), (37)) |
-| `MixedRT0Scheme.lean` | Semi-discrete and fully discrete mixed $P_0 \times RT_0$ schemes, static condensation, mass conservation, energy stability, and CFL positivity preservation | Section 3 ((28), (30), Theorem 3.1, Theorem 3.2 / (40)) |
-| `DiscreteWitnesses.lean` | Concrete 1D and 2D Delaunay triangulations, joint scheme witnesses, and a compiling 2D obtuse Delaunay counterexample | Sections 2–3 (Theorem 2.3, Theorem 3.1, Theorem 3.2 / (40)) |
+| `MixedRT0Scheme.lean` | Semi-discrete and fully discrete mixed $P_0 \times RT_0$ schemes (single-step and `ℕ`-indexed trajectories), static condensation, mass conservation, energy stability, and CFL positivity preservation | Section 3 ((28), (30), Theorem 3.1, Theorem 3.2 / (40)) |
+| `DiscreteWitnesses.lean` | Concrete 1D and 2D Delaunay triangulations, single-step and trajectory scheme witnesses, and a compiling 2D obtuse Delaunay uniform-bound counterexample | Sections 2–3 (Theorem 2.3, Theorem 3.1, Theorem 3.2 / (40)) |

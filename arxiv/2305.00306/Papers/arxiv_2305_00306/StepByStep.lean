@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Dmitrii A. Serkov, "On a construction of a partially
    non-anticipative multiselector and its applications to dynamic optimization
-   problems", arXiv:2305.00306 (v1), https://arxiv.org/abs/2305.00306.
+   problems", arXiv:2305.00306 (v2), https://arxiv.org/abs/2305.00306.
    Copyright (c) 2023 Dmitrii A. Serkov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -26,7 +26,7 @@ feasibility of $(\alpha, \Delta)$ and existence of a nonempty-valued
 $\mathcal{H}_\Delta$-non-anticipative multiselector of $\alpha$, following Section 2, Section 3
 (Theorem 1), and the partition-refinement consequences in Section 4 of Dmitrii A. Serkov, *On a
 construction of a partially non-anticipative multiselector and its applications to dynamic
-optimization problems* (`arXiv:2305.00306v1`).
+optimization problems* (`arXiv:2305.00306v2`).
 
 ## Main declarations
 
@@ -85,7 +85,7 @@ All declarations reside in the `Papers.arxiv_2305_00306` namespace:
 
 ## Source correspondence
 
-Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v1`):
+Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v2`):
 
 - Section 2 (`\label{Sbs-cont}`, lines 493–547):
   - Partition $\Delta = \{t_0 = \tau_0 < \tau_1 < \dots < \tau_{n_\Delta} = \vartheta\}$ and

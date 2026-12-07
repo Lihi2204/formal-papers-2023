@@ -36,8 +36,8 @@ Join over the Independence Complex of a Forest* (`arXiv:2303.11984v1`).
   `A ≠ ∅` and each `L_i` is evaluated on its own active vertex set `V(L_i)`.
 - `Papers.arxiv_2303_11984.prop_4_4_join_decomposition`,
   `Papers.arxiv_2303_11984.prop_4_4_join_decomposition_set`,
-  `Papers.arxiv_2303_11984.polyhedralJoinEmpty_closedStar_homeomorph`,
-  `Papers.arxiv_2303_11984.polyhedralJoinEmptySubcomplex_closedStar_homeomorph`:
+  `Papers.arxiv_2303_11984.polyhedralJoinEmptyClosedStarHomeomorph`,
+  `Papers.arxiv_2303_11984.polyhedralJoinEmptySubcomplexClosedStarHomeomorph`:
   join decomposition `Z*(K * L; X) ≃ₜ Z*(K; X) * Z*(L; X)` and its specialization to a closed
   vertex star `Z*(st_K(v); X) ≃ₜ Z*(lk_K(v); X) * X_v`.
 - `Papers.arxiv_2303_11984.theorem_4_5_splitting_at`,
@@ -50,19 +50,19 @@ Join over the Independence Complex of a Forest* (`arXiv:2303.11984v1`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2303.11984v1`, Section 4):
-  - `\label{union decomposition}` (`L551-600`): `prop_4_2_subcomplex`, `prop_4_2_union`,
+  - Proposition 4.2 (`L551-600`): `prop_4_2_subcomplex`, `prop_4_2_union`,
     `prop_4_2_inter`, `prop_4_2_isPushout`.
-  - `\label{union counter example}` (`L602-633`, Figure 2): `rem43Complex`,
+  - Remark 4.3 (`L602-633`, Figure 2): `rem43Complex`,
     `rem_4_3_polyhedralJoin_pathConnected`, `rem_4_3_not_homotopyEquiv`.
-  - `\label{join decomposition}` (`L635-651`): `prop_4_4_join_decomposition`,
-    `prop_4_4_join_decomposition_set`, `polyhedralJoinEmpty_closedStar_homeomorph`,
-    `polyhedralJoinEmptySubcomplex_closedStar_homeomorph`.
-  - `\label{splitting}` (`L654-690`): `theorem_4_5_splitting_at`, `theorem_4_5_splitting`,
+  - Proposition 4.4 (`L635-651`): `prop_4_4_join_decomposition`,
+    `prop_4_4_join_decomposition_set`, `polyhedralJoinEmptyClosedStarHomeomorph`,
+    `polyhedralJoinEmptySubcomplexClosedStarHomeomorph`.
+  - Theorem 4.5 (`L654-690`): `theorem_4_5_splitting_at`, `theorem_4_5_splitting`,
     `theorem_4_5_pathFour_witness`.
 
 ## Formalization notes
 
-- Remark 4.3 (`\label{union counter example}`, `L602-633`) implicitly restricts each `L_i` to its
+- Remark 4.3 (`L602-633`) implicitly restricts each `L_i` to its
   active vertex set `V(L_i)` (so `Z*_{L₁}(X, A) = X₁ = a ⊔ b` and `Z*_{L₂}(X, A) = X₂ = c ⊔ d`
   whose union over `∅` is `a ⊔ b ⊔ c ⊔ d`, whereas inside the ambient join `X₁ * X₂` one has
   `Z*_{L₁}(X, A) = X₁ * A₂` and `Z*_{L₂}(X, A) = A₁ * X₂` intersecting in `A₁ * A₂ = ac`); see
@@ -97,14 +97,14 @@ theorem prop_4_2_subcomplex {L K : PreAbstractSimplicialComplex ι} (hLK : L ≤
     coe_polyhedralJoinEmptySubcomplex]
   exact polyhedralJoinEmpty_mono hLK
 
-/-- Proposition 4.2 (2) (`\label{union decomposition}`, union): `Z*(L₁ ⊔ L₂; X)` equals the
+/-- Proposition 4.2 (2) (`main.tex:556-559`, union): `Z*(L₁ ⊔ L₂; X)` equals the
 subcomplex union `Z*(L₁; X) ⊔ Z*(L₂; X)`. -/
 theorem prop_4_2_union (L₁ L₂ : PreAbstractSimplicialComplex ι) :
     polyhedralJoinEmptySubcomplex (L₁ ⊔ L₂) X =
       polyhedralJoinEmptySubcomplex L₁ X ⊔ polyhedralJoinEmptySubcomplex L₂ X :=
   polyhedralJoinEmptySubcomplex_sup L₁ L₂
 
-/-- Proposition 4.2 (2) (`\label{union decomposition}`, intersection): `Z*(L₁ ⊓ L₂; X)` equals the
+/-- Proposition 4.2 (2) (`main.tex:556-559`, intersection): `Z*(L₁ ⊓ L₂; X)` equals the
 subcomplex intersection `Z*(L₁; X) ⊓ Z*(L₂; X)`. -/
 theorem prop_4_2_inter (L₁ L₂ : PreAbstractSimplicialComplex ι) :
     polyhedralJoinEmptySubcomplex (L₁ ⊓ L₂) X =
@@ -464,9 +464,9 @@ end Remark43
 
 section Proposition44
 
-/-- Proposition 4.4 (`\label{join decomposition}`, CW subcomplex form):
+/-- Proposition 4.4 (CW subcomplex form):
 `Z*(M₁ * M₂; X) ≃ₜ Z*(M₁; X|_{ι₁}) * Z*(M₂; X|_{ι₂})`. -/
-def prop_4_4_join_decomposition {ι₁ ι₂ : Type w} {X : ι₁ ⊕ ι₂ → Type u}
+def prop44JoinDecompositionHomeomorph {ι₁ ι₂ : Type w} {X : ι₁ ⊕ ι₂ → Type u}
     [∀ k, TopologicalSpace (X k)] [Finite ι₁] [Finite ι₂] [∀ k, T2Space (X k)]
     [hCW : ∀ k, CWComplex (univ : Set (X k))]
     [hFin : ∀ k, RelCWComplex.Finite (univ : Set (X k))]
@@ -476,9 +476,21 @@ def prop_4_4_join_decomposition {ι₁ ι₂ : Type w} {X : ι₁ ⊕ ι₂ → 
       ↥(polyhedralJoinEmptySubcomplex (M₁.join M₂) X) :=
   polyhedralJoinEmptySubcomplexJoinHomeomorph M₁ M₂
 
-/-- Proposition 4.4 (`\label{join decomposition}`, subset form):
+/-- Proposition 4.4 (CW subcomplex existence form):
+`Z*(M₁ * M₂; X) ≃ₜ Z*(M₁; X|_{ι₁}) * Z*(M₂; X|_{ι₂})`. -/
+theorem prop_4_4_join_decomposition {ι₁ ι₂ : Type w} {X : ι₁ ⊕ ι₂ → Type u}
+    [∀ k, TopologicalSpace (X k)] [Finite ι₁] [Finite ι₂] [∀ k, T2Space (X k)]
+    [hCW : ∀ k, CWComplex (univ : Set (X k))]
+    [hFin : ∀ k, RelCWComplex.Finite (univ : Set (X k))]
+    (M₁ : PreAbstractSimplicialComplex ι₁) (M₂ : PreAbstractSimplicialComplex ι₂) :
+    Nonempty (TopJoin ↥(polyhedralJoinEmptySubcomplex M₁ fun i ↦ X (.inl i))
+        ↥(polyhedralJoinEmptySubcomplex M₂ fun j ↦ X (.inr j)) ≃ₜ
+      ↥(polyhedralJoinEmptySubcomplex (M₁.join M₂) X)) :=
+  ⟨prop44JoinDecompositionHomeomorph M₁ M₂⟩
+
+/-- Proposition 4.4 (subset form):
 `Z*(M₁; X|_{ι₁}) * Z*(M₂; X|_{ι₂}) ≃ₜ Z*(M₁ * M₂; X)`. -/
-def prop_4_4_join_decomposition_set {ι₁ ι₂ : Type w} {X : ι₁ ⊕ ι₂ → Type u}
+def prop44JoinDecompositionSetHomeomorph {ι₁ ι₂ : Type w} {X : ι₁ ⊕ ι₂ → Type u}
     [∀ k, TopologicalSpace (X k)] [Finite ι₁] [Finite ι₂]
     [∀ k, CompactSpace (X k)] [∀ k, T2Space (X k)]
     (M₁ : PreAbstractSimplicialComplex ι₁) (M₂ : PreAbstractSimplicialComplex ι₂) :
@@ -486,6 +498,17 @@ def prop_4_4_join_decomposition_set {ι₁ ι₂ : Type w} {X : ι₁ ⊕ ι₂ 
         ↥(polyhedralJoinEmpty M₂ fun j ↦ X (.inr j)) ≃ₜ
       ↥(polyhedralJoinEmpty (M₁.join M₂) X) :=
   polyhedralJoinEmptyJoinHomeomorph M₁ M₂
+
+/-- Proposition 4.4 (subset existence form):
+`Z*(M₁; X|_{ι₁}) * Z*(M₂; X|_{ι₂}) ≃ₜ Z*(M₁ * M₂; X)`. -/
+theorem prop_4_4_join_decomposition_set {ι₁ ι₂ : Type w} {X : ι₁ ⊕ ι₂ → Type u}
+    [∀ k, TopologicalSpace (X k)] [Finite ι₁] [Finite ι₂]
+    [∀ k, CompactSpace (X k)] [∀ k, T2Space (X k)]
+    (M₁ : PreAbstractSimplicialComplex ι₁) (M₂ : PreAbstractSimplicialComplex ι₂) :
+    Nonempty (TopJoin ↥(polyhedralJoinEmpty M₁ fun i ↦ X (.inl i))
+        ↥(polyhedralJoinEmpty M₂ fun j ↦ X (.inr j)) ≃ₜ
+      ↥(polyhedralJoinEmpty (M₁.join M₂) X)) :=
+  ⟨prop44JoinDecompositionSetHomeomorph M₁ M₂⟩
 
 private abbrev splitNeEqv {ι : Type w} [DecidableEq ι] (v : ι) :
     {i : ι // i ≠ v} ⊕ PUnit.{w + 1} ≃ ι where
@@ -792,7 +815,7 @@ private def linkSubtypeHomeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
 
 /-- Vertex closed-star join decomposition for `polyhedralJoinEmpty`:
 `Z*(lk_K(v); X) * ULift (X_v) ≃ₜ Z*(st_K(v); X)` whenever `v ∈ K.vertices`. -/
-def polyhedralJoinEmpty_closedStar_homeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
+def polyhedralJoinEmptyClosedStarHomeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
     (K : PreAbstractSimplicialComplex ι) {v : ι} (hv : v ∈ K.vertices)
     (X : ι → Type u) [∀ i, TopologicalSpace (X i)] [∀ i, CompactSpace (X i)]
     [∀ i, T2Space (X i)] :
@@ -831,12 +854,12 @@ def polyhedralJoinEmpty_closedStar_homeomorph {ι : Type w} [Finite ι] [Decidab
         ((splitNeHomeomorph X v).symm.continuous.comp continuous_subtype_val).subtype_mk _ }
   exact e1.trans (e2.trans e3)
 
-/-- Left-endpoint evaluation of `polyhedralJoinEmpty_closedStar_homeomorph`. -/
+/-- Left-endpoint evaluation of `polyhedralJoinEmptyClosedStarHomeomorph`. -/
 @[simp] theorem polyhedralJoinEmpty_closedStar_homeomorph_inl {ι : Type w} [Finite ι]
     [DecidableEq ι] (K : PreAbstractSimplicialComplex ι) {v : ι} (hv : v ∈ K.vertices)
     (X : ι → Type u) [∀ i, TopologicalSpace (X i)] [∀ i, CompactSpace (X i)]
     [∀ i, T2Space (X i)] (y : ↥(polyhedralJoinEmpty (K.link {v}) X)) :
-    ((polyhedralJoinEmpty_closedStar_homeomorph K hv X (TopJoin.inl y) :
+    ((polyhedralJoinEmptyClosedStarHomeomorph K hv X (TopJoin.inl y) :
         ↥(polyhedralJoinEmpty (K.closedStar {v}) X)) : IndexedTopJoin X) =
       (y : IndexedTopJoin X) := by
   let S_lk : Set (IndexedTopJoin (fun i : {i : ι // i ≠ v} ↦ X i.1)) :=
@@ -850,7 +873,7 @@ def polyhedralJoinEmpty_closedStar_homeomorph {ι : Type w} [Finite ι] [Decidab
     isCompact_iff_compactSpace.1 (hS_eq ▸ isClosed_polyhedralJoinEmpty _).isCompact
   have _ : CompactSpace (univ : Set (ULift.{w} (X v))) :=
     isCompact_iff_compactSpace.1 isCompact_univ
-  dsimp only [polyhedralJoinEmpty_closedStar_homeomorph, Homeomorph.trans_apply]
+  dsimp only [polyhedralJoinEmptyClosedStarHomeomorph, Homeomorph.trans_apply]
   rw [TopJoin.congrHomeomorph_inl]
   change splitNeHomeomorph X v
     ((TopJoin.subjoinHomeomorph S_lk univ (TopJoin.inl ((linkSubtypeHomeomorph K v X).symm y))).1) =
@@ -858,12 +881,12 @@ def polyhedralJoinEmpty_closedStar_homeomorph {ι : Type w} [Finite ι] [Decidab
   rw [TopJoin.coe_subjoinHomeomorph_apply, TopJoin.map_inl]
   exact congrArg Subtype.val ((linkSubtypeHomeomorph K v X).apply_symm_apply y)
 
-/-- Right-endpoint evaluation of `polyhedralJoinEmpty_closedStar_homeomorph`. -/
+/-- Right-endpoint evaluation of `polyhedralJoinEmptyClosedStarHomeomorph`. -/
 @[simp] theorem polyhedralJoinEmpty_closedStar_homeomorph_inr {ι : Type w} [Finite ι]
     [DecidableEq ι] (K : PreAbstractSimplicialComplex ι) {v : ι} (hv : v ∈ K.vertices)
     (X : ι → Type u) [∀ i, TopologicalSpace (X i)] [∀ i, CompactSpace (X i)]
     [∀ i, T2Space (X i)] (x : ULift.{w} (X v)) :
-    ((polyhedralJoinEmpty_closedStar_homeomorph K hv X (TopJoin.inr x) :
+    ((polyhedralJoinEmptyClosedStarHomeomorph K hv X (TopJoin.inr x) :
         ↥(polyhedralJoinEmpty (K.closedStar {v}) X)) : IndexedTopJoin X) =
       inl v x.down := by
   let S_lk : Set (IndexedTopJoin (fun i : {i : ι // i ≠ v} ↦ X i.1)) :=
@@ -877,7 +900,7 @@ def polyhedralJoinEmpty_closedStar_homeomorph {ι : Type w} [Finite ι] [Decidab
     isCompact_iff_compactSpace.1 (hS_eq ▸ isClosed_polyhedralJoinEmpty _).isCompact
   have _ : CompactSpace (univ : Set (ULift.{w} (X v))) :=
     isCompact_iff_compactSpace.1 isCompact_univ
-  dsimp only [polyhedralJoinEmpty_closedStar_homeomorph, Homeomorph.trans_apply]
+  dsimp only [polyhedralJoinEmptyClosedStarHomeomorph, Homeomorph.trans_apply]
   rw [TopJoin.congrHomeomorph_inr]
   change splitNeHomeomorph X v
     ((TopJoin.subjoinHomeomorph S_lk univ
@@ -887,7 +910,7 @@ def polyhedralJoinEmpty_closedStar_homeomorph {ι : Type w} [Finite ι] [Decidab
 
 /-- Vertex closed-star join decomposition for finite CW subcomplexes:
 `Z*(lk_K(v); X) * ULift (X_v) ≃ₜ Z*(st_K(v); X)`. -/
-def polyhedralJoinEmptySubcomplex_closedStar_homeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
+def polyhedralJoinEmptySubcomplexClosedStarHomeomorph {ι : Type w} [Finite ι] [DecidableEq ι]
     (K : PreAbstractSimplicialComplex ι) {v : ι} (hv : v ∈ K.vertices)
     (X : ι → Type u) [∀ i, TopologicalSpace (X i)] [∀ i, T2Space (X i)]
     [hCW : ∀ i, CWComplex (univ : Set (X i))]
@@ -899,38 +922,38 @@ def polyhedralJoinEmptySubcomplex_closedStar_homeomorph {ι : Type w} [Finite ι
   (TopJoin.congrHomeomorph
     (Homeomorph.setCongr (coe_polyhedralJoinEmptySubcomplex (K.link {v})))
     (Homeomorph.refl (ULift.{w} (X v)))).trans
-    ((polyhedralJoinEmpty_closedStar_homeomorph K hv X).trans
+    ((polyhedralJoinEmptyClosedStarHomeomorph K hv X).trans
       (Homeomorph.setCongr (coe_polyhedralJoinEmptySubcomplex (K.closedStar {v})).symm))
 
-/-- Left-endpoint evaluation of `polyhedralJoinEmptySubcomplex_closedStar_homeomorph`. -/
+/-- Left-endpoint evaluation of `polyhedralJoinEmptySubcomplexClosedStarHomeomorph`. -/
 @[simp] theorem polyhedralJoinEmptySubcomplex_closedStar_homeomorph_inl {ι : Type w}
     [Finite ι] [DecidableEq ι] (K : PreAbstractSimplicialComplex ι) {v : ι}
     (hv : v ∈ K.vertices) (X : ι → Type u) [∀ i, TopologicalSpace (X i)] [∀ i, T2Space (X i)]
     [hCW : ∀ i, CWComplex (univ : Set (X i))]
     [hFin : ∀ i, RelCWComplex.Finite (univ : Set (X i))]
     (y : ↥(polyhedralJoinEmptySubcomplex (K.link {v}) X)) :
-    ((polyhedralJoinEmptySubcomplex_closedStar_homeomorph K hv X (TopJoin.inl y) :
+    ((polyhedralJoinEmptySubcomplexClosedStarHomeomorph K hv X (TopJoin.inl y) :
         ↥(polyhedralJoinEmptySubcomplex (K.closedStar {v}) X)) : IndexedTopJoin X) =
       (y : IndexedTopJoin X) := by
   have _ : ∀ i, CompactSpace (X i) := fun i ↦
     isCompact_univ_iff.1 (CWComplex.isCompact_of_finite (C := (univ : Set (X i))))
-  dsimp only [polyhedralJoinEmptySubcomplex_closedStar_homeomorph, Homeomorph.trans_apply]
+  dsimp only [polyhedralJoinEmptySubcomplexClosedStarHomeomorph, Homeomorph.trans_apply]
   rw [TopJoin.congrHomeomorph_inl]
   exact polyhedralJoinEmpty_closedStar_homeomorph_inl K hv X _
 
-/-- Right-endpoint evaluation of `polyhedralJoinEmptySubcomplex_closedStar_homeomorph`. -/
+/-- Right-endpoint evaluation of `polyhedralJoinEmptySubcomplexClosedStarHomeomorph`. -/
 @[simp] theorem polyhedralJoinEmptySubcomplex_closedStar_homeomorph_inr {ι : Type w}
     [Finite ι] [DecidableEq ι] (K : PreAbstractSimplicialComplex ι) {v : ι}
     (hv : v ∈ K.vertices) (X : ι → Type u) [∀ i, TopologicalSpace (X i)] [∀ i, T2Space (X i)]
     [hCW : ∀ i, CWComplex (univ : Set (X i))]
     [hFin : ∀ i, RelCWComplex.Finite (univ : Set (X i))]
     (x : ULift.{w} (X v)) :
-    ((polyhedralJoinEmptySubcomplex_closedStar_homeomorph K hv X (TopJoin.inr x) :
+    ((polyhedralJoinEmptySubcomplexClosedStarHomeomorph K hv X (TopJoin.inr x) :
         ↥(polyhedralJoinEmptySubcomplex (K.closedStar {v}) X)) : IndexedTopJoin X) =
       inl v x.down := by
   have _ : ∀ i, CompactSpace (X i) := fun i ↦
     isCompact_univ_iff.1 (CWComplex.isCompact_of_finite (C := (univ : Set (X i))))
-  dsimp only [polyhedralJoinEmptySubcomplex_closedStar_homeomorph, Homeomorph.trans_apply]
+  dsimp only [polyhedralJoinEmptySubcomplexClosedStarHomeomorph, Homeomorph.trans_apply]
   rw [TopJoin.congrHomeomorph_inr]
   exact polyhedralJoinEmpty_closedStar_homeomorph_inr K hv X x
 
@@ -1032,13 +1055,13 @@ theorem theorem_4_5_splitting_at {ι : Type w} [Finite ι] [DecidableEq ι]
       rw [← prop_4_2_inter, closedStar_inf_deletion_singleton]
     exact congrArg SetLike.coe hKinf
   let e₁ : TopJoin ↥Klk (ULift.{w} (X v)) ≃ₜ ↥X₁ :=
-    (polyhedralJoinEmptySubcomplex_closedStar_homeomorph K hv X).trans
+    (polyhedralJoinEmptySubcomplexClosedStarHomeomorph K hv X).trans
       (Homeomorph.setCongr hX₁_coe.symm)
   have hlk_le_w : K.link {v} ≤ K.link {w} :=
     link_le_link_of_deletion_eq_closedStar hv hw heq
   have hlkw_ne : K.link {w} ≠ ⊥ := fun hbot ↦ hlk (le_bot_iff.1 (hbot ▸ hlk_le_w))
   let e₂ : TopJoin ↥Klkw (ULift.{w} (X w)) ≃ₜ ↥X₂ :=
-    (polyhedralJoinEmptySubcomplex_closedStar_homeomorph K hw X).trans
+    (polyhedralJoinEmptySubcomplexClosedStarHomeomorph K hw X).trans
       (Homeomorph.setCongr (by rw [hX₂_coe]; exact congrArg SetLike.coe (by simp [K₂, heq])))
   let eInf : ↥(X₁ ⊓ X₂) ≃ₜ ↥Klk := Homeomorph.setCongr hinf_coe
   have _ : Nonempty ↥Klk := nonempty_polyhedralJoinEmptySubcomplex_of_ne_bot hlk
@@ -1089,7 +1112,7 @@ theorem theorem_4_5_splitting_at {ι : Type w} [Finite ι] [DecidableEq ι]
     ⟨(e₂ (TopJoin.inr y_w)).1, (e₂ (TopJoin.inr y_w)).2⟩
   let u₀ : ↥X₁ := ⟨u₀p, (skeletonLT (X₁ : Set (IndexedTopJoin X)) 1).subset_complex hu₀_skel⟩
   let v₀ : ↥X₂ := ⟨v₀p, (skeletonLT (X₂ : Set (IndexedTopJoin X)) 1).subset_complex hv₀_skel⟩
-  let eGlue := lemma_2_2_part2_at (C := (Kall : Set (IndexedTopJoin X))) hsup hi₁ hi₂
+  let eGlue := lemma22Part2At (C := (Kall : Set (IndexedTopJoin X))) hsup hi₁ hi₂
     (u₀ := u₀) (v₀ := v₀) hu₀_skel hv₀_skel
   let _ : T2Space ↥(X₁ ⊓ X₂) := inferInstance
   let _ : T2Space ↥Klk := inferInstance
@@ -1181,7 +1204,7 @@ theorem theorem_4_5_splitting {ι : Type w} [Finite ι] [DecidableEq ι]
   have hlkw_ne : K.link {w} ≠ ⊥ := fun hbot ↦ hlk (le_bot_iff.1 (hbot ▸ hlk_le_w))
   have _ : Nonempty ↥Klkw := nonempty_polyhedralJoinEmptySubcomplex_of_ne_bot hlkw_ne
   let e_dl : TopJoin ↥Klkw (ULift.{w} (X w)) ≃ₜ ↥K₂ :=
-    (polyhedralJoinEmptySubcomplex_closedStar_homeomorph K hw X).trans
+    (polyhedralJoinEmptySubcomplexClosedStarHomeomorph K hw X).trans
       (Homeomorph.setCongr (congrArg SetLike.coe (by simp [K₂, heq])))
   obtain ⟨y_dlp, hy_dl⟩ := Topology.RelCWComplex.exists_mem_skeletonLT_one
     (C := (K₂ : Set (IndexedTopJoin X)))

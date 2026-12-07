@@ -20,7 +20,7 @@ import Papers.arxiv_2301_01553.PerturbationDensity
 # Non-Density of $C^0$-Stable Mappings on Non-Compact Manifolds (Main Results)
 
 This module formalizes the main theorems, propositions, corollaries, and remarks of Shunsuke
-Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v1`),
+Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v2`),
 together with sharp zero-dimensional-target and empty-manifold counterexamples showing the
 necessity of $\dim P \ge 1$ and manifold nonemptiness. The two combined compact/non-compact
 characterizations in Section 1 (`corollary_1_4`, `corollary_1_7`) directly invoke Mather's 1971

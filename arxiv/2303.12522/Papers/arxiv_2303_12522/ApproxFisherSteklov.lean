@@ -31,7 +31,7 @@ This module proves the time-integrated convexity inequality for the Sobolev Fish
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.2, proof of Theorem 4.3 (`\label{twosz}`, `\label{minin1}`): time-integrated
+  * Section 4.2, proof of Theorem 4.3, Eq. (24): time-integrated
     Fisher dissipation inequality for half-Galerkin approximations.
 
 -/

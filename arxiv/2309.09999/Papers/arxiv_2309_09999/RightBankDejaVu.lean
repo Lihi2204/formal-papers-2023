@@ -11,6 +11,7 @@ See README.md. -/
 
 public import Papers.arxiv_2309_09999.RightBankSwitching
 
+import Papers.arxiv_2309_09999.Exactness
 import Mathlib.Data.ZMod.Basic
 
 /-!

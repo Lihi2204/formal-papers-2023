@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 Formalizes the linear and projective cotangent examples of Bravetti, Grillo, Marrero, and Padrón,
 *"Kirillov structures and reduction of Hamiltonian systems by scaling and standard symmetries"*
-(`arXiv:2307.04177v1`), together with a 4D joint intended-domain non-vacuity witness instantiating
+(`arXiv:2307.04177v3`), together with a 4D joint intended-domain non-vacuity witness instantiating
 Theorems 4.3, 5.4, and 6.1 and compiling counterexamples for `README.md#formalization-notes`.
 
 ## Main declarations
@@ -33,9 +33,9 @@ Theorems 4.3, 5.4, and 6.1 and compiling counterexamples for `README.md#formaliz
 - **1D cotangent system & errata counterexamples**: `CotangentR1`, `cotangentR1Quotient`,
   `stdSymplectic1D`, `linearHamiltonian1D`, `hamiltonianVectorField_linearHamiltonian1D`,
   `erratum1_sign_counterexample`, `erratum2_connection_and_exp_counterexample`.
-- **4D projective cotangent chart & joint witness (`ex:projective0`, `ex:linear`, `ex:2dlinear2`,
-  Section 7.2 `\label{ellp}`/`\label{Y}`)**: `TransRealGroup`, `CotangentR2U1`, `ReducedP4`,
-  `ProjCotangentR2Chart`, `stdSymplectic4D`, `q_std4`, `q_S4`, `q_P4`, `q_C4`,
+- **4D projective cotangent chart & joint witness (Examples 3.3, 4.5, 5.6,
+  Section 7.2 Eqs. (67)–(68))**: `TransRealGroup`, `CotangentR2U1`, `ReducedP4`,
+  `ProjCotangentR2Chart`, `stdSymplectic4D`, `qStd4`, `qS4`, `qP4`, `qC4`,
   `linearHamiltonian4D`, `reducedSection_pairing_linearHamiltonian4D`,
   `projectedVectorField_linearHamiltonian4D_eq_Y`, `compatibleSymmetries_witness4D`,
   `commutingDoubleQuotient_witness4D`, `witness4D_thm43_stdThenScaling`,
@@ -353,8 +353,8 @@ theorem fundamentalVectorField_cotangentR1 (x : CotangentR1) :
     hG.fderiv]
   change ((0 : ℝ →L[ℝ] ℝ).prod (x.1.2 • ContinuousLinearMap.id ℝ ℝ)) (1 : ℝ) = (0, x.1.2); simp
 
-/-- **Erratum 1 compiling counterexample** (`arXiv:2307.04177v1`, Section 3 `\label{charac}` /
-`\label{D1}` / Theorem `\label{reductionPoisson}`(b)–(c)): on `(CotangentR1, stdSymplectic1D)`
+/-- **Erratum 1 compiling counterexample** (`arXiv:2307.04177v3`, Section 3 Eqs. (25)–(26) and
+Theorem 3.5(b)–(c)): on `(CotangentR1, stdSymplectic1D)`
 with `H(q, p) = p` (`Y = 1`), `d(p_S)(X_H)(0, 1) = +1`, whereas `scalingKirillovBracket`
 (`H_{[h₁, h₂]} = -\{H_{h₁}, H_{h₂}\}_S`) has symbol `-1 ≠ +1`; `paperKirillovBracket`
 (`H_{[h₁, h₂]} = +\{H_{h₁}, H_{h₂}\}_S`) gives `+1`. -/
@@ -398,12 +398,12 @@ theorem erratum1_sign_counterexample :
   refine ⟨hfwd, hneg_sym, ?_, hSymp.mfderiv_proj_hamiltonianVectorField x₀⟩
   rw [hfwd, hneg_sym]; intro h; have h' : (1 : ℝ) = -1 := h; norm_num at h'
 
-/-- **Erratum 2 compiling counterexample** (`arXiv:2307.04177v1`, Section 7.2 `\label{ad}` and
-`\label{exp}`): on `(CotangentR1, stdSymplectic1D)` with `H(q, p) = q * p` and `F(q, p) = p`:
-- (a) At `x₁ = (1, 2)`, `dF(Δ) = 2 = F(x₁) ≠ 1`, so `A(Δ) = Δ(F)` (`\label{ad}`) fails `A(Δ) = 1`;
+/-- **Erratum 2 compiling counterexample** (`arXiv:2307.04177v3`, Section 7.2 Eqs. (59) and
+(64)): on `(CotangentR1, stdSymplectic1D)` with `H(q, p) = q * p` and `F(q, p) = p`:
+- (a) At `x₁ = (1, 2)`, `dF(Δ) = 2 = F(x₁) ≠ 1`, so `A(Δ) = Δ(F)` (Eq. (59)) fails `A(Δ) = 1`;
 - (b) From `x₀ = (1, 1)` with horizontal lift `φ(t) = (e^t, 1)`, `{F, H}_S(φ t) = -1` and
   `{H, F}_S(φ t) = 1`; `Γ_true(t) = (e^t, e^{-t})` is a global integral curve of `X_H`, whereas
-  `Γ_paper(t) = (e^t, e^t)` (`\label{exp}`) fails `IsMIntegralCurveAt` at `t = 0`. -/
+  `Γ_paper(t) = (e^t, e^t)` (Eq. (64)) fails `IsMIntegralCurveAt` at `t = 0`. -/
 theorem erratum2_connection_and_exp_counterexample :
     let H : C^∞⟮𝓘(ℝ, ℝ × ℝ), CotangentR1; ℝ⟯ := linearHamiltonian1D ⟨id, contMDiff_id⟩
     let F : C^∞⟮𝓘(ℝ, ℝ × ℝ), CotangentR1; ℝ⟯ := linearHamiltonian1D 1
@@ -648,8 +648,8 @@ theorem stdSymplectic4D_eval₂ (x : CotangentR2U1) (v w : TangentSpace 𝓘(ℝ
   rw [stdSymplectic4D, SmoothForm.eval₂_mpullback, Manifold.mfderiv_subtype_val,
     ContinuousLinearEquiv.coe_coe, SymplecticForm.fromTangentSpace_constSmooth_apply]; rfl
 
-/-- Standard quotient `q_std4 : U₁ → P = U₁ / G`, `(q₁, q₂, p₁, p₂) ↦ (q₁, p₁, p₂)`. -/
-@[expose] def q_std4 : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) TransRealGroup
+/-- Standard quotient `qStd4 : U₁ → P = U₁ / G`, `(q₁, q₂, p₁, p₂) ↦ (q₁, p₁, p₂)`. -/
+@[expose] def qStd4 : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) TransRealGroup
     𝓘(ℝ, R4) CotangentR2U1 𝓘(ℝ, ℝ × (ℝ × ℝ)) ReducedP4 :=
   mkGlobalQuotient (fun x : CotangentR2U1 ↦ ⟨(x.1.1.1, x.1.2), x.2⟩)
     (contMDiff_opens_mk ReducedP4 (CotangentR2U1.contMDiff_q₁.prodMk_space
@@ -667,9 +667,9 @@ theorem stdSymplectic4D_eval₂ (x : CotangentR2U1) (v w : TangentSpace 𝓘(ℝ
       CotangentR2U1.contMDiff_q₂)
     (fun _ ↦ Subtype.ext <| Prod.ext (Prod.ext rfl (zero_add _)) rfl)
 
-/-- Scaling quotient `q_S4 : U₁ → C = U₁ / ℝˣ`, `(q₁, q₂, p₁, p₂) ↦ (q₁, q₂, p₂ / p₁)`
+/-- Scaling quotient `qS4 : U₁ → C = U₁ / ℝˣ`, `(q₁, q₂, p₁, p₂) ↦ (q₁, q₂, p₂ / p₁)`
 (Example `ex:projective0`, affine chart of `ℙ(T*(ℝ²))`). -/
-@[expose] def q_S4 : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) ℝˣ
+@[expose] def qS4 : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) ℝˣ
     𝓘(ℝ, R4) CotangentR2U1 𝓘(ℝ, (ℝ × ℝ) × ℝ) ProjCotangentR2Chart :=
   mkGlobalQuotient (fun x : CotangentR2U1 ↦ (x.1.1, x.1.2.2 / x.1.2.1))
     (CotangentR2U1.contMDiff_q.prodMk_space
@@ -684,8 +684,8 @@ theorem stdSymplectic4D_eval₂ (x : CotangentR2U1) (v w : TangentSpace 𝓘(ℝ
     (ContMDiff.of_comp_isOpenEmbedding Units.isOpenEmbedding_val CotangentR2U1.contMDiff_p₁)
     (fun x ↦ Subtype.ext <| Prod.ext rfl (Prod.ext (mul_one _) (mul_div_cancel₀ _ x.2)))
 
-/-- Induced scaling quotient `q_P4 : P → K₁ = ℝ × ℝ`, `(q₁, p₁, p₂) ↦ (q₁, p₂ / p₁)`. -/
-@[expose] def q_P4 : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) ℝˣ
+/-- Induced scaling quotient `qP4 : P → K₁ = ℝ × ℝ`, `(q₁, p₁, p₂) ↦ (q₁, p₂ / p₁)`. -/
+@[expose] def qP4 : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) ℝˣ
     𝓘(ℝ, ℝ × (ℝ × ℝ)) ReducedP4 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) :=
   mkGlobalQuotient (fun p : ReducedP4 ↦ (p.1.1, p.1.2.2 / p.1.2.1))
     (ReducedP4.contMDiff_q₁.prodMk_space
@@ -699,8 +699,8 @@ theorem stdSymplectic4D_eval₂ (x : CotangentR2U1) (v w : TangentSpace 𝓘(ℝ
     (ContMDiff.of_comp_isOpenEmbedding Units.isOpenEmbedding_val ReducedP4.contMDiff_p₁)
     (fun p ↦ Subtype.ext <| Prod.ext rfl (Prod.ext (mul_one _) (mul_div_cancel₀ _ p.2)))
 
-/-- Induced standard quotient `q_C4 : C → K₂ = ℝ × ℝ`, `((q₁, q₂), p̃₂) ↦ (q₁, p̃₂)`. -/
-@[expose] def q_C4 : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) TransRealGroup
+/-- Induced standard quotient `qC4 : C → K₂ = ℝ × ℝ`, `((q₁, q₂), p̃₂) ↦ (q₁, p̃₂)`. -/
+@[expose] def qC4 : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) TransRealGroup
     𝓘(ℝ, (ℝ × ℝ) × ℝ) ProjCotangentR2Chart 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) :=
   mkGlobalQuotient (fun c : ProjCotangentR2Chart ↦ (c.1.1, c.2))
     ((contDiff_fst.contMDiff.comp contDiff_fst.contMDiff).prodMk_space contDiff_snd.contMDiff)
@@ -771,9 +771,9 @@ theorem mpullback_stdSymplectic4D_std (g : TransRealGroup) :
     ContinuousLinearMap.coe_snd', ContinuousLinearMap.comp_apply]
 
 /-- Every 2D fiberwise-linear Hamiltonian `Y^ℓ` on `U₁ ⊆ T*(ℝ²) \ 0` admits the scaling symmetry
-`q_S4` with character `unitsRealCharacter`. -/
+`qS4` with character `unitsRealCharacter`. -/
 theorem isSymplecticScalingAction_linearHamiltonian4D (Y₁ Y₂ : C^∞⟮𝓘(ℝ, ℝ × ℝ), ℝ × ℝ; ℝ⟯) :
-    IsSymplecticScalingAction q_S4 unitsRealCharacter stdSymplectic4D
+    IsSymplecticScalingAction qS4 unitsRealCharacter stdSymplectic4D
       (linearHamiltonian4D Y₁ Y₂) where
   isSymplectic := isSymplectic_stdSymplectic4D
   mpullback_symplectic := mpullback_stdSymplectic4D_scale
@@ -826,23 +826,23 @@ theorem hamiltonianVectorField_linearHamiltonian4D (Y₁ Y₂ : C^∞⟮𝓘(ℝ
     ContinuousLinearEquiv.apply_symm_apply] at h1 h2 h3 h4
   refine Prod.ext (Prod.ext ?_ ?_) (Prod.ext ?_ ?_) <;> linarith
 
-/-- Local section pairing eq. `(\ref{ellp})` (`arXiv:2307.04177v1`, Example `ex:projective0` and
-Section 7.2): on the canonical chart section `σ(q₁, q₂, p̃₂) = (q₁, q₂, 1, p̃₂)`, `h_{Y^ℓ}` pairs
+/-- Local section pairing Eq. (67) (`arXiv:2307.04177v3`, Example 3.3 and Section 7.2):
+on the canonical chart section `σ(q₁, q₂, p̃₂) = (q₁, q₂, 1, p̃₂)`, `h_{Y^ℓ}` pairs
 with `[σ(c), t]` to `t * (Y₁(q₁, q₂) + Y₂(q₁, q₂) * p̃₂)`. -/
 theorem reducedSection_pairing_linearHamiltonian4D (Y₁ Y₂ : C^∞⟮𝓘(ℝ, ℝ × ℝ), ℝ × ℝ; ℝ⟯)
     (c : ProjCotangentR2Chart) (t : ℝ) :
     let hSymp := isSymplecticScalingAction_linearHamiltonian4D Y₁ Y₂
     let x : CotangentR2U1 := CotangentR2U1.mk c.1.1 c.1.2 1 c.2
-    q_S4.associatedDualPairing unitsRealCharacter (q_S4.proj x)
-        (hSymp.isPoissonScalingAction.reducedSection (q_S4.proj x))
-        (q_S4.associatedLineMk unitsRealCharacter x t) =
+    qS4.associatedDualPairing unitsRealCharacter (qS4.proj x)
+        (hSymp.isPoissonScalingAction.reducedSection (qS4.proj x))
+        (qS4.associatedLineMk unitsRealCharacter x t) =
       t * (Y₁ c.1 + Y₂ c.1 * c.2) := by
   intro hSymp x
-  rw [IsPoissonScalingAction.reducedSection_def, q_S4.associatedDualPairing_homogeneousToSectionFun]
+  rw [IsPoissonScalingAction.reducedSection_def, qS4.associatedDualPairing_homogeneousToSectionFun]
   simp [x, CotangentR2U1.mk]
 
-/-- Exact projective cotangent dynamics eq. `(\ref{Y})` (`arXiv:2307.04177v1`, Example
-`ex:projective0` and Section 7.2): for every `c = ((q₁, q₂), p̃₂)` in `U₁ / ℝˣ`, the Kirillov
+/-- Exact projective cotangent dynamics Eq. (68) (`arXiv:2307.04177v3`, Example 3.3
+and Section 7.2): for every `c = ((q₁, q₂), p̃₂)` in `U₁ / ℝˣ`, the Kirillov
 symbol vector field `X_{h_{Y^ℓ}}(c)` equals
 `Y₁ ∂_{q₁} + Y₂ ∂_{q₂} + (p̃₂(p̃₂ ∂₁ Y₂ - ∂₂ Y₂) + p̃₂ ∂₁ Y₁ - ∂₂ Y₁) ∂_{p̃₂}`. -/
 theorem projectedVectorField_linearHamiltonian4D_eq_Y (Y₁ Y₂ : C^∞⟮𝓘(ℝ, ℝ × ℝ), ℝ × ℝ; ℝ⟯)
@@ -855,7 +855,7 @@ theorem projectedVectorField_linearHamiltonian4D_eq_Y (Y₁ Y₂ : C^∞⟮𝓘(
           c.2 * fderiv ℝ Y₁ c.1 (1, 0) - fderiv ℝ Y₁ c.1 (0, 1)) := by
   intro hSymp
   let x : CotangentR2U1 := CotangentR2U1.mk c.1.1 c.1.2 1 c.2
-  have hprojx : q_S4.proj x = c := by simp [q_S4, x, CotangentR2U1.mk]
+  have hprojx : qS4.proj x = c := by simp [qS4, x, CotangentR2U1.mk]
   conv_lhs => rw [← hprojx, ← hSymp.mfderiv_proj_hamiltonianVectorField x]
   have hinv : HasFDerivAt (fun u : R4 ↦ u.2.1⁻¹)
       (-((ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ (ℝ × ℝ) (ℝ × ℝ))))
@@ -869,7 +869,7 @@ theorem projectedVectorField_linearHamiltonian4D_eq_Y (Y₁ Y₂ : C^∞⟮𝓘(
           (ContinuousLinearMap.snd ℝ (ℝ × ℝ) (ℝ × ℝ))))) (x : R4) :=
     ((hasFDerivAt_u4_p₂ x).mul hinv).congr_fderiv
       (ContinuousLinearMap.ext fun _ ↦ by simp [x, CotangentR2U1.mk]; ring)
-  have hmf := mfderiv_opens_to_space (g := q_S4.proj) (funext fun _ ↦ rfl)
+  have hmf := mfderiv_opens_to_space (g := qS4.proj) (funext fun _ ↦ rfl)
     (hasFDerivAt_fst.prodMk hdiv)
     (stdSymplectic4D.hamiltonianVectorField (linearHamiltonian4D Y₁ Y₂) x)
   rw [NormedSpace.fromTangentSpace_apply, hamiltonianVectorField_linearHamiltonian4D Y₁ Y₂ x] at hmf
@@ -887,18 +887,18 @@ theorem projectedVectorField_linearHamiltonian4D_eq_Y (Y₁ Y₂ : C^∞⟮𝓘(
     ⟨fun q : ℝ × ℝ ↦ q.1 ^ 2, (contDiff_fst.pow 2).contMDiff⟩
 
 /-- **Joint compatibility witness** (Section 4): `(CotangentR2U1, stdSymplectic4D, witnessH4D)`
-satisfies `CompatibleSymmetries` for `q_std4` (`TransRealGroup`) and `q_S4` (`ℝˣ`). -/
+satisfies `CompatibleSymmetries` for `qStd4` (`TransRealGroup`) and `qS4` (`ℝˣ`). -/
 theorem compatibleSymmetries_witness4D :
-    CompatibleSymmetries q_std4 q_S4 unitsRealCharacter stdSymplectic4D witnessH4D :=
+    CompatibleSymmetries qStd4 qS4 unitsRealCharacter stdSymplectic4D witnessH4D :=
   ⟨isSymplecticScalingAction_linearHamiltonian4D _ _, mpullback_stdSymplectic4D_std,
     fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
 
-/-- **Commuting double quotient witness** (Sections 4–6): `q_std4`, `q_S4`, `q_P4`, `q_C4` form a
+/-- **Commuting double quotient witness** (Sections 4–6): `qStd4`, `qS4`, `qP4`, `qC4` form a
 `CommutingDoubleQuotient` diagram with base manifolds `K₁ = K₂ = ℝ × ℝ`. -/
-theorem commutingDoubleQuotient_witness4D : CommutingDoubleQuotient q_std4 q_S4 q_P4 q_C4 :=
+theorem commutingDoubleQuotient_witness4D : CommutingDoubleQuotient qStd4 qS4 qP4 qC4 :=
   ⟨fun _ _ ↦ rfl, fun _ _ ↦ Prod.ext (Prod.ext rfl rfl) rfl⟩
 
-/-- Explicit nonvanishing of the contact-projected vector field eq. `(\ref{Y})` for `witnessH4D`:
+/-- Explicit nonvanishing of the contact-projected vector field Eq. (68) for `witnessH4D`:
 at `c = ((1, 0), 1)`, the Kirillov symbol vector field equals `((1, 1), 3) ≠ 0`. -/
 theorem witness4D_projected_contact_eq :
     let hSymp := compatibleSymmetries_witness4D.symplecticScaling
@@ -933,34 +933,34 @@ theorem witness4D_projected_contact_eq :
 `CotangentR2U1` with `witnessH4D`, the twice-reduced Kirillov symbol vector field on `K₁ = ℝ × ℝ`
 at `(1, 1)` equals `(1, 3) ≠ 0`. -/
 theorem witness4D_thm43_stdThenScaling :
-    let hP := isPoissonScalingAction_reducedP q_P4
+    let hP := isPoissonScalingAction_reducedP qP4
       commutingDoubleQuotient_witness4D.proj_std_smul_scale compatibleSymmetries_witness4D
     let x₀ : CotangentR2U1 := CotangentR2U1.mk 1 0 1 1
-    mfderiv 𝓘(ℝ, R4) 𝓘(ℝ, ℝ × ℝ) (q_P4.proj ∘ q_std4.proj) x₀
+    mfderiv 𝓘(ℝ, R4) 𝓘(ℝ, ℝ × ℝ) (qP4.proj ∘ qStd4.proj) x₀
         (stdSymplectic4D.hamiltonianVectorField witnessH4D x₀) =
       hP.isKirillovBracket_paperKirillovBracket.symbolVectorField hP.reducedSection (1, 1) ∧
     hP.isKirillovBracket_paperKirillovBracket.symbolVectorField hP.reducedSection (1, 1) = (1, 3) ∧
     hP.isKirillovBracket_paperKirillovBracket.symbolVectorField hP.reducedSection (1, 1) ≠ 0 := by
   intro hP x₀
-  have hproj : q_P4.proj (q_std4.proj x₀) = (1, 1) := by simp [q_P4, q_std4, x₀, CotangentR2U1.mk]
-  have hthm := mfderiv_comp_stdThenScaling q_P4
+  have hproj : qP4.proj (qStd4.proj x₀) = (1, 1) := by simp [qP4, qStd4, x₀, CotangentR2U1.mk]
+  have hthm := mfderiv_comp_stdThenScaling qP4
     commutingDoubleQuotient_witness4D.proj_std_smul_scale compatibleSymmetries_witness4D x₀
   rw [hproj] at hthm
-  have hcomp_eq : q_P4.proj ∘ q_std4.proj = q_C4.proj ∘ q_S4.proj := by
-    funext y; simp [q_P4, q_std4, q_C4, q_S4]
-  have hS_x₀ : q_S4.proj x₀ = ((1, 0), 1) := by simp [q_S4, x₀, CotangentR2U1.mk]
-  have hqC_fd : HasFDerivAt q_C4.proj
+  have hcomp_eq : qP4.proj ∘ qStd4.proj = qC4.proj ∘ qS4.proj := by
+    funext y; simp [qP4, qStd4, qC4, qS4]
+  have hS_x₀ : qS4.proj x₀ = ((1, 0), 1) := by simp [qS4, x₀, CotangentR2U1.mk]
+  have hqC_fd : HasFDerivAt qC4.proj
       (((ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.fst ℝ (ℝ × ℝ) ℝ)).prod
         (ContinuousLinearMap.snd ℝ (ℝ × ℝ) ℝ)) ((1, 0), 1) :=
     (hasFDerivAt_fst.comp (((1 : ℝ), (0 : ℝ)), (1 : ℝ)) hasFDerivAt_fst).prodMk hasFDerivAt_snd
   have hval : hP.isKirillovBracket_paperKirillovBracket.symbolVectorField hP.reducedSection (1, 1) =
       (1, 3) := by
     rw [← hthm, hcomp_eq,
-      mfderiv_comp_apply x₀ ((q_C4.contMDiff_proj _).mdifferentiableAt (by simp))
-        ((q_S4.contMDiff_proj x₀).mdifferentiableAt (by simp)),
+      mfderiv_comp_apply x₀ ((qC4.contMDiff_proj _).mdifferentiableAt (by simp))
+        ((qS4.contMDiff_proj x₀).mdifferentiableAt (by simp)),
       compatibleSymmetries_witness4D.symplecticScaling.mfderiv_proj_hamiltonianVectorField x₀,
       hS_x₀, witness4D_projected_contact_eq.1]
-    change mfderiv 𝓘(ℝ, (ℝ × ℝ) × ℝ) 𝓘(ℝ, ℝ × ℝ) q_C4.proj ((1, 0), 1)
+    change mfderiv 𝓘(ℝ, (ℝ × ℝ) × ℝ) 𝓘(ℝ, ℝ × ℝ) qC4.proj ((1, 0), 1)
       ((NormedSpace.fromTangentSpace (𝕜 := ℝ) ((1, 0), 1)).symm ((1, 1), 3)) = (1, 3)
     rw [mfderiv_eq_fderiv, hqC_fd.fderiv]; rfl
   refine ⟨hthm, hval, fun h0 ↦ ?_⟩
@@ -970,27 +970,27 @@ theorem witness4D_thm43_stdThenScaling :
 `witnessH4D`, the twice-reduced Kirillov symbol vector field on `K₂ = ℝ × ℝ` at `(1, 1)` equals
 `(1, 3) ≠ 0`. -/
 theorem witness4D_thm54_scalingThenStd :
-    let Q := equivariantContactQuotient q_S4 q_C4
+    let Q := equivariantContactQuotient qS4 qC4
       commutingDoubleQuotient_witness4D.proj_scale_smul_std unitsRealCharacter
-    let hCompat := isCompatibleKirillov_contact q_C4
+    let hCompat := isCompatibleKirillov_contact qC4
       commutingDoubleQuotient_witness4D.proj_scale_smul_std compatibleSymmetries_witness4D
-    let hEquiv := isEquivariantSection_contactReduced q_C4
+    let hEquiv := isEquivariantSection_contactReduced qC4
       commutingDoubleQuotient_witness4D.proj_scale_smul_std compatibleSymmetries_witness4D
     let x₀ : CotangentR2U1 := CotangentR2U1.mk 1 0 1 1
     let X₂ := (Q.isKirillovBracket_reducedKirillovBracket hCompat).symbolVectorField
       (Q.descendSection
         compatibleSymmetries_witness4D.symplecticScaling.isPoissonScalingAction.reducedSection
         hEquiv)
-    mfderiv 𝓘(ℝ, R4) 𝓘(ℝ, ℝ × ℝ) (q_C4.proj ∘ q_S4.proj) x₀
+    mfderiv 𝓘(ℝ, R4) 𝓘(ℝ, ℝ × ℝ) (qC4.proj ∘ qS4.proj) x₀
         (stdSymplectic4D.hamiltonianVectorField witnessH4D x₀) = X₂ (1, 1) ∧
     X₂ (1, 1) = (1, 3) ∧ X₂ (1, 1) ≠ 0 := by
   intro Q hCompat hEquiv x₀ X₂
-  have hproj : q_C4.proj (q_S4.proj x₀) = (1, 1) := by simp [q_C4, q_S4, x₀, CotangentR2U1.mk]
-  have hthm := mfderiv_comp_scalingThenStd q_C4
+  have hproj : qC4.proj (qS4.proj x₀) = (1, 1) := by simp [qC4, qS4, x₀, CotangentR2U1.mk]
+  have hthm := mfderiv_comp_scalingThenStd qC4
     commutingDoubleQuotient_witness4D.proj_scale_smul_std compatibleSymmetries_witness4D x₀
   rw [hproj] at hthm
-  have hcomp_eq : q_C4.proj ∘ q_S4.proj = q_P4.proj ∘ q_std4.proj := by
-    funext y; simp [q_P4, q_std4, q_C4, q_S4]
+  have hcomp_eq : qC4.proj ∘ qS4.proj = qP4.proj ∘ qStd4.proj := by
+    funext y; simp [qP4, qStd4, qC4, qS4]
   have hval : X₂ (1, 1) = (1, 3) := by
     rw [← hthm, hcomp_eq, witness4D_thm43_stdThenScaling.1, witness4D_thm43_stdThenScaling.2.1]
   refine ⟨hthm, hval, fun h0 ↦ ?_⟩
@@ -1003,33 +1003,33 @@ theorem witness4D_thm54_scalingThenStd :
 theorem witness4D_thm61_equivalence :
     let dq := commutingDoubleQuotient_witness4D
     let hComp := compatibleSymmetries_witness4D
-    let Q := equivariantContactQuotient q_S4 q_C4 dq.proj_scale_smul_std unitsRealCharacter
-    let hP := isPoissonScalingAction_reducedP q_P4 dq.proj_std_smul_scale hComp
+    let Q := equivariantContactQuotient qS4 qC4 dq.proj_scale_smul_std unitsRealCharacter
+    let hP := isPoissonScalingAction_reducedP qP4 dq.proj_std_smul_scale hComp
     (∀ k : ℝ × ℝ, dq.baseDiffeomorph k = k) ∧
-    (Nonempty (SmoothLineBundleEquiv 𝓘(ℝ, ℝ × ℝ) (q_P4.AssociatedLine unitsRealCharacter)
-      𝓘(ℝ, ℝ × ℝ) (IterQuotientLine q_S4 q_C4 dq.proj_scale_smul_std unitsRealCharacter))) ∧
+    (Nonempty (SmoothLineBundleEquiv 𝓘(ℝ, ℝ × ℝ) (qP4.AssociatedLine unitsRealCharacter)
+      𝓘(ℝ, ℝ × ℝ) (IterQuotientLine qS4 qC4 dq.proj_scale_smul_std unitsRealCharacter))) ∧
     ((dq.dualLineBundleEquiv unitsRealCharacter).pullbackSectionEquiv
         (Q.descendSection hComp.symplecticScaling.isPoissonScalingAction.reducedSection
-          (isEquivariantSection_contactReduced q_C4 dq.proj_scale_smul_std hComp)) =
+          (isEquivariantSection_contactReduced qC4 dq.proj_scale_smul_std hComp)) =
       hP.reducedSection) ∧
     ((dq.dualLineBundleEquiv unitsRealCharacter).IsKirillovEquiv
         hP.paperKirillovBracket
         (Q.reducedKirillovBracket
-          (isCompatibleKirillov_contact q_C4 dq.proj_scale_smul_std hComp))) ∧
+          (isCompatibleKirillov_contact qC4 dq.proj_scale_smul_std hComp))) ∧
     (mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ) dq.baseDiffeomorph (1, 1)
         (hP.isKirillovBracket_paperKirillovBracket.symbolVectorField hP.reducedSection (1, 1)) =
       (Q.isKirillovBracket_reducedKirillovBracket
-        (isCompatibleKirillov_contact q_C4 dq.proj_scale_smul_std hComp)).symbolVectorField
+        (isCompatibleKirillov_contact qC4 dq.proj_scale_smul_std hComp)).symbolVectorField
         (Q.descendSection hComp.symplecticScaling.isPoissonScalingAction.reducedSection
-          (isEquivariantSection_contactReduced q_C4 dq.proj_scale_smul_std hComp))
+          (isEquivariantSection_contactReduced qC4 dq.proj_scale_smul_std hComp))
         (dq.baseDiffeomorph (1, 1))) := by
   intro dq hComp Q hP
   refine ⟨fun k ↦ ?_, ⟨dq.primalLineBundleEquiv unitsRealCharacter⟩,
     dq.pullback_reducedSection_eq hComp, dq.isKirillovEquiv_paperBrackets hComp,
     dq.mfderiv_baseDiffeomorph_reducedHamiltonian hComp (1, 1)⟩
   let x : CotangentR2U1 := CotangentR2U1.mk k.1 0 1 k.2
-  have h1 : q_P4.proj (q_std4.proj x) = k := by simp [q_P4, q_std4, x, CotangentR2U1.mk]
-  have h2 : q_C4.proj (q_S4.proj x) = k := by simp [q_C4, q_S4, x, CotangentR2U1.mk]
+  have h1 : qP4.proj (qStd4.proj x) = k := by simp [qP4, qStd4, x, CotangentR2U1.mk]
+  have h2 : qC4.proj (qS4.proj x) = k := by simp [qC4, qS4, x, CotangentR2U1.mk]
   conv_lhs => rw [← h1]
   rw [dq.baseDiffeomorph_proj x, h2]
 

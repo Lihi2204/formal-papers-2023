@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: John M. Ball and Christopher L. Horner, "Extension of convex functions
-   from a hyperplane to a half-space", arXiv:2311.02671v1,
-   https://arxiv.org/abs/2311.02671v1 (Calc. Var. PDE 2024,
+   from a hyperplane to a half-space", arXiv:2311.02671v2,
+   https://arxiv.org/abs/2311.02671v2 (Calc. Var. PDE 2024,
    https://doi.org/10.1007/s00526-024-02719-3). Copyright (c) 2023-2024 the authors,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -67,7 +67,7 @@ semicontinuity restrict cleanly to the closed half-space `[0, ∞) × ℝ^n`.
 
 ## Source correspondence
 
-Formalizes Section 2 of Ball and Horner (`arXiv:2311.02671v1`), specifically:
+Formalizes Section 2 of Ball and Horner (`arXiv:2311.02671v2`), specifically:
 * Equation (1) (`benamouBrenierQuad`) and equation (9) (`benamouBrenierQuad_convex_identity`);
 * Proposition 1 via the 1st proof (equations (2)–(8): `eq_iSup_affine_minorants`,
   `affineSupExtension`, `exists_finiteExtension_firstProof`) and 2nd proof (equations (10)–(14):

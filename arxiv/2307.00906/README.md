@@ -1,10 +1,12 @@
 # A Data-Driven Kinetic Model for Opinion Dynamics with Social Network Contacts
 
-Lean 4 formalization of Giacomo Albi, Elisa Calzola, and Giacomo Dimarco, *"A data-driven kinetic model for opinion dynamics with social network contacts"*, `arXiv:2307.00906v1` (*Eur. J. Appl. Math.* 36 (2025), 264–290).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Giacomo Albi, Elisa Calzola, and Giacomo Dimarco, *"A data-driven kinetic model for opinion dynamics with social network contacts"*, `arXiv:2307.00906v2` (*Eur. J. Appl. Math.* 36 (2025), 264–290).
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies identified in the compiled LaTeX source `arxiv_v2.tex` (`arXiv:2307.00906v1`, published as G. Albi, E. Calzola, G. Dimarco, *Eur. J. Appl. Math.* 36 (2025), 264–290) relative to its standing assumptions, together with the verified Lean 4 counterexamples and sharp amended formulations.
+The notes below record mathematical statement discrepancies identified in the compiled LaTeX source `arxiv_v2.tex` (`arXiv:2307.00906v2`, published as G. Albi, E. Calzola, G. Dimarco, *Eur. J. Appl. Math.* 36 (2025), 264–290) relative to its standing assumptions, together with the verified Lean 4 counterexamples and sharp amended formulations.
 
 ### 1. Section 2: Derivative asymmetry range for $\Psi_\delta$ near $s = 0$
 
@@ -53,18 +55,18 @@ The notes below record mathematical statement discrepancies identified in the co
 - **Title**: *A data-driven kinetic model for opinion dynamics with social network contacts*
 - **Author(s)**: Giacomo Albi, Elisa Calzola, Giacomo Dimarco
 - **Copyright**: Copyright © 2025 Giacomo Albi, Elisa Calzola, Giacomo Dimarco (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.00906 (`arXiv:2307.00906v1`); DOI: https://doi.org/10.1017/S0956792524000068; Eur. J. Appl. Math 36 (2025) 264-290
+- **Source**: https://arxiv.org/abs/2307.00906 (`arXiv:2307.00906v2`); DOI: https://doi.org/10.1017/S0956792524000068; Eur. J. Appl. Math 36 (2025) 264-290
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-All formalized definitions, lemmas, propositions, analytical derivations, steady-state distributions, interaction kernels, and calibration identities in `arXiv:2307.00906v1` are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems.
+All formalized definitions, lemmas, propositions, analytical derivations, steady-state distributions, interaction kernels, and calibration identities in `arXiv:2307.00906v2` are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems.
 
 - **Shared mathematical carriers**: Log-normal, generalized-gamma, inverse-gamma, uniform, and finite-sample empirical probability laws are stated directly on `TauCeti.Probability` carriers (`logNormalMeasure`, `logNormalPDFReal`, `generalizedGammaPDFReal`, `inverseGammaPDFReal`, `uniformMeasure`, `empiricalMeasureOfFintype`), and empirical Wasserstein calibration distances are stated on `TauCeti.wassersteinEDist`.
 - **Empirical data & simulation boundary**: Every analytical definition, inequality, ODE, integration-by-parts identity, asymptotic grazing-limit derivation, kernel characterization, DSMC convex-combination conservation property, Nanbu binary opinion update analysis, and 1D Wasserstein / $L^p$ calibration identity in Sections 2, 3, 4, and 6 is formalized. Empirical Twitter API scraping, VADER lexicon text scoring, Monte Carlo particle trajectory plots, and MATLAB `lsqcurvefit` / `patternsearch` / `fmincon` numerical runs in Sections 2.2 and 4 are empirical/computational procedures rather than mathematical theorems; their mathematical kernel parameterizations, initial/equilibrium profiles, and compact-box optimization formulations are formalized in `SteadyStateAndKernels.lean` and `Calibration.lean`.
-- **Statement discrepancies**: Four mathematical statement discrepancies in `arXiv:2307.00906v1` (Section 2 derivative asymmetry range near $s = 0$, Proposition 3.1 extremum direction on $P$, Section 3.2 second-order bivariate Taylor mixed-derivative factor, and Section 6 Algorithm 1 missing opinion-difference factor) are documented with formal counterexamples and sharp amended theorems in `## Formalization Notes`.
+- **Statement discrepancies**: Four mathematical statement discrepancies in `arXiv:2307.00906v2` (Section 2 derivative asymmetry range near $s = 0$, Proposition 3.1 extremum direction on $P$, Section 3.2 second-order bivariate Taylor mixed-derivative factor, and Section 6 Algorithm 1 missing opinion-difference factor) are documented with formal counterexamples and sharp amended theorems in `## Formalization Notes`.
 
 ## Module Map
 

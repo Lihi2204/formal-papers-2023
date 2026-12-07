@@ -39,7 +39,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 This module formalizes Section 2 (Preliminaries, excluding the Wiener-Lévy resolvent lemma which
 is proved in `IntegralEquations.lean`) and the weighted $L_p$ and exponentially weighted $L_1$
 carriers (Section 2 and Definition 4 in Section 4.1) of Trinh Tuan, *"Boundedness in $L_p$ spaces
-for the Hartley-Fourier convolutions operator and their applications"*, `arXiv:2306.12378v2`
+for the Hartley-Fourier convolutions operator and their applications"*, `arXiv:2306.12378v3`
 (`edited_Boundedness_Lp_for_Hartley_Fourier_convolutions.tex`), under standard Lean axioms.
 -/
 

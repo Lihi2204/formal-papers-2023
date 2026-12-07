@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 Constructs the inverse diffeomorphism `perturbInv f η t : Ω_t → Q` of the boundary perturbation
 `deformMap (boundaryPerturbField f η) t : Q → Ω_t` for small `|t|`, establishes uniform `C¹` and
 Jacobian bounds, and proves the exact pullback weight identity and quadratic matrix expansion
-`pullbackMatrix = I + t B + t² R_t` for Section 5 of `arXiv:2305.11799v1`.
+`pullbackMatrix = I + t B + t² R_t` for Section 5 of `arXiv:2305.11799v4`.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Jacobian bounds, and proves the exact pullback weight identity and quadratic mat
 ## Source correspondence
 
 Rigorizes the boundary-perturbation diffeomorphism pullback in Section 5 (`main.tex:944-1003`) of
-`main.tex` (`arXiv:2305.11799v1`).
+`main.tex` (`arXiv:2305.11799v4`).
 
 ## Formalization Notes
 

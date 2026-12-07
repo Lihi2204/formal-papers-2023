@@ -1,5 +1,7 @@
 # `arxiv-2308.07349` — On a Specific Problem of Partition of Graph
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Peisheng Yu, *On a specific problem of partition of graph* (`arXiv:2308.07349` `v1`, staged 2023-08-14 source in `main.tex`).
 
 ## Formalization Notes
@@ -38,7 +40,7 @@ The items below document mathematical discrepancies encountered while formalizin
 - **Title**: *On a specific problem of partition of graph*
 - **Author**: Peisheng Yu
 - **Retained Copyright**: Copyright © 2023 Peisheng Yu (retained by the author under the license below)
-- **Source**: [`https://arxiv.org/abs/2308.07349`](https://arxiv.org/abs/2308.07349) (`arXiv:2308.07349` `v1`, `2023-08-14` TeX source; arXiv `math.CO`)
+- **Source**: [`https://arxiv.org/abs/2308.07349`](https://arxiv.org/abs/2308.07349) (`arXiv:2308.07349v1` `v1`, `2023-08-14` TeX source; arXiv `math.CO`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — canonical URL: [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/), full legal text: [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper and its adapted formalization are provided as-is without warranties of any kind (see Section 5 of the CC BY 4.0 legal code at [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2308_07349.lean` and the submodules under `Papers/arxiv_2308_07349/`) together with [`README.md`](README.md) is an AI-generated mathematical adaptation translated and formalized in Lean 4 from the original LaTeX preprint. No endorsement by or affiliation with the original author or copyright holder is implied.

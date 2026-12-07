@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhan Jiang, "The doubly asymmetric simple
    exclusion process, the colored Boolean process, and the restricted random growth model",
-   arXiv:2312.09427 (arXiv:2312.09427v1), https://arxiv.org/abs/2312.09427v1. Original paper
+   arXiv:2312.09427 (arXiv:2312.09427v2), https://arxiv.org/abs/2312.09427v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2312_09427.Stationary
 # Overlapping-Bond Discrepancy and Cyclic-Sum Resolution at `n = 2`
 
 Under standard Lean axioms, this module analyzes the boundary $n = 2 > q = 1$, $p = 2$,
-$(u, t) \in [0, 1]^2$ in `dasep.tex` (`arXiv:2312.09427v1`), where
+$(u, t) \in [0, 1]^2$ in `dasep.tex` (`arXiv:2312.09427v2`), where
 the interior and wrap-around swap clauses address the same pair of sites:
 1. Explicit states `state01`, `state10`, `state02`, `state20 : DASEPState 2 2 1`, binary words
    `word01`, `word10 : BinaryWord 2 1`, and simultaneous interior/wrap-around bond witnesses.
@@ -45,7 +45,7 @@ the interior and wrap-around swap clauses address the same pair of sites:
   `dasepStationaryPoly_221`, `dasepStationaryPoly_221_state01_eq_state10`.
 
 ## Source correspondence
-`dasep.tex` (`arXiv:2312.09427v1`):
+`dasep.tex` (`arXiv:2312.09427v2`):
 * Definition 1.1 (`dasep.tex:116–127`), Remark 1.2, Figure 1 left, Theorem 1.4(1):
   `dasepPiecewiseFirstMatrix`,
   `dasepPiecewiseFirstMatrix_eq_dasepMatrix_of_three_le`, `dasepPiecewiseFirstMatrix_221_offDiag`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven Clontz, "Non-Hausdorff $T_1$
-   Properties", arXiv:2312.08328 (v1), https://arxiv.org/abs/2312.08328. Original paper copyright
+   Properties", arXiv:2312.08328 (v2), https://arxiv.org/abs/2312.08328. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Mathlib.Topology.Compactness.CompactlyCoherentSpace
 # $k_1$-Hausdorff Spaces and Introductory Separation Chain
 
 This module formalizes the introductory separation hierarchy (`T₂ ⇒ KC ⇒ US ⇒ T₁`) and Section 1
-($k$-Hausdorff spaces) of Steven Clontz, *Non-Hausdorff $T_1$ Properties* (`arXiv:2312.08328v1`),
+($k$-Hausdorff spaces) of Steven Clontz, *Non-Hausdorff $T_1$ Properties* (`arXiv:2312.08328v2`),
 proved under standard Lean axioms.
 
 All separation properties are stated directly on their canonical `Mathlib` and `PaperLib`

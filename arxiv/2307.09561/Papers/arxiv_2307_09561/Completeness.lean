@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ineke van der Berg, Andrea De Domenico,
    Giuseppe Greco, Krishna B. Manoorkar, Alessandra Palmigiano, Mattia Panettiere,
-   "Non-distributive description logic", arXiv:2307.09561 (v1), https://arxiv.org/abs/2307.09561v1.
+   "Non-distributive description logic", arXiv:2307.09561 (v3), https://arxiv.org/abs/2307.09561v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,25 +40,28 @@ acyclic TBoxes via unravelling, and packages joint non-vacuity and sharpness wit
   extension of the tableau decision procedure to acyclic TBoxes (`LEIsAcyclicTBox T`).
 - `nonDistrib_consistent_and_tableau_complete`: joint non-vacuity theorem on `example2ABox` and the
   non-distributive $M_3$ enriched formal context `NonClassical.EnrichedConceptFrame.diamondContext`.
-- `canonicalModel_truth_false_without_occurringConcept`: counterexample showing that the hypothesis
-  `C ∈ A'.occurringConcepts` in `canonicalModel_truth` cannot be omitted.
+- `canonicalModel_truth_false_without_occurringConcept`,
+  `canonical_classInds_absent_of_not_occurringAtom`: sharpness witnesses showing that the
+  occurring-concept hypotheses in `canonicalModel_truth` (Lemma 4) and
+  `canonical_ofAttribute_atom_eq_ofObject` (Lemma 2) cannot be omitted.
 
 ## Source correspondence
 
-- `samplepaper.tex` (`arXiv:2307.09561v1`), Section 4.2 Finite Model
-  Property Corollary (lines 1093–1098) and Section 4.3 (`\label{ssec:Completeness}`, lines
-  1100–1162): Lemma 5 (`\label{lem:characteristic consistency}`, `\eqref{eq:completness 1}`–
-  `\eqref{eq:completness 4}`, lines 1104–1150), Theorem 3 (`\label{thm:completeness}`, lines
-  1151–1158), and closing Remark on acyclic TBoxes (lines 1160–1162).
+- `samplepaper.tex` (`arXiv:2307.09561v3`), Section 4.2 Finite Model Property Corollary
+  (lines 1093–1098) and Section 4.3 (lines 1100–1162): Lemma 5 (Eq. (5)–Eq. (7), lines
+  1104–1150), Theorem 3 (lines 1151–1158), and closing Remark 1 on acyclic TBoxes
+  (lines 1160–1162).
 
 ## Formalization Notes
 
 - Supplies `canonicalModel_truth_false_without_occurringConcept` for the omitted concept-occurrence
-  hypothesis in Lemma 4 (`\label{lem:Soundness pre}`, `samplepaper.tex` line 1043), and establishes
+  hypothesis in Lemma 4 (`samplepaper.tex`, line 1043),
+  `canonical_classInds_absent_of_not_occurringAtom` for the corresponding omission in Lemma 2
+  (`samplepaper.tex`, lines 924–926), and establishes
   `finiteModelProperty` with explicit `(objUniverse A).card + 1` and `(featUniverse A).card + 1`
   bounds (see `Papers.arxiv_2307_09561.ModelBlowup` and `README.md#formalization-notes` for the
-  refutation of the
-  polynomial model-size claim in the Finite Model Property Corollary at line 1093).
+  refutation of the polynomial model-size claim in the Finite Model Property Corollary at line
+  1093).
 -/
 
 namespace Papers.arxiv_2307_09561
@@ -254,7 +257,7 @@ theorem embedConcept_inf
     (c₁ c₂ : M.frame.ComplexAlgebra) :
     embedConcept M (c₁ ⊓ c₂) = embedConcept M c₁ ⊓ embedConcept M c₂ := by
   ext u
-  simp
+  simp only [Concept.extent_inf, Set.mem_inter_iff, mem_embedConcept_extent M, le_inf_iff]
 
 theorem embedConcept_sup
     (M : LEInterpretation.{u₁, u₂, u₃, u₄, u₅, w₁, w₂} OBJ FEAT RBox RDia ConceptName)
@@ -262,7 +265,7 @@ theorem embedConcept_sup
     embedConcept M (c₁ ⊔ c₂) = embedConcept M c₁ ⊔ embedConcept M c₂ := by
   apply Concept.intent_injective
   ext v
-  simp
+  simp only [Concept.intent_sup, Set.mem_inter_iff, mem_embedConcept_intent M, sup_le_iff]
 
 theorem embedConcept_box
     (M : LEInterpretation.{u₁, u₂, u₃, u₄, u₅, w₁, w₂} OBJ FEAT RBox RDia ConceptName)
@@ -301,10 +304,10 @@ theorem eval_extModel
     C.eval (extModel M) = embedConcept M (C.eval M) := by
   induction C with
   | atom _ => rfl
-  | and _ _ ih₁ ih₂ => simp [ih₁, ih₂, embedConcept_inf]
-  | or _ _ ih₁ ih₂ => simp [ih₁, ih₂, embedConcept_sup]
-  | dia r _ ih => simp [ih, embedConcept_dia]
-  | box r _ ih => simp [ih, embedConcept_box]
+  | and _ _ ih₁ ih₂ => simp [ih₁, ih₂, embedConcept_inf M]
+  | or _ _ ih₁ ih₂ => simp [ih₁, ih₂, embedConcept_sup M]
+  | dia r _ ih => simp [ih, embedConcept_dia M]
+  | box r _ ih => simp [ih, embedConcept_box M]
 
 /-- The characteristic extension `extModel M` satisfies an assertion `φ` if and only if `M`
 satisfies `φ`. -/
@@ -523,17 +526,18 @@ theorem eval_tableauModelOf
     C.eval (tableauModelOf M) = embedConcept M (C.eval M) := by
   induction C with
   | atom _ => rfl
-  | and _ _ ih₁ ih₂ => simp [ih₁, ih₂, embedConcept_inf]
-  | or _ _ ih₁ ih₂ => simp [ih₁, ih₂, embedConcept_sup]
-  | dia r _ ih => simp [ih, embedConcept_dia]
-  | box r _ ih => simp [ih, embedConcept_box]
+  | and _ _ ih₁ ih₂ => simp [ih₁, ih₂, embedConcept_inf M]
+  | or _ _ ih₁ ih₂ => simp [ih₁, ih₂, embedConcept_sup M]
+  | dia r _ ih => simp [ih, embedConcept_dia M]
+  | box r _ ih => simp [ih, embedConcept_box M]
 
 /-- Characterization of positive incidence satisfaction in `tableauModelOf M`. -/
 theorem tableauModelOf_satisfies_incRel
     (M : LEInterpretation.{u₁, u₂, u₃, u₄, u₅, w₁, w₂} OBJ FEAT RBox RDia ConceptName)
     (b : TableauObj OBJ RBox RDia ConceptName) (y : TableauFeat FEAT RBox RDia ConceptName) :
     (tableauModelOf M).SatisfiesPosAssertion (.rel (.incRel b y)) ↔
-      evalExtObj M (interpTableauObj M b) ≤ evalExtFeat M (interpTableauFeat M y) := Iff.rfl
+      evalExtObj M (interpTableauObj M b) ≤ evalExtFeat M (interpTableauFeat M y) := by
+  cases M; rfl
 
 /-- Characterization of positive box-role satisfaction in `tableauModelOf M`. -/
 theorem tableauModelOf_satisfies_boxRel
@@ -542,7 +546,8 @@ theorem tableauModelOf_satisfies_boxRel
     (y : TableauFeat FEAT RBox RDia ConceptName) :
     (tableauModelOf M).SatisfiesPosAssertion (.rel (.boxRel b r y)) ↔
       evalExtObj M (interpTableauObj M b) ≤
-        M.frame.box r (evalExtFeat M (interpTableauFeat M y)) := Iff.rfl
+        M.frame.box r (evalExtFeat M (interpTableauFeat M y)) := by
+  cases M; rfl
 
 /-- Characterization of positive diamond-role satisfaction in `tableauModelOf M`. -/
 theorem tableauModelOf_satisfies_diaRel
@@ -551,7 +556,8 @@ theorem tableauModelOf_satisfies_diaRel
     (b : TableauObj OBJ RBox RDia ConceptName) :
     (tableauModelOf M).SatisfiesPosAssertion (.rel (.diaRel y r b)) ↔
       M.frame.dia r (evalExtObj M (interpTableauObj M b)) ≤
-        evalExtFeat M (interpTableauFeat M y) := Iff.rfl
+        evalExtFeat M (interpTableauFeat M y) := by
+  cases M; rfl
 
 /-- Characterization of positive object-concept satisfaction in `tableauModelOf M`. -/
 theorem tableauModelOf_satisfies_objMem
@@ -559,7 +565,7 @@ theorem tableauModelOf_satisfies_objMem
     (b : TableauObj OBJ RBox RDia ConceptName) (C : LEConcept RBox RDia ConceptName) :
     (tableauModelOf M).SatisfiesPosAssertion (.objMem b C) ↔
       evalExtObj M (interpTableauObj M b) ≤ C.eval M := by
-  simp [LEInterpretation.satisfiesPosAssertion_objMem, eval_tableauModelOf, tableauModelOf]
+  simp [LEInterpretation.satisfiesPosAssertion_objMem, eval_tableauModelOf M, tableauModelOf]
 
 /-- Characterization of positive feature-concept satisfaction in `tableauModelOf M`. -/
 theorem tableauModelOf_satisfies_featMem
@@ -567,7 +573,7 @@ theorem tableauModelOf_satisfies_featMem
     (y : TableauFeat FEAT RBox RDia ConceptName) (C : LEConcept RBox RDia ConceptName) :
     (tableauModelOf M).SatisfiesPosAssertion (.featMem y C) ↔
       C.eval M ≤ evalExtFeat M (interpTableauFeat M y) := by
-  simp [LEInterpretation.satisfiesPosAssertion_featMem, eval_tableauModelOf, tableauModelOf]
+  simp [LEInterpretation.satisfiesPosAssertion_featMem, eval_tableauModelOf M, tableauModelOf]
 
 end TableauModelEvaluation
 
@@ -1077,7 +1083,7 @@ theorem nonDistrib_consistent_and_tableau_complete :
     (∃ c₀ c₁ c₂ : EnrichedConceptFrame.diamondContext.ComplexAlgebra,
       c₀ ⊓ (c₁ ⊔ c₂) ≠ (c₀ ⊓ c₁) ⊔ (c₀ ⊓ c₂)) ∧
     (∃ a : Fin 3,
-      let A : LEABox (Fin 3) (Fin 3) Unit Unit (Fin 3) := {
+      let A : LEABox (Fin 3) (Fin 3) Bool Bool (Fin 3) := {
         LEAssertion.pos (.objMem a ((LEConcept.atom 0).and ((LEConcept.atom 1).or (.atom 2)))),
         LEAssertion.neg (.objMem a
           (((LEConcept.atom 0).and (.atom 1)).or ((LEConcept.atom 0).and (.atom 2)))) }
@@ -1151,6 +1157,228 @@ theorem canonicalModel_truth_false_without_occurringConcept :
     intro h
     nomatch h
   exact ⟨hcomp, C, hy, hC_not_occ, hy_in_C, hnot_inc⟩
+
+/-- Sharpness witness for Lemma 2 (`samplepaper.tex`, lines
+924–926): on the consistent singleton ABox `A = { () : atom true }` (`ConceptName = Bool`) and its
+complete expansion `A' = saturateTableau A`, the non-occurring atom `atom false` satisfies
+`atom false ∉ A'.occurringConcepts` and neither its classifying object `a_{atom false}` nor its
+classifying feature `x_{atom false}` appears in `A'` (`CanonicalObj A'` or `CanonicalFeat A'`),
+so the occurrence hypothesis `LEConcept.atom D ∈ A'.occurringConcepts` in
+`canonical_ofAttribute_atom_eq_ofObject` is strictly necessary. -/
+theorem canonical_classInds_absent_of_not_occurringAtom :
+    let A : LEABox Unit Unit Unit Unit Bool := { .pos (.objMem () (.atom true)) }
+    let A' := saturateTableau A
+    IsCompleteTableau A' ∧
+    LEConcept.atom false ∉ A'.occurringConcepts ∧
+    TableauObj.classObj (.atom false) ∉ A'.occurringObjs ∧
+    TableauFeat.classFeat (.atom false) ∉ A'.occurringFeats := by
+  dsimp only
+  let A₀ : LEABox Unit Unit Unit Unit Bool := { .pos (.objMem () (.atom true)) }
+  have hcons : IsConsistentABox A₀ := by
+    let r : Unit → Unit → Prop := fun _ _ ↦ True
+    have h1 : ∀ x, lowerPolar r {x} = Set.univ := fun _ ↦ by ext; simp [r]
+    have h2 : ∀ a, upperPolar r {a} = Set.univ := fun _ ↦ by ext; simp [r]
+    have hunivE : Order.IsExtent r Set.univ := by
+      rw [← h1 ()]; exact Order.isExtent_lowerPolar
+    have hunivI : Order.IsIntent r Set.univ := by
+      rw [← h2 ()]; exact Order.isIntent_upperPolar
+    refine ⟨⟨Unit, Unit,
+      { I := r
+        rBox := fun _ ↦ r
+        rDia := fun _ ↦ r
+        compatBox := fun _ ↦
+          ⟨fun x ↦ by rw [h1 x]; exact hunivE,
+           fun a ↦ by rw [h2 a]; exact hunivI⟩
+        compatDia := fun _ ↦
+          ⟨fun a ↦ by rw [h1 a]; exact hunivI,
+           fun x ↦ by rw [h2 x]; exact hunivE⟩ },
+      fun _ ↦ (), fun _ ↦ (), fun _ ↦ ⊤⟩, fun φ hφ ↦ ?_⟩
+    simp only [A₀, Finset.mem_singleton] at hφ
+    subst hφ
+    simp [LEInterpretation.satisfiesAssertion_pos, LEInterpretation.satisfiesPosAssertion_objMem]
+  have hcomp : IsCompleteTableau (saturateTableau A₀) :=
+    (runTableauAlgorithm_eq_true_iff A₀).1 ((isConsistentABox_iff_runTableauAlgorithm A₀).1 hcons)
+  let cT : LEConcept Unit Unit Bool := .atom true
+  let S : TableauABox Unit Unit Unit Unit Bool :=
+    { .pos (.objMem (.orig ()) cT),
+      .pos (.objMem (.classObj cT) cT),
+      .pos (.featMem (.classFeat cT) cT),
+      .pos (.rel (.incRel (.classObj cT) (.classFeat cT))),
+      .pos (.rel (.incRel (.orig ()) (.classFeat cT))) }
+  have hS_occ : ∀ C ∈ S.occurringConcepts, C = cT := by
+    intro C hC
+    rw [LEABox.mem_occurringConcepts_iff] at hC
+    rcases hC with ⟨C₀, hsub, hmem⟩
+    have hC₀ : C₀ = cT := by
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at hmem
+      rcases hmem with ⟨_, hm⟩ | ⟨_, hm⟩ | ⟨_, hm⟩ | ⟨_, hm⟩ <;>
+        (rcases hm with hm | hm | hm | hm | hm <;> cases hm <;> rfl)
+    subst hC₀
+    simpa [cT] using hsub
+  have hexpS : TableauExpansion (embedABox A₀) S := by
+    have h0 : embedABox A₀ = {.pos (.objMem (.orig ()) cT)} := by
+      rw [show A₀ = {.pos (.objMem () cT)} from rfl, embedABox_singleton]; rfl
+    rw [h0]
+    have h1 : TableauRuleApplies
+        ({.pos (.objMem (.orig ()) cT)} : TableauABox Unit Unit Unit Unit Bool)
+        {.pos (.objMem (.classObj cT) cT), .pos (.featMem (.classFeat cT) cT)} :=
+      .create cT (LEABox.mem_occurringConcepts_iff.2 ⟨cT, cT.self_mem_subformulas,
+        .inl ⟨.orig (), Finset.mem_singleton_self _⟩⟩)
+    have h2 : TableauRuleApplies
+        (({.pos (.objMem (.orig ()) cT)} : TableauABox Unit Unit Unit Unit Bool) ∪
+          {.pos (.objMem (.classObj cT) cT), .pos (.featMem (.classFeat cT) cT)})
+        {.pos (.rel (.incRel (.classObj cT) (.classFeat cT)))} :=
+      .basicI (.classObj cT) (.classFeat cT) cT (by simp) (by simp)
+    have h3 : TableauRuleApplies
+        ((({.pos (.objMem (.orig ()) cT)} : TableauABox Unit Unit Unit Unit Bool) ∪
+          {.pos (.objMem (.classObj cT) cT), .pos (.featMem (.classFeat cT) cT)}) ∪
+          {.pos (.rel (.incRel (.classObj cT) (.classFeat cT)))})
+        {.pos (.rel (.incRel (.orig ()) (.classFeat cT)))} :=
+      .basicI (.orig ()) (.classFeat cT) cT (by simp) (by simp)
+    have hfin :
+        ((({.pos (.objMem (.orig ()) cT)} ∪
+          {.pos (.objMem (.classObj cT) cT), .pos (.featMem (.classFeat cT) cT)}) ∪
+          {.pos (.rel (.incRel (.classObj cT) (.classFeat cT)))}) ∪
+          {.pos (.rel (.incRel (.orig ()) (.classFeat cT)))}) = S := by
+      ext φ
+      simp only [S, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
+      tauto
+    rw [← hfin]
+    exact ((tableauExpansion_step h1).tail ⟨_, h2, rfl⟩).tail ⟨_, h3, rfl⟩
+  have hsatS : IsSaturated S := by
+    intro added hrule
+    cases hrule with
+    | create C hC =>
+      have hCeq : C = cT := hS_occ C hC
+      subst hCeq
+      intro ψ hψ
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hψ
+      rcases hψ with rfl | rfl <;> simp [S]
+    | basicI b y C hb hy =>
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at hb hy
+      rcases hy with hy | hy | hy | hy | hy <;> cases hy
+      rcases hb with hb | hb | hb | hb | hb <;> cases hb <;>
+        (intro ψ hψ; simp only [Finset.mem_singleton] at hψ; subst hψ; simp [S])
+    | andObj b C₁ C₂ h =>
+      simp [S] at h
+    | orFeat y C₁ C₂ h =>
+      simp [S] at h
+    | compatBoxFeat b r y h =>
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with h | h | h | h | h
+      · cases h
+      · cases h
+      · cases h
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        have hu := congrArg TableauFeat.unBox? h.2
+        rw [(TableauFeat.unBox?_eq_some_iff _ _ _).2 rfl, TableauFeat.unBox?_classFeat_atom] at hu
+        cases hu
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        have hu := congrArg TableauFeat.unBox? h.2
+        rw [(TableauFeat.unBox?_eq_some_iff _ _ _).2 rfl, TableauFeat.unBox?_classFeat_atom] at hu
+        cases hu
+    | compatDiaFeat b r y h =>
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with h | h | h | h | h
+      · cases h
+      · cases h
+      · cases h
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        exact False.elim (TableauFeat.boxBlack_ne_classFeat r y cT h.2)
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        exact False.elim (TableauFeat.boxBlack_ne_classFeat r y cT h.2)
+    | boxRule b r C y hb _ =>
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at hb
+      rcases hb with h | h | h | h | h
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.objMem.injEq, cT] at h; cases h.2
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.objMem.injEq, cT] at h; cases h.2
+      · cases h
+      · cases h
+      · cases h
+    | diaRule y r C b hy _ =>
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at hy
+      rcases hy with h | h | h | h | h
+      · cases h
+      · cases h
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.featMem.injEq, cT] at h; cases h.2
+      · cases h
+      · cases h
+    | compatDiaObj r b y h =>
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with h | h | h | h | h
+      · cases h
+      · cases h
+      · cases h
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        have hu := congrArg TableauObj.unDia? h.1
+        rw [TableauObj.unDia?_dia, TableauObj.unDia?_classObj_atom] at hu
+        cases hu
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        exact False.elim (TableauObj.dia_ne_orig r b () h.1)
+    | compatBoxObj r b y h =>
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with h | h | h | h | h
+      · cases h
+      · cases h
+      · cases h
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        exact False.elim (TableauObj.diaBlack_ne_classObj r b cT h.1)
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        exact False.elim (TableauObj.diaBlack_ne_orig r b () h.1)
+    | andObjInv b C₁ C₂ _ _ h₃ =>
+      exact absurd (hS_occ _ h₃) (by simp [cT])
+    | orFeatInv y C₁ C₂ _ _ h₃ =>
+      exact absurd (hS_occ _ h₃) (by simp [cT])
+    | adjBox b r y h =>
+      simp [S] at h
+    | adjDia y r b h =>
+      simp [S] at h
+    | negObj b C h =>
+      simp [S] at h
+    | negFeat y C h =>
+      simp [S] at h
+    | appendFeat b C h =>
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with h | h | h | h | h
+      · cases h
+      · cases h
+      · cases h
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        have hC : C = cT := TableauFeat.classFeat_inj.1 h.2
+        rcases h with ⟨rfl, _⟩
+        subst hC
+        intro ψ hψ; simp only [Finset.mem_singleton] at hψ; subst hψ; simp [S]
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        have hC : C = cT := TableauFeat.classFeat_inj.1 h.2
+        rcases h with ⟨rfl, _⟩
+        subst hC
+        intro ψ hψ; simp only [Finset.mem_singleton] at hψ; subst hψ; simp [S]
+    | appendObj C y h =>
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with h | h | h | h | h
+      · cases h
+      · cases h
+      · cases h
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        have hC : C = cT := TableauObj.classObj_inj.1 h.1
+        rcases h with ⟨_, rfl⟩
+        subst hC
+        intro ψ hψ; simp only [Finset.mem_singleton] at hψ; subst hψ; simp [S]
+      · simp only [LEAssertion.pos.injEq, LEPosAssertion.rel.injEq, LERelTerm.incRel.injEq] at h
+        exact False.elim (TableauObj.classObj_ne_orig C () h.1)
+  have hA'_eq : saturateTableau A₀ = S := (saturateTableau_unique hexpS hsatS).symm
+  rw [show saturateTableau {LEAssertion.pos (.objMem () (.atom true))} = S from hA'_eq]
+  refine ⟨hA'_eq ▸ hcomp, ?_, ?_, ?_⟩
+  · intro h
+    exact absurd (hS_occ _ h) (by simp [cT])
+  · rw [LEABox.mem_occurringObjs_iff]
+    rintro ⟨φ, hφ, hobj⟩
+    simp only [S, Finset.mem_insert, Finset.mem_singleton] at hφ
+    rcases hφ with rfl | rfl | rfl | rfl | rfl <;> simp [cT] at hobj
+  · rw [LEABox.mem_occurringFeats_iff]
+    rintro ⟨φ, hφ, hfeat⟩
+    simp only [S, Finset.mem_insert, Finset.mem_singleton] at hφ
+    rcases hφ with rfl | rfl | rfl | rfl | rfl <;> simp [cT] at hfeat
 
 end JointNonVacuity
 

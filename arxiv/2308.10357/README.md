@@ -1,5 +1,7 @@
 # `arxiv-2308.10357`: Explicit Fourth-Order Hybrid-Variable Method for Euler Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xianyi Zeng, *An Explicit Fourth-Order Hybrid-Variable Method for Euler Equations with A Residual-Consistent Viscosity* (`arXiv:2308.10357v1`, 2023-08-20).
 
 All declarations live strictly inside `namespace Papers.arxiv_2308_10357` and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and zero custom or external axioms. All compiled mathematical definitions, lemmas, and theorems across Sections 2–5, together with the exact initial conditions, domains, boundary conditions, symmetries, positivity bounds, entropy residual extensions, and analytical PDE solutions for every Section 6 numerical benchmark, are formalized; empirical solver runs, convergence-rate plots, and runtime timings lie outside the scope of mathematical theorem proving. A single typographical divergence-index discrepancy in `eq:ext_ev_eqn` (`section_ext.tex:119`) is documented with a formal counterexample witness and repaired 2D viscous discretization in [Formalization Notes](#formalization-notes).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mykola Semenyakin, Yevheniia Cheipesh, and
    Yaroslav Herasymenko, "Classifying fermionic states via many-body correlation measures",
-   arXiv:2309.07956v1, https://arxiv.org/abs/2309.07956v1, DOI:
+   arXiv:2309.07956v3, https://arxiv.org/abs/2309.07956v3, DOI:
    https://doi.org/10.22331/q-2025-04-15-1705, Quantum 9, 1705 (2025). Original paper copyright
    (c) 2025 Mykola Semenyakin, Yevheniia Cheipesh, and Yaroslav Herasymenko, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Positivity
 
 This module formalizes the first part of Appendix D (`\label{app:bell_therm_purity}`, Eqs.
 (35)–(39)) of *Classifying fermionic states via many-body correlation measures*
-(`arXiv:2309.07956v1`):
+(`arXiv:2309.07956v3`):
 - Subsystem fermionic wedge products $\ket{v_1} \wedge \ket{v_2}$ (`fockWedge`) and $p$-fold
   wedge powers $\ket{v}^{\wedge p}$ (`fockWedgePow`), together with the subsystem Plücker
   splitting $\Omega = \Omega_1 + \Omega_2$ and $[\Omega_1, \Omega_2] = 0$

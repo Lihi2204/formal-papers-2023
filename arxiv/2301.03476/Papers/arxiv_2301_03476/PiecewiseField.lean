@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charles Pierre, Guy Vallet, "A mathematical
-   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v1),
+   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v2),
    https://arxiv.org/abs/2301.03476. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ $\mathbb{R}^6 \times \mathbb{R}^{15}$, $C^1$ quadratic-shoulder extensions, fini
 partition into regimes with globally Lipschitz $C^1$ extensions, bounded Borel Jacobians $D_X F$
 and $D_A F$, and the Murat–Trombetti Sobolev chain-rule bridge for Charles Pierre and Guy Vallet,
 *A mathematical model of marine mucilage, the case of the liga on the Basque coast*
-(`arXiv:2301.03476v1`, Section 4.3, `hal_2023_01.tex:1387-1444`, `\eqref{ODENabla}`), proved
+(`arXiv:2301.03476v2`, Section 4.3, `hal_2023_01.tex:1387-1444`, `\eqref{ODENabla}`), proved
 under standard Lean axioms.
 -/
 

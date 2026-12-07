@@ -32,7 +32,7 @@ $k$-crank of $k$-colored partitions (`main.tex`,
      $\ell(\lambda^{(1)}) - \ell(\lambda^{(2)}) \in \mathbb{Z}$ of a $k$-colored partition
      ($k \ge 2$).
 
-2. **Formal and Analytic $k$-Crank Generating Series (`\eqref{eq-ck}`, `\eqref{C-k-4v}`)**:
+2. **Formal and Analytic $k$-Crank Generating Series (Eq. (1.1), Eq. (2.7))**:
    - `Papers.«arxiv-2304.06316».kCrankFormalSeries`, `Papers.«arxiv-2304.06316».kCrankCount`,
      `Papers.«arxiv-2304.06316».kCrankModCount`: formal Laurent-power-series generating function in
      $(\mathbb{Z}[T; T^{-1}])\llbracket X \rrbracket$, integer coefficients $M_k(m, n) \in
@@ -78,13 +78,13 @@ $k$-crank of $k$-colored partitions (`main.tex`,
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - `\label{eq-ck}`: `Papers.«arxiv-2304.06316».kCrankGenSeries`,
+  - Eq. (1.1): `Papers.«arxiv-2304.06316».kCrankGenSeries`,
     `Papers.«arxiv-2304.06316».kCrankFormalSeries`, `Papers.«arxiv-2304.06316».kCrankCount`.
-  - `\label{delta+}`, `\label{delta-}`: `Papers.«arxiv-2304.06316».deltaPlus`,
+  - Eq. (1.2), Eq. (1.3): `Papers.«arxiv-2304.06316».deltaPlus`,
     `Papers.«arxiv-2304.06316».deltaMinus`, `Papers.«arxiv-2304.06316».mPlus`,
     `Papers.«arxiv-2304.06316».mMinus`, `Papers.«arxiv-2304.06316».cast_mPlus_eq`,
     `Papers.«arxiv-2304.06316».cast_mMinus_eq`.
-  - `\label{C-k-4v}`: `Papers.«arxiv-2304.06316».kCrankAuxSeries`.
+  - Eq. (2.7): `Papers.«arxiv-2304.06316».kCrankAuxSeries`.
 
 -/
 

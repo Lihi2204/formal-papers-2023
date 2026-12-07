@@ -27,7 +27,7 @@ Section 3 discrete mixed operators $\mathcal{M}_h$, $\bar{\mathcal{M}}_h$, $\mat
 $\bar{\mathcal{A}}_h$, upwind density flux traces, Delaunay velocity mass positivity, exactness on
 constant vector fields, and variational identities for Arjun Vijaywargiya and Guosheng Fu, *Two
 Finite Element Approaches for the Porous Medium Equation that are Positivity Preserving and Energy
-Stable* (`arXiv:2303.14216`, `main.tex`).
+Stable* (`arXiv:2303.14216v1`, `main.tex`).
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ Stable* (`arXiv:2303.14216`, `main.tex`).
   $\bar{\mathcal{A}}_h$ write `dx` instead of the 1D boundary measure `ds`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_14216
 
@@ -193,7 +193,8 @@ theorem velMass_const_exact (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)
   rw [hgrad]
   have hw01 : K.volume * ⟪K.barycentricGrad 0, K.barycentricGrad 1⟫ =
       -localEdgeWeight K (oppEdge K 2) := by
-    rw [← neg_eq_iff_eq_neg, ← neg_mul, ← localEdgeWeight_pair K (by decide : (0 : Fin 3) ≠ 1)]
+    rw [← neg_eq_iff_eq_neg, ← neg_mul, ← localEdgeWeight_pair K (by decide : (0 : Fin 3) ≠ 1),
+      oppEdge_def]
     rfl
   have hw02 : K.volume * ⟪K.barycentricGrad 0, K.barycentricGrad 2⟫ =
       -localEdgeWeight K (oppEdge K 1) := by
@@ -202,7 +203,8 @@ theorem velMass_const_exact (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)
     simp [Sym2.eq_swap]
   have hw12 : K.volume * ⟪K.barycentricGrad 1, K.barycentricGrad 2⟫ =
       -localEdgeWeight K (oppEdge K 0) := by
-    rw [← neg_eq_iff_eq_neg, ← neg_mul, ← localEdgeWeight_pair K (by decide : (1 : Fin 3) ≠ 2)]
+    rw [← neg_eq_iff_eq_neg, ← neg_mul, ← localEdgeWeight_pair K (by decide : (1 : Fin 3) ≠ 2),
+      oppEdge_def]
     rfl
   rw [Fin.sum_univ_three, Fin.sum_univ_three, Fin.sum_univ_three, Fin.sum_univ_three,
     Fin.sum_univ_three]
@@ -237,32 +239,33 @@ noncomputable def mixedMass (mesh : SimplicialMesh Ω)
 
 /-- Definitional unfolding of `SimplicialMesh.mixedMass`. -/
 theorem mixedMass_def (mesh : SimplicialMesh Ω) (α β : EuclideanSpace ℝ (Fin 2) → ℝ) :
-    mesh.mixedMass α β = ∑ K ∈ mesh.elems, K.volume * (p0ElemVal K α * p0ElemVal K β) := rfl
+    mesh.mixedMass α β = ∑ K ∈ mesh.elems, K.volume * (p0ElemVal K α * p0ElemVal K β) := by rfl
 
 /-- `mesh.mixedMass` is symmetric in `α` and `β`. -/
 theorem mixedMass_comm (mesh : SimplicialMesh Ω) (α β : EuclideanSpace ℝ (Fin 2) → ℝ) :
-    mesh.mixedMass α β = mesh.mixedMass β α := by simp_rw [mixedMass_def, mul_comm]
+    mesh.mixedMass α β = mesh.mixedMass β α := by simp_rw [mesh.mixedMass_def, mul_comm]
 
 /-- `mesh.mixedMass α α` is always nonnegative. -/
 theorem mixedMass_self_nonneg (mesh : SimplicialMesh Ω) (α : EuclideanSpace ℝ (Fin 2) → ℝ) :
-    0 ≤ mesh.mixedMass α α :=
-  Finset.sum_nonneg fun K _ ↦ mul_nonneg K.volume_pos.le (mul_self_nonneg _)
+    0 ≤ mesh.mixedMass α α := by
+  rw [mesh.mixedMass_def]
+  exact Finset.sum_nonneg fun K _ ↦ mul_nonneg K.volume_pos.le (mul_self_nonneg _)
 
 /-- `mesh.mixedMass` is additive in its first argument. -/
 theorem mixedMass_add_left (mesh : SimplicialMesh Ω) (α₁ α₂ β : EuclideanSpace ℝ (Fin 2) → ℝ) :
     mesh.mixedMass (α₁ + α₂) β = mesh.mixedMass α₁ β + mesh.mixedMass α₂ β := by
-  simp only [mixedMass_def, p0ElemVal_add, add_mul, mul_add, Finset.sum_add_distrib]
+  simp only [mesh.mixedMass_def, p0ElemVal_add, add_mul, mul_add, Finset.sum_add_distrib]
 
 /-- `mesh.mixedMass` is additive in its second argument. -/
 theorem mixedMass_add_right (mesh : SimplicialMesh Ω) (α β₁ β₂ : EuclideanSpace ℝ (Fin 2) → ℝ) :
     mesh.mixedMass α (β₁ + β₂) = mesh.mixedMass α β₁ + mesh.mixedMass α β₂ := by
-  simp only [mixedMass_def, p0ElemVal_add, mul_add, Finset.sum_add_distrib]
+  simp only [mesh.mixedMass_def, p0ElemVal_add, mul_add, Finset.sum_add_distrib]
 
 /-- `mesh.mixedMass` is homogeneous in its first argument. -/
 theorem mixedMass_smul_left (mesh : SimplicialMesh Ω) (c : ℝ)
     (α β : EuclideanSpace ℝ (Fin 2) → ℝ) :
     mesh.mixedMass (c • α) β = c * mesh.mixedMass α β := by
-  simp only [mixedMass_def, p0ElemVal_smul, Finset.mul_sum]
+  simp only [mesh.mixedMass_def, p0ElemVal_smul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun K _ ↦ by ring
 
 /-- `mesh.mixedMass` is homogeneous in its second argument. -/
@@ -318,7 +321,7 @@ noncomputable def velMass (mesh : SimplicialMesh Ω)
 theorem velMass_def (mesh : SimplicialMesh Ω)
     (α β : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.velMass α β = ∑ K ∈ mesh.elems, ∑ e ∈ elemEdges K,
-      localEdgeWeight K e * (mesh.edgeNormalFlux K e α * mesh.edgeNormalFlux K e β) := rfl
+      localEdgeWeight K e * (mesh.edgeNormalFlux K e α * mesh.edgeNormalFlux K e β) := by rfl
 
 /-- `mesh.velMass` is symmetric in `α` and `β`. -/
 theorem velMass_comm (mesh : SimplicialMesh Ω)
@@ -330,7 +333,7 @@ theorem velMass_comm (mesh : SimplicialMesh Ω)
 theorem velMass_add_left (mesh : SimplicialMesh Ω)
     (α₁ α₂ β : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.velMass (α₁ + α₂) β = mesh.velMass α₁ β + mesh.velMass α₂ β := by
-  simp only [velMass_def, edgeNormalFlux_add, add_mul, mul_add, Finset.sum_add_distrib]
+  simp only [mesh.velMass_def, edgeNormalFlux_add, add_mul, mul_add, Finset.sum_add_distrib]
 
 /-- `mesh.velMass` is additive in its second argument. -/
 theorem velMass_add_right (mesh : SimplicialMesh Ω)
@@ -342,7 +345,7 @@ theorem velMass_add_right (mesh : SimplicialMesh Ω)
 theorem velMass_smul_left (mesh : SimplicialMesh Ω) (c : ℝ)
     (α β : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.velMass (c • α) β = c * mesh.velMass α β := by
-  simp only [velMass_def, edgeNormalFlux_smul, Finset.mul_sum]
+  simp only [mesh.velMass_def, edgeNormalFlux_smul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun K _ ↦ Finset.sum_congr rfl fun e _ ↦ by ring
 
 /-- `mesh.velMass` is homogeneous in its second argument. -/
@@ -387,7 +390,7 @@ theorem velMass_eq_sum_edges (mesh : SimplicialMesh Ω)
       (∑ e ∈ mesh.boundaryEdges, ∑ K ∈ mesh.edgeElems e,
         localEdgeWeight K e * (mesh.edgeNormalFlux K e α * mesh.edgeNormalFlux K e β)) = 0 :=
     Finset.sum_eq_zero fun e he ↦ Finset.sum_eq_zero fun K hK ↦ by
-      rw [hα.2.2.2 e he K hK, zero_mul, mul_zero]
+      rw [((mesh.mem_rt0Space_iff _).mp hα).2.2.2 e he K hK, zero_mul, mul_zero]
   rw [hbdry, add_zero]
   refine Finset.sum_congr rfl fun e he ↦ ?_
   have hed := mesh.interiorEdges_subset he
@@ -430,7 +433,7 @@ theorem edgeNeighbor_def (mesh : SimplicialMesh Ω)
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     mesh.edgeNeighbor K e = by
       classical
-      exact if h : ∃ K' ∈ mesh.edgeElems e, K' ≠ K then h.choose else K := rfl
+      exact if h : ∃ K' ∈ mesh.edgeElems e, K' ≠ K then h.choose else K := by rfl
 
 private lemma edgeNeighbor_eq_other (mesh : SimplicialMesh Ω)
     {e : Sym2 (EuclideanSpace ℝ (Fin 2))}
@@ -485,7 +488,7 @@ theorem upwindDensity_def (mesh : SimplicialMesh Ω)
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     mesh.upwindDensity u ρ K e =
       FiniteElement.upwindTrace (mesh.edgeNormalFlux K e u)
-        (p0ElemVal K ρ) (p0ElemVal (mesh.edgeNeighbor K e) ρ) := rfl
+        (p0ElemVal K ρ) (p0ElemVal (mesh.edgeNeighbor K e) ρ) := by rfl
 
 /-- Canonical edge-wise upwind density value `ρ̂_E` evaluated from `mesh.edgeOrientElem e`. -/
 noncomputable def edgeUpwindDensity (mesh : SimplicialMesh Ω)
@@ -499,7 +502,7 @@ theorem edgeUpwindDensity_def (mesh : SimplicialMesh Ω)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (ρ : EuclideanSpace ℝ (Fin 2) → ℝ)
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
-    mesh.edgeUpwindDensity u ρ e = mesh.upwindDensity u ρ (mesh.edgeOrientElem e) e := rfl
+    mesh.edgeUpwindDensity u ρ e = mesh.upwindDensity u ρ (mesh.edgeOrientElem e) e := by rfl
 
 /-- On a boundary edge, `upwindDensity` reduces to the element value `p0ElemVal K ρ`. -/
 theorem upwindDensity_boundary (mesh : SimplicialMesh Ω)
@@ -528,7 +531,7 @@ theorem upwindDensity_eq_edgeUpwindDensity_of_ne_zero (mesh : SimplicialMesh Ω)
   · have hnb1 := mesh.edgeNeighbor_eq_other hK hKo hsame
     have hnb2 := mesh.edgeNeighbor_eq_other hKo hK (Ne.symm hsame)
     have hfl_eq := eq_neg_of_add_eq_zero_left
-      (hu.2.2.1 e he K hK (mesh.edgeOrientElem e) hKo hsame)
+      (((mesh.mem_rt0Space_iff _).mp hu).2.2.1 e he K hK (mesh.edgeOrientElem e) hKo hsame)
     have hne0 : mesh.edgeNormalFlux (mesh.edgeOrientElem e) e u ≠ 0 := by
       rw [edgeFlux_def] at hflux; simpa [hed] using hflux
     rw [upwindDensity_def, edgeUpwindDensity_def, upwindDensity_def, hnb1, hnb2, hfl_eq]
@@ -546,7 +549,8 @@ theorem upwindDensity_mul_edgeNormalFlux_add_eq_zero (mesh : SimplicialMesh Ω)
       mesh.upwindDensity u ρ K₂ e * mesh.edgeNormalFlux K₂ e u = 0 := by
   have hnb1 := mesh.edgeNeighbor_eq_other hK₁ hK₂ hne
   have hnb2 := mesh.edgeNeighbor_eq_other hK₂ hK₁ hne.symm
-  have hfl2 := eq_neg_of_add_eq_zero_right (hu.2.2.1 e he K₁ hK₁ K₂ hK₂ hne)
+  have hfl2 := eq_neg_of_add_eq_zero_right
+    (((mesh.mem_rt0Space_iff _).mp hu).2.2.1 e he K₁ hK₁ K₂ hK₂ hne)
   rw [upwindDensity_def, upwindDensity_def, hnb1, hnb2, hfl2]
   have hswap := FiniteElement.smul_upwindTrace_neg_swap
     (mesh.edgeNormalFlux K₁ e u) (p0ElemVal K₁ ρ) (p0ElemVal K₂ ρ)
@@ -568,7 +572,7 @@ theorem mixedAdvStiff_def (mesh : SimplicialMesh Ω)
     (q : EuclideanSpace ℝ (Fin 2) → ℝ) :
     mesh.mixedAdvStiff γ u q =
       ∑ K ∈ mesh.elems, ∑ e ∈ elemEdges K,
-        γ K e * mesh.edgeNormalFlux K e u * p0ElemVal K q := rfl
+        γ K e * mesh.edgeNormalFlux K e u * p0ElemVal K q := by rfl
 
 /-- `mesh.mixedAdvStiff` is additive in its scalar test argument `q`. -/
 theorem mixedAdvStiff_add_right (mesh : SimplicialMesh Ω)
@@ -577,7 +581,7 @@ theorem mixedAdvStiff_add_right (mesh : SimplicialMesh Ω)
     (q₁ q₂ : EuclideanSpace ℝ (Fin 2) → ℝ) :
     mesh.mixedAdvStiff γ u (q₁ + q₂) =
       mesh.mixedAdvStiff γ u q₁ + mesh.mixedAdvStiff γ u q₂ := by
-  simp only [mixedAdvStiff_def, p0ElemVal_add, mul_add, Finset.sum_add_distrib]
+  simp only [mesh.mixedAdvStiff_def, p0ElemVal_add, mul_add, Finset.sum_add_distrib]
 
 /-- `mesh.mixedAdvStiff` is homogeneous in its scalar test argument `q`. -/
 theorem mixedAdvStiff_smul_right (mesh : SimplicialMesh Ω)
@@ -585,7 +589,7 @@ theorem mixedAdvStiff_smul_right (mesh : SimplicialMesh Ω)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (c : ℝ) (q : EuclideanSpace ℝ (Fin 2) → ℝ) :
     mesh.mixedAdvStiff γ u (c • q) = c * mesh.mixedAdvStiff γ u q := by
-  simp only [mixedAdvStiff_def, p0ElemVal_smul, Finset.mul_sum]
+  simp only [mesh.mixedAdvStiff_def, p0ElemVal_smul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun K _ ↦ Finset.sum_congr rfl fun e _ ↦ by ring
 
 /-- Discrete mixed gradient-divergence operator $\bar{\mathcal{A}}_h(\alpha, \mathbf{v}) =
@@ -600,21 +604,21 @@ theorem mixedGradDiv_def (mesh : SimplicialMesh Ω)
     (α : EuclideanSpace ℝ (Fin 2) → ℝ)
     (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.mixedGradDiv α v =
-      ∑ K ∈ mesh.elems, ∑ e ∈ elemEdges K, p0ElemVal K α * mesh.edgeNormalFlux K e v := rfl
+      ∑ K ∈ mesh.elems, ∑ e ∈ elemEdges K, p0ElemVal K α * mesh.edgeNormalFlux K e v := by rfl
 
 /-- `mesh.mixedGradDiv` is additive in its vector test argument `v`. -/
 theorem mixedGradDiv_add_right (mesh : SimplicialMesh Ω)
     (α : EuclideanSpace ℝ (Fin 2) → ℝ)
     (v₁ v₂ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.mixedGradDiv α (v₁ + v₂) = mesh.mixedGradDiv α v₁ + mesh.mixedGradDiv α v₂ := by
-  simp only [mixedGradDiv_def, edgeNormalFlux_add, mul_add, Finset.sum_add_distrib]
+  simp only [mesh.mixedGradDiv_def, edgeNormalFlux_add, mul_add, Finset.sum_add_distrib]
 
 /-- `mesh.mixedGradDiv` is homogeneous in its vector test argument `v`. -/
 theorem mixedGradDiv_smul_right (mesh : SimplicialMesh Ω)
     (α : EuclideanSpace ℝ (Fin 2) → ℝ) (c : ℝ)
     (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.mixedGradDiv α (c • v) = c * mesh.mixedGradDiv α v := by
-  simp only [mixedGradDiv_def, edgeNormalFlux_smul, Finset.mul_sum]
+  simp only [mesh.mixedGradDiv_def, edgeNormalFlux_smul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun K _ ↦ Finset.sum_congr rfl fun e _ ↦ by ring
 
 /-- **Global mass conservation identity:** testing `mixedAdvStiff` against `mesh.oneP0` vanishes
@@ -656,7 +660,7 @@ theorem mixedAdvStiff_oneP0_right (mesh : SimplicialMesh Ω)
       (∑ e ∈ mesh.boundaryEdges,
         ∑ K ∈ mesh.edgeElems e, mesh.upwindDensity u ρ K e * mesh.edgeNormalFlux K e u) = 0 :=
     Finset.sum_eq_zero fun e he ↦ Finset.sum_eq_zero fun K hK ↦ by
-      rw [hu.2.2.2 e he K hK, mul_zero]
+      rw [((mesh.mem_rt0Space_iff _).mp hu).2.2.2 e he K hK, mul_zero]
   rw [hint, hbdry, add_zero]
 
 /-- **Flux-matching variational identity:** if `v ∈ mesh.rt0Space` has interior-edge fluxes
@@ -687,7 +691,8 @@ theorem mixedGradDiv_eq_mixedAdvStiff_of_flux (mesh : SimplicialMesh Ω)
           h0, mul_zero]
       rw [hu0, hve, hu0, mul_zero, zero_mul, mul_zero, mul_zero]
     · rw [mesh.upwindDensity_eq_edgeUpwindDensity_of_ne_zero hu ρ hint hKe h0, hve, mul_comm]
-  · rw [hu.2.2.2 e hbdry K hKe, hv.2.2.2 e hbdry K hKe, mul_zero, zero_mul, mul_zero]
+  · rw [((mesh.mem_rt0Space_iff _).mp hu).2.2.2 e hbdry K hKe,
+      ((mesh.mem_rt0Space_iff _).mp hv).2.2.2 e hbdry K hKe, mul_zero, zero_mul, mul_zero]
 
 /-- Specialization of `mixedGradDiv_eq_mixedAdvStiff_of_flux` to the lifted test function
 `mesh.rt0FluxEquiv.symm (fun e ↦ mesh.edgeUpwindDensity u ρ e.1 * mesh.edgeFlux e.1 u)`. -/

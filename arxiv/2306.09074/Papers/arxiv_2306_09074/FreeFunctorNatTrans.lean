@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonas Bayer, Aleksey Gonus, Christoph
    Benzmüller, Dana S. Scott, "Category Theory in Isabelle/HOL as a Basis for Meta-logical
-   Investigation", arXiv:2306.09074 (v1), https://arxiv.org/abs/2306.09074, DOI:
+   Investigation", arXiv:2306.09074 (v2), https://arxiv.org/abs/2306.09074, DOI:
    https://doi.org/10.1007/978-3-031-42753-4_5. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2306_09074.FreeLogicCategory
 /-!
 # Section 2.2: Functors and Natural Transformations in Free Logic
 
-Formalizes Definitions 2, 3, and 4 of Bayer, Gonus, Benzmüller, and Scott (`arXiv:2306.09074v1`):
+Formalizes Definitions 2, 3, and 4 of Bayer, Gonus, Benzmüller, and Scott (`arXiv:2306.09074v2`):
 - **Definition 2 (`def:func`, `paper.tex:155-163`)**: Functors between one-sorted free-logic
   categories (`FreeFunctor`) and their bridge to `CategoryTheory.Functor`.
 - **Definition 3 (`def:nat1`, `paper.tex:168-179`)**: One-sorted natural transformations

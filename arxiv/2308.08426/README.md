@@ -1,26 +1,28 @@
-# Differentiable Robust Model Predictive Control (`arXiv:2308.08426v2`)
+# Differentiable Robust Model Predictive Control (`arXiv:2308.08426v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Differentiable Robust Model Predictive Control*
 - **Author(s)**: Alex Oshin, Hassan Almubarak, Evangelos A. Theodorou
 - **Copyright**: Copyright © 2023 Alex Oshin, Hassan Almubarak, Evangelos A. Theodorou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.08426 (`arXiv:2308.08426v2`, staged `main.tex` dated 2024-02-02, OAI metadata updated 2024-07-26; superseding initial `arXiv:2308.08426v1` submitted 2023-08-16); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2308.08426 (`arXiv:2308.08426v3`, staged `main.tex` dated 2024-02-02, OAI metadata updated 2024-07-26; superseding initial `arXiv:2308.08426v3` submitted 2023-08-16); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all compiled mathematical definitions, problem formulations, propositions, theorems, corollaries, and algorithms in `arXiv:2308.08426v2` (`main.tex` through `\end{document}` across `sections/2_tube_mpc.tex`, `sections/3_doc.tex`, `sections/4_dt_mpc.tex`, and `supplementary/{1..7,jac_error}.tex`) inside `namespace Papers.arxiv_2308_08426`.
+This formalization covers all compiled mathematical definitions, problem formulations, propositions, theorems, corollaries, and algorithms in `arXiv:2308.08426v3` (`main.tex` through `\end{document}` across `sections/2_tube_mpc.tex`, `sections/3_doc.tex`, `sections/4_dt_mpc.tex`, and `supplementary/{1..7,jac_error}.tex`) inside `namespace Papers.arxiv_2308_08426`.
 
 - **Canonical carriers**: Additive uncertain rollouts, nominal/ancillary rollouts, and closed-loop robust positive invariance reuse `Dynamics.stateRollout` (`PaperLib.Optimization.Control.StateRollout`) and `Dynamics.IsRobustPositiveInvariantSet` (`PaperLib.Optimization.Control.InvariantSet`); Hilbert-space trajectory carriers use `PiLp 2`, `WithLp 2`, and `EuclideanSpace ℝ (Fin _)`; calculus, gradients, and adjoint operators reuse `Mathlib` and `TauCeti.Analysis.Calculus.Gradient`.
 - **Experimental evaluation sections**: Simulation and hardware benchmarks in `sections/5_experiments.tex`, `supplementary/8_timing_comparisons.tex`, and `supplementary/9_experiments.tex` (Dubins vehicle, quadrotor, 6-DOF robot arm, MuJoCo cheetah and quadruped, and Robotarium runs) present empirical evaluations rather than mathematical theorems and are outside the scope of formalization.
-- **Statement clarifications**: Four minor statement discrepancies identified between the informal preprint text (`arXiv:2308.08426v2`) and exact mathematical conditions are resolved with compiling counterexamples and sharp theorems in `## Formalization Notes` below.
+- **Statement clarifications**: Four minor statement discrepancies identified between the informal preprint text (`arXiv:2308.08426v3`) and exact mathematical conditions are resolved with compiling counterexamples and sharp theorems in `## Formalization Notes` below.
 
 ## Formalization Notes
 
-All four minor statement discrepancies in `arXiv:2308.08426v2` are resolved under standard Lean axioms via concrete counterexamples under all standing assumptions together with sharp repaired theorems:
+All four minor statement discrepancies in `arXiv:2308.08426v3` are resolved under standard Lean axioms via concrete counterexamples under all standing assumptions together with sharp repaired theorems:
 
 1. **Discrete Barrier State Boundedness Requires a Uniform Positive Safety Margin (`sections/2_tube_mpc.tex:62-81`, )**:
    - *Source statement*: For the strict superlevel safe set $\mathbb{X} = \{x \in \mathbb{R}^{n_x} \mid h(x) > 0\}$ with $h$ continuously differentiable, barrier $B \in \{1/\zeta, -\log\zeta\}$, and DBaS transition $b_{k+1} = B(h(f(x_k, u_k))) - \gamma(B(h(x_k)) - b_k)$ ($\gamma \in [-1, 1]$), the text states that $\mathbb{X}$ is rendered forward invariant if and only if $b_k$ remains bounded for all time when starting in $\mathbb{X}$.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason M. Klusowski, Jonathan W. Siegel,
-   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v1),
+   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v3),
    https://arxiv.org/abs/2307.07679, DOI: https://doi.org/10.1109/tit.2025.3564227.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -42,7 +42,7 @@ import Mathlib.Topology.ContinuousMap.Compact
 # Nonlinear Integral Equation and Schauder Fixed-Point Solver for Matching Pursuit
 
 This file formalizes the nonlinear integral equation and Schauder fixed-point existence theory for
-Klusowski and Siegel's sharp lower bound for matching pursuit (`arXiv:2307.07679v1`), under
+Klusowski and Siegel's sharp lower bound for matching pursuit (`arXiv:2307.07679v3`), under
 standard Lean axioms:
 1. `integralEqLHS`, `integralOpTG`, `integralOpTGMod`, `integralIter`, and `rGConst`.
 2. `mem_Icc_of_scaled`, `integralIter_lipschitz_and_bounds`, and
@@ -52,7 +52,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-`matching-pursuit.tex` (`arXiv:2307.07679v1`):
+`matching-pursuit.tex` (`arXiv:2307.07679v3`):
 * `differential-integral-equation` (line 1211): `integralEqLHS`.
 * `schauder-lemma` (lines 1215–1263): `rGConst`, `integralOpTG`, `schauder_integralEq_solution`.
 * `definition-of-rg` and `f_3 > 0` (lines 1218, 1270–1276): `integralOpTGMod`, `integralIter`,

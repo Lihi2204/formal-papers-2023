@@ -24,7 +24,7 @@ printed flux/sign conventions in `arXiv:2310.16237v3`, proved under standard Lea
 
 ## Source correspondence
 
-- Section 5.2.3 (Eq. (87), `main.tex:822`): `IsUnsplitVelocityTimeDeriv`,
+- Section 5.2.3 (Eq. (93), `main.tex:844–846`): `IsUnsplitVelocityTimeDeriv`,
   `unsplitVelocity_energy_rate`, `erratum_unsplit_energy_sign_counterexample` ($\dot{\mathcal{E}} =
   0$ vs. printed $-6 \ne 0$).
 - Section 3.4 & Section 4.2 (Eq. (64) & Eq. (74)): `erratum_rawPrintedBeta_generates_entropy`
@@ -33,7 +33,7 @@ printed flux/sign conventions in `arXiv:2310.16237v3`, proved under standard Lea
   ($\dot{\mathcal{E}} = 8 > 0$ for $\alpha = -1 < 0$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_16237
 

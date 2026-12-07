@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruizhong Wei, "Combinatorial Analysis of
-   Coded Caching Schemes", arXiv:2311.15178 (v1), https://arxiv.org/abs/2311.15178. Original
+   Coded Caching Schemes", arXiv:2311.15178 (v2), https://arxiv.org/abs/2311.15178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -75,7 +75,7 @@ $\mathrm{PDA}(\binom{F}{Z}, F, \binom{F-1}{Z-1})$.
 
 ## Source correspondence
 
-Corresponds to `optimal-4.tex` (`arXiv:2311.15178v1`):
+Corresponds to `optimal-4.tex` (`arXiv:2311.15178v2`):
 * Construction 3.9 (`\label{c.1}`, lines 586–596):
   `Papers.arxiv_2311_15178.exists_isRPDA_choose_one`,
   `Papers.arxiv_2311_15178.generalRPDA_one_top`,
@@ -113,7 +113,7 @@ Corresponds to `optimal-4.tex` (`arXiv:2311.15178v1`):
 ## Formalization Notes
 
 * Remark 3.13 (`\label{r.2}`, line 679 of `optimal-4.tex`,
-  `arXiv:2311.15178v1`): the table lists the row positions of symbol `5` (0-based index `4`) as
+  `arXiv:2311.15178v2`): the table lists the row positions of symbol `5` (0-based index `4`) as
   `F - 4, F - 1, F - 2` (in 1-based row indexing `{1, ..., F}`). For `F = 5`, that triple is
   `{1, 4, 3} = {1, 3, 4}` (the row set of symbol `7`), whereas in `generalRPDA F 2` (and in
   Example 3.14 for `F = 5`) symbol `5` appears in rows `{F - 4, F - 1, F}` (0-based

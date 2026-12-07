@@ -20,7 +20,7 @@ import Mathlib.Analysis.Matrix.Order
 /-!
 # Distributed Observer-Based State-Feedback Consensus and Asymptotic Optimality
 
-Formalizes Section 3.3 of `Optimal-Consensus0922.tex` (`arXiv:2309.12577v1`) under standard Lean
+Formalizes Section 3.3 of `Optimal-Consensus0922.tex` (`arXiv:2309.12577v2`) under standard Lean
 axioms: distributed observer-based state-feedback control, closed-loop observer error dynamics,
 state regulation, multi-agent consensus, and infinite-horizon cost-difference asymptotic optimality.
 
@@ -36,7 +36,7 @@ state regulation, multi-agent consensus, and infinite-horizon cost-difference as
   `theorem4_stateCostDifference_completeLaplacian`.
 
 ## Source correspondence
-- `Optimal-Consensus0922.tex` (`arXiv:2309.12577v1`) Section 3.3: Eqs. (39)–(40) (L1260–1316);
+- `Optimal-Consensus0922.tex` (`arXiv:2309.12577v2`) Section 3.3: Eqs. (39)–(40) (L1260–1316);
   Theorem 3 (L1342–1369, Eq. (42)); Theorem 4 (L1542–1602, Eqs. (43)–(44), Eq. (32)).
 
 ## Formalization Notes

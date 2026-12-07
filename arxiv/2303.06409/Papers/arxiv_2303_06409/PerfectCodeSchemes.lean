@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Valentini, Marco Chiani, "An
    Implementation of the Optimal Scheme for Energy Efficient Bus Encoding", arXiv:2303.06409
-   (v1), https://arxiv.org/abs/2303.06409. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2303.06409. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -31,7 +31,7 @@ import TauCeti.InformationTheory.Hamming
 # Concrete Perfect-Code Bus Encoding Schemes (Repetition, Hamming, Golay)
 
 Formalizes the concrete perfect-code constructions and benchmarks in Section III.C
-(`subsec:syndromeLike`, `arxiv2024.tex:310-318`) of Valentini and Chiani (`arXiv:2303.06409v1`):
+(`subsec:syndromeLike`, `arxiv2024.tex:310-318`) of Valentini and Chiani (`arXiv:2303.06409v2`):
 
 1. **Odd repetition `(2 * m + 1, 1)` (`t = m`)**: `m`-perfection, standard `[I | 1]` parity-check
    matrix, explicit `repCosetDecoder m`, optimality `dOpt (2 * m) 1`, and direct equivalence with

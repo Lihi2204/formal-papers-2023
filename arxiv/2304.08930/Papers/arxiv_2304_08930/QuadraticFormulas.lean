@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Geanina Zaharia, Diana-Rodica Munteanu, "A Method for Solving quadratic Equations in Real
-Quaternion Algebra by using Scilab software", arXiv:2304.08930v2,
+Quaternion Algebra by using Scilab software", arXiv:2304.08930v3,
 https://arxiv.org/abs/2304.08930. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 # Quadratic Formulas in Real Division Quaternion Algebras
 
 Formalization of Sections 3 and 4 (plus the Table 1 algorithm from Section 5) of Zaharia and
-Munteanu (`arXiv:2304.08930v2`): Newton–Raphson iteration and quadratic Taylor error, the Huang–So
+Munteanu (`arXiv:2304.08930v3`): Newton–Raphson iteration and quadratic Taylor error, the Huang–So
 classification on `ℍ[ℝ]`, repaired and generalized coordinate formulas on `ℍ[ℝ,α,β]` (`α < 0`,
 `β < 0`) with algorithmic solver, and counterexamples to the printed Proposition 4.1 formulas.
 
@@ -65,7 +65,7 @@ classification on `ℍ[ℝ]`, repaired and generalized coordinate formulas on `�
 
 ## Source correspondence
 
-* `arXiv:2304.08930v2` (`main.tex`, lines 170–473): Section 3 Newton–Raphson (`newtonStep`,
+* `arXiv:2304.08930v3` (`main.tex`, lines 170–473): Section 3 Newton–Raphson (`newtonStep`,
   `newtonIter`, `polyNewtonStep`, `polyNewtonIter`, `newton_step_residual_eq`), `[HS;02]` Lemmas
   2.1–2.2 (`lemma_3_1`, `lemma_3_2_characterization`, `lemma_3_2_ncard_le_two`), `[HS;02]`
   Theorem 2.3 (Theorem 3.3) & Corollaries (`theorem_3_3_case1`–`theorem_3_3`,
@@ -76,7 +76,7 @@ classification on `ℍ[ℝ]`, repaired and generalized coordinate formulas on `�
 
 ## Formalization Notes
 
-Section 4, Proposition 4.1 (`arXiv:2304.08930v2`, lines 351–430): (1) lines 371–373 & 419–423 omit
+Section 4, Proposition 4.1 (`arXiv:2304.08930v3`, lines 351–430): (1) lines 371–373 & 419–423 omit
 the outer minus sign on `x₂, x₃, x₄` (`erratum_prop_4_1_printed_signs`); (2) lines 373 & 423
 print `+ b₄ * c₁` instead of `- b₄ * c₁` in `x₄` (`erratum_prop_4_1_x4_b4c1_sign`); (3) lines
 375–377 repeat the Case 3 formula for `m` and omit `b ∉ ℝ`

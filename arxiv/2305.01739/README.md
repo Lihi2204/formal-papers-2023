@@ -1,12 +1,14 @@
 # Computation of Normal Forms for Systems with Many Parameters
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tatjana Petek and Valery G. Romanovski, *Computation of Normal Forms for
-Systems with Many Parameters* (`arXiv:2305.01739v1`, 2023-05-02).
+Systems with Many Parameters* (`arXiv:2305.01739v2`, 2023-05-02).
 
 ## Formalization Notes
 
 The notes below record statement discrepancies, implicit hypotheses, and index corrections found
-while formalizing `main.tex` (`arXiv:2305.01739v1`, 2023-05-02)
+while formalizing `main.tex` (`arXiv:2305.01739v2`, 2023-05-02)
 in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Nonzero Condition on $|L(\mu)| \ge 1$ and Column `-1` Count (`Section 3.1`)
@@ -141,7 +143,7 @@ in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound
 
 ## Scope and Verification
 
-- **Source file formalized**: `main.tex` (`arXiv:2305.01739v1`).
+- **Source file formalized**: `main.tex` (`arXiv:2305.01739v2`).
 - **Axioms**: Every theorem in `Papers.arxiv_2305_01739` and its supporting library modules in
   `PaperLib.Dynamics.PoincareDulac.*` is verified in Lean 4 strictly under standard Lean axioms
   (`propext`, `Classical.choice`, `Quot.sound`). No custom axioms or external megatheorems are used.
@@ -220,7 +222,7 @@ in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound
   (`ex_algBRun_two_witness`, `ex_algBRun_four_nf4_errata_witness`,
   `unconditional_negTwo_algBRun_witness`).
 
-## Paper-to-Lean Statement Index (`arXiv:2305.01739v1`)
+## Paper-to-Lean Statement Index (`arXiv:2305.01739v2`)
 
 | Paper reference | Mathematical content | Primary Lean declaration(s) |
 |:--- |:--- |:--- |

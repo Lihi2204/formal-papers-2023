@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,11 +17,11 @@ public import Papers.arxiv_2305_19179.StochasticConvergence
 # Accelerated Parameter Bounds, Convergence Rates, and Joint Non-Vacuity Witness
 
 Formalization under standard Lean axioms of the adaptive regularization parameter bounds
-(`\label{prop:bound_lambdas}` in `missingproofs.tex:672-720`), the global accelerated convex
-convergence rate (`\label{thm:rate_acc_sketch}` in `ms.tex:442-453`,
+(Proposition 15 in `missingproofs.tex:672-720`), the global accelerated convex
+convergence rate (Theorem 8 in `ms.tex:442-453`,
 `missingproofs.tex:1051-1077`), and an explicit 2D joint non-vacuity witness for Damien Scieur,
 *Adaptive Quasi-Newton and Anderson Acceleration Framework with Explicit Global (Accelerated)
-Convergence Rates* (`arXiv:2305.19179v1`).
+Convergence Rates* (`arXiv:2305.19179v2`).
 
 ## Main declarations
 
@@ -29,9 +29,9 @@ Convergence Rates* (`arXiv:2305.19179v1`).
   `‖(I - P) ∇²f(y) P‖`, maximum error along outer steps `1 ≤ i < t` and inner trials
   `r ≤ m i`, and constant `C₄ = 30 κ (δ max(M₀, 4L) + S_t)`.
 * `bound_lambdas`, `bound_lambdas_paper`: upper bounds on `λ_t^(1)` and `λ_t^(2)` along any
-  `IsAccelTrajectory` (`\label{prop:bound_lambdas}`).
+  `IsAccelTrajectory` (Proposition 15).
 * `rate_acc_sketch_sharp`, `rate_acc_sketch`: global `O(1/t^3 + 1/t^2)` accelerated convex
-  convergence rates (`\label{thm:rate_acc_sketch}`).
+  convergence rates (Theorem 8).
 * `accel_nonvacuity_witness`: concrete 2D quadratic trajectory on `EuclideanSpace ℝ (Fin 2)`
   establishing joint satisfiability of all hypotheses and non-degeneracy (`x₁ ≠ x₀`, `x₂ ≠ x₁`,
   `f x₂ < f x₁ < f x₀`, `∇f x₂ ≠ 0`, `0 < lam₂ 2`).
@@ -39,7 +39,7 @@ Convergence Rates* (`arXiv:2305.19179v1`).
 ## Source notes
 
 * `missingproofs.tex:673` omits the convexity assumption `ConvexOn ℝ Set.univ f` used via
-  `\label{prop:recursion_phi}`, writes `b_{t+1}^2 / B_t` instead of the sharper `b_t^2 / B_{t+1}`
+  Proposition 14, writes `b_{t+1}^2 / B_t` instead of the sharper `b_t^2 / B_{t+1}`
   bound, states `λ_t^(2) ≤ (L/2) δ + ...` at line 676 (which is false at `L = 0`), and writes
   `(\sqrt{3} + 1)/(\sqrt{3} - 1)` instead of `1 + 4/(\sqrt{3} - 1)` at line 697;
   `IsAccelTrajectory` uses the repaired `(b_t, B_{t+1})` weight thresholds from
@@ -50,7 +50,7 @@ Convergence Rates* (`arXiv:2305.19179v1`).
   `rate_acc_sketch_sharp`) while repairing the remainder denominator and subspace sup index.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,7 +70,8 @@ def accelOutOfSubspaceErr (f : EuclideanSpace ℝ (Fin d) → ℝ)
 
 theorem accelOutOfSubspaceErr_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (D : Matrix (Fin d) (Fin N) ℝ) (z : EuclideanSpace ℝ (Fin d)) :
-    accelOutOfSubspaceErr f D z = ‖(1 - gramProj D) * hessianMatrix f z * gramProj D‖ := rfl
+    accelOutOfSubspaceErr f D z = ‖(1 - gramProj D) * hessianMatrix f z * gramProj D‖ := by
+  with_unfolding_all rfl
 
 theorem accelOutOfSubspaceErr_nonneg (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (D : Matrix (Fin d) (Fin N) ℝ) (z : EuclideanSpace ℝ (Fin d)) :
@@ -95,7 +96,7 @@ theorem accelSubspaceSup_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
         Finset.sup' (Finset.Ico 1 t) ⟨1, Finset.mem_Ico.mpr ⟨le_rfl, h⟩⟩ fun i ↦
           Finset.sup' (Finset.range (m i + 1)) ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩ fun r ↦
             accelOutOfSubspaceErr f (dirMatrix (Y_tr i r) (Z_tr i r)) (y_tr i r)
-      else 0 := rfl
+      else 0 := by with_unfolding_all rfl
 
 theorem accelSubspaceSup_nonneg (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (Y_tr Z_tr : ℕ → ℕ → Fin N → EuclideanSpace ℝ (Fin d))
@@ -149,7 +150,7 @@ theorem accelSubspaceSup_mono (f : EuclideanSpace ℝ (Fin d) → ℝ)
     rw [heq]
     exact accelSubspaceSup_nonneg f Y_tr Z_tr y_tr m t
 
-/-- Constant `C₄` in `\label{thm:rate_acc_sketch}` (`ms.tex:451`). -/
+/-- Constant `C₄` in Theorem 8 (`ms.tex:451`). -/
 def accelRateConst (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (Y_tr Z_tr : ℕ → ℕ → Fin N → EuclideanSpace ℝ (Fin d))
     (y_tr : ℕ → ℕ → EuclideanSpace ℝ (Fin d)) (m : ℕ → ℕ)
@@ -161,7 +162,8 @@ theorem accelRateConst_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y_tr : ℕ → ℕ → EuclideanSpace ℝ (Fin d)) (m : ℕ → ℕ)
     (M₀ L δ κ : ℝ) (t : ℕ) :
     accelRateConst f Y_tr Z_tr y_tr m M₀ L δ κ t =
-      30 * κ * (δ * max M₀ (4 * L) + accelSubspaceSup f Y_tr Z_tr y_tr m t) := rfl
+      30 * κ * (δ * max M₀ (4 * L) + accelSubspaceSup f Y_tr Z_tr y_tr m t) := by
+  with_unfolding_all rfl
 
 theorem accelRateConst_nonneg (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (Y_tr Z_tr : ℕ → ℕ → Fin N → EuclideanSpace ℝ (Fin d))
@@ -321,7 +323,7 @@ private lemma accelOuterStep_lam_bound {L δ κ M_max S : ℝ} {f : EuclideanSpa
           mul_le_mul_of_nonneg_left hMr_le (by positivity)
         have h2_bd' : L2 (r + 1) ≤ (8 / Real.sqrt 3) *
             (accelStepWeight i ^ 3 / accelCumWeight (i + 1) ^ 2) * M_max := by
-          rw [h2_eq]
+          rw [h2_eq, accelLam2Weight_def]
           split_ifs
           · calc (4 / Real.sqrt 3) * (accelStepWeight i ^ 3 / accelCumWeight (i + 1) ^ 2) * M_tr r
                 ≤ (4 / Real.sqrt 3) * (accelStepWeight i ^ 3 / accelCumWeight (i + 1) ^ 2) *
@@ -474,7 +476,7 @@ private lemma accelOuterStep_lam_bound {L δ κ M_max S : ℝ} {f : EuclideanSpa
   have hm := hinv m_i le_rfl
   exact ⟨hl1o ▸ hm.2.2.2.2.1, hl2o ▸ hm.2.2.2.2.2⟩
 
-/-- Sharp parameter bounds along an `IsAccelTrajectory` (`\label{prop:bound_lambdas}`,
+/-- Sharp parameter bounds along an `IsAccelTrajectory` (Proposition 15,
 `missingproofs.tex:672-720` with the `(b_{t-1}, B_t)` step indexing and corrected `λ_t^(2)` bound):
 for every `1 ≤ i ≤ t`,
 - `lam₁ i ≤ 13 * (b (i - 1)^2 / B i) * κ * (δ * max (M 0) (4 * L) + S_t)` and
@@ -563,7 +565,7 @@ theorem bound_lambdas {L δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     exact hstep_res
 
 /-- Corollary matching the `(b_{t+1}, B_t)` and uniform `12 * √3 * max(M₀, 4L)` upper bounds
-for `\label{prop:bound_lambdas}` (`missingproofs.tex:675`, repaired). -/
+for Proposition 15 (`missingproofs.tex:675`, repaired). -/
 theorem bound_lambdas_paper {L δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) (hf_conv : ConvexOn ℝ Set.univ f) (hN : 0 < N)
     {x : ℕ → EuclideanSpace ℝ (Fin d)}
@@ -640,7 +642,7 @@ theorem bound_lambdas_paper {L δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → 
         _ = 12 * Real.sqrt 3 * M_max := by rw [hid]
   exact ⟨hl1_succ, hl1_paper, hl2_unif⟩
 
-/-- Sharp accelerated convex convergence rate (`\label{thm:rate_acc_sketch}`, `ms.tex:442-453`,
+/-- Sharp accelerated convex convergence rate (Theorem 8, `ms.tex:442-453`,
 `missingproofs.tex:1051-1077`) with tight leading constants `26` and `2` and the exact
 `1 / B_t` remainder denominator. -/
 theorem rate_acc_sketch_sharp {L R δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -803,7 +805,7 @@ theorem rate_acc_sketch_sharp {L R δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) 
       exact ((hdiv_step.trans_eq hid).trans hprod_le).trans hfin_le
   linarith only [hbase_div, hl1_term, hl2_term]
 
-/-- Global accelerated convex convergence rate (`\label{thm:rate_acc_sketch}`, `ms.tex:442-453`,
+/-- Global accelerated convex convergence rate (Theorem 8, `ms.tex:442-453`,
 `missingproofs.tex:1051-1077`), with exact `9 max(M₀, 2L)` cubic coefficient from `ms.tex:445` and
 exact `1 / accelCumWeight t` remainder denominator. -/
 theorem rate_acc_sketch {L R δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -870,7 +872,7 @@ section AccelNonVacuityWitness
 /-- Initial iterate `x₀ = 100 • ![1, 0]` for the accelerated 2D joint non-vacuity witness. -/
 def accelWitnessX₀ : EuclideanSpace ℝ (Fin 2) := (100 : ℝ) • witnessX₀
 
-theorem accelWitnessX₀_def : accelWitnessX₀ = (100 : ℝ) • witnessX₀ := rfl
+theorem accelWitnessX₀_def : accelWitnessX₀ = (100 : ℝ) • witnessX₀ := by with_unfolding_all rfl
 
 private def basis2Vec (i : Fin 2) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun k ↦ if k = i then (1 : ℝ) else 0
@@ -1021,8 +1023,7 @@ private lemma accelWitness_type1_first_order {z s : EuclideanSpace ℝ (Fin 2)} 
   have hmat : type1Matrix (1 : Matrix (Fin 2) (Fin 2) ℝ) 1
       (errorVector (accelWitnessDirPair z).1 (accelWitnessDirPair z).2 z) M =
       (1 + M * (Real.sqrt 2 / 3) / 2) • 1 := by
-    change subproblemMatrix 1 1 _ = _
-    rw [hD_norm, hε_norm, mul_one]
+    rw [type1Matrix_def, ← subproblemMatrix_def, hD_norm, hε_norm, mul_one]
     exact subproblemMatrix_one_one_smul (M * (Real.sqrt 2 / 3))
   rw [hD, hG, hmat, Matrix.transpose_one, Matrix.mul_one, gradient_witnessObj,
     toEuclideanLin_one_apply, map_smul, LinearMap.smul_apply, toEuclideanLin_one_apply,

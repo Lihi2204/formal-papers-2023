@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -14,6 +14,7 @@ module
 public import CslibFrontier.Computability.Complexity.Parameterized
 public import Papers.arxiv_2308_00501.DegeneracyStep
 
+import CslibFrontier.Computability.Complexity.FineGrained
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
@@ -24,15 +25,19 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Section 3: Theorem 8 (FPT Algorithm for Degeneracy plus Solution Size `d + k`)
+# Section 3: Theorem 7 (FPT Algorithm for Degeneracy plus Solution Size `d + k`)
 
-This module proves **Theorem 8 (`\label{thm:fpt-for-dk}`)**: \textsc{BFVD} can be decided in
-$O^*(2^{20\,d(k+1)^2})$ time (hence $O^*(2^{O(dk^2)})$ for $k \ge 1$), establishing
-fixed-parameter tractability with respect to `graphDegeneracy x.graph + x.k`.
+This module proves **Theorem 7 (`main.tex:523–525`)**: \textsc{BFVD} can be decided in
+$O^*(2^{20\,d(k+1)^2})$ time on all `k : ℕ`, exact $O^*(2^{80\,d k^2})$ on `BFVDPosK` (`1 ≤ k`,
+matching `main.tex:328`), establishing fixed-parameter tractability with respect to
+`graphDegeneracy x.graph + x.k`.
 
 ## Main results
 
-* `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_dk`: **Theorem 8 (`\label{thm:fpt-for-dk}`)**.
+* `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_dk`: **Theorem 7 (`main.tex:523–525`)**,
+  extending to `k = 0`.
+* `Papers.«arxiv-2308.00501».bfvdPosK_decidableInTimeO_dk`: **Theorem 7 (`main.tex:523–525`)**
+  with exact exponent $80\,d k^2$ on `BFVDPosK` (`1 ≤ k`).
 * `Papers.«arxiv-2308.00501».bfvd_mem_FPT_dk`: `BFVD ∈ FPT encBFVD (fun x => graphDegeneracy + k)`.
 -/
 
@@ -42,7 +47,7 @@ namespace Papers.arxiv_2308_00501
 
 open Cslib.Complexity SimpleGraph Turing.MultiTapeTM ComputableInPolyTime
 
-/-! ### Theorem 8 (`thm:fpt-for-dk`) helpers -/
+/-! ### Theorem 7 (`main.tex:523–525`) helpers -/
 
 private def dkValid (x : BFVDInstance) : Bool :=
   decide (1 ≤ x.i) && decide (x.i ≤ x.j)
@@ -555,10 +560,10 @@ private theorem dkRounds_le (x : BFVDInstance) :
       dsimp only [P]; ring
     rw [h8P]; omega
 
-/-! ### Theorem 8 (`thm:fpt-for-dk`) -/
+/-! ### Theorem 7 (`main.tex:523–525`) -/
 
-/-- **Theorem 8 (`\label{thm:fpt-for-dk}`)**: \textsc{BFVD} is decidable in
-$O^*(2^{20\,d(k + 1)^2})$ time (hence $O^*(2^{O(dk^2)})$ for $k \ge 1$). -/
+/-- **Theorem 7 (`main.tex:523–525`)**: \textsc{BFVD} is decidable in
+$O^*(2^{20\,d(k + 1)^2})$ time (hence $O^*(2^{80\,d k^2})$ on `BFVDPosK` for $k \ge 1$). -/
 theorem bfvd_decidableInTimeO_dk :
     ∃ e : ℕ, DecidableInTimeO BFVD encBFVD
       (fun x => (2 : ℝ) ^ (20 * graphDegeneracy x.graph * (x.k + 1) ^ 2) *
@@ -686,7 +691,52 @@ theorem bfvd_decidableInTimeO_dk :
   rw [hexp, Nat.cast_ofNat]
   linarith
 
-/-- Corollary of **Theorem 8 (`\label{thm:fpt-for-dk}`)**: \textsc{BFVD} is fixed-parameter
+/-- **Theorem 7 (`main.tex:523–525`), positive-`k` form (`main.tex:328`)**: on
+`BFVDPosK` (`1 ≤ x.k`), \textsc{BFVD} is decidable in $O^*(2^{80\,d k^2})$ time with zero `+ 1`
+offset in the exponent. -/
+theorem bfvdPosK_decidableInTimeO_dk :
+    ∃ e : ℕ, DecidableInTimeO BFVDPosK encBFVD
+      (fun x => (2 : ℝ) ^ (80 * graphDegeneracy x.graph * x.k ^ 2) *
+        (((encBFVD x).length : ℝ) + 1) ^ e) := by
+  obtain ⟨e1, hdec1⟩ := bfvd_decidableInTimeO_dk
+  have hp : ComputableInPolyTime (fun x : BFVDInstance => decide (1 ≤ x.k)) encBFVD encBool :=
+    (binary_le.comp ((const (encOut := encNat) 1).prod
+      (by fun_prop : ComputableInPolyTime BFVDInstance.k encBFVD encNat))).of_enc_eq fun _ => rfl
+  obtain ⟨e2, hinter⟩ := hdec1.inter hp (fun _ => by positivity)
+  have hset : { x : BFVDInstance | decide (1 ≤ x.k) = true } ∩ BFVD = BFVDPosK := by
+    ext x; simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, decide_eq_true_eq, mem_BFVDPosK_iff]
+  rw [hset] at hinter
+  refine ⟨max e1 e2, hinter.mono 2 (fun x => ?_) (fun _ => by positivity)⟩
+  set L : ℝ := ((encBFVD x).length : ℝ)
+  set E : ℕ := max e1 e2
+  have hL1 : (1 : ℝ) ≤ L + 1 := by linarith [(Nat.cast_nonneg (encBFVD x).length : (0 : ℝ) ≤ L)]
+  have he1 : (L + 1) ^ e1 ≤ (L + 1) ^ E := pow_le_pow_right₀ hL1 (le_max_left _ _)
+  have he2 : (L + 1) ^ e2 ≤ (L + 1) ^ E := pow_le_pow_right₀ hL1 (le_max_right _ _)
+  have hpow1 : (1 : ℝ) ≤ (2 : ℝ) ^ (80 * graphDegeneracy x.graph * x.k ^ 2) :=
+    one_le_pow₀ (by norm_num)
+  split_ifs with h
+  · have hk : 1 ≤ x.k := by simpa using h
+    have hexp : 20 * graphDegeneracy x.graph * (x.k + 1) ^ 2 ≤
+        80 * graphDegeneracy x.graph * x.k ^ 2 := by
+      have h1 : (x.k + 1) ^ 2 ≤ 4 * x.k ^ 2 := by nlinarith
+      calc 20 * graphDegeneracy x.graph * (x.k + 1) ^ 2
+          ≤ 20 * graphDegeneracy x.graph * (4 * x.k ^ 2) := Nat.mul_le_mul_left _ h1
+        _ = 80 * graphDegeneracy x.graph * x.k ^ 2 := by ring
+    have hpow : (2 : ℝ) ^ (20 * graphDegeneracy x.graph * (x.k + 1) ^ 2) ≤
+        (2 : ℝ) ^ (80 * graphDegeneracy x.graph * x.k ^ 2) := pow_le_pow_right₀ (by norm_num) hexp
+    have hmul1 := mul_le_mul hpow he1 (by positivity) (by positivity)
+    have hmul2 : (L + 1) ^ e2 ≤
+        (2 : ℝ) ^ (80 * graphDegeneracy x.graph * x.k ^ 2) * (L + 1) ^ E := by
+      nlinarith [he2, hpow1, show (0 : ℝ) ≤ (L + 1) ^ E by positivity]
+    rw [Nat.cast_ofNat]; linarith
+  · have hmul2 : (L + 1) ^ e2 ≤
+        (2 : ℝ) ^ (80 * graphDegeneracy x.graph * x.k ^ 2) * (L + 1) ^ E := by
+      nlinarith [he2, hpow1, show (0 : ℝ) ≤ (L + 1) ^ E by positivity]
+    have hpos : (0 : ℝ) ≤
+        (2 : ℝ) ^ (80 * graphDegeneracy x.graph * x.k ^ 2) * (L + 1) ^ E := by positivity
+    rw [Nat.cast_ofNat]; linarith
+
+/-- Corollary of **Theorem 7 (`main.tex:523–525`)**: \textsc{BFVD} is fixed-parameter
 tractable when parameterized by degeneracy plus solution size `graphDegeneracy x.graph + x.k`. -/
 theorem bfvd_mem_FPT_dk :
     BFVD ∈ FPT encBFVD (fun x => graphDegeneracy x.graph + x.k) := by

@@ -1,5 +1,7 @@
 # Approximating Higher-Order Derivative Tensors Using Secant Updates (`arXiv:2301.11678v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Karl Welzel and Raphael A. Hauser, *Approximating Higher-Order Derivative Tensors Using Secant Updates* (`arXiv:2301.11678v2`, *SIAM Journal on Optimization*, 2024). All definitions and theorems live inside `namespace Papers.arxiv_2301_11678` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

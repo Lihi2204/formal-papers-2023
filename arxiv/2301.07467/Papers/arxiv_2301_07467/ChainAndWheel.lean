@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Jun Gao, Hong Liu, "Many
    Hamiltonian subsets in large graphs with given density", arXiv:2301.07467
-   (arXiv:2301.07467v2), https://arxiv.org/abs/2301.07467,
+   (arXiv:2301.07467v1), https://arxiv.org/abs/2301.07467,
    DOI: https://doi.org/10.1017/s0963548323000317. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,10 +19,10 @@ import Mathlib.Analysis.SpecialFunctions.Log.Monotone
 import Papers.arxiv_2301_07467.ChainClose
 
 /-!
-# Long Chains and Wheels in Sublinear Expanders (`arXiv:2301.07467v2`)
+# Long Chains and Wheels in Sublinear Expanders (`arXiv:2301.07467v1`)
 
 This module formalizes under standard Lean axioms the second and third steps of the wheel
-construction in Komlós–Szemerédi `(ε₁, 15)`-sublinear expanders from `arXiv:2301.07467v2`:
+construction in Komlós–Szemerédi `(ε₁, 15)`-sublinear expanders from `arXiv:2301.07467v1`:
 
 1. **Prefix truncation of $\ell$-chains (`Chain.take`)**: truncating any `Chain G l` to its first
    `m ≤ l` cycle nodes and `m - 1` linking paths while preserving spine nodup and cycle-spine
@@ -49,11 +49,11 @@ construction in Komlós–Szemerédi `(ε₁, 15)`-sublinear expanders from `arX
 
 ## Source correspondence
 
-- Section 3, Step 2 (`main.tex`, `arXiv:2301.07467v2`, lines 556–606, Proposition 3.2
+- Section 3, Step 2 (`main.tex`, `arXiv:2301.07467v1`, lines 556–606, Proposition 3.2
   `\label{find chain}`):
   `exists_long_chain_of_disjoint_cycles`, `exists_exact_chain_of_disjoint_cycles`,
   `exists_long_chain_of_disjoint_hamiltonianSubsets`.
-- Section 3, Step 3 (`main.tex`, `arXiv:2301.07467v2`, lines 609–634, Proposition 3.3
+- Section 3, Step 3 (`main.tex`, `arXiv:2301.07467v1`, lines 609–634, Proposition 3.3
   `\label{prop:wheel}`):
   `exists_wheel_of_chain`, `exists_wheel_of_exact_chain`, `exists_wheel_of_disjoint_cycles`,
   `exists_wheel_of_disjoint_hamiltonianSubsets`.

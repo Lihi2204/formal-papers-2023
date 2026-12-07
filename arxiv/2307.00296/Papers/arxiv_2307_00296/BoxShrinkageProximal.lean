@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yongcun Song, Xiaoming Yuan, Hangrui Yue,
 "Accelerated primal-dual methods with enlarged step sizes and operator learning for nonsmooth
-optimal control problems", arXiv:2307.00296 (v1), https://arxiv.org/abs/2307.00296v1.
+optimal control problems", arXiv:2307.00296 (v2), https://arxiv.org/abs/2307.00296v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -47,13 +47,13 @@ criteria for manufactured solutions under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `PDOL_final_1.tex` (`arXiv:2307.00296v1`, lines
+Anchored to `PDOL_final_1.tex` (`arXiv:2307.00296v2`, lines
 166–221, 648–665, 852–897, 1190–1220, and 1280–1288): `\label{optimal_control}`,
 `\label{state_1d_e}`.
 
 ## Formalization Notes
 
-- In `arXiv:2307.00296v1` (`PDOL_final_1.tex`, line 662), the manufactured
+- In `arXiv:2307.00296v2` (`PDOL_final_1.tex`, line 662), the manufactured
   control writes $u = \min(-0.5, \max(0.5, -q / \alpha))$, collapsing identically to $-0.5$ for
   every $v = -q / \alpha \in \mathbb{R}$ (`min_neg_half_max_half_eq`) instead of clamping onto
   $[-0.5, 0.5]$ (`scalarBoxClamp_eq_max_min_swap`, lines 210, 883, 1208, and 1283).

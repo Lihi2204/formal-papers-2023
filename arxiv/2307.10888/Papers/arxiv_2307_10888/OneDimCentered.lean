@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anna Melnykova, Patricia Reynaud-Bouret,
    Adeline Samson, "Non-asymptotic statistical test of the diffusion coefficient of stochastic
-   differential equations", arXiv:2307.10888 (v1), https://arxiv.org/abs/2307.10888. Original
+   differential equations", arXiv:2307.10888 (v2), https://arxiv.org/abs/2307.10888. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Quantile
 import TauCeti.Probability.Quantile.Map
 
 /-!
-# 1D Centered and Approximated Quadratic Tests (`arXiv:2307.10888v1`, Sections 2.2 & 2.4)
+# 1D Centered and Approximated Quadratic Tests (`arXiv:2307.10888v2`, Sections 2.2 & 2.4)
 
 Formalization under standard Lean axioms of:
 * Section 2.2 (`prop:centeredstat_driftknown`): exact law of centered increments `dot_ξ_i` and
@@ -46,7 +46,7 @@ Formalization under standard Lean axioms of:
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2307.10888v1`):
+* `main_arxiv.tex` (`arXiv:2307.10888v2`):
   `prop:centeredstat_driftknown` (L329–L360) and `prop:process_dependent_drift` (L481–L545).
 
 ## Formalization notes

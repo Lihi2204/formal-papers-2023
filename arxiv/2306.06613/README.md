@@ -1,20 +1,22 @@
 # Parameter-Free Adaptive Gradient Methods for Strongly-Convex Functions
 
-Formalization in Lean 4 of **arXiv:2306.06613v1** (*"Parameter-free version of Adaptive Gradient Methods for Strongly-Convex Functions"*). All declarations live in `namespace Papers.arxiv_2306_06613`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of **arXiv:2306.06613v2** (*"Parameter-free version of Adaptive Gradient Methods for Strongly-Convex Functions"*). All declarations live in `namespace Papers.arxiv_2306_06613`.
 
 ## Source & Attribution
 
 - **Title**: Parameter-free version of Adaptive Gradient Methods for Strongly-Convex Functions
 - **Authors**: Deepak Gouda, Hassan Naveed, Salil Kamath
 - **Copyright**: Copyright © 2023 Deepak Gouda, Hassan Naveed, Salil Kamath (retained by the original authors under CC BY 4.0)
-- **Source**: [arXiv:2306.06613v1](https://arxiv.org/abs/2306.06613) (`https://arxiv.org/abs/2306.06613`, version `v1`)
+- **Source**: [arXiv:2306.06613v2](https://arxiv.org/abs/2306.06613) (`https://arxiv.org/abs/2306.06613`, version `v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (**CC BY 4.0**) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this formalization are provided **as-is, without warranties of any kind**, to the fullest extent permitted by applicable law, as set forth in Section 5 of the [CC BY 4.0 Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: This directory (together with [the top-level module](Papers/arxiv_2306_06613/)) is an AI-generated Lean 4 formalization adapted from `arXiv:2306.06613v1`, translating the mathematical definitions, lemmas, and regret proofs into machine-checked Lean 4 and documenting four statement discrepancies in [Formalization Notes](#formalization-notes). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This directory (together with [the top-level module](Papers/arxiv_2306_06613/)) is an AI-generated Lean 4 formalization adapted from `arXiv:2306.06613v2`, translating the mathematical definitions, lemmas, and regret proofs into machine-checked Lean 4 and documenting four statement discrepancies in [Formalization Notes](#formalization-notes). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization establishes, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), the complete regret analysis of the two-level online convex optimization algorithm introduced in `arXiv:2306.06613v1` (with the four repairable statement discrepancies documented and proved in [Formalization Notes](#formalization-notes)):
+This formalization establishes, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), the complete regret analysis of the two-level online convex optimization algorithm introduced in `arXiv:2306.06613v2` (with the four repairable statement discrepancies documented and proved in [Formalization Notes](#formalization-notes)):
 
 1. **Problem Setting (Section 3)**: Online convex optimization over a nonempty closed convex domain $C \subseteq \mathbb{R}^d$ of Euclidean diameter at most $D$ with $0 \in C$, against $\lambda$-strongly convex loss functions $f_1, \dots, f_T : C \to \mathbb{R}$ whose gradients within $C$ have Euclidean norm at most $G$.
 2. **Coupled Meta–Expert Algorithm (Section 4)**:
@@ -45,11 +47,11 @@ This formalization establishes, under standard Lean axioms (`propext`, `Classica
 
 ## Formalization Notes
 
-All notes below apply to the compiled LaTeX source of **arXiv:2306.06613v1** (*"Parameter-free version of Adaptive Gradient Methods for Strongly-Convex Functions"*, Deepak Gouda, Hassan Naveed, Salil Kamath). All Lean declarations referenced below lie in `namespace Papers.arxiv_2306_06613`.
+All notes below apply to the compiled LaTeX source of **arXiv:2306.06613v2** (*"Parameter-free version of Adaptive Gradient Methods for Strongly-Convex Functions"*, Deepak Gouda, Hassan Naveed, Salil Kamath). All Lean declarations referenced below lie in `namespace Papers.arxiv_2306_06613`.
 
 ### 1. Strong Convexity Modulus of the Surrogate Loss and Omitted `1/2` Factor in Lemma 5
 
-- **Compiled source location**: `main.tex`, Section 4, line 157; `expert_regret.tex`, Section 5.3 (Lemma 5), lines 31 and 35 (`arXiv:2306.06613v1`).
+- **Compiled source location**: `main.tex`, Section 4, line 157; `expert_regret.tex`, Section 5.3 (Lemma 5), lines 31 and 35 (`arXiv:2306.06613v2`).
 - **Discrepancy**:
   1. For the surrogate loss $s_t^\eta(x) = -\eta \langle x_t - x, g_t \rangle + \eta^2 G^2 \lVert x_t - x \rVert^2$, the second-order Taylor remainder is
      $$s_t^\eta(x_1) - s_t^\eta(x_2) - \langle \nabla s_t^\eta(x_2), x_1 - x_2 \rangle = \eta^2 G^2 \lVert x_1 - x_2 \rVert^2 = \frac{2\eta^2 G^2}{2} \lVert x_1 - x_2 \rVert^2.$$
@@ -63,7 +65,7 @@ All notes below apply to the compiled LaTeX source of **arXiv:2306.06613v1** (*"
 
 ### 2. Expert Step Size $\alpha = \frac{1}{4\eta^2}$ vs. Parameter-Free $\alpha \ge \frac{49}{50}$ in Lemma 2 and Section 5.4
 
-- **Compiled source location**: `main.tex`, Algorithm 2 (line 170) and Lemma 2 (lines 191–222); `expert_regret.tex`, line 24; `total_regret.tex`, lines 8–68 (`arXiv:2306.06613v1`).
+- **Compiled source location**: `main.tex`, Algorithm 2 (line 170) and Lemma 2 (lines 191–222); `expert_regret.tex`, line 24; `total_regret.tex`, lines 8–68 (`arXiv:2306.06613v2`).
 - **Discrepancy**:
   1. With $\mu = 2\eta^2 G^2$ and literal $\alpha = \frac{1}{4\eta^2}$, the diagonal entries of $2\alpha\,\mathrm{diag}(\mu)$ equal $4\alpha \eta^2 G^2 = G^2$, whereas the squared coordinate gradients of $\nabla s_t^\eta(x_t^\eta) = \eta g_t + 2\eta^2 G^2 (x_t^\eta - x_t)$ satisfy
      $$(\nabla s_t^\eta(x_t^\eta))_j^2 \le \lVert \nabla s_t^\eta(x_t^\eta) \rVert^2 \le \eta^2 G^2 (1 + 2\eta G D)^2.$$
@@ -75,7 +77,7 @@ All notes below apply to the compiled LaTeX source of **arXiv:2306.06613v1** (*"
 
 ### 3. Missing $\frac{1}{\eta}$ Factor and Algebraic Coefficient in Total Regret (Section 5.4)
 
-- **Compiled source location**: `total_regret.tex`, Section 5.4, lines 8 and 64–67 (`arXiv:2306.06613v1`).
+- **Compiled source location**: `total_regret.tex`, Section 5.4, lines 8 and 64–67 (`arXiv:2306.06613v2`).
 - **Discrepancy**:
   1. At `total_regret.tex` line 8, dividing $\sum_{t=1}^T (s_t^\eta(x_t^\eta) - s_t^\eta(x^*))$ by $\eta$ yields $\frac{E_T}{\eta}$, so the factor $\frac{1}{\eta}$ applies to the entire expression $\frac{D^2 d \delta}{2\alpha} + \frac{\alpha}{2} \sum_{i=1}^d \log\bigl(\frac{\lVert \nabla s_{1:T,i} \rVert^2 + \delta}{\delta}\bigr)$ rather than only to its first term.
   2. At `total_regret.tex` lines 64–66, substituting $\gamma = \frac{\mu}{3 G^2}$ into
@@ -88,7 +90,7 @@ All notes below apply to the compiled LaTeX source of **arXiv:2306.06613v1** (*"
 
 ### 4. Prior Weight Normalization, Grid Indexing, and $\Phi(0)$ in Appendix A
 
-- **Compiled source location**: `main.tex`, Section 4 (lines 174–177) and Appendix A (lines 284, 287, and 292) (`arXiv:2306.06613v1`).
+- **Compiled source location**: `main.tex`, Section 4 (lines 174–177) and Appendix A (lines 284, 287, and 292) (`arXiv:2306.06613v2`).
 - **Discrepancy**: For $\pi_1^{\eta_i} = \frac{c}{3(i+1)(i+2)}$ ($i \in \{0, \dots, k\}$) with $c = 1 + \frac{1}{1+k}$ and $k = \lceil \frac{1}{2}\log_2 T \rceil$ (so there are $k + 1$ experts as specified at `main.tex` line 292, rather than $\lceil \frac{1}{2}\log_2 T \rceil$ as written in prose at `main.tex` line 174), telescoping $\sum_{i=0}^k \frac{1}{(i+1)(i+2)} = 1 - \frac{1}{k+2} = \frac{1}{c}$ gives
   $$\Phi(0) = \sum_{i=0}^k \pi_1^{\eta_i} = \frac{1}{3},$$
   rather than $\Phi(0) = 1$ as written at `main.tex` line 287 (and `main.tex` line 284 writes $x_T^\eta$ in place of $x_{T+1}^\eta$ in the numerator of $x_{T+1}$).

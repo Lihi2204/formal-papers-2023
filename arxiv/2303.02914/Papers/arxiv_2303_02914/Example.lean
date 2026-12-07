@@ -32,21 +32,21 @@ under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2303.02914».exampleSystemF₁`, `Papers.«arxiv-2303.02914».exampleSystemF₂`
+* `Papers.arxiv_2303_02914.exampleSystemF₁`, `Papers.arxiv_2303_02914.exampleSystemF₂`
   (with unfolding lemmas `exampleSystemF₁_def`, `exampleSystemF₂_def`): right-hand side
   nonlinearities of the second-order coupled system.
-* `Papers.«arxiv-2303.02914».exampleSystem_isCaratheodoryOn`,
-  `Papers.«arxiv-2303.02914».exampleSystem_satisfiesSignBounds`,
-  `Papers.«arxiv-2303.02914».exampleSystem_satisfiesSignLowerBound`: verification of Carathéodory
+* `Papers.arxiv_2303_02914.exampleSystem_isCaratheodoryOn`,
+  `Papers.arxiv_2303_02914.exampleSystem_satisfiesSignBounds`,
+  `Papers.arxiv_2303_02914.exampleSystem_satisfiesSignLowerBound`: verification of Carathéodory
   conditions and sign-power growth bounds on `[0, ∞) × ℝ`.
-* `Papers.«arxiv-2303.02914».example3_3_case1_diverges`,
-  `Papers.«arxiv-2303.02914».example3_3_case1_conditions`: Case 1 (`a₁(t) = t²`, `a₂(t) = t⁴`),
+* `Papers.arxiv_2303_02914.example3_3_case1_diverges`,
+  `Papers.arxiv_2303_02914.example3_3_case1_conditions`: Case 1 (`a₁(t) = t²`, `a₂(t) = t⁴`),
   where both moment integrals diverge.
-* `Papers.«arxiv-2303.02914».example3_3_case2_diverges₁`,
-  `Papers.«arxiv-2303.02914».example3_3_case2_converges₂`,
-  `Papers.«arxiv-2303.02914».example3_3_case2_tailPolyIntegral`,
-  `Papers.«arxiv-2303.02914».example3_3_case2_divergesNested`,
-  `Papers.«arxiv-2303.02914».example3_3_case2_conditions`: Case 2 (`a₁(t) = t² e^{2t}`,
+* `Papers.arxiv_2303_02914.example3_3_case2_diverges₁`,
+  `Papers.arxiv_2303_02914.example3_3_case2_converges₂`,
+  `Papers.arxiv_2303_02914.example3_3_case2_tailPolyIntegral`,
+  `Papers.arxiv_2303_02914.example3_3_case2_divergesNested`,
+  `Papers.arxiv_2303_02914.example3_3_case2_conditions`: Case 2 (`a₁(t) = t² e^{2t}`,
   `a₂(t) = e^{-t}`), where the first moment integral diverges, the second moment integral
   converges (`J₁[e^{-s}](t) = e^{-t}`), and the nested moment integral diverges.
 
@@ -54,7 +54,7 @@ under standard Lean axioms.
 
 * B. V. K. Bharadwaj and P. K. Baruah, *Oscillation Criteria for Higher Order Coupled Systems*,
   `arXiv:2303.02914v1` (`main.tex`, lines 595–615):
-  - System (3.22) (`\label{example1 for simp osc system}`): `exampleSystemF₁`, `exampleSystemF₂`,
+  - System (3.22) (`main.tex:597-600`): `exampleSystemF₁`, `exampleSystemF₂`,
     `exampleSystem_isCaratheodoryOn`, `exampleSystem_satisfiesSignBounds`.
   - Example 3.3, Case 1 (`a₁(t) = t²`, `a₂(t) = t⁴`): `example3_3_case1_diverges`,
     `example3_3_case1_conditions`.

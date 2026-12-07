@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # General Landscape Reduction to Type I Theories
 
 Formalization of Section 4.1 (`subsec:isostate`) of Beem--Martone--Sacchi--Singh--Stedman
-(`arXiv:2311.12123v1`): the general reduction $D_p^b(\mathfrak{sl}_N, [Y]) \cong
+(`arXiv:2311.12123v2`): the general reduction $D_p^b(\mathfrak{sl}_N, [Y]) \cong
 D_p(\mathfrak{sl}_{(N-b)p+b}, [(p-1)^{N-b}, Y]) \otimes H_{\mathrm{free}}$
 (`eq:GentypeIiso`, `eq:GentypeIisofree`), irregular gcd invariance, manifest flavour rank
 conservation and $\mathfrak{su}(N-b) \oplus \mathfrak{su}(l_{p-1}) \hookrightarrow
@@ -30,7 +30,7 @@ $(N-b)(i-p+1)$ fundamental hypermultiplets, general Coulomb branch spectrum bije
 Type II (`b = N - 1`, `eq:typeItypeIIeq`) UV/IR $(c, a)$ central charge identities, and the
 empty-puncture Type II chain `L2399--L2403`.
 
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 
 - `subsec:isostate` (`eq:GentypeIiso`, `eq:GentypeIisofree`, `eq:typeItypeIIeq`, L2352--2407):
   `gcd_landscapeReduction`, `regPunctureFlavourRank_higgsPartitionR1`,

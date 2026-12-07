@@ -46,7 +46,7 @@ seven-vertex pentagonal bipyramid counterexample for off-geodesic vertices.
 
 ## Source correspondence
 
-Source file: `main.tex` (Proposition 2 and proof, `L195-204`).
+Source file: `main.tex` (Proposition 4 and proof, `L195-204`).
 -/
 
 public section

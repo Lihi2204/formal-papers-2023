@@ -16,10 +16,10 @@ public import Papers.arxiv_2301_12584.RowSampler
 /-!
 # Dynamic Single-Entry Partial-Gram Updates for Segment-Tree Row Samplers
 
-This module formalizes Algorithm 5 (`UpdateSampler`, Appendix A.7
-`\label{appendix:efficient_single_element_updates}`) of Bharadwaj,
-Malik, Murray, Grigori, Buluc, and Demmel (`arXiv:2301.12584`) under standard Lean axioms, shared
-across both dense (`KRPSampler`) and sparse (`SparseSampler`, `SparseKRPSampler`) samplers:
+This module formalizes Algorithm 5 (`UpdateSampler`, Appendix A.7, `neurips_2023.tex:1521–1562`)
+of Bharadwaj, Malik, Murray, Grigori, Buluc, and Demmel (`arXiv:2301.12584`) under standard Lean
+axioms, shared across both dense (`KRPSampler`) and sparse (`SparseSampler`, `SparseKRPSampler`)
+samplers:
 
 1. **Single-entry matrix perturbation and rank-2 delta (`matrixUpdateEntry`, `rankTwoEntryDelta`,
    `segmentGram_updateEntry`, `transpose_matrixUpdateEntry_mul_self`)**: changing `U[r, c]` to
@@ -40,8 +40,7 @@ across both dense (`KRPSampler`) and sparse (`SparseSampler`, `SparseKRPSampler`
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Appendix A.7 (`\label{appendix:efficient_single_element_updates}`,
-  Algorithm 5 `\label{alg:singlerow_update}`, lines 1521–1562).
+- `neurips_2023.tex`, Appendix A.7 (Algorithm 5 `UpdateSampler`, lines 1521–1562).
 
 ## Formalization Notes
 

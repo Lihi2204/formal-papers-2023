@@ -1,5 +1,7 @@
 # Reset Thresholds of Transformation Monoids (`arXiv:2309.08321`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Igor Rystsov and Marek Szykuła,
 *Reset thresholds of transformation monoids* (`arXiv:2309.08321`), proved
 completely and unconditionally under standard Lean axioms.

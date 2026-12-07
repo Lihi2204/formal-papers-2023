@@ -33,6 +33,8 @@ classification:
     - "math.OC"
 
 related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
@@ -46,14 +48,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Case-1 notes in README.md (## Formalization Notes): Theorem 8 reverse direction requires affine shifts or purely nonlinear Boolean functions; Proposition 9 \\Theta(NR^2) lower bound requires R >= 3 (R=1,2 are constant); Section 3.2 display ID uses d >= 1 matching (model_bernasconi)/(ip_indicators) rather than d >= 0; Corollary 11 O((N-R)R^2) bound requires R < N (repaired uniformly as O((N-R+1)R^2))."
+  divergences: "Documented in README.md (## Formalization Notes): Theorem 8 reverse direction requires affine shifts or purely nonlinear Boolean functions; Proposition 9 \\Theta(NR^2) lower bound requires R >= 3 (R=1,2 are constant); Section 3 display ID uses d >= 1 matching (model_bernasconi)/(ip_indicators) rather than d >= 0; Corollary 11 O((N-R)R^2) bound requires R < N (repaired uniformly as O((N-R+1)R^2))."
 
 review:
   status: "agent-reviewed"

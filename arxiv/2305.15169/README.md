@@ -1,5 +1,7 @@
 # The Cooperative Maximal Covering Location Problem with Ordered Partial Attractions (`arXiv:2305.15169`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical formulations, equivalence theorems, valid inequalities, preprocessing reductions, Benders decomposition, and worked examples from:
 
 - **Title:** *The Cooperative Maximal Covering Location Problem with ordered partial attractions*
@@ -11,7 +13,7 @@ Formalization in Lean 4 of the mathematical formulations, equivalence theorems, 
 - **Title**: *The Cooperative Maximal Covering Location Problem with ordered partial attractions*
 - **Author(s)**: Concepción Domínguez, Ricardo Gázquez, Juan Miguel Morales, Salvador Pineda
 - **Copyright**: Copyright © 2023 Concepción Domínguez, Ricardo Gázquez, Juan Miguel Morales, Salvador Pineda (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.15169 (`arXiv:2305.15169`); DOI: https://doi.org/10.1016/j.cor.2024.106782; Dom\'inguez, C., G\'azquez, R., Morales, J. M., & Pineda, S. (2024). The Cooperative Maximal Covering Location Problem with ordered partial attractions. Computers & Operations Research, 170, 106782
+- **Source**: https://arxiv.org/abs/2305.15169 (`arXiv:2305.15169v3`); DOI: https://doi.org/10.1016/j.cor.2024.106782; Dom\'inguez, C., G\'azquez, R., Morales, J. M., & Pineda, S. (2024). The Cooperative Maximal Covering Location Problem with ordered partial attractions. Computers & Operations Research, 170, 106782
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -15,28 +15,27 @@ public import Papers.arxiv_2307_09922.NetworkModel
 /-!
 # Nonlinear Balanced `dq`-Frame VSC Model, Partitions, and Poset-Causality
 
-Formalizes Sections 5 (*Nonlinear $\mathrm{dq}$-frame model*, including Figure 1 `\label{fig:c}`)
+Formalizes Sections 5 (*Nonlinear $\mathrm{dq}$-frame model*, including Figure 1)
 and 6 (*Information structures*, nonlinear $\mathrm{dq}$-frame poset-causality) of Josh A.
 Taylor, *Information Structures in AC/DC Grids* (`arXiv:2307.09922`):
 
-1. **Standard balanced `dq`-frame VSC equations (`\ref{dynnonlinAC}`–`\ref{dynnonlinDC}`)**:
+1. **Standard balanced `dq`-frame VSC equations (eqs. (5)–(6b))**:
    AC-side converter current dynamics $(i_{ij}^{\mathrm{d}}, i_{ij}^{\mathrm{q}})$, DC-side
    capacitor voltage dynamics $v_j^{\mathrm{D}}$, DC injection $\zeta_{ij}$, active and reactive
    powers $(P_{ij}^{\mathrm{D}}, P_{ij}^{\mathrm{A}}, Q_{ij}^{\mathrm{A}})$, power balance, and
    non-partitioning of the unmodified model.
 2. **Input-substitution partitions**:
    - Standard $\beta$-substitution: explicit counterexample
-     (`paperBetaSub_counterexample`) showing that eq. (`\ref{subbeta}`) as written in `ACDCPSCC.tex`
-     does not reproduce (`\ref{dynnonlinACbeta}`) or eliminate $v_j^{\mathrm{D}}$, together with the
+     (`paperBetaSub_counterexample`) showing that eq. (7) as written in `ACDCPSCC.tex`
+     does not reproduce eq. (8) or eliminate $v_j^{\mathrm{D}}$, together with the
      exact algebraic inverse (`repairedBetaSub` / `repairedBetaModulation`) proving
-     (`\ref{dynnonlinACbeta}`) and one-way partitioning $ij \in \mathcal{C}$.
-   - Second $\rho$-substitution (`\label{sec:rhosub}`, eqs. `\ref{subrho}`, `\ref{dynnonlinACrho}`,
-     `\ref{zetarho}`): proves DC decoupling and one-way partitioning $ji \in \mathcal{C}$.
+     eq. (8) and one-way partitioning $ij \in \mathcal{C}$.
+   - Second $\rho$-substitution (Section 5.1.2, eqs. (9), (10), (11)): proves DC decoupling and
+     one-way partitioning $ji \in \mathcal{C}$.
 3. **Constant-voltage, combined, and timescale-separated partitions**: one-way partitions under
-regulated DC or AC
-   voltage, full partitions for all three combinations in Section 5.3, full partition under fast
-   inner current control, and one-way partitions induced by local reactive-power, active-power, or
-   DC-voltage feedback loops.
+   regulated DC or AC voltage, full partitions for all three combinations in Section 5.3, full
+   partition under fast inner current control, and one-way partitions induced by local
+   reactive-power, active-power, or DC-voltage feedback loops.
 4. **State-coupling graph and `dq`-frame network poset-causality (Section 6)**:
    formalizes Figure 1's 6-node coupling graph and proves that a network of AC/DC subgrids coupled
    by partitioned `dq`-frame converters oriented along a DAG $(\mathcal{P}, \mathcal{G})$ is
@@ -61,17 +60,14 @@ regulated DC or AC
 
 ## Source correspondence
 
-- `ACDCPSCC.tex` Section 5 (`\label{sec:dq}`, eqs. `\ref{dynnonlinAC}`, `\ref{dynnonlinDC}`,
-  `\ref{zeta}`): `DQVSCParams`, `DQVSCState`, `DQBusVars`, `DQControl`, `dqIdDeriv`, `dqIqDeriv`,
-  `dqVDDeriv`, `dqDCCurrent`, `dqDCPower`, `dqACRealPower`, `dqACReactivePower`,
-  `dqPowerBalance_diff`, `dqBase_not_partitioned`.
-- `ACDCPSCC.tex` Section 5.1.1 (`\label{sec:betasub}`, eqs. `\ref{subbeta}`,
-  `\ref{dynnonlinACbeta}`):
-  `paperBetaSub`, `paperBetaSub_counterexample`, `repairedBetaSub`, `repairedBetaModulation`,
-  `repairedBetaSub_eq_dynnonlinACbeta`, `repairedBetaSub_oneWay_acToDc`.
-- `ACDCPSCC.tex` Section 5.1.2 (`\label{sec:rhosub}`, eqs. `\ref{subrho}`, `\ref{dynnonlinACrho}`,
-  `\ref{zetarho}`): `rhoSub`, `rhoModulation`, `rhoSub_eq_dynnonlinACrho`,
-  `rhoSub_oneWay_dcToAc`.
+- `ACDCPSCC.tex` Section 5 (eqs. (5), (6a), (6b)): `DQVSCParams`, `DQVSCState`, `DQBusVars`,
+  `DQControl`, `dqIdDeriv`, `dqIqDeriv`, `dqVDDeriv`, `dqDCCurrent`, `dqDCPower`,
+  `dqACRealPower`, `dqACReactivePower`, `dqPowerBalance_diff`, `dqBase_not_partitioned`.
+- `ACDCPSCC.tex` Section 5.1.1 (eqs. (7), (8)): `paperBetaSub`, `paperBetaSub_counterexample`,
+  `repairedBetaSub`, `repairedBetaModulation`, `repairedBetaSub_eq_dynnonlinACbeta`,
+  `repairedBetaSub_oneWay_acToDc`.
+- `ACDCPSCC.tex` Section 5.1.2 (eqs. (9), (10), (11)): `rhoSub`, `rhoModulation`,
+  `rhoSub_eq_dynnonlinACrho`, `rhoSub_oneWay_dcToAc`.
 - `ACDCPSCC.tex` Section 5.2:
   `tightDC_oneWay_acToDc`, `tightAC_oneWay_dcToAc`.
 - `ACDCPSCC.tex` Section 5.3: `combined_fullPartitions`.
@@ -83,18 +79,18 @@ regulated DC or AC
 
 ## Formalization Notes
 
-- `ACDCPSCC.tex` Section 5.1.1, eq. (`\ref{subbeta}`) vs. eq. (`\ref{dynnonlinACbeta}`): eq.
-  (`\ref{subbeta}`) defines $\beta_{ij}^{\mathrm{d}} = 2(m_{ij}^{\mathrm{d}} - \omega L_{ij}
-  i_{ij}^{\mathrm{q}})/v_j^{\mathrm{D}}$, inverting the factor $v_j^{\mathrm{D}}/2$. Substituting
-  into (`\ref{dynnonlinAC}`) does not yield (`\ref{dynnonlinACbeta}`) and leaves $v_j^{\mathrm{D}}$
-  present (`paperBetaSub_counterexample`). The exact inverse relation
+- `ACDCPSCC.tex` Section 5.1.1, eq. (7) vs. eq. (8): eq. (7) defines
+  $\beta_{ij}^{\mathrm{d}} = 2(m_{ij}^{\mathrm{d}} - \omega L_{ij} i_{ij}^{\mathrm{q}})
+  / v_j^{\mathrm{D}}$,
+  inverting the factor $v_j^{\mathrm{D}}/2$. Substituting into (5) does not yield (8) and leaves
+  $v_j^{\mathrm{D}}$ present (`paperBetaSub_counterexample`). The exact inverse relation
   $\beta_{ij}^{\mathrm{d}} = \frac{1}{2} v_j^{\mathrm{D}} m_{ij}^{\mathrm{d}} - \omega L_{ij}
   i_{ij}^{\mathrm{q}}$ (equivalently $m_{ij}^{\mathrm{d}} = 2(\beta_{ij}^{\mathrm{d}} + \omega
-  L_{ij} i_{ij}^{\mathrm{q}})/v_j^{\mathrm{D}}$) recovers (`\ref{dynnonlinACbeta}`) identically
+  L_{ij} i_{ij}^{\mathrm{q}})/v_j^{\mathrm{D}}$) recovers (8) identically
   (`repairedBetaSub_eq_dynnonlinACbeta`).
 -/
 
-@[expose] public section
+public section
 
 open Function Matrix Relation SimpleGraph
 
@@ -146,41 +142,41 @@ structure DQControl where
   mq : ℝ
 
 /-- DC-side converter current $\zeta_{ij} = \frac{3}{4}(i_{ij}^{\mathrm{d}} m_{ij}^{\mathrm{d}} +
-i_{ij}^{\mathrm{q}} m_{ij}^{\mathrm{q}})$ (`\ref{zeta}`). -/
-noncomputable def dqDCCurrent (u : DQControl) (x : DQVSCState) : ℝ :=
+i_{ij}^{\mathrm{q}} m_{ij}^{\mathrm{q}})$ (eq. (6b)). -/
+@[expose] noncomputable def dqDCCurrent (u : DQControl) (x : DQVSCState) : ℝ :=
   (3 / 4 : ℝ) * (x.id * u.md + x.iq * u.mq)
 
-/-- Time derivative $\dot{i}_{ij}^{\mathrm{d}}$ from (`\ref{dynnonlinAC}`). -/
-noncomputable def dqIdDeriv (p : DQVSCParams) (b : DQBusVars) (u : DQControl)
+/-- Time derivative $\dot{i}_{ij}^{\mathrm{d}}$ from eq. (5). -/
+@[expose] noncomputable def dqIdDeriv (p : DQVSCParams) (b : DQBusVars) (u : DQControl)
     (x : DQVSCState) : ℝ :=
   (b.vd + p.ω * p.L * x.iq - p.R * x.id - (1 / 2 : ℝ) * x.vD * u.md) / p.L
 
-/-- Time derivative $\dot{i}_{ij}^{\mathrm{q}}$ from (`\ref{dynnonlinAC}`). -/
-noncomputable def dqIqDeriv (p : DQVSCParams) (b : DQBusVars) (u : DQControl)
+/-- Time derivative $\dot{i}_{ij}^{\mathrm{q}}$ from eq. (5). -/
+@[expose] noncomputable def dqIqDeriv (p : DQVSCParams) (b : DQBusVars) (u : DQControl)
     (x : DQVSCState) : ℝ :=
   (b.vq + p.ω * p.L * x.id - p.R * x.iq - (1 / 2 : ℝ) * x.vD * u.mq) / p.L
 
 /-- Time derivative $\dot{v}_j^{\mathrm{D}} = (\zeta_{ij} - i_{ij}) / C_{ij}$ from
-(`\ref{dynnonlinDC}`). -/
-noncomputable def dqVDDeriv (p : DQVSCParams) (b : DQBusVars) (u : DQControl)
+eq. (6a). -/
+@[expose] noncomputable def dqVDDeriv (p : DQVSCParams) (b : DQBusVars) (u : DQControl)
     (x : DQVSCState) : ℝ :=
   (dqDCCurrent u x - b.idc) / p.C
 
 /-- DC-side instantaneous power $P_{ij}^{\mathrm{D}} = v_j^{\mathrm{D}} \zeta_{ij}$. -/
-noncomputable def dqDCPower (u : DQControl) (x : DQVSCState) : ℝ :=
+@[expose] noncomputable def dqDCPower (u : DQControl) (x : DQVSCState) : ℝ :=
   x.vD * dqDCCurrent u x
 
 /-- AC-side real power $P_{ij}^{\mathrm{A}} = \frac{3}{4}(v_i^{\mathrm{d}} i_{ij}^{\mathrm{d}} +
 v_i^{\mathrm{q}} i_{ij}^{\mathrm{q}})$. -/
-noncomputable def dqACRealPower (b : DQBusVars) (x : DQVSCState) : ℝ :=
+@[expose] noncomputable def dqACRealPower (b : DQBusVars) (x : DQVSCState) : ℝ :=
   (3 / 4 : ℝ) * (b.vd * x.id + b.vq * x.iq)
 
 /-- AC-side reactive power $Q_{ij}^{\mathrm{A}} = \frac{3}{4}(-v_i^{\mathrm{d}} i_{ij}^{\mathrm{q}}
 + v_i^{\mathrm{q}} i_{ij}^{\mathrm{d}})$. -/
-noncomputable def dqACReactivePower (b : DQBusVars) (x : DQVSCState) : ℝ :=
+@[expose] noncomputable def dqACReactivePower (b : DQBusVars) (x : DQVSCState) : ℝ :=
   (3 / 4 : ℝ) * (-b.vd * x.iq + b.vq * x.id)
 
-@[simp] theorem dqACReactivePower_apply (b : DQBusVars) (x : DQVSCState) :
+theorem dqACReactivePower_apply (b : DQBusVars) (x : DQVSCState) :
     dqACReactivePower b x = (3 / 4 : ℝ) * (-b.vd * x.iq + b.vq * x.id) := rfl
 
 /-- Power difference identity relating $P_{ij}^{\mathrm{D}}$ and $P_{ij}^{\mathrm{A}}$: when
@@ -190,6 +186,9 @@ theorem dqPowerBalance_diff (b : DQBusVars) (u : DQControl) (x : DQVSCState) :
     dqDCPower u x - dqACRealPower b x =
       (3 / 4 : ℝ) * (x.id * (x.vD * u.md - b.vd) +
         x.iq * (x.vD * u.mq - b.vq)) := by
+  rcases b with ⟨vd, vq, _⟩
+  rcases u with ⟨md, mq⟩
+  rcases x with ⟨id, iq, vD⟩
   simp only [dqDCPower, dqDCCurrent, dqACRealPower]
   ring
 
@@ -216,27 +215,28 @@ end BaseDQModel
 
 section InputSubstitutions
 
-/-- Eq. (`\ref{subbeta}`) as written in `ACDCPSCC.tex`:
+/-- Eq. (7) as written in `ACDCPSCC.tex`:
 $\beta^{\mathrm{d}} = 2(m^{\mathrm{d}} - \omega L i^{\mathrm{q}})/v^{\mathrm{D}}$,
 $\beta^{\mathrm{q}} = 2(m^{\mathrm{q}} - \omega L i^{\mathrm{d}})/v^{\mathrm{D}}$. -/
-noncomputable def paperBetaSub (p : DQVSCParams) (u : DQControl) (x : DQVSCState) : DQControl where
+@[expose] noncomputable def paperBetaSub (p : DQVSCParams) (u : DQControl) (x : DQVSCState) :
+    DQControl where
   md := 2 * (u.md - p.ω * p.L * x.iq) / x.vD
   mq := 2 * (u.mq - p.ω * p.L * x.id) / x.vD
 
-/-- Decoupled AC current derivatives (`\ref{dynnonlinACbeta}`):
+/-- Decoupled AC current derivatives (eq. (8)):
 $L \dot{i}^{\mathrm{d}} = v^{\mathrm{d}} - R i^{\mathrm{d}} - \beta^{\mathrm{d}}$,
 $L \dot{i}^{\mathrm{q}} = v^{\mathrm{q}} - R i^{\mathrm{q}} - \beta^{\mathrm{q}}$. -/
-noncomputable def dqIdDerivBeta (p : DQVSCParams) (b : DQBusVars) (β : DQControl)
+@[expose] noncomputable def dqIdDerivBeta (p : DQVSCParams) (b : DQBusVars) (β : DQControl)
     (x : DQVSCState) : ℝ :=
   (b.vd - p.R * x.id - β.md) / p.L
 
-/-- Decoupled $\mathrm{q}$-axis current derivative (`\ref{dynnonlinACbeta}`). -/
-noncomputable def dqIqDerivBeta (p : DQVSCParams) (b : DQBusVars) (β : DQControl)
+/-- Decoupled $\mathrm{q}$-axis current derivative (eq. (8)). -/
+@[expose] noncomputable def dqIqDerivBeta (p : DQVSCParams) (b : DQBusVars) (β : DQControl)
     (x : DQVSCState) : ℝ :=
   (b.vq - p.R * x.iq - β.mq) / p.L
 
-/-- Explicit counterexample showing that eq. (`\ref{subbeta}`) as written in `ACDCPSCC.tex` does
-not produce (`\ref{dynnonlinACbeta}`) when substituted into (`\ref{dynnonlinAC}`). -/
+/-- Explicit counterexample showing that eq. (7) as written in `ACDCPSCC.tex` does
+not produce eq. (8) when substituted into eq. (5). -/
 theorem paperBetaSub_counterexample :
     let p : DQVSCParams := ⟨1, 1, 1, 1⟩
     let b : DQBusVars := ⟨0, 0, 0⟩
@@ -249,21 +249,21 @@ theorem paperBetaSub_counterexample :
 
 /-- Repaired $\beta$-substitution $\beta^{\mathrm{d}} = \frac{1}{2} v^{\mathrm{D}} m^{\mathrm{d}}
 - \omega L i^{\mathrm{q}}$, $\beta^{\mathrm{q}} = \frac{1}{2} v^{\mathrm{D}} m^{\mathrm{q}} -
-\omega L i^{\mathrm{d}}$ (the exact algebraic inverse of (`\ref{dynnonlinACbeta}`)). -/
-noncomputable def repairedBetaSub (p : DQVSCParams) (u : DQControl) (x : DQVSCState) :
+\omega L i^{\mathrm{d}}$ (the exact algebraic inverse of eq. (8)). -/
+@[expose] noncomputable def repairedBetaSub (p : DQVSCParams) (u : DQControl) (x : DQVSCState) :
     DQControl where
   md := (1 / 2 : ℝ) * x.vD * u.md - p.ω * p.L * x.iq
   mq := (1 / 2 : ℝ) * x.vD * u.mq - p.ω * p.L * x.id
 
 /-- Switching signal $m = 2(\beta + \omega L J i) / v^{\mathrm{D}}$ realizing the repaired
 $\beta$-substitution for $v^{\mathrm{D}} \neq 0$. -/
-noncomputable def repairedBetaModulation (p : DQVSCParams) (β : DQControl) (x : DQVSCState) :
-    DQControl where
+@[expose] noncomputable def repairedBetaModulation (p : DQVSCParams) (β : DQControl)
+    (x : DQVSCState) : DQControl where
   md := 2 * (β.md + p.ω * p.L * x.iq) / x.vD
   mq := 2 * (β.mq + p.ω * p.L * x.id) / x.vD
 
-/-- Substituting `repairedBetaModulation` into (`\ref{dynnonlinAC}`) yields
-(`\ref{dynnonlinACbeta}`) identically whenever $v^{\mathrm{D}} \neq 0$. -/
+/-- Substituting `repairedBetaModulation` into eq. (5) yields eq. (8) identically whenever
+$v^{\mathrm{D}} \neq 0$. -/
 theorem repairedBetaSub_eq_dynnonlinACbeta (p : DQVSCParams) (b : DQBusVars) (β : DQControl)
     (x : DQVSCState) (hvD : x.vD ≠ 0) :
     dqIdDeriv p b (repairedBetaModulation p β x) x = dqIdDerivBeta p b β x ∧
@@ -278,7 +278,7 @@ theorem repairedBetaSub_eq_dynnonlinACbeta (p : DQVSCParams) (b : DQBusVars) (β
     field_simp [hvD]
     ring
 
-/-- Under the repaired $\beta$-substitution, the AC current dynamics (`\ref{dynnonlinACbeta}`)
+/-- Under the repaired $\beta$-substitution, the AC current dynamics (eq. (8))
 have zero dependence on DC voltage $v^{\mathrm{D}}$ (yielding a one-way partition $ij \in
 \mathcal{C}$). -/
 theorem repairedBetaSub_oneWay_acToDc (p : DQVSCParams) (b : DQBusVars) (β : DQControl)
@@ -287,42 +287,41 @@ theorem repairedBetaSub_oneWay_acToDc (p : DQVSCParams) (b : DQBusVars) (β : DQ
     dqIqDerivBeta p b β ⟨id, iq, vD₁⟩ = dqIqDerivBeta p b β ⟨id, iq, vD₂⟩ :=
   ⟨rfl, rfl⟩
 
-/-- Second substitution (`\ref{subrho}`, Section 5.1.2):
+/-- Second substitution (eq. (9), Section 5.1.2):
 $\rho^{\mathrm{d}} = i^{\mathrm{d}} m^{\mathrm{d}}$,
 $\rho^{\mathrm{q}} = i^{\mathrm{q}} m^{\mathrm{q}}$. -/
-def rhoSub (u : DQControl) (x : DQVSCState) : DQControl where
+@[expose] def rhoSub (u : DQControl) (x : DQVSCState) : DQControl where
   md := x.id * u.md
   mq := x.iq * u.mq
 
 /-- Switching signal $m^{\mathrm{d}} = \rho^{\mathrm{d}} / i^{\mathrm{d}}$,
 $m^{\mathrm{q}} = \rho^{\mathrm{q}} / i^{\mathrm{q}}$ realizing the $\rho$-substitution for
 nonzero converter currents. -/
-noncomputable def rhoModulation (ρ : DQControl) (x : DQVSCState) : DQControl where
+@[expose] noncomputable def rhoModulation (ρ : DQControl) (x : DQVSCState) : DQControl where
   md := ρ.md / x.id
   mq := ρ.mq / x.iq
 
-/-- Transformed AC current derivatives (`\ref{dynnonlinACrho}`) under the $\rho$-substitution. -/
-noncomputable def dqIdDerivRho (p : DQVSCParams) (b : DQBusVars) (ρ : DQControl)
+/-- Transformed AC current derivatives (eq. (10)) under the $\rho$-substitution. -/
+@[expose] noncomputable def dqIdDerivRho (p : DQVSCParams) (b : DQBusVars) (ρ : DQControl)
     (x : DQVSCState) : ℝ :=
   (b.vd + p.ω * p.L * x.iq - p.R * x.id - (1 / (2 * x.id)) * x.vD * ρ.md) / p.L
 
-/-- Transformed $\mathrm{q}$-axis current derivative (`\ref{dynnonlinACrho}`). -/
-noncomputable def dqIqDerivRho (p : DQVSCParams) (b : DQBusVars) (ρ : DQControl)
+/-- Transformed $\mathrm{q}$-axis current derivative (eq. (10)). -/
+@[expose] noncomputable def dqIqDerivRho (p : DQVSCParams) (b : DQBusVars) (ρ : DQControl)
     (x : DQVSCState) : ℝ :=
   (b.vq + p.ω * p.L * x.id - p.R * x.iq - (1 / (2 * x.iq)) * x.vD * ρ.mq) / p.L
 
 /-- Transformed DC-side converter current $\zeta_{ij} = \frac{3}{4}(\rho_{ij}^{\mathrm{d}} +
-\rho_{ij}^{\mathrm{q}})$ (`\ref{zetarho}`). -/
-noncomputable def dqDCCurrentRho (ρ : DQControl) : ℝ :=
+\rho_{ij}^{\mathrm{q}})$ (eq. (11)). -/
+@[expose] noncomputable def dqDCCurrentRho (ρ : DQControl) : ℝ :=
   (3 / 4 : ℝ) * (ρ.md + ρ.mq)
 
 /-- Transformed DC capacitor voltage derivative under the $\rho$-substitution. -/
-noncomputable def dqVDDerivRho (p : DQVSCParams) (b : DQBusVars) (ρ : DQControl) : ℝ :=
+@[expose] noncomputable def dqVDDerivRho (p : DQVSCParams) (b : DQBusVars) (ρ : DQControl) : ℝ :=
   (dqDCCurrentRho ρ - b.idc) / p.C
 
-/-- Substituting `rhoModulation` into (`\ref{dynnonlinAC}`) and (`\ref{zeta}`) reproduces
-(`\ref{dynnonlinACrho}`) and (`\ref{zetarho}`) identically whenever $i^{\mathrm{d}} \neq 0$ and
-$i^{\mathrm{q}} \neq 0$. -/
+/-- Substituting `rhoModulation` into eqs. (5) and (6b) reproduces eqs. (10) and (11)
+identically whenever $i^{\mathrm{d}} \neq 0$ and $i^{\mathrm{q}} \neq 0$. -/
 theorem rhoSub_eq_dynnonlinACrho (p : DQVSCParams) (b : DQBusVars) (ρ : DQControl)
     (x : DQVSCState) (hid : x.id ≠ 0) (hiq : x.iq ≠ 0) :
     dqIdDeriv p b (rhoModulation ρ x) x = dqIdDerivRho p b ρ x ∧
@@ -364,34 +363,103 @@ theorem tightDC_oneWay_acToDc (p : DQVSCParams) (b : DQBusVars) (u : DQControl)
       (b.vq + p.ω * p.L * id - p.R * iq - (1 / 2 : ℝ) * vHat * u.mq) / p.L :=
   ⟨rfl, rfl⟩
 
-/-- Section 5.2.2: with tightly regulated AC voltage $v_i^{\mathrm{q}}
-= 0$ and constant $v_i^{\mathrm{d}} = \hat{v}_i^{\mathrm{d}}$, the AC current derivatives have
-zero dependence on dynamic AC bus voltages. -/
-theorem tightAC_oneWay_dcToAc (p : DQVSCParams) (u : DQControl) (x : DQVSCState)
-    (vHatD idc₁ idc₂ : ℝ) :
-    dqIdDeriv p ⟨vHatD, 0, idc₁⟩ u x = dqIdDeriv p ⟨vHatD, 0, idc₂⟩ u x ∧
-    dqIqDeriv p ⟨vHatD, 0, idc₁⟩ u x = dqIqDeriv p ⟨vHatD, 0, idc₂⟩ u x :=
-  ⟨rfl, rfl⟩
+/-- Section 5.2.2: with tightly regulated AC voltage
+$v_i^{\mathrm{q}} = 0$ and constant $v_i^{\mathrm{d}} = \hat{v}_i^{\mathrm{d}}$, the
+converter/DC dynamics have zero dependence on dynamic AC bus voltages
+(`IsOneWayPartitionDCToAC`, $ji \in \mathcal{C}$), while $\dot{i}_{ij}^{\mathrm{d}}$ and
+$\dot{i}_{ij}^{\mathrm{q}}$ still depend strictly on the DC capacitor voltage $v_j^{\mathrm{D}}$.
+-/
+theorem tightAC_oneWay_dcToAc (p : DQVSCParams) (vHatA : ℝ) :
+    IsOneWayPartitionDCToAC
+      (fun (_ : Unit → ℝ × ℝ) (y : Unit → DQVSCState × ℝ) (u : DQControl) (_ : Unit) ↦
+        (⟨dqIdDeriv p ⟨vHatA, 0, (y ()).2⟩ u (y ()).1,
+          dqIqDeriv p ⟨vHatA, 0, (y ()).2⟩ u (y ()).1,
+          dqVDDeriv p ⟨vHatA, 0, (y ()).2⟩ u (y ()).1⟩, (0 : ℝ))) () () ∧
+    (∀ (u : DQControl) (x : DQVSCState) (idc : ℝ),
+      dqIdDeriv p ⟨vHatA, 0, idc⟩ u x =
+        (vHatA + p.ω * p.L * x.iq - p.R * x.id - (1 / 2 : ℝ) * x.vD * u.md) / p.L ∧
+      dqIqDeriv p ⟨vHatA, 0, idc⟩ u x =
+        (p.ω * p.L * x.id - p.R * x.iq - (1 / 2 : ℝ) * x.vD * u.mq) / p.L) ∧
+    (∀ (u : DQControl) (id iq vD₁ vD₂ idc : ℝ),
+      p.L ≠ 0 → vD₁ ≠ vD₂ →
+      (u.md ≠ 0 →
+        dqIdDeriv p ⟨vHatA, 0, idc⟩ u ⟨id, iq, vD₁⟩ ≠
+          dqIdDeriv p ⟨vHatA, 0, idc⟩ u ⟨id, iq, vD₂⟩) ∧
+      (u.mq ≠ 0 →
+        dqIqDeriv p ⟨vHatA, 0, idc⟩ u ⟨id, iq, vD₁⟩ ≠
+          dqIqDeriv p ⟨vHatA, 0, idc⟩ u ⟨id, iq, vD₂⟩)) := by
+  refine ⟨fun _ _ _ _ _ ↦ rfl, fun u x idc ↦ ⟨rfl, by simp [dqIqDeriv]⟩, ?_⟩
+  intro u id iq vD₁ vD₂ idc hL hvD
+  refine ⟨fun hmd h ↦ ?_, fun hmq h ↦ ?_⟩
+  · simp only [dqIdDeriv, div_left_inj₀ hL] at h
+    have h1 : vD₁ * u.md = vD₂ * u.md := by linarith
+    exact hvD (mul_right_cancel₀ hmd h1)
+  · simp only [dqIqDeriv, div_left_inj₀ hL] at h
+    have h1 : vD₁ * u.mq = vD₂ * u.mq := by linarith
+    exact hvD (mul_right_cancel₀ hmq h1)
 
-/-- Section 5.3: all three combinations of one-way partitions produce full
-partitions where neither AC bus voltages nor DC bus voltages couple across the converter:
+/-- Section 5.3: all three combinations of one-way partitions produce
+full partitions (`IsFullPartition`, Definition 2) where neither AC nor DC grid states couple across
+the converter:
 1. Tight AC ($v^{\mathrm{d}} = \hat{v}^{\mathrm{d}}, v^{\mathrm{q}} = 0$) + tight DC
-   ($v^{\mathrm{D}} = \hat{v}^{\mathrm{D}}$).
+   ($v^{\mathrm{D}} = \hat{v}^{\mathrm{D}}$): $(i^{\mathrm{d}}, i^{\mathrm{q}})$ depend only on
+   controls $(m^{\mathrm{d}}, m^{\mathrm{q}})$ and regulated constants, yielding `IsFullPartition`.
 2. Repaired $\beta$-substitution + tight AC ($v^{\mathrm{d}} = \hat{v}^{\mathrm{d}},
-   v^{\mathrm{q}} = 0$).
-3. $\rho$-substitution + tight DC ($v^{\mathrm{D}} = \hat{v}^{\mathrm{D}}, i_{\mathrm{dc}} =
-   \zeta$). -/
+   v^{\mathrm{q}} = 0$): `dqIdDerivBeta` and `dqIqDerivBeta` depend on neither dynamic AC bus
+   voltages nor dynamic DC states $(v^{\mathrm{D}}, i_{\mathrm{dc}})$, yielding `IsFullPartition`.
+3. $\rho$-substitution + tight DC ($v^{\mathrm{D}} = \hat{v}^{\mathrm{D}}$): `dqIdDerivRho` and
+   `dqIqDerivRho` are independent of dynamic DC states, $\zeta = \mathrm{dqDCCurrentRho}\;\rho$
+   depends only on $\rho$, and `dqVDDerivRho` is independent of AC states, yielding
+   `IsFullPartition`. -/
 theorem combined_fullPartitions (p : DQVSCParams) (u β ρ : DQControl)
-    (id iq vHatA vHatD vd₁ vq₁ vd₂ vq₂ idc₁ idc₂ : ℝ) :
-    (dqIdDeriv p ⟨vHatA, 0, idc₁⟩ u ⟨id, iq, vHatD⟩ =
-      dqIdDeriv p ⟨vHatA, 0, idc₂⟩ u ⟨id, iq, vHatD⟩) ∧
-    (dqIdDerivBeta p ⟨vHatA, 0, idc₁⟩ β ⟨id, iq, vHatD⟩ =
-      dqIdDerivBeta p ⟨vHatA, 0, idc₂⟩ β ⟨id, iq, vHatD⟩) ∧
-    (dqDCCurrentRho ρ = (3 / 4 : ℝ) * (ρ.md + ρ.mq) ∧
+    (id iq vHatA vHatD vd₁ vq₁ vd₂ vq₂ vD₁ vD₂ idc₁ idc₂ : ℝ) :
+    ((dqIdDeriv p ⟨vHatA, 0, idc₁⟩ u ⟨id, iq, vHatD⟩ =
+        (vHatA + p.ω * p.L * iq - p.R * id - (1 / 2 : ℝ) * vHatD * u.md) / p.L ∧
+      dqIqDeriv p ⟨vHatA, 0, idc₁⟩ u ⟨id, iq, vHatD⟩ =
+        (p.ω * p.L * id - p.R * iq - (1 / 2 : ℝ) * vHatD * u.mq) / p.L) ∧
+      ∀ (fAC0 : ℝ × ℝ → ℝ × ℝ → ℝ × ℝ) (fDC0 : ℝ × ℝ → ℝ → ℝ × ℝ),
+        IsFullPartition
+          (fun (x : Unit → ℝ × ℝ) (_ : Unit → ℝ × ℝ) (uc : DQControl × ℝ × ℝ) (_ : Unit) ↦
+            fAC0 (x ()) (uc.2.1, uc.2.2))
+          (fun (_ : Unit → ℝ × ℝ) (y : Unit → ℝ × ℝ) (uc : DQControl × ℝ × ℝ) (_ : Unit) ↦
+            fDC0 (y ()) (dqDCCurrent uc.1 ⟨uc.2.1, uc.2.2, vHatD⟩))
+          () ()) ∧
+    ((dqIdDerivBeta p ⟨vHatA, 0, idc₁⟩ β ⟨id, iq, vD₁⟩ =
+        dqIdDerivBeta p ⟨vHatA, 0, idc₂⟩ β ⟨id, iq, vD₂⟩ ∧
+      dqIqDerivBeta p ⟨vHatA, 0, idc₁⟩ β ⟨id, iq, vD₁⟩ =
+        dqIqDerivBeta p ⟨vHatA, 0, idc₂⟩ β ⟨id, iq, vD₂⟩ ∧
+      dqIdDerivBeta p ⟨vHatA, 0, idc₁⟩ β ⟨id, iq, vD₁⟩ =
+        (vHatA - p.R * id - β.md) / p.L ∧
+      dqIqDerivBeta p ⟨vHatA, 0, idc₁⟩ β ⟨id, iq, vD₁⟩ =
+        (-p.R * iq - β.mq) / p.L) ∧
+      ∀ (fAC0 : ℝ × ℝ → ℝ × ℝ → ℝ × ℝ),
+        IsFullPartition
+          (fun (x : Unit → ℝ × ℝ) (_ : Unit → ℝ × ℝ) (uc : DQControl × ℝ × ℝ) (_ : Unit) ↦
+            fAC0 (x ()) (uc.2.1, uc.2.2))
+          (fun (_ : Unit → ℝ × ℝ) (y : Unit → ℝ × ℝ) (uc : DQControl × ℝ × ℝ) (_ : Unit) ↦
+            (dqVDDeriv p ⟨vHatA, 0, (y ()).2⟩
+              (repairedBetaModulation p uc.1 ⟨uc.2.1, uc.2.2, (y ()).1⟩)
+              ⟨uc.2.1, uc.2.2, (y ()).1⟩, (0 : ℝ)))
+          () ()) ∧
+    ((dqDCCurrentRho ρ = (3 / 4 : ℝ) * (ρ.md + ρ.mq) ∧
       dqIdDerivRho p ⟨vd₁, vq₁, idc₁⟩ ρ ⟨id, iq, vHatD⟩ =
         dqIdDerivRho p ⟨vd₁, vq₁, idc₂⟩ ρ ⟨id, iq, vHatD⟩ ∧
-      dqVDDerivRho p ⟨vd₁, vq₁, idc₁⟩ ρ = dqVDDerivRho p ⟨vd₂, vq₂, idc₁⟩ ρ) :=
-  ⟨rfl, rfl, ⟨rfl, rfl, rfl⟩⟩
+      dqIqDerivRho p ⟨vd₁, vq₁, idc₁⟩ ρ ⟨id, iq, vHatD⟩ =
+        dqIqDerivRho p ⟨vd₁, vq₁, idc₂⟩ ρ ⟨id, iq, vHatD⟩ ∧
+      dqVDDerivRho p ⟨vd₁, vq₁, idc₁⟩ ρ = dqVDDerivRho p ⟨vd₂, vq₂, idc₁⟩ ρ) ∧
+      ∀ (fAC0 : ℝ × ℝ → ℝ × ℝ → ℝ × ℝ) (fDC0 : ℝ × ℝ → ℝ → ℝ × ℝ),
+        IsFullPartition
+          (fun (x : Unit → (ℝ × ℝ) × (ℝ × ℝ)) (_ : Unit → ℝ × ℝ) (ρ' : DQControl) (_ : Unit) ↦
+            (fAC0 (x ()).1 (x ()).2,
+             (dqIdDerivRho p ⟨(x ()).1.1, (x ()).1.2, 0⟩ ρ' ⟨(x ()).2.1, (x ()).2.2, vHatD⟩,
+              dqIqDerivRho p ⟨(x ()).1.1, (x ()).1.2, 0⟩ ρ' ⟨(x ()).2.1, (x ()).2.2, vHatD⟩)))
+          (fun (_ : Unit → (ℝ × ℝ) × (ℝ × ℝ)) (y : Unit → ℝ × ℝ) (ρ' : DQControl) (_ : Unit) ↦
+            fDC0 (y ()) (dqDCCurrentRho ρ'))
+          () ()) := by
+  refine ⟨⟨⟨rfl, by simp [dqIqDeriv]⟩, fun _ _ ↦ ⟨fun _ _ _ _ _ ↦ rfl, fun _ _ _ _ _ ↦ rfl⟩⟩,
+    ⟨⟨rfl, rfl, rfl, by simp [dqIqDerivBeta]⟩,
+      fun _ ↦ ⟨fun _ _ _ _ _ ↦ rfl, fun _ _ _ _ _ ↦ rfl⟩⟩,
+    ⟨⟨rfl, rfl, rfl, rfl⟩, fun _ _ ↦ ⟨fun _ _ _ _ _ ↦ rfl, fun _ _ _ _ _ ↦ rfl⟩⟩⟩
 
 /-- Section 5.4: under timescale separation where the fast inner loop
 holds converter currents at setpoints $(i^{\mathrm{d}}, i^{\mathrm{q}})$ treated as controls,
@@ -404,7 +472,7 @@ theorem timescale_fullPartition (p : DQVSCParams) (u : DQControl) (id iq vD idc 
       dqVDDeriv p ⟨vd₂, vq₂, idc⟩ u ⟨id, iq, vD⟩ :=
   rfl
 
-/-- Section 5.4 (`\label{sec:timescale}`, full partition on two-bus dynamics): when converter
+/-- Section 5.4 (full partition on two-bus dynamics): when converter
 currents $(i^{\mathrm{d}}, i^{\mathrm{q}}) = (u^{\mathrm{d}}, u^{\mathrm{q}})$ are treated as
 steady-state controls, AC bus voltage dynamics `fAC0` and DC bus dynamics `dqVDDeriv` satisfy
 `IsFullPartition`. -/
@@ -417,7 +485,7 @@ theorem timescale_twoBus_fullPartition (p : DQVSCParams) (fAC0 : ℝ × ℝ → 
       () () :=
   ⟨fun _ _ _ _ _ ↦ rfl, fun _ _ _ _ _ ↦ rfl⟩
 
-/-- Section 5.4 (`\label{sec:timescale}`, bullet 1): under timescale separation, regulating AC
+/-- Section 5.4 (bullet 1): under timescale separation, regulating AC
 reactive power $Q^{\mathrm{A}}$ (or AC voltage) via $i^{\mathrm{q}} = \kappa_q(v^{\mathrm{d}},
 v^{\mathrm{q}})$ with AC-dependent $i^{\mathrm{d}} = \kappa_d(v^{\mathrm{d}}, v^{\mathrm{q}})$
 yields an AC-to-DC one-way partition (`IsOneWayPartitionACToDC`, $ij \in \mathcal{C}$) while
@@ -439,7 +507,7 @@ theorem timescale_reactiveLoop_acToDc (p : DQVSCParams) (fAC0 : ℝ × ℝ → �
   have h2 : κq vd₁ vq₁ * u.mq = κq vd₂ vq₂ * u.mq := by linarith
   exact hkq (mul_right_cancel₀ hmq h2)
 
-/-- Section 5.4 (`\label{sec:timescale}`, bullets 2–3): under timescale separation, regulating DC
+/-- Section 5.4 (bullets 2–3): under timescale separation, regulating DC
 power transfer or DC voltage via $i^{\mathrm{d}} = \kappa_d(v^{\mathrm{D}}, i_{\mathrm{dc}})$
 (with DC-dependent $i^{\mathrm{q}} = \kappa_q(v^{\mathrm{D}}, i_{\mathrm{dc}})$) yields a
 DC-to-AC one-way partition (`IsOneWayPartitionDCToAC`, $ji \in \mathcal{C}$) while coupling AC
@@ -479,9 +547,9 @@ inductive DQGraphNode : Type
   | idc : DQGraphNode
   deriving DecidableEq
 
-/-- Physical directed couplings (solid edges in Figure 1 `\label{fig:c}`) in the unmodified
-`dq`-frame VSC model (`\ref{dynnonlinAC}`)–(`\ref{dynnonlinDC}`). -/
-def dqPhysicalEdge : DQGraphNode → DQGraphNode → Prop
+/-- Physical directed couplings (solid edges in Figure 1) in the unmodified
+`dq`-frame VSC model (eqs. (5)–(6a)). -/
+@[expose] def dqPhysicalEdge : DQGraphNode → DQGraphNode → Prop
   | .id, .iq | .iq, .id => True
   | .vd, .id | .id, .vd => True
   | .vq, .iq | .iq, .vq => True
@@ -501,7 +569,7 @@ inductive DQModification : Type
   deriving DecidableEq
 
 /-- Directed couplings disabled by each modification in Figure 1. -/
-def dqEdgeDisabled : DQModification → DQGraphNode → DQGraphNode → Prop
+@[expose] def dqEdgeDisabled : DQModification → DQGraphNode → DQGraphNode → Prop
   | .subBeta, .id, .iq | .subBeta, .iq, .id => True
   | .subBeta, .vD, .id | .subBeta, .vD, .iq => True
   | .subRho, .id, .vD | .subRho, .iq, .vD => True
@@ -512,9 +580,9 @@ def dqEdgeDisabled : DQModification → DQGraphNode → DQGraphNode → Prop
   | .timescale, .id, .vD | .timescale, .iq, .vD => True
   | _, _, _ => False
 
-/-- One-way feedback couplings (dashed arrows in Figure 1 `\label{fig:c}`) induced by local
+/-- One-way feedback couplings (dashed arrows in Figure 1) induced by local
 control loops in Section 5.4. -/
-def dqFeedbackEdge : DQGraphNode → DQGraphNode → Prop
+@[expose] def dqFeedbackEdge : DQGraphNode → DQGraphNode → Prop
   | .vD, .id => True
   | .vq, .iq | .vd, .iq => True
   | .idc, .id => True

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 John Engbers, David Galvin, and Cliff Smyth (Clifford Smyth),
-"Reciprocals of thinned exponential series", arXiv:2303.14057v1 (4-arxiv-submission-2.tex,
-2023-03-24), https://arxiv.org/abs/2303.14057v1. Original paper copyright (c) 2023 the author(s),
+"Reciprocals of thinned exponential series", arXiv:2303.14057v2 (4-arxiv-submission-2.tex,
+2023-03-24), https://arxiv.org/abs/2303.14057v2. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ Formalization of the fixed-point characterization of `involutionStretched`
 (Corollary 4.5, ), the combinatorial proof of Theorem 1.5 for all `1 ≤ b` and `2 ≤ r`, and the
 `b = 2, n = 1` literal
 `"size 1"` wording counterexample from Engbers, Galvin, and Smyth, *"Reciprocals of thinned
-exponential series"* ([arXiv:2303.14057v1](https://arxiv.org/abs/2303.14057v1),
+exponential series"* ([arXiv:2303.14057v2](https://arxiv.org/abs/2303.14057v2),
 `4-arxiv-submission-2.tex`), proved under standard Lean axioms.
 
 ## Main declarations & source correspondence (`4-arxiv-submission-2.tex`)
@@ -36,7 +36,7 @@ exponential series"* ([arXiv:2303.14057v1](https://arxiv.org/abs/2303.14057v1),
   `cor_partitioninterp_stretched`, `cor_partitioninterpstretched`.
 
 ## Formalization notes
-In `4-arxiv-submission-2.tex` (`arXiv:2303.14057v1`, Theorem 1.5, l. 172), the statement writes
+In `4-arxiv-submission-2.tex` (`arXiv:2303.14057v2`, Theorem 1.5, l. 172), the statement writes
 `"size 1"` instead of the base block size `b` (`errata_thm_odd_endedstretched_b2_n1` at
 `b = 2, n = 1` gives `c_1 = 0` vs. `1` size-`1` partition of `[1]`). The repaired statement
 (`thm_odd_endedstretched`) uses base block size `b`.

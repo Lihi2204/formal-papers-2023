@@ -66,18 +66,18 @@ $\bm{\delta}^{1}, \dots, \bm{\delta}^{M}$ and one high-fidelity anchor per clust
 ## Source correspondence
 
 Compiled `templateArxiv.tex` (`arXiv:2304.04862v1`): Property 3
-(Section 4, line 224) and Appendix C (`appx_canonical`, lines 614--708, `fig:canonical_problem`).
+(Section 4, line 226) and Appendix C (`appx_canonical`, lines 616--710, `fig:canonical_problem`).
 
 ## Formalization notes
 
-1. Eq. (37), line 684 drops $\gamma$: differentiating $\gamma^2$ gives
+1. Eq. (37), lines 685--687 drops $\gamma$: differentiating $\gamma^2$ gives
    $2\gamma^2((M-1)\gamma-1)\sum_i \frac{\|\bm{b}^i\|^2}{M} + \omega\frac{\alpha}{M} = 0$
    (`deriv_canonicalObj_eq_zero_iff`).
-2. Line 691 claims $\mathsf{J}_{\mathrm{reg}}(\alpha) = O(\omega^2\ln^2\omega) \to 0$, whereas
+2. Line 693 claims $\mathsf{J}_{\mathrm{reg}}(\alpha) = O(\omega^2\ln^2\omega) \to 0$, whereas
    $\mathsf{J}_{\mathrm{reg}}(\alpha) = \frac{(\ln\omega)^2}{16M} \to +\infty$
    (`tendsto_spectralRegLoss_alphaChoice_atTop`); $\omega\mathsf{J}_{\mathrm{reg}}(\alpha) =
    O(\omega\ln^2\omega) \to 0$.
-3. Eq. (39), line 705 writes
+3. Eq. (39), lines 706--708 writes
    $\|\bm{w}^i - \bm{u}^i\| = \|\bm{b}^{C(i)}\|\omega^{1/2}(1 + O(\omega))$, whereas
    $\gamma_M(\alpha(\omega))/\omega^{1/2} - 1 = O(\omega^{1/2})$ for $M \ge 2$
    (`gamma_alphaChoice_div_sqrt_sub_one_isBigO`), while the additive error is $O(\omega)$

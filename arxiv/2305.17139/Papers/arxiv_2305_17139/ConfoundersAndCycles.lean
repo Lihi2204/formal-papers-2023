@@ -18,7 +18,7 @@ public import Papers.arxiv_2305_17139.SCM
 This module formalizes Sections 4.1–4.2 (`\label{SSconfounders}` Example 4.1 `\label{Eiceshark}`
 and `\label{SScycles}` Example 4.2 `\label{Erice}`) and the Remark 3.2(iii) (`\label{Rscm}`, line
 267) disproof of Galles–Pearl Reversibility on Example 4.2 of Park, Buchholz, Schölkopf, and
-Muandet, *A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v1`), built on
+Muandet, *A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v3`), built on
 `ProbabilityTheory.CausalSpace` (`PaperLib.Statistics.Causal.CausalSpace`),
 `Papers.arxiv_2305_17139.TwoCoordGaussian`, and `Papers.arxiv_2305_17139.SCM`, under standard
 Lean axioms:

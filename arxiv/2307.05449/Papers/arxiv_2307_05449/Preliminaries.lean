@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zohreh Aliabadi, Cem Güneri, Tekgül
    Kalaycı, "On the hull and complementarity of one generator quasi-cyclic codes and
-   four-circulant codes", arXiv:2307.05449 (v1), https://arxiv.org/abs/2307.05449. Original
+   four-circulant codes", arXiv:2307.05449 (v2), https://arxiv.org/abs/2307.05449. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.InformationTheory.Coding.GaloisDual.Basic
 
 Formalizes the first part of Section 2 of Aliabadi, Güneri, and Kalaycı,
 *On the Hull and Complementarity of One Generator Quasi-Cyclic Codes and Four-Circulant Codes*
-(`arXiv:2307.05449v1`):
+(`arXiv:2307.05449v2`):
 
 1. **Euclidean and Hermitian hulls and Gram-matrix rank formulas (Equations (1)–(2) and (12))**:
    Euclidean hull `Submodule.euclideanHull` and hull dimension `Submodule.hullDim` from
@@ -43,7 +43,7 @@ Formalizes the first part of Section 2 of Aliabadi, Güneri, and Kalaycı,
    (Ling–Solé Lemma 3.1).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -134,7 +134,7 @@ theorem hullDim_generatedBy_eq_card_sub_rank {G : Matrix κ ι F}
   have h := Matrix.rank_mul_transpose_add_hullDim_generatedBy hli
   omega
 
-/-- **Equation (1) (`\label{hull dim}`, code-dimension form)**: for a full-row-rank generator matrix
+/-- **Equation (1) (`main.tex:201–203`, code-dimension form)**: for a full-row-rank generator matrix
 `G` of a linear code `C`, `C.hullDim = Module.finrank F C - (G * Gᵀ).rank`. -/
 theorem hullDim_eq_finrank_sub_rank_of_isGeneratorMatrix {C : LinearCode F ι} {G : Matrix κ ι F}
     (hG : C.IsGeneratorMatrix G) (hli : LinearIndependent F G.row) :
@@ -145,7 +145,7 @@ theorem hullDim_eq_finrank_sub_rank_of_isGeneratorMatrix {C : LinearCode F ι} {
 
 /-- The **Hermitian hull** (or `σ`-Galois hull) `C ⊓ σ.galoisDual C` of a linear code `C` with
 respect to a field automorphism `σ : F ≃+* F`. -/
-def hermitianHull (σ : F ≃+* F) (C : LinearCode F ι) : LinearCode F ι :=
+@[expose] def hermitianHull (σ : F ≃+* F) (C : LinearCode F ι) : LinearCode F ι :=
   C ⊓ σ.galoisDual C
 
 /-- Definitional unfolding of `hermitianHull`. -/
@@ -159,7 +159,7 @@ theorem mem_hermitianHull_iff {σ : F ≃+* F} {C : LinearCode F ι} {x : ι →
 
 /-- The **Hermitian hull dimension** `h_h(C) = dim(C ⊓ C^{\perp_h})` of a linear code `C` with
 respect to `σ : F ≃+* F`. -/
-def hermitianHullDim (σ : F ≃+* F) (C : LinearCode F ι) : ℕ :=
+@[expose] def hermitianHullDim (σ : F ≃+* F) (C : LinearCode F ι) : ℕ :=
   Module.finrank F (hermitianHull σ C)
 
 /-- Definitional unfolding of `hermitianHullDim`. -/
@@ -242,7 +242,7 @@ theorem isLCD_iff_isLCP_euclideanDual (C : LinearCode F ι) :
   Submodule.isLCD_iff_isCompl
 
 /-- The **security parameter** `\min \{d(C), d(D^\perp)\}` of a pair `(C, D)` of linear codes. -/
-def lcpSecurityParam [DecidableEq F] (C D : LinearCode F ι) : ℕ :=
+@[expose] def lcpSecurityParam [DecidableEq F] (C D : LinearCode F ι) : ℕ :=
   min (Set.hammingMinDist (C : Set (ι → F)))
     (Set.hammingMinDist (D.euclideanDual : Set (ι → F)))
 
@@ -270,7 +270,7 @@ abbrev Rm (R : Type*) [CommRing R] (m : ℕ) : Type _ :=
   R[X] ⧸ Ideal.span ({X ^ m - 1} : Set R[X])
 
 /-- The canonical quotient ring homomorphism `R[X] →+* Rm R m`. -/
-def toRm {R : Type*} [CommRing R] (m : ℕ) : R[X] →+* Rm R m :=
+@[expose] def toRm {R : Type*} [CommRing R] (m : ℕ) : R[X] →+* Rm R m :=
   Ideal.Quotient.mk (Ideal.span ({X ^ m - 1} : Set R[X]))
 
 /-- `toRm m` preserves scalar multiplication by elements of `R`. -/
@@ -310,11 +310,11 @@ theorem toRm_X_pow_mod {R : Type*} [CommRing R] {m : ℕ} (k : ℕ) :
 
 /-- The row cyclic-shift permutation on `Fin m × Fin l` shifting the row coordinate `i : Fin m` by
 `TauCeti.cyclicShiftPerm m` across all columns `j : Fin l`. -/
-def qcRowShiftPerm (m l : ℕ) : Equiv.Perm (Fin m × Fin l) :=
+@[expose] def qcRowShiftPerm (m l : ℕ) : Equiv.Perm (Fin m × Fin l) :=
   (TauCeti.cyclicShiftPerm m).prodCongr (Equiv.refl (Fin l))
 
 /-- The row cyclic-shift linear equivalence on the array space `Fin m × Fin l → R`. -/
-def qcRowShiftEquiv (R : Type*) [Semiring R] (m l : ℕ) :
+@[expose] def qcRowShiftEquiv (R : Type*) [Semiring R] (m l : ℕ) :
     (Fin m × Fin l → R) ≃ₗ[R] (Fin m × Fin l → R) :=
   LinearEquiv.funCongrLeft R R (qcRowShiftPerm m l).symm
 
@@ -408,7 +408,7 @@ theorem IsQCCode.euclideanDual {R : Type*} [CommSemiring R] {m l : ℕ}
 /-- The polynomial-module identification map
 `\phi : (Fin m × Fin l → R) ≃ₗ[R] (Fin l → Rm R m)` sending an `m × l` array `c` to the `l`-tuple
 of column polynomials `(c_0(x), …, c_{l-1}(x))` in `Rm R m^l` (Section 2, p. 2). -/
-def qcPolyEquiv (R : Type*) [CommRing R] (m l : ℕ) [NeZero m] :
+@[expose] def qcPolyEquiv (R : Type*) [CommRing R] (m l : ℕ) [NeZero m] :
     (Fin m × Fin l → R) ≃ₗ[R] (Fin l → Rm R m) where
   toFun c j := TauCeti.cyclicQuotLinearEquiv R m (fun i : Fin m ↦ c (i, j))
   invFun p ij := (TauCeti.cyclicQuotLinearEquiv R m).symm (p ij.2) ij.1

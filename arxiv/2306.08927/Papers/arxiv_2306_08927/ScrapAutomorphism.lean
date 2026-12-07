@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiale Chen, Dima Grigoriev, Vladimir
    Shpilrain, "Digital signature schemes using non-square matrices or scrap automorphisms",
-   arXiv:2306.08927 (v1), https://arxiv.org/abs/2306.08927v1. Original paper copyright (c) 2023
+   arXiv:2306.08927 (v2), https://arxiv.org/abs/2306.08927v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the scrap automorphism digital signature scheme and its tame automorphism
 key-generation and inversion algorithms from Sections 11, 11.1, 11.2, and 11.5 of Chen, Grigoriev,
-and Shpilrain (`arXiv:2306.08927v1`), proved under standard Lean axioms.
+and Shpilrain (`arXiv:2306.08927v2`), proved under standard Lean axioms.
 
 ## Main Definitions and Results
 

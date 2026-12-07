@@ -52,27 +52,27 @@ $\mathrm{End}_R(M) \hookrightarrow \mathrm{End}_R(\widetilde{E}(M))$.
 - `main.tex`, Section 1 (lines 73–146) & Section 2 (158–367):
   - Preliminaries (81–116): `colonIdeal`, `leftAnnihilatorSubmodule`, `rightAnnihilatorIdeal`,
     `leftAnnihilatorHom`, `rationalHullSubmodule_eq_leftAnnihilatorSubmodule`.
-  - Prop 1.1 (`\label{pro138}`, 122–128): `dense_tfae`.
-  - Prop 1.2 (`\label{pro87}`, 130–135): `dense_inf`, `dense_inf_iff`, `dense_iff_of_le`.
-  - Prop 1.3 (`\label{pro137}`, 136–138): `dense_comap_iff_le_rationalHullSubmodule`.
-  - Prop 1.4 (`\label{rationalhull}`, 141–146):
+  - Prop 1.1 (122–128): `dense_tfae`.
+  - Prop 1.2 (130–135): `dense_inf`, `dense_inf_iff`, `dense_iff_of_le`.
+  - Prop 1.3 (136–138): `dense_comap_iff_le_rationalHullSubmodule`.
+  - Prop 1.4 (141–146):
     `mem_rationalHullSubmodule_iff_forall_eq_on_range`,
     `mem_rationalHullSubmodule_iff_forall_ne_zero_mul`,
     `mem_rationalHullSubmodule_iff_forall_colonIdeal`.
-  - Thm 2.1 (`\label{racom}`, 161–180): `IsMaximalDenseExtension`,
+  - Thm 2.1 (161–180): `IsMaximalDenseExtension`,
     `IsMinimalRationallyCompleteEssential`, `racom_tfae`.
-  - Thm 2.3 (`\label{char}`, 195–205): `mem_rationalHullSubmodule_iff_isRelDense_colonIdeal`.
-  - Def 2.4 (`\label{redense}`, 212–213): `IsRelDenseRight`, `isRelDense_iff_colonIdeal`,
+  - Thm 2.3 (195–205): `mem_rationalHullSubmodule_iff_isRelDense_colonIdeal`.
+  - Def 2.4 (212–213): `IsRelDenseRight`, `isRelDense_iff_colonIdeal`,
     `isRelDense_self_iff_isDenseSubmodule`.
-  - Prop 2.5 (`\label{ndense}`, 218–238): `relDense_tfae`.
-  - Prop 2.6 (`\label{rmdr2}`, 241–254): `isRelDense_iff_forall_ker_hom_eq_zero`,
+  - Prop 2.5 (218–238): `relDense_tfae`.
+  - Prop 2.6 (241–254): `isRelDense_iff_forall_ker_hom_eq_zero`,
     `isRelDense_iff_leftAnnihilatorHom_eq_bot`.
-  - Cor 2.7 (`\label{rmdr}`, 258–259): `isRelDense_rightIdeal_iff_forall_ann_eq_zero`,
+  - Cor 2.7 (258–259): `isRelDense_rightIdeal_iff_forall_ann_eq_zero`,
     `isRelDense_rightIdeal_iff_leftAnnihilator_eq_bot`.
-  - Prop 2.8 (`\label{rmdr3}`, 261–266): `forall_ann_twoSidedIdeal_eq_zero_iff_injectiveHull`,
+  - Prop 2.8 (261–266): `forall_ann_twoSidedIdeal_eq_zero_iff_injectiveHull`,
     `leftAnnihilator_twoSidedIdeal_eq_bot_iff_injectiveHull`.
-  - Cor 2.9 (`\label{rmdr4}`, 269–272): `isDenseSubmodule_twoSidedIdeal_iff`.
-  - Cor 2.10 (`\label{char2}`, 277–285):
+  - Cor 2.9 (269–272): `isDenseSubmodule_twoSidedIdeal_iff`.
+  - Cor 2.10 (277–285):
     `mem_rationalHullSubmodule_iff_leftAnnihilator_colonIdeal_eq_bot`,
     `mem_rationalHullSubmodule_iff_forall_ann_colonIdeal_eq_bot`,
     `mem_rationalHullSubmodule_iff_subsingleton_quotient_colonIdeal`.
@@ -80,11 +80,11 @@ $\mathrm{End}_R(M) \hookrightarrow \mathrm{End}_R(\widetilde{E}(M))$.
     `mem_rationalHullSubmodule_self_iff_isDenseSubmodule_colonIdeal`,
     `mem_rationalHullSubmodule_self_iff_leftAnnihilator_colonIdeal_eq_bot`,
     `mem_rationalHullSubmodule_self_iff_subsingleton_quotient_colonIdeal`.
-  - Thm 2.12 (`\label{rationally complete}`, 301–312): `rationallyComplete_tfae`,
+  - Thm 2.12 (301–312): `rationallyComplete_tfae`,
     `isRationallyComplete_iff_forall_existsUnique_extension_right`.
-  - Prop 2.13 (`\label{relationship3}`, 320–341): `existsUnique_extension_rationalHull_and_dense`.
+  - Prop 2.13 (320–341): `existsUnique_extension_rationalHull_and_dense`.
   - Cor 2.14 (344): `existsUnique_extension_of_isRationallyComplete`.
-  - Thm 2.15 (`\label{relationship}`, 353–366): `endToRationalHull_injective`,
+  - Thm 2.15 (353–366): `endToRationalHull_injective`,
     `endToRationalHullRangeEquiv`.
 
 ## Formalization notes
@@ -92,7 +92,7 @@ $\mathrm{End}_R(M) \hookrightarrow \mathrm{End}_R(\widetilde{E}(M))$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_12621
 
@@ -106,7 +106,7 @@ section Preliminaries
 
 /-- The residual right ideal $m^{-1} N = \{r \in R \mid m r \in N\}$ of $m \in M$ into
 $N \le M$, realized as a submodule of $R^{\mathrm{op}}$. -/
-def colonIdeal {R : Type u} {M : Type v} [Semiring R] [AddCommMonoid M] [Module Rᵐᵒᵖ M]
+@[expose] def colonIdeal {R : Type u} {M : Type v} [Semiring R] [AddCommMonoid M] [Module Rᵐᵒᵖ M]
     (N : Submodule Rᵐᵒᵖ M) (m : M) : Submodule Rᵐᵒᵖ Rᵐᵒᵖ :=
   N.comap (LinearMap.toSpanSingleton Rᵐᵒᵖ M m)
 
@@ -123,7 +123,7 @@ theorem mem_colonIdeal_iff {R : Type u} {M : Type v} [Semiring R] [AddCommMonoid
 
 /-- The left annihilator $\{m \in M \mid \forall s \in I, s \bullet m = 0\}$ of a subset
 $I \subseteq S$ inside an $(A, S)$-bimodule $M$, bundled as an $A$-submodule of $M$. -/
-def leftAnnihilatorSubmodule (A : Type*) {S M : Type*} [Semiring A] [Semiring S]
+@[expose] def leftAnnihilatorSubmodule (A : Type*) {S M : Type*} [Semiring A] [Semiring S]
     [AddCommMonoid M] [Module A M] [Module S M] [SMulCommClass A S M] (I : Set S) :
     Submodule A M where
   carrier := {m : M | ∀ s ∈ I, s • m = 0}
@@ -158,7 +158,7 @@ theorem leftAnnihilatorSubmodule_univ (A : Type*) {S M : Type*} [Semiring A] [Se
 
 /-- The right annihilator $\{r \in R^{\mathrm{op}} \mid \forall n \in N, r \bullet n = 0\}$ of a
 subset $N \subseteq M$, bundled as a right ideal of $R$ (`Submodule Rᵐᵒᵖ Rᵐᵒᵖ`). -/
-def rightAnnihilatorIdeal (R : Type u) {M : Type v} [Semiring R] [AddCommMonoid M]
+@[expose] def rightAnnihilatorIdeal (R : Type u) {M : Type v} [Semiring R] [AddCommMonoid M]
     [Module Rᵐᵒᵖ M] (N : Set M) : Submodule Rᵐᵒᵖ Rᵐᵒᵖ where
   carrier := {r : Rᵐᵒᵖ | ∀ n ∈ N, r • n = 0}
   zero_mem' _ _ := zero_smul Rᵐᵒᵖ _
@@ -188,7 +188,7 @@ theorem rightAnnihilatorIdeal_singleton_mkQ {R : Type u} {M : Type v} [Ring R] [
 
 /-- The left annihilator $\mathbf{l}_H(N) = \{\varphi \in \mathrm{Hom}_R(M, E) \mid
 N \subseteq \ker\varphi\}$ of a submodule $N \le M$ in $H = \mathrm{Hom}_R(M, E)$. -/
-def leftAnnihilatorHom {R : Type u} {M : Type v} [Semiring R] [AddCommMonoid M]
+@[expose] def leftAnnihilatorHom {R : Type u} {M : Type v} [Semiring R] [AddCommMonoid M]
     [Module Rᵐᵒᵖ M] (N : Submodule Rᵐᵒᵖ M) (E : Type w) [AddCommGroup E] [Module Rᵐᵒᵖ E] :
     Submodule ℤ (M →ₗ[Rᵐᵒᵖ] E) where
   carrier := {φ : M →ₗ[Rᵐᵒᵖ] E | N ≤ LinearMap.ker φ}
@@ -305,7 +305,7 @@ section SectionTwoRacom
 /-- A linear map $f : M \to F$ is a **maximal dense extension** if $\mathrm{im}(f)$ is dense in
 $F$ and every injective $R$-linear map $g : F \to G$ (in the universe of $F$) such that
 $\mathrm{im}(g \circ f)$ is dense in $G$ is surjective. -/
-def IsMaximalDenseExtension {R : Type v} {M : Type w} {F : Type u} [Ring R]
+@[expose] def IsMaximalDenseExtension {R : Type v} {M : Type w} {F : Type u} [Ring R]
     [AddCommGroup M] [Module Rᵐᵒᵖ M] [AddCommGroup F] [Module Rᵐᵒᵖ F] (f : M →ₗ[Rᵐᵒᵖ] F) : Prop :=
   (LinearMap.range f).IsDenseSubmodule ∧ ∀ (G : Type u) [AddCommGroup G] [Module Rᵐᵒᵖ G]
     (g : F →ₗ[Rᵐᵒᵖ] G), Function.Injective g → (LinearMap.range (g ∘ₗ f)).IsDenseSubmodule →
@@ -329,7 +329,7 @@ theorem isMaximalDenseExtension_iff {R : Type v} {M : Type w} {F : Type u} [Ring
 /-- A linear map $f : M \to F$ is a **minimal rationally complete essential extension** if $F$ is
 rationally complete, $\mathrm{im}(f)$ is essential in $F$, and every rationally complete
 submodule $F' \le F$ containing $\mathrm{im}(f)$ equals $\top$. -/
-def IsMinimalRationallyCompleteEssential {R : Type v} {M : Type w} {F : Type u} [Ring R]
+@[expose] def IsMinimalRationallyCompleteEssential {R : Type v} {M : Type w} {F : Type u} [Ring R]
     [AddCommGroup M] [Module Rᵐᵒᵖ M] [AddCommGroup F] [Module Rᵐᵒᵖ F] (f : M →ₗ[Rᵐᵒᵖ] F) : Prop :=
   Module.IsRationallyComplete Rᵐᵒᵖ F ∧ TauCeti.IsEssential (LinearMap.range f) ∧
     ∀ F' : Submodule Rᵐᵒᵖ F, LinearMap.range f ≤ F' → Module.IsRationallyComplete Rᵐᵒᵖ F' → F' = ⊤
@@ -448,7 +448,7 @@ end SectionTwoRacom
 section SectionTwoRelDense
 
 /-- Relative density of a submodule $N \le M$ to a right $R$-module $K$. -/
-def IsRelDenseRight (K : Type*) {R M : Type*} [Semiring R] [AddCommMonoid M]
+@[expose] def IsRelDenseRight (K : Type*) {R M : Type*} [Semiring R] [AddCommMonoid M]
     [Module Rᵐᵒᵖ M] [AddCommMonoid K] [Module Rᵐᵒᵖ K] (N : Submodule Rᵐᵒᵖ M) : Prop :=
   N.IsRelDense K
 
@@ -805,7 +805,7 @@ theorem endToRationalHull_injective (R : Type u) (M : Type v) [Ring R] [AddCommG
 
 /-- Ring isomorphism identifying $\mathrm{End}_R(M)$ with a subring of
 $\mathrm{End}_R(\widetilde{E}(M))$. -/
-noncomputable def endToRationalHullRangeEquiv (R : Type u) (M : Type v) [Ring R]
+@[expose] noncomputable def endToRationalHullRangeEquiv (R : Type u) (M : Type v) [Ring R]
     [AddCommGroup M] [Module Rᵐᵒᵖ M] [Small.{v} Rᵐᵒᵖ] :
     Module.End Rᵐᵒᵖ M ≃+* (Module.endToRationalHull Rᵐᵒᵖ M).range :=
   RingEquiv.ofBijective (Module.endToRationalHull Rᵐᵒᵖ M).rangeRestrict

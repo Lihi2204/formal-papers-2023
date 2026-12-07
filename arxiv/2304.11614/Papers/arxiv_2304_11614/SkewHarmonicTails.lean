@@ -30,7 +30,7 @@ import Papers.arxiv_2304_11614.LogPolylogIntegral
 # Skew-Harmonic Series Weighted by the $\zeta(3)$ Tail
 
 This module formalizes the polylogarithmic integrals (Lemmas 3–5) and the skew-harmonic
-$\zeta(3)$-tail series $S_2$ (Theorem 2.2) from Section 2.2 of `arXiv:2304.11614v1`:
+$\zeta(3)$-tail series $S_2$ (Theorem 2.2) from Section 2.2 of `arXiv:2304.11614v3`:
 - `integral_polylog_four_neg_div_one_add` (Lemma 3):
   $\int_0^1 \frac{\mathrm{Li}_4(-x)}{1 + x}\,dx = \frac{17}{16}\zeta(5) -
   \frac{3}{8}\zeta(2)\zeta(3) - \frac{7}{8}\log 2\,\zeta(4)$.

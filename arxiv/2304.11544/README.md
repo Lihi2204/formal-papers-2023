@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2304.11544v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title:** A Short Note on Coproducts of Abelian pro-Lie Groups
 - **Authors:** Wolfgang Herfort, Karl H. Hofmann, Francesco G. Russo
 - **Source:** `arXiv:2304.11544v1` (`cond-3.tex`, dated 2023-04-23; published DOI `10.1007/s00605-023-01915-1`)

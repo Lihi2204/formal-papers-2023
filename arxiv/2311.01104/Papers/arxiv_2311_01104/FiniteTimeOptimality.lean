@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiacai Liu, Wenye Li, Dachao Lin, Ke Wei,
    Zhihua Zhang, "On the Convergence of Projected Policy Gradient for Any Constant Step Sizes",
-   arXiv:2311.01104 (v1), https://arxiv.org/abs/2311.01104v1. Original paper copyright (c) 2023
+   arXiv:2311.01104 (v6), https://arxiv.org/abs/2311.01104v6. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Finite-iteration optimality conditions for the prototype projected policy update, finite-iteration
 convergence of Projected Policy Gradient (PPG) for any positive constant step size, and
 self-contained sublinear and finite-iteration convergence of Projected Q-Ascent (PQA) for any
-positive constant step size from Section 4.1 of `arXiv:2311.01104v1`, proved under standard Lean
+positive constant step size from Section 4.1 of `arXiv:2311.01104v6`, proved under standard Lean
 axioms.
 
 ## Main declarations

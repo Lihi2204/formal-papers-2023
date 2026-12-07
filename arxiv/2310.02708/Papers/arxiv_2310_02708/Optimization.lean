@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Shanpu Shen, Matteo Nerini,
    Marco Di Renzo, Bruno Clerckx, "Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Mutual Coupling: Modeling and Optimization", arXiv:2310.02708 (v1),
-   https://arxiv.org/abs/2310.02708v1. Original paper copyright (c) 2023 the author(s), licensed
+   Mutual Coupling: Modeling and Optimization", arXiv:2310.02708 (v3),
+   https://arxiv.org/abs/2310.02708v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.Norm
 /-!
 # Mutual-Coupling-Aware BD-RIS SISO Optimization (Section III.A–III.B)
 
-Formalizes Sections III.A and III.B of `arXiv:2310.02708v1` under standard Lean axioms:
+Formalizes Sections III.A and III.B of `arXiv:2310.02708v3` under standard Lean axioms:
 
 1. **SISO channel bridge (`eq:p0`)**: equivalence between the `N = K = 1` specialization of
    `unilateralImpedanceChannel` and the SISO scalar objective `‖iterCoeffA ...‖ ^ 2`.
@@ -46,7 +46,7 @@ Formalizes Sections III.A and III.B of `arXiv:2310.02708v1` under standard Lean 
 
 ## Source correspondence
 
-- `FINAL_VERSION.tex` (`arXiv:2310.02708v1`, lines 238–363): Section III (`eq:p0`), Section III.A
+- `FINAL_VERSION.tex` (`arXiv:2310.02708v3`, lines 238–363): Section III (`eq:p0`), Section III.A
   (`Property 1`, `Property 2`, `eq:omega_blkdiag`, `eq:omega_cons`, `eq:p1`, `eq:update_Z`), and
   Section III.B (Neumann expansion, `eq:p2`, `eq:p`, `eq:p3`, `eq:omega`).
 

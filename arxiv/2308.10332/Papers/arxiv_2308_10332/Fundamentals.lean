@@ -48,7 +48,7 @@ generalized Eulerian numbers $E_{n,k}(\alpha, \beta; r)$ over $\mathbb{C}$, from
 
 ## Formalization Notes
 
-In `arXiv:2308.10332v1` (`main.tex`, lines 1141–1147), the infinite-matrix $\mathrm{LDU}$
+In `arXiv:2308.10332v4` (`main.tex`, lines 1141–1147), the infinite-matrix $\mathrm{LDU}$
 decomposition $\mathcal{V}(\alpha, \beta; r) = \mathcal{S}(\alpha, \beta; r) \mathcal{D}(\beta)
 \mathcal{P}^t$ states that the $(k, k)$ diagonal entry of $\mathcal{D}(\beta)$ is $\beta^k / k!$.
 Because $\hat S_{n,k} = \beta^k k!\, S_{n,k}$ (`main.tex`, line 714) and $\mathcal{V} =

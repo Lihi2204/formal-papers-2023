@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Zhang, Christof Schütte, "Understanding
    recent deep-learning techniques for identifying collective variables of molecular dynamics",
-   arXiv:2307.00365 (v1), https://arxiv.org/abs/2307.00365v1. Original paper copyright (c) 2023
+   arXiv:2307.00365 (v2), https://arxiv.org/abs/2307.00365v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Probability.Density
 # Effective Dynamics, Conditional Generator Identity, and Eigenvalue Comparison
 
 Formalization under standard Lean axioms of the effective Markovian collective-variable (CV)
-dynamics and eigenvalue comparison theory (`arXiv:2307.00365v1`, Section 2.2, Eqs. (11)–(13) and
+dynamics and eigenvalue comparison theory (`arXiv:2307.00365v2`, Section 2.2, Eqs. (11)–(13) and
 Proposition 2):
 
 1. **Conditional level-set measures and effective coefficients**: regular conditional probability
@@ -63,7 +63,7 @@ Proposition 2):
 
 ## Source correspondence
 
-`draft.tex` (`arXiv:2307.00365v1`, Section 2.2
+`draft.tex` (`arXiv:2307.00365v2`, Section 2.2
 `\label{subsec-motivations}`):
 * Eqs. (11)–(12): `condLevelMeasure`,
   `effectiveMeasure`, `effectiveDrift`, `effectiveDiffMatrix`, `effectiveGenerator`,
@@ -92,7 +92,7 @@ namespace Papers.arxiv_2307_00365
 section EffectiveCoefficients
 
 /-- Conditional probability distribution $\mu_z$ on level sets $\Sigma_z = \{x \mid \xi(x) = z\}$
-(`arXiv:2307.00365v1`, Eq. (12)). -/
+(`arXiv:2307.00365v2`, Eq. (12)). -/
 def condLevelMeasure {d k : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ) (β : ℝ)
     (hV : Continuous V) (h_int : Integrable (gibbsDensity V β) volume)
     (ξ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin k)) :
@@ -110,7 +110,7 @@ theorem condLevelMeasure_def {d k : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ
   rfl
 
 /-- Effective invariant probability measure $\widetilde{\mu} = \xi_\# \mu$ on $\mathbb{R}^k$
-(`arXiv:2307.00365v1`, Eq. (12)). -/
+(`arXiv:2307.00365v2`, Eq. (12)). -/
 def effectiveMeasure {d k : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ) (β : ℝ)
     (ξ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin k)) :
     Measure (EuclideanSpace ℝ (Fin k)) :=
@@ -132,7 +132,7 @@ theorem isProbabilityMeasure_effectiveMeasure {d k : ℕ} (V : EuclideanSpace �
     measure_univ]⟩
 
 /-- Effective drift vector field $\widetilde{b}(z) \in \mathbb{R}^k$ with components
-$\widetilde{b}_l(z) = \mathbf{E}_{\mu_z}(\mathcal{L}\xi_l)$ (`arXiv:2307.00365v1`, Eq. (11)). -/
+$\widetilde{b}_l(z) = \mathbf{E}_{\mu_z}(\mathcal{L}\xi_l)$ (`arXiv:2307.00365v2`, Eq. (11)). -/
 def effectiveDrift {d k : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ) (β : ℝ)
     (hV : Continuous V) (h_int : Integrable (gibbsDensity V β) volume)
     (ξ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin k))
@@ -181,7 +181,7 @@ theorem effectiveDrift_coord {d k : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ
   simpa [effectiveDrift] using h1 Finset.univ
 
 /-- Effective diffusion covariance matrix $(\widetilde{\sigma}\widetilde{\sigma}^\top)(z) =
-\mathbf{E}_{\mu_z}(\nabla\xi\,\nabla\xi^\top)$ (`arXiv:2307.00365v1`, Eq. (11)). -/
+\mathbf{E}_{\mu_z}(\nabla\xi\,\nabla\xi^\top)$ (`arXiv:2307.00365v2`, Eq. (11)). -/
 def effectiveDiffMatrix {d k : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ) (β : ℝ)
     (hV : Continuous V) (h_int : Integrable (gibbsDensity V β) volume)
     (ξ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin k))
@@ -212,7 +212,7 @@ theorem effectiveDiffMatrix_apply {d k : ℕ} (V : EuclideanSpace ℝ (Fin d) �
   rfl
 
 /-- Infinitesimal generator $\widetilde{\mathcal{L}}$ of the effective Markovian dynamics on
-$\mathbb{R}^k$ (`arXiv:2307.00365v1`, Eq. (11)):
+$\mathbb{R}^k$ (`arXiv:2307.00365v2`, Eq. (11)):
 $\widetilde{\mathcal{L}} g(z) = \langle \widetilde{b}(z), \nabla_z g(z) \rangle +
 \beta^{-1} \sum_{l, m} (\widetilde{\sigma}\widetilde{\sigma}^\top)_{l m}(z)\,
 \partial_l \partial_m g(z)$. -/
@@ -736,7 +736,7 @@ theorem pullbackLp_inner {d k : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ) (�
     ⟪pullbackLp V β ξ hξ u, pullbackLp V β ξ hξ v⟫_ℝ = ⟪u, v⟫_ℝ :=
   (pullbackLp V β ξ hξ).inner_map_map u v
 
-/-- **Effective dynamics eigenvalue lower bound** (`arXiv:2307.00365v1`, Proposition 2):
+/-- **Effective dynamics eigenvalue lower bound** (`arXiv:2307.00365v2`, Proposition 2):
 for every $i \ge 1$, the $i$-th nontrivial eigenvalue $\widetilde{\lambda}_i$ of the effective
 dynamics is at least the $i$-th true eigenvalue $\lambda_i$ of $-\mathcal{L}$. -/
 theorem effective_eigenvalue_ge
@@ -755,7 +755,7 @@ theorem effective_eigenvalue_ge
   φ.eigenvalue_le_of_isometry_spectralEnergy hlam φ_eff hlam_eff
     (pullbackLp V β ξ hξ).toLinearMap (pullbackLp_inner V β ξ hξ) h_zero h_energy hi
 
-/-- **Effective dynamics quantitative eigenvalue upper bound** (`arXiv:2307.00365v1`,
+/-- **Effective dynamics quantitative eigenvalue upper bound** (`arXiv:2307.00365v2`,
 Proposition 2): for every $i \in \mathbb{N}$,
 $\widetilde{\lambda}_i \le \lambda_i + \mathcal{E}(\varphi_i - \widetilde{\varphi}_i \circ \xi)$.
 -/
@@ -775,7 +775,7 @@ theorem effective_eigenvalue_le_add_energy
   φ.eigenvalue_le_add_spectralEnergy_sub hlam_nn φ_eff
     (pullbackLp V β ξ hξ).toLinearMap (pullbackLp_inner V β ξ hξ) h_energy i
 
-/-- **Exact spectral matching for eigenfunction collective variables** (`arXiv:2307.00365v1`,
+/-- **Exact spectral matching for eigenfunction collective variables** (`arXiv:2307.00365v2`,
 Proposition 2): when the CV coordinates span the leading $k$ nontrivial eigenfunctions
 $\varphi_1, \dots, \varphi_k$ via pullback, $\widetilde{\lambda}_i = \lambda_i$ for all
 $1 \le i \le k$. -/

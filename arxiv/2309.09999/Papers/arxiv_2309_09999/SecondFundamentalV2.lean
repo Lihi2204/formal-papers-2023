@@ -13,6 +13,7 @@ public import Papers.arxiv_2309_09999.SecondFundamentalV2Pre
 
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2309_09999.Exactness
 import Papers.arxiv_2309_09999.CycleSeparation
 
 /-!

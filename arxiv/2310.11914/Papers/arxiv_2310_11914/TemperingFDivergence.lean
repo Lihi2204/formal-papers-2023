@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Nicolas Chopin, Francesca R. Crucinio, Anna Korba, "A connection between Tempering and Entropic
-   Mirror Descent", arXiv:2310.11914 (v1), https://arxiv.org/abs/2310.11914. Original paper
+   Mirror Descent", arXiv:2310.11914 (v3), https://arxiv.org/abs/2310.11914. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 import Mathlib.MeasureTheory.Measure.LogLikelihoodRatio
 /-! # Tempering Path, Schedule Bijection, f-Divergence Expansion, and KL Identities
-Sections 3.1 & 5, Proposition 2, and Appendices B & E of `arXiv:2310.11914v1`, proved under
+Sections 3.1 & 5, Proposition 2, and Appendices B & E of `arXiv:2310.11914v3`, proved under
 standard Lean axioms: tempering path, schedule-step-size bijection & KL rate, Fisher information,
 second-order $f$-divergence asymptotic, and variational, integral, derivative, and bias KL laws. -/
 open MeasureTheory Filter Topology Asymptotics InformationTheory

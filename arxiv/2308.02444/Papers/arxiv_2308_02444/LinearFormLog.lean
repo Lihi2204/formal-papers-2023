@@ -25,40 +25,40 @@ bounds, and the pairwise-coprime positive-integer formulation of the $abc$ conje
 Section 2 (together with the prime linear-form corollary used in Section 3) of C. L. Stewart,
 *On sequences of integers with small prime factors* (`arXiv:2308.02444`).
 
-The linear-form lower bounds (`Rat.exists_linearForm_log_lower_bound` and
-`Nat.exists_prime_linearForm_log_lower_bound`) deduce Stewart's rational and prime logarithm
+The linear-form lower bounds (`exists_linearForm_log_lower_bound` and
+`exists_prime_linearForm_log_lower_bound`) deduce Stewart's rational and prime logarithm
 estimates from Matveev's explicit lower bound (`PaperLib.Real.matveev_linearForm_log`); all other
 results in this module are proved under standard Lean axioms.
 
 ## Main declarations
 
-- `Rat.mulHeight₁_eq_max_of_coprime`: for coprime integers $a, b$ with $b > 0$, the multiplicative
+- `mulHeight₁_eq_max_of_coprime`: for coprime integers $a, b$ with $b > 0$, the multiplicative
   height `Height.mulHeight₁ ((a : ℚ) / b)` equals $\max(\lvert a \rvert, \lvert b \rvert)$.
-- `Rat.abs_log_le_log_mulHeight₁`: for $\alpha \in \mathbb{Q}$ with $\alpha > 0$,
+- `abs_log_le_log_mulHeight₁`: for $\alpha \in \mathbb{Q}$ with $\alpha > 0$,
   $\lvert \log \alpha \rvert \le \log H(\alpha)$.
-- `Nat.linearIndependent_rat_log_prime`: the real logarithms $\log p_1, \dots, \log p_n$ of
+- `linearIndependent_rat_log_prime`: the real logarithms $\log p_1, \dots, \log p_n$ of
   distinct primes are linearly independent over $\mathbb{Q}$.
-- `Rat.exists_linearForm_log_lower_bound`: universal positive constant $c_0 > 0$ such that any
+- `exists_linearForm_log_lower_bound`: universal positive constant $c_0 > 0$ such that any
   $\mathbb{Q}$-linearly independent tuple of logarithms of positive rationals $\alpha_1, \dots,
   \alpha_n$ with heights bounded by $A_i \ge 3$ and nonzero integer coefficients $\lvert b_i \rvert
   \le B$ ($B \ge 3$) satisfies $\log \lvert \sum_i b_i \log \alpha_i \rvert > -c_0^n \bigl(\prod_i
   \log A_i\bigr) \log B$.
-- `Nat.exists_prime_linearForm_log_lower_bound`: prime-base specialization for distinct primes
+- `exists_prime_linearForm_log_lower_bound`: prime-base specialization for distinct primes
   $p_1, \dots, p_r$ and integer exponents $l_1, \dots, l_r$ (not all zero, allowing zero entries
   and $p_j = 2$) bounded by $B \ge 3$.
-- `TauCeti.abcConjecture_iff_pairwise_coprime_pos`: equivalence between `TauCeti.AbcConjecture`
+- `abcConjecture_iff_pairwise_coprime_pos`: equivalence between `TauCeti.AbcConjecture`
   and the formulation in terms of pairwise coprime positive integers $x + y = z$ and the squarefree
   radical $G = \prod_{p \mid x y z} p$.
 
 ## Source correspondence
 
-- Section 2, rational height definition (lines 191–194): `Rat.mulHeight₁_eq_max_of_coprime`,
-  `Rat.abs_log_le_log_mulHeight₁`.
-- Section 2, Lemma 3 (`\label{lem 1}`, lines 195–208): `Rat.exists_linearForm_log_lower_bound`.
-- Section 3, prime linear-form step (`\label{12}`, lines 253–265):
-  `Nat.linearIndependent_rat_log_prime`, `Nat.exists_prime_linearForm_log_lower_bound`.
-- Section 2, Conjecture 5 (`\label{con}`, lines 223–238):
-  `TauCeti.abcConjecture_iff_pairwise_coprime_pos`.
+- Section 2, rational height definition (lines 191–194): `mulHeight₁_eq_max_of_coprime`,
+  `abs_log_le_log_mulHeight₁`.
+- Section 2, Lemma 3 (lines 195–208): `exists_linearForm_log_lower_bound`.
+- Section 3, prime linear-form step (Eq. `(12)`, lines 253–265):
+  `linearIndependent_rat_log_prime`, `exists_prime_linearForm_log_lower_bound`.
+- Section 2, Conjecture 5 (lines 223–238):
+  `abcConjecture_iff_pairwise_coprime_pos`.
 
 ## Formalization notes
 
@@ -67,20 +67,20 @@ None.
 
 public section
 
-namespace Rat
+namespace Papers.arxiv_2308_02444
 
 /-- For coprime integers `a` and `b` with `0 < b`, the multiplicative height of `(a : ℚ) / b`
 equals `max |(a : ℝ)| |(b : ℝ)|`. -/
 theorem mulHeight₁_eq_max_of_coprime {a b : ℤ} (hab : IsCoprime a b) (hb : 0 < b) :
     Height.mulHeight₁ ((a : ℚ) / b) = max |(a : ℝ)| |(b : ℝ)| := by
   have hcop : a.natAbs.Coprime b.natAbs := Int.isCoprime_iff_nat_coprime.mp hab
-  have hnum : ((a : ℚ) / b).num = a := num_div_eq_of_coprime hb hcop
-  have hden : (((a : ℚ) / b).den : ℤ) = b := den_div_eq_of_coprime hb hcop
+  have hnum : ((a : ℚ) / b).num = a := Rat.num_div_eq_of_coprime hb hcop
+  have hden : (((a : ℚ) / b).den : ℤ) = b := Rat.den_div_eq_of_coprime hb hcop
   have hb_pos : (0 : ℝ) < b := Int.cast_pos.mpr hb
   have hb_eq : (((a : ℚ) / b).den : ℝ) = |(b : ℝ)| := by
     rw [show (((a : ℚ) / b).den : ℝ) = ((((a : ℚ) / b).den : ℤ) : ℝ) by norm_cast,
       hden, abs_of_pos hb_pos]
-  rw [mulHeight₁_eq_max, hnum, Nat.cast_max, Nat.cast_natAbs, Int.cast_abs, hb_eq]
+  rw [Rat.mulHeight₁_eq_max, hnum, Nat.cast_max, Nat.cast_natAbs, Int.cast_abs, hb_eq]
 
 /-- For every positive rational number `α`, the absolute value of `log α` is bounded above by the
 logarithm of its multiplicative height `Height.mulHeight₁ α`. -/
@@ -90,10 +90,10 @@ theorem abs_log_le_log_mulHeight₁ {α : ℚ} (hα : 0 < α) :
   have hnum_ge : (1 : ℝ) ≤ (α.num : ℝ) := by exact_mod_cast hnum_pos
   have hden_ge : (1 : ℝ) ≤ (α.den : ℝ) := by exact_mod_cast α.den_pos
   have hnum_le : (α.num : ℝ) ≤ Height.mulHeight₁ α := by
-    rw [mulHeight₁_eq_max, Nat.cast_max, Nat.cast_natAbs, Int.cast_abs,
+    rw [Rat.mulHeight₁_eq_max, Nat.cast_max, Nat.cast_natAbs, Int.cast_abs,
       abs_of_pos (by linarith : (0 : ℝ) < α.num)]
     exact le_max_left _ _
-  have hden_le : (α.den : ℝ) ≤ Height.mulHeight₁ α := den_le_mulHeight₁ α
+  have hden_le : (α.den : ℝ) ≤ Height.mulHeight₁ α := Rat.den_le_mulHeight₁ α
   have hlog_num_nn : 0 ≤ Real.log (α.num : ℝ) := Real.log_nonneg hnum_ge
   have hlog_den_nn : 0 ≤ Real.log (α.den : ℝ) := Real.log_nonneg hden_ge
   have hlog_num_le : Real.log (α.num : ℝ) ≤ Real.log (Height.mulHeight₁ α) :=
@@ -102,10 +102,6 @@ theorem abs_log_le_log_mulHeight₁ {α : ℚ} (hα : 0 < α) :
     Real.log_le_log (by linarith) hden_le
   rw [Rat.cast_def, Real.log_div (by linarith) (by linarith), abs_le]
   constructor <;> linarith
-
-end Rat
-
-namespace Nat
 
 private lemma prod_prime_pow_factorization {n : ℕ} {p : Fin n → ℕ} (hp : ∀ i, (p i).Prime)
     (hinj : Function.Injective p) (u : Fin n → ℕ) (k : Fin n) :
@@ -201,10 +197,6 @@ theorem linearIndependent_rat_log_prime
   have hnum_zero : (c i).num = 0 :=
     (_root_.mul_eq_zero.mp hbi).resolve_right hprod_ne
   exact Rat.num_eq_zero.mp hnum_zero
-
-end Nat
-
-namespace Rat
 
 private lemma one_lt_log_three : 1 < Real.log 3 := by
   have h1 : (5 / 6 : ℝ) ≤ Real.exp (-1 / 6 : ℝ) := by
@@ -410,10 +402,6 @@ theorem exists_linearForm_log_lower_bound :
     have hM_bound := matveevLowerBoundRHS_one_add_one_le hn hprod_ge1 hlogB_gt1.le
     linarith
 
-end Rat
-
-namespace Nat
-
 /-- Prime-base linear-form-in-logarithms lower bound: there exists an absolute constant `c₃ > 1`
 such that for any `1 ≤ r`, any injective family of primes `p : Fin r → ℕ`, any integer exponent
 tuple `l : Fin r → ℤ` with at least one nonzero entry and `|(l j : ℝ)| ≤ B` (`3 ≤ B`),
@@ -428,7 +416,7 @@ theorem exists_prime_linearForm_log_lower_bound :
         3 ≤ B →
         -c₃ ^ r * (∏ j, Real.log (p j : ℝ)) * Real.log B <
           Real.log |∑ j, (l j : ℝ) * Real.log (p j : ℝ)| := by
-  obtain ⟨c₀, hc₀_pos, hc₀_bound⟩ := Rat.exists_linearForm_log_lower_bound
+  obtain ⟨c₀, hc₀_pos, hc₀_bound⟩ := exists_linearForm_log_lower_bound
   let c₃ : ℝ := 2 * max c₀ 1
   have hc₃_gt1 : 1 < c₃ := by
     have h1 : (1 : ℝ) ≤ max c₀ 1 := le_max_right c₀ 1
@@ -480,7 +468,7 @@ theorem exists_prime_linearForm_log_lower_bound :
     have hlog34 : Real.log 3 ≤ Real.log 4 := Real.log_le_log (by norm_num) (by norm_num)
     have h4 : Real.log (4 : ℝ) = 2 * Real.log 2 := by
       rw [show (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num, Real.log_pow, Nat.cast_ofNat]
-    linarith [Rat.one_lt_log_three]
+    linarith [one_lt_log_three]
   have h2log_ge1 : ∀ j : Fin r, 1 ≤ 2 * Real.log (p j : ℝ) := by
     intro j
     have hp2 : (2 : ℝ) ≤ (p j : ℝ) := by exact_mod_cast (hp j).two_le
@@ -556,10 +544,6 @@ theorem exists_prime_linearForm_log_lower_bound :
   rw [hsum_eq] at hlow
   linarith
 
-end Nat
-
-namespace TauCeti
-
 /-- Equivalence between `TauCeti.AbcConjecture` and the formulation over pairwise coprime positive
 integers `x, y, z` satisfying `x + y = z` with strict inequality against the squarefree radical
 `∏ p ∈ (x * y * z).primeFactors, p`. -/
@@ -570,7 +554,7 @@ theorem abcConjecture_iff_pairwise_coprime_pos :
         x.Coprime y → x.Coprime z → y.Coprime z →
         x + y = z →
         (z : ℝ) < c * ((∏ p ∈ (x * y * z).primeFactors, p : ℕ) : ℝ) ^ (1 + ε) := by
-  rw [abcConjecture_iff_nat]
+  rw [TauCeti.abcConjecture_iff_nat]
   refine forall₂_congr fun ε _ ↦ ⟨fun ⟨C, hC⟩ ↦ ?_, fun ⟨c, _, hc⟩ ↦ ?_⟩
   · refine ⟨max C 0 + 1, by positivity, fun x y z hx hy _ hxy _ _ hxyz ↦ ?_⟩
     have hle := hC x y z hx hy hxy hxyz
@@ -593,6 +577,6 @@ theorem abcConjecture_iff_pairwise_coprime_pos :
     rw [← Nat.radical_eq_prod_primeFactors] at hlt
     exact hlt.le
 
-end TauCeti
+end Papers.arxiv_2308_02444
 
 end

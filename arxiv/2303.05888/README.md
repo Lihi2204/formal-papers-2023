@@ -1,5 +1,7 @@
 # Formalization of *A Distributionally Robust Random Utility Model* (`arXiv:2303.05888v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical definitions, assumptions, lemmas, propositions, theorems, corollaries, and analytical examples in **David Müller, Emerson Melo, and Ruben Schlotter**, *A Distributionally Robust Random Utility Model* (`arXiv:2303.05888v1`, `Robust_RUM_March_2023_copy.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

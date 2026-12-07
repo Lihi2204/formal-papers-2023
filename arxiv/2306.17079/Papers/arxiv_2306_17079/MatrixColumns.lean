@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Pasini, "Embeddings and hyperplanes
-   of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$", arXiv:2306.17079 (v1),
+   of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$", arXiv:2306.17079 (v2),
    https://arxiv.org/abs/2306.17079. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This file formalizes Subsection 4.2.2 (`\label{sec riciclo}`, Lemmas 4.5–4.8, where at most one
 column of the skeleton $R$ is null) and completes Proposition 4.1 for all
 $n \ge 2$ and all fields $\mathbb{F}$ in Antonio Pasini, *Embeddings and hyperplanes of the Lie
-incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v1`), under standard Lean axioms.
+incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v2`), under standard Lean axioms.
 
 ## Main declarations
 

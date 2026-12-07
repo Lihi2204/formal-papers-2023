@@ -33,14 +33,14 @@ root of unity `Papers.«arxiv-2304.06316».dedekindOmega` and its $k$-th power (
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - Proof of `\label{bound}` (`L456–465`):
+  - Proof of Lemma 3.1 (`L456–465`):
     `Papers.«arxiv-2304.06316».dedekindOmega_eq_jacobiSym_mul_exp`,
     `Papers.«arxiv-2304.06316».dedekindOmega_pow_eq_jacobiSym_pow_mul_exp`.
 
 ## Formalization notes
 
-See `README.md#formalization-notes` regarding the conjugate sign of $k$ in `\eqref{asym-form-1}`
-and `\eqref{asym-form-2}`.
+See `README.md#formalization-notes` regarding the conjugate sign of $k$ in Eq. (3.1)
+and Eq. (3.2).
 -/
 
 public section

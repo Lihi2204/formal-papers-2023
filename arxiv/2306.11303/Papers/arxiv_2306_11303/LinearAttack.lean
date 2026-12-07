@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Ilia Ilmer, Alexey
    Ovchinnikov, Vladimir Shpilrain, "BASS: Boolean Automorphisms Signature Scheme",
-   arXiv:2306.11303 (v1), https://arxiv.org/abs/2306.11303v1. Original paper copyright (c) 2023
+   arXiv:2306.11303 (v2), https://arxiv.org/abs/2306.11303v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2306_11303.SignatureScheme
 /-!
 # Suggested Parameters, Monte Carlo Accuracy Bound, and Linear Algebra Attack Dimension
 
-This module formalizes Sections 5, 6, 6.1, and 8 of `arXiv:2306.11303v1` on the canonical shared
+This module formalizes Sections 5, 6, 6.1, and 8 of `arXiv:2306.11303v2` on the canonical shared
 carriers `Fin n → Bool`, `boolToRing ℤ`, and `evalBool ℤ`:
 - Section 5 (`\label{parameters}`, lines 314–335): suggested parameters ($n = 31$, $t = 3$,
   $b = 3$, $d = 2$, $r = 1$, $N = 3000$, $\epsilon = 3\% = 3 / 100$);
@@ -87,7 +87,7 @@ carriers `Fin n → Bool`, `boolToRing ℤ`, and `evalBool ℤ`:
 
 ## Formalization Notes
 
-In `arXiv:2306.11303v1`, Section 8 (`BASS_paper_lncs.tex`, line 434), the combinations-with-
+In `arXiv:2306.11303v2`, Section 8 (`BASS_paper_lncs.tex`, line 434), the combinations-with-
 repetitions count $\binom{57}{30}$ counts monomials in $31$ variables of degree *exactly* $27$
 (`card_monomialsDegreeEq_31_27`), whereas the number of monomials of degree *at most* $27$ is
 $\binom{58}{31} = 26{,}252{,}279{,}997{,}448{,}736$ (`card_monomialsDegreeLe_31_27`,

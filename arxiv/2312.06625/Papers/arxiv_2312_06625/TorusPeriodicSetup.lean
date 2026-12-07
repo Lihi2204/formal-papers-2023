@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinyan Guo, Chenchen Mou, Xianjin Yang,
    Chao Zhou, "Decoding Mean Field Games from Population and Environment Observations By
-   Gaussian Processes", arXiv:2312.06625 (v1), https://arxiv.org/abs/2312.06625. Original paper
+   Gaussian Processes", arXiv:2312.06625 (v2), https://arxiv.org/abs/2312.06625. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ This module formalizes lattice periodicity on `Fin d → ℝ`, unit-square domai
 `[0, 1)^2`, and `[-1/2, 1/2)^2`, Haar measure integral equivalences on `UnitAddTorus (Fin 2)`,
 and the periodic smooth benchmark potentials `V_ex1`–`V_ex5` from Section 5 of Guo, Mou, Yang,
 and Zhou, "Decoding Mean Field Games from Population and Environment Observations By Gaussian
-Processes" (`arXiv:2312.06625v1`), under standard Lean axioms.
+Processes" (`arXiv:2312.06625v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Processes" (`arXiv:2312.06625v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Sections 5.1–5.5 (`arXiv:2312.06625v1`): periodic torus domains and benchmark potentials.
+* Sections 5.1–5.5 (`arXiv:2312.06625v2`): periodic torus domains and benchmark potentials.
 
 ## Formalization Notes
 

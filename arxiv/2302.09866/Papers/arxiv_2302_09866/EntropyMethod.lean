@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florent Barret, Niccolò Torri,
    "Hydrodynamic limit of the Schelling model with spontaneous Glauber and Kawasaki dynamics",
-   arXiv:2302.09866v2, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
+   arXiv:2302.09866v4, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Variational
 # Section 4 Relative Entropy Method and Discrete Hydrodynamic Approximation
 
 This module formalizes Section 4 (lines 667–712) and Section 4.1.4 (lines 1345–1356) of Barret and
-Torri (`arXiv:2302.09866v2`) under standard Lean axioms: finiteness and continuity of the relative
+Torri (`arXiv:2302.09866v4`) under standard Lean axioms: finiteness and continuity of the relative
 entropy $\mathcal{H}_N(t) = D_{\mathrm{KL}}(\mu_t^N \| \nu_{u^N(t)})$, the differential relative
 entropy bound (`\label{eq:goalJ_t}`) cancelling the Kawasaki current error against the Dirichlet
 dissipation, Grönwall integration (`\label{eq:control-entropy}`), sub-volume

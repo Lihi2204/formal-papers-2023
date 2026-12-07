@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengminjie Chen, Donglei Du, Wenguo Yang,
    Dachuan Xu, Suixiang Gao, "Continuous Non-monotone DR-submodular Maximization with
-   Down-closed Convex Constraint", arXiv:2307.09616 (v1), https://arxiv.org/abs/2307.09616.
+   Down-closed Convex Constraint", arXiv:2307.09616 (v3), https://arxiv.org/abs/2307.09616.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 # Problem Domain, Quadratic Objectives, and Preliminary DR-Submodular Theory
 
 Core problem carriers, coordinate operations, smoothness and stationarity predicates, non-monotone
-quadratic programming instances, and preliminary lemmas for `arXiv:2307.09616v1` (*Continuous
+quadratic programming instances, and preliminary lemmas for `arXiv:2307.09616v3` (*Continuous
 Non-monotone DR-submodular Maximization with Down-closed Convex Constraint*), proved under
 standard Lean axioms.
 
@@ -99,7 +99,7 @@ standard Lean axioms.
 
 ## Formalization notes
 
-Two edge-case refinements in Section 2 of `arXiv:2307.09616v1` (`sample.tex`) are documented
+Two edge-case refinements in Section 2 of `arXiv:2307.09616v3` (`sample.tex`) are documented
 with counterexamples and paired with sharp formalized statements:
 1. In Lemma 5 (`sample.tex`, Eq. (9), line 227), writing the box vertex via zero-padded
    coordinate restrictions `l_{Sᶜ} ⊔ u_S` agrees with `(fun i ↦ if i ∈ S then u i else l i)`

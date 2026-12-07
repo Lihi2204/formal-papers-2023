@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Douglas T. Pfeffer, J. Darby Smith, William
-   Severa, "Induced Distributions from Generalized Unfair Dice", arXiv:2309.07366 (v1),
+   Severa, "Induced Distributions from Generalized Unfair Dice", arXiv:2309.07366 (v2),
    https://arxiv.org/abs/2309.07366. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.StrongLaw
 # Mutual Singularity for Two Dice and Singularity of Non-i.i.d. Coins
 
 This module formalizes the two-die mutual-singularity result and the independent
-non-identically distributed coin-flip singularity result from `arXiv:2309.07366v1`
+non-identically distributed coin-flip singularity result from `arXiv:2309.07366v2`
 (*Induced Distributions from Generalized Unfair Dice* by Douglas T. Pfeffer, J. Darby Smith,
 and William Severa).
 

@@ -757,7 +757,6 @@ For a connected-interior subgraph $W \ne X$, the following are equivalent (`List
 theorem tfae_not_isDirichletL1Liouville_of_connected (hb : IsGraphWeight b)
     (hfin : IsLocallyFiniteWeight b) (hconn : (supportGraph b hb).Connected) {m : X → ℝ}
     (hm : ∀ z, 0 < m z) {W : Set X} (hW : W ≠ Set.univ)
-    (hWne : (subgraphInterior b W).Nonempty)
     (hWconn : ((supportGraph b hb).induce (subgraphInterior b W)).Connected) :
     List.TFAE [
       ¬ IsDirichletL1Liouville b m W,
@@ -783,7 +782,7 @@ theorem tfae_not_isDirichletL1Liouville_of_connected (hb : IsGraphWeight b)
     exact (subgraphMeanExitTime_lt_top_iff_summable hb hfin hconn hm hW x).mp (h3 x hxW).1
   tfae_have 2 → 1 := by
     intro h2
-    obtain ⟨x₀, hx₀int⟩ := hWne
+    obtain ⟨⟨x₀, hx₀int⟩⟩ := hWconn.nonempty
     have hlt := (subgraphMeanExitTime_lt_top_iff_summable hb hfin hconn hm hW x₀).mpr
       (h2 x₀ (subgraphInterior_subset b W hx₀int))
     exact (not_isDirichletL1Liouville_iff_exists_subgraphMeanExitTime_lt_top

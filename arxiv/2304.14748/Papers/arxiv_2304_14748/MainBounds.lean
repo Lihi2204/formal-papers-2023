@@ -44,8 +44,8 @@ $n^\star(\varepsilon, d; \Lambda^{\mathrm{std}}) \le 2 c_1 n^\star(\varepsilon /
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Subsection 2.4 and Section 3):
-* Subsection 2.4 (`\label{thm2.1}`–`\label{2.19}`, Theorems 2.1–2.4):
+From `main.tex` (`arXiv:2304.14748v1`, Subsection 2.4 and Section 3):
+* Subsection 2.4 (Theorems 2.1–2.4):
   `thm2_1_samplingNumber_rkhs_le`, `thm2_2_samplingNumber_periodic_le`,
   `thm2_2_minWorstCaseErr_periodic_le`, `thm2_3_infoComplexity_std_le`,
   `thm2_4_periodic_tractability`.
@@ -580,7 +580,7 @@ private lemma christoffelSup_periodicSys (d : ℕ) (hd : 1 ≤ d) (ω : (Fin d �
   rw [christoffelSup_def]
   simp [christoffelAt_periodicSys]
 
-/-- **Theorem 2.2 (`\label{2.19-0}`, sampling-number form)**: there exist absolute constants
+/-- **Theorem 2.2 (Eq. (2.16), sampling-number form)**: there exist absolute constants
 `c₁, c₂ : ℕ` (`1 ≤ c₁`, `1 ≤ c₂`) such that for every `1 ≤ d`, every weight `ω`, and all `m : ℕ`
 (including `m = 0` and `1 ≤ m`),
 $$g_{c_1 m}(\mathrm{APP}_{\infty, d}) \le c_2 \, a_{m+1}(\mathrm{APP}_{\infty, d}).$$ -/
@@ -753,7 +753,7 @@ theorem thm2_2_samplingNumber_periodic_le :
           Real.sqrt_le_sqrt hsq_bound
       _ = (c₂ : ℝ) * approxNumber ℂ (periodicEmbeddingInfty d ω) m := Real.sqrt_sq h2
 
-/-- **Theorem 2.2 (`\label{2.19-0}`, minimal worst-case error form)**:
+/-- **Theorem 2.2 (Eq. (2.16), minimal worst-case error form)**:
 $$e(c_1 m, \mathrm{APP}_{\infty, d}; \Lambda^{\mathrm{std}})
   \le c_2 e(m, \mathrm{APP}_{\infty, d}; \Lambda^{\mathrm{all}}).$$ -/
 theorem thm2_2_minWorstCaseErr_periodic_le :

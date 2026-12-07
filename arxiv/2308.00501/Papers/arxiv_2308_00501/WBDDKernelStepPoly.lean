@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -66,7 +66,8 @@ theorem computableInPolyTime_wbddInit :
   have hG' := encGraph_mk_polyTime hvs (encGraph_edges_polyTime hG)
   exact ofFunEqP (encWBDDState_mk_polyTime hG' hk hr hws' (const true)) fun x => wbddInit_eq x
 
-private theorem computableInPolyTime_wbddBatchRule2 :
+/-- `wbddBatchRule2` is computable in polynomial time. -/
+theorem computableInPolyTime_wbddBatchRule2 :
     ComputableInPolyTime wbddBatchRule2 encWBDDState encWBDDState := by
   have hG := encWBDDState_graph_polyTime id'
   have hk := encWBDDState_k_polyTime id'
@@ -120,7 +121,8 @@ private theorem wbddPair_filterNe_weights :
     (encWBDDState_graph_polyTime (wbddPair_fst.comp (fst _ _)))
     (encWBDDState_weights_polyTime (wbddPair_fst.comp (fst _ _))) (snd _ _))
 
-private theorem computableInPolyTime_wbddApplyRule3 :
+/-- `wbddApplyRule3` is computable in polynomial time. -/
+theorem computableInPolyTime_wbddApplyRule3 :
     ComputableInPolyTime (fun p : WBDDState × ℕ => wbddApplyRule3 p.1 p.2)
       (encPair encWBDDState encNat) encWBDDState := by
   have hG := encWBDDState_graph_polyTime wbddPair_fst
@@ -138,7 +140,8 @@ private theorem computableInPolyTime_wbddApplyRule3 :
   exact ofFunEqP (ComputableInPolyTime.ite hk0 hfalse htrue) fun p => by
     rw [wbddApplyRule3_eq]; simp
 
-private theorem computableInPolyTime_wbddApplyRule4 :
+/-- `wbddApplyRule4` is computable in polynomial time. -/
+theorem computableInPolyTime_wbddApplyRule4 :
     ComputableInPolyTime (fun p : WBDDState × ℕ => wbddApplyRule4 p.1 p.2)
       (encPair encWBDDState encNat) encWBDDState := by
   have hG := encWBDDState_graph_polyTime wbddPair_fst
@@ -147,7 +150,8 @@ private theorem computableInPolyTime_wbddApplyRule4 :
     (encWBDDState_r_polyTime wbddPair_fst) wbddPair_filterNe_weights (const true)) fun p =>
     wbddApplyRule4_eq p.1 p.2
 
-private theorem computableInPolyTime_wbddApplyRule5 :
+/-- `wbddApplyRule5` is computable in polynomial time. -/
+theorem computableInPolyTime_wbddApplyRule5 :
     ComputableInPolyTime (fun p : WBDDState × ℕ => wbddApplyRule5 p.1 p.2)
       (encPair encWBDDState encNat) encWBDDState := by
   have hst := wbddPair_fst

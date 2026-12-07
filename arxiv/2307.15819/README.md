@@ -1,5 +1,7 @@
 # Small-Time Controllability for the Nonlinear Schrödinger Equation on $\mathbb{R}^N$ via Bilinear Electromagnetic Fields (`arXiv:2307.15819`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Alessandro Duca and Eugenio Pozzoli, *"Small-time controllability for the nonlinear Schrödinger equation on $\mathbb{R}^N$ via bilinear electromagnetic fields"* (`arXiv:2307.15819`, *SIAM Journal on Control and Optimization*, 2024, DOI `10.1137/23m1590305`, source `revised_ale_2.tex`), strictly inside `namespace Papers.arxiv_2307_15819`.
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caleb Ju, Serif Yesil, Mengyuan Sun,
    Chandra Chekuri, Edgar Solomonik, "Efficient parallel implementation of the multiplicative
-   weight update method for graph-based linear programs", arXiv:2307.03307 (v1),
+   weight update method for graph-based linear programs", arXiv:2307.03307 (v3),
    https://arxiv.org/abs/2307.03307. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 # Iteration-Count Convergence Bound for Parallel MWU
 
 This module proves the `Õ(ε⁻³)` iteration-count convergence bound (`mwuTrace_iter_bound`) of
-`arXiv:2307.03307v1` (Ju, Yesil, Sun, Chekuri, and Solomonik) for both standard-step MWU
+`arXiv:2307.03307v3` (Ju, Yesil, Sun, Chekuri, and Solomonik) for both standard-step MWU
 (`useLineSearch = false`, Algorithm 1) and bang-for-buck line-search MWU (`useLineSearch = true`,
 Algorithm 2) under standard Lean axioms.
 

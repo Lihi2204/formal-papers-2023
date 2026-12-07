@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Jin, Emmanuel J. Candès, "Model-free
    selective inference under covariate shift via weighted conformal p-values", arXiv:2307.09291
-   (v1), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Observational and Randomized ITE Extensions (Corollaries 5.1, 5.3, and 5.4)
 
 Complements `Papers.arxiv_2307_09291.CausalITE` for Section 5 (`ite.tex`) of Jin and Candès
-(`arXiv:2307.09291v1`) under standard Lean axioms: deterministic unweighted BH
+(`arXiv:2307.09291v2`) under standard Lean axioms: deterministic unweighted BH
 (`ite_randomized_bh_{tieInclusive_fdr_le,det_fdr_le_of_ae_ne,det_fdr_le_of_atomless}`), Erratum 1
 (`ite_randomized_bh_strict_tie_counterexample`), atomless strict-`<` Corollary 5.3
 (`ite_weight_{Dtm,Homo,Hete}_fdr_le_of_atomless`), and Corollary 5.4 extensions

@@ -1,10 +1,12 @@
 # Asymptotic Equivalence of a Subclass of WCLT Non-Degenerate GKSL Generators
 
-Lean 4 formalization of Jorge R. Bolaños-Servín, *"Asymptotic equivalence of a subclass of WCLT non degenerate GKSL generator"*, `arXiv:2305.10514v1` (`https://arxiv.org/abs/2305.10514`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jorge R. Bolaños-Servín, *"Asymptotic equivalence of a subclass of WCLT non degenerate GKSL generator"*, `arXiv:2305.10514v2` (`https://arxiv.org/abs/2305.10514`).
 
 ## Formalization Notes
 
-The notes below record minor mathematical discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2305.10514v1`) during formalization, along with compiling Lean 4 counterexamples on genuine carriers in `Papers/arxiv_2305_10514/ErrataCounterexamples.lean` and the amended statements proved in the main development.
+The notes below record minor mathematical discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2305.10514v2`) during formalization, along with compiling Lean 4 counterexamples on genuine carriers in `Papers/arxiv_2305_10514/ErrataCounterexamples.lean` and the amended statements proved in the main development.
 
 ### 1. Proposition 3 (Section 2.3, `main.tex` lines 206–207, Equation (4) `\label{M-circ}`): Number of Kraus Operators for $\mathcal{B}$-Invariant CP Maps
 
@@ -40,21 +42,21 @@ The notes below record minor mathematical discrepancies identified in the compil
 - **Title**: *Asymptotic equivalence of a subclass of WCLT non degenerate GKSL generator*
 - **Author(s)**: Jorge R. Bolaños-Servín
 - **Copyright**: Copyright © 2023 Jorge R. Bolaños-Servín (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.10514 (`arXiv:2305.10514v1`); arXiv math-ph (2023)
+- **Source**: https://arxiv.org/abs/2305.10514 (`arXiv:2305.10514v2`); arXiv math-ph (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All formalizable results in Sections 1–6 of `arXiv:2305.10514v1` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2305_10514`:
+All formalizable results in Sections 1–6 of `arXiv:2305.10514v2` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2305_10514`:
 
 1. **Asymptotic Equivalence & Gray's Theory (Section 2)**: Hilbert–Schmidt and normalized Hilbert–Schmidt norms, asymptotic equivalence (Definition 1, `AsymptoticallyEquivalent`), Gray's eigenvalue moment and polynomial distribution theorem (Theorem 2 / `\label{gray-theo}` and Eq. (1) / `\label{Hoff}`), Gray's circulant approximation $T_0^{(n)} \sim C^{(n)}$ for $\ell^1(\mathbb{Z})$ symbols (Eqs. (2) & (9) / `\label{gray}`), and block/principal-submatrix strong-norm bounds (Lemmas 12–13).
 2. **Diagonal & Cyclic-Diagonal Vectorizations and CP Superoperators (Sections 2.3–2.5 & 3)**: Orthogonal decompositions $M_n(\mathbb{C}) = \bigoplus_{l=-(n-1)}^{n-1} \mathcal{V}_l = \bigoplus_{j=0}^{n-1} \mathcal{B}_j$ (Eq. (3) / `\label{1Rdecomp}`), unitary vectorization isomorphisms $v$ and $b$, Kraus representations and complete positivity (`Matrix.IsCompletelyPositive`) of CP Toeplitz ($\Phi$) and CP circulant ($\tilde{\Phi}$) superoperators (Proposition 3 and Definition 4 / `\label{def}`), block-diagonal representations $[\tilde{\Phi}]_b = I_n \otimes C^{(n)}$ (Proposition 7 / `\label{iso-C}`) and $[\Phi]_v = \overline{\bigoplus}_l T_{|l|}^{(n)}$ (Lemma 8 & Theorem 9 / `\label{iso-T}`), and characteristic polynomial factorization and explicit eigenvalues/eigenvectors (Corollary 11(a)–(b) / `\label{block-spectrum}`).
 3. **Asymptotic Equivalence of CP Toeplitz and CP Circulant Maps (Section 4)**: Cyclic-diagonal block decomposition of $\Phi^{(n)} - \tilde{\Phi}^{(n)}$ (Eq. (11) / `\label{dif-phi}`), exact Hilbert–Schmidt difference formulas and $\frac{1}{n^2}\sum_{j=1}^{n-1} |(T_{-j}^{(n)} \oplus T_{n-j}^{(n)}) - C^{(n)}|^2 \to 0$ (Lemma 14(1)–(3) / `\label{suma-HS}` and Eq. (12) / `\label{cp-lim}`), and $\Phi^{(n)} \sim \tilde{\Phi}^{(n)}$ for $t \in \ell^1(\mathbb{Z})$ (Theorem 15 / `\label{AE-CP}`).
 4. **Non-Degenerate Harmonic Oscillator WCLT Generators & Asymptotic Equivalence (Sections 2.3 & 5–6)**: Toeplitz and circulant QMS generator predicates (Definition 5 / `\label{GKSL-def}`), derivation of the harmonic oscillator Bohr-frequency jump operators $D_m = S^m$ (Eq. (15) / `\label{WCLT}`), GKSL structure of $\mathcal{L}_T^{(n)}$ and $\mathcal{L}_C^{(n)}$ (bridged to `Matrix.gklsGenerator` and `Matrix.IsQDSGenerator`), partial sum identities (Definition 16 and Lemma 17(1)–(3) / `\label{aux}`), block-diagonal representations of $\Psi$ and $\mathcal{L}_T^{(n)}$ (Theorems 18–19 / `\label{WCLT-iso}` and Eq. (16) / `\label{G-theo}`), asymptotic equivalence $\mathcal{L}_T^{(n)} \sim \mathcal{L}_C^{(n)}$ for $\Gamma, \zeta \in \ell^1(\mathbb{Z})$ with $\Gamma_m \ge 0$ (Theorem 20 / `\label{AE-WCLT}`), and the spectral distribution corollaries referenced in the Introduction.
 
-Four minor statement discrepancies in `arXiv:2305.10514v1` (Proposition 3 Kraus rank, Lemma 17(1) non-strict vs. strict inequality under $\Gamma_m^\pm \ge 0$, Lemma 17(2) scalar factor $\frac{1}{2}$, and Theorem 18(3) imaginary Hamiltonian norm term) are documented in `## Formalization Notes`, accompanied by compiling counterexamples on genuine carriers and sharp amended theorems.
+Four minor statement discrepancies in `arXiv:2305.10514v2` (Proposition 3 Kraus rank, Lemma 17(1) non-strict vs. strict inequality under $\Gamma_m^\pm \ge 0$, Lemma 17(2) scalar factor $\frac{1}{2}$, and Theorem 18(3) imaginary Hamiltonian norm term) are documented in `## Formalization Notes`, accompanied by compiling counterexamples on genuine carriers and sharp amended theorems.
 
 ## Module Structure
 

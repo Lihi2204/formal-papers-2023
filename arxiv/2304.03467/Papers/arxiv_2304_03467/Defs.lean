@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Higher-order
    generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlev\'e equations",
-   arXiv:2304.03467 (v1), https://arxiv.org/abs/2304.03467v1. Original paper copyright (c) 2023
+   arXiv:2304.03467 (v5), https://arxiv.org/abs/2304.03467v5. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module establishes the foundational definitions and $N = 1$ reductions for the higher-order
 $q$-Painlev\'e systems $q\mathrm{P}^{(2N)}(A_6^{(1)})$ and $q\mathrm{P}^{(2N)}(A_4^{(1)})$
-studied in Nakazono (`arXiv:2304.03467v1`), together with a general birational automorphism
+studied in Nakazono (`arXiv:2304.03467v5`), together with a general birational automorphism
 constructor on multivariate rational function fields.
 
 ## Main declarations
@@ -78,7 +78,7 @@ constructor on multivariate rational function fields.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.03467v1`, Section 1
+- `main.tex` (`arXiv:2304.03467v5`, Section 1
   `\label{Introduction}`):
   - `\label{eqn:intro_dP_even}`: `IsQP2NA6Step`, `IsQP2NA6Solution`.
   - `\label{eqn:intro_dPII}`: `IsQPII`, `qp2NA6_one_iff_qpII`, `qpII_of_qp2NA6_one`,
@@ -91,7 +91,7 @@ constructor on multivariate rational function fields.
 
 ## Formalization notes
 
-- In `arXiv:2304.03467v1` (`main.tex`, Equation
+- In `arXiv:2304.03467v5` (`main.tex`, Equation
   `\eqref{eqn:intro_dPV}`, first subequation), the second factor in the numerator on the right-hand
   side is printed as $(p a_1^3 a_2^3 c^2 g_1 + 1)$, whereas under the change of variables
   $g_1, g_2$ from $q\mathrm{P}^{(2)}(A_4^{(1)})$ it is $(p a_1^3 a_2^3 c^2 g_2 + 1)$ (consistent
@@ -977,7 +977,7 @@ lemma isQPV_iff {K : Type*} [Field K] (p a₁ a₂ c : K) (g₁ g₂ : K → K) 
             (p * a₁ ^ 4 * a₂ * (a₂ * g₁ (p * (p * t)) - p * a₁ * c * t)) :=
   Iff.rfl
 
-/-- The printed $A_4^{(1)}$-surface $q$-Painlev\'e V system in `arXiv:2304.03467v1`, where the
+/-- The printed $A_4^{(1)}$-surface $q$-Painlev\'e V system in `arXiv:2304.03467v5`, where the
 second numerator factor of the first equation is written with `g₁ t` in place of `g₂ t`. -/
 @[expose] def IsQPVPrinted {K : Type*} [Field K] (p a₁ a₂ c : K) (g₁ g₂ : K → K) : Prop :=
   ∀ t : K,
@@ -1436,7 +1436,7 @@ private def erratumg₂ (t : ℚ) : ℚ :=
   (1 * 2 ^ 2 * 2 * t + erratumG₁ t 2) / ((2 : ℚ) ^ 4 * erratumG₂ t 2)
 
 /-- Explicit rational counterexample over `ℚ` at `t = 1, p = 2, a₁ = 1, a₂ = 2, c = 2` showing
-that the printed first equation of `\eqref{eqn:intro_dPV}` in `arXiv:2304.03467v1` fails while
+that the printed first equation of `\eqref{eqn:intro_dPV}` in `arXiv:2304.03467v5` fails while
 the $q\mathrm{P}^{(2)}(A_4^{(1)})$ step equations and the corrected $q\mathrm{P}_{\mathrm{V}}$
 equations both hold with all denominators non-zero. -/
 theorem erratum_intro_dPV_printed_false :

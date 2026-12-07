@@ -1,15 +1,17 @@
 # Distributed Stochastic Bilevel Optimization: Improved Complexity and Heterogeneity Analysis
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Youcheng Niu, Jinming Xu, Ying Sun, Yan Huang, and Li Chai,
 *Distributed Stochastic Bilevel Optimization: Improved Complexity and Heterogeneity Analysis*
-(`arXiv:2312.14690v2`).
+(`arXiv:2312.14690v3`).
 
 ## Source & Attribution
 
 - **Title**: *Distributed Stochastic Bilevel Optimization: Improved Complexity and Heterogeneity Analysis*
 - **Author(s)**: Youcheng Niu, Jinming Xu, Ying Sun, Yan Huang, Li Chai
 - **Copyright**: Copyright © 2023 Youcheng Niu, Jinming Xu, Ying Sun, Yan Huang, Li Chai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.14690 (`arXiv:2312.14690v2`); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2312.14690 (`arXiv:2312.14690v3`); arXiv math.OC
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -97,7 +99,7 @@ labels.
 
 ## Formalization Notes
 
-During formalization of `LoPA_jmrl.tex` (`arXiv:2312.14690v2`, CC BY 4.0), four minor mathematical
+During formalization of `LoPA_jmrl.tex` (`arXiv:2312.14690v3`, CC BY 4.0), four minor mathematical
 discrepancies were identified in the compiled LaTeX source. Each entry below is paired with a
 formal counterexample proved under standard Lean axioms in `Papers/arxiv_2312_14690/Errata.lean`
 and a sharp repair propagated through all downstream results. All statement numbers use the

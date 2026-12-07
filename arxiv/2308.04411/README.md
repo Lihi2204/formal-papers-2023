@@ -1,7 +1,9 @@
 # A New Determinantal Formula for Three Matrices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Dinesh Khurana and T. Y. Lam
-- **Source**: `arXiv:2308.04411` (published in *Journal of Algebra and Its Applications*, DOI `10.1142/s021949882550104x`; staged LaTeX source `main.tex`, single arXiv version)
+- **Source**: `arXiv:2308.04411v1` (published in *Journal of Algebra and Its Applications*, DOI `10.1142/s021949882550104x`; staged LaTeX source `main.tex`, single arXiv version)
 - **Umbrella module**: `Papers.arxiv_2308_04411` (`Papers/arxiv-2308.04411.lean`)
 
 ## Source & Attribution

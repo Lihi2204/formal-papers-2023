@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aled Williams, Daiki Haijima, "Considering
-   a Classical Upper Bound on the Frobenius Number", arXiv:2312.15227 (v1),
+   a Classical Upper Bound on the Frobenius Number", arXiv:2312.15227 (v2),
    https://arxiv.org/abs/2312.15227. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Papers.arxiv_2312_15227.Basic
 
 /-!
-# The Corrected Beck–Diaz–Robins Upper Bound (`arXiv:2312.15227v1`, Sections 3 & 5)
+# The Corrected Beck–Diaz–Robins Upper Bound (`arXiv:2312.15227v2`, Sections 3 & 5)
 
 This module formalizes:
 - the upper bound functions `ub1Triple` / `ub1` ($UB_1$, Eq. (7)) and `ub2Triple` / `ub2`

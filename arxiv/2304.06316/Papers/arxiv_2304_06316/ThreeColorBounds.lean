@@ -10,8 +10,11 @@ module
 -/
 
 public import Papers.arxiv_2304_06316.ThreeColorCrankBounds
-public import Papers.arxiv_2304_06316.CircleMethodExplicitBounds
-public import Papers.arxiv_2304_06316.CircleMethodTailBounds
+
+import Papers.arxiv_2304_06316.AnalyticSeries
+import Papers.arxiv_2304_06316.CircleMethodExplicitBounds
+import Papers.arxiv_2304_06316.CircleMethodTailBounds
+import Papers.arxiv_2304_06316.ParameterBounds
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -22,16 +25,16 @@ import Mathlib.Analysis.Real.Pi.Bounds
 This module formalizes the first part of Section 5 of `main.tex`
 (`arXiv:2304.06316v1`) under standard Lean axioms:
 
-1. **Total $k = 3$ circle-method error bound (Lemma `\ref{lem-bound-error}`, `L1288–1328`)**:
+1. **Total $k = 3$ circle-method error bound (Lemma 5.2, `L1288–1328`)**:
    - `Papers.«arxiv-2304.06316».crankThreeErrSum`,
      `Papers.«arxiv-2304.06316».crankThreeErrSum_eq`, and
      `Papers.«arxiv-2304.06316».abs_crankThreeErrSum_le`.
-2. **Repaired two-sided $k = 3$ crank bounds (`\eqref{b-M-4}`, `\eqref{b-M-3}`, `L1423–1502`)**:
+2. **Repaired two-sided $k = 3$ crank bounds (Eq. (5.12), Eq. (5.13), `L1423–1502`)**:
    - `Papers.«arxiv-2304.06316».crankThreeRatioErr`,
      `Papers.«arxiv-2304.06316».crankThreeRatioErr_le`,
      `Papers.«arxiv-2304.06316».prop_three_crank_bounds_large`, and
      `Papers.«arxiv-2304.06316».prop_three_crank_bounds_three`.
-3. **Strict log-subadditivity for odd $c \ge 5$ (Theorem `\ref{ineq-sum}`, `L286–294, 1506–1547`)**:
+3. **Strict log-subadditivity for odd $c \ge 5$ (Theorem 1.7, `L286–294, 1506–1547`)**:
    - `Papers.«arxiv-2304.06316».muThree_subadd_mono`,
      `Papers.«arxiv-2304.06316».eight_rpow_three_halves_lt`, and
      `Papers.«arxiv-2304.06316».kCrankModCount_three_log_subadd_large`.
@@ -54,27 +57,27 @@ This module formalizes the first part of Section 5 of `main.tex`
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - Lemma `\ref{lem-bound-error}` (`L1288–1328`):
+  - Lemma 5.2 (`L1288–1328`):
     `Papers.«arxiv-2304.06316».crankThreeErrSum`,
     `Papers.«arxiv-2304.06316».abs_crankThreeErrSum_le`.
-  - Proposition `\eqref{b-M-4}` and `\eqref{b-M-3}` (`L1423–1502`):
+  - Proposition 5.4 (Eq. (5.12)) and Eq. (5.13) (`L1423–1502`):
     `Papers.«arxiv-2304.06316».crankThreeRatioErr_le`,
     `Papers.«arxiv-2304.06316».prop_three_crank_bounds_large`,
     `Papers.«arxiv-2304.06316».prop_three_crank_bounds_three`.
-  - Theorem `\ref{ineq-sum}` (`L286–294`, `L1506–1547`):
+  - Theorem 1.7 (`L286–294`, `L1506–1547`):
     `Papers.«arxiv-2304.06316».kCrankModCount_three_log_subadd_large`.
 
 ## Formalization notes
 
-In `main.tex` (`L1439`, `\eqref{b-R-P}` at `L1446–1448`, and `L1509–1566`), the paper propagates
-the erroneous `(8n - 1)^(-9/8)` exponent from Lemma `\ref{lem-bound-p3}` (true exponent is
+In `main.tex` (`L1439`, Eq. (5.15) at `L1446–1448`, and `L1509–1566`), the paper propagates
+the erroneous `(8n - 1)^(-9/8)` exponent from Lemma 5.3 (true exponent is
 `-(3/2)`). Consequently:
 - Dividing `G_1`, `G_2`, and the `O(n^(1/8))` error by `p_3(n)` yields `n^1` (not `n^(5/8)`)
   and `n^(13/8)` (not `n^(5/4)`) in `crankThreeRatioErr_le`.
 - At `L1474`, the paper chooses `y = 3` in `e^x > (1 + x/y)^y`, which yields `n^(3/2 - 5/4) =
   n^(1/4)` (too weak for `n^(13/8)`). Choosing `y = 4` (`e^x > x^4 / 24`) with the same
-  `thresholdMc` easily dominates `n^(13/8)`, so `prop_three_crank_bounds_large` (`\eqref{b-M-4}`)
-  and `prop_three_crank_bounds_three` (`\eqref{b-M-3}`) hold verbatim.
+  `thresholdMc` easily dominates `n^(13/8)`, so `prop_three_crank_bounds_large` (Eq. (5.12))
+  and `prop_three_crank_bounds_three` (Eq. (5.13)) hold verbatim.
 -/
 
 public section
@@ -84,7 +87,7 @@ namespace Papers.arxiv_2304_06316
 open Combinatorics Complex Filter Finset
 open scoped BigOperators Nat Real Topology
 
-/-! ### 1. Total $k = 3$ Error Decomposition and Lemma `\ref{lem-bound-error}` -/
+/-! ### 1. Total $k = 3$ Error Decomposition and Lemma 5.2 -/
 
 /-- Total circle-method error remainder
 $R_3(a, c, n) := M_3(a, c; n) - \bigl(\frac{p_3(n)}{c} +
@@ -387,7 +390,7 @@ private lemma explicitErrSum_three_le {c n : ℕ} (hc : 3 ≤ c) (hn : 1 ≤ n) 
     linarith [hT4, hT5, hT6, hT7, hT8, hT9]
   exact hsum_lin.trans (mul_le_mul_of_nonneg_right hcomb hn18_nn)
 
-/-- Lemma `\ref{lem-bound-error}` (`main.tex:1288–1328`): for odd `c ≥ 3` and `n ≥ 1`,
+/-- Lemma 5.2 (`main.tex:1288–1328`): for odd `c ≥ 3` and `n ≥ 1`,
 $|R_3(a, c, n)| \le (392785.264 c + 178.307) n^{1/8}$. -/
 theorem abs_crankThreeErrSum_le (a : ℕ) {c n : ℕ} (hc_odd : Odd c) (hc : 3 ≤ c) (hn : 1 ≤ n) :
     |crankThreeErrSum a c n| ≤ (392785.264 * (c : ℝ) + 178.307) * (n : ℝ) ^ (1 / 8 : ℝ) := by
@@ -448,9 +451,9 @@ theorem abs_crankThreeErrSum_le (a : ℕ) {c n : ℕ} (hc_odd : Odd c) (hc : 3 �
         mul_le_mul_of_nonneg_left hsum (by positivity)
     _ = (392785.264 * (c : ℝ) + 178.307) * (n : ℝ) ^ (1 / 8 : ℝ) := by field_simp [hcR]
 
-/-! ### 2. Repaired Ratio Error and Proposition (`\eqref{b-M-4}`, `\eqref{b-M-3}`) -/
+/-! ### 2. Repaired Ratio Error and Proposition 5.4 (Eq. (5.12), Eq. (5.13)) -/
 
-/-- Relative deviation $|M_3(a, c; n) - p_3(n)/c| / p_3(n)$ (`\eqref{R-p3-rat}`, `L1436`). -/
+/-- Relative deviation $|M_3(a, c; n) - p_3(n)/c| / p_3(n)$ (Eq. (5.14), `L1436`). -/
 noncomputable def crankThreeRatioErr (a c n : ℕ) : ℝ :=
   |(kCrankModCount 3 (a : ℤ) c n : ℝ) - (coloredPartitionCount 3 n : ℝ) / (c : ℝ)| /
     (coloredPartitionCount 3 n : ℝ)
@@ -504,7 +507,7 @@ theorem eight_rpow_three_halves_lt : (8 : ℝ) ^ (3 / 2 : ℝ) < 22.628 := by
       Real.rpow_one, Real.sqrt_eq_rpow]
   rw [hpow]; linarith [sqrt_eight_lt]
 
-/-- Repaired relative error bound (`\eqref{b-R-P}`, `main.tex:1446–1448`) for odd `c ≥ 3` and
+/-- Repaired relative error bound (Eq. (5.15), `main.tex:1446–1448`) for odd `c ≥ 3` and
 `n ≥ 2` using the true `(8n - 1)^(-3/2)` scaling of `p_3(n)`. -/
 theorem crankThreeRatioErr_le (a : ℕ) {c n : ℕ} (hc_odd : Odd c) (hc : 3 ≤ c) (hn : 2 ≤ n) :
     crankThreeRatioErr a c n ≤
@@ -721,7 +724,7 @@ private lemma coloredPartitionCount_three_pos {n : ℕ} (hn : 2 ≤ n) :
     linarith
   exact lt_trans (by positivity) hlt
 
-/-- Repaired Proposition `\eqref{b-M-4}` (`main.tex:1425–1427`): for odd `c ≥ 5` and
+/-- Repaired Proposition 5.4 (Eq. (5.12)) (`main.tex:1425–1427`): for odd `c ≥ 5` and
 `n ≥ thresholdMc c`, $\frac{1}{2c} p_3(n) < M_3(a, c; n) < \frac{3}{2c} p_3(n)$. -/
 theorem prop_three_crank_bounds_large (a : ℕ) {c n : ℕ} (hc_odd : Odd c) (hc : 5 ≤ c)
     (hn : thresholdMc c ≤ (n : ℝ)) :
@@ -860,7 +863,7 @@ theorem prop_three_crank_bounds_large (a : ℕ) {c n : ℕ} (hc_odd : Odd c) (hc
     (by linarith [show 1 / (c : ℝ) - 1 / (2 * (c : ℝ)) = 1 / (2 * (c : ℝ)) by ring])
     (by linarith [show 1 / (c : ℝ) + 1 / (2 * (c : ℝ)) = 3 / (2 * (c : ℝ)) by ring])
 
-/-- Proposition `\eqref{b-M-3}` (`main.tex:1429–1431`): for `c = 3` and `n ≥ 58`,
+/-- Proposition 5.4 (Eq. (5.13)) (`main.tex:1429–1431`): for `c = 3` and `n ≥ 58`,
 $0.0172 \, p_3(n) < M_3(a, 3; n) < 0.6495 \, p_3(n)$. -/
 theorem prop_three_crank_bounds_three (a : ℕ) {n : ℕ} (hn : 58 ≤ n) :
     0.0172 * (coloredPartitionCount 3 n : ℝ) < (kCrankModCount 3 (a : ℤ) 3 n : ℝ) ∧
@@ -999,7 +1002,7 @@ theorem muThree_subadd_mono {n₁ n₂ : ℕ} (h12 : n₂ ≤ n₁) (hn2 : 1 ≤
   rw [← muThree_def, ← muThree_def, ← muThree_def, ← muThree_def] at hpi
   linarith
 
-/-- Theorem `\ref{ineq-sum}` (`main.tex:286–294, 1506–1547`), large-modulus case: for odd `c ≥ 5`,
+/-- Theorem 1.7 (`main.tex:286–294, 1506–1547`), large-modulus case: for odd `c ≥ 5`,
 any `a : ℤ`, and `n₁, n₂ ≥ thresholdMc c`,
 $M_3(a, c; n_1) M_3(a, c; n_2) > M_3(a, c; n_1 + n_2)$. -/
 theorem kCrankModCount_three_log_subadd_large {c n₁ n₂ : ℕ} (hc_odd : Odd c) (hc : 5 ≤ c) (a : ℤ)

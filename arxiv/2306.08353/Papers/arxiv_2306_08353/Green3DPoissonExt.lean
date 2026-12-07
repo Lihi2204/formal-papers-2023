@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yen-Chi Lee, Yun-Feng Lo, Jen-Ming Wu,
    Min-Hsiu Hsieh, "Characterizing First Arrival Position Channels: Noise Distribution and
-   Capacity Analysis", arXiv:2306.08353 (v1), https://arxiv.org/abs/2306.08353. Original paper
+   Capacity Analysis", arXiv:2306.08353 (v3), https://arxiv.org/abs/2306.08353. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 import TauCeti.Analysis.InnerProductSpace.NormPow
 
 /-!
-# 3D Half-Space Poisson–Green Extension and Elliptic PDE Verification (`arXiv:2306.08353v1`)
+# 3D Half-Space Poisson–Green Extension and Elliptic PDE Verification (`arXiv:2306.08353v3`)
 
 This module defines the Poisson–Green boundary integral extension `driftDiffusionGreen3DPoissonExt`
 and proves `C²` regularity and interior annihilation `isotropicDiffusionOp v σ₀ ϕ = 0` on

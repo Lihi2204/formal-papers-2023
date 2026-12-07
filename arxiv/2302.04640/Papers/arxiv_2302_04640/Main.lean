@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "Prefixes of the Fibonacci
-   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023
+   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,8 +12,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit,
-"Prefixes of the Fibonacci word", arXiv:2302.04640 (v1),
-https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023 the
+"Prefixes of the Fibonacci word", arXiv:2302.04640 (v2),
+https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023 the
 author(s), licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -39,7 +39,7 @@ import Mathlib.Tactic.Ring
 # Prefixes of the Fibonacci Word: Automaton Bridge, Main Theorem, and Final Remarks
 
 This module completes the formalization of Jeffrey Shallit, *Prefixes of the Fibonacci word*
-(`arXiv:2302.04640v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2302.04640v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`). It connects the 12-state Fibonacci automaton to `goodSet`, establishes the main
 quantitative lower bound `φ^2 - 3 n^{-1/2} ≤ e(n)` for all `n ≥ 1`, derives the quantitative and
 cofiniteness corollaries for `M_{φ^2 - ε}`, and formalizes the rational-threshold Walnut
@@ -105,7 +105,7 @@ attained rational exponents.
 
 ## Formalization Notes
 
-In Section 4 (`mprop6.tex`, lines 626–631 of `arXiv:2302.04640v1`), `has_suff` tests the strict
+In Section 4 (`mprop6.tex`, lines 626–631 of `arXiv:2302.04640v2`), `has_suff` tests the strict
 inequality `p * y < q * x` (`e(n) > p / q`), so `largest_index` (`(~has_suff(n)) & ∀ m > n,
 has_suff(m)`) characterizes the largest `n` with `e(n) ≤ p / q` (`largest_index_le_div_iff_walnut`)
 rather than the prose condition `e(n) < p / q`. At `p = 2, q = 1 < φ^2`, the largest `n` with

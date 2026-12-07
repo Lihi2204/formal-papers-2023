@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zohreh Aliabadi, Cem Güneri, Tekgül
    Kalaycı, "On the hull and complementarity of one generator quasi-cyclic codes and
-   four-circulant codes", arXiv:2307.05449 (v1), https://arxiv.org/abs/2307.05449. Original
+   four-circulant codes", arXiv:2307.05449 (v2), https://arxiv.org/abs/2307.05449. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.InformationTheory.Coding.QuasiTwisted.CRT
 public import Papers.arxiv_2307_05449.Preliminaries
 
 /-!
@@ -18,21 +19,23 @@ public import Papers.arxiv_2307_05449.Preliminaries
 
 Formalizes the second part of Section 2 of Aliabadi, Güneri, and Kalaycı,
 *On the Hull and Complementarity of One Generator Quasi-Cyclic Codes and Four-Circulant Codes*
-(`arXiv:2307.05449v1`):
+(`arXiv:2307.05449v2`):
 
 1. **Reciprocal polynomials and the `X ↦ X ^ (m - 1)` involution**: monic reciprocal
-   `monicReciprocal`, `IsSelfReciprocal`, substitution `polyInvSubst`, and theEuclidean dot-product
+   `monicReciprocal`, `IsSelfReciprocal`, substitution `polyInvSubst`, and the Euclidean dot-product
    pairing theorem characterizing Euclidean orthogonality to all row shifts via `Rm F m` inner
    products.
 2. **Ideal/annihilator dimension formulas and `2 × 2` matrix kernel triviality over `Rm F m`**:
    `gcdWithXMPowSubOne`, `finrank_ker_rmMulRightLinearMap`, and `rmMatrix2x2_ker_eq_bot_iff`.
-3. **Self-reciprocal degree parity and CRT constituent decomposition (Equations (3)–(9))**:
+3. **Self-reciprocal degree parity and Ling–Solé CRT decomposition (Equations (4)–(9))**:
    `eval_one_eq_zero_or_eval_neg_one_eq_zero_of_isSelfReciprocal_of_odd`,
-   `even_natDegree_of_irreducible_of_isSelfReciprocal`, `isCompl_pi_constituents_iff` (Eq. (8)), and
-   `constituentHullDimSum_eq_zero_iff` (Eqs. (7) and (9)).
+   `even_natDegree_of_irreducible_of_isSelfReciprocal`, `isCompl_pi_constituents_iff`,
+   `constituentHullDimSum_eq_zero_iff`, self-reciprocal/reciprocal-pair factorization of `X ^ m - 1`
+   (Eq. (4)), CRT constituent decomposition of `IsQCCode` and `C.euclideanDual` (Eqs. (5)–(6)),
+   QC hull dimension formula (Eq. (7)), and constituent LCP/LCD criteria (Eqs. (8)–(9)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -48,7 +51,7 @@ section ReciprocalAndPairing
 variable {F : Type*} [Field F]
 
 /-- The **monic reciprocal polynomial** `f^*(x) = f(0)⁻¹ x^{\deg f} f(x⁻¹)` (Section 2, p. 3). -/
-def monicReciprocal (f : F[X]) : F[X] :=
+@[expose] def monicReciprocal (f : F[X]) : F[X] :=
   C (f.eval 0)⁻¹ * f.reverse
 
 /-- Definitional unfolding of `monicReciprocal`. -/
@@ -92,7 +95,7 @@ theorem monicReciprocal_dvd_X_pow_sub_one {m : ℕ} [NeZero m] {f : F[X]}
   exact ((Units.mk0 (f.eval 0)⁻¹ (inv_ne_zero hf0)).map C.toMonoidHom).isUnit.mul_left_dvd.mpr hrev
 
 /-- The polynomial substitution `f(X^{m - 1})` used throughout the paper (`a_r(x^{m-1})`). -/
-def polyInvSubst (m : ℕ) (f : F[X]) : F[X] :=
+@[expose] def polyInvSubst (m : ℕ) (f : F[X]) : F[X] :=
   f.comp (X ^ (m - 1))
 
 /-- Definitional unfolding of `polyInvSubst`. -/
@@ -287,7 +290,7 @@ theorem monicReciprocal_dvd_polyInvSubst_of_dvd_X_pow_sub_one {m : ℕ} [NeZero 
 variable (F) in
 /-- The constant-term `F`-linear functional `c₀ : Rm F m →ₗ[F] F` extracting the `0`-th coordinate
 of `(TauCeti.cyclicQuotLinearEquiv F m).symm`. -/
-def rmCoeffZero (m : ℕ) [NeZero m] : Rm F m →ₗ[F] F :=
+@[expose] def rmCoeffZero (m : ℕ) [NeZero m] : Rm F m →ₗ[F] F :=
   (LinearMap.proj (⟨0, NeZero.pos m⟩ : Fin m)).comp
     (TauCeti.cyclicQuotLinearEquiv F m).symm.toLinearMap
 
@@ -465,7 +468,7 @@ section RmLinearAlgebra
 variable {F : Type*} [Field F] {m : ℕ}
 
 /-- The monic greatest common divisor `normalize (EuclideanDomain.gcd p (X ^ m - 1))`. -/
-def gcdWithXMPowSubOne (m : ℕ) (p : F[X]) : F[X] :=
+@[expose] def gcdWithXMPowSubOne (m : ℕ) (p : F[X]) : F[X] :=
   let _ := Classical.decEq F
   normalize (EuclideanDomain.gcd p (X ^ m - 1))
 
@@ -552,7 +555,7 @@ theorem X_pow_sub_one_dvd_mul_iff [NeZero m] (f p : F[X]) :
   exact ⟨hcop.dvd_of_dvd_mul_right, fun h ↦ dvd_mul_of_dvd_left h p₀⟩
 
 /-- Right multiplication by `toRm m p` as an `F`-linear endomorphism of `Rm F m`. -/
-def rmMulRightLinearMap (m : ℕ) (p : F[X]) : Rm F m →ₗ[F] Rm F m where
+@[expose] def rmMulRightLinearMap (m : ℕ) (p : F[X]) : Rm F m →ₗ[F] Rm F m where
   toFun r := r * toRm m p
   map_add' r₁ r₂ := add_mul r₁ r₂ (toRm m p)
   map_smul' c r := by
@@ -678,28 +681,18 @@ theorem rmMatrix2x2_ker_eq_bot_iff [NeZero m] (a b c d : F[X]) :
         map_one] at hmap
       exact hmap
     have hr1Δ : r₁ * toRm m Δ = 0 := by
-      calc
-        r₁ * toRm m Δ =
-            (r₁ * toRm m a + r₂ * toRm m c) * toRm m d -
-              (r₁ * toRm m b + r₂ * toRm m d) * toRm m c := by
-          dsimp [Δ]; simp only [map_sub, map_mul]; ring
-        _ = 0 := by rw [h1, h2, zero_mul, zero_mul, sub_self]
+      have hsub : r₁ * toRm m Δ = (r₁ * toRm m a + r₂ * toRm m c) * toRm m d -
+          (r₁ * toRm m b + r₂ * toRm m d) * toRm m c := by
+        dsimp [Δ]; simp only [map_sub, map_mul]; ring
+      rw [hsub, h1, h2, zero_mul, zero_mul, sub_self]
     have hr2Δ : r₂ * toRm m Δ = 0 := by
-      calc
-        r₂ * toRm m Δ =
-            (r₁ * toRm m b + r₂ * toRm m d) * toRm m a -
-              (r₁ * toRm m a + r₂ * toRm m c) * toRm m b := by
-          dsimp [Δ]; simp only [map_sub, map_mul]; ring
-        _ = 0 := by rw [h1, h2, zero_mul, zero_mul, sub_self]
+      have hsub : r₂ * toRm m Δ = (r₁ * toRm m b + r₂ * toRm m d) * toRm m a -
+          (r₁ * toRm m a + r₂ * toRm m c) * toRm m b := by
+        dsimp [Δ]; simp only [map_sub, map_mul]; ring
+      rw [hsub, h1, h2, zero_mul, zero_mul, sub_self]
     refine ⟨?_, ?_⟩
-    · calc
-        r₁ = r₁ * (toRm m s * toRm m Δ) := by rw [hunit, mul_one]
-        _ = (r₁ * toRm m Δ) * toRm m s := by ring
-        _ = 0 := by rw [hr1Δ, zero_mul]
-    · calc
-        r₂ = r₂ * (toRm m s * toRm m Δ) := by rw [hunit, mul_one]
-        _ = (r₂ * toRm m Δ) * toRm m s := by ring
-        _ = 0 := by rw [hr2Δ, zero_mul]
+    · rw [← mul_one r₁, ← hunit, ← mul_assoc, mul_comm r₁ (toRm m s), mul_assoc, hr1Δ, mul_zero]
+    · rw [← mul_one r₂, ← hunit, ← mul_assoc, mul_comm r₂ (toRm m s), mul_assoc, hr2Δ, mul_zero]
 
 end RmLinearAlgebra
 
@@ -843,46 +836,26 @@ theorem isCompl_pi_constituents_iff {ι : Type*} {V : ι → Type*}
     IsCompl (Submodule.pi Set.univ C) (Submodule.pi Set.univ D) ↔
       ∀ i, IsCompl (C i) (D i) := by
   classical
+  simp_rw [isCompl_iff, disjoint_iff, codisjoint_iff, eq_bot_iff, eq_top_iff]
   constructor
-  · intro h i
-    rw [isCompl_iff, disjoint_iff, codisjoint_iff, eq_bot_iff, eq_top_iff]
-    obtain ⟨hdisj, hcodisj⟩ := isCompl_iff.mp h
-    rw [disjoint_iff, eq_bot_iff] at hdisj
-    rw [codisjoint_iff, eq_top_iff] at hcodisj
+  · intro ⟨hdisj, hcodisj⟩ i
     refine ⟨fun x hx ↦ ?_, fun x _ ↦ ?_⟩
-    · have hmem : Pi.single i x ∈
-          Submodule.pi Set.univ C ⊓ Submodule.pi Set.univ D := by
-        refine ⟨fun j _ ↦ ?_, fun j _ ↦ ?_⟩
-        · by_cases hij : j = i
-          · subst hij; simpa using hx.1
-          · simp [Pi.single_eq_of_ne hij]
-        · by_cases hij : j = i
-          · subst hij; simpa using hx.2
-          · simp [Pi.single_eq_of_ne hij]
-      have hbot := hdisj hmem
-      rw [Submodule.mem_bot] at hbot ⊢
-      simpa using congrFun hbot i
-    · have htop := hcodisj (Submodule.mem_top : Pi.single i x ∈ ⊤)
-      rw [Submodule.mem_sup] at htop ⊢
-      obtain ⟨y, hy, z, hz, hyz⟩ := htop
-      exact ⟨y i, hy i (Set.mem_univ i), z i, hz i (Set.mem_univ i),
+    · have hm : Pi.single i x ∈ Submodule.pi Set.univ C ⊓ Submodule.pi Set.univ D :=
+        ⟨fun j _ ↦ by rcases eq_or_ne j i with rfl | hne <;> simp_all,
+         fun j _ ↦ by rcases eq_or_ne j i with rfl | hne <;> simp_all⟩
+      have hb := hdisj hm; rw [Submodule.mem_bot] at hb ⊢; simpa using congrFun hb i
+    · obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp (hcodisj (Submodule.mem_top :
+        Pi.single i x ∈ ⊤))
+      exact Submodule.mem_sup.mpr ⟨y i, hy i trivial, z i, hz i trivial,
         by simpa using congrFun hyz i⟩
-  · intro h
-    rw [isCompl_iff, disjoint_iff, codisjoint_iff, eq_bot_iff, eq_top_iff]
-    refine ⟨fun x hx ↦ ?_, fun x _ ↦ ?_⟩
-    · rw [Submodule.mem_bot]
-      ext i
-      have hi : x i ∈ C i ⊓ D i := ⟨hx.1 i (Set.mem_univ i), hx.2 i (Set.mem_univ i)⟩
-      rw [(h i).inf_eq_bot, Submodule.mem_bot] at hi
-      exact hi
-    · have hdecomp : ∀ i, ∃ y ∈ C i, ∃ z ∈ D i, y + z = x i := by
-        intro i
-        have htop : x i ∈ C i ⊔ D i := by
-          rw [(h i).sup_eq_top]; exact Submodule.mem_top
-        exact Submodule.mem_sup.mp htop
-      choose y hy z hz hyz using hdecomp
-      rw [Submodule.mem_sup]
-      exact ⟨y, fun i _ ↦ hy i, z, fun i _ ↦ hz i, funext hyz⟩
+  · refine fun h ↦ ⟨fun x hx ↦ ?_, fun x _ ↦ ?_⟩
+    · rw [Submodule.mem_bot]; ext i
+      have hi : x i ∈ (⊥ : Submodule F (V i)) := (h i).1 ⟨hx.1 i trivial, hx.2 i trivial⟩
+      rwa [Submodule.mem_bot] at hi
+    · have hdec : ∀ i, ∃ y ∈ C i, ∃ z ∈ D i, y + z = x i :=
+        fun i ↦ Submodule.mem_sup.mp ((h i).2 Submodule.mem_top)
+      choose y hy z hz hyz using hdec
+      exact Submodule.mem_sup.mpr ⟨y, fun i _ ↦ hy i, z, fun i _ ↦ hz i, funext hyz⟩
 
 /-- **Constituent Hull Dimension Formula (Equation (7)) and LCD Constituent
 Criterion (Equation (9))**: given constituent degree weights
@@ -898,17 +871,627 @@ theorem constituentHullDimSum_eq_zero_iff {s t : ℕ}
       (∀ i : Fin s, hh i = 0) ∧ (∀ j : Fin t, d₁ j = 0 ∧ d₂ j = 0) := by
   rw [Nat.add_eq_zero_iff, Finset.sum_eq_zero_iff, Finset.sum_eq_zero_iff]
   refine and_congr ?_ ?_
-  · refine ⟨fun h i ↦ ?_, fun h i _ ↦ by simp [h i]⟩
-    have hi := h i (Finset.mem_univ i)
-    rcases mul_eq_zero.mp hi with h0 | h0
-    · exact absurd h0 (ne_of_gt (hdeg_g i))
-    · exact h0
-  · refine ⟨fun h j ↦ ?_, fun h j _ ↦ by simp [(h j).1, (h j).2]⟩
-    have hj := h j (Finset.mem_univ j)
-    rcases mul_eq_zero.mp hj with h0 | h0
-    · exact absurd h0 (ne_of_gt (hdeg_h j))
-    · exact Nat.add_eq_zero_iff.mp h0
+  · exact ⟨fun h i ↦ (mul_eq_zero.mp (h i (Finset.mem_univ i))).resolve_left (ne_of_gt (hdeg_g i)),
+      fun h i _ ↦ by simp [h i]⟩
+  · exact ⟨fun h j ↦ Nat.add_eq_zero_iff.mp
+        ((mul_eq_zero.mp (h j (Finset.mem_univ j))).resolve_left (ne_of_gt (hdeg_h j))),
+      fun h j _ ↦ by simp [(h j).1, (h j).2]⟩
 
 end SelfReciprocalAndConstituents
+
+/-! ### 7. Ling–Solé CRT decomposition of `IsQCCode` (Equations (4)–(9), `main.tex:224–254`) -/
+
+section LingSoleCRT
+
+variable {F : Type*} [Field F]
+
+private lemma reverse_reverse_of_eval_zero_ne_zero {f : F[X]} (hf0 : f.eval 0 ≠ 0) :
+    f.reverse.reverse = f := by
+  have hntd : f.natTrailingDegree = 0 := Polynomial.natTrailingDegree_eq_zero.mpr
+    (Or.inr (by simpa [coeff_zero_eq_eval_zero] using hf0))
+  have hdeg : f.reverse.natDegree = f.natDegree := by
+    rw [Polynomial.reverse_natDegree, hntd, Nat.sub_zero]
+  ext n; rw [Polynomial.coeff_reverse, hdeg, Polynomial.coeff_reverse, Polynomial.revAt_invol]
+
+/-- If `f` is monic and divides `X ^ m - 1` (`m ≠ 0`), then
+`monicReciprocal (monicReciprocal f) = f`. -/
+theorem monicReciprocal_monicReciprocal_of_dvd_X_pow_sub_one {m : ℕ} [NeZero m] {f : F[X]}
+    (hmon : f.Monic) (hf : f ∣ X ^ m - 1) :
+    monicReciprocal (monicReciprocal f) = f := by
+  have hf0 : f.eval 0 ≠ 0 := TauCeti.eval_zero_ne_zero_of_dvd_X_pow_sub_one hf
+  have hrev0 : f.reverse.eval 0 = 1 := by
+    rw [← coeff_zero_eq_eval_zero, Polynomial.coeff_zero_reverse]; exact hmon.leadingCoeff
+  have hmrev0 : (monicReciprocal f).eval 0 = (f.eval 0)⁻¹ := by
+    rw [monicReciprocal_def, eval_mul, eval_C, hrev0, mul_one]
+  have hrev_inv : (monicReciprocal f).reverse = C (f.eval 0)⁻¹ * f := by
+    rw [monicReciprocal_def, Polynomial.reverse_mul_of_domain, Polynomial.reverse_C,
+      reverse_reverse_of_eval_zero_ne_zero hf0]
+  rw [monicReciprocal_def, hmrev0, inv_inv, hrev_inv, ← mul_assoc, ← map_mul,
+    mul_inv_cancel₀ hf0, map_one, one_mul]
+
+/-- If `f` is monic, irreducible, and divides `X ^ m - 1` (`m ≠ 0`), then `monicReciprocal f`
+is also irreducible. -/
+theorem irreducible_monicReciprocal_of_dvd_X_pow_sub_one {m : ℕ} [NeZero m] {f : F[X]}
+    (hmon : f.Monic) (hirr : Irreducible f) (hf : f ∣ X ^ m - 1) :
+    Irreducible (monicReciprocal f) := by
+  have hf0 : f.eval 0 ≠ 0 := TauCeti.eval_zero_ne_zero_of_dvd_X_pow_sub_one hf
+  have hdvd_rec : monicReciprocal f ∣ X ^ m - 1 := monicReciprocal_dvd_X_pow_sub_one hf
+  have hxm_ne : (X ^ m - 1 : F[X]) ≠ 0 := by
+    rw [← C_1]; exact (monic_X_pow_sub_C (1 : F) (NeZero.ne m)).ne_zero
+  refine ⟨fun hu ↦ ?_, fun a b hab ↦ ?_⟩
+  · have hdeg := Polynomial.natDegree_eq_zero_of_isUnit hu
+    rw [natDegree_monicReciprocal_of_dvd_X_pow_sub_one hf] at hdeg
+    exact hirr.not_isUnit (Polynomial.isUnit_iff_degree_eq_zero.mpr
+      (by rw [Polynomial.degree_eq_natDegree hmon.ne_zero, hdeg]; rfl))
+  · have ha0 : a ≠ 0 := ne_zero_of_dvd_ne_zero hxm_ne ((dvd_mul_right a b).trans (hab ▸ hdvd_rec))
+    have hb0 : b ≠ 0 := ne_zero_of_dvd_ne_zero hxm_ne ((dvd_mul_left b a).trans (hab ▸ hdvd_rec))
+    have hrev_f : (monicReciprocal f).reverse = C (f.eval 0)⁻¹ * f := by
+      rw [monicReciprocal_def, Polynomial.reverse_mul_of_domain, Polynomial.reverse_C,
+        reverse_reverse_of_eval_zero_ne_zero hf0]
+    have hf_dvd : f ∣ a.reverse * b.reverse := by
+      rw [← Polynomial.reverse_mul_of_domain, ← hab, hrev_f]; exact dvd_mul_left f _
+    have hdeg_sum : a.natDegree + b.natDegree = f.natDegree := by
+      rw [← natDegree_monicReciprocal_of_dvd_X_pow_sub_one hf, hab, natDegree_mul ha0 hb0]
+    have hfp : 0 < f.natDegree := hirr.natDegree_pos
+    rcases (UniqueFactorizationMonoid.irreducible_iff_prime.mp hirr).dvd_or_dvd hf_dvd with h | h
+    · have hle := (Polynomial.natDegree_le_of_dvd h (mt Polynomial.reverse_eq_zero.mp ha0)).trans
+        a.reverse_natDegree_le
+      right; rw [Polynomial.isUnit_iff_degree_eq_zero, Polynomial.degree_eq_natDegree hb0]
+      simp [show b.natDegree = 0 by omega]
+    · have hle := (Polynomial.natDegree_le_of_dvd h (mt Polynomial.reverse_eq_zero.mp hb0)).trans
+        b.reverse_natDegree_le
+      left; rw [Polynomial.isUnit_iff_degree_eq_zero, Polynomial.degree_eq_natDegree ha0]
+      simp [show a.natDegree = 0 by omega]
+
+/-- **Equation (4) (`main.tex:225–229`)**: under `(m : F) ≠ 0` (`gcd(m, q) = 1`), `X ^ m - 1`
+factors into `s` distinct self-reciprocal monic irreducible polynomials `g_i` and `t` reciprocal
+pairs `(h_j, h_j^*)` of distinct monic irreducible polynomials, with all `s + 2t` factors pairwise
+distinct and pairwise coprime. -/
+theorem exists_selfReciprocal_reciprocalPair_prod_eq_X_pow_sub_one
+    (m : ℕ) [NeZero m] (hm : (m : F) ≠ 0) :
+    ∃ (s t : ℕ) (g : Fin s → F[X]) (h : Fin t → F[X]),
+      (∀ i, (g i).Monic ∧ Irreducible (g i) ∧ IsSelfReciprocal (g i)) ∧
+      (∀ j, (h j).Monic ∧ Irreducible (h j) ∧ ¬ IsSelfReciprocal (h j)) ∧
+      Function.Injective (Sum.elim g (Sum.elim h fun j ↦ monicReciprocal (h j))) ∧
+      Pairwise (Function.onFun IsCoprime
+        (Sum.elim g (Sum.elim h fun j ↦ monicReciprocal (h j)))) ∧
+      (∏ i : Fin s, g i) * ∏ j : Fin t, (h j * monicReciprocal (h j)) = X ^ m - 1 := by
+  classical
+  obtain ⟨N, f, _, hinj, hmon, hirr, _, hprod⟩ :=
+    InformationTheory.exists_monic_irreducible_prod_eq_X_pow_sub_C (F := F) hm one_ne_zero
+  rw [C_1] at hprod
+  have hdvd : ∀ k : Fin N, f k ∣ X ^ m - 1 := fun k ↦ InformationTheory.dvd_of_prod_eq hprod k
+  have hrec_mem : ∀ k : Fin N, ∃ k' : Fin N, f k' = monicReciprocal (f k) := fun k ↦ by
+    have hm_rec := monic_monicReciprocal_of_dvd_X_pow_sub_one (hdvd k)
+    have hi_rec := irreducible_monicReciprocal_of_dvd_X_pow_sub_one (hmon k) (hirr k) (hdvd k)
+    have hp_rec := UniqueFactorizationMonoid.irreducible_iff_prime.mp hi_rec
+    have hprod_dvd : ∀ s : Finset (Fin N), monicReciprocal (f k) ∣ ∏ i ∈ s, f i →
+        ∃ i ∈ s, monicReciprocal (f k) ∣ f i := fun s ↦ by
+      induction s using Finset.induction_on with
+      | empty => intro hd; exact absurd (isUnit_iff_dvd_one.mpr hd) hp_rec.not_isUnit
+      | @insert a s ha ih =>
+        rw [Finset.prod_insert ha]; intro hd
+        rcases hp_rec.dvd_or_dvd hd with hda | hds
+        · exact ⟨a, Finset.mem_insert_self a s, hda⟩
+        · obtain ⟨i, hi, hdi⟩ := ih hds; exact ⟨i, Finset.mem_insert_of_mem hi, hdi⟩
+    obtain ⟨k', _, hk'⟩ :=
+      hprod_dvd Finset.univ (hprod ▸ monicReciprocal_dvd_X_pow_sub_one (hdvd k))
+    refine ⟨k', (eq_of_monic_of_associated hm_rec (hmon k')
+      (hi_rec.associated_of_dvd (hirr k') hk')).symm⟩
+  choose σ hσ using hrec_mem
+  have hσ_invol : Function.Involutive σ := fun k ↦ hinj (by
+    rw [hσ, hσ, monicReciprocal_monicReciprocal_of_dvd_X_pow_sub_one (hmon k) (hdvd k)])
+  have hσ_inj : Function.Injective σ := hσ_invol.injective
+  let S_sr := Finset.univ.filter fun k ↦ σ k = k
+  let S_pair := Finset.univ.filter fun k ↦ k < σ k
+  let S_pair' := S_pair.image σ
+  have hdisj1 : Disjoint S_sr S_pair :=
+    Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ ne_of_lt h2 h1.symm
+  have hdisj2 : Disjoint S_sr S_pair' := Finset.disjoint_left.mpr fun k h1 h2 ↦ by
+    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp h2
+    exact ne_of_lt (Finset.mem_filter.mp ha).2
+      (by simpa [hσ_invol a] using (Finset.mem_filter.mp h1).2)
+  have hdisj3 : Disjoint S_pair S_pair' := Finset.disjoint_left.mpr fun k h1 h2 ↦ by
+    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp h2
+    exact lt_asymm (by simpa [hσ_invol a] using (Finset.mem_filter.mp h1).2)
+      (Finset.mem_filter.mp ha).2
+  have huniv : Finset.univ = S_sr ∪ (S_pair ∪ S_pair') := by
+    ext k; simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_filter, Finset.mem_image,
+      true_and, true_iff, S_sr, S_pair, S_pair']
+    rcases lt_trichotomy k (σ k) with hlt | heq | hgt
+    · exact Or.inr (Or.inl hlt)
+    · exact Or.inl heq.symm
+    · exact Or.inr (Or.inr ⟨σ k, by rwa [hσ_invol], hσ_invol k⟩)
+  let e_sr := (Finset.equivFin S_sr).symm
+  let e_pair := (Finset.equivFin S_pair).symm
+  let g : Fin S_sr.card → F[X] := fun i ↦ f (e_sr i).1
+  let h : Fin S_pair.card → F[X] := fun j ↦ f (e_pair j).1
+  let idxAll : Fin S_sr.card ⊕ Fin S_pair.card ⊕ Fin S_pair.card → Fin N :=
+    Sum.elim (fun i ↦ (e_sr i).1) (Sum.elim (fun j ↦ (e_pair j).1) (fun j ↦ σ (e_pair j).1))
+  have hidx_inj : Function.Injective idxAll := by
+    rintro (i | j | j) (i' | j' | j') hxy <;> dsimp [idxAll] at hxy
+    · exact congrArg Sum.inl (e_sr.injective (Subtype.ext hxy))
+    · exact absurd (hxy ▸ (e_pair j').2) (Finset.disjoint_left.mp hdisj1 (e_sr i).2)
+    · exact absurd (hxy ▸ Finset.mem_image_of_mem σ (e_pair j').2)
+        (Finset.disjoint_left.mp hdisj2 (e_sr i).2)
+    · exact absurd (hxy.symm ▸ (e_pair j).2) (Finset.disjoint_left.mp hdisj1 (e_sr i').2)
+    · exact congrArg (Sum.inr ∘ Sum.inl) (e_pair.injective (Subtype.ext hxy))
+    · exact absurd (hxy ▸ Finset.mem_image_of_mem σ (e_pair j').2)
+        (Finset.disjoint_left.mp hdisj3 (e_pair j).2)
+    · exact absurd (hxy.symm ▸ Finset.mem_image_of_mem σ (e_pair j).2)
+        (Finset.disjoint_left.mp hdisj2 (e_sr i').2)
+    · exact absurd (hxy.symm ▸ Finset.mem_image_of_mem σ (e_pair j).2)
+        (Finset.disjoint_left.mp hdisj3 (e_pair j').2)
+    · exact congrArg (Sum.inr ∘ Sum.inr) (e_pair.injective (Subtype.ext (hσ_inj hxy)))
+  have hfam_eq : Sum.elim g (Sum.elim h fun j ↦ monicReciprocal (h j)) = f ∘ idxAll := by
+    ext x; rcases x with i | j | j <;> simp [g, h, idxAll, hσ]
+  have hfam_inj := hfam_eq ▸ hinj.comp hidx_inj
+  have hprod_sr : ∏ i : Fin S_sr.card, g i = ∏ k ∈ S_sr, f k :=
+    (Fintype.prod_equiv e_sr (fun i ↦ f (e_sr i).1) (fun k ↦ f k.1) fun _ ↦ rfl).trans
+      (Finset.prod_coe_sort S_sr f)
+  have hprod_pair : ∏ j : Fin S_pair.card, h j = ∏ k ∈ S_pair, f k :=
+    (Fintype.prod_equiv e_pair (fun j ↦ f (e_pair j).1) (fun k ↦ f k.1) fun _ ↦ rfl).trans
+      (Finset.prod_coe_sort S_pair f)
+  have hprod_pair' : ∏ j : Fin S_pair.card, monicReciprocal (h j) = ∏ k ∈ S_pair', f k := by
+    rw [show ∏ j : Fin S_pair.card, monicReciprocal (h j) =
+        ∏ j : Fin S_pair.card, f (σ (e_pair j).1)
+        from Finset.prod_congr rfl fun j _ ↦ (hσ _).symm]
+    exact (Fintype.prod_equiv e_pair (fun j ↦ f (σ (e_pair j).1)) (fun k ↦ f (σ k.1))
+      fun _ ↦ rfl).trans ((Finset.prod_coe_sort S_pair (fun k ↦ f (σ k))).trans
+        (Finset.prod_image (fun a _ b _ hab ↦ hσ_inj hab)).symm)
+  refine ⟨S_sr.card, S_pair.card, g, h,
+    fun i ↦ ⟨hmon _, hirr _,
+      by rw [isSelfReciprocal_def, ← hσ, (Finset.mem_filter.mp (e_sr i).2).2]⟩,
+    fun j ↦ ⟨hmon _, hirr _, fun hsr ↦ ne_of_lt (Finset.mem_filter.mp (e_pair j).2).2
+      (hinj (by rwa [isSelfReciprocal_def, ← hσ] at hsr)).symm⟩,
+    hfam_inj, InformationTheory.pairwise_isCoprime_of_monic_irreducible hfam_inj
+      (fun x ↦ hfam_eq ▸ hmon (idxAll x)) (fun x ↦ hfam_eq ▸ hirr (idxAll x)), ?_⟩
+  rw [Finset.prod_mul_distrib, hprod_sr, hprod_pair, hprod_pair', ← Finset.prod_union hdisj3,
+    ← Finset.prod_union (Finset.disjoint_union_right.mpr ⟨hdisj1, hdisj2⟩), ← huniv, hprod]
+
+/-- The `Rm F m`-submodule of `Fin l → Rm F m` corresponding to an `l`-QC code `C` (`m ≠ 0`). -/
+def qcSubmoduleOfCode {m l : ℕ} [NeZero m] {C : TauCeti.LinearCode F (Fin m × Fin l)}
+    (hC : IsQCCode C) : Submodule (Rm F m) (Fin l → Rm F m) where
+  carrier := C.map (qcPolyEquiv F m l).toLinearMap
+  zero_mem' := Submodule.zero_mem _
+  add_mem' := Submodule.add_mem _
+  smul_mem' r w hw := by
+    obtain ⟨c, hc, rfl⟩ := Submodule.mem_map.mp hw
+    exact Submodule.mem_map.mpr ⟨(qcPolyEquiv F m l).symm (r • qcPolyEquiv F m l c),
+      (isQCCode_iff_forall_toRm_smul_mem.mp hC) r c hc, (qcPolyEquiv F m l).apply_symm_apply _⟩
+
+/-- Membership in `qcSubmoduleOfCode hC`. -/
+@[simp]
+theorem mem_qcSubmoduleOfCode_iff {m l : ℕ} [NeZero m]
+    {C : TauCeti.LinearCode F (Fin m × Fin l)} (hC : IsQCCode C) (w : Fin l → Rm F m) :
+    w ∈ qcSubmoduleOfCode hC ↔ (qcPolyEquiv F m l).symm w ∈ C := by
+  change w ∈ C.map (qcPolyEquiv F m l).toLinearMap ↔ _; rw [Submodule.mem_map]
+  exact ⟨by rintro ⟨c, hc, rfl⟩; simpa using hc,
+    fun hw ↦ ⟨_, hw, (qcPolyEquiv F m l).apply_symm_apply w⟩⟩
+
+/-- The **constituent** of an `l`-QC code `C` at a factor `p ∣ X ^ m - 1` (`main.tex:236–239`). -/
+def qcConstituent {m l : ℕ} [NeZero m] {C : TauCeti.LinearCode F (Fin m × Fin l)}
+    (hC : IsQCCode C) {p : F[X]} (hp : p ∣ X ^ m - 1) :
+    Submodule (F[X] ⧸ Ideal.span ({p} : Set F[X]))
+      (Fin l → F[X] ⧸ Ideal.span ({p} : Set F[X])) :=
+  InformationTheory.qtConstituent hp (qcSubmoduleOfCode hC)
+
+/-- **Equation (5) (`main.tex:236–238`)**: CRT decomposition of an `l`-QC code `C` as an
+`F`-linear isomorphism onto the product of its constituents `(f k) ∣ X ^ m - 1`. -/
+def qcCodeEquivPiConstituent {ι : Type*} [Fintype ι] {m l : ℕ} [NeZero m]
+    {f : ι → F[X]} (hf_cop : Pairwise (Function.onFun IsCoprime f))
+    (hf_prod : ∏ k, f k = X ^ m - 1)
+    {C : TauCeti.LinearCode F (Fin m × Fin l)} (hC : IsQCCode C) :
+    C ≃ₗ[F] ((k : ι) →
+      (qcConstituent hC (InformationTheory.dvd_of_prod_eq hf_prod k)).restrictScalars F) :=
+  ((qcPolyEquiv F m l).submoduleMap C).trans ((LinearEquiv.ofEq _ _ (by ext w; rfl)).trans
+    (InformationTheory.qtSubmoduleEquivPiConstituent hf_cop hf_prod (qcSubmoduleOfCode hC)))
+
+/-- Dimension decomposition of an `l`-QC code `C` into its irreducible constituents
+(`main.tex:236–246`). -/
+theorem finrank_qcCode_eq_sum_natDegree_mul {ι : Type*} [Fintype ι] {m l : ℕ} [NeZero m]
+    {f : ι → F[X]} (hirr : ∀ k, Irreducible (f k))
+    (hf_cop : Pairwise (Function.onFun IsCoprime f)) (hf_prod : ∏ k, f k = X ^ m - 1)
+    {C : TauCeti.LinearCode F (Fin m × Fin l)} (hC : IsQCCode C) :
+    Module.finrank F C = ∑ k : ι, (f k).natDegree *
+      Module.finrank (F[X] ⧸ Ideal.span ({f k} : Set F[X]))
+        (qcConstituent hC (InformationTheory.dvd_of_prod_eq hf_prod k)) := by
+  classical
+  have _ : ∀ k : ι, Module.Finite F ((qcConstituent hC
+      (InformationTheory.dvd_of_prod_eq hf_prod k)).restrictScalars F) := fun k ↦ by
+    have _ := InformationTheory.finiteDimensional_quotient_span_of_irreducible (hirr k)
+    change Module.Finite F (Submodule.restrictScalars F _)
+    infer_instance
+  rw [(qcCodeEquivPiConstituent hf_cop hf_prod hC).finrank_eq, Module.finrank_pi_fintype]
+  exact Finset.sum_congr rfl fun k _ ↦
+    InformationTheory.finrank_restrictScalars_eq_natDegree_mul_of_irreducible (hirr k) _
+
+/-- `polyInvSubst m` is an involution modulo any factor `p ∣ X ^ m - 1`. -/
+theorem polyInvSubst_comp_sub_self_dvd (m : ℕ) [NeZero m] {p : F[X]}
+    (hp : p ∣ X ^ m - 1) (q : F[X]) : p ∣ polyInvSubst m (polyInvSubst m q) - q :=
+  dvd_trans hp (by rw [← toRm_eq_zero_iff_dvd, map_sub, toRm_polyInvSubst_polyInvSubst, sub_self])
+
+/-- The `F`-algebra homomorphism `(F[X] ⧸ Ideal.span {p}) →ₐ[F] (F[X] ⧸ Ideal.span {q})`
+induced by `x ↦ x ^ (m - 1)` when `q ∣ polyInvSubst m p`. -/
+@[expose] def polyInvSubstAlgHom (m : ℕ) {p q : F[X]} (hpq : q ∣ polyInvSubst m p) :
+    (F[X] ⧸ Ideal.span ({p} : Set F[X])) →ₐ[F] (F[X] ⧸ Ideal.span ({q} : Set F[X])) :=
+  Ideal.Quotient.liftₐ (Ideal.span ({p} : Set F[X]))
+    ((Ideal.Quotient.mkₐ F (Ideal.span ({q} : Set F[X]))).comp
+      (Polynomial.aeval (X ^ (m - 1) : F[X])))
+    fun r hr ↦ by
+      obtain ⟨u, rfl⟩ := Ideal.mem_span_singleton.mp hr
+      have h0 : Ideal.Quotient.mk (Ideal.span ({q} : Set F[X])) (polyInvSubst m p) = 0 :=
+        Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr hpq)
+      change Ideal.Quotient.mk (Ideal.span ({q} : Set F[X])) (polyInvSubst m (p * u)) = 0
+      rw [polyInvSubst_mul, map_mul, h0, zero_mul]
+
+/-- The `F`-algebra involution on `Rm F m` induced by `polyInvSubst m` (`x ↦ x^{m-1}`). -/
+@[expose] def rmInv (m : ℕ) [NeZero m] : Rm F m ≃ₐ[F] Rm F m :=
+  have hdvd : (X ^ m - 1 : F[X]) ∣ polyInvSubst m (X ^ m - 1 : F[X]) := by
+    rw [← toRm_eq_zero_iff_dvd, polyInvSubst_sub, polyInvSubst_pow, polyInvSubst_X,
+      polyInvSubst_one, map_sub, map_pow, map_one, ← map_pow, ← pow_mul, mul_comm, pow_mul,
+      map_pow, toRm_X_pow_self, one_pow, sub_self]
+  let φ := polyInvSubstAlgHom m hdvd
+  have hinv : ∀ x : Rm F m, φ (φ x) = x := fun x ↦ by
+    obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
+    exact Ideal.Quotient.eq.mpr
+      (Ideal.mem_span_singleton.mpr (polyInvSubst_comp_sub_self_dvd m dvd_rfl r))
+  { toFun := φ, invFun := φ, left_inv := hinv, right_inv := hinv
+    map_mul' := map_mul φ, map_add' := map_add φ, commutes' := φ.commutes }
+
+@[simp]
+theorem rmInv_toRm {m : ℕ} [NeZero m] (p : F[X]) :
+    rmInv m (toRm m p) = toRm m (polyInvSubst m p) := rfl
+
+/-- For a monic factor `p ∣ X ^ m - 1` (`m ≠ 0`), `polyInvSubst m` induces an `F`-algebra
+isomorphism `(F[X] ⧸ Ideal.span {p}) ≃ₐ[F] (F[X] ⧸ Ideal.span {monicReciprocal p})`. -/
+@[expose] def qcFactorInvEquiv {m : ℕ} [NeZero m] {p : F[X]} (hmon : p.Monic) (hp : p ∣ X ^ m - 1) :
+    (F[X] ⧸ Ideal.span ({p} : Set F[X])) ≃ₐ[F]
+      (F[X] ⧸ Ideal.span ({monicReciprocal p} : Set F[X])) :=
+  have hp_rec := monicReciprocal_dvd_X_pow_sub_one hp
+  have h1 := monicReciprocal_dvd_polyInvSubst_of_dvd_X_pow_sub_one hp
+  have h2 : p ∣ polyInvSubst m (monicReciprocal p) := by
+    have h := monicReciprocal_dvd_polyInvSubst_of_dvd_X_pow_sub_one hp_rec
+    rwa [monicReciprocal_monicReciprocal_of_dvd_X_pow_sub_one hmon hp] at h
+  let φ := polyInvSubstAlgHom m h1
+  let ψ := polyInvSubstAlgHom m h2
+  { toFun := φ, invFun := ψ
+    left_inv := fun x ↦ by
+      obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
+      exact Ideal.Quotient.eq.mpr
+        (Ideal.mem_span_singleton.mpr (polyInvSubst_comp_sub_self_dvd m hp r))
+    right_inv := fun x ↦ by
+      obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
+      exact Ideal.Quotient.eq.mpr
+        (Ideal.mem_span_singleton.mpr (polyInvSubst_comp_sub_self_dvd m hp_rec r))
+    map_mul' := map_mul φ, map_add' := map_add φ, commutes' := φ.commutes }
+
+@[simp]
+theorem qcFactorInvEquiv_mk {m : ℕ} [NeZero m] {p : F[X]} (hmon : p.Monic) (hp : p ∣ X ^ m - 1)
+    (q : F[X]) :
+    qcFactorInvEquiv hmon hp (Ideal.Quotient.mk (Ideal.span ({p} : Set F[X])) q) =
+      Ideal.Quotient.mk (Ideal.span ({monicReciprocal p} : Set F[X])) (polyInvSubst m q) := rfl
+
+/-- When `g` is monic, self-reciprocal, and divides `X ^ m - 1`, `qcFactorInvEquiv` gives an
+involutive `F`-algebra automorphism `σ_g` of `F[X] ⧸ Ideal.span {g}` (`x ↦ x^{m-1}`). -/
+def qcSelfRecipAut {m : ℕ} [NeZero m] {g : F[X]} (hmon : g.Monic) (hg : g ∣ X ^ m - 1)
+    (hsr : IsSelfReciprocal g) :
+    (F[X] ⧸ Ideal.span ({g} : Set F[X])) ≃ₐ[F] (F[X] ⧸ Ideal.span ({g} : Set F[X])) :=
+  (qcFactorInvEquiv hmon hg).trans (Ideal.quotientEquivAlgOfEq F (by rw [hsr]))
+
+@[simp]
+theorem qcSelfRecipAut_mk {m : ℕ} [NeZero m] {g : F[X]} (hmon : g.Monic) (hg : g ∣ X ^ m - 1)
+    (hsr : IsSelfReciprocal g) (q : F[X]) :
+    qcSelfRecipAut hmon hg hsr (Ideal.Quotient.mk (Ideal.span ({g} : Set F[X])) q) =
+      Ideal.Quotient.mk (Ideal.span ({g} : Set F[X])) (polyInvSubst m q) := by
+  simp [qcSelfRecipAut]
+
+theorem qcSelfRecipAut_involutive {m : ℕ} [NeZero m] {g : F[X]} (hmon : g.Monic)
+    (hg : g ∣ X ^ m - 1) (hsr : IsSelfReciprocal g) :
+    Function.Involutive (qcSelfRecipAut hmon hg hsr) := fun x ↦ by
+  obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective x
+  simp only [qcSelfRecipAut_mk, Ideal.Quotient.eq, Ideal.mem_span_singleton]
+  exact polyInvSubst_comp_sub_self_dvd m hg q
+
+/-- Transporting a submodule along a ring equivalence `τ : K₁ ≃+* K₂` coordinatewise on
+`Fin l → K₁`. -/
+def mapSubmoduleRingEquiv {K₁ K₂ : Type*} [CommSemiring K₁] [CommSemiring K₂]
+    (τ : K₁ ≃+* K₂) {l : ℕ} (U : Submodule K₁ (Fin l → K₁)) : Submodule K₂ (Fin l → K₂) where
+  carrier := (fun v j ↦ τ (v j)) '' (U : Set (Fin l → K₁))
+  zero_mem' := ⟨0, U.zero_mem, funext fun _ ↦ map_zero τ⟩
+  add_mem' := by rintro _ _ ⟨u, hu, rfl⟩ ⟨v, hv, rfl⟩; exact
+    ⟨u + v, U.add_mem hu hv, funext fun _ ↦ map_add τ _ _⟩
+  smul_mem' c _ := by rintro ⟨v, hv, rfl⟩; exact
+    ⟨τ.symm c • v, U.smul_mem (τ.symm c) hv, funext fun j ↦ by simp [map_mul]⟩
+
+@[simp]
+theorem mem_mapSubmoduleRingEquiv {K₁ K₂ : Type*} [CommSemiring K₁] [CommSemiring K₂]
+    (τ : K₁ ≃+* K₂) {l : ℕ} {U : Submodule K₁ (Fin l → K₁)} {w : Fin l → K₂} :
+    w ∈ mapSubmoduleRingEquiv τ U ↔ (fun j ↦ τ.symm (w j)) ∈ U := by
+  change w ∈ (fun v j ↦ τ (v j)) '' (U : Set (Fin l → K₁)) ↔ _
+  exact ⟨by rintro ⟨v, hv, rfl⟩; simpa using hv,
+    fun hw ↦ ⟨fun j ↦ τ.symm (w j), hw, funext fun j ↦ τ.apply_symm_apply (w j)⟩⟩
+
+/-- `mapSubmoduleRingEquiv τ U` has the same dimension over `K₂` as `U` over `K₁`. -/
+theorem finrank_mapSubmoduleRingEquiv {K₁ K₂ : Type*} [Field K₁] [Field K₂]
+    (τ : K₁ ≃+* K₂) {l : ℕ} (U : Submodule K₁ (Fin l → K₁)) :
+    Module.finrank K₂ (mapSubmoduleRingEquiv τ U) = Module.finrank K₁ U := by
+  let b := Module.finBasis K₁ U
+  let v : Fin (Module.finrank K₁ U) → mapSubmoduleRingEquiv τ U :=
+    fun i ↦ ⟨fun j ↦ τ ((b i).1 j), ⟨(b i).1, (b i).2, rfl⟩⟩
+  have hv_ind : LinearIndependent K₂ v := by
+    rw [Fintype.linearIndependent_iff]; intro c hc i
+    have hsum : (∑ a, τ.symm (c a) • b a) = 0 := by
+      ext j; simpa [v, map_sum, map_mul, τ.symm_apply_apply] using
+        congrArg (fun x : mapSubmoduleRingEquiv τ U ↦ τ.symm (x.1 j)) hc
+    simpa using congrArg τ ((Fintype.linearIndependent_iff.mp b.linearIndependent) _ hsum i)
+  have hv_span : ⊤ ≤ Submodule.span K₂ (Set.range v) := by
+    rintro ⟨w, ⟨u, hu, rfl⟩⟩ _
+    have hmem : (∑ i, τ (b.repr ⟨u, hu⟩ i) • v i) ∈ Submodule.span K₂ (Set.range v) :=
+      Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+    convert hmem using 1; ext j
+    have hj := congrArg (fun x : U ↦ τ (x.1 j)) (b.sum_repr ⟨u, hu⟩)
+    simp only [Submodule.coe_sum, Finset.sum_apply, Submodule.coe_smul, Pi.smul_apply, smul_eq_mul,
+      map_sum, map_mul] at hj ⊢; exact hj.symm
+  rw [Module.finrank_eq_card_basis (Module.Basis.mk hv_ind hv_span), Fintype.card_fin]
+
+private lemma mem_qcSubmoduleOfCode_euclideanDual_iff {m l : ℕ} [NeZero m]
+    {C : TauCeti.LinearCode F (Fin m × Fin l)} (hC : IsQCCode C) (v : Fin l → Rm F m) :
+    v ∈ qcSubmoduleOfCode hC.euclideanDual ↔
+      ∀ u ∈ qcSubmoduleOfCode hC, ∑ j : Fin l, u j * rmInv m (v j) = 0 := by
+  rw [mem_qcSubmoduleOfCode_iff, Submodule.mem_euclideanDual]
+  constructor
+  · intro hv u hu; rw [mem_qcSubmoduleOfCode_iff] at hu
+    have hu' : ∀ j, ∃ p, toRm m p = u j := fun j ↦ Ideal.Quotient.mk_surjective (u j)
+    have hv' : ∀ j, ∃ q, toRm m q = v j := fun j ↦ Ideal.Quotient.mk_surjective (v j)
+    choose a ha using hu'; choose b hb using hv'
+    have hdot : ∀ g : F[X], (qcPolyEquiv F m l).symm (fun j ↦ toRm m (g * a j)) ⬝ᵥ
+        (qcPolyEquiv F m l).symm (fun j ↦ toRm m (b j)) = 0 := fun g ↦ by
+      rw [show (fun j ↦ toRm m (g * a j)) = toRm m g • u from funext fun j ↦ by simp [ha j],
+        show (fun j ↦ toRm m (b j)) = v from funext hb]
+      simpa only [(qcPolyEquiv F m l).apply_symm_apply] using
+        hv _ ((isQCCode_iff_forall_toRm_smul_mem.mp hC) (toRm m g) _ hu)
+    have hdvd := (forall_dotProduct_smul_eq_zero_iff_dvd_sum a b).mp hdot
+    rw [← toRm_eq_zero_iff_dvd, map_sum] at hdvd
+    simpa only [map_mul, ha, hb, ← rmInv_toRm] using hdvd
+  · intro hsum c hc
+    have hc' : ∀ j, ∃ p, toRm m p = qcPolyEquiv F m l c j :=
+      fun j ↦ Ideal.Quotient.mk_surjective (qcPolyEquiv F m l c j)
+    have hv' : ∀ j, ∃ q, toRm m q = v j := fun j ↦ Ideal.Quotient.mk_surjective (v j)
+    choose a ha using hc'; choose b hb using hv'
+    have hdvd : (X ^ m - 1 : F[X]) ∣ ∑ j : Fin l, a j * polyInvSubst m (b j) := by
+      rw [← toRm_eq_zero_iff_dvd, map_sum]
+      simpa only [map_mul, ha, hb, ← rmInv_toRm] using
+        hsum (qcPolyEquiv F m l c) ((mem_qcSubmoduleOfCode_iff hC _).mpr (by simpa using hc))
+    have hdot := (forall_dotProduct_smul_eq_zero_iff_dvd_sum a b).mpr hdvd 1
+    have h1a : (qcPolyEquiv F m l).symm (fun j ↦ toRm m (1 * a j)) = c := by
+      apply (qcPolyEquiv F m l).injective
+      rw [(qcPolyEquiv F m l).apply_symm_apply]; ext j; simp [ha j]
+    rwa [h1a, show (fun j ↦ toRm m (b j)) = v from funext hb] at hdot
+
+/-- **Equation (6) (`main.tex:240–242`, general form)**: constituent of `C.euclideanDual` at `f k`
+equals the transported Euclidean dual of the `(σ k)`-th constituent along `qcFactorInvEquiv`. -/
+theorem qcConstituent_euclideanDual_eq {ι : Type*} [Fintype ι] {m l : ℕ} [NeZero m]
+    {f : ι → F[X]} (hf_mon : ∀ k, (f k).Monic) (hirr : ∀ k, Irreducible (f k))
+    (hf_cop : Pairwise (Function.onFun IsCoprime f)) (hf_prod : ∏ k, f k = X ^ m - 1)
+    (σ : Equiv.Perm ι) (hσ : ∀ k, f (σ k) = monicReciprocal (f k))
+    {C : TauCeti.LinearCode F (Fin m × Fin l)} (hC : IsQCCode C) (k : ι) :
+    qcConstituent hC.euclideanDual (InformationTheory.dvd_of_prod_eq hf_prod k) =
+      mapSubmoduleRingEquiv
+        ((qcFactorInvEquiv (hf_mon (σ k)) (InformationTheory.dvd_of_prod_eq hf_prod (σ k))).trans
+          (Ideal.quotientEquivAlgOfEq F (by
+            rw [hσ k, monicReciprocal_monicReciprocal_of_dvd_X_pow_sub_one (hf_mon k)
+              (InformationTheory.dvd_of_prod_eq hf_prod k)]))).toRingEquiv
+        (qcConstituent hC (InformationTheory.dvd_of_prod_eq hf_prod (σ k))).euclideanDual := by
+  classical
+  let e_k := (qcFactorInvEquiv (hf_mon (σ k))
+    (InformationTheory.dvd_of_prod_eq hf_prod (σ k))).trans (Ideal.quotientEquivAlgOfEq F (by
+      rw [hσ k, monicReciprocal_monicReciprocal_of_dvd_X_pow_sub_one (hf_mon k)
+        (InformationTheory.dvd_of_prod_eq hf_prod k)]))
+  have hσ_invol : Function.Involutive σ := fun a ↦ by
+    by_contra ha
+    have hrec : f (σ (σ a)) = f a := by
+      rw [hσ, hσ, monicReciprocal_monicReciprocal_of_dvd_X_pow_sub_one (hf_mon a)
+        (InformationTheory.dvd_of_prod_eq hf_prod a)]
+    have hcop := hf_cop ha; rw [Function.onFun, hrec] at hcop
+    exact (hirr a).not_isUnit (hcop.isUnit_of_dvd' dvd_rfl dvd_rfl)
+  have hcrt_rmInv : ∀ (r : Rm F m) (a : ι),
+      InformationTheory.polyQuotCRTEquiv hf_cop hf_prod (rmInv m r) (σ a) =
+        ((qcFactorInvEquiv (hf_mon a) (InformationTheory.dvd_of_prod_eq hf_prod a)).trans
+          (Ideal.quotientEquivAlgOfEq F (by rw [hσ a])))
+          (InformationTheory.polyQuotCRTEquiv hf_cop hf_prod r a) := fun r a ↦ by
+    obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective r
+    have hmk : ∀ q : F[X], (Ideal.Quotient.mk (Ideal.span ({X ^ m - 1} : Set F[X])) q : Rm F m) =
+        toRm m q := fun _ ↦ rfl
+    rw [hmk p, rmInv_toRm, ← hmk p, ← hmk (polyInvSubst m p),
+      InformationTheory.polyQuotCRTEquiv_mk_apply, InformationTheory.polyQuotCRTEquiv_mk_apply]
+    simp [qcFactorInvEquiv_mk]
+  have he_symm : ∀ x : F[X] ⧸ Ideal.span ({f k} : Set F[X]),
+      e_k.toRingEquiv.symm x =
+        ((qcFactorInvEquiv (hf_mon k) (InformationTheory.dvd_of_prod_eq hf_prod k)).trans
+          (Ideal.quotientEquivAlgOfEq F (by rw [hσ k]))) x := fun x ↦ by
+    obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective x
+    apply e_k.injective; change e_k (e_k.symm _) = _; rw [e_k.apply_symm_apply]
+    simp only [e_k, AlgEquiv.trans_apply, qcFactorInvEquiv_mk, Ideal.quotientEquivAlgOfEq_mk]
+    rw [eq_comm]; exact Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton.mpr
+      (polyInvSubst_comp_sub_self_dvd m (InformationTheory.dvd_of_prod_eq hf_prod k) q))
+  change _ = mapSubmoduleRingEquiv e_k.toRingEquiv _
+  ext w
+  rw [qcConstituent, InformationTheory.mem_qtConstituent_iff_crt hf_cop hf_prod,
+    mem_mapSubmoduleRingEquiv, Submodule.mem_euclideanDual]
+  constructor
+  · rintro ⟨v, hv, rfl⟩ y hy
+    rw [qcConstituent, InformationTheory.mem_qtConstituent_iff_crt hf_cop hf_prod] at hy
+    obtain ⟨u, hu, rfl⟩ := hy
+    have hcrt := congrArg (fun z ↦ InformationTheory.polyQuotCRTEquiv hf_cop hf_prod z (σ k))
+      ((mem_qcSubmoduleOfCode_euclideanDual_iff hC v).mp hv u hu)
+    simp only [map_sum, map_mul, map_zero, Finset.sum_apply, Pi.mul_apply, Pi.zero_apply,
+      hcrt_rmInv, ← he_symm] at hcrt
+    simpa only [dotProduct, InformationTheory.qtCRTModLinearEquiv_apply] using hcrt
+  · intro hw
+    let y₀ : (a : ι) → Fin l → F[X] ⧸ Ideal.span ({f a} : Set F[X]) := Pi.single k w
+    let v := (InformationTheory.qtCRTModLinearEquiv hf_cop hf_prod l).symm y₀
+    refine ⟨v, (mem_qcSubmoduleOfCode_euclideanDual_iff hC v).mpr fun u hu ↦ ?_, by simp [v, y₀]⟩
+    apply (InformationTheory.polyQuotCRTEquiv hf_cop hf_prod).injective; ext a
+    simp only [map_sum, map_mul, map_zero, Finset.sum_apply, Pi.mul_apply, Pi.zero_apply]
+    have hvj : ∀ b j, InformationTheory.polyQuotCRTEquiv hf_cop hf_prod (v j) b = y₀ b j :=
+      fun b j ↦ by simp [v]
+    by_cases ha : a = σ k
+    · subst ha
+      have ha_eq : ∀ j : Fin l,
+          InformationTheory.polyQuotCRTEquiv hf_cop hf_prod (rmInv m (v j)) (σ k) =
+            e_k.toRingEquiv.symm (w j) := fun j ↦ by
+        rw [hcrt_rmInv (v j) k, hvj k j, ← he_symm]; simp [y₀]
+      have hu_mem : InformationTheory.qtCRTModLinearEquiv hf_cop hf_prod l u (σ k) ∈
+          qcConstituent hC (InformationTheory.dvd_of_prod_eq hf_prod (σ k)) :=
+        (InformationTheory.mem_qtConstituent_iff_crt hf_cop hf_prod).mpr ⟨u, hu, rfl⟩
+      simp_rw [ha_eq]
+      simpa only [dotProduct, InformationTheory.qtCRTModLinearEquiv_apply] using hw _ hu_mem
+    · have ha_ne : ∀ j : Fin l,
+          InformationTheory.polyQuotCRTEquiv hf_cop hf_prod (rmInv m (v j)) a = 0 := fun j ↦ by
+        rw [← hσ_invol a, hcrt_rmInv (v j) (σ a), hvj (σ a) j]
+        dsimp [y₀]; rw [Pi.single_eq_of_ne (fun h ↦ ha (by rw [← h, hσ_invol]))]; simp
+      simp [ha_ne]
+
+/-- **Equation (6) (`main.tex:240–242`, self-reciprocal constituent)**: at a self-reciprocal factor
+`g`, the dual constituent equals `(qcSelfRecipAut hmon hg hsr).toRingEquiv.galoisDual` of `C_g`. -/
+theorem qcConstituent_euclideanDual_selfReciprocal_eq {ι : Type*} [Fintype ι] {m l : ℕ}
+    [NeZero m] {f : ι → F[X]} (hf_mon : ∀ k, (f k).Monic) (hirr : ∀ k, Irreducible (f k))
+    (hf_cop : Pairwise (Function.onFun IsCoprime f)) (hf_prod : ∏ k, f k = X ^ m - 1)
+    (σ : Equiv.Perm ι) (hσ : ∀ k, f (σ k) = monicReciprocal (f k))
+    {C : TauCeti.LinearCode F (Fin m × Fin l)} (hC : IsQCCode C) {k : ι} (hk : σ k = k) :
+    qcConstituent hC.euclideanDual (InformationTheory.dvd_of_prod_eq hf_prod k) =
+      (qcSelfRecipAut (hf_mon k) (InformationTheory.dvd_of_prod_eq hf_prod k)
+        (by rw [isSelfReciprocal_def, ← hσ k, hk])).toRingEquiv.galoisDual
+        (qcConstituent hC (InformationTheory.dvd_of_prod_eq hf_prod k)) := by
+  rw [qcConstituent_euclideanDual_eq hf_mon hirr hf_cop hf_prod σ hσ hC k]
+  let e_k := (qcFactorInvEquiv (hf_mon (σ k))
+    (InformationTheory.dvd_of_prod_eq hf_prod (σ k))).trans (Ideal.quotientEquivAlgOfEq F (by
+      rw [hσ k, monicReciprocal_monicReciprocal_of_dvd_X_pow_sub_one (hf_mon k)
+        (InformationTheory.dvd_of_prod_eq hf_prod k)]))
+  let φ := qcSelfRecipAut (hf_mon k) (InformationTheory.dvd_of_prod_eq hf_prod k)
+    (by rw [isSelfReciprocal_def, ← hσ k, hk])
+  let ιk : (F[X] ⧸ Ideal.span ({f (σ k)} : Set F[X])) ≃ₐ[F]
+      (F[X] ⧸ Ideal.span ({f k} : Set F[X])) := Ideal.quotientEquivAlgOfEq F (by rw [hk])
+  have hcongr : ∀ x : F[X] ⧸ Ideal.span ({f k} : Set F[X]), ιk (e_k.toRingEquiv.symm x) = φ x := by
+    intro x; obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective x
+    have he_eq : e_k.toRingEquiv.symm (Ideal.Quotient.mk (Ideal.span ({f k} : Set F[X])) q) =
+        ιk.symm (φ (Ideal.Quotient.mk (Ideal.span ({f k} : Set F[X])) q)) := by
+      apply e_k.injective; change e_k (e_k.symm _) = _; rw [e_k.apply_symm_apply]
+      simp only [e_k, φ, ιk, AlgEquiv.trans_apply, qcSelfRecipAut_mk,
+        Ideal.quotientEquivAlgOfEq_symm, Ideal.quotientEquivAlgOfEq_mk, qcFactorInvEquiv_mk]
+      rw [eq_comm]; exact Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton.mpr
+        (polyInvSubst_comp_sub_self_dvd m (InformationTheory.dvd_of_prod_eq hf_prod k) q))
+    rw [he_eq, ιk.apply_symm_apply]
+  have hcast_iff : ∀ u : Fin l → F[X] ⧸ Ideal.span ({f k} : Set F[X]),
+      u ∈ qcConstituent hC (InformationTheory.dvd_of_prod_eq hf_prod k) ↔
+        (fun j ↦ ιk.symm (u j)) ∈
+          qcConstituent hC (InformationTheory.dvd_of_prod_eq hf_prod (σ k)) := fun u ↦ by
+    simp only [qcConstituent, InformationTheory.mem_qtConstituent_iff_crt hf_cop hf_prod]
+    constructor <;> rintro ⟨v, hv, hvu⟩ <;> refine ⟨v, hv, funext fun j ↦ ?_⟩
+    · rw [← congrArg (fun z ↦ ιk.symm (z j)) hvu]
+      simp only [ιk, InformationTheory.qtCRTModLinearEquiv_apply,
+        InformationTheory.polyQuotCRTEquiv_eq_factor]
+      obtain ⟨q, hq⟩ := Ideal.Quotient.mk_surjective (v j); rw [← hq]; simp
+    · have hj := congrArg (fun z ↦ ιk (z j)) hvu; rw [ιk.apply_symm_apply] at hj; rw [← hj]
+      simp only [ιk, InformationTheory.qtCRTModLinearEquiv_apply,
+        InformationTheory.polyQuotCRTEquiv_eq_factor]
+      obtain ⟨q, hq⟩ := Ideal.Quotient.mk_surjective (v j); rw [← hq]; simp
+  change mapSubmoduleRingEquiv e_k.toRingEquiv _ = φ.toRingEquiv.galoisDual _
+  ext w
+  rw [mem_mapSubmoduleRingEquiv, Submodule.mem_euclideanDual, RingEquiv.mem_galoisDual]
+  constructor
+  · intro hw u hu
+    have h0 := congrArg ιk (hw _ ((hcast_iff u).mp hu))
+    simp only [dotProduct, map_sum, map_mul, map_zero, ιk.apply_symm_apply] at h0
+    simp_rw [hcongr] at h0; exact h0
+  · intro hw y hy
+    have hy' := (hcast_iff (fun j ↦ ιk (y j))).mpr (by simpa using hy)
+    have hsymm : ∀ x, ιk.symm (φ x) = e_k.toRingEquiv.symm x :=
+      fun x ↦ by rw [← hcongr x, ιk.symm_apply_apply]
+    simpa [dotProduct, map_sum, map_mul, map_zero, hsymm] using congrArg ιk.symm (hw _ hy')
+
+/-- **Equations (7) & (9) (`main.tex:244–254`, general constituent hull dimension)**:
+`C.hullDim = ∑ k, (f k).natDegree * dim_{K k} (C_k ⊓ (C.euclideanDual)_k)`. -/
+theorem hullDim_isQCCode_eq_sum_constituent {ι : Type*} [Fintype ι] {m l : ℕ} [NeZero m]
+    {f : ι → F[X]} (hirr : ∀ k, Irreducible (f k))
+    (hf_cop : Pairwise (Function.onFun IsCoprime f)) (hf_prod : ∏ k, f k = X ^ m - 1)
+    {C : TauCeti.LinearCode F (Fin m × Fin l)} (hC : IsQCCode C) :
+    C.hullDim = ∑ k : ι, (f k).natDegree *
+      Module.finrank (F[X] ⧸ Ideal.span ({f k} : Set F[X]))
+        ↥(qcConstituent hC (InformationTheory.dvd_of_prod_eq hf_prod k) ⊓
+          qcConstituent hC.euclideanDual (InformationTheory.dvd_of_prod_eq hf_prod k)) := by
+  have hqc_hull : IsQCCode C.euclideanHull :=
+    isQCCode_iff.mpr fun c hc ↦ Submodule.mem_euclideanHull.mpr
+      ⟨isQCCode_iff.mp hC c (Submodule.mem_euclideanHull.mp hc).1,
+        isQCCode_iff.mp hC.euclideanDual c (Submodule.mem_euclideanHull.mp hc).2⟩
+  have hsub_hull : qcSubmoduleOfCode hqc_hull =
+      qcSubmoduleOfCode hC ⊓ qcSubmoduleOfCode hC.euclideanDual := by
+    ext w; simp [mem_qcSubmoduleOfCode_iff, Submodule.mem_euclideanHull]
+  have hconst_hull : ∀ k : ι,
+      qcConstituent hqc_hull (InformationTheory.dvd_of_prod_eq hf_prod k) =
+        qcConstituent hC (InformationTheory.dvd_of_prod_eq hf_prod k) ⊓
+          qcConstituent hC.euclideanDual (InformationTheory.dvd_of_prod_eq hf_prod k) := fun k ↦ by
+    rw [qcConstituent, hsub_hull, InformationTheory.qtConstituent_inf_of_crt hf_cop hf_prod]; rfl
+  rw [Submodule.hullDim_def]; change Module.finrank F C.euclideanHull = _
+  rw [finrank_qcCode_eq_sum_natDegree_mul hirr hf_cop hf_prod hqc_hull]
+  exact Finset.sum_congr rfl fun k _ ↦ by rw [hconst_hull k]
+
+/-- **Equation (8) (`main.tex:248–250`)**: two `l`-QC codes `C, D` form an LCP (`IsLCP C D`) if
+and only if every pair of corresponding CRT constituents `(C_k, D_k)` is complementary. -/
+theorem isLCP_isQCCode_iff_forall_qcConstituent {ι : Type*} [Fintype ι] {m l : ℕ} [NeZero m]
+    {f : ι → F[X]} (hf_cop : Pairwise (Function.onFun IsCoprime f))
+    (hf_prod : ∏ k, f k = X ^ m - 1)
+    {C D : TauCeti.LinearCode F (Fin m × Fin l)} (hC : IsQCCode C) (hD : IsQCCode D) :
+    IsLCP C D ↔ ∀ k : ι, IsCompl (qcConstituent hC (InformationTheory.dvd_of_prod_eq hf_prod k))
+        (qcConstituent hD (InformationTheory.dvd_of_prod_eq hf_prod k)) := by
+  rw [isLCP_def]
+  have h1 : IsCompl C D ↔ IsCompl (qcSubmoduleOfCode hC) (qcSubmoduleOfCode hD) := by
+    rw [isCompl_iff, isCompl_iff, disjoint_iff, disjoint_iff, codisjoint_iff, codisjoint_iff]
+    constructor <;> rintro ⟨hi, hs⟩ <;> refine ⟨?_, ?_⟩
+    · ext w; simp only [Submodule.mem_inf, mem_qcSubmoduleOfCode_iff, Submodule.mem_bot]
+      refine ⟨fun ⟨h1, h2⟩ ↦ ?_, by rintro rfl; simp⟩
+      have hm : (qcPolyEquiv F m l).symm w ∈ C ⊓ D := ⟨h1, h2⟩
+      rw [hi, Submodule.mem_bot] at hm; simpa using congrArg (qcPolyEquiv F m l) hm
+    · rw [eq_top_iff]; intro w _
+      obtain ⟨c, hc, d, hd, hcd⟩ :=
+        Submodule.mem_sup.mp (hs ▸ Submodule.mem_top : (qcPolyEquiv F m l).symm w ∈ C ⊔ D)
+      exact Submodule.mem_sup.mpr ⟨qcPolyEquiv F m l c, (mem_qcSubmoduleOfCode_iff hC _).mpr
+        (by simpa using hc), qcPolyEquiv F m l d, (mem_qcSubmoduleOfCode_iff hD _).mpr
+        (by simpa using hd), by rw [← map_add, hcd, (qcPolyEquiv F m l).apply_symm_apply]⟩
+    · ext c; simp only [Submodule.mem_inf, Submodule.mem_bot]
+      refine ⟨fun ⟨hc, hd⟩ ↦ ?_, by rintro rfl; simp⟩
+      have hm : qcPolyEquiv F m l c ∈ qcSubmoduleOfCode hC ⊓ qcSubmoduleOfCode hD := by
+        simp [mem_qcSubmoduleOfCode_iff, hc, hd]
+      rw [hi, Submodule.mem_bot] at hm; simpa using congrArg (qcPolyEquiv F m l).symm hm
+    · rw [eq_top_iff]; intro c _
+      obtain ⟨u, hu, v, hv, huv⟩ := Submodule.mem_sup.mp
+        (hs ▸ Submodule.mem_top : qcPolyEquiv F m l c ∈ qcSubmoduleOfCode hC ⊔ qcSubmoduleOfCode hD)
+      exact Submodule.mem_sup.mpr ⟨(qcPolyEquiv F m l).symm u,
+        (mem_qcSubmoduleOfCode_iff hC u).mp hu, (qcPolyEquiv F m l).symm v,
+        (mem_qcSubmoduleOfCode_iff hD v).mp hv,
+        by rw [← map_add, huv, (qcPolyEquiv F m l).symm_apply_apply]⟩
+  exact h1.trans (InformationTheory.isCompl_iff_forall_qtConstituent hf_cop hf_prod
+    (qcSubmoduleOfCode hC) (qcSubmoduleOfCode hD))
+
+/-- **Equation (9) (`main.tex:252–254`)**: an `l`-QC code `C` is LCD (`C.IsLCD`) if and only if
+every constituent intersection `C_k ⊓ (C.euclideanDual)_k` is trivial (`⊥`). -/
+theorem isLCD_isQCCode_iff_forall_qcConstituent {ι : Type*} [Fintype ι] {m l : ℕ} [NeZero m]
+    {f : ι → F[X]} (hirr : ∀ k, Irreducible (f k))
+    (hf_cop : Pairwise (Function.onFun IsCoprime f)) (hf_prod : ∏ k, f k = X ^ m - 1)
+    {C : TauCeti.LinearCode F (Fin m × Fin l)} (hC : IsQCCode C) :
+    C.IsLCD ↔ ∀ k : ι, qcConstituent hC (InformationTheory.dvd_of_prod_eq hf_prod k) ⊓
+        qcConstituent hC.euclideanDual (InformationTheory.dvd_of_prod_eq hf_prod k) = ⊥ := by
+  rw [Submodule.isLCD_iff_hullDim_eq_zero,
+    hullDim_isQCCode_eq_sum_constituent hirr hf_cop hf_prod hC, Finset.sum_eq_zero_iff]
+  refine ⟨fun h k ↦ ?_, fun h k _ ↦ ?_⟩ <;>
+    (have _ := InformationTheory.isMaximal_span_singleton_of_irreducible (hirr k);
+     let : Field (F[X] ⧸ Ideal.span ({f k} : Set F[X])) :=
+       Ideal.Quotient.field (Ideal.span ({f k} : Set F[X])))
+  · exact Submodule.finrank_eq_zero.mp ((mul_eq_zero.mp (h k (Finset.mem_univ k))).resolve_left
+      (ne_of_gt (hirr k).natDegree_pos))
+  · rw [h k, finrank_bot, mul_zero]
+
+end LingSoleCRT
 
 end Papers.arxiv_2307_05449

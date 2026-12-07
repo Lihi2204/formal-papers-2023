@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Achim Ilchmann, Jonas Kirchhoff, Manuel
    Schaller, "Port-Hamiltonian descriptor systems are relative generically controllable and
-   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v1, DOI:
+   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v2, DOI:
    https://doi.org/10.1007/s00498-024-00392-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ public import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuo
 # Linear DAE Equivalence, Normal Forms, Pencil Ranks, and Trajectory Gluing
 
 Linear-algebraic and trajectory-level reduction lemmas for `(d/dt)(E x) = A x + B u`
-(`arXiv:2302.05156v1`, Subsection 2.2).
+(`arXiv:2302.05156v2`, Subsection 2.2).
 -/
 
 public section

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 Formalizes the mathematical protocol specifications, initial wavelet states, potentials, and
 hydrodynamic convergence scalings of §6.2–§6.4 (`Eqs. 1193–1284`) of Etienne Granet,
-*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v1`, under standard Lean axioms
+*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v2`, under standard Lean axioms
 (empirical numerical figures `Figs. 3–7` are not formalized):
 
 1. Harmonic trap (`Eq. 1193`), Bragg pulse (`Eq. 1197`), centered box midpoints `boxMidpoint`
@@ -34,7 +34,7 @@ hydrodynamic convergence scalings of §6.2–§6.4 (`Eqs. 1193–1284`) of Etien
    short-time high-density `IsSmoothHydrodynamicLimit` witnesses, and double-well to single-well
    quench potentials (`Eqs. 1280, 1284`).
 
-## Source correspondence (`main.tex`, `arXiv:2303.17494v1`)
+## Source correspondence (`main.tex`, `arXiv:2303.17494v2`)
 * `\label{harmonic}` (`Eq. 1193`), `\label{bragg}` (`Eq. 1197`): `harmonicPotential`,
   `braggPulsePotential`.
 * `\label{braggsection}` (`Eq. 1204`, `L1202–L1210`): `boxMidpoint`, `newtonCradleInitModes`,

@@ -1,20 +1,22 @@
-# Distributionally Robust Model Predictive Control: Closed-loop Guarantees and Scalable Algorithms (`arXiv:2309.12758v1`)
+# Distributionally Robust Model Predictive Control: Closed-loop Guarantees and Scalable Algorithms (`arXiv:2309.12758v2`)
 
-Lean 4 formalization of Robert D. McAllister and Peyman Mohajerin Esfahani, *Distributionally Robust Model Predictive Control: Closed-loop Guarantees and Scalable Algorithms* (`arXiv:2309.12758v1`, `paper.tex`), verified with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Robert D. McAllister and Peyman Mohajerin Esfahani, *Distributionally Robust Model Predictive Control: Closed-loop Guarantees and Scalable Algorithms* (`arXiv:2309.12758v2`, `paper.tex`), verified with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Distributionally Robust Model Predictive Control: Closed-loop Guarantees and Scalable Algorithms*
 - **Author(s)**: Robert D. McAllister, Peyman Mohajerin Esfahani
 - **Copyright**: Copyright © 2023 Robert D. McAllister, Peyman Mohajerin Esfahani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.12758v1 (`arXiv:2309.12758v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2309.12758v2 (`arXiv:2309.12758v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Completeness
 
-This package formalizes all mathematical definitions, assumptions, lemmas, propositions, theorems, corollaries, algorithmic guarantees, appendices, and the Section 6.1 mathematical system in the compiled source `paper.tex` (`arXiv:2309.12758v1`, up to `\end{document}` at line 1371):
+This package formalizes all mathematical definitions, assumptions, lemmas, propositions, theorems, corollaries, algorithmic guarantees, appendices, and the Section 6.1 mathematical system in the compiled source `paper.tex` (`arXiv:2309.12758v2`, up to `\end{document}` at line 1371):
 
 - **Problem formulation & existence/continuity (Section 2, Appendices A & C)**: causal disturbance-feedback policies, ambiguity sets, Gelbrich ball moment duality, compactness/convexity (`lem:compact`), ambiguity-parameter boundedness (`lem:calD`), measurable control-law selection (`prop:exist`), and polyhedral continuity (`cor:contV`).
 - **Closed-loop guarantees under positive-definite stage cost (Sections 3–4)**: robust positive invariance, expected cost decrease (`lem:costdec`), long-term performance (`thm:performance`), quadratic upper bound (`lem:upperbound`), stage-wise performance (`thm:resie`), mean-squared ISS (`cor:mss`), terminal control law (`lem:K_f`), pathwise ISS (`thm:iss`), Borel–Cantelli terminal-set entry (`lem:bc`), exact long-term performance (`thm:performance_opt`), and DRMPC vs. SMPC equality (`cor:equal`).
@@ -77,18 +79,18 @@ This package formalizes all mathematical definitions, assumptions, lemmas, propo
 
 ## Formalization Notes
 
-1. **Case-1 repair of Appendix B, Lemma B.1 (`lem:optP`, `paper.tex:1229–1237`, `arXiv:2309.12758v1`)**:
+1. **Case-1 repair of Appendix B, Lemma B.1 (`lem:optP`, `paper.tex:1229–1237`, `arXiv:2309.12758v2`)**:
    - The compiled statement of Lemma B.1 omits the hypothesis that $(A, B)$ is stabilizable. On $\mathbb{R}^1$ with $A = 2$, $B = 0$, $Q = R = 1$, no $P^* \succ 0$ solves the Lyapunov/DARE inequalities (`Papers.arxiv_2309_12758.not_exists_lyapunov_terminal_of_unstabilizable_fin_one`). Under explicit `Matrix.IsStabilizable A B`, the full existence/optimality theorem is proved in `Papers.arxiv_2309_12758.optimal_terminal_cost_dare`, together with exact necessity and sufficiency in `Papers.arxiv_2309_12758.exists_lyapunov_terminal_iff_isStabilizable`.
-   - At `paper.tex:1236` (`arXiv:2309.12758v1`), Lemma B.1 prints $K_f := -(R + B' P B) B' P A$, omitting the inverse exponent `${}^{-1}$` present in Assumption 3.3 (`eq:dare`, `paper.tex:473`). The $1 \times 1$ counterexample `Papers.arxiv_2309_12758.not_posSemidef_uninverted_gain_fin_one` shows that the uninverted gain fails the Lyapunov decrease inequality, while all formalizations use `Papers.arxiv_2309_12758.dareGain` (`-(R + Bᵀ * P * B)⁻¹ * (Bᵀ * P * A)`).
-2. **Dimension notation in Appendix B (`paper.tex:1236, 1242, 1260`, `arXiv:2309.12758v1`)**:
+   - At `paper.tex:1236` (`arXiv:2309.12758v2`), Lemma B.1 prints $K_f := -(R + B' P B) B' P A$, omitting the inverse exponent `${}^{-1}$` present in Assumption 3.3 (`eq:dare`, `paper.tex:473`). The $1 \times 1$ counterexample `Papers.arxiv_2309_12758.not_posSemidef_uninverted_gain_fin_one` shows that the uninverted gain fails the Lyapunov decrease inequality, while all formalizations use `Papers.arxiv_2309_12758.dareGain` (`-(R + Bᵀ * P * B)⁻¹ * (Bᵀ * P * A)`).
+2. **Dimension notation in Appendix B (`paper.tex:1236, 1242, 1260`, `arXiv:2309.12758v2`)**:
    - At lines 1236, 1242, and 1260, $G$ is consistently modeled as $G \in \mathbb{R}^{n \times q}$ (matching Section 2, $x^+ = Ax + Bu + Gw$), rather than $\mathbb{R}^{m \times q}$.
-3. **Explicit strict positive definiteness in Remark 3.1 (`rem:detectable`, `paper.tex:516–518`, `arXiv:2309.12758v1`)**:
+3. **Explicit strict positive definiteness in Remark 3.1 (`rem:detectable`, `paper.tex:516–518`, `arXiv:2309.12758v2`)**:
    - When weakening $Q \succ 0$ to $(A, Q^{1/2})$ detectable (`Papers.arxiv_2309_12758.DetectableStageCost`), strict positive definiteness $R \succ 0$ and $P \succ 0$ are still required for the mean-squared/pathwise ISS and exact performance guarantees. Two $1 \times 1$ counterexamples (`Papers.arxiv_2309_12758.counterexample_detectable_zero_R` and `Papers.arxiv_2309_12758.counterexample_detectable_zero_P`) formalize these sharpness boundaries alongside the complete detectable generalizations.
-4. **Indexing and constant clarifications (`arXiv:2309.12758v1`)**:
+4. **Indexing and constant clarifications (`arXiv:2309.12758v2`)**:
    - In Algorithm 1 (`alg:NT`, `paper.tex:1015`), the backtracking condition uses the current step size $\eta_t$ (`Papers.arxiv_2309_12758.ntAlgorithmIter_guarantees`).
    - In Theorem 3.4 (`thm:iss`, `paper.tex:478–484`) and Theorem 3.5 (`thm:performance_opt`, `paper.tex:494–500`), bounded $\mathcal{X}$ and uniform ISS follow from bounded $\mathbb{W}$ under Assumption 2.1 (`Papers.arxiv_2309_12758.theorem_iss_uniform` and `theorem_performance_opt`).
    - In Appendix E (`paper.tex:1364`), the $\mathbf{M}$-independent part of $\partial L / \partial \mathbf{v}$ is formalized cleanly via exact quadratic completion and Fréchet differentiation (`Papers.arxiv_2309_12758.expectedCostGrad`, `expectedCostL_taylor_eq`, `hasFDerivAt_expectedCostL`).
-5. **Empirical plots vs. analytical Section 6.1 system (`paper.tex:1034–1190`, `arXiv:2309.12758v1`)**:
+5. **Empirical plots vs. analytical Section 6.1 system (`paper.tex:1034–1190`, `arXiv:2309.12758v2`)**:
    - The six compiled figures (`convergence_ieee.pdf`, `comparison.pdf`, `n2_nom_plot.pdf`, `n2_stats_ieee.pdf`, `n2_rhos.pdf`, `oilfr_sim_plot.pdf`) and Table 1 are Section 6 numerical solver/simulation plots and are excluded from statement formalization, while the Section 6.1 mathematical system definition and analytical properties are proved in `section6_smallScale_benchmark`, `section6_smallScale_closedLoop_guarantees`, and `section6_smallScale_polyhedral_continuity`.
 
 ## Verification

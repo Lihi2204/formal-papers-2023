@@ -1,7 +1,9 @@
 # Formalization of `arXiv:2312.13257`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Paper**: Pierre C. Bellec and Takuya Koriyama, *"Error estimation and adaptive tuning for
-unregularized robust M-estimator"*, `arXiv:2312.13257` (December 20, 2023; JMLR 26 (2025), 1–50,
+unregularized robust M-estimator"*, `arXiv:2312.13257v2` (December 20, 2023; JMLR 26 (2025), 1–50,
 paper ID `24-0060`).
 **Original language**: English.
 **Umbrella module**: [`Papers/arxiv_2312_13257.lean`](Papers/arxiv_2312_13257/) (`namespace Papers.arxiv_2312_13257`).

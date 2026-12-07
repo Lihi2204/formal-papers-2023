@@ -11,6 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2311_05248.Decisions
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Count
+
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 /-!
 # Algorithm 2, Cut-Posterior Space, Order Invariance, and Uniqueness
@@ -21,27 +26,30 @@ Misspecification in Bayesian Networks* (`arXiv:2311.05248v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».dag_iff_exists_isTopologicalOrdering`
+- `Papers.arxiv_2311_05248.dag_iff_exists_isTopologicalOrdering`
   (Lemma, `main.tex:197-199`): a finite directed graph is a DAG iff it admits a topological
   ordering consistent with all edge directions.
-- `Papers.«arxiv-2311.05248».moduleParams`, `Papers.«arxiv-2311.05248».moduleActiveVars`,
-  `Papers.«arxiv-2311.05248».exists_adj_activeVars_of_mem_moduleVertices_sdiff`
+- `Papers.arxiv_2311_05248.moduleParams`, `Papers.arxiv_2311_05248.moduleActiveVars`,
+  `Papers.arxiv_2311_05248.exists_adj_activeVars_of_mem_moduleVertices_sdiff`
   (Section 3.2 remark, `main.tex:234`): every omitted boundary data vertex `x ∈ X_{M_i} \ X_{M_i}^*`
   is a parent of some node in `\Theta_{M_i} \cup X_{M_i}^*`.
-- `Papers.«arxiv-2311.05248».moduleUpdateSet`, `Papers.«arxiv-2311.05248».moduleTildeSet`,
-  `Papers.«arxiv-2311.05248».moduleCondSet`, `Papers.«arxiv-2311.05248».condSourceModule`,
-  `Papers.«arxiv-2311.05248».condSourceModule_adj`, `Papers.«arxiv-2311.05248».ActiveUpdateTerm`,
-  `Papers.«arxiv-2311.05248».moduleUpdateTerm`, `Papers.«arxiv-2311.05248».cutPosteriorFactors`
+- `Papers.arxiv_2311_05248.moduleUpdateSet`, `Papers.arxiv_2311_05248.moduleTildeSet`,
+  `Papers.arxiv_2311_05248.moduleCondSet`, `Papers.arxiv_2311_05248.condSourceModule`,
+  `Papers.arxiv_2311_05248.condSourceModule_adj`, `Papers.arxiv_2311_05248.ActiveUpdateTerm`,
+  `Papers.arxiv_2311_05248.moduleUpdateTerm`, `Papers.arxiv_2311_05248.cutPosteriorFactors`
   (Algorithm 2, `main.tex:201-232`).
-- `Papers.«arxiv-2311.05248».moduleCondDensity`,
-  `Papers.«arxiv-2311.05248».sum_moduleCondDensity_eq_one`,
-  `Papers.«arxiv-2311.05248».isolatedConditionalDensity_eq_prod`,
-  `Papers.«arxiv-2311.05248».tildeCutPosteriorDensity`,
-  `Papers.«arxiv-2311.05248».tildeCutPosterior_indiscrete_eq_bayesian`
-  (Algorithm 2 probabilistic factorization, equations (3)–(5), `main.tex:218-230`).
-- `Papers.«arxiv-2311.05248».cutPosteriorFactors_surjective`
+- `Papers.arxiv_2311_05248.moduleCondDensity`,
+  `Papers.arxiv_2311_05248.integral_moduleCondDensity_eq_one`,
+  `Papers.arxiv_2311_05248.sum_moduleCondDensity_eq_one`,
+  `Papers.arxiv_2311_05248.isolatedConditionalDensity_eq_prod`,
+  `Papers.arxiv_2311_05248.tildeCutPosteriorDensity`,
+  `Papers.arxiv_2311_05248.tildeCutPosterior_indiscrete_eq_bayesian`,
+  `Papers.arxiv_2311_05248.tildeCutPosterior_indiscrete_eq_bayesian_discrete`
+  (Algorithm 2 probabilistic factorization over arbitrary measurable spaces and discrete counting
+  specialization, equations (3)–(5), `main.tex:218-230`).
+- `Papers.arxiv_2311_05248.cutPosteriorFactors_surjective`
   (Proposition `any_ordering_works`, `main.tex:237-239`, `main.tex:407-408`).
-- `Papers.«arxiv-2311.05248».cutPosteriorFactors_injective`
+- `Papers.arxiv_2311_05248.cutPosteriorFactors_injective`
   (Proposition `post_unique`, `main.tex:245-247`, `main.tex:410-415`).
 
 ## Source correspondence
@@ -50,19 +58,18 @@ Misspecification in Bayesian Networks* (`arXiv:2311.05248v1`).
   - Lemma (`main.tex:197-199`): `dag_iff_exists_isTopologicalOrdering`
   - Definition 5 / Algorithm 2 (`main.tex:201-232`): `moduleUpdateSet`, `moduleTildeSet`,
     `moduleCondSet`, `condSourceModule`, `condSourceModule_adj`, `moduleUpdateTerm`,
-    `cutPosteriorFactors`, `moduleCondDensity`, `sum_moduleCondDensity_eq_one`,
-    `tildeCutPosteriorDensity`
+    `cutPosteriorFactors`, `moduleCondDensity`, `integral_moduleCondDensity_eq_one`,
+    `sum_moduleCondDensity_eq_one`, `tildeCutPosteriorDensity`
   - Boundary data node remark (`main.tex:234`):
     `exists_adj_activeVars_of_mem_moduleVertices_sdiff`
-  - Proposition (`\label{any_ordering_works}`, `main.tex:237-239`):
-    `cutPosteriorFactors_surjective`
-  - Proposition (`\label{post_unique}`, `main.tex:245-247`): `cutPosteriorFactors_injective`
+  - Proposition 3 (`main.tex:237-239`): `cutPosteriorFactors_surjective`
+  - Proposition 4 (`main.tex:245-247`): `cutPosteriorFactors_injective`
 
 ## Formalization notes
 
-Note that `main.tex:238` refers to "Algorithm 4" in the statement of Proposition
-`\ref{any_ordering_works}` (and `main.tex:408` repeats "Algorithm 4"), referring to Algorithm 2
-defined immediately above (`main.tex:201-232`).
+Note that `main.tex:238` refers to "Algorithm 4" in the statement of Proposition 3
+(and `main.tex:408` repeats "Algorithm 4"), referring to Algorithm 2 defined immediately above
+(`main.tex:201-232`).
 -/
 
 public section
@@ -632,49 +639,159 @@ lemma moduleJointWeight_def {α : V → Type*} (D : Digraph V)
         K v (fun w ↦ moduleConfig D X P S 𝒟 B xData θMain tilde w.1)
           (moduleConfig D X P S 𝒟 B xData θMain tilde v) := by rfl
 
+/-- On a finite product of finite discrete spaces, Bochner integration against the product counting
+measure `Measure.pi (fun _ ↦ Measure.count)` reduces to a finite sum. -/
+theorem integral_pi_count {ι : Type*} [Fintype ι] [DecidableEq ι] {β : ι → Type*}
+    [∀ i, Fintype (β i)] [∀ i, MeasurableSpace (β i)] [∀ i, MeasurableSingletonClass (β i)]
+    (f : (∀ i, β i) → ℝ) :
+    (∫ x : ∀ i, β i, f x ∂(MeasureTheory.Measure.pi fun _ ↦ MeasureTheory.Measure.count)) =
+      ∑ x : ∀ i, β i, f x := by
+  have : MeasurableSingletonClass (∀ i, β i) := ⟨fun x ↦ by
+    rw [← Set.univ_pi_singleton]
+    exact MeasurableSet.univ_pi fun i ↦ measurableSet_singleton (x i)⟩
+  rw [MeasureTheory.integral_fintype MeasureTheory.Integrable.of_finite]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  have hsing : (MeasureTheory.Measure.pi fun i : ι ↦
+      (MeasureTheory.Measure.count : MeasureTheory.Measure (β i))) {x} = 1 := by
+    rw [MeasureTheory.Measure.pi_singleton]; simp
+  simp [MeasureTheory.Measure.real_def, hsing]
+
 /-- Conditional density factor `p(\Theta_{U_B}, \tilde{\Theta}_{T_B} | X_{C_B}, \Theta'_{C_B})`
-for module `B` (Step 4, `main.tex:218-222`), equal to `1` when `U_B = ∅`. The denominator
-marginalizes over assignments to `U_B ∪ T_B` while holding `X_{C_B}` and `\Theta'_{C_B}` fixed. -/
-noncomputable def moduleCondDensity {α : V → Type*} [∀ v, Fintype (α v)]
-    (D : Digraph V) (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
+for module `B` (Step 4, `main.tex:218-222`), equal to `1` when `U_B = ∅`. For arbitrary
+measurable coordinate spaces `α v` with reference measures `μ v`, the denominator integrates
+`moduleJointWeight` over assignments to `U_B ∪ T_B` with respect to `Measure.pi (fun v ↦ μ v.1)`
+while holding `X_{C_B}` and `\Theta'_{C_B}` fixed. -/
+noncomputable def moduleCondDensity {α : V → Type*} [∀ v, MeasurableSpace (α v)]
+    (D : Digraph V) (μ : ∀ v, MeasureTheory.Measure (α v))
+    (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
     (X : Finset V) (P : Finpartition X) (S : Fin (Fintype.card P.parts) ≃ P.parts)
     (𝒟 : DecisionSet D X P) (B : P.parts) (xData θMain : ∀ v, α v)
     (tilde : ∀ (_ : P.parts) (v : V), α v) : ℝ :=
   if (moduleUpdateSet D X P S 𝒟 B).Nonempty then
     let freeVars : Finset V := moduleUpdateSet D X P S 𝒟 B ∪ moduleTildeSet D X P S 𝒟 B
     let num := moduleJointWeight D K X P S 𝒟 B xData θMain tilde
-    let den := ∑ u : (∀ v : freeVars, α v),
-      let θ' : ∀ v, α v := fun v ↦
-        if h : v ∈ freeVars then u ⟨v, h⟩ else θMain v
+    let den := ∫ u : (∀ v : freeVars, α v.1),
+      let θ' : ∀ v, α v := fun v ↦ if h : v ∈ freeVars then u ⟨v, h⟩ else θMain v
       let tilde' : ∀ (_ : P.parts) (v : V), α v := fun B₀ v ↦
         if h : B₀ = B ∧ v ∈ freeVars then u ⟨v, h.2⟩ else tilde B₀ v
       moduleJointWeight D K X P S 𝒟 B xData θ' tilde'
+      ∂(MeasureTheory.Measure.pi fun v : freeVars ↦ μ v.1)
     if den = 0 then 0 else num / den
   else 1
 
 /-- Definitional unfolding of `moduleCondDensity`. -/
-lemma moduleCondDensity_def {α : V → Type*} [∀ v, Fintype (α v)]
-    (D : Digraph V) (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
+lemma moduleCondDensity_def {α : V → Type*} [∀ v, MeasurableSpace (α v)]
+    (D : Digraph V) (μ : ∀ v, MeasureTheory.Measure (α v))
+    (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
     (X : Finset V) (P : Finpartition X) (S : Fin (Fintype.card P.parts) ≃ P.parts)
     (𝒟 : DecisionSet D X P) (B : P.parts) (xData θMain : ∀ v, α v)
     (tilde : ∀ (_ : P.parts) (v : V), α v) :
-    moduleCondDensity D K X P S 𝒟 B xData θMain tilde =
+    moduleCondDensity D μ K X P S 𝒟 B xData θMain tilde =
       if (moduleUpdateSet D X P S 𝒟 B).Nonempty then
         let freeVars : Finset V := moduleUpdateSet D X P S 𝒟 B ∪ moduleTildeSet D X P S 𝒟 B
         let num := moduleJointWeight D K X P S 𝒟 B xData θMain tilde
-        let den := ∑ u : (∀ v : freeVars, α v),
-          let θ' : ∀ v, α v := fun v ↦
-            if h : v ∈ freeVars then u ⟨v, h⟩ else θMain v
+        let den := ∫ u : (∀ v : freeVars, α v.1),
+          let θ' : ∀ v, α v := fun v ↦ if h : v ∈ freeVars then u ⟨v, h⟩ else θMain v
           let tilde' : ∀ (_ : P.parts) (v : V), α v := fun B₀ v ↦
             if h : B₀ = B ∧ v ∈ freeVars then u ⟨v, h.2⟩ else tilde B₀ v
           moduleJointWeight D K X P S 𝒟 B xData θ' tilde'
+          ∂(MeasureTheory.Measure.pi fun v : freeVars ↦ μ v.1)
         if den = 0 then 0 else num / den
       else 1 := by rfl
 
 /-- **Conditional normalization of `moduleCondDensity`** (`main.tex:218-222`): whenever `U_B` is
-nonempty and the marginalizing denominator over `U_B ∪ T_B` is nonzero, summing
-`moduleCondDensity` over all assignments `u` to `freeVars = U_B ∪ T_B` equals `1`. -/
+nonempty and the marginalizing integral over `U_B ∪ T_B` is nonzero, integrating
+`moduleCondDensity` over all assignments `u` to `freeVars = U_B ∪ T_B` against `Measure.pi`
+equals `1`. -/
+theorem integral_moduleCondDensity_eq_one {α : V → Type*} [∀ v, MeasurableSpace (α v)]
+    (D : Digraph V) (μ : ∀ v, MeasureTheory.Measure (α v))
+    (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
+    (X : Finset V) (P : Finpartition X) (S : Fin (Fintype.card P.parts) ≃ P.parts)
+    (𝒟 : DecisionSet D X P) (B : P.parts)
+    (hU : (moduleUpdateSet D X P S 𝒟 B).Nonempty)
+    (xData θMain : ∀ v, α v) (tilde : ∀ (_ : P.parts) (v : V), α v)
+    (hden : (∫ u : (∀ v : ↥(moduleUpdateSet D X P S 𝒟 B ∪ moduleTildeSet D X P S 𝒟 B),
+        α v.1),
+      let freeVars : Finset V := moduleUpdateSet D X P S 𝒟 B ∪ moduleTildeSet D X P S 𝒟 B
+      let θ' : ∀ v, α v := fun v ↦ if h : v ∈ freeVars then u ⟨v, h⟩ else θMain v
+      let tilde' : ∀ (_ : P.parts) (v : V), α v := fun B₀ v ↦
+        if h : B₀ = B ∧ v ∈ freeVars then u ⟨v, h.2⟩ else tilde B₀ v
+      moduleJointWeight D K X P S 𝒟 B xData θ' tilde'
+      ∂(MeasureTheory.Measure.pi fun v :
+        ↥(moduleUpdateSet D X P S 𝒟 B ∪ moduleTildeSet D X P S 𝒟 B) ↦ μ v.1)) ≠ 0) :
+    (∫ u : (∀ v : ↥(moduleUpdateSet D X P S 𝒟 B ∪ moduleTildeSet D X P S 𝒟 B), α v.1),
+      let freeVars : Finset V := moduleUpdateSet D X P S 𝒟 B ∪ moduleTildeSet D X P S 𝒟 B
+      let θ' : ∀ v, α v := fun v ↦ if h : v ∈ freeVars then u ⟨v, h⟩ else θMain v
+      let tilde' : ∀ (_ : P.parts) (v : V), α v := fun B₀ v ↦
+        if h : B₀ = B ∧ v ∈ freeVars then u ⟨v, h.2⟩ else tilde B₀ v
+      moduleCondDensity D μ K X P S 𝒟 B xData θ' tilde'
+      ∂(MeasureTheory.Measure.pi fun v :
+        ↥(moduleUpdateSet D X P S 𝒟 B ∪ moduleTildeSet D X P S 𝒟 B) ↦ μ v.1)) = 1 := by
+  classical
+  let freeVars : Finset V := moduleUpdateSet D X P S 𝒟 B ∪ moduleTildeSet D X P S 𝒟 B
+  let ν : MeasureTheory.Measure (∀ v : ↥freeVars, α v.1) :=
+    MeasureTheory.Measure.pi fun v : ↥freeVars ↦ μ v.1
+  let den : ℝ := ∫ u : (∀ v : ↥freeVars, α v.1),
+    moduleJointWeight D K X P S 𝒟 B xData
+      (fun v ↦ if h : v ∈ freeVars then u ⟨v, h⟩ else θMain v)
+      (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u ⟨v, h.2⟩ else tilde B₀ v) ∂ν
+  have hterm : ∀ u₀ : (∀ v : ↥freeVars, α v.1),
+      moduleCondDensity D μ K X P S 𝒟 B xData
+        (fun v ↦ if h : v ∈ freeVars then u₀ ⟨v, h⟩ else θMain v)
+        (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u₀ ⟨v, h.2⟩ else tilde B₀ v) =
+      moduleJointWeight D K X P S 𝒟 B xData
+        (fun v ↦ if h : v ∈ freeVars then u₀ ⟨v, h⟩ else θMain v)
+        (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u₀ ⟨v, h.2⟩ else tilde B₀ v) / den := by
+    intro u₀
+    rw [moduleCondDensity_def, ite_eq_left hU]
+    have heq_den : (∫ u : (∀ v : ↥freeVars, α v.1),
+        moduleJointWeight D K X P S 𝒟 B xData
+          (fun v ↦ if h : v ∈ freeVars then u ⟨v, h⟩ else
+            if h₀ : v ∈ freeVars then u₀ ⟨v, h₀⟩ else θMain v)
+          (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u ⟨v, h.2⟩ else
+            if h₀ : B₀ = B ∧ v ∈ freeVars then u₀ ⟨v, h₀.2⟩ else tilde B₀ v) ∂ν) = den := by
+      congr 1; funext u; congr 1
+      · funext v; by_cases hv : v ∈ freeVars <;> simp [hv]
+      · funext B₀ v; by_cases hBv : B₀ = B ∧ v ∈ freeVars <;> simp [hBv]
+    change (if _ = 0 then 0 else _ / _) = _
+    rw [heq_den, ite_eq_right hden]
+  calc
+    (∫ u₀ : (∀ v : ↥freeVars, α v.1),
+        moduleCondDensity D μ K X P S 𝒟 B xData
+          (fun v ↦ if h : v ∈ freeVars then u₀ ⟨v, h⟩ else θMain v)
+          (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u₀ ⟨v, h.2⟩ else tilde B₀ v) ∂ν)
+        = ∫ u₀ : (∀ v : ↥freeVars, α v.1),
+            moduleJointWeight D K X P S 𝒟 B xData
+              (fun v ↦ if h : v ∈ freeVars then u₀ ⟨v, h⟩ else θMain v)
+              (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u₀ ⟨v, h.2⟩ else tilde B₀ v) /
+              den ∂ν := congrArg _ (funext hterm)
+    _ = den / den := MeasureTheory.integral_div den _
+    _ = 1 := div_self hden
+
+/-- Counting-measure specialization of `moduleCondDensity` on finite state spaces. -/
+theorem moduleCondDensity_count_eq {α : V → Type*} [∀ v, Fintype (α v)]
+    [∀ v, MeasurableSpace (α v)] [∀ v, MeasurableSingletonClass (α v)]
+    (D : Digraph V) (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
+    (X : Finset V) (P : Finpartition X) (S : Fin (Fintype.card P.parts) ≃ P.parts)
+    (𝒟 : DecisionSet D X P) (B : P.parts) (xData θMain : ∀ v, α v)
+    (tilde : ∀ (_ : P.parts) (v : V), α v) :
+    moduleCondDensity D (fun _ ↦ MeasureTheory.Measure.count) K X P S 𝒟 B xData θMain tilde =
+      if (moduleUpdateSet D X P S 𝒟 B).Nonempty then
+        let freeVars : Finset V := moduleUpdateSet D X P S 𝒟 B ∪ moduleTildeSet D X P S 𝒟 B
+        let num := moduleJointWeight D K X P S 𝒟 B xData θMain tilde
+        let den := ∑ u : (∀ v : freeVars, α v.1),
+          let θ' : ∀ v, α v := fun v ↦ if h : v ∈ freeVars then u ⟨v, h⟩ else θMain v
+          let tilde' : ∀ (_ : P.parts) (v : V), α v := fun B₀ v ↦
+            if h : B₀ = B ∧ v ∈ freeVars then u ⟨v, h.2⟩ else tilde B₀ v
+          moduleJointWeight D K X P S 𝒟 B xData θ' tilde'
+        if den = 0 then 0 else num / den
+      else 1 := by
+  rw [moduleCondDensity_def]
+  simp only [integral_pi_count]
+
+/-- Discrete counting-measure normalization of `moduleCondDensity` (`main.tex:218-222`). -/
 theorem sum_moduleCondDensity_eq_one {α : V → Type*} [∀ v, Fintype (α v)]
+    [∀ v, MeasurableSpace (α v)] [∀ v, MeasurableSingletonClass (α v)]
     (D : Digraph V) (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
     (X : Finset V) (P : Finpartition X) (S : Fin (Fintype.card P.parts) ≃ P.parts)
     (𝒟 : DecisionSet D X P) (B : P.parts)
@@ -692,50 +809,11 @@ theorem sum_moduleCondDensity_eq_one {α : V → Type*} [∀ v, Fintype (α v)]
       let θ' : ∀ v, α v := fun v ↦ if h : v ∈ freeVars then u ⟨v, h⟩ else θMain v
       let tilde' : ∀ (_ : P.parts) (v : V), α v := fun B₀ v ↦
         if h : B₀ = B ∧ v ∈ freeVars then u ⟨v, h.2⟩ else tilde B₀ v
-      moduleCondDensity D K X P S 𝒟 B xData θ' tilde') = 1 := by
-  classical
-  let freeVars : Finset V := moduleUpdateSet D X P S 𝒟 B ∪ moduleTildeSet D X P S 𝒟 B
-  let den : ℝ := ∑ u : (∀ v : ↥freeVars, α v.1),
-    moduleJointWeight D K X P S 𝒟 B xData
-      (fun v ↦ if h : v ∈ freeVars then u ⟨v, h⟩ else θMain v)
-      (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u ⟨v, h.2⟩ else tilde B₀ v)
-  have hden' : den ≠ 0 := hden
-  have hterm : ∀ u₀ : (∀ v : ↥freeVars, α v.1),
-      moduleCondDensity D K X P S 𝒟 B xData
-        (fun v ↦ if h : v ∈ freeVars then u₀ ⟨v, h⟩ else θMain v)
-        (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u₀ ⟨v, h.2⟩ else tilde B₀ v) =
-      moduleJointWeight D K X P S 𝒟 B xData
-        (fun v ↦ if h : v ∈ freeVars then u₀ ⟨v, h⟩ else θMain v)
-        (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u₀ ⟨v, h.2⟩ else tilde B₀ v) / den := by
-    intro u₀
-    rw [moduleCondDensity_def]
-    simp only [hU, ↓reduceIte]
-    have heq_den : (∑ u : (∀ v : ↥freeVars, α v.1),
-        moduleJointWeight D K X P S 𝒟 B xData
-          (fun v ↦ if h : v ∈ freeVars then u ⟨v, h⟩ else
-            if h₀ : v ∈ freeVars then u₀ ⟨v, h₀⟩ else θMain v)
-          (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u ⟨v, h.2⟩ else
-            if h₀ : B₀ = B ∧ v ∈ freeVars then u₀ ⟨v, h₀.2⟩ else tilde B₀ v)) = den := by
-      refine Finset.sum_congr rfl fun u _ ↦ ?_
-      congr 1
-      · funext v
-        by_cases hv : v ∈ freeVars <;> simp [hv]
-      · funext B₀ v
-        by_cases hBv : B₀ = B ∧ v ∈ freeVars <;> simp [hBv]
-    change (if _ = 0 then 0 else _ / _) = _
-    rw [heq_den, ite_eq_right hden']
-  calc
-    (∑ u₀ : (∀ v : ↥freeVars, α v.1),
-        moduleCondDensity D K X P S 𝒟 B xData
-          (fun v ↦ if h : v ∈ freeVars then u₀ ⟨v, h⟩ else θMain v)
-          (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u₀ ⟨v, h.2⟩ else tilde B₀ v))
-        = ∑ u₀ : (∀ v : ↥freeVars, α v.1),
-            moduleJointWeight D K X P S 𝒟 B xData
-              (fun v ↦ if h : v ∈ freeVars then u₀ ⟨v, h⟩ else θMain v)
-              (fun B₀ v ↦ if h : B₀ = B ∧ v ∈ freeVars then u₀ ⟨v, h.2⟩ else tilde B₀ v) /
-              den := Finset.sum_congr rfl fun u₀ _ ↦ hterm u₀
-    _ = den / den := by rw [← Finset.sum_div]
-    _ = 1 := div_self hden'
+      moduleCondDensity D (fun _ ↦ MeasureTheory.Measure.count) K X P S 𝒟 B xData θ' tilde') =
+      1 := by
+  rw [← integral_pi_count]
+  exact integral_moduleCondDensity_eq_one D (fun _ ↦ MeasureTheory.Measure.count) K X P S 𝒟 B hU
+    xData θMain tilde (by rw [integral_pi_count]; exact hden)
 
 /-- Active tilde variable pairs `(B, θ)` with `θ ∈ moduleTildeSet B`. -/
 noncomputable def allTildePairs (D : Digraph V) (X : Finset V) (P : Finpartition X)
@@ -868,33 +946,60 @@ theorem isolatedConditionalDensity_eq_prod {α : V → Type*} [∀ v, Fintype (�
     mul_div_cancel_right₀ _ hmarg]
 
 /-- Step 6 tilde-cut posterior density (`main.tex:227-230`): multiplies the Step 5 term by
-the sum (integral) over all active tilde configurations, weighted by `tildePrior`, of the product
-of Step 4 conditional factors across all modules `B : P.parts`. -/
-noncomputable def tildeCutPosteriorDensity {α : V → Type*} [∀ v, Fintype (α v)]
-    (D : Digraph V) (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
+the integral over all active tilde configurations (with respect to the product reference measure
+`Measure.pi (fun p ↦ μ p.1.2)`), weighted by the marginal prior density `tildePrior`, of the
+product of Step 4 conditional factors across all modules `B : P.parts`. -/
+noncomputable def tildeCutPosteriorDensity {α : V → Type*} [∀ v, MeasurableSpace (α v)]
+    (D : Digraph V) (μ : ∀ v, MeasureTheory.Measure (α v))
+    (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
     (X : Finset V) (P : Finpartition X) (S : Fin (Fintype.card P.parts) ≃ P.parts)
     (𝒟 : DecisionSet D X P) (tildePrior : ∀ v : V, α v → ℝ)
     (xData θMain : ∀ v, α v) : ℝ :=
   isolatedParamDensity D K X P xData θMain *
-    ∑ t : (∀ p : allTildePairs D X P S 𝒟, α p.1.2),
+    ∫ t : (∀ p : allTildePairs D X P S 𝒟, α p.1.2),
       let tilde : ∀ (_ : P.parts) (v : V), α v := fun B v ↦
         if h : (B, v) ∈ allTildePairs D X P S 𝒟 then t ⟨(B, v), h⟩ else θMain v
-      (∏ B : P.parts, moduleCondDensity D K X P S 𝒟 B xData θMain tilde) *
+      (∏ B : P.parts, moduleCondDensity D μ K X P S 𝒟 B xData θMain tilde) *
         ∏ p : allTildePairs D X P S 𝒟, tildePrior p.1.2 (t p)
+      ∂(MeasureTheory.Measure.pi fun p : allTildePairs D X P S 𝒟 ↦ μ p.1.2)
 
 /-- Definitional unfolding of `tildeCutPosteriorDensity`. -/
-lemma tildeCutPosteriorDensity_def {α : V → Type*} [∀ v, Fintype (α v)]
+lemma tildeCutPosteriorDensity_def {α : V → Type*} [∀ v, MeasurableSpace (α v)]
+    (D : Digraph V) (μ : ∀ v, MeasureTheory.Measure (α v))
+    (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
+    (X : Finset V) (P : Finpartition X) (S : Fin (Fintype.card P.parts) ≃ P.parts)
+    (𝒟 : DecisionSet D X P) (tildePrior : ∀ v : V, α v → ℝ)
+    (xData θMain : ∀ v, α v) :
+    tildeCutPosteriorDensity D μ K X P S 𝒟 tildePrior xData θMain =
+      isolatedParamDensity D K X P xData θMain *
+        ∫ t : (∀ p : allTildePairs D X P S 𝒟, α p.1.2),
+          let tilde : ∀ (_ : P.parts) (v : V), α v := fun B v ↦
+            if h : (B, v) ∈ allTildePairs D X P S 𝒟 then t ⟨(B, v), h⟩ else θMain v
+          (∏ B : P.parts, moduleCondDensity D μ K X P S 𝒟 B xData θMain tilde) *
+            ∏ p : allTildePairs D X P S 𝒟, tildePrior p.1.2 (t p)
+          ∂(MeasureTheory.Measure.pi fun p : allTildePairs D X P S 𝒟 ↦ μ p.1.2) := by rfl
+
+/-- Counting-measure specialization of `tildeCutPosteriorDensity` on finite state spaces. -/
+theorem tildeCutPosteriorDensity_count_eq {α : V → Type*} [∀ v, Fintype (α v)]
+    [∀ v, MeasurableSpace (α v)] [∀ v, MeasurableSingletonClass (α v)]
     (D : Digraph V) (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
     (X : Finset V) (P : Finpartition X) (S : Fin (Fintype.card P.parts) ≃ P.parts)
     (𝒟 : DecisionSet D X P) (tildePrior : ∀ v : V, α v → ℝ)
     (xData θMain : ∀ v, α v) :
-    tildeCutPosteriorDensity D K X P S 𝒟 tildePrior xData θMain =
+    tildeCutPosteriorDensity D (fun _ ↦ MeasureTheory.Measure.count) K X P S 𝒟 tildePrior
+        xData θMain =
       isolatedParamDensity D K X P xData θMain *
         ∑ t : (∀ p : allTildePairs D X P S 𝒟, α p.1.2),
           let tilde : ∀ (_ : P.parts) (v : V), α v := fun B v ↦
             if h : (B, v) ∈ allTildePairs D X P S 𝒟 then t ⟨(B, v), h⟩ else θMain v
-          (∏ B : P.parts, moduleCondDensity D K X P S 𝒟 B xData θMain tilde) *
-            ∏ p : allTildePairs D X P S 𝒟, tildePrior p.1.2 (t p) := by rfl
+          (∏ B : P.parts,
+            moduleCondDensity D (fun _ ↦ MeasureTheory.Measure.count) K X P S 𝒟 B xData θMain
+              tilde) *
+            ∏ p : allTildePairs D X P S 𝒟, tildePrior p.1.2 (t p) := by
+  rw [tildeCutPosteriorDensity_def]
+  congr 1
+  exact integral_pi_count (ι := allTildePairs D X P S 𝒟)
+    (β := fun p : allTildePairs D X P S 𝒟 ↦ α p.1.2) _
 
 /-- When there are no isolated parameters (`\Theta_S = ∅`), `isolatedParamDensity` equals `1`. -/
 @[simp] theorem isolatedParamDensity_eq_one_of_eq_empty {α : V → Type*} (D : Digraph V)
@@ -903,6 +1008,41 @@ lemma tildeCutPosteriorDensity_def {α : V → Type*} [∀ v, Fintype (α v)]
     (h : isolatedParams D X P = ∅) :
     isolatedParamDensity D K X P xData θMain = 1 := by
   simp [isolatedParamDensity, h]
+
+/-- Bayesian network joint density `∏ v : V, K v (pa(v)) v` over general state spaces `α v`
+(coinciding with `ProbabilityTheory.bayesianJointDist` in the finite discrete case). -/
+noncomputable def bayesianJointDensity {α : V → Type*} (D : Digraph V)
+    (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ) (z : ∀ v, α v) : ℝ :=
+  ∏ v : V, K v (fun w ↦ z w.1) (z v)
+
+omit [DecidableEq V] in
+/-- Definitional unfolding of `bayesianJointDensity`. -/
+lemma bayesianJointDensity_def {α : V → Type*} (D : Digraph V)
+    (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ) (z : ∀ v, α v) :
+    bayesianJointDensity D K z = ∏ v : V, K v (fun w ↦ z w.1) (z v) := by rfl
+
+/-- Marginal data density `p(X) = ∫_{Θ} p(X, Θ) dμ(Θ)` obtained by integrating
+`bayesianJointDensity` over the parameter coordinates `paramNodes X = Xᶜ` against the product
+reference measure `Measure.pi (fun v : paramNodes X ↦ μ v.1)`. -/
+noncomputable def bayesianDataMarginalDensity {α : V → Type*} [∀ v, MeasurableSpace (α v)]
+    (D : Digraph V) (μ : ∀ v, MeasureTheory.Measure (α v))
+    (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
+    (X : Finset V) (xData : ∀ v, α v) : ℝ :=
+  ∫ u : (∀ v : paramNodes X, α v.1),
+    bayesianJointDensity D K
+      (fun v ↦ if h : v ∈ paramNodes X then u ⟨v, h⟩ else xData v)
+    ∂(MeasureTheory.Measure.pi fun v : paramNodes X ↦ μ v.1)
+
+/-- Definitional unfolding of `bayesianDataMarginalDensity`. -/
+lemma bayesianDataMarginalDensity_def {α : V → Type*} [∀ v, MeasurableSpace (α v)]
+    (D : Digraph V) (μ : ∀ v, MeasureTheory.Measure (α v))
+    (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ)
+    (X : Finset V) (xData : ∀ v, α v) :
+    bayesianDataMarginalDensity D μ K X xData =
+      ∫ u : (∀ v : paramNodes X, α v.1),
+        bayesianJointDensity D K
+          (fun v ↦ if h : v ∈ paramNodes X then u ⟨v, h⟩ else xData v)
+        ∂(MeasureTheory.Measure.pi fun v : paramNodes X ↦ μ v.1) := by rfl
 
 /-- **Null-state check** (`main.tex:427-429`): on the 1-module indiscrete partition with no
 isolated parameters (`isolatedParams = ∅`), `moduleActiveVars D X X = Finset.univ`. -/
@@ -957,24 +1097,41 @@ private lemma cylinderMarginal_eq_sum_subtype {α : V → Type*} [∀ v, Fintype
           y v = (if v ∈ X then xData v else θMain v) then
           ProbabilityTheory.bayesianJointDist D K y else 0) =
         ∑ y : ∀ v, α v, if ∀ v ∈ (X : Set V), y v = xData v then
-          ProbabilityTheory.bayesianJointDist D K y else 0 := by
-      refine Finset.sum_congr rfl fun y _ ↦ ?_
-      have hiff : (∀ v ∈ (X : Set V), y v = if v ∈ X then xData v else θMain v) ↔
-          ∀ v ∈ (X : Set V), y v = xData v :=
-        forall₂_congr fun v hv ↦ by simp [Finset.mem_coe.mp hv]
-      simp only [hiff]
+          ProbabilityTheory.bayesianJointDist D K y else 0 :=
+      Finset.sum_congr rfl fun y _ ↦ by
+        have hiff : (∀ v ∈ (X : Set V), y v = if v ∈ X then xData v else θMain v) ↔
+            ∀ v ∈ (X : Set V), y v = xData v :=
+          forall₂_congr fun v hv ↦ by simp [Finset.mem_coe.mp hv]
+        simp only [hiff]
     rw [hcongr, ← Finset.sum_filter]
     exact Finset.sum_subtype (Finset.univ.filter fun y : ∀ v, α v ↦
-        ∀ v ∈ (X : Set V), y v = xData v)
-        (p := fun y : ∀ v, α v ↦ ∀ v ∈ (X : Set V), y v = xData v) (by simp)
-        (fun y ↦ ProbabilityTheory.bayesianJointDist D K y)
+        ∀ v ∈ (X : Set V), y v = xData v) (by simp) _
   rw [hsum_filter]
   exact Fintype.sum_equiv e _ _ fun _ ↦ rfl
 
-/-- **Null-state Bayesian recovery** (`main.tex:427`): on the 1-module partition with
-`isolatedParams = ∅`, `tildeCutPosteriorDensity` recovers the exact normalized Bayesian posterior
-`bayesianJointDist D K z / cylinderMarginal (bayesianJointDist D K) X z`. -/
-theorem tildeCutPosterior_indiscrete_eq_bayesian {α : V → Type*} [∀ v, Fintype (α v)]
+private lemma integral_pi_isEmpty {ι : Type*} [Fintype ι] [IsEmpty ι]
+    {β : ι → Type*} [∀ i, MeasurableSpace (β i)]
+    (ν : ∀ i, MeasureTheory.Measure (β i)) (f : (∀ i, β i) → ℝ) (t₀ : ∀ i, β i) :
+    (∫ t : ∀ i, β i, f t ∂(MeasureTheory.Measure.pi ν)) = f t₀ := by
+  have hcongr : f = fun _ ↦ f t₀ := funext fun t ↦ by rw [show t = t₀ from funext isEmptyElim]
+  rw [hcongr, MeasureTheory.integral_const, MeasureTheory.Measure.real_def,
+    MeasureTheory.Measure.pi_empty_univ, ENNReal.toReal_one, one_smul]
+
+private lemma integral_pi_finset_congr {ι : Type*} {β : ι → Type*}
+    [∀ i, MeasurableSpace (β i)] (ν : ∀ i, MeasureTheory.Measure (β i))
+    {s₁ s₂ : Finset ι} (hs : s₁ = s₂)
+    (f₁ : (∀ v : s₁, β v.1) → ℝ) (f₂ : (∀ v : s₂, β v.1) → ℝ)
+    (hf : ∀ u : ∀ v : s₂, β v.1, f₁ (fun v ↦ u ⟨v.1, hs ▸ v.2⟩) = f₂ u) :
+    (∫ u : ∀ v : s₁, β v.1, f₁ u ∂(MeasureTheory.Measure.pi fun v : s₁ ↦ ν v.1)) =
+      ∫ u : ∀ v : s₂, β v.1, f₂ u ∂(MeasureTheory.Measure.pi fun v : s₂ ↦ ν v.1) := by
+  subst hs; congr 1; exact funext hf
+
+/-- **Null-state Bayesian recovery** (`main.tex:427`): over arbitrary measurable coordinate spaces
+`α v` and reference measures `μ v`, on the 1-module indiscrete partition with `isolatedParams = ∅`,
+`tildeCutPosteriorDensity` recovers the exact normalized Bayesian posterior density
+`bayesianJointDensity D K z / bayesianDataMarginalDensity D μ K X xData`. -/
+theorem tildeCutPosterior_indiscrete_eq_bayesian {α : V → Type*} [∀ v, MeasurableSpace (α v)]
+    (μ : ∀ v, MeasureTheory.Measure (α v))
     {D : Digraph V} {K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ}
     {X : Finset V} (hX : X ≠ ∅)
     (hisol : isolatedParams D X (Finpartition.indiscrete hX) = ∅)
@@ -982,50 +1139,34 @@ theorem tildeCutPosterior_indiscrete_eq_bayesian {α : V → Type*} [∀ v, Fint
       (Finpartition.indiscrete hX).parts)
     (𝒟 : DecisionSet D X (Finpartition.indiscrete hX))
     (tildePrior : ∀ v : V, α v → ℝ) (xData θMain : ∀ v, α v)
-    (hmarg : ProbabilityTheory.cylinderMarginal (ProbabilityTheory.bayesianJointDist D K)
-      (X : Set V) (fun v ↦ if v ∈ X then xData v else θMain v) ≠ 0) :
+    (hmarg : bayesianDataMarginalDensity D μ K X xData ≠ 0) :
     let z : ∀ v, α v := fun v ↦ if v ∈ X then xData v else θMain v
-    tildeCutPosteriorDensity D K X (Finpartition.indiscrete hX) S 𝒟 tildePrior xData θMain =
-      ProbabilityTheory.bayesianJointDist D K z /
-        ProbabilityTheory.cylinderMarginal (ProbabilityTheory.bayesianJointDist D K)
-          (X : Set V) z := by
+    tildeCutPosteriorDensity D μ K X (Finpartition.indiscrete hX) S 𝒟 tildePrior xData θMain =
+      bayesianJointDensity D K z / bayesianDataMarginalDensity D μ K X xData := by
   classical
   dsimp only [tildeCutPosteriorDensity]
-  have hisol_one : isolatedParamDensity D K X (Finpartition.indiscrete hX) xData θMain = 1 := by
-    simp [isolatedParamDensity, hisol]
-  rw [hisol_one, one_mul]
-  have hall : allTildePairs D X (Finpartition.indiscrete hX) S 𝒟 = ∅ :=
-    allTildePairs_indiscrete D hX S 𝒟
-  have hnot :
-      ∀ p : (Finpartition.indiscrete hX).parts × V,
-        p ∉ allTildePairs D X (Finpartition.indiscrete hX) S 𝒟 := by
-    intro p hp; rw [hall] at hp; exact Finset.notMem_empty _ hp
-  let t₀ : ∀ p : allTildePairs D X (Finpartition.indiscrete hX) S 𝒟, α p.1.2 := fun p ↦
-    False.elim (hnot p.1 p.2)
-  have ht_uniq : ∀ t : ∀ p : allTildePairs D X (Finpartition.indiscrete hX) S 𝒟, α p.1.2,
-      t = t₀ := fun t ↦ funext fun p ↦ False.elim (hnot p.1 p.2)
-  rw [Fintype.sum_eq_single t₀ (fun t ht ↦ absurd (ht_uniq t) ht)]
+  rw [isolatedParamDensity_eq_one_of_eq_empty _ _ _ _ _ _ hisol, one_mul]
+  have hall := allTildePairs_indiscrete D hX S 𝒟
+  have hnot : ∀ p, p ∉ allTildePairs D X (Finpartition.indiscrete hX) S 𝒟 := fun p hp ↦
+    Finset.notMem_empty _ (hall ▸ hp)
+  have : IsEmpty ↑(allTildePairs D X (Finpartition.indiscrete hX) S 𝒟) :=
+    ⟨fun p ↦ False.elim (hnot p.1 p.2)⟩
+  let t₀ : ∀ p : allTildePairs D X (Finpartition.indiscrete hX) S 𝒟, α p.1.2 := isEmptyElim
+  rw [integral_pi_isEmpty (ι := allTildePairs D X (Finpartition.indiscrete hX) S 𝒟)
+    (fun p ↦ μ p.1.2) _ t₀]
   have hprod_empty : (∏ p : allTildePairs D X (Finpartition.indiscrete hX) S 𝒟,
-      tildePrior p.1.2 (t₀ p)) = 1 :=
-    Finset.prod_eq_one fun p _ ↦ False.elim (hnot p.1 p.2)
+      tildePrior p.1.2 (t₀ p)) = 1 := Finset.prod_eq_one fun p _ ↦ False.elim (hnot p.1 p.2)
   rw [hprod_empty, mul_one]
-  let B₀ : (Finpartition.indiscrete hX).parts := ⟨X, by
-    rw [Finpartition.indiscrete_parts hX]; exact Finset.mem_singleton_self X⟩
-  have hB_uniq : ∀ B : (Finpartition.indiscrete hX).parts, B = B₀ := fun B ↦ Subtype.ext (by
-    have h : B.1 ∈ ({X} : Finset (Finset V)) := (Finpartition.indiscrete_parts hX) ▸ B.2
-    exact Finset.mem_singleton.mp h)
+  let B₀ : (Finpartition.indiscrete hX).parts :=
+    ⟨X, by rw [Finpartition.indiscrete_parts hX]; exact Finset.mem_singleton_self X⟩
+  have hB_uniq : ∀ B : (Finpartition.indiscrete hX).parts, B = B₀ := fun B ↦ Subtype.ext
+    (Finset.mem_singleton.mp ((Finpartition.indiscrete_parts hX) ▸ B.2))
   rw [Fintype.prod_eq_single B₀ (fun B hB ↦ absurd (hB_uniq B) hB)]
   dsimp only [moduleCondDensity]
   have hact : moduleActiveVars D X B₀.1 = Finset.univ :=
     moduleActiveVars_indiscrete_eq_univ hX hisol
-  have hT_empty : moduleTildeSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ = ∅ := by
-    rw [Finset.eq_empty_iff_forall_notMem]
-    intro θ hθ
-    have hp : (B₀, θ) ∈ allTildePairs D X (Finpartition.indiscrete hX) S 𝒟 := by
-      dsimp only [allTildePairs]
-      rw [Finset.mem_biUnion]
-      exact ⟨B₀, Finset.mem_univ _, Finset.mem_map.mpr ⟨θ, hθ, rfl⟩⟩
-    exact hnot (B₀, θ) hp
+  have hT_empty : moduleTildeSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ = ∅ :=
+    Finset.eq_empty_iff_forall_notMem.mpr fun θ hθ ↦ hnot (B₀, θ) (mem_allTildePairs_iff.mpr hθ)
   have hC_empty : moduleCondParams D X (Finpartition.indiscrete hX) S 𝒟 B₀ = ∅ := by
     rw [Finset.eq_empty_iff_forall_notMem]
     intro θ hθ
@@ -1051,15 +1192,15 @@ theorem tildeCutPosterior_indiscrete_eq_bayesian {α : V → Type*} [∀ v, Fint
     have hunion := moduleUpdate_union_tilde_union_cond_eq D X (Finpartition.indiscrete hX) S 𝒟 B₀
     rw [hT_empty, Finset.union_empty, moduleCondSet_eq_union, hC_empty, Finset.union_empty, hact]
       at hunion
-    ext θ
-    simp only [mem_paramNodes_iff]
-    constructor
-    · intro hθU
-      exact (mem_moduleUpdateSet_iff.mp hθU).2.1
-    · intro hθX
-      have hmem : θ ∈ moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ ∪ B₀.1 := by
-        rw [hunion]; exact Finset.mem_univ _
-      exact (Finset.mem_union.mp hmem).resolve_right (fun hB ↦ hθX hB)
+    ext θ; simp only [mem_paramNodes_iff]
+    refine ⟨fun h ↦ (mem_moduleUpdateSet_iff.mp h).2.1, fun hθX ↦ ?_⟩
+    have hmem : θ ∈ moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ ∪ B₀.1 :=
+      hunion ▸ Finset.mem_univ _
+    exact (Finset.mem_union.mp hmem).resolve_right (fun hB ↦ hθX hB)
+  have hcfg_eq : ∀ θ_alt t_alt, moduleConfig D X (Finpartition.indiscrete hX) S 𝒟 B₀
+      xData θ_alt t_alt = fun v ↦ if v ∈ X then xData v else θ_alt v := by
+    intro θ_alt t_alt; funext v; dsimp only [moduleConfig]
+    by_cases hvX : v ∈ X <;> simp [hvX, hU_eq, mem_paramNodes_iff]
   by_cases hpar_ne : (paramNodes X).Nonempty
   · have hU_ne : (moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀).Nonempty :=
       hU_eq ▸ hpar_ne
@@ -1067,21 +1208,12 @@ theorem tildeCutPosterior_indiscrete_eq_bayesian {α : V → Type*} [∀ v, Fint
     have hfree_eq : moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ ∪
         moduleTildeSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ = paramNodes X := by
       rw [hT_empty, Finset.union_empty, hU_eq]
-    have hcfg_eq : ∀ θ_alt t_alt, moduleConfig D X (Finpartition.indiscrete hX) S 𝒟 B₀
-        xData θ_alt t_alt = fun v ↦ if v ∈ X then xData v else θ_alt v := by
-      intro θ_alt t_alt
-      funext v
-      dsimp only [moduleConfig]
-      by_cases hvX : v ∈ X
-      · simp [hvX]
-      · simp only [hvX, ↓reduceIte, hU_eq, mem_paramNodes_iff, not_false_eq_true]
     have hnum_eq : moduleJointWeight D K X (Finpartition.indiscrete hX) S 𝒟 B₀ xData θMain
         (fun B v ↦ if h : (B, v) ∈ allTildePairs D X (Finpartition.indiscrete hX) S 𝒟 then
           t₀ ⟨(B, v), h⟩ else θMain v) =
-        ProbabilityTheory.bayesianJointDist D K (fun v ↦ if v ∈ X then xData v else θMain v) := by
-      dsimp only [moduleJointWeight]
-      rw [ProbabilityTheory.bayesianJointDist_apply, hact, hcfg_eq]
-    have hden_eq : (∑ u : (∀ v : ↑(moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ ∪
+        bayesianJointDensity D K (fun v ↦ if v ∈ X then xData v else θMain v) := by
+      dsimp only [moduleJointWeight, bayesianJointDensity]; rw [hact, hcfg_eq]
+    have hden_eq : (∫ u : (∀ v : ↑(moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ ∪
         moduleTildeSet D X (Finpartition.indiscrete hX) S 𝒟 B₀), α v.1),
         moduleJointWeight D K X (Finpartition.indiscrete hX) S 𝒟 B₀ xData
           (fun v ↦ if h : v ∈ moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ ∪
@@ -1089,57 +1221,75 @@ theorem tildeCutPosterior_indiscrete_eq_bayesian {α : V → Type*} [∀ v, Fint
           (fun B' v ↦ if h : B' = B₀ ∧ v ∈ moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟
             B₀ ∪ moduleTildeSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ then u ⟨v, h.2⟩
             else if h2 : (B', v) ∈ allTildePairs D X (Finpartition.indiscrete hX) S 𝒟 then
-              t₀ ⟨(B', v), h2⟩ else θMain v)) =
-        ProbabilityTheory.cylinderMarginal (ProbabilityTheory.bayesianJointDist D K) (X : Set V)
-          (fun v ↦ if v ∈ X then xData v else θMain v) := by
-      simp_rw [moduleJointWeight, hact, hcfg_eq]
-      rw [← cylinderMarginal_eq_sum_subtype D K X xData θMain]
-      let free := moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ ∪
-        moduleTildeSet D X (Finpartition.indiscrete hX) S 𝒟 B₀
-      let eFree : (∀ v : free, α v.1) ≃ (∀ v : paramNodes X, α v.1) :=
-        { toFun := fun u v ↦ u ⟨v.1, (Finset.ext_iff.mp hfree_eq v.1).mpr v.2⟩
-          invFun := fun u v ↦ u ⟨v.1, (Finset.ext_iff.mp hfree_eq v.1).mp v.2⟩
-          left_inv := fun _ ↦ rfl
-          right_inv := fun _ ↦ rfl }
-      refine Fintype.sum_equiv eFree _ _ fun u ↦ ?_
-      rw [ProbabilityTheory.bayesianJointDist_apply]
-      refine Finset.prod_congr rfl fun v _ ↦ ?_
-      have hpt : ∀ z : V, (if z ∈ X then xData z else if h : z ∈ free then u ⟨z, h⟩ else θMain z) =
-          (if h : z ∈ paramNodes X then eFree u ⟨z, h⟩ else xData z) := by
+              t₀ ⟨(B', v), h2⟩ else θMain v)
+        ∂(MeasureTheory.Measure.pi fun v :
+          ↑(moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ ∪
+            moduleTildeSet D X (Finpartition.indiscrete hX) S 𝒟 B₀) ↦ μ v.1)) =
+        bayesianDataMarginalDensity D μ K X xData := by
+      dsimp only [bayesianDataMarginalDensity]
+      refine integral_pi_finset_congr μ hfree_eq _ _ fun u ↦ ?_
+      dsimp only [moduleJointWeight, bayesianJointDensity]
+      rw [hact, hcfg_eq]
+      have hpt : ∀ z : V, (if z ∈ X then xData z else
+            if h : z ∈ moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ ∪
+                moduleTildeSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ then
+              u ⟨z, hfree_eq ▸ h⟩ else θMain z) =
+          if h : z ∈ paramNodes X then u ⟨z, h⟩ else xData z := by
         intro z
         by_cases hzX : z ∈ X
         · simp [hzX, mem_paramNodes_iff]
         · have hzP : z ∈ paramNodes X := mem_paramNodes_iff.mpr hzX
-          have hzF : z ∈ free := (Finset.ext_iff.mp hfree_eq z).mpr hzP
+          have hzF : z ∈ moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ ∪
+              moduleTildeSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ := hfree_eq ▸ hzP
           simp only [hzX, ↓reduceIte, dite_eq_left hzF, dite_eq_left hzP]
-          rfl
-      have hpt' : ∀ z : V,
-          (if z ∈ X then xData z
-            else if h : z ∈ moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ ∪
-              moduleTildeSet D X (Finpartition.indiscrete hX) S 𝒟 B₀ then
-              u ⟨z, h⟩ else θMain z) =
-          (if h : z ∈ paramNodes X then eFree u ⟨z, h⟩ else xData z) := hpt
-      simp_rw [hpt']
+      exact Finset.prod_congr rfl fun v _ ↦ by simp_rw [hpt]
     change (if _ = 0 then 0 else _ / _) = _
-    rw [hnum_eq, hden_eq]
-    simp only [hmarg, ↓reduceIte]
+    rw [hnum_eq, hden_eq, ite_eq_right hmarg]
   · rw [Finset.not_nonempty_iff_eq_empty] at hpar_ne
     have hU_empty : ¬ (moduleUpdateSet D X (Finpartition.indiscrete hX) S 𝒟 B₀).Nonempty := by
       rw [hU_eq, hpar_ne]; simp
     simp only [hU_empty, ↓reduceIte]
     have hallX : ∀ v : V, v ∈ X := fun v ↦ by
-      by_contra hnot
-      have hmem : v ∈ paramNodes X := mem_paramNodes_iff.mpr hnot
-      rw [hpar_ne] at hmem
-      exact Finset.notMem_empty _ hmem
-    have hmarg_eq : ProbabilityTheory.cylinderMarginal (ProbabilityTheory.bayesianJointDist D K)
-        (X : Set V) (fun v ↦ if v ∈ X then xData v else θMain v) =
-        ProbabilityTheory.bayesianJointDist D K (fun v ↦ if v ∈ X then xData v else θMain v) := by
-      have hX_univ : (X : Set V) = Set.univ := Set.eq_univ_iff_forall.mpr hallX
-      rw [hX_univ, ProbabilityTheory.cylinderMarginal_univ]
-    rw [hmarg_eq]
-    rw [hmarg_eq] at hmarg
+      by_contra hnot; exact Finset.notMem_empty _ (hpar_ne ▸ mem_paramNodes_iff.mpr hnot)
+    have : IsEmpty ↑(paramNodes X) :=
+      ⟨fun ⟨v, hv⟩ ↦ by rw [hpar_ne] at hv; exact Finset.notMem_empty _ hv⟩
+    have hmarg_eq : bayesianDataMarginalDensity D μ K X xData =
+        bayesianJointDensity D K (fun v ↦ if v ∈ X then xData v else θMain v) := by
+      dsimp only [bayesianDataMarginalDensity]
+      rw [integral_pi_isEmpty (ι := paramNodes X) (fun v ↦ μ v.1) _ isEmptyElim]
+      congr 1; funext v
+      have hvX := hallX v
+      simp [hvX, show v ∉ paramNodes X by rw [mem_paramNodes_iff, not_not]; exact hvX]
+    rw [hmarg_eq] at hmarg ⊢
     exact (div_self hmarg).symm
+
+/-- Discrete counting-measure specialization of `tildeCutPosterior_indiscrete_eq_bayesian`,
+recovering `ProbabilityTheory.bayesianJointDist D K z / ProbabilityTheory.cylinderMarginal ...`. -/
+theorem tildeCutPosterior_indiscrete_eq_bayesian_discrete {α : V → Type*} [∀ v, Fintype (α v)]
+    [∀ v, MeasurableSpace (α v)] [∀ v, MeasurableSingletonClass (α v)]
+    {D : Digraph V} {K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ}
+    {X : Finset V} (hX : X ≠ ∅) (hisol : isolatedParams D X (Finpartition.indiscrete hX) = ∅)
+    (S : Fin (Fintype.card (Finpartition.indiscrete hX).parts) ≃
+      (Finpartition.indiscrete hX).parts)
+    (𝒟 : DecisionSet D X (Finpartition.indiscrete hX))
+    (tildePrior : ∀ v : V, α v → ℝ) (xData θMain : ∀ v, α v)
+    (hmarg : ProbabilityTheory.cylinderMarginal (ProbabilityTheory.bayesianJointDist D K)
+      (X : Set V) (fun v ↦ if v ∈ X then xData v else θMain v) ≠ 0) :
+    let z : ∀ v, α v := fun v ↦ if v ∈ X then xData v else θMain v
+    tildeCutPosteriorDensity D (fun _ ↦ MeasureTheory.Measure.count) K X
+        (Finpartition.indiscrete hX) S 𝒟 tildePrior xData θMain =
+      ProbabilityTheory.bayesianJointDist D K z /
+        ProbabilityTheory.cylinderMarginal (ProbabilityTheory.bayesianJointDist D K)
+          (X : Set V) z := by
+  have hmarg' : bayesianDataMarginalDensity D (fun _ ↦ MeasureTheory.Measure.count) K X xData =
+      ProbabilityTheory.cylinderMarginal (ProbabilityTheory.bayesianJointDist D K) (X : Set V)
+        (fun v ↦ if v ∈ X then xData v else θMain v) := by
+    dsimp only [bayesianDataMarginalDensity]
+    rw [integral_pi_count (ι := paramNodes X) (β := fun v : paramNodes X ↦ α v.1)]
+    exact cylinderMarginal_eq_sum_subtype D K X xData θMain
+  have hres := tildeCutPosterior_indiscrete_eq_bayesian (fun _ ↦ MeasureTheory.Measure.count)
+    hX hisol S 𝒟 tildePrior xData θMain (hmarg'.symm ▸ hmarg)
+  simpa [hmarg', bayesianJointDensity, ProbabilityTheory.bayesianJointDist] using hres
 
 end BayesianComparison
 
@@ -1188,22 +1338,15 @@ theorem moduleUpdateTerm_eq_of_isTopologicalOrdering {D : Digraph V} {X : Finset
     rw [hfun θ] at h1
     exact paramModuleAt_injective D X P S' θ (h1.trans h2.symm)
   have hU : moduleUpdateSet D X P S 𝒟 B = moduleUpdateSet D X P S' 𝒟 B := by
-    ext θ
-    simp only [mem_moduleUpdateSet_iff]
+    ext θ; simp only [mem_moduleUpdateSet_iff]
     exact ⟨fun ⟨hθM, hθX, h⟩ ↦ ⟨hθM, hθX, (hrank hθM).symm.trans h⟩,
       fun ⟨hθM, hθX, h⟩ ↦ ⟨hθM, hθX, (hrank hθM).trans h⟩⟩
   have hT : moduleTildeSet D X P S 𝒟 B = moduleTildeSet D X P S' 𝒟 B := by
-    ext θ
-    simp only [mem_moduleTildeSet_iff]
-    refine ⟨fun ⟨hθM, hθX, h1, h2⟩ ↦ ⟨hθM, hθX, ?_, ?_⟩,
-      fun ⟨hθM, hθX, h1, h2⟩ ↦ ⟨hθM, hθX, ?_, ?_⟩⟩
-    · rwa [← hrank hθM]
-    · rwa [← hrank hθM]
-    · rwa [hrank hθM]
-    · rwa [hrank hθM]
+    ext θ; simp only [mem_moduleTildeSet_iff]
+    exact ⟨fun ⟨hθM, hθX, h1, h2⟩ ↦ ⟨hθM, hθX, hrank hθM ▸ h1, hrank hθM ▸ h2⟩,
+      fun ⟨hθM, hθX, h1, h2⟩ ↦ ⟨hθM, hθX, (hrank hθM).symm ▸ h1, (hrank hθM).symm ▸ h2⟩⟩
   have hCP : moduleCondParams D X P S 𝒟 B = moduleCondParams D X P S' 𝒟 B := by
-    ext θ
-    simp only [mem_moduleCondParams_iff]
+    ext θ; simp only [mem_moduleCondParams_iff]
     exact ⟨fun ⟨hθM, hθX, h⟩ ↦ ⟨hθM, hθX, by rwa [← hrank hθM]⟩,
       fun ⟨hθM, hθX, h⟩ ↦ ⟨hθM, hθX, by rwa [hrank hθM]⟩⟩
   have hC : moduleCondSet D X P S 𝒟 B = moduleCondSet D X P S' 𝒟 B := by
@@ -1220,15 +1363,14 @@ theorem moduleUpdateTerm_eq_of_isTopologicalOrdering {D : Digraph V} {X : Finset
       have hspec := mem_moduleCondParams_iff.mp hθ
       have hspec' := mem_moduleCondParams_iff.mp hθ'
       let _ : NeZero (moduleSetOfParam D X P θ).card := moduleSetOfParam_neZero_of_mem hspec.1
-      have hy_eq := hrank hspec.1
       rw [hfun θ]
       exact congrArg (paramModuleAt D X P S' θ)
-        (condSource_val_eq_of_eq (𝒟 θ hspec.2.1) hy_eq hspec.2.2 hspec'.2.2)
+        (condSource_val_eq_of_eq (𝒟 θ hspec.2.1) (hrank hspec.1) hspec.2.2 hspec'.2.2)
     · have hθ' : θ ∉ moduleCondParams D X P S' 𝒟 B := hCP ▸ hθ
       simp only [dite_eq_right hθ, dite_eq_right hθ']
   · rfl
 
-/-- **Proposition (`\label{any_ordering_works}`, `main.tex:237-239`)**: for any directed module
+/-- **Proposition 3 (`main.tex:237-239`)**: for any directed module
 graph `G_M` and any topological ordering `S` of `G_M`, the map `𝒟 ↦ cutPosteriorFactors D X P S 𝒟`
 is surjective onto the full space `CutPosteriorSpace D X P G_M` of cut-posteriors across all
 topological orderings. -/
@@ -1242,7 +1384,7 @@ theorem cutPosteriorFactors_surjective {D : Digraph V} {X : Finset V} {P : Finpa
   refine ⟨𝒟', funext fun B ↦ ?_⟩
   exact moduleUpdateTerm_eq_of_isTopologicalOrdering hGM hS hS' 𝒟' B
 
-/-- **Proposition (`\label{post_unique}`, `main.tex:245-247`)**: assume every module
+/-- **Proposition 4 (`main.tex:245-247`)**: assume every module
 `B : P.parts` contains at least one unique-module parameter (`M_i ∩ \doubleunderline{\Theta} ≠ ∅`).
 Then for any directed module graph `G_M` and topological ordering `S`, `𝒟 ↦ cutPosteriorFactors S 𝒟`
 is injective (distinct decision sets produce distinct module update terms). -/
@@ -1281,23 +1423,19 @@ theorem cutPosteriorFactors_injective {D : Digraph V} {X : Finset V} {P : Finpar
   have hupd : (𝒟₁ θ hθX).updateVerts = (𝒟₂ θ hθX).updateVerts := by
     ext k
     let B := paramModuleAt D X P S θ k
-    have hBM : B ∈ moduleSetOfParam D X P θ := paramModuleAt_mem D X P S θ k
-    have hθM : θ ∈ moduleVertices D X B.1 := mem_moduleSetOfParam_iff.mp hBM
-    have hrank : paramModuleRank D X P S θ (mem_moduleSetOfParam_iff.mpr hθM) = k := by
-      simp [B]
+    have hθM : θ ∈ moduleVertices D X B.1 :=
+      mem_moduleSetOfParam_iff.mp (paramModuleAt_mem D X P S θ k)
+    have hrank : paramModuleRank D X P S θ (mem_moduleSetOfParam_iff.mpr hθM) = k := by simp [B]
     have hiff : ∀ 𝒟 : DecisionSet D X P,
         k ∈ (𝒟 θ hθX).updateVerts ↔
           θ ∈ moduleUpdateSet D X P S 𝒟 B ∨ θ ∈ moduleTildeSet D X P S 𝒟 B := by
-      intro 𝒟
-      simp only [mem_moduleUpdateSet_iff, mem_moduleTildeSet_iff]
-      constructor
-      · intro hk
-        by_cases heqk : k = (𝒟 θ hθX).keepIdx
-        · exact Or.inl ⟨hθM, hθX, by rw [hrank]; exact heqk⟩
+      intro 𝒟; simp only [mem_moduleUpdateSet_iff, mem_moduleTildeSet_iff]
+      refine ⟨fun hk ↦ ?_, ?_⟩
+      · by_cases heqk : k = (𝒟 θ hθX).keepIdx
+        · exact Or.inl ⟨hθM, hθX, hrank.trans heqk⟩
         · exact Or.inr ⟨hθM, hθX, by rw [hrank]; exact heqk, by rw [hrank]; exact hk⟩
       · rintro (⟨_, _, h⟩ | ⟨_, _, _, h⟩)
-        · have heq' : k = (𝒟 θ hθX).keepIdx := hrank.symm.trans h
-          exact heq' ▸ (𝒟 θ hθX).keepIdx_mem
+        · exact (hrank.symm.trans h) ▸ (𝒟 θ hθX).keepIdx_mem
         · rwa [hrank] at h
     rw [hiff 𝒟₁, (hterm B).1, (hterm B).2.1, ← hiff 𝒟₂]
   have hcond_eq : (𝒟₁ θ hθX).condVerts = (𝒟₂ θ hθX).condVerts := by
@@ -1307,22 +1445,19 @@ theorem cutPosteriorFactors_injective {D : Digraph V} {X : Finset V} {P : Finpar
       ((𝒟₁ θ hθX).condSource ha₁).1.1 = ((𝒟₂ θ hθX).condSource ha₂).1.1 := by
     intro a ha₁ ha₂
     let B := paramModuleAt D X P S θ a
-    have hBM : B ∈ moduleSetOfParam D X P θ := paramModuleAt_mem D X P S θ a
-    have hθM : θ ∈ moduleVertices D X B.1 := mem_moduleSetOfParam_iff.mp hBM
-    have hrank : paramModuleRank D X P S θ (mem_moduleSetOfParam_iff.mpr hθM) = a := by
-      simp [B]
+    have hθM : θ ∈ moduleVertices D X B.1 :=
+      mem_moduleSetOfParam_iff.mp (paramModuleAt_mem D X P S θ a)
+    have hrank : paramModuleRank D X P S θ (mem_moduleSetOfParam_iff.mpr hθM) = a := by simp [B]
     have hθC₁ : θ ∈ moduleCondParams D X P S 𝒟₁ B :=
-      mem_moduleCondParams_iff.mpr ⟨hθM, hθX, by rw [hrank]; exact ha₁⟩
+      mem_moduleCondParams_iff.mpr ⟨hθM, hθX, hrank.symm ▸ ha₁⟩
     have hθC₂ : θ ∈ moduleCondParams D X P S 𝒟₂ B := (hterm B).2.2.1 ▸ hθC₁
     have hcs := (hterm B).2.2.2 θ
     rw [dite_eq_left hθC₁, dite_eq_left hθC₂, Option.some.injEq] at hcs
-    dsimp only [condSourceModule] at hcs
     have hinj := paramModuleAt_injective D X P S θ hcs
-    have heq1 := condSource_val_eq_of_eq (𝒟₁ θ hθX) hrank
-      (mem_moduleCondParams_iff.mp hθC₁).2.2 ha₁
-    have heq2 := condSource_val_eq_of_eq (𝒟₂ θ hθX) hrank
-      (mem_moduleCondParams_iff.mp hθC₂).2.2 ha₂
-    exact heq1.symm.trans (hinj.trans heq2)
+    exact (condSource_val_eq_of_eq (𝒟₁ θ hθX) hrank
+      (mem_moduleCondParams_iff.mp hθC₁).2.2 ha₁).symm.trans
+      (hinj.trans (condSource_val_eq_of_eq (𝒟₂ θ hθX) hrank
+        (mem_moduleCondParams_iff.mp hθC₂).2.2 ha₂))
   apply ParamDecision.ext
   · ext i j
     have hdir : ∀ (𝒟ₐ 𝒟_b : DecisionSet D X P),
@@ -1333,27 +1468,21 @@ theorem cutPosteriorFactors_injective {D : Digraph V} {X : Finset V} {P : Finpar
       intro 𝒟ₐ 𝒟_b hce hs hadj
       rcases (𝒟ₐ θ hθX).isBipartiteWith.mem_of_adj hadj with ⟨hiT, hjC⟩ | ⟨hiC, hjT⟩
       · have hjC' : j ∈ (𝒟_b θ hθX).condVerts := hce ▸ hjC
-        have heq' : i = ((𝒟ₐ θ hθX).condSource hjC).1.1 :=
-          (𝒟ₐ θ hθX).eq_condSource_of_adj hjC hadj.symm
-        rw [heq', hs hjC hjC']
+        rw [(𝒟ₐ θ hθX).eq_condSource_of_adj hjC hadj.symm, hs hjC hjC']
         exact ((𝒟_b θ hθX).adj_condSource hjC').symm
       · have hiC' : i ∈ (𝒟_b θ hθX).condVerts := hce ▸ hiC
-        have heq' : j = ((𝒟ₐ θ hθX).condSource hiC).1.1 :=
-          (𝒟ₐ θ hθX).eq_condSource_of_adj hiC hadj
-        rw [heq', hs hiC hiC']
+        rw [(𝒟ₐ θ hθX).eq_condSource_of_adj hiC hadj, hs hiC hiC']
         exact (𝒟_b θ hθX).adj_condSource hiC'
     exact ⟨hdir 𝒟₁ 𝒟₂ hcond_eq hsrc_eq,
       hdir 𝒟₂ 𝒟₁ hcond_eq.symm fun ha₂ ha₁ ↦ (hsrc_eq ha₁ ha₂).symm⟩
   · exact hupd
   · let B := paramModuleAt D X P S θ (𝒟₁ θ hθX).keepIdx
-    have hBM : B ∈ moduleSetOfParam D X P θ := paramModuleAt_mem D X P S θ _
-    have hθM : θ ∈ moduleVertices D X B.1 := mem_moduleSetOfParam_iff.mp hBM
+    have hθM : θ ∈ moduleVertices D X B.1 :=
+      mem_moduleSetOfParam_iff.mp (paramModuleAt_mem D X P S θ _)
     have hrank : paramModuleRank D X P S θ (mem_moduleSetOfParam_iff.mpr hθM) =
-        (𝒟₁ θ hθX).keepIdx := by
-      simp [B]
-    have hmem₁ : θ ∈ moduleUpdateSet D X P S 𝒟₁ B :=
-      mem_moduleUpdateSet_iff.mpr ⟨hθM, hθX, hrank⟩
-    have hmem₂ : θ ∈ moduleUpdateSet D X P S 𝒟₂ B := (hterm B).1 ▸ hmem₁
+        (𝒟₁ θ hθX).keepIdx := by simp [B]
+    have hmem₂ : θ ∈ moduleUpdateSet D X P S 𝒟₂ B :=
+      (hterm B).1 ▸ mem_moduleUpdateSet_iff.mpr ⟨hθM, hθX, hrank⟩
     rcases mem_moduleUpdateSet_iff.mp hmem₂ with ⟨_, _, h2⟩
     exact hrank.symm.trans h2
 

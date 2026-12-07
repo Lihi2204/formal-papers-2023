@@ -68,12 +68,14 @@ theorem jacobianMatrix2_gradient_isSymm
   rw [jacobianMatrix2_gradient_eq_mongeAmpereHessian hu]
   exact PaperLib.PDE.mongeAmpereHessian_isSymm hu
 
-/-- Unconditionally, `(jacobianMatrix2 (gradient u) x).det = PaperLib.PDE.mongeAmpereDet u x`. -/
+/-- At a point `x` where `∇ u` is differentiable,
+`(jacobianMatrix2 (gradient u) x).det = PaperLib.PDE.mongeAmpereDet u x`. -/
 @[simp]
 theorem det_jacobianMatrix2_gradient
-    (u : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
+    {u : EuclideanSpace ℝ (Fin 2) → ℝ} {x : EuclideanSpace ℝ (Fin 2)}
+    (hm : DifferentiableAt ℝ (gradient u) x) :
     (jacobianMatrix2 (gradient u) x).det = PaperLib.PDE.mongeAmpereDet u x := by
-  rw [det_jacobianMatrix2, PaperLib.PDE.mongeAmpereDet_apply]
+  rw [det_jacobianMatrix2 hm, PaperLib.PDE.mongeAmpereDet_apply]
 
 /-- First-order hyperbolic Monge–Ampère system for the gradient mapping `m : ℝ² → ℝ²`:
 `Ω` and `Y` are open and connected, `m` is `C¹` on `Ω` and continuous on `closure Ω` with
@@ -140,7 +142,10 @@ theorem isFirstOrderHyperbolicMASystem_gradient_of_isHyperbolicMASolution
     hgrad_cont,
     fun x hx ↦ jacobianMatrix2_gradient_isSymm (hu_cd.contDiffAt (hΩ.mem_nhds hx)),
     hf_ne, fun x hx ↦ ?_, hbc⟩
-  simpa [det_jacobianMatrix2_gradient] using hpde x hx
+  have hdiff : DifferentiableAt ℝ (gradient u) x :=
+    ((hu_cd.contDiffAt (hΩ.mem_nhds hx)).gradient_right (m := 1) le_rfl).differentiableAt
+      one_ne_zero
+  simpa [det_jacobianMatrix2_gradient hdiff] using hpde x hx
 
 end FirstOrderSystem
 

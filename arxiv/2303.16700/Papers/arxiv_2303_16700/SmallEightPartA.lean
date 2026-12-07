@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    "Disjointness graphs of segments in R^2 are almost all hamiltonian",
-   arXiv:2303.16700 (v1), https://arxiv.org/abs/2303.16700v1.
+   arXiv:2303.16700 (v2), https://arxiv.org/abs/2303.16700v2.
    Copyright (c) 2023 J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -19,7 +19,7 @@ Establishes spanning cycles in `segmentDisjointnessGraph P` for general-position
 $P \subset \mathbb{R}^2$ with $|P| = 8$ whenever either outer consecutive non-pivot triple
 `(1, 2, 3)` or `(5, 6, 7)` of `radialOrderEquiv` makes a strict clockwise turn (`orientDet < 0`),
 adapted from Section 2.3 of J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro, *Disjointness
-graphs of segments in $\mathbb{R}^2$ are almost all hamiltonian* (`arXiv:2303.16700v1`).
+graphs of segments in $\mathbb{R}^2$ are almost all hamiltonian* (`arXiv:2303.16700v2`).
 
 The `(1, 2, 3)` clockwise regime combines the positive `(5, 6, 7)` outer-turn certificate from
 `SmallEightOuterA1` (`hasSpanningCycle_eight_of_turn123_neg_h567_pos`) with two `PlanarSignTree`

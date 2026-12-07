@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meng Hua, Qingqing Wu, Wen Chen, Zesong
    Fei, Hing Cheung So, Chau Yuen, "Intelligent Reflecting Surface Assisted Localization:
-   Performance Analysis and Algorithm Design", arXiv:2307.09232 (v1),
+   Performance Analysis and Algorithm Design", arXiv:2307.09232 (v2),
    https://arxiv.org/abs/2307.09232. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ This module formalizes the parameter-space transformation from target coordinate
 `u_position = [x_u, y_u, Re(β), Im(β)]^T` to channel parameters
 `u_channel = [τ_tot, μ_I2U, Re(β), Im(β)]^T`, the exact Jacobian matrix `∂u_channel / ∂u_position`,
 the Fisher information congruence `F_position = J * F_channel * Jᵀ` (Eq. (7)), and the target
-location Cramér–Rao bound `CRB[(x_u, y_u)^T]` (Eq. (20)) of Meng Hua et al. (`arXiv:2307.09232v1`).
+location Cramér–Rao bound `CRB[(x_u, y_u)^T]` (Eq. (20)) of Meng Hua et al. (`arXiv:2307.09232v2`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ location Cramér–Rao bound `CRB[(x_u, y_u)^T]` (Eq. (20)) of Meng Hua et al. (
 
 ## Source correspondence
 
-- `OneIRSforlocalization.tex` (`arXiv:2307.09232v1`),
+- `OneIRSforlocalization.tex` (`arXiv:2307.09232v2`),
   Section II.C (`\label{fishermatrix_position}`, lines 194–203; `\label{CRB_location}`,
   lines 242–245).
 

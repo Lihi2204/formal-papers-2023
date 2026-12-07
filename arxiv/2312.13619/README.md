@@ -1,5 +1,7 @@
 # The Many Routes to the Ubiquitous Bradley–Terry Model (`arXiv:2312.13619v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) of Ian Hamilton, Nicholas Tawn, and David Firth,
 *The many routes to the ubiquitous Bradley-Terry model* (`arXiv:2312.13619v2`, `2025-08-07` revision).

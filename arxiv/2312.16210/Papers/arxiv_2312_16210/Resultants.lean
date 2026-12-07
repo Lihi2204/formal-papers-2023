@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James H. Davenport, Matthew England, Scott
    McCallum, Ali K. Uncu, "Iterated Resultants and Rational Functions in Real Quantifier
-   Elimination", arXiv:2312.16210 (v1), https://arxiv.org/abs/2312.16210, DOI:
+   Elimination", arXiv:2312.16210 (v2), https://arxiv.org/abs/2312.16210, DOI:
    https://doi.org/10.1007/s11786-025-00606-4. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import TauCeti.RingTheory.Polynomial.Resultant.Discriminant
 
 This module formalizes Section 2 of Davenport, England, McCallum, and
 Uncu, *Iterated Resultants and Rational Functions in Real Quantifier Elimination*
-(`arXiv:2312.16210v1`), strictly under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2312.16210v2`), strictly under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 1. **Section 2.1**: `univariateResultantOverParam` for univariate
@@ -53,11 +53,11 @@ Uncu, *Iterated Resultants and Rational Functions in Real Quantifier Elimination
 
 ## Source correspondence
 
-* `arXiv:2312.16210v1`, Section 2.1:
+* `arXiv:2312.16210v2`, Section 2.1:
   `univariateResultantOverParam`, `univariateResultantOverParam_aeval_eq_zero_iff`,
   `univariateResultantOverParam_aeval_algClosure_eq_zero_iff`,
   `univariateResultantOverParam_eval_eq_zero_iff`.
-* `arXiv:2312.16210v1`, Section 2.2 (`\label{subsec:notation}`, Remark 2.1 `\label{convention1}`):
+* `arXiv:2312.16210v2`, Section 2.2 (Notation, Remark 2.1):
   `sec2Example_factor_f`, `sec2Example_factor_g`, `sec2Example_common_root`,
   `sec2Example_traditional_resultant`, `sec2Example_reduced_resultant`,
   `sec2Example_reduced_resultant_abs`, `resultant_mul_left_of_isDomain`,
@@ -66,14 +66,14 @@ Uncu, *Iterated Resultants and Rational Functions in Real Quantifier Elimination
   `resultant_eq_zero_of_dvd_of_natDegree_pos`, `exists_reduced_coprime_resultant_ne_zero`,
   `resultant_div_gcd_ne_zero`, `discr_eq_zero_of_sq_dvd`, `resultant_prod_basis_eq`,
   `squarefreeBasis_discr_and_exists_irreducibleBasis`, `map_resultant_prod_basis_eq_zero_iff`.
-* `arXiv:2312.16210v1`, Section 2.3 (`\label{subsec:mresTheory}`, Def. 2.2, Props. 2.3–2.5):
+* `arXiv:2312.16210v2`, Section 2.3 (Multivariate resultants, Def. 2.2, Props. 2.3–2.5):
   `isInertiaForm_def_iff`, `inertiaFormIdeal_isPrime`, `inertiaFormIdeal_vanishing_iff`,
   `genericMultivariateResultant_principal_and_ne_zero`,
   `genericMultivariateResultant_unique_up_to_sign`,
   `homogeneousResultant_vanishing_iff_algClosure`,
   `homogeneousResultant_vanishing_iff_exists_extension`, `leadingForm_map`,
-  `projHomogenize_map`, `aeval_multivariateResultant`, `multivariateResultant_aeval_eq_zero_iff`,
-  `multivariateResultant_fin_one_vanishing_iff`.
+  `projHomogenize_map`, `aeval_multivariateResultant`, `eval_multivariateResultant`,
+  `multivariateResultant_aeval_eq_zero_iff`, `multivariateResultant_fin_one_vanishing_iff`.
 
 ## Formalization Notes
 

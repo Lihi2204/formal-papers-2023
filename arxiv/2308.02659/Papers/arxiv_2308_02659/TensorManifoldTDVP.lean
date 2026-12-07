@@ -28,48 +28,48 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
 # Dynamic Tensor Approximation and TDVP Variational Principle
 
-Formalization of Sections 2.1 and 2.2 (equations `\eqref{Hilbert}`--`\eqref{E-L-scalar}` and
+Formalization of Sections 2.1 and 2.2 (Eq. (11)--Eq. (21) and
 Proposition 2.1) of Alec Dektor and Daniele Venturi, *"Coordinate-adaptive integration of PDEs
 on tensor manifolds"* (`arXiv:2308.02659`), verified under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2308_02659.L2Domain`: the ambient Hilbert space $L^2(\Omega)$ on a domain
-  $\Omega \subseteq \mathbb{R}^d$ (`\eqref{Hilbert}`).
+  $\Omega \subseteq \mathbb{R}^d$ (Eq. (11)).
 - `Papers.arxiv_2308_02659.tangentProj`, `Papers.arxiv_2308_02659.normalProj`: orthogonal
   projections $\mathcal{P}_T$ and $\mathcal{P}_N = \mathcal{I} - \mathcal{P}_T$ onto the tangent
   and normal subspaces at $v_{\bm r} \in \mathcal{M}_{\bm r}(t)$, together with their direct sum
   decomposition, orthogonality, Pythagorean identity, idempotence, and symmetry
-  (`\eqref{tangent_normal_partition}`--`\eqref{tangent_plus_normal}`).
+  (Eq. (12)--Eq. (13)).
 - `Papers.arxiv_2308_02659.projectedRhs`, `Papers.arxiv_2308_02659.normalResidualNorm`,
   `Papers.arxiv_2308_02659.error_deriv_bound_of_normalBound`: projected PDE dynamics and
   differential approximation-error bound controlled by the normal residual
-  (`\eqref{nonlinear_IBVP_proj}`--`\eqref{normal_bound}`).
+  (Eq. (14)--Eq. (16)).
 - `Papers.arxiv_2308_02659.tdvpCost`, `Papers.arxiv_2308_02659.tdvpCost_add_smul`,
   `Papers.arxiv_2308_02659.convexOn_tdvpCost`, `Papers.arxiv_2308_02659.hasDerivAt_tdvpCost`,
   `Papers.arxiv_2308_02659.isMinOn_tdvpCost_iff`: the convex time-dependent variational principle
   (TDVP) cost functional, its quadratic expansion, convexity, first variation, and global
-  optimality characterization (`\eqref{TDVP}`--`\eqref{TTv}`).
+  optimality characterization (Eq. (17)--Eq. (20)).
 - `Papers.arxiv_2308_02659.gradAdvOp`, `Papers.arxiv_2308_02659.tdvp_eulerLagrange_scalar`,
   `Papers.arxiv_2308_02659.tdvp_eulerLagrange_vec`,
   `Papers.arxiv_2308_02659.tdvp_normal_eq_zero_of_grad_ne_zero`: Proposition 2.1, deriving the
   componentwise and vector Euler--Lagrange linear system for optimal coordinate-flow generators
   and the zero-normal-component corollary when $\nabla_{\bm y} v_{\bm r} \neq 0$
-  (`\eqref{E-L-scalar}`, `\eqref{linear_system_for_f}`).
+  (Eq. (21), Eq. (18)).
 
 ## Source correspondence
 
-- `\eqref{Hilbert}`: `L2Domain`
-- `\eqref{tangent_normal_partition}`: `tangentNormal_isCompl`, `tangentNormal_sup_eq_top`
-- `\eqref{tangent_plus_normal}`: `tangentProj`, `normalProj`, `normalProj_eq_one_sub_tangentProj`,
+- Eq. (11): `L2Domain`
+- Eq. (12): `tangentNormal_isCompl`, `tangentNormal_sup_eq_top`
+- Eq. (13): `tangentProj`, `normalProj`, `normalProj_eq_one_sub_tangentProj`,
   `tangentProj_add_normalProj`, `inner_tangentProj_normalProj`,
   `norm_sq_eq_tangentProj_add_normalProj`, `normalProj_idem`, `inner_normalProj_left_eq_right`
-- `\eqref{nonlinear_IBVP_proj}`--`\eqref{normal_bound}`: `projectedRhs`, `normalResidualNorm`,
+- Eq. (14)--Eq. (16): `projectedRhs`, `normalResidualNorm`,
   `error_deriv_bound_of_normalBound`
-- `\eqref{TDVP}`, `\eqref{TDVP_cost_fun}`: `tdvpCost`, `tdvpCost_add_smul`, `convexOn_tdvpCost`,
+- Eq. (17), Eq. (19): `tdvpCost`, `tdvpCost_add_smul`, `convexOn_tdvpCost`,
   `isMinOn_tdvpCost_iff`
-- `\eqref{TTv}`: `hasDerivAt_tdvpCost`, `hasDerivAt_tdvpCost_integral`
-- Proposition 2.1, `\eqref{E-L-scalar}`, `\eqref{linear_system_for_f}`: `gradAdvOp`,
+- Eq. (20): `hasDerivAt_tdvpCost`, `hasDerivAt_tdvpCost_integral`
+- Proposition 2.1, Eq. (21), Eq. (18): `gradAdvOp`,
   `tdvp_eulerLagrange_scalar`, `tdvp_eulerLagrange_vec`, `tdvp_normal_eq_zero_of_grad_ne_zero`
 
 ## Formalization Notes
@@ -77,7 +77,7 @@ on tensor manifolds"* (`arXiv:2308.02659`), verified under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace MeasureTheory
 
@@ -90,55 +90,53 @@ section Projections
 variable {d : ℕ}
 
 /-- The ambient Hilbert space $\mathcal{H}(\Omega) = L^2(\Omega)$ of square-integrable real-valued
-functions on a spatial domain $\Omega \subseteq \mathbb{R}^d$ (`\eqref{Hilbert}`). -/
+functions on a spatial domain $\Omega \subseteq \mathbb{R}^d$ (Eq. (11)). -/
 abbrev L2Domain (Ω : Set (EuclideanSpace ℝ (Fin d))) : Type :=
   MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict Ω)
 
 variable {Ω : Set (EuclideanSpace ℝ (Fin d))}
 
 /-- Orthogonal projection $\mathcal{P}_T(v_{\bm r})$ onto the tangent space
-$T = T_{v_{\bm r}} \mathcal{M}_{\bm r}$ (`\eqref{tangent_plus_normal}`). -/
+$T = T_{v_{\bm r}} \mathcal{M}_{\bm r}$ (Eq. (13)). -/
 noncomputable def tangentProj (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection] :
     L2Domain Ω →L[ℝ] L2Domain Ω :=
   T.starProjection
 
 /-- Orthogonal projection $\mathcal{P}_N(v_{\bm r})$ onto the normal space
-$N_{v_{\bm r}} \mathcal{M}_{\bm r} = T^\perp$ (`\eqref{tangent_plus_normal}`). -/
+$N_{v_{\bm r}} \mathcal{M}_{\bm r} = T^\perp$ (Eq. (13)). -/
 noncomputable def normalProj (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection] :
     L2Domain Ω →L[ℝ] L2Domain Ω :=
   Tᗮ.starProjection
 
-@[simp]
 theorem tangentProj_def (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection] :
-    tangentProj T = T.starProjection :=
+    tangentProj T = T.starProjection := by
   rfl
 
-@[simp]
 theorem normalProj_def (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection] :
-    normalProj T = Tᗮ.starProjection :=
+    normalProj T = Tᗮ.starProjection := by
   rfl
 
 /-- Direct-sum complementarity $\mathcal{H}(\Omega) = T \oplus T^\perp$
-(`\eqref{tangent_normal_partition}`). -/
+(Eq. (12)). -/
 theorem tangentNormal_isCompl (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection] :
     IsCompl T Tᗮ :=
   Submodule.isCompl_orthogonal T
 
 /-- Span identity $T \sqcup T^\perp = \top$ for the tangent-normal decomposition
-(`\eqref{tangent_normal_partition}`). -/
+(Eq. (12)). -/
 theorem tangentNormal_sup_eq_top (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection] :
     T ⊔ Tᗮ = ⊤ :=
   Submodule.sup_orthogonal_of_hasOrthogonalProjection
 
 /-- Identity $\mathcal{P}_N = \mathcal{I} - \mathcal{P}_T$ relating the normal and tangent
-orthogonal projections (`\eqref{tangent_plus_normal}`). -/
+orthogonal projections (Eq. (13)). -/
 theorem normalProj_eq_one_sub_tangentProj (T : Submodule ℝ (L2Domain Ω))
     [T.HasOrthogonalProjection] :
     normalProj T = 1 - tangentProj T :=
   Submodule.starProjection_orthogonal' T
 
 /-- Orthogonal decomposition $w = \mathcal{P}_T w + \mathcal{P}_N w$ into tangential and normal
-components (`\eqref{tangent_plus_normal}`). -/
+components (Eq. (13)). -/
 theorem tangentProj_add_normalProj (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection]
     (w : L2Domain Ω) :
     tangentProj T w + normalProj T w = w :=
@@ -171,7 +169,7 @@ theorem normalProj_idem (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjec
   exact Submodule.starProjection_eq_self_iff.mpr hmem
 
 /-- Symmetry $\langle \mathcal{P}_N u, v \rangle = \langle u, \mathcal{P}_N v \rangle$
-of the normal projection in $L^2(\Omega)$ (used in `\eqref{TTv}`). -/
+of the normal projection in $L^2(\Omega)$ (used in Eq. (20)). -/
 theorem inner_normalProj_left_eq_right (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection]
     (u v : L2Domain Ω) :
     ⟪normalProj T u, v⟫_ℝ = ⟪u, normalProj T v⟫_ℝ :=
@@ -186,18 +184,18 @@ section ProjectedDynamics
 variable {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
 
 /-- Tangential projection $\mathcal{P}_T(v_{\bm r}) Q_{\bm y}(v_{\bm r}, \dot{\bm y})$ forming
-the right-hand side of the projected PDE (`\eqref{nonlinear_IBVP_proj}`). -/
+the right-hand side of the projected PDE (Eq. (14)). -/
 noncomputable def projectedRhs (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection]
     (Q : L2Domain Ω) : L2Domain Ω :=
   tangentProj T Q
 
 /-- Norm $\|\mathcal{P}_N(v_{\bm r}) Q_{\bm y}(v_{\bm r}, \dot{\bm y})\|_{L^2(\Omega)}$ of the
-normal component of the PDE dynamics (`\eqref{normal_bound}`). -/
+normal component of the PDE dynamics (Eq. (16)). -/
 noncomputable def normalResidualNorm (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection]
     (Q : L2Domain Ω) : ℝ :=
   ‖normalProj T Q‖
 
-/-- Differential error estimate for `\eqref{dyn_approx_error}` under `\eqref{normal_bound}`:
+/-- Differential error estimate for Eq. (15) under Eq. (16):
 if the approximation error $r(t) = v(\cdot, t) - v_{\bm r}(\cdot, t)$ evolves with
 $\dot{r}(t) = Q_{\bm y}(v) - \mathcal{P}_T Q_{\bm y}(v_{\bm r})$, $Q_{\bm y}$ satisfies the
 one-sided Lipschitz bound
@@ -237,7 +235,7 @@ section TDVP
 variable {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
 variable {G : Type*} [AddCommGroup G] [Module ℝ G]
 
-/-- The convex TDVP cost functional (`\eqref{TDVP}`, `\eqref{TDVP_cost_fun}`)
+/-- The convex TDVP cost functional (Eq. (17), Eq. (19))
 $$C(\dot{\bm y}) = \left\| \mathcal{P}_N(v_{\bm r})\big[G_{\bm y}(v_{\bm r}) -
 \dot{\bm y} \cdot \nabla_{\bm y} v_{\bm r}\big] \right\|_{L^2(\Omega)}^2,$$
 parameterized by a linear advection operator `advOp : G →ₗ[ℝ] L2Domain Ω` on the Lie algebra
@@ -248,11 +246,11 @@ noncomputable def tdvpCost (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalPro
 
 theorem tdvpCost_def (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection]
     (G_y : L2Domain Ω) (advOp : G →ₗ[ℝ] L2Domain Ω) (f : G) :
-    tdvpCost T G_y advOp f = ‖normalProj T (G_y - advOp f)‖ ^ 2 :=
+    tdvpCost T G_y advOp f = ‖normalProj T (G_y - advOp f)‖ ^ 2 := by
   rfl
 
 /-- Exact quadratic expansion of `tdvpCost` along a perturbation $f + \varepsilon \eta$
-(`\eqref{TDVP_cost_fun}`--`\eqref{TTv}`). -/
+(Eq. (19)--Eq. (20)). -/
 theorem tdvpCost_add_smul (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection]
     (G_y : L2Domain Ω) (advOp : G →ₗ[ℝ] L2Domain Ω) (f η : G) (ε : ℝ) :
     tdvpCost T G_y advOp (f + ε • η) =
@@ -270,7 +268,7 @@ theorem tdvpCost_add_smul (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProj
   ring
 
 /-- Convexity of the TDVP cost functional $C : \mathfrak{g} \to \mathbb{R}$ on all of
-$\mathfrak{g}$ (`\eqref{TDVP}`, Proposition 2.1). -/
+$\mathfrak{g}$ (Eq. (17), Proposition 2.1). -/
 theorem convexOn_tdvpCost (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection]
     (G_y : L2Domain Ω) (advOp : G →ₗ[ℝ] L2Domain Ω) :
     ConvexOn ℝ Set.univ (tdvpCost T G_y advOp) := by
@@ -299,7 +297,7 @@ theorem convexOn_tdvpCost (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProj
   linarith
 
 /-- First variation of the TDVP cost functional at $f$ along $\eta \in \mathfrak{g}$
-(`\eqref{TTv}`):
+(Eq. (20)):
 $$\left.\frac{d}{d\varepsilon}\right|_{\varepsilon=0} C(f + \varepsilon \eta)
 = -2 \left\langle \mathcal{P}_N(G_{\bm y} - \mathrm{advOp}(f)),\, \mathrm{advOp}(\eta)
 \right\rangle_{L^2(\Omega)}.$$ -/
@@ -338,7 +336,7 @@ theorem hasDerivAt_tdvpCost (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalPr
   rw [← hder]
   exact (hd1.sub hd2).add hd3
 
-/-- Integral representation of the first variation (`\eqref{TTv}`) over $\Omega$ via
+/-- Integral representation of the first variation (Eq. (20)) over $\Omega$ via
 `MeasureTheory.L2.inner_def`. -/
 theorem hasDerivAt_tdvpCost_integral (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthogonalProjection]
     (G_y : L2Domain Ω) (advOp : G →ₗ[ℝ] L2Domain Ω) (f η : G) :
@@ -359,7 +357,7 @@ theorem hasDerivAt_tdvpCost_integral (T : Submodule ℝ (L2Domain Ω)) [T.HasOrt
   rw [hint]
   ring
 
-/-- Global optimality characterization for the convex TDVP optimization problem (`\eqref{TDVP}`,
+/-- Global optimality characterization for the convex TDVP optimization problem (Eq. (17),
 Proposition 2.1): $f \in \mathfrak{g}$ minimizes `tdvpCost` over $\mathfrak{g}$ if and only if
 $\langle \mathcal{P}_N(G_{\bm y} - \mathrm{advOp}(f)),\, \mathrm{advOp}(\eta) \rangle = 0$
 for all $\eta \in \mathfrak{g}$. -/
@@ -504,9 +502,9 @@ theorem gradAdvOp_single (i : Fin d) (w : L2Domain Ω) :
     exact absurd (Finset.mem_univ i) hi
 
 include hgrad_meas hgrad_bdd in
-/-- **Proposition 2.1 (Scalar Euler--Lagrange equations, `\eqref{E-L-scalar}`)**:
+/-- **Proposition 2.1 (Scalar Euler--Lagrange equations, Eq. (21))**:
 if $\bm f = (f_1, \dots, f_d) \in (L^2(\Omega))^d$ minimizes the TDVP cost functional
-`\eqref{TDVP}`, then for each coordinate $i \in \{1, \dots, d\}$,
+Eq. (17), then for each coordinate $i \in \{1, \dots, d\}$,
 $$\mathcal{P}_N(v_{\bm r})\big[\bm f \cdot \nabla_{\bm y} v_{\bm r}\big]
 \frac{\partial v_{\bm r}}{\partial y_i}
 = \mathcal{P}_N(v_{\bm r})\big[G_{\bm y}(v_{\bm r})\big]
@@ -561,8 +559,8 @@ theorem tdvp_eulerLagrange_scalar (T : Submodule ℝ (L2Domain Ω)) [T.HasOrthog
   linarith
 
 include hgrad_meas hgrad_bdd in
-/-- **Proposition 2.1 (Vector Euler--Lagrange system, `\eqref{linear_system_for_f}`)**:
-writing `\eqref{E-L-scalar}` in vector notation gives
+/-- **Proposition 2.1 (Vector Euler--Lagrange system, Eq. (18))**:
+writing Eq. (21) in vector notation gives
 $$\mathcal{P}_N(v_{\bm r})\big[\bm f \cdot \nabla_{\bm y} v_{\bm r}\big]\,\nabla_{\bm y} v_{\bm r}
 = \mathcal{P}_N(v_{\bm r})\big[G_{\bm y}(v_{\bm r})\big]\,\nabla_{\bm y} v_{\bm r}$$
 almost everywhere on $\Omega$. -/
@@ -640,12 +638,12 @@ theorem unitCube2_measure_lt_top : MeasureTheory.volume unitCube2 < ⊤ :=
     (ProperSpace.isCompact_closedBall _ _).measure_lt_top
 
 /-- Constant function $1$ embedded in $L^2([0, 1]^2)$. -/
-noncomputable def unitCube2_constOne : L2Domain unitCube2 :=
+noncomputable def unitCube2ConstOne : L2Domain unitCube2 :=
   have : Fact (MeasureTheory.volume unitCube2 < ⊤) := ⟨unitCube2_measure_lt_top⟩
   (MeasureTheory.memLp_const (1 : ℝ)).toLp (fun _ ↦ 1)
 
 /-- First coordinate function $(y_0, y_1) \mapsto y_0$ embedded in $L^2([0, 1]^2)$. -/
-noncomputable def unitCube2_coordZero : L2Domain unitCube2 :=
+noncomputable def unitCube2CoordZero : L2Domain unitCube2 :=
   have : Fact (MeasureTheory.volume unitCube2 < ⊤) := ⟨unitCube2_measure_lt_top⟩
   have hmeas : MeasureTheory.AEStronglyMeasurable
       (fun y : EuclideanSpace ℝ (Fin 2) ↦ y 0)
@@ -662,69 +660,69 @@ noncomputable def unitCube2_coordZero : L2Domain unitCube2 :=
 
 /-- A concrete two-dimensional tangent subspace $T = \mathrm{span}\{1, y_0\} \subset L^2([0, 1]^2)$,
 which is finite-dimensional and hence admits an orthogonal projection. -/
-noncomputable def unitCube2_tangentSubspace : Submodule ℝ (L2Domain unitCube2) :=
-  Submodule.span ℝ ({unitCube2_constOne, unitCube2_coordZero} : Set (L2Domain unitCube2))
+noncomputable def unitCube2TangentSubspace : Submodule ℝ (L2Domain unitCube2) :=
+  Submodule.span ℝ ({unitCube2ConstOne, unitCube2CoordZero} : Set (L2Domain unitCube2))
 
 noncomputable instance instUnitCube2TangentHasOrthogonalProjection :
-    unitCube2_tangentSubspace.HasOrthogonalProjection := by
-  have hfin : FiniteDimensional ℝ unitCube2_tangentSubspace :=
+    unitCube2TangentSubspace.HasOrthogonalProjection := by
+  have hfin : FiniteDimensional ℝ unitCube2TangentSubspace :=
     FiniteDimensional.span_of_finite ℝ (Set.toFinite _)
-  have : CompleteSpace unitCube2_tangentSubspace := FiniteDimensional.completeSpace ℝ _
+  have : CompleteSpace unitCube2TangentSubspace := FiniteDimensional.completeSpace ℝ _
   infer_instance
 
 /-- Constant non-zero gradient field $\nabla_{\bm y} v_{\bm r} \equiv (1, 1)$ on $[0, 1]^2$. -/
-noncomputable def unitCube2_constGrad :
+noncomputable def unitCube2ConstGrad :
     EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
   fun _ ↦ WithLp.toLp 2 fun _ : Fin 2 ↦ (1 : ℝ)
 
 theorem unitCube2_constGrad_aestronglyMeasurable :
-    MeasureTheory.AEStronglyMeasurable unitCube2_constGrad
+    MeasureTheory.AEStronglyMeasurable unitCube2ConstGrad
       (MeasureTheory.volume.restrict unitCube2) :=
   MeasureTheory.aestronglyMeasurable_const
 
 theorem unitCube2_constGrad_bound :
-    ∀ᵐ y ∂(MeasureTheory.volume.restrict unitCube2), ‖unitCube2_constGrad y‖ ≤ 2 := by
+    ∀ᵐ y ∂(MeasureTheory.volume.restrict unitCube2), ‖unitCube2ConstGrad y‖ ≤ 2 := by
   refine Filter.Eventually.of_forall fun y ↦ ?_
-  have hsq : ‖unitCube2_constGrad y‖ ^ 2 ≤ 2 ^ 2 := by
+  have hsq : ‖unitCube2ConstGrad y‖ ^ 2 ≤ 2 ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq]
-    simp [unitCube2_constGrad]
+    simp [unitCube2ConstGrad]
     norm_num
-  nlinarith [norm_nonneg (unitCube2_constGrad y)]
+  nlinarith [norm_nonneg (unitCube2ConstGrad y)]
 
 /-- Non-vacuity witness: on $\Omega = [0, 1]^2$ with the two-dimensional tangent space
 $T = \mathrm{span}\{1, y_0\}$, $G_{\bm y} = 1 \in T$, $\nabla_{\bm y} v_{\bm r} \equiv (1, 1)$,
 and $\bm f = (0, 0)$, the TDVP cost vanishes, $\bm f$ is a global minimizer, and both the scalar
 and vector Euler--Lagrange equations hold with zero normal residual. -/
 theorem unitCube2_tdvp_nonvacuity :
-    let adv := gradAdvOp unitCube2 unitCube2_constGrad
+    let adv := gradAdvOp unitCube2 unitCube2ConstGrad
       unitCube2_constGrad_aestronglyMeasurable unitCube2_constGrad_bound
     let f₀ : Fin 2 → L2Domain unitCube2 := fun _ ↦ 0
-    tdvpCost unitCube2_tangentSubspace unitCube2_constOne adv f₀ = 0 ∧
-      IsMinOn (tdvpCost unitCube2_tangentSubspace unitCube2_constOne adv) Set.univ f₀ ∧
+    tdvpCost unitCube2TangentSubspace unitCube2ConstOne adv f₀ = 0 ∧
+      IsMinOn (tdvpCost unitCube2TangentSubspace unitCube2ConstOne adv) Set.univ f₀ ∧
       ∀ i : Fin 2, ∀ᵐ y ∂(MeasureTheory.volume.restrict unitCube2),
-        (normalProj unitCube2_tangentSubspace (adv f₀) :
-          EuclideanSpace ℝ (Fin 2) → ℝ) y * unitCube2_constGrad y i =
-          (normalProj unitCube2_tangentSubspace unitCube2_constOne :
-            EuclideanSpace ℝ (Fin 2) → ℝ) y * unitCube2_constGrad y i := by
+        (normalProj unitCube2TangentSubspace (adv f₀) :
+          EuclideanSpace ℝ (Fin 2) → ℝ) y * unitCube2ConstGrad y i =
+          (normalProj unitCube2TangentSubspace unitCube2ConstOne :
+            EuclideanSpace ℝ (Fin 2) → ℝ) y * unitCube2ConstGrad y i := by
   intro adv f₀
-  have hmem : unitCube2_constOne ∈ unitCube2_tangentSubspace :=
+  have hmem : unitCube2ConstOne ∈ unitCube2TangentSubspace :=
     Submodule.subset_span (Set.mem_insert _ _)
-  have hnorm_zero : normalProj unitCube2_tangentSubspace unitCube2_constOne = 0 :=
+  have hnorm_zero : normalProj unitCube2TangentSubspace unitCube2ConstOne = 0 :=
     Submodule.starProjection_orthogonal_apply_eq_zero hmem
   have hadv_zero : adv f₀ = 0 := by
     have hf₀ : f₀ = 0 := rfl
     rw [hf₀, map_zero]
-  have hcost : tdvpCost unitCube2_tangentSubspace unitCube2_constOne adv f₀ = 0 := by
+  have hcost : tdvpCost unitCube2TangentSubspace unitCube2ConstOne adv f₀ = 0 := by
     unfold tdvpCost
     rw [hadv_zero, sub_zero, hnorm_zero, norm_zero, sq, mul_zero]
-  have hmin : IsMinOn (tdvpCost unitCube2_tangentSubspace unitCube2_constOne adv) Set.univ f₀ := by
+  have hmin : IsMinOn (tdvpCost unitCube2TangentSubspace unitCube2ConstOne adv) Set.univ f₀ := by
     rw [isMinOn_tdvpCost_iff]
     intro η
     rw [hadv_zero, sub_zero, hnorm_zero, inner_zero_left]
   exact ⟨hcost, hmin, fun i ↦
-    tdvp_eulerLagrange_scalar unitCube2 unitCube2_constGrad
+    tdvp_eulerLagrange_scalar unitCube2 unitCube2ConstGrad
       unitCube2_constGrad_aestronglyMeasurable unitCube2_constGrad_bound
-      unitCube2_tangentSubspace unitCube2_constOne f₀ hmin i⟩
+      unitCube2TangentSubspace unitCube2ConstOne f₀ hmin i⟩
 
 end NonVacuity
 

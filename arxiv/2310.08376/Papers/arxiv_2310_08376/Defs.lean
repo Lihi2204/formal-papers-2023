@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clemens Etl, Mauro Ballicchia, Mihail
    Nedjalkov, Josef Weinbub, "Wigner transport in linear electromagnetic fields",
-   arXiv:2310.08376 (v1), https://arxiv.org/abs/2310.08376, DOI:
+   arXiv:2310.08376 (v2), https://arxiv.org/abs/2310.08376, DOI:
    https://doi.org/10.1088/1751-8121/ad29a8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 This module defines the shared mathematical objects of Clemens Etl, Mauro Ballicchia, Mihail
 Nedjalkov, and Josef Weinbub, *Wigner transport in linear electromagnetic fields*
-(`arXiv:2310.08376v1`, Sections 1–2.2 and Appendix A):
+(`arXiv:2310.08376v2`, Sections 1–2.2 and Appendix A):
 
 * Pure-state density matrix, three-dimensional Weyl transform, Wigner potential, and scalar
   potential (`pureStateDensityMatrix`, `weylTransform`, `wignerPotential`, `scalarPotential`).
@@ -70,9 +70,9 @@ Nedjalkov, and Josef Weinbub, *Wigner transport in linear electromagnetic fields
 ## Source correspondence
 
 * `\label{wf}`, Eq. (3), `\label{linWigEqu}` (Section 1, lines 250–307 of
-  `arXiv:2310.08376v1`).
+  `arXiv:2310.08376v2`).
 * `\label{Newton1}`, `\label{eq:kernel}`
-  (Sections 2.1–2.2 and Appendix A, lines 398–455, 970–989 of `arXiv:2310.08376v1`).
+  (Sections 2.1–2.2 and Appendix A, lines 398–455, 970–989 of `arXiv:2310.08376v2`).
 
 ## Formalization notes
 

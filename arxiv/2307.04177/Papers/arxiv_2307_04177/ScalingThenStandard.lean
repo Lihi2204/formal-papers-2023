@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,22 +18,22 @@ public import Papers.arxiv_2307_04177.StandardThenScaling
 
 This module formalizes Section 5 of Bravetti, Grillo, Marrero, and Padrón,
 *"Kirillov structures and reduction of Hamiltonian systems by scaling and standard symmetries"*
-(`arXiv:2307.04177v1`).
+(`arXiv:2307.04177v3`).
 
 ## Mathematical overview
 
 1. **General Kirillov reduction and trivial-bundle Jacobi specialization** (Section 5.1, Theorem 5.2
-   `\label{Kirillov}` and Remark):
+   and Remark 5.3):
    - General Kirillov reduction for equivariant line bundle quotients is provided by
      `Kirillov.EquivariantLineBundleQuotient`.
    - When `L = Bundle.Trivial K ℝ` is the trivial real line bundle, `trivialLineBundleQuotient`
      specializes Theorem 5.2 to standard reduction of Jacobi manifolds
-     (`isJacobiBracket_reducedJacobiBracket`, Remark after Theorem 5.2).
+     (`isJacobiBracket_reducedJacobiBracket`, Remark 5.3).
 2. **`G`-invariance of `λ = -ι_Δ sig` and the projected contact distribution `𝒟`** (Section 5.2,
-   eqs. `(inv-lambda)` and `(lambda0)`):
+   Eqs. (46) and (47)):
    - `mpullback_std_neg_interior_eq`: `(Φ_g^S)^* λ = λ`.
    - `projectedKerDistribution_smul_std_eq`: `T Φ_g^C (𝒟) = 𝒟`.
-3. **Scaling-then-standard reduction** (Section 5.3, Theorem 5.4 `\label{p2}`):
+3. **Scaling-then-standard reduction** (Section 5.3, Theorem 5.4):
    - `isCompatibleKirillov_contact`: the scaling-reduced Kirillov bracket on `L_C* → C` is
      compatible with the induced `G`-action.
    - `isEquivariantSection_contactReduced`: `h_H ∈ Γ(L_C*)` is `G`-equivariant.
@@ -58,8 +58,8 @@ This module formalizes Section 5 of Bravetti, Grillo, Marrero, and Padrón,
 
 ## Source correspondence
 
-- `arXiv:2307.04177v1`, Section 5 (`\label{Kirillov}`, Remark on Jacobi reduction, `\label{aC}`,
-  `\label{inv-De}`, `\label{inv-lambda}`, `\label{lambda0}`, Theorem 5.4 `\label{p2}`).
+- `arXiv:2307.04177v3`, Section 5 (Theorem 5.2, Remark 5.3 on Jacobi reduction, Eqs. (44)–(47),
+  Theorem 5.4).
 
 ## Formalization notes
 

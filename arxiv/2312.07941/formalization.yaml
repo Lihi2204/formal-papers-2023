@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2312.07941"
     source_category: "arxiv"
     arxiv: "2312.07941"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-12-13"
     note: "source_tarball_sha256=149c4074108ac21c8e930ae5d8534374d8bf412e4084069d5d00bb65706c59d2"
 

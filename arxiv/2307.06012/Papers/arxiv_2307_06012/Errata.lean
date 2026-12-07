@@ -2,23 +2,25 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pavel S. Gevorgyan, "Yu. M. Smirnov's
-   General Equivariant Shape Theory", arXiv:2307.06012, https://arxiv.org/abs/2307.06012, DOI:
-   https://doi.org/10.1016/j.topol.2013.04.015. Original paper copyright (c) 2023 the author(s),
-   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   General Equivariant Shape Theory", arXiv:2307.06012 (v4), https://arxiv.org/abs/2307.06012,
+   DOI: https://doi.org/10.1016/j.topol.2013.04.015. Original paper copyright (c) 2023 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2307_06012.SmirnovShape
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import PaperLib.Topology.FixedPoint.EquivariantRetract.Extension
+import Papers.arxiv_2307_06012.EquivariantRetractExtension
+import PaperLib.Topology.InfiniteDimensionalManifolds.AbsoluteRetract
 
 /-!
-# Source Discrepancies, Counterexamples, and Repaired Statements for `arXiv:2307.06012v1`
+# Source Discrepancies, Counterexamples, and Repaired Statements for `arXiv:2307.06012v4`
 
 This module formalizes concrete, genuine-carrier counterexamples and the sharp repaired statements
 for the compiled-source discrepancies in P. S. Gevorgyan, *Yu. M. Smirnov's General Equivariant
-Shape Theory* (`arXiv:2307.06012v1`), documented in `README.md#formalization-notes`:
+Shape Theory* (`arXiv:2307.06012v4`), documented in `README.md#formalization-notes`:
 
 1. **Item 1 (Eq. (3), Lemma 2, Theorem 3) — Non-fixed basepoint in $M(X)$**:
    for $G = \mathbb{Z}/2\mathbb{Z}$ acting freely by swap on $X = \mathrm{Bool}$ and basepoint
@@ -76,16 +78,18 @@ Shape Theory* (`arXiv:2307.06012v1`), documented in `README.md#formalization-not
 
 ## Source correspondence
 
-* Source file: `main.tex` (`arXiv:2307.06012v1`):
+* Source file: `main.tex` (`arXiv:2307.06012v4`):
   * Eq. (3), Lemma 2, Theorem 3, Theorem 4 (lines 265–295).
   * Eq. (4), Lemma 3 (lines 297–316).
   * Section 4 normed inverse system & Theorem 5 (lines 369–435).
 -/
 
-@[expose] public section
+public section
 
-open Filter Metric MulAction OptimalTransport PaperLib PaperLib.MulAction
-  PaperLib.OptimalTransport PaperLib.TopologicalSpace Real Set TopologicalSpace Topology
+open Filter Metric MulAction OptimalTransport PaperLib PaperLib.OptimalTransport Real Set
+  TopologicalSpace Topology
+open PaperLib.MulAction (RightShiftSpace)
+open PaperLib.TopologicalSpace (FixedBasepoint)
 open scoped NNReal
 
 noncomputable section
@@ -96,7 +100,7 @@ namespace Papers.arxiv_2307_06012.SmirnovErrata
 
 section Item1
 
-open scoped TopologicalSpace.ZMod2Witness
+open scoped PaperLib.TopologicalSpace.ZMod2Witness
 
 /-- Non-identity element $\sigma$ of the compact 2-element group `Multiplicative (ZMod 2)`. -/
 abbrev zmod2Gen : Multiplicative (ZMod 2) :=
@@ -209,7 +213,7 @@ private instance instContinuousSMulUnitIcc : ContinuousSMul Unit UnitIcc :=
   ⟨continuous_snd⟩
 
 /-- Continuous `Unit`-equivariant square-root map $f(x) = \sqrt{x}$ on $[0, 1]$, fixing $0$. -/
-def sqrtIccEquivariantMap : EquivariantMap Unit UnitIcc UnitIcc where
+@[expose] def sqrtIccEquivariantMap : EquivariantMap Unit UnitIcc UnitIcc where
   toContinuousMap :=
     ⟨fun x ↦ ⟨Real.sqrt x.1, Real.sqrt_nonneg x.1, Real.sqrt_le_one.mpr x.2.2⟩,
       (Real.continuous_sqrt.comp continuous_subtype_val).subtype_mk _⟩
@@ -316,6 +320,7 @@ abbrev CantorGroup : Type := ℕ → Multiplicative (ZMod 2)
 
 /-- Open normal cylinder subgroup $H_n = \{g \in G \mid \forall k < n,\, g_k = 1\}$ of
 `CantorGroup`. -/
+@[expose]
 def cantorCylinder (n : ℕ) : Subgroup CantorGroup where
   carrier := {g : CantorGroup | ∀ k < n, g k = 1}
   one_mem' _ _ := rfl
@@ -326,9 +331,18 @@ def cantorCylinder (n : ℕ) : Subgroup CantorGroup where
     change (g k)⁻¹ = 1
     rw [hg k hk, inv_one]
 
+theorem mem_cantorCylinder {n : ℕ} {g : CantorGroup} :
+    g ∈ cantorCylinder n ↔ ∀ k < n, g k = 1 :=
+  Iff.rfl
+
 /-- Coordinate element $e_m \in H_n$ ($m \ge n$) flipping only coordinate $m$. -/
+@[expose]
 def cantorBasisElem (m : ℕ) : CantorGroup :=
   fun k ↦ if k = m then Multiplicative.ofAdd (1 : ZMod 2) else 1
+
+@[simp]
+theorem cantorBasisElem_apply (m k : ℕ) :
+    cantorBasisElem m k = if k = m then Multiplicative.ofAdd (1 : ZMod 2) else 1 := rfl
 
 theorem cantorBasisElem_mem_cylinder {n m : ℕ} (hnm : n ≤ m) :
     cantorBasisElem m ∈ cantorCylinder n := by
@@ -418,20 +432,38 @@ theorem CantorTestSpace.ext {p q : CantorTestSpace} (h₁ : p.height = q.height)
   cases p; cases q; congr; exact funext h₂
 
 /-- Product equivalence between `CantorTestSpace` and `ℝ × (ℕ → ℝ)`. -/
+@[expose]
 def cantorTestEquiv : CantorTestSpace ≃ ℝ × (ℕ → ℝ) where
   toFun p := (p.height, p.coords)
   invFun q := ⟨q.1, q.2⟩
   left_inv := fun ⟨_, _⟩ ↦ rfl
   right_inv _ := rfl
 
+@[simp]
+theorem cantorTestEquiv_apply (p : CantorTestSpace) :
+    cantorTestEquiv p = (p.height, p.coords) := rfl
+
+@[simp]
+theorem cantorTestEquiv_symm_apply (q : ℝ × (ℕ → ℝ)) :
+    cantorTestEquiv.symm q = ⟨q.1, q.2⟩ := rfl
+
 instance instTopologicalSpaceCantorTest : TopologicalSpace CantorTestSpace :=
   TopologicalSpace.induced cantorTestEquiv inferInstance
 
 /-- Homeomorphism identifying `CantorTestSpace` with `ℝ × (ℕ → ℝ)`. -/
+@[expose]
 def cantorTestHomeomorph : CantorTestSpace ≃ₜ ℝ × (ℕ → ℝ) where
   toEquiv := cantorTestEquiv
   continuous_toFun := continuous_induced_dom
   continuous_invFun := continuous_induced_rng.mpr continuous_id
+
+@[simp]
+theorem cantorTestHomeomorph_apply (p : CantorTestSpace) :
+    cantorTestHomeomorph p = (p.height, p.coords) := rfl
+
+@[simp]
+theorem cantorTestHomeomorph_symm_apply (q : ℝ × (ℕ → ℝ)) :
+    cantorTestHomeomorph.symm q = ⟨q.1, q.2⟩ := rfl
 
 instance instMetrizableSpaceCantorTest : MetrizableSpace CantorTestSpace :=
   cantorTestHomeomorph.isEmbedding.metrizableSpace
@@ -472,6 +504,7 @@ instance instContinuousSMulCantorTest : ContinuousSMul CantorGroup CantorTestSpa
     exact cantorTestHomeomorph.symm.continuous.comp hcomp
 
 /-- Closed equivariant embedding of `CantorGroup` into `CantorTestSpace` at height $0$. -/
+@[expose]
 def cantorTestEmbed : EquivariantMap CantorGroup CantorGroup CantorTestSpace where
   toContinuousMap :=
     ⟨fun x ↦ ⟨0, fun k ↦ zmod2Sign (x k)⟩,
@@ -485,6 +518,10 @@ def cantorTestEmbed : EquivariantMap CantorGroup CantorGroup CantorTestSpace whe
     · next k =>
       change zmod2Sign (g k * x k) = zmod2Sign (g k) * zmod2Sign (x k)
       exact zmod2Sign_mul _ _
+
+@[simp]
+theorem cantorTestEmbed_apply (x : CantorGroup) :
+    cantorTestEmbed x = ⟨0, fun k ↦ zmod2Sign (x k)⟩ := rfl
 
 private lemma isClosedEmbedding_cantorTestEmbed : IsClosedEmbedding cantorTestEmbed := by
   refine cantorTestEmbed.continuous.isClosedEmbedding fun x y hxy ↦ funext fun k ↦ ?_
@@ -541,7 +578,8 @@ theorem not_isEquivariantANR_open_subset_arensEells_cantor
           g • ZeroMassSignedMeasure.diracSub FixedBasepoint.base (FixedBasepoint.of x)
         rw [ZeroMassSignedMeasure.smul_diracSub, FixedBasepoint.smul_base,
           FixedBasepoint.smul_of]) }
-  obtain ⟨W, hW_open, hAW, F, hF⟩ := hANR.exists_extension hA_cl (jU.comp eh.symm.toEquivariantMap)
+  obtain ⟨W, hW_open, hAW, F, hF⟩ :=
+    TopologicalSpace.IsEquivariantANR.exists_extension hANR hA_cl (jU.comp eh.symm.toEquivariantMap)
   let p_seq : ℕ → CantorTestSpace := fun N ↦
     ⟨1 / ((N : ℝ) + 1), fun k ↦ if k < N then 1 else 0⟩
   have hp_tend : Tendsto p_seq atTop (𝓝 (cantorTestEmbed 1)) := by
@@ -623,6 +661,7 @@ instance instTopologicalSpaceConjCircle : TopologicalSpace ConjCircle :=
   TopologicalSpace.induced ConjCircle.val inferInstance
 
 /-- Homeomorphism identifying `ConjCircle` with `Circle`. -/
+@[expose]
 def conjCircleHomeomorph : ConjCircle ≃ₜ Circle where
   toFun := ConjCircle.val
   invFun := ConjCircle.mk
@@ -630,6 +669,14 @@ def conjCircleHomeomorph : ConjCircle ≃ₜ Circle where
   right_inv _ := rfl
   continuous_toFun := continuous_induced_dom
   continuous_invFun := continuous_induced_rng.mpr continuous_id
+
+@[simp]
+theorem conjCircleHomeomorph_apply (z : ConjCircle) :
+    conjCircleHomeomorph z = z.val := rfl
+
+@[simp]
+theorem conjCircleHomeomorph_symm_apply (z : Circle) :
+    conjCircleHomeomorph.symm z = ⟨z⟩ := rfl
 
 instance instMetrizableSpaceConjCircle : MetrizableSpace ConjCircle :=
   conjCircleHomeomorph.isEmbedding.metrizableSpace
@@ -739,7 +786,8 @@ theorem isEquivariantANR_circleConj :
           simp
         simpa using hinv }
   have hANR_Punc : IsEquivariantANR G Punc :=
-    isClosed_singleton.isOpen_compl.isEquivariantANR_subMulAction hAR_R2.isEquivariantANR
+    IsOpen.isEquivariantANR_subMulAction isClosed_singleton.isOpen_compl
+      (IsEquivariantAR.isEquivariantANR hAR_R2)
   let i_fun : ConjCircle → Punc := fun z ↦
     ⟨(z.val.1.re, z.val.1.im), by
       intro h0
@@ -817,7 +865,7 @@ theorem isEquivariantANR_circleConj :
     change (⟨zv.1.re, zv.1.im⟩ : ℂ) / ↑‖(⟨zv.1.re, zv.1.im⟩ : ℂ)‖ = zv.1
     have hzv : (⟨zv.1.re, zv.1.im⟩ : ℂ) = zv.1 := Complex.eta zv.1
     rw [hzv, Circle.norm_coe zv, Complex.ofReal_one, div_one]
-  exact hANR_Punc.of_equivariantRetract hret
+  exact TopologicalSpace.IsEquivariantANR.of_equivariantRetract hANR_Punc hret
 
 theorem conjCircle_one_fixed (g : Multiplicative (ZMod 2)) :
     g • (⟨1⟩ : ConjCircle) = ⟨1⟩ := by

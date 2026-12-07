@@ -1,9 +1,11 @@
 # Grid-Forming Hybrid Angle Control: Behavior, Stability, Variants and Verification
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical modeling, equilibrium classification, nonlinear
 Lyapunov/LaSalle stability analysis, weak-grid impedance reduction and power-based
 approximation, and control variants from *Grid-Forming Hybrid Angle Control: Behavior, Stability,
-Variants and Verification* (`arXiv:2307.09398`).
+Variants and Verification* (`arXiv:2307.09398v1`).
 
 ## Formalization Notes
 

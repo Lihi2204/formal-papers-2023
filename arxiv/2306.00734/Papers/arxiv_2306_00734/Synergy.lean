@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron J. Gutknecht, Abdullah Makkeh,
    Michael Wibral, "From Babel to Boole: The Logical Organization of Information
-   Decompositions", arXiv:2306.00734 (v1), https://arxiv.org/abs/2306.00734v1. Original paper
+   Decompositions", arXiv:2306.00734 (v2), https://arxiv.org/abs/2306.00734v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
 # Proper Synergy, Weak Synergy, and the Synergy Lattice
 
 This module formalizes Section 3 (`sec:babel_to_boole:synergy_based_pid`) of Gutknecht,
-Makkeh, and Wibral (`arXiv:2306.00734v1`), covering:
+Makkeh, and Wibral (`arXiv:2306.00734v2`), covering:
 
 1. **Proper synergy** (`Subsection 3.1`, Equations 14–15): definition `properSynergyOfSet`,
    symmetry `properSynergyTuple_perm`, subset invariance `properSynergyOfSet_erase_subset`,

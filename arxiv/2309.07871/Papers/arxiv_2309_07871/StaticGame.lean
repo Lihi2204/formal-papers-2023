@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feras Al Taha, Kiran Rokade, and Francesca
    Parise, "Gradient Dynamics in Linear Quadratic Network Games with Time-Varying Connectivity
-   and Population Fluctuation", arXiv:2309.07871 (v1), https://arxiv.org/abs/2309.07871. Original
+   and Population Fluctuation", arXiv:2309.07871 (v2), https://arxiv.org/abs/2309.07871. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Static Linear Quadratic Network Games: Variational Inequalities and Gradient Play
 
 This module formalizes Section 2 (`\label{sec:recap}`) of Al Taha, Rokade, and Parise
-(`arXiv:2309.07871v1`), establishing the Lipschitz and strong monotonicity moduli of the game
+(`arXiv:2309.07871v2`), establishing the Lipschitz and strong monotonicity moduli of the game
 Jacobian $F(\cdot, \tilde{A})$, the variational inequality characterization and uniqueness of Nash
 equilibria (Lemma 2.1, `\label{lem:VI}`), and geometric convergence of the projected gradient
 dynamics (Lemma 2.2, `\label{lem:static_dyn}`):
@@ -79,7 +79,7 @@ dynamics (Lemma 2.2, `\label{lem:static_dyn}`):
 
 ## Source correspondence
 
-Anchored to `ms.tex` (`arXiv:2309.07871v1`):
+Anchored to `ms.tex` (`arXiv:2309.07871v2`):
 
 * `\label{lem:VI}`: `isLQNashEquilibrium_iff_vi`, `existsUnique_isLQNashEquilibrium`.
 * `\label{eq:grad_dyn}` and Remark 1: `staticGradDyn`, `staticGradDyn_def`, `staticGradDyn_zero`,

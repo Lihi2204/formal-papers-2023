@@ -1,5 +1,7 @@
 # Logical Characterization of Algebraic Circuit Classes over Integral Domains
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Timon Barlag, Florian Chudigiewitsch, and Sabrina Alexandra Gaube,
 *"Logical Characterization of Algebraic Circuit Classes over Integral Domains"*
 (`arXiv:2302.13764`).
@@ -11,32 +13,17 @@ reusing `Mathlib`, `Cslib`, `CslibFrontier`, and the shared library module
 `PaperLib.Computability.Circuit.OrderedRingCircuit`. One sub-claim—Theorem 5.3(1)
 (`arxiv_ringcircs.tex:1766`, claiming `AC^i_{𝔽_p} =_sim AC^i_{𝔽_q}` for all prime powers `p, q`
 and `i ∈ ℕ`)—is formally refuted in Lean 4 at `(p, q, i) = (3, 2, 0)` via Smolensky's theorem
-(see `## Refuted Key Results` below); all remaining results of Section 5 are proved in full.
+(see `## Formalization Notes` below); all remaining results of Section 5 are proved in full.
 
 ## Source & Attribution
 
 - **Title**: *Logical Characterization of Algebraic Circuit Classes over Integral Domains*
 - **Author(s)**: Timon Barlag, Florian Chudigiewitsch, Sabrina Alexandra Gaube
 - **Copyright**: Copyright © 2023 Timon Barlag, Florian Chudigiewitsch, Sabrina Alexandra Gaube (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.13764 (`arXiv:2302.13764`)
+- **Source**: https://arxiv.org/abs/2302.13764 (`arXiv:2302.13764v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 5.3(1)** (`arxiv_ringcircs.tex:1766`, `arXiv:2302.13764`) — refuted by
-  `Papers.arxiv_2302_13764.not_ac0_simEq_zmod3_zmod2` (and
-  `Papers.arxiv_2302_13764.not_ac0_simSub_zmod3_zmod2`, with standing-hypothesis non-vacuity
-  witness `Papers.arxiv_2302_13764.theorem53_item1_refutation_witness`), proved under standard
-  Lean axioms for every choice of order relations on `𝔽_3 = ZMod 3` and `𝔽_2 = ZMod 2`.
-  Theorem 5.3(1) claims `AC^i_{𝔽_p} =_sim AC^i_{𝔽_q}` for all prime powers `p, q` and all
-  `i ∈ ℕ`, but over `𝔽_3` the nonzero-sum language `MOD_3` lies in `AC^0_{𝔽_3}`
-  (`Papers.arxiv_2302_13764.sumNeZeroZMod3_mem_ac0`, computed in depth `2` by `(∑_j x_j)^2`),
-  whereas every `AC^0_{𝔽_2}` circuit compiles wire-for-wire into `AC^0[2]`, contradicting
-  Smolensky's lower bound (`Cslib.Circuits.Boolean.Smolensky.modGate_notMem_AC0Mod`).
-  Downstream results not formalized (depend on refuted Theorem 5.3(1)): None (Theorem 5.3(2)–(3),
-  Corollary 5.4, and Lemmas 5.5–5.6 are independent of Theorem 5.3(1) and are all proved in full).
 
 ## Module Structure
 
@@ -110,18 +97,25 @@ surfaced and were verified in Lean 4:
    for all `i ∈ ℕ` including `i = 0`.
 
 5. **Finite-field `AC^0` simulation in Theorem 5.3(1) and constant-depth unbounded multiplication in Theorem 5.3(2)–(3) (`arxiv_ringcircs.tex:1763–1780`, `arXiv:2302.13764`)**:
-   As recorded in `## Refuted Key Results`, Theorem 5.3(1) (`AC^i_{𝔽_p} =_sim AC^i_{𝔽_q}`) fails at
-   `(p, q, i) = (3, 2, 0)` (`Papers.arxiv_2302_13764.not_ac0_simEq_zmod3_zmod2`,
-   `Papers.arxiv_2302_13764.not_ac0_simSub_zmod3_zmod2`,
-   `Papers.arxiv_2302_13764.sumNeZeroZMod3_mem_ac0`, and standing-hypothesis witness
-   `Papers.arxiv_2302_13764.theorem53_item1_refutation_witness`). For Theorem 5.3(2)–(3), expanding a
-   product of `m` degree-`(k-1)` tuples term-by-term as sketched at `arxiv_ringcircs.tex:1779`
-   would produce `k^m` (exponentially many) terms; our formalization replaces termwise expansion
-   by constant-depth polynomial-size Lagrange interpolation (`Lagrange.ringInterpolate` from
-   `CslibFrontier`) at `m(k - 1) + 1` integer nodes, establishing `AC^i_F =_sim AC^i_{F[j_k]}` for
-   every linearly ordered characteristic-0 field `F` (`ac_simEq_field_negCyclic`, specializing to
-   `ℝ` and `ℚ`) and deducing `AC^i_ℤ =_sim AC^i_{ℤ[j_k]}` via transitivity through `ℚ` and
-   `ℚ[j_k]` (`ac_simEq_int_negCyclic`).
+   Theorem 5.3(1) (`arxiv_ringcircs.tex:1766`, claiming `AC^i_{𝔽_p} =_sim AC^i_{𝔽_q}` for all
+   prime powers `p, q` and all `i ∈ ℕ`) fails at `(p, q, i) = (3, 2, 0)` for every choice of
+   order relations on `𝔽_3 = ZMod 3` and `𝔽_2 = ZMod 2`
+   (`Papers.arxiv_2302_13764.not_ac0_simEq_zmod3_zmod2`,
+   `Papers.arxiv_2302_13764.not_ac0_simSub_zmod3_zmod2`, with standing-hypothesis non-vacuity
+   witness `Papers.arxiv_2302_13764.theorem53_item1_refutation_witness`), proved under standard
+   Lean axioms: over `𝔽_3`, the nonzero-sum language `MOD_3` lies in `AC^0_{𝔽_3}`
+   (`Papers.arxiv_2302_13764.sumNeZeroZMod3_mem_ac0`, computed in depth `2` by `(∑_j x_j)^2`),
+   whereas every `AC^0_{𝔽_2}` circuit compiles wire-for-wire into `AC^0[2]`, contradicting
+   Smolensky's lower bound (`Cslib.Circuits.Boolean.Smolensky.modGate_notMem_AC0Mod`). Theorem
+   5.3(2)–(3), Corollary 5.4, and Lemmas 5.5–5.6 are independent of Theorem 5.3(1) and are all
+   proved in full. For Theorem 5.3(2)–(3), expanding a product of `m` degree-`(k-1)` tuples
+   term-by-term as sketched at `arxiv_ringcircs.tex:1779` would produce `k^m` (exponentially
+   many) terms; our formalization replaces termwise expansion by constant-depth polynomial-size
+   Lagrange interpolation (`Lagrange.ringInterpolate` from `CslibFrontier`) at `m(k - 1) + 1`
+   integer nodes, establishing `AC^i_F =_sim AC^i_{F[j_k]}` for every linearly ordered
+   characteristic-0 field `F` (`ac_simEq_field_negCyclic`, specializing to `ℝ` and `ℚ`) and
+   deducing `AC^i_ℤ =_sim AC^i_{ℤ[j_k]}` via transitivity through `ℚ` and `ℚ[j_k]`
+   (`ac_simEq_int_negCyclic`).
 
 6. **Quotient structure of `R[j_k]` and Lemma 5.5 typography (`arxiv_ringcircs.tex:1726–1727, 1793`, `arXiv:2302.13764`)**:
    The ring `R[j_k] ≅ R[X]/(X^k + 1)` (`NegCyclicRing R k`) is always a commutative ring for

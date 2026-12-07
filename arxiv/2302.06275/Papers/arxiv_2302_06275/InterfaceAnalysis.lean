@@ -30,8 +30,8 @@ Interface analysis for Sections 2–3 of Jaywan Chung, Yong-Jung Kim, and Min-Gi
 *Random walk with heterogeneous sojourn time*
 (`SojournTime_arxiv.tex`), verified under standard Lean axioms:
 
-1. Discrete reduction bridge (`\eqref{RW1}` to `\eqref{RW3}`) and `IsRW1Step` non-vacuity.
-2. Classical `deriv` identities for `interpW`/`interpW2`/`interpW3` and repaired `Lemma \ref{misc}`
+1. Discrete reduction bridge (`(2.3)` to `(2.7)`) and `IsRW1Step` non-vacuity.
+2. Classical `deriv` identities for `interpW`/`interpW2`/`interpW3` and repaired `Lemma 3.2`
    bounds on `(0, ∞) × ℝ`.
 3. Concrete `C_c^∞(ℝ)` probability counterexample `bumpCounterexampleW0` showing `∂_t w^ε` blows
    up in `L^∞((0, ∞) × ℝ)` as `ε → 0⁺` when `w₀'(0) ≠ 0`.
@@ -49,7 +49,7 @@ namespace Papers.arxiv_2302_06275
 
 section DiscreteReductionBridge
 
-/-- Bridges `IsRW1Step` (`\eqref{RW1}`) directly to `markovStep` (`\eqref{RW3}`) on the
+/-- Bridges `IsRW1Step` (`(2.3)`) directly to `markovStep` (`(2.7)`) on the
 even-time invariant subsystem `j ↦ if j < 0 then p (2 * ℓ) (2 * j) else p (2 * ℓ) j`. -/
 theorem tildeP_of_isRW1Step_eq_markovStep {p : ℕ → ℤ → ℝ} (hp : IsRW1Step p)
     {ℓ : ℕ} (hℓ : 2 ≤ ℓ) (j : ℤ) :
@@ -83,18 +83,19 @@ private def rw1Witness : ℕ → ℤ → ℝ
       else if j = 0 then (1 / 2 : ℝ) * (rw1Witness (n + 1) (-1) + rw1Witness n 1)
       else (1 / 2 : ℝ) * (rw1Witness n (j - 1) + rw1Witness n (j + 1))
 
-/-- Non-vacuity witness for `IsRW1Step`: a nontrivial solution of `\eqref{RW1}` with
+/-- Non-vacuity witness for `IsRW1Step`: a nontrivial solution of `(2.3)` with
 `p 2 0 ≠ 0` and asymmetric values `p 2 (-1) ≠ p 2 1`. -/
 theorem exists_nondegenerate_isRW1Step :
     ∃ p : ℕ → ℤ → ℝ, IsRW1Step p ∧ p 2 0 ≠ 0 ∧ p 2 (-1) ≠ p 2 1 := by
   refine ⟨rw1Witness, ?_, by norm_num [rw1Witness], by norm_num [rw1Witness]⟩
+  rw [isRW1Step_def]
   intro n hn j
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   simp only [Nat.add_sub_cancel_right, show m + 2 - 1 = m + 1 by omega]; rfl
 
 end DiscreteReductionBridge
 
-/-! ### Section 2: Classical `deriv` Identities and `Lemma \ref{misc}` Bounds -/
+/-! ### Section 2: Classical `deriv` Identities and `Lemma 3.2` Bounds -/
 
 section ClassicalDerivAndLemmaMisc
 
@@ -274,7 +275,7 @@ theorem ae_abs_deriv_interpW_y_le {w₀ w₀' : ℝ → ℝ} {C₁ : ℝ}
   rw [hder]
   exact abs_interpDerivYW_le hε (abs_diffQuotL_zero_le_of_hasDerivAt hw₀' hC₁ hε) hpm.1.le p.2
 
-/-- Repaired `Lemma \ref{misc}` bound `|∂_t w^ε| ≤ (3 / 2) * C₂` a.e. under `w₀'(0) = 0`. -/
+/-- Repaired `Lemma 3.2` bound `|∂_t w^ε| ≤ (3 / 2) * C₂` a.e. under `w₀'(0) = 0`. -/
 theorem ae_abs_deriv_interpW_t_le_of_deriv_zero {w₀ w₀' : ℝ → ℝ} {C₂ : ℝ}
     (hw₀' : ∀ x, HasDerivAt w₀ (w₀' x) x) (hC₂ : ∀ x y, |w₀' x - w₀' y| ≤ C₂ * |x - y|)
     (h0 : w₀' 0 = 0) {ε : ℝ} (hε : 0 < ε) :
@@ -290,7 +291,7 @@ theorem ae_abs_deriv_interpW_t_le_of_deriv_zero {w₀ w₀' : ℝ → ℝ} {C₂
     linarith [hQ (gridIndexT ε p.1) (gridIndexY ε p.2 + 1),
       hQ (gridIndexT ε p.1) (gridIndexY ε p.2)]
 
-/-- Combined repaired `Lemma \ref{misc}` a.e. and `L^∞` (`eLpNorm ... ⊤`) derivative bounds. -/
+/-- Combined repaired `Lemma 3.2` a.e. and `L^∞` (`eLpNorm ... ⊤`) derivative bounds. -/
 theorem lemma_misc_repaired_deriv_bounds {w₀ w₀' : ℝ → ℝ} {C₁ C₂ : ℝ}
     (hw₀' : ∀ x, HasDerivAt w₀ (w₀' x) x) (hC₁ : ∀ x, |w₀' x| ≤ C₁)
     (hC₂ : ∀ x y, |w₀' x - w₀' y| ≤ C₂ * |x - y|) (h0 : w₀' 0 = 0) {ε : ℝ} (hε : 0 < ε) :
@@ -314,7 +315,7 @@ theorem lemma_misc_repaired_deriv_bounds {w₀ w₀' : ℝ → ℝ} {C₁ C₂ :
 
 end ClassicalDerivAndLemmaMisc
 
-/-! ### Section 3: Standing-Hypothesis `C_c^∞(ℝ)` Counterexample to `Lemma \ref{misc}` -/
+/-! ### Section 3: Standing-Hypothesis `C_c^∞(ℝ)` Counterexample to `Lemma 3.2` -/
 
 section SmoothCounterexample
 
@@ -362,7 +363,7 @@ private lemma integral_tau_mul_rawBump_pos : 0 < ∫ y, tauSojourn y * rawBump y
   rw [setIntegral_univ] at h2; linarith
 
 /-- Smooth compactly supported probability initial datum `w₀ ∈ C_c^∞(ℝ)` with `w₀ ≥ 0`,
-`∫ τ w₀ = 1`, and `w₀'(0) > 0`, refuting the unconditioned `Lemma \ref{misc}` bound. -/
+`∫ τ w₀ = 1`, and `w₀'(0) > 0`, refuting the unconditioned `Lemma 3.2` bound. -/
 def bumpCounterexampleW0 (x : ℝ) : ℝ :=
   (∫ y, tauSojourn y * rawBump y)⁻¹ * rawBump x
 
@@ -485,7 +486,7 @@ private lemma diffQuotQ_bump_zero_one {ε : ℝ} (hε : 0 < ε) (hε3 : ε ≤ 1
             field_simp [hε.ne']; ring,
          by rw [diffQuotQ_def, show (1 : ℤ) - 1 = 0 by norm_num, hL1, hL0, sub_self, zero_div]⟩
 
-/-- Pointwise counterexample to `Lemma \ref{misc}` on the standing `C_c^∞(ℝ)` probability datum
+/-- Pointwise counterexample to `Lemma 3.2` on the standing `C_c^∞(ℝ)` probability datum
 `bumpCounterexampleW0`: `|∂_t w^ε|` blows up on `(0, 2ε²) × (0, ε/2)` as `ε → 0⁺`. -/
 theorem counterexample_lemma_misc_deriv_t_unbounded :
     ∀ M : ℝ, ∀ ε₀ > 0, ∃ ε : ℝ, 0 < ε ∧ ε < ε₀ ∧
@@ -529,7 +530,7 @@ theorem counterexample_lemma_misc_deriv_t_unbounded :
     linarith [le_max_left M 0]
   exact hMB.trans hlow
 
-/-- `L^∞((0, ∞) × ℝ)` counterexample to `Lemma \ref{misc}` on `bumpCounterexampleW0`. -/
+/-- `L^∞((0, ∞) × ℝ)` counterexample to `Lemma 3.2` on `bumpCounterexampleW0`. -/
 theorem counterexample_lemma_misc_eLpNorm_unbounded :
     ∀ M : ℝ, ∀ ε₀ > 0, ∃ ε : ℝ, 0 < ε ∧ ε < ε₀ ∧
       ENNReal.ofReal M <
@@ -774,7 +775,8 @@ theorem abs_shiftedInterpW_le {w₀ w₀' : ℝ → ℝ} {C₀ C₁ : ℝ}
     (hC₀ : ∀ x, |w₀ x| ≤ C₀) (hC₁ : ∀ x, |w₀' x| ≤ C₁)
     {ε : ℝ} (hε : 0 < ε) {t : ℝ} (ht : 0 ≤ t) (y : ℝ) :
     |shiftedInterpW w₀ (w₀' 0) ε t y| ≤ C₀ + (ε / 2) * C₁ := by
-  have hw := abs_interpW_le hε (abs_discreteInitW_le_of_bdd hC₀ hε) ht y
+  have hw := abs_interpW_le hε
+    (fun k ↦ by simpa [discreteW_zero] using abs_discreteInitW_le_of_bdd hC₀ hε k) ht y
   have hdiff := (abs_interpW_sub_shiftedInterpW_le w₀ (w₀' 0) hε ht y).trans
     (mul_le_mul_of_nonneg_left (hC₁ 0) (by positivity))
   have htri := abs_sub_le (shiftedInterpW w₀ (w₀' 0) ε t y) (interpW w₀ ε t y) 0

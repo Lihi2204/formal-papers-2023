@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2307_16224.Defs
 This module formalizes Baer's height sequences, characteristics $\chi_G(a)$, types $\tau_G(a)$,
 type sets $\tau(G)$, type subgroups $G(\tau)$, homogeneity, and idempotent types for torsion-free
 additive commutative groups as used in Sections 1 and 2 of Chekhlov and Danchev
-(`arXiv:2307.16224`).
+(`arXiv:2307.16224v1`).
 
 ## Main declarations
 
@@ -38,19 +38,19 @@ additive commutative groups as used in Sections 1 and 2 of Chekhlov and Danchev
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Section 1 (p. 2): `pHeight`, `CharacteristicSeq`, `characteristicSeq`, `BaerType`, `baerType`,
-    `typeSet`, `typeSubgroup`, `IsHomogeneous`, `isPureSubgroup_typeSubgroup`,
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Section 1 (`main.tex:188`): `pHeight`, `CharacteristicSeq`, `characteristicSeq`, `BaerType`,
+    `baerType`, `typeSet`, `typeSubgroup`, `IsHomogeneous`, `isPureSubgroup_typeSubgroup`,
     `isFullyInvariant_typeSubgroup`
-  - Section 2 (Theorem 2.5 / Proposition 2.21): `IsIdempotentType`
-  - Subsection 2.2 (p. 9): `IsSISimple.isHomogeneous`
+  - Section 2 (Theorem 2.5 / Proposition 2.31): `IsIdempotentType`
+  - Subsection 2.2 (`main.tex:647`): `IsSISimple.isHomogeneous`
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_16224
 
@@ -60,7 +60,7 @@ variable (G : Type*) [AddCommGroup G]
 
 /-- The $p$-height $h_p^G(a) \in \mathbb{N}_\infty$ of $a \in G$, defined as the supremum of all
 $n \in \mathbb{N}_\infty$ such that $a \in p^k G$ for every finite $k \le n$. -/
-noncomputable def pHeight (p : ℕ) (a : G) : ℕ∞ :=
+@[expose] noncomputable def pHeight (p : ℕ) (a : G) : ℕ∞ :=
   sSup {n : ℕ∞ | ∀ k : ℕ, (k : ℕ∞) ≤ n → ∃ g : G, (p ^ k) • g = a}
 
 variable {G}
@@ -224,7 +224,7 @@ abbrev CharacteristicSeq := Nat.Primes → ℕ∞
 
 /-- Baer equivalence of characteristic sequences: $\chi_1 \sim \chi_2$ iff they differ at only
 finitely many primes and are infinite at the exact same primes. -/
-def CharacteristicRel (χ₁ χ₂ : CharacteristicSeq) : Prop :=
+@[expose] def CharacteristicRel (χ₁ χ₂ : CharacteristicSeq) : Prop :=
   {p : Nat.Primes | χ₁ p ≠ χ₂ p}.Finite ∧ ∀ p : Nat.Primes, χ₁ p = ⊤ ↔ χ₂ p = ⊤
 
 /-- Baer equivalence of characteristics is an equivalence relation. -/
@@ -242,7 +242,7 @@ theorem equivalence_characteristicRel : Equivalence CharacteristicRel where
     exact hp (hno.1.trans hno.2)
 
 /-- Setoid of characteristic sequences modulo Baer equivalence. -/
-def characteristicSetoid : Setoid CharacteristicSeq where
+@[expose] def characteristicSetoid : Setoid CharacteristicSeq where
   r := CharacteristicRel
   iseqv := equivalence_characteristicRel
 
@@ -252,7 +252,7 @@ abbrev BaerType := Quotient characteristicSetoid
 /-- Representative-level preorder on characteristic sequences: $\chi_1 \preceq \chi_2$ iff
 $\chi_1(p) \le \chi_2(p)$ for all but finitely many primes and $\chi_1(p) = \infty \implies
 \chi_2(p) = \infty$ for all primes. -/
-def CharacteristicLe (χ₁ χ₂ : CharacteristicSeq) : Prop :=
+@[expose] def CharacteristicLe (χ₁ χ₂ : CharacteristicSeq) : Prop :=
   {p : Nat.Primes | ¬ (χ₁ p ≤ χ₂ p)}.Finite ∧ ∀ p : Nat.Primes, χ₁ p = ⊤ → χ₂ p = ⊤
 
 /-- Compatibility of `CharacteristicLe` with `CharacteristicRel`. -/
@@ -292,7 +292,7 @@ instance : PartialOrder BaerType where
     exact hp (le_antisymm hno.1 hno.2)
 
 /-- The maximal Baer type $\tau_{\max} = [(\infty, \infty, \dots)]$. -/
-def maxBaerType : BaerType :=
+@[expose] def maxBaerType : BaerType :=
   Quotient.mk characteristicSetoid (fun _ ↦ ⊤)
 
 /-- Every Baer type is bounded above by `maxBaerType`. -/
@@ -300,11 +300,12 @@ theorem le_maxBaerType (τ : BaerType) : τ ≤ maxBaerType :=
   Quotient.inductionOn τ fun _ ↦ ⟨by simp, fun _ _ ↦ rfl⟩
 
 /-- The characteristic sequence $\chi_G(a)$ of an element $a \in G$. -/
+@[expose]
 noncomputable def characteristicSeq (G : Type*) [AddCommGroup G] (a : G) : CharacteristicSeq :=
   fun p ↦ pHeight G p.1 a
 
 /-- The Baer type $\tau_G(a) = [\chi_G(a)]$ of an element $a \in G$. -/
-noncomputable def baerType (G : Type*) [AddCommGroup G] (a : G) : BaerType :=
+@[expose] noncomputable def baerType (G : Type*) [AddCommGroup G] (a : G) : BaerType :=
   Quotient.mk characteristicSetoid (characteristicSeq G a)
 
 /-- The zero element has maximal type `maxBaerType`. -/
@@ -375,11 +376,12 @@ theorem baerType_nsmul {G : Type*} [AddCommGroup G] [IsAddTorsionFree G]
   exact (m.divisors.finite_toSet.preimage fun p _ q _ hpq ↦ Subtype.ext hpq).subset hsub
 
 /-- The type set $\tau(G) = \{\tau_G(a) \mid 0 \ne a \in G\}$ of a group $G$. -/
-def typeSet (G : Type*) [AddCommGroup G] : Set BaerType :=
+@[expose] def typeSet (G : Type*) [AddCommGroup G] : Set BaerType :=
   {τ : BaerType | ∃ a : G, a ≠ 0 ∧ baerType G a = τ}
 
 /-- The type subgroup $G(\tau) = \{g \in G \mid \tau \le \tau_G(g)\}$ associated to a Baer type
 $\tau$. -/
+@[expose]
 noncomputable def typeSubgroup (G : Type*) [AddCommGroup G] (τ : BaerType) : AddSubgroup G where
   carrier := {g : G | τ ≤ baerType G g}
   zero_mem' := by
@@ -450,7 +452,7 @@ theorem isStronglyInvariant_typeSubgroup (G : Type*) [AddCommGroup G] [IsAddTors
 
 /-- A non-zero torsion-free group $G$ is *homogeneous* if all its non-zero elements have the
 same Baer type. -/
-def IsHomogeneous (G : Type*) [AddCommGroup G] : Prop :=
+@[expose] def IsHomogeneous (G : Type*) [AddCommGroup G] : Prop :=
   Nontrivial G ∧ IsAddTorsionFree G ∧ ∀ a b : G, a ≠ 0 → b ≠ 0 → baerType G a = baerType G b
 
 /-- Every si-simple torsion-free group is homogeneous (Subsection 2.2, p. 9). -/
@@ -483,7 +485,7 @@ theorem IsSISimple.isHomogeneous {G : Type*} [AddCommGroup G] [IsAddTorsionFree 
 
 /-- A Baer type $\tau$ is *idempotent* if it is represented by a characteristic sequence taking
 values solely in $\{0, \infty\}$. -/
-def IsIdempotentType (τ : BaerType) : Prop :=
+@[expose] def IsIdempotentType (τ : BaerType) : Prop :=
   ∃ χ : CharacteristicSeq, Quotient.mk characteristicSetoid χ = τ ∧
     ∀ p : Nat.Primes, χ p = 0 ∨ χ p = ⊤
 

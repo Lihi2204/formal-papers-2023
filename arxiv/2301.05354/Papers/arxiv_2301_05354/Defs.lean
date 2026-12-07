@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinpeng Li, Yue Liu, Jiaquan Lu, "Maximum
    Likelihood Estimation for Maximal Distribution under Sublinear Expectation",
-   arXiv:2301.05354, https://arxiv.org/abs/2301.05354. Original paper copyright (c) 2023 the
+   arXiv:2301.05354v1, https://arxiv.org/abs/2301.05354. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Topology.MetricSpace.Lipschitz
 
 This module defines the core mathematical objects of Xinpeng Li, Yue Liu, and Jiaquan Lu,
 *Maximum Likelihood Estimation for Maximal Distribution under Sublinear Expectation*
-(`arXiv:2301.05354`, Section 2 and Section 3), built directly on the canonical carriers
+(`arXiv:2301.05354v1`, Section 2 and Section 3), built directly on the canonical carriers
 `ProbabilityTheory.IsSublinearExpectation`, `ProbabilityTheory.lowerExpectation`,
 `ProbabilityTheory.dominatingExpectations`, `ProbabilityTheory.upperExpectation`,
 `ProbabilityTheory.upperProb`, and Mathlib's `MeasureTheory.ProbabilityMeasure`.
@@ -75,7 +75,7 @@ theorem isLipFun_def {E : Type*} [PseudoMetricSpace E] (φ : E → ℝ) :
     IsLipFun φ = (∃ K : ℝ≥0, LipschitzWith K φ) := by rfl
 
 /-- Characterization of `IsLipFun`. -/
-@[simp] theorem isLipFun_iff {E : Type*} [PseudoMetricSpace E] {φ : E → ℝ} :
+theorem isLipFun_iff {E : Type*} [PseudoMetricSpace E] {φ : E → ℝ} :
     IsLipFun φ ↔ ∃ K : ℝ≥0, LipschitzWith K φ := by rfl
 
 /-- A bounded globally Lipschitz function `φ : E → ℝ`. -/
@@ -87,7 +87,7 @@ theorem isBoundedLipFun_def {E : Type*} [PseudoMetricSpace E] (φ : E → ℝ) :
     IsBoundedLipFun φ = (IsLipFun φ ∧ ∃ M : ℝ, ∀ x : E, |φ x| ≤ M) := by rfl
 
 /-- Characterization of `IsBoundedLipFun`. -/
-@[simp] theorem isBoundedLipFun_iff {E : Type*} [PseudoMetricSpace E] {φ : E → ℝ} :
+theorem isBoundedLipFun_iff {E : Type*} [PseudoMetricSpace E] {φ : E → ℝ} :
     IsBoundedLipFun φ ↔ IsLipFun φ ∧ ∃ M : ℝ, ∀ x : E, |φ x| ≤ M := by rfl
 
 /-- Every bounded Lipschitz function is globally Lipschitz. -/
@@ -333,7 +333,7 @@ theorem isLipClosed_def {Ω : Type*} (𝓗 : Submodule ℝ (Ω → ℝ)) :
         (∀ i, X i ∈ 𝓗) → IsLipFun φ → (fun ω ↦ φ (fun i ↦ X i ω)) ∈ 𝓗) := by rfl
 
 /-- Characterization of `IsLipClosed`. -/
-@[simp] theorem isLipClosed_iff {Ω : Type*} {𝓗 : Submodule ℝ (Ω → ℝ)} :
+theorem isLipClosed_iff {Ω : Type*} {𝓗 : Submodule ℝ (Ω → ℝ)} :
     IsLipClosed 𝓗 ↔
       ∀ (n : ℕ) (X : Fin n → Ω → ℝ) (φ : (Fin n → ℝ) → ℝ),
         (∀ i, X i ∈ 𝓗) → IsLipFun φ → (fun ω ↦ φ (fun i ↦ X i ω)) ∈ 𝓗 := by rfl
@@ -665,7 +665,7 @@ theorem identicallyDistributedVec_def {Ω₁ Ω₂ : Type*} {n : ℕ}
       (∀ φ : (Fin n → ℝ) → ℝ, IsLipFun φ → sublinearDist E₁ X φ = sublinearDist E₂ Y φ) := by rfl
 
 /-- Characterization of `IdenticallyDistributedVec`. -/
-@[simp] theorem identicallyDistributedVec_iff {Ω₁ Ω₂ : Type*} {n : ℕ}
+theorem identicallyDistributedVec_iff {Ω₁ Ω₂ : Type*} {n : ℕ}
     {E₁ : (Ω₁ → ℝ) → ℝ} {X : Fin n → Ω₁ → ℝ}
     {E₂ : (Ω₂ → ℝ) → ℝ} {Y : Fin n → Ω₂ → ℝ} :
     IdenticallyDistributedVec E₁ X E₂ Y ↔
@@ -683,7 +683,7 @@ theorem identicallyDistributed_def {Ω₁ Ω₂ : Type*} (E₁ : (Ω₁ → ℝ)
       (∀ φ : ℝ → ℝ, IsLipFun φ → E₁ (fun ω ↦ φ (X ω)) = E₂ (fun ω ↦ φ (Y ω))) := by rfl
 
 /-- Characterization of `IdenticallyDistributed`. -/
-@[simp] theorem identicallyDistributed_iff {Ω₁ Ω₂ : Type*} {E₁ : (Ω₁ → ℝ) → ℝ} {X : Ω₁ → ℝ}
+theorem identicallyDistributed_iff {Ω₁ Ω₂ : Type*} {E₁ : (Ω₁ → ℝ) → ℝ} {X : Ω₁ → ℝ}
     {E₂ : (Ω₂ → ℝ) → ℝ} {Y : Ω₂ → ℝ} :
     IdenticallyDistributed E₁ X E₂ Y ↔
       ∀ φ : ℝ → ℝ, IsLipFun φ → E₁ (fun ω ↦ φ (X ω)) = E₂ (fun ω ↦ φ (Y ω)) := by rfl
@@ -731,7 +731,7 @@ theorem isIndependentVec_def {Ω : Type*} {m n : ℕ} (E : (Ω → ℝ) → ℝ)
           E (fun ω ↦ E (fun ω' ↦ φ (fun i ↦ X i ω, fun j ↦ Y j ω')))) := by rfl
 
 /-- Characterization of `IsIndependentVec`. -/
-@[simp] theorem isIndependentVec_iff {Ω : Type*} {m n : ℕ} {E : (Ω → ℝ) → ℝ}
+theorem isIndependentVec_iff {Ω : Type*} {m n : ℕ} {E : (Ω → ℝ) → ℝ}
     {X : Fin m → Ω → ℝ} {Y : Fin n → Ω → ℝ} :
     IsIndependentVec E X Y ↔
       ∀ φ : (Fin m → ℝ) × (Fin n → ℝ) → ℝ, IsLipFun φ →
@@ -750,7 +750,7 @@ theorem isIndependent1D_def {Ω : Type*} (E : (Ω → ℝ) → ℝ) (X Y : Ω �
         E (fun ω ↦ φ (X ω, Y ω)) = E (fun ω ↦ E (fun ω' ↦ φ (X ω, Y ω')))) := by rfl
 
 /-- Characterization of `IsIndependent1D`. -/
-@[simp] theorem isIndependent1D_iff {Ω : Type*} {E : (Ω → ℝ) → ℝ} {X Y : Ω → ℝ} :
+theorem isIndependent1D_iff {Ω : Type*} {E : (Ω → ℝ) → ℝ} {X Y : Ω → ℝ} :
     IsIndependent1D E X Y ↔
       ∀ φ : ℝ × ℝ → ℝ, IsLipFun φ →
         E (fun ω ↦ φ (X ω, Y ω)) = E (fun ω ↦ E (fun ω' ↦ φ (X ω, Y ω'))) := by rfl
@@ -791,7 +791,7 @@ theorem isIndependentFinSeq_def {Ω : Type*} {n : ℕ} (E : (Ω → ℝ) → ℝ
           (fun _ : Fin 1 ↦ X ⟨k, hk⟩)) := by rfl
 
 /-- Characterization of `IsIndependentFinSeq`. -/
-@[simp] theorem isIndependentFinSeq_iff {Ω : Type*} {n : ℕ} {E : (Ω → ℝ) → ℝ}
+theorem isIndependentFinSeq_iff {Ω : Type*} {n : ℕ} {E : (Ω → ℝ) → ℝ}
     {X : Fin n → Ω → ℝ} :
     IsIndependentFinSeq E X ↔
       ∀ (k : ℕ) (hk : k < n), 1 ≤ k →
@@ -810,7 +810,7 @@ theorem isIndependentSeq_def {Ω : Type*} (E : (Ω → ℝ) → ℝ) (X : ℕ �
         IsIndependentVec E (fun i : Fin k ↦ X i.1) (fun _ : Fin 1 ↦ X k)) := by rfl
 
 /-- Characterization of `IsIndependentSeq`. -/
-@[simp] theorem isIndependentSeq_iff {Ω : Type*} {E : (Ω → ℝ) → ℝ} {X : ℕ → Ω → ℝ} :
+theorem isIndependentSeq_iff {Ω : Type*} {E : (Ω → ℝ) → ℝ} {X : ℕ → Ω → ℝ} :
     IsIndependentSeq E X ↔
       ∀ k : ℕ, 1 ≤ k →
         IsIndependentVec E (fun i : Fin k ↦ X i.1) (fun _ : Fin 1 ↦ X k) := by rfl
@@ -830,7 +830,7 @@ theorem isIIDSeq_def {Ω : Type*} (E : (Ω → ℝ) → ℝ) (X : ℕ → Ω →
       (IsIndependentSeq E X ∧ ∀ i : ℕ, IdenticallyDistributed E (X i) E (X 0)) := by rfl
 
 /-- Characterization of `IsIIDSeq`. -/
-@[simp] theorem isIIDSeq_iff {Ω : Type*} {E : (Ω → ℝ) → ℝ} {X : ℕ → Ω → ℝ} :
+theorem isIIDSeq_iff {Ω : Type*} {E : (Ω → ℝ) → ℝ} {X : ℕ → Ω → ℝ} :
     IsIIDSeq E X ↔
       IsIndependentSeq E X ∧ ∀ i : ℕ, IdenticallyDistributed E (X i) E (X 0) := by rfl
 
@@ -844,7 +844,7 @@ theorem isIIDFinSeq_def {Ω : Type*} {n : ℕ} (E : (Ω → ℝ) → ℝ) (X : F
       (IsIndependentFinSeq E X ∧ ∀ i j : Fin n, IdenticallyDistributed E (X i) E (X j)) := by rfl
 
 /-- Characterization of `IsIIDFinSeq`. -/
-@[simp] theorem isIIDFinSeq_iff {Ω : Type*} {n : ℕ} {E : (Ω → ℝ) → ℝ} {X : Fin n → Ω → ℝ} :
+theorem isIIDFinSeq_iff {Ω : Type*} {n : ℕ} {E : (Ω → ℝ) → ℝ} {X : Fin n → Ω → ℝ} :
     IsIIDFinSeq E X ↔
       IsIndependentFinSeq E X ∧ ∀ i j : Fin n, IdenticallyDistributed E (X i) E (X j) := by rfl
 
@@ -931,7 +931,7 @@ theorem isMaximal1D_def {Ω : Type*} (E : (Ω → ℝ) → ℝ) (μ_lo μ_hi : �
         E (fun ω ↦ φ (X ω)) = sSup (φ '' Set.Icc μ_lo μ_hi)) := by rfl
 
 /-- Characterization of `IsMaximal1D`. -/
-@[simp] theorem isMaximal1D_iff {Ω : Type*} {E : (Ω → ℝ) → ℝ} {μ_lo μ_hi : ℝ} {X : Ω → ℝ} :
+theorem isMaximal1D_iff {Ω : Type*} {E : (Ω → ℝ) → ℝ} {μ_lo μ_hi : ℝ} {X : Ω → ℝ} :
     IsMaximal1D E μ_lo μ_hi X ↔
       μ_lo ≤ μ_hi ∧ ∀ φ : ℝ → ℝ, IsLipFun φ →
         E (fun ω ↦ φ (X ω)) = sSup (φ '' Set.Icc μ_lo μ_hi) := by rfl
@@ -1096,7 +1096,7 @@ theorem isMinimaxMLE_def (V : ℝ → ℝ → ℝ) (μ_lo_hat μ_hi_hat : ℝ) :
           μ_hi_hat - μ_lo_hat ≤ μ_hi - μ_lo)) := by rfl
 
 /-- Characterization of `IsMinimaxMLE`. -/
-@[simp] theorem isMinimaxMLE_iff {V : ℝ → ℝ → ℝ} {μ_lo_hat μ_hi_hat : ℝ} :
+theorem isMinimaxMLE_iff {V : ℝ → ℝ → ℝ} {μ_lo_hat μ_hi_hat : ℝ} :
     IsMinimaxMLE V μ_lo_hat μ_hi_hat ↔
       μ_lo_hat ≤ μ_hi_hat ∧
         (∀ μ_lo μ_hi, μ_lo ≤ μ_hi → V μ_lo μ_hi ≤ V μ_lo_hat μ_hi_hat) ∧

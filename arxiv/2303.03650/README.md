@@ -1,5 +1,7 @@
 # Systematic Approaches to Generate Reversiblizations of Markov Chains (`arXiv:2303.03650v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael C. H. Choi and Geoffrey Wolfer, *Systematic Approaches to Generate
 Reversiblizations of Markov Chains* (`arXiv:2303.03650v4`), inside
 `namespace Papers.arxiv_2303_03650`.
@@ -24,9 +26,9 @@ standard Lean axioms.
     (lines 453–495);
   - Section 3.3, Definition 3.1 (lines 919–923), Definition 3.2 (lines 924–928), Theorem 3.4
     (lines 932–944), and Theorem 3.5 (lines 958–970);
-  - Section 3.4, Theorem 3.6 (Rényi divergence projections and inequalities, lines 985–1061);
+  - Section 3.4, Theorem 3.6 (Rényi divergence projections and inequalities, lines 983–1061);
   - Section 3.7, Theorems 3.9–3.10 (existence, uniqueness, and explicit formulas for projection
-    centroids, lines 1345–1416).
+    centroids, lines 1295–1416).
 - **Note**: Equation `(2.1)` defines $D_f(M \Vert L)$ for arbitrary $M, L \in \mathcal{L}$
   using the convention $0 \cdot f(a / 0) = 0$ for $a \ge 0$ (line 215), and equation `(2.3)`
   defines $M^f(L, \pi)$ and $M^{f^*}(L, \pi)$ by minimizing over all $M \in \mathcal{L}(\pi)$.
@@ -49,11 +51,11 @@ standard Lean axioms.
      D_{\mathrm{KL}}(M \Vert L))$, and $\Delta(L \Vert M) > D_{\chi^2}(L \Vert M)$.
 - **Compiling Lean counterexamples**:
   - `Papers.arxiv_2303_03650.posAsymGeneratorFinThree_chiSq_zero_counterexample`
-    (`Papers/arxiv-2303.03650/AlphaAndRenyiProjections.lean`);
+    (`Papers/arxiv_2303_03650/AlphaAndRenyiProjections.lean`);
   - `Papers.arxiv_2303_03650.pureCyclicGeneratorFinThree_hellinger_boundary_counterexample`
-    (`Papers/arxiv-2303.03650/AlphaAndRenyiProjections.lean`);
+    (`Papers/arxiv_2303_03650/AlphaAndRenyiProjections.lean`);
   - `Papers.arxiv_2303_03650.starReversibleFinThree_boundary_counterexample`
-    (`Papers/arxiv-2303.03650/SymmetricDivergences.lean`).
+    (`Papers/arxiv_2303_03650/SymmetricDivergences.lean`).
 - **Resolution**: Matching the interior parameterization $a = \pi(x) M(x, y) \in (0, \infty)$ used
   in Section 3.7.1 (lines 1371–1395), `IsGenFProj`, `IsUniqueGenFProj`, `IsGenFStarProj`,
   `IsUniqueGenFStarProj`, `IsGenFProjCentroid`, and `IsGenFStarProjCentroid` quantify over positive
@@ -63,8 +65,8 @@ standard Lean axioms.
   and inequalities of Theorem 3.6 are proved under `HasPosOffDiag L` (as well as under matching
   off-diagonal zero sets where applicable, e.g. `genFDiv_eq_starConjugate_of_support_eq`).
   Similarly, the centroid existence, uniqueness, and closed-form theorems in Theorems 3.9–3.10
-  assume `HasPosOffDiag (L i)` for the input generators (or edge coverage `∃ i, 0 < L i x y ∨
-  0 < L i y x` in `exists_isUniqueGenFProjCentroid_of_pos_edge`).
+  assume `0 < n`, `∀ x, 0 < π x`, and `HasPosOffDiag (L i)` for the input generators (or edge
+  coverage `∃ i, 0 < L i x y ∨ 0 < L i y x` in `exists_isUniqueGenFProjCentroid_of_pos_edge`).
 
 ---
 
@@ -79,9 +81,9 @@ standard Lean axioms.
 - **Compiling Lean verification**:
   - `Papers.arxiv_2303_03650.alphaDivGen_two_of_pos` and
     `Papers.arxiv_2303_03650.genChiSqDiv_eq_two_mul_genAlphaDiv_two`
-    (`Papers/arxiv-2303.03650/AlphaAndRenyiProjections.lean`), together with the concrete
+    (`Papers/arxiv_2303_03650/AlphaAndRenyiProjections.lean`), together with the concrete
     separation `Papers.arxiv_2303_03650.alphaDivGen_two_ne_chiSqDivGen`
-    (`Papers/arxiv-2303.03650/ProjectionCentroids.lean`).
+    (`Papers/arxiv_2303_03650/ProjectionCentroids.lean`).
 - **Resolution**: `chiSqDivGen` is defined as $(t - 1)^2$ (matching Section 3.3 Definition 3.2,
   Section 3.6 Theorem 3.8, and Section 3.7 Theorem 3.10(2)), related to `alphaDivGen 2` by the
   exact identity $D_{\chi^2}(M \Vert L) = 2\,D_2(M \Vert L)$. Since positive scalar multiplication
@@ -106,14 +108,19 @@ standard Lean axioms.
   when $L$ is an irreducible $\pi$-stationary non-reversible generator.
 - **Compiling Lean counterexample**:
   - `Papers.arxiv_2303_03650.unidirCyclicGeneratorFinThree_powerMeanRev_nonpos_counterexample`
-    (`Papers/arxiv-2303.03650/PeskunComparisons.lean`).
+    (`Papers/arxiv_2303_03650/PeskunComparisons.lean`).
 - **Resolution**: Equivalence with $\pi$-reversibility is proved unconditionally for all
   $L \in \mathcal{L}$ whenever $0 < q$ (`forall_l2Inner_neg_powerMeanRev_eq_iff_of_zero_lt_right`),
   for the joint chain $P_1 = P_{1/3} = C_{1, \ln} = P_0$
   (`am_lorentz_log_gm_eq_iff_isReversibleGenerator`), and for $P_{1/3} = C_{1, \ln}$, and is proved
   for every $p < q$ in $[-\infty, +\infty]$ as well as $C_{1, \ln} = P_0$ under `HasPosOffDiag L`
   (`forall_l2Inner_neg_powerMeanRev_eq_iff_of_posOffDiag`,
-  `logMeanRev_one_eq_powerMeanRev_zero_iff_of_posOffDiag`).
+  `logMeanRev_one_eq_powerMeanRev_zero_iff_of_posOffDiag`). In addition, `ENNReal`-valued
+  average hitting times and relaxation times (`ctmcAvgHittingTime_*`,
+  `genRelaxationTimeENNReal_*`) are proved unconditionally for all Markov generators, while
+  real-valued relaxation times (`genRelaxationTime_*`), real `.toReal` average hitting times, and
+  asymptotic variances (`genAsympVar_*`) require `0 < genSpectralGap` (which is derived
+  automatically under `HasPosOffDiag L`).
 
 ---
 
@@ -140,10 +147,10 @@ standard Lean axioms.
      exceed $1$ for continuous-time generators even when $1 \in [\underline{m}, \overline{m}]$.
 - **Compiling Lean counterexamples**:
   - `Papers.arxiv_2303_03650.unanchored_chiSq_approx_counterexample_finTwo`
-    (`Papers/arxiv-2303.03650/TaylorApproximation.lean`, unit jump flux on `Fin 2` with $L = 2 M$
+    (`Papers/arxiv_2303_03650/TaylorApproximation.lean`, unit jump flux on `Fin 2` with $L = 2 M$
     and $f(t) = (t - 1)^2 + (t - 1)^4$: unanchored RHS $= 0 < 1 =$ LHS);
   - `Papers.arxiv_2303_03650.unscaled_chiSq_approx_counterexample_finThree`
-    (`Papers/arxiv-2303.03650/TaylorApproximation.lean`, $\pi$-stationary generators on `Fin 3`
+    (`Papers/arxiv_2303_03650/TaylorApproximation.lean`, $\pi$-stationary generators on `Fin 3`
     with $[\underline{m}, \overline{m}] = [1, 2]$ and $f(t) = (t - 1)^2 + (t - 1)^4$: unscaled
     RHS $= 4 < 5 =$ LHS).
 - **Resolution**: `genFDiv_sub_chiSqDiv_le` and the two approximate triangle inequalities
@@ -215,15 +222,14 @@ approximation are documented with compiling finite-state counterexamples in
 
 | Module | Source Sections | Key Contents |
 |:--- |:--- |:--- |
-| `Papers/arxiv-2303.03650.lean` | All | Umbrella re-exporting the 11 paper modules |
-| `Papers/arxiv-2303.03650/BinaryMeans.lean` | §§2, 3.5, 4.1–4.2 | Extended power means `binPowerMean`, quasi-arithmetic, Cauchy/Lagrange, Stolarsky, logarithmic, dual, and balanced means |
-| `Papers/arxiv-2303.03650/GeneratorDivergence.lean` | §§2, 3.1, 3.7 | `starConjugate`, `IsReversibleGenerator`, `piDual`, `genFDiv`, `genFDivBar`, projections, Theorems 3.1–3.2 bisection laws |
-| `Papers/arxiv-2303.03650/ContinuousTimeProcess.lean` | §3.5 | Uniformized CTMC law `ctmcLaw`, path `ctmcPath`, first hitting time `ctmcHittingTime`, Laplace & expected hitting times |
-| `Papers/arxiv-2303.03650/DirichletPeskunTheory.lean` | §§3.5, 4.3 | `PeskunDominates`, Dirichlet form, hitting-time variational principle, `genSpectralGap`, `genRelaxationTime`, eigentime identity |
-| `Papers/arxiv-2303.03650/AsymptoticVariance.lean` | §3.5 | `genAsympVar`, Poisson/Dirichlet variational principle, Leisen–Mira Peskun monotonicity, CTMC ergodic variance limit |
-| `Papers/arxiv-2303.03650/ReversiblizationFamilies.lean` | §§2, 4.1–4.3 | `powerMeanRev`, `quasiArithRev`, `balancingRev`, `cauchyMeanRev`, `logMeanRev`, `dualMeanRev`, `zeroDiagBalancingRev`, `tvRev` |
-| `Papers/arxiv-2303.03650/AlphaAndRenyiProjections.lean` | §§3.2, 3.4 | `genAlphaDiv`, `genChiSqDiv`, `genHellingerSq`, `genRenyiDiv`, Theorem 3.3, Corollaries 3.1–3.2, Theorem 3.6 (Rényi), counterexamples |
-| `Papers/arxiv-2303.03650/SymmetricDivergences.lean` | §3.3 | `genKLDiv`, `genJensenShannonDiv`, `genVinczeLeCamDiv`, Definitions 3.1–3.2, Theorems 3.4–3.5, support counterexamples |
-| `Papers/arxiv-2303.03650/PeskunComparisons.lean` | §§3.5, 4.1–4.3 | Theorem 3.7, Corollary 3.3, Theorem 4.3, dual & TV spectral-gap bounds, nonpositive-order counterexample |
-| `Papers/arxiv-2303.03650/TaylorApproximation.lean` | §3.6 | Theorem 3.8 Taylor $\chi^2$ approximation, approximate triangle inequalities around $P_2$ and $P_{-1}$, `Fin 2`/`Fin 3` counterexamples |
-| `Papers/arxiv-2303.03650/ProjectionCentroids.lean` | §§3.5, 3.7 | $\ell^2$-regularized projections, Figure 1 $2n$-polygon symmetry, Theorems 3.9–3.10 centroids ($\alpha$, $\chi^2$, Hellinger, KL) |
+| `Papers/arxiv_2303_03650/BinaryMeans.lean` | §§2, 3.5, 4.1–4.2 | Extended power means `binPowerMean`, quasi-arithmetic, Cauchy/Lagrange, Stolarsky, logarithmic, dual, and balanced means |
+| `Papers/arxiv_2303_03650/GeneratorDivergence.lean` | §§2, 3.1, 3.7 | `starConjugate`, `IsReversibleGenerator`, `piDual`, `genFDiv`, `genFDivBar`, projections, Theorems 3.1–3.2 bisection laws |
+| `Papers/arxiv_2303_03650/ContinuousTimeProcess.lean` | §3.5 | Uniformized CTMC law `ctmcLaw`, path `ctmcPath`, first hitting time `ctmcHittingTime`, Laplace & expected hitting times |
+| `Papers/arxiv_2303_03650/DirichletPeskunTheory.lean` | §§3.5, 4.3 | `PeskunDominates`, Dirichlet form, hitting-time variational principle, `genSpectralGap`, `genRelaxationTime`, eigentime identity |
+| `Papers/arxiv_2303_03650/AsymptoticVariance.lean` | §3.5 | `genAsympVar`, Poisson/Dirichlet variational principle, Leisen–Mira Peskun monotonicity, CTMC ergodic variance limit |
+| `Papers/arxiv_2303_03650/ReversiblizationFamilies.lean` | §§2, 4.1–4.3 | `powerMeanRev`, `quasiArithRev`, `balancingRev`, `cauchyMeanRev`, `logMeanRev`, `dualMeanRev`, `zeroDiagBalancingRev`, `tvRev` |
+| `Papers/arxiv_2303_03650/AlphaAndRenyiProjections.lean` | §§3.2, 3.4 | `genAlphaDiv`, `genChiSqDiv`, `genHellingerSq`, `genRenyiDiv`, Theorem 3.3, Corollaries 3.1–3.2, Theorem 3.6 (Rényi), counterexamples |
+| `Papers/arxiv_2303_03650/SymmetricDivergences.lean` | §3.3 | `genKLDiv`, `genJensenShannonDiv`, `genVinczeLeCamDiv`, Definitions 3.1–3.2, Theorems 3.4–3.5, support counterexamples |
+| `Papers/arxiv_2303_03650/PeskunComparisons.lean` | §§3.5, 4.1–4.3 | Theorem 3.7, Corollary 3.3, Theorem 4.3, dual & TV spectral-gap bounds, nonpositive-order counterexample |
+| `Papers/arxiv_2303_03650/TaylorApproximation.lean` | §3.6 | Theorem 3.8 Taylor $\chi^2$ approximation, approximate triangle inequalities around $P_2$ and $P_{-1}$, `Fin 2`/`Fin 3` counterexamples |
+| `Papers/arxiv_2303_03650/ProjectionCentroids.lean` | §§3.5, 3.7 | $\ell^2$-regularized projections, Figure 1 $2n$-polygon symmetry, Theorems 3.9–3.10 centroids ($\alpha$, $\chi^2$, Hellinger, KL) |

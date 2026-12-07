@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaosong Liu, "Fisher zeros and critical
-   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414,
+   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414v2,
    https://arxiv.org/abs/2312.05414. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,7 +26,7 @@ import Mathlib.NumberTheory.ZetaValues
 # Section 5 (Part I): Domains, Square Root, Discriminant, and Harmonic Estimates
 
 Formalization of the first half of Section 5 of Shaosong Liu, *Fisher Zeros and its Critical
-Behavior for the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v1`), under standard Lean
+Behavior for the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v2`), under standard Lean
 axioms.
 
 We define the renormalization rational map $f(x) = (x^2 - x + 4)/(x + 3)$, the right half-planes
@@ -34,7 +34,7 @@ $\mathbb{H}_0 = \{\Re(x) > 10\}$ and $\mathbb{H}^+ = \{\Re(x) > 0\}$, and the br
 segment $[-15, 1]$; establish the principal square root on `Complex.slitPlane` (Lemma 5.2) and
 bounds on the discriminant $\mathfrak{a}(x) = 1 - 64/(x + 7)^2$ (Lemma 5.3);
 and prove the five harmonic series inequalities used in the asymptotic analysis of the inverse
-branch $h$ (Lemma 5.4, equations (5.4)–(5.8)).
+branch $h$ (Lemma 5.4, equations (5.3)–(5.7)).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ branch $h$ (Lemma 5.4, equations (5.4)–(5.8)).
 - `Papers.arxiv_2312_05414.norm_sum_inv_sub_log_lt`, `Papers.arxiv_2312_05414.norm_sum_inv_lt`,
   `Papers.arxiv_2312_05414.sum_inv_cube_lt`, `Papers.arxiv_2312_05414.sum_inv_sq_lt`,
   `Papers.arxiv_2312_05414.sum_log_div_sq_lt`: the five harmonic series estimates (Lemma 5.4,
-  equations (5.4)–(5.8)).
+  equations (5.3)–(5.7)).
 
 ## Source correspondence
 
@@ -58,11 +58,11 @@ branch $h$ (Lemma 5.4, equations (5.4)–(5.8)).
 - Lemma 5.3: `quadDiscrA`, `quadDiscrA_mem_slitPlane`,
   `quadDiscrA_re_pos`, `norm_quadDiscrA_gt`, `re_principalSqrt_quadDiscrA_gt`,
   `norm_principalSqrt_quadDiscrA_gt`.
-- Lemma 5.4 (eqs. (5.4)–(5.8)): `norm_sum_inv_sub_log_lt`,
+- Lemma 5.4 (eqs. (5.3)–(5.7)): `norm_sum_inv_sub_log_lt`,
   `norm_sum_inv_lt`, `sum_inv_cube_lt`, `sum_inv_sq_lt`, `sum_log_div_sq_lt`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_05414
 
@@ -71,7 +71,7 @@ open Complex Filter Topology Set
 /-! ### Domains and the Renormalization Rational Map -/
 
 /-- The renormalization rational map $f(x) = \frac{x^2 - x + 4}{x + 3}$. -/
-noncomputable def ratF (x : ℂ) : ℂ := (x ^ 2 - x + 4) / (x + 3)
+@[expose] noncomputable def ratF (x : ℂ) : ℂ := (x ^ 2 - x + 4) / (x + 3)
 
 theorem ratF_def (x : ℂ) : ratF x = (x ^ 2 - x + 4) / (x + 3) := rfl
 
@@ -79,7 +79,7 @@ theorem ratF_def (x : ℂ) : ratF x = (x ^ 2 - x + 4) / (x + 3) := rfl
 theorem ratF_apply (x : ℂ) : ratF x = (x ^ 2 - x + 4) / (x + 3) := rfl
 
 /-- The invariant right half-plane $\mathbb{H}_0 = \{x \in \mathbb{C} \mid \Re(x) > 10\}$. -/
-def rightHalfPlaneTen : Set ℂ := {x : ℂ | 10 < x.re}
+@[expose] def rightHalfPlaneTen : Set ℂ := {x : ℂ | 10 < x.re}
 
 theorem rightHalfPlaneTen_def : rightHalfPlaneTen = {x : ℂ | 10 < x.re} := rfl
 
@@ -87,7 +87,7 @@ theorem rightHalfPlaneTen_def : rightHalfPlaneTen = {x : ℂ | 10 < x.re} := rfl
 theorem mem_rightHalfPlaneTen {x : ℂ} : x ∈ rightHalfPlaneTen ↔ 10 < x.re := Iff.rfl
 
 /-- The open right half-plane $\mathbb{H}^+ = \{x \in \mathbb{C} \mid \Re(x) > 0\}$. -/
-def rightHalfPlane : Set ℂ := {x : ℂ | 0 < x.re}
+@[expose] def rightHalfPlane : Set ℂ := {x : ℂ | 0 < x.re}
 
 theorem rightHalfPlane_def : rightHalfPlane = {x : ℂ | 0 < x.re} := rfl
 
@@ -99,7 +99,7 @@ theorem rightHalfPlaneTen_subset_rightHalfPlane : rightHalfPlaneTen ⊆ rightHal
   fun _ hx ↦ lt_trans (by norm_num : (0 : ℝ) < 10) hx
 
 /-- The branch-cut segment $[-15, 1] \subset \mathbb{C}$ between the critical values of $f$. -/
-def closedSegmentNegFifteenOne : Set ℂ := {x : ℂ | x.im = 0 ∧ -15 ≤ x.re ∧ x.re ≤ 1}
+@[expose] def closedSegmentNegFifteenOne : Set ℂ := {x : ℂ | x.im = 0 ∧ -15 ≤ x.re ∧ x.re ≤ 1}
 
 theorem closedSegmentNegFifteenOne_def :
     closedSegmentNegFifteenOne = {x : ℂ | x.im = 0 ∧ -15 ≤ x.re ∧ x.re ≤ 1} := rfl
@@ -171,7 +171,7 @@ lemma isPreconnected_compl_closedSegmentNegFifteenOne :
 /-! ### Lemma 5.2: Principal Square Root on the Slit Plane -/
 
 /-- The principal square root $s(w) = \exp(\log(w)/2)$ on `Complex.slitPlane`. -/
-noncomputable def principalSqrt (w : ℂ) : ℂ := Complex.exp (Complex.log w / 2)
+@[expose] noncomputable def principalSqrt (w : ℂ) : ℂ := Complex.exp (Complex.log w / 2)
 
 theorem principalSqrt_def (w : ℂ) : principalSqrt w = Complex.exp (Complex.log w / 2) := rfl
 
@@ -207,7 +207,7 @@ theorem principalSqrt_ofReal_nonneg {r : ℝ} (hr : 0 < r) :
 /-! ### Lemma 5.3: Discriminant $\mathfrak{a}(x) = 1 - 64/(x + 7)^2$ -/
 
 /-- The discriminant function $\mathfrak{a}(x) = 1 - \frac{64}{(x + 7)^2}$ (Lemma 5.3). -/
-noncomputable def quadDiscrA (x : ℂ) : ℂ := 1 - 64 / (x + 7) ^ 2
+@[expose] noncomputable def quadDiscrA (x : ℂ) : ℂ := 1 - 64 / (x + 7) ^ 2
 
 theorem quadDiscrA_def (x : ℂ) : quadDiscrA x = 1 - 64 / (x + 7) ^ 2 := rfl
 
@@ -448,7 +448,7 @@ private lemma norm_inv_sub_log_step_lt {a : ℂ} (ha : 0 < a.re) {p : ℝ} (hp :
   have hconst_int : ∫ _ : ℝ in (0 : ℝ)..1, p / ‖a‖ ^ 2 = p / ‖a‖ ^ 2 := by simp
   linarith
 
-/-- First harmonic estimate in Lemma 5.4 (eq. (5.4)). -/
+/-- First harmonic estimate in Lemma 5.4 (eq. (5.3)). -/
 theorem norm_sum_inv_sub_log_lt {x : ℂ} (hx : 0 < x.re) {p : ℝ} (hp : 0 < p) {n : ℕ}
     (hn : 1 ≤ n) :
     ‖(∑ j ∈ Finset.range n, (1 : ℂ) / (x + (p : ℂ) * j)) -
@@ -544,7 +544,7 @@ private lemma norm_log_div_lt_norm_log {x : ℂ} (hx : x ∈ rightHalfPlaneTen) 
     simp only [Complex.sq_norm, Complex.normSq_apply, sub_re, sub_im]; nlinarith
   nlinarith [norm_nonneg (w₁ - w₀), norm_nonneg w₁]
 
-/-- Second harmonic estimate in Lemma 5.4 (eq. (5.5)). -/
+/-- Second harmonic estimate in Lemma 5.4 (eq. (5.4)). -/
 theorem norm_sum_inv_lt {x : ℂ} (hx : x ∈ rightHalfPlaneTen) {p : ℝ} (hp1 : 1 ≤ p)
     (hp10 : p ≤ 10) {n : ℕ} (hn : 1 ≤ n) :
     ‖∑ j ∈ Finset.range n, (1 : ℂ) / (x + (p : ℂ) * j)‖ <
@@ -621,7 +621,7 @@ theorem norm_sum_inv_lt {x : ℂ} (hx : x ∈ rightHalfPlaneTen) {p : ℝ} (hp1 
     ring
   linarith
 
-/-- Third harmonic estimate in Lemma 5.4 (eq. (5.6)). -/
+/-- Third harmonic estimate in Lemma 5.4 (eq. (5.5)). -/
 theorem sum_inv_cube_lt {x p : ℝ} (hx : 10 < x) (hp1 : 1 ≤ p) (hp6 : p ≤ 6) {n : ℕ}
     (hn : 1 ≤ n) :
     ∑ j ∈ Finset.range n, (1 : ℝ) / (x + p * j) ^ 3 < 10 / (p * x ^ 2) := by
@@ -662,7 +662,7 @@ theorem sum_inv_cube_lt {x p : ℝ} (hx : 10 < x) (hp1 : 1 ≤ p) (hp6 : p ≤ 6
     exact div_lt_div_of_pos_right (by norm_num) (by positivity)
   linarith
 
-/-- Fourth harmonic estimate in Lemma 5.4 (eq. (5.7)). -/
+/-- Fourth harmonic estimate in Lemma 5.4 (eq. (5.6)). -/
 theorem sum_inv_sq_lt {x p : ℝ} (hx : 10 < x) (hp1 : 1 ≤ p) (hp6 : p ≤ 6) {n : ℕ}
     (hn : 1 ≤ n) :
     ∑ j ∈ Finset.range n, (1 : ℝ) / (x + p * j) ^ 2 < 10 / (p * x) := by
@@ -701,7 +701,7 @@ theorem sum_inv_sq_lt {x p : ℝ} (hx : 10 < x) (hp1 : 1 ≤ p) (hp6 : p ≤ 6) 
     exact div_lt_div_of_pos_right (by norm_num) (by positivity)
   linarith
 
-/-- Fifth harmonic estimate in Lemma 5.4 (eq. (5.8)). -/
+/-- Fifth harmonic estimate in Lemma 5.4 (eq. (5.7)). -/
 theorem sum_log_div_sq_lt {x p : ℝ} (hx : 10 < x) (hp1 : 1 ≤ p) (hp6 : p ≤ 6) {n : ℕ}
     (hn : 1 ≤ n) :
     ∑ j ∈ Finset.range n, Real.log (x + p * j) / (x + p * j) ^ 2 < 10 * Real.log x / (p * x) := by

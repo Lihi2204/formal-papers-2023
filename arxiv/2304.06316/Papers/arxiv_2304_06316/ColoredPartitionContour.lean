@@ -10,11 +10,12 @@ module
 -/
 
 public import Papers.arxiv_2304_06316.AnalyticSeries
-public import Papers.arxiv_2304_06316.BesselLaplace
 public import Papers.arxiv_2304_06316.FareyArcs
 public import Papers.arxiv_2304_06316.ModularTransform
 public import Papers.arxiv_2304_06316.ParameterBounds
+public import TauCeti.Analysis.SpecialFunctions.BesselI
 
+import Papers.arxiv_2304_06316.BesselLaplace
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -46,7 +47,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - `\eqref{p-k}` (`L774--782`): supporting circle-method contour integration and Farey tail bounds
+  - Eq. (3.15) (`L774--782`): supporting circle-method contour integration and Farey tail bounds
     for `coloredPartitionCount`.
 
 ## Formalization notes

@@ -19,8 +19,8 @@ import Mathlib.Tactic.IntervalCases
 # Singleton-Partition Graphs with Minimum Degree Two
 
 Formalization of Section 3 (SP-graphs with minimum degree two) of "Singleton Coalition Graph Chains"
-by Davood Bakhshesh, Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606`), proved under
-standard Lean axioms.
+by Davood Bakhshesh, Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606v1`), proved
+under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,17 +47,18 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 3 of `arXiv:2304.07606` (`Singleton_Coalition_15_April_2023.tex`,
+Corresponds to Section 3 of `arXiv:2304.07606v1` (`Singleton_Coalition_15_April_2023.tex`,
 lines 342--615):
-- `\label{ob:ob2}`: `isSingletonPartitionGraph_cycleGraph_three`,
+- Observation 2 (lines 393--396): `isSingletonPartitionGraph_cycleGraph_three`,
   `observation_two_counterexample_three`, `isSingletonPartitionGraph_cycleGraph_iff`,
   `observation_two`, `observation_two_no_universal`.
-- `\label{thmf2}`: `isInF2Repaired_of_minDegree_two`, together with counterexamples
+- Theorem 5 (lines 400--469): `isInF2Repaired_of_minDegree_two`, together with counterexamples
   `twoTrianglesDisjoint` and `twoTrianglesBridge` to literal `IsInF2`.
-- `\label{thmfulldelta2}`: Part (a) `coalitionNumber_eq_card_iff_induce_isInF1_of_unique_universal`,
+- Theorem 6 (lines 475--483):
+  Part (a) `coalitionNumber_eq_card_iff_induce_isInF1_of_unique_universal`,
   Part (b) `coalitionNumber_eq_card_iff_of_two_universal`,
   Part (c) `iso_cycleGraph_three_of_three_le_universal`.
-- `\label{lemh2f2}`:
+- Theorem 7 (lines 551--614):
   `IsInF21.isSingletonPartitionGraph_and_isInH21`,
   `IsInF22.isSingletonPartitionGraph_and_isInH22`, `isInF23Repaired_witness_isInH23`,
   `IsInF23Repaired.isSingletonPartitionGraph_and_isInH23`,
@@ -66,21 +67,22 @@ lines 342--615):
 
 ## Formalization Notes
 
-1. Observation states "For $n \ge 3$, if $C_n$ is a SP-graph, then
-   $4 \le n \le 6$ and $G \in \mathcal{F}_2$." For $n = 3$, $C_3$ is an SP-graph with universal
-   vertices, so $4 \le 3 \le 6$ and `IsInF2 (cycleGraph 3)` both fail
+1. Observation 2 (`Singleton_Coalition_15_April_2023.tex:393-396`) states "For $n \ge 3$, if
+   $C_n$ is a SP-graph, then $4 \le n \le 6$ and $G \in \mathcal{F}_2$." For $n = 3$, $C_3$ is
+   an SP-graph with universal vertices, so $4 \le 3 \le 6$ and `IsInF2 (cycleGraph 3)` both fail
    (`observation_two_counterexample_three`). Both `4 ≤ n` (`observation_two`) and `¬ IsUniversal`
    (`observation_two_no_universal`) hold unconditionally.
-2. Definition and Theorem (`\label{thmf2}`, Claim `\label{c:claim3.2}`) require
-   $L_1 \ne \emptyset \wedge R_2 \ne \emptyset$ in $\mathcal{F}_2^3$, whereas $K_3 \oplus K_3$
-   (`twoTrianglesDisjoint`) and two triangles joined by a bridge (`twoTrianglesBridge`) are
-   SP-graphs with $\delta(G) = 2$ and no universal vertex outside literal `IsInF2`. With the
-   repaired condition $(L_1 \cup L_2) \ne \emptyset \wedge (R_2 \cup L_2) \ne \emptyset$
-   (`IsInF2Repaired`), both `isInF2Repaired_of_minDegree_two` and
-   `isSingletonPartitionGraph_and_isInH2_of_isInF2Repaired` hold unconditionally.
+2. Definition 3(c), Theorem 5, and Claim 3.2
+   (`Singleton_Coalition_15_April_2023.tex:370-375,457-463`) require $L_1 \ne \emptyset \wedge
+   R_2 \ne \emptyset$ in $\mathcal{F}_2^3$, whereas $K_3 \oplus K_3$ (`twoTrianglesDisjoint`)
+   and two triangles joined by a bridge (`twoTrianglesBridge`) are SP-graphs with $\delta(G) = 2$
+   and no universal vertex outside literal `IsInF2`. With the repaired condition
+   $(L_1 \cup L_2) \ne \emptyset \wedge (R_2 \cup L_2) \ne \emptyset$ (`IsInF2Repaired`), both
+   `isInF2Repaired_of_minDegree_two` and `isSingletonPartitionGraph_and_isInH2_of_isInF2Repaired`
+   hold unconditionally.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07606
 
@@ -570,7 +572,7 @@ theorem isInF2Repaired_of_minDegree_two [Fintype V] {G : SimpleGraph V}
   · exact Or.inr (Or.inr (minDegree_two_claim3 hsp hmd hnu hxy hxz hyz hNx hcy hcz))
 
 /-- Disconnected counterexample $K_3 \oplus K_3$ to literal membership in $\mathcal{F}_2$. -/
-def twoTrianglesDisjoint : SimpleGraph (Fin 3 ⊕ Fin 3) :=
+@[expose] def twoTrianglesDisjoint : SimpleGraph (Fin 3 ⊕ Fin 3) :=
   (⊤ : SimpleGraph (Fin 3)) ⊕g (⊤ : SimpleGraph (Fin 3))
 
 /-- `twoTrianglesDisjoint` is an SP-graph. -/
@@ -651,7 +653,7 @@ theorem not_isInF2_twoTrianglesDisjoint : ¬ IsInF2 twoTrianglesDisjoint := by
 
 /-- Connected 6-vertex counterexample to literal membership in $\mathcal{F}_2$: two triangles
 `{0, 1, 2}` and `{3, 4, 5}` joined by the bridge `{2, 5}`. -/
-def twoTrianglesBridge : SimpleGraph (Fin 6) where
+@[expose] def twoTrianglesBridge : SimpleGraph (Fin 6) where
   Adj u v := u ≠ v ∧ ((u.1 < 3 ∧ v.1 < 3) ∨ (3 ≤ u.1 ∧ 3 ≤ v.1) ∨
     (u.1 = 2 ∧ v.1 = 5) ∨ (u.1 = 5 ∧ v.1 = 2))
   symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, by tauto⟩⟩
@@ -662,7 +664,8 @@ lemma twoTrianglesBridge_adj_iff (u v : Fin 6) :
     twoTrianglesBridge.Adj u v ↔ u ≠ v ∧ ((u.1 < 3 ∧ v.1 < 3) ∨ (3 ≤ u.1 ∧ 3 ≤ v.1) ∨
       (u.1 = 2 ∧ v.1 = 5) ∨ (u.1 = 5 ∧ v.1 = 2)) := Iff.rfl
 
-instance instDecidableRelTwoTrianglesBridgeAdj : DecidableRel twoTrianglesBridge.Adj := fun u v ↦
+instance instDecidableRelTwoTrianglesBridgeAdj :
+    DecidableRel twoTrianglesBridge.Adj := fun u v ↦
   inferInstanceAs <| Decidable (u ≠ v ∧ ((u.1 < 3 ∧ v.1 < 3) ∨ (3 ≤ u.1 ∧ 3 ≤ v.1) ∨
     (u.1 = 2 ∧ v.1 = 5) ∨ (u.1 = 5 ∧ v.1 = 2)))
 

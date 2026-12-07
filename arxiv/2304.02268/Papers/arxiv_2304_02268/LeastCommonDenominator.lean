@@ -31,7 +31,7 @@ Complete, unconditional formalization (in Lean with standard axioms) of the resu
 Section 3 of F. Götze and A. Yu. Zaitsev, *Improved applications of Arak's inequalities to the
 Littlewood–Offord problem* (`arXiv:2304.02268`):
 * `Papers.arxiv_2304_02268.lemma4_esseen_multivariate` (Lemma 4, multivariate Esseen bound),
-* `Papers.arxiv_2304_02268.lcdCondition_of_le_essentialLCD` (equation `(38)` $\implies$ `(36)`),
+* `Papers.arxiv_2304_02268.lcdCondition_of_le_essentialLCD` (equation `(55)` $\implies$ `(53)`),
 * `Papers.arxiv_2304_02268.theorem19_companion_lcd_bound` (Theorem 19, companion compound
   Poisson concentration bound via the least common denominator),
  * `Papers.arxiv_2304_02268.theorem20_lcd_lambda_bound` (Theorem 20, weighted-sum concentration
@@ -47,7 +47,7 @@ Littlewood–Offord problem* (`arXiv:2304.02268`):
  ## Source correspondence
 
  Corresponds to `main.tex` (`arXiv:2304.02268`), Section 3:
- * Essential LCD implication (`main.tex:1166-1175`, labels `4bb`, `4bbn`):
+ * Essential LCD implication (`main.tex:1166-1175`, equations `(55)`, `(53)`):
    `lcdCondition_of_le_essentialLCD`.
  * Lemma 4 (`main.tex:1185-1191`): `lemma4_esseen_multivariate`.
  * Theorem 19 (`main.tex:1148-1161`, proof `main.tex:1195-1233`):
@@ -84,8 +84,8 @@ theorem lemma4_esseen_multivariate {d : ℕ} (F : Measure (Euc d)) [IsProbabilit
         ∫ t in Metric.closedBall (0 : Euc d) (1 / τ), ‖charFun F t‖ :=
   concFunc_le_integral_charFun_euclidean F hτ
 
-/-- Essential least common denominator implication (`main.tex:1166-1175`, eq. `(38)` $\implies$
-`(36)`): if $\alpha, \gamma > 0$ and $0 < D \le D_{\gamma, \alpha}(a)$, then `lcdCondition a α γ D`
+/-- Essential least common denominator implication (`main.tex:1166-1175`, eq. `(55)` $\implies$
+`(53)`): if $\alpha, \gamma > 0$ and $0 < D \le D_{\gamma, \alpha}(a)$, then `lcdCondition a α γ D`
 holds. -/
 theorem lcdCondition_of_le_essentialLCD {d n : ℕ} (a : Fin n → Euc d) {α γ D : ℝ}
     (hα : 0 < α) (hD_le : D ≤ essentialLCD a γ α) :
@@ -219,7 +219,7 @@ private lemma one_sub_cos_ge_eight_mul_sqDistInt (x : ℝ) :
     ring
   rw [hconst]
 
-/-- Characteristic-function lattice-distance bound (`main.tex:1215`, eq. `(40)`):
+/-- Characteristic-function lattice-distance bound (`main.tex:1215`, eq. `(59)`):
 for $b \ge 0$ and $t \in \mathbb{R}^d$,
 $\|\widehat{H^b}(t)\| \le \exp(-4 b \cdot \mathrm{dist}((t / (2\pi)) \cdot a, \mathbb{Z}^n)^2)$. -/
 private lemma norm_charFun_companion_le_exp_dist {d n : ℕ} (a : Fin n → Euc d) (b : ℝ≥0)
@@ -251,13 +251,16 @@ private lemma ofLp_sum {d : ℕ} (s : Finset (Fin d)) (f : Fin d → Euc d) :
     ext j
     simp [ih]
 
-/-- Multivariate positive-definite Gaussian integral on $\mathbb{R}^d$:
-for any symmetric positive-definite $d \times d$ real matrix $M$,
-$\int_{t \in \mathbb{R}^d} \exp(-\langle t, M t \rangle)\,dt = \pi^{d/2} / \sqrt{\det M}$. -/
-private lemma integral_exp_neg_posDef_quadratic {d : ℕ}
+/-- Spectral diagonalization of a symmetric positive-definite matrix $M$ via an orthonormal
+eigenbasis, giving positive eigenvalues `ev` and a measure-preserving measurable equivalence
+`iso : (Fin d → ℝ) ≃ᵐ Euc d` diagonalizing the quadratic form. -/
+private lemma exists_measurePreserving_posDef_quadratic {d : ℕ}
     {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.PosDef) :
-    ∫ t : Euc d, Real.exp (-(t.ofLp ⬝ᵥ (M *ᵥ t.ofLp))) =
-      Real.pi ^ ((d : ℝ) / 2) / Real.sqrt M.det := by
+    ∃ (ev : Fin d → ℝ) (iso : (Fin d → ℝ) ≃ᵐ Euc d),
+      (∀ i : Fin d, 0 < ev i) ∧
+      M.det = ∏ i : Fin d, ev i ∧
+      MeasurePreserving iso volume volume ∧
+      ∀ u : Fin d → ℝ, (iso u).ofLp ⬝ᵥ (M *ᵥ (iso u).ofLp) = ∑ i : Fin d, ev i * (u i) ^ 2 := by
   have hH : M.IsHermitian := hM.isHermitian
   let b : OrthonormalBasis (Fin d) ℝ (Euc d) := hH.eigenvectorBasis
   let ev : Fin d → ℝ := hH.eigenvalues
@@ -291,40 +294,65 @@ private lemma integral_exp_neg_posDef_quadratic {d : ℕ}
     have h2 : MeasurePreserving b.repr.symm volume volume :=
       b.repr.symm.measurePreserving
     exact h2.comp h1
-  have hquad : ∀ u : Fin d → ℝ,
-      (iso u).ofLp ⬝ᵥ (M *ᵥ (iso u).ofLp) = ∑ i : Fin d, ev i * (u i) ^ 2 := by
-    intro u
-    have hiso : iso u = ∑ i : Fin d, u i • b i := by
-      apply b.repr.injective
-      have hleft : b.repr (iso u) = WithLp.toLp 2 u := b.repr.apply_symm_apply _
-      rw [hleft, map_sum]
+  refine ⟨ev, iso, hev_pos, hdet, hmp, fun u ↦ ?_⟩
+  have hiso : iso u = ∑ i : Fin d, u i • b i := by
+    apply b.repr.injective
+    have hleft : b.repr (iso u) = WithLp.toLp 2 u := b.repr.apply_symm_apply _
+    rw [hleft, map_sum]
+    ext j
+    simp [b.repr_self, Pi.single_apply]
+  have hmul : M *ᵥ (iso u).ofLp = (∑ i : Fin d, (ev i * u i) • b i).ofLp := by
+    rw [hiso, ofLp_sum, Matrix.mulVec_sum]
+    have hterm : ∀ i : Fin d, M *ᵥ (u i • b i).ofLp = ((ev i * u i) • b i).ofLp := by
+      intro i
+      change M *ᵥ (u i • (b i).ofLp) = ((ev i * u i) • b i).ofLp
+      rw [Matrix.mulVec_smul, hH.mulVec_eigenvectorBasis i]
       ext j
-      simp [b.repr_self, Pi.single_apply]
-    have hmul : M *ᵥ (iso u).ofLp = (∑ i : Fin d, (ev i * u i) • b i).ofLp := by
-      rw [hiso, ofLp_sum, Matrix.mulVec_sum]
-      have hterm : ∀ i : Fin d, M *ᵥ (u i • b i).ofLp = ((ev i * u i) • b i).ofLp := by
-        intro i
-        change M *ᵥ (u i • (b i).ofLp) = ((ev i * u i) • b i).ofLp
-        rw [Matrix.mulVec_smul, hH.mulVec_eigenvectorBasis i]
-        ext j
-        change u i * (ev i * (b i).ofLp j) = (ev i * u i) * (b i).ofLp j
-        ring
-      simp_rw [hterm]
-      exact (ofLp_sum Finset.univ _).symm
-    have hinner : (iso u).ofLp ⬝ᵥ (M *ᵥ (iso u).ofLp) =
-        inner ℝ (iso u) (∑ i : Fin d, (ev i * u i) • b i) := by
-      rw [hmul]
-      simp only [dotProduct, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
-      refine Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
-    rw [hinner, hiso, sum_inner]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [inner_sum, Finset.sum_eq_single i]
-    · rw [real_inner_smul_left, real_inner_smul_right,
-        real_inner_self_eq_norm_sq, b.orthonormal.1 i, one_pow, mul_one]
+      change u i * (ev i * (b i).ofLp j) = (ev i * u i) * (b i).ofLp j
       ring
-    · intro j _ hji
-      rw [real_inner_smul_left, real_inner_smul_right, b.orthonormal.2 hji.symm, mul_zero, mul_zero]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
+    simp_rw [hterm]
+    exact (ofLp_sum Finset.univ _).symm
+  have hinner : (iso u).ofLp ⬝ᵥ (M *ᵥ (iso u).ofLp) =
+      inner ℝ (iso u) (∑ i : Fin d, (ev i * u i) • b i) := by
+    rw [hmul]
+    simp only [dotProduct, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
+    refine Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+  rw [hinner, hiso, sum_inner]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [inner_sum, Finset.sum_eq_single i]
+  · rw [real_inner_smul_left, real_inner_smul_right,
+      real_inner_self_eq_norm_sq, b.orthonormal.1 i, one_pow, mul_one]
+    ring
+  · intro j _ hji
+    rw [real_inner_smul_left, real_inner_smul_right, b.orthonormal.2 hji.symm, mul_zero, mul_zero]
+  · intro hi; exact absurd (Finset.mem_univ i) hi
+
+/-- Direct integrability of the multivariate positive-definite Gaussian on $\mathbb{R}^d$. -/
+private lemma integrable_exp_neg_posDef_quadratic {d : ℕ}
+    {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.PosDef) :
+    Integrable (fun t : Euc d ↦ Real.exp (-(t.ofLp ⬝ᵥ (M *ᵥ t.ofLp)))) volume := by
+  obtain ⟨ev, iso, hev_pos, _hdet, hmp, hquad⟩ := exists_measurePreserving_posDef_quadratic hM
+  have hint_1d : ∀ i : Fin d, Integrable (fun x : ℝ ↦ Real.exp (-(ev i * x ^ 2))) volume :=
+    fun i ↦ by simpa [neg_mul] using integrable_exp_neg_mul_sq (hev_pos i)
+  have hint_pi : Integrable (fun u : Fin d → ℝ ↦ ∏ i : Fin d, Real.exp (-(ev i * (u i) ^ 2)))
+      (Measure.pi fun _ : Fin d ↦ (volume : Measure ℝ)) :=
+    MeasureTheory.Integrable.fintype_prod hint_1d
+  refine (hmp.integrable_comp_emb iso.measurableEmbedding).mp ?_
+  have heq : (fun t : Euc d ↦ Real.exp (-(t.ofLp ⬝ᵥ (M *ᵥ t.ofLp)))) ∘ iso =
+      fun u : Fin d → ℝ ↦ ∏ i : Fin d, Real.exp (-(ev i * (u i) ^ 2)) := by
+    ext u
+    simp only [Function.comp_apply, hquad, ← Finset.sum_neg_distrib, Real.exp_sum]
+  rw [heq]
+  exact hint_pi
+
+/-- Multivariate positive-definite Gaussian integral on $\mathbb{R}^d$:
+for any symmetric positive-definite $d \times d$ real matrix $M$,
+$\int_{t \in \mathbb{R}^d} \exp(-\langle t, M t \rangle)\,dt = \pi^{d/2} / \sqrt{\det M}$. -/
+private lemma integral_exp_neg_posDef_quadratic {d : ℕ}
+    {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.PosDef) :
+    ∫ t : Euc d, Real.exp (-(t.ofLp ⬝ᵥ (M *ᵥ t.ofLp))) =
+      Real.pi ^ ((d : ℝ) / 2) / Real.sqrt M.det := by
+  obtain ⟨ev, iso, hev_pos, hdet, hmp, hquad⟩ := exists_measurePreserving_posDef_quadratic hM
   have h1d : ∀ i : Fin d, (∫ x : ℝ, Real.exp (-(ev i * x ^ 2))) = Real.sqrt (Real.pi / ev i) :=
     fun i ↦ by simpa [neg_mul] using integral_gaussian (ev i)
   rw [← hmp.integral_comp']
@@ -533,13 +561,8 @@ theorem theorem19_companion_lcd_bound {d n : ℕ} (a : Fin n → Euc d) {α γ D
       exact le_add_of_nonneg_right (Real.exp_pos _).le
     · rw [min_eq_right hge]
       exact le_add_of_nonneg_left (Real.exp_pos _).le
-  have hM_int : Integrable (fun t : Euc d ↦ Real.exp (-(t.ofLp ⬝ᵥ (M *ᵥ t.ofLp)))) volume := by
-    have h1 := integral_exp_neg_posDef_quadratic hM_pd
-    by_contra hnot
-    rw [integral_undef hnot] at h1
-    have hpos : 0 < Real.pi ^ ((d : ℝ) / 2) / Real.sqrt M.det :=
-      div_pos (Real.rpow_pos_of_pos Real.pi_pos _) (Real.sqrt_pos.mpr hM_pd.det_pos)
-    linarith
+  have hM_int : Integrable (fun t : Euc d ↦ Real.exp (-(t.ofLp ⬝ᵥ (M *ᵥ t.ofLp)))) volume :=
+    integrable_exp_neg_posDef_quadratic hM_pd
   have hcf_cont : Continuous fun t : Euc d ↦ ‖charFun (companionInfDivLaw a b) t‖ := by
     have heq : (fun t : Euc d ↦ ‖charFun (companionInfDivLaw a b) t‖) =
         fun t : Euc d ↦
@@ -1101,13 +1124,8 @@ theorem theorem22_eliseeva_truncMoment_lcd_bound {d n : ℕ} (μ : Measure ℝ) 
           dsimp only [beff]; ring]
         exact le_add_of_nonneg_left (Real.exp_pos _).le
     have hM_int : Integrable
-        (fun t : Euc d ↦ Real.exp (-(t.ofLp ⬝ᵥ (Mmat *ᵥ t.ofLp)))) volume := by
-      have h1 := integral_exp_neg_posDef_quadratic hM_pd
-      by_contra hnot
-      rw [integral_undef hnot] at h1
-      have hpos : 0 < Real.pi ^ ((d : ℝ) / 2) / Real.sqrt Mmat.det :=
-        div_pos (Real.rpow_pos_of_pos Real.pi_pos _) (Real.sqrt_pos.mpr hM_pd.det_pos)
-      linarith
+        (fun t : Euc d ↦ Real.exp (-(t.ofLp ⬝ᵥ (Mmat *ᵥ t.ofLp)))) volume :=
+      integrable_exp_neg_posDef_quadratic hM_pd
     have hcf_int : IntegrableOn
         (fun t : Euc d ↦ ‖charFun (weightedSumLaw μ a) (u₀⁻¹ • t)‖) B volume :=
       (continuous_charFun.norm.comp

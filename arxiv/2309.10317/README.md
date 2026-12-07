@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2309.10317`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Guangjun Zhu and Hong Wang, *Projective dimension and regularity of edge
 ideals of some vertex-weighted oriented unicyclic graphs* (`arXiv:2309.10317v1`, September 2023),
 built on canonical `Digraph`, `MvPolynomial.weightedEdgeIdeal`, `MvPolynomial.polarizeIdeal`, and
@@ -73,25 +75,37 @@ ideals of some vertex-weighted oriented unicyclic graphs*, `arXiv:2309.10317v1` 
   `Papers.arxiv_2309_10317.cor_3_depth_isOrientedUnicyclic` (and `_fintype`) prove the exact
   formulas.
 
-### 2. Inherited properness and non-degeneracy hypotheses in Lemma 2.6 and Lemma 3.2
+### 2. Inherited properness, non-degeneracy, and source-exemption hypotheses in Lemma 2.6 and Lemma 3.2
 
 - **Lemma 2.6 (`main.tex:812–820`)**: Stated for *"two non-zero homogeneous ideals"*
   $I \subseteq S_1, J \subseteq S_2$, while line `811` derives it from Lemma 2.4 and Lemma 2.5,
   both of which assume proper nonzero ideals ($I \neq 0, I \neq S_1$; `main.tex:792,803`). When
   $I_1 = \top$, $I_1 + I_2 = \top$ has $\mathrm{pd}(\top) = 0 \neq
-  \mathrm{pd}(\top) + \mathrm{pd}(I_2) + 1$. `Papers.arxiv_2309_10317.lem_4_disjointSum_ideal`
-  explicitly carries the inherited `I₁ ≠ ⊤, I₂ ≠ ⊤` hypotheses.
+  \mathrm{pd}(\top) + \mathrm{pd}(I_2) + 1$ and (for $I_2 = (x_0^2)$) $\mathrm{reg}(\top) + 1 = 1
+  \neq 0 + 2$, as proved in `Papers.arxiv_2309_10317.lem_4_literal_counterexample` and
+  `lem_4_literal_disproof`. `Papers.arxiv_2309_10317.lem_4_disjointSum_ideal` explicitly retains
+  the inherited `I₁ ≠ ⊤, I₂ ≠ ⊤` hypotheses.
 - **Lemma 3.2 (`main.tex:896–902`)**: Implicitly requires at least one arc
-  (`∃ u v, D.Adj u v`) and no isolated vertices (`∀ v, v ∈ D.activeVertices`), so that $|E(D)| \ge 1$
-  and $I(D) \neq 0$. `Papers.arxiv_2309_10317.lem_8_weightedRootedForest` includes both
-  conditions (`lem_8_weightedRootedTree` automatically rules out isolated vertices when an arc
-  exists).
+  (`∃ u v, D.Adj u v`), no isolated vertices (`∀ v, v ∈ D.activeVertices`), and restricting
+  $d(v) \neq 1 \implies w(v) \ge 2$ to non-sources (`¬ D.IsSource v`), which weakens the weight
+  hypothesis (strengthening the theorem) so as not to contradict the standing convention
+  $w(s) = 1$ at sources (`main.tex:645,735`) of out-degree $\ge 2$ — as used in the paper's own
+  proof of Theorem 3.4 on $D \setminus e$ (`main.tex:965–973`).
+  `Papers.arxiv_2309_10317.lem_8_weightedRootedForest` includes these conditions
+  (`lem_8_weightedRootedTree` automatically rules out isolated vertices when an arc exists);
+  `Witnesses.lean` provides a joint non-vacuity witness with a degree-2 out-star source
+  (`lem_8_witness_star_forest`) and formal necessity counterexamples
+  (`lem_8_empty_counterexample`, `lem_8_isolated_counterexample`,
+  `lem_8_source_weight_counterexample`, `lem_8_source_exemption_vacuity`). The same non-source
+  exemption in `hw_deg` is retained in `thm_4_isOrientedUnicyclic` and
+  `cor_3_depth_isOrientedUnicyclic` for nontrivial rooted-tree components.
 
 ### Minor Typographical Notes
 
 - Corollary 3.6 (`main.tex:1116`): prints `$mm$` for `$m$` connected components.
 - Proof of Theorem 3.4, Case (2)(i) (`main.tex:1065–1067`): omits the intermediate
-  `x_\ell \cdots x_{t_s}` terms that appear in lines `1068` and `1073–1076`.
+  $y_{s,\ell+1}, \dots, y_{s,t_s}$ and $(t_s - \ell)$ terms in $\mathrm{reg}(L_2)$ and $|E(H)|$
+  that appear in lines `1057–1059` and `1073–1075`.
 
 ## Source & Attribution
 
@@ -107,7 +121,6 @@ ideals of some vertex-weighted oriented unicyclic graphs*, `arXiv:2309.10317v1` 
 
 | File | Scope |
 |:--- |:--- |
-| `Papers/arxiv_2309_10317.lean` | Root export module re-exporting all submodules |
 | `Papers/arxiv_2309_10317/Defs.lean` | Monomial colon and squarefree polarization calculus, Section 2 preliminaries, digraph union (Definition 3.1), and unicyclic predicates (`IsDirectedCycle`, `IsAttachedUnicyclic`, `IsOrientedUnicyclic`) |
 | `Papers/arxiv_2309_10317/WeightedForestCycle.lean` | Digraph cycle/tree structure lemmas, weighted rooted forests (Lemma 3.2), and weighted directed cycles (Lemma 3.3) |
 | `Papers/arxiv_2309_10317/UnicyclicTheorem.lean` | Connected attached oriented unicyclic formula (Theorem 3.4 / Theorem 1.1) and explicit `C_n ∪ (⋃ j, T_j)` union theorems |
@@ -115,7 +128,7 @@ ideals of some vertex-weighted oriented unicyclic graphs*, `arXiv:2309.10317v1` 
 | `Papers/arxiv_2309_10317/SquarefreeEval.lean` | Reusable squarefree Betti-splitting, disjoint-block Künneth evaluation, and arc-list digraph enumeration helpers |
 | `Papers/arxiv_2309_10317/Examples.lean` | Explicit polarization of a weighted 4-cycle (Example 2.9) and weight-condition counterexample (Example 3.7) |
 | `Papers/arxiv_2309_10317/DirectionExamples.lean` | Direction-selection counterexamples (Example 3.8 and Example 3.9) |
-| `Papers/arxiv_2309_10317/Witnesses.lean` | Joint non-vacuity witnesses (Theorem 3.4, Theorem 3.5, Corollary 3.6) and literal counterexamples (`thm_4_and_cor_3_literal_counterexample`, `thm_4_literal_disproof`, `cor_3_literal_disproof`) |
+| `Papers/arxiv_2309_10317/Witnesses.lean` | Joint non-vacuity witnesses (Lemma 3.2, Theorem 3.4, Theorem 3.5, Corollary 3.6) and literal counterexamples for Lemma 2.6, Lemma 3.2, Theorem 3.5, and Corollary 3.6 |
 
 ## Source Correspondence (`main.tex`)
 
@@ -126,14 +139,14 @@ ideals of some vertex-weighted oriented unicyclic graphs*, `arXiv:2309.10317v1` 
 | Corollary 2.3 (`779–785`) | `Papers.arxiv_2309_10317.cor_1_bettiSplitting_reg_pd` |
 | Lemma 2.4 (`790–798`) | `Papers.arxiv_2309_10317.lem_2_ideal_quotient_shift` |
 | Lemma 2.5 (`800–808`) | `Papers.arxiv_2309_10317.lem_3_disjointSum_quotient` |
-| Lemma 2.6 (`812–820`) | `Papers.arxiv_2309_10317.lem_4_disjointSum_ideal`, `disjointSum_fin_succ`, `disjointSum_fintype` |
+| Lemma 2.6 (`812–820`) | `Papers.arxiv_2309_10317.lem_4_disjointSum_ideal`, `disjointSum_fin_succ`, `disjointSum_fintype` (literal counterexample: `lem_4_literal_counterexample`, `lem_4_literal_disproof`) |
 | Lemma 2.7 (`824–831`) | `Papers.arxiv_2309_10317.lem_5_mul_monomial` |
 | Definition 2.8 (`834–843`) | `MvPolynomial.polarizeIdeal`, `polarizeIdeal_weightedEdgeIdeal_eq_squarefreeFamily` |
 | Example 2.9 (`849–851`) | `Papers.arxiv_2309_10317.exm_1_polarization` |
 | Lemma 2.10 (`857–865`) | `Papers.arxiv_2309_10317.lem_6_polarization_invariance` |
 | Lemma 2.11 (`869–876`) | `Papers.arxiv_2309_10317.lem_7_ses_bounds` |
 | Definition 3.1 (`886–890`) | `Papers.arxiv_2309_10317.digraphUnion` |
-| Lemma 3.2 (`896–902`) | `Papers.arxiv_2309_10317.lem_8_weightedRootedForest`, `lem_8_weightedRootedTree` |
+| Lemma 3.2 (`896–902`) | `Papers.arxiv_2309_10317.lem_8_weightedRootedForest`, `lem_8_weightedRootedTree` (witness & necessity: `lem_8_witness_star_forest`, `lem_8_empty_counterexample`, `lem_8_isolated_counterexample`, `lem_8_source_weight_counterexample`, `lem_8_source_exemption_vacuity`) |
 | Lemma 3.3 (`904–910`) | `Papers.arxiv_2309_10317.lem_9_weightedDirectedCycle` |
 | Theorem 1.1 (`661–669`), Theorem 3.4 (`917–925`) | `Papers.arxiv_2309_10317.thm_3_isAttachedUnicyclic`, `isAttachedUnicyclic_cycle_union_rootedForests`, `thm_3_cycle_union_rootedForests`, `thm_3_cycle_union_rootedTrees` |
 | Theorem 1.2 (`671–677`), Theorem 3.5 (`1092–1098`) | `Papers.arxiv_2309_10317.thm_4_isOrientedUnicyclic` (repaired; literal disproofs: `thm_4_and_cor_3_literal_counterexample`, `thm_4_literal_disproof`) |

@@ -16,7 +16,7 @@ public import Papers.arxiv_2307_14610.SpectralPoincare
 # Generalized Poincaré Inequalities on Partitioned Graphs and Sampling Frames
 
 This module formalizes Section 4 of Isaac Pesenson's paper *Exact positive cubature formulas via
-generalized sampling on combinatorial graphs* (`arXiv:2307.14610v1`):
+generalized sampling on combinatorial graphs* (`arXiv:2307.14610v2`):
 
 1. **Cluster partitions and sampling families**: `ClusterPartition V J` partitioning a finite
    vertex type `V` into pairwise disjoint clusters `S_j` of cardinality at least `2` (Eq. (4.1)),
@@ -61,7 +61,7 @@ generalized sampling on combinatorial graphs* (`arXiv:2307.14610v1`):
   - Corollary 4.1 (Eq. (4.7)): `plancherel_polya_frame_bounds`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Real
 
@@ -127,6 +127,7 @@ theorem maxCard_pos [Nonempty J] : 0 < P.maxCard := by
 end ClusterPartition
 
 /-- Predicate stating that every cluster `P.cluster j` induces a connected subgraph of `G`. -/
+@[expose]
 def IsConnectedPartition {V J : Type*} [Fintype V] [Fintype J]
     (G : WeightedGraph V) (P : ClusterPartition V J) : Prop :=
   ∀ j : J, (G.inducedSubgraph (P.cluster j)).Connected
@@ -139,6 +140,7 @@ variable {V J : Type*} [Fintype V] [Fintype J] (P : ClusterPartition V J)
 
 /-- Restriction `f|_{S_j}` of a graph signal `f : EuclideanSpace ℂ V` to the cluster `P.cluster j`.
 -/
+@[expose]
 noncomputable def restrictToCluster (j : J) (f : EuclideanSpace ℂ V) :
     EuclideanSpace ℂ (P.cluster j) :=
   WithLp.toLp 2 fun u : P.cluster j ↦ f u.1
@@ -228,6 +230,7 @@ structure ClusterSampling where
     ∀ j : J, ⟪ψ j, zeroEigenfunction (P.cluster j)⟫_ℂ ≠ 0
 
 /-- The cluster Poincaré ratio `θ_j = ‖ψ_j‖^2 / |⟪ψ_j, φ_{0,j}⟫|^2`. -/
+@[expose]
 noncomputable def clusterPoincareRatio (Ξ : ClusterSampling P) (j : J) : ℝ :=
   poincareRatio (Ξ.ψ j)
 
@@ -236,6 +239,7 @@ theorem clusterPoincareRatio_def (Ξ : ClusterSampling P) (j : J) :
   rfl
 
 /-- The cluster Poincaré constant `Θ_j = θ_j / λ_{1,j}`. -/
+@[expose]
 noncomputable def clusterTheta (G : WeightedGraph V) (Ξ : ClusterSampling P) (j : J) : ℝ :=
   clusterPoincareRatio P Ξ j / (G.inducedSubgraph (P.cluster j)).firstNonzeroEigenvalue
 

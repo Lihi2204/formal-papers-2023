@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Classical Dual Stuffle Product $\shuffle_{Sh}$ and Double Shuffle Decomposition
 
-Formalization of the second part of Section 3.3 (`\label{dual:stuffle}`, lines 1280–1331) of
+Formalization of the second part of Section 3.3 (lines 1280–1331) of
 Masataka Satoh, *Generalized quasi-shuffle products* (`arXiv:2303.12386v1`), under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -30,29 +30,30 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
   the product $\diamond_{Sh}$ on $\mathbb{Q}\{x, y\}$ and the dual stuffle product $\shuffle_{Sh}$
   on $\mathfrak{H}$.
 - `satohTau_satohStuffle_satohTau`:
-  Corollary (line 1297), proving $\tau(\tau(w) \ast \tau(v)) = w \shuffle_{Sh} v$ for all
-  $w, v \in \mathfrak{H}^0$.
+  Corollary 3.22 (`main.tex:1297`), proving $\tau(\tau(w) \ast \tau(v)) = w \shuffle_{Sh} v$
+  for all $w, v \in \mathfrak{H}^0$.
 - `shDualDiff`, `shDualShuffle_eq_satohShuffle_add_shDualDiff`, `shDualDiff_letterSingle_mul`,
   `finiteDoubleShuffle_eq_neg_satohTau_shDualDiff`:
   decomposition $\alpha w \shuffle_{Sh} \beta v = \alpha w \shuffle \beta v + D(\alpha w, \beta v)$
-  and Proposition (line 1309) $\mathrm{ds}(w, v) = -\tau(D(\tau(w), \tau(v)))$.
+  and Proposition 3.23 (`main.tex:1309`) $\mathrm{ds}(w, v) = -\tau(D(\tau(w), \tau(v)))$.
 - `shDualDiff_satohZ_two_two`, `finiteDoubleShuffle_satohZ_two_two`:
-  Example (line 1326) computing $\mathrm{ds}(z_2, z_2) = 4 z_3 z_1 - z_4$.
+  Example 3.24 (`main.tex:1326`) computing $\mathrm{ds}(z_2, z_2) = 4 z_3 z_1 - z_4$.
 
 ## Source correspondence
 
-- Dual stuffle $\shuffle_{Sh}$ & Corollary (lines 1280–1301): `shDualDia`, `shDualShuffle`,
-  `satohTau_satohStuffle_satohTau`.
-- Decomposition $D$ & Proposition (lines 1303–1314): `shDualDiff`,
+- Dual stuffle $\shuffle_{Sh}$ & Corollary 3.22 (`main.tex:1280-1301`): `shDualDia`,
+  `shDualShuffle`, `satohTau_satohStuffle_satohTau`.
+- Decomposition $D$ & Proposition 3.23 (`main.tex:1303-1314`): `shDualDiff`,
   `finiteDoubleShuffle_eq_neg_satohTau_shDualDiff`.
-- Example (lines 1326–1331): `shDualDiff_satohZ_two_two`, `finiteDoubleShuffle_satohZ_two_two`.
+- Example 3.24 (`main.tex:1326-1331`): `shDualDiff_satohZ_two_two`,
+  `finiteDoubleShuffle_satohZ_two_two`.
 
 ## Formalization notes
 
 None in Section 3.3 (lines 1280–1331).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_12386
 
@@ -82,8 +83,8 @@ $\diamond_{Sh}$. -/
 noncomputable def shDualShuffle : HoffmanAlgebra →ₗ[ℚ] HoffmanAlgebra →ₗ[ℚ] HoffmanAlgebra :=
   genQuasiShuffle shDualDia
 
-lemma shDualDia_def : shDualDia = mkBilinearDia shDualDiaFun := rfl
-lemma shDualShuffle_def : shDualShuffle = genQuasiShuffle shDualDia := rfl
+lemma shDualDia_def : shDualDia = mkBilinearDia shDualDiaFun := by rfl
+lemma shDualShuffle_def : shDualShuffle = genQuasiShuffle shDualDia := by rfl
 
 @[simp] lemma diaSingle_shDualDia_x_x :
     diaSingle shDualDia .x .x = wordSingle (FreeMonoid.of .x * FreeMonoid.of .y) := by
@@ -175,12 +176,14 @@ theorem shDualDia_assoc : IsAssocDia shDualDia shDualDia_factorizable := by
     rw [diaLen_shDualDia] at hklt
     have hk' : k' = 1 := by omega
     subst hk'
-    change diaSingle shDualDia c (headLetter (tailOp (diaSingle shDualDia a b))) =
-      -(letterSingle c * headOp ℚ HoffmanLetter (tailOp (diaSingle shDualDia a b)))
+    rw [iterTailOp_succ_steps, iterTailOp_zero_steps]
+    dsimp only
     rw [htail, headLetter_letterSingle, letterSingle_def, headOp_single, headWord_of]
     cases c <;> simp [wordSingle_def, MonoidAlgebra.single_mul_single]
   refine isAssocDia_of_comm shDualDia shDualDia_comm shDualDia_factorizable ?_
-    (fun a b c h2 ↦ hl1 a b c 1 h2 le_rfl (by rw [diaLen_shDualDia]; omega))
+    (fun a b c h2 ↦ by
+      simpa only [iterTailOp_succ_steps, iterTailOp_zero_steps] using
+        hl1 a b c 1 h2 le_rfl (by rw [diaLen_shDualDia]; omega))
   intro a b c
   exact diaSingle_assoc_of_card_le_two (by decide) shDualDia shDualDia_comm shDualDia_factorizable
     a b c ⟨fun hle1 ↦ by have h := hle1 .x .x; rw [diaLen_shDualDia] at h; omega, fun _ ↦ hl1⟩
@@ -822,7 +825,7 @@ $u \shuffle_{Sh} v$ coming from $\diamond_{Sh}$. -/
 noncomputable def shDualDiff : HoffmanAlgebra →ₗ[ℚ] HoffmanAlgebra →ₗ[ℚ] HoffmanAlgebra :=
   shDualShuffle - satohShuffle
 
-lemma shDualDiff_def : shDualDiff = shDualShuffle - satohShuffle := rfl
+lemma shDualDiff_def : shDualDiff = shDualShuffle - satohShuffle := by rfl
 
 /-- Additive decomposition $u \shuffle_{Sh} v = u \shuffle v + D(u, v)$. -/
 theorem shDualShuffle_eq_satohShuffle_add_shDualDiff (u v : HoffmanAlgebra) :

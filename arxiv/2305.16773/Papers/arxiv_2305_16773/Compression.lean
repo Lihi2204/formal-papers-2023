@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Lledó, Ignacio Sevillano,
-   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v1),
+   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v2),
    https://arxiv.org/abs/2305.16773, DOI: https://doi.org/10.1016/j.laa.2024.01.016. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 Operator compressions to vertex subsets on weighted Hilbert spaces, correspondence with induced
 subdigraph adjacency and Laplacian operators on closed-in/closed-out subsets (sources and sinks),
 block-triangular matrix decomposition, and spectral decomposition of `L⁺` and `L⁻`
-(`arXiv:2305.16773v1`, Section 3: `\label{def:compression}`, `\label{prop:compression_on_SF}`
+(`arXiv:2305.16773v2`, Section 3: `\label{def:compression}`, `\label{prop:compression_on_SF}`
 and remark).
 -/
 

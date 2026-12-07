@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import Papers.arxiv_2308_00501.WBDDRules
 
 Combines exhaustive \textsc{WBDD} reduction (`wbddReduceExhaustive`), Rule 7 uniform weight shift
 (`lemma_rr_weight_shift`), and the leaf-attachment gadget (`attachLeaves`, `leafGadgetGraph`,
-`hasWBDDSolution_iff_leafGadget`, `feedbackEdgeNum_leafGadgetGraph_eq`) to prove **Proposition 23
+`hasWBDDSolution_iff_leafGadget`, `fesNum_leafGadgetGraph_eq`) to prove **Proposition 23
 (`thm:bdd_fen`, `main.tex:1001–1014`)**: **Bounded-Degree Deletion** (\textsc{BDD}) parameterized
 by the feedback edge number $\mathrm{fen}$ admits an $O(\mathrm{fen}^2)$ vertex/edge kernel and
 hence a polynomial kernel (`Cslib.Complexity.HasPolyKernel`).
@@ -247,7 +247,7 @@ private lemma leaf_id_div_mod {n i t : ℕ} (ht : t < n) :
 /-- When `H` has canonical vertices `List.range n`, all edges inside `[0, n)`, and
 `ws.getD i 0 ≤ n` for all `i < n`, `(attachLeaves H ws).induced` is isomorphic to
 `leafGadgetGraph H.induced (fun v => ws.getD v.1 0)`. -/
-def attachLeaves_iso {H : Graph} {ws : List ℕ}
+def attachLeavesIso {H : Graph} {ws : List ℕ}
     (hHv : H.vertices = List.range H.vertices.length)
     (hHe : ∀ e ∈ H.edges, e.1 < H.vertices.length ∧ e.2 < H.vertices.length)
     (hcap : ∀ i < H.vertices.length, ws.getD i 0 ≤ H.vertices.length) :
@@ -537,16 +537,16 @@ private lemma bddTrivialNo_not_mem : bddTrivialNo ∉ BDD := by
   exact absurd h0 (by decide)
 
 private lemma graphFEN_bddTrivialYes : graphFEN bddTrivialYes.graph = 0 := by
-  rw [graphFEN_eq, feedbackEdgeNum_eq]
+  rw [graphFEN_eq, SimpleGraph.fesNum_def]
   apply Nat.eq_zero_of_le_zero
-  refine Nat.sInf_le ⟨∅, isFeedbackEdgeSet_iff.mpr ⟨by simp, ?_⟩, by simp⟩
+  refine Nat.sInf_le ⟨∅, SimpleGraph.isFeedbackEdgeSet_iff.mpr ⟨by simp, ?_⟩, by simp⟩
   intro v p hp
   exact (List.not_mem_nil v.2).elim
 
 private lemma graphFEN_bddTrivialNo : graphFEN bddTrivialNo.graph = 0 := by
-  rw [graphFEN_eq, feedbackEdgeNum_eq]
+  rw [graphFEN_eq, SimpleGraph.fesNum_def]
   apply Nat.eq_zero_of_le_zero
-  refine Nat.sInf_le ⟨∅, isFeedbackEdgeSet_iff.mpr ⟨by simp, ?_⟩, by simp⟩
+  refine Nat.sInf_le ⟨∅, SimpleGraph.isFeedbackEdgeSet_iff.mpr ⟨by simp, ?_⟩, by simp⟩
   intro v p hp
   have h3 := hp.three_le_length
   have hnd := hp.support_nodup
@@ -756,9 +756,9 @@ theorem bddKernel_mem_iff (x : BDDInstance) : bddKernel x ∈ BDD ↔ x ∈ BDD 
       set minW := listMin st.weights
       set ws' := st.weights.map (fun w => w - minW)
       set H := relabelGraph st.graph
-      let iso1 := attachLeaves_iso hHv hHe hcap
+      let iso1 := attachLeavesIso hHv hHe hcap
       rw [hasBDDSolution_iso_iff' iso1, ← hasWBDDSolution_iff_leafGadget]
-      let iso2 := relabelGraph_induced_iso hnd
+      let iso2 := relabelGraphInducedIso hnd
       have hw_match : ∀ v : { u // u ∈ H.vertices },
           ws'.getD v.1 0 = colorOf st.graph st.weights (iso2 v).1 - minW := fun v => by
         have hv : v.1 < st.graph.vertices.length := by
@@ -816,8 +816,8 @@ theorem bddKernel_graph_bounds (x : BDDInstance) :
         have hsq : n ^ 2 ≤ (30 * f) ^ 2 := Nat.pow_le_pow_left hn 2
         nlinarith
       · rw [graphFEN_eq]
-        rw [Iso.feedbackEdgeNum_eq (attachLeaves_iso hHv hHe hcap),
-          feedbackEdgeNum_leafGadgetGraph_eq, ← graphFEN_eq, relabelGraph_graphFEN_eq hnd]
+        rw [SimpleGraph.Iso.fesNum_eq (attachLeavesIso hHv hHe hcap),
+          fesNum_leafGadgetGraph_eq, ← graphFEN_eq, relabelGraph_graphFEN_eq hnd]
         exact hfen_st
   · simp only [hok, Bool.false_eq_true, ↓reduceIte, bddTrivialNo, List.length_cons,
       List.length_nil]

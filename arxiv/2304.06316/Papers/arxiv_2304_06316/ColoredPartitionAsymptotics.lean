@@ -9,6 +9,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2304_06316.BesselLaplace
 public import Papers.arxiv_2304_06316.ColoredPartitionContour
 
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Asymptotics
@@ -22,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 This module establishes the convergent Hardy--Ramanujan--Rademacher series of Iskander, Jain, and
 Talvola for the $k$-colored partition function $p_k(n)$ (`1 ≤ k ≤ 12`, `n ≥ 1`), the
 exponentially sharp error bound relative to `rademacherMainProfile`, the `1 + O(1 / √n)`
-asymptotic formula (`\eqref{asym-pk}`), and the `k = 3` series representation (`\eqref{p3-f}`)
+asymptotic formula (Eq. (3.16)), and the `k = 3` series representation (Eq. (5.10))
 used in the strict log-subadditivity proof (`main.tex`,
 `arXiv:2304.06316v1`) under standard Lean axioms.
 
@@ -48,20 +49,20 @@ used in the strict log-subadditivity proof (`main.tex`,
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - `\eqref{p-k}` (`L774--782`): `coloredPartitionRademacherTerm`,
+  - Eq. (3.15) (`L774--782`): `coloredPartitionRademacherTerm`,
     `summable_norm_coloredPartitionRademacherTerm`, `hasSum_coloredPartitionCount_rademacher`,
     `coloredPartitionCount_eq_tsum_rademacher`.
-  - `\eqref{asym-pk}` (`L790--793`):
+  - Eq. (3.16) (`L790--793`):
     `exists_abs_coloredPartitionCount_sub_rademacherMainProfile_le`,
     `coloredPartitionCount_asymp_one_div_sqrt`, `coloredPartitionCount_isEquivalent`.
-  - `\eqref{p3-f}` (`L1351--1353`): `hasSum_coloredPartitionCount_three`,
+  - Eq. (5.10) (`L1351--1353`): `hasSum_coloredPartitionCount_three`,
     `coloredPartitionCount_three_eq_tsum`, `coloredPartitionCount_three_eq_tsum_real`.
 
 ## Formalization notes
 
-In `main.tex` (`L1353`, equation `\eqref{p3-f}`), the prefactor of the $k = 3$ Rademacher series
+In `main.tex` (`L1353`, Eq. (5.10)), the prefactor of the $k = 3$ Rademacher series
 is printed as $2\pi / (8n - 1)^{7/8}$ (and as $2 / (8n - 1)^{9/8}$ after expanding $I_{5/2}$ at
-`L1355`). Substituting $k = 3$ into `\eqref{p-k}` (`L776`) gives
+`L1355`). Substituting $k = 3$ into Eq. (3.15) (`L776`) gives
 $2\pi (n - 3/24)^{-5/4} (3/24)^{5/4} = 2\pi (8n - 1)^{-5/4}$. We formalize the true identity with
 exponent `-(5 / 4)` in `hasSum_coloredPartitionCount_three`, `coloredPartitionCount_three_eq_tsum`,
 and `coloredPartitionCount_three_eq_tsum_real`.
@@ -275,7 +276,7 @@ theorem summable_norm_coloredPartitionRademacherTerm {k n : ℕ} (hk : 1 ≤ k)
 
 /-! ### 3. Exact Rademacher Series for $p_k(n)$ (`1 ≤ k ≤ 12`, `1 ≤ n`) -/
 
-/-- Exact Hardy--Ramanujan--Rademacher series identity (`\eqref{p-k}`) for `1 ≤ k ≤ 12` and
+/-- Exact Hardy--Ramanujan--Rademacher series identity (Eq. (3.15)) for `1 ≤ k ≤ 12` and
 `n ≥ 1` (`HasSum` form). -/
 theorem hasSum_coloredPartitionCount_rademacher {k n : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12)
     (hn1 : 1 ≤ n) :
@@ -665,14 +666,14 @@ theorem hasSum_coloredPartitionCount_rademacher {k n : ℕ} (hk1 : 1 ≤ k) (hk1
           mul_le_mul_of_nonneg_left hdivN hfac_nn
       _ = _ := by ring
 
-/-- Exact Hardy--Ramanujan--Rademacher series representation (`\eqref{p-k}`) for `1 ≤ k ≤ 12` and
+/-- Exact Hardy--Ramanujan--Rademacher series representation (Eq. (3.15)) for `1 ≤ k ≤ 12` and
 `n ≥ 1` (`tsum` form over `ℂ`). -/
 theorem coloredPartitionCount_eq_tsum_rademacher {k n : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12)
     (hn1 : 1 ≤ n) :
     (coloredPartitionCount k n : ℂ) = ∑' p : ℕ, coloredPartitionRademacherTerm k n p :=
   (hasSum_coloredPartitionCount_rademacher hk1 hk12 hn1).tsum_eq.symm
 
-/-! ### 4. Exponential Bound and Asymptotic Equivalence (`\eqref{asym-pk}`) -/
+/-! ### 4. Exponential Bound and Asymptotic Equivalence (Eq. (3.16)) -/
 
 /-- Exponentially sharp error bound between `p_k(n)` and the $p = 1$ leading profile
 `rademacherMainProfile k n` for `1 ≤ k ≤ 12` and `n ≥ 1`:
@@ -733,7 +734,7 @@ theorem exists_abs_coloredPartitionCount_sub_rademacherMainProfile_le {k : ℕ}
         Summable.tsum_le_tsum hterm_le hnorm_shift (hsum_zeta.mul_left _)
     _ = _ := by rw [tsum_mul_left]; dsimp [Z]; ring
 
-/-- Hardy--Ramanujan--Rademacher asymptotic formula (`\eqref{asym-pk}`) with explicit
+/-- Hardy--Ramanujan--Rademacher asymptotic formula (Eq. (3.16)) with explicit
 $O(1 / \sqrt{n})$ relative error for `1 ≤ k ≤ 12` and all `n ≥ 1`. -/
 theorem coloredPartitionCount_asymp_one_div_sqrt {k : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12) :
     ∃ C > (0 : ℝ), ∀ n : ℕ, 1 ≤ n →
@@ -1119,7 +1120,7 @@ theorem coloredPartitionCount_asymp_one_div_sqrt {k : ℕ} (hk1 : 1 ≤ k) (hk12
         add_le_add (hF0_bd n hn1) (hF123_bd n hn1)
     _ = (C₁ + C_ratio) / Real.sqrt (n : ℝ) := by ring
 
-/-- Hardy--Ramanujan--Rademacher asymptotic equivalence (`\eqref{asym-pk}`) for $p_k(n)$ when
+/-- Hardy--Ramanujan--Rademacher asymptotic equivalence (Eq. (3.16)) for $p_k(n)$ when
 `1 ≤ k ≤ 12`. -/
 theorem coloredPartitionCount_isEquivalent {k : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12) :
     (fun n : ℕ ↦ (coloredPartitionCount k n : ℝ)) ~[Filter.atTop]
@@ -1140,7 +1141,7 @@ theorem coloredPartitionCount_isEquivalent {k : ℕ} (hk1 : 1 ≤ k) (hk12 : k �
   · ext n; simp
   · norm_num
 
-/-! ### 5. Exact $k = 3$ Rademacher Series Representation (`\eqref{p3-f}`) -/
+/-! ### 5. Exact $k = 3$ Rademacher Series Representation (Eq. (5.10)) -/
 
 private lemma coloredPartitionRademacherTerm_three_eq {n p : ℕ} (hn1 : 1 ≤ n) :
     coloredPartitionRademacherTerm 3 n p =
@@ -1181,7 +1182,7 @@ private lemma coloredPartitionRademacherTerm_three_eq {n p : ℕ} (hn1 : 1 ≤ n
   have hord : ((3 : ℕ) : ℝ) / 2 + 1 = (5 / 2 : ℝ) := by norm_num
   rw [hpref, harg, hord]
 
-/-- Exact $k = 3$ Rademacher series identity (`\eqref{p3-f}` repaired exponent `-(5 / 4)`) for
+/-- Exact $k = 3$ Rademacher series identity (Eq. (5.10) repaired exponent `-(5 / 4)`) for
 $n \ge 1$ (`HasSum` form over `ℂ`). -/
 theorem hasSum_coloredPartitionCount_three {n : ℕ} (hn1 : 1 ≤ n) :
     HasSum (fun p : ℕ ↦
@@ -1194,7 +1195,7 @@ theorem hasSum_coloredPartitionCount_three {n : ℕ} (hn1 : 1 ≤ n) :
   (hasSum_coloredPartitionCount_rademacher (k := 3) (n := n) (by omega) (by omega) hn1).congr_fun
     fun p ↦ (coloredPartitionRademacherTerm_three_eq hn1).symm
 
-/-- Exact $k = 3$ Rademacher series representation (`\eqref{p3-f}` repaired exponent `-(5 / 4)`)
+/-- Exact $k = 3$ Rademacher series representation (Eq. (5.10) repaired exponent `-(5 / 4)`)
 for $n \ge 1$ (`tsum` form over `ℂ`). -/
 theorem coloredPartitionCount_three_eq_tsum {n : ℕ} (hn1 : 1 ≤ n) :
     (coloredPartitionCount 3 n : ℂ) =
@@ -1206,7 +1207,7 @@ theorem coloredPartitionCount_three_eq_tsum {n : ℕ} (hn1 : 1 ≤ n) :
             (Real.besselI (5 / 2) (muThree n / (p : ℝ)) : ℂ) :=
   (hasSum_coloredPartitionCount_three hn1).tsum_eq.symm
 
-/-- Real-valued $k = 3$ Rademacher series representation (`\eqref{p3-f}` repaired exponent
+/-- Real-valued $k = 3$ Rademacher series representation (Eq. (5.10) repaired exponent
 `-(5 / 4)`) for $n \ge 1$. -/
 theorem coloredPartitionCount_three_eq_tsum_real {n : ℕ} (hn1 : 1 ≤ n) :
     (coloredPartitionCount 3 n : ℝ) =

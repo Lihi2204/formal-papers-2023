@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salvador Pineda, Juan Miguel Morales,
    Álvaro Porras, Concepción Domínguez, "Tight Big-Ms for Optimal Transmission Switching",
-   arXiv:2306.02784, https://arxiv.org/abs/2306.02784v1. Original paper copyright (c) 2023 the
+   arXiv:2306.02784, https://arxiv.org/abs/2306.02784v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import PaperLib.Optimization.IntegerProgramming.BlockFixing
 
 This module defines the canonical data structures, feasible regions, big-M operators, and
 non-switchable shortest-path distance used in Pineda, Morales, Porras, and Domínguez
-(`arXiv:2306.02784v1`, Section II), building on `DirectedMultigraph` and
+(`arXiv:2306.02784v2`, Section II), building on `DirectedMultigraph` and
 `Optimization.{IsBinary, BigMUpper, BigMLower}`.
 
 ## Main declarations
@@ -34,7 +34,7 @@ non-switchable shortest-path distance used in Pineda, Morales, Porras, and Domí
 
 ## Source correspondence
 
-Compiled source `template.tex` (`arXiv:2306.02784v1`, Section II):
+Compiled source `template.tex` (`arXiv:2306.02784v2`, Section II):
 - `\label{eq:OTS_NP}` (1a)–(1i): `PowerGrid`, `SwitchingDispatch`, `genCost`, `minlpFeasibleSet`.
 - `\label{eq:linear}` (2a)–(2b) & `\label{eq:ots_mip}` (3a)–(3b): `SatisfiesBigM`, `relaxedSet`,
   `mipFeasibleSet`, `IsValidBigM`.

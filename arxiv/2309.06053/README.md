@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2309.06053v2`: Confounder Selection via Iterative Graph Expansion
+# Formalization of `arXiv:2309.06053v3`: Confounder Selection via Iterative Graph Expansion
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of F. Richard Guo and Qingyuan Zhao, *Confounder selection via iterative
-graph expansion* (`arXiv:2309.06053v2`), built on canonical directed mixed graph, $m$-separation,
+graph expansion* (`arXiv:2309.06053v3`), built on canonical directed mixed graph, $m$-separation,
 and latent-projection carriers under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`; zero extra axioms).
 
@@ -10,7 +12,7 @@ and latent-projection carriers under standard Lean axioms (`propext`, `Classical
 - **Title**: *Confounder selection via iterative graph expansion*
 - **Author(s)**: F. Richard Guo, Qingyuan Zhao
 - **Copyright**: Copyright © 2023–2026 F. Richard Guo, Qingyuan Zhao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.06053 (`arXiv:2309.06053v2`; initial preprint 2023,
+- **Source**: https://arxiv.org/abs/2309.06053 (`arXiv:2309.06053v3`; initial preprint 2023,
   updated 2026-03-24); DOI: https://doi.org/10.1214/25-aos2577; *The Annals of Statistics*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -27,9 +29,9 @@ and latent-projection carriers under standard Lean axioms (`propext`, `Classical
   (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiomatized pillars. Every
   mathematical definition, lemma, proposition, theorem, corollary, algorithm, graphoid property,
   and worked graphical example in the compiled source `main.tex`
-  (`arXiv:2309.06053v2`) is formalized.
+  (`arXiv:2309.06053v3`) is formalized.
 - **Source discrepancies and repairs**: Three mathematical statement discrepancies in
-  `arXiv:2309.06053v2`—concerning Eq. (5) and the second part of Theorem 3,
+  `arXiv:2309.06053v3`—concerning Eq. (5) and the second part of Theorem 3,
   the conditioning set and admissibility condition in Theorem 4 / Algorithm 1 / Algorithm 3,
   and the Section 5.4 common-cause formula plus `if IsObserved(C)` branching in Algorithm 2—are
   logged in [Formalization Notes](#formalization-notes), witnessed by compiling finite DAG/ADMG counterexamples under
@@ -113,7 +115,7 @@ root module `Papers/arxiv_2309_06053.lean`:
 
 Below is a summary of the mathematical statement discrepancies encountered while formalizing
 F. Richard Guo and Qingyuan Zhao, *Confounder selection via iterative graph expansion*
-(`arXiv:2309.06053v2`, source file `main.tex`), followed by detailed analyses, counterexamples,
+(`arXiv:2309.06053v3`, source file `main.tex`), followed by detailed analyses, counterexamples,
 and sharp repairs. Every counterexample, refutation, and sharp repair below is formally proved in
 Lean 4 inside `namespace Papers.arxiv_2309_06053` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
@@ -140,7 +142,7 @@ Lean 4 inside `namespace Papers.arxiv_2309_06053` under standard Lean axioms (`p
 
 ### Erratum 1: Equation (5) and the Second Part of Theorem 3
 
-- **Source locations (`arXiv:2309.06053v2`)**:
+- **Source locations (`arXiv:2309.06053v3`)**:
   - Theorem 3 (Section 5.1, `main.tex:1585–1598`, especially lines `1595–1598`).
   - Eq. (5) and the preceding justification (Section 5.1, `main.tex:1607–1615`).
 
@@ -204,7 +206,7 @@ Lean 4 inside `namespace Papers.arxiv_2309_06053` under standard Lean axioms (`p
 
 ### Erratum 2: Theorem 4, Algorithm 1, and Algorithm 3 Conditioning Set and Admissibility
 
-- **Source locations (`arXiv:2309.06053v2`)**:
+- **Source locations (`arXiv:2309.06053v3`)**:
   - Theorem 4 (Section 5, `main.tex:1710–1722`).
   - Algorithm 1 (Section 5, line 15, `main.tex:1755–1756`).
   - Algorithm 3 (lines 12–13, `main.tex:3197–3198`).
@@ -262,7 +264,7 @@ Erratum 1:
 
 ### Erratum 3: Section 5.4 Common-Cause Characterization and `if IsObserved(C)` in Algorithm 2
 
-- **Source locations (`arXiv:2309.06053v2`)**:
+- **Source locations (`arXiv:2309.06053v3`)**:
   - Common-cause characterization display (Section 5.4, `main.tex:1849–1853`).
   - Algorithm 2 (Section 5.4, lines 18–26, `main.tex:1828–1839`).
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Lang Tong, "Dynamic Net
-   Metering for Energy Communities", arXiv:2306.13677 (v1), https://arxiv.org/abs/2306.13677v1,
+   Metering for Energy Communities", arXiv:2306.13677 (v3), https://arxiv.org/abs/2306.13677v3,
    DOI: https://doi.org/10.1109/TEMPR.2024.3354162. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes Section II-D, Section III, and the threshold primitives of Section IV-A of
 Ahmed S. Alahmed and Lang Tong, *Dynamic Net Metering for Energy Communities*
-(`arXiv:2306.13677v1`), under standard Lean axioms:
+(`arXiv:2306.13677v3`), under standard Lean axioms:
 
 1. **Section II-D Axiomatic Community Pricing (`formulation_v2.tex`, Axioms 1–4 and Definition 1)**:
    uniform payment functions (`IsUniformPayment`), monotonicity and
@@ -73,7 +73,7 @@ consumption threshold function `coalitionThreshold`
 
 ## Formalization Notes
 
-* `DECWel_v2.tex` line 44 (`arXiv:2306.13677v1`): the prose definition of Stackelberg equilibrium
+* `DECWel_v2.tex` line 44 (`arXiv:2306.13677v3`): the prose definition of Stackelberg equilibrium
   drops `"for"` in `(a)` (`all \chi \in \mathcal{X}`) and writes `\chi`-independent `\psi^*` with
   `\forall \psi \in \Psi` in `(b)` on an expression with free `\chi`. `IsStackelbergEquilibrium`
   and `IsExpectedStackelbergEquilibrium` formalize the coherent bi-level problem defined in

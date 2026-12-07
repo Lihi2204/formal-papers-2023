@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Wang, Guoce Xin, Yingrui Zhang,
-   "Inverting the General Order Sweep Map", arXiv:2307.15357v1, https://arxiv.org/abs/2307.15357v1.
+   "Inverting the General Order Sweep Map", arXiv:2307.15357v2, https://arxiv.org/abs/2307.15357v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Tightness of Algorithm $\mathrm{VIB}$ and Bijectivity of the Order Sweep Map
 
 Formalization of Section 4 (Theorem 16, Algorithm $\mathrm{InvOSweep}$) and Theorem 5 of Ying Wang,
-Guoce Xin, and Yingrui Zhang, *"Inverting the General Order Sweep Map"* (`arXiv:2307.15357v1`),
+Guoce Xin, and Yingrui Zhang, *"Inverting the General Order Sweep Map"* (`arXiv:2307.15357v2`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -46,7 +46,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2307.15357v1` (`1_OrderSweepGeneral.tex`), Theorem 5 (`\label{t-mainresult}`,
+- `arXiv:2307.15357v2` (`1_OrderSweepGeneral.tex`), Theorem 5 (`\label{t-mainresult}`,
   lines 296--299), Figure 4 (`\label{fig:GenSweep}`, `X-Ordersweep.png`), and Section 4
   (`\label{s-VIB}`, lines 585--657).
 

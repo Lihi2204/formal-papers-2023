@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abel Douzal and Ferdinand Jacobé de
-   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v1),
+   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v2),
    https://arxiv.org/abs/2306.02041. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.Measure
 This module formalizes the Hausdorff continuity and dimension-dependent discontinuity analysis of
 the exterior convexity measure $m_{\mathrm{CE}}$ from Section 4.3 (line 411 and Table 1, line 421)
 of Abel Douzal and Ferdinand Jacobé de Naurois, *Continuous Convexity Measures*
-    (arXiv:2306.02041v1).
+    (arXiv:2306.02041v2).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ of Abel Douzal and Ferdinand Jacobé de Naurois, *Continuous Convexity Measures*
 
 ## Source correspondence
 
-References to `main_eng.tex` (`arXiv:2306.02041v1`):
+References to `main_eng.tex` (`arXiv:2306.02041v2`):
 - Section 4.3 (line 411 and Table 1, line 421): continuity vs. discontinuity of $m_{\mathrm{CE}}$.
 
 ## Formalization Notes
@@ -546,14 +546,14 @@ private lemma tendsto_thinBoxBoundary {n : ℕ} (hn : 2 ≤ n) :
 /-- For every `n ≥ 2`, `ce` is discontinuous on `NonemptyCompacts (EuclideanSpace ℝ (Fin n))`,
 witnessed by shrinking box boundaries converging to a unit segment (`ce Q_k = 1` along positive
 convex-hull-volume sets, while `ce (segment ℝ 0 e₀) = 0`, refuting line 411 and Table 1 at line
-421 of arXiv:2306.02041v1). -/
+421 of arXiv:2306.02041v2). -/
 theorem not_continuous_ce {n : ℕ} (hn : 2 ≤ n) :
     ¬ Continuous (ce (E := EuclideanSpace ℝ (Fin n))) :=
   not_continuous_const_seq (tendsto_thinBoxBoundary hn) (ce_thinBoxBoundary hn) (by
     rw [ce_eq_zero_of_convex (convex_segment 0 _)]; exact one_ne_zero)
 
 /-- For every `n ≥ 2`, `ce` is discontinuous on `NontrivialCompacts (EuclideanSpace ℝ (Fin n))`
-(refuting line 411 and Table 1 at line 421 of arXiv:2306.02041v1). -/
+(refuting line 411 and Table 1 at line 421 of arXiv:2306.02041v2). -/
 theorem not_continuous_ce_nontrivial {n : ℕ} (hn : 2 ≤ n) :
     ¬ Continuous (fun A : NontrivialCompacts (EuclideanSpace ℝ (Fin n)) ↦ ce A.1) :=
   not_continuous_const_seq (tendsto_subtype_rng.mpr (tendsto_thinBoxBoundary hn) :

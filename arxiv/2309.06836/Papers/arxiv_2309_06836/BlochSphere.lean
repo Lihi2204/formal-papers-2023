@@ -41,13 +41,12 @@ Kirkwood-Dirac distribution among general quasi-probabilities for finite-state q
 ## Source correspondence
 
 Corresponds to `umekawa-lee-hatano.tex` (`arXiv:2309.06836v1`):
-- Subsection 3.1 (`\label{SU(2)}`,
-  lines 338–389): `pauliMat`, `spinHalf`, `spinHalf_commutator`, `spinHalf_casimir`,
-  `eigenvalueFinset_spinHalf`, `blochVec`, `eq_half_one_add_pauli_blochVec`,
-  `isDensityMatrix_iff_blochVec`.
-- Subsection 3.2 (`\label{J1の指数}`, lines 395–410, 470–578) and
-  Subsection 3.4 (`\label{J1の指数関数}`, lines 845–861):
-  `unitaryExp_spinHalf_zero`, `unitaryExp_spinHalf_one`, `rhoZPlus`, `rhoZMinus`, `rhoYPlus`.
+- Subsection 3.1 (Equations (31)–(34), lines 338–389): `pauliMat`, `spinHalf`,
+  `spinHalf_commutator`, `spinHalf_casimir`, `eigenvalueFinset_spinHalf`, `blochVec`,
+  `eq_half_one_add_pauli_blochVec`, `isDensityMatrix_iff_blochVec`.
+- Subsection 3.2 (Equations (35)–(36), lines 395–410, 470–578) and Subsection 3.4
+  (Equations (78)–(79), lines 845–861): `unitaryExp_spinHalf_zero`, `unitaryExp_spinHalf_one`,
+  `rhoZPlus`, `rhoZMinus`, `rhoYPlus`.
 
 ## Formalization notes
 

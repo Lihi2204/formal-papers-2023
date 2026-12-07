@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Wang, Xiangru Xu, "Immersion and
    Invariance-based Disturbance Observer and Its Application to Safe Control", arXiv:2309.06718
-   (v1), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Constructions.UnitInterval
 Augmented plant dynamics, off-the-manifold and scaled estimation errors, observer gain $\psi(x, u)$,
 ideal PDE disturbance-observer benchmark, Hadamard coordinate-slice decomposition, and
 approximation integral $\beta(x, \hat{x}, u)$ with partial Jacobians and Leibniz integral rule for
-`arXiv:2309.06718v1`, proved under standard Lean axioms.
+`arXiv:2309.06718v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ approximation integral $\beta(x, \hat{x}, u)$ with partial Jacobians and Leibniz
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2309.06718v1`), Section III
+From `main.tex` (`arXiv:2309.06718v2`), Section III
 (`\label{sec:dob}`, lines 226–433):
 * Augmented plant `\label{eqnsys}` (eqs. (7a)–(7b)), time-varying manifold $\mathcal{M}(t)$
   (line 241), disturbance error `\label{ed}` (eq. (8)), scaled error `\label{eqz}` (eq. (9)), state

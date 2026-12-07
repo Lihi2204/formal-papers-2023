@@ -1,20 +1,22 @@
 # Multi-Active/Passive-IRS Enabled Wireless Information and Power Transfer: Active IRS Deployment and Performance Analysis
 
-Lean 4 formalization of Min Fu, Weidong Mei, and Rui Zhang, *"Multi-Active/Passive-IRS Enabled Wireless Information and Power Transfer: Active IRS Deployment and Performance Analysis"*, `arXiv:2301.05469v1` (`Deployment_CL_final.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Min Fu, Weidong Mei, and Rui Zhang, *"Multi-Active/Passive-IRS Enabled Wireless Information and Power Transfer: Active IRS Deployment and Performance Analysis"*, `arXiv:2301.05469v2` (`Deployment_CL_final.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Multi-Active/Passive-IRS Enabled Wireless Information and Power Transfer: Active IRS Deployment and Performance Analysis*
 - **Author(s)**: Min Fu, Weidong Mei, Rui Zhang
 - **Copyright**: Copyright © 2023 Min Fu, Weidong Mei, Rui Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.05469 (`arXiv:2301.05469v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2301.05469 (`arXiv:2301.05469v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all mathematical models, closed-form channel factorizations, stochastic second-order expectations, optimal BS/IRS beamforming designs, closed-form active IRS (AIRS) deployment theorems (Propositions 1 and 2), asymptotic scaling laws, analytical benchmark comparisons, and Section V numerical parameter instantiations from `arXiv:2301.05469v1` under standard Lean axioms (no custom axioms or external axiomatic assumptions).
+This formalization covers all mathematical models, closed-form channel factorizations, stochastic second-order expectations, optimal BS/IRS beamforming designs, closed-form active IRS (AIRS) deployment theorems (Propositions 1 and 2), asymptotic scaling laws, analytical benchmark comparisons, and Section V numerical parameter instantiations from `arXiv:2301.05469v2` under standard Lean axioms (no custom axioms or external axiomatic assumptions).
 
 Specifically, the formalization establishes:
 
@@ -55,22 +57,22 @@ Specifically, the formalization establishes:
 
 ## Formalization Notes
 
-All references below refer to the compiled LaTeX source `Deployment_CL_final.tex` (`arXiv:2301.05469v1`). In each case, a concrete Lean counterexample under standard Lean axioms witnesses the literal printed expression, and the formalization proves the exact repaired statement (with all downstream results remaining valid):
+All references below refer to the compiled LaTeX source `Deployment_CL_final.tex` (`arXiv:2301.05469v2`). In each case, a concrete Lean counterexample under standard Lean axioms witnesses the literal printed expression, and the formalization proves the exact repaired statement (with all downstream results remaining valid):
 
-1. **Trailing Steering Vector Index in AIRS-to-User Channel (Equation 5, `Deployment_CL_final.tex:170`, `arXiv:2301.05469v1`)**:
+1. **Trailing Steering Vector Index in AIRS-to-User Channel (Equation 5, `Deployment_CL_final.tex:170`, `arXiv:2301.05469v2`)**:
    Expanding $\bm h^{\sf H}_{AR}(l) = \bm g^{\sf H}_{J,J+1} \prod_{k=l}^{J-1} \bm \Phi_{k+1} \bm S_{k,k+1}$ leaves the outgoing transmit steering vector $\tilde{\bm s}^{\sf H}_{l,l+1,t}$ of AIRS $l$ on the right, whereas `\eqref{Eq:AIRS-Rx channel}` writes $\tilde{\bm s}^{\sf H}_{J,J+1,t}$ (which agrees when $l = J$ or when the two steering vectors coincide). Repaired in `Papers.arxiv_2301_05469.airsRxRow_eq` and witnessed by `Papers.arxiv_2301_05469.airsRxRow_paperEq_counterexample` ($J = 2, l = 1, N_a = N_p = 2$, genuine `upaSteeringVec` vectors).
 
-2. **Sign of Optimal IRS Phase Shift (Equation 11, `Deployment_CL_final.tex:216`, `arXiv:2301.05469v1`)**:
+2. **Sign of Optimal IRS Phase Shift (Equation 11, `Deployment_CL_final.tex:216`, `arXiv:2301.05469v2`)**:
    Maximizing $|A_k| = \left|\sum_{n=1}^{N_k} e^{j\theta_{k,n}} [\tilde{\bm s}_{k-1,k,r}]_n [\tilde{\bm s}^{\sf H}_{k,k+1,t}]_n\right|$ requires cancelling the phase via $\theta_{k,n} \equiv -\arg([\tilde{\bm s}_{k-1,k,r}]_n [\tilde{\bm s}^{\sf H}_{k,k+1,t}]_n) \pmod{2\pi}$, whereas `\eqref{Eq:IRS phase}` omits the minus sign. Repaired in `Papers.arxiv_2301_05469.optimalIrsPhase` and `Papers.arxiv_2301_05469.steeringAlignment_optimalIrsPhase`, and witnessed by `Papers.arxiv_2301_05469.irsPhase_paperEq_counterexample` ($N = 2$, genuine `ulaSteeringVec` vectors).
 
-3. **Midpoint $l = (J+1)/2$ Asymptotic Prefactor in WIT SNR (Equation 13, `Deployment_CL_final.tex:229`, `arXiv:2301.05469v1`)**:
+3. **Midpoint $l = (J+1)/2$ Asymptotic Prefactor in WIT SNR (Equation 13, `Deployment_CL_final.tex:229`, `arXiv:2301.05469v2`)**:
    The second branch of `\eqref{Eq:SNR-Np}` states $\gamma(l) \to C_a N_a (N_p \kappa_I)^{2(J-l)}/\sigma^2$ for all $l \ge (J+1)/2$. The big-O order $\mathcal{O}(N_p^{2(J-l)})$ holds for all $l \ge (J+1)/2$ (`Papers.arxiv_2301_05469.gammaOpt_isBigO_right`) and the ratio limit $1$ holds for strict inequality $l > (J+1)/2$ (`Papers.arxiv_2301_05469.tendsto_gammaOpt_ratio_right`), but at the midpoint $l = (J+1)/2$ (for odd $J > 1$) both denominator terms $C_a (N_p \kappa_I)^{2(J-l)}$ and $C_t (N_p \kappa_I)^{2(l-1)}$ share order $(N_p \kappa_I)^{J-1}$, giving the exact asymptotic prefactor $\frac{C_a C_t}{C_a + C_t}$ (`Papers.arxiv_2301_05469.tendsto_gammaOpt_ratio_mid`). Witnessed at $C_a = C_t = \sigma^2 = \kappa_I = N_a = 1$, $J = 3$, $l = 2$ by `Papers.arxiv_2301_05469.gammaOpt_asymptotic_mid_paperEq_counterexample`.
 
-4. **Asymptotic Prefactor at $l = 1$ in WPT Received Power (Equation 26, `Deployment_CL_final.tex:392`, `arXiv:2301.05469v1`)**:
+4. **Asymptotic Prefactor at $l = 1$ in WPT Received Power (Equation 26, `Deployment_CL_final.tex:392`, `arXiv:2301.05469v2`)**:
    Equation `\eqref{Eq:power-Np}` states $Q(l) \to C_a N_a (N_p \kappa_I)^{2(J-l)}$ as $N_p \to \infty$. The big-O order $\mathcal{O}(N_p^{2(J-l)})$ holds uniformly for all $1 \le l \le J$ (`Papers.arxiv_2301_05469.powerOpt_isBigO`) and the ratio limit $1$ holds for all $1 < l \le J$ (`Papers.arxiv_2301_05469.tendsto_powerOpt_ratio_of_one_lt`). At $l = 1$, however, $(N_p \kappa_I)^{2(l-1)} = 1$, so the AIRS amplification noise matches the signal power order and contributes to the prefactor: $Q(1) = \frac{C_a (C_t N_a + \sigma^2)}{C_t + \sigma^2} (N_p \kappa_I)^{2(J-1)}$ (`Papers.arxiv_2301_05469.powerOpt_one_eq`, `Papers.arxiv_2301_05469.tendsto_powerOpt_one_ratio`), whose ratio against $C_a N_a (N_p \kappa_I)^{2(J-1)}$ is $(C_t N_a + \sigma^2)/(N_a(C_t + \sigma^2)) \neq 1$ whenever $N_a \neq 1$ and $\sigma^2 > 0$. Witnessed at $C_a = C_t = \sigma^2 = \kappa_I = 1$, $N_a = 2$, $J = 2$, $l = 1$ by `Papers.arxiv_2301_05469.powerOpt_asymptotic_one_paperEq_counterexample`.
 
-5. **Missing $\kappa_B^2$ Factors in the Derivative of $Q(l)$ (Proof of Proposition 2, `Deployment_CL_final.tex:421`, `arXiv:2301.05469v1`)**:
+5. **Missing $\kappa_B^2$ Factors in the Derivative of $Q(l)$ (Proof of Proposition 2, `Deployment_CL_final.tex:421`, `arXiv:2301.05469v2`)**:
    Differentiating $Q(l)$ yields numerator $C_t^2 N_a f^2(l) + 2 C_t \sigma^2 \kappa_B^2 f(l) + \sigma^4 \kappa_B^4$; line 421 omits a factor of $\kappa_B^2$ on the last two terms (leaving the sign $\frac{\partial Q(l)}{\partial l} > 0$ and the conclusion $l_2^\star = J$ unaffected). Repaired in `Papers.arxiv_2301_05469.hasDerivAt_powerOptReal` and `Papers.arxiv_2301_05469.powerOpt_le_powerOpt_J`, and witnessed at $\kappa_B = 2$ by `Papers.arxiv_2301_05469.powerOpt_deriv_paperEq_counterexample`.
 
-6. **Parenthesization in $\rho_1$ for WPT Comparison with Scheme 1 (Equation 30, `Deployment_CL_final.tex:478-481`, `arXiv:2301.05469v1`)**:
+6. **Parenthesization in $\rho_1$ for WPT Comparison with Scheme 1 (Equation 30, `Deployment_CL_final.tex:478-481`, `arXiv:2301.05469v2`)**:
    In $Q_{\mathrm{A}}^\star / Q_{\mathrm{A}}^{\mathrm{mid}} = (N_p \kappa_I)^{1-J}(1 + \rho_1)$, the numerator factor of $\rho_1$ is $1 - (N_p \kappa_I)^{J-1}$ rather than $(1 - N_p \kappa_I)^{J-1}$. Repaired in `Papers.arxiv_2301_05469.wptMidResidualRho1` and `Papers.arxiv_2301_05469.powerOptimalAirs_div_powerMidAirs_eq`, and witnessed at $J = 3, N_p \kappa_I = 1/2$ by `Papers.arxiv_2301_05469.wptMidResidualRho1_paperEq_counterexample`.

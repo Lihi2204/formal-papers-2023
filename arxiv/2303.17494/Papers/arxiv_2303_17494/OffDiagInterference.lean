@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalizes the off-diagonal counterexample (`Eqs. 1039, 1044`) and destructive-interference zero
 integrals (`L1048`) of Etienne Granet, *"Wavelet representation of hardcore bosons"*,
-`arXiv:2303.17494v1`, under standard Lean axioms (omitting the `%`-commented `U_t` remarks
+`arXiv:2303.17494v2`, under standard Lean axioms (omitting the `%`-commented `U_t` remarks
 L1059–L1156 of the source file):
 
 1. Explicit `IsSmoothHydrodynamicLimit` witness
@@ -30,7 +30,7 @@ L1059–L1156 of the source file):
    `integral_hydroOffDiagSinglePassage_eq_zero` (`L1048`).
 3. Full periodic integral `integral_hydroOffDiagLimit_period_eq_zero` on `[0, n / (2 t κ))`.
 
-## Source correspondence (`main.tex`, `arXiv:2303.17494v1`)
+## Source correspondence (`main.tex`, `arXiv:2303.17494v2`)
 * `\label{palphadelta}` (`Eqs. 1039, 1044`, `L1048`):
   `exists_smoothHydrodynamicLimit_offDiag_counterexample`, `hydroOffDiagSinglePassage`,
   `hydroOffDiagLimit_eq_singlePassage_of_lt`, `integral_hydroOffDiagSinglePassage_eq_zero`,

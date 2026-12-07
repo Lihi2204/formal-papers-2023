@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -32,13 +32,13 @@ Provides the non-equidistribution lemma for finite-range real functions modulo `
 lattice geometry and deconvolution helpers in `ℤ² × ZMod p`, symmetric Cesàro average lemmas,
 and cyclic-quotient coordinates used in the prime-torsion lifting proof of Theorem 8.3 of Tom
 Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
-*Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis
+*Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis
 2024:13).
 
 ## Source correspondence
 
-Supports `main.tex` (`arXiv:2301.11255`), Section 8.4
-(lines 1397–1411), `\label{thm:tiling_Z2_times_prime}`.
+Supports `main.tex` (`arXiv:2301.11255v4`), Section 8.4
+(`main.tex:1397-1411`), Theorem 8.3.
 
 ## Formalization Notes
 

@@ -1,6 +1,8 @@
-# Multi-Population Opinion Dynamics Model (`arXiv:2311.16986v2`)
+# Multi-Population Opinion Dynamics Model (`arXiv:2311.16986v1`)
 
-Lean 4 formalization of the mathematical definitions, models, propositions, theorems, examples, and analytical case-study regimes in *Multi-population opinion dynamics model* (`arXiv:2311.16986v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2311_16986`.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, models, propositions, theorems, examples, and analytical case-study regimes in *Multi-population opinion dynamics model* (`arXiv:2311.16986v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2311_16986`.
 
 ## Formalization Notes
 
@@ -8,13 +10,13 @@ Lean 4 formalization of the mathematical definitions, models, propositions, theo
 - **Stubbornness range**: Section 2 introduces $\alpha_i \in [0, 1]$; our well-posedness and $\Omega^N$-invariance theorems generalize this standing range to $\alpha_i \ge 0$ (`exists_escape_omega_of_neg_stubbornness` verifies sharpness when $\alpha < 0$).
 - **One-dimensional Wasserstein formulas and typographical conventions**: In Section 3 (lines 519–522), the display integral over $\Omega = [-1, 1]$ holds directly for CDFs at $p = 1$ (`dist_omegaWasserstein_one_eq_setIntegral_cdf`, since CDFs of $\Omega$-supported probability measures agree outside $[-1, 1]$), while for $1 \le p < \infty$ quantile functions are integrated over $(0, 1)$ with values in $\Omega$ (`dist_omegaWasserstein_eq_quantile_rpow`). Similarly, in Examples 4.1–4.2 and Subsection 7.1, the threshold condition written $W_p(\mu_{\mathcal{X}_t^i}, \mu_{\mathcal{X}_t^j}) \le \sigma_i$ inside identity-invariant kernels $K(\mu_0^{\Lambda(i)}, \mu_0^{\Lambda(j)}, \sigma_i)$ is formalized on the initial group distributions $W_p(\mu_0^{\Lambda(i)}, \mu_0^{\Lambda(j)}) \le \sigma_i$ matching the surrounding model equations, and `\eqref{def-empirical}` averages over $k \in \Lambda(j)$ (`subpopEmpiricalMeasure`).
 
-The notes below record two statement discrepancies identified while formalizing Tigran Bakaryan, Yuliang Gu, Naira Hovakimyan, Tarek Abdelzaher, and Christian Lebiere, *Multi-population opinion dynamics model* (`arXiv:2311.16986v2`, `Multi-population-v2.tex`), together with the corresponding counterexamples and amended hypotheses verified in Lean 4 under standard Lean axioms.
+The notes below record two statement discrepancies identified while formalizing Tigran Bakaryan, Yuliang Gu, Naira Hovakimyan, Tarek Abdelzaher, and Christian Lebiere, *Multi-population opinion dynamics model* (`arXiv:2311.16986v1`, `Multi-population-v2.tex`), together with the corresponding counterexamples and amended hypotheses verified in Lean 4 under standard Lean axioms.
 
 ---
 
 ### 1. Smoothness Condition in Section 5.2, Example 5.3
 
-- **Source location**: `Multi-population-v2.tex` (`arXiv:2311.16986v2`), Section 5.2, Assumption 1 (`\label{assump-Lip-ker}`, lines 844–846) and Example 5.3 (`\label{exam-ass-Lip-ker}`, lines 847–850).
+- **Source location**: `Multi-population-v2.tex` (`arXiv:2311.16986v1`), Section 5.2, Assumption 1 (`\label{assump-Lip-ker}`, lines 844–846) and Example 5.3 (`\label{exam-ass-Lip-ker}`, lines 847–850).
 - **Source statement**: Assumption 1 requires $\varepsilon > 0$, $\kappa_d(\cdot, \varepsilon) \in C^1(\mathbb{R}^2)$, global Lipschitz continuity of $\kappa_d(\cdot, \varepsilon)$ and $\kappa_d^e(x, y, \varepsilon) = \kappa_d(x, y, \varepsilon) y$ on $\mathbb{R}^2$, and bounds $c \le \kappa_d(x, y, \varepsilon) \le 1$ for some $c > 0$. Immediately afterward, Example 5.3 presents as an instance satisfying Assumption 1 any function $\kappa_d(\cdot, \varepsilon)$ that is Lipschitz on $[-2, 2]^2$, equal to $c > 0$ outside $[-2, 2]^2$ (written $x, y \in \mathbb{R} \setminus [-2, 2]$), and bounded in $[c, 1]$ on $\mathbb{R}^2$.
 - **Note**: Even under the exterior-complement reading $(x, y) \in \mathbb{R}^2 \setminus [-2, 2]^2$, Lipschitz continuity restricted to $[-2, 2]^2$ together with constancy outside $[-2, 2]^2$ and values in $[c, 1]$ allows jump discontinuities across $\partial([-2, 2]^2)$; moreover, even imposing global Lipschitz continuity on all of $\mathbb{R}^2$ allows piecewise-linear corners where $C^1(\mathbb{R}^2)$ differentiability fails:
   1. `Papers.arxiv_2311_16986.boxStepKernel_satisfies_example_hypotheses_and_not_isIntegratedLocalKernel` (`Papers/arxiv_2311_16986/IntegratedMeanFieldKernels.lean`): `boxStepKernel`, equal to $1$ on $[-2, 2]^2$ and $1/2$ outside $[-2, 2]^2$, is $0$-Lipschitz on $[-2, 2]^2$, equals $c = 1/2 > 0$ outside $[-2, 2]^2$, and takes values in $[1/2, 1] \subseteq [0, 1]$, yet is discontinuous on $\mathbb{R}^2$ and therefore does not satisfy `IsIntegratedLocalKernel`.
@@ -25,7 +27,7 @@ The notes below record two statement discrepancies identified while formalizing 
 
 ### 2. Range Bound on the Decaying Factor $\beta_i(t)$ in Section 4 (`\eqref{multi-p-invar}`)
 
-- **Source location**: `Multi-population-v2.tex` (`arXiv:2311.16986v2`), Section 4, `\eqref{multi-p-invar}` and normalization formula $Z_\beta$ (lines 555–565).
+- **Source location**: `Multi-population-v2.tex` (`arXiv:2311.16986v1`), Section 4, `\eqref{multi-p-invar}` and normalization formula $Z_\beta$ (lines 555–565).
 - **Source statement**: Equation `\eqref{multi-p-invar}` defines the identity-invariant multi-population dynamics
   $$\frac{\mathrm{d}X_t^i}{\mathrm{d}t} = -\alpha_i X_t^i + \frac{\alpha_i}{Z_\beta} \sum_{\Lambda(j) \in I} \beta_i(t) K(\mu_0^{\Lambda(i)}, \mu_0^{\Lambda(j)}, \sigma_i) \sum_{j \in \Lambda(j)} \kappa_d(X_t^i, X_t^j, \varepsilon_i) X_t^j$$
   with normalization constant $Z_\beta = \sum_{j=1}^N K(\mu_0^{\Lambda(i)}, \mu_0^{\Lambda(j)}, \sigma_i)\kappa_d(X_t^i, X_t^j, \varepsilon_i)$ omitting $\beta_i(t)$, and remarks without specifying range bounds on $\beta_i(t)$ that well-definiteness of `\eqref{multi-p-invar}` (including invariance of $\Omega^N = [-1, 1]^N$) follows from Proposition 5.2.
@@ -39,14 +41,14 @@ The notes below record two statement discrepancies identified while formalizing 
 - **Title**: *Multi-population opinion dynamics model*
 - **Author(s)**: Tigran Bakaryan, Yuliang Gu, Naira Hovakimyan, Tarek Abdelzaher, Christian Lebiere
 - **Copyright**: Copyright © 2023 Tigran Bakaryan, Yuliang Gu, Naira Hovakimyan, Tarek Abdelzaher, Christian Lebiere (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.16986 (`arXiv:2311.16986v2`, `Multi-population-v2.tex`); arXiv math.DS (2023)
+- **Source**: https://arxiv.org/abs/2311.16986 (`arXiv:2311.16986v1`, `Multi-population-v2.tex`); arXiv math.DS (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage**: Formalizes Sections 2–7 of `arXiv:2311.16986v2`, including all analytical propositions, theorems, remarks, kernel classes, Wasserstein population-similarity properties, and mathematical realizations of the examples and Section 7 case studies (accompanied by closed-form Filippov and continuity-equation trajectories where the source illustrates qualitative regimes numerically in Figures 1–18). Two statement discrepancies in Example 5.3 and Section 4 `\eqref{multi-p-invar}` are documented with compiling counterexamples in `## Formalization Notes`.
+- **Coverage**: Formalizes Sections 2–7 of `arXiv:2311.16986v1`, including all analytical propositions, theorems, remarks, kernel classes, Wasserstein population-similarity properties, and mathematical realizations of the examples and Section 7 case studies (accompanied by closed-form Filippov and continuity-equation trajectories where the source illustrates qualitative regimes numerically in Figures 1–18). Two statement discrepancies in Example 5.3 and Section 4 `\eqref{multi-p-invar}` are documented with compiling counterexamples in `## Formalization Notes`.
 
 ## Module Architecture
 

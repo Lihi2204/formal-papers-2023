@@ -9,11 +9,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_06316.AnalyticSeries
-public import Papers.arxiv_2304_06316.BesselLaplace
-public import Papers.arxiv_2304_06316.CircleMethodAsympBounds
+public import Papers.arxiv_2304_06316.CircleMethodDecomposition
 public import Papers.arxiv_2304_06316.ColoredPartitionAsymptotics
-public import Papers.arxiv_2304_06316.ParameterBounds
+
+import Papers.arxiv_2304_06316.AnalyticSeries
+import Papers.arxiv_2304_06316.BesselLaplace
+import Papers.arxiv_2304_06316.CircleMethodAsympBounds
+import Papers.arxiv_2304_06316.CircleMethodErrBounds
+import Papers.arxiv_2304_06316.ParameterBounds
 
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Asymptotics
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -27,20 +30,20 @@ This module establishes the five main asymptotic theorems from Section 1 (`L224�
 `main.tex` (`arXiv:2304.06316v1`) for all `1 ≤ k ≤ 12` and odd
 modulus `c` under standard Lean axioms:
 
-1. **Theorem 1.1 (`\label{asym-M}`, `L224–240`)**:
+1. **Theorem 1.1 (`L224–240`)**:
    - `Papers.«arxiv-2304.06316».kCrankModCount_asymp_reduced`: full asymptotic Rademacher--Bessel
      expansion for arbitrary odd `c` via reduced fractions `(\beta/\gcd(\beta,c), c/\gcd(\beta,c))`.
-   - `Papers.«arxiv-2304.06316».kCrankModCount_asymp_prime`: verbatim `\eqref{eq-asym-M}` formula
+   - `Papers.«arxiv-2304.06316».kCrankModCount_asymp_prime`: verbatim Eq. (1.4) formula
      for odd prime `c`.
-2. **Exponential Dominance and Theorem 1.2 (`\label{c-asym}`, `L243–249`)**:
+2. **Exponential Dominance and Theorem 1.2 (`L243–249`)**:
    - `Papers.«arxiv-2304.06316».exists_abs_kCrankModCount_sub_div_le`: exponential dominance of
      `p_k(n) / c` over the non-trivial Fourier modes for all `1 ≤ k ≤ 12`, odd `c`, `a : ℤ`.
    - `Papers.«arxiv-2304.06316».kCrankModCount_isEquivalent_coloredPartitionCount` and
      `Papers.«arxiv-2304.06316».kCrankModCount_isEquivalent_asymp`.
-3. **Theorem 1.4 (`\label{addi}`, `L261–267`)**:
+3. **Theorem 1.4 (`L261–267`)**:
    - `Papers.«arxiv-2304.06316».kCrankModCount_eventually_log_subadd`: asymptotic strict
      log-subadditivity $M_k(a, c; n_1) M_k(a, c; n_2) > M_k(a, c; n_1 + n_2)$.
-4. **Theorem 1.5 (`\label{ineq-concave}`, `L269–275`) and Corollary 1.6 (`L278–283`)**:
+4. **Theorem 1.5 (`L269–275`) and Corollary 1.6 (`L278–283`)**:
    - `Papers.«arxiv-2304.06316».kCrankModCount_eventually_log_concave` (Corollary 1.6) and
      `Papers.«arxiv-2304.06316».kCrankModCount_eventually_log_concave_pair` (Theorem 1.5).
 
@@ -58,21 +61,21 @@ modulus `c` under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - Theorem `\ref{asym-M}` (`L224–240`): `kCrankModCount_asymp_reduced`,
+  - Theorem 1.1 (`L224–240`): `kCrankModCount_asymp_reduced`,
     `kCrankModCount_asymp_prime`.
-  - Theorem `\ref{c-asym}` (`L243–249`): `exists_abs_kCrankModCount_sub_div_le`,
+  - Theorem 1.2 (`L243–249`): `exists_abs_kCrankModCount_sub_div_le`,
     `kCrankModCount_isEquivalent_coloredPartitionCount`, `kCrankModCount_isEquivalent_asymp`.
-  - Theorem `\ref{addi}` (`L261–267`): `kCrankModCount_eventually_log_subadd`.
-  - Theorem `\ref{ineq-concave}` (`L269–275`): `kCrankModCount_eventually_log_concave_pair`.
+  - Theorem 1.4 (`L261–267`): `kCrankModCount_eventually_log_subadd`.
+  - Theorem 1.5 (`L269–275`): `kCrankModCount_eventually_log_concave_pair`.
   - Corollary (`L278–283`): `kCrankModCount_eventually_log_concave`.
 
 ## Formalization notes
 
-In `main.tex` (`\eqref{eq-asym-M}`, `L227–238`), Proposition `\ref{asym}` is substituted directly at
+In `main.tex` (Eq. (1.4), `L227–238`), Proposition 3.2 is substituted directly at
 `(\beta, c)` for all `1 ≤ \beta < c`; for composite odd `c` with `\gcd(\beta, c) > 1`, the
 parameters must be reduced to `(\beta / \gcd(\beta, c), c / \gcd(\beta, c))` so that the angle
 fractions are in lowest terms. `kCrankModCount_asymp_reduced` states the sharp reduced formula for
-all odd `c`, and `kCrankModCount_asymp_prime` recovers `\eqref{eq-asym-M}` verbatim for odd prime
+all odd `c`, and `kCrankModCount_asymp_prime` recovers Eq. (1.4) verbatim for odd prime
 `c`.
 -/
 
@@ -83,7 +86,7 @@ namespace Papers.arxiv_2304_06316
 open Asymptotics Combinatorics Complex Filter Finset
 open scoped BigOperators Nat Real Topology
 
-/-! ### 1. Reduced-Fraction Helper and Theorem 1.1 (`\label{asym-M}`) -/
+/-! ### 1. Reduced-Fraction Helper and Theorem 1.1 (Theorem 1.1) -/
 
 private lemma reduced_beta_Ico_props {β c : ℕ} (hodd : Odd c) (hβ1 : 1 ≤ β) (hβc : β < c) :
     let g := Nat.gcd β c
@@ -186,7 +189,7 @@ private lemma exists_kCrankModCount_asymp_bound {k c : ℕ} (hk1 : 1 ≤ k) (hk1
     _ ≤ C * (n : ℝ) ^ ε := by
         gcongr; dsimp only [C]; linarith
 
-/-- Theorem 1.1 (`\label{asym-M}`, `main.tex:224–240`, reduced form for arbitrary odd `c`):
+/-- Theorem 1.1 (`main.tex:224–240`, reduced form for arbitrary odd `c`):
 asymptotic Rademacher--Bessel expansion of $M_k(a, c; n)$ with $O(n^\varepsilon)$ error for all
 `1 ≤ k ≤ 12`, odd `c`, `a : ℤ` (in particular any coprime `0 < a < c`), and `ε > 0`. -/
 theorem kCrankModCount_asymp_reduced {k c : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12) (hodd : Odd c)
@@ -206,7 +209,7 @@ theorem kCrankModCount_asymp_reduced {k c : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 1
   rw [Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ) ^ ε)]
   exact hbd n hn
 
-/-- Verbatim Theorem 1.1 (`\label{asym-M}`, `\eqref{eq-asym-M}`, `main.tex:224–240`) for odd prime
+/-- Verbatim Theorem 1.1 (Eq. (1.4), `main.tex:224–240`) for odd prime
 `c`: explicit Rademacher--Bessel expansion of $M_k(a, c; n)$ with $O(n^\varepsilon)$ error for all
 `a : ℤ` (in particular any coprime `0 < a < c`). -/
 theorem kCrankModCount_asymp_prime {k c : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12)
@@ -296,7 +299,7 @@ theorem kCrankModCount_asymp_prime {k c : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12)
   rw [hgcd, Nat.div_one, Nat.div_one, rootSigmaOneMain_eq_besselSum hk12 hn,
     rootSigmaTwoMain_eq_besselSum hk12 hn]
 
-/-! ### 2. Exponential Dominance and Theorem 1.2 (`\label{c-asym}`) -/
+/-! ### 2. Exponential Dominance and Theorem 1.2 (Theorem 1.2) -/
 
 private lemma norm_sumD_div_le_one (a : ℤ) (c p k : ℕ) (n m : ℤ) (hp : 1 ≤ p) :
     ‖sumD a c p k n m / (p : ℂ)‖ ≤ 1 := by
@@ -826,7 +829,7 @@ private lemma tendsto_rpow_mul_exp_neg_sqrt {p η : ℝ} (hη : 0 < η) :
     _ = ((Nat.factorial m : ℝ) / η ^ m) / Real.sqrt (n : ℝ) := by
         rw [Real.rpow_neg hn_pos.le, ← Real.sqrt_eq_rpow, ← div_eq_mul_inv]
 
-/-- Theorem 1.2 (`\label{c-asym}`, first equivalence, `main.tex:243–249`):
+/-- Theorem 1.2 (first equivalence, `main.tex:243–249`):
 $M_k(a, c; n) \sim p_k(n) / c$ as $n \to \infty$ for `1 ≤ k ≤ 12`, odd `c`, and `a : ℤ`
 (in particular any coprime `0 < a < c`). -/
 theorem kCrankModCount_isEquivalent_coloredPartitionCount {k c : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12)
@@ -897,7 +900,7 @@ theorem kCrankModCount_isEquivalent_coloredPartitionCount {k c : ℕ} (hk1 : 1 �
   · ext n; simp
   · norm_num
 
-/-- Theorem 1.2 (`\label{c-asym}`, second equivalence, `main.tex:243–249`):
+/-- Theorem 1.2 (second equivalence, `main.tex:243–249`):
 explicit Hardy--Ramanujan--Rademacher asymptotic formula for $M_k(a, c; n)$ as $n \to \infty$
 for `1 ≤ k ≤ 12`, odd `c`, and `a : ℤ` (in particular any coprime `0 < a < c`). -/
 theorem kCrankModCount_isEquivalent_asymp {k c : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12)
@@ -916,7 +919,7 @@ theorem kCrankModCount_isEquivalent_asymp {k c : ℕ} (hk1 : 1 ≤ k) (hk12 : k 
   dsimp only [Pi.mul_apply]
   rw [neg_div]; ring
 
-/-! ### 3. Theorem 1.4 (`\label{addi}`): Asymptotic Strict Log-Subadditivity -/
+/-! ### 3. Theorem 1.4 (Theorem 1.4): Asymptotic Strict Log-Subadditivity -/
 
 private lemma sqrt_add_sqrt_sub_sqrt_add_ge {x y : ℝ} (hy : 0 ≤ y) (hyx : y ≤ x) :
     (1 / 2 : ℝ) * Real.sqrt y ≤ Real.sqrt x + Real.sqrt y - Real.sqrt (x + y) := by
@@ -932,7 +935,7 @@ private lemma sqrt_add_sqrt_sub_sqrt_add_ge {x y : ℝ} (hy : 0 ≤ y) (hyx : y 
     linarith
   linarith
 
-/-- Theorem 1.4 (`\label{addi}`, `main.tex:261–267`): for `1 ≤ k ≤ 12`, odd `c`, and `a : ℤ`
+/-- Theorem 1.4 (`main.tex:261–267`): for `1 ≤ k ≤ 12`, odd `c`, and `a : ℤ`
 (in particular any coprime `0 < a < c`), $M_k(a, c; n_1) M_k(a, c; n_2) > M_k(a, c; n_1 + n_2)$
 for all sufficiently large $n_1, n_2$. -/
 theorem kCrankModCount_eventually_log_subadd {k c : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12)
@@ -1067,7 +1070,7 @@ theorem kCrankModCount_eventually_log_subadd {k c : ℕ} (hk1 : 1 ≤ k) (hk12 :
   · simpa only [add_comm n₁ n₂, mul_comm (kCrankModCount k a c n₁ : ℝ)] using
       hsymm n₂ n₁ hn₂ hn₁ hle
 
-/-! ### 4. Corollary 1.6 and Theorem 1.5 (`\label{ineq-concave}`): Asymptotic Log-Concavity -/
+/-! ### 4. Corollary 1.6 and Theorem 1.5 (Theorem 1.5): Asymptotic Log-Concavity -/
 
 private lemma exists_abs_kCrankModCount_div_rademacherMainProfile_sub_one_le {k c : ℕ}
     (hk1 : 1 ≤ k) (hk12 : k ≤ 12) (hodd : Odd c) (a : ℤ) :
@@ -1419,7 +1422,7 @@ theorem kCrankModCount_eventually_log_concave {k c : ℕ} (hk1 : 1 ≤ k) (hk12 
   obtain ⟨N, _, _, hconc⟩ := kCrankModCount_eventually_pos_and_log_concave hk1 hk12 hodd a
   exact ⟨N, hconc⟩
 
-/-- Theorem 1.5 (`\label{ineq-concave}`, `main.tex:269–275`): for `1 ≤ k ≤ 12`, odd `c`, and
+/-- Theorem 1.5 (`main.tex:269–275`): for `1 ≤ k ≤ 12`, odd `c`, and
 `a : ℤ` (in particular any coprime `0 < a < c`),
 $M_k(a, c; n_1) M_k(a, c; n_2) > M_k(a, c; n_1 - 1) M_k(a, c; n_2 + 1)$
 for all sufficiently large $n_1, n_2$ with $n_1 < n_2 + 1$. -/

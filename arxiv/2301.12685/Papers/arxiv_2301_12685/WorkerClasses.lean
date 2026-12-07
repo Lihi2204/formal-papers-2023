@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Bijoy Das, Aditya Ramamoorthy,
    David J. Love, Christopher G. Brinton, "Distributed Matrix Computations with Low-weight
-   Encodings", arXiv:2301.12685 (v1), https://arxiv.org/abs/2301.12685v1. Original paper copyright
+   Encodings", arXiv:2301.12685 (v3), https://arxiv.org/abs/2301.12685v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes the Algorithm 2 cyclic supports and worker residue classe
 Section IV-A1 cyclic `A`-block union example (`n = 27`), and both the lower bound and exact
 `IsLeast` attainment of Claim 2 from Anindya Bijoy Das, Aditya
 Ramamoorthy, David J. Love, and Christopher G. Brinton, *"Distributed Matrix Computations with
-Low-weight Encodings"* (`arXiv:2301.12685v1`), proved under standard Lean axioms.
+Low-weight Encodings"* (`arXiv:2301.12685v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Low-weight Encodings"* (`arXiv:2301.12685v1`), proved under standard Lean axioms
 ## Formalization Notes
 
 * Claim 2 (`\label{claim:cyclicB}`, `longer_version_for_arxiv.tex`, lines 646--656,
-  `arXiv:2301.12685v1`) prints `|\calM_0|` in its branch conditions while quantifying over
+  `arXiv:2301.12685v3`) prints `|\calM_0|` in its branch conditions while quantifying over
   `\calM_q` (and `\label{eq:rhozero}` prints `|\calM_q|` on `\tilde{\calM}_0`); the true minimum
   depends on `(workerClass k_A k_B s q).card` (`isLeast_card_biUnion_matMatUnknownSupport`; `4 ≠ 6`
   at `q = 3`, `δ = 2` on `(6, 4, 3, 2, 2)` in `claim_cyclicB_subscript_zero_discrepancy_n27`).

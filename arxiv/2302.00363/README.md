@@ -1,8 +1,10 @@
-# Implicit Augmented Lagrangian and Generalized Optimization (`arXiv:2302.00363v1`)
+# Implicit Augmented Lagrangian and Generalized Optimization (`arXiv:2302.00363v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record three minor statement discrepancies encountered while formalizing `arXiv:2302.00363v1` (Alberto De Marchi, *"Implicit augmented Lagrangian and generalized optimization"*), together with their Lean 4 counterexamples on genuine carriers satisfying the standing assumptions and the corresponding amended statements.
+The notes below record three minor statement discrepancies encountered while formalizing `arXiv:2302.00363v2` (Alberto De Marchi, *"Implicit augmented Lagrangian and generalized optimization"*), together with their Lean 4 counterexamples on genuine carriers satisfying the standing assumptions and the corresponding amended statements.
 
 ### 1. Primal Convergence in AKKT-Stationarity
 
@@ -30,18 +32,18 @@ The notes below record three minor statement discrepancies encountered while for
 - **Title**: *Implicit augmented Lagrangian and generalized optimization*
 - **Author(s)**: Alberto De Marchi
 - **Copyright**: Copyright © 2023 Alberto De Marchi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.00363 (`arXiv:2302.00363v1`); DOI: https://doi.org/10.23952/jano.6.2024.2.08; J. Appl. Numer. Optim. 6 (2024), 291-320
+- **Source**: https://arxiv.org/abs/2302.00363 (`arXiv:2302.00363v2`); DOI: https://doi.org/10.23952/jano.6.2024.2.08; J. Appl. Numer. Optim. 6 (2024), 291-320
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-This directory formalizes `arXiv:2302.00363v1` in Lean 4 inside `namespace Papers.arxiv_2302_00363`. Every definition, lemma, proposition, theorem, corollary, and statement-discrepancy counterexample is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no unproved conjecture or preprint hypotheses.
+This directory formalizes `arXiv:2302.00363v2` in Lean 4 inside `namespace Papers.arxiv_2302_00363`. Every definition, lemma, proposition, theorem, corollary, and statement-discrepancy counterexample is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no unproved conjecture or preprint hypotheses.
 
 In Section 5.1 (`TeX/Text/NumericalRes/AcademicMPVC.tex`), all analytical results—the nonconvex geometry and non-unique metric projection of $D_{\mathrm{VC}}$, equivalence of the logical and algebraic vanishing-constraint feasible sets, union decomposition, global optimality and isolatedness of $x^\star = (0, 0)$, strict local optimality of $x^\diamond = (0, 5)$, and the implicit $(2, 4)$, intermediate $(4, 6)$, and explicit $(6, 8)$ generalized-program formulations with their standing regularity properties—are formalized in `VanishingConstraints.lean`. The empirical solver iteration counts, runtimes, and 2,601-point starting-grid plots reported in Figure 5.1 and Table 5.1 are numerical benchmark experiments rather than mathematical claims.
 
-Three minor statement discrepancies in `arXiv:2302.00363v1` (omission of primal convergence $x^k \to x^\ast$ in Definition 2.3, M-stationarity versus lifted/$\Upsilon$/Clarke stationarity for nonconvex $\mathrm{dom}\,g$ in Proposition 3.8, and strict prox-boundedness threshold $0 < \mu_k < \gamma_g$ in Proposition 4.1) are documented with compiling counterexamples and sharp amended theorems in `## Formalization Notes`.
+Three minor statement discrepancies in `arXiv:2302.00363v2` (omission of primal convergence $x^k \to x^\ast$ in Definition 2.3, M-stationarity versus lifted/$\Upsilon$/Clarke stationarity for nonconvex $\mathrm{dom}\,g$ in Proposition 3.8, and strict prox-boundedness threshold $0 < \mu_k < \gamma_g$ in Proposition 4.1) are documented with compiling counterexamples and sharp amended theorems in `## Formalization Notes`.
 
 ## Module Map
 

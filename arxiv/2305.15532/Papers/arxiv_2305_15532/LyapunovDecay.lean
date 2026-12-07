@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -36,7 +36,7 @@ This module formalizes the composite Morawetz--transport Lyapunov functional, it
 equivalence, the time derivatives along classical trajectories, the differential inequality
 $V'(t) + \lambda V(t) \le 0$, and global exponential stabilization for all mild trajectories of the
 linearized KdV--KdV system with time-varying boundary delay from Capistrano-Filho, Chentouf,
-Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`).
+Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v3`).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`).
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   * Main linear stabilization theorem (Theorem 1.1, Eqs. (1.9)--(1.10),
     Section 1.3): `lyapunovPrefactor`, `kdv_linear_exponential_stabilization`.
   * Composite Lyapunov functional and energy equivalence (Eq. (3.3), Section 3.1):

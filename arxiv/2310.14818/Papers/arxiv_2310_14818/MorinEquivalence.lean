@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mike R Jeffrey, "Elementary catastrophes
    underlying bifurcations of vector fields and PDEs", arXiv:2310.14818,
-   https://arxiv.org/abs/2310.14818v1, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
+   https://arxiv.org/abs/2310.14818v2, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 
 Formalization of the minor-vanishing and Morin-equivalence results of Sections
 `\label{sec:morin}`, and `\label{sec:Gfull}` of Mike R. Jeffrey,
-*Elementary catastrophes underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v1`),
+*Elementary catastrophes underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v2`),
 connecting underlying catastrophes to corank-one Morin Boardman symbols $\tau = (1, \dots, 1)$ on
 $\mathbb{R}^n$, root isolation and fullness of $\mathcal{G}_{r, K}$, and smooth catastrophe
 counterexamples for the errata in `\label{thm:Br}` and `\label{thm:TBB}` under standard Lean axioms.
@@ -45,10 +45,10 @@ counterexamples for the errata in `\label{thm:Br}` and `\label{thm:TBB}` under s
 
 ## Source correspondence
 
-* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v1`): Sections
+* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v2`): Sections
   `\label{sec:morin}`, and `\label{sec:Gfull}`.
 
-## Formalization Notes (`BG-TB-unifiedR.tex`, `arXiv:2310.14818v1`)
+## Formalization Notes (`BG-TB-unifiedR.tex`, `arXiv:2310.14818v2`)
 
 * `\label{thm:Br}` (L662-664, L723): writes $\nabla\mathcal{B}_{2,k}(0;0)=0$ where scalar
   vanishing $\mathcal{B}_{2,k}(0;0)=0$ is intended (`exists_cusp_fderiv_bDetSeq_ne_zero`).

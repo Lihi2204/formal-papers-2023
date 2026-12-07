@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kanel-Belov, Rodion Zaytsev,
-   "Insolvability of $x^x = a$ in elementary functions", arXiv:2312.02174 (v1),
+   "Insolvability of $x^x = a$ in elementary functions", arXiv:2312.02174 (v2),
    https://arxiv.org/abs/2312.02174. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

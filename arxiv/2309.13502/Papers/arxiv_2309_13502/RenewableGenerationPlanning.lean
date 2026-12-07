@@ -26,11 +26,11 @@ import Papers.arxiv_2309_13502.DualReformulation
 import Papers.arxiv_2309_13502.FollowerKKT
 
 /-!
-# Renewable Generation Unit Planning (RGUP) in Power Distribution Networks (`arXiv:2309.13502v1`)
+# Renewable Generation Unit Planning (RGUP) in Power Distribution Networks (`arXiv:2309.13502v3`)
 
 Formalization of Section 4.2 (`sec:RGU-Descrp`, `sec:RGU-InstGen`, `sec:RGU-ComputResults1`) and
 Appendix B (`sec:RGU-Appendix_SingleLevel`, `sec:RGU-Appendix_RH`,
-`sec:RGU-Appendix_FollowerPrimalDual`) of Goyal and Richard (`arXiv:2309.13502v1`) under standard
+`sec:RGU-Appendix_FollowerPrimalDual`) of Goyal and Richard (`arXiv:2309.13502v3`) under standard
 Lean axioms.
 
 ## Main declarations

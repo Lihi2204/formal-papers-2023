@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Eiras, Adel Bibi, Rudy Bunel,
    Krishnamurthy Dj Dvijotham, Philip Torr, M. Pawan Kumar, "Efficient Error Certification for
-   Physics-Informed Neural Networks", arXiv:2305.10157 (v1), https://arxiv.org/abs/2305.10157.
+   Physics-Informed Neural Networks", arXiv:2305.10157 (v2), https://arxiv.org/abs/2305.10157.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,10 +24,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Linear Residual Relaxations and PDE Case Studies (`arXiv:2305.10157v1`)
+# Linear Residual Relaxations and PDE Case Studies (`arXiv:2305.10157v2`)
 
 Formalizes Sections 4.2 and 5.1 of
-*Efficient Error Certification for Physics-Informed Neural Networks* (`arXiv:2305.10157v1`) under
+*Efficient Error Certification for Physics-Informed Neural Networks* (`arXiv:2305.10157v2`) under
 standard Lean axioms, and re-exports Section 4.3 (`GreedyBranching`):
 
 - **Section 4.2 (`main.tex:524-540, 572-573`)**: `ResidualEnvelope`, sign-aware affine

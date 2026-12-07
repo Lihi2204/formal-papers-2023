@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Geanina Zaharia, Diana-Rodica Munteanu, "A Method for Solving quadratic Equations in Real
-Quaternion Algebra by using Scilab software", arXiv:2304.08930v2,
+Quaternion Algebra by using Scilab software", arXiv:2304.08930v3,
 https://arxiv.org/abs/2304.08930. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import PaperLib.Algebra.LinearRecurrence.Lucas
 /-!
 # Fibonacci, Pell, and Lucas Quaternion Quadratic Examples
 
-Formalizes Section 5 (Examples 5.9, 5.10, and 5.11) of `arXiv:2304.08930v2` over negative-parameter
+Formalizes Section 5 (Examples 5.9, 5.10, and 5.11) of `arXiv:2304.08930v3` over negative-parameter
 real division quaternion algebras `ℍ[ℝ,α,β]`: sequence/quaternion definitions, exact `(A, B, C)`
 invariants, uniqueness and decimal enclosures of both roots (`5.9a`–`5.11d`), and discrepancy
 witnesses.

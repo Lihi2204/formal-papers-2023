@@ -1,10 +1,12 @@
 # Formalization of *Robust Angular Synchronization via Directed Graph Neural Networks*
 
-Formalization in Lean 4 of the mathematical definitions, variational stationarity guarantees, cycle-consistency properties, perturbation stability bounds, and projected-gradient fixed-point results from *Robust Angular Synchronization via Directed Graph Neural Networks* (`arXiv:2310.05842v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of the mathematical definitions, variational stationarity guarantees, cycle-consistency properties, perturbation stability bounds, and projected-gradient fixed-point results from *Robust Angular Synchronization via Directed Graph Neural Networks* (`arXiv:2310.05842v2`).
 
 ## Formalization Notes
 
-All items below concern compiled text in the source archive (`arXiv:2310.05842v1`, `ICLR2024.tex` and `projected_algorithm.tex`).
+All items below concern compiled text in the source archive (`arXiv:2310.05842v2`, `ICLR2024.tex` and `projected_algorithm.tex`).
 
 1. **Cross-reference typo in Proposition 3 (`ICLR2024.tex:456-480`)**:
    - *Source text*: Proposition 3 repeats Proposition 1 (`ICLR2024.tex:223-225`) by writing "Every local minimum of Eq. (1) is a directional stationary point of Eq. (2)" (`ICLR2024.tex:457`, and repeats Eq. (2) at the end of the proof on line 479), whereas Eq. (1) is the upset loss $\mathcal{L}_{\text{upset}}$ and Eq. (2) is the ground-truth evaluation function $\mathcal{D}_{\text{MSE}}(\mathbf{r}, \mathbf{R})$ (never available during unsupervised training).
@@ -46,7 +48,7 @@ All items below concern compiled text in the source archive (`arXiv:2310.05842v1
 - **Title**: *Robust Angular Synchronization via Directed Graph Neural Networks*
 - **Author(s)**: Yixuan He, Gesine Reinert, David Wipf, Mihai Cucuringu
 - **Copyright**: Copyright © 2023 Yixuan He, Gesine Reinert, David Wipf, Mihai Cucuringu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.05842 (`arXiv:2310.05842v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2310.05842 (`arXiv:2310.05842v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -79,4 +81,4 @@ All definitions and theorems in `Papers/arxiv_2310_05842/` and the reusable `Pap
 | [`Papers/arxiv_2310_05842/Stability.lean`](Papers/arxiv_2310_05842/Stability.lean) | DIMPA row-stochasticity and Frobenius bounds, ReLU/sigmoid Lipschitz bounds, and GNNSync perturbation stability theorems (`prop_stability_*`) |
 | [`Papers/arxiv_2310_05842/StabilityWitnesses.lean`](Papers/arxiv_2310_05842/StabilityWitnesses.lean) | `n = 3, k = 2` joint non-vacuity witness and offset-graph stability formalization notes counterexamples |
 | [`Papers/arxiv_2310_05842/ProjectedGradient.lean`](Papers/arxiv_2310_05842/ProjectedGradient.lean) | Angular embedding Hermitianness vs. one-sided sparsity, symmetrization `H + Hᴴ`, `[0, 2π)` range preservation, and noiseless fixed-point preservation for Algorithm 1 |
-| `## Formalization Notes` | Statement discrepancies and formalization notes for `arXiv:2310.05842v1` |
+| `## Formalization Notes` | Statement discrepancies and formalization notes for `arXiv:2310.05842v2` |

@@ -32,26 +32,26 @@ approximation theorem.
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10297».conjEpigraph`, `Papers.«arxiv-2302.10297».weakStarConjEpigraph`:
+* `Papers.arxiv_2302_10297.conjEpigraph`, `Papers.arxiv_2302_10297.weakStarConjEpigraph`:
   real epigraphs of the Legendre–Fenchel conjugate in `StrongDual ℝ X × ℝ` and
   `WeakDual ℝ X × ℝ`, with convexity, closedness, and Young–Fenchel APIs
-  (`Papers.«arxiv-2302.10297».mem_subdifferential_iff_fenchelConjugate_add_eq`,
-  `Papers.«arxiv-2302.10297».mem_conjEpigraph_of_mem_subdifferential`).
-* `Papers.«arxiv-2302.10297».epsNormalCone`, `Papers.«arxiv-2302.10297».normalCone`:
+  (`Papers.arxiv_2302_10297.mem_subdifferential_iff_fenchelConjugate_add_eq`,
+  `Papers.arxiv_2302_10297.mem_conjEpigraph_of_mem_subdifferential`).
+* `Papers.arxiv_2302_10297.epsNormalCone`, `Papers.arxiv_2302_10297.normalCone`:
   `ε`-normal and normal cones to a subset `C ⊆ X`, identified with
   `TauCeti.epsSubdifferential` and `TauCeti.subdifferential` of `TauCeti.erealIndicator C`
-  (`Papers.«arxiv-2302.10297».epsNormalCone_eq_epsSubdifferential_erealIndicator`,
-  `Papers.«arxiv-2302.10297».normalCone_eq_subdifferential_erealIndicator`).
-* `Papers.«arxiv-2302.10297».weakStarConjEpigraph_add_eq_closure`,
-  `Papers.«arxiv-2302.10297».weakStarConjEpigraph_sum_eq_closure`,
-  `Papers.«arxiv-2302.10297».conjEpigraph_sum_eq_closure_of_reflexive`:
+  (`Papers.arxiv_2302_10297.epsNormalCone_eq_epsSubdifferential_erealIndicator`,
+  `Papers.arxiv_2302_10297.normalCone_eq_subdifferential_erealIndicator`).
+* `Papers.arxiv_2302_10297.weakStarConjEpigraph_add_eq_closure`,
+  `Papers.arxiv_2302_10297.weakStarConjEpigraph_sum_eq_closure`,
+  `Papers.arxiv_2302_10297.conjEpigraph_sum_eq_closure_of_reflexive`:
   Boţ–Grad–Wanka conjugate epigraph sum rule in locally convex topological vector spaces and its
   norm-closure corollary in reflexive Banach spaces.
-* `Papers.«arxiv-2302.10297».conjEpigraph_eq_biUnion_epsSubdifferential`:
+* `Papers.arxiv_2302_10297.conjEpigraph_eq_biUnion_epsSubdifferential`:
   Jeyakumar–Lee–Dinh representation of `conjEpigraph f` as a union over `0 ≤ ε` of graphs of
   `ε`-subdifferentials.
-* `Papers.«arxiv-2302.10297».brondsted_rockafellar_two_eps`,
-  `Papers.«arxiv-2302.10297».brondsted_rockafellar_two_eps_of_nonneg`:
+* `Papers.arxiv_2302_10297.brondsted_rockafellar_two_eps`,
+  `Papers.arxiv_2302_10297.brondsted_rockafellar_two_eps_of_nonneg`:
   Brøndsted–Rockafellar approximation with value-gap bound `2 * ε`.
 
 ## Source correspondence
@@ -64,10 +64,10 @@ Read against `Sequential_Henig_proper_optimality_conditions__1_.tex`
 * Lines 211–226: `epsNormalCone`, `normalCone`,
   `epsNormalCone_eq_epsSubdifferential_erealIndicator`,
   `normalCone_eq_subdifferential_erealIndicator`.
-* `\label{epiofthesum}` (lines 229–234): `weakStarConjEpigraph_add_eq_closure`,
+* Theorem 1 (lines 229–234): `weakStarConjEpigraph_add_eq_closure`,
   `weakStarConjEpigraph_sum_eq_closure`, `conjEpigraph_sum_eq_closure_of_reflexive`.
-* `\label{jekumyaar}` (lines 237–242): `conjEpigraph_eq_biUnion_epsSubdifferential`.
-* `\label{thibault}` (lines 244–252): `brondsted_rockafellar_two_eps`,
+* Theorem 2 (lines 237–242): `conjEpigraph_eq_biUnion_epsSubdifferential`.
+* Theorem 3 (lines 244–252): `brondsted_rockafellar_two_eps`,
   `brondsted_rockafellar_two_eps_of_nonneg`.
 -/
 
@@ -599,7 +599,7 @@ private theorem image_toStrongDual_sum_weakStarConjEpigraph {X : Type*} [AddComm
 
 end SumHelpers
 
-/-! ### Theorem 1 (`\label{epiofthesum}`): Conjugate epigraph of a finite sum -/
+/-! ### Theorem 1: Conjugate epigraph of a finite sum -/
 section EpigraphSum
 
 /-- **Boţ–Grad–Wanka conjugate epigraph sum rule (two functions)** on a locally convex
@@ -951,7 +951,7 @@ theorem conjEpigraph_sum_eq_closure_of_reflexive {X : Type*} [NormedAddCommGroup
 
 end EpigraphSum
 
-/-! ### Theorem 2 (`\label{jekumyaar}`): Jeyakumar–Lee–Dinh representation -/
+/-! ### Theorem 2: Jeyakumar–Lee–Dinh representation -/
 section JeyakumarLeeDinh
 
 variable {X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
@@ -997,7 +997,7 @@ theorem conjEpigraph_eq_biUnion_epsSubdifferential {f : X → EReal}
 
 end JeyakumarLeeDinh
 
-/-! ### Theorem 3 (`\label{thibault}`): Brøndsted–Rockafellar `2ε` approximation -/
+/-! ### Theorem 3: Brøndsted–Rockafellar `2ε` approximation -/
 section BrondstedRockafellarTwoEps
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]

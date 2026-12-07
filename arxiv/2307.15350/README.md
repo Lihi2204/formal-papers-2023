@@ -1,15 +1,17 @@
-# Optimal Worst-Risk Minimization in Structural Equation Models with Random Coefficients (`arXiv:2307.15350v1`)
+# Optimal Worst-Risk Minimization in Structural Equation Models with Random Coefficients (`arXiv:2307.15350v3`)
 
-Lean 4 formalization of Philip Kennerberg and Ernst C. Wit, *"Optimal worst-risk minimization in structural equation models with random coefficients"* (`arXiv:2307.15350v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Philip Kennerberg and Ernst C. Wit, *"Optimal worst-risk minimization in structural equation models with random coefficients"* (`arXiv:2307.15350v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Discrepancies identified between the compiled LaTeX source `arXiv_version.tex` (`arXiv:2307.15350v1`, submitted 2023-07-28, lines 1–1071) and formal proof verification under standard Lean axioms, together with the corresponding Lean counterexamples and amended statements in `Papers/arxiv_2307_15350/`.
+Discrepancies identified between the compiled LaTeX source `arXiv_version.tex` (`arXiv:2307.15350v3`, submitted 2023-07-28, lines 1–1071) and formal proof verification under standard Lean axioms, together with the corresponding Lean counterexamples and amended statements in `Papers/arxiv_2307_15350/`.
 
 ### 1. Section 2.1 — Matrix product order in nonlinear transfer fitting (`lines 146, 228`)
 
-- **Source statement**: In `arXiv:2307.15350v1`, Section 2.1 states that solving $(I - B)^{-1} C = D$ for full-rank $(p+1) \times (p+1)$ matrices $C, D$ is equivalent to $B = I - D^{-1} C$ (line 146), and similarly writes $B' = I - D'^{-1} C$ for the extended system (line 228).
-- **Note**: Matrix multiplication is non-commutative in general; when $C$ and $D$ do not commute, substituting $B = I - D^{-1} C$ yields $(I - B)^{-1} C = C D^{-1} C \neq D$. The exact inverse identity is $(I - B)^{-1} C = D \iff B = I - C D^{-1}$ (with $I - B = C D^{-1}$ invertible).
+- **Source statement**: In `arXiv:2307.15350v3`, Section 2.1 states that solving $(I - B)^{-1} C = D$ for full-rank $(p+1) \times (p+1)$ matrices $C, D$ is equivalent to $B = I - D^{-1} C$ (line 146), and similarly writes $B' = I - D'^{-1} C$ for the extended system (line 228).
+- **Note**: Matrix multiplication is non-commutative in general; when $C$ and $D$ do not commute ($D C \neq C D$), substituting $B = I - D^{-1} C$ yields $(I - B)^{-1} C = C^{-1} D C \neq D$. The exact inverse identity is $(I - B)^{-1} C = D \iff B = I - C D^{-1}$ (with $I - B = C D^{-1}$ invertible).
 - **Lean counterexample**: `Papers.arxiv_2307_15350.fitTransferMatrix_wrong_order_counterexample` (`SEM.lean`) exhibits explicit invertible $2 \times 2$ real matrices $C, D$ with $\det C \neq 0$, $\det D \neq 0$, and $I - (I - D^{-1} C)$ invertible such that $(I - (I - D^{-1} C))^{-1} C \neq D$.
 - **Amended formalization**: `fitTransferMatrix_eq_iff`, `fitTransferMatrix_solves_nonlinear`, and `fitTransferMatrix_extended_solves_nonlinear` (`SEM.lean`) prove the equivalence with $B = I - C D^{-1}$ and construct the exact SEM embedding.
 
@@ -25,8 +27,8 @@ Discrepancies identified between the compiled LaTeX source `arXiv_version.tex` (
 - **Source statement**: Proposition 2 asserts (Eq. (3.8), lines 446–448) that for every $\tau \ge -1/2$ and $\beta \in \mathbb{R}^p$,
   $$\sup_{F_A \in C^{1+\tau}} R_A(\beta) = \frac{1}{2} R_+^{w^*}(\beta) + \frac{1+2\tau}{2} R_\Delta^{w^*}(\beta),$$
   using the identity $R_{A_{w^*}}(\beta) = \sum_{i=1}^k (w^*_i)^2 R_{A_i}(\beta)$ for $A_{w^*} = \sum_{i=1}^k w^*_i A_i$.
-- **Note**: Expanding $R_{A_w}(\beta) = \mathbb{E}[(v \cdot (\varepsilon + \sum_i w_i A_i))^2]$ produces cross terms $2 \sum_{i < j} w_i w_j \mathbb{E}[(v \cdot A_i)(v \cdot A_j)]$. Unless the shifts $A_i$ across distinct environments are orthogonal (e.g. $\mathbb{E}[A_i A_j^\top \mid B] = 0$ a.s. for $i \neq j$), $R_{A_w}(\beta)$ can strictly exceed $\sum_i w_i^2 R_{A_i}(\beta)$, so $\sup_{A' \in C^{1+\tau}} R_{A'}(\beta)$ can strictly exceed the right-hand side of Proposition 2 (Eq. (3.8)).
-- **Lean counterexample**: `Papers.arxiv_2307_15350.prop2_correlated_shifts_counterexample` (`WorstRisk.lean`) exhibits a $p = 1, k = 2$ SEM on `Bool` with $B \equiv \frac{1}{2} I_2$, $\varepsilon \in \{\pm(1,0)\}$, $A_1 = A_2 \equiv (1, 0)$, $\tau = 0$, and $\beta = 0$, where $\frac{1}{2} R_+^{w}(0) + \frac{1}{2} R_\Delta^{w}(0) = 5$ for every $w \in \mathcal{W}$, while $w = (1/\sqrt{2}, 1/\sqrt{2}) \in \mathcal{W}$ gives $A_w \in C^1(B)$ with $R_{A_w}(0) = 6 = \sup_{A' \in C^1(B)} R_{A'}(0) > 5$.
+- **Note**: Expanding $R_{A_w}(\beta) = \mathbb{E}[(v \cdot (\varepsilon + \sum_i w_i A_i))^2]$ produces cross terms $2 \sum_{i < j} w_i w_j \mathbb{E}[(v \cdot A_i)(v \cdot A_j)]$. Unless the shifts $A_i$ across distinct environments are orthogonal (e.g. $\mathbb{E}[A_i A_j^\top \mid B] = 0$ a.s. for $i \neq j$), $R_{A_w}(\beta)$ can strictly exceed $\sum_i w_i^2 R_{A_i}(\beta)$, so $\sup_{A' \in C^{1+\tau}} R_{A'}(\beta)$ can strictly exceed the right-hand side of Proposition 2 (Eq. (3.8)). (In addition, matching $R_+^w + \gamma R_\Delta^w$ in Eq. (3.11) and Section 4 with $2((1 + \tau) R_{A_w} - \tau R_O)$ fixes $\gamma = 1 + 2\tau$.)
+- **Lean counterexample**: `Papers.arxiv_2307_15350.prop2_correlated_shifts_counterexample` (`WorstRisk.lean`) exhibits a $p = 1, k = 2$ SEM on `Bool` with $B \equiv \frac{1}{2} I_2$, $\varepsilon \in \{\pm(1,1)\}$, $A_1 = A_2 \equiv (1/2, 0)$, $\tau = 0$, and $\beta = 0$, where $\frac{1}{2} R_+^{w}(0) + \frac{1}{2} R_\Delta^{w}(0) = 5$ for every $w \in \mathcal{W}$, while $w = (1/\sqrt{2}, 1/\sqrt{2}) \in \mathcal{W}$ gives $A_w \equiv (\sqrt{2}/2, 0) \in C^1(B)$ with $R_{A_w}(0) = 6 = \sup_{A' \in C^1(B)} R_{A'}(0) > 5$.
 - **Amended formalization**: `worstRisk_sup_general` (`WorstRisk.lean`) establishes the general identity $\sup_{A' \in C^{1+\tau}} R_{A'}(\beta) = \max_{w \in \mathcal{W}} ((1+\tau) R_{A_w}(\beta) - \tau R_O(\beta))$ without cross-environment orthogonality; `worstRisk_sup_eq_of_riskOrthogonal` and `worstRisk_sup_eq_of_condOrthogonal` recover Proposition 2's decomposition (Eq. (3.8)) under explicit cross-environment orthogonality assumptions.
 
 ### 4. Appendix A — Lemma 4 missing non-vanishing discriminant hypothesis (`lines 735–740`)
@@ -39,13 +41,16 @@ Discrepancies identified between the compiled LaTeX source `arXiv_version.tex` (
 ### 5. Section 4.1 & Appendix A — Theorem 1 constructive candidate reduction (`lines 521–525, 909–916`)
 
 - **Source statement**: The constructive candidate formula in Theorem 1 (Eq. (4.14), lines 521–525; restated in Appendix A, Part 2, Step 1, lines 909–916) asserts that for all $k \ge 1$ and $\tau \ge -1/2$, the worst-risk minimizer $\hat{\beta}_\gamma(\mathbf{n})$ (and population counterpart $\beta_\gamma$) lies in the finite candidate set $\hat{B}_{\mathrm{inf}}(\mathbf{n}) \cup \hat{B}_{\mathrm{int}}(\mathbf{n})$, where $\hat{B}_{\mathrm{int}}(\mathbf{n})$ consists of critical points of $\hat{R}_{A_i}(\beta) - \lambda(\hat{R}_{A_i}(\beta) - \hat{R}_{A_j}(\beta))$ along $\{\hat{R}_{A_i} = \hat{R}_{A_j}\}$.
-- **Note**: Two independent obstructions arise outside `(k = 1)` and `(k = 2, τ = 0)`:
-  1. **When $k \ge 2$ and $\tau \neq 0$**: The active shifted risks are $h_i(\beta) = (1 + \tau) R_{A_i}(\beta) - \tau R_O(\beta)$, whose intersection $\{h_i = h_j\}$ agrees with $\{R_{A_i} = R_{A_j}\}$, but minimizing $h_i$ along $\{R_{A_i} = R_{A_j}\}$ solves $\nabla R_{A_i} - \mu(\nabla R_{A_i} - \nabla R_{A_j}) = \frac{\tau}{1+\tau} \nabla R_O$, which is generally disjoint from the $\tau$-independent Lagrange candidates solving $\nabla R_{A_i} - \lambda(\nabla R_{A_i} - \nabla R_{A_j}) = 0$.
+- **Note**: Two independent obstructions arise for the literal $\tau$-independent candidate set outside `(k = 1)` and `(k = 2, τ = 0)`:
+  1. **When $k \ge 2$ and $\tau \neq 0$**: The active shifted risks are $h_i(\beta) = (1 + \tau) R_{A_i}(\beta) - \tau R_O(\beta)$, whose intersection $\{h_i = h_j\}$ agrees with $\{R_{A_i} = R_{A_j}\}$, but minimizing $h_i$ along $\{R_{A_i} = R_{A_j}\}$ solves $\nabla R_{A_i} - \mu(\nabla R_{A_i} - \nabla R_{A_j}) = \frac{\tau}{1+\tau} \nabla R_O$, which is generally disjoint from the $\tau$-independent Lagrange candidates solving $\nabla R_{A_i} - \lambda(\nabla R_{A_i} - \nabla R_{A_j}) = 0$. For $k = 2$, this first obstruction is completely repaired by forming the pairwise Lagrange candidates from the shifted risk parameters `shiftedEnvParam τ θ₀ (θ i)` instead of raw `θ i`.
   2. **When $k \ge 3$ (even at $\tau = 0$)**: In dimension $p \ge 2$, the Carathéodory KKT active set of the minimax problem $\min_\beta \max_{1 \le i \le k} h_i(\beta)$ can have cardinality $3 \le p + 1$ with $0 \in \mathrm{int}(\mathrm{conv}\{\nabla h_i(\beta^*) : i = 1, 2, 3\})$, so the unique global minimizer $\beta^*$ lies in no $h_i$-inflexion point and no two-environment Lagrange candidate set.
 - **Lean counterexamples**:
   - `Papers.arxiv_2307_15350.sem_constructive_thm1_tau_ne_zero_counterexample` and `open_ball_constructive_thm1_tau_ne_zero_counterexample` (`Counterexamples.lean`) construct a genuine $k = 2, p = 2, \tau = 1$ SEM on `Fin 3 → Bool` with $B = \frac{1}{2} I_3$, $\mathbb{E}[\varepsilon A_i^\top \mid B] = 0$, positive-definite $G^i - G^O$ and $2G^i - G^O$, and unique global minimizer $\beta^* = (0, 10) \notin \text{constructiveCandidateSet}$, persisting on an open positive-Lebesgue-measure parameter neighborhood containing regular pairs `φ ∉ pairFullNullSet 2`.
   - `Papers.arxiv_2307_15350.sem_constructive_thm1_k_three_counterexample` and `open_ball_constructive_thm1_k_three_counterexample` (`Counterexamples.lean`) construct a genuine $k = 3, p = 2, \tau = 0$ SEM on `Fin 3 → Bool` with unique global minimizer $\beta^* = (0, 0) \notin \text{constructiveCandidateSet}$, persisting on an open positive-Lebesgue-measure parameter neighborhood.
-- **Amended formalization**: Existence, uniqueness, and strong SLLN consistency of the global plug-in minimizer hold for all $k \ge 1$ and $\tau \ge -1/2$ (`Estimation.lean`: `existsUnique_argmin_worstRiskSupOfParam`, `ae_tendsto_globalPlugInMinimizer`, `ae_tendsto_semGlobalPlugInMinimizer`), and the constructive finite-candidate reduction and consistency hold and are proved for $k = 1$ (all $\tau \ge -1/2$) and $k = 2, \tau = 0$ (`ConstructiveEstimator.lean`: `constructiveArgmin_eq_worstRiskMinimizersOfParam_of_one`, `constructiveArgmin_eq_worstRiskMinimizersOfParam_of_two_zero`, `ae_tendsto_semConstructiveEstimator_of_one`, `ae_tendsto_semConstructiveEstimator_of_two_zero`).
+- **Amended formalization**:
+  - Existence, uniqueness, and strong SLLN consistency of the global plug-in minimizer hold for all $k \ge 1$ and $\tau \ge -1/2$ (`Estimation.lean`: `existsUnique_argmin_worstRiskSupOfParam`, `ae_tendsto_globalPlugInMinimizer`, `ae_tendsto_semGlobalPlugInMinimizer`).
+  - The literal constructive finite-candidate reduction and consistency are proved for $k = 1$ (all $\tau \ge -1/2$) and $k = 2, \tau = 0$ (`ConstructiveEstimator.lean`: `constructiveArgmin_eq_worstRiskMinimizersOfParam_of_one`, `constructiveArgmin_eq_worstRiskMinimizersOfParam_of_two_zero`, `ae_tendsto_semConstructiveEstimator_of_one`, `ae_tendsto_semConstructiveEstimator_of_two_zero`).
+  - For $k = 2$ and **all $\tau \ge -1/2$**, applying the pairwise Lagrange construction to `shiftedEnvParam τ θ₀ (θ i)` (`ShiftedEstimator.lean`: `shiftedConstructiveArgmin_eq_worstRiskMinimizersOfParam_of_two`, `volume_shiftedPairFullNullSet`, `ae_tendsto_semShiftedConstructiveEstimator_of_two`) recovers exact finite-set reduction and strong consistency outside a Lebesgue-null pair set (and `exists_regular_shifted_repairs_literal_tau_ne_zero` verifies that `shiftedConstructiveArgmin` succeeds on regular points inside the exact $\tau = 1$ open ball where the literal `constructiveArgmin` fails).
 
 ### 6. Section 4.2 — Lagrange root magnitude bound omits constant term $u = 0$ (`line 568`)
 
@@ -74,7 +79,7 @@ Discrepancies identified between the compiled LaTeX source `arXiv_version.tex` (
 - **Lean counterexamples**:
   - `Papers.arxiv_2307_15350.mesh_formula_misses_roots_counterexample` (`BisectionCounterexamples.lean`) shows for $P(X) = (X - 1/4)(X - 1/2)$ (`sortedRealRoots P = [1/4, 1/2]`, `lagrangeBound P = 1`, `0 < Δ ≤ 1/4`) that both $(R = 1, \varepsilon = 1)$ and $(R' = 2, \varepsilon' = 2)$ yield $m_n = 2$, step size $> \Delta$, and `gridRootApprox = []` for all $c$.
   - `Papers.arxiv_2307_15350.sem_bisection_bound_p_one_counterexample` (`BisectionCounterexamples.lean`) constructs a regular $p = 1, k = 2$ SEM on `Fin 3 → Bool` (`IsRegularPairParam`) whose cleared polynomial $93 X^2 + 124 X + 33$ has degree $2$, two distinct irrational real roots, and `totalBisectStepCount θ (fun _ _ ↦ M) c = 2 * c > 0 = (1 - 1) * min n₁ n₂` for every $c > 0$ and every root-isolating mesh $M$ (`adaptiveGridCount P` included).
-- **Amended formalization**: `adaptiveGridCount P = ⌈2 * (lagrangeBound P + 1) / realRootSepBound P⌉ + 1` ensures strict mesh separation (`two_mul_lagrangeBound_add_one_div_adaptiveGridCount_lt`), `totalBisectStepCount_adaptive_le` (`BisectionEstimator.lean`) proves `totalBisectStepCount θ (fun i j ↦ adaptiveGridCount ...) c ≤ (k.choose 2) * (2 * p) * c` (`≤ 2 * p * c` for $k = 2$), and consistency of `bisectionArgmin` is proved for $k = 1$ (all $\tau \ge -1/2$) and $k = 2, \tau = 0$.
+- **Amended formalization**: `adaptiveGridCount P = ⌈2 * (lagrangeBound P + 1) / realRootSepBound P⌉ + 1` ensures strict mesh separation (`two_mul_lagrangeBound_add_one_div_adaptiveGridCount_lt`), `totalBisectStepCount_adaptive_le` (`BisectionEstimator.lean`) proves `totalBisectStepCount θ (fun i j ↦ adaptiveGridCount ...) c ≤ (k.choose 2) * (2 * p) * c` (`≤ 2 * p * c` for $k = 2$), consistency of the literal `bisectionArgmin` is proved for $k = 1$ (all $\tau \ge -1/2$) and $k = 2, \tau = 0$ (`BisectionEstimator.lean`), and the $\tau$-shifted adaptive bisection estimator `shiftedBisectionArgmin` (`ShiftedEstimator.lean`) extends the `≤ 2 * p * c n` bound and strong consistency to $k = 2$ for all $\tau \ge -1/2$.
 
 ## Source & Attribution
 
@@ -97,15 +102,15 @@ All definitions and theorems are isolated inside `namespace Papers.arxiv_2307_15
   - Strict convexity, coercivity, uniqueness of the worst-risk minimizer `worstRiskMinimizers`, and strong SLLN consistency of the global plug-in minimizer (`Estimation.lean`).
   - Carathéodory KKT active-set characterization (`kkt_caratheodory_of_isMinOn`) and Lagrange multiplier necessity on quadratic level sets (`LagrangeKKT.lean`).
 - **Scoped constructive & bisection reductions (Theorem 1, Algorithm 1, Theorem 2)**:
-  - The finite-candidate reduction (`constructiveArgmin`), strong consistency (`Theorem 1`), repaired adaptive grid-bisection estimator (`bisectionArgmin`, `Theorem 2`), and repaired step-count bound `(k.choose 2) * (2 * p) * c` are proved for **`k = 1` (all $\tau \ge -1/2$)** and **`k = 2, \tau = 0`** (`ConstructiveEstimator.lean`, `BisectionEstimator.lean`).
-  - For $k \ge 2, \tau \neq 0$ and for $k \ge 3$ (even at $\tau = 0$), explicit regular SEM and open positive-Lebesgue-measure counterexamples prove that `constructiveCandidateSet` can miss the unique global minimizer (`Counterexamples.lean`).
-- **Parameterization convention**: Sections 3–4 of `arXiv:2307.15350v1` alternate between $\gamma$ and $1 + \tau$ ($\tau \ge -1/2$): in Proposition 2, $(1 + \tau) R_{A_w} - \tau R_O = \frac{1}{2} R_+^w + \frac{1 + 2\tau}{2} R_\Delta^w$ matches $\gamma = 1 + 2\tau$, whereas Section 4 occasionally writes $G_+ + \gamma G_\Delta$ alongside $(1 + \tau)\hat{R}_{A_i} - \tau\hat{R}_O$. The Lean modules standardize on $\tau : \mathbb{R}$ (`-1 / 2 ≤ τ` / `0 ≤ 1 + τ`, with `shiftedEnvParam τ θ₀ θ = (1 + τ) • θ - τ • θ₀`).
+  - The literal finite-candidate reduction (`constructiveArgmin`), strong consistency (`Theorem 1`), repaired adaptive grid-bisection estimator (`bisectionArgmin`, `Theorem 2`), and repaired step-count bound `(k.choose 2) * (2 * p) * c` are proved for **`k = 1` (all $\tau \ge -1/2$)** and **`k = 2, \tau = 0`** (`ConstructiveEstimator.lean`, `BisectionEstimator.lean`).
+  - For **`k = 2` and all $\tau \ge -1/2$**, applying the pairwise Lagrange and adaptive-bisection constructions to `shiftedEnvParam τ θ₀ (θ i)` (`shiftedConstructiveArgmin`, `shiftedBisectionArgmin` in `ShiftedEstimator.lean`) yields exact finite-candidate reduction, `≤ 2 * p * c n` bisections, and strong SLLN/SEM consistency outside the Lebesgue-null locus `shiftedPairFullNullSet`.
+  - For the literal $\tau$-independent candidate set at $k \ge 2, \tau \neq 0$, and for all pairwise-only reductions at $k \ge 3$ (even at $\tau = 0$), explicit regular SEM and open positive-Lebesgue-measure counterexamples prove that `constructiveCandidateSet` can miss the unique global minimizer (`Counterexamples.lean`).
+- **Parameterization convention**: Sections 3–4 of `arXiv:2307.15350v3` alternate between $\gamma$ and $1 + \tau$ ($\tau \ge -1/2$): in Proposition 2, $(1 + \tau) R_{A_w} - \tau R_O = \frac{1}{2} R_+^w + \frac{1 + 2\tau}{2} R_\Delta^w$ matches $\gamma = 1 + 2\tau$, whereas Section 4 occasionally writes $G_+ + \gamma G_\Delta$ alongside $(1 + \tau)\hat{R}_{A_i} - \tau\hat{R}_O$. The Lean modules standardize on $\tau : \mathbb{R}$ (`-1 / 2 ≤ τ` / `0 ≤ 1 + τ`, with `shiftedEnvParam τ θ₀ θ = (1 + τ) • θ - τ • θ₀`).
 
 ## Module Map
 
 | Module | Paper Sections | Key Contents |
 | --- | --- | --- |
-| [`Papers.arxiv_2307_15350`](Papers/arxiv_2307_15350/) | All | Root export barrel re-exporting all 14 modules |
 | [`SEM.lean`](Papers/arxiv_2307_15350/SEM.lean) | Sec 2, 2.1, 2.2 (Prop 1) | `semSolution`, `fitTransferMatrix_eq_iff`, `InShiftSpaceDir`, `prop1_part3_counterexample` |
 | [`MatrixPencil.lean`](Papers/arxiv_2307_15350/MatrixPencil.lean) | Sec 4.1, App A (Def 1) | `EnvParam`, `PairParam`, `affineCovMatrix`, `affineTargetVec`, `lagrangePoly` |
 | [`RealRoots.lean`](Papers/arxiv_2307_15350/RealRoots.lean) | App A (Lemmas 1–4) | `sortedRealRoots`, `tendsto_sortedRealRoots_getElem`, `volume_nonSeparable_locus_eq_zero`, `volume_common_root_locus_eq_zero` |
@@ -120,14 +125,16 @@ All definitions and theorems are isolated inside `namespace Papers.arxiv_2307_15
 | [`BisectionEstimator.lean`](Papers/arxiv_2307_15350/BisectionEstimator.lean) | Sec 4.2 (Alg 1, Thm 2) | `adaptiveGridCount`, `bisectionArgmin`, `totalBisectStepCount_adaptive_le`, `ae_tendsto_semBisectionEstimator_of_{one,two_zero}` |
 | [`Counterexamples.lean`](Papers/arxiv_2307_15350/Counterexamples.lean) | Sec 4.1 (Thm 1) | `sem_constructive_thm1_tau_ne_zero_counterexample`, `open_ball_constructive_thm1_tau_ne_zero_counterexample`, `sem_constructive_thm1_k_three_counterexample`, `open_ball_constructive_thm1_k_three_counterexample` |
 | [`BisectionCounterexamples.lean`](Papers/arxiv_2307_15350/BisectionCounterexamples.lean) | Sec 4.2 (Thm 2) | `mesh_formula_misses_roots_counterexample`, `sem_bisection_bound_p_one_counterexample` |
+| [`ShiftedEstimator.lean`](Papers/arxiv_2307_15350/ShiftedEstimator.lean) | Sec 4.1–4.2 (Thms 1–2, `k = 2, ∀ τ ≥ -1/2`) | `shiftedConstructiveArgmin`, `shiftedPairFullNullSet`, `volume_shiftedPairFullNullSet`, `shiftedBisectionArgmin`, `ae_tendsto_semShiftedConstructiveEstimator_of_two`, `ae_tendsto_semShiftedBisectionEstimator_of_two`, `exists_regular_shifted_repairs_literal_tau_ne_zero` |
 
 ## Verification
 
-Build the full paper namespace and check linters and axioms:
+Build the full paper package and check linters, module visibility, and axioms:
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2307_15350
-lake exe axioms --module Papers.arxiv_2307_15350
+lake exe module-system Papers.arxiv_2307_15350.ShiftedEstimator Papers.arxiv_2307_15350.BisectionCounterexamples
+lake exe axioms --module Papers.arxiv_2307_15350.ShiftedEstimator
+lake exe axioms --module Papers.arxiv_2307_15350.BisectionCounterexamples
 ```

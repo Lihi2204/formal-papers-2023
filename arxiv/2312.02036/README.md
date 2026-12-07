@@ -1,5 +1,7 @@
 # Formalization of *On bi-ideals of ordered full transformation semigroups* (`arXiv:2312.02036`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record the source typos and mathematical discrepancies identified while formalizing Minnumol P K and P G Romeo, *On bi-ideals of ordered full transformation semigroups* (`arXiv:2312.02036`, `main.tex`), together with the repaired Lean 4 statements, compiling counterexamples on canonical carriers, and sharp amended theorems proved in the formalization.
@@ -35,7 +37,7 @@ The notes below record the source typos and mathematical discrepancies identifie
 - **Title**: *On bi-ideals of ordered full transformation semigroups*
 - **Author(s)**: Minnumol P K, P G Romeo
 - **Copyright**: Copyright © 2023 Minnumol P K, P G Romeo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.02036 (`arXiv:2312.02036`); arXiv math.GR (2023)
+- **Source**: https://arxiv.org/abs/2312.02036 (`arXiv:2312.02036v1`); arXiv math.GR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

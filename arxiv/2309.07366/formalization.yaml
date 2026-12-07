@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv_2309_07366"
-  description: "Lean 4 formalization of Douglas T. Pfeffer, J. Darby Smith, and William Severa, *Induced Distributions from Generalized Unfair Dice* (`arXiv:2309.07366v1`)."
+  description: "Lean 4 formalization of Douglas T. Pfeffer, J. Darby Smith, and William Severa, *Induced Distributions from Generalized Unfair Dice* (`arXiv:2309.07366v2`)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2309.07366"
     source_category: "arxiv"
     arxiv: "2309.07366"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
 
 classification:

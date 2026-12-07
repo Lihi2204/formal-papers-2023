@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Pilipovsky, Panagiotis Tsiotras,
-   "Data-Driven Robust Covariance Control for Uncertain Linear Systems", arXiv:2312.05833 (v1),
+   "Data-Driven Robust Covariance Control for Uncertain Linear Systems", arXiv:2312.05833 (v2),
    https://arxiv.org/abs/2312.05833. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Data.Matrix.ColumnRowPartitioned
 
 This module formalizes Subsection 4.1 and Appendices B–C of Joshua Pilipovsky and Panagiotis
 Tsiotras, *"Data-Driven Robust Covariance Control for Uncertain Linear Systems"*
-(`arXiv:2312.05833v1`), covering model-free data consistency, Gaussian maximum likelihood
+(`arXiv:2312.05833v2`), covering model-free data consistency, Gaussian maximum likelihood
 estimation (MLE) of unknown disturbance realizations, difference-of-convex (DC) Schur-complement
 reformulation and lossless global optimality equivalence, and the closed-form orthogonal-projection
 MLE solution under standard Lean axioms.

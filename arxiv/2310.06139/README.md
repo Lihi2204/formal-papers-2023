@@ -1,5 +1,7 @@
 # On the Correlation between Random Variables and their Principal Components
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zenon Gniazdowski, *"On the Correlation between Random Variables and their Principal Components"* (`arXiv:2310.06139v1`, *Zeszyty Naukowe WWSI*, No 28, Vol. 17, 2023, pp. 41–55).
 
 ## Source & Attribution

@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Koymans, Jesse Thorner, "Bounds for
-   moments of $$\ell $$-torsion in class groups", arXiv:2309.07204,
-   https://arxiv.org/abs/2309.07204, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   moments of $\ell$-torsion in class groups", arXiv:2309.07204v1,
+   https://arxiv.org/abs/2309.07204v1, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
+   paper copyright © 2023–2024 Peter Koymans, Jesse Thorner, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -82,11 +82,11 @@ $\ell$-torsion in class groups* (`TorsionV7.tex`):
 ## Source correspondence
 
 - `TorsionV7.tex`:
-  - Section 1, `\label{eqn:trivial_minkowski}` (lines 145, 169–171):
+  - Section 1, Equation `(1.5)` (lines 145, 169–171):
     `classGroupTorsion`, `classGroupTorsionCard`,
     `exists_classGroupTorsionCard_le_sqrt_discr_mul_log_pow`,
     `exists_classGroupTorsionCard_le_discr_rpow`.
-  - Section 3, `\label{eqn:S_def}` (lines 333–337) and lines 349–353:
+  - Section 3, Equation `(3.1)` (lines 333–337) and lines 349–353:
     `relDegOnePowerGenSet`, `classGroupTorsionCard_mul_quotientCard_eq_classNumber`,
     `exists_dedekindZeta_residue_le_log_pow_of_two_le_finrank`,
     `exists_classNumber_mul_regulator_le_discr_rpow`.
@@ -223,7 +223,7 @@ end ClassGroupTorsion
 
 section RelDegOnePowerGenSet
 
-/-- The set $S_\ell(K, Z)$ (`\label{eqn:S_def}`) of elements $\beta \in K$ of multiplicative Weil
+/-- The set $S_\ell(K, Z)$ (Equation `(3.1)`) of elements $\beta \in K$ of multiplicative Weil
 height $H_K(\beta) \le Z$ admitting distinct relative degree-one primes
 $\mathfrak{P}_1, \mathfrak{P}_2 \in \mathcal{P}_{K/k}^{(1)}$ such that
 $\beta \mathcal{O}_K = (\mathfrak{P}_1 \mathfrak{P}_2^{-1})^\ell$. -/
@@ -816,7 +816,7 @@ private lemma exists_uniform_regulator_lower_bound (D : ℕ) :
     _ = regulatorLowerBound (Module.finrank ℚ K) (Units.rank K) := by rw [hfin]
     _ ≤ Units.regulator K := regulatorLowerBound_le_regulator K
 
-/-- **Landau's class-number and $\ell$-torsion bound `\label{eqn:trivial_minkowski}` (log-power
+/-- **Landau's class-number and $\ell$-torsion bound (Equation `(1.5)`, log-power
 form)**: for every `D ≥ 2`, there exists `C > 0` depending only on `D` such that every number
 field `K` of degree `D` and every `ℓ : ℕ` satisfy
 `classGroupTorsionCard K ℓ ≤ classNumber K ≤ C * |d_K| ^ (1 / 2) * (log |d_K|) ^ (D - 1)`. -/
@@ -892,7 +892,7 @@ theorem exists_classNumber_mul_regulator_le_discr_rpow (D : ℕ) {ε : ℝ} (hε
           rw [← Real.rpow_add hD_pos]
 
 /-- **Landau's $\varepsilon$-power class-number and $\ell$-torsion bound
-`\label{eqn:trivial_minkowski}`**: for every degree `D : ℕ` and every `ε > 0`, there exists
+(Equation `(1.5)`)**: for every degree `D : ℕ` and every `ε > 0`, there exists
 `C > 0` depending only on `D` and `ε` such that every number field `K` of degree `D` and every
 `ℓ : ℕ` satisfy
 `classGroupTorsionCard K ℓ ≤ classNumber K ≤ C * |d_K| ^ (1 / 2 + ε)`. -/

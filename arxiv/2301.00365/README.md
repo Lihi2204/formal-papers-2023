@@ -1,5 +1,7 @@
 # Formalization of arXiv:2301.00365
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Anuj Jakhar, Sumandeep Kaur, and Surender Kumar, *"On common index divisor
 of the number fields defined by $x^7+ax+b$"* (`arXiv:2301.00365v1`, 2023).
 
@@ -12,7 +14,7 @@ Because the paper's two main characterization theorems (Theorem 1.1 for $p = 2$ 
 $p = 3$), the $a - 1$ branch of Corollary 1.2, and Example 1.10 are mathematically false under the
 paper's standing assumptions, this formalization proves **every sound result of the paper directly**
 and **formally disproves** the four false statements under standard Lean axioms (see
-[Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
+[Formalization Notes](#formalization-notes)).
 
 ### Sound Results Formalized
 
@@ -41,45 +43,6 @@ theorem, cited from [SKS1] as a weaker version of Theorem 1.2 of Khanduja–Kuma
 proof machinery. These preliminary items are not formalized separately in Lean; instead, they are
 bypassed via direct `primeVal`, norm-valuation (`padicValInt_norm_eq_sum`), Dedekind-criterion,
 and Hensel-criterion (`lemma_2_1`) proofs.
-
-## Refuted Key Results
-
-Joint satisfiability of the paper's standing hypotheses (irreducibility of $x^7 + ax + b$ and
-Assumption (1.2)) is witnessed by `Papers.arxiv_2301_00365.standing_hypotheses_inhabited`. Full
-mathematical explanations and counterexample details are given in [Formalization Notes](#formalization-notes).
-
-- **Theorem 1.1** (`main.tex:344-356`, `arXiv:2301.00365v1`): formally refuted by
-  `Papers.arxiv_2301_00365.disproof_theorem_1_1` (under standard Lean axioms), witnessed by
-  $f(x) = x^7 + 9x + 8$, which satisfies irreducibility, Assumption (1.2), and item (3) of
-  Theorem 1.1, yet has $2 \nmid i(K)$ and defines a monogenic field
-  (`Papers.arxiv_2301_00365.isMonogenic_of_trinomial_9_8`). See [Formalization Notes](#formalization-notes).
-  - Downstream results not formalized (depend on refuted Theorem 1.1): None — the sound half of
-    Corollary 1.2 ($8 \mid (a + 1)$), Corollaries 1.3, 1.4, and 1.9, Remark 1.8, and Example 1.11
-    are all proved directly without invoking Theorem 1.1, while the false $8 \mid (a - 1)$ branch
-    of Corollary 1.2 is directly refuted below.
-- **Corollary 1.2** (`main.tex:359-362`, `arXiv:2301.00365v1`): the literal $8 \mid (a \pm 1)$
-  claim is formally refuted by `Papers.arxiv_2301_00365.disproof_corollary_1` (under standard Lean
-  axioms), witnessed by the monogenic field $x^7 + 9x + 8$. The sound $8 \mid (a + 1)$ half is
-  proved in `Papers.arxiv_2301_00365.corollary_1_plus`. See [Formalization Notes](#formalization-notes).
-  - Downstream results not formalized (depend on refuted Corollary 1.2): None — Example 1.11 uses
-    the sound $8 \mid (a + 1)$ branch ($7 + 1 = 8$) and is proved directly (see *Sound Results
-    Formalized* above).
-- **Theorem 1.5** (`main.tex:377-400`, `arXiv:2301.00365v1`): formally refuted by
-  `Papers.arxiv_2301_00365.disproof_theorem_1_2` (under standard Lean axioms), witnessed by
-  $f(x) = x^7 + 27x + 729$, which satisfies irreducibility and Assumption (1.2) and fails all nine
-  clauses of Theorem 1.5, yet has $3 \mid i(K)$ via four prime ideals above $3$ of inertia
-  degree $1$ (`Papers.arxiv_2301_00365.isCommonIndexDivisor_three_of_trinomial_27_729`). See
-  [Formalization Notes](#formalization-notes).
-  - Downstream results not formalized (depend on refuted Theorem 1.5): None — Corollary 1.6,
-    Corollary 1.9, and Remark 1.8 are all proved directly without invoking Theorem 1.5.
-- **Example 1.10** (`main.tex:428-430`, `arXiv:2301.00365v1`): the non-monogenicity claim for
-  $f(x) = x^7 + 17x + 51$ is formally refuted by `Papers.arxiv_2301_00365.disproof_example_1`
-  (under standard Lean axioms): Corollary 1.6 does not apply since $17 \not\equiv 5 \pmod{9}$
-  (`Papers.arxiv_2301_00365.example_1_not_hyp_corollary_4`), $i(K) = 1$
-  (`Papers.arxiv_2301_00365.example_1_fieldIndex_eq_one`), and in fact $\mathrm{ind}\,\theta = 1$
-  so $K$ is monogenic (`Papers.arxiv_2301_00365.example_1_isMonogenic`). See
-  [Formalization Notes](#formalization-notes).
-  - Downstream results not formalized (depend on refuted Example 1.10): None.
 
 ## Module Map
 
@@ -155,6 +118,10 @@ $v_p(b) \le 6$). Joint satisfiability of these standing hypotheses is verified b
     monogenic (`isMonogenic_of_trinomial_9_8`).
   - `Papers.arxiv_2301_00365.disproof_theorem_1_1`: formal refutation of the literal biconditional
     in Theorem 1.1 under standard Lean axioms.
+- **Downstream results not formalized**: None — the sound half of Corollary 1.2 ($8 \mid (a + 1)$),
+  Corollaries 1.3, 1.4, and 1.9, Remark 1.8, and Example 1.11 are all proved directly without
+  invoking Theorem 1.1, while the false $8 \mid (a - 1)$ branch of Corollary 1.2 is directly
+  refuted below.
 
 ---
 
@@ -174,6 +141,8 @@ $v_p(b) \le 6$). Joint satisfiability of these standing hypotheses is verified b
   (without invoking Theorem 1.1) in
   `Papers.arxiv_2301_00365.isCommonIndexDivisor_two_of_eight_dvd_add_one` and
   `Papers.arxiv_2301_00365.corollary_1_plus`.
+- **Downstream results not formalized**: None — Example 1.11 uses the sound $8 \mid (a + 1)$ branch
+  ($7 + 1 = 8$) and is proved directly (see *Sound Results Formalized* above).
 
 ---
 
@@ -206,6 +175,8 @@ $v_p(b) \le 6$). Joint satisfiability of these standing hypotheses is verified b
     above $3$ of inertia degree $1$).
   - `Papers.arxiv_2301_00365.disproof_theorem_1_2`: formal refutation of the literal biconditional
     in Theorem 1.5 under standard Lean axioms.
+- **Downstream results not formalized**: None — Corollary 1.6, Corollary 1.9, and Remark 1.8 are
+  all proved directly without invoking Theorem 1.5.
 
 ---
 
@@ -229,3 +200,4 @@ $v_p(b) \le 6$). Joint satisfiability of these standing hypotheses is verified b
     monogenic.
   - `Papers.arxiv_2301_00365.disproof_example_1`: formal refutation of the non-monogenicity claim
     for $x^7 + 17x + 51$ under standard Lean axioms.
+- **Downstream results not formalized**: None.

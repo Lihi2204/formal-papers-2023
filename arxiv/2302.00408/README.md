@@ -1,7 +1,9 @@
 # Covering Shrinking Polynomials by Quasi-Progressions (`arXiv:2302.00408`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Norbert Hegyvári
-- **Source**: `main.tex` (`arXiv:2302.00408`, compiled document lines 1–351 ending at `\end{document}`; draft notes after `\end{document}` on lines 352–438 are not part of the compiled paper and are omitted)
+- **Source**: `main.tex` (`arXiv:2302.00408v2`, compiled document lines 1–351 ending at `\end{document}`; draft notes after `\end{document}` on lines 352–438 are not part of the compiled paper and are omitted)
 - **Axioms**: Proved unconditionally in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) — zero `sorry`s and zero external pillar axioms. All paper declarations live inside `namespace Papers.arxiv_2302_00408`.
 
 ## Formalization Notes

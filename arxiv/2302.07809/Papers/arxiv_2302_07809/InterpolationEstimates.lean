@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.CauchySchwarz
 
 /-!
-# Appendix 7.2: `L^2` Linear Interpolation Estimates (`arXiv:2302.07809v2`)
+# Appendix 7.2: `L^2` Linear Interpolation Estimates (`arXiv:2302.07809v1`)
 
 Formalization of Appendix Subsection 7.2 ("Linear interpolant approximation properties"):
 
@@ -60,7 +60,7 @@ Formalization of Appendix Subsection 7.2 ("Linear interpolant approximation prop
 
 ## Source correspondence
 
-`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v2`):
+`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v1`):
 * Appendix Subsection 7.2 (`\eqref{eq:L2split}`–`\eqref{eq:L2err-Int4}`, Proposition 7.4,
   lines 1401–1479)
 -/

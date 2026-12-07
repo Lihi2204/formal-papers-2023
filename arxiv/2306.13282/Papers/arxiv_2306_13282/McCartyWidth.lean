@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eli Berger, Paul Seymour, "Bounded diameter
-   tree-decompositions", arXiv:2306.13282, https://arxiv.org/abs/2306.13282v1. Original paper
+   tree-decompositions", arXiv:2306.13282, https://arxiv.org/abs/2306.13282v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2306_13282.Metric
 # McCarty's Conjecture: Outer Diameter-Width and McCarty-Width
 
 This module formalizes Section 6
-of Eli Berger and Paul Seymour's *Bounded-diameter tree-decompositions* (`arXiv:2306.13282v1`),
+of Eli Berger and Paul Seymour's *Bounded-diameter tree-decompositions* (`arXiv:2306.13282v3`),
 establishing the quantitative equivalence between outer diameter-width $\mathrm{odw}(G)$ and
 McCarty-width $\mathrm{mcw}(G)$:
 $$(\mathrm{odw}(G) - 3) / 6 \le \mathrm{mcw}(G) \le \mathrm{odw}(G).$$

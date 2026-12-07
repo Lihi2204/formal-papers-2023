@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -22,11 +22,11 @@ import Mathlib.Analysis.Convex.Continuous
 import Papers.arxiv_2303_06265.C11Boundary
 
 /-!
-# Epigraph and Sublevel $C^{1,1}_{\mathrm{loc}}$ Bridges (`arXiv:2303.06265v1`)
+# Epigraph and Sublevel $C^{1,1}_{\mathrm{loc}}$ Bridges (`arXiv:2303.06265v2`)
 
 This file proves the boundary-to-function and function-to-boundary $C^{1,1}_{\mathrm{loc}}$
 regularity bridges for convex bodies and convex functions in Azagra–Cappello–Hajłasz
-(`arXiv:2303.06265v1`), used in Corollary `\label{T14}` and Section 7.
+(`arXiv:2303.06265v2`), used in Corollary `\label{T14}` and Section 7.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ regularity bridges for convex bodies and convex functions in Azagra–Cappello�
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`):
+Corresponds to `main.tex` (`arXiv:2303.06265v2`):
 - Corollary `\label{T14}` / Theorem `\label{global theorem for arbitrary U}` lower-boundary
   regularity step (Section 3, line 590; Section 7, line 994):
   `Papers.arxiv_2303_06265.isC11LocOn_inf_epigraph_of_hasC11LocGraph`.

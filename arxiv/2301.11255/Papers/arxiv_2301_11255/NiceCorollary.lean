@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -24,33 +24,32 @@ import Mathlib.Topology.Order.Bornology
 /-!
 # Bounded Periodic Decompositions and Partitions into $(d - 1)$-Periodic Sets
 
-Formalizes Section 6 (Lemma 6.1 and Theorem 1.10, together with the source erratum counterexample
-and sharp repairs) of Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon, *Periodicity of joint
-co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis 2024:13) under standard Lean
-axioms.
+Formalizes Section 6 (Lemma 6.1 and Theorem 1.8, together with the counterexample to the literal
+claim and sharp repairs) of Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon, *Periodicity of
+joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis 2024:13) under
+standard Lean axioms.
 
 ## Main declarations
 
 - **Lemma 6.1**: `finiteIndex_stabilizer_of_sum_bounded`
   (FG abelian group form) and `piecewise_periodic_strt_1` ($\mathbb{Z}^d$ form).
-- **Theorem 1.10 erratum and repairs**:
+- **Theorem 1.8 discrepancy and repairs**:
   `not_literal_nice_corollary`, `nice_corollary_exists_nonperiodic_merged_piece`,
   `nice_corollary_of_pairwise_sup_finiteIndex`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- Section 1 (`\label{thm:nice_corollary}`, lines 326–329);
-- Section 6 (`\label{lem:piecewise_periodic_strt_1}` and proof of `\label{thm:nice_corollary}`,
-  lines 1122–1146).
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- Section 1 (Theorem 1.8, `main.tex:326-329`);
+- Section 6 (Lemma 6.1, `main.tex:1124-1137`, and proof of Theorem 1.8, `main.tex:1140-1143`).
 
 ## Formalization Notes
 
-- **Theorem 1.10 (`\label{thm:nice_corollary}`, lines 326–329, 1140–1143)**: The literal claim
-  asserts that if $\mathbb{Z}^d = \biguplus_{j=1}^r A_j$ is a partition into $(d - 1)$-periodic
-  sets not all $d$-periodic, then all $A_j$ share a rank-$(d - 1)$ period subgroup. Merging
-  commensurable pieces at line 1141 makes Lemma 6.1 yield $d$-periodicity of the *merged* blocks,
-  not the original $A_j$. On $\mathbb{Z}^2$, $A_0 = \{x_0 - x_1 = 0\}$,
+- **Theorem 1.8 (`main.tex:326-329, 1140-1143`)**: The literal claim asserts that if
+  $\mathbb{Z}^d = \biguplus_{j=1}^r A_j$ is a partition into $(d - 1)$-periodic sets not all
+  $d$-periodic, then all $A_j$ share a rank-$(d - 1)$ period subgroup. Merging commensurable
+  pieces at `main.tex:1141` makes Lemma 6.1 yield $d$-periodicity of the *merged* blocks, not
+  the original $A_j$. On $\mathbb{Z}^2$, $A_0 = \{x_0 - x_1 = 0\}$,
   $A_1 = \{2 \mid x_0 + x_1,\ x_0 - x_1 \ne 0\}$, $A_2 = \{x_0 + x_1 = 1\}$,
   $A_3 = \{2 \nmid x_0 + x_1,\ x_0 + x_1 \ne 1\}$ is a counterexample
   (`not_literal_nice_corollary`). Two sharp repairs hold: either all $A_j$ share a rank-$(d - 1)$

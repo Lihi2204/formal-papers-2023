@@ -17,7 +17,7 @@ public import Papers.arxiv_2301_04763.Defs
 import Papers.arxiv_2301_04763.LargeIndep
 
 /-!
-# Bouquet Bounds and the Chordal Inclusion in $C^*(n)$ (`arXiv:2301.04763v1`, Sections 2.2 & 4.2)
+# Bouquet Bounds and the Chordal Inclusion in $C^*(n)$ (`arXiv:2301.04763v2`, Sections 2.2 & 4.2)
 
 This module formalizes the paper-level bouquet characterizations of projective dimension, the
 vertex-deletion and perfect-elimination formulas and bounds for edge-ring dimension and depth
@@ -25,7 +25,7 @@ vertex-deletion and perfect-elimination formulas and bounds for edge-ring dimens
 chordal upper-bound inclusion
 $\mathrm{Graph}_{\mathrm{depth},\dim}^{\mathrm{chordal}}(n) \subseteq C^*(n)$ for $n \ge 2$ from
 Akihiro Higashitani, Akane Kanno, and Ryota Ueji, *Behaviors of pairs of dimensions and depths of
-edge ideals* (`arXiv:2301.04763v1`).
+edge ideals* (`arXiv:2301.04763v2`).
 
 1. **Kimura's bouquet bounds and chordal projective dimension characterizations**:
    Nonemptiness, boundedness above, and attainment (`IsGreatest`) of the flower-count set of
@@ -73,7 +73,7 @@ edge ideals* (`arXiv:2301.04763v1`).
 
 ## Source correspondence
 
-- Source document: `main.tex` (`arXiv:2301.04763v1`).
+- Source document: `main.tex` (`arXiv:2301.04763v2`).
 - Section 2.2 (`Bouquets and projective dimensions of S/I(G)`, lines 249–288):
   `nonempty_ncard_stronglyDisjointBouquetFlowers`,
   `bddAbove_ncard_stronglyDisjointBouquetFlowers`,
@@ -100,7 +100,7 @@ edge ideals* (`arXiv:2301.04763v1`).
 ## Formalization notes
 
 - **Statement discrepancy in Lemma 4.2(2) (`\label{lem:chordal}`, `main.tex` lines 749–782,
-  `arXiv:2301.04763v1`)**:
+  `arXiv:2301.04763v2`)**:
   Lemma 4.2(2) states that for a chordal graph $G$ and a perfect elimination ordering
   $v_n, \ldots, v_1$ of $G$,
   $\mathrm{depth}\, G = \min\{\mathrm{depth}(G \setminus N[v_n]) + 1,
@@ -121,7 +121,7 @@ edge ideals* (`arXiv:2301.04763v1`).
   equality holds at any neighbor $w$ of `σ 0`
   (`IsPerfectElimination.edgeRingDepth_eq_min_of_adj_zero`).
 - **Formalization note on isolated vertices in Section 4.2 (`\label{goal}`, `main.tex` lines
-  799–808, `arXiv:2301.04763v1`)**:
+  799–808, `arXiv:2301.04763v2`)**:
   First, because $v = v_n$ is simplicial, Lemma 4.2(1) always selects $b = b'' + 1$
   (`IsSimplicial.edgeRingDim_eq_deleteClosedNbr_add_one`), so the $b = b'$ case (which cites
   Lemma 4.2(2) for $a \le a'$) is never needed and only the valid upper bound $a \le a'' + 1$ is

@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2303.08164` — *An Online Feedback Optimization Approach to Voltage Regulation in Inverter-Based Power Distribution Networks*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Alejandro D. Domínguez-García, Madi Zholbaryssov, Temitope Amuda, and Olaoluwapo Ajala
 - **Source preprint**: `arXiv:2303.08164v1` (`ACC_2023_Extended_Voltage_control.tex`, lines 1–866 up to `\end{document}`)
 - **Umbrella module**: `Papers.arxiv_2303_08164` (`Papers/arxiv_2303_08164.lean`)

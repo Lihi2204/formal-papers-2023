@@ -1,5 +1,7 @@
 # The Lower Bound of Weighted Representation Function (`arXiv:2306.16025v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Shi-Qiang Chen**, *"The lower bound of weighted representation function"*,
 `arXiv:2306.16025v1` (28 June 2023), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).

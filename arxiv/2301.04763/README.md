@@ -1,24 +1,26 @@
-# Behaviors of pairs of dimensions and depths of edge ideals (`arXiv:2301.04763v1`)
+# Behaviors of pairs of dimensions and depths of edge ideals (`arXiv:2301.04763v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Behaviors of pairs of dimensions and depths of edge ideals*
 - **Author(s)**: Akihiro Higashitani, Akane Kanno, Ryota Ueji
 - **Copyright**: Copyright © 2023 Akihiro Higashitani, Akane Kanno, Ryota Ueji (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.04763 (`arXiv:2301.04763v1`); DOI: https://doi.org/10.1080/00927872.2023.2186698; *Communications in Algebra*
+- **Source**: https://arxiv.org/abs/2301.04763 (`arXiv:2301.04763v2`); DOI: https://doi.org/10.1080/00927872.2023.2186698; *Communications in Algebra*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all definitions, propositions, lemmas, theorems, corollaries, and remarks in `main.tex` (`arXiv:2301.04763v1`) unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers all definitions, propositions, lemmas, theorems, corollaries, and remarks in `main.tex` (`arXiv:2301.04763v2`) unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Given a field `k` and a finite simple graph `G` on `Fin n`, let `G.EdgeRing k` denote the quotient of the polynomial ring `MvPolynomial (Fin n) k` by the quadratic monomial edge ideal `G.edgeIdeal k`. The paper investigates the set of pairs `(depth, dim)` of `G.EdgeRing k` over connected simple graphs (`graphDepthDim k n`) and connected chordal simple graphs (`chordalGraphDepthDim k n`), comparing both against the explicit integer lattice region
 
 $$C^*(n) = \left\{(a, b) \in \mathbb{Z}^2 : 1 \le a \le b \le n - 1,\; a \le b + 1 - \left\lceil \frac{b}{n - b} \right\rceil\right\}.$$
 
-Every theorem is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), including the cited foundational prerequisites (Auslander–Buchsbaum for edge rings, Gitler–Valencia's Cohen–Macaulay bound $2\alpha(G) \le |V(G)|$, Kimura's strongly disjoint bouquet lower bound, Kimura's chordal minimal-vertex-cover characterization of projective dimension, Dirac's perfect elimination ordering characterization of chordal graphs, and the Hibi–Kanno–Kimura–Matsuda–Van Tuyl family realization for $a + b > n$). Two statement discrepancies in `arXiv:2301.04763v1`—Example 3.5 (`main.tex` lines 676–677, listing $(6, 6) \in C^*(11)$ and $(8, 9) \in C^*(12)$) and the literal equality at $v_n$ in Lemma 4.2(2) (`main.tex` lines 749–750, refuted on $P_4$ by `Papers.arxiv_2301_04763.exists_connected_isChordal_isPerfectElimination_edgeRingDepth_ne_min`)—together with the explicit `2 ≤ n` boundary guard in Theorem 1.3, Corollary 1.4, and Proposition 3.1 are documented with formal counterexamples and adjusted formulations in `## Formalization Notes`; all downstream main theorems (including Theorem 1.5) hold unconditionally without any omitted dependents.
+Every theorem is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), including the cited foundational prerequisites (Auslander–Buchsbaum for edge rings, Gitler–Valencia's Cohen–Macaulay bound $2\alpha(G) \le |V(G)|$, Kimura's strongly disjoint bouquet lower bound, Kimura's chordal minimal-vertex-cover characterization of projective dimension, Dirac's perfect elimination ordering characterization of chordal graphs, and the Hibi–Kanno–Kimura–Matsuda–Van Tuyl family realization for $a + b > n$). Two statement discrepancies in `arXiv:2301.04763v2`—Example 3.5 (`main.tex` lines 676–677, listing $(6, 6) \in C^*(11)$ and $(8, 9) \in C^*(12)$) and the literal equality at $v_n$ in Lemma 4.2(2) (`main.tex` lines 749–750, refuted on $P_4$ by `Papers.arxiv_2301_04763.exists_connected_isChordal_isPerfectElimination_edgeRingDepth_ne_min`)—together with the explicit `2 ≤ n` boundary guard in Theorem 1.3, Corollary 1.4, and Proposition 3.1 are documented with formal counterexamples and adjusted formulations in `## Formalization Notes`; all downstream main theorems (including Theorem 1.5) hold unconditionally without any omitted dependents.
 
 ## Section-to-Module Mapping
 
@@ -40,7 +42,7 @@ Every theorem is proved unconditionally under standard Lean axioms (`propext`, `
 
 ## Formalization Notes
 
-All line references below refer to `main.tex` (`arXiv:2301.04763v1`).
+All line references below refer to `main.tex` (`arXiv:2301.04763v2`).
 
 ### 1. Explicit `2 ≤ n` Boundary Guard in Theorem 1.3, Corollary 1.4, and Proposition 3.1
 
@@ -52,7 +54,7 @@ In the paper, $n \ge 2$ is a standing convention when comparing $\mathrm{Graph}_
 
 ### 2. Example 3.5 (`main.tex` lines 676–677)
 
-- **Source statement (`arXiv:2301.04763v1`, Example 3.5, lines 676–677)**:
+- **Source statement (`arXiv:2301.04763v2`, Example 3.5, lines 676–677)**:
   $$C^*(11) = C^-(11) \cup \{(6, 6), (6, 7), (6, 8)\}, \qquad C^*(12) = C^-(12) \cup \{(7, 8), (7, 9), (8, 9)\}.$$
 - **Note**:
   Under the definition of $C^*(n)$ in `main.tex` line 156,
@@ -68,7 +70,7 @@ In the paper, $n \ge 2$ is a standing convention when comparing $\mathrm{Graph}_
 
 ### 3. Lemma 4.2(2) and Section 4.2 (`main.tex` lines 749–808)
 
-- **Source statement (`arXiv:2301.04763v1`, Lemma 4.2(2), lines 749–750)**:
+- **Source statement (`arXiv:2301.04763v2`, Lemma 4.2(2), lines 749–750)**:
   For a chordal graph $G$ and a perfect elimination ordering $v_n, \ldots, v_1$ of $G$,
   $$\mathrm{depth}\, G = \min\{\mathrm{depth}(G \setminus N[v_n]) + 1, \mathrm{depth}(G \setminus v_n)\}.$$
 - **Note**:

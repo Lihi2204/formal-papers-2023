@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonhard Grosse, Sara Saeidian, Tobias
-   Oechtering, "Extremal Mechanisms for Pointwise Maximal Leakage", arXiv:2310.07381 (v1),
-   https://arxiv.org/abs/2310.07381v1, DOI: https://doi.org/10.1109/TIFS.2024.3449556. Original
+   Oechtering, "Extremal Mechanisms for Pointwise Maximal Leakage", arXiv:2310.07381 (v3),
+   https://arxiv.org/abs/2310.07381v3, DOI: https://doi.org/10.1109/TIFS.2024.3449556. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import PaperLib.InformationTheory.DifferentialPrivacy.Basic
 
 Privacy-region zero-entry disclosure limits (Lemma 2), the closed-form optimal mechanism in the
 high-privacy regime $\varepsilon \in [0, \varepsilon_1(P_X))$ (Theorem 3, Example 1),
-and extremal-entry / column-merging definitions for `arXiv:2310.07381v1` ("Extremal Mechanisms for
+and extremal-entry / column-merging definitions for `arXiv:2310.07381v3` ("Extremal Mechanisms for
 Pointwise Maximal Leakage", Leonhard Grosse, Sara Saeidian, Tobias Oechtering, 2023; IEEE TIFS
 2024, DOI `10.1109/TIFS.2024.3449556`).
 
@@ -46,7 +46,7 @@ Pointwise Maximal Leakage", Leonhard Grosse, Sara Saeidian, Tobias Oechtering, 2
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2310.07381v1`):
+From `conference_101719.tex` (`arXiv:2310.07381v3`):
 
 - `sections/regions.tex` & `sections/appendix.tex`:
   `\label{lem:privacyregiondisclosure}` (`zero_count_le_pred_of_inPrivacyRegion`,

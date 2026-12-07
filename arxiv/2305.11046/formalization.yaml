@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2305.11046"
     source_category: "arxiv"
     arxiv: "2305.11046"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-05-18"
     updated_date: "2024-04-04"
     venue: "Proceedings of the 40th International Conference on Machine Learning, Honolulu, Hawaii, USA. PMLR 202, 2023"

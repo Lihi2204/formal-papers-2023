@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "Prefixes of the Fibonacci
-   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023
+   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,8 +12,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit,
-"Prefixes of the Fibonacci word", arXiv:2302.04640 (v1),
-https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023 the
+"Prefixes of the Fibonacci word", arXiv:2302.04640 (v2),
+https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023 the
 author(s), licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the minimal-period theory for prefixes of the Fibonacci word, Lemmas 1 and 2
 on the periodic suffix structure of the exceptional prefix lengths `B_1` (`badSet1`) and `B_2`
 (`badSet2`), and the sufficiency half of the characterization of `G = M_{φ^2}` (`goodSet`) from
-Section 2 (*Prefixes*) of Jeffrey Shallit, *Prefixes of the Fibonacci word* (`arXiv:2302.04640v1`),
+Section 2 (*Prefixes*) of Jeffrey Shallit, *Prefixes of the Fibonacci word* (`arXiv:2302.04640v2`),
 all proved under standard Lean axioms.
 
 ## Main declarations
@@ -67,7 +67,7 @@ all proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 2 of `arXiv:2302.04640v1` (`mprop6.tex`,
+Corresponds to Section 2 of `arXiv:2302.04640v2` (`mprop6.tex`,
 lines 128–293):
 - Lines 144–151 (Currie and Saari [Cor. 4]) —
   `Papers.arxiv_2302_04640.minimalPeriod_fibPrefix_eq_fib`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose Escorcia, Erwin Suazo, "On explicit
    soliton solutions and blow-up for coupled variable coefficient nonlinear Schr\"{o}dinger
-   equations", arXiv:2310.14440 (v1), https://arxiv.org/abs/2310.14440. Original paper copyright
+   equations", arXiv:2310.14440 (v2), https://arxiv.org/abs/2310.14440. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,13 +40,13 @@ denominator positivity, and dark-bright prefactor characterization, under standa
 
 ## Source correspondence
 
-- `main2.tex` (`arXiv:2310.14440v1`), Section 2:
+- `main2.tex` (`arXiv:2310.14440v2`), Section 2:
   `\ref{ManakovSystem1}`–`\ref{ManakovSystem2}`, `\ref{Dark_Brighta}`–`\ref{Dark_Brightb}`,
   `\ref{RWIa}`–`\ref{RWIb}`, `\ref{RWIIa}`–`\ref{RWIIb}`, and Figure `\ref{Fig5}`.
 
 ## Formalization Notes
 
-In `\ref{Dark_Brightb}` (`main2.tex`, line 150, `arXiv:2310.14440v1`), the prefactor
+In `\ref{Dark_Brightb}` (`main2.tex`, line 150, `arXiv:2310.14440v2`), the prefactor
 `-4 C^2 (a_3 + i b_3)` solves `\ref{ManakovSystem1}`–`\ref{ManakovSystem2}` for
 `(a_3, b_3) ≠ (0, 0)` iff `C = 0 ∨ 8 C^2 (a_3^2 + b_3^2) = 1`
 (`solvesManakov1D_darkBrightPaper_iff`), failing for Figure `\ref{Fig5}` (`C = 1, e = -1, a_3 = 1,

@@ -30,7 +30,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Integral Asymptotics for the Site Frequency Spectrum of a Rescued Population
 
 This module formalizes the rate parameters, generating-function parameters, asymptotic Taylor
-expansions, and small-family site-frequency-spectrum integral kernels for `arXiv:2303.04069v1`
+expansions, and small-family site-frequency-spectrum integral kernels for `arXiv:2303.04069v2`
 (`2023-03-07`) under standard Lean axioms.
 
 ## Main declarations

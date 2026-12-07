@@ -28,7 +28,7 @@ import TauCeti.Analysis.InnerProductSpace.Orthonormal.Multilinear
 Hermitian conjugate symmetry (`IsConjSymm`), physical-space $C^1$ and $C^2$ spatial derivatives,
 divergence, Laplacian, Hessian `iteratedFDeriv ℝ 2` norms, parametric time continuity and
 differentiability of `fourierInvHatReal`, and pointwise Fourier inversion on $\mathbb{R}^2$ under
-standard Lean axioms (`arXiv:2310.06449v1`).
+standard Lean axioms (`arXiv:2310.06449v2`).
 -/
 
 public section

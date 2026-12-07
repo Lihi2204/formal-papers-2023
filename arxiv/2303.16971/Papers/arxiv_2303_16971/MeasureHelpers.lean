@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk Tasche, "Sparse joint shift in
-   multinomial classification", arXiv:2303.16971 (v1), https://arxiv.org/abs/2303.16971, DOI:
+   multinomial classification", arXiv:2303.16971 (v3), https://arxiv.org/abs/2303.16971, DOI:
    https://doi.org/10.3934/fods.2024012. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Function.ConditionalExpectation.WithDensity
 
 Provides trimmed-measure absolute continuity transfer, conditional-expectation characterization
 lemmas, and the generalized Bayes formula used across the formalization
-of `arXiv:2303.16971v1`.
+of `arXiv:2303.16971v3`.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ of `arXiv:2303.16971v1`.
 
 ## Source correspondence
 
-* `SparseJointShift.tex` (`arXiv:2303.16971v1`):
+* `SparseJointShift.tex` (`arXiv:2303.16971v3`):
   Eq. `\label{eq:genBayes}` and Section 3 absolute-continuity and conditional-expectation bridges.
 
 ## Formalization Notes

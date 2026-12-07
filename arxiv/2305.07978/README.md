@@ -1,5 +1,7 @@
 # Network Analysis with the Aid of the Path Length Matrix (`arXiv:2305.07978v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Silvia Noschese and Lothar Reichel, *Network analysis with the aid of the path length matrix* (`arXiv:2305.07978v1`, staged `2023-05-13`), built on `Mathlib`, `TauCeti`, and `PaperLib` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Chehade, Shuzhou Wang, Zhenhua Wang,
    "Suzuki Type Estimates for Exponentiated Sums and Generalized Lie-Trotter Formulas in
-   JB-Algebras", arXiv:2306.13168 (v1), https://arxiv.org/abs/2306.13168v1, DOI:
+   JB-Algebras", arXiv:2306.13168 (v3), https://arxiv.org/abs/2306.13168v3, DOI:
    https://doi.org/10.1016/j.laa.2023.10.004. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -37,7 +37,7 @@ non-associative Pauli witness `Papers.arxiv_2306_13168.pauli_suzukiEstimates_wit
 ## Source correspondence
 
 * `main.tex`:
-  - Classical Suzuki estimates remark in $B(H)_{\mathrm{sa}}$ following `\label{Tjsuzuki2}` —
+  - Remark 3.4 (classical Suzuki estimates in $B(H)_{\mathrm{sa}}$) —
     `Papers.arxiv_2306_13168.cstarSelfAdjoint_norm_exp_sum_sub_symmTrotterProduct_le_sq`,
     `Papers.arxiv_2306_13168.cstarSelfAdjoint_norm_exp_sum_sub_symmTrotterProduct_le`,
     `Papers.arxiv_2306_13168.selfAdjointSubalgebra_norm_exp_sum_sub_symmTrotterProduct_le_sq`,
@@ -48,7 +48,7 @@ non-associative Pauli witness `Papers.arxiv_2306_13168.pauli_suzukiEstimates_wit
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

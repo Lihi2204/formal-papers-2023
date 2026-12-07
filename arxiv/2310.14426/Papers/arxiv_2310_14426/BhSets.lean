@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "The third positive
-   element in the greedy $B_h$-set", arXiv:2310.14426v2 (submitted 2023-11-18; manuscript dated
+   element in the greedy $B_h$-set", arXiv:2310.14426v3 (submitted 2023-11-18; manuscript dated
    November 19, 2023), https://arxiv.org/abs/2310.14426v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ import Mathlib.Data.Sym.Card
 # Foundations of $B_h$-Sets in Semigroups, Monoids, and Integers
 
 This module formalizes the general $B_h$-set foundations from Section 1 of Melvyn B. Nathanson,
-*The third positive element in the greedy $B_h$-set* (`arXiv:2310.14426v2`), covering $h$-fold
+*The third positive element in the greedy $B_h$-set* (`arXiv:2310.14426v3`), covering $h$-fold
 sumsets and $B_h$-sets in additive abelian semigroups, the unordered and monotone representation
 functions $r_{A,h}(n)$, finite sumset cardinality criteria, multiplicity-vector characterizations,
 finite-subset compactness and monotone unions of $B_h[g]$ sets, and translation/reflection

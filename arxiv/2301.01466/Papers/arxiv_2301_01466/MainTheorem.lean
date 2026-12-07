@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nomvelo Karabo Sibisi, "A Probabilistic
    Perspective on Feller, Pollard and the Complete Monotonicity of the Mittag-Leffler Function",
-   arXiv:2301.01466v1, https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 the
+   arXiv:2301.01466v2, https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Analysis.CompletelyMonotone.Bernstein.Power
 
 This module completes the formalization of Nomvelo Karabo Sibisi, *A Probabilistic Perspective on
 Feller, Pollard and the Complete Monotonicity of the Mittag-Leffler Function*
-(`arXiv:2301.01466v1`), covering:
+(`arXiv:2301.01466v2`), covering:
 
 * **Section 4.2** (`\label{sec:2par}`, `thm:ML2par`): the two-parameter Pollard density
   $p_{\alpha, \beta}$ (`pollardTwoDensity`), distribution function $P_{\alpha, \beta}$
@@ -87,7 +87,7 @@ All declarations below are in `Papers.arxiv_2301_01466`:
 
 ## Source correspondence
 
-In `MittagLeffler.tex` (`arXiv:2301.01466v1`, Sections 4.2, 5, 6, 7):
+In `MittagLeffler.tex` (`arXiv:2301.01466v2`, Sections 4.2, 5, 6, 7):
 * `\label{thm:ML2par}`, `\label{eq:PollardP2par}`: `pollardTwoDensity`,
   `pollardTwoCDF`, `pollardTwoMeasure`, `pollardTwoNNMeasure`,
   `pollardTwoCDF_eq_integral_wTwo`, `pollardTwoCDF_eq_integral_causalConv`,

@@ -1,16 +1,18 @@
-# On the Threshold for Szemerédi's Theorem with Random Differences (`arXiv:2304.03234v2`)
+# On the Threshold for Szemerédi's Theorem with Random Differences (`arXiv:2304.03234v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record four minor statement discrepancies identified in the compiled LaTeX source (`random_szemeredi.tex`) of Jop Briët and Davi Castro-Silva, *On the Threshold for Szemerédi's Theorem with Random Differences* (`arXiv:2304.03234v2`, DOI `https://doi.org/10.37236/12415`, *The Electronic Journal of Combinatorics*, 2024).
+The notes below record four minor statement discrepancies identified in the compiled LaTeX source (`random_szemeredi.tex`) of Jop Briët and Davi Castro-Silva, *On the Threshold for Szemerédi's Theorem with Random Differences* (`arXiv:2304.03234v3`, DOI `https://doi.org/10.37236/12415`, *The Electronic Journal of Combinatorics*, 2024).
 
-For each item below, we describe the discrepancy in `arXiv:2304.03234v2`, state the amended hypothesis or constant proved under standard Lean axioms, and point to the formal counterexample theorem proved in `Papers/arxiv_2304_03234/ErrataWitnesses.lean`.
+For each item below, we describe the discrepancy in `arXiv:2304.03234v3`, state the amended hypothesis or constant proved under standard Lean axioms, and point to the formal counterexample theorem proved in `Papers/arxiv_2304_03234/ErrataWitnesses.lean`.
 
 ---
 
-### 1. Noncommutative Khintchine Inequality at Dimension $d = 1$ (`arXiv:2304.03234v2`, `thm:Khintchine`, lines 402–408)
+### 1. Noncommutative Khintchine Inequality at Dimension $d = 1$ (`arXiv:2304.03234v3`, `thm:Khintchine`, lines 402–408)
 
-- **Compiled source statement (`arXiv:2304.03234v2`)**: Theorem `thm:Khintchine` states that for all integers $n, d \ge 1$ and all $d \times d$ real matrices $A_1, \dots, A_n$,
+- **Compiled source statement (`arXiv:2304.03234v3`)**: Theorem `thm:Khintchine` states that for all integers $n, d \ge 1$ and all $d \times d$ real matrices $A_1, \dots, A_n$,
   $$\mathbb{E}_{\sigma \in \{-1, 1\}^n} \left\| \sum_{i=1}^n \sigma_i A_i \right\|_2 \le 10 \sqrt{\log d} \left( \sum_{i=1}^n \|A_i\|_2^2 \right)^{1/2}.$$
 - **Note**: At $d = 1$, $\log d = \log 1 = 0$, so the right-hand side evaluates to $0$, whereas for $n = 1$ and $A_1 = [1]$ the left-hand side equals $1$.
 - **Repair & formal witness**:
@@ -19,9 +21,9 @@ For each item below, we describe the discrepancy in `arXiv:2304.03234v2`, state 
 
 ---
 
-### 2. Kim–Vu Polynomial Concentration Exponent $\lambda^{k - 1/2}$ (`arXiv:2304.03234v2`, `thm:kimvu`, `cor:kimvu`, and Constant Propagation into `lem:prune`, lines 441–448, 471–479, 814–818, 947–949)
+### 2. Kim–Vu Polynomial Concentration Exponent $\lambda^{k - 1/2}$ (`arXiv:2304.03234v3`, `thm:kimvu`, `cor:kimvu`, and Constant Propagation into `lem:prune`, lines 441–448, 471–479, 814–818, 947–949)
 
-- **Compiled source statement (`arXiv:2304.03234v2`)**: Theorem `thm:kimvu` states that for every $k \in \mathbb{N}$ there exist $C, C' > 0$ such that for any $n$-vertex hypergraph $H = (V, E)$ with edge sizes at most $k$ and any $\lambda > 1$,
+- **Compiled source statement (`arXiv:2304.03234v3`)**: Theorem `thm:kimvu` states that for every $k \in \mathbb{N}$ there exist $C, C' > 0$ such that for any $n$-vertex hypergraph $H = (V, E)$ with edge sizes at most $k$ and any $\lambda > 1$,
   $$\Pr_{X \sim \mathrm{Bern}(p)^V}\big[ |f(X) - \mu_0| > C \lambda^{k - 1/2} \sqrt{\mu \mu'} \big] \le C' \exp\big(-\lambda + (k - 1)\log n\big).$$
   Corollary `cor:kimvu` substitutes $\lambda = (3 + k)\log n$ to state $\Pr_{S \in \binom{V}{t}}[f(1_S) \ge C(\log n)^{k - 1/2}\mu] \le C' / n^4$.
 - **Note**: In Kim and Vu's polynomial concentration theorem (*Combinatorica* 2000, Theorem 1.2) and Schudy and Sviridenko's moment bounds, the sharp deviation factor is $\lambda^k$ rather than $\lambda^{k - 1/2}$.
@@ -34,9 +36,9 @@ For each item below, we describe the discrepancy in `arXiv:2304.03234v2`, state 
 
 ---
 
-### 3. Uniform-Subset vs. Bernoulli Expectation Factor $1/2$ (`arXiv:2304.03234v2`, `prop:set_bern`, lines 452–469)
+### 3. Uniform-Subset vs. Bernoulli Expectation Factor $1/2$ (`arXiv:2304.03234v3`, `prop:set_bern`, lines 452–469)
 
-- **Compiled source statement (`arXiv:2304.03234v2`)**: Proposition `prop:set_bern` states that for a monotone increasing function $f : \{0, 1\}^n \to \mathbb{R}_+$, $p \in (16/n, 1)$, and an integer $0 \le t \le pn/2$,
+- **Compiled source statement (`arXiv:2304.03234v3`)**: Proposition `prop:set_bern` states that for a monotone increasing function $f : \{0, 1\}^n \to \mathbb{R}_+$, $p \in (16/n, 1)$, and an integer $0 \le t \le pn/2$,
   $$\mathbb{E}_{S \in \binom{[n]}{t}} f(1_S) \le \frac{1}{2}\, \mathbb{E}_{X \sim \mathrm{Bern}(p)^n} f(X).$$
 - **Note**: In lines 465–466, the proof shows $\mathbb{E}[f(X)] \ge \Pr[\mathrm{Bin}(n, p) \ge t]\,\mathbb{E}_{S \in \binom{[n]}{t}}[f(1_S)] \ge \frac{1}{2}\,\mathbb{E}_{S \in \binom{[n]}{t}}[f(1_S)]$; dividing both sides by $1/2$ yields $\mathbb{E}_{S \in \binom{[n]}{t}}[f(1_S)] \le 2\,\mathbb{E}[f(X)]$, whereas the statement wrote $1/2$ instead of $2$. For the constant function $f \equiv 1$ (or $f(S) = \mathbf{1}_{\{\lvert S\rvert \ge 1\}}$ at $t = 1$), no factor $c \le 1$ can hold.
 - **Repair & formal witness**:
@@ -45,9 +47,9 @@ For each item below, we describe the discrepancy in `arXiv:2304.03234v2`, state 
 
 ---
 
-### 4. Main Group Threshold Bound at $\lvert G\rvert = 1$ and Under $d \neq 0$ (`arXiv:2304.03234v2`, `thm:main`, lines 266–277)
+### 4. Main Group Threshold Bound at $\lvert G\rvert = 1$ and Under $d \neq 0$ (`arXiv:2304.03234v3`, `thm:main`, lines 266–277)
 
-- **Compiled source statement (`arXiv:2304.03234v2`)**: Theorem `thm:main` states that for every $t \ge 2$ and $\varepsilon \in (0, 1)$, there exists $C(t, \varepsilon) > 0$ such that
+- **Compiled source statement (`arXiv:2304.03234v3`)**: Theorem `thm:main` states that for every $t \ge 2$ and $\varepsilon \in (0, 1)$, there exists $C(t, \varepsilon) > 0$ such that
   $$m_{t, \varepsilon}^*(G) \le C(t, \varepsilon) (\log |G|)^{2t + 3} |G|^{1 - \frac{2}{t + 1}}$$
   for every finite additive group $G$ whose size is coprime to $t!$.
 - **Discrepancies**:
@@ -62,14 +64,14 @@ For each item below, we describe the discrepancy in `arXiv:2304.03234v2`, state 
 - **Title**: *On the Threshold for Szemerédi's Theorem with Random Differences*
 - **Author(s)**: Jop Briët, Davi Castro-Silva
 - **Copyright**: Copyright © 2024 Jop Briët, Davi Castro-Silva (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.03234 (`arXiv:2304.03234v2`); DOI: https://doi.org/10.37236/12415; The Electronic Journal of Combinatorics
+- **Source**: https://arxiv.org/abs/2304.03234 (`arXiv:2304.03234v3`); DOI: https://doi.org/10.37236/12415; The Electronic Journal of Combinatorics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all compiled mathematical definitions, lemmas, propositions, theorems, and corollaries in `random_szemeredi.tex` (`arXiv:2304.03234v2`, DOI `10.37236/12415`). Every theorem is proved in Lean 4 **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
+This formalization covers all compiled mathematical definitions, lemmas, propositions, theorems, and corollaries in `random_szemeredi.tex` (`arXiv:2304.03234v3`, DOI `10.37236/12415`). Every theorem is proved in Lean 4 **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 During formalization, four minor statement discrepancies in small-parameter edge cases and external concentration exponents were identified in the compiled source. For each discrepancy, the formalization provides both a compiling counterexample witness (`Papers/arxiv_2304_03234/ErrataWitnesses.lean`) and the amended theorem statement (`## Formalization Notes`).
 

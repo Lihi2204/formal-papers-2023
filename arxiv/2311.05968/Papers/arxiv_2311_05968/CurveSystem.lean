@@ -46,7 +46,7 @@ Formalizes Section 2 of Charalampos Charitos, Ioannis Papadoperakis, and Georgio
   homeomorphisms.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped unitInterval
@@ -74,59 +74,63 @@ structure ProperDiskCurve where
 namespace ProperDiskCurve
 
 /-- The starting boundary point $c(0) \in \partial \mathbb{D}^2$. -/
-def startPt (c : ProperDiskCurve) : CirclePt := ⟨c.toFun 0, c.start_mem_circle⟩
+@[expose] def startPt (c : ProperDiskCurve) : CirclePt := ⟨c.toFun 0, c.start_mem_circle⟩
 
 /-- The ending boundary point $c(1) \in \partial \mathbb{D}^2$. -/
-def endPt (c : ProperDiskCurve) : CirclePt := ⟨c.toFun 1, c.end_mem_circle⟩
+@[expose] def endPt (c : ProperDiskCurve) : CirclePt := ⟨c.toFun 1, c.end_mem_circle⟩
 
 @[simp]
-theorem coe_startPt (c : ProperDiskCurve) : (c.startPt : ℂ) = c.toFun 0 := rfl
+theorem coe_startPt (c : ProperDiskCurve) : (c.startPt : ℂ) = c.toFun 0 := by rfl
 
 @[simp]
-theorem coe_endPt (c : ProperDiskCurve) : (c.endPt : ℂ) = c.toFun 1 := rfl
+theorem coe_endPt (c : ProperDiskCurve) : (c.endPt : ℂ) = c.toFun 1 := by rfl
 
 theorem startPt_ne_endPt (c : ProperDiskCurve) : c.startPt ≠ c.endPt := fun h ↦ by
   have h01 : (0 : I) = 1 := c.injective_toFun (congrArg Subtype.val h)
   exact zero_ne_one (congrArg Subtype.val h01)
 
 /-- The curve viewed as a `Path` in `ℂ` between its boundary endpoints. -/
-def toPath (c : ProperDiskCurve) : Path c.startPt.1 c.endPt.1 :=
+@[expose] def toPath (c : ProperDiskCurve) : Path c.startPt.1 c.endPt.1 :=
   ⟨⟨c.toFun, c.continuous_toFun⟩, rfl, rfl⟩
 
 @[simp]
-theorem toPath_apply (c : ProperDiskCurve) (t : I) : c.toPath t = c.toFun t := rfl
+theorem toPath_apply (c : ProperDiskCurve) (t : I) : c.toPath t = c.toFun t := by rfl
 
-theorem injective_toPath (c : ProperDiskCurve) : Function.Injective c.toPath := c.injective_toFun
+theorem injective_toPath (c : ProperDiskCurve) : Function.Injective c.toPath := by
+  exact c.injective_toFun
 
 /-- The full closed trace $c([0, 1]) \subset \overline{\mathbb{D}^2}$. -/
-def image (c : ProperDiskCurve) : Set ℂ := Set.range c.toFun
+@[expose] def image (c : ProperDiskCurve) : Set ℂ := Set.range c.toFun
 
-theorem image_def (c : ProperDiskCurve) : c.image = Set.range c.toFun := rfl
+theorem image_def (c : ProperDiskCurve) : c.image = Set.range c.toFun := by rfl
 
 @[simp]
-theorem range_toPath (c : ProperDiskCurve) : Set.range c.toPath = c.image := rfl
+theorem range_toPath (c : ProperDiskCurve) : Set.range c.toPath = c.image := by rfl
 
 /-- The open interior trace $c([0, 1]) \cap \mathbb{D}^2$. -/
-noncomputable def diskTrace (c : ProperDiskCurve) : Set ℂ := c.image ∩ Disk2D
+@[expose] noncomputable def diskTrace (c : ProperDiskCurve) : Set ℂ := c.image ∩ Disk2D
 
-theorem diskTrace_def (c : ProperDiskCurve) : c.diskTrace = c.image ∩ Disk2D := rfl
+theorem diskTrace_def (c : ProperDiskCurve) : c.diskTrace = c.image ∩ Disk2D := by rfl
 
 /-- The unordered pair of boundary endpoints $\{c(0), c(1)\} \subset \partial \mathbb{D}^2$. -/
-def endpoints (c : ProperDiskCurve) : Set CirclePt := {c.startPt, c.endPt}
+@[expose] def endpoints (c : ProperDiskCurve) : Set CirclePt := {c.startPt, c.endPt}
 
-theorem endpoints_def (c : ProperDiskCurve) : c.endpoints = {c.startPt, c.endPt} := rfl
+theorem endpoints_def (c : ProperDiskCurve) : c.endpoints = {c.startPt, c.endPt} := by rfl
 
 @[simp]
 theorem mem_endpoints_iff (c : ProperDiskCurve) {ξ : CirclePt} :
-    ξ ∈ c.endpoints ↔ ξ = c.startPt ∨ ξ = c.endPt := Iff.rfl
+    ξ ∈ c.endpoints ↔ ξ = c.startPt ∨ ξ = c.endPt := by
+  exact (Iff.rfl : ξ ∈ c.endpoints ↔ ξ = c.startPt ∨ ξ = c.endPt)
 
-theorem startPt_mem_endpoints (c : ProperDiskCurve) : c.startPt ∈ c.endpoints := Or.inl rfl
+theorem startPt_mem_endpoints (c : ProperDiskCurve) : c.startPt ∈ c.endpoints := by
+  rw [c.endpoints_def]; exact Or.inl rfl
 
-theorem endPt_mem_endpoints (c : ProperDiskCurve) : c.endPt ∈ c.endpoints := Or.inr rfl
+theorem endPt_mem_endpoints (c : ProperDiskCurve) : c.endPt ∈ c.endpoints := by
+  rw [c.endpoints_def]; exact Or.inr rfl
 
-theorem startPt_mem_image (c : ProperDiskCurve) : c.startPt.1 ∈ c.image := ⟨0, rfl⟩
+theorem startPt_mem_image (c : ProperDiskCurve) : c.startPt.1 ∈ c.image := by exact ⟨0, rfl⟩
 
-theorem endPt_mem_image (c : ProperDiskCurve) : c.endPt.1 ∈ c.image := ⟨1, rfl⟩
+theorem endPt_mem_image (c : ProperDiskCurve) : c.endPt.1 ∈ c.image := by exact ⟨1, rfl⟩
 
 theorem mem_image_of_mem_diskTrace {c : ProperDiskCurve} {z : ℂ} (hz : z ∈ c.diskTrace) :
     z ∈ c.image := hz.1
@@ -263,15 +267,15 @@ def reverse (c : ProperDiskCurve) : ProperDiskCurve where
     · intro hs; exact h0 (by simpa using congrArg σ hs)
 
 @[simp]
-theorem reverse_apply (c : ProperDiskCurve) (t : I) : c.reverse.toFun t = c.toFun (σ t) := rfl
+theorem reverse_apply (c : ProperDiskCurve) (t : I) : c.reverse.toFun t = c.toFun (σ t) := by rfl
 
 @[simp]
 theorem startPt_reverse (c : ProperDiskCurve) : c.reverse.startPt = c.endPt := by
-  apply Subtype.ext; simp [reverse]
+  apply Subtype.ext; change c.toFun (σ 0) = c.toFun 1; simp
 
 @[simp]
 theorem endPt_reverse (c : ProperDiskCurve) : c.reverse.endPt = c.startPt := by
-  apply Subtype.ext; simp [reverse]
+  apply Subtype.ext; change c.toFun (σ 1) = c.toFun 0; simp
 
 @[simp]
 theorem image_reverse (c : ProperDiskCurve) : c.reverse.image = c.image := by
@@ -285,46 +289,47 @@ theorem diskTrace_reverse (c : ProperDiskCurve) : c.reverse.diskTrace = c.diskTr
 
 @[simp]
 theorem endpoints_reverse (c : ProperDiskCurve) : c.reverse.endpoints = c.endpoints := by
-  rw [endpoints_def, endpoints_def, startPt_reverse, endPt_reverse, pair_comm]
+  rw [c.reverse.endpoints_def, c.endpoints_def, c.startPt_reverse, c.endPt_reverse, pair_comm]
 
 theorem reverse_reverse (c : ProperDiskCurve) : c.reverse.reverse = c := by
   cases c; simp [reverse]
 
 /-- The closed subsegment of `c` between parameters `s` and `t`. -/
-def subsegment (c : ProperDiskCurve) (s t : I) : Set ℂ := c.toFun '' uIcc s t
+@[expose] def subsegment (c : ProperDiskCurve) (s t : I) : Set ℂ := c.toFun '' uIcc s t
 
 theorem subsegment_def (c : ProperDiskCurve) (s t : I) :
-    c.subsegment s t = c.toFun '' uIcc s t := rfl
+    c.subsegment s t = c.toFun '' uIcc s t := by rfl
 
 /-- The open subsegment of `c` strictly between parameters `s` and `t`. -/
-noncomputable def openSubsegment (c : ProperDiskCurve) (s t : I) : Set ℂ := c.toFun '' uIoo s t
+@[expose] noncomputable def openSubsegment (c : ProperDiskCurve) (s t : I) : Set ℂ :=
+  c.toFun '' uIoo s t
 
 theorem openSubsegment_def (c : ProperDiskCurve) (s t : I) :
-    c.openSubsegment s t = c.toFun '' uIoo s t := rfl
+    c.openSubsegment s t = c.toFun '' uIoo s t := by rfl
 
 /-- The closed subray from `c.toFun 0` to `c.toFun t`. -/
-def subrayToStart (c : ProperDiskCurve) (t : I) : Set ℂ := c.toFun '' Icc 0 t
+@[expose] def subrayToStart (c : ProperDiskCurve) (t : I) : Set ℂ := c.toFun '' Icc 0 t
 
 theorem subrayToStart_def (c : ProperDiskCurve) (t : I) :
-    c.subrayToStart t = c.toFun '' Icc 0 t := rfl
+    c.subrayToStart t = c.toFun '' Icc 0 t := by rfl
 
 /-- The closed subray from `c.toFun t` to `c.toFun 1`. -/
-def subrayToEnd (c : ProperDiskCurve) (t : I) : Set ℂ := c.toFun '' Icc t 1
+@[expose] def subrayToEnd (c : ProperDiskCurve) (t : I) : Set ℂ := c.toFun '' Icc t 1
 
 theorem subrayToEnd_def (c : ProperDiskCurve) (t : I) :
-    c.subrayToEnd t = c.toFun '' Icc t 1 := rfl
+    c.subrayToEnd t = c.toFun '' Icc t 1 := by rfl
 
 /-- The half-open subray $(0, t]$ from `c.toFun t` toward `c.startPt`, in $\mathbb{D}^2$. -/
-def halfOpenSubrayToStart (c : ProperDiskCurve) (t : I) : Set ℂ := c.toFun '' Ioc 0 t
+@[expose] def halfOpenSubrayToStart (c : ProperDiskCurve) (t : I) : Set ℂ := c.toFun '' Ioc 0 t
 
 theorem halfOpenSubrayToStart_def (c : ProperDiskCurve) (t : I) :
-    c.halfOpenSubrayToStart t = c.toFun '' Ioc 0 t := rfl
+    c.halfOpenSubrayToStart t = c.toFun '' Ioc 0 t := by rfl
 
 /-- The half-open subray $[t, 1)$ from `c.toFun t` toward `c.endPt`, contained in $\mathbb{D}^2$. -/
-def halfOpenSubrayToEnd (c : ProperDiskCurve) (t : I) : Set ℂ := c.toFun '' Ico t 1
+@[expose] def halfOpenSubrayToEnd (c : ProperDiskCurve) (t : I) : Set ℂ := c.toFun '' Ico t 1
 
 theorem halfOpenSubrayToEnd_def (c : ProperDiskCurve) (t : I) :
-    c.halfOpenSubrayToEnd t = c.toFun '' Ico t 1 := rfl
+    c.halfOpenSubrayToEnd t = c.toFun '' Ico t 1 := by rfl
 
 private lemma reparam_exists_strictMono_of_image_eq_same_start {c₁ c₂ : ProperDiskCurve}
     (himg : c₁.image = c₂.image) (hstart : c₁.startPt = c₂.startPt) :
@@ -479,11 +484,12 @@ namespace CurveSystem
 
 /-- A curve `c` represents a geometric line of `𝒞` if its trace equals that of some curve in
 `𝒞.curves`. This is invariant under orientation reversal and reparametrization. -/
-def Represents (𝒞 : CurveSystem) (c : ProperDiskCurve) : Prop :=
+@[expose] def Represents (𝒞 : CurveSystem) (c : ProperDiskCurve) : Prop :=
   ∃ c₀ ∈ 𝒞.curves, c.image = c₀.image
 
 theorem represents_def (𝒞 : CurveSystem) (c : ProperDiskCurve) :
-    𝒞.Represents c ↔ ∃ c₀ ∈ 𝒞.curves, c.image = c₀.image := Iff.rfl
+    𝒞.Represents c ↔ ∃ c₀ ∈ 𝒞.curves, c.image = c₀.image := by
+  exact (Iff.rfl : 𝒞.Represents c ↔ ∃ c₀ ∈ 𝒞.curves, c.image = c₀.image)
 
 theorem represents_of_mem {𝒞 : CurveSystem} {c : ProperDiskCurve} (hc : c ∈ 𝒞.curves) :
     𝒞.Represents c := ⟨c, hc, rfl⟩
@@ -722,11 +728,11 @@ theorem mem_curveFrom (𝒞 : CurveSystem) (x : DiskPt) (θ : CirclePt) :
 
 /-- The boundary projection $f(x, \theta) = x_\theta \in \partial \mathbb{D}^2$: the endpoint of
 $c_{x\theta}$ opposite $\theta$. -/
-noncomputable def projPt (𝒞 : CurveSystem) (x : DiskPt) (θ : CirclePt) : CirclePt :=
+@[expose] noncomputable def projPt (𝒞 : CurveSystem) (x : DiskPt) (θ : CirclePt) : CirclePt :=
   (𝒞.curveFrom x θ).endPt
 
 theorem projPt_def (𝒞 : CurveSystem) (x : DiskPt) (θ : CirclePt) :
-    𝒞.projPt x θ = (𝒞.curveFrom x θ).endPt := rfl
+    𝒞.projPt x θ = (𝒞.curveFrom x θ).endPt := by rfl
 
 theorem projPt_ne_self (𝒞 : CurveSystem) (x : DiskPt) (θ : CirclePt) :
     𝒞.projPt x θ ≠ θ := by
@@ -897,11 +903,11 @@ theorem isConnected_seg (𝒞 : CurveSystem) (x y : DiskPt) : IsConnected (𝒞.
 
 /-- The closed ray $[x, \xi] \subset \overline{\mathbb{D}^2}$ from `x ∈ Disk2D` to
 `ξ ∈ CirclePt` along $c_{x\xi}$. -/
-noncomputable def closedRay (𝒞 : CurveSystem) (x : DiskPt) (ξ : CirclePt) : Set ℂ :=
+@[expose] noncomputable def closedRay (𝒞 : CurveSystem) (x : DiskPt) (ξ : CirclePt) : Set ℂ :=
   (𝒞.curveFrom x ξ).subrayToStart (Classical.choose (𝒞.mem_curveFrom x ξ))
 
 /-- The half-open ray $[x, \xi) \subset \mathbb{D}^2$ from `x` to `ξ` excluding `ξ`. -/
-noncomputable def halfOpenRay (𝒞 : CurveSystem) (x : DiskPt) (ξ : CirclePt) : Set ℂ :=
+@[expose] noncomputable def halfOpenRay (𝒞 : CurveSystem) (x : DiskPt) (ξ : CirclePt) : Set ℂ :=
   (𝒞.curveFrom x ξ).halfOpenSubrayToStart (Classical.choose (𝒞.mem_curveFrom x ξ))
 
 theorem closedRay_eq_subsegment_of_represents {𝒞 : CurveSystem} {c : ProperDiskCurve}
@@ -1013,7 +1019,7 @@ theorem closedRay_inter_opposite (𝒞 : CurveSystem) (x : DiskPt) (θ : CircleP
 
 /-- A subset $X \subseteq \mathbb{D}^2$ is convex with respect to `𝒞` if for any $x, y \in X$,
 the segment $[x, y]$ is contained in $X$. -/
-def IsConvex (𝒞 : CurveSystem) (X : Set ℂ) : Prop :=
+@[expose] def IsConvex (𝒞 : CurveSystem) (X : Set ℂ) : Prop :=
   X ⊆ Disk2D ∧ ∀ x y : DiskPt, x.1 ∈ X → y.1 ∈ X → 𝒞.seg x y ⊆ X
 
 theorem isConvex_def (𝒞 : CurveSystem) (X : Set ℂ) :

@@ -1,16 +1,18 @@
 # Risk-aware Urban Air Mobility Network Design with Overflow Redundancy
 
-Lean 4 formalization of the mathematical framework, linear programming duality theorems, bi-level and bilinear network-design formulations, Mixed-Integer Linear Program (MILP) reformulation, and quantitative redundancy metrics from Qinshuang Wei, Zhenyu Gao, John-Paul Clarke, and Ufuk Topcu, *"Risk-aware Urban Air Mobility Network Design with Overflow Redundancy"* (`arXiv:2306.05581v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical framework, linear programming duality theorems, bi-level and bilinear network-design formulations, Mixed-Integer Linear Program (MILP) reformulation, and quantitative redundancy metrics from Qinshuang Wei, Zhenyu Gao, John-Paul Clarke, and Ufuk Topcu, *"Risk-aware Urban Air Mobility Network Design with Overflow Redundancy"* (`arXiv:2306.05581v2`).
 
 ## Source & Attribution
 
 - **Title**: Risk-aware Urban Air Mobility Network Design with Overflow Redundancy
 - **Authors**: Qinshuang Wei, Zhenyu Gao, John-Paul Clarke, and Ufuk Topcu
-- **Source**: [https://arxiv.org/abs/2306.05581](https://arxiv.org/abs/2306.05581) (`arXiv:2306.05581v1`, submitted 2023-06-08, updated 2023-10-23)
+- **Source**: [https://arxiv.org/abs/2306.05581](https://arxiv.org/abs/2306.05581) (`arXiv:2306.05581v2`, submitted 2023-06-08, updated 2023-10-23)
 - **Copyright**: Copyright © 2023 the author(s), retained under the terms of the Creative Commons Attribution 4.0 International license.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The source work and this adaptation are provided without warranties of any kind, as set forth in Section 5 of the CC BY 4.0 license ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2306_05581.lean`, `Papers/arxiv_2306_05581/*.lean`, and `README.md`) is an AI-generated adaptation translated and formalized from `main_TRB.tex` (`arXiv:2306.05581v1`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2306_05581.lean`, `Papers/arxiv_2306_05581/*.lean`, and `README.md`) is an AI-generated adaptation translated and formalized from `main_TRB.tex` (`arXiv:2306.05581v2`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
@@ -21,7 +23,7 @@ All theorems are proved in Lean 4 (`v4.36.0`, `module` system) under standard Le
 
 ## Formalization Notes
 
-A few minor typographical slips in `main_TRB.tex` (`arXiv:2306.05581v1`) were resolved to match the surrounding equations and intended dimensions:
+A few minor typographical slips in `main_TRB.tex` (`arXiv:2306.05581v2`) were resolved to match the surrounding equations and intended dimensions:
 
 - **Proposition 1, item 1 (link-disruption dual variable dimension)**: The source text writes $\vec{h}'_1(ev,k) \in \mathbb{R}^{N_{\mathcal{E}^b}}$, whereas the dual stationarity equation, zero-duality-gap identity, and block decomposition require $\vec{h}'_1(ev,k) \in \mathbb{R}^{N_{\mathcal{E}^t}}$ with $N_{\mathcal{E}^t} = N_{\mathcal{E}} + N_{\mathcal{E}^b}$. In `Papers.arxiv_2306_05581.ExtendedNetwork` (`isExtLinkLPOptimal_iff_exists_dual`), $\vec{h}'_1$ is formalized with dimension `Fin (N_E + N_Eb) → ℝ`.
 - **Budget and construction-cost summing vector in Eqs. (16)–(18) and (26)**: The source writes $\mathbf{1}_{N_S}^T$ in place of $\mathbf{1}_{N_{\mathcal{V}^b}}^T$ when summing over backup vertiport locations; the formalization uses the backup-node dimension $N_{\mathcal{V}^b}$ (`Fin N_Vb`) in `VertiportSelection.lean`, `VertiportPlanning.lean`, and `MILPReduction.lean`.
@@ -31,7 +33,7 @@ A few minor typographical slips in `main_TRB.tex` (`arXiv:2306.05581v1`) were re
 
 ## Section-to-Module Mapping
 
-| Source Section (`main_TRB.tex`, `arXiv:2306.05581v1`) | Lean Module | Key Declarations |
+| Source Section (`main_TRB.tex`, `arXiv:2306.05581v2`) | Lean Module | Key Declarations |
 | :--- | :--- | :--- |
 | Section 3.1–3.2 (Notations, incidence matrix, demand indicators) | `Papers.arxiv_2306_05581.MatrixAndGraph` | `entryAbs`, `onesVec`, `basisVec`, `padZeroRows`, `incidenceMatrix`, `DemandSet`, `DemandSet.IsDistinct`, `destIndicator`, `origIndicator` |
 | Section 3.2 (Risk-aware original network model, Assumption 1, Definitions 1–2) | `Papers.arxiv_2306_05581.NetworkModel` | `OriginalNetwork`, `elemDisProbE`, `elemDisProbV`, `undisturbedNetProb`, `IsValidDisturbedNetwork`, `MomentaryNetwork`, `Scenario`, `OriginalNetwork.moment` |

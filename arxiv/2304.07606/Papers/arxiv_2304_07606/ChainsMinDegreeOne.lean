@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 # Singleton Coalition Graph Chains for Minimum Degree One
 
 Formalization of Subsection 4.2 of "Singleton Coalition Graph Chains" by Davood Bakhshesh,
-Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606`), proved under standard Lean
+Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606v1`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -31,18 +31,19 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to Subsection 4.2 of `arXiv:2304.07606`
+Corresponds to Subsection 4.2 of `arXiv:2304.07606v1`
 (`Singleton_Coalition_15_April_2023.tex`, lines 662--715):
-- `\label{thby}`: `scChain_minDegree_one_universal`.
-- `\label{thbyr}`: `scChain_minDegree_one_no_universal`.
+- Theorem 9 (lines 667--679): `scChain_minDegree_one_universal`.
+- Theorem 10 (lines 695--703): `scChain_minDegree_one_no_universal`.
 
 ## Formalization Notes
 
-1. Theorem part (b) includes $L_{\mathrm{SCC}}(G) = 1$ in the hypothesis;
-   `scChain_minDegree_one_universal` proves `sccLength G = 1` unconditionally in the conclusion.
-2. In the proof of Theorem for $n = 4$, the text writes $G \cong C_4$; in fact
-   $G$ has $\delta(G) = 1$ while $\mathrm{CG}(G, \Gamma_1) \cong C_4$. The theorem statement itself
-   holds verbatim.
+1. Theorem 9 part (b) (`Singleton_Coalition_15_April_2023.tex:673`) includes
+   $L_{\mathrm{SCC}}(G) = 1$ in the hypothesis; `scChain_minDegree_one_universal` proves
+   `sccLength G = 1` unconditionally in the conclusion.
+2. In the proof of Theorem 10 for $n = 4$ (`Singleton_Coalition_15_April_2023.tex:710`), the text
+   writes $G \cong C_4$; in fact $G$ has $\delta(G) = 1$ while $\mathrm{CG}(G, \Gamma_1) \cong C_4$.
+   The theorem statement itself holds verbatim.
 -/
 
 public section

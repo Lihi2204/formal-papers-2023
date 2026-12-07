@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Linarith
 Formalization of the GRASP candidate-list construction, unpacked sub-instance reduction, and
 randomized Two-by-Two heuristic from Section 7 (`sn-article.tex:528-536`) of da Silva, Borges, and
 Schouery, *Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem*
-(`arXiv:2310.04471v1`), verified under standard Lean axioms:
+(`arXiv:2310.04471v2`), verified under standard Lean axioms:
 
 1. **GRASP pattern selection (`graspCandSize`, `graspSupport`, `graspTopCands`,
    `graspAddCandidates`, `graspBuild`)**: candidate-list cardinality bounds, `PartialBinsInv`
@@ -802,7 +802,7 @@ noncomputable def randTwoByTwoPacking {ι κ : Type*} [Fintype ι] [DecidableEq 
   let sg0Card : ℕ := match mostFreqColor S0 inst.color with
     | none => 0
     | some g0 => (S0.filter fun x ↦ inst.color x = g0).card
-  exact packInv_toPacking
+  exact packInvToPacking
     (randTwoByTwoBins_packInv inst S0.card sg0Card α pickTopMove [] S0 (packInv_empty inst))
 
 /-- When `1 ≤ Fintype.card ι ≤ 2` and `Finset.univ` is already a valid pattern,

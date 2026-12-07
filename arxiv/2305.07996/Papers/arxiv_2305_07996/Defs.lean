@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuesheng Xu,
    "Successive Affine Learning for Deep Neural Networks",
-   arXiv:2305.07996 (v1), https://arxiv.org/abs/2305.07996. Original paper copyright (c) 2023 the
+   arXiv:2305.07996 (v2), https://arxiv.org/abs/2305.07996. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 This module formalizes the foundational neural network architectures, vector-valued $L_2$ Hilbert
 spaces, and single-grade and multi-grade deep learning optimization formulations from Section 2 of
-Yuesheng Xu, *"Successive Affine Learning for Deep Neural Networks"* (`arXiv:2305.07996v1`):
+Yuesheng Xu, *"Successive Affine Learning for Deep Neural Networks"* (`arXiv:2305.07996v2`):
 
 1. **Vector-valued activations, affine layers, consecutive composition, and DNNs**:
    `Euclid`, `vecAct`, `affineMap`, `consecutiveComp`, `dnnHiddenLayer`, `dnnEval`, `dnnRec`, and

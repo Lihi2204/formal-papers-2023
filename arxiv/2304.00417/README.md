@@ -1,5 +1,7 @@
 # On a Characterization of Shifts of Haar Distributions on Compact Open Subgroups of a Compact Abelian Group
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the preprint:
 
 > Gennadiy Feldman, *On a characterization of shifts of Haar distributions on compact open subgroups of a compact Abelian group*, `arXiv:2304.00417v1` (2023-04-01).

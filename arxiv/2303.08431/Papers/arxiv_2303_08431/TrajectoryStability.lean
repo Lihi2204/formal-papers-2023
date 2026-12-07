@@ -41,7 +41,7 @@ axioms.
 ## Source correspondence
 
 * `arxiv.tex`, Lemma 6.6 and
-  Lemma 6.7, `arXiv:2303.08431v1`.
+  Lemma 6.7, `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

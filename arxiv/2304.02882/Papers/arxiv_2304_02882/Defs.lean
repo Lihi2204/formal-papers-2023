@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin B. Bruce, Malabika Pramanik,
-   "Two-point patterns determined by curves", arXiv:2304.02882 (2025-08-20),
+   "Two-point patterns determined by curves", arXiv:2304.02882v1 (2025-08-20),
    https://arxiv.org/abs/2304.02882, DOI: https://doi.org/10.1007/s00208-025-03254-y. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -107,7 +107,7 @@ All anchors refer to `main.tex` (Section 1.1):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise ContDiff Topology ENNReal
 
@@ -168,7 +168,7 @@ variable {d : ℕ}
 
 /-- `IsSmoothCurveOn Φ a b` states that `[a, b]` is a nondegenerate compact interval (`a < b`) and
 `Φ : ℝ → EuclideanSpace ℝ (Fin d)` is smooth (`C^∞`) on `Set.Icc a b`. -/
-def IsSmoothCurveOn (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ) : Prop :=
+@[expose] def IsSmoothCurveOn (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ) : Prop :=
   a < b ∧ ContDiffOn ℝ (⊤ : ℕ∞) Φ (Set.Icc a b)
 
 theorem isSmoothCurveOn_def (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ) :
@@ -219,7 +219,7 @@ theorem IsSmoothCurveOn.image_nonempty {Φ : ℝ → EuclideanSpace ℝ (Fin d)}
 
 /-- A subset `Γ ⊆ EuclideanSpace ℝ (Fin d)` is a smooth curve if it is the image of some
 nondegenerate compact interval `[a, b]` under a `C^∞` map. -/
-def IsSmoothCurve (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+@[expose] def IsSmoothCurve (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ), IsSmoothCurveOn Φ a b ∧ Γ = Φ '' Set.Icc a b
 
 theorem isSmoothCurve_def (Γ : Set (EuclideanSpace ℝ (Fin d))) :
@@ -261,7 +261,7 @@ variable {d : ℕ}
 /-- `HasUnavoidabilityThreshold Γ ε` states that `ε > 0` and every measurable subset
 `K ⊆ EuclideanSpace ℝ (Fin d)` of Hausdorff dimension strictly exceeding `d - ε` has difference
 set `K - K` meeting `Γ \ {0}`. -/
-def HasUnavoidabilityThreshold (Γ : Set (EuclideanSpace ℝ (Fin d))) (ε : ℝ) : Prop :=
+@[expose] def HasUnavoidabilityThreshold (Γ : Set (EuclideanSpace ℝ (Fin d))) (ε : ℝ) : Prop :=
   0 < ε ∧ ∀ K : Set (EuclideanSpace ℝ (Fin d)),
     MeasurableSet K → (d : ℝ) - ε < (dimH K).toReal → ((Γ \ {0}) ∩ (K - K)).Nonempty
 
@@ -321,7 +321,7 @@ theorem hasUnavoidabilityThreshold_iff_ofReal {Γ : Set (EuclideanSpace ℝ (Fin
 
 /-- A set `Γ ⊆ EuclideanSpace ℝ (Fin d)` is unavoidable if it admits some positive dimensional
 threshold `ε` satisfying `HasUnavoidabilityThreshold Γ ε`. -/
-def IsUnavoidableSet (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+@[expose] def IsUnavoidableSet (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ ε : ℝ, HasUnavoidabilityThreshold Γ ε
 
 theorem isUnavoidableSet_def (Γ : Set (EuclideanSpace ℝ (Fin d))) :
@@ -332,7 +332,7 @@ theorem isUnavoidableSet_iff {Γ : Set (EuclideanSpace ℝ (Fin d))} :
     IsUnavoidableSet Γ ↔ ∃ ε : ℝ, HasUnavoidabilityThreshold Γ ε := Iff.rfl
 
 /-- A set `Γ ⊆ EuclideanSpace ℝ (Fin d)` is avoidable if it is not unavoidable. -/
-def IsAvoidableSet (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+@[expose] def IsAvoidableSet (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ¬ IsUnavoidableSet Γ
 
 theorem isAvoidableSet_def (Γ : Set (EuclideanSpace ℝ (Fin d))) :
@@ -420,7 +420,7 @@ section FuncType
 
 /-- `HasFuncTypeAt f a b t₀ N` states that at least one iterated derivative of `f` within
 `Set.Icc a b` of order `k ∈ {1, ..., N}` is nonzero at `t₀`. -/
-def HasFuncTypeAt (f : ℝ → ℝ) (a b t₀ : ℝ) (N : ℕ) : Prop :=
+@[expose] def HasFuncTypeAt (f : ℝ → ℝ) (a b t₀ : ℝ) (N : ℕ) : Prop :=
   ∃ k ∈ Finset.Icc 1 N, iteratedDerivWithin k f (Set.Icc a b) t₀ ≠ 0
 
 theorem hasFuncTypeAt_def (f : ℝ → ℝ) (a b t₀ : ℝ) (N : ℕ) :
@@ -446,7 +446,7 @@ theorem HasFuncTypeAt.mono {f : ℝ → ℝ} {a b t₀ : ℝ} {M N : ℕ}
 
 /-- `HasExactFuncTypeAt f a b t₀ N` states that `N ≥ 1` is the exact order of the first
 nonvanishing derivative of `f` within `Set.Icc a b` at `t₀`. -/
-def HasExactFuncTypeAt (f : ℝ → ℝ) (a b t₀ : ℝ) (N : ℕ) : Prop :=
+@[expose] def HasExactFuncTypeAt (f : ℝ → ℝ) (a b t₀ : ℝ) (N : ℕ) : Prop :=
   1 ≤ N ∧ iteratedDerivWithin N f (Set.Icc a b) t₀ ≠ 0 ∧
     ∀ k ∈ Finset.Ico 1 N, iteratedDerivWithin k f (Set.Icc a b) t₀ = 0
 
@@ -508,7 +508,7 @@ theorem HasFuncTypeAt.exists_hasExactFuncTypeAt {f : ℝ → ℝ} {a b t₀ : �
   exact ⟨Nat.find_spec hex, fun K hK ↦ Nat.find_min hex hK⟩
 
 /-- `IsFiniteTypeFuncOn f a b` states that `f` is of finite type at every point of `Set.Icc a b`. -/
-def IsFiniteTypeFuncOn (f : ℝ → ℝ) (a b : ℝ) : Prop :=
+@[expose] def IsFiniteTypeFuncOn (f : ℝ → ℝ) (a b : ℝ) : Prop :=
   ∀ t₀ ∈ Set.Icc a b, ∃ N : ℕ, HasFuncTypeAt f a b t₀ N
 
 theorem isFiniteTypeFuncOn_def (f : ℝ → ℝ) (a b : ℝ) :
@@ -520,7 +520,7 @@ theorem isFiniteTypeFuncOn_iff {f : ℝ → ℝ} {a b : ℝ} :
 
 /-- `HasUniformFuncTypeOn f a b N` states that `1 ≤ N` and `f` has type at most `N` at every point
 of `Set.Icc a b`. -/
-def HasUniformFuncTypeOn (f : ℝ → ℝ) (a b : ℝ) (N : ℕ) : Prop :=
+@[expose] def HasUniformFuncTypeOn (f : ℝ → ℝ) (a b : ℝ) (N : ℕ) : Prop :=
   1 ≤ N ∧ ∀ t₀ ∈ Set.Icc a b, HasFuncTypeAt f a b t₀ N
 
 theorem hasUniformFuncTypeOn_def (f : ℝ → ℝ) (a b : ℝ) (N : ℕ) :
@@ -575,7 +575,7 @@ variable {d : ℕ}
 /-- `HasCurveTypeAt Φ a b t₀ N` states that `1 ≤ N` and for every nonzero vector
 `u : EuclideanSpace ℝ (Fin d)`, the scalar projection `t ↦ inner ℝ (Φ t - Φ t₀) u` has function
 type at most `N` on `[a, b]` at `t₀`. -/
-def HasCurveTypeAt (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b t₀ : ℝ) (N : ℕ) : Prop :=
+@[expose] def HasCurveTypeAt (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b t₀ : ℝ) (N : ℕ) : Prop :=
   1 ≤ N ∧ ∀ u : EuclideanSpace ℝ (Fin d), u ≠ 0 →
     HasFuncTypeAt (fun t ↦ inner ℝ (Φ t - Φ t₀) u) a b t₀ N
 
@@ -597,7 +597,7 @@ theorem HasCurveTypeAt.mono {Φ : ℝ → EuclideanSpace ℝ (Fin d)} {a b t₀ 
 
 /-- `HasExactCurveTypeAt Φ a b t₀ N` states that `N` is the smallest positive integer satisfying
 `HasCurveTypeAt Φ a b t₀ N`. -/
-def HasExactCurveTypeAt (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b t₀ : ℝ) (N : ℕ) : Prop :=
+@[expose] def HasExactCurveTypeAt (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b t₀ : ℝ) (N : ℕ) : Prop :=
   HasCurveTypeAt Φ a b t₀ N ∧ ∀ M < N, ¬ HasCurveTypeAt Φ a b t₀ M
 
 theorem hasExactCurveTypeAt_def (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b t₀ : ℝ) (N : ℕ) :
@@ -626,7 +626,7 @@ theorem HasCurveTypeAt.exists_hasExactCurveTypeAt {Φ : ℝ → EuclideanSpace �
   exact ⟨Nat.find hex, Nat.find_min' hex h, Nat.find_spec hex, fun K hK ↦ Nat.find_min hex hK⟩
 
 /-- `IsFiniteTypeCurveAt Φ a b t₀` states that `Φ` has some finite curve type `N` at `t₀`. -/
-def IsFiniteTypeCurveAt (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b t₀ : ℝ) : Prop :=
+@[expose] def IsFiniteTypeCurveAt (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b t₀ : ℝ) : Prop :=
   ∃ N : ℕ, HasCurveTypeAt Φ a b t₀ N
 
 theorem isFiniteTypeCurveAt_def (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b t₀ : ℝ) :
@@ -638,7 +638,7 @@ theorem isFiniteTypeCurveAt_iff {Φ : ℝ → EuclideanSpace ℝ (Fin d)} {a b t
 
 /-- `IsFiniteTypeCurveOn Φ a b` states that `Φ` is of finite curve type at every point of
 `Set.Icc a b`. -/
-def IsFiniteTypeCurveOn (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ) : Prop :=
+@[expose] def IsFiniteTypeCurveOn (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ) : Prop :=
   ∀ t₀ ∈ Set.Icc a b, IsFiniteTypeCurveAt Φ a b t₀
 
 theorem isFiniteTypeCurveOn_def (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ) :
@@ -650,7 +650,7 @@ theorem isFiniteTypeCurveOn_iff {Φ : ℝ → EuclideanSpace ℝ (Fin d)} {a b :
 
 /-- `HasUniformCurveTypeOn Φ a b N` states that `1 ≤ N` and `Φ` has curve type at most `N` at
 every point of `Set.Icc a b`. -/
-def HasUniformCurveTypeOn (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ) (N : ℕ) : Prop :=
+@[expose] def HasUniformCurveTypeOn (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ) (N : ℕ) : Prop :=
   1 ≤ N ∧ ∀ t₀ ∈ Set.Icc a b, HasCurveTypeAt Φ a b t₀ N
 
 theorem hasUniformCurveTypeOn_def (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ) (N : ℕ) :
@@ -665,7 +665,7 @@ theorem hasUniformCurveTypeOn_iff {Φ : ℝ → EuclideanSpace ℝ (Fin d)} {a b
 /-- A set `Γ ⊆ EuclideanSpace ℝ (Fin d)` has curve type at most `N` at the origin if `Γ` contains
 the image of a smooth curve `Φ` on `[a, b]` vanishing at some `t₀ ∈ [a, b]` with curve type at
 most `N` at `t₀`. -/
-def HasSetCurveTypeAtOrigin (Γ : Set (EuclideanSpace ℝ (Fin d))) (N : ℕ) : Prop :=
+@[expose] def HasSetCurveTypeAtOrigin (Γ : Set (EuclideanSpace ℝ (Fin d))) (N : ℕ) : Prop :=
   ∃ (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b t₀ : ℝ),
     IsSmoothCurveOn Φ a b ∧ t₀ ∈ Set.Icc a b ∧ Φ t₀ = 0 ∧
       HasCurveTypeAt Φ a b t₀ N ∧ Φ '' Set.Icc a b ⊆ Γ
@@ -685,7 +685,7 @@ theorem hasSetCurveTypeAtOrigin_iff {Γ : Set (EuclideanSpace ℝ (Fin d))} {N :
 
 /-- `HasExactSetCurveTypeAtOrigin Γ N` states that `N` is the smallest integer for which `Γ`
 contains a smooth arc through the origin of type at most `N` (equivalently, exact type `N`). -/
-def HasExactSetCurveTypeAtOrigin (Γ : Set (EuclideanSpace ℝ (Fin d))) (N : ℕ) : Prop :=
+@[expose] def HasExactSetCurveTypeAtOrigin (Γ : Set (EuclideanSpace ℝ (Fin d))) (N : ℕ) : Prop :=
   HasSetCurveTypeAtOrigin Γ N ∧ ∀ M < N, ¬ HasSetCurveTypeAtOrigin Γ M
 
 theorem hasExactSetCurveTypeAtOrigin_def (Γ : Set (EuclideanSpace ℝ (Fin d))) (N : ℕ) :
@@ -699,7 +699,7 @@ theorem hasExactSetCurveTypeAtOrigin_iff {Γ : Set (EuclideanSpace ℝ (Fin d))}
 
 /-- `IsFiniteTypeSetAtOrigin Γ` states that `Γ` contains a smooth curve arc vanishing of finite
 type at the origin. -/
-def IsFiniteTypeSetAtOrigin (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+@[expose] def IsFiniteTypeSetAtOrigin (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ N : ℕ, HasSetCurveTypeAtOrigin Γ N
 
 theorem isFiniteTypeSetAtOrigin_def (Γ : Set (EuclideanSpace ℝ (Fin d))) :
@@ -1065,7 +1065,7 @@ end CurveType
 section Witnesses
 
 /-- The `d`-dimensional moment curve `t ↦ (t, t^2, ..., t^d)` in `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def momentCurve (d : ℕ) (t : ℝ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def momentCurve (d : ℕ) (t : ℝ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i : Fin d ↦ t ^ ((i : ℕ) + 1)
 
 theorem momentCurve_def (d : ℕ) (t : ℝ) :
@@ -1165,7 +1165,7 @@ theorem not_isFiniteTypeCurveAt_const {d : ℕ} (hd : 1 ≤ d)
   exact hkne hzero
 
 /-- The smooth flat curve `t ↦ (t, expNegInvGlue t)` in `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def flatCurve (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def flatCurve (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![t, expNegInvGlue t]
 
 theorem flatCurve_def (t : ℝ) :

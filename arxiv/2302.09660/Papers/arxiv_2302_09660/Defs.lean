@@ -20,6 +20,8 @@ public import Mathlib.Algebra.Lie.TraceForm
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import PaperLib.Algebra.Lie.DoubleExtension
+public import PaperLib.Algebra.Lie.InvertibleDerivation
 public import TauCeti.Algebra.Lie.Cochain
 public import TauCeti.Algebra.Lie.InvariantForm.Basic
 public import TauCeti.Algebra.Lie.Whitehead
@@ -52,11 +54,11 @@ correspondence from Section 2 of Ait Brik and Boucetta (`arXiv:2302.09660v1`).
 
 ## Source correspondence
 
-* Section 2 definitions of $k$-symplectic and symplectic Lie algebras (`main.tex:276-285`).
-* Quadratic Lie algebras and class $(a)$ Killing form (`\eqref{quadratic}`, `main.tex:308-320`).
+* Section 2 definitions of $k$-symplectic and symplectic Lie algebras (`main.tex:302-311`).
+* Quadratic Lie algebras and class $(a)$ Killing form (eq. (1), `main.tex:334-347`).
 * Quotient-dual isomorphism $\Theta$, direct sum $\bigoplus_\alpha \mathfrak{h}^\alpha$,
-  skew-symmetric derivation correspondence, and cohomology isomorphism `\eqref{ad}`
-  (`main.tex:363-381`).
+  skew-symmetric derivation correspondence, and cohomology isomorphism eq. (4)
+  (`main.tex:389-407`).
 
 ## Formalization Notes
 
@@ -83,7 +85,12 @@ structure IsLieTwoCocycle (θ : LinearMap.BilinForm K L) : Prop where
   /-- Alternation `θ u u = 0` for all `u`. -/
   isAlt : θ.IsAlt
   /-- Cyclic Chevalley--Eilenberg 2-cocycle identity. -/
-  cocycle_cyclic : ∀ u v w : L, θ ⁅u, v⁆ w + θ ⁅v, w⁆ u + θ ⁅w, u⁆ v = 0
+  cocycle_cyclic : LinearMap.BilinForm.IsLieTwoCocycle θ
+
+lemma IsLieTwoCocycle.cyclic {θ : LinearMap.BilinForm K L} (hθ : IsLieTwoCocycle θ)
+    (u v w : L) :
+    θ ⁅u, v⁆ w + θ ⁅v, w⁆ u + θ ⁅w, u⁆ v = 0 :=
+  LinearMap.BilinForm.isLieTwoCocycle_iff.mp hθ.cocycle_cyclic u v w
 
 lemma IsLieTwoCocycle.apply_self {θ : LinearMap.BilinForm K L} (hθ : IsLieTwoCocycle θ) (u : L) :
     θ u u = 0 :=
@@ -113,7 +120,7 @@ lemma exactBilinForm_apply (ξ : Module.Dual K L) (u v : L) :
 theorem isLieTwoCocycle_exactBilinForm (ξ : Module.Dual K L) :
     IsLieTwoCocycle (exactBilinForm ξ) where
   isAlt u := by simp
-  cocycle_cyclic u v w := by
+  cocycle_cyclic := LinearMap.BilinForm.isLieTwoCocycle_iff.mpr fun u v w ↦ by
     simp only [exactBilinForm_apply]
     have hjac : ⁅⁅u, v⁆, w⁆ + ⁅⁅v, w⁆, u⁆ + ⁅⁅w, u⁆, v⁆ = 0 := by
       have h1 := leibniz_lie u v w
@@ -220,7 +227,7 @@ def IsLieTwoCocycle.toScalarTwoCocycle {θ : LinearMap.BilinForm K L} (hθ : IsL
     intro x y z
     apply (TrivialLieModule.equiv K L K).injective
     simp only [map_add, toScalarTwoCochain_apply]
-    have hcyc := hθ.cocycle_cyclic x y z
+    have hcyc := hθ.cyclic x y z
     have h1 : θ x ⁅y, z⁆ = -θ ⁅y, z⁆ x := hθ.skew x ⁅y, z⁆
     have h2 : θ y ⁅x, z⁆ = θ ⁅z, x⁆ y := by
       rw [hθ.skew y ⁅x, z⁆, ← lie_skew z x, map_neg, LinearMap.neg_apply]
@@ -246,7 +253,7 @@ lemma bilinearOfScalarTwoCocycle_apply (c : ScalarTwoCocycle K L) (u v : L) :
 theorem isLieTwoCocycle_bilinearOfScalarTwoCocycle (c : ScalarTwoCocycle K L) :
     IsLieTwoCocycle (bilinearOfScalarTwoCocycle c) where
   isAlt u := by simp
-  cocycle_cyclic u v w := by
+  cocycle_cyclic := LinearMap.BilinForm.isLieTwoCocycle_iff.mpr fun u v w ↦ by
     have hc := (LieModule.Cohomology.mem_twoCocycle_iff_of_trivial K L
       (TrivialLieModule K L K) c.1).mp c.2 u v w
     have hc' := congrArg (TrivialLieModule.equiv K L K) hc
@@ -413,11 +420,11 @@ def KSymplecticStructure.map {k : ℕ} {L L' : Type*} [LieRing L] [LieAlgebra �
   forms i := (S.forms i).compl₁₂ e.symm.toLinearMap e.symm.toLinearMap
   isCocycle i :=
     { isAlt u := by simp [(S.isCocycle i).apply_self]
-      cocycle_cyclic u v w := by
+      cocycle_cyclic := LinearMap.BilinForm.isLieTwoCocycle_iff.mpr fun u v w ↦ by
         change S.forms i (e.symm ⁅u, v⁆) (e.symm w) + S.forms i (e.symm ⁅v, w⁆) (e.symm u) +
           S.forms i (e.symm ⁅w, u⁆) (e.symm v) = 0
         rw [e.symm.map_lie, e.symm.map_lie, e.symm.map_lie]
-        exact (S.isCocycle i).cocycle_cyclic (e.symm u) (e.symm v) (e.symm w) }
+        exact (S.isCocycle i).cyclic (e.symm u) (e.symm v) (e.symm w) }
   iInf_ker_eq_bot := by
     rw [eq_bot_iff]
     intro x hx
@@ -442,18 +449,18 @@ def KSymplecticStructure.map {k : ℕ} {L L' : Type*} [LieRing L] [LieAlgebra �
 @[simp]
 lemma KSymplecticStructure.map_rankFactor {k : ℕ} {L L' : Type*} [LieRing L] [LieAlgebra ℝ L]
     [LieRing L'] [LieAlgebra ℝ L'] (S : KSymplecticStructure k L) (e : L ≃ₗ⁅ℝ⁆ L') :
-    (S.map e).rankFactor = S.rankFactor := (rfl)
+    (S.map e).rankFactor = S.rankFactor := by rfl
 
 @[simp]
 lemma KSymplecticStructure.map_subalg {k : ℕ} {L L' : Type*} [LieRing L] [LieAlgebra ℝ L]
     [LieRing L'] [LieAlgebra ℝ L'] (S : KSymplecticStructure k L) (e : L ≃ₗ⁅ℝ⁆ L') :
-    (S.map e).subalg = S.subalg.map e.toLieHom := (rfl)
+    (S.map e).subalg = S.subalg.map e.toLieHom := by rfl
 
 @[simp]
 lemma KSymplecticStructure.map_forms_apply {k : ℕ} {L L' : Type*} [LieRing L] [LieAlgebra ℝ L]
     [LieRing L'] [LieAlgebra ℝ L'] (S : KSymplecticStructure k L) (e : L ≃ₗ⁅ℝ⁆ L')
     (i : Fin k) (u v : L') :
-    (S.map e).forms i u v = S.forms i (e.symm u) (e.symm v) := (rfl)
+    (S.map e).forms i u v = S.forms i (e.symm u) (e.symm v) := by rfl
 
 /-! ### The quotient-dual isomorphism and characteristic splitting -/
 
@@ -474,7 +481,7 @@ def KSymplecticStructure.thetaComp (S : KSymplecticStructure k L) (α : Fin k) :
 @[simp]
 lemma KSymplecticStructure.thetaComp_apply_mk (S : KSymplecticStructure k L) (α : Fin k)
     (h : S.subalg) (p : L) :
-    S.thetaComp α h (Submodule.Quotient.mk p) = S.forms α h.1 p := (rfl)
+    S.thetaComp α h (Submodule.Quotient.mk p) = S.forms α h.1 p := by rfl
 
 /-- The bundled map `Θ : 𝔥 →ₗ[ℝ] ((L / 𝔥)*)^k` of a $k$-symplectic Lie algebra. -/
 def KSymplecticStructure.thetaMap (S : KSymplecticStructure k L) :
@@ -484,7 +491,7 @@ def KSymplecticStructure.thetaMap (S : KSymplecticStructure k L) :
 @[simp]
 lemma KSymplecticStructure.thetaMap_apply (S : KSymplecticStructure k L) (h : S.subalg)
     (α : Fin k) (p : L) :
-    S.thetaMap h α (Submodule.Quotient.mk p) = S.forms α h.1 p := (rfl)
+    S.thetaMap h α (Submodule.Quotient.mk p) = S.forms α h.1 p := by rfl
 
 /-- For any $k$-symplectic structure `S`, the map `Θ : 𝔥 → ((L / 𝔥)*)^k` is injective. -/
 theorem KSymplecticStructure.thetaMap_injective (S : KSymplecticStructure k L) :
@@ -526,7 +533,7 @@ def KSymplecticStructure.thetaEquiv (S : KSymplecticStructure k L) :
 
 @[simp]
 lemma KSymplecticStructure.thetaEquiv_apply (S : KSymplecticStructure k L) (h : S.subalg) :
-    S.thetaEquiv h = S.thetaMap h := (rfl)
+    S.thetaEquiv h = S.thetaMap h := by rfl
 
 /-- The `α`-th characteristic subspace `𝔥^α = {h ∈ 𝔥 | ∀ β ≠ α, Θ_β(h) = 0}` inside `𝔥`. -/
 def KSymplecticStructure.charSubspace (S : KSymplecticStructure k L) (α : Fin k) :
@@ -536,7 +543,9 @@ def KSymplecticStructure.charSubspace (S : KSymplecticStructure k L) (α : Fin k
 lemma KSymplecticStructure.mem_charSubspace_iff (S : KSymplecticStructure k L) (α : Fin k)
     (h : S.subalg) :
     h ∈ S.charSubspace α ↔ ∀ β : Fin k, β ≠ α → S.thetaComp β h = 0 := by
-  simp [KSymplecticStructure.charSubspace]
+  change (h ∈ ⨅ (β : Fin k) (_ : β ≠ α), LinearMap.ker (S.thetaComp β)) ↔
+    ∀ β : Fin k, β ≠ α → S.thetaComp β h = 0
+  simp
 
 /-- Each characteristic subspace `𝔥^α` has dimension `rankFactor` (`n`). -/
 theorem KSymplecticStructure.finrank_charSubspace (S : KSymplecticStructure k L) (α : Fin k) :
@@ -654,26 +663,17 @@ instance instIsQuadraticLieFormKillingForm [IsKilling K L] :
   lieInvariant := LieModule.traceForm_lieInvariant K L L
 
 /-- Submodule of `B`-skew-symmetric Lie derivations `Der(L) ∩ 𝔰𝔬(L, B)`. -/
-def skewDerivations (B : LinearMap.BilinForm K L) : Submodule K (LieDerivation K L L) where
-  carrier := {D | ∀ u v : L, B (D u) v + B u (D v) = 0}
-  zero_mem' u v := by simp
-  add_mem' {D₁ D₂} h₁ h₂ u v := by
-    simp only [Set.mem_ofPred_eq, LieDerivation.add_apply, map_add, LinearMap.add_apply] at h₁ h₂ ⊢
-    linear_combination h₁ u v + h₂ u v
-  smul_mem' c {D} hD u v := by
-    simp only [Set.mem_ofPred_eq, LieDerivation.smul_apply, map_smul, LinearMap.smul_apply,
-      smul_eq_mul] at hD ⊢
-    linear_combination c * hD u v
+abbrev skewDerivations (B : LinearMap.BilinForm K L) : Submodule K (LieDerivation K L L) :=
+  (LieDerivation.bilinSkewSubalgebra B).toSubmodule
 
-@[simp]
 lemma mem_skewDerivations_iff {B : LinearMap.BilinForm K L} {D : LieDerivation K L L} :
-    D ∈ skewDerivations B ↔ ∀ u v : L, B (D u) v + B u (D v) = 0 := Iff.rfl
+    D ∈ skewDerivations B ↔ ∀ u v : L, B (D u) v + B u (D v) = 0 :=
+  LieDerivation.mem_bilinSkewSubalgebra.trans LieDerivation.isBilinSkew_iff
 
 /-- The adjoint derivation `ad_x(u) = ⁅x, u⁆` as a `LieDerivation K L L`. -/
-def adLieDerivation (x : L) : LieDerivation K L L :=
-  -LieDerivation.inner K L L x
+abbrev adLieDerivation (x : L) : LieDerivation K L L :=
+  LieDerivation.ad K L x
 
-@[simp]
 lemma adLieDerivation_apply (x u : L) :
     adLieDerivation (K := K) x u = ⁅x, u⁆ := by
   change -(LieDerivation.inner K L L x u) = ⁅x, u⁆
@@ -682,17 +682,15 @@ lemma adLieDerivation_apply (x u : L) :
 
 /-- Every inner derivation `ad x` is skew-symmetric with respect to any quadratic metric `B`. -/
 theorem ad_mem_skewDerivations (B : LinearMap.BilinForm K L) [hB : IsQuadraticLieForm B] (x : L) :
-    adLieDerivation (K := K) x ∈ skewDerivations B := by
-  intro u v
-  rw [adLieDerivation_apply, adLieDerivation_apply, hB.isSymm.eq u ⁅x, v⁆]
-  exact IsQuadraticLieForm.apply_lie_add B x u v
+    adLieDerivation (K := K) x ∈ skewDerivations B :=
+  LieDerivation.ad_mem_bilinSkewSubalgebra hB.lieInvariant hB.isSymm x
 
 /-- Linear map sending `x : L` to the inner skew-symmetric derivation `ad_x(u) = ⁅x, u⁆`. -/
 def adSkewDerivationMap (B : LinearMap.BilinForm K L) [IsQuadraticLieForm B] :
     L →ₗ[K] skewDerivations B where
   toFun x := ⟨adLieDerivation x, ad_mem_skewDerivations B x⟩
-  map_add' x y := by apply Subtype.ext; ext u; simp [add_lie]
-  map_smul' c x := by apply Subtype.ext; ext u; simp [smul_lie]
+  map_add' x y := by apply Subtype.ext; ext u; simp
+  map_smul' c x := by apply Subtype.ext; ext u; simp
 
 @[simp]
 lemma coe_adSkewDerivationMap_apply (B : LinearMap.BilinForm K L) [IsQuadraticLieForm B]
@@ -725,29 +723,12 @@ lemma bilinFormOfSkewDerivation_apply {B : LinearMap.BilinForm K L} (D : skewDer
 theorem isLieTwoCocycle_bilinFormOfSkewDerivation [NeZero (2 : K)]
     (B : LinearMap.BilinForm K L) [hB : IsQuadraticLieForm B] (D : skewDerivations B) :
     IsLieTwoCocycle (bilinFormOfSkewDerivation D) where
-  isAlt u := by
-    change B (D.1 u) u = 0
-    have h := D.2 u u
-    rw [hB.isSymm.eq u (D.1 u)] at h
-    have h2 : (2 : K) * B (D.1 u) u = 0 := by linear_combination h
-    exact (mul_eq_zero.mp h2).resolve_left (NeZero.ne (2 : K))
-  cocycle_cyclic u v w := by
-    simp only [bilinFormOfSkewDerivation_apply]
-    have hleib : D.1 ⁅u, v⁆ = ⁅D.1 u, v⁆ + ⁅u, D.1 v⁆ := by
-      have hl := D.1.leibniz' u v
-      change D.1 ⁅u, v⁆ = ⁅u, D.1 v⁆ - ⁅v, D.1 u⁆ at hl
-      rw [hl, ← lie_skew (D.1 u) v]
-      abel
-    have hvw : B (D.1 ⁅v, w⁆) u = -B ⁅D.1 u, v⁆ w := by
-      have h1 := D.2 ⁅v, w⁆ u
-      have h4 := hB.lieInvariant.apply_lie_cyclic hB.isSymm (D.1 u) v w
-      linear_combination h1 - h4
-    have hwu : B (D.1 ⁅w, u⁆) v = -B ⁅u, D.1 v⁆ w := by
-      have h1 := D.2 ⁅w, u⁆ v
-      have h2 := hB.lieInvariant.apply_lie_cyclic hB.isSymm w u (D.1 v)
-      linear_combination h1 + h2
-    rw [hleib, map_add, LinearMap.add_apply, hvw, hwu]
-    ring
+  isAlt := LinearMap.BilinForm.isAlt_bilinDeriv B D.1
+    ((LieDerivation.mem_bilinSkewSubalgebra.mp D.2).isAltBilinSkew hB.isSymm fun r hr ↦ by
+      have h2 : (2 : K) * r = 0 := by simpa [nsmul_eq_mul] using hr
+      exact (mul_eq_zero.mp h2).resolve_left (NeZero.ne (2 : K)))
+  cocycle_cyclic := LinearMap.BilinForm.isLieTwoCocycle_bilinDeriv B hB.isSymm hB.lieInvariant
+    D.1 (LieDerivation.mem_bilinSkewSubalgebra.mp D.2)
 
 /-- Nondegeneracy isomorphism `L ≃ₗ[K] Dual K L` induced by a finite-dimensional quadratic
 metric. -/
@@ -776,31 +757,20 @@ is uniquely represented as `θ u v = B (D u) v` for a `B`-skew-symmetric derivat
 def skewDerivationOfCocycle [FiniteDimensional K L]
     (B : LinearMap.BilinForm K L) [hB : IsQuadraticLieForm B]
     (θ : LinearMap.BilinForm K L) (hθ : IsLieTwoCocycle θ) :
-    skewDerivations B := by
-  let Dlin : L →ₗ[K] L := (quadraticDualEquiv B).symm.toLinearMap.comp θ
-  have hBD : ∀ u v : L, B (Dlin u) v = θ u v := fun u v ↦
-    apply_quadraticDualEquiv_symm B (θ u) v
-  have hskew : ∀ u v : L, B (Dlin u) v + B u (Dlin v) = 0 := fun u v ↦ by
-    rw [hB.isSymm.eq u (Dlin v), hBD, hBD, hθ.skew u v, neg_add_cancel]
-  refine ⟨⟨Dlin, fun u v ↦ ?_⟩, hskew⟩
-  refine sub_eq_zero.mp (hB.separatingLeft _ fun w ↦ ?_)
-  rw [map_sub, map_sub, LinearMap.sub_apply, LinearMap.sub_apply, hBD]
-  have h1 : B ⁅u, Dlin v⁆ w = -θ ⁅w, u⁆ v := by
-    rw [hB.lieInvariant.apply_lie_cyclic hB.isSymm w u (Dlin v), hB.isSymm.eq ⁅w, u⁆ (Dlin v),
-      hBD, hθ.skew v ⁅w, u⁆]
-  have h2 : B ⁅v, Dlin u⁆ w = θ ⁅v, w⁆ u := by
-    rw [← lie_skew v (Dlin u), map_neg, LinearMap.neg_apply,
-      ← hB.lieInvariant.apply_lie_cyclic hB.isSymm (Dlin u) v w, hB.isSymm.eq ⁅v, w⁆ (Dlin u),
-      hBD, hθ.skew u ⁅v, w⁆, neg_neg]
-  rw [h1, h2]
-  linear_combination hθ.cocycle_cyclic u v w
+    skewDerivations B :=
+  ⟨LinearMap.BilinForm.sympQuadLieDerivation B hB.isSymm hB.nondegenerate hB.lieInvariant
+      θ hθ.isAlt hθ.cocycle_cyclic,
+    LieDerivation.mem_bilinSkewSubalgebra.mpr <|
+      LinearMap.BilinForm.isBilinSkew_sympQuadLieDerivation B hB.isSymm hB.nondegenerate
+        hB.lieInvariant θ hθ.isAlt hθ.cocycle_cyclic⟩
 
 @[simp]
 lemma bilinForm_skewDerivationOfCocycle_apply [FiniteDimensional K L]
-    (B : LinearMap.BilinForm K L) [IsQuadraticLieForm B]
+    (B : LinearMap.BilinForm K L) [hB : IsQuadraticLieForm B]
     (θ : LinearMap.BilinForm K L) (hθ : IsLieTwoCocycle θ) (u v : L) :
     B ((skewDerivationOfCocycle B θ hθ).1 u) v = θ u v :=
-  apply_quadraticDualEquiv_symm B (θ u) v
+  LinearMap.BilinForm.bilin_sympQuadLieDerivation_apply B hB.isSymm hB.nondegenerate
+    hB.lieInvariant θ hθ.isAlt hθ.cocycle_cyclic u v
 
 /-- Uniqueness of the `B`-skew-symmetric derivation representing a 2-cocycle `θ`. -/
 lemma eq_skewDerivationOfCocycle [FiniteDimensional K L]

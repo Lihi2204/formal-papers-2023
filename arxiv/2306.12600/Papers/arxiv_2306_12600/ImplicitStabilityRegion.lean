@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. S. C. Prentice, "Stability analysis of
    an implicit and explicit numerical method for Volterra integro-differential equations with
-   kernel K(x,y(t),t)", arXiv:2306.12600 (v1), https://arxiv.org/abs/2306.12600, DOI:
+   kernel K(x,y(t),t)", arXiv:2306.12600 (v2), https://arxiv.org/abs/2306.12600, DOI:
    https://doi.org/10.15388/LMR.2025.44494. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

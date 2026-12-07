@@ -186,7 +186,7 @@ theorem lemma6_tangent_frobenius_bound {a : Fin m → Fin n → ℝ} {x₀ : Fin
     (C₀ / c) * Matrix.traceNorm (projTangentPerp x₀ (X_hat - rankOneLift x₀)) +
       (2 / c) * (ε / (m : ℝ)) by ring]
 
-/-- **Norm-cone inequality** (`\label{l_2}` in Section 5.1 of the source text):
+/-- **Norm-cone inequality** (`Lemma 7` at `Adversarial_PhaseLift.tex:1006`, Section 5.1):
 if `s`-ROBC holds with constant `c` and
 `\frac{1}{m} ‖\mathcal{A}(H_{T^\perp})‖₁ ≤ (1 + δ) ‖H_{T^\perp}‖₁` with `δ ≥ 0`, then
 `\frac{c}{1 + δ} ‖H_T‖_F ≤ \frac{2}{m} ‖ξ‖₁ + ‖H_{T^\perp}‖₁`. -/
@@ -226,8 +226,8 @@ theorem lemma7_norm_cone_bound {a : Fin m → Fin n → ℝ} {x₀ : Fin n → �
   have hξ_nonneg : 0 ≤ (2 / (m : ℝ)) * vecL1 ξ := mul_nonneg (by positivity) (vecL1_nonneg ξ)
   rw [div_mul_eq_mul_div, div_le_iff₀ h1δ_pos]; nlinarith
 
-/-- **Norm-cone inequality from PSD upper nuclear RIP** (`\label{l_2}` direct form): assumes
-`HasPSDUpperNuclearRIP a (1 + δ)` (`(17)`) and `HasTangentROBC a x₀ s c` for PSD `X_hat`. -/
+/-- **Norm-cone inequality from PSD upper nuclear RIP** (`Lemma 7` direct form): assumes
+`HasPSDUpperNuclearRIP a (1 + δ)` (Eq. (32)) and `HasTangentROBC a x₀ s c` for PSD `X_hat`. -/
 theorem lemma7_norm_cone_bound_of_hasPSDUpperNuclearRIP {a : Fin m → Fin n → ℝ} {x₀ : Fin n → ℝ}
     {S : Finset (Fin m)} {η ξ b : Fin m → ℝ} (hη_supp : ∀ i ∉ S, η i = 0)
     (hb : ∀ i : Fin m, b i = (dotProduct (a i) x₀) ^ 2 + η i + ξ i)
@@ -408,7 +408,7 @@ theorem matInner_measureAdjoint_le_two_mul_vecL1_of_subgradient
   · have hm_eq : m = 0 := Nat.eq_zero_of_not_pos hm0; subst hm_eq
     simp [dotProduct, vecL1_def]
 
-/-- **Core Recovery Lemma** (`\label{l_1}` in Section 5.1 of the source text):
+/-- **Core Recovery Lemma** (`Lemma 6` at `Adversarial_PhaseLift.tex:985`, Section 5.1):
 under `s`-ROBC with constant `c`, one-sided upper nuclear-norm RIP with constant `1 + δ`, and an
 inexact dual certificate `Y = \mathcal{A}^*(y)` with `Y_{T^\perp} ⪰ lam₀ I_{T^\perp}`,
 `‖Y_T‖_F ≤ Δ`, `yᵢ ηᵢ = -\frac{9 - β₀}{m} |ηᵢ|` on `S`, and `|yᵢ| ≤ \frac{9 - β₀}{m}`, if
@@ -502,8 +502,8 @@ theorem lemma6_core_recovery {a : Fin m → Fin n → ℝ} {x₀ : Fin n → ℝ
     _ = (((18 - 2 * β₀ + 2 * lam₀) * (1 + Δ / lam₀)) / Ω +
           (18 - 2 * β₀) / lam₀) * (vecL1 ξ / (m : ℝ)) := by ring
 
-/-- **Core Recovery Lemma from PSD upper nuclear RIP** (`\label{l_1}` direct form): assumes
-`HasPSDUpperNuclearRIP a (1 + δ)` (`(17)`) directly instead of only on `H_{T^\perp}`. -/
+/-- **Core Recovery Lemma from PSD upper nuclear RIP** (`Lemma 6` direct form): assumes
+`HasPSDUpperNuclearRIP a (1 + δ)` (Eq. (32)) directly instead of only on `H_{T^\perp}`. -/
 theorem lemma6_core_recovery_of_hasPSDUpperNuclearRIP {a : Fin m → Fin n → ℝ} {x₀ : Fin n → ℝ}
     {S : Finset (Fin m)} {η ξ b : Fin m → ℝ} (hη_supp : ∀ i ∉ S, η i = 0)
     (hb : ∀ i : Fin m, b i = (dotProduct (a i) x₀) ^ 2 + η i + ξ i)

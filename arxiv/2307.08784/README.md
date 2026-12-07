@@ -1,5 +1,7 @@
 # The First Example of a Simple 2-(81, 6, 2) Design
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Anamari Nakic, *The first example of a simple 2-(81, 6, 2) design*
 (`arXiv:2307.08784v1`, submitted 2023-07-17; *Examples and Counterexamples* 1 (2021), 100005).
 

@@ -21,7 +21,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 Constant-flow stationary solutions of the Generalized Hughes Mean-Field Games systems ($\beta = 2$
 and $\beta = 0$), algebraic Taylor expansion of the perturbation ansatz around
 $(\bar{\rho}, x / f(\bar{\rho}))$, and existence/non-existence of planar wave solutions of the
-linearized inviscid systems in Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06449v1`).
+linearized inviscid systems in Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06449v2`).
 
 ## Main declarations
 
@@ -48,18 +48,18 @@ linearized inviscid systems in Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06
 
 ## Source correspondence
 
-Corresponds to `PaperStabGMP.tex` (`arXiv:2310.06449v1`):
-* Section 1.1 (`\label{ParSol}`, `PaperStabGMP.tex:181-183`; `\label{mq1}`,
+Corresponds to `PaperStabGMP.tex` (`arXiv:2310.06449v2`):
+* Section 1.1 (Eq. (1.15), `PaperStabGMP.tex:181-183`; Eqs. (1.20)–(1.21),
   `PaperStabGMP.tex:198-216`).
-* Section 1.4 & Section 4.3 (`\label{vortex}`, `PaperStabGMP.tex:410-427, 1391-1426`;
-  `\label{light}`, `PaperStabGMP.tex:438-460, 1427-1429`).
+* Section 1.4 & Section 4.3 (Lemma 1.4, `PaperStabGMP.tex:410-427, 1391-1426`;
+  Lemma 1.5, `PaperStabGMP.tex:438-460, 1427-1429`).
 
 ## Formalization Notes
 
-* In `\label{mq2}` (`PaperStabGMP.tex:214`), expanding the Hamilton-Jacobi-Bellman nonlinearity
+* In Eq. (1.21) (`PaperStabGMP.tex:214`), expanding the Hamilton-Jacobi-Bellman nonlinearity
   gives $\frac{1}{2 f(\bar{\rho})^2} \psi^2$ rather than $\frac{1}{2 f(\bar{\rho})} \psi^2$
   (`hjb_perturbation_expansion`, `hjb_perturbation_discrepancy_witness`).
-* In `\label{light}` (`PaperStabGMP.tex:452-460`), $(a, b) = (0, 0)$ forces $A = 0$ and hence
+* In Lemma 1.5 (`PaperStabGMP.tex:452-460`), $(a, b) = (0, 0)$ forces $A = 0$ and hence
   $A B = 0$; `exists_planarWave_betaZero` requires $a \neq 0 \lor b \neq 0$, and
   `not_exists_planarWave_betaZero_zero_freq` disproves $(a, b) = (0, 0)$.
 -/
@@ -206,6 +206,10 @@ theorem stationarySol_isGHSystemSol {ρm ρbar : ℝ} (hρbar_lt : ρbar < ρm) 
       (stationaryDensity ρbar) (stationaryPotential ρm ρbar) where
   contDiff_ρ _ _ := contDiff_const
   contDiff_φ _ _ := (contDiff_coord 0).div_const (saturation ρm ρbar)
+  diff_φ _ _ := ((contDiff_coord 0 (n := 2)).div_const (saturation ρm ρbar)).differentiable
+    (by norm_num)
+  cont_t_ρ _ := continuousOn_const
+  cont_t_φ _ := continuousOn_const
   diff_t_ρ _ _ _ := differentiableAt_const ρbar
   diff_t_φ x _ _ := differentiableAt_const (x 0 / saturation ρm ρbar)
   eq_ρ x t _ := by
@@ -248,6 +252,10 @@ theorem stationaryBetaZero_isGHBetaZeroSol (ρm ρbar σ T : ℝ) :
       (stationaryDensity ρbar) (stationaryBetaZeroPotential ρm ρbar) where
   contDiff_ρ _ _ := contDiff_const
   contDiff_φ _ _ := (contDiff_coord 0).mul (contDiff_const (𝕜 := ℝ))
+  diff_φ _ _ := ((contDiff_coord 0 (n := 2)).mul (contDiff_const (𝕜 := ℝ))).differentiable
+    (by norm_num)
+  cont_t_ρ _ := continuousOn_const
+  cont_t_φ _ := continuousOn_const
   diff_t_ρ _ _ _ := differentiableAt_const ρbar
   diff_t_φ x _ _ := differentiableAt_const (x 0 * saturation ρm ρbar)
   eq_ρ x t _ := by
@@ -646,6 +654,11 @@ private lemma planarWave_isLinearBetaZeroSol_of_algebraic {ρm ρbar T A B a b c
       (planarWavePhi B a b c) where
   contDiff_ψ t _ := contDiff_planarWavePsi A a b c t
   contDiff_φ t _ := contDiff_planarWavePhi B a b c t
+  diff_φ t _ := (contDiff_planarWavePhi B a b c t).differentiable (by norm_num)
+  cont_t_ψ x := (Differentiable.continuous fun s ↦
+    (hasDerivAt_planarWavePsi A a b c x s).differentiableAt).continuousOn
+  cont_t_φ x := (Differentiable.continuous fun s ↦
+    (hasDerivAt_planarWavePhi B a b c x s).differentiableAt).continuousOn
   diff_t_ψ x s _ := (hasDerivAt_planarWavePsi A a b c x s).differentiableAt
   diff_t_φ x s _ := (hasDerivAt_planarWavePhi B a b c x s).differentiableAt
   eq_ψ x s _ := by

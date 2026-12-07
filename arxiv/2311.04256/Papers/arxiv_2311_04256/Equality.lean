@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 - Title: Foundational theories of hesitant fuzzy sets and families of hesitant fuzzy sets
 - Authors: Shizhan Lu, Zeshui Xu, Zhu Fu, Longsheng Cheng, Tongbin Yang
-- Source: arXiv:2311.04256 (v1), https://arxiv.org/abs/2311.04256
+- Source: arXiv:2311.04256 (v4), https://arxiv.org/abs/2311.04256
 - Copyright: Copyright © 2023–2025 Shizhan Lu, Zeshui Xu, Zhu Fu, Longsheng Cheng, Tongbin Yang
 - License: Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Complement, Transitivity, and Equality of Hesitant Fuzzy Sets
 
-This module formalizes Sections 2.5 and 2.6 (`A.tex:840-1009`) of `arXiv:2311.04256v1` inside
+This module formalizes Sections 2.5 and 2.6 (`A.tex:840-1009`) of `arXiv:2311.04256v4` inside
 `namespace Papers.arxiv_2311_04256`, using only standard Lean axioms:
 
 - Complement properties for `⊂_a`, `⊂_m`, `⊂_s`, and `⊂_n` (`pro2_21`, `pro2_21_1`–`pro2_21_4`).

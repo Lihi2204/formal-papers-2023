@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luigi Brugnano, Gianmarco Gurioli, Felice
    Iavernaro, "A shooting-Newton procedure for solving fractional terminal value problems",
-   arXiv:2312.08516v1, https://arxiv.org/abs/2312.08516, DOI:
+   arXiv:2312.08516v5, https://arxiv.org/abs/2312.08516, DOI:
    https://doi.org/10.1016/j.amc.2024.129164. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ public import Papers.arxiv_2312_08516.Defs
 
 Defines the piecewise discretization, shifted orthonormal Jacobi basis, Gauss–Jacobi quadrature,
 Fractional Hamiltonian Boundary Value Method (`FHBVM(k, s)`), and matrix Mittag-Leffler carriers
-for `arXiv:2312.08516v1` under standard Lean axioms.
+for `arXiv:2312.08516v5` under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ for `arXiv:2312.08516v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- `ShootingNewton5.tex` (`arXiv:2312.08516v1`):
+- `ShootingNewton5.tex` (`arXiv:2312.08516v5`):
   - `\label{tn}`, `\label{T}`, `\label{hn}`, `\label{rT}`, `\label{yn}`, `\label{Phin}`,
     `\label{ynG}`: `gradedStep`, `gradedNode`, `meshKernelShift`, `localRestriction`,
     `exactMemoryTerm`.

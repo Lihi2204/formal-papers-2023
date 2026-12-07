@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Friedrich Pillichshammer, "The
    BMO-discrepancy suffers from the curse of dimensionality", arXiv:2301.06853,
-   https://arxiv.org/abs/2301.06853v1, DOI: https://doi.org/10.1016/j.jco.2023.101739. Original
+   https://arxiv.org/abs/2301.06853v3, DOI: https://doi.org/10.1016/j.jco.2023.101739. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ one-dimensional Parseval identities on $[0, 1)^d$ and $[0, 1)$, proved under sta
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2301.06853v1`), lines 139–142.
+* `main.tex` (`arXiv:2301.06853v3`), lines 139–142.
 
 ## Formalization notes
 

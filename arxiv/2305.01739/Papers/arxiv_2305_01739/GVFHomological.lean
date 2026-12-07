@@ -40,7 +40,7 @@ the generalized level normal form predicate `IsGVFLevelNormalFormUpTo`, its equi
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.01739v1`, Section 4):
+- `main.tex` (`arXiv:2305.01739v2`, Section 4):
   - Generalized parametric systems and `\eqref{als}`: `gvfParamSystem`,
     `toParamFieldEquiv_gvfParamSystem`.
   - Generalized level normal form (`IsGVFLevelNormalFormUpTo`) and `\eqref{ez}`:

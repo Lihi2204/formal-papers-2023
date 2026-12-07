@@ -21,10 +21,10 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Quantization
 /-!
 # Compiled-Source Statement Discrepancies and Concrete Witnesses
 
-Formal documentation and genuine-carrier witnesses for four typographical and notational
+Formal documentation and genuine-carrier witnesses for five typographical and notational
 discrepancies in the compiled preprint of Diksha Bhandari, Jakiw Pidstrigach, and Sebastian Reich,
 *Affine Invariant ensemble transform methods to improve predictive uncertainty in neural networks*
-(`arXiv:2309.04742v1`), proved under standard Lean axioms:
+(`arXiv:2309.04742v2`), proved under standard Lean axioms:
 
 1. **Continuity-equation prefactor (Equation (30), `equ:deterministic_noise_pde`, line 527 vs.
    Proposition 1, `prop:motivation_deterministic_noise`, lines 537–551)**: line 527 omits the
@@ -51,6 +51,14 @@ discrepancies in the compiled preprint of Diksha Bhandari, Jakiw Pidstrigach, an
    (`prop:convergence_estimators`, line 1824)**: Item 7 omits the outer `\|\cdot\|_p` norm
    of Items 1–6; `not_exists_ae_le_matOpNorm_empCov` shows `matOpNorm (empCov ω)` has no finite
    almost-sure upper bound under i.i.d. Gaussian initialization.
+5. **Missing covariance prefactor and reversed spread sign in Equation (22)
+   (`equ:second_order_mf_pde`, lines 460–470)**: line 465 omits the covariance prefactor `P_s` in
+   front of `P_prior⁻¹ (η + m_s - 2 m_prior)`, and line 466 prints `+(\eta - m_s)` instead of
+   `-(\eta - m_s)` inside `+(1/2) \mathrm{div}(\mu_s(\dots))`;
+   `literalSecondOrderMFPdeRHS_ne_zero_at_stationary_gaussian` witnesses on `(D, N) = (1, 1)` with
+   stationary Gaussian `N(0, 2)` (`P_prior = P_0 = 2`) that the repaired continuity RHS
+   `-div(ρ • aldiDrift)` vanishes at `x = 0`, whereas the literal display (`(3/4) ρ(0)`), the
+   spread-sign-only fix (`-(1/4) ρ(0)`), and the prefactor-only fix (`ρ(0)`) are all nonzero.
 -/
 
 public section
@@ -597,5 +605,255 @@ theorem not_exists_forall_le_matOpNorm_empCov :
   exact not_exists_ae_le_matOpNorm_empCov ⟨C, Filter.Eventually.of_forall hC⟩
 
 end EstimatorOuterNormDiscrepancy
+
+/-! ### 5. Second-Order Mean-Field PDE Display Discrepancies (`Section 3.1`) -/
+
+section SecondOrderMFPdeDiscrepancy
+
+/-- Literal right-hand side of Equation (22) (`equ:second_order_mf_pde`, `journal.tex:460–470`):
+omits the covariance prefactor `measureCov μ` in front of `P_prior⁻¹ (y + m - 2 m_prior)` and
+prints `+ (y - m)` instead of `- (y - m)` inside the second `+(1 / 2) div(...)` term. -/
+def literalSecondOrderMFPdeRHS {D N : ℕ} (Φ : Matrix (Fin D) (Fin N) ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) (m_prior : EuclideanSpace ℝ (Fin D))
+    (P_prior : Matrix (Fin D) (Fin D) ℝ) (μ : Measure (EuclideanSpace ℝ (Fin D)))
+    (ρ : EuclideanSpace ℝ (Fin D) → ℝ) (x : EuclideanSpace ℝ (Fin D)) : ℝ :=
+  (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+    ρ y • (measureCov μ).toEuclideanLin (Φ.toEuclideanLin
+      ((measureExpMat μ (logisticWeightMat Φ)).toEuclideanLin
+          (Φᵀ.toEuclideanLin (y - measureMean μ)) +
+        (2 : ℝ) • (measureExp μ (logisticProb Φ) - d)))) x +
+  (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+    ρ y • (P_prior⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • m_prior) +
+      (y - measureMean μ))) x
+
+theorem literalSecondOrderMFPdeRHS_def {D N : ℕ} (Φ : Matrix (Fin D) (Fin N) ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) (m_prior : EuclideanSpace ℝ (Fin D))
+    (P_prior : Matrix (Fin D) (Fin D) ℝ) (μ : Measure (EuclideanSpace ℝ (Fin D)))
+    (ρ : EuclideanSpace ℝ (Fin D) → ℝ) :
+    literalSecondOrderMFPdeRHS Φ d m_prior P_prior μ ρ = fun x ↦
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • (measureCov μ).toEuclideanLin (Φ.toEuclideanLin
+          ((measureExpMat μ (logisticWeightMat Φ)).toEuclideanLin
+              (Φᵀ.toEuclideanLin (y - measureMean μ)) +
+            (2 : ℝ) • (measureExp μ (logisticProb Φ) - d)))) x +
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • (P_prior⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • m_prior) +
+          (y - measureMean μ))) x :=
+  (rfl)
+
+@[simp]
+theorem literalSecondOrderMFPdeRHS_apply {D N : ℕ} (Φ : Matrix (Fin D) (Fin N) ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) (m_prior : EuclideanSpace ℝ (Fin D))
+    (P_prior : Matrix (Fin D) (Fin D) ℝ) (μ : Measure (EuclideanSpace ℝ (Fin D)))
+    (ρ : EuclideanSpace ℝ (Fin D) → ℝ) (x : EuclideanSpace ℝ (Fin D)) :
+    literalSecondOrderMFPdeRHS Φ d m_prior P_prior μ ρ x =
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • (measureCov μ).toEuclideanLin (Φ.toEuclideanLin
+          ((measureExpMat μ (logisticWeightMat Φ)).toEuclideanLin
+              (Φᵀ.toEuclideanLin (y - measureMean μ)) +
+            (2 : ℝ) • (measureExp μ (logisticProb Φ) - d)))) x +
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • (P_prior⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • m_prior) +
+          (y - measureMean μ))) x :=
+  (rfl)
+
+/-- Partial fix of Equation (22) correcting only `+(y - m)` to `-(y - m)` while still omitting
+the covariance prefactor `measureCov μ` in front of `P_prior⁻¹ (y + m - 2 m_prior)`. -/
+def secondOrderMFPdeRHSSpreadSignFixed {D N : ℕ} (Φ : Matrix (Fin D) (Fin N) ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) (m_prior : EuclideanSpace ℝ (Fin D))
+    (P_prior : Matrix (Fin D) (Fin D) ℝ) (μ : Measure (EuclideanSpace ℝ (Fin D)))
+    (ρ : EuclideanSpace ℝ (Fin D) → ℝ) (x : EuclideanSpace ℝ (Fin D)) : ℝ :=
+  (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+    ρ y • (measureCov μ).toEuclideanLin (Φ.toEuclideanLin
+      ((measureExpMat μ (logisticWeightMat Φ)).toEuclideanLin
+          (Φᵀ.toEuclideanLin (y - measureMean μ)) +
+        (2 : ℝ) • (measureExp μ (logisticProb Φ) - d)))) x +
+  (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+    ρ y • (P_prior⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • m_prior) -
+      (y - measureMean μ))) x
+
+theorem secondOrderMFPdeRHSSpreadSignFixed_def {D N : ℕ} (Φ : Matrix (Fin D) (Fin N) ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) (m_prior : EuclideanSpace ℝ (Fin D))
+    (P_prior : Matrix (Fin D) (Fin D) ℝ) (μ : Measure (EuclideanSpace ℝ (Fin D)))
+    (ρ : EuclideanSpace ℝ (Fin D) → ℝ) :
+    secondOrderMFPdeRHSSpreadSignFixed Φ d m_prior P_prior μ ρ = fun x ↦
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • (measureCov μ).toEuclideanLin (Φ.toEuclideanLin
+          ((measureExpMat μ (logisticWeightMat Φ)).toEuclideanLin
+              (Φᵀ.toEuclideanLin (y - measureMean μ)) +
+            (2 : ℝ) • (measureExp μ (logisticProb Φ) - d)))) x +
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • (P_prior⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • m_prior) -
+          (y - measureMean μ))) x :=
+  (rfl)
+
+@[simp]
+theorem secondOrderMFPdeRHSSpreadSignFixed_apply {D N : ℕ} (Φ : Matrix (Fin D) (Fin N) ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) (m_prior : EuclideanSpace ℝ (Fin D))
+    (P_prior : Matrix (Fin D) (Fin D) ℝ) (μ : Measure (EuclideanSpace ℝ (Fin D)))
+    (ρ : EuclideanSpace ℝ (Fin D) → ℝ) (x : EuclideanSpace ℝ (Fin D)) :
+    secondOrderMFPdeRHSSpreadSignFixed Φ d m_prior P_prior μ ρ x =
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • (measureCov μ).toEuclideanLin (Φ.toEuclideanLin
+          ((measureExpMat μ (logisticWeightMat Φ)).toEuclideanLin
+              (Φᵀ.toEuclideanLin (y - measureMean μ)) +
+            (2 : ℝ) • (measureExp μ (logisticProb Φ) - d)))) x +
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • (P_prior⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • m_prior) -
+          (y - measureMean μ))) x :=
+  (rfl)
+
+/-- Partial fix of Equation (22) restoring the covariance prefactor `measureCov μ` in front of
+`P_prior⁻¹ (y + m - 2 m_prior)` while retaining the wrong `+(y - m)` spread sign. -/
+def secondOrderMFPdeRHSPrefactorFixed {D N : ℕ} (Φ : Matrix (Fin D) (Fin N) ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) (m_prior : EuclideanSpace ℝ (Fin D))
+    (P_prior : Matrix (Fin D) (Fin D) ℝ) (μ : Measure (EuclideanSpace ℝ (Fin D)))
+    (ρ : EuclideanSpace ℝ (Fin D) → ℝ) (x : EuclideanSpace ℝ (Fin D)) : ℝ :=
+  (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+    ρ y • (measureCov μ).toEuclideanLin (Φ.toEuclideanLin
+      ((measureExpMat μ (logisticWeightMat Φ)).toEuclideanLin
+          (Φᵀ.toEuclideanLin (y - measureMean μ)) +
+        (2 : ℝ) • (measureExp μ (logisticProb Φ) - d)))) x +
+  (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+    ρ y • ((measureCov μ).toEuclideanLin
+        (P_prior⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • m_prior)) +
+      (y - measureMean μ))) x
+
+theorem secondOrderMFPdeRHSPrefactorFixed_def {D N : ℕ} (Φ : Matrix (Fin D) (Fin N) ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) (m_prior : EuclideanSpace ℝ (Fin D))
+    (P_prior : Matrix (Fin D) (Fin D) ℝ) (μ : Measure (EuclideanSpace ℝ (Fin D)))
+    (ρ : EuclideanSpace ℝ (Fin D) → ℝ) :
+    secondOrderMFPdeRHSPrefactorFixed Φ d m_prior P_prior μ ρ = fun x ↦
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • (measureCov μ).toEuclideanLin (Φ.toEuclideanLin
+          ((measureExpMat μ (logisticWeightMat Φ)).toEuclideanLin
+              (Φᵀ.toEuclideanLin (y - measureMean μ)) +
+            (2 : ℝ) • (measureExp μ (logisticProb Φ) - d)))) x +
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • ((measureCov μ).toEuclideanLin
+            (P_prior⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • m_prior)) +
+          (y - measureMean μ))) x :=
+  (rfl)
+
+@[simp]
+theorem secondOrderMFPdeRHSPrefactorFixed_apply {D N : ℕ} (Φ : Matrix (Fin D) (Fin N) ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) (m_prior : EuclideanSpace ℝ (Fin D))
+    (P_prior : Matrix (Fin D) (Fin D) ℝ) (μ : Measure (EuclideanSpace ℝ (Fin D)))
+    (ρ : EuclideanSpace ℝ (Fin D) → ℝ) (x : EuclideanSpace ℝ (Fin D)) :
+    secondOrderMFPdeRHSPrefactorFixed Φ d m_prior P_prior μ ρ x =
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • (measureCov μ).toEuclideanLin (Φ.toEuclideanLin
+          ((measureExpMat μ (logisticWeightMat Φ)).toEuclideanLin
+              (Φᵀ.toEuclideanLin (y - measureMean μ)) +
+            (2 : ℝ) • (measureExp μ (logisticProb Φ) - d)))) x +
+      (1 / 2 : ℝ) * EuclideanSpace.divergence (fun y ↦
+        ρ y • ((measureCov μ).toEuclideanLin
+            (P_prior⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • m_prior)) +
+          (y - measureMean μ))) x :=
+  (rfl)
+
+/-- Witness on `(D, N) = (1, 1)` with `Φ = 0`, `d = 0`, `m_prior = m₀ = 0`, and
+`P_prior = P₀ = 2 I₁`: `N(0, 2)` is a genuine stationary solution of Equation (23) where the
+repaired continuity RHS `-div(ρ • aldiDrift)` vanishes at `x = 0`, whereas the literal Equation
+(22) RHS (`(3/4) ρ(0)`), the spread-sign-only fix (`-(1/4) ρ(0)`), and the prefactor-only fix
+(`ρ(0)`) are all strictly nonzero. -/
+theorem literalSecondOrderMFPdeRHS_ne_zero_at_stationary_gaussian :
+    let P₀ : Matrix (Fin 1) (Fin 1) ℝ := Matrix.diagonal fun _ ↦ (2 : ℝ)
+    let μ : Measure (EuclideanSpace ℝ (Fin 1)) := multivariateGaussian 0 P₀
+    let ρ : EuclideanSpace ℝ (Fin 1) → ℝ :=
+      TauCeti.Probability.multivariateGaussianPDFReal 0 P₀
+    P₀.PosDef ∧
+    0 < ρ 0 ∧
+    (meanFieldMeanRHS (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ 0 P₀ = 0 ∧
+      meanFieldCovRHS (0 : Matrix (Fin 1) (Fin 1) ℝ) P₀ 0 P₀ = 0) ∧
+    -EuclideanSpace.divergence
+      (fun y ↦ ρ y • aldiDrift (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ y) 0 = 0 ∧
+    (literalSecondOrderMFPdeRHS (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ ρ 0 =
+        (3 / 4 : ℝ) * ρ 0 ∧
+      literalSecondOrderMFPdeRHS (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ ρ 0 ≠ 0) ∧
+    (secondOrderMFPdeRHSSpreadSignFixed (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ ρ 0 =
+        -(1 / 4 : ℝ) * ρ 0 ∧
+      secondOrderMFPdeRHSSpreadSignFixed (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ ρ 0 ≠ 0) ∧
+    (secondOrderMFPdeRHSPrefactorFixed (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ ρ 0 = ρ 0 ∧
+      secondOrderMFPdeRHSPrefactorFixed (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ ρ 0 ≠ 0) := by
+  intro P₀ μ ρ
+  have hP₀ : P₀.PosDef := Matrix.PosDef.diagonal fun _ ↦ zero_lt_two
+  have hP₀_inv : P₀⁻¹ = Matrix.diagonal fun _ ↦ (1 / 2 : ℝ) := by
+    refine Matrix.inv_eq_right_inv ?_
+    ext i j
+    fin_cases i; fin_cases j
+    simp [P₀]
+  have hρ_pos : 0 < ρ 0 := TauCeti.Probability.multivariateGaussianPDFReal_pos hP₀.det_pos 0 0
+  have hstat : meanFieldMeanRHS (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ 0 P₀ = 0 ∧
+      meanFieldCovRHS (0 : Matrix (Fin 1) (Fin 1) ℝ) P₀ 0 P₀ = 0 := by
+    refine ⟨by simp [meanFieldMeanRHS_def], ?_⟩
+    ext i j
+    fin_cases i; fin_cases j
+    simp [meanFieldCovRHS_def, P₀, hP₀_inv]
+  have hm : measureMean μ = 0 := measureMean_multivariateGaussian 0 P₀
+  have hP : measureCov μ = P₀ := measureCov_multivariateGaussian 0 hP₀.posSemidef
+  have haldi0 : ∀ y : EuclideanSpace ℝ (Fin 1),
+      aldiDrift (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ y = 0 := fun y ↦ by
+    rw [aldiDrift_def, hm, hP]
+    ext i
+    simp [P₀, hP₀_inv, Matrix.toLpLin_apply]
+  have hdiv_repaired : -EuclideanSpace.divergence
+      (fun y ↦ ρ y • aldiDrift (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ y) 0 = 0 := by
+    simp [haldi0]
+  have hdiv_phi : EuclideanSpace.divergence (fun y : EuclideanSpace ℝ (Fin 1) ↦
+      ρ y • (measureCov μ).toEuclideanLin ((0 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin
+        ((measureExpMat μ (logisticWeightMat 0)).toEuclideanLin
+            ((0 : Matrix (Fin 1) (Fin 1) ℝ)ᵀ.toEuclideanLin (y - measureMean μ)) +
+          (2 : ℝ) • (measureExp μ (logisticProb 0) - 0)))) 0 = 0 := by
+    simp
+  have hdiv_self : EuclideanSpace.divergence (fun y : EuclideanSpace ℝ (Fin 1) ↦
+      ρ y • (y - 0)) 0 = ρ 0 := by
+    simpa using divergence_gaussianPDFReal_mul_sub_self (0 : EuclideanSpace ℝ (Fin 1)) P₀
+  have hlit_val :
+      literalSecondOrderMFPdeRHS (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ ρ 0 =
+        (3 / 4 : ℝ) * ρ 0 := by
+    have hfn : (fun y : EuclideanSpace ℝ (Fin 1) ↦
+        ρ y • (P₀⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • 0) + (y - measureMean μ))) =
+        fun y ↦ (3 / 2 : ℝ) • (ρ y • (y - 0)) := by
+      ext y i
+      rw [hm]
+      simp [hP₀_inv, Matrix.toLpLin_apply]
+      ring
+    rw [literalSecondOrderMFPdeRHS_apply, hdiv_phi, hfn, EuclideanSpace.divergence_const_smul,
+      hdiv_self]
+    ring
+  have hsign_val :
+      secondOrderMFPdeRHSSpreadSignFixed (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ ρ 0 =
+        -(1 / 4 : ℝ) * ρ 0 := by
+    have hfn : (fun y : EuclideanSpace ℝ (Fin 1) ↦
+        ρ y • (P₀⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • 0) - (y - measureMean μ))) =
+        fun y ↦ -(1 / 2 : ℝ) • (ρ y • (y - 0)) := by
+      ext y i
+      rw [hm]
+      simp [hP₀_inv, Matrix.toLpLin_apply]
+      ring
+    rw [secondOrderMFPdeRHSSpreadSignFixed_apply, hdiv_phi, hfn,
+      EuclideanSpace.divergence_const_smul, hdiv_self]
+    ring
+  have hpref_val :
+      secondOrderMFPdeRHSPrefactorFixed (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 P₀ μ ρ 0 = ρ 0 := by
+    have hfn : (fun y : EuclideanSpace ℝ (Fin 1) ↦
+        ρ y • ((measureCov μ).toEuclideanLin
+            (P₀⁻¹.toEuclideanLin (y + measureMean μ - (2 : ℝ) • 0)) +
+          (y - measureMean μ))) =
+        fun y ↦ (2 : ℝ) • (ρ y • (y - 0)) := by
+      ext y i
+      rw [hm, hP]
+      simp [P₀, hP₀_inv, Matrix.toLpLin_apply]
+      ring
+    rw [secondOrderMFPdeRHSPrefactorFixed_apply, hdiv_phi, hfn,
+      EuclideanSpace.divergence_const_smul, hdiv_self]
+    ring
+  refine ⟨hP₀, hρ_pos, hstat, hdiv_repaired,
+    ⟨hlit_val, by rw [hlit_val]; positivity⟩,
+    ⟨hsign_val, by rw [hsign_val]; linarith⟩,
+    ⟨hpref_val, by rw [hpref_val]; exact hρ_pos.ne'⟩⟩
+
+end SecondOrderMFPdeDiscrepancy
 
 end Papers.arxiv_2309_04742

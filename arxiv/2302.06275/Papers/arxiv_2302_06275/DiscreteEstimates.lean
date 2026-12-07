@@ -18,7 +18,7 @@ public import Papers.arxiv_2302_06275.DiscreteWalk
 
 Quadratic energy monotonicity, compact-support finite propagation, $\ell^1$ contraction, and
 discrete second-moment bounds for the reduced Markovian walk `discreteW`, supporting the
-parabolic-scale convergence and energy decay results (`Theorem \ref{thmL1L2}`) in
+parabolic-scale convergence and energy decay results (`Theorem 4.2`) in
 Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee, *Random walk with heterogeneous sojourn time*
 (`SojournTime_arxiv.tex`).
 
@@ -39,17 +39,17 @@ Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee, *Random walk with heterogeneous soj
 
 ## Source correspondence
 
-- `SojournTime_arxiv.tex` (Section 4, `Theorem \ref{thmL1L2}`,
+- `SojournTime_arxiv.tex` (Section 4, `Theorem 4.2`,
   and discrete spatial tail bounds needed for `w_1^{ε_i}(t, ·) → w(t, ·)` in `L^1(ℝ)`).
 
 ## Formalization Notes
 
-- In the proof of `Theorem \ref{thmL1L2}`(2), the discrete energy display omits a factor of
+- In the proof of `Theorem 4.2`(2), the discrete energy display omits a factor of
   `1 / (2 * ε)` when passing from `∑ (w_ℓ^j)^2 (Δy^j τ)` to `∑ (\tilde p_ℓ^j)^2`; discrete
   energy monotonicity holds directly for `∑' j, (discreteW w₀ ε ℓ j) ^ 2`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set
 open scoped ENNReal
@@ -121,8 +121,8 @@ theorem summable_sq_discreteInitW_of_integrable_memLp {w₀ : ℝ → ℝ}
           mul_le_mul_of_nonneg_left hint (inv_nonneg.mpr (gridY_succ_sub_pos hε j).le)
       _ = (M : ℝ) := by
           rw [mul_left_comm, inv_mul_cancel₀ (gridY_succ_sub_ne_zero hε.ne' j), mul_one]
-  have hs1 : Summable (fun j : ℤ ↦ |discreteW w₀ ε 0 j|) :=
-    (summable_discreteInitW_of_integrable hw₀_int hε).abs
+  have hs1 : Summable (fun j : ℤ ↦ |discreteW w₀ ε 0 j|) := by
+    simpa only [discreteW_zero] using (summable_discreteInitW_of_integrable hw₀_int hε).abs
   refine Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) (fun j ↦ ?_) (hs1.mul_left (M : ℝ))
   calc
     (discreteW w₀ ε 0 j) ^ 2 = |discreteW w₀ ε 0 j| * |discreteW w₀ ε 0 j| := by
@@ -135,13 +135,13 @@ theorem summable_sq_discreteW {w₀ : ℝ → ℝ} {ε : ℝ}
     Summable (fun j : ℤ ↦ (discreteW w₀ ε ℓ j) ^ 2) := by
   induction ℓ with
   | zero => exact hs
-  | succ ℓ ih => exact summable_sq_markovStep ih
+  | succ ℓ ih => simpa only [discreteW_succ] using summable_sq_markovStep ih
 
 /-- One-step discrete energy monotonicity `∑_j (w_{ℓ+1}^j)^2 ≤ ∑_j (w_ℓ^j)^2`. -/
 theorem tsum_sq_discreteW_succ_le {w₀ : ℝ → ℝ} {ε : ℝ}
     (hs : Summable (fun j : ℤ ↦ (discreteW w₀ ε 0 j) ^ 2)) (ℓ : ℕ) :
-    ∑' j : ℤ, (discreteW w₀ ε (ℓ + 1) j) ^ 2 ≤ ∑' j : ℤ, (discreteW w₀ ε ℓ j) ^ 2 :=
-  tsum_sq_markovStep_le (summable_sq_discreteW hs ℓ)
+    ∑' j : ℤ, (discreteW w₀ ε (ℓ + 1) j) ^ 2 ≤ ∑' j : ℤ, (discreteW w₀ ε ℓ j) ^ 2 := by
+  simpa only [discreteW_succ] using tsum_sq_markovStep_le (summable_sq_discreteW hs ℓ)
 
 /-- Global discrete energy monotonicity `∑_j (w_ℓ^j)^2 ≤ ∑_j (w_0^j)^2`. -/
 theorem tsum_sq_discreteW_le {w₀ : ℝ → ℝ} {ε : ℝ}
@@ -291,8 +291,10 @@ theorem tsum_abs_discreteW_le {w₀ : ℝ → ℝ} {ε : ℝ}
       clear ih
       induction ℓ with
       | zero => exact hs
-      | succ k ihk => exact summable_markovStep ihk
-    exact (tsum_abs_markovStep_le hsℓ).trans ih
+      | succ k ihk =>
+        simpa only [show discreteW w₀ ε (k + 1) = markovStep (discreteW w₀ ε k) from
+          funext (discreteW_succ w₀ ε k)] using summable_markovStep ihk
+    simpa only [discreteW_succ] using (tsum_abs_markovStep_le hsℓ).trans ih
 
 /-- Discrete `ℓ¹` contraction `∑_j |w_ℓ^j| ≤ ∑_j |w_0^j|` under `HasCompactSupport w₀`. -/
 theorem tsum_abs_discreteW_le_of_hasCompactSupport {w₀ : ℝ → ℝ}
@@ -579,13 +581,17 @@ theorem tsum_gridY_sq_mul_abs_discreteW_le {w₀ : ℝ → ℝ} {ε : ℝ}
     induction m with
     | zero => exact ⟨hs1, hs2⟩
     | succ m ihm =>
-      exact ⟨(summable_markovStep (summable_abs_iff.mp ihm.1)).abs,
-        summable_gridY_sq_mul_abs_markovStep ε ihm.1 ihm.2⟩
+      refine ⟨?_, ?_⟩
+      · simpa only [discreteW_succ] using (summable_markovStep (summable_abs_iff.mp ihm.1)).abs
+      · simpa only [discreteW_succ] using summable_gridY_sq_mul_abs_markovStep ε ihm.1 ihm.2
   induction ℓ with
   | zero => simp
   | succ ℓ ih =>
     have ⟨hℓ1, hℓ2⟩ := hs_pair ℓ
-    have hstep := tsum_gridY_sq_mul_abs_markovStep_le ε hℓ1 hℓ2
+    have hstep : ∑' j : ℤ, (gridY ε j) ^ 2 * |discreteW w₀ ε (ℓ + 1) j| ≤
+        ∑' j : ℤ, (gridY ε j) ^ 2 * |discreteW w₀ ε ℓ j| +
+          2 * ε ^ 2 * ∑' j : ℤ, |discreteW w₀ ε ℓ j| := by
+      simpa only [discreteW_succ] using tsum_gridY_sq_mul_abs_markovStep_le ε hℓ1 hℓ2
     have hℓ1_le : ∑' j : ℤ, |discreteW w₀ ε ℓ j| ≤ ∑' j : ℤ, |discreteW w₀ ε 0 j| :=
       tsum_abs_discreteW_le (summable_abs_iff.mp hs1) ℓ
     have h2ε : 0 ≤ 2 * ε ^ 2 := by positivity

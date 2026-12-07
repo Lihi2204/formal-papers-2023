@@ -18,7 +18,7 @@ import Mathlib.Topology.Compactness.Compact
 # General Properties of Discrete-Time Control Systems and Linear Systems on Lie Groups
 
 This module provides the 1-to-1 paper-namespace recall of Section 2
-(`\subsection{General properties}`) of Cavalheiro, Santana, and Cossich (`arXiv:2304.08705v1`),
+(`\subsection{General properties}`) of Cavalheiro, Santana, and Cossich (`arXiv:2304.08705v4`),
 building on the reusable foundations in `PaperLib/Optimization/Control/ControlSet.lean`. All
 results are proved under standard Lean axioms.
 

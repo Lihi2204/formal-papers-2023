@@ -1,10 +1,12 @@
 # `arxiv-2303.18158`: Constrained Optimization of Rank-One Functions with Indicator Variables
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of all theoretical results in Sections
 1–3 and Appendix A of:
 
 > Soroosh Shafiee and Fatma Kılınç-Karzan, *Constrained Optimization of Rank-One Functions with
-> Indicator Variables*, `arXiv:2303.18158v1`.
+> Indicator Variables*, `arXiv:2303.18158v2`.
 
 Umbrella module: [`Papers/arxiv_2303_18158.lean`](Papers/arxiv_2303_18158/)
 (`Papers.arxiv_2303_18158`). All paper declarations live in `namespace Papers.arxiv_2303_18158`.
@@ -18,7 +20,7 @@ computational evaluation sections and are not formalized.
 - **Title**: *Constrained Optimization of Rank-One Functions with Indicator Variables*
 - **Author(s)**: Soroosh Shafiee, Fatma Kılınç-Karzan
 - **Copyright**: Copyright © 2023 Soroosh Shafiee, Fatma Kılınç-Karzan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.18158 (`arXiv:2303.18158v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2303.18158 (`arXiv:2303.18158v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -31,7 +33,7 @@ computational evaluation sections and are not formalized.
   of closed convex sets under trivial recession kernel (Rockafellar Theorems 6.6, 6.5.1, 9.1).
 
 ### Paper Modules (`Papers/arxiv_2303_18158/`)
-| Module | Scope | Source Correspondence (`arXiv:2303.18158v1`) |
+| Module | Scope | Source Correspondence (`arXiv:2303.18158v2`) |
 | :--- | :--- | :--- |
 | [`PerspectiveCone.lean`](Papers/arxiv_2303_18158/PerspectiveCone.lean) | Origin-pinned perspective $h^+$, closed perspective $h^\pi$, epigraph cones, closure, pointedness, linearity characterization, Ben-Tal–Nemirovski conic representation + positive witness | Section 2.1 (Lemma 1, Lemma 2, Remark 1) |
 | [`ConicMixedBinary.lean`](Papers/arxiv_2303_18158/ConicMixedBinary.lean) | Conic mixed-binary sets $\bar{\mathcal{S}}$, convex & closed convex hulls, substructure $\mathcal{W}$, finite-sum linking lemmas + positive witness | Section 2.1–2.2 (definition of $\mathcal{W}$, Lemma 3, definition of $\mathcal{S}(\Delta, \mathbb{K})$, Proposition 1, Theorem 2.1, Proposition 2, Lemma 4(i)) |
@@ -48,12 +50,12 @@ computational evaluation sections and are not formalized.
 
 ## Formalization Notes
 
-This section documents six statement-level errata in `arXiv:2303.18158v1` (each backed by a
+This section documents six statement-level errata in `arXiv:2303.18158v2` (each backed by a
 compiling Lean counterexample under all standing and local hypotheses plus a sharp repaired
 theorem) and four proof-level gaps repaired cleanly without weakening theorem statements, for:
 
 > Soroosh Shafiee and Fatma Kılınç-Karzan, *Constrained Optimization of Rank-One Functions with
-> Indicator Variables*, `arXiv:2303.18158v1`.
+> Indicator Variables*, `arXiv:2303.18158v2`.
 
 ---
 
@@ -61,7 +63,7 @@ theorem) and four proof-level gaps repaired cleanly without weakening theorem st
 
 #### 1. Missing closure operator in Remark 2
 - **Source location**: `sections/application.tex`, lines 80–86
-  (displayed equation on line 84, `arXiv:2303.18158v1`).
+  (displayed equation on line 84, `arXiv:2303.18158v2`).
 - **Issue & counterexample**: Remark 2 writes $\mathrm{conv}(\mathcal{H}) = \ldots$ instead of
   $\mathrm{cl}\,\mathrm{conv}(\mathcal{H}) = \ldots$. Even for a totally unimodular binary set
   $\mathcal{Z} = \{0, 1\}$ in dimension $d = 1$ (with $F = 0$, $f = 0$), $\mathcal{I} = \emptyset$,
@@ -78,7 +80,7 @@ theorem) and four proof-level gaps repaired cleanly without weakening theorem st
 
 #### 2. Missing closure operator in the $\kappa = 1$ cardinality specialization
 - **Source location**: `sections/application.tex`, lines 422–427
-  (displayed equation on line 425, `arXiv:2303.18158v1`).
+  (displayed equation on line 425, `arXiv:2303.18158v2`).
 - **Issue & counterexample**: Applying Remark 2 to the cardinality-one binary set
   $\mathcal{Z} = \{z \in \{0, 1\}^d : \mathbf{1}^\top z \le 1\}$ inherits the missing closure
   operator, writing $\mathrm{conv}(\mathcal{T}) = \ldots$ instead of
@@ -95,7 +97,7 @@ theorem) and four proof-level gaps repaired cleanly without weakening theorem st
 
 #### 3. Omitted box bounds $0 \le w \le 1$ and $0 \in \mathcal{Z}$ / nonemptiness hypotheses in Lemma 8
 - **Source location**: `sections/application.tex`, lines 308–321
-  (equation on line 318), and `sections/appendix.tex`, lines 76–90 (`arXiv:2303.18158v1`).
+  (equation on line 318), and `sections/appendix.tex`, lines 76–90 (`arXiv:2303.18158v2`).
 - **Issue & counterexample**:
   1. Fourier–Motzkin elimination of $\lambda \in [0, 1]$ from $0 \le w \le \lambda \le 1$,
      $z^\top f^+_k \ge \lambda$, $z^\top f^-_l \le \lambda$ drops the box constraints $0 \le w \le 1$,
@@ -119,7 +121,7 @@ theorem) and four proof-level gaps repaired cleanly without weakening theorem st
 
 #### 4. Missing cross-block simplex inequalities and $0 \in \mathcal{Z}$ hypothesis in Lemma A.1
 - **Source location**: `sections/appendix.tex`, lines 161–191
-  (equation on line 173, `arXiv:2303.18158v1`).
+  (equation on line 173, `arXiv:2303.18158v2`).
 - **Issue & counterexample**: Eliminating the block multipliers $\lambda \in \mathbb{R}^p$ from
   $\sum_{i \in [p]} \lambda_i \le 1$, $0 \le w_i \le \lambda_i$, $z_i^\top f^-_{il} \le \lambda_i$,
   and $z_i^\top f^+_{ik} \ge \lambda_i$ drops the cross-block simplex inequalities
@@ -141,7 +143,7 @@ theorem) and four proof-level gaps repaired cleanly without weakening theorem st
 
 #### 5. Missing $0 \in \mathcal{Z}$ (and $\Omega \setminus \{0\} \neq \emptyset$) hypotheses in Lemma A.2(i)
 - **Source location**: `sections/appendix.tex`, lines 213–222 and
-  239–245 (`arXiv:2303.18158v1`).
+  239–245 (`arXiv:2303.18158v2`).
 - **Issue & counterexample**: The decomposition $\Omega = \{0\} \cup (\Omega \setminus \{0\})$
   requires $0 \in \Omega$, i.e., $0 \in \mathcal{Z}$ (which is not implied by Assumption 5). On
   $d = 2$ ($\mathrm{Fin}\,2$) with $\mathcal{Z} = \{(1, 1)\} \subseteq \{0, 1\}^2$ (satisfying
@@ -156,7 +158,7 @@ theorem) and four proof-level gaps repaired cleanly without weakening theorem st
 
 #### 6. Dimension $d = 1$ boundary omission in Lemma 15
 - **Source location**: `sections/application.tex`, lines 694–710
-  (equation on line 703, `arXiv:2303.18158v1`).
+  (equation on line 703, `arXiv:2303.18158v2`).
 - **Issue & counterexample**: For $d = 1$ ($m = 0$), the index set $[d - 1]$ is empty, so the
   inequality $\tilde z^0_d \le \tilde z^0_j \le 1 - \mathbf{1}^\top w$ ($\forall j \in [d - 1]$) is
   vacuous and leaves $\tilde z^0_1$ unbounded above. Setting $q = (0, 2)$, $\tilde z^0 = (2)$,
@@ -176,7 +178,7 @@ theorem) and four proof-level gaps repaired cleanly without weakening theorem st
 
 1. **Zero-slice assumption in proofs of Theorems 3.1, 3.2, 3.3, and 3.4 and `rec(∅)` convention in Lemma 4(ii)**
    (`sections/conic_set.tex` l. 281; `sections/application.tex` ll. 73, 270, 633–650;
-   `sections/appendix.tex` ll. 40, 143–152, `arXiv:2303.18158v1`): evaluating the recession
+   `sections/appendix.tex` ll. 40, 143–152, `arXiv:2303.18158v2`): evaluating the recession
    condition of Lemma 4(ii) on the zero-slice
    $\{\eta \in \mathrm{cl}(\mathcal{U}) : A\eta = 0,\, B\eta = b\} = \{0\}$ implicitly assumes
    $0 \in \mathcal{Z}$ (otherwise the zero-slice is empty, where $\mathrm{rec}(\emptyset)$ does not
@@ -187,16 +189,16 @@ theorem) and four proof-level gaps repaired cleanly without weakening theorem st
    `closure_proj_affine_slice_eq_of_zero_slice` remains sound in Lean because
    `Set.recessionCone ℝ ∅ = ⊤` enforces nonemptiness of the zero-slice in nontrivial spaces.
 2. **Sign of $\lambda$ in proof of Lemma 11** (`sections/application.tex` l. 475,
-   `arXiv:2303.18158v1`): membership $(0, \lambda \mathbf{x}^{kl}, \mathbf{z}^{kl}) \in \mathcal{T}$
+   `arXiv:2303.18158v2`): membership $(0, \lambda \mathbf{x}^{kl}, \mathbf{z}^{kl}) \in \mathcal{T}$
    requires $\lambda \ge 0$ rather than $\lambda \in \mathbb{R}$ when $\mathcal{I} \neq \emptyset$;
    $\lambda \ge 0$ suffices for the $\lambda \to +\infty$ limit (`RankOneSignConstrainedAux.lean`).
 3. **Exact sum equality in proof of Proposition 5** (`sections/application.tex` ll. 513, 525,
-   `arXiv:2303.18158v1`): taking $t = \mathbf{0}$ (when $a^\top x = 0$) or
+   `arXiv:2303.18158v2`): taking $t = \mathbf{0}$ (when $a^\top x = 0$) or
    $\hat t^k = h(a^\top \hat x^k) e_k$ yields $\mathbf{1}^\top t \le \tau$ rather than
    $\mathbf{1}^\top t = \tau$; taking $t = \tau e_{i_0}$ and $\hat t^k = \tau e_k$ achieves exact
    equality while preserving $h(a_i s_i) \le t_i$ via $h(0) = 0$ (`RankOneSignConstrainedAux.lean`).
 4. **Relative-interior qualification failure in proof of Theorem 3.4**
-   (`sections/application.tex` l. 631, `arXiv:2303.18158v1`): when $\mathcal{I} = [d]$ and all
+   (`sections/application.tex` l. 631, `arXiv:2303.18158v2`): when $\mathcal{I} = [d]$ and all
    entries of $a$ have the same sign, every point of $\mathrm{conv}(\widehat{\mathcal{T}})$
    satisfies $0 \le s_i \le x_i$, so the slice $a^\top x = a^\top s$ forces $x = s$ and misses
    $\mathrm{rint}(\mathrm{conv}(\widehat{\mathcal{T}}))$, invalidating the relative-interior

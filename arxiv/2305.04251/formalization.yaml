@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2305.04251"
-  description: "Lean 4 formalization of \"Mellin definition of the fractional Laplacian\" (arXiv:2305.04251v1)."
+  description: "Lean 4 formalization of \"Mellin definition of the fractional Laplacian\" (arXiv:2305.04251v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -14,16 +14,17 @@ sources:
     authors:
       - "Gianni Pagnini"
       - "Claudio Runfola"
-    id: "https://arxiv.org/abs/2305.04251v1"
+    id: "https://arxiv.org/abs/2305.04251v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2305.04251v1"
+    url: "https://arxiv.org/abs/2305.04251v2"
     source_category: "arxiv"
-    arxiv: "2305.04251v1"
+    arxiv: "2305.04251"
+    arxiv_version: "v2"
     submitted_date: "2023-05-07"
     updated_date: "2023-05-09"
 

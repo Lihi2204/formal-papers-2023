@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert C. Elliott, Witold A. Krzymień,
    "Corrections, Improvements, and Comments on Some Gradshteyn and Ryzhik Integrals",
-   arXiv:2307.14546 (v1), https://arxiv.org/abs/2307.14546. Original paper copyright (c) 2023
+   arXiv:2307.14546 (v3), https://arxiv.org/abs/2307.14546. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,11 +19,11 @@ import PaperLib.Analysis.SpecialFunctions.Airy
 import PaperLib.Analysis.SpecialFunctions.VerticalStirling
 
 /-!
-# Definitions and Parameter Algebra for Elliott–Krzymień (`arXiv:2307.14546v1`)
+# Definitions and Parameter Algebra for Elliott–Krzymień (`arXiv:2307.14546v3`)
 
 Core definitions, algebraic parameter identities, integrability lemmas, half-plane `Real.arctan2`
 formulas, and `₀F₁`/`I_m` helper lemmas for Elliott and Krzymień, *Corrections, Improvements, and
-Comments on Some Gradshteyn and Ryzhik Integrals* (`arXiv:2307.14546v1`).
+Comments on Some Gradshteyn and Ryzhik Integrals* (`arXiv:2307.14546v3`).
 
 ## Main declarations
 

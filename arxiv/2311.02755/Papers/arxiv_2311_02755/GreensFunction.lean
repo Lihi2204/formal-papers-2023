@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nourredine Houari and Faouzi Haddouchi,
    "Solvability of a sixth-order boundary value problem with multi-point and multi-term
-   integral boundary conditions", arXiv:2311.02755 (v1), https://arxiv.org/abs/2311.02755.
+   integral boundary conditions", arXiv:2311.02755 (v2), https://arxiv.org/abs/2311.02755.
    Original paper copyright (c) 2023 Nourredine Houari and Faouzi Haddouchi, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Sixth-Order Boundary Value Problem and Green's Function
 
 Defines the standing parameters for the nonlocal multi-point and multi-term integral sixth-order
-boundary value problem from Houari and Haddouchi (`arXiv:2311.02755v1`), the Green's kernel $G$,
+boundary value problem from Houari and Haddouchi (`arXiv:2311.02755v2`), the Green's kernel $G$,
 its antiderivative $K$, the full boundary-value kernel $H$, authentic $C^6$ boundary-value
 solution predicates (`IsLinearBVP6Sol`, `IsBVP6Sol`), Lemma 2.7 on positivity and two-sided
 bounds for $G$ and $K$, the closed-form integral $\int_0^1 G(1, s)\,\mathrm{d}s = \frac{1}{1440}$,
@@ -56,7 +56,7 @@ $L^1$-continuity of $H$ on `[0, 1]`, and the kernel bound $|H(t, s)| \le C G(1, 
 
 ## Source correspondence
 
-All labels refer to `main.tex` (`arXiv:2311.02755v1`):
+All labels refer to `main.tex` (`arXiv:2311.02755v2`):
 - Section 1, `\eqref{eq001}`–`\eqref{eq002}` (`(H2)`):
   `Papers.arxiv_2311_02755.NonlocalBVP6`, `Papers.arxiv_2311_02755.IsLinearBVP6Sol`,
   `Papers.arxiv_2311_02755.IsBVP6Sol`

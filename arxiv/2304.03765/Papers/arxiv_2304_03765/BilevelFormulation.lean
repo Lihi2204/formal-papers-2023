@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seth Brown, Saumya Sinha, Andrew Schaefer,
    "Markov Decision Process Design: A Framework for Integrating Strategic and Operational
-   Decisions", arXiv:2304.03765 (v1), https://arxiv.org/abs/2304.03765v1. Original paper
+   Decisions", arXiv:2304.03765 (v4), https://arxiv.org/abs/2304.03765v4. Original paper
    copyright (c) 2023 Seth Brown, Saumya Sinha, and Andrew J. Schaefer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import Papers.arxiv_2304_03765.DesignModel
 Formalization of Section 2.1 (`\label{sec:bilevel}`, `\eqref{eqn:bilevel}`) of
 Seth Brown, Saumya Sinha, and Andrew Schaefer,
 *Markov Decision Process Design: A Framework for Integrating Strategic and Operational Decisions*
-(`arXiv:2304.03765v1`), built on `Papers.arxiv_2304_03765.DesignModel`:
+(`arXiv:2304.03765v4`), built on `Papers.arxiv_2304_03765.DesignModel`:
 
 1. **Multi-follower bilevel formulation (`\eqref{eqn:bilevel}`)**:
    - `MdpDesignProgram.bilevelObj`, `MdpDesignProgram.IsBilevelFeasible`,

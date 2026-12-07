@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anna Melnykova, Patricia Reynaud-Bouret,
    Adeline Samson, "Non-asymptotic statistical test of the diffusion coefficient of stochastic
-   differential equations", arXiv:2307.10888 (v1), https://arxiv.org/abs/2307.10888. Original
+   differential equations", arXiv:2307.10888 (v2), https://arxiv.org/abs/2307.10888. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 import TauCeti.Probability.Independence.InfinitePi
 
 /-!
-# Type II Error Control for 2D Unknown-Drift Diffusion Test (`arXiv:2307.10888v1`, Section 3.3)
+# Type II Error Control for 2D Unknown-Drift Diffusion Test (`arXiv:2307.10888v2`, Section 3.3)
 
 Formalization under standard Lean axioms of the lower sub-Gaussian tail inequality for `statEst2D`
 and the Type II error bound of Theorem `thm:2d_test_unknown drift` (`main_arxiv.tex` `L816–824`).
@@ -44,7 +44,7 @@ condition `(eq:cond_2d_power_driftunknown)`.
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2307.10888v1`): Section 3.3 (`L801–824`,
+* `main_arxiv.tex` (`arXiv:2307.10888v2`): Section 3.3 (`L801–824`,
   `eq:Stilde2D`, `thm:2d_test_unknown drift`, `eq:cond_2d_power_driftunknown`).
 
 ## Formalization notes

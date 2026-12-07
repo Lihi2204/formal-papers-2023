@@ -16,9 +16,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Structure Theory and Associativity of Generalized Quasi-Shuffle Products
 
-Formalization of Section 3.1 (Lemmas `l1`, `l2`, Propositions `p1`, `p2`, and Theorems `main`,
-`thm:main2`) of Masataka Satoh, *Generalized quasi-shuffle products* (`arXiv:2303.12386v1`), under
-standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Formalization of Section 3.1 (Lemmas 3.5 and 3.8, Propositions 3.6 and 3.7, Definition 3.9, and
+Theorems 3.10 and 3.11) of Masataka Satoh, *Generalized quasi-shuffle products*
+(`arXiv:2303.12386v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -28,34 +28,33 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   tail-cancellation condition.
 - `genQuasiShuffle_iterTail_iff`, `headOp_iterTailOp_mul_wordSingle`,
   `genQuasiShuffle_iterTail_word_iff`, `headOp_tailOp_eq_of_two_le_diaLen`,
-  `tailOp_eq_headOp_tailOp_pow`, `diaSingle_assoc_of_card_le_two`: Lemma `l1` (algebraic and
-  literal word-level forms), word-level head invariance under right basis multiplication,
-  Proposition `p1`, Proposition `p2`, and Lemma `l2`.
+  `tailOp_eq_headOp_tailOp_pow`, `diaSingle_assoc_of_card_le_two`: Lemma 3.5 (general-algebraic
+  and literal basis-word forms), word-level head invariance under right basis multiplication,
+  Proposition 3.6, Proposition 3.7, and Lemma 3.8.
 - `IsAssocDia`, `isAssocDia_of_comm`, `isAssocDia_iff_diaLetter`, `isAssocDia_liftClassicalDia`,
   `genQuasiShuffle_assoc`, `genQuasiShuffleCommRing`, `genQuasiShuffleAlgebra`: associativity on
-  $\diamond$, classical specialization, Theorem `main`, and Theorem `thm:main2`.
+  $\diamond$ (Definition 3.9), classical specialization, Theorem 3.10, and Theorem 3.11.
 
 ## Source correspondence
 
-- Lemma `\label{l1}` (lines 672–694): `genQuasiShuffle_iterTail_iff`,
+- Lemma 3.5 (`main.tex:672-694`): `genQuasiShuffle_iterTail_iff`,
   `genQuasiShuffle_iterTail_word_iff`.
-- Proposition `\label{p1}` (lines 762–768): `headOp_tailOp_eq_of_two_le_diaLen`.
-- Proposition `\label{p2}` (lines 791–796): `tailOp_eq_headOp_tailOp_pow`.
-- Lemma `\label{l2}` (lines 811–827): `diaSingle_assoc_of_card_le_two`.
-- Definition (lines 921–931), Theorem `\label{main}` (lines 935–939), & Theorem `\label{thm:main2}`
-  (lines 1013–1015): `IsAssocDia`, `isAssocDia_of_comm`, `isAssocDia_liftClassicalDia`,
+- Proposition 3.6 (`main.tex:762-768`): `headOp_tailOp_eq_of_two_le_diaLen`.
+- Proposition 3.7 (`main.tex:791-796`): `tailOp_eq_headOp_tailOp_pow`.
+- Lemma 3.8 (`main.tex:811-827`): `diaSingle_assoc_of_card_le_two`.
+- Definition 3.9 (`main.tex:921-931`), Theorem 3.10 (`main.tex:935-939`), and Theorem 3.11
+  (`main.tex:1013-1015`): `IsAssocDia`, `isAssocDia_of_comm`, `isAssocDia_liftClassicalDia`,
   `genQuasiShuffle_assoc`, `genQuasiShuffleCommRing`, `genQuasiShuffleAlgebra`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2303_12386/README.md` (`## Formalization Notes`) and
-`GeneralizedQuasiShuffleExamples.lean` for compiling counterexamples showing why single-tail
-factorizability (`IsFactorizableDia`, excluding multi-tail sums and nonzero length-$0$ constants)
-and right-side tail-cancellation symmetry (for non-commutative $\diamond$) are required in
-Section 3.1.
+See `README.md` (`## Formalization Notes`) and `GeneralizedQuasiShuffleExamples.lean` for
+compiling counterexamples showing why single-tail factorizability (`IsFactorizableDia`), right-side
+tail-cancellation symmetry for non-commutative $\diamond$, basis-word restriction (or factoring $x$
+out of $F$) in Lemma 3.5, and $1 \le l(\alpha, \beta)$ in Proposition 3.7 are required.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_12386
 
@@ -67,7 +66,7 @@ variable {R : Type*} [CommRing R] {L : Type*}
 combination of letters $v \in \mathcal{R}L$ and a single tail word $t \in \mathrm{FreeMonoid}\,L$.
 This subsumes every classical letter-valued product ($t = \mathbf{1}$) as well as all single-tail
 higher-length products, while ruling out multi-tail sums and nonzero length-$0$ constants. -/
-def IsFactorizableDia (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L) : Prop :=
+@[expose] def IsFactorizableDia (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L) : Prop :=
   ∀ a b : L, ∃ (v : L →₀ R) (t : FreeMonoid L),
     diaSingle dia a b = lettersToWordAlgebra R L v * wordSingle t
 
@@ -336,7 +335,7 @@ private lemma tailWord_iter_decompose {w : FreeMonoid L} {k : ℕ} (hk : k < w.t
 /-- Letter-level tail-cancellation condition $\gamma \diamond F(R^{k'}(\alpha' \diamond \beta')) =
 -\gamma F(R^{k'}(\alpha' \diamond \beta'))$ for $l(\alpha', \beta') \ge 2$ and
 $1 \le k' < l(\alpha', \beta')$. -/
-def LemmaL1Condition (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L)
+@[expose] def LemmaL1Condition (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L)
     (hfac : IsFactorizableDia dia) : Prop :=
   ∀ (a b c : L) (k' : ℕ), 2 ≤ diaLen dia hfac a b → 1 ≤ k' → k' < diaLen dia hfac a b →
     have : Nonempty L := ⟨a⟩
@@ -505,7 +504,7 @@ theorem headOp_iterTailOp_mul_wordSingle
   rw [hit, MonoidAlgebra.single_mul_single, mul_one, mul_assoc, headOp_single, headOp_single,
     headWord_of_mul, headWord_of_mul]
 
-/-- Literal word-level form of Lemma `l1` (`main.tex`, lines 681–685) with `w` inside $F$:
+/-- Literal word-level form of Lemma 3.5 (`main.tex:681-685`) with `w` inside $F$:
 for a commutative, single-tail factorizable map $\diamond$,
 $(R^k(a \diamond b) w \hat{\shuffle} y) =
 F(R^k(a \diamond b) w)(R^{k+1}(a \diamond b) w \hat{\shuffle} y)$ for all basis words $w$ and
@@ -579,8 +578,7 @@ theorem headOp_tailOp_eq_of_two_le_diaLen
     have hM : M₁ = M₂ := by
       have hlist := congrArg FreeMonoid.toList hprod
       injection hlist with h1 _; exact h1.symm
-    change headOp R L (iterTailOp 1 (diaSingle dia a b)) =
-      headOp R L (iterTailOp 1 (diaSingle dia g₁ g₂))
+    rw [iterTailOp_succ_steps, iterTailOp_zero_steps] at ht1 ht2
     rw [ht1, ht2, hM]
     simp only [headOp_single, headWord_of_mul]
 
@@ -866,7 +864,7 @@ variable {R : Type*} [CommRing R] {L : Type*}
 /-- Associativity condition on a single-tail factorizable bilinear map
 $\diamond : \mathcal{R}L \times \mathcal{R}L \to \mathcal{R}\langle L \rangle$, requiring the
 three-letter associativity equation and two-sided tail cancellation for $l(\alpha, \beta) \ge 2$. -/
-def IsAssocDia (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L)
+@[expose] def IsAssocDia (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L)
     (hfac : IsFactorizableDia dia) : Prop :=
   (∀ a b c : L,
     diaLetter dia (headOp R L (diaSingle dia a b)) (letterSingle c) *
@@ -922,7 +920,7 @@ theorem isAssocDia_iff_diaLetter
     intro a b c h2
     let _ : Nonempty L := ⟨a⟩
     obtain ⟨_, d, u, htail⟩ := iterTailOp_eq_wordSingle_of_lt dia hfac a b le_rfl (by omega)
-    change tailOp (diaSingle dia a b) = wordSingle (FreeMonoid.of d * u) at htail
+    rw [iterTailOp_succ_steps, iterTailOp_zero_steps] at htail
     simp only [htail, headLetter_wordSingle_of_mul, headOp_single, headWord_of_mul,
       diaLetter_letterSingle]
   exact ⟨fun ⟨h1, h2⟩ => ⟨h1, fun a b c hlen => (hpoint a b c hlen).mp (h2 a b c hlen)⟩,
@@ -937,9 +935,24 @@ theorem isAssocDia_liftClassicalDia
         dia₀ (Finsupp.single a 1) (dia₀ (Finsupp.single b 1) (Finsupp.single c 1))) :
     IsAssocDia (liftClassicalDia dia₀) (isFactorizableDia_liftClassicalDia dia₀) := by
   have hfac := isFactorizableDia_liftClassicalDia dia₀
+  have h_lift : ∀ (x y : L →₀ R),
+      liftClassicalDia dia₀ x y = lettersToWordAlgebra R L (dia₀ x y) := by
+    intro x y
+    induction x using Finsupp.induction_linear with
+    | zero => simp
+    | add x₁ x₂ h₁ h₂ => simp [h₁, h₂]
+    | single a r =>
+      induction y using Finsupp.induction_linear with
+      | zero => simp
+      | add y₁ y₂ g₁ g₂ => simp [g₁, g₂]
+      | single b s =>
+        have h1 : Finsupp.single a r = r • Finsupp.single a 1 := by simp
+        have h2 : Finsupp.single b s = s • Finsupp.single b 1 := by simp
+        simp only [h1, h2, map_smul, LinearMap.smul_apply, ← diaSingle_def,
+          diaSingle_liftClassicalDia]
   have hle1 : ∀ a b : L, diaLen (liftClassicalDia dia₀) hfac a b ≤ 1 := fun a b =>
     (diaLen_le_one_iff_mem_range hfac a b).mpr
-      ⟨dia₀ (Finsupp.single a 1) (Finsupp.single b 1), rfl⟩
+      ⟨dia₀ (Finsupp.single a 1) (Finsupp.single b 1), (diaSingle_liftClassicalDia dia₀ a b).symm⟩
   refine ⟨fun a b c => ?_, fun a b _ h2 => by have := hle1 a b; omega⟩
   have heval : ∀ (u v w : L),
       diaLetter (liftClassicalDia dia₀)
@@ -949,7 +962,8 @@ theorem isAssocDia_liftClassicalDia
         (dia₀ (dia₀ (Finsupp.single u 1) (Finsupp.single v 1)) (Finsupp.single w 1)) := by
     intro u v w
     set v₀ := dia₀ (Finsupp.single u 1) (Finsupp.single v 1)
-    have hds : diaSingle (liftClassicalDia dia₀) u v = lettersToWordAlgebra R L v₀ := rfl
+    have hds : diaSingle (liftClassicalDia dia₀) u v = lettersToWordAlgebra R L v₀ :=
+      diaSingle_liftClassicalDia dia₀ u v
     by_cases hv : v₀ = 0
     · simp [hds, hv]
     · have hw : diaSingle (liftClassicalDia dia₀) u v =
@@ -957,8 +971,8 @@ theorem isAssocDia_liftClassicalDia
         simpa [wordSingle_one] using hds
       rw [hw, headOp_lettersToWordAlgebra_mul_wordSingle,
         tailOp_lettersToWordAlgebra_mul_wordSingle hv, wordSingle_one, mul_one,
-        diaLetter_def, wordToLetterVec_lettersToWordAlgebra, wordToLetterVec_letterSingle]
-      rfl
+        diaLetter_def, wordToLetterVec_lettersToWordAlgebra, wordToLetterVec_letterSingle,
+        h_lift]
   have hevalR : ∀ (u v w : L),
       diaLetter (liftClassicalDia dia₀)
         (letterSingle u) (headOp R L (diaSingle (liftClassicalDia dia₀) v w)) *
@@ -967,7 +981,8 @@ theorem isAssocDia_liftClassicalDia
         (dia₀ (Finsupp.single u 1) (dia₀ (Finsupp.single v 1) (Finsupp.single w 1))) := by
     intro u v w
     set v₀ := dia₀ (Finsupp.single v 1) (Finsupp.single w 1)
-    have hds : diaSingle (liftClassicalDia dia₀) v w = lettersToWordAlgebra R L v₀ := rfl
+    have hds : diaSingle (liftClassicalDia dia₀) v w = lettersToWordAlgebra R L v₀ :=
+      diaSingle_liftClassicalDia dia₀ v w
     by_cases hv : v₀ = 0
     · simp [hds, hv]
     · have hw : diaSingle (liftClassicalDia dia₀) v w =
@@ -975,8 +990,8 @@ theorem isAssocDia_liftClassicalDia
         simpa [wordSingle_one] using hds
       rw [hw, headOp_lettersToWordAlgebra_mul_wordSingle,
         tailOp_lettersToWordAlgebra_mul_wordSingle hv, wordSingle_one, mul_one,
-        diaLetter_def, wordToLetterVec_lettersToWordAlgebra, wordToLetterVec_letterSingle]
-      rfl
+        diaLetter_def, wordToLetterVec_lettersToWordAlgebra, wordToLetterVec_letterSingle,
+        h_lift]
   rw [heval, hevalR, hass a b c]
 
 private lemma freeMonoid_comm_of_eq_pow (M : L) :
@@ -1069,20 +1084,30 @@ private lemma genQuasiShuffle_tailOp_left (dia : (L →₀ R) →ₗ[R] (L →�
     | succ k ih =>
       rw [pow_succ', mul_assoc, genQuasiShuffle_head_cancel_left dia M hM_right, ih, mul_assoc]
 
+private lemma diaLetter_flip {dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L}
+    (x y : WordAlgebra R L) : diaLetter dia.flip x y = diaLetter dia y x := by
+  simp only [diaLetter_def, LinearMap.flip_apply]
 private lemma isFac_flip {dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L}
-    (hfac : IsFactorizableDia dia) : IsFactorizableDia dia.flip := fun a b => hfac b a
+    (hfac : IsFactorizableDia dia) : IsFactorizableDia dia.flip := fun a b => by
+  simpa only [diaSingle_flip] using hfac b a
 private lemma diaLen_flip {dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L}
     (hfac : IsFactorizableDia dia) (a b : L) :
     diaLen dia.flip (isFac_flip hfac) a b = diaLen dia hfac b a := by
   by_cases h0 : diaSingle dia b a = 0
-  · rw [diaLen_eq_zero_of_eq_zero (isFac_flip hfac) h0, diaLen_eq_zero_of_eq_zero hfac h0]
+  · rw [diaLen_eq_zero_of_eq_zero (isFac_flip hfac) (by simpa only [diaSingle_flip] using h0),
+      diaLen_eq_zero_of_eq_zero hfac h0]
   · obtain ⟨v, t, hv, hw, _⟩ := exists_factor_of_ne_zero hfac h0
-    rw [diaLen_eq_of_factor (isFac_flip hfac) hv hw, diaLen_eq_of_factor hfac hv hw]
+    rw [diaLen_eq_of_factor (isFac_flip hfac) hv (by simpa only [diaSingle_flip] using hw),
+      diaLen_eq_of_factor hfac hv hw]
 private lemma isAssocDia_flip {dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L}
     (hfac : IsFactorizableDia dia) (hass : IsAssocDia dia hfac) :
     IsAssocDia dia.flip (isFac_flip hfac) :=
-  ⟨fun a b c => (hass.1 c b a).symm, fun a b c hlen => by
-    rw [diaLen_flip hfac] at hlen; have h := hass.2 b a c hlen; exact ⟨h.2, h.1⟩⟩
+  ⟨fun a b c => by
+      simpa only [diaSingle_flip, diaLetter_flip] using (hass.1 c b a).symm,
+    fun a b c hlen => by
+      rw [diaLen_flip hfac] at hlen
+      have h := hass.2 b a c hlen
+      simpa only [diaSingle_flip] using And.intro h.2 h.1⟩
 
 private lemma genQuasiShuffle_diaSingle_mul_left
     (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L)
@@ -1127,13 +1152,10 @@ private lemma genQuasiShuffle_diaSingle_mul_right
       diaSingle dia b c * genQuasiShuffle dia (letterSingle a * U) Y +
       diaLetter dia (letterSingle a) (headOp R L (diaSingle dia b c)) *
         (tailOp (diaSingle dia b c) * genQuasiShuffle dia U Y) := by
-  rw [← genQuasiShuffle_flip]
-  change genQuasiShuffle dia.flip (diaSingle dia.flip c b * Y) (letterSingle a * U) = _
-  rw [genQuasiShuffle_diaSingle_mul_left dia.flip (isFac_flip hfac)
-    (isAssocDia_flip hfac hass) c b a Y U]
-  simp only [genQuasiShuffle_flip]
-  change diaSingle dia b c * _ + letterSingle a * _ +
-    diaLetter dia (letterSingle a) (headOp R L (diaSingle dia b c)) * _ = _; abel
+  have hL := genQuasiShuffle_diaSingle_mul_left dia.flip (isFac_flip hfac)
+    (isAssocDia_flip hfac hass) c b a Y U
+  simp only [diaSingle_flip, diaLetter_flip, genQuasiShuffle_flip] at hL
+  rw [hL]; abel
 
 private lemma mem_support_single_add {w w' : FreeMonoid L} {r : R} {f : WordAlgebra R L}
     (hnot : w ∉ f.coeff.support) (hw' : w' ∈ f.coeff.support) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Dimitrios Los and Thomas Sauerwald, "Balanced Allocations in Batches: The Tower of Two Choices",
-arXiv:2302.04399 (v1), https://arxiv.org/abs/2302.04399 (SPAA 2023,
+arXiv:2302.04399 (v2), https://arxiv.org/abs/2302.04399 (SPAA 2023,
 https://doi.org/10.1145/3558481.3591088). Original paper copyright (c) 2023 Dimitrios Los and
 Thomas Sauerwald, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Binomial.Basic
 
 This module formalizes Theorem 5.2 (`\label{thm:lower}`, Section 5, lines 1163–1245) of
 Dimitrios Los and Thomas Sauerwald, *Balanced Allocations in Batches: The Tower of Two Choices*
-(`arXiv:2302.04399v1`), under standard Lean axioms (`sorry`-free).
+(`arXiv:2302.04399v2`), under standard Lean axioms (`sorry`-free).
 
 For every constant `c_b > 0`, there exists `κ > 0` such that for all `n ≥ 1`, all `b ≥ 1`
 with `c_b * n * log n ≤ b`, every adaptive per-batch allocation policy `policy`, and every batch

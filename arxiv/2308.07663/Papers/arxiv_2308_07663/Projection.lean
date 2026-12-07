@@ -3,7 +3,7 @@ module
 Adapted (AI-generated Lean 4 formalization) from:
 Robert M. Polzin, Ilja Klebanov, Nikolas Nüsken, Péter Koltai,
 "Coherent set identification via direct low rank maximum likelihood estimation",
-arXiv:2308.07663 (v1), https://arxiv.org/abs/2308.07663.
+arXiv:2308.07663 (v3), https://arxiv.org/abs/2308.07663.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,7 +16,7 @@ public import Papers.arxiv_2308_07663.CoherenceSVD
 /-!
 # DBMR as a Projection, Best Frobenius Approximation, and Singular Value Bounds
 
-This module formalizes Section 5 and Appendix B of `arXiv:2308.07663v1` (*Coherent set
+This module formalizes Section 5 and Appendix B of `arXiv:2308.07663v3` (*Coherent set
 identification via
 direct low rank maximum likelihood estimation* by Robert M. Polzin, Ilja Klebanov, Nikolas Nüsken,
 and Péter Koltai) under standard Lean axioms:
@@ -49,7 +49,7 @@ and Péter Koltai) under standard Lean axioms:
   Equations (21)–(32)) and Appendix B (Lemma 24) (`bibliography.tex`, lines 780–1014, 1888–1981).
 
 ## Formalization Notes
-- In Corollary 12, Equation (29) (`arXiv:2308.07663v1`, `bibliography.tex`, lines 930–935),
+- In Corollary 12, Equation (29) (`arXiv:2308.07663v3`, `bibliography.tex`, lines 930–935),
   $\mathrm{argmax}_{\lambda'}$ is printed instead of $\mathrm{argmin}_{\lambda'}$ for
   $\|\widetilde{P} - D_q^{-1/2} \lambda' \Gamma D_p^{1/2}\|_F$. For `erratumCountMatrix` and
   $\Gamma = I_2$, `dbmrLambda` achieves zero error whereas $\lambda' = I_2$ gives strictly positive

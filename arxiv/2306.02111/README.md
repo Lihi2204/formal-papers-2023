@@ -1,5 +1,7 @@
 # Simulating Noisy Quantum Circuits for Cryptographic Algorithms (`arXiv:2306.02111`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical quantum-circuit, Hidden Shift algorithm, and
 depolarizing-noise models in Sahay Harshvardhan, Sanil Jain, James E. McClure, Caleb McIrvin, and
 Ngoc Quy Tran, *Simulating Noisy Quantum Circuits for Cryptographic Algorithms* (`arXiv:2306.02111`).
@@ -17,7 +19,7 @@ Sections 3.2–3.4 and the analytical noise-decay laws underlying Section 4 are 
 - **Title**: *Simulating Noisy Quantum Circuits for Cryptographic Algorithms*
 - **Author(s)**: Sahay Harshvardhan, Sanil Jain, James E. McClure, Caleb McIrvin, Ngoc Quy Tran
 - **Copyright**: Copyright © 2023 Sahay Harshvardhan, Sanil Jain, James E. McClure, Caleb McIrvin, Ngoc Quy Tran (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.02111 (`arXiv:2306.02111`)
+- **Source**: https://arxiv.org/abs/2306.02111 (`arXiv:2306.02111v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

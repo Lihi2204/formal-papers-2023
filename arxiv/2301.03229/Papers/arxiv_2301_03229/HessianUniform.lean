@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saptarshi Roy, Amit Mitra, and N K Archak,
    "On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for
-   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v1), https://arxiv.org/abs/2301.03229.
+   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v2), https://arxiv.org/abs/2301.03229.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import TauCeti.Probability.Density
 
 Probability filter bridge, entrywise Hessian expansion, weighted Bernstein concentration, and
 uniform-in-parameter bounds for the first- and second-derivative components of the rescaled
-smoothed LAD Hessian on shrinking `freqScale` neighborhoods of `θ₀` (`arXiv:2301.03229v1`,
+smoothed LAD Hessian on shrinking `freqScale` neighborhoods of `θ₀` (`arXiv:2301.03229v2`,
 Appendix, Equations `(9)`–`(12)`).
 
 ## Main declarations

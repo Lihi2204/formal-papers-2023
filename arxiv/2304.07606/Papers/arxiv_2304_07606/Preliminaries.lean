@@ -19,7 +19,7 @@ import Mathlib.Combinatorics.SimpleGraph.Bipartite
 # Preliminary Characterizations and Singleton Coalition Graphs for Minimum Degree at Most One
 
 Formalizes Section 2 (Preliminaries) of "Singleton Coalition Graph Chains" by Davood Bakhshesh,
-Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606`).
+Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606v1`).
 
 ## Main declarations
 
@@ -39,18 +39,23 @@ Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606`).
 
 ## Source correspondence
 
-Formalizes Section 2 of `arXiv:2304.07606` (version pinned in `arXiv:2304.07606`):
-- `\label{thmdelta0}`: `coalitionNumber_eq_card_iff_of_minDegree_zero`,
+Formalizes Section 2 of `arXiv:2304.07606v1` (`Singleton_Coalition_15_April_2023.tex`,
+lines 263--339):
+- Theorem 1 (lines 267--270): `coalitionNumber_eq_card_iff_of_minDegree_zero`,
   `isSingletonPartitionGraph_iff_of_minDegree_zero`.
-- `\label{lemdelta1full}`: `coalitionNumber_eq_card_iff_of_minDegree_one_unique_universal`,
+- Theorem 2 (lines 274--277): `coalitionNumber_eq_card_iff_of_minDegree_one_unique_universal`,
   `isSingletonPartitionGraph_iff_of_minDegree_one_unique_universal`.
-- Section 2 remark (disconnected `\mathcal{F}_1` graphs): `disconnected_isInF1_iso`.
-- `\label{thmdelta1nf}`: `isSingletonPartitionGraph_iff_isInF1`.
-- `\label{thmfh1cg}`: `isInH1_singletonCoalitionGraph_of_isInF1`.
+- Section 2 remark (line 288, disconnected $\mathcal{F}_1$ graphs): `disconnected_isInF1_iso`.
+- Theorem 3 (lines 291--294): `isSingletonPartitionGraph_iff_isInF1`.
+- Theorem 4 (lines 332--335): `isInH1_singletonCoalitionGraph_of_isInF1`.
 
 ## Formalization Notes
 
-None.
+`isSingletonPartitionGraph_iff_of_minDegree_zero` and
+`coalitionNumber_eq_card_iff_of_minDegree_zero` (Theorem 1,
+`Singleton_Coalition_15_April_2023.tex:267-270`) add `[Nonempty V]` to guard Mathlib's totalized
+`SimpleGraph.minDegree` on empty vertex types (where `minDegree = 0` vacuously) and match the
+standing graph-theory convention $n \ge 1$.
 -/
 
 public section

@@ -1,10 +1,12 @@
-# Characterizing First Arrival Position Channels: Noise Distribution and Capacity Analysis (`arXiv:2306.08353v1`)
+# Characterizing First Arrival Position Channels: Noise Distribution and Capacity Analysis (`arXiv:2306.08353v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in the compiled LaTeX source of Yen-Chi
 Lee, Yun-Feng Lo, Jen-Ming Wu, and Min-Hsiu Hsieh, *"Characterizing First Arrival Position
-Channels: Noise Distribution and Capacity Analysis"* (`arXiv:2306.08353v1`), together with their
+Channels: Noise Distribution and Capacity Analysis"* (`arXiv:2306.08353v3`), together with their
 formal counterexamples and amended statements in `namespace Papers.arxiv_2306_08353`.
 
 ### 1. Outward Vertical Drift (`u_D > 0`) Yields a Sub-Probability Hitting Kernel
@@ -12,7 +14,7 @@ formal counterexamples and amended statements in `namespace Papers.arxiv_2306_08
 - **Source location**: `section2-2.tex`, lines 88–98 (general $D$-dimensional FAP density in
   Section II-B), and `Appendix0.tex`, lines 202–214 and lines 306–315 (2D/3D Green-function
   derivations in Appendix D).
-- **Statement in `arXiv:2306.08353v1`**: Section II-B (and its 2D/3D Green-function derivations in
+- **Statement in `arXiv:2306.08353v3`**: Section II-B (and its 2D/3D Green-function derivations in
   Appendix D) states that for nonzero normalized drift
   $\mathbf{u} = [u_1, \dots, u_D]^\top \in \mathbb{R}^D \setminus \{\mathbf{0}\}$ and receiver
   distance $\lambda > 0$,
@@ -44,7 +46,7 @@ formal counterexamples and amended statements in `namespace Papers.arxiv_2306_08
 ### 2. Reflected Radial Distance Typo in the 2D Modified Helmholtz Green Kernel
 
 - **Source location**: `Appendix0.tex`, line 121 (2D modified Helmholtz Green kernel in Appendix D).
-- **Statement in `arXiv:2306.08353v1`**: In the 2D method-of-images Green kernel
+- **Statement in `arXiv:2306.08353v3`**: In the 2D method-of-images Green kernel
   $\tilde{G}(\mathbf{x}; \boldsymbol{\xi}) = \frac{1}{2\pi}(K_0(k \rho_1) - K_0(k \rho_2))$ on the
   upper half-plane $\{(\xi, \eta) : \eta > 0\}$, line 121 defines the reflected radial distance as
   $\rho_2 := \sqrt{(x_2 - \xi)^2 + (x_2 + \eta)^2}$, writing $x_2 - \xi$ in the first squared term
@@ -67,7 +69,7 @@ formal counterexamples and amended statements in `namespace Papers.arxiv_2306_08
 
 - **Source location**: `Appendix0.tex`, lines 354–364 (exterior spherical Laplace Poisson integral
   in Appendix D).
-- **Statement in `arXiv:2306.08353v1`**: Lines 354–362 compute the exterior spherical Laplace
+- **Statement in `arXiv:2306.08353v3`**: Lines 354–362 compute the exterior spherical Laplace
   Poisson integral $\phi(r, \theta, \varphi)$ on $\{\mathbf{x} \in \mathbb{R}^3: \|\mathbf{x}\| =
   r > R\}$ using the surface-area normal-derivative kernel
   $$K_{\mathrm{surf}}(\mathbf{x}, \mathbf{y}) = \frac{r^2 - R^2}{4\pi R \|\mathbf{x} - \mathbf{y}\|^3} = \frac{r^2 - R^2}{4\pi R (r^2 + R^2 - 2 R r \cos\gamma)^{3/2}}$$
@@ -99,7 +101,7 @@ formal counterexamples and amended statements in `namespace Papers.arxiv_2306_08
 - **Title**: *Characterizing First Arrival Position Channels: Noise Distribution and Capacity Analysis*
 - **Author(s)**: Yen-Chi Lee, Yun-Feng Lo, Jen-Ming Wu, Min-Hsiu Hsieh
 - **Copyright**: Copyright © 2023 Yen-Chi Lee, Yun-Feng Lo, Jen-Ming Wu, Min-Hsiu Hsieh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.08353 (`arXiv:2306.08353v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2306.08353 (`arXiv:2306.08353v3`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -107,10 +109,10 @@ formal counterexamples and amended statements in `namespace Papers.arxiv_2306_08
 ## Scope
 
 This directory formalizes the mathematical definitions, constructions, intermediate lemmas,
-propositions, theorems, corollaries, and analytical appendices of `arXiv:2306.08353v1` inside
+propositions, theorems, corollaries, and analytical appendices of `arXiv:2306.08353v3` inside
 `namespace Papers.arxiv_2306_08353` (exported via `Papers/arxiv_2306_08353.lean`).
 
-- **Version**: Formalized against `arXiv:2306.08353v1` (compiled root `main.tex`
+- **Version**: Formalized against `arXiv:2306.08353v3` (compiled root `main.tex`
   and its active `\input` files `header.tex`, `abstract.tex`, `section1.tex`, `section2-1.tex`,
   `section2-2.tex`, `section3.tex`, `section4.tex`, `section5.tex`, `section6.tex`, `section7.tex`,
   `Appendix1.tex`, `Appendix2.tex`, `Appendix3.tex`, and `Appendix0.tex`).

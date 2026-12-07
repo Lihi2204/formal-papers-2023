@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pierre-David Letourneau, Dalton Jones, Matthew Morse, M. Harper Langston, "An Efficient Framework
 for Global Non-Convex Polynomial Optimization over the Hypercube", arXiv:2308.16731
-(arXiv:2308.16731v1), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
+(arXiv:2308.16731v2), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.MvPolynomial
 Core mathematical carriers, univariate moment and box-localizing matrices, product-moment
 reformulations, Borel product-measure mixtures, and the total-variation metric space of finite
 measures for global polynomial optimization over the symmetric unit hypercube `[-1, 1]^D`
-(`arXiv:2308.16731v1`, `main.tex`):
+(`arXiv:2308.16731v2`, `main.tex`):
 
 1. **Symmetric unit hypercube and polynomial optimization**:
    `hypercube`, `hypercube_eq_Icc`, compactness, convexity, nonemptiness, coordinate bounds,
@@ -84,7 +84,7 @@ measures for global polynomial optimization over the symmetric unit hypercube `[
 
 ## Source correspondence
 
-- `\label{eq:problemcontinuous}`, `\label{eq:P_Dd}` (`arXiv:2308.16731v1`):
+- `\label{eq:problemcontinuous}`, `\label{eq:P_Dd}` (`arXiv:2308.16731v2`):
   `hypercube`, `hypercube_eq_Icc`, `polyDegreeBounded`, `card_boundedDegreeIndex_fin`,
   `polyMinValue`, `exists_isMinOn_hypercube`, `polyMinValue_le_eval`, `le_polyMinValue_iff`.
 - `\label{sec:notation}`, `\label{eq:reformulationcontinuous}`, `\label{thm:globalmin}`:

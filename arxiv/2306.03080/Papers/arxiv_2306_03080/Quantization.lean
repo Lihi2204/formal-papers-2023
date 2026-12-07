@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauricio Valenzuela, "Quantization of
-   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v1),
+   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v2),
    https://arxiv.org/abs/2306.03080. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import Mathlib.Tactic.Ring
 # Quantization of Counterexamples to Dirac's Conjecture
 
 Formalizes Sections 3.2 and 4.2 of Mauricio Valenzuela, *Quantization of counterexamples to Dirac's
-conjecture* (`arXiv:2306.03080v1`) under standard Lean axioms.
+conjecture* (`arXiv:2306.03080v2`) under standard Lean axioms.
 
 ## Source correspondence & discrepancy notes (`main.tex`)
 

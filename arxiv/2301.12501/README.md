@@ -1,10 +1,12 @@
-# Formalization of "G-fractional diffusion on bounded domains in $\mathbb{R}^d$" (`arXiv:2301.12501v1`)
+# Formalization of "G-fractional diffusion on bounded domains in $\mathbb{R}^d$" (`arXiv:2301.12501v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 ### 1. Strict Ordering of Dirichlet Laplacian Eigenvalues in Dimension $d \ge 2$
 
-- **Source location**: `Angelani_Garra.tex`, Section 2, line 133 (`arXiv:2301.12501v1`):
+- **Source location**: `Angelani_Garra.tex`, Section 2, line 133 (`arXiv:2301.12501v2`):
   > "The eigenvalue problem (2.6) — with boundary conditions (2.4) — is solved by an infinite sequence of pairs $(\lambda_n,\phi_n)$, with $n\geq 1$ ($\lambda_1<\lambda_2 < \dots$) and $\phi_n(\mathbf{r})$ is a sequence of functions that form a complete orthonormal set in $L^2(\Omega)$"
 - **Note**: In spatial dimension $d \ge 2$, the Dirichlet Laplacian $-\Delta_D$ on a bounded open domain $\Omega \subset \mathbb{R}^d$ can have eigenvalues of multiplicity greater than $1$, so an orthonormal eigenbasis $(\phi_n)_{n \ge 1}$ of $L^2(\Omega)$ has eigenvalues ordered nondecreasingly ($\lambda_1 \le \lambda_2 \le \cdots$ with $\lambda_n \to +\infty$), rather than strictly increasing ($\lambda_1 < \lambda_2 < \cdots$). In particular, on the planar unit square $\Omega = (0, 1)^2$ (which also appears in Section 4, Figure 1), the orthogonal sine modes $\phi_{1,2}(x_1, x_2) = 2\sin(\pi x_1)\sin(2\pi x_2)$ and $\phi_{2,1}(x_1, x_2) = 2\sin(2\pi x_1)\sin(\pi x_2)$ share the degenerate eigenvalue $\lambda = 5\pi^2$, so no orthonormal $H^1_0(\Omega)$ eigenbasis of $L^2((0, 1)^2)$ can have strictly increasing eigenvalues.
 - **Counterexample (`Papers/arxiv_2301_12501/DirichletEvolution.lean`)**:
@@ -17,14 +19,14 @@
 - **Title**: *G-fractional diffusion on bounded domains in $\mathbb{R}^d$*
 - **Author(s)**: L. Angelani, R. Garra
 - **Copyright**: Copyright © 2023 L. Angelani, R. Garra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.12501 (`arXiv:2301.12501v1`; *Fractal Fract.* 2023, 7, 235)
+- **Source**: https://arxiv.org/abs/2301.12501 (`arXiv:2301.12501v2`; *Fractal Fract.* 2023, 7, 235)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all analytical results in Sections 2–5 of `arXiv:2301.12501v1` on
+This formalization covers all analytical results in Sections 2–5 of `arXiv:2301.12501v2` on
 bounded open domains $\Omega \subseteq \mathbb{R}^{d+1}$ ($d \in \mathbb{N}$, so spatial dimension
 $d + 1 \ge 1$) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 

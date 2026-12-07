@@ -58,7 +58,7 @@ witnesses when `Ltilde` has `-1` entries.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.01739v1`, Section 4):
+- `main.tex` (`arXiv:2305.01739v2`, Section 4):
   - Generalized vector fields `\mathcal{A}` and `\mathcal{A}_k`: `GeneralizedVectorField`,
     `coeffVec`, `monomial`, `gvfHadamardSMul`, `instModuleHadamard`, `gvfLevelSubmodule`,
     `eq_sum_monomial_of_mem_gvfLevelSubmodule`.
@@ -74,7 +74,7 @@ witnesses when `Ltilde` has `-1` entries.
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2305.01739v1`, Section 4), `\eqref{T}` is
+In `main.tex` (`arXiv:2305.01739v2`, Section 4), `\eqref{T}` is
 stated as an isomorphism `\mathfrak{T} : \mathcal{A} \to M` on all of `\mathcal{A}`. When
 `\tilde L` contains `-1` entries (including `\eqref{ex}`), `\mathcal{A}` contains terms outside
 the domain of `\mathfrak{T}` into `M` (at level `1` when `L_i(\mu) = -1` and `\theta_{\mu, j} \ne 0`

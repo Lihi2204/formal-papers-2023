@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Ciszewski, Jakob Söhl, Ton Leenen,
    Bart van Trigt, Geurt Jongbloed, "Testing for no effect in regression problems: a permutation
-   approach", arXiv:2305.02685 (v1), https://arxiv.org/abs/2305.02685v1. Original paper copyright
+   approach", arXiv:2305.02685 (v3), https://arxiv.org/abs/2305.02685v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import TauCeti.Probability.Distributions.Uniform.Finite
 
 /-!
-# Counterexamples to Literal Propositions 1 and 2 (`arXiv:2305.02685v1`)
+# Counterexamples to Literal Propositions 1 and 2 (`arXiv:2305.02685v3`)
 
 Constructs an explicit, finite-support i.i.d. regression counterexample demonstrating that
 Propositions 1 and 2 of
-Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2305.02685v1`) do not hold as literally
+Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2305.02685v3`) do not hold as literally
 stated when conditioning on $(P_n^X, P_n^Y)$ under $H_0 : Y \perp (f(X))_{f \in \mathcal{F}}$
 alone (without either conditioning on $(P_n^{\mathcal{F}(X)}, P_n^Y)$ or assuming $Y \perp X$):
 
@@ -51,7 +51,7 @@ alone (without either conditioning on $(P_n^{\mathcal{F}(X)}, P_n^Y)$ or assumin
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.02685v1`, Section 2.2):
+- `main.tex` (`arXiv:2305.02685v3`, Section 2.2):
   - Proposition 1: `not_literal_prop1_condDistrib_pair`,
     `not_literal_prop1_condDistrib_family`.
   - Proposition 2: `not_literal_prop2_condDistrib_rSquared`.

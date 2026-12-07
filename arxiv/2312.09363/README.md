@@ -1,6 +1,8 @@
 # A Continuous Field of Roe Algebras (`arXiv:2312.09363`)
 
-Lean 4 formalization of V. Manuilov, *A continuous field of Roe algebras*, `arXiv:2312.09363`
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of V. Manuilov, *A continuous field of Roe algebras*, `arXiv:2312.09363v3`
 (`v2`, `2025-03-05` revision; compiled LaTeX source `main.tex`, lines
 1–718 through `\end{document}`), verified under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`) with zero external axioms and zero unproved conjectures.

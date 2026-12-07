@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.MeasurableSpace.Sup
 
 This module formalizes Appendix C (`\label{Sinterventions}`, lines 605–666) and Appendix F
 (`\label{Sproofs}`, lines 807–894 and 945–1027) of Park, Buchholz, Schölkopf, and Muandet,
-*A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v1`), on top of
+*A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v3`), on top of
 `ProbabilityTheory.CausalSpace` (`PaperLib.Statistics.Causal.CausalSpace`), under standard Lean
 axioms:
 

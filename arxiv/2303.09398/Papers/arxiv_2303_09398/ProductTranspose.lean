@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Arpan Kanrar and Saikat Panja, "Cycle matrices: A combinatorial
    approach to the solutions of Quantum Yang-Baxter Equations",
-   arXiv:2303.09398 (v1), https://arxiv.org/abs/2303.09398v1.
+   arXiv:2303.09398 (v2), https://arxiv.org/abs/2303.09398v2.
    Copyright (c) 2023 Arpan Kanrar, Saikat Panja. Licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -19,7 +19,7 @@ public import Papers.arxiv_2303_09398.Basic
 
 This module formalizes the second half of Section 2 (*Results in generalities*) of Arpan Kanrar
 and Saikat Panja, *Cycle matrices: A combinatorial approach to the solutions of Quantum
-Yang-Baxter Equations* (`arXiv:2303.09398v1`), building on `YangBaxter.CycleMatrix` from
+Yang-Baxter Equations* (`arXiv:2303.09398v2`), building on `YangBaxter.CycleMatrix` from
 `Papers.arxiv_2303_09398.Basic`:
 
 - **Row-major product cycle matrices vs. Kronecker products**: recall of direct product

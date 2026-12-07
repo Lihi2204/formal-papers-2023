@@ -37,12 +37,15 @@ built from `MeasureTheory.Lp.compOfMapLeSmul` and `ContinuousLinearMap.holderL`.
 * `Papers.arxiv_2305_10454.zero_mul_eq_aeval_mul_zero`,
   `Papers.arxiv_2305_10454.mul_zero_eq_aeval_zero_mul_iff`: degenerate-case characterizations of
   $B A = F(A) B$ when $B = 0$ or $A = 0$.
-* `Papers.arxiv_2305_10454.innerSuperpositionLpOp`: bounded linear inner superposition operator
-  $(A x)(t) = \alpha x(\upsilon(t))$ on $L_p(\mathbb{R})$ for continuous $\upsilon : \mathbb{R} \to
-  \mathbb{R}$ with dominated Lebesgue pushforward.
+* `Papers.arxiv_2305_10454.IsInnerSuperpositionAdmissible`,
+  `Papers.arxiv_2305_10454.innerSuperpositionLpOp`: bounded linear inner superposition operator
+  $(A x)(t) = \alpha x(\upsilon(t))$ on $L_p(\mathbb{R})$ for continuous
+  $\upsilon : \mathbb{R} \to \mathbb{R}$ (quasi-measure-preserving at $p = \infty$, dominated
+  Lebesgue pushforward for $1 \le p < \infty$).
 * `Papers.arxiv_2305_10454.coeFn_innerSuperpositionLpOp_pow`: $m$-fold power formula
   $(A^m x)(t) = \alpha^m x(\upsilon^{\circ m}(t))$ almost everywhere.
-* `Papers.arxiv_2305_10454.prop_innerSuperposition_monomial_comm_iff`: characterization of
+* `Papers.arxiv_2305_10454.prop_innerSuperposition_monomial_comm_iff` and
+  `Papers.arxiv_2305_10454.prop_innerSuperposition_monomial_comm_iff_of_op`: characterization of
   $B A x = F(A) B x$ for monomials $F(z) = \delta z^m$ and inner superposition operators $A, B$ on
   $L_p(\mathbb{R})$ ($1 \le p \le \infty$).
 * `Papers.arxiv_2305_10454.waveletShiftLpOp`, `Papers.arxiv_2305_10454.dilationLpOp`,
@@ -74,12 +77,11 @@ built from `MeasureTheory.Lp.compOfMapLeSmul` and `ContinuousLinearMap.holderL`.
 Corresponds to Section 4 of `arXiv:2305.10454v1`:
 * Introductory remarks on $B = 0$ and $A = 0$ (`main.tex` lines 565–568):
   `zero_mul_eq_aeval_mul_zero`, `mul_zero_eq_aeval_zero_mul_iff`.
-* Proposition 4.1 (`\label{PropInnerSuperpositionOpWavelets}`, equation
-  `\label{PropWaveletsExCondOnePeriodicity}`, `main.tex` lines 571–630):
+* Proposition 4.1 (equation (8), `main.tex` lines 571–630):
   `piecewiseShiftLpOp`, `prop_piecewiseShift_monomial_comm_iff_general`,
   `prop_piecewiseShift_monomial_comm_iff_of_periodic`,
   `counterexample_prop_piecewiseShift_without_periodicity`.
-* Proposition 4.2 (`\label{PropInnerSuperpositionOperatorWavelets}`, `main.tex` lines 631–668):
+* Proposition 4.2 (`main.tex` lines 631–668):
   `innerSuperpositionLpOp`, `coeFn_innerSuperpositionLpOp_pow`,
   `prop_innerSuperposition_monomial_comm_iff`, `prop_innerSuperposition_monomial_comm_ae_iff`.
 * Example 4.3 (`main.tex` lines 670–690):
@@ -89,13 +91,11 @@ Corresponds to Section 4 of `arXiv:2305.10454v1`:
 
 ## Formalization Notes
 
-* **Proposition 4.1 (`\label{PropInnerSuperpositionOpWavelets}`, equation
-  `\label{PropWaveletsExCondOnePeriodicity}`, `main.tex` lines 571–616)**: For
+* **Proposition 4.1 (equation (8), `main.tex` lines 571–616)**: For
   $(A x)(t) = \sum_{i \in \mathbb{Z}} \alpha_i I_{G_i}(t) x(t - 1)$, evaluating $(A x)(t - 1)$ in
   $(A^2 x)(t) = \sum_{i \in \mathbb{Z}} \alpha_i I_{G_i}(t) (A x)(t - 1)$ yields the shifted
   indicator $I_{G_j}(t - 1)$ rather than $I_{G_j}(t)$ (`main.tex` line 592). Without an additional
-  $1$-periodicity hypothesis on the measurable sets $G_i$ (as suggested by the equation label
-  `\label{PropWaveletsExCondOnePeriodicity}`), equation (8) is not equivalent to
+  $1$-periodicity hypothesis on the measurable sets $G_i$, equation (8) is not equivalent to
   $B A x = F(A) B x$: on $L_2(\mathbb{R})$ with $G_0 = [0, \infty)$, $G_i = \emptyset$ ($i \ne 0$),
   $\alpha_0 = 1$, $\alpha_i = 0$ ($i \ne 0$), $\beta = 1$, $\gamma = 1 / 2$, $\delta = 1$, $m = 2$,
   and $x = I_{[-1, 0]} \in L_2(\mathbb{R})$, equation (8) holds identically on $\mathbb{R}$, yet
@@ -156,33 +156,135 @@ private theorem quasiMeasurePreserving_iterate {υ : ℝ → ℝ}
       rw [Function.iterate_succ]
       exact (quasiMeasurePreserving_iterate h m).comp h
 
+/-- Exact measure-theoretic admissibility condition for an inner superposition operator
+$(A x)(t) = \alpha x(\upsilon(t))$ to define a bounded linear operator on $L_p(\mathbb{R})$
+($1 \le p \le \infty$):
+* for $p = \infty$, $\upsilon$ is quasi-measure-preserving;
+* for $1 \le p < \infty$, $\upsilon$ pushes Lebesgue measure forward to at most
+  $C \cdot \mathrm{volume}$ for some $C \in \mathbb{R}_{\ge 0}$ (which also implies
+  quasi-measure-preservation). -/
+@[expose]
+def IsInnerSuperpositionAdmissible (p : ℝ≥0∞) (υ : ℝ → ℝ) : Prop :=
+  QuasiMeasurePreserving υ (volume : Measure ℝ) (volume : Measure ℝ) ∧
+    (p ≠ ∞ → ∃ C : ℝ≥0, Measure.map υ (volume : Measure ℝ) ≤ (C : ℝ≥0∞) • (volume : Measure ℝ))
+
+/-- Construct `IsInnerSuperpositionAdmissible p υ` from a Lebesgue pushforward domination bound
+(valid for all $1 \le p \le \infty$). -/
+theorem IsInnerSuperpositionAdmissible.of_map_le_smul {p : ℝ≥0∞} {υ : ℝ → ℝ}
+    (hυ : Measurable υ) {C : ℝ≥0}
+    (hmap : Measure.map υ (volume : Measure ℝ) ≤ (C : ℝ≥0∞) • (volume : Measure ℝ)) :
+    IsInnerSuperpositionAdmissible p υ :=
+  ⟨QuasiMeasurePreserving.of_map_le_smul hυ hmap, fun _ ↦ ⟨C, hmap⟩⟩
+
+/-- At $p = \infty$, quasi-measure-preservation alone suffices for `IsInnerSuperpositionAdmissible`.
+-/
+theorem IsInnerSuperpositionAdmissible.of_qmp_top {υ : ℝ → ℝ}
+    (hqmp : QuasiMeasurePreserving υ (volume : Measure ℝ) (volume : Measure ℝ)) :
+    IsInnerSuperpositionAdmissible ∞ υ :=
+  ⟨hqmp, fun h ↦ False.elim (h rfl)⟩
+
+/-- Every admissible map is quasi-measure-preserving. -/
+theorem IsInnerSuperpositionAdmissible.qmp {p : ℝ≥0∞} {υ : ℝ → ℝ}
+    (h : IsInnerSuperpositionAdmissible p υ) :
+    QuasiMeasurePreserving υ (volume : Measure ℝ) (volume : Measure ℝ) :=
+  h.1
+
+private def compOfQuasiMeasurePreservingTopₗ {f : ℝ → ℝ}
+    (hqmp : QuasiMeasurePreserving f (volume : Measure ℝ) (volume : Measure ℝ)) :
+    Lp ℝ ∞ (volume : Measure ℝ) →ₗ[ℝ] Lp ℝ ∞ (volume : Measure ℝ) where
+  toFun g := ⟨g.1.compQuasiMeasurePreserving f hqmp,
+    ((Lp.memLp g).comp_quasiMeasurePreserving_top hqmp).ae_eq
+      (AEEqFun.coeFn_compQuasiMeasurePreserving g.1 hqmp).symm⟩
+  map_add' g h := by
+    refine Lp.ext <| (AEEqFun.coeFn_compQuasiMeasurePreserving _ hqmp).trans <|
+      .trans ?_ (Lp.coeFn_add _ _).symm
+    filter_upwards [hqmp.ae_eq_comp (Lp.coeFn_add g h),
+      AEEqFun.coeFn_compQuasiMeasurePreserving (g : ℝ →ₘ[volume] ℝ) hqmp,
+      AEEqFun.coeFn_compQuasiMeasurePreserving (h : ℝ →ₘ[volume] ℝ) hqmp] with x hx hgx hhx
+    exact hx.trans (congr_arg₂ (· + ·) hgx.symm hhx.symm)
+  map_smul' c g := by
+    refine Lp.ext <| (AEEqFun.coeFn_compQuasiMeasurePreserving _ hqmp).trans <|
+      .trans ?_ (Lp.coeFn_smul _ _).symm
+    filter_upwards [hqmp.ae_eq_comp (Lp.coeFn_smul c g),
+      AEEqFun.coeFn_compQuasiMeasurePreserving (g : ℝ →ₘ[volume] ℝ) hqmp] with x hx hgx
+    exact hx.trans (congr_arg (c • ·) hgx.symm)
+
+private theorem norm_compOfQuasiMeasurePreservingTopₗ_le {f : ℝ → ℝ}
+    (hqmp : QuasiMeasurePreserving f (volume : Measure ℝ) (volume : Measure ℝ))
+    (g : Lp ℝ ∞ (volume : Measure ℝ)) :
+    ‖compOfQuasiMeasurePreservingTopₗ hqmp g‖ ≤ 1 * ‖g‖ := by
+  rw [one_mul, Lp.norm_def, Lp.norm_def]
+  refine ENNReal.toReal_mono (Lp.eLpNorm_ne_top g) ?_
+  have hcoe :
+      ((compOfQuasiMeasurePreservingTopₗ hqmp g : Lp ℝ ∞ (volume : Measure ℝ)) : ℝ → ℝ) =ᵐ[volume]
+        g ∘ f :=
+    AEEqFun.coeFn_compQuasiMeasurePreserving g.1 hqmp
+  rw [eLpNorm_congr_ae hcoe,
+    eLpNorm_exponent_top ((Lp.aestronglyMeasurable g).comp_quasiMeasurePreserving hqmp),
+    eLpNorm_exponent_top (Lp.aestronglyMeasurable g)]
+  exact eLpNormEssSup_le_of_ae_eNorm_bound (hqmp.ae ae_le_eLpNormEssSup)
+
+private def compOfQuasiMeasurePreservingTop {f : ℝ → ℝ}
+    (hqmp : QuasiMeasurePreserving f (volume : Measure ℝ) (volume : Measure ℝ)) :
+    Lp ℝ ∞ (volume : Measure ℝ) →L[ℝ] Lp ℝ ∞ (volume : Measure ℝ) :=
+  (compOfQuasiMeasurePreservingTopₗ hqmp).mkContinuous 1
+    (norm_compOfQuasiMeasurePreservingTopₗ_le hqmp)
+
+private theorem coeFn_compOfQuasiMeasurePreservingTop {f : ℝ → ℝ}
+    (hqmp : QuasiMeasurePreserving f (volume : Measure ℝ) (volume : Measure ℝ))
+    (g : Lp ℝ ∞ (volume : Measure ℝ)) :
+    (compOfQuasiMeasurePreservingTop hqmp g : ℝ → ℝ) =ᵐ[volume] g ∘ f :=
+  AEEqFun.coeFn_compQuasiMeasurePreserving g.1 hqmp
+
+private theorem norm_compOfQuasiMeasurePreservingTop_le {f : ℝ → ℝ}
+    (hqmp : QuasiMeasurePreserving f (volume : Measure ℝ) (volume : Measure ℝ))
+    (g : Lp ℝ ∞ (volume : Measure ℝ)) :
+    ‖compOfQuasiMeasurePreservingTop hqmp g‖ ≤ ‖g‖ := by
+  simpa [compOfQuasiMeasurePreservingTop] using
+    norm_compOfQuasiMeasurePreservingTopₗ_le hqmp g
+
 /-- Bounded linear inner superposition operator $(A x)(t) = \alpha x(\upsilon(t))$ on
 $L_p(\mathbb{R})$ ($1 \le p \le \infty$) associated with a scalar $\alpha \in \mathbb{R}$ and a
-continuous map $\upsilon : \mathbb{R} \to \mathbb{R}$ whose Lebesgue pushforward is dominated by
-$C \cdot \mathrm{volume}$. -/
+continuous map $\upsilon : \mathbb{R} \to \mathbb{R}$ satisfying the exact admissibility condition
+`IsInnerSuperpositionAdmissible p υ`. -/
 def innerSuperpositionLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℝ) (υ : ℝ → ℝ)
-    (hυ : Continuous υ) {C : ℝ≥0}
-    (hmap : Measure.map υ (volume : Measure ℝ) ≤ (C : ℝ≥0∞) • (volume : Measure ℝ)) :
+    (hυ : Continuous υ) (hadm : IsInnerSuperpositionAdmissible p υ) :
     Lp ℝ p (volume : Measure ℝ) →L[ℝ] Lp ℝ p (volume : Measure ℝ) :=
-  α • Lp.compOfMapLeSmul ℝ hυ.measurable ENNReal.coe_ne_top hmap
-
-/-- Unfolding identity for `innerSuperpositionLpOp`. -/
-theorem innerSuperpositionLpOp_def (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℝ) (υ : ℝ → ℝ)
-    (hυ : Continuous υ) {C : ℝ≥0}
-    (hmap : Measure.map υ (volume : Measure ℝ) ≤ (C : ℝ≥0∞) • (volume : Measure ℝ)) :
-    innerSuperpositionLpOp p α υ hυ hmap =
-      α • Lp.compOfMapLeSmul ℝ hυ.measurable ENNReal.coe_ne_top hmap := by
-  unfold innerSuperpositionLpOp
-  rfl
+  if hp : p = ∞ then
+    hp ▸ (α • compOfQuasiMeasurePreservingTop hadm.1)
+  else
+    α • Lp.compOfMapLeSmul ℝ hυ.measurable ENNReal.coe_ne_top (hadm.2 hp).choose_spec
 
 /-- Almost-everywhere pointwise formula for `innerSuperpositionLpOp`:
 $(A x)(t) = \alpha x(\upsilon(t))$ for almost every $t \in \mathbb{R}$. -/
 theorem coeFn_innerSuperpositionLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℝ) {υ : ℝ → ℝ}
-    (hυ : Continuous υ) {C : ℝ≥0}
-    (hmap : Measure.map υ (volume : Measure ℝ) ≤ (C : ℝ≥0∞) • (volume : Measure ℝ))
+    (hυ : Continuous υ) (hadm : IsInnerSuperpositionAdmissible p υ)
     (x : Lp ℝ p (volume : Measure ℝ)) :
-    (innerSuperpositionLpOp p α υ hυ hmap x : ℝ → ℝ) =ᵐ[volume] fun t ↦ α * x (υ t) := by
-  rw [innerSuperpositionLpOp_def, smul_apply]
+    (innerSuperpositionLpOp p α υ hυ hadm x : ℝ → ℝ) =ᵐ[volume] fun t ↦ α * x (υ t) := by
+  by_cases hp : p = ∞
+  · subst hp
+    simp only [innerSuperpositionLpOp, ↓reduceDIte, smul_apply]
+    filter_upwards [Lp.coeFn_smul α (compOfQuasiMeasurePreservingTop hadm.1 x),
+      coeFn_compOfQuasiMeasurePreservingTop hadm.1 x] with t hsmul hcomp
+    rw [hsmul, Pi.smul_apply, hcomp, Function.comp_apply, smul_eq_mul]
+  · simp only [innerSuperpositionLpOp, hp, ↓reduceDIte, smul_apply]
+    filter_upwards [Lp.coeFn_smul α
+        (Lp.compOfMapLeSmul ℝ hυ.measurable ENNReal.coe_ne_top (hadm.2 hp).choose_spec x),
+      Lp.coeFn_compOfMapLeSmul (𝕜 := ℝ) hυ.measurable ENNReal.coe_ne_top
+        (hadm.2 hp).choose_spec x] with t hsmul hcomp
+    rw [hsmul, Pi.smul_apply, hcomp, Function.comp_apply, smul_eq_mul]
+
+/-- Unfolding identity identifying `innerSuperpositionLpOp` with `α • Lp.compOfMapLeSmul` whenever
+a pushforward domination bound `Measure.map υ volume ≤ C • volume` is given. -/
+theorem innerSuperpositionLpOp_def (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℝ) (υ : ℝ → ℝ)
+    (hυ : Continuous υ) {C : ℝ≥0}
+    (hmap : Measure.map υ (volume : Measure ℝ) ≤ (C : ℝ≥0∞) • (volume : Measure ℝ)) :
+    innerSuperpositionLpOp p α υ hυ (.of_map_le_smul hυ.measurable hmap) =
+      α • Lp.compOfMapLeSmul ℝ hυ.measurable ENNReal.coe_ne_top hmap := by
+  ext1 x
+  refine Lp.ext ((coeFn_innerSuperpositionLpOp p α hυ (.of_map_le_smul hυ.measurable hmap) x).trans
+    ?_)
+  rw [smul_apply]
   filter_upwards [Lp.coeFn_smul α (Lp.compOfMapLeSmul ℝ hυ.measurable ENNReal.coe_ne_top hmap x),
     Lp.coeFn_compOfMapLeSmul (𝕜 := ℝ) hυ.measurable ENNReal.coe_ne_top hmap x] with t hsmul hcomp
   rw [hsmul, Pi.smul_apply, hcomp, Function.comp_apply, smul_eq_mul]
@@ -190,43 +292,53 @@ theorem coeFn_innerSuperpositionLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℝ
 /-- The inner superposition operator vanishes when its scalar weight is zero. -/
 @[simp, grind =]
 theorem innerSuperpositionLpOp_zero (p : ℝ≥0∞) [Fact (1 ≤ p)] (υ : ℝ → ℝ)
-    (hυ : Continuous υ) {C : ℝ≥0}
-    (hmap : Measure.map υ (volume : Measure ℝ) ≤ (C : ℝ≥0∞) • (volume : Measure ℝ)) :
-    innerSuperpositionLpOp p 0 υ hυ hmap = 0 := by
-  rw [innerSuperpositionLpOp_def, zero_smul]
+    (hυ : Continuous υ) (hadm : IsInnerSuperpositionAdmissible p υ) :
+    innerSuperpositionLpOp p 0 υ hυ hadm = 0 := by
+  ext1 x
+  refine Lp.ext ?_
+  filter_upwards [coeFn_innerSuperpositionLpOp p 0 hυ hadm x,
+    Lp.coeFn_zero ℝ p (volume : Measure ℝ)] with t ht _
+  simp [ht]
 
 /-- `innerSuperpositionLpOp` depends only on the exponent $p$, scalar weight $\alpha$, and symbol
-$\upsilon$, and is independent of the dominating pushforward constant $C$. -/
+$\upsilon$, and is independent of the admissibility proof. -/
 theorem innerSuperpositionLpOp_congr (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℝ) (υ : ℝ → ℝ)
-    (hυ₁ hυ₂ : Continuous υ) {C₁ C₂ : ℝ≥0}
-    (hmap₁ : Measure.map υ (volume : Measure ℝ) ≤ (C₁ : ℝ≥0∞) • (volume : Measure ℝ))
-    (hmap₂ : Measure.map υ (volume : Measure ℝ) ≤ (C₂ : ℝ≥0∞) • (volume : Measure ℝ)) :
-    innerSuperpositionLpOp p α υ hυ₁ hmap₁ = innerSuperpositionLpOp p α υ hυ₂ hmap₂ := by
+    (hυ₁ hυ₂ : Continuous υ) (hadm₁ hadm₂ : IsInnerSuperpositionAdmissible p υ) :
+    innerSuperpositionLpOp p α υ hυ₁ hadm₁ = innerSuperpositionLpOp p α υ hυ₂ hadm₂ := by
   ext1 x
-  exact Lp.ext ((coeFn_innerSuperpositionLpOp p α hυ₁ hmap₁ x).trans
-    (coeFn_innerSuperpositionLpOp p α hυ₂ hmap₂ x).symm)
+  exact Lp.ext ((coeFn_innerSuperpositionLpOp p α hυ₁ hadm₁ x).trans
+    (coeFn_innerSuperpositionLpOp p α hυ₂ hadm₂ x).symm)
 
-/-- Operator-norm bound for `innerSuperpositionLpOp` in terms of $|\alpha|$ and $C^{1/p}$. -/
+/-- Operator-norm bound for `innerSuperpositionLpOp` in terms of $|\alpha|$ and $C^{1/p}$ when
+$\upsilon_* \mathrm{volume} \le C \cdot \mathrm{volume}$. -/
 theorem norm_innerSuperpositionLpOp_apply_le (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℝ) {υ : ℝ → ℝ}
     (hυ : Continuous υ) {C : ℝ≥0}
     (hmap : Measure.map υ (volume : Measure ℝ) ≤ (C : ℝ≥0∞) • (volume : Measure ℝ))
     (x : Lp ℝ p (volume : Measure ℝ)) :
-    ‖innerSuperpositionLpOp p α υ hυ hmap x‖ ≤
+    ‖innerSuperpositionLpOp p α υ hυ (.of_map_le_smul hυ.measurable hmap) x‖ ≤
       |α| * ((C : ℝ≥0∞) ^ (1 / p).toReal).toReal * ‖x‖ := by
-  rw [innerSuperpositionLpOp_def, smul_apply, norm_smul, Real.norm_eq_abs, mul_assoc]
+  rw [innerSuperpositionLpOp_def p α υ hυ hmap, smul_apply, norm_smul,
+    Real.norm_eq_abs, mul_assoc]
   exact mul_le_mul_of_nonneg_left
     (Lp.norm_compOfMapLeSmul_le hυ.measurable ENNReal.coe_ne_top hmap x) (abs_nonneg α)
+
+/-- Operator-norm bound for `innerSuperpositionLpOp` on $L_\infty(\mathbb{R})$ under
+quasi-measure-preservation alone: $\|A x\|_\infty \le |\alpha| \|x\|_\infty$. -/
+theorem norm_innerSuperpositionLpOp_top_apply_le (α : ℝ) {υ : ℝ → ℝ} (hυ : Continuous υ)
+    (hqmp : QuasiMeasurePreserving υ (volume : Measure ℝ) (volume : Measure ℝ))
+    (x : Lp ℝ ∞ (volume : Measure ℝ)) :
+    ‖innerSuperpositionLpOp ∞ α υ hυ (.of_qmp_top hqmp) x‖ ≤ |α| * ‖x‖ := by
+  simp only [innerSuperpositionLpOp, ↓reduceDIte, smul_apply, norm_smul, Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_left (norm_compOfQuasiMeasurePreservingTop_le hqmp x) (abs_nonneg α)
 
 /-- Almost-everywhere formula for the $m$-th power of an inner superposition operator:
 $(A^m x)(t) = \alpha^m x(\upsilon^{\circ m}(t))$ for all $m \in \mathbb{N}$. -/
 theorem coeFn_innerSuperpositionLpOp_pow (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℝ) {υ : ℝ → ℝ}
-    (hυ : Continuous υ) {C : ℝ≥0}
-    (hmap : Measure.map υ (volume : Measure ℝ) ≤ (C : ℝ≥0∞) • (volume : Measure ℝ))
+    (hυ : Continuous υ) (hadm : IsInnerSuperpositionAdmissible p υ)
     (m : ℕ) (x : Lp ℝ p (volume : Measure ℝ)) :
-    ((innerSuperpositionLpOp p α υ hυ hmap ^ m) x : ℝ → ℝ) =ᵐ[volume]
+    ((innerSuperpositionLpOp p α υ hυ hadm ^ m) x : ℝ → ℝ) =ᵐ[volume]
       fun t ↦ α ^ m * x (υ^[m] t) := by
-  have hqmp : QuasiMeasurePreserving υ (volume : Measure ℝ) (volume : Measure ℝ) :=
-    QuasiMeasurePreserving.of_map_le_smul hυ.measurable hmap
+  have hqmp : QuasiMeasurePreserving υ (volume : Measure ℝ) (volume : Measure ℝ) := hadm.qmp
   induction m with
   | zero =>
       rw [pow_zero, one_apply_eq_self]
@@ -234,8 +346,8 @@ theorem coeFn_innerSuperpositionLpOp_pow (p : ℝ≥0∞) [Fact (1 ≤ p)] (α :
       simp
   | succ m ih =>
       rw [pow_succ', mul_apply_eq_comp]
-      filter_upwards [coeFn_innerSuperpositionLpOp p α hυ hmap
-          ((innerSuperpositionLpOp p α υ hυ hmap ^ m) x),
+      filter_upwards [coeFn_innerSuperpositionLpOp p α hυ hadm
+          ((innerSuperpositionLpOp p α υ hυ hadm ^ m) x),
         hqmp.ae_eq_comp ih] with t hA hpow
       simp only [Function.comp_apply] at hpow
       rw [hA, hpow, pow_succ', Function.iterate_succ_apply]
@@ -244,18 +356,16 @@ theorem coeFn_innerSuperpositionLpOp_pow (p : ℝ≥0∞) [Fact (1 ≤ p)] (α :
 /-- Almost-everywhere formula for the product $B A x$ of two inner superposition operators:
 $(B A x)(t) = \alpha \beta x(\upsilon(\sigma(t)))$. -/
 theorem coeFn_innerSuperpositionLpOp_mul_apply (p : ℝ≥0∞) [Fact (1 ≤ p)] (α β : ℝ)
-    {υ σ : ℝ → ℝ} (hυ : Continuous υ) (hσ : Continuous σ) {Cυ Cσ : ℝ≥0}
-    (hmap_υ : Measure.map υ (volume : Measure ℝ) ≤ (Cυ : ℝ≥0∞) • (volume : Measure ℝ))
-    (hmap_σ : Measure.map σ (volume : Measure ℝ) ≤ (Cσ : ℝ≥0∞) • (volume : Measure ℝ))
+    {υ σ : ℝ → ℝ} (hυ : Continuous υ) (hσ : Continuous σ)
+    (hadm_υ : IsInnerSuperpositionAdmissible p υ) (hadm_σ : IsInnerSuperpositionAdmissible p σ)
     (x : Lp ℝ p (volume : Measure ℝ)) :
-    ((innerSuperpositionLpOp p β σ hσ hmap_σ * innerSuperpositionLpOp p α υ hυ hmap_υ) x : ℝ → ℝ)
+    ((innerSuperpositionLpOp p β σ hσ hadm_σ * innerSuperpositionLpOp p α υ hυ hadm_υ) x : ℝ → ℝ)
       =ᵐ[volume] fun t ↦ α * β * x (υ (σ t)) := by
-  have hqmp_σ : QuasiMeasurePreserving σ (volume : Measure ℝ) (volume : Measure ℝ) :=
-    QuasiMeasurePreserving.of_map_le_smul hσ.measurable hmap_σ
+  have hqmp_σ : QuasiMeasurePreserving σ (volume : Measure ℝ) (volume : Measure ℝ) := hadm_σ.qmp
   rw [mul_apply_eq_comp]
-  filter_upwards [coeFn_innerSuperpositionLpOp p β hσ hmap_σ
-      (innerSuperpositionLpOp p α υ hυ hmap_υ x),
-    hqmp_σ.ae_eq_comp (coeFn_innerSuperpositionLpOp p α hυ hmap_υ x)] with t hB hA
+  filter_upwards [coeFn_innerSuperpositionLpOp p β hσ hadm_σ
+      (innerSuperpositionLpOp p α υ hυ hadm_υ x),
+    hqmp_σ.ae_eq_comp (coeFn_innerSuperpositionLpOp p α hυ hadm_υ x)] with t hB hA
   simp only [Function.comp_apply] at hA
   rw [hB, hA]
   ring
@@ -264,45 +374,72 @@ theorem coeFn_innerSuperpositionLpOp_mul_apply (p : ℝ≥0∞) [Fact (1 ≤ p)]
 $A, B$ are inner superposition operators:
 $(F(A) B x)(t) = \delta \alpha^m \beta x(\sigma(\upsilon^{\circ m}(t)))$. -/
 theorem coeFn_aeval_monomial_innerSuperpositionLpOp_mul_apply (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    (α β δ : ℝ) (m : ℕ) {υ σ : ℝ → ℝ} (hυ : Continuous υ) (hσ : Continuous σ) {Cυ Cσ : ℝ≥0}
-    (hmap_υ : Measure.map υ (volume : Measure ℝ) ≤ (Cυ : ℝ≥0∞) • (volume : Measure ℝ))
-    (hmap_σ : Measure.map σ (volume : Measure ℝ) ≤ (Cσ : ℝ≥0∞) • (volume : Measure ℝ))
+    (α β δ : ℝ) (m : ℕ) {υ σ : ℝ → ℝ} (hυ : Continuous υ) (hσ : Continuous σ)
+    (hadm_υ : IsInnerSuperpositionAdmissible p υ) (hadm_σ : IsInnerSuperpositionAdmissible p σ)
     (x : Lp ℝ p (volume : Measure ℝ)) :
-    ((Polynomial.aeval (innerSuperpositionLpOp p α υ hυ hmap_υ) (Polynomial.monomial m δ) *
-        innerSuperpositionLpOp p β σ hσ hmap_σ) x : ℝ → ℝ) =ᵐ[volume]
+    ((Polynomial.aeval (innerSuperpositionLpOp p α υ hυ hadm_υ) (Polynomial.monomial m δ) *
+        innerSuperpositionLpOp p β σ hσ hadm_σ) x : ℝ → ℝ) =ᵐ[volume]
       fun t ↦ δ * α ^ m * β * x (σ (υ^[m] t)) := by
-  set A := innerSuperpositionLpOp p α υ hυ hmap_υ
-  set B := innerSuperpositionLpOp p β σ hσ hmap_σ
+  set A := innerSuperpositionLpOp p α υ hυ hadm_υ
+  set B := innerSuperpositionLpOp p β σ hσ hadm_σ
   have hqmp_iter : QuasiMeasurePreserving (υ^[m]) (volume : Measure ℝ) (volume : Measure ℝ) :=
-    quasiMeasurePreserving_iterate (QuasiMeasurePreserving.of_map_le_smul hυ.measurable hmap_υ) m
+    quasiMeasurePreserving_iterate hadm_υ.qmp m
   rw [aeval_monomial_eq_smul_pow, smul_mul_assoc, smul_apply, mul_apply_eq_comp]
   filter_upwards [Lp.coeFn_smul δ ((A ^ m) (B x)),
-    coeFn_innerSuperpositionLpOp_pow p α hυ hmap_υ m (B x),
-    hqmp_iter.ae_eq_comp (coeFn_innerSuperpositionLpOp p β hσ hmap_σ x)] with t hsmul hpow hB
+    coeFn_innerSuperpositionLpOp_pow p α hυ hadm_υ m (B x),
+    hqmp_iter.ae_eq_comp (coeFn_innerSuperpositionLpOp p β hσ hadm_σ x)] with t hsmul hpow hB
   simp only [Function.comp_apply] at hB
   rw [hsmul, Pi.smul_apply, smul_eq_mul, hpow, hB]
   ring
 
-/-- For inner superposition operators $(A x)(t) = \alpha x(\upsilon(t))$ and
-$(B x)(t) = \beta x(\sigma(t))$ on $L_p(\mathbb{R})$ ($1 \le p \le \infty$) with $\alpha \ne 0$,
-$\beta \ne 0$, and a monomial $F(z) = \delta z^m$ with $m \ge 1$, the covariance relation
-$B A x = F(A) B x$ holds in $L_p(\mathbb{R})$ if and only if
-$x(\upsilon(\sigma(t))) = \delta \alpha^{m - 1} x(\sigma(\upsilon^{\circ m}(t)))$ for almost every
-$t \in \mathbb{R}$. -/
-theorem prop_innerSuperposition_monomial_comm_iff (p : ℝ≥0∞) [Fact (1 ≤ p)] {α β : ℝ}
-    (hα : α ≠ 0) (hβ : β ≠ 0) (δ : ℝ) {m : ℕ} (hm : 0 < m)
-    {υ σ : ℝ → ℝ} (hυ : Continuous υ) (hσ : Continuous σ) {Cυ Cσ : ℝ≥0}
-    (hmap_υ : Measure.map υ (volume : Measure ℝ) ≤ (Cυ : ℝ≥0∞) • (volume : Measure ℝ))
-    (hmap_σ : Measure.map σ (volume : Measure ℝ) ≤ (Cσ : ℝ≥0∞) • (volume : Measure ℝ))
+/-- Abstract well-defined operator formulation of Proposition 4.2: for any bounded linear
+operators $A, B : L_p(\mathbb{R}) \to_L L_p(\mathbb{R})$ ($1 \le p \le \infty$) acting by
+$(A x)(t) = \alpha x(\upsilon(t))$ and $(B x)(t) = \beta x(\sigma(t))$ almost everywhere with
+quasi-measure-preserving maps $\upsilon, \sigma$, $\alpha, \beta \ne 0$, and $F(z) = \delta z^m$
+($m \ge 1$), $B A x = F(A) B x$ holds if and only if
+$x(\upsilon(\sigma(t))) = \delta \alpha^{m - 1} x(\sigma(\upsilon^{\circ m}(t)))$ almost
+everywhere. -/
+theorem prop_innerSuperposition_monomial_comm_iff_of_op (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    (A B : Lp ℝ p (volume : Measure ℝ) →L[ℝ] Lp ℝ p (volume : Measure ℝ))
+    {α β : ℝ} (hα : α ≠ 0) (hβ : β ≠ 0) (δ : ℝ) {m : ℕ} (hm : 0 < m)
+    {υ σ : ℝ → ℝ}
+    (hqmp_υ : QuasiMeasurePreserving υ (volume : Measure ℝ) (volume : Measure ℝ))
+    (hqmp_σ : QuasiMeasurePreserving σ (volume : Measure ℝ) (volume : Measure ℝ))
+    (hA : ∀ x : Lp ℝ p (volume : Measure ℝ), (A x : ℝ → ℝ) =ᵐ[volume] fun t ↦ α * x (υ t))
+    (hB : ∀ x : Lp ℝ p (volume : Measure ℝ), (B x : ℝ → ℝ) =ᵐ[volume] fun t ↦ β * x (σ t))
     (x : Lp ℝ p (volume : Measure ℝ)) :
-    (innerSuperpositionLpOp p β σ hσ hmap_σ * innerSuperpositionLpOp p α υ hυ hmap_υ) x =
-        (Polynomial.aeval (innerSuperpositionLpOp p α υ hυ hmap_υ) (Polynomial.monomial m δ) *
-          innerSuperpositionLpOp p β σ hσ hmap_σ) x ↔
+    (B * A) x = (Polynomial.aeval A (Polynomial.monomial m δ) * B) x ↔
       ∀ᵐ t ∂(volume : Measure ℝ), x (υ (σ t)) = δ * α ^ (m - 1) * x (σ (υ^[m] t)) := by
+  have hApow : ∀ k : ℕ, ∀ y : Lp ℝ p (volume : Measure ℝ),
+      ((A ^ k) y : ℝ → ℝ) =ᵐ[volume] fun t ↦ α ^ k * y (υ^[k] t) := by
+    intro k y
+    induction k with
+    | zero =>
+        rw [pow_zero, one_apply_eq_self]
+        filter_upwards with t
+        simp
+    | succ k ih =>
+        rw [pow_succ', mul_apply_eq_comp]
+        filter_upwards [hA ((A ^ k) y), hqmp_υ.ae_eq_comp ih] with t hAt hpow
+        simp only [Function.comp_apply] at hpow
+        rw [hAt, hpow, pow_succ', Function.iterate_succ_apply]
+        ring
+  have hLHS : ((B * A) x : ℝ → ℝ) =ᵐ[volume] fun t ↦ α * β * x (υ (σ t)) := by
+    rw [mul_apply_eq_comp]
+    filter_upwards [hB (A x), hqmp_σ.ae_eq_comp (hA x)] with t hBt hAt
+    simp only [Function.comp_apply] at hAt
+    rw [hBt, hAt]
+    ring
+  have hRHS : ((Polynomial.aeval A (Polynomial.monomial m δ) * B) x : ℝ → ℝ) =ᵐ[volume]
+      fun t ↦ δ * α ^ m * β * x (σ (υ^[m] t)) := by
+    have hqmp_iter := quasiMeasurePreserving_iterate hqmp_υ m
+    rw [aeval_monomial_eq_smul_pow, smul_mul_assoc, smul_apply, mul_apply_eq_comp]
+    filter_upwards [Lp.coeFn_smul δ ((A ^ m) (B x)), hApow m (B x),
+      hqmp_iter.ae_eq_comp (hB x)] with t hsmul hpow hBt
+    simp only [Function.comp_apply] at hBt
+    rw [hsmul, Pi.smul_apply, smul_eq_mul, hpow, hBt]
+    ring
   rw [Lp.ext_iff]
-  have hLHS := coeFn_innerSuperpositionLpOp_mul_apply p α β hυ hσ hmap_υ hmap_σ x
-  have hRHS :=
-    coeFn_aeval_monomial_innerSuperpositionLpOp_mul_apply p α β δ m hυ hσ hmap_υ hmap_σ x
   have hpow : α ^ m = α * α ^ (m - 1) := by
     conv_lhs => rw [← Nat.sub_add_cancel hm]
     rw [pow_succ']
@@ -321,23 +458,42 @@ theorem prop_innerSuperposition_monomial_comm_iff (p : ℝ≥0∞) [Fact (1 ≤ 
       α * β * x (υ (σ t)) = α * β * (δ * α ^ (m - 1) * x (σ (υ^[m] t))) := by rw [ht]
       _ = δ * α ^ m * β * x (σ (υ^[m] t)) := by rw [hpow]; ring
 
+/-- For inner superposition operators $(A x)(t) = \alpha x(\upsilon(t))$ and
+$(B x)(t) = \beta x(\sigma(t))$ on $L_p(\mathbb{R})$ ($1 \le p \le \infty$) with $\alpha \ne 0$,
+$\beta \ne 0$, and a monomial $F(z) = \delta z^m$ with $m \ge 1$, the covariance relation
+$B A x = F(A) B x$ holds in $L_p(\mathbb{R})$ if and only if
+$x(\upsilon(\sigma(t))) = \delta \alpha^{m - 1} x(\sigma(\upsilon^{\circ m}(t)))$ for almost every
+$t \in \mathbb{R}$. -/
+theorem prop_innerSuperposition_monomial_comm_iff (p : ℝ≥0∞) [Fact (1 ≤ p)] {α β : ℝ}
+    (hα : α ≠ 0) (hβ : β ≠ 0) (δ : ℝ) {m : ℕ} (hm : 0 < m)
+    {υ σ : ℝ → ℝ} (hυ : Continuous υ) (hσ : Continuous σ)
+    (hadm_υ : IsInnerSuperpositionAdmissible p υ) (hadm_σ : IsInnerSuperpositionAdmissible p σ)
+    (x : Lp ℝ p (volume : Measure ℝ)) :
+    (innerSuperpositionLpOp p β σ hσ hadm_σ * innerSuperpositionLpOp p α υ hυ hadm_υ) x =
+        (Polynomial.aeval (innerSuperpositionLpOp p α υ hυ hadm_υ) (Polynomial.monomial m δ) *
+          innerSuperpositionLpOp p β σ hσ hadm_σ) x ↔
+      ∀ᵐ t ∂(volume : Measure ℝ), x (υ (σ t)) = δ * α ^ (m - 1) * x (σ (υ^[m] t)) :=
+  prop_innerSuperposition_monomial_comm_iff_of_op p
+    (innerSuperpositionLpOp p α υ hυ hadm_υ) (innerSuperpositionLpOp p β σ hσ hadm_σ)
+    hα hβ δ hm hadm_υ.qmp hadm_σ.qmp
+    (coeFn_innerSuperpositionLpOp p α hυ hadm_υ) (coeFn_innerSuperpositionLpOp p β hσ hadm_σ) x
+
 /-- Almost-everywhere pointwise formulation of `prop_innerSuperposition_monomial_comm_iff`:
 $(B A x)(t) = (F(A) B x)(t)$ for almost every $t \in \mathbb{R}$ if and only if
 $x(\upsilon(\sigma(t))) = \delta \alpha^{m - 1} x(\sigma(\upsilon^{\circ m}(t)))$ for almost every
 $t \in \mathbb{R}$. -/
 theorem prop_innerSuperposition_monomial_comm_ae_iff (p : ℝ≥0∞) [Fact (1 ≤ p)] {α β : ℝ}
     (hα : α ≠ 0) (hβ : β ≠ 0) (δ : ℝ) {m : ℕ} (hm : 0 < m)
-    {υ σ : ℝ → ℝ} (hυ : Continuous υ) (hσ : Continuous σ) {Cυ Cσ : ℝ≥0}
-    (hmap_υ : Measure.map υ (volume : Measure ℝ) ≤ (Cυ : ℝ≥0∞) • (volume : Measure ℝ))
-    (hmap_σ : Measure.map σ (volume : Measure ℝ) ≤ (Cσ : ℝ≥0∞) • (volume : Measure ℝ))
+    {υ σ : ℝ → ℝ} (hυ : Continuous υ) (hσ : Continuous σ)
+    (hadm_υ : IsInnerSuperpositionAdmissible p υ) (hadm_σ : IsInnerSuperpositionAdmissible p σ)
     (x : Lp ℝ p (volume : Measure ℝ)) :
-    (((innerSuperpositionLpOp p β σ hσ hmap_σ * innerSuperpositionLpOp p α υ hυ hmap_υ) x : ℝ → ℝ)
+    (((innerSuperpositionLpOp p β σ hσ hadm_σ * innerSuperpositionLpOp p α υ hυ hadm_υ) x : ℝ → ℝ)
         =ᵐ[volume]
-      ((Polynomial.aeval (innerSuperpositionLpOp p α υ hυ hmap_υ) (Polynomial.monomial m δ) *
-          innerSuperpositionLpOp p β σ hσ hmap_σ) x : ℝ → ℝ)) ↔
+      ((Polynomial.aeval (innerSuperpositionLpOp p α υ hυ hadm_υ) (Polynomial.monomial m δ) *
+          innerSuperpositionLpOp p β σ hσ hadm_σ) x : ℝ → ℝ)) ↔
       ∀ᵐ t ∂(volume : Measure ℝ), x (υ (σ t)) = δ * α ^ (m - 1) * x (σ (υ^[m] t)) := by
   rw [← Lp.ext_iff]
-  exact prop_innerSuperposition_monomial_comm_iff p hα hβ δ hm hυ hσ hmap_υ hmap_σ x
+  exact prop_innerSuperposition_monomial_comm_iff p hα hβ δ hm hυ hσ hadm_υ hadm_σ x
 
 end InnerSuperposition
 
@@ -386,12 +542,14 @@ private theorem sub_one_iterate (m : ℕ) (t : ℝ) :
 ($1 \le p \le \infty$), realized as a special case of `innerSuperpositionLpOp`. -/
 def waveletShiftLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     Lp ℝ p (volume : Measure ℝ) →L[ℝ] Lp ℝ p (volume : Measure ℝ) :=
-  innerSuperpositionLpOp p 1 (fun t ↦ t - 1) (continuous_sub_right 1) map_sub_one_le_volume
+  innerSuperpositionLpOp p 1 (fun t ↦ t - 1) (continuous_sub_right 1)
+    (.of_map_le_smul (continuous_sub_right 1).measurable map_sub_one_le_volume)
 
 /-- Unfolding identity expressing `waveletShiftLpOp` via `innerSuperpositionLpOp`. -/
 theorem waveletShiftLpOp_def (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     waveletShiftLpOp p =
-      innerSuperpositionLpOp p 1 (fun t ↦ t - 1) (continuous_sub_right 1) map_sub_one_le_volume :=
+      innerSuperpositionLpOp p 1 (fun t ↦ t - 1) (continuous_sub_right 1)
+        (.of_map_le_smul (continuous_sub_right 1).measurable map_sub_one_le_volume) :=
   by unfold waveletShiftLpOp; rfl
 
 /-- Almost-everywhere pointwise formula for `waveletShiftLpOp`:
@@ -401,7 +559,7 @@ theorem coeFn_waveletShiftLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (waveletShiftLpOp p x : ℝ → ℝ) =ᵐ[volume] fun t ↦ x (t - 1) := by
   rw [waveletShiftLpOp_def]
   filter_upwards [coeFn_innerSuperpositionLpOp p 1 (continuous_sub_right 1)
-    map_sub_one_le_volume x] with t ht
+    (.of_map_le_smul (continuous_sub_right 1).measurable map_sub_one_le_volume) x] with t ht
   rw [ht, one_mul]
 
 /-- Almost-everywhere formula for the $m$-th power of `waveletShiftLpOp`:
@@ -411,7 +569,7 @@ theorem coeFn_waveletShiftLpOp_pow (p : ℝ≥0∞) [Fact (1 ≤ p)] (m : ℕ)
     ((waveletShiftLpOp p ^ m) x : ℝ → ℝ) =ᵐ[volume] fun t ↦ x (t - (m : ℝ)) := by
   rw [waveletShiftLpOp_def]
   filter_upwards [coeFn_innerSuperpositionLpOp_pow p 1 (continuous_sub_right 1)
-    map_sub_one_le_volume m x] with t ht
+    (.of_map_le_smul (continuous_sub_right 1).measurable map_sub_one_le_volume) m x] with t ht
   rw [ht, one_pow, one_mul, sub_one_iterate]
 
 /-- Weighted dilation operator $(B x)(t) = \beta x(\gamma t)$ on $L_p(\mathbb{R})$
@@ -420,14 +578,14 @@ theorem coeFn_waveletShiftLpOp_pow (p : ℝ≥0∞) [Fact (1 ≤ p)] (m : ℕ)
 def dilationLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] (β γ : ℝ) (hγ : 0 < γ) :
     Lp ℝ p (volume : Measure ℝ) →L[ℝ] Lp ℝ p (volume : Measure ℝ) :=
   innerSuperpositionLpOp p β (fun t ↦ γ * t) (continuous_const_mul γ)
-    (map_mul_left_le_smul_volume hγ)
+    (.of_map_le_smul (continuous_const_mul γ).measurable (map_mul_left_le_smul_volume hγ))
 
 /-- Unfolding identity expressing `dilationLpOp` via `innerSuperpositionLpOp`. -/
 theorem dilationLpOp_def (p : ℝ≥0∞) [Fact (1 ≤ p)] (β γ : ℝ) (hγ : 0 < γ) :
     dilationLpOp p β γ hγ =
       innerSuperpositionLpOp p β (fun t ↦ γ * t) (continuous_const_mul γ)
-        (map_mul_left_le_smul_volume hγ) := by
-  unfold dilationLpOp; rfl
+        (.of_map_le_smul (continuous_const_mul γ).measurable (map_mul_left_le_smul_volume hγ)) :=
+  by unfold dilationLpOp; rfl
 
 /-- Almost-everywhere pointwise formula for `dilationLpOp`:
 $(B x)(t) = \beta x(\gamma t)$ for almost every $t \in \mathbb{R}$. -/
@@ -435,7 +593,8 @@ theorem coeFn_dilationLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] (β γ : ℝ) (hγ 
     (x : Lp ℝ p (volume : Measure ℝ)) :
     (dilationLpOp p β γ hγ x : ℝ → ℝ) =ᵐ[volume] fun t ↦ β * x (γ * t) := by
   rw [dilationLpOp_def]
-  exact coeFn_innerSuperpositionLpOp p β (continuous_const_mul γ) (map_mul_left_le_smul_volume hγ) x
+  exact coeFn_innerSuperpositionLpOp p β (continuous_const_mul γ)
+    (.of_map_le_smul (continuous_const_mul γ).measurable (map_mul_left_le_smul_volume hγ)) x
 
 /-- Dilation with zero scalar weight is the zero operator. -/
 @[simp, grind =]
@@ -490,8 +649,9 @@ theorem waveletDilate_mul_waveletShift_eq_iff (p : ℝ≥0∞) [Fact (1 ≤ p)] 
       ∀ᵐ t ∂(volume : Measure ℝ), x (γ * t - 1) = δ * x (γ * t - γ * (m : ℝ)) := by
   have hsqrt : Real.sqrt γ ≠ 0 := (Real.sqrt_pos.mpr hγ).ne'
   have hcomm := prop_innerSuperposition_monomial_comm_iff p one_ne_zero hsqrt δ hm
-    (continuous_sub_right 1) (continuous_const_mul γ) map_sub_one_le_volume
-    (map_mul_left_le_smul_volume hγ) x
+    (continuous_sub_right 1) (continuous_const_mul γ)
+    (.of_map_le_smul (continuous_sub_right 1).measurable map_sub_one_le_volume)
+    (.of_map_le_smul (continuous_const_mul γ).measurable (map_mul_left_le_smul_volume hγ)) x
   rw [← waveletShiftLpOp_def, ← dilationLpOp_def, ← waveletDilateLpOp_def,
     aeval_monomial_eq_smul_pow, smul_mul_assoc, smul_apply] at hcomm
   refine hcomm.trans ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -569,13 +729,17 @@ theorem waveletShiftLpOp_mul_waveletDilateLpOp_ne_comm :
     rw [waveletShiftLpOp_def, waveletDilateLpOp_def, dilationLpOp_def]
     simpa [one_mul] using coeFn_innerSuperpositionLpOp_mul_apply 2 (Real.sqrt (1 / 2)) 1
       (continuous_const_mul (1 / 2)) (continuous_sub_right 1)
-      (map_mul_left_le_smul_volume hhalf) map_sub_one_le_volume x
+      (.of_map_le_smul (continuous_const_mul (1 / 2)).measurable
+        (map_mul_left_le_smul_volume hhalf))
+      (.of_map_le_smul (continuous_sub_right 1).measurable map_sub_one_le_volume) x
   have hRHS : ((waveletDilateLpOp 2 (1 / 2) hhalf * waveletShiftLpOp 2) x : ℝ → ℝ) =ᵐ[volume]
       fun t ↦ Real.sqrt (1 / 2) * x ((1 / 2) * t - 1) := by
     rw [waveletShiftLpOp_def, waveletDilateLpOp_def, dilationLpOp_def]
     simpa [one_mul] using coeFn_innerSuperpositionLpOp_mul_apply 2 1 (Real.sqrt (1 / 2))
       (continuous_sub_right 1) (continuous_const_mul (1 / 2))
-      map_sub_one_le_volume (map_mul_left_le_smul_volume hhalf) x
+      (.of_map_le_smul (continuous_sub_right 1).measurable map_sub_one_le_volume)
+      (.of_map_le_smul (continuous_const_mul (1 / 2)).measurable
+        (map_mul_left_le_smul_volume hhalf)) x
   have hae : ∀ᵐ t ∂(volume : Measure ℝ), t ∉ Set.Ico (1 : ℝ) 2 := by
     filter_upwards [hLHS.symm.trans ((Lp.ext_iff.mp hx_eq).trans hRHS),
       ((qmp_mul_left hhalf).comp (qmp_sub_const 1)).ae_eq_comp (coeFn_unitIccL2 0 1),
@@ -655,12 +819,23 @@ private theorem piecewiseWeight_pow_eq {α : ℤ → ℝ} {G : ℤ → Set ℝ} 
     rw [piecewiseWeight_eq_zero_of_forall_notMem hex,
       piecewiseWeight_eq_zero_of_forall_notMem (α := fun i ↦ α i ^ m) hex, zero_pow hm.ne']
 
-/-- For a bounded sequence $\alpha : \mathbb{Z} \to \mathbb{R}$ and a measurable family
-$G : \mathbb{Z} \to \mathcal{P}(\mathbb{R})$ whose pairwise intersections have Lebesgue measure
-zero, `piecewiseWeight α G` belongs to $L_\infty(\mathbb{R})$. -/
-theorem memLp_top_piecewiseWeight {α : ℤ → ℝ}
-    (hα : BddAbove (Set.range fun i : ℤ ↦ |α i|))
-    {G : ℤ → Set ℝ} (hG : ∀ i : ℤ, MeasurableSet (G i))
+private theorem ae_notMem_null_pieces {G : ℤ → Set ℝ} :
+    ∀ᵐ t ∂(volume : Measure ℝ), ∀ i : ℤ, (volume : Measure ℝ) (G i) = 0 → t ∉ G i := by
+  rw [ae_all_iff]
+  intro i
+  by_cases h0 : (volume : Measure ℝ) (G i) = 0
+  · filter_upwards [compl_mem_ae_iff.mpr (by simpa using h0)] with t ht _
+    exact ht
+  · exact Filter.Eventually.of_forall fun _ hi ↦ False.elim (h0 hi)
+
+/-- For a family of measurable sets $G : \mathbb{Z} \to \mathcal{P}(\mathbb{R})$ whose pairwise
+intersections have Lebesgue measure zero, `piecewiseWeight α G` belongs to $L_\infty(\mathbb{R})$
+whenever $\alpha$ is bounded on the indices with positive Lebesgue measure
+$\mathrm{vol}(G_i) > 0$. -/
+theorem memLp_top_piecewiseWeight {α : ℤ → ℝ} {G : ℤ → Set ℝ}
+    (hα : BddAbove
+      ((fun i : ℤ ↦ |α i|) '' {i : ℤ | 0 < (volume : Measure ℝ) (G i)}))
+    (hG : ∀ i : ℤ, MeasurableSet (G i))
     (hG_disj : Pairwise fun i j : ℤ ↦ (volume : Measure ℝ) (G i ∩ G j) = 0) :
     MemLp (piecewiseWeight α G) ∞ (volume : Measure ℝ) := by
   obtain ⟨M, hM⟩ := hα
@@ -701,24 +876,66 @@ theorem memLp_top_piecewiseWeight {α : ℤ → ℝ}
       exact tendsto_const_nhds
   refine memLp_top_of_bound
     (aestronglyMeasurable_of_tendsto_ae Filter.atTop hS_meas hS_tendsto) (max M 0) ?_
-  filter_upwards [ae_unique_mem_of_pairwise_inter_null hG_disj] with t ht
+  filter_upwards [ae_unique_mem_of_pairwise_inter_null hG_disj, ae_notMem_null_pieces]
+    with t ht hnot_null
   rw [Real.norm_eq_abs]
   by_cases hex : ∃ k : ℤ, t ∈ G k
   · obtain ⟨k, hk⟩ := hex
     rw [piecewiseWeight_eq_of_mem ht hk]
-    exact (hM ⟨k, rfl⟩).trans (le_max_left M 0)
+    have hpos : (0 : ℝ≥0∞) < (volume : Measure ℝ) (G k) :=
+      pos_iff_ne_zero.mpr fun h0 ↦ hnot_null k h0 hk
+    exact (hM ⟨k, hpos, rfl⟩).trans (le_max_left M 0)
   · push Not at hex
     rw [piecewiseWeight_eq_zero_of_forall_notMem hex, abs_zero]
     exact le_max_right M 0
 
+/-- Exact characterization of $L_\infty$-membership for `piecewiseWeight α G`: for measurable sets
+$G_i$ with pairwise measure-zero intersections, `piecewiseWeight α G ∈ L_\infty(\mathbb{R})` if
+and only if `|α i|` is bounded over those indices $i$ with $\mathrm{vol}(G_i) > 0$. -/
+theorem memLp_top_piecewiseWeight_iff {α : ℤ → ℝ} {G : ℤ → Set ℝ}
+    (hG : ∀ i : ℤ, MeasurableSet (G i))
+    (hG_disj : Pairwise fun i j : ℤ ↦ (volume : Measure ℝ) (G i ∩ G j) = 0) :
+    MemLp (piecewiseWeight α G) ∞ (volume : Measure ℝ) ↔
+      BddAbove ((fun i : ℤ ↦ |α i|) '' {i : ℤ | 0 < (volume : Measure ℝ) (G i)}) := by
+  refine ⟨fun hmem ↦ ?_, fun hα ↦ memLp_top_piecewiseWeight hα hG hG_disj⟩
+  let M : ℝ := (eLpNorm (piecewiseWeight α G) ∞ (volume : Measure ℝ)).toReal
+  have hae_bd : ∀ᵐ t ∂(volume : Measure ℝ), |piecewiseWeight α G t| ≤ M := by
+    have htop := hmem.eLpNorm_ne_top
+    have hae_enorm : ∀ᵐ t ∂(volume : Measure ℝ),
+        ‖piecewiseWeight α G t‖ₑ ≤ eLpNorm (piecewiseWeight α G) ∞ (volume : Measure ℝ) := by
+      simpa [eLpNorm_exponent_top hmem.aestronglyMeasurable] using
+        (ae_le_eLpNormEssSup (f := piecewiseWeight α G) (μ := (volume : Measure ℝ)))
+    filter_upwards [hae_enorm] with t ht
+    have htoReal := ENNReal.toReal_mono htop ht
+    simpa [M, Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] using htoReal
+  refine ⟨M, ?_⟩
+  rintro _ ⟨i, hi_pos, rfl⟩
+  by_contra! hgt
+  have hsub : G i ⊆ {t | ¬ |piecewiseWeight α G t| ≤ M} ∪
+      {t | ¬ ∀ i' j' : ℤ, t ∈ G i' → t ∈ G j' → i' = j'} := by
+    intro t hti
+    by_cases h1 : |piecewiseWeight α G t| ≤ M
+    · right
+      intro huniq
+      rw [piecewiseWeight_eq_of_mem huniq hti] at h1
+      linarith
+    · left
+      exact h1
+  have hnull : (volume : Measure ℝ) (G i) = 0 :=
+    measure_mono_null hsub (measure_union_null (ae_iff.mp hae_bd)
+      (ae_iff.mp (ae_unique_mem_of_pairwise_inter_null hG_disj)))
+  exact hi_pos.ne' hnull
+
 /-- Bounded linear countable piecewise unit-shift operator
 $(A x)(t) = \sum_{i = -\infty}^{\infty} \alpha_i I_{G_i}(t) x(t - 1)$ on $L_p(\mathbb{R})$
-($1 \le p \le \infty$), defined for a bounded sequence $\alpha : \mathbb{Z} \to \mathbb{R}$ and a
-measurable family $G : \mathbb{Z} \to \mathcal{P}(\mathbb{R})$ with pairwise measure-zero
-intersections. -/
+($1 \le p \le \infty$), defined for a measurable family
+$G : \mathbb{Z} \to \mathcal{P}(\mathbb{R})$ with pairwise measure-zero intersections and a
+sequence $\alpha : \mathbb{Z} \to \mathbb{R}$ bounded on $\{i \in \mathbb{Z} \mid
+\mathrm{vol}(G_i) > 0\}$. -/
 def piecewiseShiftLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℤ → ℝ)
-    (hα : BddAbove (Set.range fun i : ℤ ↦ |α i|))
-    {G : ℤ → Set ℝ} (hG : ∀ i : ℤ, MeasurableSet (G i))
+    {G : ℤ → Set ℝ}
+    (hα : BddAbove ((fun i : ℤ ↦ |α i|) '' {i : ℤ | 0 < (volume : Measure ℝ) (G i)}))
+    (hG : ∀ i : ℤ, MeasurableSet (G i))
     (hG_disj : Pairwise fun i j : ℤ ↦ (volume : Measure ℝ) (G i ∩ G j) = 0) :
     Lp ℝ p (volume : Measure ℝ) →L[ℝ] Lp ℝ p (volume : Measure ℝ) :=
   (((ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ).holderL (volume : Measure ℝ) ∞ p p)
@@ -727,8 +944,9 @@ def piecewiseShiftLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℤ → ℝ)
 
 /-- Unfolding identity for `piecewiseShiftLpOp`. -/
 theorem piecewiseShiftLpOp_def (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℤ → ℝ)
-    (hα : BddAbove (Set.range fun i : ℤ ↦ |α i|))
-    {G : ℤ → Set ℝ} (hG : ∀ i : ℤ, MeasurableSet (G i))
+    {G : ℤ → Set ℝ}
+    (hα : BddAbove ((fun i : ℤ ↦ |α i|) '' {i : ℤ | 0 < (volume : Measure ℝ) (G i)}))
+    (hG : ∀ i : ℤ, MeasurableSet (G i))
     (hG_disj : Pairwise fun i j : ℤ ↦ (volume : Measure ℝ) (G i ∩ G j) = 0) :
     piecewiseShiftLpOp p α hα hG hG_disj =
       (((ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ).holderL (volume : Measure ℝ) ∞ p p)
@@ -739,8 +957,9 @@ theorem piecewiseShiftLpOp_def (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℤ → �
 /-- Almost-everywhere evaluation of `piecewiseShiftLpOp` in terms of `piecewiseWeight`:
 $(A x)(t) = w(t) x(t - 1)$ for almost every $t \in \mathbb{R}$. -/
 theorem coeFn_piecewiseShiftLpOp_eq_weight_mul (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℤ → ℝ)
-    (hα : BddAbove (Set.range fun i : ℤ ↦ |α i|))
-    {G : ℤ → Set ℝ} (hG : ∀ i : ℤ, MeasurableSet (G i))
+    {G : ℤ → Set ℝ}
+    (hα : BddAbove ((fun i : ℤ ↦ |α i|) '' {i : ℤ | 0 < (volume : Measure ℝ) (G i)}))
+    (hG : ∀ i : ℤ, MeasurableSet (G i))
     (hG_disj : Pairwise fun i j : ℤ ↦ (volume : Measure ℝ) (G i ∩ G j) = 0)
     (x : Lp ℝ p (volume : Measure ℝ)) :
     (piecewiseShiftLpOp p α hα hG hG_disj x : ℝ → ℝ) =ᵐ[volume]
@@ -757,8 +976,9 @@ theorem coeFn_piecewiseShiftLpOp_eq_weight_mul (p : ℝ≥0∞) [Fact (1 ≤ p)]
 $(A x)(t) = \sum_{i = -\infty}^{\infty} \alpha_i I_{G_i}(t) x(t - 1)$ for almost every
 $t \in \mathbb{R}$. -/
 theorem coeFn_piecewiseShiftLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℤ → ℝ)
-    (hα : BddAbove (Set.range fun i : ℤ ↦ |α i|))
-    {G : ℤ → Set ℝ} (hG : ∀ i : ℤ, MeasurableSet (G i))
+    {G : ℤ → Set ℝ}
+    (hα : BddAbove ((fun i : ℤ ↦ |α i|) '' {i : ℤ | 0 < (volume : Measure ℝ) (G i)}))
+    (hG : ∀ i : ℤ, MeasurableSet (G i))
     (hG_disj : Pairwise fun i j : ℤ ↦ (volume : Measure ℝ) (G i ∩ G j) = 0)
     (x : Lp ℝ p (volume : Measure ℝ)) :
     (piecewiseShiftLpOp p α hα hG hG_disj x : ℝ → ℝ) =ᵐ[volume]
@@ -769,8 +989,9 @@ theorem coeFn_piecewiseShiftLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℤ →
 /-- Exact $m$-fold power formula for `piecewiseShiftLpOp` without periodicity assumptions:
 $(A^m x)(t) = \left(\prod_{k = 0}^{m - 1} w(t - k)\right) x(t - m)$ almost everywhere. -/
 theorem coeFn_piecewiseShiftLpOp_pow (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℤ → ℝ)
-    (hα : BddAbove (Set.range fun i : ℤ ↦ |α i|))
-    {G : ℤ → Set ℝ} (hG : ∀ i : ℤ, MeasurableSet (G i))
+    {G : ℤ → Set ℝ}
+    (hα : BddAbove ((fun i : ℤ ↦ |α i|) '' {i : ℤ | 0 < (volume : Measure ℝ) (G i)}))
+    (hG : ∀ i : ℤ, MeasurableSet (G i))
     (hG_disj : Pairwise fun i j : ℤ ↦ (volume : Measure ℝ) (G i ∩ G j) = 0)
     (m : ℕ) (x : Lp ℝ p (volume : Measure ℝ)) :
     ((piecewiseShiftLpOp p α hα hG hG_disj ^ m) x : ℝ → ℝ) =ᵐ[volume]
@@ -799,8 +1020,9 @@ theorem coeFn_piecewiseShiftLpOp_pow (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : ℤ
 operator $A$, dilation $(B x)(t) = \beta x(\gamma t)$ ($\beta \ne 0$, $\gamma > 0$), and monomial
 $F(z) = \delta z^m$ without periodicity assumptions on $G_i$. -/
 theorem prop_piecewiseShift_monomial_comm_iff_general (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    (α : ℤ → ℝ) (hα : BddAbove (Set.range fun i : ℤ ↦ |α i|))
-    {G : ℤ → Set ℝ} (hG : ∀ i : ℤ, MeasurableSet (G i))
+    (α : ℤ → ℝ) {G : ℤ → Set ℝ}
+    (hα : BddAbove ((fun i : ℤ ↦ |α i|) '' {i : ℤ | 0 < (volume : Measure ℝ) (G i)}))
+    (hG : ∀ i : ℤ, MeasurableSet (G i))
     (hG_disj : Pairwise fun i j : ℤ ↦ (volume : Measure ℝ) (G i ∩ G j) = 0)
     {β γ : ℝ} (hβ : β ≠ 0) (hγ : 0 < γ) (δ : ℝ) (m : ℕ)
     (x : Lp ℝ p (volume : Measure ℝ)) :
@@ -865,8 +1087,9 @@ private theorem ae_piecewiseWeight_shift_nat_of_periodic (α : ℤ → ℝ) {G :
 power of `piecewiseShiftLpOp` ($m \ge 1$) acts by
 $(A^m x)(t) = \sum_{i = -\infty}^{\infty} \alpha_i^m I_{G_i}(t) x(t - m)$ almost everywhere. -/
 theorem coeFn_piecewiseShiftLpOp_pow_of_periodic (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    (α : ℤ → ℝ) (hα : BddAbove (Set.range fun i : ℤ ↦ |α i|))
-    {G : ℤ → Set ℝ} (hG : ∀ i : ℤ, MeasurableSet (G i))
+    (α : ℤ → ℝ) {G : ℤ → Set ℝ}
+    (hα : BddAbove ((fun i : ℤ ↦ |α i|) '' {i : ℤ | 0 < (volume : Measure ℝ) (G i)}))
+    (hG : ∀ i : ℤ, MeasurableSet (G i))
     (hG_disj : Pairwise fun i j : ℤ ↦ (volume : Measure ℝ) (G i ∩ G j) = 0)
     (hG_per : ∀ i : ℤ, ∀ᵐ t ∂(volume : Measure ℝ), t - 1 ∈ G i ↔ t ∈ G i)
     {m : ℕ} (hm : 0 < m) (x : Lp ℝ p (volume : Measure ℝ)) :
@@ -890,8 +1113,9 @@ the covariance relation $B A x = F(A) B x$ holds in $L_p(\mathbb{R})$ if and onl
 $\sum_{i \in \mathbb{Z}} \alpha_i I_{G_i}(\gamma t) x(\gamma t - 1) =
 \delta \sum_{i \in \mathbb{Z}} \alpha_i^m I_{G_i}(t) x(\gamma t - \gamma m)$ almost everywhere. -/
 theorem prop_piecewiseShift_monomial_comm_iff_of_periodic (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    (α : ℤ → ℝ) (hα : BddAbove (Set.range fun i : ℤ ↦ |α i|))
-    {G : ℤ → Set ℝ} (hG : ∀ i : ℤ, MeasurableSet (G i))
+    (α : ℤ → ℝ) {G : ℤ → Set ℝ}
+    (hα : BddAbove ((fun i : ℤ ↦ |α i|) '' {i : ℤ | 0 < (volume : Measure ℝ) (G i)}))
+    (hG : ∀ i : ℤ, MeasurableSet (G i))
     (hG_disj : Pairwise fun i j : ℤ ↦ (volume : Measure ℝ) (G i ∩ G j) = 0)
     (hG_per : ∀ i : ℤ, ∀ᵐ t ∂(volume : Measure ℝ), t - 1 ∈ G i ↔ t ∈ G i)
     {β γ : ℝ} (hβ : β ≠ 0) (hγ : 0 < γ) (δ : ℝ) {m : ℕ} (hm : 0 < m)
@@ -1011,7 +1235,9 @@ theorem volume_periodicHalfUnitPartition_pos :
 dilation factor $\gamma = 1 / 3$, and cubic monomial $F(z) = z^3$: exhibits a nonzero vector
 $x \in L_2(\mathbb{R})$ such that $(B A) x \ne 0$ and $(B A) x = (F(A) B) x$. -/
 theorem periodicHalfUnitPartition_cubic_comm_witness :
-    ∃ (α : ℤ → ℝ) (hα : BddAbove (Set.range fun i : ℤ ↦ |α i|))
+    ∃ (α : ℤ → ℝ)
+      (hα : BddAbove ((fun i : ℤ ↦ |α i|) ''
+        {i : ℤ | 0 < (volume : Measure ℝ) (periodicHalfUnitPartition i)}))
       (x : Lp ℝ 2 (volume : Measure ℝ)),
       α 0 ≠ α 1 ∧
       (dilationLpOp 2 1 (1 / 3) (by norm_num) *
@@ -1026,9 +1252,10 @@ theorem periodicHalfUnitPartition_cubic_comm_witness :
             (Polynomial.monomial 3 (1 : ℝ)) *
           dilationLpOp 2 1 (1 / 3) (by norm_num)) x := by
   let α : ℤ → ℝ := fun i ↦ if i = 0 then 1 else if i = 1 then -1 else 0
-  have hα : BddAbove (Set.range fun i : ℤ ↦ |α i|) := by
+  have hα : BddAbove ((fun i : ℤ ↦ |α i|) ''
+      {i : ℤ | 0 < (volume : Measure ℝ) (periodicHalfUnitPartition i)}) := by
     refine ⟨1, ?_⟩
-    rintro _ ⟨i, rfl⟩
+    rintro _ ⟨i, _, rfl⟩
     dsimp only [α]
     split_ifs <;> norm_num
   have hmeas : MeasurableSet (Set.Ico (-1 : ℝ) (-5 / 6)) := measurableSet_Ico
@@ -1133,7 +1360,9 @@ $\alpha_i = 0$ ($i \ne 0$), $\beta = 1$, $\gamma = 1 / 2 > 0$, $\delta = 1 \ne 0
 $x = I_{[-1, 0]} \in L_2(\mathbb{R})$, the unshifted equation holds almost everywhere (in fact
 everywhere on $\mathbb{R}$), yet $(B A) x \ne (F(A) B) x$ in $L_2(\mathbb{R})$. -/
 theorem counterexample_prop_piecewiseShift_without_periodicity :
-    ∃ (α : ℤ → ℝ) (hα : BddAbove (Set.range fun i : ℤ ↦ |α i|))
+    ∃ (α : ℤ → ℝ)
+      (hα : BddAbove ((fun i : ℤ ↦ |α i|) ''
+        {i : ℤ | 0 < (volume : Measure ℝ) (halfLineSinglePiece i)}))
       (x : Lp ℝ 2 (volume : Measure ℝ)),
       (∀ᵐ t ∂(volume : Measure ℝ),
         (∑' i : ℤ, α i * (halfLineSinglePiece i).indicator 1 ((1 / 2 : ℝ) * t) *
@@ -1149,9 +1378,10 @@ theorem counterexample_prop_piecewiseShift_without_periodicity :
             (Polynomial.monomial 2 (1 : ℝ)) *
           dilationLpOp 2 1 (1 / 2) (by norm_num)) x := by
   let α : ℤ → ℝ := fun i ↦ if i = 0 then 1 else 0
-  have hα : BddAbove (Set.range fun i : ℤ ↦ |α i|) := by
+  have hα : BddAbove ((fun i : ℤ ↦ |α i|) ''
+      {i : ℤ | 0 < (volume : Measure ℝ) (halfLineSinglePiece i)}) := by
     refine ⟨1, ?_⟩
-    rintro _ ⟨i, rfl⟩
+    rintro _ ⟨i, _, rfl⟩
     dsimp only [α]
     split_ifs <;> norm_num
   let x := unitIccL2 (-1) 0

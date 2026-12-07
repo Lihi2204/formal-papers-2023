@@ -19,7 +19,7 @@ import TauCeti.Analysis.Distribution.TestFunction.SmulLeft
 import TauCeti.Analysis.PDE.EnergyForm.Linearity
 
 /-!
-# Multi-D Well-Posedness and Abstract SPLS Theory (`arXiv:2302.07809v2`)
+# Multi-D Well-Posedness and Abstract SPLS Theory (`arXiv:2302.07809v1`)
 
 Formalizes Sections 1–3 and the data-splitting remark in Section 6 of
 `NotesArxivFE4CD-V2.tex`:

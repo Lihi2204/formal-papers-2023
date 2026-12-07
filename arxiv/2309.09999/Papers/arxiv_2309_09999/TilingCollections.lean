@@ -10,7 +10,9 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 See README.md. -/
 
 public import Papers.arxiv_2309_09999.Tilings
-public import PaperLib.Combinatorics.StructuralDecomposition.ThomassenPlanarMap
+
+import PaperLib.Combinatorics.StructuralDecomposition.ThomassenPlanarMap
+import Papers.arxiv_2309_09999.Exactness
 
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
@@ -70,7 +72,6 @@ def IsPerfectRTiling {G : SimpleGraph V} (M : PlanarMap G) (d_out : G.Dart)
     (T : Set (Sym2 V)) : Prop :=
   IsRTiling M d_out T ∧ ∀ d : G.Dart, M.SameFace d d_out → s(d.fst, d.snd) ∉ T
 
-@[simp]
 theorem isPerfectRTiling_iff {G : SimpleGraph V} (M : PlanarMap G) (d_out : G.Dart)
     (T : Set (Sym2 V)) :
     IsPerfectRTiling M d_out T ↔
@@ -213,13 +214,11 @@ def RGBT4 {G : SimpleGraph V} (Q : PlanarMap G) (d_out : G.Dart) (c : EdgeColor)
     Set (RGBTiling Q d_out) :=
   {T : RGBTiling Q d_out | outerQuadColorCount T c = 4}
 
-@[simp]
 theorem mem_rt0r_iff {G : SimpleGraph V} {Q : PlanarMap G} {d_out : G.Dart}
     {T : Set (Sym2 V)} :
     T ∈ RT0r Q d_out ↔ IsRTilingStar Q d_out T ∧ ∀ k : Fin 4, outerQuadEdge Q d_out k ∉ T :=
   Iff.rfl
 
-@[simp]
 theorem mem_gt2g_iff {G : SimpleGraph V} {Q : PlanarMap G} {d_out : G.Dart}
     {T : Set (Sym2 V)} :
     T ∈ GT2g Q d_out ↔
@@ -228,14 +227,12 @@ theorem mem_gt2g_iff {G : SimpleGraph V} {Q : PlanarMap G} {d_out : G.Dart}
         (Finset.univ.filter (fun k : Fin 4 ↦ outerQuadEdge Q d_out k ∈ T)).card = 2) :=
   Iff.rfl
 
-@[simp]
 theorem mem_gt2gDir_iff {G : SimpleGraph V} {Q : PlanarMap G} {d_out : G.Dart}
     {dir : PairDir} {T : Set (Sym2 V)} :
     T ∈ GT2gDir Q d_out dir ↔
       IsRTilingStar Q d_out T ∧ ∀ k : Fin 4, outerQuadEdge Q d_out k ∈ T ↔ dir.memIndex k :=
   Iff.rfl
 
-@[simp]
 theorem mem_bt4b_iff {G : SimpleGraph V} {Q : PlanarMap G} {d_out : G.Dart}
     {T : Set (Sym2 V)} :
     T ∈ BT4b Q d_out ↔ IsRTilingStar Q d_out T ∧ ∀ k : Fin 4, outerQuadEdge Q d_out k ∈ T :=
@@ -245,25 +242,21 @@ theorem outerQuadColorCount_def {G : SimpleGraph V} {Q : PlanarMap G} {d_out : G
     (T : RGBTiling Q d_out) (c : EdgeColor) :
     outerQuadColorCount T c =
       (Finset.univ.filter (fun k : Fin 4 ↦ T.color (outerQuadEdge Q d_out k) = c)).card := by
-  dsimp only [outerQuadColorCount]
+  dsimp only [outerQuadColorCount, RGBTiling.color]
 
-@[simp]
 theorem mem_rgbT0_iff {G : SimpleGraph V} {Q : PlanarMap G} {d_out : G.Dart}
     {c : EdgeColor} {T : RGBTiling Q d_out} :
     T ∈ RGBT0 Q d_out c ↔ outerQuadColorCount T c = 0 := Iff.rfl
 
-@[simp]
 theorem mem_rgbT2_iff {G : SimpleGraph V} {Q : PlanarMap G} {d_out : G.Dart}
     {c : EdgeColor} {T : RGBTiling Q d_out} :
     T ∈ RGBT2 Q d_out c ↔ outerQuadColorCount T c = 2 := Iff.rfl
 
-@[simp]
 theorem mem_rgbT2Dir_iff {G : SimpleGraph V} {Q : PlanarMap G} {d_out : G.Dart}
     {c : EdgeColor} {dir : PairDir} {T : RGBTiling Q d_out} :
     T ∈ RGBT2Dir Q d_out c dir ↔
       ∀ k : Fin 4, T.color (outerQuadEdge Q d_out k) = c ↔ dir.memIndex k := Iff.rfl
 
-@[simp]
 theorem mem_rgbT4_iff {G : SimpleGraph V} {Q : PlanarMap G} {d_out : G.Dart}
     {c : EdgeColor} {T : RGBTiling Q d_out} :
     T ∈ RGBT4 Q d_out c ↔ outerQuadColorCount T c = 4 := Iff.rfl

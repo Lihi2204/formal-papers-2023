@@ -32,14 +32,13 @@ witness):
 
 1. **Forward least-squares functional**:
    `forwardFunctional Ω μb α f g v = ‖-Δ_w v - f‖_{L²(Ω)}² + α² ‖v|_{∂Ω} - g‖_{L²(∂Ω)}²`.
-2. **Variational formulation & well-posedness (`\label{L1var}`, Theorem 1)**:
+2. **Variational formulation & well-posedness (Eq. (6), Theorem 1)**:
    - Quadratic expansion `forwardFunctional_add` and global minimizer characterization
      `isMinOn_forwardFunctional_iff_variational`.
    - Existence and uniqueness (`existsUnique_forwardVariational`,
      `existsUnique_isMinOn_forwardFunctional`), the solution operator `forwardSolution`, and the
      a priori stability estimate `‖forwardSolution Ω μb α f g‖ ≤ ‖f‖ + α * ‖g‖`.
-3. **Strong fourth-order biharmonic boundary value problem (`\label{L1strong1Alt}`–
-   `\label{L1strong3Alt}`, Theorem 1)**:
+3. **Strong fourth-order biharmonic boundary value problem (Eqs. (7)–(9), Theorem 1)**:
    - Perimeter boundary measure `boundaryPerimeterMeasure`, Green's second identity
      `green_second_identity_perimeter`, and the integration-by-parts decomposition
      `forward_green_identity` relating `(-Δ u - f, -Δ v)_Ω + α² (u - g, v)_{∂*Ω}` to the interior
@@ -77,7 +76,7 @@ witness):
   - Least-squares objective `L_1(v; f, g)`: `forwardFunctional`.
   - Variational formulation: `IsForwardVariationalSolution`.
   - Outward normal derivative `∂_n = n · ∇` (line 114): `normalDeriv`.
-  - Strong biharmonic system (`\label{L1strong1Alt}`–`\label{L1strong3Alt}`):
+  - Strong biharmonic system (Eqs. (7)–(9)):
     `IsForwardStrongSolution`.
   - Theorem 1 (well-posedness, Green's identity, strong-to-variational direction, and interior
     biharmonic converse): `isMinOn_forwardFunctional_iff_variational`,
@@ -102,7 +101,7 @@ section VariationalForward
 variable {d : ℕ}
 
 /-- Forward PINN least-squares functional `L_1(v; f, g) = ‖-Δ_w v - f‖_{L²(Ω)}² +
-α² ‖v|_{∂Ω} - g‖_{L²(∂Ω)}²` (`\label{L1}`, `main.tex`, line 73). -/
+α² ‖v|_{∂Ω} - g‖_{L²(∂Ω)}²` (Eq. (1), `main.tex`, line 73). -/
 @[expose]
 def forwardFunctional (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     (μb : Measure (EuclideanSpace ℝ (Fin d))) (α : ℝ) [Fact (0 < α)]
@@ -137,7 +136,7 @@ theorem forwardFunctional_nonneg (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     0 ≤ forwardFunctional Ω μb α f g v :=
   add_nonneg (sq_nonneg _) (mul_nonneg (sq_nonneg α) (sq_nonneg _))
 
-/-- Variational formulation of the forward problem (`\label{L1var}`, `main.tex`, lines 127–132):
+/-- Variational formulation of the forward problem (Eq. (6), `main.tex`, lines 127–132):
 `⟪Δ_w u, Δ_w v⟫_{L²(Ω)} + α² ⟪u|_{∂Ω}, v|_{∂Ω}⟫_{L²(∂Ω)} =
 ⟪f, -Δ_w v⟫_{L²(Ω)} + α² ⟪g, v|_{∂Ω}⟫_{L²(∂Ω)}` for all `v ∈ V_α`. -/
 @[expose]
@@ -212,7 +211,7 @@ theorem forwardFunctional_add {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (WeightedBoundaryH2Space.boundaryTraceL u) (WeightedBoundaryH2Space.boundaryTraceL w) g
 
 /-- Global minimization of `forwardFunctional` over `V_α` is equivalent to solving the
-variational equation `IsForwardVariationalSolution` (`\label{L1}`, Theorem 1). -/
+variational equation `IsForwardVariationalSolution` (Eq. (1), Theorem 1). -/
 theorem isMinOn_forwardFunctional_iff_variational
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} {μb : Measure (EuclideanSpace ℝ (Fin d))}
     {α : ℝ} [Fact (0 < α)]
@@ -281,7 +280,7 @@ theorem isCoercive_innerSL_weightedBoundaryH2
         WeightedBoundaryH2Space Ω μb α →L[ℝ] WeightedBoundaryH2Space Ω μb α →L[ℝ] ℝ) :=
   ⟨1, zero_lt_one, fun v ↦ by rw [one_mul, innerSL_apply_apply, real_inner_self_eq_norm_sq, sq]⟩
 
-/-- Unique solvability of the forward variational problem `\label{L1var}` in `V_α` (`Theorem 1`). -/
+/-- Unique solvability of the forward variational problem Eq. (6) in `V_α` (`Theorem 1`). -/
 theorem existsUnique_forwardVariational (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     (μb : Measure (EuclideanSpace ℝ (Fin d))) (α : ℝ) [Fact (0 < α)]
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))
@@ -292,7 +291,7 @@ theorem existsUnique_forwardVariational (Ω : Opens (EuclideanSpace ℝ (Fin d))
     using IsCoercive.existsUnique_forall_eq (isCoercive_innerSL_weightedBoundaryH2 Ω μb α)
       (forwardRhsL Ω μb α f g)
 
-/-- Unique global minimizer of `forwardFunctional` in `V_α` (`\label{L1}`, `Theorem 1`). -/
+/-- Unique global minimizer of `forwardFunctional` in `V_α` (Eq. (1), `Theorem 1`). -/
 theorem existsUnique_isMinOn_forwardFunctional (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     (μb : Measure (EuclideanSpace ℝ (Fin d))) (α : ℝ) [Fact (0 < α)]
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))
@@ -678,7 +677,7 @@ theorem green_second_identity_perimeter {s U : Set (EuclideanSpace ℝ (Fin d))}
   rw [← integral_sub hint_wΔv hint_vΔw, ← hLHS, hGG, hRHS, integral_sub hIntB1 hIntB2]
 
 /-- Strong biharmonic boundary value problem corresponding to the forward least-squares
-problem (`\label{L1strong1Alt}`–`\label{L1strong3Alt}`, `main.tex`, lines 135–142):
+problem (Eqs. (7)–(9), `main.tex`, lines 135–142):
 1. `Δ² u = -Δ f` in `Ω`,
 2. `α² u - ∂_n Δ u = α² g + ∂_n f` on `∂* Ω`,
 3. `-Δ u = f` on `∂* Ω`. -/
@@ -825,8 +824,8 @@ private lemma lp_sub_toLp {E : Type*} [MeasurableSpace E] {μ : Measure E}
   dsimp only [Pi.sub_apply] at hx1 hx2; rw [hx2, hx3, hx4]; exact hx1.symm
 
 /-- **Strong-to-variational direction of Theorem 1**: every sufficiently smooth solution `u` of
-the strong biharmonic problem `\label{L1strong1Alt}`–`\label{L1strong3Alt}` solves the
-variational equation `\label{L1var}` in `V_α = α L²(∂Ω) ∩ H²(Ω)`. -/
+the strong biharmonic problem Eqs. (7)–(9) solves the variational equation Eq. (6) in
+`V_α = α L²(∂Ω) ∩ H²(Ω)`. -/
 theorem isForwardVariational_of_strong
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} {U : Set (EuclideanSpace ℝ (Fin d))}
     (hs : HasLocallyFinitePerimeterOn volume ⊤ (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -923,8 +922,8 @@ theorem isForwardVariational_of_strong
     exact ⟨⟨p, Submodule.le_topologicalClosure _ hpG⟩, hMN hpM, hpG⟩
   exact congrFun hcl v
 
-/-- Smooth strong solutions of `\label{L1strong1Alt}`–`\label{L1strong3Alt}` also uniquely
-minimize `forwardFunctional` over `V_α`. -/
+/-- Smooth strong solutions of Eqs. (7)–(9) also uniquely minimize `forwardFunctional` over
+`V_α`. -/
 theorem isMinOn_of_strong
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} {U : Set (EuclideanSpace ℝ (Fin d))}
     (hs : HasLocallyFinitePerimeterOn volume ⊤ (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -1061,7 +1060,7 @@ theorem integral_biharmonic_sub_laplacian_mul_testFunction_eq_zero
   rw [hb1, hb2] at hsum0; linarith
 
 /-- **Variational-to-strong interior converse (Theorem 1)**: if a `C⁴` function `u` solves the
-variational equation `\label{L1var}` in `V_α`, then `Δ² u = -Δ f` pointwise everywhere in `Ω`. -/
+variational equation Eq. (6) in `V_α`, then `Δ² u = -Δ f` pointwise everywhere in `Ω`. -/
 theorem isForwardStrong_biharmonic_of_variational
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} {U : Set (EuclideanSpace ℝ (Fin d))}
     (hs : HasLocallyFinitePerimeterOn volume ⊤ (Ω : Set (EuclideanSpace ℝ (Fin d))))

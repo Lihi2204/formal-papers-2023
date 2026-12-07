@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ public import Mathlib.CategoryTheory.Functor.FullyFaithful
 # Continuous, Pointwise Continuous, and Uniformly Continuous Functions Between `csb`-Spaces
 
 Formalization of Definition `\label{def: csbpcont}` and the subcategory hierarchy (Section 10, lines
-4014–4089) of Iosif Petrakis, "Topologies of open complemented subsets" (`arXiv:2312.17095v1`),
+4014–4089) of Iosif Petrakis, "Topologies of open complemented subsets" (`arXiv:2312.17095v2`),
 under standard Lean axioms:
 
 * Point-neighborhood and image-neighborhood base collections `ℬ(x)` (`CSBase.baseAt`), `ℬ(A)`

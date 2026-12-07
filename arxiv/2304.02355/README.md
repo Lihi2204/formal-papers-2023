@@ -1,5 +1,7 @@
 # Convergence Rate of Learning a Strongly Variationally Stable Equilibrium (`arXiv:2304.02355v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Tatiana Tatarenko** and **Maryam Kamgarpour**, *"Convergence Rate of Learning a Strongly Variationally Stable Equilibrium"*, [`arXiv:2304.02355`](https://arxiv.org/abs/2304.02355) (`v2`, compiled source `ECC2024_Arxiv.tex`, accepted at the European Control Conference 2024).
 
 ## Scope

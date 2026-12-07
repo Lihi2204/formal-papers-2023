@@ -1,11 +1,13 @@
 # Tight Big-Ms for Optimal Transmission Switching
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Tight Big-Ms for Optimal Transmission Switching*
 - **Author(s)**: Salvador Pineda, Juan Miguel Morales, Álvaro Porras, Concepción Domínguez
 - **Copyright**: Copyright © 2023 Salvador Pineda, Juan Miguel Morales, Álvaro Porras, Concepción Domínguez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.02784 (`arXiv:2306.02784v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2306.02784 (`arXiv:2306.02784v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 All mathematical formulations, operators, algorithms, equivalence theorems, iterative monotonicity
 results, dominance comparisons, cost-bounding heuristics, and explicit network separation examples
-from `arXiv:2306.02784v1` are formalized in Lean 4 inside `namespace Papers.arxiv_2306_02784` and
+from `arXiv:2306.02784v2` are formalized in Lean 4 inside `namespace Papers.arxiv_2306_02784` and
 verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero
 `sorry`s, zero external megatheorems, and zero unproved conjecture hypotheses.
 
@@ -26,12 +28,12 @@ tightening metrics $\Delta^M$ and $\Delta^L$ evaluated in Section III-C / Sectio
 formalized.
 
 Two standard modeling conventions from the source text are made explicit:
-- In Eq. (9) (`naiveCostBound`, Section III-C of `arXiv:2306.02784v1`), the compact display
+- In Eq. (9) (`naiveCostBound`, Section III-C of `arXiv:2306.02784v2`), the compact display
   `\label{eq:cost_naive}` omits repeating the standing generator limits
   $\underline{p}_n \leq p_n \leq \overline{p}_n$ from Eq. (1e), while assuming them so the
   maximization is bounded over a compact set; `naiveCostSet` includes both total power balance and
   `G.pMin n ≤ p n ≤ G.pMax n`.
-- In $\mathcal{BL}$ (`blUpdate`, Eq. (8) of `arXiv:2306.02784v1`), for non-switchable lines
+- In $\mathcal{BL}$ (`blUpdate`, Eq. (8) of `arXiv:2306.02784v2`), for non-switchable lines
   $(n,m) \in \mathcal{L} \setminus \mathcal{L}_S$, Section III-B defines
   $\mathcal{X}^1_{nm} := \{\mathbf{x} \in \mathbb{R}^{|\mathcal{L}_S|} : \mathbf{0} \leq \mathbf{x} \leq \mathbf{1}\}$,
   so `switchOnSet G e` enforces `pt.x e = 1` when `e ∈ G.switchable` and imposes no extra

@@ -25,7 +25,7 @@ This module formalizes under standard Lean axioms the general two-side $(\ell, m
 grid optimization, global uniqueness, horizontal reflection symmetry, strict monotonicity, discrete
 concavity, and unique balanced-split minimization on $S_1 \cup S_2$ with respect to the uniform
 distribution on $[0, 2] \times \{0\}$, supporting Section 3 of Biteng, Caguiat, Deb, Roychowdhury,
-and Villanueva, *Constrained quantization for a uniform distribution* (`arXiv:2312.16615v1`).
+and Villanueva, *Constrained quantization for a uniform distribution* (`arXiv:2312.16615v2`).
 
 ## Main declarations
 

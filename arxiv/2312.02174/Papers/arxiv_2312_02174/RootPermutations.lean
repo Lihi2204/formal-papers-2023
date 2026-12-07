@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kanel-Belov, Rodion Zaytsev,
-   "Insolvability of $x^x = a$ in elementary functions", arXiv:2312.02174 (v1),
+   "Insolvability of $x^x = a$ in elementary functions", arXiv:2312.02174 (v2),
    https://arxiv.org/abs/2312.02174. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.SetTheory.Cardinal.Basic
 # Section 4 (Part 1): Infinitude of the Root Fiber and Transposition Generation
 
 This module formalizes the first part of Section 4 ("Main result") of Alexey Kanel-Belov and
-Rodion Zaytsev, *"Insolvability of $x^x = a$ in elementary functions"* (`arXiv:2312.02174v1`):
+Rodion Zaytsev, *"Insolvability of $x^x = a$ in elementary functions"* (`arXiv:2312.02174v2`):
 
 1. **Root Fiber over $a = 0$ and its Infinitude (Section 4, lines 120–123)**:
    - `RootFiber` is the fiber $\{z \in \mathbb{C} \mid f(z) = z + e^z = 0\}$ over the base point

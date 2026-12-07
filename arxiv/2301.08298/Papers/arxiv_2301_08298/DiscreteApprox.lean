@@ -56,7 +56,7 @@ of Marta Llorente, María Eugenia Mera, and Manuel Morán,
 None in Section 2.2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_08298
 
@@ -74,6 +74,7 @@ lemma fin3_eq_local (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by
   | ⟨2, _⟩ => exact Or.inr (Or.inr rfl)
 
 /-- Finite set $M^k$ of words of length $k$ in the alphabet $\{0, 1, 2\}$. -/
+@[expose]
 noncomputable def sierpinskiWordsFinset (k : ℕ) : Finset (Word (Fin 3)) :=
   (Finset.univ : Finset (Fin k → Fin 3)).image List.ofFn
 
@@ -110,6 +111,7 @@ lemma sierpinskiWordsFinset_succ (k : ℕ) :
 
 /-- Finite vertex set $A_k$ at iteration $k \ge 1$: $A_1 = \{z_0, z_1, z_2\}$ and
 $A_{k+1} = \bigcup_{i=0}^2 f_i(A_k)$ ($A_0 = \emptyset$). -/
+@[expose]
 noncomputable def sierpinskiApproxFinset : ℕ → Finset (EuclideanSpace ℝ (Fin 2))
   | 0 => ∅
   | 1 => Finset.univ.image sierpinskiVertex
@@ -118,6 +120,7 @@ noncomputable def sierpinskiApproxFinset : ℕ → Finset (EuclideanSpace ℝ (F
         (sierpinskiApproxFinset (k + 1)).image (sierpinskiSim i)
 
 /-- Set-valued discrete approximation $A_k = F^{k-1}(A_1) \subseteq S$. -/
+@[expose]
 noncomputable def sierpinskiApproxSet (k : ℕ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   (sierpinskiApproxFinset k : Set (EuclideanSpace ℝ (Fin 2)))
 
@@ -217,6 +220,7 @@ theorem sierpinskiApproxSet_eq_iUnion_wordMap {k : ℕ} (hk : 1 ≤ k) :
 
 /-- Canonical tip vertex $\hat{x}(u) = f_{u_1 \dots u_{k-1}}(z_{u_k})$ associated with a nonempty
 word $u \in M^k$ ($k \ge 1$). -/
+@[expose]
 noncomputable def cylinderTip (u : Word (Fin 3)) (hu : u ≠ []) :
     EuclideanSpace ℝ (Fin 2) :=
   wordMap sierpinskiSim u.dropLast (sierpinskiVertex (u.getLast hu))
@@ -384,12 +388,19 @@ theorem sierpinskiCylinder_inter_sierpinskiApproxSet_eq_singleton {k : ℕ} (hk 
 
 /-- Discrete approximating probability measure $\mu_k = \mathbf{M}^{k-1}(\mu_1)$
 for $k \ge 1$ ($\mu_0 = 0$). -/
+@[expose]
 noncomputable def sierpinskiApproxMeasure : ℕ → Measure (EuclideanSpace ℝ (Fin 2))
   | 0 => 0
   | k + 1 =>
       ENNReal.ofReal ((1 / 3 : ℝ) ^ (k + 1)) •
         ∑ w ∈ sierpinskiWordsFinset k,
           ∑ j : Fin 3, Measure.dirac (wordMap sierpinskiSim w (sierpinskiVertex j))
+
+lemma sierpinskiApproxMeasure_succ_def (k : ℕ) :
+    sierpinskiApproxMeasure (k + 1) =
+      ENNReal.ofReal ((1 / 3 : ℝ) ^ (k + 1)) •
+        ∑ w ∈ sierpinskiWordsFinset k,
+          ∑ j : Fin 3, Measure.dirac (wordMap sierpinskiSim w (sierpinskiVertex j)) := rfl
 
 private lemma measure_finset_sum_apply {ι α : Type*} [MeasurableSpace α]
     (s : Finset ι) (μ : ι → Measure α) (E : Set α) :

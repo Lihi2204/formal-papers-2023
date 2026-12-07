@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yann Disser, Nils Mosis, "A unified worst
-   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v1),
+   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v2),
    https://arxiv.org/abs/2309.14034. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ a previously switched vertex must be preceded by switching a strictly higher ver
 
 * `main_arXiv.tex`: post-switch stability and revisit arguments
   supporting Lemma 24 (`\label{xv before succeeding}`, lines 1693–1743) and Lemma
-  `\label{pr conditions}` (lines 1747–1772 of `arXiv:2309.14034v1`).
+  `\label{pr conditions}` (lines 1747–1772 of `arXiv:2309.14034v2`).
 
 ## Formalization Notes
 

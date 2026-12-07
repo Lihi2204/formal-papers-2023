@@ -39,7 +39,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 Formalization of the one- and multi-dimensional Stampacchia lemmas, the almost-everywhere
 Lipschitz chain rule on `EuclideanSpace ℝ (Fin d)`, and the repaired distance bounds between two
 feedforward neural networks `u_ρ = nnRealize Φ hin hout ρ` and `u_σ = nnRealize Φ hin hout σ`
-sharing architecture and parameters `Φ : NeuralNetwork.ANN` (`arXiv:2303.11617v1`, Section 5.3
+sharing architecture and parameters `Φ : NeuralNetwork.ANN` (`arXiv:2303.11617v3`, Section 5.3
 and Section 9.6).
 
 ## Main declarations
@@ -64,7 +64,7 @@ and Section 9.6).
 
 ## Formalization Notes
 
-In `arXiv:2303.11617v1` (`5.decomposition.tex` L98–106), `\label{prop:nns}` assumes `σ` is
+In `arXiv:2303.11617v3` (`5.decomposition.tex` L98–106), `\label{prop:nns}` assumes `σ` is
 continuous and almost everywhere differentiable with bounded `σ'`, without assuming `σ` is
 Lipschitz continuous (equivalently locally absolutely continuous). Without Lipschitz continuity of
 `σ`, multi-layer compositions `σ ∘ u_σ` need not satisfy the almost-everywhere chain rule used in

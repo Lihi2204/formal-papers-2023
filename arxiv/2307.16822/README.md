@@ -1,5 +1,7 @@
 # Learning-based State Estimation in Distribution Systems with Limited Real-Time Measurements (`arXiv:2307.16822`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of J. G. De la Varga, S. Pineda, J. M. Morales, and Á. Porras, *Learning-based State Estimation in Distribution Systems with Limited Real-Time Measurements* (`arXiv:2307.16822`, `main.tex`).
 
 ## Formalization Notes
@@ -23,7 +25,7 @@ Two discrepancies in the compiled source `main.tex` (`arXiv:2307.16822`) are doc
 - **Title**: *Learning-based State Estimation in Distribution Systems with Limited Real-Time Measurements*
 - **Author(s)**: J. G. De la Varga, S. Pineda, J. M. Morales, Á. Porras
 - **Copyright**: Copyright © 2023 J. G. De la Varga, S. Pineda, J. M. Morales, Á. Porras (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.16822 (`arXiv:2307.16822`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2307.16822 (`arXiv:2307.16822v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

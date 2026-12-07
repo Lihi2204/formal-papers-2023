@@ -1,5 +1,7 @@
 # Topological Edge Spectrum Along Curved Interfaces (`arXiv:2311.00918`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alexis Drouot and Xiaowen Zhu, *Topological Edge Spectrum Along Curved Interfaces* (`arXiv:2311.00918`, International Mathematics Research Notices, `DOI: https://doi.org/10.1093/imrn/rnae212`). All results — including the Combes–Thomas resolvent bound, integer quantization of the bulk Hall conductance via Fredholm index theory, the quantitative edge-spectrum density bound, the curved-interface gap-filling theorem, and the Haldane strip counterexample — are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -55,7 +57,7 @@ All notes below refer to the compiled LaTeX source `main2.tex` (with `main2.bbl`
 - **Title**: *Topological Edge Spectrum Along Curved Interfaces*
 - **Author(s)**: Alexis Drouot, Xiaowen Zhu
 - **Copyright**: Copyright © 2024 Alexis Drouot, Xiaowen Zhu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.00918 (`arXiv:2311.00918`); DOI: https://doi.org/10.1093/imrn/rnae212; International Mathematics Research Notices
+- **Source**: https://arxiv.org/abs/2311.00918 (`arXiv:2311.00918v1`); DOI: https://doi.org/10.1093/imrn/rnae212; International Mathematics Research Notices
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

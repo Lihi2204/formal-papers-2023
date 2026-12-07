@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saptarshi Roy, Amit Mitra, and N K Archak,
    "On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for
-   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v1), https://arxiv.org/abs/2301.03229.
+   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v2), https://arxiv.org/abs/2301.03229.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import TauCeti.Probability.Density
 # 2-Dimensional Sinusoidal Model, LAD Objective, Assumptions, and Information Matrices
 
 Foundational definitions, regularity assumptions, measurable LAD estimator selection, asymptotic
-information matrices, and filter bridge for the 2D sinusoidal model (`arXiv:2301.03229v1`).
+information matrices, and filter bridge for the 2D sinusoidal model (`arXiv:2301.03229v2`).
 
 ## Main declarations
 

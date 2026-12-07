@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shivani Aeri, Rakesh Kumar,
 Dumitru Baleanu, and Kottakkaran Sooppy Nisar, "Vieta-Lucas Wavelet based schemes
-for the numerical solution of the singular models", arXiv:2306.16876 (v1),
+for the numerical solution of the singular models", arXiv:2306.16876 (v2),
 https://arxiv.org/abs/2306.16876v1. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -80,7 +80,7 @@ dot-product form, and the explicit six-element worked basis at `k = 2, M = 3`:
 
 ## Source correspondence
 
-* `arXiv:2306.16876v1` (`main.tex`):
+* `arXiv:2306.16876v2` (`main.tex`):
   - Section 4 (`\label{sec4}`, lines 306–362):
     - Definition 4.1 & Eq. `\label{4a}` (lines 317–335):
       `normalizedVietaLucas`, `hatS`, `waveletLeft`, `waveletRight`, `waveletSupport`,

@@ -28,20 +28,21 @@ Nodal reformulation, strict convexity and coercivity of the discrete variational
 unique solvability for symmetric positive semidefinite stiffness operators, and Newton
 linearization for the mass-lumped semi-implicit $P_1$ log-density scheme from Arjun Vijaywargiya
 and Guosheng Fu, *Two Finite Element Approaches for the Porous Medium Equation that are Positivity
-Preserving and Energy Stable* (`arXiv:2303.14216`, `main.tex`,
+Preserving and Energy Stable* (`arXiv:2303.14216v1`, `main.tex`,
 Section 2, lines 336–378 and Newton iteration remark, lines 446–458):
 
 1. **Nodal matrix-vector system**:
    `SimplicialMesh.nodalStiffnessApply`,
-   `SimplicialMesh.nodalLogDensityRes` (`\eqref{mat-vec}`), and the exact
+   `SimplicialMesh.nodalLogDensityRes` ((17)), and the exact
    equivalence `isLogDensityStep_lumpedMass_iff_nodal`.
 2. **Variational formulation, strict convexity & unique solvability**:
-   `SimplicialMesh.discreteLogFunctional` (`\eqref{functional}`),
+   `SimplicialMesh.discreteLogFunctional` ((19)),
    elementary coercivity bound `exp_sub_mul_ge_abs_sub`, strict convexity
    `strictConvexOn_discreteLogFunctional`, global minimizer existence
    `exists_isMinOn_discreteLogFunctional`, Euler–Lagrange equivalence
    `isLogDensityStep_iff_isMinOn_discreteLogFunctional`, general PSD unique
-   solvability `existsUnique_logDensityStep_of_psd`, and concrete specializations
+   solvability `existsUnique_logDensityStep_of_psd` /
+   `existsUnique_logDensitySeq_of_psd`, and concrete specializations
    (`stiffness`, `lumpedStiffness`, `edgeStiffness`).
 3. **Newton linearization**:
    `SimplicialMesh.newtonLogDensityResidual`, Fréchet derivative
@@ -64,7 +65,11 @@ Section 2, lines 336–378 and Newton iteration remark, lines 446–458):
   `existsUnique_logDensityStep_of_psd`,
   `existsUnique_logDensityStep_stiffness`,
   `existsUnique_logDensityStep_lumpedStiffness`,
-  `existsUnique_logDensityStep_edgeStiffness`.
+  `existsUnique_logDensityStep_edgeStiffness`,
+  `existsUnique_logDensitySeq_of_psd`,
+  `existsUnique_logDensitySeq_stiffness`,
+  `existsUnique_logDensitySeq_lumpedStiffness`,
+  `existsUnique_logDensitySeq_edgeStiffness`.
 - `SimplicialMesh.newtonLogDensityResidual`,
   `hasFDerivAt_nodalLogDensityRes`,
   `fderiv_nodalLogDensityRes_apply`,
@@ -74,11 +79,11 @@ Section 2, lines 336–378 and Newton iteration remark, lines 446–458):
 
 ## Source correspondence
 
-- `main.tex`, Section 2 (`\eqref{mat-vec}`, `\eqref{functional}`,
-  lines 336–378; Newton iteration remark, lines 446–458).
+- `main.tex`, Section 2 ((17), (19), Theorem 2.2, lines 336–378; Newton iteration remark,
+  lines 446–458).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_14216
 
@@ -104,7 +109,7 @@ theorem nodalStiffnessApply_def [NeZero d] (mesh : SimplicialMesh Ω)
       (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ)
     (γ : EuclideanSpace ℝ (Fin d) → ℝ) (c : mesh.vertices → ℝ) (v : mesh.vertices) :
     mesh.nodalStiffnessApply A γ c v =
-      A γ (mesh.p1NodalEquiv.symm c : EuclideanSpace ℝ (Fin d) → ℝ) (mesh.hatBasis v.1) := rfl
+      A γ (mesh.p1NodalEquiv.symm c : EuclideanSpace ℝ (Fin d) → ℝ) (mesh.hatBasis v.1) := by rfl
 
 /-- Nodal matrix-vector residual `M (exp(c) - exp(u^{n-1})) + Δt A^{n-1} c` at vertex `v`. -/
 noncomputable def nodalLogDensityRes [NeZero d] (mesh : SimplicialMesh Ω)
@@ -123,7 +128,7 @@ theorem nodalLogDensityRes_def [NeZero d] (mesh : SimplicialMesh Ω)
     (v : mesh.vertices) :
     mesh.nodalLogDensityRes A m Δt uPrev c v =
       mesh.lumpedMassDiag v * (Real.exp (c v) - Real.exp (uPrev v.1)) +
-        Δt * mesh.nodalStiffnessApply A (fun x ↦ m * Real.exp (m * uPrev x)) c v := rfl
+        Δt * mesh.nodalStiffnessApply A (fun x ↦ m * Real.exp (m * uPrev x)) c v := by rfl
 
 /-- Variational energy functional on nodal coefficient vectors `c : mesh.vertices → ℝ`:
 $F(c) = \underline{1} \cdot M \exp(c) - c \cdot M \exp(u^{n-1})
@@ -148,7 +153,7 @@ theorem discreteLogFunctional_def [NeZero d] (mesh : SimplicialMesh Ω)
         (∑ v : mesh.vertices, c v * (mesh.lumpedMassDiag v * Real.exp (uPrev v.1))) +
         (Δt / 2) * A (fun x ↦ m * Real.exp (m * uPrev x))
           (mesh.p1NodalEquiv.symm c : EuclideanSpace ℝ (Fin d) → ℝ)
-          (mesh.p1NodalEquiv.symm c : EuclideanSpace ℝ (Fin d) → ℝ) := rfl
+          (mesh.p1NodalEquiv.symm c : EuclideanSpace ℝ (Fin d) → ℝ) := by rfl
 
 /-- Newton linearization residual
 $(M D(c^{(k-1)}) + \Delta t A^{n-1}) c^{(k)} - M (D(c^{(k-1)}) c^{(k-1)} - \exp(c^{(k-1)})
@@ -173,7 +178,7 @@ theorem newtonLogDensityResidual_def [NeZero d] (mesh : SimplicialMesh Ω)
       ((mesh.lumpedMassDiag v * Real.exp (cPrev v)) * cNext v +
           Δt * mesh.nodalStiffnessApply A (fun x ↦ m * Real.exp (m * uPrev x)) cNext v) -
         mesh.lumpedMassDiag v *
-          (Real.exp (cPrev v) * cPrev v - Real.exp (cPrev v) + Real.exp (uPrev v.1)) := rfl
+          (Real.exp (cPrev v) * cPrev v - Real.exp (cPrev v) + Real.exp (uPrev v.1)) := by rfl
 
 end SimplicialMesh
 
@@ -203,8 +208,12 @@ private lemma linear_sum_p1Space [NeZero d] (mesh : SimplicialMesh Ω)
 
 private lemma p1NodalEquiv_symm_eval [NeZero d] (mesh : SimplicialMesh Ω)
     {u : EuclideanSpace ℝ (Fin d) → ℝ} (hu : u ∈ mesh.p1Space) :
-    (mesh.p1NodalEquiv.symm (fun v : mesh.vertices ↦ u v.1) : EuclideanSpace ℝ (Fin d) → ℝ) = u :=
-  congrArg (fun z : mesh.p1Space ↦ (z : EuclideanSpace ℝ (Fin d) → ℝ))
+    (mesh.p1NodalEquiv.symm (fun v : mesh.vertices ↦ u v.1) : EuclideanSpace ℝ (Fin d) → ℝ) =
+      u := by
+  have hfun : (fun v : mesh.vertices ↦ u v.1) = mesh.p1NodalEquiv ⟨u, hu⟩ := by
+    ext v; exact (mesh.p1NodalEquiv_apply ⟨u, hu⟩ v).symm
+  rw [hfun]
+  exact congrArg (fun z : mesh.p1Space ↦ (z : EuclideanSpace ℝ (Fin d) → ℝ))
     (mesh.p1NodalEquiv.symm_apply_apply ⟨u, hu⟩)
 
 /-- Equivalence between the variational step `IsLogDensityStep` with `mesh.lumpedMass` and the
@@ -227,18 +236,22 @@ theorem isLogDensityStep_lumpedMass_iff_nodal [NeZero d] (mesh : SimplicialMesh 
           mesh.nodalLogDensityRes A m Δt uPrev (fun w ↦ uNext w.1) v = 0 := by
   let γ : EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ m * Real.exp (m * uPrev x)
   let f : EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ (Real.exp (uNext x) - Real.exp (uPrev x)) / Δt
-  refine ⟨fun hstep ↦ ⟨hstep.2.1, fun v ↦ ?_⟩, fun ⟨huNext, hnodal⟩ ↦ ?_⟩
-  · have heq := hstep.2.2 (mesh.hatBasis v.1) (mesh.hatBasis_mem_p1Space v.1)
+  refine ⟨fun hstep ↦ ?_, fun ⟨huNext, hnodal⟩ ↦ ?_⟩
+  · rw [isLogDensityStep_iff] at hstep
+    rcases hstep with ⟨_, huNext, heqs⟩
+    refine ⟨huNext, fun v ↦ ?_⟩
+    have heq := heqs (mesh.hatBasis v.1) (mesh.hatBasis_mem_p1Space v.1)
     rw [lumpedMass_hatBasis_eq] at heq
     have hmul := congrArg (Δt * ·) heq
     rw [mul_zero, mul_add] at hmul
     rw [mesh.nodalLogDensityRes_def, mesh.nodalStiffnessApply_def,
-      p1NodalEquiv_symm_eval mesh hstep.2.1]
+      p1NodalEquiv_symm_eval mesh huNext]
     have hsimp : Δt * (mesh.lumpedMassDiag v * f v.1) =
         mesh.lumpedMassDiag v * (Real.exp (uNext v.1) - Real.exp (uPrev v.1)) := by
       dsimp only [f]; field_simp [hdt.ne']
     linarith
-  · refine ⟨huPrev, huNext, fun w hw ↦ ?_⟩
+  · rw [isLogDensityStep_iff]
+    refine ⟨huPrev, huNext, fun w hw ↦ ?_⟩
     let B : (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ := fun β ↦ mesh.lumpedMass f β + A γ uNext β
     have hB_add : ∀ β₁ ∈ mesh.p1Space, ∀ β₂ ∈ mesh.p1Space, B (β₁ + β₂) = B β₁ + B β₂ :=
       fun β₁ h1 β₂ h2 ↦ by
@@ -696,8 +709,12 @@ theorem isMinOn_of_isLogDensityStep [NeZero d] (mesh : SimplicialMesh Ω)
       (fun v : mesh.vertices ↦ uNext v.1) := by
   let γ : EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ m * Real.exp (m * uPrev x)
   let cStar : mesh.vertices → ℝ := fun v ↦ uNext v.1
+  have huPrev_mem : uPrev ∈ mesh.p1Space := by
+    have h := hstep
+    rw [isLogDensityStep_iff] at h
+    exact h.1
   have hnodal :=
-    ((isLogDensityStep_lumpedMass_iff_nodal mesh hstep.1 hdt hA_add hA_smul).mp hstep).2
+    ((isLogDensityStep_lumpedMass_iff_nodal mesh huPrev_mem hdt hA_add hA_smul).mp hstep).2
   intro c _
   let h : mesh.vertices → ℝ := c - cStar
   let u : EuclideanSpace ℝ (Fin d) → ℝ := mesh.p1NodalEquiv.symm cStar
@@ -786,7 +803,8 @@ theorem isLogDensityStep_iff_isMinOn_discreteLogFunctional [NeZero d] (mesh : Si
         IsMinOn (mesh.discreteLogFunctional A m Δt uPrev) Set.univ
           (fun v : mesh.vertices ↦ uNext v.1) := by
   refine ⟨fun hstep ↦
-    ⟨hstep.2.1, isMinOn_of_isLogDensityStep mesh hstep hdt hA_symm hA_nonneg hA_add hA_smul⟩, ?_⟩
+    ⟨by rw [isLogDensityStep_iff] at hstep; exact hstep.2.1,
+      isMinOn_of_isLogDensityStep mesh hstep hdt hA_symm hA_nonneg hA_add hA_smul⟩, ?_⟩
   rintro ⟨huNext, hmin⟩
   have hstep := isLogDensityStep_of_isMinOn mesh huPrev hdt hA_symm hA_add hA_smul hmin
   rwa [p1NodalEquiv_symm_eval mesh huNext] at hstep
@@ -832,7 +850,11 @@ theorem existsUnique_logDensityStep_of_psd [NeZero d] (mesh : SimplicialMesh Ω)
         mesh.discreteLogFunctional A m Δt uPrev cStar := hc₁ (Set.mem_univ cStar)
     simp only [smul_eq_mul] at hlt
     linarith
-  rw [← p1NodalEquiv_symm_eval mesh hu₁.2.1]
+  have hu₁_mem : u₁ ∈ mesh.p1Space := by
+    dsimp only at hu₁
+    rw [isLogDensityStep_iff] at hu₁
+    exact hu₁.2.1
+  rw [← p1NodalEquiv_symm_eval mesh hu₁_mem]
   exact congrArg (fun c ↦ (mesh.p1NodalEquiv.symm c : EuclideanSpace ℝ (Fin d) → ℝ)) hc_eq
 
 /-- Unique solvability for the mass-lumped log-density scheme with exact stiffness
@@ -879,6 +901,91 @@ theorem existsUnique_logDensityStep_edgeStiffness [NeZero d] (mesh : SimplicialM
       (fun _ he ↦ edgeHarmonicAvg_nonneg_of_mem_p1Space mesh hm huPrev he) α)
     (fun α _ β₁ _ β₂ _ ↦ mesh.edgeStiffness_add_right _ α β₁ β₂)
     (fun r α _ β _ ↦ mesh.edgeStiffness_smul_right r _ α β)
+
+private lemma existsUnique_logDensitySeq_of_step {mesh : SimplicialMesh Ω}
+    {M : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ}
+    {A : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) →
+      (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ}
+    {m Δt : ℝ} {u₀ : EuclideanSpace ℝ (Fin d) → ℝ} (hu₀ : u₀ ∈ mesh.p1Space)
+    (hstep : ∀ w ∈ mesh.p1Space, ∃! wNext, IsLogDensityStep mesh M A m Δt w wNext) :
+    ∃! u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ, u 0 = u₀ ∧ IsLogDensitySeq mesh M A m Δt u := by
+  classical
+  let next : {w // w ∈ mesh.p1Space} → {w // w ∈ mesh.p1Space} := fun ⟨w, hw⟩ ↦
+    ⟨Classical.choose (hstep w hw), by
+      have h := (Classical.choose_spec (hstep w hw)).1
+      dsimp only at h
+      rw [isLogDensityStep_iff] at h
+      exact h.2.1⟩
+  let seqSub : ℕ → {w // w ∈ mesh.p1Space} := Nat.rec ⟨u₀, hu₀⟩ (fun _ cur ↦ next cur)
+  refine ⟨fun n ↦ (seqSub n).1, ⟨rfl, ?_⟩, fun u' ⟨hu'0, hseq'⟩ ↦ ?_⟩
+  · rw [isLogDensitySeq_iff]
+    exact ⟨hu₀, fun n ↦ (Classical.choose_spec (hstep (seqSub n).1 (seqSub n).2)).1⟩
+  · ext n x
+    suffices h : u' n = (seqSub n).1 by rw [h]
+    induction n with
+    | zero => exact hu'0
+    | succ k hk =>
+      rw [isLogDensitySeq_iff] at hseq'
+      have hk' := hseq'.2 k
+      rw [hk] at hk'
+      exact (hstep (seqSub k).1 (seqSub k).2).unique hk'
+        (Classical.choose_spec (hstep (seqSub k).1 (seqSub k).2)).1
+
+/-- **Unique solvability of the discrete trajectory (Theorem 2.2):** for any `u₀ ∈ mesh.p1Space`,
+`0 < Δt`, and symmetric PSD bilinear stiffness operator `A` on `mesh.p1Space`, there exists a
+unique `ℕ`-indexed sequence `u` starting at `u 0 = u₀` and solving `IsLogDensitySeq`. -/
+theorem existsUnique_logDensitySeq_of_psd [NeZero d] (mesh : SimplicialMesh Ω)
+    {A : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) →
+      (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ}
+    {m Δt : ℝ} {u₀ : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hu₀ : u₀ ∈ mesh.p1Space) (hdt : 0 < Δt)
+    (hA_symm : ∀ w ∈ mesh.p1Space, ∀ α ∈ mesh.p1Space, ∀ β ∈ mesh.p1Space,
+      A (fun x ↦ m * Real.exp (m * w x)) α β =
+        A (fun x ↦ m * Real.exp (m * w x)) β α)
+    (hA_nonneg : ∀ w ∈ mesh.p1Space, ∀ α ∈ mesh.p1Space,
+      0 ≤ A (fun x ↦ m * Real.exp (m * w x)) α α)
+    (hA_add : ∀ w ∈ mesh.p1Space, ∀ α ∈ mesh.p1Space, ∀ β₁ ∈ mesh.p1Space, ∀ β₂ ∈ mesh.p1Space,
+      A (fun x ↦ m * Real.exp (m * w x)) α (β₁ + β₂) =
+        A (fun x ↦ m * Real.exp (m * w x)) α β₁ +
+          A (fun x ↦ m * Real.exp (m * w x)) α β₂)
+    (hA_smul : ∀ w ∈ mesh.p1Space, ∀ (r : ℝ), ∀ α ∈ mesh.p1Space, ∀ β ∈ mesh.p1Space,
+      A (fun x ↦ m * Real.exp (m * w x)) α (r • β) =
+        r * A (fun x ↦ m * Real.exp (m * w x)) α β) :
+    ∃! u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ,
+      u 0 = u₀ ∧ IsLogDensitySeq mesh mesh.lumpedMass A m Δt u :=
+  existsUnique_logDensitySeq_of_step hu₀ fun w hw ↦
+    existsUnique_logDensityStep_of_psd mesh hw hdt
+      (hA_symm w hw) (hA_nonneg w hw) (hA_add w hw) (hA_smul w hw)
+
+/-- Unique trajectory solvability for `(mesh.lumpedMass, mesh.stiffness)` (`0 ≤ m`, `0 < Δt`). -/
+theorem existsUnique_logDensitySeq_stiffness [NeZero d] (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hm : 0 ≤ m) (hdt : 0 < Δt) {u₀ : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hu₀ : u₀ ∈ mesh.p1Space) :
+    ∃! u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ,
+      u 0 = u₀ ∧ IsLogDensitySeq mesh mesh.lumpedMass mesh.stiffness m Δt u :=
+  existsUnique_logDensitySeq_of_step hu₀ fun _ hw ↦
+    existsUnique_logDensityStep_stiffness mesh hm hdt hw
+
+/-- Unique trajectory solvability for `(mesh.lumpedMass, mesh.lumpedStiffness)`
+(`0 ≤ m`, `0 < Δt`). -/
+theorem existsUnique_logDensitySeq_lumpedStiffness [NeZero d] (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hm : 0 ≤ m) (hdt : 0 < Δt) {u₀ : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hu₀ : u₀ ∈ mesh.p1Space) :
+    ∃! u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ,
+      u 0 = u₀ ∧ IsLogDensitySeq mesh mesh.lumpedMass mesh.lumpedStiffness m Δt u :=
+  existsUnique_logDensitySeq_of_step hu₀ fun _ hw ↦
+    existsUnique_logDensityStep_lumpedStiffness mesh hm hdt hw
+
+/-- Unique trajectory solvability for `(mesh.lumpedMass, mesh.edgeStiffness)`
+(`0 ≤ m`, `0 < Δt`, nonnegative assembled edge weights). -/
+theorem existsUnique_logDensitySeq_edgeStiffness [NeZero d] (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hm : 0 ≤ m) (hdt : 0 < Δt)
+    (hw : ∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e)
+    {u₀ : EuclideanSpace ℝ (Fin d) → ℝ} (hu₀ : u₀ ∈ mesh.p1Space) :
+    ∃! u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ,
+      u 0 = u₀ ∧ IsLogDensitySeq mesh mesh.lumpedMass mesh.edgeStiffness m Δt u :=
+  existsUnique_logDensitySeq_of_step hu₀ fun _ hw' ↦
+    existsUnique_logDensityStep_edgeStiffness mesh hm hdt hw hw'
 
 end VariationalSolvability
 

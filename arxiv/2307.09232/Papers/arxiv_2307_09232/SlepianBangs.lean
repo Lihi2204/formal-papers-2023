@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meng Hua, Qingqing Wu, Wen Chen, Zesong
    Fei, Hing Cheung So, Chau Yuen, "Intelligent Reflecting Surface Assisted Localization:
-   Performance Analysis and Algorithm Design", arXiv:2307.09232 (v1),
+   Performance Analysis and Algorithm Design", arXiv:2307.09232 (v2),
    https://arxiv.org/abs/2307.09232. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the continuous-time circularly symmetric complex Gaussian log-likelihood
 score, negative Hessian, expectation over zero-mean noise, positive semidefiniteness, and chain-rule
-congruence (Eqs. (7)–(9)) of Meng Hua et al. (`arXiv:2307.09232v1`).
+congruence (Eqs. (7)–(9)) of Meng Hua et al. (`arXiv:2307.09232v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ congruence (Eqs. (7)–(9)) of Meng Hua et al. (`arXiv:2307.09232v1`).
 
 ## Source correspondence
 
-- `OneIRSforlocalization.tex` (`arXiv:2307.09232v1`),
+- `OneIRSforlocalization.tex` (`arXiv:2307.09232v2`),
   Section II.C (`\label{fishermatrix_position}`, lines 199–220).
 
 ## Formalization notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian J. Eckhardt, Patrick Kappl, Anna
    Kauch, Karsten Held, "A functional-analysis derivation of the parquet equation",
-   arXiv:2305.16050 (v1), https://arxiv.org/abs/2305.16050, DOI:
+   arXiv:2305.16050 (v2), https://arxiv.org/abs/2305.16050, DOI:
    https://doi.org/10.21468/SciPostPhys.15.5.203. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -49,7 +49,7 @@ import TauCeti.MeasureTheory.Measure.SymmetricMatrix.PosDef
 # Source Discrepancy Counterexamples and Non-Vacuity Witnesses
 
 Genuine-carrier counterexamples and non-vacuity witnesses for minor source discrepancies in
-`Paper.tex` (`arXiv:2305.16050v1`):
+`Paper.tex` (`arXiv:2305.16050v2`):
 
 * Spin-1 model (`p = 1`, `wSpin1`): satisfies `ContDiff ℝ ∞`, `IsEvenInV1`, `HasSchwinger2Rel`,
   and strict convexity everywhere, instantiates `parquetEquation` and Eq. (32) at `(0, 0)`

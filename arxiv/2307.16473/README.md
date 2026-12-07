@@ -1,5 +1,7 @@
 # Multiobjective Optimization Approach to Shape and Topology Optimization of Plane Trusses with Various Aspect Ratios
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, module system) formalization of Makoto Ohsaki, Saku Aoyagi, and Kazuki Hayashi, *"Multiobjective optimization approach to shape and topology optimization of plane trusses with various aspect ratios"*, [`arXiv:2307.16473v1`](https://arxiv.org/abs/2307.16473) (31 July 2023; compiled source `FDM.tex`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

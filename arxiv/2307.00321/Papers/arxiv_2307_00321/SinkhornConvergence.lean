@@ -4,7 +4,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
    Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
-   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   Transport", arXiv:2307.00321 (v2), https://arxiv.org/abs/2307.00321. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2307_00321.SinkhornOps
 # Convergence Analysis of Euclidean Sinkhorn--Knopp and Approximate OT (Section 3.2)
 
 Formalizes the convergence analysis of Section 3.2 of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov
-(`arXiv:2307.00321v1`): Lemma 1 (`main.tex:212-218`), Lemma 2 (`main.tex:243-247`), Theorem 3.1
+(`arXiv:2307.00321v2`): Lemma 1 (`main.tex:212-218`), Lemma 2 (`main.tex:243-247`), Theorem 3.1
 (`main.tex:261-262`), Algorithm 2 (`main.tex:309-323`), and Theorem 3.2 (`main.tex:302-306`),
 together with explicit `Fin 2` counterexamples documenting the source discrepancies in Lemma 1 and
 Theorem 3.1.

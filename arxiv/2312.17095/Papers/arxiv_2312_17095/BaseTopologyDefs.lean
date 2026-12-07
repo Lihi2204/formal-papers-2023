@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 # Bases for `cs`-Topologies: Induced Equalities, Inequalities, and Metric Bases
 
 Formalization of the first half of Section 9 ("`cs`-Topologies induced by bases", lines 3794–3954)
-of Iosif Petrakis, "Topologies of open complemented subsets" (`arXiv:2312.17095v1`), under
+of Iosif Petrakis, "Topologies of open complemented subsets" (`arXiv:2312.17095v2`), under
 standard Lean axioms:
 
 * Induced equality `=_ℬ` (`BaseEq`), inequality `≠_ℬ` (`BaseIneqAt`, `BaseIneq`), canonical-point

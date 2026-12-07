@@ -1,10 +1,12 @@
 # An Alternative Approach to Inverse $\mathcal{Z}$-Transform of Rational Functions
 
-Lean 4 formalization of Vaez, Hosseini, and Jamshidi (`arXiv:2310.09808v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Vaez, Hosseini, and Jamshidi (`arXiv:2310.09808v3`).
 
 ## Formalization Notes
 
-The core theorems and proofs of Vaez, Hosseini, and Jamshidi, *An Alternative Approach to Inverse $\mathcal{Z}$-Transform of Rational Functions* (`arXiv:2310.09808v1`, `main.tex`), are mathematically sound and are formalized verbatim on canonical carriers. During formalization, four minor typographical discrepancies in `arXiv:2310.09808v1` were identified and resolved:
+The core theorems and proofs of Vaez, Hosseini, and Jamshidi, *An Alternative Approach to Inverse $\mathcal{Z}$-Transform of Rational Functions* (`arXiv:2310.09808v3`, `main.tex`), are mathematically sound and are formalized verbatim on canonical carriers. During formalization, four minor typographical discrepancies in `arXiv:2310.09808v3` were identified and resolved:
 
 1. **Pole subscript in Eq. (2.3) (`main.tex`, line 94)**
    - **Note**: For a pole $z_i$ of multiplicity $m$, the left-hand side of Eq. (2.3) is printed as $\mathrm{Res}_{z=z_k}(X(z)z^{n-1})$ with subscript $z_k$, while the right-hand side evaluates $\frac{1}{(m-1)!}\lim_{z\to z_i}\frac{d^{m-1}}{dz^{m-1}}[(z-z_i)^m X(z)z^{n-1}]$ at $z_i$.
@@ -38,16 +40,16 @@ The core theorems and proofs of Vaez, Hosseini, and Jamshidi, *An Alternative Ap
 - **Title**: *An Alternative Approach to Inverse $\mathcal{Z}$-Transform of Rational Functions*
 - **Author(s)**: MohammadJavad Vaez, Alireza Hosseini, Kamal Jamshidi
 - **Copyright**: Copyright © 2023 MohammadJavad Vaez, Alireza Hosseini, Kamal Jamshidi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.09808 (`arXiv:2310.09808v1`, submitted 2023-10-15); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2310.09808 (`arXiv:2310.09808v3`, submitted 2023-10-15); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All formalizable compiled results in `main.tex` (`arXiv:2310.09808v1`)—covering contour and residue inversion, long-division initial-value properties, Moreira–Basilio's partial fraction table, Jurić's recursive method, real partial fraction expansion, real non-zero pole formulas, the closed-form complex-pole inverse $\mathcal{Z}$-transform formulas (Theorem 3.2, Corollary 3.3, Corollary 3.4), both Appendices A and B, and the worked comparisons in Section 4—are proved unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+All formalizable compiled results in `main.tex` (`arXiv:2310.09808v3`)—covering contour and residue inversion, long-division initial-value properties, Moreira–Basilio's partial fraction table, Jurić's recursive method, real partial fraction expansion, real non-zero pole formulas, the closed-form complex-pole inverse $\mathcal{Z}$-transform formulas (Theorem 3.2, Corollary 3.3, Corollary 3.4), both Appendices A and B, and the worked comparisons in Section 4—are proved unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
-Four minor typographical discrepancies in `arXiv:2310.09808v1` (in Eq. (2.3), the prose definition of $D_k(z)$ in Section 2.4, and the expanded display of Example 4.2) are documented with compiling Lean counterexamples and amended statements in `## Formalization Notes`.
+Four minor typographical discrepancies in `arXiv:2310.09808v3` (in Eq. (2.3), the prose definition of $D_k(z)$ in Section 2.4, and the expanded display of Example 4.2) are documented with compiling Lean counterexamples and amended statements in `## Formalization Notes`.
 
 ## Module Overview
 

@@ -1,11 +1,12 @@
 # $p$-Summing Bloch Mappings on the Complex Unit Disc
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of M. G. Cabrera-Padilla, A. Jiménez-Vargas, and D. Ruiz-Casternado,
 *p-Summing Bloch mappings on the complex unit disc* (`arXiv:2308.03491v2`,
 `main.tex`), verified under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) strictly inside `namespace Papers.arxiv_2308_03491`
-(with refutations and repairs documented in [Refuted Key Results](#refuted-key-results) and
-[Formalization Notes](#formalization-notes)).
+(with refutations and repairs documented in [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -31,23 +32,13 @@ under **standard Lean axioms** with zero `sorry` placeholders and zero custom or
   - **Theorem 1.8**: Maurey extrapolation theorem for $1 < p < q < \infty$ (proved using the corrected Littlewood exponent $\theta = (1/p - 1/q)/(1 - 1/q)$ and contractive finite-partition conditional-expectation operators on $L_q(\mu)$).
   - **Definition 2.1**, **Proposition 2.2**, **Corollary 2.3**, **Definition 2.5**, **Theorem 2.6** (whose `v2` proof also proceeds directly without invoking Proposition 2.4), and **Proposition 2.7**: $X$-valued Bloch molecules, dual pairing, linearization, $p$-Chevet–Saphar Bloch reasonable crossnorms $d_p^{\widehat{\mathcal{B}}}$, and the endpoint formulas for $d_1^{\widehat{\mathcal{B}}}$ and $d_\infty^{\widehat{\mathcal{B}}}$.
   - **Corollary 2.9** (modulo the missing derivative prime typo on $\Lambda^{-1}(\varphi)$ at `main.tex:1052`): the isometric isomorphism $\widehat{\mathcal{B}}(\mathbb{D}, X^*) \simeq (\mathcal{G}(\mathbb{D}) \widehat{\otimes}_\pi X)^* \simeq (\overline{\mathrm{lin}(\Gamma(\mathbb{D})) \otimes X})^*$ (`normBlochDualProjectiveEquiv` and `normBlochDualMoleculeClosureEquiv` in [`ProjectiveDuality.lean`](Papers/arxiv_2308_03491/ProjectiveDuality.lean)).
-- **Statements with partial validity and formalized counterexamples (see [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes))**:
+- **Statements with partial validity and formalized counterexamples (see [Formalization Notes](#formalization-notes))**:
   - **Lemma 1.5**: proves the canonical $L_\infty(\mu)$ primitive $h$ with $p_{\mathcal{B}}(h) \le 1$ (and $= 1$ when $\mu$ has full support) and $\pi_p^{\mathcal{B}}(I_{\infty,p} \circ h) \le 1$, while refuting the unconditional equalities $p_{\mathcal{B}}(h) = 1$ and $\pi_p^{\mathcal{B}}(h) = 1$ at $\mu = \delta_0$.
   - **Theorem 1.6**: proves `(ii) => (i)` with $\pi_p^{\mathcal{B}}(f) \le \|T\|\,p_{\mathcal{B}}(h)$, and refutes `(i) => (ii)` at $p = 2, X = \ell_1(\mathbb{N})$ as well as the infimum equality $\pi_2^{\mathcal{B}}(f) = \inf \{\|T\|\,p_{\mathcal{B}}(h)\}$ even among factorizable mappings into $\ell_1(\mathbb{N})$.
   - **Corollary 1.7**: refutes both weak compactness in general Banach spaces (on $\ell_1(\mathbb{N})$) and norm compactness in reflexive spaces (on $\ell_2(\mathbb{N})$) for every $1 \le p \le \infty$.
   - **Proposition 2.4**: proves $\|\gamma\| = \pi(\gamma)$ under the genuine projective norm $\pi$ on `lin(Γ(𝔻)) ⊗ X` (`projectiveTensorMoleculeEquiv`), proves $\|\gamma\| \le \pi_{\mathrm{atom}}(\gamma)$ for the atomic formula (`main.tex:716`), and refutes $\|\gamma\| = \pi_{\mathrm{atom}}(\gamma)$ at $\gamma = \gamma_0 \otimes 1 - \gamma_{1/8} \otimes 1$.
   - **Theorem 2.8** and **Corollary 2.9** ($d_1^{\widehat{\mathcal{B}}}$ deduction route): prove the complex linear isometric embeddings of $\Pi_p^{\widehat{\mathcal{B}}}(\mathbb{D}, X^*)$ and $\widehat{\mathcal{B}}(\mathbb{D}, X^*)$ into the duals of the completed $p$-Chevet–Saphar molecule spaces, prove the coincidence of the weak* topology with pointwise $\sigma(X^*, X)$-convergence on every closed ball (in particular the unit ball), and refute surjectivity into the $d_{p^*}^{\widehat{\mathcal{B}}}$ completion dual for $X = \mathbb{C}$ and every $1 \le p \le \infty$ (while Corollary 2.9 itself holds in full under the genuine projective norm $\pi$ via [`ProjectiveDuality.lean`](Papers/arxiv_2308_03491/ProjectiveDuality.lean)).
 - **Boundary**: The two closing open questions in Section 2.4 (`main.tex` lines 1065–1072) are informal remarks rather than theorem claims.
-
-## Refuted Key Results
-
-All counterexamples below are formalized unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on genuine canonical carriers; all sound upstream and independent claims across Sections 1–2 are proved in full.
-
-- **Lemma 1.5** (`main.tex:425-428`, `arXiv:2308.03491v2`): unconditional equalities $p_{\mathcal{B}}(h) = 1$ and $\pi_p^{\mathcal{B}}(h) = 1$ refuted by `Papers.arxiv_2308_03491.not_forall_pSummingBlochConst_bloch_primitive_Lp_top` (at $\mu = \delta_0$). No downstream results omitted: Theorem 1.6 `(ii) => (i)` and Theorem 1.8 use only the valid bound $p_{\mathcal{B}}(h) \le 1$ and $\pi_p^{\mathcal{B}}(I_{\infty,p} \circ h) \le 1$ from `exists_bloch_primitive_Lp_top`.
-- **Theorem 1.6** (`main.tex:448-462`, `arXiv:2308.03491v2`): `(i) => (ii)` refuted by `Papers.arxiv_2308_03491.not_pietschFactorization_of_pSumming` (at $p = 2, X = \ell_1(\mathbb{N})$), and infimum equality $\pi_2^{\mathcal{B}}(f) = \inf\{\|T\|\,p_{\mathcal{B}}(h)\}$ refuted even among factorizable maps by `Papers.arxiv_2308_03491.not_pSummingBlochConst_eq_sInf_pietschFactorization`. No downstream results omitted: Corollary 1.7 is directly refuted below and Theorem 1.8 does not use `(i) => (ii)`.
-- **Corollary 1.7** (`main.tex:509-515`, `arXiv:2308.03491v2`): weak compactness in general Banach spaces refuted by `Papers.arxiv_2308_03491.not_forall_isWeaklyCompactBloch_of_pSumming`, and norm compactness in reflexive spaces refuted by `Papers.arxiv_2308_03491.not_forall_isCompactBloch_of_reflexive_pSumming` and `Papers.arxiv_2308_03491.not_forall_reflexive_isCompactBloch_of_pSumming`. No downstream results omitted.
-- **Proposition 2.4** (`main.tex:708-718`, `arXiv:2308.03491v2`): atomic projective norm equality $\|\gamma\| = \pi_{\mathrm{atom}}(\gamma)$ (`main.tex:716`) refuted by `Papers.arxiv_2308_03491.exists_norm_lt_atomicProjectiveNorm` (while under `main.tex:702`'s genuine projective norm $\pi$, `projectiveTensorMoleculeEquiv` proves $\|\gamma\| = \pi(\gamma)$). No downstream results omitted: in `v2`, Theorem 2.6 proceeds directly without Proposition 2.4, and Corollary 2.9 holds under $\pi$.
-- **Theorem 2.8** (`main.tex:959-972`, `arXiv:2308.03491v2`) & **Corollary 2.9** $d_1^{\widehat{\mathcal{B}}}$-deduction route (`main.tex:1040-1055`, `arXiv:2308.03491v2`): surjectivity of $\Lambda$ into $(\mathcal{G}(\mathbb{D}) \widehat{\otimes}_{d_{p^*}^{\widehat{\mathcal{B}}}} X)^*$ refuted for $X = \mathbb{C}$ and every $1 \le p \le \infty$ by `Papers.arxiv_2308_03491.not_surjective_pSummingDualMoleculeIsometry` and `Papers.arxiv_2308_03491.not_surjective_normBlochDualMoleculeIsometry` (whereas under the genuine projective tensor norm $\pi$, Corollary 2.9's isomorphism $\widehat{\mathcal{B}}(\mathbb{D}, X^*) \simeq (\mathcal{G}(\mathbb{D}) \widehat{\otimes}_\pi X)^*$ holds in full via `normBlochDualProjectiveEquiv` and `normBlochDualMoleculeClosureEquiv`). No downstream results omitted.
 
 ## Canonical Carriers and Reused Infrastructure
 
@@ -112,12 +103,14 @@ lake exe module-system Papers.arxiv_2308_03491
 This document records the places in `main.tex` (`arXiv:2308.03491v2`,
 M. G. Cabrera-Padilla, A. Jiménez-Vargas, and D. Ruiz-Casternado, *p-Summing Bloch mappings on the
 complex unit disc*) where literal claims or intermediate proof arguments do not hold as stated,
-together with compiling Lean 4 counterexamples on genuine canonical carriers and verified repairs
-under standard Lean axioms.
+together with compiling Lean 4 counterexamples formalized unconditionally on genuine canonical
+carriers and verified repairs under **standard Lean axioms** (`propext`, `Classical.choice`,
+`Quot.sound`); all sound upstream and independent claims across Sections 1–2 are proved in full,
+and no downstream results are omitted.
 
 ---
 
-### 1. Lemma 1.5 (`main.tex:425-446`)
+### 1. Lemma 1.5 (`main.tex:425-446`, `arXiv:2308.03491v2`)
 
 - **Source statement and proof**: Asserts that for every regular Borel probability measure $\mu$ on
   $(B_{\widehat{\mathcal{B}}(\mathbb{D})}, w^*)$, there exists $h \in \widehat{\mathcal{B}}(\mathbb{D},
@@ -132,11 +125,14 @@ under standard Lean axioms.
   every $g$ in the support of $\mu$ has $g'(z) = 0$, so $j_\infty(\iota_{\mathbb{D}}(z)) = 0$ in
   $L_\infty(\mu)$, forcing $h = 0$ and hence $p_{\mathcal{B}}(h) = 0 \ne 1$ and
   $\pi_p^{\mathcal{B}}(h) = 0 \ne 1$. This is formalized in
-  `not_forall_pSummingBlochConst_bloch_primitive_Lp_top`
+  `Papers.arxiv_2308_03491.not_forall_pSummingBlochConst_bloch_primitive_Lp_top`
   ([`PietschFactorization.lean`](Papers/arxiv_2308_03491/PietschFactorization.lean)). Moreover, even for $\mu$ with full
   support, the bound on $\pi_p^{\mathcal{B}}(h)$ cannot replace the joint supremum
   $\sup_{g} (\sum_i |\lambda_i|^p |g'(z_i)|^p)^{1/p}$ with the $\ell_p$ norm of termwise suprema
-  $(\sum_i |\lambda_i|^p (1 - |z_i|^2)^{-p})^{1/p}$ without an $L_\infty \to L_p$ step.
+  $(\sum_i |\lambda_i|^p (1 - |z_i|^2)^{-p})^{1/p}$ without an $L_\infty \to L_p$ step. No
+  downstream results are omitted: Theorem 1.6 `(ii) => (i)` and Theorem 1.8 use only the valid
+  bound $p_{\mathcal{B}}(h) \le 1$ and $\pi_p^{\mathcal{B}}(I_{\infty,p} \circ h) \le 1$ from
+  `exists_bloch_primitive_Lp_top`.
 - **Formalized repair**: `exists_bloch_primitive_Lp_top`
   ([`PietschFactorization.lean`](Papers/arxiv_2308_03491/PietschFactorization.lean)) constructs $h \in
   \widehat{\mathcal{B}}(\mathbb{D}, L_\infty(\mu))$ with $h' = j_\infty \circ \iota_{\mathbb{D}}$
@@ -151,7 +147,7 @@ under standard Lean axioms.
 
 ---
 
-### 2. Theorem 1.6 `(i) => (ii)` and Infimum Equality (`main.tex:448-499`)
+### 2. Theorem 1.6 `(i) => (ii)` and Infimum Equality (`main.tex:448-499`, `arXiv:2308.03491v2`)
 
 - **Source statement and proof**: Asserts that for every $1 \le p < \infty$ and every complex Banach
   space $X$, a normalized Bloch mapping $f \in \widehat{\mathcal{B}}(\mathbb{D}, X)$ is $p$-summing
@@ -167,7 +163,7 @@ under standard Lean axioms.
 - **Mathematical issues and counterexamples**:
   1. Both norm steps in lines 483–484 fail in general on $L_p(\mu)$, and the implication `(i) => (ii)`
      itself does not hold for general Banach spaces. Specifically,
-     `not_pietschFactorization_of_pSumming`
+     `Papers.arxiv_2308_03491.not_pietschFactorization_of_pSumming`
      ([`PietschFactorization.lean`](Papers/arxiv_2308_03491/PietschFactorization.lean)) shows that at $p = 2$ and
      $X = \ell_1(\mathbb{N})$, the lacunary holomorphic map `lacunaryLpMap 1` satisfies
      `IsPSummingBloch 2 f` (in fact `IsPSummingBloch 1 f` via Khintchine's $L_4$–$L_2$ inequality,
@@ -180,7 +176,7 @@ under standard Lean axioms.
   2. Even restricted to mappings that *do* satisfy `(ii)` (`IsPietschBlochFactorizable 2 f`), the
      infimum equality $\pi_p^{\mathcal{B}}(f) = \inf\{\|T\|\,p_{\mathcal{B}}(h)\}$ (and attainment at
      $\pi_p^{\mathcal{B}}(f)$) at `main.tex` line 461 fails in general. Specifically,
-     `not_pSummingBlochConst_eq_sInf_pietschFactorization`
+     `Papers.arxiv_2308_03491.not_pSummingBlochConst_eq_sInf_pietschFactorization`
      ([`PietschCounterexample.lean`](Papers/arxiv_2308_03491/PietschCounterexample.lean)) shows that the finite-coordinate
      truncation $f_N : \mathbb{D} \to \ell_1(\mathbb{N})$ (`N = 10 \cdot 250000`) of
      `lacunaryLpMap 1` admits an explicit Pietsch factorization through a finite uniform probability
@@ -189,6 +185,8 @@ under standard Lean axioms.
      the Hilbert space $L_2(\mu)$ forces $\|T\|\,p_{\mathcal{B}}(h) \ge \sqrt{250000}/4 = 125 >
      64\sqrt{3}$ for every Pietsch factorization $(\mu, T, h)$ of $f_N$, so $\pi_2^{\mathcal{B}}(f_N)
      < \inf\{\|T\|\,p_{\mathcal{B}}(h)\}$.
+  No downstream results are omitted: Corollary 1.7 is directly addressed below and Theorem 1.8 does
+  not use `(i) => (ii)`.
 - **Formalized valid direction**: `isPSummingBloch_of_pietschFactorization` and
   `isPSummingBloch_of_isPietschBlochFactorizable`
   ([`PietschFactorization.lean`](Papers/arxiv_2308_03491/PietschFactorization.lean)) prove `(ii) => (i)` together with the
@@ -196,22 +194,23 @@ under standard Lean axioms.
 
 ---
 
-### 3. Corollary 1.7 (`main.tex:509-521`)
+### 3. Corollary 1.7 (`main.tex:509-521`, `arXiv:2308.03491v2`)
 
 - **Source statement**: Derived from Theorem 1.6 `(i) => (ii)`, asserts for $1 \le p < \infty$ that
   (1) every $p$-summing Bloch mapping $\mathbb{D} \to X$ is weakly compact Bloch, and (2) if $X$ is
   reflexive, every $p$-summing Bloch mapping $\mathbb{D} \to X$ is compact Bloch.
 - **Mathematical issue and counterexamples**: Both conclusions fail for every $1 \le p \le \infty$:
-  1. `not_forall_isWeaklyCompactBloch_of_pSumming` ([`BlochIdeals.lean`](Papers/arxiv_2308_03491/BlochIdeals.lean)) shows
+  1. `Papers.arxiv_2308_03491.not_forall_isWeaklyCompactBloch_of_pSumming` ([`BlochIdeals.lean`](Papers/arxiv_2308_03491/BlochIdeals.lean)) shows
      that `lacunaryLpMap 1` is $p$-summing Bloch into $\ell_1(\mathbb{N})$ (`lp (fun _ : ℕ ↦ ℂ) 1`)
      for every $1 \le p \le \infty$, yet `(1 - |z|^2) f'(z)` evaluated along the dyadic sequence
      $r_k = (1 - 2^{-k})^{1/2}$ is asymptotic to $(e_k)$ in $\ell_1(\mathbb{N})$ and is not
      relatively weakly compact (`not_isCompact_closure_weak_lacunaryBlochRange_one`).
-  2. `not_forall_isCompactBloch_of_reflexive_pSumming` and
-     `not_forall_reflexive_isCompactBloch_of_pSumming` ([`BlochIdeals.lean`](Papers/arxiv_2308_03491/BlochIdeals.lean)) show
+  2. `Papers.arxiv_2308_03491.not_forall_isCompactBloch_of_reflexive_pSumming` and
+     `Papers.arxiv_2308_03491.not_forall_reflexive_isCompactBloch_of_pSumming` ([`BlochIdeals.lean`](Papers/arxiv_2308_03491/BlochIdeals.lean)) show
      that `lacunaryLpMap 2` is $p$-summing Bloch into the reflexive Hilbert space
      $\ell_2(\mathbb{N})$ (`lp.surjective_inclusionInDoubleDual`), yet its Bloch range is not
      relatively norm-compact (`not_isCompact_closure_lacunaryBlochRange_two`).
+  No downstream results are omitted.
 
 ---
 
@@ -237,7 +236,7 @@ under standard Lean axioms.
 
 ---
 
-### 5. Proposition 2.4 (`main.tex:700-767`)
+### 5. Proposition 2.4 (`main.tex:700-767`, `arXiv:2308.03491v2`)
 
 - **Source statement and proof**: Asserts that $\|\gamma\| = \pi(\gamma)$ for every
   $\gamma \in \mathrm{lin}(\Gamma(\mathbb{D})) \otimes X$, where $\|\gamma\|$ is the operator norm on
@@ -258,10 +257,11 @@ under standard Lean axioms.
     atoms, so $z \mapsto \gamma_z \otimes x$ is discontinuous ($\pi_{\mathrm{atom}}(\gamma_z
     \otimes x - \gamma_a \otimes x) \ge \|x\|/(1 - |z|^2) + \|x\|/(1 - |a|^2) \ge 2\|x\|$ for
     $z \ne a$). As a result, $\|\gamma\| = \pi_{\mathrm{atom}}(\gamma)$ fails even for $X =
-    \mathbb{C}$: `exists_norm_lt_atomicProjectiveNorm` ([`BlochMolecules.lean`](Papers/arxiv_2308_03491/BlochMolecules.lean))
+    \mathbb{C}$: `Papers.arxiv_2308_03491.exists_norm_lt_atomicProjectiveNorm` ([`BlochMolecules.lean`](Papers/arxiv_2308_03491/BlochMolecules.lean))
     takes $\gamma = (\gamma_0 - \gamma_{1/8}) \otimes 1$ and proves $\|\gamma\| \le 16/27$ via
     Cauchy's integral formula on $C(0, 1/2)$, whereas linear independence of Bloch atoms forces
-    $\pi_{\mathrm{atom}}(\gamma) \ge 2$.
+    $\pi_{\mathrm{atom}}(\gamma) \ge 2$. No downstream results are omitted: in `v2`, Theorem 2.6
+    proceeds directly without Proposition 2.4, and Corollary 2.9 holds under $\pi$.
 - **Formalized valid portion and Theorem 2.6 (`v2`)**: `norm_le_atomicProjectiveNorm`
   ([`BlochMolecules.lean`](Papers/arxiv_2308_03491/BlochMolecules.lean)) proves $\|\gamma\| \le \pi_{\mathrm{atom}}(\gamma)$,
   and `projectiveTensorMoleculeEquiv` ([`ProjectiveDuality.lean`](Papers/arxiv_2308_03491/ProjectiveDuality.lean)) proves
@@ -273,7 +273,7 @@ under standard Lean axioms.
 
 ---
 
-### 6. Theorem 2.8 (`main.tex:959-1038`) and Corollary 2.9 (`main.tex:1040-1055`)
+### 6. Theorem 2.8 (`main.tex:959-1038`, `arXiv:2308.03491v2`) and Corollary 2.9 (`main.tex:1040-1055`, `arXiv:2308.03491v2`)
 
 - **Source statement and proof**: Assert that for every $1 \le p \le \infty$ and every complex
   Banach space $X$, the canonical linear map $\Lambda : \Pi_p^{\widehat{\mathcal{B}}}(\mathbb{D},
@@ -300,11 +300,12 @@ under standard Lean axioms.
      to $\varphi \in (\mathcal{G}(\mathbb{D}) \widehat{\otimes}_{d_{p^*}^{\widehat{\mathcal{B}}}}
      \mathbb{C})^*$, yet $\varphi(\gamma_z \otimes 1) = \mathbf{1}_{\{0\}}(z)$ is discontinuous at
      $z = 0$ and cannot equal $f'(z)(1)$ for any holomorphic $f$. Theorems
-     `not_surjective_pSummingDualMoleculeIsometry` and `not_surjective_normBlochDualMoleculeIsometry`
+     `Papers.arxiv_2308_03491.not_surjective_pSummingDualMoleculeIsometry` and
+     `Papers.arxiv_2308_03491.not_surjective_normBlochDualMoleculeIsometry`
      ([`BlochDuality.lean`](Papers/arxiv_2308_03491/BlochDuality.lean)) prove non-surjectivity into the
      $d_{p^*}^{\widehat{\mathcal{B}}}$ completion dual on $X = \mathbb{C}$ for every $1 \le p \le
      \infty$ (refuting both Theorem 2.8's surjectivity and Corollary 2.9's $d_1^{\widehat{\mathcal{B}}}$
-     deduction route at `main.tex:1040`).
+     deduction route at `main.tex:1040`). No downstream results are omitted.
   2. At `main.tex` lines 967 and 1052, the inverse formula writes $\langle \Lambda^{-1}(\varphi)(z),
      x \rangle = \langle \varphi, \gamma_z \otimes x \rangle$ without the derivative prime; since
      $\Lambda(f)(\gamma_z \otimes x) = \langle f'(z), x \rangle$ and $\Lambda^{-1}(\varphi)(0) = 0$,

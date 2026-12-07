@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. S. C. Prentice, "Enhancing the accuracy
-   of the Taylor polynomial by determining the remainder term", arXiv:2302.09216 (v1),
-   https://arxiv.org/abs/2302.09216v1. Original paper copyright (c) 2023 the author(s), licensed
+   of the Taylor polynomial by determining the remainder term", arXiv:2302.09216 (v4),
+   https://arxiv.org/abs/2302.09216v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -32,7 +32,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Polynomial Remainder Approximation and Uniform Spline Error Bounds
 
 This module formalizes Section 5 ("Polynomial Approximation of the Remainder") and Section 7
-("Appendix") of `arXiv:2302.09216v1`:
+("Appendix") of `arXiv:2302.09216v4`:
 
 1. **Enhanced Taylor approximation `T₁(x) + P_R(x)` and error decomposition**:
    - `fifthOrderTaylor` (`T₅(x)`) and agreement with Mathlib's `taylorWithinEval` of degree `5`
@@ -118,7 +118,7 @@ This module formalizes Section 5 ("Polynomial Approximation of the Remainder") a
 
 ## Source correspondence
 
-* `prentice_jsc_arxiv.tex` (`arXiv:2302.09216v1`):
+* `prentice_jsc_arxiv.tex` (`arXiv:2302.09216v4`):
   - Section 5 (`prentice_jsc_arxiv.tex:251-315`, , Table 1):
     `fifthOrderTaylor`, `fifthOrderTaylor_eq_taylorWithinEval`, `enhancedTaylorApprox`,
     `enhancedTaylorError`, `polynomial_mul_sq_sub_degree_le_five`,

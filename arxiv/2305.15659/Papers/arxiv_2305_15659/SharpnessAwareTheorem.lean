@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ali Jadbabaie, Suvrit Sra,
-   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v1),
-   https://arxiv.org/abs/2305.15659v1. Original paper copyright (c) 2023 the author(s), licensed
+   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v3),
+   https://arxiv.org/abs/2305.15659v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -51,16 +51,25 @@ Perturbation algorithm (`Algorithm 2`), establishing:
 
 - Main escape and refinement guarantee for Sharpness-Aware Perturbation: `main_ICML.tex`
   (Section 4.1,
-  lines 641--649, and Appendix C, lines 1007--1126, `arXiv:2305.15659v1`).
+  lines 641--649, and Appendix C, lines 1007--1126, `arXiv:2305.15659v3`).
 - Remark 2 sample-gradient well-definedness: `main_ICML.tex`
-  (Section 4.1, lines 589--593, `arXiv:2305.15659v1`).
+  (Section 4.1, lines 589--593, `arXiv:2305.15659v3`).
 
 ## Formalization Notes
 
-- In `Appendix C` (`\label{pf:thm:SAM}`, line 1122 of `main_ICML.tex`), the algebraic product
-  `O(ε³ · ε⁻¹ log(1 / ε))` is written as `O(ε⁻² log(1 / ε))` instead of `O(ε² log(1 / ε))`;
-  `sam_gd_refinement` proves the sharp `O(ε²)` bound and `sam_gd_exponent_counterexample`
-  certifies the exponent sign error.
+- In `Appendix C` (`main_ICML.tex:1122`), the algebraic product `O(ε³ · ε⁻¹ log(1 / ε))` is
+  written as `O(ε⁻² log(1 / ε))` instead of `O(ε² log(1 / ε))`; `sam_gd_refinement` proves the
+  sharp `O(ε²)` bound and `sam_gd_exponent_counterexample` certifies the exponent sign discrepancy.
+- As in `RandomlySmoothedEscape.lean`, `sam_escape_sharp_minima` refines the warm-up
+  initialization neighborhood to `ζ₀ ∈ (0, ζ)` because `x₀ ∈ Metric.thickening ζ XStar` can
+  exit `Metric.thickening ζ XStar` on the first warm-up step under `LocalMinimaNeighborhood` and
+  `SmoothnessBounds` (`fullThickening_warmup_exit_counterexample` in
+  `WarmupExitCounterexample.lean` and `fullThickening_sam_warmup_exit_counterexample` in
+  `WarmupSAMExitCounterexample.lean`), while `sam_escape_sharp_minima_from_basin` applies on the
+  full invariant basin inside `Metric.thickening ζ XStar`.
+- The nonvanishing sample-gradient hypothesis (`Remark 2`, `main_ICML.tex:589--593`) is quantified
+  over reachable trajectories of length `T' ≤ T + 1` with discrete perturbation signs
+  `σ ∈ {-1, 1}`.
 -/
 
 open Filter MeasureTheory Metric ProbabilityTheory Set Topology
@@ -233,7 +242,7 @@ private lemma continuousOn_grad_trace_comp_Phi_thickening
   have hg_lip : ∀ u ∈ Metric.thickening ζ XStar, ∀ v ∈ Metric.thickening ζ XStar,
       ‖fderiv ℝ Φ u (gradient (normalizedHessianTrace f) u) -
           fderiv ℝ Φ v (gradient (normalizedHessianTrace f) v)‖ ≤
-        (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) * ‖u - v‖ := by
+        (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) * ‖u - v‖ := by
     intro u hu v hv
     let u₁ := gradient (normalizedHessianTrace f) u
     let u₂ := gradient (normalizedHessianTrace f) v
@@ -245,7 +254,7 @@ private lemma continuousOn_grad_trace_comp_Phi_thickening
           ≤ ‖fderiv ℝ Φ u - fderiv ℝ Φ v‖ * ‖u₁‖ + ‖fderiv ℝ Φ v‖ * ‖u₁ - u₂‖ :=
             (norm_add_le _ _).trans (add_le_add (ContinuousLinearMap.le_opNorm _ _)
               (ContinuousLinearMap.le_opNorm _ _))
-      _ ≤ (sb.bound_d2Phi * ‖u - v‖) * sb.bound_d3f + sb.bound_dPhi * (sb.bound_d4f * ‖u - v‖) :=
+      _ ≤ (sb.boundD2Phi * ‖u - v‖) * sb.boundD3f + sb.boundDPhi * (sb.boundD4f * ‖u - v‖) :=
           add_le_add
             (mul_le_mul (sb.lipschitz_fderiv_Phi u hu v hv)
               (norm_gradient_normalizedHessianTrace_le hnb.contDiffOn_f sb hu) (norm_nonneg _)
@@ -253,11 +262,11 @@ private lemma continuousOn_grad_trace_comp_Phi_thickening
             (mul_le_mul (sb.norm_fderiv_Phi_le v hv)
               (lipschitz_gradient_normalizedHessianTrace hnb.contDiffOn_f sb hu hv)
               (norm_nonneg _) sb.bound_dPhi_pos.le)
-      _ = (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) * ‖u - v‖ := by ring
+      _ = (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) * ‖u - v‖ := by ring
   have hg_cont : ContinuousOn (fun u ↦ fderiv ℝ Φ u (gradient (normalizedHessianTrace f) u))
       (Metric.thickening ζ XStar) := by
     refine Metric.continuousOn_iff.mpr fun u hu ε hε ↦ ?_
-    let L0 := sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f
+    let L0 := sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f
     have hL0_pos : 0 < L0 := add_pos (mul_pos sb.bound_d2Phi_pos sb.bound_d3f_pos)
       (mul_pos sb.bound_dPhi_pos sb.bound_d4f_pos)
     refine ⟨ε / L0, div_pos hε hL0_pos, fun v hv huv ↦ ?_⟩
@@ -466,7 +475,7 @@ private def samCInit {n : ℕ} {p : Fin n → E → ℝ} {y : Fin n → ℝ} {el
     (ssb : SampleSmoothnessBounds n p y ell fi sb) : ℝ :=
   let L0 := samL0 hn sb ssb
   let c_η := samCEta hn α sb ssb
-  let C_η := 1 / (c_η * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)
+  let C_η := 1 / (c_η * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)
   let C_ρ := 1 / (128 * L0)
   (1 / α) * ((4 * sb.beta ^ (5 / 2 : ℝ) / α) * Real.sqrt C_η * C_ρ)
 
@@ -530,7 +539,7 @@ private lemma sam_dist_le_sqrt_eps
     {d : ℕ} (hd : 0 < d) {ε δ : ℝ} (hε_pos : 0 < ε) (hδ_pos : 0 < δ) (hδ_lt : δ < 1) :
     let L0 := samL0 hn sb ssb
     let c_η := samCEta hn α sb ssb
-    let C_η := 1 / (c_η * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)
+    let C_η := 1 / (c_η * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)
     let C_ρ := 1 / (128 * L0)
     let ν := samNu d ε
     let η := C_η * ν * δ * ε
@@ -598,20 +607,21 @@ private lemma sam_escape_apply_markov
     (hΔ_pos : 0 < Δ)
     (hT0_ceil_le : (T0 : ℝ) ≤ (δ / 2) * (T : ℝ))
     (hK_le : sb.beta + (sb.beta + Δ) * (K : ℝ) ≤ (δ / 2) * (T : ℝ) * Δ)
-    (hη_raw : 1 / (c_η * samL0 her.n_pos sb ssb * sb.bound_dPhi ^ 2 * sb.beta ^ 2) *
+    (hη_raw : 1 / (c_η * samL0 her.n_pos sb ssb * sb.boundDPhi ^ 2 * sb.beta ^ 2) *
       samNu (Module.finrank ℝ E) ε * δ * ε = η)
     (hρ_raw : 1 / (128 * samL0 her.n_pos sb ssb) *
       samNu (Module.finrank ℝ E) ε * δ * Real.sqrt ε = ρ)
     (heps0_raw : (4 * sb.beta ^ (5 / 2 : ℝ) / α) * Real.sqrt η * ρ = eps0)
-    (hD_raw : samL0 her.n_pos sb ssb ^ 3 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 = D)
+    (hD_raw : samL0 her.n_pos sb ssb ^ 3 * sb.boundDPhi ^ 2 * sb.beta ^ 2 = D)
     (hΔ_eq : 1 / (16 * 128 ^ 2 * c_η * D) * (Module.finrank ℝ E : ℝ) *
       samNu (Module.finrank ℝ E) ε ^ 3 * δ ^ 3 * ε ^ 3 = Δ)
     {x0 : E}
-    (hbounds : ∀ samples : Fin T → Fin n × ℝ, (∀ s : Fin T, |(samples s).2| ≤ 1) →
+    (hbounds : ∀ samples : Fin T → Fin n × ℝ,
+      (∀ s : Fin T, (samples s).2 ∈ ({-1, 1} : Set ℝ)) →
       (∀ t (ht : t ≤ T),
         samIterate f fi η η' ρ eps0 x0 samples t ht ∈ Metric.thickening (ζ - ρ) XStar ∧
         ∀ i : Fin n, gradient (fi i) (samIterate f fi η η' ρ eps0 x0 samples t ht) ≠ 0) ∧
-      (∀ q_T : Fin n × ℝ, |q_T.2| ≤ 1 →
+      (∀ q_T : Fin n × ℝ, q_T.2 ∈ ({-1, 1} : Set ℝ) →
         samStep f fi η η' ρ eps0 (samIterate f fi η η' ρ eps0 x0 samples T le_rfl) q_T ∈
           Metric.thickening (ζ - ρ) XStar ∧
         ∀ i : Fin n, gradient (fi i) (samStep f fi η η' ρ eps0
@@ -671,8 +681,11 @@ private lemma sam_escape_apply_markov
     fun ω₁ t ht ↦ samIterate f fi η η' ρ eps0 x0 (toRealPath ω₁) t ht
   let bStep : E → (Fin n × Bool) → E :=
     fun x q ↦ samStep f fi η η' ρ eps0 x (boolSampleToReal q)
-  have hb_sigma : ∀ ω₁ : Fin T → Fin n × Bool, ∀ s : Fin T, |(toRealPath ω₁ s).2| ≤ 1 :=
-    fun ω₁ s ↦ boolSampleToReal_abs_le_one (ω₁ s)
+  have hb_rad : ∀ q : Fin n × Bool, (boolSampleToReal q).2 ∈ ({-1, 1} : Set ℝ) := fun q ↦ by
+    cases hq : q.2 <;> simp [boolSampleToReal, boolSign, hq]
+  have hb_sigma :
+      ∀ ω₁ : Fin T → Fin n × Bool, ∀ s : Fin T, (toRealPath ω₁ s).2 ∈ ({-1, 1} : Set ℝ) :=
+    fun ω₁ s ↦ hb_rad (ω₁ s)
   have hc_ge : samCEta her.n_pos α sb ssb ≤ c_η := le_of_eq hc_eq.symm
   have hmarkov := markov_escape_high_prob
     (samBoolStepMeasure n)
@@ -684,8 +697,7 @@ private lemma sam_escape_apply_markov
     hmstep (fun x hx q ↦ hagree_u0 x hx.1 q)
     (fun ω₁ t ht ↦ (hbounds (toRealPath ω₁) (hb_sigma ω₁)).1 t ht)
     (fun ω₁ q_T ↦
-      (hbounds (toRealPath ω₁) (hb_sigma ω₁)).2.1 (boolSampleToReal q_T)
-        (boolSampleToReal_abs_le_one q_T))
+      (hbounds (toRealPath ω₁) (hb_sigma ω₁)).2.1 (boolSampleToReal q_T) (hb_rad q_T))
     hψ_cont sb.beta_pos hψ_range
     (Good := GoodSet)
     (ElseSet := {x : E | eps0 < ‖gradient f x‖})
@@ -833,12 +845,12 @@ theorem sam_escape_sharp_minima_from_basin
     (her : EmpiricalRiskLoss n p y ell fi f XStar)
     (ssb : SampleSmoothnessBounds n p y ell fi sb) :
     let L0 := samL0 her.n_pos sb ssb
-    let D := L0 ^ 3 * sb.bound_dPhi ^ 2 * sb.beta ^ 2
+    let D := L0 ^ 3 * sb.boundDPhi ^ 2 * sb.beta ^ 2
     let c_η := samCEta her.n_pos α sb ssb
     ∃ c > (0 : ℝ), ∃ ε_max > (0 : ℝ),
       ∀ ⦃ε δ η' : ℝ⦄, 0 < ε → ε ≤ ε_max → 0 < δ → δ < 1 →
         let ν := samNu (Module.finrank ℝ E) ε
-        let η := (1 / (c_η * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)) * ν * δ * ε
+        let η := (1 / (c_η * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)) * ν * δ * ε
         let ρ := (1 / (128 * L0)) * ν * δ * Real.sqrt ε
         let eps0 := (4 * sb.beta ^ (5 / 2 : ℝ) / α) * Real.sqrt η * ρ
         ∀ ⦃x0 : E⦄, x0 ∈ Metric.thickening ζ XStar →
@@ -846,8 +858,8 @@ theorem sam_escape_sharp_minima_from_basin
           ∀ ⦃T : ℕ⦄,
             ⌈(2 * sb.beta * D) /
               (c * (Module.finrank ℝ E : ℝ) * ν ^ 3 * δ ^ 4 * ε ^ 3)⌉₊ ≤ T →
-            (∀ (T' : ℕ) (samples : Fin T' → Fin n × ℝ),
-              (∀ s : Fin T', |(samples s).2| ≤ 1) →
+            (∀ (T' : ℕ), T' ≤ T + 1 → ∀ (samples : Fin T' → Fin n × ℝ),
+              (∀ s : Fin T', (samples s).2 ∈ ({-1, 1} : Set ℝ)) →
               ∀ t (ht : t ≤ T') (i : Fin n),
                 gradient (fi i) (samIterate f fi η η' ρ eps0 x0 samples t ht) ≠ 0) →
             1 - 2 * δ ≤
@@ -859,7 +871,7 @@ theorem sam_escape_sharp_minima_from_basin
   intro L0 D c_η
   have hα_pos : 0 < α := hnb.alpha_pos
   have hβ_pos : 0 < sb.beta := sb.beta_pos
-  have hdPhi_pos : 0 < sb.bound_dPhi := sb.bound_dPhi_pos
+  have hdPhi_pos : 0 < sb.boundDPhi := sb.bound_dPhi_pos
   have hd_nat : 0 < Module.finrank ℝ E := Module.finrank_pos
   have hL0_pos : 0 < L0 := samL0_pos her.n_pos sb ssb
   have hD_pos : 0 < D := mul_pos (mul_pos (pow_pos hL0_pos 3) (pow_pos hdPhi_pos 2))
@@ -906,23 +918,32 @@ theorem sam_escape_sharp_minima_from_basin
     (by simp only [Nat.cast_zero]; exact (mul_pos (half_pos hδ_pos) (Nat.cast_pos.mpr hT_pos)).le)
     hK_le rfl rfl rfl rfl hΔ_eq ?_
   intro samples hσ
+  have hσ_abs : ∀ s : Fin T, |(samples s).2| ≤ 1 := fun s ↦ by
+    have h := hσ s
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
+    rcases h with h | h <;> rw [h] <;> norm_num
   have hstay := samIterate_stay_near hnb sb her ssb hη_pos hη_beta hη_alpha hρ_pos.le hη_rho h4ρ_lt
-    le_rfl hx0 hbasin hσ (η' := η')
-  refine ⟨fun t ht ↦ ⟨hmem_sub (hstay t ht).1 (hstay t ht).2.2.2, hwd T samples hσ t ht⟩,
+    le_rfl hx0 hbasin hσ_abs (η' := η')
+  refine ⟨fun t ht ↦ ⟨hmem_sub (hstay t ht).1 (hstay t ht).2.2.2,
+      hwd T (Nat.le_succ T) samples hσ t ht⟩,
     fun q_T hq_T ↦ ?_, ⟨∅, le_rfl, fun k _ hk ↦
       False.elim ((not_lt_of_ge (hstay (k.val + 1) (Nat.succ_le_of_lt k.isLt)).2.2.1) hk)⟩⟩
+  have hq_T_abs : |q_T.2| ≤ 1 := by
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq_T
+    rcases hq_T with h | h <;> rw [h] <;> norm_num
   have hs := samStep_stay_near_of_basin (η' := η') hnb sb her ssb hη_pos hη_beta hη_alpha
-    hρ_pos.le hη_rho h4ρ_lt le_rfl (hstay T le_rfl).1 (hstay T le_rfl).2.1 hq_T
+    hρ_pos.le hη_rho h4ρ_lt le_rfl (hstay T le_rfl).1 (hstay T le_rfl).2.1 hq_T_abs
   have hsnoc := samIterate_snoc_eq f fi η η' ρ eps0 x0 samples q_T
   have hσ_snoc :
-      ∀ s : Fin (T + 1), |((Fin.snoc samples q_T : Fin (T + 1) → Fin n × ℝ) s).2| ≤ 1 := by
+      ∀ s : Fin (T + 1), ((Fin.snoc samples q_T : Fin (T + 1) → Fin n × ℝ) s).2 ∈
+        ({-1, 1} : Set ℝ) := by
     intro s
     refine Fin.lastCases ?_ (fun j ↦ ?_) s
     · simpa only [Fin.snoc_last] using hq_T
     · simpa only [Fin.snoc_castSucc] using hσ j
   refine ⟨hmem_sub hs.1 hs.2.2.2, ?_⟩
   rw [← hsnoc.2]
-  exact hwd (T + 1) (Fin.snoc samples q_T) hσ_snoc (T + 1) le_rfl
+  exact hwd (T + 1) le_rfl (Fin.snoc samples q_T) hσ_snoc (T + 1) le_rfl
 
 private lemma sam_nu_dnv_bound {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε_pos : 0 < ε)
     (hε_le_1 : ε ≤ 1) (hε_le_d2 : ε ≤ 1 / (d : ℝ) ^ 2) :
@@ -1161,8 +1182,8 @@ theorem sam_escape_sharp_minima
           let T := ⌈C_T * (d : ℝ)⁻¹ * ε ^ (-2 : ℝ) * max 1 (1 / ((d : ℝ) ^ 3 * ε)) *
             δ ^ (-4 : ℝ)⌉₊
           ∀ ⦃x0 : E⦄, x0 ∈ Metric.thickening ζ₀ XStar →
-            (∀ (T' : ℕ) (samples : Fin T' → Fin n × ℝ),
-              (∀ s : Fin T', |(samples s).2| ≤ 1) →
+            (∀ (T' : ℕ), T' ≤ T + 1 → ∀ (samples : Fin T' → Fin n × ℝ),
+              (∀ s : Fin T', (samples s).2 ∈ ({-1, 1} : Set ℝ)) →
               ∀ t (ht : t ≤ T') (i : Fin n),
                 gradient (fi i) (samIterate f fi η (1 / sb.beta) ρ eps0 x0 samples t ht) ≠ 0) →
             ((1 / α) * eps0 ≤ C_init * Real.sqrt ε) ∧
@@ -1183,17 +1204,17 @@ theorem sam_escape_sharp_minima
   have hα_pos : 0 < α := hnb.alpha_pos
   have hζ_pos : 0 < ζ := hnb.zeta_pos
   have hβ_pos : 0 < sb.beta := sb.beta_pos
-  have hdPhi_pos : 0 < sb.bound_dPhi := sb.bound_dPhi_pos
+  have hdPhi_pos : 0 < sb.boundDPhi := sb.bound_dPhi_pos
   have hd_nat : 0 < Module.finrank ℝ E := Module.finrank_pos
   let L0 := samL0 her.n_pos sb ssb
   have hL0_pos : 0 < L0 := samL0_pos her.n_pos sb ssb
-  let D : ℝ := L0 ^ 3 * sb.bound_dPhi ^ 2 * sb.beta ^ 2
+  let D : ℝ := L0 ^ 3 * sb.boundDPhi ^ 2 * sb.beta ^ 2
   have hD_pos : 0 < D := mul_pos (mul_pos (pow_pos hL0_pos 3) (pow_pos hdPhi_pos 2))
     (pow_pos hβ_pos 2)
   let c_η := samCEta her.n_pos α sb ssb
   have hc_ge : 512 ≤ c_η := samCEta_ge her.n_pos α sb ssb
   have hc_pos : 0 < c_η := by linarith only [hc_ge]
-  let C_η : ℝ := 1 / (c_η * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)
+  let C_η : ℝ := 1 / (c_η * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)
   let C_ρ : ℝ := 1 / (128 * L0)
   let C_eps0 : ℝ := (4 * sb.beta ^ (5 / 2 : ℝ) / α) * Real.sqrt C_η * C_ρ
   have hCη_pos : 0 < C_η := by dsimp [C_η]; positivity
@@ -1333,12 +1354,13 @@ theorem sam_escape_sharp_minima
     exact hmul.trans_eq' heq_l
   have hΔ_eq : 1 / (16 * 128 ^ 2 * c_η * D) * (d : ℝ) * ν ^ 3 * δ ^ 3 * ε ^ 3 = Δ := by
     dsimp only [Δ, c_desc]; field_simp [hc_pos.ne', hD_pos.ne']
-  have hbounds_all : ∀ samples : Fin T → Fin n × ℝ, (∀ s : Fin T, |(samples s).2| ≤ 1) →
+  have hbounds_all : ∀ samples : Fin T → Fin n × ℝ,
+      (∀ s : Fin T, (samples s).2 ∈ ({-1, 1} : Set ℝ)) →
       (∀ t (ht : t ≤ T),
         samIterate f fi η (1 / sb.beta) ρ eps0 x0 samples t ht ∈ Metric.thickening (ζ - ρ) XStar ∧
         ∀ i : Fin n,
           gradient (fi i) (samIterate f fi η (1 / sb.beta) ρ eps0 x0 samples t ht) ≠ 0) ∧
-      (∀ q_T : Fin n × ℝ, |q_T.2| ≤ 1 →
+      (∀ q_T : Fin n × ℝ, q_T.2 ∈ ({-1, 1} : Set ℝ) →
         samStep f fi η (1 / sb.beta) ρ eps0
           (samIterate f fi η (1 / sb.beta) ρ eps0 x0 samples T le_rfl) q_T ∈
             Metric.thickening (ζ - ρ) XStar ∧
@@ -1349,20 +1371,28 @@ theorem sam_escape_sharp_minima
           eps0 < ‖gradient f (samIterate f fi η (1 / sb.beta) ρ eps0 x0 samples (k.val + 1)
             (Nat.succ_le_of_lt k.isLt))‖ →
           k ∈ S) := fun samples hσ ↦ by
+    have hσ_abs : ∀ s : Fin T, |(samples s).2| ≤ 1 := fun s ↦ by
+      have h := hσ s
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
+      rcases h with h | h <;> rw [h] <;> norm_num
     obtain ⟨h1, h2, ⟨S, hScard, hSmem⟩⟩ := sam_warmup_and_post_bounds hnb sb her ssb
       hη_pos hη_beta hη_alpha hρ_pos hη_rho heps0_raw.le heps0_ρ3 h4ρ_lt hζ₀_pos hζ₀_rad
-      hζ_sub hx0 hT0_bd hT0_pos_bd hT0_le_T K hK_bd samples hσ
-    refine ⟨fun t ht ↦ ⟨h1 t ht, hwd T samples hσ t ht⟩, fun q_T hq_T ↦ ⟨h2 q_T hq_T, ?_⟩,
-      ⟨S, hScard, hSmem⟩⟩
+      hζ_sub hx0 hT0_bd hT0_pos_bd hT0_le_T K hK_bd samples hσ_abs
+    refine ⟨fun t ht ↦ ⟨h1 t ht, hwd T (Nat.le_succ T) samples hσ t ht⟩,
+      fun q_T hq_T ↦ ?_, ⟨S, hScard, hSmem⟩⟩
+    have hq_T_abs : |q_T.2| ≤ 1 := by
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq_T
+      rcases hq_T with h | h <;> rw [h] <;> norm_num
+    refine ⟨h2 q_T hq_T_abs, ?_⟩
     have hsnoc := samIterate_snoc_eq f fi η (1 / sb.beta) ρ eps0 x0 samples q_T
-    have hσ_snoc : ∀ s : Fin (T + 1), |((Fin.snoc samples q_T : Fin (T + 1) → Fin n × ℝ) s).2| ≤
-        1 := by
+    have hσ_snoc : ∀ s : Fin (T + 1),
+        ((Fin.snoc samples q_T : Fin (T + 1) → Fin n × ℝ) s).2 ∈ ({-1, 1} : Set ℝ) := by
       intro s
       refine Fin.lastCases ?_ (fun j ↦ ?_) s
       · simpa only [Fin.snoc_last] using hq_T
       · simpa only [Fin.snoc_castSucc] using hσ j
     rw [← hsnoc.2]
-    exact hwd (T + 1) (Fin.snoc samples q_T) hσ_snoc (T + 1) le_rfl
+    exact hwd (T + 1) le_rfl (Fin.snoc samples q_T) hσ_snoc (T + 1) le_rfl
   have hstage1_raw := sam_escape_apply_markov hnb sb her ssb rfl hε_pos hε_le_sb hδ_pos hδ_lt
     hρ_pos hT_pos hΔ_pos hT0_ceil_le hK_le rfl rfl heps0_raw rfl hΔ_eq hbounds_all
   have hdist_Cinit' : (1 / α) * eps0 ≤ C_init * Real.sqrt ε := by

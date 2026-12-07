@@ -387,7 +387,7 @@ theorem hilbertDist_eq_norm_ratio {x y : HilbertPoint U} (hxy : x ≠ y) :
 
 @[simp]
 theorem hilbertDist_self (x : HilbertPoint U) : hilbertDist U x x = 0 := by
-  classical rw [hilbertDist_def]; simp
+  classical rw [hilbertDist_def U x x]; simp
 
 theorem one_lt_hilbertCrossRatio {x y : HilbertPoint U} (hxy : x ≠ y) :
     1 < hilbertCrossRatio U x y := by

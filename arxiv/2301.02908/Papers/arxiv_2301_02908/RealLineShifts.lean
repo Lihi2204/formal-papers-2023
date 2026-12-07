@@ -11,13 +11,14 @@ module
    README.md.
 -/
 
-public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Monotonicity
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Papers.arxiv_2301_02908.Porosity
 public import Papers.arxiv_2301_02908.RealLineLp
+
+import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
+import Mathlib.MeasureTheory.Function.LpSeminorm.Monotonicity
 
 /-!
 # Weighted Shift Operators on $L^p(\mathbb{R})$ and Non-$\sigma$-Porous Orbit Sets
@@ -57,7 +58,7 @@ of Lebesgue Spaces* (`arXiv:2301.02908v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_02908
 
@@ -71,7 +72,7 @@ private lemma toReal_enorm_ofReal {c : ℝ} (hc : 0 ≤ c) :
   rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg hc, ENNReal.toReal_ofReal hc]
 
 /-- The unit right shift $\alpha(t) = t + 1$ on $\mathbb{R}$ from Theorem 3.19 (line 625). -/
-def realShift (t : ℝ) : ℝ :=
+@[expose] def realShift (t : ℝ) : ℝ :=
   t + 1
 
 /-- Defining formula for `realShift`. -/
@@ -252,7 +253,7 @@ theorem eLpNorm_realWeightedShiftLp_pow (p : ℝ≥0∞) [Fact (1 ≤ p)]
 /-- The lower-bound weight function $y_{\alpha, w}$ from **Theorem 3.19** (line 626), equal on
 $[n, n+1)$ ($n \ge 1$) to $(\inf_{t \in [n, n+1]} \prod_{k=1}^n w(t - k))^{-1}$ and $0$ for
 $t < 1$. -/
-noncomputable def realShiftLowerWeight (w : ℝ → ℝ) (t : ℝ) : ℂ :=
+@[expose] noncomputable def realShiftLowerWeight (w : ℝ → ℝ) (t : ℝ) : ℂ :=
   if 1 ≤ ⌊t⌋ then
     (((sInf ((fun s : ℝ ↦ ∏ k ∈ Finset.Icc 1 ⌊t⌋.toNat, w (s - (k : ℝ))) ''
       unitIntervalSet ⌊t⌋))⁻¹ : ℝ) : ℂ)
@@ -470,7 +471,7 @@ theorem not_isSigmaPorous_realWeightedShiftLp_of_inf_pos (p : ℝ≥0∞) [Fact 
 /-- Aperiodicity on $\mathbb{R}$ (`main.tex:662`): a map $\alpha : \mathbb{R} \to \mathbb{R}$ is
 *aperiodic* if for every compact subset $C \subseteq \mathbb{R}$, there exists $N > 0$ such that
 $\alpha^n(C) \cap C = \varnothing$ for all $n \ge N$. -/
-def IsAperiodicOnReal (α : ℝ → ℝ) : Prop :=
+@[expose] def IsAperiodicOnReal (α : ℝ → ℝ) : Prop :=
   ∀ C : Set ℝ, IsCompact C → ∃ N : ℕ, 0 < N ∧ ∀ n ≥ N, Disjoint ((α^[n]) '' C) C
 
 /-- Defining formula for `IsAperiodicOnReal`. -/

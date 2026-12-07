@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,9 +22,10 @@ import Mathlib.Topology.Compactness.Compact
 Exports geometric thickening/connecting trajectory step bounds (`exists_compact_thickening_loc`,
 `connectMap_step_bounds_loc`), proves the local four-step commutator estimate
 `local_four_step_diff_le`, and establishes local spatial Hölder bounds for $\alpha \in (0, 1 +
-\vartheta]$ in both the general inhomogeneous norm (`local_holder_x_of_le_one_add_theta`) and
-the homogeneous Galilean seminorm (`local_holder_x_galilean_of_le_one_add_theta`) for
-`arXiv:2309.16350v1` under standard Lean axioms.
+\vartheta]$ in the general inhomogeneous norm (`local_holder_x_of_le_one_add_theta`), the
+homogeneous $B_{11}=B_{21}=B_{22}=0$ seminorm (`local_holder_x_homogeneous_of_le_one_add_theta`),
+and the homogeneous Galilean seminorm (`local_holder_x_galilean_of_le_one_add_theta`) for
+`arXiv:2309.16350v2` under standard Lean axioms.
 -/
 
 public section
@@ -779,6 +780,74 @@ theorem local_four_step_diff_le {B : BlockDrift d} (hB : B.NonDegenerate)
 
 /-! ### 3. Local Spatial Hölder Bounds for $\alpha \in (0, 1 + \vartheta]$ -/
 
+private lemma local_holder_x_d_zero {B : BlockDrift 0}
+    {Ω K K₁ : Set (KolmogorovGroup B.toCLM)} {ρ : ℝ}
+    (hK₁Ω : K₁ ⊆ Ω) (hρ : 0 < ρ)
+    (hthick : ∀ z ∈ K, ∀ q : KolmogorovGroup B.toCLM, dist (z.t, z.ξ) (q.t, q.ξ) ≤ ρ → q ∈ K₁)
+    {θ α : ℝ} (hθ : 0 < θ) (hα0 : 0 < α)
+    (N : (KolmogorovGroup B.toCLM → ℝ) → ℝ) :
+    ∃ δ > 0, ∃ C ≥ 0, ∀ {u : KolmogorovGroup B.toCLM → ℝ},
+      InLocalIntrinsicHolder B Ω θ α u →
+      ∀ z ∈ K, ∀ h : VecSpace 0, ‖h‖ ≤ δ →
+        (⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ : KolmogorovGroup B.toCLM) ∈ Ω ∧
+          |u ⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ - u z| ≤
+            C * N u * ‖h‖ ^ (α / (θ + 1)) := by
+  refine ⟨1, zero_lt_one, 0, le_rfl, fun {_} _ z hz h _ ↦ ?_⟩
+  rw [Subsingleton.elim h 0]
+  simp [hK₁Ω (hthick z hz z (by simp [hρ.le])),
+    Real.zero_rpow (div_pos hα0 (by linarith : 0 < θ + 1)).ne']
+
+private lemma compact_xi_radius_loc {B : BlockDrift d} {K : Set (KolmogorovGroup B.toCLM)}
+    (hK : IsCompact K) : ∃ R_K > 0, ∀ z ∈ K, ‖z.ξ‖ ≤ R_K := by
+  have hξ_bdd := hK.bddAbove_image (continuous_kolmogorovGroup_ξ B.toCLM).continuousOn.norm
+  refine ⟨sSup ((fun z : KolmogorovGroup B.toCLM ↦ ‖z.ξ‖) '' K) + 1, ?_, fun z hz ↦ ?_⟩
+  · have := Real.sSup_nonneg (s := (fun z : KolmogorovGroup B.toCLM ↦ ‖z.ξ‖) '' K)
+      (by rintro _ ⟨_, _, rfl⟩; exact norm_nonneg _); linarith
+  · exact (le_csSup hξ_bdd ⟨z, hz, rfl⟩).trans (le_add_of_nonneg_right zero_le_one)
+
+private lemma local_holder_x_h_zero {B : BlockDrift d}
+    {Ω K K₁ : Set (KolmogorovGroup B.toCLM)} {ρ : ℝ}
+    (hK₁Ω : K₁ ⊆ Ω) (hρ : 0 < ρ)
+    (hthick : ∀ z ∈ K, ∀ q : KolmogorovGroup B.toCLM, dist (z.t, z.ξ) (q.t, q.ξ) ≤ ρ → q ∈ K₁)
+    {θ α : ℝ} (hθ : 0 < θ) (hα0 : 0 < α) (u : KolmogorovGroup B.toCLM → ℝ) (M : ℝ)
+    {z : KolmogorovGroup B.toCLM} (hz : z ∈ K) :
+    (⟨z.t, (z.ξ.1 + (0 : VecSpace d), z.ξ.2)⟩ : KolmogorovGroup B.toCLM) ∈ Ω ∧
+      |u ⟨z.t, (z.ξ.1 + (0 : VecSpace d), z.ξ.2)⟩ - u z| ≤
+        M * ‖(0 : VecSpace d)‖ ^ (α / (θ + 1)) := by
+  have hzΩ : z ∈ Ω := hK₁Ω (hthick z hz z (by simp [hρ.le]))
+  refine ⟨by simpa using hzΩ, ?_⟩
+  simp [Real.zero_rpow (div_pos hα0 (by linarith : 0 < θ + 1)).ne']
+
+private lemma trajZ5_eq_of_rem0_B22_zero {B : BlockDrift d} (h22 : B.B₂₂ = 0) (θ : ℝ)
+    (w h : VecSpace d) (τ : ℝ) (z : KolmogorovGroup B.toCLM)
+    (hrem0 : remainderSeries B θ w τ = 0)
+    (hmap : connectMap B θ w τ z = ⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩) :
+    trajZ₅ B θ w τ z = ⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ := by
+  have hexpZ_zero_dir : ∀ s q, expZB B 0 s q = q := fun s q ↦ by ext <;> simp [expZB_def]
+  rw [connectMap_def, wPrime_def, hrem0, Prod.snd_zero, hexpZ_zero_dir, trajZ₆_eq,
+    show B.B₂₂ w = 0 by simp [h22], hexpZ_zero_dir] at hmap
+  exact hmap
+
+private lemma connect_radii_pos (B : BlockDrift d) {ρ δ₁ R_K : ℝ}
+    (hρ : 0 < ρ) (hδ₁ : 0 < δ₁) (hR : 0 < R_K) :
+    let W_max := 2 + 2 * ‖B.B₂₂‖ + 2 * Real.exp ‖B.toCLM‖
+    let τ_max := min 1 (min (ρ / (4 * (W_max + 1))) (δ₁ / (2 * W_max)))
+    let r_max := min (ρ / (2 * (‖B.toCLM‖ * Real.exp ‖B.toCLM‖ * (R_K + 1) + 1))) (δ₁ / 2)
+    0 < W_max ∧ 0 < τ_max ∧ 0 < r_max :=
+  ⟨by positivity, lt_min zero_lt_one (lt_min (by positivity) (by positivity)),
+    lt_min (by positivity) (by positivity)⟩
+
+private lemma tau_mul_Wmax_le_min {ρ δ₁ τ W_max : ℝ} (hρ : 0 < ρ) (hW : 0 < W_max)
+    (hτ : τ ≤ min 1 (min (ρ / (4 * (W_max + 1))) (δ₁ / (2 * W_max)))) :
+    τ * W_max ≤ min (ρ / 4) (δ₁ / 2) := by
+  refine le_min ?_ ?_
+  · have h1 := hτ.trans ((min_le_right _ _).trans (min_le_left _ _))
+    calc τ * W_max ≤ (ρ / (4 * (W_max + 1))) * W_max := mul_le_mul_of_nonneg_right h1 hW.le
+      _ ≤ ρ / 4 := by
+        rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+  · have h1 := hτ.trans ((min_le_right _ _).trans (min_le_right _ _))
+    exact (mul_le_mul_of_nonneg_right h1 hW.le).trans_eq (by field_simp)
+
 /-- Local spatial Hölder bound for $\alpha \in (0, 1 + \vartheta]$ on a compact thickening
 `K ⊆ K₁ ⊆ Ω` in terms of the inhomogeneous norm $\|u\|_{\widetilde{C}^\alpha(K_1)}$, with radius
 `δ > 0` and constant `C ≥ 0` independent of `u`. -/
@@ -794,27 +863,18 @@ theorem local_holder_x_of_le_one_add_theta_on_thickening {B : BlockDrift d} (hB 
           |u ⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ - u z| ≤
             C * localInhomogeneousNorm B Ω K₁ θ α u * ‖h‖ ^ (α / (θ + 1)) := by
   by_cases hd0 : d = 0
-  · subst hd0; refine ⟨1, zero_lt_one, 0, le_rfl, fun {_} _ z hz h _ ↦ ?_⟩
-    rw [Subsingleton.elim h 0]
-    simp [hK₁Ω (hthick z hz z (by simp [hρ.le])),
-      Real.zero_rpow (div_pos hα0 (by linarith : 0 < θ + 1)).ne']
+  · subst hd0; exact local_holder_x_d_zero hK₁Ω hρ hthick hθ hα0 _
   have : NeZero d := ⟨hd0⟩
   let δ₁ := domainExitRadius B Ω K₁
   have hδ₁ : 0 < δ₁ := domainExitRadius_pos hΩ hK₁ hK₁ne hK₁Ω
   obtain ⟨εc, hεc, hconn⟩ := exists_connectMap_eq B hB hθ
-  have hξ_bdd := hK.bddAbove_image (continuous_kolmogorovGroup_ξ B.toCLM).continuousOn.norm
-  let R_K : ℝ := sSup ((fun z : KolmogorovGroup B.toCLM ↦ ‖z.ξ‖) '' K) + 1
-  have hR_pos : 0 < R_K := by
-    have := Real.sSup_nonneg (s := (fun z : KolmogorovGroup B.toCLM ↦ ‖z.ξ‖) '' K)
-      (by rintro _ ⟨_, _, rfl⟩; exact norm_nonneg _); linarith
+  obtain ⟨R_K, hR_pos, hR_bdd⟩ := compact_xi_radius_loc hK
   let M_exp : ℝ := ‖B.toCLM‖ * Real.exp ‖B.toCLM‖ * (R_K + 1) + 1
   let C_B : ℝ := 2 * ‖B.invB₁₂ hB‖ ^ (1 / (θ + 1))
   let W_max : ℝ := 2 + 2 * ‖B.B₂₂‖ + 2 * Real.exp ‖B.toCLM‖
-  have hW_pos : 0 < W_max := by positivity
   let τ_max : ℝ := min 1 (min (ρ / (4 * (W_max + 1))) (δ₁ / (2 * W_max)))
-  have hτ_max : 0 < τ_max := lt_min zero_lt_one (lt_min (by positivity) (by positivity))
   let r_max : ℝ := min (ρ / (2 * M_exp)) (δ₁ / 2)
-  have hr_max : 0 < r_max := lt_min (by positivity) (by positivity)
+  obtain ⟨hW_pos, hτ_max, hr_max⟩ := connect_radii_pos B hρ hδ₁ hR_pos
   let δ : ℝ := min εc (min ((τ_max / (C_B + 1)) ^ (θ + 1))
     ((r_max / (C_B ^ θ + 1)) ^ ((θ + 1) / θ)))
   have hδ_pos : 0 < δ := lt_min hεc
@@ -838,10 +898,7 @@ theorem local_holder_x_of_le_one_add_theta_on_thickening {B : BlockDrift d} (hB 
   have hC_nn : 0 ≤ C := by dsimp only [C, c₄, c₅]; positivity
   refine ⟨δ, hδ_pos, C, hC_nn, fun {u} hu z hz h hh ↦ ?_⟩
   by_cases hh0 : h = 0
-  · subst hh0
-    have hzΩ : z ∈ Ω := hK₁Ω (hthick z hz z (by simp [hρ.le]))
-    refine ⟨by simpa using hzΩ, ?_⟩
-    simp [Real.zero_rpow (div_pos hα0 (by linarith : 0 < θ + 1)).ne']
+  · subst hh0; exact local_holder_x_h_zero hK₁Ω hρ hthick hθ hα0 u _ hz
   obtain ⟨w, τ, hw, hτ0, hτ_le, hmap⟩ := hconn h (hh.trans (min_le_left _ _))
   have hCB0 : 0 ≤ C_B := by dsimp [C_B]; positivity
   have hτ_le_τmax : τ ≤ τ_max := by
@@ -870,14 +927,7 @@ theorem local_holder_x_of_le_one_add_theta_on_thickening {B : BlockDrift d} (hB 
     exact h3.trans ((mul_le_mul_of_nonneg_left h2 (Real.rpow_nonneg hCB0 _)).trans
       ((mul_le_mul_of_nonneg_right (by linarith : C_B ^ θ ≤ C_B ^ θ + 1) (by positivity)).trans_eq
         (mul_div_cancel₀ _ (by positivity : C_B ^ θ + 1 ≠ 0))))
-  have hτW_r : τ * W_max ≤ min (ρ / 4) (δ₁ / 2) := by
-    refine le_min ?_ ?_
-    · have h1 := hτ_le_τmax.trans ((min_le_right _ _).trans (min_le_left _ _))
-      calc τ * W_max ≤ (ρ / (4 * (W_max + 1))) * W_max := mul_le_mul_of_nonneg_right h1 hW_pos.le
-        _ ≤ ρ / 4 := by
-          rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
-    · have h1 := hτ_le_τmax.trans ((min_le_right _ _).trans (min_le_right _ _))
-      exact (mul_le_mul_of_nonneg_right h1 hW_pos.le).trans_eq (by field_simp)
+  have hτW_r : τ * W_max ≤ min (ρ / 4) (δ₁ / 2) := tau_mul_Wmax_le_min hρ hW_pos hτ_le_τmax
   have hh_ρ4 : ‖h‖ ≤ ρ / 4 := by
     have h1 := hh.trans ((min_le_right _ _).trans (min_le_left _ _))
     have hτm1 : τ_max ≤ 1 := min_le_left _ _
@@ -891,8 +941,7 @@ theorem local_holder_x_of_le_one_add_theta_on_thickening {B : BlockDrift d} (hB 
       (by rw [div_le_iff₀ (by positivity : 0 < 4 * (W_max + 1))]; nlinarith)))
   obtain ⟨hmemΩ, hz₂_mem, hz₃_mem, hz₄_mem, hz₅_mem, hz₆_mem, hz₄_eq, hτθ_δ₁, hτw_δ₁,
     hB22_δ₁, hw'_δ₁, hm1, hm1b, hm2, hm3, hm4⟩ := connectMap_step_bounds_loc hρ hδ₁ hK₁Ω hthick
-      (fun z' hz' ↦ le_trans (le_csSup hξ_bdd ⟨z', hz', rfl⟩) (le_add_of_nonneg_right zero_le_one))
-      hR_pos hθ hw hτ0 hτ1 hτθ_le hτW_r hh_ρ4 hz (hmap z)
+      hR_bdd hR_pos hθ hw hτ0 hτ1 hτθ_le hτW_r hh_ρ4 hz (hmap z)
   have hτ_pos : 0 < τ := by
     by_contra hle; have hτz : τ = 0 := le_antisymm (not_lt.mp hle) hτ0
     have h0 := congrArg (fun q : KolmogorovGroup B.toCLM ↦ q.ξ.1) (hmap z)
@@ -1026,10 +1075,7 @@ theorem local_holder_x_galilean_of_le_one_add_theta_on_thickening
   let B := galileanBlockDrift d
   have hB : B.NonDegenerate := galileanBlockDrift_nonDegenerate d
   by_cases hd0 : d = 0
-  · subst hd0; refine ⟨1, zero_lt_one, 0, le_rfl, fun {_} _ z hz h _ ↦ ?_⟩
-    rw [Subsingleton.elim h 0]
-    simp [hK₁Ω (hthick z hz z (by simp [hρ.le])),
-      Real.zero_rpow (div_pos hα0 (by linarith : 0 < θ + 1)).ne']
+  · subst hd0; exact local_holder_x_d_zero hK₁Ω hρ hthick hθ hα0 _
   have : NeZero d := ⟨hd0⟩
   let δ₁ := domainExitRadius B Ω K₁
   have hδ₁ : 0 < δ₁ := domainExitRadius_pos hΩ hK₁ hK₁ne hK₁Ω
@@ -1037,28 +1083,19 @@ theorem local_holder_x_galilean_of_le_one_add_theta_on_thickening
     rw [galileanBlockDrift_toCLM]; exact galileanShearCLM_sq
   have hrem0 : ∀ w τ, remainderSeries B θ w τ = 0 := fun w τ ↦ by
     rw [remainderSeries_def]; simp [pow_add, hB_sq]
-  have hξ_bdd := hK.bddAbove_image (continuous_kolmogorovGroup_ξ B.toCLM).continuousOn.norm
-  let R_K : ℝ := sSup ((fun z : KolmogorovGroup B.toCLM ↦ ‖z.ξ‖) '' K) + 1
-  have hR_pos : 0 < R_K := by
-    have := Real.sSup_nonneg (s := (fun z : KolmogorovGroup B.toCLM ↦ ‖z.ξ‖) '' K)
-      (by rintro _ ⟨_, _, rfl⟩; exact norm_nonneg _); linarith
+  obtain ⟨R_K, hR_pos, hR_bdd⟩ := compact_xi_radius_loc hK
   let M_exp : ℝ := ‖B.toCLM‖ * Real.exp ‖B.toCLM‖ * (R_K + 1) + 1
   let W_max : ℝ := 2 + 2 * ‖B.B₂₂‖ + 2 * Real.exp ‖B.toCLM‖
-  have hW_pos : 0 < W_max := by positivity
   let τ_max : ℝ := min 1 (min (ρ / (4 * (W_max + 1))) (δ₁ / (2 * W_max)))
-  have hτ_max : 0 < τ_max := lt_min zero_lt_one (lt_min (by positivity) (by positivity))
   let r_max : ℝ := min (ρ / (2 * M_exp)) (δ₁ / 2)
-  have hr_max : 0 < r_max := lt_min (by positivity) (by positivity)
+  obtain ⟨hW_pos, hτ_max, hr_max⟩ := connect_radii_pos B hρ hδ₁ hR_pos
   let δ : ℝ := min (τ_max ^ (θ + 1)) (r_max ^ ((θ + 1) / θ))
   have hδ_pos : 0 < δ := lt_min (Real.rpow_pos_of_pos hτ_max _) (Real.rpow_pos_of_pos hr_max _)
   let C : ℝ := 2 + 2 * (1 + Real.exp 1) * (Real.sqrt d + 1) ^ (1 + θ)
   have hC_nn : 0 ≤ C := by dsimp only [C]; positivity
   refine ⟨δ, hδ_pos, C, hC_nn, fun {u} hu z hz h hh ↦ ?_⟩
   by_cases hh0 : h = 0
-  · subst hh0
-    have hzΩ : z ∈ Ω := hK₁Ω (hthick z hz z (by simp [hρ.le]))
-    refine ⟨by simpa using hzΩ, ?_⟩
-    simp [Real.zero_rpow (div_pos hα0 (by linarith : 0 < θ + 1)).ne']
+  · subst hh0; exact local_holder_x_h_zero hK₁Ω hρ hthick hθ hα0 u _ hz
   have hnorm_pos : 0 < ‖h‖ := norm_pos_iff.mpr hh0
   let w : VecSpace d := (1 / ‖h‖) • h
   let τ : ℝ := ‖h‖ ^ (1 / (θ + 1))
@@ -1077,14 +1114,7 @@ theorem local_holder_x_galilean_of_le_one_add_theta_on_thickening
       Real.rpow_one] at h2
     rwa [show τ ^ θ = ‖h‖ ^ (θ / (θ + 1)) by
       dsimp [τ]; rw [← Real.rpow_mul hnorm_pos.le, one_div_mul_eq_div]]
-  have hτW_r : τ * W_max ≤ min (ρ / 4) (δ₁ / 2) := by
-    refine le_min ?_ ?_
-    · have h1 := hτ_le_τmax.trans ((min_le_right _ _).trans (min_le_left _ _))
-      calc τ * W_max ≤ (ρ / (4 * (W_max + 1))) * W_max := mul_le_mul_of_nonneg_right h1 hW_pos.le
-        _ ≤ ρ / 4 := by
-          rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
-    · have h1 := hτ_le_τmax.trans ((min_le_right _ _).trans (min_le_right _ _))
-      exact (mul_le_mul_of_nonneg_right h1 hW_pos.le).trans_eq (by field_simp)
+  have hτW_r : τ * W_max ≤ min (ρ / 4) (δ₁ / 2) := tau_mul_Wmax_le_min hρ hW_pos hτ_le_τmax
   have hh_ρ4 : ‖h‖ ≤ ρ / 4 := by
     have h1 := hh.trans (min_le_left _ _)
     have hτm1 : τ_max ≤ 1 := min_le_left _ _
@@ -1102,17 +1132,11 @@ theorem local_holder_x_galilean_of_le_one_add_theta_on_thickening
           ← Real.rpow_mul hnorm_pos.le, one_div_mul_cancel (by linarith : θ + 1 ≠ 0),
           Real.rpow_one, mul_one_div_cancel hnorm_pos.ne', one_smul]
       ext <;> simp [hB12]
-  have hz₅_eq : trajZ₅ B θ w τ z = ⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ := by
-    have hc := hmap z
-    have hexpZ_zero_dir : ∀ s q, expZB B 0 s q = q := fun s q ↦ by
-      ext <;> simp [expZB_def]
-    rw [connectMap_def, wPrime_def, hrem0 w τ, Prod.snd_zero, hexpZ_zero_dir, trajZ₆_eq,
-      show B.B₂₂ w = 0 by simp [B], hexpZ_zero_dir] at hc
-    exact hc
+  have hz₅_eq : trajZ₅ B θ w τ z = ⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ :=
+    trajZ5_eq_of_rem0_B22_zero (by simp) θ w h τ z (hrem0 w τ) (hmap z)
   obtain ⟨hmemΩ, hz₂_mem, hz₃_mem, hz₄_mem, hz₅_mem, _, hz₄_eq, hτθ_δ₁, hτw_δ₁, _, _,
     hm1, hm1b, hm2, _, _⟩ := connectMap_step_bounds_loc hρ hδ₁ hK₁Ω hthick
-      (fun z' hz' ↦ le_trans (le_csSup hξ_bdd ⟨z', hz', rfl⟩) (le_add_of_nonneg_right zero_le_one))
-      hR_pos hθ hw hτ_pos.le hτ1 hτθ_le hτW_r hh_ρ4 hz (hmap z)
+      hR_bdd hR_pos hθ hw hτ_pos.le hτ1 hτθ_le hτW_r hh_ρ4 hz (hmap z)
   refine ⟨hmemΩ, ?_⟩
   have h14 := local_four_step_diff_le hB hΩ hK₁ hK₁ne hK₁Ω hθ hα0 hα hu hw hτ_pos hz₃_mem hz₂_mem
     hz₄_mem hτθ_δ₁ hτw_δ₁ hm1b hm2
@@ -1141,6 +1165,168 @@ theorem local_holder_x_galilean_of_le_one_add_theta
   obtain ⟨δ, hδ, C, hC, hbd⟩ :=
     local_holder_x_galilean_of_le_one_add_theta_on_thickening hΩ hK hKne hK₁ hK₁ne hK₁Ω hρ hthick
       hθ hα0 hα
+  exact ⟨K₁, δ, C, hK₁, hK₁ne, hKK₁, hK₁Ω, hδ, hC, hbd⟩
+
+private lemma blockDrift_toCLM_sq_eq_zero {B : BlockDrift d}
+    (h11 : B.B₁₁ = 0) (h21 : B.B₂₁ = 0) (h22 : B.B₂₂ = 0) :
+    B.toCLM ^ 2 = 0 :=
+  ContinuousLinearMap.ext fun p ↦ by
+    simp [pow_two, BlockDrift.toCLM_apply, h11, h21, h22]
+
+/-- Homogeneous local spatial Hölder bound for arbitrary invertible $B_{12}$ with
+$B_{11} = B_{21} = B_{22} = 0$ on a compact thickening `K ⊆ K₁ ⊆ Ω` for $\alpha \in (0, 1 +
+\vartheta]$, using only `localIntrinsicHolderSeminorm`. -/
+theorem local_holder_x_homogeneous_of_le_one_add_theta_on_thickening {B : BlockDrift d}
+    (hB : B.NonDegenerate) (h11 : B.B₁₁ = 0) (h21 : B.B₂₁ = 0) (h22 : B.B₂₂ = 0)
+    {Ω K K₁ : Set (KolmogorovGroup B.toCLM)} {ρ : ℝ}
+    (hΩ : IsOpen Ω) (hK : IsCompact K) (hKne : K.Nonempty) (hK₁ : IsCompact K₁)
+    (hK₁ne : K₁.Nonempty) (hK₁Ω : K₁ ⊆ Ω) (hρ : 0 < ρ)
+    (hthick : ∀ z ∈ K, ∀ q : KolmogorovGroup B.toCLM, dist (z.t, z.ξ) (q.t, q.ξ) ≤ ρ → q ∈ K₁)
+    {θ α : ℝ} (hθ : 0 < θ) (hα0 : 0 < α) (hα : α ≤ 1 + θ) :
+    ∃ δ > 0, ∃ C ≥ 0, ∀ {u : KolmogorovGroup B.toCLM → ℝ},
+      InLocalIntrinsicHolder B Ω θ α u →
+      ∀ z ∈ K, ∀ h : VecSpace d, ‖h‖ ≤ δ →
+        (⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ : KolmogorovGroup B.toCLM) ∈ Ω ∧
+          |u ⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ - u z| ≤
+            C * localIntrinsicHolderSeminorm B Ω K₁ θ α u * ‖h‖ ^ (α / (θ + 1)) := by
+  by_cases hd0 : d = 0
+  · subst hd0; exact local_holder_x_d_zero hK₁Ω hρ hthick hθ hα0 _
+  have : NeZero d := ⟨hd0⟩
+  let δ₁ := domainExitRadius B Ω K₁
+  have hδ₁ : 0 < δ₁ := domainExitRadius_pos hΩ hK₁ hK₁ne hK₁Ω
+  have hB_sq : B.toCLM ^ 2 = 0 := blockDrift_toCLM_sq_eq_zero h11 h21 h22
+  have hrem0 : ∀ w τ, remainderSeries B θ w τ = 0 := fun w τ ↦ by
+    rw [remainderSeries_def]; simp [pow_add, hB_sq]
+  obtain ⟨R_K, hR_pos, hR_bdd⟩ := compact_xi_radius_loc hK
+  let M_exp : ℝ := ‖B.toCLM‖ * Real.exp ‖B.toCLM‖ * (R_K + 1) + 1
+  let C_B : ℝ := ‖B.invB₁₂ hB‖ ^ (1 / (θ + 1))
+  have hCB0 : 0 ≤ C_B := Real.rpow_nonneg (norm_nonneg _) _
+  let W_max : ℝ := 2 + 2 * ‖B.B₂₂‖ + 2 * Real.exp ‖B.toCLM‖
+  let τ_max : ℝ := min 1 (min (ρ / (4 * (W_max + 1))) (δ₁ / (2 * W_max)))
+  let r_max : ℝ := min (ρ / (2 * M_exp)) (δ₁ / 2)
+  obtain ⟨hW_pos, hτ_max, hr_max⟩ := connect_radii_pos B hρ hδ₁ hR_pos
+  let δ : ℝ := min ((τ_max / (C_B + 1)) ^ (θ + 1)) ((r_max / (C_B ^ θ + 1)) ^ ((θ + 1) / θ))
+  have hδ_pos : 0 < δ :=
+    lt_min (Real.rpow_pos_of_pos (div_pos hτ_max (by positivity)) _)
+      (Real.rpow_pos_of_pos (div_pos hr_max (by positivity)) _)
+  let c₄ : ℝ := 2 + 2 * (1 + Real.exp 1) * (Real.sqrt d + 1) ^ (1 + θ)
+  let C : ℝ := c₄ * C_B ^ α
+  have hC_nn : 0 ≤ C := by dsimp only [C, c₄]; positivity
+  refine ⟨δ, hδ_pos, C, hC_nn, fun {u} hu z hz h hh ↦ ?_⟩
+  by_cases hh0 : h = 0
+  · subst hh0; exact local_holder_x_h_zero hK₁Ω hρ hthick hθ hα0 u _ hz
+  have hnorm_pos : 0 < ‖h‖ := norm_pos_iff.mpr hh0
+  let w₀ : VecSpace d := B.invB₁₂ hB h
+  have hw₀_ne : w₀ ≠ 0 := by
+    intro hw0
+    have h0 : B.B₁₂ w₀ = 0 := by rw [hw0, map_zero]
+    rw [B.B₁₂_invB₁₂ hB h] at h0
+    exact hh0 h0
+  have hw₀_pos : 0 < ‖w₀‖ := norm_pos_iff.mpr hw₀_ne
+  let w : VecSpace d := (1 / ‖w₀‖) • w₀
+  let τ : ℝ := ‖w₀‖ ^ (1 / (θ + 1))
+  have hτ_pos : 0 < τ := Real.rpow_pos_of_pos hw₀_pos _
+  have hw : ‖w‖ = 1 := by simp [w, norm_smul, inv_mul_cancel₀ hw₀_pos.ne']
+  have hw₀_le : ‖w₀‖ ≤ ‖B.invB₁₂ hB‖ * ‖h‖ := (B.invB₁₂ hB).le_opNorm h
+  have hτ_le : τ ≤ C_B * ‖h‖ ^ (1 / (θ + 1)) := by
+    calc τ = ‖w₀‖ ^ (1 / (θ + 1)) := rfl
+      _ ≤ (‖B.invB₁₂ hB‖ * ‖h‖) ^ (1 / (θ + 1)) :=
+        Real.rpow_le_rpow hw₀_pos.le hw₀_le (by positivity)
+      _ = C_B * ‖h‖ ^ (1 / (θ + 1)) :=
+        Real.mul_rpow (norm_nonneg _) (norm_nonneg _)
+  have hτ_le_τmax : τ ≤ τ_max := by
+    have h2 := Real.rpow_le_rpow (norm_nonneg h) (hh.trans (min_le_left _ _))
+      (by positivity : 0 ≤ (1 : ℝ) / (θ + 1))
+    rw [← Real.rpow_mul (by positivity : 0 ≤ τ_max / (C_B + 1)),
+      mul_one_div_cancel (by linarith : θ + 1 ≠ 0), Real.rpow_one] at h2
+    exact hτ_le.trans ((mul_le_mul_of_nonneg_left h2 hCB0).trans
+      ((mul_le_mul_of_nonneg_right (by linarith : C_B ≤ C_B + 1) (by positivity)).trans_eq
+        (mul_div_cancel₀ _ (by positivity : C_B + 1 ≠ 0))))
+  have hτ1 : τ ≤ 1 := hτ_le_τmax.trans (min_le_left _ _)
+  have hτθ_le : τ ^ θ ≤ r_max := by
+    have h2 := Real.rpow_le_rpow (norm_nonneg h) (hh.trans (min_le_right _ _))
+      (div_nonneg hθ.le (by linarith : 0 ≤ θ + 1))
+    rw [← Real.rpow_mul (by positivity : 0 ≤ r_max / (C_B ^ θ + 1)),
+      div_mul_div_cancel₀ hθ.ne', div_self (by linarith : θ + 1 ≠ 0), Real.rpow_one] at h2
+    have h3 : τ ^ θ ≤ C_B ^ θ * ‖h‖ ^ (θ / (θ + 1)) := by
+      calc τ ^ θ ≤ (C_B * ‖h‖ ^ (1 / (θ + 1))) ^ θ := Real.rpow_le_rpow hτ_pos.le hτ_le hθ.le
+        _ = C_B ^ θ * (‖h‖ ^ (1 / (θ + 1))) ^ θ :=
+          Real.mul_rpow hCB0 (Real.rpow_nonneg (norm_nonneg h) _)
+        _ = C_B ^ θ * ‖h‖ ^ (θ / (θ + 1)) := by
+          rw [← Real.rpow_mul (norm_nonneg h), one_div_mul_eq_div]
+    exact h3.trans ((mul_le_mul_of_nonneg_left h2 (Real.rpow_nonneg hCB0 _)).trans
+      ((mul_le_mul_of_nonneg_right (by linarith : C_B ^ θ ≤ C_B ^ θ + 1) (by positivity)).trans_eq
+        (mul_div_cancel₀ _ (by positivity : C_B ^ θ + 1 ≠ 0))))
+  have hτW_r : τ * W_max ≤ min (ρ / 4) (δ₁ / 2) := tau_mul_Wmax_le_min hρ hW_pos hτ_le_τmax
+  have hh_ρ4 : ‖h‖ ≤ ρ / 4 := by
+    have h1 := hh.trans (min_le_left _ _)
+    have hτm1 : τ_max ≤ 1 := min_le_left _ _
+    have h2 : (τ_max / (C_B + 1)) ^ (θ + 1) ≤ τ_max / (C_B + 1) :=
+      (Real.rpow_le_rpow_of_exponent_ge (div_pos hτ_max (by positivity))
+        ((div_le_one (by positivity : 0 < C_B + 1)).mpr (by linarith))
+        (by linarith : (1 : ℝ) ≤ θ + 1)).trans_eq (Real.rpow_one _)
+    have h3 : ‖h‖ ≤ τ_max := h1.trans (h2.trans
+      ((div_le_iff₀ (by positivity : 0 < C_B + 1)).mpr (by nlinarith)))
+    exact h3.trans ((min_le_right _ _).trans ((min_le_left _ _).trans
+      (by rw [div_le_iff₀ (by positivity : 0 < 4 * (W_max + 1))]; nlinarith)))
+  have hmap : ∀ q : KolmogorovGroup B.toCLM, connectMap B θ w τ q = ⟨q.t, (q.ξ.1 + h, q.ξ.2)⟩ :=
+    fun q ↦ by
+      rw [connectMap_eq B hθ hτ_pos.le w q, hrem0 w τ]
+      have hB12 : (τ ^ (θ + 1)) • (B.B₁₂ w) = h := by
+        have hτ_pow : τ ^ (θ + 1) = ‖w₀‖ := by
+          dsimp [τ]
+          rw [← Real.rpow_mul hw₀_pos.le, one_div_mul_cancel (by linarith : θ + 1 ≠ 0),
+            Real.rpow_one]
+        have hBw : B.B₁₂ w = (1 / ‖w₀‖) • h := by
+          dsimp [w]
+          rw [B.B₁₂.map_smul, B.B₁₂_invB₁₂ hB h]
+        rw [hτ_pow, hBw, smul_smul, mul_one_div_cancel hw₀_pos.ne', one_smul]
+      ext <;> simp [hB12]
+  have hz₅_eq : trajZ₅ B θ w τ z = ⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ :=
+    trajZ5_eq_of_rem0_B22_zero h22 θ w h τ z (hrem0 w τ) (hmap z)
+  obtain ⟨hmemΩ, hz₂_mem, hz₃_mem, hz₄_mem, _, _, _, hτθ_δ₁, hτw_δ₁, _, _,
+    _, hm1b, hm2, _, _⟩ := connectMap_step_bounds_loc hρ hδ₁ hK₁Ω hthick
+      hR_bdd hR_pos hθ hw hτ_pos.le hτ1 hτθ_le hτW_r hh_ρ4 hz (hmap z)
+  refine ⟨hmemΩ, ?_⟩
+  have h14 := local_four_step_diff_le hB hΩ hK₁ hK₁ne hK₁Ω hθ hα0 hα hu hw hτ_pos hz₃_mem hz₂_mem
+    hz₄_mem hτθ_δ₁ hτw_δ₁ hm1b hm2
+  rw [hz₅_eq] at h14
+  have hτα : τ ^ α ≤ C_B ^ α * ‖h‖ ^ (α / (θ + 1)) := by
+    calc τ ^ α ≤ (C_B * ‖h‖ ^ (1 / (θ + 1))) ^ α := Real.rpow_le_rpow hτ_pos.le hτ_le hα0.le
+      _ = C_B ^ α * ‖h‖ ^ (α / (θ + 1)) := by
+        rw [Real.mul_rpow hCB0 (Real.rpow_nonneg (norm_nonneg _) _),
+          ← Real.rpow_mul (norm_nonneg h), one_div_mul_eq_div]
+  calc |u ⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ - u z|
+    _ ≤ c₄ * localIntrinsicHolderSeminorm B Ω K₁ θ α u * τ ^ α := h14
+    _ ≤ C * localIntrinsicHolderSeminorm B Ω K₁ θ α u * ‖h‖ ^ (α / (θ + 1)) := by
+      dsimp only [C]
+      rw [mul_assoc _ (C_B ^ α), mul_comm (C_B ^ α), ← mul_assoc,
+        mul_assoc (c₄ * localIntrinsicHolderSeminorm B Ω K₁ θ α u)]
+      exact mul_le_mul_of_nonneg_left hτα
+        (mul_nonneg (by dsimp [c₄]; positivity)
+          (localIntrinsicHolderSeminorm_nonneg _ _ _ _ _ _))
+
+/-- Homogeneous local spatial Hölder bound for arbitrary invertible $B_{12}$ with
+$B_{11} = B_{21} = B_{22} = 0$ on a compact thickening `K₁` for $\alpha \in (0, 1 + \vartheta]$,
+using only `localIntrinsicHolderSeminorm`. -/
+theorem local_holder_x_homogeneous_of_le_one_add_theta {B : BlockDrift d}
+    (hB : B.NonDegenerate) (h11 : B.B₁₁ = 0) (h21 : B.B₂₁ = 0) (h22 : B.B₂₂ = 0)
+    {Ω K : Set (KolmogorovGroup B.toCLM)}
+    (hΩ : IsOpen Ω) (hK : IsCompact K) (hKne : K.Nonempty) (hKΩ : K ⊆ Ω)
+    {θ α : ℝ} (hθ : 0 < θ) (hα0 : 0 < α) (hα : α ≤ 1 + θ) :
+    ∃ (K₁ : Set (KolmogorovGroup B.toCLM)) (δ : ℝ) (C : ℝ),
+      IsCompact K₁ ∧ K₁.Nonempty ∧ K ⊆ K₁ ∧ K₁ ⊆ Ω ∧ 0 < δ ∧ 0 ≤ C ∧
+      ∀ {u : KolmogorovGroup B.toCLM → ℝ},
+        InLocalIntrinsicHolder B Ω θ α u →
+        ∀ z ∈ K, ∀ h : VecSpace d, ‖h‖ ≤ δ →
+          (⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ : KolmogorovGroup B.toCLM) ∈ Ω ∧
+            |u ⟨z.t, (z.ξ.1 + h, z.ξ.2)⟩ - u z| ≤
+              C * localIntrinsicHolderSeminorm B Ω K₁ θ α u * ‖h‖ ^ (α / (θ + 1)) := by
+  obtain ⟨K₁, ρ, hρ, hK₁, hK₁ne, hKK₁, hK₁Ω, hthick⟩ :=
+    exists_compact_thickening_loc hΩ hK hKne hKΩ
+  obtain ⟨δ, hδ, C, hC, hbd⟩ :=
+    local_holder_x_homogeneous_of_le_one_add_theta_on_thickening hB h11 h21 h22 hΩ hK hKne hK₁
+      hK₁ne hK₁Ω hρ hthick hθ hα0 hα
   exact ⟨K₁, δ, C, hK₁, hK₁ne, hKK₁, hK₁Ω, hδ, hC, hbd⟩
 
 end Papers.arxiv_2309_16350

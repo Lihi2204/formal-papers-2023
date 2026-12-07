@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -575,28 +575,47 @@ theorem reachesRootIn_mono {V : Type*} {parent : V → Option V} {d₁ d₂ : �
       · exact Or.inl hnone
       · exact Or.inr ⟨p, hp, ih hrec (by omega)⟩
 
+/-- `SimpleGraph.treedepth G ≤ d` whenever `SimpleGraph.HasTreedepthLe G d`. -/
+private lemma simpleGraph_treedepth_le_of_hasTreedepthLe {V : Type*} [Finite V] {G : SimpleGraph V}
+    {d : ℕ} (h : SimpleGraph.HasTreedepthLe G d) : SimpleGraph.treedepth G ≤ d :=
+  SimpleGraph.treedepth_le_iff.mpr h
+
 /-- `treedepth G ≤ d` whenever `HasTreedepthLe G d`. -/
 theorem treedepth_le_of_hasTreedepthLe {V : Type*} {G : SimpleGraph V} {d : ℕ}
-    (h : HasTreedepthLe G d) : treedepth G ≤ d := by
+    (h : Papers.arxiv_2308_00501.HasTreedepthLe G d) :
+    Papers.arxiv_2308_00501.treedepth G ≤ d := by
   rw [treedepth_eq]
   exact Nat.sInf_le h
 
+/-- One step of `parent` yields `IsOptionForestAncestor`. -/
+theorem isOptionForestAncestor_of_parent {V : Type*} {parent : V → Option V} {u v : V}
+    (h : parent v = some u) : IsOptionForestAncestor parent u v :=
+  isOptionForestAncestor_iff.mpr (Relation.ReflTransGen.single h)
+
 /-- One step of `parent` yields `IsForestAncestor`. -/
 theorem isForestAncestor_of_parent {V : Type*} {parent : V → Option V} {u v : V}
-    (h : parent v = some u) : IsForestAncestor parent u v :=
-  isForestAncestor_iff.mpr (Relation.ReflTransGen.single h)
+    (h : parent v = some u) : Papers.arxiv_2308_00501.IsForestAncestor parent u v :=
+  isOptionForestAncestor_of_parent h
+
+/-- Transitivity of `IsOptionForestAncestor`. -/
+theorem isOptionForestAncestor_trans {V : Type*} {parent : V → Option V} {u v w : V}
+    (h₁ : IsOptionForestAncestor parent u v) (h₂ : IsOptionForestAncestor parent v w) :
+    IsOptionForestAncestor parent u w :=
+  isOptionForestAncestor_iff.mpr
+    ((isOptionForestAncestor_iff.mp h₁).trans (isOptionForestAncestor_iff.mp h₂))
 
 /-- Transitivity of `IsForestAncestor`. -/
 theorem isForestAncestor_trans {V : Type*} {parent : V → Option V} {u v w : V}
-    (h₁ : IsForestAncestor parent u v) (h₂ : IsForestAncestor parent v w) :
-    IsForestAncestor parent u w :=
-  isForestAncestor_iff.mpr ((isForestAncestor_iff.mp h₁).trans (isForestAncestor_iff.mp h₂))
+    (h₁ : Papers.arxiv_2308_00501.IsForestAncestor parent u v)
+    (h₂ : Papers.arxiv_2308_00501.IsForestAncestor parent v w) :
+    Papers.arxiv_2308_00501.IsForestAncestor parent u w :=
+  isOptionForestAncestor_trans h₁ h₂
 
 /-- Treedepth of `trivYesBDD.graph` is `0`. -/
 private theorem graphTD_trivYesBDD : graphTD trivYesBDD.graph ≤ 0 := by
   rw [graphTD_eq]
-  refine treedepth_le_of_hasTreedepthLe ?_
-  rw [hasTreedepthLe_iff]
+  refine simpleGraph_treedepth_le_of_hasTreedepthLe ?_
+  rw [hasTreedepthLe_iff_option]
   refine ⟨fun _ => none, fun v => ?_, fun u _ => ?_⟩
   · cases v.2
   · cases u.2
@@ -604,8 +623,8 @@ private theorem graphTD_trivYesBDD : graphTD trivYesBDD.graph ≤ 0 := by
 /-- Treedepth of `trivNoBDD.graph` is at most `2`. -/
 private theorem graphTD_trivNoBDD : graphTD trivNoBDD.graph ≤ 2 := by
   rw [graphTD_eq]
-  refine treedepth_le_of_hasTreedepthLe ?_
-  rw [hasTreedepthLe_iff]
+  refine simpleGraph_treedepth_le_of_hasTreedepthLe ?_
+  rw [hasTreedepthLe_iff_option]
   let root : { v // v ∈ trivNoBDD.graph.vertices } := ⟨0, by simp [trivNoBDD]⟩
   refine ⟨fun v => if v.1 = 0 then none else some root, fun v => ?_, fun u v hadj => ?_⟩
   · by_cases h0 : v.1 = 0
@@ -621,7 +640,7 @@ private theorem graphTD_trivNoBDD : graphTD trivNoBDD.graph ≤ 2 := by
         exact hne' (Subtype.ext (hu.trans hv.symm))
       have hu_eq : u = root := Subtype.ext hu
       rw [hu_eq]
-      exact isForestAncestor_of_parent (by simp [hne])
+      exact isOptionForestAncestor_of_parent (by simp [hne])
     · right
       have hv : v.1 = 0 := by
         have hvmem := v.2
@@ -635,7 +654,7 @@ private theorem graphTD_trivNoBDD : graphTD trivNoBDD.graph ≤ 2 := by
         · exact (hne (Subtype.ext (h.trans h'.symm))).elim
       have hv_eq : v = root := Subtype.ext hv
       rw [hv_eq]
-      exact isForestAncestor_of_parent (by simp [hu])
+      exact isOptionForestAncestor_of_parent (by simp [hu])
 
 /-- Every vertex of `cliqueToBDDGraphRaw m n dirEdges` is either a modulator vertex (`% 10 = 0`),
 a modulator leaf (`% 10 = 1`), or a switch vertex (`% 10 ∈ {2..9}`) whose switch hub `swHubC sw`,
@@ -935,22 +954,22 @@ theorem graphTD_cliqueToBDDGraphRaw_le (m n : ℕ) (dirEdges : List (ℕ × ℕ)
     have heq : M.length - 1 + 1 = M.length := by omega
     rwa [heq] at h
   have hanc_mod : ∀ (k₁ k₂ : ℕ) (hk₁ : k₁ < M.length) (hk₂ : k₂ < M.length),
-      k₁ ≤ k₂ → IsForestAncestor parent (mVert k₁ hk₁) (mVert k₂ hk₂) := by
+      k₁ ≤ k₂ → IsOptionForestAncestor parent (mVert k₁ hk₁) (mVert k₂ hk₂) := by
     intro k₁ k₂ hk₁ hk₂ hle
     induction k₂ with
     | zero =>
       have hk10 : k₁ = 0 := by omega
       subst hk10
-      exact isForestAncestor_iff.mpr Relation.ReflTransGen.refl
+      exact isOptionForestAncestor_iff.mpr Relation.ReflTransGen.refl
     | succ k₂ ih =>
       by_cases heq : k₁ = k₂ + 1
-      · subst heq; exact isForestAncestor_iff.mpr Relation.ReflTransGen.refl
+      · subst heq; exact isOptionForestAncestor_iff.mpr Relation.ReflTransGen.refl
       · have hstep : parent (mVert (k₂ + 1) hk₂) = some (mVert k₂ (by omega)) := by
           rw [hpar_mod (k₂ + 1) hk₂]; simp
-        exact isForestAncestor_trans (ih (by omega) (by omega))
-          (isForestAncestor_of_parent hstep)
+        exact isOptionForestAncestor_trans (ih (by omega) (by omega))
+          (isOptionForestAncestor_of_parent hstep)
   have hanc_to_mBot : ∀ v : { u // u ∈ H.vertices }, v.1 ∈ M →
-      IsForestAncestor parent v mBot := by
+      IsOptionForestAncestor parent v mBot := by
     intro v hvM
     have hlt : M.idxOf v.1 < M.length := List.idxOf_lt_length_iff.mpr hvM
     have heq : v = mVert (M.idxOf v.1) hlt := Subtype.ext (List.getElem_idxOf hlt).symm
@@ -1043,9 +1062,9 @@ theorem graphTD_cliqueToBDDGraphRaw_le (m n : ℕ) (dirEdges : List (ℕ × ℕ)
       rwa [swCenter_eq, hdiv 6 sw j (by omega), Nat.unpair_pair] at h
     rw [reachesRootIn_succ_iff]
     exact Or.inr ⟨⟨swHubC' sw, hC'⟩, hpar_cen sw j hU hC', hreach_hubC' sw hC'⟩
-  -- Build `HasTreedepthLe H.induced (M.length + 4)`
-  have htd : HasTreedepthLe H.induced (M.length + 4) := by
-    rw [hasTreedepthLe_iff]
+  -- Build `SimpleGraph.HasTreedepthLe H.induced (M.length + 4)`
+  have htd : SimpleGraph.HasTreedepthLe H.induced (M.length + 4) := by
+    rw [hasTreedepthLe_iff_option]
     refine ⟨parent, fun v => ?_, fun u v hadj => ?_⟩
     · -- Depth check: every vertex reaches a root in at most `M.length + 4` steps
       have hinfo := cliqueToBDDGraphRaw_vert_info m n dirEdges v.2
@@ -1100,16 +1119,16 @@ theorem graphTD_cliqueToBDDGraphRaw_le (m n : ℕ) (dirEdges : List (ℕ × ℕ)
                 dsimp only [parent]; simp [h0, h12, h34, h56, h78, sw, j, hU]
     · -- Ancestor-descendant check for every edge `(u, v)`
       have hdir : ∀ a b : { w // w ∈ H.vertices }, (a.1, b.1) ∈ H.edges →
-          IsForestAncestor parent a b := by
+          IsOptionForestAncestor parent a b := by
         intro a b hab
-        have hAncM : a.1 % 10 = 0 → b.1 % 10 ≠ 0 → IsForestAncestor parent a b := by
+        have hAncM : a.1 % 10 = 0 → b.1 % 10 ≠ 0 → IsOptionForestAncestor parent a b := by
           intro ha0 hbne
           have haM : a.1 ∈ M := (cliqueToBDDGraphRaw_vert_info m n dirEdges a.2).1 ha0
           have h1 := hanc_to_mBot a haM
-          have hb_anc : IsForestAncestor parent mBot b := by
+          have hb_anc : IsOptionForestAncestor parent mBot b := by
             have hinfo := cliqueToBDDGraphRaw_vert_info m n dirEdges b.2
             by_cases h12 : b.1 % 10 = 1 ∨ b.1 % 10 = 2
-            · refine isForestAncestor_of_parent ?_
+            · refine isOptionForestAncestor_of_parent ?_
               dsimp only [parent]; simp [hbne, h12]
             · by_cases h34 : b.1 % 10 = 3 ∨ b.1 % 10 = 4
               · set sw := (Nat.unpair (b.1 / 10)).1
@@ -1119,8 +1138,9 @@ theorem graphTD_cliqueToBDDGraphRaw_le (m n : ℕ) (dirEdges : List (ℕ × ℕ)
                   · exact hinfo.2.2.1 h4
                 have hp1 : parent b = some ⟨swHubC sw, hC⟩ := by
                   dsimp only [parent]; simp [hbne, h12, h34, sw, hC]
-                exact isForestAncestor_trans (isForestAncestor_of_parent (hpar_hubC sw hC))
-                  (isForestAncestor_of_parent hp1)
+                exact isOptionForestAncestor_trans
+                  (isOptionForestAncestor_of_parent (hpar_hubC sw hC))
+                  (isOptionForestAncestor_of_parent hp1)
               · by_cases h56 : b.1 % 10 = 5 ∨ b.1 % 10 = 6
                 · set sw := (Nat.unpair (b.1 / 10)).1
                   have hC' : swHubC' sw ∈ H.vertices := by
@@ -1133,10 +1153,11 @@ theorem graphTD_cliqueToBDDGraphRaw_le (m n : ℕ) (dirEdges : List (ℕ × ℕ)
                     rwa [swHubC'_eq, hdiv 3 sw 0 (by omega), Nat.unpair_pair] at h
                   have hp1 : parent b = some ⟨swHubC' sw, hC'⟩ := by
                     dsimp only [parent]; simp [hbne, h12, h34, h56, sw, hC']
-                  exact isForestAncestor_trans
-                    (isForestAncestor_trans (isForestAncestor_of_parent (hpar_hubC sw hC))
-                      (isForestAncestor_of_parent (hpar_hubC' sw hC' hC)))
-                    (isForestAncestor_of_parent hp1)
+                  exact isOptionForestAncestor_trans
+                    (isOptionForestAncestor_trans
+                      (isOptionForestAncestor_of_parent (hpar_hubC sw hC))
+                      (isOptionForestAncestor_of_parent (hpar_hubC' sw hC' hC)))
+                    (isOptionForestAncestor_of_parent hp1)
                 · by_cases h78 : b.1 % 10 = 7 ∨ b.1 % 10 = 8
                   · set sw := (Nat.unpair (b.1 / 10)).1
                     set j := (Nat.unpair (b.1 / 10)).2
@@ -1154,12 +1175,13 @@ theorem graphTD_cliqueToBDDGraphRaw_le (m n : ℕ) (dirEdges : List (ℕ × ℕ)
                       rwa [swHubC'_eq, hdiv 3 sw 0 (by omega), Nat.unpair_pair] at h
                     have hp1 : parent b = some ⟨swCenter sw j, hU⟩ := by
                       dsimp only [parent]; simp [hbne, h12, h34, h56, h78, sw, j, hU]
-                    exact isForestAncestor_trans
-                      (isForestAncestor_trans
-                        (isForestAncestor_trans (isForestAncestor_of_parent (hpar_hubC sw hC))
-                          (isForestAncestor_of_parent (hpar_hubC' sw hC' hC)))
-                        (isForestAncestor_of_parent (hpar_cen sw j hU hC')))
-                      (isForestAncestor_of_parent hp1)
+                    exact isOptionForestAncestor_trans
+                      (isOptionForestAncestor_trans
+                        (isOptionForestAncestor_trans
+                      (isOptionForestAncestor_of_parent (hpar_hubC sw hC))
+                          (isOptionForestAncestor_of_parent (hpar_hubC' sw hC' hC)))
+                        (isOptionForestAncestor_of_parent (hpar_cen sw j hU hC')))
+                      (isOptionForestAncestor_of_parent hp1)
                   · have h9 : b.1 % 10 = 9 := by
                       have := Nat.mod_lt b.1 (by omega : 0 < 10); omega
                     set sw := (Nat.unpair (b.1 / 10)).1
@@ -1175,15 +1197,16 @@ theorem graphTD_cliqueToBDDGraphRaw_le (m n : ℕ) (dirEdges : List (ℕ × ℕ)
                       rwa [swHubC'_eq, hdiv 3 sw 0 (by omega), Nat.unpair_pair] at h
                     have hp1 : parent b = some ⟨swCenter sw j, hU⟩ := by
                       dsimp only [parent]; simp [hbne, h12, h34, h56, h78, sw, j, hU]
-                    exact isForestAncestor_trans
-                      (isForestAncestor_trans
-                        (isForestAncestor_trans (isForestAncestor_of_parent (hpar_hubC sw hC))
-                          (isForestAncestor_of_parent (hpar_hubC' sw hC' hC)))
-                        (isForestAncestor_of_parent (hpar_cen sw j hU hC')))
-                      (isForestAncestor_of_parent hp1)
-          exact isForestAncestor_trans h1 hb_anc
+                    exact isOptionForestAncestor_trans
+                      (isOptionForestAncestor_trans
+                        (isOptionForestAncestor_trans
+                      (isOptionForestAncestor_of_parent (hpar_hubC sw hC))
+                          (isOptionForestAncestor_of_parent (hpar_hubC' sw hC' hC)))
+                        (isOptionForestAncestor_of_parent (hpar_cen sw j hU hC')))
+                      (isOptionForestAncestor_of_parent hp1)
+          exact isOptionForestAncestor_trans h1 hb_anc
         have hSwEdge : ∀ {sw W : ℕ}, (a.1, b.1) ∈ switchEdges sw W (bddR m n dirEdges) →
-            IsForestAncestor parent a b := by
+            IsOptionForestAncestor parent a b := by
           intro sw W he
           rw [switchEdges_eq] at he
           simp only [List.mem_append, List.mem_map, List.mem_flatMap, List.mem_range,
@@ -1195,12 +1218,12 @@ theorem graphTD_cliqueToBDDGraphRaw_le (m n : ℕ) (dirEdges : List (ℕ × ℕ)
             have hL : swLeafC sw ℓ ∈ H.vertices := by rw [hb_eq]; exact b.2
             have ha' : a = ⟨swHubC sw, hC⟩ := Subtype.ext ha_eq.symm
             have hb' : b = ⟨swLeafC sw ℓ, hL⟩ := Subtype.ext hb_eq.symm
-            rw [ha', hb']; exact isForestAncestor_of_parent (hpar_leafC sw ℓ hL hC)
+            rw [ha', hb']; exact isOptionForestAncestor_of_parent (hpar_leafC sw ℓ hL hC)
           · have hC' : swHubC' sw ∈ H.vertices := by rw [ha_eq]; exact a.2
             have hL' : swLeafC' sw ℓ ∈ H.vertices := by rw [hb_eq]; exact b.2
             have ha' : a = ⟨swHubC' sw, hC'⟩ := Subtype.ext ha_eq.symm
             have hb' : b = ⟨swLeafC' sw ℓ, hL'⟩ := Subtype.ext hb_eq.symm
-            rw [ha', hb']; exact isForestAncestor_of_parent (hpar_leafC' sw ℓ hL' hC')
+            rw [ha', hb']; exact isOptionForestAncestor_of_parent (hpar_leafC' sw ℓ hL' hC')
           · have hC : swHubC sw ∈ H.vertices := by rw [← ha_eq]; exact a.2
             have hP : swPortP sw j ∈ H.vertices := by rw [← hb_eq]; exact b.2
             have hU : swCenter sw j ∈ H.vertices := by
@@ -1214,10 +1237,11 @@ theorem graphTD_cliqueToBDDGraphRaw_le (m n : ℕ) (dirEdges : List (ℕ × ℕ)
             have ha' : a = ⟨swHubC sw, hC⟩ := Subtype.ext ha_eq
             have hb' : b = ⟨swPortP sw j, hP⟩ := Subtype.ext hb_eq
             rw [ha', hb']
-            exact isForestAncestor_trans
-              (isForestAncestor_trans (isForestAncestor_of_parent (hpar_hubC' sw hC' hC))
-                (isForestAncestor_of_parent (hpar_cen sw j hU hC')))
-              (isForestAncestor_of_parent (hpar_portP sw j hP hU))
+            exact isOptionForestAncestor_trans
+              (isOptionForestAncestor_trans
+                (isOptionForestAncestor_of_parent (hpar_hubC' sw hC' hC))
+                (isOptionForestAncestor_of_parent (hpar_cen sw j hU hC')))
+              (isOptionForestAncestor_of_parent (hpar_portP sw j hP hU))
           · have hC' : swHubC' sw ∈ H.vertices := by rw [← ha_eq]; exact a.2
             have hQ : swPortQ sw j ∈ H.vertices := by rw [← hb_eq]; exact b.2
             have hU : swCenter sw j ∈ H.vertices := by
@@ -1227,23 +1251,24 @@ theorem graphTD_cliqueToBDDGraphRaw_le (m n : ℕ) (dirEdges : List (ℕ × ℕ)
             have ha' : a = ⟨swHubC' sw, hC'⟩ := Subtype.ext ha_eq
             have hb' : b = ⟨swPortQ sw j, hQ⟩ := Subtype.ext hb_eq
             rw [ha', hb']
-            exact isForestAncestor_trans (isForestAncestor_of_parent (hpar_cen sw j hU hC'))
-              (isForestAncestor_of_parent (hpar_portQ sw j hQ hU))
+            exact isOptionForestAncestor_trans
+              (isOptionForestAncestor_of_parent (hpar_cen sw j hU hC'))
+              (isOptionForestAncestor_of_parent (hpar_portQ sw j hQ hU))
           · have hU : swCenter sw j ∈ H.vertices := by rw [← ha_eq]; exact a.2
             have hP : swPortP sw j ∈ H.vertices := by rw [← hb_eq]; exact b.2
             have ha' : a = ⟨swCenter sw j, hU⟩ := Subtype.ext ha_eq
             have hb' : b = ⟨swPortP sw j, hP⟩ := Subtype.ext hb_eq
-            rw [ha', hb']; exact isForestAncestor_of_parent (hpar_portP sw j hP hU)
+            rw [ha', hb']; exact isOptionForestAncestor_of_parent (hpar_portP sw j hP hU)
           · have hU : swCenter sw j ∈ H.vertices := by rw [← ha_eq]; exact a.2
             have hQ : swPortQ sw j ∈ H.vertices := by rw [← hb_eq]; exact b.2
             have ha' : a = ⟨swCenter sw j, hU⟩ := Subtype.ext ha_eq
             have hb' : b = ⟨swPortQ sw j, hQ⟩ := Subtype.ext hb_eq
-            rw [ha', hb']; exact isForestAncestor_of_parent (hpar_portQ sw j hQ hU)
+            rw [ha', hb']; exact isOptionForestAncestor_of_parent (hpar_portQ sw j hQ hU)
           · have hU : swCenter sw j ∈ H.vertices := by rw [ha_eq]; exact a.2
             have hL : swLeafU sw j ℓ ∈ H.vertices := by rw [hb_eq]; exact b.2
             have ha' : a = ⟨swCenter sw j, hU⟩ := Subtype.ext ha_eq.symm
             have hb' : b = ⟨swLeafU sw j ℓ, hL⟩ := Subtype.ext hb_eq.symm
-            rw [ha', hb']; exact isForestAncestor_of_parent (hpar_leafU sw j ℓ hL hU)
+            rw [ha', hb']; exact isOptionForestAncestor_of_parent (hpar_leafU sw j ℓ hL hU)
         have hab' : (a.1, b.1) ∈ (cliqueToBDDGraphRaw m n dirEdges).edges := hab
         rw [cliqueToBDDGraphRaw_eq] at hab'
         simp only [List.mem_append] at hab'
@@ -1298,7 +1323,7 @@ theorem graphTD_cliqueToBDDGraphRaw_le (m n : ℕ) (dirEdges : List (ℕ × ℕ)
       · exact Or.inl (hdir u v h1)
       · exact Or.inr (hdir v u h2)
   rw [graphTD_eq]
-  exact (treedepth_le_of_hasTreedepthLe htd).trans (by omega)
+  exact (simpleGraph_treedepth_le_of_hasTreedepthLe htd).trans (by omega)
 
 /-- Parameter bound for `cliqueToBDD`: the reduced graph has treedepth at most `3 * x.m ^ 2 + 4`. -/
 theorem cliqueToBDD_treedepth_le (x : CliqueInstance) :

@@ -19,7 +19,7 @@ public import Mathlib.NumberTheory.Divisors
 Formalization of Sections 6, 7 (first theorem), and 8 of
 Manjil P. Saikia, Abhishek Sarma, and James A. Sellers,
 *Arithmetic properties modulo powers of $2$ for overpartition $k$-tuples with odd parts*
-(`arXiv:2312.12011v1`, `main.tex`, Sections 2, 6, 7, and 8).
+(`arXiv:2312.12011v2`, `main.tex`, Sections 2, 6, 7, and 8).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Manjil P. Saikia, Abhishek Sarma, and James A. Sellers,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.12011v1`):
+Corresponds to `main.tex` (`arXiv:2312.12011v2`):
 - Section 2 (`lines 329–351`) and Section 6 (`\label{sec:thm-10-n}`, `lines 765–849`):
   - `\label{lem:7}` (`lines 768–783`):
     `Papers.arxiv_2312_12011.ramanujanPhi_mul_expand_two_mul_expand_four_sq_pow_odd`.

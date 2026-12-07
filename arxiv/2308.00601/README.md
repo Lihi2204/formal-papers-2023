@@ -1,18 +1,20 @@
-# Lean 4 Formalization of `arXiv:2308.00601v1`
+# Lean 4 Formalization of `arXiv:2308.00601v4`
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *On Simultaneous Symplectic Diagonalization in the sense of Williamson's Theorem*
 - **Author(s)**: Rudra Kamat
 - **Copyright**: Copyright © 2023 Rudra Kamat (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.00601 (`arXiv:2308.00601v1`, submitted 2023-07-05); arXiv math.RA (2023)
+- **Source**: https://arxiv.org/abs/2308.00601 (`arXiv:2308.00601v4`, submitted 2023-07-05); arXiv math.RA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (including [Formalization Notes](#formalization-notes)) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Summary
 
-This project formalizes every compiled definition, construction, lemma, proposition, theorem, corollary, example, and appendix computation in `main.tex` (`arXiv:2308.00601v1`) inside `namespace Papers.arxiv_2308_00601`, verified strictly **under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** with zero `sorry`s, zero megatheorems, and zero conjecture axioms.
+This project formalizes every compiled definition, construction, lemma, proposition, theorem, corollary, example, and appendix computation in `main.tex` (`arXiv:2308.00601v4`) inside `namespace Papers.arxiv_2308_00601`, verified strictly **under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** with zero `sorry`s, zero megatheorems, and zero conjecture axioms.
 
 Several statement and sign discrepancies in the source preprint are formalized with standard-Lean-axioms counterexamples alongside their sharp repaired theorems and all downstream results; see [Formalization Notes](#formalization-notes) for details (`re1`, `will`, `horm1`, `claim1`, `lem4`, `simul`, `simul2`, `constr`, and Section 4.2 non-squeezing). Sections 1 (historical prose), 5 (Conclusion), and the Acknowledgement contain no standalone formal theorems beyond the formalized statements.
 
@@ -45,7 +47,7 @@ Several statement and sign discrepancies in the source preprint are formalized w
 
 ## Formalization Notes
 
-During formalization of Rudra Kamat, *"On Simultaneous Symplectic Diagonalization in the sense of Williamson's Theorem"* (`arXiv:2308.00601v1`, `main.tex`), several minor literal-text statement and sign discrepancies were identified. Each literal discrepancy is witnessed by a compiling standard-Lean-axioms counterexample theorem in `Papers.arxiv_2308_00601`, paired with a sharp repaired theorem and all downstream results.
+During formalization of Rudra Kamat, *"On Simultaneous Symplectic Diagonalization in the sense of Williamson's Theorem"* (`arXiv:2308.00601v4`, `main.tex`), several minor literal-text statement and sign discrepancies were identified. Each literal discrepancy is witnessed by a compiling standard-Lean-axioms counterexample theorem in `Papers.arxiv_2308_00601`, paired with a sharp repaired theorem and all downstream results.
 
 ### 1. Sign Convention for `F` (`re1`, `will`, `simul`, `simul2`)
 

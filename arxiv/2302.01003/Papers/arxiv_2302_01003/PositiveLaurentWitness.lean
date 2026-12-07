@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v1),
-https://arxiv.org/abs/2302.01003v1. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
+Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v2),
+https://arxiv.org/abs/2302.01003v2. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -22,7 +22,7 @@ import TauCeti.Computability.RE
 /-! # Computable Rational Positive Laurent Witness Extraction
 Formalizes the computable rational witness-finding half of Section 6, Lemma 8 (,
 `main.tex`, lines 600–609) of Ruiwen Dong, *Termination of linear
-loops under commutative updates* (`arXiv:2302.01003v1`), using
+loops under commutative updates* (`arXiv:2302.01003v2`), using
 `computablePred_existsPosPolyTupleInLists` (Einsiedler–Mouat–Tuncel pillar) while proving
 `isPosTupleList` and `isPosTupleList_eq_true_iff` under standard Lean axioms. -/
 

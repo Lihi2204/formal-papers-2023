@@ -1,5 +1,7 @@
 # A Dombi Counterexample with Positive Lower Density (`arXiv:2302.02138v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Jeffrey Shallit, *"A Dombi Counterexample with Positive Lower Density"* (`arXiv:2302.02138v1`, dated `2023-02-04`), proved unconditionally in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms, conditional conjectures, or unformalized sections.
 
 ## Source & Attribution

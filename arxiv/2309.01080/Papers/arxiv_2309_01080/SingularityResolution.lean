@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manabendra Sharma, Gustavo S. Vicente,
    Leila L. Graef, Rudnei O. Ramos, Anzhong Wang, "Quantum geometric formulation of Brans-Dicke
-   theory for Bianchi I spacetime", arXiv:2309.01080 (v1), https://arxiv.org/abs/2309.01080v1,
+   theory for Bianchi I spacetime", arXiv:2309.01080 (v3), https://arxiv.org/abs/2309.01080v3,
    DOI: https://doi.org/10.1103/PhysRevD.111.043501. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -37,7 +37,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Local ODE Singularity Avoidance, Bounce Geometry, and Section V Dynamics
 
 Formalization of the remaining analytical and numerical-scenario claims in Sections 2, 4, and 5
-of Sharma, Vicente, Graef, Ramos, and Wang (`arXiv:2309.01080v1`):
+of Sharma, Vicente, Graef, Ramos, and Wang (`arXiv:2309.01080v3`):
 
 * Non-vacuity witness for `ashtekarBDTScalarConstraint_eq_adm` on a genuine anisotropic,
   non-zero-curvature spatial metric (`q = diag(1, 4, 9)`, `spatialR = -1/6`, `q̇ = diag(2, 4, 6)`).

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2312.04183v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Enhanced Uplink Data Detection for Massive MIMO with 1-Bit ADCs: Analysis
 and Joint Detection* (`arXiv:2312.04183v3`, submitted 2026-03-24, updated 2026-03-26).
 
@@ -11,7 +13,7 @@ and Joint Detection* (`arXiv:2312.04183v3`, submitted 2026-03-24, updated 2026-0
 - **Source**: https://arxiv.org/abs/2312.04183 (`arXiv:2312.04183v3`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -55,15 +57,32 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     and orthogonality $\mathbb{E}_{\mathbf{z}}[\mathbf{d}\mathbf{y}^{\mathrm{H}}\mid\mathbf{x}] = \mathbf{0}$,
     degeneracy of unconstrained Eq. (29) at $\mathbf{V} = \mathbf{0}$, and stochastic dispersion
     minimization with exact Moore–Penrose pseudoinverse optimality.
-  - **Data detection strategies & RML** (Section V, Table I, Appendix D): E-SUD, H-SUD
-    (Eq. (36)), genie-aided SUD, JD, $N$-JD, the $N = 1$ H-SUD equivalence (Section V-B / Section VI),
+  - **Data detection strategies & RML** (Section V, Table I, Appendix D): E-USD, H-USD
+    (Eq. (36)), genie-aided data detection, JD, $N$-JD, the $N = 1$ H-USD equivalence (Section V-B / Section VI),
     Table I cardinality and search-complexity counts, and the realified RML objective (Appendix D).
-- **Discrepancies repaired and documented**: Three discrepancies in `arXiv:2312.04183v3`
-  (Appendix B Eq. (67), Section III-B Lemma 1 / Appendix B Eq. (75), and Section IV Eq. (31)) have
-  formal counterexamples and repaired formulations; see [Formalization Notes](#formalization-notes).
+  - **SER analysis & probability of error bounds** (Section V-D, Appendices E, E-A, E-B, E-C):
+    error-symbol candidate grid $\mathcal{T}$ and cardinality counts (`card_errorSymbolGrid`,
+    `card_errorSymbolGrid_qam16`), JD detection error vector $\boldsymbol{\xi}^{(\mathrm{JD})}$ and
+    affine decomposition (`jdErrorVec_eq_affine`), JD mean and covariance matrix
+    $\boldsymbol{\Sigma}^{(\mathrm{JD})}(\mathbf{x})$ with trace identity (`jdCovQuadTerm_eq_traces`), rank-deficiency
+    analysis (`det_jdCovMat_eq_zero_of_card_gt`), Gaussian error probability and density integral
+    (`jdErrorProbGaussian_eq_integral`), union bound (`jdSer_le_jdSerUpper`), JD/H-USD exact error
+    events and orthant complements (`jdErrorProb_le_jdErrorProbUpper`,
+    `jdErrorProbUpper_eq_one_sub_posOrthant`, `hsudErrorProb_eq_one_sub_posOrthant`), SLS channel
+    estimator reduction (`blmmseChannelEstUE_iidRayleigh_eq_sls`,
+    `blmmseChannelEstUE_iidRayleigh_eq_sls_dft`, counterexample `exists_blmmseChannelEstUE_ne_sls`),
+    SLS MRC closed-form expectation (`expectedSoftSymbolMRCSls_eq_formula`), and univariate/joint
+    real-imaginary/JD CLT convergence in distribution via Cramér–Wold
+    (`tendstoInDistribution_slsSoftSymbolMRC_re`,
+    `tendstoInDistribution_slsSoftSymbolMRC_realImag`, `tendstoInDistribution_jdErrorVec_of_sls`).
+- **Discrepancies, domain guards, and scope notes**: Mathematical discrepancies, implicit
+  domain guards (unit-modulus pilots and Proposition 1 non-degeneracy), Section V-D covariance
+  rank deficiency, and the sharp eigenvector condition for Appendix E BLMMSE-to-SLS reduction are
+  documented collegially with counterexample and repaired theorems in
+  [Formalization Notes](#formalization-notes).
 - **Non-formalized empirical/narrative sections**: Section I (literature survey and motivation),
   Section VI (Figs. 1–9 Monte Carlo SER simulation curves and scatter plots under the one-ring
-  model and Zadoff–Chu sequences, except for the formal $N = 1$ $N$-JD/H-SUD equivalence noted
+  model and Zadoff–Chu sequences, except for the formal $N = 1$ $N$-JD/H-USD equivalence noted
   above), and Section VII (narrative conclusions) contain empirical evaluations and commentary
   rather than formal mathematical claims.
 
@@ -71,7 +90,6 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 | Module | Source Coverage | Key Declarations |
 | :--- | :--- | :--- |
-| [`Papers.arxiv_2312_04183`](Papers/arxiv_2312_04183/) | Umbrella export | Public re-export of all eight modules |
 | [`SystemModel.lean`](Papers/arxiv_2312_04183/SystemModel.lean) | Sec. I Notation, Sec. II, II-A, III-A | `phiErf`, `omegaArcsin`, `oneBitQuantizeScalar`, `channelBlockCov`, `kroneckerPilot`, `pilotBussgangGain`, `quantizedPilotCovClosedForm`, `quantizedCrossCovClosedForm`, `blmmseChannelEstMat` |
 | [`ConstellationAndReceivers.lean`](Papers/arxiv_2312_04183/ConstellationAndReceivers.lean) | Sec. II-B, III-A | `qam16Constellation`, `avgEnergy_qam16Constellation`, `receivedDataVec`, `mrcReceiver`, `zfReceiver`, `mmseReceiver`, `channelNoiseLaw` |
 | [`MrcExpectation.lean`](Papers/arxiv_2312_04183/MrcExpectation.lean) | Sec. III-A (Theorem 1), App. A (Proposition 1) | `integral_sign_dotProduct_mul_sign_dotProduct_multivariateGaussian`, `integral_quantizedPilotVec_mul_star_eq_closedForm`, `expectedSoftSymbolMRC_canonical_eq_formula`, `mrcExpectation_nonvacuity_witness` |
@@ -80,35 +98,38 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 | [`ConventionalApprox.lean`](Papers/arxiv_2312_04183/ConventionalApprox.lean) | Sec. III-B (Eqs. (21)–(28)) | `expectedSoftSymbolZF`, `expectedSoftSymbolMMSE`, `zfClosedFormApprox_iidRayleigh`, `mmseGram_inv_eq_sherman_morrison`, `mmseClosedFormApprox_iidRayleigh`, `conventionalApprox_nonvacuity_witness` |
 | [`LmmdReceiver.lean`](Papers/arxiv_2312_04183/LmmdReceiver.lean) | Sec. IV, App. C & Notes | `condCrossDataQuantizedCov`, `condQuantizedDataCov`, `dataBussgangGain`, `lmmdReceiver`, `lmmdReceiverExact`, `lmmdStochasticDispersion_strict_min_of_posDef`, `exists_condCrossDataQuantizedCov_diag_ne_literal_paper`, `exists_lmmdCrossMoment_ne_exact_qam16`, `lmmd_nonvacuity_witness` |
 | [`DataDetection.lean`](Papers/arxiv_2312_04183/DataDetection.lean) | Sec. V, Table I, Sec. VI, App. D | `IsEsudMinimizer`, `IsHsudMinimizer`, `IsGenieMinimizer`, `IsJdMinimizer`, `IsNjdMinimizer`, `isNjdMinimizer_of_isNjdClosestSet_one`, `rmlSearchComplexity`, `rmlObjective`, `IsRmlMinimizer`, `exists_joint_detectors_qam16_two_by_two` |
+| [`SerAnalysis.lean`](Papers/arxiv_2312_04183/SerAnalysis.lean) | Sec. V-D, App. E-B, E-C | `errorSymbolGrid`, `jdErrorVec`, `jdMeanVec`, `jdCovMat`, `jdCovQuadTerm_eq_traces`, `det_jdCovMat_eq_zero_of_card_gt`, `jdErrorProbGaussian_eq_integral`, `jdSer_le_jdSerUpper`, `jdErrorProb_le_jdErrorProbUpper`, `jdErrorProbUpper_eq_one_sub_posOrthant`, `hsudErrorProb_eq_one_sub_posOrthant`, `serAnalysis_nonvacuity_witness` |
+| [`SlsCltAnalysis.lean`](Papers/arxiv_2312_04183/SlsCltAnalysis.lean) | App. E, E-A | `slsChannelEstUE`, `blmmseChannelEstUE_iidRayleigh_eq_sls`, `blmmseChannelEstUE_iidRayleigh_eq_sls_dft`, `exists_blmmseChannelEstUE_ne_sls`, `expectedSoftSymbolMRCSls_eq_formula`, `tendstoInDistribution_slsSoftSymbolMRC_re`, `tendstoInDistribution_slsSoftSymbolMRC_realImag`, `tendstoInDistribution_jdErrorVec_of_sls`, `slsCltAnalysis_nonvacuity_witness` |
 
 ## Upstream Libraries Reused
 
 - **Mathlib**: `Matrix` (`PosDef`, `NonsingularInverse`, `Trace`, `Block`, `Vec`), continuous
-  functional calculus (`CFC.sqrt`), `gaussianReal`, `Measure.infinitePi`, `iIndepFun_infinitePi`,
-  `strong_law_ae`, and `Real.log` / `Real.arcsin`.
+  functional calculus (`CFC.sqrt`), `gaussianReal`, `multivariateGaussian`, `Measure.infinitePi`,
+  `iIndepFun_infinitePi`, `strong_law_ae`, `TendstoInDistribution`, and `Real.log` / `Real.arcsin`.
 - **TauCeti**: `TauCeti.Analysis.SpecialFunctions.Erf`, `TauCeti.Analysis.Complex.Euclidean.{Space,Matrix}`,
   `TauCeti.Analysis.Matrix.Sqrt`, `TauCeti.LinearAlgebra.Matrix.Realify`,
-  `TauCeti.MeasureTheory.Function.Sign`, `TauCeti.Probability.Distributions.Gaussian.{Affine,Independence,Multivariate,Cdf}`,
+  `TauCeti.MeasureTheory.Function.Sign`, `TauCeti.Probability.Distributions.Gaussian.{Affine,Density,Independence,Multivariate,Cdf}`,
   `TauCeti.Probability.Distributions.Gaussian.ProperComplex.{Basic,Affine,Moments}`, and
   `TauCeti.Probability.Distributions.TruncatedNormal.Moments`.
-- **PaperLib**: `PaperLib.Probability.Distributions.GaussianSign` and
+- **PaperLib**: `PaperLib.Probability.Distributions.GaussianSign`,
+  `PaperLib.Probability.CentralLimitTheorem.{FiniteDimConvergence,LindebergFeller}`, and
   `PaperLib.LinearAlgebra.Matrix.{CirculantSpectral,Woodbury,GeneralizedInverse,DiagDominant}`.
 
 ## Formalization Notes
 
-This document records three literal statement discrepancies observed in the compiled source
-`Final_version.tex` (`arXiv:2312.04183v3`, submitted 2026-03-24, updated 2026-03-26) of Amin
-Radbord, Italo Atzeni, and Antti Tölli, *"Enhanced Uplink Data Detection for Massive MIMO with
-1-Bit ADCs: Analysis and Joint Detection"*, together with their formalized counterexample theorems
-and repaired counterparts inside `Papers.arxiv_2312_04183` under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`).
+This document records the statement discrepancies, implicit domain hypotheses, and rank/eigenvector
+clarifications observed in the compiled source `Final_version.tex` (`arXiv:2312.04183v3`, submitted
+2026-03-24, updated 2026-03-26) of Amin Radbord, Italo Atzeni, and Antti Tölli, *"Enhanced Uplink
+Data Detection for Massive MIMO with 1-Bit ADCs: Analysis and Joint Detection"*, together with their
+formalized counterexample theorems and repaired counterparts inside `Papers.arxiv_2312_04183` under
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-*(Note: Two typographical discrepancies present in `arXiv:2312.04183v1`—an off-diagonal index in
-Appendix B Eq. (69) and a missing conjugate on the diagonal real part in Appendix C Eq. (79)—were
-already corrected by the authors in `arXiv:2312.04183v3`. Their corresponding sanity-check theorems
-`expectedChannelEstNormSq_offDiag_counterexample` in `PilotCounterexamples.lean` and
-`exists_condCrossDataQuantizedCov_diag_ne_literal_paper` in `LmmdReceiver.lean` are retained in
-the formalization as regression checks.)*
+*(Note: Two typographical discrepancies present in an earlier version of this work—an off-diagonal
+index in Appendix B Eq. (69) and a missing conjugate on the diagonal real part in Appendix C
+Eq. (79)—were already corrected by the authors in `arXiv:2312.04183v3`. Their corresponding
+sanity-check theorems `expectedChannelEstNormSq_offDiag_counterexample` in
+`PilotCounterexamples.lean` and `exists_condCrossDataQuantizedCov_diag_ne_literal_paper` in
+`LmmdReceiver.lean` are retained in the formalization as regression checks.)*
 
 ---
 
@@ -212,3 +233,67 @@ the formalization as regression checks.)*
   ([`LmmdReceiver.lean`](Papers/arxiv_2312_04183/LmmdReceiver.lean)) preserve both the literal paper formula `lmmdReceiver`
   and the exact normal-equation minimizer `lmmdReceiverExact` using
   $\mathbb{E}_{\mathbf{z}}[\mathbf{r}\mid\mathbf{x}] = \sqrt{\frac{\rho K + 1}{2}}\Phi(\boldsymbol{\zeta})$.
+
+---
+
+### 4. Implicit Domain Guards in Theorem 1, Appendix A Proposition 1, and Appendix E
+
+- **Source locations**: Section III-A (Theorem 1), Appendix A (Proposition 1), and Appendix E (Eq. (93))
+  (`Final_version.tex`, `arXiv:2312.04183v3`).
+- **Details**:
+  1. **Unit-modulus pilot hypothesis (`hP : ∀ u k, Complex.normSq (P u k) = 1`)**: Although not
+     explicitly repeated inside the statement of Theorem 1 in Section III-A, unit-modulus pilot
+     entries $|P_{u,k}|^2 = 1$ are required for the diagonal scaling $\alpha_m$ in Eq. (17) and
+     Appendix A Eq. (58) to reduce to $\rho \sum_{k'} [\mathbf{C}_{\mathbf{h}_{k'}}]_{m,m} + 1$.
+     Accordingly, `expectedSoftSymbolMRC_eq_formula` and `expectedSoftSymbolMRC_canonical_eq_formula`
+     ([`MrcExpectation.lean`](Papers/arxiv_2312_04183/MrcExpectation.lean)), as well as the Appendix E SLS expectation
+     `expectedSoftSymbolMRCSls_eq_formula` ([`SlsCltAnalysis.lean`](Papers/arxiv_2312_04183/SlsCltAnalysis.lean)), take `hP : ∀ u k, Complex.normSq (P u k) = 1` explicitly.
+  2. **Non-degeneracy guards in Proposition 1 (`hγ : 0 < γ`, `ha₁ ≠ 0`, `ha₂ ≠ 0`)**: Appendix A
+     Proposition 1 states $\mathbb{E}[\mathrm{sgn}(\mathbf{a}_1^{\mathrm{T}}\boldsymbol{\zeta})
+     \mathrm{sgn}(\mathbf{a}_2^{\mathrm{T}}\boldsymbol{\zeta})] =
+     \Omega\!\big(\frac{\mathbf{a}_1^{\mathrm{T}}\mathbf{a}_2}{\|\mathbf{a}_1\|\,\|\mathbf{a}_2\|}\big)$
+     for $\boldsymbol{\zeta} \sim \mathcal{N}(\mathbf{0}, \gamma \mathbf{I})$. To guard the
+     denominator $\|\mathbf{a}_1\|\,\|\mathbf{a}_2\|$ and ensure almost-sure nonvanishing of the linear
+     projections, `integral_sign_dotProduct_mul_sign_dotProduct_multivariateGaussian`
+     ([`MrcExpectation.lean`](Papers/arxiv_2312_04183/MrcExpectation.lean)) requires `hγ : 0 < γ`, `ha₁ ≠ 0`, and `ha₂ ≠ 0`.
+
+---
+
+### 5. Section V-D Covariance Prose Notation and Rank Deficiency (Eqs. (43)–(44))
+
+- **Source location**: Section V-D, Eqs. (43)–(44) (`Final_version.tex`, `arXiv:2312.04183v3`).
+- **Details**:
+  1. **Prose transpose notation**: In defining $\mathbf{C}_{\hat{\mathbf{x}}}^{(\mathbf{A},\mathbf{B})}$,
+     the prose writes $\mathbf{A}[\hat{\mathbf{x}}]\mathbf{B}[\hat{\mathbf{x}}]$ without a transpose
+     on $\mathbf{B}[\hat{\mathbf{x}}]$, whereas the subsequent trace expression in Eq. (43) evaluates
+     the cross-covariance bilinear form using $\mathbf{B}[\hat{\mathbf{x}}]^{\mathrm{T}}$. In
+     [`SerAnalysis.lean`](Papers/arxiv_2312_04183/SerAnalysis.lean), `jdCovQuadTerm` formalizes this bilinear form and
+     `jdCovQuadTerm_eq_traces` proves its equivalence to the sum of matrix traces matching Eq. (43).
+  2. **Covariance rank deficiency for $|\mathcal{T}| > 2K$**: Because the $|\mathcal{T}|$-dimensional
+     JD error vector is an affine transformation of the $2K$-dimensional real/imaginary vector
+     $(\Re[\hat{\mathbf{x}}], \Im[\hat{\mathbf{x}}])$, the covariance matrix
+     $\boldsymbol{\Sigma}^{(\mathrm{JD})}(\mathbf{x})$ (`jdCovMat`) factors through $\mathbb{R}^{2K}$
+     and therefore has rank at most $2K$. Whenever $|\mathcal{T}| > 2K$—which holds for 16-QAM
+     ($|\mathcal{T}| = 15 \cdot 16^{K-1} > 2K$) for every $K \ge 1$—we have
+     $\det(\boldsymbol{\Sigma}^{(\mathrm{JD})}(\mathbf{x})) = 0$ (`det_jdCovMat_eq_zero_of_card_gt`),
+     so $\boldsymbol{\Sigma}^{(\mathrm{JD})}(\mathbf{x})$ is positive semidefinite
+     (`posSemidef_jdCovMat`) but singular. The formalization defines `jdErrorProbGaussian`
+     unconditionally via Mathlib's PSD `multivariateGaussian` measure and restricts the nonsingular
+     density integral identity `jdErrorProbGaussian_eq_integral` (Eq. (44)) to the explicit
+     `jdCovMat.PosDef` hypothesis.
+
+---
+
+### 6. BLMMSE-to-SLS Reduction Scope in Appendix E (Eq. (86))
+
+- **Source location**: Appendix E, Eq. (86) (`Final_version.tex`, `arXiv:2312.04183v3`).
+- **Details**: Under i.i.d. Rayleigh fading and constant pilot row power
+  $\sum_{k'=1}^K |P_{u,k'}|^2 = K$, Appendix E simplifies the BLMMSE channel estimate $\hat{\mathbf{h}}_k$
+  to the scaled least-squares (SLS) form $\sqrt{\Psi_k}\,\mathbf{R}_{\mathrm{p}}\mathbf{p}_k$. As in
+  Note 2 above, this reduction relies on $\mathbf{p}_k^*$ being an eigenvector of the quantized
+  pilot correlation matrix $\boldsymbol{\Phi}$ (`blmmseChannelEstUE_iidRayleigh_eq_sls`), which holds
+  in particular for DFT pilot columns (`blmmseChannelEstUE_iidRayleigh_eq_sls_dft`). For general
+  orthogonal pilots whose Gram matrix $\mathbf{P}\mathbf{P}^{\mathrm{H}}$ is circulant—such as
+  `circulantGramPilot`—there exists no scalar $\Psi \in \mathbb{R}$ making `blmmseChannelEstUE`
+  agree with `slsChannelEstUE` (`exists_blmmseChannelEstUE_ne_sls` in
+  [`SlsCltAnalysis.lean`](Papers/arxiv_2312_04183/SlsCltAnalysis.lean)).

@@ -1,5 +1,7 @@
 # On Price-Induced Minmax Matchings (`arXiv:2302.11902`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *On price-induced minmax matchings* by Christoph Dürr, Mathieu Mari, and Ulrike Schmidt-Kraepelin (`arXiv:2302.11902`).
 
 All definitions, characterizations, upper-bound results, lower-bound results, examples, and counterexamples are proved with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), reusing `Mathlib`'s `SimpleGraph`, `SimpleGraph.Subgraph.IsMatching`, and `SimpleGraph.Walk` together with `SimpleGraph.petersenGraph` from `PaperLib.Combinatorics.GraphMinor.Subdivision.Subcubic`. The literal unrestricted `(1/2 + 2/n)|M*|` lower bound stated in Section 4 Proposition 2 fails when `|M*|` is odd (including on the Petersen graph of Proposition 1 and on Figure 1); this package includes compiling counterexamples under standard Lean axioms alongside the sharp repaired statements (exact `(1/2 + 2/n)|M*|` for even `|M*|`, unconditional `(1/2 + 1/n)|M*|` for all parities, and universal `⌊|M*|/2⌋ + 1` for every graph with `|M*| > 0`).
@@ -9,7 +11,7 @@ All definitions, characterizations, upper-bound results, lower-bound results, ex
 - **Title**: *On price-induced minmax matchings*
 - **Author(s)**: Christoph Dürr, Mathieu Mari, Ulrike Schmidt-Kraepelin
 - **Copyright**: Copyright © 2023 Christoph Dürr, Mathieu Mari, Ulrike Schmidt-Kraepelin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.11902 (`arXiv:2302.11902`)
+- **Source**: https://arxiv.org/abs/2302.11902 (`arXiv:2302.11902v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yueqi Sheng, Qiang Wu, "Central limit
-   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v1),
+   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v2),
    https://arxiv.org/abs/2312.15774, DOI: https://doi.org/10.1063/5.0213436. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ contraction mapping theorem, and defines the repaired target overlap matrix `tar
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2312.15774v1`):
+- `main.tex` (`arXiv:2312.15774v2`):
   - Section 1 (`\label{prop:ac21}`, `\label{def:q}`, lines 164–192) and Section 3 (line 474):
     `rsMapP`, `rsMapQ`, `existsUnique_rsFixedPoint`, `fixedPointP`, `fixedPointQ`,
     `targetOverlap`, `nuT_zero_lastSpinProd_eq_targetOverlap`.

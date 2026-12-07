@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han,
-   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v1),
+   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v2),
    https://arxiv.org/abs/2305.09318. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ the $0/1$ dichotomy for the asymptotic product total variation $\limsup_{n \to \
 d_{\mathrm{TV}}(P^{\otimes n}, Q^{\otimes n})$, conditional data-processing inequality for
 $I(X; Y \mid Z)$, compactness attainment of $R(\Delta)$, $R^{(e)}(\Delta, \Pi)$, and
 $R^{(s)}(\Delta, \Pi)$, and Lemma 1 ($\mathcal{R}^{(s)} \subseteq \mathcal{R}^{(e)}$) from
-Niu–Gündüz–Bai–Han (`arXiv:2305.09318v1`, Sections II & IV).
+Niu–Gündüz–Bai–Han (`arXiv:2305.09318v2`, Sections II & IV).
 
 ## Main declarations
 

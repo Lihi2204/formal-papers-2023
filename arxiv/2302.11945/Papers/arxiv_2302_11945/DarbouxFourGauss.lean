@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Separation of Variables and Gauss Hypergeometric Solution for $D_{\mathrm{IV}}$
 
 Separation of variables for `\eqref{eq:36}`, erratum counterexample for the line 696 ODE
-parentheses, and Gauss hypergeometric ${}_2F_1$ solution on `(0, π)` (`arXiv:2302.11945v1`,
+parentheses, and Gauss hypergeometric ${}_2F_1$ solution on `(0, π)` (`arXiv:2302.11945v2`,
 Section 3.4, lines 693–697).
 
 ## Main declarations
@@ -39,7 +39,7 @@ Section 3.4, lines 693–697).
 
 ## Source correspondence
 
-* Section 3.4 (lines 693–697) of Marquette–Zhang–Zhang, `arXiv:2302.11945v1`.
+* Section 3.4 (lines 693–697) of Marquette–Zhang–Zhang, `arXiv:2302.11945v2`.
 
 ## Formalization Notes
 
@@ -82,7 +82,7 @@ theorem darbouxFour_separation_ode {α β c₄ E s : ℝ} {U V : ℝ → ℝ}
   linear_combination hmul
 
 /-- Counterexample showing that the literal parenthesization in Section 3.4 (line 696 of
-`arXiv:2302.11945v1`),
+`arXiv:2302.11945v2`),
 `sin^2 u * U'' - [(E * (β - 2 * α) * cos u - c₄) - s * sin^2 u] * U = 0`, disagrees with the
 true separated ODE at `(α = 1, β = 1, c₄ = 0, E = 1, s = 0, u = π / 2)` for `U = 1`. -/
 theorem erratum_darbouxFour_separated_ode_parens :

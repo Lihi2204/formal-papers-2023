@@ -28,7 +28,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalization of Section 2 of
 Francisco Nunes Ferreira Quialheiro Simoes, Mehdi Dastani, and Thijs van Ommen,
-*Causal Entropy and Information Gain for Measuring Causal Control* (`arXiv:2309.07703v1`).
+*Causal Entropy and Information Gain for Measuring Causal Control* (`arXiv:2309.07703v2`).
 
 ## Main declarations
 

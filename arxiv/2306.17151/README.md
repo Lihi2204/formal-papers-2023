@@ -1,5 +1,7 @@
 # Local Risk Bounds for Statistical Aggregation (`arXiv:2306.17151v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Jaouad Mourtada, Tomas Vaškevičius, and Nikita Zhivotovskiy**, *Local Risk Bounds for Statistical Aggregation* (COLT 2023; preprint `arXiv:2306.17151v1`), packaged under `namespace Papers.arxiv_2306_17151` and exported by [Papers/arxiv_2306_17151.lean](Papers/arxiv_2306_17151/).
 
 ## Source & Attribution

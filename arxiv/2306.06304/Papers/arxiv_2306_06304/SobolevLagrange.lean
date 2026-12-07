@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santiago Badia, Wei Li, Alberto F. Martín,
    "Finite element interpolated neural networks for solving forward and inverse problems",
-   arXiv:2306.06304, https://arxiv.org/abs/2306.06304v2, DOI:
+   arXiv:2306.06304, https://arxiv.org/abs/2306.06304v4, DOI:
    https://doi.org/10.1016/j.cma.2023.116505. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Lipschitz
 
 Concrete Sobolev $H^1(\Omega)$ / $H^1_0(\Omega)$ realization of the continuous and finite element
 convection-diffusion-reaction variational formulation of Badia, Li, and Martín
-(`arXiv:2306.06304v2`):
+(`arXiv:2306.06304v4`):
 
 1. **Open unit hypercube and interior tensor-product $Q_1$ hat functions (§2.2)**:
    axis-aligned unit hypercube `FiniteElement.unitOpenBox`, uniform interior grid nodes

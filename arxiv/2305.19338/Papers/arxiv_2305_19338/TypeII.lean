@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Type II Optimization for `F_{k,m}`
 
-This module formalizes Section 5 of `arXiv:2305.19338v1`, treating type II two-point measures
+This module formalizes Section 5 of `arXiv:2305.19338v2`, treating type II two-point measures
 `(1 - φ / x) δ_0 + (φ / x) δ_x` for `x ∈ [φ, 1]` and `0 < φ < 1 / 2`.
 
 ## Main declarations
@@ -42,7 +42,7 @@ This module formalizes Section 5 of `arXiv:2305.19338v1`, treating type II two-p
 
 ## Source correspondence
 
-* Section 5 (`arXiv:2305.19338v1`, lines 689–786): `F_km_twoPointProb_zero_one`,
+* Section 5 (`arXiv:2305.19338v2`, lines 689–786): `F_km_twoPointProb_zero_one`,
   `F_km_typeII_one_pos`, `tau_concaveOn`, `tau_ge_convexComb`.
 
 ## Formalization Notes

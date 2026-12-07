@@ -30,19 +30,19 @@ on $\mathbb{S}_a^2$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.16237».sphereSurface`: two-sphere $\{x : \mathrm{Fin}\,3 \to \mathbb{R} \mid
+* `Papers.arxiv_2310_16237.sphereSurface`: two-sphere $\{x : \mathrm{Fin}\,3 \to \mathbb{R} \mid
   x \cdot x = a^2\}$ of radius $a$, with compactness, nonemptiness, and Hausdorff measure bounds.
-* `Papers.«arxiv-2310.16237».cubeFaceVec`, `Papers.«arxiv-2310.16237».gnomonicScale`,
-  `Papers.«arxiv-2310.16237».gnomonicChart`, `Papers.«arxiv-2310.16237».gnomonicInv`:
+* `Papers.arxiv_2310_16237.cubeFaceVec`, `Papers.arxiv_2310_16237.gnomonicScale`,
+  `Papers.arxiv_2310_16237.gnomonicChart`, `Papers.arxiv_2310_16237.gnomonicInv`:
   positive-axis 6-face gnomonic cubed-sphere parametrization and global left/hemisphere inverse.
-* `Papers.«arxiv-2310.16237».normalCross_gnomonicChart`,
-  `Papers.«arxiv-2310.16237».norm_normalCross_gnomonicChart`,
-  `Papers.«arxiv-2310.16237».sphereUnitNormal_gnomonicChart`: closed-form radial normal cross
+* `Papers.arxiv_2310_16237.normalCross_gnomonicChart`,
+  `Papers.arxiv_2310_16237.norm_normalCross_gnomonicChart`,
+  `Papers.arxiv_2310_16237.sphereUnitNormal_gnomonicChart`: closed-form radial normal cross
   product, Jacobian area element, and outward unit normal compatibility.
-* `Papers.«arxiv-2310.16237».cubedSphereSeam`, `Papers.«arxiv-2310.16237».cubedSphereAtlas`,
-  `Papers.«arxiv-2310.16237».isCompactOrientedC2Surface_sphere`: 12-edge seam involution, explicit
+* `Papers.arxiv_2310_16237.cubedSphereSeam`, `Papers.arxiv_2310_16237.cubedSphereAtlas`,
+  `Papers.arxiv_2310_16237.isCompactOrientedC2Surface_sphere`: 12-edge seam involution, explicit
   6-patch `C2SurfaceAtlas`, and `IsCompactOrientedC2Surface` theorem on `sphereSurface a`.
-* `Papers.«arxiv-2310.16237».equiangularChart`, `Papers.«arxiv-2310.16237».equiangularInv`:
+* `Papers.arxiv_2310_16237.equiangularChart`, `Papers.arxiv_2310_16237.equiangularInv`:
   equi-angular cubed-sphere charts on $(-\pi/2, \pi/2)^2$ and $[-\pi/4, \pi/4]^2$.
 
 ## Source correspondence
@@ -52,7 +52,7 @@ on $\mathbb{S}_a^2$.
   proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open Function Matrix MeasureTheory Measure ParametricSurface Set TangentialCalculus WithLp
 open scoped ENNReal InnerProductSpace Matrix Topology
@@ -67,11 +67,11 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 /-! ### 1. Sphere surface $\mathbb{S}_a^2$ and extrinsic geometry -/
 
 /-- The 2-sphere $\{x : \mathrm{Fin}\,3 \to \mathbb{R} \mid x \cdot x = a^2\}$ of radius $a$. -/
-def sphereSurface (a : ℝ) : Set (Fin 3 → ℝ) := {x : Fin 3 → ℝ | dotProduct x x = a ^ 2}
+@[expose] def sphereSurface (a : ℝ) : Set (Fin 3 → ℝ) := {x : Fin 3 → ℝ | dotProduct x x = a ^ 2}
 theorem sphereSurface_def (a : ℝ) :
-    sphereSurface a = {x : Fin 3 → ℝ | dotProduct x x = a ^ 2} := rfl
+    sphereSurface a = {x : Fin 3 → ℝ | dotProduct x x = a ^ 2}  := by rfl
 @[simp, grind =] theorem mem_sphereSurface_iff {a : ℝ} {x : Fin 3 → ℝ} :
-    x ∈ sphereSurface a ↔ dotProduct x x = a ^ 2 := Iff.rfl
+    x ∈ sphereSurface a ↔ dotProduct x x = a ^ 2  := by rfl
 /-- `sphereSurface a` is nonempty for every `a : ℝ`, witnessed by `(a, 0, 0)`. -/
 theorem sphereSurface_nonempty {a : ℝ} : (sphereSurface a).Nonempty :=
   ⟨![a, 0, 0], by simp [sphereSurface_def, dotProduct, Fin.sum_univ_three, sq]⟩
@@ -147,13 +147,13 @@ theorem cubeFaceVec_def (i : Fin 6) (ξ₀ ξ₁ : ℝ) :
     cubeFaceVec i ξ₀ ξ₁ =
       match i with
       | 0 => ![1, ξ₀, ξ₁] | 1 => ![-1, ξ₁, ξ₀] | 2 => ![ξ₁, 1, ξ₀]
-      | 3 => ![ξ₀, -1, ξ₁] | 4 => ![ξ₀, ξ₁, 1] | 5 => ![ξ₁, ξ₀, -1] := rfl
-@[simp] theorem cubeFaceVec_zero (ξ₀ ξ₁ : ℝ) : cubeFaceVec 0 ξ₀ ξ₁ = ![1, ξ₀, ξ₁] := rfl
-@[simp] theorem cubeFaceVec_one (ξ₀ ξ₁ : ℝ) : cubeFaceVec 1 ξ₀ ξ₁ = ![-1, ξ₁, ξ₀] := rfl
-@[simp] theorem cubeFaceVec_two (ξ₀ ξ₁ : ℝ) : cubeFaceVec 2 ξ₀ ξ₁ = ![ξ₁, 1, ξ₀] := rfl
-@[simp] theorem cubeFaceVec_three (ξ₀ ξ₁ : ℝ) : cubeFaceVec 3 ξ₀ ξ₁ = ![ξ₀, -1, ξ₁] := rfl
-@[simp] theorem cubeFaceVec_four (ξ₀ ξ₁ : ℝ) : cubeFaceVec 4 ξ₀ ξ₁ = ![ξ₀, ξ₁, 1] := rfl
-@[simp] theorem cubeFaceVec_five (ξ₀ ξ₁ : ℝ) : cubeFaceVec 5 ξ₀ ξ₁ = ![ξ₁, ξ₀, -1] := rfl
+      | 3 => ![ξ₀, -1, ξ₁] | 4 => ![ξ₀, ξ₁, 1] | 5 => ![ξ₁, ξ₀, -1]  := by rfl
+@[simp] theorem cubeFaceVec_zero (ξ₀ ξ₁ : ℝ) : cubeFaceVec 0 ξ₀ ξ₁ = ![1, ξ₀, ξ₁]  := by rfl
+@[simp] theorem cubeFaceVec_one (ξ₀ ξ₁ : ℝ) : cubeFaceVec 1 ξ₀ ξ₁ = ![-1, ξ₁, ξ₀]  := by rfl
+@[simp] theorem cubeFaceVec_two (ξ₀ ξ₁ : ℝ) : cubeFaceVec 2 ξ₀ ξ₁ = ![ξ₁, 1, ξ₀]  := by rfl
+@[simp] theorem cubeFaceVec_three (ξ₀ ξ₁ : ℝ) : cubeFaceVec 3 ξ₀ ξ₁ = ![ξ₀, -1, ξ₁]  := by rfl
+@[simp] theorem cubeFaceVec_four (ξ₀ ξ₁ : ℝ) : cubeFaceVec 4 ξ₀ ξ₁ = ![ξ₀, ξ₁, 1]  := by rfl
+@[simp] theorem cubeFaceVec_five (ξ₀ ξ₁ : ℝ) : cubeFaceVec 5 ξ₀ ξ₁ = ![ξ₁, ξ₀, -1]  := by rfl
 /-- Constant coordinate basis vectors `∂_α (cubeFaceVec i)` of tangent-cube face `i : Fin 6`. -/
 def cubeFaceDir (i : Fin 6) (α : Fin 2) : Fin 3 → ℝ :=
   match i, α with
@@ -165,7 +165,7 @@ theorem cubeFaceDir_def (i : Fin 6) (α : Fin 2) :
       match i, α with
       | 0, 0 => ![0, 1, 0] | 0, 1 => ![0, 0, 1] | 1, 0 => ![0, 0, 1] | 1, 1 => ![0, 1, 0]
       | 2, 0 => ![0, 0, 1] | 2, 1 => ![1, 0, 0] | 3, 0 => ![1, 0, 0] | 3, 1 => ![0, 0, 1]
-      | 4, 0 => ![1, 0, 0] | 4, 1 => ![0, 1, 0] | 5, 0 => ![0, 1, 0] | 5, 1 => ![1, 0, 0] := rfl
+      | 4, 0 => ![1, 0, 0] | 4, 1 => ![0, 1, 0] | 5, 0 => ![0, 1, 0] | 5, 1 => ![1, 0, 0]  := by rfl
 /-- Squared Euclidean norm of `cubeFaceVec i ξ₀ ξ₁` equals `1 + ξ₀ ^ 2 + ξ₁ ^ 2` on every face. -/
 @[simp] theorem dotProduct_cubeFaceVec_self (i : Fin 6) (ξ₀ ξ₁ : ℝ) :
     dotProduct (cubeFaceVec i ξ₀ ξ₁) (cubeFaceVec i ξ₀ ξ₁) = 1 + ξ₀ ^ 2 + ξ₁ ^ 2 := by
@@ -177,7 +177,7 @@ private lemma sqrt_one_add_sq_add_sq_pos (ξ₀ ξ₁ : ℝ) : 0 < Real.sqrt (1 
 /-- Radial gnomonic projection factor `a / √(1 + ξ₀² + ξ₁²)`. -/
 def gnomonicScale (a ξ₀ ξ₁ : ℝ) : ℝ := a / Real.sqrt (1 + ξ₀ ^ 2 + ξ₁ ^ 2)
 theorem gnomonicScale_def (a ξ₀ ξ₁ : ℝ) :
-    gnomonicScale a ξ₀ ξ₁ = a / Real.sqrt (1 + ξ₀ ^ 2 + ξ₁ ^ 2) := rfl
+    gnomonicScale a ξ₀ ξ₁ = a / Real.sqrt (1 + ξ₀ ^ 2 + ξ₁ ^ 2)  := by rfl
 theorem gnomonicScale_pos {a : ℝ} (ha : 0 < a) (ξ₀ ξ₁ : ℝ) : 0 < gnomonicScale a ξ₀ ξ₁ :=
   div_pos ha (sqrt_one_add_sq_add_sq_pos ξ₀ ξ₁)
 theorem gnomonicScale_ne_zero {a : ℝ} (ha : a ≠ 0) (ξ₀ ξ₁ : ℝ) : gnomonicScale a ξ₀ ξ₁ ≠ 0 :=
@@ -187,9 +187,10 @@ sphere of radius `a`. -/
 def gnomonicChart (a : ℝ) (i : Fin 6) (ξ : ℝ²) : ℝ³ :=
   toLp 2 (gnomonicScale a (ξ 0) (ξ 1) • cubeFaceVec i (ξ 0) (ξ 1))
 theorem gnomonicChart_def (a : ℝ) (i : Fin 6) (ξ : ℝ²) :
-    gnomonicChart a i ξ = toLp 2 (gnomonicScale a (ξ 0) (ξ 1) • cubeFaceVec i (ξ 0) (ξ 1)) := rfl
+    gnomonicChart a i ξ = toLp 2 (gnomonicScale a (ξ 0) (ξ 1) • cubeFaceVec i (ξ 0) (ξ 1))  := by
+  rfl
 theorem gnomonicChart_ofLp (a : ℝ) (i : Fin 6) (ξ : ℝ²) :
-    (gnomonicChart a i ξ).ofLp = gnomonicScale a (ξ 0) (ξ 1) • cubeFaceVec i (ξ 0) (ξ 1) := rfl
+    (gnomonicChart a i ξ).ofLp = gnomonicScale a (ξ 0) (ξ 1) • cubeFaceVec i (ξ 0) (ξ 1)  := by rfl
 /-- Every point in the image of `gnomonicChart a i` lies on `sphereSurface a`. -/
 theorem gnomonicChart_mem_sphereSurface (a : ℝ) (i : Fin 6) (ξ : ℝ²) :
     (gnomonicChart a i ξ).ofLp ∈ sphereSurface a := by
@@ -218,16 +219,19 @@ theorem gnomonicInv_def (i : Fin 6) (x : Fin 3 → ℝ) :
       match i with
       | 0 => ![x 1 / x 0, x 2 / x 0] | 1 => ![x 2 / (-x 0), x 1 / (-x 0)]
       | 2 => ![x 2 / x 1, x 0 / x 1] | 3 => ![x 0 / (-x 1), x 2 / (-x 1)]
-      | 4 => ![x 0 / x 2, x 1 / x 2] | 5 => ![x 1 / (-x 2), x 0 / (-x 2)] := rfl
-@[simp] theorem gnomonicInv_zero (x : Fin 3 → ℝ) : gnomonicInv 0 x = ![x 1 / x 0, x 2 / x 0] := rfl
+      | 4 => ![x 0 / x 2, x 1 / x 2] | 5 => ![x 1 / (-x 2), x 0 / (-x 2)]  := by rfl
+@[simp] theorem gnomonicInv_zero (x : Fin 3 → ℝ) : gnomonicInv 0 x = ![x 1 / x 0, x 2 / x 0]  := by
+  rfl
 @[simp] theorem gnomonicInv_one (x : Fin 3 → ℝ) :
-    gnomonicInv 1 x = ![x 2 / (-x 0), x 1 / (-x 0)] := rfl
-@[simp] theorem gnomonicInv_two (x : Fin 3 → ℝ) : gnomonicInv 2 x = ![x 2 / x 1, x 0 / x 1] := rfl
+    gnomonicInv 1 x = ![x 2 / (-x 0), x 1 / (-x 0)]  := by rfl
+@[simp] theorem gnomonicInv_two (x : Fin 3 → ℝ) : gnomonicInv 2 x = ![x 2 / x 1, x 0 / x 1]  := by
+  rfl
 @[simp] theorem gnomonicInv_three (x : Fin 3 → ℝ) :
-    gnomonicInv 3 x = ![x 0 / (-x 1), x 2 / (-x 1)] := rfl
-@[simp] theorem gnomonicInv_four (x : Fin 3 → ℝ) : gnomonicInv 4 x = ![x 0 / x 2, x 1 / x 2] := rfl
+    gnomonicInv 3 x = ![x 0 / (-x 1), x 2 / (-x 1)]  := by rfl
+@[simp] theorem gnomonicInv_four (x : Fin 3 → ℝ) : gnomonicInv 4 x = ![x 0 / x 2, x 1 / x 2]  := by
+  rfl
 @[simp] theorem gnomonicInv_five (x : Fin 3 → ℝ) :
-    gnomonicInv 5 x = ![x 1 / (-x 2), x 0 / (-x 2)] := rfl
+    gnomonicInv 5 x = ![x 1 / (-x 2), x 0 / (-x 2)]  := by rfl
 /-- Global left-inverse identity: `gnomonicInv i (gnomonicChart a i ξ).ofLp = ξ.ofLp` (`0 < a`). -/
 @[simp] theorem gnomonicInv_gnomonicChart {a : ℝ} (ha : 0 < a) (i : Fin 6) (ξ : ℝ²) :
     gnomonicInv i (gnomonicChart a i ξ).ofLp = ξ.ofLp := by
@@ -249,7 +253,7 @@ def cubeFaceCoord (i : Fin 6) (x : Fin 3 → ℝ) : ℝ :=
   match i with | 0 => x 0 | 1 => -x 0 | 2 => x 1 | 3 => -x 1 | 4 => x 2 | 5 => -x 2
 theorem cubeFaceCoord_def (i : Fin 6) (x : Fin 3 → ℝ) :
     cubeFaceCoord i x =
-      match i with | 0 => x 0 | 1 => -x 0 | 2 => x 1 | 3 => -x 1 | 4 => x 2 | 5 => -x 2 := rfl
+      match i with | 0 => x 0 | 1 => -x 0 | 2 => x 1 | 3 => -x 1 | 4 => x 2 | 5 => -x 2  := by rfl
 @[simp] theorem cubeFaceCoord_gnomonicChart (a : ℝ) (i : Fin 6) (ξ : ℝ²) :
     cubeFaceCoord i (gnomonicChart a i ξ).ofLp = gnomonicScale a (ξ 0) (ξ 1) := by
   fin_cases i <;> simp [cubeFaceCoord, gnomonicChart_ofLp, cubeFaceVec]
@@ -541,7 +545,7 @@ theorem cubedSphereSeam_def (p : Fin 6 × Fin 4) :
       | 2, 0 => (4, 2) | 2, 1 => (5, 0) | 2, 2 => (0, 0) | 2, 3 => (1, 2)
       | 3, 0 => (0, 1) | 3, 1 => (1, 3) | 3, 2 => (4, 3) | 3, 3 => (5, 1)
       | 4, 0 => (0, 2) | 4, 1 => (1, 0) | 4, 2 => (2, 0) | 4, 3 => (3, 2)
-      | 5, 0 => (2, 1) | 5, 1 => (3, 3) | 5, 2 => (0, 3) | 5, 3 => (1, 1) := rfl
+      | 5, 0 => (2, 1) | 5, 1 => (3, 3) | 5, 2 => (0, 3) | 5, 3 => (1, 1)  := by rfl
 @[simp] theorem cubedSphereSeam_involutive (p : Fin 6 × Fin 4) :
     cubedSphereSeam (cubedSphereSeam p) = p := by
   rcases p with ⟨i, s⟩; fin_cases i <;> fin_cases s <;> rfl
@@ -622,7 +626,7 @@ theorem gnomonicChart_seam_conormal_cancel {a : ℝ} (ha : 0 < a) (p : Fin 6 × 
 
 /-- Explicit six-patch gnomonic `C2SurfaceAtlas` on the 2-sphere `sphereSurface a` (`0 < a`)
 without boundary (`dΓ = ∅`), oriented by `TangentialCalculus.sphereUnitNormal`. -/
-def cubedSphereAtlas {a : ℝ} (ha : 0 < a) :
+@[expose] def cubedSphereAtlas {a : ℝ} (ha : 0 < a) :
     C2SurfaceAtlas (sphereSurface a) ∅ sphereUnitNormal (fun _ ↦ 0) where
   ι := Fin 6
   instFintype := inferInstance
@@ -763,19 +767,19 @@ def equiangularOpenDom : Set ℝ² :=
   openParamBox ![-(Real.pi / 2), -(Real.pi / 2)] ![Real.pi / 2, Real.pi / 2]
 theorem equiangularOpenDom_def :
     equiangularOpenDom =
-      openParamBox ![-(Real.pi / 2), -(Real.pi / 2)] ![Real.pi / 2, Real.pi / 2] := rfl
+      openParamBox ![-(Real.pi / 2), -(Real.pi / 2)] ![Real.pi / 2, Real.pi / 2]  := by rfl
 /-- Closed equi-angular reference square `[-π/4, π/4]²` mapping onto `[-1, 1]²`. -/
 def equiangularClosedBox : Set ℝ² :=
   closedParamBox ![-(Real.pi / 4), -(Real.pi / 4)] ![Real.pi / 4, Real.pi / 4]
 theorem equiangularClosedBox_def :
     equiangularClosedBox =
-      closedParamBox ![-(Real.pi / 4), -(Real.pi / 4)] ![Real.pi / 4, Real.pi / 4] := rfl
+      closedParamBox ![-(Real.pi / 4), -(Real.pi / 4)] ![Real.pi / 4, Real.pi / 4]  := by rfl
 /-- Open equi-angular reference square `(-π/4, π/4)²` mapping onto `(-1, 1)²`. -/
 def equiangularOpenBox : Set ℝ² :=
   openParamBox ![-(Real.pi / 4), -(Real.pi / 4)] ![Real.pi / 4, Real.pi / 4]
 theorem equiangularOpenBox_def :
     equiangularOpenBox =
-      openParamBox ![-(Real.pi / 4), -(Real.pi / 4)] ![Real.pi / 4, Real.pi / 4] := rfl
+      openParamBox ![-(Real.pi / 4), -(Real.pi / 4)] ![Real.pi / 4, Real.pi / 4]  := by rfl
 theorem isOpen_equiangularOpenDom : IsOpen equiangularOpenDom := isOpen_openParamBox _ _
 theorem equiangularClosedBox_subset_openDom : equiangularClosedBox ⊆ equiangularOpenDom := by
   rintro α ⟨h0, h1⟩
@@ -787,14 +791,15 @@ theorem equiangularClosedBox_subset_openDom : equiangularClosedBox ⊆ equiangul
 def equiangularChart (a : ℝ) (i : Fin 6) (α : ℝ²) : ℝ³ :=
   gnomonicChart a i (toLp 2 ![Real.tan (α 0), Real.tan (α 1)])
 theorem equiangularChart_def (a : ℝ) (i : Fin 6) (α : ℝ²) :
-    equiangularChart a i α = gnomonicChart a i (toLp 2 ![Real.tan (α 0), Real.tan (α 1)]) := rfl
+    equiangularChart a i α = gnomonicChart a i (toLp 2 ![Real.tan (α 0), Real.tan (α 1)])  := by rfl
 theorem equiangularChart_mem_sphereSurface (a : ℝ) (i : Fin 6) (α : ℝ²) :
     (equiangularChart a i α).ofLp ∈ sphereSurface a := gnomonicChart_mem_sphereSurface a i _
 /-- Explicit inverse `(arctan ξ₀, arctan ξ₁)` of `equiangularChart a i` on face `i`. -/
 def equiangularInv (i : Fin 6) (x : Fin 3 → ℝ) : Fin 2 → ℝ :=
   ![Real.arctan (gnomonicInv i x 0), Real.arctan (gnomonicInv i x 1)]
 theorem equiangularInv_def (i : Fin 6) (x : Fin 3 → ℝ) :
-    equiangularInv i x = ![Real.arctan (gnomonicInv i x 0), Real.arctan (gnomonicInv i x 1)] := rfl
+    equiangularInv i x = ![Real.arctan (gnomonicInv i x 0), Real.arctan (gnomonicInv i x 1)]  := by
+  rfl
 /-- Left-inverse identity for `equiangularChart` on `equiangularOpenDom` (`0 < a`). -/
 theorem equiangularInv_equiangularChart {a : ℝ} (ha : 0 < a) (i : Fin 6) {α : ℝ²}
     (hα : α ∈ equiangularOpenDom) : equiangularInv i (equiangularChart a i α).ofLp = α.ofLp := by

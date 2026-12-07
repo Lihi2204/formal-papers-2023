@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhan Jiang, "The doubly asymmetric simple
    exclusion process, the colored Boolean process, and the restricted random growth model",
-   arXiv:2312.09427 (arXiv:2312.09427v1), https://arxiv.org/abs/2312.09427v1. Original paper
+   arXiv:2312.09427 (arXiv:2312.09427v2), https://arxiv.org/abs/2312.09427v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ This module formalizes the bivariate integer-polynomial recurrence sequences $(a
 $(b_k)_{k \ge -1}$ in $\mathbb{Z}[u, t]$, their boundary/interior evaluations and OEIS
 specializations at $(u, t) = (1, 1)$, and their combinatorial interpretation as weighted matching
 sums on odd cycle graphs $C_{2k+1}$ and odd path graphs $L_{2k+1}$ from
-`dasep.tex` (`arXiv:2312.09427v1`). All results in this module are
+`dasep.tex` (`arXiv:2312.09427v2`). All results in this module are
 proved under standard Lean axioms.
 
 ## Main declarations (in `Papers.arxiv_2312_09427`)
@@ -44,7 +44,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-`dasep.tex` (`arXiv:2312.09427v1`):
+`dasep.tex` (`arXiv:2312.09427v2`):
 * Section 1 (`dasep.tex:300–302`, OEIS A082762 and A084326 at $u = t = 1$):
   `eval_dasepSeqA_one_one_add_two`, `eval_dasepSeqB_one_one_add_two`,
   `eval_dasepSeqA_one_one_values`, `eval_dasepSeqB_one_one_values`,

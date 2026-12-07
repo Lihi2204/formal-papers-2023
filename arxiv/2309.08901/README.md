@@ -1,5 +1,7 @@
 # Combinatorial Curvature Flows for Generalized Hyperbolic Circle Packings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Te Ba and Chao Zheng**, *"Combinatorial curvature flows for generalized hyperbolic circle packings"* (`arXiv:2309.08901v1`).
 
 ## Formalization Notes

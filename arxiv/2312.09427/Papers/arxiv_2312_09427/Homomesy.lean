@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhan Jiang, "The doubly asymmetric simple
    exclusion process, the colored Boolean process, and the restricted random growth model",
-   arXiv:2312.09427 (arXiv:2312.09427v1), https://arxiv.org/abs/2312.09427v1. Original paper
+   arXiv:2312.09427 (arXiv:2312.09427v2), https://arxiv.org/abs/2312.09427v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import Mathlib.Logic.Equiv.Fintype
 /-!
 # Homomesy for Particle and Site Permutations on $\mathrm{DASEP}(n, p, q)$
 
-Formalizes Section 5 of `dasep.tex` (`arXiv:2312.09427v1`) under
+Formalizes Section 5 of `dasep.tex` (`arXiv:2312.09427v2`) under
 standard Lean axioms: generalized polynomial homomesy and $u = 1$ group homomesy of
 `dasepStationaryPolyℚ` under `ParticleAction` ($S_q$ on occupied sites, Corollary 5.3) and
 `SiteAction` ($S_n$ on all sites via `permDASEP`, Corollary 5.4), isolated as separate `scoped`
@@ -48,7 +48,7 @@ instances so they never collide when $q = n$.
   `nonvacuity_dasep322_site`.
 
 ## Source correspondence
-`dasep.tex` (`arXiv:2312.09427v1`, Section 5, `dasep.tex:636–671`):
+`dasep.tex` (`arXiv:2312.09427v2`, Section 5, `dasep.tex:636–671`):
 * Corollary 5.3 (`dasep.tex:652–660`): `orbit_particlePerm_eq`,
   `orbitAvg_particlePerm_dasepStationaryPolyℚ`, `isPolynomialHomomesic_particlePerm`.
 * Corollary 5.4 (`dasep.tex:662–671`): `orbit_sitePerm_eq`,

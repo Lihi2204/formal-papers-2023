@@ -33,18 +33,17 @@ centrality-based vertex removal* (`arXiv:2303.16596v1`):
 - `local_centrality_joint_witness`: proved strictly under standard Lean axioms (`[propext,
   Classical.choice, Quot.sound]`); constructs $4(n+1)$-vertex multigraphs simultaneously satisfying
   local convergence in probability, local weak convergence, strictly partial survival
-  $0 < \mu(R \le 1) = 1/4 < 1$, and the conclusions of Theorem 1.4, Corollary 1.5, and Corollary
-  1.6.
+  $0 < \mu(R \le 1) = 1/4 < 1$, and the conclusions of Theorem A.1, Corollary A.1, and Corollary
+  A.2.
 - `configuration_model_joint_hypothesis_witness`: proved strictly under standard Lean axioms (zero
   megatheorems); constructs growing finite vertex sets $V_n = \mathrm{Fin}(8(n+1))$, regular
   even-sum degree sequences $d_1, d_2$, non-degenerate positive-degree distributions $p_1 =
   \frac{1}{4}\delta_1 + \frac{3}{4}\delta_3 \preccurlyeq_{\mathrm{st}} p_2 = \frac{1}{8}\delta_1 +
   \frac{7}{8}\delta_3$, and distinct supercritical $(3/8)$-sequences $r' \preccurlyeq_{p_1} r$
-  simultaneously satisfying every hypothesis of Theorem 1.11, Corollary 1.14
-  (`0 < barAlphaCrit p₁ < underAlphaCrit p₁ < 1`), Theorem 1.15, Theorem 1.16, Corollary 1.17, and
-  Theorem 1.18.
+  simultaneously satisfying every hypothesis of Theorem A.2, Corollary A.3
+  (`0 < barAlphaCrit p₁ < underAlphaCrit p₁ < 1`), Theorem A.4, and Theorem A.6.
 - `configuration_model_joint_asymptotics_witness`: instantiates the end-to-end asymptotic giant
-  theorems (Theorem 1.11, Corollary 1.14 on empirical quantiles, and Theorem 1.18) on the witness
+  theorems (Theorem A.2, Corollary A.3 on empirical quantiles, and Theorem A.6) on the witness
   above.
 -/
 
@@ -56,7 +55,7 @@ open BoundedContinuousFunction Filter Finset Graph MeasureTheory ProbabilityTheo
 open ProbabilityTheory.ConfigurationModel
 open scoped BigOperators ENNReal NNReal Topology
 
-/-! ### 1. Section 1.3.1 Joint Witness (Local Centrality Removal) -/
+/-! ### 1. Section A.2.1 Joint Witness (Local Centrality Removal) -/
 
 private def witnessLocalAdj (n : ℕ) (u v : Fin (n + 1) ⊕ (Fin (n + 1) × Fin 3)) : Prop :=
   match u, v with
@@ -84,12 +83,22 @@ private lemma witnessLocalGraph_isLink (n : ℕ)
   · subst he; rw [SimpleGraph.mem_edgeSet] at h; exact h
   · subst he; rw [SimpleGraph.mem_edgeSet]; exact h
 
-/-- **Unconditional non-degenerate joint-hypothesis witness for Section 1.3.1** (proved under
+private noncomputable def witnessUniformMeasure (n : ℕ) : Measure (Fin (n + 2)) :=
+  (PMF.ofFinset (fun _ : Fin (n + 2) ↦ ((n + 2 : ℕ) : ℝ≥0∞)⁻¹) Finset.univ
+    (by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        exact ENNReal.mul_inv_cancel (by positivity) (ENNReal.natCast_ne_top _))
+    (fun _ h ↦ absurd (Finset.mem_univ _) h)).toMeasure
+
+private instance instIsProbabilityMeasureWitnessUniform (n : ℕ) :
+    IsProbabilityMeasure (witnessUniformMeasure n) :=
+  PMF.toMeasure.isProbabilityMeasure _
+
+/-- **Unconditional non-degenerate joint-hypothesis witness for Section A.2.1** (proved under
 standard Lean axioms): explicit sequence of finite nonempty multigraphs $G_n$ on $4(n+1)$ vertices
 ($(n+1)$ isolated vertices of degree $0$ and $(n+1)$ triangles $K_3$ of degree $2$) under
 `degreeStrictlyLocalCentrality` at threshold $r = 1$, simultaneously satisfying local convergence
 in probability, local weak convergence, strictly partial survival $0 < \mu(R \le 1) = 1/4 < 1$, and
-the conclusions of Theorem 1.4, Corollary 1.5, and Corollary 1.6. -/
+the conclusions of Theorem A.1, Corollary A.1, and Corollary A.2. -/
 theorem local_centrality_joint_witness :
     ∃ (Ω : ℕ → Type) (_ : ∀ n, MeasurableSpace (Ω n)) (P : ∀ n, Measure (Ω n))
       (_ : ∀ n, IsProbabilityMeasure (P n)) (α β : ℕ → Type) (G : ∀ n, Ω n → Graph (α n) (β n))
@@ -117,7 +126,7 @@ theorem local_centrality_joint_witness :
   classical
   let α : ℕ → Type := fun n ↦ Fin (n + 1) ⊕ (Fin (n + 1) × Fin 3)
   let β : ℕ → Type := fun n ↦ Sym2 (α n)
-  let G : ∀ n : ℕ, Unit → Graph (α n) (β n) :=
+  let G : ∀ n : ℕ, Fin (n + 2) → Graph (α n) (β n) :=
     fun n _ ↦ Graph.ofSimpleGraph (witnessLocalSimpleGraph n)
   let hloc : ∀ n ω, (G n ω).IsLocallyFinite :=
     fun n _ ↦ Graph.IsLocallyFinite.of_finite_edgeSet _
@@ -138,23 +147,23 @@ theorem local_centrality_joint_witness :
         rw [← ENNReal.toReal_eq_toReal_iff' (ENNReal.add_ne_top.mpr ⟨h14, h34⟩)
           ENNReal.one_ne_top, ENNReal.toReal_add h14 h34]
         norm_num)⟩
-  have hfin : ∀ n (ω : Unit), V(G n ω).Finite := fun n _ ↦ by
+  have hfin : ∀ n (ω : Fin (n + 2)), V(G n ω).Finite := fun n _ ↦ by
     dsimp [G]; rw [Graph.vertexSet_ofSimpleGraph]; exact Set.finite_univ
-  have hne : ∀ n (ω : Unit), V(G n ω).Nonempty := fun n _ ↦ by
+  have hne : ∀ n (ω : Fin (n + 2)), V(G n ω).Nonempty := fun n _ ↦ by
     dsimp [G]; rw [Graph.vertexSet_ofSimpleGraph]; exact ⟨.inl 0, Set.mem_univ _⟩
-  have hcard_eq : ∀ n (ω : Unit), Nat.card V(G n ω) = 4 * (n + 1) := fun n _ ↦ by
+  have hcard_eq : ∀ n (ω : Fin (n + 2)), Nat.card V(G n ω) = 4 * (n + 1) := fun n _ ↦ by
     dsimp [G, α]; rw [Graph.vertexSet_ofSimpleGraph]; simp; omega
-  have hcard : ∀ M : ℕ, ∀ᶠ n in atTop, ∀ ω : Unit, M ≤ Nat.card V(G n ω) := fun M ↦ by
+  have hcard : ∀ M : ℕ, ∀ᶠ n in atTop, ∀ ω : Fin (n + 2), M ≤ Nat.card V(G n ω) := fun M ↦ by
     filter_upwards [eventually_ge_atTop M] with n hn ω
     rw [hcard_eq n ω]; omega
-  have hcls₁ : ∀ n (i : Fin (n + 1)) (hv : (.inl i : α n) ∈ V(G n ())),
-      rootedComponentClass (G n ()) (hloc n ()) (.inl i) hv = μ₁ := fun n i hv ↦ by
+  have hcls₁ : ∀ n (i : Fin (n + 1)) (hv : (.inl i : α n) ∈ V(G n 0)),
+      rootedComponentClass (G n 0) (hloc n 0) (.inl i) hv = μ₁ := fun n i hv ↦ by
     rw [rootedComponentClass_eq_iff, isRootedMultigraphIso_def]
-    have hV_comp : V(((G n ()).connectedComponentOf (.inl i) hv).1) = {.inl i} :=
+    have hV_comp : V(((G n 0).connectedComponentOf (.inl i) hv).1) = {.inl i} :=
       Set.Subset.antisymm (fun w hw ↦ by
         rw [mem_vertexSet_connectedComponentOf_iff] at hw
         refine hw.elim fun p ↦ ?_
-        suffices hreach : ∀ {u v : α n}, (G n ()).Walk u v → u = .inl i → v = .inl i from
+        suffices hreach : ∀ {u v : α n}, (G n 0).Walk u v → u = .inl i → v = .inl i from
           hreach p rfl
         intro u v q; induction q with
         | nil => exact id
@@ -169,11 +178,11 @@ theorem local_centrality_joint_witness :
       Set.Subset.antisymm (fun x _ ↦ Set.mem_singleton_of_eq (Subsingleton.elim x 0))
         (Set.singleton_subset_iff.mpr
           (by rw [mem_vertexSet_connectedComponentOf_iff]; exact .refl hk1_mem))
-    have hself1 : (.inl i : α n) ∈ V(((G n ()).connectedComponentOf (.inl i) hv).1) := by
+    have hself1 : (.inl i : α n) ∈ V(((G n 0).connectedComponentOf (.inl i) hv).1) := by
       rw [mem_vertexSet_connectedComponentOf_iff]; exact .refl hv
     have hself0 : (0 : Fin 1) ∈ V((k1G.connectedComponentOf 0 hk1_mem).1) := by
       rw [mem_vertexSet_connectedComponentOf_iff]; exact .refl hk1_mem
-    let f0 : V(((G n ()).connectedComponentOf (.inl i) hv).1) ≃
+    let f0 : V(((G n 0).connectedComponentOf (.inl i) hv).1) ≃
         V((k1G.connectedComponentOf 0 hk1_mem).1) :=
       { toFun := fun _ ↦ ⟨0, hself0⟩
         invFun := fun _ ↦ ⟨.inl i, hself1⟩
@@ -184,11 +193,11 @@ theorem local_centrality_joint_witness :
     refine ⟨hself1, hself0, f0, rfl, fun x y ↦ ?_⟩
     have hx : x.1 = .inl i := Set.mem_singleton_iff.mp (by rw [← hV_comp]; exact x.2)
     have hy : y.1 = .inl i := Set.mem_singleton_iff.mp (by rw [← hV_comp]; exact y.2)
-    have hm1 : ((G n ()).connectedComponentOf (.inl i) hv).1.edgeMultiplicity x.1 y.1 = 0 := by
+    have hm1 : ((G n 0).connectedComponentOf (.inl i) hv).1.edgeMultiplicity x.1 y.1 = 0 := by
       rw [isInducedSubgraph_edgeMultiplicity_eq
-        ((G n ()).connectedComponentOf (.inl i) hv).2.isInducedSubgraph x.2 y.2, hx, hy,
+        ((G n 0).connectedComponentOf (.inl i) hv).2.isInducedSubgraph x.2 y.2, hx, hy,
         edgeMultiplicity_def]
-      have hem : (G n ()).linkEdgeSet (.inl i) (.inl i) = ∅ := by
+      have hem : (G n 0).linkEdgeSet (.inl i) (.inl i) = ∅ := by
         ext e; simp [mem_linkEdgeSet_iff, G]
       rw [hem, Set.ncard_empty]
     have hm2 : (k1G.connectedComponentOf 0 hk1_mem).1.edgeMultiplicity (f0 x).1 (f0 y).1 = 0 := by
@@ -199,15 +208,15 @@ theorem local_centrality_joint_witness :
         ext e; simp [mem_linkEdgeSet_iff, k1G]
       rw [hem, Set.ncard_empty]
     exact hm1.trans hm2.symm
-  have hcls₃ : ∀ n (i : Fin (n + 1)) (a : Fin 3) (hv : (.inr (i, a) : α n) ∈ V(G n ())),
-      rootedComponentClass (G n ()) (hloc n ()) (.inr (i, a)) hv = μ₃ := fun n i a hv ↦ by
+  have hcls₃ : ∀ n (i : Fin (n + 1)) (a : Fin 3) (hv : (.inr (i, a) : α n) ∈ V(G n 0)),
+      rootedComponentClass (G n 0) (hloc n 0) (.inr (i, a)) hv = μ₃ := fun n i a hv ↦ by
     rw [rootedComponentClass_eq_iff, isRootedMultigraphIso_def]
-    have hV_comp : V(((G n ()).connectedComponentOf (.inr (i, a)) hv).1) =
+    have hV_comp : V(((G n 0).connectedComponentOf (.inr (i, a)) hv).1) =
         Set.range (fun b : Fin 3 ↦ (.inr (i, b) : α n)) := Set.Subset.antisymm
       (fun w hw ↦ by
         rw [mem_vertexSet_connectedComponentOf_iff] at hw
         refine hw.elim fun p ↦ ?_
-        suffices hreach : ∀ {u v : α n}, (G n ()).Walk u v →
+        suffices hreach : ∀ {u v : α n}, (G n 0).Walk u v →
             u ∈ Set.range (fun b : Fin 3 ↦ (.inr (i, b) : α n)) →
             v ∈ Set.range (fun b : Fin 3 ↦ (.inr (i, b) : α n)) from hreach p ⟨a, rfl⟩
         intro u v q; induction q with
@@ -223,7 +232,7 @@ theorem local_centrality_joint_witness :
         rw [mem_vertexSet_connectedComponentOf_iff]
         by_cases hab : a = b
         · subst hab; exact .refl hv
-        · have hadj : (G n ()).IsLink s(.inr (i, a), .inr (i, b)) (.inr (i, a)) (.inr (i, b)) := by
+        · have hadj : (G n 0).IsLink s(.inr (i, a), .inr (i, b)) (.inr (i, a)) (.inr (i, b)) := by
             dsimp [G]; rw [witnessLocalGraph_isLink]
             exact ⟨rfl, rfl, hab⟩
           exact hadj.reachable)
@@ -237,17 +246,17 @@ theorem local_centrality_joint_witness :
             simp [k3G, Graph.ofSimpleGraph_isLink, Ne.symm hb]
           exact hadj.reachable
     have hv_mem (v : α n)
-        (hvm : v ∈ V(((G n ()).connectedComponentOf (.inr (i, a)) hv).1)) :
+        (hvm : v ∈ V(((G n 0).connectedComponentOf (.inr (i, a)) hv).1)) :
         ∃ b : Fin 3, (.inr (i, b) : α n) = v := by
       rwa [hV_comp] at hvm
-    let hx_mem (z : V(((G n ()).connectedComponentOf (.inr (i, a)) hv).1)) :
+    let hx_mem (z : V(((G n 0).connectedComponentOf (.inr (i, a)) hv).1)) :
         ∃ b : Fin 3, (.inr (i, b) : α n) = z.1 := hv_mem z.1 z.2
     have hy_mem (b : Fin 3) :
-        (.inr (i, b) : α n) ∈ V(((G n ()).connectedComponentOf (.inr (i, a)) hv).1) := by
+        (.inr (i, b) : α n) ∈ V(((G n 0).connectedComponentOf (.inr (i, a)) hv).1) := by
       rw [hV_comp]; exact ⟨b, rfl⟩
     have hk3_all (b : Fin 3) : b ∈ V((k3G.connectedComponentOf 0 hk3_mem).1) := by
       rw [hVk3]; trivial
-    let φ : V(((G n ()).connectedComponentOf (.inr (i, a)) hv).1) ≃
+    let φ : V(((G n 0).connectedComponentOf (.inr (i, a)) hv).1) ≃
         V((k3G.connectedComponentOf 0 hk3_mem).1) :=
       { toFun := fun x ↦ ⟨Equiv.swap 0 a (Classical.choose (hx_mem x)), hk3_all _⟩
         invFun := fun y ↦ ⟨.inr (i, Equiv.swap 0 a y.1), hy_mem _⟩
@@ -264,7 +273,7 @@ theorem local_centrality_joint_witness :
             hinj (Classical.choose_spec
               (hx_mem ⟨.inr (i, Equiv.swap 0 a y.1), hy_mem (Equiv.swap 0 a y.1)⟩))
           exact Subtype.ext (by dsimp; rw [hc, Equiv.swap_apply_self]) }
-    have hselfG : (.inr (i, a) : α n) ∈ V(((G n ()).connectedComponentOf (.inr (i, a)) hv).1) :=
+    have hselfG : (.inr (i, a) : α n) ∈ V(((G n 0).connectedComponentOf (.inr (i, a)) hv).1) :=
       hy_mem a
     have hselfK : (0 : Fin 3) ∈ V((k3G.connectedComponentOf 0 hk3_mem).1) := hk3_all 0
     refine ⟨hselfG, hselfK, φ, ?_, fun x y ↦ ?_⟩
@@ -279,18 +288,18 @@ theorem local_centrality_joint_witness :
       have hby : (.inr (i, by_) : α n) = y.1 := Classical.choose_spec (hx_mem y)
       have hφx : (φ x).1 = Equiv.swap 0 a bx := rfl
       have hφy : (φ y).1 = Equiv.swap 0 a by_ := rfl
-      have h1 : ((G n ()).connectedComponentOf (.inr (i, a)) hv).1.edgeMultiplicity x.1 y.1 =
+      have h1 : ((G n 0).connectedComponentOf (.inr (i, a)) hv).1.edgeMultiplicity x.1 y.1 =
           if bx = by_ then 0 else 1 := by
         rw [isInducedSubgraph_edgeMultiplicity_eq
-          ((G n ()).connectedComponentOf (.inr (i, a)) hv).2.isInducedSubgraph x.2 y.2,
+          ((G n 0).connectedComponentOf (.inr (i, a)) hv).2.isInducedSubgraph x.2 y.2,
           ← hbx, ← hby, edgeMultiplicity_def]
         by_cases heq : bx = by_
         · simp only [heq, ↓reduceIte]
-          have hem : (G n ()).linkEdgeSet (.inr (i, by_)) (.inr (i, by_)) = ∅ := by
+          have hem : (G n 0).linkEdgeSet (.inr (i, by_)) (.inr (i, by_)) = ∅ := by
             ext e; simp [mem_linkEdgeSet_iff, G]
           rw [hem, Set.ncard_empty]
         · simp only [heq, ↓reduceIte]
-          have hs : (G n ()).linkEdgeSet (.inr (i, bx)) (.inr (i, by_)) =
+          have hs : (G n 0).linkEdgeSet (.inr (i, bx)) (.inr (i, by_)) =
               {s(.inr (i, bx), .inr (i, by_))} := by
             ext e; rw [mem_linkEdgeSet_iff]; dsimp [G]
             rw [witnessLocalGraph_isLink, Set.mem_singleton_iff]
@@ -318,20 +327,20 @@ theorem local_centrality_joint_witness :
           rw [hs, Set.ncard_singleton]
       rw [h1, h2]
   have havg : ∀ n (f : RootedMultigraphClass → ℝ),
-      (G n ()).empiricalRootedAvg (hloc n ()) f = (1 / 4 : ℝ) * f μ₁ + (3 / 4 : ℝ) * f μ₃ := by
+      (G n 0).empiricalRootedAvg (hloc n 0) f = (1 / 4 : ℝ) * f μ₁ + (3 / 4 : ℝ) * f μ₃ := by
     intro n f
-    let e : α n ≃ V(G n ()) :=
+    let e : α n ≃ V(G n 0) :=
       ⟨fun v ↦ ⟨v, by simp [G, Graph.vertexSet_ofSimpleGraph]⟩, Subtype.val,
         fun _ ↦ rfl, fun _ ↦ rfl⟩
-    have : Finite V(G n ()) := (hfin n ()).to_subtype
-    have : Fintype V(G n ()) := Fintype.ofFinite _
+    have : Finite V(G n 0) := (hfin n 0).to_subtype
+    have : Fintype V(G n 0) := Fintype.ofFinite _
     have heval (x : α n) :
-        f (rootedComponentClass (G n ()) (hloc n ()) (e x).1 (e x).2) =
+        f (rootedComponentClass (G n 0) (hloc n 0) (e x).1 (e x).2) =
           match x with | .inl _ => f μ₁ | .inr _ => f μ₃ := by
       rcases x with j | ⟨j, b⟩
       · exact congrArg f (hcls₁ n j _)
       · exact congrArg f (hcls₃ n j b _)
-    rw [empiricalRootedAvg_def, hcard_eq n (), ← e.tsum_eq]
+    rw [empiricalRootedAvg_def, hcard_eq n 0, ← e.tsum_eq]
     dsimp [α] at heval ⊢
     rw [tsum_fintype]
     simp_rw [heval]
@@ -348,17 +357,22 @@ theorem local_centrality_joint_witness :
       integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac,
       smul_eq_mul, smul_eq_mul]
     simp [ENNReal.toReal_div]
-  have hprob : TendstoLocallyInProb (fun _ ↦ Measure.dirac ()) G hloc μ := by
+  have hprob : TendstoLocallyInProb witnessUniformMeasure G hloc μ := by
     rw [tendstoLocallyInProb_iff]; intro r _ z ε hε
     refine tendsto_const_nhds.congr' (Eventually.of_forall fun n ↦ ?_)
-    have hval : (G n ()).ballRootedProp (hloc n ()) r z =
+    have hval : (G n 0).ballRootedProp (hloc n 0) r z =
         (μ : Measure RootedMultigraphClass).real {x | RootedMultigraphClass.ball r x = z} := by
       rw [ballRootedProp_def, havg, ← RootedMultigraphClass.integral_ballIndicatorBCF, hint_μ]
-    have hem : {ω : Unit | ε ≤ |(G n ω).ballRootedProp (hloc n ω) r z -
+    have hem : {ω : Fin (n + 2) | ε ≤ |(G n ω).ballRootedProp (hloc n ω) r z -
         (μ : Measure RootedMultigraphClass).real {x | RootedMultigraphClass.ball r x = z}|} =
-        ∅ := by ext ⟨⟩; simp [hval, not_le_of_gt hε]
+        ∅ := by
+      ext ω
+      change ε ≤ |(G n 0).ballRootedProp (hloc n 0) r z -
+        (μ : Measure RootedMultigraphClass).real {x | RootedMultigraphClass.ball r x = z}| ↔
+        False
+      simp [hval, not_le_of_gt hε]
     dsimp only; rw [hem, measureReal_empty]
-  have hweak : TendstoLocallyWeakly (fun _ ↦ Measure.dirac ()) G hloc μ :=
+  have hweak : TendstoLocallyWeakly witnessUniformMeasure G hloc μ :=
     hprob.tendstoLocallyWeakly_of_countable hfin hne
   let R := degreeStrictlyLocalCentrality.{0, 0}
   have hdeg₁ : R.evalClassUniv μ₁ = 0 := by
@@ -382,22 +396,24 @@ theorem local_centrality_joint_witness :
   have hsurv_pos : 0 < (μ : Measure RootedMultigraphClass).real {x | R.evalClassUniv x ≤ 1} := by
     rw [hsurv_eq]; norm_num
   have hcard_prob : ∀ M : ℕ,
-      Tendsto (fun n ↦ (Measure.dirac ()).real {ω | Nat.card V(G n ω) < M}) atTop (𝓝 0) := by
+      Tendsto (fun n ↦ (witnessUniformMeasure n).real {ω | Nat.card V(G n ω) < M})
+        atTop (𝓝 0) := by
     intro M
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [hcard M] with n hn
-    have hem : {ω : Unit | Nat.card V(G n ω) < M} = ∅ := by
-      ext ⟨⟩
+    have hem : {ω : Fin (n + 2) | Nat.card V(G n ω) < M} = ∅ := by
+      ext ω
       simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
-      exact hn ()
+      exact hn ω
     rw [hem, measureReal_empty]
-  exact ⟨fun _ ↦ Unit, fun _ ↦ inferInstance, fun _ ↦ Measure.dirac (), fun _ ↦ inferInstance,
+  exact ⟨fun n ↦ Fin (n + 2), fun _ ↦ inferInstance, witnessUniformMeasure,
+    fun _ ↦ inferInstance,
     α, β, G, hloc, μ, fun n ω ↦ ⟨hfin n ω, hne n ω⟩, hcard, hprob, hweak, hsurv_eq, hsurv_pos,
     by rw [hsurv_eq]; norm_num, tendstoLocallyInProb_killedGraph hprob hfin hne R 1 hsurv_pos,
     fun ε hε ↦ tendsto_maxComponentCard_killedGraph_le_one hprob hfin hne hcard_prob R 1 hε,
     tendsto_expected_componentCount_killedGraph_div hweak hfin R 1⟩
 
-/-! ### 2. Sections 1.3.2 & 1.5 Joint Witnesses (Configuration Model) -/
+/-! ### 2. Sections A.2.2 & A.4 Joint Witnesses (Configuration Model) -/
 
 private noncomputable def witnessPMF1 : PMF ℕ :=
   PMF.ofFinset (fun j : ℕ ↦ ENNReal.ofReal (if j = 1 then 1 / 4 else if j = 3 then 3 / 4 else 0))
@@ -488,14 +504,13 @@ private lemma witnessDegSeq_props (a : ℕ) (_ : 1 ≤ a) (ha7 : a ≤ 7)
       = (m + m) * (n + 1) := by rw [← hm]
     _ = m * (n + 1) + m * (n + 1) := by ring
 
-/-- **Unconditional non-degenerate joint-hypothesis witness for Sections 1.3.2 & 1.5** (proved
+/-- **Unconditional non-degenerate joint-hypothesis witness for Sections A.2.2 & A.4** (proved
 strictly under standard Lean axioms, zero megatheorems): constructs growing finite vertex sets
 $V_n = \mathrm{Fin}(8(n+1))$, regular even-sum degree sequences $d_1, d_2$, non-degenerate
 positive-degree laws $p_1 = \frac{1}{4}\delta_1 + \frac{3}{4}\delta_3 \preccurlyeq_{\mathrm{st}}
 p_2 = \frac{1}{8}\delta_1 + \frac{7}{8}\delta_3$ ($p_1 \neq p_2$), and distinct supercritical
 $(3/8)$-sequences $r' \preccurlyeq_{p_1} r$ simultaneously satisfying every hypothesis of Theorem
-1.11, Corollary 1.14 (`0 < barAlphaCrit p₁ < underAlphaCrit p₁ < 1`), Theorem 1.15, Theorem 1.16,
-Corollary 1.17, and Theorem 1.18. -/
+A.2, Corollary A.3 (`0 < barAlphaCrit p₁ < underAlphaCrit p₁ < 1`), Theorem A.4, and Theorem A.6. -/
 theorem configuration_model_joint_hypothesis_witness :
     ∃ (V : ℕ → Type) (_ : ∀ n, Fintype (V n)) (_ : ∀ n, DecidableEq (V n))
       (d₁ d₂ : ∀ n, V n → ℕ) (p₁ p₂ : PMF ℕ) (α : ℝ) (r r' : ℕ → ℝ),
@@ -687,8 +702,8 @@ theorem configuration_model_joint_hypothesis_witness :
     (hr_alpha.giantEdgeProp_pos_iff hp1_0 hc1.summable_mean).mpr hnu_r, hcomp.2.1.2.1,
     rhoCM_le_of_stochDomPMF hp1_0 hp2_0 hreg2.summable_mean hdom_pmf⟩
 
-/-- **Combined configuration-model giant-component asymptotics witness**: instantiates Theorem 1.11,
-Corollary 1.14 (on empirical degree-quantile removal), and Theorem 1.18 simultaneously on the
+/-- **Combined configuration-model giant-component asymptotics witness**: instantiates Theorem A.2,
+Corollary A.3 (on empirical degree-quantile removal), and Theorem A.6 simultaneously on the
 non-degenerate sequence from `configuration_model_joint_hypothesis_witness`. -/
 theorem configuration_model_joint_asymptotics_witness :
     ∃ (V : ℕ → Type) (_ : ∀ n, Fintype (V n)) (_ : ∀ n, DecidableEq (V n))

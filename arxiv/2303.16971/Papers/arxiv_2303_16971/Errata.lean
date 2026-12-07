@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk Tasche, "Sparse joint shift in
-   multinomial classification", arXiv:2303.16971 (v1), https://arxiv.org/abs/2303.16971, DOI:
+   multinomial classification", arXiv:2303.16971 (v3), https://arxiv.org/abs/2303.16971, DOI:
    https://doi.org/10.3934/fods.2024012. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,11 +18,11 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
-# Concrete Counterexamples for Source Discrepancies in `arXiv:2303.16971v1`
+# Concrete Counterexamples for Source Discrepancies in `arXiv:2303.16971v3`
 
 Constructs finite probability models on `Bool × Bool × Bool` (`(Y, X₁, X₂)`) via `PMF.ofFintype` and
 `PMF.toMeasure` satisfying `IsProbabilityMeasure` and `IsAbsContSetting` for three items in Dirk
-Tasche, *Sparse joint shift in multinomial classification* (`arXiv:2303.16971v1`).
+Tasche, *Sparse joint shift in multinomial classification* (`arXiv:2303.16971v3`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Tasche, *Sparse joint shift in multinomial classification* (`arXiv:2303.16971v1`
 
 ## Source correspondence
 
-* `SparseJointShift.tex` (`arXiv:2303.16971v1`): Lemma 4.8
+* `SparseJointShift.tex` (`arXiv:2303.16971v3`): Lemma 4.8
   (`\label{le:binary}`, L732–742, proof L1544–1593), Example 4.14 (Section 4.3, L896–940), and
   Example 4.17 (`\label{ex:CDInotSJS}`, L1006–1016).
 

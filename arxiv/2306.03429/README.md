@@ -1,5 +1,7 @@
 # New Class of Gibbs Measures for the Two-State Hard-Core Model on a Cayley Tree
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **R. M. Khakimov, M. T. Makhammadaliev, and F. H. Haydarov**, *"New class of Gibbs measures for two state Hard-Core model on a Cayley tree"*, `arXiv:2306.03429v1` (`HC-2-AGM.tex`, submitted 2023-06-06).
 
 All declarations live in `namespace Papers.arxiv_2306_03429` and are verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or megatheorems and zero open-conjecture hypotheses. Several statement discrepancies in `arXiv:2306.03429v1` (in Statement 1, Statements 2–3 and 5 / Theorems 3, 4(1), 4(3), and 6(4) at isolated diagonal-collision activities, selected intermediate algebraic expressions, and Section 5 / Theorem 7) are documented in `## Formalization Notes` alongside both formal counterexamples to the literal statements and amended theorems.

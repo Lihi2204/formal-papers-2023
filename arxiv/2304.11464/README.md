@@ -1,8 +1,10 @@
-# Formalization of arXiv:2304.11464v1
+# Formalization of arXiv:2304.11464v2
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of Hashmi, Pougkakiotis, and Kalogerias,
 *"Model-Free Learning of Two-Stage Beamformers for Passive IRS-Aided Network Design"*
-(`arXiv:2304.11464v1`, compiled source `zosga_arxiv_revision_1.tex`).
+(`arXiv:2304.11464v2`, compiled source `zosga_arxiv_revision_1.tex`).
 
 All definitions, intermediate lemmas, main convergence theorems, repaired complexity bounds,
 sumrate case-study properties, Case 1 Appendix B regularity derivations, repaired general-`(F, H)`
@@ -18,16 +20,10 @@ in [Formalization Notes](#formalization-notes).
 - **Title**: *Model-Free Learning of Two-Stage Beamformers for Passive IRS-Aided Network Design*
 - **Author(s)**: Hassaan Hashmi, Spyridon Pougkakiotis, Dionysios S. Kalogerias
 - **Copyright**: Copyright © 2023 Hassaan Hashmi, Spyridon Pougkakiotis, Dionysios S. Kalogerias (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.11464 (`arXiv:2304.11464v1`); arXiv eess.SY (2023)
+- **Source**: https://arxiv.org/abs/2304.11464 (`arXiv:2304.11464v2`); arXiv eess.SY (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Appendix B Case 2 SSOSC Specialization on `(2SSRM)` (Theorem 11, `zosga_arxiv_revision_1.tex:791, 918–953`, `arXiv:2304.11464v1`)**: disproved unconditionally in `Papers.arxiv_2304_11464.sumrate_phase_singularity`, `Papers.arxiv_2304_11464.case2_sumrate_ssosc_refuted`, and non-vacuity witness `Papers.arxiv_2304_11464.case2_sumrate_ssosc_refuted_nonvacuous` ([`SumratePhaseRefutation.lean`](Papers/arxiv_2304_11464/SumratePhaseRefutation.lean); see [Formalization Notes](#formalization-notes) §5). Because `sumrateUtility` and `powerBall M K P` are invariant under global `U(1)` phase rotation `W ↦ e^{i t} • W`, at every `(2SSRM)` maximizer `W*` the tangent direction `Complex.I • W*` satisfies `⟪W*, Complex.I • W*⟫_ℝ = 0` and lies in `ker(∇²_W L(W*, λ*))`, refuting both `SecondStageSSOSC` and `SecondStageSSOSCLiteral` across all `M, K, P > 0`. Downstream results not formalized (depend on refuted Appendix B Case 2 SSOSC on `(2SSRM)`): the `(2SSRM)`-specialized Case 2 weak-concavity theorem (Theorem 11, `zosga_arxiv_revision_1.tex:791, 918–953`). Note that Lemma 8 (`zosga_arxiv_revision_1.tex:798–803`, `secondStageArgmax_nonempty_isCompact`) is SSOSC-independent and formalized faithfully in [`WeakConcavityConditions.lean`](Papers/arxiv_2304_11464/WeakConcavityConditions.lean), and a repaired general-`C²` `(F, H)` theorem (`holderErrorBound_secondStageVal_lipschitzGrad_and_weaklyConcave`) is proved under explicit `UniformHolderErrorBound` + `SecondStageSSOSC` hypotheses and witnessed on a discrete multi-maximizer problem in `repaired_holder_ssosc_nonunique_witness`.
-
-- **Remark 3 / Abstract / Introduction Uniform-in-`S` `O(√S ε^{-4})` Complexity Rate (`zosga_arxiv_revision_1.tex:120, 153, 445–453`, `arXiv:2304.11464v1`)**: disproved in `Papers.arxiv_2304_11464.erratum4_remark2_sqrtS_scaling_counterexample` ([`ComplexityErratum.lean`](Papers/arxiv_2304_11464/ComplexityErratum.lean); see [Formalization Notes](#formalization-notes) §4), showing under standard Lean axioms that `O(√S ε^{-4})` iteration scaling uniformly in `S` fails both for Theorem 7 Eq. `(8)` and for the actual `zoSGATraj` trajectory with the constant stepsize in Theorem 7 (`zosga_arxiv_revision_1.tex:385`). The repaired dimension-uniform `O(S^2 ε^{-4})` corollary is proved in `Papers.arxiv_2304_11464.zosga_complexity_uniform_dims` ([`ComplexityRate.lean`](Papers/arxiv_2304_11464/ComplexityRate.lean)).
 
 ## Module Structure
 
@@ -125,7 +121,7 @@ in [Formalization Notes](#formalization-notes).
   analysis), and Figures 1–3 contain no theorem-level mathematical claims.
 
 Below we record the five mathematical discrepancies identified in the source preprint
-(`arXiv:2304.11464v1`, compiled source `zosga_arxiv_revision_1.tex`), together with the formal
+(`arXiv:2304.11464v2`, compiled source `zosga_arxiv_revision_1.tex`), together with the formal
 counterexamples, refutations, and sharp repairs proved under **standard Lean axioms** across
 [`Defs.lean`](Papers/arxiv_2304_11464/Defs.lean), [`PreliminaryResults.lean`](Papers/arxiv_2304_11464/PreliminaryResults.lean),
 [`ZoSGAMomentBias.lean`](Papers/arxiv_2304_11464/ZoSGAMomentBias.lean), [`ComplexityRate.lean`](Papers/arxiv_2304_11464/ComplexityRate.lean),
@@ -138,7 +134,7 @@ counterexamples, refutations, and sharp repairs proved under **standard Lean axi
 ### 1. Closed Domain Boundary Non-Differentiability Under Literal Assumption A
 
 - **Source location**: Assumption A, condition `(A3)`–`(A4)`, Lemma 3, and Theorem 4
-  (`zosga_arxiv_revision_1.tex:187–196, 232–255`, `arXiv:2304.11464v1`).
+  (`zosga_arxiv_revision_1.tex:187–196, 232–255`, `arXiv:2304.11464v2`).
 - **Discrepancy**: In Assumption A (`(A3)` and `(A4)`), `H(·, ω)` is assumed `C²` on an open set
   `𝒰 ⊃ Θ`, while the uniform Lipschitz-gradient bounds `(L_{H,0}, L_{H,1})` and the weak-concavity
   property `(A4)` of the sample second-stage value function are stated only on the compact convex set
@@ -163,7 +159,7 @@ counterexamples, refutations, and sharp repairs proved under **standard Lean axi
 ### 2. Local `(A3)` Regularity Does Not Control the Global Gaussian Smoothing Moment or Bias
 
 - **Source location**: Zeroth-order channel approximation Eq. `(3)` and Lemmas 5–6
-  (`zosga_arxiv_revision_1.tex:264–276, 322–368`, `arXiv:2304.11464v1`).
+  (`zosga_arxiv_revision_1.tex:264–276, 322–368`, `arXiv:2304.11464v2`).
 - **Discrepancy**: For any `μ > 0`, the central two-point Gaussian estimator
   `zoChannelGradApprox` integrates `(2 μ)⁻¹ (H(θ + μ U, ω) - H(θ - μ U, ω)) Uᵀ` against the standard
   Gaussian measure `N(0, I_S)`, which has full support on `ℝ^S`. However, condition `(A3)`
@@ -192,7 +188,7 @@ counterexamples, refutations, and sharp repairs proved under **standard Lean axi
 ### 3. Sign of the Multiplier Term in the Appendix B Second-Stage Lagrangian
 
 - **Source location**: Appendix B, second-stage Lagrangian definition
-  (`zosga_arxiv_revision_1.tex:787–790`, `arXiv:2304.11464v1`).
+  (`zosga_arxiv_revision_1.tex:787–790`, `arXiv:2304.11464v2`).
 - **Discrepancy**: For the maximization second-stage problem `max_{‖W‖² ≤ P} F(W, H(θ, ω))` with
   nonnegative multiplier `λ ≥ 0`, the source writes
   `L(W, λ; θ, ω) = F(W, H(θ, ω)) + λ (‖W‖² - P)` (`zosga_arxiv_revision_1.tex:788`). When the
@@ -218,33 +214,33 @@ counterexamples, refutations, and sharp repairs proved under **standard Lean axi
 ### 4. Uniform-in-`S` Iteration Complexity in Remark 3 (`O(√S ε⁻⁴)` vs `O(S² ε⁻⁴)`)
 
 - **Source location**: Abstract, Introduction, and Remark 3
-  (`zosga_arxiv_revision_1.tex:120, 153, 445–453`, `arXiv:2304.11464v1`).
+  (`zosga_arxiv_revision_1.tex:120, 153, 445–453`, `arXiv:2304.11464v2`).
 - **Discrepancy**: Remark 3 (`zosga_arxiv_revision_1.tex:445–453`), echoed in the Abstract (`L120`) and
   Introduction (`L153`), asserts that choosing `μ = O(1 / √(M T))` makes
   `E[‖∇ φ^{1/(2ρ)}(θ_{t*})‖] ≤ ε` after `O(√S ε⁻⁴)` iterations, where `S` is the number of IRS
   design variables. However, in Theorem 7 Eq. `(8)`, `C₂ = 2 B_F² L_{H,0}² (S² + 2 S)` scales
   quadratically in `S` and `C₁ = 2 B_F L_{H,1} √(M_U S) Δ_Θ` scales as `√(M_U S)`, so Eq. `(8)`
   requires `T + 1 = Ω(S² ε⁻⁴)` (and even the bias term with `μ = (M_U (T + 1))^{-1/2}` requires
-  `Ω(S ε⁻⁴)`). Moreover, even on the actual ZoSGA trajectory with the constant stepsize of
+  `Ω(S ε⁻⁴)`). Moreover, even on the actual `zoSGATraj` trajectory with the constant stepsize of
   Theorem 7 (`zosga_arxiv_revision_1.tex:385`), `η_t = √(Δ_f / (2 C₂ ρ (T + 1)))`, for any uniform
   constant `C > 0` independent of `S`, taking `T = ⌊C √S / ε⁴⌋` makes
   `E[‖θ_t‖] = O(√((T+1)/S)) → 0` as `S → ∞`, keeping the expected Moreau-envelope gradient norm
   strictly above `ε = 1/2`.
 - **Counterexample (`Papers.arxiv_2304_11464.erratum4_remark2_sqrtS_scaling_counterexample` in
-  `ComplexityErratum.lean`)**: For every `C > 0` independent of `S`, there exist `S > 0` and
+  [`ComplexityErratum.lean`](Papers/arxiv_2304_11464/ComplexityErratum.lean))**: For every `C > 0` independent of `S`, there exist `S > 0` and
   `T = ⌊C √S / ε⁴⌋` with `ε = 1/2`, `μ = 1 / √(M_U (T + 1))`, `M_U = 1`, `Θ = closedBall 0 1 ⊂ ℝ^S`,
   `Wset = {0}`, `F _ z = (z 0).re`, `H θ _ = (θ 0) • e₀`, `B_F = 1/2`, `B_H = 2`, `L_{H,0} = 1`,
   `L_{H,1} = 0`, `ρ = 2`, `Δ_f = 2`, and `Δ_Θ = 2` satisfying all hypotheses of Theorem 7 and Remark 3,
   yet BOTH Theorem 7 Eq. `(8)`'s RHS strictly exceeds `ε²` AND the weighted expected Moreau-envelope
   gradient norm of `zoSGATraj` strictly exceeds `ε`.
 - **Formalized repair**: `zosga_eps_stationarity_of_params` and the dimension-uniform corollary
-  `zosga_complexity_uniform_dims` (`ComplexityRate.lean`) prove the sharp `O(S² ε⁻⁴)` stationarity
+  `Papers.arxiv_2304_11464.zosga_complexity_uniform_dims` ([`ComplexityRate.lean`](Papers/arxiv_2304_11464/ComplexityRate.lean)) prove the sharp `O(S² ε⁻⁴)` stationarity
   rate with a universal constant `C > 0` quantified before `(S, M_U)` and all problem data.
 
 ### 5. Appendix B SSOSC Formulation and `U(1)` Phase Singularity Refuting Case 2 on `(2SSRM)`
 
 - **Source location**: Appendix B SSOSC definition and Case 2, including Theorem 11
-  (`zosga_arxiv_revision_1.tex:789, 791, 918–953`, `arXiv:2304.11464v1`).
+  (`zosga_arxiv_revision_1.tex:789, 791, 918–953`, `arXiv:2304.11464v2`).
 - **Discrepancy 5A (Literal full-Hessian SSOSC vs tangential negative definiteness)**: Source `L789`
   states the second-order sufficient condition for `max_{‖W‖² ≤ P} F(W, H(θ, ω))` as strict
   complementarity together with nonsingularity of the full unconstrained Lagrangian Hessian
@@ -262,32 +258,32 @@ counterexamples, refutations, and sharp repairs proved under **standard Lean axi
   - `F₂ W _ = -2((W 0).re - 1)^2 + ((W 0).re - 1)(W 0).im + (1/2)(W 0).im^3 + (‖W‖^2 - 1)` at
     `W* = 1, λ* = 1` satisfies `SecondStageSSOSCLiteral` while violating both `SecondStageSSOSC`
     and bordered KKT invertibility.
-- **Refuted Case 2 specialization on `(2SSRM)` (`Papers.arxiv_2304_11464.sumrate_phase_singularity`,
-  `Papers.arxiv_2304_11464.case2_sumrate_ssosc_refuted`, and non-vacuity
+- **Appendix B Case 2 SSOSC specialization on `(2SSRM)` (`Papers.arxiv_2304_11464.sumrate_phase_singularity`,
+  `Papers.arxiv_2304_11464.case2_sumrate_ssosc_refuted`, and non-vacuity witness
   `Papers.arxiv_2304_11464.case2_sumrate_ssosc_refuted_nonvacuous` in
-  `SumratePhaseRefutation.lean`)**: Source Appendix B Case 2 (`zosga_arxiv_revision_1.tex:791, 918–953`)
+  [`SumratePhaseRefutation.lean`](Papers/arxiv_2304_11464/SumratePhaseRefutation.lean))**: Source Appendix B Case 2 (`zosga_arxiv_revision_1.tex:791, 918–953`)
   specializes to `(2SSRM)` (`F = sumrateUtility`) and invokes SSOSC (`L924`) to apply the implicit
   function theorem to every optimal branch. However, both `sumrateUtility` and `powerBall M K P` are
   invariant under global `U(1)` phase rotation `W ↦ e^{i t} • W`. Consequently, at any nonzero
   stationary point `W*` (and in particular at every `(2SSRM)` maximizer `W* ∈ powerBall M K P` for
   all `0 < M`, `0 < K`, `0 < P`, `0 ≤ α`, `0 < σ²`, any channel `H`, and any multiplier `λ`),
-  the nonzero tangent vector `Complex.I • W*` (`⟪W*, Complex.I • W*⟫_ℝ = 0`) lies in the kernel of
-  `∇²_W L(W*, λ)`, so BOTH `SecondStageSSOSC` and `SecondStageSSOSCLiteral` fail unconditionally.
+  the nonzero tangent vector `Complex.I • W*` (`⟪W*, Complex.I • W*⟫_ℝ = 0`) lies in `ker(∇²_W L(W*, λ*))`,
+  so BOTH `SecondStageSSOSC` and `SecondStageSSOSCLiteral` fail unconditionally across all `M, K, P > 0`.
   (In the degenerate zero-channel / zero-weight regime where `sumrateUtility ≡ 0`, the Hessian
   vanishes identically when `‖W*‖² < P` and boundary stationarity fails when `‖W*‖² = P` with
-  `λ > 0`.) Accordingly, the `(2SSRM)`-specialized Case 2 weak-concavity claim (Theorem 11,
-  `zosga_arxiv_revision_1.tex:791, 918–953`) is refuted and omitted from the formalization;
+  `λ > 0`.) Accordingly, the `(2SSRM)`-specialized Case 2 weak-concavity theorem (Theorem 11,
+  `zosga_arxiv_revision_1.tex:791, 918–953`) depends on this hypothesis and was not formalized;
   Lemma 8 (`zosga_arxiv_revision_1.tex:798–803`, `secondStageArgmax_nonempty_isCompact`), which
-  does not use SSOSC or Łojasiewicz, is proved unconditionally.
-- **Repaired general-`(F, H)` Case 2 theory (`WeakConcavityConditions.lean`,
-  `AppendixErrataAndWitnesses.lean`)**: For general `C²` `(F, H)` (not `(2SSRM)`), replacing the
+  is SSOSC-independent, is formalized faithfully in [`WeakConcavityConditions.lean`](Papers/arxiv_2304_11464/WeakConcavityConditions.lean).
+- **Repaired general-`(F, H)` Case 2 theory ([`WeakConcavityConditions.lean`](Papers/arxiv_2304_11464/WeakConcavityConditions.lean),
+  [`AppendixErrataAndWitnesses.lean`](Papers/arxiv_2304_11464/AppendixErrataAndWitnesses.lean))**: For general `C²` `(F, H)` (not `(2SSRM)`), replacing the
   unrefereed preprint citation `[denkowska2018upc]` (`arXiv:1804.10567`) + real-analyticity setup
-  with the explicit structural condition `UniformHolderErrorBound`, `WeakConcavityConditions.lean`
+  with the explicit structural condition `UniformHolderErrorBound` + `SecondStageSSOSC`, [`WeakConcavityConditions.lean`](Papers/arxiv_2304_11464/WeakConcavityConditions.lean)
   proves selection continuity (`exists_selection_within_nhds_of_holderErrorBound`,
   `exists_tendsto_selection_of_holderErrorBound`; Lemma 9), envelope differentiability
   (`hasFDerivAt_secondStageVal_of_holderErrorBound`; Lemma 10), and global Lipschitz gradient / weak
   convexity and concavity (`holderErrorBound_secondStageVal_lipschitzGrad_and_weaklyConcave`;
-  repaired Theorem 11), witnessed non-vacuously on a concrete non-unique maximizer problem in
+  repaired Theorem 11), witnessed non-vacuously on a concrete discrete multi-maximizer problem in
   `repaired_holder_ssosc_nonunique_witness` (`AppendixErrataAndWitnesses.lean`).
 
 ### Additional Proof-Text Notes

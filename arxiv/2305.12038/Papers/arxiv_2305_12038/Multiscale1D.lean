@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahdi Esmaily, Dongjie Jia,
    "Stabilized finite element methods for the time-spectral convection-diffusion equation",
-   arXiv:2305.12038 (v1), https://arxiv.org/abs/2305.12038v1. Original paper copyright (c) 2023
+   arXiv:2305.12038 (v4), https://arxiv.org/abs/2305.12038v4. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # 1D Variational Multiscale (VMS) and Galerkin/Least-Squares (GLS) Methods
 
-Formalization of Sections 2.6 and 2.7 (`arXiv:2305.12038v1`) on `[0, L]` (`L > 0`, `N ≥ 1` uniform
+Formalization of Sections 2.6 and 2.7 (`arXiv:2305.12038v4`) on `[0, L]` (`L > 0`, `N ≥ 1` uniform
 `P₁` elements): 1D Variational Multiscale (VMS) and Galerkin/Least-Squares (GLS) weak forms, exact
 algebraic equivalence for real parameters and `P₁` elements, Hermitian GLS penalty positivity, and
 unconditional unsteady existence and uniqueness.
@@ -42,7 +42,7 @@ unconditional unsteady existence and uniqueness.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.12038v1`): Sections 2.6 and 2.7
+* `main.tex` (`arXiv:2305.12038v4`): Sections 2.6 and 2.7
   (–, ).
 
 ## Formalization Notes

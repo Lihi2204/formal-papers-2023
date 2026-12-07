@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2310.11356v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Thomas Karam, *The interplay between bounded ranks of tensors arising from partitions* (`arXiv:2310.11356v1`, DOI `10.1112/mtk.12277`, *Mathematika*, 2024). All definitions, propositions, theorems, corollaries, and illustrative examples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2310_11356` on Mathlib's canonical `Finpartition` and `PaperLib`'s canonical `Combinatorics.partitionRank`, `Combinatorics.sliceRank`, and `TensorRank.tensorRank` carriers.
 
 ## Source & Attribution

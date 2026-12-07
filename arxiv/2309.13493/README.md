@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2309.13493`: Structure of the Probability Mass Function of the Poisson Distribution of Order $k$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, recurrences, mode and median characterizations, inequalities, and open conjectures in S. R. Mane, *"Structure of the probability mass function of the Poisson distribution of order $k$"* (`arXiv:2309.13493`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the definitions, recurrences, mode and median characteri
 - **Title**: *Structure of the probability mass function of the Poisson distribution of order $k$*
 - **Author(s)**: S. R. Mane
 - **Copyright**: Copyright © 2023 S. R. Mane (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.13493 (`arXiv:2309.13493`); arXiv math.PR (2023)
+- **Source**: https://arxiv.org/abs/2309.13493 (`arXiv:2309.13493v1`); arXiv math.PR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

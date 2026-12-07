@@ -9,7 +9,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Malong Ke, Zhen Gao, Mingyu Zhou, Dezhi
    Zheng, Derrick Wing Kwan Ng, H. Vincent Poor, "Next-Generation URLLC with Massive Devices: A
    Unified Semi-Blind Detection Framework for Sourced and Unsourced Random Access",
-   arXiv:2303.04414 (v1), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
+   arXiv:2303.04414 (v2), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ public import Papers.arxiv_2303_04414.SystemModel
 Formalization of the cyclic redundancy check (CRC) encoding and syndrome checking, successive
 interference cancellation (SIC) residual signal decomposition, scalar-pilot phase elimination and
 sourced permutation recovery, and payload-efficiency / AER / PUPE evaluation metrics from
-Sections V and VIII of arXiv:2303.04414v1 under standard Lean axioms.
+Sections V and VIII of arXiv:2303.04414v2 under standard Lean axioms.
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ Sections V and VIII of arXiv:2303.04414v1 under standard Lean axioms.
 - `Sec_txDesign` (`Step 1`–`Step 2`), `Eq_crcCodeSourced`, `Eq_crcCodeUnsourced`,
   `Algorithm 2` line 17, `Eq_crc`, `Eq_crc2`, `Eq_sigRes`, `Eq_estErr`, `Step_phaseCorrect`,
   `Step_estUpdate1`–`Step_estUpdate2`, `Section VI-B`, `Eq_lenRef`, `Eq_AER`, `Eq_PE_`,
-  `Eq_PE2`, and `Eq_metricURA` in `manuscript.tex` (arXiv:2303.04414v1).
+  `Eq_PE2`, and `Eq_metricURA` in `manuscript.tex` (arXiv:2303.04414v2).
 
 ## Formalization Notes
 

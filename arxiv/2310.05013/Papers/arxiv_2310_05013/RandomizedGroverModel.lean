@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang Li, Hanxiang Shen, Weiguo Gao,
    Yingzhou Li, "Resource Efficient Boolean Function Solver on Quantum Computer",
-   arXiv:2310.05013 (v1), https://arxiv.org/abs/2310.05013, DOI:
+   arXiv:2310.05013 (v3), https://arxiv.org/abs/2310.05013, DOI:
    https://doi.org/10.22331/q-2024-10-10-1500. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Probabilistic Diagonal Oracle Model and Two-Block Expectation Reduction
 
 Formalization of Section 4.2, Eqs. (16)–(18), the heuristic group-solution estimator, Jensen's
-inequality, and the exact `K = 1` variance gap from `arXiv:2310.05013v1` under standard Lean
+inequality, and the exact `K = 1` variance gap from `arXiv:2310.05013v3` under standard Lean
 axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ axioms.
   `exists_strict_jensen_gap_witness`.
 
 ## Source correspondence
-From `main.tex` (`arXiv:2310.05013v1`, Section 4.2 & Section 5.2):
+From `main.tex` (`arXiv:2310.05013v3`, Section 4.2 & Section 5.2):
 - `\label{eq:diagO}`, `\label{eq:pi}`, `\label{eq:expectedGi}`, `\label{eq:independentGi}`:
   `diagOracleMat`, `groverStepMat`, `randGroverState`, `jointOracleDist`, `jointOraclePMF`,
   `expectedGroverStepMat_eq`, `expected_groverStepMat`, `expected_matChain_eq`,

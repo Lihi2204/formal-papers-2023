@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinpeng Li, Yue Liu, Jiaquan Lu, "Maximum
    Likelihood Estimation for Maximal Distribution under Sublinear Expectation",
-   arXiv:2301.05354, https://arxiv.org/abs/2301.05354. Original paper copyright (c) 2023 the
+   arXiv:2301.05354v1, https://arxiv.org/abs/2301.05354. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Topology.Compactness.Compact
 # General Maximum Likelihood Estimation without Independence
 
 This module formalizes Section 4 of Xinpeng Li, Yue Liu, and Jiaquan Lu, *Maximum Likelihood
-Estimation for Maximal Distribution under Sublinear Expectation* (`arXiv:2301.05354`), proved
+Estimation for Maximal Distribution under Sublinear Expectation* (`arXiv:2301.05354v1`), proved
 entirely under standard Lean axioms.
 
 ## Main results
@@ -60,20 +60,6 @@ namespace Papers.arxiv_2301_05354
 /-! ### 1. Sound inequalities and bounds for dependent maximal samples -/
 
 section DependentBounds
-
-/-- Limit of a finite product of convergent real-valued sequences. -/
-private theorem tendsto_finset_prod_real' {ι α : Type*} {l : Filter α} (s : Finset ι)
-    {f : ι → α → ℝ} {a : ι → ℝ} (hf : ∀ i ∈ s, Tendsto (f i) l (𝓝 (a i))) :
-    Tendsto (fun x ↦ ∏ i ∈ s, f i x) l (𝓝 (∏ i ∈ s, a i)) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using tendsto_const_nhds
-  | insert i t hi ih =>
-    have hprod : (fun x ↦ ∏ j ∈ insert i t, f j x) = fun x ↦ f i x * ∏ j ∈ t, f j x := by
-      ext x; exact Finset.prod_insert hi
-    rw [hprod, Finset.prod_insert hi]
-    exact (hf i (Finset.mem_insert_self i t)).mul
-      (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
 
 /-- For a 1D maximal random variable `X` on `[μ_lo, μ_hi]` and a globally Lipschitz function `φ`,
 the positive excess `max (φ(X) - sup_{t ∈ [μ_lo, μ_hi]} φ(t)) 0` has sublinear expectation `0`. -/
@@ -174,24 +160,45 @@ theorem sampleCapacity_le_prod_singleCapacity {Ω : Type*} [TopologicalSpace Ω]
     [OpensMeasurableSpace Ω] {𝓗 : Submodule ℝ (Ω → ℝ)} {E : (Ω → ℝ) → ℝ}
     {ℳ : Set (ProbabilityMeasure Ω)} {n : ℕ} {μ_lo μ_hi : ℝ}
     (hE : SublinearExpSpace 𝓗 E) (hrep : CredalRepresented 𝓗 E ℳ)
-    {X : Fin n → Ω → ℝ} (hX : ∀ i, X i ∈ 𝓗) (hX_cont : ∀ i, Continuous (X i))
+    {X : Fin n → Ω → ℝ} (hX : ∀ i, X i ∈ 𝓗)
     (hmax : ∀ i, IsMaximal1D E μ_lo μ_hi (X i)) (x : Fin n → ℝ) :
     sampleCapacity ℳ X x ≤ ∏ i : Fin n, singleCapacity ℳ (X i) (x i) := by
-  have hlim_joint := tendsto_sampleCapacity hE hrep hX hX_cont x
-  have hlim_prod :
-      Tendsto (fun k ↦ ∏ i : Fin n, E (fun ω ↦ pointApprox (x i) k (X i ω))) atTop
-        (𝓝 (∏ i : Fin n, singleCapacity ℳ (X i) (x i))) :=
-    tendsto_finset_prod_real' Finset.univ fun i _ ↦
-      tendsto_singleCapacity hE hrep (hX i) (hX_cont i) (x i)
-  refine le_of_tendsto_of_tendsto hlim_joint hlim_prod (Filter.Eventually.of_forall fun k ↦ ?_)
-  have hle := prod_lip_le_prod_max_of_maximal hE hX hmax
-    (fun i ↦ isBoundedLipFun_pointApprox (x i) k)
-    (fun i t ↦ pointApprox_nonneg (x i) k t)
-  have heq : (∏ i : Fin n, sSup (pointApprox (x i) k '' Set.Icc μ_lo μ_hi)) =
-      ∏ i : Fin n, E (fun ω ↦ pointApprox (x i) k (X i ω)) :=
-    Finset.prod_congr rfl fun i _ ↦
-      ((isMaximal1D_iff.mp (hmax i)).2 _ (isBoundedLipFun_pointApprox (x i) k).isLipFun).symm
-  exact hle.trans heq.le
+  have hrep' := hrep
+  rw [credalRepresented_def] at hrep'
+  obtain ⟨hℳ_ne, _, _⟩ := hrep'
+  have hsingle : ∀ i : Fin n,
+      singleCapacity ℳ (X i) (x i) = if x i ∈ Set.Icc μ_lo μ_hi then 1 else 0 := fun i ↦
+    singleCapacity_maximal hE hrep (hX i) (hmax i) (x i)
+  simp_rw [hsingle]
+  by_cases hall : ∀ i, x i ∈ Set.Icc μ_lo μ_hi
+  · have hprod : (∏ i : Fin n, if x i ∈ Set.Icc μ_lo μ_hi then (1 : ℝ) else 0) = 1 :=
+      Finset.prod_eq_one fun i _ ↦ ite_eq_left_iff.mpr fun h ↦ (h (hall i)).elim
+    rw [hprod, sampleCapacity_apply, upperProb_apply]
+    obtain ⟨P₀, hP₀⟩ := hℳ_ne
+    refine csSup_le ⟨_, ⟨(P₀ : Measure Ω), ⟨P₀, hP₀, rfl⟩, rfl⟩⟩ ?_
+    rintro _ ⟨μ, ⟨Q, _, rfl⟩, rfl⟩
+    exact measureReal_le_one
+  · push Not at hall
+    obtain ⟨i₀, hi₀⟩ := hall
+    have hprod : (∏ i : Fin n, if x i ∈ Set.Icc μ_lo μ_hi then (1 : ℝ) else 0) = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ i₀) (ite_eq_right_iff.mpr fun h ↦ (hi₀ h).elim)
+    rw [hprod]
+    have hle_single : sampleCapacity ℳ X x ≤ singleCapacity ℳ (X i₀) (x i₀) := by
+      rw [sampleCapacity_apply, singleCapacity_apply, upperProb_apply, upperProb_apply]
+      obtain ⟨P₀, hP₀⟩ := hℳ_ne
+      have hbdd : BddAbove ((fun μ : Measure Ω ↦ μ.real {ω | X i₀ ω = x i₀}) ''
+          (ProbabilityMeasure.toMeasure '' ℳ)) := by
+        refine ⟨1, ?_⟩
+        rintro _ ⟨μ, ⟨Q, _, rfl⟩, rfl⟩
+        exact measureReal_le_one
+      refine csSup_le ⟨_, ⟨(P₀ : Measure Ω), ⟨P₀, hP₀, rfl⟩, rfl⟩⟩ ?_
+      rintro _ ⟨μ, ⟨Q, hQ, rfl⟩, rfl⟩
+      have hmono : (Q : Measure Ω).real {ω | ∀ i, X i ω = x i} ≤
+          (Q : Measure Ω).real {ω | X i₀ ω = x i₀} :=
+        measureReal_mono (fun _ hω ↦ hω i₀)
+      exact hmono.trans (le_csSup hbdd ⟨(Q : Measure Ω), ⟨Q, hQ, rfl⟩, rfl⟩)
+    rw [hsingle i₀, ite_eq_right_iff.mpr fun h ↦ (hi₀ h).elim] at hle_single
+    exact hle_single
 
 /-- Without independence, the joint sample capacity of nonempty 1D maximal random variables is
 bounded above by the maximal likelihood function `maximalLikelihood x μ_lo μ_hi`. -/
@@ -199,14 +206,14 @@ theorem sampleCapacity_le_maximalLikelihood {Ω : Type*} [TopologicalSpace Ω] [
     [OpensMeasurableSpace Ω] {𝓗 : Submodule ℝ (Ω → ℝ)} {E : (Ω → ℝ) → ℝ}
     {ℳ : Set (ProbabilityMeasure Ω)} {n : ℕ} (hn : 0 < n) {μ_lo μ_hi : ℝ}
     (hE : SublinearExpSpace 𝓗 E) (hrep : CredalRepresented 𝓗 E ℳ)
-    {X : Fin n → Ω → ℝ} (hX : ∀ i, X i ∈ 𝓗) (hX_cont : ∀ i, Continuous (X i))
+    {X : Fin n → Ω → ℝ} (hX : ∀ i, X i ∈ 𝓗)
     (hmax : ∀ i, IsMaximal1D E μ_lo μ_hi (X i)) (x : Fin n → ℝ) :
     sampleCapacity ℳ X x ≤ maximalLikelihood x μ_lo μ_hi := by
-  have hle := sampleCapacity_le_prod_singleCapacity hE hrep hX hX_cont hmax x
+  have hle := sampleCapacity_le_prod_singleCapacity hE hrep hX hmax x
   have hμ_le : μ_lo ≤ μ_hi := (isMaximal1D_iff.mp (hmax ⟨0, hn⟩)).1
   have hsingle : ∀ i : Fin n,
       singleCapacity ℳ (X i) (x i) = if x i ∈ Set.Icc μ_lo μ_hi then 1 else 0 := fun i ↦
-    singleCapacity_maximal hE hrep (hX i) (hX_cont i) (hmax i) (x i)
+    singleCapacity_maximal hE hrep (hX i) (hmax i) (x i)
   have hprod_eq : (∏ i : Fin n, singleCapacity ℳ (X i) (x i)) =
       maximalLikelihood x μ_lo μ_hi := by
     simp_rw [hsingle, maximalLikelihood_apply]
@@ -226,11 +233,11 @@ theorem maximalLikelihood_eq_one_of_sampleCapacity_pos {Ω : Type*} [Topological
     [MeasurableSpace Ω] [OpensMeasurableSpace Ω] {𝓗 : Submodule ℝ (Ω → ℝ)}
     {E : (Ω → ℝ) → ℝ} {ℳ : Set (ProbabilityMeasure Ω)} {n : ℕ} (hn : 0 < n) {μ_lo μ_hi : ℝ}
     (hE : SublinearExpSpace 𝓗 E) (hrep : CredalRepresented 𝓗 E ℳ)
-    {X : Fin n → Ω → ℝ} (hX : ∀ i, X i ∈ 𝓗) (hX_cont : ∀ i, Continuous (X i))
+    {X : Fin n → Ω → ℝ} (hX : ∀ i, X i ∈ 𝓗)
     (hmax : ∀ i, IsMaximal1D E μ_lo μ_hi (X i)) {x : Fin n → ℝ}
     (hpos : 0 < sampleCapacity ℳ X x) :
     maximalLikelihood x μ_lo μ_hi = 1 := by
-  have hle := sampleCapacity_le_maximalLikelihood hn hE hrep hX hX_cont hmax x
+  have hle := sampleCapacity_le_maximalLikelihood hn hE hrep hX hmax x
   have hml_pos : 0 < maximalLikelihood x μ_lo μ_hi := lt_of_lt_of_le hpos hle
   rw [maximalLikelihood_apply] at hml_pos ⊢
   by_contra hne
@@ -245,11 +252,11 @@ theorem sampleMin_sampleMax_subset_of_sampleCapacity_pos {Ω : Type*} [Topologic
     [MeasurableSpace Ω] [OpensMeasurableSpace Ω] {𝓗 : Submodule ℝ (Ω → ℝ)}
     {E : (Ω → ℝ) → ℝ} {ℳ : Set (ProbabilityMeasure Ω)} {n : ℕ} (hn : 0 < n) {μ_lo μ_hi : ℝ}
     (hE : SublinearExpSpace 𝓗 E) (hrep : CredalRepresented 𝓗 E ℳ)
-    {X : Fin n → Ω → ℝ} (hX : ∀ i, X i ∈ 𝓗) (hX_cont : ∀ i, Continuous (X i))
+    {X : Fin n → Ω → ℝ} (hX : ∀ i, X i ∈ 𝓗)
     (hmax : ∀ i, IsMaximal1D E μ_lo μ_hi (X i)) {x : Fin n → ℝ}
     (hpos : 0 < sampleCapacity ℳ X x) :
     μ_lo ≤ sampleMin hn x ∧ sampleMax hn x ≤ μ_hi := by
-  have heq := maximalLikelihood_eq_one_of_sampleCapacity_pos hn hE hrep hX hX_cont hmax hpos
+  have heq := maximalLikelihood_eq_one_of_sampleCapacity_pos hn hE hrep hX hmax hpos
   rw [maximalLikelihood_apply] at heq
   have hcond : μ_lo ≤ μ_hi ∧ ∀ i, x i ∈ Set.Icc μ_lo μ_hi := by
     by_contra hnot
@@ -367,7 +374,7 @@ theorem counterexSupport_def (μ_lo μ_hi : ℝ) :
         |p.1 - p.2| ≤ (μ_hi - μ_lo) / 2} := by rfl
 
 /-- Membership characterization for `counterexSupport`. -/
-@[simp] theorem mem_counterexSupport_iff {μ_lo μ_hi : ℝ} {p : ℝ × ℝ} :
+theorem mem_counterexSupport_iff {μ_lo μ_hi : ℝ} {p : ℝ × ℝ} :
     p ∈ counterexSupport μ_lo μ_hi ↔
       p.1 ∈ Set.Icc μ_lo μ_hi ∧ p.2 ∈ Set.Icc μ_lo μ_hi ∧
         |p.1 - p.2| ≤ (μ_hi - μ_lo) / 2 := by rfl
@@ -770,7 +777,7 @@ theorem theorem_4_1_repair_of_pos {Ω : Type*} [TopologicalSpace Ω] [Measurable
     {E : ℝ → ℝ → (Ω → ℝ) → ℝ}
     {ℳ : ℝ → ℝ → Set (ProbabilityMeasure Ω)}
     {X : Fin n → Ω → ℝ}
-    (hX : ∀ i, X i ∈ 𝓗) (hX_cont : ∀ i, Continuous (X i))
+    (hX : ∀ i, X i ∈ 𝓗)
     (hfam : ∀ μ_lo μ_hi, μ_lo ≤ μ_hi →
       SublinearExpSpace 𝓗 (E μ_lo μ_hi) ∧
       CredalRepresented 𝓗 (E μ_lo μ_hi) (ℳ μ_lo μ_hi) ∧
@@ -790,7 +797,7 @@ theorem theorem_4_1_repair_of_pos {Ω : Type*} [TopologicalSpace Ω] [Measurable
     refine isMinimaxMLE_iff.mpr ⟨sampleMin_le_sampleMax hn x, hmax_att, fun μ_lo μ_hi hle heq ↦ ?_⟩
     obtain ⟨hE, hrep, hmax⟩ := hfam μ_lo μ_hi hle
     have hpos' : 0 < sampleCapacity (ℳ μ_lo μ_hi) X x := heq ▸ hpos
-    have hsub := sampleMin_sampleMax_subset_of_sampleCapacity_pos hn hE hrep hX hX_cont hmax hpos'
+    have hsub := sampleMin_sampleMax_subset_of_sampleCapacity_pos hn hE hrep hX hmax hpos'
     linarith [hsub.1, hsub.2]
   refine ⟨hmle, fun μ_lo μ_hi h ↦ ?_⟩
   obtain ⟨hle, hmax_other, hmin_width⟩ := isMinimaxMLE_iff.mp h
@@ -799,7 +806,7 @@ theorem theorem_4_1_repair_of_pos {Ω : Type*} [TopologicalSpace Ω] [Measurable
     le_antisymm (hmax_att μ_lo μ_hi hle)
       (hmax_other (sampleMin hn x) (sampleMax hn x) (sampleMin_le_sampleMax hn x))
   obtain ⟨hE, hrep, hmax⟩ := hfam μ_lo μ_hi hle
-  have hsub := sampleMin_sampleMax_subset_of_sampleCapacity_pos hn hE hrep hX hX_cont hmax
+  have hsub := sampleMin_sampleMax_subset_of_sampleCapacity_pos hn hE hrep hX hmax
     (heq ▸ hpos)
   have hwidth : μ_hi - μ_lo ≤ sampleMax hn x - sampleMin hn x :=
     hmin_width (sampleMin hn x) (sampleMax hn x) (sampleMin_le_sampleMax hn x) heq.symm
@@ -814,7 +821,7 @@ theorem theorem_4_1_iff_of_realizable {Ω : Type*} [TopologicalSpace Ω] [Measur
     {E : ℝ → ℝ → (Ω → ℝ) → ℝ}
     {ℳ : ℝ → ℝ → Set (ProbabilityMeasure Ω)}
     {X : Fin n → Ω → ℝ}
-    (hX : ∀ i, X i ∈ 𝓗) (hX_cont : ∀ i, Continuous (X i))
+    (hX : ∀ i, X i ∈ 𝓗)
     (hfam : ∀ μ_lo μ_hi, μ_lo ≤ μ_hi →
       SublinearExpSpace 𝓗 (E μ_lo μ_hi) ∧
       CredalRepresented 𝓗 (E μ_lo μ_hi) (ℳ μ_lo μ_hi) ∧
@@ -833,7 +840,7 @@ theorem theorem_4_1_iff_of_realizable {Ω : Type*} [TopologicalSpace Ω] [Measur
     obtain ⟨a, b, hab, hpos_ab⟩ := hreal
     have hpos : 0 < sampleCapacity (ℳ (sampleMin hn x) (sampleMax hn x)) X x :=
       lt_of_lt_of_le hpos_ab (hmax_att a b hab)
-    exact (theorem_4_1_repair_of_pos hn hX hX_cont hfam hpos hmax_att).1
+    exact (theorem_4_1_repair_of_pos hn hX hfam hpos hmax_att).1
 
 /-- **Corollary (unit capacity at the sample range)**: if the joint sample capacity equals `1` at
 `(sampleMin hn x, sampleMax hn x)`, then `(sampleMin hn x, sampleMax hn x)` is the unique
@@ -844,7 +851,7 @@ theorem theorem_4_1_of_eq_one {Ω : Type*} [TopologicalSpace Ω] [MeasurableSpac
     {E : ℝ → ℝ → (Ω → ℝ) → ℝ}
     {ℳ : ℝ → ℝ → Set (ProbabilityMeasure Ω)}
     {X : Fin n → Ω → ℝ}
-    (hX : ∀ i, X i ∈ 𝓗) (hX_cont : ∀ i, Continuous (X i))
+    (hX : ∀ i, X i ∈ 𝓗)
     (hfam : ∀ μ_lo μ_hi, μ_lo ≤ μ_hi →
       SublinearExpSpace 𝓗 (E μ_lo μ_hi) ∧
       CredalRepresented 𝓗 (E μ_lo μ_hi) (ℳ μ_lo μ_hi) ∧
@@ -856,9 +863,9 @@ theorem theorem_4_1_of_eq_one {Ω : Type*} [TopologicalSpace Ω] [MeasurableSpac
     ∀ μ_lo μ_hi,
       IsMinimaxMLE (fun μ_lo μ_hi ↦ sampleCapacity (ℳ μ_lo μ_hi) X x) μ_lo μ_hi →
       μ_lo = sampleMin hn x ∧ μ_hi = sampleMax hn x := by
-  refine theorem_4_1_repair_of_pos hn hX hX_cont hfam (by linarith) fun μ_lo μ_hi hle ↦ ?_
+  refine theorem_4_1_repair_of_pos hn hX hfam (by linarith) fun μ_lo μ_hi hle ↦ ?_
   obtain ⟨hE, hrep, hmax⟩ := hfam μ_lo μ_hi hle
-  have hle_ml := sampleCapacity_le_maximalLikelihood hn hE hrep hX hX_cont hmax x
+  have hle_ml := sampleCapacity_le_maximalLikelihood hn hE hrep hX hmax x
   have hml_le_one : maximalLikelihood x μ_lo μ_hi ≤ 1 := by
     rw [maximalLikelihood_apply]
     split_ifs <;> norm_num
@@ -959,9 +966,12 @@ theorem windowVarEstMax_def (Z : ℤ → ℝ) (t : ℤ) (L : ℕ) {K : ℕ} (hK 
     windowVarEstMax Z t L hK =
       sampleMax hK (fun j : Fin K ↦ windowSampleVar Z t L (j.1 + 1)) := by rfl
 
-/-- The rolling-window variance estimators `(windowVarEstMin, windowVarEstMax)` form the unique
-minimax MLE of the composite upper-bound maximal likelihood for `K ≥ 1`. -/
-theorem windowVarEst_isUnique_minimaxMLE (Z : ℤ → ℝ) (t : ℤ) (L : ℕ) {K : ℕ} (hK : 0 < K) :
+/-- The rolling-window variance estimators `(windowVarEstMin, windowVarEstMax)` are nonnegative
+and form the unique minimax MLE of the composite upper-bound maximal likelihood for `L ≥ 2` and
+`K ≥ 1`. -/
+theorem windowVarEst_isUnique_minimaxMLE (Z : ℤ → ℝ) (t : ℤ) (L : ℕ) (hL : 2 ≤ L)
+    {K : ℕ} (hK : 0 < K) :
+    0 ≤ windowVarEstMin Z t L hK ∧
     IsMinimaxMLE (maximalLikelihood (fun j : Fin K ↦ windowSampleVar Z t L (j.1 + 1)))
       (windowVarEstMin Z t L hK) (windowVarEstMax Z t L hK) ∧
     ∀ s_lo s_hi,
@@ -969,7 +979,11 @@ theorem windowVarEst_isUnique_minimaxMLE (Z : ℤ → ℝ) (t : ℤ) (L : ℕ) {
         s_lo s_hi →
       s_lo = windowVarEstMin Z t L hK ∧ s_hi = windowVarEstMax Z t L hK := by
   rw [windowVarEstMin_def, windowVarEstMax_def]
-  exact ⟨isMinimaxMLE_maximalLikelihood hK _,
+  have hnonneg : 0 ≤ sampleMin hK (fun j : Fin K ↦ windowSampleVar Z t L (j.1 + 1)) := by
+    obtain ⟨j₀, hj₀⟩ := exists_eq_sampleMin hK (fun j : Fin K ↦ windowSampleVar Z t L (j.1 + 1))
+    rw [← hj₀]
+    exact windowSampleVar_nonneg Z t hL (j₀.1 + 1)
+  exact ⟨hnonneg, isMinimaxMLE_maximalLikelihood hK _,
     fun _ _ h ↦ eq_sampleMin_sampleMax_of_isMinimaxMLE hK _ h⟩
 
 /-- Weight of a single centered Bernoulli(2/3) outcome. -/

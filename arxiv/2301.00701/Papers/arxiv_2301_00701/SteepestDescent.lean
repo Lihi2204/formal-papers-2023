@@ -68,7 +68,7 @@ perturbation.
 ## Source correspondence
 
 Anchored to `ABN-closed-loop-january-2-2023.tex`
-(`arXiv:2301.00701v1`):
+(`arXiv:2301.00701v2`):
 
 - `\label{SD_pert_thm}` (parts (i)–(vi)):
   `perturbedSteepestDescent_isLittleO_gradient`,

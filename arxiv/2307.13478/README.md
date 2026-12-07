@@ -1,5 +1,7 @@
 # Analytic Characterization of Stability Islands on Two Point Vortex Systems (`arXiv:2307.13478v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 During the formalization of Gil M. Marques, Sílvio Gama, and Fernando L. Pereira, *"Analytic characterization of stability islands on two point vortex systems"*, `arXiv:2307.13478v1` (`RSPA_Author_tex.tex`), four local formula discrepancies were identified in the compiled preprint text. Each discrepancy is accompanied by a compiling counterexample on genuine parameter values in [`ErrataCounterexamples.lean`](Papers/arxiv_2307_13478/ErrataCounterexamples.lean) and its corrected counterpart in the main modules.

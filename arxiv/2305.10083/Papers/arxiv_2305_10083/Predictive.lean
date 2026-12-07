@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Probability.Exchangeability.ConditionallyIID.Const
 # Predictive Exchangeability and I.I.D. MVPS Characterization
 
 This module proves the predictive characterization of sequence exchangeability
-(Fortini–Ladelli–Regazzini) as stated in Sariev and Savov (`arXiv:2305.10083v1`), specializes it
+(Fortini–Ladelli–Regazzini) as stated in Sariev and Savov (`arXiv:2305.10083v4`), specializes it
 to measure-valued Pólya urn sequences (MVPS) via automatic one-step permutation invariance, and
 characterizes i.i.d. MVPSs in terms of $\nu$-almost-everywhere equality of `normalizeKernel R` with
 the base probability measure $\nu$.
@@ -42,13 +42,12 @@ the base probability measure $\nu$.
 
 ## Source correspondence
 
-- `\label{model:predictive_characterization}`, and
-  `\label{model:exchangeable:predictive_perm}` in
-  `manuscript_submit_arxiv.tex`:
+- Section 2.1, Theorem 2.1 and Equations (2.2)–(2.3) (lines 152–162) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `exchangeable_iff_predictive_condDistrib`, `exchangeable_iff_predictive_characterization`,
   `IsMVPS.exchangeable_iff_twoStep_symm`.
-- `\label{result:i.i.d}` and `\label{result:i.i.d.:equation:form}` in
-  `manuscript_submit_arxiv.tex`:
+- Section 3.1, Proposition 3.1 and Equation (3.1) (lines 201–206) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `IsMVPS.iIndepFun_and_identDistrib_iff`, `IsMVPS.iIndepFun_and_identDistrib_iff_real`.
 
 ## Formalization Notes
@@ -56,7 +55,7 @@ the base probability measure $\nu$.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,8 +75,9 @@ private def prefixPairEquiv (𝕏 : Type*) [MeasurableSpace 𝕏] (n : ℕ) :
 
 private lemma prefixPairEquiv_apply {𝕏 : Type*} [MeasurableSpace 𝕏]
     (n : ℕ) (xs : Fin n → 𝕏) (a b : 𝕏) :
-    prefixPairEquiv 𝕏 n (xs, (a, b)) = Fin.snoc (Fin.snoc xs a) b :=
-  rfl
+    prefixPairEquiv 𝕏 n (xs, (a, b)) = Fin.snoc (Fin.snoc xs a) b := by
+  change prodSnocEquiv 𝕏 (n + 1) (prodSnocEquiv 𝕏 n (xs, a), b) = _
+  rw [prodSnocEquiv_apply, prodSnocEquiv_apply]
 
 variable {Ω 𝕏 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝕏]
 
@@ -165,8 +165,7 @@ lemma condDistrib_pair_eq_swap_iff_blockLaw_swap [StandardBorelSpace 𝕏] [None
       (fun ω ↦ (prefixTuple X n ω, (X n ω, X (n + 1) ω))) =
       fun ω (j : Fin (n + 2)) ↦ X j.val ω := by
     ext ω j
-    change Fin.snoc (α := fun _ ↦ 𝕏)
-      (Fin.snoc (α := fun _ ↦ 𝕏) (prefixTuple X n ω) (X n ω)) (X (n + 1) ω) j = X j.val ω
+    simp only [e, Function.comp_apply, prefixPairEquiv_apply]
     refine Fin.lastCases (by simp) (fun k ↦ ?_) j
     rw [Fin.snoc_castSucc]
     refine Fin.lastCases (by simp) (fun m ↦ by simp [prefixTuple_apply]) k
@@ -176,8 +175,7 @@ lemma condDistrib_pair_eq_swap_iff_blockLaw_swap [StandardBorelSpace 𝕏] [None
         X (Equiv.swap (⟨n, Nat.lt_succ_of_lt (Nat.lt_succ_self n)⟩ : Fin (n + 2))
           (⟨n + 1, Nat.lt_succ_self (n + 1)⟩ : Fin (n + 2)) j).val ω := by
     ext ω j
-    change Fin.snoc (α := fun _ ↦ 𝕏)
-      (Fin.snoc (α := fun _ ↦ 𝕏) (prefixTuple X n ω) (X (n + 1) ω)) (X n ω) j = _
+    simp only [e, Function.comp_apply, prefixPairEquiv_apply]
     refine Fin.lastCases ?_ (fun k ↦ ?_) j
     · have hswap : Equiv.swap (⟨n, Nat.lt_succ_of_lt (Nat.lt_succ_self n)⟩ : Fin (n + 2))
           (⟨n + 1, Nat.lt_succ_self (n + 1)⟩ : Fin (n + 2)) (Fin.last (n + 1)) =
@@ -263,7 +261,8 @@ private lemma map_prefixTuple_comp_perm_eq {P : Measure Ω}
     Measurable.of_eval fun i ↦ measurable_pi_apply (σ i)
   rw [Measure.map_map hf_meas (measurable_prefixTuple hX n)]
   have hcomp : (fun xs : Fin n → 𝕏 ↦ xs ∘ σ) ∘ prefixTuple X n =
-      fun ω (i : Fin n) ↦ X (σ i).val ω := rfl
+      fun ω (i : Fin n) ↦ X (σ i).val ω := by
+    ext ω i; simp [prefixTuple_apply]
   rw [hcomp]
   simpa [TauCeti.Probability.prefixLaw_def, TauCeti.Probability.blockLaw_def,
     prefixTuple_def] using hex
@@ -496,6 +495,7 @@ lemma condDistrib_pair_eq_swap_iff_condExp_rect [StandardBorelSpace 𝕏] [Nonem
     have hcd2 := condDistrib_ae_eq_condExp (μ := P) hm_pref hm21 (hA.prod hB)
     have hae_ω : ∀ᵐ ω ∂P, κ1 (prefixTuple X n ω) = κ2 (prefixTuple X n ω) :=
       ae_of_ae_map hm_pref.aemeasurable hae
+    rw [prefixSigma_def]
     change P[((fun ω ↦ (X n ω, X (n + 1) ω)) ⁻¹' (A ×ˢ B)).indicator (fun _ ↦ (1 : ℝ)) |
         MeasurableSpace.comap (prefixTuple X n) inferInstance] =ᵐ[P]
       P[((fun ω ↦ (X (n + 1) ω, X n ω)) ⁻¹' (A ×ˢ B)).indicator (fun _ ↦ (1 : ℝ)) |
@@ -508,11 +508,13 @@ lemma condDistrib_pair_eq_swap_iff_condExp_rect [StandardBorelSpace 𝕏] [Nonem
       intro A B hA hB
       have hcd1 := condDistrib_ae_eq_condExp (μ := P) hm_pref hm12 (hA.prod hB)
       have hcd2 := condDistrib_ae_eq_condExp (μ := P) hm_pref hm21 (hA.prod hB)
+      have hrect_AB' := hrect A B hA hB
+      rw [prefixSigma_def] at hrect_AB'
       have hrect_AB :
           P[((fun ω ↦ (X n ω, X (n + 1) ω)) ⁻¹' (A ×ˢ B)).indicator (fun _ ↦ (1 : ℝ)) |
               MeasurableSpace.comap (prefixTuple X n) inferInstance] =ᵐ[P]
             P[((fun ω ↦ (X (n + 1) ω, X n ω)) ⁻¹' (A ×ˢ B)).indicator (fun _ ↦ (1 : ℝ)) |
-              MeasurableSpace.comap (prefixTuple X n) inferInstance] := hrect A B hA hB
+              MeasurableSpace.comap (prefixTuple X n) inferInstance] := hrect_AB'
       have hae_ω : ∀ᵐ ω ∂P, (κ1 (prefixTuple X n ω)).real (A ×ˢ B) =
           (κ2 (prefixTuple X n ω)).real (A ×ˢ B) := by
         filter_upwards [hcd1, hcd2, hrect_AB] with ω h1 h2 h3
@@ -701,7 +703,8 @@ theorem IsMVPS.exchangeable_iff_twoStep_symm [StandardBorelSpace 𝕏]
             P.map (prefixTuple X (n + 1)) := by
           have hex := hexch_n1.permute σ
           have hcomp : (fun ω ↦ prefixTuple X (n + 1) ω ∘ σ) =
-              fun ω (k : Fin (n + 1)) ↦ X (σ k).val ω := rfl
+              fun ω (k : Fin (n + 1)) ↦ X (σ k).val ω := by
+            ext ω k; simp [prefixTuple_apply]
           rw [hcomp]
           simpa [TauCeti.Probability.prefixLaw_def, TauCeti.Probability.blockLaw_def,
             prefixTuple_def] using hex
@@ -778,7 +781,9 @@ private lemma pi_one_map_eq_map_zero {P : Measure Ω} {X : ℕ → Ω → 𝕏}
     (TauCeti.Probability.prefixLaw P X 1).map (fun xs : Fin 1 → 𝕏 ↦ xs 0) = P.map (X 0) := by
   rw [← map_prefixTuple_eq_prefixLaw,
     Measure.map_map (measurable_pi_apply 0) (measurable_prefixTuple hX 1)]
-  rfl
+  congr 1
+  ext ω
+  exact prefixTuple_apply X 1 ω 0
 
 private lemma mvpsPredictiveKernel_one_apply {θ : ℝ} (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏)
     (x : 𝕏) (B : Set 𝕏) :
@@ -815,7 +820,8 @@ lemma prefixLaw_two_prod_apply {P : Measure Ω} [IsProbabilityMeasure P]
         ((measurable_pi_apply (0 : Fin 1)).comp measurable_fst).prodMk measurable_snd
       measurable_invFun := (Measurable.of_eval fun _ ↦ measurable_fst).prodMk measurable_snd }
   have he_comp : (e : ((Fin 1 → 𝕏) × 𝕏) → (𝕏 × 𝕏)) ∘
-      (fun ω ↦ (prefixTuple X 1 ω, X 1 ω)) = fun ω ↦ (X 0 ω, X 1 ω) := rfl
+      (fun ω ↦ (prefixTuple X 1 ω, X 1 ω)) = fun ω ↦ (X 0 ω, X 1 ω) :=
+    funext fun ω ↦ Prod.ext (prefixTuple_apply X 1 ω 0) rfl
   have he_pre : e ⁻¹' (A ×ˢ B) = ((fun xs : Fin 1 → 𝕏 ↦ xs 0) ⁻¹' A) ×ˢ B := rfl
   have hm_pair : Measurable fun ω ↦ (prefixTuple X 1 ω, X 1 ω) :=
     (h.measurable_prefixTuple 1).prodMk (h.measurable_coord 1)
@@ -928,7 +934,9 @@ theorem IsMVPS.iIndepFun_and_map_eq_of_normalizeKernel_ae_eq [StandardBorelSpace
           (fun xs : Fin (n + 1) → 𝕏 ↦ xs (Fin.last n)) := by
       rw [← map_prefixTuple_eq_prefixLaw, Measure.map_map
         (measurable_pi_apply (Fin.last n)) (h.measurable_prefixTuple (n + 1))]
-      rfl
+      congr 1
+      ext ω
+      exact (prefixTuple_apply X (n + 1) ω (Fin.last n)).symm
     rw [heval, hpi (n + 1)]
     exact (MeasureTheory.measurePreserving_eval (fun _ : Fin (n + 1) ↦ ν) (Fin.last n)).map_eq
   refine ⟨?_, hmarg⟩
@@ -940,7 +948,8 @@ theorem IsMVPS.iIndepFun_and_map_eq_of_normalizeKernel_ae_eq [StandardBorelSpace
   let π : (Fin N → 𝕏) → (s → 𝕏) := fun xs j ↦ xs ⟨j.1, hlt j⟩
   have hπ_meas : Measurable π :=
     Measurable.of_eval fun j ↦ measurable_pi_apply (⟨j.1, hlt j⟩ : Fin N)
-  have hcomp : π ∘ prefixTuple X N = fun ω (j : s) ↦ X j.1 ω := rfl
+  have hcomp : π ∘ prefixTuple X N = fun ω (j : s) ↦ X j.1 ω := by
+    ext ω j; simp [π, prefixTuple_apply]
   have hs_law : P.map (fun ω (j : s) ↦ X j.1 ω) = Measure.pi (fun j : s ↦ P.map (X j.1)) := by
     rw [← hcomp, ← Measure.map_map hπ_meas (h.measurable_prefixTuple N),
       map_prefixTuple_eq_prefixLaw, hpi N]

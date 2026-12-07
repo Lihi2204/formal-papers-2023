@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baojian Zhou, Yifan Sun, Reza Babanezhad,
-   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v1),
+   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v2),
    https://arxiv.org/abs/2305.16257. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,11 +17,11 @@ public import Papers.arxiv_2305_16257.SurrogateRegret
 import Mathlib.Algebra.Order.Star.Real
 
 /-!
-# Matrix Norm Bounds, Symmetrization, and Repaired Lemma B.2 (`arXiv:2305.16257v1`)
+# Matrix Norm Bounds, Symmetrization, and Repaired Lemma B.2 (`arXiv:2305.16257v2`)
 
 Formalizes Frobenius/L2-operator norm inequalities, matrix symmetrization `symMat`, spectral
 condition number `spectralCondNum`, and repaired Lemma B.2 (`lemma:bound-residual-matrix`,
-`appendix.tex:602-632`) of Zhou, Sun, and Babanezhad (`arXiv:2305.16257v1`) under standard Lean
+`appendix.tex:602-632`) of Zhou, Sun, and Babanezhad (`arXiv:2305.16257v2`) under standard Lean
 axioms, together with an explicit `2 × 2` counterexample refuting the unscaled literal residual
 inequality `inequ:r-mat-error-bound`.
 

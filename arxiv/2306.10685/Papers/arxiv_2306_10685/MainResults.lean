@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dixi Wang, Cheng Yu, "Learning operators
-   for identifying weak solutions to the Navier-Stokes equations", arXiv:2306.10685 (v1),
+   for identifying weak solutions to the Navier-Stokes equations", arXiv:2306.10685 (v2),
    https://arxiv.org/abs/2306.10685. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,11 @@ public import Papers.arxiv_2306_10685.MainResults3D
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-!
-# Main Operator-Learning Results (`arXiv:2306.10685v1`, Theorem 2.7 & Non-Vacuity)
+# Main Operator-Learning Results (`arXiv:2306.10685v2`, Theorem 2.7 & Non-Vacuity)
 
 This module completes the main results of Dixi Wang and Cheng Yu,
 *"Learning operators for identifying weak solutions to the Navier-Stokes equations"*
-(`arXiv:2306.10685v1`, `lop83.tex`), proving Theorem 2.7 (`thm:ICNS_2D`, `lop83.tex:761-769`,
+(`arXiv:2306.10685v2`, `lop83.tex`), proving Theorem 2.7 (`thm:ICNS_2D`, `lop83.tex:761-769`,
 `1199-1235`) for arbitrary 2D Leray-Hopf solution operators on `closedBall (0 : H 2) R`,
 together with an unconditional non-degenerate joint-hypothesis witness.
 

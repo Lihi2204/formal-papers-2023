@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jongmin Lee, Ernest K. Ryu, "Accelerating
-   Value Iteration with Anchoring", arXiv:2305.16569 (v1), https://arxiv.org/abs/2305.16569v1.
+   Value Iteration with Anchoring", arXiv:2305.16569 (v2), https://arxiv.org/abs/2305.16569v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization of Section 3 (`thm::nonexp_finite`, nonnegative-reward initialization remark, and
 `thm::nonexp_infinite`) and Appendix C (`lem::boundedness_Anc-VI` and proofs of `thm::nonexp_finite`
-and `thm::nonexp_infinite`) of Lee and Ryu (`arXiv:2305.16569v1`) under standard Lean axioms:
+and `thm::nonexp_infinite`) of Lee and Ryu (`arXiv:2305.16569v2`) under standard Lean axioms:
 
 1. **Iterate boundedness (`lem::boundedness_Anc-VI`)**: for any nonexpansive operator `T` with a
    fixed point `U_star`, the undiscounted `ancVI` iterates satisfy `‖U^k - U_star‖ ≤ ‖U₀ - U_star‖`.
@@ -81,7 +81,7 @@ and `thm::nonexp_infinite`) of Lee and Ryu (`arXiv:2305.16569v1`) under standard
 
 ## Source correspondence
 
-- `AnchoredVI.tex` (`arXiv:2305.16569v1`):
+- `AnchoredVI.tex` (`arXiv:2305.16569v2`):
   - `lem::boundedness_Anc-VI` (`L1389–L1398`): `lem_boundedness_Anc_VI`.
   - Nonnegative-reward initialization remark (`L496`): `nonneg_reward_init_le_*`.
   - Inner monotone supremum lemma (`L1432–L1437`): `tendsto_iSup_of_monotone_bdd`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,12 +24,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
-# Right-Half-Plane Complex Laplace Analysis (`arXiv:2305.18155v1`)
+# Right-Half-Plane Complex Laplace Analysis (`arXiv:2305.18155v2`)
 
 Complex right half-plane $\{z \in \mathbb{C} : \mathrm{Re}(z) > 0\}$ Laplace transform
 differentiation, integration by parts, analytic continuation of Gamma integrals, and singular
 expansion bounds supporting the critical-temperature asymptotics of `auxF`, `auxA`, and Volterra
-solutions in `arXiv:2305.18155v1`:
+solutions in `arXiv:2305.18155v2`:
 
 - `isOpen_rightHalfPlane`, `isPreconnected_rightHalfPlane`, `mem_rightHalfPlane_frequently_ofReal`
 - `norm_cexp_neg_mul_ofReal`, `norm_cexp_neg_mul_le_one`, `norm_cexp_neg_mul_sub_one_le`

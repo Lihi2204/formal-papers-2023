@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ origin and tail norm bounds in Lean with standard axioms.
 
 ## Source correspondence
 
-* Equation (3), Proposition 1, Example 1, and Example 3 of `arXiv:2312.03261v1`:
+* Equation (3), Proposition 1, Example 1, and Example 3 of `arXiv:2312.03261v2`:
   complex incomplete Gamma functions $\Gamma(s, x)$ and $Q(s, x) = \Gamma(s, x)/\Gamma(s)$,
   analyticity, and real-axis asymptotic estimates.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Quotient Rings `R_{k,m}` and Element Distinctness
 
-This module formalizes the commutative ring construction `R_{k,m}` from `arXiv:2305.19338v1`
+This module formalizes the commutative ring construction `R_{k,m}` from `arXiv:2305.19338v2`
 (Section 1), the projection homomorphism `Θ : R_{k,m}^n → ℤ^n`, and the distinctness of
 `{0, 1, ε_l, …, ε_l^{k_l - 1}, ζ_l, …, ζ_l^{m_l - 1}}` via fiber product homomorphisms.
 
@@ -41,7 +41,7 @@ This module formalizes the commutative ring construction `R_{k,m}` from `arXiv:2
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2305.19338v1`, lines 236–240): `R_km`, `Theta`, `eps_pow_k`, `zeta_pow_m`,
+* Section 1 (`arXiv:2305.19338v2`, lines 236–240): `R_km`, `Theta`, `eps_pow_k`, `zeta_pow_m`,
   `eps_pow_mul_zeta_pow`, `eps_pow_injOn`, `zeta_pow_injOn`, `eps_pow_ne_zeta_pow`.
 
 ## Formalization Notes

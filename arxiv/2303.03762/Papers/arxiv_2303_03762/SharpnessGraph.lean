@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michitaka Furuya, Shoichi Tsuchiya, "A New
-   Strategy for Finding Spanning Trees without Small Degree Stems", arXiv:2303.03762v2,
+   Strategy for Finding Spanning Trees without Small Degree Stems", arXiv:2303.03762v4,
    https://arxiv.org/abs/2303.03762, DOI: https://doi.org/10.37236/13074. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -51,7 +51,7 @@ that the degree-sum bound `σ₂(G) ≥ (n + 2k - 2) / 2` in the `k`-blocking-se
 
 ## Source correspondence
 
-Corresponds to `arXiv:2303.03762v2` (`Part2_202412.tex` and
+Corresponds to `arXiv:2303.03762v4` (`Part2_202412.tex` and
 `fig-Gkn.tex`):
 - `\label{sec-pf-thm3}` and `\label{f-Gkn}` (lines 1050–1078): construction of `G'_{k,n}`
   (`IsSharpnessPartition`, `IsSharpnessGraph`, `sharpnessGraph`), connectedness and

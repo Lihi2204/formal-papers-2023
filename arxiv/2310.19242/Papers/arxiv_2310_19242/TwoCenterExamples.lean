@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anant Asthana, Shreev Goyal, "Rainbow Stars
    and Rota's Basis Conjecture for Graphic Matroids", arXiv:2310.19242,
-   https://arxiv.org/abs/2310.19242v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2310.19242v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2310_19242.TwoCenters
 
 Formalization of the 4-vertex counterexample to Stars-to-Stars (Section 3.4 `\label{sec:counter}`)
 and the 5-vertex two-center worked example (Section 3.5) of Asthana and Goyal
-(`arXiv:2310.19242v1`, *"Rainbow Stars and Rota's Basis Conjecture for Graphic Matroids"*).
+(`arXiv:2310.19242v2`, *"Rainbow Stars and Rota's Basis Conjecture for Graphic Matroids"*).
 
 `StarsToStars` already fails on the 4-vertex multigraph `starCounterexampleGraph` with two
 monochromatic stars at `0` and one at `1`, where every rainbow spanning tree decomposition
@@ -49,7 +49,7 @@ contains at most one spanning star, even though `TreesToTrees` still holds.
 
 ## Source correspondence
 
-Source paper: Anant Asthana and Shreev Goyal, `arXiv:2310.19242v1` (`main.tex`):
+Source paper: Anant Asthana and Shreev Goyal, `arXiv:2310.19242v2` (`main.tex`):
 
 * Section 3.4 (`\label{sec:counter}`, lines 1191–1280): `starCounterexampleGraph`,
   `starCounterexampleColoring`, `connected_starCounterexampleGraph`,

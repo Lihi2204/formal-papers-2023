@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amartya Mukherjee, Ruikun Zhou, Haocheng
    Chang, Jun Liu, "Harmonic Control Lyapunov Barrier Functions for Constrained Optimal Control
-   with Reach-Avoid Specifications", arXiv:2310.02869 (v1), https://arxiv.org/abs/2310.02869.
+   with Reach-Avoid Specifications", arXiv:2310.02869 (v2), https://arxiv.org/abs/2310.02869.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 Section 4 (`root.tex` lines 378--585) and Appendix I (`root.tex` lines 611--683), together with
 an explicit 2D concentric annulus joint non-vacuity witness, for Amartya Mukherjee, Ruikun Zhou,
 Haocheng Chang, and Jun Liu, *Harmonic Control Lyapunov Barrier Functions for Constrained Optimal
-Control with Reach-Avoid Specifications* (`arXiv:2310.02869v1`).
+Control with Reach-Avoid Specifications* (`arXiv:2310.02869v2`).
 
 ## Main declarations
 
@@ -42,7 +42,8 @@ Control with Reach-Avoid Specifications* (`arXiv:2310.02869v1`).
 * `Papers.arxiv_2310_02869.isReachAvoidPartition_problem1`,
   `Papers.arxiv_2310_02869.isReachAvoidPartition_problem2`,
   `Papers.arxiv_2310_02869.isReachAvoidPartition_quad2d`: reach-avoid domain verification for
-  Problem I, Problem II, and the 2D Quadrotor benchmark in Section 4.
+  the open goal interiors (`problem1GoalOpen`, `problem2GoalOpen`, `quad2dGoalOpen`) of the
+  Problem I, Problem II, and 2D Quadrotor benchmarks in Section 4.
 * `Papers.arxiv_2310_02869.roomba_isMinOn_inner`,
   `Papers.arxiv_2310_02869.diffDrive_isMinOn_inner`,
   `Papers.arxiv_2310_02869.carRobot_isMinOn_inner`,
@@ -52,16 +53,18 @@ Control with Reach-Avoid Specifications* (`arXiv:2310.02869v1`).
 
 ## Source correspondence
 
-- `root.tex` Section 4.1 (lines 385--400): `problem1State`, `problem1Goal`, `problem1Unsafe`.
-- `root.tex` Section 4.2 (lines 474--487): `problem2State`, `problem2Goal`, `problem2Unsafe`.
-- `root.tex` Section 4.3 (lines 533--567): `quad2dState`, `quad2dGoal`, `quad2dUnsafe`,
-  `quad2dNormGrad`, `quad2dPIDController`.
+- `root.tex` Section 4.1 (lines 385--400): `problem1State`, `problem1Goal`, `problem1GoalOpen`,
+  `problem1Unsafe`.
+- `root.tex` Section 4.2 (lines 474--487): `problem2State`, `problem2Goal`, `problem2GoalOpen`,
+  `problem2Unsafe`.
+- `root.tex` Section 4.3 (lines 533--567): `quad2dState`, `quad2dGoal`, `quad2dGoalOpen`,
+  `quad2dUnsafe`, `quad2dNormGrad`, `quad2dPIDController`.
 - `root.tex` Appendix I (lines 611--683): `roombaDynamics`, `roombaOptControl`,
   `diffDriveDynamics`, `diffDriveOptControl`, `carRobotDynamics`, `carRobotOptControl`,
   `quad2dParams`, `quad2dDynamics`, `quad2dControlSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_02869
 
@@ -71,20 +74,20 @@ open scoped RealInnerProductSpace
 section AnnulusWitness
 
 /-- Admissible state disk $\mathcal{S} = \overline{B_2(0)} \subset \mathbb{R}^2$. -/
-noncomputable def annulusState : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def annulusState : Set (EuclideanSpace ℝ (Fin 2)) :=
   closedBall (0 : EuclideanSpace ℝ (Fin 2)) 2
 
 /-- Open inner goal disk $\mathcal{S}_{\mathrm{goal}} = B_1(0) \subset \mathbb{R}^2$. -/
-noncomputable def annulusGoal : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def annulusGoal : Set (EuclideanSpace ℝ (Fin 2)) :=
   ball (0 : EuclideanSpace ℝ (Fin 2)) 1
 
 /-- Outer boundary unsafe circle $\mathcal{S}_{\mathrm{unsafe}} = \partial B_2(0)$. -/
-noncomputable def annulusUnsafe : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def annulusUnsafe : Set (EuclideanSpace ℝ (Fin 2)) :=
   sphere (0 : EuclideanSpace ℝ (Fin 2)) 2
 
 /-- Radial harmonic CLBF on the 2D annulus $1 < \|x\| < 2$, extended continuously by $0$ on
 $\overline{B_1(0)}$ and by $1$ outside $B_2(0)$. -/
-noncomputable def annulusHarmonicV (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def annulusHarmonicV (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   if ‖x‖ ≤ 1 then 0 else if ‖x‖ ≤ 2 then Real.log ‖x‖ / Real.log 2 else 1
 
 /-- Defining equality for `annulusState`. -/
@@ -428,11 +431,11 @@ end AnnulusWitness
 section Section4Domains
 
 /-- Closed axis-aligned rectangle `[a, b] × [c, d]` in `EuclideanSpace ℝ (Fin 2)`. -/
-def closedRect2 (a b c d : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def closedRect2 (a b c d : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | x 0 ∈ Icc a b ∧ x 1 ∈ Icc c d}
 
 /-- Open axis-aligned rectangle `(a, b) × (c, d)` in `EuclideanSpace ℝ (Fin 2)`. -/
-def openRect2 (a b c d : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def openRect2 (a b c d : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | x 0 ∈ Ioo a b ∧ x 1 ∈ Ioo c d}
 
 /-- Defining equality for `closedRect2`. -/
@@ -495,6 +498,91 @@ private lemma closure_openRect2_subset_closedRect2 (a b c d : ℝ) :
   closure_minimal (openRect2_subset_closedRect2 le_rfl le_rfl le_rfl le_rfl)
     (isClosed_closedRect2 a b c d)
 
+private lemma interior_closedRect2 (a b c d : ℝ) :
+    interior (closedRect2 a b c d) = openRect2 a b c d := by
+  refine Subset.antisymm ?_ (interior_maximal
+    (openRect2_subset_closedRect2 le_rfl le_rfl le_rfl le_rfl) (isOpen_openRect2 a b c d))
+  intro x hx
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hx)
+  have hsingle0 : ‖(EuclideanSpace.single (0 : Fin 2) (1 : ℝ))‖ = 1 := by
+    simp
+  have hsingle1 : ‖(EuclideanSpace.single (1 : Fin 2) (1 : ℝ))‖ = 1 := by
+    simp
+  have hx0p : x + (r / 2) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) ∈
+      closedRect2 a b c d := by
+    refine hball ?_
+    rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, hsingle0, mul_one,
+      Real.norm_of_nonneg (by positivity)]
+    linarith
+  have hx0m : x - (r / 2) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) ∈
+      closedRect2 a b c d := by
+    refine hball ?_
+    rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul, hsingle0, mul_one,
+      Real.norm_of_nonneg (by positivity)]
+    linarith
+  have hx1p : x + (r / 2) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ) ∈
+      closedRect2 a b c d := by
+    refine hball ?_
+    rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, hsingle1, mul_one,
+      Real.norm_of_nonneg (by positivity)]
+    linarith
+  have hx1m : x - (r / 2) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ) ∈
+      closedRect2 a b c d := by
+    refine hball ?_
+    rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul, hsingle1, mul_one,
+      Real.norm_of_nonneg (by positivity)]
+    linarith
+  have h0p : x 0 + r / 2 ≤ b := by simpa using hx0p.1.2
+  have h0m : a ≤ x 0 - r / 2 := by simpa using hx0m.1.1
+  have h1p : x 1 + r / 2 ≤ d := by simpa using hx1p.2.2
+  have h1m : c ≤ x 1 - r / 2 := by simpa using hx1m.2.1
+  exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+
+private lemma closure_openRect2 {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
+    closure (openRect2 a b c d) = closedRect2 a b c d := by
+  refine Subset.antisymm (closure_openRect2_subset_closedRect2 a b c d) fun x hx ↦ ?_
+  rw [Metric.mem_closure_iff]
+  intro ε hε
+  let mid : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![(a + b) / 2, (c + d) / 2]
+  have hden : 0 < dist x mid + 1 := by positivity
+  let t : ℝ := min (1 / 2) (ε / (2 * (dist x mid + 1)))
+  have ht_pos : 0 < t := lt_min (by norm_num) (div_pos hε (by positivity))
+  have ht_le : t ≤ 1 / 2 := min_le_left _ _
+  have ht_lt1 : t < 1 := lt_of_le_of_lt ht_le (by norm_num)
+  have ht_eps : t ≤ ε / (2 * (dist x mid + 1)) := min_le_right _ _
+  let y : EuclideanSpace ℝ (Fin 2) := (1 - t) • x + t • mid
+  refine ⟨y, ?_, ?_⟩
+  · have h1t_pos : 0 < 1 - t := sub_pos.mpr ht_lt1
+    have hy0 : y 0 = (1 - t) * x 0 + t * ((a + b) / 2) := by
+      simp [y, mid]
+    have hy1 : y 1 = (1 - t) * x 1 + t * ((c + d) / 2) := by
+      simp [y, mid]
+    have ha_mid : a < (a + b) / 2 := by linarith
+    have hmid_b : (a + b) / 2 < b := by linarith
+    have hc_mid : c < (c + d) / 2 := by linarith
+    have hmid_d : (c + d) / 2 < d := by linarith
+    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+    · rw [hy0]
+      nlinarith [hx.1.1]
+    · rw [hy0]
+      nlinarith [hx.1.2]
+    · rw [hy1]
+      nlinarith [hx.2.1]
+    · rw [hy1]
+      nlinarith [hx.2.2]
+  · have hsub : x - y = t • (x - mid) := by
+      simp only [y]
+      module
+    rw [dist_eq_norm, hsub, norm_smul, Real.norm_of_nonneg ht_pos.le, ← dist_eq_norm]
+    have hmul : t * dist x mid ≤ (ε / (2 * (dist x mid + 1))) * dist x mid :=
+      mul_le_mul_of_nonneg_right ht_eps dist_nonneg
+    have hlt1 : dist x mid / (dist x mid + 1) < 1 := by
+      rw [div_lt_one hden]
+      linarith
+    have hbound : (ε / (2 * (dist x mid + 1))) * dist x mid =
+        (ε / 2) * (dist x mid / (dist x mid + 1)) := by field_simp
+    nlinarith
+
 private lemma closedRect2_subset_closedRect2 {a₁ b₁ c₁ d₁ a₂ b₂ c₂ d₂ : ℝ}
     (ha : a₂ ≤ a₁) (hb : b₁ ≤ b₂) (hc : c₂ ≤ c₁) (hd : d₁ ≤ d₂) :
     closedRect2 a₁ b₁ c₁ d₁ ⊆ closedRect2 a₂ b₂ c₂ d₂ :=
@@ -516,36 +604,87 @@ private lemma frontier_closedRect2_subset (a b c d : ℝ) :
       (isOpen_openRect2 a b c d)
   exact hxnot (hsub hxopen)
 
-/-- Admissible state domain $S = [-1, 1]^2$ for Problem I (`root.tex` line 389). -/
-def problem1State : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-1) 1 (-1) 1
+/-- Closed rectangle `[-0.1, 0.1]^2` printed as $\mathcal{S}_{\mathrm{goal}}$ for Problem I
+(`root.tex` line 390). -/
+@[expose] def problem1Goal : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-0.1) 0.1 (-0.1) 0.1
 
-/-- Open goal region $(-0.1, 0.1)^2$ for Problem I (`root.tex` line 390). -/
-def problem1Goal : Set (EuclideanSpace ℝ (Fin 2)) := openRect2 (-0.1) 0.1 (-0.1) 0.1
+/-- Defining equality for `problem1Goal`. -/
+lemma problem1Goal_def :
+    problem1Goal = closedRect2 (-0.1) 0.1 (-0.1) 0.1 := rfl
+
+/-- Open interior $(-0.1, 0.1)^2$ of `problem1Goal` satisfying Section 2's `IsOpen SGoal`
+standing assumption (`root.tex` lines 126, 390). -/
+@[expose] def problem1GoalOpen : Set (EuclideanSpace ℝ (Fin 2)) :=
+  openRect2 (-0.1) 0.1 (-0.1) 0.1
+
+/-- Defining equality for `problem1GoalOpen`. -/
+lemma problem1GoalOpen_def :
+    problem1GoalOpen = openRect2 (-0.1) 0.1 (-0.1) 0.1 := rfl
+
+/-- Admissible state domain $S = [-1, 1]^2$ for Problem I (`root.tex` line 389). -/
+@[expose] def problem1State : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-1) 1 (-1) 1
+
+/-- Defining equality for `problem1State`. -/
+lemma problem1State_def :
+    problem1State = closedRect2 (-1) 1 (-1) 1 := rfl
+
+/-- `problem1GoalOpen` is the topological interior of the printed closed goal rectangle
+`problem1Goal`. -/
+lemma interior_problem1Goal : interior problem1Goal = problem1GoalOpen :=
+  interior_closedRect2 (-0.1) 0.1 (-0.1) 0.1
+
+/-- The closure of `problem1GoalOpen` equals the printed closed goal rectangle `problem1Goal`. -/
+lemma closure_problem1GoalOpen : closure problem1GoalOpen = problem1Goal :=
+  closure_openRect2 (by norm_num) (by norm_num)
 
 /-- First interior obstacle $C_1 = [-0.5, -0.3]^2$ for Problem I (`root.tex` line 396). -/
-def problem1Obstacle1 : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def problem1Obstacle1 : Set (EuclideanSpace ℝ (Fin 2)) :=
   closedRect2 (-0.5) (-0.3) (-0.5) (-0.3)
+
+/-- Defining equality for `problem1Obstacle1`. -/
+lemma problem1Obstacle1_def :
+    problem1Obstacle1 = closedRect2 (-0.5) (-0.3) (-0.5) (-0.3) := rfl
 
 /-- Second interior obstacle $C_2 = [-0.5, -0.3] \times [0.3, 0.5]$ for Problem I
 (`root.tex` line 397). -/
-def problem1Obstacle2 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-0.5) (-0.3) 0.3 0.5
+@[expose] def problem1Obstacle2 : Set (EuclideanSpace ℝ (Fin 2)) :=
+  closedRect2 (-0.5) (-0.3) 0.3 0.5
+
+/-- Defining equality for `problem1Obstacle2`. -/
+lemma problem1Obstacle2_def :
+    problem1Obstacle2 = closedRect2 (-0.5) (-0.3) 0.3 0.5 := rfl
 
 /-- Third interior obstacle $C_3 = [0.3, 0.5] \times [-0.5, -0.3]$ for Problem I
 (`root.tex` line 398). -/
-def problem1Obstacle3 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 0.3 0.5 (-0.5) (-0.3)
+@[expose] def problem1Obstacle3 : Set (EuclideanSpace ℝ (Fin 2)) :=
+  closedRect2 0.3 0.5 (-0.5) (-0.3)
+
+/-- Defining equality for `problem1Obstacle3`. -/
+lemma problem1Obstacle3_def :
+    problem1Obstacle3 = closedRect2 0.3 0.5 (-0.5) (-0.3) := rfl
 
 /-- Fourth interior obstacle $C_4 = [0.3, 0.5]^2$ for Problem I (`root.tex` line 399). -/
-def problem1Obstacle4 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 0.3 0.5 0.3 0.5
+@[expose] def problem1Obstacle4 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 0.3 0.5 0.3 0.5
+
+/-- Defining equality for `problem1Obstacle4`. -/
+lemma problem1Obstacle4_def :
+    problem1Obstacle4 = closedRect2 0.3 0.5 0.3 0.5 := rfl
 
 /-- Unsafe region $\partial S \cup C_1 \cup C_2 \cup C_3 \cup C_4$ for Problem I
 (`root.tex` line 391). -/
-def problem1Unsafe : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def problem1Unsafe : Set (EuclideanSpace ℝ (Fin 2)) :=
   frontier problem1State ∪ problem1Obstacle1 ∪ problem1Obstacle2 ∪
     problem1Obstacle3 ∪ problem1Obstacle4
 
-/-- Problem I defines a valid reach-avoid partition (`root.tex` lines 388--400). -/
+/-- Defining equality for `problem1Unsafe`. -/
+lemma problem1Unsafe_def :
+    problem1Unsafe = frontier problem1State ∪ problem1Obstacle1 ∪ problem1Obstacle2 ∪
+      problem1Obstacle3 ∪ problem1Obstacle4 := rfl
+
+/-- Problem I with open goal interior `problem1GoalOpen` defines a valid reach-avoid partition
+(`root.tex` lines 126, 388--400). -/
 theorem isReachAvoidPartition_problem1 :
-    IsReachAvoidPartition problem1State problem1Goal problem1Unsafe where
+    IsReachAvoidPartition problem1State problem1GoalOpen problem1Unsafe where
   isCompact_state := isCompact_closedRect2 (-1) 1 (-1) 1
   goal_subset :=
     openRect2_subset_closedRect2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -570,10 +709,10 @@ theorem isReachAvoidPartition_problem1 :
 theorem frontier_problem1State_subset : frontier problem1State ⊆ problem1Unsafe :=
   fun _ hx ↦ Or.inl (Or.inl (Or.inl (Or.inl hx)))
 
-/-- In Problem I, `closure problem1Goal` is disjoint from
+/-- In Problem I, `closure problem1GoalOpen` (= `problem1Goal`) is disjoint from
 `frontier problem1State ∪ problem1Unsafe`. -/
 theorem disjoint_closure_problem1Goal :
-    Disjoint (closure problem1Goal) (frontier problem1State ∪ problem1Unsafe) := by
+    Disjoint (closure problem1GoalOpen) (frontier problem1State ∪ problem1Unsafe) := by
   refine Set.disjoint_left.mpr fun x hxG hxFU ↦ ?_
   have hxbox := closure_openRect2_subset_closedRect2 (-0.1) 0.1 (-0.1) 0.1 hxG
   rcases hxbox with ⟨⟨hx0l, hx0u⟩, ⟨hx1l, hx1u⟩⟩
@@ -590,26 +729,67 @@ theorem disjoint_closure_problem1Goal :
   · linarith [hx4.1.1]
 
 /-- Admissible state domain $S = [-1, 1]^2$ for Problem II (`root.tex` line 478). -/
-def problem2State : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-1) 1 (-1) 1
+@[expose] def problem2State : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-1) 1 (-1) 1
 
-/-- Open goal region $(-0.1, 0.1)^2$ for Problem II (`root.tex` line 479). -/
-def problem2Goal : Set (EuclideanSpace ℝ (Fin 2)) := openRect2 (-0.1) 0.1 (-0.1) 0.1
+/-- Defining equality for `problem2State`. -/
+lemma problem2State_def :
+    problem2State = closedRect2 (-1) 1 (-1) 1 := rfl
+
+/-- Closed rectangle `[-0.1, 0.1]^2` printed as $\mathcal{S}_{\mathrm{goal}}$ for Problem II
+(`root.tex` line 479). -/
+@[expose] def problem2Goal : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-0.1) 0.1 (-0.1) 0.1
+
+/-- Defining equality for `problem2Goal`. -/
+lemma problem2Goal_def :
+    problem2Goal = closedRect2 (-0.1) 0.1 (-0.1) 0.1 := rfl
+
+/-- Open interior $(-0.1, 0.1)^2$ of `problem2Goal` satisfying Section 2's `IsOpen SGoal`
+standing assumption (`root.tex` lines 126, 479). -/
+@[expose] def problem2GoalOpen : Set (EuclideanSpace ℝ (Fin 2)) :=
+  openRect2 (-0.1) 0.1 (-0.1) 0.1
+
+/-- Defining equality for `problem2GoalOpen`. -/
+lemma problem2GoalOpen_def :
+    problem2GoalOpen = openRect2 (-0.1) 0.1 (-0.1) 0.1 := rfl
+
+/-- `problem2GoalOpen` is the topological interior of the printed closed goal rectangle
+`problem2Goal`. -/
+lemma interior_problem2Goal : interior problem2Goal = problem2GoalOpen :=
+  interior_closedRect2 (-0.1) 0.1 (-0.1) 0.1
+
+/-- The closure of `problem2GoalOpen` equals the printed closed goal rectangle `problem2Goal`. -/
+lemma closure_problem2GoalOpen : closure problem2GoalOpen = problem2Goal :=
+  closure_openRect2 (by norm_num) (by norm_num)
 
 /-- First interior obstacle $C_5 = [-0.5, -0.3] \times [-0.5, 0.5]$ for Problem II
 (`root.tex` line 485). -/
-def problem2Obstacle1 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-0.5) (-0.3) (-0.5) 0.5
+@[expose] def problem2Obstacle1 : Set (EuclideanSpace ℝ (Fin 2)) :=
+  closedRect2 (-0.5) (-0.3) (-0.5) 0.5
+
+/-- Defining equality for `problem2Obstacle1`. -/
+lemma problem2Obstacle1_def :
+    problem2Obstacle1 = closedRect2 (-0.5) (-0.3) (-0.5) 0.5 := rfl
 
 /-- Second interior obstacle $C_6 = [0.3, 0.5] \times [-0.5, 0.5]$ for Problem II
 (`root.tex` line 486). -/
-def problem2Obstacle2 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 0.3 0.5 (-0.5) 0.5
+@[expose] def problem2Obstacle2 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 0.3 0.5 (-0.5) 0.5
+
+/-- Defining equality for `problem2Obstacle2`. -/
+lemma problem2Obstacle2_def :
+    problem2Obstacle2 = closedRect2 0.3 0.5 (-0.5) 0.5 := rfl
 
 /-- Unsafe region $\partial S \cup C_5 \cup C_6$ for Problem II (`root.tex` line 480). -/
-def problem2Unsafe : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def problem2Unsafe : Set (EuclideanSpace ℝ (Fin 2)) :=
   frontier problem2State ∪ problem2Obstacle1 ∪ problem2Obstacle2
 
-/-- Problem II defines a valid reach-avoid partition (`root.tex` lines 477--487). -/
+/-- Defining equality for `problem2Unsafe`. -/
+lemma problem2Unsafe_def :
+    problem2Unsafe = frontier problem2State ∪ problem2Obstacle1 ∪ problem2Obstacle2 := rfl
+
+/-- Problem II with open goal interior `problem2GoalOpen` defines a valid reach-avoid partition
+(`root.tex` lines 126, 477--487). -/
 theorem isReachAvoidPartition_problem2 :
-    IsReachAvoidPartition problem2State problem2Goal problem2Unsafe where
+    IsReachAvoidPartition problem2State problem2GoalOpen problem2Unsafe where
   isCompact_state := isCompact_closedRect2 (-1) 1 (-1) 1
   goal_subset :=
     openRect2_subset_closedRect2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -630,10 +810,10 @@ theorem isReachAvoidPartition_problem2 :
 theorem frontier_problem2State_subset : frontier problem2State ⊆ problem2Unsafe :=
   fun _ hx ↦ Or.inl (Or.inl hx)
 
-/-- In Problem II, `closure problem2Goal` is disjoint from
+/-- In Problem II, `closure problem2GoalOpen` (= `problem2Goal`) is disjoint from
 `frontier problem2State ∪ problem2Unsafe`. -/
 theorem disjoint_closure_problem2Goal :
-    Disjoint (closure problem2Goal) (frontier problem2State ∪ problem2Unsafe) := by
+    Disjoint (closure problem2GoalOpen) (frontier problem2State ∪ problem2Unsafe) := by
   refine Set.disjoint_left.mpr fun x hxG hxFU ↦ ?_
   have hxbox := closure_openRect2_subset_closedRect2 (-0.1) 0.1 (-0.1) 0.1 hxG
   rcases hxbox with ⟨⟨hx0l, hx0u⟩, ⟨hx1l, hx1u⟩⟩
@@ -649,31 +829,72 @@ theorem disjoint_closure_problem2Goal :
 
 /-- Admissible spatial state domain $S = [-1, 2] \times [0, 2]$ for the 2D Quadrotor
 (`root.tex` line 536). -/
-def quad2dState : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-1) 2 0 2
+@[expose] def quad2dState : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-1) 2 0 2
 
-/-- Open goal region $(-1, 0.5) \times (0.25, 0.75)$ for the 2D Quadrotor
-(`root.tex` line 537). -/
-def quad2dGoal : Set (EuclideanSpace ℝ (Fin 2)) := openRect2 (-1) 0.5 0.25 0.75
+/-- Defining equality for `quad2dState`. -/
+lemma quad2dState_def :
+    quad2dState = closedRect2 (-1) 2 0 2 := rfl
+
+/-- Closed rectangle `[-1, 0.5] × [0.25, 0.75]` printed as $\mathcal{S}_{\mathrm{goal}}$ for the
+2D Quadrotor (`root.tex` line 537). -/
+@[expose] def quad2dGoal : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-1) 0.5 0.25 0.75
+
+/-- Defining equality for `quad2dGoal`. -/
+lemma quad2dGoal_def :
+    quad2dGoal = closedRect2 (-1) 0.5 0.25 0.75 := rfl
+
+/-- Open interior $(-1, 0.5) \times (0.25, 0.75)$ of `quad2dGoal` satisfying Section 2's
+`IsOpen SGoal` standing assumption (`root.tex` lines 126, 537). -/
+@[expose] def quad2dGoalOpen : Set (EuclideanSpace ℝ (Fin 2)) := openRect2 (-1) 0.5 0.25 0.75
+
+/-- Defining equality for `quad2dGoalOpen`. -/
+lemma quad2dGoalOpen_def :
+    quad2dGoalOpen = openRect2 (-1) 0.5 0.25 0.75 := rfl
+
+/-- `quad2dGoalOpen` is the topological interior of the printed closed goal rectangle
+`quad2dGoal`. -/
+lemma interior_quad2dGoal : interior quad2dGoal = quad2dGoalOpen :=
+  interior_closedRect2 (-1) 0.5 0.25 0.75
+
+/-- The closure of `quad2dGoalOpen` equals the printed closed goal rectangle `quad2dGoal`. -/
+lemma closure_quad2dGoalOpen : closure quad2dGoalOpen = quad2dGoal :=
+  closure_openRect2 (by norm_num) (by norm_num)
 
 /-- First obstacle $C_7 = [-1, 0] \times [1.25, 2]$ for the 2D Quadrotor
 (`root.tex` line 542). -/
-def quad2dObstacle1 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-1) 0 1.25 2
+@[expose] def quad2dObstacle1 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-1) 0 1.25 2
+
+/-- Defining equality for `quad2dObstacle1`. -/
+lemma quad2dObstacle1_def :
+    quad2dObstacle1 = closedRect2 (-1) 0 1.25 2 := rfl
 
 /-- Second obstacle $C_8 = [-1, 2] \times [0, 0.25]$ for the 2D Quadrotor (`root.tex` line 543). -/
-def quad2dObstacle2 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-1) 2 0 0.25
+@[expose] def quad2dObstacle2 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 (-1) 2 0 0.25
+
+/-- Defining equality for `quad2dObstacle2`. -/
+lemma quad2dObstacle2_def :
+    quad2dObstacle2 = closedRect2 (-1) 2 0 0.25 := rfl
 
 /-- Third obstacle $C_9 = [0.5, 1] \times [0, 1]$ for the 2D Quadrotor (`root.tex` line 544). -/
-def quad2dObstacle3 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 0.5 1 0 1
+@[expose] def quad2dObstacle3 : Set (EuclideanSpace ℝ (Fin 2)) := closedRect2 0.5 1 0 1
+
+/-- Defining equality for `quad2dObstacle3`. -/
+lemma quad2dObstacle3_def :
+    quad2dObstacle3 = closedRect2 0.5 1 0 1 := rfl
 
 /-- Unsafe region $\partial S \cup C_7 \cup C_8 \cup C_9$ for the 2D Quadrotor
 (`root.tex` line 538). -/
-def quad2dUnsafe : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def quad2dUnsafe : Set (EuclideanSpace ℝ (Fin 2)) :=
   frontier quad2dState ∪ quad2dObstacle1 ∪ quad2dObstacle2 ∪ quad2dObstacle3
 
-/-- The 2D Quadrotor environment defines a valid reach-avoid partition
-(`root.tex` lines 535--545). -/
+/-- Defining equality for `quad2dUnsafe`. -/
+lemma quad2dUnsafe_def :
+    quad2dUnsafe = frontier quad2dState ∪ quad2dObstacle1 ∪ quad2dObstacle2 ∪ quad2dObstacle3 := rfl
+
+/-- The 2D Quadrotor environment with open goal interior `quad2dGoalOpen` defines a valid
+reach-avoid partition (`root.tex` lines 126, 535--545). -/
 theorem isReachAvoidPartition_quad2d :
-    IsReachAvoidPartition quad2dState quad2dGoal quad2dUnsafe where
+    IsReachAvoidPartition quad2dState quad2dGoalOpen quad2dUnsafe where
   isCompact_state := isCompact_closedRect2 (-1) 2 0 2
   goal_subset :=
     openRect2_subset_closedRect2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -732,7 +953,7 @@ private lemma inner_fin4_eq (a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃ : ℝ) :
 /-- Roomba unicycle dynamics $\dot{x} = v\cos\theta$, $\dot{y} = v\sin\theta$,
 $\dot{\theta} = \omega$ (`root.tex` line 617) on state $(x, y, \theta) \in \mathbb{R}^3$ and
 control $(v, \omega) \in \mathbb{R}^2$. -/
-noncomputable def roombaDynamics (s : EuclideanSpace ℝ (Fin 3)) (u : ℝ × ℝ) :
+@[expose] noncomputable def roombaDynamics (s : EuclideanSpace ℝ (Fin 3)) (u : ℝ × ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![u.1 * Real.cos (s 2), u.1 * Real.sin (s 2), u.2]
 
@@ -742,7 +963,7 @@ lemma roombaDynamics_def (s : EuclideanSpace ℝ (Fin 3)) (u : ℝ × ℝ) :
       WithLp.toLp 2 ![u.1 * Real.cos (s 2), u.1 * Real.sin (s 2), u.2] := rfl
 
 /-- Admissible control box $[-1, 1] \times [-1, 1]$ for the Roomba (`root.tex` line 619). -/
-def roombaControlSet : Set (ℝ × ℝ) :=
+@[expose] def roombaControlSet : Set (ℝ × ℝ) :=
   Icc (-1 : ℝ) 1 ×ˢ Icc (-1 : ℝ) 1
 
 /-- Defining equality for `roombaControlSet`. -/
@@ -752,7 +973,7 @@ lemma roombaControlSet_def :
 /-- Optimal Roomba control policy (`root.tex` lines 627--628):
 $v = -\mathrm{sign}(V_x\cos\theta + V_y\sin\theta)$ and
 $\omega = \mathrm{sign}(-V_x\cos\theta + V_y\sin\theta)$. -/
-noncomputable def roombaOptControl (Vx Vy θ : ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def roombaOptControl (Vx Vy θ : ℝ) : ℝ × ℝ :=
   (-Real.sign (Vx * Real.cos θ + Vy * Real.sin θ),
    Real.sign (-Vx * Real.cos θ + Vy * Real.sin θ))
 
@@ -799,15 +1020,22 @@ theorem roomba_isMinOn_inner (s : EuclideanSpace ℝ (Fin 3)) (Vx Vy : ℝ) :
   exact neg_abs_le_mul_of_abs_le_one (abs_le.mpr hu.1)
 
 /-- Wheel radius $r = 0.1$ for the differential-drive robot (`root.tex` line 640). -/
-def diffDriveWheelRadius : ℝ := 0.1
+@[expose] def diffDriveWheelRadius : ℝ := 0.1
+
+/-- Defining equality for `diffDriveWheelRadius`. -/
+lemma diffDriveWheelRadius_def : diffDriveWheelRadius = 0.1 := rfl
 
 /-- Half-track width $d = 0.1$ for the differential-drive robot (`root.tex` line 640). -/
-def diffDriveHalfTrack : ℝ := 0.1
+@[expose] def diffDriveHalfTrack : ℝ := 0.1
+
+/-- Defining equality for `diffDriveHalfTrack`. -/
+lemma diffDriveHalfTrack_def : diffDriveHalfTrack = 0.1 := rfl
 
 /-- Differential-drive robot dynamics with wheel radius `r` and half-track `d`
 (`root.tex` lines 636--638):
 $\dot{x} = (u_L + u_R)\frac{r}{2}\cos\theta$, $\dot{y} = (u_L + u_R)\frac{r}{2}\sin\theta$,
 $\dot{\theta} = (u_R - u_L)\frac{r}{2d}$. -/
+@[expose]
 noncomputable def diffDriveDynamicsWith (r d : ℝ) (s : EuclideanSpace ℝ (Fin 3)) (u : ℝ × ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2
@@ -817,9 +1045,14 @@ noncomputable def diffDriveDynamicsWith (r d : ℝ) (s : EuclideanSpace ℝ (Fin
 
 /-- Differential-drive robot dynamics with benchmark parameters $r = 0.1, d = 0.1$
 (`root.tex` line 640). -/
-noncomputable def diffDriveDynamics (s : EuclideanSpace ℝ (Fin 3)) (u : ℝ × ℝ) :
+@[expose] noncomputable def diffDriveDynamics (s : EuclideanSpace ℝ (Fin 3)) (u : ℝ × ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   diffDriveDynamicsWith diffDriveWheelRadius diffDriveHalfTrack s u
+
+/-- Defining equality for `diffDriveDynamics`. -/
+lemma diffDriveDynamics_def (s : EuclideanSpace ℝ (Fin 3)) (u : ℝ × ℝ) :
+    diffDriveDynamics s u =
+      diffDriveDynamicsWith diffDriveWheelRadius diffDriveHalfTrack s u := rfl
 
 /-- Defining equality for `diffDriveDynamicsWith`. -/
 lemma diffDriveDynamicsWith_def (r d : ℝ) (s : EuclideanSpace ℝ (Fin 3)) (u : ℝ × ℝ) :
@@ -831,7 +1064,7 @@ lemma diffDriveDynamicsWith_def (r d : ℝ) (s : EuclideanSpace ℝ (Fin 3)) (u 
 
 /-- Admissible control set $\{(u_L, u_R) : |u_L| + |u_R| \le 1\}$ for the differential-drive robot
 (`root.tex` line 640). -/
-def diffDriveControlSet : Set (ℝ × ℝ) :=
+@[expose] def diffDriveControlSet : Set (ℝ × ℝ) :=
   {u | |u.1| + |u.2| ≤ 1}
 
 /-- Defining equality for `diffDriveControlSet`. -/
@@ -839,7 +1072,7 @@ lemma diffDriveControlSet_def :
     diffDriveControlSet = {u | |u.1| + |u.2| ≤ 1} := rfl
 
 /-- Optimal differential-drive control policy $(u_L, u_R)$ (`root.tex` lines 648--649). -/
-noncomputable def diffDriveOptControl (Vx Vy θ : ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def diffDriveOptControl (Vx Vy θ : ℝ) : ℝ × ℝ :=
   let s₁ := Real.sign (Vx * Real.cos θ + Vy * Real.sin θ)
   let s₂ := Real.sign (-Vx * Real.cos θ + Vy * Real.sin θ)
   ((-s₂ - s₁) / 2, (s₂ - s₁) / 2)
@@ -921,20 +1154,28 @@ theorem diffDrive_isMinOn_inner {r : ℝ} (hr : 0 ≤ r) (d : ℝ)
   linarith
 
 /-- Wheelbase constant $l = 0.1$ for the car-like robot (`root.tex` line 661). -/
-def carRobotWheelbase : ℝ := 0.1
+@[expose] def carRobotWheelbase : ℝ := 0.1
+
+/-- Defining equality for `carRobotWheelbase`. -/
+lemma carRobotWheelbase_def : carRobotWheelbase = 0.1 := rfl
 
 /-- Car-like robot dynamics with wheelbase `l` (`root.tex` lines 656--659):
 $\dot{x} = v\cos\theta$, $\dot{y} = v\sin\theta$, $\dot{\theta} = v\tan(\psi)/l$, $\dot{\psi} = w$
 on state $(x, y, \theta, \psi) \in \mathbb{R}^4$. -/
+@[expose]
 noncomputable def carRobotDynamicsWith (l : ℝ) (s : EuclideanSpace ℝ (Fin 4)) (u : ℝ × ℝ) :
     EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2
     ![u.1 * Real.cos (s 2), u.1 * Real.sin (s 2), u.1 * Real.tan (s 3) / l, u.2]
 
 /-- Car-like robot dynamics with benchmark wheelbase $l = 0.1$ (`root.tex` line 661). -/
-noncomputable def carRobotDynamics (s : EuclideanSpace ℝ (Fin 4)) (u : ℝ × ℝ) :
+@[expose] noncomputable def carRobotDynamics (s : EuclideanSpace ℝ (Fin 4)) (u : ℝ × ℝ) :
     EuclideanSpace ℝ (Fin 4) :=
   carRobotDynamicsWith carRobotWheelbase s u
+
+/-- Defining equality for `carRobotDynamics`. -/
+lemma carRobotDynamics_def (s : EuclideanSpace ℝ (Fin 4)) (u : ℝ × ℝ) :
+    carRobotDynamics s u = carRobotDynamicsWith carRobotWheelbase s u := rfl
 
 /-- Defining equality for `carRobotDynamicsWith`. -/
 lemma carRobotDynamicsWith_def (l : ℝ) (s : EuclideanSpace ℝ (Fin 4)) (u : ℝ × ℝ) :
@@ -944,7 +1185,7 @@ lemma carRobotDynamicsWith_def (l : ℝ) (s : EuclideanSpace ℝ (Fin 4)) (u : �
 
 /-- Admissible control set $\{(v, w) : |v| \le |w| \le 1\}$ for the car-like robot
 (`root.tex` line 661). -/
-def carRobotControlSet : Set (ℝ × ℝ) :=
+@[expose] def carRobotControlSet : Set (ℝ × ℝ) :=
   {u | |u.1| ≤ |u.2| ∧ |u.2| ≤ 1}
 
 /-- Defining equality for `carRobotControlSet`. -/
@@ -953,7 +1194,7 @@ lemma carRobotControlSet_def :
 
 /-- Admissible optimal control policy $(v, w) = (-\mathrm{sign}(V_x\cos\theta + V_y\sin\theta), 1)$
 achieving the infimum in `root.tex` line 665 while preserving $|v| \le |w| \le 1$. -/
-noncomputable def carRobotOptControl (Vx Vy θ : ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def carRobotOptControl (Vx Vy θ : ℝ) : ℝ × ℝ :=
   (-Real.sign (Vx * Real.cos θ + Vy * Real.sin θ), 1)
 
 /-- Defining equality for `carRobotOptControl`. -/
@@ -1023,7 +1264,7 @@ structure Quad2dConstants where
 
 /-- Benchmark physical constants $m = 0.033$, $I_{xx} = 2.31 \times 10^{-5}$, $g = 9.81$,
 $d = 0.046 / \sqrt{2}$ (`root.tex` line 682). -/
-noncomputable def quad2dParams : Quad2dConstants where
+@[expose] noncomputable def quad2dParams : Quad2dConstants where
   mass := 0.033
   inertia := 2.31e-5
   gravity := 9.81
@@ -1033,10 +1274,22 @@ noncomputable def quad2dParams : Quad2dConstants where
   gravity_pos := by norm_num
   armLength_pos := by positivity
 
+/-- Defining equality for `quad2dParams`. -/
+lemma quad2dParams_def :
+    quad2dParams =
+      { mass := 0.033
+        inertia := 2.31e-5
+        gravity := 9.81
+        armLength := 0.046 / Real.sqrt 2
+        mass_pos := by norm_num
+        inertia_pos := by norm_num
+        gravity_pos := by norm_num
+        armLength_pos := by positivity } := rfl
+
 /-- 2D Quadrotor 6-state dynamics (`root.tex` lines 561, 678--680) on
 $\mathbf{x} = (x, \dot{x}, z, \dot{z}, \theta, \dot{\theta}) \in \mathbb{R}^6$ and
 $u = (F, M) \in \mathbb{R}^2$. -/
-noncomputable def quad2dDynamicsWith (p : Quad2dConstants)
+@[expose] noncomputable def quad2dDynamicsWith (p : Quad2dConstants)
     (s : EuclideanSpace ℝ (Fin 6)) (u : ℝ × ℝ) : EuclideanSpace ℝ (Fin 6) :=
   WithLp.toLp 2
     ![s 1, -u.1 * Real.sin (s 4) / p.mass,
@@ -1044,9 +1297,13 @@ noncomputable def quad2dDynamicsWith (p : Quad2dConstants)
       s 5, u.2 / p.inertia]
 
 /-- 2D Quadrotor dynamics instantiated at `quad2dParams` (`root.tex` lines 678--682). -/
-noncomputable def quad2dDynamics (s : EuclideanSpace ℝ (Fin 6)) (u : ℝ × ℝ) :
+@[expose] noncomputable def quad2dDynamics (s : EuclideanSpace ℝ (Fin 6)) (u : ℝ × ℝ) :
     EuclideanSpace ℝ (Fin 6) :=
   quad2dDynamicsWith quad2dParams s u
+
+/-- Defining equality for `quad2dDynamics`. -/
+lemma quad2dDynamics_def (s : EuclideanSpace ℝ (Fin 6)) (u : ℝ × ℝ) :
+    quad2dDynamics s u = quad2dDynamicsWith quad2dParams s u := rfl
 
 /-- Defining equality for `quad2dDynamicsWith`. -/
 lemma quad2dDynamicsWith_def (p : Quad2dConstants)
@@ -1058,13 +1315,17 @@ lemma quad2dDynamicsWith_def (p : Quad2dConstants)
           s 5, u.2 / p.inertia] := rfl
 
 /-- Admissible thrust/torque box $[g/2 - 4, g/2 + 4]^2$ for gravity `g` (`root.tex` line 682). -/
-noncomputable def quad2dControlSetWith (g : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def quad2dControlSetWith (g : ℝ) : Set (ℝ × ℝ) :=
   Icc (g / 2 - 4) (g / 2 + 4) ×ˢ Icc (g / 2 - 4) (g / 2 + 4)
 
 /-- Admissible control box $[g/2 - 4, g/2 + 4]^2$ at `quad2dParams.gravity`
 (`root.tex` line 682). -/
-noncomputable def quad2dControlSet : Set (ℝ × ℝ) :=
+@[expose] noncomputable def quad2dControlSet : Set (ℝ × ℝ) :=
   quad2dControlSetWith quad2dParams.gravity
+
+/-- Defining equality for `quad2dControlSet`. -/
+lemma quad2dControlSet_def :
+    quad2dControlSet = quad2dControlSetWith quad2dParams.gravity := rfl
 
 /-- Defining equality for `quad2dControlSetWith`. -/
 lemma quad2dControlSetWith_def (g : ℝ) :
@@ -1073,7 +1334,7 @@ lemma quad2dControlSetWith_def (g : ℝ) :
 /-- Normalized spatial gradient direction
 $(\tilde{V}_x, \tilde{V}_z) = (V_x / \sqrt{V_x^2 + V_z^2}, V_z / \sqrt{V_x^2 + V_z^2})$
 (`root.tex` line 567). -/
-noncomputable def quad2dNormGrad (Vx Vz : ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def quad2dNormGrad (Vx Vz : ℝ) : ℝ × ℝ :=
   (Vx / Real.sqrt (Vx ^ 2 + Vz ^ 2), Vz / Real.sqrt (Vx ^ 2 + Vz ^ 2))
 
 /-- Defining equality for `quad2dNormGrad`. -/
@@ -1083,7 +1344,7 @@ lemma quad2dNormGrad_def (Vx Vz : ℝ) :
 
 /-- 2D Quadrotor PID tracking controller $(F, M)$ (`root.tex` lines 563--565) parameterized by
 `p : Quad2dConstants`. -/
-noncomputable def quad2dPIDControllerWith (p : Quad2dConstants)
+@[expose] noncomputable def quad2dPIDControllerWith (p : Quad2dConstants)
     (Vx Vz : ℝ) (s : EuclideanSpace ℝ (Fin 6)) : ℝ × ℝ :=
   let ng := quad2dNormGrad Vx Vz
   let phic := (1 / p.gravity) * (s 1 - ng.1)
@@ -1092,8 +1353,13 @@ noncomputable def quad2dPIDControllerWith (p : Quad2dConstants)
 
 /-- 2D Quadrotor PID tracking controller instantiated at `quad2dParams`
 (`root.tex` lines 563--565). -/
-noncomputable def quad2dPIDController (Vx Vz : ℝ) (s : EuclideanSpace ℝ (Fin 6)) : ℝ × ℝ :=
+@[expose] noncomputable def quad2dPIDController (Vx Vz : ℝ)
+    (s : EuclideanSpace ℝ (Fin 6)) : ℝ × ℝ :=
   quad2dPIDControllerWith quad2dParams Vx Vz s
+
+/-- Defining equality for `quad2dPIDController`. -/
+lemma quad2dPIDController_def (Vx Vz : ℝ) (s : EuclideanSpace ℝ (Fin 6)) :
+    quad2dPIDController Vx Vz s = quad2dPIDControllerWith quad2dParams Vx Vz s := rfl
 
 /-- Defining equality for `quad2dPIDControllerWith`. -/
 lemma quad2dPIDControllerWith_def (p : Quad2dConstants)

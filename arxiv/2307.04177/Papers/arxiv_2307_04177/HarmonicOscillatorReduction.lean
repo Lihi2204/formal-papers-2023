@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,18 +27,18 @@ import TauCeti.Geometry.Symplectic.Liouville.Radial
 This module continues `Papers.«arxiv-2307.04177».HarmonicOscillator` and formalizes the scaling
 reduction, double-reduction equivalence, and Section 7.2 trajectory reconstruction for the 2D
 harmonic oscillator in Bravetti, Grillo, Marrero, and Padrón, *"Kirillov structures and reduction
-of Hamiltonian systems by scaling and standard symmetries"* (`arXiv:2307.04177v1`), under standard
+of Hamiltonian systems by scaling and standard symmetries"* (`arXiv:2307.04177v3`), under standard
 Lean axioms:
 
-1. **Scaling reduction to the contact manifold `HOC = ℝ⁺ × ℝ × ℝ` (`ex:STQho`)**: scaling-adapted
+1. **Scaling reduction to the contact manifold `HOC = ℝ⁺ × ℝ × ℝ` (Example 3.2)**: scaling-adapted
    coordinates `(r, θ, r', θ') ↦ (ρ, θ, ρ', θ') = (r, θ, r'/r, θ')`, contact 1-form
    `η = ι^*(i_Δ ω_Q)` (`hoContactForm`), Reeb vector field `ℛ` (`reebVectorField_hoContactForm`),
-   reduced Jacobi bracket `\label{JC}` (`jacobiBracket_neg_hoContactForm_apply`) together with a
-   counterexample to the sign typo in `\label{BJ}` (`ho_jacobiBracket_bj_sign_counterexample`), and
-   projected contact Hamiltonian dynamics `\label{p1}` (`hoContactHamiltonian`).
-2. **Double reduction (`ex:2dho1`, `ex:2dho2`, Theorem 6.1)**: projected dynamics on `P` and `C`,
-   twice-reduced Jacobi bracket `hoTwiceReducedJacobiBracket` (`\label{JC2}`, `\label{JC3}`),
-   twice-reduced vector field `\label{12}`, and equivalence `ho_equivalence_reducedDynamics`.
+   reduced Jacobi bracket Eq. (16) (`jacobiBracket_neg_hoContactForm_apply`) together with a
+   counterexample to the sign typo in Eq. (15) (`ho_jacobiBracket_bj_sign_counterexample`), and
+   projected contact Hamiltonian dynamics Eq. (17) (`hoContactHamiltonian`).
+2. **Double reduction (Examples 4.4, 5.5, Theorem 6.1)**: projected dynamics on `P` and `C`,
+   twice-reduced Jacobi bracket `hoTwiceReducedJacobiBracket` (Eqs. (36), (48)),
+   twice-reduced vector field Eq. (37), and equivalence `ho_equivalence_reducedDynamics`.
 3. **Section 7.2 reconstruction**: global energy-quotient diffeomorphism `hoEnergyQuotientDiffeo`
    and exact integral-curve reconstruction `hoReconstructCurve`
    (`isMIntegralCurveOn_hoReconstructCurve`).
@@ -454,7 +454,7 @@ private theorem contactHamiltonianVectorField_neg_hoContactForm (h : HOC → ℝ
   exact (hneg.isInvertible_contactFlat c).injective
     ((hneg.contactFlat_contactHamiltonianVectorField h c).trans hcf.symm)
 
-/-- **Jacobi bracket of `-η` on `HOC`** (`ex:STQho`, `\label{JC}`; note `\label{BJ}` has a `+`
+/-- **Jacobi bracket of `-η` on `HOC`** (Example 3.2, Eq. (16); note Eq. (15) has a `+`
 sign typo on the final `(cos(θ - θ') / ρ') (∂_θ h₁ ∂_{θ'} h₂ - ∂_{θ'} h₁ ∂_θ h₂)` term). -/
 theorem jacobiBracket_neg_hoContactForm_apply (h₁ h₂ : HOC → ℝ) (c : HOC) :
     (-hoContactForm).jacobiBracket h₁ h₂ c =
@@ -485,8 +485,8 @@ theorem jacobiBracket_neg_hoContactForm_apply (h₁ h₂ : HOC → ℝ) (c : HOC
   ring
 
 /-- Counterexample at `c₀ = (1, 0, 0)` with `h₁(ρ', θ, θ') = θ` and `h₂(ρ', θ, θ') = θ'`:
-`(-hoContactForm).jacobiBracket h₁ h₂ c₀ = -1` (matching `\label{JC}`), whereas the
-`+ (cos(θ - θ') / ρ') (∂_θ h₁ ∂_{θ'} h₂ - ∂_{θ'} h₁ ∂_θ h₂)` formula of `\label{BJ}` evaluates
+`(-hoContactForm).jacobiBracket h₁ h₂ c₀ = -1` (matching Eq. (16)), whereas the
+`+ (cos(θ - θ') / ρ') (∂_θ h₁ ∂_{θ'} h₂ - ∂_{θ'} h₁ ∂_θ h₂)` formula of Eq. (15) evaluates
 to `+1 ≠ -1`. -/
 theorem ho_jacobiBracket_bj_sign_counterexample :
     let c₀ : HOC := (⟨1, one_pos⟩, 0, 0)
@@ -512,7 +512,7 @@ theorem ho_jacobiBracket_bj_sign_counterexample :
     c₀, h₁, h₂, bj, sub_self, Real.cos_zero, Real.sin_zero]
   norm_num
 
-/-- Reduced contact Hamiltonian `h_H(ρ', θ, θ') = (1 + ρ'²)/2` on `HOC` (`ex:STQho`). -/
+/-- Reduced contact Hamiltonian `h_H(ρ', θ, θ') = (1 + ρ'²)/2` on `HOC` (Example 3.2). -/
 def hoContactHamiltonian : C^∞⟮IHO3, HOC; ℝ⟯ :=
   ⟨fun c ↦ (1 + c.1.val ^ 2) / 2,
    ((contMDiff_const.add ((PosRealGroup.contMDiff_val.comp contMDiff_fst).pow 2)).div_const 2)⟩
@@ -521,7 +521,7 @@ def hoContactHamiltonian : C^∞⟮IHO3, HOC; ℝ⟯ :=
 @[simp] theorem hoContactHamiltonian_apply (c : HOC) :
     hoContactHamiltonian c = (1 + c.1.val ^ 2) / 2 := by rfl
 
-/-- **Contact Hamiltonian vector field `X_{h_H}^η` (`ex:STQho`, `\label{p1}`)**:
+/-- **Contact Hamiltonian vector field `X_{h_H}^η` (Example 3.2, Eq. (17))**:
 `(1 + ρ'²) cos(θ - θ') ∂_{ρ'} + ρ' sin(θ - θ') ∂_θ + (sin(θ - θ') / ρ') ∂_{θ'}`. -/
 theorem contactHamiltonianVectorField_hoContactHamiltonian (c : HOC) :
     hoContactForm.contactHamiltonianVectorField hoContactHamiltonian c =
@@ -573,7 +573,7 @@ private theorem mfderiv_hoScaleQuotient_proj (p : HO4) (v : TangentSpace IHO4 p)
     (contMDiff_ho4_θ.mdifferentiable (by simp) p)
     (contMDiff_ho4_θ'.mdifferentiable (by simp) p) v).trans (Prod.ext h1e (Prod.ext h2e h3e))
 
-/-- Projection `T p(X_H^{ω_Q}) = -X_{h_H}^η` (`ex:STQho`, `\label{p1}`; sign reflects
+/-- Projection `T p(X_H^{ω_Q}) = -X_{h_H}^η` (Example 3.2, Eq. (17); sign reflects
 `ι_{X_H} ω_Q = +dH` vs paper's `ι_{X_H} ω_Q = -dH`). -/
 theorem mfderiv_hoScaleQuotient_hamiltonianVectorField (p : HO4) :
     mfderiv IHO4 IHO3 hoScaleQuotient.proj p
@@ -625,16 +625,16 @@ theorem mfderiv_hoScaleQuotient_hamiltonianVectorField (p : HO4) :
   refine Prod.ext ?_ (Prod.ext ?_ ?_) <;>
     simp only [Prod.fst_neg, Prod.snd_neg] <;> field_simp [hr, hr'] ; ring
 
-/-! ### 3. Examples `ex:2dho1` & `ex:2dho2` and Theorem 6.1 equivalence -/
+/-! ### 3. Examples 4.4 & 5.5 and Theorem 6.1 equivalence -/
 
-/-- Step 1 of `ex:2dho1`: reduced Hamiltonian `H^{S¹}(r, r', α) = (r² + r'²)/2` (`\label{HS1}`).
+/-- Step 1 of Example 4.4: reduced Hamiltonian `H^{S¹}(r, r', α) = (r² + r'²)/2` (Eq. (34)).
 -/
 theorem reducedHamiltonianP_ho_apply (p : HO4) :
     reducedHamiltonianP hoCompatibleSymmetries (hoStdQuotient.proj p) =
       (p.1.val ^ 2 + p.2.2.1.val ^ 2) / 2 := by
   rw [reducedHamiltonianP_proj, hoHamiltonian_apply]
 
-/-- Step 1 of `ex:2dho1`: projected Hamiltonian vector field on `P = ℝ⁺ × ℝ⁺ × ℝ` (negated
+/-- Step 1 of Example 4.4: projected Hamiltonian vector field on `P = ℝ⁺ × ℝ⁺ × ℝ` (negated
 relative to the paper due to `ι_{X_H} ω_Q = +dH`). -/
 theorem mfderiv_hoStdQuotient_hamiltonianVectorField (p : HO4) :
     mfderiv IHO4 IHO3 hoStdQuotient.proj p
@@ -715,7 +715,7 @@ private theorem contMDiff_jacobiBracket_neg_hoContactForm (f₁ f₂ : C^∞⟮I
     (f₂.contMDiff.mul
       (hneg.contMDiff_mvfderiv_reebVectorField le_rfl (by simpa using f₁.contMDiff)))
 
-/-- Linear Jacobi bracket of `-η` on `C^∞(HOC, ℝ)` (`ex:STQho`, `\label{JC}`). -/
+/-- Linear Jacobi bracket of `-η` on `C^∞(HOC, ℝ)` (Example 3.2, Eq. (16)). -/
 def negHoContactJacobiBracket :
     C^∞⟮IHO3, HOC; ℝ⟯ →ₗ[ℝ] C^∞⟮IHO3, HOC; ℝ⟯ →ₗ[ℝ] C^∞⟮IHO3, HOC; ℝ⟯ where
   toFun f₁ :=
@@ -772,15 +772,15 @@ private theorem negHoContactJacobiBracket_rot_invariant (f₁ f₂ : C^∞⟮IHO
     show mvfderiv IHO3 f₂ (g • c) (ho3Basis₃ (g • c)) = _ from hdiff f₂ hf₂ (ho3Basis₃ c)]
   simp only [rot_smul_hoc, add_sub_add_right_eq_sub]
 
-/-- **Twice-reduced Jacobi bracket on `K₁ = K₂ = ℝ⁺ × ℝ`** (`ex:2dho1` `\label{JC2}`, `ex:2dho2`
-`\label{JC3}`). -/
+/-- **Twice-reduced Jacobi bracket on `K₁ = K₂ = ℝ⁺ × ℝ`** (Example 4.4 Eq. (36),
+Example 5.5 Eq. (48)). -/
 def hoTwiceReducedJacobiBracket :
     C^∞⟮IHO2, HOK; ℝ⟯ →ₗ[ℝ] C^∞⟮IHO2, HOK; ℝ⟯ →ₗ[ℝ] C^∞⟮IHO2, HOK; ℝ⟯ :=
   reducedJacobiBracket hoStdQuotientC isJacobiBracket_negHoContactJacobiBracket
     negHoContactJacobiBracket_rot_invariant
 
-/-- Explicit formula for `hoTwiceReducedJacobiBracket` (`ex:2dho1` `\label{JC2}`, `ex:2dho2`
-`\label{JC3}`). -/
+/-- Explicit formula for `hoTwiceReducedJacobiBracket` (Example 4.4 Eq. (36),
+Example 5.5 Eq. (48)). -/
 theorem hoTwiceReducedJacobiBracket_apply (f₁ f₂ : C^∞⟮IHO2, HOK; ℝ⟯) (k : HOK) :
     hoTwiceReducedJacobiBracket f₁ f₂ k =
       -2 * Real.cos k.2 *
@@ -833,11 +833,11 @@ theorem hoTwiceReducedJacobiBracket_apply (f₁ f₂ : C^∞⟮IHO2, HOK; ℝ⟯
   simp only [sub_zero, c]; ring
 
 /-- Twice-reduced vector field `(1 + ρ'²) cos σ ∂_{ρ'} + ((ρ'² - 1)/ρ') sin σ ∂_σ` on `HOK`
-(`ex:2dho1` `\label{12}`, `ex:2dho2`). -/
+(Example 4.4 Eq. (37), Example 5.5). -/
 def hoTwiceReducedVectorField (k : HOK) : TangentSpace IHO2 k :=
   ((1 + k.1.val ^ 2) * Real.cos k.2, ((k.1.val ^ 2 - 1) / k.1.val) * Real.sin k.2)
 
-/-- Both reduction orders yield `hoTwiceReducedVectorField` (`ex:2dho1` `\label{12}`, `ex:2dho2`).
+/-- Both reduction orders yield `hoTwiceReducedVectorField` (Example 4.4 Eq. (37), Example 5.5).
 -/
 theorem mfderiv_hoStdQuotientC_contactHamiltonianVectorField (c : HOC) :
     mfderiv IHO3 IHO2 hoStdQuotientC.proj c
@@ -992,7 +992,7 @@ def hoReconstructCurve (ρ₀ : PosRealGroup) (γ : ℝ → HOC) (t : ℝ) : HO4
   ext <;> simp [hoReconstructCurve, div_self hden]
 
 /-- **Section 7.2 reconstruction theorem**: if `γ(t) = (ρ'(t), θ(t), θ'(t))` is an integral curve
-of `X_{h_H}^η` (`\label{p1}`) on an open set `s`, then `Γ(t) = hoReconstructCurve ρ₀ γ t` is an
+of `X_{h_H}^η` (Eq. (17)) on an open set `s`, then `Γ(t) = hoReconstructCurve ρ₀ γ t` is an
 integral curve of the paper's symplectic Hamiltonian vector field
 `X_H^{ω_Q} = -hoSymplecticForm.hamiltonianVectorField hoHamiltonian` starting at
 `(ρ₀, θ(0), ρ₀ ρ'(0), θ'(0))`. -/

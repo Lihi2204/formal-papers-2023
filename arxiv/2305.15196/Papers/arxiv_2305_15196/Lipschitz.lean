@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joonhun Lee, Myeongho Jeon, Myungjoo Kang,
-   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v1),
+   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v3),
    https://arxiv.org/abs/2305.15196. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module establishes the Euclidean Lipschitz bounds for the coordinate normal
 (`tanh` and `softmax`), multilayer ReLU networks, linear basis-expansion operators, single-block
 and iterated backcast residual operators, and accumulated stack-wise feature extractors `σ ∘ g^m`
 from Joonhun Lee, Myeongho Jeon, Myungjoo Kang, and Kyunghyun Park, *Feature-aligned N-BEATS with
-Sinkhorn divergence* (`arXiv:2305.15196v1`), Section 3.1 and Appendices A and B.1.
+Sinkhorn divergence* (`arXiv:2305.15196v3`), Section 3.1 and Appendices A and B.1.
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Sinkhorn divergence* (`arXiv:2305.15196v1`), Section 3.1 and Appendices A and B.
 
 ## Source correspondence
 
-From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
+From `iclr2024_final.tex` (`arXiv:2305.15196v3`):
 * Remark 3.2 (lines 190–196): `lipschitzWith_tanhVec`, `lipschitzWith_tanhNormalizer`,
   `lipschitzWith_softmaxVec`, `lipschitzWith_softmaxNormalizer`.
 * Appendix A (lines 498–501): `lipschitzWith_reluVec`,

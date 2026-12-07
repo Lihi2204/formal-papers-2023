@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of the second half of Section 10 (line 4086 and Proposition `\label{prp: csbpcont1}`
 (i)–(v), lines 4085–4120) of Iosif Petrakis, "Topologies of open complemented subsets"
-(`arXiv:2312.17095v1`), together with the metric-to-`csb` continuity bridge on `ℝ`, strict
+(`arXiv:2312.17095v2`), together with the metric-to-`csb` continuity bridge on `ℝ`, strict
 subcategory separations, and source-errata counterexamples, under standard Lean axioms:
 
 * Reflection of base inequality `BaseIneq` and preservation of base equality `BaseEq` under both

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Pan, Yuxing Liu, Xiaoyu Wang, Tong
    Zhang, "Accelerated Convergence of Stochastic Heavy Ball Method under Anisotropic Gradient
-   Noise", arXiv:2312.14567 (v1), https://arxiv.org/abs/2312.14567. Original paper copyright (c)
+   Noise", arXiv:2312.14567 (v2), https://arxiv.org/abs/2312.14567. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import Mathlib.Probability.Independence.Basic
 /-!
 # Problem Setup, Stochastic Algorithms, and Extended State Operators
 
-Core definitions and basic APIs for `arXiv:2312.14567v1`, including quadratic optimization
+Core definitions and basic APIs for `arXiv:2312.14567v2`, including quadratic optimization
 objectives, the Hessian-norm excess risk identity, sorted positive-definite spectral quantities
 (`μ`, `L`, `κ`, sorted eigenvalues and orthogonal eigenmatrix), stochastic gradient noise
 assumptions, vanilla SGD and multistage Stochastic Heavy Ball, bridges to

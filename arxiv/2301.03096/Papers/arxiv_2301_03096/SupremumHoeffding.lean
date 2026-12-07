@@ -9,13 +9,15 @@ module
    endorsement by the original author is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_03096.InterchangeMLS
-public import Papers.arxiv_2301_03096.Herbst
+public import PaperLib.Probability.Combinatorics.RandomPermutation.Basic
+
+import Papers.arxiv_2301_03096.InterchangeMLS
+import Papers.arxiv_2301_03096.Herbst
 
 /-!
 # Concentration for Suprema of Hoeffding Statistics
 
-This module formalizes Section 4 ("Proof of Propositions 2.5 and 3.4") of Bartłomiej Polaczyk,
+This module formalizes Section 4 ("Proof of Propositions 2.5 and 3.5") of Bartłomiej Polaczyk,
 *Concentration bounds for sampling without replacement and Hoeffding statistics*
 (`arXiv:2301.03096v1`, https://arxiv.org/abs/2301.03096), under standard Lean axioms.
 
@@ -26,14 +28,17 @@ permutation `σ : Equiv.Perm (Fin n)` under `Equiv.Perm.uniformMeasure (Fin n)`:
    `hoeffdingSup R σ = sSup {∑ k, r k (σ k) | r ∈ R}` and
    `hoeffdingSupSq R σ = sSup {∑ k, r k (σ k) ^ 2 | r ∈ R}`, together with boundedness,
    nonnegativity, scalar homogeneity, and transposition-difference bounds.
-2. **Non-negative MGF estimate (`Lemma 4.2`)**: for `R ⊆ [0, 1]^{n × n}`, applying the
-   exponential-tilt modified logarithmic Sobolev inequality for the interchange process
-   (`entropy_exp_le_interchange_posPart`) together with the self-bounding Herbst–Bernstein
-   argument (`herbst_bernstein_laplace_of_entropy`) yields
-   `(1 - 4 * l) * Real.log (∫ σ, Real.exp (l * hoeffdingSup R σ) ∂π_n) ≤
+2. **Non-negative MGF estimate (`Lemma 4.2`)**: for `R ⊆ [0, 1]^{n × n}`, applying the sharp
+   one-sided Bregman exponential-tilt modified logarithmic Sobolev inequality for the interchange
+   process (`entropy_exp_le_half_interchange_sq`) together with the sharp `4 * n * S`
+   transposition-difference bound (`sum_posPart_sq_hoeffdingSup_le_of_mem_Icc_zero_one`) and the
+   self-bounding Herbst–Bernstein argument (`herbst_bernstein_laplace_of_entropy`, `a = 2, b = 0`)
+   yields
+   `(1 - 2 * l) * Real.log (∫ σ, Real.exp (l * hoeffdingSup R σ) ∂π_n) ≤
      l * ∫ σ, hoeffdingSup R σ ∂π_n`
-   for all `l ≥ 0`, and in particular `Real.log (∫ σ, Real.exp (l * hoeffdingSup R σ) ∂π_n) ≤
-   2 * l * ∫ σ, hoeffdingSup R σ ∂π_n` for all `l ∈ [0, 1 / 8]`.
+   for all `l ≥ 0`, and hence
+   `Real.log (∫ σ, Real.exp (l * hoeffdingSup R σ) ∂π_n) ≤ 2 * l * ∫ σ, hoeffdingSup R σ ∂π_n`
+   for all `l ∈ [0, 1 / 4]`.
 3. **General Bernstein tail bound (`Proposition 4.1`)**: for `R ⊆ [-1, 1]^{n × n}`, coupling the
    transposition-difference bound `∑ i, ∑ j, (S σ - S (σ * swap i j))₊ ^ 2 ≤
    8 * n * (Σ_R^2 σ + E[Σ_R^2])` with Donsker–Varadhan variational duality
@@ -49,31 +54,32 @@ permutation `σ : Equiv.Perm (Fin n)` under `Equiv.Perm.uniformMeasure (Fin n)`:
   suprema of linear and squared Hoeffding statistics over a matrix family `R`.
 * `Papers.arxiv_2301_03096.hoeffdingSup_tilt_cumulant_le_of_mem_Icc_zero_one`,
   `Papers.arxiv_2301_03096.hoeffdingSup_log_mgf_le_of_mem_Icc_zero_one`:
-  non-negative cumulant-generating bounds for `R ⊆ [0, 1]^{n × n}`.
+  non-negative cumulant-generating bounds for `R ⊆ [0, 1]^{n × n}` (`Lemma 4.2`).
 * `Papers.arxiv_2301_03096.hoeffdingSup_bernstein`:
   Bernstein upper-tail concentration inequality for `hoeffdingSup R` when `R ⊆ [-1, 1]^{n × n}`.
 
 ## Source correspondence
 
-* `sampling.tex`, Section 4 (`\label{sec:missing-proofs}`,
-  lines 1042–1312):
-  - Supremum definition (`\label{eq:S_def}`, lines 1046–1048) ↔
+* `sampling.tex`, Section 4 (lines 1042–1312):
+  - Supremum definition (Eq. (4.1), lines 1046–1048) ↔
     `Papers.arxiv_2301_03096.hoeffdingSup`, `Papers.arxiv_2301_03096.hoeffdingSupSq`.
-  - Lemma 4.2 (`\label{L:S-Bernstein-positive}`, lines 1106–1166) ↔
+  - Lemma 4.2 (lines 1106–1166) ↔
     `Papers.arxiv_2301_03096.hoeffdingSup_tilt_cumulant_le_of_mem_Icc_zero_one`,
     `Papers.arxiv_2301_03096.hoeffdingSup_log_mgf_le_of_mem_Icc_zero_one`.
-  - Proposition 4.1 (`\label{P:S-Bernstein-general}`, lines 1050–1069, 1168–1312) ↔
+  - Proposition 4.1 (lines 1050–1069, 1168–1312) ↔
     `Papers.arxiv_2301_03096.hoeffdingSup_bernstein`.
 
 ## Formalization Notes
 
-* In the proof of Lemma 4.2 (`sampling.tex`, line 1133), the
-  intermediate bound `∑_{i,j} (r_{i,σ_i} + r_{j,σ_j})^2 ≤ 2 n ∑_i r_{i,σ_i}^2` omits a factor of
-  `2` (the sharp bound is `4 n ∑_i r_{i,σ_i}^2`; see
+* In the proof of Lemma 4.2 (`sampling.tex`, line 1133), Eq. (4.3) writes
+  `∑_{i,j} (r_{i,σ_i} + r_{j,σ_j})^2 ≤ 2 n ∑_i r_{i,σ_i}^2`, omitting a factor of `2` (the sharp
+  bound is `4 n ∑_i r_{i,σ_i}^2`; see
   `Papers.arxiv_2301_03096.exists_hoeffdingSup_swap_sq_sum_gt_two_mul` for a concrete `n = 3`
-  counterexample with `18 < 24`), giving `(1 - 4 λ) log E[e^{λ S}] ≤ λ E[S]` and hence
-  `log E[e^{λ S}] ≤ 2 λ E[S]` on `[0, 1/8]`. Evaluating at `λ = 1/8` in Donsker–Varadhan duality
-  preserves the exact constants `32` and `128` in Proposition 4.1 (`hoeffdingSup_bernstein`).
+  counterexample with `18 < 24`). Nevertheless, Lemma 4.2 itself holds verbatim on `[0, 1/4]` by
+  pairing the sharp `4 n S` bound with the sharp one-sided Bregman interchange modified
+  log-Sobolev inequality (`Papers.arxiv_2301_03096.entropy_exp_le_half_interchange_sq`), which
+  contributes a compensating factor of `1 / 2` and recovers `(1 - 2 λ) log E[e^{λ S}] ≤ λ E[S]`
+  for all `λ ≥ 0` and `log E[e^{λ S}] ≤ 2 λ E[S]` for all `λ ∈ [0, 1/4]`.
 -/
 
 public section
@@ -505,7 +511,7 @@ section NonnegMGF
 
 /-- **Tilted cumulant inequality for suprema of non-negative Hoeffding statistics (`Lemma 4.2`)**:
 for any matrix family `R ⊆ [0, 1]^{n × n}` and any `l ≥ 0`,
-`(1 - 4 * l) * Real.log (∫ σ, Real.exp (l * hoeffdingSup R σ) ∂π_n) ≤
+`(1 - 2 * l) * Real.log (∫ σ, Real.exp (l * hoeffdingSup R σ) ∂π_n) ≤
   l * ∫ σ, hoeffdingSup R σ ∂π_n`,
 where `π_n = Equiv.Perm.uniformMeasure (Fin n)`. -/
 theorem hoeffdingSup_tilt_cumulant_le_of_mem_Icc_zero_one {n : ℕ}
@@ -513,7 +519,7 @@ theorem hoeffdingSup_tilt_cumulant_le_of_mem_Icc_zero_one {n : ℕ}
     {R : Set (Fin n → Fin n → ℝ)}
     (hR : ∀ r ∈ R, ∀ i j : Fin n, r i j ∈ Set.Icc (0 : ℝ) 1)
     {l : ℝ} (hl : 0 ≤ l) :
-    (1 - 4 * l) *
+    (1 - 2 * l) *
         Real.log (∫ σ : Equiv.Perm (Fin n), Real.exp (l * hoeffdingSup R σ)
           ∂Equiv.Perm.uniformMeasure (Fin n)) ≤
       l * ∫ σ : Equiv.Perm (Fin n), hoeffdingSup R σ ∂Equiv.Perm.uniformMeasure (Fin n) := by
@@ -532,81 +538,46 @@ theorem hoeffdingSup_tilt_cumulant_le_of_mem_Icc_zero_one {n : ℕ}
     have hS0' : hoeffdingSup R = fun _ ↦ 0 := hS0
     simp [hS0']
   · have hhb := herbst_bernstein_laplace_of_entropy (Equiv.Perm.integrable_uniformMeasure S)
-      (fun _ _ ↦ Equiv.Perm.integrable_uniformMeasure _) (a := 4) (b := 0) (fun s hs ↦ ?_) hl
+      (fun _ _ ↦ Equiv.Perm.integrable_uniformMeasure _) (a := 2) (b := 0) (fun s hs ↦ ?_) hl
     · dsimp only [S] at hhb
       linarith
-    have hmls := entropy_exp_le_interchange_posPart hn_pos S hs
+    have hmls := entropy_exp_le_half_interchange_sq hn_pos S hs
     have hpt :
         (∫ σ : Equiv.Perm (Fin n),
           Real.exp (s * S σ) *
             ∑ i : Fin n, ∑ j : Fin n,
-              max (1 - Real.exp (-s * (S σ - S (σ * Equiv.swap i j)))) 0 *
-                max (S σ - S (σ * Equiv.swap i j)) 0 ∂μ) ≤
-        4 * (n : ℝ) * s * ∫ σ : Equiv.Perm (Fin n), S σ * Real.exp (s * S σ) ∂μ := by
+              (max (S σ - S (σ * Equiv.swap i j)) 0) ^ 2 ∂μ) ≤
+        4 * (n : ℝ) * ∫ σ : Equiv.Perm (Fin n), S σ * Real.exp (s * S σ) ∂μ := by
       rw [← integral_const_mul]
       refine integral_mono (Equiv.Perm.integrable_uniformMeasure _)
         (Equiv.Perm.integrable_uniformMeasure _) fun σ ↦ ?_
-      have hsum_step :
-          (∑ i : Fin n, ∑ j : Fin n,
-            max (1 - Real.exp (-s * (S σ - S (σ * Equiv.swap i j)))) 0 *
-              max (S σ - S (σ * Equiv.swap i j)) 0) ≤
-          s * ∑ i : Fin n, ∑ j : Fin n,
-            (max (S σ - S (σ * Equiv.swap i j)) 0) ^ 2 := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_le_sum fun i _ ↦ ?_
-        rw [Finset.mul_sum]
-        refine Finset.sum_le_sum fun j _ ↦ ?_
-        set d : ℝ := max (S σ - S (σ * Equiv.swap i j)) 0
-        have hd_nn : 0 ≤ d := le_max_right _ _
-        have h1 : 1 - Real.exp (-s * (S σ - S (σ * Equiv.swap i j))) ≤ s * d := by
-          rcases le_or_gt (S σ - S (σ * Equiv.swap i j)) 0 with hnp | hpos
-          · have hle1 : Real.exp (-s * (S σ - S (σ * Equiv.swap i j))) ≥ 1 :=
-              Real.one_le_exp (mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr hs) hnp)
-            have hd0 : d = 0 := max_eq_right hnp
-            rw [hd0, mul_zero]
-            linarith
-          · have hdeq : d = S σ - S (σ * Equiv.swap i j) := max_eq_left hpos.le
-            have hexp := Real.add_one_le_exp (-s * d)
-            rw [← hdeq]
-            linarith
-        have hmax1 : max (1 - Real.exp (-s * (S σ - S (σ * Equiv.swap i j)))) 0 ≤ s * d :=
-          max_le h1 (mul_nonneg hs hd_nn)
-        calc
-          max (1 - Real.exp (-s * (S σ - S (σ * Equiv.swap i j)))) 0 * d
-              ≤ (s * d) * d := mul_le_mul_of_nonneg_right hmax1 hd_nn
-          _ = s * d ^ 2 := by ring
       have hdiff := sum_posPart_sq_hoeffdingSup_le_of_mem_Icc_zero_one hR σ
-      have hS_nn : 0 ≤ S σ := hoeffdingSup_nonneg_of_mem_Icc_zero_one hR σ
       calc
         Real.exp (s * S σ) *
             ∑ i : Fin n, ∑ j : Fin n,
-              max (1 - Real.exp (-s * (S σ - S (σ * Equiv.swap i j)))) 0 *
-                max (S σ - S (σ * Equiv.swap i j)) 0
-            ≤ Real.exp (s * S σ) * (s * ∑ i : Fin n, ∑ j : Fin n,
-                (max (S σ - S (σ * Equiv.swap i j)) 0) ^ 2) :=
-              mul_le_mul_of_nonneg_left hsum_step (Real.exp_pos _).le
-        _ ≤ Real.exp (s * S σ) * (s * (4 * (n : ℝ) * S σ)) :=
-              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hdiff hs) (Real.exp_pos _).le
-        _ = 4 * (n : ℝ) * s * (S σ * Real.exp (s * S σ)) := by ring
+              (max (S σ - S (σ * Equiv.swap i j)) 0) ^ 2
+            ≤ Real.exp (s * S σ) * (4 * (n : ℝ) * S σ) :=
+              mul_le_mul_of_nonneg_left hdiff (Real.exp_pos _).le
+        _ = 4 * (n : ℝ) * (S σ * Real.exp (s * S σ)) := by ring
     have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn_pos.ne'
-    have hmul := mul_le_mul_of_nonneg_left hpt (div_nonneg hs (Nat.cast_nonneg n))
+    have hmul := mul_le_mul_of_nonneg_left hpt (by positivity : (0 : ℝ) ≤ s ^ 2 / (2 * (n : ℝ)))
     refine hmls.trans (hmul.trans_eq ?_)
     field_simp [hn_ne]
     ring
 
 /-- **Log-MGF upper bound for suprema of non-negative Hoeffding statistics (`Lemma 4.2`)**:
-for `R ⊆ [0, 1]^{n × n}` and all `l ∈ [0, 1 / 8]`,
+for `R ⊆ [0, 1]^{n × n}` and all `l ∈ [0, 1 / 4]`,
 `Real.log (∫ σ, Real.exp (l * hoeffdingSup R σ) ∂π_n) ≤ 2 * l * ∫ σ, hoeffdingSup R σ ∂π_n`. -/
 theorem hoeffdingSup_log_mgf_le_of_mem_Icc_zero_one {n : ℕ}
     [MeasurableSpace (Equiv.Perm (Fin n))] [MeasurableSingletonClass (Equiv.Perm (Fin n))]
     {R : Set (Fin n → Fin n → ℝ)}
     (hR : ∀ r ∈ R, ∀ i j : Fin n, r i j ∈ Set.Icc (0 : ℝ) 1)
-    {l : ℝ} (hl : l ∈ Set.Icc (0 : ℝ) (1 / 8)) :
+    {l : ℝ} (hl : l ∈ Set.Icc (0 : ℝ) (1 / 4)) :
     Real.log (∫ σ : Equiv.Perm (Fin n), Real.exp (l * hoeffdingSup R σ)
         ∂Equiv.Perm.uniformMeasure (Fin n)) ≤
       2 * l * ∫ σ : Equiv.Perm (Fin n), hoeffdingSup R σ ∂Equiv.Perm.uniformMeasure (Fin n) := by
   have hcum := hoeffdingSup_tilt_cumulant_le_of_mem_Icc_zero_one hR hl.1
-  have h14l : (1 / 2 : ℝ) ≤ 1 - 4 * l := by linarith [hl.2]
+  have h12l : (1 / 2 : ℝ) ≤ 1 - 2 * l := by linarith [hl.2]
   have hmgf_ge : 1 ≤ ∫ σ : Equiv.Perm (Fin n), Real.exp (l * hoeffdingSup R σ)
       ∂Equiv.Perm.uniformMeasure (Fin n) := by
     have h1 : (∫ _σ : Equiv.Perm (Fin n), (1 : ℝ) ∂Equiv.Perm.uniformMeasure (Fin n)) ≤
@@ -625,21 +596,23 @@ end NonnegMGF
 
 section GeneralBernstein
 
-/-- **Bernstein concentration inequality for suprema of Hoeffding statistics (`Proposition 4.1`)**:
-for any matrix family `R ⊆ [-1, 1]^{n × n}` and any `t ≥ 0`,
+/-- **Parameterized Bernstein concentration inequality for suprema of Hoeffding statistics**:
+for any matrix family `R ⊆ [-1, 1]^{n × n}`, any `ε > 0` with `64 * ε ^ 2 < 1`, and any `t ≥ 0`,
 `(Equiv.Perm.uniformMeasure (Fin n)).real {σ | E[hoeffdingSup R] + t ≤ hoeffdingSup R σ} ≤
-  Real.exp (-min (t / 32) (t ^ 2 / (128 * E[hoeffdingSupSq R])))`. -/
-theorem hoeffdingSup_bernstein {n : ℕ}
+  Real.exp (-min (ε * t / 2)
+    (t ^ 2 / (4 * (24 / (1 - 64 * ε ^ 2)) * E[hoeffdingSupSq R])))`. -/
+theorem hoeffdingSup_bernstein_of_eps {n : ℕ}
     [MeasurableSpace (Equiv.Perm (Fin n))] [MeasurableSingletonClass (Equiv.Perm (Fin n))]
     {R : Set (Fin n → Fin n → ℝ)}
     (hR : ∀ r ∈ R, ∀ i j : Fin n, r i j ∈ Set.Icc (-1 : ℝ) 1)
+    {ε : ℝ} (hε : 0 < ε) (hε2 : 64 * ε ^ 2 < 1)
     {t : ℝ} (ht : 0 ≤ t) :
     (Equiv.Perm.uniformMeasure (Fin n)).real
         {σ : Equiv.Perm (Fin n) |
           (∫ τ : Equiv.Perm (Fin n), hoeffdingSup R τ ∂Equiv.Perm.uniformMeasure (Fin n)) + t ≤
             hoeffdingSup R σ} ≤
-      Real.exp (-min (t / 32)
-        (t ^ 2 / (128 *
+      Real.exp (-min (ε * t / 2)
+        (t ^ 2 / (4 * (24 / (1 - 64 * ε ^ 2)) *
           ∫ τ : Equiv.Perm (Fin n), hoeffdingSupSq R τ ∂Equiv.Perm.uniformMeasure (Fin n)))) := by
   let μ := Equiv.Perm.uniformMeasure (Fin n)
   let S : Equiv.Perm (Fin n) → ℝ := hoeffdingSup R
@@ -647,6 +620,7 @@ theorem hoeffdingSup_bernstein {n : ℕ}
   have hM : ∀ r ∈ R, ∀ i j : Fin n, |r i j| ≤ 1 := fun r hr i j ↦
     abs_le.mpr ⟨(hR r hr i j).1, (hR r hr i j).2⟩
   have hV_nn : 0 ≤ V := integral_nonneg fun τ ↦ hoeffdingSupSq_nonneg hM τ
+  have hden_pos : 0 < 1 - 64 * ε ^ 2 := sub_pos.mpr hε2
   rcases Nat.eq_zero_or_pos n with rfl | hn_pos
   · have hS0 : S = fun _ ↦ 0 := funext fun σ ↦ by
       simp only [S, hoeffdingSup_def, Finset.univ_eq_empty, Finset.sum_empty]
@@ -678,15 +652,12 @@ theorem hoeffdingSup_bernstein {n : ℕ}
       rw [hemp, measureReal_empty]
       exact (Real.exp_pos _).le
   · have hhb := herbst_bernstein2_of_entropy_nonneg (Equiv.Perm.integrable_uniformMeasure S)
-      (fun _ _ ↦ Equiv.Perm.integrable_uniformMeasure _) (by norm_num : (0 : ℝ) < 1 / 16)
-      (b := 32 * V) (mul_nonneg (by norm_num) hV_nn) (fun l hl ↦ ?_) ht
+      (fun _ _ ↦ Equiv.Perm.integrable_uniformMeasure _) hε
+      (b := (24 / (1 - 64 * ε ^ 2)) * V) (by positivity) (fun l hl ↦ ?_) ht
     · refine hhb.trans_eq ?_
       dsimp only [V, μ]
-      congr 2
-      congr 1
-      · ring
-      · congr 1
-        ring
+      congr 3
+      ring
     have hmls := entropy_exp_le_interchange_posPart hn_pos S hl.1
     have hstep1 :
         (∫ σ : Equiv.Perm (Fin n),
@@ -772,7 +743,7 @@ theorem hoeffdingSup_bernstein {n : ℕ}
         Real.log (∫ σ : Equiv.Perm (Fin n), Real.exp ((1 / 8 : ℝ) * hoeffdingSupSq R σ) ∂μ) ≤
           (1 / 4 : ℝ) * V := by
       have h1 := hoeffdingSup_log_mgf_le_of_mem_Icc_zero_one hRsq
-        (l := 1 / 8) ⟨by norm_num, le_rfl⟩
+        (l := 1 / 8) ⟨by norm_num, by norm_num⟩
       have h_eq : hoeffdingSup Rsq = hoeffdingSupSq R :=
         funext fun σ ↦ (hoeffdingSupSq_eq_hoeffdingSup_sq R σ).symm
       rw [h_eq] at h1
@@ -801,7 +772,7 @@ theorem hoeffdingSup_bernstein {n : ℕ}
         rw [← integral_const_mul]
         refine integral_congr_ae (ae_of_all _ fun σ ↦ by ring)
       linarith
-    have hl_sq_le : l ^ 2 ≤ 1 / 256 := by
+    have hl_sq_le : l ^ 2 ≤ ε ^ 2 := by
       nlinarith [hl.1, hl.2]
     have hEnt_nn : 0 ≤ μ.entropy (fun σ ↦ Real.exp (l * S σ)) :=
       Measure.entropy_nonneg (ae_of_all _ fun _ ↦ (Real.exp_pos _).le)
@@ -815,9 +786,37 @@ theorem hoeffdingSup_bernstein {n : ℕ}
             2 * (∫ σ : Equiv.Perm (Fin n), Real.exp (l * S σ) ∂μ) * V) :=
         mul_le_mul_of_nonneg_left hcoupled (by positivity)
       linarith
-    have hcoeff : (3 / 4 : ℝ) ≤ 1 - 64 * l ^ 2 := by linarith
-    dsimp only [S, V, μ] at hcomb hEnt_nn ⊢
-    nlinarith
+    have hcoeff : 1 - 64 * ε ^ 2 ≤ 1 - 64 * l ^ 2 := by linarith
+    have hcomb' :
+        (1 - 64 * ε ^ 2) * μ.entropy (fun σ ↦ Real.exp (l * S σ)) ≤
+          24 * l ^ 2 * V * ∫ σ : Equiv.Perm (Fin n), Real.exp (l * S σ) ∂μ :=
+      (mul_le_mul_of_nonneg_right hcoeff hEnt_nn).trans hcomb
+    rw [← le_div_iff₀' hden_pos] at hcomb'
+    refine hcomb'.trans_eq ?_
+    dsimp only [S, V, μ]
+    ring
+
+/-- **Bernstein concentration inequality for suprema of Hoeffding statistics (`Proposition 4.1`)**:
+for any matrix family `R ⊆ [-1, 1]^{n × n}` and any `t ≥ 0`,
+`(Equiv.Perm.uniformMeasure (Fin n)).real {σ | E[hoeffdingSup R] + t ≤ hoeffdingSup R σ} ≤
+  Real.exp (-min (t / 32) (t ^ 2 / (128 * E[hoeffdingSupSq R])))`. -/
+theorem hoeffdingSup_bernstein {n : ℕ}
+    [MeasurableSpace (Equiv.Perm (Fin n))] [MeasurableSingletonClass (Equiv.Perm (Fin n))]
+    {R : Set (Fin n → Fin n → ℝ)}
+    (hR : ∀ r ∈ R, ∀ i j : Fin n, r i j ∈ Set.Icc (-1 : ℝ) 1)
+    {t : ℝ} (ht : 0 ≤ t) :
+    (Equiv.Perm.uniformMeasure (Fin n)).real
+        {σ : Equiv.Perm (Fin n) |
+          (∫ τ : Equiv.Perm (Fin n), hoeffdingSup R τ ∂Equiv.Perm.uniformMeasure (Fin n)) + t ≤
+            hoeffdingSup R σ} ≤
+      Real.exp (-min (t / 32)
+        (t ^ 2 / (128 *
+          ∫ τ : Equiv.Perm (Fin n), hoeffdingSupSq R τ ∂Equiv.Perm.uniformMeasure (Fin n)))) := by
+  refine (hoeffdingSup_bernstein_of_eps hR (ε := 1 / 16) (by norm_num) (by norm_num) ht).trans_eq ?_
+  congr 3
+  · ring
+  · congr 1
+    ring
 
 end GeneralBernstein
 

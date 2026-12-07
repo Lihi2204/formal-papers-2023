@@ -80,20 +80,24 @@ Formalization of `DMDEnKF` and `Hankel-DMDEnKF` (Section 2.3, lines 332–474) a
 ## Source correspondence
 
 - `dave_template.tex` Section 2.3 (lines 332–474), Sections 3.1–3.2
-  (lines 587, 614): `\label{eqn:x=PLb2}`–`\label{eqn:x=PLzPz}`, line 473, and lines 587, 614.
+  (lines 587, 614): Eq. (2.22)–(2.33), line 473, and lines 587, 614.
 
 ## Formalization Notes
 
-- `\label{eqn:mu=tautheta}` (lines 375–383) is non-injective both for negative real eigenvalues
-  and repeated complex conjugate pairs (`dmdPaperFilterParam_noninj_real_fin_two`,
+- Eq. (2.25) (lines 375–383) is non-injective both for negative real eigenvalues
+  (single or repeated) and repeated complex conjugate pairs
+  (`dmdPaperFilterParam_noninj_real_fin_two`,
   `dmdPaperFilterParam_noninj_complex_pair_fin_four`), repaired by `σ` and `sgn`.
 - Line 405 claims `\mathbf{\Lambda}_{\mathbf{z}_k} \in \mathbb{R}^{r \times r}`, whereas
   non-real modes yield complex diagonal entries (`ℂ^{r × r}`), while
   `\mathbf{\Phi}\mathbf{\Lambda}_{\mathbf{z}_k}\mathbf{\Phi}^+` remains real-valued
   (`Papers.arxiv_2301_05504.dmdEnkfLambdaMat_not_real_fin_two`).
+- Eq. (2.32) (lines 447–458) writes the observation operator as a 2×2 block matrix
+  `[I_n, 0; 0, 0]`, whereas `y_k, v_k ∈ ℝ^n` and `z_k ∈ ℝ^{n+r}` require the
+  `n × (n + r)` matrix `[I_n | 0]` (`Papers.arxiv_2301_05504.dmdEnkfObsMatrix`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_05504
 
@@ -109,14 +113,14 @@ noncomputable def polarAngle (z : ℂ) : ℝ :=
   if 0 ≤ Complex.arg z then Complex.arg z else Complex.arg z + 2 * Real.pi
 /-- Definitional expansion of `Papers.arxiv_2301_05504.polarAngle`. -/
 theorem polarAngle_def (z : ℂ) :
-    polarAngle z = if 0 ≤ Complex.arg z then Complex.arg z else Complex.arg z + 2 * Real.pi :=
+    polarAngle z = if 0 ≤ Complex.arg z then Complex.arg z else Complex.arg z + 2 * Real.pi := by
   rfl
 /-- Polar reconstruction `τ * exp (θ * I)` from modulus `τ` and angle `θ`. -/
 noncomputable def polarReconstruct (τ θ : ℝ) : ℂ :=
   (τ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)
 /-- Definitional expansion of `Papers.arxiv_2301_05504.polarReconstruct`. -/
 theorem polarReconstruct_def (τ θ : ℝ) :
-    polarReconstruct τ θ = (τ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I) := rfl
+    polarReconstruct τ θ = (τ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I) := by rfl
 
 /-- `polarAngle z` always lies in `[0, 2π)`. -/
 theorem polarAngle_mem_Ico (z : ℂ) : polarAngle z ∈ Set.Ico 0 (2 * Real.pi) := by
@@ -224,19 +228,19 @@ end PolarAndSpinUp
 section ParameterEncoding
 section PaperParam
 variable {r : ℕ}
-/-- Literal parameter encoding `μ_i` from `\label{eqn:mu=tautheta}`. -/
+/-- Literal parameter encoding `μ_i` from Eq. (2.25) (`dave_template.tex:375–382`). -/
 noncomputable def dmdPaperFilterParam (lam : Fin r → ℂ) (i : Fin r) : ℝ :=
   if polarAngle (lam i) = 0 ∨ ¬ ∃ j : Fin r, j < i ∧ star (lam j) = lam i then
     ‖lam i‖ else polarAngle (lam i)
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdPaperFilterParam`. -/
 theorem dmdPaperFilterParam_def (lam : Fin r → ℂ) : dmdPaperFilterParam lam = fun i ↦
     if polarAngle (lam i) = 0 ∨ ¬ ∃ j : Fin r, j < i ∧ star (lam j) = lam i then
-      ‖lam i‖ else polarAngle (lam i) := rfl
+      ‖lam i‖ else polarAngle (lam i) := by rfl
 /-- Coordinate evaluation of `Papers.arxiv_2301_05504.dmdPaperFilterParam`. -/
 @[simp, grind =] theorem dmdPaperFilterParam_apply (lam : Fin r → ℂ) (i : Fin r) :
     dmdPaperFilterParam lam i =
       if polarAngle (lam i) = 0 ∨ ¬ ∃ j : Fin r, j < i ∧ star (lam j) = lam i then
-        ‖lam i‖ else polarAngle (lam i) := rfl
+        ‖lam i‖ else polarAngle (lam i) := by rfl
 private lemma dmdPaperFilterParam_eq_norm {lam : Fin r → ℂ} {i : Fin r}
     (h : polarAngle (lam i) = 0 ∨ ¬ ∃ j : Fin r, j < i ∧ star (lam j) = lam i) :
     dmdPaperFilterParam lam i = ‖lam i‖ := by rw [dmdPaperFilterParam_apply]; split_ifs; rfl
@@ -251,7 +255,7 @@ private lemma two_lt_pi_real : (2 : ℝ) < Real.pi :=
   lt_of_le_of_ne Real.two_le_pi fun h ↦
     Real.cos_one_pos.ne' (by simpa [← h] using Real.cos_pi_div_two)
 
-/-- **Erratum 2 counterexample (negative real spectrum on `Fin 2`)**: the two distinct real
+/-- **Equation (2.25) counterexample (negative real spectrum on `Fin 2`)**: the two distinct real
 matrices `A₁ = (-2) • 1` (`![-2, -2]`) and `A₂ = diagonal ![-2, -π]` (`![-2, -π]`) have
 `lam₁ ≠ lam₂`, yet `dmdPaperFilterParam` maps both to `![2, π]`. -/
 theorem dmdPaperFilterParam_noninj_real_fin_two :
@@ -336,7 +340,7 @@ private lemma fromBlocks_diag_fin_four {R : Type*} [Zero R] (a b : Fin 2 → R) 
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.reindex_apply, finSumFinEquiv, Fin.addCases]
 
-/-- **Erratum 2 counterexample (repeated complex conjugate pairs on `Fin 4`)**: for real
+/-- **Equation (2.25) counterexample (repeated complex conjugate pairs on `Fin 4`)**: for real
 `4 × 4` block-rotation matrices `A₁` (`![I, -I, I, -I]`) and `A₂`
 (`![I, -I, (π / 2) * I, -(π / 2) * I]`) diagonalized by an invertible `W`, `lam₁ ≠ lam₂` yet
 `dmdPaperFilterParam lam₁ = dmdPaperFilterParam lam₂`. -/
@@ -425,10 +429,10 @@ noncomputable def dmdFilterEncode (lam : Fin r → ℂ) (i : Fin r) : ℝ :=
   if σ i < i then polarAngle (lam (σ i)) else ‖lam i‖
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdFilterEncode`. -/
 theorem dmdFilterEncode_def (lam : Fin r → ℂ) :
-    dmdFilterEncode σ lam = fun i ↦ if σ i < i then polarAngle (lam (σ i)) else ‖lam i‖ := rfl
+    dmdFilterEncode σ lam = fun i ↦ if σ i < i then polarAngle (lam (σ i)) else ‖lam i‖ := by rfl
 /-- Coordinate evaluation of `Papers.arxiv_2301_05504.dmdFilterEncode`. -/
 @[simp, grind =] theorem dmdFilterEncode_apply (lam : Fin r → ℂ) (i : Fin r) :
-    dmdFilterEncode σ lam i = if σ i < i then polarAngle (lam (σ i)) else ‖lam i‖ := rfl
+    dmdFilterEncode σ lam i = if σ i < i then polarAngle (lam (σ i)) else ‖lam i‖ := by rfl
 /-- Repaired involution decoding reconstructing `λ_i` from `μ : Fin r → ℝ`, `σ`, and `sgn`. -/
 noncomputable def dmdFilterDecode (sgn μ : Fin r → ℝ) (i : Fin r) : ℂ :=
   if i < σ i then polarReconstruct (μ i) (μ (σ i))
@@ -437,12 +441,12 @@ noncomputable def dmdFilterDecode (sgn μ : Fin r → ℝ) (i : Fin r) : ℂ :=
 theorem dmdFilterDecode_def (sgn μ : Fin r → ℝ) :
     dmdFilterDecode σ sgn μ = fun i ↦ if i < σ i then polarReconstruct (μ i) (μ (σ i))
       else if σ i < i then star (polarReconstruct (μ (σ i)) (μ i))
-      else ((sgn i * μ i : ℝ) : ℂ) := rfl
+      else ((sgn i * μ i : ℝ) : ℂ) := by rfl
 /-- Coordinate evaluation of `Papers.arxiv_2301_05504.dmdFilterDecode`. -/
 @[simp, grind =] theorem dmdFilterDecode_apply (sgn μ : Fin r → ℝ) (i : Fin r) :
     dmdFilterDecode σ sgn μ i = if i < σ i then polarReconstruct (μ i) (μ (σ i))
       else if σ i < i then star (polarReconstruct (μ (σ i)) (μ i))
-      else ((sgn i * μ i : ℝ) : ℂ) := rfl
+      else ((sgn i * μ i : ℝ) : ℂ) := by rfl
 end InvolutionMap
 private lemma invol_apply {r : ℕ} {σ : Equiv.Perm (Fin r)} (hσ : σ * σ = 1) (k : Fin r) :
     σ (σ k) = k := by simpa [Equiv.Perm.mul_apply] using congrFun (congrArg DFunLike.coe hσ) k
@@ -663,34 +667,34 @@ variable {n r : ℕ} {R : Type*}
 def dmdEnkfStateSlice (z : Fin (n + r) → R) : Fin n → R := fun i ↦ z (finSumFinEquiv (Sum.inl i))
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdEnkfStateSlice`. -/
 theorem dmdEnkfStateSlice_def (z : Fin (n + r) → R) :
-    dmdEnkfStateSlice z = fun i ↦ z (finSumFinEquiv (Sum.inl i)) := rfl
+    dmdEnkfStateSlice z = fun i ↦ z (finSumFinEquiv (Sum.inl i)) := by rfl
 /-- Coordinate evaluation of `Papers.arxiv_2301_05504.dmdEnkfStateSlice`. -/
 @[simp, grind =] theorem dmdEnkfStateSlice_apply (z : Fin (n + r) → R) (i : Fin n) :
-    dmdEnkfStateSlice z i = z (finSumFinEquiv (Sum.inl i)) := rfl
+    dmdEnkfStateSlice z i = z (finSumFinEquiv (Sum.inl i)) := by rfl
 /-- Extracts the `r`-dimensional parameter slice `z^{n+1:n+r}` from `z : Fin (n + r) → R`. -/
 def dmdEnkfParamSlice (z : Fin (n + r) → R) : Fin r → R := fun j ↦ z (finSumFinEquiv (Sum.inr j))
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdEnkfParamSlice`. -/
 theorem dmdEnkfParamSlice_def (z : Fin (n + r) → R) :
-    dmdEnkfParamSlice z = fun j ↦ z (finSumFinEquiv (Sum.inr j)) := rfl
+    dmdEnkfParamSlice z = fun j ↦ z (finSumFinEquiv (Sum.inr j)) := by rfl
 /-- Coordinate evaluation of `Papers.arxiv_2301_05504.dmdEnkfParamSlice`. -/
 @[simp, grind =] theorem dmdEnkfParamSlice_apply (z : Fin (n + r) → R) (j : Fin r) :
-    dmdEnkfParamSlice z j = z (finSumFinEquiv (Sum.inr j)) := rfl
+    dmdEnkfParamSlice z j = z (finSumFinEquiv (Sum.inr j)) := by rfl
 /-- Contiguous slice `z^{i:j}` for `i ≤ j < n + r`. -/
 def dmdEnkfSlice (i j : ℕ) (_hij : i ≤ j) (hj : j < n + r) (z : Fin (n + r) → R) :
     Fin (j + 1 - i) → R := fun k ↦ z ⟨i + k.1, by omega⟩
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdEnkfSlice`. -/
 theorem dmdEnkfSlice_def (i j : ℕ) (hij : i ≤ j) (hj : j < n + r) (z : Fin (n + r) → R) :
-    dmdEnkfSlice i j hij hj z = fun k ↦ z ⟨i + k.1, by omega⟩ := rfl
+    dmdEnkfSlice i j hij hj z = fun k ↦ z ⟨i + k.1, by omega⟩ := by rfl
 /-- Coordinate evaluation of `Papers.arxiv_2301_05504.dmdEnkfSlice`. -/
 @[simp, grind =] theorem dmdEnkfSlice_apply (i j : ℕ) (hij : i ≤ j) (hj : j < n + r)
     (z : Fin (n + r) → R) (k : Fin (j + 1 - i)) :
-    dmdEnkfSlice i j hij hj z k = z ⟨i + k.1, by omega⟩ := rfl
+    dmdEnkfSlice i j hij hj z k = z ⟨i + k.1, by omega⟩ := by rfl
 /-- Augmented joint state-parameter vector `[x; μ]` on `Fin (n + r)`. -/
 def dmdEnkfAugment (x : Fin n → R) (μ : Fin r → R) : Fin (n + r) → R :=
   Sum.elim x μ ∘ finSumFinEquiv.symm
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdEnkfAugment`. -/
 theorem dmdEnkfAugment_def (x : Fin n → R) (μ : Fin r → R) :
-    dmdEnkfAugment x μ = Sum.elim x μ ∘ finSumFinEquiv.symm := rfl
+    dmdEnkfAugment x μ = Sum.elim x μ ∘ finSumFinEquiv.symm := by rfl
 /-- State-block coordinate evaluation of `Papers.arxiv_2301_05504.dmdEnkfAugment`. -/
 theorem dmdEnkfAugment_apply_inl (x : Fin n → R) (μ : Fin r → R) (i : Fin n) :
     dmdEnkfAugment x μ (finSumFinEquiv (Sum.inl i)) = x i := by
@@ -741,7 +745,7 @@ noncomputable def dmdEnkfSpinUpResidualCov {n q : ℕ} (m : ℕ)
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdEnkfSpinUpResidualCov`. -/
 theorem dmdEnkfSpinUpResidualCov_def {n q : ℕ} (m : ℕ) (X X' : Matrix (Fin n) (Fin q) ℝ)
     (A_spin : Matrix (Fin n) (Fin n) ℝ) : dmdEnkfSpinUpResidualCov m X X' A_spin =
-      (m : ℝ)⁻¹ • ((X' - A_spin * X) * (X' - A_spin * X)ᵀ) := rfl
+      (m : ℝ)⁻¹ • ((X' - A_spin * X) * (X' - A_spin * X)ᵀ) := by rfl
 /-- `Papers.arxiv_2301_05504.dmdEnkfSpinUpResidualCov` is symmetric positive semidefinite. -/
 theorem posSemidef_dmdEnkfSpinUpResidualCov {n q : ℕ} (m : ℕ) (X X' : Matrix (Fin n) (Fin q) ℝ)
     (A_spin : Matrix (Fin n) (Fin n) ℝ) :
@@ -794,7 +798,7 @@ def dmdEnkfInitCov (C : Matrix (Fin n) (Fin n) ℝ) (α₂ : ℝ) :
 theorem dmdEnkfInitCov_def (C : Matrix (Fin n) (Fin n) ℝ) (α₂ : ℝ) :
     dmdEnkfInitCov (r := r) C α₂ = Matrix.reindex (finSumFinEquiv (m := n) (n := r))
       (finSumFinEquiv (m := n) (n := r))
-      (Matrix.fromBlocks C 0 0 (α₂ • (1 : Matrix (Fin r) (Fin r) ℝ))) := rfl
+      (Matrix.fromBlocks C 0 0 (α₂ • (1 : Matrix (Fin r) (Fin r) ℝ))) := by rfl
 /-- Positive semidefiniteness of `Papers.arxiv_2301_05504.dmdEnkfInitCov` when `C.PosSemidef`
 and `0 ≤ α₂`. -/
 theorem posSemidef_dmdEnkfInitCov {C : Matrix (Fin n) (Fin n) ℝ} (hC : C.PosSemidef)
@@ -816,7 +820,7 @@ noncomputable def dmdEnkfLambdaMat (σ : Equiv.Perm (Fin r)) (sgn : Fin r → �
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdEnkfLambdaMat`. -/
 theorem dmdEnkfLambdaMat_def (σ : Equiv.Perm (Fin r)) (sgn : Fin r → ℝ)
     (z : Fin (n + r) → ℝ) :
-    dmdEnkfLambdaMat σ sgn z = Matrix.diagonal (dmdFilterDecode σ sgn (dmdEnkfParamSlice z)) :=
+    dmdEnkfLambdaMat σ sgn z = Matrix.diagonal (dmdFilterDecode σ sgn (dmdEnkfParamSlice z)) := by
   rfl
 /-- Entrywise evaluation of `Papers.arxiv_2301_05504.dmdEnkfLambdaMat`. -/
 @[simp, grind =] theorem dmdEnkfLambdaMat_apply (σ : Equiv.Perm (Fin r)) (sgn : Fin r → ℝ)
@@ -848,7 +852,7 @@ private lemma dmdEnkfLambdaMat_rot_pi64 (sgn : Fin 2 → ℝ) (x : Fin 2 → ℝ
   ext i j; rw [dmdEnkfLambdaMat_apply, Matrix.diagonal_apply, dmdEnkfParamSlice_dmdEnkfAugment]
   fin_cases i <;> fin_cases j <;> split_ifs <;> first | rfl | exact h0 | exact h1
 
-/-- **Erratum 3 counterexample**: for `rotMat2 (π / 64)` (`r = 2`,
+/-- **Equation (2.28) ambient-space counterexample**: for `rotMat2 (π / 64)` (`r = 2`,
 `σ = Equiv.swap 0 1`, `μ = ![1, π / 64]`), `(dmdEnkfLambdaMat σ sgn z 0 0).im = sin (π / 64) ≠ 0`,
 while `rotModeMatrix * dmdEnkfLambdaMat σ sgn z * rotModeMatrix.pinv` has zero imaginary part
 everywhere and recovers `rotMat2 (π / 64)`. -/
@@ -894,14 +898,15 @@ theorem dmdEnkfPropRealMat_def (Phi : Matrix (Fin n) (Fin r) ℂ) (σ : Equiv.Pe
     (sgn : Fin r → ℝ) (z : Fin (n + r) → ℝ) :
     dmdEnkfPropRealMat Phi σ sgn z = Matrix.reindex (finSumFinEquiv (m := n) (n := r))
       (finSumFinEquiv (m := n) (n := r))
-      (Matrix.fromBlocks ((Phi * dmdEnkfLambdaMat σ sgn z * Phi.pinv).map Complex.re) 0 0 1) := rfl
+      (Matrix.fromBlocks ((Phi * dmdEnkfLambdaMat σ sgn z * Phi.pinv).map Complex.re) 0 0 1) := by
+  rfl
 /-- Nonlinear state-parameter propagation map `F(z) = dmdEnkfPropRealMat Phi σ sgn z *ᵥ z`. -/
 noncomputable def dmdEnkfPropMap (Phi : Matrix (Fin n) (Fin r) ℂ) (σ : Equiv.Perm (Fin r))
     (sgn : Fin r → ℝ) (z : Fin (n + r) → ℝ) : Fin (n + r) → ℝ := dmdEnkfPropRealMat Phi σ sgn z *ᵥ z
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdEnkfPropMap`. -/
 theorem dmdEnkfPropMap_def (Phi : Matrix (Fin n) (Fin r) ℂ) (σ : Equiv.Perm (Fin r))
     (sgn : Fin r → ℝ) (z : Fin (n + r) → ℝ) :
-    dmdEnkfPropMap Phi σ sgn z = dmdEnkfPropRealMat Phi σ sgn z *ᵥ z := rfl
+    dmdEnkfPropMap Phi σ sgn z = dmdEnkfPropRealMat Phi σ sgn z *ᵥ z := by rfl
 private lemma reindex_finSumFinEquiv_mulVec {R : Type*} [Semiring R]
     (M : Matrix (Fin n ⊕ Fin r) (Fin n ⊕ Fin r) R) (z : Fin (n + r) → R) (x : Fin n ⊕ Fin r) :
     (Matrix.reindex (finSumFinEquiv (m := n) (n := r))
@@ -934,7 +939,7 @@ def dmdEnkfProcessCov (α₁ α₂ : ℝ) : Matrix (Fin (n + r)) (Fin (n + r)) �
 theorem dmdEnkfProcessCov_def (α₁ α₂ : ℝ) :
     dmdEnkfProcessCov (n := n) (r := r) α₁ α₂ = Matrix.reindex (finSumFinEquiv (m := n) (n := r))
       (finSumFinEquiv (m := n) (n := r)) (Matrix.fromBlocks
-        (α₁ • (1 : Matrix (Fin n) (Fin n) ℝ)) 0 0 (α₂ • (1 : Matrix (Fin r) (Fin r) ℝ))) := rfl
+        (α₁ • (1 : Matrix (Fin n) (Fin n) ℝ)) 0 0 (α₂ • (1 : Matrix (Fin r) (Fin r) ℝ))) := by rfl
 /-- Positive semidefiniteness of `Papers.arxiv_2301_05504.dmdEnkfProcessCov` when `0 ≤ α₁` and
 `0 ≤ α₂`. -/
 theorem posSemidef_dmdEnkfProcessCov {α₁ α₂ : ℝ} (h₁ : 0 ≤ α₁) (h₂ : 0 ≤ α₂) :
@@ -963,7 +968,7 @@ def dmdEnkfObsMatrix (n r : ℕ) : Matrix (Fin n) (Fin (n + r)) ℝ :=
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdEnkfObsMatrix`. -/
 theorem dmdEnkfObsMatrix_def (n r : ℕ) : dmdEnkfObsMatrix n r = Matrix.of fun i k ↦
     match (finSumFinEquiv (m := n) (n := r)).symm k with
-    | Sum.inl i' => if i = i' then 1 else 0 | Sum.inr _ => 0 := rfl
+    | Sum.inl i' => if i = i' then 1 else 0 | Sum.inr _ => 0 := by rfl
 /-- Evaluation of `dmdEnkfObsMatrix` on the state block. -/
 theorem dmdEnkfObsMatrix_apply_inl (n r : ℕ) (i i' : Fin n) :
     dmdEnkfObsMatrix n r i (finSumFinEquiv (Sum.inl i')) = if i = i' then 1 else 0 := by
@@ -998,12 +1003,12 @@ noncomputable def dmdEnkfStep (R : Matrix (Fin n) (Fin n) ℝ)
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdEnkfStep`. -/
 theorem dmdEnkfStep_def (R : Matrix (Fin n) (Fin n) ℝ) (zPrev w : Fin N → Fin (n + r) → ℝ)
     (y : Fin n → ℝ) (v : Fin N → Fin n → ℝ) : dmdEnkfStep Phi σ sgn R zPrev w y v =
-    enkfOneStep (dmdEnkfPropMap Phi σ sgn) (dmdEnkfObsMatrix n r) R zPrev w y v := rfl
+    enkfOneStep (dmdEnkfPropMap Phi σ sgn) (dmdEnkfObsMatrix n r) R zPrev w y v := by rfl
 /-- Memberwise evaluation of `Papers.arxiv_2301_05504.dmdEnkfStep`. -/
 @[simp, grind =] theorem dmdEnkfStep_apply (R : Matrix (Fin n) (Fin n) ℝ)
     (zPrev w : Fin N → Fin (n + r) → ℝ) (y : Fin n → ℝ) (v : Fin N → Fin n → ℝ) (i : Fin N) :
     dmdEnkfStep Phi σ sgn R zPrev w y v i =
-      enkfOneStep (dmdEnkfPropMap Phi σ sgn) (dmdEnkfObsMatrix n r) R zPrev w y v i := rfl
+      enkfOneStep (dmdEnkfPropMap Phi σ sgn) (dmdEnkfObsMatrix n r) R zPrev w y v i := by rfl
 /-- `p`-step DMDEnKF forecast `Φ Λ_z^p Φ⁺ z^{1:n}`. -/
 noncomputable def dmdEnkfForecast (z : Fin (n + r) → ℝ) (p : ℕ) : Fin n → ℂ :=
   (Phi * (dmdEnkfLambdaMat σ sgn z) ^ p * Phi.pinv) *ᵥ
@@ -1011,11 +1016,11 @@ noncomputable def dmdEnkfForecast (z : Fin (n + r) → ℝ) (p : ℕ) : Fin n �
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdEnkfForecast`. -/
 theorem dmdEnkfForecast_def (z : Fin (n + r) → ℝ) (p : ℕ) :
     dmdEnkfForecast Phi σ sgn z p = (Phi * (dmdEnkfLambdaMat σ sgn z) ^ p * Phi.pinv) *ᵥ
-      (fun i ↦ ((dmdEnkfStateSlice z i : ℝ) : ℂ)) := rfl
+      (fun i ↦ ((dmdEnkfStateSlice z i : ℝ) : ℂ)) := by rfl
 /-- Coordinate evaluation of `Papers.arxiv_2301_05504.dmdEnkfForecast`. -/
 @[simp, grind =] theorem dmdEnkfForecast_apply (z : Fin (n + r) → ℝ) (p : ℕ) (i : Fin n) :
     dmdEnkfForecast Phi σ sgn z p i = ((Phi * (dmdEnkfLambdaMat σ sgn z) ^ p * Phi.pinv) *ᵥ
-      (fun j ↦ ((dmdEnkfStateSlice z j : ℝ) : ℂ))) i := rfl
+      (fun j ↦ ((dmdEnkfStateSlice z j : ℝ) : ℂ))) i := by rfl
 end StepAndForecast
 section HankelStepAndForecast
 variable {N d n r : ℕ} (PhiH : Matrix (Fin (d * n)) (Fin r) ℂ) (σ : Equiv.Perm (Fin r))
@@ -1029,23 +1034,24 @@ noncomputable def hankelDmdEnkfStep (R : Matrix (Fin (d * n)) (Fin (d * n)) ℝ)
 theorem hankelDmdEnkfStep_def (R : Matrix (Fin (d * n)) (Fin (d * n)) ℝ)
     (zPrev w : Fin N → Fin (d * n + r) → ℝ) (y : Fin (d * n) → ℝ)
     (v : Fin N → Fin (d * n) → ℝ) :
-    hankelDmdEnkfStep PhiH σ sgn R zPrev w y v = dmdEnkfStep PhiH σ sgn R zPrev w y v := rfl
+    hankelDmdEnkfStep PhiH σ sgn R zPrev w y v = dmdEnkfStep PhiH σ sgn R zPrev w y v := by rfl
 /-- Coordinate evaluation of `Papers.arxiv_2301_05504.hankelDmdEnkfStep`. -/
 @[simp, grind =] theorem hankelDmdEnkfStep_apply (R : Matrix (Fin (d * n)) (Fin (d * n)) ℝ)
     (zPrev w : Fin N → Fin (d * n + r) → ℝ) (y : Fin (d * n) → ℝ)
     (v : Fin N → Fin (d * n) → ℝ) (i : Fin N) : hankelDmdEnkfStep PhiH σ sgn R zPrev w y v i =
-    dmdEnkfStep PhiH σ sgn R zPrev w y v i := rfl
+    dmdEnkfStep PhiH σ sgn R zPrev w y v i := by rfl
 /-- `p`-step Hankel-DMDEnKF forecast projecting `dmdEnkfForecast` onto the first `n` rows. -/
 noncomputable def hankelDmdEnkfForecast (hd : 0 < d) (z : Fin (d * n + r) → ℝ) (p : ℕ) :
     Fin n → ℂ := hankelHeadProj hd (dmdEnkfForecast PhiH σ sgn z p)
 /-- Definitional expansion of `Papers.arxiv_2301_05504.hankelDmdEnkfForecast`. -/
 theorem hankelDmdEnkfForecast_def (hd : 0 < d) (z : Fin (d * n + r) → ℝ) (p : ℕ) :
     hankelDmdEnkfForecast PhiH σ sgn hd z p =
-      hankelHeadProj hd (dmdEnkfForecast PhiH σ sgn z p) := rfl
+      hankelHeadProj hd (dmdEnkfForecast PhiH σ sgn z p) := by rfl
 /-- Coordinate evaluation of `Papers.arxiv_2301_05504.hankelDmdEnkfForecast`. -/
 @[simp, grind =] theorem hankelDmdEnkfForecast_apply (hd : 0 < d) (z : Fin (d * n + r) → ℝ)
     (p : ℕ) (i : Fin n) : hankelDmdEnkfForecast PhiH σ sgn hd z p i =
-    dmdEnkfForecast PhiH σ sgn z p (finProdFinEquiv (⟨0, hd⟩, i)) := rfl
+    dmdEnkfForecast PhiH σ sgn z p (finProdFinEquiv (⟨0, hd⟩, i)) := by
+  rw [hankelDmdEnkfForecast_def, hankelHeadProj_apply]
 end HankelStepAndForecast
 
 /-- Under an involution `σ` and conjugate-paired `Phi`, `dmdEnkfForecast` has zero imaginary

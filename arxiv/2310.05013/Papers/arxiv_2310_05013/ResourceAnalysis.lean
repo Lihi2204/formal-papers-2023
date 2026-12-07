@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang Li, Hanxiang Shen, Weiguo Gao,
    Yingzhou Li, "Resource Efficient Boolean Function Solver on Quantum Computer",
-   arXiv:2310.05013 (v1), https://arxiv.org/abs/2310.05013, DOI:
+   arXiv:2310.05013 (v3), https://arxiv.org/abs/2310.05013, DOI:
    https://doi.org/10.22331/q-2024-10-10-1500. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Single-Qubit Matrices, Grover Overshooting, Table 1, and W-Cycle Asymptotics
 
 Formalization of the remaining analytical results from Sections 2.1, 2.2, and 3.2 of
-`arXiv:2310.05013v1` under standard Lean axioms:
+`arXiv:2310.05013v3` under standard Lean axioms:
 1. Exact `2 × 2` computational-basis matrix representations of `NOT`, `Z`, and `H` (Section 2.1).
 2. Non-solution Born probabilities and Grover overshooting bounds (Section 2.2, Figure 4).
 3. Full `10 × 10` verification of Table 1 (`oracleCapacity` for `1 ≤ ℓ, m ≤ 10`), existence and

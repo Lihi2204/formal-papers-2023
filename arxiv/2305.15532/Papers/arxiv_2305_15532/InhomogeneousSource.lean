@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -34,7 +34,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Inhomogeneous Linear KdV--KdV Delay Problem with `L¹(0, T; X₀)` Source Terms
 
 This module formalizes Theorem 2.5 (Eqs. (2.18)--(2.19))
-from Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`), proved under
+from Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v3`), proved under
 standard Lean axioms (building on the evolution family from `CauchyWellPosedness`, the `GraphSpace`
 Sobolev lift and classical energy/Morawetz bounds from `LinearTraces`, and the Bourgain-space
 framework from `KatoSmoothing`).
@@ -57,7 +57,7 @@ framework from `KatoSmoothing`).
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   * Theorem 2.5 (Eqs. (2.18)--(2.19), lines
     647--718): `kdvSourceMildSol`, `kdvSourceBourgainSol`, `kdvSourceTraces`,
     `kdv_inhomogeneous_wellPosed`.

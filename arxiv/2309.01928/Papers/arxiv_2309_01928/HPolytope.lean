@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laszlo E. Szabo, Marton Gomori, Zalan
-   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v1),
-   https://arxiv.org/abs/2309.01928v1. Original paper copyright (c) 2025 the author(s), licensed
+   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v3),
+   https://arxiv.org/abs/2309.01928v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,11 +16,11 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.Tactic.Linarith
 
 /-!
-# H-Polytopes, Active-Constraint Vertex Criterion, and State Polytopes (`arXiv:2309.01928v1`)
+# H-Polytopes, Active-Constraint Vertex Criterion, and State Polytopes (`arXiv:2309.01928v3`)
 
 This module formalizes Appendix 1 (Theorem 12) and the polyhedral/extremality structure of
 $l(M, S)$ and $\varphi(M, S)$ from Section 3.1 of László E. Szabó, Márton Gömöri, and Zalán
-Gyenis, *Questionable and Unquestionable in Quantum Mechanics* (`arXiv:2309.01928v1`):
+Gyenis, *Questionable and Unquestionable in Quantum Mechanics* (`arXiv:2309.01928v3`):
 
 1. **Appendix 1, Theorem 12**: H-polytopes `hPolytope ω b`
    identified with `TauCeti.polyhedron` and shown to satisfy `TauCeti.IsConvexPolyhedron`, and

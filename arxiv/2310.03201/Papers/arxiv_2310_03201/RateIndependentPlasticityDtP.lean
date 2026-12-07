@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amit Acharya, "A Hidden Convexity in
    Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent
-   plasticity", arXiv:2310.03201 (v1), https://arxiv.org/abs/2310.03201v1. Original paper
+   plasticity", arXiv:2310.03201 (v3), https://arxiv.org/abs/2310.03201v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module establishes the exact 7-equation pointwise dual-to-primal (DtP) stat
 characterization, closed-form quadratic variable formulas, and unique base-state recovery at the
 zero dual jet $\mathcal{D} = 0$ from Section 5 of Amit Acharya, *A Hidden Convexity in Continuum
 Mechanics, with application to classical, continuous-time, rate-(in)dependent plasticity*
-(`arXiv:2310.03201v1`), under standard Lean axioms.
+(`arXiv:2310.03201v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Mechanics, with application to classical, continuous-time, rate-(in)dependent pl
 
 ## Source note
 
-In `arXiv:2310.03201v1`, line 434 prints $-\Phi_{ij}$ instead of $-\Phi_{rs}$ in the
+In `arXiv:2310.03201v3`, line 434 prints $-\Phi_{ij}$ instead of $-\Phi_{rs}$ in the
 $\partial \mathcal{L}_H / \partial F_{rs}$ stationarity equation; `IsRateIndependentDtPStationary`
 uses the exact derivative $-\Phi_{rs}$ (matching $-\Phi_{ij} F_{ij}$ in line 420).
 -/

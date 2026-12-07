@@ -13,8 +13,11 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.GroupTheory.Perm.Fin
 public import Papers.arxiv_2301_09881.Defs
+public import Papers.arxiv_2301_09881.DriftingExecution
+public import Papers.arxiv_2301_09881.ScheduledExecution
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Tactic.FieldSimp
@@ -31,33 +34,37 @@ This module formalizes two extensions from Andrew Lewis-Pye and Ittai Abraham,
 1. **Static oblivious adversary with random leader permutations** (Section 4, line 495, and
    Table 1): when leaders are chosen by successive uniform random permutations of `Fin n`, the
    expected number of consecutive Byzantine leaders before the next correct leader is exactly
-   `f / (n - f + 1) < 1 / 2` (for `f ≤ t < n / 3`), giving `𝔼[f*] = O(1)`, expected latency
-   `O(Δ)`, and expected word complexity `O(n)`.
+   `f / (n - f + 1) < 1 / 2` (for `f ≤ t < n / 3`). Coupling three successive permutations plus
+   a round-robin fallback (`permLead3`) to schedule-parameterized continuous-time executions
+   (`ObliviousRandomLeaderExecutions`, under the `σ`-independent GST epoch restriction
+   `eCur ∈ [n, 2n)`), we prove that the uniform expectation of execution latency `t* - GST` is
+   `< 3 * k * Γ = O(Δ)` and the uniform expectation of Fever word complexity in
+   `(GST + 2 * Δ, t*]` is `< 8 * n = O(n)`.
 2. **Bounded clock drift under oscillating synchrony and asynchrony** (Section 5.2,
-   lines 508–536): relaxing identical clock speeds to bounded drift rate `ρ`, we prove that
-   partial clock synchronisation `(†_{Γ, τ})` is maintained for all `τ ≥ 0` whenever synchronous
-   intervals of length `ℓ` occur within every `T_max` and the drift budget satisfies
-   `2 * ρ * (2 * T_max + ℓ) ≤ min (Γ - Δ₀) ((1 - ρ) * u)`, and instantiate this on the paper's
-   atomic-clock parameters (`Δ = 1 s`, `Γ = 2 s`, `u = 10⁻² s`, drift `1 s / 10⁸ yr`,
-   `T_max = 10⁵ yr`).
+   lines 508–536): `DriftingTrace` and `DriftingFeverExecution` (in `DriftingTrace.lean` and
+   `DriftingExecution.lean`, publicly re-exported here) derive `spread_evolution`, `sync_restore`,
+   and `partialClockSync_forever` as **theorems** from the trace-level semantics under the sharp
+   repaired spacing condition `(1 + ρ) / (1 - ρ) * Γ + (1 + ρ) * (x_vc + 3) * Δ < k * Γ`. This
+   module also records `atomic_clock_drift_budget_drift` and preserves the compatibility wrapper
+   `BoundedDriftModel`.
 
 ## Main definitions
 
-* `leadingByzCount`: Number of Byzantine processors preceding the first correct processor in a
-  permutation `σ : Equiv.Perm (Fin n)`.
-* `expectedLeadingByz`: Exact uniform expectation of `leadingByzCount` over `Equiv.Perm (Fin n)`.
-* `BoundedDriftModel`: Continuous-time model with bounded hardware clock drift `ρ`, minimum QC
-  formation time `u`, and oscillating synchronous intervals `(t_i, t_i + ℓ)`.
+* `leadingByzCount`, `expectedLeadingByz`: Byzantine-leader prefix count and uniform expectation.
+* `permLead3`, `ObliviousRandomLeaderExecutions`: Continuous-time execution family under three
+  successive random leader permutations (with round-robin fallback for `e ≥ 3n`) against a static
+  oblivious adversary fixing `byzantine`, `gst`, and `eCur ∈ [n, 2n)` independently of `σ`.
+* `BoundedDriftModel`: Abstracted Section 5.2 spread-evolution wrapper preserved for compatibility.
 
 ## Main results
 
-* `sum_leadingByzCount_eq`: Exact identity `(n - f + 1) * ∑ σ, leadingByzCount B σ = f * n!`.
-* `expectedLeadingByz_lt_half`: For `f ≤ t < n / 3`, `expectedLeadingByz B < 1 / 2`.
-* `expected_random_leader_bounds`: Expected word complexity `O(n)` and expected latency `O(Δ)`
-  under a static oblivious adversary.
-* `BoundedDriftModel.partialClockSync_forever`: Preservation of `(†_{Γ, τ})` for all `τ ≥ 0`
-  under bounded clock drift and oscillating synchrony.
-* `atomic_clock_drift_budget`: Verification of the paper's Section 5.2 atomic-clock parameters.
+* `sum_leadingByzCount_eq`, `expectedLeadingByz_eq`, `expectedLeadingByz_lt_half`,
+  `expected_random_leader_bounds`.
+* `expected_random_leader_latency`, `expected_random_leader_word_complexity`.
+* `atomic_clock_drift_budget_drift`: Verifies
+  `(1 + ρ)/(1 - ρ) * Γ + (1 + ρ) * (x_vc + 3) * Δ < k * Γ` and the atomic-clock drift budget
+  for `Γ = 6Δ`, `x_vc = 2`.
+* `BoundedDriftModel.partialClockSync_forever`, `atomic_clock_drift_budget`.
 -/
 
 public section
@@ -275,79 +282,513 @@ theorem expected_random_leader_bounds {P : FeverParams} {B : Finset (Fin P.n)}
   · nlinarith
   · nlinarith
 
+
+/-- Epoch leader schedule built from three successive permutations
+`σ : Fin 3 → Equiv.Perm (Fin P.n)` covering epochs `[0, 3 * n)`, followed by round-robin fallback
+for `e ≥ 3 * n`. -/
+def permLead3 {P : FeverParams} (σ : Fin 3 → Equiv.Perm (Fin P.n)) (e : ℕ) : Fin P.n :=
+  if h0 : e < P.n then σ 0 ⟨e, h0⟩
+  else if h1 : e < 2 * P.n then σ 1 ⟨e - P.n, by omega⟩
+  else if h2 : e < 3 * P.n then σ 2 ⟨e - 2 * P.n, by omega⟩
+  else ⟨e % P.n, Nat.mod_lt e P.hn⟩
+
+/-- Under `permLead3 σ` and `|B| ≤ t`, infinitely many future epochs have a correct leader. -/
+theorem permLead3_future {P : FeverParams} (B : Finset (Fin P.n)) (hB : B.card ≤ P.t)
+    (σ : Fin 3 → Equiv.Perm (Fin P.n)) :
+    ∀ e₀ : ℕ, ∃ e ≥ e₀, permLead3 σ e ∉ B := by
+  intro e₀
+  obtain ⟨c, hc⟩ := correctSet_nonempty hB
+  rw [mem_correctSet_iff] at hc
+  refine ⟨(e₀ / P.n + 3) * P.n + c.val, ?_, ?_⟩
+  · have hdiv := Nat.div_add_mod e₀ P.n
+    have hmod := Nat.mod_lt e₀ P.hn
+    have hcomm : P.n * (e₀ / P.n) = (e₀ / P.n) * P.n := Nat.mul_comm _ _
+    nlinarith
+  · have hmul : 3 * P.n ≤ (e₀ / P.n + 3) * P.n :=
+      Nat.mul_le_mul_right P.n (Nat.le_add_left 3 (e₀ / P.n))
+    have hge3 : ¬ (e₀ / P.n + 3) * P.n + c.val < 3 * P.n := by omega
+    have hge1 : ¬ (e₀ / P.n + 3) * P.n + c.val < P.n := by omega
+    have hge2 : ¬ (e₀ / P.n + 3) * P.n + c.val < 2 * P.n := by omega
+    unfold permLead3
+    split_ifs
+    have hmod : ((e₀ / P.n + 3) * P.n + c.val) % P.n = c.val := by
+      rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt c.isLt]
+    have hfin : (⟨((e₀ / P.n + 3) * P.n + c.val) % P.n,
+        Nat.mod_lt _ P.hn⟩ : Fin P.n) = c := Fin.ext hmod
+    rwa [hfin]
+
+private def shiftPerm (P : FeverParams) (a : ℕ) : Equiv.Perm (Fin P.n) where
+  toFun j := ⟨(a + j.val) % P.n, Nat.mod_lt _ P.hn⟩
+  invFun k := ⟨(P.n - a % P.n + k.val) % P.n, Nat.mod_lt _ P.hn⟩
+  left_inv j := by
+    ext; dsimp only
+    have hmod_lt : a % P.n < P.n := Nat.mod_lt a P.hn
+    have hdiv : (a / P.n) * P.n + a % P.n = a := by
+      rw [Nat.mul_comm]; exact Nat.div_add_mod a P.n
+    have h1 : (P.n - a % P.n + (a + j.val) % P.n) % P.n =
+        (P.n - a % P.n + (a + j.val)) % P.n := by
+      conv_lhs => rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
+    have h2 : P.n - a % P.n + (a + j.val) = (1 + a / P.n) * P.n + j.val := by
+      have hsub : P.n - a % P.n + (a + j.val) = P.n + (a / P.n) * P.n + j.val := by omega
+      rw [hsub, Nat.add_mul, Nat.one_mul]
+    rw [h1, h2, Nat.add_comm ((1 + a / P.n) * P.n) j.val, Nat.add_mul_mod_self_right,
+      Nat.mod_eq_of_lt j.isLt]
+  right_inv k := by
+    ext; dsimp only
+    have hmod_lt : a % P.n < P.n := Nat.mod_lt a P.hn
+    have hdiv : (a / P.n) * P.n + a % P.n = a := by
+      rw [Nat.mul_comm]; exact Nat.div_add_mod a P.n
+    have h1 : (a + (P.n - a % P.n + k.val) % P.n) % P.n =
+        (a + (P.n - a % P.n + k.val)) % P.n := by
+      conv_lhs => rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
+    have h2 : a + (P.n - a % P.n + k.val) = (a / P.n + 1) * P.n + k.val := by
+      have hsub : a + (P.n - a % P.n + k.val) = (a / P.n) * P.n + P.n + k.val := by omega
+      rw [hsub, Nat.add_mul, Nat.one_mul]
+    rw [h1, h2, Nat.add_comm ((a / P.n + 1) * P.n) k.val, Nat.add_mul_mod_self_right,
+      Nat.mod_eq_of_lt k.isLt]
+
+private def revPerm (P : FeverParams) : Equiv.Perm (Fin P.n) where
+  toFun j := ⟨P.n - 1 - j.val, by omega⟩
+  invFun j := ⟨P.n - 1 - j.val, by omega⟩
+  left_inv j := by ext; dsimp only; omega
+  right_inv j := by ext; dsimp only; omega
+
+private theorem exists_first_correct_index {P : FeverParams} (B : Finset (Fin P.n))
+    (hB : B.card ≤ P.t) (π : Equiv.Perm (Fin P.n)) :
+    ∃ r : Fin P.n, π r ∉ B ∧ (∀ i : Fin P.n, i < r → π i ∈ B) ∧
+      leadingByzCount B π = r.val := by
+  classical
+  have hne : (Finset.univ.filter fun i : Fin P.n => π i ∉ B).Nonempty := by
+    obtain ⟨c, hc⟩ := correctSet_nonempty hB
+    rw [mem_correctSet_iff] at hc
+    exact ⟨π.symm c, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa using hc⟩⟩
+  set r := (Finset.univ.filter fun i : Fin P.n => π i ∉ B).min' hne
+  have hr_mem := Finset.min'_mem _ hne
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hr_mem
+  have hr_min : ∀ i : Fin P.n, i < r → π i ∈ B := by
+    intro i hi
+    by_contra hnot
+    have hmem : i ∈ Finset.univ.filter fun j : Fin P.n => π j ∉ B :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hnot⟩
+    exact absurd (lt_of_lt_of_le hi (Finset.min'_le _ i hmem)) (lt_irrefl i)
+  exact ⟨r, hr_mem, hr_min, leadingByzCount_eq_first_correct_index π hr_mem hr_min⟩
+
+/-- Sum invariance under right multiplication by any fixed permutation `π`. -/
+theorem sum_leadingByzCount_mul_right {n : ℕ} (B : Finset (Fin n)) (π : Equiv.Perm (Fin n)) :
+    (∑ σ : Equiv.Perm (Fin n), (leadingByzCount B (σ * π) : ℝ)) =
+      ∑ σ : Equiv.Perm (Fin n), (leadingByzCount B σ : ℝ) :=
+  Fintype.sum_equiv (Equiv.mulRight π) _ _ fun _ => rfl
+
+/-- A static oblivious adversary fixing `byzantine`, `gst`, and the current epoch
+`e_cur ∈ [n, 2n)` reached at `GST` independently of the random leader permutations
+`σ : Fin 3 → Equiv.Perm (Fin P.n)`, producing a family of valid `ScheduledFeverExecution`s
+under `permLead3 σ` (Section 4 line 495 & Table 1). -/
+structure ObliviousRandomLeaderExecutions (P : FeverParams) where
+  /-- Fixed Byzantine set chosen at start without knowledge of `σ`. -/
+  byzantine : Finset (Fin P.n)
+  /-- Resilience bound `|B| ≤ t`. -/
+  hbyz : byzantine.card ≤ P.t
+  /-- Fixed `GST ≥ 0` chosen without knowledge of `σ`. -/
+  gst : ℝ
+  /-- `0 ≤ gst`. -/
+  hgst : 0 ≤ gst
+  /-- Epoch reached by maximum-clock correct processor at `GST`, fixed inside `[n, 2n)`. -/
+  eCur : ℕ
+  /-- `n ≤ eCur`. -/
+  he_cur_lo : P.n ≤ eCur
+  /-- `eCur < 2 * n`. -/
+  he_cur_hi : eCur < 2 * P.n
+  /-- Execution trace for each random permutation triple `σ : Fin 3 → Equiv.Perm (Fin P.n)`. -/
+  exec : ∀ σ : Fin 3 → Equiv.Perm (Fin P.n), ScheduledFeverExecution P (permLead3 σ)
+  /-- All executions share the oblivious adversary's Byzantine set. -/
+  hbyz_eq : ∀ σ, (exec σ).byzantine = byzantine
+  /-- All executions share the oblivious adversary's `gst`. -/
+  hgst_eq : ∀ σ, (exec σ).gst = gst
+  /-- In every execution, a maximum-clock correct processor at `GST` is in epoch `eCur`. -/
+  hgst_epoch : ∀ σ, ∃ (p : Fin P.n) (v : ℕ), p ∉ byzantine ∧
+    (∀ q, q ∉ byzantine → (exec σ).toRawTrace.clock q gst ≤ (exec σ).toRawTrace.clock p gst) ∧
+    (exec σ).toRawTrace.view p gst = some v ∧ v / P.k = eCur
+
+private theorem permLead3_fwd_bound {P : FeverParams} (B : Finset (Fin P.n))
+    (hB : B.card ≤ P.t) {e_cur : ℕ} (hlo : P.n ≤ e_cur) (hhi : e_cur < 2 * P.n)
+    (σ : Fin 3 → Equiv.Perm (Fin P.n)) :
+    let m := e_cur - P.n
+    ∃ d ≤ leadingByzCount B (σ 1 * shiftPerm P (m + 1)) + leadingByzCount B (σ 2),
+      permLead3 σ (e_cur + 1 + d) ∉ B := by
+  intro m
+  obtain ⟨r₁, hr₁_corr, _, hr₁_eq⟩ :=
+    exists_first_correct_index B hB (σ 1 * shiftPerm P (m + 1))
+  obtain ⟨r₂, hr₂_corr, _, hr₂_eq⟩ := exists_first_correct_index B hB (σ 2)
+  rw [hr₁_eq, hr₂_eq]
+  by_cases hlt : m + 1 + r₁.val < P.n
+  · refine ⟨r₁.val, Nat.le_add_right _ _, ?_⟩
+    have hge1 : ¬ e_cur + 1 + r₁.val < P.n := by omega
+    have hlt2 : e_cur + 1 + r₁.val < 2 * P.n := by omega
+    unfold permLead3
+    split_ifs
+    have hmod : (m + 1 + r₁.val) % P.n = m + 1 + r₁.val := Nat.mod_eq_of_lt hlt
+    have hfin : (⟨e_cur + 1 + r₁.val - P.n, by omega⟩ : Fin P.n) = shiftPerm P (m + 1) r₁ := by
+      ext; dsimp [shiftPerm]; rw [hmod]; omega
+    rw [hfin]
+    exact hr₁_corr
+  · have hr₂_lt : r₂.val < P.n := r₂.isLt
+    refine ⟨(P.n - 1 - m) + r₂.val, by omega, ?_⟩
+    have heq : e_cur + 1 + ((P.n - 1 - m) + r₂.val) = 2 * P.n + r₂.val := by omega
+    have hge1 : ¬ 2 * P.n + r₂.val < P.n := by omega
+    have hge2 : ¬ 2 * P.n + r₂.val < 2 * P.n := by omega
+    have hlt3 : 2 * P.n + r₂.val < 3 * P.n := by omega
+    rw [heq]
+    unfold permLead3
+    split_ifs
+    have hfin : (⟨2 * P.n + r₂.val - 2 * P.n, by omega⟩ : Fin P.n) = r₂ := by
+      ext; dsimp only; omega
+    rw [hfin]
+    exact hr₂_corr
+
+private theorem permLead3_bwd_bound {P : FeverParams} (B : Finset (Fin P.n))
+    (hB : B.card ≤ P.t) {e_cur : ℕ} (hlo : P.n ≤ e_cur) (hhi : e_cur < 2 * P.n)
+    (σ : Fin 3 → Equiv.Perm (Fin P.n)) :
+    let m := e_cur - P.n
+    ∃ e₀ < e_cur, permLead3 σ e₀ ∉ B ∧
+      e_cur - e₀ ≤
+        leadingByzCount B (σ 1 * (shiftPerm P m * revPerm P)) +
+          leadingByzCount B (σ 0 * revPerm P) + 1 := by
+  intro m
+  obtain ⟨r₁, hr₁_corr, _, hr₁_eq⟩ :=
+    exists_first_correct_index B hB (σ 1 * (shiftPerm P m * revPerm P))
+  obtain ⟨r₀, hr₀_corr, _, hr₀_eq⟩ := exists_first_correct_index B hB (σ 0 * revPerm P)
+  rw [hr₁_eq, hr₀_eq]
+  have hr₀_lt : r₀.val < P.n := r₀.isLt
+  by_cases hlt : r₁.val < m
+  · refine ⟨e_cur - 1 - r₁.val, by omega, ?_, by omega⟩
+    have hge1 : ¬ e_cur - 1 - r₁.val < P.n := by omega
+    have hlt2 : e_cur - 1 - r₁.val < 2 * P.n := by omega
+    unfold permLead3
+    split_ifs
+    have hfin : (⟨e_cur - 1 - r₁.val - P.n, by omega⟩ : Fin P.n) =
+        (shiftPerm P m * revPerm P) r₁ := by
+      ext; dsimp [Equiv.Perm.mul_apply, shiftPerm, revPerm]
+      have hsum : m + (P.n - 1 - r₁.val) = P.n + (m - 1 - r₁.val) := by omega
+      rw [hsum, Nat.add_mod_left, Nat.mod_eq_of_lt (by omega)]
+      omega
+    rw [hfin]
+    exact hr₁_corr
+  · refine ⟨P.n - 1 - r₀.val, by omega, ?_, by omega⟩
+    have hlt1 : P.n - 1 - r₀.val < P.n := by omega
+    unfold permLead3
+    split_ifs
+    have hfin : (⟨P.n - 1 - r₀.val, hlt1⟩ : Fin P.n) = revPerm P r₀ := by
+      ext; rfl
+    rw [hfin]
+    exact hr₀_corr
+
+private def fin3Equiv (α : Type*) : (Fin 3 → α) ≃ α × α × α where
+  toFun f := (f 0, f 1, f 2)
+  invFun x i := match i with
+    | 0 => x.1
+    | 1 => x.2.1
+    | 2 => x.2.2
+  left_inv f := by
+    ext i
+    fin_cases i <;> rfl
+  right_inv x := by
+    rcases x with ⟨a, b, c⟩
+    rfl
+
+private theorem sum_fin3_comp {P : FeverParams} (idx : Fin 3)
+    (f : Equiv.Perm (Fin P.n) → ℝ) :
+    (∑ σ : Fin 3 → Equiv.Perm (Fin P.n), f (σ idx)) =
+      (Fintype.card (Equiv.Perm (Fin P.n)) : ℝ) ^ 2 *
+        ∑ τ : Equiv.Perm (Fin P.n), f τ := by
+  fin_cases idx <;> dsimp
+  · rw [Fintype.sum_equiv (fin3Equiv _) (fun σ => f (σ 0)) (fun x => f x.1) fun _ => rfl]
+    simp_rw [Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+      ← Finset.mul_sum]
+    ring
+  · rw [Fintype.sum_equiv (fin3Equiv _) (fun σ => f (σ 1)) (fun x => f x.2.1) fun _ => rfl]
+    simp_rw [Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+      ← Finset.mul_sum]
+    ring
+  · rw [Fintype.sum_equiv (fin3Equiv _) (fun σ => f (σ 2)) (fun x => f x.2.2) fun _ => rfl]
+    simp_rw [Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    ring
+
+private theorem avg_fin3_leadingByz {P : FeverParams} (B : Finset (Fin P.n))
+    (π : Equiv.Perm (Fin P.n)) (idx : Fin 3) :
+    (∑ σ : Fin 3 → Equiv.Perm (Fin P.n), (leadingByzCount B (σ idx * π) : ℝ)) /
+      (Fintype.card (Fin 3 → Equiv.Perm (Fin P.n)) : ℝ) = expectedLeadingByz B := by
+  have hcard3 : (Fintype.card (Fin 3 → Equiv.Perm (Fin P.n)) : ℝ) =
+      (Fintype.card (Equiv.Perm (Fin P.n)) : ℝ) ^ 3 := by
+    rw [Fintype.card_fun, Fintype.card_fin]; push_cast; ring
+  have hsum : (∑ σ : Fin 3 → Equiv.Perm (Fin P.n), (leadingByzCount B (σ idx * π) : ℝ)) =
+      (Fintype.card (Equiv.Perm (Fin P.n)) : ℝ) ^ 2 *
+        ∑ τ : Equiv.Perm (Fin P.n), (leadingByzCount B τ : ℝ) := by
+    rw [← sum_leadingByzCount_mul_right B π]
+    exact sum_fin3_comp (P := P) idx fun τ => (leadingByzCount B (τ * π) : ℝ)
+  have hpos : (Fintype.card (Equiv.Perm (Fin P.n)) : ℝ) ≠ 0 := by
+    exact_mod_cast (Fintype.card_pos (α := Equiv.Perm (Fin P.n))).ne'
+  rw [hsum, hcard3, expectedLeadingByz]
+  field_simp
+
+/-- **Table 1 / Line 495 (Trace-coupled expected latency bound)**: over three independent
+uniform random leader permutations against a static oblivious adversary,
+`𝔼[t* - GST] ≤ (2 * 𝔼[leadingByz] + 2) * k * Γ < 3 * k * Γ = O(Δ)`. -/
+theorem expected_random_leader_latency {P : FeverParams}
+    (F : ObliviousRandomLeaderExecutions P) :
+    (∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+        ((F.exec σ).tStar (by rw [F.hbyz_eq]; exact permLead3_future F.byzantine F.hbyz σ) -
+          F.gst)) /
+      (Fintype.card (Fin 3 → Equiv.Perm (Fin P.n)) : ℝ) <
+      3 * (P.k : ℝ) * P.Γ := by
+  let m := F.eCur - P.n
+  let hfut : ∀ σ, ∀ e₀ : ℕ, ∃ e ≥ e₀, permLead3 σ e ∉ (F.exec σ).byzantine :=
+    fun σ => by rw [F.hbyz_eq]; exact permLead3_future F.byzantine F.hbyz σ
+  let d_fwd : (Fin 3 → Equiv.Perm (Fin P.n)) → ℕ := fun σ =>
+    leadingByzCount F.byzantine (σ 1 * shiftPerm P (m + 1)) +
+      leadingByzCount F.byzantine (σ 2)
+  have hpt : ∀ σ : Fin 3 → Equiv.Perm (Fin P.n),
+      (F.exec σ).tStar (hfut σ) - F.gst ≤
+        (((d_fwd σ : ℝ) + 2) * (P.k : ℝ) * P.Γ) := by
+    intro σ
+    obtain ⟨p, v, hp, hmax, hpv, hv_div⟩ := F.hgst_epoch σ
+    have hp' : p ∉ (F.exec σ).byzantine := by rwa [F.hbyz_eq]
+    have hmax' : ∀ q, q ∉ (F.exec σ).byzantine →
+        (F.exec σ).toRawTrace.clock q (F.exec σ).gst ≤
+          (F.exec σ).toRawTrace.clock p (F.exec σ).gst := by
+      intro q hq; rw [F.hgst_eq]; exact hmax q (by rwa [F.hbyz_eq] at hq)
+    have hpv' : (F.exec σ).toRawTrace.view p (F.exec σ).gst = some v := by
+      rwa [F.hgst_eq]
+    have hfwd : ∃ d ≤ d_fwd σ, permLead3 σ (v / P.k + 1 + d) ∉ (F.exec σ).byzantine := by
+      rw [hv_div, F.hbyz_eq]
+      exact permLead3_fwd_bound F.byzantine F.hbyz F.he_cur_lo F.he_cur_hi σ
+    have hlat := (F.exec σ).latency_le_of_gst_epoch (hfut σ) hp' hmax' hpv' hfwd
+    rw [F.hgst_eq] at hlat
+    push_cast at hlat
+    exact hlat
+  have hcard_pos : (0 : ℝ) < (Fintype.card (Fin 3 → Equiv.Perm (Fin P.n)) : ℝ) := by
+    exact_mod_cast Fintype.card_pos (α := Fin 3 → Equiv.Perm (Fin P.n))
+  have hsum_le := Finset.sum_le_sum fun σ (_ : σ ∈ Finset.univ) => hpt σ
+  let C : ℝ := (Fintype.card (Fin 3 → Equiv.Perm (Fin P.n)) : ℝ)
+  have hC_ne : C ≠ 0 := ne_of_gt hcard_pos
+  have hsum_d :
+      (∑ σ : Fin 3 → Equiv.Perm (Fin P.n), (((d_fwd σ : ℝ) + 2) * (P.k : ℝ) * P.Γ)) / C =
+        (((∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 1 * shiftPerm P (m + 1)) : ℝ)) / C) +
+          ((∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 2 * 1) : ℝ)) / C) + 2) *
+          (P.k : ℝ) * P.Γ := by
+    have hlin : (∑ σ : Fin 3 → Equiv.Perm (Fin P.n), (((d_fwd σ : ℝ) + 2) * (P.k : ℝ) * P.Γ)) =
+        ((∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 1 * shiftPerm P (m + 1)) : ℝ)) +
+          (∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 2 * 1) : ℝ)) + 2 * C) *
+          (P.k : ℝ) * P.Γ := by
+      have h1 : ∀ σ : Fin 3 → Equiv.Perm (Fin P.n),
+          (((d_fwd σ : ℝ) + 2) * (P.k : ℝ) * P.Γ) =
+            ((leadingByzCount F.byzantine (σ 1 * shiftPerm P (m + 1)) : ℝ) +
+              (leadingByzCount F.byzantine (σ 2 * 1) : ℝ) + 2) * ((P.k : ℝ) * P.Γ) := by
+        intro σ; dsimp only [d_fwd]; push_cast; simp only [mul_one]; ring
+      simp_rw [h1, ← Finset.sum_mul, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+        nsmul_eq_mul]
+      change ((∑ x : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (x 1 * shiftPerm P (m + 1)) : ℝ)) +
+          (∑ x : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (x 2 * 1) : ℝ)) + C * 2) * ((P.k : ℝ) * P.Γ) = _
+      ring
+    rw [hlin]
+    field_simp
+  have havg_le : (∑ σ : Fin 3 → Equiv.Perm (Fin P.n), ((F.exec σ).tStar (hfut σ) - F.gst)) / C ≤
+      (2 * expectedLeadingByz F.byzantine + 2) * (P.k : ℝ) * P.Γ := by
+    calc (∑ σ : Fin 3 → Equiv.Perm (Fin P.n), ((F.exec σ).tStar (hfut σ) - F.gst)) / C
+        ≤ (∑ σ : Fin 3 → Equiv.Perm (Fin P.n), (((d_fwd σ : ℝ) + 2) * (P.k : ℝ) * P.Γ)) / C :=
+          div_le_div_of_nonneg_right hsum_le (le_of_lt hcard_pos)
+      _ = (2 * expectedLeadingByz F.byzantine + 2) * (P.k : ℝ) * P.Γ := by
+          rw [hsum_d, avg_fin3_leadingByz F.byzantine (shiftPerm P (m + 1)) 1,
+            avg_fin3_leadingByz F.byzantine 1 2]
+          ring
+  have hlt := expectedLeadingByz_lt_half F.hbyz
+  have hkΓ : 0 < (P.k : ℝ) * P.Γ := mul_pos (by exact_mod_cast P.hk_pos) P.hΓ_pos
+  nlinarith
+
+/-- **Table 1 / Line 495 (Trace-coupled expected word complexity bound)**: over three independent
+uniform random leader permutations against a static oblivious adversary,
+`𝔼[words in (GST + 2Δ, t*]] ≤ (4 * 𝔼[leadingByz] + 6) * n < 8 * n = O(n)`. -/
+theorem expected_random_leader_word_complexity {P : FeverParams}
+    (F : ObliviousRandomLeaderExecutions P) (V : ℕ) :
+    (∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+        ((F.exec σ).toRawTrace.scheduledFeverWordCount (permLead3 σ) (F.gst + 2 * P.Δ)
+          ((F.exec σ).tStar (by rw [F.hbyz_eq]; exact permLead3_future F.byzantine F.hbyz σ))
+          V : ℝ)) /
+      (Fintype.card (Fin 3 → Equiv.Perm (Fin P.n)) : ℝ) <
+      8 * (P.n : ℝ) := by
+  let m := F.eCur - P.n
+  let hfut : ∀ σ, ∀ e₀ : ℕ, ∃ e ≥ e₀, permLead3 σ e ∉ (F.exec σ).byzantine :=
+    fun σ => by rw [F.hbyz_eq]; exact permLead3_future F.byzantine F.hbyz σ
+  let d_fwd : (Fin 3 → Equiv.Perm (Fin P.n)) → ℕ := fun σ =>
+    leadingByzCount F.byzantine (σ 1 * shiftPerm P (m + 1)) +
+      leadingByzCount F.byzantine (σ 2)
+  let d_bwd : (Fin 3 → Equiv.Perm (Fin P.n)) → ℕ := fun σ =>
+    leadingByzCount F.byzantine (σ 1 * (shiftPerm P m * revPerm P)) +
+      leadingByzCount F.byzantine (σ 0 * revPerm P)
+  have hpt : ∀ σ : Fin 3 → Equiv.Perm (Fin P.n),
+      ((F.exec σ).toRawTrace.scheduledFeverWordCount (permLead3 σ) (F.gst + 2 * P.Δ)
+        ((F.exec σ).tStar (hfut σ)) V : ℝ) ≤
+        (((d_fwd σ : ℝ) + (d_bwd σ : ℝ) + 6) * (P.n : ℝ)) := by
+    intro σ
+    obtain ⟨p, v, hp, hmax, hpv, hv_div⟩ := F.hgst_epoch σ
+    have hp' : p ∉ (F.exec σ).byzantine := by rwa [F.hbyz_eq]
+    have hmax' : ∀ q, q ∉ (F.exec σ).byzantine →
+        (F.exec σ).toRawTrace.clock q (F.exec σ).gst ≤
+          (F.exec σ).toRawTrace.clock p (F.exec σ).gst := by
+      intro q hq; rw [F.hgst_eq]; exact hmax q (by rwa [F.hbyz_eq] at hq)
+    have hpv' : (F.exec σ).toRawTrace.view p (F.exec σ).gst = some v := by
+      rwa [F.hgst_eq]
+    have hfwd : ∃ d ≤ d_fwd σ, permLead3 σ (v / P.k + 1 + d) ∉ (F.exec σ).byzantine := by
+      rw [hv_div, F.hbyz_eq]
+      exact permLead3_fwd_bound F.byzantine F.hbyz F.he_cur_lo F.he_cur_hi σ
+    have hbwd : (∃ e₀ < v / P.k, permLead3 σ e₀ ∉ (F.exec σ).byzantine ∧
+        v / P.k - e₀ ≤ d_bwd σ + 1) ∨ v / P.k ≤ d_bwd σ + 1 := by
+      left; rw [hv_div, F.hbyz_eq]
+      exact permLead3_bwd_bound F.byzantine F.hbyz F.he_cur_lo F.he_cur_hi σ
+    have hw := (F.exec σ).wordCount_le_of_gst_epoch (hfut σ) hp' hmax' hpv' hfwd hbwd V
+    rw [F.hgst_eq] at hw
+    have hw_r : ((F.exec σ).toRawTrace.scheduledFeverWordCount (permLead3 σ) (F.gst + 2 * P.Δ)
+        ((F.exec σ).tStar (hfut σ)) V : ℝ) ≤
+        ((d_fwd σ + d_bwd σ + 6 : ℕ) : ℝ) * (P.n : ℝ) := by exact_mod_cast hw
+    push_cast at hw_r
+    exact hw_r
+  have hcard_pos : (0 : ℝ) < (Fintype.card (Fin 3 → Equiv.Perm (Fin P.n)) : ℝ) := by
+    exact_mod_cast Fintype.card_pos (α := Fin 3 → Equiv.Perm (Fin P.n))
+  have hsum_le := Finset.sum_le_sum fun σ (_ : σ ∈ Finset.univ) => hpt σ
+  let C : ℝ := (Fintype.card (Fin 3 → Equiv.Perm (Fin P.n)) : ℝ)
+  have hC_ne : C ≠ 0 := ne_of_gt hcard_pos
+  have hsum_w :
+      (∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+          (((d_fwd σ : ℝ) + (d_bwd σ : ℝ) + 6) * (P.n : ℝ))) / C =
+        (((∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 1 * shiftPerm P (m + 1)) : ℝ)) / C) +
+          ((∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 2 * 1) : ℝ)) / C) +
+          ((∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 1 * (shiftPerm P m * revPerm P)) : ℝ)) / C) +
+          ((∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 0 * revPerm P) : ℝ)) / C) + 6) * (P.n : ℝ) := by
+    have hlin : (∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+          (((d_fwd σ : ℝ) + (d_bwd σ : ℝ) + 6) * (P.n : ℝ))) =
+        ((∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 1 * shiftPerm P (m + 1)) : ℝ)) +
+          (∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 2 * 1) : ℝ)) +
+          (∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 1 * (shiftPerm P m * revPerm P)) : ℝ)) +
+          (∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (σ 0 * revPerm P) : ℝ)) + 6 * C) * (P.n : ℝ) := by
+      have h1 : ∀ σ : Fin 3 → Equiv.Perm (Fin P.n),
+          (((d_fwd σ : ℝ) + (d_bwd σ : ℝ) + 6) * (P.n : ℝ)) =
+            ((leadingByzCount F.byzantine (σ 1 * shiftPerm P (m + 1)) : ℝ) +
+              (leadingByzCount F.byzantine (σ 2 * 1) : ℝ) +
+              (leadingByzCount F.byzantine (σ 1 * (shiftPerm P m * revPerm P)) : ℝ) +
+              (leadingByzCount F.byzantine (σ 0 * revPerm P) : ℝ) + 6) * (P.n : ℝ) := by
+        intro σ; dsimp only [d_fwd, d_bwd]; push_cast; simp only [mul_one]; ring
+      simp_rw [h1, ← Finset.sum_mul, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+        nsmul_eq_mul]
+      change ((∑ x : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (x 1 * shiftPerm P (m + 1)) : ℝ)) +
+          (∑ x : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (x 2 * 1) : ℝ)) +
+          (∑ x : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (x 1 * (shiftPerm P m * revPerm P)) : ℝ)) +
+          (∑ x : Fin 3 → Equiv.Perm (Fin P.n),
+            (leadingByzCount F.byzantine (x 0 * revPerm P) : ℝ)) + C * 6) * (P.n : ℝ) = _
+      ring
+    rw [hlin]
+    field_simp
+  have havg_le : (∑ σ, ((F.exec σ).toRawTrace.scheduledFeverWordCount (permLead3 σ)
+        (F.gst + 2 * P.Δ) ((F.exec σ).tStar (hfut σ)) V : ℝ)) / C ≤
+      (4 * expectedLeadingByz F.byzantine + 6) * (P.n : ℝ) := by
+    calc (∑ σ, ((F.exec σ).toRawTrace.scheduledFeverWordCount (permLead3 σ) (F.gst + 2 * P.Δ)
+            ((F.exec σ).tStar (hfut σ)) V : ℝ)) / C
+        ≤ (∑ σ : Fin 3 → Equiv.Perm (Fin P.n),
+            (((d_fwd σ : ℝ) + (d_bwd σ : ℝ) + 6) * (P.n : ℝ))) / C :=
+          div_le_div_of_nonneg_right hsum_le (le_of_lt hcard_pos)
+      _ = (4 * expectedLeadingByz F.byzantine + 6) * (P.n : ℝ) := by
+          rw [hsum_w, avg_fin3_leadingByz F.byzantine (shiftPerm P (m + 1)) 1,
+            avg_fin3_leadingByz F.byzantine 1 2,
+            avg_fin3_leadingByz F.byzantine (shiftPerm P m * revPerm P) 1,
+            avg_fin3_leadingByz F.byzantine (revPerm P) 0]
+          ring
+  have hlt := expectedLeadingByz_lt_half F.hbyz
+  have hn : (0 : ℝ) < (P.n : ℝ) := by exact_mod_cast P.hn
+  nlinarith
+
 end RandomLeaders
 
 /-! ### Part 2: Bounded Clock Drift & Oscillating Synchrony (Section 5.2, lines 508–536) -/
 
 section BoundedDrift
 
-/-- Continuous-time model of Fever under bounded hardware clock drift `ρ` and oscillating
-synchronous/asynchronous intervals `(t_i, t_i + ℓ)` (Section 5.2, lines 508–536 of
-`arXiv:2301.09881`).
+/-- **Section 5.2 Atomic-Clock Drift Budget for `DriftingFeverExecution`**: verifies the sharp
+repaired spacing condition `(1 + ρ)/(1 - ρ) * Γ + (1 + ρ) * (x_vc + 3) * Δ < k * Γ`, the
+post-restoration spread drift budget `syncRestoredSpread + 2ρ(2T_max) ≤ Γ`, and the QC latency
+drift budget `2ρ(2T_max) ≤ (1 - ρ)u` for `k = 3`, `Δ = 1`, `x_vc = 2`, `x = 6` (`Γ = 6`),
+`u = 10⁻²`, `ρ = 1 / (10⁸ yr)`, and `T_max = 10⁵ yr`. -/
+theorem atomic_clock_drift_budget_drift :
+    let yearSec : ℝ := 31557600
+    let k : ℕ := 3
+    let Δ : ℝ := 1
+    let x_vc : ℝ := 2
+    let Γ : ℝ := 6
+    let u : ℝ := (1 : ℝ) / 100
+    let ρ : ℝ := 1 / (100000000 * yearSec)
+    let T_max : ℝ := 100000 * yearSec
+    let restored := max ((1 + ρ) * Δ) ((2 * ρ / (1 - ρ)) * Γ + (1 + ρ) * (x_vc + 3) * Δ)
+    (1 + ρ) / (1 - ρ) * Γ + (1 + ρ) * (x_vc + 3) * Δ < (k : ℝ) * Γ ∧
+      restored + 2 * ρ * (2 * T_max) ≤ Γ ∧
+      2 * ρ * (2 * T_max) ≤ (1 - ρ) * u := by
+  norm_num
 
-The model abstracts the three structural clock-spread properties established in Section 5.2:
-1. Initial partial clock synchronisation with tighter bound `Δ₀ ≤ Δ` (`(†_{Δ₀, 0})`).
-2. Every synchronous interval `(t_i, t_i + ℓ)` during which `(†_{Γ, τ})` holds contains a
-   resynchronisation point `τ_s ∈ [t_i, t_i + ℓ]` where `(†_{Δ₀, τ_s})` is restored.
-3. Between any resynchronisation point `τ₀` and a later time `τ ≥ τ₀`, clock drift at rate `≤ ρ`
-   per clock (relative rate `≤ 2 * ρ`), combined with VC jumps (which preserve spread up to
-   drift) and QC jumps (which reset spread to at most `Γ - (1 - ρ) * u` thanks to minimum QC
-   formation latency `u`), keeps the spread bounded by
-   `max Δ₀ (Γ - (1 - ρ) * u) + 2 * ρ * (τ - τ₀)`. -/
+/-- Abstract Section 5.2 bounded clock drift wrapper preserved for backwards compatibility. -/
 structure BoundedDriftModel (P : FeverParams) where
-  /-- Set of Byzantine processors (`|B| ≤ t`). -/
+  /-- Byzantine processor subset. -/
   byzantine : Finset (Fin P.n)
   /-- Resilience bound `|B| ≤ t`. -/
   hbyz : byzantine.card ≤ P.t
-  /-- Local clock values `clock p τ` of processor `p` at global time `τ`. -/
+  /-- Local clock trajectory `clock p τ`. -/
   clock : Fin P.n → ℝ → ℝ
-  /-- Hardware clock drift rate `ρ` (`0 ≤ ρ < 1`). -/
+  /-- Hardware drift rate `ρ`. -/
   ρ : ℝ
-  /-- Drift rate is non-negative. -/
+  /-- `0 ≤ ρ`. -/
   hρ_nonneg : 0 ≤ ρ
-  /-- Drift rate is strictly less than `1`. -/
+  /-- `ρ < 1`. -/
   hρ_lt_one : ρ < 1
-  /-- Tighter resynchronisation spread `Δ₀` (in Section 5.2, `Δ₀ = Δ` with `Γ = 2 * Δ`). -/
+  /-- Post-resynchronization spread bound `Δ₀ ≤ Δ`. -/
   Δ₀ : ℝ
   /-- `Δ₀ ≤ Δ`. -/
   hΔ₀_le : Δ₀ ≤ P.Δ
-  /-- Minimum elapsed time `u > 0` between `t + 1` correct processors entering a view and a
-  correct processor seeing a QC for that view (line 525). -/
+  /-- Minimum QC formation latency `u > 0`. -/
   u : ℝ
   /-- `0 < u`. -/
   hu_pos : 0 < u
-  /-- Length `ℓ ≥ 0` of each synchronous interval `(t_i, t_i + ℓ)` (line 514: `ℓ = 3(t + 3)Γ`). -/
+  /-- Synchronous interval length `ℓ ≥ 0`. -/
   ℓ : ℝ
   /-- `0 ≤ ℓ`. -/
   hℓ_nonneg : 0 ≤ ℓ
-  /-- Maximum separation `T_max > 0` between consecutive synchronous intervals (line 524). -/
-  T_max : ℝ
-  /-- `0 < T_max`. -/
-  hT_pos : 0 < T_max
-  /-- Sequence `(t_i)_{i ≥ 0}` of start times of synchronous intervals `(t_i, t_i + ℓ)`. -/
+  /-- Maximum gap `tMax > 0` between consecutive synchronous intervals. -/
+  tMax : ℝ
+  /-- `0 < tMax`. -/
+  hT_pos : 0 < tMax
+  /-- Sequence `(t_i)_{i ≥ 0}` of synchronous interval start times. -/
   syncStart : ℕ → ℝ
-  /-- `0 ≤ t_0`. -/
   hsync_zero_nonneg : 0 ≤ syncStart 0
-  /-- `t_0 < T_max` (line 524). -/
-  hsync_zero_lt : syncStart 0 < T_max
-  /-- Consecutive intervals are disjoint: `t_i + ℓ ≤ t_{i+1}` (line 517). -/
+  hsync_zero_lt : syncStart 0 < tMax
   hsync_step_ge : ∀ i, syncStart i + ℓ ≤ syncStart (i + 1)
-  /-- Consecutive intervals occur within `T_max`: `t_{i+1} - t_i < T_max` (line 524). -/
-  hsync_step_lt : ∀ i, syncStart (i + 1) - syncStart i < T_max
-  /-- Synchronous intervals cover all non-negative times (`t_i → ∞`). -/
+  hsync_step_lt : ∀ i, syncStart (i + 1) - syncStart i < tMax
   hsync_unbounded : ∀ τ : ℝ, ∃ i : ℕ, τ < syncStart i
-  /-- Initial tighter clock synchronisation `(†_{Δ₀, 0})` (line 526). -/
   hinit_tight : PartialClockSync P byzantine Δ₀ (fun p => clock p 0)
-  /-- Bullet 1 (line 530): if `(†_{Γ, τ})` holds throughout `[0, t_i + ℓ]`, then the synchronous
-  interval `[t_i, t_i + ℓ]` restores `(†_{Δ₀, τ_s})` at some `τ_s ∈ [t_i, t_i + ℓ]`. -/
   hsync_restore : ∀ i,
     (∀ τ, 0 ≤ τ → τ ≤ syncStart i + ℓ → PartialClockSync P byzantine P.Γ (fun p => clock p τ)) →
     ∃ τs, syncStart i ≤ τs ∧ τs ≤ syncStart i + ℓ ∧
       PartialClockSync P byzantine Δ₀ (fun p => clock p τs)
-  /-- Bullets 2–3 (lines 531–532): starting from any time `τ₀ ≥ 0` with spread `Γ₀`
-  (`(†_{Γ₀, τ₀})`), by time `τ ≥ τ₀` the spread grows by at most `2 * ρ * (τ - τ₀)` from
-  `max Γ₀ (Γ - (1 - ρ) * u)` (VC jumps do not increase spread; QC jumps reset spread to at most
-  `Γ - (1 - ρ) * u`). -/
   hspread_evolution : ∀ τ₀ τ Γ₀, 0 ≤ τ₀ → τ₀ ≤ τ →
     PartialClockSync P byzantine Γ₀ (fun p => clock p τ₀) →
     PartialClockSync P byzantine (max Γ₀ (P.Γ - (1 - ρ) * u) + 2 * ρ * (τ - τ₀))
@@ -357,77 +798,19 @@ namespace BoundedDriftModel
 
 variable {P : FeverParams} (M : BoundedDriftModel P)
 
-/-- **Section 5.2 Preservation Theorem** (lines 528–535 of `arXiv:2301.09881`): if the drift over
-`2 * T_max` (the maximum elapsed time from a resynchronisation point `τ_s ≥ t_{i-1}` to any
-point `τ < t_{i+1}`) fits within the headroom `min (Γ - Δ₀) ((1 - ρ) * u)`, then partial clock
-synchronisation `(†_{Γ, τ})` holds for **all** `τ ≥ 0`. -/
+/-- Global preservation theorem for `BoundedDriftModel`. -/
 theorem partialClockSync_forever
-    (hbudget_Δ : M.Δ₀ + 2 * M.ρ * (2 * M.T_max) ≤ P.Γ)
-    (hbudget_u : 2 * M.ρ * (2 * M.T_max) ≤ (1 - M.ρ) * M.u) :
-    ∀ τ : ℝ, 0 ≤ τ → PartialClockSync P M.byzantine P.Γ (fun p => M.clock p τ) := by
-  have hmax : max M.Δ₀ (P.Γ - (1 - M.ρ) * M.u) + 2 * M.ρ * (2 * M.T_max) ≤ P.Γ := by
-    rcases le_total M.Δ₀ (P.Γ - (1 - M.ρ) * M.u) with hle | hle
-    · rw [max_eq_right hle]; linarith
-    · rw [max_eq_left hle]; linarith
-  have hsync_nonneg : ∀ m : ℕ, 0 ≤ M.syncStart m := by
-    intro m
-    induction m with
-    | zero => exact M.hsync_zero_nonneg
-    | succ m ihm => linarith [M.hsync_step_ge m, M.hℓ_nonneg]
-  have hpropagate : ∀ τ₀ τ, 0 ≤ τ₀ → τ₀ ≤ τ → τ - τ₀ ≤ 2 * M.T_max →
-      PartialClockSync P M.byzantine M.Δ₀ (fun p => M.clock p τ₀) →
-      PartialClockSync P M.byzantine P.Γ (fun p => M.clock p τ) := by
-    intro τ₀ τ hτ₀ hle hdiff hsync₀
-    refine (M.hspread_evolution τ₀ τ M.Δ₀ hτ₀ hle hsync₀).mono ?_
-    have h2ρ : 0 ≤ 2 * M.ρ := by linarith [M.hρ_nonneg]
-    have hdrift : 2 * M.ρ * (τ - τ₀) ≤ 2 * M.ρ * (2 * M.T_max) := by nlinarith
-    linarith
-  -- Prove by induction on `i : ℕ` that `(†_{Γ, τ})` holds for all `0 ≤ τ ≤ syncStart i`.
-  have hind : ∀ i : ℕ, ∀ τ : ℝ, 0 ≤ τ → τ ≤ M.syncStart i →
-      PartialClockSync P M.byzantine P.Γ (fun p => M.clock p τ) := by
-    intro i
-    induction i with
-    | zero =>
-      intro τ hτ0 hτ_le
-      exact hpropagate 0 τ (le_refl 0) hτ0 (by linarith [M.hsync_zero_lt, M.hT_pos]) M.hinit_tight
-    | succ i ih =>
-      -- First extend from `[0, syncStart i]` to `[0, syncStart i + ℓ]`
-      have hbound_i : ∀ τ : ℝ, 0 ≤ τ → τ ≤ M.syncStart i + M.ℓ →
-          PartialClockSync P M.byzantine P.Γ (fun p => M.clock p τ) := by
-        intro τ hτ0 hτ_le
-        rcases le_or_gt τ (M.syncStart i) with hle | hgt
-        · exact ih τ hτ0 hle
-        · have hτ_le_next : τ ≤ M.syncStart (i + 1) := le_trans hτ_le (M.hsync_step_ge i)
-          cases i with
-          | zero =>
-            exact hpropagate 0 τ (le_refl 0) hτ0
-              (by linarith [M.hsync_zero_lt, M.hsync_step_lt 0]) M.hinit_tight
-          | succ j =>
-            have hprev_all : ∀ τ', 0 ≤ τ' → τ' ≤ M.syncStart j + M.ℓ →
-                PartialClockSync P M.byzantine P.Γ (fun p => M.clock p τ') :=
-              fun τ' h0 hle' => ih τ' h0 (le_trans hle' (M.hsync_step_ge j))
-            obtain ⟨τs, hτs_ge, _, hτs_sync⟩ := M.hsync_restore j hprev_all
-            have hτs_le_τ : τs ≤ τ := by linarith [M.hsync_step_ge j]
-            exact hpropagate τs τ (le_trans (hsync_nonneg j) hτs_ge) hτs_le_τ
-              (by linarith [M.hsync_step_lt j, M.hsync_step_lt (j + 1)]) hτs_sync
-      -- Now restore at `syncStart i` and propagate across `[syncStart i, syncStart (i + 1)]`.
-      obtain ⟨τs, hτs_ge, hτs_le, hτs_sync⟩ := M.hsync_restore i hbound_i
-      intro τ hτ0 hτ_le
-      rcases le_or_gt τ τs with hle | hgt
-      · exact hbound_i τ hτ0 (le_trans hle hτs_le)
-      · exact hpropagate τs τ (le_trans (hsync_nonneg i) hτs_ge) (le_of_lt hgt)
-          (by linarith [M.hsync_step_lt i, M.hT_pos]) hτs_sync
-  intro τ hτ0
-  obtain ⟨i, hi⟩ := M.hsync_unbounded τ
-  exact hind i τ hτ0 (le_of_lt hi)
+    (hbudget_Δ : M.Δ₀ + 2 * M.ρ * (2 * M.tMax) ≤ P.Γ)
+    (hbudget_u : 2 * M.ρ * (2 * M.tMax) ≤ (1 - M.ρ) * M.u) :
+    ∀ τ : ℝ, 0 ≤ τ → PartialClockSync P M.byzantine P.Γ (fun p => M.clock p τ) :=
+  partialClockSync_forever_core M.byzantine M.clock M.ρ M.Δ₀ M.u M.ℓ M.tMax M.hρ_nonneg
+    M.hℓ_nonneg M.hT_pos M.syncStart M.hsync_zero_nonneg M.hsync_zero_lt M.hsync_step_ge
+    M.hsync_step_lt M.hsync_unbounded M.hinit_tight M.hsync_restore M.hspread_evolution
+    hbudget_Δ hbudget_u
 
 end BoundedDriftModel
 
-/-- **Section 5.2 Concrete Atomic-Clock Instantiation** (lines 522–535 of `arXiv:2301.09881`):
-with `Δ = 1` s, `Γ = 2` s, `u = 10⁻²` s, atomic-clock drift `ρ = 1 s / (10⁸ years)` (with
-`1 year = 31557600 s`), and synchronous interval gap `T_max = 10⁵ years`, both drift budget
-inequalities of `BoundedDriftModel.partialClockSync_forever` hold with strict slack (the drift
-budget is `≈ 5 × 10⁵` years, well above `2 * T_max = 2 × 10⁵` years). -/
+/-- Concrete Section 5.2 atomic-clock drift budget verification for `BoundedDriftModel`. -/
 theorem atomic_clock_drift_budget :
     let yearSec : ℝ := 31557600
     let Δ : ℝ := 1

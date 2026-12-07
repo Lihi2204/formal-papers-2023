@@ -68,7 +68,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.01041v1`), Section 4.1–4.2:
+- `main.tex` (`arXiv:2301.01041v2`), Section 4.1–4.2:
   - Equations `(eq:tfmaj)`, `(eq:tfYred)`, `(eq:dynsysYred)` and stationary-point/nullcline/turning
     point analysis (lines 851–905, 1041–1047): Section 1 below.
   - Saddle Jacobian `J`, eigenvalues `-7 ± √73`, eigenvectors, and uniqueness of the two local

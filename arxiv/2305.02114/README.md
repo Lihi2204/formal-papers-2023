@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2305.02114v1` — *A study on the Weibull and Pareto distributions motivated by Chvátal's theorem*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Cheng Li, Ze-Chun Hu, and Qian-Qian Zhou, *"A study on the Weibull and Pareto distributions motivated by Chvátal's theorem"* (`arXiv:2305.02114v1`, submitted `2023-05-03`), covering all results in Sections 2 and 3 (the Weibull and Pareto distributions) without custom axioms or open-conjecture hypotheses.
 
 ## Formalization Notes

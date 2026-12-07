@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2308.10887`: A $T(L)$ Theorem for Calderón–Zygmund Operators in $\mathrm{BMO}(\mathbb{R}^d)$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of Andrei V. Vasin,
 *"A T(L) theorem for the Calderón–Zygmund operators in $\mathrm{BMO}(\mathbb{R}^d)$"*
 (`arXiv:2308.10887v1`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`,

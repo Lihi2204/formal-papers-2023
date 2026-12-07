@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dimitrios Tyrovolas, Sotiris A. Tegos,
    Vasilis K. Papanikolaou, Yue Xiao, Prodromos-Vasileios Mekikis, Panagiotis D. Diamantoulakis,
    Sotiris Ioannidis, Christos K. Liaskos, George K. Karagiannidis, "Zero-Energy Reconfigurable
-   Intelligent Surfaces (zeRIS)", arXiv:2305.07686 (v1), https://arxiv.org/abs/2305.07686.
+   Intelligent Surfaces (zeRIS)", arXiv:2305.07686 (v3), https://arxiv.org/abs/2305.07686.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,6 @@ module
 public import Papers.arxiv_2305_07686.ChannelModel
 public import Papers.arxiv_2305_07686.DistributionTheory
 public import Papers.arxiv_2305_07686.OutageApproximations
-public import PaperLib.Probability.CentralLimitTheorem.BerryEsseen.Rate
 public import PaperLib.Probability.Moments.GaussianMomentMatching
 public import Mathlib.Analysis.Fourier.AddCircle
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -31,6 +30,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import PaperLib.Probability.CentralLimitTheorem.BerryEsseen.Rate
 import TauCeti.Analysis.SpecialFunctions.BesselI
 import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 import TauCeti.Probability.Cdf
@@ -76,7 +76,7 @@ Element Splitting (ES) under standard Lean axioms.
 None (all closed-form approximations use the corrected expressions from `OutageApproximations`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Set Finset Filter
 open scoped BigOperators ENNReal NNReal Topology
@@ -642,11 +642,11 @@ theorem bsESOutage_exact_of_le {Ω₀ : Type*} [MeasurableSpace Ω₀] {P : Meas
     jointOutageProb P
         (fun ω ↦ esEnergyHarvested link N1 (fun i ↦ h1 i ω))
         (fun _ ↦ esEnergyReq link N2)
-        (fun ω ↦ esRate link N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω))
+        (fun ω ↦ esRate link 1 N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω))
         Rthr = 1 := by
   rw [jointOutageProb_def, show
     {ω | esEnergyHarvested link N1 (fun i ↦ h1 i ω) ≤ esEnergyReq link N2 ∨
-      esRate link N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω) ≤ Rthr} = Set.univ from
+      esRate link 1 N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω) ≤ Rthr} = Set.univ from
     Set.eq_univ_iff_forall.mpr fun ω ↦ Or.inl
       ((esEnergyHarvested_le_esEnergyReq_iff_bs hlink hN (fun i ↦ hh1 i ω)).mpr hle),
     probReal_univ]
@@ -661,7 +661,7 @@ theorem bsESOutage_exact_of_lt {Ω₀ : Type*} [MeasurableSpace Ω₀] {P : Meas
     jointOutageProb P
         (fun ω ↦ esEnergyHarvested link N1 (fun i ↦ h1 i ω))
         (fun _ ↦ esEnergyReq link N2)
-        (fun ω ↦ esRate link N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω))
+        (fun ω ↦ esRate link 1 N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω))
         Rthr =
       P.real {ω | ∑ i ∈ Finset.univ.filter (fun i : Fin link.N ↦ N1 ≤ i.1), ‖h2 i ω‖ ≤
         esRateThresh link Rthr} := by
@@ -701,7 +701,7 @@ theorem bsESOutage_exact_of_N2_eq_one {Ω₀ : Type*} [MeasurableSpace Ω₀] {P
     jointOutageProb P
         (fun ω ↦ esEnergyHarvested link N1 (fun i ↦ h1 i ω))
         (fun _ ↦ esEnergyReq link 1)
-        (fun ω ↦ esRate link N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω))
+        (fun ω ↦ esRate link 1 N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω))
         Rthr =
       bsESOutageApprox link N1 1 Rthr m Omega := by
   rw [bsESOutageApprox_def]
@@ -795,7 +795,7 @@ theorem ueESOutage_exact_factorization {Ω₀ : Type*} [MeasurableSpace Ω₀] {
     jointOutageProb P
         (fun ω ↦ esEnergyHarvested link N1 (fun i ↦ h1 i ω))
         (fun _ ↦ esEnergyReq link N2)
-        (fun ω ↦ esRate link N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω))
+        (fun ω ↦ esRate link 1 N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω))
         Rthr =
       P.real {ω | ∑ i ∈ Finset.univ.filter (fun i : Fin link.N ↦ i.1 < N1), ‖h1 i ω‖ ≤
           esHarvestThresh link N2} +
@@ -811,7 +811,7 @@ theorem ueESOutage_exact_factorization {Ω₀ : Type*} [MeasurableSpace Ω₀] {
   let Y : Ω₀ → ℝ := fun ω ↦ ∑ i ∈ s₂, ‖h1 i ω‖
   have hevent :
       {ω | esEnergyHarvested link N1 (fun i ↦ h1 i ω) ≤ esEnergyReq link N2 ∨
-        esRate link N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω) ≤ Rthr} =
+        esRate link 1 N1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω) ≤ Rthr} =
       {ω | X ω ≤ esHarvestThresh link N2 ∨ Y ω ≤ esRateThresh link Rthr} := by
     ext ω; simp only [Set.mem_ofPred_eq]
     have hE := esEnergyHarvested_le_esEnergyReq_iff_ue hlink N1 N2 (fun i ↦ h1 i ω)
@@ -870,7 +870,7 @@ theorem ueESOutage_exact_of_one {Ω₀ : Type*} [MeasurableSpace Ω₀] {P : Mea
     jointOutageProb P
         (fun ω ↦ esEnergyHarvested link 1 (fun i ↦ h1 i ω))
         (fun _ ↦ esEnergyReq link 1)
-        (fun ω ↦ esRate link 1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω))
+        (fun ω ↦ esRate link 1 1 (fun i ↦ h1 i ω) (fun i ↦ h2 i ω))
         Rthr =
       ueESOutageApprox link 1 1 Rthr m Omega := by
   have hpν := TauCeti.Probability.isProbabilityMeasure_nakagamiMeasure hm hOmega

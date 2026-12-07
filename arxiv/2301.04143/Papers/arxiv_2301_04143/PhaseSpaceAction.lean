@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex S. Arvanitakis, "Topological defects
-   as lagrangian correspondences", arXiv:2301.04143 (v1), https://arxiv.org/abs/2301.04143v1, DOI:
+   as lagrangian correspondences", arXiv:2301.04143 (v3), https://arxiv.org/abs/2301.04143v3, DOI:
    https://doi.org/10.1103/PhysRevD.107.066016. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Phase-Space Action, Type 1 Canonical Transformations, and Dirac Quantization
 
 This module formalizes Section 1 and the Dirac quantization condition of Section 2 of
-`arXiv:2301.04143v1` (`arXivV3.tex`), under standard Lean axioms.
+`arXiv:2301.04143v3` (`arXivV3.tex`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Formalization of *Spatially-Coupled QLDPC Codes* (`arXiv:2305.00137v6`)
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Siyi Yang and Robert Calderbank, *Spatially-Coupled QLDPC Codes* (`arXiv:2305.00137v6`, *Quantum* **9**, 1693 (2025)).
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aritram Dhar, Avi Mukhopadhyay, "A
    bijective proof of an identity of Berkovich and Uncu", arXiv:2309.07785,
-   https://arxiv.org/abs/2309.07785v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2309.07785v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the strict-partition BG-rank generating functions and $q$-series identities
 of Aritram Dhar and Avi Mukhopadhyay, *"A bijective proof of an identity of Berkovich and Uncu"*
-(`arXiv:2309.07785v1`), under standard Lean axioms:
+(`arXiv:2309.07785v3`), under standard Lean axioms:
 
 1. **Strict-partition BG-rank counts and bounded generating series**:
    Defines the unbounded strict-partition count `strictBgCount` ($p_k^d(n)$), the bounded count
@@ -83,7 +83,7 @@ of Aritram Dhar and Avi Mukhopadhyay, *"A bijective proof of an identity of Berk
 
 ## Source correspondence
 
-Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v1`)
+Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v3`)
 
 - Abstract and Section 1 (, lines 77–133):
   - Equation (1.1): `strictBgGenPoly_two_mul_add`,

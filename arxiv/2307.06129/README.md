@@ -1,19 +1,21 @@
 # Channel Estimation for Beyond Diagonal Reconfigurable Intelligent Surfaces with Group-Connected Architectures
 
-Lean 4 formalization of Hongyu Li, Yumeng Zhang, and Bruno Clerckx, *Channel Estimation for Beyond Diagonal Reconfigurable Intelligent Surfaces with Group-Connected Architectures* (`arXiv:2307.06129v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Hongyu Li, Yumeng Zhang, and Bruno Clerckx, *Channel Estimation for Beyond Diagonal Reconfigurable Intelligent Surfaces with Group-Connected Architectures* (`arXiv:2307.06129v3`).
 
 ## Formalization Notes
 
 None.
 
-All compiled definitions, equations `(1)`–`(13)`, Remark 1, Lemma 1, Lemma 2, and Theorem 1 in `V5.tex` (`arXiv:2307.06129v1`) hold as stated under the standing system model assumptions (`N ≥ 1`, `G ≥ 1`, `\bar{M} ≥ 1`, `P_\mathrm{u} > 0`, `\widehat{\sigma}^2 ≥ 0`, full row rank `\mathsf{rank}(\widehat{\mathbf{\Phi}}) = G \bar{M}^2`).
+All compiled definitions, equations `(1)`–`(13)`, Remark 1, Lemma 1, Lemma 2, and Theorem 1 in `V5.tex` (`arXiv:2307.06129v3`) hold as stated under the standing system model assumptions (`N ≥ 1`, `G ≥ 1`, `\bar{M} ≥ 1`, `P_\mathrm{u} > 0`, `\widehat{\sigma}^2 ≥ 0`, full row rank `\mathsf{rank}(\widehat{\mathbf{\Phi}}) = G \bar{M}^2`).
 
 ## Source & Attribution
 
 - **Title**: *Channel Estimation for Beyond Diagonal Reconfigurable Intelligent Surfaces with Group-Connected Architectures*
 - **Author(s)**: Hongyu Li, Yumeng Zhang, Bruno Clerckx
 - **Copyright**: Copyright © 2023 Hongyu Li, Yumeng Zhang, Bruno Clerckx (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.06129 (`arXiv:2307.06129v1`); arXiv eess.SP (2023)
+- **Source**: https://arxiv.org/abs/2307.06129 (`arXiv:2307.06129v3`); arXiv eess.SP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

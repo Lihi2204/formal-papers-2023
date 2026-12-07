@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mykola Semenyakin, Yevheniia Cheipesh, and
    Yaroslav Herasymenko, "Classifying fermionic states via many-body correlation measures",
-   arXiv:2309.07956v1, https://arxiv.org/abs/2309.07956v1, DOI:
+   arXiv:2309.07956v3, https://arxiv.org/abs/2309.07956v3, DOI:
    https://doi.org/10.22331/q-2025-04-15-1705, Quantum 9, 1705 (2025). Original paper copyright
    (c) 2025 Mykola Semenyakin, Yevheniia Cheipesh, and Yaroslav Herasymenko, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Positivity
 This module formalizes the dilute / fixed-$k$ Poisson asymptotic analysis of the Haar-averaged
 twisted purity $\langle \omega_k \rangle$ and its generating polynomial from Appendix E
 (Eqs. (59)–(60), lines 698–707) of *Classifying fermionic states via many-body correlation measures*
-(`arXiv:2309.07956v1`). All results are proved under standard Lean axioms.
+(`arXiv:2309.07956v3`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 

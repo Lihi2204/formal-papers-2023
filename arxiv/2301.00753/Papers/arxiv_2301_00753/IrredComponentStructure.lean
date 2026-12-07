@@ -34,8 +34,7 @@ describing the `ZMod p`-structure and `(ZMod p)[X]`-submodule lattice of each co
    equals `fpSpan r` for any nonzero `r ∈ C`.
 5. **Lemma 3.4(4) (`canonicalIrredSubcode`, `card_irredSubcodeIndex`)**:
    There are exactly `p ^ deg f + 1` irreducible additive cyclic subcodes of `N_f`, namely
-   `fpSpan (ω • u_f)` and `fpSpan (u_f + A • (ω • u_f))` for `A ∈ (ZMod p)[X]` with
-   `deg A < deg f`.
+   `fpSpan u_f` and `fpSpan ((A + ω) * u_f)` for `A ∈ (ZMod p)[X]` with `deg A < deg f`.
 
 ## Formalization Notes
 
@@ -44,7 +43,7 @@ describing the `ZMod p`-structure and `(ZMod p)[X]`-submodule lattice of each co
   `(p^{2k} - 1) / (p^k - 1) = p^k + 1`, specializing to `2^k + 1` when `p = 2`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial Submodule
 
@@ -197,13 +196,13 @@ end PolyCoordinates
 section IrredComponentLemmas
 
 /-- The standard generator `u_f = (X^n - 1) / f(X)` of the `f`-component submodule `N_f`. -/
-noncomputable def componentGen (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
+@[expose] noncomputable def componentGen (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
     [Algebra (ZMod p) F] (n : ℕ) (f : (ZMod p)[X]) : PolyQuot F n :=
   mkPolyQuot n ((cofactor n f).map (algebraMap (ZMod p) F))
 
 theorem componentGen_def (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
     [Algebra (ZMod p) F] (n : ℕ) (f : (ZMod p)[X]) :
-    componentGen p F n f = mkPolyQuot n ((cofactor n f).map (algebraMap (ZMod p) F)) := rfl
+    componentGen p F n f = mkPolyQuot n ((cofactor n f).map (algebraMap (ZMod p) F)) := by rfl
 
 theorem componentGen_mem_componentSubmodule {p : ℕ} [Fact p.Prime] (F : Type*) [Field F]
     [Algebra (ZMod p) F] (n : ℕ) (f : (ZMod p)[X]) :
@@ -645,8 +644,9 @@ noncomputable def polyBelowDegEquiv (p : ℕ) [Fact p.Prime] (f : (ZMod p)[X])
       simp only [hne, ↓reduceIte]
     · intro hj; exact absurd (Finset.mem_univ j) hj
 
-noncomputable instance instFintypeIrredSubcodeIndex (p : ℕ) [Fact p.Prime] (f : (ZMod p)[X]) :
-    Fintype (IrredSubcodeIndex p f) := by
+/-- Scoped `Fintype` instance for `IrredSubcodeIndex p f`. -/
+noncomputable scoped instance instFintypeIrredSubcodeIndex (p : ℕ) [Fact p.Prime]
+    (f : (ZMod p)[X]) : Fintype (IrredSubcodeIndex p f) := by
   classical
   by_cases hf0 : 0 < f.natDegree
   · let _ : Fintype {A : (ZMod p)[X] // A.natDegree < f.natDegree} :=
@@ -663,27 +663,28 @@ theorem card_irredSubcodeIndex (p : ℕ) [Fact p.Prime] (f : (ZMod p)[X]) (hf0 :
   simp [ZMod.card]
 
 /-- Canonical generator element in `N_f` corresponding to `idx : IrredSubcodeIndex p f`:
-`none ↦ ω * u_f`, and `some A ↦ u_f + A • (ω * u_f)`. -/
-noncomputable def canonicalIrredGenElem (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
+`none ↦ u_f`, and `some A ↦ A • u_f + ω * u_f = (A + ω) * u_f` (Eq. (3.3)). -/
+@[expose] noncomputable def canonicalIrredGenElem (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
     [Algebra (ZMod p) F] (ω : F) (n : ℕ) (f : (ZMod p)[X])
     (idx : IrredSubcodeIndex p f) : PolyQuot F n :=
   match idx with
-  | none => mkPolyQuot n (Polynomial.C ω) * componentGen p F n f
+  | none => componentGen p F n f
   | some A =>
-      componentGen p F n f + A.1 • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f)
+      A.1 • componentGen p F n f + mkPolyQuot n (Polynomial.C ω) * componentGen p F n f
 
 theorem canonicalIrredGenElem_def (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
     [Algebra (ZMod p) F] (ω : F) (n : ℕ) (f : (ZMod p)[X])
     (idx : IrredSubcodeIndex p f) :
     canonicalIrredGenElem p F ω n f idx =
       match idx with
-      | none => mkPolyQuot n (Polynomial.C ω) * componentGen p F n f
+      | none => componentGen p F n f
       | some A =>
-          componentGen p F n f + A.1 • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := rfl
+          A.1 • componentGen p F n f + mkPolyQuot n (Polynomial.C ω) * componentGen p F n f := by
+  rfl
 
 /-- Canonical irreducible additive cyclic subcode of `N_f` generated over `(ZMod p)[X]`
 by `canonicalIrredGenElem p F ω n f idx`. -/
-noncomputable def canonicalIrredSubcode (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
+@[expose] noncomputable def canonicalIrredSubcode (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
     [Algebra (ZMod p) F] (ω : F) (n : ℕ) (f : (ZMod p)[X])
     (idx : IrredSubcodeIndex p f) : Submodule (ZMod p)[X] (PolyQuot F n) :=
   fpSpan (canonicalIrredGenElem p F ω n f idx)
@@ -692,7 +693,7 @@ theorem canonicalIrredSubcode_def (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
     [Algebra (ZMod p) F] (ω : F) (n : ℕ) (f : (ZMod p)[X])
     (idx : IrredSubcodeIndex p f) :
     canonicalIrredSubcode p F ω n f idx =
-      fpSpan (canonicalIrredGenElem p F ω n f idx) := rfl
+      fpSpan (canonicalIrredGenElem p F ω n f idx) := by rfl
 
 theorem canonicalIrredGenElem_mem {p n : ℕ} [Fact p.Prime] (F : Type*) [Field F]
     [Algebra (ZMod p) F] (ω : F) (f : (ZMod p)[X]) (idx : IrredSubcodeIndex p f) :
@@ -700,8 +701,8 @@ theorem canonicalIrredGenElem_mem {p n : ℕ} [Fact p.Prime] (F : Type*) [Field 
   have hu := componentGen_mem_componentSubmodule F n f
   have hwu := smul_mem_componentSubmodule_of_field f ω hu
   cases idx with
-  | none => exact hwu
-  | some A => exact add_mem hu ((componentSubmodule p F n f).smul_mem A.1 hwu)
+  | none => exact hu
+  | some A => exact add_mem ((componentSubmodule p F n f).smul_mem A.1 hu) hwu
 
 theorem canonicalIrredGenElem_ne_zero {p n : ℕ} [Fact p.Prime] (hcop : Nat.Coprime n p)
     {F : Type*} [Field F] [Algebra (ZMod p) F] {ω : F} [QuadraticBasis p F ω]
@@ -710,18 +711,18 @@ theorem canonicalIrredGenElem_ne_zero {p n : ℕ} [Fact p.Prime] (hcop : Nat.Cop
   have hu0 := componentGen_ne_zero hcop F hf
   have hdisj := disjoint_fpSpan_componentGen (ω := ω) hcop hf
   cases idx with
-  | none => exact omega_mul_ne_zero_of_ne_zero (p := p) (ω := ω) hu0
+  | none => exact hu0
   | some A =>
     intro h0
-    have heq : componentGen p F n f =
-        (-A.1) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
-      rw [neg_smul]; exact eq_neg_of_add_eq_zero_left h0
-    have hmem : componentGen p F n f ∈
+    have heq : mkPolyQuot n (Polynomial.C ω) * componentGen p F n f =
+        (-A.1) • componentGen p F n f := by
+      rw [neg_smul]; exact eq_neg_of_add_eq_zero_right h0
+    have hmem : mkPolyQuot n (Polynomial.C ω) * componentGen p F n f ∈
         fpSpan (p := p) (componentGen p F n f) ⊓
           fpSpan (p := p) (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) :=
-      ⟨mem_fpSpan_iff.mpr ⟨1, one_smul _ _⟩, mem_fpSpan_iff.mpr ⟨-A.1, heq.symm⟩⟩
+      ⟨mem_fpSpan_iff.mpr ⟨-A.1, heq.symm⟩, mem_fpSpan_iff.mpr ⟨1, one_smul _ _⟩⟩
     rw [disjoint_iff.mp hdisj, Submodule.mem_bot] at hmem
-    exact hu0 hmem
+    exact omega_mul_ne_zero_of_ne_zero (p := p) (ω := ω) hu0 hmem
 
 /-- **Lemma 3.4(4)**: The `p ^ deg f + 1` canonical subcodes
 `canonicalIrredSubcode p F ω n f idx` are pairwise distinct, proper, nonzero subcodes of
@@ -763,7 +764,7 @@ theorem canonicalIrredSubcode_injective {p n : ℕ} [Fact p.Prime] (hcop : Nat.C
   intro i j hij
   have hdisj := disjoint_iff.mp (disjoint_fpSpan_componentGen (ω := ω) hcop hf)
   have hu0 := componentGen_ne_zero hcop F hf
-  have hwu0 := canonicalIrredGenElem_ne_zero (ω := ω) hcop hf none
+  have hwu0 := omega_mul_ne_zero_of_ne_zero (p := p) (ω := ω) hu0
   have hfu : f • componentGen p F n f = 0 :=
     (mem_componentSubmodule_iff_smul_eq_zero hcop hf _).mp
       (componentGen_mem_componentSubmodule F n f)
@@ -803,17 +804,17 @@ theorem canonicalIrredSubcode_injective {p n : ℕ} [Fact p.Prime] (hcop : Nat.C
       rcases mem_fpSpan_iff.mp hmem with ⟨Q, hQ⟩
       dsimp only [canonicalIrredGenElem] at hQ
       rw [smul_add, ← mul_smul] at hQ
-      have hsplit : Q • componentGen p F n f =
-          (1 - Q * B.1) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
+      have hsplit : (1 - Q * B.1) • componentGen p F n f =
+          Q • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
         rw [sub_smul, one_smul]
-        exact eq_sub_of_add_eq hQ
-      have hbot : Q • componentGen p F n f ∈
+        exact (eq_sub_of_add_eq' hQ).symm
+      have hbot : (1 - Q * B.1) • componentGen p F n f ∈
           fpSpan (p := p) (componentGen p F n f) ⊓
             fpSpan (p := p) (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) :=
-        ⟨mem_fpSpan_iff.mpr ⟨Q, rfl⟩, mem_fpSpan_iff.mpr ⟨1 - Q * B.1, hsplit.symm⟩⟩
+        ⟨mem_fpSpan_iff.mpr ⟨1 - Q * B.1, rfl⟩, mem_fpSpan_iff.mpr ⟨Q, hsplit.symm⟩⟩
       rw [hdisj, Submodule.mem_bot] at hbot
-      have hdvdQ := hdvd_of_smul_u Q hbot
-      have hdvd1 : f ∣ 1 - Q * B.1 := hdvd_of_smul_wu _ (hsplit.symm.trans hbot)
+      have hdvd1 : f ∣ 1 - Q * B.1 := hdvd_of_smul_u _ hbot
+      have hdvdQ : f ∣ Q := hdvd_of_smul_wu Q (hsplit.symm.trans hbot)
       have hdvd_one : f ∣ 1 := by
         have := dvd_add hdvd1 (dvd_mul_of_dvd_left hdvdQ B.1)
         simpa using this
@@ -828,17 +829,17 @@ theorem canonicalIrredSubcode_injective {p n : ℕ} [Fact p.Prime] (hcop : Nat.C
       rcases mem_fpSpan_iff.mp hmem with ⟨Q, hQ⟩
       dsimp only [canonicalIrredGenElem] at hQ
       rw [smul_add, ← mul_smul] at hQ
-      have hsplit : Q • componentGen p F n f =
-          (1 - Q * A.1) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
+      have hsplit : (1 - Q * A.1) • componentGen p F n f =
+          Q • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
         rw [sub_smul, one_smul]
-        exact eq_sub_of_add_eq hQ
-      have hbot : Q • componentGen p F n f ∈
+        exact (eq_sub_of_add_eq' hQ).symm
+      have hbot : (1 - Q * A.1) • componentGen p F n f ∈
           fpSpan (p := p) (componentGen p F n f) ⊓
             fpSpan (p := p) (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) :=
-        ⟨mem_fpSpan_iff.mpr ⟨Q, rfl⟩, mem_fpSpan_iff.mpr ⟨1 - Q * A.1, hsplit.symm⟩⟩
+        ⟨mem_fpSpan_iff.mpr ⟨1 - Q * A.1, rfl⟩, mem_fpSpan_iff.mpr ⟨Q, hsplit.symm⟩⟩
       rw [hdisj, Submodule.mem_bot] at hbot
-      have hdvdQ := hdvd_of_smul_u Q hbot
-      have hdvd1 : f ∣ 1 - Q * A.1 := hdvd_of_smul_wu _ (hsplit.symm.trans hbot)
+      have hdvd1 : f ∣ 1 - Q * A.1 := hdvd_of_smul_u _ hbot
+      have hdvdQ : f ∣ Q := hdvd_of_smul_wu Q (hsplit.symm.trans hbot)
       have hdvd_one : f ∣ 1 := by
         have := dvd_add hdvd1 (dvd_mul_of_dvd_left hdvdQ A.1)
         simpa using this
@@ -852,22 +853,23 @@ theorem canonicalIrredSubcode_injective {p n : ℕ} [Fact p.Prime] (hcop : Nat.C
       rcases mem_fpSpan_iff.mp hmem with ⟨Q, hQ⟩
       dsimp only [canonicalIrredGenElem] at hQ
       rw [smul_add, ← mul_smul] at hQ
-      have hsplit : (1 - Q) • componentGen p F n f =
-          (Q * B.1 - A.1) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
-        rw [sub_smul, one_smul, sub_smul, sub_eq_sub_iff_add_eq_add]
+      have hsplit : (Q * B.1 - A.1) • componentGen p F n f =
+          (1 - Q) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
+        rw [sub_smul, sub_smul, one_smul, sub_eq_sub_iff_add_eq_add]
         calc
-          componentGen p F n f + A.1 • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f)
-              = Q • componentGen p F n f +
-                  (Q * B.1) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := hQ.symm
-          _ = (Q * B.1) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) +
-                Q • componentGen p F n f := add_comm _ _
-      have hbot : (1 - Q) • componentGen p F n f ∈
+          (Q * B.1) • componentGen p F n f +
+              Q • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f)
+              = A.1 • componentGen p F n f +
+                mkPolyQuot n (Polynomial.C ω) * componentGen p F n f := hQ
+          _ = mkPolyQuot n (Polynomial.C ω) * componentGen p F n f +
+                A.1 • componentGen p F n f := add_comm _ _
+      have hbot : (Q * B.1 - A.1) • componentGen p F n f ∈
           fpSpan (p := p) (componentGen p F n f) ⊓
             fpSpan (p := p) (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) :=
-        ⟨mem_fpSpan_iff.mpr ⟨1 - Q, rfl⟩, mem_fpSpan_iff.mpr ⟨Q * B.1 - A.1, hsplit.symm⟩⟩
+        ⟨mem_fpSpan_iff.mpr ⟨Q * B.1 - A.1, rfl⟩, mem_fpSpan_iff.mpr ⟨1 - Q, hsplit.symm⟩⟩
       rw [hdisj, Submodule.mem_bot] at hbot
-      have hdvd1Q : f ∣ 1 - Q := hdvd_of_smul_u _ hbot
-      have hdvdQB : f ∣ Q * B.1 - A.1 := hdvd_of_smul_wu _ (hsplit.symm.trans hbot)
+      have hdvdQB : f ∣ Q * B.1 - A.1 := hdvd_of_smul_u _ hbot
+      have hdvd1Q : f ∣ 1 - Q := hdvd_of_smul_wu _ (hsplit.symm.trans hbot)
       have hdvdBA : f ∣ B.1 - A.1 := by
         have h1 : f ∣ (1 - Q) * B.1 + (Q * B.1 - A.1) :=
           dvd_add (dvd_mul_of_dvd_left hdvd1Q B.1) hdvdQB
@@ -902,48 +904,46 @@ theorem exists_canonicalIrredSubcode_eq {p n : ℕ} [Fact p.Prime] (hcop : Nat.C
   have hfu : f • componentGen p F n f = 0 :=
     (mem_componentSubmodule_iff_smul_eq_zero hcop hf _).mp
       (componentGen_mem_componentSubmodule F n f)
-  by_cases hdvdA : f ∣ A₀
+  have hfwu : f • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) = 0 := by
+    rw [zmodPoly_smul_def, ← mul_assoc, mul_comm (mkPolyQuot n (f.map _)), mul_assoc,
+      ← zmodPoly_smul_def, hfu, mul_zero]
+  by_cases hdvdB : f ∣ B₀
   · refine ⟨none, ?_⟩
-    rcases hdvdA with ⟨U, rfl⟩
-    have hr_simp : r = B₀ • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
-      rw [← hr_eq, mul_comm, mul_smul, hfu, smul_zero, zero_add]
+    rcases hdvdB with ⟨U, rfl⟩
+    have hr_simp : r = A₀ • componentGen p F n f := by
+      rw [← hr_eq, mul_comm, mul_smul, hfwu, smul_zero, add_zero]
     have hr_mem_none : r ∈ canonicalIrredSubcode p F ω n f none :=
-      mem_fpSpan_iff.mpr ⟨B₀, hr_simp.symm⟩
+      mem_fpSpan_iff.mpr ⟨A₀, hr_simp.symm⟩
     have hnone_lt := (canonicalIrredSubcode_lt_and_ne_bot (ω := ω) hcop hf none).1
     have h1 := (eq_fpSpan_and_finrank_of_lt_componentSubmodule (ω := ω) hcop hf hC_lt hrC hr0).1
     have h2 := (eq_fpSpan_and_finrank_of_lt_componentSubmodule (ω := ω) hcop hf
       hnone_lt hr_mem_none hr0).1
     exact h1.trans h2.symm
-  · rcases ((irreducible_of_mem_irredFactors hf).coprime_iff_not_dvd.mpr hdvdA).symm with
+  · rcases ((irreducible_of_mem_irredFactors hf).coprime_iff_not_dvd.mpr hdvdB).symm with
       ⟨U, V, hUV⟩
     have hm := monic_of_mem_irredFactors hf
-    let A : (ZMod p)[X] := (U * B₀) %ₘ f
+    let A : (ZMod p)[X] := (U * A₀) %ₘ f
     have hA_deg : A.natDegree < f.natDegree := by
       by_cases hA0 : A = 0
       · rw [hA0, Polynomial.natDegree_zero]; exact natDegree_pos_of_mem_irredFactors hf
-      · exact Polynomial.natDegree_lt_natDegree hA0 (Polynomial.degree_modByMonic_lt (U * B₀) hm)
+      · exact Polynomial.natDegree_lt_natDegree hA0 (Polynomial.degree_modByMonic_lt (U * A₀) hm)
     refine ⟨some ⟨A, hA_deg⟩, ?_⟩
-    have hfwu : f • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) = 0 := by
-      rw [zmodPoly_smul_def, ← mul_assoc, mul_comm (mkPolyQuot n (f.map _)), mul_assoc,
-        ← zmodPoly_smul_def, hfu, mul_zero]
     have hUr : U • r = canonicalIrredGenElem p F ω n f (some ⟨A, hA_deg⟩) := by
-      have hmod := Polynomial.modByMonic_add_div (U * B₀) f
-      have hUB : (U * B₀) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) =
-          A • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
+      have hmod := Polynomial.modByMonic_add_div (U * A₀) f
+      have hUA : (U * A₀) • componentGen p F n f = A • componentGen p F n f := by
         calc
-          (U * B₀) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f)
-              = (A + f * ((U * B₀) /ₘ f)) •
-                  (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
+          (U * A₀) • componentGen p F n f
+              = (A + f * ((U * A₀) /ₘ f)) • componentGen p F n f := by
                   conv_lhs => rw [← hmod]
-          _ = A • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
-                  rw [add_smul, mul_comm f, mul_smul, hfwu, smul_zero, add_zero]
+          _ = A • componentGen p F n f := by
+                  rw [add_smul, mul_comm f, mul_smul, hfu, smul_zero, add_zero]
       calc
         U • r = (U * A₀) • componentGen p F n f +
             (U * B₀) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
             rw [← hr_eq, smul_add, mul_smul, mul_smul]
-        _ = (U * A₀ + V * f) • componentGen p F n f +
-            A • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
-            rw [hUB, add_smul (U * A₀) (V * f), mul_smul V f, hfu, smul_zero, add_zero]
+        _ = A • componentGen p F n f +
+            (U * B₀ + V * f) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f) := by
+            rw [hUA, add_smul (U * B₀) (V * f), mul_smul V f, hfwu, smul_zero, add_zero]
         _ = canonicalIrredGenElem p F ω n f (some ⟨A, hA_deg⟩) := by
             rw [hUV, one_smul]; rfl
     have hgen_mem : canonicalIrredGenElem p F ω n f (some ⟨A, hA_deg⟩) ∈ C :=

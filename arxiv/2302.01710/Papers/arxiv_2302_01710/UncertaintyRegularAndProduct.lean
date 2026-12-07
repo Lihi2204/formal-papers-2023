@@ -52,18 +52,18 @@ uncertain variables with prescribed marginal distributions.
 
 ## Source correspondence
 
-* `\label{def.7}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* `\label{def.7}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `IsRegularUD`, `isRegularUD_iff_existsUnique_inv`, and `invUD`.
-* `\label{def.8}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* `\label{def.8}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `IsGeneralizedUncertainMeasure` and `exists_strict_generalizedUncertainMeasure`.
-* `\label{def.9}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* `\label{def.9}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   Measurable real-valued functions over `(Γ, M)` with `[IsGeneralizedUncertainMeasure M]`.
-* `\label{def.10}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* `\label{def.10}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `twoFoldUD` and `twoFoldSupport`.
-* `\label{def.13}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* `\label{def.13}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `optimisticVal`, `pessimisticVal`, `expectedVal`, their quantile formulas, and
   `optimisticVal_const`, `pessimisticVal_const`, `expectedVal_const`.
-* `\label{thm.2}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* `\label{thm.2}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `measure_le_eq_uncertaintyDist` and `measure_ge_eq_one_sub_uncertaintyDist`.
 
 ## Formalization Notes

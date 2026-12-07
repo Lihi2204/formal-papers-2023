@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2310.02899v1`
+# Formalization of `arXiv:2310.02899v2`
 
-Formalization in Lean 4 of Kalle Koskinen, *"Infinite volume Gibbs states of the generalized mean-field orthoplicial model"* (`arXiv:2310.02899v1`, 2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Kalle Koskinen, *"Infinite volume Gibbs states of the generalized mean-field orthoplicial model"* (`arXiv:2310.02899v2`, 2023).
 
 ## Source & Attribution
 
 - **Title**: *Infinite volume Gibbs states of the generalized mean-field orthoplicial model*
 - **Author(s)**: Kalle Koskinen
 - **Copyright**: Copyright © 2023 Kalle Koskinen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.02899 (`arXiv:2310.02899v1`); arXiv math-ph (2023)
+- **Source**: https://arxiv.org/abs/2310.02899 (`arXiv:2310.02899v2`); arXiv math-ph (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -39,7 +41,7 @@ Root module: [`Papers/arxiv_2310_02899.lean`](Papers/arxiv_2310_02899/), exporti
 
 ## Source Correspondence
 
-| Paper Reference (`main.tex`, `arXiv:2310.02899v1`) | Lean 4 Declaration(s) | Module |
+| Paper Reference (`main.tex`, `arXiv:2310.02899v2`) | Lean 4 Declaration(s) | Module |
 | :--- | :--- | :--- |
 | Sec. 2 Def (`104–116`): local weak convergence & limiting states | `LocallyWeaklyConverges`, `limitingStates` | `Defs` |
 | Lemma `thm:general convergence` (`270–275`) | `tendsto_integral_of_tendsto_probabilityMeasure_of_tendstoUniformlyOn` | `KLAndWeakEquiv` |
@@ -70,7 +72,7 @@ Root module: [`Papers/arxiv_2310_02899.lean`](Papers/arxiv_2310_02899/), exporti
 
 ## Formalization Notes
 
-All issues encountered in `main.tex` (`arXiv:2310.02899v1`) are minor repairable discrepancies (Case 1). Each literal discrepancy is witnessed by a verified counterexample in Lean 4 alongside its sharp repaired statement and all downstream consequences:
+All issues encountered in `main.tex` (`arXiv:2310.02899v2`) are minor repairable discrepancies (Case 1). Each literal discrepancy is witnessed by a verified counterexample in Lean 4 alongside its sharp repaired statement and all downstream consequences:
 
 1. **Fundamental inequality and `n/(n-2)` entropy bound (`main.tex:298`, `main.tex:1174`)**:
    - The intermediate entropy bound at `main.tex:1174` writes `β m + μ ρ + f(β, μ) ≥ n/(n-2) S_n(m, ρ)`, and `thm:fundamental inequality` (`main.tex:296–300`) uses this difference without the `c`-cut singular remainder `ε`. For `n = 4`, `m = 99/100`, `ρ = 1` with `β = betaOpt m ρ`, `μ = muOpt m ρ`, and `I = {0}`, both literal inequalities fail (`literal_entropy_upper_bound_1174_false`, `literal_fundamental_inequality_298_false` in `MicrocanonicalCut.lean`).

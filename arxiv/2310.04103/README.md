@@ -1,7 +1,9 @@
-# Formalization of *Maker-Breaker domination game on Cartesian products of graphs* (`arXiv:2310.04103v1`)
+# Formalization of *Maker-Breaker domination game on Cartesian products of graphs* (`arXiv:2310.04103v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of Pakanun Dokyeesun, *Maker-Breaker
-domination game on Cartesian products of graphs* (`arXiv:2310.04103v1`), proved under **standard
+domination game on Cartesian products of graphs* (`arXiv:2310.04103v3`), proved under **standard
 Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib` and `PaperLib`
 `SimpleGraph`, Maker–Breaker domination game, and path-cover carriers.
 
@@ -21,9 +23,9 @@ Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathli
   2.4–2.5, Lemma 2.7, Corollary 2.8, Theorems 2.9–2.11, Theorems 3.1–3.2, Propositions 3.3–3.4,
   Theorem 3.5, Proposition 4.1, Corollary 4.2, and Theorems 4.3–4.5), Remark 2.6, Equations
   (1)–(3), and the inline remarks on $P_{2m} \mathbin{\square} P_n$, unbalanced $K_{r,s}$, and
-  stars $K_{1,n}$ from `main.tex` (`arXiv:2310.04103v1`), including
+  stars $K_{1,n}$ from `main.tex` (`arXiv:2310.04103v3`), including
   the constructive finite-game and geometric arguments in Figures 1–4.
-- **Discrepancy repaired ([Formalization Notes](#formalization-notes))**: Theorem 4.5 (`main.tex:2130–2159`, `arXiv:2310.04103v1`)
+- **Discrepancy repaired ([Formalization Notes](#formalization-notes))**: Theorem 4.5 (`main.tex:2130–2159`, `arXiv:2310.04103v3`)
   gives $\gamma_{\mathrm{SMB}}(K_{1,m} \mathbin{\square} K_{1,3}) = 5$ for all $m \ge 3$, which
   fails when $m \ge 4$. We prove the sharp repaired formula `smbdNumber_star_boxProd`
   ($m + 2$ for $n = 3$ and $4$ for $n \ge 4$), retain `smbdNumber_star_three_three` ($5$ at $m = n = 3$)
@@ -109,11 +111,11 @@ All checks run on the committed `HEAD` under Lean `v4.36.0` (`warningAsError = t
 
 This document records the sole statement discrepancy identified during formalization of Pakanun
 Dokyeesun, *Maker-Breaker domination game on Cartesian products of graphs*
-(`arXiv:2310.04103v1`, `main.tex`). All other definitions, lemmas,
+(`arXiv:2310.04103v3`, `main.tex`). All other definitions, lemmas,
 propositions, theorems, corollaries, remarks, and equations in the compiled source are formalized
 as stated under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-### 1. Theorem 4.5 (`main.tex:2130–2159`, `arXiv:2310.04103v1`): D-game formula for $\gamma_{\mathrm{SMB}}(K_{1,m} \mathbin{\square} K_{1,3})$
+### 1. Theorem 4.5 (`main.tex:2130–2159`, `arXiv:2310.04103v3`): D-game formula for $\gamma_{\mathrm{SMB}}(K_{1,m} \mathbin{\square} K_{1,3})$
 
 ### Source statement
 

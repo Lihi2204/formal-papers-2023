@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qian Zhang, Mingjie Shao, Qiang Li, Ju Liu,
    "An efficient algorithm for multiuser sum-rate maximization of large-scale active RIS-aided
-   MIMO system", arXiv:2312.07941 (v1), https://arxiv.org/abs/2312.07941. Public domain
+   MIMO system", arXiv:2312.07941 (v2), https://arxiv.org/abs/2312.07941. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ This module formalizes the BS precoding `w`-subproblem (Equation (9), lines 265�
 projections `\tilde{w}_BS = Π_{C_BS}(w)` and `\tilde{w}_BR = Π_{C_BR}(w)` (Equation (11),
 lines 286–305) of Qian Zhang, Mingjie Shao, Qiang Li, and Ju Liu, *"An efficient algorithm for
 multiuser sum-rate maximization of large-scale active RIS-aided MIMO system"*
-(`arXiv:2312.07941v1`).
+(`arXiv:2312.07941v2`).
 
 ## Main declarations
 
@@ -204,7 +204,7 @@ theorem precoderBVec_def {M N K : ℕ} (hbar : Fin K → Fin M → ℂ)
     precoderBVec hbar f G ϕ u ρ k =
       ((ρ k : ℂ) * u k) • effectiveChannel (hbar k) (f k) G ϕ := rfl
 
-/-- The literal printed expression `b_k = ρ_k u_k^* h_k` from line 275 of `arXiv:2312.07941v1`,
+/-- The literal printed expression `b_k = ρ_k u_k^* h_k` from line 275 of `arXiv:2312.07941v2`,
 whose conjugate transpose is `b_k^H = ρ_k u_k h_k^H` rather than `ρ_k u_k^* h_k^H`. -/
 def precoderBVecPrinted {M N K : ℕ} (hbar : Fin K → Fin M → ℂ)
     (f : Fin K → Fin N → ℂ) (G : Matrix (Fin N) (Fin M) ℂ) (ϕ : Fin N → ℂ)

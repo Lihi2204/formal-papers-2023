@@ -48,7 +48,7 @@ Eduardo R. Mendoza, Dylan Antonio SJ. Talabis, Editha C. Jose, and Lauro L. Font
    for every mass-action kinetics.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Dynamics
 
@@ -59,37 +59,37 @@ namespace Papers.arxiv_2304_03611
 section RunningExample1
 
 /-- Helper stoichiometric vector in `Fin 3 → ℕ` for Running Example 1. -/
-def ex1Vec (a b c : ℕ) : Fin 3 → ℕ
+@[expose] def ex1Vec (a b c : ℕ) : Fin 3 → ℕ
   | 0 => a
   | 1 => b
   | 2 => c
 
 /-- Complex `C₁ = X₁ + X₂ + X₃` in Running Example 1. -/
-def ex1C1 : Fin 3 → ℕ := ex1Vec 1 1 1
+@[expose] def ex1C1 : Fin 3 → ℕ := ex1Vec 1 1 1
 /-- Complex `C₂ = X₃` in Running Example 1. -/
-def ex1C2 : Fin 3 → ℕ := ex1Vec 0 0 1
+@[expose] def ex1C2 : Fin 3 → ℕ := ex1Vec 0 0 1
 /-- Complex `C₃ = 2X₁` in Running Example 1. -/
-def ex1C3 : Fin 3 → ℕ := ex1Vec 2 0 0
+@[expose] def ex1C3 : Fin 3 → ℕ := ex1Vec 2 0 0
 /-- Complex `C₄ = 3X₁ + X₂` in Running Example 1. -/
-def ex1C4 : Fin 3 → ℕ := ex1Vec 3 1 0
+@[expose] def ex1C4 : Fin 3 → ℕ := ex1Vec 3 1 0
 /-- Complex `C₅ = 4X₁ + 2X₂` in Running Example 1. -/
-def ex1C5 : Fin 3 → ℕ := ex1Vec 4 2 0
+@[expose] def ex1C5 : Fin 3 → ℕ := ex1Vec 4 2 0
 /-- Complex `C₆ = 4X₁ + X₂` in Running Example 1. -/
-def ex1C6 : Fin 3 → ℕ := ex1Vec 4 1 0
+@[expose] def ex1C6 : Fin 3 → ℕ := ex1Vec 4 1 0
 /-- Complex `C₇ = 3X₁` in Running Example 1. -/
-def ex1C7 : Fin 3 → ℕ := ex1Vec 3 0 0
+@[expose] def ex1C7 : Fin 3 → ℕ := ex1Vec 3 0 0
 
 /-- Reaction `R₁ : X₁ + X₂ + X₃ → X₃` in Running Example 1. -/
-def ex1R1 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (ex1C1, ex1C2)
+@[expose] def ex1R1 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (ex1C1, ex1C2)
 /-- Reaction `R₂ : 3X₁ + X₂ → 2X₁` in Running Example 1. -/
-def ex1R2 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (ex1C4, ex1C3)
+@[expose] def ex1R2 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (ex1C4, ex1C3)
 /-- Reaction `R₃ : 3X₁ + X₂ → 4X₁ + 2X₂` in Running Example 1. -/
-def ex1R3 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (ex1C4, ex1C5)
+@[expose] def ex1R3 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (ex1C4, ex1C5)
 /-- Reaction `R₄ : 3X₁ → 4X₁ + X₂` in Running Example 1. -/
-def ex1R4 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (ex1C7, ex1C6)
+@[expose] def ex1R4 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (ex1C7, ex1C6)
 
 /-- Chemical reaction network of **Running Example 1** (Section 2.1) over `{X₁, X₂, X₃}`. -/
-def runningExample1 : ReactionNetwork (Fin 3) where
+@[expose] def runningExample1 : ReactionNetwork (Fin 3) where
   complexes := {ex1C1, ex1C2, ex1C3, ex1C4, ex1C5, ex1C6, ex1C7}
   reactions := {ex1R1, ex1R2, ex1R3, ex1R4}
   complexes_nonempty := ⟨ex1C1, by simp⟩
@@ -411,7 +411,7 @@ theorem runningExample1_structural_properties :
 
 /-- PL-RDK kinetics on `runningExample1` (Section 2.2) with rate constants `k₁, k₂, k₃, k₄ > 0`
 and kinetic order rows `(0, 0, 2)`, `(1, 1, 0)`, `(1, 1, 0)`, `(1, 0, 0)`. -/
-def runningExample1Kinetics (k₁ k₂ k₃ k₄ : ℝ)
+@[expose] def runningExample1Kinetics (k₁ k₂ k₃ k₄ : ℝ)
     (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) (hk₃ : 0 < k₃) (hk₄ : 0 < k₄) :
     PowerLawKinetics runningExample1 where
   rateConst r :=

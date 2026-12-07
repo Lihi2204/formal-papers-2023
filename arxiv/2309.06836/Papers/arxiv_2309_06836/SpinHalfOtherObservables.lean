@@ -48,7 +48,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `umekawa-lee-hatano.tex` (`arXiv:2309.06836v1`),
-Subsection 3.5 (`\label{Other observables in 2D}`, lines 1041–1130): Proposition 3.5 and
+Subsection 3.5 (lines 1041–1130): Proposition 3.5 and
 Equations (96)–(110).
 
 ## Formalization notes

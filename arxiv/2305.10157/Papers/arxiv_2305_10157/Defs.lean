@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Eiras, Adel Bibi, Rudy Bunel,
    Krishnamurthy Dj Dvijotham, Philip Torr, M. Pawan Kumar, "Efficient Error Certification for
-   Physics-Informed Neural Networks", arXiv:2305.10157 (v1), https://arxiv.org/abs/2305.10157.
+   Physics-Informed Neural Networks", arXiv:2305.10157 (v2), https://arxiv.org/abs/2305.10157.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,10 +27,10 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Topology.Order.Compact
 
 /-!
-# Foundations, Notation, PINN Correctness Conditions, and Assumption 1 (`arXiv:2305.10157v1`)
+# Foundations, Notation, PINN Correctness Conditions, and Assumption 1 (`arXiv:2305.10157v2`)
 
 This module formalizes the foundational definitions and preliminaries of
-*Efficient Error Certification for Physics-Informed Neural Networks* (`arXiv:2305.10157v1`,
+*Efficient Error Certification for Physics-Informed Neural Networks* (`arXiv:2305.10157v2`,
 Sections 3.1, 3.2, 3.3, 4, and 4.1) under standard Lean axioms:
 
 1. **Coordinate partial derivatives (Section 3.1, `main.tex:201-208`)**:

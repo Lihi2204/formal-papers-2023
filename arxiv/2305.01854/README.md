@@ -1,22 +1,24 @@
-# Lean 4 Formalization: *The free Eggert-operad and an operadic description of groups* (`arXiv:2305.01854v1`)
+# Lean 4 Formalization: *The free Eggert-operad and an operadic description of groups* (`arXiv:2305.01854v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-None. All compiled mathematical definitions, hypotheses, statements, and proofs in `main.tex` (`arXiv:2305.01854v1`) are formalized faithfully under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+None. All compiled mathematical definitions, hypotheses, statements, and proofs in `main.tex` (`arXiv:2305.01854v2`) are formalized faithfully under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *The free Eggert-operad and an operadic description of groups*
 - **Author(s)**: Roman Haak
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2305.01854 (`arXiv:2305.01854v1`); arXiv math.KT (2023)
+- **Source**: https://arxiv.org/abs/2305.01854 (`arXiv:2305.01854v2`); arXiv math.KT (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Scope
 
-This formalization covers all compiled mathematical definitions, lemmas, propositions, theorems, examples, notations, and mathematical remarks in Sections 1–4 of `main.tex` (`arXiv:2305.01854v1`). All declarations are isolated inside `namespace Papers.arxiv_2305_01854` and proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
+This formalization covers all compiled mathematical definitions, lemmas, propositions, theorems, examples, notations, and mathematical remarks in Sections 1–4 of `main.tex` (`arXiv:2305.01854v2`). All declarations are isolated inside `namespace Papers.arxiv_2305_01854` and proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
 
 Where standard upstream structures exist, statements use Mathlib and TauCeti carriers directly (`CategoryTheory.Category`, `CategoryTheory.MonoidalCategory`, `CategoryTheory.Functor.Monoidal`, `CategoryTheory.Quotient`, `CategoryTheory.Congruence`, `TauCeti.CategoryTheory.Quotient.HomRel.IsMonoidal`, `Group`, and `Equiv.Perm (Fin 3)`).
 

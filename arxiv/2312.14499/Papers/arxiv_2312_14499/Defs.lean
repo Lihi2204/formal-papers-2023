@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zheyuan Hu, Zekun Shi, George Em
    Karniadakis, Kenji Kawaguchi, "Hutchinson Trace Estimation for High-Dimensional and
-   High-Order Physics-Informed Neural Networks", arXiv:2312.14499 (v1),
+   High-Order Physics-Informed Neural Networks", arXiv:2312.14499 (v2),
    https://arxiv.org/abs/2312.14499, DOI: https://doi.org/10.1016/j.cma.2024.116883. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 This module defines the mathematical objects, probe distributions, trace estimators, and
 physics-informed neural network (PINN) residual loss functions studied in Z. Hu, Z. Shi,
 G. E. Karniadakis, and K. Kawaguchi, *Hutchinson Trace Estimation for High-Dimensional and
-High-Order Physics-Informed Neural Networks* (`arXiv:2312.14499v1`).
+High-Order Physics-Informed Neural Networks* (`arXiv:2312.14499v2`).
 
 ## Main declarations
 

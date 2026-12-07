@@ -23,14 +23,15 @@ import TauCeti.Analysis.Matrix.Frobenius
 /-!
 # Global Existence, Uniqueness, and Growth Bounds for Mean-Field ODEs
 
-Global well-posedness of the Gaussian mean-field ODEs (`Proposition 3.2`, `Proposition C.1`,
-`equ:mflmeancovevolution`, `equ:mflgrowthboundPs`), fixed-kernel positive-semidefiniteness
-invariance, and growth bounds on `meanFieldMean` and `meanFieldCov` for Diksha Bhandari, Jakiw
-Pidstrigach, and Sebastian Reich, *Affine Invariant ensemble transform methods to improve predictive
-uncertainty in neural networks* (`arXiv:2309.04742v1`), proved under standard Lean axioms.
+Global well-posedness of the Gaussian mean-field ODEs (`Proposition 2`, `Proposition 4`,
+`prop:mfl_odes_existence`, `equ:mflmeancovevolution`, `equ:mflgrowthboundPs`), fixed-kernel
+positive-semidefiniteness invariance, and growth bounds on `meanFieldMean` and `meanFieldCov`
+for Diksha Bhandari, Jakiw Pidstrigach, and Sebastian Reich, *Affine Invariant ensemble transform
+methods to improve predictive uncertainty in neural networks* (`arXiv:2309.04742v2`), proved under
+standard Lean axioms.
 
 ## Source correspondence
-- `journal.tex` (`arXiv:2309.04742v1`): Section 3.1.2 (lines
+- `journal.tex` (`arXiv:2309.04742v2`): Section 3.1.2 (lines
   460–491), Section 3.2 (lines 569–572), and Appendix C.1 (lines 1453–1519).
 
 ## Formalization notes
@@ -413,7 +414,7 @@ private lemma matFrobNorm_le_exp_mul_of_meanFieldCovODE (Φ : Matrix (Fin D) (Fi
   refine le_of_sq_le_sq ?_ (mul_nonneg (Real.exp_pos s).le (matFrobNorm_nonneg _))
   calc matFrobNorm (P s) ^ 2 ≤ matFrobNorm (P 0) ^ 2 * Real.exp (2 * s) := by simpa using hgr
     _ = (Real.exp s * matFrobNorm (P 0)) ^ 2 := by rw [mul_pow, ← Real.exp_nat_mul]; ring_nf
-/-- Explicit uniform growth bound for `‖meanFieldMean ... s‖` on `[0, T]` (`Proposition C.1`). -/
+/-- Explicit uniform growth bound for `‖meanFieldMean ... s‖` on `[0, T]` (`Proposition 4`). -/
 def meanFieldMeanBound (Φ : Matrix (Fin D) (Fin N) ℝ) (d : EuclideanSpace ℝ (Fin N))
     (m_prior : EuclideanSpace ℝ (Fin D)) (P_prior : Matrix (Fin D) (Fin D) ℝ)
     (m₀ : EuclideanSpace ℝ (Fin D)) (P₀ : Matrix (Fin D) (Fin D) ℝ) (T : ℝ) : ℝ :=
@@ -700,7 +701,7 @@ private lemma propagator_inverse_and_coercive
           rw [map_add, hP0zS, zero_add, inner_add_right, inner_symm_toEuclideanLin' hP₀_mem.1 z _,
             hP0zS, inner_zero_right, zero_add]
 open scoped Matrix.Norms.Frobenius in
-/-- **Proposition 3.2 / Proposition C.1 (`prop:mfl_odes_existence`, `equ:mflmeancovevolution`)**:
+/-- **Proposition 2 / Proposition 4 (`prop:mfl_odes_existence`, `equ:mflmeancovevolution`)**:
 for positive-definite `P_prior` and positive-semidefinite `P₀` with `S = ker P₀`, the mean-field
 ODE system has a unique global forward solution on `[0, ∞)` in `fixedKernelPSDSet S`. -/
 theorem existsUnique_global_meanFieldODE (Φ : Matrix (Fin D) (Fin N) ℝ)
@@ -1023,7 +1024,7 @@ theorem posSemidef_meanFieldCov (P_prior : Matrix (Fin D) (Fin D) ℝ)
     (m₀ : EuclideanSpace ℝ (Fin D)) {P₀ : Matrix (Fin D) (Fin D) ℝ} (hP₀ : P₀.PosSemidef)
     (s : ℝ) : (meanFieldCov Φ d m_prior P_prior m₀ P₀ s).PosSemidef :=
   (mem_fixedKernelPSDSet.mp (mem_fixedKernelPSDSet_meanField Φ d m_prior P_prior m₀ hP₀ s)).1
-/-- Fixed-kernel invariance `ker P_s = ker P₀` (`Proposition C.1`, lines 1482–1506). -/
+/-- Fixed-kernel invariance `ker P_s = ker P₀` (`Proposition 4`, lines 1482–1506). -/
 theorem ker_meanFieldCov_eq {P_prior : Matrix (Fin D) (Fin D) ℝ} (hPprior : P_prior.PosDef)
     (m₀ : EuclideanSpace ℝ (Fin D)) {P₀ : Matrix (Fin D) (Fin D) ℝ} (hP₀ : P₀.PosSemidef)
     {s : ℝ} (hs : 0 ≤ s) :

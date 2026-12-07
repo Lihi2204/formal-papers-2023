@@ -36,7 +36,7 @@ This module constructs under standard Lean axioms genuine two-variable, two-obje
 modified BFGS execution trajectory (`IsMBFGSSequence`) that simultaneously inhabits
 all global and local superlinear convergence hypotheses of Sections 2, 3, and 4 of L. F. Prudente
 and D. R. Souza, *Global convergence of a BFGS-type algorithm for nonconvex multiobjective
-optimization problems* (`arXiv:2307.08429v1`).
+optimization problems* (`arXiv:2307.08429v2`).
 
 ## Main declarations
 
@@ -86,7 +86,7 @@ All declarations in this module live in `namespace Papers.arxiv_2307_08429`:
 
 ## Source correspondence
 
-Anchored to `BFGS-Global.tex` (`arXiv:2307.08429v1`):
+Anchored to `BFGS-Global.tex` (`arXiv:2307.08429v2`):
 
 - `\label{sec:pre}`, `\label{dsd}`:
   `nonconvexBenchObj`, `strictConvexBenchObj`, `not_convexOn_nonconvexBenchObj_zero`,

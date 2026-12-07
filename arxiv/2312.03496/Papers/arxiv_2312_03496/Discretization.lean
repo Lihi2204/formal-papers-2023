@@ -37,8 +37,9 @@ Schur-complement elimination:
    - `IsDiscreteInverseSaddleSolution`, `discreteInversePrimalForm`,
      `discreteInverseConstraintForm`, `discreteInversePrimalForm_coercive_on_ker`,
      `discreteInverseConstraintForm_flip_satisfiesInfSupWith`, `existsUnique_discreteInverseSaddle`,
-     and `norm_discreteInverseSaddle_le_of_le`.
-3. **Discrete `3 × 3` saddle-point block system and Schur-complement elimination (`\label{L2disc}`,
+     `existsUnique_discreteInverseSaddle_of_inv_gamma_lt_beta`,
+     `norm_discreteInverseSaddle_le_of_le`, and `not_discreteUniformStability_of_inv_gamma_lt_beta`.
+3. **Discrete `3 × 3` saddle-point block system and Schur-complement elimination (Eq. (15),
    `main.tex`, lines 302–335)**:
    - `IsDiscreteBlockSaddleSolution` and `IsDiscreteSchurSystem`, together with the equivalence
      `exists_isDiscreteBlockSaddleSolution_iff_schur` obtained by eliminating
@@ -58,7 +59,8 @@ Schur-complement elimination:
   `discreteInverseConstraintForm`, `discreteInversePrimalRhs`,
   `discreteInversePrimalForm_coercive_on_ker`,
   `discreteInverseConstraintForm_flip_satisfiesInfSupWith`,
-  `existsUnique_discreteInverseSaddle`, `norm_discreteInverseSaddle_le_of_le`.
+  `existsUnique_discreteInverseSaddle`, `existsUnique_discreteInverseSaddle_of_inv_gamma_lt_beta`,
+  `norm_discreteInverseSaddle_le_of_le`, `not_discreteUniformStability_of_inv_gamma_lt_beta`.
 - `IsDiscreteBlockSaddleSolution`, `IsDiscreteSchurSystem`,
   `exists_isDiscreteBlockSaddleSolution_iff_schur`.
 - `galerkinMassMatrix`, `galerkinStiffnessVec`, `galerkinMassMatrix_posDef`,
@@ -71,8 +73,9 @@ Schur-complement elimination:
     `discreteKernel`.
   - Discrete well-posedness under `Z_h ⊂ Z` / `Δ V_{β,h} ⊂ M_{β,h}` (lines 287–288):
     `discreteKernel_subset_continuousKernel_of_laplacian_mem`,
-    `existsUnique_discreteInverseSaddle`, `norm_discreteInverseSaddle_le_of_le`.
-  - `3 × 3` discrete saddle-point system and Schur-complement system (`\label{L2disc}`,
+    `existsUnique_discreteInverseSaddle`, `existsUnique_discreteInverseSaddle_of_inv_gamma_lt_beta`,
+    `norm_discreteInverseSaddle_le_of_le`, `not_discreteUniformStability_of_inv_gamma_lt_beta`.
+  - `3 × 3` discrete saddle-point system and Schur-complement system (Eq. (15),
     lines 305–335): `IsDiscreteBlockSaddleSolution`, `IsDiscreteSchurSystem`,
     `exists_isDiscreteBlockSaddleSolution_iff_schur`.
   - Discrete `A M⁻¹ A = Δ²` identity under `-Δ V_{β,h} ⊂ G_{β,h}` (lines 341–349):
@@ -200,8 +203,7 @@ section DiscreteWellPosedness
 variable {d : ℕ}
 
 /-- Conforming Galerkin discretization of the penalized Lagrangian saddle-point system
-`\label{L2var1Lag}`–`\label{L2var3Lag}` on `V_{β,h} × G_{β,h} × M_{β,h}`
-(`main.tex`, lines 275–288). -/
+(Eqs. (12)–(14)) on `V_{β,h} × G_{β,h} × M_{β,h}` (`main.tex`, lines 275–288). -/
 def IsDiscreteInverseSaddleSolution
     (Ω Γ : Opens (EuclideanSpace ℝ (Fin d)))
     {hΓΩ : (Γ : Set (EuclideanSpace ℝ (Fin d))) ⊆ Ω}
@@ -471,10 +473,10 @@ private lemma isDiscreteInverseSaddleSolution_iff_penalizedSaddle
     · have hmu := hB muh; simp only [discreteInverseConstraintForm_apply, zero_apply] at hmu
       rwa [← hpen muh]
 
-/-- **Well-Posedness of Conforming Discretizations (`\label{wellposedinverse}`, `main.tex`,
-lines 287–288)**: for any closed conforming subspaces `V_{β,h} ⊂ V_β`, `G_{β,h} ⊂ G_β`, and
-`M_{β,h} ⊂ M_β` satisfying `Z_h ⊂ Z` and `M_{β,h} ⊂ G_{β,h}`, the discrete saddle-point problem
-admits a unique solution `(u_h, f_h, λ_h) ∈ V_{β,h} × G_{β,h} × M_{β,h}` for all `0 < β, 0 < γ`. -/
+/-- **Well-Posedness of Conforming Discretizations (Theorem 2, `main.tex`, lines 287–288)**:
+for any closed conforming subspaces `V_{β,h} ⊂ V_β`, `G_{β,h} ⊂ G_β`, and `M_{β,h} ⊂ M_β`
+satisfying `Z_h ⊂ Z` and `M_{β,h} ⊂ G_{β,h}`, the discrete saddle-point problem admits a unique
+solution `(u_h, f_h, λ_h) ∈ V_{β,h} × G_{β,h} × M_{β,h}` for all `0 < β, 0 < γ`. -/
 theorem existsUnique_discreteInverseSaddle
     {Ω Γ : Opens (EuclideanSpace ℝ (Fin d))}
     {hΓΩ : (Γ : Set (EuclideanSpace ℝ (Fin d))) ⊆ Ω}
@@ -532,6 +534,30 @@ theorem existsUnique_discreteInverseSaddle
     have hu_eq : u' = p.ofLp.1 := congrArg Prod.fst hpair
     have hf_eq : f' = p.ofLp.2 := congrArg Prod.snd hpair
     exact Prod.ext hu_eq (Prod.ext hf_eq hlam_eq)
+
+/-- Fixed-parameter discrete well-posedness holds in particular whenever `1 / γ < β`
+(`main.tex`, Theorem 2 and lines 287–288), though mesh- and parameter-uniform Braess stability
+(`norm_discreteInverseSaddle_le_of_le`) requires `0 < β ≤ γ` (`1 / γ ≤ 1 / β`). -/
+theorem existsUnique_discreteInverseSaddle_of_inv_gamma_lt_beta
+    {Ω Γ : Opens (EuclideanSpace ℝ (Fin d))}
+    {hΓΩ : (Γ : Set (EuclideanSpace ℝ (Fin d))) ⊆ Ω}
+    {hreg : ∃ C, EllipticH2Regularity Ω C} (β γ : ℝ)
+    [hβ : Fact (0 < β)] [Fact (0 < β⁻¹)]
+    {Vh : Submodule ℝ (WeightedH20Space Ω Γ hΓΩ hreg β)}
+    {Gh : Submodule ℝ (ControlSpace Ω β)}
+    {Mh : Submodule ℝ (MultiplierSpace Ω β)}
+    (hVh : IsClosed (Vh : Set (WeightedH20Space Ω Γ hΓΩ hreg β)))
+    (hGh : IsClosed (Gh : Set (ControlSpace Ω β)))
+    (hMh : IsClosed (Mh : Set (MultiplierSpace Ω β)))
+    (hZh : ∀ uf ∈ discreteKernel Ω Γ β Vh Gh Mh,
+      (uf.1.1, uf.2.1) ∈ continuousKernel Ω Γ hΓΩ hreg β)
+    (hMG : ∀ muh : Mh, ∃ gh : Gh, gh.1.toLp = muh.1.toLp)
+    (hγ : 0 < γ) (_hinv : 1 / γ < β)
+    (ud : Lp ℝ 2 (volume.restrict (Γ : Set (EuclideanSpace ℝ (Fin d)))))
+    (fp : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
+    ∃! uflam : Vh × Gh × Mh,
+      IsDiscreteInverseSaddleSolution Ω Γ β γ Vh Gh Mh ud fp uflam.1 uflam.2.1 uflam.2.2 :=
+  existsUnique_discreteInverseSaddle β γ hVh hGh hMh hZh hMG hγ ud fp
 
 /-- **Mesh- and Parameter-Uniform Discrete Stability Across All `0 < β ≤ γ`** (`main.tex`,
 lines 287–288): the discrete solution `(u_h, f_h, λ_h)` satisfies the exact same uniform stability
@@ -682,6 +708,293 @@ theorem norm_discreteInverseSaddle_le_of_le
             (norm_inversePrimalRhs_le Ω Γ hΓΩ hreg β ud fp) (norm_nonneg y)
   exact h1.trans (div_le_div_of_nonneg_right hrhs_le inverseUniformStabilityConst_pos.le)
 
+private lemma discrete_inv_stab_test_algebra {R L : ℝ} (hR : 0 < R) :
+    let den := R ^ 2 + L ^ 2
+    (R ^ 2 / den) ^ 2 * L ^ 2 + (R ^ 2 / den - 1) ^ 2 * R ^ 2 =
+      (Real.sqrt (L ^ 2 / den) * R) ^ 2 := by
+  intro den
+  have hden : 0 < den := add_pos_of_pos_of_nonneg (sq_pos_of_pos hR) (sq_nonneg L)
+  rw [mul_pow, Real.sq_sqrt (div_nonneg (sq_nonneg L) hden.le)]
+  have hden_ne : den ≠ 0 := hden.ne'
+  field_simp
+  dsimp only [den]
+  ring
+
+private lemma discreteInverseSaddle_lower_of_trace_nonzero {d : ℕ}
+    {Ω Γ : Opens (EuclideanSpace ℝ (Fin d))}
+    {hΓΩ : (Γ : Set (EuclideanSpace ℝ (Fin d))) ⊆ Ω}
+    (hreg : ∃ C, EllipticH2Regularity Ω C)
+    (u₀ : H2ZeroTraceSpace Ω) (hrestr : wkp2RestrGammaL hΓΩ u₀.1 ≠ 0)
+    (β : ℝ) [hβ : Fact (0 < β)] [Fact (0 < β⁻¹)] :
+    let ud : Lp ℝ 2 (volume.restrict (Γ : Set (EuclideanSpace ℝ (Fin d)))) :=
+      wkp2RestrGammaL hΓΩ u₀.1
+    let R₀ : ℝ := ‖ud‖
+    let L₀ : ℝ := ‖TauCeti.PDE.wkpWeakLaplacianL Ω 2 u₀.1‖
+    let θ : ℝ := Real.sqrt (L₀ ^ 2 / (R₀ ^ 2 + L₀ ^ 2))
+    let K : ℝ := max (‖wkp2RestrGammaL hΓΩ‖ * hreg.choose) 1
+    ∃ (Vh : Submodule ℝ (WeightedH20Space Ω Γ hΓΩ hreg β))
+      (Gh : Submodule ℝ (ControlSpace Ω β))
+      (Mh : Submodule ℝ (MultiplierSpace Ω β)),
+      IsClosed (Vh : Set (WeightedH20Space Ω Γ hΓΩ hreg β)) ∧
+      IsClosed (Gh : Set (ControlSpace Ω β)) ∧
+      IsClosed (Mh : Set (MultiplierSpace Ω β)) ∧
+      (∀ uf ∈ discreteKernel Ω Γ β Vh Gh Mh,
+        (uf.1.1, uf.2.1) ∈ continuousKernel Ω Γ hΓΩ hreg β) ∧
+      (∀ muh : Mh, ∃ gh : Gh, gh.1.toLp = muh.1.toLp) ∧
+      ∃ (uh : Vh) (fh : Gh) (lamh : Mh),
+        IsDiscreteInverseSaddleSolution Ω Γ β 1 Vh Gh Mh ud 0 uh fh lamh ∧
+        β * ((1 - θ) * R₀ / K) ≤
+          ‖WithLp.toLp 2 ((WithLp.toLp 2 (uh, fh) : DiscreteInversePrimalSpace Vh Gh), lamh)‖ := by
+  intro ud R₀ L₀ θ K
+  have hC_reg : EllipticH2Regularity Ω hreg.choose := hreg.choose_spec
+  have hR0 : 0 < R₀ := norm_pos_iff.mpr hrestr
+  have hden : 0 < R₀ ^ 2 + L₀ ^ 2 :=
+    add_pos_of_pos_of_nonneg (sq_pos_of_pos hR0) (sq_nonneg L₀)
+  have hθ_nonneg : 0 ≤ θ := Real.sqrt_nonneg _
+  have hθ_lt : θ < 1 := by
+    have hratio : L₀ ^ 2 / (R₀ ^ 2 + L₀ ^ 2) < 1 :=
+      (div_lt_one hden).mpr (lt_add_of_pos_left _ (sq_pos_of_pos hR0))
+    exact (Real.sqrt_lt' one_pos).mpr (by simpa using hratio)
+  have hK : 0 < K := lt_of_lt_of_le one_pos (le_max_right _ _)
+  let u_span : WeightedH20Space Ω Γ hΓΩ hreg β := ⟨u₀⟩
+  let g_span : ControlSpace Ω β := ⟨-TauCeti.PDE.wkpWeakLaplacianL Ω 2 u₀.1⟩
+  let m_span : MultiplierSpace Ω β := ⟨-TauCeti.PDE.wkpWeakLaplacianL Ω 2 u₀.1⟩
+  let Vh : Submodule ℝ (WeightedH20Space Ω Γ hΓΩ hreg β) := Submodule.span ℝ {u_span}
+  let Gh : Submodule ℝ (ControlSpace Ω β) := Submodule.span ℝ {g_span}
+  let Mh : Submodule ℝ (MultiplierSpace Ω β) := Submodule.span ℝ {m_span}
+  have : FiniteDimensional ℝ Vh := FiniteDimensional.span_of_finite ℝ (Set.finite_singleton u_span)
+  have : FiniteDimensional ℝ Gh := FiniteDimensional.span_of_finite ℝ (Set.finite_singleton g_span)
+  have : FiniteDimensional ℝ Mh := FiniteDimensional.span_of_finite ℝ (Set.finite_singleton m_span)
+  have hVh : IsClosed (Vh : Set (WeightedH20Space Ω Γ hΓΩ hreg β)) :=
+    Submodule.isClosed_of_finiteDimensional Vh
+  have hGh : IsClosed (Gh : Set (ControlSpace Ω β)) :=
+    Submodule.isClosed_of_finiteDimensional Gh
+  have hMh : IsClosed (Mh : Set (MultiplierSpace Ω β)) :=
+    Submodule.isClosed_of_finiteDimensional Mh
+  have hctrl : ∀ gh : Gh, ∃ muh : Mh, muh.1.toLp = gh.1.toLp := fun gh ↦ by
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp gh.2
+    exact ⟨⟨c • m_span, Submodule.smul_mem Mh c (Submodule.subset_span (Set.mem_singleton m_span))⟩,
+      by rw [← hc]; rfl⟩
+  have hMG : ∀ muh : Mh, ∃ gh : Gh, gh.1.toLp = muh.1.toLp := fun muh ↦ by
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp muh.2
+    exact ⟨⟨c • g_span, Submodule.smul_mem Gh c (Submodule.subset_span (Set.mem_singleton g_span))⟩,
+      by rw [← hc]; rfl⟩
+  have hnegLap : ∀ vh : Vh, ∃ gh : Gh, gh.1.toLp = -WeightedH20Space.weakLaplacianL vh.1 :=
+    fun vh ↦ by
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp vh.2
+    exact ⟨⟨c • g_span, Submodule.smul_mem Gh c (Submodule.subset_span (Set.mem_singleton g_span))⟩,
+      by rw [← hc, map_smul, ← smul_neg]; rfl⟩
+  have hZh : ∀ uf ∈ discreteKernel Ω Γ β Vh Gh Mh,
+      (uf.1.1, uf.2.1) ∈ continuousKernel Ω Γ hΓΩ hreg β :=
+    fun _ huf ↦
+      discreteKernel_subset_continuousKernel_of_neg_laplacian_mem_control hnegLap hctrl huf
+  obtain ⟨⟨uh, fh, lamh⟩, hsol, _⟩ :=
+    existsUnique_discreteInverseSaddle β 1 hVh hGh hMh hZh hMG one_pos ud 0
+  obtain ⟨cu, hcu⟩ := Submodule.mem_span_singleton.mp uh.2
+  obtain ⟨cf, hcf⟩ := Submodule.mem_span_singleton.mp fh.2
+  let m_res : Mh :=
+    ⟨(cu - cf) • m_span,
+      Submodule.smul_mem Mh (cu - cf) (Submodule.subset_span (Set.mem_singleton m_span))⟩
+  have hm_res_lp : m_res.1.toLp = -WeightedH20Space.weakLaplacianL uh.1 - fh.1.toLp := by
+    have hu_lp : -WeightedH20Space.weakLaplacianL uh.1 = cu • g_span.toLp := by
+      rw [← hcu, map_smul, ← smul_neg]; rfl
+    have hf_lp : fh.1.toLp = cf • g_span.toLp := by
+      rw [← hcf]; rfl
+    change ((cu - cf) • m_span).toLp = _
+    rw [WeightedLpSpace.smul_toLp, hu_lp, hf_lp, sub_smul]
+  have hlam_eq : lamh.1.toLp = -WeightedH20Space.weakLaplacianL uh.1 - fh.1.toLp := by
+    have htest := hsol.2.2 (m_res - lamh)
+    have hcoe : (m_res - lamh).1.toLp = m_res.1.toLp - lamh.1.toLp := rfl
+    rw [hcoe, one_pow, div_one, one_mul, ← hm_res_lp, ← inner_sub_left,
+      inner_self_eq_zero] at htest
+    exact (sub_eq_zero.mp htest).symm.trans hm_res_lp
+  let t : ℝ := R₀ ^ 2 / (R₀ ^ 2 + L₀ ^ 2)
+  let v₀ : WeightedH20Space Ω Γ hΓΩ hreg β := t • u_span
+  have hv0_mem : v₀ ∈ Vh :=
+    Submodule.smul_mem Vh t (Submodule.subset_span (Set.mem_singleton u_span))
+  let dv : Vh := ⟨v₀, hv0_mem⟩ - uh
+  let dg : Gh := 0 - fh
+  have hexp := inverseFunctional_expansion Ω Γ β 1 ud 0 uh.1 dv.1 fh.1 dg.1
+  have hcross1 :
+      ⟪WeightedH20Space.restrGammaL uh.1, WeightedH20Space.restrGammaL dv.1⟫_ℝ +
+          1 ^ 2 * ⟪-WeightedH20Space.weakLaplacianL uh.1 - fh.1.toLp,
+            -WeightedH20Space.weakLaplacianL dv.1⟫_ℝ -
+          ⟪ud, WeightedH20Space.restrGammaL dv.1⟫_ℝ = 0 := by
+    have h1 := hsol.1 dv
+    rw [hlam_eq] at h1
+    simpa using sub_eq_zero.mpr h1
+  have hcross2 :
+      (1 : ℝ) ^ 2 * ⟪-WeightedH20Space.weakLaplacianL uh.1, -dg.1.toLp⟫_ℝ +
+          (β ^ 2 + 1 ^ 2) * ⟪fh.1.toLp, dg.1.toLp⟫_ℝ -
+          β ^ 2 * ⟪(0 : Lp ℝ 2 _), dg.1.toLp⟫_ℝ = 0 := by
+    have h2 := hsol.2.1 dg
+    rw [hlam_eq, inner_sub_left, inner_neg_right, inner_neg_right] at h2
+    simp only [one_pow, one_mul, inner_neg_right, inner_zero_left, mul_zero] at h2 ⊢
+    linarith
+  have hnonneg :
+      0 ≤ (1 : ℝ) ^ 2 * ‖-WeightedH20Space.weakLaplacianL dv.1 - dg.1.toLp‖ ^ 2 +
+        ‖WeightedH20Space.restrGammaL dv.1‖ ^ 2 + β ^ 2 * ‖dg.1.toLp‖ ^ 2 := by
+    positivity
+  have hsum_u : uh.1 + dv.1 = v₀ := by change uh.1 + (v₀ - uh.1) = v₀; exact add_sub_cancel _ _
+  have hsum_f : fh.1 + dg.1 = 0 := by change fh.1 + (0 - fh.1) = 0; exact add_sub_cancel _ _
+  have hle : inverseFunctional Ω Γ β 1 ud 0 uh.1 fh.1 ≤
+      inverseFunctional Ω Γ β 1 ud 0 v₀ 0 := by
+    rw [← hsum_u, ← hsum_f, hexp, hcross1, hcross2, add_zero, mul_zero, add_zero]
+    exact le_add_of_nonneg_right hnonneg
+  have hlap_v0 :
+      WeightedH20Space.weakLaplacianL v₀ = t • TauCeti.PDE.wkpWeakLaplacianL Ω 2 u₀.1 := by
+    change WeightedH20Space.weakLaplacianL (t • u_span) = _
+    rw [map_smul]; rfl
+  have hres_v0 : WeightedH20Space.restrGammaL v₀ = t • ud := by
+    change WeightedH20Space.restrGammaL (t • u_span) = _
+    rw [map_smul]; rfl
+  have hval_v0 : inverseFunctional Ω Γ β 1 ud 0 v₀ 0 = (θ * R₀) ^ 2 := by
+    rw [inverseFunctional_def, hlap_v0, hres_v0, WeightedLpSpace.zero_toLp, sub_zero,
+      sub_self, norm_zero, zero_pow two_ne_zero, mul_zero, add_zero, one_pow, one_mul,
+      norm_neg, norm_smul, Real.norm_of_nonneg (div_nonneg (sq_nonneg R₀) hden.le)]
+    have hsub : t • ud - ud = (t - 1) • ud := by rw [sub_smul, one_smul]
+    rw [hsub, norm_smul, Real.norm_eq_abs, mul_pow, mul_pow, sq_abs]
+    exact discrete_inv_stab_test_algebra hR0
+  have hres_sq : ‖WeightedH20Space.restrGammaL uh.1 - ud‖ ^ 2 ≤ (θ * R₀) ^ 2 := by
+    have h1 : ‖WeightedH20Space.restrGammaL uh.1 - ud‖ ^ 2 ≤
+        inverseFunctional Ω Γ β 1 ud 0 uh.1 fh.1 := by
+      rw [inverseFunctional_def]
+      have hn1 : 0 ≤ (1 : ℝ) ^ 2 * ‖-WeightedH20Space.weakLaplacianL uh.1 - fh.1.toLp‖ ^ 2 :=
+        mul_nonneg (sq_nonneg _) (sq_nonneg _)
+      have hn2 : 0 ≤ β ^ 2 * ‖fh.1.toLp - (0 : Lp ℝ 2 _)‖ ^ 2 :=
+        mul_nonneg (sq_nonneg _) (sq_nonneg _)
+      exact (le_add_of_nonneg_left hn1).trans (le_add_of_nonneg_right hn2)
+    exact h1.trans (hle.trans_eq hval_v0)
+  have hres_le : ‖WeightedH20Space.restrGammaL uh.1 - ud‖ ≤ θ * R₀ :=
+    (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hθ_nonneg hR0.le)).mp hres_sq
+  have htri :
+      R₀ ≤ ‖WeightedH20Space.restrGammaL uh.1‖ + ‖WeightedH20Space.restrGammaL uh.1 - ud‖ := by
+    have heq : ud = WeightedH20Space.restrGammaL uh.1 + (ud - WeightedH20Space.restrGammaL uh.1) :=
+      (add_sub_cancel _ _).symm
+    have hadd :
+        ‖ud‖ ≤ ‖WeightedH20Space.restrGammaL uh.1‖ + ‖ud - WeightedH20Space.restrGammaL uh.1‖ := by
+      conv_lhs => rw [heq]
+      exact norm_add_le _ _
+    rwa [norm_sub_rev] at hadd
+  have hδ_le : (1 - θ) * R₀ ≤ ‖WeightedH20Space.restrGammaL uh.1‖ := by
+    rw [sub_mul, one_mul, sub_le_iff_le_add]
+    exact htri.trans (add_le_add le_rfl hres_le)
+  have hrestr_bound :
+      ‖WeightedH20Space.restrGammaL uh.1‖ ≤ K * ‖WeightedH20Space.weakLaplacianL uh.1‖ := by
+    have hb1 : ‖WeightedH20Space.restrGammaL uh.1‖ ≤
+        ‖wkp2RestrGammaL hΓΩ‖ * ‖(uh.1.toH2ZeroTrace : TauCeti.Wkp volume Ω 2 2)‖ :=
+      (wkp2RestrGammaL hΓΩ).le_opNorm _
+    have hb2 : ‖(uh.1.toH2ZeroTrace : TauCeti.Wkp volume Ω 2 2)‖ ≤
+        hreg.choose *
+          ‖TauCeti.PDE.wkpWeakLaplacianL Ω 2 (uh.1.toH2ZeroTrace : TauCeti.Wkp volume Ω 2 2)‖ :=
+      hC_reg.2 uh.1.toH2ZeroTrace
+    have hlap_eq :
+        TauCeti.PDE.wkpWeakLaplacianL Ω 2 (uh.1.toH2ZeroTrace : TauCeti.Wkp volume Ω 2 2) =
+          WeightedH20Space.weakLaplacianL uh.1 := rfl
+    rw [hlap_eq] at hb2
+    have hb3 : ‖wkp2RestrGammaL hΓΩ‖ * ‖(uh.1.toH2ZeroTrace : TauCeti.Wkp volume Ω 2 2)‖ ≤
+        (‖wkp2RestrGammaL hΓΩ‖ * hreg.choose) * ‖WeightedH20Space.weakLaplacianL uh.1‖ := by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left hb2 (norm_nonneg _)
+    have hb4 : (‖wkp2RestrGammaL hΓΩ‖ * hreg.choose) * ‖WeightedH20Space.weakLaplacianL uh.1‖ ≤
+        K * ‖WeightedH20Space.weakLaplacianL uh.1‖ :=
+      mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)
+    exact hb1.trans (hb3.trans hb4)
+  have hlap_low : (1 - θ) * R₀ / K ≤ ‖WeightedH20Space.weakLaplacianL uh.1‖ :=
+    (div_le_iff₀' hK).mpr (hδ_le.trans hrestr_bound)
+  have hu_low : β * ((1 - θ) * R₀ / K) ≤ ‖uh‖ := by
+    have hsq : (β * ‖WeightedH20Space.weakLaplacianL uh.1‖) ^ 2 ≤ ‖uh.1‖ ^ 2 := by
+      rw [WeightedH20Space.norm_sq_eq, mul_pow]
+      exact le_add_of_nonneg_left (sq_nonneg _)
+    have hu1 : β * ‖WeightedH20Space.weakLaplacianL uh.1‖ ≤ ‖uh‖ :=
+      (sq_le_sq₀ (mul_nonneg hβ.out.le (norm_nonneg _)) (norm_nonneg _)).mp hsq
+    exact (mul_le_mul_of_nonneg_left hlap_low hβ.out.le).trans hu1
+  have hz_low : ‖uh‖ ≤ ‖WithLp.toLp 2
+      ((WithLp.toLp 2 (uh, fh) : DiscreteInversePrimalSpace Vh Gh), lamh)‖ := by
+    have h1 : ‖uh‖ ^ 2 ≤ ‖(WithLp.toLp 2 (uh, fh) : DiscreteInversePrimalSpace Vh Gh)‖ ^ 2 := by
+      have hp := WithLp.prod_norm_sq_eq_of_L2 (WithLp.toLp 2 (uh, fh))
+      change ‖(WithLp.toLp 2 (uh, fh) : DiscreteInversePrimalSpace Vh Gh)‖ ^ 2 =
+        ‖uh‖ ^ 2 + ‖fh‖ ^ 2 at hp
+      rw [hp]
+      exact le_add_of_nonneg_right (sq_nonneg _)
+    have h2 : ‖(WithLp.toLp 2 (uh, fh) : DiscreteInversePrimalSpace Vh Gh)‖ ^ 2 ≤ ‖WithLp.toLp 2
+        ((WithLp.toLp 2 (uh, fh) : DiscreteInversePrimalSpace Vh Gh), lamh)‖ ^ 2 := by
+      have hp := WithLp.prod_norm_sq_eq_of_L2
+        (WithLp.toLp 2 ((WithLp.toLp 2 (uh, fh) : DiscreteInversePrimalSpace Vh Gh), lamh))
+      change ‖WithLp.toLp 2
+          ((WithLp.toLp 2 (uh, fh) : DiscreteInversePrimalSpace Vh Gh), lamh)‖ ^ 2 =
+        ‖(WithLp.toLp 2 (uh, fh) : DiscreteInversePrimalSpace Vh Gh)‖ ^ 2 + ‖lamh‖ ^ 2 at hp
+      rw [hp]
+      exact le_add_of_nonneg_right (sq_nonneg _)
+    exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (h1.trans h2)
+  exact ⟨Vh, Gh, Mh, hVh, hGh, hMh, hZh, hMG, uh, fh, lamh, hsol, hu_low.trans hz_low⟩
+
+/-- **Failure of discrete parameter-uniform stability under `1 / γ < β`** (`main.tex`,
+lines 243, 263, 287–288): given any `u₀ ∈ H₀²(Ω)` with `u₀|_Γ ≠ 0`, the conforming 1D Galerkin
+subspaces `V_h = span {u₀}`, `G_h = span {-Δ_w u₀}`, `M_h = span {-Δ_w u₀}` satisfy `Z_h ⊂ Z`
+and `M_h ⊆ G_h`, yet for any constant `M` there exists `β > 1 = 1 / γ` whose discrete solution
+violates `‖((u_h, f_h), λ_h)‖ ≤ M * (‖u_d‖ + β * ‖f_p‖)`. -/
+theorem not_discreteUniformStability_of_inv_gamma_lt_beta {d : ℕ}
+    {Ω Γ : Opens (EuclideanSpace ℝ (Fin d))}
+    {hΓΩ : (Γ : Set (EuclideanSpace ℝ (Fin d))) ⊆ Ω}
+    (hreg : ∃ C, EllipticH2Regularity Ω C)
+    (u₀ : H2ZeroTraceSpace Ω) (hrestr : wkp2RestrGammaL hΓΩ u₀.1 ≠ 0) (M : ℝ) :
+    let ud : Lp ℝ 2 (volume.restrict (Γ : Set (EuclideanSpace ℝ (Fin d)))) :=
+      wkp2RestrGammaL hΓΩ u₀.1
+    let fp : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) := 0
+    ∃ (β : ℝ) (_hβ : Fact (0 < β)) (_hβinv : Fact (0 < β⁻¹)), (1 : ℝ) / 1 < β ∧
+      ∃ (Vh : Submodule ℝ (WeightedH20Space Ω Γ hΓΩ hreg β))
+        (Gh : Submodule ℝ (ControlSpace Ω β))
+        (Mh : Submodule ℝ (MultiplierSpace Ω β)),
+        IsClosed (Vh : Set (WeightedH20Space Ω Γ hΓΩ hreg β)) ∧
+        IsClosed (Gh : Set (ControlSpace Ω β)) ∧
+        IsClosed (Mh : Set (MultiplierSpace Ω β)) ∧
+        (∀ uf ∈ discreteKernel Ω Γ β Vh Gh Mh,
+          (uf.1.1, uf.2.1) ∈ continuousKernel Ω Γ hΓΩ hreg β) ∧
+        (∀ muh : Mh, ∃ gh : Gh, gh.1.toLp = muh.1.toLp) ∧
+        ∃ (uh : Vh) (fh : Gh) (lamh : Mh),
+          IsDiscreteInverseSaddleSolution Ω Γ β 1 Vh Gh Mh ud fp uh fh lamh ∧
+          M * (‖ud‖ + β * ‖fp‖) <
+            ‖WithLp.toLp 2 ((WithLp.toLp 2 (uh, fh) : DiscreteInversePrimalSpace Vh Gh), lamh)‖ :=
+  by
+  intro ud fp
+  let R₀ : ℝ := ‖ud‖
+  have hR0 : 0 < R₀ := norm_pos_iff.mpr hrestr
+  let L₀ : ℝ := ‖TauCeti.PDE.wkpWeakLaplacianL Ω 2 u₀.1‖
+  let den : ℝ := R₀ ^ 2 + L₀ ^ 2
+  have hden : 0 < den := add_pos_of_pos_of_nonneg (sq_pos_of_pos hR0) (sq_nonneg L₀)
+  let θ : ℝ := Real.sqrt (L₀ ^ 2 / den)
+  have hθ_lt : θ < 1 := by
+    have hratio : L₀ ^ 2 / den < 1 :=
+      (div_lt_one hden).mpr (lt_add_of_pos_left _ (sq_pos_of_pos hR0))
+    exact (Real.sqrt_lt' one_pos).mpr (by simpa using hratio)
+  let δ : ℝ := (1 - θ) * R₀
+  have hδ : 0 < δ := mul_pos (sub_pos.mpr hθ_lt) hR0
+  let K : ℝ := max (‖wkp2RestrGammaL hΓΩ‖ * hreg.choose) 1
+  have hK : 0 < K := lt_of_lt_of_le one_pos (le_max_right _ _)
+  let β : ℝ := max 2 ((max M 0 + 1) * R₀ * K / δ)
+  have hβ2 : 2 ≤ β := le_max_left _ _
+  have hβ : 0 < β := by linarith
+  have hinv : (1 : ℝ) / 1 < β := by linarith
+  have : Fact (0 < β) := ⟨hβ⟩
+  have : Fact (0 < β⁻¹) := ⟨inv_pos.mpr hβ⟩
+  obtain ⟨Vh, Gh, Mh, hVh, hGh, hMh, hZh, hMG, uh, fh, lamh, hsol, hlow⟩ :=
+    discreteInverseSaddle_lower_of_trace_nonzero hreg u₀ hrestr β
+  have hβ_bound : (max M 0 + 1) * R₀ * K / δ ≤ β := le_max_right _ _
+  have hmain : (max M 0 + 1) * R₀ ≤ β * (δ / K) := by
+    have h1 := (div_le_iff₀ hδ).mp hβ_bound
+    calc (max M 0 + 1) * R₀
+        = ((max M 0 + 1) * R₀ * K) / K := by field_simp
+      _ ≤ (β * δ) / K := div_le_div_of_nonneg_right h1 hK.le
+      _ = β * (δ / K) := by ring
+  have hfp_zero : ‖fp‖ = 0 := norm_zero
+  refine ⟨β, ‹Fact (0 < β)›, ‹Fact (0 < β⁻¹)›, hinv, Vh, Gh, Mh, hVh, hGh, hMh, hZh, hMG,
+    uh, fh, lamh, hsol, ?_⟩
+  rw [hfp_zero, mul_zero, add_zero]
+  have hMR : M * R₀ ≤ max M 0 * R₀ := mul_le_mul_of_nonneg_right (le_max_left _ _) hR0.le
+  have hMR_lt : max M 0 * R₀ < (max M 0 + 1) * R₀ := by nlinarith [hR0]
+  exact (hMR.trans_lt hMR_lt).trans_le (hmain.trans hlow)
+
 end DiscreteWellPosedness
 
 /-! ### 3. Discrete `3 × 3` Block System and Schur Complement -/
@@ -718,7 +1031,7 @@ def IsDiscreteBlockSaddleSolution {n_u n_g : ℕ}
   ((β ^ 2) • (M *ᵥ f) + M *ᵥ lam = fp) ∧
   (A *ᵥ u + M *ᵥ f - (1 / γ ^ 2) • (M *ᵥ lam) = 0)
 
-/-- Schur-complement `2 × 2` reduced block system `\label{L2disc}` (`main.tex`, lines 322–335):
+/-- Schur-complement `2 × 2` reduced block system (Eq. (15), `main.tex`, lines 322–335):
 1. `(M_Γ + γ² Aᵀ M⁻¹ A) u + γ² Aᵀ f = u_d`,
 2. `γ² A u + (β² + γ²) M f = f_p`. -/
 def IsDiscreteSchurSystem {n_u n_g : ℕ}
@@ -730,7 +1043,7 @@ def IsDiscreteSchurSystem {n_u n_g : ℕ}
   ((M_Γ + (γ ^ 2) • (Aᵀ * M⁻¹ * A)) *ᵥ u + ((γ ^ 2) • Aᵀ) *ᵥ f = ud) ∧
   (((γ ^ 2) • A) *ᵥ u + (((β ^ 2 + γ ^ 2) • M)) *ᵥ f = fp)
 
-/-- **Elimination of `λ` from the `3 × 3` discrete saddle-point system yields `\label{L2disc}`**
+/-- **Elimination of `λ` from the `3 × 3` discrete saddle-point system yields Eq. (15)**
 (`main.tex`, lines 321–335): for positive definite mass matrix `M` and `γ ≠ 0`, `(u, f)` admits a
 multiplier `λ` solving `IsDiscreteBlockSaddleSolution` if and only if `(u, f)` solves
 `IsDiscreteSchurSystem`, with `λ = γ² (M⁻¹ A u + f)`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaosong Liu, "Fisher zeros and critical
-   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414,
+   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414v2,
    https://arxiv.org/abs/2312.05414. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # Sierpinski Gasket Ising Partition Function Recurrence
 
 Formalizes Sections 1.2, 1.3, and 2 of Shaosong Liu, *Fisher Zeros and its Critical Behavior
-for the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v1`).
+for the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ for the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v1`).
   `partialPartitionU_zero`,
   `partialPartitionV_zero`, `partialPartitionU_one`, `partialPartitionV_one`,
   `partitionFun_eq_two_mul_add_six_mul`, `partialPartitionU_succ`, `partialPartitionV_succ`.
-- Section 1.4 (`\label{examples of polynomials}`, eq. (1.4)): `partitionFun_zero`,
+- Section 1.4 (eq. (1.3)): `partitionFun_zero`,
   `partitionFun_one`, `partitionFun_two`.
 
 ## Formalization Notes
@@ -65,7 +65,7 @@ for the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_05414
 
@@ -76,7 +76,7 @@ section GasketGraph
 /-- Interior vertices of the $n$-th stage Sierpinski gasket graph $\mathcal{G}_n$. At stage $0$
 there are no interior vertices; at stage $n + 1$ the interior vertices consist of the three
 inner junction vertices `Fin 3` together with the interiors of the three stage-$n$ copies. -/
-def GasketInterior : ℕ → Type
+@[expose] def GasketInterior : ℕ → Type
   | 0 => Empty
   | n + 1 => Fin 3 ⊕ (Fin 3 × GasketInterior n)
 
@@ -99,13 +99,13 @@ instance instDecidableEqGasketInterior : (n : ℕ) → DecidableEq (GasketInteri
     inferInstanceAs (DecidableEq (Fin 3 ⊕ (Fin 3 × GasketInterior n)))
 
 /-- First exterior corner vertex $u$ of $\mathcal{G}_n$. -/
-def cornerU (n : ℕ) : GasketVertex n := .inl 0
+@[expose] def cornerU (n : ℕ) : GasketVertex n := .inl 0
 
 /-- Second exterior corner vertex $v$ of $\mathcal{G}_n$. -/
-def cornerV (n : ℕ) : GasketVertex n := .inl 1
+@[expose] def cornerV (n : ℕ) : GasketVertex n := .inl 1
 
 /-- Third exterior corner vertex $w$ of $\mathcal{G}_n$. -/
-def cornerW (n : ℕ) : GasketVertex n := .inl 2
+@[expose] def cornerW (n : ℕ) : GasketVertex n := .inl 2
 
 /-- The exterior corners $u$ and $v$ of $\mathcal{G}_n$ are distinct. -/
 theorem cornerU_ne_cornerV (n : ℕ) : cornerU n ≠ cornerV n := by
@@ -121,7 +121,7 @@ theorem cornerU_ne_cornerW (n : ℕ) : cornerU n ≠ cornerW n := by
 
 /-- Image in `GasketVertex (n + 1)` of exterior corner `k` of the `i`-th stage-$n$ copy:
 copy `0` has corners `(u, a, b)`, copy `1` has `(a, v, c)`, and copy `2` has `(b, c, w)`. -/
-def subCorner {n : ℕ} (i k : Fin 3) : GasketVertex (n + 1) :=
+@[expose] def subCorner {n : ℕ} (i k : Fin 3) : GasketVertex (n + 1) :=
   match i, k with
   | 0, 0 => .inl 0
   | 0, 1 => .inr (.inl 0)
@@ -140,7 +140,7 @@ private lemma subCorner_injective {n : ℕ} (i : Fin 3) :
     first | rfl | cases h
 
 /-- Canonical vertex embedding of the `i`-th copy of $\mathcal{G}_n$ into $\mathcal{G}_{n+1}$. -/
-def copyEmbed (n : ℕ) (i : Fin 3) : GasketVertex n ↪ GasketVertex (n + 1) where
+@[expose] def copyEmbed (n : ℕ) (i : Fin 3) : GasketVertex n ↪ GasketVertex (n + 1) where
   toFun
     | .inl k => subCorner i k
     | .inr v => .inr (.inr (i, v))
@@ -162,7 +162,7 @@ def copyEmbed (n : ℕ) (i : Fin 3) : GasketVertex n ↪ GasketVertex (n + 1) wh
 /-- The $n$-th stage Sierpinski gasket simple graph $\mathcal{G}_n$: at $n = 0$ it is the
 complete triangle $K_3$, and at $n + 1$ it is the union of three copies of $\mathcal{G}_n$
 joined pairwise at the inner junction vertices. -/
-def gasketGraph : (n : ℕ) → SimpleGraph (GasketVertex n)
+@[expose] def gasketGraph : (n : ℕ) → SimpleGraph (GasketVertex n)
   | 0 => ⊤
   | n + 1 => ⨆ i : Fin 3, (gasketGraph n).map (copyEmbed n i)
 
@@ -234,28 +234,28 @@ represented by `Bool` (`true ↦ 1`, `false ↦ -1`). -/
 abbrev SpinConfig (n : ℕ) : Type := GasketVertex n → Bool
 
 /-- Spin value $\pm 1 \in \mathbb{Z}$ associated to a Boolean spin (`true ↦ 1`, `false ↦ -1`). -/
-def spinVal : Bool → ℤ
+@[expose] def spinVal : Bool → ℤ
   | true => 1
   | false => -1
 
 /-- Spin interaction $\sigma(v)\sigma(w) \in \{\pm 1\}$ on an unordered vertex pair. -/
-def edgeSpin {n : ℕ} (σ : SpinConfig n) : Sym2 (GasketVertex n) → ℤ :=
+@[expose] def edgeSpin {n : ℕ} (σ : SpinConfig n) : Sym2 (GasketVertex n) → ℤ :=
   Sym2.lift ⟨fun v w ↦ spinVal (σ v) * spinVal (σ w),
     fun v w ↦ mul_comm (spinVal (σ v)) (spinVal (σ w))⟩
 
 /-- Nearest-neighbor spin alignment sum $\sum_{\langle v, w \rangle \in \mathcal{E}_n}
 \sigma(v)\sigma(w)$ over the edges of $\mathcal{G}_n$. -/
-def edgeAlignment (n : ℕ) (σ : SpinConfig n) : ℤ :=
+@[expose] def edgeAlignment (n : ℕ) (σ : SpinConfig n) : ℤ :=
   ∑ e ∈ (gasketGraph n).edgeFinset, edgeSpin σ e
 
 /-- Ferromagnetic Ising Hamiltonian $H(\sigma) := -J \sum_{\langle v, w \rangle \in \mathcal{E}_n}
 \sigma(v)\sigma(w)$ with coupling constant $J \in \mathbb{R}$. -/
-def isingHamiltonian (J : ℝ) (n : ℕ) (σ : SpinConfig n) : ℝ :=
+@[expose] def isingHamiltonian (J : ℝ) (n : ℕ) (σ : SpinConfig n) : ℝ :=
   -J * (edgeAlignment n σ : ℝ)
 
 /-- Gibbs weight $W_n(\sigma) := y^{\sum_{\langle v, w \rangle \in \mathcal{E}_n}
 \sigma(v)\sigma(w)}$ in terms of the Boltzmann variable $y = e^{J/T} \in \mathbb{C}$. -/
-noncomputable def gibbsWeight (n : ℕ) (y : ℂ) (σ : SpinConfig n) : ℂ :=
+@[expose] noncomputable def gibbsWeight (n : ℕ) (y : ℂ) (σ : SpinConfig n) : ℂ :=
   y ^ edgeAlignment n σ
 
 /-- Bridge between the complex Gibbs weight `gibbsWeight` at $y = e^{J/T}$ and the Boltzmann
@@ -271,11 +271,11 @@ theorem gibbsWeight_eq_exp_neg_hamiltonian_div (J T : ℝ) (hT : T ≠ 0) (n : �
   field_simp [hT]
 
 /-- Partition function $Z_n(y) := \sum_{\sigma \in \Conf(\mathcal{G}_n)} W_n(\sigma)$. -/
-noncomputable def partitionFun (n : ℕ) (y : ℂ) : ℂ :=
+@[expose] noncomputable def partitionFun (n : ℕ) (y : ℂ) : ℂ :=
   ∑ σ : SpinConfig n, gibbsWeight n y σ
 
 /-- Finite-stage pressure $\frac{1}{4 \cdot 3^n} \log \|Z_n(y)\|$ at stage $n$. -/
-noncomputable def finitePressure (n : ℕ) (y : ℂ) : ℝ :=
+@[expose] noncomputable def finitePressure (n : ℕ) (y : ℂ) : ℝ :=
   (1 / (4 * (3 : ℝ) ^ n)) * Real.log ‖partitionFun n y‖
 
 theorem finitePressure_def (n : ℕ) (y : ℂ) :
@@ -379,12 +379,12 @@ section SymmetriesAndRecurrence
 
 /-- Sum of Gibbs weights over all interior spin configurations of $\mathcal{G}_n$ with fixed
 exterior corner spins `c : Fin 3 → Bool`. -/
-noncomputable def cornerSum (n : ℕ) (y : ℂ) (c : Fin 3 → Bool) : ℂ :=
+@[expose] noncomputable def cornerSum (n : ℕ) (y : ℂ) (c : Fin 3 → Bool) : ℂ :=
   ∑ int : GasketInterior n → Bool, gibbsWeight n y (Sum.elim c int)
 
 /-- Partial partition function $U_n(y)$ summing `gibbsWeight n y σ` over configurations with
 all three exterior corners aligned ($\sigma(u) = \sigma(v) = \sigma(w) = 1$). -/
-noncomputable def partialPartitionU (n : ℕ) (y : ℂ) : ℂ :=
+@[expose] noncomputable def partialPartitionU (n : ℕ) (y : ℂ) : ℂ :=
   ∑ σ : SpinConfig n,
     if σ (cornerU n) = true ∧ σ (cornerV n) = true ∧ σ (cornerW n) = true then
       gibbsWeight n y σ
@@ -392,7 +392,7 @@ noncomputable def partialPartitionU (n : ℕ) (y : ℂ) : ℂ :=
 
 /-- Partial partition function $V_n(y)$ summing `gibbsWeight n y σ` over configurations with
 exterior corners $\sigma(u) = \sigma(v) = 1$ and $\sigma(w) = -1$. -/
-noncomputable def partialPartitionV (n : ℕ) (y : ℂ) : ℂ :=
+@[expose] noncomputable def partialPartitionV (n : ℕ) (y : ℂ) : ℂ :=
   ∑ σ : SpinConfig n,
     if σ (cornerU n) = true ∧ σ (cornerV n) = true ∧ σ (cornerW n) = false then
       gibbsWeight n y σ
@@ -866,7 +866,7 @@ theorem partialPartitionV_one {y : ℂ} (hy : y ≠ 0) :
   have hm3 : (y ^ (-1 : ℤ)) ^ 3 = y ^ (-3 : ℤ) := by rw [← zpow_natCast, ← zpow_mul]; norm_num
   rw [h5, mul_assoc 4, h1, hm3]
 
-/-- Equation (1.4): explicit rational formula $Z_0(y) = \frac{2 y^4 + 6}{y}$ for $y \ne 0$. -/
+/-- Equation (1.3): explicit rational formula $Z_0(y) = \frac{2 y^4 + 6}{y}$ for $y \ne 0$. -/
 theorem partitionFun_zero {y : ℂ} (hy : y ≠ 0) :
     partitionFun 0 y = (2 * y ^ 4 + 6) / y := by
   rw [partitionFun_eq_two_mul_add_six_mul, partialPartitionU_zero, partialPartitionV_zero]
@@ -875,7 +875,7 @@ theorem partitionFun_zero {y : ℂ} (hy : y ≠ 0) :
   rw [h3, hm1]
   field_simp [hy]
 
-/-- Equation (1.4): explicit rational formula
+/-- Equation (1.3): explicit rational formula
 $Z_1(y) = \frac{2 (y^8 + 2 y^4 + 13)(y^4 + 1)}{y^3}$ for $y \ne 0$. -/
 theorem partitionFun_one {y : ℂ} (hy : y ≠ 0) :
     partitionFun 1 y = 2 * (y ^ 8 + 2 * y ^ 4 + 13) * (y ^ 4 + 1) / y ^ 3 := by
@@ -887,7 +887,7 @@ theorem partitionFun_one {y : ℂ} (hy : y ≠ 0) :
   field_simp [hy]
   ring
 
-/-- Equation (1.4): explicit rational formula
+/-- Equation (1.3): explicit rational formula
 $Z_2(y) = \frac{2 (y^{16} + 26 y^8 + 72 y^4 + 157)(y^8 + 7)(y^4 + 1)^3}{y^9}$ for $y \ne 0$. -/
 theorem partitionFun_two {y : ℂ} (hy : y ≠ 0) :
     partitionFun 2 y =

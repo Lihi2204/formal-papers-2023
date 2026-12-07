@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kuangdai Leng, Mallikarjun Shankar, Jeyan
    Thiyagalingam, "Zero Coordinate Shift: Whetted Automatic Differentiation for Physics-informed
-   Operator Learning", arXiv:2311.00860 (v1), https://arxiv.org/abs/2311.00860v1. Original paper
+   Operator Learning", arXiv:2311.00860 (v3), https://arxiv.org/abs/2311.00860v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

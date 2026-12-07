@@ -1,11 +1,13 @@
 # Port-Hamiltonian Descriptor Systems Are Relative Generically Controllable and Stabilizable
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Achim Ilchmann, Jonas Kirchhoff, and Manuel Schaller,
 *Port-Hamiltonian descriptor systems are relative generically controllable and stabilizable*,
-`arXiv:2302.05156v1` (DOI `10.1007/s00498-024-00392-7`).
+`arXiv:2302.05156v2` (DOI `10.1007/s00498-024-00392-7`).
 
 Every compiled definition, lemma, proposition, theorem, and corollary in Sections 1–5 of
-`arXiv:2302.05156v1` is formalized and proved with zero `sorry`s under **standard Lean axioms**
+`arXiv:2302.05156v2` is formalized and proved with zero `sorry`s under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with four verified source statement discrepancies
 repaired and paired with concrete standard-Lean-axioms counterexamples in [Formalization Notes](#formalization-notes)
 (Section 6 consists solely of outlook remarks on future rank-constrained reference sets
@@ -16,7 +18,7 @@ $\Sigma_{\ell,n,m}^{H,\leq r}$ and $\Sigma_{\ell,n,m}^{dH,\leq r}$).
 - **Title**: *Port-Hamiltonian descriptor systems are relative generically controllable and stabilizable*
 - **Author(s)**: Achim Ilchmann, Jonas Kirchhoff, Manuel Schaller
 - **Copyright**: Copyright © 2024 Achim Ilchmann, Jonas Kirchhoff, Manuel Schaller (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.05156 (`arXiv:2302.05156v1`); DOI: https://doi.org/10.1007/s00498-024-00392-7; Mathematics of Control, Signals, and Systems
+- **Source**: https://arxiv.org/abs/2302.05156 (`arXiv:2302.05156v2`); DOI: https://doi.org/10.1007/s00498-024-00392-7; Mathematics of Control, Signals, and Systems
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -80,7 +82,7 @@ $\Sigma_{\ell,n,m}^{H,\leq r}$ and $\Sigma_{\ell,n,m}^{dH,\leq r}$).
 
 ## Formalization Notes
 
-Four discrepancies in the literal statements of `arXiv:2302.05156v1` were identified, disproved
+Four discrepancies in the literal statements of `arXiv:2302.05156v2` were identified, disproved
 under standard Lean axioms on genuine carriers, and repaired with full downstream proofs (see
 [Formalization Notes](#formalization-notes) for full TeX line citations and details):
 
@@ -104,7 +106,7 @@ under standard Lean axioms on genuine carriers, and repaired with full downstrea
 
 All compiled definitions, lemmas, propositions, theorems, and corollaries in
 *Port-Hamiltonian descriptor systems are relative generically controllable and stabilizable*
-(`arXiv:2302.05156v1`, `Ilchmann-Kirchhoff-Schaller-rel-gen-2023-02-10-for_arxiv.tex`) are formalized
+(`arXiv:2302.05156v2`, `Ilchmann-Kirchhoff-Schaller-rel-gen-2023-02-10-for_arxiv.tex`) are formalized
 and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with four
 verified source discrepancies repaired and accompanied by explicit standard-Lean-axioms
 counterexamples below, together with three minor generality/notation clarifications.
@@ -114,7 +116,7 @@ counterexamples below, together with three minor generality/notation clarificati
 ### 1. Proposition 2.10(g) (`prop:properties_rel_gen`, line 603)
 
 * **Source statement** (`Ilchmann-Kirchhoff-Schaller-rel-gen-2023-02-10-for_arxiv.tex:603`,
-  `arXiv:2302.05156v1`, citing Ilchmann–Kirchhoff 2022, Proposition 2.3):
+  `arXiv:2302.05156v2`, citing Ilchmann–Kirchhoff 2022, Proposition 2.3):
   > "If $V$ is open, then $S_1$ is relative generic in $V$ if, and only if, $S_1$ is generic."
 * **Discrepancy**: The forward implication fails for proper non-empty Euclidean-open reference sets
   $V \subsetneq \mathbb{R}^n$. Taking $n = 1$ and $V = S_1 = (-1, 1) \subsetneq \mathbb{R}$, $V$ is
@@ -144,7 +146,7 @@ counterexamples below, together with three minor generality/notation clarificati
 ### 2. Lemma 3.6 (`lem:How_do_feasible_perturbations_look_like`, `eq:proof3`, lines 848–853)
 
 * **Source statement** (`Ilchmann-Kirchhoff-Schaller-rel-gen-2023-02-10-for_arxiv.tex:848-853`,
-  `arXiv:2302.05156v1`):
+  `arXiv:2302.05156v2`):
   Display `eq:proof3` states
   $$T E^* Q T = \begin{bmatrix} \Sigma_k \widetilde{Q} & 0_{k \times (n - k)} \\ 0_{(\ell - k) \times k} & 0_{(\ell - k) \times (n - k)} \end{bmatrix}$$
   (also printing $\Sigma_K$ for $\Sigma_k$ at lines 850 and 860).
@@ -168,7 +170,7 @@ counterexamples below, together with three minor generality/notation clarificati
 ### 3. Proposition 3.11(g) (`lem:main_result_1`, line 1102)
 
 * **Source statement** (`Ilchmann-Kirchhoff-Schaller-rel-gen-2023-02-10-for_arxiv.tex:1102`,
-  `arXiv:2302.05156v1`):
+  `arXiv:2302.05156v2`):
   $$S_{(g)} := \left\{ (E, J, R, Q, B) \,\middle\vert\, \operatorname{rk}_{\mathbb{R}(x)}[x E - (J - R) Q, B] = \min\{\ell, 2n + m\} \right\}.$$
 * **Discrepancy**: The pencil $[x E - (J - R) Q, B]$ is an $\ell \times (n + m)$ matrix over
   $\mathbb{K}(x)$ (writing $\mathbb{R}(x)$ and $2n + m$ for $n + m$). Whenever $0 < n$ and
@@ -191,7 +193,7 @@ counterexamples below, together with three minor generality/notation clarificati
 ### 4. Corollaries 4.2 and 5.2 (`Cor:contr-DAE-pH`, lines 1779–1786; `Cor:stab-DAE-pH`, lines 1944–1951)
 
 * **Source statements** (`Ilchmann-Kirchhoff-Schaller-rel-gen-2023-02-10-for_arxiv.tex:1779-1786`
-  and `1944-1951`, `arXiv:2302.05156v1`):
+  and `1944-1951`, `arXiv:2302.05156v2`):
   * Corollary 4.2 literally writes:
     > "Then the port-Hamiltonian descriptor systems (1) are generically controllable if, and only
     > if, the unconstrained descriptor systems (2) are relative generically controllable in

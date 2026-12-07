@@ -9,8 +9,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richeek Das, Aaron Jerry Ninan, Adithya
    Bhaskar, Ajit Rajwade, "Performance Bounds for LASSO under Multiplicative Noise: Applications
-   to Pooled RT-PCR Testing", arXiv:2305.17429v1 (staged May 27, 2023 source),
-   https://arxiv.org/abs/2305.17429v1, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
+   to Pooled RT-PCR Testing", arXiv:2305.17429v2 (staged May 27, 2023 source),
+   https://arxiv.org/abs/2305.17429v2, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Bernoulli.Basic
 # RT-PCR Multiplicative Noise Model, Surrogate Transform, and Estimator Thresholds
 
 Models, deterministic identities, expectation identities, scaling laws, and analytic threshold
-properties from Das–Ninan–Bhaskar–Rajwade (`arXiv:2305.17429v1`), *Performance Bounds for LASSO
+properties from Das–Ninan–Bhaskar–Rajwade (`arXiv:2305.17429v2`), *Performance Bounds for LASSO
 under Multiplicative LogNormal Noise: Applications to Pooled RT-PCR Testing*:
 
 1. **RT-PCR observation models**: exact multiplicative lognormal observations, linearized
@@ -101,16 +101,16 @@ under Multiplicative LogNormal Noise: Applications to Pooled RT-PCR Testing*:
 Corresponds to `main_paper.tex` (Sec. 2) and
 `supplemental.tex` (Secs. 1–3):
 
-* `\label{eqn:cs_prob_noise}`, `\label{eqn:noisemodel}`: `rtPcrLogNormalObs`, `rtPcrLinearizedObs`,
+* `Eq. (2)`, `Eq. (3)`: `rtPcrLogNormalObs`, `rtPcrLinearizedObs`,
   `hasLaw_one_add_rpow_gaussianReal`, `abs_rtPcrLogNormalObs_sub_rtPcrLinearizedObs_le`.
-* `\label{eqn:surrogateA}`: `surrogateBernoulliResponse`,
+* `Eq. (10)`: `surrogateBernoulliResponse`,
   `integral_surrogateBernoulliMatrix_transpose_mul`,
   `integral_surrogateBernoulliMatrix_transpose_mulVec_sub`.
-* `\label{T1T2}`, `\label{vkax2}`:
+* `Supplemental Eq. (9)`, `Supplemental Eq. (39)`:
   `surrogateNoiseMatrix`, `surrogateNoiseSqMatrix`, `surrogateWeightMax`,
   `surrogateBernoulliMatrix_transpose_mulVec_surrogateResponse_noisy`,
   `sum_mul_mulVec_sq_le_sup'_vecL1Norm_sq`, `dotProduct_surrogateNoiseSqMatrix_col_mulVec_sq_le`.
-* `\label{prop1}`, Comments 1, 3, & 4:
+* `Proposition 1`, Comments 1, 3, & 4:
   `surrogateLogThreshold`, `bernoulliQuantileSlack`, `rtPcrSignalL1Est`,
   `one_sub_one_sub_inv_cube_rpow_gt`, `assumptionA3_of_sigma_lt`,
   `mul_sub_bernoulliQuantileSlack_pos_of_four_le`,

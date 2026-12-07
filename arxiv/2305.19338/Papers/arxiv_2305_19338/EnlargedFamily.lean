@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Positivity
 This module constructs the canonical finite alphabet `Alphabet k m l` in `R_{k,m}`, the enlarged
 intersection-closed family `EnlargedFamily k m ℱ`, its cardinality formula, the weighted frequency
 `weightedFreq ℱ k m i`, and the exact identity `k_i * P[X_i = 0] = f_i(k, m)` for the uniform
-distribution on `EnlargedFamily k m ℱ` from `arXiv:2305.19338v1`.
+distribution on `EnlargedFamily k m ℱ` from `arXiv:2305.19338v2`.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ distribution on `EnlargedFamily k m ℱ` from `arXiv:2305.19338v1`.
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2305.19338v1`, lines 198–200, 241–245, 295): `Alphabet`, `EnlargedFamily`,
+* Section 1 (`arXiv:2305.19338v2`, lines 198–200, 241–245, 295): `Alphabet`, `EnlargedFamily`,
   `enlargedFamilyMul`, `weightedFreq`, `card_enlargedFamily`, `prob_coord_zero_mul_eq_weightedFreq`.
 
 ## Formalization Notes

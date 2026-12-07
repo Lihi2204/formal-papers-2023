@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baruch Meerson, "Geometrical optics of
-   first-passage functionals of random acceleration", arXiv:2302.04029 (v1),
-   https://arxiv.org/abs/2302.04029v1, DOI: https://doi.org/10.1103/PhysRevE.107.064122. Original
+   first-passage functionals of random acceleration", arXiv:2302.04029 (v3),
+   https://arxiv.org/abs/2302.04029v3, DOI: https://doi.org/10.1103/PhysRevE.107.064122. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,11 +65,11 @@ fourth-order Euler-Lagrange equation and natural/free-endpoint boundary conditio
 
 Formalizes Appendix A (, Eqs. --) of
 Baruch Meerson, *Geometrical optics of first-passage functionals of random acceleration*,
-`arXiv:2302.04029v1` (`M6.tex`).
+`arXiv:2302.04029v3` (`M6.tex`).
 
 ## Formalization Notes
 
-In Eq.  of `arXiv:2302.04029v1`, the final term inside the bracket multiplying
+In Eq.  of `arXiv:2302.04029v3`, the final term inside the bracket multiplying
 $\delta T$ is printed as $-\dddot{x}(T)\dot{x}(T)$. Carrying out two integrations by parts on
 $\int_0^T \ddot{x}\delta\ddot{x}\,dt$ yields the boundary term $-\dddot{x}(T)\delta x(T)$, and
 substituting the moving-endpoint linearization $\delta x(T) = -\dot{x}(T)\delta T$ produces

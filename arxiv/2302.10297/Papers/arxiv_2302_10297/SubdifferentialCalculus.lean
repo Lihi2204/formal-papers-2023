@@ -28,20 +28,20 @@ qualifications.
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10297».ProdL2`, `Papers.«arxiv-2302.10297».prodStrongDualEquiv`,
-  `Papers.«arxiv-2302.10297».reflexive_prodL2`: `L²` product space, continuous linear dual
+* `Papers.arxiv_2302_10297.ProdL2`, `Papers.arxiv_2302_10297.prodStrongDualEquiv`,
+  `Papers.arxiv_2302_10297.reflexive_prodL2`: `L²` product space, continuous linear dual
   decomposition `StrongDual ℝ (ProdL2 X Y) ≃L[ℝ] StrongDual ℝ X × StrongDual ℝ Y`, and
   reflexivity of `ProdL2 X Y`.
-* `Papers.«arxiv-2302.10297».auxF`, `Papers.«arxiv-2302.10297».auxG`,
-  `Papers.«arxiv-2302.10297».auxH`: auxiliary product mappings `F_i(x, y) = f_i(x)`,
+* `Papers.arxiv_2302_10297.auxF`, `Papers.arxiv_2302_10297.auxG`,
+  `Papers.arxiv_2302_10297.auxH`: auxiliary product mappings `F_i(x, y) = f_i(x)`,
   `G(x, y) = g(y)`, and `H(x, y) = δ^v_{epi h}(x, y)`, together with their properness, cone
   convexity, and strict-star cone lower semicontinuity.
-* `Papers.«arxiv-2302.10297».auxF_conjEpigraph_iff`,
-  `Papers.«arxiv-2302.10297».auxG_conjEpigraph_iff`,
-  `Papers.«arxiv-2302.10297».auxH_conjEpigraph_iff`: conjugate epigraph formulas for the
+* `Papers.arxiv_2302_10297.auxF_conjEpigraph_iff`,
+  `Papers.arxiv_2302_10297.auxG_conjEpigraph_iff`,
+  `Papers.arxiv_2302_10297.auxH_conjEpigraph_iff`: conjugate epigraph formulas for the
   scalarizations of `auxF`, `auxG`, and `auxH`.
-* `Papers.«arxiv-2302.10297».mem_henigSubdifferential_sum_add_vecComp_iff`,
-  `Papers.«arxiv-2302.10297».mem_henigSubdifferential_sum_add_vecComp_iff_of_two_le`: sequential
+* `Papers.arxiv_2302_10297.mem_henigSubdifferential_sum_add_vecComp_iff`,
+  `Papers.arxiv_2302_10297.mem_henigSubdifferential_sum_add_vecComp_iff_of_two_le`: sequential
   Henig proper subdifferential characterization of `∑ i, f i + vecComp g h` on reflexive Banach
   spaces.
 
@@ -53,9 +53,9 @@ Read against `Sequential_Henig_proper_optimality_conditions__1_.tex`
 * Lines 262–266: `ProdL2`, `norm_prodL2_toLp`, `prodStrongDualEquiv`, `reflexive_prodL2`.
 * Lines 271–288: `auxF`, `auxG`, `auxH`, and their properness, cone-convexity, and strict-star
   lower-semicontinuity properties.
-* `\label{lemma1}` (lines 289–315): `auxF_conjEpigraph_iff`, `auxG_conjEpigraph_iff`,
+* Lemma 1 (lines 289–315): `auxF_conjEpigraph_iff`, `auxG_conjEpigraph_iff`,
   `auxH_conjEpigraph_iff`.
-* `\label{theorem1}` (lines 319–387): `mem_henigSubdifferential_sum_add_vecComp_iff` and
+* Theorem 5 (lines 319–387): `mem_henigSubdifferential_sum_add_vecComp_iff` and
   `mem_henigSubdifferential_sum_add_vecComp_iff_of_two_le`.
 -/
 
@@ -538,7 +538,7 @@ theorem isStrictStarConeLsc_auxH [TopologicalSpace X] [TopologicalSpace Y]
 
 end AuxiliaryMappings
 
-/-! ### Lemma 1 (`\label{lemma1}`): Conjugate epigraphs of scalarized auxiliary mappings -/
+/-! ### Lemma 1: Conjugate epigraphs of scalarized auxiliary mappings -/
 section AuxiliaryConjugateEpigraphs
 
 variable {X : Type u} {Y : Type v} {Z : Type w}
@@ -764,7 +764,7 @@ theorem auxH_conjEpigraph_iff {KY : PointedCone ℝ Y} {h : X → WithTop Y} (hh
 
 end AuxiliaryConjugateEpigraphs
 
-/-! ### Theorem 5 (`\label{theorem1}`): Sequential Henig subdifferential calculus -/
+/-! ### Theorem 5: Sequential Henig subdifferential calculus -/
 section SequentialSubdifferentialCalculus
 
 private theorem isConeConvex_add {X : Type u} {Z : Type w}

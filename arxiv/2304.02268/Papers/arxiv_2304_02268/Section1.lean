@@ -25,10 +25,11 @@ Formalizes all results of Section 1 of F. Götze and A. Yu. Zaitsev,
 *Improved applications of Arak's inequalities to the Littlewood–Offord problem*
 (`arXiv:2304.02268`):
 * One-dimensional and multivariate Euclidean concentration covering inequalities
-  (`concFunc_covering_one_dim`, `concFunc_covering_euclidean`, `concFunc_scale_upper`) together
-  with the formal Euclidean counterexample `not_concFunc_covering_euclidean_without_sqrt_d` in
-  dimension $d = 2$ showing that `(8j)` requires the $\sqrt{d}$ geometric factor for Euclidean
-  balls (logged in `README.md#formalization-notes`),
+  (`concFunc_covering_one_dim`, `concFunc_covering_euclidean`, `concFunc_scale_upper`,
+  `concFunc_scale_lower`, `concFunc_scale_asymp`) together with the formal Euclidean counterexample
+  `not_concFunc_covering_euclidean_without_sqrt_d` in dimension $d = 2$ showing that equation
+  `(2)` requires the $\sqrt{d}$ geometric factor for Euclidean balls (logged in
+  `README.md#formalization-notes`),
 * Lemma 1 (`lemma1_john_gap`) and Corollary 1 (`corollary1_gap_dilation_bound`),
 * Symmetrized compound Poisson reductions: Lemma 2 (`lemma2_tail_reduction`), Corollary 2
   (`corollary2_tail_reduction_delta`), and Lemma 3 (`lemma3_lambda_reduction`),
@@ -45,17 +46,17 @@ Formalizes all results of Section 1 of F. Götze and A. Yu. Zaitsev,
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2304.02268`), Section 1:
-* Equations `(8j)`, `(8a)` (`main.tex:334-339`): `concFunc_covering_one_dim`,
-  `concFunc_covering_euclidean`, `concFunc_scale_upper`,
-  `not_concFunc_covering_euclidean_without_sqrt_d`.
+* Equations `(2)`, `(3)` (`main.tex:334-339`): `concFunc_covering_one_dim`,
+  `concFunc_covering_euclidean`, `concFunc_scale_upper`, `concFunc_scale_lower`,
+  `concFunc_scale_asymp`, `not_concFunc_covering_euclidean_without_sqrt_d`.
 * Lemma 1 (`main.tex:426-436`): `lemma1_john_gap`.
 * Corollary 1 (`main.tex:439-443`): `corollary1_gap_dilation_bound`.
 * Lemma 2 (`main.tex:472-477`): `lemma2_tail_reduction`.
 * Corollary 2 (`main.tex:505-510`): `corollary2_tail_reduction_delta`.
 * Lemma 3 (`main.tex:518-528`): `lemma3_lambda_reduction`.
-* Equation `(21)` (`main.tex:530-531`): `symmTailProb_le_symmLambda_ratio`,
+* Functional comparison (`main.tex:530-531`): `symmTailProb_le_symmLambda_ratio`,
   `concFunc_companion_lambda_le_tail`.
-* Equation `(22)` (`main.tex:539-542`): `symmPoissonQuarter`,
+* Equation `(18)` (`main.tex:539-542`): `symmPoissonQuarter`,
   `charFun_weightedSumLaw_symmPoissonQuarter`.
 * Theorem 1 (`main.tex:556-568`): `theorem1_arak_cgap_bound`.
 * Theorem 2 (`main.tex:579-588`): `theorem2_weightedSum_cgap_tail`.
@@ -68,7 +69,7 @@ Corresponds to `main.tex` (`arXiv:2304.02268`), Section 1:
 
 ## Formalization Notes
 
-* Equation `(2)` (`\label{8j}`, `main.tex:334-336`): states $Q(F, \mu) \le
+* Equation `(2)` (`main.tex:334-336`): states $Q(F, \mu) \le
   (1 + \lfloor \mu / \lambda \rfloor)^d Q(F, \lambda)$ for the centered Euclidean ball
   $B = \{x \in \mathbb{R}^d : \|x\| \le 1/2\}$. While exact for $d = 1$
   (`concFunc_covering_one_dim`) and for $\ell^\infty$ cubes, in dimension $d = 2$ at $\mu = 19/10$,
@@ -88,9 +89,9 @@ open scoped BigOperators ENNReal NNReal ProbabilityTheory RealInnerProductSpace 
 
 namespace Papers.arxiv_2304_02268
 
-/-! ### 1. Concentration Function Covering Bounds (Equations `(8j)` and `(8a)`) -/
+/-! ### 1. Concentration Function Covering Bounds (Equations `(2)` and `(3)`) -/
 
-/-- Multivariate Euclidean covering bound (`main.tex:334-336`, eq. `(8j)`):
+/-- Multivariate Euclidean covering bound (`main.tex:334-336`, eq. `(2)`):
 $Q(F, \mu) \le (\max(1, \lceil \sqrt{d} \rceil)(1 + \lfloor \mu / \lambda \rfloor))^d Q(F, \lambda)$
 for any finite Borel measure `F` on $\mathbb{R}^d$ and $\mu, \lambda > 0$. -/
 theorem concFunc_covering_euclidean {d : ℕ} (F : Measure (Euc d)) [IsFiniteMeasure F]
@@ -99,7 +100,7 @@ theorem concFunc_covering_euclidean {d : ℕ} (F : Measure (Euc d)) [IsFiniteMea
       ((max 1 (Nat.ceil (Real.sqrt d)) : ℝ) * (1 + (⌊μ / lam⌋₊ : ℝ))) ^ d * concFunc F lam :=
   concFunc_le_mul_euclidean_ceil F hμ hlam
 
-/-- Rescaling comparison (`main.tex:338`, eq. `(8a)`):
+/-- Upper rescaling comparison (`main.tex:338`, eq. `(3)`):
 $Q(F, c \lambda) \le (\max(1, \lceil \sqrt{d} \rceil)(1 + \lfloor c \rfloor))^d Q(F, \lambda)$
 for $c, \lambda > 0$. -/
 theorem concFunc_scale_upper {d : ℕ} (F : Measure (Euc d)) [IsFiniteMeasure F]
@@ -107,6 +108,26 @@ theorem concFunc_scale_upper {d : ℕ} (F : Measure (Euc d)) [IsFiniteMeasure F]
     concFunc F (c * lam) ≤
       ((max 1 (Nat.ceil (Real.sqrt d)) : ℝ) * (1 + (⌊c⌋₊ : ℝ))) ^ d * concFunc F lam :=
   concFunc_scale_le_euclidean F hc hlam
+
+/-- Lower rescaling comparison (`main.tex:338`, eq. `(3)`):
+$Q(F, \lambda) \le (\max(1, \lceil \sqrt{d} \rceil)(1 + \lfloor c^{-1} \rfloor))^d Q(F, c \lambda)$
+for $c, \lambda > 0$, following from `concFunc_scale_upper` via $c \mapsto c^{-1}$. -/
+theorem concFunc_scale_lower {d : ℕ} (F : Measure (Euc d)) [IsFiniteMeasure F]
+    {c lam : ℝ} (hc : 0 < c) (hlam : 0 < lam) :
+    concFunc F lam ≤
+      ((max 1 (Nat.ceil (Real.sqrt d)) : ℝ) * (1 + (⌊c⁻¹⌋₊ : ℝ))) ^ d * concFunc F (c * lam) := by
+  have h := concFunc_scale_upper F (inv_pos.mpr hc) (mul_pos hc hlam)
+  rwa [inv_mul_cancel_left₀ hc.ne'] at h
+
+/-- Two-sided rescaling equivalence $Q(F, c \lambda) \asymp_{d, c} Q(F, \lambda)$
+(`main.tex:338`, eq. `(3)`) for $c, \lambda > 0$. -/
+theorem concFunc_scale_asymp {d : ℕ} (F : Measure (Euc d)) [IsFiniteMeasure F]
+    {c lam : ℝ} (hc : 0 < c) (hlam : 0 < lam) :
+    concFunc F (c * lam) ≤
+        ((max 1 (Nat.ceil (Real.sqrt d)) : ℝ) * (1 + (⌊c⌋₊ : ℝ))) ^ d * concFunc F lam ∧
+      concFunc F lam ≤
+        ((max 1 (Nat.ceil (Real.sqrt d)) : ℝ) * (1 + (⌊c⁻¹⌋₊ : ℝ))) ^ d * concFunc F (c * lam) :=
+  ⟨concFunc_scale_upper F hc hlam, concFunc_scale_lower F hc hlam⟩
 
 /-! ### 2. Corollary 1: Proper GAP Dilation Cardinality Bound -/
 
@@ -192,7 +213,7 @@ theorem symmTailProb_le_symmLambda_ratio {d : ℕ} (μ : Measure ℝ) [IsProbabi
   symmTailProb_le_symmLambda d (symmLaw μ) (div_pos hτ hϰ)
 
 /-- Monotonicity $Q(H^{\lambda_d(\tau/\varkappa)}, \varkappa) \le
-Q(H^{p(\tau/\varkappa)}, \varkappa)$ (`main.tex:531`, eq. `(21)`). -/
+Q(H^{p(\tau/\varkappa)}, \varkappa)$ (`main.tex:531`). -/
 theorem concFunc_companion_lambda_le_tail {d n : ℕ} (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (a : Fin n → Euc d) {ϰ τ : ℝ} (hϰ : 0 < ϰ) (hτ : 0 < τ) :
     concFunc (companionInfDivLaw a
@@ -202,10 +223,10 @@ theorem concFunc_companion_lambda_le_tail {d n : ℕ} (μ : Measure ℝ) [IsProb
   concFunc_companionInfDivLaw_anti a
     (Subtype.mk_le_mk.mpr (symmTailProb_le_symmLambda_ratio μ hϰ hτ)) ϰ
 
-/-! ### 4. Symmetrized Poisson Representation of $H^1$ (Equation `(22)`) -/
+/-! ### 4. Symmetrized Poisson Representation of $H^1$ (Equation `(18)`) -/
 
 /-- Symmetrized Poisson distribution with parameter $1/4$:
-$\mu_0 = e(\frac{1}{4}\delta_1) \ast e(\frac{1}{4}\delta_{-1})$ (`main.tex:540`, eq. `(22)`). -/
+$\mu_0 = e(\frac{1}{4}\delta_1) \ast e(\frac{1}{4}\delta_{-1})$ (`main.tex:540`, eq. `(18)`). -/
 def symmPoissonQuarter : Measure ℝ :=
   TauCeti.Probability.compoundPoissonMeasure (1 / 4 : ℝ≥0) (Measure.dirac (1 : ℝ)) ∗
     TauCeti.Probability.compoundPoissonMeasure (1 / 4 : ℝ≥0) (Measure.dirac (-1 : ℝ))
@@ -245,7 +266,7 @@ theorem charFun_symmPoissonQuarter (u : ℝ) :
   push_cast
   ring
 
-/-- Characteristic-function identity (`main.tex:539-542`, eq. `(22)`):
+/-- Characteristic-function identity (`main.tex:539-542`, eq. `(18)`):
 with $X_k \sim e(\frac{1}{4}\delta_1) \ast e(\frac{1}{4}\delta_{-1})$,
 $\widehat{F_a}(t) = \widehat{H^1}(t)$ for all $t \in \mathbb{R}^d$. -/
 theorem charFun_weightedSumLaw_symmPoissonQuarter {d n : ℕ} (a : Fin n → Euc d) (t : Euc d) :
@@ -295,9 +316,9 @@ theorem symmSpectralMeasure_compl_count {n : ℕ} (hn : 0 < n) (a : Fin n → �
     (measurableSet_closedNhbd_of_finite hK.finite δ)
     (neg_mem_closedNhbd_iff (fun _ hy ↦ hK.neg_mem hy) δ)
 
-/-! ### 6. Exact 1D Covering and Euclidean Counterexample to Equation `(8j)` for $d = 2$ -/
+/-! ### 6. Exact 1D Covering and Euclidean Counterexample to Equation `(2)` for $d = 2$ -/
 
-/-- Exact one-dimensional covering inequality (`main.tex:334-336`, eq. `(8j)` for $d = 1$):
+/-- Exact one-dimensional covering inequality (`main.tex:334-336`, eq. `(2)` for $d = 1$):
 $Q(F, \mu) \le (1 + \lfloor \mu / \lambda \rfloor) Q(F, \lambda)$ for any finite measure $F$ on
 $\mathbb{R}$ and $\lambda > 0$. -/
 theorem concFunc_covering_one_dim (F : Measure ℝ) [IsFiniteMeasure F] {μ lam : ℝ}
@@ -333,7 +354,7 @@ private lemma one_lt_norm_pentagonPoints_sub {i₁ i₂ : Fin 5} (hne : i₁ ≠
     | exact absurd rfl hne
     | (simp [pentagonPoints, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs]; norm_num)
 
-/-- **Counterexample to the literal Euclidean reading of equation `(8j)` (`main.tex:334-336`) in
+/-- **Counterexample to the literal Euclidean reading of equation `(2)` (`main.tex:334-336`) in
 dimension $d = 2$**: there exist a Borel probability measure $F$ on $\mathbb{R}^2$ and scales
 $\mu = 19/10 > 0$, $\lambda = 1 > 0$ such that $Q(F, \mu) = 1$ while $Q(F, \lambda) = 1/5$,
 strictly violating $Q(F, \mu) \le (1 + \lfloor \mu / \lambda \rfloor)^2 Q(F, \lambda)$. -/

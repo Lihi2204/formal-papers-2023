@@ -1,5 +1,7 @@
 # Turán–Erőd Type Inequalities in $L^q(K, \mu)$ (`arXiv:2306.14315`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line and section citations below refer to the compiled LaTeX source `main.tex` (`arXiv:2306.14315`; no separate versioned `vN` metadata file is present in the staged source). Each discrepancy below is accompanied by a verified Lean 4 counterexample on genuine complex domains and a repaired formalization in `Papers/arxiv_2306_14315/`.
@@ -43,7 +45,7 @@ All line and section citations below refer to the compiled LaTeX source `main.te
 - **Title**: *The growth order of the optimal constants in Tur\'{a}n-Er\H{o}d type inequalities in $L^q(K,\mu)$*
 - **Author(s)**: P. Yu. Glazyrina, Yu. S. Goryacheva, Sz. Gy. Révész
 - **Copyright**: Copyright © 2023 P. Yu. Glazyrina, Yu. S. Goryacheva, Sz. Gy. Révész (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.14315 (`arXiv:2306.14315`); arXiv math.CA (2023)
+- **Source**: https://arxiv.org/abs/2306.14315 (`arXiv:2306.14315v1`); arXiv math.CA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

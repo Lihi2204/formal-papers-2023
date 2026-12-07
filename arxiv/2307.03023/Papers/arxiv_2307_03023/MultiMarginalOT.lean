@@ -30,7 +30,7 @@ the global and subset-restricted Kantorovich duals (`IsDualFeasible`, `IsDualFea
 `dualValue`, `motDual`, `motDualOn`, `dualityGap`), weak duality (`motDual_le_motZero`,
 `motDualOn_le_motZero`), and complementary slackness (`ae_dualityGap_eq_zero`,
 `eqOn_support_dualityGap_zero`, and their subset-restricted counterparts) from Section 2 of
-Nenna and Pegon (2024, `arXiv:2307.03023v1`), formalized under standard Lean axioms. Strong
+Nenna and Pegon (2024, `arXiv:2307.03023v3`), formalized under standard Lean axioms. Strong
 Kantorovich duality and continuous $c$-conjugate potentials appear in
 `Papers.«arxiv-2307.03023».KantorovichDuality`.
 

@@ -39,11 +39,10 @@ backbone of multi-label monotone multicut and cut admissibility (`BunchedCutElim
 
 ## Source correspondence
 
-- `main.tex` (`\label{fig:gbi-logical-rules}`, lines
-  3144–3461): structural admissibility properties of `GBI`.
+- `main_BSL.tex` (§3.6, lines 3420–3747): structural admissibility properties of `GBI`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -58,7 +57,7 @@ private lemma multiset_ac {α : Type*} :
   ⟨⟨Multiset.add_assoc⟩, ⟨Multiset.add_comm⟩⟩
 
 /-- Transport a `GBI` derivation along componentwise sequent equalities. -/
-def GBIDerivGen.castSeq {absProj : Bool} {C₁ C₂ : Multiset (BILabel L × BILabel L)}
+@[expose] def GBIDerivGen.castSeq {absProj : Bool} {C₁ C₂ : Multiset (BILabel L × BILabel L)}
     {Γ₁ Γ₂ Δ₁ Δ₂ : Multiset (BIFormula P × BILabel L)}
     (d : GBIDerivGen absProj ⟨C₁, Γ₁, Δ₁⟩) (hC : C₁ = C₂) (hΓ : Γ₁ = Γ₂) (hΔ : Δ₁ = Δ₂) :
     GBIDerivGen absProj ⟨C₂, Γ₂, Δ₂⟩ := by

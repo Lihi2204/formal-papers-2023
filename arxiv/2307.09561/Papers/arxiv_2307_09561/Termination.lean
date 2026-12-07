@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ineke van der Berg, Andrea De Domenico,
    Giuseppe Greco, Krishna B. Manoorkar, Alessandra Palmigiano, Mattia Panettiere,
-   "Non-distributive description logic", arXiv:2307.09561 (v1), https://arxiv.org/abs/2307.09561v1.
+   "Non-distributive description logic", arXiv:2307.09561 (v3), https://arxiv.org/abs/2307.09561v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,26 +37,27 @@ DAG-shared nested-necessity family `expBlowupABox`.
   procedure.
 - `LEConcept.size`, `LEPosAssertion.size`, `LEAssertion.size`, `LEABox.size`, `expBlowupABox`,
   `expBlowupABox_occurringConcepts_card_le`, `expBlowupABox_size_le`,
-  `expBlowupABox_saturated_card_ge`, `expBlowupABox_not_polynomial_bounded`: syntactic ABox size
-  and exponential tableau-expansion lower bound.
+  `expBlowupABox_saturated_card_ge`, `expBlowupABox_not_polynomial_bounded`,
+  `TableauDerivation`, `tableauDerivation_card_le`, `expBlowupABox_steps_not_polynomial_bounded`:
+  syntactic ABox size and exponential lower bounds on tableau size and step count.
 
 ## Source correspondence
 
-- `samplepaper.tex` (`arXiv:2307.09561v1`), Section 4
-  (`\label{alg:tableaux}`, lines 376–388) and Section 4.1: Definition 4 (`\label{def:size}`,
-  lines 900–902) and Theorem 1 (`\label{thm:termination}`, lines 903–916).
+- `samplepaper.tex` (`arXiv:2307.09561v3`), Section 4 (Algorithm 1, lines 376–388) and
+  Section 4.1: Definition 4 (lines 900–902) and Theorem 1 (lines 903–916).
 
 ## Formalization Notes
 
-- Theorem 1 (`\label{thm:termination}`, `samplepaper.tex` lines 903–916) asserts that Algorithm
+- Theorem 1 (`samplepaper.tex`, lines 903–916) asserts that Algorithm
   1 terminates in a number of steps polynomial in $size(\mathcal{A})$
   (Definition 4, where $size(a : C) = 1 + \lvert sub(C) \rvert$). Over two
   $\Box$-roles, the DAG-shared concept family `expBlowupConcept k` satisfies
   `(expBlowupABox k).size ≤ 3 * k + 2` while every saturated expansion of `expBlowupABox k`
   generates at least `2 ^ k` distinct object constants and assertions
-  (`expBlowupABox_not_polynomial_bounded`). Finite termination itself holds unconditionally within
-  `(tableauUniverse A).card + 1` rounds (`exists_saturated_expansion`); see
-  `README.md#formalization-notes`.
+  (`expBlowupABox_not_polynomial_bounded`), and every single-rule derivation reaching a saturated
+  expansion requires super-polynomially many steps (`expBlowupABox_steps_not_polynomial_bounded`).
+  Finite termination itself holds unconditionally within `(tableauUniverse A).card + 1` rounds
+  (`exists_saturated_expansion`); see `README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2307_09561
@@ -494,7 +495,8 @@ theorem LEConcept.size_def [DecidableEq RBox] [DecidableEq RDia]
 @[simp] theorem LEConcept.size_atom [DecidableEq RBox] [DecidableEq RDia]
     [DecidableEq ConceptName] (D : ConceptName) :
     (LEConcept.atom D : LEConcept RBox RDia ConceptName).size = 1 := by
-  have h : (LEConcept.atom D : LEConcept RBox RDia ConceptName).subformulas = {.atom D} := rfl
+  have h : (LEConcept.atom D : LEConcept RBox RDia ConceptName).subformulas = {.atom D} := by
+    ext x; simp
   simp [LEConcept.size, h]
 
 /-- Syntactic size of a positive ABox assertion: `1 + C.size` for concept assertions `a : C` and
@@ -556,7 +558,8 @@ theorem expBlowupConcept_subformulas_card_le (k : ℕ) :
     (expBlowupConcept k).subformulas.card ≤ 3 * k + 1 := by
   induction k with
   | zero =>
-    have h0 : (expBlowupConcept 0).subformulas = {.atom ()} := rfl
+    have h0 : (expBlowupConcept 0).subformulas = {.atom ()} := by
+      ext x; simp [expBlowupConcept]
     rw [h0]
     simp
   | succ k ih =>
@@ -752,6 +755,93 @@ theorem expBlowupABox_not_polynomial_bounded (C d : ℕ) :
     (saturateTableau_expansion (expBlowupABox k)).subset
     (saturateTableau_isSaturated (expBlowupABox k))
   exact ⟨lt_of_lt_of_le hpoly hsat.1, lt_of_lt_of_le hpoly hsat.2⟩
+
+/-- Exact `n`-step derivation `A₀ ⟶ⁿ A'` of single rule applications in Algorithm 1. -/
+inductive TableauDerivation {OBJ FEAT RBox RDia ConceptName : Type*}
+    [DecidableEq OBJ] [DecidableEq FEAT] [DecidableEq RBox] [DecidableEq RDia]
+    [DecidableEq ConceptName] :
+    ℕ → TableauABox OBJ FEAT RBox RDia ConceptName →
+      TableauABox OBJ FEAT RBox RDia ConceptName → Prop
+  | refl (A' : TableauABox OBJ FEAT RBox RDia ConceptName) : TableauDerivation 0 A' A'
+  | step {n : ℕ} {A₀ A₁ A₂ : TableauABox OBJ FEAT RBox RDia ConceptName} :
+      TableauDerivation n A₀ A₁ → TableauStep A₁ A₂ → TableauDerivation (n + 1) A₀ A₂
+
+private lemma tableauRuleApplies_card_le
+    [DecidableEq OBJ] [DecidableEq FEAT] [DecidableEq RBox] [DecidableEq RDia]
+    [DecidableEq ConceptName]
+    {A' added : TableauABox OBJ FEAT RBox RDia ConceptName}
+    (hrule : TableauRuleApplies A' added) : added.card ≤ 2 := by
+  cases hrule with
+  | create _ _ | andObj _ _ _ | orFeat _ _ _ | adjBox _ _ _ | adjDia _ _ _ =>
+      exact Finset.card_insert_le _ _ |>.trans (by simp)
+  | basicI _ _ _ _ _ | compatBoxFeat _ _ _ _ | compatDiaFeat _ _ _ _ | boxRule _ _ _ _ _ _
+  | diaRule _ _ _ _ _ _ | compatDiaObj _ _ _ _ | compatBoxObj _ _ _ _ | andObjInv _ _ _ _ _ _
+  | orFeatInv _ _ _ _ _ _ | negObj _ _ _ | negFeat _ _ _ | appendFeat _ _ _
+  | appendObj _ _ _ => simp
+
+theorem tableauDerivation_subset
+    [DecidableEq OBJ] [DecidableEq FEAT] [DecidableEq RBox] [DecidableEq RDia]
+    [DecidableEq ConceptName]
+    {n : ℕ} {A₀ A' : TableauABox OBJ FEAT RBox RDia ConceptName}
+    (h : TableauDerivation n A₀ A') : A₀ ⊆ A' := by
+  induction h with
+  | refl _ => exact Finset.Subset.rfl
+  | step _ hstep ih => exact ih.trans hstep.subset
+
+/-- Every single-rule step adds at most `2` assertions, so `n` steps from `A₀` produce at most
+`A₀.card + 2 * n` assertions. -/
+theorem tableauDerivation_card_le
+    [DecidableEq OBJ] [DecidableEq FEAT] [DecidableEq RBox] [DecidableEq RDia]
+    [DecidableEq ConceptName]
+    {n : ℕ} {A₀ A' : TableauABox OBJ FEAT RBox RDia ConceptName}
+    (h : TableauDerivation n A₀ A') : A'.card ≤ A₀.card + 2 * n := by
+  induction h with
+  | refl _ => simp
+  | @step _ _ A₁ _ _ hstep ih =>
+      rcases hstep with ⟨added, hrule, rfl⟩
+      have hadd := tableauRuleApplies_card_le hrule
+      have hle := Finset.card_union_le A₁ added
+      omega
+
+private lemma tableauDerivation_to_reflTransGen
+    [DecidableEq OBJ] [DecidableEq FEAT] [DecidableEq RBox] [DecidableEq RDia]
+    [DecidableEq ConceptName]
+    {n : ℕ} {A₀ A' : TableauABox OBJ FEAT RBox RDia ConceptName}
+    (h : TableauDerivation n A₀ A') :
+    Relation.ReflTransGen TableauStep A₀ A' := by
+  induction h with
+  | refl _ => exact Relation.ReflTransGen.refl
+  | step _ hstep ih => exact ih.tail hstep
+
+/-- Refutation of the polynomial step-count claim in Theorem 1 (`samplepaper.tex`, lines 903–905):
+for every polynomial `C * s ^ d`, there exists `k` such that *any* `n`-step execution of Algorithm 1
+from `embedABox (expBlowupABox k)` reaching a saturated tableau `S` requires strictly more than
+`C * (expBlowupABox k).size ^ d` steps. -/
+theorem expBlowupABox_steps_not_polynomial_bounded (C d : ℕ) :
+    ∃ k : ℕ, ∀ (n : ℕ) (S : TableauABox Unit Unit Bool Empty Unit),
+      TableauDerivation n (embedABox (expBlowupABox k)) S → IsSaturated S →
+        C * (expBlowupABox k).size ^ d < n := by
+  obtain ⟨k, _, hk⟩ := expBlowupABox_not_polynomial_bounded (2 * C + 2) d
+  refine ⟨k, fun n S hderiv hsat ↦ ?_⟩
+  have huniq : S = saturateTableau (expBlowupABox k) :=
+    saturateTableau_unique (tableauDerivation_to_reflTransGen hderiv) hsat
+  have hS_le := tableauDerivation_card_le hderiv
+  rw [huniq] at hS_le
+  have hemb_card : (embedABox (expBlowupABox k)).card ≤ 1 := by
+    rw [expBlowupABox, embedABox_singleton]
+    simp
+  have hpow : 1 ≤ (expBlowupABox k).size ^ d := by
+    rcases eq_or_ne d 0 with rfl | hd
+    · simp
+    · have hs : 1 ≤ (expBlowupABox k).size := by
+        simp [expBlowupABox, LEABox.size, LEConcept.size_def]
+      exact Nat.one_le_pow d _ hs
+  have hpoly :
+      2 * (C * (expBlowupABox k).size ^ d) + 2 ≤ (2 * C + 2) * (expBlowupABox k).size ^ d := by
+    calc 2 * (C * (expBlowupABox k).size ^ d) + 2
+      _ ≤ 2 * (C * (expBlowupABox k).size ^ d) + 2 * (expBlowupABox k).size ^ d := by omega
+      _ = (2 * C + 2) * (expBlowupABox k).size ^ d := by ring
+  omega
 
 end SizeAndExponentialBlowup
 

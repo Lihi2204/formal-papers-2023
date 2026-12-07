@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ necessary in the Remark 3.1 (`\label{rem:detectable}`) detectable extensions of 
 Corollary 3.3, and Theorem 3.4, together with the end-to-end closed-loop and polyhedral continuity
 instantiations on the Section 6.1 small-scale benchmark of Robert D. McAllister and Peyman
 Mohajerin Esfahani, *Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-Scalable Algorithms*, `arXiv:2309.12758v1` (`paper.tex:516-518, 1032-1115`), all under standard
+Scalable Algorithms*, `arXiv:2309.12758v2` (`paper.tex:516-518, 1032-1115`), all under standard
 Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ Lean axioms.
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 - Section 3.3, Remark 3.1 (`516-518`): `counterexample_detectable_zero_R`,
   `counterexample_detectable_zero_P`.
 - Section 6.1 (`1032-1115`) and Corollary C.2 (`1295-1297`):

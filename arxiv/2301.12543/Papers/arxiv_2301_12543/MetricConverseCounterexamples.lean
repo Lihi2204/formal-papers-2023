@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,9 @@ import TauCeti.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.Flow.Related
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.Riemannian.Conformal
+import TauCeti.Geometry.Manifold.Riemannian.Restriction.Basic
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Conformal
 import TauCeti.Geometry.Manifold.VectorField.Immersion
 import TauCeti.Geometry.Manifold.VectorField.LieBracket
 import TauCeti.Geometry.Manifold.VectorField.Related
@@ -30,7 +32,7 @@ import TauCeti.Geometry.Manifold.VectorField.Related
 # Counterexamples for Metric-Integral and Direct Foliation Hypotheses
 
 Smooth Riemannian manifold counterexamples documenting the missing hypotheses of Propositions 6.2
-and 7.1 of Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
+and 7.1 of Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v3`
 (`lyapunov.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -50,16 +52,16 @@ and 7.1 of Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
 
 ## Source correspondence
 
-* Section 6, Proposition 6.2 (`\label{prop:LE}`, lines 1107–1120 of
-  `arXiv:2301.12543v2`).
-* Section 7, Proposition 7.1 (`\label{prop:geo:CLF:foliation}`, lines 1287–1295 of
-  `arXiv:2301.12543v2`).
+* Section 6, Proposition 6.2 (Eq. (46), lines 1209–1222 of
+  `arXiv:2301.12543v3`).
+* Section 7, Proposition 7.1 (lines 1413–1421 of
+  `arXiv:2301.12543v3`).
 
 ## Formalization notes
 
 See `Papers/arxiv_2301_12543/README.md` (`## Formalization Notes`) for the omitted integrability
 hypothesis on noncompact manifolds in Proposition 6.2 and the omitted nondegeneracy hypothesis in
-Proposition 7.1 of `arXiv:2301.12543v2`.
+Proposition 7.1 of `arXiv:2301.12543v3`.
 -/
 
 public section
@@ -761,6 +763,33 @@ theorem integral_metricLieDeriv_div_catConfUnstableField_ne :
       metricLieDeriv CatModel catConfField z (catConfUnstableField z) (catConfUnstableField z) /
         (2 * ‖catConfUnstableField z‖ ^ 2) ∂catConfMeasure) ≠ catLyapunovExp := by
   rw [integral_undef not_integrable_metricLieDeriv_div_catConfUnstableField, mul_zero]
+  exact catLyapunovExp_ne_zero.symm
+
+/-- Noncompact Prop 4.4 counterexample: even for the unit-norm CLF
+`normalizeVectorField catConfUnstableField` (whose log-norm and its Lie derivative vanish
+identically), `clfExponentField` fails `catConfMeasure`-integrability on `CatNonzeroConf`. -/
+theorem not_integrable_clfExponentField_normalize_catConfUnstableField :
+    ¬ Integrable (clfExponentField CatModel catConfField
+      (normalizeVectorField catConfUnstableField)) catConfMeasure := by
+  have heq : clfExponentField CatModel catConfField
+      (normalizeVectorField catConfUnstableField) =
+      fun z : CatNonzeroConf ↦
+        metricLieDeriv CatModel catConfField z (catConfUnstableField z) (catConfUnstableField z) /
+          (2 * ‖catConfUnstableField z‖ ^ 2) :=
+    funext fun z ↦ clfExponentField_normalizeVectorField_eq_metricLieDeriv_div
+      contMDiff_catConfField isCompleteVectorField_catConfField
+      isCovariantLyapunovField_catConfUnstableField
+      isNondegenerateLyapunovExponentOn_catConfField (mem_univ z)
+  exact heq ▸ not_integrable_metricLieDeriv_div_catConfUnstableField
+
+/-- Failure of the Prop 4.4 phase-space average formula on noncompact `CatNonzeroConf` when
+`clfExponentField` of the normalized CLF is not integrable (`0 ≠ catLyapunovExp`). -/
+theorem average_clfExponentField_normalize_catConfUnstableField_ne :
+    (⨍ z : CatNonzeroConf,
+      clfExponentField CatModel catConfField
+        (normalizeVectorField catConfUnstableField) z ∂catConfMeasure) ≠ catLyapunovExp := by
+  rw [average_eq, integral_undef not_integrable_clfExponentField_normalize_catConfUnstableField,
+    smul_zero]
   exact catLyapunovExp_ne_zero.symm
 
 end CounterexampleA

@@ -41,7 +41,7 @@ import Papers.arxiv_2311_13047.SmoothBounds
 /-!
 # Theorem 1.2: Classification of $7$-Smooth $k$-Generalized Lucas Numbers
 
-This module completes the proof of Theorem `\label{1.2}` (`\eqref{eq1.1}`, `main.tex:66–77`) of
+This module completes the proof of Theorem 1.2 (Eq. (1.1), `main.tex:66–77`) of
 Batte and Luca (`arXiv:2311.13047v1`), combining the 4D LLL upper bound `k ≤ 592`
 (`SmoothBounds`), the 5D LLL reductions down to `n ≤ 620` (`SmallKCore`, `SmallKCerts1`–`3`,
 `MidKCerts1`–`18`), the 4D LLL elimination of `59 ≤ k, n ≤ 620` (`SmoothBounds`), and the
@@ -53,14 +53,14 @@ certified finite search (`SevenSmooth`).
   $k \ge 2$ and $n \ge k + 1$ satisfies $k \le 58$ and $n \le 620$.
 - `Papers.arxiv_2311_13047.seven_smooth_n_le_fifteen`: every $7$-smooth $L_n^{(k)}$ with
   $k \ge 2$ and $n \ge k + 1$ satisfies $n \le 15$.
-- `Papers.arxiv_2311_13047.theorem1_2_nat`: complete classification `\label{eq1.1}` for
+- `Papers.arxiv_2311_13047.theorem1_2_nat`: complete classification Eq. (1.1) for
   `genLucasNat k n = 2^a * 3^b * 5^c * 7^d` with $k \ge 2$ and $n \ge k + 1$.
-- `Papers.arxiv_2311_13047.theorem1_2`: full statement of Theorem `\label{1.2}` over `genLucas`,
+- `Papers.arxiv_2311_13047.theorem1_2`: full statement of Theorem 1.2 over `genLucas`,
   including the $2 \le n \le k$ family $L_n^{(k)} = 3 \cdot 2^{n - 2}$.
 
 ## Source correspondence
 
-- Main Theorem `\label{1.2}`, `\eqref{eq1.1}` (`main.tex:66–77`): `theorem1_2_nat`, `theorem1_2`.
+- Main Theorem 1.2, Eq. (1.1) (`main.tex:66–77`): `theorem1_2_nat`, `theorem1_2`.
 -/
 
 public section
@@ -150,7 +150,7 @@ private lemma lpf_le_seven_of_eq_2357 {x a b c d : ℕ}
         (hp.dvd_of_dvd_pow h5)).le.trans (by decide)
   · exact ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_seven).mp (hp.dvd_of_dvd_pow h7)).le
 
-/-- Theorem `\label{1.2}` (`\eqref{eq1.1}`, `main.tex:66–77`) for `genLucasNat`: for $k \ge 2$
+/-- Theorem 1.2 (Eq. (1.1), `main.tex:66–77`) for `genLucasNat`: for $k \ge 2$
 and $n \ge k + 1$, the only solutions to $L_n^{(k)} = 2^a \cdot 3^b \cdot 5^c \cdot 7^d$ are the
 $10$ listed values. -/
 theorem theorem1_2_nat {k n a b c d : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) :
@@ -178,7 +178,7 @@ theorem theorem1_2_nat {k n a b c d : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) :
         ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ <;>
       exact (seven_smooth_iff_small_k hk (by omega) hn (by omega)).mpr (by simp)
 
-/-- Theorem `\label{1.2}` (`\eqref{eq1.1}`, `main.tex:66–77`): complete solution to
+/-- Theorem 1.2 (Eq. (1.1), `main.tex:66–77`): complete solution to
 $L_n^{(k)} = 2^a \cdot 3^b \cdot 5^c \cdot 7^d$ for $k \ge 2$ and $n \ge k + 1$, together with
 the $2 \le n \le k$ formula $L_n^{(k)} = 3 \cdot 2^{n - 2}$. -/
 theorem theorem1_2 {k n a b c d : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prathamesh Mayekar, Jonathan Scarlett,
    Vincent Y. F. Tan, "Communication-Constrained Bandits under Additive Gaussian Noise",
-   arXiv:2304.12680 (v1), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
+   arXiv:2304.12680 (v2), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2304_12680.Defs
 This module defines shifted-start pull counts, empirical means, Upper Confidence Bound (UCB)
 indices, deterministic UCB arm selection, the classical direct-feedback UCB scheme `ucbScheme`,
 and the general Phase-2 UCB predicate `IsUCBFrom` from Section 2 of Mayekar, Scarlett, and Tan
-(`arXiv:2304.12680v1`).
+(`arXiv:2304.12680v2`).
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Vacek, Erin Carson, Kirk M.
    Soodhalter, "The Effect of Approximate Coarsest-Level Solves on the Convergence of Multigrid
-   V-Cycle Methods", arXiv:2306.06182 (v2, arXiv:2306.06182v2), https://arxiv.org/abs/2306.06182,
+   V-Cycle Methods", arXiv:2306.06182 (v2, arXiv:2306.06182v3), https://arxiv.org/abs/2306.06182,
    DOI: https://doi.org/10.1137/23m1578255, SIAM Journal on Scientific Computing (2024).
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 Formalization of Appendix A (numerical approximation of $\|\mathbf{E}\|_{\mathbf{A}}$) of Petr
 Vacek, Erin Carson, and Kirk M. Soodhalter, *The Effect of Approximate Coarsest-Level Solves on
-the Convergence of Multigrid V-Cycle Methods* (`arXiv:2306.06182v2`, *SIAM Journal on Scientific
+the Convergence of Multigrid V-Cycle Methods* (`arXiv:2306.06182v3`, *SIAM Journal on Scientific
 Computing*, 2024, `doi:10.1137/23m1578255`), proved under standard Lean axioms on canonical
 `Mathlib` and `PaperLib` matrix carriers.
 
@@ -51,7 +51,7 @@ Computing*, 2024, `doi:10.1137/23m1578255`), proved under standard Lean axioms o
 
 ## Source correspondence
 
-- `ex_article_current.tex` (`arXiv:2306.06182v2`), Appendix
+- `ex_article_current.tex` (`arXiv:2306.06182v3`), Appendix
   `\label{appendix}` (lines 980-997):
   - Matrix-free evaluation $\vec{x} \mapsto \vec{x} - \mathbf{V}(\dots, \mathbf{A}\vec{x},
     \vec{0}, J)$ (line 994): `sub_exVCycleStep_mul_zero_eq`.
@@ -71,7 +71,7 @@ Computing*, 2024, `doi:10.1137/23m1578255`), proved under standard Lean axioms o
 
 ## Formalization notes
 
-- **Appendix `\label{appendix}` (`arXiv:2306.06182v2`, lines 983-992)**: With symmetric
+- **Appendix `\label{appendix}` (`arXiv:2306.06182v3`, lines 983-992)**: With symmetric
   Gauss-Seidel pre- and post-smoothing, the exact V-cycle error propagation matrix
   $\mathbf{E} = \mathbf{I} - \mathbf{B}^{-1}\mathbf{A}$ (with symmetric nonsingular $\mathbf{B}$)
   is $\mathbf{A}$-self-adjoint ($\mathbf{A}\mathbf{E} = \mathbf{E}^{\top}\mathbf{A}$), rather than

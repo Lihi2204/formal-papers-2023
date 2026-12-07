@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,12 +20,12 @@ Provides index-set alignment helpers (`sum_range_filter_eq_loc`, `sum_piFinset_f
 ceiling-decomposed local flow Taylor remainder bounds (`abs_sub_taylorYB_of_pos_loc`,
 `abs_sub_taylorZB_of_pos_loc`), homogeneous monomial bounds (`multiPow_rpow_le_loc`,
 `step2_monomial_rpow_le_loc`), and coordinate-wise splittings of `intrinsicTaylorPolyB` at the
-intermediate points `z₂`, `z₁`, and `z₀` for Section 5 of `arXiv:2309.16350v1` under standard
+intermediate points `z₂`, `z₁`, and `z₀` for Section 5 of `arXiv:2309.16350v2` under standard
 Lean axioms.
 
 ## Source correspondence
 
-* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v1`):
+* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v2`):
   - Section 5 (`th:main_loc`): `abs_sub_taylorYB_of_pos_loc`, `abs_sub_taylorZB_of_pos_loc`,
     `intrinsicTaylorPolyB_eq_spatial_at`, `intrinsicTaylorPolyB_eq_spatial_vel_at`,
     `intrinsicTaylorPolyB_eq_full_split`.

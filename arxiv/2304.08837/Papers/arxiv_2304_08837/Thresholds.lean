@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 John Cao, Muhammad Umar B. Niazi, Matthieu Barreau, and Karl Henrik Johansson, "Sensor Fault
 Detection and Isolation in Autonomous Nonlinear Systems Using Neural Network-Based Observers",
-arXiv:2304.08837 (v1), https://arxiv.org/abs/2304.08837. Original paper copyright (c) 2023 the
+arXiv:2304.08837 (v2), https://arxiv.org/abs/2304.08837. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "Prefixes of the Fibonacci
-   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023
+   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,8 +12,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit,
-"Prefixes of the Fibonacci word", arXiv:2302.04640 (v1),
-https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023 the
+"Prefixes of the Fibonacci word", arXiv:2302.04640 (v2),
+https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023 the
 author(s), licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -37,7 +37,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the first-order Walnut predicates and the 12-state deterministic finite
 automaton in Fibonacci (`msd_fib`) numeration from Section 2 and Figure 1 of Jeffrey Shallit,
-*Prefixes of the Fibonacci word* (`arXiv:2302.04640v1`), proved under standard Lean axioms.
+*Prefixes of the Fibonacci word* (`arXiv:2302.04640v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ automaton in Fibonacci (`msd_fib`) numeration from Section 2 and Figure 1 of Jef
 
 ## Source correspondence
 
-Corresponds to Section 2 and Figure 1 of `arXiv:2302.04640v1`
+Corresponds to Section 2 and Figure 1 of `arXiv:2302.04640v2`
 (`mprop6.tex` and `good.pdf`):
 - Section 2, lines 167–202 — `IsEvenFibPos` (`evenfib`), `IsAdjFib` (`adjfib`), `FibFactorEq`
   (`ffactoreq`), `hasPeriodicSuffix_iff_walnut` (`suff`), `WalnutPhi2n` and

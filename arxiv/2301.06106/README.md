@@ -1,5 +1,7 @@
 # Formalization of arXiv:2301.06106
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Peter Danchev, Esther García, and Miguel Gómez Lozano**,
 *Decompositions of Matrices Into a Sum of Torsion Matrices and Matrices of Fixed Nilpotence*
 (published as *Decompositions of endomorphisms into a sum of roots of the unity and nilpotent
@@ -20,7 +22,7 @@ unproved conjectures noted in the source prose and carry no proof claim.
 - **Title**: *Decompositions of endomorphisms into a sum of roots of the unity and nilpotent endomorphisms of fixed nilpotence* (arXiv preprint title: *Decompositions of Matrices Into a Sum of Torsion Matrices and Matrices of Fixed Nilpotence*)
 - **Author(s)**: Peter Danchev, Esther García, Miguel Gómez Lozano
 - **Copyright**: Copyright © 2023 Peter Danchev, Esther García, Miguel Gómez Lozano (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.06106 (`arXiv:2301.06106`); DOI: https://doi.org/10.1016/j.laa.2023.07.005; Linear Algebra and its Applications
+- **Source**: https://arxiv.org/abs/2301.06106 (`arXiv:2301.06106v2`); DOI: https://doi.org/10.1016/j.laa.2023.07.005; Linear Algebra and its Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

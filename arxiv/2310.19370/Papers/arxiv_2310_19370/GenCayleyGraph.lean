@@ -40,7 +40,7 @@ graphs `cayleySumGraph S` (`Cay⁺(G, S)`) under `invAut G`.
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 1:
+`arXiv:2310.19370v2`, Section 1:
 
 * Section 1, Definition 1.1 (`\label{def1.1}`) and subsequent remarks:
   `IsGenCayleySet`, `isGenCayleySet_iff_disjoint_and_image_inv`,

@@ -17,7 +17,7 @@ public import TauCeti.Combinatorics.SimpleGraph.PathGraph
 # Path Polyhedral Join Coefficients, Summands, and Recursive Splitting
 
 Integer binomial coefficients (`L184`), Theorem 1.3 multiplicities (`pathCoeff`), wedge index
-recursion (`stepIdxEquiv`), and the recursive homotopy equivalence `\eqref{recursive}` (`L841-852`)
+recursion (`stepIdxEquiv`), and the recursive homotopy equivalence Eq. (4-1) (`L841-852`)
 for polyhedral joins over independence complexes of path graphs from Kengo Okura, *On the Homotopy
 Type of the Polyhedral Join over the Independence Complex of a Forest* (`arXiv:2303.11984v1`).
 
@@ -27,7 +27,7 @@ Type of the Polyhedral Join over the Independence Complex of a Forest* (`arXiv:2
   `Papers.arxiv_2303_11984.pathSummand`, `Papers.arxiv_2303_11984.PathWedgeIdx`,
   `Papers.arxiv_2303_11984.pathWedgeFamily`: integer-indexed binomial coefficients, Theorem 1.3
   multiplicities, summand types, and finite wedge-sum indices.
-- `Papers.arxiv_2303_11984.pathPolyhedralJoin_step`: recursive splitting `\eqref{recursive}` for
+- `Papers.arxiv_2303_11984.pathPolyhedralJoin_step`: recursive splitting Eq. (4-1) for
   `Z*(I(L_{n+3}); X)` (`n ≥ 1`).
 
 ## Source correspondence
@@ -226,13 +226,13 @@ def pathSummandCast {X : Type u} [TopologicalSpace X] {k₁ k₂ r₁ r₂ : ℕ
   hk ▸ hr ▸ Homeomorph.refl _
 
 /-- Absorption homeomorphism `pathSummand X k r * X ≃ₜ pathSummand X (k + 1) r`. -/
-def pathSummand_join_homeomorph (X : Type u) [TopologicalSpace X] [CompactSpace X]
+def pathSummandJoinHomeomorph (X : Type u) [TopologicalSpace X] [CompactSpace X]
     [T2Space X] (k r : ℕ) : TopJoin (pathSummand X k r) X ≃ₜ pathSummand X (k + 1) r :=
   (TopJoin.iterSuspensionJoinLeftHomeomorph (X := TopJoin.joinPow X k) (Y := X) r).symm.trans
     (TopJoin.iterSuspensionHomeomorphCongr (TopJoin.joinPowSuccHomeomorph X k).symm r)
 
 /-- Sphere identification `Σ^r PEmpty ≃ₜ ULift S^{r - 1}`. -/
-def iterSuspension_pempty_homeomorph_sphere (r : ℕ) :
+def iterSuspensionPEmptyHomeomorphSphere (r : ℕ) :
     TopJoin.iterSuspension r PEmpty.{u + 1} ≃ₜ
       ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin r)) 1) :=
   (TopJoin.iterSuspensionHomeomorphJoinSphereULift r).trans TopJoin.homeomorphEmptyLeft
@@ -461,7 +461,7 @@ lemma stepIdxEquiv_inr (n : ℕ) (b : PathWedgeIdx (n + 1)) :
       (stepIdxEquiv n (.inr b)).1.2.1 = b.1.2.1 := ⟨rfl, rfl⟩
 
 /-- Homeomorphism identifying `Z*(M.map e; Y)` with `Z*(M; Y ∘ e)` for a bijection `e`. -/
-def polyhedralJoinEmptySubcomplex_equiv_homeomorph {ι₁ : Type w} {ι₂ : Type v}
+def polyhedralJoinEmptySubcomplexEquivHomeomorph {ι₁ : Type w} {ι₂ : Type v}
     [Finite ι₁] [Finite ι₂] [DecidableEq ι₂] (M : PreAbstractSimplicialComplex ι₁)
     (e : ι₁ ≃ ι₂) (Y : ι₂ → Type u) [∀ j, TopologicalSpace (Y j)] [∀ j, T2Space (Y j)]
     [hCW : ∀ j, CWComplex (univ : Set (Y j))] [hFin : ∀ j, RelCWComplex.Finite (univ : Set (Y j))] :
@@ -488,7 +488,7 @@ def polyhedralJoinEmptySubcomplex_equiv_homeomorph {ι₁ : Type w} {ι₂ : Typ
     (Homeomorph.setCongr hImg)).symm
 
 /-- Homeomorphism identifying `Z*(M.map f; Y)` with `Z*(M; Y ∘ f)` for an injection `f`. -/
-def polyhedralJoinEmptySubcomplex_map_homeomorph {ι₁ ι₂ : Type w} [Finite ι₁] [Finite ι₂]
+def polyhedralJoinEmptySubcomplexMapHomeomorph {ι₁ ι₂ : Type w} [Finite ι₁] [Finite ι₂]
     [DecidableEq ι₂] (M : PreAbstractSimplicialComplex ι₁) {f : ι₁ → ι₂}
     (hf : Function.Injective f) (Y : ι₂ → Type u) [∀ j, TopologicalSpace (Y j)]
     [∀ j, T2Space (Y j)] [hCW : ∀ j, CWComplex (univ : Set (Y j))]
@@ -533,7 +533,7 @@ def polyhedralJoinEmptySubcomplex_map_homeomorph {ι₁ ι₂ : Type w} [Finite 
     ⟨fun x ↦ by have hx := x.2; simp at hx⟩
   exact ((Homeomorph.setCongr (congrArg SetLike.coe (congrArg
     (IndexedTopJoin.polyhedralJoinEmptySubcomplex · Y) hMapEq))).symm.trans
-    (polyhedralJoinEmptySubcomplex_equiv_homeomorph (M.join ⊥) eSplit Y)).trans
+    (polyhedralJoinEmptySubcomplexEquivHomeomorph (M.join ⊥) eSplit Y)).trans
     ((IndexedTopJoin.polyhedralJoinEmptySubcomplexJoinHomeomorph M
       (⊥ : PreAbstractSimplicialComplex κ)
       (X := fun s ↦ Y (eSplit s))).symm.trans TopJoin.homeomorphEmptyRight)
@@ -546,7 +546,7 @@ private lemma zero_mem_pathGraph_indepComplex {m : ℕ} :
   exact ⟨Finset.singleton_nonempty _, fun _ hx _ hy hne _ ↦
     absurd ((Finset.mem_singleton.1 hx).trans (Finset.mem_singleton.1 hy).symm) hne⟩
 
-/-- Recursive splitting `\eqref{recursive}` (`L841-852`) for independence complexes of path
+/-- Recursive splitting Eq. (4-1) (`main.tex:841-852`) for independence complexes of path
 graphs: for `n ≥ 1` and nonempty finite Hausdorff CW complex `X`,
 `Z*(I(L_{n+3}); X) ≃ₕ Σ Z*(I(L_n); X) ∨ (Z*(I(L_n); X) * X) ∨ (Z*(I(L_{n+1}); X) * X)`. -/
 theorem pathPolyhedralJoin_step {n : ℕ} (hn : 1 ≤ n) (X : Type u) [TopologicalSpace X]
@@ -740,16 +740,16 @@ theorem pathPolyhedralJoin_step {n : ℕ} (hn : 1 ≤ n) (X : Type u) [Topologic
       ↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex Kn fun _ ↦ X) :=
     (Homeomorph.setCongr (congrArg SetLike.coe (congrArg
       (IndexedTopJoin.polyhedralJoinEmptySubcomplex · fun _ ↦ X) hlk_eq))).trans
-      (polyhedralJoinEmptySubcomplex_map_homeomorph Kn hcast fun _ ↦ X)
+      (polyhedralJoinEmptySubcomplexMapHomeomorph Kn hcast fun _ ↦ X)
   let eDl : ↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex (K.deletion {v}) fun _ ↦ X) ≃ₜ
       TopJoin ↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex Kn1 fun _ ↦ X) X :=
     ((Homeomorph.setCongr (congrArg SetLike.coe (congrArg
       (IndexedTopJoin.polyhedralJoinEmptySubcomplex · fun _ ↦ X) hdl_eq))).trans
-      (polyhedralJoinEmptySubcomplex_map_homeomorph (Kn1.join (simplex {PUnit.unit})) hf_dl
+      (polyhedralJoinEmptySubcomplexMapHomeomorph (Kn1.join (simplex {PUnit.unit})) hf_dl
         fun _ ↦ X)).trans
       ((IndexedTopJoin.polyhedralJoinEmptySubcomplexJoinHomeomorph Kn1
         (simplex {PUnit.unit}) (X := fun _ ↦ X)).symm.trans (TopJoin.congrHomeomorph
-          (Homeomorph.refl _) ((polyhedralJoinEmptySubcomplex_simplex_singleton_homeomorph
+          (Homeomorph.refl _) ((polyhedralJoinEmptySubcomplexSimplexSingletonHomeomorph
             PUnit.unit (fun _ : PUnit ↦ X)).trans Homeomorph.ulift)))
   have _ : Nonempty ↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex Kn fun _ ↦ X) := ⟨a₀⟩
   have _ : Nonempty ↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex Kn1 fun _ ↦ X) := ⟨b₀⟩

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Imre Fekete, Lajos Lóczi, "Linear multistep
-   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v1),
+   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v2),
    https://arxiv.org/abs/2307.01345. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.LinearAlgebra.Lagrange
 
 Construction, consistency orders, uniqueness characterizations, concrete low-step specializations,
 and strict characteristic root structure (zero-stability and unique unimodular root at $1$) for the
-three canonical $k$-step linear multistep families studied in `arXiv:2307.01345v1`:
+three canonical $k$-step linear multistep families studied in `arXiv:2307.01345v2`:
 
 1. Explicit $k$-step Adams–Bashforth methods `abGeneral k` ($k \ge 1$, order $k$).
 2. Implicit $k$-step Adams–Moulton methods `amGeneral k` ($k \ge 1$, order $k + 1$).
@@ -54,7 +54,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `FL_ArXiv.tex` (`arXiv:2307.01345v1`):
+- `FL_ArXiv.tex` (`arXiv:2307.01345v2`):
   - Subsection `\label{sec:notation}` ($k$-step $\mathrm{AB}k$, $\mathrm{AM}k$, $\mathrm{BDF}k$
     notation): `abGeneral`, `amGeneral`, `bdfGeneral`, `abGeneral_one`, `abGeneral_two`,
     `abGeneral_three`, `amGeneral_one`, `bdfGeneral_one`, `bdfGeneral_two`, `bdfGeneral_three`.

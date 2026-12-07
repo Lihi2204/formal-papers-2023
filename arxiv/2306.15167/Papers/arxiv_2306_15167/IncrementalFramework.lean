@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng-Yang Yu, Mingjie Shao, Wei-Kun Chen,
    Ya-Feng Liu, Wing-Kin Ma, "An Efficient Global Algorithm for One-Bit Maximum-Likelihood MIMO
-   Detection", arXiv:2306.15167 (v1), https://arxiv.org/abs/2306.15167v1. Public domain dedication
+   Detection", arXiv:2306.15167 (v2), https://arxiv.org/abs/2306.15167v2. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -15,7 +15,7 @@ public import Papers.arxiv_2306_15167.MILPReformulation
 /-!
 # Incremental Cutting-Plane Framework for One-Bit ML MIMO Detection
 
-This module formalizes Section III-B of `arXiv:2306.15167v1`, including:
+This module formalizes Section III-B of `arXiv:2306.15167v2`, including:
 - The relaxed MILP problem over an active supporting-hyperplane cut subset $\setS \subseteq \setC$.
 - Fact 2: lower-bound property and exactness criterion for the relaxed MILP.
 - Exact characterization of existence of an optimal solution to the relaxed MILP: a global optimum
@@ -51,7 +51,7 @@ This module formalizes Section III-B of `arXiv:2306.15167v1`, including:
 
 ## Source correspondence
 
-- `OneBitMIMO_SPAWC_revision.tex` (`arXiv:2306.15167v1`):
+- `OneBitMIMO_SPAWC_revision.tex` (`arXiv:2306.15167v2`):
   - `\label{eq:rel}`, `\label{fact:rex}` (lines 384–417): `IsRelaxedMILPFeasible`,
     `IsRelaxedMILPOptimal`, `fact_rex_lower_bound`, `fact_rex_optimal_of_ge`, `fact_rex`.
   - `\label{eq:cons}`, `\label{Alg:OTF}` (lines 421–461): `violatedCuts`, `alg1StepUpdate`,
@@ -61,7 +61,7 @@ This module formalizes Section III-B of `arXiv:2306.15167v1`, including:
 
 ## Formalization Notes
 
-- `OneBitMIMO_SPAWC_revision.tex` (lines 390 and 440, `arXiv:2306.15167v1`): selecting an arbitrary
+- `OneBitMIMO_SPAWC_revision.tex` (lines 390 and 440, `arXiv:2306.15167v2`): selecting an arbitrary
   subset $\setS \subseteq \setC$ does not guarantee that problem `\eqref{eq:rel}` admits an optimal
   solution whenever some antenna $i$ has no cut in $\setS$ (`epigraphObj` is unbounded below; see
   `not_exists_isRelaxedMILPOptimal_of_not_coversAllAntennas` and
@@ -310,7 +310,7 @@ theorem exists_isRelaxedMILPOptimal_iff {N K : ℕ}
   · exact exists_isRelaxedMILPOptimal_of_coversAllAntennas H r σ
 
 /-- Concrete counterexample for `OneBitMIMO_SPAWC_revision.tex` (lines 390 and 440,
-`arXiv:2306.15167v1`): with $N = K = 1$, $\bH = [1]$, $\br = [1] \in \{-1, 1\}^1$, $\sigma = 1 > 0$,
+`arXiv:2306.15167v2`): with $N = K = 1$, $\bH = [1]$, $\br = [1] \in \{-1, 1\}^1$, $\sigma = 1 > 0$,
 and the valid subset $\setS = \varnothing \subseteq \setC$, the relaxed MILP `\eqref{eq:rel}` has
 no optimal solution. -/
 theorem counterexample_relaxedMILP_unbounded_empty :

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Fang and Xiying Yuan,
-   "Turán problems for linear forests and cliques", arXiv:2304.11645v1,
-   https://arxiv.org/abs/2304.11645v1. Original paper copyright (c) 2023 Tao Fang and Xiying Yuan,
+   "Turán problems for linear forests and cliques", arXiv:2304.11645v2,
+   https://arxiv.org/abs/2304.11645v2. Original paper copyright (c) 2023 Tao Fang and Xiying Yuan,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -17,10 +17,10 @@ import Mathlib.Combinatorics.SimpleGraph.Operations
 import Mathlib.Combinatorics.SimpleGraph.Paths
 
 /-!
-# Shifting, Strong-Shifting, and Refutation of Lemma 2.2 for `arXiv:2304.11645v1`
+# Shifting, Strong-Shifting, and Refutation of Lemma 2.2 for `arXiv:2304.11645v2`
 
 This module formalizes the shifting and strong-shifting results from Section 2 of Tao Fang and
-Xiying Yuan, *"Turán problems for linear forests and cliques"* (`arXiv:2304.11645v1`), under
+Xiying Yuan, *"Turán problems for linear forests and cliques"* (`arXiv:2304.11645v2`), under
 standard Lean axioms:
 
 - **Lemma 2.1** (`lemma_L_free_kelmans`, `lemma_L_free_kelmans_fin`): Kelmans shifting preserves

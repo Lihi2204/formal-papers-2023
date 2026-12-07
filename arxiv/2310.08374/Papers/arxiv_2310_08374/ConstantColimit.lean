@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2310_08374.ConstantList
 
 This module formalizes the constant-adjunction directed colimit `P̲ : C̲ᵒᵖ ⥤ PartOrd` of
 Section 3.1 (including Remark 3.8) of Francesca Guffanti, "Rich doctrines and
-Henkin's Theorem" (`arXiv:2310.08374v1`). The object-dependent index-family variant (Remark 3.9)
+Henkin's Theorem" (`arXiv:2310.08374v2`). The object-dependent index-family variant (Remark 3.9)
 is formalized in `DepConstantColimit.lean`.
 
 Given a doctrine `P : Cᵒᵖ ⥤ PartOrd` and an index type `Λ`, the doctrine `constColimit P Λ` is

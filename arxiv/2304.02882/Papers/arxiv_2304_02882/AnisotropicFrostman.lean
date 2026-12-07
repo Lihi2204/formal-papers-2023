@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin B. Bruce, Malabika Pramanik,
-   "Two-point patterns determined by curves", arXiv:2304.02882 (2025-08-20),
+   "Two-point patterns determined by curves", arXiv:2304.02882v1 (2025-08-20),
    https://arxiv.org/abs/2304.02882, DOI: https://doi.org/10.1007/s00208-025-03254-y. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,18 +17,16 @@ public import Papers.arxiv_2304_02882.AnisotropicBoxes
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Int.Interval
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Measure.Portmanteau
-import Mathlib.MeasureTheory.Measure.Prokhorov
+import Papers.arxiv_2304_02882.AnisotropicCantorFrostman
 
 /-!
 # Anisotropic Frostman Lemma, Boundary Vanishing, and Riesz Energy Bound
 
 ## Main declarations
 
-- `Papers.arxiv_2304_02882.exists_aniso_frostman_measure_of_isCompact`: anisotropic Frostman
-  measure existence on compact subsets of `EuclideanSpace ℝ (Fin d)` for all `0 ≤ s`, obeying
-  `ϑ (interior (Q.toSet n)) ≤ ENNReal.ofReal (Q.length ^ s)` and
-  `ϑ (Q.toSet n) ≤ (3 : ℝ≥0∞) ^ d * ENNReal.ofReal (Q.length ^ s)`.
+- `Papers.arxiv_2304_02882.exists_aniso_frostman_measure_of_isCompact`: exact unit-constant
+  anisotropic Frostman measure existence on compact subsets of `EuclideanSpace ℝ (Fin d)` for all
+  `0 ≤ s`, obeying `ϑ (Q.toSet n) ≤ ENNReal.ofReal (Q.length ^ s)` for every `Q : AnisoBox d`.
 - `Papers.arxiv_2304_02882.anisoBox_frontier_null_of_frostman`: vanishing of anisotropic
   Frostman measures on box frontiers for `anisoSum n - 1 < s`.
 - `Papers.arxiv_2304_02882.anisoEnergyConst`, `anisoEnergyConst_def`, `anisoEnergyConst_pos`,
@@ -43,39 +41,34 @@ import Mathlib.MeasureTheory.Measure.Prokhorov
 ## Source correspondence
 
 All anchors refer to `main.tex` (`2025-08-20`):
-- `\label{alternate Frostman}` (Section 8.1, lines 1048–1050; Appendix 10.3.3, lines 1448–1486):
-  `exists_aniso_frostman_measure_of_isCompact` (and
-  `exists_aniso_frostman_measure_exact_of_isCompact` in `MeasureConstruction.lean` for
-  `anisoSum n - 1 < s`).
-- `\label{zero on boundary}` (Section 8.2.2, lines 1165–1189):
+- Lemma 8.3 (Section 8.1, lines 1048–1050; Appendix 10.3.3, lines 1448–1485):
+  `exists_aniso_frostman_measure_of_isCompact`.
+- Eq. (8.12) (Section 8.2.2, lines 1165–1189):
   `anisoBox_frontier_null_of_frostman`.
-- `\label{energy bound}` (Section 8.1, lines 1054–1059; Appendix 10.3.4, lines 1489–1525):
+- Lemma 8.4 (Section 8.1, lines 1054–1059; Appendix 10.3.4, lines 1489–1525):
   `anisoEnergyConst`, `anisoEnergyConst_pos`, `anisoEnergyConst_anti`,
   `rieszEnergy_le_of_aniso_frostman`.
 
 ## Formalization Notes
 
-In Appendix 10.3.3 (line 1481), the proof of Lemma 8.3 passes from
-`ϑ^j(Q) ≤ ℓ(Q)^s` along a weak-* limit `ϑ^{j_m} ⇀ ϑ` directly to `ϑ(Q) ≤ ℓ(Q)^s` on half-open
-boxes `Q ∈ 𝒟*`, which are not open (`exists_tendsto_measure_halfOpen_anisoBox_portmanteau_fails` in
-`MainResults.lean`). Applying Portmanteau lower semicontinuity to `interior (Q.toSet n)` and the
-`3^d`-box open halo yields `ϑ (interior (Q.toSet n)) ≤ ENNReal.ofReal (Q.length ^ s)` and
-`ϑ (Q.toSet n) ≤ (3 : ℝ≥0∞) ^ d * ENNReal.ofReal (Q.length ^ s)` for all `0 ≤ s`
-(`exists_aniso_frostman_measure_of_isCompact`), while combining this with
-`anisoBox_frontier_null_of_frostman` recovers the exact unit-constant bound
-`ϑ (Q.toSet n) ≤ ENNReal.ofReal (Q.length ^ s)` for all `anisoSum n - 1 < s`
-(`exists_aniso_frostman_measure_exact_of_isCompact` in `MeasureConstruction.lean`), covering the
-entire regime `s > σ + anisoSum n - d > anisoSum n - 1` required in Section 8.2.2.
+In Appendix 10.3.3 (line 1481), the source proof of Lemma 8.3 passes from `ϑ^j(Q) ≤ ℓ(Q)^s` along
+a weak-* limit `ϑ^{j_m} ⇀ ϑ` directly to `ϑ(Q) ≤ ℓ(Q)^s` on half-open boxes `Q ∈ 𝒟*`, which are
+not open (`exists_tendsto_measure_halfOpen_anisoBox_portmanteau_fails` in `MainResults.lean`).
+Nonetheless, Lemma 8.3 itself holds unconditionally as stated for every compact `E ⊂ ℝ^d` and
+every `s ≥ 0`: `exists_aniso_frostman_measure_of_isCompact` establishes the exact unit-constant
+bound `ϑ (Q.toSet n) ≤ ENNReal.ofReal (Q.length ^ s)` on all half-open boxes `Q : AnisoBox d` by
+encoding `[0, 1)^d` as a `G_δ` subset of the anisotropic Cantor tree (`AnisotropicCantorTree.lean`
+and `AnisotropicCantorFrostman.lean`) and gluing over the `2^d` coarse orthants containing `E`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal
 
 namespace Papers.arxiv_2304_02882
 
-/-! ### Dyadic power helpers, box topology, halos, and coarse-scale covers -/
+/-! ### Dyadic power helpers, box topology, and coarse-scale covers -/
 
 section BoxGeometry
 private lemma zpow_neg_mul_mul_zpow {a b : ℤ} : (2 : ℝ) ^ (-a * b) * (2 : ℝ) ^ (a * b) = 1 := by
@@ -153,41 +146,10 @@ private lemma mem_frontier_toSet_iff {d : ℕ} (n : Fin d → ℕ) (Q : AnisoBox
     (fun h ↦ Or.inr (le_antisymm (hcl i).2 h))⟩,
     fun ⟨hcl, i, hi⟩ ↦ ⟨hcl, i, hi.elim (fun h ↦ Or.inl (le_of_eq h))
       (fun h ↦ Or.inr (le_of_eq h.symm))⟩⟩
-private def boxHalo {d : ℕ} (n : Fin d → ℕ) (Q : AnisoBox d) : Set (EuclideanSpace ℝ (Fin d)) :=
-  {x | ∀ i : Fin d, x i ∈ Ioo (Q.origin n i - Q.sideLen n i) (Q.origin n i + 2 * Q.sideLen n i)}
-private lemma isOpen_boxHalo {d : ℕ} (n : Fin d → ℕ) (Q : AnisoBox d) : IsOpen (boxHalo n Q) :=
-  isOpen_boxIoo _ _
-private lemma toSet_subset_boxHalo {d : ℕ} (n : Fin d → ℕ) (Q : AnisoBox d) :
-    Q.toSet n ⊆ boxHalo n Q := fun _ hx i ↦ by
-  have hs := Q.sideLen_pos n i; have hxi := hx i
-  exact ⟨by linarith [hxi.1], by linarith [hxi.2]⟩
-private def boxNeighbors {d : ℕ} (Q : AnisoBox d) : Finset (AnisoBox d) :=
-  (Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-1 : ℤ) 1).image
-    (fun δ ↦ ⟨Q.level, fun i ↦ Q.coord i + δ i⟩)
-private lemma card_boxNeighbors_le {d : ℕ} (Q : AnisoBox d) : (boxNeighbors Q).card ≤ 3 ^ d := by
-  refine Finset.card_image_le.trans ?_
-  rw [Fintype.card_piFinset]; simp [show (Finset.Icc (-1 : ℤ) 1).card = 3 by decide]
-private lemma level_of_mem_boxNeighbors {d : ℕ} {Q R : AnisoBox d} (hR : R ∈ boxNeighbors Q) :
-    R.level = Q.level := by
-  rw [boxNeighbors, Finset.mem_image] at hR; obtain ⟨_, _, rfl⟩ := hR; rfl
-private lemma boxHalo_subset_iUnion_boxNeighbors {d : ℕ} (n : Fin d → ℕ) (Q : AnisoBox d) :
-    boxHalo n Q ⊆ ⋃ R ∈ boxNeighbors Q, R.toSet n := fun x hx ↦ by
-  let R := AnisoBox.ofPoint n Q.level x
-  refine mem_iUnion₂.mpr ⟨R, Finset.mem_image.mpr ⟨fun i ↦ R.coord i - Q.coord i,
-    Fintype.mem_piFinset.mpr fun i ↦ Finset.mem_Icc.mpr ?_,
-    AnisoBox.ext rfl (funext fun i ↦ by simp)⟩, AnisoBox.mem_ofPoint n Q.level x⟩
-  have hxi := hx i
-  simp only [AnisoBox.origin_apply, AnisoBox.sideLen_def, mem_Ioo] at hxi
-  have hfl1 : Q.coord i - 1 ≤ R.coord i := le_floor_mul_zpow (by push_cast; linarith [hxi.1])
-  have hfl2 : R.coord i < Q.coord i + 2 := floor_mul_zpow_lt (by push_cast; linarith [hxi.2])
-  omega
 private def boxBall {d : ℕ} (n : Fin d → ℕ) (J : ℤ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i : Fin d, x i ∈ Ioo (-(2 : ℝ) ^ (-(n i : ℤ) * J)) ((2 : ℝ) ^ (-(n i : ℤ) * J))}
 private def coarseBoxes {d : ℕ} (J : ℤ) : Finset (AnisoBox d) :=
   (Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-1 : ℤ) 0).image (fun c ↦ ⟨J, c⟩)
-private lemma card_coarseBoxes_le {d : ℕ} (J : ℤ) : (coarseBoxes (d := d) J).card ≤ 2 ^ d := by
-  refine Finset.card_image_le.trans ?_
-  rw [Fintype.card_piFinset]; simp [show (Finset.Icc (-1 : ℤ) 0).card = 2 by decide]
 private lemma level_of_mem_coarseBoxes {d : ℕ} {J : ℤ} {Q : AnisoBox d} (hQ : Q ∈ coarseBoxes J) :
     Q.level = J := by
   rw [coarseBoxes, Finset.mem_image] at hQ; obtain ⟨_, _, rfl⟩ := hQ; rfl
@@ -218,55 +180,12 @@ private lemma exists_coarse_level_subset_boxBall {d : ℕ} {n : Fin d → ℕ} (
       by exact_mod_cast (by have := Nat.mul_le_mul_right M (hn i); omega : M ≤ n i * M)
     linarith
   exact abs_lt.mp (hxi.trans_lt (hRM.trans_le hle_pow))
-private lemma boxBall_inter_toSet_of_level_le {d : ℕ} (n : Fin d → ℕ) {J : ℤ} {Q : AnisoBox d}
-    (hQJ : Q.level ≤ J) :
-    (Disjoint (boxBall n J) (Q.toSet n) ∧ Disjoint (boxBall n J) (interior (Q.toSet n))) ∨
-      (boxBall n J ∩ Q.toSet n ⊆ (AnisoBox.mk J Q.coord).toSet n ∧
-        boxBall n J ∩ interior (Q.toSet n) ⊆ interior ((AnisoBox.mk J Q.coord).toSet n)) := by
-  by_cases hcoord : ∀ i : Fin d, Q.coord i ∈ Finset.Icc (-1 : ℤ) 0
-  · right
-    have hcase : ∀ i : Fin d, Q.coord i = -1 ∨ Q.coord i = 0 := fun i ↦ by
-      have := Finset.mem_Icc.mp (hcoord i); omega
-    refine ⟨fun x ⟨hxB, hxQ⟩ i ↦ ?_, fun x ⟨hxB, hxQ⟩ ↦ ?_⟩
-    · have hBi : -(2 : ℝ) ^ (-(n i : ℤ) * J) < x i ∧ x i < (2 : ℝ) ^ (-(n i : ℤ) * J) := hxB i
-      have hQi := hxQ i
-      simp only [AnisoBox.origin_apply, AnisoBox.sideLen_def, mem_Ico] at hQi ⊢
-      rcases hcase i with hc | hc <;> rw [hc] at hQi ⊢
-      · simp only [Int.cast_neg, Int.cast_one, neg_one_mul, neg_add_cancel] at hQi ⊢
-        exact ⟨hBi.1.le, hQi.2⟩
-      · simp only [Int.cast_zero, zero_mul, zero_add] at hQi ⊢; exact ⟨hQi.1, hBi.2⟩
-    · rw [interior_toSet_eq_boxOpenSet] at hxQ ⊢; intro i
-      have hBi : -(2 : ℝ) ^ (-(n i : ℤ) * J) < x i ∧ x i < (2 : ℝ) ^ (-(n i : ℤ) * J) := hxB i
-      have hQi := hxQ i
-      simp only [AnisoBox.origin_apply, AnisoBox.sideLen_def, mem_Ioo] at hQi ⊢
-      rcases hcase i with hc | hc <;> rw [hc] at hQi ⊢
-      · simp only [Int.cast_neg, Int.cast_one, neg_one_mul, neg_add_cancel] at hQi ⊢
-        exact ⟨hBi.1, hQi.2⟩
-      · simp only [Int.cast_zero, zero_mul, zero_add] at hQi ⊢; exact ⟨hQi.1, hBi.2⟩
-  · left
-    push Not at hcoord; obtain ⟨i, hi⟩ := hcoord
-    rw [Finset.mem_Icc, not_and_or, not_le, not_le] at hi
-    have hpow_le : (2 : ℝ) ^ (-(n i : ℤ) * J) ≤ (2 : ℝ) ^ (-(n i : ℤ) * Q.level) :=
-      zpow_le_zpow_right₀ (by norm_num) (mul_le_mul_of_nonpos_left hQJ (by omega))
-    have hdisj : Disjoint (boxBall n J) (Q.toSet n) := by
-      refine Set.disjoint_left.mpr fun x hxB hxQ ↦ ?_
-      have hBi : -(2 : ℝ) ^ (-(n i : ℤ) * J) < x i ∧ x i < (2 : ℝ) ^ (-(n i : ℤ) * J) := hxB i
-      have hQi := hxQ i
-      simp only [AnisoBox.origin_apply, AnisoBox.sideLen_def, mem_Ico] at hQi
-      have hspos : (0 : ℝ) < (2 : ℝ) ^ (-(n i : ℤ) * Q.level) := by positivity
-      rcases hi with hlt | hgt
-      · have hle : (Q.coord i : ℝ) + 1 ≤ -1 := by exact_mod_cast (by omega : Q.coord i + 1 ≤ -1)
-        linarith [hBi.1, hQi.2, mul_le_mul_of_nonneg_right hle hspos.le, neg_le_neg hpow_le]
-      · have h1 : (1 : ℝ) ≤ (Q.coord i : ℝ) := by exact_mod_cast (by omega : 1 ≤ Q.coord i)
-        linarith [hBi.2, hQi.1, show (2 : ℝ) ^ (-(n i : ℤ) * Q.level) ≤
-          (Q.coord i : ℝ) * (2 : ℝ) ^ (-(n i : ℤ) * Q.level) by nlinarith]
-    exact ⟨hdisj, hdisj.mono_right interior_subset⟩
-
 end BoxGeometry
 
-/-! ### Discrete anisotropic push-down measures -/
+/-! ### Anisotropic Frostman's lemma (Lemma 8.3) -/
 
-section PushDown
+section AlternateFrostman
+
 private lemma finset_sum_measure_apply {α ι : Type*} [MeasurableSpace α] (s : Finset ι)
     (μ : ι → Measure α) (A : Set α) :
     (∑ i ∈ s, μ i) A = ∑ i ∈ s, μ i A := by
@@ -274,397 +193,144 @@ private lemma finset_sum_measure_apply {α ι : Type*} [MeasurableSpace α] (s :
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
-private lemma level_le_of_toSet_subset {d : ℕ} (hd : 1 ≤ d) {n : Fin d → ℕ}
-    (hn : ∀ i, 1 ≤ n i) {Q R : AnisoBox d} (hsub : Q.toSet n ⊆ R.toSet n) :
-    R.level ≤ Q.level := by
-  by_contra hlt; push Not at hlt
-  let i0 : Fin d := ⟨0, hd⟩
-  have hx := (hsub (Q.center_mem_toSet n) i0).2
-  have hy := (hsub (Q.origin_mem_toSet n) i0).1
-  simp only [AnisoBox.center_apply, AnisoBox.origin_apply, AnisoBox.sideLen_def] at hx hy
-  have hdiff : (2 : ℝ) ^ (-(n i0 : ℤ) * Q.level - 1) < (2 : ℝ) ^ (-(n i0 : ℤ) * R.level) := by
-    rw [zpow_sub₀ (by norm_num), zpow_one]; linarith
-  have hexp := (zpow_lt_zpow_iff_right₀ (by norm_num)).mp hdiff
-  have hni0 : 1 ≤ n i0 := hn i0; nlinarith
-private lemma mem_descendants_iff_toSet_subset {d : ℕ} (n : Fin d → ℕ) {Q R : AnisoBox d}
-    {T : ℕ} (hlev : R.level = Q.level + (T : ℤ)) :
-    R ∈ Q.descendants n T ↔ R.toSet n ⊆ Q.toSet n := by
-  refine ⟨AnisoBox.toSet_subset_of_mem_descendants, fun hsub ↦ ?_⟩
-  obtain ⟨x, hxR⟩ := R.nonempty_toSet n
-  have hanc : R.ancestor n Q.level = Q :=
-    AnisoBox.eq_of_level_eq_of_mem rfl (R.toSet_subset_ancestor n (by omega) hxR) (hsub hxR)
-  refine AnisoBox.mem_descendants_iff.mpr ⟨hlev, fun i ↦ ?_⟩
-  have hi := congrArg (fun B : AnisoBox d ↦ B.coord i) hanc
-  simp only [AnisoBox.ancestor_def, hlev, add_sub_cancel_left, Int.toNat_natCast] at hi
-  have h2pos : (0 : ℤ) < (2 : ℤ) ^ (n i * T) := by positivity
-  have hrem := Int.emod_add_mul_ediv (R.coord i) ((2 : ℤ) ^ (n i * T))
-  rw [hi] at hrem
-  exact ⟨by nlinarith [Int.emod_nonneg (R.coord i) h2pos.ne'],
-    by nlinarith [Int.emod_lt_of_pos (R.coord i) h2pos]⟩
-private noncomputable def boxWeight {d : ℕ} (s : ℝ) (Q : AnisoBox d) : ℝ≥0∞ :=
-  ENNReal.ofReal (Q.length ^ s)
-private lemma boxWeight_ne_top {d : ℕ} (s : ℝ) (Q : AnisoBox d) : boxWeight s Q ≠ ⊤ :=
-  ENNReal.ofReal_ne_top
-private noncomputable def initBoxWeight {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    (E : Set (EuclideanSpace ℝ (Fin d))) (R : AnisoBox d) : ℝ≥0∞ := by
+
+private lemma anisoContent_union_le {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
+    (A B : Set (EuclideanSpace ℝ (Fin d))) :
+    anisoContent n s (A ∪ B) ≤ anisoContent n s A + anisoContent n s B := by
+  let F : ℕ → Set (EuclideanSpace ℝ (Fin d)) :=
+    fun k ↦ if k = 0 then A else if k = 1 then B else ∅
+  have hcov : A ∪ B ⊆ ⋃ k : ℕ, F k := fun x hx ↦
+    hx.elim (fun h ↦ mem_iUnion.mpr ⟨0, by simp [F, h]⟩)
+      (fun h ↦ mem_iUnion.mpr ⟨1, by simp [F, h]⟩)
+  refine (anisoContent_mono hcov).trans ((anisoContent_iUnion_le n s F).trans ?_)
+  have hsum : (∑' k : ℕ, anisoContent n s (F k)) =
+      anisoContent n s A + anisoContent n s B := by
+    have h2 : ∀ k : ℕ, 2 ≤ k → anisoContent n s (F k) = 0 := fun k hk ↦ by
+      have hF : F k = ∅ := by simp [F, show k ≠ 0 by omega, show k ≠ 1 by omega]
+      rw [hF, anisoContent_empty]
+    rw [tsum_eq_sum (s := ({0, 1} : Finset ℕ)) fun k hk ↦ h2 k (by
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk; omega)]
+    simp [F]
+  exact hsum.le
+
+private lemma anisoContent_biUnion_finset_le {d : ℕ} {ι : Type*} (s_fin : Finset ι)
+    (n : Fin d → ℕ) (s : ℝ) (f : ι → Set (EuclideanSpace ℝ (Fin d))) :
+    anisoContent n s (⋃ i ∈ s_fin, f i) ≤ ∑ i ∈ s_fin, anisoContent n s (f i) := by
   classical
-  exact if (E ∩ R.toSet n).Nonempty then boxWeight s R else 0
-private noncomputable def rescaleBoxAtLevel {d : ℕ} (n : Fin d → ℕ) (s : ℝ) (l : ℤ)
-    (w : AnisoBox d → ℝ≥0∞) (R : AnisoBox d) : ℝ≥0∞ := let A := R.ancestor n l
-  let S := ∑ D ∈ A.descendants n (R.level - l).toNat, w D
-  if boxWeight s A < S then w R * (boxWeight s A / S) else w R
-private noncomputable def pushDownBoxWeight {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    (E : Set (EuclideanSpace ℝ (Fin d))) (j : ℤ) : ℕ → AnisoBox d → ℝ≥0∞
-  | 0 => initBoxWeight n s E
-  | r + 1 => rescaleBoxAtLevel n s (j - ((r + 1 : ℕ) : ℤ)) (pushDownBoxWeight n s E j r)
-private lemma rescaleBoxAtLevel_le {d : ℕ} (n : Fin d → ℕ) (s : ℝ) (l : ℤ)
-    (w : AnisoBox d → ℝ≥0∞) (R : AnisoBox d) :
-    rescaleBoxAtLevel n s l w R ≤ w R := by
-  dsimp only [rescaleBoxAtLevel]
-  split_ifs with hlt
-  · exact (mul_le_mul_right (ENNReal.div_le_of_le_mul (by rw [one_mul]; exact hlt.le)) _).trans_eq
-      (mul_one _)
-  · exact le_rfl
-private lemma rescaleBoxAtLevel_sum_eq {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    {w : AnisoBox d → ℝ≥0∞} (hw_fin : ∀ R, w R ≠ ⊤) (Q : AnisoBox d) (T : ℕ) :
-    ∑ R ∈ Q.descendants n T, rescaleBoxAtLevel n s Q.level w R =
-      min (∑ R ∈ Q.descendants n T, w R) (boxWeight s Q) := by
-  have hcongr : ∑ R ∈ Q.descendants n T, rescaleBoxAtLevel n s Q.level w R =
-      ∑ R ∈ Q.descendants n T,
-        if boxWeight s Q < ∑ D ∈ Q.descendants n T, w D then
-          w R * (boxWeight s Q / ∑ D ∈ Q.descendants n T, w D)
-        else w R := by
-    refine Finset.sum_congr rfl fun R hR ↦ ?_
-    have hlev : (R.level - Q.level).toNat = T := by
-      rw [(AnisoBox.mem_descendants_iff.mp hR).1]; simp
-    simp only [rescaleBoxAtLevel, AnisoBox.ancestor_of_mem_descendants hR, hlev]
-  rw [hcongr]
-  by_cases hlt : boxWeight s Q < ∑ D ∈ Q.descendants n T, w D
-  · simp only [hlt, ↓reduceIte, ← Finset.sum_mul, min_eq_right hlt.le]
-    rw [mul_comm, ENNReal.div_mul_cancel (lt_of_le_of_lt zero_le hlt).ne'
-      (ENNReal.sum_ne_top.mpr fun D _ ↦ hw_fin D)]
-  · simp only [hlt, ↓reduceIte, min_eq_left (not_lt.mp hlt)]
-private lemma pushDownBoxWeight_ne_top {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    (E : Set (EuclideanSpace ℝ (Fin d))) (j : ℤ) (r : ℕ) (R : AnisoBox d) :
-    pushDownBoxWeight n s E j r R ≠ ⊤ := by
-  induction r with
-  | zero =>
-    classical
-    dsimp only [pushDownBoxWeight, initBoxWeight]
-    split_ifs
-    · exact boxWeight_ne_top s R
-    · exact ENNReal.zero_ne_top
-  | succ r ih => exact ne_top_of_le_ne_top ih (rescaleBoxAtLevel_le n s _ _ R)
-private lemma pushDownBoxWeight_zero_of_disjoint {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    (E : Set (EuclideanSpace ℝ (Fin d))) (j : ℤ) (r : ℕ) (R : AnisoBox d)
-    (hR : ¬ (E ∩ R.toSet n).Nonempty) : pushDownBoxWeight n s E j r R = 0 := by
-  induction r with
-  | zero =>
-    classical
-    simp [pushDownBoxWeight, initBoxWeight, hR]
-  | succ r ih => exact le_bot_iff.mp ((rescaleBoxAtLevel_le n s _ _ R).trans_eq ih)
-private lemma pushDownBoxWeight_sum_le {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    (E : Set (EuclideanSpace ℝ (Fin d))) (j : ℤ) :
-    ∀ (r : ℕ) (Q : AnisoBox d), j - (r : ℤ) ≤ Q.level → Q.level ≤ j →
-      ∑ R ∈ Q.descendants n (j - Q.level).toNat, pushDownBoxWeight n s E j r R ≤
-        boxWeight s Q := by
-  intro r
-  induction r with
-  | zero =>
-    intro Q hlo hhi
-    have hsub : Q.descendants n (j - Q.level).toNat ⊆ {Q} := fun R hR ↦ by
-      obtain ⟨hlev, _⟩ := AnisoBox.mem_descendants_iff.mp hR
-      obtain ⟨x, hxR⟩ := R.nonempty_toSet n
-      exact Finset.mem_singleton.mpr (AnisoBox.eq_of_level_eq_of_mem (by omega) hxR
-        (AnisoBox.toSet_subset_of_mem_descendants hR hxR))
-    refine ((Finset.sum_le_sum_of_subset hsub).trans_eq (Finset.sum_singleton _ _)).trans ?_
-    classical
-    dsimp only [pushDownBoxWeight, initBoxWeight]
-    split_ifs
-    · exact le_rfl
-    · exact zero_le
-  | succ r ih =>
-    intro Q hlo hhi
-    rcases eq_or_lt_of_le hlo with hEq | hLt
-    · dsimp only [pushDownBoxWeight]
-      rw [hEq, rescaleBoxAtLevel_sum_eq n s (pushDownBoxWeight_ne_top n s E j r) Q
-        (j - Q.level).toNat]
-      exact min_le_right _ _
-    · exact (Finset.sum_le_sum fun R _ ↦ rescaleBoxAtLevel_le n s _ _ R).trans (ih Q (by omega) hhi)
-private lemma exists_saturated_aniso_ancestor {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    (E : Set (EuclideanSpace ℝ (Fin d))) (j : ℤ) :
-    ∀ (r : ℕ) (R : AnisoBox d), R.level = j → (E ∩ R.toSet n).Nonempty →
-      ∃ l : ℤ, j - (r : ℤ) ≤ l ∧ l ≤ j ∧ ∑ D ∈ (R.ancestor n l).descendants n (j - l).toNat,
-          pushDownBoxWeight n s E j r D = boxWeight s (R.ancestor n l) := by
-  intro r
-  induction r with
-  | zero =>
-    intro R hRj hne
-    refine ⟨j, by omega, le_rfl, ?_⟩
-    have hdesc : R.descendants n (j - j).toNat = {R} := by
-      ext D
-      simp only [sub_self, Int.toNat_zero, AnisoBox.mem_descendants_iff, Nat.cast_zero, add_zero,
-        mul_zero, pow_zero, mul_one, Finset.mem_singleton]
-      exact ⟨fun ⟨hl, hc⟩ ↦ AnisoBox.ext hl (funext fun i ↦ by have := hc i; omega),
-        fun hEq ↦ hEq ▸ ⟨rfl, fun _ ↦ ⟨le_rfl, lt_add_one _⟩⟩⟩
-    rw [show R.ancestor n j = R by rw [← hRj, AnisoBox.ancestor_self], hdesc, Finset.sum_singleton]
-    classical
-    dsimp only [pushDownBoxWeight, initBoxWeight]
-    exact ite_eq_left hne
-  | succ r ih =>
-    intro R hRj hne
-    let l₀ : ℤ := j - ((r + 1 : ℕ) : ℤ)
-    let A₀ : AnisoBox d := R.ancestor n l₀
-    have hA₀l : A₀.level = l₀ := AnisoBox.ancestor_level n R l₀
-    by_cases hgt : boxWeight s A₀ <
-        ∑ D ∈ A₀.descendants n (j - l₀).toNat, pushDownBoxWeight n s E j r D
-    · refine ⟨l₀, le_rfl, by omega, ?_⟩
-      rw [← hA₀l] at hgt ⊢
-      change ∑ D ∈ A₀.descendants n (j - A₀.level).toNat,
-        rescaleBoxAtLevel n s A₀.level (pushDownBoxWeight n s E j r) D = boxWeight s A₀
-      rw [rescaleBoxAtLevel_sum_eq n s (pushDownBoxWeight_ne_top n s E j r) A₀ (j - A₀.level).toNat,
-        min_eq_right hgt.le]
-    · obtain ⟨l, hlo, hhi, hsat⟩ := ih R hRj hne
-      refine ⟨l, by omega, hhi, ?_⟩
-      let A : AnisoBox d := R.ancestor n l
-      have hAl : A.level = l := AnisoBox.ancestor_level n R l
-      have hA_sub : A.toSet n ⊆ A₀.toSet n := by
-        obtain ⟨x, hxR⟩ := R.nonempty_toSet n
-        have hle_A : l₀ ≤ A.level := by rw [hAl]; omega
-        have heq : A₀ = A.ancestor n l₀ := AnisoBox.eq_of_level_eq_of_mem hA₀l
-          (R.toSet_subset_ancestor n (by omega) hxR)
-          (A.toSet_subset_ancestor n hle_A (R.toSet_subset_ancestor n (by omega) hxR))
-        rw [heq]; exact A.toSet_subset_ancestor n hle_A
-      have hcongr : ∑ D ∈ A.descendants n (j - l).toNat, pushDownBoxWeight n s E j (r + 1) D =
-          ∑ D ∈ A.descendants n (j - l).toNat, pushDownBoxWeight n s E j r D := by
-        refine Finset.sum_congr rfl fun D hD ↦ ?_
-        have hDj : D.level = j := by rw [(AnisoBox.mem_descendants_iff.mp hD).1, hAl]; omega
-        have hD_in_A₀ : D ∈ A₀.descendants n (j - l₀).toNat := by
-          rw [mem_descendants_iff_toSet_subset n (by rw [hDj, hA₀l]; omega)]
-          exact (AnisoBox.toSet_subset_of_mem_descendants hD).trans hA_sub
-        have hanc_D : D.ancestor n l₀ = A₀ := by
-          rw [← hA₀l]; exact AnisoBox.ancestor_of_mem_descendants hD_in_A₀
-        dsimp only [pushDownBoxWeight, rescaleBoxAtLevel]
-        change (if boxWeight s (D.ancestor n l₀) <
-            ∑ E' ∈ (D.ancestor n l₀).descendants n (D.level - l₀).toNat,
-              pushDownBoxWeight n s E j r E' then _ else _) = _
-        rw [hanc_D, hDj, ite_eq_right (fun h ↦ hgt h)]
-      rw [hcongr]; exact hsat
-private def levelBoxes {d : ℕ} (n : Fin d → ℕ) (J j : ℤ) : Finset (AnisoBox d) :=
-  (coarseBoxes J).biUnion fun Q₀ ↦ Q₀.descendants n (j - J).toNat
-private lemma level_of_mem_levelBoxes {d : ℕ} {n : Fin d → ℕ} {J j : ℤ} (hJj : J ≤ j)
-    {R : AnisoBox d} (hR : R ∈ levelBoxes n J j) : R.level = j := by
-  rw [levelBoxes, Finset.mem_biUnion] at hR; obtain ⟨Q₀, hQ₀, hRQ₀⟩ := hR
-  rw [(AnisoBox.mem_descendants_iff.mp hRQ₀).1, level_of_mem_coarseBoxes hQ₀]; omega
-private lemma ofPoint_mem_levelBoxes {d : ℕ} (n : Fin d → ℕ) {J j : ℤ} (hJj : J ≤ j)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ boxBall n J) :
-    AnisoBox.ofPoint n j x ∈ levelBoxes n J j := by
-  obtain ⟨Q₀, hQ₀, hxQ₀⟩ := mem_iUnion₂.mp (boxBall_subset_iUnion_coarseBoxes n J hx)
-  rw [levelBoxes, Finset.mem_biUnion]
-  refine ⟨Q₀, hQ₀, ?_⟩
+  induction s_fin using Finset.induction_on with
+  | empty => simp [anisoContent_empty]
+  | insert a t ha ih =>
+    rw [Finset.set_biUnion_insert, Finset.sum_insert ha]
+    exact (anisoContent_union_le n s (f a) _).trans (add_le_add_right ih _)
+
+private lemma anisoBox_zero_toSet_eq {d : ℕ} (n : Fin d → ℕ) :
+    (AnisoBox.mk 0 (fun _ : Fin d ↦ 0) : AnisoBox d).toSet n = halfOpenUnitCube d := by
+  ext x
+  simp [AnisoBox.mem_toSet_iff, AnisoBox.origin_apply, AnisoBox.sideLen_def,
+    halfOpenUnitCube_def]
+
+private lemma anisoContent_inter_box_le_rescale {d : ℕ} (n : Fin d → ℕ) {s : ℝ} (hs : 0 ≤ s)
+    (Q₀ : AnisoBox d) (E : Set (EuclideanSpace ℝ (Fin d))) :
+    anisoContent n s (E ∩ Q₀.toSet n) ≤
+      ENNReal.ofReal (Q₀.length ^ s) *
+        anisoContent n s (Q₀.rescale n '' E ∩ halfOpenUnitCube d) := by
+  let Q_unit : AnisoBox d := ⟨0, 0⟩
+  have hunit_eq : Q_unit.toSet n = halfOpenUnitCube d := anisoBox_zero_toSet_eq n
+  have hEq : anisoContent n s (Q₀.rescale n '' E ∩ halfOpenUnitCube d) =
+      anisoContentFrom n 0 s (Q₀.rescale n '' E ∩ halfOpenUnitCube d) :=
+    anisoContent_eq_anisoContentFrom_of_subset_box hs (Q₀ := Q_unit) le_rfl
+      (hunit_eq ▸ inter_subset_right)
+  let a : ℝ≥0∞ := ENNReal.ofReal (Q₀.length ^ s)
+  have ha0 : a ≠ 0 := (ENNReal.ofReal_pos.mpr (Real.rpow_pos_of_pos Q₀.length_pos s)).ne'
+  have haT : a ≠ ⊤ := ENNReal.ofReal_ne_top
+  rw [hEq, anisoContentFrom_def, mul_comm a, ← ENNReal.div_le_iff_le_mul (Or.inl ha0) (Or.inl haT)]
+  refine le_iInf fun C ↦ le_iInf fun hC0 ↦ le_iInf fun hCcov ↦ ?_
+  rw [ENNReal.div_le_iff_le_mul (Or.inl ha0) (Or.inl haT), mul_comm _ a]
+  let f : AnisoBox d → AnisoBox d := Q₀.unrescaleBox n
+  have hf_inj : Function.Injective f := fun R₁ R₂ h ↦ by
+    have hl : R₁.level = R₂.level := by
+      have := congrArg AnisoBox.level h
+      simpa [f, AnisoBox.unrescaleBox_level] using this
+    ext
+    · exact hl
+    · rename_i i
+      have hc := congrFun (congrArg AnisoBox.coord h) i
+      simp only [f, AnisoBox.unrescaleBox_def, hl] at hc
+      linarith
+  have hcov' : E ∩ Q₀.toSet n ⊆ ⋃ R ∈ f '' C, R.toSet n := fun x ⟨hxE, hxQ₀⟩ ↦ by
+    have hy : Q₀.rescale n x ∈ Q₀.rescale n '' E ∩ halfOpenUnitCube d :=
+      ⟨mem_image_of_mem _ hxE, Q₀.rescale_image_toSet n ▸ mem_image_of_mem _ hxQ₀⟩
+    obtain ⟨R, hRC, hyR⟩ := mem_iUnion₂.mp (hCcov hy)
+    refine mem_iUnion₂.mpr ⟨f R, mem_image_of_mem f hRC, ?_⟩
+    rw [← Q₀.rescale_preimage_toSet n (hC0 R hRC)]
+    exact hyR
+  refine (iInf₂_le (f '' C) hcov').trans ?_
+  let e : C ≃ ↥(f '' C) :=
+    { toFun := fun R ↦ ⟨f R.1, mem_image_of_mem f R.2⟩
+      invFun := fun Q ↦ ⟨Classical.choose Q.2, (Classical.choose_spec Q.2).1⟩
+      left_inv := fun R ↦ Subtype.ext (hf_inj (Classical.choose_spec (mem_image_of_mem f R.2)).2)
+      right_inv := fun Q ↦ Subtype.ext (Classical.choose_spec Q.2).2 }
+  rw [← Equiv.tsum_eq e (fun Q ↦ ENNReal.ofReal (Q.1.length ^ s)), ← ENNReal.tsum_mul_left]
+  refine le_of_eq (tsum_congr fun R ↦ ?_)
+  change ENNReal.ofReal ((Q₀.unrescaleBox n R.1).length ^ s) =
+    a * ENNReal.ofReal (R.1.length ^ s)
+  rw [Q₀.unrescaleBox_length n R.1, Real.mul_rpow Q₀.length_pos.le R.1.length_pos.le,
+    ENNReal.ofReal_mul (Real.rpow_nonneg Q₀.length_pos.le s)]
+
+private lemma disjoint_coarseBoxes_of_ne_target {d : ℕ} (n : Fin d → ℕ) (J : ℤ)
+    (Q Q₀ : AnisoBox d) (hQ₀ : Q₀ ∈ coarseBoxes J)
+    (hne : Q₀ ≠ ⟨J, fun i ↦ if 0 ≤ Q.coord i then 0 else -1⟩) :
+    Disjoint (Q.toSet n) (Q₀.toSet n) := by
   have hQ₀l : Q₀.level = J := level_of_mem_coarseBoxes hQ₀
-  rw [mem_descendants_iff_toSet_subset n (by simp [hQ₀l]; omega)]
-  exact (AnisoBox.disjoint_or_subset n (Q₁ := Q₀) (Q₂ := AnisoBox.ofPoint n j x)
-    (by simp [hQ₀l, hJj])).resolve_left fun hd ↦
-      Set.disjoint_left.mp hd hxQ₀ (AnisoBox.mem_ofPoint n j x)
-private noncomputable def frostmanAtom {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    (E : Set (EuclideanSpace ℝ (Fin d))) (J j : ℤ) (R : AnisoBox d) :
-    Measure (EuclideanSpace ℝ (Fin d)) := by
-  classical
-  exact if h : (E ∩ R.toSet n).Nonempty then
-    pushDownBoxWeight n s E j (j - J).toNat R • Measure.dirac (Classical.choose h)
-  else 0
-private noncomputable def frostmanApprox {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    (E : Set (EuclideanSpace ℝ (Fin d))) (J j : ℤ) :
-    Measure (EuclideanSpace ℝ (Fin d)) := ∑ R ∈ levelBoxes n J j, frostmanAtom n s E J j R
-private lemma frostmanApprox_apply {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    (E : Set (EuclideanSpace ℝ (Fin d))) (J j : ℤ)
-    (A : Set (EuclideanSpace ℝ (Fin d))) :
-    frostmanApprox n s E J j A = ∑ R ∈ levelBoxes n J j, frostmanAtom n s E J j R A :=
-  finset_sum_measure_apply _ _ A
-private lemma frostmanAtom_compl_apply {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    (E : Set (EuclideanSpace ℝ (Fin d))) (J j : ℤ) (R : AnisoBox d) :
-    frostmanAtom n s E J j R Eᶜ = 0 := by
-  classical
-  dsimp only [frostmanAtom]
-  split_ifs with h
-  · simp [smul_apply, not_not.mpr (Classical.choose_spec h).1]
-  · simp
-private lemma frostmanApprox_compl_eq_zero {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    (E : Set (EuclideanSpace ℝ (Fin d))) (J j : ℤ) :
-    frostmanApprox n s E J j Eᶜ = 0 := by
-  rw [frostmanApprox_apply]
-  exact Finset.sum_eq_zero fun R _ ↦ frostmanAtom_compl_apply n s E J j R
-private lemma frostmanApprox_apply_toSet {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    {E : Set (EuclideanSpace ℝ (Fin d))} {J j : ℤ} (hEJ : E ⊆ boxBall n J) (hJj : J ≤ j)
-    (Q : AnisoBox d) (hQj : Q.level ≤ j) :
-    frostmanApprox n s E J j (Q.toSet n) =
-      ∑ R ∈ Q.descendants n (j - Q.level).toNat, pushDownBoxWeight n s E j (j - J).toNat R := by
-  classical
-  rw [frostmanApprox_apply]
-  have h1 : ∑ R ∈ levelBoxes n J j, frostmanAtom n s E J j R (Q.toSet n) =
-      ∑ R ∈ levelBoxes n J j ∩ Q.descendants n (j - Q.level).toNat,
-        pushDownBoxWeight n s E j (j - J).toNat R := by
-    rw [← Finset.sum_subset Finset.inter_subset_left]
-    · refine Finset.sum_congr rfl fun R hR ↦ ?_
-      dsimp only [frostmanAtom]
-      split_ifs with h
-      · simp [AnisoBox.toSet_subset_of_mem_descendants (Finset.mem_inter.mp hR).2
-          (Classical.choose_spec h).2]
-      · simp [pushDownBoxWeight_zero_of_disjoint n s E j (j - J).toNat R h]
-    · intro R hR hnot
-      have hRl : R.level = j := level_of_mem_levelBoxes hJj hR
-      have hnot_sub : ¬ R.toSet n ⊆ Q.toSet n := by
-        rw [← mem_descendants_iff_toSet_subset n (T := (j - Q.level).toNat) (by omega)]
-        exact fun hRQ ↦ hnot (Finset.mem_inter.mpr ⟨hR, hRQ⟩)
-      have hdisj : Disjoint (Q.toSet n) (R.toSet n) :=
-        (AnisoBox.disjoint_or_subset n (Q₁ := Q) (Q₂ := R) (hRl ▸ hQj)).resolve_right hnot_sub
-      dsimp only [frostmanAtom]
-      split_ifs with h
-      · simp [Set.disjoint_right.mp hdisj (Classical.choose_spec h).2]
-      · simp
-  have h2 : ∑ R ∈ Q.descendants n (j - Q.level).toNat, pushDownBoxWeight n s E j (j - J).toNat R =
-      ∑ R ∈ levelBoxes n J j ∩ Q.descendants n (j - Q.level).toNat,
-        pushDownBoxWeight n s E j (j - J).toNat R := by
-    rw [← Finset.sum_subset Finset.inter_subset_right]
-    intro R hR hnot
-    have hRl : R.level = j := by rw [(AnisoBox.mem_descendants_iff.mp hR).1]; omega
-    refine pushDownBoxWeight_zero_of_disjoint n s E j (j - J).toNat R ?_
-    rintro ⟨x, hxE, hxR⟩
-    have heq : R = AnisoBox.ofPoint n j x :=
-      AnisoBox.eq_of_level_eq_of_mem (by simp [hRl]) hxR (AnisoBox.mem_ofPoint n j x)
-    exact hnot (Finset.mem_inter.mpr ⟨heq ▸ ofPoint_mem_levelBoxes n hJj (hEJ hxE), hR⟩)
-  rw [h1, h2]
-private lemma frostmanApprox_apply_toSet_le {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    {E : Set (EuclideanSpace ℝ (Fin d))} {J j : ℤ} (hEJ : E ⊆ boxBall n J) (hJj : J ≤ j)
-    (Q : AnisoBox d) (hJQ : J ≤ Q.level) (hQj : Q.level ≤ j) :
-    frostmanApprox n s E J j (Q.toSet n) ≤ ENNReal.ofReal (Q.length ^ s) := by
-  rw [frostmanApprox_apply_toSet n s hEJ hJj Q hQj]
-  exact pushDownBoxWeight_sum_le n s E j (j - J).toNat Q (by omega) hQj
-private lemma frostmanApprox_univ_le {d : ℕ} (n : Fin d → ℕ) (s : ℝ)
-    {E : Set (EuclideanSpace ℝ (Fin d))} {J j : ℤ} (hEJ : E ⊆ boxBall n J) (hJj : J ≤ j) :
-    frostmanApprox n s E J j Set.univ ≤
-      (2 : ℝ≥0∞) ^ d * ENNReal.ofReal ((2 : ℝ) ^ (-J * s)) := by
-  have huniv : frostmanApprox n s E J j Set.univ ≤
-      ∑ Q₀ ∈ coarseBoxes J, frostmanApprox n s E J j (Q₀.toSet n) := by
-    have hcov : (Set.univ : Set (EuclideanSpace ℝ (Fin d))) ⊆
-        (⋃ Q₀ ∈ coarseBoxes J, Q₀.toSet n) ∪ Eᶜ := fun x _ ↦ by
-      by_cases hxE : x ∈ E
-      · exact Or.inl (boxBall_subset_iUnion_coarseBoxes n J (hEJ hxE))
-      · exact Or.inr hxE
-    calc frostmanApprox n s E J j Set.univ
-        ≤ frostmanApprox n s E J j ((⋃ Q₀ ∈ coarseBoxes J, Q₀.toSet n) ∪ Eᶜ) := measure_mono hcov
-      _ ≤ (∑ Q₀ ∈ coarseBoxes J, frostmanApprox n s E J j (Q₀.toSet n)) +
-            frostmanApprox n s E J j Eᶜ :=
-          (measure_union_le _ _).trans (add_le_add_left (measure_biUnion_finset_le _ _) _)
-      _ = ∑ Q₀ ∈ coarseBoxes J, frostmanApprox n s E J j (Q₀.toSet n) := by
-          rw [frostmanApprox_compl_eq_zero, add_zero]
-  refine huniv.trans ?_
-  calc ∑ Q₀ ∈ coarseBoxes J, frostmanApprox n s E J j (Q₀.toSet n)
-      ≤ ∑ _Q₀ ∈ coarseBoxes J, ENNReal.ofReal ((2 : ℝ) ^ (-J * s)) := by
-        refine Finset.sum_le_sum fun Q₀ hQ₀ ↦ ?_
-        have hQ₀l : Q₀.level = J := level_of_mem_coarseBoxes hQ₀
-        refine (frostmanApprox_apply_toSet_le n s hEJ hJj Q₀ (by omega) (by omega)).trans_eq ?_
-        rw [anisoBox_length_rpow, hQ₀l]
-    _ = ((coarseBoxes (d := d) J).card : ℝ≥0∞) * ENNReal.ofReal ((2 : ℝ) ^ (-J * s)) := by
-        rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ (2 : ℝ≥0∞) ^ d * ENNReal.ofReal ((2 : ℝ) ^ (-J * s)) :=
-        mul_le_mul_left (by exact_mod_cast card_coarseBoxes_le J) _
-private lemma anisoContent_le_frostmanApprox_univ {d : ℕ} (hd : 1 ≤ d) (n : Fin d → ℕ)
-    (hn : ∀ i, 1 ≤ n i) (s : ℝ) {E : Set (EuclideanSpace ℝ (Fin d))} {J j : ℤ}
-    (hEJ : E ⊆ boxBall n J) (hJj : J ≤ j) :
-    anisoContent n s E ≤ frostmanApprox n s E J j Set.univ := by
-  classical
-  let 𝒰 : Set (AnisoBox d) := {Q | J ≤ Q.level ∧ Q.level ≤ j ∧
-    frostmanApprox n s E J j (Q.toSet n) = ENNReal.ofReal (Q.length ^ s)}
-  have hcov : E ⊆ ⋃ Q ∈ 𝒰, Q.toSet n := fun x hxE ↦ by
-    let R := AnisoBox.ofPoint n j x
-    have hxR : x ∈ R.toSet n := AnisoBox.mem_ofPoint n j x
-    obtain ⟨l, hlo, hhi, hsat⟩ :=
-      exists_saturated_aniso_ancestor n s E j (j - J).toNat R rfl ⟨x, hxE, hxR⟩
-    let Q := R.ancestor n l
-    have hQl : Q.level = l := AnisoBox.ancestor_level n R l
-    refine mem_iUnion₂.mpr ⟨Q, ⟨by omega, by omega, ?_⟩, R.toSet_subset_ancestor n hhi hxR⟩
-    rw [frostmanApprox_apply_toSet n s hEJ hJj Q (by omega)]; exact hsat
-  let ℳ : Set (AnisoBox d) := {Q ∈ 𝒰 | ∀ R ∈ 𝒰, Q.toSet n ⊆ R.toSet n → R = Q}
-  have hℳcov : E ⊆ ⋃ Q ∈ ℳ, Q.toSet n := fun x hxE ↦ by
-    obtain ⟨Q₀, hQ₀, hxQ₀⟩ := mem_iUnion₂.mp (hcov hxE)
-    let S : Set ℕ := {k : ℕ | ∃ R ∈ 𝒰, (R.level - J).toNat = k ∧ Q₀.toSet n ⊆ R.toSet n}
-    obtain ⟨M, hM𝒰, _, hQ₀M⟩ :=
-      Nat.find_spec (⟨(Q₀.level - J).toNat, Q₀, hQ₀, rfl, Subset.rfl⟩ : S.Nonempty)
-    refine mem_iUnion₂.mpr ⟨M, ⟨hM𝒰, fun R hR hMR ↦ ?_⟩, hQ₀M hxQ₀⟩
-    have hRl_le := level_le_of_toSet_subset hd hn hMR
-    have hfind := Nat.find_min' (⟨(Q₀.level - J).toNat, Q₀, hQ₀, rfl, Subset.rfl⟩ : S.Nonempty)
-      ⟨R, hR, rfl, hQ₀M.trans hMR⟩
-    have hJ_M := hM𝒰.1; have hJ_R := hR.1
-    obtain ⟨y, hyM⟩ := M.nonempty_toSet n
-    exact AnisoBox.eq_of_level_eq_of_mem (by omega) (hMR hyM) hyM
-  let ℳ' : Set (AnisoBox d) := {Q ∈ ℳ | (E ∩ Q.toSet n).Nonempty}
-  have hℳ'fin : ℳ'.Finite := by
-    let T : ℕ := (j - J).toNat
-    have hT_eq : (T : ℤ) = j - J := Int.toNat_of_nonneg (sub_nonneg.mpr hJj)
-    let B : Finset (AnisoBox d) := (Finset.Icc J j).biUnion fun l ↦
-      (Fintype.piFinset fun i : Fin d ↦
-        Finset.Icc (-(2 : ℤ) ^ (n i * T) - 1) ((2 : ℤ) ^ (n i * T) + 1)).image (fun c ↦ ⟨l, c⟩)
-    refine B.finite_toSet.subset fun Q ⟨⟨hQ𝒰, _⟩, ⟨x, hxE, hxQ⟩⟩ ↦ ?_
-    rw [Finset.mem_coe, Finset.mem_biUnion]
-    refine ⟨Q.level, Finset.mem_Icc.mpr ⟨hQ𝒰.1, hQ𝒰.2.1⟩, Finset.mem_image.mpr
-      ⟨Q.coord, Fintype.mem_piFinset.mpr fun i ↦ Finset.mem_Icc.mpr ?_, AnisoBox.ext rfl rfl⟩⟩
-    have hxB : -(2 : ℝ) ^ (-(n i : ℤ) * J) < x i ∧ x i < (2 : ℝ) ^ (-(n i : ℤ) * J) := hEJ hxE i
-    have hxQi := hxQ i
-    simp only [AnisoBox.origin_apply, AnisoBox.sideLen_def, mem_Ico] at hxQi
-    have hpow_le : (2 : ℝ) ^ (-(n i : ℤ) * J) ≤
-        ((2 : ℤ) ^ (n i * T) : ℝ) * (2 : ℝ) ^ (-(n i : ℤ) * Q.level) := by
-      push_cast; rw [← zpow_natCast, ← zpow_add₀ (by norm_num)]
-      refine zpow_le_zpow_right₀ (by norm_num) ?_
-      have hni : 0 ≤ (n i : ℤ) := Nat.cast_nonneg _
-      have hle_diff : Q.level - J ≤ (T : ℤ) := by linarith [hQ𝒰.2.1]
-      have hmul := mul_le_mul_of_nonneg_left hle_diff hni
-      rw [Nat.cast_mul]; linarith
-    have hside_pos : (0 : ℝ) < (2 : ℝ) ^ (-(n i : ℤ) * Q.level) := by positivity
-    have h1Z : Q.coord i < (2 : ℤ) ^ (n i * T) := by
-      exact_mod_cast lt_of_mul_lt_mul_right (hxQi.1.trans_lt (hxB.2.trans_le hpow_le)) hside_pos.le
-    have h2Z : -(2 : ℤ) ^ (n i * T) < Q.coord i + 1 := by
-      exact_mod_cast lt_of_mul_lt_mul_right (show (-((2 : ℤ) ^ (n i * T) : ℝ)) *
-        (2 : ℝ) ^ (-(n i : ℤ) * Q.level) <
-          ((Q.coord i : ℝ) + 1) * (2 : ℝ) ^ (-(n i : ℤ) * Q.level) by
-          linarith [neg_le_neg hpow_le, hxB.1, hxQi.2]) hside_pos.le
-    omega
-  let ℳf : Finset (AnisoBox d) := hℳ'fin.toFinset
-  have hℳf_mem : ∀ Q, Q ∈ ℳf ↔ Q ∈ ℳ' := fun Q ↦ hℳ'fin.mem_toFinset
-  have hℳfcov : E ⊆ ⋃ Q ∈ (ℳf : Set (AnisoBox d)), Q.toSet n := fun x hxE ↦ by
-    obtain ⟨Q, hQ, hxQ⟩ := mem_iUnion₂.mp (hℳcov hxE)
-    exact mem_iUnion₂.mpr ⟨Q, (hℳf_mem Q).mpr ⟨hQ, ⟨x, hxE, hxQ⟩⟩, hxQ⟩
-  have hℳfdisj : (ℳf : Set (AnisoBox d)).PairwiseDisjoint (fun Q ↦ Q.toSet n) := by
-    intro Q hQ R hR hQR
-    have hQM : Q ∈ ℳ := ((hℳf_mem Q).mp (Finset.mem_coe.mp hQ)).1
-    have hRM : R ∈ ℳ := ((hℳf_mem R).mp (Finset.mem_coe.mp hR)).1
-    rcases AnisoBox.dichotomy n Q R with hd | hsub | hsub
-    · exact hd
-    · exact absurd (hQM.2 R hRM.1 hsub).symm hQR
-    · exact absurd (hRM.2 Q hQM.1 hsub) hQR
-  refine (iInf₂_le (ℳf : Set (AnisoBox d)) hℳfcov).trans ?_
-  rw [tsum_fintype]
-  calc ∑ Q : (ℳf : Set (AnisoBox d)), ENNReal.ofReal (Q.1.length ^ s)
-      = ∑ Q ∈ ℳf, ENNReal.ofReal (Q.length ^ s) :=
-        Finset.sum_coe_sort ℳf (fun Q ↦ ENNReal.ofReal (Q.length ^ s))
-    _ = ∑ Q ∈ ℳf, frostmanApprox n s E J j (Q.toSet n) :=
-        Finset.sum_congr rfl fun Q hQ ↦ ((hℳf_mem Q).mp hQ).1.1.2.2.symm
-    _ = frostmanApprox n s E J j (⋃ Q ∈ ℳf, Q.toSet n) :=
-        (measure_biUnion_finset hℳfdisj fun Q _ ↦ Q.measurableSet_toSet n).symm
-    _ ≤ frostmanApprox n s E J j Set.univ := measure_mono (subset_univ _)
+  have hQ₀c : ∀ i : Fin d, Q₀.coord i = -1 ∨ Q₀.coord i = 0 := fun i ↦ by
+    rw [coarseBoxes, Finset.mem_image] at hQ₀
+    obtain ⟨c, hc, hQ₀eq⟩ := hQ₀
+    have hci := Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hc i)
+    rw [← hQ₀eq]; dsimp only; omega
+  have hdiff : ∃ i : Fin d, Q₀.coord i ≠ (if 0 ≤ Q.coord i then 0 else -1) := by
+    by_contra hall; push Not at hall
+    exact hne (AnisoBox.ext hQ₀l (funext hall))
+  obtain ⟨i, hi⟩ := hdiff
+  refine Set.disjoint_left.mpr fun x hxQ hxQ₀ ↦ ?_
+  have hxiQ := hxQ i
+  have hxiQ₀ := hxQ₀ i
+  simp only [AnisoBox.origin_apply, AnisoBox.sideLen_def, mem_Ico] at hxiQ hxiQ₀
+  have hsQ_pos : (0 : ℝ) < (2 : ℝ) ^ (-(n i : ℤ) * Q.level) := by positivity
+  have hsQ₀_pos : (0 : ℝ) < (2 : ℝ) ^ (-(n i : ℤ) * Q₀.level) := by positivity
+  by_cases hcoord : 0 ≤ Q.coord i
+  · have hc0 : Q₀.coord i = -1 := by
+      rcases hQ₀c i with h | h
+      · exact h
+      · exact absurd (by simpa [hcoord] using h) hi
+    have hx_nonneg : 0 ≤ x i := by
+      have : (0 : ℝ) ≤ (Q.coord i : ℝ) * (2 : ℝ) ^ (-(n i : ℤ) * Q.level) :=
+        mul_nonneg (by exact_mod_cast hcoord) hsQ_pos.le
+      exact this.trans hxiQ.1
+    have hx_neg : x i < 0 := by
+      rw [hc0] at hxiQ₀
+      simpa using hxiQ₀.2
+    exact not_lt_of_ge hx_nonneg hx_neg
+  · have hcoord_lt : Q.coord i + 1 ≤ 0 := by omega
+    have hc0 : Q₀.coord i = 0 := by
+      rcases hQ₀c i with h | h
+      · exact absurd (by simpa [hcoord] using h) hi
+      · exact h
+    have hx_nonneg : 0 ≤ x i := by
+      rw [hc0] at hxiQ₀
+      simpa using hxiQ₀.1
+    have hx_neg : x i < 0 := by
+      have h1 : ((Q.coord i : ℝ) + 1) * (2 : ℝ) ^ (-(n i : ℤ) * Q.level) ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg (by exact_mod_cast hcoord_lt) hsQ_pos.le
+      have h2 : (Q.coord i : ℝ) * (2 : ℝ) ^ (-(n i : ℤ) * Q.level) +
+          (2 : ℝ) ^ (-(n i : ℤ) * Q.level) =
+          ((Q.coord i : ℝ) + 1) * (2 : ℝ) ^ (-(n i : ℤ) * Q.level) := by ring
+      linarith [hxiQ.2]
+    exact not_lt_of_ge hx_nonneg hx_neg
 
-end PushDown
-
-/-! ### Anisotropic Frostman's lemma (Lemma 8.3) -/
-
-section AlternateFrostman
-
-/-- **Anisotropic Frostman's lemma**: for every compact set
+/-- **Anisotropic Frostman's lemma (Lemma 8.3)**: for every compact set
 `E ⊆ EuclideanSpace ℝ (Fin d)` (`1 ≤ d`, `∀ i, 1 ≤ n i`) and `0 ≤ s`, there exists a finite Borel
-measure `ϑ` supported on `E` such that `anisoContent n s E ≤ ϑ Set.univ`,
-`ϑ (interior (Q.toSet n)) ≤ ENNReal.ofReal (Q.length ^ s)` for all `Q : AnisoBox d`, and
-`ϑ (Q.toSet n) ≤ (3 : ℝ≥0∞) ^ d * ENNReal.ofReal (Q.length ^ s)` for all `Q : AnisoBox d`. -/
+measure `ϑ` supported on `E` such that `anisoContent n s E ≤ ϑ Set.univ` and
+`ϑ (Q.toSet n) ≤ ENNReal.ofReal (Q.length ^ s)` for all `Q : AnisoBox d`. -/
 theorem exists_aniso_frostman_measure_of_isCompact {d : ℕ} (hd : 1 ≤ d) {n : Fin d → ℕ}
     (hn : ∀ i, 1 ≤ n i) {s : ℝ} (hs : 0 ≤ s) {E : Set (EuclideanSpace ℝ (Fin d))}
     (hE : IsCompact E) :
@@ -673,119 +339,136 @@ theorem exists_aniso_frostman_measure_of_isCompact {d : ℕ} (hd : 1 ≤ d) {n :
       ϑ Eᶜ = 0 ∧
       ϑ.support ⊆ E ∧
       anisoContent n s E ≤ ϑ Set.univ ∧
-      (∀ Q : AnisoBox d, ϑ (interior (Q.toSet n)) ≤ ENNReal.ofReal (Q.length ^ s)) ∧
-      (∀ Q : AnisoBox d, ϑ (Q.toSet n) ≤ (3 : ℝ≥0∞) ^ d * ENNReal.ofReal (Q.length ^ s)) := by
+      (∀ Q : AnisoBox d, ϑ (Q.toSet n) ≤ ENNReal.ofReal (Q.length ^ s)) := by
   classical
   rcases E.eq_empty_or_nonempty with rfl | _
-  · exact ⟨0, inferInstance, by simp, by simp, by simp, fun _ ↦ zero_le, fun _ ↦ zero_le⟩
+  · exact ⟨0, inferInstance, by simp, by simp, by simp, fun _ ↦ zero_le⟩
   obtain ⟨J, hEJ⟩ := exists_coarse_level_subset_boxBall hn hE.isBounded
-  let M₀ : ℝ≥0 := ⟨(2 : ℝ) ^ d * (2 : ℝ) ^ (-J * s), by positivity⟩
-  have hM₀_coe : (M₀ : ℝ≥0∞) = (2 : ℝ≥0∞) ^ d * ENNReal.ofReal ((2 : ℝ) ^ (-J * s)) := by
-    rw [← ENNReal.ofReal_coe_nnreal]; change ENNReal.ofReal ((2 : ℝ) ^ d * (2 : ℝ) ^ (-J * s)) = _
-    rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_ofNat]
-  let seq : ℕ → Measure (EuclideanSpace ℝ (Fin d)) := fun k ↦ frostmanApprox n s E J (J + (k : ℤ))
-  have hfin_k : ∀ k : ℕ, IsFiniteMeasure (seq k) := fun k ↦
-    ⟨(frostmanApprox_univ_le n s hEJ (by omega)).trans_lt
-      (ENNReal.mul_lt_top (ENNReal.pow_lt_top ENNReal.ofNat_lt_top) ENNReal.ofReal_lt_top)⟩
-  let ν : ℕ → FiniteMeasure (EuclideanSpace ℝ (Fin d)) := fun k ↦ ⟨seq k, hfin_k k⟩
-  let S : Set (FiniteMeasure (EuclideanSpace ℝ (Fin d))) := {μ | μ.mass ≤ M₀ ∧ μ Eᶜ = 0}
-  have hν_mem : ∀ k : ℕ, ν k ∈ S := fun k ↦ by
-    refine ⟨ENNReal.coe_le_coe.mp ?_, ?_⟩
-    · rw [FiniteMeasure.ennreal_mass]
-      exact hM₀_coe ▸ frostmanApprox_univ_le n s hEJ (by omega)
-    · change (seq k Eᶜ).toNNReal = 0
-      simp [seq, frostmanApprox_compl_eq_zero n s E J (J + (k : ℤ))]
-  obtain ⟨ϑ_fin, hϑ_mem, _⟩ :=
-    (isCompact_setOfPred_finiteMeasure_le_of_isCompact M₀ hE).exists_mapClusterPt_of_frequently
-      (l := atTop) (Filter.Frequently.of_forall hν_mem)
-  let L : Filter ℕ := atTop ⊓ comap ν (𝓝 ϑ_fin)
-  have hL_neBot : L.NeBot := by
-    have hmap' : (map ν atTop ⊓ 𝓝 ϑ_fin).NeBot := by rwa [inf_comm]
-    rw [Filter.neBot_iff]; intro hbot
-    exact hmap'.ne ((by dsimp only [L]; rw [Filter.push_pull] : map ν L = _).symm.trans
-      (by rw [hbot, Filter.map_bot]))
-  have hL_tendsto : Tendsto ν L (𝓝 ϑ_fin) := tendsto_comap.mono_left inf_le_right
-  let ϑ : Measure (EuclideanSpace ℝ (Fin d)) := ϑ_fin
-  have hϑ_compl : ϑ Eᶜ = 0 := (FiniteMeasure.null_iff_toMeasure_null ϑ_fin Eᶜ).mp hϑ_mem.2
-  have huniv_lim : Tendsto (fun k ↦ seq k Set.univ) L (𝓝 (ϑ Set.univ)) := by
-    have h1 : Tendsto (fun k ↦ ((ν k).mass : ℝ≥0∞)) L (𝓝 (ϑ_fin.mass : ℝ≥0∞)) :=
-      (ENNReal.continuous_coe.tendsto _).comp hL_tendsto.mass
-    have hfun : (fun k ↦ ((ν k).mass : ℝ≥0∞)) = fun k ↦ seq k Set.univ :=
-      funext fun k ↦ FiniteMeasure.ennreal_mass (μ := ν k)
-    rwa [hfun, FiniteMeasure.ennreal_mass] at h1
-  have hportmanteau : ∀ {U : Set (EuclideanSpace ℝ (Fin d))} {B : ℝ≥0∞},
-      IsOpen U → (∀ᶠ k : ℕ in L, seq k U ≤ B) → ϑ U ≤ B := fun {U B} hU hevU ↦ by
-    have hlimsup := FiniteMeasure.limsup_measure_closed_le_of_tendsto hL_tendsto
-      (isClosed_compl_iff.mpr hU)
-    have hev_le : ∀ᶠ k : ℕ in L, seq k Set.univ ≤ B + seq k Uᶜ := by
-      filter_upwards [hevU] with k hk
-      rw [← measure_add_measure_compl (μ := seq k) hU.measurableSet]; exact add_le_add_left hk _
-    have hϑ_univ_le : ϑ Set.univ ≤ B + ϑ Uᶜ := by
-      have hmono : Monotone (fun t : ℝ≥0∞ ↦ B + t) := fun _ _ h ↦ add_le_add_right h B
-      calc ϑ Set.univ = L.limsup (fun k ↦ seq k Set.univ) := huniv_lim.limsup_eq.symm
-        _ ≤ L.limsup (fun k ↦ B + seq k Uᶜ) := limsup_le_limsup hev_le
-        _ = B + L.limsup (fun k ↦ seq k Uᶜ) := (hmono.map_limsup_of_continuousAt (F := L) _
-              (continuous_const.add continuous_id).continuousAt).symm
-        _ ≤ B + ϑ Uᶜ := add_le_add_right hlimsup B
-    rw [← measure_add_measure_compl (μ := ϑ) hU.measurableSet] at hϑ_univ_le
-    exact (ENNReal.add_le_add_iff_right (measure_ne_top ϑ _)).mp hϑ_univ_le
-  have hJ_int : ∀ Q : AnisoBox d, J ≤ Q.level →
-      ϑ (interior (Q.toSet n)) ≤ ENNReal.ofReal (Q.length ^ s) := fun Q hJQ ↦ by
-    rw [interior_toSet_eq_boxOpenSet]
-    refine hportmanteau (isOpen_boxOpenSet n Q) ?_
-    have hev : ∀ᶠ k : ℕ in L, (Q.level - J).toNat ≤ k :=
-      (Filter.tendsto_atTop.mp tendsto_id _).filter_mono inf_le_left
-    filter_upwards [hev] with k hk
-    have hsub : boxOpenSet n Q ⊆ Q.toSet n := fun x hx i ↦ Ioo_subset_Ico_self (hx i)
-    exact (measure_mono hsub).trans
-      (frostmanApprox_apply_toSet_le n s hEJ (by omega) Q hJQ (by omega))
-  have hJ_box : ∀ Q : AnisoBox d, J ≤ Q.level →
-      ϑ (Q.toSet n) ≤ (3 : ℝ≥0∞) ^ d * ENNReal.ofReal (Q.length ^ s) := fun Q hJQ ↦ by
-    refine (measure_mono (toSet_subset_boxHalo n Q)).trans (hportmanteau (isOpen_boxHalo n Q) ?_)
-    have hev : ∀ᶠ k : ℕ in L, (Q.level - J).toNat ≤ k :=
-      (Filter.tendsto_atTop.mp tendsto_id _).filter_mono inf_le_left
-    filter_upwards [hev] with k hk
-    calc seq k (boxHalo n Q)
-        ≤ seq k (⋃ R ∈ boxNeighbors Q, R.toSet n) :=
-          measure_mono (boxHalo_subset_iUnion_boxNeighbors n Q)
-      _ ≤ ∑ R ∈ boxNeighbors Q, seq k (R.toSet n) := measure_biUnion_finset_le _ _
-      _ ≤ ∑ _R ∈ boxNeighbors Q, ENNReal.ofReal (Q.length ^ s) := by
-          refine Finset.sum_le_sum fun R hR ↦ ?_
-          have hRl : R.level = Q.level := level_of_mem_boxNeighbors hR
-          have hlen : R.length = Q.length := by simp [AnisoBox.length_def, hRl]
-          rw [← hlen]
-          exact frostmanApprox_apply_toSet_le n s hEJ (by omega) R (by omega) (by omega)
-      _ = ((boxNeighbors Q).card : ℝ≥0∞) * ENNReal.ofReal (Q.length ^ s) := by
-          rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ (3 : ℝ≥0∞) ^ d * ENNReal.ofReal (Q.length ^ s) :=
-          mul_le_mul_left (by exact_mod_cast card_boxNeighbors_le Q) _
-  have hcap : ∀ A : Set (EuclideanSpace ℝ (Fin d)), ϑ A ≤ ϑ (boxBall n J ∩ A) := fun A ↦ by
-    have hsub : A ⊆ (boxBall n J ∩ A) ∪ Eᶜ := fun x hxA ↦ by
-      by_cases hxE : x ∈ E
-      · exact Or.inl ⟨hEJ hxE, hxA⟩
-      · exact Or.inr hxE
-    exact (measure_mono hsub).trans ((measure_union_le _ _).trans_eq (by rw [hϑ_compl, add_zero]))
-  refine ⟨ϑ, ϑ_fin.prop, hϑ_compl, Measure.support_subset_of_isClosed hE.isClosed hϑ_compl,
-    ge_of_tendsto huniv_lim (Eventually.of_forall fun k ↦
-      anisoContent_le_frostmanApprox_univ hd n hn s hEJ (by omega)), fun Q ↦ ?_, fun Q ↦ ?_⟩
-  · by_cases hJQ : J ≤ Q.level
-    · exact hJ_int Q hJQ
-    · rcases boxBall_inter_toSet_of_level_le n (le_of_not_ge hJQ) with ⟨_, hdisj⟩ | ⟨_, hsub⟩
-      · exact (hcap _).trans
-          (by rw [Set.disjoint_iff_inter_eq_empty.mp hdisj, measure_empty]; exact zero_le)
-      · let Q' : AnisoBox d := ⟨J, Q.coord⟩
-        exact ((hcap _).trans (measure_mono hsub)).trans ((hJ_int Q' le_rfl).trans
-          (ENNReal.ofReal_le_ofReal (anisoBox_length_rpow_le_of_level_le (Q₁ := Q') (Q₂ := Q)
-            (by dsimp only [Q']; omega) hs)))
-  · by_cases hJQ : J ≤ Q.level
-    · exact hJ_box Q hJQ
-    · rcases boxBall_inter_toSet_of_level_le n (le_of_not_ge hJQ) with ⟨hdisj, _⟩ | ⟨hsub, _⟩
-      · exact (hcap _).trans
-          (by rw [Set.disjoint_iff_inter_eq_empty.mp hdisj, measure_empty]; exact zero_le)
-      · let Q' : AnisoBox d := ⟨J, Q.coord⟩
-        exact ((hcap _).trans (measure_mono hsub)).trans ((hJ_box Q' le_rfl).trans
-          (mul_le_mul_right (ENNReal.ofReal_le_ofReal (anisoBox_length_rpow_le_of_level_le
-            (Q₁ := Q') (Q₂ := Q) (by dsimp only [Q']; omega) hs)) _))
+  choose ν_of hν_fin hν_compl hν_mass hν_box using
+    fun Q₀ : AnisoBox d ↦
+      exists_aniso_frostman_unitCube hd hn hs (hE.image (Q₀.rescale n).continuous)
+  let ϑ₀ : AnisoBox d → Measure (EuclideanSpace ℝ (Fin d)) :=
+    fun Q₀ ↦ ENNReal.ofReal (Q₀.length ^ s) • (ν_of Q₀).map (Q₀.rescale n).symm
+  let ϑ : Measure (EuclideanSpace ℝ (Fin d)) := ∑ Q₀ ∈ coarseBoxes J, ϑ₀ Q₀
+  have hϑ₀_fin : ∀ Q₀ : AnisoBox d, IsFiniteMeasure (ϑ₀ Q₀) := fun Q₀ ↦ by
+    refine ⟨?_⟩
+    rw [smul_apply, smul_eq_mul, Measure.map_apply (Q₀.rescale n).symm.continuous.measurable
+      MeasurableSet.univ, preimage_univ]
+    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (@measure_lt_top _ _ (ν_of Q₀) (hν_fin Q₀) _)
+  have hϑ_fin : IsFiniteMeasure ϑ := by
+    refine ⟨?_⟩
+    rw [finset_sum_measure_apply]
+    exact ENNReal.sum_lt_top.mpr fun Q₀ _ ↦ @measure_lt_top _ _ (ϑ₀ Q₀) (hϑ₀_fin Q₀) _
+  have hpre_compl : ∀ Q₀ : AnisoBox d,
+      (Q₀.rescale n).symm ⁻¹' (E ∩ Q₀.toSet n)ᶜ =
+        (Q₀.rescale n '' E ∩ halfOpenUnitCube d)ᶜ := fun Q₀ ↦ by
+    ext y
+    simp only [mem_preimage, mem_compl_iff, mem_inter_iff]
+    constructor <;> rintro h ⟨hyE, hyU⟩ <;> apply h
+    · refine ⟨?_, ?_⟩
+      · obtain ⟨x, hxE, hxy⟩ := hyE
+        simpa [← hxy] using hxE
+      · have hmem : y ∈ Q₀.rescale n '' Q₀.toSet n := by
+          rwa [Q₀.rescale_image_toSet n]
+        obtain ⟨x, hxQ₀, hxy⟩ := hmem
+        simpa [← hxy] using hxQ₀
+    · refine ⟨⟨(Q₀.rescale n).symm y, hyE, (Q₀.rescale n).apply_symm_apply y⟩, ?_⟩
+      rw [← Q₀.rescale_image_toSet n]
+      exact ⟨(Q₀.rescale n).symm y, hyU, (Q₀.rescale n).apply_symm_apply y⟩
+  have hϑ₀_inter_compl : ∀ Q₀ : AnisoBox d, ϑ₀ Q₀ (E ∩ Q₀.toSet n)ᶜ = 0 := fun Q₀ ↦ by
+    have hm : MeasurableSet (E ∩ Q₀.toSet n)ᶜ :=
+      (hE.isClosed.measurableSet.inter (Q₀.measurableSet_toSet n)).compl
+    rw [smul_apply, smul_eq_mul, Measure.map_apply (Q₀.rescale n).symm.continuous.measurable hm,
+      hpre_compl Q₀, hν_compl Q₀, mul_zero]
+  have hϑ₀_compl : ∀ Q₀ : AnisoBox d, ϑ₀ Q₀ Eᶜ = 0 := fun Q₀ ↦
+    le_bot_iff.mp ((measure_mono (compl_subset_compl.mpr inter_subset_left)).trans_eq
+      (hϑ₀_inter_compl Q₀))
+  have hϑ₀_box_compl : ∀ Q₀ : AnisoBox d, ϑ₀ Q₀ (Q₀.toSet n)ᶜ = 0 := fun Q₀ ↦
+    le_bot_iff.mp ((measure_mono (compl_subset_compl.mpr inter_subset_right)).trans_eq
+      (hϑ₀_inter_compl Q₀))
+  have hϑ_compl : ϑ Eᶜ = 0 := by
+    rw [finset_sum_measure_apply]
+    exact Finset.sum_eq_zero fun Q₀ _ ↦ hϑ₀_compl Q₀
+  have hmass : anisoContent n s E ≤ ϑ Set.univ := by
+    have hcov : E ⊆ ⋃ Q₀ ∈ coarseBoxes J, E ∩ Q₀.toSet n := fun x hxE ↦ by
+      obtain ⟨Q₀, hQ₀, hxQ₀⟩ := mem_iUnion₂.mp (boxBall_subset_iUnion_coarseBoxes n J (hEJ hxE))
+      exact mem_iUnion₂.mpr ⟨Q₀, hQ₀, hxE, hxQ₀⟩
+    calc anisoContent n s E
+        ≤ anisoContent n s (⋃ Q₀ ∈ coarseBoxes J, E ∩ Q₀.toSet n) := anisoContent_mono hcov
+      _ ≤ ∑ Q₀ ∈ coarseBoxes J, anisoContent n s (E ∩ Q₀.toSet n) :=
+          anisoContent_biUnion_finset_le (coarseBoxes J) n s (fun Q₀ ↦ E ∩ Q₀.toSet n)
+      _ ≤ ∑ Q₀ ∈ coarseBoxes J,
+            ENNReal.ofReal (Q₀.length ^ s) *
+              anisoContent n s (Q₀.rescale n '' E ∩ halfOpenUnitCube d) :=
+          Finset.sum_le_sum fun Q₀ _ ↦ anisoContent_inter_box_le_rescale n hs Q₀ E
+      _ ≤ ∑ Q₀ ∈ coarseBoxes J, ENNReal.ofReal (Q₀.length ^ s) * ν_of Q₀ Set.univ :=
+          Finset.sum_le_sum fun Q₀ _ ↦ mul_le_mul_right (hν_mass Q₀) _
+      _ = ∑ Q₀ ∈ coarseBoxes J, ϑ₀ Q₀ Set.univ := by
+          refine Finset.sum_congr rfl fun Q₀ _ ↦ ?_
+          rw [smul_apply, smul_eq_mul, Measure.map_apply
+            (Q₀.rescale n).symm.continuous.measurable MeasurableSet.univ, preimage_univ]
+      _ = ϑ Set.univ := (finset_sum_measure_apply (coarseBoxes J) ϑ₀ Set.univ).symm
+  have hbox_single : ∀ (Q₀ Q : AnisoBox d), Q₀.level = J →
+      ϑ₀ Q₀ (Q.toSet n) ≤ ENNReal.ofReal (Q.length ^ s) := fun Q₀ Q hQ₀l ↦ by
+    rcases le_total J Q.level with hJQ | hQJ
+    · rcases AnisoBox.disjoint_or_subset n (Q₁ := Q₀) (Q₂ := Q) (hQ₀l ▸ hJQ) with hdisj | hsub
+      · exact ((measure_mono (fun _ hx ↦ Set.disjoint_right.mp hdisj hx)).trans_eq
+          (hϑ₀_box_compl Q₀)).trans zero_le
+      · let R : AnisoBox d := Q₀.rescaleBox n Q
+        have hRU : R.toSet n ⊆ halfOpenUnitCube d := by
+          rw [← Q₀.rescale_image_toSet n, ← Q₀.rescale_image_toSet_box n (hQ₀l ▸ hJQ)]
+          exact image_mono hsub
+        have hpre : (Q₀.rescale n).symm ⁻¹' Q.toSet n = R.toSet n := by
+          ext y
+          rw [mem_preimage, ← Q₀.rescale_image_toSet_box n (hQ₀l ▸ hJQ)]
+          exact ⟨fun hy ↦ ⟨(Q₀.rescale n).symm y, hy, (Q₀.rescale n).apply_symm_apply y⟩,
+            fun ⟨x, hxQ, hxy⟩ ↦ by simpa [← hxy] using hxQ⟩
+        rw [smul_apply, smul_eq_mul, Measure.map_apply
+          (Q₀.rescale n).symm.continuous.measurable (Q.measurableSet_toSet n), hpre]
+        calc ENNReal.ofReal (Q₀.length ^ s) * ν_of Q₀ (R.toSet n)
+            ≤ ENNReal.ofReal (Q₀.length ^ s) * ENNReal.ofReal (R.length ^ s) :=
+              mul_le_mul_right (hν_box Q₀ R hRU) _
+          _ = ENNReal.ofReal (Q.length ^ s) := by
+              rw [← ENNReal.ofReal_mul (Real.rpow_nonneg Q₀.length_pos.le s),
+                ← Real.mul_rpow Q₀.length_pos.le R.length_pos.le,
+                Q₀.rescaleBox_length n Q, mul_div_cancel₀ _ Q₀.length_pos.ne']
+    · rcases AnisoBox.disjoint_or_subset n (Q₁ := Q) (Q₂ := Q₀) (hQ₀l ▸ hQJ) with hdisj | hsub
+      · exact ((measure_mono (fun _ hx ↦ Set.disjoint_left.mp hdisj hx)).trans_eq
+          (hϑ₀_box_compl Q₀)).trans zero_le
+      · let Q_unit : AnisoBox d := ⟨0, 0⟩
+        have hunit_eq : Q_unit.toSet n = halfOpenUnitCube d := anisoBox_zero_toSet_eq n
+        have hQ₀_unit : ϑ₀ Q₀ (Q₀.toSet n) ≤ ENNReal.ofReal (Q₀.length ^ s) := by
+          have hpre : (Q₀.rescale n).symm ⁻¹' Q₀.toSet n = Q_unit.toSet n := by
+            rw [hunit_eq, ← Q₀.rescale_image_toSet n]
+            ext y
+            exact ⟨fun hy ↦ ⟨(Q₀.rescale n).symm y, hy, (Q₀.rescale n).apply_symm_apply y⟩,
+              fun ⟨x, hxQ₀, hxy⟩ ↦ by simpa [← hxy] using hxQ₀⟩
+          rw [smul_apply, smul_eq_mul, Measure.map_apply
+            (Q₀.rescale n).symm.continuous.measurable (Q₀.measurableSet_toSet n), hpre]
+          refine (mul_le_mul_right (hν_box Q₀ Q_unit (hunit_eq ▸ Subset.rfl)) _).trans_eq ?_
+          have hlen : Q_unit.length = 1 := by simp [Q_unit, AnisoBox.length_def]
+          simp [hlen]
+        have hϑ₀_le : ϑ₀ Q₀ (Q.toSet n) ≤ ϑ₀ Q₀ (Q₀.toSet n) := by
+          have hsub' : Q.toSet n ⊆ Q₀.toSet n ∪ (Q₀.toSet n)ᶜ := fun x _ ↦ em _
+          exact (measure_mono hsub').trans ((measure_union_le _ _).trans_eq
+            (by rw [hϑ₀_box_compl Q₀, add_zero]))
+        exact hϑ₀_le.trans (hQ₀_unit.trans (ENNReal.ofReal_le_ofReal
+          (anisoBox_length_rpow_le_of_level_le (hQ₀l ▸ hQJ) hs)))
+  have hbox : ∀ Q : AnisoBox d, ϑ (Q.toSet n) ≤ ENNReal.ofReal (Q.length ^ s) := fun Q ↦ by
+    rw [finset_sum_measure_apply]
+    let Q_t : AnisoBox d := ⟨J, fun i ↦ if 0 ≤ Q.coord i then 0 else -1⟩
+    have hQ_t_mem : Q_t ∈ coarseBoxes J := by
+      rw [coarseBoxes, Finset.mem_image]
+      refine ⟨Q_t.coord, Fintype.mem_piFinset.mpr fun i ↦ Finset.mem_Icc.mpr ?_, rfl⟩
+      dsimp only [Q_t]; split_ifs <;> omega
+    have hother : ∀ Q₀ ∈ coarseBoxes J, Q₀ ≠ Q_t → ϑ₀ Q₀ (Q.toSet n) = 0 := fun Q₀ hQ₀ hne ↦ by
+      have hdisj := disjoint_coarseBoxes_of_ne_target n J Q Q₀ hQ₀ hne
+      exact le_bot_iff.mp ((measure_mono (fun _ hx ↦ Set.disjoint_left.mp hdisj hx)).trans_eq
+        (hϑ₀_box_compl Q₀))
+    rw [Finset.sum_eq_single Q_t hother (fun hnot ↦ absurd hQ_t_mem hnot)]
+    exact hbox_single Q_t Q rfl
+  exact ⟨ϑ, hϑ_fin, hϑ_compl, Measure.support_subset_of_isClosed hE.isClosed hϑ_compl,
+    hmass, hbox⟩
 
 end AlternateFrostman
 
@@ -958,7 +641,8 @@ end FrontierNull
 section EnergyConst
 /-- The geometric-series constant `E(t) = 6^d / (1 - 2^{-t})` appearing in the anisotropic
 Frostman Riesz energy bound. -/
-noncomputable def anisoEnergyConst (d : ℕ) (t : ℝ) : ℝ := (6 : ℝ) ^ d / (1 - (2 : ℝ) ^ (-t))
+@[expose] noncomputable def anisoEnergyConst (d : ℕ) (t : ℝ) : ℝ :=
+  (6 : ℝ) ^ d / (1 - (2 : ℝ) ^ (-t))
 /-- Definitional unfolding of `anisoEnergyConst`. -/
 theorem anisoEnergyConst_def (d : ℕ) (t : ℝ) :
     anisoEnergyConst d t = (6 : ℝ) ^ d / (1 - (2 : ℝ) ^ (-t)) := rfl
@@ -1419,7 +1103,7 @@ theorem exists_aniso_frostman_witness_closedUnitCube_two :
       ext x; exact ⟨fun hx ↦ ⟨fun i ↦ x i, fun i _ ↦ hx i, by ext i; rfl⟩,
         fun ⟨y, hy, hxy⟩ i ↦ hxy ▸ hy i (mem_univ i)⟩]
     exact (isCompact_univ_pi fun _ ↦ isCompact_Icc).image e.continuous
-  obtain ⟨ϑ₀, _, hcompl₀, _, hmass_ge₀, _, hbox₀⟩ :=
+  obtain ⟨ϑ₀, _, hcompl₀, _, hmass_ge₀, hbox₀⟩ :=
     exists_aniso_frostman_measure_of_isCompact (by omega) hn
       (s := 5 / 2) (by norm_num) hcube_compact
   have hint : (interior (closedUnitCube 2)).Nonempty := by
@@ -1442,16 +1126,14 @@ theorem exists_aniso_frostman_witness_closedUnitCube_two :
   have hprob : IsProbabilityMeasure ϑ := ⟨by
     rw [smul_apply, smul_eq_mul, ENNReal.inv_mul_cancel hmass_pos.ne' (measure_ne_top ϑ₀ Set.univ)]⟩
   have hcompl : ϑ (closedUnitCube 2)ᶜ = 0 := by rw [smul_apply, smul_eq_mul, hcompl₀, mul_zero]
-  let L : ℝ := c * (3 : ℝ) ^ (2 : ℕ); have hL : 0 ≤ L := by positivity
-  have hbox : ∀ Q : AnisoBox 2, ϑ (Q.toSet n) ≤ ENNReal.ofReal (L * Q.length ^ (5 / 2 : ℝ)) := by
+  have hbox : ∀ Q : AnisoBox 2, ϑ (Q.toSet n) ≤ ENNReal.ofReal (c * Q.length ^ (5 / 2 : ℝ)) := by
     intro Q; rw [smul_apply, smul_eq_mul]
     refine (mul_le_mul_right (hbox₀ Q) _).trans_eq ?_
     rw [(ENNReal.ofReal_toReal (ENNReal.inv_ne_top.mpr hmass_pos.ne')).symm,
-      show (3 : ℝ≥0∞) ^ (2 : ℕ) = ENNReal.ofReal ((3 : ℝ) ^ (2 : ℕ)) by norm_num,
-      ← mul_assoc, ← ENNReal.ofReal_mul hc_pos.le, ← ENNReal.ofReal_mul (by positivity)]
+      ← ENNReal.ofReal_mul hc_pos.le]
   exact ⟨ϑ, hprob, hcompl,
-    anisoBox_frontier_null_of_frostman (by omega) hn (by rw [hS]; norm_num) hL ϑ hbox,
-    (rieszEnergy_le_of_aniso_frostman hn hL zero_lt_one (by rw [hS]; norm_num) ϑ hcompl
+    anisoBox_frontier_null_of_frostman (by omega) hn (by rw [hS]; norm_num) hc_pos.le ϑ hbox,
+    (rieszEnergy_le_of_aniso_frostman hn hc_pos.le zero_lt_one (by rw [hS]; norm_num) ϑ hcompl
       (by simp [hprob.measure_univ]) hbox).trans_lt ENNReal.ofReal_lt_top⟩
 /-- **Critical-threshold negative witness for box boundary vanishing**: in
 `EuclideanSpace ℝ (Fin 2)` with `n = ![1, 2]` and critical exponent `s = 2 = anisoSum n - 1`,

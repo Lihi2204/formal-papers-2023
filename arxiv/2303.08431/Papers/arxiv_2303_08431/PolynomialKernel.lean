@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Kernel Basis Examples: Sinusoidal and Polynomial Feature Maps
 
 This module formalizes the two kernel basis examples following Assumption 4.1 in Section 4 of
-`arXiv:2303.08431v1`:
+`arXiv:2303.08431v5`:
 the componentwise sinusoidal feature map `sinKernel` (`arxiv.tex:377`) and the homogeneous
 polynomial feature map `polyKernel` (`\label{prop: kernel}`, `arxiv.tex:379-405`), together
 with counterexamples to the unadjusted degree-zero and dimension-power claims and the
@@ -55,7 +55,7 @@ repaired closed-ball Lipschitz and gradient-Lipschitz bounds.
 
 * `arxiv.tex`, Section 4,
   Assumption `\label{ass:feature}` (`arxiv.tex:372-377`) and Proposition `\label{prop: kernel}`
-  (`arxiv.tex:379-405`), `arXiv:2303.08431v1`.
+  (`arxiv.tex:379-405`), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

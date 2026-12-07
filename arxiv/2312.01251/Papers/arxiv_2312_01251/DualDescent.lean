@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gokberk Yaylali, Dionysios S. Kalogerias,
-   "Stochastic Resource Allocation via Dual Tail Waterfilling", arXiv:2312.01251 (v1),
+   "Stochastic Resource Allocation via Dual Tail Waterfilling", arXiv:2312.01251 (v2),
    https://arxiv.org/abs/2312.01251. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2312_01251.CoupledVaRSubproblem
 # Stochastic Dual Descent, Algorithm 1, and Dual Surrogate Refutations
 
 This module formalizes Section III-C and Algorithm 1 of Gokberk Yaylali and Dionysios S.
-Kalogerias, *Stochastic Resource Allocation via Dual Tail Waterfilling* (`arXiv:2312.01251v1`):
+Kalogerias, *Stochastic Resource Allocation via Dual Tail Waterfilling* (`arXiv:2312.01251v2`):
 
 1. **Stochastic dual subgradients and projected dual updates**:
    - `dualSubgradientLambda`, `dualSubgradientMu`, `dualUpdateLambda`, `dualUpdateMu`,

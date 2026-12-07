@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Quanyan Zhu, "Detection in
    Human-sensor Systems under Quantum Prospect Theory using Bayesian Persuasion Frameworks",
-   arXiv:2303.11566 (v1), https://arxiv.org/abs/2303.11566. Original paper copyright (c) 2023
+   arXiv:2303.11566 (v2), https://arxiv.org/abs/2303.11566. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Trace
 /-!
 # Bayesian Persuasion Equilibrium Witnesses and Gaussian Prospect States
 
-This module completes the formalization of Hu and Zhu (`arXiv:2303.11566v1`) by providing:
+This module completes the formalization of Hu and Zhu (`arXiv:2303.11566v2`) by providing:
 
 1. Non-degenerate joint-hypothesis witnesses for linear-weight QLRT receiver optimality
    (`exists_isOptimalReceiverMeasurement_linear_witness`, exercising
@@ -30,9 +30,10 @@ This module completes the formalization of Hu and Zhu (`arXiv:2303.11566v1`) by 
 2. A non-degenerate Stackelberg Bayesian persuasion equilibrium witness
    (`exists_isBayesianPersuasionSolution_witness`) satisfying `IsBayesianPersuasionSolution` on
    $\mathbb{C}^2$.
-3. Continuous-signal Gaussian probability density (`isProbDensity_gaussianPDFReal`) and the
+3. Continuous-signal Gaussian probability density (`isProbDensity_gaussianPDFReal`), the
    resulting Gaussian mixed prospect density operator
-   (`isDensityOperator_gaussianMixedProspectState`, `main.tex:365-368`, Figure 3).
+   (`isDensityOperator_gaussianMixedProspectState`), and a non-degenerate joint-hypothesis
+   witness (`exists_gaussianMixedProspectState_witness`, `main.tex:365-368`, Figure 3).
 
 ## Main declarations
 
@@ -43,8 +44,9 @@ This module completes the formalization of Hu and Zhu (`arXiv:2303.11566v1`) by 
   `ρ₁ ≠ ρ₀`, and `P' ≠ qlrtProjector` for `qlrt_optimal_power_weight`.
 - `exists_isBayesianPersuasionSolution_witness`: $\mathbb{C}^2$ Stackelberg equilibrium witness
   for `IsBayesianPersuasionSolution`.
-- `isProbDensity_gaussianPDFReal`, `isDensityOperator_gaussianMixedProspectState`: Gaussian PDF
-  and continuous-signal mixed prospect density operator.
+- `isProbDensity_gaussianPDFReal`, `isDensityOperator_gaussianMixedProspectState`,
+  `exists_gaussianMixedProspectState_witness`: Gaussian PDF, continuous-signal mixed prospect
+  density operator, and non-degenerate `ρ₁ ≠ ρ₀` witness.
 -/
 
 public section
@@ -320,15 +322,13 @@ theorem exists_isOptimalReceiverMeasurement_linear_witness :
       (Φ : EuclideanSpace ℂ (Fin 2))
       (hρ₁ : QuantumInformation.IsDensityOperator ρ₁)
       (hρ₀ : QuantumInformation.IsDensityOperator ρ₀),
-      let τ : ℝ :=
-        ((1 / 3 : ℝ) * (⟪Φ, ρ₀ Φ⟫_ℂ).re * (1 - (-2))) /
-          ((2 / 3 : ℝ) * (⟪Φ, ρ₁ Φ⟫_ℂ).re * (2 - (-3)))
       ρ₁ ≠ ρ₀ ∧
       IsValidPrior (1 / 3) (2 / 3) ∧
       ‖Φ‖ = 1 ∧
       0 < (2 / 3 : ℝ) * (⟪Φ, ρ₁ Φ⟫_ℂ).re ∧
       IsOptimalReceiverMeasurement id (-2) 1 2 (-3) ρ₁ ρ₀
-        (qlrtProjector hρ₁.isPositive.isSymmetric hρ₀.isPositive.isSymmetric τ)
+        (qlrtProjector hρ₁.isPositive.isSymmetric hρ₀.isPositive.isSymmetric
+          (linearOptimalThreshold (-2) 1 2 (-3) ρ₁ ρ₀ (1 / 3) (2 / 3) Φ))
         (1 / 3) (2 / 3) Φ := by
   let ρ₁ : Qubit2 →ₗ[ℂ] Qubit2 :=
     ((3 / 4 : ℝ) : ℂ) • rankOne2 (e2 0) + ((1 / 4 : ℝ) : ℂ) • rankOne2 (e2 1)
@@ -491,18 +491,13 @@ $(p_0, p_1) = (1/2, 1/2)$, cognitive prospect state
 $|\Phi\rangle = \sqrt{1/2}(|0\rangle + |1\rangle)$, and optimal tuple
 $(\rho_1^*, \rho_0^*, P^*) = (|0\rangle\langle 0|, |1\rangle\langle 1|, |0\rangle\langle 0|)$. -/
 theorem exists_isBayesianPersuasionSolution_witness :
-    let V : (EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2)) →
-        (EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2)) →
-        (EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2)) → ℝ :=
-      fun ρ₁ ρ₀ P ↦ detectionRate ρ₁ P - falseAlarmRate ρ₀ P
     ∃ (Φ : EuclideanSpace ℂ (Fin 2))
       (ρ₁_star ρ₀_star P_star : EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2)),
       ‖Φ‖ = 1 ∧
       ρ₁_star ≠ ρ₀_star ∧
-      V ρ₁_star ρ₀_star P_star = 1 ∧
-      IsBayesianPersuasionSolution V id (-1) 1 1 (-1) (1 / 2) (1 / 2)
-        Φ ρ₁_star ρ₀_star P_star := by
-  intro V
+      detectionRate ρ₁_star P_star - falseAlarmRate ρ₀_star P_star = 1 ∧
+      IsBayesianPersuasionSolution (fun ρ₁ ρ₀ P ↦ detectionRate ρ₁ P - falseAlarmRate ρ₀ P)
+        id (-1) 1 1 (-1) (1 / 2) (1 / 2) Φ ρ₁_star ρ₀_star P_star := by
   let s : ℝ := Real.sqrt (1 / 2)
   have hs_sq : s ^ 2 = 1 / 2 := Real.sq_sqrt (by norm_num)
   let Φ : Qubit2 := (s : ℂ) • e2 0 + (s : ℂ) • e2 1
@@ -533,8 +528,7 @@ theorem exists_isBayesianPersuasionSolution_witness :
   have hfa_star : falseAlarmRate ρ₀_star P_star = 0 := by
     rw [falseAlarmRate_def, trace_mul_rankOne2]
     simp [P_star, rankOne2_e2, show (0 : Fin 2) ≠ 1 by decide]
-  have hV_star : V ρ₁_star ρ₀_star P_star = 1 := by
-    dsimp [V]
+  have hV_star : detectionRate ρ₁_star P_star - falseAlarmRate ρ₀_star P_star = 1 := by
     rw [hdet_star, hfa_star]
     norm_num
   have hρ₁_star : QuantumInformation.IsDensityOperator ρ₁_star :=
@@ -567,9 +561,8 @@ theorem exists_isBayesianPersuasionSolution_witness :
     (by norm_num : (-1 : ℝ) < 0) (by norm_num : (-1 : ℝ) < 0)
     (by norm_num : (0 : ℝ) < 1) (by norm_num : (0 : ℝ) < 1) hprior hpos₁
   have hτ_eq :
-      ((1 / 2 : ℝ) * (⟪Φ, ρ₀_star Φ⟫_ℂ).re * (1 - (-1))) /
-        ((1 / 2 : ℝ) * (⟪Φ, ρ₁_star Φ⟫_ℂ).re * (1 - (-1))) = 1 := by
-    rw [hinner₀, hinner₁]
+      linearOptimalThreshold (-1) 1 1 (-1) ρ₁_star ρ₀_star (1 / 2) (1 / 2) Φ = 1 := by
+    rw [linearOptimalThreshold_def, hinner₀, hinner₁]
     norm_num
   have hD0 : likelihoodDiff ρ₁_star ρ₀_star 1 (e2 0) = ((1 : ℝ) : ℂ) • e2 0 := by
     rw [likelihoodDiff_def, LinearMap.sub_apply, LinearMap.smul_apply]
@@ -589,15 +582,14 @@ theorem exists_isBayesianPersuasionSolution_witness :
     simp [P_star, rankOne2_apply, inner_e2_left]
   have hopt_star :
       IsOptimalReceiverMeasurement id (-1) 1 1 (-1) ρ₁_star ρ₀_star P_star (1 / 2) (1 / 2) Φ := by
-    dsimp only at hqlrt_opt
     rw [hτ_eq, hPstar_eq] at hqlrt_opt
     exact hqlrt_opt
   refine ⟨Φ, ρ₁_star, ρ₀_star, P_star, hΦ_norm, hne, hV_star, hρ₁_star, hρ₀_star, hopt_star, ?_⟩
   intro ρ₁ ρ₀ P hρ₁ hρ₀ hopt
-  have hPD : detectionRate ρ₁ P ≤ 1 := (detectionRate_mem_Icc hρ₁ hopt.1 hopt.2.1).2
-  have hPF : 0 ≤ falseAlarmRate ρ₀ P := (falseAlarmRate_mem_Icc hρ₀ hopt.1 hopt.2.1).1
+  have hPD : detectionRate ρ₁ P ≤ 1 := (detectionRate_mem_Icc hρ₁ hopt.2.1 hopt.2.2.1).2
+  have hPF : 0 ≤ falseAlarmRate ρ₀ P := (falseAlarmRate_mem_Icc hρ₀ hopt.2.1 hopt.2.2.1).1
+  dsimp only
   rw [hV_star]
-  dsimp [V]
   linarith
 
 end PersuasionWitness
@@ -712,6 +704,243 @@ theorem isDensityOperator_gaussianMixedProspectState
     continuous_rankOne_self.comp (continuous_prospectState hψ_cont ha_cont)
   exact isDensityOperator_integralMixedProspectState
     (isProbDensity_gaussianPDFReal μ hv) hcont.aestronglyMeasurable hψ hφ ha
+
+/-- Non-degenerate witness of `isDensityOperator_gaussianMixedProspectState` with Gaussian signal
+distributions $f_0 = \mathcal{N}(0, 1)$ and $f_1 = \mathcal{N}(1, 1)$ (`main.tex:365-368`,
+Figure 3) on $\mathbb{C}^2 \otimes_{\mathbb{C}} \mathbb{C}^2$, yielding distinct density operators
+$\rho_1 \ne \rho_0$. -/
+theorem exists_gaussianMixedProspectState_witness :
+    ∃ (ψ : ℝ → EuclideanSpace ℂ (Fin 2))
+      (φ : Fin 2 → EuclideanSpace ℂ (Fin 2))
+      (a : ℝ → Fin 2 → ℂ),
+      Continuous ψ ∧ Continuous a ∧
+      (∀ s, ‖ψ s‖ = 1) ∧ Orthonormal ℂ φ ∧ (∀ s, ∑ k, ‖a s k‖ ^ 2 = 1) ∧
+      QuantumInformation.IsDensityOperator
+        (integralMixedProspectState MeasureTheory.volume
+          (ProbabilityTheory.gaussianPDFReal 0 1) ψ φ a) ∧
+      QuantumInformation.IsDensityOperator
+        (integralMixedProspectState MeasureTheory.volume
+          (ProbabilityTheory.gaussianPDFReal 1 1) ψ φ a) ∧
+      integralMixedProspectState MeasureTheory.volume
+          (ProbabilityTheory.gaussianPDFReal 1 1) ψ φ a ≠
+        integralMixedProspectState MeasureTheory.volume
+          (ProbabilityTheory.gaussianPDFReal 0 1) ψ φ a := by
+  let ψ : ℝ → Qubit2 := fun _ ↦ e2 0
+  let φ : Fin 2 → Qubit2 := e2
+  let denom : ℝ → ℝ := fun s ↦ Real.sqrt (1 + s ^ 2)
+  let a : ℝ → Fin 2 → ℂ := fun s k ↦
+    if k = 0 then ((1 / denom s : ℝ) : ℂ) else ((s / denom s : ℝ) : ℂ)
+  have hdenom_pos : ∀ s, 0 < denom s := fun s ↦
+    Real.sqrt_pos.mpr (by positivity)
+  have hdenom_sq : ∀ s, denom s ^ 2 = 1 + s ^ 2 := fun s ↦
+    Real.sq_sqrt (by positivity)
+  have hdenom_cont : Continuous denom :=
+    (continuous_const.add (continuous_pow 2)).sqrt
+  have hψ_cont : Continuous ψ := continuous_const
+  have ha_cont : Continuous a := by
+    rw [continuous_pi_iff]
+    intro k
+    fin_cases k
+    · have h0 : Continuous fun s : ℝ ↦ ((1 / denom s : ℝ) : ℂ) :=
+        Complex.continuous_ofReal.comp
+          (continuous_const.div hdenom_cont fun s ↦ (hdenom_pos s).ne')
+      simpa [a] using h0
+    · have h1 : Continuous fun s : ℝ ↦ ((s / denom s : ℝ) : ℂ) :=
+        Complex.continuous_ofReal.comp
+          (continuous_id.div hdenom_cont fun s ↦ (hdenom_pos s).ne')
+      simpa [a] using h1
+  have hψ_norm : ∀ s, ‖ψ s‖ = 1 := fun _ ↦ norm_e2 0
+  have hφ_orth : Orthonormal ℂ φ := orthonormal_iff_ite.mpr inner_e2
+  have ha_norm : ∀ s, ∑ k, ‖a s k‖ ^ 2 = 1 := fun s ↦ by
+    rw [Fin.sum_univ_two]
+    simp only [a, ↓reduceIte, Fin.isValue, Fin.one_eq_zero_iff, OfNat.ofNat_ne_one,
+      Complex.norm_real, Real.norm_eq_abs, sq_abs, div_pow, one_pow, hdenom_sq]
+    have hpos : (1 + s ^ 2 : ℝ) ≠ 0 := by positivity
+    field_simp [hpos]
+  let ρ₀ := integralMixedProspectState MeasureTheory.volume
+    (ProbabilityTheory.gaussianPDFReal 0 1) ψ φ a
+  let ρ₁ := integralMixedProspectState MeasureTheory.volume
+    (ProbabilityTheory.gaussianPDFReal 1 1) ψ φ a
+  have hρ₀ : QuantumInformation.IsDensityOperator ρ₀ :=
+    isDensityOperator_gaussianMixedProspectState 0 one_ne_zero ψ φ a
+      hψ_cont ha_cont hψ_norm hφ_orth ha_norm
+  have hρ₁ : QuantumInformation.IsDensityOperator ρ₁ :=
+    isDensityOperator_gaussianMixedProspectState 1 one_ne_zero ψ φ a
+      hψ_cont ha_cont hψ_norm hφ_orth ha_norm
+  let E := Qubit2 ⊗[ℂ] Qubit2
+  let t00 : E := e2 0 ⊗ₜ[ℂ] e2 0
+  let t01 : E := e2 0 ⊗ₜ[ℂ] e2 1
+  let sh : ℝ := Real.sqrt (1 / 2)
+  let u : E := (sh : ℂ) • t00 + (sh : ℂ) • t01
+  let P : E →ₗ[ℂ] E := (InnerProductSpace.rankOne ℂ u u : E →ₗ[ℂ] E)
+  have hsh_sq : sh ^ 2 = 1 / 2 := Real.sq_sqrt (by norm_num)
+  have ht_inner : ∀ (i₁ i₂ j₁ j₂ : Fin 2),
+      ⟪e2 i₁ ⊗ₜ[ℂ] e2 j₁, e2 i₂ ⊗ₜ[ℂ] e2 j₂⟫_ℂ = if i₁ = i₂ ∧ j₁ = j₂ then 1 else 0 :=
+    fun i₁ i₂ j₁ j₂ ↦ by
+      rw [TensorProduct.inner_tmul, inner_e2, inner_e2]
+      split_ifs <;> simp_all
+  have hdp : ∀ s : ℝ, decisionProb P (prospectState ψ φ a s) = 1 / 2 + s / (1 + s ^ 2) := by
+    intro s
+    have hΦ : prospectState ψ φ a s =
+        ((1 / denom s : ℝ) : ℂ) • t00 + ((s / denom s : ℝ) : ℂ) • t01 := by
+      rw [prospectState_def, Fin.sum_univ_two]
+      simp [ψ, φ, a, t00, t01]
+    have hu_t00 : ⟪u, t00⟫_ℂ = (sh : ℂ) := by
+      simp only [u, inner_add_left, inner_smul_left, Complex.conj_ofReal]
+      rw [ht_inner 0 0 0 0, ht_inner 0 0 1 0]
+      simp
+    have hu_t01 : ⟪u, t01⟫_ℂ = (sh : ℂ) := by
+      simp only [u, inner_add_left, inner_smul_left, Complex.conj_ofReal]
+      rw [ht_inner 0 0 0 1, ht_inner 0 0 1 1]
+      simp
+    have hu_Φ : ⟪u, prospectState ψ φ a s⟫_ℂ = ((sh * ((1 + s) / denom s) : ℝ) : ℂ) := by
+      rw [hΦ, inner_add_right, inner_smul_right, inner_smul_right, hu_t00, hu_t01]
+      push_cast
+      ring
+    have hΦ_u : ⟪prospectState ψ φ a s, u⟫_ℂ = ((sh * ((1 + s) / denom s) : ℝ) : ℂ) := by
+      rw [← inner_conj_symm, hu_Φ, Complex.conj_ofReal]
+    rw [decisionProb_def]
+    change (⟪prospectState ψ φ a s, ⟪u, prospectState ψ φ a s⟫_ℂ • u⟫_ℂ).re = _
+    rw [inner_smul_right, hu_Φ, hΦ_u, ← Complex.ofReal_mul, Complex.ofReal_re]
+    have hpos : (1 + s ^ 2 : ℝ) ≠ 0 := by positivity
+    calc
+      sh * ((1 + s) / denom s) * (sh * ((1 + s) / denom s))
+          = sh ^ 2 * ((1 + s) ^ 2 / denom s ^ 2) := by ring
+      _ = (1 / 2) * ((1 + s) ^ 2 / (1 + s ^ 2)) := by rw [hsh_sq, hdenom_sq]
+      _ = 1 / 2 + s / (1 + s ^ 2) := by field_simp [hpos]; ring
+  have hcont_rank :
+      Continuous (fun s ↦
+        (InnerProductSpace.rankOne ℂ (prospectState ψ φ a s)
+          (prospectState ψ φ a s) : E →L[ℂ] E)) :=
+    continuous_rankOne_self.comp (continuous_prospectState hψ_cont ha_cont)
+  have hFA0 : falseAlarmRate ρ₀ P =
+      ∫ s : ℝ, ProbabilityTheory.gaussianPDFReal 0 1 s * (1 / 2 + s / (1 + s ^ 2)) := by
+    rw [falseAlarmRate_integralMixedProspectState (isProbDensity_gaussianPDFReal 0 one_ne_zero)
+      hcont_rank.aestronglyMeasurable hψ_norm hφ_orth ha_norm P]
+    simp_rw [hdp]
+  have hFA1 : falseAlarmRate ρ₁ P =
+      ∫ s : ℝ, ProbabilityTheory.gaussianPDFReal 1 1 s * (1 / 2 + s / (1 + s ^ 2)) := by
+    rw [falseAlarmRate_integralMixedProspectState (isProbDensity_gaussianPDFReal 1 one_ne_zero)
+      hcont_rank.aestronglyMeasurable hψ_norm hφ_orth ha_norm P]
+    simp_rw [hdp]
+  let g0 : ℝ → ℝ := fun s ↦ ProbabilityTheory.gaussianPDFReal 0 1 s * (s / (1 + s ^ 2))
+  let g1 : ℝ → ℝ := fun s ↦ ProbabilityTheory.gaussianPDFReal 1 1 s * (s / (1 + s ^ 2))
+  have hbound : ∀ s : ℝ, |s / (1 + s ^ 2)| ≤ 1 := fun s ↦ by
+    rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 1 + s ^ 2), div_le_one (by positivity)]
+    nlinarith [sq_abs s]
+  have hrat_cont : Continuous (fun s : ℝ ↦ s / (1 + s ^ 2)) :=
+    continuous_id.div (continuous_const.add (continuous_pow 2)) fun s ↦ by
+      have hs : (0 : ℝ) < 1 + s ^ 2 := by positivity
+      exact hs.ne'
+  have hg0_int : MeasureTheory.Integrable g0 MeasureTheory.volume := by
+    refine (ProbabilityTheory.integrable_gaussianPDFReal 0 1).mono ?_ ?_
+    · exact ((ProbabilityTheory.stronglyMeasurable_gaussianPDFReal 0 1).mul
+        hrat_cont.stronglyMeasurable).aestronglyMeasurable
+    · filter_upwards with s
+      rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs]
+      calc
+        |ProbabilityTheory.gaussianPDFReal 0 1 s| * |s / (1 + s ^ 2)|
+            ≤ |ProbabilityTheory.gaussianPDFReal 0 1 s| * 1 :=
+          mul_le_mul_of_nonneg_left (hbound s) (abs_nonneg _)
+        _ = |ProbabilityTheory.gaussianPDFReal 0 1 s| := mul_one _
+  have hg1_int : MeasureTheory.Integrable g1 MeasureTheory.volume := by
+    refine (ProbabilityTheory.integrable_gaussianPDFReal 1 1).mono ?_ ?_
+    · exact ((ProbabilityTheory.stronglyMeasurable_gaussianPDFReal 1 1).mul
+        hrat_cont.stronglyMeasurable).aestronglyMeasurable
+    · filter_upwards with s
+      rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs]
+      calc
+        |ProbabilityTheory.gaussianPDFReal 1 1 s| * |s / (1 + s ^ 2)|
+            ≤ |ProbabilityTheory.gaussianPDFReal 1 1 s| * 1 :=
+          mul_le_mul_of_nonneg_left (hbound s) (abs_nonneg _)
+        _ = |ProbabilityTheory.gaussianPDFReal 1 1 s| := mul_one _
+  have hg0_odd : ∫ s : ℝ, g0 s = 0 := by
+    have hneg : ∀ s : ℝ, g0 (-s) = -g0 s := fun s ↦ by
+      simp only [g0, ProbabilityTheory.gaussianPDFReal, sub_zero, neg_sq]
+      ring
+    have hself := MeasureTheory.integral_neg_eq_self g0 MeasureTheory.volume
+    have hneg_int : ∫ s : ℝ, g0 (-s) = -∫ s : ℝ, g0 s := by
+      simp_rw [hneg]
+      exact MeasureTheory.integral_neg g0
+    linarith
+  have hg1_pos : 0 < ∫ s : ℝ, g1 s := by
+    have hself : ∫ s : ℝ, g1 (-s) = ∫ s : ℝ, g1 s :=
+      MeasureTheory.integral_neg_eq_self g1 MeasureTheory.volume
+    have hsum_int : MeasureTheory.Integrable (fun s ↦ g1 s + g1 (-s)) MeasureTheory.volume :=
+      hg1_int.add hg1_int.comp_neg
+    have hsum_eq : ∀ s : ℝ, g1 s + g1 (-s) =
+        (ProbabilityTheory.gaussianPDFReal 1 1 s - ProbabilityTheory.gaussianPDFReal 1 1 (-s)) *
+          (s / (1 + s ^ 2)) := fun s ↦ by
+      simp only [g1, neg_sq]
+      ring
+    have hnonneg : ∀ s : ℝ, 0 ≤ g1 s + g1 (-s) := fun s ↦ by
+      rw [hsum_eq s]
+      rcases lt_trichotomy s 0 with hs | rfl | hs
+      · have hexp : ProbabilityTheory.gaussianPDFReal 1 1 s <
+            ProbabilityTheory.gaussianPDFReal 1 1 (-s) := by
+          simp only [ProbabilityTheory.gaussianPDFReal, NNReal.coe_one, mul_one]
+          refine mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr ?_) (by positivity)
+          nlinarith
+        have hfrac : s / (1 + s ^ 2) < 0 := div_neg_of_neg_of_pos hs (by positivity)
+        exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hexp.le) hfrac.le
+      · simp
+      · have hexp : ProbabilityTheory.gaussianPDFReal 1 1 (-s) <
+            ProbabilityTheory.gaussianPDFReal 1 1 s := by
+          simp only [ProbabilityTheory.gaussianPDFReal, NNReal.coe_one, mul_one]
+          refine mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr ?_) (by positivity)
+          nlinarith
+        have hfrac : 0 < s / (1 + s ^ 2) := div_pos hs (by positivity)
+        exact mul_nonneg (sub_nonneg.mpr hexp.le) hfrac.le
+    have hcont_sum : Continuous (fun s : ℝ ↦ g1 s + g1 (-s)) := by
+      have hpdf1_cont : Continuous (ProbabilityTheory.gaussianPDFReal 1 1) := by
+        rw [ProbabilityTheory.gaussianPDFReal_def]
+        fun_prop
+      have hg1_cont : Continuous g1 := hpdf1_cont.mul hrat_cont
+      exact hg1_cont.add (hg1_cont.comp continuous_neg)
+    have hpos1 : 0 < g1 1 + g1 (-1) := by
+      rw [hsum_eq 1]
+      have hexp : ProbabilityTheory.gaussianPDFReal 1 1 (-1) <
+          ProbabilityTheory.gaussianPDFReal 1 1 1 := by
+        simp only [ProbabilityTheory.gaussianPDFReal, NNReal.coe_one, mul_one]
+        refine mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr ?_) (by positivity)
+        norm_num
+      have hfrac : (0 : ℝ) < 1 / (1 + 1 ^ 2) := by norm_num
+      exact mul_pos (sub_pos.mpr hexp) hfrac
+    have hpos_int : 0 < ∫ s : ℝ, (g1 s + g1 (-s)) :=
+      (MeasureTheory.integral_pos_iff_support_of_nonneg_ae
+        (Filter.Eventually.of_forall hnonneg) hsum_int).mpr
+        ((isOpen_ne.preimage hcont_sum).measure_pos MeasureTheory.volume ⟨1, hpos1.ne'⟩)
+    have hint_sum : ∫ s : ℝ, (g1 s + g1 (-s)) = 2 * ∫ s : ℝ, g1 s := by
+      rw [MeasureTheory.integral_add hg1_int hg1_int.comp_neg, hself]
+      ring
+    linarith
+  have hFA0_val : falseAlarmRate ρ₀ P = 1 / 2 := by
+    have hhalf : MeasureTheory.Integrable
+        (fun s : ℝ ↦ ProbabilityTheory.gaussianPDFReal 0 1 s * (1 / 2)) MeasureTheory.volume :=
+      (ProbabilityTheory.integrable_gaussianPDFReal 0 1).mul_const (1 / 2)
+    have hsplit :
+        (fun s : ℝ ↦ ProbabilityTheory.gaussianPDFReal 0 1 s * (1 / 2 + s / (1 + s ^ 2))) =
+          fun s ↦ ProbabilityTheory.gaussianPDFReal 0 1 s * (1 / 2) + g0 s := by
+      ext s; dsimp [g0]; ring
+    rw [hFA0, hsplit, MeasureTheory.integral_add hhalf hg0_int, hg0_odd, add_zero,
+      MeasureTheory.integral_mul_const,
+      ProbabilityTheory.integral_gaussianPDFReal_eq_one 0 one_ne_zero, one_mul]
+  have hFA1_gt : 1 / 2 < falseAlarmRate ρ₁ P := by
+    have hhalf : MeasureTheory.Integrable
+        (fun s : ℝ ↦ ProbabilityTheory.gaussianPDFReal 1 1 s * (1 / 2)) MeasureTheory.volume :=
+      (ProbabilityTheory.integrable_gaussianPDFReal 1 1).mul_const (1 / 2)
+    have hsplit :
+        (fun s : ℝ ↦ ProbabilityTheory.gaussianPDFReal 1 1 s * (1 / 2 + s / (1 + s ^ 2))) =
+          fun s ↦ ProbabilityTheory.gaussianPDFReal 1 1 s * (1 / 2) + g1 s := by
+      ext s; dsimp [g1]; ring
+    rw [hFA1, hsplit, MeasureTheory.integral_add hhalf hg1_int,
+      MeasureTheory.integral_mul_const,
+      ProbabilityTheory.integral_gaussianPDFReal_eq_one 1 one_ne_zero, one_mul]
+    linarith
+  refine ⟨ψ, φ, a, hψ_cont, ha_cont, hψ_norm, hφ_orth, ha_norm, hρ₀, hρ₁, fun heq ↦ ?_⟩
+  change ρ₁ = ρ₀ at heq
+  rw [heq] at hFA1_gt
+  linarith
 
 end GaussianProspectState
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffry L. Hirst, Carl Mummert, "Banach's
-   theorem in higher order reverse mathematics", arXiv:2303.05355 (v1),
+   theorem in higher order reverse mathematics", arXiv:2303.05355 (v2),
    https://arxiv.org/abs/2303.05355, DOI: https://doi.org/10.3233/COM-230453. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ This module formalizes formal Weihrauch problems, strong Weihrauch reducibility,
 realizer principles, and uniform Weak König's Lemma equivalences over Kohlenbach's base system
 $\mathsf{RCA}_0^\omega$, following Section 4 of Jeffry L. Hirst and Carl Mummert, *Banach's
 theorem in higher order reverse mathematics* (`main.tex`,
-`arXiv:2303.05355v1`), proved under standard Lean axioms:
+`arXiv:2303.05355v2`), proved under standard Lean axioms:
 
 1. **Formal Weihrauch problems and reducibilities**: `FormalProblem`, `FormalProblem.IsRealizer`,
    `FormalProblem.Models`, `FormalWeihrauchLe`, `FormalWeihrauchEquiv`,
@@ -61,7 +61,7 @@ theorem in higher order reverse mathematics* (`main.tex`,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.05355v1`, Section 4):
+- `main.tex` (`arXiv:2303.05355v2`, Section 4):
   - Omniscience definitions (lines 480–513): `FormalProblem`, `FormalWeihrauchLe`,
     `FormalStrongWeihrauchLe`, `lpoFormalProblem`, `llpoFormalProblem`, `llpoMinFormalProblem`,
     `ModelsLLPO`, `ModelsLLPOmin`.

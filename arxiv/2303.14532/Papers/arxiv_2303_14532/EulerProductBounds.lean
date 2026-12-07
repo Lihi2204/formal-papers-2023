@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yogesh J. Bagul, "Stringent bounds for the
-   non-zero Bernoulli numbers", arXiv:2303.14532 (v1), https://arxiv.org/abs/2303.14532.
+   non-zero Bernoulli numbers", arXiv:2303.14532 (v7), https://arxiv.org/abs/2303.14532.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.NumberTheory.EulerProduct.Basic
 
 This module formalizes the prime-enumeration API and Euler-product lower bounds for even-indexed
 Bernoulli numbers $|B_{2k}|$ ($k \ge 1$) from Sections 1–2 of Yogesh J. Bagul,
-"Stringent bounds for the non-zero Bernoulli numbers" (`arXiv:2303.14532v1`):
+"Stringent bounds for the non-zero Bernoulli numbers" (`arXiv:2303.14532v7`):
 * Prime enumeration `nthPrime n = Nat.nth Nat.Prime n` ($p_0 = 2, p_1 = 3, p_2 = 5, \dots$),
   strict monotonicity, $2n + 1 \le p_n$, and Bertrand's upper bound $p_{n+1} \le 2 p_n$.
 * Strict finite Euler-product upper bounds below $\zeta(s)$ ($s > 1$) and $(1 - 2^{-2k})\zeta(2k)$
@@ -281,7 +281,7 @@ end EulerProductBounds
 
 section Proposition1_1
 
-/-- **Proposition 1.1(i)** (Bagul, `arXiv:2303.14532v1`, eq. (1.11)): for $m, k \ge 1$,
+/-- **Proposition 1.1(i)** (Bagul, `arXiv:2303.14532v7`, eq. (1.11)): for $m, k \ge 1$,
 $\frac{2(2k)!}{(2\pi)^{2k}} \sum_{n=1}^m \frac{1}{n^{2k}} < |B_{2k}|$. -/
 theorem prop1_1_i {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) :
     2 * ((2 * k)! : ℝ) / (2 * Real.pi) ^ (2 * k) *
@@ -348,7 +348,7 @@ private lemma abs_bernoulli_eq_prefactor_mul_sieved {k : ℕ} (hk : 1 ≤ k) :
           Bernoulli.sievedEvenZeta 2 k := by
         field_simp [h2sub_ne, hpi_ne]
 
-/-- **Proposition 1.1(ii)** (Bagul, `arXiv:2303.14532v1`, eq. (1.12)): for $m \ge 0$ and $k \ge 1$,
+/-- **Proposition 1.1(ii)** (Bagul, `arXiv:2303.14532v7`, eq. (1.12)): for $m \ge 0$ and $k \ge 1$,
 $\frac{2(2k)!}{\pi^{2k}(2^{2k} - 1)} \sum_{n=0}^m \frac{1}{(2n + 1)^{2k}} < |B_{2k}|$. -/
 theorem prop1_1_ii (m : ℕ) {k : ℕ} (hk : 1 ≤ k) :
     2 * ((2 * k)! : ℝ) / Real.pi ^ (2 * k) * (1 / ((2 : ℝ) ^ (2 * k) - 1)) *
@@ -491,7 +491,7 @@ end Proposition1_1
 
 section Section2Bounds
 
-/-- **Proposition 2.1** (Bagul, `arXiv:2303.14532v1`, eq. (2.1)): for $m, k \ge 1$,
+/-- **Proposition 2.1** (Bagul, `arXiv:2303.14532v7`, eq. (2.1)): for $m, k \ge 1$,
 $\frac{2(2k)!}{\pi^{2k}(2^{2k} - 1)} \prod_{n=1}^m \frac{p_n^{2k}}{p_n^{2k} - 1} < |B_{2k}|$. -/
 theorem prop2_1 {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) :
     2 * ((2 * k)! : ℝ) / (Real.pi ^ (2 * k) * ((2 : ℝ) ^ (2 * k) - 1)) *
@@ -565,7 +565,7 @@ theorem prop2_1_lhs_strictMono {k : ℕ} (hk : 1 ≤ k) :
   rw [hIcc, Finset.prod_insert hnot]
   exact mul_lt_mul_of_pos_left (lt_mul_of_one_lt_left hprod_pos hfac_gt1) hpref_pos
 
-/-- **Remark 1** (Bagul, `arXiv:2303.14532v1`, eq. (2.4)): for $m \ge 0$ and $k \ge 1$,
+/-- **Remark 1** (Bagul, `arXiv:2303.14532v7`, eq. (2.4)): for $m \ge 0$ and $k \ge 1$,
 $\frac{2(2k)!}{(2\pi)^{2k}} \prod_{n=0}^m \frac{p_n^{2k}}{p_n^{2k} - 1} < |B_{2k}|$. -/
 theorem remark1_eqn2_4 (m : ℕ) {k : ℕ} (hk : 1 ≤ k) :
     2 * ((2 * k)! : ℝ) / (2 * Real.pi) ^ (2 * k) *
@@ -596,7 +596,7 @@ theorem remark1_eqn2_4 (m : ℕ) {k : ℕ} (hk : 1 ≤ k) :
   rw [abs_bernoulli_eq_prefactor_mul_sieved hk, ← hpref]
   exact mul_lt_mul_of_pos_left (odd_partial_eulerProduct_lt_sieved hk m) (by positivity)
 
-/-- **Proposition 2.2** (Bagul, `arXiv:2303.14532v1`): for $m, k \ge 1$, the odd-prime Euler
+/-- **Proposition 2.2** (Bagul, `arXiv:2303.14532v7`): for $m, k \ge 1$, the odd-prime Euler
 product $\prod_{n=1}^m \frac{p_n^{2k}}{p_n^{2k} - 1}$ strictly dominates the odd-harmonic partial
 sum $\sum_{n=0}^m \frac{1}{(2n + 1)^{2k}}$. -/
 theorem prop2_2 {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) :
@@ -723,7 +723,7 @@ private lemma div_pow_sub_one_anti {x y : ℝ} (hx : 1 < x) (hxy : x ≤ y) {k :
   rw [div_le_div_iff₀ hysub_pos hxsub_pos]
   nlinarith
 
-/-- **Corollary 1** (Bagul, `arXiv:2303.14532v1`, eq. (2.5)): for any real $a \ge 3$ and $k \ge 1$,
+/-- **Corollary 1** (Bagul, `arXiv:2303.14532v7`, eq. (2.5)): for any real $a \ge 3$ and $k \ge 1$,
 $\frac{2(2k)!}{\pi^{2k}(2^{2k} - 1)} \frac{a^{2k}}{a^{2k} - 1} < |B_{2k}|$. -/
 theorem cor1 {a : ℝ} (ha : 3 ≤ a) {k : ℕ} (hk : 1 ≤ k) :
     2 * ((2 * k)! : ℝ) / (Real.pi ^ (2 * k) * ((2 : ℝ) ^ (2 * k) - 1)) *
@@ -736,7 +736,7 @@ theorem cor1 {a : ℝ} (ha : 3 ≤ a) {k : ℕ} (hk : 1 ≤ k) :
   have hanti := div_pow_sub_one_anti (by norm_num : (1 : ℝ) < 3) ha hk
   exact lt_of_le_of_lt (mul_le_mul_of_nonneg_left hanti hpref_pos.le) (eqn2_2 hk)
 
-/-- **Remark 2** (Bagul, `arXiv:2303.14532v1`, eq. (2.6)): for $m, k \ge 1$ and $a \ge p_m$,
+/-- **Remark 2** (Bagul, `arXiv:2303.14532v7`, eq. (2.6)): for $m, k \ge 1$ and $a \ge p_m$,
 $\frac{2(2k)!}{\pi^{2k}(2^{2k} - 1)} \left(\prod_{n=1}^{m-1} \frac{p_n^{2k}}{p_n^{2k} - 1}\right)
 \frac{a^{2k}}{a^{2k} - 1} < |B_{2k}|$. -/
 theorem remark2_eqn2_6 {a : ℝ} {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,10 +14,10 @@ public import Papers.arxiv_2307_16224.FuchsNonPureAndRanks
 public import Papers.arxiv_2307_16224.SplittingISI
 
 /-!
-# Homogeneous Non-si-Simple ISI-Groups (Subsection 2.1, Example `\label{simplehom}`)
+# Homogeneous Non-si-Simple ISI-Groups (Subsection 2.1, Example 2.15)
 
-This module formalizes Example `\label{simplehom}` (`main.tex:391-395`) from Subsection 2.1 of
-Chekhlov and Danchev (`arXiv:2307.16224`):
+This module formalizes Example 2.15 (`main.tex:391-395`) from Subsection 2.1 of Chekhlov and
+Danchev (`arXiv:2307.16224v1`):
 
 - Every nontrivial additive subgroup `ℤ_[p]` ($p$ prime) is si-simple (`isSISimple_padicInt`)
   and homogeneous of type `[(p ↦ 0, q ≠ p ↦ ⊤)]` (`baerType_padicInt_eq`,
@@ -30,13 +30,13 @@ Chekhlov and Danchev (`arXiv:2307.16224`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Subsection 2.1, Example `\label{simplehom}` (L391–395):
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Subsection 2.1, Example 2.15 (`main.tex:391-395`):
     `exists_isHomogeneous_isISI_not_isSISimple`, `exists_isHomogeneous_not_isSISimple`
 
 ## Formalization Notes
 
-None (see `PureSIExample.lean` and `README.md#formalization-notes` for Example `\label{pure}`).
+None (see `PureSIExample.lean` and `README.md#formalization-notes` for Example 2.21).
 -/
 
 public section
@@ -262,7 +262,7 @@ private lemma baerType_ratTypeTwo {b : ratTypeSubgroup (charSingleZero 2)} (hb :
       Quotient.mk characteristicSetoid (charSingleZero 2) :=
   baerType_ratTypeSubgroup_eq (charSingleZero 2) hb
 
-/-- Example `\label{simplehom}` (`main.tex:391-395`): there exists a homogeneous torsion-free
+/-- Example 2.15 (`main.tex:391-395`): there exists a homogeneous torsion-free
 ISI-group that is not si-simple, witnessed by
 $\mathbb{Z}_2 \times \mathrm{ratTypeSubgroup}\,\chi_2$. -/
 theorem exists_isHomogeneous_isISI_not_isSISimple :
@@ -362,7 +362,7 @@ theorem exists_isHomogeneous_isISI_not_isSISimple :
   exact ⟨G, inferInstance, ⟨inferInstance, hGtf, fun x y hx hy ↦
     (htype x hx).trans (htype y hy).symm⟩, hGisi, hGnot⟩
 
-/-- Restated literal form of Example `\label{simplehom}` (`main.tex:391-395`): there exists a
+/-- Restated literal form of Example 2.15 (`main.tex:391-395`): there exists a
 non-si-simple homogeneous torsion-free abelian group. -/
 theorem exists_isHomogeneous_not_isSISimple :
     ∃ (G : Type) (_ : AddCommGroup G), IsHomogeneous G ∧ ¬ IsSISimple G :=

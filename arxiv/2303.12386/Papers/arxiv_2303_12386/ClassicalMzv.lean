@@ -45,17 +45,17 @@ Hoffman's convention $z_k = y x^{k-1}$ in `PaperLib.NumberTheory.MultipleZeta` v
 
 ## Source correspondence
 
-Section 2.1 (`\label{sec:qsh}`, lines 273–375) of `main.tex`:
+Section 2.1 (lines 273–375) of `main.tex`:
 - Items i)–ii) (lines 273–282): `satohX`, `satohY`, `satohZ`, `IsSatohOneWord`, `IsSatohZeroWord`,
   `SatohOne`, `SatohZero`, `satohPosIndexEquiv`.
-- Stuffle $\ast$, & Proposition `\label{st}` (lines 284–310): `satohStuffle`,
+- Stuffle $\ast$ & zeta-multiplicativity (lines 284–310): `satohStuffle`,
   `satohStuffle_posIndex_cons_cons`, `satohStuffle_comm`, `satohStuffle_assoc`,
   `satohStuffle_mem_satohOne`, `satohStuffle_mem_satohZero`, `satohZeta`,
   `satohZeta_wordOfIndex`, `satohZeta_stuffle`.
-- Shuffle $\shuffle$ & Proposition `\label{sh}` (lines 313–330): `satohShuffle`,
+- Shuffle $\shuffle$ & zeta-multiplicativity (lines 313–330): `satohShuffle`,
   `satohShuffle_of_mul_single`, `satohShuffle_comm`, `satohShuffle_assoc`,
   `satohShuffle_mem_satohOne`, `satohShuffle_mem_satohZero`, `satohZeta_shuffle`.
-- Definition `\label{def:tau}` (lines 332–342) & line 1323: `satohTau`, `satohTau_mul`,
+- Anti-automorphism $\tau$ (lines 332–342) & line 1323: `satohTau`, `satohTau_mul`,
   `satohTau_involutive`, `satohTau_mem_satohZero`, `satohShuffle_satohTau`.
 - Double shuffle $\mathrm{ds}$ & example (lines 353–374): `finiteDoubleShuffle`,
   `satohZeta_finiteDoubleShuffle`, `finiteDoubleShuffle_satohZ_two_three`,
@@ -66,7 +66,7 @@ Section 2.1 (`\label{sec:qsh}`, lines 273–375) of `main.tex`:
 None in Section 2.1 (lines 273–375).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_12386
 
@@ -81,15 +81,15 @@ noncomputable def satohX : HoffmanAlgebra := hoffmanX
 noncomputable def satohY : HoffmanAlgebra := hoffmanY
 /-- The generator $z_k = x^{k-1} y \in \mathfrak{H}$ in Satoh's convention ($k \ge 1$). -/
 noncomputable def satohZ (k : ℕ) : HoffmanAlgebra := satohX ^ (k - 1) * satohY
-lemma satohX_def : satohX = hoffmanX := rfl
-lemma satohY_def : satohY = hoffmanY := rfl
-lemma satohZ_def (k : ℕ) : satohZ k = satohX ^ (k - 1) * satohY := rfl
+lemma satohX_def : satohX = hoffmanX := by rfl
+lemma satohY_def : satohY = hoffmanY := by rfl
+lemma satohZ_def (k : ℕ) : satohZ k = satohX ^ (k - 1) * satohY := by rfl
 
 /-- A word $w \in \{x, y\}^*$ lies in Satoh's $\mathfrak{H}^1$ iff $w = 1$ or $w$ ends with $y$. -/
-def IsSatohOneWord (w : HoffmanWord) : Prop := w = 1 ∨ w.toList.getLast? = some .y
+@[expose] def IsSatohOneWord (w : HoffmanWord) : Prop := w = 1 ∨ w.toList.getLast? = some .y
 /-- A word $w \in \{x, y\}^*$ lies in Satoh's $\mathfrak{H}^0$ iff $w = 1$ or $w$ starts with $x$
 and ends with $y$. -/
-def IsSatohZeroWord (w : HoffmanWord) : Prop :=
+@[expose] def IsSatohZeroWord (w : HoffmanWord) : Prop :=
   w = 1 ∨ (w.toList.head? = some .x ∧ w.toList.getLast? = some .y)
 @[simp, grind =] lemma isSatohOneWord_iff (w : HoffmanWord) :
     IsSatohOneWord w ↔ w = 1 ∨ w.toList.getLast? = some .y := Iff.rfl
@@ -107,9 +107,9 @@ lemma isSatohZeroWord_one : IsSatohZeroWord 1 := Or.inl rfl
 
 /-- Word-level reversal `FreeMonoid.ofList w.toList.reverse` on `HoffmanWord`. -/
 def wordRevList (w : HoffmanWord) : HoffmanWord := FreeMonoid.ofList w.toList.reverse
-@[simp] lemma wordRevList_one : wordRevList 1 = 1 := rfl
+@[simp] lemma wordRevList_one : wordRevList 1 = 1 := by rfl
 @[simp] lemma wordRevList_of (a : HoffmanLetter) :
-    wordRevList (FreeMonoid.of a) = FreeMonoid.of a := rfl
+    wordRevList (FreeMonoid.of a) = FreeMonoid.of a := by rfl
 lemma wordRevList_mul (u v : HoffmanWord) :
     wordRevList (u * v) = wordRevList v * wordRevList u := by
   apply FreeMonoid.ext; simp [wordRevList, FreeMonoid.toList_mul]
@@ -146,9 +146,9 @@ noncomputable def SatohOne : Submodule ℚ HoffmanAlgebra :=
 noncomputable def SatohZero : Submodule ℚ HoffmanAlgebra :=
   MonoidAlgebra.supported ℚ ℚ {w : HoffmanWord | IsSatohZeroWord w}
 lemma satohOne_def :
-    SatohOne = MonoidAlgebra.supported ℚ ℚ {w : HoffmanWord | IsSatohOneWord w} := rfl
+    SatohOne = MonoidAlgebra.supported ℚ ℚ {w : HoffmanWord | IsSatohOneWord w} := by rfl
 lemma satohZero_def :
-    SatohZero = MonoidAlgebra.supported ℚ ℚ {w : HoffmanWord | IsSatohZeroWord w} := rfl
+    SatohZero = MonoidAlgebra.supported ℚ ℚ {w : HoffmanWord | IsSatohZeroWord w} := by rfl
 private lemma mem_supported_iff_coeff {S : Set HoffmanWord} {f : HoffmanAlgebra} :
     f ∈ MonoidAlgebra.supported ℚ ℚ S ↔ ∀ w : HoffmanWord, f.coeff w ≠ 0 → w ∈ S := by
   rw [MonoidAlgebra.mem_supported']
@@ -268,10 +268,10 @@ def satohWordOfIndex : List ℕ → HoffmanWord
   | [] => 1
   | k :: ks => FreeMonoid.of .x ^ (k - 1) * FreeMonoid.of .y * satohWordOfIndex ks
 
-@[simp] lemma satohWordOfIndex_nil : satohWordOfIndex [] = 1 := rfl
+@[simp] lemma satohWordOfIndex_nil : satohWordOfIndex [] = 1 := by rfl
 @[simp] lemma satohWordOfIndex_cons (k : ℕ) (ks : List ℕ) :
     satohWordOfIndex (k :: ks) =
-      FreeMonoid.of .x ^ (k - 1) * FreeMonoid.of .y * satohWordOfIndex ks := rfl
+      FreeMonoid.of .x ^ (k - 1) * FreeMonoid.of .y * satohWordOfIndex ks := by rfl
 lemma satohWordOfIndex_append (k l : List ℕ) :
     satohWordOfIndex (k ++ l) = satohWordOfIndex k * satohWordOfIndex l := by
   induction k with | nil => simp | cons a ks ih => simp [ih, mul_assoc]
@@ -311,7 +311,7 @@ def satohPosIndexEquiv : List ℕ+ ≃ {w : HoffmanWord // IsSatohOneWord w} whe
       List.map_reverse, List.reverse_reverse, hrks, wordRevList_involutive]
 
 @[simp, grind =] lemma satohPosIndexEquiv_apply (ks : List ℕ+) :
-    (satohPosIndexEquiv ks).1 = satohWordOfIndex (ks.map PNat.val) := rfl
+    (satohPosIndexEquiv ks).1 = satohWordOfIndex (ks.map PNat.val) := by rfl
 
 lemma single_satohPosIndex_cons (a : ℕ+) (ks : List ℕ+) :
     MonoidAlgebra.single (satohPosIndexEquiv (a :: ks)).1 (1 : ℚ) =
@@ -501,7 +501,7 @@ theorem satohStuffle_posIndex_cons_cons (i j : ℕ+) (u v : List ℕ+) :
 noncomputable def satohShuffle : HoffmanAlgebra →ₗ[ℚ] HoffmanAlgebra →ₗ[ℚ] HoffmanAlgebra :=
   hoffmanShuffle
 
-lemma satohShuffle_def : satohShuffle = hoffmanShuffle := rfl
+lemma satohShuffle_def : satohShuffle = hoffmanShuffle := by rfl
 @[simp] lemma satohShuffle_one_left (f : HoffmanAlgebra) : satohShuffle 1 f = f :=
   hoffmanShuffle_one_left f
 @[simp] lemma satohShuffle_one_right (f : HoffmanAlgebra) : satohShuffle f 1 = f :=
@@ -606,7 +606,7 @@ section ZetaTauAndDoubleShuffle
 $1 \mapsto 1$ and $z_{k_1} \cdots z_{k_r} \mapsto \zeta(k_1, \dots, k_r)$ for admissible indices. -/
 noncomputable def satohZeta : HoffmanAlgebra →ₗ[ℚ] ℝ := (hoffmanEval mzv).comp algRev
 theorem satohZeta_eq_hoffmanEval_mzv_algRev (f : HoffmanAlgebra) :
-    satohZeta f = hoffmanEval mzv (algRev f) := rfl
+    satohZeta f = hoffmanEval mzv (algRev f) := by rfl
 @[simp, grind =] theorem satohZeta_one : satohZeta 1 = 1 := by
   rw [satohZeta_eq_hoffmanEval_mzv_algRev, algRev_one, hoffmanEval_one, mzv_nil]
 /-- Evaluation of `satohZeta` on $z_{k_1} \cdots z_{k_r}$ yields `multipleZeta [k_1, ..., k_r]`. -/
@@ -639,7 +639,7 @@ private lemma swapLetter_involutive (a : HoffmanLetter) : swapLetter (swapLetter
 /-- Word-level duality anti-involution sending $w \mapsto \overline{w}^{\mathrm{rev}}$. -/
 def tauWord (w : HoffmanWord) : HoffmanWord :=
   FreeMonoid.ofList ((w.toList.map swapLetter).reverse)
-@[simp] lemma tauWord_one : tauWord 1 = 1 := rfl
+@[simp] lemma tauWord_one : tauWord 1 = 1 := by rfl
 @[simp] lemma tauWord_involutive (w : HoffmanWord) : tauWord (tauWord w) = w := by
   apply FreeMonoid.ext
   simp [tauWord, List.map_map, Function.comp_def, swapLetter_involutive, List.map_id']
@@ -732,7 +732,7 @@ theorem satohShuffle_satohTau (w v : HoffmanAlgebra) :
 noncomputable def finiteDoubleShuffle (w v : HoffmanAlgebra) : HoffmanAlgebra :=
   satohShuffle w v - satohStuffle w v
 lemma finiteDoubleShuffle_def (w v : HoffmanAlgebra) :
-    finiteDoubleShuffle w v = satohShuffle w v - satohStuffle w v := rfl
+    finiteDoubleShuffle w v = satohShuffle w v - satohStuffle w v := by rfl
 /-- Every finite double shuffle element $\mathrm{ds}(w, v)$ ($w, v \in \mathfrak{H}^0$) lies in
 $\ker \zeta$. -/
 theorem satohZeta_finiteDoubleShuffle {w v : HoffmanAlgebra}

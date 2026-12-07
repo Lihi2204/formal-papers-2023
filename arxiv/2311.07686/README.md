@@ -1,11 +1,13 @@
-# Achieving Optimum Received Power with Elementwise Updates in the Least Number of Steps (`arXiv:2311.07686v1`)
+# Achieving Optimum Received Power with Elementwise Updates in the Least Number of Steps (`arXiv:2311.07686v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Achieving Optimum Received Power with Elementwise Updates in the Least Number of Steps for Discrete-Phase RISs*
 - **Author(s)**: Dogan Kutay Pekcan, Ender Ayanoglu
 - **Copyright**: Copyright © 2023 Dogan Kutay Pekcan, Ender Ayanoglu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.07686 (`arXiv:2311.07686v1`); DOI: https://doi.org/10.1109/OJCOMS.2024.3386559; IEEE Open Journal of the Communications Society, vol. 5, pp. 2706-2722, 2024
+- **Source**: https://arxiv.org/abs/2311.07686 (`arXiv:2311.07686v2`); DOI: https://doi.org/10.1109/OJCOMS.2024.3386559; IEEE Open Journal of the Communications Society, vol. 5, pp. 2706-2722, 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@
 
 ## Scope
 
-This formalization covers all compiled mathematical definitions, system and channel models, optimality criteria, uniform polar quantization (UPQ) efficiency theory, boundary-angle periodicity proofs, Algorithms 1–3, average linear-time bucket-sort complexity, deterministic step counts, multiuser multicast max-min SNR extension, and four local source discrepancies and sharp repairs in `ms.tex` and its 17 `\input` files (`arXiv:2311.07686v1`).
+This formalization covers all compiled mathematical definitions, system and channel models, optimality criteria, uniform polar quantization (UPQ) efficiency theory, boundary-angle periodicity proofs, Algorithms 1–3, average linear-time bucket-sort complexity, deterministic step counts, multiuser multicast max-min SNR extension, and four local source discrepancies and sharp repairs in `ms.tex` and its 17 `\input` files (`arXiv:2311.07686v2`).
 
 All declarations live in `namespace Papers.arxiv_2311_07686` and are proved with zero `sorry`s strictly **under standard Lean axioms**. Uncompiled orphan TeX drafts (`MISOwithKtoInfty.tex`, `results.tex`, `statements.tex`) and post-`\end{document}` biography blocks in `ms.tex` are excluded from scope. Empirical Monte-Carlo CDF/percentile simulation plots (`algorithm.tex`, `EffectOfRicianFactor.tex`, `PerfectCSIAssumption.tex`), simulation channel/link parameters (`ChannelModel.tex:31-40`), and MATLAB wall-clock execution tables (`computationalcomplexity.tex:4-62`) are non-theorem experimental evaluations; the analytical quantities underlying them (`ergodicRate`, `upqEfficiency`, `upqEfficiencyInf` table bounds, `multicastMinSNR`, and `exists_boundaryAngle_optimal`) are formalized.
 
@@ -42,26 +44,26 @@ All declarations live in `namespace Papers.arxiv_2311_07686` and are proved with
 
 ## Formalization Notes
 
-During formalization of `arXiv:2311.07686v1`, four local statement discrepancies were identified in the compiled LaTeX source. In each case, a constructive counterexample under all standing hypotheses ($h_0 \ne 0$, $h_n \ne 0$, and distinct reduced channel phases where applicable) and a sharp mathematical repair are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`Papers/arxiv-2311.07686/Errata.lean`](Papers/arxiv_2311_07686/Errata.lean), with all downstream results proved in full under the repairs. Joint satisfiability of all standing assumptions is witnessed by `Papers.arxiv_2311_07686.standing_hypotheses_nonvacuous`.
+During formalization of `arXiv:2311.07686v2`, four local statement discrepancies were identified in the compiled LaTeX source. In each case, a constructive counterexample under all standing hypotheses ($h_0 \ne 0$, $h_n \ne 0$, and distinct reduced channel phases where applicable) and a sharp mathematical repair are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`Papers/arxiv-2311.07686/Errata.lean`](Papers/arxiv_2311_07686/Errata.lean), with all downstream results proved in full under the repairs. Joint satisfiability of all standing assumptions is witnessed by `Papers.arxiv_2311_07686.standing_hypotheses_nonvacuous`.
 
-1. **Self-referential sufficiency in the cosine-maximization lemma (`problem.tex:69-77, 97`, equation `eqn:lemma2`, `arXiv:2311.07686v1`)**:
+1. **Self-referential sufficiency in the cosine-maximization lemma (`problem.tex:69-77, 97`, equation `eqn:lemma2`, `arXiv:2311.07686v2`)**:
    - *Source statement*: Claims that for an optimal solution $(\theta_1^*, \ldots, \theta_N^*)$, it is necessary and sufficient that each $\theta_n^*$ satisfy $\theta_n^* = \arg\max_{\theta_n \in \Phi_K} \cos(\theta_n + \alpha_n - \angle\mu)$, where $\mu = g/|g|$ and $g = h_0 + \sum_{n=1}^N h_n e^{j\theta_n^*}$ is evaluated at the candidate configuration itself.
    - *Counterexample*: Necessity holds whenever $g \ne 0$ and $h_n \ne 0$ (`Papers.arxiv_2311_07686.lemma_necessity`), whereas self-referential satisfaction is insufficient. For $N = 1, K = 2, h_0 = 1, \mathbf{h} = [2], k = [1]$ ($\theta_1 = \pi$), we have $h_0 \ne 0$, $h_1 \ne 0$, $g = -1 \ne 0$, and $\angle\mu = \pi$, so $\cos(\theta_1 + 0 - \pi) = 1 > -1 = \cos(0 + 0 - \pi)$ strictly maximizes the cosine criterion, yet $f_{\mathrm{rx}}([1]) = 1 < 9 = f_{\mathrm{rx}}([0])$ (`Papers.arxiv_2311_07686.errata_lemma_sufficiency_counterexample`).
    - *Repair*: Fixing $\mu^*$ from an optimal configuration `k_opt` with nonzero gain and $h_n \ne 0$, any configuration maximizing $\cos(\theta_n + \alpha_n - \angle\mu^*)$ uniquely coincides with `k_opt` and `leftPhaseIdx` (`Papers.arxiv_2311_07686.errata_lemma_sufficiency_repair`).
 
-2. **Boundary tie-breaking in initialization of Algorithms 1, 2, and 3 (`algorithm.tex:17-18`, `Nsteps.tex:7-10`, `fewerthanNsteps.tex:75-79`, `arXiv:2311.07686v1`)**:
+2. **Boundary tie-breaking in initialization of Algorithms 1, 2, and 3 (`algorithm.tex:17-18`, `Nsteps.tex:7-10`, `fewerthanNsteps.tex:75-79`, `arXiv:2311.07686v2`)**:
    - *Source statement*: Algorithm 1 initializes at $\angle\mu = 0$ (Step 4) and Algorithms 2 and 3 initialize at $\angle\mu = \alpha_0 - \pi/K$ (Steps 1 and 4/5) with $\theta_n = \arg\max_{\theta_n' \in \Phi_K} \cos(\theta_n' + \alpha_n - \angle\mu)$ before sweeping $L - 1$ or $N$ (resp. $M/K$) forward boundary-crossing steps.
    - *Counterexamples*: As noted in `problem.tex:135` (`Papers.arxiv_2311_07686.boundary_two_cos_maximizers`), whenever $\mu$ hits a boundary point $s_{nk}$, the cosine objective attains an exact two-way tie between $(k - 1)\omega$ and $k\omega$. Breaking this tie in favor of the right-hand arc rather than the left-limit maximizer (`leftPhaseIdx`) misses the optimal configuration:
      - For Algorithms 2 and 3 (`Nsteps.tex:7-10`, `fewerthanNsteps.tex:75-79`), on $N = 2, K = 2, h_0 = 1, \mathbf{h} = [1, e^{j\pi/3}]$ (distinct reduced phases), `k_bad = ![0, 1]` satisfies the $\arg\max$ criterion at $\phi_0 = -\pi/2$, yet all three visited configurations have received power $\le 3 < 7 = f_{\mathrm{rx}}([0, 0])$ (`Papers.arxiv_2311_07686.errata_alg2_alg3_tiebreak_counterexample`).
      - For Algorithm 1 (`algorithm.tex:17-18`), on $N = 2, K = 3, h_0 = 10 e^{-j\pi/6}, \mathbf{h} = [e^{j\pi/3}, 1]$ (distinct reduced phases, $L = 6$ with $\lambda_1 = 0$), `k_bad = ![0, 0]` satisfies Step 4 at $\angle\mu = 0$, yet all six visited configurations have received power strictly below $(10 + \sqrt{3})^2 = f_{\mathrm{rx}}([2, 0])$ (`Papers.arxiv_2311_07686.errata_alg1_tiebreak_counterexample`).
    - *Repair*: Initializing with the left-limit maximizer `leftPhaseIdx` (`alg1InitConfig`, `alg3InitConfig`, `alg2Candidates`), under which global optimality (`alg1Config_optimal`, `alg2Config_optimal`, `alg3Config_optimal`) holds unconditionally across all phases including boundaries (`Papers/arxiv-2311.07686/Algorithms.lean`).
 
-3. **Unconjugated `(P2)` formulation / phase extraction (`SystemModel.tex:25-27`, `arXiv:2311.07686v1`)**:
+3. **Unconjugated `(P2)` formulation / phase extraction (`SystemModel.tex:25-27`, `arXiv:2311.07686v2`)**:
    - *Source statement*: States `(P2)` as $\max_{\angle \bar{w}_1, \ldots, \angle \bar{w}_{N+1} \in \Phi_K} |\tilde{\mathbf{g}}^H \bar{\mathbf{w}}|^2$ where $\tilde{\mathbf{g}}$ is the dominant eigenvector of $\tilde{\mathbf{Q}} = [\mathbf{h}, h_0][\mathbf{h}, h_0]^H$, and extracts the `(P1)` solution as $\hat{\mathbf{w}} = \bar{\mathbf{w}}(1:N)/\bar{\mathbf{w}}(N+1)$.
    - *Counterexample*: With $\tilde{\mathbf{g}} = [\mathbf{h}^T, h_0]^T$, $|\tilde{\mathbf{g}}^H \bar{\mathbf{w}}|^2 = |h_0 + \mathbf{h}^T (\bar{\mathbf{w}}(1:N)/\bar{w}_{N+1})^*|^2$ matches `(P1)` with the conjugated phase ratio. On $N = 1, K = 4, h_0 = 1, \mathbf{h} = [j]$, and $\bar{\mathbf{w}} = [j, 1]^T$ (`k_p2 = ![1, 0]`), $\bar{\mathbf{w}}$ globally maximizes $|\tilde{\mathbf{g}}^H \bar{\mathbf{w}}|^2$ (value $4$), while unconjugated extraction yields `k_extract = ![1]` with $f_{\mathrm{rx}}([1]) = 0 < 4 = f_{\mathrm{rx}}([3])$ (`Papers.arxiv_2311_07686.errata_p2_unconjugated_counterexample`).
    - *Repair*: Conjugating either the eigenvector (`star (p2Vec h h₀)`) or the extracted discrete phase ratio (`Papers.arxiv_2311_07686.errata_p2_repair`, `p2Objective_conj_eq_receivedPower`, `p2_max_eq_p1_max`).
 
-4. **Range of equivalence-class representatives $\gamma_m$ (`fewerthanNsteps.tex:17-24, 43`, equation `eqn:Rm`, `arXiv:2311.07686v1`)**:
+4. **Range of equivalence-class representatives $\gamma_m$ (`fewerthanNsteps.tex:17-24, 43`, equation `eqn:Rm`, `arXiv:2311.07686v2`)**:
    - *Source statement*: States $0 \le \gamma_1 < \gamma_2 < \cdots < \gamma_{M/K} < \frac{2\pi}{K}$ for $s_{mk} = e^{j(\gamma_m + (k - \frac{1}{2})\frac{2\pi}{K})}$, while defining $\gamma_m = \min\{\alpha_{n_m,1}, \alpha_{n_m,2}, \ldots, \alpha_{n_m,G_m}\}$ over the raw channel phases $\alpha_n \in [0, 2\pi)$.
    - *Counterexample*: On $N = 2, K = 2, h_0 = 1, \mathbf{h} = [-1, -1]$, both elements belong to the same equivalence class with $\alpha_0 = \alpha_1 = \pi$, so $\min(\alpha_0, \alpha_1) = \pi \ge \frac{2\pi}{2} = \omega$ (`Papers.arxiv_2311_07686.errata_gamma_range_counterexample`).
    - *Repair*: Using the modulo-$\omega$ reduced phase `reducedPhase` places every representative $\gamma_m$ in $[0, 2\pi/K)$ (`reducedPhase_mem_Ico`) while preserving the exact set of boundary points $s_{nk}$ (`boundaryCircle_reducedPhase_eq`, `Papers.arxiv_2311_07686.errata_gamma_range_repair`).

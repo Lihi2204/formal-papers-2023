@@ -1,8 +1,10 @@
-# Efficient Parallel Implementation of the Multiplicative Weight Update Method for Graph-Based Linear Programs (`arXiv:2307.03307v1`)
+# Efficient Parallel Implementation of the Multiplicative Weight Update Method for Graph-Based Linear Programs (`arXiv:2307.03307v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All entries below document literal discrepancies identified in `sample-authordraft.tex` (`arXiv:2307.03307v1`) when formalizing Algorithms 1–3 and Section 3 under exact real arithmetic. Each discrepancy is paired with a compiling counterexample on genuine matrix/vector carriers and a verified repair proved under standard Lean axioms.
+All entries below document literal discrepancies identified in `sample-authordraft.tex` (`arXiv:2307.03307v3`) when formalizing Algorithms 1–3 and Section 3 under exact real arithmetic. Each discrepancy is paired with a compiling counterexample on genuine matrix/vector carriers and a verified repair proved under standard Lean axioms.
 
 1. **Binary-search termination guard (Algorithm 3, `sample-authordraft.tex:1491`)**:
    - *Source statement*: Line 1491 writes the loop condition as $\mathrm{ub} - \mathrm{lb} > (1 - \epsilon)\,\mathrm{lb}$, whereas the surrounding prose (`sample-authordraft.tex:1451-1452`) requires terminating once the relative interval width satisfies $(\mathrm{ub} - \mathrm{lb})/\mathrm{lb} \le \epsilon$, i.e., looping while $\mathrm{ub} - \mathrm{lb} > \epsilon\,\mathrm{lb}$.
@@ -33,14 +35,14 @@ All entries below document literal discrepancies identified in `sample-authordra
 - **Title**: *Efficient parallel implementation of the multiplicative weight update method for graph-based linear programs*
 - **Author(s)**: Caleb Ju, Serif Yesil, Mengyuan Sun, Chandra Chekuri, Edgar Solomonik
 - **Copyright**: Copyright © 2023 Caleb Ju, Serif Yesil, Mengyuan Sun, Chandra Chekuri, Edgar Solomonik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.03307 (`arXiv:2307.03307v1`); arXiv cs.DC (2023)
+- **Source**: https://arxiv.org/abs/2307.03307 (`arXiv:2307.03307v3`); arXiv cs.DC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all mathematical definitions, linear/integer programming formulations, implicit matrix-vector identities, bang-for-buck line-search monotonicity and bracketing guarantees, Newton/backtracking step analysis, MWU soundness and $\tilde{O}(\epsilon^{-3})$ convergence theorems, and optimization-to-feasibility reductions for graph-based positive linear programs from `arXiv:2307.03307v1`, **all proved under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers all mathematical definitions, linear/integer programming formulations, implicit matrix-vector identities, bang-for-buck line-search monotonicity and bracketing guarantees, Newton/backtracking step analysis, MWU soundness and $\tilde{O}(\epsilon^{-3})$ convergence theorems, and optimization-to-feasibility reductions for graph-based positive linear programs from `arXiv:2307.03307v3`, **all proved under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **What is formalized**:
   - General, mixed packing-covering, and pure packing/covering LPs; maximum violation measure; smooth maximum/minimum (`smax`, `smin`) and their softmax/softmin gradients, additive error envelopes, convexity/concavity, and active-set monotonicity.

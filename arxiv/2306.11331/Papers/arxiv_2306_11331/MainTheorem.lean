@@ -75,7 +75,7 @@ preserving all theorem statements:
    $\Lambda'$ in the later subcases; `lem_contradiction` handles all index configurations
    uniformly via `lambdaprime_int_coords` and `lambdaprime_ne_zero`, deducing that both integer
    coordinates of $\Lambda'$ vanish and contradicting $\Lambda' \ne 0$.
-2. The concluding paragraph of Section 4 applies Lemma 9 and `\eqref{eq: logy-by-n}` directly
+2. The concluding paragraph of Section 4 applies Lemma 9 and Equation (16) directly
    once $n < \kappa$; `thm_main_large_n` tracks their effective threshold $N(\varepsilon)$
    explicitly, and `thm_main` closes the remaining finite range $3 \le n < N(\varepsilon)$ via
    `exists_bound_of_lt_threshold`.

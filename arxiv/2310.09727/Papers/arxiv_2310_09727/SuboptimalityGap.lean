@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Tao Liu, Ruida Zhou, P. R.
    Kumar, Shahin Shahrampour, "Provably Fast Convergence of Independent Natural Policy Gradient
-   for Markov Potential Games", arXiv:2310.09727 (v1), https://arxiv.org/abs/2310.09727v1.
+   for Markov Potential Games", arXiv:2310.09727 (v2), https://arxiv.org/abs/2310.09727v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 This module formalizes the asymptotic policy convergence, optimal-action probability mass
 behavior, suboptimality-gap relaxation, and explicit $O(1 / \varepsilon)$ iteration complexity of
-independent natural policy gradient in Markov potential games for `arXiv:2310.09727v1`, under
+independent natural policy gradient in Markov potential games for `arXiv:2310.09727v2`, under
 standard Lean axioms:
 
 * Lipschitz continuity of value functions

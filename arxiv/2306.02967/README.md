@@ -1,13 +1,15 @@
 # Synthesis of Distributed Protocols by Enumeration Modulo Isomorphisms
 
-Lean 4 formalization of the theoretical results in Sections 2–4 of Derek Egolf and Stavros Tripakis, *Synthesis of Distributed Protocols by Enumeration Modulo Isomorphisms* (`arXiv:2306.02967v1`). All definitions, algorithms, lemmas, properties, and theorems are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2306_02967`. Section 5 and the Appendix present empirical synthesis experiments (ABP and 2PC benchmarks) and protocol diagrams rather than formal theorems and are outside the formal scope.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the theoretical results in Sections 2–4 of Derek Egolf and Stavros Tripakis, *Synthesis of Distributed Protocols by Enumeration Modulo Isomorphisms* (`arXiv:2306.02967v2`). All definitions, algorithms, lemmas, properties, and theorems are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2306_02967`. Section 5 and the Appendix present empirical synthesis experiments (ABP and 2PC benchmarks) and protocol diagrams rather than formal theorems and are outside the formal scope.
 
 ## Source & Attribution
 
 - **Title**: *Synthesis of Distributed Protocols by Enumeration Modulo Isomorphisms*
 - **Author(s)**: Derek Egolf, Stavros Tripakis
 - **Copyright**: Copyright © 2023 Derek Egolf, Stavros Tripakis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.02967 (`arXiv:2306.02967v1`)
+- **Source**: https://arxiv.org/abs/2306.02967 (`arXiv:2306.02967v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -32,7 +34,7 @@ The formalization builds directly on canonical upstream libraries without duplic
 
 ## Main Results & Paper Correspondence
 
-| Paper item (`arXiv:2306.02967v1`) | Lean declaration(s) in `Papers.arxiv_2306_02967` |
+| Paper item (`arXiv:2306.02967v2`) | Lean declaration(s) in `Papers.arxiv_2306_02967` |
 | :--- | :--- |
 | Problems 1–4 (Section 2) | `IsModelChecker`, `SolvesSynthesis`, `SolvesCompletion`, `SolvesCompletionEnum` |
 | Algorithm 1 (Section 3.1) | `GCGStep`, `GCGPartialRun`, `GCGCompleteRun`, `execGCG` |
@@ -55,7 +57,7 @@ The formalization builds directly on canonical upstream libraries without duplic
 
 ## Formalization Notes
 
-### Theorem 7 (Section 4.4, `arXiv:2306.02967v1`) and Unconstrained Invertibility
+### Theorem 7 (Section 4.4, `arXiv:2306.02967v2`) and Unconstrained Invertibility
 
 In Section 4.4, a permuter $\pi$ is specified only on violating completions:
 $\forall \rho \vDash \Phi, \forall \sigma \simeq \rho,\, M_\rho \nvDash \psi \to \pi(\rho, \gamma(\sigma)) \equiv \gamma(\rho)$.

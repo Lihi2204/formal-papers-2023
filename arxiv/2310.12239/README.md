@@ -1,7 +1,9 @@
 # On the Space Usage of Approximate Distance Oracles with Sub-2 Stretch (`arXiv:2310.12239`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tsvi Kopelowitz, Ariel Korin, and Liam Roditty,
-*"On the Space Usage of Approximate Distance Oracles with Sub-2 Stretch"* (`arXiv:2310.12239v1`).
+*"On the Space Usage of Approximate Distance Oracles with Sub-2 Stretch"* (`arXiv:2310.12239v2`).
 Every compiled definition, observation, property, claim, lemma, corollary, and theorem of the paper
 is formalized and proved in `namespace Papers.arxiv_2310_12239` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero megatheorem axioms.
@@ -11,7 +13,7 @@ is formalized and proved in `namespace Papers.arxiv_2310_12239` under standard L
 - **Title**: *On the Space Usage of Approximate Distance Oracles with Sub-2 Stretch*
 - **Author(s)**: Tsvi Kopelowitz, Ariel Korin, Liam Roditty
 - **Copyright**: Copyright © 2023 Tsvi Kopelowitz, Ariel Korin, Liam Roditty (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.12239v1 (`arXiv:2310.12239v1`)
+- **Source**: https://arxiv.org/abs/2310.12239v2 (`arXiv:2310.12239v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -76,7 +78,7 @@ All declarations below live in `namespace Papers.arxiv_2310_12239`.
 
 ## Formalization Notes
 
-### Claim 4.2 (`clm:stretch analysis`, `main.tex:558-561`, `arXiv:2310.12239v1`)
+### Claim 4.2 (`clm:stretch analysis`, `main.tex:558-561`, `arXiv:2310.12239v2`)
 
 In `main.tex:559`, Claim 4.2 states the upper bound on the oracle's distance estimate as
 $$d(u, v) \le \hat{d}(u, v) \le 2 d(u, v) + 1 - \operatorname{rad}_G(\hat{c} n^{3\alpha}),$$

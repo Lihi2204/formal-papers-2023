@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Maier, Camille Castera, Peter Ochs,
    "Near-optimal Closed-loop Method via Lyapunov Damping for Convex Optimization",
-   arXiv:2311.10053, https://arxiv.org/abs/2311.10053v1. Original paper copyright (c) 2023 the
+   arXiv:2311.10053, https://arxiv.org/abs/2311.10053v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Severin Maier, Camille Castera, and Peter Ochs,
 "Near-optimal Closed-loop Method via Lyapunov Damping for Convex Optimization",
-arXiv:2311.10053 (v1), https://arxiv.org/abs/2311.10053v1.
+arXiv:2311.10053 (v2), https://arxiv.org/abs/2311.10053v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -39,7 +39,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Core problem setting, trajectory predicates, asymptotic comparison bridge, and Lyapunov energy
 identities for Severin Maier, Camille Castera, and Peter Ochs, *Near-optimal Closed-loop Method
-via Lyapunov Damping for Convex Optimization* (`arXiv:2311.10053v1`).
+via Lyapunov Damping for Convex Optimization* (`arXiv:2311.10053v2`).
 
 Given a smooth convex lower-bounded objective `f : H → ℝ` on a real Hilbert space `H` with infimum
 `fStar f = sInf (Set.range f)`, the Inertial Damped Gradient (`IsIDGSolution`) system on `[t₀, +∞)`
@@ -88,7 +88,7 @@ autonomous closed-loop Lyapunov Damping (`IsLDSolution`) system.
 
 ## Source correspondence
 
-Read against `arxiv.tex` (`arXiv:2311.10053v1`):
+Read against `arxiv.tex` (`arXiv:2311.10053v2`):
 
 * Section 1 (`lines 109–196`): `\label{eq::AVD}` (`Papers.arxiv_2311_10053.IsAVDSolution`),
   `\label{eq::IDG}`

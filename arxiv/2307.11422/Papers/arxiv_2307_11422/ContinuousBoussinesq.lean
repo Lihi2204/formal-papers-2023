@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishan Chand, Henrik Rosenberger, Benjamin
    Sanderse, "A pressure-free long-time stable reduced-order model for two-dimensional
-   Rayleigh-B\'enard convection", arXiv:2307.11422 (v1), https://arxiv.org/abs/2307.11422v1, DOI:
+   Rayleigh-B\'enard convection", arXiv:2307.11422 (v2), https://arxiv.org/abs/2307.11422v2, DOI:
    https://doi.org/10.1063/5.0168857. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 Formalizes the continuous dimensionless Rayleigh–Bénard convection (RBC) setup, boundary conditions,
 energy-neutrality identities, and global transport/statistical diagnostics from Sections 2 and 4 of
 K. Chand, H. Rosenberger, and B. Sanderse, *A pressure-free long-time stable reduced-order model
-for two-dimensional Rayleigh-Bénard convection* (`arXiv:2307.11422v1`, *Chaos* 34, 2024).
+for two-dimensional Rayleigh-Bénard convection* (`arXiv:2307.11422v2`, *Chaos* 34, 2024).
 
 ## Main declarations
 

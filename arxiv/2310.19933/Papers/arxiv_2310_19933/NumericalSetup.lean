@@ -34,7 +34,7 @@ Formalizes the numerical simulation set-up, coupled individual-based to rescaled
 parameter scaling, quadratic benchmark trade-off functions, probability/CFL admissibility across
 the tested asymptotic regime, and Gaussian-localized initial conditions under standard Lean axioms
 from T. Lorenzi, F. R. Macfarlane, and K. J. Painter, *Derivation and travelling wave analysis of
-phenotype-structured haptotaxis models of cancer invasion* (`arXiv:2310.19933v2`).
+phenotype-structured haptotaxis models of cancer invasion* (`arXiv:2310.19933v3`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
 
 ## Source correspondence
 
-* `Arxiv_Final.tex` (`arXiv:2310.19933v2`):
+* `Arxiv_Final.tex` (`arXiv:2310.19933v3`):
   * Section 5.1.1 (rescaled lattice variables and coupled parameter schedule bridging
     Eq. (3.1) and Eq. (4.1)): `rescaledIbTime`,
     `rescaledIbPopDensity`, `rescaledIbCellDensity`, `rescaledRandProb`, `rescaledHaptoScale`,
@@ -81,7 +81,7 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
 
 ## Formalization Notes
 
-* Section 5.1.1 (`Arxiv_Final.tex`, lines 473–485, `arXiv:2310.19933v2`): the rescaled
+* Section 5.1.1 (`Arxiv_Final.tex`, lines 473–485, `arXiv:2310.19933v3`): the rescaled
   time-grid remark `t_k ↦ t_k / ε = k * τ / ε` (line 473) introduces a clock-step `τ / ε`
   in the unrescaled time variable, whereas the coupled parameter schedule
   `(θ, η, β) = ((2 τ / Δx²) ε², (2 EMax τ / Δx²) ε, (2 τ / Δy²) ε²)` (line 482) and the

@@ -1,12 +1,14 @@
-# Formalization of *A Probabilistic Perspective on Feller, Pollard and the Complete Monotonicity of the Mittag-Leffler Function* (`arXiv:2301.01466v1`)
+# Formalization of *A Probabilistic Perspective on Feller, Pollard and the Complete Monotonicity of the Mittag-Leffler Function* (`arXiv:2301.01466v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record formula discrepancies and omitted parameter conditions identified in `MittagLeffler.tex` (`arXiv:2301.01466v1`, Publication Date `2023-01-04`, CC BY 4.0) during formalization, together with their repaired formal statements and compiling counterexamples in `Papers/arxiv_2301_01466/`.
+The notes below record formula discrepancies and omitted parameter conditions identified in `MittagLeffler.tex` (`arXiv:2301.01466v2`, Publication Date `2023-01-04`, CC BY 4.0) during formalization, together with their repaired formal statements and compiling counterexamples in `Papers/arxiv_2301_01466/`.
 
 ### 1. Omitted $\Gamma(\gamma)\,x^{\beta - 1}$ Factor in Eq. (49) (Theorem 3, Section 5)
 
-- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v1`), Section 5, Theorem 3, Eq. (49) (lines 1098–1105).
+- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v2`), Section 5, Theorem 3, Eq. (49) (lines 1098–1105).
 - **Source statement**:
   $$E_{\alpha, \beta}^\gamma(-\lambda x^\alpha) = \int_0^\infty w_{\alpha, \beta}^\gamma(x \mid t)\,t^{-1} e^{-\lambda t}\,dt = \int_0^\infty e^{-\lambda x^\alpha t}\,dP_{\alpha, \beta}^\gamma(t).$$
 - **Note**: The first equality omits the prefactor $\Gamma(\gamma)\,x^{\beta - 1}$ on the left-hand side. In the proof immediately following (lines 1151–1162) and in the commutative diagram Eq. (53) (line 1196), the author correctly derives
@@ -20,7 +22,7 @@ The notes below record formula discrepancies and omitted parameter conditions id
 
 ### 2. Omitted $1 / \Gamma(\gamma)$ Factor in the First Line of Eq. (50) (Theorem 3, Section 5)
 
-- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v1`), Section 5, Theorem 3, Eq. (50) (lines 1107–1110).
+- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v2`), Section 5, Theorem 3, Eq. (50) (lines 1107–1110).
 - **Source statement**:
   $$P_{\alpha, \beta}^\gamma(t) = \int_0^t w_{\alpha, \beta}^\gamma(1 \mid u)\,u^{-1}\,du \equiv \frac{1}{\Gamma(\gamma)} \int_0^t \{\rho_{\alpha, \beta}^\gamma \star f_\alpha(\cdot \mid u)\}(1)\,u^{\gamma - 1}\,du = \frac{1}{\Gamma(\gamma)} \int_0^t \{\rho_{\alpha, \beta}^\gamma \star f_\alpha\}(u^{-1/\alpha})\,u^{(\beta - 1)/\alpha - 1}\,du.$$
 - **Note**: Because $w_{\alpha, \beta}^\gamma(1 \mid u) = u^\gamma \{\rho_{\alpha, \beta}^\gamma \star f_\alpha(\cdot \mid u)\}(1)$ (Proposition 3, Eq. (44)), the first integral lacks the factor $1 / \Gamma(\gamma)$ that is present in the second and third lines of Eq. (50) and in line 1165 of the proof.
@@ -30,7 +32,7 @@ The notes below record formula discrepancies and omitted parameter conditions id
 
 ### 3. Integration-Variable Typo in Eq. (36) (Section 4.1)
 
-- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v1`), Section 4.1, Eq. (36) (line 902).
+- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v2`), Section 4.1, Eq. (36) (line 902).
 - **Source statement**: $P_\alpha(t) = \int_0^t w_\alpha(1 \mid t)\,u^{-1}\,du$.
 - **Note**: The upper integration limit $t$ appears in place of the dummy integration variable $u$ in $w_\alpha(1 \mid u)$. Because $w_\alpha(1 \mid t) > 0$ is constant in $u$, the literal integral $\int_0^t w_\alpha(1 \mid t)\,u^{-1}\,du$ diverges to $+\infty$.
 - **Amended formalization & compiling counterexamples**:
@@ -39,7 +41,7 @@ The notes below record formula discrepancies and omitted parameter conditions id
 
 ### 4. Divergence at $s = 0$ in Eq. (4) (Section 1.1)
 
-- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v1`), Section 1.1 (Definitions), Eq. (4) (lines 302–305).
+- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v2`), Section 1.1 (Definitions), Eq. (4) (lines 302–305).
 - **Source statement**: $\int_0^\infty e^{-s x} E_\alpha(-\lambda x^\alpha)\,dx = s^{\alpha - 1} / (\lambda + s^\alpha)$ for $\mathrm{Re}(s) \ge 0$.
 - **Note**: Because $0 < \alpha < 1$, the Laplace transform $s^{\alpha - 1} / (\lambda + s^\alpha)$ blows up as $s \to 0^+$ (and $E_\alpha(-\lambda x^\alpha) \sim (\lambda \Gamma(1 - \alpha))^{-1} x^{-\alpha}$ is not integrable on $(0, \infty)$), so the identity fails at $s = 0$ and holds strictly for $\mathrm{Re}(s) > 0$ (in particular $s > 0$ on $\mathbb{R}$).
 - **Amended formalization & compiling counterexample**:
@@ -48,7 +50,7 @@ The notes below record formula discrepancies and omitted parameter conditions id
 
 ### 5. Omitted Parameter Bounds $\alpha \gamma \le \beta \le 1$ and $\beta < \alpha \gamma + 1$ in Section 6
 
-- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v1`), Section 6 (An Alternative Representation), Eqs. (55)–(57) (lines 1259–1286).
+- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v2`), Section 6 (An Alternative Representation), Eqs. (55)–(57) (lines 1259–1286).
 - **Source statement**: States the Laplace and Stieltjes representations and complete monotonicity of $x^{\beta - 1} E_{\alpha, \beta}^\gamma(-\lambda x^\alpha)$ without restricting $\beta \le 1$ or $\beta < \alpha \gamma + 1$.
 - **Note**:
   - When $\beta > 1$, the derivative $(d/dx)\bigl(x^{\beta - 1} E_{\alpha, \beta}^\gamma(-\lambda x^\alpha)\bigr) = x^{\beta - 2} E_{\alpha, \beta - 1}^\gamma(-\lambda x^\alpha)$ is positive for small $x > 0$, so $x \mapsto x^{\beta - 1} E_{\alpha, \beta}^\gamma(-\lambda x^\alpha)$ is not completely monotone on $(0, \infty)$.
@@ -59,7 +61,7 @@ The notes below record formula discrepancies and omitted parameter conditions id
 
 ### 6. Divergence of the Stieltjes Integral for $s_{\alpha, \beta}^\gamma(u \mid t)$ on $1 / 2 < \alpha < 1$ (Section 6)
 
-- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v1`), Section 6, Stieltjes integral display for $s_{\alpha, \beta}^\gamma(u \mid t)$ (lines 1306–1317).
+- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v2`), Section 6, Stieltjes integral display for $s_{\alpha, \beta}^\gamma(u \mid t)$ (lines 1306–1317).
 - **Source statement**: $s^{\alpha \gamma - \beta} e^{-t s^\alpha} = \int_0^\infty (s + u)^{-1} s_{\alpha, \beta}^\gamma(u \mid t)\,du$, stated without restricting $\alpha \le 1 / 2$.
 - **Note**: For $1 / 2 < \alpha < 1$, $\cos(\pi \alpha) < 0$, so $s_{\alpha, \beta}^\gamma(u \mid t) = \pi^{-1} u^{\alpha \gamma - \beta} \exp(-t u^\alpha \cos(\pi \alpha)) \sin(t u^\alpha \sin(\pi \alpha) - \pi(\alpha \gamma - \beta))$ grows exponentially as $u \to \infty$ and $(s + u)^{-1} s_{\alpha, \beta}^\gamma(u \mid t)$ is not Lebesgue integrable on $(0, \infty)$. (By contrast, the Laplace representation for $s_{\alpha, \beta}^\gamma(u \mid t)$ and the un-swapped hybrid integral in lines 1321–1328 **do** hold on the full range $0 < \alpha < 1$, because $e^{-x u}$ dominates $\exp(-t u^\alpha \cos(\pi \alpha))$ for every $x > 0$.)
 - **Amended formalization & compiling counterexample**:
@@ -69,7 +71,7 @@ The notes below record formula discrepancies and omitted parameter conditions id
 
 ### 7. Signedness of $s_{\alpha, \beta}^\gamma(u \mid t)$ (Section 6)
 
-- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v1`), Section 6, lines 1299–1317.
+- **Source location**: `MittagLeffler.tex` (`arXiv:2301.01466v2`), Section 6, lines 1299–1317.
 - **Source statement**: Refers to $S_{\alpha, \beta}^\gamma(u \mid t)$ as a "distribution" with density $s_{\alpha, \beta}^\gamma(u \mid t) = \pi^{-1} \mathrm{Im}\{(u e^{-i\pi})^{\alpha \gamma - \beta} e^{-t (u e^{-i\pi})^\alpha}\}$.
 - **Note**: Even for $0 < \alpha < 1 / 2$ and $\alpha \gamma < \beta < 1$, the factor $\sin(t u^\alpha \sin(\pi \alpha) - \pi(\alpha \gamma - \beta))$ oscillates infinitely often between $+1$ and $-1$ as $u \to \infty$, so $s_{\alpha, \beta}^\gamma(\cdot \mid t)$ is a signed spectral density rather than a nonnegative probability density.
 - **Formalization & compiling counterexample**:
@@ -81,14 +83,14 @@ The notes below record formula discrepancies and omitted parameter conditions id
 - **Title**: *A Probabilistic Perspective on Feller, Pollard and the Complete Monotonicity of the Mittag-Leffler Function*
 - **Author(s)**: Nomvelo Karabo Sibisi
 - **Copyright**: Copyright © 2023 Nomvelo Karabo Sibisi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.01466 (`arXiv:2301.01466v1`, Publication Date `2023-01-04`; compiled LaTeX source `MittagLeffler.tex`); arXiv math.PR (2023)
+- **Source**: https://arxiv.org/abs/2301.01466 (`arXiv:2301.01466v2`, Publication Date `2023-01-04`; compiled LaTeX source `MittagLeffler.tex`); arXiv math.PR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory provides a complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of all mathematical definitions, propositions, integral identities, limit theorems, and complete-monotonicity results in Nomvelo Karabo Sibisi's paper (`arXiv:2301.01466v1`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
+This directory provides a complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of all mathematical definitions, propositions, integral identities, limit theorems, and complete-monotonicity results in Nomvelo Karabo Sibisi's paper (`arXiv:2301.01466v2`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
 All declarations live inside `namespace Papers.arxiv_2301_01466` and are stated directly on canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib`:
 

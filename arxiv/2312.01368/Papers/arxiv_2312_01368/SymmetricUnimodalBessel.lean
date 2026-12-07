@@ -14,8 +14,8 @@ module
 public import PaperLib.Probability.RandomWalk.LatticeWalk.HeatKernel
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Papers.arxiv_2312_01368.BesselRatio
 
+import Papers.arxiv_2312_01368.BesselRatio
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.FirstKind
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Turan
 import Mathlib.Analysis.PSeries
@@ -56,8 +56,7 @@ intended-domain non-vacuity witness.
 
 ## Source correspondence
 
-* `main.tex` (`\label{HWIdiscreteTorus}` proof and
-  `\label{cor_bessel}`):
+* `main.tex` (Theorem 4.1 proof and Lemma 4.2):
   - Lines 268–270 (1D simple random walk KL divergence identity and bound):
     `Papers.arxiv_2312_01368.contSrw1DMeasure`,
     `Papers.arxiv_2312_01368.klDiv_contSrw1DMeasure_eq`,
@@ -74,7 +73,7 @@ intended-domain non-vacuity witness.
 
 ## Formalization Notes
 
-* In `\label{cor_bessel}` (`main.tex` lines 281–284), the hypotheses `0 < t`, `0 ≤ d` (or replacing
+* In Lemma 4.2 (`main.tex` lines 281–284), the hypotheses `0 < t`, `0 ≤ d` (or replacing
   `d + d^2` by `|d| + d^2`), and integrability of `log (I_M(t) / I_{M - d}(t))` are omitted from
   the formal lemma statement:
   - Without `0 < t`, the bound fails at `t = -1, d = 2, M = 0`

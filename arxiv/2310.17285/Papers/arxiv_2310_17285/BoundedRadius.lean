@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alberto De Marchi, "Mixed-integer linearity in nonlinear optimization: a trust region approach",
-arXiv:2310.17285 (v1), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
+arXiv:2310.17285 (v3), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
 De Marchi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -13,12 +13,12 @@ public import «Papers».arxiv_2310_17285.SMIL
 import Mathlib.Topology.Sequences
 
 /-!
-# SMIL Execution Trajectories and Bounded Trust-Region Radii (`arXiv:2310.17285v1`)
+# SMIL Execution Trajectories and Bounded Trust-Region Radii (`arXiv:2310.17285v3`)
 
 This module formalizes Algorithm 1 execution trajectories, radius update rules, finite runs, and
 uniform trust-region radius lower bounds near noncritical points from Section 3.2 of Alberto
 De Marchi, *Mixed-integer linearity in nonlinear optimization: a trust region approach*
-(`arXiv:2310.17285v1`):
+(`arXiv:2310.17285v3`):
 
 - Algorithm 1 infinite execution trajectories `IsSMILAlgTrajectory` (with minimal backtracking
   contractions and fixed trust-region radius update parameters from `\eqref{eq:TRupdate}`),
@@ -51,7 +51,7 @@ De Marchi, *Mixed-integer linearity in nonlinear optimization: a trust region ap
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2310.17285v1`),
+Corresponds to `manuscript.tex` (`arXiv:2310.17285v3`),
 Section 3.2: radius update rules `\eqref{eq:TRupdate}` (`IsResetRadiusRule`,
 `IsFixedThreeBranchRule`), finite runs (`IsSMILFiniteRun`), and Lemma
 `\label{lem:noncriticalBoundedRadius}` (`exists_subseq_bounded_radius_of_reset`,

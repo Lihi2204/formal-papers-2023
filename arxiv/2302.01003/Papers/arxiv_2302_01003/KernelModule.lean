@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v1),
-https://arxiv.org/abs/2302.01003v1. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
+Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v2),
+https://arxiv.org/abs/2302.01003v2. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -30,7 +30,7 @@ $$\mathcal{M} = \left\{(f_1, \dots, f_n) \in \mathbb{A}^n \;\middle|\;
   \sum_{i=1}^n f_i(A_1^\top, \dots, A_k^\top) c_i = 0\right\}$$
 and its explicit finite basis construction — algebraically over arbitrary fields and computably
 over $\mathbb{Q}$ via list encodings — from Section 3 (Equation (3), Proposition 3) and Section 5
-of Ruiwen Dong, *Termination of linear loops under commutative updates* (`arXiv:2302.01003v1`).
+of Ruiwen Dong, *Termination of linear loops under commutative updates* (`arXiv:2302.01003v2`).
 
 ## Main declarations (all in `namespace Papers.arxiv_2302_01003`)
 
@@ -57,7 +57,7 @@ of Ruiwen Dong, *Termination of linear loops under commutative updates* (`arXiv:
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2302.01003v1`):
+Read against `main.tex` (`arXiv:2302.01003v2`):
 * Section 3 (, lines 312–317) & Section 5 (, lines 460–474):
   `stdBasisPolyTuple`, `phiEval`, `phiLinearMap`, `kernelSubmodule`.
 * Section 3, Proposition 3 (, lines 320–322) & Section 5 (lines 475–553):

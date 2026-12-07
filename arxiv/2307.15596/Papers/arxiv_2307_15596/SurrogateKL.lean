@@ -34,7 +34,7 @@ import Papers.arxiv_2307_15596.TameClosure
 # Section 3.3 (Part 3): KL Property of the Forward-Backward Surrogate (`Remark 3.23`)
 
 Formalization of `Remark 3.23` (`\label{remark KL}`, `main.tex:1296-1306`) of
-`arXiv:2307.15596v1` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
+`arXiv:2307.15596v2` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
 Boris S. Mordukhovich, Vo Thanh Phat, and Dat Ba Tran), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 

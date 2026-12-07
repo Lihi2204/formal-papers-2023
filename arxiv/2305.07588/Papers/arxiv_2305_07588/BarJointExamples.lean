@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joannes Vermant, Klara Stokes, "Structural
-   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v1),
-   https://arxiv.org/abs/2305.07588v1. Original paper copyright (c) 2023 the author(s), licensed
+   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v3),
+   https://arxiv.org/abs/2305.07588v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import TauCeti.Topology.Algebra.OrthogonalGroup
 # Bar-Joint Framework Examples, Maxwell Bounds, and the 3D Double Banana
 
 Formalizes the Section 3.2 planar triangle example and Section 4.1.2 (Maxwell bound, sparsity
-specialization, and the 3D double banana example) of Vermant and Stokes (`arXiv:2305.07588v1`).
+specialization, and the 3D double banana example) of Vermant and Stokes (`arXiv:2305.07588v3`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ specialization, and the 3D double banana example) of Vermant and Stokes (`arXiv:
 ## Source correspondence
 
 Corresponds to Section 3.2 Example (L490–555) and Section 4.1.2 (L1040–1085) of
-`arXiv:2305.07588v1` (`First_revision27August2024.tex`).
+`arXiv:2305.07588v3` (`First_revision27August2024.tex`).
 
 ## Formalization Notes
 

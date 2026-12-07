@@ -25,18 +25,18 @@ import TauCeti.Probability.Moments.Covariance
 /-!
 # Gaussian Moment Bounds and $L^p$ Integrability for ALDI Estimators
 
-Moment, matrix-norm, and empirical-statistic helpers, the Section C.2 Gaussian quadratic
+Moment, matrix-norm, and empirical-statistic helpers, the Appendix C.2 Gaussian quadratic
 exponential MGF and asymptotic limit lemmas, single-particle Gaussian moment-transfer bounds, and
 $L^p(\Omega)$ integrability (`MemLp`) of the mean-field estimators, IPS empirical covariance, and
 $\Delta_s$ for Diksha Bhandari, Jakiw Pidstrigach, and Sebastian Reich, *Affine Invariant ensemble
-transform methods to improve predictive uncertainty in neural networks* (`arXiv:2309.04742v1`),
+transform methods to improve predictive uncertainty in neural networks* (`arXiv:2309.04742v2`),
 under standard Lean axioms.
 
 ## Source correspondence
 
-- `journal.tex` (`arXiv:2309.04742v1`): Section 3.2
-  (`prop:apriori_moment_bound`, lines 651–656), Section C.2 (lines 1558–1636), and Section C.3
-  (`prop:convergence_estimators`, lines 1802–1949).
+- `journal.tex` (`arXiv:2309.04742v2`): Section 3.2 (Proposition 3
+  `prop:apriori_moment_bound`, lines 651–656), Appendix C.2 (lines 1558–1636), and Appendix C.3
+  (Proposition 6 `prop:convergence_estimators`, lines 1802–1949).
 
 ## Formalization notes
 
@@ -299,7 +299,7 @@ theorem rvLpNorm_le_mul_add_const_of_le {Ω : Type*} [MeasurableSpace Ω] (P : M
 
 end Helpers
 
-/-! ### 2. Section C.2 Gaussian Quadratic Exponential MGF and Limit -/
+/-! ### 2. Appendix C.2 Gaussian Quadratic Exponential MGF and Limit -/
 
 section GaussianMGF
 
@@ -320,7 +320,7 @@ theorem integrable_exp_mul_sq_gaussianReal {t : ℝ} (ht : t < 1 / 2) :
     0 ≤ (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(1 / 2 - t) * _ ^ 2))] using hf
 
 /-- **Gaussian quadratic exponential MGF**: `∫ exp (t * x^2) dN(0, 1) = (1 - 2 * t)^(-1 / 2)`
-for `t < 1 / 2` (`Section C.2`, `journal.tex:1603–1612`). -/
+for `t < 1 / 2` (`Appendix C.2`, `journal.tex:1603–1612`). -/
 theorem integral_exp_mul_sq_gaussianReal {t : ℝ} (ht : t < 1 / 2) :
     ∫ x : ℝ, Real.exp (t * x ^ 2) ∂(gaussianReal 0 1) = (1 - 2 * t) ^ (-1 / 2 : ℝ) := by
   have h2t : 0 < 1 - 2 * t := by linarith
@@ -364,7 +364,7 @@ theorem integrable_exp_avg_sq_pi_gaussianReal {J : ℕ} (hJ : 0 < J) {α : ℝ}
   simpa [hasFiniteIntegral_iff_norm, Real.norm_of_nonneg (Real.exp_nonneg _)] using
     hcomp.hasFiniteIntegral
 
-/-- **Product Gaussian quadratic exponential MGF** (`Section C.2`, `journal.tex:1600–1612`):
+/-- **Product Gaussian quadratic exponential MGF** (`Appendix C.2`, `journal.tex:1600–1612`):
 for `2 * α < J`, `∫ exp (α * (1 / J) * ∑_j Z_j^2) dN(0, 1)^J = (1 - 2 * α / J)^(-J / 2)`. -/
 theorem integral_exp_avg_sq_pi_gaussianReal {J : ℕ} (hJ : 0 < J) {α : ℝ}
     (hα : 2 * α < (J : ℝ)) :
@@ -390,7 +390,7 @@ theorem integral_exp_avg_sq_pi_gaussianReal {J : ℕ} (hJ : 0 < J) {α : ℝ}
   simp_rw [hfac, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
     ← Real.rpow_natCast _ J, ← Real.rpow_mul hbase.le]; congr 1; ring
 
-/-- **Section C.2 exponential limit** (`journal.tex:1613–1628`):
+/-- **Appendix C.2 exponential limit** (`journal.tex:1613–1628`):
 `(1 - 2 * α / J)^(-J / 2) → exp α` as `J → ∞`. -/
 theorem tendsto_one_sub_two_mul_div_rpow_exp (α : ℝ) :
     Tendsto (fun J : ℕ ↦ (1 - 2 * α / (J : ℝ)) ^ (-(J : ℝ) / 2)) atTop (𝓝 (Real.exp α)) := by

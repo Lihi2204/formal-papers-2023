@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, Anatoly Zavyalov,
-   "Transduction of Automatic Sequences and Applications", arXiv:2303.15203 (v1),
-   https://arxiv.org/abs/2303.15203v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Transduction of Automatic Sequences and Applications", arXiv:2303.15203 (v2),
+   https://arxiv.org/abs/2303.15203v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import TauCeti.Computability.DFAO
 
 Explicit finite-state automata and transducers from Section 5.1 and Appendix `RUNPROD1357` of
 Jeffrey Shallit and Anatoly Zavyalov, *Transduction of Automatic Sequences and Applications*
-(`arXiv:2303.15203v1`), formalized under standard Lean axioms:
+(`arXiv:2303.15203v2`), formalized under standard Lean axioms:
 
 1. `threesqDFAO` / `threesqDFA`: 6-state msd-2 automaton accepting `(N)₂` iff `N ∈ S₃`.
 2. `nuMod2DFAO`: 3-state msd-2 DFAO `NU_MOD2` computing `ν₂(n) mod 2`.

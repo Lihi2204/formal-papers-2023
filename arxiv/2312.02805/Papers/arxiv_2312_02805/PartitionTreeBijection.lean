@@ -14,15 +14,14 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Data.ZMod.Basic
 public import Papers.arxiv_2312_02805.SpecialPartitions
 public import TauCeti.Combinatorics.TreeWalk.Leading
-import all TauCeti.Combinatorics.TreeWalk.Leading
 
 /-!
 # Special Symmetric Partitions and the Closed-Walk Tree Bijection
 
-Section 3.1 combinatorial core of `arXiv:2312.02805v1` under standard Lean axioms: Remark 3.2
-(`not_isTree_walkGraph_of_unique_step`), Properties 1–3, Lemma 3.3, Proposition 3.5
+Section 3.1 combinatorial core of `arXiv:2312.02805v1` under standard Lean axioms: Remark 1.3
+(`not_isTree_walkGraph_of_unique_step`), Properties 1–3, Lemma 1.4, Proposition 1.6
 (`gammaPiEquivLooplessTreeWalk`), vertex degrees of `partitionGraph π` on `NC_2(2m)`, and the
-rooted planar tree / `ClosedTreeWalk` isomorphism bridge (`Proposition 2.2(a)`).
+rooted planar tree / `ClosedTreeWalk` isomorphism bridge (`Proposition 1.2(a)`).
 -/
 
 public section
@@ -31,7 +30,7 @@ namespace Papers.arxiv_2312_02805
 
 open Finset
 
-/-! ### Step-edge helpers and Remark 3.2 -/
+/-! ### Step-edge helpers and Remark 1.3 -/
 
 private def walkVert {k : ℕ} (σ : Finpartition (univ : Finset (Fin k))) (j : Fin k) : σ.parts :=
   ⟨σ.part j, σ.part_mem.2 (mem_univ j)⟩
@@ -148,8 +147,8 @@ private theorem finpartition_eq_of_le_of_card_parts_eq {α : Type*} [LinearOrder
     exact hU'eq ▸ hxU'
   exact heq ▸ hV
 
-/-- Remark 3.2: if a loopless closed walk traverses some edge at only one step, `walkGraph σ` is
-not a tree. -/
+/-- Section 3.1 Remark 1.3 (`main.tex:1108`): if a loopless closed walk traverses
+some edge at only one step, `walkGraph σ` is not a tree. -/
 theorem not_isTree_walkGraph_of_unique_step {k : ℕ} (hk : 0 < k)
     {σ : Finpartition (univ : Finset (Fin k))} (hloop : IsLooplessWalk σ) (j₀ : Fin k)
     (huniq : ∀ j : Fin k,
@@ -356,7 +355,8 @@ private theorem stepSide_walkVertAt_step {k : ℕ} (hk : 0 < k)
     fin_cases a <;> fin_cases b <;> intro h <;> first | exact (h rfl).elim | decide
   · rw [by_contra fun hne => hjm (hiff.1 fun h => hne h.symm), sub_self]
 
-/-- Lemma 3.3: in a loopless tree walk, every block of `edgePartition σ` has even cardinality. -/
+/-- Section 3.1 Lemma 1.4 (`main.tex:1170`): in a loopless tree walk, every block of
+`edgePartition σ` has even cardinality. -/
 theorem even_card_of_isLooplessWalk_isTree {k : ℕ}
     {σ : Finpartition (univ : Finset (Fin k))} (hloop : IsLooplessWalk σ)
     (htree : (walkGraph σ).IsTree) {V : Finset (Fin k)} (hV : V ∈ (edgePartition σ).parts) :
@@ -417,7 +417,8 @@ private theorem walkVert_partPerm_edgePartition_eq {k : ℕ}
       (h1.symm ▸ hside)).elim
   · exact h2.symm
 
-/-- Proposition 3.5 (forward): for any loopless tree walk `σ`, `edgePartition σ ∈ SS(k)`. -/
+/-- Section 3.1 Proposition 1.6 (forward, `main.tex:1185`): for any loopless
+tree walk `σ`, `edgePartition σ ∈ SS(k)`. -/
 theorem edgePartition_mem_specialSymmetricFinset {k : ℕ}
     {σ : Finpartition (univ : Finset (Fin k))} (hloop : IsLooplessWalk σ)
     (htree : (walkGraph σ).IsTree) : edgePartition σ ∈ specialSymmetricFinset k := by
@@ -669,7 +670,8 @@ theorem card_edgeFinset_partitionGraph {k : ℕ} {π : Finpartition (univ : Fins
   rw [heq, card_edgeFinset_walkGraph_eq_card_edgePartition (isLooplessWalk_gammaPi hπ),
     edgePartition_gammaPi_eq hπ]
 
-/-- Proposition 3.5 (converse): for `0 < k` and `π ∈ SS(k)`, `partitionGraph π` is a tree. -/
+/-- Section 3.1 Proposition 1.6 (converse, `main.tex:1185`): for `0 < k` and
+`π ∈ SS(k)`, `partitionGraph π` is a tree. -/
 theorem isTree_partitionGraph {k : ℕ} (hk : 0 < k) {π : Finpartition (univ : Finset (Fin k))}
     (hπ : π ∈ specialSymmetricFinset k) : (partitionGraph π).IsTree := by
   rw [partitionGraph_def]; have hedge := edgePartition_gammaPi_eq hπ
@@ -866,20 +868,6 @@ theorem closedTreeWalkGraph_adj {m : ℕ} (w : TauCeti.TreeWalk.ClosedTreeWalk m
     (closedTreeWalkGraph w).Adj u v ↔ u ≠ v ∧ ∃ j < 2 * m,
       (w.1 j = u.1 ∧ w.1 (j + 1) = v.1) ∨ (w.1 j = v.1 ∧ w.1 (j + 1) = u.1) := by rfl
 
-private def cyclicWalkVert {m : ℕ} (hm : 0 < m) (π : Finpartition (univ : Finset (Fin (2 * m))))
-    (i : Fin (2 * m + 1)) : (gammaPi π).parts :=
-  walkVert (gammaPi π) ⟨i.val % (2 * m), Nat.mod_lt _ (by omega)⟩
-
-private theorem cyclicWalkVert_castSucc {m : ℕ} (hm : 0 < m)
-    (π : Finpartition (univ : Finset (Fin (2 * m)))) (a : Fin (2 * m)) :
-    cyclicWalkVert hm π a.castSucc = walkVert (gammaPi π) a := by
-  dsimp only [cyclicWalkVert]; congr 1; ext; exact Nat.mod_eq_of_lt a.isLt
-
-private theorem cyclicWalkVert_succ {m : ℕ} (hm : 0 < m)
-    (π : Finpartition (univ : Finset (Fin (2 * m)))) (a : Fin (2 * m)) :
-    cyclicWalkVert hm π a.succ = walkVert (gammaPi π) (cyclicShiftPerm (2 * m) a) := by
-  dsimp only [cyclicWalkVert]; congr 1; ext; exact (val_cyclicShiftPerm a).symm
-
 private theorem mem_closedTreeWalkVerts_of_lt {m : ℕ} (w : TauCeti.TreeWalk.ClosedTreeWalk m)
     {j : ℕ} (hj : j < 2 * m) : w.1 j ∈ closedTreeWalkVerts w :=
   mem_filter.2 ⟨mem_range.2 ((w.2.1.le_self j hj.le).trans_lt (Nat.lt_succ_of_lt hj)),
@@ -902,7 +890,7 @@ private noncomputable def noncrossingPairingEquivClosedTreeWalkPos {m : ℕ} (hm
     noncrossingPairingFinset (2 * m) ≃ TauCeti.TreeWalk.ClosedTreeWalk m := by
   have : NeZero m := ⟨hm.ne'⟩
   let toFun : noncrossingPairingFinset (2 * m) → TauCeti.TreeWalk.ClosedTreeWalk m := fun π =>
-    ⟨TauCeti.TreeWalk.canonicalWalk (cyclicWalkVert hm π.1), by
+    ⟨TauCeti.TreeWalk.canonicalWalk (TauCeti.TreeWalk.cyclicPath (walkVert (gammaPi π.1))), by
       obtain ⟨hss, hcard_π⟩ := mem_specialSymmetric_and_card_of_noncrossingPairing π.2
       have h_no_sing : ∀ i : Fin (2 * m), ∃ j ≠ i,
           s(walkVert (gammaPi π.1) j, walkVert (gammaPi π.1) (finRotate (2 * m) j)) =
@@ -920,8 +908,9 @@ private noncomputable def noncrossingPairingEquivClosedTreeWalkPos {m : ℕ} (hm
       exact ⟨TauCeti.TreeWalk.isTreeWalk_canonicalWalk_cyclic (walkVert (gammaPi π.1))
         h_no_sing himage, fun i hi => TauCeti.TreeWalk.canonicalWalk_eq_zero _ hi⟩⟩
   have hinj : Function.Injective toFun := fun π₁ π₂ hEq => Subtype.ext <| by
-    have hval : ∀ t, TauCeti.TreeWalk.canonicalWalk (cyclicWalkVert hm π₁.1) t =
-        TauCeti.TreeWalk.canonicalWalk (cyclicWalkVert hm π₂.1) t :=
+    have hval : ∀ t,
+        TauCeti.TreeWalk.canonicalWalk (TauCeti.TreeWalk.cyclicPath (walkVert (gammaPi π₁.1))) t =
+        TauCeti.TreeWalk.canonicalWalk (TauCeti.TreeWalk.cyclicPath (walkVert (gammaPi π₂.1))) t :=
       fun t => congrFun (congrArg Subtype.val hEq) t
     rw [← edgePartition_gammaPi_eq (mem_specialSymmetric_and_card_of_noncrossingPairing π₁.2).1,
       ← edgePartition_gammaPi_eq (mem_specialSymmetric_and_card_of_noncrossingPairing π₂.2).1]
@@ -930,12 +919,17 @@ private noncomputable def noncrossingPairingEquivClosedTreeWalkPos {m : ℕ} (hm
     have hiff : ∀ π : Finpartition (univ : Finset (Fin (2 * m))),
         s((gammaPi π).part i, (gammaPi π).part (cyclicShiftPerm (2 * m) i)) =
           s((gammaPi π).part j, (gammaPi π).part (cyclicShiftPerm (2 * m) j)) ↔
-        s(TauCeti.TreeWalk.canonicalWalk (cyclicWalkVert hm π) i.castSucc.val,
-            TauCeti.TreeWalk.canonicalWalk (cyclicWalkVert hm π) i.succ.val) =
-          s(TauCeti.TreeWalk.canonicalWalk (cyclicWalkVert hm π) j.castSucc.val,
-            TauCeti.TreeWalk.canonicalWalk (cyclicWalkVert hm π) j.succ.val) := fun π => by
-      simp only [Sym2.eq_iff, TauCeti.TreeWalk.canonicalWalk_eq_iff, cyclicWalkVert_castSucc,
-        cyclicWalkVert_succ, Subtype.ext_iff, walkVert]
+        s(TauCeti.TreeWalk.canonicalWalk (TauCeti.TreeWalk.cyclicPath (walkVert (gammaPi π)))
+              i.castSucc.val,
+            TauCeti.TreeWalk.canonicalWalk (TauCeti.TreeWalk.cyclicPath (walkVert (gammaPi π)))
+              i.succ.val) =
+          s(TauCeti.TreeWalk.canonicalWalk (TauCeti.TreeWalk.cyclicPath (walkVert (gammaPi π)))
+              j.castSucc.val,
+            TauCeti.TreeWalk.canonicalWalk (TauCeti.TreeWalk.cyclicPath (walkVert (gammaPi π)))
+              j.succ.val) := fun π => by
+      simp only [Sym2.eq_iff, TauCeti.TreeWalk.canonicalWalk_eq_iff,
+        TauCeti.TreeWalk.cyclicPath_castSucc, TauCeti.TreeWalk.cyclicPath_succ,
+        cyclicShiftPerm_def, Subtype.ext_iff, walkVert]
     rw [hiff π₁.1, hiff π₂.1, hval, hval, hval, hval]
   let _ : Fintype (TauCeti.TreeWalk.ClosedTreeWalk m) :=
     Fintype.ofEquiv _ (TauCeti.TreeWalk.closedTreeWalkEquiv m).symm
@@ -968,7 +962,9 @@ noncomputable def noncrossingPairingEquivClosedTreeWalk :
 noncomputable def partitionGraphIsoClosedTreeWalkGraph {m : ℕ} (hm : 0 < m)
     (π : noncrossingPairingFinset (2 * m)) :
     partitionGraph π.1 ≃g closedTreeWalkGraph (noncrossingPairingEquivClosedTreeWalk m π) := by
-  let w := noncrossingPairingEquivClosedTreeWalk m π; let v := cyclicWalkVert hm π.1
+  have : NeZero m := ⟨hm.ne'⟩
+  let w := noncrossingPairingEquivClosedTreeWalk m π
+  let v := TauCeti.TreeWalk.cyclicPath (walkVert (gammaPi π.1))
   have hw_eq : w.1 = TauCeti.TreeWalk.canonicalWalk v := by
     cases m with | zero => exact (lt_irrefl 0 hm).elim | succ _ => rfl
   let toFun : (gammaPi π.1).parts → closedTreeWalkVerts w := fun U =>
@@ -980,7 +976,8 @@ noncomputable def partitionGraphIsoClosedTreeWalkGraph {m : ℕ} (hm : 0 < m)
     dsimp only [toFun, walkVert]; rw [hw_eq]
     have hne := (gammaPi π.1).nonempty_of_mem_parts ((gammaPi π.1).part_mem.2 (mem_univ i))
     have hveq : v (((gammaPi π.1).part i).min' hne).castSucc = v i.castSucc := by
-      dsimp only [v]; rw [cyclicWalkVert_castSucc, cyclicWalkVert_castSucc]
+      dsimp only [v]
+      rw [TauCeti.TreeWalk.cyclicPath_castSucc, TauCeti.TreeWalk.cyclicPath_castSucc]
       exact walkVert_eq_of_mem (min'_mem _ hne)
     simpa only [Fin.val_castSucc] using (TauCeti.TreeWalk.canonicalWalk_eq_iff v _ _).2 hveq
   have hleft : ∀ U : (gammaPi π.1).parts, invFun (toFun U) = U := fun U => by
@@ -991,7 +988,8 @@ noncomputable def partitionGraphIsoClosedTreeWalkGraph {m : ℕ} (hm : 0 < m)
     rw [hw_eq] at hcw
     exact ((TauCeti.TreeWalk.canonicalWalk_eq_iff v
       ⟨(toFun (walkVert (gammaPi π.1) j)).1, mem_range.1 (mem_filter.1 (toFun _).2).1⟩
-      j.castSucc).1 hcw).trans (cyclicWalkVert_castSucc hm π.1 j)
+      j.castSucc).1 hcw).trans
+        (TauCeti.TreeWalk.cyclicPath_castSucc (walkVert (gammaPi π.1)) j)
   have hinj := Function.LeftInverse.injective hleft
   have hmem : ∀ (j : Fin (2 * m)) (A : (gammaPi π.1).parts),
       w.1 j.val = (toFun A).1 ↔ j ∈ A.1 := fun j A => by
@@ -1007,7 +1005,7 @@ noncomputable def partitionGraphIsoClosedTreeWalkGraph {m : ℕ} (hm : 0 < m)
       right_inv := fun x => Subtype.ext <| by
         have hx2m := lt_two_mul_of_mem_closedTreeWalkVerts hm x.2
         have hinv : invFun x = walkVert (gammaPi π.1) ⟨x.1, hx2m⟩ :=
-          cyclicWalkVert_castSucc hm π.1 ⟨x.1, hx2m⟩
+          TauCeti.TreeWalk.cyclicPath_castSucc (walkVert (gammaPi π.1)) ⟨x.1, hx2m⟩
         rw [hinv, htoFun ⟨x.1, hx2m⟩, (mem_filter.1 x.2).2]
       map_rel_iff' := fun {U W} => by
         change (closedTreeWalkGraph w).Adj (toFun U) (toFun W) ↔ (partitionGraph π.1).Adj U W

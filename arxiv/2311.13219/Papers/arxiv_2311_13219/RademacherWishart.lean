@@ -48,7 +48,7 @@ dual certificate `dualCertMatrix`, and Rademacher-Gaussian Wishart spectral norm
 
 ## Source correspondence
 
-Corresponds to `Adversarial_PhaseLift.tex`, Eq. (18), Section 4.1, and Lemma 5 of
+Corresponds to `Adversarial_PhaseLift.tex`, Eq. (23), Section 4.1, and Lemma 5 of
 `arXiv:2311.13219v1`.
 
 ## Formalization Notes
@@ -65,7 +65,7 @@ open scoped BigOperators ENNReal InnerProductSpace Matrix NNReal Topology
 
 namespace Papers.arxiv_2311_13219
 
-/-! ### 1. Subset Restriction, Common Helpers, and Expectation Identity Eq. (18) -/
+/-! ### 1. Subset Restriction, Common Helpers, and Expectation Identity Eq. (23) -/
 
 /-- Restricts a joint Gaussian-Rademacher sample `(a, ε)` on `Fin m` to the rows indexed by
 `S : Finset (Fin m)` via `S.equivFin.symm : Fin S.card ≃ S`. -/

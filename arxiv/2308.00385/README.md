@@ -1,5 +1,7 @@
 # Phase Retrieval in Fock Space and Perturbation of Liouville Sets
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Authors**: Philipp Grohs, Lukas Liehr, Martin Rathmair
@@ -59,7 +61,7 @@ All declarations depend only on **standard Lean axioms** (`propext`, `Classical.
 
 - **Title**: *Phase retrieval in Fock space and perturbation of Liouville sets*
 - **Authors**: Philipp Grohs, Lukas Liehr, Martin Rathmair
-- **Source**: `arXiv:2308.00385` (dated `2025-03-06`), *Revista Matemática Iberoamericana*, DOI: `10.4171/rmi/1517`
+- **Source**: `arXiv:2308.00385v3` (dated `2025-03-06`), *Revista Matemática Iberoamericana*, DOI: `10.4171/rmi/1517`
 
 The notes below record mathematical discrepancies in the compiled source `main.tex` (`arXiv:2308.00385`, dated `2025-03-06`), together with their committed Lean 4 counterexamples on genuine carriers and the corresponding repairs proved in `Papers/arxiv-2308.00385/`.
 

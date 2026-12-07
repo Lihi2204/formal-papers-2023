@@ -60,15 +60,15 @@ one-sided display calculus $\mathsf{D(Kt)}$:
 
 ## Source correspondence
 
-- `main.tex` (§3.3, Labeled Polytree): `LKtSeq.relGraph`,
+- `main_BSL.tex` (§3.3, lines 2374–2375, Labeled Polytree): `LKtSeq.relGraph`,
   `LKtSeq.IsPolytree`, `LKtDeriv.IsPolytreeDeriv`.
-- `main.tex`: `LKtDeriv.isPolytreeDeriv_of_isPolytree`,
+- `main_BSL.tex` (§3.3, lines 2378–2383): `LKtDeriv.isPolytreeDeriv_of_isPolytree`,
   `LKtDeriv.isPolytreeDeriv_formula`.
-- `main.tex` (`\label{def:lab-dis-trans}`, worked example): `LKtSeq.SubSeq`,
+- `main_BSL.tex` (§3.3, `def:lab-dis-trans`, lines 2388–2408, worked example): `LKtSeq.SubSeq`,
   `LKtSeq.subPolytree`, `ldkt`, `ldkt_of_rel_zero`, `ldkt_unfold_polytree`, `exampleSeq`,
   `ldkt_exampleSeq_w`, `ldkt_exampleSeq_v`, `ldkt_exampleSeq_u`.
-- `main.tex`: `ldkt_displayEquiv`.
-- `main.tex`: `LKtDeriv.toDKtDerivOfPolytree`,
+- `main_BSL.tex` (§3.3, lines 2410–2412): `ldkt_displayEquiv`.
+- `main_BSL.tex` (§3.3, lines 2416–2470): `LKtDeriv.toDKtDerivOfPolytree`,
   `LKtDeriv.toDKtDerivFormula`, `LKtDeriv.lab_to_dis_kt`.
 
 ## Formalization Notes
@@ -76,7 +76,7 @@ one-sided display calculus $\mathsf{D(Kt)}$:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -1152,7 +1152,7 @@ theorem ldkt_displayEquiv {P : Type u} {L : Type v} {Λ : LKtSeq P L} (hpoly : �
 
 end DisplayEquivLemma
 
-/-! ### Worked Example (`main.tex`, Section 3.3) -/
+/-! ### Worked Example (`main_BSL.tex`, Section 3.3, lines 2401–2408) -/
 
 section WorkedExample
 

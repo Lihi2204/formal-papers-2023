@@ -72,7 +72,7 @@ None in the sections formalized here; see `README.md#formalization-notes` for a 
 swap in the explicit Runge–Kutta stage equations of Section 3.4.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_00271
 
@@ -87,7 +87,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- Coupled second-order ODE residual
 $\frac{\mathrm{d}^2}{\mathrm{d}z^2}\mathbf{c}(z) + (U(z) + \Gamma^2)\mathbf{c}(z)$
 obtained after truncating the in-plane Fourier expansion to `n` reciprocal rods. -/
-noncomputable def coupledSchrodingerResidual (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ)
+@[expose] noncomputable def coupledSchrodingerResidual (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ)
     (c : ℝ → n → ℂ) (z : ℝ) : n → ℂ :=
   deriv (deriv c) z + (U z + Γ ^ 2) *ᵥ c z
 
@@ -135,7 +135,7 @@ variable {n : Type*} [Fintype n]
 
 /-- Incident wave vector $\boldsymbol{\tau}(z) = (-\mathrm{i}\frac{\mathrm{d}}{\mathrm{d}z} +
 \Gamma)\mathbf{c}(z)$. -/
-noncomputable def incidentWave (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (z : ℝ) : n → ℂ :=
+@[expose] noncomputable def incidentWave (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (z : ℝ) : n → ℂ :=
   (-I) • deriv c z + Γ *ᵥ c z
 
 /-- Definitional expansion of `incidentWave`. -/
@@ -144,7 +144,7 @@ lemma incidentWave_def (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (z : ℝ) :
 
 /-- Reflected wave vector $\boldsymbol{\rho}(z) = (\mathrm{i}\frac{\mathrm{d}}{\mathrm{d}z} +
 \Gamma)\mathbf{c}(z)$. -/
-noncomputable def reflectedWave (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (z : ℝ) : n → ℂ :=
+@[expose] noncomputable def reflectedWave (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (z : ℝ) : n → ℂ :=
   I • deriv c z + Γ *ᵥ c z
 
 /-- Definitional expansion of `reflectedWave`. -/
@@ -190,7 +190,7 @@ theorem recoverDeriv_of_waves (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (z :
 
 /-- Top Robin boundary condition $\boldsymbol{\tau}(0) = e_{j_0}$ representing a unit-amplitude
 incident plane wave in channel `j₀`. -/
-def HasTopIncidentBC [DecidableEq n] (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (j₀ : n) : Prop :=
+@[expose] def HasTopIncidentBC [DecidableEq n] (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (j₀ : n) : Prop :=
   incidentWave Γ c 0 = Pi.single j₀ 1
 
 /-- Definitional expansion of `HasTopIncidentBC`. -/
@@ -199,7 +199,7 @@ lemma hasTopIncidentBC_def [DecidableEq n] (Γ : Matrix n n ℂ) (c : ℝ → n 
 
 /-- Bottom Robin boundary condition $\boldsymbol{\rho}(z_e) = \mathbf{0}$ encoding no upward
 incoming wave from the bottom boundary $z = z_e$. -/
-def HasBottomReflectedBC (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (zₑ : ℝ) : Prop :=
+@[expose] def HasBottomReflectedBC (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (zₑ : ℝ) : Prop :=
   reflectedWave Γ c zₑ = 0
 
 /-- Definitional expansion of `HasBottomReflectedBC`. -/
@@ -215,7 +215,7 @@ section DiffractionIntensity
 /-- RHEED/TRHEPD reflected diffraction intensity $(\boldsymbol{\eta})_i$ in reciprocal rod `i`
 at incident wavenumber `γ`, altitude `θ₀`, projected incident wavevector `b₀`, and top reflected
 amplitude vector `ρ₀`. Vanishes for evanescent channels where `γ ^ 2 ≤ ‖b₀ + k i‖ ^ 2`. -/
-noncomputable def diffractionIntensity {d : ℕ} {n : Type*}
+@[expose] noncomputable def diffractionIntensity {d : ℕ} {n : Type*}
     (γ θ₀ : ℝ) (b₀ : EuclideanSpace ℝ (Fin d)) (k : n → EuclideanSpace ℝ (Fin d))
     (ρ₀ : n → ℂ) (i : n) : ℝ :=
   if γ ^ 2 > ‖b₀ + k i‖ ^ 2 then
@@ -265,7 +265,7 @@ variable {n : Type*} [Fintype n]
 $A = \begin{pmatrix} \frac{\mathrm{i}}{2}U\Gamma^{-1} + \mathrm{i}\Gamma &
 \frac{\mathrm{i}}{2}U\Gamma^{-1} \\ -\frac{\mathrm{i}}{2}U\Gamma^{-1} &
 -\frac{\mathrm{i}}{2}U\Gamma^{-1} - \mathrm{i}\Gamma \end{pmatrix}$. -/
-noncomputable def scatteringGen [DecidableEq n] (U Γ : Matrix n n ℂ) :
+@[expose] noncomputable def scatteringGen [DecidableEq n] (U Γ : Matrix n n ℂ) :
     Matrix (n ⊕ n) (n ⊕ n) ℂ :=
   let M := (I / 2) • (U * Γ⁻¹)
   Matrix.fromBlocks (M + I • Γ) M (-M) (-M - I • Γ)
@@ -278,7 +278,7 @@ lemma scatteringGen_def [DecidableEq n] (U Γ : Matrix n n ℂ) :
 
 /-- Joint scattering-wave state vector $(\boldsymbol{\tau}(z), \boldsymbol{\rho}(z))^\top \in
 \mathbb{C}^{n \oplus n}$. -/
-noncomputable def waveState (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (z : ℝ) : n ⊕ n → ℂ :=
+@[expose] noncomputable def waveState (Γ : Matrix n n ℂ) (c : ℝ → n → ℂ) (z : ℝ) : n ⊕ n → ℂ :=
   Sum.elim (incidentWave Γ c z) (reflectedWave Γ c z)
 
 /-- Definitional expansion of `waveState`. -/
@@ -452,7 +452,7 @@ $\frac{\max_{\mathbf{b}_0 \in B_0} \|\hat{\boldsymbol{\eta}}(\mathbf{b}_0) -
 \boldsymbol{\eta}_{\mathrm{ref}}(\mathbf{b}_0)\|}
 {\max_{\mathbf{b}_0 \in B_0} \|\boldsymbol{\eta}_{\mathrm{ref}}(\mathbf{b}_0)\|}$
 (`eorig` / `eacc` in Section 4) over a nonempty finite set `B₀` of incident wavevectors. -/
-noncomputable def rockingCurveRelError {W E : Type*} [SeminormedAddCommGroup E]
+@[expose] noncomputable def rockingCurveRelError {W E : Type*} [SeminormedAddCommGroup E]
     (B₀ : Finset W) (hB₀ : B₀.Nonempty) (ηHat ηRef : W → E) : ℝ :=
   (B₀.sup' hB₀ fun b₀ ↦ ‖ηHat b₀ - ηRef b₀‖) / (B₀.sup' hB₀ fun b₀ ↦ ‖ηRef b₀‖)
 

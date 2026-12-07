@@ -11,14 +11,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_02548.DynamicOreCycles
+public import Papers.arxiv_2303_02548.Basic
+
+import Papers.arxiv_2303_02548.DynamicOreCycles
+import Papers.arxiv_2303_02548.HamiltonianDynamic
+import Papers.arxiv_2303_02548.WalkLifting
 
 /-!
 # Ore and Dirac Theorems for Spanning $H$-Paths, Hamiltonian-Connectedness, and Dirac Corollaries
 
 This module completes Section 3 of Galeana-Sánchez and Vilchis-Alfaro (`arXiv:2303.02548`),
 formalizing the spanning $H$-path and Hamiltonian-connected $H$-path Ore theorems together with
-the dynamic Dirac corollaries (`Cor:Dynamic Dirac` and `Cor:Dynamic Dirac 3+`).
+the dynamic Dirac corollaries (Corollaries 12–13).
 
 ## Main declarations
 
@@ -36,9 +40,8 @@ the dynamic Dirac corollaries (`Cor:Dynamic Dirac` and `Cor:Dynamic Dirac 3+`).
 
 ## Source correspondence
 
-Corresponds to Section 3 (the Hamiltonian $H$-path and Hamiltonian-connected $H$-path theorems,
-`Cor:Dynamic Dirac`, and `Cor:Dynamic Dirac 3+`) of
-`main.tex` (lines 316–357).
+Corresponds to Section 3 Theorems 10–11 (`main.tex:342-348`), Corollary 12 (`main.tex:350-352`),
+and Corollary 13 (`main.tex:355-357`).
 
 ## Formalization Notes
 
@@ -165,8 +168,8 @@ end DynamicOrePaths
 
 section DynamicDirac
 
-/-- **Dynamic Dirac theorem (`Cor:Dynamic Dirac`) under `IsAdjDynamicEdgeSet`**: if `G` is
-finite, nonempty, every `auxGraph G H c u` is complete `k_u`-partite (`2 ≤ k_u`), and
+/-- **Dynamic Dirac theorem (Corollary 12, `main.tex:350-352`) under `IsAdjDynamicEdgeSet`**: if
+`G` is finite, nonempty, every `auxGraph G H c u` is complete `k_u`-partite (`2 ≤ k_u`), and
 `V(G).ncard ≤ 2 * adjDynamicDegree G H c u` for every `u ∈ V(G)`, then `G` admits a spanning
 dynamic `H`-cycle with at most one parallel-edge change. -/
 theorem hamiltonianDynamicCycle_of_dirac_adjDynamic {V E C : Type*} (G : Graph V E) [G.Loopless]
@@ -180,8 +183,8 @@ theorem hamiltonianDynamicCycle_of_dirac_adjDynamic {V E C : Type*} (G : Graph V
   have hv' := hdirac v hv
   omega
 
-/-- **Verbatim Dynamic Dirac theorem (`Cor:Dynamic Dirac`)** when `H` is loopless and complete
-multipartite, phrased directly in terms of `dynamicDegree G H c`. -/
+/-- **Verbatim Dynamic Dirac theorem (Corollary 12, `main.tex:350-352`)** when `H` is loopless and
+complete multipartite, phrased directly in terms of `dynamicDegree G H c`. -/
 theorem hamiltonianDynamicCycle_of_dirac_loopless_completeMultipartite {V E C : Type*}
     (G : Graph V E) [G.Loopless] (H : LoopedGraph C) (hloop : H.loopSet = ∅)
     (hcm : H.toSimpleGraph.IsCompleteMultipartite) (c : E(G) → C)
@@ -196,8 +199,8 @@ theorem hamiltonianDynamicCycle_of_dirac_loopless_completeMultipartite {V E C : 
   have hv' := hdirac v hv
   omega
 
-/-- **Dynamic Dirac theorem for `3+`-partite auxiliary graphs (`Cor:Dynamic Dirac 3+`) under
-`IsAdjDynamicEdgeSet`**: if `G` is finite, nonempty, every `auxGraph G H c u` is complete
+/-- **Dynamic Dirac theorem for `3+`-partite auxiliary graphs (Corollary 13, `main.tex:355-357`)
+under `IsAdjDynamicEdgeSet`**: if `G` is finite, nonempty, every `auxGraph G H c u` is complete
 `k_u`-partite (`3 ≤ k_u`), and `V(G).ncard + 1 ≤ 2 * adjDynamicDegree G H c u` for every
 `u ∈ V(G)`, then `G` admits a spanning `H`-cycle (`0` changes). -/
 theorem hamiltonianHCycle_of_dirac_k3_adjDynamic {V E C : Type*} (G : Graph V E) [G.Loopless]
@@ -214,7 +217,7 @@ theorem hamiltonianHCycle_of_dirac_k3_adjDynamic {V E C : Type*} (G : Graph V E)
   have hv' := hdirac v hv
   omega
 
-/-- **Verbatim Dynamic Dirac theorem (`Cor:Dynamic Dirac 3+`)** when `H` is loopless and
+/-- **Verbatim Dynamic Dirac theorem (Corollary 13, `main.tex:355-357`)** when `H` is loopless and
 complete multipartite, phrased directly in terms of `dynamicDegree G H c`. -/
 theorem hamiltonianHCycle_of_dirac_k3_loopless_completeMultipartite {V E C : Type*}
     (G : Graph V E) [G.Loopless] (H : LoopedGraph C) (hloop : H.loopSet = ∅)

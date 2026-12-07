@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takayuki Ishizaki, Taichi Ichimura,
    Takahiro Kawaguchi, Yuichiro Yano, Yuko Hanado, "Higher-Order Allan Variance for Atomic
-   Clocks of Arbitrary Order: Mathematical Foundation", arXiv:2302.05556 (v1),
+   Clocks of Arbitrary Order: Mathematical Foundation", arXiv:2302.05556 (v3),
    https://arxiv.org/abs/2302.05556, DOI: https://doi.org/10.1088/1681-7575/ad02fe. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 
 Formalization of Section III (`\label{sec:stationary}`, equations `(7)`–`(9)`, Theorem 1
 `\label{thm:IIDG}`, and the Section IV.A equation `(15)` forward-difference bridge) of
-`arXiv:2302.05556v1` (`manuscript4.0.tex`, lines 423–665 and 690)
+`arXiv:2302.05556v3` (`manuscript4.0.tex`, lines 423–665 and 690)
 under standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2302.05556v1` (`manuscript4.0.tex`):
+Corresponds to `arXiv:2302.05556v3` (`manuscript4.0.tex`):
 - Section III.A (`\eqref{eq:YNdef}`, `\eqref{eq:YNKrep}`, `\eqref{eq:XVun}`, lines 423–494):
   `aggregatedClockProcess`, `aggStateWeight`, `aggNoiseWeight`, `aggregatedStatePart`,
   `aggregatedNoisePart`, `aggregatedClockProcess_eq_add_ae`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeow Meng Chee, Quoc Tung Le, Hoang Ta, "On
    the Asymptotic Nonnegative Rank of Matrices and its Applications in Information Theory",
-   arXiv:2308.07187 (v1), https://arxiv.org/abs/2308.07187v1. Original paper copyright (c) 2023
+   arXiv:2308.07187 (v3), https://arxiv.org/abs/2308.07187v3. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Fractional Cover Number in the Asymptotic Spectrum of Nonnegative Matrices
 
-This module formalizes Subsection 4.2 of Chee–Le–Ta (`arXiv:2308.07187v1`), proving that the
+This module formalizes Subsection 4.2 of Chee–Le–Ta (`arXiv:2308.07187v3`), proving that the
 fractional cover number `F(A)` is a spectral point in `Order.AsymptoticSpectrum NonnegMatrixQuot`
 and establishing its incomparability with matrix rank.
 
@@ -40,7 +40,7 @@ and establishing its incomparability with matrix rank.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2308.07187v1`), Section 4.2
+Corresponds to `main.tex` (`arXiv:2308.07187v3`), Section 4.2
 (lines 781–920), including `\label{prop:fractionalcharacterization}`, monotonicity under `≤₊`,
 membership in `X(M_+, ≤_+)`, and the
 incomparability remark comparing `F` and `rank`.

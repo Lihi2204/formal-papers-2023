@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2305.17323"
-  description: "Lean 4 formalization of \"Some Primal-Dual Theory for Subgradient Methods for Strongly Convex Optimization\" (arXiv:2305.17323v2)."
+  description: "Lean 4 formalization of \"Some Primal-Dual Theory for Subgradient Methods for Strongly Convex Optimization\" (arXiv:2305.17323v5)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2305.17323"
     source_category: "arxiv"
     arxiv: "2305.17323"
-    arxiv_version: "v2"
+    arxiv_version: "v5"
     submitted_date: "2023-05-26"
     updated_date: "2024-12-29"
 

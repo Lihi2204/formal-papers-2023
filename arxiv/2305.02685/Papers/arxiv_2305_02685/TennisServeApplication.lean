@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Ciszewski, Jakob Söhl, Ton Leenen,
    Bart van Trigt, Geurt Jongbloed, "Testing for no effect in regression problems: a permutation
-   approach", arXiv:2305.02685 (v1), https://arxiv.org/abs/2305.02685v1. Original paper copyright
+   approach", arXiv:2305.02685 (v3), https://arxiv.org/abs/2305.02685v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 Formalizes the tennis serve application of Section 3.1 (`main.tex`, lines 389–485, Eq. (7),
 Figure 2 in `fig11.jpg`, and Figure 3 in `fig12.jpg`) of Ciszewski, Söhl, Leenen, van Trigt, and
-Jongbloed (`arXiv:2305.02685v1`):
+Jongbloed (`arXiv:2305.02685v3`):
 
 - **24-dimensional IMU time-series model (`fig11.jpg`)**: Four body segments (`Fin 4`: trunk
   `0` / `IMU0`, pelvis `1` / `IMU1`, upper arm `2` / `IMU2`, lower arm `3` / `IMU3`) $\times$ two
@@ -59,7 +59,7 @@ Jongbloed (`arXiv:2305.02685v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.02685v1`, Section 3.1):
+- `main.tex` (`arXiv:2305.02685v3`, Section 3.1):
   - Figure 2 (`fig11.jpg`): `trunkSegment`, `pelvisSegment`, `upperArmSegment`,
     `lowerArmSegment`, `accelerometerSensor`, `gyroscopeSensor`, `IMUSample`, `finrank_imuSample`,
     `IMUTimeSeries`, `IMUFeatureIndex`, `card_imuFeatureIndex`, `imuFourierProjection`,

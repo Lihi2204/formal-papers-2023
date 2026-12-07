@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 # Hydrodynamic Particle Content `P_w^{hydro}(ᾱ; 0)` (§5.4.1)
 
 Formalizes §5.4.1 of Etienne Granet, *"Wavelet representation of hardcore bosons"*,
-`arXiv:2303.17494v1`, under standard Lean axioms, together with shared asymptotic kernel bounds for
+`arXiv:2303.17494v2`, under standard Lean axioms, together with shared asymptotic kernel bounds for
 the off-diagonal relaxation modules:
 
 1. Free-evolution particle content expectation `obsBoxExpectation` (`⟨O_b(w)⟩_t`, `Eq. 892`,
@@ -36,7 +36,7 @@ the off-diagonal relaxation modules:
    witness `hydroParticleContent_wraparound_witness`, and transposed-argument counterexample
    `hydroParticle_transposed_arg_counterexample`.
 
-## Source correspondence (`main.tex`, `arXiv:2303.17494v1`)
+## Source correspondence (`main.tex`, `arXiv:2303.17494v2`)
 * `\label{palpha}` (Eqs. 892–938): `obsBoxExpectation`,
   `boxObsExpectationState_zero_potential_eq_obsBoxExpectation`, `hydroParticleContent`,
   `periodicTriangle`, `eq938Triangle`, `tendsto_hydroParticleContent_sub_periodicTriangle`,

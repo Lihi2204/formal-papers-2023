@@ -77,16 +77,16 @@ learning-based control.
 
 ## Source correspondence
 
-- `\label{lemma:tech conv equiv}` (`autosam.tex`):
+- Lemma C.1 (`autosam.tex:1459-1472`):
   `Papers.arxiv_2310_07039.tendsto_iSup_moment_iff_tendsto_iSup_prob`,
   `Papers.arxiv_2310_07039.tendsto_moment_iff_tendsto_prob`,
   `Papers.arxiv_2310_07039.tendsto_iSup_pow_iff_tendsto_iSup_prob_of_even`.
-- `\label{lem:sequence proof}` (`autosam.tex`):
+- Lemma C.2 (`autosam.tex:1490-1493`):
   `Papers.arxiv_2310_07039.mul_one_sub_one_sub_rpow_le_two_mul`,
   `Papers.arxiv_2310_07039.tendsto_mul_one_sub_one_sub_rpow`,
   `Papers.arxiv_2310_07039.limsup_mul_one_sub_one_sub_rpow_le`.
-- `\label{thm: online theorem}`,
-  `\label{thm: online theorem2}` (`autosam.tex`):
+- Theorem 6.4 (`autosam.tex:765-773`),
+  Theorem A.2 (`autosam.tex:1152-1159`):
   `Papers.arxiv_2310_07039.tendsto_zero_of_le_mul_add`,
   `Papers.arxiv_2310_07039.exists_eventually_le_mul_of_le_mul_add`,
   `Papers.arxiv_2310_07039.IsEventuallyContracting`,
@@ -96,18 +96,18 @@ learning-based control.
   `Papers.arxiv_2310_07039.tendsto_l1_expectation_zero_of_matrixSpectralRadius_lt_one`,
   `Papers.arxiv_2310_07039.exists_eventually_l1_expectation_le_mul_of_matrixSpectralRadius_lt_one`
   (perturbed linear recurrence).
-- `\label{eq:errordynmrac_nIMRACdiscrete}` (`autosam.tex`):
+- Equation (4) (`autosam.tex:914`):
   `Papers.arxiv_2310_07039.pendulumMatrix`,
   `Papers.arxiv_2310_07039.matrixSpectralRadius_pendulumMatrix_lt_one`,
   `Papers.arxiv_2310_07039.not_one_step_l1_contraction_pendulumMatrix`.
 
 ## Formalization Notes
 
-None in this module (`\label{lemma:tech conv equiv}` odd-moment counterexample is recorded in
+None in this module (the Lemma C.1 odd-moment counterexample is recorded in
 `Papers/arxiv_2310_07039/Errata.lean` and `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology
@@ -453,8 +453,12 @@ theorem tendsto_mul_one_sub_one_sub_rpow {p c : ℝ} (hp : 0 < p) (hc : 0 < c) :
 /-- Asymptotic upper bound `limsup_{x → ∞} x * (1 - (1 - 1 / x ^ (p + 1)) ^ (c * x ^ p)) ≤ 2 * c`
 for `p, c > 0`. -/
 theorem limsup_mul_one_sub_one_sub_rpow_le {p c : ℝ} (hp : 0 < p) (hc : 0 < c) :
-    Filter.limsup (fun x : ℝ ↦ x * (1 - (1 - 1 / x ^ (p + 1)) ^ (c * x ^ p))) atTop ≤ 2 * c := by
-  rw [(tendsto_mul_one_sub_one_sub_rpow hp hc).limsup_eq]
+    Filter.IsBoundedUnder (· ≤ ·) atTop
+        (fun x : ℝ ↦ x * (1 - (1 - 1 / x ^ (p + 1)) ^ (c * x ^ p))) ∧
+      Filter.limsup (fun x : ℝ ↦ x * (1 - (1 - 1 / x ^ (p + 1)) ^ (c * x ^ p))) atTop ≤ 2 * c := by
+  have hlim := tendsto_mul_one_sub_one_sub_rpow hp hc
+  refine ⟨hlim.isBoundedUnder_le, ?_⟩
+  rw [hlim.limsup_eq]
   linarith
 
 end SequenceProof
@@ -630,12 +634,12 @@ def IsEventuallyContracting {α : Type*} [PseudoMetricSpace α] (h : α → α) 
 /-- Definitional expansion of `IsEventuallyContracting`. -/
 theorem isEventuallyContracting_def {α : Type*} [PseudoMetricSpace α] (h : α → α) :
     IsEventuallyContracting h = (Continuous h ∧ ∃ N : ℕ, 1 ≤ N ∧ ∃ lam ∈ Set.Ico (0 : ℝ) 1,
-      ∀ x y : α, dist (h^[N] x) (h^[N] y) ≤ lam * dist x y) := rfl
+      ∀ x y : α, dist (h^[N] x) (h^[N] y) ≤ lam * dist x y) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isEventuallyContracting_iff {α : Type*} [PseudoMetricSpace α] {h : α → α} :
     IsEventuallyContracting h ↔ Continuous h ∧ ∃ N : ℕ, 1 ≤ N ∧ ∃ lam ∈ Set.Ico (0 : ℝ) 1,
-      ∀ x y : α, dist (h^[N] x) (h^[N] y) ≤ lam * dist x y := Iff.rfl
+      ∀ x y : α, dist (h^[N] x) (h^[N] y) ≤ lam * dist x y := by rfl
 
 /-- Every eventually contracting map on a nonempty complete metric space admits a unique fixed
 point. -/
@@ -673,11 +677,11 @@ noncomputable def matrixSpectralRadius {l : ℕ} (M : Matrix (Fin l) (Fin l) ℝ
 
 /-- Definitional expansion of `matrixSpectralRadius`. -/
 theorem matrixSpectralRadius_def {l : ℕ} (M : Matrix (Fin l) (Fin l) ℝ) :
-    matrixSpectralRadius M = spectralRadius ℂ (M.map (algebraMap ℝ ℂ)) := rfl
+    matrixSpectralRadius M = spectralRadius ℂ (M.map (algebraMap ℝ ℂ)) := by rfl
 
 @[simp, grind =]
 theorem matrixSpectralRadius_apply {l : ℕ} (M : Matrix (Fin l) (Fin l) ℝ) :
-    matrixSpectralRadius M = spectralRadius ℂ (M.map (algebraMap ℝ ℂ)) := rfl
+    matrixSpectralRadius M = spectralRadius ℂ (M.map (algebraMap ℝ ℂ)) := by rfl
 
 private lemma linfty_opNorm_map_algebraMap_complex {l : ℕ} (A : Matrix (Fin l) (Fin l) ℝ) :
     ‖A.map (algebraMap ℝ ℂ)‖ = ‖A‖ := by
@@ -1043,7 +1047,9 @@ theorem tendsto_l1_expectation_zero_of_matrixSpectralRadius_lt_one
     {M : Matrix (Fin l) (Fin l) ℝ} {ζ d : ℕ → Ω → Fin l → ℝ}
     (hrec : ∀ n ω, ζ (n + 1) ω = M *ᵥ ζ n ω + d n ω)
     (hM : matrixSpectralRadius M < 1)
+    (_hζ₀_meas : AEMeasurable (ζ 0) P)
     (hint₀ : Integrable (fun ω ↦ ∑ j, |ζ 0 ω j|) P)
+    (_hd_meas : ∀ n, AEMeasurable (d n) P)
     (hint_d : ∀ n, Integrable (fun ω ↦ ∑ j, |d n ω j|) P)
     (hd_lim : Tendsto (fun n ↦ ∫ ω, (∑ j, |d n ω j|) ∂P) atTop (𝓝 0)) :
     Tendsto (fun n ↦ ∫ ω, (∑ j, |ζ n ω j|) ∂P) atTop (𝓝 0) := by
@@ -1075,7 +1081,9 @@ theorem exists_eventually_l1_expectation_le_mul_of_matrixSpectralRadius_lt_one
     {M : Matrix (Fin l) (Fin l) ℝ} {ζ d : ℕ → Ω → Fin l → ℝ} {a : ℕ → ℝ}
     (hrec : ∀ n ω, ζ (n + 1) ω = M *ᵥ ζ n ω + d n ω)
     (hM : matrixSpectralRadius M < 1)
+    (_hζ₀_meas : AEMeasurable (ζ 0) P)
     (hint₀ : Integrable (fun ω ↦ ∑ j, |ζ 0 ω j|) P)
+    (_hd_meas : ∀ n, AEMeasurable (d n) P)
     (hint_d : ∀ n, Integrable (fun ω ↦ ∑ j, |d n ω j|) P)
     (ha_pos : ∀ᶠ n in atTop, 0 < a n)
     (ha_ratio : Tendsto (fun n ↦ a n / a (n + 1)) atTop (𝓝 1))
@@ -1129,19 +1137,19 @@ theorem pendulumMatrix_def (Δ K₁ K₂ : ℝ) :
       | 0, 0 => 1
       | 0, 1 => Δ
       | 1, 0 => -Δ * K₁
-      | 1, 1 => 1 - Δ * K₂ := rfl
+      | 1, 1 => 1 - Δ * K₂ := by rfl
 
 @[simp, grind =]
-theorem pendulumMatrix_zero_zero (Δ K₁ K₂ : ℝ) : pendulumMatrix Δ K₁ K₂ 0 0 = 1 := rfl
+theorem pendulumMatrix_zero_zero (Δ K₁ K₂ : ℝ) : pendulumMatrix Δ K₁ K₂ 0 0 = 1 := by rfl
 
 @[simp, grind =]
-theorem pendulumMatrix_zero_one (Δ K₁ K₂ : ℝ) : pendulumMatrix Δ K₁ K₂ 0 1 = Δ := rfl
+theorem pendulumMatrix_zero_one (Δ K₁ K₂ : ℝ) : pendulumMatrix Δ K₁ K₂ 0 1 = Δ := by rfl
 
 @[simp, grind =]
-theorem pendulumMatrix_one_zero (Δ K₁ K₂ : ℝ) : pendulumMatrix Δ K₁ K₂ 1 0 = -Δ * K₁ := rfl
+theorem pendulumMatrix_one_zero (Δ K₁ K₂ : ℝ) : pendulumMatrix Δ K₁ K₂ 1 0 = -Δ * K₁ := by rfl
 
 @[simp, grind =]
-theorem pendulumMatrix_one_one (Δ K₁ K₂ : ℝ) : pendulumMatrix Δ K₁ K₂ 1 1 = 1 - Δ * K₂ := rfl
+theorem pendulumMatrix_one_one (Δ K₁ K₂ : ℝ) : pendulumMatrix Δ K₁ K₂ 1 1 = 1 - Δ * K₂ := by rfl
 
 private lemma mat2_mul_entries (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     (A * B) 0 0 = A 0 0 * B 0 0 + A 0 1 * B 1 0 ∧

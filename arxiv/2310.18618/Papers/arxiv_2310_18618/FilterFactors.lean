@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haibo Li, "Subspace projection
-   regularization for large-scale Bayesian linear inverse problems", arXiv:2310.18618 (v1),
+   regularization for large-scale Bayesian linear inverse problems", arXiv:2310.18618 (v2),
    https://arxiv.org/abs/2310.18618. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import PaperLib.NumericalAnalysis.LinearAlgebra.WeightedMinNorm
 This module formalizes under standard Lean axioms the spectral convergence of generalized Lanczos
 Ritz pairs and the filtered GSVD representation of the subspace projection regularization iterate in
 Haibo Li, *Subspace projection regularization for large-scale Bayesian linear inverse problems*
-(`arXiv:2310.18618v1`, Section 4):
+(`arXiv:2310.18618v2`, Section 4):
 
 1. **Generalized Lanczos Ritz pairs, residual bounds, interlacing, and finite-step exactness**:
    unit `N⁻¹`-norm of `zRitz = V_k *ᵥ P_k.col i`, exact generalized residual identity and `N`-norm

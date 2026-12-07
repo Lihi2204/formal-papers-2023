@@ -1,5 +1,7 @@
 # Representation of Convex Geometries of Convex Dimension 3 by Spheres (`arXiv:2308.07384`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Kira Adaricheva, Arav Agarwal, and Na'ama Nevo**, *"Representation of convex geometries of convex dimension 3 by spheres"*, `arXiv:2308.07384` (2023).
 
 ## Formalization Notes

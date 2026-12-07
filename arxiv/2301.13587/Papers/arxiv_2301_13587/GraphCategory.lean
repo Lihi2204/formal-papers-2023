@@ -27,8 +27,8 @@ edges (allowing self-loops) and edge-preserving vertex maps from Section 2 of Go
   `CategoryTheory.Category FinSymGraph` where morphisms are `Digraph.Hom G.graph H.graph`.
 - `FinSymGraph.IsSimple`, `FinSymGraph.IsLoopedAt`: loopless (simple) graphs and looped vertices.
 - `FinSymGraph.IsInducedEmbedding`: injective edge-preserving and edge-reflecting morphisms.
-- `FinSymGraph.emptyGraph`, `FinSymGraph.isInitial_emptyGraph`: initial empty graph.
-- `FinSymGraph.loopPoint`, `FinSymGraph.isTerminal_loopPoint`: terminal looped vertex.
+- `FinSymGraph.emptyGraph`, `FinSymGraph.isInitialEmptyGraph`: initial empty graph.
+- `FinSymGraph.loopPoint`, `FinSymGraph.isTerminalLoopPoint`: terminal looped vertex.
 - `FinSymGraph.prod`: categorical product `G \times H`.
 - `FinSymGraph.sum`: disjoint union (coproduct) `G \oplus H`.
 - `FinSymGraph.quotient`: quotient graph by an equivalence relation on vertices, including
@@ -44,11 +44,11 @@ edges (allowing self-loops) and edge-preserving vertex maps from Section 2 of Go
     `FinSymGraph.prod`, `FinSymGraph.intervalGraph`.
   - Section 3 (`Non existence of cofibration category structure on`
     `(\mathcal{G}, \mathcal{W}_\times)`): `FinSymGraph.emptyGraph`,
-    `FinSymGraph.isInitial_emptyGraph`, `FinSymGraph.quotientByImage`, `FinSymGraph.pushout`,
+    `FinSymGraph.isInitialEmptyGraph`, `FinSymGraph.quotientByImage`, `FinSymGraph.pushout`,
     `FinSymGraph.isPushout_pushout`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_13587
 
@@ -72,7 +72,7 @@ scoped instance instFintypeV (G : FinSymGraph) : Fintype G.V := G.fintypeV
 namespace FinSymGraph
 
 /-- Construct a `FinSymGraph` from a symmetric relation on a finite type. -/
-def ofRel {V : Type} [Fintype V] (r : V → V → Prop) (hs : ∀ ⦃u v⦄, r u v → r v u) :
+@[expose] def ofRel {V : Type} [Fintype V] (r : V → V → Prop) (hs : ∀ ⦃u v⦄, r u v → r v u) :
     FinSymGraph where
   V := V
   graph := ⟨r⟩
@@ -90,20 +90,20 @@ theorem adj_comm (G : FinSymGraph) (u v : G.V) : G.Adj u v ↔ G.Adj v u :=
   ⟨fun h ↦ G.symm h, fun h ↦ G.symm h⟩
 
 /-- A vertex `v` of `G` is looped if `v` is adjacent to itself. -/
-def IsLoopedAt (G : FinSymGraph) (v : G.V) : Prop := G.Adj v v
+@[expose] def IsLoopedAt (G : FinSymGraph) (v : G.V) : Prop := G.Adj v v
 
 /-- Definitional unfolding of `IsLoopedAt`. -/
 lemma isLoopedAt_def (G : FinSymGraph) (v : G.V) : G.IsLoopedAt v = G.Adj v v := rfl
 
 /-- A graph in `FinSymGraph` is simple if it has no loops (`Digraph.IsLoopless`). -/
-def IsSimple (G : FinSymGraph) : Prop := G.graph.IsLoopless
+@[expose] def IsSimple (G : FinSymGraph) : Prop := G.graph.IsLoopless
 
 /-- Definitional unfolding of `IsSimple`. -/
 lemma isSimple_def (G : FinSymGraph) : G.IsSimple = G.graph.IsLoopless := rfl
 
 /-- Characterization of `IsSimple` via `IsLoopedAt`. -/
 @[simp] theorem isSimple_iff_not_isLoopedAt (G : FinSymGraph) :
-    G.IsSimple ↔ ∀ v : G.V, ¬ G.IsLoopedAt v := Iff.rfl
+    G.IsSimple ↔ ∀ v : G.V, ¬ G.IsLoopedAt v := by rfl
 
 instance : Category FinSymGraph where
   Hom G H := Digraph.Hom G.graph H.graph
@@ -134,7 +134,7 @@ theorem map_adj {G H : FinSymGraph} (f : G ⟶ H) {u v : G.V} (h : G.Adj u v) :
   f.map_rel h
 
 /-- An isomorphism in `FinSymGraph` yields a `Digraph.Iso`. -/
-def isoToDigraphIso {G H : FinSymGraph} (e : G ≅ H) : G.graph.Iso H.graph where
+@[expose] def isoToDigraphIso {G H : FinSymGraph} (e : G ≅ H) : G.graph.Iso H.graph where
   toFun := e.hom
   invFun := e.inv
   left_inv v := congrArg (fun k : G ⟶ G ↦ k v) e.hom_inv_id
@@ -149,7 +149,7 @@ def isoToDigraphIso {G H : FinSymGraph} (e : G ≅ H) : G.graph.Iso H.graph wher
      fun h ↦ map_adj e.hom h⟩
 
 /-- A `Digraph.Iso` between underlying graphs induces an isomorphism in `FinSymGraph`. -/
-def digraphIsoToIso {G H : FinSymGraph} (e : G.graph.Iso H.graph) : G ≅ H where
+@[expose] def digraphIsoToIso {G H : FinSymGraph} (e : G.graph.Iso H.graph) : G ≅ H where
   hom := ⟨e.toFun, fun h ↦ e.map_rel_iff.mpr h⟩
   inv := ⟨e.invFun, fun {a b} h ↦ by
     apply e.map_rel_iff.mp
@@ -177,7 +177,7 @@ theorem not_isSimple_of_hom {G H : FinSymGraph} (f : G ⟶ H) (hG : ¬ G.IsSimpl
 
 /-- A morphism `f : G ⟶ H` is an induced inclusion (embedding) if it is injective and reflects
 adjacency (`G.Adj u v ↔ H.Adj (f u) (f v)`). -/
-def IsInducedEmbedding {G H : FinSymGraph} (f : G ⟶ H) : Prop :=
+@[expose] def IsInducedEmbedding {G H : FinSymGraph} (f : G ⟶ H) : Prop :=
   Function.Injective f ∧ ∀ ⦃u v : G.V⦄, H.Adj (f u) (f v) → G.Adj u v
 
 /-- Definitional unfolding of `IsInducedEmbedding`. -/
@@ -219,7 +219,7 @@ theorem isInducedEmbedding_of_isIso {G H : FinSymGraph} (f : G ⟶ H) [IsIso f] 
   rwa [hu, hv] at h'
 
 /-- The induced subgraph of `G` on a vertex subset `S : Set G.V`. -/
-def induce (G : FinSymGraph) (S : Set G.V) [Fintype S] : FinSymGraph where
+@[expose] def induce (G : FinSymGraph) (S : Set G.V) [Fintype S] : FinSymGraph where
   V := S
   graph := G.graph.induce S
   symm := G.symm.induce S
@@ -230,7 +230,7 @@ def induce (G : FinSymGraph) (S : Set G.V) [Fintype S] : FinSymGraph where
   Digraph.induce_adj
 
 /-- Canonical induced inclusion morphism `G.induce S ⟶ G`. -/
-def induceHom (G : FinSymGraph) (S : Set G.V) [Fintype S] : G.induce S ⟶ G where
+@[expose] def induceHom (G : FinSymGraph) (S : Set G.V) [Fintype S] : G.induce S ⟶ G where
   toFun := Subtype.val
   map_rel' h := (induce_adj G S _ _).mp h
 
@@ -244,13 +244,13 @@ theorem isInducedEmbedding_induceHom (G : FinSymGraph) (S : Set G.V) [Fintype S]
   ⟨Subtype.val_injective, fun u v h ↦ (induce_adj G S u v).mpr h⟩
 
 /-- The empty graph on `Empty`, which is initial in `FinSymGraph`. -/
-def emptyGraph : FinSymGraph where
+@[expose] def emptyGraph : FinSymGraph where
   V := Empty
   graph := ⊥
   symm := Digraph.isSymmetric_bot
 
 /-- `emptyGraph` is an initial object in `FinSymGraph`. -/
-def isInitial_emptyGraph : IsInitial emptyGraph :=
+@[expose] def isInitialEmptyGraph : IsInitial emptyGraph :=
   IsInitial.ofUniqueHom
     (fun _G ↦ ⟨Empty.elim, fun {u} ↦ Empty.elim u⟩)
     (fun _ _ ↦ hom_ext fun u ↦ Empty.elim u)
@@ -260,7 +260,7 @@ theorem isEmpty_of_hom_emptyGraph {_G : FinSymGraph} (f : _G ⟶ emptyGraph) : I
   ⟨fun v ↦ Empty.elim (f v)⟩
 
 /-- The single looped vertex `K_1^\circ`, which is terminal in `FinSymGraph`. -/
-def loopPoint : FinSymGraph where
+@[expose] def loopPoint : FinSymGraph where
   V := Unit
   graph := ⊤
   symm := Digraph.isSymmetric_top
@@ -269,35 +269,35 @@ def loopPoint : FinSymGraph where
 @[simp] theorem loopPoint_adj (u v : loopPoint.V) : loopPoint.Adj u v := trivial
 
 /-- `loopPoint` is a terminal object in `FinSymGraph`. -/
-def isTerminal_loopPoint : IsTerminal loopPoint :=
+@[expose] def isTerminalLoopPoint : IsTerminal loopPoint :=
   IsTerminal.ofUniqueHom
     (fun _ ↦ ⟨fun _ ↦ (), fun _ ↦ trivial⟩)
     (fun _ _ ↦ hom_ext fun _ ↦ rfl)
 
 /-- The categorical product `G \times H` of two finite symmetric graphs (Definition 2.2):
 `(g, h) \sim (g', h')` iff `g \sim_G g'` and `h \sim_H h'`. -/
-def prod (G H : FinSymGraph) : FinSymGraph where
+@[expose] def prod (G H : FinSymGraph) : FinSymGraph where
   V := G.V × H.V
   graph := ⟨fun p q ↦ G.Adj p.1 q.1 ∧ H.Adj p.2 q.2⟩
   symm _ _ h := ⟨G.symm h.1, H.symm h.2⟩
 
 /-- First projection out of `G.prod H`. -/
-def prodFst (G H : FinSymGraph) : G.prod H ⟶ G where
+@[expose] def prodFst (G H : FinSymGraph) : G.prod H ⟶ G where
   toFun := Prod.fst
   map_rel' h := h.1
 
 /-- Second projection out of `G.prod H`. -/
-def prodSnd (G H : FinSymGraph) : G.prod H ⟶ H where
+@[expose] def prodSnd (G H : FinSymGraph) : G.prod H ⟶ H where
   toFun := Prod.snd
   map_rel' h := h.2
 
 /-- Pairing of two morphisms into `G.prod H`. -/
-def prodLift {X G H : FinSymGraph} (f : X ⟶ G) (g : X ⟶ H) : X ⟶ G.prod H where
+@[expose] def prodLift {X G H : FinSymGraph} (f : X ⟶ G) (g : X ⟶ H) : X ⟶ G.prod H where
   toFun x := (f x, g x)
   map_rel' h := ⟨map_adj f h, map_adj g h⟩
 
 /-- Disjoint union `G \oplus H` (coproduct) of two finite symmetric graphs. -/
-def sum (G H : FinSymGraph) : FinSymGraph where
+@[expose] def sum (G H : FinSymGraph) : FinSymGraph where
   V := G.V ⊕ H.V
   graph :=
     ⟨fun x y ↦ match x, y with
@@ -310,17 +310,17 @@ def sum (G H : FinSymGraph) : FinSymGraph where
     · exact H.symm h
 
 /-- Left coproduct injection `G ⟶ G.sum H`. -/
-def sumInl (G H : FinSymGraph) : G ⟶ G.sum H where
+@[expose] def sumInl (G H : FinSymGraph) : G ⟶ G.sum H where
   toFun := Sum.inl
   map_rel' h := h
 
 /-- Right coproduct injection `H ⟶ G.sum H`. -/
-def sumInr (G H : FinSymGraph) : H ⟶ G.sum H where
+@[expose] def sumInr (G H : FinSymGraph) : H ⟶ G.sum H where
   toFun := Sum.inr
   map_rel' h := h
 
 /-- Coproduct cotuple `[f, g] : G.sum H ⟶ K`. -/
-def sumDesc {G H K : FinSymGraph} (f : G ⟶ K) (g : H ⟶ K) : G.sum H ⟶ K where
+@[expose] def sumDesc {G H K : FinSymGraph} (f : G ⟶ K) (g : H ⟶ K) : G.sum H ⟶ K where
   toFun x := Sum.elim (fun a ↦ f a) (fun b ↦ g b) x
   map_rel' {x y} h := by
     cases x <;> cases y <;> simp only [Sum.elim_inl, Sum.elim_inr] at h ⊢
@@ -332,7 +332,7 @@ def sumDesc {G H K : FinSymGraph} (f : G ⟶ K) (g : H ⟶ K) : G.sum H ⟶ K wh
 /-- Quotient of a finite symmetric graph `G` by a binary relation `r` on `G.V`:
 vertices are `Quot r`, and `[x] \sim [y]` iff there exist `x' \sim_r x`, `y' \sim_r y` with
 `G.Adj x' y'`. -/
-noncomputable def quotient (G : FinSymGraph) (r : G.V → G.V → Prop) : FinSymGraph where
+@[expose] noncomputable def quotient (G : FinSymGraph) (r : G.V → G.V → Prop) : FinSymGraph where
   V := Quot r
   fintypeV := by
     classical
@@ -342,13 +342,13 @@ noncomputable def quotient (G : FinSymGraph) (r : G.V → G.V → Prop) : FinSym
   symm _ _ := fun ⟨x, y, hx, hy, hadj⟩ ↦ ⟨y, x, hy, hx, G.symm hadj⟩
 
 /-- Canonical projection `G ⟶ G.quotient r`. -/
-def quotientMk (G : FinSymGraph) (r : G.V → G.V → Prop) : G ⟶ G.quotient r where
+@[expose] def quotientMk (G : FinSymGraph) (r : G.V → G.V → Prop) : G ⟶ G.quotient r where
   toFun := Quot.mk r
   map_rel' h := ⟨_, _, rfl, rfl, h⟩
 
 /-- Universal property of `G.quotient r`: any morphism `f : G ⟶ H` constant on `r`-related pairs
 descends to `G.quotient r ⟶ H`. -/
-def quotientLift {G H : FinSymGraph} (r : G.V → G.V → Prop) (f : G ⟶ H)
+@[expose] def quotientLift {G H : FinSymGraph} (r : G.V → G.V → Prop) (f : G ⟶ H)
     (hr : ∀ ⦃a b : G.V⦄, r a b → f a = f b) : G.quotient r ⟶ H where
   toFun := Quot.lift (fun v ↦ f v) hr
   map_rel' := by
@@ -357,19 +357,22 @@ def quotientLift {G H : FinSymGraph} (r : G.V → G.V → Prop) (f : G ⟶ H)
 
 /-- Quotient of `G` obtained by collapsing all vertices in the image of `f : A ⟶ G` to a single
 vertex (Definition 3.4, denoted `G / f(A)`). -/
-noncomputable def quotientByImage {A G : FinSymGraph} (f : A ⟶ G) : FinSymGraph :=
+@[expose] noncomputable def quotientByImage {A G : FinSymGraph} (f : A ⟶ G) : FinSymGraph :=
   G.quotient fun x y ↦ (∃ a₁ : A.V, f a₁ = x) ∧ (∃ a₂ : A.V, f a₂ = y)
 
 /-- Explicit pushout of a span `B \xleftarrow{f} A \xrightarrow{g} C` in `FinSymGraph`. -/
-noncomputable def pushout {A B C : FinSymGraph} (f : A ⟶ B) (g : A ⟶ C) : FinSymGraph :=
+@[expose] noncomputable def pushout {A B C : FinSymGraph} (f : A ⟶ B) (g : A ⟶ C) :
+    FinSymGraph :=
   (B.sum C).quotient fun x y ↦ ∃ a : A.V, x = .inl (f a) ∧ y = .inr (g a)
 
 /-- Left leg `B ⟶ pushout f g` of the explicit pushout. -/
-noncomputable def pushoutInl {A B C : FinSymGraph} (f : A ⟶ B) (g : A ⟶ C) : B ⟶ pushout f g :=
+@[expose] noncomputable def pushoutInl {A B C : FinSymGraph} (f : A ⟶ B) (g : A ⟶ C) :
+    B ⟶ pushout f g :=
   sumInl B C ≫ quotientMk (B.sum C) _
 
 /-- Right leg `C ⟶ pushout f g` of the explicit pushout. -/
-noncomputable def pushoutInr {A B C : FinSymGraph} (f : A ⟶ B) (g : A ⟶ C) : C ⟶ pushout f g :=
+@[expose] noncomputable def pushoutInr {A B C : FinSymGraph} (f : A ⟶ B) (g : A ⟶ C) :
+    C ⟶ pushout f g :=
   sumInr B C ≫ quotientMk (B.sum C) _
 
 /-- Commutativity of the explicit pushout square. -/
@@ -393,13 +396,13 @@ theorem isPushout_pushout {A B C : FinSymGraph} (f : A ⟶ B) (g : A ⟶ C) :
       | inr c => exact congrArg (fun k : C ⟶ s.pt ↦ k c) hmr)⟩
 
 /-- Any pushout in `FinSymGraph` is isomorphic to `pushout f g`. -/
-noncomputable def isoPushoutOfIsPushout {A B C P : FinSymGraph} {f : A ⟶ B} {g : A ⟶ C}
-    {inl : B ⟶ P} {inr : C ⟶ P} (hP : IsPushout f g inl inr) :
+@[expose] noncomputable def isoPushoutOfIsPushout {A B C P : FinSymGraph} {f : A ⟶ B}
+    {g : A ⟶ C} {inl : B ⟶ P} {inr : C ⟶ P} (hP : IsPushout f g inl inr) :
     pushout f g ≅ P :=
   IsColimit.coconePointUniqueUpToIso (isPushout_pushout f g).isColimit hP.isColimit
 
 /-- The interval graph `I_n` on `Fin (n + 1)` with edges `|i - j| \le 1` (including loops). -/
-def intervalGraph (n : ℕ) : FinSymGraph where
+@[expose] def intervalGraph (n : ℕ) : FinSymGraph where
   V := Fin (n + 1)
   graph := ⟨fun i j ↦ i.1 ≤ j.1 + 1 ∧ j.1 ≤ i.1 + 1⟩
   symm _ _ h := ⟨h.2, h.1⟩
@@ -410,7 +413,7 @@ def intervalGraph (n : ℕ) : FinSymGraph where
   Iff.rfl
 
 /-- The simple cycle graph `C_n` on `Fin n` (for `n \ge 3`, edges `i - j \equiv \pm 1 \pmod n`). -/
-def cycleGraph (n : ℕ) (_hn : 3 ≤ n := by omega) : FinSymGraph where
+@[expose] def cycleGraph (n : ℕ) (_hn : 3 ≤ n := by omega) : FinSymGraph where
   V := Fin n
   graph := ⟨fun i j ↦ (i.1 + 1) % n = j.1 ∨ (j.1 + 1) % n = i.1⟩
   symm _ _ h := h.symm
@@ -433,7 +436,7 @@ theorem isSimple_cycleGraph (n : ℕ) (hn : 3 ≤ n) : (cycleGraph n hn).IsSimpl
     omega
 
 /-- The simple complete graph `K_n` on `Fin n`. -/
-def completeGraph (n : ℕ) : FinSymGraph where
+@[expose] def completeGraph (n : ℕ) : FinSymGraph where
   V := Fin n
   graph := ⟨fun i j ↦ i ≠ j⟩
   symm _ _ h := h.symm
@@ -448,7 +451,7 @@ theorem isSimple_completeGraph (n : ℕ) : (completeGraph n).IsSimple :=
   fun _ h ↦ h rfl
 
 /-- The discrete (edgeless) graph on `Fin n`. -/
-def discreteGraph (n : ℕ) : FinSymGraph where
+@[expose] def discreteGraph (n : ℕ) : FinSymGraph where
   V := Fin n
   graph := ⊥
   symm := Digraph.isSymmetric_bot

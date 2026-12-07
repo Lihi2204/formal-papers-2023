@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Dobson, "Models, metrics, and their
-   formulas for typical electric power system resilience events", arXiv:2303.07930 (v1),
+   formulas for typical electric power system resilience events", arXiv:2303.07930 (v2),
    https://arxiv.org/abs/2303.07930, DOI: https://doi.org/10.1109/TPWRS.2023.3300125. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Area Metric for Empirical Outage and Restore Data
 
-Formalizes Section IV of Dobson (`arXiv:2303.07930v1`), deriving exact area formulas for empirical
+Formalizes Section IV of Dobson (`arXiv:2303.07930v2`), deriving exact area formulas for empirical
 step-function outage, restore, and performance curves in terms of outage/restore times, repair
 permutations, equal-quantity averages, and independent random outage quantities.
 
@@ -57,7 +57,7 @@ permutations, equal-quantity averages, and independent random outage quantities.
 
 ## Source correspondence
 
-* `relatemetricsARXIV2.tex` (`arXiv:2303.07930v1`), Section IV,
+* `relatemetricsARXIV2.tex` (`arXiv:2303.07930v2`), Section IV,
   Equations `(cumulativeoutages)`, `(285)`, `(Adiscrete)`, `(Adiscreterepair)`, `(A1discrete)`,
   and `(311)`.
 -/

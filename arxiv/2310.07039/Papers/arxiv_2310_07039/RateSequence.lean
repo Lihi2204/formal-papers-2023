@@ -33,7 +33,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 # Convergence Rate Sequence and Asymptotic Scaling Identities
 
 Definition and asymptotic properties of the convergence rate sequence
-`a_n = (n⁻¹ log n)^(α / (d + η α))` appearing in Theorem `thm:conv rate` and its corollaries.
+`a_n = (n⁻¹ log n)^(α / (d + η α))` appearing in Theorem 3.5 (`autosam.tex:390-396`) and its
+corollaries.
 
 ## Main declarations
 
@@ -49,7 +50,7 @@ Definition and asymptotic properties of the convergence rate sequence
   $n^{P_1} \exp(-c n a_n^{d/\alpha})$.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Topology
@@ -62,7 +63,7 @@ noncomputable def convRateSeq (d : ℕ) (α η : ℝ) (n : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `convRateSeq`. -/
 theorem convRateSeq_def (d : ℕ) (α η : ℝ) (n : ℕ) :
-    convRateSeq d α η n = (Real.log (n : ℝ) / (n : ℝ)) ^ (α / ((d : ℝ) + η * α)) := rfl
+    convRateSeq d α η n = (Real.log (n : ℝ) / (n : ℝ)) ^ (α / ((d : ℝ) + η * α)) := by rfl
 
 lemma convRateSeq_pos_of_two_le (d : ℕ) {α η : ℝ} {n : ℕ} (hn : 2 ≤ n) :
     0 < convRateSeq d α η n := by

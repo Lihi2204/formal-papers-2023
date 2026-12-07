@@ -22,7 +22,7 @@ import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Map
 
 Formalization of the simplicial and topological polyhedral join identifications for the
 independence complex of the lexicographic product of two graphs from Section 5 (and the
-introduction equation `\eqref{lexico poly}`) of Kengo Okura, *On the Homotopy Type of the
+introduction Eq. (1-1)) of Kengo Okura, *On the Homotopy Type of the
 Polyhedral Join over the Independence Complex of a Forest* (`arXiv:2303.11984v1`), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -49,16 +49,16 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2303.11984v1`):
-  - Definition (`L938–950`): reuses `SimpleGraph.lexProd` from
+  - Definition 5.1 (`L938–950`): reuses `SimpleGraph.lexProd` from
     `PaperLib.Combinatorics.FailedZeroForcing.Products`.
-  - Proposition (`\label{lexicographic product polyhedral join}`, `L953–962`):
+  - Proposition 5.2 (`L953–962`):
     `mem_lexProd_indepComplex_iff`, `lexProdIndepComplexEquivPolyhedralJoin`,
     `prop_5_2_lexicographic_polyhedral_join`.
-  - Proposition (`\label{simplicial topological relation}`, `L964–989`):
+  - Proposition 5.3 (`L964–989`):
     `prop_5_3_simplicial_topological_relation`, `prop_5_3_simplicial_topological_relation_cw`.
-  - Theorem (`\label{realization}`, `L991–1010`):
+  - Theorem 5.4 (`L991–1010`):
     `theorem_5_4_realization`, `theorem_5_4_realization_bot`.
-  - Equation `\eqref{lexico poly}` (`L150–152`, `L1012–1015`):
+  - Eq. (1-1) (`L150–152`, `L1012–1015`):
     `lexicographic_polyhedral_join_realization`.
 
 ## Formalization notes
@@ -226,7 +226,7 @@ section SimplicialTopologicalRelation
 /-- For finite `ι`, finite `V i`, and compact Hausdorff `X`, the empty-pair topological
 polyhedral join of `M.polyhedralJoin K L hLK` is homeomorphic to the topological polyhedral join
 of `M` over the pairs `(Z(K_i; X_i), Z(L_i; X_i))`. -/
-noncomputable def prop_5_3_simplicial_topological_relation {ι : Type w} {V : ι → Type w'}
+noncomputable def prop53SimplicialTopologicalRelationHomeomorph {ι : Type w} {V : ι → Type w'}
     {X : (Σ i, V i) → Type u} [Finite ι] [∀ i, Finite (V i)] [∀ p, TopologicalSpace (X p)]
     [∀ p, CompactSpace (X p)] [∀ p, T2Space (X p)] (M : PreAbstractSimplicialComplex ι)
     (K L : ∀ i, PreAbstractSimplicialComplex (V i)) (hLK : ∀ i, L i ≤ K i) :
@@ -237,9 +237,22 @@ noncomputable def prop_5_3_simplicial_topological_relation {ι : Type w} {V : ι
             IndexedTopJoin.polyhedralJoinEmpty (L i) fun v ↦ X ⟨i, v⟩})) :=
   AbstractSimplicialComplex.polyhedralJoinEmptyPolyhedralJoinHomeomorph M K L hLK
 
+/-- Proposition 5.3 (existence form): existence of the homeomorphism
+`Z(M^(K, L); X) ≃ₜ Z(M; (Z(K_i; X_i), Z(L_i; X_i)))`. -/
+theorem prop_5_3_simplicial_topological_relation {ι : Type w} {V : ι → Type w'}
+    {X : (Σ i, V i) → Type u} [Finite ι] [∀ i, Finite (V i)] [∀ p, TopologicalSpace (X p)]
+    [∀ p, CompactSpace (X p)] [∀ p, T2Space (X p)] (M : PreAbstractSimplicialComplex ι)
+    (K L : ∀ i, PreAbstractSimplicialComplex (V i)) (hLK : ∀ i, L i ≤ K i) :
+    Nonempty (↥(IndexedTopJoin.polyhedralJoinEmpty (M.polyhedralJoin K L hLK) X) ≃ₜ
+      ↥(IndexedTopJoin.polyhedralJoin M (fun i ↦
+        {y : ↥(IndexedTopJoin.polyhedralJoinEmpty (K i) fun v ↦ X ⟨i, v⟩) |
+          (y : IndexedTopJoin fun v ↦ X ⟨i, v⟩) ∈
+            IndexedTopJoin.polyhedralJoinEmpty (L i) fun v ↦ X ⟨i, v⟩}))) :=
+  ⟨prop53SimplicialTopologicalRelationHomeomorph M K L hLK⟩
+
 /-- Specialization of the simplicial-topological polyhedral join relation to families of finite
 Hausdorff CW complexes `X`, expressed via `IndexedTopJoin.polyhedralJoinEmptySubcomplex`. -/
-noncomputable def prop_5_3_simplicial_topological_relation_cw {ι : Type w} {V : ι → Type w'}
+noncomputable def prop53SimplicialTopologicalRelationCWHomeomorph {ι : Type w} {V : ι → Type w'}
     {X : (Σ i, V i) → Type u} [Finite ι] [∀ i, Finite (V i)] [∀ p, TopologicalSpace (X p)]
     [∀ p, T2Space (X p)] [hCW : ∀ p, CWComplex (univ : Set (X p))]
     [hFin : ∀ p, RelCWComplex.Finite (univ : Set (X p))]
@@ -255,7 +268,7 @@ noncomputable def prop_5_3_simplicial_topological_relation_cw {ι : Type w} {V :
   have _ : ∀ i, CompactSpace
       ↥(IndexedTopJoin.polyhedralJoinEmpty (K i) fun v ↦ X ⟨i, v⟩) := fun i ↦
     isCompact_iff_compactSpace.mp (IndexedTopJoin.isClosed_polyhedralJoinEmpty (K i)).isCompact
-  let hBase := prop_5_3_simplicial_topological_relation (X := X) M K L hLK
+  let hBase := prop53SimplicialTopologicalRelationHomeomorph (X := X) M K L hLK
   let hLeft :
       ↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex (M.polyhedralJoin K L hLK) X) ≃ₜ
         ↥(IndexedTopJoin.polyhedralJoinEmpty (M.polyhedralJoin K L hLK) X) :=
@@ -299,6 +312,21 @@ noncomputable def prop_5_3_simplicial_topological_relation_cw {ι : Type w} {V :
       continuous_invFun := (hc.symm.continuous.comp continuous_subtype_val).subtype_mk _ }
   exact hLeft.trans (hBase.trans hRight)
 
+/-- Proposition 5.3 (CW subcomplex existence form): existence of the homeomorphism
+`Z*(M^(K, L); X) ≃ₜ Z(M; (Z*(K_i; X_i), Z*(L_i; X_i)))`. -/
+theorem prop_5_3_simplicial_topological_relation_cw {ι : Type w} {V : ι → Type w'}
+    {X : (Σ i, V i) → Type u} [Finite ι] [∀ i, Finite (V i)] [∀ p, TopologicalSpace (X p)]
+    [∀ p, T2Space (X p)] [hCW : ∀ p, CWComplex (univ : Set (X p))]
+    [hFin : ∀ p, RelCWComplex.Finite (univ : Set (X p))]
+    (M : PreAbstractSimplicialComplex ι)
+    (K L : ∀ i, PreAbstractSimplicialComplex (V i)) (hLK : ∀ i, L i ≤ K i) :
+    Nonempty (↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex (M.polyhedralJoin K L hLK) X) ≃ₜ
+      ↥(IndexedTopJoin.polyhedralJoin M (fun i ↦
+        {y : ↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex (K i) fun v ↦ X ⟨i, v⟩) |
+          (y : IndexedTopJoin fun v ↦ X ⟨i, v⟩) ∈
+            IndexedTopJoin.polyhedralJoinEmptySubcomplex (L i) fun v ↦ X ⟨i, v⟩}))) :=
+  ⟨prop53SimplicialTopologicalRelationCWHomeomorph M K L hLK⟩
+
 end SimplicialTopologicalRelation
 
 /-! ### 3. Geometric Realization of Simplicial Polyhedral Joins and Lexicographic Products -/
@@ -308,7 +336,7 @@ section RealizationTheorems
 /-- For finite `ι`, finite `V i`, abstract simplicial complexes `M`, `K_i`, and subcomplexes
 `L_i ≤ K_i`, the geometric realization `|M^(K, L)|` is homeomorphic to the topological polyhedral
 join `Z(M; (|K|, |L|))`. -/
-noncomputable def theorem_5_4_realization {ι : Type w} {V : ι → Type w'} [Finite ι]
+noncomputable def theorem54RealizationHomeomorph {ι : Type w} {V : ι → Type w'} [Finite ι]
     [∀ i, Finite (V i)] (M : AbstractSimplicialComplex ι)
     (K : ∀ i, AbstractSimplicialComplex (V i)) (L : ∀ i, PreAbstractSimplicialComplex (V i))
     (hLK : ∀ i, L i ≤ (K i).toPreAbstractSimplicialComplex) :
@@ -317,9 +345,19 @@ noncomputable def theorem_5_4_realization {ι : Type w} {V : ι → Type w'} [Fi
         (fun i ↦ {x : AbstractSimplicialComplex.Realization (K i) | x.1.support ∈ L i})) :=
   AbstractSimplicialComplex.realizationHomeomorphPolyhedralJoin M K L hLK
 
+/-- Theorem 5.4 (existence form): `|M^(K, L)| ≃ₜ Z(M; (|K|, |L|))`. -/
+theorem theorem_5_4_realization {ι : Type w} {V : ι → Type w'} [Finite ι]
+    [∀ i, Finite (V i)] (M : AbstractSimplicialComplex ι)
+    (K : ∀ i, AbstractSimplicialComplex (V i)) (L : ∀ i, PreAbstractSimplicialComplex (V i))
+    (hLK : ∀ i, L i ≤ (K i).toPreAbstractSimplicialComplex) :
+    Nonempty (AbstractSimplicialComplex.Realization (M.polyhedralJoin K L hLK) ≃ₜ
+      ↥(IndexedTopJoin.polyhedralJoin M.toPreAbstractSimplicialComplex
+        (fun i ↦ {x : AbstractSimplicialComplex.Realization (K i) | x.1.support ∈ L i}))) :=
+  ⟨theorem54RealizationHomeomorph M K L hLK⟩
+
 /-- Empty-subcomplex specialization of the realization homeomorphism:
 `|M^(K, ⊥)| ≃ₜ Z(M; |K|)`. -/
-noncomputable def theorem_5_4_realization_bot {ι : Type w} {V : ι → Type w'} [Finite ι]
+noncomputable def theorem54RealizationBotHomeomorph {ι : Type w} {V : ι → Type w'} [Finite ι]
     [∀ i, Finite (V i)] (M : AbstractSimplicialComplex ι)
     (K : ∀ i, AbstractSimplicialComplex (V i)) :
     AbstractSimplicialComplex.Realization
@@ -328,9 +366,19 @@ noncomputable def theorem_5_4_realization_bot {ι : Type w} {V : ι → Type w'}
         (fun i ↦ AbstractSimplicialComplex.Realization (K i))) :=
   AbstractSimplicialComplex.realizationHomeomorphPolyhedralJoinEmptyOfBot M K
 
+/-- Theorem 5.4 (empty-subcomplex existence form): `|M^(K, ⊥)| ≃ₜ Z(M; |K|)`. -/
+theorem theorem_5_4_realization_bot {ι : Type w} {V : ι → Type w'} [Finite ι]
+    [∀ i, Finite (V i)] (M : AbstractSimplicialComplex ι)
+    (K : ∀ i, AbstractSimplicialComplex (V i)) :
+    Nonempty (AbstractSimplicialComplex.Realization
+        (M.polyhedralJoin K (fun _ ↦ ⊥) (fun _ ↦ bot_le)) ≃ₜ
+      ↥(IndexedTopJoin.polyhedralJoinEmpty M.toPreAbstractSimplicialComplex
+        (fun i ↦ AbstractSimplicialComplex.Realization (K i)))) :=
+  ⟨theorem54RealizationBotHomeomorph M K⟩
+
 /-- Geometric realization homeomorphism `|I(G.lexProd H)| ≃ₜ Z(I(G); |I(H)|)` for finite
 simple graphs `G` and `H`. -/
-noncomputable def lexicographic_polyhedral_join_realization {V : Type w} {W : Type w'}
+noncomputable def lexicographicPolyhedralJoinRealizationHomeomorph {V : Type w} {W : Type w'}
     [Finite V] [Finite W] {G : SimpleGraph V} {H : SimpleGraph W} :
     AbstractSimplicialComplex.Realization (G.lexProd H).indepComplex ≃ₜ
       ↥(IndexedTopJoin.polyhedralJoinEmpty G.indepComplex.toPreAbstractSimplicialComplex
@@ -345,7 +393,16 @@ noncomputable def lexicographic_polyhedral_join_realization {V : Type w} {W : Ty
     e.toSimplicialMap.realizationHomeomorph e.symm.toSimplicialMap
       (by apply DFunLike.ext; intro x; simp)
       (by apply DFunLike.ext; intro x; simp)
-  exact hSimp.trans (theorem_5_4_realization_bot G.indepComplex (fun _ ↦ H.indepComplex))
+  exact hSimp.trans (theorem54RealizationBotHomeomorph G.indepComplex (fun _ ↦ H.indepComplex))
+
+/-- Eq. (1-1) (existence form): `|I(G.lexProd H)| ≃ₜ Z(I(G); |I(H)|)` for finite simple graphs
+`G` and `H`. -/
+theorem lexicographic_polyhedral_join_realization {V : Type w} {W : Type w'}
+    [Finite V] [Finite W] {G : SimpleGraph V} {H : SimpleGraph W} :
+    Nonempty (AbstractSimplicialComplex.Realization (G.lexProd H).indepComplex ≃ₜ
+      ↥(IndexedTopJoin.polyhedralJoinEmpty G.indepComplex.toPreAbstractSimplicialComplex
+        (fun _ : V ↦ AbstractSimplicialComplex.Realization H.indepComplex))) :=
+  ⟨lexicographicPolyhedralJoinRealizationHomeomorph⟩
 
 end RealizationTheorems
 
@@ -385,7 +442,7 @@ theorem nontrivial_lexicographic_polyhedral_join_witness :
       Nontrivial ↥(IndexedTopJoin.polyhedralJoinEmpty
         G.indepComplex.toPreAbstractSimplicialComplex
         (fun _ : Fin 2 ↦ AbstractSimplicialComplex.Realization G.indepComplex)) := by
-    let e := lexicographic_polyhedral_join_realization (G := G) (H := G)
+    let e := lexicographicPolyhedralJoinRealizationHomeomorph (G := G) (H := G)
     obtain ⟨x, y, hxy⟩ := hGG_nt
     exact ⟨⟨e x, e y, fun h ↦ hxy (e.injective h)⟩⟩
   have hGH₀_nt : Nontrivial (AbstractSimplicialComplex.Realization (G.lexProd H₀).indepComplex) :=
@@ -395,7 +452,7 @@ theorem nontrivial_lexicographic_polyhedral_join_witness :
       Nontrivial ↥(IndexedTopJoin.polyhedralJoinEmpty
         G.indepComplex.toPreAbstractSimplicialComplex
         (fun _ : Fin 2 ↦ AbstractSimplicialComplex.Realization H₀.indepComplex)) := by
-    let e := lexicographic_polyhedral_join_realization (G := G) (H := H₀)
+    let e := lexicographicPolyhedralJoinRealizationHomeomorph (G := G) (H := H₀)
     obtain ⟨x, y, hxy⟩ := hGH₀_nt
     exact ⟨⟨e x, e y, fun h ↦ hxy (e.injective h)⟩⟩
   refine ⟨hGG_nt, hGG_pj, (G.lexProd G).indepComplex.singleton_mem (0, 0), fun h ↦ ?_,

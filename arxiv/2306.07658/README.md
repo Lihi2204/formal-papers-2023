@@ -1,5 +1,7 @@
 # Convergence to consensus results for Hegselmann-Krause type models with attractive-lacking interaction
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four minor mathematical discrepancies identified during the Lean 4 formalization of Elisa Continelli and Cristina Pignotti, *Convergence to consensus results for Hegselmann-Krause type models with attractive-lacking interaction* (`arXiv:2306.07658v1`, `main.tex`). Each item is witnessed by a formally verified counterexample in `Papers.arxiv_2306_07658.Errata` and resolved by a sharp amended theorem in the main development.

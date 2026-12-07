@@ -21,7 +21,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Non-Isometry with Planar Hilbert Geometries
 
-This module formalizes Section 5 (Theorem `\ref{nonisometric}`) of Charalampos Charitos,
+This module formalizes Section 5 (Theorem 11) of Charalampos Charitos,
 Ioannis Papadoperakis, and Georgios Tsapogas, *Geometries on Polygons in the unit disc*
 (`arXiv:2311.05968`), under standard Lean axioms.
 
@@ -899,7 +899,7 @@ private lemma exists_line_between_sides (P : ConvexPolygonInDisk euclideanCurveS
     exists_isIsometricLine_between_frontier (W := W) hp_fr hq_fr hpq hne
   exact ⟨γ, hγ_line, htrace_eq ▸ hγ_img, hγ_bot, hγ_top⟩
 
-/-! ### 5. Comparing Asymptotic Lines and Proof of Theorem `\ref{nonisometric}` -/
+/-! ### 5. Comparing Asymptotic Lines and Proof of Theorem 11 -/
 
 private lemma tendsto_param_atBot_of_tendsto_val {P : ConvexPolygonInDisk euclideanCurveSystem}
     {W : WeightedBoundarySet P} {γ : ℝ → PolyPoint P W} (hγ : Metric.IsIsometricLine γ)

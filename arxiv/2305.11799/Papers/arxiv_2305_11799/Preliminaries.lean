@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Measure.AbsolutelyContinuous
 
 Formalization of Section 2 (`Preliminaries`) of Corentin Léna and Jonathan Rohleder,
 *"Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant width"*
-(`arXiv:2305.11799v1`), under standard Lean axioms.
+(`arXiv:2305.11799v4`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Formalization of Section 2 (`Preliminaries`) of Corentin Léna and Jonathan Rohl
 
 ## Source correspondence
 
-Corresponds to Section 2 of `main.tex` (`arXiv:2305.11799v1`):
+Corresponds to Section 2 of `main.tex` (`arXiv:2305.11799v4`):
 * Proposition 2.1 (`main.tex:344-354`): `proposition1_form_properties`.
 * Lemma 2.2 (`\label{lmEqu}`, `main.tex:358-361`): `lemma2_norm_equiv`.
 * Equation `\eqref{eqIBP}` and Proposition 2.3 (`main.tex:367-398`): `IsOpTAOmegaPair`,

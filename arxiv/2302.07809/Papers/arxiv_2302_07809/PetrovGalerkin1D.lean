@@ -37,7 +37,7 @@ Formalization of Subsection 4.3 (`\ref{ssec:PGbubbles}`) of
 
 ## Source correspondence
 
-`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v2`), Subsection 4.3
+`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v1`), Subsection 4.3
 (`\ref{ssec:PGbubbles}`, lines 831–943).
 -/
 

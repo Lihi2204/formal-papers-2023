@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 # Definitions and Canonical Carriers for Wavelet Representation of Hardcore Bosons
 
 Core mathematical objects and shared definitions for Etienne Granet, *"Wavelet representation of
-hardcore bosons"*, `arXiv:2303.17494v1` (J. Stat. Mech. 2023, 123102):
+hardcore bosons"*, `arXiv:2303.17494v2` (J. Stat. Mech. 2023, 123102):
 
 1. **Quantized ring and box momentum lattices** (§2.1–§2.2): antiperiodic even-`N` ring momenta
    `ringMomentum L m = 2π (m + 1/2) / L` (`K`), periodic odd-`N` ring momenta
@@ -62,7 +62,7 @@ hardcore bosons"*, `arXiv:2303.17494v1` (J. Stat. Mech. 2023, 123102):
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`):
+In `main.tex` (`arXiv:2303.17494v2`):
 * `\label{kbar}` (L222) and L226: `ringMomentum`, `ringMomentumSet`, `ringMomentumOdd`.
 * `\label{chi}` (L234) and L238: `girardeauSign`, `eigenstateWave`, `eigenstateEnergy`.
 * `\label{k}` (L249) and L259: `boxMomentum`, `boxMomentumSet`, `WaveletMode`.

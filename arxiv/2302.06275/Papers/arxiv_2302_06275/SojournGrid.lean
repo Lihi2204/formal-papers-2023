@@ -35,21 +35,21 @@ and Min-Gi Lee, *Random walk with heterogeneous sojourn time*
 
 ## Source correspondence
 
-- `SojournTime_arxiv.tex` (Sections 1–2 and `\eqref{mu}`).
-- `\eqref{1.1}`, `\eqref{1.13}`, `\eqref{tau(x)}`, `\eqref{D(x)}`, `\eqref{mu}`:
+- `SojournTime_arxiv.tex` (Sections 1–2 and `(5.2)`).
+- `(1.1)`, `(1.12)`, `(2.1)`, `(1.5)`, `(5.2)`:
   `tauSojourn`, `gammaDiff`, `sojournDiffusivity`.
-- `\eqref{RW1}`, `\eqref{2.4}`, `\eqref{RW2}`: `IsRW1Step`, `eq_two_step_of_isRW1Step`,
+- `(2.3)`, `(2.4)`, `(2.5)`: `IsRW1Step`, `eq_two_step_of_isRW1Step`,
   `rw2_of_isRW1Step`.
 
 ## Formalization Notes
 
-- In `\eqref{1.13}`, `\eqref{tau(x)}`, and `\eqref{mu}`, the value at `x = 0` is omitted (only
-  `x < 0` and `x > 0` are written), whereas `\eqref{1.1}` defines `\tau(0) = 2`. We follow
-  `\eqref{1.1}` (`tauSojourn 0 = 2`, `gammaDiff 0 = 1 / 2`), which agrees everywhere else and
+- In `(1.12)`, `(2.1)`, and `(5.2)`, the value at `x = 0` is omitted (only
+  `x < 0` and `x > 0` are written), whereas `(1.1)` defines `\tau(0) = 2`. We follow
+  `(1.1)` (`tauSojourn 0 = 2`, `gammaDiff 0 = 1 / 2`), which agrees everywhere else and
   almost everywhere on `ℝ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set
 
@@ -64,8 +64,8 @@ def tauSojourn (x : ℝ) : ℝ :=
   if x < 0 then 1 else 2
 
 /-- Definitional unfolding lemma for `tauSojourn`. -/
-theorem tauSojourn_def (x : ℝ) : tauSojourn x = if x < 0 then 1 else 2 :=
-  rfl
+theorem tauSojourn_def (x : ℝ) : tauSojourn x = if x < 0 then 1 else 2 := by
+  unfold tauSojourn; rfl
 
 @[simp]
 theorem tauSojourn_of_neg {x : ℝ} (hx : x < 0) : tauSojourn x = 1 := by
@@ -111,8 +111,8 @@ def gammaDiff (y : ℝ) : ℝ :=
   (tauSojourn y)⁻¹
 
 /-- Definitional unfolding lemma for `gammaDiff`. -/
-theorem gammaDiff_def (y : ℝ) : gammaDiff y = (tauSojourn y)⁻¹ :=
-  rfl
+theorem gammaDiff_def (y : ℝ) : gammaDiff y = (tauSojourn y)⁻¹ := by
+  unfold gammaDiff; rfl
 
 @[simp]
 theorem gammaDiff_of_neg {y : ℝ} (hy : y < 0) : gammaDiff y = 1 := by
@@ -165,8 +165,8 @@ def sojournDiffusivity (x : ℝ) : ℝ :=
   1 / (2 * tauSojourn x)
 
 /-- Definitional unfolding lemma for `sojournDiffusivity`. -/
-theorem sojournDiffusivity_def (x : ℝ) : sojournDiffusivity x = 1 / (2 * tauSojourn x) :=
-  rfl
+theorem sojournDiffusivity_def (x : ℝ) : sojournDiffusivity x = 1 / (2 * tauSojourn x) := by
+  unfold sojournDiffusivity; rfl
 
 /-- Expresses `sojournDiffusivity` in terms of `gammaDiff`. -/
 theorem sojournDiffusivity_eq_gammaDiff_div_two (x : ℝ) :
@@ -189,8 +189,8 @@ def gridTime (ε : ℝ) (n : ℕ) : ℝ :=
   (n : ℝ) * ε ^ 2
 
 /-- Definitional unfolding lemma for `gridTime`. -/
-theorem gridTime_def (ε : ℝ) (n : ℕ) : gridTime ε n = (n : ℝ) * ε ^ 2 :=
-  rfl
+theorem gridTime_def (ε : ℝ) (n : ℕ) : gridTime ε n = (n : ℝ) * ε ^ 2 := by
+  unfold gridTime; rfl
 
 @[simp]
 theorem gridTime_zero (ε : ℝ) : gridTime ε 0 = 0 := by
@@ -220,8 +220,8 @@ def gridX (ε : ℝ) (j : ℤ) : ℝ :=
   (j : ℝ) * ε
 
 /-- Definitional unfolding lemma for `gridX`. -/
-theorem gridX_def (ε : ℝ) (j : ℤ) : gridX ε j = (j : ℝ) * ε :=
-  rfl
+theorem gridX_def (ε : ℝ) (j : ℤ) : gridX ε j = (j : ℝ) * ε := by
+  unfold gridX; rfl
 
 @[simp]
 theorem gridX_zero (ε : ℝ) : gridX ε 0 = 0 := by
@@ -247,8 +247,8 @@ theorem isRW1Step_def (p : ℕ → ℤ → ℝ) :
         p n j =
           if j < 0 then (1 / 2 : ℝ) * (p (n - 1) (j - 1) + p (n - 1) (j + 1))
           else if j = 0 then (1 / 2 : ℝ) * (p (n - 1) (-1) + p (n - 2) 1)
-          else (1 / 2 : ℝ) * (p (n - 2) (j - 1) + p (n - 2) (j + 1)) :=
-  Iff.rfl
+          else (1 / 2 : ℝ) * (p (n - 2) (j - 1) + p (n - 2) (j + 1)) := by
+  unfold IsRW1Step; rfl
 
 /-- Two-step expansion of `IsRW1Step` for `n ≥ 3` (5-case identity). -/
 theorem eq_two_step_of_isRW1Step {p : ℕ → ℤ → ℝ} (hp : IsRW1Step p)
@@ -375,8 +375,8 @@ def gridY (ε : ℝ) (j : ℤ) : ℝ :=
 
 /-- Definitional unfolding lemma for `gridY`. -/
 theorem gridY_def (ε : ℝ) (j : ℤ) :
-    gridY ε j = if j < 0 then 2 * (j : ℝ) * ε else (j : ℝ) * ε :=
-  rfl
+    gridY ε j = if j < 0 then 2 * (j : ℝ) * ε else (j : ℝ) * ε := by
+  unfold gridY; rfl
 
 @[simp]
 theorem gridY_of_neg {ε : ℝ} {j : ℤ} (hj : j < 0) : gridY ε j = 2 * (j : ℝ) * ε := by
@@ -476,8 +476,8 @@ def gridIndexY (ε y : ℝ) : ℤ :=
 
 /-- Definitional unfolding lemma for `gridIndexY`. -/
 theorem gridIndexY_def (ε y : ℝ) :
-    gridIndexY ε y = if y < 0 then ⌊y / (2 * ε)⌋ else ⌊y / ε⌋ :=
-  rfl
+    gridIndexY ε y = if y < 0 then ⌊y / (2 * ε)⌋ else ⌊y / ε⌋ := by
+  unfold gridIndexY; rfl
 
 /-- Evaluation of `gridIndexY` for `y < 0`. -/
 theorem gridIndexY_of_neg {ε y : ℝ} (hy : y < 0) : gridIndexY ε y = ⌊y / (2 * ε)⌋ := by
@@ -559,8 +559,8 @@ def gridIndexT (ε t : ℝ) : ℕ :=
   Nat.floor (t / (2 * ε ^ 2))
 
 /-- Definitional unfolding lemma for `gridIndexT`. -/
-theorem gridIndexT_def (ε t : ℝ) : gridIndexT ε t = Nat.floor (t / (2 * ε ^ 2)) :=
-  rfl
+theorem gridIndexT_def (ε t : ℝ) : gridIndexT ε t = Nat.floor (t / (2 * ε ^ 2)) := by
+  unfold gridIndexT; rfl
 
 /-- Time cell containment: for `0 < ε` and `0 ≤ t`, `t` lies in
 `[gridTime ε (2 * gridIndexT ε t), gridTime ε (2 * (gridIndexT ε t + 1)))`. -/

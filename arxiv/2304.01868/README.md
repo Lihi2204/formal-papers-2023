@@ -1,7 +1,9 @@
 # On the Ergodicity of Infinite Antisymmetric Extensions of Symmetric IETs
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Przemysław Berk and Frank Trujillo, *"On the ergodicity of infinite
-antisymmetric extensions of symmetric IETs"* (`arXiv:2304.01868v1`, *Journal of the European
+antisymmetric extensions of symmetric IETs"* (`arXiv:2304.01868v4`, *Journal of the European
 Mathematical Society*, 2025, compiled source
 `one-half_v6_essential_one.tex`).
 
@@ -10,7 +12,7 @@ Mathematical Society*, 2025, compiled source
 - **Title**: *On the ergodicity of infinite antisymmetric extensions of symmetric IETs*
 - **Author(s)**: Przemysław Berk, Frank Trujillo
 - **Copyright**: Copyright © 2023–2025 Przemysław Berk, Frank Trujillo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.01868 (`arXiv:2304.01868v1`); DOI: https://doi.org/10.4171/jems/1635; Journal of the European Mathematical Society
+- **Source**: https://arxiv.org/abs/2304.01868 (`arXiv:2304.01868v4`); DOI: https://doi.org/10.4171/jems/1635; Journal of the European Mathematical Society
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -135,7 +137,7 @@ including:
 ## Formalization Notes
 
 During formalization of the compiled source
-`one-half_v6_essential_one.tex` (`arXiv:2304.01868v1`), five
+`one-half_v6_essential_one.tex` (`arXiv:2304.01868v4`), five
 intermediate statements in Sections 5–7 were found to require local sharpening. Each entry below is
 backed by a genuine-carrier counterexample proved under standard Lean axioms in
 `Papers/arxiv_2304_01868/ErrataCounterexamples.lean` and paired with the sharp repair used to
@@ -143,7 +145,7 @@ complete the proof of Theorem 2.1, whose statement is unaffected.
 
 ### N1. Left-endpoint exception in Lemma 5.2 and Corollary 5.3
 
-- **Source location**: `one-half_v6_essential_one.tex:527-534` (Section 5, Lemma 5.2) and `one-half_v6_essential_one.tex:547-553` (Corollary 5.3), `arXiv:2304.01868v1`.
+- **Source location**: `one-half_v6_essential_one.tex:527-534` (Section 5, Lemma 5.2) and `one-half_v6_essential_one.tex:547-553` (Corollary 5.3), `arXiv:2304.01868v4`.
 - **Statement in source**: For any symmetric IET $T$ and odd cocycle $\varphi : [0, 1) \to \mathbb{R}$,
   $S_{n+1}\varphi(\tfrac{1}{2}) = S_{-n}\varphi(\tfrac{1}{2})$ and
   $S_{2n}\varphi(T^{-n}(\tfrac{1}{2})) = -\varphi(T^n(\tfrac{1}{2}))$ for all $n \ge 0$.
@@ -170,7 +172,7 @@ complete the proof of Theorem 2.1, whose statement is unaffected.
 
 ### N2. Quantifier order in Lemma 6.1
 
-- **Source location**: `one-half_v6_essential_one.tex:579-592` (Section 6, Lemma 6.1), `arXiv:2304.01868v1`.
+- **Source location**: `one-half_v6_essential_one.tex:579-592` (Section 6, Lemma 6.1), `arXiv:2304.01868v4`.
 - **Statement in source**: *"For almost every symmetric IET $T = (\pi, \lambda)$ and for every
   subset $A \subseteq \Lambda^{\mathcal{A}}$ of positive Lebesgue measure, there exists a finite
   positive Rauzy path $\gamma$, and an increasing sequence $\{n_k\}_{k \in \mathbb{N}}$ such that
@@ -197,7 +199,7 @@ complete the proof of Theorem 2.1, whose statement is unaffected.
 
 - **Source location**: `one-half_v6_essential_one.tex:932-939` (Section 7, Case A, Claim A4) and `one-half_v6_essential_one.tex:976` (equation `(13)`); similarly for the non-special self-paired symbol
   $\pi_0(\alpha) = d/2 + 1$ in Case B (`one-half_v6_essential_one.tex:1068-1073`),
-  `arXiv:2304.01868v1`.
+  `arXiv:2304.01868v4`.
 - **Statement in source**: With $\mathfrak{h}_k := h_\alpha^{n_k} + h_{\overline{\alpha}}^{n_k}$,
   Claim A4 asserts $S_{\mathfrak{h}_k} f(x) - S_{\mathfrak{h}_k} f(\tfrac{1}{2}) = f(T^i(x))$ and
   equation `(13)` asserts $S_{\mathfrak{h}_k} f|_{\Xi_k} = -1$.
@@ -228,7 +230,7 @@ complete the proof of Theorem 2.1, whose statement is unaffected.
 
 ### N4. Upper bound in Section 7, Case B, Claim B1
 
-- **Source location**: `one-half_v6_essential_one.tex:1050-1065` (Section 7, Case B, Claim B1), `arXiv:2304.01868v1`.
+- **Source location**: `one-half_v6_essential_one.tex:1050-1065` (Section 7, Case B, Claim B1), `arXiv:2304.01868v4`.
 - **Statement in source**: For $\lambda^{n_k}/|\lambda^{n_k}| \in A$ (the open box around
   $(\tfrac{3}{7}, \tfrac{4}{7}, 1, \dots, 1)/(d-1)$ with half-width $\tfrac{1}{100 d^3}$ in the
   unscaled coordinates), Claim B1 asserts that the maximum of all pairwise differences among
@@ -255,7 +257,7 @@ complete the proof of Theorem 2.1, whose statement is unaffected.
 - **Source location**: `one-half_v6_essential_one.tex:1090-1168` (Section 7, Case B, universal
   choice $\mathfrak{h}_k := h_{\pi_0^{-1}(1)}^{n_k} + h_{\pi_0^{-1}(2)}^{n_k} + 2 h_{\pi_0^{-1}(d)}^{n_k}$
   applied to $\alpha = \pi_0^{-1}(d)$ in Claim B3, Claim B4, and the subsequent cancellation
-  argument for $S_{\mathfrak{h}_k} f(\tfrac{1}{2}) = 0$), `arXiv:2304.01868v1`.
+  argument for $S_{\mathfrak{h}_k} f(\tfrac{1}{2}) = 0$), `arXiv:2304.01868v4`.
 - **Statement in source**: The text sets
   $\mathfrak{h}_k := h_{\pi_0^{-1}(1)}^{n_k} + h_{\pi_0^{-1}(2)}^{n_k} + 2 h_{\pi_0^{-1}(d)}^{n_k}$
   universally for all $\alpha \in \{\pi_0^{-1}(1), \pi_0^{-1}(2), \pi_0^{-1}(d)\}$ and asserts

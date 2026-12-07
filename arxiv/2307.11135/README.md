@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.11135v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of M. H. M. Rashid and Feras Bani-Ahmad, *"An estimate for
 the numerical radius of the Hilbert space operators and a numerical radius inequality"*
 (`arXiv:2307.11135v1`, `MOHD-1.tex`).

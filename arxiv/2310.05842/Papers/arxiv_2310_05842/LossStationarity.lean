@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Gesine Reinert, David Wipf,
    Mihai Cucuringu, "Robust Angular Synchronization via Directed Graph Neural Networks",
-   arXiv:2310.05842 (v1), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
+   arXiv:2310.05842 (v2), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,14 +16,14 @@ public import Papers.arxiv_2310_05842.Defs
 import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
-# Upset Loss Directional Differentiability and Stationarity (`arXiv:2310.05842v1`)
+# Upset Loss Directional Differentiability and Stationarity (`arXiv:2310.05842v2`)
 
 This module establishes the modular and geodesic circle arithmetic, piecewise-quadratic auxiliary
 regularity, ray-wise local affinity, global right-directional differentiability, and unconstrained
 and box-constrained directional stationarity theorems (along with a concrete `n = 2` counterexample
 to the appendix cross-reference typo) from Section 4.1 and Appendix A.1 of Yixuan He, Gesine
 Reinert, David Wipf, and Mihai Cucuringu, *Robust Angular Synchronization via Directed Graph Neural
-Networks* (`arXiv:2310.05842v1`), under standard Lean axioms:
+Networks* (`arXiv:2310.05842v2`), under standard Lean axioms:
 
 1. **Modular and geodesic circle arithmetic**:
    periodicity, modular additivity, difference identities, and skew-symmetry of `modTwoPi` and
@@ -64,7 +64,7 @@ Networks* (`arXiv:2310.05842v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`):
+Anchored to `ICLR2024.tex` (`arXiv:2310.05842v2`):
 
 - `ICLR2024.tex:194-195, 249, 475-476, 491`: `modTwoPi_periodic`, `modTwoPi_zero`,
   `modTwoPi_two_pi`, `modTwoPi_eq_self`, `modTwoPi_eq_iff_exists_int`, `self_sub_modTwoPi_eq`,

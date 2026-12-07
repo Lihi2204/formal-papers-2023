@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Friedrich Pillichshammer, "The
    BMO-discrepancy suffers from the curse of dimensionality", arXiv:2301.06853,
-   https://arxiv.org/abs/2301.06853v1, DOI: https://doi.org/10.1016/j.jco.2023.101739. Original
+   https://arxiv.org/abs/2301.06853v3, DOI: https://doi.org/10.1016/j.jco.2023.101739. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2301.06853v1`), lines 199–213:
+* `main.tex` (`arXiv:2301.06853v3`), lines 199–213:
   - Lemma 2 (, , lines 199–207) and Lemma 3 (,
     lines 210–212):
     `normL2StarDiscrepancySq_eq_tsum_haar`, `summable_haarExtremeDiscrepancyTerm`,

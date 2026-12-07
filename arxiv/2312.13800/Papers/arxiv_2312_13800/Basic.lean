@@ -23,7 +23,7 @@ This module defines the graph `graphOn f T` and range `rangeOn f T` of a functio
 `f : ℝ → EuclideanSpace ℝ (Fin d)` over a time set `T : Set ℝ` in the canonical
 spacetime carrier `WithLp 2 (ℝ × EuclideanSpace ℝ (Fin d))`, proves Borel and Suslin
 analyticity and projection dimension bounds for `graphOn` and `rangeOn`, and formalizes
-Section 2 of Kern–Pleschberger (`arXiv:2312.13800v1`) under standard Lean axioms.
+Section 2 of Kern–Pleschberger (`arXiv:2312.13800v2`) under standard Lean axioms.
 
 ## Main declarations
 

@@ -37,21 +37,21 @@ and single-row Cauchy–Schwarz shortest-vector verifiers.
 
 ## Source correspondence
 
-- `\label{lem2.5}`: `Papers.arxiv_2311_13047.latticeMinDist_sq_ge`.
-- `\label{lem2.6}`: `Papers.arxiv_2311_13047.deWeger_lll_bound_floor`,
+- Lemma 2.2: `Papers.arxiv_2311_13047.latticeMinDist_sq_ge`.
+- Lemma 2.3: `Papers.arxiv_2311_13047.deWeger_lll_bound_floor`,
   `Papers.arxiv_2311_13047.round_approx_error_le`.
 
 ## Formalization notes
 
-In `arXiv:2311.13047v1`, `\label{lem2.6}` pairs floor rounding $\lfloor C \eta_i \rfloor$,
+In `arXiv:2311.13047v1`, Lemma 2.3 pairs floor rounding $\lfloor C \eta_i \rfloor$,
 $\lfloor C \eta_0 \rfloor$ with Smart's nearest-integer threshold $T = (1 + \sum_{i=1}^k X_i)/2$.
 `Papers.arxiv_2311_13047.exists_counterexample_floor_lll_half_threshold` gives a `k = 1`
-counterexample satisfying all standing and local hypotheses of `\label{lem2.6}`;
+counterexample satisfying all standing and local hypotheses of Lemma 2.3;
 `Papers.arxiv_2311_13047.deWeger_lll_bound_floor` proves the repaired bound with
 $T_{\mathrm{floor}} = 1 + \sum_{i=1}^k X_i$.
 -/
 
-@[expose] public section
+public section
 
 open Finset Matrix ZLattice
 
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2311_13047
 /-! ### Lattice Minimum Distance and Gram–Schmidt Lower Bound -/
 
 /-- Integer lattice spanned by a family of basis vectors `b : Fin k → EuclideanSpace ℝ (Fin k)`. -/
-def latticeSpan {k : ℕ} (b : Fin k → EuclideanSpace ℝ (Fin k)) :
+@[expose] def latticeSpan {k : ℕ} (b : Fin k → EuclideanSpace ℝ (Fin k)) :
     Set (EuclideanSpace ℝ (Fin k)) :=
   {v | ∃ z : Fin k → ℤ, v = ∑ j : Fin k, (z j : ℝ) • b j}
 
@@ -73,7 +73,7 @@ theorem mem_latticeSpan_iff {k : ℕ} (b : Fin k → EuclideanSpace ℝ (Fin k))
 /-- Lattice minimum distance $l(\mathcal{L}, y)$: the infimum of $\|x - y\|$ over
 $x \in \mathcal{L}$ when $y \notin \mathcal{L}$, and of $\|x\|$ over nonzero $x \in \mathcal{L}$
 when $y \in \mathcal{L}$. -/
-noncomputable def latticeMinDist {k : ℕ} (b : Fin k → EuclideanSpace ℝ (Fin k))
+@[expose] noncomputable def latticeMinDist {k : ℕ} (b : Fin k → EuclideanSpace ℝ (Fin k))
     (y : EuclideanSpace ℝ (Fin k)) : ℝ :=
   @ite ℝ (y ∈ latticeSpan b) (Classical.propDecidable _)
     (⨅ x : {x : Fin k → ℤ // x ≠ 0}, ‖∑ j : Fin k, (x.1 j : ℝ) • b j‖)
@@ -244,7 +244,7 @@ theorem latticeMinDist_sq_ge {k : ℕ} (hk : 1 ≤ k) {b : Fin k → EuclideanSp
 
 /-- Approximation lattice columns for `a : Fin k → ℤ`: column `j < k - 1` is `e_j + a_j e_{k-1}`
 and column `k - 1` is `a_{k-1} e_{k-1}`. -/
-def approxLatticeVec {k : ℕ} (_hk : 1 ≤ k) (a : Fin k → ℤ) (j : Fin k) :
+@[expose] def approxLatticeVec {k : ℕ} (_hk : 1 ≤ k) (a : Fin k → ℤ) (j : Fin k) :
     EuclideanSpace ℝ (Fin k) :=
   WithLp.equiv 2 (Fin k → ℝ) |>.symm fun i : Fin k ↦
     (if i.1 = k - 1 then (a j : ℝ) else 0) +

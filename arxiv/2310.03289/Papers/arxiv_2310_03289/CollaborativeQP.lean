@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brooks A. Butler, Philip E. Paré,
    "Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems",
-   arXiv:2310.03289 (v1), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
+   arXiv:2310.03289 (v3), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Formalization of the first half of Section 4 of Brooks A. Butler and
 Philip E. Paré, *"Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems"*
-(`arXiv:2310.03289v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2310.03289v3`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -39,17 +39,17 @@ Philip E. Paré, *"Collaborative Safety-Critical Control for Dynamically Coupled
 
 ## Source correspondence
 
-* `main.tex` (`\label{sec:colab_safety}`, lines 413–489, 578–606):
-  - `\label{eq:min_safe_control_colab}` (`lines 416–421`): `IsCCBF.nonempty_collabSafeControlSet`,
+* `main.tex` (Section 4, lines 413–489, 578–606):
+  - Eq. (21) (`lines 416–421`): `IsCCBF.nonempty_collabSafeControlSet`,
     `IsCollabSafeControlMinimizer`, `existsUnique_collabSafeControl_of_isClosed_convex`,
     `existsUnique_collabSafeControl_of_concaveOn`.
-  - `\label{eq:max_cap}`, `\label{eq:control_deficit}` (`lines 439–488`): `maxCapability`,
+  - Eqs. (23), (32) (`lines 439–488`): `maxCapability`,
     `couplingL1Weight`, `responsibilityShare`, `responsibilityDeficit`,
     `ccbfPsi2_nonneg_of_responsibility_partition`.
-  - `\label{eq:in_neighbor_constraint_k}`, `\label{eq:in_neighbor_constraint_all}`
+  - Eqs. (28), (29)
     (`lines 467–473`): `neighborRequestHalfspace`, `allNeighborHalfspaces`.
-  - Definition 5 `\label{def:weakly_non_interfering}` and Lemma 2
-    `\label{lem:non_empty_constraints}` (`lines 583–605`): `IsWeaklyNonInterfering`,
+  - Definition 5 and Lemma 2
+    (`lines 583–605`): `IsWeaklyNonInterfering`,
     `IsWeaklyNonInterferingAt`, `allNeighborHalfspaces_nonempty_of_weaklyNonInterfering`.
 
 ## Formalization Notes
@@ -59,7 +59,7 @@ None in the declarations of this module (pairwise nonnegativity separation remar
 `zero_pairwise_nonneg_not_weaklyNonInterfering`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped InnerProductSpace RealInnerProductSpace
@@ -78,7 +78,7 @@ abbrev CollabControlPair (G : Digraph (Fin n)) (M : Fin n → ℕ) (i : Fin n) :
   WithLp 2 (NodeControl M i × InNeighborControl G M i)
 
 /-- Pack a self control `u_i` and neighbor control `u_nb` into `CollabControlPair`. -/
-def collabPairPack {G : Digraph (Fin n)} {M : Fin n → ℕ} {i : Fin n}
+@[expose] def collabPairPack {G : Digraph (Fin n)} {M : Fin n → ℕ} {i : Fin n}
     (u_i : NodeControl M i) (u_nb : InNeighborControl G M i) : CollabControlPair G M i :=
   WithLp.toLp 2 (u_i, u_nb)
 
@@ -103,8 +103,8 @@ theorem collabControlPair_ext {G : Digraph (Fin n)} {M : Fin n → ℕ} {i : Fin
 
 /-- Quadratic nominal-tracking objective $\|u_i - u_i^n\|^2 + \|u_{\mathcal{N}_i^+} -
 u_{\mathcal{N}_i^+}^n\|^2$. -/
-noncomputable def collabControlObjective {G : Digraph (Fin n)} {M : Fin n → ℕ} {i : Fin n}
-    (u_i_nom : NodeControl M i) (u_nb_nom : InNeighborControl G M i)
+@[expose] noncomputable def collabControlObjective {G : Digraph (Fin n)} {M : Fin n → ℕ}
+    {i : Fin n} (u_i_nom : NodeControl M i) (u_nb_nom : InNeighborControl G M i)
     (u_i : NodeControl M i) (u_nb : InNeighborControl G M i) : ℝ :=
   ‖u_i - u_i_nom‖ ^ 2 + ‖u_nb - u_nb_nom‖ ^ 2
 
@@ -125,7 +125,7 @@ theorem dist_sq_collabPair_eq {G : Digraph (Fin n)} {M : Fin n → ℕ} {i : Fin
   simp [collabPairPack, collabControlObjective]
 
 /-- Feasible set of collaborative control pairs satisfying box constraints and `0 ≤ ccbfPsi2`. -/
-def collabSafeControlSet (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] def collabSafeControlSet (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (d_i : NodeControl M i → NodeControl M i)
     (η_i κ_i : ℝ → ℝ) (U : ∀ k : Fin n, Set (NodeControl M k))
     (x_th : TwoHopState net.graph N i) : Set (CollabControlPair net.graph M i) :=
@@ -133,30 +133,31 @@ def collabSafeControlSet (net : ControlAffineNetwork n N M) (i : Fin n)
     0 ≤ ccbfPsi2 net i h_i d_i η_i κ_i x_th p.fst p.snd}
 
 /-- Membership characterization for `collabSafeControlSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_collabSafeControlSet_iff (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (d_i : NodeControl M i → NodeControl M i)
     (η_i κ_i : ℝ → ℝ) (U : ∀ k : Fin n, Set (NodeControl M k))
     (x_th : TwoHopState net.graph N i) (p : CollabControlPair net.graph M i) :
     p ∈ collabSafeControlSet net i h_i d_i η_i κ_i U x_th ↔
       p.fst ∈ U i ∧ (∀ j, p.snd j ∈ U j.1) ∧
-        0 ≤ ccbfPsi2 net i h_i d_i η_i κ_i x_th p.fst p.snd := Iff.rfl
+        0 ≤ ccbfPsi2 net i h_i d_i η_i κ_i x_th p.fst p.snd := by rfl
 
-/-- Every `IsCCBF` guarantees nonemptiness of `collabSafeControlSet` at any 2-hop state `x_th`
-whose 1-hop projection lies in `ccbfSet1 net i h_i ∩ ccbfSet2 net i h_i η_i (U i)`. -/
+/-- Every `IsCCBF` guarantees nonemptiness of `collabSafeControlSet` at `twoHopProj net.graph N i x`
+for any network state `x` whose 1-hop projection lies in
+`ccbfSet1 net i h_i ∩ ccbfSet2 net i h_i η_i (U i)`. -/
 theorem IsCCBF.nonempty_collabSafeControlSet
     {net : ControlAffineNetwork n N M} {i : Fin n} {h_i : NodeState N i → ℝ}
     {U : ∀ k : Fin n, Set (NodeControl M k)} {d_i : NodeControl M i → NodeControl M i}
     {η_i κ_i : ℝ → ℝ} (hccbf : IsCCBF net i h_i U d_i η_i κ_i)
-    {x_th : TwoHopState net.graph N i}
-    (hx : twoHopToOneHop net.graph N i x_th ∈
+    {x : NetState N}
+    (hx : oneHopProj net.graph N i x ∈
       ccbfSet1 net i h_i ∩ ccbfSet2 net i h_i η_i (U i)) :
-    (collabSafeControlSet net i h_i d_i η_i κ_i U x_th).Nonempty := by
-  obtain ⟨u_i, hui, u_nb, hunb, hpsi2⟩ := hccbf.2.2.2.2.2 x_th hx
+    (collabSafeControlSet net i h_i d_i η_i κ_i U (twoHopProj net.graph N i x)).Nonempty := by
+  obtain ⟨u_i, hui, u_nb, hunb, hpsi2⟩ := hccbf.2.2.2.2.2 x hx
   exact ⟨collabPairPack u_i u_nb, hui, hunb, hpsi2⟩
 
 /-- Minimizer predicate for the collaborative safety quadratic program. -/
-def IsCollabSafeControlMinimizer (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] def IsCollabSafeControlMinimizer (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (d_i : NodeControl M i → NodeControl M i)
     (η_i κ_i : ℝ → ℝ) (U : ∀ k : Fin n, Set (NodeControl M k))
     (x_th : TwoHopState net.graph N i)
@@ -242,7 +243,7 @@ theorem isClosed_collabSafeControlSet_of_continuousOn
     exact ContinuousOn.add (Continuous.continuousOn (by fun_prop))
       (hcont.comp fstL.continuous.continuousOn fun _ hp ↦ hp.1)
   rw [show collabSafeControlSet net i h_i d_i η_i κ_i U x_th = box ∩ φ ⁻¹' Ici 0 from by
-    ext p; simp [box, φ, fstL, sndL]; tauto]
+    ext p; simp [mem_collabSafeControlSet_iff, box, φ, fstL, sndL]; tauto]
   exact hφ.preimage_isClosed_of_isClosed hbox isClosed_Ici
 
 /-- Convexity of `collabSafeControlSet` under convex control sets and concave self-capability. -/
@@ -304,7 +305,7 @@ variable {n : ℕ} {N M : Fin n → ℕ}
 
 /-- Outgoing-perspective coupling vector $a_{ki}(\mathbf{x}_k) =
 \mathcal{L}_{g_i}\mathcal{L}_{f_k} h_k(\mathbf{x}_k) \in \mathbb{R}^{M_i}$. -/
-noncomputable def outCouplingCoeff (net : ControlAffineNetwork n N M)
+@[expose] noncomputable def outCouplingCoeff (net : ControlAffineNetwork n N M)
     (h : (i : Fin n) → NodeState N i → ℝ) (x : NetState N) (i : Fin n)
     (k : outNeighbors net.graph i) : NodeControl M i :=
   ccbfCouplingCoeff net k.1 (h k.1) (oneHopProj net.graph N k.1 x)
@@ -326,11 +327,11 @@ theorem outCouplingCoeff_inner (net : ControlAffineNetwork n N M)
     ⟪outCouplingCoeff net h x i k, u_i⟫_ℝ =
       nodeDxjLfH net k.1 (h k.1) (oneHopProj net.graph N k.1 x)
         ⟨i, mem_inNeighbors_iff_mem_outNeighbors.mpr k.2⟩ (net.actuation i (x i) u_i) := by
-  rw [outCouplingCoeff_def, ccbfCouplingCoeff_inner]
+  rw [outCouplingCoeff_def net, ccbfCouplingCoeff_inner net]
   simp [oneHopProj_apply, oneHopPack_snd, inNeighborStateProj_apply]
 
 /-- Predicate asserting `cbar_i` attains the maximum self-capability over `Ubar_i`. -/
-def IsMaxCapability (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] def IsMaxCapability (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (d_i : NodeControl M i → NodeControl M i)
     (η_i κ_i : ℝ → ℝ) (x_th : TwoHopState net.graph N i)
     (Ubar_i : Set (NodeControl M i)) (cbar_i : ℝ) : Prop :=
@@ -349,7 +350,7 @@ theorem isMaxCapability_iff (net : ControlAffineNetwork n N M) (i : Fin n)
     fun ⟨h1, h2⟩ ↦ ⟨h1, fun _ ⟨u, hu, heq⟩ ↦ heq ▸ h2 u hu⟩⟩
 
 /-- Supremum expression for maximum node capability over `Ubar_i`. -/
-noncomputable def maxCapability (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def maxCapability (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (d_i : NodeControl M i → NodeControl M i)
     (η_i κ_i : ℝ → ℝ) (x_th : TwoHopState net.graph N i)
     (Ubar_i : Set (NodeControl M i)) : ℝ :=
@@ -388,7 +389,7 @@ theorem exists_attainer_of_isMaxCapability {net : ControlAffineNetwork n N M} {i
   exact ⟨hmax.1.choose, hmax.1.choose_spec.1, hmax.1.choose_spec.2, hmax.2⟩
 
 /-- Vector $\ell^1$-norm $\sum_{m=1}^d |v_m|$ on `EuclideanSpace ℝ (Fin d)`. -/
-def l1NormVec {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) : ℝ := ∑ m : Fin d, |v m|
+@[expose] def l1NormVec {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) : ℝ := ∑ m : Fin d, |v m|
 
 /-- Definitional unfolding of `l1NormVec`. -/
 theorem l1NormVec_def {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) :
@@ -412,7 +413,7 @@ theorem l1NormVec_pos_iff {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) :
   rw [lt_iff_le_and_ne, ne_comm]; simp [l1NormVec_nonneg v]
 
 /-- Candidate responsibility weight $W_i(j) = \|a_{ij}(\mathbf{x}_i)\|_1$. -/
-noncomputable def couplingL1Weight (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def couplingL1Weight (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i)
     (j : inNeighbors net.graph i) : ℝ :=
   l1NormVec (ccbfCouplingCoeff net i h_i x_oh j)
@@ -427,7 +428,7 @@ theorem couplingL1Weight_def (net : ControlAffineNetwork n N M) (i : Fin n)
 theorem couplingL1Weight_nonneg (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i)
     (j : inNeighbors net.graph i) : 0 ≤ couplingL1Weight net i h_i x_oh j :=
-  l1NormVec_nonneg _
+  l1NormVec_nonneg (ccbfCouplingCoeff net i h_i x_oh j)
 
 /-- `couplingL1Weight ... j = 0` if and only if `ccbfCouplingCoeff ... j = 0`. -/
 @[simp, grind =]
@@ -435,10 +436,10 @@ theorem couplingL1Weight_eq_zero_iff (net : ControlAffineNetwork n N M) (i : Fin
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i)
     (j : inNeighbors net.graph i) :
     couplingL1Weight net i h_i x_oh j = 0 ↔ ccbfCouplingCoeff net i h_i x_oh j = 0 :=
-  l1NormVec_eq_zero_iff _
+  l1NormVec_eq_zero_iff (ccbfCouplingCoeff net i h_i x_oh j)
 
 /-- Weighted responsibility share $\bar{c}\, w_j / \sum_{l \in s} w_l$ across neighbor set `s`. -/
-noncomputable def responsibilityShare {α : Type*} (s : Finset α) (cbar : ℝ) (w : α → ℝ)
+@[expose] noncomputable def responsibilityShare {α : Type*} (s : Finset α) (cbar : ℝ) (w : α → ℝ)
     (j : α) : ℝ :=
   cbar * w j / ∑ l ∈ s, w l
 
@@ -498,8 +499,8 @@ theorem ccbfPsi2_nonneg_of_weighted_responsibility
   ccbfPsi2_nonneg_of_responsibility_partition hc_le (sum_responsibilityShare_eq cbar_i hw) hresp
 
 /-- Responsibility deficit $\delta_i = \bar{c}_i - \sum_{j \in \mathcal{N}_i^+} \bar{c}_{ij}$. -/
-noncomputable def responsibilityDeficit {n : ℕ} {G : Digraph (Fin n)} (i : Fin n) (cbar_i : ℝ)
-    (cbar_in : inNeighbors G i → ℝ) : ℝ :=
+@[expose] noncomputable def responsibilityDeficit {n : ℕ} {G : Digraph (Fin n)} (i : Fin n)
+    (cbar_i : ℝ) (cbar_in : inNeighbors G i → ℝ) : ℝ :=
   cbar_i - ∑ j : inNeighbors G i, cbar_in j
 
 /-- Definitional unfolding of `responsibilityDeficit`. -/
@@ -514,7 +515,7 @@ end ResponsibilityPartition
 section HalfspacesAndWeaklyNonInterfering
 
 /-- Closed halfspace $\{u_i \mid 0 \le \langle a_{ki}, u_i \rangle + \mathrm{req}\}$. -/
-def neighborRequestHalfspace {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+@[expose] def neighborRequestHalfspace {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (a_ki : E) (req : ℝ) : Set E :=
   {u_i | 0 ≤ ⟪a_ki, u_i⟫_ℝ + req}
 
@@ -544,13 +545,13 @@ theorem convex_neighborRequestHalfspace {E : Type*} [NormedAddCommGroup E]
 
 /-- Intersection $\bigcap_{k \in \mathcal{N}_i^-} \overline{\mathcal{U}}_{ki}$ of all
 outgoing-neighbor request halfspaces for node `i`. -/
-noncomputable def allNeighborHalfspaces {n : ℕ} {M : Fin n → ℕ} (G : Digraph (Fin n)) (i : Fin n)
-    (a_out : outNeighbors G i → NodeControl M i) (req : outNeighbors G i → ℝ) :
+@[expose] noncomputable def allNeighborHalfspaces {n : ℕ} {M : Fin n → ℕ} (G : Digraph (Fin n))
+    (i : Fin n) (a_out : outNeighbors G i → NodeControl M i) (req : outNeighbors G i → ℝ) :
     Set (NodeControl M i) :=
   ⋂ k : outNeighbors G i, neighborRequestHalfspace (a_out k) (req k)
 
 /-- Membership characterization for `allNeighborHalfspaces`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_allNeighborHalfspaces_iff {n : ℕ} {M : Fin n → ℕ} {G : Digraph (Fin n)} {i : Fin n}
     {a_out : outNeighbors G i → NodeControl M i} {req : outNeighbors G i → ℝ}
     {u_i : NodeControl M i} :
@@ -572,7 +573,7 @@ theorem convex_allNeighborHalfspaces {n : ℕ} {M : Fin n → ℕ} (G : Digraph 
 
 /-- Weakly non-interfering coupling family: there exists `a` with `0 < ⟪a, a_out k⟫_ℝ` for all `k`.
 -/
-def IsWeaklyNonInterfering {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+@[expose] def IsWeaklyNonInterfering {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (a_out : ι → E) : Prop :=
   ∃ a : E, ∀ k : ι, 0 < ⟪a, a_out k⟫_ℝ
 
@@ -582,7 +583,7 @@ theorem isWeaklyNonInterfering_iff {ι E : Type*} [NormedAddCommGroup E] [InnerP
     IsWeaklyNonInterfering a_out ↔ ∃ a : E, ∀ k : ι, 0 < ⟪a, a_out k⟫_ℝ := Iff.rfl
 
 /-- Network specialization of `IsWeaklyNonInterfering` to outgoing couplings at `i`. -/
-def IsWeaklyNonInterferingAt {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
+@[expose] def IsWeaklyNonInterferingAt {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
     (h : (i : Fin n) → NodeState N i → ℝ) (x : NetState N) (i : Fin n) : Prop :=
   IsWeaklyNonInterfering (outCouplingCoeff net h x i)
 
@@ -591,7 +592,7 @@ theorem isWeaklyNonInterferingAt_iff {n : ℕ} {N M : Fin n → ℕ} (net : Cont
     (h : (i : Fin n) → NodeState N i → ℝ) (x : NetState N) (i : Fin n) :
     IsWeaklyNonInterferingAt net h x i ↔
       ∃ a : NodeControl M i, ∀ k : outNeighbors net.graph i,
-        0 < ⟪a, outCouplingCoeff net h x i k⟫_ℝ := Iff.rfl
+        0 < ⟪a, outCouplingCoeff net h x i k⟫_ℝ := by rfl
 
 /-- Every vector in a weakly non-interfering family is nonzero. -/
 theorem IsWeaklyNonInterfering.ne_zero {ι E : Type*} [NormedAddCommGroup E]

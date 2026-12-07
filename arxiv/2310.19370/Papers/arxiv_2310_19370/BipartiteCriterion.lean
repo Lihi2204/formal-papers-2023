@@ -54,7 +54,7 @@ $\mathbb{Z}_2^2 \times \mathbb{Z}_6$.
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 2:
+`arXiv:2310.19370v2`, Section 2:
 
 * Section 2, Lemma 2.3 (`\label{lem1.3}`): `exists_odd_isCycle_of_exists_odd_closedWalk`.
 * Section 2, inline Fact on $S \cap \Omega_\alpha(G)$:

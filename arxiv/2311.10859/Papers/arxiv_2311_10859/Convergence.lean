@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Francisca Vasconcelos, Emmanouil-Vasileios
    Vlatakis-Gkaragkounis, Panayotis Mertikopoulos, Georgios Piliouras, Michael I. Jordan, "A
    Quadratic Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games", arXiv:2311.10859
-   (v1), https://arxiv.org/abs/2311.10859, DOI: https://doi.org/10.22331/q-2025-05-06-1737.
+   (v2), https://arxiv.org/abs/2311.10859, DOI: https://doi.org/10.22331/q-2025-05-06-1737.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ public import Papers.arxiv_2311_10859.GradientBounds
 import Mathlib.Analysis.Matrix.Order
 
 /-!
-# Convergence Analysis of OMMP, OMMWU, OMEG, and MDA (`arXiv:2311.10859v1`)
+# Convergence Analysis of OMMP, OMMWU, OMEG, and MDA (`arXiv:2311.10859v2`)
 
 This module formalizes Section 4, Appendix D, and the dimension-dependent iteration complexity
 corollaries of Vasconcelos–Vlatakis-Gkaragkounis–Mertikopoulos–Piliouras–Jordan (*A Quadratic
-Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games*, `arXiv:2311.10859v1`):
+Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games*, `arXiv:2311.10859v2`):
 
 - Strong convexity of the proximal objective (`proxObj_stronglyConvex`, `momObj_stronglyConvex`,
   `stateObj_stronglyConvex`);

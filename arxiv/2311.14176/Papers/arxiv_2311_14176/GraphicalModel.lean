@@ -50,7 +50,7 @@ discrete $d$-dimensional torus `Fin d → ZMod N`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2311.14176v1`), Section 1.1 (`eq:gen-avg`,
+* `main.tex` (`arXiv:2311.14176v2`), Section 1.1 (`eq:gen-avg`,
   `eq:eta-xy`) and Section 6 (`eq:chapman-kolmogorov`).
 
 ## Formalization notes

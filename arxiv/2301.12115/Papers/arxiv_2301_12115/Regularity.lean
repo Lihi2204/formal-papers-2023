@@ -42,7 +42,7 @@ smoothness of `u₃`.
 
 ## Source correspondence
 
-* `main.tex` (arXiv:2301.12115v1):
+* `main.tex` (arXiv:2301.12115v2):
   - Section 3.3 (Proposition 5, Equation (13), lines 298–307) and Section 4 (lines 341–354):
     continuity of `u₃(x) = 𝔼[E₂(0, x)]` on `[1, ∞)` and `C^∞` smoothness on `[0, 1)` (`j = 1`)
     and on every closed interval `[j - 1, j]` for `j = 2, 3, …` (`[k, k + 1]` for `k ≥ 1`).

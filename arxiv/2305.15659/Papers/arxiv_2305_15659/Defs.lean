@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ali Jadbabaie, Suvrit Sra,
-   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v1),
-   https://arxiv.org/abs/2305.15659v1. Original paper copyright (c) 2023 the author(s), licensed
+   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v3),
+   https://arxiv.org/abs/2305.15659v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -89,7 +89,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The dimension-normalized trace of the Hessian of `f` at `x`, defined as
 `tr(∇²f(x)) / dim E`. -/
-@[expose] def normalizedHessianTrace (f : E → ℝ) (x : E) : ℝ :=
+@[expose]
+def normalizedHessianTrace (f : E → ℝ) (x : E) : ℝ :=
   LinearMap.trace ℝ E (TauCeti.hessianOperator f x).toLinearMap / (Module.finrank ℝ E : ℝ)
 
 /-- Unfolding lemma for `normalizedHessianTrace`. -/
@@ -117,7 +118,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The projecting-out operator `Proj_u^⊥ v`, defined as the orthogonal projection of `v` onto the
 orthogonal complement `(Submodule.span ℝ {u})ᗮ`. When `u ≠ 0` this equals
 `v - (⟪u, v⟫ / ‖u‖^2) • u`, and when `u = 0` it equals `v`. -/
-@[expose] def projPerp (u v : E) : E :=
+@[expose]
+def projPerp (u v : E) : E :=
   (Submodule.span ℝ {u})ᗮ.starProjection v
 
 /-- Unfolding lemma for `projPerp`. -/
@@ -204,7 +206,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 
 /-- `xStar` is the limiting point `Φ(x) = lim_{t → ∞} x(t)` of a negative gradient trajectory
 `x(0) = x`, `x'(t) = -∇f(x(t))` defined for all `t ≥ 0`. -/
-@[expose] def IsGradientFlowLimit (f : E → ℝ) (x xStar : E) : Prop :=
+@[expose]
+def IsGradientFlowLimit (f : E → ℝ) (x xStar : E) : Prop :=
   ∃ γ : ℝ → E,
     γ 0 = x ∧
     (∀ t ≥ 0, HasDerivAt γ (-gradient f (γ t)) t) ∧
@@ -227,11 +230,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- A point `x` is a flat local minimum of `f` relative to local minima `XStar` and gradient-flow
 limit map `Φ` if `x ∈ XStar` and `∇(tr̄ ∘ Φ)(x) = 0`. -/
-@[expose] def IsFlatLocalMin (f : E → ℝ) (Φ : E → E) (XStar : Set E) (x : E) : Prop :=
+@[expose]
+def IsFlatLocalMin (f : E → ℝ) (Φ : E → E) (XStar : Set E) (x : E) : Prop :=
   x ∈ XStar ∧ gradient (normalizedHessianTrace f ∘ Φ) x = 0
 
 /-- Characterization of `IsFlatLocalMin`. -/
-@[simp]
 theorem isFlatLocalMin_iff (f : E → ℝ) (Φ : E → E) (XStar : Set E) (x : E) :
     IsFlatLocalMin f Φ XStar x ↔ x ∈ XStar ∧ gradient (normalizedHessianTrace f ∘ Φ) x = 0 :=
   Iff.rfl
@@ -267,11 +270,11 @@ theorem isFlatLocalMin_of_fderiv_eq_zero
 
 /-- A point `x` is an `(ε, ε')`-flat local minimum if `x⋆ = Φ(x)` satisfies `‖x - x⋆‖ ≤ ε` and
 `‖∇(tr̄ ∘ Φ)(x⋆)‖ ≤ ε'`. -/
-@[expose] def IsApproxFlatLocalMin (f : E → ℝ) (Φ : E → E) (eps eps' : ℝ) (x : E) : Prop :=
+@[expose]
+def IsApproxFlatLocalMin (f : E → ℝ) (Φ : E → E) (eps eps' : ℝ) (x : E) : Prop :=
   ‖x - Φ x‖ ≤ eps ∧ ‖gradient (normalizedHessianTrace f ∘ Φ) (Φ x)‖ ≤ eps'
 
 /-- Characterization of `IsApproxFlatLocalMin`. -/
-@[simp]
 theorem isApproxFlatLocalMin_iff (f : E → ℝ) (Φ : E → E) (eps eps' : ℝ) (x : E) :
     IsApproxFlatLocalMin f Φ eps eps' x ↔
       ‖x - Φ x‖ ≤ eps ∧ ‖gradient (normalizedHessianTrace f ∘ Φ) (Φ x)‖ ≤ eps' :=
@@ -367,28 +370,28 @@ structure SmoothnessBounds (f : E → ℝ) (Φ : E → E) (XStar : Set E) (ζ : 
     ∀ x ∈ Metric.thickening ζ XStar, ∀ y ∈ Metric.thickening ζ XStar,
       ‖gradient f x - gradient f y‖ ≤ beta * ‖x - y‖
   /-- Uniform bound `L_{∂Φ} > 0` on `‖DΦ(x)‖`. -/
-  bound_dPhi : ℝ
-  bound_dPhi_pos : 0 < bound_dPhi
+  boundDPhi : ℝ
+  bound_dPhi_pos : 0 < boundDPhi
   norm_fderiv_Phi_le :
-    ∀ x ∈ Metric.thickening ζ XStar, ‖fderiv ℝ Φ x‖ ≤ bound_dPhi
+    ∀ x ∈ Metric.thickening ζ XStar, ‖fderiv ℝ Φ x‖ ≤ boundDPhi
   /-- Uniform Lipschitz / second-derivative bound `L_{∂²Φ} > 0` on `DΦ`. -/
-  bound_d2Phi : ℝ
-  bound_d2Phi_pos : 0 < bound_d2Phi
+  boundD2Phi : ℝ
+  bound_d2Phi_pos : 0 < boundD2Phi
   lipschitz_fderiv_Phi :
     ∀ x ∈ Metric.thickening ζ XStar, ∀ y ∈ Metric.thickening ζ XStar,
-      ‖fderiv ℝ Φ x - fderiv ℝ Φ y‖ ≤ bound_d2Phi * ‖x - y‖
+      ‖fderiv ℝ Φ x - fderiv ℝ Φ y‖ ≤ boundD2Phi * ‖x - y‖
   /-- Uniform bound `L_{∇³f} > 0` on the second Fréchet derivative of `∇f`. -/
-  bound_d3f : ℝ
-  bound_d3f_pos : 0 < bound_d3f
+  boundD3f : ℝ
+  bound_d3f_pos : 0 < boundD3f
   norm_fderiv2_gradient_le :
-    ∀ x ∈ Metric.thickening ζ XStar, ‖fderiv ℝ (fderiv ℝ (gradient f)) x‖ ≤ bound_d3f
+    ∀ x ∈ Metric.thickening ζ XStar, ‖fderiv ℝ (fderiv ℝ (gradient f)) x‖ ≤ boundD3f
   /-- Uniform bound `L_{∇⁴f} > 0` on the third Fréchet derivative of `∇f`. -/
-  bound_d4f : ℝ
-  bound_d4f_pos : 0 < bound_d4f
+  boundD4f : ℝ
+  bound_d4f_pos : 0 < boundD4f
   lipschitz_fderiv2_gradient :
     ∀ x ∈ Metric.thickening ζ XStar, ∀ y ∈ Metric.thickening ζ XStar,
       ‖fderiv ℝ (fderiv ℝ (gradient f)) x - fderiv ℝ (fderiv ℝ (gradient f)) y‖ ≤
-        bound_d4f * ‖x - y‖
+        boundD4f * ‖x - y‖
 
 /-- Empirical risk training loss setting (`Setting 1`): finite average
 `f(x) = (1/n) ∑ᵢ ℓ(pᵢ(x), yᵢ)` over interpolating global minima `XStar = {x | ∀ i, pᵢ(x) = yᵢ}`. -/
@@ -430,8 +433,8 @@ structure SampleSmoothnessBounds (n : ℕ) (p : Fin n → E → ℝ) (y : Fin n 
   beta_sample_le : ∀ i : Fin n, (sampleBounds i).beta ≤ sb.beta
   /-- Uniform operator-norm bound `L₁ > 0` on `D(∇pᵢ / ‖∇pᵢ‖)` across
   `Metric.thickening ζ XStar`. -/
-  bound_du : ℝ
-  bound_du_pos : 0 < bound_du
+  boundDu : ℝ
+  bound_du_pos : 0 < boundDu
   /-- Differentiability of `z ↦ ∇pᵢ(z) / ‖∇pᵢ(z)‖` on `Metric.thickening ζ XStar`. -/
   differentiableAt_unitGrad_p :
     ∀ (i : Fin n), ∀ x ∈ Metric.thickening ζ XStar,
@@ -439,7 +442,7 @@ structure SampleSmoothnessBounds (n : ℕ) (p : Fin n → E → ℝ) (y : Fin n 
   /-- Operator-norm bound `‖D(∇pᵢ / ‖∇pᵢ‖)(x)‖ ≤ L₁` on `Metric.thickening ζ XStar`. -/
   norm_fderiv_unitGrad_p_le :
     ∀ (i : Fin n), ∀ x ∈ Metric.thickening ζ XStar,
-      ‖fderiv ℝ (fun z ↦ (‖gradient (p i) z‖⁻¹) • gradient (p i) z) x‖ ≤ bound_du
+      ‖fderiv ℝ (fun z ↦ (‖gradient (p i) z‖⁻¹) • gradient (p i) z) x‖ ≤ boundDu
 
 end Neighborhoods
 
@@ -450,7 +453,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 /-- One step of the Randomly Smoothed Perturbation algorithm (`Algorithm 1`): when
 `‖∇f(x)‖ ≤ ε₀`, take `x - η (∇f(x) + Proj_{∇f(x)}^⊥ ∇f(x + ρ g))`; otherwise take a standard
 gradient step `x - η' ∇f(x)`. -/
-@[expose] def rsStep (f : E → ℝ) (η η' ρ eps0 : ℝ) (x : E) (g : Metric.sphere (0 : E) 1) : E :=
+@[expose]
+def rsStep (f : E → ℝ) (η η' ρ eps0 : ℝ) (x : E) (g : Metric.sphere (0 : E) 1) : E :=
   if ‖gradient f x‖ ≤ eps0 then
     x - η • (gradient f x + projPerp (gradient f x) (gradient f (x + ρ • (g : E))))
   else
@@ -482,7 +486,8 @@ theorem rsStep_of_gt {f : E → ℝ} {η η' ρ eps0 : ℝ} {x : E}
 
 /-- Iterate sequence `x₀, x₁, ..., x_T` generated by `T` steps of Randomly Smoothed Perturbation
 along unit-sphere perturbations `gs : Fin T → Metric.sphere (0 : E) 1`. -/
-@[expose] def rsIterate (f : E → ℝ) (η η' ρ eps0 : ℝ) (x0 : E) {T : ℕ}
+@[expose]
+def rsIterate (f : E → ℝ) (η η' ρ eps0 : ℝ) (x0 : E) {T : ℕ}
     (gs : Fin T → Metric.sphere (0 : E) 1) : (t : ℕ) → t ≤ T → E
   | 0, _ => x0
   | t + 1, ht =>
@@ -506,7 +511,8 @@ theorem rsIterate_succ (f : E → ℝ) (η η' ρ eps0 : ℝ) (x0 : E) {T : ℕ}
   rfl
 
 /-- Random output `x̂` returned uniformly from `{x₁, ..., x_T}` by `Algorithm 1`. -/
-@[expose] def rsOutput (f : E → ℝ) (η η' ρ eps0 : ℝ) (x0 : E) (T : ℕ)
+@[expose]
+def rsOutput (f : E → ℝ) (η η' ρ eps0 : ℝ) (x0 : E) (T : ℕ)
     (ω : (Fin T → Metric.sphere (0 : E) 1) × Fin T) : E :=
   rsIterate f η η' ρ eps0 x0 ω.1 (ω.2.val + 1) (Nat.succ_le_of_lt ω.2.isLt)
 
@@ -520,7 +526,8 @@ theorem rsOutput_def (f : E → ℝ) (η η' ρ eps0 : ℝ) (x0 : E) (T : ℕ)
 /-- One step of the Sharpness-Aware Perturbation algorithm (`Algorithm 2`): when `‖∇f(x)‖ ≤ ε₀`,
 sample `(i, σ)` and step along `∇f(x) + Proj_{∇f(x)}^⊥ ∇fᵢ(x + ρ σ ∇fᵢ(x)/‖∇fᵢ(x)‖)`;
 otherwise take a standard gradient step `x - η' ∇f(x)`. -/
-@[expose] def samStep {n : ℕ} (f : E → ℝ) (fi : Fin n → E → ℝ) (η η' ρ eps0 : ℝ)
+@[expose]
+def samStep {n : ℕ} (f : E → ℝ) (fi : Fin n → E → ℝ) (η η' ρ eps0 : ℝ)
     (x : E) (sample : Fin n × ℝ) : E :=
   if ‖gradient f x‖ ≤ eps0 then
     let gi := gradient (fi sample.1) x
@@ -562,7 +569,8 @@ theorem samStep_of_gt {n : ℕ} {f : E → ℝ} {fi : Fin n → E → ℝ} {η �
   simp [samStep_def, not_le.mpr hx]
 
 /-- Single-step product measure `Unif(Fin n) × Rademacher` for `Algorithm 2`. -/
-@[expose] def samStepMeasure (n : ℕ) : Measure (Fin n × ℝ) :=
+@[expose]
+def samStepMeasure (n : ℕ) : Measure (Fin n × ℝ) :=
   (Measure.uniformOfFinset (Finset.univ : Finset (Fin n))).prod
     TauCeti.Probability.rademacherMeasure
 
@@ -580,7 +588,8 @@ instance instIsProbabilityMeasure_samStepMeasure (n : ℕ) [NeZero n] :
 
 /-- Iterate sequence `x₀, x₁, ..., x_T` generated by `T` steps of Sharpness-Aware Perturbation
 along samples `samples : Fin T → Fin n × ℝ`. -/
-@[expose] def samIterate {n : ℕ} (f : E → ℝ) (fi : Fin n → E → ℝ) (η η' ρ eps0 : ℝ) (x0 : E)
+@[expose]
+def samIterate {n : ℕ} (f : E → ℝ) (fi : Fin n → E → ℝ) (η η' ρ eps0 : ℝ) (x0 : E)
     {T : ℕ} (samples : Fin T → Fin n × ℝ) : (t : ℕ) → t ≤ T → E
   | 0, _ => x0
   | t + 1, ht =>
@@ -609,7 +618,8 @@ abbrev SAMSampleSpace (n T : ℕ) : Type :=
   (Fin T → Fin n × ℝ) × Fin T
 
 /-- Canonical probability measure on `SAMSampleSpace n T`. -/
-@[expose] def samMeasure (n T : ℕ) : Measure (SAMSampleSpace n T) :=
+@[expose]
+def samMeasure (n T : ℕ) : Measure (SAMSampleSpace n T) :=
   (Measure.pi fun _ : Fin T ↦ samStepMeasure n).prod
     (Measure.uniformOfFinset (Finset.univ : Finset (Fin T)))
 
@@ -626,7 +636,8 @@ instance instIsProbabilityMeasure_samMeasure (n T : ℕ) [NeZero n] [NeZero T] :
   infer_instance
 
 /-- Random output `x̂` returned uniformly from `{x₁, ..., x_T}` by `Algorithm 2`. -/
-@[expose] def samOutput {n : ℕ} (f : E → ℝ) (fi : Fin n → E → ℝ) (η η' ρ eps0 : ℝ) (x0 : E)
+@[expose]
+def samOutput {n : ℕ} (f : E → ℝ) (fi : Fin n → E → ℝ) (η η' ρ eps0 : ℝ) (x0 : E)
     (T : ℕ) (ω : SAMSampleSpace n T) : E :=
   samIterate f fi η η' ρ eps0 x0 ω.1 (ω.2.val + 1) (Nat.succ_le_of_lt ω.2.isLt)
 
@@ -651,7 +662,8 @@ abbrev RSSampleSpace (T : ℕ) : Type _ :=
 
 /-- Canonical probability measure on `RSSampleSpace E T`: i.i.d. uniform unit vectors on
 `sphere (0 : E) 1` paired with an independent uniform output index in `Fin T`. -/
-@[expose] def rsMeasure [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+@[expose]
+def rsMeasure [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] (T : ℕ) : Measure (RSSampleSpace E T) :=
   (Measure.pi fun _ : Fin T ↦ TauCeti.Probability.uniformSphereMeasure E).prod
     (Measure.uniformOfFinset (Finset.univ : Finset (Fin T)))

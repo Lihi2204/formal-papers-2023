@@ -1,5 +1,7 @@
 # Gibbs Properties of the Bernoulli Field on Inhomogeneous Trees Under the Removal of Isolated Sites
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of *Gibbs properties of the Bernoulli field on inhomogeneous trees under the removal of isolated sites* by Florian Henning, Christof Külske, and Niklas Schubert (`arXiv:2304.03102`).
 
 All declarations in `Papers/arxiv_2304_03102/` live in `namespace Papers.arxiv_2304_03102` and are proved strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero `sorry`s, and zero external megatheorems. Two Section 4 statement discrepancies (Definition 1 part (b) and Definition 2) are documented in `## Formalization Notes` with machine-checked counterexample theorems and amended definitions under standard Lean axioms, enabling full proofs of all downstream results including `thm_nonGibbsGeneral`.

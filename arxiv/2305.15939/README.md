@@ -1,5 +1,7 @@
 # Formalization of arXiv:2305.15939 — *Weakly turbulent solution to the Schrödinger equation on the two-dimensional torus with real potential decaying to zero at infinity*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Ambre Chabert, *Weakly turbulent solution to the Schrödinger equation on the two-dimensional torus with real potential decaying to zero at infinity* ([arXiv:2305.15939v2](https://arxiv.org/abs/2305.15939))
 - **Source**: `main.tex`
 - **Root umbrella**: `Papers/arxiv_2305_15939.lean` (`Papers.arxiv_2305_15939`)

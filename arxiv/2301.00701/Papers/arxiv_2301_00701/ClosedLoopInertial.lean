@@ -29,7 +29,7 @@ import Papers.arxiv_2301_00701.ProximalAdaptive
 Asymptotic convergence analysis of second-order damped inertial gradient systems with implicit
 Hessian-driven damping and closed-loop time scaling in a real Hilbert space $H$, under the standing
 assumption $(\mathcal{A})$ (`IsAdmissibleObjective`), formalized from Sections 1.2, 3.2, 3.3,
-3.4(a), and 3.5 of Attouch, Boț, and Nguyen (`arXiv:2301.00701v1`), together with explicit
+3.4(a), and 3.5 of Attouch, Boț, and Nguyen (`arXiv:2301.00701v2`), together with explicit
 closed-form non-degenerate witnesses in the strictly closed-loop regime ($p > 1$) and
 standing-assumption-compliant counterexamples for boundary statement discrepancies.
 
@@ -86,7 +86,7 @@ the closed-loop steepest descent time-scale lower bounds of `ClosedLoopSD`, this
 ## Source correspondence
 
 Anchored to `ABN-closed-loop-january-2-2023.tex`
-(`arXiv:2301.00701v1`):
+(`arXiv:2301.00701v2`):
 
 - `\label{change var2540vv-intro}`, `\label{SD_rescale_1200bb2}`:
   `firstOrder_auxTraj_eq_iff`, `closedLoopInertialVel_iff_firstOrder`,

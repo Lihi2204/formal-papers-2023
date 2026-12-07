@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Douglas T. Pfeffer, J. Darby Smith, William
-   Severa, "Induced Distributions from Generalized Unfair Dice", arXiv:2309.07366 (v1),
+   Severa, "Induced Distributions from Generalized Unfair Dice", arXiv:2309.07366 (v2),
    https://arxiv.org/abs/2309.07366. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Probability.Independence.InfinitePi
 # Core Definitions and Canonical Carriers for Generalized Unfair Dice
 
 This module defines the shared probability, radix-expansion, cumulative-distribution, and
-operator carriers for the formalization of `arXiv:2309.07366v1` (*Induced Distributions from
+operator carriers for the formalization of `arXiv:2309.07366v2` (*Induced Distributions from
 Generalized Unfair Dice* by Douglas T. Pfeffer, J. Darby Smith, and William Severa).
 
 ## Main declarations

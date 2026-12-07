@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Comp
 
 Pontryagin necessary optimality conditions, exact state gradient of the Hamiltonian,
 box-projected control optimality equivalence, combined existence-and-PMP characterization, and
-formal refutations of the printed control expression `\label{asser1-3}` (`\label{Prop-OCP-2}`,
+formal refutations of the printed control expression Eq. (4.6) (Proposition 5,
 Appendix A.8).
 
 ## Main declarations
@@ -34,7 +34,7 @@ Appendix A.8).
 * `ocpControlFormula_mem_ocpControlSet`, `isMinOn_ocpHamiltonian_iff`: box membership and complete
   minimization characterization of `ocpHamiltonian` by `ocpControlFormula`.
 * `ocp_pontryagin_necessary_condition`: Pontryagin Maximum Principle for the eight-compartment
-  optimal control problem (`\label{Prop-OCP-2}`, Appendix A.8) via an
+  optimal control problem (Proposition 5, Appendix A.8) via an
   augmented `Fin 9` Ekeland needle-variation state system.
 * `exists_optimalControl_pontryagin`: existence of an optimal control pair satisfying the
   Pontryagin necessary optimality system.
@@ -45,20 +45,19 @@ Appendix A.8).
 
 ## Source correspondence
 
-* Paper: `arXiv:2309.12385v1` (`Template3.tex`).
-* Section `\label{sec-optimal-control}` (`Template3.tex:849-930`):
-  `\label{Prop-OCP-2}`, `\label{asser1-3}` (`Template3.tex:913-930`).
-* Appendix `\label{appendix:A8}` (`Template3.tex:1481-1505`).
+* Paper: `arXiv:2309.12385v2` (`Template3.tex`).
+* Section 4 (`Template3.tex:849-930`): Proposition 5, Eq. (4.6) (`Template3.tex:913-930`).
+* Appendix A.8 (`Template3.tex:1481-1505`).
 
 ## Formalization Notes
 
-* `\label{model_ocp}` (`Template3.tex:877`) prescribes fixed terminal state `X(T) = X_f`
+* Eq. (4.1) (`Template3.tex:877`) prescribes fixed terminal state `X(T) = X_f`
   (refuted for generic `X_f ∈ coinfOmega` in `exists_ocp_terminal_state_unreachable`), whereas
-  `\label{Prop-OCP-2}` and Appendix A.8 (`Template3.tex:919, 1498`) use the free-terminal
+  Proposition 5 and Appendix A.8 (`Template3.tex:919, 1498`) use the free-terminal
   transversality condition `p_i(T) = 0`, which forces `ocpControlFormula ... (X(T)) (p(T)) = 0`
   (`ocp_pontryagin_terminal_control_zero`), contrasting with `Figures/Controlscol.pdf` and
   `Figures/Controlsbr.pdf` (`η_i(300) > 0`).
-* In `\label{Prop-OCP-2}` (`Template3.tex:920-926`) and Appendix A.8 (`Template3.tex:1500-1503`),
+* In Proposition 5 (`Template3.tex:920-926`) and Appendix A.8 (`Template3.tex:1500-1503`),
   the printed formula `ocpControlPrinted` omits clamping onto `[0, η_i^max]` and omits `ω₁` in the
   `(p₄ - p₃) * I_h * β_m * I_m` term of `η₁*`; both defects are formally refuted on positive
   parameters by `exists_ocpControlPrinted_not_mem_ocpControlSet` and
@@ -813,7 +812,7 @@ private lemma controlTraj_augOCP_eq
     (Dynamics.eqOn_controlTraj_of_eq_add_intervalIntegral hf_reg hT hX_aug_cont hsol ht).symm
 
 /-- **Pontryagin Maximum Principle for the eight-compartment HIV/ZIKV optimal control problem**
-(`\label{Prop-OCP-2}`, Appendix A.8): for any admissible optimal pair
+(Proposition 5, Appendix A.8): for any admissible optimal pair
 `(η_star, X_star)` on `[0, T]` (`0 < T`), there exists an absolutely continuous costate trajectory
 `p : ℝ → EuclideanSpace ℝ (Fin 8)` vanishing at `T` (`p T = 0`), satisfying the backward integral
 and a.e. differential adjoint equations `dp/dt = ocpAdjointRHS ... (X_star t) (p t) (η_star t)`,
@@ -1207,7 +1206,7 @@ theorem exists_optimalControl_pontryagin
     hΛ_m hα_m hμ_m hd₁ hd₂ hd₃ hX₀ hη_star hX_star hopt
   exact ⟨η_star, X_star, p, hη_star, hX_star, hopt, hp_ac, hp_T, hp_int, hp_deriv, hp_min⟩
 
-/-! ### 5. Formal Refutations of Printed Control Law `\label{asser1-3}` -/
+/-! ### 5. Formal Refutations of Printed Control Law Eq. (4.6) -/
 
 /-- Strictly positive parameter counterexample showing that the unclamped printed expression
 `ocpControlPrinted` (`Template3.tex:920-926`) need not lie in the admissible box

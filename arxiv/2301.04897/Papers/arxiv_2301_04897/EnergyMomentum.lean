@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Faizuddin Ahmed, Biswa
    Ranjan Datta, "Geometrical Properties of a Point-like Global Monopole Spacetime",
-   arXiv:2301.04897 (v1), https://arxiv.org/abs/2301.04897v1. Original paper copyright (c) 2023
+   arXiv:2301.04897 (v2), https://arxiv.org/abs/2301.04897v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ public import PaperLib.Geometry.Riemannian.Pseudosymmetry
 # Point-Like Global Monopole Spacetime: Energy-Momentum Tensor and Theorem 4.1
 
 Stress energy-momentum tensor `T = τ⁻¹ (Ric - (κ / 2) g)` on general pseudo-Riemannian manifolds
-and on the PGM spacetime `(pgmOpen, pgmMetric α hα)` (`arXiv:2301.04897v1`, Sect. 4, ll. 695–743):
+and on the PGM spacetime `(pgmOpen, pgmMetric α hα)` (`arXiv:2301.04897v2`, Sect. 4, ll. 695–743):
 exact algebraic representation `T = -((1 - α²) / (τ r²)) • pgmBilin0`, coordinate components and
 erratum refutation (`main.tex:701` dropping `π` and using `-I_R`), covariant derivative `∇T`
 (`main.tex:705-706`), coordinate components of `C · T`, `W · T`, `K · T`, and `Q(g, T)`

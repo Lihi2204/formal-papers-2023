@@ -51,18 +51,18 @@ for training physics-informed neural networks under respecting causality* (`arXi
 
 ## Source correspondence
 
-Section 3 of `Eskin_PINN_2023.tex` (lines 352–457): `\label{eq31}`, `\label{eq34}`
+Section 3 of `Eskin_PINN_2023.tex` (lines 352–457): Eqs. (31) and (34)
 (`weightedTemporalLoss`, `continuousSliceLoss`, `continuousSliceLoss_eq_zero_iff`,
-`discreteSliceLoss`); `\label{eq32}`,
-`\label{eq36}` (`vanillaCausalSum`, `vanillaCausalWeight`, `vanillaCausalLoss`,
+`discreteSliceLoss`); Eqs. (32) and (36)
+(`vanillaCausalSum`, `vanillaCausalWeight`, `vanillaCausalLoss`,
 `vanillaContinuousWeight`, `vanillaContinuousLoss`, `tendsto_vanillaContinuousWeight_zero`,
-`tendsto_vanillaContinuousLoss_zero`); `\label{eq37}`–`\label{eq40}`, `\label{eq42}`
+`tendsto_vanillaContinuousLoss_zero`); Eqs. (37)–(40) and Eq. (42)
 (`meanCausalScore`, `modifiedCausalWeight`, `modifiedCausalLoss`, `continuousCausalScore`,
-`continuousModifiedCausalLoss`); `\label{eq41}`, `\label{eq43}`–`\label{eq45}`
+`continuousModifiedCausalLoss`); Eq. (41) and Eqs. (43)–(45)
 (`exactHeavisideCausalLoss`, `exactHeavisideCausalLoss_eq_zero_of_pos_at_zero`,
 `heavisideCausalWeight`, `heavisideCausalWeight_eq_one_sub_logisticHeaviside`,
 `tendsto_heavisideCausalWeight_atTop`, `continuousHeavisideCausalLoss`,
-`tendsto_continuousHeavisideCausalLoss_atTop`); `\label{eq46}`–`\label{eq51}`
+`tendsto_continuousHeavisideCausalLoss_atTop`); Eqs. (46)–(51)
 (`timeWeightedCausalScore`, `diracCausalWeight`, `diracCausalWeight_grid_scaling`,
 `continuousDiracScore`, `continuousDiracCausalLoss`).
 

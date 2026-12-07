@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.DenselyOrdered
 # Controllability Sets and Chain Controllability in the Unimodular Case $d = 1$
 
 This module formalizes Section 5 (case $d = 1$) of Cavalheiro, Santana, and Cossich
-(`arXiv:2304.08705v1`) for the fiber-preserving discrete-time linear control system on
+(`arXiv:2304.08705v4`) for the fiber-preserving discrete-time linear control system on
 `AffTwoPos` over a compact connected control space $U$. All results are proved under standard
 Lean axioms.
 

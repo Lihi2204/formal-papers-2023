@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Bonetto and Hildeberto Jardón-Kojakhmetov, "A topological perspective on singular canards
-for critical sets with transverse intersections", arXiv:2304.10822 (v2),
-https://arxiv.org/abs/2304.10822v2. Original paper copyright (c) 2023 the authors, licensed under
+for critical sets with transverse intersections", arXiv:2304.10822 (v1),
+https://arxiv.org/abs/2304.10822v1. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
@@ -45,7 +45,7 @@ stratification `𝔛` (`3` strata for `N = 2`), and proves that `𝔛` violates 
 
 ## Source correspondence
 
-- `sections/stratification.tex` (Section 2, `arXiv:2304.10822v2`):
+- `sections/stratification.tex` (Section 2, `arXiv:2304.10822v1`):
   - Canonical 5-stratum (resp. `(2N + 1)`-stratum) Whitney stratification and maximal Jacobian rank
     along strata: `LocalTransverseChart.whitneyStrata`,
     `LocalTransverseChart.isWhitneyStratification_whitneyStrata`,
@@ -58,14 +58,14 @@ stratification `𝔛` (`3` strata for `N = 2`), and proves that `𝔛` violates 
 ## Formalization Notes
 
 - `sections/stratification.tex` (Section 2, line 53,
-  `arXiv:2304.10822v2`): Item (2) of the stratification definition prints the frontier condition as
+  `arXiv:2304.10822v1`): Item (2) of the stratification definition prints the frontier condition as
   $\overline{\mathcal{S}} \cap \mathcal{C} = \mathcal{S} \cup \{ \mathcal{S}' \in \mathfrak{X} \mid
   \dim(\mathcal{S}) = 0 \}$ (typographical index slip for $\dim(\mathcal{S}') < \dim(\mathcal{S})$).
   `LocalTransverseChart.erratum_stratification_frontier_index_slip` proves that for `1 ≤ N`, the
   canonical Whitney stratification `C.whitneyStrata` violates this literal condition.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Module Set Topology
 open scoped ContDiff Manifold
@@ -101,7 +101,7 @@ structure LocalTransverseChart {N : ℕ} (F : Fin N → MvPolynomial (Fin 2) ℝ
   param : Fin N → ℝ → ℝ × ℝ
   /-- Each parametrization passes through `p_s` at `t = 0`. -/
   param_zero : ∀ i, param i 0 = p_s
-  /-- Each parametrization is `C^∞` on `(-radius i, radius i)`. -/
+  /-- Each parametrization is `C^ω` (real-analytic, hence `C^∞`) on `(-radius i, radius i)`. -/
   param_contDiff : ∀ i, ContDiffOn ℝ ⊤ (param i) (Set.Ioo (-radius i) (radius i))
   /-- Each parametrization has nonvanishing velocity along `(-radius i, radius i)`. -/
   param_deriv_ne_zero : ∀ i, ∀ t ∈ Set.Ioo (-radius i) (radius i), deriv (param i) t ≠ 0
@@ -129,17 +129,18 @@ section LocalChartAPI
 variable {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ} {p_s : ℝ × ℝ}
 
 /-- The `i`-th localized smooth curve branch `V(F i) ∩ branchOpen i`. -/
-def LocalTransverseChart.curveSet (C : LocalTransverseChart F p_s) (i : Fin N) : Set (ℝ × ℝ) :=
+@[expose] def LocalTransverseChart.curveSet (C : LocalTransverseChart F p_s) (i : Fin N) :
+    Set (ℝ × ℝ) :=
   zeroLocus (F i) ∩ C.branchOpen i
 
 /-- The localized critical variety `⋃ i, curveSet i` around `p_s`. -/
-def LocalTransverseChart.critSet (C : LocalTransverseChart F p_s) : Set (ℝ × ℝ) :=
+@[expose] def LocalTransverseChart.critSet (C : LocalTransverseChart F p_s) : Set (ℝ × ℝ) :=
   ⋃ i : Fin N, C.curveSet i
 
 /-- The negative (`b = false`) or positive (`b = true`) smooth half-branch of `curveSet i`
 obtained by removing `p_s`. -/
-def LocalTransverseChart.halfBranch (C : LocalTransverseChart F p_s) (i : Fin N) (b : Bool) :
-    Set (ℝ × ℝ) :=
+@[expose] def LocalTransverseChart.halfBranch (C : LocalTransverseChart F p_s) (i : Fin N)
+    (b : Bool) : Set (ℝ × ℝ) :=
   C.param i '' (if b then Set.Ioo 0 (C.radius i) else Set.Ioo (-C.radius i) 0)
 
 /-- `p_s` lies on every localized curve branch `curveSet i`. -/
@@ -157,8 +158,8 @@ theorem LocalTransverseChart.polyGrad_ne_zero_of_mem_curveSet (C : LocalTransver
   rw [C.smooth_on_U i] at hmem
   exact hmem
 
-/-- Every localized curve branch `curveSet i` is a 1-dimensional `C^∞` embedded submanifold of
-`ℝ²`. -/
+/-- Every localized curve branch `curveSet i` is a 1-dimensional `C^ω` (hence `C^∞`) embedded
+submanifold of `ℝ²`. -/
 theorem LocalTransverseChart.isEmbeddedSubmanifold_curveSet (C : LocalTransverseChart F p_s)
     (i : Fin N) : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ 1 (C.curveSet i) :=
   isEmbeddedSubmanifold_zeroLocus_inter_open (C.isOpen_branchOpen i)
@@ -183,7 +184,7 @@ theorem LocalTransverseChart.halfBranch_eq_inter_open (C : LocalTransverseChart 
   · rintro ⟨hq, hcoord⟩
     exact ⟨C.coord i q, hcoord, C.param_coord i q hq⟩
 
-/-- Every `halfBranch i b` is a 1-dimensional `C^∞` embedded submanifold of `ℝ²`. -/
+/-- Every `halfBranch i b` is a 1-dimensional `C^ω` (hence `C^∞`) embedded submanifold of `ℝ²`. -/
 theorem LocalTransverseChart.isEmbeddedSubmanifold_halfBranch (C : LocalTransverseChart F p_s)
     (i : Fin N) (b : Bool) :
     Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ 1 (C.halfBranch i b) := by
@@ -576,13 +577,13 @@ abbrev WhitneyIndex (N : ℕ) : Type :=
   (Fin N × Bool) ⊕ Unit
 
 /-- Dimension assignment (`1` on each half-branch, `0` at `{p_s}`) for `WhitneyIndex N`. -/
-def whitneyDim {N : ℕ} : WhitneyIndex N → ℕ
+@[expose] def whitneyDim {N : ℕ} : WhitneyIndex N → ℕ
   | Sum.inl _ => 1
   | Sum.inr () => 0
 
 /-- The canonical `(2N + 1)`-stratum Whitney stratification `̃𝔛` of `C.critSet` (`5` strata for
 `N = 2`). -/
-def LocalTransverseChart.whitneyStrata {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ}
+@[expose] def LocalTransverseChart.whitneyStrata {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ}
     {p_s : ℝ × ℝ} (C : LocalTransverseChart F p_s) : WhitneyIndex N → Set (ℝ × ℝ)
   | Sum.inl (i, b) => C.halfBranch i b
   | Sum.inr () => {p_s}
@@ -631,10 +632,11 @@ theorem LocalTransverseChart.isSmoothStratification_whitneyStrata
     (C : LocalTransverseChart F p_s) (hN : 1 ≤ N) :
     IsSmoothStratification C.critSet C.whitneyStrata whitneyDim := by
   have hi0 : Nonempty (Fin N) := ⟨⟨0, by omega⟩⟩
-  have hsub_emb : ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ (whitneyDim a)
+  have hsub_emb : ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ (whitneyDim a)
       (C.whitneyStrata a) := by
     rintro (⟨i, b⟩ | ⟨⟩)
-    · exact C.isEmbeddedSubmanifold_halfBranch i b
+    · exact Manifold.isEmbeddedSubmanifold_mono_regularity le_top
+        (C.isEmbeddedSubmanifold_halfBranch i b)
     · exact Manifold.isEmbeddedSubmanifold_singleton p_s
   have hunion : (⋃ a, C.whitneyStrata a) = C.critSet := by
     ext q
@@ -683,9 +685,9 @@ theorem LocalTransverseChart.isSmoothStratification_whitneyStrata
           obtain ⟨i⟩ := hi0
           exact mem_iUnion.mpr ⟨i, C.mem_curveSet_self i⟩
     }
-  have hidx : TopologicalSpace.IsSubsetIndexStratification C.critSet C.whitneyStrata
+  have hidx : IsSubsetIndexStratification C.critSet C.whitneyStrata
       (fun a ↦ (whitneyDim a : ℤ)) 1 := by
-    rw [TopologicalSpace.isSubsetIndexStratification_iff]
+    rw [isSubsetIndexStratification_iff]
     refine ⟨hunion, C.pairwiseDisjoint_whitneyStrata, ?_, ?_⟩
     · rintro (⟨i, b⟩ | ⟨⟩) <;> simp [whitneyDim]
     · intro a q ⟨⟨hq_cl, hq_crit⟩, hqa⟩
@@ -714,7 +716,7 @@ theorem LocalTransverseChart.isSmoothStratification_whitneyStrata
   exact ⟨hstrat, hidx, hsub_emb⟩
 
 /-- **Counterexample to the literal printed frontier condition (`sections/stratification.tex:53`)**:
-Item (2) of the stratification definition in `arXiv:2304.10822v2` prints the frontier condition as
+Item (2) of the stratification definition in `arXiv:2304.10822v1` prints the frontier condition as
 `closure S ∩ C = S ∪ ⋃ {S' | dim S = 0}` (typographical index slip for `dim S' < dim S`). For any
 `1 ≤ N`, the canonical `(2N + 1)`-stratum Whitney stratification `C.whitneyStrata` violates this
 literal condition both for `S = {p_s}` (whose closure in `C.critSet` is `{p_s}` rather than all of
@@ -740,8 +742,8 @@ theorem LocalTransverseChart.erratum_stratification_frontier_index_slip
   exact C.not_mem_halfBranch hi0 true (hq_rhs.1 ▸ hq)
 
 private lemma tangentGrassmannian_congr {d : ℕ} {Z₁ Z₂ : Set (ℝ × ℝ)} (hZ : Z₁ = Z₂)
-    (h₁ : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ d Z₁)
-    (h₂ : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ d Z₂)
+    (h₁ : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ d Z₁)
+    (h₂ : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ d Z₂)
     {q : ℝ × ℝ} (hq₁ : q ∈ Z₁) (hq₂ : q ∈ Z₂) :
     tangentGrassmannian d h₁ hq₁ = tangentGrassmannian d h₂ hq₂ := by
   subst hZ
@@ -1006,12 +1008,12 @@ abbrev RelaxedIndex (N : ℕ) (i₀ : Fin N) : Type :=
   {p : Fin N × Bool // p.1 ≠ i₀} ⊕ Unit
 
 /-- Dimension assignment (`1` on every stratum) for `RelaxedIndex N i₀`. -/
-def relaxedDim {N : ℕ} {i₀ : Fin N} : RelaxedIndex N i₀ → ℕ
+@[expose] def relaxedDim {N : ℕ} {i₀ : Fin N} : RelaxedIndex N i₀ → ℕ
   | _ => 1
 
 /-- The relaxed stratification `𝔛` merging `halfBranch i₀ false`, `halfBranch i₀ true`, and
 `{p_s}` into the single smooth curve `curveSet i₀`. -/
-def LocalTransverseChart.relaxedStrata {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ}
+@[expose] def LocalTransverseChart.relaxedStrata {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ}
     {p_s : ℝ × ℝ} (C : LocalTransverseChart F p_s) (i₀ : Fin N) :
     RelaxedIndex N i₀ → Set (ℝ × ℝ)
   | Sum.inl p => C.halfBranch p.1.1 p.1.2
@@ -1089,8 +1091,10 @@ theorem LocalTransverseChart.isSmoothManifoldPartition_relaxedStrata
         · exact ⟨Sum.inl ⟨(i, true), hi⟩, htrue⟩
         · exact ⟨Sum.inr (), C.mem_curveSet_self i₀⟩
   · rintro (⟨⟨i, b⟩, _⟩ | ⟨⟩)
-    · exact C.isEmbeddedSubmanifold_halfBranch i b
-    · exact C.isEmbeddedSubmanifold_curveSet i₀
+    · exact Manifold.isEmbeddedSubmanifold_mono_regularity le_top
+        (C.isEmbeddedSubmanifold_halfBranch i b)
+    · exact Manifold.isEmbeddedSubmanifold_mono_regularity le_top
+        (C.isEmbeddedSubmanifold_curveSet i₀)
 
 /-- **Failure of Whitney regularity on the relaxed stratification**: When `N ≥ 2` curves
 intersect pairwise transversely at `p_s`, the relaxed stratification `C.relaxedStrata i₀` violates

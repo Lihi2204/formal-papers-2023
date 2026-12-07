@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Bijoy Das, Aditya Ramamoorthy,
    David J. Love, Christopher G. Brinton, "Distributed Matrix Computations with Low-weight
-   Encodings", arXiv:2301.12685 (v1), https://arxiv.org/abs/2301.12685v1. Original paper copyright
+   Encodings", arXiv:2301.12685 (v3), https://arxiv.org/abs/2301.12685v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Topology.Instances.Real.Lemmas
 This file formalizes the multivariate polynomial identity, finite-grid Schwartz-Zippel, and
 atomless continuous-distribution simultaneous non-vanishing results used across
 Anindya Bijoy Das, Aditya Ramamoorthy, David J. Love, and Christopher G. Brinton,
-*"Distributed Matrix Computations with Low-weight Encodings"*, `arXiv:2301.12685v1`, proved under
+*"Distributed Matrix Computations with Low-weight Encodings"*, `arXiv:2301.12685v3`, proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 In Theorems 1 and 2 (`\label{thm:matvec}` and `\label{thm:matmat}`, plus Section V-B), each

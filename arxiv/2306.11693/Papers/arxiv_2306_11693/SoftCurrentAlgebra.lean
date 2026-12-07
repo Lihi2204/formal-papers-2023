@@ -21,7 +21,7 @@ bridge (Section 2 `\eqref{soft-current-OPEallspins}`, `\eqref{eq:2Dcommutator}`,
 `\eqref{soft-current-commutator}`), together with the integer and half-integer
 $\widetilde{W}_{1+\infty}$ factorial mode normalization bridge (Section 3.1 Definition 3.1 and
 Proposition 3.2 `\eqref{Wgeneral}`) of Pavel Drozdov and Taro Kimura, *Structure of deformed
-$w_{1+\infty}$ symmetry and topological generalization in Celestial CFT* (`arXiv:2306.11693v4`)
+$w_{1+\infty}$ symmetry and topological generalization in Celestial CFT* (`arXiv:2306.11693v2`)
 under standard Lean axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 * Section 2 `\eqref{soft-current-OPEallspins}`, `\eqref{eq:2Dcommutator}`, and Proposition 2.3
-  (`\eqref{soft-current-commutator}`, `arXiv:2306.11693v4`, lines 158--210):
+  (`\eqref{soft-current-commutator}`, `arXiv:2306.11693v2`, lines 158--210):
   `softCurrentOPESingularTerm`, `softCurrentOPESingular`,
   `softCurrentOPESingularTerm_congr_alphaMax`,
   `twoDCommutatorZero_softCurrentOPESingular_add_regular`,
@@ -66,7 +66,7 @@ under standard Lean axioms.
   `softCurrentGaugeCommutator`, `softCurrentGravCommutator_eq_gauge_of_eq`,
   `softCurrentGravCommutator_eq_opeSum`.
 * Section 3.1 Definition 3.1 & Proposition 3.2 (`\eqref{w-mode-expansion}`,
-  `\eqref{w-fourier-mode-def}`, `\eqref{Wgeneral}`, `arXiv:2306.11693v4`, lines 230--274):
+  `\eqref{w-fourier-mode-def}`, `\eqref{Wgeneral}`, `arXiv:2306.11693v2`, lines 230--274):
   `wModeNormFactor`, `wModeNormalized`, `wModeNormalized_commutator_eq_structureN`,
   `wModeNormFactorHalf`, `wModeNormalizedHalf`, `wModeNormFactorHalf_two_mul`,
   `wModeNormalizedHalf_two_mul`, `wModeNormalized_commutator_eq_structureN_general`,

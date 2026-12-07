@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tan Van Vu, Tomotaka Kuwahara, Keiji Saito,
    "Optimal light cone for macroscopic particle transport in long-range systems: A quantum speed
-   limit approach", arXiv:2307.01059 (v1), https://arxiv.org/abs/2307.01059, DOI:
+   limit approach", arXiv:2307.01059 (v2), https://arxiv.org/abs/2307.01059, DOI:
    https://doi.org/10.22331/q-2024-09-25-1483. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -45,7 +45,7 @@ Euclidean lattice ball/shell geometry.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2307.01059v1`), Section 2
+Corresponds to `main.tex` (`arXiv:2307.01059v2`), Section 2
 (`Results`) and Appendix A (`Methods`, Eqs. (1)--(4), (18)--(24)).
 See `README.md#formalization-notes` for formalization notes (notably Eq. (24) is stated for
 $r \ge 0$ in the source, whereas shells for $\ell \ge 1$ are used in the proof).

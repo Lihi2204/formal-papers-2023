@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -30,7 +30,7 @@ import Papers.arxiv_2301_11255.WeylAction
 # Piecewise $1$-Periodicity and Periodic Tiling in $\mathbb{Z}^2 \times (\mathbb{Z}/p\mathbb{Z})$
 
 Formalizes Section 8.4 of Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon, *Periodicity of
-joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis 2024:13) under standard
+joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis 2024:13) under standard
 Lean axioms:
 - the intermediate rank-$2$ theorem showing that `F^Tor ⊕ A` is piecewise $1$-periodic whenever
   $F \oplus A = \Gamma$ in a rank-$2$ finitely generated abelian group $\Gamma$;
@@ -52,9 +52,9 @@ Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- **Section 8.4** (lines 1397–1416): `\label{thm:tiling_Z2_times_prime}`, intermediate rank-$2$
-  deduction (line 1410), and `\label{cor:tiling_Z2_times_prime}`.
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- **Section 8.4** (`main.tex:1397-1416`): Theorem 8.3 (`main.tex:1400-1407`), intermediate
+  rank-$2$ deduction (`main.tex:1410`), and Corollary 8.4 (`main.tex:1412-1414`).
 
 ## Formalization Notes
 

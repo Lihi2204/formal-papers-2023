@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Jun Gao, Hong Liu, "Many
    Hamiltonian subsets in large graphs with given density", arXiv:2301.07467
-   (arXiv:2301.07467v2), https://arxiv.org/abs/2301.07467,
+   (arXiv:2301.07467v1), https://arxiv.org/abs/2301.07467,
    DOI: https://doi.org/10.1017/s0963548323000317. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,10 +15,10 @@ public import Papers.arxiv_2301_07467.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 
 /-!
-# $\ell$-Chains and $\ell$-Wheels with Exponential Hamiltonian-Subset Bounds (`arXiv:2301.07467v2`)
+# $\ell$-Chains and $\ell$-Wheels with Exponential Hamiltonian-Subset Bounds (`arXiv:2301.07467v1`)
 
 This module formalizes under standard Lean axioms Definition 2.6 ($\ell$-chains and $\ell$-wheels,
-`\label{defn:wheel}`) from `arXiv:2301.07467v2` on genuine `SimpleGraph.Walk` structures, together
+`\label{defn:wheel}`) from `arXiv:2301.07467v1` on genuine `SimpleGraph.Walk` structures, together
 with their core Hamiltonian-subset lower bounds:
 
 1. **Two-branch cycle decomposition**: splitting a simple cycle `c : G.Walk u u` at any distinct
@@ -47,10 +47,10 @@ with their core Hamiltonian-subset lower bounds:
 
 ## Source correspondence
 
-- Section 2.2 (`main.tex`, `arXiv:2301.07467v2`, lines 192–276, Definition 2.6
+- Section 2.2 (`main.tex`, `arXiv:2301.07467v1`, lines 192–276, Definition 2.6
   `\label{defn:wheel}`): `CycleNode`, `Chain`, `Wheel`, and the `2^l` / `2^(l-1)` Hamiltonian
   subset lower bounds.
-- Section 4 (`main.tex`, `arXiv:2301.07467v2`, lines 674–684):
+- Section 4 (`main.tex`, `arXiv:2301.07467v1`, lines 674–684):
   `Wheel.exists_notMem_two_pow_sub_one_le_bipartiteSubgraph`.
 
 ## Formalization notes

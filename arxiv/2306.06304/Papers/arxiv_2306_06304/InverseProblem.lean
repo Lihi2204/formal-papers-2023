@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santiago Badia, Wei Li, Alberto F. Martín,
    "Finite element interpolated neural networks for solving forward and inverse problems",
-   arXiv:2306.06304, https://arxiv.org/abs/2306.06304v2, DOI:
+   arXiv:2306.06304, https://arxiv.org/abs/2306.06304v4, DOI:
    https://doi.org/10.1016/j.cma.2023.116505. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ Formalization of the PDE-constrained inverse problem discretization, three-step 
 and coupled training algorithm (§4), penalty asymptotics versus finite-threshold exact $\ell^1$
 penalization (§6.2), relative error metrics (§6.2), algebraic discrete inverse loss, partial
 Fréchet derivative chain rules, and matrix-free cell-wise vector-Jacobian product (VJP) assembly
-(§5) following Badia, Li, and Martín (`arXiv:2306.06304v2`):
+(§5) following Badia, Li, and Martín (`arXiv:2306.06304v4`):
 
 1. **PDE-constrained inverse FEINN loss, quadrature-node equivalence, and three-step training
    (§4, §6.2)**: nonnegativity, penalty monotonicity, exact zero-loss characterization, and global

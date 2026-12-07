@@ -103,7 +103,7 @@ Sections 1 and 3), proved unconditionally under standard Lean axioms:
     `exists_zmod127_pinned_directions_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_05127
 

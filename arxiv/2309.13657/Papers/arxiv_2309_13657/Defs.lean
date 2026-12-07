@@ -21,7 +21,7 @@ public import Mathlib.Probability.UniformOn
 
 This module defines the paper's core mathematical objects and their basic API for Ghurumuruhan
 Ganesan, *"A Probabilistic Model for Data Redundancy in the Feature Domain"*
-(`arXiv:2309.13657v1`, Section 2 `\label{sec_feat}`), under standard Lean axioms:
+(`arXiv:2309.13657v1`, Section 2, `main.tex`, lines 224–458), under standard Lean axioms:
 
 1. **Mutually good constrained sets (`main.tex`, lines 353–394)**:
    - `IsGoodnessFunction` (`Definition 1`), `IsIrreflexiveGoodness`, and
@@ -30,8 +30,7 @@ Ganesan, *"A Probabilistic Model for Data Redundancy in the Feature Domain"*
      `IsStepExtensibleConstraint`, and `IsExteriorGoodnessConstraint`.
    - `graphGoodness` (`f₀`), `graphExteriorGoodness`, `graphConstraint` (`g₀`).
    - `goodFractionAll`, `badFractionAll`, `goodFractionConstrained`, `badFractionConstrained`
-     (`p_i`, `q_i`, displays `(2.13)`–`(2.14)`, `\label{pi_def}`–`\label{ti_def}`), and
-     `validSampleTupleSet` (`J_k`).
+     (`p_i`, `q_i`, displays `(2.13)`–`(2.14)`), and `validSampleTupleSet` (`J_k`).
 2. **Feature domain redundancy model (`main.tex`, lines 231–240 and 276–302)**:
    - `IsConsistentConflict`, `IsLoopFreeConflict`, `correlationGraph` (`G ⊆ K_m`),
      `IsNiceFeatureSet` (for distinct pairs `u ≠ v` per edges of `K_m` and line 293),
@@ -210,7 +209,7 @@ lemma graphConstraint_eq_one_iff (x : U) (I : Finset U) :
 
 end GraphDefs
 
-/-! ### Section 3: Good/Bad Fractions (`\label{pi_def}`–`\label{ti_def}`) and Sample Tuples -/
+/-! ### Section 3: Good/Bad Fractions (displays `(2.13)`–`(2.14)`) and Sample Tuples -/
 
 section FractionsDefs
 
@@ -241,21 +240,38 @@ lemma badFractionAll_def (g : U → Finset U → E) (B : Set E) (i : ℕ) :
   rfl
 
 /-- The minimum fraction `p_i` of `f`-good elements over all `B`-constrained subsets `I ⊆ U` of
-cardinality at most `i` (display `(2.13)` `\label{pi_def}`). -/
+cardinality at most `i` (display `(2.13)`, `main.tex`, lines 385–387). -/
 noncomputable def goodFractionConstrained [DecidableEq U] (f : Finset U → Finset U)
     (g : U → Finset U → E) (B : Set E) (i : ℕ) : ℝ := by
   classical
   exact ((Finset.univ.filter fun I : Finset U ↦ #I ≤ i ∧ IsConstrainedSet g B I).inf'
     ⟨∅, by simp [isConstrainedSet_empty]⟩ fun I ↦ (#(f I) : ℝ)) / (Fintype.card U : ℝ)
 
+lemma goodFractionConstrained_def [DecidableEq U] (f : Finset U → Finset U)
+    (g : U → Finset U → E) (B : Set E) (i : ℕ) :
+    goodFractionConstrained f g B i = by
+      classical
+      exact ((Finset.univ.filter fun I : Finset U ↦ #I ≤ i ∧ IsConstrainedSet g B I).inf'
+        ⟨∅, by simp [isConstrainedSet_empty]⟩ fun I ↦ (#(f I) : ℝ)) / (Fintype.card U : ℝ) := by
+  rfl
+
 /-- The maximum fraction `q_i` of constraint-violating elements over all `B`-constrained subsets
-`I ⊆ U` of cardinality at most `i` (display `(2.14)` `\label{ti_def}`). -/
+`I ⊆ U` of cardinality at most `i` (display `(2.14)`, `main.tex`, lines 389–391). -/
 noncomputable def badFractionConstrained [DecidableEq U] (g : U → Finset U → E) (B : Set E)
     (i : ℕ) : ℝ := by
   classical
   exact ((Finset.univ.filter fun I : Finset U ↦ #I ≤ i ∧ IsConstrainedSet g B I).sup'
     ⟨∅, by simp [isConstrainedSet_empty]⟩
     fun I ↦ (#(constraintViolationSet g B I) : ℝ)) / (Fintype.card U : ℝ)
+
+lemma badFractionConstrained_def [DecidableEq U] (g : U → Finset U → E) (B : Set E)
+    (i : ℕ) :
+    badFractionConstrained g B i = by
+      classical
+      exact ((Finset.univ.filter fun I : Finset U ↦ #I ≤ i ∧ IsConstrainedSet g B I).sup'
+        ⟨∅, by simp [isConstrainedSet_empty]⟩
+        fun I ↦ (#(constraintViolationSet g B I) : ℝ)) / (Fintype.card U : ℝ) := by
+  rfl
 
 lemma goodFractionAll_mul_card_le {f : Finset U → Finset U} {i : ℕ} {I : Finset U}
     (hI : #I ≤ i) :
@@ -656,7 +672,7 @@ lemma mem_eventConflictBounded {Ω : Type*} {m : ℕ} {T : Ω → Fin m → Fins
     ω ∈ eventConflictBounded m T τ γ ↔ (maxConflictCard (T ω) : ℝ) ≤ τ * (m : ℝ) ^ γ :=
   Iff.rfl
 
-/-- **Multicollinearity conflict constraint** (`\label{g_def_two}`, equation (2.6), `main.tex`,
+/-- **Multicollinearity conflict constraint** (equation (2.6), `main.tex`,
 lines 284–293): with `E = {0, 1}` and target `B = {1}`, `conflictConstraint T x J` equals `0`
 when `x ∈ ⋃ v ∈ J, (T v ∪ {v})` and `1` otherwise. -/
 def conflictConstraint {V : Type*} [DecidableEq V] (T : V → Finset V) (x : V)

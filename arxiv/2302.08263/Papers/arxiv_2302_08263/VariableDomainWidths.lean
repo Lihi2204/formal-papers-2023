@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Zhanhong Ye, Xiang Huang, Hongsheng Liu,
    Bin Dong, "Meta-Auto-Decoder: A Meta-Learning Based Reduced Order Model for Solving
    Parametric Partial Differential Equations", arXiv:2302.08263,
-   https://arxiv.org/abs/2302.08263v1, DOI: https://doi.org/10.1007/s42967-023-00293-7. Original
+   https://arxiv.org/abs/2302.08263v2, DOI: https://doi.org/10.1007/s42967-023-00293-7. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes the parametric PDE solution-operator framework, fixed-dom
 nonlinear approximation widths, the decoder-versus-stable-manifold width theorem, and both the
 reference-domain and master-domain variable-domain width formulations from Sections 1 and 2 of
 Zhanhong Ye, Xiang Huang, Hongsheng Liu, and Bin Dong, *Meta-Auto-Decoder: A Meta-Learning Based
-Reduced Order Model for Solving Parametric Partial Differential Equations* (`arXiv:2302.08263v1`).
+Reduced Order Model for Solving Parametric Partial Differential Equations* (`arXiv:2302.08263v2`).
 
 ## Main declarations
 

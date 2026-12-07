@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clément Dallard, Vadim Lozin, Martin
    Milanič, Kenny Štorgel, Viktor Zamaraev, "Functionality of box intersection graphs",
-   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v1, DOI:
+   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v2, DOI:
    https://doi.org/10.1007/s00025-023-02075-2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -43,7 +43,7 @@ graphs and ABC graphs.
 
 Formalizes the Section 5 opening (, lines 321–333) and Definition 5.1 of Clément Dallard, Vadim
 Lozin, Martin Milanič, Kenny Štorgel, and Viktor Zamaraev, *Functionality of box intersection
-graphs* (`arXiv:2301.09493v1`, `main.tex`):
+graphs* (`arXiv:2301.09493v2`, `main.tex`):
 - Section 5 opening (half graphs): `Papers.arxiv_2301_09493.modelHalfGraph`,
   `Papers.arxiv_2301_09493.IsHalfGraph`, `Papers.arxiv_2301_09493.isHalfGraph_modelHalfGraph`,
   `Papers.arxiv_2301_09493.iso_isHalfGraph_iff`,

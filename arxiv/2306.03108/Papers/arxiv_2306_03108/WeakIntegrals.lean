@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Rossafi, Fakhr-dine Nhari, Abdeslam
    Touri, "Continuous generalized atomic subspaces for operators in Hilbert spaces",
-   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v1. Original paper copyright (c) 2023 the
+   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 This module defines Hilbert-space weak (Pettis) integrals `HasWeakIntegral` and `weakIntegral`,
 continuous resolutions of the identity `IsContinuousResolutionOfIdentity`, and weak-integral
 representations of continuous $g$-fusion synthesis and frame operators for
-`arXiv:2306.03108v1`.
+`arXiv:2306.03108v2`.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ From `RMOH.tex` (Section 1, lines 207–227):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology ContinuousLinearMap
 open scoped InnerProductSpace ENNReal NNReal ComplexConjugate
@@ -70,7 +70,8 @@ def HasWeakIntegral (μ : Measure Θ) (Φ : Θ → U) (y : U) : Prop :=
 
 theorem hasWeakIntegral_def (μ : Measure Θ) (Φ : Θ → U) (y : U) :
     HasWeakIntegral 𝕜 μ Φ y =
-      ∀ g : U, Integrable (fun w ↦ ⟪Φ w, g⟫_𝕜) μ ∧ ⟪y, g⟫_𝕜 = ∫ w, ⟪Φ w, g⟫_𝕜 ∂μ := rfl
+      ∀ g : U, Integrable (fun w ↦ ⟪Φ w, g⟫_𝕜) μ ∧ ⟪y, g⟫_𝕜 = ∫ w, ⟪Φ w, g⟫_𝕜 ∂μ := by
+  rfl
 
 /-- Value of the **weak (Pettis) integral** of `Φ : Θ → U` over `𝕜`, equal to the unique vector `y`
 satisfying `HasWeakIntegral 𝕜 μ Φ y` when such a `y` exists, and `0` otherwise. -/
@@ -81,7 +82,8 @@ noncomputable def weakIntegral (μ : Measure Θ) (Φ : Θ → U) : U := by
 theorem weakIntegral_def (μ : Measure Θ) (Φ : Θ → U) :
     weakIntegral 𝕜 μ Φ =
       @dite U (∃ y : U, HasWeakIntegral 𝕜 μ Φ y) (Classical.propDecidable _)
-        (fun h ↦ h.choose) (fun _ ↦ 0) := rfl
+        (fun h ↦ h.choose) (fun _ ↦ 0) := by
+  rfl
 
 variable {𝕜} {μ : Measure Θ} {Φ : Θ → U} {y : U}
 
@@ -229,12 +231,13 @@ theorem weakIntegral_eq_integral [CompleteSpace U] [NormedSpace ℝ U]
 
 /-- An operator family `R : Θ → U →L[𝕜] U` is a **continuous resolution of the identity**
 on `U` over `(Θ, μ)` if for every `f : U`, `w ↦ R w f` has weak integral `f`. -/
-def IsContinuousResolutionOfIdentity (μ : Measure Θ) (R : Θ → U →L[𝕜] U) : Prop :=
+@[expose] def IsContinuousResolutionOfIdentity (μ : Measure Θ) (R : Θ → U →L[𝕜] U) : Prop :=
   ∀ f : U, HasWeakIntegral 𝕜 μ (fun w ↦ R w f) f
 
 theorem isContinuousResolutionOfIdentity_def (μ : Measure Θ) (R : Θ → U →L[𝕜] U) :
     IsContinuousResolutionOfIdentity μ R =
-      ∀ f : U, HasWeakIntegral 𝕜 μ (fun w ↦ R w f) f := rfl
+      ∀ f : U, HasWeakIntegral 𝕜 μ (fun w ↦ R w f) f := by
+  rfl
 
 @[simp, grind =]
 theorem isContinuousResolutionOfIdentity_iff {R : Θ → U →L[𝕜] U} :

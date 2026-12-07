@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2301_12405.PredicativityPosets
 
 Chapter 4, Sections 4.12 and 4.13.1–4.13.2 (`mainmatter/continuous-and-algebraic.tex`, lines
 2303–2683) of Tom de Jong, *Domain Theory in Constructive and Predicative Univalent Foundations*
-(`arXiv:2301.12405v1`), formalized under standard Lean axioms.
+(`arXiv:2301.12405v8`), formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,21 +39,19 @@ Chapter 4, Sections 4.12 and 4.13.1–4.13.2 (`mainmatter/continuous-and-algebra
 
 ## Source correspondence
 
-- ,
-  ,  → `inftyFamily`,
+- §4.12 (`infty-family-directed-sup`, `infty-family-compact`) → `inftyFamily`,
   `inftyStageInd`, `inftyStageInd_mono`, `isDirectedFamily_inftyFamily`, `isSupFamily_inftyFamily`,
   `vWayBelow_inftyFamily`, `inftyVInd`, `approximatesFamily_inftyVInd`,
   `inftyFamily_directed_and_approximates`, `isVCompact_inftyFamily`
-- ,  →
+- §4.12 (`structurally-continuous-bilimit`, `bilimit-has-small-basis`) →
   `bilimitStructurallyContinuous`, `isContinuousVdcpo_bilimit`, `bilimitStructurallyAlgebraic`,
   `isAlgebraicVdcpo_bilimit`, `bilimitSmallBasis`, `bilimitSmallCompactBasis`
-- ,
-  , ,
-   → `singleStepFun`, `singleStepFun_le_iff`,
+- §4.13.1 (`single-step-function-continuous-if-compact`, `above-single-step-function`,
+  `single-step-function-is-compact`) → `singleStepFun`, `singleStepFun_le_iff`,
   `singleStepFun_of_le`, `singleStepFun_of_not_le`, `isVdcpoContinuous_singleStepFun`,
   `singleStepScottHom`, `singleStepScottHom_le_iff`, `isVCompact_singleStepScottHom`
-- , ,
-  ,  →
+- §4.13.2 (`sup-of-single-step-functions`, `directification`, `directification-is-compact`,
+  `exponential-has-small-compact-basis`) →
   `vSupBot`, `vSupJoin`, `instIsVSupLatticeVScottHom`, `isSupFamily_basisSingleStep_below`,
   `isSupFamily_expStepMap_below`, `directification`, `isDirectedFamily_directification`,
   `isSupFamily_directification_iff`, `isVCompact_directification`, `expStepMap`, `expBasisMap`,

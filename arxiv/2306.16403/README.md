@@ -1,5 +1,7 @@
 # Moment Inequalities for Sums of Weakly Dependent Random Fields
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gilles Blanchard, Alexandra Carpentier, and Oleksandr Zadorozhnyi, *"Moment inequalities for sums of weakly dependent random fields"*, `arXiv:2306.16403v1` (2023 preprint; published in *Bernoulli*, 2024, DOI: https://doi.org/10.3150/23-bej1682), staged at `rev_bernoulli_dependentspatialsprocesses.tex`.
 
 ## Formalization Notes

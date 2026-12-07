@@ -1,5 +1,7 @@
 # `arxiv-2304.12864`: Stability Analysis of SIR and SIRS Models with Non-Monotone Incidence Function and Various Mortality Rates
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (`v4.36.0`, `module` system) of Y. Mohamed, A. Ahmedou, and
 M. S. B. Elemine Vall, *Stability analysis of SIR and SIRS models with non monotone incidence
 function and various mortality rates*, `arXiv:2304.12864v1`.

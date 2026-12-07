@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Achim Ilchmann, Jonas Kirchhoff, Manuel
    Schaller, "Port-Hamiltonian descriptor systems are relative generically controllable and
-   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v1, DOI:
+   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v2, DOI:
    https://doi.org/10.1007/s00498-024-00392-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import TauCeti.RingTheory.MvPolynomial.ZariskiClosure
 # Genericity, Relative Genericity, and Convex Reference Sets
 
 Algebraic, topological, measure-theoretic, and coordinate-free properties of Wonham genericity and
-Kirchhoff-Ilchmann relative genericity from Subsection 2.3 of `arXiv:2302.05156v1`.
+Kirchhoff-Ilchmann relative genericity from Subsection 2.3 of `arXiv:2302.05156v2`.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Kirchhoff-Ilchmann relative genericity from Subsection 2.3 of `arXiv:2302.05156v
 
 ## Formalization Notes
 
-* In Proposition 2.10(g) (`prop:properties_rel_gen` (g) of `arXiv:2302.05156v1`), a proper
+* In Proposition 2.10(g) (`prop:properties_rel_gen` (g) of `arXiv:2302.05156v2`), a proper
   non-empty Euclidean-open `V ⊊ ℝⁿ` is relative generic in itself without being Wonham-generic in
   `ℝⁿ` (`exists_isOpen_nonempty_isRelGeneric_not_isGeneric`). The backward implication holds for
   every Euclidean-open `V` (`IsGeneric.isRelGeneric_of_isOpen`), with sharp equivalences

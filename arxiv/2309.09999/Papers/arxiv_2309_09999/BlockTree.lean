@@ -12,6 +12,7 @@ See README.md. -/
 public import Papers.arxiv_2309_09999.ExtremumMPG
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
+import Papers.arxiv_2309_09999.Exactness
 import Mathlib.Data.ZMod.Basic
 
 /-!

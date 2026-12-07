@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Szilárd Csaba László, "On the convergence
    of an inertial proximal algorithm with a Tikhonov regularization term", arXiv:2302.02115,
-   https://arxiv.org/abs/2302.02115v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.02115v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 
 Formalization of the subcritical strong convergence theorem from Szilárd Csaba László's preprint
 *On the convergence of an inertial proximal algorithm with a Tikhonov regularization term*
-(`arXiv:2302.02115v1`), establishing $\liminf_{k \to +\infty} \|x_k - x^*\| = 0$ and full strong
+(`arXiv:2302.02115v4`), establishing $\liminf_{k \to +\infty} \|x_k - x^*\| = 0$ and full strong
 convergence $x_k \to x^*$ to the minimal-norm minimizer $x^* \in \mathrm{argmin}\, f$ whenever
 $(x_k)$ remains eventually inside the open ball $B(0, \|x^*\|)$ or eventually in its complement,
 for $0 < q < 1$, $1 < p < q + 1$, and either $p - q - 1 < \delta < 0$ with $\lambda > 0$ or

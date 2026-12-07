@@ -1,5 +1,7 @@
 # Monotonic Convergence of Positive Radial Solutions for General Quasilinear Elliptic Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Daniel Devine and Paschalis Karageorgis, *"Monotonic convergence of positive radial solutions for general quasilinear elliptic systems"*, `arXiv:2307.00585v1` (*Nonlinearity*, 2024, DOI: `10.1088/1361-6544/ad2633`).
 
 ## Formalization Notes

@@ -1,6 +1,0 @@
-✔ [2/5] Built Axioms (3.2s)
-✔ [4/5] Built Axioms:c.o (1.7s)
-✔ [5/5] Built axioms:exe (1.8s)
-duplicate-declarations: checked 11 local modules and 6485 dependency modules; no duplicate declarations.
-axioms: audited 628 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 2 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Algebra.Lie.AffineA11.kac_roan_wakimoto_minimal_qhr","PaperLib.Algebra.Lie.AffineA11.kac_wakimoto_a11_admissible_character"]

@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Design-Matrix Sample-Complexity Counterexamples
 
 This file formalizes genuine-carrier counterexamples refuting two errata in the sample-complexity
-threshold of Proposition 4.6 from `arXiv:2303.08431v1`:
+threshold of Proposition 4.6 from `arXiv:2303.08431v5`:
 1. `prop_inv_design_minus_sign_counterexample` refutes the published minus-sign threshold
    `N₀ = (d₁ √(n + p + d) - √((1 / d₂) log(2 / ν)))^2` (even at `N = 1` for `(n = 1, d = 1)`
    with any candidate constants `d₁, d₂ > 0` or with `(prop41D1, prop41D2)`).

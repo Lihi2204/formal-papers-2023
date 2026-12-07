@@ -11,7 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_02988.Concentration
 public import Papers.arxiv_2301_02988.Defs
 public import Papers.arxiv_2301_02988.HaarMoments
 public import Papers.arxiv_2301_02988.Lemma6
@@ -23,6 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Topology.Algebra.Monoid
+import Papers.arxiv_2301_02988.Concentration
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Normed.Module.CoveringNumber
 
@@ -307,7 +307,7 @@ private theorem prob_not_epsRandomizing_p1_lt {d m : ℕ} (hd : 2 ≤ d)
     by_contra hnot
     simp only [Set.mem_iUnion, Set.mem_ofPred_eq, not_exists, not_lt] at hnot
     apply hU
-    refine isEpsRandomizing_randomUnitaryChannel_of_pureStates le_rfl U fun ψ hψ => ?_
+    refine isEpsRandomizing_randomUnitaryChannel_of_pureStates le_rfl hm U fun ψ hψ => ?_
     obtain ⟨φ, hφN, hdist⟩ := hN_props.2 ψ hψ
     have hnet_le : randomizingDeviation 1 φ U ≤ δ / 2 := hnot φ hφN
     rw [randomizingDeviation_eq] at hnet_le
@@ -763,7 +763,8 @@ theorem theorem_1 {p ε : ℝ} (hp : 1 ≤ p) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
   -- Case 0: `d = 1` is trivial since every `1 × 1` density matrix equals `𝟙_1`.
   by_cases hd1 : d = 1
   · subst hd1
-    refine ⟨fun _ => 1, (isEpsRandomizing_iff p ε _).mpr fun ρ hρ => ?_⟩
+    refine ⟨fun _ => 1, (isEpsRandomizing_iff p ε _).mpr
+      ⟨isCPT_randomUnitaryChannel hm _, fun ρ hρ => ?_⟩⟩
     have hρ1 : ρ = 1 := by
       ext i j
       have hi : i = 0 := Subsingleton.elim i 0
@@ -867,7 +868,7 @@ theorem theorem_1 {p ε : ℝ} (hp : 1 ≤ p) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
       simp [Measure.real, μProd, measure_univ] at hprob
       linarith only [hprob]
     obtain ⟨U, hU⟩ := hexists
-    refine ⟨U, isEpsRandomizing_randomUnitaryChannel_of_pureStates hp U fun ψ hψ => ?_⟩
+    refine ⟨U, isEpsRandomizing_randomUnitaryChannel_of_pureStates hp hm U fun ψ hψ => ?_⟩
     have hsch := schattenNorm_le_dim_rpow_mul_spectralOpNorm hp
       (randomUnitaryChannel U (pureState ψ) - maximallyMixedState d)
     have hmul := le_trans hsch
@@ -925,10 +926,10 @@ theorem theorem_1 {p ε : ℝ} (hp : 1 ≤ p) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
           δ_inf / (d : ℝ)) →
       IsEpsRandomizing p ε (randomUnitaryChannel U) := by
     intro U hA hB
-    refine isEpsRandomizing_randomUnitaryChannel_of_pureStates hp U fun ψ hψ => ?_
+    refine isEpsRandomizing_randomUnitaryChannel_of_pureStates hp hm U fun ψ hψ => ?_
     let M := randomUnitaryChannel U (pureState ψ) - maximallyMixedState d
     have hM1 : schattenNorm 1 M ≤ δ₁ := by
-      have h := (isEpsRandomizing_iff 1 δ₁ _).mp hA (pureState ψ) (isDensityMatrix_pureState hψ)
+      have h := hA.schattenNorm_le (isDensityMatrix_pureState hψ)
       simpa using h
     have hMinf : spectralOpNorm M ≤ δ_inf / (d : ℝ) := hB ψ hψ
     have hint := schattenNorm_le_one_rpow_mul_spectralOpNorm_rpow hp M
@@ -1088,11 +1089,12 @@ theorem theorem_1 {p ε : ℝ} (hp : 1 ≤ p) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
   exact ⟨U, hinterp U hA hB⟩
 
 /-- **Theorem 1 (existential-in-`m` form for all `ε > 0`)**:
-For every `p ≥ 1`, every `ε > 0`, and every `d ≥ 1`, there exists `m` satisfying
-`m ≥ (2048 / ε²) * d * log (10 * d^((p - 1) / p) / ε)` and an `m`-unitary channel that is
+For every `p ≥ 1`, every `ε > 0`, and every `d ≥ 1`, there exists `m ≥ 1` satisfying
+`m ≥ (2048 / ε²) * d * log (10 * d^((p - 1) / p) / ε)` and an `m`-unitary CPT channel that is
 `ε`-randomizing with respect to the Schatten `p`-norm. -/
 theorem theorem_1_exists_card {p ε : ℝ} (hp : 1 ≤ p) (hε0 : 0 < ε) {d : ℕ} (hd : 1 ≤ d) :
     ∃ (m : ℕ) (U : Fin m → Matrix.unitaryGroup (Fin d) ℂ),
+      1 ≤ m ∧
       (2048 / ε ^ 2) * (d : ℝ) * Real.log (10 * (d : ℝ) ^ ((p - 1) / p) / ε) ≤ (m : ℝ) ∧
       IsEpsRandomizing p ε (randomUnitaryChannel U) := by
   let ε' : ℝ := min ε 1
@@ -1102,19 +1104,23 @@ theorem theorem_1_exists_card {p ε : ℝ} (hp : 1 ≤ p) (hε0 : 0 < ε) {d : �
   let B' : ℝ := (2048 / ε' ^ 2) * (d : ℝ) * Real.log (10 * (d : ℝ) ^ ((p - 1) / p) / ε')
   let m : ℕ := Nat.ceil B'
   have hm' : B' ≤ (m : ℝ) := Nat.le_ceil B'
+  have hd_ge1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hp0 : 0 < p := lt_of_lt_of_le zero_lt_one hp
+  have hd_rpow_ge1 : (1 : ℝ) ≤ (d : ℝ) ^ ((p - 1) / p) :=
+    Real.one_le_rpow hd_ge1 (div_nonneg (by linarith) hp0.le)
+  have hlog'_pos : 0 < Real.log (10 * (d : ℝ) ^ ((p - 1) / p) / ε') := by
+    refine Real.log_pos ?_
+    rw [one_lt_div hε'0]
+    linarith
+  have hm1 : 1 ≤ m := by
+    have hB'_pos : 0 < B' := by dsimp only [B']; positivity
+    have hm_pos_r : (0 : ℝ) < m := lt_of_lt_of_le hB'_pos hm'
+    exact Nat.succ_le_of_lt (by exact_mod_cast hm_pos_r)
   obtain ⟨U, hU⟩ := theorem_1 hp hε'0 hε'1 hd hm'
-  refine ⟨m, U, ?_, ?_⟩
-  · have hd_ge1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
-    have hp0 : 0 < p := lt_of_lt_of_le zero_lt_one hp
-    have hlog_le : Real.log (10 * (d : ℝ) ^ ((p - 1) / p) / ε) ≤
+  refine ⟨m, U, hm1, ?_, ?_⟩
+  · have hlog_le : Real.log (10 * (d : ℝ) ^ ((p - 1) / p) / ε) ≤
         Real.log (10 * (d : ℝ) ^ ((p - 1) / p) / ε') :=
       Real.log_le_log (by positivity) (div_le_div_of_nonneg_left (by positivity) hε'0 hε'_le)
-    have hlog'_nn : 0 ≤ Real.log (10 * (d : ℝ) ^ ((p - 1) / p) / ε') := by
-      refine Real.log_nonneg ?_
-      have h1 : (1 : ℝ) ≤ (d : ℝ) ^ ((p - 1) / p) :=
-        Real.one_le_rpow hd_ge1 (div_nonneg (by linarith) hp0.le)
-      rw [one_le_div hε'0]
-      linarith
     have hcoeff_le : 2048 / ε ^ 2 ≤ 2048 / ε' ^ 2 :=
       div_le_div_of_nonneg_left (by norm_num) (sq_pos_of_pos hε'0)
         (pow_le_pow_left₀ hε'0.le hε'_le 2)
@@ -1127,10 +1133,9 @@ theorem theorem_1_exists_card {p ε : ℝ} (hp : 1 ≤ p) (hε0 : 0 < ε) {d : �
             have : 0 ≤ (d : ℝ) * Real.log (10 * (d : ℝ) ^ ((p - 1) / p) / ε') := by positivity
             nlinarith
     exact le_trans hB_le hm'
-  · rw [isEpsRandomizing_iff] at hU ⊢
-    intro ρ hρ
-    exact le_trans (hU ρ hρ)
-      (div_le_div_of_nonneg_right hε'_le (Real.rpow_nonneg (Nat.cast_nonneg d) _))
+  · exact (isEpsRandomizing_iff p ε _).mpr ⟨hU.cpt, fun ρ hρ =>
+      le_trans (hU.schattenNorm_le hρ)
+        (div_le_div_of_nonneg_right hε'_le (Real.rpow_nonneg (Nat.cast_nonneg d) _))⟩
 
 /-! ### Rank Lower Bound Explaining the `ε ≤ 1` Scope of Theorem 1 -/
 
@@ -1153,7 +1158,7 @@ theorem theorem_1_rank_lower_bound {d m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m)
   have hH : ρ.IsHermitian := hρ.posSemidef.isHermitian
   -- Step 1: Upper bound `‖ρ‖_p ≤ (ε + 1) / d^((p - 1) / p)`.
   have hρ_p_le : schattenNorm p ρ ≤ (ε + 1) / (d : ℝ) ^ ((p - 1) / p) := by
-    have h1 := (isEpsRandomizing_iff p ε _).mp hU (pureState φ) (isDensityMatrix_pureState hφ)
+    have h1 := hU.schattenNorm_le (isDensityMatrix_pureState hφ)
     have hmax_p : schattenNorm p (maximallyMixedState d) = 1 / (d : ℝ) ^ ((p - 1) / p) := by
       have hsing1 : singVal (1 : Matrix (Fin d) (Fin d) ℂ) = fun _ => (1 : ℝ) := by
         refine singVal_eq_of_svd_factorization (1 : Matrix (Fin d) (Fin d) ℂ) (fun _ => 1)
@@ -1308,6 +1313,133 @@ theorem theorem_1_rank_lower_bound {d m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m)
   rw [hcancel, Real.rpow_one, Real.rpow_one, mul_comm] at hrpow
   exact hrpow
 
+/-- **Counterexample to the universal-in-`m` reading of Theorem 1 for unrestricted `ε > 1`**:
+For any universal constant `κ > 0` and any threshold `D : ℕ`, taking `p = 3`, `d ≥ max D 2`
+sufficiently large, `ε = √d > 1`, and
+`m = max 1 ⌈(κ / ε²) * d * log (10 * d^((p - 1)/p) / ε)⌉`, the sample-size lower bound of
+Eq. (8) holds yet no `m`-unitary channel is `ε`-randomizing in Schatten `3`-norm (since
+`m * (ε + 1)^(3/2) < d`, violating `theorem_1_rank_lower_bound`). -/
+theorem theorem_1_large_eps_counterexample {κ : ℝ} (hκ : 0 < κ) (D : ℕ) :
+    ∃ (d m : ℕ) (ε : ℝ),
+      D ≤ d ∧ 1 ≤ d ∧ 1 ≤ m ∧ 1 < ε ∧
+      (κ / ε ^ 2) * (d : ℝ) * Real.log (10 * (d : ℝ) ^ (((3 : ℝ) - 1) / 3) / ε) ≤ (m : ℝ) ∧
+      ∀ U : Fin m → Matrix.unitaryGroup (Fin d) ℂ,
+        ¬ IsEpsRandomizing 3 ε (randomUnitaryChannel U) := by
+  let C : ℝ := (1 + 10 * κ) * 4 + 1
+  let d : ℕ := max D (Nat.ceil (C ^ 12) + 2)
+  have hdD : D ≤ d := le_max_left _ _
+  have hd2 : 2 ≤ d := by
+    have : 2 ≤ Nat.ceil (C ^ 12) + 2 := Nat.le_add_left 2 _
+    exact le_trans this (le_max_right _ _)
+  have hd1 : 1 ≤ d := by omega
+  have hd_pos : (0 : ℝ) < d := Nat.cast_pos.mpr hd1
+  have hd_gt_C12 : C ^ 12 < (d : ℝ) := by
+    have h1 : Nat.ceil (C ^ 12) + 2 ≤ d := le_max_right _ _
+    have h2 : C ^ 12 ≤ (Nat.ceil (C ^ 12) : ℝ) := Nat.le_ceil _
+    have h3 : (Nat.ceil (C ^ 12) : ℝ) + 2 ≤ (d : ℝ) := by exact_mod_cast h1
+    linarith
+  let ε : ℝ := Real.sqrt d
+  have hε_gt1 : 1 < ε := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by norm_num]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by exact_mod_cast (by omega : 1 < d))
+  have hε_pos : 0 < ε := by linarith
+  have hε_sq : ε ^ 2 = (d : ℝ) := Real.sq_sqrt hd_pos.le
+  let B : ℝ := (κ / ε ^ 2) * (d : ℝ) * Real.log (10 * (d : ℝ) ^ (((3 : ℝ) - 1) / 3) / ε)
+  have hε_rpow : ε = (d : ℝ) ^ ((1 : ℝ) / 2) := Real.sqrt_eq_rpow d
+  have harg_eq : 10 * (d : ℝ) ^ (((3 : ℝ) - 1) / 3) / ε = 10 * (d : ℝ) ^ ((1 : ℝ) / 6) := by
+    rw [hε_rpow]
+    have hdiv : (d : ℝ) ^ (((3 : ℝ) - 1) / 3) / (d : ℝ) ^ ((1 : ℝ) / 2) =
+        (d : ℝ) ^ ((1 : ℝ) / 6) := by
+      rw [← Real.rpow_sub hd_pos]
+      congr 1; norm_num
+    rw [mul_div_assoc, hdiv]
+  have hd_ge1 : (1 : ℝ) ≤ d := by exact_mod_cast hd1
+  have hd16_ge1 : (1 : ℝ) ≤ (d : ℝ) ^ ((1 : ℝ) / 6) :=
+    Real.one_le_rpow hd_ge1 (by norm_num)
+  have hB_eq : B = κ * Real.log (10 * (d : ℝ) ^ ((1 : ℝ) / 6)) := by
+    dsimp only [B]
+    rw [harg_eq, hε_sq, div_mul_cancel₀ _ hd_pos.ne']
+  have hB_nn : 0 ≤ B := by
+    rw [hB_eq]
+    exact mul_nonneg hκ.le (Real.log_nonneg (by linarith))
+  have hB_le : B ≤ 10 * κ * (d : ℝ) ^ ((1 : ℝ) / 6) := by
+    rw [hB_eq]
+    have hlog : Real.log (10 * (d : ℝ) ^ ((1 : ℝ) / 6)) ≤ 10 * (d : ℝ) ^ ((1 : ℝ) / 6) := by
+      have := Real.log_le_sub_one_of_pos (by positivity : 0 < 10 * (d : ℝ) ^ ((1 : ℝ) / 6))
+      linarith
+    have := mul_le_mul_of_nonneg_left hlog hκ.le
+    linarith
+  let m : ℕ := max 1 (Nat.ceil B)
+  have hm1 : 1 ≤ m := le_max_left _ _
+  have hm_ge : B ≤ (m : ℝ) := by
+    have : Nat.ceil B ≤ m := le_max_right _ _
+    exact le_trans (Nat.le_ceil B) (by exact_mod_cast this)
+  have hm_le : (m : ℝ) ≤ (1 + 10 * κ) * (d : ℝ) ^ ((1 : ℝ) / 6) := by
+    have hm_ceil : (m : ℝ) ≤ max 1 (B + 1) := by
+      rcases le_total 1 (Nat.ceil B) with h | h
+      · have : m = Nat.ceil B := max_eq_right h
+        rw [this]
+        have := Nat.ceil_lt_add_one hB_nn
+        exact le_max_of_le_right this.le
+      · have : m = 1 := max_eq_left h
+        rw [this, Nat.cast_one]
+        exact le_max_left (1 : ℝ) (B + 1)
+    have hm_le1 : (m : ℝ) ≤ 1 + B := by
+      rcases le_max_iff.mp (hm_ceil) with h1 | h2
+      · linarith
+      · exact by linarith
+    calc (m : ℝ) ≤ 1 + 10 * κ * (d : ℝ) ^ ((1 : ℝ) / 6) := by linarith
+      _ ≤ 1 * (d : ℝ) ^ ((1 : ℝ) / 6) + 10 * κ * (d : ℝ) ^ ((1 : ℝ) / 6) := by linarith
+      _ = (1 + 10 * κ) * (d : ℝ) ^ ((1 : ℝ) / 6) := by ring
+  have hε_add1 : ε + 1 ≤ 2 * (d : ℝ) ^ ((1 : ℝ) / 2) := by
+    rw [← hε_rpow]
+    linarith
+  have hexp_eq : ((3 : ℝ) / (3 - 1)) = 3 / 2 := by norm_num
+  have hpow_le : (ε + 1) ^ ((3 : ℝ) / (3 - 1)) ≤ 4 * (d : ℝ) ^ ((3 : ℝ) / 4) := by
+    rw [hexp_eq]
+    have h1 := Real.rpow_le_rpow (by positivity) hε_add1 (by norm_num : (0 : ℝ) ≤ 3 / 2)
+    rw [Real.mul_rpow (by norm_num) (Real.rpow_nonneg hd_pos.le _),
+      ← Real.rpow_mul hd_pos.le] at h1
+    have h2_32 : (2 : ℝ) ^ ((3 : ℝ) / 2) ≤ 4 := by
+      calc (2 : ℝ) ^ ((3 : ℝ) / 2) ≤ (2 : ℝ) ^ (2 : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+        _ = 4 := by norm_num
+    have hpow_eq : (1 : ℝ) / 2 * (3 / 2) = 3 / 4 := by norm_num
+    rw [hpow_eq] at h1
+    calc (ε + 1) ^ ((3 : ℝ) / 2) ≤ (2 : ℝ) ^ ((3 : ℝ) / 2) * (d : ℝ) ^ ((3 : ℝ) / 4) := h1
+      _ ≤ 4 * (d : ℝ) ^ ((3 : ℝ) / 4) :=
+          mul_le_mul_of_nonneg_right h2_32 (Real.rpow_nonneg hd_pos.le _)
+  have hd_112 : (1 + 10 * κ) * 4 < (d : ℝ) ^ ((1 : ℝ) / 12) := by
+    have hC_pos : 0 ≤ C := by dsimp only [C]; positivity
+    have hC_lt : C < (d : ℝ) ^ ((1 : ℝ) / 12) := by
+      have hr := Real.rpow_lt_rpow (by positivity) hd_gt_C12 (by norm_num : (0 : ℝ) < 1 / 12)
+      rw [← Real.rpow_natCast C 12, ← Real.rpow_mul hC_pos] at hr
+      norm_num at hr
+      exact hr
+    dsimp only [C] at hC_lt
+    linarith
+  have hprod_lt : (m : ℝ) * (ε + 1) ^ ((3 : ℝ) / (3 - 1)) < (d : ℝ) := by
+    have hmul := mul_le_mul hm_le hpow_le (Real.rpow_nonneg (by positivity) _) (by positivity)
+    have hcomb : ((1 + 10 * κ) * (d : ℝ) ^ ((1 : ℝ) / 6)) * (4 * (d : ℝ) ^ ((3 : ℝ) / 4)) =
+        ((1 + 10 * κ) * 4) * (d : ℝ) ^ ((11 : ℝ) / 12) := by
+      have hd_add : (d : ℝ) ^ ((1 : ℝ) / 6) * (d : ℝ) ^ ((3 : ℝ) / 4) =
+          (d : ℝ) ^ ((11 : ℝ) / 12) := by
+        rw [← Real.rpow_add hd_pos]
+        congr 1; norm_num
+      calc ((1 + 10 * κ) * (d : ℝ) ^ ((1 : ℝ) / 6)) * (4 * (d : ℝ) ^ ((3 : ℝ) / 4))
+          = ((1 + 10 * κ) * 4) * ((d : ℝ) ^ ((1 : ℝ) / 6) * (d : ℝ) ^ ((3 : ℝ) / 4)) := by ring
+        _ = ((1 + 10 * κ) * 4) * (d : ℝ) ^ ((11 : ℝ) / 12) := by rw [hd_add]
+    have hlt_d : ((1 + 10 * κ) * 4) * (d : ℝ) ^ ((11 : ℝ) / 12) < (d : ℝ) := by
+      have h1 := mul_lt_mul_of_pos_right hd_112 (Real.rpow_pos_of_pos hd_pos ((11 : ℝ) / 12))
+      have hd_split : (d : ℝ) ^ ((1 : ℝ) / 12) * (d : ℝ) ^ ((11 : ℝ) / 12) = (d : ℝ) := by
+        rw [← Real.rpow_add hd_pos]
+        norm_num
+      rwa [hd_split] at h1
+    exact lt_of_le_of_lt (hmul.trans_eq hcomb) hlt_d
+  refine ⟨d, m, ε, hdD, hd1, hm1, hε_gt1, hm_ge, fun U hU => ?_⟩
+  have hlb := theorem_1_rank_lower_bound hd1 hm1 (by norm_num : (1 : ℝ) < 3) hε_pos U hU
+  linarith
+
 /-! ### Non-Degenerate Joint-Hypothesis Non-Vacuity Witnesses -/
 
 /-- Non-degenerate joint-hypothesis witness for `theorem_1` at `d = 2`, `p = 2`, `ε = 1`. -/
@@ -1323,6 +1455,23 @@ theorem witness_theorem_1_nondegenerate :
         IsEpsRandomizing p ε (randomUnitaryChannel U) := by
   refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, Nat.le_ceil _, ?_⟩
   exact theorem_1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (Nat.le_ceil _)
+
+/-- Non-degenerate joint-hypothesis witness for `theorem_1_exists_card` in the large-`ε` regime
+(`p = 1`, `ε = 100`, `d = 2`), verifying `1 ≤ m`, CPTness, and density-matrix preservation. -/
+theorem witness_theorem_1_exists_card_nondegenerate :
+    let d : ℕ := 2
+    let p : ℝ := 1
+    let ε : ℝ := 100
+    ∃ (m : ℕ) (U : Fin m → Matrix.unitaryGroup (Fin d) ℂ),
+      1 ≤ m ∧
+      (2048 / ε ^ 2) * (d : ℝ) * Real.log (10 * (d : ℝ) ^ ((p - 1) / p) / ε) ≤ (m : ℝ) ∧
+      IsEpsRandomizing p ε (randomUnitaryChannel U) ∧
+      IsCPT (randomUnitaryChannel U) ∧
+      IsDensityMatrix (randomUnitaryChannel U (maximallyMixedState d)) := by
+  obtain ⟨m, U, hm1, hcard, hrand⟩ :=
+    theorem_1_exists_card (p := 1) (ε := 100) (d := 2) le_rfl (by norm_num) (by norm_num)
+  exact ⟨m, U, hm1, hcard, hrand, hrand.cpt,
+    hrand.cpt.isDensityMatrix (isDensityMatrix_maximallyMixedState (by norm_num))⟩
 
 /-- Non-degenerate joint-hypothesis witness for `lemma_2_eps_net` at `d = 16`, `ε = 3 / 2`. -/
 theorem witness_lemma_2_nondegenerate :

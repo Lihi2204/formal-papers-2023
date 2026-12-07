@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2302.10538"
-  description: "Lean 4 formalization of \"Lasserre Hierarchy for Graph Isomorphism and Homomorphism Indistinguishability\" (arXiv:2302.10538)."
+  description: "Lean 4 formalization of \"Lasserre Hierarchy for Graph Isomorphism and Homomorphism Indistinguishability\" (arXiv:2302.10538v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -51,4 +51,4 @@ status:
 
 review:
   status: "agent-reviewed"
-  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero sorrys and zero external axioms."

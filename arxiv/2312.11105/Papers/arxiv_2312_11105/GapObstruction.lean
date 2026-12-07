@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasmin Fiedler, Christian Weiß, "Weak
-   Poissonian box correlations of higher order", arXiv:2312.11105 (v1),
+   Poissonian box correlations of higher order", arXiv:2312.11105 (v2),
    https://arxiv.org/abs/2312.11105. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ counterexample to the zero-gap deduction in Section 3, formalized under standard
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2312.11105v1`, Sections 1 and 3):
+* `main.tex` (`arXiv:2312.11105v2`, Sections 1 and 3):
   - Section 3 ($\delta$-cover construction): `exists_finite_isDeltaCover_cornerFamily`.
   - Sections 1 and 3 (gap-obstruction theorems for $(k, 1)$-Poissonian box correlations and
     Poissonian pair correlations):
@@ -56,7 +56,7 @@ counterexample to the zero-gap deduction in Section 3, formalized under standard
 
 ## Formalization Notes
 
-* In Section 3 of `main.tex` (`arXiv:2312.11105v1`), the zero-gap
+* In Section 3 of `main.tex` (`arXiv:2312.11105v2`), the zero-gap
   argument claims that having $Q_i \to \infty$ equal adjacent sorted pairs implies
   $\lim_{i \to \infty} \frac{1}{N_i} R_{k, 1}(0, \dots, 0, N_i) = \infty$ and equates this to
   $0$ using $(k, 1)$-Poissonian box correlations (which is only defined for strictly positive

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Allen, Edward Bryden, "Exploring a
-   modification of dp convergence", arXiv:2311.13450 (v4), https://arxiv.org/abs/2311.13450, DOI:
+   modification of dp convergence", arXiv:2311.13450 (v3), https://arxiv.org/abs/2311.13450, DOI:
    https://doi.org/10.1016/j.na.2024.113598. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -39,7 +39,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 
 Formalizes Theorem 3.3 (`thm:pointwiseBelow`, `d_pFinal_v4.tex`,
 Section 3) of Brian Allen and Edward Bryden, *Exploring a modification of `d_p` convergence*
-(`arXiv:2311.13450v4`), for `C^k` Riemannian metrics (`k : ℕ∞ω`) on a compact connected
+(`arXiv:2311.13450v3`), for `C^k` Riemannian metrics (`k : ℕ∞ω`) on a compact connected
 boundaryless `T₃` manifold `M` (`n ≥ 3`, `p > 5n / 2`, `η = 5n / 12`, `D > 0`):
 
 * `limSupEst_eventually`: eventual `ε`-form of Theorem 3.3.

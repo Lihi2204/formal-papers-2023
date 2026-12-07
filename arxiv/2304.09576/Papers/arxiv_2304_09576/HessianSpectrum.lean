@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pierre Marion, Raphaël Berthier,
    "Leveraging the two timescale regime to demonstrate convergence of neural networks",
-   arXiv:2304.09576 (v1), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
+   arXiv:2304.09576 (v2), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Spectral lower bound and quadratic minimization structure of the outer-layer Gram/Hessian matrix
 $H_\eta(u)$ for Pierre Marion and Raphaël Berthier, *"Leveraging the two-timescale regime to
-demonstrate convergence of neural networks"* (`arXiv:2304.09576v1`):
+demonstrate convergence of neural networks"* (`arXiv:2304.09576v2`):
 
 1. **Domain and integrability helpers** (`validPosSet_subset_zero`,
    `neuronGap_zero_pos_of_mem_validPosSet`,
@@ -45,7 +45,7 @@ demonstrate convergence of neural networks"* (`arXiv:2304.09576v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.09576v1`): Proposition 1
+- `main.tex` (`arXiv:2304.09576v2`): Proposition 1
   (`\label{prop:unicity-minimizer}`, `main.tex:382-384, 1032-1065`) and Appendix A Lemma 2
   (`\label{lemma:h-equal-h0}`, `main.tex:677-701`).
 

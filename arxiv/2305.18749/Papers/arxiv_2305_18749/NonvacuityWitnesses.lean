@@ -22,14 +22,14 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 /-!
 # Remark 2 Link and Intended-Domain Non-Vacuity Witnesses (arXiv:2305.18749v1)
 
-Links `Example \ref{Example1}` and `Remark \ref{rem2}` to all five equivalent conditions of
-`Theorem \ref{thm3}`, and verifies joint intended-domain non-vacuity of the standing and local
+Links Example 3.1 and Remark 4.4 to all five equivalent conditions of
+Theorem 4.10, and verifies joint intended-domain non-vacuity of the standing and local
 hypotheses across the main theorems on an infinite-index non-polyhedral convex system on
 `EuclideanSpace ℝ (Fin 2)`.
 
 ## Main declarations
 
-* `Papers.arxiv_2305_18749.example1_remark2_thm3`: links `Example \ref{Example1}` with `thm3`
+* `Papers.arxiv_2305_18749.example1_remark2_thm3`: links Example 3.1 with `thm3`
   and `thm3_iv_iff_v` at `x^* = 0` via `d = (1, 1)`.
 * `Papers.arxiv_2305_18749.intended_domain_nonvacuity`: joint verification of `thm1`, `lemma4`,
   `prop2`, and `prop4` on a non-polyhedral `ℕ`-indexed convex system on `EuclideanSpace ℝ (Fin 2)`.
@@ -37,7 +37,7 @@ hypotheses across the main theorems on an infinite-index non-polyhedral convex s
 ## Source correspondence
 
 `main.tex`:
-* Section 4, `Remark \ref{rem2}` (lines 2087–2091):
+* Section 4, Remark 4.4 (lines 2087–2091):
   `Papers.arxiv_2305_18749.example1_remark2_thm3`.
 
 ## Formalization Notes
@@ -53,9 +53,9 @@ namespace Papers.arxiv_2305_18749
 open Filter Set Topology TauCeti
 open scoped BigOperators Pointwise
 
-/-- Verification of `Remark \ref{rem2}` linked directly to all five equivalent conditions
-`(i)–(v)` of `Theorem \ref{thm3}` (`thm3` and `thm3_iv_iff_v`) at `x^* = 0` via `d = (1, 1)`
-in `Example 1`. -/
+/-- Verification of Remark 4.4 linked directly to all five equivalent conditions
+`(i)–(v)` of Theorem 4.10 (`thm3` and `thm3_iv_iff_v`) at `x^* = 0` via `d = (1, 1)`
+in Example 3.1. -/
 theorem example1_remark2_thm3 :
     let xStar : WeakDual ℝ (ℝ × ℝ) := 0
     (({p : WeakDual ℝ (ℝ × ℝ) × ℝ |

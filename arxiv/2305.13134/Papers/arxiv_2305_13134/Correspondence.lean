@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kananart Kuwaranancharoen, Shreyas
-   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v1),
+   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v2),
    https://arxiv.org/abs/2305.13134, DOI: https://doi.org/10.1080/02331934.2024.2402923.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import Mathlib.Topology.Separation.Hausdorff
 # Correspondence Cardinality, Parameter Monotonicity, One-Shot Point, and Unbounded-$L$ Limit
 
 Formalizes Theorem 7.1 (`thm: correspondance`), Section 7.1 (eq. (37)), Section 7.6 (eq. (38)),
-and Section 3.1 (unbounded-$L$ limit) of `arXiv:2305.13134v1` (Kuwaranancharoen and Sundaram,
+and Section 3.1 (unbounded-$L$ limit) of `arXiv:2305.13134v2` (Kuwaranancharoen and Sundaram,
 *The Minimizer of the Sum of Two Strongly Convex Functions*).
 
 ## Main declarations
@@ -59,7 +59,7 @@ and Section 3.1 (unbounded-$L$ limit) of `arXiv:2305.13134v1` (Kuwaranancharoen 
 * `iUnion_solutionRegion_eq_compl_exteriorLineSet` proves the sharp unbounded-$L$ identity with
   excluded range $k \notin (0, 1)$, pairing with `erratum_sec31_unbounded_L_counterexample` in
   `MeasureDiscussion.lean` for the printed range $k \notin (-1, 1)$ in `sec-problem.tex`
-  (`arXiv:2305.13134v1`).
+  (`arXiv:2305.13134v2`).
 * `erratum_sec71_strict_inclusion_dim1_counterexample` shows that in dimension $n = 1$, eq. (37)
   (`\eqref{eqn: L increase}`) achieves equality $\mathcal{M}(-1, 1, 1, 1, 3) =
   \mathcal{M}(-1, 1, 1, 1, 4)$ rather than strict containment $\subset$, whereas

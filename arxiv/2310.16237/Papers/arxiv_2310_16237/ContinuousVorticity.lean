@@ -27,26 +27,26 @@ surfaces `Ω ⊆ ℝ³`, under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.16237».continuous_mass_and_buoyancy_conservation`,
-  `Papers.«arxiv-2310.16237».totalMass_eq_initial`,
-  `Papers.«arxiv-2310.16237».totalMassWeightedBuoyancy_eq_initial`: global conservation of mass and
+* `Papers.arxiv_2310_16237.continuous_mass_and_buoyancy_conservation`,
+  `Papers.arxiv_2310_16237.totalMass_eq_initial`,
+  `Papers.arxiv_2310_16237.totalMassWeightedBuoyancy_eq_initial`: global conservation of mass and
   mass-weighted buoyancy.
-* `Papers.«arxiv-2310.16237».local_vorticity_evolution`,
-  `Papers.«arxiv-2310.16237».baroclinic_source_eq_zero_of_const_buoyancy`: local absolute vorticity
+* `Papers.arxiv_2310_16237.local_vorticity_evolution`,
+  `Papers.arxiv_2310_16237.baroclinic_source_eq_zero_of_const_buoyancy`: local absolute vorticity
   evolution equation with baroclinic source `(1/2) k · (∇_Ω b × ∇_Ω h)` and its constant-buoyancy
   reduction.
-* `Papers.«arxiv-2310.16237».continuous_vorticity_conservation`,
-  `Papers.«arxiv-2310.16237».totalVorticity_eq_initial`: global conservation of total absolute
+* `Papers.arxiv_2310_16237.continuous_vorticity_conservation`,
+  `Papers.arxiv_2310_16237.totalVorticity_eq_initial`: global conservation of total absolute
   vorticity under time-invariant planetary Coriolis parameter `f`.
 
 ## Source correspondence
 
 * Section 2.2 (Theorem 2.1): global conservation of mass and mass-weighted buoyancy.
-* Section 2.3 (Eq. (9), `\label{eq:vorticity_continuity}`, and Theorem 2.2): local baroclinic
+* Section 2.3 (Eq. (9) and Theorem 2.2): local baroclinic
   vorticity evolution and global conservation of total absolute vorticity.
 -/
 
-@[expose] public section
+public section
 
 open Function Matrix MeasureTheory Measure Set TangentialCalculus WithLp
 open scoped ENNReal Matrix Matrix.Norms.Frobenius NNReal Topology

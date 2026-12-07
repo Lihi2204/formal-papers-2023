@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Puguang An, Peng Yang, Xianbin Cao, Kun Guo,
 Yue Gao, and Tony Q. S. Quek, "Energy-Efficient URLLC Service Provision via a Near-Space
-Information Network", arXiv:2304.04163 (v1), https://arxiv.org/abs/2304.04163. Original paper
+Information Network", arXiv:2304.04163 (v6), https://arxiv.org/abs/2304.04163. Original paper
 copyright (c) 2023-2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Channel Enhancement via RIS Phase Alignment and MRT Precoding
 
 This module formalizes Section III.E and Appendix C of *Energy-Efficient URLLC Service Provision
-via a Near-Space Information Network* (`arXiv:2304.04163v1`), covering:
+via a Near-Space Information Network* (`arXiv:2304.04163v6`), covering:
 
 1. **Maximum-ratio transmission (MRT) precoding** (Lemma 1 and Appendix C): the row channel matrix
    $\bm{\Lambda} = \bm{h}^{\mathrm{H}}\bm{\Theta}\bm{H}$, Hermitian Gram matrix

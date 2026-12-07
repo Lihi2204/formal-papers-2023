@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -14,7 +14,7 @@ public import Papers.arxiv_2312_17095.SetIneq
 # Categories of Sets and Sets with an Inequality
 
 Formalization of the categories introduced in Section 2 ("Sets with an extensional inequality") of
-Iosif Petrakis, "Topologies of open complemented subsets" (`arXiv:2312.17095v1`), completing the
+Iosif Petrakis, "Topologies of open complemented subsets" (`arXiv:2312.17095v2`), completing the
 categorical hierarchy of Bishop sets and sets with an inequality beyond `SetIneqCat` and
 `SetExtIneqCat`:
 

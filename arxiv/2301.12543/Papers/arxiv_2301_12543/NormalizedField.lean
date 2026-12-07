@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,14 +22,14 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Reg
 /-!
 # Normalized Covariant Lyapunov Fields, Metric Integral Formulas, and Upper Bounds
 
-This module formalizes Section 6 of Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
+This module formalizes Section 6 of Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v3`
 (`lyapunov.tex`), under standard Lean axioms:
 
-* **Metric-Leibniz rule and Proposition 6.1** (`\label{prop:blim}`, lines 1070–1102 and 1155–1161):
+* **Metric-Leibniz rule and Proposition 6.1** (Eqs. (44)–(45), (50), lines 1150–1204):
   `hasDerivAt_norm_sq_flowOf_of_hasFlowLieDerivAt`,
   `eq_half_metricLieDeriv_of_hasFlowLieDerivAt_unit`,
   `eq_half_metricLieDeriv_of_hasFlowLieDerivAt_unit_on`, `prop_normalized_clf_equation`.
-* **Proposition 6.2 and Lyapunov-exponent upper bounds** (`\label{prop:LE}`, lines 1107–1168):
+* **Proposition 6.2 and Lyapunov-exponent upper bounds** (Eqs. (46), (51), lines 1209–1336):
   `clfExponentField_normalizeVectorField_eq_metricLieDeriv_div`,
   `aestronglyMeasurable_metricLieDeriv_div_two_mul_norm_sq`,
   `integrable_metricLieDeriv_div_of_hilbertSchmidt`, `prop_lyapunov_exponent_integral`,
@@ -37,20 +37,20 @@ This module formalizes Section 6 of Massimo Marino and Doriano Brogioli, `arXiv:
   `prop_lyapunov_exponent_integral_of_compactSpace`,
   `abs_lyapunov_exponent_le_integral_hilbertSchmidtNorm`,
   `abs_lyapunov_exponent_le_integral_hilbertSchmidtNorm_of_compactSpace`.
-* **Euclidean coordinate specializations** (lines 1195–1210):
+* **Euclidean coordinate specializations** (lines 1299–1336):
   `clfExponentField_euclideanSpace_unit`, `lyapunov_exponent_integral_euclideanSpace`,
   `abs_lyapunov_exponent_le_euclideanSpace`.
-* **Proposition 6.3 on compact Riemannian manifolds** (`\label{prop:alt:def2}`, lines 1220–1252):
+* **Proposition 6.3 on compact Riemannian manifolds** (lines 1346–1378):
   `prop_clf_of_global_equation_of_compactSpace`,
   `prop_clf_of_global_equation_of_compactSpace_univ`.
 
 ## Formalization notes
 
-On noncompact manifolds `(X, μ)` in `arXiv:2301.12543v2`, applying Birkhoff's ergodic theorem in
-`\label{prop:LE}` requires `μ`-integrability of `(𝓛_F g)_x(v_x, v_x) / (2 ‖v_x‖^2)` (implied by
+On noncompact manifolds `(X, μ)` in `arXiv:2301.12543v3`, applying Birkhoff's ergodic theorem in
+Proposition 6.2 requires `μ`-integrability of `(𝓛_F g)_x(v_x, v_x) / (2 ‖v_x‖^2)` (implied by
 `Integrable (‖𝓛_F g‖_HS) μ` and automatic when `X` is compact, proved unconditionally in
 `prop_lyapunov_exponent_integral_of_compactSpace`); similarly, the final `<b> = <c>` clause of
-`\label{prop:alt:def2}` when `D ⊊ X` requires integrability of `𝓛_F (ln ‖v‖)` (automatic when
+Proposition 6.3 when `D ⊊ X` requires integrability of `𝓛_F (ln ‖v‖)` (automatic when
 `D = X` and `‖v‖` is `C¹`, proved unconditionally in
 `prop_clf_of_global_equation_of_compactSpace_univ`); see `Papers/arxiv_2301_12543/README.md`
 (`## Formalization Notes`).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruchira Ray, Marco Avella Medina, Cynthia
-   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v1),
+   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v2),
    https://arxiv.org/abs/2310.07900, DOI: https://doi.org/10.1109/Allerton58177.2023.10313460.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,32 +19,32 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 # Technical Lemmas for Power Posterior Moment Convergence
 
 Formalizes the technical lemmas of Ruchira Ray, Marco Avella Medina, and Cynthia Rush,
-*Asymptotics for power posterior mean estimation* (`arXiv:2310.07900v1`, Sections II-B and V).
+*Asymptotics for power posterior mean estimation* (`arXiv:2310.07900v2`, Sections II-B and V).
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.07900».momentTVbound`: weighted total-variation and moment comparison bound
+* `Papers.arxiv_2310_07900.momentTVbound`: weighted total-variation and moment comparison bound
   in terms of likelihood-ratio discrepancies on a compact set $K$ and tail integrals on $K^c$
-  (Lemma 1, `\label{lem:momentTVbound}`).
-* `Papers.«arxiv-2310.07900».tail_moment_le_rpow_mul`: Markov-type tail moment bound
+  (Lemma 1, line 466).
+* `Papers.arxiv_2310_07900.tail_moment_le_rpow_mul`: Markov-type tail moment bound
   $\int_{\|z\|_2 > r} \|z\|_2^k f_Z(z)\,dz \le r^{-k\gamma} \int \|z\|_2^{k(1+\gamma)} f_Z(z)\,dz$.
-* `Papers.«arxiv-2310.07900».tendsto_expectation_tail_moment`: vanishing of expected tail moments
-  under a uniform $(k(1+\gamma))$-th moment bound as $r_n \to \infty$ (Lemma 2, `\label{MomentKc}`).
-* `Papers.«arxiv-2310.07900».tendsto_posterior_tail_prob_of_assumptionA3`: $\sqrt{n}$-posterior
-  concentration around $\theta^*$ implied by Assumption `(A3)` (Eq. 3, `\label{post_conc}`).
+* `Papers.arxiv_2310_07900.tendsto_expectation_tail_moment`: vanishing of expected tail moments
+  under a uniform $(k(1+\gamma))$-th moment bound as $r_n \to \infty$ (Lemma 2, line 555).
+* `Papers.arxiv_2310_07900.tendsto_posterior_tail_prob_of_assumptionA3`: $\sqrt{n}$-posterior
+  concentration around $\theta^*$ implied by Assumption `(A3)` (Eq. (3), line 113).
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2310.07900v1`):
+From `conference_101719.tex` (`arXiv:2310.07900v2`):
 
-* Section II-B, Eq. (3) (`\label{post_conc}`): `tendsto_posterior_tail_prob_of_assumptionA3`.
-* Section V, Lemma 1 (`\label{lem:momentTVbound}`): `momentTVbound`.
-* Section V, Lemma 2 (`\label{MomentKc}`, `\label{eq:lemma3_eq1}`):
+* Section II-B, Eq. (3) (line 113): `tendsto_posterior_tail_prob_of_assumptionA3`.
+* Section V, Lemma 1 (line 466): `momentTVbound`.
+* Section V, Lemma 2 (line 555, Eq. (27) at line 557):
   `tail_moment_le_rpow_mul`, `tendsto_expectation_tail_moment`.
 
 ## Formalization notes
 
-1. In Lemma 1 (`\label{lem:momentTVbound}`, line 466) and its proof (unnumbered display, line 526),
+1. In Lemma 1 (line 466) and its proof (unnumbered display, line 526),
    the stated bound omits the relative mass mismatch
    $|\int_K \varphi_n - \int_K \psi_n| / \max(\int_K \varphi_n, \int_K \psi_n)$ on $K$:
    since $\tilde{f}_n^+$ and $\tilde{f}_n^-$ are invariant under rescaling $\varphi_n$ or $\psi_n$
@@ -52,9 +52,9 @@ From `conference_101719.tex` (`arXiv:2310.07900v1`):
    $\int_K \varphi_n \ne \int_K \psi_n$. `momentTVbound` establishes the sharp repaired bound with
    that term included, and `momentTVbound_of_integral_eq` recovers the exact original bound when
    $\int_K \varphi = \int_K \psi$.
-2. In Lemma 2 (`\label{MomentKc}`, line 556), the statement writes
+2. In Lemma 2 (line 555), the statement writes
    $\mathbb{E}_{f_{0,n}}[\mathbb{E}[\|Z\|_2^{k(1+\gamma)}]] < \infty$ without explicitly stating
-   uniform boundedness in $n$, whereas Eq. (32) (`\label{eq:final_bound}`, line 631) divides by
+   uniform boundedness in $n$, whereas Eq. (32) (line 631) divides by
    $r_n^\gamma$ and uses a uniform bound across $n$ as supplied by Assumption `(A3)`.
    `tendsto_expectation_tail_moment` makes this uniform bound `≤ M` explicit.
 -/
@@ -455,7 +455,7 @@ private lemma momentTVbound_of_le {s φ ψ : EuclideanSpace ℝ ι → ℝ}
   rw [hmass_ratio]
   linarith
 
-/-- **Lemma 1 (Sharp Repaired Form)** (`\label{lem:momentTVbound}`): for nonnegative densities
+/-- **Lemma 1 (Sharp Repaired Form)** (lines 466–481): for nonnegative densities
 $\varphi, \psi$ strictly positive on a nonempty compact set $K \subseteq \mathbb{R}^\iota$ and any
 nonnegative weight function $s(h) \ge 0$, the weighted $L^1$ distance
 $\int s(h)|\varphi(h) - \psi(h)|\,dh$ is bounded by the likelihood-ratio discrepancy suprema on
@@ -608,7 +608,7 @@ theorem tail_moment_le_rpow_mul {fZ : EuclideanSpace ℝ ι → ℝ}
       exact setIntegral_le_integral hint (ae_of_all _ fun z ↦
         mul_nonneg (Real.rpow_nonneg (norm_nonneg z) _) (hfZ_nonneg z))
 
-/-- **Lemma 2** (`\label{MomentKc}`, `\label{eq:lemma3_eq1}`): if $f_{Z,n}(\cdot)$ are nonnegative
+/-- **Lemma 2** (lines 555–560, Eq. (27)): if $f_{Z,n}(\cdot)$ are nonnegative
 measurable densities on $\mathbb{R}^\iota$ with uniformly bounded $(k(1+\gamma))$-th moments
 $\sup_n \mathbb{E}_{P_{0,n}}[\int \|z\|_2^{k(1+\gamma)} f_{Z,n}(z)\,dz] \le M$ for $k \ge 1$ and
 $\gamma > 0$, then for every $\varepsilon > 0$ and $r_n \to \infty$,
@@ -617,7 +617,7 @@ sufficiently large $n$. -/
 theorem tendsto_expectation_tail_moment {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     {P₀ : (n : ℕ) → Measure (Ω n)}
     {fZ : (n : ℕ) → Ω n → EuclideanSpace ℝ ι → ℝ}
-    (hfZ_meas : ∀ n ω, Measurable (fZ n ω))
+    (hfZ_meas : ∀ n, Measurable (Function.uncurry (fZ n)))
     (hfZ_nonneg : ∀ n ω z, 0 ≤ fZ n ω z)
     {k : ℕ} (hk : 1 ≤ k) {γ M : ℝ} (hγ : 0 < γ)
     (hint_inner : ∀ n ω, Integrable (fun z ↦ ‖z‖ ^ ((k : ℝ) * (1 + γ)) * fZ n ω z) volume)
@@ -630,6 +630,8 @@ theorem tendsto_expectation_tail_moment {Ω : ℕ → Type*} [∀ n, MeasurableS
       ∫ ω, (∫ z in {z : EuclideanSpace ℝ ι | r n < ‖z‖}, ‖z‖ ^ (k : ℝ) * fZ n ω z ∂volume)
         ∂(P₀ n) < ε := by
   have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hfZ_meas_ω : ∀ n ω, Measurable (fZ n ω) := fun n ω ↦
+    (hfZ_meas n).comp (measurable_const.prodMk measurable_id)
   have hmeas : ∀ n, MeasurableSet {z : EuclideanSpace ℝ ι | r n < ‖z‖} := fun _ ↦
     (isOpen_lt continuous_const continuous_norm).measurableSet
   have h_rpow_tendsto : Tendsto (fun n ↦ (r n) ^ (-((k : ℝ) * γ))) atTop (𝓝 0) :=
@@ -642,7 +644,7 @@ theorem tendsto_expectation_tail_moment {Ω : ℕ → Type*} [∀ n, MeasurableS
       (∫ z in {z : EuclideanSpace ℝ ι | r n < ‖z‖}, ‖z‖ ^ (k : ℝ) * fZ n ω z ∂volume) ≤
         (r n) ^ (-((k : ℝ) * γ)) *
           ∫ z, ‖z‖ ^ ((k : ℝ) * (1 + γ)) * fZ n ω z ∂volume := fun ω ↦
-    tail_moment_le_rpow_mul (hfZ_meas n ω) (hfZ_nonneg n ω) hr_pos hk_pos.le hγ (hint_inner n ω)
+    tail_moment_le_rpow_mul (hfZ_meas_ω n ω) (hfZ_nonneg n ω) hr_pos hk_pos.le hγ (hint_inner n ω)
   have h_outer_le :
       (∫ ω, (∫ z in {z : EuclideanSpace ℝ ι | r n < ‖z‖}, ‖z‖ ^ (k : ℝ) * fZ n ω z ∂volume)
         ∂(P₀ n)) ≤
@@ -666,7 +668,7 @@ theorem tendsto_expectation_tail_moment {Ω : ℕ → Type*} [∀ n, MeasurableS
       mul_le_mul_of_nonneg_left (by linarith) (Real.rpow_nonneg hr_pos.le _)
     _ < ε := h_small
 
-/-- **Posterior concentration** (`\label{post_conc}`, Eq. 3): under model regularity and
+/-- **Posterior concentration** (Eq. (3), lines 113–124): under model regularity and
 Assumption `(A3)` with $k_0 \ge 1$, the scaled $\alpha$-posterior tail probability outside
 $B_0(r_n)$ vanishes in expectation as $r_n \to \infty$. -/
 theorem tendsto_posterior_tail_prob_of_assumptionA3

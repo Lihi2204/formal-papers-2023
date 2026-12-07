@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "A Probabilistic Perspective on Feller, Pollard and the Complete
-Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v1,
+Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v2,
 https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 Nomvelo Karabo Sibisi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes Sections 1 and 2 of Nomvelo Karabo Sibisi, *A Probabilistic Perspective on
 Feller, Pollard and the Complete Monotonicity of the Mittag-Leffler Function*
-(`arXiv:2301.01466v1`). It develops the one-sided $\alpha$-stable density $f_\alpha(x \mid t)$ and
+(`arXiv:2301.01466v2`). It develops the one-sided $\alpha$-stable density $f_\alpha(x \mid t)$ and
 distribution function $F_\alpha(x \mid t)$, the one-parameter Pollard (Mittag-Leffler) density
 $p_\alpha$ and distribution $P_\alpha$, the duality $P_\alpha(t) = 1 - F_\alpha(t^{-1/\alpha})$,
 Feller's two-dimensional Laplace transform derivation of Pollard's representation, the general
@@ -66,7 +66,7 @@ All declarations below are in `Papers.arxiv_2301_01466`:
 
 ## Source correspondence
 
-In `MittagLeffler.tex` (`arXiv:2301.01466v1`):
+In `MittagLeffler.tex` (`arXiv:2301.01466v2`):
 * Section 1.1:
   `laplace_density_eq_mul_laplace_cdf`, `laplace_density_eq_integral_exp_neg_cdf`.
 * Section 1.2 (`\label{sec:Pollard}`, `\label{eq:Pollarddensity}`–

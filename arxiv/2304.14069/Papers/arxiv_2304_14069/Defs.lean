@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aniruddha Biswas, Palash Sarkar, "Counting
-   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v1),
+   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v3),
    https://arxiv.org/abs/2304.14069. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 
 This module formalizes the foundational definitions, Boolean function transformations, property
 classes, variable-permutation equivalence relations, cardinalities, and $n = 0$ boundary properties
-from Sections 1 and 2 of Biswas and Sarkar (`arXiv:2304.14069v1`), stated on the canonical Boolean
+from Sections 1 and 2 of Biswas and Sarkar (`arXiv:2304.14069v3`), stated on the canonical Boolean
 hypercube carrier `(Fin n → Bool) → Bool` and bridged to `Monotone`,
 `BooleanFunction.boolSupport`, `BooleanFunction.flipCoord`, and `BooleanFunction.pivotalCoords`.
 
@@ -49,7 +49,7 @@ hypercube carrier `(Fin n → Bool) → Bool` and bridged to `Monotone`,
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2304.14069v1`):
+`main.tex` (`arXiv:2304.14069v3`):
 
 - Section 1 (`main.tex:136-155`): `IsMonoIncAt`, `IsMonoDecAt`, `IsUnate`,
   `monotone_iff_forall_isMonoIncAt`, `IsNonDegenerateAt`, `IsNonDegenerate`, `IsBalanced`,

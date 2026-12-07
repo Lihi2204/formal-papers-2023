@@ -9,8 +9,12 @@ under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md. -/
 
-public import Papers.arxiv_2309_09999.Exactness
+public import PaperLib.Combinatorics.StructuralDecomposition.NearTriangulation
+public import PaperLib.Combinatorics.StructuralDecomposition.PlanarRotation
+public import Mathlib.Data.ZMod.Defs
 
+import Papers.arxiv_2309_09999.MapBasic
+import Papers.arxiv_2309_09999.Exactness
 import Mathlib.Data.ZMod.Basic
 
 /-!

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "The third positive
-   element in the greedy $B_h$-set", arXiv:2310.14426v2 (submitted 2023-11-18; manuscript dated
+   element in the greedy $B_h$-set", arXiv:2310.14426v3 (submitted 2023-11-18; manuscript dated
    November 19, 2023), https://arxiv.org/abs/2310.14426v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,7 +15,7 @@ public import Papers.arxiv_2310_14426.BhSets
 # Worked Examples of Sidon Sets and Non-$B_3$-Sets
 
 This module formalizes the finite and infinite worked examples from Section 1 of Melvyn B.
-Nathanson, *The third positive element in the greedy $B_h$-set* (`arXiv:2310.14426v2`). All
+Nathanson, *The third positive element in the greedy $B_h$-set* (`arXiv:2310.14426v3`). All
 declarations are scoped inside `namespace Papers.arxiv_2310_14426`:
 
 1. The four-element nonnegative integer set $A = \{0, 1, 3, 7\}$, its $2$-fold sumset

@@ -1,5 +1,7 @@
 # Box dimension of generalized affine fractal interpolation functions (II)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lai Jiang and Huo-Jun Ruan, *"Box dimension of generalized affine fractal interpolation functions (II)"* (`arXiv:2308.07786v2`, Journal of Fractal Geometry, 2025, DOI `10.4171/jfg/165`, compiled TeX source `FIF-JR-July2324.tex`).
 
 Every compiled definition, lemma, theorem, corollary, remark, and valid computational example in `arXiv:2308.07786v2` (`FIF-JR-July2324.tex`) is formalized with `sorry`-free proofs using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) — with zero external `megatheorem` axioms. The sole open statement in the paper, Section 6.2 Conjecture 6.1 (`FIF-JR-July2324.tex:1365-1368`, with no downstream dependents), is false under the standing conditions (A1)–(A3) and is explicitly disproved in Lean (`Papers.arxiv_2308_07786.section_6_2_conjecture_false`, witnessed by `Papers.arxiv_2308_07786.conjCounterexampleFIF` and `Papers.arxiv_2308_07786.conjCounterexampleFIF_valid`), alongside the repair of the Example 6.1 endpoint typo (`FIF-JR-July2324.tex:1287`; see `## Formalization Notes`).

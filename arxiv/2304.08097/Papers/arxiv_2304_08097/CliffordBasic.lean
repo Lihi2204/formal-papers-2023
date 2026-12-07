@@ -50,8 +50,8 @@ Time reversal in Clifford Algebra $Cl_3(\mathbb{R})$ and Pseudo-Supersymmetry*
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.08097v1`), Section 2
-  (`\label{sectionbiortho}`, lines 152–179): Definition 2 and the $\gamma$-deformed generators
-  in equation (2).
+  (lines 152–179): Definition 2 and the $\gamma$-deformed generators
+  in Eq. (3).
 
 ## Formalization Notes
 

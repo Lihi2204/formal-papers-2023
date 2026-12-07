@@ -18,9 +18,9 @@ public import Papers.arxiv_2305_09361.DiscreteLyapunovGlobalBounds
 This module formalizes exact counterexamples establishing the necessity of dimension hypotheses and
 documenting compiled-source discrepancies in Sections 2.1.2 and 5.1 of Hamadi, Jbilou, and Ratnani,
 *A model reduction method for large-scale linear multidimensional dynamical systems*
-(`arXiv:2305.09361v1`), under standard Lean axioms inside `namespace Papers.arxiv_2305_09361`:
+(`arXiv:2305.09361v2`), under standard Lean axioms inside `namespace Papers.arxiv_2305_09361`:
 
-1. **`approcond_multidim_counterexample`** (Equation `\label{approcond}`, line 808):
+1. **`approcond_multidim_counterexample`** (Eq. (53), line 808):
    When `K₁ * K₂ > 1` (here `J₁ = 4`, `J₂ = 1`, `K₁ = 2`, `K₂ = 1`, `m = 1` with a Schur-stable
    invertible tensor `A = (1/4) • shift4` and orthogonal `3–4–5` input `B`), the low-dimensional
    reduced discrete Lyapunov equation `Y - T_m Y T_mᵀ = B_m B_mᵀ` has a unique symmetric solution
@@ -28,7 +28,7 @@ documenting compiled-source discrepancies in Sections 2.1.2 and 5.1 of Hamadi, J
    `𝒱̃_{2m}ᵀ ⋄ (ℛ_m * 𝒱̃_{2m}) = 0` fails with `(1, 1)` entry `-18/25 ≠ 0`. In addition, the
    literal source formula `𝒱̃_{2m}ᵀ ⋄ (ℛ_m ⋄ 𝒱̃_{2m}) = 0` is ill-typed as an outer `⋄` because
    `⋄` returns a scalar matrix rather than a 4th-order tensor.
-2. **`theo_tensor_ext_printed_bound_counterexample`** (Theorem 1 `\label{theo_tensor_ext}`,
+2. **`theo_tensor_ext_printed_bound_counterexample`** (Theorem 1,
    line 827): On `J₁ = 4`, `J₂ = 1`, `K₁ = 1`, `K₂ = 1`, `m = 1` with `A = (1/4) • shift4` and
    `B = (1/2) • e₀`, all TEGA and Galerkin hypotheses hold (`Y = ![![1/4, 0], ![0, 0]]`), the
    repaired Theorem 1 bound holds sharply (`‖ℛ₁‖ = 1/64`), and the printed formula
@@ -43,11 +43,11 @@ documenting compiled-source discrepancies in Sections 2.1.2 and 5.1 of Hamadi, J
 
 Corresponds to `ML_MOR_arxiv_ver.tex`, Sections 2.1.2 and 5.1:
 * Section 2.1.2 (line 583): `tega_decomp_stray_Em_counterexample`.
-* Equation (`\label{approcond}`, line 808): `approcond_multidim_counterexample`.
-* Theorem 1 (`\label{theo_tensor_ext}`, line 827): `theo_tensor_ext_printed_bound_counterexample`.
+* Eq. (53) (line 808): `approcond_multidim_counterexample`.
+* Theorem 1 (line 827): `theo_tensor_ext_printed_bound_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_09361
 
@@ -153,7 +153,7 @@ private lemma norm_sq_tensor4_eq_sum {α β : Type*} [Fintype α] [Fintype β]
   rw [← real_inner_self_eq_norm_sq, Matrix.frobenius_real_inner_eq_sum_mul]
   simp_rw [sq]
 
-/-- **Multi-dimensional counterexample to Equation `\label{approcond}` (line 808)**:
+/-- **Multi-dimensional counterexample to Eq. (53) (line 808)**:
 when `K₁ * K₂ > 1` (here `J₁ = 4`, `J₂ = 1`, `K₁ = 2`, `K₂ = 1`, `m = 1`), all TEGA and Schur
 stability hypotheses hold, `Y = ![![25, 0], ![0, 0]]` uniquely solves the symmetric reduced discrete
 Lyapunov equation `Y - T₁ Y T₁ᵀ = B₁ B₁ᵀ`, yet the Galerkin orthogonality equation
@@ -400,7 +400,7 @@ theorem approcond_multidim_counterexample :
     norm_num at h11
   exact ⟨A, B, Y, by decide, hA, hSchur, hω.1, hω.2, hh, hY_symm, hY_eq, hgal_ne⟩
 
-/-- **Counterexample to the printed Theorem 1 bound (`\label{theo_tensor_ext}`, line 827)**:
+/-- **Counterexample to the printed Theorem 1 bound (line 827)**:
 on `J₁ = 4`, `J₂ = 1`, `K₁ = 1`, `K₂ = 1`, `m = 1`, with `A = (1/4) • shift4` and
 `B = (1/2) • e₀`, all TEGA and Galerkin hypotheses hold (`Y = ![![1/4, 0], ![0, 0]]`), the
 repaired bound is attained sharply with `‖ℛ₁‖ = 1/64`, whereas the printed formula
@@ -656,7 +656,7 @@ theorem theo_tensor_ext_printed_bound_counterexample :
   rw [hprinted, hres_norm]
   norm_num
 
-/-- **Counterexample to the extraneous `E_mᵀ` factor on line 583 (`arXiv:2305.09361v1`)**:
+/-- **Counterexample to the extraneous `E_mᵀ` factor on line 583 (`arXiv:2305.09361v2`)**:
 for every `m ≥ 2`, the column index count of `T̄_m ∈ ℝ^{2(m+1) × 2m}` disagrees with the row index
 count of `E_mᵀ ∈ ℝ^{2 × 2m}` (`2 * m ≠ 2`), and even if `T̄_m` is projected onto `E_m` via the
 well-typed product `T̄_m * E_m * E_mᵀ ∈ ℝ^{2(m+1) × 2m}`, the resulting decomposition fails on a

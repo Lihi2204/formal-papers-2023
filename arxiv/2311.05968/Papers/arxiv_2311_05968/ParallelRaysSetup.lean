@@ -26,7 +26,7 @@ import Mathlib.Topology.Compactness.Compact
 Formalizes the Claim of Section 5 of Charalampos Charitos, Ioannis
 Papadoperakis, and Georgios Tsapogas, *Geometries on Polygons in the unit disc*
 (`arXiv:2311.05968`), together with the companion same-limit vanishing theorem needed for
-Theorem `\ref{nonisometric}`, under standard Lean axioms.
+Theorem 11, under standard Lean axioms.
 
 ## Main declarations
 

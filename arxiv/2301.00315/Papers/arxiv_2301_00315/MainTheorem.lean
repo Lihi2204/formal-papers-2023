@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoon Hong, Jing Yang, "Parametric
    "Non-nested" Discriminants for Multiplicities of Univariate Polynomials", arXiv:2301.00315
-   (v1), https://arxiv.org/abs/2301.00315, DOI: https://doi.org/10.1007/s11425-023-2143-3.
+   (v3), https://arxiv.org/abs/2301.00315, DOI: https://doi.org/10.1007/s11425-023-2143-3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2301_00315.Discriminant
 # Main Classification Theorem and Vanishing / Non-vanishing Lemmas (Sections 3, 4.2, 4.3)
 
 This module formalizes Remark 4.3 and Sections 4.2, 4.3, and 3 of Hong and Yang
-(`arXiv:2301.00315v1`):
+(`arXiv:2301.00315v3`):
 
 * **Remark 4.3 (`remark4_3_exact_division_polynomial`)**: Exact polynomiality of
   $D(\boldsymbol{\gamma})$ in formal root indeterminates via division by

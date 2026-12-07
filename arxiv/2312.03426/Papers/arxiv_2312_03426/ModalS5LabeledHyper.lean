@@ -27,7 +27,7 @@ hypersequent formula translation from Section 4.1 of Lyon et al.
   height preservation (`H5Deriv.height_toH5Deriv`, `H5Deriv.height_toL5Deriv`), exact rule-tree
   skeleton preservation (`H5Deriv.skeleton_toH5Deriv`, `H5Deriv.skeleton_toL5Deriv`), the
   round-trip derivation isomorphism (`H5Deriv.toH5Deriv_toL5Deriv`), soundness with respect to
-  simplified $\mathsf{S5}$ semantics, and the worked example for axiom $5$.
+  simplified $\mathsf{S5}$ semantics, and a worked derivation for axiom $5$.
 - The Section 4.1 formula translation `hyperSeqFormula`
   ($\tau(\Gamma_1 \Rightarrow \Delta_1 \mid \cdots \mid \Gamma_n \Rightarrow \Delta_n) =
   \Box(\bigwedge \Gamma_1 \to \bigvee \Delta_1) \lor \cdots \lor
@@ -54,18 +54,21 @@ hypersequent formula translation from Section 4.1 of Lyon et al.
 
 ## Source correspondence
 
-- `main.tex`:
+- `main_BSL.tex` (§2.2, lines 982–1095; §3.1, lines 2074–2231):
   `S5LabeledSeq`, `L5Deriv`, `H5Deriv`, `L5Deriv.toH5Deriv`, `H5Deriv.toL5Deriv`,
-  `H5Deriv.toH5Deriv_toL5Deriv`, `H5Deriv.axiomFiveExample`, `L5Deriv.axiomFiveExample`.
-- `main.tex` (`\label{sec:int-ext}`, Section 4.1 hypersequent translation $\tau$):
+  `H5Deriv.toH5Deriv_toL5Deriv`.
+- `main_BSL.tex` (§4.1, line 4353, hypersequent translation $\tau$):
   `s5SeqFormula`, `hyperSeqFormula`, `simplifiedSatisfies_hyperSeqFormula_iff`.
 
 ## Formalization Notes
 
-None.
+- `SimplifiedSatisfies` / `SimplifiedValid` (`main_BSL.tex:296-312`) and the worked axiom $5$
+  derivation (`main_BSL.tex:2233-2271`, `H5Deriv.axiomFiveExample`, `L5Deriv.axiomFiveExample`)
+  are inside `\begin{comment}...\end{comment}` blocks in the compiled `arXiv:2312.03426v2` TeX
+  source, and are formalized here in full alongside the active §3.1 and §4.1 results.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -96,23 +99,23 @@ def update [DecidableEq L] (S : S5LabeledSeq P L) (w : L) (s : S5Seq P) : S5Labe
 
 /-- Definitional expansion of `S5LabeledSeq.update`. -/
 lemma update_def [DecidableEq L] (S : S5LabeledSeq P L) (w : L) (s : S5Seq P) :
-    S.update w s = ⟨S.labels, Function.update S.comp w s⟩ := rfl
+    S.update w s = ⟨S.labels, Function.update S.comp w s⟩ := by rfl
 
 /-- Updating a label component preserves the active label set. -/
 @[simp, grind =]
 theorem labels_update [DecidableEq L] (S : S5LabeledSeq P L) (w : L) (s : S5Seq P) :
-    (S.update w s).labels = S.labels := rfl
+    (S.update w s).labels = S.labels := by rfl
 
 /-- Reading the updated label yields the new sequent component. -/
 @[simp, grind =]
 theorem comp_update_self [DecidableEq L] (S : S5LabeledSeq P L) (w : L) (s : S5Seq P) :
     (S.update w s).comp w = s := by
-  simp [update]
+  cases S; simp [update]
 
 /-- Reading any distinct label after an update yields the unchanged component. -/
 theorem comp_update_of_ne [DecidableEq L] (S : S5LabeledSeq P L) {w u : L} (h : u ≠ w)
     (s : S5Seq P) : (S.update w s).comp u = S.comp u := by
-  simp [update, h]
+  cases S; simp [update, h]
 
 /-- Add a fresh label `y` with component `s` to `S`. -/
 def insertLabel [DecidableEq L] (S : S5LabeledSeq P L) (y : L) (s : S5Seq P) : S5LabeledSeq P L :=
@@ -120,30 +123,30 @@ def insertLabel [DecidableEq L] (S : S5LabeledSeq P L) (y : L) (s : S5Seq P) : S
 
 /-- Definitional expansion of `S5LabeledSeq.insertLabel`. -/
 lemma insertLabel_def [DecidableEq L] (S : S5LabeledSeq P L) (y : L) (s : S5Seq P) :
-    S.insertLabel y s = ⟨insert y S.labels, Function.update S.comp y s⟩ := rfl
+    S.insertLabel y s = ⟨insert y S.labels, Function.update S.comp y s⟩ := by rfl
 
 /-- Inserting a label adds it to the active label set. -/
 @[simp, grind =]
 theorem labels_insertLabel [DecidableEq L] (S : S5LabeledSeq P L) (y : L) (s : S5Seq P) :
-    (S.insertLabel y s).labels = insert y S.labels := rfl
+    (S.insertLabel y s).labels = insert y S.labels := by rfl
 
 /-- Reading the inserted label yields its assigned component. -/
 @[simp, grind =]
 theorem comp_insertLabel_self [DecidableEq L] (S : S5LabeledSeq P L) (y : L) (s : S5Seq P) :
     (S.insertLabel y s).comp y = s := by
-  simp [insertLabel]
+  cases S; simp [insertLabel]
 
 /-- Reading any distinct label after insertion yields its previous component. -/
 theorem comp_insertLabel_of_ne [DecidableEq L] (S : S5LabeledSeq P L) {y u : L} (h : u ≠ y)
     (s : S5Seq P) : (S.insertLabel y s).comp u = S.comp u := by
-  simp [insertLabel, h]
+  cases S; simp [insertLabel, h]
 
 /-- Translation $\mathcal{H}(\Gamma \Rightarrow \Delta)$ sending a labeled sequent to its
 hypersequent. -/
 def toHyperSeq (S : S5LabeledSeq P L) : S5HyperSeq P := S.labels.val.map S.comp
 
 /-- Definitional expansion of `S5LabeledSeq.toHyperSeq`. -/
-lemma toHyperSeq_def (S : S5LabeledSeq P L) : S.toHyperSeq = S.labels.val.map S.comp := rfl
+lemma toHyperSeq_def (S : S5LabeledSeq P L) : S.toHyperSeq = S.labels.val.map S.comp := by rfl
 
 private theorem finset_val_eq_cons_erase {α : Type*} [DecidableEq α] (s : Finset α) {a : α}
     (ha : a ∈ s) : s.val = a ::ₘ (s.erase a).val := by
@@ -203,10 +206,16 @@ recording the exact rule constructor and active formula(s) at every node. -/
 inductive S5RuleSkeleton (P : Type u) : Type u where
   /-- Identity axiom `(id)` on propositional atom `p`. -/
   | id (p : P)
-  /-- Left negation rule `(¬L)` on `A`. -/
-  | negL (A : S5Formula P) (d : S5RuleSkeleton P)
-  /-- Right negation rule `(¬R)` on `A`. -/
-  | negR (A : S5Formula P) (d : S5RuleSkeleton P)
+  /-- Falsum left axiom `(\bot_l)`. -/
+  | botL
+  /-- Left disjunction rule `(\lor_l)` on `A \lor B`. -/
+  | orL (A B : S5Formula P) (d₁ d₂ : S5RuleSkeleton P)
+  /-- Right disjunction rule `(\lor_r)` on `A \lor B`. -/
+  | orR (A B : S5Formula P) (d : S5RuleSkeleton P)
+  /-- Left conjunction rule `(\land_l)` on `A \land B`. -/
+  | andL (A B : S5Formula P) (d : S5RuleSkeleton P)
+  /-- Right conjunction rule `(\land_r)` on `A \land B`. -/
+  | andR (A B : S5Formula P) (d₁ d₂ : S5RuleSkeleton P)
   /-- Left implication rule `(→L)` on `A → B`. -/
   | impL (A B : S5Formula P) (d₁ d₂ : S5RuleSkeleton P)
   /-- Right implication rule `(→R)` on `A → B`. -/
@@ -226,26 +235,38 @@ variable {P : Type u}
 /-- Height of a rule-tree skeleton. -/
 @[simp, grind =]
 def height : S5RuleSkeleton P → ℕ
-  | .id _ => 1
-  | .negL _ d | .negR _ d | .impR _ _ d | .boxR _ d | .boxL₁ _ d | .boxL₂ _ d => d.height + 1
-  | .impL _ _ d₁ d₂ => max d₁.height d₂.height + 1
+  | .id _ | .botL => 1
+  | .orR _ _ d | .andL _ _ d | .impR _ _ d | .boxR _ d | .boxL₁ _ d | .boxL₂ _ d => d.height + 1
+  | .orL _ _ d₁ d₂ | .andR _ _ d₁ d₂ | .impL _ _ d₁ d₂ => max d₁.height d₂.height + 1
 
 end S5RuleSkeleton
 
-/-- Derivations in the labeled calculus $\mathsf{L(S5)}$. -/
+/-- Derivations in the labeled calculus $\mathsf{L(S5)}$ (`main_BSL.tex`,
+`fig:s5-hpyersequent-rules`, lines 2079–2168). -/
 inductive L5Deriv {P : Type u} {L : Type v} [DecidableEq L] : S5LabeledSeq P L → Type (max u v)
   where
   /-- Identity leaf `(id)` at label `w` for atom `p`. -/
   | id (S : S5LabeledSeq P L) (w : L) (hw : w ∈ S.labels) (p : P) (Γ Δ : Multiset (S5Formula P))
       (hc : S.comp w = (.atom p ::ₘ Γ, .atom p ::ₘ Δ)) : L5Deriv S
-  /-- Left negation rule `(¬L)` at label `w`. -/
-  | negL (S : S5LabeledSeq P L) (w : L) (hw : w ∈ S.labels) (A : S5Formula P)
-      (Γ Δ : Multiset (S5Formula P)) (hc : S.comp w = (A.neg ::ₘ Γ, Δ)) :
-      L5Deriv (S.update w (Γ, A ::ₘ Δ)) → L5Deriv S
-  /-- Right negation rule `(¬R)` at label `w`. -/
-  | negR (S : S5LabeledSeq P L) (w : L) (hw : w ∈ S.labels) (A : S5Formula P)
-      (Γ Δ : Multiset (S5Formula P)) (hc : S.comp w = (Γ, A.neg ::ₘ Δ)) :
-      L5Deriv (S.update w (A ::ₘ Γ, Δ)) → L5Deriv S
+  /-- Falsum left leaf `(\bot_l)` at label `w`. -/
+  | botL (S : S5LabeledSeq P L) (w : L) (hw : w ∈ S.labels) (Γ Δ : Multiset (S5Formula P))
+      (hc : S.comp w = (.bot ::ₘ Γ, Δ)) : L5Deriv S
+  /-- Left disjunction rule `(\lor_l)` at label `w`. -/
+  | orL (S : S5LabeledSeq P L) (w : L) (hw : w ∈ S.labels) (A B : S5Formula P)
+      (Γ Δ : Multiset (S5Formula P)) (hc : S.comp w = (A.or B ::ₘ Γ, Δ)) :
+      L5Deriv (S.update w (A ::ₘ Γ, Δ)) → L5Deriv (S.update w (B ::ₘ Γ, Δ)) → L5Deriv S
+  /-- Right disjunction rule `(\lor_r)` at label `w`. -/
+  | orR (S : S5LabeledSeq P L) (w : L) (hw : w ∈ S.labels) (A B : S5Formula P)
+      (Γ Δ : Multiset (S5Formula P)) (hc : S.comp w = (Γ, A.or B ::ₘ Δ)) :
+      L5Deriv (S.update w (Γ, A ::ₘ B ::ₘ Δ)) → L5Deriv S
+  /-- Left conjunction rule `(\land_l)` at label `w`. -/
+  | andL (S : S5LabeledSeq P L) (w : L) (hw : w ∈ S.labels) (A B : S5Formula P)
+      (Γ Δ : Multiset (S5Formula P)) (hc : S.comp w = (A.and B ::ₘ Γ, Δ)) :
+      L5Deriv (S.update w (A ::ₘ B ::ₘ Γ, Δ)) → L5Deriv S
+  /-- Right conjunction rule `(\land_r)` at label `w`. -/
+  | andR (S : S5LabeledSeq P L) (w : L) (hw : w ∈ S.labels) (A B : S5Formula P)
+      (Γ Δ : Multiset (S5Formula P)) (hc : S.comp w = (Γ, A.and B ::ₘ Δ)) :
+      L5Deriv (S.update w (Γ, A ::ₘ Δ)) → L5Deriv (S.update w (Γ, B ::ₘ Δ)) → L5Deriv S
   /-- Left implication rule `(→L)` at label `w`. -/
   | impL (S : S5LabeledSeq P L) (w : L) (hw : w ∈ S.labels) (A B : S5Formula P)
       (Γ Δ : Multiset (S5Formula P)) (hc : S.comp w = (A.imp B ::ₘ Γ, Δ)) :
@@ -268,17 +289,29 @@ inductive L5Deriv {P : Type u} {L : Type v} [DecidableEq L] : S5LabeledSeq P L �
       (hc₁ : S.comp x = (A.box ::ₘ Γ₁, Δ₁)) (hc₂ : S.comp y = (Γ₂, Δ₂)) :
       L5Deriv (S.update y (A ::ₘ Γ₂, Δ₂)) → L5Deriv S
 
-/-- Derivations in the hypersequent calculus $\mathsf{H(S5)}$. -/
+/-- Derivations in the hypersequent calculus $\mathsf{H(S5)}$ (`main_BSL.tex`,
+`fig:hyperseq-sfive`, lines 982–1095). -/
 inductive H5Deriv {P : Type u} : S5HyperSeq P → Type u where
   /-- Identity leaf `(id)` on atom `p`. -/
   | id (p : P) (Γ Δ : Multiset (S5Formula P)) (H : S5HyperSeq P) :
       H5Deriv ((.atom p ::ₘ Γ, .atom p ::ₘ Δ) ::ₘ H)
-  /-- Left negation rule `(¬L)`. -/
-  | negL (A : S5Formula P) (Γ Δ : Multiset (S5Formula P)) (H : S5HyperSeq P) :
-      H5Deriv ((Γ, A ::ₘ Δ) ::ₘ H) → H5Deriv ((A.neg ::ₘ Γ, Δ) ::ₘ H)
-  /-- Right negation rule `(¬R)`. -/
-  | negR (A : S5Formula P) (Γ Δ : Multiset (S5Formula P)) (H : S5HyperSeq P) :
-      H5Deriv ((A ::ₘ Γ, Δ) ::ₘ H) → H5Deriv ((Γ, A.neg ::ₘ Δ) ::ₘ H)
+  /-- Falsum left leaf `(\bot_l)`. -/
+  | botL (Γ Δ : Multiset (S5Formula P)) (H : S5HyperSeq P) :
+      H5Deriv ((.bot ::ₘ Γ, Δ) ::ₘ H)
+  /-- Left disjunction rule `(\lor_l)`. -/
+  | orL (A B : S5Formula P) (Γ Δ : Multiset (S5Formula P)) (H : S5HyperSeq P) :
+      H5Deriv ((A ::ₘ Γ, Δ) ::ₘ H) → H5Deriv ((B ::ₘ Γ, Δ) ::ₘ H) →
+        H5Deriv ((A.or B ::ₘ Γ, Δ) ::ₘ H)
+  /-- Right disjunction rule `(\lor_r)`. -/
+  | orR (A B : S5Formula P) (Γ Δ : Multiset (S5Formula P)) (H : S5HyperSeq P) :
+      H5Deriv ((Γ, A ::ₘ B ::ₘ Δ) ::ₘ H) → H5Deriv ((Γ, A.or B ::ₘ Δ) ::ₘ H)
+  /-- Left conjunction rule `(\land_l)`. -/
+  | andL (A B : S5Formula P) (Γ Δ : Multiset (S5Formula P)) (H : S5HyperSeq P) :
+      H5Deriv ((A ::ₘ B ::ₘ Γ, Δ) ::ₘ H) → H5Deriv ((A.and B ::ₘ Γ, Δ) ::ₘ H)
+  /-- Right conjunction rule `(\land_r)`. -/
+  | andR (A B : S5Formula P) (Γ Δ : Multiset (S5Formula P)) (H : S5HyperSeq P) :
+      H5Deriv ((Γ, A ::ₘ Δ) ::ₘ H) → H5Deriv ((Γ, B ::ₘ Δ) ::ₘ H) →
+        H5Deriv ((Γ, A.and B ::ₘ Δ) ::ₘ H)
   /-- Left implication rule `(→L)`. -/
   | impL (A B : S5Formula P) (Γ Δ : Multiset (S5Formula P)) (H : S5HyperSeq P) :
       H5Deriv ((Γ, A ::ₘ Δ) ::ₘ H) → H5Deriv ((B ::ₘ Γ, Δ) ::ₘ H) →
@@ -307,17 +340,21 @@ def cast {H₁ H₂ : S5HyperSeq P} (h : H₁ = H₂) (d : H5Deriv H₁) : H5Der
 /-- Height of an $\mathsf{H(S5)}$ derivation. -/
 @[simp, grind =]
 def height : ∀ {H : S5HyperSeq P}, H5Deriv H → ℕ
-  | _, .id _ _ _ _ => 1
-  | _, .negL _ _ _ _ d | _, .negR _ _ _ _ d | _, .impR _ _ _ _ _ d
+  | _, .id _ _ _ _ | _, .botL _ _ _ => 1
+  | _, .orR _ _ _ _ _ d | _, .andL _ _ _ _ _ d | _, .impR _ _ _ _ _ d
   | _, .boxR _ _ _ _ d | _, .boxL₁ _ _ _ _ d | _, .boxL₂ _ _ _ _ _ _ d => d.height + 1
+  | _, .orL _ _ _ _ _ d₁ d₂ | _, .andR _ _ _ _ _ d₁ d₂
   | _, .impL _ _ _ _ _ d₁ d₂ => max d₁.height d₂.height + 1
 
 /-- Rule-tree skeleton of an $\mathsf{H(S5)}$ derivation. -/
 @[simp, grind =]
 def skeleton : ∀ {H : S5HyperSeq P}, H5Deriv H → S5RuleSkeleton P
   | _, .id p _ _ _ => .id p
-  | _, .negL A _ _ _ d => .negL A d.skeleton
-  | _, .negR A _ _ _ d => .negR A d.skeleton
+  | _, .botL _ _ _ => .botL
+  | _, .orL A B _ _ _ d₁ d₂ => .orL A B d₁.skeleton d₂.skeleton
+  | _, .orR A B _ _ _ d => .orR A B d.skeleton
+  | _, .andL A B _ _ _ d => .andL A B d.skeleton
+  | _, .andR A B _ _ _ d₁ d₂ => .andR A B d₁.skeleton d₂.skeleton
   | _, .impL A B _ _ _ d₁ d₂ => .impL A B d₁.skeleton d₂.skeleton
   | _, .impR A B _ _ _ d => .impR A B d.skeleton
   | _, .boxR A _ _ _ d => .boxR A d.skeleton
@@ -340,7 +377,7 @@ theorem height_skeleton {H : S5HyperSeq P} (d : H5Deriv H) : d.skeleton.height =
 
 /-- Transport along `rfl` is the identity. -/
 @[simp]
-theorem cast_rfl {H : S5HyperSeq P} (d : H5Deriv H) : d.cast rfl = d := rfl
+theorem cast_rfl {H : S5HyperSeq P} (d : H5Deriv H) : d.cast rfl = d := by rfl
 
 /-- Consecutive transports compose along equality transitivity. -/
 @[simp]
@@ -356,18 +393,22 @@ variable {P : Type u} {L : Type v} [DecidableEq L]
 /-- Height of an $\mathsf{L(S5)}$ derivation. -/
 @[simp, grind =]
 def height : ∀ {S : S5LabeledSeq P L}, L5Deriv S → ℕ
-  | _, .id _ _ _ _ _ _ _ => 1
-  | _, .negL _ _ _ _ _ _ _ d | _, .negR _ _ _ _ _ _ _ d | _, .impR _ _ _ _ _ _ _ _ d
+  | _, .id _ _ _ _ _ _ _ | _, .botL _ _ _ _ _ _ => 1
+  | _, .orR _ _ _ _ _ _ _ _ d | _, .andL _ _ _ _ _ _ _ _ d | _, .impR _ _ _ _ _ _ _ _ d
   | _, .boxR _ _ _ _ _ _ _ _ _ d | _, .boxL₁ _ _ _ _ _ _ _ d
   | _, .boxL₂ _ _ _ _ _ _ _ _ _ _ _ _ _ d => d.height + 1
+  | _, .orL _ _ _ _ _ _ _ _ d₁ d₂ | _, .andR _ _ _ _ _ _ _ _ d₁ d₂
   | _, .impL _ _ _ _ _ _ _ _ d₁ d₂ => max d₁.height d₂.height + 1
 
 /-- Rule-tree skeleton of an $\mathsf{L(S5)}$ derivation. -/
 @[simp, grind =]
 def skeleton : ∀ {S : S5LabeledSeq P L}, L5Deriv S → S5RuleSkeleton P
   | _, .id _ _ _ p _ _ _ => .id p
-  | _, .negL _ _ _ A _ _ _ d => .negL A d.skeleton
-  | _, .negR _ _ _ A _ _ _ d => .negR A d.skeleton
+  | _, .botL _ _ _ _ _ _ => .botL
+  | _, .orL _ _ _ A B _ _ _ d₁ d₂ => .orL A B d₁.skeleton d₂.skeleton
+  | _, .orR _ _ _ A B _ _ _ d => .orR A B d.skeleton
+  | _, .andL _ _ _ A B _ _ _ d => .andL A B d.skeleton
+  | _, .andR _ _ _ A B _ _ _ d₁ d₂ => .andR A B d₁.skeleton d₂.skeleton
   | _, .impL _ _ _ A B _ _ _ d₁ d₂ => .impL A B d₁.skeleton d₂.skeleton
   | _, .impR _ _ _ A B _ _ _ d => .impR A B d.skeleton
   | _, .boxR _ _ _ _ _ A _ _ _ d => .boxR A d.skeleton
@@ -383,12 +424,23 @@ def toH5Deriv : ∀ {S : S5LabeledSeq P L}, L5Deriv S → H5Deriv S.toHyperSeq
   | S, .id _ w hw p Γ Δ hc =>
     (H5Deriv.id p Γ Δ ((S.labels.erase w).val.map S.comp)).cast
       (by rw [S.toHyperSeq_eq_cons hw, hc])
-  | S, .negL _ w hw A Γ Δ hc d =>
-    (H5Deriv.negL A Γ Δ ((S.labels.erase w).val.map S.comp)
+  | S, .botL _ w hw Γ Δ hc =>
+    (H5Deriv.botL Γ Δ ((S.labels.erase w).val.map S.comp)).cast
+      (by rw [S.toHyperSeq_eq_cons hw, hc])
+  | S, .orL _ w hw A B Γ Δ hc d₁ d₂ =>
+    (H5Deriv.orL A B Γ Δ ((S.labels.erase w).val.map S.comp)
+      (d₁.toH5Deriv.cast (S.toHyperSeq_update hw _))
+      (d₂.toH5Deriv.cast (S.toHyperSeq_update hw _))).cast (by rw [S.toHyperSeq_eq_cons hw, hc])
+  | S, .orR _ w hw A B Γ Δ hc d =>
+    (H5Deriv.orR A B Γ Δ ((S.labels.erase w).val.map S.comp)
       (d.toH5Deriv.cast (S.toHyperSeq_update hw _))).cast (by rw [S.toHyperSeq_eq_cons hw, hc])
-  | S, .negR _ w hw A Γ Δ hc d =>
-    (H5Deriv.negR A Γ Δ ((S.labels.erase w).val.map S.comp)
+  | S, .andL _ w hw A B Γ Δ hc d =>
+    (H5Deriv.andL A B Γ Δ ((S.labels.erase w).val.map S.comp)
       (d.toH5Deriv.cast (S.toHyperSeq_update hw _))).cast (by rw [S.toHyperSeq_eq_cons hw, hc])
+  | S, .andR _ w hw A B Γ Δ hc d₁ d₂ =>
+    (H5Deriv.andR A B Γ Δ ((S.labels.erase w).val.map S.comp)
+      (d₁.toH5Deriv.cast (S.toHyperSeq_update hw _))
+      (d₂.toH5Deriv.cast (S.toHyperSeq_update hw _))).cast (by rw [S.toHyperSeq_eq_cons hw, hc])
   | S, .impL _ w hw A B Γ Δ hc d₁ d₂ =>
     (H5Deriv.impL A B Γ Δ ((S.labels.erase w).val.map S.comp)
       (d₁.toH5Deriv.cast (S.toHyperSeq_update hw _))
@@ -459,12 +511,23 @@ noncomputable def toL5Deriv {L : Type v} [DecidableEq L] [Infinite L] :
   | _, .id p Γ Δ _, S, hS =>
     let hw := Classical.choose_spec (exists_label_of_toHyperSeq_eq_cons hS)
     .id S _ hw.1 p Γ Δ hw.2.1
-  | _, .negL A Γ Δ _ d, S, hS =>
+  | _, .botL Γ Δ _, S, hS =>
     let hw := Classical.choose_spec (exists_label_of_toHyperSeq_eq_cons hS)
-    .negL S _ hw.1 A Γ Δ hw.2.1 (d.toL5Deriv _ (by rw [S.toHyperSeq_update hw.1, hw.2.2]))
-  | _, .negR A Γ Δ _ d, S, hS =>
+    .botL S _ hw.1 Γ Δ hw.2.1
+  | _, .orL A B Γ Δ _ d₁ d₂, S, hS =>
     let hw := Classical.choose_spec (exists_label_of_toHyperSeq_eq_cons hS)
-    .negR S _ hw.1 A Γ Δ hw.2.1 (d.toL5Deriv _ (by rw [S.toHyperSeq_update hw.1, hw.2.2]))
+    .orL S _ hw.1 A B Γ Δ hw.2.1 (d₁.toL5Deriv _ (by rw [S.toHyperSeq_update hw.1, hw.2.2]))
+      (d₂.toL5Deriv _ (by rw [S.toHyperSeq_update hw.1, hw.2.2]))
+  | _, .orR A B Γ Δ _ d, S, hS =>
+    let hw := Classical.choose_spec (exists_label_of_toHyperSeq_eq_cons hS)
+    .orR S _ hw.1 A B Γ Δ hw.2.1 (d.toL5Deriv _ (by rw [S.toHyperSeq_update hw.1, hw.2.2]))
+  | _, .andL A B Γ Δ _ d, S, hS =>
+    let hw := Classical.choose_spec (exists_label_of_toHyperSeq_eq_cons hS)
+    .andL S _ hw.1 A B Γ Δ hw.2.1 (d.toL5Deriv _ (by rw [S.toHyperSeq_update hw.1, hw.2.2]))
+  | _, .andR A B Γ Δ _ d₁ d₂, S, hS =>
+    let hw := Classical.choose_spec (exists_label_of_toHyperSeq_eq_cons hS)
+    .andR S _ hw.1 A B Γ Δ hw.2.1 (d₁.toL5Deriv _ (by rw [S.toHyperSeq_update hw.1, hw.2.2]))
+      (d₂.toL5Deriv _ (by rw [S.toHyperSeq_update hw.1, hw.2.2]))
   | _, .impL A B Γ Δ _ d₁ d₂, S, hS =>
     let hw := Classical.choose_spec (exists_label_of_toHyperSeq_eq_cons hS)
     .impL S _ hw.1 A B Γ Δ hw.2.1 (d₁.toL5Deriv _ (by rw [S.toHyperSeq_update hw.1, hw.2.2]))
@@ -509,6 +572,17 @@ private theorem cast_unary_rule {s₁ s₂ : S5Seq P} {H' H : S5HyperSeq P}
     (hd : dx.cast h2 = d) : (f H' (dx.cast h1)).cast heq = f H d := by
   subst hH; simpa only [cast_rfl] using congrArg (f H') hd
 
+private theorem cast_binary_rule {s₁ s₂ s₃ : S5Seq P} {H' H : S5HyperSeq P}
+    (f : ∀ G : S5HyperSeq P, H5Deriv (s₁ ::ₘ G) → H5Deriv (s₂ ::ₘ G) → H5Deriv (s₃ ::ₘ G))
+    (hH : H' = H) (heq : s₃ ::ₘ H' = s₃ ::ₘ H) {X₁ X₂ : S5HyperSeq P}
+    (h1a : X₁ = s₁ ::ₘ H') (h2a : X₁ = s₁ ::ₘ H)
+    (h1b : X₂ = s₂ ::ₘ H') (h2b : X₂ = s₂ ::ₘ H)
+    (dx₁ : H5Deriv X₁) (dx₂ : H5Deriv X₂)
+    {d₁ : H5Deriv (s₁ ::ₘ H)} {d₂ : H5Deriv (s₂ ::ₘ H)}
+    (hd₁ : dx₁.cast h2a = d₁) (hd₂ : dx₂.cast h2b = d₂) :
+    (f H' (dx₁.cast h1a) (dx₂.cast h1b)).cast heq = f H d₁ d₂ := by
+  subst hH; simpa only [cast_rfl] using congrArg₂ (f H') hd₁ hd₂
+
 /-- Translating an $\mathsf{H(S5)}$ derivation to $\mathsf{L(S5)}$ and back to $\mathsf{H(S5)}$
 recovers the exact original derivation tree. -/
 theorem toH5Deriv_toL5Deriv {L : Type v} [DecidableEq L] [Infinite L] {H : S5HyperSeq P}
@@ -524,23 +598,26 @@ theorem toH5Deriv_toL5Deriv {L : Type v} [DecidableEq L] [Infinite L] {H : S5Hyp
     have hid : ∀ {H'} (h : H' = H) (heq : (.atom p ::ₘ Γ, .atom p ::ₘ Δ) ::ₘ H' = _),
         (H5Deriv.id p Γ Δ H').cast heq = H5Deriv.id p Γ Δ H := by intro _ h _; subst h; rfl
     exact hid (h1s hS) _
-  | negL A Γ Δ _ d ih =>
+  | botL Γ Δ H =>
     simp only [toL5Deriv, L5Deriv.toH5Deriv, cast_cast]
-    exact cast_unary_rule (H5Deriv.negL A Γ Δ) (h1s hS) _ _ _ _ d (ih _ _)
-  | negR A Γ Δ _ d ih =>
+    have hbot : ∀ {H'} (h : H' = H) (heq : (.bot ::ₘ Γ, Δ) ::ₘ H' = _),
+        (H5Deriv.botL Γ Δ H').cast heq = H5Deriv.botL Γ Δ H := by intro _ h _; subst h; rfl
+    exact hbot (h1s hS) _
+  | orL A B Γ Δ H d₁ d₂ ih₁ ih₂ =>
     simp only [toL5Deriv, L5Deriv.toH5Deriv, cast_cast]
-    exact cast_unary_rule (H5Deriv.negR A Γ Δ) (h1s hS) _ _ _ _ d (ih _ _)
+    exact cast_binary_rule (H5Deriv.orL A B Γ Δ) (h1s hS) _ _ _ _ _ _ _ (ih₁ _ _) (ih₂ _ _)
+  | orR A B Γ Δ _ d ih =>
+    simp only [toL5Deriv, L5Deriv.toH5Deriv, cast_cast]
+    exact cast_unary_rule (H5Deriv.orR A B Γ Δ) (h1s hS) _ _ _ _ d (ih _ _)
+  | andL A B Γ Δ _ d ih =>
+    simp only [toL5Deriv, L5Deriv.toH5Deriv, cast_cast]
+    exact cast_unary_rule (H5Deriv.andL A B Γ Δ) (h1s hS) _ _ _ _ d (ih _ _)
+  | andR A B Γ Δ H d₁ d₂ ih₁ ih₂ =>
+    simp only [toL5Deriv, L5Deriv.toH5Deriv, cast_cast]
+    exact cast_binary_rule (H5Deriv.andR A B Γ Δ) (h1s hS) _ _ _ _ _ _ _ (ih₁ _ _) (ih₂ _ _)
   | impL A B Γ Δ H d₁ d₂ ih₁ ih₂ =>
     simp only [toL5Deriv, L5Deriv.toH5Deriv, cast_cast]
-    have hbin : ∀ {H'} (h : H' = H) (heq : (A.imp B ::ₘ Γ, Δ) ::ₘ H' = _) {X₁ X₂}
-        (h1a : X₁ = (Γ, A ::ₘ Δ) ::ₘ H') (h2a : X₁ = (Γ, A ::ₘ Δ) ::ₘ H)
-        (h1b : X₂ = (B ::ₘ Γ, Δ) ::ₘ H') (h2b : X₂ = (B ::ₘ Γ, Δ) ::ₘ H)
-        (dx₁ : H5Deriv X₁) (dx₂ : H5Deriv X₂), dx₁.cast h2a = d₁ → dx₂.cast h2b = d₂ →
-        (H5Deriv.impL A B Γ Δ H' (dx₁.cast h1a) (dx₂.cast h1b)).cast heq =
-          H5Deriv.impL A B Γ Δ H d₁ d₂ := by
-      intro H' h _ _ _ _ _ _ _ dx₁ dx₂ hd₁ hd₂; subst h
-      simpa only [cast_rfl] using congrArg₂ (H5Deriv.impL A B Γ Δ H') hd₁ hd₂
-    exact hbin (h1s hS) _ _ _ _ _ _ _ (ih₁ _ _) (ih₂ _ _)
+    exact cast_binary_rule (H5Deriv.impL A B Γ Δ) (h1s hS) _ _ _ _ _ _ _ (ih₁ _ _) (ih₂ _ _)
   | impR A B Γ Δ _ d ih =>
     simp only [toL5Deriv, L5Deriv.toH5Deriv, cast_cast]
     exact cast_unary_rule (H5Deriv.impR A B Γ Δ) (h1s hS) _ _ _ _ d (ih _ _)
@@ -583,7 +660,7 @@ def seqHoldsAt {W : Type w} (V : P → Set W) (w : W) (s : S5Seq P) : Prop :=
 /-- Definitional expansion of `H5Deriv.seqHoldsAt`. -/
 lemma seqHoldsAt_def {W : Type w} (V : P → Set W) (w : W) (s : S5Seq P) :
     seqHoldsAt V w s =
-      ((∀ A ∈ s.1, A.SimplifiedSatisfies V w) → ∃ B ∈ s.2, B.SimplifiedSatisfies V w) := rfl
+      ((∀ A ∈ s.1, A.SimplifiedSatisfies V w) → ∃ B ∈ s.2, B.SimplifiedSatisfies V w) := by rfl
 
 /-- Unfolding characterization of `H5Deriv.seqHoldsAt`. -/
 @[grind =]
@@ -591,17 +668,20 @@ theorem seqHoldsAt_iff {W : Type w} {V : P → Set W} {w : W} {s : S5Seq P} :
     seqHoldsAt V w s ↔
       ((∀ A ∈ s.1, A.SimplifiedSatisfies V w) → ∃ B ∈ s.2, B.SimplifiedSatisfies V w) := Iff.rfl
 
-/-- Semantic soundness of left negation `(¬L)` on Gentzen sequents. -/
+/-- Semantic soundness of left negation on Gentzen sequents for derived negation `S5Formula.neg`. -/
 theorem seqHoldsAt_negL {W : Type w} {V : P → Set W} {w : W} {A : S5Formula P}
     {Γ Δ : Multiset (S5Formula P)} (h : seqHoldsAt V w (Γ, A ::ₘ Δ)) :
     seqHoldsAt V w (A.neg ::ₘ Γ, Δ) := by
   intro hΓ
+  have hNeg : ¬ A.SimplifiedSatisfies V w :=
+    S5Formula.simplifiedSatisfies_neg.mp (hΓ A.neg (Multiset.mem_cons_self _ _))
   obtain ⟨B, hB, hBw⟩ := h fun C hC ↦ hΓ C (Multiset.mem_cons_of_mem hC)
   rcases Multiset.mem_cons.mp hB with hBA | hBΔ
-  · exact False.elim (hΓ A.neg (Multiset.mem_cons_self _ _) (hBA ▸ hBw))
+  · exact False.elim (hNeg (hBA ▸ hBw))
   · exact ⟨B, hBΔ, hBw⟩
 
-/-- Semantic soundness of right negation `(¬R)` on Gentzen sequents. -/
+/-- Semantic soundness of right negation on Gentzen sequents for derived negation
+`S5Formula.neg`. -/
 theorem seqHoldsAt_negR {W : Type w} {V : P → Set W} {w : W} {A : S5Formula P}
     {Γ Δ : Multiset (S5Formula P)} (h : seqHoldsAt V w (A ::ₘ Γ, Δ)) :
     seqHoldsAt V w (Γ, A.neg ::ₘ Δ) := by
@@ -612,7 +692,51 @@ theorem seqHoldsAt_negR {W : Type w} {V : P → Set W} {w : W} {A : S5Formula P}
       rcases Multiset.mem_cons.mp hC with hCA | hCΓ
       exacts [hCA ▸ hA, hΓ C hCΓ]
     exact ⟨B, Multiset.mem_cons_of_mem hB, hBw⟩
-  · exact ⟨A.neg, Multiset.mem_cons_self _ _, hA⟩
+  · exact ⟨A.neg, Multiset.mem_cons_self _ _, S5Formula.simplifiedSatisfies_neg.mpr hA⟩
+
+/-- Semantic soundness of left disjunction `(\lor_l)` on Gentzen sequents. -/
+theorem seqHoldsAt_orL {W : Type w} {V : P → Set W} {w : W} {A B : S5Formula P}
+    {Γ Δ : Multiset (S5Formula P)} (h₁ : seqHoldsAt V w (A ::ₘ Γ, Δ))
+    (h₂ : seqHoldsAt V w (B ::ₘ Γ, Δ)) : seqHoldsAt V w (A.or B ::ₘ Γ, Δ) := by
+  intro hΓ
+  have hΓ' : ∀ C ∈ Γ, C.SimplifiedSatisfies V w := fun C hC ↦ hΓ C (Multiset.mem_cons_of_mem hC)
+  rcases hΓ (A.or B) (Multiset.mem_cons_self _ _) with hA | hB
+  · exact h₁ fun C hC ↦ (Multiset.mem_cons.mp hC).elim (· ▸ hA) (hΓ' C)
+  · exact h₂ fun C hC ↦ (Multiset.mem_cons.mp hC).elim (· ▸ hB) (hΓ' C)
+
+/-- Semantic soundness of right disjunction `(\lor_r)` on Gentzen sequents. -/
+theorem seqHoldsAt_orR {W : Type w} {V : P → Set W} {w : W} {A B : S5Formula P}
+    {Γ Δ : Multiset (S5Formula P)} (h : seqHoldsAt V w (Γ, A ::ₘ B ::ₘ Δ)) :
+    seqHoldsAt V w (Γ, A.or B ::ₘ Δ) := by
+  intro hΓ
+  obtain ⟨C, hC, hCw⟩ := h hΓ
+  rcases Multiset.mem_cons.mp hC with hCA | hC₁
+  · exact ⟨A.or B, Multiset.mem_cons_self _ _, Or.inl (hCA ▸ hCw)⟩
+  · rcases Multiset.mem_cons.mp hC₁ with hCB | hC₂
+    · exact ⟨A.or B, Multiset.mem_cons_self _ _, Or.inr (hCB ▸ hCw)⟩
+    · exact ⟨C, Multiset.mem_cons_of_mem hC₂, hCw⟩
+
+/-- Semantic soundness of left conjunction `(\land_l)` on Gentzen sequents. -/
+theorem seqHoldsAt_andL {W : Type w} {V : P → Set W} {w : W} {A B : S5Formula P}
+    {Γ Δ : Multiset (S5Formula P)} (h : seqHoldsAt V w (A ::ₘ B ::ₘ Γ, Δ)) :
+    seqHoldsAt V w (A.and B ::ₘ Γ, Δ) := by
+  intro hΓ
+  obtain ⟨hA, hB⟩ := hΓ (A.and B) (Multiset.mem_cons_self _ _)
+  exact h fun C hC ↦ (Multiset.mem_cons.mp hC).elim (· ▸ hA) fun hC₁ ↦
+    (Multiset.mem_cons.mp hC₁).elim (· ▸ hB) (fun hC₂ ↦ hΓ C (Multiset.mem_cons_of_mem hC₂))
+
+/-- Semantic soundness of right conjunction `(\land_r)` on Gentzen sequents. -/
+theorem seqHoldsAt_andR {W : Type w} {V : P → Set W} {w : W} {A B : S5Formula P}
+    {Γ Δ : Multiset (S5Formula P)} (h₁ : seqHoldsAt V w (Γ, A ::ₘ Δ))
+    (h₂ : seqHoldsAt V w (Γ, B ::ₘ Δ)) : seqHoldsAt V w (Γ, A.and B ::ₘ Δ) := by
+  intro hΓ
+  obtain ⟨C, hC, hCw⟩ := h₁ hΓ
+  rcases Multiset.mem_cons.mp hC with hCA | hC₁
+  · obtain ⟨D, hD, hDw⟩ := h₂ hΓ
+    rcases Multiset.mem_cons.mp hD with hDB | hD₁
+    · exact ⟨A.and B, Multiset.mem_cons_self _ _, hCA ▸ hCw, hDB ▸ hDw⟩
+    · exact ⟨D, Multiset.mem_cons_of_mem hD₁, hDw⟩
+  · exact ⟨C, Multiset.mem_cons_of_mem hC₁, hCw⟩
 
 /-- Semantic soundness of left implication `(→L)` on Gentzen sequents. -/
 theorem seqHoldsAt_impL {W : Type w} {V : P → Set W} {w : W} {A B : S5Formula P}
@@ -651,6 +775,20 @@ private theorem lift_hyper_unary {W : Type w} {V : P → Set W} (s₁ s₂ : S5S
   · exact ⟨s₂, Multiset.mem_cons_self _ _, fun w ↦ f w (hv w)⟩
   · exact ⟨s, Multiset.mem_cons_of_mem hsH, hv⟩
 
+private theorem lift_hyper_binary {W : Type w} {V : P → Set W} (s₁ s₂ s₃ : S5Seq P)
+    {H : S5HyperSeq P}
+    (f : ∀ w : W, seqHoldsAt V w s₁ → seqHoldsAt V w s₂ → seqHoldsAt V w s₃)
+    (ih₁ : ∃ s ∈ s₁ ::ₘ H, ∀ w : W, seqHoldsAt V w s)
+    (ih₂ : ∃ s ∈ s₂ ::ₘ H, ∀ w : W, seqHoldsAt V w s) :
+    ∃ s ∈ s₃ ::ₘ H, ∀ w : W, seqHoldsAt V w s := by
+  obtain ⟨t₁, ht₁, hv₁⟩ := ih₁
+  rcases Multiset.mem_cons.mp ht₁ with rfl | ht₁H
+  · obtain ⟨t₂, ht₂, hv₂⟩ := ih₂
+    rcases Multiset.mem_cons.mp ht₂ with rfl | ht₂H
+    · exact ⟨s₃, Multiset.mem_cons_self _ _, fun w ↦ f w (hv₁ w) (hv₂ w)⟩
+    · exact ⟨t₂, Multiset.mem_cons_of_mem ht₂H, hv₂⟩
+  · exact ⟨t₁, Multiset.mem_cons_of_mem ht₁H, hv₁⟩
+
 /-- Soundness of $\mathsf{H(S5)}$ with respect to simplified $\mathsf{S5}$ semantics. -/
 theorem sound {H : S5HyperSeq P} (d : H5Deriv H) :
     ∀ (W : Type w) (V : P → Set W), ∃ s ∈ H, ∀ w : W, seqHoldsAt V w s := by
@@ -660,16 +798,17 @@ theorem sound {H : S5HyperSeq P} (d : H5Deriv H) :
   | id p Γ Δ _ =>
     exact ⟨_, Multiset.mem_cons_self _ _,
       fun _ hΓ ↦ ⟨.atom p, Multiset.mem_cons_self _ _, hΓ _ (Multiset.mem_cons_self _ _)⟩⟩
-  | negL _ _ _ _ _ ih => exact lift_hyper_unary _ _ (fun _ ↦ seqHoldsAt_negL) ih
-  | negR _ _ _ _ _ ih => exact lift_hyper_unary _ _ (fun _ ↦ seqHoldsAt_negR) ih
+  | botL Γ Δ _ =>
+    exact ⟨_, Multiset.mem_cons_self _ _,
+      fun _ hΓ ↦ False.elim (hΓ _ (Multiset.mem_cons_self _ _))⟩
+  | orL _ _ _ _ _ _ _ ih₁ ih₂ =>
+    exact lift_hyper_binary _ _ _ (fun _ ↦ seqHoldsAt_orL) ih₁ ih₂
+  | orR _ _ _ _ _ _ ih => exact lift_hyper_unary _ _ (fun _ ↦ seqHoldsAt_orR) ih
+  | andL _ _ _ _ _ _ ih => exact lift_hyper_unary _ _ (fun _ ↦ seqHoldsAt_andL) ih
+  | andR _ _ _ _ _ _ _ ih₁ ih₂ =>
+    exact lift_hyper_binary _ _ _ (fun _ ↦ seqHoldsAt_andR) ih₁ ih₂
   | impL _ _ _ _ _ _ _ ih₁ ih₂ =>
-    obtain ⟨s₁, hs₁, hv₁⟩ := ih₁
-    rcases Multiset.mem_cons.mp hs₁ with rfl | hs₁H
-    · obtain ⟨s₂, hs₂, hv₂⟩ := ih₂
-      rcases Multiset.mem_cons.mp hs₂ with rfl | hs₂H
-      · exact ⟨_, Multiset.mem_cons_self _ _, fun w ↦ seqHoldsAt_impL (hv₁ w) (hv₂ w)⟩
-      · exact ⟨s₂, Multiset.mem_cons_of_mem hs₂H, hv₂⟩
-    · exact ⟨s₁, Multiset.mem_cons_of_mem hs₁H, hv₁⟩
+    exact lift_hyper_binary _ _ _ (fun _ ↦ seqHoldsAt_impL) ih₁ ih₂
   | impR _ _ _ _ _ _ ih => exact lift_hyper_unary _ _ (fun _ ↦ seqHoldsAt_impR) ih
   | boxR A Γ Δ _ _ ih =>
     obtain ⟨s, hs, hv⟩ := ih
@@ -716,16 +855,24 @@ theorem sound_formula {A : S5Formula P} (d : H5Deriv {(0, {A})}) :
   rw [Multiset.mem_singleton] at hB
   exact hB ▸ hBw
 
-/-- Worked example from Section 3.1: $\Rightarrow \neg\Box p \to \Box\neg\Box p$ in
-$\mathsf{H(S5)}$. -/
+/-- Worked example for axiom $5$: $\Rightarrow \neg\Box p \to \Box\neg\Box p$ in
+$\mathsf{H(S5)}$ (`main_BSL.tex`, commented-out Example at lines 2233–2271, adapted using `impL`,
+`impR`, and `botL` for $\neg A := A \to \bot$). -/
 def axiomFiveExample (p : P) :
     H5Deriv {(0, {(S5Formula.atom p).box.neg.imp (S5Formula.atom p).box.neg.box})} :=
   let P₀ : S5Formula P := .atom p
-  .impR P₀.box.neg P₀.box.neg.box 0 0 0 <| .negL P₀.box 0 {P₀.box.neg.box} 0 <|
-  .boxR P₀ 0 {P₀.box.neg.box} 0 <| H5Deriv.cast (Multiset.cons_swap _ _ _) <|
-  .boxR P₀.box.neg 0 0 {(0, {P₀})} <| .negR P₀.box 0 0 ((0, 0) ::ₘ {(0, {P₀})}) <|
-  H5Deriv.cast (congrArg ((P₀.box ::ₘ 0, 0) ::ₘ ·) (Multiset.cons_swap (0, {P₀}) (0, 0) 0)) <|
-  .boxL₂ P₀ 0 0 0 {P₀} {(0, 0)} <| H5Deriv.cast (Multiset.cons_swap _ _ _) <| .id p 0 0 _
+  .impR P₀.box.neg P₀.box.neg.box 0 0 0 <|
+  H5Deriv.cast (by simp only [S5Formula.neg_def]; rfl) <|
+  .impL P₀.box .bot 0 {P₀.box.neg.box} 0
+    (.boxR P₀ 0 {P₀.box.neg.box} 0 <| H5Deriv.cast (Multiset.cons_swap _ _ _) <|
+      .boxR P₀.box.neg 0 0 {(0, {P₀})} <|
+      H5Deriv.cast (by simp only [S5Formula.neg_def]; rfl) <|
+      .impR P₀.box .bot 0 0 ((0, 0) ::ₘ {(0, {P₀})}) <|
+      H5Deriv.cast (congrArg (((P₀.box ::ₘ 0, {S5Formula.bot}) : S5Seq P) ::ₘ ·)
+        (Multiset.cons_swap ((0, {P₀}) : S5Seq P) (0, 0) 0)) <|
+      .boxL₂ P₀ 0 {S5Formula.bot} 0 {P₀} {(0, 0)} <|
+      H5Deriv.cast (Multiset.cons_swap _ _ _) <| .id p 0 0 _)
+    (.botL 0 {P₀.box.neg.box} 0)
 
 end H5Deriv
 
@@ -738,7 +885,7 @@ theorem sound {S : S5LabeledSeq P L} (d : L5Deriv S) :
     ∀ (W : Type w) (V : P → Set W),
       ∃ s ∈ S.toHyperSeq, ∀ w : W, H5Deriv.seqHoldsAt V w s := d.toH5Deriv.sound
 
-/-- Worked example from Section 3.1 in $\mathsf{L(S5)}$ using labels `0, 1, 2 : ℕ`. -/
+/-- Worked example for axiom $5$ in $\mathsf{L(S5)}$ using labels `0, 1, 2 : ℕ`. -/
 def axiomFiveExample (p : P) :
     L5Deriv (P := P) (L := ℕ) ⟨{0}, Function.update (fun _ ↦ (0, 0)) 0
       (0, {(S5Formula.atom p).box.neg.imp (S5Formula.atom p).box.neg.box})⟩ := by
@@ -749,21 +896,25 @@ def axiomFiveExample (p : P) :
   let S₂ := S₁.update 0 (0, P₀.box ::ₘ {P₀.box.neg.box})
   let S₃ := (S₂.update 0 (0, {P₀.box.neg.box})).insertLabel 1 (0, {P₀})
   let S₄ := (S₃.update 0 (0, 0)).insertLabel 2 (0, {P₀.box.neg})
-  let S₅ := S₄.update 2 ({P₀.box}, 0)
+  let S₅ := S₄.update 2 ({P₀.box}, {S5Formula.bot})
   let S₆ := S₅.update 1 ({P₀}, {P₀})
+  let S₁b := S₁.update 0 ({S5Formula.bot}, {P₀.box.neg.box})
   exact .impR S₀ 0 (by simp [S₀]) P₀.box.neg P₀.box.neg.box 0 0 (by simp [S₀]) <|
-    .negL S₁ 0 (by simp [S₁, S₀]) P₀.box 0 {P₀.box.neg.box} (by simp [S₁]) <|
-    .boxR S₂ 0 1 (by simp [S₂, S₁, S₀]) (by simp [S₂, S₁, S₀]) P₀ 0 {P₀.box.neg.box}
-      (by simp [S₂]) <|
-    .boxR S₃ 0 2 (by simp [S₃, S₂, S₁, S₀]) (by simp [S₃, S₂, S₁, S₀]) P₀.box.neg 0 0
-      (by simp [S₃, S5LabeledSeq.comp_insertLabel_of_ne]) <|
-    .negR S₄ 2 (by simp [S₄, S₃, S₂, S₁, S₀]) P₀.box 0 0 (by simp [S₄]) <|
-    .boxL₂ S₅ 2 1 (by simp [S₅, S₄, S₃, S₂, S₁, S₀]) (by simp [S₅, S₄, S₃, S₂, S₁, S₀])
-      (by decide) P₀ 0 0 0 {P₀} (by simp [S₅])
-      (by simp [S₅, S₄, S₃, S5LabeledSeq.comp_update_of_ne, S5LabeledSeq.comp_insertLabel_of_ne]) <|
-    .id S₆ 1 (by simp [S₆, S₅, S₄, S₃, S₂, S₁, S₀]) p 0 0 (by simp [S₆, P₀])
+    .impL S₁ 0 (by simp [S₁, S₀]) P₀.box .bot 0 {P₀.box.neg.box}
+      (by simp [S₁, S5Formula.neg_def])
+      (.boxR S₂ 0 1 (by simp [S₂, S₁, S₀]) (by simp [S₂, S₁, S₀]) P₀ 0 {P₀.box.neg.box}
+        (by simp [S₂]) <|
+      .boxR S₃ 0 2 (by simp [S₃, S₂, S₁, S₀]) (by simp [S₃, S₂, S₁, S₀]) P₀.box.neg 0 0
+        (by simp [S₃, S5LabeledSeq.comp_insertLabel_of_ne]) <|
+      .impR S₄ 2 (by simp [S₄, S₃, S₂, S₁, S₀]) P₀.box .bot 0 0 (by simp [S₄, S5Formula.neg_def]) <|
+      .boxL₂ S₅ 2 1 (by simp [S₅, S₄, S₃, S₂, S₁, S₀]) (by simp [S₅, S₄, S₃, S₂, S₁, S₀])
+        (by decide) P₀ 0 {S5Formula.bot} 0 {P₀} (by simp [S₅])
+        (by simp [S₅, S₄, S₃, S5LabeledSeq.comp_update_of_ne,
+          S5LabeledSeq.comp_insertLabel_of_ne]) <|
+      .id S₆ 1 (by simp [S₆, S₅, S₄, S₃, S₂, S₁, S₀]) p 0 0 (by simp [S₆, P₀]))
+      (.botL S₁b 0 (by simp [S₁b, S₁, S₀]) 0 {P₀.box.neg.box} (by simp [S₁b]))
 
-/-- The translated $\mathsf{L(S5)}$ example derivation has the same height (7) as in
+/-- The translated $\mathsf{L(S5)}$ example derivation has the same height (8) as in
 $\mathsf{H(S5)}$. -/
 theorem axiomFiveExample_height_eq (p : P) :
     (L5Deriv.axiomFiveExample p).toH5Deriv.height = (H5Deriv.axiomFiveExample p).height := by
@@ -783,68 +934,65 @@ section FormulaTranslation
 variable {P : Type u} {W : Type w}
 
 /-- Formula interpretation $\tau(\Gamma \Rightarrow \Delta) = \bigwedge \Gamma \to \bigvee \Delta$
-of a Gentzen sequent over `S5Formula P`, anchored at propositional atom `p₀` for empty sides. -/
-noncomputable def s5SeqFormula (p₀ : P) (s : S5Seq P) : S5Formula P :=
-  (S5Formula.listAnd p₀ s.1.toList).imp (S5Formula.listOr p₀ s.2.toList)
+of a Gentzen sequent over `S5Formula P` (`main_BSL.tex:4351`). -/
+noncomputable def s5SeqFormula (s : S5Seq P) : S5Formula P :=
+  (S5Formula.listAnd s.1.toList).imp (S5Formula.listOr s.2.toList)
 
 /-- Definitional expansion of `s5SeqFormula`. -/
-lemma s5SeqFormula_def (p₀ : P) (s : S5Seq P) :
-    s5SeqFormula p₀ s = (S5Formula.listAnd p₀ s.1.toList).imp (S5Formula.listOr p₀ s.2.toList) :=
+lemma s5SeqFormula_def (s : S5Seq P) :
+    s5SeqFormula s = (S5Formula.listAnd s.1.toList).imp (S5Formula.listOr s.2.toList) := by
   rfl
 
 /-- Simplified $\mathsf{S5}$ satisfaction of `s5SeqFormula` coincides with `H5Deriv.seqHoldsAt`. -/
 @[simp, grind =]
-theorem simplifiedSatisfies_s5SeqFormula_iff (p₀ : P) (V : P → Set W) (w : W) (s : S5Seq P) :
-    (s5SeqFormula p₀ s).SimplifiedSatisfies V w ↔ H5Deriv.seqHoldsAt V w s := by
+theorem simplifiedSatisfies_s5SeqFormula_iff (V : P → Set W) (w : W) (s : S5Seq P) :
+    (s5SeqFormula s).SimplifiedSatisfies V w ↔ H5Deriv.seqHoldsAt V w s := by
   simp [s5SeqFormula_def, H5Deriv.seqHoldsAt_iff]
 
 /-- Section 4.1 hypersequent formula translation
 $\tau(\Gamma_1 \Rightarrow \Delta_1 \mid \cdots \mid \Gamma_n \Rightarrow \Delta_n) =
 \Box(\bigwedge \Gamma_1 \to \bigvee \Delta_1) \lor \cdots \lor
-\Box(\bigwedge \Gamma_n \to \bigvee \Delta_n)$ anchored at `p₀` for empty multisets. -/
-noncomputable def hyperSeqFormula (p₀ : P) (H : S5HyperSeq P) : S5Formula P :=
-  S5Formula.listOr p₀ (H.toList.map fun s ↦ (s5SeqFormula p₀ s).box)
+\Box(\bigwedge \Gamma_n \to \bigvee \Delta_n)$ (`main_BSL.tex:4353`). -/
+noncomputable def hyperSeqFormula (H : S5HyperSeq P) : S5Formula P :=
+  S5Formula.listOr (H.toList.map fun s ↦ (s5SeqFormula s).box)
 
 /-- Definitional expansion of `hyperSeqFormula`. -/
-lemma hyperSeqFormula_def (p₀ : P) (H : S5HyperSeq P) :
-    hyperSeqFormula p₀ H = S5Formula.listOr p₀ (H.toList.map fun s ↦ (s5SeqFormula p₀ s).box) :=
-  rfl
+lemma hyperSeqFormula_def (H : S5HyperSeq P) :
+    hyperSeqFormula H = S5Formula.listOr (H.toList.map fun s ↦ (s5SeqFormula s).box) := by rfl
 
 /-- Semantic equivalence of the Section 4.1 hypersequent formula translation $\tau$ with
 simplified $\mathsf{S5}$ hypersequent validity. -/
 @[simp, grind =]
-theorem simplifiedSatisfies_hyperSeqFormula_iff (p₀ : P) (V : P → Set W) (w : W)
-    (H : S5HyperSeq P) :
-    (hyperSeqFormula p₀ H).SimplifiedSatisfies V w ↔
+theorem simplifiedSatisfies_hyperSeqFormula_iff (V : P → Set W) (w : W) (H : S5HyperSeq P) :
+    (hyperSeqFormula H).SimplifiedSatisfies V w ↔
       ∃ s ∈ H, ∀ u : W, H5Deriv.seqHoldsAt V u s := by
   simp [hyperSeqFormula_def]
 
-/-- A hypersequent's formula translation `hyperSeqFormula p₀ H` is $\mathsf{S5}$-valid iff $H$
+/-- A hypersequent's formula translation `hyperSeqFormula H` is $\mathsf{S5}$-valid iff $H$
 holds in every nonempty simplified $\mathsf{S5}$ model. -/
-theorem isS5Valid_hyperSeqFormula_iff (p₀ : P) (H : S5HyperSeq P) :
-    S5Formula.IsS5Valid.{u, w} (hyperSeqFormula p₀ H) ↔
+theorem isS5Valid_hyperSeqFormula_iff (H : S5HyperSeq P) :
+    S5Formula.IsS5Valid.{u, w} (hyperSeqFormula H) ↔
       ∀ (W : Type w) [Nonempty W] (V : P → Set W),
         ∃ s ∈ H, ∀ u : W, H5Deriv.seqHoldsAt V u s := by
   rw [S5Formula.isS5Valid_iff_simplifiedValid, S5Formula.simplifiedValid_iff]
   constructor
   · intro h W _ V
     obtain ⟨w⟩ := ‹Nonempty W›
-    exact (simplifiedSatisfies_hyperSeqFormula_iff p₀ V w H).mp (h W V w)
+    exact (simplifiedSatisfies_hyperSeqFormula_iff V w H).mp (h W V w)
   · intro h W _ V w
-    exact (simplifiedSatisfies_hyperSeqFormula_iff p₀ V w H).mpr (h W V)
+    exact (simplifiedSatisfies_hyperSeqFormula_iff V w H).mpr (h W V)
 
 /-- Every hypersequent derivable in $\mathsf{H(S5)}$ has an $\mathsf{S5}$-valid formula
 translation under `hyperSeqFormula`. -/
-theorem H5Deriv.sound_hyperSeqFormula {H : S5HyperSeq P} (d : H5Deriv H) (p₀ : P) :
-    S5Formula.IsS5Valid.{u, w} (hyperSeqFormula p₀ H) :=
-  (isS5Valid_hyperSeqFormula_iff p₀ H).mpr fun W _ V ↦ d.sound W V
+theorem H5Deriv.sound_hyperSeqFormula {H : S5HyperSeq P} (d : H5Deriv H) :
+    S5Formula.IsS5Valid.{u, w} (hyperSeqFormula H) :=
+  (isS5Valid_hyperSeqFormula_iff H).mpr fun W _ V ↦ d.sound W V
 
 /-- Every labeled sequent derivable in $\mathsf{L(S5)}$ has an $\mathsf{S5}$-valid hypersequent
 formula translation. -/
 theorem L5Deriv.sound_hyperSeqFormula {L : Type v} [DecidableEq L] {S : S5LabeledSeq P L}
-    (d : L5Deriv S) (p₀ : P) :
-    S5Formula.IsS5Valid.{u, w} (hyperSeqFormula p₀ S.toHyperSeq) :=
-  d.toH5Deriv.sound_hyperSeqFormula p₀
+    (d : L5Deriv S) : S5Formula.IsS5Valid.{u, w} (hyperSeqFormula S.toHyperSeq) :=
+  d.toH5Deriv.sound_hyperSeqFormula
 
 end FormulaTranslation
 

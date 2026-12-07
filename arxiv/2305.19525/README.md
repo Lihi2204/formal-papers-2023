@@ -1,5 +1,7 @@
 # Lean 4 Formalization: *Discovering New Interpretable Conservation Laws as Sparse Invariants*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Ziming Liu, Patrick Obin Sturm, Saketh Bharadwaj, Sam J. Silva, and Max Tegmark, *Discovering New Interpretable Conservation Laws as Sparse Invariants* (`arXiv:2305.19525v3`, `poincare_application.tex`).
 
 ## Source & Attribution

@@ -26,6 +26,7 @@ sources:
     # Local source Draft3.tex (2023-07-06 preprint) carries no vN suffix in SOURCE_LICENSE.txt;
     # published in J. Number Theory (2024), DOI 10.1016/j.jnt.2024.01.012.
     arxiv: "2307.03144"
+    arxiv_version: "v1"
     submitted_date: "2023-07-06"
 
 classification:

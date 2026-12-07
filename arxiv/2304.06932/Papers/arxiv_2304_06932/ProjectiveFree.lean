@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathaniel Gallup, "The Grothendieck Ring of
-   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v1),
+   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v2),
    https://arxiv.org/abs/2304.06932. Original paper copyright (c) 2023 Nathaniel Gallup, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.RingTheory.Finiteness.Basic
 # Free and Projective BDF Group-Graded Modules and Minimal Free Resolutions
 
 Sections 6–6.1 and Lemmas 15–17 of Section 8 of Nathaniel Gallup, *The Grothendieck Ring of
-Certain Non-Noetherian Group-Graded Algebras via $K$-Series* (`arXiv:2304.06932v1`), proved under
+Certain Non-Noetherian Group-Graded Algebras via $K$-Series* (`arXiv:2304.06932v2`), proved under
 standard Lean axioms: shifted free BDF modules `⨁_{i ∈ I} R(-g_i)` (Proposition 13, Lemma 6,
 Lemma 16), BDF graded Nakayama and residue tensor isomorphisms (Lemmas 9, 10, 15, 17), minimal
 `R`-spanning families and projective BDF modules (Proposition 14, Corollaries 1–2, Theorem 3), and

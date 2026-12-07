@@ -45,7 +45,7 @@ under non-standard inner product and its applications to linear ill-posed proble
 * `weightedMinNormLS`, `WeightedSVD.IsWeightedSVD.weighted_ls_solution_set_iff`,
   `WeightedSVD.IsWeightedSVD.existsUnique_min_weightedNorm_ls`, `WeightedSVD.weightedPinv`:
   characterization of the least-squares solution set, uniqueness of the
-  minimum-$\|\cdot\|_M$-norm least-squares solution (`\label{weightnorm_ls}`, Theorem 3.3), and
+  minimum-$\|\cdot\|_M$-norm least-squares solution (Theorem 3.3, Eq. (3.9)), and
   properties of $A^{\dag_M} = V \Sigma^\dag U^\top$.
 -/
 
@@ -454,14 +454,14 @@ left orthogonal matrix `U`, ordered singular values `s`, and square right `M`-or
 def WeightedSVD.sigmaMatrix {m n : ℕ} (D : WeightedSVD m n) : Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if h : i.1 = j.1 then D.s ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩ else 0
 /-- Definitional expansion of `WeightedSVD.sigmaMatrix`. -/
-theorem WeightedSVD.sigmaMatrix_def {m n : ℕ} (D : WeightedSVD m n) : D.sigmaMatrix =
-    Matrix.of fun i j ↦ if h : i.1 = j.1 then D.s ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩ else 0 := by
-  rfl
+theorem WeightedSVD.sigmaMatrix_def {m n : ℕ} (D : WeightedSVD m n) :
+    D.sigmaMatrix = Matrix.of fun i j ↦
+      if h : i.1 = j.1 then D.s ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩ else 0 := by rfl
 @[simp] theorem WeightedSVD.sigmaMatrix_apply {m n : ℕ} (D : WeightedSVD m n) (i : Fin m)
     (j : Fin n) : D.sigmaMatrix i j =
       if h : i.1 = j.1 then D.s ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩ else 0 := by rfl
 
-/-- Reconstructed matrix `U * Σ * Vᵀ * M` of a weighted SVD (Eq. 3.3). -/
+/-- Reconstructed matrix `U * Σ * Vᵀ * M` of a weighted SVD (Eq. (3.4)). -/
 def WeightedSVD.eval {m n : ℕ} (D : WeightedSVD m n) (M : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin m) (Fin n) ℝ := D.U * D.sigmaMatrix * D.Vᵀ * M
 /-- Definitional expansion of `WeightedSVD.eval`. -/
@@ -472,7 +472,7 @@ theorem WeightedSVD.eval_apply {m n : ℕ} (D : WeightedSVD m n) (M : Matrix (Fi
     (i : Fin m) (j : Fin n) : D.eval M i j = (D.U * D.sigmaMatrix * D.Vᵀ * M) i j := by rfl
 
 /-- Predicate asserting that `D : WeightedSVD m n` is a weighted SVD of `A` with respect to `M`
-(Theorem 3.1, Eq. `\eqref{wsvd}`). -/
+(Theorem 3.1, Eq. (3.3)). -/
 def WeightedSVD.IsWeightedSVD {m n : ℕ} (D : WeightedSVD m n) (M : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   D.Uᵀ * D.U = 1 ∧ IsMOrthogonal M D.V ∧ (∀ i, 0 ≤ D.s i) ∧ Antitone D.s ∧
@@ -558,7 +558,7 @@ theorem isWeightedSVD_canonicalWeightedSVD {m n : ℕ} {M : Matrix (Fin n) (Fin 
     (hM : M.PosDef) (A : Matrix (Fin m) (Fin n) ℝ) :
     (canonicalWeightedSVD hM A).IsWeightedSVD M A := (exists_weightedSVD hM A).choose_spec
 
-/-- **Equation 3.3**: `A = U * Σ * Vᵀ * M`. -/
+/-- **Equation (3.4)**: `A = U * Σ * Vᵀ * M`. -/
 theorem WeightedSVD.IsWeightedSVD.eq_eval {m n : ℕ} {D : WeightedSVD m n}
     {M : Matrix (Fin n) (Fin n) ℝ} {A : Matrix (Fin m) (Fin n) ℝ}
     (hD : D.IsWeightedSVD M A) : A = D.eval M := by
@@ -602,7 +602,7 @@ theorem WeightedSVD.IsWeightedSVD.singularValue_zero_eq_weightedOpNorm {m n : �
   simpa [WeightedSVD.toFullSVDOfCholesky] using
     (hD.toFullSVDOfCholesky_isFullSVD hML hL).toOrderedThinSVD.singularValues_zero_eq_l2_opNorm h0
 
-/-- **Equation 3.4** for all `i : Fin (min m n)`: `A *ᵥ vᵢ = σᵢ • uᵢ`. -/
+/-- **Equation (3.5)** for all `i : Fin (min m n)`: `A *ᵥ vᵢ = σᵢ • uᵢ`. -/
 theorem WeightedSVD.IsWeightedSVD.mulVec_col_V_of_lt_min {m n : ℕ} {D : WeightedSVD m n}
     {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosDef) {A : Matrix (Fin m) (Fin n) ℝ}
     (hD : D.IsWeightedSVD M A) (i : Fin (min m n)) :
@@ -617,7 +617,7 @@ theorem WeightedSVD.IsWeightedSVD.mulVec_col_V_of_lt_min {m n : ℕ} {D : Weight
     Matrix.FullSVD.toThin_V, Fin.castLE] at hstep
   rwa [hcol, mul_inv_mulVec_mulVec A hL] at hstep
 
-/-- **Equation 3.4**: `A vᵢ = σᵢ uᵢ`. -/
+/-- **Equation (3.5)**: `A vᵢ = σᵢ uᵢ`. -/
 theorem WeightedSVD.IsWeightedSVD.mulVec_col_V_eq {m n : ℕ} {D : WeightedSVD m n}
     {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosDef) {A : Matrix (Fin m) (Fin n) ℝ}
     (hD : D.IsWeightedSVD M A) (i : Fin (min m n)) :
@@ -651,7 +651,7 @@ theorem WeightedSVD.IsWeightedSVD.mulVec_col_V_eq_zero {m n : ℕ} {D : Weighted
       ← Matrix.mulVec_mulVec _ (D.U * D.sigmaMatrix) D.Vᵀ, Matrix.mulVec_mulVec _ D.Vᵀ M, hV_col,
       ← Matrix.mulVec_mulVec _ D.U D.sigmaMatrix, hsig_col, Matrix.mulVec_zero]
 
-/-- **Equation 3.5** for all `i : Fin (min m n)`: `Aᵀ *ᵥ uᵢ = σᵢ • (M *ᵥ vᵢ)`. -/
+/-- **Equation (3.6)** for all `i : Fin (min m n)`: `Aᵀ *ᵥ uᵢ = σᵢ • (M *ᵥ vᵢ)`. -/
 theorem WeightedSVD.IsWeightedSVD.transpose_mulVec_col_U_of_lt_min {m n : ℕ} {D : WeightedSVD m n}
     {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosDef) {A : Matrix (Fin m) (Fin n) ℝ}
     (hD : D.IsWeightedSVD M A) (i : Fin (min m n)) :
@@ -672,7 +672,7 @@ theorem WeightedSVD.IsWeightedSVD.transpose_mulVec_col_U_of_lt_min {m n : ℕ} {
     hcol, Matrix.mulVec_smul, Matrix.mulVec_mulVec, ← hML] at hstep
   exact hstep
 
-/-- **Equation 3.5**: `Aᵀ uᵢ = σᵢ M vᵢ`. -/
+/-- **Equation (3.6)**: `Aᵀ uᵢ = σᵢ M vᵢ`. -/
 theorem WeightedSVD.IsWeightedSVD.transpose_mulVec_col_U_eq {m n : ℕ} {D : WeightedSVD m n}
     {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosDef) {A : Matrix (Fin m) (Fin n) ℝ}
     (hD : D.IsWeightedSVD M A) (i : Fin (min m n)) :
@@ -1351,7 +1351,7 @@ private lemma WeightedSVD.IsWeightedSVD.isLeastSquaresSol_weightedMinNormLS {m n
             rw [hU, hVMV, Matrix.mul_one, Matrix.mul_one]; simp only [Matrix.mul_assoc]
       _ = Aᵀ := by rw [hsig, ← hAt]
   rw [Matrix.mulVec_mulVec b (Aᵀ * A) D.weightedPinv, hmat]
-/-- **Equation 3.6**: the set of all least-squares minimizers of
+/-- **Equation (3.8)**: the set of all least-squares minimizers of
 `min_{x ∈ ℝⁿ} ‖Ax - b‖₂` is `x_* + span {v_{r+1}, ..., v_n}`. -/
 theorem WeightedSVD.IsWeightedSVD.weighted_ls_solution_set_iff {m n : ℕ} {D : WeightedSVD m n}
     {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosDef) {A : Matrix (Fin m) (Fin n) ℝ}
@@ -1375,7 +1375,7 @@ theorem WeightedSVD.IsWeightedSVD.weighted_ls_solution_set_iff {m n : ℕ} {D : 
     have hAAz : (Aᵀ * A) *ᵥ z = 0 := by rw [← Matrix.mulVec_mulVec, hz, Matrix.mulVec_zero]
     rw [Matrix.mulVec_add, hAAz, add_zero, hx0]
 /-- Pythagorean `M`-norm decomposition for any least-squares solution `x` (Eq. after
-`\label{weightnorm_ls}`, line 412). -/
+Eq. (3.9), line 412). -/
 theorem WeightedSVD.IsWeightedSVD.weightedNorm_sq_eq_weightedMinNormLS_sq_add {m n : ℕ}
     {D : WeightedSVD m n} {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosDef)
     {A : Matrix (Fin m) (Fin n) ℝ} (hD : D.IsWeightedSVD M A) {b : Fin m → ℝ} {x : Fin n → ℝ}
@@ -1415,7 +1415,7 @@ theorem WeightedSVD.IsWeightedSVD.weightedNorm_sq_eq_weightedMinNormLS_sq_add {m
   rw [weightedNorm_sq hM.posSemidef, weightedNorm_sq hM.posSemidef, weightedNorm_sq hM.posSemidef,
     weightedInner_add_left, weightedInner_add_right, weightedInner_add_right, horth, horth']
   ring
-/-- **Theorem 3.3 (`\label{thm6}`, Eq. `\label{weightnorm_ls}`)**: `weightedMinNormLS D b` is
+/-- **Theorem 3.3 (Eq. (3.9))**: `weightedMinNormLS D b` is
 the unique least-squares solution to `min_{x ∈ ℝⁿ} ‖Ax - b‖₂` of minimum `‖·‖_M`-norm. -/
 theorem WeightedSVD.IsWeightedSVD.existsUnique_min_weightedNorm_ls {m n : ℕ} {D : WeightedSVD m n}
     {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosDef) {A : Matrix (Fin m) (Fin n) ℝ}

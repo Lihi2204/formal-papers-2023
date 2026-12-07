@@ -23,57 +23,57 @@ This module formalizes Section 4 (Theorem 2) and the conditional gap-divergence 
 Section 1 of C. L. Stewart, *On sequences of integers with small prime factors*
 (`main.tex`), proved under standard Lean axioms:
 
-* `Nat.prod_primesLE_floor_lt_exp_mul` and `Nat.exists_prod_primesLE_floor_lt_exp_mul`: explicit
+* `prod_primesLE_floor_lt_exp_mul` and `exists_prod_primesLE_floor_lt_exp_mul`: explicit
   primorial upper bound $\prod_{p \le x} p < e^{2 x}$ for all $x \ge 3$, deduced from the
   primorial bound $\lfloor x \rfloor_+ \# \le 4^{\lfloor x \rfloor_+}$ and $4 < e^2$;
-* `Nat.exists_uniform_smoothSeq_gap_lower_bound_of_abcConjecture`,
-  `Nat.exists_smoothSeq_gap_lower_bound_of_abcConjecture`, and
-  `Nat.exists_isSmoothSeq_gap_lower_bound_of_abcConjecture`: assuming `TauCeti.AbcConjecture`, for
+* `exists_uniform_smoothSeq_gap_lower_bound_of_abcConjecture`,
+  `exists_smoothSeq_gap_lower_bound_of_abcConjecture`, and
+  `exists_isSmoothSeq_gap_lower_bound_of_abcConjecture`: assuming `TauCeti.AbcConjecture`, for
   every $\varepsilon > 0$ there exist $c_1(\varepsilon) > 0$ (depending only on $\varepsilon$) and
   an absolute constant $c_2 > 0$ such that every nondecreasing function $y : (0, \infty) \to
   [3, \infty)$ and every $i \ge 1$ satisfy
   $$n_{i+1} - n_i > \frac{c_1(\varepsilon) n_i^{1 - \varepsilon}}{\exp(c_2 y(n_{i+1}))};$$
-* `Real.isLittleO_exp_mul_of_isLittleO_log`,
-  `Nat.tendsto_smoothSeq_gap_atTop_of_abcConjecture`,
-  `Nat.tendsto_smoothSeq_sub_atTop_of_abcConjecture`,
-  `Nat.tendsto_isSmoothSeq_gap_atTop_of_abcConjecture`, and
-  `Nat.tendsto_isSmoothSeq_sub_atTop_of_abcConjecture`: assuming `TauCeti.AbcConjecture`, whenever
+* `isLittleO_exp_mul_of_isLittleO_log`,
+  `tendsto_smoothSeq_gap_atTop_of_abcConjecture`,
+  `tendsto_smoothSeq_sub_atTop_of_abcConjecture`,
+  `tendsto_isSmoothSeq_gap_atTop_of_abcConjecture`, and
+  `tendsto_isSmoothSeq_sub_atTop_of_abcConjecture`: assuming `TauCeti.AbcConjecture`, whenever
   $y(n) = o(\log n)$ we have $\exp(c_2 y(n)) = o(n)$ and $\lim_{i \to \infty} (n_{i+1} - n_i) =
   \infty$.
 
 ## Main declarations
 
-- `Nat.prod_primesLE_floor_lt_exp_mul`, `Nat.exists_prod_primesLE_floor_lt_exp_mul`: prime-product
+- `prod_primesLE_floor_lt_exp_mul`, `exists_prod_primesLE_floor_lt_exp_mul`: prime-product
   upper bound $\prod_{p \le x} p < e^{2 x}$ for $x \ge 3$.
-- `Nat.exists_uniform_smoothSeq_gap_lower_bound_of_abcConjecture`: conditional lower bound on
+- `exists_uniform_smoothSeq_gap_lower_bound_of_abcConjecture`: conditional lower bound on
   $n_{i+1} - n_i$ with $c_2 > 0$ absolute and $c_1 > 0$ depending only on $\varepsilon$.
-- `Nat.exists_smoothSeq_gap_lower_bound_of_abcConjecture`,
-  `Nat.exists_isSmoothSeq_gap_lower_bound_of_abcConjecture`: specializations of the conditional gap
-  lower bound to a fixed smoothness threshold $y$ and to any sequence satisfying `Nat.IsSmoothSeq`.
-- `Real.isLittleO_exp_mul_of_isLittleO_log`: subpolynomial growth $\exp(c_2 y(n)) = o(n)$ when
+- `exists_smoothSeq_gap_lower_bound_of_abcConjecture`,
+  `exists_isSmoothSeq_gap_lower_bound_of_abcConjecture`: specializations of the conditional gap
+  lower bound to a fixed smoothness threshold $y$ and to any sequence satisfying `IsSmoothSeq`.
+- `isLittleO_exp_mul_of_isLittleO_log`: subpolynomial growth $\exp(c_2 y(n)) = o(n)$ when
   $y(n) = o(\log n)$.
-- `Nat.tendsto_smoothSeq_gap_atTop_of_abcConjecture`,
-  `Nat.tendsto_smoothSeq_sub_atTop_of_abcConjecture`,
-  `Nat.tendsto_isSmoothSeq_gap_atTop_of_abcConjecture`,
-  `Nat.tendsto_isSmoothSeq_sub_atTop_of_abcConjecture`: divergence of consecutive gaps
+- `tendsto_smoothSeq_gap_atTop_of_abcConjecture`,
+  `tendsto_smoothSeq_sub_atTop_of_abcConjecture`,
+  `tendsto_isSmoothSeq_gap_atTop_of_abcConjecture`,
+  `tendsto_isSmoothSeq_sub_atTop_of_abcConjecture`: divergence of consecutive gaps
   $n_{i+1} - n_i \to \infty$ under `TauCeti.AbcConjecture` and $y(n) = o(\log n)$.
 
 ## Source correspondence
 
-- Section 4, Eq. `\label{26}` (lines 425–428, $\prod_{p \le y(n_{i+1})} p < e^{c_2 y(n_{i+1})}$):
-  `Nat.prod_primesLE_floor_lt_exp_mul`, `Nat.exists_prod_primesLE_floor_lt_exp_mul`.
-- Section 1, Theorem 2 (`\label{Theorem 2}`, Eq. `\label{8}`, lines 176–183) and Section 4, Eqs.
-  `\label{24}`–`\label{26}` (lines 407–430):
-  `Nat.exists_uniform_smoothSeq_gap_lower_bound_of_abcConjecture`,
-  `Nat.exists_smoothSeq_gap_lower_bound_of_abcConjecture`,
-  `Nat.exists_isSmoothSeq_gap_lower_bound_of_abcConjecture`.
-- Section 1, Eq. `\label{5}` $\Rightarrow$ Eq. `\label{eq1}` (lines 139–142 & 185–188,
+- Section 4, Eq. `(33)` (lines 425–428, $\prod_{p \le y(n_{i+1})} p < e^{c_2 y(n_{i+1})}$):
+  `prod_primesLE_floor_lt_exp_mul`, `exists_prod_primesLE_floor_lt_exp_mul`.
+- Section 1, Theorem 2 (Eq. `(8)`, lines 176–183) and Section 4, Eqs. `(31)`–`(33)`
+  (lines 407–430):
+  `exists_uniform_smoothSeq_gap_lower_bound_of_abcConjecture`,
+  `exists_smoothSeq_gap_lower_bound_of_abcConjecture`,
+  `exists_isSmoothSeq_gap_lower_bound_of_abcConjecture`.
+- Section 1, Eq. `(5)` $\Rightarrow$ Eq. `(1)` (lines 139–142 & 185–188,
   $\exp(c_2 y(n)) = o(n)$ and $\lim_{i \to \infty} (n_{i+1} - n_i) = \infty$):
-  `Real.isLittleO_exp_mul_of_isLittleO_log`,
-  `Nat.tendsto_smoothSeq_gap_atTop_of_abcConjecture`,
-  `Nat.tendsto_smoothSeq_sub_atTop_of_abcConjecture`,
-  `Nat.tendsto_isSmoothSeq_gap_atTop_of_abcConjecture`,
-  `Nat.tendsto_isSmoothSeq_sub_atTop_of_abcConjecture`.
+  `isLittleO_exp_mul_of_isLittleO_log`,
+  `tendsto_smoothSeq_gap_atTop_of_abcConjecture`,
+  `tendsto_smoothSeq_sub_atTop_of_abcConjecture`,
+  `tendsto_isSmoothSeq_gap_atTop_of_abcConjecture`,
+  `tendsto_isSmoothSeq_sub_atTop_of_abcConjecture`.
 
 ## Formalization notes
 
@@ -82,7 +82,7 @@ None.
 
 public section
 
-namespace Nat
+namespace Papers.arxiv_2308_02444
 
 private lemma four_lt_exp_two : (4 : ℝ) < Real.exp 2 := by
   have hhalf : (3 / 2 : ℝ) ≤ Real.exp (1 / 2 : ℝ) := by
@@ -130,11 +130,11 @@ theorem exists_uniform_smoothSeq_gap_lower_bound_of_abcConjecture
       MonotoneOn y (Set.Ioi 0) →
       (∀ x > 0, 3 ≤ y x) →
       ∀ i ≥ 1,
-        c₁ * (Nat.smoothSeq y i : ℝ) ^ (1 - ε) /
-            Real.exp (c₂ * y (Nat.smoothSeq y (i + 1))) <
-          (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i := by
+        c₁ * (smoothSeq y i : ℝ) ^ (1 - ε) /
+            Real.exp (c₂ * y (smoothSeq y (i + 1))) <
+          (smoothSeq y (i + 1) : ℝ) - smoothSeq y i := by
   refine ⟨2, two_pos, fun {ε} hε ↦ ?_⟩
-  obtain ⟨c, hc_pos, hc_abc⟩ := TauCeti.abcConjecture_iff_pairwise_coprime_pos.mp hAbc ε hε
+  obtain ⟨c, hc_pos, hc_abc⟩ := abcConjecture_iff_pairwise_coprime_pos.mp hAbc ε hε
   let c' : ℝ := max c 1
   have hc'_ge1 : 1 ≤ c' := le_max_right c 1
   have hc'_pos : 0 < c' := lt_of_lt_of_le zero_lt_one hc'_ge1
@@ -145,12 +145,12 @@ theorem exists_uniform_smoothSeq_gap_lower_bound_of_abcConjecture
   have hc₁_pos : 0 < c₁ := inv_pos.mpr (Real.rpow_pos_of_pos hc'_pos r)
   refine ⟨c₁, hc₁_pos, fun y hy_mono hy_ge i hi ↦ ?_⟩
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
-  set a : ℕ := Nat.smoothSeq y i
-  set b : ℕ := Nat.smoothSeq y (i + 1)
+  set a : ℕ := smoothSeq y i
+  set b : ℕ := smoothSeq y (i + 1)
   set t : ℕ := b - a
   set g : ℕ := a.gcd b
-  have ha_pos : 0 < a := Nat.smoothSeq_pos hy2 hi
-  have hab : a < b := Nat.strictMono_smoothSeq hy2 (Nat.lt_succ_self i)
+  have ha_pos : 0 < a := smoothSeq_pos hy2 hi
+  have hab : a < b := strictMono_smoothSeq hy2 (Nat.lt_succ_self i)
   have hb_pos : 0 < b := lt_trans ha_pos hab
   have ht_pos : 0 < t := Nat.sub_pos_of_lt hab
   have hab_eq : a + t = b := Nat.add_sub_of_le hab.le
@@ -181,8 +181,8 @@ theorem exists_uniform_smoothSeq_gap_lower_bound_of_abcConjecture
   have hya_ge1 : 1 ≤ y a := by linarith [hy_ge a ha_R_pos]
   have hyb_ge1 : 1 ≤ y b := by linarith
   have hya_le_yb : y a ≤ y b := hy_mono ha_R_pos hb_R_pos (Nat.cast_le.mpr hab.le)
-  have ha_mem : a ∈ Nat.smoothSeqSet y := Nat.smoothSeq_mem_smoothSeqSet hy2 hi
-  have hb_mem : b ∈ Nat.smoothSeqSet y := Nat.smoothSeq_mem_smoothSeqSet hy2 (by omega)
+  have ha_mem : a ∈ smoothSeqSet y := smoothSeq_mem_smoothSeqSet hy2 hi
+  have hb_mem : b ∈ smoothSeqSet y := smoothSeq_mem_smoothSeqSet hy2 (by omega)
   let P_set : Finset ℕ := Nat.primesLE ⌊y b⌋₊
   have hpf_sub : (x * y' * z).primeFactors ⊆ y'.primeFactors ∪ P_set := by
     intro p hp
@@ -194,14 +194,14 @@ theorem exists_uniform_smoothSeq_gap_lower_bound_of_abcConjecture
       · right
         have hpa : p ∣ a := hx_dvd.trans ⟨g, hx_mul.symm⟩
         have hple : (p : ℝ) ≤ y a :=
-          ((Nat.mem_smoothSeqSet_iff_prime_dvd hya_ge1).mp ha_mem).2 p hp_pr hpa
+          ((mem_smoothSeqSet_iff_prime_dvd hya_ge1).mp ha_mem).2 p hp_pr hpa
         exact Nat.mem_primesLE.mpr ⟨Nat.le_floor (hple.trans hya_le_yb), hp_pr⟩
       · left
         exact Nat.mem_primeFactors.mpr ⟨hp_pr, hy'_dvd, hy'_pos.ne'⟩
     · right
       have hpb : p ∣ b := hz_dvd.trans ⟨g, hz_mul.symm⟩
       have hple : (p : ℝ) ≤ y b :=
-        ((Nat.mem_smoothSeqSet_iff_prime_dvd hyb_ge1).mp hb_mem).2 p hp_pr hpb
+        ((mem_smoothSeqSet_iff_prime_dvd hyb_ge1).mp hb_mem).2 p hp_pr hpb
       exact Nat.mem_primesLE.mpr ⟨Nat.le_floor hple, hp_pr⟩
   have hone_le_union : ∀ p ∈ y'.primeFactors ∪ P_set, 1 ≤ p := by
     intro p hp
@@ -294,21 +294,21 @@ theorem exists_smoothSeq_gap_lower_bound_of_abcConjecture
     (y : ℝ → ℝ) (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ c₁ > 0, ∃ c₂ > 0, ∀ i ≥ 1,
-      c₁ * (Nat.smoothSeq y i : ℝ) ^ (1 - ε) /
-          Real.exp (c₂ * y (Nat.smoothSeq y (i + 1))) <
-        (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i := by
+      c₁ * (smoothSeq y i : ℝ) ^ (1 - ε) /
+          Real.exp (c₂ * y (smoothSeq y (i + 1))) <
+        (smoothSeq y (i + 1) : ℝ) - smoothSeq y i := by
   obtain ⟨c₂, hc₂, hunif⟩ := exists_uniform_smoothSeq_gap_lower_bound_of_abcConjecture hAbc
   obtain ⟨c₁, hc₁, hbound⟩ := hunif hε
   exact ⟨c₁, hc₁, c₂, hc₂, hbound y hy_mono hy_ge⟩
 
 /-- Assuming `TauCeti.AbcConjecture`, for any nondecreasing function
 $y : (0, \infty) \to [3, \infty)$, any sequence $n : \mathbb{N} \to \mathbb{N}$ satisfying
-`Nat.IsSmoothSeq y n`, and any $\varepsilon > 0$, there exist constants $c_1 > 0$ and $c_2 > 0$
+`IsSmoothSeq y n`, and any $\varepsilon > 0$, there exist constants $c_1 > 0$ and $c_2 > 0$
 such that $c_1 n_i^{1 - \varepsilon} / \exp(c_2 y(n_{i+1})) < n_{i+1} - n_i$ for all $i \ge 1$. -/
 theorem exists_isSmoothSeq_gap_lower_bound_of_abcConjecture
     (hAbc : TauCeti.AbcConjecture)
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
-    {n : ℕ → ℕ} (hn : Nat.IsSmoothSeq y n)
+    {n : ℕ → ℕ} (hn : IsSmoothSeq y n)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ c₁ > 0, ∃ c₂ > 0, ∀ i ≥ 1,
       c₁ * (n i : ℝ) ^ (1 - ε) / Real.exp (c₂ * y (n (i + 1))) <
@@ -319,10 +319,6 @@ theorem exists_isSmoothSeq_gap_lower_bound_of_abcConjecture
   refine ⟨c₁, hc₁, c₂, hc₂, fun i hi ↦ ?_⟩
   rw [hn.eq_smoothSeq hy2 hi, hn.eq_smoothSeq hy2 (by omega : 1 ≤ i + 1)]
   exact hbound i hi
-
-end Nat
-
-namespace Real
 
 /-- If $y(n) = o(\log n)$ along `Filter.atTop` on $\mathbb{N}$, then $\exp(c_2 y(n)) = o(n)$ for
 every $c_2 > 0$. -/
@@ -372,10 +368,6 @@ theorem isLittleO_exp_mul_of_isLittleO_log {y : ℝ → ℝ}
   rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.norm_of_nonneg hn_R_pos.le]
   exact hexp_le.trans hu_le_eps
 
-end Real
-
-namespace Nat
-
 /-- Assuming `TauCeti.AbcConjecture`, for any nondecreasing function
 $y : (0, \infty) \to [3, \infty)$ satisfying $y(n) = o(\log n)$, the consecutive gaps
 $(n_{i+1} : \mathbb{R}) - n_i$ of $n_i = \mathrm{smoothSeq}\ y\ i$ tend to $+\infty$ as
@@ -385,7 +377,7 @@ theorem tendsto_smoothSeq_gap_atTop_of_abcConjecture
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
     (hy_o : (fun n : ℕ ↦ y n) =o[Filter.atTop] (fun n : ℕ ↦ Real.log n)) :
     Filter.Tendsto
-      (fun i : ℕ ↦ (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i)
+      (fun i : ℕ ↦ (smoothSeq y (i + 1) : ℝ) - smoothSeq y i)
       Filter.atTop Filter.atTop := by
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
   obtain ⟨c₁, hc₁, c₂, hc₂, hgap⟩ :=
@@ -402,14 +394,14 @@ theorem tendsto_smoothSeq_gap_atTop_of_abcConjecture
   have hi_2 : 2 ≤ i := le_trans (le_trans (le_max_right M 2) (le_max_left _ _)) hi
   have hi_1 : 1 ≤ i := by omega
   have hi_u : ⌈u ^ 4⌉₊ + 1 ≤ i := le_trans (le_max_right _ _) hi
-  set a : ℕ := Nat.smoothSeq y i
-  set b : ℕ := Nat.smoothSeq y (i + 1)
-  have hi_le_a : i ≤ a := Nat.le_smoothSeq hy2 i
+  set a : ℕ := smoothSeq y i
+  set b : ℕ := smoothSeq y (i + 1)
+  have hi_le_a : i ≤ a := le_smoothSeq hy2 i
   have ha_ge2 : 2 ≤ a := hi_2.trans hi_le_a
   have ha_pos : 0 < a := by omega
   have ha_R_pos : (0 : ℝ) < a := Nat.cast_pos.mpr ha_pos
-  have hb_le_2a : b ≤ 2 * a := Nat.smoothSeq_succ_le_two_mul hy_mono hy2 hi_1
-  have hb_pos : 0 < b := Nat.smoothSeq_pos hy2 (by omega)
+  have hb_le_2a : b ≤ 2 * a := smoothSeq_succ_le_two_mul hy_mono hy2 hi_1
+  have hb_pos : 0 < b := smoothSeq_pos hy2 (by omega)
   have hyb_le_y2a : y b ≤ y (2 * a : ℕ) :=
     hy_mono (Nat.cast_pos.mpr hb_pos) (Nat.cast_pos.mpr (by omega)) (Nat.cast_le.mpr hb_le_2a)
   have h2a_ge_M : M ≤ 2 * a := by omega
@@ -477,26 +469,26 @@ theorem tendsto_smoothSeq_sub_atTop_of_abcConjecture
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
     (hy_o : (fun n : ℕ ↦ y n) =o[Filter.atTop] (fun n : ℕ ↦ Real.log n)) :
     Filter.Tendsto
-      (fun i : ℕ ↦ Nat.smoothSeq y (i + 1) - Nat.smoothSeq y i)
+      (fun i : ℕ ↦ smoothSeq y (i + 1) - smoothSeq y i)
       Filter.atTop Filter.atTop := by
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
   have hR := tendsto_smoothSeq_gap_atTop_of_abcConjecture hAbc hy_mono hy_ge hy_o
   rw [Filter.tendsto_atTop] at hR ⊢
   intro N
   filter_upwards [hR (N : ℝ)] with i hi
-  have hmono : Nat.smoothSeq y i ≤ Nat.smoothSeq y (i + 1) :=
-    (Nat.strictMono_smoothSeq hy2).monotone (Nat.le_succ i)
+  have hmono : smoothSeq y i ≤ smoothSeq y (i + 1) :=
+    (strictMono_smoothSeq hy2).monotone (Nat.le_succ i)
   rw [← Nat.cast_sub hmono] at hi
   exact Nat.cast_le.mp hi
 
 /-- Assuming `TauCeti.AbcConjecture`, for any nondecreasing function
 $y : (0, \infty) \to [3, \infty)$ satisfying $y(n) = o(\log n)$ and any sequence
-$n : \mathbb{N} \to \mathbb{N}$ satisfying `Nat.IsSmoothSeq y n`, the real consecutive gaps
+$n : \mathbb{N} \to \mathbb{N}$ satisfying `IsSmoothSeq y n`, the real consecutive gaps
 $(n_{i+1} : \mathbb{R}) - n_i$ tend to $+\infty$ as $i \to \infty$. -/
 theorem tendsto_isSmoothSeq_gap_atTop_of_abcConjecture
     (hAbc : TauCeti.AbcConjecture)
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
-    {n : ℕ → ℕ} (hn : Nat.IsSmoothSeq y n)
+    {n : ℕ → ℕ} (hn : IsSmoothSeq y n)
     (hy_o : (fun m : ℕ ↦ y m) =o[Filter.atTop] (fun m : ℕ ↦ Real.log m)) :
     Filter.Tendsto (fun i : ℕ ↦ (n (i + 1) : ℝ) - n i) Filter.atTop Filter.atTop := by
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
@@ -506,12 +498,12 @@ theorem tendsto_isSmoothSeq_gap_atTop_of_abcConjecture
 
 /-- Assuming `TauCeti.AbcConjecture`, for any nondecreasing function
 $y : (0, \infty) \to [3, \infty)$ satisfying $y(n) = o(\log n)$ and any sequence
-$n : \mathbb{N} \to \mathbb{N}$ satisfying `Nat.IsSmoothSeq y n`, the natural-number consecutive
+$n : \mathbb{N} \to \mathbb{N}$ satisfying `IsSmoothSeq y n`, the natural-number consecutive
 gaps $n_{i+1} - n_i$ tend to $\infty$ as $i \to \infty$. -/
 theorem tendsto_isSmoothSeq_sub_atTop_of_abcConjecture
     (hAbc : TauCeti.AbcConjecture)
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
-    {n : ℕ → ℕ} (hn : Nat.IsSmoothSeq y n)
+    {n : ℕ → ℕ} (hn : IsSmoothSeq y n)
     (hy_o : (fun m : ℕ ↦ y m) =o[Filter.atTop] (fun m : ℕ ↦ Real.log m)) :
     Filter.Tendsto (fun i : ℕ ↦ n (i + 1) - n i) Filter.atTop Filter.atTop := by
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
@@ -519,6 +511,6 @@ theorem tendsto_isSmoothSeq_sub_atTop_of_abcConjecture
   filter_upwards [Filter.eventually_ge_atTop 1] with i hi
   rw [hn.eq_smoothSeq hy2 hi, hn.eq_smoothSeq hy2 (by omega : 1 ≤ i + 1)]
 
-end Nat
+end Papers.arxiv_2308_02444
 
 end

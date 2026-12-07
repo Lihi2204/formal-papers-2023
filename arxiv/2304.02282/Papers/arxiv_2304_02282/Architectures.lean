@@ -27,7 +27,7 @@ This module formalizes the neural network architectures, exact spatial-periodici
 heterogeneous physical-activation-function (PAF) multilayer perceptrons, and learning-rate
 schedules from Vasiliy A. Es'kin, Danil V. Davydov, Ekaterina D. Egorova, Alexey O. Malkhanov,
 Mikhail A. Akhukov, and Mikhail E. Smorkalov, *About optimal loss function for training
-physics-informed neural networks under respecting causality* (`arXiv:2304.02282`):
+physics-informed neural networks under respecting causality* (`arXiv:2304.02282v1`):
 
 1. **Fourier feature embedding**: the $(2m+1)$-dimensional trigonometric input
    feature map `fourierFeatureEmbedding`, its smoothness (`ContDiff ℝ k`), exact
@@ -77,7 +77,7 @@ physics-informed neural networks under respecting causality* (`arXiv:2304.02282`
 
 From `Eskin_PINN_2023.tex`:
 
-- Section 3.6, `\label{eq60}`: `fourierFeatureDim`, `fourierFeatureEmbedding`,
+- Section 3.6, Eq. (60): `fourierFeatureDim`, `fourierFeatureEmbedding`,
   `fourierFeatureEmbedding_periodic`, `contDiff_fourierFeatureEmbedding`,
   `periodic_comp_fourierFeatureEmbedding`, `periodic_iteratedDeriv_comp_fourierFeatureEmbedding`,
   `fourierFeatureEmbedding_eq_iff`, `minimal_period_fourierFeatureEmbedding`.
@@ -86,7 +86,7 @@ From `Eskin_PINN_2023.tex`:
   `IsHomogeneousPINNMLP.paramCount_eq`, `IsAllenCahnMLP.paramCount_eq_twenty`,
   `IsHomogeneousPINNMLP.kdvRaw_paramCount_eq`, `IsPetrovKudrinMLP.paramCount_eq`,
   `exists_isHomogeneousPINNMLP`.
-- Section 4.2.2 (`\label{eq74}`, items 1–7), Table 6: `HeteroLayer`, `HeteroANNChain`, `sechSq`,
+- Section 4.2.2 (Eq. (74), items 1–7), Table 6: `HeteroLayer`, `HeteroANNChain`, `sechSq`,
   `KdVPAFMLP`, `KdVPAFMLP.dims_eq`, `KdVPAFMLP.paramCount_eq`, `KdVPAFMLP.contDiff_realize`,
   `exists_kdvPAFMLP_realize_soliton`, `exists_kdvPAFMLP_realize_sum_solitons`.
 - Appendix B Table 5: `exponentialLRDecay`, `exponentialLR`, `stepLR`, `exponentialLR_zero`,
@@ -95,11 +95,11 @@ From `Eskin_PINN_2023.tex`:
 
 ## Formalization Notes
 
-None. (For $m = 0$, `\label{eq60}` is constant `1`, so minimal-period characterization requires
+None. (For $m = 0$, Eq. (60) is constant `1`, so minimal-period characterization requires
 $m \ge 1$ and $L > 0$; see `fourierFeatureEmbedding_eq_iff`.)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_02282
 
@@ -110,7 +110,7 @@ section FourierFeatureEmbedding
 /-- Dimension `2 * m + 1` of the Fourier feature embedding with `m` harmonics. -/
 def fourierFeatureDim (m : ℕ) : ℕ := 2 * m + 1
 
-lemma fourierFeatureDim_def (m : ℕ) : fourierFeatureDim m = 2 * m + 1 := rfl
+lemma fourierFeatureDim_def (m : ℕ) : fourierFeatureDim m = 2 * m + 1 := by rfl
 
 /-- Fourier feature embedding `v(x) ∈ ℝ^(2 * m + 1)` with period parameter `L` and `m`
 harmonics, mapping `0 ↦ 1`, `2 * j + 1 ↦ cos ((j + 1) * (2 * π / L) * x)`, and
@@ -128,7 +128,7 @@ lemma fourierFeatureEmbedding_def (L : ℝ) (m : ℕ) (x : ℝ) (i : Fin (2 * m 
       | 0 => 1
       | n + 1 =>
         let k : ℝ := ((n / 2 : ℕ) + 1 : ℝ) * (2 * Real.pi / L)
-        if n % 2 = 0 then Real.cos (k * x) else Real.sin (k * x) := rfl
+        if n % 2 = 0 then Real.cos (k * x) else Real.sin (k * x) := by rfl
 
 /-- The zeroth coordinate of `fourierFeatureEmbedding L m x` is `1`. -/
 @[simp, grind =] theorem fourierFeatureEmbedding_zero (L : ℝ) (m : ℕ) (x : ℝ) :
@@ -525,17 +525,17 @@ namespace HeteroLayer
 def paramCount {m n : ℕ} (L : HeteroLayer m n) : ℕ := L.affine.paramCount
 
 @[simp, grind =] lemma paramCount_eq {m n : ℕ} (L : HeteroLayer m n) :
-    L.paramCount = n * (m + 1) := rfl
+    L.paramCount = n * (m + 1) := by rfl
 
 /-- Evaluation map `x ↦ (act i (affine.eval x i))_i` of a `HeteroLayer`. -/
 def eval {m n : ℕ} (L : HeteroLayer m n) (x : Fin m → ℝ) : Fin n → ℝ :=
   fun i ↦ L.act i (L.affine.eval x i)
 
 lemma eval_def {m n : ℕ} (L : HeteroLayer m n) (x : Fin m → ℝ) :
-    L.eval x = fun i ↦ L.act i (L.affine.eval x i) := rfl
+    L.eval x = fun i ↦ L.act i (L.affine.eval x i) := by rfl
 
 @[simp, grind =] lemma eval_apply {m n : ℕ} (L : HeteroLayer m n) (x : Fin m → ℝ) (i : Fin n) :
-    L.eval x i = L.act i (L.affine.eval x i) := rfl
+    L.eval x i = L.act i (L.affine.eval x i) := by rfl
 
 /-- If every per-neuron activation `L.act i` is `ContDiff ℝ k`, then `L.eval` is `ContDiff ℝ k`. -/
 theorem contDiff_eval {m n : ℕ} (L : HeteroLayer m n) {k : WithTop ℕ∞}
@@ -561,11 +561,11 @@ def realize {m n : ℕ} : HeteroANNChain m n → (Fin m → ℝ) → (Fin n → 
   | cons head tail, x => tail.realize (head.eval x)
 
 @[simp, grind =] lemma realize_single {m n : ℕ} (L : NeuralNetwork.AffineLayer m n)
-    (x : Fin m → ℝ) : (single L).realize x = L.eval x := rfl
+    (x : Fin m → ℝ) : (single L).realize x = L.eval x := by rfl
 
 @[simp, grind =] lemma realize_cons {m k n : ℕ} (head : HeteroLayer m k)
     (tail : HeteroANNChain k n) (x : Fin m → ℝ) :
-    (cons head tail).realize x = tail.realize (head.eval x) := rfl
+    (cons head tail).realize x = tail.realize (head.eval x) := by rfl
 
 /-- Layer dimension tuple `[l₀, l₁, ..., l_L]` of a `HeteroANNChain`. -/
 def dims : {m n : ℕ} → HeteroANNChain m n → List ℕ
@@ -573,10 +573,10 @@ def dims : {m n : ℕ} → HeteroANNChain m n → List ℕ
   | m, _, cons _ tail => m :: tail.dims
 
 @[simp, grind =] lemma dims_single {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) :
-    (single L).dims = [m, n] := rfl
+    (single L).dims = [m, n] := by rfl
 
 @[simp, grind =] lemma dims_cons {m k n : ℕ} (head : HeteroLayer m k)
-    (tail : HeteroANNChain k n) : (cons head tail).dims = m :: tail.dims := rfl
+    (tail : HeteroANNChain k n) : (cons head tail).dims = m :: tail.dims := by rfl
 
 /-- Total scalar parameter count `∑_{j} l_j * (l_{j-1} + 1)` of a `HeteroANNChain`. -/
 def paramCount : {m n : ℕ} → HeteroANNChain m n → ℕ
@@ -584,11 +584,11 @@ def paramCount : {m n : ℕ} → HeteroANNChain m n → ℕ
   | _, _, cons head tail => head.paramCount + tail.paramCount
 
 @[simp, grind =] lemma paramCount_single {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) :
-    (single L).paramCount = n * (m + 1) := rfl
+    (single L).paramCount = n * (m + 1) := by rfl
 
 @[simp, grind =] lemma paramCount_cons {m k n : ℕ} (head : HeteroLayer m k)
     (tail : HeteroANNChain k n) :
-    (cons head tail).paramCount = k * (m + 1) + tail.paramCount := rfl
+    (cons head tail).paramCount = k * (m + 1) + tail.paramCount := by rfl
 
 /-- Predicate stating that every hidden-layer activation function in a `HeteroANNChain` is
 `ContDiff ℝ k`. -/
@@ -650,7 +650,7 @@ end HeteroANNChain
 /-- Squared hyperbolic secant activation function `sech²(z) = (cosh z)⁻¹ ^ 2`. -/
 noncomputable def sechSq (z : ℝ) : ℝ := (Real.cosh z)⁻¹ ^ 2
 
-lemma sechSq_def (z : ℝ) : sechSq z = (Real.cosh z)⁻¹ ^ 2 := rfl
+lemma sechSq_def (z : ℝ) : sechSq z = (Real.cosh z)⁻¹ ^ 2 := by rfl
 
 /-- `sechSq z` is strictly positive for all `z : ℝ`. -/
 theorem sechSq_pos (z : ℝ) : 0 < sechSq z := by rw [sechSq_def]; positivity [Real.cosh_pos z]
@@ -753,14 +753,15 @@ noncomputable def realize (net : KdVPAFMLP) (x : Fin 2 → ℝ) : ℝ :=
   net.toHeteroANNChain.realize x 0
 
 lemma realize_def (net : KdVPAFMLP) (x : Fin 2 → ℝ) :
-    net.realize x = net.toHeteroANNChain.realize x 0 := rfl
+    net.realize x = net.toHeteroANNChain.realize x 0 := by rfl
 
 /-- Exact layer dimension tuple `[2, 120, 128, 128, 128, 128, 1]` of a `KdVPAFMLP`. -/
 theorem dims_eq (net : KdVPAFMLP) :
-    net.toHeteroANNChain.dims = [2, 120, 128, 128, 128, 128, 1] := rfl
+    net.toHeteroANNChain.dims = [2, 120, 128, 128, 128, 128, 1] := by rfl
 
 /-- Exact total parameter count `65513` of a `KdVPAFMLP`. -/
 theorem paramCount_eq (net : KdVPAFMLP) : net.toHeteroANNChain.paramCount = 65513 := by
+  rcases net with ⟨l12, l23, l34, l45, l56, l67⟩
   simp only [toHeteroANNChain, HeteroANNChain.paramCount_cons, HeteroANNChain.paramCount_single]
 
 private lemma allActContDiff (net : KdVPAFMLP) (k : WithTop ℕ∞) :
@@ -937,7 +938,7 @@ noncomputable def exponentialLRDecay (η_s η_min : ℝ) (N : ℕ) : ℝ :=
   (η_min / η_s) ^ ((N : ℝ)⁻¹)
 
 lemma exponentialLRDecay_def (η_s η_min : ℝ) (N : ℕ) :
-    exponentialLRDecay η_s η_min N = (η_min / η_s) ^ ((N : ℝ)⁻¹) := rfl
+    exponentialLRDecay η_s η_min N = (η_min / η_s) ^ ((N : ℝ)⁻¹) := by rfl
 
 /-- `ExponentialLR` learning rate `η_s * γ ^ k` at epoch `k` with initial learning rate `η_s`,
 target minimum `η_min`, and total epoch count `N`. -/
@@ -945,12 +946,12 @@ noncomputable def exponentialLR (η_s η_min : ℝ) (N k : ℕ) : ℝ :=
   η_s * (exponentialLRDecay η_s η_min N) ^ k
 
 lemma exponentialLR_def (η_s η_min : ℝ) (N k : ℕ) :
-    exponentialLR η_s η_min N k = η_s * (exponentialLRDecay η_s η_min N) ^ k := rfl
+    exponentialLR η_s η_min N k = η_s * (exponentialLRDecay η_s η_min N) ^ k := by rfl
 
 /-- `StepLR^γ_E` learning rate `η_s * γ ^ (k / E)` at epoch `k`. -/
 def stepLR (η_s γ : ℝ) (E k : ℕ) : ℝ := η_s * γ ^ (k / E)
 
-lemma stepLR_def (η_s γ : ℝ) (E k : ℕ) : stepLR η_s γ E k = η_s * γ ^ (k / E) := rfl
+lemma stepLR_def (η_s γ : ℝ) (E k : ℕ) : stepLR η_s γ E k = η_s * γ ^ (k / E) := by rfl
 
 /-- At epoch `0`, `exponentialLR` equals the initial learning rate `η_s`. -/
 @[simp, grind =] theorem exponentialLR_zero (η_s η_min : ℝ) (N : ℕ) :

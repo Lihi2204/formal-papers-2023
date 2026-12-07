@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2301.03476v1` (Marine Mucilage Chemostat Model)
+# Formalization of `arXiv:2301.03476v2` (Marine Mucilage Chemostat Model)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-### Formalization Notes and Statement Discrepancies (`arXiv:2301.03476v1`)
+### Formalization Notes and Statement Discrepancies (`arXiv:2301.03476v2`)
 
 This section records discrepancies identified in Charles Pierre and Guy Vallet, *A mathematical model
-of marine mucilage, the case of the liga on the Basque coast* (`arXiv:2301.03476v1`, 2023-01-09,
+of marine mucilage, the case of the liga on the Basque coast* (`arXiv:2301.03476v2`, 2023-01-09,
 `hal_2023_01.tex`) when formalized under the paper's standing parameter assumptions Eqs. (7)–(8).
 Each item is backed by a compiling counterexample in [`Errata.lean`](Papers/arxiv_2301_03476/Errata.lean) and a sharp
 amended theorem in the main modules.
 
 ### 1. Remark 1(iii) after Lemma 5 (`hal_2023_01.tex:1165–1166`)
 
-- **Compiled statement (`arXiv:2301.03476v1`)**: Remark 1(iii) states that if $Q_N \le Q_{\mathrm{min}}^N$
+- **Compiled statement (`arXiv:2301.03476v2`)**: Remark 1(iii) states that if $Q_N \le Q_{\mathrm{min}}^N$
   or $Q_C \le Q_{\mathrm{min}}^C$ on $(0, T)$, then $D(t) = D(0) e^{-(a + m_D) t}$ on $(0, T)$.
 - **Note**: Under the standing regularity assumptions Eqs. (7)–(8)
   (`hal_2023_01.tex:714–729`), diatom mortality $m_D \in C([0, +\infty), [0, \mathcal{M}))$ may vary
@@ -34,7 +36,7 @@ amended theorem in the main modules.
 
 ### 2. Lemma 6 (`hal_2023_01.tex:1226–1242`)
 
-- **Compiled statement (`arXiv:2301.03476v1`)**: Section 4.3 introduces a bound $\mathcal{K} > 0$
+- **Compiled statement (`arXiv:2301.03476v2`)**: Section 4.3 introduces a bound $\mathcal{K} > 0$
   stated to depend only on $T$ and $\mathcal{M}$ such that $0 \le X(t, A) \le \mathcal{K}$, and
   Lemma 6 asserts that there exists $\mathcal{L} > 0$ depending only on $T$ and $\mathcal{M}$ such
   that the chemostat vector field $F$ is $\mathcal{L}$-Lipschitz continuous on
@@ -73,7 +75,7 @@ amended theorem in the main modules.
 - **Title**: *A mathematical model of marine mucilage, the case of the liga on the Basque coast*
 - **Author(s)**: Charles Pierre, Guy Vallet
 - **Copyright**: Copyright © 2023 Charles Pierre, Guy Vallet (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.03476 (`arXiv:2301.03476v1`, 2023-01-09); arXiv math.NA (2023)
+- **Source**: https://arxiv.org/abs/2301.03476 (`arXiv:2301.03476v2`, 2023-01-09); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -82,7 +84,7 @@ amended theorem in the main modules.
 
 This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas,
 remarks, and main result (Section 4, Theorem 1) of Pierre and Vallet
-(`arXiv:2301.03476v1`, `hal_2023_01.tex`), proved entirely under
+(`arXiv:2301.03476v2`, `hal_2023_01.tex`), proved entirely under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms.
 
 - **Formalized mathematical core (`hal_2023_01.tex`, lines 580–1457)**:
@@ -121,7 +123,7 @@ remarks, and main result (Section 4, Theorem 1) of Pierre and Vallet
   $\partial F/\partial t \cdot \mathrm{d}X/\mathrm{d}X$ where the autonomous specialization of
   Section 4.3 Eq. (12) has $D_X F(X, P) \cdot \partial X/\partial P$.)
 - **Statement discrepancies (`## Formalization Notes`, `Errata.lean`)**: Two mathematical discrepancies in
-  `arXiv:2301.03476v1`—the unintegrated exponential mortality formula in Remark 1(iii) when $m_D$ is
+  `arXiv:2301.03476v2`—the unintegrated exponential mortality formula in Remark 1(iii) when $m_D$ is
   time-dependent, and the signed-domain singularity and omitted $X_0$-dependence in Lemma 6—are
   documented in [Formalization Notes](#formalization-notes) with counterexamples in [`Errata.lean`](Papers/arxiv_2301_03476/Errata.lean) and
   amended statements in [`Thresholds.lean`](Papers/arxiv_2301_03476/Thresholds.lean) and [`Stability.lean`](Papers/arxiv_2301_03476/Stability.lean).

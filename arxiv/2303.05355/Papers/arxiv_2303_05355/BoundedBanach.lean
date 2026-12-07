@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffry L. Hirst, Carl Mummert, "Banach's
-   theorem in higher order reverse mathematics", arXiv:2303.05355 (v1),
+   theorem in higher order reverse mathematics", arXiv:2303.05355 (v2),
    https://arxiv.org/abs/2303.05355, DOI: https://doi.org/10.3233/COM-230453. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ This module proves the forward direction of Hirst's characterization of Bounded 
 Banach's Theorem (`modelsBoundedCountableBanach_of_modelsWKL0`) from Weak König's Lemma
 (`ModelsWKL0`) over $\mathsf{RCA}_0$, following Section 1 and Section 4 of Jeffry L. Hirst and
 Carl Mummert, *Banach's theorem in higher order reverse mathematics*
-(`main.tex`, `arXiv:2303.05355v1`).
+(`main.tex`, `arXiv:2303.05355v2`).
 
 Given coded injections $f_0, f_1 : M \to M$ whose ranges exist in $\mathcal{S}$ and a coded
 range-bounding function $b_1$ for $f_1$, we construct an infinite prefix-closed coded binary tree
@@ -40,7 +40,7 @@ coded bijection $h : M \to M$ satisfying $h(m) = n \to f_0(m) = n \lor f_1(n) = 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.05355v1`, Section 1 & Section 5):
+- `main.tex` (`arXiv:2303.05355v2`, Section 1 & Section 5):
   - `Theorem \ref{t:hirst2}` (lines 138–145): forward direction
     `modelsBoundedCountableBanach_of_modelsWKL0`.
   - `Proposition \ref{WKLbBN}` (lines 716–762): coded binary tree of Banach decisions

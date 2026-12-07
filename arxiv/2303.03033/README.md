@@ -1,5 +1,7 @@
 # Mathematical Model of a Remotely Controlled Skid-Slip Tracked Mobile Robot
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alessia Ferraro, Vito Antonio Nardi, and Valerio Scordamaglia, *"Mathematical model of a remotely controlled skid-slip tracked mobile robot"* (`arXiv:2303.03033v1`).
 
 ## Source & Attribution

@@ -31,7 +31,7 @@ This module formalizes Supplementary Information Section S5 of Amakhin et al.
 conductance-based neuron model (`ConductanceMembrane`) under the proportional voltage-clamp (VC)
 protocol:
 
-1. **Fixed-point formulation (`veq:fixedpoint`)**: `algFix` defines
+1. **Fixed-point formulation (SI Eq. (S3))**: `algFix` defines
    `\mathrm{alg}_{\mathrm{fix}}(V) = V_{\mathrm{h}} - I_{\mathrm{eq}}(V) / g_{\mathrm{c}}`,
    and `algFix_eq_self_iff_isVCEquilibrium` proves that fixed points of `algFix` correspond
    bijectively to equilibria of `ConductanceMembrane.vcVectorField`.
@@ -87,7 +87,7 @@ protocol:
 ## Source correspondence
 
 - `ACGDSR_main_and_SI.tex`, SI Section S5 (lines 537–603):
-  - Eq. `\eqref{veq:fixedpoint}` (line 547): `algFix`, `algFix_eq_self_iff_eqCurrent`,
+  - SI Eq. (S3) (line 547): `algFix`, `algFix_eq_self_iff_eqCurrent`,
     `algFix_eq_self_iff_isVCEquilibrium`.
   - Lines 559–568: `vcFixedPointDeriv`, `vcContractionBound`, `vcContractionBound_nonneg`,
     `abs_vcFixedPointDeriv_le_vcContractionBound`, `hasDerivAt_eqCurrent_of_hasFDerivAt`,
@@ -119,7 +119,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Fixed-point iteration map
 `\mathrm{alg}_{\mathrm{fix}}(V) = V_{\mathrm{h}} - I_{\mathrm{eq}}(V) / g_{\mathrm{c}}`
-for the voltage-clamp equilibrium potential (`veq:fixedpoint`). -/
+for the voltage-clamp equilibrium potential (SI Eq. (S3)). -/
 def algFix (M : ConductanceMembrane ι) (g_c V_h V : ℝ) : ℝ :=
   V_h - M.eqCurrent V / g_c
 

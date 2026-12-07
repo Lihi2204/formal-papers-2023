@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evangelos Vlachos, Aryan Kaushik, Yonina C.
    Eldar, George C. Alexandropoulos, "Time-Domain Channel Estimation for Extremely Large MIMO
-   THz Communication Systems Under Dual-Wideband Fading Conditions", arXiv:2310.14745 (v1),
+   THz Communication Systems Under Dual-Wideband Fading Conditions", arXiv:2310.14745 (v2),
    https://arxiv.org/abs/2310.14745. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2310_14745.SignalFactorization
 # Counterexamples for Source Statement Discrepancies (`README.md#formalization-notes`)
 
 This module provides compiling concrete counterexamples demonstrating each typographical
-discrepancy documented in `README.md#formalization-notes` for `arXiv:2310.14745v1`:
+discrepancy documented in `README.md#formalization-notes` for `arXiv:2310.14745v2`:
 
 1. **Proposition 1 (`manuscript.tex:207, 210`)**: scalar delay entries $e_{m,n,\ell} \in \{0,1\}$
    cannot represent $K \ge 2$ distinct delay bins when $q_0 \neq q_1$, and $\mathbb{C}^{M \times N}

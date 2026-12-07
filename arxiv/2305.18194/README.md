@@ -1,5 +1,7 @@
 # Multi-parameter Fermi-Dirac and Bose-Einstein Stochastic Distributions (`arXiv:2305.18194v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the sound mathematical framework, repaired `(p, q)`-analogues, and formal
 disproofs of the refuted claims in Fridolin Melong and Mahouton Norbert Hounkonnou,
 *Multi-parameter Fermi-Dirac and Bose-Einstein Stochastic Distributions*, `arXiv:2305.18194v1`.
@@ -11,8 +13,9 @@ disproofs of the refuted claims in Fridolin Melong and Mahouton Norbert Hounkonn
 > standing hypotheses. Every such claim is formally refuted under standard Lean axioms with
 > explicit counterexamples (and a non-vacuity witness
 > `Papers.arxiv_2305_18194.nonvacuity_standing_hypotheses`). Sound definitions, the
-> $\mathcal{R}(p,q)$-quantum algebra realization, and repaired `(p, q)`-hypergeometric and
-> stochastic distribution theorems are proved on canonical `PMF` and `QAnalogue` carriers; verbatim
+> $\mathcal{R}(p,q)$-quantum algebra realization on entire holomorphic functions
+> $\mathcal{O}(\mathbb{C})$, and repaired `(p, q)`-hypergeometric and stochastic distribution
+> theorems are proved on canonical `EntireHolo`, `PMF`, and `QCalculus` carriers; verbatim
 > un-amended statements depending on refuted claims are omitted rather than proved conditionally.
 > See [Formalization Notes](#formalization-notes) for full mathematical details.
 
@@ -22,12 +25,50 @@ This document records the compiled mathematical statements in Fridolin Melong an
 Hounkonnou, *Multi-parameter Fermi-Dirac and Bose-Einstein Stochastic Distributions*
 (`arXiv:2305.18194v1`, `main.tex`), that do not hold as stated under the paper's standing and
 local hypotheses, together with the corresponding Lean 4 disproofs in
-`namespace Papers.arxiv_2305_18194` (verified strictly under standard Lean axioms) and the
-repaired `(p, q)`-analogues proved in this formalization.
+`namespace Papers.arxiv_2305_18194` (verified strictly under standard Lean axioms: `propext`,
+`Classical.choice`, `Quot.sound`) and the repaired `(p, q)`-analogues proved in this formalization.
 
-All standing hypotheses of `arXiv:2305.18194v1` — including the characteristic-scale coupling
-$[n]_{\mathcal{R}(p,q)} = [n]_{\tau_1, \tau_2}$ — are jointly satisfiable, as witnessed by
+All standing hypotheses of `arXiv:2305.18194v1` — both the Section 1 `RpqSystem` data and the
+Sections 2–4 scale-coupled `RpqCoupledSystem` with $[n]_{\mathcal{R}(p,q)} = [n]_{\tau_1, \tau_2}$
+— are jointly satisfiable, as witnessed by
 `Papers.arxiv_2305_18194.nonvacuity_standing_hypotheses` (`Defs.lean`).
+
+### 0. $\mathcal{R}(p,q)$-Deformation Data and Quantum Algebra Realization (Section 1)
+
+- **Separation of Section 1 vs. Sections 2–4 standing assumptions (`main.tex:193-212`):**
+  `RpqSystem` captures the pure Section 1 $\mathcal{R}(p,q)$-deformation data ($0 < q < p \le 1$,
+  Laurent series $\mathcal{R}(u, v) = \sum_{s,t \ge -l} r_{s,t} u^s v^t$ convergent on a
+  punctured bidisk containing $(1, 1)$ and $(p^n, q^n)$, $\mathcal{R}(1,1) = 0$, and
+  $\mathcal{R}(p^n, q^n) \in (0, \infty)$ for $n \ge 1$) without bundling base scales
+  $(\tau_1, \tau_2)$ or the coupling $[n]_{\mathcal{R}(p,q)} = [n]_{\tau_1, \tau_2}$. The Section 1
+  quantum algebra $\mathcal{A}_{\mathcal{R}(p,q)}$ operators (`opA`, `opAdag`, `opN`) and all
+  four commutation relations (`opA_comp_opAdag`, `opAdag_comp_opA`, `comm_opN_opA`,
+  `comm_opN_opAdag`, together with pointwise `comm_opN_opA_apply` and `comm_opN_opAdag_apply`)
+  hold for arbitrary `S : RpqSystem`. `RpqCoupledSystem` extends `RpqSystem` with $\tau_1, \tau_2 > 0$
+  and the characteristic-scale coupling used throughout Sections 2–4.
+- **Holomorphic carrier for $\mathcal{A}_{\mathcal{R}(p,q)}$ (`main.tex:197-208, 248-252`):**
+  The paper denotes the domain of $\mathcal{A}_{\mathcal{R}(p,q)}$ as $\mathcal{O}(\mathbb{D}_R)$,
+  while defining $\mathbb{D}_R \subset \mathbb{C}^2$ as the two-variable convergence bidisk of
+  $\mathcal{R}(u, v)$ and acting with single-variable operators $A^\dagger = z$,
+  $A = \partial_{\mathcal{R}(p,q)}$, and $N = z\partial_z$. Moreover, when the Laurent order $l$ is
+  strictly positive (as in `cjRpqSystem` and `quesneRpqSystem`), $\partial_{\mathcal{R}(p,q)}$
+  scales the evaluation disk radius by $(pq)^l$ and does not preserve holomorphic functions on a
+  bounded disk $D_r$. Realizing the operators on entire holomorphic functions
+  `EntireHolo := TauCeti.holomorphicFunctions (⊤ : TopologicalSpace.Opens ℂ)`
+  ($\mathcal{O}(\mathbb{C})$) gives a closed single-variable holomorphic carrier preserved by
+  `opA S`, `opAdag`, and `opN` for every `S : RpqSystem`, together with the canonical polynomial
+  embedding `polyToEntireHolo : Polynomial ℂ →ₐ[ℂ] EntireHolo` (`opA_ofPoly_X_pow_succ`).
+- **Local repair in generalized $q$-Quesne deformation (`main.tex:351, 807`):**
+  For the generalized $q$-Quesne system with $\tau_1 = p$, $\tau_2 = q^{-1}$, and $0 < q < p < 1$,
+  `main.tex:351` writes $\mathcal{R}(x, y) = \frac{xy - 1}{(q - p^{-1})y}$ (which evaluates at
+  $(p, q)$ to $p / q \ne 1 = [1]_{p, q^{-1}}$) and `main.tex:807` writes
+  $\mathcal{R}(x, y) = \frac{xy - 1}{(q^{-1} - p)y}$ (which is strictly negative at $(p^n, q^n)$ for
+  $n \ge 1$, violating $[n]_{\mathcal{R}(p,q)} > 0$). `quesneRpqSystem` (`Defs.lean`) repairs both
+  typos to $\mathcal{R}(u, v) = \frac{1 - uv}{(q^{-1} - p)v} = \frac{uv - 1}{(p - q^{-1})v}$, which
+  satisfies $[n]_{\mathcal{R}(p,q)} = [n]_{p, q^{-1}} > 0$ for all $n \ge 1$.
+- **Canonical $(p, q)$-calculus carriers:** Basic $(p, q)$-numbers, factorials, and binomial
+  coefficients reuse `QCalculus.pqInt`, `QCalculus.pqFactorial`, and `QCalculus.pqBinom` from
+  `PaperLib.Analysis.QCalculus.TwinNumber`.
 
 ---
 
@@ -108,6 +149,17 @@ $[n]_{\mathcal{R}(p,q)} = [n]_{\tau_1, \tau_2}$ — are jointly satisfiable, as 
 
 ### 2. $\mathcal{R}(p,q)$-Fermi-Dirac Stochastic Model (Section 3)
 
+### 2.0 Single-Urn $(p,q)$-Uniform Probabilities (`main.tex:377-391`)
+
+- `main.tex:377-391` writes the single-urn placement weights as $P_j = \tau_2^{r - j} /
+  [r]_{\mathcal{R}(p,q)}$ ($1 \le j \le r$) from $\sum_{m=0}^\infty (\tau_1 - \tau_2)
+  \tau_2^{(j-1) + mr}$, omitting the homogeneous factor $\tau_1^{r - j}$ (so the weights sum to
+  `1` only when $\tau_1 = 1$). `singleUrnWeight` and `singleUrnPMF` (`FermiDiracModel.lean`)
+  restore the homogeneous $(p, q)$-weights $p^{r - 1 - j} q^j / [r]_{p, q}$ (for 0-based
+  $j \in \{0, \dots, r-1\}$), which sum to `1` for all $p > 0, q \ge 0$ (`isProbDist_singleUrnWeight`)
+  and specialize to the first-passage geometric series $\sum_{m=0}^\infty (1 - q) q^{j + mr} =
+  q^j / [r]_{1, q}$ when $p = 1$ (`charalambides_singleUrn_hasSum`).
+
 ### 2.1 Theorem 3.1 (`main.tex:402-409`, `arXiv:2305.18194v1`)
 
 - Eq. `(rpqmufk)` defines the probability function on $\{x \in \{0, 1\}^k : \sum_{j=1}^k x_j \le n\}$
@@ -175,7 +227,7 @@ for positive block sizes $m_1, \dots, m_r$ with $\sum_{j=1}^r m_j = k$ ($s_j = \
 Concerns the bivariate marginal $(X_1, X_2)$ of the $k$-dimensional first-kind model ($k \ge 2$)
 and its $\mathcal{R}(p^{-1}, q^{-1})$-power moments. On `jsRpqSystem (2/3) (1/3)` at $k = 3, n = 2$,
 all four stated formulas disagree with the true moments of `pqFermiDiracPMF` under **both**
-$(p, q)$ and $(p^{-1}, q^{-1})$ (and under both `pqNumber` and `rpqFixedDualNumber`):
+$(p, q)$ and $(p^{-1}, q^{-1})$ (and under both `QCalculus.pqInt` and `rpqFixedDualNumber`):
 
 - **Mean `(rpqbufka)`** (`main.tex:628-631`): At $i_1 = 1$, compiled formula gives $256/32805$,
   vs. $1/5$ / $-9/10$ at $(p, q)$ and $4/5$ / $-18/5$ at $(p^{-1}, q^{-1})$.
@@ -193,12 +245,17 @@ $(p, q)$ and $(p^{-1}, q^{-1})$ (and under both `pqNumber` and `rpqFixedDualNumb
   `Papers.arxiv_2305_18194.refute_thm_3_5_var`,
   `Papers.arxiv_2305_18194.refute_thm_3_5_weighted_snd`, and
   `Papers.arxiv_2305_18194.refute_thm_3_5_cov`.
-- **Repaired moment theorems:** `Papers.arxiv_2305_18194.pq_fermiDirac_mean_fst`,
+- **Repaired moment theorems (`FermiDiracMoments.lean`, full `n ≤ k + 3` domain with integer `zpow`):**
+  `Papers.arxiv_2305_18194.pq_fermiDirac_mean_fst`,
   `Papers.arxiv_2305_18194.pq_fermiDirac_mean_fst_inv`,
   `Papers.arxiv_2305_18194.pq_fermiDirac_var_fst`,
   `Papers.arxiv_2305_18194.pq_fermiDirac_weighted_snd`,
-  `Papers.arxiv_2305_18194.pq_fermiDirac_cov`, and
-  `Papers.arxiv_2305_18194.pq_fermiDirac_cov_nonpos` (`FermiDiracMoments.lean`).
+  `Papers.arxiv_2305_18194.pq_fermiDirac_mixed_moment`,
+  `Papers.arxiv_2305_18194.pq_fermiDirac_cov`,
+  `Papers.arxiv_2305_18194.pq_fermiDirac_cov_eq_neg`, and
+  `Papers.arxiv_2305_18194.pq_fermiDirac_cov_nonpos` (including the saturated boundary
+  $n = k + 3$ via integer exponents $q^{(k : \mathbb{Z}) + 2 - n}$ and
+  $q^{2((k : \mathbb{Z}) + 2 - n) + 1}$).
 
 ### 2.6 Section 3.2(b) Specializations (`main.tex:737-804`, `arXiv:2305.18194v1`)
 
@@ -283,7 +340,7 @@ for positive block sizes $m_1, \dots, m_r$ with $\sum_{j=1}^r m_j = k$.
 Concerns the bivariate marginal $(X_1, X_2)$ of the $k$-dimensional second-kind model ($k \ge 2$).
 On `jsRpqSystem (2/3) (1/3)` at $k = 2, n = 2$, all four stated formulas disagree with
 `pqBoseEinsteinPMF` across all three interpretations (`(p, q)` with `rpqNumber`, `(p⁻¹, q⁻¹)` with
-`pqNumber`, and `(p⁻¹, q⁻¹)` with `rpqFixedDualNumber`):
+`QCalculus.pqInt`, and `(p⁻¹, q⁻¹)` with `rpqFixedDualNumber`):
 
 - **Factorial mean `(rpqbuska)`** (`main.tex:1021-1023`): At $i_1 = 1$, compiled formula gives
   $512/137781$, vs. $1/5$ at $(p, q)$ and $12/5$ / $-54/5$ at $(p^{-1}, q^{-1})$.
@@ -316,6 +373,14 @@ On `jsRpqSystem (2/3) (1/3)` at $k = 2, n = 2$, all four stated formulas disagre
     `Papers.arxiv_2305_18194.refute_sec_4_2_mean`, and
     `Papers.arxiv_2305_18194.refute_sec_4_2_cov`.
 
+**Downstream results not formalized (depend on refuted Proposition 2.1, Theorem 2.2, Theorem 3.1,
+and Theorem 4.1):** Verbatim un-amended versions of Theorems 3.2–3.5, Section 3.2(b), Theorems
+4.2–4.5, and Section 4.2 are not proved as positive theorems (and no conditional wrappers assuming
+a false proposition are introduced); instead, every verbatim claim is directly refuted in these
+notes, while mathematically sound repaired `(p, q)`-hypergeometric identities and `(p, q)`-Fermi–Dirac
+/ `(p, q)`-Bose–Einstein models (which reduce to Charalambides' one-parameter `q'`-distributions at
+`q' = q / p` via homogeneous scaling) are proved unconditionally in the model and sum modules.
+
 ## Source & Attribution
 
 - **Title:** *Multi-parameter Fermi-Dirac and Bose-Einstein Stochastic Distributions*
@@ -333,49 +398,19 @@ On `jsRpqSystem (2/3) (1/3)` at $k = 2, n = 2$, all four stated formulas disagre
   companion documentation (`README.md`) adapted from the source preprint. No
   endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-All refutation theorems below are proved under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`) in `namespace Papers.arxiv_2305_18194` under all standing and local hypotheses of
-`arXiv:2305.18194v1`, together with the non-vacuity witness
-`Papers.arxiv_2305_18194.nonvacuity_standing_hypotheses`. Detailed analysis of every discrepancy
-appears in [Formalization Notes](#formalization-notes).
-
-- **Proposition 2.1** (`main.tex:270-280`, `arXiv:2305.18194v1`): Eq. `(hs1)` refuted by `Papers.arxiv_2305_18194.refute_prop_2_1_hs1` (general $\mathcal{R}(p,q)$-deformed systems) and `Papers.arxiv_2305_18194.refute_prop_2_1_hs1_js` (Jagannathan–Srinivasa `(p, q)`-calculus); Eq. `(hs2)` refuted by `Papers.arxiv_2305_18194.refute_prop_2_1_hs2`.
-- **Theorem 2.2** (`main.tex:283-294`, `arXiv:2305.18194v1`): Eq. `(hsa)` refuted by `Papers.arxiv_2305_18194.refute_thm_2_2_hsa` and `Papers.arxiv_2305_18194.refute_thm_2_2_hsa_js`; Eq. `(hsb)` refuted by `Papers.arxiv_2305_18194.refute_thm_2_2_hsb`.
-- **Remark 2.3(a)** (`main.tex:333-350`, `arXiv:2305.18194v1`): Refuted by `Papers.arxiv_2305_18194.refute_remark_2_3_a_hs1`, `Papers.arxiv_2305_18194.refute_remark_2_3_a_hs2`, `Papers.arxiv_2305_18194.refute_remark_2_3_a_hsa`, and `Papers.arxiv_2305_18194.refute_remark_2_3_a_hsb`.
-- **Theorem 3.1** (`main.tex:402-409`, `arXiv:2305.18194v1`): Multivariate $\mathcal{R}(p,q)$-uniform distribution of the first kind (Fermi–Dirac) does not sum to `1`; refuted by `Papers.arxiv_2305_18194.refute_thm_3_1` and `Papers.arxiv_2305_18194.refute_thm_3_1_js`.
-- **Theorem 3.2** (`main.tex:427-430`, `arXiv:2305.18194v1`): Conditional law of $k + 1$ independent Bernoulli trials given $\sum_{i=1}^{k+1} X_i = n$ disagrees with Eq. `(rpqmufk)`; refuted by `Papers.arxiv_2305_18194.refute_thm_3_2`.
-- **Theorem 3.3** (`main.tex:470-485`, `arXiv:2305.18194v1`): Parts (i) and (ii) (marginal of $(X_1, \dots, X_r)$ and conditional law of $(X_{r+1}, \dots, X_m)$ given $(X_1, \dots, X_r)$) refuted by `Papers.arxiv_2305_18194.refute_thm_3_3_i` and `Papers.arxiv_2305_18194.refute_thm_3_3_ii`.
-- **Theorem 3.4** (`main.tex:528-549`, `arXiv:2305.18194v1`): Parts (i), (ii), and (iii) (joint law of block sums $(Y_1, \dots, Y_r)$, marginal of $(Y_1, \dots, Y_\nu)$, and conditional law of $(Y_{\nu+1}, \dots, Y_l)$ given $(Y_1, \dots, Y_\nu)$) refuted by `Papers.arxiv_2305_18194.refute_thm_3_4_i`, `Papers.arxiv_2305_18194.refute_thm_3_4_ii`, and `Papers.arxiv_2305_18194.refute_thm_3_4_iii`.
-- **Theorem 3.5** (`main.tex:626-647`, `arXiv:2305.18194v1`): Bivariate marginal $(X_1, X_2)$ mean, variance, weighted second moment $\mathbb{E}(\tau_2^{-X_1} [X_2]^{i_2})$, and covariance refuted (under both $(p, q)$ and $(p^{-1}, q^{-1})$ distributions) by `Papers.arxiv_2305_18194.refute_thm_3_5_mean`, `Papers.arxiv_2305_18194.refute_thm_3_5_var`, `Papers.arxiv_2305_18194.refute_thm_3_5_weighted_snd`, and `Papers.arxiv_2305_18194.refute_thm_3_5_cov`.
-- **Section 3.2(b) Specializations** (`main.tex:737-804`, `arXiv:2305.18194v1`): Refuted by `Papers.arxiv_2305_18194.refute_sec_3_2_b_pmf` and `Papers.arxiv_2305_18194.refute_sec_3_2_b_mean`.
-- **Theorem 4.1** (`main.tex:819-827`, `arXiv:2305.18194v1`): Multivariate $\mathcal{R}(p,q)$-uniform distribution of the second kind (Bose–Einstein) does not sum to `1` (even specifically in the Charalambides $p = 1$ case); refuted by `Papers.arxiv_2305_18194.refute_thm_4_1` and `Papers.arxiv_2305_18194.refute_thm_4_1_charalambides`.
-- **Theorem 4.2** (`main.tex:843-856`, `arXiv:2305.18194v1`): Sum law of $k + 1$ independent geometric trials and conditional distribution given $\sum_{i=1}^{k+1} W_i = n$ disagree with the stated formulas (even in the Charalambides $p = 1$ case); refuted by `Papers.arxiv_2305_18194.refute_thm_4_2_sum_law`, `Papers.arxiv_2305_18194.refute_thm_4_2`, and `Papers.arxiv_2305_18194.refute_thm_4_2_charalambides`.
-- **Theorem 4.3** (`main.tex:886-901`, `arXiv:2305.18194v1`): Parts (i) and (ii) (marginal of $(X_1, \dots, X_r)$ and conditional law of $(X_{r+1}, \dots, X_m)$ given $(X_1, \dots, X_r)$) refuted by `Papers.arxiv_2305_18194.refute_thm_4_3_i` and `Papers.arxiv_2305_18194.refute_thm_4_3_ii`.
-- **Theorem 4.4** (`main.tex:936-956`, `arXiv:2305.18194v1`): Parts (i), (ii), and (iii) (joint law of block sums $(Y_1, \dots, Y_r)$, marginal of $(Y_1, \dots, Y_\nu)$, and conditional law of $(Y_{\nu+1}, \dots, Y_l)$ given $(Y_1, \dots, Y_\nu)$) refuted by `Papers.arxiv_2305_18194.refute_thm_4_4_i`, `Papers.arxiv_2305_18194.refute_thm_4_4_ii`, and `Papers.arxiv_2305_18194.refute_thm_4_4_iii`.
-- **Theorem 4.5** (`main.tex:1019-1039`, `arXiv:2305.18194v1`): Bivariate marginal $(X_1, X_2)$ factorial mean, variance (for every `x₁`), weighted second moment, and covariance refuted by `Papers.arxiv_2305_18194.refute_thm_4_5_mean`, `Papers.arxiv_2305_18194.refute_thm_4_5_var`, `Papers.arxiv_2305_18194.refute_thm_4_5_weighted_snd`, and `Papers.arxiv_2305_18194.refute_thm_4_5_cov`.
-- **Auxiliary Cauchy-product identity** (`main.tex:1052`, `arXiv:2305.18194v1`): Refuted by `Papers.arxiv_2305_18194.refute_cauchy_l1052`.
-- **Section 4.2 Specializations** (`main.tex:1116-1184`, `arXiv:2305.18194v1`): Refuted by `Papers.arxiv_2305_18194.refute_sec_4_2_pmf`, `Papers.arxiv_2305_18194.refute_sec_4_2_mean`, and `Papers.arxiv_2305_18194.refute_sec_4_2_cov`.
-
-**Downstream results not formalized (depend on refuted Proposition 2.1, Theorem 2.2, Theorem 3.1,
-and Theorem 4.1):** Verbatim un-amended versions of Theorems 3.2–3.5, Section 3.2(b), Theorems
-4.2–4.5, and Section 4.2 are not proved as positive theorems (and no conditional wrappers assuming
-a false proposition are introduced); instead, every verbatim claim is directly refuted above, while
-mathematically sound repaired `(p, q)`-hypergeometric identities and `(p, q)`-Fermi–Dirac /
-`(p, q)`-Bose–Einstein models (which reduce to Charalambides' one-parameter `q'`-distributions at
-`q' = q / p` via homogeneous scaling) are proved unconditionally in the model and sum modules.
-
 ## Module Structure
 
-- [`Papers/arxiv-2305.18194.lean`](Papers/arxiv_2305_18194/): Top-level umbrella importing all
-  eight modules below.
-- [`Defs.lean`](Papers/arxiv_2305_18194/Defs.lean): Section 1 $\mathcal{R}(p,q)$-deformed numbers, factorials, binomial
-  coefficients, descending factorials, and fixed-dual variants; Jagannathan–Srinivasa `(p, q)`-
-  numbers, factorials, and binomials bridged to `QAnalogue`; concrete systems (`jsRpqSystem`,
-  `charalambidesRpqSystem`, `cjRpqSystem`, `quesneRpqSystem`); `nonvacuity_standing_hypotheses`;
-  and the quantum algebra $\mathcal{A}_{\mathcal{R}(p,q)}$ realization on `Polynomial ℂ`
-  (`opA_comp_opAdag`, `opAdag_comp_opA`, `comm_opN_opA`, `comm_opN_opAdag`).
+- [`Defs.lean`](Papers/arxiv_2305_18194/Defs.lean): Section 1 $\mathcal{R}(p,q)$-deformation data
+  (`RpqSystem`) and Sections 2–4 scale-coupled extension (`RpqCoupledSystem`);
+  $\mathcal{R}(p,q)$-numbers, factorials, binomial coefficients, descending factorials, and
+  fixed-dual variants; Jagannathan–Srinivasa `(p, q)`-numbers, factorials, and binomials via
+  `QCalculus.{pqInt, pqFactorial, pqBinom}` (and `QAnalogue` one-parameter bridges); concrete
+  systems (`jsRpqSystem`, `charalambidesRpqSystem`, `cjRpqSystem`, `quesneRpqSystem`);
+  `nonvacuity_standing_hypotheses`; and the quantum algebra $\mathcal{A}_{\mathcal{R}(p,q)}$
+  realization on entire holomorphic functions
+  `EntireHolo := TauCeti.holomorphicFunctions (⊤ : TopologicalSpace.Opens ℂ)`
+  ($\mathcal{O}(\mathbb{C})$) with `polyToEntireHolo` (`opA_comp_opAdag`, `opAdag_comp_opA`,
+  `comm_opN_opA`, `comm_opN_opAdag`, `comm_opN_opA_apply`, `comm_opN_opAdag_apply`).
 - [`HypergeometricSums.lean`](Papers/arxiv_2305_18194/HypergeometricSums.lean): Sound `(p, q)`-Cauchy–Vandermonde and
   multiset-Vandermonde identities, plus repaired `(p, q)`-hypergeometric sum identities
   (`pq_hs1_band_repaired`, `charalambides_hs2`, `pq_hs2_repaired`, `pq_hsa_repaired`,
@@ -383,12 +418,12 @@ mathematically sound repaired `(p, q)`-hypergeometric identities and `(p, q)`-Fe
 - [`HypergeometricRefutations.lean`](Papers/arxiv_2305_18194/HypergeometricRefutations.lean): Formal disproofs of
   Proposition 2.1, Theorem 2.2, Remark 2.3(a), and `main.tex:1052`.
 - [`FermiDiracModel.lean`](Papers/arxiv_2305_18194/FermiDiracModel.lean): Single-urn `PMF` normalization
-  (`charalambides_singleUrn_hasSum`), independent Bernoulli trials on `PMF`, exact sum law
-  (`pq_bernoulli_sum_law`), and conditional Fermi–Dirac law (`pqFermiDiracPMF`,
-  `pq_bernoulli_cond_eq_fermiDirac`, `pq_bernoulli_filter_map_eq_fermiDirac`).
+  (`singleUrnPMF`, `isProbDist_singleUrnWeight`, `charalambides_singleUrn_hasSum`), independent
+  Bernoulli trials on `PMF`, exact sum law (`pq_bernoulli_sum_law`), and conditional Fermi–Dirac law
+  (`pqFermiDiracPMF`, `pq_bernoulli_cond_eq_fermiDirac`, `pq_bernoulli_filter_map_eq_fermiDirac`).
 - [`FermiDiracMoments.lean`](Papers/arxiv_2305_18194/FermiDiracMoments.lean): Exact repaired univariate and bivariate
   marginals, mean, variance, weighted second moment, mixed factorial moments, and non-positive
-  covariance (`pq_fermiDirac_cov_nonpos`) for `pqFermiDiracPMF`.
+  covariance (`pq_fermiDirac_cov_nonpos`) for `pqFermiDiracPMF` across the full `n ≤ k + 3` domain.
 - [`FermiDiracRefutations.lean`](Papers/arxiv_2305_18194/FermiDiracRefutations.lean): Formal disproofs of Theorems
   3.1–3.5 and Section 3.2(b).
 - [`BoseEinsteinModel.lean`](Papers/arxiv_2305_18194/BoseEinsteinModel.lean): Independent geometric trials on `PMF ℕ`,

@@ -75,7 +75,7 @@ Corresponds to `main.tex`:
 ## Formalization Notes
 
 In the proof of the hereditary edge-density list-coloring corollary in Section 2 of
-`arXiv:2312.03563v1`, a set $S$ of size $t + 1$ with at most $r(t + 1)$ edges has degree sum
+`arXiv:2312.03563v6`, a set $S$ of size $t + 1$ with at most $r(t + 1)$ edges has degree sum
 $2 e(S) \le 2 r (t + 1)$, guaranteeing a vertex of degree at most $\lfloor 2r \rfloor$ rather than
 $\lfloor r \rfloor$ (for $K_3$ with $r = 1$, every $S \subseteq V(K_3)$ satisfies $e(S) \le |S|$,
 yet $\chi_\ell(K_3) = 3 > 2$; see `hereditary_edge_bound_completeGraph_fin3` and

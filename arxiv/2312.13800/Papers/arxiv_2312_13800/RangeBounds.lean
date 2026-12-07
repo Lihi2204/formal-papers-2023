@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.MeasurableSpace.Analytic
 /-!
 # Range Dimension Lower Bounds and Exact Formulas (`arXiv:2312.13800`, Section 6)
 
-This module completes the formalization of Section 6 of Kern–Pleschberger (`arXiv:2312.13800v1`)
+This module completes the formalization of Section 6 of Kern–Pleschberger (`arXiv:2312.13800v2`)
 under standard Lean axioms. Re-exporting the random-cover upper bounds from
 `Papers.arxiv_2312_13800.RangeUpperBound`, it establishes the energy-method lower bounds and
 exact almost-sure Hausdorff dimension formulas for the drifted range

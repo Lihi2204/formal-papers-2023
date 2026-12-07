@@ -49,7 +49,7 @@ weight-dependent random connection models* (`arXiv:2311.04023`).
 ## Source correspondence
 
 - `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex`
-  (Section 2, `arXiv:2311.04023v2`):
+  (Section 2, `arXiv:2311.04023v3`):
   - Marked Poisson vertex set $\mathcal{X}$ on $\mathbb{R}^d \times (0, 1)$ with intensity
     $\lambda$: `MarkedPoint`, `MarkedConfig`, `markedLebesgueMeasure`, `wdrcmMeasure`.
   - Connection probability functional $\mathbf{p}(\mathbf{x}, \mathbf{y}, \mathcal{X} \setminus
@@ -622,7 +622,7 @@ theorem pts_shiftMarkedConfig {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) (ξ : M
     Prod.exists, Prod.mk_add_mk, add_zero]
 
 /-- Generalized Weight-Dependent Random Connection Model (GWDRCM) on
-$\mathbb{R}^d \times (0, 1)$ (Section 2 of `arXiv:2311.04023v2`). -/
+$\mathbb{R}^d \times (0, 1)$ (Section 2 of `arXiv:2311.04023v3`). -/
 structure GeneralizedWDRCM (d : ℕ) where
   /-- Edge connection probability functional $\mathbf{p}(\mathbf{x}, \mathbf{y}, \eta) \in [0, 1]$.
   -/
@@ -685,7 +685,7 @@ theorem connectionGraph_adj_iff {d : ℕ} (M : GeneralizedWDRCM d) (ω : WDRCMSa
       x ≠ y ∧ ω.2 s(indexOfPt ω.1 x.1, indexOfPt ω.1 y.1) <
         M.p x.1 y.1 (ω.1.eraseSet {x.1, y.1}) := Iff.rfl
 
-/-- Monotonicity hypothesis (Section 2 of `arXiv:2311.04023v2`): adding vertices to the ambient
+/-- Monotonicity hypothesis (Section 2 of `arXiv:2311.04023v3`): adding vertices to the ambient
 configuration cannot decrease connection probabilities between existing vertices. -/
 def IsMonotone {d : ℕ} (M : GeneralizedWDRCM d) : Prop :=
   ∀ (x y : MarkedPoint d) (η₁ η₂ : MarkedConfig d),
@@ -696,7 +696,7 @@ theorem isMonotone_iff {d : ℕ} (M : GeneralizedWDRCM d) :
     IsMonotone M ↔ ∀ (x y : MarkedPoint d) (η₁ η₂ : MarkedConfig d),
       η₁.pts ⊆ η₂.pts → M.p x y η₁ ≤ M.p x y η₂ := Iff.rfl
 
-/-- Classical Weight-Dependent Random Connection Model (Section 2 of `arXiv:2311.04023v2`):
+/-- Classical Weight-Dependent Random Connection Model (Section 2 of `arXiv:2311.04023v3`):
 connection probabilities $\varphi(u_x, u_y, |x - y|)$ depend only on the marks and spatial
 distance of the two endpoints, independently of $\lambda$ and surrounding vertices. -/
 structure ClassicalWDRCM (d : ℕ) where

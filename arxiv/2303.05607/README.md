@@ -1,20 +1,22 @@
 # An Improved Data Augmentation Scheme for Model Predictive Control Policy Approximation
 
-Lean 4 formalization of Dinesh Krishnamoorthy, *"An Improved Data Augmentation Scheme for Model Predictive Control Policy Approximation"*, `arXiv:2303.05607v1` (`10.1109/LCSYS.2023.3282383`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Dinesh Krishnamoorthy, *"An Improved Data Augmentation Scheme for Model Predictive Control Policy Approximation"*, `arXiv:2303.05607v2` (`10.1109/LCSYS.2023.3282383`).
 
 ## Source & Attribution
 
 - **Title**: *An Improved Data Augmentation Scheme for Model Predictive Control Policy Approximation*
 - **Author(s)**: Dinesh Krishnamoorthy
 - **Copyright**: Copyright © 2023 Dinesh Krishnamoorthy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.05607 (`arXiv:2303.05607v1`); DOI: https://doi.org/10.1109/LCSYS.2023.3282383; arXiv eess.SY (2023)
+- **Source**: https://arxiv.org/abs/2303.05607 (`arXiv:2303.05607v2`); DOI: https://doi.org/10.1109/LCSYS.2023.3282383; arXiv eess.SY (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all analytical definitions, assumptions, algorithmic iterations, remarks, and theoretical error bounds in Sections I–II of `arXiv:2303.05607v1` (`main_PredCorrDataAug.tex`):
+This formalization covers all analytical definitions, assumptions, algorithmic iterations, remarks, and theoretical error bounds in Sections I–II of `arXiv:2303.05607v2` (`main_PredCorrDataAug.tex`):
 
 - Finite-horizon discrete-time MPC (`Eq:MPC`) bridged to `PaperLib.Optimization.ModelPredictiveControl.Stability`, single-shooting NLP transcription (`MPCProblem.singleShootingNLP`), parametric NLP transcription (`Eq:NLP`, unified with `Optimization.ParametricNLP`), and active-set KKT optimality conditions (`Eq:KKTcompact`, `asm:TwiceDifferentiable`, `asm:UniqueMinima`).
 - KKT Jacobian symmetry and nonsingularity under LICQ and SSOSC (`kktMatrix_isUnit_of_hasLICQ_hasSSOSC`), Fiacco's implicit $C^1$ local KKT branch (`exists_local_kkt_branch`) with open neighborhoods, local uniqueness, and persistence of LICQ, strict complementarity, SSOSC, and strict/isolated local optimality, plus Theorem 1 linear predictor error bounds (`thm:DataAugment`, `Eq:Taylor`, `Eq:SensitivityUpdate1`).
@@ -41,7 +43,7 @@ Numerical MATLAB/IPOPT/CasADi runtime benchmarks and closed-loop simulation plot
 
 ## Formalization Notes
 
-All statements below compare compiled text in `main_PredCorrDataAug.tex` (`arXiv:2303.05607v1`) with the exact hypotheses formalized in `Papers/arxiv_2303_05607/`. Every counterexample is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with all standing hypotheses of Assumptions 1 and 2 verified.
+All statements below compare compiled text in `main_PredCorrDataAug.tex` (`arXiv:2303.05607v2`) with the exact hypotheses formalized in `Papers/arxiv_2303_05607/`. Every counterexample is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with all standing hypotheses of Assumptions 1 and 2 verified.
 
 ### 1. Global and Stationarity-Only Sublevel Set in Theorem 3 (`\label{thm:MaxD2}`, `\eqref{Eq:Errorbound}`) and Algorithm 1
 

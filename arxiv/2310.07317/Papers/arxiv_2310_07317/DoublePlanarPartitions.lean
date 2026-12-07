@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Aicardi, "Fuss-Catalan
-   Triangles", arXiv:2310.07317 (v1), https://arxiv.org/abs/2310.07317v1. Original paper copyright
+   Triangles", arXiv:2310.07317 (v2), https://arxiv.org/abs/2310.07317v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,10 +14,10 @@ public import Papers.arxiv_2310_07317.FirstBoxSplitting
 public import Papers.arxiv_2310_07317.TriangleFormula
 
 /-!
-# Double Planar Partitions and Box Enumeration (`arXiv:2310.07317v1`, Section 3.1)
+# Double Planar Partitions and Box Enumeration (`arXiv:2310.07317v2`, Section 3.1)
 
 Formalization of the Section 3.1 Proposition of Francesca Aicardi, *"Fuss-Catalan Triangles"*
-(`arXiv:2310.07317v1`), proving that the Fuss–Catalan triangle entry $T^3(n, k)$ counts the number
+(`arXiv:2310.07317v2`), proving that the Fuss–Catalan triangle entry $T^3(n, k)$ counts the number
 of double planar partitions in $\mathcal{P}\mathcal{P}_n$ whose diagrams of arcs and ties have
 $n - k$ boxes, together with the $A^3_n$ cardinality corollary and Lean counterexamples witnessing
 the Section 3.1 proof errata (equation (`incon`) and Figure 2 (`F2`)).

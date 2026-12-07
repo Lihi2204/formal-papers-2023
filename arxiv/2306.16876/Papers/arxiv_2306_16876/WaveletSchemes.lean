@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shivani Aeri, Rakesh Kumar,
 Dumitru Baleanu, and Kottakkaran Sooppy Nisar, "Vieta-Lucas Wavelet based schemes
-for the numerical solution of the singular models", arXiv:2306.16876 (v1),
+for the numerical solution of the singular models", arXiv:2306.16876 (v2),
 https://arxiv.org/abs/2306.16876v1. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ weighted-residual numerical schemes—Collocation, Tau, and Galerkin—for secon
 ordinary differential equations, together with general polynomial exactness at dilation level
 `k = 1` and exact scheme recovery on the benchmark models from Sections 6 and 8 of Shivani Aeri,
 Rakesh Kumar, Dumitru Baleanu, and Kottakkaran Sooppy Nisar, *"Vieta-Lucas Wavelet based schemes
-for the numerical solution of the singular models"*, `arXiv:2306.16876v1`:
+for the numerical solution of the singular models"*, `arXiv:2306.16876v2`:
 
 1. **Wavelet trial expansion, operational-matrix residual, and boundary conditions**:
    `waveletApprox`, `waveletResidual` (in both column-vector `mulVec` and row-vector `vecMul`
@@ -99,7 +99,7 @@ for the numerical solution of the singular models"*, `arXiv:2306.16876v1`:
 
 ## Source correspondence
 
-* `arXiv:2306.16876v1` (`main.tex`):
+* `arXiv:2306.16876v2` (`main.tex`):
   - Section 6 (`\label{sec6}`, lines 501–603):
     - Wavelet series ansatz and operational-matrix derivatives (`\label{7d}`–`\label{7f}`,
       lines 516–528): `waveletApprox`, `truncatedWaveletSeries_eq_waveletApprox`,

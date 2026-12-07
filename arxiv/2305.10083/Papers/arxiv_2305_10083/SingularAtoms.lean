@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.DeFinetti
 # Hybrid Singular Example, Base Diffuseness, and Purely Atomic Singular Dichotomy
 
 This module completes Section 3.3 (`Singular case`) and its proofs in Section 4 of Sariev and
-Savov (`arXiv:2305.10083v1`) for exchangeable measure-valued Pólya urn sequences (MVPS):
+Savov (`arXiv:2305.10083v4`) for exchangeable measure-valued Pólya urn sequences (MVPS):
 1. **Hybrid singular / absolutely-continuous example**: piecewise kernel `hybridSingularKernel`,
    regime separation, reversibility, regular conditional distribution given `hybridSigma`,
    exchangeability, directing stick-breaking law, and $\mathcal{N}(0, 1)$ witness.
@@ -49,7 +49,7 @@ Savov (`arXiv:2305.10083v1`) for exchangeable measure-valued Pólya urn sequence
   `symmDiracKernel`, `exists_symmDirac_gaussianReal_discrete_singular_example`.
 
 ## Source correspondence
-- Section 3.3 lines 357–380 in `manuscript_submit_arxiv.tex`:
+- Section 3.3, Example 3.16 (lines 383–411) in `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `hybridSingularKernel`, `hybridSingularKernel_lebesgue_decomposition`,
   `setLIntegral_hybridSingularKernel_symm`, `compProd_hybridSingularKernel_symm`,
   `setLIntegral_iter_hybridSingularKernel_symm`, `hybridSigma`, `hybridSingularRCDKernel`,
@@ -57,11 +57,11 @@ Savov (`arXiv:2305.10083v1`) for exchangeable measure-valued Pólya urn sequence
   `IsMVPS.ae_directing_eq_and_hasLaw_hybridSingularKernel`,
   `IsMVPS.ae_directing_eq_and_hasLaw_hybridSingularKernel_unit_theta`,
   `exists_hybridSingularKernel_gaussianReal_example`.
-- Section 3.3 lines 382–384 in `manuscript_submit_arxiv.tex`:
+- Section 3.3 (lines 413–415) in `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `IsMVPS.isBalancedKernel_and_nullSingletonClass_of_ae_mutuallySingular`,
   `IsMVPS.isBalancedKernel_and_nullSingletonClass_of_mutuallySingular`.
-- `\label{result:singular:discrete:atoms}` (lines 386–390, proof lines 769–782) in
-  `manuscript_submit_arxiv.tex`:
+- Section 3.3, Proposition 3.17 (lines 417–420, Section 4 proof lines 955–969) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `diffusePart_eq_zero_iff_exists_countable_compl_eq_zero`,
   `IsMVPS.ae_singleton_pos_and_eq_or_mutuallySingular_of_ae_mutuallySingular_of_ae_diffusePart`,
   `IsMVPS.ae_singleton_pos_and_curried_eq_or_mutuallySingular_of_ae_diffusePart`,
@@ -285,7 +285,6 @@ def hybridSigma (ν : Measure 𝕏) (S : Set 𝕏) : MeasurableSpace 𝕏 where
         exact Or.inl (measure_iUnion_null_iff.mpr fun n ↦ (hf n).2.resolve_right (hex n))⟩
 
 /-- Membership of $A \subseteq \mathbb{X}$ in `hybridSigma ν S`. -/
-@[simp]
 lemma measurableSet_hybridSigma_iff {ν : Measure 𝕏} {S A : Set 𝕏} :
     MeasurableSet[hybridSigma ν S] A ↔ MeasurableSet A ∧ (cond ν Sᶜ A = 0 ∨ cond ν Sᶜ A = 1) :=
   Iff.rfl
@@ -387,7 +386,8 @@ theorem IsMVPS.exchangeable_hybridSingularKernel [StandardBorelSpace 𝕏]
   have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
   have hm := isMarkovKernel_hybridSingularKernel ν hS hSc
   have hbal : IsBalancedKernel ν (hybridSingularKernel ν hS) :=
-    ⟨1, one_pos, Eventually.of_forall fun x ↦ by have := hm.isProbabilityMeasure x; simp⟩
+    isBalancedKernel_iff.mpr
+      ⟨1, one_pos, Eventually.of_forall fun x ↦ by have := hm.isProbabilityMeasure x; simp⟩
   refine h.exchangeable_of_isBalanced_of_isRegularCondDist hbal (hybridSigma_le ν S)
     (isRegularCondDist_hybridSingularRCDKernel ν hS hSc) (Eventually.of_forall fun x ↦ ?_)
   have := hm.isProbabilityMeasure x
@@ -603,8 +603,9 @@ theorem exists_mvps_directing_law_ne_unnormalized_singular_stickBreaking :
   have hm_real : ∀ x : ℝ, (R x).real univ = 2 := fun x ↦ by
     rw [measureReal_def, hR_univ x]; norm_num
   have hR_rep : IsReplacementKernel R :=
-    ⟨fun x ↦ ⟨by rw [hR_univ x]; exact ENNReal.ofNat_lt_top⟩,
-      fun x ↦ ⟨fun h0 ↦ by have h2 := hR_univ x; rw [h0] at h2; simp at h2⟩⟩
+    isReplacementKernel_iff.mpr
+      ⟨fun x ↦ ⟨by rw [hR_univ x]; exact ENNReal.ofNat_lt_top⟩,
+        fun x ↦ ⟨fun h0 ↦ by have h2 := hR_univ x; rw [h0] at h2; simp at h2⟩⟩
   have hMVPS : IsMVPS P X 2 ν R := isMVPS_mvpsTrajLaw (by norm_num) ν hR_rep
   have : IsProbabilityMeasure P := hMVPS.isProbabilityMeasure_P
   have hnorm : normalizeKernel R = R₀ := by
@@ -724,7 +725,7 @@ theorem IsMVPS.isBalancedKernel_and_nullSingletonClass_of_ae_mutuallySingular
   have hbal : IsBalancedKernel ν R := (h.isBalancedKernel_or_iIndepFun_of_exchangeable
     hexch).resolve_right fun hiid ↦ hnot_iid hiid.1
   refine ⟨hnot_iid, hbal, ⟨fun z ↦ ?_⟩⟩
-  by_contra hνz; obtain ⟨m, hm_pos, hm_ae⟩ := hbal
+  by_contra hνz; obtain ⟨m, hm_pos, hm_ae⟩ := isBalancedKernel_iff.mp hbal
   let K : Kernel 𝕏 𝕏 := normalizeKernel R
   have : IsMarkovKernel K := hR.isMarkovKernel_normalizeKernel
   let θ' : ℝ := θ / m; have hθ' : 0 < θ' := div_pos h.theta_pos hm_pos
@@ -815,8 +816,9 @@ private lemma exists_ae_set_atomic_singular_dichotomy [StandardBorelSpace 𝕏]
   let _ := upgradeStandardBorel 𝕏
   have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
   have hR : IsReplacementKernel R := h.isReplacementKernel
-  obtain ⟨_, ⟨m, hm_pos, hm_ae⟩, _⟩ :=
+  obtain ⟨_, hbal, _⟩ :=
     h.isBalancedKernel_and_nullSingletonClass_of_ae_mutuallySingular hexch hsing
+  obtain ⟨m, hm_pos, hm_ae⟩ := isBalancedKernel_iff.mp hbal
   let K : Kernel 𝕏 𝕏 := normalizeKernel R
   have hKm : IsMarkovKernel K := hR.isMarkovKernel_normalizeKernel
   have hK : IsMVPS P X (θ / m) ν K :=
@@ -824,13 +826,13 @@ private lemma exists_ae_set_atomic_singular_dichotomy [StandardBorelSpace 𝕏]
   have hjoint := hK.compProd_symm_of_exchangeable hexch
   obtain ⟨C₀, _, hνC₀, hC₀_fib⟩ := hK.exists_ae_univ_kernel_eq_on_fiber_of_exchangeable hexch
   have hpos_eq : ∀ x : 𝕏, (K x).positiveSingletons = (R x).positiveSingletons := fun x ↦ by
-    have := hR.1 x
+    have := hR.isFiniteMeasure x
     have hc0 : (R x univ)⁻¹ ≠ 0 := ENNReal.inv_ne_zero.mpr (measure_ne_top (R x) univ)
     ext y; simp [Measure.mem_positiveSingletons_iff, K, normalizeKernel_apply, smul_apply,
       smul_eq_mul, hc0]
   have hatom_compl : ∀ x : 𝕏, (R x).diffusePart = 0 → K x (K x).positiveSingletonsᶜ = 0 :=
     fun x hx0 ↦ by
-      have := hR.1 x
+      have := hR.isFiniteMeasure x
       have hR0 : R x (R x).positiveSingletonsᶜ = 0 :=
         calc R x (R x).positiveSingletonsᶜ
             = ((R x).atomicPart + (R x).diffusePart) (R x).positiveSingletonsᶜ := by
@@ -879,7 +881,7 @@ private lemma exists_ae_set_atomic_singular_dichotomy [StandardBorelSpace 𝕏]
         (hpos_eq x ▸ (Measure.mem_positiveSingletons_iff (K x) x).mpr hxD)),
     fun x ⟨hxC, hxD, hx_disc, hx_m⟩ y ⟨hyC, hyD, hy_disc, hy_m⟩ ↦ ?_⟩
   have hR_eq : ∀ z : 𝕏, (R z).real univ = m → R z = ENNReal.ofReal m • K z := fun z hz_m ↦ by
-    have := hR.1 z
+    have := hR.isFiniteMeasure z
     have huniv : R z univ = ENNReal.ofReal m := by
       rw [← ENNReal.ofReal_toReal (measure_ne_top (R z) univ), ← measureReal_def, hz_m]
     simpa [K, huniv] using (hR.smul_normalizeKernel z).symm
@@ -1037,7 +1039,8 @@ theorem exists_symmDirac_gaussianReal_discrete_singular_example :
     simpa [ν] using gaussianReal_map_neg (μ := 0) (v := 1)
   have hMVPS : IsMVPS P X 1 ν R :=
     isMVPS_mvpsTrajLaw one_pos ν (isReplacementKernel_of_isMarkovKernel R)
-  have hbal1 : IsBalancedKernel ν R := ⟨1, one_pos, Eventually.of_forall fun _ ↦ by simp⟩
+  have hbal1 : IsBalancedKernel ν R :=
+    isBalancedKernel_iff.mpr ⟨1, one_pos, Eventually.of_forall fun _ ↦ by simp⟩
   have hexch : Exchangeable P X :=
     hMVPS.exchangeable_of_isBalanced_of_isRegularCondDist hbal1 evenBorelSigma_le
       (isRegularCondDist_symmDiracRCDKernel hsymm)

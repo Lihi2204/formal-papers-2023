@@ -1,5 +1,7 @@
 # Fixed Point Conditions for Non-Coprime Actions (`arxiv-2308.12286`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Michael C. Burkhart, *Fixed point conditions for non-coprime actions*
 (`arXiv:2308.12286v1`, DOI `10.1017/prm.2023.96`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero imported megatheorems.
@@ -44,7 +46,7 @@ is a finite supersoluble group of order $162$ (`isSupersolvable_counterexampleG`
 $N_0 = \mathrm{inl}(N) \trianglelefteq G$ normal, non-abelian, and nilpotent, complemented by
 $J_0 = \mathrm{inr}(D_3)$.
 
-Consider the 18-element subgroup `counterexampleH` $\le G$ defined by
+Consider the 18-element subgroup `Papers.arxiv_2308_12286.counterexampleH` $\le G$ defined by
 $$H = \{ ((x, 0, -x), r_i) : x, i \in \mathbb{F}_3 \} \cup \{ ((x, -1, x), \mathrm{sr}_i) : x, i \in \mathbb{F}_3 \}.$$
 As verified in `prop_nil_split_counterexample`:
 
@@ -117,7 +119,8 @@ are $G$-conjugate by hypothesis) and hence $G$-conjugate by Lemma 2 (`cohomol_de
 We prove Corollary 2 directly from `Papers.arxiv_2308_12286.lem_nil` under standard Lean
 axioms in `Papers.arxiv_2308_12286.cor_nil`, together with the non-trivial, non-abelian nilpotent
 inhabitation witness `Papers.arxiv_2308_12286.cor_nil_nonvacuous` on the 54-element supersoluble
-group $\mathrm{Heis}_3(\mathbb{F}_3) \rtimes C_2$.
+group $\mathrm{Heis}_3(\mathbb{F}_3) \rtimes C_2$. No downstream results are left unformalized due
+to Theorem 2.
 
 ## Source & Attribution
 
@@ -128,28 +131,6 @@ group $\mathrm{Heis}_3(\mathbb{F}_3) \rtimes C_2$.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Two compiled claims in Section 3 are formally refuted under standard Lean axioms
-(`propext`, `Classical.choice`, `Quot.sound`); see [Formalization Notes](#formalization-notes) for
-mathematical details:
-
-- **Proposition 3** (`cohomol_decomp.tex:370`,
-  `arXiv:2308.12286v1`): Formally disproved by
-  `Papers.arxiv_2308_12286.refutes_prop_nil_split`, backed by the explicit 162-element
-  supersoluble semidirect product and 18-element supplementing subgroup
-  `Papers.arxiv_2308_12286.counterexampleH` verified in
-  `Papers.arxiv_2308_12286.prop_nil_split_counterexample`.
-- **Theorem 2** (`cohomol_decomp.tex:142` and
-  `cohomol_decomp.tex:408`, `arXiv:2308.12286v1`): Formally disproved
-  by `Papers.arxiv_2308_12286.refutes_thm_nil` via the transitive action on the 9-element coset
-  space of `counterexampleH`, with joint standing-hypothesis non-vacuity verified in
-  `Papers.arxiv_2308_12286.refuted_hypotheses_inhabited`.
-- **Downstream results not formalized (depend on refuted Theorem 2)**: None. (Corollary 2
-  at `cohomol_decomp.tex:420` is deduced in the paper from Theorem 2, but its statement holds and is
-  proved directly under standard Lean axioms from Lemma 2 in `Papers.arxiv_2308_12286.cor_nil`
-  with non-vacuity witness `Papers.arxiv_2308_12286.cor_nil_nonvacuous`.)
 
 ## Module Map
 

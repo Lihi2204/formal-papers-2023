@@ -53,14 +53,14 @@ discrete transition kernels `X → PMF X` under standard Lean axioms.
   (`dualLowerBound_universal_le_fRdpf`), whereas evaluating `dualLowerBoundVal` at a suboptimal
   feasible channel can exceed $R(D, P)$ (`lemma3_counterexample_suboptimal_Q`).
 - Section IV, Theorem 4 (`arXiv:2305.04604v1`, `man_v7_ISIT.tex:390-410`): two discrepancies occur
-  in equations (12)–(14):
-  1. Equation (14) (`man_v7_ISIT.tex:404`) prints the second sum of $\tilde{W}[\tilde{q}^{(n)}]$
+  in equations (11)–(13):
+  1. Equation (13) (`man_v7_ISIT.tex:404`) prints the second sum of $\tilde{W}[\tilde{q}^{(n)}]$
      with outer weight $p_x(\hat{x})$ (`wTildeLiteral`) rather than $\tilde{q}^{(n+1)}(\hat{x})$
      (`wTilde`). With outer weight $p_x(\hat{x})$ the lower bound can exceed $R(D, P)$
      (`thm4_counterexample_wTildeLiteral`), while outer weight $\tilde{q}^{(n+1)}(\hat{x})$ restores
      the exact mutual information identity (`mutualInfo_tiltedChannel_eq_wTilde`) and upper bound
      (`fRdpf_le_wTilde_upperBound`).
-  2. Even with the repaired `wTilde`, the lower bound of equation (12)
+  2. Even with the repaired `wTilde`, the lower bound of equation (11)
      (`-s₁ * D - s₂ * P + wTilde - Real.log c_max ≤ R(D, P)`) can strictly fail for a general
      auxiliary distribution $v \ne \tilde{q}^{(n+1)}$ (`thm4_counterexample_wTilde_general_v`),
      because `wTilde = dualReducedObj + s₂ * fBregmanDiv` exceeds the universal dual lower bound by
@@ -1183,7 +1183,7 @@ private lemma gibbs_term_lt {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hne : a ≠ b
   rw [Real.log_div ha.ne' hb.ne']; linarith
 
 /-- Counterexample showing that even with the repaired functional `wTilde` (outer weight
-$\tilde{q}^{(n+1)}(\hat{x})$ in eq. (14)), the Theorem 4 lower bound eq. (12)
+$\tilde{q}^{(n+1)}(\hat{x})$ in eq. (13)), the Theorem 4 lower bound eq. (11)
 (`-s₁ * D - s₂ * P + wTilde - Real.log c_max ≤ R(D, P)`) can strictly fail for a general auxiliary
 distribution $v \ne \tilde{q}^{(n+1)}$, even at an exact fixed point where $c \equiv 1$ and
 $\omega = 0$. -/

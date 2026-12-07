@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Dmitrii A. Serkov, "On a construction of a partially
    non-anticipative multiselector and its applications to dynamic optimization
-   problems", arXiv:2305.00306 (v1), https://arxiv.org/abs/2305.00306.
+   problems", arXiv:2305.00306 (v2), https://arxiv.org/abs/2305.00306.
    Copyright (c) 2023 Dmitrii A. Serkov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of Section 5.3 (Example 3) of Dmitrii A. Serkov, *On a construction of a partially
 non-anticipative multiselector and its applications to dynamic optimization problems*
-(`arXiv:2305.00306v1`), analyzing an approaching differential game on $[0, 2]$ governed by the
+(`arXiv:2305.00306v2`), analyzing an approaching differential game on $[0, 2]$ governed by the
 scalar Cauchy problem $\dot x(t) = u(t) - v(t)$, $x(0) = 0$, with countable piecewise-constant
 control and disturbance sets $\mathbf{U} = \{u_i \mid i \in \mathbb{N}_+\}$ and
 $\mathbf{V} = \{v_i \mid i \in \mathbb{N}_+\}$ and terminal target $x(2) \ge 0$.
@@ -78,7 +78,7 @@ All declarations reside in the `Papers.arxiv_2305_00306` namespace:
 
 ## Source correspondence
 
-Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v1`),
+Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v2`),
 Section 5.3 (`\label{ex3}`, lines 1257–1393):
 
 - Eqs. `\label{sys5}`, `\label{UV-def51}` (lines 1272–1295):
@@ -113,7 +113,7 @@ Section 5.3 (`\label{ex3}`, lines 1257–1393):
 
 ## Formalization Notes
 
-- Statement discrepancy in `arXiv:2305.00306v1`, Section 5.3, Eq. `(72)` (`\label{ana-be0-ex5}`,
+- Statement discrepancy in `arXiv:2305.00306v2`, Section 5.3, Eq. `(72)` (`\label{ana-be0-ex5}`,
   lines 1358–1361): the source states $\langle \beta \rangle_{H_\tau} = \beta$ for $\tau \in [0, 1]$
   and arbitrary $\beta \sqsubseteq \alpha$. Because $\mathbf{V}(v \mid H_\tau) = \mathbf{V}$ for
   $\tau \le 1$, any control $u \in \beta(v)$ satisfies

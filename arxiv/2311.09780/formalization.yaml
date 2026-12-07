@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2311.09780"
     source_category: "arxiv"
     arxiv: "2311.09780"
+    arxiv_version: "v1"
     submitted_date: "2023-11-16"
     doi: "10.4204/EPTCS.395.6"
     venue: "EPTCS 395, 2023, pp. 77-94"

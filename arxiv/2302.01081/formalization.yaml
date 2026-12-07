@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2302.01081"
     source_category: "arxiv"
     arxiv: "2302.01081"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-02-02"
     updated_date: "2024-10-01"
     venue: "Appl. Gen. Topol. 25(2) (2024) 375-383"

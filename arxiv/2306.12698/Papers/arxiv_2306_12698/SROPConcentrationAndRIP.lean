@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Leblanc, Mathias Hofer, Siddharth
    Sivankutty, Hervé Rigneault, Laurent Jacques, "Interferometric lensless imaging: rank-one
-   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v1),
-   https://arxiv.org/abs/2306.12698v1, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
+   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v3),
+   https://arxiv.org/abs/2306.12698v3, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,10 +65,9 @@ and the complex hollow Hanson–Wright sub-gamma inequality under standard Lean 
 
 ## Source correspondence
 
-Corresponds to `paper.tex` (`arXiv:2306.12698v1`):
-- Section IV-A: Assumption A.6 (`\label{h:sketch-distrib}`,
-  `paper.tex:654-658`).
-- Section IV-C: `\label{eq:deb-z}` (`paper.tex:688-691`).
+Corresponds to `paper.tex` (`arXiv:2306.12698v3`):
+- Section IV-A: Assumption A.6 (`paper.tex:654-658`).
+- Section IV-C: Eq. (23) (`paper.tex:688-691`).
 - Appendix C: Lemma 4 and the Hanson–Wright MGF engine for
   Lemma 5.
 
@@ -318,12 +317,10 @@ theorem enorm_integral_norm_le_psi1ENorm {Ω E : Type*} [MeasurableSpace Ω]
   have h1 : ENNReal.ofReal (∫ ω, ‖Z ω‖ ∂P) ≤ eLpNorm Z (ENNReal.ofReal 1) P := by
     rw [ENNReal.ofReal_one]
     by_cases hZm : AEStronglyMeasurable Z P
-    · rw [eLpNorm_one_eq_lintegral_eNorm hZm]
-      by_cases hint : Integrable (fun ω ↦ ‖Z ω‖) P
-      · rw [ofReal_integral_eq_lintegral_ofReal hint (Filter.Eventually.of_forall fun _ ↦
-          norm_nonneg _)]
-        exact lintegral_mono fun ω ↦ by rw [ofReal_norm]
-      · rw [integral_undef hint, ENNReal.ofReal_zero]; exact bot_le
+    · rw [eLpNorm_one_eq_lintegral_eNorm hZm,
+        ← Real.eNorm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
+      exact (eNorm_integral_le_lintegral_eNorm _).trans_eq
+        (lintegral_congr fun ω ↦ by simp)
     · have htop : eLpNorm Z 1 P = ⊤ := by simp [eLpNorm, hZm]
       rw [htop]; exact le_top
   refine h1.trans (le_trans ?_ (le_iSup
@@ -1042,7 +1039,7 @@ theorem integral_sropOp_eq_zero_of_isHollow {Q M : ℕ}
     {α : Fin M → Fin Q → Ω → ℂ} {μ₂ μ₄ : ℝ} (h : IsSROPSketchDist P α μ₂ μ₄)
     {I : Matrix (Fin Q) (Fin Q) ℂ} (hHol : IsHollow I) (m : Fin M) :
     ∫ ω, sropOp (fun m' q ↦ α m' q ω) I m ∂P = 0 := by
-  have htr : I.trace = 0 := Finset.sum_eq_zero fun q _ ↦ hHol q
+  have htr : I.trace = 0 := Finset.sum_eq_zero fun q _ ↦ isHollow_iff.mp hHol q
   rw [integral_sropOp_eq_mu2_mul_trace_re h I m, htr, Complex.zero_re, mul_zero]
 
 /-- Isotropy of the SROP normal operator on hollow Hermitian matrices:
@@ -1055,9 +1052,9 @@ theorem integral_sropAdjoint_sropOp_of_isHollow {Q M : ℕ} (hM : 0 < M)
   rw [integral_sropAdjoint_sropOp_eq hM h hH q r]
   have hdiag : diagPart I q r = 0 := by
     by_cases hqr : q = r
-    · subst hqr; simp [hHol q]
+    · subst hqr; simp [isHollow_iff.mp hHol q]
     · simp [hqr]
-  have htr : I.trace = 0 := Finset.sum_eq_zero fun j _ ↦ hHol j
+  have htr : I.trace = 0 := Finset.sum_eq_zero fun j _ ↦ isHollow_iff.mp hHol j
   simp [hdiag, htr]
 
 /-- Second moment of a single SROP coordinate on a hollow Hermitian matrix:
@@ -1116,7 +1113,7 @@ theorem integral_sq_sropOp_of_isHollow {Q M : ℕ}
           simp_rw [integral_quad_term h m]
           refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
           by_cases hjk : j = k
-          · subst hjk; simp [hHol j]
+          · subst hjk; simp [isHollow_iff.mp hHol j]
           · rw [Finset.sum_eq_single j (fun q _ hqj ↦ Finset.sum_eq_zero fun r _ ↦ by
                 by_cases hqr : q = r
                 · subst hqr; simp [hjk]
@@ -1327,7 +1324,7 @@ theorem hasTwoSidedSubGammaMGF_sropOp_of_isHollow {Ω : Type*} [MeasurableSpace 
   let B : Matrix (Fin Q) (Fin Q) ℝ := Matrix.of fun j k ↦ (I j k).im
   have hA_off : A.offDiagPart = A := by
     ext j k; by_cases hjk : j = k
-    · subst hjk; simp [Matrix.offDiagPart_apply_diag, A, hHol j]
+    · subst hjk; simp [Matrix.offDiagPart_apply_diag, A, isHollow_iff.mp hHol j]
     · exact Matrix.offDiagPart_apply_of_ne A hjk
   have hA_sum_le : ∑ j : Fin Q, ∑ k : Fin Q, A j k ^ 2 ≤ frobNorm I ^ 2 := by
     rw [sq_frobNorm]
@@ -1428,7 +1425,7 @@ theorem hasTwoSidedSubGammaMGF_sropOp_of_isHollow {Ω : Type*} [MeasurableSpace 
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     by_cases hjk : j = k
-    · subst hjk; simp [B_sel, B, hHol j]
+    · subst hjk; simp [B_sel, B, isHollow_iff.mp hHol j]
     · have hterm_Λ (Λ : Finset (Fin Q)) :
           B_sel Λ j k * Z_sel Λ j ω * Z_sel Λ k ω =
             (-8 * B j k * X j ω * Y k ω) * (if j ∈ Λ ∧ k ∉ Λ then (1 : ℝ) else 0) := by

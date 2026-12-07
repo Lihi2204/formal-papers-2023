@@ -1,5 +1,7 @@
 # Mathematical Modeling of Trend Cycle: Fad, Fashion and Classic
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hyeong-Ohk Bae, Seung Yeon Cho, Jane Yoo, and Seok-Bae Yun, *Mathematical modeling of trend cycle: Fad, Fashion and Classic* (`arXiv:2304.10225v1`, 2023-04-20, https://arxiv.org/abs/2304.10225).
 
 ## Formalization Notes

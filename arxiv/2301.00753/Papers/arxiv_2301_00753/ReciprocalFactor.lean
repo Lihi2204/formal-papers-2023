@@ -41,11 +41,11 @@ of Dastbasteh and Shivji (`arXiv:2301.00753v1`):
   and only if `g(X) = h(X)` and `k(X) = 0`. While `g = h ∧ k = 0` is always sufficient, when
   `X^n - 1` has an irreducible factor `f` over `ZMod p` of even degree (so `f` splits over
   `𝔽_{p^2}`), `N_f` contains two `𝔽_{p^2}`-linear single-generator subcodes
-  `⟨(A(X) + ω) u_f(X)⟩` with `f ∣ c₀ A^2 - c₁ A - 1` (where `ω^2 = c₀ + c₁ ω`) for which
+  `⟨(A(X) + ω) u_f(X)⟩` with `f ∣ A^2 + c₁ A - c₀` (where `ω^2 = c₀ + c₁ ω`) for which
   `h(X) = 0 ≠ g(X)` and `k(X) ≠ 0` (e.g. `n = 3, p = 2, f = X^2 + X + 1, C = ⟨(X + ω)(X - 1)⟩`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial Submodule
 
@@ -151,7 +151,7 @@ theorem isLinearCyclicCode_of_genTriple_eq {p n : ℕ} [Fact p.Prime] {F : Type*
 /-- Exact componentwise characterization of `𝔽_{p^2}`-linearity for any `n` (`Nat.Coprime n p`):
 `C` is `𝔽_{p^2}`-linear iff for every `f ∈ irredFactors p n`, either `C ⊓ N_f = ⊥`,
 `C ⊓ N_f = N_f`, or `C ⊓ N_f = canonicalIrredSubcode (some A)` with
-`f ∣ C c₀ * A^2 - C c₁ * A - 1` where `ω^2 = c₀ + c₁ * ω`. -/
+`f ∣ A^2 + C c₁ * A - C c₀` where `ω^2 = c₀ + c₁ * ω`. -/
 theorem isLinearCyclicCode_iff_component_condition {p n : ℕ} [Fact p.Prime]
     (hcop : Nat.Coprime n p) {F : Type*} [Field F] [Algebra (ZMod p) F]
     {ω : F} [QuadraticBasis p F ω] (C : Submodule (ZMod p)[X] (PolyQuot F n)) :
@@ -164,7 +164,7 @@ theorem isLinearCyclicCode_iff_component_condition {p n : ℕ} [Fact p.Prime]
         ∃ A : {A : (ZMod p)[X] // A.natDegree < f.1.natDegree},
           C ⊓ componentSubmodule p F n f.1 =
             canonicalIrredSubcode p F ω n f.1 (some A) ∧
-          f.1 ∣ Polynomial.C c₀ * A.1 ^ 2 - Polynomial.C c₁ * A.1 - 1 := by
+          f.1 ∣ A.1 ^ 2 + Polynomial.C c₁ * A.1 - Polynomial.C c₀ := by
   intro c₀ c₁
   have hω2 : ω ^ 2 = algebraMap (ZMod p) F c₀ + algebraMap (ZMod p) F c₁ * ω :=
     eq_coordZero_add_coordOne_mul (p := p) (ω := ω) (ω ^ 2)
@@ -191,30 +191,33 @@ theorem isLinearCyclicCode_iff_component_condition {p n : ℕ} [Fact p.Prime]
     simp [mkPolyQuot_apply, ← map_mul, sq]
   have hmul_gen : ∀ (f : irredFactors p n) (A : (ZMod p)[X]),
       mkPolyQuot n (Polynomial.C ω) *
-        (componentGen p F n f.1 +
-          A • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1)) =
-      (Polynomial.C c₀ * A) • componentGen p F n f.1 +
-        (1 + Polynomial.C c₁ * A) •
+        (A • componentGen p F n f.1 +
+          mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1) =
+      Polynomial.C c₀ • componentGen p F n f.1 +
+        (A + Polynomial.C c₁) •
           (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1) := by
     intro f A
     have h2 : mkPolyQuot n (Polynomial.C ω) *
-        (A • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1)) =
-        (Polynomial.C c₀ * A) • componentGen p F n f.1 +
-          (Polynomial.C c₁ * A) •
+        (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1) =
+        Polynomial.C c₀ • componentGen p F n f.1 +
+          Polynomial.C c₁ •
             (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1) := by
       calc
         mkPolyQuot n (Polynomial.C ω) *
-            (A • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1))
-            = A • ((mkPolyQuot n (Polynomial.C ω) * mkPolyQuot n (Polynomial.C ω)) *
-                componentGen p F n f.1) := by
-                simp only [zmodPoly_smul_def, mkPolyQuot_apply]; ring
-        _ = A • (mkPolyQuot n (Polynomial.C (ω ^ 2)) * componentGen p F n f.1) := by rw [hCω2]
+            (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1)
+            = (mkPolyQuot n (Polynomial.C ω) * mkPolyQuot n (Polynomial.C ω)) *
+                componentGen p F n f.1 := by ring
+        _ = mkPolyQuot n (Polynomial.C (ω ^ 2)) * componentGen p F n f.1 := by rw [hCω2]
         _ = _ := by
               rw [hω2]
               simp only [zmodPoly_smul_def, mkPolyQuot_apply,
-                Polynomial.map_mul, Polynomial.map_C, map_add, map_mul, add_mul, mul_add]
+                Polynomial.map_C, map_add, map_mul, add_mul]
               ring
-    rw [mul_add, h2, add_smul, one_smul]
+    rw [mul_add, h2, add_smul]
+    have h1 : mkPolyQuot n (Polynomial.C ω) * (A • componentGen p F n f.1) =
+        A • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1) := by
+      simp only [zmodPoly_smul_def, mkPolyQuot_apply]; ring
+    rw [h1]
     abel
   have hdvd_of_smul : ∀ (f : irredFactors p n) (Q : (ZMod p)[X]),
       Q • componentGen p F n f.1 = 0 → f.1 ∣ Q := by
@@ -261,18 +264,11 @@ theorem isLinearCyclicCode_iff_component_condition {p n : ℕ} [Fact p.Prime]
       cases idx with
       | none =>
         exfalso
-        have hmem_w : mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1 ∈
-            C ⊓ componentSubmodule p F n f.1 := by
-          rw [hidx]; exact mem_fpSpan_iff₃.mpr ⟨1, one_smul _ _⟩
         have hmem_u : componentGen p F n f.1 ∈ C ⊓ componentSubmodule p F n f.1 := by
-          have h1 := hlin ω⁻¹ _ hmem_w.1
-          have h2 := hNf_lin f.1 ω⁻¹ _ hmem_w.2
-          have heq : mkPolyQuot n (Polynomial.C ω⁻¹) *
-              (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1) =
-              componentGen p F n f.1 := by
-            simp [mkPolyQuot_apply, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hω_ne]
-          rw [heq] at h1 h2
-          exact ⟨h1, h2⟩
+          rw [hidx]; exact mem_fpSpan_iff₃.mpr ⟨1, one_smul _ _⟩
+        have hmem_w : mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1 ∈
+            C ⊓ componentSubmodule p F n f.1 :=
+          ⟨hlin ω _ hmem_u.1, hNf_lin f.1 ω _ hmem_u.2⟩
         apply hlt.ne
         apply le_antisymm hlt.le
         rw [componentSubmodule_eq_sup_fpSpan (ω := ω) hcop f.2] at hmem_u hmem_w ⊢
@@ -292,52 +288,52 @@ theorem isLinearCyclicCode_iff_component_condition {p n : ℕ} [Fact p.Prime]
           ⟨hlin ω _ hgen_mem.1, hNf_lin f.1 ω _ hgen_mem.2⟩
         rw [hidx] at hmul_mem
         rcases mem_fpSpan_iff₃.mp hmul_mem with ⟨Q, hQ⟩
-        have hdiff : (Q - Polynomial.C c₀ * A.1) • componentGen p F n f.1 +
-            (Q * A.1 - (1 + Polynomial.C c₁ * A.1)) •
+        have hdiff : (Q * A.1 - Polynomial.C c₀) • componentGen p F n f.1 +
+            (Q - (A.1 + Polynomial.C c₁)) •
               (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1) = 0 := by
           have h1 : Q • canonicalIrredGenElem p F ω n f.1 (some A) -
               mkPolyQuot n (Polynomial.C ω) * canonicalIrredGenElem p F ω n f.1 (some A) = 0 :=
             sub_eq_zero.mpr hQ
           simp only [canonicalIrredGenElem_def, smul_add, ← mul_smul, hmul_gen] at h1
           calc
-            (Q - Polynomial.C c₀ * A.1) • componentGen p F n f.1 +
-                (Q * A.1 - (1 + Polynomial.C c₁ * A.1)) •
+            (Q * A.1 - Polynomial.C c₀) • componentGen p F n f.1 +
+                (Q - (A.1 + Polynomial.C c₁)) •
                   (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1)
-                = (Q • componentGen p F n f.1 +
-                    (Q * A.1) • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1)) -
-                  ((Polynomial.C c₀ * A.1) • componentGen p F n f.1 +
-                    (1 + Polynomial.C c₁ * A.1) •
+                = ((Q * A.1) • componentGen p F n f.1 +
+                    Q • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1)) -
+                  (Polynomial.C c₀ • componentGen p F n f.1 +
+                    (A.1 + Polynomial.C c₁) •
                       (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1)) := by
                   simp only [sub_smul]; abel
             _ = 0 := h1
         have hdisj := disjoint_iff.mp (disjoint_fpSpan_componentGen (ω := ω) hcop f.2)
-        have hbot_mem : (Q - Polynomial.C c₀ * A.1) • componentGen p F n f.1 ∈
+        have hbot_mem : (Q * A.1 - Polynomial.C c₀) • componentGen p F n f.1 ∈
             fpSpan (p := p) (componentGen p F n f.1) ⊓
               fpSpan (p := p) (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1) := by
           refine ⟨mem_fpSpan_iff₃.mpr ⟨_, rfl⟩, mem_fpSpan_iff₃.mpr
-            ⟨-(Q * A.1 - (1 + Polynomial.C c₁ * A.1)), ?_⟩⟩
+            ⟨-(Q - (A.1 + Polynomial.C c₁)), ?_⟩⟩
           calc
-            (-(Q * A.1 - (1 + Polynomial.C c₁ * A.1))) •
+            (-(Q - (A.1 + Polynomial.C c₁))) •
                 (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1)
-                = -((Q * A.1 - (1 + Polynomial.C c₁ * A.1)) •
+                = -((Q - (A.1 + Polynomial.C c₁)) •
                     (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1)) :=
                   neg_smul _ _
-            _ = -(-((Q - Polynomial.C c₀ * A.1) • componentGen p F n f.1)) := by
+            _ = -(-((Q * A.1 - Polynomial.C c₀) • componentGen p F n f.1)) := by
                   rw [eq_neg_of_add_eq_zero_right hdiff]
-            _ = (Q - Polynomial.C c₀ * A.1) • componentGen p F n f.1 := neg_neg _
+            _ = (Q * A.1 - Polynomial.C c₀) • componentGen p F n f.1 := neg_neg _
         rw [hdisj] at hbot_mem
-        change (Q - Polynomial.C c₀ * A.1) • componentGen p F n f.1 = 0 at hbot_mem
-        have hdvd1 : f.1 ∣ Q - Polynomial.C c₀ * A.1 := hdvd_of_smul f _ hbot_mem
-        have hdvd2 : f.1 ∣ Q * A.1 - (1 + Polynomial.C c₁ * A.1) :=
+        change (Q * A.1 - Polynomial.C c₀) • componentGen p F n f.1 = 0 at hbot_mem
+        have hdvd1 : f.1 ∣ Q * A.1 - Polynomial.C c₀ := hdvd_of_smul f _ hbot_mem
+        have hdvd2 : f.1 ∣ Q - (A.1 + Polynomial.C c₁) :=
           hdvd_of_smul f _ (by
             have h0 := hdiff
             rw [hbot_mem, zero_add] at h0
             have h0' := congrArg (fun z ↦ mkPolyQuot n (Polynomial.C ω⁻¹) * z) h0
             simp only [mul_zero] at h0'
             have heq : mkPolyQuot n (Polynomial.C ω⁻¹) *
-                ((Q * A.1 - (1 + Polynomial.C c₁ * A.1)) •
+                ((Q - (A.1 + Polynomial.C c₁)) •
                   (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1)) =
-                (Q * A.1 - (1 + Polynomial.C c₁ * A.1)) • componentGen p F n f.1 := by
+                (Q - (A.1 + Polynomial.C c₁)) • componentGen p F n f.1 := by
               simp only [zmodPoly_smul_def, mkPolyQuot_apply]
               have hinv : Ideal.Quotient.mk (Ideal.span ({X ^ n - 1} : Set F[X]))
                     (Polynomial.C ω⁻¹) *
@@ -346,12 +342,12 @@ theorem isLinearCyclicCode_iff_component_condition {p n : ℕ} [Fact p.Prime]
               rw [mul_left_comm (Ideal.Quotient.mk _ (Polynomial.C ω⁻¹)),
                 ← mul_assoc (Ideal.Quotient.mk _ (Polynomial.C ω⁻¹)), hinv, one_mul]
             rwa [heq] at h0')
-        have hcomb : f.1 ∣ (Q * A.1 - (1 + Polynomial.C c₁ * A.1)) -
-            (Q - Polynomial.C c₀ * A.1) * A.1 :=
-          dvd_sub hdvd2 (dvd_mul_of_dvd_left hdvd1 A.1)
-        have hid : (Q * A.1 - (1 + Polynomial.C c₁ * A.1)) -
-            (Q - Polynomial.C c₀ * A.1) * A.1 =
-            Polynomial.C c₀ * A.1 ^ 2 - Polynomial.C c₁ * A.1 - 1 := by ring
+        have hcomb : f.1 ∣ (Q * A.1 - Polynomial.C c₀) -
+            (Q - (A.1 + Polynomial.C c₁)) * A.1 :=
+          dvd_sub hdvd1 (dvd_mul_of_dvd_left hdvd2 A.1)
+        have hid : (Q * A.1 - Polynomial.C c₀) -
+            (Q - (A.1 + Polynomial.C c₁)) * A.1 =
+            A.1 ^ 2 + Polynomial.C c₁ * A.1 - Polynomial.C c₀ := by ring
         rwa [hid] at hcomb
     · exact Or.inr (Or.inl (eq_of_le_of_not_lt inf_le_right hlt))
   · intro hall
@@ -378,17 +374,14 @@ theorem isLinearCyclicCode_iff_component_condition {p n : ℕ} [Fact p.Prime]
                 canonicalIrredGenElem p F ω n f.1 (some A)) := by
             simp only [zmodPoly_smul_def, mkPolyQuot_apply]; ring
           rw [hcomm]
-          refine Submodule.smul_mem _ R (mem_fpSpan_iff₃.mpr ⟨Polynomial.C c₀ * A.1, ?_⟩)
+          refine Submodule.smul_mem _ R (mem_fpSpan_iff₃.mpr ⟨A.1 + Polynomial.C c₁, ?_⟩)
           simp only [canonicalIrredGenElem_def, smul_add, ← mul_smul, hmul_gen]
           congr 1
           rw [← sub_eq_zero, ← sub_smul]
           rcases hdvd with ⟨W, hW⟩
-          have hid : Polynomial.C c₀ * A.1 * A.1 - (1 + Polynomial.C c₁ * A.1) = f.1 * W := by
+          have hid : (A.1 + Polynomial.C c₁) * A.1 - Polynomial.C c₀ = f.1 * W := by
             linear_combination hW
-          have hcomm_f : f.1 • (mkPolyQuot n (Polynomial.C ω) * componentGen p F n f.1) =
-              mkPolyQuot n (Polynomial.C ω) * (f.1 • componentGen p F n f.1) := by
-            simp only [zmodPoly_smul_def, mkPolyQuot_apply]; ring
-          rw [hid, mul_comm, mul_smul, hcomm_f, hfu f, mul_zero, smul_zero]
+          rw [hid, mul_comm, mul_smul, hfu f, smul_zero]
       exact (hint.2 ▸ Submodule.mem_iSup_of_mem f hy_lin : mkPolyQuot n (Polynomial.C ω) * y ∈ C)
     | zero => rw [mul_zero]; exact zero_mem _
     | add y z hy hz ihy ihz => rw [mul_add]; exact C.add_mem (ihy (hint.2 ▸ hy)) (ihz (hint.2 ▸ hz))
@@ -517,34 +510,21 @@ theorem isLinearCyclicCode_iff_canonicalGenTriple_of_odd_natDegree {p n : ℕ} [
         let K := (ZMod p)[X] ⧸ Ideal.span ({f.1} : Set (ZMod p)[X])
         let _ : Field K := Ideal.Quotient.field (Ideal.span ({f.1} : Set (ZMod p)[X]))
         let aBar : K := Ideal.Quotient.mk (Ideal.span ({f.1} : Set (ZMod p)[X])) A.1
-        have hrel : algebraMap (ZMod p) K c₀ * aBar ^ 2 -
-            algebraMap (ZMod p) K c₁ * aBar - 1 = 0 := by
+        have hrel : aBar ^ 2 +
+            algebraMap (ZMod p) K c₁ * aBar - algebraMap (ZMod p) K c₀ = 0 := by
           have h0 : Ideal.Quotient.mk (Ideal.span ({f.1} : Set (ZMod p)[X]))
-              (Polynomial.C c₀ * A.1 ^ 2 - Polynomial.C c₁ * A.1 - 1) = 0 :=
+              (A.1 ^ 2 + Polynomial.C c₁ * A.1 - Polynomial.C c₀) = 0 :=
             Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr hdvd)
-          change Ideal.Quotient.mk (Ideal.span ({f.1} : Set (ZMod p)[X])) (Polynomial.C c₀) *
-              aBar ^ 2 -
-            Ideal.Quotient.mk (Ideal.span ({f.1} : Set (ZMod p)[X])) (Polynomial.C c₁) *
-              aBar - 1 = 0
+          change aBar ^ 2 +
+              Ideal.Quotient.mk (Ideal.span ({f.1} : Set (ZMod p)[X])) (Polynomial.C c₁) *
+                aBar -
+              Ideal.Quotient.mk (Ideal.span ({f.1} : Set (ZMod p)[X])) (Polynomial.C c₀) = 0
           dsimp only [aBar]
           simpa using h0
-        have haBar_ne : aBar ≠ 0 := by
-          intro ha0
-          rw [ha0] at hrel
-          simp at hrel
-        let β : K := -aBar⁻¹
+        let β : K := -aBar
         have hβ_root : Polynomial.aeval β P = 0 := by
           simp only [P, β, map_sub, map_pow, map_mul, Polynomial.aeval_X, Polynomial.aeval_C]
-          have hmul_a2 : (algebraMap (ZMod p) K c₀ * aBar ^ 2 -
-              algebraMap (ZMod p) K c₁ * aBar - 1) * (aBar ^ 2)⁻¹ = 0 := by
-            rw [hrel, zero_mul]
-          calc
-            (-aBar⁻¹) ^ 2 - algebraMap (ZMod p) K c₁ * (-aBar⁻¹) - algebraMap (ZMod p) K c₀
-                = -((algebraMap (ZMod p) K c₀ * aBar ^ 2 -
-                    algebraMap (ZMod p) K c₁ * aBar - 1) * (aBar ^ 2)⁻¹) := by
-                  field_simp [haBar_ne]
-                  ring
-            _ = 0 := by rw [hmul_a2, neg_zero]
+          linear_combination hrel
         have hminpoly : minpoly (ZMod p) β = P :=
           (minpoly.eq_of_irreducible_of_monic hP_irred hβ_root hP_monic).symm
         have hint_β : IsIntegral (ZMod p) β :=
@@ -579,11 +559,12 @@ section ReciprocalFactor
 
 /-- The **reciprocal irreducible factor** `f*(X) = f(0)⁻¹ X^{deg f} f(X⁻¹)` of a polynomial `f`
 over `ZMod p`, normalized to be monic when `f(0) ≠ 0`. -/
-noncomputable def recipIrredFactor {p : ℕ} [Fact p.Prime] (f : (ZMod p)[X]) : (ZMod p)[X] :=
+@[expose] noncomputable def recipIrredFactor {p : ℕ} [Fact p.Prime]
+    (f : (ZMod p)[X]) : (ZMod p)[X] :=
   Polynomial.C (f.coeff 0)⁻¹ * f.reverse
 
 theorem recipIrredFactor_def {p : ℕ} [Fact p.Prime] (f : (ZMod p)[X]) :
-    recipIrredFactor f = Polynomial.C (f.coeff 0)⁻¹ * f.reverse := rfl
+    recipIrredFactor f = Polynomial.C (f.coeff 0)⁻¹ * f.reverse := by rfl
 
 theorem coeff_zero_ne_zero_of_dvd_X_pow_sub_one {R : Type*} [CommRing R] [Nontrivial R]
     {n : ℕ} (hn : n ≠ 0) {f : R[X]} (hdvd : f ∣ X ^ n - 1) :

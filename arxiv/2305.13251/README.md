@@ -1,5 +1,7 @@
 # Necessary and Sufficient Conditions for Distances on the Real Line
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Daniel Cao Labora, Francisco Javier Fernández, Fernando Adrián F. Tojo, and Carlos Villanueva, *Necessary and sufficient conditions for distances on the real line* (`arXiv:2305.13251v1`, `DR.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 All definitions, lemmas, propositions, theorems, corollaries, and examples up to `\end{document}` in `DR.tex` are formalized inside `namespace Papers.arxiv_2305_13251`, with explicit counterexamples and sharp repairs for the statement discrepancies documented in `## Formalization Notes` below and no omitted downstream results.

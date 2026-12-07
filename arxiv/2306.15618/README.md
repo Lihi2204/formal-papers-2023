@@ -1,5 +1,7 @@
 # Learning Nonautonomous Systems via Dynamic Mode Decomposition
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record discrepancies identified in the compiled LaTeX source (`DMD_nonautonomous.tex`, `arXiv:2306.15618v1`) during formalization, together with compiling Lean counterexamples and amended formulations in `Papers/arxiv_2306_15618/ManifoldInterp.lean`.

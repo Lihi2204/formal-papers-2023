@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,36 +18,34 @@ public import Papers.arxiv_2301_12405.Bilimits
 
 Chapter 4, Sections 4.10–4.11 (`mainmatter/continuous-and-algebraic.tex`, lines 1541–2302) of
 Tom de Jong, *Domain Theory in Constructive and Predicative Univalent Foundations*
-(`arXiv:2301.12405v1`), formalized under standard Lean axioms.
+(`arXiv:2301.12405v8`), formalized under standard Lean axioms.
 
 ## Source correspondence
 
-- , ,
-  , ,
-  , ,
-   → `AbstractBasis`, `RoundedIdeal`, `unionOfIdealsSubset`,
+- §4.10 (`abstract-nullary-interpolation`, `abstract-binary-interpolation`,
+  `def:union-of-ideals`, `union-of-directed-family-of-ideals-is-ideal`, `Idl-is-dcpo`,
+  `ideals-are-rounded`) → `AbstractBasis`, `RoundedIdeal`, `unionOfIdealsSubset`,
   `unionOfDirectedIdeals`, `instIsVdcpoRoundedIdeal`, `isLocallySmallOrder_roundedIdeal`,
   `RoundedIdeal.rounded`
-- , ,
-  ,  → `principalIdeal`,
+- §4.10 (`principal-ideal-is-monotone`, `directed-sup-of-principal-ideals`,
+  `Idl-way-below-characterization`, `Idl-has-small-basis`) → `principalIdeal`,
   `principalIdeal_mono`, `RoundedIdeal.isDirectedFamily_principalFam`,
   `RoundedIdeal.isSupFamily_principalFam`, `idl_vWayBelow_iff_exists_mem`,
   `idl_vWayBelow_iff_principal_chain`, `vWayBelow_principalIdeal_of_mem`, `idlSmallBasis`,
   `idlStructurallyContinuous`
-- , ,
-  , ,
-  ,  → `AbstractBasis.ofReflexive`,
+- §4.10.1 (`abstract-basis-if-reflexive`, `principal-ideal-below-characterization`,
+  `principal-ideals-are-compact`, `Idl-has-small-compact-basis`, `Idl-mediating-map`) →
+  `AbstractBasis.ofReflexive`,
   `mem_iff_principalIdeal_le`, `isVCompact_principalIdeal`, `idlSmallCompactBasis`,
   `idlStructurallyAlgebraic`, `idlMediatingMap`, `idlMediatingMap_principalIdeal`
-- , , ,
-   → `Dyadic`, `hasDecidableEqType_dyadic`, `isHSet_dyadic`,
+- §4.10.2 (`sec:dyadics`, `dyadics-order-properties`, `dyadics-form-abstract-basis`) →
+  `Dyadic`, `hasDecidableEqType_dyadic`, `isHSet_dyadic`,
   `dyadicLt`, `IsTrichotomousRel`, `IsDenseRel`, `HasNoEndpointsRel`, `dyadics_order_properties`,
   `dyadicAbstractBasis`, `dyadicIdealSmallBasis`, `not_isVCompact_dyadicIdeal`,
   `not_isAlgebraicVdcpo_dyadicIdeal`
-- , ,
-  , ,
-  , ,
-  ,  → `ddsetScottHom`,
+- §4.11 (`ddsets-is-continuous`, `inflation-deflation-criteria`,
+  `semidirected-lower-set-criteria`, `way-below-abstract-basis`, `Idl-iso-continuous`,
+  `below-abstract-basis`, `Idl-iso-algebraic`) → `ddsetScottHom`,
   `ddsetPowerset_dirSup_le_of_isLower`, `le_ddsetPowerset_dirSup_of_rounded`,
   `ddsetPowerset_dirSup_eq`, `ddsetPowerset_isLower`, `ddsetPowerset_semidirected`,
   `wayBelowAbstractBasis`, `idlWayBelowIso`, `belowAbstractBasis`, `idlBelowEpPair`,

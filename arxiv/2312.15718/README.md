@@ -1,5 +1,7 @@
 # Formalization of Wu–Pan–Yang (`arXiv:2312.15718v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line references below refer to the compiled LaTeX source `main.tex` (`arXiv:2312.15718v1`, submitted 2023-12-25) of Wu, Pan, and Yang, *An Inexact Projected Regularized Newton Method for Fused Zero-norms Regularization Problems*. Every counterexample and adjusted formulation listed here is proved in Lean 4 inside `namespace Papers.arxiv_2312_15718` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), retaining all standing and local hypotheses of the paper.

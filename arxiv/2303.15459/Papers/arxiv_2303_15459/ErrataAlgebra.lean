@@ -122,8 +122,8 @@ theorem erratum_case1_non_uniqueness :
     let P : M2 := symMat2 0 0 1
     let S : Set M2 := {Q : M2 | Q.IsSymm ∧ Q.det = -(1 : ℝ) ^ 2}
     P 0 1 ≠ 0 ∧
-      P ≠ symMat2 (case1_diagRootPos 0 1) (-case1_diagRootPos 0 1) 0 ∧
-      P ≠ symMat2 (case1_diagRootNeg 0 1) (-case1_diagRootNeg 0 1) 0 ∧
+      P ≠ symMat2 (case1DiagRootPos 0 1) (-case1DiagRootPos 0 1) 0 ∧
+      P ≠ symMat2 (case1DiagRootNeg 0 1) (-case1DiagRootNeg 0 1) 0 ∧
       IsPKKT 0 0 0 1 0 0 1 1 ∧
       P ∈ S ∧ IsMinOn (objFs (0 : M2)) S P ∧ objFs (0 : M2) P = 1 := by
   intro P S
@@ -131,11 +131,11 @@ theorem erratum_case1_non_uniqueness :
     ext i j
     fin_cases i <;> fin_cases j <;> simp
   have hp01 : P 0 1 ≠ 0 := by simp [P]
-  have hnePos : P ≠ symMat2 (case1_diagRootPos 0 1) (-case1_diagRootPos 0 1) 0 := by
+  have hnePos : P ≠ symMat2 (case1DiagRootPos 0 1) (-case1DiagRootPos 0 1) 0 := by
     intro h
     have h01 := congrFun (congrFun h 0) 1
     simp [P] at h01
-  have hneNeg : P ≠ symMat2 (case1_diagRootNeg 0 1) (-case1_diagRootNeg 0 1) 0 := by
+  have hneNeg : P ≠ symMat2 (case1DiagRootNeg 0 1) (-case1DiagRootNeg 0 1) 0 := by
     intro h
     have h01 := congrFun (congrFun h 0) 1
     simp [P] at h01

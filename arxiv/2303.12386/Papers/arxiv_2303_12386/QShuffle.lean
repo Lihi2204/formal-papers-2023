@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # $q$-Shuffle Product and Multiplicativity of $\mathrm{Li}^q$ and $\zeta_q$
 
-Formalization of Section 3.2 (`\label{Shuffle:q}`, lines 1102–1196) and the Introduction
+Formalization of Section 3.2 (lines 1102–1196) and the Introduction
 $q$-shuffle expansion of $\zeta_q(2)\zeta_q(3)$ (lines 208–212) of Masataka Satoh,
 *Generalized quasi-shuffle products* (`arXiv:2303.12386v1`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -29,7 +29,7 @@ $q$-shuffle expansion of $\zeta_q(2)\zeta_q(3)$ (lines 208–212) of Masataka Sa
 - `qShuffleDiaFun`, `qShuffleDia`, `qShuffle`:
   the $\mathcal{C}$-bilinear product $\diamond_q$ on $\mathcal{C}\{a, b\}$ and the induced
   generalized quasi-shuffle product $\shuffle_q$ on
-  $\widehat{\mathfrak{H}} = \mathcal{C}\langle a, b \rangle$ (Definition `def:qshuffle`).
+  $\widehat{\mathfrak{H}} = \mathcal{C}\langle a, b \rangle$ (Definition 3.14).
 - `qShuffleDia_comm`, `qShuffleDia_factorizable`, `qShuffleDia_assoc`,
   `qShuffle_comm`, `qShuffle_assoc`, `qShuffleCommRing`, `qShuffleAlgebra`:
   commutativity, single-tail factorizability, and associativity of $\diamond_q$, making
@@ -40,34 +40,34 @@ $q$-shuffle expansion of $\zeta_q(2)\zeta_q(3)$ (lines 208–212) of Masataka Sa
 - `qAction_mul_of_letter`:
   Leibniz-type product identity $( \alpha f )(\beta g) = \alpha f (\beta g) +
   \beta (\alpha f) g + (\alpha \diamond_q \beta)(fg)$ on $z\mathbb{Q}[[q, z]]$
-  (Proposition `ex12`).
+  (Proposition 3.15).
 - `qLi_qShuffle`:
   multiplicativity $\mathrm{Li}^q(w \shuffle_q u) = \mathrm{Li}^q(w)\mathrm{Li}^q(u)$ for
-  $w, u \in \widehat{\mathfrak{H}}^1$ (Theorem `Liq:is:hom`).
+  $w, u \in \widehat{\mathfrak{H}}^1$ (Theorem 3.16).
 - `evalZOne`, `IsZVanishBelowDiag`, `qZeta_qShuffle`:
-  specialization $z \mapsto 1$ on $\mathbb{Q}[[q]][[qz]]$ and the Corollary
-  $\zeta_q(w)\zeta_q(u) = \zeta_q(w \shuffle_q u)$ for $w, u \in \widehat{\mathfrak{H}}^0$.
+  specialization $z \mapsto 1$ on $\mathbb{Q}[[q]][[qz]]$ and Corollary 3.17
+  ($\zeta_q(w)\zeta_q(u) = \zeta_q(w \shuffle_q u)$ for $w, u \in \widehat{\mathfrak{H}}^0$).
 - `qShuffle_qGenE_two_three`, `qMzv_two_mul_three_qShuffle`:
   explicit expansion of $e_2 \shuffle_q e_3$ and $\zeta_q(2)\zeta_q(3)$ in the Introduction.
 
 ## Source correspondence
 
 - Introduction (lines 208–212): `qShuffle_qGenE_two_three`, `qMzv_two_mul_three_qShuffle`.
-- Definition `\label{def:qshuffle}` (lines 1106–1121): `qShuffleDiaFun`, `qShuffleDia`,
+- Definition 3.14 (lines 1106–1121): `qShuffleDiaFun`, `qShuffleDia`,
   `qShuffle`.
 - Algebraic structure & subalgebras (lines 1123–1125): `qShuffleDia_comm`,
   `qShuffleDia_factorizable`, `qShuffleDia_assoc`, `qShuffle_comm`, `qShuffle_assoc`,
   `qShuffleCommRing`, `qShuffleAlgebra`, `qShuffle_mem_qHatOne`, `qShuffle_mem_qHatZero`.
-- Proposition `\label{ex12}` (lines 1128–1134): `qAction_mul_of_letter`.
-- Theorem `\label{Liq:is:hom}` (lines 1167–1170): `qLi_qShuffle`.
-- Corollary (lines 1187–1193): `qZeta_qShuffle`.
+- Proposition 3.15 (lines 1128–1134): `qAction_mul_of_letter`.
+- Theorem 3.16 (lines 1167–1170): `qLi_qShuffle`.
+- Corollary 3.17 (lines 1187–1193): `qZeta_qShuffle`.
 
 ## Formalization notes
 
 None in Section 3.2 (lines 1102–1196) or Introduction lines 208–212.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_12386
 
@@ -94,8 +94,8 @@ noncomputable def qShuffle :
     QAlgebra →ₗ[LaurentPolynomial ℚ] QAlgebra →ₗ[LaurentPolynomial ℚ] QAlgebra :=
   genQuasiShuffle qShuffleDia
 
-lemma qShuffleDia_def : qShuffleDia = mkBilinearDia qShuffleDiaFun := rfl
-lemma qShuffle_def : qShuffle = genQuasiShuffle qShuffleDia := rfl
+lemma qShuffleDia_def : qShuffleDia = mkBilinearDia qShuffleDiaFun := by rfl
+lemma qShuffle_def : qShuffle = genQuasiShuffle qShuffleDia := by rfl
 
 @[simp] lemma diaSingle_qShuffleDia_a_a :
     diaSingle qShuffleDia .a .a =
@@ -646,10 +646,12 @@ private theorem qActionA_mul_qActionA {f g : PowerSeries (PowerSeries ℚ)}
           _ = _ := by ring
 
 private lemma qAction_letterSingle_a (h : PowerSeries (PowerSeries ℚ)) :
-    qAction (letterSingle .a) h = qActionA h := qAction_qGenA h
+    qAction (letterSingle .a) h = qActionA h := by
+  rw [letterSingle_def, ← qGenA_def]; exact qAction_qGenA h
 
 private lemma qAction_letterSingle_b (h : PowerSeries (PowerSeries ℚ)) :
-    qAction (letterSingle .b) h = qActionB h := qAction_qGenB h
+    qAction (letterSingle .b) h = qActionB h := by
+  rw [letterSingle_def, ← qGenB_def]; exact qAction_qGenB h
 
 private lemma qAction_mul_of_letter_aux {f g : PowerSeries (PowerSeries ℚ)}
     (α β : QLetter)
@@ -855,7 +857,7 @@ noncomputable def evalZOne (f : PowerSeries (PowerSeries ℚ)) : PowerSeries ℚ
 
 /-- Vanishing below the diagonal $[q^n][z^m] f = 0$ for $n < m$ ($f \in \mathbb{Q}[[q]][[qz]]$).
 -/
-def IsZVanishBelowDiag (f : PowerSeries (PowerSeries ℚ)) : Prop :=
+@[expose] def IsZVanishBelowDiag (f : PowerSeries (PowerSeries ℚ)) : Prop :=
   ∀ m n : ℕ, n < m → PowerSeries.coeff n (PowerSeries.coeff m f) = 0
 
 @[simp] lemma evalZOne_zero : evalZOne 0 = 0 := by
@@ -1008,7 +1010,7 @@ private lemma evalZOne_mul {f g : PowerSeries (PowerSeries ℚ)}
 private lemma isZVanishBelowDiag_qPolylog {ks : List ℕ} (hks : IsAdmissibleQIndex ks) :
     IsZVanishBelowDiag (qPolylog ks) := by
   cases ks with
-  | nil => exact isZVanishBelowDiag_one
+  | nil => rw [qPolylog_nil]; exact isZVanishBelowDiag_one
   | cons k rest =>
     rw [isAdmissibleQIndex_cons] at hks
     intro m n hnm

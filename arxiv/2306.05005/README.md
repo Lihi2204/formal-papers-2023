@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2306.05005v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title:** *Non-dense orbit sets carry full metric mean dimension*  
 **Authors:** Jiao Yang, Ercai Chen, Xiaoyao Zhou  
 **Source:** `arXiv:2306.05005v2` (`main.tex`, compiled text through `\end{document}` at line 904; `Papers/arxiv_2306_05005/formalization.yaml`, submitted `2023-06-08`, updated `2023-08-24`; published in *Monatshefte für Mathematik*, 2025-05-20, DOI `10.1007/s00605-025-02091-0`).

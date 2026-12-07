@@ -39,9 +39,9 @@ of Lyon et al. (`arXiv:2312.03426`):
   while refuting $\infty \sqsubseteq \infty \otimes 0$, proving that
   $\mathfrak{m}(\ell_0, \ell_1) \leqslant \ell, \bot : \ell_0, q : \ell_1 \Rightarrow p : \ell$
   is unprovable in `PrintedGBIDeriv` (`not_printedGBIDeriv_bot_mComb`) whereas `LBI` and
-  repaired `GBI` derive it (`lbiDeriv_bot_mComb`, `gbiDeriv_bot_mComb`).
+  repaired `GBI` derive it (`lbiDerivBotMComb`, `gbiDerivBotMComb`).
 - Height-preserving label substitution (`GBIDeriv.subst_exists`).
-- The worked `GBI` derivation `gbiExampleDeriv` from Figure `\label{fig:gbi-example-one}`.
+- The worked `GBI` derivation `gbiExampleDeriv` from Figure 16 (`main_BSL.tex:3770-4056`).
 
 ## Main declarations
 
@@ -54,39 +54,43 @@ of Lyon et al. (`arXiv:2312.03426`):
   `Papers.arxiv_2312_03426.GBIProvable.sound`.
 - `Papers.arxiv_2312_03426.PrintedGBIDeriv.sound_erratumCountermodel`,
   `Papers.arxiv_2312_03426.not_printedGBIDeriv_bot_mComb`,
-  `Papers.arxiv_2312_03426.lbiDeriv_bot_mComb`,
-  `Papers.arxiv_2312_03426.gbiDeriv_bot_mComb`.
+  `Papers.arxiv_2312_03426.lbiDerivBotMComb`,
+  `Papers.arxiv_2312_03426.gbiDerivBotMComb`.
 - `Papers.arxiv_2312_03426.GBIDerivGen.subst_exists`,
   `Papers.arxiv_2312_03426.GBIDeriv.subst_exists`,
   `Papers.arxiv_2312_03426.gbiExampleDeriv`, `Papers.arxiv_2312_03426.gbiProvable_example`.
 
 ## Source correspondence
 
-- `main.tex`: `BILabel`, `GBISeq`,
+- `main_BSL.tex` (§3.6, lines 3404–3766): `BILabel`, `GBISeq`,
   `GBIDerivGen`, `GBIDeriv`, `PrintedGBIDeriv`, `GBIProvable`, `GBIDeriv.sound`.
-- `main.tex`: `gbiExampleDeriv`, `gbiProvable_example`.
+- `main_BSL.tex` (§3.6, Figure 16, lines 3770–4056): `gbiExampleDeriv`, `gbiProvable_example`.
 
 ## Formalization Notes
 
-- In Figure 15 (`main.tex:3376-3383, 3452-3453`), the
+- In Figure `fig:gbi-structural-rules` (`main_BSL.tex:3659-3666, 3738-3739`), the
   multiplicative projection rules $(P^i_{\mathfrak{m}})$ are printed with the side condition
   $\ell_{3-i} \in \{\mathrm{m}, \varpi\}$, capturing $w \sqsubseteq w \otimes \infty$ but
   omitting absorbing projection for $\ell_i = \varpi$ ($\infty \sqsubseteq \infty \otimes w$).
   `not_printedGBIDeriv_bot_mComb` witnesses that the `BTOL`-translated sequent for
-  $\bot , q \Rightarrow p$ is unprovable in `PrintedGBIDeriv`, whereas `lbiDeriv_bot_mComb` and
-  `gbiDeriv_bot_mComb` derive it in `LBI` and repaired `GBI`.
+  $\bot , q \Rightarrow p$ is unprovable in `PrintedGBIDeriv`, whereas `lbiDerivBotMComb` and
+  `gbiDerivBotMComb` derive it in `LBI` and repaired `GBI`.
+- Figure `fig:gbi-structural-rules` (`main_BSL.tex:3741-3744`) also imposes the syntactic
+  occurrence side condition that $\ell$ in $(R)$ and $(I_{\mathfrak{a}})$ (as well as
+  $\ell_1, \ell_2$ in $(P^i_{\mathfrak{a}})$ and $\ell_i$ in $(P^i_{\mathfrak{m}})$, which
+  automatically hold since the functor label occurs in the conclusion) must occur in $\Gamma,
+  \Delta$ or $\{\mathrm{m}, \mathrm{a}, \varpi\}$. `GBIDerivGen.refl` and `GBIDerivGen.idemA`
+  omit this occurrence side condition: this is semantically sound in every `dmKRS`
+  (`GBIDerivGen.sound`), strengthens the `PrintedGBIDeriv` refutation
+  (`IsEmpty (PrintedGBIDeriv ...)` holds even without the restriction), and is used for
+  intermediate eliminated/cut labels in `GBIDeriv.elim_bot` and `GBIDeriv.cut`.
 -/
-
-@[expose] public section
-
+public section
 namespace Papers.arxiv_2312_03426
-
 universe u v v' w
-
 /-! ### Label Algebra and Labeled Sequents -/
-
 /-- Polarity tag $\mathfrak{r} \in \{\mathfrak{m}, \mathfrak{a}\}$ distinguishing multiplicative
-and additive functors, units, and connectives as in Figure `\label{fig:gbi-structural-rules}`. -/
+and additive functors, units, and connectives as in Figure 15 (`main_BSL.tex:3560-3747`). -/
 inductive BIOp : Type where
   /-- Multiplicative mode $\mathfrak{m}$ ($\otimes, 1, \ast, -\!\ast$). -/
   | mul
@@ -95,10 +99,10 @@ inductive BIOp : Type where
   deriving DecidableEq
 
 /-- Conjunction connective ($\ast$ or $\land$) selected by `BIOp`. -/
-def BIFormula.opAnd {P : Type u} : BIOp → BIFormula P → BIFormula P → BIFormula P
+@[expose] def BIFormula.opAnd {P : Type u} : BIOp → BIFormula P → BIFormula P → BIFormula P
   | .mul => .mAnd | .add => .aAnd
 /-- Implication connective ($-\!\ast$ or $\supset$) selected by `BIOp`. -/
-def BIFormula.opImp {P : Type u} : BIOp → BIFormula P → BIFormula P → BIFormula P
+@[expose] def BIFormula.opImp {P : Type u} : BIOp → BIFormula P → BIFormula P → BIFormula P
   | .mul => .mImp | .add => .aImp
 /-- Resource monoid binary operation ($\otimes$ or $\oplus$) selected by `BIOp`. -/
 def ResourceMonoid.opBin {W : Type w} (M : ResourceMonoid W) : BIOp → W → W → W
@@ -123,16 +127,16 @@ namespace BILabel
 variable {L : Type v} {L' : Type v'} {W : Type w}
 
 /-- Binary label functor $\mathfrak{r}(\ell_1, \ell_2)$ selected by `BIOp`. -/
-def opApp : BIOp → BILabel L → BILabel L → BILabel L
+@[expose] def opApp : BIOp → BILabel L → BILabel L → BILabel L
   | .mul => .mApp | .add => .aApp
 /-- Unit label $\mathrm{r} \in \{\mathrm{m}, \mathrm{a}\}$ selected by `BIOp`. -/
-def opUnit : BIOp → BILabel L
+@[expose] def opUnit : BIOp → BILabel L
   | .mul => .mUnit | .add => .aUnit
 /-- Atomic labels $\mathcal{L}^0_L = L \cup \{\mathrm{m}, \mathrm{a}, \varpi\}$. -/
-@[simp] def isAtomic : BILabel L → Prop
+@[expose, simp] def isAtomic : BILabel L → Prop
   | .letter _ | .mUnit | .aUnit | .bot => True | .mApp _ _ | .aApp _ _ => False
 /-- The set of label letters occurring in a label. -/
-@[simp] def letters : BILabel L → Set L
+@[expose, simp] def letters : BILabel L → Set L
   | .letter l => {l} | .mUnit | .aUnit | .bot => ∅
   | .mApp ℓ₁ ℓ₂ | .aApp ℓ₁ ℓ₂ => ℓ₁.letters ∪ ℓ₂.letters
 @[simp] lemma letters_opApp (op : BIOp) (ℓ₁ ℓ₂ : BILabel L) :
@@ -143,7 +147,7 @@ theorem letters_finite (ℓ : BILabel L) : ℓ.letters.Finite := by
   | letter l => exact Set.finite_singleton l | mUnit | aUnit | bot => exact Set.finite_empty
   | mApp _ _ ih₁ ih₂ | aApp _ _ ih₁ ih₂ => exact ih₁.union ih₂
 /-- Simultaneous substitution of label letters by labels. -/
-@[simp] def subst (σ : L → BILabel L') : BILabel L → BILabel L'
+@[expose, simp] def subst (σ : L → BILabel L') : BILabel L → BILabel L'
   | .letter l => σ l | .mUnit => .mUnit | .aUnit => .aUnit | .bot => .bot
   | .mApp ℓ₁ ℓ₂ => .mApp (ℓ₁.subst σ) (ℓ₂.subst σ)
   | .aApp ℓ₁ ℓ₂ => .aApp (ℓ₁.subst σ) (ℓ₂.subst σ)
@@ -168,12 +172,14 @@ theorem subst_congr {σ₁ σ₂ : L → BILabel L'} {ℓ : BILabel L}
   | .mApp ℓ₁ ℓ₂ => M.mul (ℓ₁.eval M ρ) (ℓ₂.eval M ρ)
   | .aApp ℓ₁ ℓ₂ => M.add (ℓ₁.eval M ρ) (ℓ₂.eval M ρ)
 @[simp] lemma eval_opApp (M : ResourceMonoid W) (ρ : L → W) (op : BIOp) (ℓ₁ ℓ₂ : BILabel L) :
-    (opApp op ℓ₁ ℓ₂).eval M ρ = M.opBin op (ℓ₁.eval M ρ) (ℓ₂.eval M ρ) := by cases op <;> rfl
+    (opApp op ℓ₁ ℓ₂).eval M ρ = M.opBin op (ℓ₁.eval M ρ) (ℓ₂.eval M ρ) := by
+  cases M; cases op <;> rfl
 @[simp] lemma eval_opUnit (M : ResourceMonoid W) (ρ : L → W) (op : BIOp) :
-    (opUnit op : BILabel L).eval M ρ = M.opUnit op := by cases op <;> rfl
+    (opUnit op : BILabel L).eval M ρ = M.opUnit op := by cases M; cases op <;> rfl
 /-- Evaluations agreeing on all letters of a label coincide. -/
 theorem eval_congr (M : ResourceMonoid W) {ρ₁ ρ₂ : L → W} {ℓ : BILabel L}
     (h : ∀ x ∈ ℓ.letters, ρ₁ x = ρ₂ x) : ℓ.eval M ρ₁ = ℓ.eval M ρ₂ := by
+  cases M
   induction ℓ with
   | letter l => exact h l rfl | mUnit | aUnit | bot => rfl
   | mApp _ _ ih₁ ih₂ | aApp _ _ ih₁ ih₂ =>
@@ -201,7 +207,7 @@ def letters (S : GBISeq P L) : Set L :=
 /-- Characterization of membership in `GBISeq.letters`. -/
 @[simp] lemma mem_letters_iff (S : GBISeq P L) (l : L) :
     l ∈ S.letters ↔ (∃ c ∈ S.cons, l ∈ c.1.letters ∨ l ∈ c.2.letters) ∨
-      (∃ f ∈ S.ant, l ∈ f.2.letters) ∨ (∃ f ∈ S.suc, l ∈ f.2.letters) := Iff.rfl
+      (∃ f ∈ S.ant, l ∈ f.2.letters) ∨ (∃ f ∈ S.suc, l ∈ f.2.letters) := by rfl
 
 private lemma multiset_letters_finite {α : Type*} (M : Multiset α) (f : α → Set L)
     (hf : ∀ x ∈ M, (f x).Finite) : {l | ∃ x ∈ M, l ∈ f x}.Finite := by
@@ -220,23 +226,23 @@ theorem letters_finite (S : GBISeq P L) : S.letters.Finite :=
       (multiset_letters_finite S.suc _ fun f _ ↦ f.2.letters_finite))
 
 /-- Apply a label substitution `σ` componentwise to a `GBI` sequent. -/
-def subst (σ : L → BILabel L') (S : GBISeq P L) : GBISeq P L' where
+@[expose] def subst (σ : L → BILabel L') (S : GBISeq P L) : GBISeq P L' where
   cons := S.cons.map (fun c ↦ (c.1.subst σ, c.2.subst σ))
   ant := S.ant.map (fun f ↦ (f.1, f.2.subst σ))
   suc := S.suc.map (fun f ↦ (f.1, f.2.subst σ))
 
 @[simp] lemma subst_cons (σ : L → BILabel L') (S : GBISeq P L) :
-    (S.subst σ).cons = S.cons.map (fun c ↦ (c.1.subst σ, c.2.subst σ)) := rfl
+    (S.subst σ).cons = S.cons.map (fun c ↦ (c.1.subst σ, c.2.subst σ)) := by rfl
 
 @[simp] lemma subst_ant (σ : L → BILabel L') (S : GBISeq P L) :
-    (S.subst σ).ant = S.ant.map (fun f ↦ (f.1, f.2.subst σ)) := rfl
+    (S.subst σ).ant = S.ant.map (fun f ↦ (f.1, f.2.subst σ)) := by rfl
 
 @[simp] lemma subst_suc (σ : L → BILabel L') (S : GBISeq P L) :
-    (S.subst σ).suc = S.suc.map (fun f ↦ (f.1, f.2.subst σ)) := rfl
+    (S.subst σ).suc = S.suc.map (fun f ↦ (f.1, f.2.subst σ)) := by rfl
 
 /-- Substituting the identity letter map leaves a `GBI` sequent unchanged. -/
 @[simp] theorem subst_id (S : GBISeq P L) : S.subst .letter = S := by
-  refine GBISeq.ext ?_ ?_ ?_ <;> simp
+  cases S; refine GBISeq.ext ?_ ?_ ?_ <;> simp
 
 /-- Semantic satisfaction of a `GBI` sequent at a resource monoid model `(M, I)` and assignment
 `ρ`. -/
@@ -326,14 +332,16 @@ inductive GBIDerivGen (absProj : Bool) {P : Type u} {L : Type v} :
   | aOrR₂ {C Γ Δ ℓ A B} :
       GBIDerivGen absProj ⟨C, Γ, (B, ℓ) ::ₘ Δ⟩ →
       GBIDerivGen absProj ⟨C, Γ, (.aOr A B, ℓ) ::ₘ Δ⟩
-  /-- Reflexivity rule `(R)`. -/
+  /-- Reflexivity rule `(R)` (syntactic occurrence side condition on `ℓ` from `main_BSL.tex:3741`
+  omitted; see module Formalization Notes). -/
   | refl {C Γ Δ} (ℓ : BILabel L) :
       GBIDerivGen absProj ⟨(ℓ, ℓ) ::ₘ C, Γ, Δ⟩ → GBIDerivGen absProj ⟨C, Γ, Δ⟩
   /-- Transitivity rule `(T)`. -/
   | trans {C Γ Δ ℓ₀ ℓ₁ ℓ} :
       GBIDerivGen absProj ⟨(ℓ₀, ℓ) ::ₘ (ℓ₀, ℓ₁) ::ₘ (ℓ₁, ℓ) ::ₘ C, Γ, Δ⟩ →
       GBIDerivGen absProj ⟨(ℓ₀, ℓ₁) ::ₘ (ℓ₁, ℓ) ::ₘ C, Γ, Δ⟩
-  /-- Additive idempotence rule $(I_{\mathfrak{a}})$. -/
+  /-- Additive idempotence rule $(I_{\mathfrak{a}})$ (syntactic occurrence side condition on `ℓ`
+  from `main_BSL.tex:3741` omitted; see module Formalization Notes). -/
   | idemA {C Γ Δ} (ℓ : BILabel L) :
       GBIDerivGen absProj ⟨(.aApp ℓ ℓ, ℓ) ::ₘ C, Γ, Δ⟩ → GBIDerivGen absProj ⟨C, Γ, Δ⟩
   /-- Right unit rule $(U^1_{\mathfrak{r}})$. -/
@@ -429,7 +437,7 @@ abbrev PrintedGBIDeriv {P : Type u} {L : Type v} (S : GBISeq P L) : Type (max u 
   GBIDerivGen false S
 
 /-- Height of a `GBI` derivation tree. -/
-@[simp] def GBIDerivGen.height {absProj : Bool} {P : Type u} {L : Type v} :
+@[expose, simp] def GBIDerivGen.height {absProj : Bool} {P : Type u} {L : Type v} :
     ∀ {S : GBISeq P L}, GBIDerivGen absProj S → ℕ
   | _, .aBotR | _, .id | _, .mTopR | _, .aTopR => 0
   | _, .impL _ d₁ d₂ | _, .aAndR d₁ d₂ | _, .mAndR d₁ d₂ | _, .aOrL d₁ d₂ =>
@@ -448,11 +456,11 @@ abbrev PrintedGBIDeriv {P : Type u} {L : Type v} (S : GBISeq P L) : Type (max u 
 
 /-- Formula theoremhood in `GBI` over label letters `L`:
 $\mathrm{m} \leqslant \ell \Rightarrow A : \ell$ is provable for some label letter $\ell \in L$. -/
-def GBIProvableOver {P : Type u} (L : Type v) (A : BIFormula P) : Prop :=
+@[expose] def GBIProvableOver {P : Type u} (L : Type v) (A : BIFormula P) : Prop :=
   ∃ l : L, Nonempty (GBIDeriv ⟨{(.mUnit, .letter l)}, 0, {(A, .letter l)}⟩)
 
 /-- Canonical `GBI` theoremhood over the countable label letter type `ℕ`. -/
-def GBIProvable {P : Type u} (A : BIFormula P) : Prop := GBIProvableOver ℕ A
+@[expose] def GBIProvable {P : Type u} (A : BIFormula P) : Prop := GBIProvableOver ℕ A
 
 /-! ### Soundness of `GBI` with respect to `dmKRS` -/
 
@@ -1097,13 +1105,13 @@ theorem not_printedGBIDeriv_bot_mComb {p q : P} (hpq : p ≠ q)
   · intro f hf; rw [Multiset.mem_singleton.mp hf]; simp [ρ, h0l.symm]
 
 /-- Contrast in `LBI`: $\bot , q \Rightarrow p$ is derivable in a single $(\bot_l)$ step. -/
-def lbiDeriv_bot_mComb (p q : P) : LBIDeriv (.mComb (.form .aBot) (.form (.atom q))) (.atom p) :=
+def lbiDerivBotMComb (p q : P) : LBIDeriv (.mComb (.form .aBot) (.form (.atom q))) (.atom p) :=
   .aBotL (.mLeft .hole (.form (.atom q))) (.atom p)
 
 /-- Contrast in repaired `GBI`: $\mathfrak{m}(l_0, l_1) \leqslant l, \bot : l_0, q : l_1
 \Rightarrow p : l$ is derivable via $(\bot_l)$, $(C^1_{\mathfrak{m}})$, `projMAbs₁`, and
 $(\bot_r)$. -/
-def gbiDeriv_bot_mComb (p q : P) (l₀ l₁ l : L) :
+def gbiDerivBotMComb (p q : P) (l₀ l₁ l : L) :
     GBIDeriv ⟨{(.mApp (.letter l₀) (.letter l₁), .letter l)},
       {(.aBot, .letter l₀), (.atom q, .letter l₁)}, {(.atom p, .letter l)}⟩ :=
   GBIDerivGen.aBotL (.compat₁ .mul (.projMAbs₁ rfl .aBotR))
@@ -1412,7 +1420,7 @@ end Substitution
 section GBIExample
 
 /-- Worked `GBI` derivation of $((p -\!\ast (q \supset r) \land p -\!\ast q) \ast p) -\!\ast r$
-from Figure `\label{fig:gbi-example-one}` over label letters `ℕ`. -/
+from Figure 16 (`main_BSL.tex:3770-4056`) over label letters `ℕ`. -/
 def gbiExampleDeriv {P : Type u} (p q r : P) :
     GBIDeriv ⟨{(.mUnit, .letter (0 : ℕ))}, 0, {(lbiExampleFormula p q r, .letter 0)}⟩ := by
   let l : ℕ → BILabel ℕ := .letter
@@ -1480,7 +1488,5 @@ def gbiExampleDeriv {P : Type u} (p q r : P) :
 /-- The benchmark formula `lbiExampleFormula p q r` is a theorem of `GBI`. -/
 theorem gbiProvable_example {P : Type u} (p q r : P) : GBIProvable (lbiExampleFormula p q r) :=
   ⟨0, ⟨gbiExampleDeriv p q r⟩⟩
-
 end GBIExample
-
 end Papers.arxiv_2312_03426

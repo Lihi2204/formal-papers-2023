@@ -1,10 +1,12 @@
-# Taming the Rotating Wave Approximation (`arXiv:2301.02269v1`)
+# Taming the Rotating Wave Approximation (`arXiv:2301.02269v2`)
 
-Lean 4 formalization of Daniel Burgarth, Paolo Facchi, Robin Hillier, and Marilena Ligabò, *"Taming the Rotating Wave Approximation"* (`arXiv:2301.02269v1`; published in *Quantum* **8**, 1262 (2024)).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Daniel Burgarth, Paolo Facchi, Robin Hillier, and Marilena Ligabò, *"Taming the Rotating Wave Approximation"* (`arXiv:2301.02269v2`; published in *Quantum* **8**, 1262 (2024)).
 
 ## Formalization Notes
 
-This file records source discrepancies identified while formalizing Daniel Burgarth, Paolo Facchi, Robin Hillier, and Marilena Ligabò, *"Taming the Rotating Wave Approximation"* (`arXiv:2301.02269v1`, `RWA_22_12_31_arXiv7.tex`).
+This file records source discrepancies identified while formalizing Daniel Burgarth, Paolo Facchi, Robin Hillier, and Marilena Ligabò, *"Taming the Rotating Wave Approximation"* (`arXiv:2301.02269v2`, `RWA_22_12_31_arXiv7.tex`).
 
 ### 1. Index shift typo in `b_n(t)` in Lemma `lemma:U2` (`RWA_22_12_31_arXiv7.tex:455`)
 
@@ -21,7 +23,7 @@ This file records source discrepancies identified while formalizing Daniel Burga
 - **Title**: *Taming the Rotating Wave Approximation*
 - **Author(s)**: Daniel Burgarth, Paolo Facchi, Robin Hillier, Marilena Ligabò
 - **Copyright**: Copyright © 2023 Daniel Burgarth, Paolo Facchi, Robin Hillier, Marilena Ligabò (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.02269 (`arXiv:2301.02269v1`); DOI: https://doi.org/10.22331/q-2024-02-21-1262; Quantum 8, 1262 (2024)
+- **Source**: https://arxiv.org/abs/2301.02269 (`arXiv:2301.02269v2`); DOI: https://doi.org/10.22331/q-2024-02-21-1262; Quantum 8, 1262 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -59,7 +61,7 @@ Notes on source conventions, figures, and minor discrepancies:
 
 ## Paper-to-Lean Correspondence
 
-All source references are to `RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v1`).
+All source references are to `RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v2`).
 
 | Source Section / Label (`line`) | Main Lean Declarations (`Papers.arxiv_2301_02269.*`) |
 |:--- |:--- |

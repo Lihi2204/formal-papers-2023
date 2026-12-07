@@ -1,5 +1,7 @@
 # Two closed-form evaluations for the generalized hypergeometric function ${}_4F_3(\frac1{16})$
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Arjun K. Rathie and Mykola A. Shpot, *"Two closed-form evaluations for the generalized hypergeometric function ${}_4F_3(\frac1{16})$"* (`arXiv:2303.07664`), covering Sections 1–4 completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -29,7 +31,7 @@ Source: `main.tex` (`arXiv:2303.07664`, by Arjun K. Rathie and Mykola A. Shpot).
 - **Title**: *Two closed-form evaluations for the generalized hypergeometric function ${}_4F_3(\frac1{16})$*
 - **Author(s)**: Arjun K. Rathie, Mykola A. Shpot
 - **Copyright**: Copyright © 2023 Arjun K. Rathie, Mykola A. Shpot (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.07664 (`arXiv:2303.07664`); SCIENTIA, Series A: Mathematical Sciences, Vol. 35 (2025) 27 - 35
+- **Source**: https://arxiv.org/abs/2303.07664 (`arXiv:2303.07664v2`); SCIENTIA, Series A: Mathematical Sciences, Vol. 35 (2025) 27 - 35
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

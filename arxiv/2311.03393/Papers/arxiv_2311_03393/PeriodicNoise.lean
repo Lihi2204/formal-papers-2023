@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chin-Chia Michael Yeh, Yan Zheng, Menghai
    Pan, Huiyuan Chen, Zhongfang Zhuang, Junpeng Wang, Liang Wang, Wei Zhang, Jeff M. Phillips,
    Eamonn Keogh, "Sketching Multidimensional Time Series for Fast Discord Mining",
-   arXiv:2311.03393, https://arxiv.org/abs/2311.03393. Original paper copyright (c) 2023 the
+   arXiv:2311.03393v3, https://arxiv.org/abs/2311.03393. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,28 +32,28 @@ import Papers.arxiv_2311_03393.CountSketchMoments
 
 This module formalizes the `η`-periodic stochastic model (Appendix, `main.tex:737-752`), all sound
 intermediate steps in the proof of Lemma 2 (`lem:noise`, `main.tex:753-813`), and the repaired
-conditional exponential and sketched periodic noise bounds of Yeh et al. (`arXiv:2311.03393`).
+conditional exponential and sketched periodic noise bounds of Yeh et al. (`arXiv:2311.03393v3`).
 Formal refutations of the literal Lemma 2 statement and its diagonal fourth-moment step appear in
-`Papers.«arxiv-2311.03393».Lemma2Refutation`.
+`Papers.arxiv_2311_03393.Lemma2Refutation`.
 
 ## Main definitions
 
-* `Papers.«arxiv-2311.03393».EtaPeriodicModel`: the `η`-periodic stochastic multidimensional time
+* `Papers.arxiv_2311_03393.EtaPeriodicModel`: the `η`-periodic stochastic multidimensional time
   series model with joint period `P = p_j a_j`, aligned periodic means, per-coordinate variance
   bound `Var[T^{(j)}_i] ≤ η²`, and mutually independent coordinate noise (`main.tex:741-745, 773`).
 
 ## Main results
 
-* `Papers.«arxiv-2311.03393».aligned_subsequence_sq_dist_expect_le`: expected squared Euclidean
+* `Papers.arxiv_2311_03393.aligned_subsequence_sq_dist_expect_le`: expected squared Euclidean
   distance `𝔼[‖Δ‖²] ≤ 2 m η²` for an aligned subsequence pair (`main.tex:760-772`).
-* `Papers.«arxiv-2311.03393».aligned_subsequence_markov_le`,
-  `Papers.«arxiv-2311.03393».aligned_subsequence_half_bound`: single-pair Markov tail bound
+* `Papers.arxiv_2311_03393.aligned_subsequence_markov_le`,
+  `Papers.arxiv_2311_03393.aligned_subsequence_half_bound`: single-pair Markov tail bound
   `Pr[‖Δ‖ ≥ τ] ≤ 2 m η² / τ²` (yielding `≤ 1 / 2` for `τ > 2 m η`, `m ≥ 1`), bypassing the invalid
   fourth-moment Chebyshev step at `main.tex:781-787`.
-* `Papers.«arxiv-2311.03393».etaPeriodic_cond_exponential_bound`,
-  `Papers.«arxiv-2311.03393».etaPeriodic_cond_half_pow_bound`: repaired exponential decay bound
+* `Papers.arxiv_2311_03393.etaPeriodic_cond_exponential_bound`,
+  `Papers.arxiv_2311_03393.etaPeriodic_cond_half_pow_bound`: repaired exponential decay bound
   when the test subsequence lies within `τ / 2` of its periodic baseline.
-* `Papers.«arxiv-2311.03393».etaPeriodic_sketched_aligned_sq_dist_expect_le`: exact sketched
+* `Papers.arxiv_2311_03393.etaPeriodic_sketched_aligned_sq_dist_expect_le`: exact sketched
   `η`-periodic aligned expected squared distance `≤ 2 m (1 + (d - 1) / k) η²`.
 -/
 
@@ -102,8 +102,8 @@ structure EtaPeriodicModel {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
   train : Fin d → Fin nTrain → Ω → ℝ
   /-- Random testing time series `T_test`. -/
   test : Fin d → Fin nTest → Ω → ℝ
-  /-- Non-discord test coordinate predicate. -/
-  isNormalTest : Fin d → Fin nTest → Prop
+  /-- Non-discord test coordinate indicator. -/
+  isNormalTest : Fin d → Fin nTest → Bool
   /-- Every training coordinate is square-integrable. -/
   trainMemLp : ∀ j t, MemLp (train j t) 2 μ
   /-- Every test coordinate is square-integrable. -/
@@ -111,7 +111,7 @@ structure EtaPeriodicModel {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
   /-- Training coordinates have periodic mean matching `baseline` (`main.tex:743`). -/
   trainMean : ∀ j t, μ[train j t] = baseline j ⟨t.1 % P, Nat.mod_lt _ periodPos⟩
   /-- Normal test coordinates have periodic mean matching `baseline` (`main.tex:743`). -/
-  testMean : ∀ j t, isNormalTest j t →
+  testMean : ∀ j t, isNormalTest j t = true →
     μ[test j t] = baseline j ⟨t.1 % P, Nat.mod_lt _ periodPos⟩
   /-- Training coordinate variance is at most `η²` (`main.tex:743`). -/
   trainVarLe : ∀ j t, Var[train j t; μ] ≤ η ^ 2
@@ -142,15 +142,13 @@ def EtaPeriodicModel.testSeries {Ω : Type*} [MeasurableSpace Ω] {μ : Measure 
 theorem EtaPeriodicModel.trainSeries_apply {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {d nTrain nTest P : ℕ} {η : ℝ}
     (M : EtaPeriodicModel μ d nTrain nTest P η) (ω : Ω) (j : Fin d) (t : Fin nTrain) :
-    M.trainSeries ω j t = M.train j t ω := by
-  rfl
+    M.trainSeries ω j t = M.train j t ω := by rfl
 
 /-- Evaluation of `EtaPeriodicModel.testSeries`. -/
 theorem EtaPeriodicModel.testSeries_apply {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {d nTrain nTest P : ℕ} {η : ℝ}
     (M : EtaPeriodicModel μ d nTrain nTest P η) (ω : Ω) (j : Fin d) (t : Fin nTest) :
-    M.testSeries ω j t = M.test j t ω := by
-  rfl
+    M.testSeries ω j t = M.test j t ω := by rfl
 
 /-! ### Sound Intermediate Steps and Repaired Bounds (`main.tex:758-810`) -/
 
@@ -395,7 +393,7 @@ theorem etaPeriodic_sketched_aligned_sq_dist_expect_le
     (hg : IsKWiseIndependentHash 2 g) (hε : ∀ y, ε y ^ 2 = 1) (hε₀ : 𝔼 y, ε y = 0)
     (j : Fin d) (i : Fin (nTest + 1 - m)) (i' : Fin (nTrain + 1 - m))
     (halign : i.1 % P = i'.1 % P)
-    (hnorm : ∀ (j' : Fin d) (t : Fin m), M.isNormalTest j' ⟨i.1 + t.1, by omega⟩) :
+    (hnorm : ∀ (j' : Fin d) (t : Fin m), M.isNormalTest j' ⟨i.1 + t.1, by omega⟩ = true) :
     𝔼 p : ι × κ,
         ∫ ω,
           euclideanDist

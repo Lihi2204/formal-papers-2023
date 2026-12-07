@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,8 +20,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 Formalizes the `𝔰𝔬(3)*` Lie–Poisson and projective Lie–Kirillov examples of Bravetti, Grillo,
 Marrero, and Padrón, *"Kirillov structures and reduction of Hamiltonian systems by scaling and
-standard symmetries"* (`arXiv:2307.04177v1`, Examples `ex:projective0`, `ex:linear`, and
-`ex:2dlinear2`, eqs. `\label{Lie-Poisson}`, `\label{h1}`, `\label{21'}`).
+standard symmetries"* (`arXiv:2307.04177v3`, Examples 3.3, 4.5, and 5.6, Eqs. (20)–(22)).
 
 ## Main declarations
 
@@ -32,7 +31,7 @@ standard symmetries"* (`arXiv:2307.04177v1`, Examples `ex:projective0`, `ex:line
   `EuclideanSpace.so3LiePoissonBracket` and its left-trivialized negation on `SO3DualChart`.
 - `so3_lieKirillovBracket_linear`, `so3_symbolVectorField_comp_proj`,
   `so3_projective_ratio_formula`, `so3_projective_ratio_chart_e2_ne_zero`: Lie–Kirillov bracket on
-  linear sections and the projective ratio evolution formula eq. `(\ref{21'})`.
+  linear sections and the projective ratio evolution formula Eq. (22).
 -/
 
 public section
@@ -46,10 +45,10 @@ namespace Papers.arxiv_2307_04177
 
 local notation "E3" => EuclideanSpace ℝ (Fin 3)
 
-/-! ### Lie–Kirillov Structure on `ℙ(𝔰𝔬(3)*)` (Examples `ex:projective0`, `ex:linear`) -/
+/-! ### Lie–Kirillov Structure on `ℙ(𝔰𝔬(3)*)` (Examples 3.3, 4.5) -/
 
 /-- Open submanifold `{α ∈ 𝔰𝔬(3)* | α₂ ≠ 0}` of `EuclideanSpace ℝ (Fin 3)` carrying the linear
-scaling action `s • α = (s : ℝ) • α` (`\label{2sc}`). -/
+scaling action `s • α = (s : ℝ) • α` (Eq. (40)). -/
 abbrev SO3DualChart : TopologicalSpace.Opens E3 :=
   ⟨{α : E3 | α 2 ≠ 0}, isOpen_ne_fun (EuclideanSpace.proj (2 : Fin 3)).continuous continuous_const⟩
 
@@ -65,7 +64,7 @@ scoped instance instNonemptySubtype : Nonempty {α : E3 // α ∈ (SO3DualChart 
   ⟨Subtype.val, contMDiff_subtype_val⟩
 theorem contMDiff_coord (i : Fin 3) : ContMDiff 𝓘(ℝ, E3) 𝓘(ℝ, ℝ) ∞ (fun α : SO3DualChart ↦ α.1 i) :=
   ((EuclideanSpace.proj i : E3 →L[ℝ] ℝ).contDiff.contMDiff (n := ∞)).comp contMDiff_subtype_val
-/-- Linear scaling action `s • α = (s : ℝ) • α` of `ℝˣ` on `SO3DualChart` (`\label{2sc}`). -/
+/-- Linear scaling action `s • α = (s : ℝ) • α` of `ℝˣ` on `SO3DualChart` (Eq. (40)). -/
 scoped instance instMulAction : MulAction ℝˣ SO3DualChart where
   smul s α := ⟨(s : ℝ) • α.1, mul_ne_zero s.ne_zero α.2⟩
   one_smul _ := Subtype.ext (one_smul ℝ _)
@@ -294,8 +293,8 @@ theorem isHomogeneousPoissonBracket_so3ChartPosBracket :
     Pi.sub_apply, Pi.mul_apply, hsmul_deriv, hcoord, SO3DualChart.val_smul, PiLp.smul_apply,
     smul_eq_mul]; ring
 
-/-- Left-trivialized `𝔰𝔬(3)*` Lie–Poisson bracket `-so3ChartPosBracket` matching eq.
-`(\ref{Lie-Poisson})` of `arXiv:2307.04177v1` (`\{ξ₁^ℓ, ξ₂^ℓ\}_- = -([ξ₁, ξ₂])^ℓ`). -/
+/-- Left-trivialized `𝔰𝔬(3)*` Lie–Poisson bracket `-so3ChartPosBracket` matching Eq. (20) of
+`arXiv:2307.04177v3` (`\{ξ₁^ℓ, ξ₂^ℓ\}_- = -([ξ₁, ξ₂])^ℓ`). -/
 @[expose] def so3ChartLiePoissonBracket : SO3Fun →ₗ[ℝ] SO3Fun →ₗ[ℝ] SO3Fun := -so3ChartPosBracket
 
 theorem isHomogeneousPoissonBracket_so3ChartLiePoissonBracket :
@@ -342,7 +341,7 @@ theorem so3ChartPosBracket_linearFun (ξ₁ ξ₂ : E3) :
     EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three, star_trivial,
     so3Cross, mkSO3Vec_apply_zero, mkSO3Vec_apply_one, mkSO3Vec_apply_two]; ring
 
-/-- Left-trivialized Lie–Poisson relation eq. `(\ref{Lie-Poisson})`:
+/-- Left-trivialized Lie–Poisson relation Eq. (20):
 `{ξ₁^ℓ, ξ₂^ℓ}_- = -([ξ₁, ξ₂])^ℓ`. -/
 theorem so3ChartLiePoissonBracket_linearFun (ξ₁ ξ₂ : E3) :
     so3ChartLiePoissonBracket (so3LinearFun ξ₁) (so3LinearFun ξ₂) =
@@ -383,7 +382,7 @@ theorem so3_lieKirillovBracket_linear (ξ₁ ξ₂ : E3) :
       so3ProjQuotient.sectionToHomogeneousFun_homogeneousToSectionFun,
       so3ChartLiePoissonBracket_linearFun]; rfl
 
-/-- Equation `(\ref{h1})` (`arXiv:2307.04177v1`, Example `ex:projective0` Lie-group case):
+/-- Equation (21) (`arXiv:2307.04177v3`, Example 3.3 Lie-group case):
 `X_{h_ξ}(f) (p α) = {f ∘ p, ξ^ℓ}_- (α)` for every smooth `f : ℝ × ℝ → ℝ`. -/
 theorem so3_symbolVectorField_comp_proj (ξ : E3) (f : C^∞⟮𝓘(ℝ, ℝ × ℝ), ℝ × ℝ; ℝ⟯)
     (α : SO3DualChart) :
@@ -397,9 +396,8 @@ theorem so3_symbolVectorField_comp_proj (ξ : E3) (f : C^∞⟮𝓘(ℝ, ℝ × 
   have hcomp : ⇑f ∘ so3ProjQuotient.proj = ⇑(f.comp so3ProjQuotient.projMap) := by ext β; simp
   rw [hcomp, mvfderiv_poissonHamiltonianRight]
 
-/-- **Projective ratio formula eq. `(\ref{21'})`** (`arXiv:2307.04177v1`, Examples
-`ex:projective0`/`ex:linear`/`ex:2dlinear2`): for `ξ, ζ, ν ∈ 𝔰𝔬(3)` and `r ∈ C^∞(ℝ², ℝ)`
-agreeing near `α` with `ζ^ℓ / ν^ℓ` (`ν^ℓ(α) ≠ 0`),
+/-- **Projective ratio formula Eq. (22)** (`arXiv:2307.04177v3`, Examples 3.3, 4.5, 5.6):
+for `ξ, ζ, ν ∈ 𝔰𝔬(3)` and `r ∈ C^∞(ℝ², ℝ)` agreeing near `α` with `ζ^ℓ / ν^ℓ` (`ν^ℓ(α) ≠ 0`),
 `X_{h_ξ}(r)(p α) = (ζ^ℓ(α) * ([ν, ξ])^ℓ(α) - ν^ℓ(α) * ([ζ, ξ])^ℓ(α)) / (ν^ℓ(α))²`. -/
 theorem so3_projective_ratio_formula (ξ ζ ν : E3) (r : C^∞⟮𝓘(ℝ, ℝ × ℝ), ℝ × ℝ; ℝ⟯)
     {α : SO3DualChart} (hν : so3LinearFun ν α ≠ 0)
@@ -431,7 +429,7 @@ theorem so3_projective_ratio_formula (ξ ζ ν : E3) (r : C^∞⟮𝓘(ℝ, ℝ 
     so3ChartLiePoissonBracket_linearFun, ContMDiffMap.coe_neg, Pi.neg_apply] at hcongr
   field_simp [hν] at hcongr ⊢; linear_combination hcongr
 
-/-- Global affine-chart specialization of eq. `(\ref{21'})` for `ν = e₂` (`r(ζ, e₂)(u, v) =
+/-- Global affine-chart specialization of Eq. (22) for `ν = e₂` (`r(ζ, e₂)(u, v) =
 ζ₀ u + ζ₁ v + ζ₂`), together with nonvanishing (`= 1 ≠ 0` at `ξ = e₀, ζ = e₁, α = e₂`). -/
 theorem so3_projective_ratio_chart_e2_ne_zero :
     let α₀ : SO3DualChart := ⟨e3 2, by simp⟩

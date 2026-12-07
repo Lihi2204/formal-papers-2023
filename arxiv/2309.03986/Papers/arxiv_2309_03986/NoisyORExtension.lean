@@ -37,11 +37,11 @@ $\mathsf{MAX}$ Functions"* (`arXiv:2309.03986v1`), under standard Lean axioms.
     `noisyOrRescaledPolicy_varyingP_errorProb_and_queries`,
     `noisyOrRepairedExpectedQueriesBound_omega_ratio_tendsto_one`.
 - **Regimes $p \to 1/2^-$ and $p \to 0^+$ with $\frac{\log(1/\delta)}{\log(1/p)} = \omega(1)$
-  (`\label{sec:extension}`, lines 701–705)**:
+  (lines 701–705)**:
   - `noisyOrRescaledPolicy_near_half_upper`, `noisyOr_near_half_lower_seq`,
     `noisyOrRescaledPolicy_small_p_omega_upper`, `noisyOr_small_p_omega_lower_seq`.
 - **Regime $p \to 0^+$ with $\frac{\log(1/\delta)}{\log(1/p)} = o(1)$
-  (`\label{sec:extension}`, lines 707–715)**:
+  (lines 707–715)**:
   - `checkBitThreshold_eq_one_of_le`, `checkBitThreshold_eq_one_of_lt`,
     `checkBitExpectedQueries_eq_one_of_threshold_eq_one`,
     `varyingP_stage1_queries_eq_of_le`, `varyingP_stage1_small_p_ratio_tendsto_one`,
@@ -56,7 +56,7 @@ $\mathsf{MAX}$ Functions"* (`arXiv:2309.03986v1`), under standard Lean axioms.
     `noisyOr_all_bits_queried_lower_bound_seq`,
     `noisyOr_small_p_o_one_lower_seq`.
 - **Regime $p \to 0^+$ with $\frac{\log(1/\delta)}{\log(1/p)} = \Theta(1)$
-  (`\label{sec:extension}`, line 717)**:
+  (line 717)**:
   - `varyingP_theta_one_sandwich_ennreal_seq`, `varyingP_theta_one_sandwich_seq`,
     `noisyOr_small_p_theta_one_asymptotic_seq`.
 - **Intended-Domain Non-Vacuity Witnesses**:
@@ -66,7 +66,7 @@ $\mathsf{MAX}$ Functions"* (`arXiv:2309.03986v1`), under standard Lean axioms.
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 5 (`\label{sec:extension}`, lines 696–718).
+  - Section 5 (lines 696–718).
 
 ## Formalization Notes
 
@@ -118,7 +118,7 @@ theorem varyingP_stage1_ratio_le {n : ℕ} (hn : 1 ≤ n) {δ p : ℝ}
   have hlog_δ : 0 < Real.log (1 / δ) := Real.log_pos ((one_lt_div hδ0).mpr (by linarith))
   have hlog_mono : Real.log ((1 - δ) / δ) ≤ Real.log (1 / δ) :=
     Real.log_le_log (zero_lt_one.trans hrat_δ) (div_le_div_of_nonneg_right (by linarith) hδ0.le)
-  have hcb := (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).2.2.2.2.1
+  obtain ⟨_, _, _, _, hcb, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   have hden_pos : 0 < (n : ℝ) * Real.log (1 / δ) / bscKL p := by positivity
   refine ⟨?_, by rw [inv_div]; gcongr⟩
   have hdiv := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hcb hn_pos.le) hden_pos.le
@@ -154,8 +154,9 @@ theorem varyingP_stage1_ratio_tendsto_one {n : ℕ → ℕ} {δ p : ℕ → ℝ}
       atTop (nhds 1) := by
     simpa using (tendsto_const_nhds (x := (1 : ℝ))).add (tendsto_inv_atTop_zero.comp hratio_top)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow_lim hhigh_lim ?_
-    (Eventually.of_forall fun k ↦
-      let h := varyingP_stage1_ratio_le (hn k) (hδ0 k) (hδ12 k) (hp0 k) (hp12 k); h.1.trans h.2)
+    (Eventually.of_forall fun k ↦ by
+      obtain ⟨h1, h2⟩ := varyingP_stage1_ratio_le (hn k) (hδ0 k) (hδ12 k) (hp0 k) (hp12 k)
+      exact h1.trans h2)
   filter_upwards [hlog_top.eventually_gt_atTop 0] with k hlog_pos
   have hn_pos : (0 : ℝ) < (n k : ℝ) := Nat.cast_pos.mpr (hn k)
   have h12 : 0 < 1 - 2 * p k := by linarith [hp12 k]
@@ -189,7 +190,7 @@ theorem varyingP_stage1_ratio_tendsto_one {n : ℕ → ℕ} {δ p : ℕ → ℝ}
       ((n k : ℝ) * Real.log (1 / δ k) / bscKL (p k)) = 1 - Real.log 2 / Real.log (1 / δ k) by
     field_simp [hn_pos.ne', hkl_pos.ne', hlog_pos.ne']] at hdiv
 
-/-- **Section 5, Case 2b (`\label{sec:extension}`, equation (709) of `.tex`)**:
+/-- **Section 5, Case 2b (equation (709) of `.tex`)**:
 whenever $0 < p \le \delta < 1/2$, we have
 $0 < \frac{\log((1-\delta)/\delta)}{\log((1-p)/p)} \le 1$, so the stopping threshold
 `checkBitThreshold δ p` equals $1$ (a single query suffices in the noiseless limit
@@ -222,8 +223,8 @@ theorem varyingP_stage1_queries_eq_of_le (n : ℕ) {δ p : ℝ}
     (n : ℝ) * (checkBitThreshold δ p : ℝ) / (1 - 2 * p) = (n : ℝ) / (1 - 2 * p) ∧
     (n : ℝ) * checkBitExpectedQueries δ p ≤ (n : ℝ) / (1 - 2 * p) := by
   have h1 := checkBitThreshold_eq_one_of_le hp0 hpδ hδ12
-  have hcb := (checkBit_error_and_queries_bounds (hp0.trans_le hpδ) hδ12 hp0
-    (hpδ.trans_lt hδ12)).2.2.2.1
+  obtain ⟨_, _, _, hcb, _⟩ :=
+    checkBit_error_and_queries_bounds (hp0.trans_le hpδ) hδ12 hp0 (hpδ.trans_lt hδ12)
   have heq : (n : ℝ) * (checkBitThreshold δ p : ℝ) / (1 - 2 * p) = (n : ℝ) / (1 - 2 * p) := by
     rw [h1, Nat.cast_one, mul_one]
   refine ⟨heq, ?_⟩
@@ -251,7 +252,7 @@ theorem varyingP_stage1_small_p_ratio_tendsto_one {n : ℕ → ℕ} {δ p : ℕ 
   refine hinv.congr' (Eventually.of_forall fun k ↦ ?_)
   dsimp only
   have hn_ne : (n k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by have := hn k; omega)
-  rw [(varyingP_stage1_queries_eq_of_le (n k) (hp0 k) (hpδ k) (hδ12 k)).1]
+  rw [(varyingP_stage1_queries_eq_of_le (n k) (hp0 k) (hpδ k) (hδ12 k)).left]
   field_simp [hn_ne]
 
 private lemma orQueryEnv_mem_Icc_ext {n : ℕ} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
@@ -272,7 +273,7 @@ theorem QueryTree.one_sub_errorProb_le_expectedQueryCount {n : ℕ}
       orQueryEnv p (orZeroVec n) i = orQueryEnv p (orUnitVec j) i := fun i hij ↦ by
     simp [orZeroVec_apply, orUnitVec_apply, hij]
   have hlecam := (T.leCam_two_point_errorProb (orQueryEnv_mem_Icc_ext hp0 hp1 (orZeroVec n))
-    (orQueryEnv_mem_Icc_ext hp0 hp1 (orUnitVec j)) (noisyOrFun_orZeroVec_ne_orUnitVec j)).1
+    (orQueryEnv_mem_Icc_ext hp0 hp1 (orUnitVec j)) (noisyOrFun_orZeroVec_ne_orUnitVec j)).left
   have htv := T.transcriptTV_le_expectedQueryCount (orQueryEnv_mem_Icc_ext hp0 hp1 (orZeroVec n))
     (orQueryEnv_mem_Icc_ext hp0 hp1 (orUnitVec j)) h_other
   linarith
@@ -418,7 +419,8 @@ theorem varyingP_theta_one_sandwich_ennreal_seq {Ω : Type*} [MeasurableSpace Ω
       (noisyOrRescaledPolicy n δ p).ennrealExpectedTotalQueries (orQueryEnv p x) ≠ ⊤ ∧
       (noisyOrRescaledPolicy n δ p).expectedTotalQueries (orQueryEnv p x) ≤
         noisyOrRepairedExpectedQueriesBound n (δ / 2) p) := by
-  have hlow1 := (noisyOr_all_bits_queried_lower_bound_ennreal_seq pol hp0.le (by linarith) herr).2
+  have hlow1 :=
+    (noisyOr_all_bits_queried_lower_bound_ennreal_seq pol hp0.le (by linarith) herr).right
   have hlow2 := noisyOr_ennreal_query_complexity_lower_bound_seq pol hp0 hp12 hδ0 herr
   refine ⟨?_, fun x ↦ ?_⟩
   · by_cases hle : (1 - 2 * δ) * (n : ℝ) ≤ (n : ℝ) * Real.log (1 / (4 * δ)) / bscKL p
@@ -440,12 +442,12 @@ theorem varyingP_theta_one_sandwich_seq {Ω : Type*} [MeasurableSpace Ω]
     (∀ x : Fin n → Bool,
       (noisyOrRescaledPolicy n δ p).expectedTotalQueries (orQueryEnv p x) ≤
         noisyOrRepairedExpectedQueriesBound n (δ / 2) p) := by
-  have h := varyingP_theta_one_sandwich_ennreal_seq pol hp0 hp12 hδ0 hδ12 herr
-  have hlow :
-      max ((1 - 2 * δ) * (n : ℝ)) ((n : ℝ) * Real.log (1 / (4 * δ)) / bscKL p) ≤
-        pol.expectedTotalQueries (orQueryEnv p (orZeroVec n)) := by
-    rw [RandSeqPolicy.expectedTotalQueries_def]; exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp h.1
-  exact ⟨hlow.trans hm, fun x ↦ (h.2 x).2⟩
+  obtain ⟨h_lb, h_ub⟩ := varyingP_theta_one_sandwich_ennreal_seq pol hp0 hp12 hδ0 hδ12 herr
+  have hlow : max ((1 - 2 * δ) * (n : ℝ)) ((n : ℝ) * Real.log (1 / (4 * δ)) / bscKL p) ≤
+      pol.expectedTotalQueries (orQueryEnv p (orZeroVec n)) := by
+    rw [RandSeqPolicy.expectedTotalQueries_def]
+    exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp h_lb
+  exact ⟨hlow.trans hm, fun x ↦ (h_ub x).right⟩
 
 /-! ### KL Divergence Asymptotics (`p → 1/2⁻` and `p → 0⁺`) and Stage 2 Scaling Helpers -/
 
@@ -518,16 +520,17 @@ theorem bscKL_sandwich_near_half {p : ℝ} (hp0 : 0 < p) (hp12 : p < 1 / 2) :
         (pui : ℝ) * Real.log ((pui : ℝ) / (qui : ℝ)) +
           (1 - (pui : ℝ)) * Real.log ((1 - (pui : ℝ)) / (1 - (qui : ℝ))) = bscKL p := by
       rw [bscKL_eq_binaryKLDiv hp0 hp1, InformationTheory.binaryKLDiv_def]
-    rw [InformationTheory.binaryKL_of_pos_of_lt_one pui h1p0 (by dsimp [qui]; linarith),
+    rw [InformationTheory.binaryKL_of_pos_of_lt_one pui h1p0 (by dsimp only [qui]; linarith),
       hrhs] at hkl
-    have hlhs : 2 * ((pui : ℝ) - (qui : ℝ)) ^ 2 = 2 * (1 - 2 * p) ^ 2 := by dsimp [pui, qui]; ring
+    have hlhs : 2 * ((pui : ℝ) - (qui : ℝ)) ^ 2 = 2 * (1 - 2 * p) ^ 2 := by
+      dsimp only [pui, qui]; ring
     rw [hlhs] at hkl
     exact (ENNReal.ofReal_le_ofReal_iff (bscKL_pos hp0 hp12).le).mp hkl
   · set u : ℝ := 1 - 2 * p
-    have h1u_pos : 0 < 1 + u := by dsimp [u]; linarith
-    have h1sub_pos : 0 < 1 - u := by dsimp [u]; linarith
+    have h1u_pos : 0 < 1 + u := by dsimp only [u]; linarith
+    have h1sub_pos : 0 < 1 - u := by dsimp only [u]; linarith
     have hlog_eq : Real.log ((1 - p) / p) = Real.log (1 + u) + Real.log (1 / (1 - u)) := by
-      rw [show (1 - p) / p = (1 + u) * (1 / (1 - u)) by dsimp [u]; field_simp [hp0.ne']; ring,
+      rw [show (1 - p) / p = (1 + u) * (1 / (1 - u)) by dsimp only [u]; field_simp [hp0.ne']; ring,
         Real.log_mul h1u_pos.ne' (one_div_pos.mpr h1sub_pos).ne']
     have hlog1 : Real.log (1 + u) ≤ u := by linarith [Real.log_le_sub_one_of_pos h1u_pos]
     have hlog2 : Real.log (1 / (1 - u)) ≤ u / (1 - u) :=
@@ -535,10 +538,10 @@ theorem bscKL_sandwich_near_half {p : ℝ} (hp0 : 0 < p) (hp12 : p < 1 / 2) :
         (by field_simp [h1sub_pos.ne']; ring)
     have hlog_le : Real.log ((1 - p) / p) ≤ u * (1 + 2 * p) / (2 * p) :=
       hlog_eq.symm ▸ (add_le_add hlog1 hlog2).trans_eq
-        (by dsimp [u]; field_simp [hp0.ne']; ring)
+        (by dsimp only [u]; field_simp [hp0.ne']; ring)
     have hmul := mul_le_mul_of_nonneg_left hlog_le h12.le
     rw [← bscKL_def] at hmul
-    refine hmul.trans_eq ?_; dsimp [u]; field_simp [hp0.ne']; ring
+    refine hmul.trans_eq ?_; dsimp only [u]; field_simp [hp0.ne']; ring
 
 /-- **KL divergence equivalence as $p_k \to 1/2^-$** (Section 5, line 701):
 $D_{\mathsf{KL}}(p_k \| 1 - p_k) \sim 2(1 - 2 p_k)^2 = 8(1/2 - p_k)^2$. -/
@@ -555,9 +558,9 @@ theorem bscKL_ratio_near_half_tendsto_one {p : ℕ → ℝ}
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hhigh_lim
       (Eventually.of_forall fun k ↦ ?_) (Eventually.of_forall fun k ↦ ?_)
     · have h12 : 0 < 1 - 2 * p k := by linarith [hp12 k]
-      exact (one_le_div (by positivity)).mpr (bscKL_sandwich_near_half (hp0 k) (hp12 k)).1
+      exact (one_le_div (by positivity)).mpr (bscKL_sandwich_near_half (hp0 k) (hp12 k)).left
     · have h12 : 0 < 1 - 2 * p k := by linarith [hp12 k]
-      exact (div_le_iff₀ (by positivity)).mpr (bscKL_sandwich_near_half (hp0 k) (hp12 k)).2
+      exact (div_le_iff₀ (by positivity)).mpr (bscKL_sandwich_near_half (hp0 k) (hp12 k)).right
   exact ⟨hmain, hmain.congr fun k ↦ by congr 1; ring⟩
 
 /-- For every $p \in (0, 1/2)$, $D_{\mathsf{KL}}(p \| 1-p) \le \log(1/p)$. -/
@@ -624,7 +627,9 @@ theorem noisyOrRescaledPolicy_varyingP_errorProb_and_queries {n : ℕ → ℕ} {
         (noisyOrFun x) ≤ δ k := fun k x hx ↦ by
     rw [noisyOrRescaledPolicy_def, RandSeqPolicy.deterministic_errorProb,
       noisyOrRescaledSeq_def, hx]
-    linarith [(noisyOrRepairedSeq_errorProb_true_le (hδ2_pos k) (hδ2_lt k) (hp0 k) (hp12 k) hx).2]
+    have ht :=
+      (noisyOrRepairedSeq_errorProb_true_le (hδ2_pos k) (hδ2_lt k) (hp0 k) (hp12 k) hx).right
+    linarith
   have hloglog_δ := Real.tendsto_log_atTop.comp (tendsto_log_one_div_atTop_ext hδ2_pos hδ2_lim)
   have hlog_n := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop.comp hn_lim)
   have hloglog_n := Real.tendsto_log_atTop.comp hlog_n
@@ -636,28 +641,27 @@ theorem noisyOrRescaledPolicy_varyingP_errorProb_and_queries {n : ℕ → ℕ} {
     by_cases hor : noisyOrFun x = true
     · exact htrue k x hor
     · have hfx : noisyOrFun x = false := Bool.eq_false_iff.mpr hor
-      rw [noisyOrRescaledPolicy_def, RandSeqPolicy.deterministic_errorProb,
-        noisyOrRescaledSeq_def, hfx]
+      rw [noisyOrRescaledPolicy_def, RandSeqPolicy.deterministic_errorProb, noisyOrRescaledSeq_def,
+        hfx]
       let δ_ui : unitInterval := ⟨δ k / 2, (hδ2_pos k).le, (hδ2_lt k).le.trans (by norm_num)⟩
       let p_ui : unitInterval := ⟨p k, (hp0 k).le, (hp12 k).le.trans (by norm_num)⟩
       have hδ1 : δ k / 2 < 1 := (hδ2_lt k).trans (by norm_num)
       have htail : Bin(n k, δ_ui).real
           {m : ℕ | noisyOrStage1Cutoff (n k) (δ k / 2) ≤ (m : ℝ)} ≤ δ k / 2 := by
         by_cases hnδ : 1 ≤ (n k : ℝ) * (δ k / 2)
-        · have h1 := noisyOr_allZero_tail_regime1 (n k) δ_ui (hδ2_pos k) hδ_exp
-          exact (h1.1.trans h1.2).trans
-            (noisyOr_regime1_exp_neg_kl_le_delta (hδ2_pos k) hδ1 hnδ hloglogδ).2
-        · push Not at hnδ
-          have hn_pos : (0 : ℝ) < (n k : ℝ) := by positivity
+        · obtain ⟨h1a, h1b⟩ := noisyOr_allZero_tail_regime1 (n k) δ_ui (hδ2_pos k) hδ_exp
+          exact (h1a.trans h1b).trans
+            (noisyOr_regime1_exp_neg_kl_le_delta (hδ2_pos k) hδ1 hnδ hloglogδ).right
+        · push Not at hnδ; have hn_pos : (0 : ℝ) < (n k : ℝ) := by positivity
           have hδ_le_inv : δ k / 2 ≤ 1 / (n k : ℝ) := (le_div_iff₀ hn_pos).mpr (by linarith)
-          have h1 := noisyOr_allZero_tail_regime2 (by omega : 1 ≤ n k) δ_ui (hδ2_pos k) hδ1
-            (hδ_le_inv.trans (div_le_div_of_nonneg_right hlogn1 hn_pos.le))
-          exact (h1.1.trans h1.2).trans
-            (noisyOr_regime2_exp_neg_kl_le_delta hn3 (hδ2_pos k) hδ_le_inv hloglogn).2
+          obtain ⟨h1a, h1b⟩ := noisyOr_allZero_tail_regime2 (by omega : 1 ≤ n k) δ_ui (hδ2_pos k)
+            hδ1 (hδ_le_inv.trans (div_le_div_of_nonneg_right hlogn1 hn_pos.le))
+          exact (h1a.trans h1b).trans
+            (noisyOr_regime2_exp_neg_kl_le_delta hn3 (hδ2_pos k) hδ_le_inv hloglogn).right
       have h1 := noisyOrRepairedSeq_errorProb_false_le (n k) δ_ui p_ui (hδ2_pos k) (hδ2_lt k)
         (hp0 k) (hp12 k) hfx
       have h2 := (noisyOrZeroErrorBound_le_two_mul_delta (n k) δ_ui p_ui (hδ2_pos k) (hδ2_lt k)
-        (hp0 k) (hp12 k) htail).2
+        (hp0 k) (hp12 k) htail).right
       dsimp only [δ_ui, p_ui] at h1 h2; linarith [h1.trans h2]
   · rw [noisyOrRescaledPolicy_def, RandSeqPolicy.deterministic_ennrealExpectedTotalQueries,
       RandSeqPolicy.deterministic_expectedTotalQueries]
@@ -682,8 +686,7 @@ private lemma noisyOrStage2_factor_le {n : ℕ} (hn : 1 ≤ n) {δ' p : ℝ}
     linarith [Real.log_lt_sub_one_of_pos (by norm_num : (0 : ℝ) < 2) (by norm_num)]
   have hinv_ent : (1 - Real.binEntropy p)⁻¹ ≤ (1 - Real.log 2)⁻¹ :=
     inv_anti₀ h1log2 (sub_le_sub_left Real.binEntropy_le_log_two 1)
-  have hcut_nn : 0 ≤ noisyOrStage1Cutoff n δ' :=
-    noisyOrStage1Cutoff_nonneg n hδ'0.le hδ'1.le
+  have hcut_nn : 0 ≤ noisyOrStage1Cutoff n δ' := noisyOrStage1Cutoff_nonneg n hδ'0.le hδ'1.le
   have hC_nn : 0 ≤ tournamentConst := tournamentConst_pos.le
   have hid :
       2 * tournamentConst *
@@ -692,8 +695,7 @@ private lemma noisyOrStage2_factor_le {n : ℕ} (hn : 1 ≤ n) {δ' p : ℝ}
         2 * tournamentConst * (noisyOrStage1Cutoff n δ' / (n : ℝ)) *
           ((1 - Real.binEntropy p)⁻¹ + Real.log (1 / δ') / bscKL p) * (n : ℝ) := by
     field_simp [hn_pos.ne', hkl_pos.ne', hent_pos.ne']
-  rw [hid]
-  gcongr
+  rw [hid]; gcongr
 
 /-- **Unified Section 5 Asymptotic $(1 + o(1))$ Query Bound for
 `noisyOrRepairedExpectedQueriesBound`** (covering both $p_k \to 1/2^-$ and $p_k \to 0^+$ with
@@ -744,12 +746,11 @@ theorem noisyOrRepairedExpectedQueriesBound_omega_ratio_tendsto_one
     have hn_pos : (0 : ℝ) < (n k : ℝ) := Nat.cast_pos.mpr hk1
     have hkl_pos : 0 < bscKL (p k) := bscKL_pos (hp0 k) (hp12 k)
     have hent_pos : 0 < 1 - Real.binEntropy (p k) := one_sub_binEntropy_pos (p k)
-    have hcut_nn : 0 ≤ noisyOrStage1Cutoff (n k) (δ k / 2) :=
-      noisyOrStage1Cutoff_nonneg (n k) (hδ2_pos k).le (hδ2_lt1 k).le
+    have hcut_nn := noisyOrStage1Cutoff_nonneg (n k) (hδ2_pos k).le (hδ2_lt1 k).le
     have hlog2_nn : 0 ≤ Real.log (1 / (δ k / 2)) :=
       (Real.log_pos ((one_lt_div (hδ2_pos k)).mpr (hδ2_lt1 k))).le
     have hC_nn : 0 ≤ tournamentConst := tournamentConst_pos.le
-    have hsw := (checkBitExpectedQueries_sandwich (hδ2_pos k) (hδ2_lt k) (hp0 k) (hp12 k)).1
+    have hsw := (checkBitExpectedQueries_sandwich (hδ2_pos k) (hδ2_lt k) (hp0 k) (hp12 k)).left
     rw [log_one_div_half_eq (hδ0 k), show Real.log (1 / δ k) + Real.log 2 - Real.log 2 =
       Real.log (1 / δ k) by ring, show 1 - 2 * (δ k / 2) = 1 - δ k by ring] at hsw
     have hden_pos : 0 < (n k : ℝ) * Real.log (1 / δ k) / bscKL (p k) := by positivity
@@ -768,15 +769,15 @@ theorem noisyOrRepairedExpectedQueriesBound_omega_ratio_tendsto_one
     have h12 : 0 < 1 - 2 * p k := by linarith [hp12 k]
     have hlog_p_pos : 0 < Real.log ((1 - p k) / p k) :=
       Real.log_pos ((one_lt_div (hp0 k)).mpr (by linarith [hp12 k]))
-    have hcb := checkBit_error_and_queries_bounds (hδ2_pos k) (hδ2_lt k) (hp0 k) (hp12 k)
-    have hcb_le := hcb.2.2.2.1.trans hcb.2.2.2.2.1
+    obtain ⟨_, _, _, hcb_low, hcb_high, _⟩ :=
+      checkBit_error_and_queries_bounds (hδ2_pos k) (hδ2_lt k) (hp0 k) (hp12 k)
+    have hcb_le := hcb_low.trans hcb_high
     have hinv12 : 1 / (1 - 2 * p k) = Real.log ((1 - p k) / p k) / bscKL (p k) := by
       rw [bscKL_def]; field_simp [h12.ne', hlog_p_pos.ne']
     have hkl_le_log : bscKL (p k) ≤ Real.log ((1 - p k) / p k) := by
       rw [bscKL_def]; exact mul_le_of_le_one_left hlog_p_pos.le (by linarith [hp0 k])
     have hlog_eq := log_one_div_half_eq (hδ0 k)
-    have hcut_nn : 0 ≤ noisyOrStage1Cutoff (n k) (δ k / 2) :=
-      noisyOrStage1Cutoff_nonneg (n k) (hδ2_pos k).le (hδ2_lt1 k).le
+    have hcut_nn := noisyOrStage1Cutoff_nonneg (n k) (hδ2_pos k).le (hδ2_lt1 k).le
     have hC_nn : 0 ≤ tournamentConst := tournamentConst_pos.le
     have hden_pos : 0 < (n k : ℝ) * Real.log (1 / δ k) / bscKL (p k) := by positivity
     rw [div_le_iff₀ hden_pos, noisyOrRepairedExpectedQueriesBound_def]
@@ -868,9 +869,10 @@ private lemma noisyOr_omega_upper_of_ratio_and_kl {n : ℕ → ℕ} {δ p g : �
     div_pos (mul_pos (Nat.cast_pos.mpr hk1) hlog_pos) (bscKL_pos (hp0 k) (hp12 k))
   have hden2 : 0 < (n k : ℝ) * Real.log (1 / δ k) / g k :=
     div_pos (mul_pos (Nat.cast_pos.mpr hk1) hlog_pos) (hg_pos k)
-  exact ⟨herr_k x, (hq_all k x).1,
-    (hq_all k x).2.trans ((div_lt_iff₀ hden1).mp h1_k).le,
-    (hq_all k x).2.trans ((div_lt_iff₀ hden2).mp h2_k).le⟩
+  obtain ⟨hq_fin, hq_le⟩ := hq_all k x
+  exact ⟨herr_k x, hq_fin,
+    hq_le.trans ((div_lt_iff₀ hden1).mp h1_k).le,
+    hq_le.trans ((div_lt_iff₀ hden2).mp h2_k).le⟩
 
 private lemma noisyOr_omega_lower_of_kl {Ω : Type*} {n : ℕ → ℕ} {δ p g : ℕ → ℝ}
     (hn_lim : Tendsto n atTop atTop) (hδ0 : ∀ k, 0 < δ k) (hδ12 : ∀ k, δ k < 1 / 2)
@@ -921,10 +923,8 @@ private lemma noisyOr_omega_lower_of_kl {Ω : Type*} {n : ℕ → ℕ} {δ p g :
   have he1 := (ENNReal.ofReal_le_ofReal hmul1).trans hlow_e
   have he2 := (ENNReal.ofReal_le_ofReal hmul2).trans hlow_e
   refine ⟨he1, he2, fun hfin ↦ ⟨?_, ?_⟩⟩
-  · rw [RandSeqPolicy.expectedTotalQueries_def]
-    exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp he1
-  · rw [RandSeqPolicy.expectedTotalQueries_def]
-    exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp he2
+  · rw [RandSeqPolicy.expectedTotalQueries_def]; exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp he1
+  · rw [RandSeqPolicy.expectedTotalQueries_def]; exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp he2
 
 /-- **Section 5, Case 1 ($p \to 1/2^-$) Achievability for `noisyOrRescaledPolicy`**
 (line 701 of `.tex`): for any $n_k \to \infty$, $\delta_k \in (0, 1/2)$ with $\delta_k \to 0^+$,
@@ -956,7 +956,7 @@ theorem noisyOrRescaledPolicy_near_half_upper {n : ℕ → ℕ} {δ p : ℕ → 
     hp0 hp12 hδ_lim (hlogp_lim.div_atTop (tendsto_log_one_div_atTop_ext hδ0 hδ_lim))
   exact noisyOr_omega_upper_of_ratio_and_kl hn_lim hδ0 hδ12 hp0 hp12 hδ_lim
     (fun k ↦ mul_pos two_pos (sq_pos_of_pos (sub_pos.mpr (by linarith [hp12 k]))))
-    hbound_rat (bscKL_ratio_near_half_tendsto_one hp0 hp12 hp_lim).1 hε
+    hbound_rat (bscKL_ratio_near_half_tendsto_one hp0 hp12 hp_lim).left hε
 
 /-- **Section 5, Case 1 ($p \to 1/2^-$) Converse Lower Bound for Unbounded `RandSeqPolicy`**
 (line 701 of `.tex`): eventually as $k \to \infty$, every unbounded randomized policy
@@ -981,10 +981,12 @@ theorem noisyOr_near_half_lower_seq {Ω : Type*} {n : ℕ → ℕ} {δ p : ℕ �
         (1 - ε) * ((n k : ℝ) * Real.log (1 / δ k) / bscKL (p k)) ≤
             pol.expectedTotalQueries (orQueryEnv (p k) (orZeroVec (n k))) ∧
         (1 - ε) * ((n k : ℝ) * Real.log (1 / δ k) / (2 * (1 - 2 * p k) ^ 2)) ≤
-            pol.expectedTotalQueries (orQueryEnv (p k) (orZeroVec (n k)))) :=
-  noisyOr_omega_lower_of_kl hn_lim hδ0 hδ12 hp0 hp12 hδ_lim
+            pol.expectedTotalQueries (orQueryEnv (p k) (orZeroVec (n k)))) := by
+  filter_upwards [noisyOr_omega_lower_of_kl hn_lim hδ0 hδ12 hp0 hp12 hδ_lim
     (fun k ↦ mul_pos two_pos (sq_pos_of_pos (sub_pos.mpr (by linarith [hp12 k]))))
-    (bscKL_ratio_near_half_tendsto_one hp0 hp12 hp_lim).1 hε
+    (bscKL_ratio_near_half_tendsto_one hp0 hp12 hp_lim).left hε] with k hk
+  intro _ _ pol hpol
+  exact hk pol hpol
 
 /-- **Section 5, Case 2a ($p \to 0^+$ with $\frac{\log(1/\delta)}{\log(1/p)} = \omega(1)$)
 Achievability for `noisyOrRescaledPolicy`** (line 705 of `.tex`): eventually as $k \to \infty$,
@@ -1046,10 +1048,12 @@ theorem noisyOr_small_p_omega_lower_seq {Ω : Type*} {n : ℕ → ℕ} {δ p : �
         (1 - ε) * ((n k : ℝ) * Real.log (1 / δ k) / bscKL (p k)) ≤
             pol.expectedTotalQueries (orQueryEnv (p k) (orZeroVec (n k))) ∧
         (1 - ε) * ((n k : ℝ) * Real.log (1 / δ k) / Real.log (1 / p k)) ≤
-            pol.expectedTotalQueries (orQueryEnv (p k) (orZeroVec (n k)))) :=
-  noisyOr_omega_lower_of_kl hn_lim hδ0 hδ12 hp0 hp12 hδ_lim
+            pol.expectedTotalQueries (orQueryEnv (p k) (orZeroVec (n k)))) := by
+  filter_upwards [noisyOr_omega_lower_of_kl hn_lim hδ0 hδ12 hp0 hp12 hδ_lim
     (fun k ↦ Real.log_pos ((one_lt_div (hp0 k)).mpr (by linarith [hp12 k])))
-    (bscKL_ratio_near_zero_tendsto_one hp0 hp12 hp_lim) hε
+    (bscKL_ratio_near_zero_tendsto_one hp0 hp12 hp_lim) hε] with k hk
+  intro _ _ pol hpol
+  exact hk pol hpol
 
 /-! ### Section 5 Regimes: $p \to 0^+$ with $o(1)$ and $\Theta(1)$ Ratios -/
 
@@ -1123,19 +1127,20 @@ theorem noisyOrRepairedExpectedQueriesBound_small_p_ratio_tendsto_one
     have hn_pos : (0 : ℝ) < (n k : ℝ) := Nat.cast_pos.mpr hk1
     have hkl_pos : 0 < bscKL (p k) := bscKL_pos (hp0 k) (hp12 k)
     have hent_pos : 0 < 1 - Real.binEntropy (p k) := one_sub_binEntropy_pos (p k)
-    have hcut_nn : 0 ≤ noisyOrStage1Cutoff (n k) (δ k / 2) :=
-      noisyOrStage1Cutoff_nonneg (n k) (hδ2_pos k).le (hδ2_lt1 k).le
+    have hcut_nn := noisyOrStage1Cutoff_nonneg (n k) (hδ2_pos k).le (hδ2_lt1 k).le
     have hlog2_nn : 0 ≤ Real.log (1 / (δ k / 2)) :=
       (Real.log_pos ((one_lt_div (hδ2_pos k)).mpr (hδ2_lt1 k))).le
     have hC_nn : 0 ≤ tournamentConst := tournamentConst_pos.le
-    rw [one_le_div hn_pos, noisyOrRepairedExpectedQueriesBound_def, hcb_k.2.2, mul_one]
+    obtain ⟨_, _, hcb_q⟩ := hcb_k
+    rw [one_le_div hn_pos, noisyOrRepairedExpectedQueriesBound_def, hcb_q, mul_one]
     linarith [show 0 ≤ 2 * tournamentConst *
       (noisyOrStage1Cutoff (n k) (δ k / 2) / (1 - Real.binEntropy (p k)) +
         noisyOrStage1Cutoff (n k) (δ k / 2) * Real.log (1 / (δ k / 2)) / bscKL (p k)) by
       positivity]
   · filter_upwards [hn_lim.eventually_ge_atTop 1, hcb_ev] with k hk1 hcb_k
     have hn_pos : (0 : ℝ) < (n k : ℝ) := Nat.cast_pos.mpr hk1
-    rw [div_le_iff₀ hn_pos, noisyOrRepairedExpectedQueriesBound_def, hcb_k.2.2, mul_one]
+    obtain ⟨_, _, hcb_q⟩ := hcb_k
+    rw [div_le_iff₀ hn_pos, noisyOrRepairedExpectedQueriesBound_def, hcb_q, mul_one]
     have hs2 := noisyOrStage2_factor_le hk1 (hδ2_pos k) (hδ2_lt1 k) (hp0 k) (hp12 k)
     dsimp only [high]; rw [add_mul, one_mul]; linarith
 
@@ -1160,11 +1165,12 @@ theorem noisyOrRescaledPolicy_small_p_o_one_upper {n : ℕ → ℕ} {δ p : ℕ 
   obtain ⟨_, herr_ev, hq_all⟩ :=
     noisyOrRescaledPolicy_varyingP_errorProb_and_queries hn_lim hδ0 hδ12 hp0 hp12 hδ_lim
   have hrat_ev := (noisyOrRepairedExpectedQueriesBound_small_p_ratio_tendsto_one
-    hn_lim hδ0 hδ12 hp0 hp12 hδ_lim hp_lim ho_one).2.eventually
+    hn_lim hδ0 hδ12 hp0 hp12 hδ_lim hp_lim ho_one).right.eventually
     (gt_mem_nhds (by linarith : (1 : ℝ) < 1 + ε))
   filter_upwards [hn_lim.eventually_ge_atTop 1, herr_ev, hrat_ev] with k hk1 herr_k hrat_k x
   have hbd := ((div_lt_iff₀ (Nat.cast_pos.mpr hk1 : (0 : ℝ) < (n k : ℝ))).mp hrat_k).le
-  exact ⟨herr_k x, (hq_all k x).1, (hq_all k x).2.trans hbd⟩
+  obtain ⟨hq_fin, hq_le⟩ := hq_all k x
+  exact ⟨herr_k x, hq_fin, hq_le.trans hbd⟩
 
 /-- **Section 5, Case 2b ($p \to 0^+$ with $\frac{\log(1/\delta)}{\log(1/p)} = o(1)$) Converse
 Lower Bound for Unbounded `RandSeqPolicy`** (line 707 of `.tex`): for any $\delta_k \to 0^+$ and
@@ -1186,7 +1192,7 @@ theorem noisyOr_small_p_o_one_lower_seq {Ω : Type*} {n : ℕ → ℕ} {δ p : �
   filter_upwards [h12δ.eventually (lt_mem_nhds (by linarith : 1 - ε < (1 : ℝ)))] with
     k hk _ pol herr
   have he := (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right hk.le (Nat.cast_nonneg _))).trans
-    (noisyOr_all_bits_queried_lower_bound_ennreal_seq pol (hp0 k) (hp1 k) herr).2
+    (noisyOr_all_bits_queried_lower_bound_ennreal_seq pol (hp0 k) (hp1 k) herr).right
   exact ⟨he, fun hfin ↦ by
     rw [RandSeqPolicy.expectedTotalQueries_def]; exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp he⟩
 
@@ -1240,22 +1246,18 @@ theorem noisyOr_small_p_theta_one_asymptotic_seq {Ω : Type*} {n : ℕ → ℕ} 
     noisyOrRescaledPolicy_varyingP_errorProb_and_queries hn_lim hδ0 hδ12 hp0 hp12 hδ_lim
   have hlogp_top := tendsto_log_one_div_atTop_ext hp0 hp_lim
   have hkl_rat := bscKL_ratio_near_zero_tendsto_one hp0 hp12 hp_lim
-  have hcomb_low :
-      Tendsto
-        (fun k ↦
-          (Real.log (1 / (4 * δ k)) / Real.log (1 / δ k)) / (bscKL (p k) / Real.log (1 / p k)))
-        atTop (nhds 1) := by
+  have hcomb_low : Tendsto (fun k ↦ (Real.log (1 / (4 * δ k)) / Real.log (1 / δ k)) /
+      (bscKL (p k) / Real.log (1 / p k))) atTop (nhds 1) := by
     have hdiv := (tendsto_log_one_div_four_mul_ratio hδ0 hδ_lim).div hkl_rat one_ne_zero
     rwa [div_one] at hdiv
   have h12_lim : Tendsto (fun k ↦ 1 - 2 * p k) atTop (nhds 1) := by
     simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (hp_lim.const_mul 2)
-  have hlogp_rat :
-      Tendsto (fun k ↦ Real.log ((1 - p k) / p k) / Real.log (1 / p k)) atTop (nhds 1) := by
+  have hlogp_rat : Tendsto (fun k ↦ Real.log ((1 - p k) / p k) / Real.log (1 / p k))
+      atTop (nhds 1) := by
     have hdiv := hkl_rat.div h12_lim one_ne_zero; rw [div_one] at hdiv
     refine hdiv.congr fun k ↦ ?_
     rw [Pi.div_apply, bscKL_def]
-    have h12 : 1 - 2 * p k ≠ 0 := by linarith [hp12 k]
-    field_simp [h12]
+    field_simp [(sub_pos.mpr (by linarith [hp12 k] : 2 * p k < 1)).ne']
   have hcut := tendsto_noisyOrStage1Cutoff_div_zero_ext hn_lim hδ2_pos hδ2_lt1
     (by simpa using hδ_lim.div_const (2 : ℝ))
   have hcut_lim : Tendsto (fun k ↦ 2 * tournamentConst *
@@ -1282,41 +1284,38 @@ theorem noisyOr_small_p_theta_one_asymptotic_seq {Ω : Type*} {n : ℕ → ℕ} 
   have hlog_rp_pos : 0 < Real.log ((1 - p k) / p k) :=
     Real.log_pos ((one_lt_div (hp0 k)).mpr (by linarith [hp12 k]))
   refine ⟨fun [NeZero (n k)] [MeasurableSpace Ω] pol herr ↦ ?_, fun x ↦ ?_⟩
-  · have hs := varyingP_theta_one_sandwich_ennreal_seq pol (hp0 k) (hp12 k) (hδ0 k) (hδ12 k) herr
+  · obtain ⟨hs_lb, _⟩ :=
+      varyingP_theta_one_sandwich_ennreal_seq pol (hp0 k) (hp12 k) (hδ0 k) (hδ12 k) herr
     have hlow2 : (c₁ / 2) * (n k : ℝ) ≤ (n k : ℝ) * Real.log (1 / (4 * δ k)) / bscKL (p k) := by
-      have hid :
-          (Real.log (1 / (4 * δ k)) / Real.log (1 / δ k)) / (bscKL (p k) / Real.log (1 / p k)) =
-            (Real.log (1 / (4 * δ k)) / bscKL (p k)) /
-              (Real.log (1 / δ k) / Real.log (1 / p k)) := by
+      have hid : (Real.log (1 / (4 * δ k)) / Real.log (1 / δ k)) /
+          (bscKL (p k) / Real.log (1 / p k)) =
+          (Real.log (1 / (4 * δ k)) / bscKL (p k)) / (Real.log (1 / δ k) / Real.log (1 / p k)) := by
         field_simp [hlogδ_pos.ne', hlogp_pos.ne', hkl_pos.ne']
       have h1 : (1 / 2 : ℝ) * (Real.log (1 / δ k) / Real.log (1 / p k)) ≤
           Real.log (1 / (4 * δ k)) / bscKL (p k) := by
         rw [hid] at hlow_k; exact ((lt_div_iff₀ (div_pos hlogδ_pos hlogp_pos)).mp hlow_k).le
       have hc1_div : c₁ / 2 ≤ Real.log (1 / (4 * δ k)) / bscKL (p k) := by linarith [hc₁ k]
-      calc (c₁ / 2) * (n k : ℝ)
-        _ ≤ (Real.log (1 / (4 * δ k)) / bscKL (p k)) * (n k : ℝ) :=
-            mul_le_mul_of_nonneg_right hc1_div hn_pos.le
-        _ = (n k : ℝ) * Real.log (1 / (4 * δ k)) / bscKL (p k) := by ring
+      exact (mul_le_mul_of_nonneg_right hc1_div hn_pos.le).trans_eq (by ring)
     have hmax : max (1 / 2 : ℝ) (c₁ / 2) * (n k : ℝ) ≤
         max ((1 - 2 * δ k) * (n k : ℝ)) ((n k : ℝ) * Real.log (1 / (4 * δ k)) / bscKL (p k)) := by
       rw [max_mul_of_nonneg _ _ hn_pos.le]
       exact max_le_max (mul_le_mul_of_nonneg_right (by linarith) hn_pos.le) hlow2
-    have he := (ENNReal.ofReal_le_ofReal hmax).trans hs.1
+    have he := (ENNReal.ofReal_le_ofReal hmax).trans hs_lb
     refine ⟨he, fun hfin ↦ ?_⟩
-    rw [RandSeqPolicy.expectedTotalQueries_def]
-    exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp he
-  · have hq := hq_all k x
+    rw [RandSeqPolicy.expectedTotalQueries_def]; exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp he
+  · obtain ⟨hq_fin, hq_le⟩ := hq_all k x
     have hnum_le : Real.log (1 / (δ k / 2)) ≤ (c₂ + 1 / 4) * Real.log (1 / p k) := by
       have h1 : Real.log (1 / δ k) ≤ c₂ * Real.log (1 / p k) := (div_le_iff₀ hlogp_pos).mp (hc₂ k)
       rw [log_one_div_half_eq (hδ0 k)]; linarith
     have hlog2_le : Real.log (1 / (δ k / 2)) / bscKL (p k) ≤ 2 * c₂ + 1 := by
       have hkl_ge := ((lt_div_iff₀ hlogp_pos).mp hkl_k).le
-      calc Real.log (1 / (δ k / 2)) / bscKL (p k)
-        _ ≤ ((c₂ + 1 / 4) * Real.log (1 / p k)) / ((2 / 3 : ℝ) * Real.log (1 / p k)) :=
-            (div_le_div_of_nonneg_right hnum_le (by positivity)).trans
-              (div_le_div_of_nonneg_left (by positivity) (by positivity) hkl_ge)
-        _ = (3 / 2) * (c₂ + 1 / 4) := by field_simp [hlogp_pos.ne']
-        _ ≤ 2 * c₂ + 1 := by linarith
+      have h1 : Real.log (1 / (δ k / 2)) / bscKL (p k) ≤
+          ((c₂ + 1 / 4) * Real.log (1 / p k)) / ((2 / 3 : ℝ) * Real.log (1 / p k)) :=
+        (div_le_div_of_nonneg_right hnum_le (by positivity)).trans
+          (div_le_div_of_nonneg_left (by positivity) (by positivity) hkl_ge)
+      rw [show ((c₂ + 1 / 4) * Real.log (1 / p k)) / ((2 / 3 : ℝ) * Real.log (1 / p k)) =
+        (3 / 2) * (c₂ + 1 / 4) by field_simp [hlogp_pos.ne']] at h1
+      linarith
     have hstage2_le :
         2 * tournamentConst * (noisyOrStage1Cutoff (n k) (δ k / 2) / (1 - Real.binEntropy (p k)) +
           noisyOrStage1Cutoff (n k) (δ k / 2) * Real.log (1 / (δ k / 2)) / bscKL (p k)) ≤
@@ -1326,12 +1325,10 @@ theorem noisyOr_small_p_theta_one_asymptotic_seq {Ω : Type*} {n : ℕ → ℕ} 
       have hC_nn := tournamentConst_pos.le
       have hfac : 2 * tournamentConst * (noisyOrStage1Cutoff (n k) (δ k / 2) / (n k : ℝ)) *
           ((1 - Real.log 2)⁻¹ + Real.log (1 / (δ k / 2)) / bscKL (p k)) ≤ min ε 1 :=
-        (by gcongr : 2 * tournamentConst * (noisyOrStage1Cutoff (n k) (δ k / 2) / (n k : ℝ)) *
-          ((1 - Real.log 2)⁻¹ + Real.log (1 / (δ k / 2)) / bscKL (p k)) ≤
-          2 * tournamentConst * (noisyOrStage1Cutoff (n k) (δ k / 2) / (n k : ℝ)) *
-          ((1 - Real.log 2)⁻¹ + (2 * c₂ + 1))).trans hcut_k.le
+        le_trans (by gcongr) hcut_k.le
       exact mul_le_mul_of_nonneg_right hfac hn_pos.le
-    have hcb := (checkBit_error_and_queries_bounds (hδ2_pos k) (hδ2_lt k) (hp0 k) (hp12 k)).2.2.2.1
+    obtain ⟨_, _, _, hcb, _⟩ :=
+      checkBit_error_and_queries_bounds (hδ2_pos k) (hδ2_lt k) (hp0 k) (hp12 k)
     have hK_ge1 : (1 : ℝ) ≤ (checkBitThreshold (δ k / 2) (p k) : ℝ) := by
       exact_mod_cast checkBitThreshold_pos (hδ2_pos k) (hδ2_lt k) (hp0 k) (hp12 k)
     have hS1_ge : (n k : ℝ) ≤
@@ -1355,30 +1352,29 @@ theorem noisyOr_small_p_theta_one_asymptotic_seq {Ω : Type*} {n : ℕ → ℕ} 
       have hden_ge := ((lt_div_iff₀ hlogp_pos).mp hlogp_k).le
       have hdiv_le : Real.log ((1 - δ k / 2) / (δ k / 2)) / Real.log ((1 - p k) / p k) ≤
           (4 / 3) * c₂ + 1 / 3 := by
-        calc Real.log ((1 - δ k / 2) / (δ k / 2)) / Real.log ((1 - p k) / p k)
-          _ ≤ Real.log (1 / (δ k / 2)) / Real.log ((1 - p k) / p k) :=
-              div_le_div_of_nonneg_right hlog_lt hlog_rp_pos.le
-          _ ≤ ((c₂ + 1 / 4) * Real.log (1 / p k)) / ((3 / 4 : ℝ) * Real.log (1 / p k)) :=
-              (div_le_div_of_nonneg_right hnum_le hlog_rp_pos.le).trans
-                (div_le_div_of_nonneg_left (by positivity) (by positivity) hden_ge)
-          _ = (4 / 3) * (c₂ + 1 / 4) := by field_simp [hlogp_pos.ne']
-          _ = (4 / 3) * c₂ + 1 / 3 := by ring
+        have h1 : Real.log ((1 - δ k / 2) / (δ k / 2)) / Real.log ((1 - p k) / p k) ≤
+            ((c₂ + 1 / 4) * Real.log (1 / p k)) / ((3 / 4 : ℝ) * Real.log (1 / p k)) :=
+          (div_le_div_of_nonneg_right hlog_lt hlog_rp_pos.le).trans
+            ((div_le_div_of_nonneg_right hnum_le hlog_rp_pos.le).trans
+              (div_le_div_of_nonneg_left (by positivity) (by positivity) hden_ge))
+        rw [show ((c₂ + 1 / 4) * Real.log (1 / p k)) / ((3 / 4 : ℝ) * Real.log (1 / p k)) =
+          (4 / 3) * c₂ + 1 / 3 by field_simp [hlogp_pos.ne']] at h1
+        exact h1
       linarith [Nat.ceil_lt_add_one (div_nonneg (Real.log_pos hrat_δ).le hlog_rp_pos.le)]
     have hbound_high :
         noisyOrRepairedExpectedQueriesBound (n k) (δ k / 2) (p k) ≤ (2 * c₂ + 3) * (n k : ℝ) := by
       rw [noisyOrRepairedExpectedQueriesBound_def]
       have h1 := mul_le_mul_of_nonneg_left hcb hn_pos.le
       have hdiv : (checkBitThreshold (δ k / 2) (p k) : ℝ) / (1 - 2 * p k) ≤ 2 * c₂ + 2 := by
-        calc (checkBitThreshold (δ k / 2) (p k) : ℝ) / (1 - 2 * p k)
-          _ ≤ ((4 / 3) * c₂ + 4 / 3) / (3 / 4 : ℝ) :=
-              (div_le_div_of_nonneg_right hK_le h12.le).trans
-                (div_le_div_of_nonneg_left (by positivity) (by positivity) h12_ge)
-          _ = (16 / 9) * c₂ + 16 / 9 := by ring
-          _ ≤ 2 * c₂ + 2 := by linarith
+        have h' : (checkBitThreshold (δ k / 2) (p k) : ℝ) / (1 - 2 * p k) ≤
+            ((4 / 3) * c₂ + 4 / 3) / (3 / 4 : ℝ) :=
+          (div_le_div_of_nonneg_right hK_le h12.le).trans
+            (div_le_div_of_nonneg_left (by positivity) (by positivity) h12_ge)
+        linarith
       have hm := mul_le_mul_of_nonneg_left hdiv hn_pos.le
       have h2 := mul_le_mul_of_nonneg_right (min_le_right ε 1) hn_pos.le
       linarith
-    exact ⟨herr_k x, hq.1, hq.2.trans hbound_eps, hq.2.trans hbound_high⟩
+    exact ⟨herr_k x, hq_fin, hq_le.trans hbound_eps, hq_le.trans hbound_high⟩
 
 /-! ### Concrete Intended-Domain Non-Vacuity Witnesses -/
 
@@ -1398,23 +1394,28 @@ theorem exists_noisyOr_intended_domain_witness :
     noisyOrFun_orUnitVec (0 : Fin 8),
     checkBitThreshold_eq_one_of_lt (by norm_num) (by norm_num) (by norm_num),
     (noisyOrOneErrorBound_le_two_mul_delta 2 (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num)).2, ?_⟩
+      (by norm_num) (by norm_num)).right, ?_⟩
   refine noisyOrExpectedQueries_le_bound 8 1 (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) ?_
   refine le_trans ?_ (le_noisyOrStage1Cutoff_left 8 (1 / 16))
   have hlog := Real.log_le_log (Real.exp_pos 1) (by linarith [exp_one_lt_three] : Real.exp 1 ≤ 8)
   rw [Real.log_exp] at hlog; exact_mod_cast hlog
 
-/-- **Concrete Section 5 intended-domain witness for `noisyOrRescaledPolicy` and `RandSeqPolicy`
-at $n = 192, \delta = 1/32, p = 1/128$** (verifying joint satisfiability of the small-$p$ regime
-$p \le \delta/2$, `checkBitThreshold (δ/2) p = 1`, `checkBitExpectedQueries (δ/2) p = 1`, worst-case
-error $\le \delta$, finite expected queries, and both `(1 - 2δ)n` and KL converse lower bounds).
--/
+/-- **Concrete Section 5 intended-domain witness for `noisyOrRescaledSeq` on a uniform `Fin 2`
+`RandSeqPolicy` at $n = 192, \delta = 1/32, p = 1/128$** (verifying joint satisfiability of the
+small-$p$ regime $p \le \delta/2$, `checkBitThreshold (δ/2) p = 1`, `checkBitExpectedQueries (δ/2) p
+= 1`, worst-case error $\le \delta$, finite expected queries, and both `(1 - 2δ)n` and KL converse
+lower bounds). -/
 theorem exists_noisyOrExtension_intended_domain_witness :
     let n : ℕ := 192
     let δ : ℝ := 1 / 32
     let p : ℝ := 1 / 128
-    let pol := noisyOrRescaledPolicy n δ p
+    let pol : RandSeqPolicy (Fin 2) (Fin n) Bool :=
+      { μ := (PMF.ofFintype (fun _ : Fin 2 ↦ (2⁻¹ : ℝ≥0∞))
+          (by simp [ENNReal.mul_inv_cancel])).toMeasure
+        isProb := PMF.toMeasure.isProbabilityMeasure _
+        strategy := fun _ ↦ noisyOrRescaledSeq n δ p
+        measurable_step := fun _ _ ↦ MeasurableSet.of_discrete }
     2 ≤ n ∧ 0 < δ ∧ δ < 1 / 2 ∧ 0 < p ∧ p ≤ δ / 2 ∧
       checkBitThreshold (δ / 2) p = 1 ∧ checkBitExpectedQueries (δ / 2) p = 1 ∧
       2 * (1 - 2 * p) ^ 2 ≤ bscKL p ∧ bscKL p ≤ Real.log (1 / p) ∧
@@ -1426,54 +1427,65 @@ theorem exists_noisyOrExtension_intended_domain_witness :
       (1 - 2 * δ) * (n : ℝ) ≤ pol.expectedTotalQueries (orQueryEnv p (orZeroVec n)) ∧
       (n : ℝ) * Real.log (1 / (4 * δ)) / bscKL p ≤
         pol.expectedTotalQueries (orQueryEnv p (orZeroVec n)) := by
+  let pol : RandSeqPolicy (Fin 2) (Fin 192) Bool :=
+    { μ := (PMF.ofFintype (fun _ : Fin 2 ↦ (2⁻¹ : ℝ≥0∞))
+        (by simp [ENNReal.mul_inv_cancel])).toMeasure
+      isProb := PMF.toMeasure.isProbabilityMeasure _
+      strategy := fun _ ↦ noisyOrRescaledSeq 192 (1 / 32) (1 / 128)
+      measurable_step := fun _ _ ↦ MeasurableSet.of_discrete }
   dsimp only
+  have henn (ν : Fin 192 → ℝ) : pol.ennrealExpectedTotalQueries ν =
+      (noisyOrRescaledSeq 192 (1 / 32) (1 / 128)).ennrealExpectedTotalQueries ν := by
+    rw [RandSeqPolicy.ennrealExpectedTotalQueries_def]; dsimp only [pol]
+    rw [lintegral_const, measure_univ, mul_one]
+  have herr_eq (ν : Fin 192 → ℝ) (a : Bool) : pol.errorProb ν a =
+      (noisyOrRescaledSeq 192 (1 / 32) (1 / 128)).errorProb ν a := by
+    rw [RandSeqPolicy.errorProb_def, RandSeqPolicy.outputProb_def,
+      RandSeqPolicy.ennrealOutputProb_def, SeqStrategy.errorProb_def, SeqStrategy.outputProb_def]
+    dsimp only [pol]; rw [lintegral_const, measure_univ, mul_one]
   have hδ0 : (0 : ℝ) < 1 / 32 := by norm_num
   have hδ12 : (1 / 32 : ℝ) < 1 / 2 := by norm_num
   have hδ2_pos : (0 : ℝ) < (1 / 32 : ℝ) / 2 := by norm_num
   have hδ2_lt : (1 / 32 : ℝ) / 2 < 1 / 2 := by norm_num
   have hp0 : (0 : ℝ) < 1 / 128 := by norm_num
   have hp12 : (1 / 128 : ℝ) < 1 / 2 := by norm_num
-  have hp_le : (1 / 128 : ℝ) ≤ (1 / 32 : ℝ) / 2 := by norm_num
-  have hK1 := checkBitThreshold_eq_one_of_le hp0 hp_le hδ2_lt
+  have hK1 := checkBitThreshold_eq_one_of_le hp0 (by norm_num : (1 / 128 : ℝ) ≤ (1 / 32) / 2) hδ2_lt
   have hcb1 := checkBitExpectedQueries_eq_one_of_threshold_eq_one hp0 hp12 hK1
   have hδ_exp : (1 / 32 : ℝ) / 2 ≤ Real.exp (-3) := by
     have hpow := pow_lt_pow_left₀ exp_one_lt_three (Real.exp_pos 1).le (by norm_num : 3 ≠ 0)
     rw [← Real.exp_nat_mul, Nat.cast_ofNat, mul_one] at hpow
     rw [Real.exp_neg, le_inv_comm₀ (by norm_num) (Real.exp_pos 3)]; linarith
   have herr_all : ∀ x : Fin 192 → Bool,
-      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 128)).errorProb
-        (orQueryEnv (1 / 128) x) (noisyOrFun x) ≤ 1 / 32 := fun x ↦ by
-    rw [noisyOrRescaledPolicy_def, RandSeqPolicy.deterministic_errorProb, noisyOrRescaledSeq_def]
+      pol.errorProb (orQueryEnv (1 / 128) x) (noisyOrFun x) ≤ 1 / 32 := fun x ↦ by
+    rw [herr_eq, noisyOrRescaledSeq_def]
     by_cases hor : noisyOrFun x = true
-    · rw [hor]; linarith [(noisyOrRepairedSeq_errorProb_true_le hδ2_pos hδ2_lt hp0 hp12 hor).2]
+    · obtain ⟨ht1, ht2⟩ := noisyOrRepairedSeq_errorProb_true_le hδ2_pos hδ2_lt hp0 hp12 hor
+      rw [hor]; linarith
     · have hfx : noisyOrFun x = false := Bool.eq_false_iff.mpr hor
-      rw [hfx]
       have hδ2_exp1 : (1 / 32 : ℝ) / 2 ≤ 1 / Real.exp 1 := by
         rw [show (1 : ℝ) / Real.exp 1 = Real.exp (-1) by rw [Real.exp_neg, one_div]]
         exact hδ_exp.trans (Real.exp_le_exp.mpr (by norm_num))
       let δ_ui : unitInterval := ⟨(1 / 32 : ℝ) / 2, hδ2_pos.le, by norm_num⟩
       let p_ui : unitInterval := ⟨1 / 128, hp0.le, by norm_num⟩
-      have htail1 := noisyOr_allZero_tail_regime1 192 δ_ui hδ2_pos hδ2_exp1
-      have htail := (htail1.1.trans htail1.2).trans
-        (noisyOr_regime1_exp_neg_kl_le_delta_of_exp_neg_three hδ2_pos hδ_exp (by norm_num))
+      obtain ⟨ht1, ht2⟩ := noisyOr_allZero_tail_regime1 192 δ_ui hδ2_pos hδ2_exp1
+      have htail := ht1.trans (ht2.trans
+        (noisyOr_regime1_exp_neg_kl_le_delta_of_exp_neg_three hδ2_pos hδ_exp (by norm_num)))
       have herr := noisyOrRepairedSeq_errorProb_false_le 192 δ_ui p_ui hδ2_pos hδ2_lt hp0 hp12 hfx
-      have hbd := (noisyOrZeroErrorBound_le_two_mul_delta 192 δ_ui p_ui hδ2_pos hδ2_lt hp0 hp12
-        htail).2
-      dsimp only [δ_ui, p_ui] at herr hbd; linarith [herr.trans hbd]
+      have hbd :=
+        (noisyOrZeroErrorBound_le_two_mul_delta 192 δ_ui p_ui hδ2_pos hδ2_lt hp0 hp12 htail).right
+      dsimp only [δ_ui, p_ui] at herr hbd; rw [hfx]; linarith [herr.trans hbd]
   have hq_all : ∀ x : Fin 192 → Bool,
-      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 128)).ennrealExpectedTotalQueries
-          (orQueryEnv (1 / 128) x) ≠ ⊤ ∧
-      (noisyOrRescaledPolicy 192 (1 / 32) (1 / 128)).expectedTotalQueries
-          (orQueryEnv (1 / 128) x) ≤
+      pol.ennrealExpectedTotalQueries (orQueryEnv (1 / 128) x) ≠ ⊤ ∧
+      pol.expectedTotalQueries (orQueryEnv (1 / 128) x) ≤
         noisyOrRepairedExpectedQueriesBound 192 ((1 / 32) / 2) (1 / 128) := fun x ↦ by
-    rw [noisyOrRescaledPolicy_def, RandSeqPolicy.deterministic_ennrealExpectedTotalQueries,
-      RandSeqPolicy.deterministic_expectedTotalQueries]
+    rw [RandSeqPolicy.expectedTotalQueries_def, henn, ← SeqStrategy.expectedTotalQueries_def]
     exact noisyOrRescaledSeq_expectedTotalQueries_le 192 hδ0 hδ12 hp0 hp12 x
-  have hsw := varyingP_theta_one_sandwich_seq (noisyOrRescaledPolicy 192 (1 / 32) (1 / 128))
-    hp0 hp12 hδ0 hδ12 herr_all (hq_all (orZeroVec 192)).1 le_rfl
-  refine ⟨by decide, hδ0, hδ12, hp0, hp_le, hK1, hcb1,
-    (bscKL_sandwich_near_half hp0 hp12).1, bscKL_le_log_one_div hp0 hp12,
-    fun x ↦ ⟨herr_all x, (hq_all x).1, (hq_all x).2⟩,
-    (le_max_left _ _).trans hsw.1, (le_max_right _ _).trans hsw.1⟩
+  have hsw :=
+    varyingP_theta_one_sandwich_seq pol hp0 hp12 hδ0 hδ12 herr_all
+      (hq_all (orZeroVec 192)).left le_rfl
+  refine ⟨by decide, hδ0, hδ12, hp0, by norm_num, hK1, hcb1,
+    (bscKL_sandwich_near_half hp0 hp12).left, bscKL_le_log_one_div hp0 hp12,
+    fun x ↦ ⟨herr_all x, (hq_all x).left, (hq_all x).right⟩,
+    (le_max_left _ _).trans hsw.left, (le_max_right _ _).trans hsw.left⟩
 
 end Papers.arxiv_2309_03986

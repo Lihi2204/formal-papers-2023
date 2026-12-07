@@ -19,7 +19,7 @@ import PaperLib.Analysis.ODE.UnitBallSignum
 
 Formalization of Section 4 (*Reduced-order observer*) of Samir Adly and Ba Khiet Le,
 *Sliding Mode Observer for Set-valued Lur'e Systems and Chattering Removing*
-(`arXiv:2303.18052v2`), building on `Papers.«arxiv-2303.18052».BlockMatrices`:
+(`arXiv:2303.18052v2`), building on `Papers.arxiv_2303_18052.BlockMatrices`:
 
 1. **Reduced-order observer assumption and uncertainty matching**:
    `IsLureReducedObserverAssump4Prime` (Assumption 4''), reduced gain annihilation
@@ -66,7 +66,7 @@ Formalization of Section 4 (*Reduced-order observer*) of Samir Adly and Ba Khiet
   $(P_{21} \;\; P_{22}) f_2(x, u) = 0$ directly.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set ODE
 open scoped Matrix MatrixOrder InnerProductSpace Pointwise Topology
@@ -107,10 +107,10 @@ theorem isLureReducedObserverAssump4Prime_def {q d m r l : ℕ}
           Q * (A₂₂ + K * A₁₂) + (A₂₂ + K * A₁₂)ᵀ * Q + L₁ • (Q * (K * Kᵀ + 1) * Q) +
             (L₁ + ε) • 1 ≤ 0 ∧
           (B₂ + K * B₁)ᵀ * Q = C₂ ∧
-          ∀ x u, blockColsFin P₂₁ P₂₂ * f₂ x u = 0) := rfl
+          ∀ x u, blockColsFin P₂₁ P₂₂ * f₂ x u = 0) := by rfl
 
 /-- Characterization of `IsLureReducedObserverAssump4Prime`. -/
-@[simp, grind =]
+@[grind =]
 theorem isLureReducedObserverAssump4Prime_iff {q d m r l : ℕ}
     {A₁₂ : Matrix (Fin q) (Fin d) ℝ} {A₂₂ : Matrix (Fin d) (Fin d) ℝ}
     {B₁ : Matrix (Fin q) (Fin m) ℝ} {B₂ : Matrix (Fin d) (Fin m) ℝ}
@@ -304,7 +304,7 @@ theorem lureReducedObserverField_def {q d m r : ℕ}
         v = euclideanCLM (A₂₂ + K * A₁₂) zTilde + euclideanCLM (B₂ + K * B₁) ωTilde +
           (euclideanCLM ((A₂₁ + K * A₁₁) - (A₂₂ + K * A₁₂) * K)) (x₁ t) +
           euclideanCLM (blockColsFin K 1)
-            (f₁ (finAddVec (x₁ t) (zTilde - euclideanCLM K (x₁ t))) (u t))} := rfl
+            (f₁ (finAddVec (x₁ t) (zTilde - euclideanCLM K (x₁ t))) (u t))} := by rfl
 
 /-- Membership characterization for `lureReducedObserverField`. -/
 @[simp, grind =]
@@ -353,7 +353,7 @@ theorem isLureReducedObserverSolFrom_def {q d m r : ℕ}
     (x₁ : ℝ → EuclideanSpace ℝ (Fin q)) (t₀ : ℝ) (zTilde : ℝ → EuclideanSpace ℝ (Fin d)) :
     IsLureReducedObserverSolFrom A₁₁ A₁₂ A₂₁ A₂₂ B₁ B₂ C₁ C₂ 𝓕 f₁ K u x₁ t₀ zTilde =
       IsNonautDiffInclusionSolFrom
-        (lureReducedObserverField A₁₁ A₁₂ A₂₁ A₂₂ B₁ B₂ C₁ C₂ 𝓕 f₁ K u x₁) t₀ zTilde := rfl
+        (lureReducedObserverField A₁₁ A₁₂ A₂₁ A₂₂ B₁ B₂ C₁ C₂ 𝓕 f₁ K u x₁) t₀ zTilde := by rfl
 
 /-- Characterization of `IsLureReducedObserverSolFrom`. -/
 @[simp, grind =]
@@ -380,13 +380,13 @@ noncomputable def lureReducedStateEst {q d : ℕ} (K : Matrix (Fin d) (Fin q) �
 /-- Definitional unfolding of `lureReducedStateEst`. -/
 theorem lureReducedStateEst_def {q d : ℕ} (K : Matrix (Fin d) (Fin q) ℝ)
     (x₁ : ℝ → EuclideanSpace ℝ (Fin q)) (zTilde : ℝ → EuclideanSpace ℝ (Fin d)) :
-    lureReducedStateEst K x₁ zTilde = fun t ↦ zTilde t - euclideanCLM K (x₁ t) := rfl
+    lureReducedStateEst K x₁ zTilde = fun t ↦ zTilde t - euclideanCLM K (x₁ t) := by rfl
 
 /-- Pointwise evaluation of `lureReducedStateEst`. -/
 @[simp, grind =]
 theorem lureReducedStateEst_apply {q d : ℕ} (K : Matrix (Fin d) (Fin q) ℝ)
     (x₁ : ℝ → EuclideanSpace ℝ (Fin q)) (zTilde : ℝ → EuclideanSpace ℝ (Fin d)) (t : ℝ) :
-    lureReducedStateEst K x₁ zTilde t = zTilde t - euclideanCLM K (x₁ t) := rfl
+    lureReducedStateEst K x₁ zTilde t = zTilde t - euclideanCLM K (x₁ t) := by rfl
 
 private lemma isLureReducedObserverSolFrom_of_gain_mul_f2_eq_zero {q d m r l : ℕ}
     {A₁₁ : Matrix (Fin q) (Fin q) ℝ} {A₁₂ : Matrix (Fin q) (Fin d) ℝ}
@@ -545,7 +545,7 @@ theorem exists_isLureReducedObserverSolFrom {q d m r l : ℕ}
       IsLureReducedObserverSolFrom A₁₁ A₁₂ A₂₁ A₂₂ B₁ B₂ C₁ C₂ 𝓕 f₁ K u x₁ t₀ zTilde := by
   have hM : IsMarchaudMap 𝓕 := hA1.isMarchaudMap
   obtain ⟨aF, haF, bF, hbF, hFb⟩ := hF_growth
-  obtain ⟨hL₁_pos, _, hf₁_lip, _⟩ := hA2
+  obtain ⟨hL₁_pos, _, hf₁_lip, _⟩ := isLureLipschitzAssump2_iff.mp hA2
   refine ODE.exists_isNonautDiffInclusionSolFrom_of_linear_growth
     (F := lureReducedObserverField A₁₁ A₁₂ A₂₁ A₂₂ B₁ B₂ C₁ C₂ 𝓕 f₁ K u x₁)
     (t₀ := t₀) ?_ ?_ ?_ ?_ zTilde₀

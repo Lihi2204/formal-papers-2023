@@ -62,13 +62,13 @@ dynamics via delay-embedded spectral submanifolds* (`arXiv:2301.04560v1`):
 ## Source correspondence
 
 * `delaypaper.tex`:
-  - Section 3.1, Eq. (10):
+  - Section 3.1, Eq. (11):
     `modalConjugation_matrix`, `mulVec_col_of_mul_eq_mul_diagonal`.
-  - Appendix A.1, Eq. (24) (`DΦ^{jτ}(0) = e^{Λ j τ}`):
+  - Appendix A.1, Eq. (32) (`DΦ^{jτ}(0) = e^{Λ j τ}`):
     `fderiv_eq_exp_of_hasDerivWithinAt_variational`, `fderiv_flow_zero_eq_exp_of_contDiff`,
     `fderiv_flowOfLipschitz_zero_eq_exp`, `exists_local_flow_eq_exp_of_contDiffOn`,
     `complexifyLin_exp_mulVecLin`, `complexifyLin_exp_eigenvector`.
-  - Appendix A.2, Eq. (27)–(28):
+  - Appendix A.2, Eqs. (36)–(37):
     `hasFDerivAt_comp_fderiv_of_zero`.
 -/
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano,
    "Instantaneous Frequency Estimation in Unbalanced Systems Using Affine Differential Geometry",
-   arXiv:2310.12299 (v1), https://arxiv.org/abs/2310.12299.
+   arXiv:2310.12299 (v2), https://arxiv.org/abs/2310.12299.
    Copyright (c) 2023 Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano.
    Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/;
    legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Transient Three-Phase Instantaneous Frequency Benchmarks
 
 Analytical frequency-tracking theorems and statement-discrepancy characterizations for synchronous
-and transient unbalanced three-phase waveforms in `arXiv:2310.12299v1`:
+and transient unbalanced three-phase waveforms in `arXiv:2310.12299v2`:
 1. **Synchronous phase modulation and Case E6**: for constant $(V_{\mathrm{a}}, V_{\mathrm{b}},
    V_{\mathrm{c}})$, shifts $(\zeta_{\mathrm{b}}, \zeta_{\mathrm{c}})$, and $C^2$ phase $\varphi$,
    $\ddot{\varphi}(t)$ cancels in $[\dot{v}(t), \ddot{v}(t)]$, giving $\omega_a(t) = \omega_0 +
@@ -55,7 +55,7 @@ and transient unbalanced three-phase waveforms in `arXiv:2310.12299v1`:
 
 ## Formalization Notes
 
-- Statement discrepancy on line 515 (`arXiv:2310.12299v1`): for E3–E5
+- Statement discrepancy on line 515 (`arXiv:2310.12299v2`): for E3–E5
   ($\varphi_i = 0$), the prose states that the $(\alpha, \beta)$ curves are ellipses and
   `\label{eq:IF}` returns a constant $\omega_a = \omega_0$ (in pu). While E3 and E5 have constant
   amplitudes and $\omega_a(t) = \omega_0$, E4 has time-varying unequal envelopes, so

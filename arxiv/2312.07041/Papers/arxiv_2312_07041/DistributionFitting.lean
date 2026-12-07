@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gioni Mexi, Somayeh Shamsi, Mathieu
    Besançon, Pierre Le Bodic, "Probabilistic Lookahead Strong Branching via a Stochastic
-   Abstract Branching Model", arXiv:2312.07041, https://arxiv.org/abs/2312.07041v1. Original paper
+   Abstract Branching Model", arXiv:2312.07041, https://arxiv.org/abs/2312.07041v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2312_07041.ZeroInflatedGains
 
 This module formalizes the Kolmogorov–Smirnov goodness-of-fit analysis and maximum likelihood
 estimation procedures from Section 5 of Mexi, Shamsi, Besançon, and Le Bodic
-(`arXiv:2312.07041v1`).
+(`arXiv:2312.07041v4`).
 
 All results use canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers and standard Lean
 axioms. The empirical cumulative distribution function and Kolmogorov–Smirnov distance reuse
@@ -48,7 +48,7 @@ axioms. The empirical cumulative distribution function and Kolmogorov–Smirnov 
 
 ## Source correspondence
 
-Corresponds to `arXiv:2312.07041v1`, Section 5 ("The Geometric Mean
+Corresponds to `arXiv:2312.07041v4`, Section 5 ("The Geometric Mean
 of Dual Gains Follows a Mixed Distribution"):
 - Kolmogorov–Smirnov comparison of empirical cumulative distributions with candidate laws:
   `kolmogorovSmirnovDist_empirical_eq_sSup`, `kolmogorovSmirnovDist_zeroInflatedGainLaw_zero_le`,

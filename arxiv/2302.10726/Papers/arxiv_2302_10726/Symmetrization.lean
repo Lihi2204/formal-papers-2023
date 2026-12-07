@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Puchkin, Nikita Zhivotovskiy,
-   "Exploring Local Norms in Exp-concave Statistical Learning", arXiv:2302.10726 (v1),
-   https://arxiv.org/abs/2302.10726v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Exploring Local Norms in Exp-concave Statistical Learning", arXiv:2302.10726 (v2),
+   https://arxiv.org/abs/2302.10726v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Topology.Bases
 
 This module formalizes Lemma `lem:offset_symmetrization` and its Appendix ghost-sample Rademacher
 symmetrization proof for Puchkin and Zhivotovskiy (2023), *Exploring Local Norms in Exp-concave
-Statistical Learning* (`arXiv:2302.10726v1`, COLT 2023), building on `SymmetrizationEnvelope` and
+Statistical Learning* (`arXiv:2302.10726v2`, COLT 2023), building on `SymmetrizationEnvelope` and
 proved completely under `HasLocalNormCondition` using standard Lean axioms:
 
 * `integral_comp_excessRiskSymEnvelope_le_offsetRademacherSup`: ghost-sample desymmetrization,

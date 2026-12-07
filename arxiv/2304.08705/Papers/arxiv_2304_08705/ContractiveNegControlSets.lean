@@ -21,7 +21,7 @@ This module formalizes the classification of control sets for the fiber-preservi
 linear control system $f_u(x, y) = (x, a(x - 1) + d y + g(u) x)$ on $\mathrm{Aff}(2, \mathbb{R})_+$
 in the oscillating contractive regime $-1 < d < 0$, over a compact connected control space $U$
 with continuous $g : U \to \mathbb{R}$ (Section 3 of Cavalheiro, Santana, and Cossich,
-`arXiv:2304.08705v1`). All results are proved under standard Lean axioms.
+`arXiv:2304.08705v4`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 

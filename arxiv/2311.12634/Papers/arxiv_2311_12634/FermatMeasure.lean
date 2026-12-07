@@ -90,7 +90,7 @@ Malvina Vamvakari, *On $q$-Order Statistics* (`arXiv:2311.12634`).
   CDFs (`generalcomposition_discrete_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_12634
 
@@ -186,7 +186,7 @@ section FermatMeasure
 
 /-- The Fermat measure on `[0, β]` associated to step parameter `q` and upper endpoint `β`:
 `∑_{n=0}^\infty ((1 - q) * β * q^n) δ_{β q^n}`. -/
-noncomputable def fermatMeasure (q β : ℝ) : Measure ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def fermatMeasure (q β : ℝ) : Measure ℝ :=
   Measure.sum fun n : ℕ ↦ ENNReal.ofReal ((1 - q) * β * q ^ n) • Measure.dirac (β * q ^ n)
 
 /-- Definition unfolding for `ProbabilityTheory.fermatMeasure`. -/
@@ -197,7 +197,7 @@ theorem fermatMeasure_def (q β : ℝ) :
 
 /-- The Fermat measure on `(0, ∞)` associated to parameter `q`:
 `∑_{n ∈ ℤ} ((1 - q) * q^n) δ_{q^n}`. -/
-noncomputable def fermatMeasureIoi (q : ℝ) : Measure ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def fermatMeasureIoi (q : ℝ) : Measure ℝ :=
   Measure.sum fun n : ℤ ↦ ENNReal.ofReal ((1 - q) * q ^ n) • Measure.dirac (q ^ n)
 
 /-- Definition unfolding for `ProbabilityTheory.fermatMeasureIoi`. -/
@@ -373,6 +373,7 @@ section QContinuous
 /-- A random variable `X : Ω → ℝ` is $q$-continuous on `[0, β]` with $q$-density `f` under `P`
 when `X` is `P`-a.e. measurable, its law is `(fermatMeasure q β).withDensity (ENNReal.ofReal ∘ f)`,
 and `f` is nonnegative on every grid point `β * q ^ n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsQContinuousOn (q β : ℝ) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (X : Ω → ℝ) (f : ℝ → ℝ) : Prop :=
   AEMeasurable X P ∧
@@ -606,8 +607,60 @@ theorem integral_eq_jacksonIntegral {q β : ℝ} {Ω : Type*} [MeasurableSpace �
 
 end IsQContinuousOn
 
+/-- Characterization of `IsQContinuousOn` from grid-point CDF evaluations and $q$-derivative
+matching: if `X` is a.e. supported on `{β * q ^ m | m : ℕ}`, has nonnegative grid values
+`0 ≤ f (β * q ^ m)`, matches `F` on grid CDFs `P {ω | X ω ≤ β * q ^ m} = F (β * q ^ m)`, and
+satisfies `qDeriv q F (β * q ^ m) = f (β * q ^ m)`, then `IsQContinuousOn q β P X f`. -/
+theorem isQContinuousOn_of_cdf_grid {q β : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hβ : 0 < β)
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
+    {X : Ω → ℝ} {f F : ℝ → ℝ} (hXm : AEMeasurable X P)
+    (hsupp : (P.map X) (Set.range fun m : ℕ ↦ β * q ^ m)ᶜ = 0)
+    (hf_nn : ∀ m : ℕ, 0 ≤ f (β * q ^ m))
+    (hF : ∀ m : ℕ, P.real {ω | X ω ≤ β * q ^ m} = F (β * q ^ m))
+    (hd : ∀ m : ℕ, QCalculus.qDeriv q F (β * q ^ m) = f (β * q ^ m)) :
+    IsQContinuousOn q β P X f := by
+  refine ⟨hXm, ?_, hf_nn⟩
+  refine measure_eq_of_compl_range_eq_zero (grid_injective hq0 hq1 hβ) hsupp
+    (withDensity_absolutelyContinuous _ _ (fermatMeasure_compl_range_eq_zero q β)) fun m ↦ ?_
+  have _ : IsFiniteMeasure (P.map X) := Measure.isFiniteMeasure_map P X
+  have hlt : β * q ^ (m + 1) < β * q ^ m := (grid_strictAnti hq0 hq1 hβ) (Nat.lt_succ_self m)
+  have hsub_set : Set.Iic (β * q ^ (m + 1)) ⊆ Set.Iic (β * q ^ m) := Set.Iic_subset_Iic.2 hlt.le
+  have hsing_sub : {β * q ^ m} ⊆ Set.Iic (β * q ^ m) \ Set.Iic (β * q ^ (m + 1)) :=
+    Set.singleton_subset_iff.2 ⟨le_rfl, not_le.mpr hlt⟩
+  have hdiff_null :
+      (P.map X) ((Set.Iic (β * q ^ m) \ Set.Iic (β * q ^ (m + 1))) \ {β * q ^ m}) = 0 := by
+    refine measure_mono_null ?_ hsupp
+    rintro x ⟨⟨hx1, hx2⟩, hxne⟩
+    rintro ⟨n, rfl⟩
+    have hmn : m ≤ n := (grid_strictAnti hq0 hq1 hβ).le_iff_ge.mp hx1
+    have hnm1 : ¬ (m + 1 ≤ n) := fun h ↦ hx2 ((grid_strictAnti hq0 hq1 hβ).antitone h)
+    have hmeq : n = m := by omega
+    exact hxne (by simp [hmeq])
+  have hmeas_eq : (P.map X) {β * q ^ m} =
+      (P.map X) (Set.Iic (β * q ^ m) \ Set.Iic (β * q ^ (m + 1))) := by
+    have hdiff_meas : MeasurableSet
+        ((Set.Iic (β * q ^ m) \ Set.Iic (β * q ^ (m + 1))) \ {β * q ^ m}) :=
+      ((measurableSet_Iic (a := β * q ^ m)).diff
+        (measurableSet_Iic (a := β * q ^ (m + 1)))).diff (MeasurableSet.singleton _)
+    have hu := measure_union (μ := P.map X) disjoint_sdiff_self_right hdiff_meas
+    rw [Set.union_sdiff_cancel hsing_sub] at hu
+    rw [hu, hdiff_null, add_zero]
+  have hreal_sing : (P.map X).real {β * q ^ m} = (1 - q) * β * q ^ m * f (β * q ^ m) := by
+    rw [measureReal_def, hmeas_eq, ← measureReal_def, measureReal_sdiff hsub_set measurableSet_Iic,
+      map_measureReal_apply_of_aemeasurable hXm measurableSet_Iic,
+      map_measureReal_apply_of_aemeasurable hXm measurableSet_Iic]
+    change P.real {ω | X ω ≤ β * q ^ m} - P.real {ω | X ω ≤ β * q ^ (m + 1)} = _
+    have hq_eq : β * q ^ (m + 1) = q * (β * q ^ m) := by rw [pow_succ']; ring
+    rw [hF m, hF (m + 1), hq_eq, QCalculus.apply_mul_eq_sub_qDeriv q F (β * q ^ m), hd m]
+    ring
+  rw [← ENNReal.ofReal_toReal (measure_ne_top (P.map X) _), ← measureReal_def, hreal_sing,
+    withDensity_apply _ (MeasurableSet.singleton _), lintegral_singleton,
+    fermatMeasure_singleton_grid hq0 hq1 hβ m,
+    mul_comm ((1 - q) * β * q ^ m) (f (β * q ^ m)), ENNReal.ofReal_mul (hf_nn m)]
+
 /-- A $k$-variate random vector `X : Fin k → Ω → ℝ` is $q$-continuous on `[0, β]^k` with joint
 $q$-density `f` under `P`. -/
+@[expose, nolint defsWithUnderscore]
 def IsMultivariateQContinuousOn (q β : ℝ) {k : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (X : Fin k → Ω → ℝ) (f : (Fin k → ℝ) → ℝ) : Prop :=
   AEMeasurable (fun ω i ↦ X i ω) P ∧
@@ -722,6 +775,7 @@ end IsMultivariateQContinuousOn
 
 /-- Marginal $q$-density of the second coordinate `Y` for a bivariate $q$-density `fXY` on
 `[0, β]^2`: `f_Y(y) = ∫_0^β f_{X,Y}(x, y) d_q x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bivariateMarginalQDensity (q β : ℝ) (fXY : (Fin 2 → ℝ) → ℝ) (y : ℝ) : ℝ :=
   QCalculus.jacksonIntegral q (fun x ↦ fXY ![x, y]) β
 
@@ -737,6 +791,7 @@ theorem bivariateMarginalQDensity_apply (q β : ℝ) (fXY : (Fin 2 → ℝ) → 
   rfl
 
 /-- Conditional $q$-density of `X` given `Y = y`: `f_{X|Y}(x|y) = f_{X,Y}(x, y) / f_Y(y)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bivariateCondQDensity (fXY : (Fin 2 → ℝ) → ℝ) (fY : ℝ → ℝ) (x y : ℝ) : ℝ :=
   fXY ![x, y] / fY y
 
@@ -959,7 +1014,7 @@ end QContinuous
 section QUniform
 
 /-- The $q$-uniform density on `[0, β]`: `1 / β` on `[0, β]` and `0` elsewhere. -/
-noncomputable def qUniformDensity (β x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def qUniformDensity (β x : ℝ) : ℝ :=
   if 0 ≤ x ∧ x ≤ β then β⁻¹ else 0
 
 /-- Definition unfolding for `ProbabilityTheory.qUniformDensity`. -/
@@ -984,7 +1039,7 @@ theorem qUniformDensity_nonneg (β x : ℝ) : 0 ≤ qUniformDensity β x := by
   · simp [qUniformDensity_apply, hx]
 
 /-- The $q$-uniform probability measure on `[0, β]` with parameter `0 ≤ q < 1` and `0 < β`. -/
-noncomputable def qUniformMeasure (q β : ℝ) : Measure ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def qUniformMeasure (q β : ℝ) : Measure ℝ :=
   (fermatMeasure q β).withDensity (fun x ↦ ENNReal.ofReal (qUniformDensity β x))
 
 /-- Definition unfolding for `ProbabilityTheory.qUniformMeasure`. -/

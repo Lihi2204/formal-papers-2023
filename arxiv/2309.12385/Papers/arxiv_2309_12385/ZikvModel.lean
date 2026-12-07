@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,9 +25,8 @@ existence and uniqueness for the five-compartment ZIKV submodel on `EuclideanSpa
 
 ## Source correspondence
 
-* Paper: `arXiv:2309.12385v1` (`Template3.tex`).
-* ZIKV submodel `\label{sec-zikv-only}`: `\label{model-zikv}`,
-  `\label{jacobian-zikv}` (`Template3.tex:420-446, 509-516`).
+* Paper: `arXiv:2309.12385v2` (`Template3.tex`).
+* ZIKV submodel (Section 2.2): Eq. (2.9), Eq. (2.15) (`Template3.tex:420-446, 509-516`).
 -/
 
 public section

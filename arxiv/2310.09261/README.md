@@ -1,5 +1,7 @@
 # Global Positioning: the Uniqueness Question and a New Solution Method
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Mireille Boutin and Gregor Kemper, *Global Positioning: the Uniqueness Question and a New Solution Method* (`arXiv:2310.09261v1`), using `Mathlib`, `TauCeti`, and `PaperLib` carriers entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

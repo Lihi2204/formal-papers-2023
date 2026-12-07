@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mumtaz Hussain, Junjie Shi, "An
-   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v1.
+   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Probability.ProductMeasure
 This module formalizes the probability-measure Mass Distribution Principle, rapid denominator
 growth propagation, and the $d$-dimensional and one-dimensional tail Cantor–Frostman Hausdorff
 dimension lower bounds for *An exponentially shrinking problem* by Mumtaz Hussain and Junjie Shi
-(`arXiv:2302.10379v1`).
+(`arXiv:2302.10379v2`).
 
 Given a denominator sequence $(q_j)_{j \ge 1}$ with logarithmic growth exponent
 $h = \mathrm{logGrowthLiminf}(q) > \tau + 1$ and rapid tail growth

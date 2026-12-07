@@ -1,5 +1,7 @@
 # Sharp Bound for Embedded Eigenvalues of Dirac Operators with Decaying Potentials
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Sharp bound for embedded eigenvalues of Dirac operators with decaying potentials* by Vishwam Khapre, Kang Lyu, and Andrew Yu (`arXiv:2312.15866`, submitted 2023-12-25; compiled TeX source `revised_version.tex`).
 
 ## Scope
@@ -11,7 +13,7 @@ This formalization covers all compiled definitions, propositions, lemmas, and ma
 - **Title**: *Sharp bound for embedded eigenvalues of Dirac operators with decaying potentials*
 - **Author(s)**: Vishwam Khapre, Kang Lyu, Andrew Yu
 - **Copyright**: Copyright © 2023 Vishwam Khapre, Kang Lyu, Andrew Yu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.15866 (`arXiv:2312.15866`); arXiv math.SP (2023)
+- **Source**: https://arxiv.org/abs/2312.15866 (`arXiv:2312.15866v1`); arXiv math.SP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization Author**: Google DeepMind
 - **Formalization License**: Apache-2.0

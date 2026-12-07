@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aritram Dhar, Avi Mukhopadhyay, "A
    bijective proof of an identity of Berkovich and Uncu", arXiv:2309.07785,
-   https://arxiv.org/abs/2309.07785v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2309.07785v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import PaperLib.Combinatorics.Young.BoxGeneratingSeries
 
 This module formalizes the $q$-binomial box generating series, the $2$-core / $2$-quotient
 bounded BG-rank decomposition for ordinary partitions, and the Berkovich--Uncu ordinary-partition
-BG-rank generating identities (`arXiv:2309.07785v1`):
+BG-rank generating identities (`arXiv:2309.07785v3`):
 
 1. **Gaussian $q$-binomial coefficients and box generating series**:
    Proves the explicit quotient formula `qBinomZ_eq_qPochhammer_div` over fields avoiding roots of
@@ -63,7 +63,7 @@ BG-rank generating identities (`arXiv:2309.07785v1`):
 
 ## Source correspondence
 
-Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v1`)
+Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v3`)
 
 - Section 1 (, lines 102–115) and Remark 1 (, lines 113–115):
   `qBinomZ_eq_qPochhammer_div`, `rmk1_box_generating_poly`, `rmk1_partition_powerSeries`,

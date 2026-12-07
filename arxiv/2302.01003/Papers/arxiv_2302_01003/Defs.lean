@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v1),
-https://arxiv.org/abs/2302.01003v1. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
+Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v2),
+https://arxiv.org/abs/2302.01003v2. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -24,7 +24,7 @@ import Mathlib.Analysis.LocallyConvex.Separation
 
 This module formalizes the preliminary linear-algebraic and convex-geometric objects from
 Sections 2.1 and 3 of Ruiwen Dong, *Termination of linear loops under commutative updates*
-(`arXiv:2302.01003v1`). The Section 2.2 polynomial semirings $\mathbb{A}^+$ and $\mathbb{A}^{++}$
+(`arXiv:2302.01003v2`). The Section 2.2 polynomial semirings $\mathbb{A}^+$ and $\mathbb{A}^{++}$
 and rational-coefficient casts live in `Papers.arxiv_2302_01003.PolySemiring`:
 
 1. **Rational-to-real vector and matrix casts** (`ratToRealVec`, `ratToRealMat`) together with
@@ -64,7 +64,7 @@ and rational-coefficient casts live in `Papers.arxiv_2302_01003.PolySemiring`:
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2302.01003v1`):
+Read against `main.tex` (`arXiv:2302.01003v2`):
 * Section 2.1 (, lines 208–238) and Section 3 (,
   , lines 274–281): `polyhedralCone`, `dualCone`, `mem_dualCone_iff`,
   `vectorOrbit`, `setOrbit`, `coneHull`, `linSpan`, `closedHalfspace`, `IsClosedHalfspace`,

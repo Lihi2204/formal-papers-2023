@@ -24,7 +24,7 @@ Formalization of the solvable extension construction (Theorem 4.9 `\label{solvab
 `\label{s-c}` for solvable extensions, and the abelian-nilradical companion) together with shared
 semidirect-product, block-endomorphism, and metric-adjoint infrastructure from Section 4.4
 (`main.tex`, lines 656--765) of Zhiqi Chen, Saiyu Wang, and Hui Zhang,
-*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v1`), proved in Lean with
+*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v3`), proved in Lean with
 standard Lean axioms.
 
 ## Main declarations

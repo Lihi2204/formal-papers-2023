@@ -33,7 +33,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 
 Analytic and Lie-theoretic infrastructure supporting Theorem 3.8 and
 compactness arguments from Section 3 and Section 4 of Zhiqi Chen, Saiyu Wang, and Hui Zhang,
-*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v1`), proved in Lean with
+*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v3`), proved in Lean with
 standard axioms.
 
 ## Main declarations

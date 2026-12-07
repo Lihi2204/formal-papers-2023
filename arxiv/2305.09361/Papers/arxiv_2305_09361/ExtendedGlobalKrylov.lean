@@ -15,15 +15,15 @@ public import Papers.arxiv_2305_09361.GlobalKrylov
 /-!
 # Extended Tensor Global Arnoldi Process
 
-This module formalizes Section 2.1.2 (`\label{tenextkrysub}`, Algorithm 2 `\label{tenextgloalgo}`,
-and Proposition 2.5 `\label{Tm_ext}`) of Hamadi, Jbilou, and Ratnani, *A model reduction method for
+This module formalizes Section 2.1.2 (Eq. (25), Algorithm 2,
+and Proposition 2.5) of Hamadi, Jbilou, and Ratnani, *A model reduction method for
 large-scale linear multidimensional dynamical systems* (`arXiv:2305.09361`), inside
 `namespace Papers.arxiv_2305_09361`:
 
 1. **Extended Tensor Krylov Subspace**: `tensorExtKrylovSubspace`,
    spanning set characterization `tensorExtKrylovSubspace_eq_span`, and dimension upper bound
    `finrank_tensorExtKrylovSubspace_le`.
-2. **2-Block Global QR and TEGA Recursion** (Algorithm 2 `\label{tenextgloalgo}`): constructive
+2. **2-Block Global QR and TEGA Recursion** (Algorithm 2): constructive
    2-block global QR (`globalQR2Q`, `globalQR2R`), MGS block sweep (`tegaMGSRes`, `tegaMGSCoeff`),
    paired basis blocks `tegaPair`, `tegaOmega`, `tegaHBlock`, `tegaHSubBlock`, `tegaBasis`,
    Hessenberg matrix `tegaHBar`, and projected matrices `tegaTBar`, `tegaT`, `tegaTSubBlock`.
@@ -53,7 +53,7 @@ Corresponds to `ML_MOR_arxiv_ver.tex`, Section 2.1.2:
 * Proposition 2.5 (lines 591–598) prints `h_{:,m}` and `t_{:,m}` for `h_{:,2m}` and `t_{:,2m}`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_09361
 
@@ -104,7 +104,7 @@ noncomputable def tensorExtKrylovSubspace {J₁ J₂ K₁ K₂ : ℕ}
 theorem tensorExtKrylovSubspace_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (V : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ) :
     tensorExtKrylovSubspace A V m =
-      tensorKrylovSubspace A V m ⊔ tensorKrylovSubspace A⁻¹ (A⁻¹ * V) m := rfl
+      tensorKrylovSubspace A V m ⊔ tensorKrylovSubspace A⁻¹ (A⁻¹ * V) m := by rfl
 
 theorem tensorExtKrylovSubspace_eq_span {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (V : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ) :
@@ -166,7 +166,7 @@ theorem globalQR2Q_def {J₁ J₂ K₁ K₂ : ℕ} (W : Tensor4 J₁ J₂ K₁ (
       let w1 := rowBlockSlice W 1
       let q0 := ‖w0‖⁻¹ • w0
       let res := w1 - tensor4Inner q0 w1 • q0
-      rowBlock2 q0 (‖res‖⁻¹ • res) := rfl
+      rowBlock2 q0 (‖res‖⁻¹ • res) := by rfl
 
 /-- Constructive 2-block global QR upper-triangular factor `R ∈ ℝ^{2 × 2}`
 for `W = |W₀, W₁|₂`. -/
@@ -187,10 +187,10 @@ theorem globalQR2R_def {J₁ J₂ K₁ K₂ : ℕ} (W : Tensor4 J₁ J₂ K₁ (
       let w1 := rowBlockSlice W 1
       let q0 := ‖w0‖⁻¹ • w0
       let r01 := tensor4Inner q0 w1
-      ![![‖w0‖, r01], ![0, ‖w1 - r01 • q0‖]] := rfl
+      ![![‖w0‖, r01], ![0, ‖w1 - r01 • q0‖]] := by rfl
 
 theorem globalQR2R_one_zero {J₁ J₂ K₁ K₂ : ℕ} (W : Tensor4 J₁ J₂ K₁ (2 * K₂) ℝ) :
-    globalQR2R W 1 0 = 0 := rfl
+    globalQR2R W 1 0 = 0 := by rfl
 
 theorem globalQR2R_diag_nonneg {J₁ J₂ K₁ K₂ : ℕ} (W : Tensor4 J₁ J₂ K₁ (2 * K₂) ℝ) :
     0 ≤ globalQR2R W 0 0 ∧ 0 ≤ globalQR2R W 1 1 :=
@@ -281,23 +281,21 @@ theorem globalQR2_mul {J₁ J₂ K₁ K₂ : ℕ} {W : Tensor4 J₁ J₂ K₁ (2
     change r01 • q0 + (w1 - r01 • q0) = w1
     abel
   let R : Matrix (Fin 2) (Fin 2) ℝ := ![![r00, r01], ![0, r11]]
-  change W = rowBlockSeq ![q0, q1] * circledast R 1
-  rw [rowBlockSeq_mul_circledast_one]
+  have hQ : globalQR2Q W = rowBlockSeq ![q0, q1] := by rw [globalQR2Q_def, rowBlock2_def]
+  have hR : globalQR2R W = R := rfl
+  rw [hQ, hR, rowBlockSeq_mul_circledast_one]
   conv_lhs => rw [← rowBlockSeq_rowBlockSlice W]
   congr 1
   ext s j k
   fin_cases s
   · have h0 := congr_fun (congr_fun hw0 j) k
-    have hw0' : rowBlockSlice W 0 j k = W j (k.1, finProdFinEquiv (0, k.2)) := rfl
     rw [Matrix.sum_apply, Fin.sum_univ_two]
-    change W j (k.1, finProdFinEquiv (0, k.2)) = r00 * q0 j k + 0 * q1 j k
-    rw [zero_mul, add_zero]
-    exact hw0'.symm.trans h0.symm
+    dsimp [R]
+    simpa [w0] using h0.symm
   · have h1 := congr_fun (congr_fun hw1 j) k
-    have hw1' : rowBlockSlice W 1 j k = W j (k.1, finProdFinEquiv (1, k.2)) := rfl
     rw [Matrix.sum_apply, Fin.sum_univ_two]
-    change W j (k.1, finProdFinEquiv (1, k.2)) = r01 * q0 j k + r11 * q1 j k
-    exact hw1'.symm.trans h1.symm
+    dsimp [R]
+    simpa [w1] using h1.symm
 
 /-- Sequential 2-block Modified Gram–Schmidt sweep of `W ∈ ℝ^{J₁ × J₂ × K₁ × 2 K₂}` against a
 family of 2-block tensors `V : Fin j → Tensor4 J₁ J₂ K₁ (2 * K₂) ℝ`. -/
@@ -316,7 +314,7 @@ noncomputable def tegaMGSCoeff {j J₁ J₂ K₁ K₂ : ℕ}
 theorem tegaMGSCoeff_def {j J₁ J₂ K₁ K₂ : ℕ}
     (V : Fin j → Tensor4 J₁ J₂ K₁ (2 * K₂) ℝ) (W : Tensor4 J₁ J₂ K₁ (2 * K₂) ℝ)
     (i : Fin j) :
-    tegaMGSCoeff V W i = diamondProd (V i) (tegaMGSRes V W i.castSucc) := rfl
+    tegaMGSCoeff V W i = diamondProd (V i) (tegaMGSRes V W i.castSucc) := by rfl
 
 /-- Final orthogonalized 2-block residual after sweeping `W` against `V 0, …, V (j - 1)`. -/
 noncomputable def tegaMGSFinalRes {j J₁ J₂ K₁ K₂ : ℕ}
@@ -326,7 +324,7 @@ noncomputable def tegaMGSFinalRes {j J₁ J₂ K₁ K₂ : ℕ}
 
 theorem tegaMGSFinalRes_def {j J₁ J₂ K₁ K₂ : ℕ}
     (V : Fin j → Tensor4 J₁ J₂ K₁ (2 * K₂) ℝ) (W : Tensor4 J₁ J₂ K₁ (2 * K₂) ℝ) :
-    tegaMGSFinalRes V W = tegaMGSRes V W (Fin.last j) := rfl
+    tegaMGSFinalRes V W = tegaMGSRes V W (Fin.last j) := by rfl
 
 theorem tegaMGSRes_zero {j J₁ J₂ K₁ K₂ : ℕ}
     (V : Fin j → Tensor4 J₁ J₂ K₁ (2 * K₂) ℝ) (W : Tensor4 J₁ J₂ K₁ (2 * K₂) ℝ) :
@@ -457,7 +455,7 @@ noncomputable def tegaOmega {J₁ J₂ K₁ K₂ : ℕ}
 
 theorem tegaOmega_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) :
-    tegaOmega A B = globalQR2R (rowBlock2 B (A⁻¹ * B)) := rfl
+    tegaOmega A B = globalQR2R (rowBlock2 B (A⁻¹ * B)) := by rfl
 
 /-- Work tensor `𝒲_{j+1} = |𝒜 * 𝒱_{j+1}^1, 𝒜⁻¹ * 𝒱_{j+1}^2|₂` at step `j` of TEGA. -/
 noncomputable def tegaWork {J₁ J₂ K₁ K₂ : ℕ}
@@ -468,8 +466,8 @@ noncomputable def tegaWork {J₁ J₂ K₁ K₂ : ℕ}
 theorem tegaWork_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (j : ℕ) :
     tegaWork A B j =
-      rowBlock2 (A * rowBlockSlice (tegaPair A B j) 0) (A⁻¹ * rowBlockSlice (tegaPair A B j) 1) :=
-  rfl
+      rowBlock2 (A * rowBlockSlice (tegaPair A B j) 0)
+        (A⁻¹ * rowBlockSlice (tegaPair A B j) 1) := by rfl
 
 /-- `2 × 2` Hessenberg block `H_{i, j}` (`i ≤ j`) from the MGS orthogonalization sweep in TEGA. -/
 noncomputable def tegaHBlock {J₁ J₂ K₁ K₂ : ℕ}
@@ -486,7 +484,7 @@ noncomputable def tegaHSubBlock {J₁ J₂ K₁ K₂ : ℕ}
 theorem tegaHSubBlock_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (j : ℕ) :
     tegaHSubBlock A B j =
-      globalQR2R (tegaMGSFinalRes (fun s : Fin (j + 1) ↦ tegaPair A B s) (tegaWork A B j)) :=
+      globalQR2R (tegaMGSFinalRes (fun s : Fin (j + 1) ↦ tegaPair A B s) (tegaWork A B j)) := by
   rfl
 
 /-- Stacked extended tensor basis `𝒱̃_{2m} = |𝒱_1, …, 𝒱_m|₂ ∈ ℝ^{J₁ × J₂ × K₁ × 2 m K₂}`
@@ -500,7 +498,7 @@ noncomputable def tegaBasis {J₁ J₂ K₁ K₂ : ℕ}
 theorem tegaBasis_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ) :
     tegaBasis A B m = rowBlockSeq (fun idx : Fin (2 * m) ↦
-      rowBlockSlice (tegaPair A B (idx.1 / 2)) ⟨idx.1 % 2, Nat.mod_lt _ two_pos⟩) := rfl
+      rowBlockSlice (tegaPair A B (idx.1 / 2)) ⟨idx.1 % 2, Nat.mod_lt _ two_pos⟩) := by rfl
 
 @[simp]
 theorem rowBlockSlice_tegaBasis {J₁ J₂ K₁ K₂ : ℕ}
@@ -532,7 +530,7 @@ theorem tegaHBar_apply {J₁ J₂ K₁ K₂ : ℕ}
       let b : Fin 2 := ⟨c.1 % 2, Nat.mod_lt _ two_pos⟩
       if hp : p ≤ q then tegaHBlock A B q ⟨p, Nat.lt_succ_of_le hp⟩ a b
       else if p = q + 1 then tegaHSubBlock A B q a b
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Extended Hessenberg matrix `T̄_m = 𝒱̃_{2(m+1)}ᵀ ⋄ (𝒜 * 𝒱̃_{2m}) ∈ ℝ^{2(m+1) × 2m}`. -/
 noncomputable def tegaTBar {J₁ J₂ K₁ K₂ : ℕ}
@@ -542,7 +540,7 @@ noncomputable def tegaTBar {J₁ J₂ K₁ K₂ : ℕ}
 
 theorem tegaTBar_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ) :
-    tegaTBar A B m = diamondProd (tegaBasis A B (m + 1)) (A * tegaBasis A B m) := rfl
+    tegaTBar A B m = diamondProd (tegaBasis A B (m + 1)) (A * tegaBasis A B m) := by rfl
 
 /-- Square restriction `T_m = 𝒱̃_{2m}ᵀ ⋄ (𝒜 * 𝒱̃_{2m}) ∈ ℝ^{2m × 2m}`. -/
 noncomputable def tegaT {J₁ J₂ K₁ K₂ : ℕ}
@@ -552,7 +550,7 @@ noncomputable def tegaT {J₁ J₂ K₁ K₂ : ℕ}
 
 theorem tegaT_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ) :
-    tegaT A B m = diamondProd (tegaBasis A B m) (A * tegaBasis A B m) := rfl
+    tegaT A B m = diamondProd (tegaBasis A B m) (A * tegaBasis A B m) := by rfl
 
 /-- Last `2 × 2` subdiagonal block `T_{m+1, m} = 𝒱_{m+1}ᵀ ⋄ (𝒜 * 𝒱_m)` of `T̄_m`. -/
 noncomputable def tegaTSubBlock {J₁ J₂ K₁ K₂ : ℕ}
@@ -562,7 +560,7 @@ noncomputable def tegaTSubBlock {J₁ J₂ K₁ K₂ : ℕ}
 
 theorem tegaTSubBlock_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ) :
-    tegaTSubBlock A B m = diamondProd (tegaPair A B m) (A * tegaPair A B (m - 1)) := rfl
+    tegaTSubBlock A B m = diamondProd (tegaPair A B m) (A * tegaPair A B (m - 1)) := by rfl
 
 /-- Last `2m × 2` block column `E_m` of `I_{2m}`. -/
 def tegaE (m : ℕ) : Matrix (Fin (2 * m)) (Fin 2) ℝ :=
@@ -570,7 +568,7 @@ def tegaE (m : ℕ) : Matrix (Fin (2 * m)) (Fin 2) ℝ :=
 
 @[simp]
 theorem tegaE_apply (m : ℕ) (i : Fin (2 * m)) (c : Fin 2) :
-    tegaE m i c = if i.1 = 2 * (m - 1) + c.1 then 1 else 0 := rfl
+    tegaE m i c = if i.1 = 2 * (m - 1) + c.1 then 1 else 0 := by rfl
 
 theorem tegaPair_zero_eq {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) :
@@ -653,10 +651,8 @@ theorem tegaBasis_diamond_self {J₁ J₂ K₁ K₂ : ℕ}
     diamondProd (tegaBasis A B (m + 1)) (tegaBasis A B (m + 1)) = 1 := by
   have hd := tegaPair_diamond A B hω hh
   ext i j
-  rw [diamondProd_apply, tegaBasis, rowBlockSlice_rowBlockSeq, rowBlockSlice_rowBlockSeq]
-  change diamondProd (tegaPair A B (i.1 / 2)) (tegaPair A B (j.1 / 2))
-      ⟨i.1 % 2, Nat.mod_lt _ two_pos⟩ ⟨j.1 % 2, Nat.mod_lt _ two_pos⟩ =
-    (1 : Matrix (Fin (2 * (m + 1))) (Fin (2 * (m + 1))) ℝ) i j
+  rw [diamondProd_apply, tegaBasis, rowBlockSlice_rowBlockSeq, rowBlockSlice_rowBlockSeq,
+    ← diamondProd_apply]
   rw [hd (i.1 / 2) (j.1 / 2) (by omega) (by omega)]
   by_cases hij : i = j
   · subst hij; simp
@@ -1078,7 +1074,10 @@ theorem tega_decomp {J₁ J₂ K₁ K₂ : ℕ}
       ∑ i : Fin m, ∑ a : Fin 2,
         tegaT A B m ⟨2 * i.1 + a.1, by omega⟩ c *
           rowBlockSlice (tegaPair A B ((2 * i.1 + a.1) / 2))
-            ⟨(2 * i.1 + a.1) % 2, Nat.mod_lt _ two_pos⟩ j (k₁, k₂) := rfl
+            ⟨(2 * i.1 + a.1) % 2, Nat.mod_lt _ two_pos⟩ j (k₁, k₂) := by
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun a _ ↦ ?_
+    simp only [Fin.val_castSucc, tegaTBar_def, tegaT_def, diamondProd_apply,
+      rowBlockSlice_tegaBasis, rowBlockSlice_mul_left]
   dsimp only [Fin.val_last]
   have hlhs_simp : (∑ i : Fin m, ∑ a : Fin 2,
         tegaTBar A B m ⟨2 * i.castSucc.1 + a.1, by omega⟩ c *

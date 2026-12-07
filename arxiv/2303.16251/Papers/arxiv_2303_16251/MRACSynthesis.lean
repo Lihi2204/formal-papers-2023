@@ -38,7 +38,7 @@ for `arXiv:2303.16251v1`.
 
 ## Source correspondence
 
-* `\label{sec:apx:LMRAC}` (`application.tex:113–191`, `arXiv:2303.16251v1`):
+* Section VI.B (`application.tex:113–191`, `arXiv:2303.16251v1`):
   `one_sub_lt_prob_mrac_lyapunov_of_isLipschitzActOn`,
   `one_sub_lt_prob_mrac_lyapunov_of_isBoundedOscOn`,
   `exists_joint_approximate_mrac_witness`, `exists_joint_approximate_mrac_step_witness`.
@@ -806,7 +806,13 @@ theorem exists_joint_approximate_mrac_step_witness :
       rw [show c * (1 + x 0 / 4) - c = c * (x 0 / 4) by ring, abs_mul, abs_of_pos hc_pos,
         abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
       nlinarith
-    exact l2UnifNorm_le_of_abs_le measurableSet_closedBall hc_pos.le hpt
+    have hf0_meas : Measurable (fun x : EuclideanSpace ℝ (Fin 2) ↦ f x 0) :=
+      ((continuous_const.mul (continuous_const.add
+        ((PiLp.continuous_apply 2 (fun _ ↦ ℝ) 0).div_const 4))) :
+          Continuous (fun x : EuclideanSpace ℝ (Fin 2) ↦ c * (1 + x 0 / 4))).measurable
+    exact l2UnifNorm_le_of_abs_le measurableSet_closedBall hc_pos.le
+      (hf0_meas.sub (measurable_baseApprox (measurable_scaledStep 1) (θ 0)
+        (γ 0))).aestronglyMeasurable hpt
   have hOsc_act : IsBoundedOscOn (scaledStep 1) (insert 0 (feasibleInputSet Υlam K)) 1 :=
     isBoundedOscOn_scaledStep zero_lt_one _
   have hmain := one_sub_lt_prob_mrac_lyapunov_of_isBoundedOscOn (n := 2) (N := 1) (R := 1)

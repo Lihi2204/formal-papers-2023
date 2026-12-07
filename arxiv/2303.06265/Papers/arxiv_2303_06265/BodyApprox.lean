@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -23,11 +23,11 @@ import Papers.arxiv_2303_06265.InnerParallel
 import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 
 /-!
-# $C^{1,1}$ Approximation of Convex Bodies and Local Convex Functions (`arXiv:2303.06265v1`)
+# $C^{1,1}$ Approximation of Convex Bodies and Local Convex Functions (`arXiv:2303.06265v2`)
 
 This module formalizes the finale of Section 3 of Daniel Azagra, Anthony Cappello, and
 Piotr Hajłasz, *A geometric approach to second-order differentiability of convex functions*
-(`arXiv:2303.06265v1`): Theorem `\label{T1}` (inner approximation of a compact convex body by a
+(`arXiv:2303.06265v2`): Theorem `\label{T1}` (inner approximation of a compact convex body by a
 convex body with $C^{1,1}$ boundary whose symmetric boundary difference has arbitrarily small
 $(n - 1)$-dimensional Hausdorff measure, realized by the rolling-ball union `ballUnionBody K δ`
 for all sufficiently small `δ > 0`) and Corollary `\label{T14}` (local approximation of a convex
@@ -42,7 +42,7 @@ function `f : ℝⁿ → ℝ` from above on `ball 0 R` by a convex $C^{1,1}$ fun
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`):
+Corresponds to `main.tex` (`arXiv:2303.06265v2`):
 - Theorem `\label{T1}` (Section 1, lines 233–241; proof in Section 3, lines 555–562):
   `Papers.arxiv_2303_06265.exists_ballUnionBody_c11_symmDiff_lt` (rolling-ball form for all
   small `δ > 0`),

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -35,7 +35,7 @@ import TauCeti.MeasureTheory.Measure.Prokhorov
 Equivalence between local weak convergence and weak convergence in `ProbabilityMeasure (ℕ → ℝ)`,
 generalized dominated convergence on Polish spaces, and relative entropy properties
 (nonnegativity, Case-1 Pinsker counterexample and repair, supermodularity, and disjoint-block
-reduction) for `arXiv:2310.02899v1` (`main.tex`:
+reduction) for `arXiv:2310.02899v2` (`main.tex`:
 `sec:Heuristics` L104–118, `thm:general convergence` L270–275 / L799–824,
 `thm:relative entropy properties` L835–853 and L894–901, including `integral_llr_nonneg_of_prob`).
 

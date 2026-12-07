@@ -1,5 +1,7 @@
 # Overlapping and Robust Edge-Colored Clustering in Hypergraphs (`arXiv:2305.17598`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of all
 mathematical definitions, approximation guarantees, LP rounding analyses, integrality-gap
 constructions, parameterized hardness reductions, fixed-parameter tractable algorithms, and
@@ -14,7 +16,7 @@ mathematical formalization.
 - **Title**: *Overlapping and Robust Edge-Colored Clustering in Hypergraphs*
 - **Author(s)**: Alex Crane, Brian Lavallee, Blair D. Sullivan, Nate Veldt
 - **Copyright**: Copyright © 2023 Alex Crane, Brian Lavallee, Blair D. Sullivan, Nate Veldt
-- **Source**: https://arxiv.org/abs/2305.17598 (`arXiv:2305.17598`)
+- **Source**: https://arxiv.org/abs/2305.17598 (`arXiv:2305.17598v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

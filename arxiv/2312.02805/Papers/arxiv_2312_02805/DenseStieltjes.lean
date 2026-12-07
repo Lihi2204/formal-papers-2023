@@ -21,10 +21,10 @@ import TauCeti.Analysis.Complex.Conformal.Vitali
 /-!
 # Dense Stieltjes Kernel, Integral Equation, and Large-`λ` Convergence
 
-Proves Proposition 2.2(b) (`\label{eq:hzx}`, Eqs. `(2.3)`–`(2.4)`) and Corollary 2.9
-(`\label{pap1-Stieltjeslargelambda}`) of `arXiv:2312.02805v1` on the entire open upper half-plane
-`ℂ⁺ = {z : ℂ | 0 < z.im}` for all bounded continuous symmetric kernels `IsIERKernel f` under
-standard Lean axioms, by Lipschitz McShane–Whitney approximation from `DenseStieltjesLip`.
+Proves Proposition 1.2(b) (`main.tex:319`, Eq. `(2.5)`) and Corollary 2.11 (`main.tex:656`)
+of `arXiv:2312.02805v1` on the entire open upper half-plane `ℂ⁺ = {z : ℂ | 0 < z.im}` for all
+bounded continuous symmetric kernels `IsIERKernel f` under standard Lean axioms, by Lipschitz
+McShane–Whitney approximation from `DenseStieltjesLip`.
 
 ## Main declarations
 
@@ -34,19 +34,21 @@ standard Lean axioms, by Lipschitz McShane–Whitney approximation from `DenseSt
   `norm_denseStieltjesKernel_le`, `im_denseStieltjesKernel_pos`,
   `continuousOn_denseStieltjesKernel`, `denseStieltjesKernel_eq`,
   `denseStieltjesKernel_unique`, `denseStieltjesKernel_eq_of_isLipschitzIERKernel`,
-  `resolventTransform_denseLSD_eq_integral`: Proposition 2.2(b).
+  `resolventTransform_denseLSD_eq_integral`: Proposition 1.2(b).
+* `Papers.«arxiv-2312.02805».denseStieltjes_nonherglotz_counterexample`: non-Herglotz
+  non-uniqueness witness when `0 < (H z x).im` is omitted.
 * `Papers.«arxiv-2312.02805».tendsto_resolventTransform_sparseLSD_atTop`,
-  `tendsto_sparseStieltjesKernel_atTop`: Corollary 2.9 (`\label{pap1-Stieltjeslargelambda}`).
+  `tendsto_sparseStieltjesKernel_atTop`: Corollary 2.11 (`main.tex:656`).
 * `Papers.«arxiv-2312.02805».denseStieltjes_nonvacuity_witness`: joint non-vacuity check on
   `uniformMeasure 0 1` and `f(x, y) = min(max x 0, 1) * min(max y 0, 1)`.
 
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`):
-* Section 2.1, Proposition 2.2(b) (`\label{eq:hzx}`, Eqs. `(2.3)`–`(2.4)`). See
-  `Papers/arxiv-2312.02805/KhorunzhyFixedPoint.lean` (`dense_stieltjes_literal_sign_counterexample`)
-  for the sign convention in Eq. `(2.4)` under `St_μ(z) = ∫ (x - z)⁻¹ dμ(x)`.
-* Section 2.2, Corollary 2.9 (`\label{pap1-Stieltjeslargelambda}`).
+* Section 2.1, Proposition 1.2(b) (`main.tex:319`, Eq. `(2.5)`). See
+  `Papers/arxiv_2312_02805/KhorunzhyFixedPoint.lean` (`dense_stieltjes_literal_sign_counterexample`)
+  for the sign convention in Eq. `(2.5)` under `St_μ(z) = ∫ (x - z)⁻¹ dμ(x)`.
+* Section 2.2, Corollary 2.11 (`main.tex:656`).
 -/
 
 public section
@@ -72,7 +74,7 @@ private lemma ae_nonneg_prod_of_Iio_zero {μ_w : ProbabilityMeasure ℝ}
     ← Measure.map_apply hmp.measurable measurableSet_Iio, hmp.map_eq]
   exact hμ
 
-/-! ### General `IsIERKernel` extension (Prop 2.2(b) & Cor 2.9) -/
+/-! ### General `IsIERKernel` extension (Prop 1.2(b) & Cor 2.11) -/
 
 /-- McShane–Whitney Lipschitz approximation of a bounded continuous kernel `f` on `[0, n + 1]²`. -/
 def approxLipKernel (f : ℝ → ℝ → ℝ) (C_f : ℝ) (n : ℕ) (x y : ℝ) : ℝ :=
@@ -316,21 +318,15 @@ private lemma tendsto_denseStieltjesKernelLip_approx_highIm {f : ℝ → ℝ →
         exact (integral_mono (he_int n u) (integrable_const (2 * C_f)) fun y ↦
           approxLipKernel_sub_abs_le hf hCf.le hf_bdd n u y).trans_eq (by simp))
       (Eventually.of_forall he_tend)
+  have hH_meas (k : ℕ) : AEStronglyMeasurable (H_n k) (μ_w : Measure ℝ) :=
+    ((continuousOn_denseStieltjesKernelLip (hf_lip k) hμ hz_pos).comp_continuous
+      (continuous_const.max continuous_id) (fun _ ↦ le_max_left 0 _)).aestronglyMeasurable.congr
+      (by filter_upwards [ae_nonneg_of_Iio_zero_dense hμ] with u hu
+          dsimp [H_n, Function.comp_def, id_eq]
+          rw [max_eq_right hu])
   have hH_int (n m : ℕ) : Integrable (fun u : ℝ ↦ ‖H_n n u - H_n m u‖) (μ_w : Measure ℝ) := by
     refine Integrable.mono' (integrable_const (2 * z.im⁻¹)) ?_ (Eventually.of_forall fun u ↦ ?_)
-    · have h1 : AEStronglyMeasurable (H_n n) (μ_w : Measure ℝ) :=
-        ((continuousOn_denseStieltjesKernelLip (hf_lip n) hμ hz_pos).comp_continuous
-          (continuous_const.max continuous_id) (fun _ ↦ le_max_left 0 _)).aestronglyMeasurable.congr
-          (by filter_upwards [ae_nonneg_of_Iio_zero_dense hμ] with u hu
-              dsimp [H_n, Function.comp_def, id_eq]
-              rw [max_eq_right hu])
-      have h2 : AEStronglyMeasurable (H_n m) (μ_w : Measure ℝ) :=
-        ((continuousOn_denseStieltjesKernelLip (hf_lip m) hμ hz_pos).comp_continuous
-          (continuous_const.max continuous_id) (fun _ ↦ le_max_left 0 _)).aestronglyMeasurable.congr
-          (by filter_upwards [ae_nonneg_of_Iio_zero_dense hμ] with u hu
-              dsimp [H_n, Function.comp_def, id_eq]
-              rw [max_eq_right hu])
-      exact (h1.sub h2).norm
+    · exact ((hH_meas n).sub (hH_meas m)).norm
     · rw [Real.norm_of_nonneg (norm_nonneg _)]
       have h1 := norm_denseStieltjesKernelLip_le (f := f_n n) (μ_w := μ_w) hz_pos u
       have h2 := norm_denseStieltjesKernelLip_le (f := f_n m) (μ_w := μ_w) hz_pos u
@@ -341,12 +337,22 @@ private lemma tendsto_denseStieltjesKernelLip_approx_highIm {f : ℝ → ℝ →
           (C_f / z.im ^ 2) * ∫ y, ‖H_n n y - H_n m y‖ ∂(μ_w : Measure ℝ) := by
     let d₁ : ℂ := z + ∫ y, (f_n n u y : ℂ) * H_n n y ∂(μ_w : Measure ℝ)
     let d₂ : ℂ := z + ∫ y, (f_n m u y : ℂ) * H_n m y ∂(μ_w : Measure ℝ)
+    have hint₁ : Integrable (fun y ↦ (f_n n u y : ℂ) * H_n n y) (μ_w : Measure ℝ) :=
+      integrable_kernel_mul_of_norm_le hμ (hf_lip n).isIERKernel.continuousOn
+        (fun _ _ _ _ ↦ ⟨approxLipKernel_nonneg hf hCf.le n _ _,
+          approxLipKernel_le C_f n _ _⟩)
+        (hH_meas n) (fun y _ ↦ norm_denseStieltjesKernelLip_le hz_pos y) hu
+    have hint₂ : Integrable (fun y ↦ (f_n m u y : ℂ) * H_n m y) (μ_w : Measure ℝ) :=
+      integrable_kernel_mul_of_norm_le hμ (hf_lip m).isIERKernel.continuousOn
+        (fun _ _ _ _ ↦ ⟨approxLipKernel_nonneg hf hCf.le m _ _,
+          approxLipKernel_le C_f m _ _⟩)
+        (hH_meas m) (fun y _ ↦ norm_denseStieltjesKernelLip_le hz_pos y) hu
     have hd₁_im : z.im ≤ d₁.im := dense_denom_im_ge (f := f_n n) (H := H_n n) hμ
       (fun _ _ _ _ ↦ approxLipKernel_nonneg hf hCf.le n _ _)
-      (fun y _ ↦ im_denseStieltjesKernelLip_nonneg (hf_lip n) hμ hz_pos y) z hu
+      (fun y _ ↦ im_denseStieltjesKernelLip_nonneg (hf_lip n) hμ hz_pos y) z hu hint₁
     have hd₂_im : z.im ≤ d₂.im := dense_denom_im_ge (f := f_n m) (H := H_n m) hμ
       (fun _ _ _ _ ↦ approxLipKernel_nonneg hf hCf.le m _ _)
-      (fun y _ ↦ im_denseStieltjesKernelLip_nonneg (hf_lip m) hμ hz_pos y) z hu
+      (fun y _ ↦ im_denseStieltjesKernelLip_nonneg (hf_lip m) hμ hz_pos y) z hu hint₂
     have hd₁_ne : d₁ ≠ 0 := fun h0 ↦ by rw [h0, Complex.zero_im] at hd₁_im; linarith
     have hd₂_ne : d₂ ≠ 0 := fun h0 ↦ by rw [h0, Complex.zero_im] at hd₂_im; linarith
     have hHn : H_n n u = -d₁⁻¹ := by
@@ -616,7 +622,7 @@ private lemma im_denseStieltjesKernel_nonneg {f : ℝ → ℝ → ℝ} {μ_w : P
     (isLipschitzIERKernel_approxLipKernel hf (Classical.choose_spec hf.exists_pos_bound).1 n)
     hμ hz (max 0 x)
 
-/-- **Proposition 2.2(b) (`\label{eq:hzx}`, Eq. `(2.4)`)**: for every `z ∈ ℂ⁺` and `x ≥ 0`,
+/-- **Proposition 1.2(b) (`main.tex:322`, Eq. `(2.5)`)**: for every `z ∈ ℂ⁺` and `x ≥ 0`,
 `z * H(z, x) = -1 - H(z, x) * ∫ y, f(x, y) H(z, y) dμ_w(y)`. -/
 theorem denseStieltjesKernel_eq {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}
     (hf : IsIERKernel f) (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0)
@@ -672,9 +678,22 @@ theorem im_denseStieltjesKernel_pos {f : ℝ → ℝ → ℝ} {μ_w : Probabilit
     (hf : IsIERKernel f) (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0)
     {z : ℂ} (hz : 0 < z.im) {x : ℝ} (hx : 0 ≤ x) :
     0 < (denseStieltjesKernel f μ_w z x).im := by
+  obtain ⟨C_f, _, hf_bdd⟩ := hf.exists_pos_bound
+  have hH_meas : AEStronglyMeasurable (denseStieltjesKernel f μ_w z) (μ_w : Measure ℝ) := by
+    let C_f' := Classical.choose hf.exists_pos_bound
+    have hCf' := (Classical.choose_spec hf.exists_pos_bound).1
+    refine aestronglyMeasurable_of_tendsto_ae atTop (fun n : ℕ ↦
+      ((continuousOn_denseStieltjesKernelLip
+        (isLipschitzIERKernel_approxLipKernel hf hCf' n) hμ hz).comp_continuous
+        (continuous_const.max continuous_id)
+        (fun _ ↦ le_max_left 0 _)).aestronglyMeasurable) ?_
+    exact Eventually.of_forall fun y ↦ (tendsto_approxLip_denseStieltjesKernel hf hμ y).2 hz
+  have hint := integrable_kernel_mul_of_norm_le hμ hf.continuousOn
+    (fun _ _ hx' hy' ↦ ⟨hf.nonneg hx' hy', hf_bdd hx' hy'⟩) hH_meas
+    (fun y _ ↦ norm_denseStieltjesKernel_le hz y) hx
   set d : ℂ := z + ∫ y, (f x y : ℂ) * denseStieltjesKernel f μ_w z y ∂(μ_w : Measure ℝ)
   have hd_im : z.im ≤ d.im := dense_denom_im_ge hμ (fun _ _ hx' hy' ↦ hf.nonneg hx' hy')
-    (fun y _ ↦ im_denseStieltjesKernel_nonneg hf hμ hz y) z hx
+    (fun y _ ↦ im_denseStieltjesKernel_nonneg hf hμ hz y) z hx hint
   have hd_pos : 0 < d.im := hz.trans_le hd_im
   have hd_ne : d ≠ 0 := fun h0 ↦ by rw [h0, Complex.zero_im] at hd_pos; linarith
   have hmul : d * denseStieltjesKernel f μ_w z x = -1 := by
@@ -714,8 +733,11 @@ theorem continuousOn_denseStieltjesKernel {f : ℝ → ℝ → ℝ} {μ_w : Prob
         ((continuous_const.max continuous_id).prodMk continuous_const)
         fun x ↦ ⟨le_max_left 0 x, hy⟩)).mul continuous_const
   have hd_ne : ∀ x ∈ Set.Ici (0 : ℝ), d x ≠ 0 := fun x hx h0 ↦ by
+    have hint := integrable_kernel_mul_of_norm_le hμ hf.continuousOn
+      (fun _ _ hx' hy' ↦ ⟨hf.nonneg hx' hy', hf_bdd hx' hy'⟩) hH_meas
+      (fun y _ ↦ norm_denseStieltjesKernel_le hz y) (le_max_left 0 x)
     have him := dense_denom_im_ge hμ (fun _ _ hx' hy' ↦ hf.nonneg hx' hy')
-      (fun y _ ↦ im_denseStieltjesKernel_nonneg hf hμ hz y) z (le_max_left 0 x)
+      (fun y _ ↦ im_denseStieltjesKernel_nonneg hf hμ hz y) z (le_max_left 0 x) hint
     change z.im ≤ (d x).im at him
     rw [h0, Complex.zero_im] at him
     linarith
@@ -732,12 +754,14 @@ theorem continuousOn_denseStieltjesKernel {f : ℝ → ℝ → ℝ} {μ_w : Prob
     _ = -(d x)⁻¹ := by ring
 
 /-- Global uniqueness of `denseStieltjesKernel f μ_w` among measurable holomorphic Herglotz
-solutions of Eq. `(2.4)` (`\label{eq:hzx}`) on `ℂ⁺ × [0, ∞)`. -/
+solutions of Eq. `(2.5)` (`main.tex:322`) on `ℂ⁺ × [0, ∞)`. -/
 theorem denseStieltjesKernel_unique {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}
     (hf : IsIERKernel f) (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) {H : ℂ → ℝ → ℂ}
     (hH_im : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x → 0 < (H z x).im)
     (hH_hol : ∀ x : ℝ, 0 ≤ x → DifferentiableOn ℂ (fun z ↦ H z x) {z : ℂ | 0 < z.im})
     (hH_meas : ∀ z : ℂ, 0 < z.im → AEStronglyMeasurable (H z) (μ_w : Measure ℝ))
+    (hH_int : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
+      Integrable (fun y ↦ (f x y : ℂ) * H z y) (μ_w : Measure ℝ))
     (hH_eq : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
       z * H z x = -1 - H z x * ∫ y, (f x y : ℂ) * H z y ∂(μ_w : Measure ℝ)) :
     ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x → H z x = denseStieltjesKernel f μ_w z x := by
@@ -749,11 +773,102 @@ theorem denseStieltjesKernel_unique {f : ℝ → ℝ → ℝ} {μ_w : Probabilit
       (by filter_upwards [ae_nonneg_of_Iio_zero_dense hμ] with x hx
           dsimp only [Function.comp_def, id_eq]
           rw [max_eq_right hx])
+  have hD_int : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
+      Integrable (fun y ↦ (f x y : ℂ) * denseStieltjesKernel f μ_w z y) (μ_w : Measure ℝ) :=
+    fun z hz x hx ↦ integrable_kernel_mul_of_norm_le hμ hf.continuousOn
+      (fun _ _ hx' hy' ↦ ⟨hf.nonneg hx' hy', hf_bdd hx' hy'⟩) (hD_meas z hz)
+      (fun y _ ↦ norm_denseStieltjesKernel_le hz y) hx
   exact denseStieltjes_unique hCf.le hμ hf.continuousOn
     (fun _ _ hx hy ↦ ⟨hf.nonneg hx hy, hf_bdd hx hy⟩) hH_im
     (fun _ hz _ hx ↦ im_denseStieltjesKernel_pos hf hμ hz hx) hH_hol
-    (fun _ hx ↦ differentiableOn_denseStieltjesKernel hf hμ hx) hH_meas hD_meas hH_eq
-    (fun _ hz _ hx ↦ denseStieltjesKernel_eq hf hμ hz hx)
+    (fun _ hx ↦ differentiableOn_denseStieltjesKernel hf hμ hx) hH_meas hD_meas hH_int hD_int
+    hH_eq (fun _ hz _ hx ↦ denseStieltjesKernel_eq hf hμ hz hx)
+
+/-- Counterexample showing that dropping the Herglotz positivity condition `0 < (H z x).im` in
+`denseStieltjesKernel_unique` breaks uniqueness even in the homogeneous case `f ≡ 1`: the
+non-Herglotz branch `H_-(z, x) = -z - denseStieltjesKernel (fun _ _ ↦ 1) μ_w z 0` is holomorphic on
+`ℂ⁺`, measurable on `ℝ`, and satisfies Eq. `(2.5)` everywhere on `ℂ⁺ × [0, ∞)`, yet differs from
+`denseStieltjesKernel` at `(i, 0)` (with negative imaginary part). -/
+theorem denseStieltjes_nonherglotz_counterexample (μ_w : ProbabilityMeasure ℝ)
+    (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) :
+    let f : ℝ → ℝ → ℝ := fun _ _ ↦ 1
+    let H_neg : ℂ → ℝ → ℂ := fun z _ ↦ -z - denseStieltjesKernel f μ_w z 0
+    (∀ x : ℝ, 0 ≤ x → DifferentiableOn ℂ (fun z ↦ H_neg z x) {z : ℂ | 0 < z.im}) ∧
+      (∀ z : ℂ, 0 < z.im → AEStronglyMeasurable (H_neg z) (μ_w : Measure ℝ)) ∧
+      (∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
+        Integrable (fun y ↦ (f x y : ℂ) * H_neg z y) (μ_w : Measure ℝ)) ∧
+      (∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
+        z * H_neg z x = -1 - H_neg z x * ∫ y, (f x y : ℂ) * H_neg z y ∂(μ_w : Measure ℝ)) ∧
+      (H_neg Complex.I 0).im < 0 ∧
+      H_neg Complex.I 0 ≠ denseStieltjesKernel f μ_w Complex.I 0 := by
+  dsimp only
+  let f : ℝ → ℝ → ℝ := fun _ _ ↦ 1
+  let s : ℂ → ℂ := fun z ↦ denseStieltjesKernel f μ_w z 0
+  let H_neg : ℂ → ℝ → ℂ := fun z _ ↦ -z - s z
+  have hf1 : IsIERKernel f :=
+    (isIERKernel_def f).mpr ⟨fun _ _ _ _ ↦ rfl, fun _ _ _ _ ↦ zero_le_one, continuousOn_const, 1,
+      zero_lt_one, fun _ _ _ _ ↦ le_rfl⟩
+  have hs_hol : DifferentiableOn ℂ s {z : ℂ | 0 < z.im} :=
+    differentiableOn_denseStieltjesKernel hf1 hμ le_rfl
+  have hs_eq_const : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
+      denseStieltjesKernel f μ_w z x = s z := by
+    intro z hz x hx
+    set Iint : ℂ := ∫ y, (f 0 y : ℂ) * denseStieltjesKernel f μ_w z y ∂(μ_w : Measure ℝ)
+    have hIint_x : (∫ y, (f x y : ℂ) * denseStieltjesKernel f μ_w z y ∂(μ_w : Measure ℝ)) =
+        Iint := by simp [f, Iint]
+    have hD_meas : AEStronglyMeasurable (denseStieltjesKernel f μ_w z) (μ_w : Measure ℝ) :=
+      ((continuousOn_denseStieltjesKernel hf1 hμ hz).comp_continuous
+        (continuous_const.max continuous_id) (fun _ ↦ le_max_left 0 _)).aestronglyMeasurable.congr
+        (by filter_upwards [ae_nonneg_of_Iio_zero_dense hμ] with y hy
+            dsimp only [Function.comp_def, id_eq]; rw [max_eq_right hy])
+    have hint : Integrable (fun y ↦ (f 0 y : ℂ) * denseStieltjesKernel f μ_w z y)
+        (μ_w : Measure ℝ) :=
+      integrable_kernel_mul_of_norm_le hμ hf1.continuousOn (fun _ _ _ _ ↦ ⟨zero_le_one, le_rfl⟩)
+        hD_meas (fun y _ ↦ norm_denseStieltjesKernel_le hz y) (le_rfl : (0 : ℝ) ≤ 0)
+    have hd_im : z.im ≤ (z + Iint).im := by
+      simpa only [Iint, f, Complex.ofReal_one, one_mul] using
+        dense_denom_im_ge hμ (fun _ _ _ _ ↦ zero_le_one)
+          (fun y _ ↦ im_denseStieltjesKernel_nonneg hf1 hμ hz y) z (le_rfl : (0 : ℝ) ≤ 0) hint
+    have hd_ne : z + Iint ≠ 0 := fun h0 ↦ by
+      have him : 0 < (z + Iint).im := hz.trans_le hd_im
+      rw [h0, Complex.zero_im] at him
+      linarith
+    have hx_mul : (z + Iint) * denseStieltjesKernel f μ_w z x = -1 := by
+      have heq := denseStieltjesKernel_eq hf1 hμ hz hx
+      rw [hIint_x] at heq
+      linear_combination heq
+    have h0_mul : (z + Iint) * s z = -1 := by
+      have heq := denseStieltjesKernel_eq hf1 hμ hz le_rfl
+      linear_combination heq
+    exact mul_left_cancel₀ hd_ne (hx_mul.trans h0_mul.symm)
+  have hs_quad : ∀ z : ℂ, 0 < z.im → z * s z = -1 - s z * s z := by
+    intro z hz
+    have heq := denseStieltjesKernel_eq hf1 hμ hz le_rfl
+    have hint : (∫ y, (f 0 y : ℂ) * denseStieltjesKernel f μ_w z y ∂(μ_w : Measure ℝ)) = s z := by
+      have hcongr : (fun y ↦ (f 0 y : ℂ) * denseStieltjesKernel f μ_w z y) =ᵐ[(μ_w : Measure ℝ)]
+          fun _ ↦ s z := by
+        filter_upwards [ae_nonneg_of_Iio_zero_dense hμ] with y hy
+        simp only [f, Complex.ofReal_one, one_mul, hs_eq_const z hz y hy]
+      rw [integral_congr_ae hcongr, integral_const, MeasureTheory.probReal_univ, one_smul]
+    simpa [s, hint] using heq
+  refine ⟨fun _ _ ↦ differentiableOn_id.neg.sub hs_hol,
+    fun z _ ↦ aestronglyMeasurable_const, fun _ _ _ _ ↦ integrable_const _, ?_, ?_, ?_⟩
+  · intro z hz x _
+    have hint : (∫ y, (f x y : ℂ) * H_neg z y ∂(μ_w : Measure ℝ)) = -z - s z := by
+      simp [f, H_neg, MeasureTheory.probReal_univ]
+    rw [hint]
+    dsimp only [H_neg, s]
+    linear_combination hs_quad z hz
+  · have hs_im : 0 < (s Complex.I).im := im_denseStieltjesKernel_pos hf1 hμ (by simp) le_rfl
+    change (-Complex.I - s Complex.I).im < 0
+    simp only [Complex.sub_im, Complex.neg_im, Complex.I_im]
+    linarith
+  · have hs_im : 0 < (s Complex.I).im := im_denseStieltjesKernel_pos hf1 hμ (by simp) le_rfl
+    intro hne
+    have him := congrArg Complex.im hne
+    change (-Complex.I - s Complex.I).im = (s Complex.I).im at him
+    simp only [Complex.sub_im, Complex.neg_im, Complex.I_im] at him
+    linarith
 
 /-- Identification `denseStieltjesKernel f μ_w z x = denseStieltjesKernelLip f μ_w z x` on
 `ℂ⁺ × [0, ∞)` whenever `f` is Lipschitz. -/
@@ -761,6 +876,7 @@ theorem denseStieltjesKernel_eq_of_isLipschitzIERKernel {f : ℝ → ℝ → ℝ
     {μ_w : ProbabilityMeasure ℝ} (hf : IsLipschitzIERKernel f)
     (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) {z : ℂ} (hz : 0 < z.im) {x : ℝ} (hx : 0 ≤ x) :
     denseStieltjesKernel f μ_w z x = denseStieltjesKernelLip f μ_w z x := by
+  obtain ⟨C_f, _, hf_bdd⟩ := hf.isIERKernel.exists_pos_bound
   have hL_meas : ∀ w : ℂ, 0 < w.im →
       AEStronglyMeasurable (denseStieltjesKernelLip f μ_w w) (μ_w : Measure ℝ) := fun w hw ↦
     ((continuousOn_denseStieltjesKernelLip hf hμ hw).comp_continuous
@@ -768,12 +884,17 @@ theorem denseStieltjesKernel_eq_of_isLipschitzIERKernel {f : ℝ → ℝ → ℝ
       (by filter_upwards [ae_nonneg_of_Iio_zero_dense hμ] with y hy
           dsimp only [Function.comp_def, id_eq]
           rw [max_eq_right hy])
+  have hL_int : ∀ w : ℂ, 0 < w.im → ∀ x' : ℝ, 0 ≤ x' →
+      Integrable (fun y ↦ (f x' y : ℂ) * denseStieltjesKernelLip f μ_w w y) (μ_w : Measure ℝ) :=
+    fun w hw x' hx' ↦ integrable_kernel_mul_of_norm_le hμ hf.isIERKernel.continuousOn
+      (fun _ _ ha hb ↦ ⟨hf.isIERKernel.nonneg ha hb, hf_bdd ha hb⟩) (hL_meas w hw)
+      (fun y _ ↦ norm_denseStieltjesKernelLip_le hw y) hx'
   exact (denseStieltjesKernel_unique hf.isIERKernel hμ
     (fun _ hw _ hy ↦ im_denseStieltjesKernelLip_pos hf hμ hw hy)
-    (fun y _ ↦ (tendsto_nat_sparseStieltjesKernel_lip hf hμ y).1) hL_meas
+    (fun y _ ↦ (tendsto_nat_sparseStieltjesKernel_lip hf hμ y).1) hL_meas hL_int
     (fun _ hw _ hy ↦ denseStieltjesKernelLip_eq hf hμ hw hy) z hz x hx).symm
 
-/-- **Corollary 2.9 (kernel convergence)**: for any `IsLipschitzIERKernel f`, `z ∈ ℂ⁺`, and
+/-- **Corollary 2.11 (kernel convergence)**: for any `IsLipschitzIERKernel f`, `z ∈ ℂ⁺`, and
 `x ≥ 0`, `H^λ(z, x) → H(z, x)` as `λ → ∞`. -/
 theorem tendsto_sparseStieltjesKernel_atTop {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}
     (hf : IsLipschitzIERKernel f) (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0)
@@ -838,7 +959,7 @@ private lemma tendsto_ierHomDensity_approxLipKernel {V : Type*} [Fintype V] (H :
       exact ((tendsto_approxLipKernel hf hf_bdd (hx a) (hx b)).add
         (tendsto_approxLipKernel hf hf_bdd (hx b) (hx a))).div_const 2
 
-/-- **Proposition 2.2(b) (`\label{eq:hzx}`, Eq. `(2.3)`)**: for every `IsIERKernel f` and
+/-- **Proposition 1.2(b) (`main.tex:319`, Eq. `(2.5)`)**: for every `IsIERKernel f` and
 `z ∈ ℂ⁺`, `St_{μ_f}(z) = ∫ H(z, x) dμ_w(x)`. -/
 theorem resolventTransform_denseLSD_eq_integral {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}
     (hf : IsIERKernel f) (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0)
@@ -882,7 +1003,7 @@ theorem resolventTransform_denseLSD_eq_integral {f : ℝ → ℝ → ℝ} {μ_w 
     resolventTransform_denseLSD_eq_integral_lip (hfn_lip n) hμ hz
   exact tendsto_nhds_unique hlhs' hrhs
 
-/-- **Corollary 2.9 (`\label{pap1-Stieltjeslargelambda}`)**: for every `IsIERKernel f` and
+/-- **Corollary 2.11 (`main.tex:656`)**: for every `IsIERKernel f` and
 `z ∈ ℂ⁺`, `St_{μ_λ}(z) → St_{μ_f}(z)` as `λ → ∞`. -/
 theorem tendsto_resolventTransform_sparseLSD_atTop {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}
     (hf : IsIERKernel f) (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0)
@@ -892,8 +1013,8 @@ theorem tendsto_resolventTransform_sparseLSD_atTop {f : ℝ → ℝ → ℝ} {μ
   ProbabilityMeasure.tendsto_resolventTransform_of_tendsto (tendsto_sparseLSD_atTop hf hμ) hz.ne'
 
 /-- Concrete joint non-vacuity check on `μ_w = uniformMeasure 0 1` and the rank-1 kernel
-`f(x, y) = min(max x 0, 1) * min(max y 0, 1)` at `z = i`, `x = 1/2`, verifying Proposition 2.2(b)
-and Corollary 2.9 jointly on non-degenerate data. -/
+`f(x, y) = min(max x 0, 1) * min(max y 0, 1)` at `z = i`, `x = 1/2`, verifying Proposition 1.2(b)
+and Corollary 2.11 jointly on non-degenerate data. -/
 theorem denseStieltjes_nonvacuity_witness :
     let μ_w : ProbabilityMeasure ℝ :=
       ⟨TauCeti.Probability.uniformMeasure 0 1,

@@ -10,9 +10,9 @@ module
    Non-endorsement: Neither the authors nor licensors endorse this adaptation. -/
 
 public import Papers.arxiv_2303_18052.ReducedOrderObserver
-public import Papers.arxiv_2303_18052.FullOrderExistence
 
 import PaperLib.Optimization.Conic.SProcedure
+import Papers.arxiv_2303_18052.FullOrderExistence
 import Papers.arxiv_2303_18052.FullOrderObserver
 
 /-!
@@ -20,7 +20,7 @@ import Papers.arxiv_2303_18052.FullOrderObserver
 
 Companion analytical results for Section 4 (*Reduced-order observer*) of Samir Adly and Ba Khiet
 Le, *Sliding Mode Observer for Set-valued Lur'e Systems and Chattering Removing*
-(`arXiv:2303.18052v2`), extending `Papers.«arxiv-2303.18052».ReducedOrderObserver`:
+(`arXiv:2303.18052v2`), extending `Papers.arxiv_2303_18052.ReducedOrderObserver`:
 
 1. **Full-order Assumption 4 implies reduced-order Assumption 4'' with $Q = P_{22}$**
    (`IsLureObserverLMIAssump4With.to_reducedObserverAssump4Prime`,
@@ -55,7 +55,7 @@ Le, *Sliding Mode Observer for Set-valued Lur'e Systems and Chattering Removing*
     `exists_isLureReducedObserverSolFrom_of_plantSol`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function intervalIntegral MeasureTheory Metric Set ODE
 open scoped Matrix MatrixOrder InnerProductSpace Pointwise Topology
@@ -303,7 +303,7 @@ private lemma lureReducedObserverField_nonempty {q d m r : ℕ}
     (euclideanCLM ((A₂₁ + K * A₁₁) - (A₂₂ + K * A₁₂) * K)) (x₁ t) +
     euclideanCLM (blockColsFin K 1)
       (f₁ (finAddVec (x₁ t) (zTilde - euclideanCLM K (x₁ t))) (u t)),
-    -w, Set.mem_neg.mpr (by simpa using hw), rfl⟩
+    mem_lureReducedObserverField_iff.mpr ⟨-w, Set.mem_neg.mpr (by simpa using hw), rfl⟩⟩
 
 private lemma lureReducedObserverField_convex {q d m r : ℕ}
     (A₁₁ : Matrix (Fin q) (Fin q) ℝ) (A₁₂ : Matrix (Fin q) (Fin d) ℝ)
@@ -317,11 +317,13 @@ private lemma lureReducedObserverField_convex {q d m r : ℕ}
     (K : Matrix (Fin d) (Fin q) ℝ) (u : ℝ → EuclideanSpace ℝ (Fin r))
     (x₁ : ℝ → EuclideanSpace ℝ (Fin q)) (t : ℝ) (zTilde : EuclideanSpace ℝ (Fin d)) :
     Convex ℝ (lureReducedObserverField A₁₁ A₁₂ A₂₁ A₂₂ B₁ B₂ C₁ C₂ 𝓕 f₁ K u x₁ t zTilde) := by
-  rintro v₁ ⟨ω₁, hω₁, hv₁⟩ v₂ ⟨ω₂, hω₂, hv₂⟩ a b ha hb hab
+  intro v₁ hv₁_mem v₂ hv₂_mem a b ha hb hab
+  obtain ⟨ω₁, hω₁, hv₁⟩ := mem_lureReducedObserverField_iff.mp hv₁_mem
+  obtain ⟨ω₂, hω₂, hv₂⟩ := mem_lureReducedObserverField_iff.mp hv₂_mem
   have hconv :
       Convex ℝ (-𝓕 (euclideanCLM C₂ zTilde + euclideanCLM (C₁ - C₂ * K) (x₁ t))) :=
     (hM.convex _).neg
-  refine ⟨a • ω₁ + b • ω₂, hconv hω₁ hω₂ ha hb hab, ?_⟩
+  refine mem_lureReducedObserverField_iff.mpr ⟨a • ω₁ + b • ω₂, hconv hω₁ hω₂ ha hb hab, ?_⟩
   rw [hv₁, hv₂]
   set c₁ := (euclideanCLM ((A₂₁ + K * A₁₁) - (A₂₂ + K * A₁₂) * K)) (x₁ t)
   set c₂ := euclideanCLM (blockColsFin K 1)
@@ -468,7 +470,8 @@ private lemma exists_retracted_reducedObserver_solOn {q d m r : ℕ}
   have hv_bdd : ∀ t ∈ Set.Icc a b, ∀ z,
       ∀ v ∈ lureReducedObserverField A₁₁ A₁₂ A₂₁ A₂₂ B₁ B₂ C₁ C₂ 𝓕 f₁ K u x₁ t (retr z),
       ‖v‖ ≤ M := by
-    intro t ht z v ⟨ωTilde, hωT, hv⟩
+    intro t ht z v hv_mem
+    obtain ⟨ωTilde, hωT, hv⟩ := mem_lureReducedObserverField_iff.mp hv_mem
     subst hv
     let w := retr z
     have ht0b : t ∈ Set.Icc t₀ b := ⟨ha.trans ht.1, ht.2⟩
@@ -663,8 +666,8 @@ private lemma exists_reducedObserver_solOn_retracted_of_plantSol {q d m r l : �
   let x₁ : ℝ → EuclideanSpace ℝ (Fin q) := fun s ↦ finAddFst (x s)
   let z : ℝ → EuclideanSpace ℝ (Fin d) :=
     fun s ↦ finAddSnd (x s) + euclideanCLM (P₂₂⁻¹ * P₂₁) (x₁ s)
-  obtain ⟨hz, _⟩ :=
-    isLureReducedObserverSolFrom_transformed hA4'.isUnit_P22 hA4'.2.2.2.2.2 hx
+  obtain ⟨hz, _⟩ := isLureReducedObserverSolFrom_transformed hA4'.isUnit_P22
+    (isLureReducedObserverAssump4Prime_iff.mp hA4').2.2.2.2.2 hx
   have hx_cont : ContinuousOn x (Set.Ici t₀) := (isLurePlantSolFrom_iff.mp hx).1
   have hx₁_cont : ContinuousOn x₁ (Set.Ici t₀) := by
     let Lfst : EuclideanSpace ℝ (Fin (q + d)) →ₗ[ℝ] EuclideanSpace ℝ (Fin q) :=
@@ -717,7 +720,8 @@ private lemma exists_reducedObserver_solOn_retracted_of_plantSol {q d m r l : �
       reducedObserver_lyapunov_deriv_le_on_Icc hA1.isSetMonotone hA2 hA4' hτ_gt.le hz_tau hzT_tau
     have hV_nonpos : ∀ᵐ s ∂(volume.restrict (Set.Icc a τ)),
         deriv (fun r ↦ inner ℝ (euclideanCLM Q (zT r - z r)) (zT r - z r)) s ≤ 0 :=
-      hV_deriv.mono fun s hs ↦ hs.trans (by nlinarith [hA4'.1, sq_nonneg ‖zT s - z s‖])
+      hV_deriv.mono fun s hs ↦ hs.trans (by
+        nlinarith [(isLureReducedObserverAssump4Prime_iff.mp hA4').1, sq_nonneg ‖zT s - z s‖])
     have hV_tau_le : inner ℝ (euclideanCLM Q (zT τ - z τ)) (zT τ - z τ) ≤ V₀ := by
       have h1 := antitone_of_isAbsolutelyContinuousOn_ae_deriv_nonpos hτ_gt.le hV_ac hV_nonpos
       rwa [hzT_a] at h1

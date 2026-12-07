@@ -1,5 +1,7 @@
 # Ehrhart Positivity for a Certain Class of Panhandle Matroids
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Affine dimension and top-degree Ehrhart coefficient at `k = n - 1` (`arXiv:2303.04113`, `main.tex`, Theorem 4.3, lines 503 and 508)**:

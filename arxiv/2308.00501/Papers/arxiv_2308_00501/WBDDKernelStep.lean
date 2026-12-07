@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -341,8 +341,8 @@ private def filterVertsIso (G : Graph) (p : ℕ → Bool) :
 
 private lemma graphFEN_filter_le (G : Graph) (p : ℕ → Bool) :
     graphFEN ⟨G.vertices.filter p, G.edges⟩ ≤ graphFEN G := by
-  rw [graphFEN_eq, graphFEN_eq, Iso.feedbackEdgeNum_eq (filterVertsIso G p)]
-  exact feedbackEdgeNum_induce_le G.induced _
+  rw [graphFEN_eq, graphFEN_eq, SimpleGraph.Iso.fesNum_eq (filterVertsIso G p)]
+  exact fesNum_induce_le G.induced _
 
 private lemma colorOf_mem_or_zero (G : Graph) (ws : List ℕ) (v : ℕ) :
     colorOf G ws v = 0 ∨ colorOf G ws v ∈ ws := by
@@ -460,13 +460,14 @@ theorem wbddInit_inv (x : WBDDInstance) : WBDDStateInv x (wbddInit x) := by
     · exact Or.inl h0
     · exact Or.inr (Or.inl hm)
   · rw [graphFEN_eq, graphFEN_eq]
-    exact (Iso.feedbackEdgeNum_eq hiso).le
+    exact (SimpleGraph.Iso.fesNum_eq hiso).le
   · simp only [true_and]
     exact hasWBDDSolution_iso_iff hiso fun v => by
       dsimp only [hiso, RelIso.coe_fn_mk, Equiv.coe_fn_mk]
       exact (colorOf_map (G := G0) v.2).symm
 
-private lemma wbddBatchRule2_inv {x : WBDDInstance} {st : WBDDState}
+/-- Rule 2 batch update preserves `WBDDStateInv x` and guarantees `r ≤ deg(v) + w(v)`. -/
+theorem wbddBatchRule2_inv {x : WBDDInstance} {st : WBDDState}
     (hinv : WBDDStateInv x st) :
     WBDDStateInv x (wbddBatchRule2 st) ∧
     (wbddBatchRule2 st).ok = st.ok ∧
@@ -510,7 +511,8 @@ private lemma wbddBatchRule2_inv {x : WBDDInstance} {st : WBDDState}
     rw [colorOf_map (G := st.graph) hv]
     split_ifs <;> omega
 
-private lemma wbddApplyRule3_inv {x : WBDDInstance} {st : WBDDState}
+/-- Rule 3 preserves `WBDDStateInv x` and strictly decreases `wbddPotential`. -/
+theorem wbddApplyRule3_inv {x : WBDDInstance} {st : WBDDState}
     (hinv : WBDDStateInv x st) (hok : st.ok = true) {v : ℕ} (hv : v ∈ st.graph.vertices)
     (hwv : st.r < colorOf st.graph st.weights v) :
     WBDDStateInv x (wbddApplyRule3 st v) ∧
@@ -561,7 +563,8 @@ private lemma wbddApplyRule3_inv {x : WBDDInstance} {st : WBDDState}
       have := filter_ne_length_lt hv
       omega
 
-private lemma wbddApplyRule4_inv {x : WBDDInstance} {st : WBDDState}
+/-- Rule 4 preserves `WBDDStateInv x` and strictly decreases `wbddPotential`. -/
+theorem wbddApplyRule4_inv {x : WBDDInstance} {st : WBDDState}
     (hinv : WBDDStateInv x st) (hok : st.ok = true) {v : ℕ} (hv : v ∈ st.graph.vertices)
     (hwle : colorOf st.graph st.weights v ≤ st.r) (hdeg0 : vertDeg st.graph v = 0) :
     WBDDStateInv x (wbddApplyRule4 st v) ∧
@@ -609,7 +612,8 @@ private lemma wbddApplyRule4_inv {x : WBDDInstance} {st : WBDDState}
     have := filter_ne_length_lt hv
     omega
 
-private lemma wbddApplyRule5_inv {x : WBDDInstance} {st : WBDDState}
+/-- Rule 5 preserves `WBDDStateInv x` and strictly decreases `wbddPotential`. -/
+theorem wbddApplyRule5_inv {x : WBDDInstance} {st : WBDDState}
     (hinv : WBDDStateInv x st) (hok : st.ok = true)
     (hlow : ∀ z ∈ st.graph.vertices, st.r ≤ vertDeg st.graph z + colorOf st.graph st.weights z)
     (hhigh : ∀ z ∈ st.graph.vertices, colorOf st.graph st.weights z ≤ st.r)
@@ -1232,8 +1236,8 @@ private lemma wbddApplyRule6_inv {x : WBDDInstance} {st : WBDDState}
       · rcases colorOf_mem_or_zero st.graph st.weights z with h0 | hm
         · exact Or.inl h0
         · exact hwmem _ hm
-    · rw [graphFEN_eq, Iso.feedbackEdgeNum_eq iso,
-        feedbackEdgeNum_pathReplaceGraph_eq hp_path (by omega), ← graphFEN_eq]
+    · rw [graphFEN_eq, SimpleGraph.Iso.fesNum_eq iso,
+        fesNum_pathReplaceGraph_eq hp_path (by omega), ← graphFEN_eq]
       exact hfen
     · rw [← hsol]
       simp only [hok, true_and]

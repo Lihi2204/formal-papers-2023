@@ -314,7 +314,7 @@ theorem exists_mem_h2ZeroTraceSubmodule_of_contDiffOn_closure
     exact hu
   exact ⟨⟨u, hu_mem⟩, hu⟩
 
-/-- Elliptic `H²`-regularity estimate (`\label{H2regularity}`, `main.tex`, lines 115–120):
+/-- Elliptic `H²`-regularity estimate (Eq. (5), `main.tex`, lines 115–120):
 for all `u ∈ H₀²(Ω) = H²(Ω) ∩ H₀¹(Ω)`, `‖u‖_{H²(Ω)} ≤ C ‖Δ_w u‖_{L²(Ω)}`. -/
 @[expose]
 def EllipticH2Regularity (Ω : Opens (EuclideanSpace ℝ (Fin d))) (C : ℝ) : Prop :=
@@ -412,6 +412,15 @@ def wkp2RestrGammaL {Ω Γ : Opens (EuclideanSpace ℝ (Fin d))}
       _ = ‖TauCeti.Wkp.valueL 2 u‖ := by rw [Lp.norm_def]
       _ ≤ ‖TauCeti.Wkp.valueL (mu := volume) (Omega := Ω) (p := 2) 2‖ * ‖u‖ :=
           (TauCeti.Wkp.valueL 2).le_opNorm u
+
+/-- Pointwise `L²(Γ)` formula for `wkp2RestrGammaL`. -/
+theorem wkp2RestrGammaL_apply {Ω Γ : Opens (EuclideanSpace ℝ (Fin d))}
+    (hΓΩ : (Γ : Set (EuclideanSpace ℝ (Fin d))) ⊆ Ω)
+    (u : TauCeti.Wkp volume Ω 2 2) :
+    wkp2RestrGammaL hΓΩ u =
+      ((Lp.memLp (TauCeti.Wkp.valueL 2 u)).mono_measure
+        (Measure.restrict_mono hΓΩ le_rfl)).toLp (TauCeti.Wkp.valueL 2 u) :=
+  by rfl
 
 /-- Weighted intersection Sobolev–Hilbert space `V_β = L²(Γ) ∩ β H₀²(Ω)` where
 `H₀²(Ω) = H²(Ω) ∩ H₀¹(Ω)` (`main.tex`, lines 25–26, 115, 209, 212), equipped with the inner

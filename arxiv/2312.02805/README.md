@@ -1,12 +1,14 @@
 # Formalization of *Limiting Spectra of inhomogeneous random graphs* (`arXiv:2312.02805v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, corollaries, and examples from:
 
 - **Title**: *Limiting Spectra of inhomogeneous random graphs*
 - **Authors**: Luca Avena, Rajat Subhra Hazra, Nandan Malhotra
 - **Source**: `arXiv:2312.02805v1` (`2023-12-05`)
 
-All declarations are verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s, no extra axioms, and no external conjecture assumptions, inside `namespace Papers.arxiv_2312_02805` and exported by [`Papers/arxiv-2312.02805.lean`](Papers/arxiv_2312_02805/).
+All declarations are verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s, no extra axioms, and no external conjecture assumptions, inside `namespace Papers.arxiv_2312_02805` under [`Papers/arxiv_2312_02805/`](Papers/arxiv_2312_02805/).
 
 ## Source & Attribution
 
@@ -56,7 +58,7 @@ All declarations are verified **under standard Lean axioms** (`propext`, `Classi
 - [`DenseStieltjesLip.lean`](Papers/arxiv_2312_02805/DenseStieltjesLip.lean) and [`DenseStieltjes.lean`](Papers/arxiv_2312_02805/DenseStieltjes.lean): $\lambda \to \infty$ Stieltjes limit for Lipschitz and general continuous bounded kernels (Proposition 1.2(b), Corollary 2.11 via `tendsto_sparseStieltjesKernel_atTop`).
 
 ### Examples & Joint Non-Vacuity (Section 2.1, Section 2.3)
-- [`RankOneExamples.lean`](Papers/arxiv_2312_02805/RankOneExamples.lean): homogeneous Erdős–Rényi semicircle limit (Example 1) and rank-1 multiplicative kernel identification $\mu_f = \mu_s \boxtimes \mu_{r(W)}$ via free product states (Example 2.3).
+- [`RankOneExamples.lean`](Papers/arxiv_2312_02805/RankOneExamples.lean): homogeneous Erdős–Rényi semicircle limit (Example 1) and rank-1 multiplicative kernel identification $\mu_f = \mu_s \boxtimes \mu_{r(W)}$ via free product states (Example 1.3).
 - [`GraphExamples.lean`](Papers/arxiv_2312_02805/GraphExamples.lean): Chung–Lu random graphs and Kreweras even-moment formula (Example 2), Generalized Random Graph and Norros–Reittu spectral coupling convergence (Examples 3–4), uniform-grid IER graphs (Example 5), and `main_theorems_joint_nonvacuity_witness` on `figRankTwoKernel`.
 
 ## Formalization Notes
@@ -64,6 +66,12 @@ All declarations are verified **under standard Lean axioms** (`propext`, `Classi
 Literal statement discrepancies identified during the Lean 4 formalization of `arXiv:2312.02805v1` (`main.tex`), together with compiling Lean counterexamples under the paper's stated assumptions and the corresponding repaired formulations proved in `Papers.arxiv_2312_02805`:
 
 ### 1. Special Symmetric Partitions & Chung–Lu Moments
+
+#### Definition 2.1 (`main.tex:418–431`): special symmetric partitions $SS(k)$
+- **Literal statement**: Definition 2.1 (`main.tex:423–429`) requires that between successive elements $a < b$ of a block $V \in \pi$ with $b > a + 1$, "between $a$ and $b$ there are sub-blocks of even size", written as $\{a_{i_1}, a_{i_1+1}, \ldots, a_{i_1+k_1}\} \in V_1, \ldots, \{a_{i_l}, \ldots, a_{i_l+k_l}\} \in V_l$ with $k_1, \ldots, k_l$ even.
+- **Discrepancy**: First, $\{a_{i_1}, a_{i_1+1}, \ldots, a_{i_1+k_1}\}$ has $k_1 + 1$ elements, which is odd when $k_1$ is even; second, even if read as requiring every maximal consecutive sub-block of any block $W$ inside $(a, b)$ to have even cardinality, for $\pi = \{\{0, 5\}, \{1, 4\}, \{2, 3\}\} \in NC_2(6) \subset SS(6)$ (on $\{0, \dots, 5\}$), between $a = 0$ and $b = 5$ the block $W = \{1, 4\}$ has maximal consecutive sub-blocks $\{1\}$ and $\{4\}$ of odd size $1$ (separated by $2 \notin W$), whereas its total intersection $W \cap (0, 5) = \{1, 4\}$ has even cardinality $2$. The exact condition characterizing loopless closed tree walks (`gammaPiEquivLooplessTreeWalk`) is total intersection parity $\lvert W \cap (a, b) \rvert \equiv 0 \pmod 2$.
+- **Witness**: `specialSymmetric_six_nonconsecutive_subblock_witness` in [`SpecialPartitions.lean`](Papers/arxiv_2312_02805/SpecialPartitions.lean).
+- **Repair**: `IsSpecialSymmetricPartition` enforces `Even #(W.filter fun x => a < x ∧ x < b)`, preserving the exact bijection with loopless closed tree walks (`gammaPiEquivLooplessTreeWalk`).
 
 #### Remark 2.2(2) (`main.tex:442`): $SS(2k) = NC(2k)$ for $1 \le k \le 3$
 - **Literal statement**: Remark 2.2(2) asserts $SS(2k) = NC(2k)$ for $1 \le k \le 3$.
@@ -87,19 +95,19 @@ Literal statement discrepancies identified during the Lean 4 formalization of `a
 
 ### 3. Dense and Sparse Stieltjes Equations & Fixed-Point Signs
 
-#### Proposition 1.2(b) / Eq. `(2.5)` (`main.tex:322–324`): sign in the dense Stieltjes equation
-- **Literal statement**: Under the convention $S_\mu(z) = \int_{\mathbb{R}} (x - z)^{-1} \mu(\mathrm{d}x)$ (`main.tex:308`), Eq. `(2.5)` writes $z \mathcal{H}(z, x) = 1 + \mathcal{H}(z, x) \int_0^\infty \mathcal{H}(z, y) f(x, y) \mu_w(\mathrm{d}y)$.
-- **Discrepancy**: With $S_\mu(z) = \int (x - z)^{-1} \mu(\mathrm{d}x)$, the Stieltjes transform maps $\mathbb{C}^+$ into $\mathbb{C}^+$; for $f \equiv 1$ at $z = i$, $S_{\mu_s}(i) = \frac{\sqrt{5}-1}{2} i$ satisfies $i s = -1 - s^2$, not $i s = 1 + s^2$ (as reflected later in `main.tex:2329`).
-- **Counterexample**: `dense_stieltjes_literal_sign_counterexample` in [`KhorunzhyFixedPoint.lean`](Papers/arxiv_2312_02805/KhorunzhyFixedPoint.lean).
-- **Repair**: `denseStieltjesKernel_eq` in [`DenseStieltjes.lean`](Papers/arxiv_2312_02805/DenseStieltjes.lean) establishes the consistent equation $z \mathcal{H}(z, x) = -1 - \mathcal{H}(z, x) \int f(x, y) \mathcal{H}(z, y)\,\mu_w(\mathrm{d}y)$ for $z \in \mathbb{C}^+$ and $x \ge 0$.
+#### Proposition 1.2(b) / Eq. `(2.5)` (`main.tex:322–324`): sign in the dense Stieltjes equation and Herglotz uniqueness
+- **Literal statement**: Under the convention $S_\mu(z) = \int_{\mathbb{R}} (x - z)^{-1} \mu(\mathrm{d}x)$ (`main.tex:308`), Eq. `(2.5)` writes $z \mathcal{H}(z, x) = 1 + \mathcal{H}(z, x) \int_0^\infty \mathcal{H}(z, y) f(x, y) \mu_w(\mathrm{d}y)$ and asserts uniqueness of the solution $\mathcal{H}$ without explicitly stating the Herglotz sign condition $\operatorname{Im}(\mathcal{H}(z, x)) > 0$.
+- **Discrepancy**: With $S_\mu(z) = \int (x - z)^{-1} \mu(\mathrm{d}x)$, the Stieltjes transform maps $\mathbb{C}^+$ into $\mathbb{C}^+$; for $f \equiv 1$ at $z = i$, $S_{\mu_s}(i) = \frac{\sqrt{5}-1}{2} i$ satisfies $i s = -1 - s^2$, not $i s = 1 + s^2$ (as reflected later in `main.tex:2329`). Moreover, without the Herglotz positivity condition $\operatorname{Im}(\mathcal{H}(z, x)) > 0$, even the corrected equation admits the non-Herglotz holomorphic branch $\mathcal{H}_-(z, x) = -z - \mathcal{H}(z, 0)$ when $f \equiv 1$.
+- **Counterexamples**: `dense_stieltjes_literal_sign_counterexample` in [`KhorunzhyFixedPoint.lean`](Papers/arxiv_2312_02805/KhorunzhyFixedPoint.lean) and `denseStieltjes_nonherglotz_counterexample` in [`DenseStieltjes.lean`](Papers/arxiv_2312_02805/DenseStieltjes.lean).
+- **Repair**: `denseStieltjesKernel_eq` in [`DenseStieltjes.lean`](Papers/arxiv_2312_02805/DenseStieltjes.lean) establishes the consistent equation $z \mathcal{H}(z, x) = -1 - \mathcal{H}(z, x) \int f(x, y) \mathcal{H}(z, y)\,\mu_w(\mathrm{d}y)$ for $z \in \mathbb{C}^+$ and $x \ge 0$, and `denseStieltjesKernel_unique` / `denseStieltjes_unique` explicitly require `0 < (H z x).im`.
 
 #### Remark 2.12 (`main.tex:670`): duplicate $\sqrt{u}$ factor in the homogeneous substitution
-- **Literal statement**: Substituting $f \equiv 1$ into Eq. `(2.14)` yields a $\sqrt{u}$ factor outside the Khorunzhy integral $\sqrt{u} \int_0^\infty \frac{J_1(2\sqrt{uv})}{\sqrt{v}} \cdots$, which already expands with $\sqrt{u}$, giving overall factor $u$ instead of $\sqrt{u}$ (unlike Eq. `(2.17)` at `main.tex:674`).
+- **Literal statement**: Substituting $f \equiv 1$ into Eq. `(2.14)` yields a $\sqrt{u}$ factor outside the Khorunzhy integral $\sqrt{u} \int_0^\infty \frac{J_1(2\sqrt{uv})}{\sqrt{v}} \cdots$, which already expands with $\sqrt{u}$, giving overall factor $u$ instead of $\sqrt{u}$ (unlike Eq. `(2.19)` at `main.tex:673`).
 - **Discrepancy**: With an overall factor $u$ multiplying the bounded integral, the right-hand side has right derivative $0$ at $u = 0$, whereas $\phi^*(0, \cdot)$ has nonzero right derivative $i S_{\mu_\lambda}(z)$ at $u = 0$.
 - **Counterexample**: `homogeneous_khorunzhy_double_sqrt_counterexample` in [`StieltjesTransform.lean`](Papers/arxiv_2312_02805/StieltjesTransform.lean).
-- **Repair**: `khorunzhyFixedPoint_const_one_eq` proves the single-$\sqrt{u}$ equation corresponding to Eq. `(2.17)`.
+- **Repair**: `khorunzhyFixedPoint_const_one_eq` proves the single-$\sqrt{u}$ equation corresponding to Eq. `(2.19)`.
 
-#### Theorem 2.9 / Eq. `(4.11)` / Section 4.2 Proposition 2.1 (`main.tex:615, 1644, 2133`): missing $i$ factor in $\partial_u G_N(0, z)$
+#### Theorem 2.9 / Eq. `(4.4)` / Section 4.2 Proposition 2.1 (`main.tex:615, 1644, 2133`): missing $i$ factor in $\partial_u G_N(0, z)$
 - **Literal statement**: `main.tex:615, 1644, 2133` write $\left.\frac{\partial G_N(u, z)}{\partial u}\right|_{u=0} = S_{A_N}(z)$ (or $\mathbb{E}[\mathrm{tr}\, R_{A_N}(z)]$) without $i$.
 - **Discrepancy**: Since $G_N(u, z) = N^{-1}\sum_{j=1}^N e^{i u r_{jj}^N(z)}$, differentiating at $u = 0$ produces $i \cdot \mathrm{tr}\, R_{A_N}(z)$ (used correctly at `main.tex:2145`). At $N = 1$, $A = 0$, $z = i$, $S_A(i) = i$ whereas $\partial_u G_1(0, i) = -1$.
 - **Counterexample**: `resolventFunctionalG_deriv_missing_I_counterexample` in [`ResolventMethod.lean`](Papers/arxiv_2312_02805/ResolventMethod.lean).
@@ -124,8 +132,8 @@ Literal statement discrepancies identified during the Lean 4 formalization of `a
 - **Counterexample**: `ward_offDiag_eq_counterexample` in [`ResolventFoundations.lean`](Papers/arxiv_2312_02805/ResolventFoundations.lean).
 - **Repair**: `ward_identity` proves the full sum equality and `ward_offDiag_le` proves the $\le$ inequality used in the proof of Section 4.1 Proposition 1.4.
 
-#### Section 4.1 Proposition 1.4 (`main.tex:1660, 1662`): missing $i u$ in Eq. `(4.14)` and remainder rate under $N \varepsilon_N \to \lambda$
-- **Literal statements**: Eq. `(4.14)` (`main.tex:1660`) omits $i u$ on the left-hand side ($\mathbb{E}[e^{r^N_{jj}}]$ instead of $\mathbb{E}[e^{i u r^N_{jj}}]$), and `main.tex:1662` states $q_{N,\lambda}(u,z) = \mathrm{O}(\lambda \sqrt{u} / (\eta^{5/2}\sqrt{N}))$ under Assumption A.2 ($N \varepsilon_N \to \lambda$).
+#### Section 4.1 Proposition 1.4 (`main.tex:1660, 1662`): missing $i u$ in Eq. `(4.7)` and remainder rate under $N \varepsilon_N \to \lambda$
+- **Literal statements**: Eq. `(4.7)` (`main.tex:1660`) omits $i u$ on the left-hand side ($\mathbb{E}[e^{r^N_{jj}}]$ instead of $\mathbb{E}[e^{i u r^N_{jj}}]$), and `main.tex:1662` states $q_{N,\lambda}(u,z) = \mathrm{O}(\lambda \sqrt{u} / (\eta^{5/2}\sqrt{N}))$ under Assumption A.2 ($N \varepsilon_N \to \lambda$).
 - **Discrepancies**: At $u = 0$ with $f \equiv 1, \lambda = 1, \varepsilon_N = 1/N, z = 2i$, the right-hand side is $1$ while $\mathbb{E}[e^{r^N_{00}}]$ stays bounded away from $1$; and under $N\varepsilon_N = 1 + N^{-1/4}$, the approximation error is $\Theta(N^{-1/4})$ rather than $\mathrm{O}(N^{-1/2})$.
 - **Counterexamples**: `analyticStep1_missing_iu_counterexample` and `analyticStep1_slow_scaling_rate_counterexample` in [`DiagonalResolventRate.lean`](Papers/arxiv_2312_02805/DiagonalResolventRate.lean).
 - **Repairs**: `prop_analyticStep1_exact_rate` (explicit $\mathrm{O}(N^{-1/2})$ rate for $\varepsilon_N = \lambda/N$) and `prop_analyticStep1_sparse` ($o(1)$ uniformly on compact $u$-intervals for general `IsSparseScaling`) in [`DiagonalResolventApprox.lean`](Papers/arxiv_2312_02805/DiagonalResolventApprox.lean).
@@ -142,11 +150,11 @@ Literal statement discrepancies identified during the Lean 4 formalization of `a
 - **Witness**: `lipschitzIERKernel_not_differentiableAt_witness` in [`WeightedResolventBounds.lean`](Papers/arxiv_2312_02805/WeightedResolventBounds.lean).
 - **Repair**: All Lipschitz bounds in [`WeightedResolventBounds.lean`](Papers/arxiv_2312_02805/WeightedResolventBounds.lean) and [`WeightedResolventApprox.lean`](Papers/arxiv_2312_02805/WeightedResolventApprox.lean) are proved without taking derivatives of $f$.
 
-#### Appendix Proposition 0.3 (`main.tex:602, 2841–2894`): Banach completeness fails for analytic functions
-- **Literal statement**: $\mathcal{B}$ (Eq. `(2.10)`) is defined as *analytic* functions $\phi : [0,\infty)^2 \to \mathbb{C}$ with finite weighted supremum norm $\sup_{x,y \ge 0} |\phi(x,y)| / \sqrt{1+y}$, and Appendix Proposition 0.3 asserts completeness of $(\mathcal{B}, \|\cdot\|_{\mathcal{B}})$.
+#### Theorem 2.9 & Appendix Proposition 0.3 (`main.tex:602, 620–642, 2841–2894`): Banach completeness fails for analytic functions and high-$\operatorname{Im}(z)$ uniqueness bound
+- **Literal statement**: $\mathcal{B}$ (Eq. `(2.10)`) is defined as *analytic* functions $\phi : [0,\infty)^2 \to \mathbb{C}$ with finite weighted supremum norm $\sup_{x,y \ge 0} |\phi(x,y)| / \sqrt{1+y}$, and Appendix Proposition 0.3 asserts completeness of $(\mathcal{B}, \|\cdot\|_{\mathcal{B}})$. Moreover, Theorem 2.9 states uniqueness of the fixed point $\phi^*$ on $\mathbb{C}^+$ implicitly assuming membership in the uniform norm ball at large $\operatorname{Im}(z)$.
 - **Discrepancy**: The weighted supremum norm does not preserve real-analyticity under Cauchy limits: `analyticCauchySeq n (x, y) = √((y - 1)² + (n + 1)⁻²) / (1 + y)` is real-analytic for every $n$ and Cauchy in $\|\cdot\|_{\mathcal{B}}$, yet converges in norm to $|y - 1| / (1 + y)$, which is not differentiable at $y = 1$.
 - **Counterexample**: `not_differentiableAt_limitNonAnalytic` in [`ResolventFoundations.lean`](Papers/arxiv_2312_02805/ResolventFoundations.lean).
-- **Repair**: The fixed-point theory is carried out in the complete normed space `WeightedContSpace` of bounded-weighted *continuous* functions `[0, ∞)² → ℂ`, while holomorphy in $z \in \mathbb{C}^+$ is established separately on all of $\mathbb{C}^+$ via Vitali's theorem (`KhorunzhyGlobal.lean`).
+- **Repair**: The fixed-point theory is carried out in the complete normed space `WeightedContSpace` of bounded-weighted *continuous* functions `[0, ∞)² → ℂ`, while holomorphy in $z \in \mathbb{C}^+$ is established separately on all of $\mathbb{C}^+$ via Vitali's theorem (`KhorunzhyGlobal.lean`). In `theorem_analyticResolventFunctional` (`ResolventMethod.lean`), global uniqueness on $\mathbb{C}^+$ explicitly includes the high-$\operatorname{Im}(z)$ norm bound `∃ η > 0, ∃ R ≥ 0, ∀ z, η ≤ z.im → ‖φ z‖ ≤ R` (satisfied by `khorunzhyFixedPoint` via `norm_khorunzhyFixedPoint_le`).
 
 #### Appendix Theorem 0.4 (`main.tex:2896–2905`): $C^1$ conclusion without continuity of $\partial_x f$
 - **Literal statement**: Appendix Theorem 0.4 assumes only continuity of $x \mapsto f(x, \omega)$, existence of $\partial_x f$, and local integrable domination of $|\partial_x f|$, and concludes that $g(x) = \int_\Omega f(x, \omega)\,\mu(\mathrm{d}\omega)$ is *continuously* differentiable.

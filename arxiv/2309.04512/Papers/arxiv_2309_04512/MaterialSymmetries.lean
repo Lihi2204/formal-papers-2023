@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paolo Vannucci, "Elastic bounds for
-   anisotropic layers", arXiv:2309.04512 (v1), https://arxiv.org/abs/2309.04512, DOI:
+   anisotropic layers", arXiv:2309.04512 (v2), https://arxiv.org/abs/2309.04512, DOI:
    https://doi.org/10.1098/rspa.2023.0662. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Bounds for Planar Anisotropic Layers with Material Symmetries
 
 Formalizes Section 4 (Eqs. (36)–(64)) of Paolo Vannucci, *Elastic bounds for anisotropic layers*
-(`arXiv:2309.04512v1`), together with complete non-vacuity witnesses for every symmetry class and
+(`arXiv:2309.04512v2`), together with complete non-vacuity witnesses for every symmetry class and
 explicit counterexamples for the Section 1 and Section 2 source discrepancies:
 
 - **Isotropy** (`r₀ = R₀ = r₁ = R₁ = 0`, Eqs. (36)–(42)): polar bounds `t₀ > 0, t₁ > 0`,

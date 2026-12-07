@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ali Jadbabaie, Suvrit Sra,
-   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v1),
-   https://arxiv.org/abs/2305.15659v1. Original paper copyright (c) 2023 the author(s), licensed
+   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v3),
+   https://arxiv.org/abs/2305.15659v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -45,7 +45,7 @@ the Lipschitz bounds on `∇ tr̄(f)` and `(DΦ)^* ∇ tr̄(f)` within the `ζ`-
 - `Papers.arxiv_2305_15659.fderiv_second_order_taylor_bound`: cubic remainder bound
   `(1 / 6) * M * ‖h‖ ^ 3` for the second-order Fréchet Taylor expansion along a line segment.
 - `Papers.arxiv_2305_15659.gradient_taylor_second_order_bound`: second-order Fréchet Taylor
-  expansion of `gradient f (x + h)` with remainder at most `(1 / 6) * sb.bound_d4f * ‖h‖ ^ 3`.
+  expansion of `gradient f (x + h)` with remainder at most `(1 / 6) * sb.boundD4f * ‖h‖ ^ 3`.
 - `Papers.arxiv_2305_15659.gradient_inner_hessianOperator_self`: third-derivative identity
   `gradient (fun z ↦ ⟪u, TauCeti.hessianOperator f z u⟫) x = fderiv ℝ (fderiv ℝ (gradient f)) x u u`
   for `C³` functions.
@@ -58,11 +58,11 @@ the Lipschitz bounds on `∇ tr̄(f)` and `(DΦ)^* ∇ tr̄(f)` within the `ζ`-
 - `Papers.arxiv_2305_15659.integral_fderiv2_gradient_uniformSphereMeasure`: sphere expectation
   identity `𝔼_g[D²(∇f)(x)(g, g)] = gradient (normalizedHessianTrace f) x`.
 - `Papers.arxiv_2305_15659.norm_gradient_normalizedHessianTrace_le`: uniform bound
-  `‖gradient (normalizedHessianTrace f) x‖ ≤ sb.bound_d3f` on `Metric.thickening ζ XStar`.
+  `‖gradient (normalizedHessianTrace f) x‖ ≤ sb.boundD3f` on `Metric.thickening ζ XStar`.
 - `Papers.arxiv_2305_15659.lipschitz_gradient_normalizedHessianTrace`: Lipschitz bound with
-  constant `sb.bound_d4f` for `gradient (normalizedHessianTrace f)` on `Metric.thickening ζ XStar`.
+  constant `sb.boundD4f` for `gradient (normalizedHessianTrace f)` on `Metric.thickening ζ XStar`.
 - `Papers.arxiv_2305_15659.lipschitz_adjoint_fderiv_Phi_gradient_normalizedHessianTrace`:
-  Lipschitz bound with constant `sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f` for
+  Lipschitz bound with constant `sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f` for
   `x ↦ (fderiv ℝ Φ x).adjoint (gradient (normalizedHessianTrace f) x)`.
 - `Papers.arxiv_2305_15659.lipschitz_adjoint_fderiv_Phi_fderiv2_gradient`: directional
   third-derivative Lipschitz bound for `x ↦ (fderiv ℝ Φ x).adjoint (D²(∇f)(x)(u, u))`.
@@ -77,11 +77,11 @@ the Lipschitz bounds on `∇ tr̄(f)` and `(DΦ)^* ∇ tr̄(f)` within the `ζ`-
 ## Source correspondence
 
 - Lipschitz constant `L₀ = L_{∂²Φ} L_{∇³f} + L_{∂Φ} L_{∇⁴f}` of `∂Φ(x) ∇ tr̄(x)`:
-  `main_ICML.tex` (Appendix B, lines 925--926, `arXiv:2305.15659v1`).
+  `main_ICML.tex` (Appendix B, lines 925--926, `arXiv:2305.15659v3`).
 - Second-order Taylor expansion of `∇f(x + ρ g)`, third-derivative directional trace identity
   `∇³f(x)[u, u] = ∇ ⟪u, ∇²f(x) u⟫`, and uniform sphere second-moment trace identity:
   `main_ICML.tex` (Appendix D.4, lines 1260--1276, and
-  Appendix D.6, lines 1330--1345, `arXiv:2305.15659v1`).
+  Appendix D.6, lines 1330--1345, `arXiv:2305.15659v3`).
 
 ## Formalization Notes
 
@@ -206,7 +206,7 @@ section GradientTaylorAndThirdDeriv
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
 /-- Second-order Fréchet Taylor expansion of `gradient f (x + h)` around `x` within
-`Metric.thickening ζ XStar`, with cubic remainder bounded by `(1 / 6) * sb.bound_d4f * ‖h‖ ^ 3`. -/
+`Metric.thickening ζ XStar`, with cubic remainder bounded by `(1 / 6) * sb.boundD4f * ‖h‖ ^ 3`. -/
 theorem gradient_taylor_second_order_bound
     {f : E → ℝ} {Φ : E → E} {XStar : Set E} {ζ : ℝ}
     (hf : ContDiffOn ℝ 4 f (Metric.thickening ζ XStar))
@@ -214,9 +214,9 @@ theorem gradient_taylor_second_order_bound
     {x h : E} (hseg : segment ℝ x (x + h) ⊆ Metric.thickening ζ XStar) :
     ‖gradient f (x + h) - gradient f x - fderiv ℝ (gradient f) x h -
         (1 / 2 : ℝ) • fderiv ℝ (fderiv ℝ (gradient f)) x h h‖ ≤
-      (1 / 6) * sb.bound_d4f * ‖h‖ ^ 3 := by
+      (1 / 6) * sb.boundD4f * ‖h‖ ^ 3 := by
   have hx : x ∈ Metric.thickening ζ XStar := hseg (left_mem_segment ℝ x (x + h))
-  refine fderiv_second_order_taylor_bound (G := gradient f) (M := sb.bound_d4f) ?_ ?_ ?_
+  refine fderiv_second_order_taylor_bound (G := gradient f) (M := sb.boundD4f) ?_ ?_ ?_
   · intro z hz
     have hfz : ContDiffAt ℝ 4 f z := hf.contDiffAt (Metric.isOpen_thickening.mem_nhds (hseg hz))
     have hcg : ContDiffAt ℝ 1 (gradient f) z := by
@@ -425,13 +425,13 @@ private lemma norm_adjoint_apply_sub_le
     _ = (LA * Mu + MA * Lu) * d := by ring
 
 /-- Within `Metric.thickening ζ XStar`, the norm of `gradient (normalizedHessianTrace f) x` is at
-most `sb.bound_d3f`. -/
+most `sb.boundD3f`. -/
 theorem norm_gradient_normalizedHessianTrace_le
     {f : E → ℝ} {Φ : E → E} {XStar : Set E} {ζ : ℝ}
     (hf : ContDiffOn ℝ 4 f (Metric.thickening ζ XStar))
     (sb : SmoothnessBounds f Φ XStar ζ)
     {x : E} (hx : x ∈ Metric.thickening ζ XStar) :
-    ‖gradient (normalizedHessianTrace f) x‖ ≤ sb.bound_d3f := by
+    ‖gradient (normalizedHessianTrace f) x‖ ≤ sb.boundD3f := by
   let b := stdOrthonormalBasis ℝ E
   rw [gradient_normalizedHessianTrace_eq_sum_orthonormalBasis b
     (contDiffAt_three_of_mem_thickening hf hx)]
@@ -440,34 +440,34 @@ theorem norm_gradient_normalizedHessianTrace_le
   · have hd_pos : (0 : ℝ) < Module.finrank ℝ E := Nat.cast_pos.mpr hd
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hd_pos)]
     have hsum : ‖∑ i, fderiv ℝ (fderiv ℝ (gradient f)) x (b i) (b i)‖ ≤
-        (Module.finrank ℝ E : ℝ) * sb.bound_d3f := by
+        (Module.finrank ℝ E : ℝ) * sb.boundD3f := by
       calc
         ‖∑ i, fderiv ℝ (fderiv ℝ (gradient f)) x (b i) (b i)‖ ≤
             ∑ i, ‖fderiv ℝ (fderiv ℝ (gradient f)) x (b i) (b i)‖ := norm_sum_le _ _
-        _ ≤ ∑ _i : Fin (Module.finrank ℝ E), sb.bound_d3f := by
+        _ ≤ ∑ _i : Fin (Module.finrank ℝ E), sb.boundD3f := by
           refine Finset.sum_le_sum fun i _ ↦ ?_
           calc
             ‖fderiv ℝ (fderiv ℝ (gradient f)) x (b i) (b i)‖ ≤
                 ‖fderiv ℝ (fderiv ℝ (gradient f)) x‖ * ‖b i‖ * ‖b i‖ :=
               (fderiv ℝ (fderiv ℝ (gradient f)) x).le_opNorm₂ (b i) (b i)
             _ = ‖fderiv ℝ (fderiv ℝ (gradient f)) x‖ := by simp [b.orthonormal.norm_eq_one i]
-            _ ≤ sb.bound_d3f := sb.norm_fderiv2_gradient_le x hx
-        _ = (Module.finrank ℝ E : ℝ) * sb.bound_d3f := by simp
+            _ ≤ sb.boundD3f := sb.norm_fderiv2_gradient_le x hx
+        _ = (Module.finrank ℝ E : ℝ) * sb.boundD3f := by simp
     calc
       (Module.finrank ℝ E : ℝ)⁻¹ * ‖∑ i, fderiv ℝ (fderiv ℝ (gradient f)) x (b i) (b i)‖ ≤
-          (Module.finrank ℝ E : ℝ)⁻¹ * ((Module.finrank ℝ E : ℝ) * sb.bound_d3f) :=
+          (Module.finrank ℝ E : ℝ)⁻¹ * ((Module.finrank ℝ E : ℝ) * sb.boundD3f) :=
         mul_le_mul_of_nonneg_left hsum (inv_nonneg.mpr hd_pos.le)
-      _ = sb.bound_d3f := inv_mul_cancel_left₀ hd_pos.ne' sb.bound_d3f
+      _ = sb.boundD3f := inv_mul_cancel_left₀ hd_pos.ne' sb.boundD3f
 
 /-- Within `Metric.thickening ζ XStar`, `gradient (normalizedHessianTrace f)` is Lipschitz with
-constant `sb.bound_d4f`. -/
+constant `sb.boundD4f`. -/
 theorem lipschitz_gradient_normalizedHessianTrace
     {f : E → ℝ} {Φ : E → E} {XStar : Set E} {ζ : ℝ}
     (hf : ContDiffOn ℝ 4 f (Metric.thickening ζ XStar))
     (sb : SmoothnessBounds f Φ XStar ζ)
     {x y : E} (hx : x ∈ Metric.thickening ζ XStar) (hy : y ∈ Metric.thickening ζ XStar) :
     ‖gradient (normalizedHessianTrace f) x - gradient (normalizedHessianTrace f) y‖ ≤
-      sb.bound_d4f * ‖x - y‖ := by
+      sb.boundD4f * ‖x - y‖ := by
   let b := stdOrthonormalBasis ℝ E
   rw [gradient_normalizedHessianTrace_eq_sum_orthonormalBasis b
       (contDiffAt_three_of_mem_thickening hf hx),
@@ -481,29 +481,29 @@ theorem lipschitz_gradient_normalizedHessianTrace
     let D := fderiv ℝ (fderiv ℝ (gradient f)) x - fderiv ℝ (fderiv ℝ (gradient f)) y
     have hsum : ‖∑ i, (fderiv ℝ (fderiv ℝ (gradient f)) x (b i) (b i) -
         fderiv ℝ (fderiv ℝ (gradient f)) y (b i) (b i))‖ ≤
-        (Module.finrank ℝ E : ℝ) * (sb.bound_d4f * ‖x - y‖) := by
+        (Module.finrank ℝ E : ℝ) * (sb.boundD4f * ‖x - y‖) := by
       calc
         ‖∑ i, (fderiv ℝ (fderiv ℝ (gradient f)) x (b i) (b i) -
             fderiv ℝ (fderiv ℝ (gradient f)) y (b i) (b i))‖ ≤
             ∑ i, ‖D (b i) (b i)‖ :=
           norm_sum_le Finset.univ fun i ↦ D (b i) (b i)
-        _ ≤ ∑ _i : Fin (Module.finrank ℝ E), sb.bound_d4f * ‖x - y‖ := by
+        _ ≤ ∑ _i : Fin (Module.finrank ℝ E), sb.boundD4f * ‖x - y‖ := by
           refine Finset.sum_le_sum fun i _ ↦ ?_
           calc
             ‖D (b i) (b i)‖ ≤ ‖D‖ * ‖b i‖ * ‖b i‖ := D.le_opNorm₂ (b i) (b i)
             _ = ‖D‖ := by simp [b.orthonormal.norm_eq_one i]
-            _ ≤ sb.bound_d4f * ‖x - y‖ := sb.lipschitz_fderiv2_gradient x hx y hy
-        _ = (Module.finrank ℝ E : ℝ) * (sb.bound_d4f * ‖x - y‖) := by simp
+            _ ≤ sb.boundD4f * ‖x - y‖ := sb.lipschitz_fderiv2_gradient x hx y hy
+        _ = (Module.finrank ℝ E : ℝ) * (sb.boundD4f * ‖x - y‖) := by simp
     calc
       (Module.finrank ℝ E : ℝ)⁻¹ * ‖∑ i, (fderiv ℝ (fderiv ℝ (gradient f)) x (b i) (b i) -
           fderiv ℝ (fderiv ℝ (gradient f)) y (b i) (b i))‖ ≤
-          (Module.finrank ℝ E : ℝ)⁻¹ * ((Module.finrank ℝ E : ℝ) * (sb.bound_d4f * ‖x - y‖)) :=
+          (Module.finrank ℝ E : ℝ)⁻¹ * ((Module.finrank ℝ E : ℝ) * (sb.boundD4f * ‖x - y‖)) :=
         mul_le_mul_of_nonneg_left hsum (inv_nonneg.mpr hd_pos.le)
-      _ = sb.bound_d4f * ‖x - y‖ := inv_mul_cancel_left₀ hd_pos.ne' _
+      _ = sb.boundD4f * ‖x - y‖ := inv_mul_cancel_left₀ hd_pos.ne' _
 
 /-- Within `Metric.thickening ζ XStar`, the map
 `x ↦ (fderiv ℝ Φ x).adjoint (gradient (normalizedHessianTrace f) x)` is Lipschitz with constant
-`sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f`. -/
+`sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f`. -/
 theorem lipschitz_adjoint_fderiv_Phi_gradient_normalizedHessianTrace
     {f : E → ℝ} {Φ : E → E} {XStar : Set E} {ζ : ℝ}
     (hf : ContDiffOn ℝ 4 f (Metric.thickening ζ XStar))
@@ -511,7 +511,7 @@ theorem lipschitz_adjoint_fderiv_Phi_gradient_normalizedHessianTrace
     {x y : E} (hx : x ∈ Metric.thickening ζ XStar) (hy : y ∈ Metric.thickening ζ XStar) :
     ‖(fderiv ℝ Φ x).adjoint (gradient (normalizedHessianTrace f) x) -
         (fderiv ℝ Φ y).adjoint (gradient (normalizedHessianTrace f) y)‖ ≤
-      (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) * ‖x - y‖ :=
+      (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) * ‖x - y‖ :=
   norm_adjoint_apply_sub_le
     (sb.lipschitz_fderiv_Phi x hx y hy)
     (sb.norm_fderiv_Phi_le y hy)
@@ -522,48 +522,48 @@ theorem lipschitz_adjoint_fderiv_Phi_gradient_normalizedHessianTrace
 
 /-- Within `Metric.thickening ζ XStar`, for any vector `u : E`, the directional third-derivative
 field `x ↦ (fderiv ℝ Φ x).adjoint (fderiv ℝ (fderiv ℝ (gradient f)) x u u)` is Lipschitz with
-constant `(sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) * ‖u‖ ^ 2`. -/
+constant `(sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) * ‖u‖ ^ 2`. -/
 theorem lipschitz_adjoint_fderiv_Phi_fderiv2_gradient
     {f : E → ℝ} {Φ : E → E} {XStar : Set E} {ζ : ℝ}
     (sb : SmoothnessBounds f Φ XStar ζ) (u : E)
     {x y : E} (hx : x ∈ Metric.thickening ζ XStar) (hy : y ∈ Metric.thickening ζ XStar) :
     ‖(fderiv ℝ Φ x).adjoint (fderiv ℝ (fderiv ℝ (gradient f)) x u u) -
         (fderiv ℝ Φ y).adjoint (fderiv ℝ (fderiv ℝ (gradient f)) y u u)‖ ≤
-      (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) * ‖u‖ ^ 2 * ‖x - y‖ := by
-  have hMu : ‖fderiv ℝ (fderiv ℝ (gradient f)) x u u‖ ≤ sb.bound_d3f * ‖u‖ ^ 2 := by
+      (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) * ‖u‖ ^ 2 * ‖x - y‖ := by
+  have hMu : ‖fderiv ℝ (fderiv ℝ (gradient f)) x u u‖ ≤ sb.boundD3f * ‖u‖ ^ 2 := by
     calc
       ‖fderiv ℝ (fderiv ℝ (gradient f)) x u u‖ ≤
           ‖fderiv ℝ (fderiv ℝ (gradient f)) x‖ * ‖u‖ * ‖u‖ :=
         (fderiv ℝ (fderiv ℝ (gradient f)) x).le_opNorm₂ u u
-      _ ≤ sb.bound_d3f * ‖u‖ * ‖u‖ :=
+      _ ≤ sb.boundD3f * ‖u‖ * ‖u‖ :=
         mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right (sb.norm_fderiv2_gradient_le x hx) (norm_nonneg u))
           (norm_nonneg u)
-      _ = sb.bound_d3f * ‖u‖ ^ 2 := by ring
+      _ = sb.boundD3f * ‖u‖ ^ 2 := by ring
   have hLu : ‖fderiv ℝ (fderiv ℝ (gradient f)) x u u -
-      fderiv ℝ (fderiv ℝ (gradient f)) y u u‖ ≤ (sb.bound_d4f * ‖u‖ ^ 2) * ‖x - y‖ := by
+      fderiv ℝ (fderiv ℝ (gradient f)) y u u‖ ≤ (sb.boundD4f * ‖u‖ ^ 2) * ‖x - y‖ := by
     let D := fderiv ℝ (fderiv ℝ (gradient f)) x - fderiv ℝ (fderiv ℝ (gradient f)) y
     calc
       ‖fderiv ℝ (fderiv ℝ (gradient f)) x u u - fderiv ℝ (fderiv ℝ (gradient f)) y u u‖ =
           ‖D u u‖ := rfl
       _ ≤ ‖D‖ * ‖u‖ * ‖u‖ := D.le_opNorm₂ u u
-      _ ≤ (sb.bound_d4f * ‖x - y‖) * ‖u‖ * ‖u‖ :=
+      _ ≤ (sb.boundD4f * ‖x - y‖) * ‖u‖ * ‖u‖ :=
         mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right (sb.lipschitz_fderiv2_gradient x hx y hy) (norm_nonneg u))
           (norm_nonneg u)
-      _ = (sb.bound_d4f * ‖u‖ ^ 2) * ‖x - y‖ := by ring
+      _ = (sb.boundD4f * ‖u‖ ^ 2) * ‖x - y‖ := by ring
   calc
     ‖(fderiv ℝ Φ x).adjoint (fderiv ℝ (fderiv ℝ (gradient f)) x u u) -
         (fderiv ℝ Φ y).adjoint (fderiv ℝ (fderiv ℝ (gradient f)) y u u)‖ ≤
-        (sb.bound_d2Phi * (sb.bound_d3f * ‖u‖ ^ 2) +
-          sb.bound_dPhi * (sb.bound_d4f * ‖u‖ ^ 2)) * ‖x - y‖ :=
+        (sb.boundD2Phi * (sb.boundD3f * ‖u‖ ^ 2) +
+          sb.boundDPhi * (sb.boundD4f * ‖u‖ ^ 2)) * ‖x - y‖ :=
       norm_adjoint_apply_sub_le
         (sb.lipschitz_fderiv_Phi x hx y hy)
         (sb.norm_fderiv_Phi_le y hy)
         hMu hLu
         (mul_nonneg sb.bound_d2Phi_pos.le (norm_nonneg (x - y)))
         sb.bound_dPhi_pos.le
-    _ = (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) * ‖u‖ ^ 2 * ‖x - y‖ := by
+    _ = (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) * ‖u‖ ^ 2 * ‖x - y‖ := by
       ring
 
 /-- At any local minimum `xStar ∈ XStar`, the Fréchet derivative `fderiv ℝ Φ xStar` coincides with

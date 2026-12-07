@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ of `arXiv:2308.00501` on top of `Papers.«arxiv-2308.00501».BicliqueScan`.
   $\bigcup_{S \in \mathcal{S}_G} S$.
 * `Papers.«arxiv-2308.00501».applyRule1Graph`: exhaustive Rule 1 on edges.
 * `Papers.«arxiv-2308.00501».findBranchSetX`: greedy minimal subcollection union
-  $X = \bigcup \mathcal{X}$ for Lemma 7.
+  $X = \bigcup \mathcal{X}$ for Lemma 6 (`lemma:branches`).
 
 ## Main results
 
@@ -365,7 +365,7 @@ def applyRule1GraphIso {G : Graph} {i j : ℕ} (hi : 1 ≤ i) (hj : 1 ≤ j) :
         · exact Or.inr (by simpa [he1, he2] using h)
         · exact Or.inl (by simpa [he1, he2] using h)
 
-/-- Step function for Lemma 7 (`findBranchSetX`): greedily adds smaller sides `S ∈ 𝒮_G` to `X`
+/-- Step function for Lemma 6 (`findBranchSetX`): greedily adds smaller sides `S ∈ 𝒮_G` to `X`
 until `X.length ≥ threshold` (overshooting by at most `i`). -/
 def branchXStep (i j threshold : ℕ) (A B X : List ℕ) : List ℕ :=
   if X.length < threshold then
@@ -378,7 +378,7 @@ def branchXStep (i j threshold : ℕ) (A B X : List ℕ) : List ℕ :=
     else X₁
   else X
 
-/-- Greedy subcollection union $X = \bigcup \mathcal{X}$ for Lemma 7. -/
+/-- Greedy subcollection union $X = \bigcup \mathcal{X}$ for Lemma 6. -/
 def findBranchSetX (G : Graph) (i j threshold : ℕ) : List ℕ :=
   scanBicliques G (branchXStep i j threshold) []
 

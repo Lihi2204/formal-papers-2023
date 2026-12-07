@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Yumeng Zhang, Bruno Clerckx,
    "Channel Estimation for Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Group-Connected Architectures", arXiv:2307.06129 (v1), https://arxiv.org/abs/2307.06129v1.
+   Group-Connected Architectures", arXiv:2307.06129 (v3), https://arxiv.org/abs/2307.06129v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.LinearAlgebra.Matrix.GeneralizedInverse
 # MSE Lower Bound and Kronecker Decoupling for BD-RIS Training Design
 
 Formalization of Section III-B (`V5.tex:215-292`, equations `(6)–(12)`, Lemma 1, and Lemma 2)
-of `arXiv:2307.06129v1` under standard Lean axioms (`sorry`-free).
+of `arXiv:2307.06129v3` under standard Lean axioms (`sorry`-free).
 
 ## Main declarations
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baojian Zhou, Yifan Sun, Reza Babanezhad,
-   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v1),
+   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v2),
    https://arxiv.org/abs/2305.16257. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
-# Definitions for Online Node Labeling on Weighted Graphs (`arXiv:2305.16257v1`)
+# Definitions for Online Node Labeling on Weighted Graphs (`arXiv:2305.16257v2`)
 
 This module formalizes the core mathematical objects of Section 3 (`sec:preliminaries`),
 Table 1 (`tab:graph-kernel-presentation`), and Table 2 (`tab:graph-kernel-approximation`) of
 Baojian Zhou, Yifan Sun, and Reza Babanezhad, *"Fast Online Node Labeling for Very Large
-Graphs"* (`arXiv:2305.16257v1`), under standard Lean axioms.
+Graphs"* (`arXiv:2305.16257v2`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -23,16 +23,16 @@ Botero, *An alternative definition of tense operators on residuated lattices*
   (Section 1, lines 61–66).
 - `BakhshiTenseRL`: Bakhshi's tense residuated lattices (`(TRL0)`–`(TRL2)`).
 - `TenseICRDLAlgebra`: tense ICRDL-algebras `(L, G, H, F, P)` satisfying `(T1)`–`(T6)`
-  (Definition 6, `\label{def2}`).
+  (Definition 6).
 - `StrongTenseICRDLAlgebra`: tense ICRDL-algebras additionally satisfying the meet-conjunction
   condition `(T4_inf)`: `G x ⊓ F y ≤ F (x ⊓ y)` and `H x ⊓ P y ≤ P (x ⊓ y)`, which holds
   automatically on every tense Heyting algebra (`* = ⊓`) and on `C(A)` for every tense DRL-algebra
   `A`, and is necessary and sufficient for the Kalman construction `K(L)` to satisfy `(t4)`.
 - Proposition 10 (`(T7)`–`(T19)`), Lemma 11 (`(T6) ↔ (T6')` under monotonicity), Remark 12
-  (literature comparison with Chajda–Paseka fuzzy dynamic algebras), Proposition 13
-  (`\label{propo_pro}`), and Proposition 14 (`\label{propo_neg}`).
+  (literature comparison with Chajda–Paseka fuzzy dynamic algebras), Proposition 13, and
+  Proposition 14.
 - Section 3.2: regularized operators `regG, regH, regF, regP` on `ICRDLAlgebra.Regular L`,
-  conditions `(A1)` and `(A2)`, Remark 15 (`\label{re_A1-A2}`), and Theorem 16.
+  conditions `(A1)` and `(A2)`, Remark 15, and Theorem 16.
 
 ## Main declarations
 
@@ -64,12 +64,12 @@ Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 1
 (lines 61–66) and Section 3 (lines 151–373):
 
 - Section 1 (TB1)–(TB3) (lines 61–66): `TenseBooleanAlgebra`.
-- Definition 6 (`\label{def2}`, lines 160–171): `TenseICRDLAlgebra`.
+- Definition 6 (lines 160–171): `TenseICRDLAlgebra`.
 - Remark 7 (lines 173–174): `ICRDLAlgebra.ofHeytingAlgebra`,
   `StrongTenseICRDLAlgebra.ofHeytingAlgebra`.
-- Remark 8 (`\label{rem1}`, lines 180–230): `BakhshiTenseRL` (and `SixElemRemark1` in
+- Remark 8 (lines 180–230): `BakhshiTenseRL` (and `SixElemRemark1` in
   `TenseICRDLCounterexamples.lean`).
-- Remark 9 (`\label{rem2}`, lines 232–254): `FourChainRemark2` in
+- Remark 9 (lines 232–254): `FourChainRemark2` in
   `TenseICRDLCounterexamples.lean`.
 - Proposition 10 ((T7)–(T19), lines 259–276): `TenseICRDLAlgebra.G_himp_le_F_himp` through
   `TenseICRDLAlgebra.sup_H_eq_top_iff`.
@@ -77,18 +77,18 @@ Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 1
   `ICRDLAlgebra.himp_tense_iff_mul_tense_pair`.
 - Remark 12 (lines 295–297): one-sentence literature note pointing to fuzzy dynamic algebras in
   the sense of Chajda and Paseka (2015), whose external axioms are not stated in `main.tex`.
-- Proposition 13 (`\label{propo_pro}`, lines 300–312): `TenseICRDLAlgebra.G_mul_F_himp_le`,
+- Proposition 13 (lines 300–312): `TenseICRDLAlgebra.G_mul_F_himp_le`,
   `TenseICRDLAlgebra.H_mul_P_himp_le`.
-- Proposition 14 (`\label{propo_neg}`, lines 324–335): `TenseICRDLAlgebra.G_neg_le_neg_G` through
+- Proposition 14 (lines 324–335): `TenseICRDLAlgebra.G_neg_le_neg_G` through
   `TenseICRDLAlgebra.P_neg_le_neg_H`.
-- Remark 15 (`\label{re_A1-A2}`, lines 350–352): `TenseICRDLAlgebra.G_eq_neg_F_neg`,
+- Remark 15 (lines 350–352): `TenseICRDLAlgebra.G_eq_neg_F_neg`,
   `TenseICRDLAlgebra.H_eq_neg_P_neg`.
 - Theorem 16 (lines 354–373):
   `TenseICRDLAlgebra.isPseudocomplemented_iff_regular_tenseBooleanAlgebra`,
   `TenseICRDLAlgebra.regular_tenseBooleanAlgebra_of_isPseudocomplemented_A1A2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10876
 
@@ -121,9 +121,11 @@ namespace TenseBooleanAlgebra
 variable {B : Type*} [TenseBooleanAlgebra B]
 
 /-- Dual existential future operator `F x := (G xᶜ)ᶜ` on a tense Boolean algebra. -/
+@[expose]
 def F (x : B) : B := (G xᶜ)ᶜ
 
 /-- Dual existential past operator `P x := (H xᶜ)ᶜ` on a tense Boolean algebra. -/
+@[expose]
 def P (x : B) : B := (H xᶜ)ᶜ
 
 /-- Definitional unfolding of `TenseBooleanAlgebra.F`. -/
@@ -212,7 +214,7 @@ class StrongTenseICRDLAlgebra (L : Type*) extends TenseICRDLAlgebra L where
 
 /-- Every Heyting algebra carries a canonical `ICRDLAlgebra` structure with monoidal product
 `* = ⊓`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def ICRDLAlgebra.ofHeytingAlgebra (A : Type*) [HeytingAlgebra A] : ICRDLAlgebra A where
   mul := (· ⊓ ·)
   one := ⊤
@@ -228,7 +230,7 @@ def ICRDLAlgebra.ofHeytingAlgebra (A : Type*) [HeytingAlgebra A] : ICRDLAlgebra 
 
 /-- Every tense Heyting algebra `(A, G, H, F, P)` (satisfying `(T1)`–`(T6)` with respect to
 `* = ⊓`) is a `StrongTenseICRDLAlgebra` (hence a `TenseICRDLAlgebra`). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def StrongTenseICRDLAlgebra.ofHeytingAlgebra (A : Type*) [HeytingAlgebra A]
     (G H F P : A → A)
     (hPG : ∀ x y : A, P x ≤ y ↔ x ≤ G y) (hFH : ∀ x y : A, F x ≤ y ↔ x ≤ H y)
@@ -528,15 +530,19 @@ theorem P_neg_le_neg_H (x : L) : P (neg x) ≤ neg (H x) := by
 /-! ### Section 3.2: Regularized Tense Operators and Tense Boolean Algebras -/
 
 /-- Regularized universal future operator `regG a := ¬¬G(a)` on `Regular L`. -/
+@[expose]
 def regG (a : Regular L) : Regular L := Regular.toRegular (G a.1)
 
 /-- Regularized universal past operator `regH a := ¬¬H(a)` on `Regular L`. -/
+@[expose]
 def regH (a : Regular L) : Regular L := Regular.toRegular (H a.1)
 
 /-- Regularized existential future operator `regF a := ¬¬F(a)` on `Regular L`. -/
+@[expose]
 def regF (a : Regular L) : Regular L := Regular.toRegular (F a.1)
 
 /-- Regularized existential past operator `regP a := ¬¬P(a)` on `Regular L`. -/
+@[expose]
 def regP (a : Regular L) : Regular L := Regular.toRegular (P a.1)
 
 /-- Definitional unfolding of `regG`. -/
@@ -559,6 +565,7 @@ theorem regP_def (a : Regular L) : (regP a).1 = neg (neg (P a.1)) := rfl
 end Properties
 
 /-- Conditions `(A1)` and `(A2)`: `¬F(¬x) ≤ G x` and `¬P(¬x) ≤ H x`. -/
+@[expose]
 def HasA1A2 (L : Type*) [TenseICRDLAlgebra L] : Prop :=
   (∀ x : L, neg (F (neg x)) ≤ G x) ∧ (∀ x : L, neg (P (neg x)) ≤ H x)
 
@@ -598,7 +605,7 @@ theorem regP_eq_neg_regH_neg (hA : HasA1A2 L) (a : Regular L) :
 
 /-- Whenever a tense ICRDL-algebra `L` is pseudocomplemented, `(Regular L, regG, regH)` is a
 classical `TenseBooleanAlgebra` (even without assuming `(A1)` and `(A2)`). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def regularTenseBooleanAlgebra (hpc : IsPseudocomplemented L) :
     TenseBooleanAlgebra (Regular L) where
   toBooleanAlgebra := Regular.toBooleanAlgebra hpc

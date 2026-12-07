@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon J. A. Malham, "Coagulation,
-   non-associative algebras and binary trees", arXiv:2307.00029 (v1),
+   non-associative algebras and binary trees", arXiv:2307.00029 (v2),
    https://arxiv.org/abs/2307.00029. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Tactic
 
 This module formalizes the planar binary tree algebra, formal tree series, and recursive Leibniz
 weight character of Section 2 and Section 3 of Simon J. A. Malham, *"Coagulation,
-non-associative algebras and binary trees"*, `arXiv:2307.00029v1`, under standard Lean axioms.
+non-associative algebras and binary trees"*, `arXiv:2307.00029v2`, under standard Lean axioms.
 
 Non-empty rooted planar binary trees are represented directly on Mathlib's canonical
 `BinaryTree Unit` carrier (`bullet = BinaryTree.nil` of grade `0`, root-grafting `τ₁ △ τ₂` of

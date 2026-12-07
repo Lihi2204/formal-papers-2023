@@ -1,5 +1,7 @@
 # Interconnection of $(Q,S,R)$-Dissipative Systems in Discrete Time (`arXiv:2311.08088v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below concern the compiled LaTeX source `Interconnection_DT_Dissipative_Sys_v3.tex` (`arXiv:2311.08088v3`, excluding `\iffalse...\fi` blocks). Every entry is accompanied by a Lean 4 counterexample on canonical matrices/systems satisfying all standing assumptions of the paper, together with the amended theorem proved in Lean 4 under standard Lean axioms.

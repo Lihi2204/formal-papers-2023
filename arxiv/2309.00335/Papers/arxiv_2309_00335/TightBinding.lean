@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hironobu Yoshida, "Uniqueness of steady
    states of Gorini-Kossakowski-Sudarshan-Lindblad equations: a simple proof", arXiv:2309.00335
-   (v1), https://arxiv.org/abs/2309.00335v1, DOI: https://doi.org/10.1103/PhysRevA.109.022218.
+   (v4), https://arxiv.org/abs/2309.00335v4, DOI: https://doi.org/10.1103/PhysRevA.109.022218.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Real.Pi.Irrational
 # Tight-Binding Models with Bulk Dephasing and Strong $U(1)$ Symmetry
 
 This module formalizes Subsection 4.4 (`sec:tb`) and Remark 9 (`eq:tb_general`) of Yoshida
-(`arXiv:2309.00335v1`), establishing the strong $U(1)$ particle-number symmetry
+(`arXiv:2309.00335v4`), establishing the strong $U(1)$ particle-number symmetry
 $S = e^{i N_{\mathrm{tot}}}$ and proving that the Hamiltonian and bulk dephasing operators
 generate the full $U(1)$ commutant both on general connected graphs and on periodic 1D
 tight-binding chains.
@@ -51,7 +51,7 @@ tight-binding chains.
   commutant generation.
 * Remark 9 (`eq:tb_general`): tight-binding model with bulk dephasing on a general connected
   lattice $(\Lambda, B)$.
-* Formalized from `arXiv:2309.00335v1` (`uniqueness_Lindblad.tex`).
+* Formalized from `arXiv:2309.00335v4` (`uniqueness_Lindblad.tex`).
 
 ## Formalization Notes
 
@@ -607,7 +607,7 @@ end HoppingCommutant
 section GeneralTightBinding
 
 /-- Tight-binding Hamiltonian $H = \sum_{j,k \in V} t_{j,k} c_j^\dagger c_k + \delta \mathbb{I}$
-on a general vertex set `V` (Remark 9, Equation 22 of `arXiv:2309.00335v1`). -/
+on a general vertex set `V` (Remark 9, Equation 22 of `arXiv:2309.00335v4`). -/
 noncomputable def generalTightBindingHamiltonian {V : Type*} [Fintype V] [DecidableEq V]
     [LinearOrder V] (t : V → V → ℂ) (δ : ℝ) : Matrix (V → Fin 2) (V → Fin 2) ℂ :=
   ∑ j : V, ∑ k : V, t j k • (fermionCreate j * fermionAnnihilate k) + (δ : ℂ) • 1
@@ -654,7 +654,7 @@ theorem generalTightBinding_isStrongSymmetry {V : Type*} [Fintype V] [DecidableE
   · exact (commute_u1ParticleSymmetry_fermionNumber j).smul_right _
 
 /-- Single commutator $[n_j, H]$ for `generalTightBindingHamiltonian t δ` (Equation 18 of
-`arXiv:2309.00335v1`). -/
+`arXiv:2309.00335v4`). -/
 theorem comm_fermionNumber_generalTightBindingHamiltonian {V : Type*} [Fintype V]
     [DecidableEq V] [LinearOrder V] (t : V → V → ℂ) (δ : ℝ) (j : V) :
     fermionNumber j * generalTightBindingHamiltonian t δ -
@@ -709,7 +709,7 @@ theorem comm_fermionNumber_generalTightBindingHamiltonian {V : Type*} [Fintype V
   rw [sub_eq_add_neg]
 
 /-- Double commutator $[n_k, [n_j, H]] = -(t_{j,k} c_j^\dagger c_k + t_{k,j} c_k^\dagger c_j)$
-for distinct sites `j ≠ k` (Equation 19 of `arXiv:2309.00335v1`). -/
+for distinct sites `j ≠ k` (Equation 19 of `arXiv:2309.00335v4`). -/
 theorem double_comm_fermionNumber_generalTightBindingHamiltonian {V : Type*} [Fintype V]
     [DecidableEq V] [LinearOrder V] (t : V → V → ℂ) (δ : ℝ) {j k : V} (hjk : j ≠ k) :
     fermionNumber k *
@@ -759,7 +759,7 @@ theorem double_comm_fermionNumber_generalTightBindingHamiltonian {V : Type*} [Fi
           rw [smul_neg, neg_add, sub_eq_add_neg]
 
 /-- Triple commutator $[n_j, [n_k, [n_j, H]]] = -(t_{j,k} c_j^\dagger c_k - t_{k,j} c_k^\dagger
-c_j)$ for distinct sites `j ≠ k` (Equation 20 of `arXiv:2309.00335v1`). -/
+c_j)$ for distinct sites `j ≠ k` (Equation 20 of `arXiv:2309.00335v4`). -/
 theorem triple_comm_fermionNumber_generalTightBindingHamiltonian {V : Type*} [Fintype V]
     [DecidableEq V] [LinearOrder V] (t : V → V → ℂ) (δ : ℝ) {j k : V} (hjk : j ≠ k) :
     fermionNumber j *
@@ -801,7 +801,7 @@ theorem triple_comm_fermionNumber_generalTightBindingHamiltonian {V : Type*} [Fi
 
 /-- Explicit extraction of the identity operator $\mathbb{I}$ from
 `generalTightBindingHamiltonian t δ` when $\delta \neq 0$ (Section 4.4 of
-`arXiv:2309.00335v1`). -/
+`arXiv:2309.00335v4`). -/
 theorem one_eq_inv_delta_smul_sub_hopping {V : Type*} [Fintype V] [DecidableEq V]
     [LinearOrder V] (t : V → V → ℂ) {δ : ℝ} (hδ : δ ≠ 0) :
     ((δ : ℂ)⁻¹) •
@@ -914,7 +914,7 @@ section PeriodicTightBindingChain
 
 /-- Periodic 1D tight-binding chain Hamiltonian
 $H = t \sum_{j=1}^N (c_j^\dagger c_{j+1} + c_{j+1}^\dagger c_j) + \delta \mathbb{I}_{2^N}$
-(Subsection 4.4, Equation 17 of `arXiv:2309.00335v1`). -/
+(Subsection 4.4, Equation 17 of `arXiv:2309.00335v4`). -/
 noncomputable def tightBindingChainHamiltonian (N : ℕ) [NeZero N] (t δ : ℝ) :
     Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
   (t : ℂ) • ∑ j : Fin N,

@@ -26,10 +26,10 @@ import Mathlib.Analysis.Complex.Trigonometric
 /-!
 # Rational Inverse Z-Transform Methods and Real Partial Fraction Decomposition
 
-This module formalizes Sections 2 and 3.1--3.2 of Vaez--Hosseini--Jamshidi (`arXiv:2310.09808v1`)
+This module formalizes Sections 2 and 3.1--3.2 of Vaez--Hosseini--Jamshidi (`arXiv:2310.09808v3`)
 on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, under standard Lean axioms.
 
-## Main declarations (`main.tex`, `arXiv:2310.09808v1`)
+## Main declarations (`main.tex`, `arXiv:2310.09808v3`)
 
 - Section 2.1 (`\eqref{calculating_residues}`, L92--95):
   `Papers.arxiv_2310_09808.residue_rational_mul_zpow`,

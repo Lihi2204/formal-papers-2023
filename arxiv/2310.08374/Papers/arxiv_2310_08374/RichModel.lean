@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes the construction of set-theoretic models of a rich existe
 `P` and its filter quotient `P/F` into the non-empty subsets doctrine `nonemptyPowersetDoctrine`,
 corresponding to Section 4.2 (Propositions `prop:mod` and `prop:mod_eq`, and the accompanying
 remarks on ultrafilters and Boolean doctrines) of Francesca Guffanti's *Rich doctrines and
-Henkin's Theorem* (`arXiv:2310.08374v1`), under standard Lean axioms.
+Henkin's Theorem* (`arXiv:2310.08374v2`), under standard Lean axioms.
 
 ## Main declarations
 

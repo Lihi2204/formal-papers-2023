@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2309.12758"
-  description: "Lean 4 formalization of \"Distributionally Robust Model Predictive Control: Closed-loop Guarantees and Scalable Algorithms\" (arXiv:2309.12758v1)."
+  description: "Lean 4 formalization of \"Distributionally Robust Model Predictive Control: Closed-loop Guarantees and Scalable Algorithms\" (arXiv:2309.12758v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2309.12758"
     source_category: "arxiv"
     arxiv: "2309.12758"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv math.OC (2023)"
 
 related_formalizations:

@@ -1,21 +1,23 @@
 # Simplifying the Axiomatization for Ordered Affine Geometry via a Theorem Prover
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dafa Li, *"Simplifying the axiomatization for the ordered affine geometry
-via a theorem prover"*, `arXiv:2301.11206v1` (*Journal of Geometry* 114, no. 2, paper no. 9, 2023).
+via a theorem prover"*, `arXiv:2301.11206v2` (*Journal of Geometry* 114, no. 2, paper no. 9, 2023).
 
 ## Source & Attribution
 
 - **Title**: *Simplifying the axiomatization for the ordered affine geometry via a theorem prover*
 - **Author(s)**: Dafa Li
 - **Copyright**: Copyright © 2023 Dafa Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.11206 (`arXiv:2301.11206v1`); J. of Geometry 114, no. 2, paper no. 9 (2023)
+- **Source**: https://arxiv.org/abs/2301.11206 (`arXiv:2301.11206v2`); J. of Geometry 114, no. 2, paper no. 9 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification Summary
 
-Every definition, decomposition, lemma, and theorem in `arXiv:2301.11206v1` is formalized under
+Every definition, decomposition, lemma, and theorem in `arXiv:2301.11206v2` is formalized under
 standard Lean axioms, with all core axiomatic derivations in `Defs.lean` proved using zero axioms
 in Lean's kernel:
 

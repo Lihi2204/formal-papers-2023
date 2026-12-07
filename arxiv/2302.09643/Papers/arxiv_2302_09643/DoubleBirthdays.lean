@@ -53,7 +53,7 @@ under standard Lean axioms on the canonical uniform sample space
 ## Source correspondence
 
 - `SenateBD.tex` (`arXiv:2302.09643v1`, Section 2.2, lines 236–301):
-  - Equation `\eqref{Edouble}` (lines 239–244) and day-binomial identity (lines 246–249):
+  - Equation (4) (lines 239–244) and day-binomial identity (lines 246–249):
     `integral_exactMatchCount_two`, `integral_exactMatchCount_two_eq_mul_day_prob`.
   - Unnumbered display (lines 252–258): `integral_exactMatchCount_two_mul_sub_one`,
     `integral_exactMatchCount_two_mul_sub_one_eq_mul`,
@@ -62,7 +62,7 @@ under standard Lean axioms on the canonical uniform sample space
   - Ratio recurrence (lines 285–288): `hockingSchwetmanProb_succ`,
     `hockingSchwetmanProb_succ_of_sub_lt`.
   - Non-Poisson remark (line 289): `not_proportional_poisson_hockingSchwetmanProb`.
-  - Equation `\eqref{notrip}` and conditional expectation (lines 289–295):
+  - Equation (5) and conditional expectation (lines 289–295):
     `sum_hockingSchwetmanProb_eq_prob_max_mult_le_two`,
     `cond_integral_exactMatchCount_two_given_max_mult_le_two`.
 -/

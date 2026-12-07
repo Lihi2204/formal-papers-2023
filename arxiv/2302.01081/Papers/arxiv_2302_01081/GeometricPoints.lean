@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Author: Amartya Goswami.
-   Title: "$k$-spaces of non-domain-valued geometric points", arXiv:2302.01081 (v1),
-   https://arxiv.org/abs/2302.01081v1 (Applied General Topology 25(2) (2024), 375-383).
+   Title: "$k$-spaces of non-domain-valued geometric points", arXiv:2302.01081 (v2),
+   https://arxiv.org/abs/2302.01081v2 (Applied General Topology 25(2) (2024), 375-383).
    Copyright © 2023 Amartya Goswami. Licensed under Creative Commons Attribution 4.0
    International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
    (legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -25,7 +25,7 @@ import Mathlib.RingTheory.TensorProduct.Nontrivial
 # Field-Valued Geometric Points, Affine Solution Functors, and `PrimeSpectrum`
 
 This module formalizes Section 1 (Introduction) of Amartya Goswami,
-*"$k$-spaces of non-domain-valued geometric points"* (`arXiv:2302.01081v1`).
+*"$k$-spaces of non-domain-valued geometric points"* (`arXiv:2302.01081v2`).
 (Example 2.1 and Table 1 over `ℤ/4ℤ` are formalized in `Papers.arxiv_2302_01081.TableOne` and
 re-exported here.)
 
@@ -101,7 +101,7 @@ geometric points, their equivalence classes (loci), and the prime spectrum `Prim
 
 ## Formalization Notes
 
-* Section 1 (`arXiv:2302.01081v1`, lines 96–100): `S` is introduced as a family of polynomials in
+* Section 1 (`arXiv:2302.01081v2`, lines 96–100): `S` is introduced as a family of polynomials in
   `P_I`, while the evaluation `f_i(u) = u(f_i)` at `u : A →ₐ[k] A'` and the prime-ideal inclusion
   `S ⊆ p` for `p ∈ Spec A` treat `S` as a subset of `A`. Both forms are formalized:
   `Algebra.image_fieldValuedLocus_vanishing_eq_zeroLocus` for `S : Set A`, and

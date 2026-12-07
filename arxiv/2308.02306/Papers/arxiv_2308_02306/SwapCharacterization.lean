@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Braden L. Crimmins, J. Alex Halderman,
    Bradley Sturt, "Improving the Security of United States Elections with Robust Optimization",
-   arXiv:2308.02306 (v1), https://arxiv.org/abs/2308.02306v1. Original paper copyright (c) 2023
+   arXiv:2308.02306 (v2), https://arxiv.org/abs/2308.02306v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes Section 3.4 (structural characterization of swap detection and `(RO-Σ)` feasibility,
 existence of feasible and optimal `(RO-Σ)` test decks) and the motivating two-contest example
-(Figures 2 and 3) from Crimmins, Halderman, and Sturt (`arXiv:2308.02306v1`) under standard Lean
+(Figures 2 and 3) from Crimmins, Halderman, and Sturt (`arXiv:2308.02306v2`) under standard Lean
 axioms.
 
 ## Main declarations
@@ -40,14 +40,14 @@ axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2308.02306v1`), lines 285–350
+- `main.tex` (`arXiv:2308.02306v2`), lines 285–350
   (`fig:testdeck`, `fig:latesting_simpleexample`) and lines 535–561 (`sec:math:discussion`,
   `thm:diff_votes`, `cor:diff_votes`), with proof of `thm:diff_votes` at lines 1481–1515.
 
 ## Formalization Notes
 
 - In the illustrative schematic Figure 3 (`main.tex` lines 320–350, `figures/sarah_example_1.pdf`
-  and `figures/sarah_example_2.pdf` of `arXiv:2308.02306v1`), for the six-ballot deck of Figure 2
+  and `figures/sarah_example_2.pdf` of `arXiv:2308.02306v2`), for the six-ballot deck of Figure 2
   (`honestTally = ![1, 2, 3, 1, 2]` on Washington, Jefferson, Adams, Lincoln, Clay):
   1. Under Figure 3(a)'s cross-contest transposition `Equiv.swap 1 3` (`exampleFig3aPerm`), ballots
      `1` and `2` (`{1, 4}`) incur senatorial overvotes (crossed out in the center diagram of

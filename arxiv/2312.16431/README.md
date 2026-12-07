@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2312.16431v1`
+# Formalization of `arXiv:2312.16431v3`
 
-Lean 4 formalization of Nobutaka Nakazono, *"A higher-order generalization of an $A_4^{(1)}$-surface type $q$-Painlev\'e equation with $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry"*, `arXiv:2312.16431v1`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Nobutaka Nakazono, *"A higher-order generalization of an $A_4^{(1)}$-surface type $q$-Painlev\'e equation with $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry"*, `arXiv:2312.16431v3`.
 
 ## Formalization Notes
 
-This note records two localized calculation discrepancies encountered while formalizing Nobutaka Nakazono, *"A higher-order generalization of an $A_4^{(1)}$-surface type $q$-Painlev\'e equation with $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry"*, `arXiv:2312.16431v1` (`qPA4_A2NA1A1.tex`). Both are local, repairable discrepancies whose downstream theorem statements remain valid and are proved in full in this formalization.
+This note records two localized calculation discrepancies encountered while formalizing Nobutaka Nakazono, *"A higher-order generalization of an $A_4^{(1)}$-surface type $q$-Painlev\'e equation with $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry"*, `arXiv:2312.16431v3` (`qPA4_A2NA1A1.tex`). Both are local, repairable discrepancies whose downstream theorem statements remain valid and are proved in full in this formalization.
 
 ---
 
@@ -44,7 +46,7 @@ This note records two localized calculation discrepancies encountered while form
 - **Title**: *A higher-order generalization of an $A_4^{(1)}$-surface type $q$-Painlev\'e equation with $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry*
 - **Author(s)**: Nobutaka Nakazono
 - **Copyright**: Copyright © 2023 Nobutaka Nakazono (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.16431 (`arXiv:2312.16431v1`); arXiv nlin.SI (2023)
+- **Source**: https://arxiv.org/abs/2312.16431 (`arXiv:2312.16431v3`); arXiv nlin.SI (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -55,8 +57,8 @@ All modules are formalized with zero `sorry`s **under standard Lean axioms** (`p
 
 Notes on scope and formalized repairs:
 
-1. **Formalized calculation discrepancies**: Two literal formulas in `arXiv:2312.16431v1` were found to require repair during formalization—an intermediate step $s_1(g_2) = g_2$ in the Section 3.2 proof of Lemma 3.3 (Eq. (3.20)), and the prefactor exponent/sign in Appendix B.3.1 for the $(1, 2h)$-pair reduction. Both are explicitly refuted on genuine carriers and proved in sharp amended form; see [Formalization Notes](#formalization-notes).
-2. **Remark 3.5 ($N = 1$ embedding into $\widetilde{W}(A_4^{(1)})$)**: In `RemarkA4Embedding.lean`, the abstract group embedding relations (`remark33_group_relations`), the faithful birational action of `a4S`, `a4Sigma`, `a4Iota` on the ambient root coordinates $\{{\bm u}_0, \dots, {\bm u}_4\}$ inside `RatFuncA4 K` (`a4_remark33_group_relations`), the parameter/variable dictionary (`a0Emb`, `a1Emb`, `a2Emb`, `bEmb`, `cEmb`, `qEmb`, `f1Emb`, `f2Emb`), and all induced parameter transformations and infinite-order properties (`not_isOfFinOrder_a4Emb_w0_mul_w1`, `not_isOfFinOrder_a4Emb_mu0_mul_mu1`) are proved. Because Remark 3.5 of `arXiv:2312.16431v1` cites `[JNS2016]` without listing the ambient $A_4^{(1)}$ rational formulas on ${\bm f}_1^{(i)}, {\bm f}_2^{(i)}$, `a4S`, `a4Sigma`, `a4Iota` act faithfully on the root/parameter subfield while fixing formal coordinates `a4ParamF2`, `a4ParamF3`.
+1. **Formalized calculation discrepancies**: Two literal formulas in `arXiv:2312.16431v3` were found to require repair during formalization—an intermediate step $s_1(g_2) = g_2$ in the Section 3.2 proof of Lemma 3.3 (Eq. (3.20)), and the prefactor exponent/sign in Appendix B.3.1 for the $(1, 2h)$-pair reduction. Both are explicitly refuted on genuine carriers and proved in sharp amended form; see [Formalization Notes](#formalization-notes).
+2. **Remark 3.5 ($N = 1$ embedding into $\widetilde{W}(A_4^{(1)})$)**: In `RemarkA4Embedding.lean`, the abstract group embedding relations (`remark33_group_relations`), the faithful birational action of `a4S`, `a4Sigma`, `a4Iota` on the ambient root coordinates $\{{\bm u}_0, \dots, {\bm u}_4\}$ inside `RatFuncA4 K` (`a4_remark33_group_relations`), the parameter/variable dictionary (`a0Emb`, `a1Emb`, `a2Emb`, `bEmb`, `cEmb`, `qEmb`, `f1Emb`, `f2Emb`), and all induced parameter transformations and infinite-order properties (`not_isOfFinOrder_a4Emb_w0_mul_w1`, `not_isOfFinOrder_a4Emb_mu0_mul_mu1`) are proved. Because Remark 3.5 of `arXiv:2312.16431v3` cites `[JNS2016]` without listing the ambient $A_4^{(1)}$ rational formulas on ${\bm f}_1^{(i)}, {\bm f}_2^{(i)}$, `a4S`, `a4Sigma`, `a4Iota` act faithfully on the root/parameter subfield while fixing formal coordinates `a4ParamF2`, `a4ParamF3`.
 3. **Appendix B conjectures (Appendix B, Table B.1)**: Appendix B.1 states explicit open conjectures for general $(n, L)$-pairs not previously proved in the literature. `AppendixPairsAndLax.lean` formalizes the $(n, L)$-, $(n, 0)$-, and $(1, L)$-pair definitions, Table B.1 order/parameter formulas and progression identities (`tableNLOrder`, `tableNLParamCount`), the Lax zero-curvature compatibility equivalence (`lax_compatibility_iff`) and $T_x$-monodromy structure (`Tx_lax_matrix_structure`), and the $(1, 2h)$ and $(1, 2h+1)$ reductions (Appendix B.3), while `AppendixDegenerations.lean` and `AppendixDegeneration2L.lean` prove the limit degenerations $(3, L) \to (2, L+1)$ and $(2, L) \to (1, L+1)$ (Appendix B.4). Section 1.1 (Background, historical context) and Section 4 (Concluding remarks) are non-theorem prose.
 
 ## Module Map

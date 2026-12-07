@@ -29,9 +29,8 @@ import Mathlib.Tactic.Ring
 
 Formalization of the nonvanishing and integer-coordinate decomposition of the simplified Siegel
 linear form $\Lambda'$, Lemma 7, Lemma 8,
-Lemma 9, and the resulting pure-$n$ bounds `\eqref{eq: logy-by-n}` and
-`\eqref{eq: coeff-by-n}` for Tobias Hilgart and Volker Ziegler, *On a conjecture of Levesque and
-Waldschmidt* (`arXiv:2306.11331`).
+Lemma 9, and the resulting pure-$n$ bounds (Equations (16) and (17)) for Tobias Hilgart and Volker
+Ziegler, *On a conjecture of Levesque and Waldschmidt* (`arXiv:2306.11331`).
 
 ## Main declarations
 
@@ -52,8 +51,8 @@ Waldschmidt* (`arXiv:2306.11331`).
   establishing $\tau < c_3 \log n \log \log n$.
 * `Papers.arxiv_2306_11331.eq_logy_by_n_large_n`, `Papers.arxiv_2306_11331.eq_logy_by_n`,
   `Papers.arxiv_2306_11331.eq_coeff_by_n_large_n`, `Papers.arxiv_2306_11331.eq_coeff_by_n`:
-  effective large-$n$ ($n \ge N$) and full ($n \ge 3$) forms of `\eqref{eq: logy-by-n}` and
-  `\eqref{eq: coeff-by-n}`, establishing $\log |y| < c_4 (\log n)^4 (\log \log n)^2$ and
+  effective large-$n$ ($n \ge N$) and full ($n \ge 3$) forms of Equations (16) and (17),
+  establishing $\log |y| < c_4 (\log n)^4 (\log \log n)^2$ and
   $\max(|a|, |b|) < c_5 (\log n)^3 (\log \log n)^2$.
 
 ## Source correspondence
@@ -72,7 +71,7 @@ The explicit-threshold bounds `lem_nonzero_LF` and `*_large_n` track the effecti
 $n \ge N(\varepsilon)$ inherited from `lem_alphadiff_of_lt_eps` and `lem_alphamax_of_lt_eps`,
 while the full statements `lem_logy_ub`, `lem_tau_bound`, `eq_logy_by_n`, and `eq_coeff_by_n`
 cover all $n \ge 3$ by combining the large-$n$ bounds with finiteness for $3 \le n < N$ via
-`exists_bound_of_lt_threshold`. In the proof of Lemma 7 (`\eqref{eq: heightbound}`), the
+`exists_bound_of_lt_threshold`. In the proof of Lemma 7 (Equation (15)), the
 formalization uses the exact Mahler-measure bound
 $h(\lambda_0) = \frac{1}{3} \log(\lambda_0 + 1) < \log n$ from
 `PaperLib.NumberField.absLogHeight₁_simplestCubicRoot₀_lt` (without an auxiliary $\log(n + 2)$

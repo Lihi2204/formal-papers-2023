@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Cacciola, Antonio Frangioni, Masoud
    Asgharian, Alireza Ghaffari, Vahid Partovi Nia, "On the Convergence of Stochastic Gradient
-   Descent in Low-precision Number Formats", arXiv:2301.01651 (v1),
+   Descent in Low-precision Number Formats", arXiv:2301.01651 (v2),
    https://arxiv.org/abs/2301.01651. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,12 +34,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Stochastic Convergence Analysis and Optimal Step Size (`arXiv:2301.01651v1`)
+# Stochastic Convergence Analysis and Optimal Step Size (`arXiv:2301.01651v2`)
 
 Stochastic convergence results from Section 4.2 and Supplementary Materials Section 1 Lemmas 2–3 of
 Matteo Cacciola, Antonio Frangioni, Masoud Asgharian, Alireza Ghaffari, and Vahid Partovi Nia,
 *On the Convergence of Stochastic Gradient Descent in Low-precision Number Formats*
-(`arXiv:2301.01651v1`).
+(`arXiv:2301.01651v2`).
 
 ## Main declarations
 

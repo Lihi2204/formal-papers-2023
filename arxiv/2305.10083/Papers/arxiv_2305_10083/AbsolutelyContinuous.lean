@@ -47,6 +47,8 @@ measure $\nu$, together with the specialization to discrete base measures:
   countable measurable partitions, partition conditional kernel, generated $\sigma$-algebra, proper
   regular conditional distribution, and measurable cell-index label map.
 - `Papers.arxiv_2305_10083.IsMVPS.exists_partition_of_exchangeable_of_ae_absolutelyContinuous`,
+  `Papers.arxiv_2305_10083.IsMVPS.ae_absolutelyContinuous_of_partition`,
+  `Papers.arxiv_2305_10083.IsMVPS.ae_absolutelyContinuous_iff_exists_partition_of_exchangeable`,
   `Papers.arxiv_2305_10083.IsMVPS.exchangeable_of_isBalanced_of_partition`,
   `Papers.arxiv_2305_10083.IsMVPS.exchangeable_iff_exists_partition_of_ae_absolutelyContinuous`:
   countable partition characterization under $\nu$-almost-everywhere absolute continuity.
@@ -61,7 +63,7 @@ measure $\nu$, together with the specialization to discrete base measures:
 - Example 3.12 (discrete base measure) in `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,15 +87,15 @@ def IsCountableMeasurablePartition (D : ℕ → Set 𝕏) : Prop :=
 /-- Unfolding formula for `IsCountableMeasurablePartition`. -/
 lemma isCountableMeasurablePartition_def (D : ℕ → Set 𝕏) :
     IsCountableMeasurablePartition D =
-      ((∀ k, MeasurableSet (D k)) ∧ Pairwise (Disjoint on D) ∧ (⋃ k, D k) = Set.univ) :=
+      ((∀ k, MeasurableSet (D k)) ∧ Pairwise (Disjoint on D) ∧ (⋃ k, D k) = Set.univ) := by
   rfl
 
 /-- Logical characterization of `IsCountableMeasurablePartition`. -/
-@[simp, grind =]
+@[grind =]
 lemma isCountableMeasurablePartition_iff {D : ℕ → Set 𝕏} :
     IsCountableMeasurablePartition D ↔
-      (∀ k, MeasurableSet (D k)) ∧ Pairwise (Disjoint on D) ∧ (⋃ k, D k) = Set.univ :=
-  Iff.rfl
+      (∀ k, MeasurableSet (D k)) ∧ Pairwise (Disjoint on D) ∧ (⋃ k, D k) = Set.univ := by
+  rfl
 
 namespace IsCountableMeasurablePartition
 
@@ -132,7 +134,7 @@ def partitionCondMeasure (ν : Measure 𝕏) (D : ℕ → Set 𝕏) (x : 𝕏) :
 lemma partitionCondMeasure_def (ν : Measure 𝕏) (D : ℕ → Set 𝕏) (x : 𝕏) :
     partitionCondMeasure ν D x =
       Measure.sum fun k ↦
-        (D k).indicator (fun _ ↦ (1 : ℝ≥0∞)) x • ProbabilityTheory.cond ν (D k) :=
+        (D k).indicator (fun _ ↦ (1 : ℝ≥0∞)) x • ProbabilityTheory.cond ν (D k) := by
   rfl
 
 /-- Evaluation of `partitionCondMeasure` on a point $x \in D_k$ of a countable measurable
@@ -586,7 +588,7 @@ theorem IsMVPS.exists_partition_of_exchangeable_of_ae_absolutelyContinuous [Stan
   classical
   have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
   by_cases hbal : IsBalancedKernel ν R
-  · rcases hbal with ⟨m, hm_pos, hm_ae⟩
+  · rcases isBalancedKernel_iff.mp hbal with ⟨m, hm_pos, hm_ae⟩
     let R' : Kernel 𝕏 𝕏 := normalizeKernel R
     have : IsMarkovKernel R' := h.isReplacementKernel.isMarkovKernel_normalizeKernel
     have h' : IsMVPS P X (θ / m) ν R' :=
@@ -879,6 +881,49 @@ theorem IsMVPS.exchangeable_iff_exists_partition_of_ae_absolutelyContinuous [Sta
         ⟨(h.measurable_coord i).aemeasurable, (h.measurable_coord 0).aemeasurable,
           (hiid.2 i).trans (hiid.2 0).symm⟩).exchangeable
     · exact h.exchangeable_of_isBalanced_of_partition hbal hD hRD
+
+/-- Every fiber `partitionCondMeasure ν D x` of a countable measurable partition is absolutely
+continuous with respect to `ν`. -/
+theorem partitionCondMeasure_absolutelyContinuous (ν : Measure 𝕏) {D : ℕ → Set 𝕏}
+    (hD : IsCountableMeasurablePartition D) (x : 𝕏) :
+    partitionCondMeasure ν D x ≪ ν := by
+  obtain ⟨k, hxk⟩ := hD.exists_mem x
+  rw [partitionCondMeasure_of_mem ν (D := D) (k := k) hD hxk]
+  refine Measure.AbsolutelyContinuous.mk fun s _ hνs ↦ ?_
+  rw [ProbabilityTheory.cond_apply (hD.measurableSet k),
+    measure_mono_null Set.inter_subset_right hνs, mul_zero]
+
+/-- **Converse direction of Theorem 3.10**: if an $\mathrm{MVPS}(\theta, \nu, R)$ admits a
+countable measurable partition $D$ such that
+$\mathrm{normalizeKernel}\,R\,x = \mathrm{partitionCondMeasure}\,\nu\,D\,x$ for $\nu$-almost every
+$x$, then $R_x \ll \nu$ for $\nu$-almost every $x$. -/
+theorem IsMVPS.ae_absolutelyContinuous_of_partition
+    {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ : ℝ} {ν : Measure 𝕏} {R : Kernel 𝕏 𝕏}
+    (h : IsMVPS P X θ ν R) {D : ℕ → Set 𝕏} (hD : IsCountableMeasurablePartition D)
+    (hRD : ∀ᵐ x ∂ν, normalizeKernel R x = partitionCondMeasure ν D x) :
+    ∀ᵐ x ∂ν, R x ≪ ν := by
+  filter_upwards [hRD] with x hx
+  rw [← h.isReplacementKernel.smul_normalizeKernel x, hx]
+  exact (partitionCondMeasure_absolutelyContinuous ν hD x).smul_left (R x Set.univ)
+
+/-- **Theorem 3.10 (full equivalence)**: for any exchangeable $\mathrm{MVPS}(\theta, \nu, R)$ on a
+standard Borel space $\mathbb{X}$, $R_x \ll \nu$ for $\nu$-almost every $x$ if and only if there
+exists a countable measurable partition $D : \mathbb{N} \to \mathrm{Set}\,\mathbb{X}$ such that
+$\mathrm{normalizeKernel}\,R\,x = \mathrm{partitionCondMeasure}\,\nu\,D\,x$ for $\nu$-almost every
+$x$. -/
+theorem IsMVPS.ae_absolutelyContinuous_iff_exists_partition_of_exchangeable [StandardBorelSpace 𝕏]
+    {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ : ℝ} {ν : Measure 𝕏} {R : Kernel 𝕏 𝕏}
+    (h : IsMVPS P X θ ν R) (hexch : TauCeti.Probability.Exchangeable P X) :
+    (∀ᵐ x ∂ν, R x ≪ ν) ↔
+      ∃ D : ℕ → Set 𝕏, IsCountableMeasurablePartition D ∧
+        ∀ᵐ x ∂ν, normalizeKernel R x = partitionCondMeasure ν D x := by
+  constructor
+  · intro hac
+    obtain ⟨D, hD, hRD, _⟩ :=
+      h.exists_partition_of_exchangeable_of_ae_absolutelyContinuous hexch hac
+    exact ⟨D, hD, hRD⟩
+  · rintro ⟨D, hD, hRD⟩
+    exact h.ae_absolutelyContinuous_of_partition hD hRD
 
 end AbsolutelyContinuousMain
 

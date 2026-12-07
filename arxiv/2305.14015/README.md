@@ -1,5 +1,7 @@
 # The Fan–Taussky–Todd Inequalities and the Lumer–Phillips Theorem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The Fan-Taussky-Todd inequalities and the Lumer-Phillips theorem*
@@ -14,17 +16,7 @@
 
 This directory formalizes `arXiv:2305.14015v1` (`ftt_ineq_04.tex`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom pillars or unproven conjecture hypotheses. All paper-specific definitions, lemmas, theorems, repaired statements, and counterexample witnesses reside in `namespace Papers.arxiv_2305_14015` and are exported via `Papers/arxiv_2305_14015.lean`.
 
-Every sound definition, lemma, and theorem of Sections 1–4 is formalized on canonical finite-dimensional Euclidean, matrix-exponential, Chebyshev-polynomial, and modified-Bessel carriers (`EuclideanSpace ℝ (Fin n)`, `Matrix (Fin n) (Fin n) ℝ`, `Matrix.upperJordanBlock`, `Matrix.IsDissipative`, `NormedSpace.exp`, `Polynomial.Chebyshev.U`, and `Real.besselI`). Four printed statements in `arXiv:2305.14015v1` (Theorem 1.4, Theorem 3.3, Equation (3.4), and the converse direction `(i) ⇒ (ii)` of Theorem 4.1) are false in the generality printed; for each, both compiling standard-Lean-axioms disproofs under all standing hypotheses and complete proofs of the sharp repaired statements are included (detailed under `## Refuted Key Results` and `## Formalization Notes` below).
-
-## Refuted Key Results
-
-Four printed statements in `arXiv:2305.14015v1` (`ftt_ineq_04.tex`) are false in the generality printed and are refuted under standard Lean axioms without asserting any unadjusted false statement as a theorem (see `## Formalization Notes` below for mathematical derivations and sharp repairs):
-
-1. **Theorem 1.4 (Equation (1.4), `ftt_ineq_04.tex:123–128`, `arXiv:2305.14015v1`)** — Disproved for every `n ≥ 2` by `Papers.arxiv_2305_14015.forall_ge_two_exists_counterexample_milovanovic_converse_second_printed` (`Papers.arxiv_2305_14015.forall_ge_two_exists_counterexample_milovanovic_converse_second_printed_fin`, `Papers.arxiv_2305_14015.not_forall_milovanovic_converse_second_printed`); sharp repair proved in `Papers.arxiv_2305_14015.milovanovic_converse_second_repaired` (and `_fin`).
-2. **Theorem 3.3 (`ftt_ineq_04.tex:412–419`, `arXiv:2305.14015v1`)** — Disproved at `n = 2`, `x = 2`, `a = (0, 1)` by `Papers.arxiv_2305_14015.counterexample_generalized_ftt_second_printed` (`Papers.arxiv_2305_14015.not_forall_generalized_ftt_second_printed`); sharp repair proved in `Papers.arxiv_2305_14015.generalized_fan_taussky_todd_second_repaired` (with verbatim boundary cases `generalized_fan_taussky_todd_second_of_last_eq_zero` and `generalized_fan_taussky_todd_second_of_eq_one`).
-3. **Equation (3.4) (`ftt_ineq_04.tex:431–435`, `arXiv:2305.14015v1`)** — Disproved at `n = 2`, `x = 2` by `Papers.arxiv_2305_14015.counterexample_bessel_partial_second_printed` (`Papers.arxiv_2305_14015.not_forall_bessel_partial_second_printed`); sharp repair proved in `Papers.arxiv_2305_14015.sum_sq_perturbedTailCoeff_le_exp_cos`.
-   - **Downstream results not formalized (depend on refuted Equation (3.4)):** The informal prose crossover-threshold conjecture following Equation (3.4) (`ftt_ineq_04.tex:437–440`) comparing Equation (3.3) and Equation (3.4) for `0 < x < x_0(n)` is not formalized.
-4. **Theorem 4.1, converse implication `(i) ⇒ (ii)` (`ftt_ineq_04.tex:451–457` and proof lines `515–520`, `arXiv:2305.14015v1`)** — Disproved for every `n ≥ 2` on the critical dissipative Jordan blocks `Q = J_n(-cos(π / (n + 1)))` by `Papers.arxiv_2305_14015.upperJordanBlock_critical_strict_contraction_and_exists_inner_eq_zero` (`Papers.arxiv_2305_14015.counterexample_strict_lumer_phillips_upperJordanBlock_fin_two`, `Papers.arxiv_2305_14015.exists_forall_pos_norm_exp_smul_lt_one_and_inner_eq_zero_fin_two`); forward implication `(ii) ⇒ (i)` proved in `Papers.arxiv_2305_14015.norm_exp_smul_lt_one_of_inner_lt_zero`, general characterizations proved in `forall_pos_norm_exp_smul_lt_one_iff_isometrySubspace_eq_bot`, `forall_pos_norm_exp_smul_lt_one_iff_lt_dim`, and `forall_pos_norm_exp_smul_lt_one_iff`, and normal-matrix equivalence proved in `forall_pos_norm_exp_smul_lt_one_iff_of_commute_transpose`.
+Every sound definition, lemma, and theorem of Sections 1–4 is formalized on canonical finite-dimensional Euclidean, matrix-exponential, Chebyshev-polynomial, and modified-Bessel carriers (`EuclideanSpace ℝ (Fin n)`, `Matrix (Fin n) (Fin n) ℝ`, `Matrix.upperJordanBlock`, `Matrix.IsDissipative`, `NormedSpace.exp`, `Polynomial.Chebyshev.U`, and `Real.besselI`). Four printed statements in `arXiv:2305.14015v1` (Theorem 1.4, Theorem 3.3, Equation (3.4), and the converse direction `(i) ⇒ (ii)` of Theorem 4.1) are false in the generality printed; for each, both compiling standard-Lean-axioms disproofs under all standing hypotheses and complete proofs of the sharp repaired statements are included (detailed under `## Formalization Notes` below).
 
 ## Formalization Notes
 

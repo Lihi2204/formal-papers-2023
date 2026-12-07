@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander V. Gheorghiu, David J. Pym,
-   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v1,
-   https://arxiv.org/abs/2301.02125v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v3,
+   https://arxiv.org/abs/2301.02125v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ $\Omega_{\mathrm{IPL}}$ in the fusion language, the symbolic refutation of *tert
 soundness of $\mathrm{LJ}^+$ and $\mathrm{LJ}$, world-independence of $\Omega_{\mathrm{IPL}}$, and
 comparison with transitive Kripke preorder models from Sections 6.3–6.4 of Alexander V. Gheorghiu
 and David J. Pym, *Defining Logical Systems via Algebraic Constraints on Proofs*
-(`arXiv:2301.02125v1`).
+(`arXiv:2301.02125v3`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ and David J. Pym, *Defining Logical Systems via Algebraic Constraints on Proofs*
 
 ## Formalization notes
 
-- **World-labelled meta-formula condition in World-independence (`arXiv:2301.02125v1`, Section 6.4,
+- **World-labelled meta-formula condition in World-independence (`arXiv:2301.02125v3`, Section 6.4,
   Definition of World-independence and Proposition , lines
   2031–2053)**: Disjointness of free world-variables alone does not imply semantic splitting for
   arbitrary fusion meta-formulae such as the closed sentence $\forall x\, y,\, x R y$ or ill-sorted

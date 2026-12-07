@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onur Baysal, Alemdar Hasanov, Alexandre
    Kawano, "Exponential stability of damped Euler-Bernoulli beam controlled by boundary springs
-   and dampers", arXiv:2307.06170 (v1), https://arxiv.org/abs/2307.06170v1, DOI:
+   and dampers", arXiv:2307.06170 (v2), https://arxiv.org/abs/2307.06170v2, DOI:
    https://doi.org/10.1016/j.jmaa.2023.128031. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Special Cases, Discrepancies, and Repaired Stability Estimates for the Damped Beam
 
-This module completes the formalization of `arXiv:2307.06170v1` by establishing:
+This module completes the formalization of `arXiv:2307.06170v2` by establishing:
 1. Parameter monotonicity of the decay rate `beamDecayRate` in Remark 2.
 2. The Section 4.2 spring-cantilever analysis: a disproof of the exponential decay claim under the
    source sign typo `+k_d u(ℓ, t)` in eq. `(1a1)`, together with the sharp repaired exponential

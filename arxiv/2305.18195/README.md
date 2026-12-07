@@ -1,5 +1,7 @@
 # Encapsulated Generalized Summation-by-Parts Formulations for Curvilinear and Non-Conforming Meshes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the encapsulated generalized summation-by-parts (SBP) operator theory, variable-coefficient boundary penalty corrections, 2D tensor-product and curvilinear formulations, arbitrary many-to-many non-conforming multi-block assembly, matrix-free operator splitting, and non-conforming $L^2$ projection accuracy bounds from:
 
 > Tomas Lundquist, Andrew Winters, and Jan Nordström, *Encapsulated generalized summation-by-parts formulations for curvilinear and non-conforming meshes*, `arXiv:2305.18195v1` (`encaps_gsbp.tex`).

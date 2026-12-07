@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lidija Stanovnik, Miha Moškon, Miha Mraz,
-   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v1),
+   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v2),
    https://arxiv.org/abs/2307.12593, DOI: https://doi.org/10.1007/s10623-023-01344-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic.IntervalCases
 
 This module formalizes Proposition 13 (`\label{proposition:blackburntowang}`, `lines 1097–1105`),
 Conjecture 1 (`\label{conjecture1}`, `lines 1140–1142`), and Remark 3 (`lines 1144–1146`) of
-Stanovnik, Moškon, and Mraz (`arXiv:2307.12593v1`).
+Stanovnik, Moškon, and Mraz (`arXiv:2307.12593v2`).
 
 ## Main declarations
 

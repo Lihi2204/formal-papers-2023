@@ -39,7 +39,7 @@ maps on nilmanifolds* (`arXiv:2304.04438v1`), proved under standard Lean axioms.
   `TauCeti.HeisenbergGroup ℤ` verifying Theorems 4.13 and 4.14.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_04438
 
@@ -133,7 +133,7 @@ end TopLayerBridges
 
 section Prop412
 
-/-- **Proposition 4.12, Reidemeister form** (`arXiv:2304.04438v1`, `\label{4.3.3 MM}`, p. 11):
+/-- **Proposition 4.12, Reidemeister form** (`arXiv:2304.04438v1`, p. 11):
 for a finitely generated torsion-free nilpotent group `N` of class `≤ c`, `H ≤_f N`, and
 `φ : H →* N`, $R(\phi) = \infty \iff \exists i \in \{1, \dots, c\},\; R(\phi_i) = \infty$. -/
 theorem reidemeisterNumber_eq_top_iff_exists_reidemeisterNumber_eq_top
@@ -218,7 +218,7 @@ theorem reidemeisterNumber_eq_top_iff_exists_reidemeisterNumber_eq_top
             rwa [reidemeisterNumber_lcsInducedHom_lcsQuotientHom φ hc hilt]⟩
           exact reidemeisterNumber_shortExact_eq_top_of_quotient φ hφc (hRbar_eq ▸ hbar)
 
-/-- **Proposition 4.12** (`arXiv:2304.04438v1`, `\label{4.3.3 MM}`, p. 11):
+/-- **Proposition 4.12** (`arXiv:2304.04438v1`, p. 11):
 $R(\phi) = \infty \iff \exists i \in \{1, \dots, c\},\; \phi_i$ has eigenvalue $1$. -/
 theorem reidemeisterNumber_eq_top_iff_exists_hasEigenvalueOne {N : Type*} [Group N] [Group.FG N]
     [Group.IsNilpotent N] [IsMulTorsionFree N] {H : Subgroup N} [H.FiniteIndex] (φ : H →* N)
@@ -263,7 +263,7 @@ private lemma enat_prod_eq_top_iff {ι : Type*} (s : Finset ι) (f : ι → ℕ�
       · rw [hit]; exact WithTop.top_mul hprod0
       · rw [(ih hs0).mpr ⟨i, his, hit⟩]; exact WithTop.mul_top ha0
 
-/-- **Theorem 4.13** (`arXiv:2304.04438v1`, `\label{R(f) product}`, p. 13): for a finitely
+/-- **Theorem 4.13** (`arXiv:2304.04438v1`, p. 13): for a finitely
 generated torsion-free nilpotent group `N` of nilpotency class `≤ c`, `H ≤_f N`, and `φ : H →* N`,
 $R(\phi) = \prod_{i=1}^c R(\phi_i)$. -/
 theorem reidemeisterNumber_eq_prod_lcsInducedHom
@@ -431,7 +431,7 @@ private lemma index_eq_quotient_mul_inf {G : Type*} [Group G] (S K : Subgroup G)
   rw [h1, ← h2, mul_comm]
   exact (Subgroup.relIndex_mul_index (le_sup_left : S ≤ S ⊔ K)).symm
 
-/-- **Subgroup index tower formula** (`arXiv:2304.04438v1`, eq. `\eqref{nogTB}`, p. 14):
+/-- **Subgroup index tower formula** (`arXiv:2304.04438v1`, Equation (10), p. 14):
 $[N : H] = \prod_{i=1}^c [N_i / N_{i+1} : H_i N_{i+1} / N_{i+1}]$. -/
 theorem index_eq_prod_lcsSubfactor_index {N : Type*} [Group N] [Group.IsNilpotent N]
     [IsMulTorsionFree N] (H : Subgroup N) [H.FiniteIndex] {c : ℕ}
@@ -493,7 +493,7 @@ theorem index_eq_prod_lcsSubfactor_index {N : Type*} [Group N] [Group.IsNilpoten
     rw [Subgroup.index_eq_card, Nat.card_unique]
   rwa [hlast, mul_one] at hfinal
 
-/-- **Theorem 4.14, product-of-determinants form** (`arXiv:2304.04438v1`, `\label{R(f)}`, p. 14):
+/-- **Theorem 4.14, product-of-determinants form** (`arXiv:2304.04438v1`, p. 14):
 for any family of factor isomorphisms `e_i : lcsFactor N i ≃* Multiplicative (Fin (k i) → ℤ)` and
 associated rational matrices `M_i` (`1 ≤ i ≤ c`),
 $R(\phi) = [N : H] \cdot |\prod_{i=1}^c \det(I_{k_i} - M_i)|_\infty$. -/
@@ -594,7 +594,7 @@ theorem det_one_sub_blockDiagonal' {c : ℕ} (k : Fin c → ℕ)
   congr 1; ext i j
   simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.toSquareBlock_def, e]
 
-/-- **Theorem 4.14** (`arXiv:2304.04438v1`, `\label{R(f)}`, p. 14):
+/-- **Theorem 4.14** (`arXiv:2304.04438v1`, p. 14):
 for the block-diagonal rational matrix $M = \mathrm{diag}(M_1, \dots, M_c)$ over
 `Σ s : Fin c, Fin (k s)`, $R(\phi) = [N : H] \cdot |\det(I - M)|_\infty$. -/
 theorem reidemeisterNumber_eq_index_mul_ennrealAbsInf_det_blockDiagonal {N : Type*} [Group N]

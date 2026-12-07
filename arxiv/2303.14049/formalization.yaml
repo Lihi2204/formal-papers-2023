@@ -25,7 +25,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2303.14049v2"
     source_category: "arxiv"
-    arxiv: "2303.14049v2"
+    arxiv: "2303.14049"
+    arxiv_version: "v2"
     submitted_date: "2023-03-24"
     updated_date: "2023-08-25"
     doi: "10.4230/LIPIcs.CALCO.2023.16"

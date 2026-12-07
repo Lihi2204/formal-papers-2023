@@ -21,7 +21,7 @@ import PaperLib.Probability.Coupling.PseudoMinorization
 Helper bounds on the canonical `[0, 1]`-normalized total variation distance
 `ProbabilityTheory.probTvDist` (defined in
 `PaperLib.Probability.StatisticalMechanics.LocalSpecification`) used in the formalization of
-`arXiv:2310.05792v1`.
+`arXiv:2310.05792v4`.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Helper bounds on the canonical `[0, 1]`-normalized total variation distance
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `introduction.tex`, line 129 (`\tv{\mu}{\nu}`): `probTvDist_eq_iSup_sub`.
 * `appendix.tex`, Lemma F.4 (lines 695–707, one-step kernel TV building blocks):

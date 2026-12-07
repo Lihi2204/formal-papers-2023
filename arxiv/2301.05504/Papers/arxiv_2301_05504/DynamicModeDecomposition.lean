@@ -69,37 +69,37 @@ Decomposition with Ensemble Kalman Filtering for Tracking and Forecasting* (`arX
 ## Source correspondence
 
 - `dave_template.tex`, Subsection 2.1 (lines 146–240):
-  - `\label{eqn:axk=xk+1}`, `\label{eqn:AX=X'}`:
+  - Eq. (2.1), Eq. (2.3):
     `Papers.arxiv_2301_05504.dmdDataMatrix`, `Papers.arxiv_2301_05504.dmdShiftMatrix`,
     `Papers.arxiv_2301_05504.dmdShiftMatrix_eq_mul_dmdDataMatrix`,
     `Papers.arxiv_2301_05504.dmdStateIter`.
-  - `\label{eqn:A=X'X+}`: `Papers.arxiv_2301_05504.dmdExactOperator`,
+  - Eq. (2.4): `Papers.arxiv_2301_05504.dmdExactOperator`,
     `Papers.arxiv_2301_05504.frobenius_norm_sq_sub_mul_eq_sum_col`,
     `Papers.arxiv_2301_05504.frobenius_norm_sq_dmdExactOperator_le`,
     `Papers.arxiv_2301_05504.frobenius_norm_sq_sub_mul_eq_dmdExactOperator_iff`,
     `Papers.arxiv_2301_05504.sum_sq_sub_dmdExactOperator_le`.
-  - `\label{eqn:X=USV}`, `\label{eqn:X=USVr}`:
+  - Eq. (2.5), Eq. (2.6):
     `Papers.arxiv_2301_05504.frobenius_norm_sq_sub_svdTrunc_le`,
     `Papers.arxiv_2301_05504.pinv_eq_of_compactSVD`,
     `Papers.arxiv_2301_05504.exists_compactSVD_of_rank_le`.
-  - `\label{eqn:A=XVSU}`, `\label{eqn:A=UXVS}`: `Papers.arxiv_2301_05504.dmdTruncOp`,
+  - Eq. (2.7), Eq. (2.8): `Papers.arxiv_2301_05504.dmdTruncOp`,
     `Papers.arxiv_2301_05504.dmdReducedOp`, `Papers.arxiv_2301_05504.dmdReducedOp_eq_conj`,
     `Papers.arxiv_2301_05504.dmdTruncOpComplex`,
     `Papers.arxiv_2301_05504.dmdReducedOpComplex`,
     `Papers.arxiv_2301_05504.dmdReducedOpComplex_eq_conj`.
-  - `\label{eqn:LW}`, `\label{P=XVSW}`: `Papers.arxiv_2301_05504.dmdExactMode`,
+  - Eq. (2.9), Eq. (2.10): `Papers.arxiv_2301_05504.dmdExactMode`,
     `Papers.arxiv_2301_05504.dmdModeMatrix`, `Papers.arxiv_2301_05504.exact_dmd_eigenpair`,
     `Papers.arxiv_2301_05504.dmdTruncOpComplex_mul_dmdModeMatrix`,
     `Papers.arxiv_2301_05504.dmdTruncOp_eq_dmdExactOperator_of_compactSVD`,
     `Papers.arxiv_2301_05504.dmdTruncOp_mul_eq_shift_of_linearConsistent`.
-  - `\label{eqn:b=Px}`, `\label{eqn:x=PLb}`: `Papers.arxiv_2301_05504.dmdModeAmplitudes`,
+  - Eq. (2.11), Eq. (2.12): `Papers.arxiv_2301_05504.dmdModeAmplitudes`,
     `Papers.arxiv_2301_05504.dmdPaperForecast`, `Papers.arxiv_2301_05504.dmdRepairedForecast`,
     `Papers.arxiv_2301_05504.dmdRepairedForecast_eq_pow_mulVec`,
     `Papers.arxiv_2301_05504.dmdPaperForecast_one_ne_init_fin_two`.
 
 ## Formalization Notes
 
-- Equation `\label{eqn:x=PLb}` (line 236, repeated at line 341) writes
+- Eq. (2.12) (line 236, repeated as Eq. (2.22) at line 341) writes
   `\mathbf{x}_k = \mathbf{\Phi}\mathbf{\Lambda}^k\mathbf{b}` for the trajectory initialized at
   `k = 1` with `\mathbf{b} = \mathbf{\Phi}^+\mathbf{x}_1`. At `k = 1`
   this gives `\mathbf{\Phi}\mathbf{\Lambda}\mathbf{b}`, which differs from `\mathbf{x}_1`
@@ -109,7 +109,7 @@ Decomposition with Ensemble Kalman Filtering for Tracking and Forecasting* (`arX
   (`Papers.arxiv_2301_05504.dmdRepairedForecast_eq_pow_mulVec`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_05504
 
@@ -126,12 +126,12 @@ def dmdDataMatrix {n m : ℕ} {R : Type*} (x : Fin m → Fin n → R) :
 
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdDataMatrix`. -/
 theorem dmdDataMatrix_def {n m : ℕ} {R : Type*} (x : Fin m → Fin n → R) :
-    dmdDataMatrix x = Matrix.of fun i j ↦ x (Fin.castLE (Nat.sub_le m 1) j) i := rfl
+    dmdDataMatrix x = Matrix.of fun i j ↦ x (Fin.castLE (Nat.sub_le m 1) j) i := by rfl
 
 @[simp, grind =]
 theorem dmdDataMatrix_apply {n m : ℕ} {R : Type*} (x : Fin m → Fin n → R)
     (i : Fin n) (j : Fin (m - 1)) :
-    dmdDataMatrix x i j = x (Fin.castLE (Nat.sub_le m 1) j) i := rfl
+    dmdDataMatrix x i j = x (Fin.castLE (Nat.sub_le m 1) j) i := by rfl
 
 /-- Shifted snapshot matrix `X'` whose `j`-th column (`0 ≤ j < m - 1`) is state snapshot
 `x (j + 1)`. -/
@@ -141,12 +141,12 @@ def dmdShiftMatrix {n m : ℕ} {R : Type*} (x : Fin m → Fin n → R) :
 
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdShiftMatrix`. -/
 theorem dmdShiftMatrix_def {n m : ℕ} {R : Type*} (x : Fin m → Fin n → R) :
-    dmdShiftMatrix x = Matrix.of fun i j ↦ x ⟨j.1 + 1, by omega⟩ i := rfl
+    dmdShiftMatrix x = Matrix.of fun i j ↦ x ⟨j.1 + 1, by omega⟩ i := by rfl
 
 @[simp, grind =]
 theorem dmdShiftMatrix_apply {n m : ℕ} {R : Type*} (x : Fin m → Fin n → R)
     (i : Fin n) (j : Fin (m - 1)) :
-    dmdShiftMatrix x i j = x ⟨j.1 + 1, by omega⟩ i := rfl
+    dmdShiftMatrix x i j = x ⟨j.1 + 1, by omega⟩ i := by rfl
 
 /-- If consecutive snapshots satisfy `x (j + 1) = A *ᵥ x j`, then `X' = A * X`. -/
 theorem dmdShiftMatrix_eq_mul_dmdDataMatrix {R : Type*} [Semiring R] {n m : ℕ}
@@ -166,7 +166,7 @@ def dmdStateIter {n : ℕ} {R : Type*} [Semiring R] (A : Matrix (Fin n) (Fin n) 
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdStateIter`. -/
 theorem dmdStateIter_def {n : ℕ} {R : Type*} [Semiring R] (A : Matrix (Fin n) (Fin n) R)
     (x₀ : Fin n → R) (k : ℕ) :
-    dmdStateIter A x₀ k = (A ^ k) *ᵥ x₀ := rfl
+    dmdStateIter A x₀ k = (A ^ k) *ᵥ x₀ := by rfl
 
 @[simp, grind =]
 theorem dmdStateIter_zero {n : ℕ} {R : Type*} [Semiring R] (A : Matrix (Fin n) (Fin n) R)
@@ -200,7 +200,7 @@ noncomputable def dmdExactOperator {n q : ℕ} (X X' : Matrix (Fin n) (Fin q) �
 
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdExactOperator`. -/
 theorem dmdExactOperator_def {n q : ℕ} (X X' : Matrix (Fin n) (Fin q) ℝ) :
-    dmdExactOperator X X' = X' * X.pinv := rfl
+    dmdExactOperator X X' = X' * X.pinv := by rfl
 
 /-- Squared Frobenius residual equals the sum of squared Euclidean norms of column residuals. -/
 theorem frobenius_norm_sq_sub_mul_eq_sum_col {n q : ℕ}
@@ -497,7 +497,7 @@ noncomputable def dmdTruncOp {n q r : ℕ} (X' : Matrix (Fin n) (Fin q) ℝ)
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdTruncOp`. -/
 theorem dmdTruncOp_def {n q r : ℕ} (X' : Matrix (Fin n) (Fin q) ℝ)
     (U_r : Matrix (Fin n) (Fin r) ℝ) (σ : Fin r → ℝ) (V_r : Matrix (Fin q) (Fin r) ℝ) :
-    dmdTruncOp X' U_r σ V_r = X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹) * U_rᵀ := rfl
+    dmdTruncOp X' U_r σ V_r = X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹) * U_rᵀ := by rfl
 
 /-- Reduced `r × r` DMD operator `tildeA = U_rᵀ * X' * V_r * diagonal (σ⁻¹)`. -/
 noncomputable def dmdReducedOp {n q r : ℕ} (X' : Matrix (Fin n) (Fin q) ℝ)
@@ -508,7 +508,7 @@ noncomputable def dmdReducedOp {n q r : ℕ} (X' : Matrix (Fin n) (Fin q) ℝ)
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdReducedOp`. -/
 theorem dmdReducedOp_def {n q r : ℕ} (X' : Matrix (Fin n) (Fin q) ℝ)
     (U_r : Matrix (Fin n) (Fin r) ℝ) (σ : Fin r → ℝ) (V_r : Matrix (Fin q) (Fin r) ℝ) :
-    dmdReducedOp X' U_r σ V_r = U_rᵀ * X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹) := rfl
+    dmdReducedOp X' U_r σ V_r = U_rᵀ * X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹) := by rfl
 
 /-- Projection identity: when `U_rᵀ * U_r = 1`, the reduced DMD operator equals the orthogonal
 conjugation `U_rᵀ * dmdTruncOp X' U_r σ V_r * U_r`. -/
@@ -528,7 +528,7 @@ noncomputable def dmdTruncOpComplex {n q r : ℕ} (X' : Matrix (Fin n) (Fin q) �
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdTruncOpComplex`. -/
 theorem dmdTruncOpComplex_def {n q r : ℕ} (X' : Matrix (Fin n) (Fin q) ℂ)
     (U_r : Matrix (Fin n) (Fin r) ℂ) (σ : Fin r → ℂ) (V_r : Matrix (Fin q) (Fin r) ℂ) :
-    dmdTruncOpComplex X' U_r σ V_r = X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹) * U_rᴴ := rfl
+    dmdTruncOpComplex X' U_r σ V_r = X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹) * U_rᴴ := by rfl
 
 /-- Complex reduced `r × r` DMD operator `tildeA = U_rᴴ * X' * V_r * diagonal (σ⁻¹)`. -/
 noncomputable def dmdReducedOpComplex {n q r : ℕ} (X' : Matrix (Fin n) (Fin q) ℂ)
@@ -540,7 +540,7 @@ noncomputable def dmdReducedOpComplex {n q r : ℕ} (X' : Matrix (Fin n) (Fin q)
 theorem dmdReducedOpComplex_def {n q r : ℕ} (X' : Matrix (Fin n) (Fin q) ℂ)
     (U_r : Matrix (Fin n) (Fin r) ℂ) (σ : Fin r → ℂ) (V_r : Matrix (Fin q) (Fin r) ℂ) :
     dmdReducedOpComplex X' U_r σ V_r =
-      U_rᴴ * X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹) := rfl
+      U_rᴴ * X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹) := by rfl
 
 /-- Complex projection identity: when `U_rᴴ * U_r = 1`, `dmdReducedOpComplex` equals
 `U_rᴴ * dmdTruncOpComplex X' U_r σ V_r * U_r`. -/
@@ -597,7 +597,7 @@ noncomputable def dmdExactMode {n q r : ℕ} (X' : Matrix (Fin n) (Fin q) ℂ)
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdExactMode`. -/
 theorem dmdExactMode_def {n q r : ℕ} (X' : Matrix (Fin n) (Fin q) ℂ)
     (V_r : Matrix (Fin q) (Fin r) ℂ) (σ : Fin r → ℂ) (w : Fin r → ℂ) :
-    dmdExactMode X' V_r σ w = (X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹)) *ᵥ w := rfl
+    dmdExactMode X' V_r σ w = (X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹)) *ᵥ w := by rfl
 
 /-- Matrix of exact DMD modes `Φ = X' * V_r * diagonal (σ⁻¹) * W`. -/
 noncomputable def dmdModeMatrix {n q r k : ℕ} (X' : Matrix (Fin n) (Fin q) ℂ)
@@ -608,7 +608,7 @@ noncomputable def dmdModeMatrix {n q r k : ℕ} (X' : Matrix (Fin n) (Fin q) ℂ
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdModeMatrix`. -/
 theorem dmdModeMatrix_def {n q r k : ℕ} (X' : Matrix (Fin n) (Fin q) ℂ)
     (V_r : Matrix (Fin q) (Fin r) ℂ) (σ : Fin r → ℂ) (W : Matrix (Fin r) (Fin k) ℂ) :
-    dmdModeMatrix X' V_r σ W = X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹) * W := rfl
+    dmdModeMatrix X' V_r σ W = X' * V_r * Matrix.diagonal (fun i ↦ (σ i)⁻¹) * W := by rfl
 
 /-- **Exact DMD eigenpair theorem**: if `w ≠ 0` is an eigenvector of `dmdReducedOpComplex` with
 nonzero eigenvalue `lam`, then `φ = dmdExactMode X' V_r σ w` is a nonzero eigenvector of
@@ -715,7 +715,7 @@ noncomputable def dmdModeAmplitudes {n r : ℕ} {𝕜 : Type*} [Field 𝕜] [Par
 theorem dmdModeAmplitudes_def {n r : ℕ} {𝕜 : Type*} [Field 𝕜] [PartialOrder 𝕜]
     [StarRing 𝕜] [StarOrderedRing 𝕜]
     (Phi : Matrix (Fin n) (Fin r) 𝕜) (x₁ : Fin n → 𝕜) :
-    dmdModeAmplitudes Phi x₁ = Phi.pinv *ᵥ x₁ := rfl
+    dmdModeAmplitudes Phi x₁ = Phi.pinv *ᵥ x₁ := by rfl
 
 /-- Paper forecast formula `(Phi * (diagonal lam) ^ k) *ᵥ b` (shifted by one step at `k = 1`). -/
 def dmdPaperForecast {n r : ℕ} {𝕜 : Type*} [Semiring 𝕜]
@@ -726,7 +726,7 @@ def dmdPaperForecast {n r : ℕ} {𝕜 : Type*} [Semiring 𝕜]
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdPaperForecast`. -/
 theorem dmdPaperForecast_def {n r : ℕ} {𝕜 : Type*} [Semiring 𝕜]
     (Phi : Matrix (Fin n) (Fin r) 𝕜) (lam : Fin r → 𝕜) (b : Fin r → 𝕜) (k : ℕ) :
-    dmdPaperForecast Phi lam b k = (Phi * (Matrix.diagonal lam) ^ k) *ᵥ b := rfl
+    dmdPaperForecast Phi lam b k = (Phi * (Matrix.diagonal lam) ^ k) *ᵥ b := by rfl
 
 /-- Repaired forecast formula `(Phi * (diagonal lam) ^ (k - 1)) *ᵥ b` for `1 ≤ k`. -/
 def dmdRepairedForecast {n r : ℕ} {𝕜 : Type*} [Semiring 𝕜]
@@ -737,7 +737,7 @@ def dmdRepairedForecast {n r : ℕ} {𝕜 : Type*} [Semiring 𝕜]
 /-- Definitional expansion of `Papers.arxiv_2301_05504.dmdRepairedForecast`. -/
 theorem dmdRepairedForecast_def {n r : ℕ} {𝕜 : Type*} [Semiring 𝕜]
     (Phi : Matrix (Fin n) (Fin r) 𝕜) (lam : Fin r → 𝕜) (b : Fin r → 𝕜) (k : ℕ) :
-    dmdRepairedForecast Phi lam b k = (Phi * (Matrix.diagonal lam) ^ (k - 1)) *ᵥ b := rfl
+    dmdRepairedForecast Phi lam b k = (Phi * (Matrix.diagonal lam) ^ (k - 1)) *ᵥ b := by rfl
 
 private lemma pow_mul_eq_mul_pow_diagonal {n r : ℕ} {𝕜 : Type*} [CommSemiring 𝕜]
     {A : Matrix (Fin n) (Fin n) 𝕜} {Phi : Matrix (Fin n) (Fin r) 𝕜} {lam : Fin r → 𝕜}
@@ -764,10 +764,10 @@ theorem dmdRepairedForecast_eq_pow_mulVec {n r k : ℕ} {𝕜 : Type*} [Field �
   rw [dmdRepairedForecast_def, dmdModeAmplitudes_def, Nat.add_sub_cancel,
     ← pow_mul_eq_mul_pow_diagonal hEig j, ← Matrix.mulVec_mulVec, hRecon]
 
-/-- **Erratum 1 counterexample**: for `Phi = 1`, `lam = ![2, 2]`, and `x₁ = ![1, 0]` on `Fin 2`
-(where `((2 : ℝ) • 1) * Phi = Phi * diagonal lam` and `Phi *ᵥ (Phi.pinv *ᵥ x₁) = x₁`), the
-paper's unshifted formula `dmdPaperForecast Phi lam b 1` evaluates to `![2, 0] ≠ x₁`, whereas
-`dmdRepairedForecast Phi lam b 1 = x₁`. -/
+/-- **Equation (2.12) indexing-shift counterexample**: for `Phi = 1`, `lam = ![2, 2]`, and
+`x₁ = ![1, 0]` on `Fin 2` (where `((2 : ℝ) • 1) * Phi = Phi * diagonal lam` and
+`Phi *ᵥ (Phi.pinv *ᵥ x₁) = x₁`), the paper's unshifted formula `dmdPaperForecast Phi lam b 1`
+evaluates to `![2, 0] ≠ x₁`, whereas `dmdRepairedForecast Phi lam b 1 = x₁`. -/
 theorem dmdPaperForecast_one_ne_init_fin_two :
     let Phi : Matrix (Fin 2) (Fin 2) ℝ := 1
     let lam : Fin 2 → ℝ := ![2, 2]

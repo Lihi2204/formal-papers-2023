@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Wang, Huishuai Zhang, Zhi-Ming Ma,
    Wei Chen, "Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed
-   Assumptions", arXiv:2305.18471 (v1), https://arxiv.org/abs/2305.18471. Original paper
+   Assumptions", arXiv:2305.18471 (v2), https://arxiv.org/abs/2305.18471. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Analytical Infrastructure for Theorem 5 (`(L₀, L₁)`-Smooth Divergence Counterexamples)
 
 Reusable analytical foundations for the 2D `C^2` glide-symmetric exponential counterexamples
-to Theorem 5 (`Main_Results.tex:422–425`, `Appendix.tex:635–680`) in `arXiv:2305.18471v1`:
+to Theorem 5 (`Main_Results.tex:422–425`, `Appendix.tex:635–680`) in `arXiv:2305.18471v2`:
 1. Dimension lift `EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin d)` (`2 ≤ d`) and exact
    scaling from `(L₀ = 0, L₁ = 1, η₀)` to arbitrary `0 ≤ L₀`, `0 < L₁`, `η > η₀ / L₁`.
 2. Symmetric `2 × 2` matrix operator-norm polynomial check, single-step Grönwall

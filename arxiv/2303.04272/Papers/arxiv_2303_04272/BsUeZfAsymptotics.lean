@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Somayeh Aghashahi, Zolfa Zeinalpour-Yazdi,
    Aliakbar Tadaion, Mahdi Boloursaz Mashhadi, Ahmed Elzanaty, "MU-Massive MIMO with Multiple
-   RISs: SINR Maximization and Asymptotic Analysis", arXiv:2303.04272 (v1),
-   https://arxiv.org/abs/2303.04272v1, DOI: https://doi.org/10.1109/LWC.2023.3256187. Original
+   RISs: SINR Maximization and Asymptotic Analysis", arXiv:2303.04272 (v2),
+   https://arxiv.org/abs/2303.04272v2, DOI: https://doi.org/10.1109/LWC.2023.3256187. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # Asymptotic Analysis of BS-UE-ZF Beamforming ($M \to \infty$)
 
-This module formalizes the asymptotic regime of Section III-A of `arXiv:2303.04272v1`
+This module formalizes the asymptotic regime of Section III-A of `arXiv:2303.04272v2`
 (*MU-Massive MIMO with Multiple RISs: SINR Maximization and Asymptotic Analysis*) under standard
 Lean axioms:
 - Proposition 1 (`pre_asymp`, Eqs. (9)–(13)): explicit block structure of $\mathbf{Q}_1
@@ -64,22 +64,37 @@ Lean axioms:
 
 ## Source correspondence
 
-- Section III-A (`Zeinalpour_WCL2022-1976.tex:473-560`, `arXiv:2303.04272v1`):
-  - , , , ,
-    ,  (lines 473–544) ↔ `SingleUeIdx`,
+- Section III-A (`Zeinalpour_WCL2022-1976.tex:473-560`, `arXiv:2303.04272v2`):
+  - Proposition 1 and Eqs. (9)–(13) (lines 473–544) ↔ `SingleUeIdx`,
     `singleUeChannelMatrix`, `singleUeGram_apply_*`, `strong_law_channel_gram_ae`,
     `strong_law_uncorrelated_properComplexGaussian_ae`,
     `tendsto_singleUe_gram`, `tendsto_singleUe_gram_inv`, `tendsto_singleUe_precoder`,
     `tendsto_singleUe_normalized_blockedSINR`, `proposition1_asymptotic_phase_eq`,
     `proposition1_maximizer_satisfies_phase_eq`,
     `proposition1_exists_maximizer_and_phase_eq`, `proposition1_end_to_end_ae`
-  -  (lines 551–558) ↔ `corollary1_asympPhaseRHS_one`,
+  - Corollary 1 (lines 551–558) ↔ `corollary1_asympPhaseRHS_one`,
     `corollary1_trivial_phase_eq_of_mem_Ico`, `corollary1_trivial_phase_eq`,
     `corollary1_arbitrary_phase_maximizes_sinr`
 
 ## Formalization Notes
 
-None.
+- Section III-A (`Zeinalpour_WCL2022-1976.tex:473-558`, `arXiv:2303.04272v2`): To avoid the
+  constant $1 / \sigma_{k,1}^2$ collapse of unnormalized $\mathbf{W}_{\mathrm{ZF}}$,
+  `tendsto_singleUe_normalized_blockedSINR` and `proposition1_end_to_end_ae` evaluate the
+  asymptotic SINR using the unit-power column-normalized beamformer
+  `bsUeZfNormalizedBlockedBeamformer`, whose limit $\mathbf{h}_{k,1}^H \mathbf{\Phi}_k
+  \mathbf{R}_k \mathbf{\Phi}_k^H \mathbf{h}_{k,1} / \sigma_{k,1}^2$ admits global maximizers,
+  with every maximizer satisfying Proposition 1's fixed-point system on the unit circle at
+  every index where the right-hand complex sum is nonzero
+  (`proposition1_maximizer_satisfies_phase_eq`, `proposition1_exists_maximizer_and_phase_eq`),
+  while `proposition1_asymptotic_phase_eq` verifies the paper's verbatim scale-invariance step
+  (Eqs. (12)–(13)).
+- Channel scaling (`Zeinalpour_WCL2022-1976.tex:371, 516-527`): The source writes
+  $\mathbf{H}_k^H \mathbf{H}_n \to \delta_{k,n}\mathbf{R}_k$ without an explicit $1/M$ factor
+  (corresponding to $1/\sqrt{M}$-normalized channel matrices); `strong_law_channel_gram_ae` and
+  `strong_law_uncorrelated_properComplexGaussian_ae` formalize the explicit $1/M$-scaled SLLN
+  hardening, while `tendsto_singleUe_gram` takes the unscaled matrix limit `hHH` matching
+  Eq. (11).
 -/
 
 public section

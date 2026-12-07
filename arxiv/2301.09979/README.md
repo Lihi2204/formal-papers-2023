@@ -1,5 +1,7 @@
 # General Sharp Upper Bounds on the Total Coalition Number (`arXiv:2301.09979`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of János Barát and Zoltán L. Blázsik, *"General sharp upper bounds on the
 total coalition number"* (`arXiv:2301.09979`). Every definition, construction, lemma, theorem,
 corollary, and remark in the paper is proved in `Papers/arxiv_2301_09979/` under standard Lean
@@ -73,7 +75,7 @@ sharp upper bounds on the total coalition number"* (`arXiv:2301.09979`).
 - **Title**: *General sharp upper bounds on the total coalition number*
 - **Author(s)**: János Barát, Zoltán L. Blázsik
 - **Copyright**: Copyright © 2023 János Barát, Zoltán L. Blázsik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.09979 (`arXiv:2301.09979`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2301.09979 (`arXiv:2301.09979v3`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

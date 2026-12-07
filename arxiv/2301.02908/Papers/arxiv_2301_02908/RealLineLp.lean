@@ -11,15 +11,16 @@ module
    README.md.
 -/
 
-public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Monotonicity
-public import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
-public import Mathlib.MeasureTheory.Function.LpSpace.Complete
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Papers.arxiv_2301_02908.LebesgueSpaces
 public import Papers.arxiv_2301_02908.Porosity
+
+import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
+import Mathlib.MeasureTheory.Function.LpSeminorm.Monotonicity
+import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
+import Mathlib.MeasureTheory.Function.LpSpace.Complete
+import Papers.arxiv_2301_02908.LebesgueSpaces
 
 /-!
 # Non-$\sigma$-Porous Unit-Interval Envelope Sets in $L^p(\mathbb{R})$
@@ -44,14 +45,14 @@ $L^p(\mathbb{R}, \tau)$ (Theorem 3.19 and the two concluding shift theorems) are
 ## Source correspondence
 
 * `main.tex`:
-  * Theorem 2.9 (`\label{thm3}`, lines 260–335)
+  * Theorem 2.9 (lines 260–335)
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_02908
 
@@ -92,7 +93,7 @@ private lemma lintegral_finset_sum_pi_ae {ι : Type*} (s : Finset ι)
       ih fun i hi ↦ hf i (Finset.mem_cons_of_mem hi)]
 
 /-- The closed unit interval $[m, m+1] \subset \mathbb{R}$ for $m \in \mathbb{Z}$. -/
-def unitIntervalSet (m : ℤ) : Set ℝ :=
+@[expose] def unitIntervalSet (m : ℤ) : Set ℝ :=
   Set.Icc (m : ℝ) ((m : ℝ) + 1)
 
 /-- Defining formula for `unitIntervalSet`. -/
@@ -107,7 +108,7 @@ theorem measurableSet_unitIntervalSet (m : ℤ) :
   measurableSet_Icc
 
 /-- The half-open unit interval $[m, m+1) \subset \mathbb{R}$ for $m \in \mathbb{Z}$. -/
-def unitIntervalIco (m : ℤ) : Set ℝ :=
+@[expose] def unitIntervalIco (m : ℤ) : Set ℝ :=
   Set.Ico (m : ℝ) ((m : ℝ) + 1)
 
 /-- Defining formula for `unitIntervalIco`. -/
@@ -174,7 +175,7 @@ theorem eLpNorm_indicator_unitIntervalSet_eq_Ico (p : ℝ≥0∞) (f : ℝ → �
 $\Theta_g := \{f \in L^p(\mathbb{R}, \tau) :
   \|f\chi_{[m,m+1]}\|_p \ge \|g\chi_{[m,m+1]}\|_p \text{ for all } m \in \mathbb{Z}\}$
 from **Theorem 2.9**. -/
-def thetaSetRealLp (p : ℝ≥0∞) (g : Lp ℂ p (volume : Measure ℝ)) :
+@[expose] def thetaSetRealLp (p : ℝ≥0∞) (g : Lp ℂ p (volume : Measure ℝ)) :
     Set (Lp ℂ p (volume : Measure ℝ)) :=
   {f : Lp ℂ p (volume : Measure ℝ) |
     ∀ m : ℤ,

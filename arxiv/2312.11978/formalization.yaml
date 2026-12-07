@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2312.11978"
     source_category: "arxiv"
     arxiv: "2312.11978"
+    arxiv_version: "v1"
     submitted_date: "2024-09-01"
     doi: "10.1016/j.acha.2024.101659"
     venue: "Applied and Computational Harmonic Analysis (Rank #167)"

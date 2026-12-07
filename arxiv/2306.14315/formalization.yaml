@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2306.14315"
     source_category: "arxiv"
     arxiv: "2306.14315"
+    arxiv_version: "v1"
     submitted_date: "2023-06-25"
     note: "Retrieved 2026-04-16 from staged arXiv:2306.14315 source (no separate vN version metadata file present)."
 

@@ -27,7 +27,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Basic
 # Explicit Examples and Discrepancy Counterexamples for Two-Dimensional Monomial Polyhedra
 
 This module formalizes Section 1.1 Examples 1 and 2 from
-Rasha Almughrabi, *Bergman Kernels of Two Dimensional Monomial Polyhedra* (`arXiv:2303.14268v3`),
+Rasha Almughrabi, *Bergman Kernels of Two Dimensional Monomial Polyhedra* (`arXiv:2303.14268v1`),
 together with three explicit counterexamples documenting source discrepancies, all proved under
 standard Lean axioms.
 

@@ -1,5 +1,7 @@
 # Generalization Analysis of an Unfolding Network for Analysis-Based Compressed Sensing
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, unrolling identities, Lipschitz perturbation
 bounds, covering-number and chaining estimates, and PAC Rademacher generalization error bounds in
 **Vicky Kouni and Yannis Panagakis**, *"Generalization analysis of an unfolding network for

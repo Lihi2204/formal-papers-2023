@@ -30,12 +30,12 @@ This module formalizes Section 4 (Examples 1, 2, and 3) of Mardal–Sogn–Zeinh
    `obsSubdomainOpens_subset_unitSquareOpens`, and `isBounded_unitSquareOpens`.
 2. **Coordinate partial derivatives and biharmonic operator**: `coordPartialDeriv`,
    `biharmonicOp`, and `laplacian_eq_sum_coordPartialDeriv`.
-3. **Example 1 (`\label{ex1}`, Forward Cosine Manufactured Solution)**: `ex1Sol`, `ex1Source`,
+3. **Example 1 (Forward Cosine Manufactured Solution)**: `ex1Sol`, `ex1Source`,
    smoothness (`contDiff_ex1Sol`), Laplacian/biharmonic eigenfunction identities
    (`laplacian_ex1Sol`, `biharmonic_ex1Sol`), homogeneous Neumann boundary derivatives on
    `∂((0, 1)²)` (`ex1Sol_neumann_boundary`), and strong-form / zero-residual identities for `L_1`
    (`ex1Sol_strong_form_and_zero_objective`).
-4. **Example 2 (`\label{prob:2DInverse3by3Lim}`, Inverse Sine Manufactured Solution)**:
+4. **Example 2 (Inverse Sine Manufactured Solution)**:
    `ex2Sol`, `ex2Prior`, homogeneous Dirichlet boundary condition on `∂((0, 1)²)`
    (`ex2Sol_dirichlet_boundary`, `ex2Sol_eq_zero_on_frontier`), `H²(Ω) ∩ H₀¹(Ω)` membership
    (`exists_ex2Sol_mem_h2ZeroTraceSubmodule`) together with non-vanishing boundary normal
@@ -44,7 +44,7 @@ This module formalizes Section 4 (Examples 1, 2, and 3) of Mardal–Sogn–Zeinh
    (`ex2_exact_optimality`), and tensor-product polynomial Laplacian containment
    (`tensorPolySpace`, `polynomial_laplacian_containment`,
    `polynomial_laplacian_containment_oneD`).
-5. **Example 3 (`\label{ex3}`, Shallow `tanh` Networks and `tanh''` Compatibility)**:
+5. **Example 3 (Shallow `tanh` Networks and `tanh''` Compatibility)**:
    `tanhSecondDeriv`, `shallowNet`, `shallowTanhNet`, derivatives of `Real.tanh`
    (`hasDerivAt_tanh`, `hasDerivAt_tanh_deriv`), and exact representation of `-Δ u_θ` as a
    width-`n` shallow network with activation `tanh'' = 2 tanh³ - 2 tanh`
@@ -70,15 +70,15 @@ This module formalizes Section 4 (Examples 1, 2, and 3) of Mardal–Sogn–Zeinh
 ## Source correspondence
 
 - `main.tex` (Section 4, lines 353–536):
-  - Example 1 (`\label{ex1}`, lines 367–380): `ex1Sol`, `ex1Source`, `contDiff_ex1Sol`,
+  - Example 1 (lines 367–380): `ex1Sol`, `ex1Source`, `contDiff_ex1Sol`,
     `laplacian_ex1Sol`, `biharmonic_ex1Sol`, `ex1Sol_neumann_boundary`,
     `ex1Sol_strong_form_and_zero_objective`.
-  - Example 2 (`\label{prob:2DInverse3by3Lim}`, lines 450–464): `obsSubdomainBox`,
+  - Example 2 (lines 450–464): `obsSubdomainBox`,
     `obsSubdomainOpens`, `ex2Sol`, `ex2Prior`, `ex2Sol_dirichlet_boundary`,
     `exists_ex2Sol_mem_h2ZeroTraceSubmodule`, `ex2Sol_nonzero_normal_deriv`,
     `neg_laplacian_ex2Sol`, `ex2_exact_optimality`, `tensorPolySpace`,
     `polynomial_laplacian_containment`.
-  - Example 3 (`\label{ex3}`, lines 502–509 and Table 5 caption line 525): `tanhSecondDeriv`,
+  - Example 3 (lines 502–509 and Table 5 caption line 525): `tanhSecondDeriv`,
     `shallowNet`, `shallowTanhNet`, `hasDerivAt_tanh`, `hasDerivAt_tanh_deriv`,
     `laplacian_shallowTanhNet`, `neg_laplacian_shallowTanhNet_eq_shallowNet`.
 -/
@@ -561,7 +561,7 @@ theorem ex1Sol_neumann_boundary (k : ℕ) (x : EuclideanSpace ℝ (Fin 2)) :
     · rw [partialDeriv_one_ex1Sol, hx1]; simp
     · rw [partialDeriv_one_ex1Sol, hx1, mul_one, Real.sin_nat_mul_pi]; simp
 
-/-- Strong-form biharmonic system (`\eqref{L1strong1Alt}`–`\eqref{L1strong3Alt}`) and pointwise
+/-- Strong-form biharmonic system (Eqs. (7)–(9)) and pointwise
 zero least-squares objective `L_1(ex1Sol k; -ex1Source k, ex1Sol k) = 0` for every `α : ℝ`. -/
 theorem ex1Sol_strong_form_and_zero_objective (k : ℕ) (α : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     -Δ (ex1Sol k) x = -ex1Source k x ∧
@@ -769,8 +769,8 @@ theorem neg_laplacian_ex2Sol (k : ℕ) (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Exact inverse-crime optimality in Example 2 (`main.tex`, lines 84, 217–219, 228–232,
 361–364, 452): `(ex2Sol k, ex2Prior k, 0)` annihilates every pointwise residual of `L_2` and
-satisfies both the variational (`\eqref{L2var1}`–`\eqref{L2var2}`) and saddle-point
-(`\eqref{L2var1Lag}`–`\eqref{L2var3Lag}`) optimality equations for all `β, γ : ℝ`. -/
+satisfies both the variational (Eqs. (10)–(11)) and saddle-point (Eqs. (12)–(14)) optimality
+equations for all `β, γ : ℝ`. -/
 theorem ex2_exact_optimality (k : ℕ) (β γ : ℝ) (v g μ : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     (γ ^ 2 * (-Δ (ex2Sol k) x - ex2Prior k x) ^ 2 +

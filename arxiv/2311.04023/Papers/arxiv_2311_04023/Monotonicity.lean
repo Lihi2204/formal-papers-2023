@@ -46,7 +46,7 @@ subcritical annulus-crossing phase of weight-dependent random connection models*
 ## Source correspondence
 
 - `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex`
-  (Section 2, `arXiv:2311.04023v2`):
+  (Section 2, `arXiv:2311.04023v3`):
   - Monotone coupling of $\mathcal{G}^\lambda$ and $\mathcal{G}^{\lambda'}$ under the monotonicity
     hypothesis: `wdrcmMeasure_mono_intensity`, `annulusCrossingProbReal_mono`,
     `badLongEdgeProbReal_mono`.

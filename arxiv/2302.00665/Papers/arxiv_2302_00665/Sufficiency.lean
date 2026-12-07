@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yalin Rao, Vivekananda Roy, "Necessary and
    sufficient conditions for posterior propriety for generalized linear mixed models",
-   arXiv:2302.00665 (v1), https://arxiv.org/abs/2302.00665v1. Original paper copyright (c) 2023
+   arXiv:2302.00665 (v2), https://arxiv.org/abs/2302.00665v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ for binomial, binary, and Poisson generalized linear mixed models (GLMMs).
 
 ## Source correspondence
 
-From `glmmpropriety_final.tex` (arXiv:2302.00665v1):
+From `glmmpropriety_final.tex` (arXiv:2302.00665v2):
 Section 2.1, Section 2.1.1, Section 2.2, and Appendix proofs
 (`\eqref{eq:binosuf}`–`\eqref{eq:cy_poisson3}`).
 

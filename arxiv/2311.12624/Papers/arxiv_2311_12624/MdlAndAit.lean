@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boumediene Hamzi, Marcus Hutter, Houman
    Owhadi, "Bridging Algorithmic Information Theory and Machine Learning: A New Approach to
-   Kernel Learning", arXiv:2311.12624 (v1), https://arxiv.org/abs/2311.12624, DOI:
+   Kernel Learning", arXiv:2311.12624 (v3), https://arxiv.org/abs/2311.12624, DOI:
    https://doi.org/10.13140/RG.2.2.36344.01285 10.1016/j.physd.2024.134153. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 This module formalizes Section 3 and Appendix B
 of Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *"Bridging Algorithmic Information Theory
-and Machine Learning: A New Approach to Kernel Learning"* (`arXiv:2311.12624v1`):
+and Machine Learning: A New Approach to Kernel Learning"* (`arXiv:2311.12624v3`):
 
 1. **Kolmogorov complexity and conditional compression**:
    - Existence of conditionally and unconditionally incompressible binary strings of every length

@@ -1,10 +1,12 @@
 # Combinatorial Proofs of Merca's Identities Involving the Sum of Different Parts Congruent to $r$ Modulo $m$ in All Partitions of $n$
 
-Lean 4 formalization of Cristina Ballantine, *"Combinatorial proofs of Merca's identities involving the sum of different parts congruent to $r$ modulo $m$ in all partitions of $n$"* (`arXiv:2303.06764v1`, `arXiv:2303.06764v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Cristina Ballantine, *"Combinatorial proofs of Merca's identities involving the sum of different parts congruent to $r$ modulo $m$ in all partitions of $n$"* (`arXiv:2303.06764v2`, `arXiv:2303.06764v2`).
 
 ## Formalization Notes
 
-Source preprint: Cristina Ballantine, *"Combinatorial proofs of Merca's identities involving the sum of different parts congruent to $r$ modulo $m$ in all partitions of $n$"*, `arXiv:2303.06764v1` (`arXiv:2303.06764v1`, 2023-03-12; `main.tex`).
+Source preprint: Cristina Ballantine, *"Combinatorial proofs of Merca's identities involving the sum of different parts congruent to $r$ modulo $m$ in all partitions of $n$"*, `arXiv:2303.06764v2` (`arXiv:2303.06764v2`, 2023-03-12; `main.tex`).
 
 All items below concern minor typographical slips or boundary-case omissions in compiled statements of `main.tex` under the paper's standing assumptions ($0 \le r < m$ for $a_{r,m}(n)$ and $0 < m$ for $s_m(n)$, with $p(x) = 0$ for $x < 0$). Each item is paired with a compiling counterexample to the literal printed formula on `Nat.Partition` and a proof of the amended identity.
 
@@ -56,7 +58,7 @@ All items below concern minor typographical slips or boundary-case omissions in 
 - **Title**: *Combinatorial proofs of theorems of Merca on the sum of different parts congruent to $r$ modulo $m$ in all partitions of $n$* (compiled `main.tex` title: *Combinatorial proofs of Merca's identities involving the sum of different parts congruent to $r$ modulo $m$ in all partitions of $n$*)
 - **Author(s)**: Cristina Ballantine
 - **Copyright**: Copyright © 2023 Cristina Ballantine (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.06764 (`arXiv:2303.06764v1`, `arXiv:2303.06764v1`, 2023-03-12); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2303.06764 (`arXiv:2303.06764v2`, `arXiv:2303.06764v2`, 2023-03-12); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

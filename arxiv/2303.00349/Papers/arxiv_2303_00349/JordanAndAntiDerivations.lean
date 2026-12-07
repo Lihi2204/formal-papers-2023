@@ -42,28 +42,29 @@ together with boundary and characteristic-$2$ counterexamples.
 
 ## Source correspondence
 
-Section 3, Remarks (2)(i)–(ii) of `main.tex` (`arXiv:2303.00349v1`),
+Section 3, Remarks 3.2(2)(i)–(ii) of `main.tex` (`arXiv:2303.00349v1`),
 proved under standard Lean axioms:
 - Definitions (`main.tex:243-250`): `jordanMul`, `IsJordanDerivation`,
   `isJordanDerivation_of_mem_derivationLieAlgebra`, `Derivation.isJordanDerivation`,
   `IsAntiDerivation`.
-- Remark (2)(i) (`main.tex:257`): `eq_zero_of_isAntiDerivation`,
+- Remarks 3.2(2)(i) (`main.tex:257`): `eq_zero_of_isAntiDerivation`,
   `exists_nonzero_isAntiDerivation_fin1`.
-- Remark (2)(ii) (`main.tex:259`):
+- Remarks 3.2(2)(ii) (`main.tex:259`):
   `mem_derivationLieAlgebra_of_isJordanDerivation_of_isRightRegular_two`,
   `mem_derivationLieAlgebra_of_isJordanDerivation`,
   `isJordanDerivation_iff_mem_derivationLieAlgebra`.
 
 ## Formalization Notes
 
-Remark (2)(ii) (`main.tex:259` in `arXiv:2303.00349v1`) states over an arbitrary field $K$ that
+Remarks 3.2(2)(ii) (`main.tex:259` in `arXiv:2303.00349v1`) states over an arbitrary field $K$ that
 every Jordan derivation of $Z(\Gamma)$ is a derivation. When $(2 : K) = 0$, this fails for every
 nonempty finite simple graph $\Gamma$, including the connected $2$-vertex tree $A_2$ over
 $\mathbb{F}_2$: for $i_0 \in V$, $\Theta(x) = \mathrm{vertexCoord}_{i_0}(x) \cdot c^{i_0}$ is a
 Jordan derivation (by `vertexCoord_mul` and centrality of $c^{i_0}$) that is not a derivation
 (`exists_isJordanDerivation_not_mem_derivationLieAlgebra_of_two_eq_zero`,
-`exists_isJordanDerivation_not_derivation_typeA2_zmod2`). When $2 \in K$ is regular, Remark (2)(ii)
-holds for every finite simple graph (`mem_derivationLieAlgebra_of_isJordanDerivation`).
+`exists_isJordanDerivation_not_derivation_typeA2_zmod2`). When $2 \in K$ is regular,
+Remarks 3.2(2)(ii) holds for every finite simple graph
+(`mem_derivationLieAlgebra_of_isJordanDerivation`).
 -/
 
 public section

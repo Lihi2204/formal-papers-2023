@@ -14,41 +14,46 @@ public import PaperLib.Optimization.FirstOrder.AcceleratedProximal
 public import PaperLib.Optimization.MonotoneOperator.Yosida
 public import Papers.arxiv_2302_10573.SparseMvsk
 
-import TauCeti.Analysis.Convex.EffectiveDomain
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import Papers.arxiv_2302_10573.FistaIndicatorRate
 
 /-!
-# FISTA Convergence Rate, Simplex Projection, and MVSK Optimizer Sets
+# MVSK FISTA Convergence Rates, Projection, and Sparse Optimizer Sets
 
-Formalization of Section 4.0 (`\label{sub_sec_fista}`, `MVSK.tex:772-868`) of Andries Steenkamp,
-*Convex
-scalarizations of the mean-variance-skewness-kurtosis problem in portfolio selection*,
-`arXiv:2302.10573v1`.
+Formalization of Section 4.1 (`MVSK.tex:772-868`) of Andries Steenkamp,
+*Convex scalarizations of the mean-variance-skewness-kurtosis problem in portfolio selection*,
+`arXiv:2302.10573v1`. Specializes the global and local-ball Beck Theorem 10.34 indicator FISTA
+theorems from `FistaIndicatorRate.lean` to MVSK objectives.
 
 ## Main declarations
 
-- **Indicator FISTA specialization (Beck Theorem 10.34, `MVSK.tex:773-780`)**:
-  uses canonical `MonotoneOperator.indicatorEReal` with bridges `indicatorEReal_isProper`,
-  `indicatorEReal_lowerSemicontinuous`, `indicatorEReal_convex_epigraph`,
-  `compositeObj_indicatorEReal_eq`, and `fista_indicator_rate_of_smooth_convex`. (Note that
-  `MVSK.tex:779` calls `L_F` the Lipschitz constant of `F_λ`, whereas Beck Theorem 10.34 requires
-  global Lipschitz continuity of `∇ F_λ`.)
-- **Unconditional Markowitz quadratic FISTA `O(1 / k^2)` rate**: `mvskGradientSub`,
-  `scalarizedMvsk_quadratic_fista_rate`, `scalarizedMvsk_quadratic_fista_rate_portfolioSimplex`,
-  `scalarizedMvsk_quadratic_fista_rate_portfolioCube`,
-  `scalarizedMvsk_quadratic_fista_rate_subSimplex`.
-- **Projection, sparse warm starts & optimizer sets (`MVSK.tex:784,844,851-865`)**:
+- **MVSK FISTA `O(1 / k^2)` rates (general, quartic, and Markowitz quadratic)**:
+  `mvskGradientSub`, `mvskLipConst`, `mvskLipConst_pos`, `mvskLipConst_three_mul_pos`,
+  `norm_mvskGradient_sub_le_on_closedBall`, `portfolioSimplex_subset_closedBall`,
+  `portfolioCube_subset_closedBall`, `subSimplex_subset_closedBall`, `subCube_subset_closedBall`,
+  `scalarizedMvsk_fista_rate_of_convexOn_closedBall`,
+  `scalarizedMvsk_fista_rate_of_posCoefCond_ball`,
+  `scalarizedMvsk_quartic_fista_rate`, `scalarizedMvsk_quartic_fista_rate_portfolioSimplex`,
+  `scalarizedMvsk_quartic_fista_rate_portfolioCube`,
+  `scalarizedMvsk_quartic_fista_rate_subSimplex`, `scalarizedMvsk_quartic_fista_rate_subCube`,
+  and Markowitz specializations `scalarizedMvsk_quadratic_fista_rate*`.
+- **Projection, sparse warm starts & optimizer sets (`MVSK.tex:784,813-867`)**:
   `fistaProjection`, `fistaProjection_mem`, `fistaProjection_norm_le`, `fistaProjection_eq_iff`,
-  `sparseWarmStartCandidates`, `fistaMvskIter`, `fistaOptimizerSet`, `fistaOptimizerSimplexSet`,
-  `fistaOptimizerCubeSet`, `fistaOptimizerSparseSimplexSet`, `fistaOptimizerSparseCubeSet`,
-  `fistaSubSimplex_mem_sparseSimplexSet`.
+  `fistaSubSimplexWarmStart`, `fistaSubCubeWarmStart`, `sparseWarmStartCandidates`,
+  `sparseWarmStartCandidatesCube`, `supportPrunedSubsets`, `fistaMvskIter`, `fistaMvskSubIter`,
+  `fistaOptimizerSet`, `fistaOptimizerSimplexSet`, `fistaOptimizerCubeSet`,
+  `IsSparseFistaOptimizer`, `fistaOptimizerSparseSimplexSet`, `fistaOptimizerSparseCubeSet`,
+  `fistaOptimizerSparseSimplexSetCanonical`, `fistaOptimizerSparseCubeSetCanonical`,
+  `exists_isSparseFistaOptimizer_of_nonempty`, `fistaSubSimplex_mem_sparseSimplexSet`,
+  `fistaSubCube_mem_sparseCubeSet`, `fistaOptimizerSparseSimplexSetCanonical_nonempty`,
+  `fistaOptimizerSparseCubeSetCanonical_nonempty`,
+  `exists_mem_sparseCubeSetCanonical_subIter_of_full_support`.
 
 ## Formalization Notes
 
 None in this module (`MVSK.tex:779` refers to `L_F` as the Lipschitz constant of `F_λ` rather
-than `∇ F_λ`, which is stated directly via `hg_lip` on `g` in
-`fista_indicator_rate_of_smooth_convex`).
+than `∇ F_λ`, handled via explicit gradient Lipschitz bounds on `g = ∇ F_λ`).
 -/
 
 public section
@@ -58,122 +63,7 @@ namespace Papers.arxiv_2302_10573
 open Filter MeasureTheory Set
 open scoped BigOperators NNReal RealInnerProductSpace Topology
 
-/-! ### 1. Indicator Function and Beck–Teboulle FISTA `O(1 / k^2)` Specialization -/
-
-section FistaIndicatorRate
-
-private lemma indicatorEReal_ne_top_iff {H : Type*} {S : Set H} {x : H} :
-    MonotoneOperator.indicatorEReal S x ≠ ⊤ ↔ x ∈ S := by
-  by_cases hx : x ∈ S <;> simp [hx]
-
-private lemma indicatorEReal_ne_bot {H : Type*} (S : Set H) (x : H) :
-    MonotoneOperator.indicatorEReal S x ≠ ⊥ := by
-  by_cases hx : x ∈ S <;> simp [hx]
-
-/-- `MonotoneOperator.indicatorEReal S` is proper when `S.Nonempty`. -/
-theorem indicatorEReal_isProper {H : Type*} {S : Set H} (hs : S.Nonempty) :
-    TauCeti.IsProper (MonotoneOperator.indicatorEReal S) :=
-  TauCeti.isProper_iff.mpr
-    ⟨indicatorEReal_ne_bot S, let ⟨x₀, hx₀⟩ := hs; ⟨x₀, indicatorEReal_ne_top_iff.mpr hx₀⟩⟩
-
-/-- `MonotoneOperator.indicatorEReal S` is lower semicontinuous when `S` is closed. -/
-theorem indicatorEReal_lowerSemicontinuous {H : Type*} [TopologicalSpace H] {S : Set H}
-    (hs : IsClosed S) : LowerSemicontinuous (MonotoneOperator.indicatorEReal S) := by
-  rw [lowerSemicontinuous_iff_isOpen_preimage]
-  intro a
-  rcases lt_or_ge a 0 with ha0 | ha0
-  · have heq : (MonotoneOperator.indicatorEReal S ⁻¹' Set.Ioi a) = Set.univ := by
-      ext x; by_cases hx : x ∈ S <;> simp [hx, ha0, ha0.trans (EReal.coe_lt_top (0 : ℝ))]
-    rw [heq]; exact isOpen_univ
-  · rcases eq_or_lt_of_le (le_top (a := a)) with rfl | hatop
-    · have heq : (MonotoneOperator.indicatorEReal S ⁻¹' Set.Ioi (⊤ : EReal)) = ∅ := by
-        ext x; simp
-      rw [heq]; exact isOpen_empty
-    · have heq : (MonotoneOperator.indicatorEReal S ⁻¹' Set.Ioi a) = Sᶜ := by
-        ext x; by_cases hx : x ∈ S
-        · simp [hx, ha0.not_gt]
-        · simp [hx, hatop]
-      rw [heq]; exact hs.isOpen_compl
-
-/-- Epigraph convexity of `MonotoneOperator.indicatorEReal S` when `S` is convex. -/
-theorem indicatorEReal_convex_epigraph {H : Type*} [AddCommMonoid H] [Module ℝ H] {S : Set H}
-    (hs : Convex ℝ S) :
-    Convex ℝ {p : H × ℝ | MonotoneOperator.indicatorEReal S p.1 ≤ p.2} := by
-  classical
-  have heq : {p : H × ℝ | MonotoneOperator.indicatorEReal S p.1 ≤ p.2} =
-      {p : H × ℝ | (if p.1 ∈ S then ((0 : ℝ) : EReal) else ⊤) ≤ p.2} := by
-    ext ⟨x, r⟩; by_cases hx : x ∈ S <;> simp [hx]
-  rw [heq]
-  exact TauCeti.convexOn_iff_convex_epigraph_ite.mp (convexOn_const (0 : ℝ) hs)
-
-/-- Composite objective `f + MonotoneOperator.indicatorEReal S` reduces to `f` on `S`. -/
-theorem compositeObj_indicatorEReal_eq {H : Type*} (f : H → ℝ) {S : Set H} {x : H}
-    (hx : x ∈ S) : TauCeti.compositeObj f (MonotoneOperator.indicatorEReal S) x = f x := by
-  rw [TauCeti.compositeObj_def, MonotoneOperator.indicatorEReal_of_mem hx,
-    EReal.toReal_zero, add_zero]
-
-private lemma inner_grad_le_of_convexOn_hasGradientAt {H : Type*} [NormedAddCommGroup H]
-    [InnerProductSpace ℝ H] [CompleteSpace H] {f : H → ℝ} {g : H → H}
-    (hf_conv : ConvexOn ℝ Set.univ f) (hf_grad : ∀ x, HasGradientAt f (g x) x) (y z : H) :
-    f y + ⟪g y, z - y⟫ ≤ f z := by
-  let φ : ℝ → ℝ := fun t ↦ f (y + t • (z - y))
-  have hγ : HasDerivAt (fun t : ℝ ↦ y + t • (z - y)) (z - y) 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (z - y)).const_add y
-  have hφ : HasDerivAt φ ⟪g y, z - y⟫ 0 := by
-    have hd := (hf_grad y).hasFDerivAt.comp_hasDerivAt_of_eq 0 hγ (by simp)
-    simpa only [Function.comp_def, InnerProductSpace.toDual_apply_apply] using hd
-  have hslope : Tendsto (slope φ 0) (𝓝[>] 0) (𝓝 ⟪g y, z - y⟫) :=
-    (hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi).mp hφ.hasDerivWithinAt
-  have hev : ∀ᶠ t : ℝ in 𝓝[>] 0, slope φ 0 t ≤ f z - f y := by
-    filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with t ht
-    have hcomb : y + t • (z - y) = (1 - t) • y + t • z := by
-      rw [smul_sub, sub_smul, one_smul]; abel
-    have hconv := hf_conv.2 (Set.mem_univ y) (Set.mem_univ z)
-      (sub_nonneg.mpr ht.2.le) ht.1.le (sub_add_cancel 1 t)
-    have hφt : φ t ≤ (1 - t) * f y + t * f z := by simpa only [φ, hcomb, smul_eq_mul] using hconv
-    rw [slope_def_field, show φ 0 = f y by simp [φ], sub_zero, div_le_iff₀ ht.1]
-    linarith
-  linarith [le_of_tendsto hslope hev]
-
-/-- **FISTA `O(1 / k^2)` specialization (Beck Theorem 10.34, `MVSK.tex:773-780`)**. -/
-theorem fista_indicator_rate_of_smooth_convex {H : Type*} [NormedAddCommGroup H]
-    [InnerProductSpace ℝ H] [CompleteSpace H] {S : Set H} (hS_closed : IsClosed S)
-    (hS_conv : Convex ℝ S) (hS_ne : S.Nonempty) {f : H → ℝ} {g : H → H} {L : ℝ} (hL : 0 < L)
-    (hf_conv : ConvexOn ℝ Set.univ f) (hf_grad : ∀ x, HasGradientAt f (g x) x)
-    (hg_lip : ∀ x y, ‖g x - g y‖ ≤ L * ‖x - y‖) (x₀ : H) {xStar : H} (hxStar : xStar ∈ S)
-    {k : ℕ} (hk : 1 ≤ k) :
-    let γ : ℝ≥0 := ⟨L⁻¹, inv_nonneg.mpr hL.le⟩
-    let x := TauCeti.fistaX g (MonotoneOperator.indicatorEReal S) γ TauCeti.nesterovWeight x₀
-    x k ∈ S ∧ f (x k) - f xStar ≤ 2 * L * ‖x₀ - xStar‖ ^ 2 / ((k : ℝ) + 1) ^ 2 := by
-  intro γ x
-  have hγ : 0 < γ := NNReal.coe_pos.mp (inv_pos.mpr hL)
-  have hγL : (γ : ℝ) * L ≤ 1 := by change L⁻¹ * L ≤ 1; rw [inv_mul_cancel₀ hL.ne']
-  have hψ := indicatorEReal_isProper hS_ne
-  have hlsc := indicatorEReal_lowerSemicontinuous hS_closed
-  have hconv := indicatorEReal_convex_epigraph hS_conv
-  have htraj := TauCeti.isAcceleratedProxGradSeq_fista g (MonotoneOperator.indicatorEReal S) γ
-    TauCeti.isNesterovWeightSeq_nesterovWeight x₀
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
-  have hxk_top := TauCeti.apply_x_succ_ne_top_of_isAcceleratedProxGradSeq hψ hlsc hconv hγ htraj m
-  have hxk : x (m + 1) ∈ S := indicatorEReal_ne_top_iff.mp hxk_top
-  refine ⟨hxk, ?_⟩
-  have hf_deriv : ∀ w, HasFDerivAt f (innerSL ℝ (g w)) w := fun w ↦ by
-    convert (hf_grad w).hasFDerivAt using 1
-    ext v; simp [innerSL_apply_apply, InnerProductSpace.toDual_apply_apply]
-  have hrate := TauCeti.compositeObj_sub_le_of_isAcceleratedProxGradSeq_nesterovWeight
-    hψ hlsc hconv hγ
-    (fun w y ↦ TauCeti.apply_le_add_inner_add_div_norm_sq hf_deriv hg_lip y w)
-    (inner_grad_le_of_convexOn_hasGradientAt hf_conv hf_grad) hγL htraj
-    (indicatorEReal_ne_top_iff.mpr hxStar) hk
-  rw [compositeObj_indicatorEReal_eq f hxk, compositeObj_indicatorEReal_eq f hxStar] at hrate
-  refine hrate.trans_eq ?_
-  change 2 * ‖x₀ - xStar‖ ^ 2 / (L⁻¹ * ((↑(m + 1) : ℝ) + 1) ^ 2) =
-    2 * L * ‖x₀ - xStar‖ ^ 2 / ((↑(m + 1) : ℝ) + 1) ^ 2
-  field_simp [hL.ne']
-
-end FistaIndicatorRate
-
-/-! ### 2. Unconditional Markowitz Quadratic FISTA `O(1 / k^2)` Specialization -/
+/-! ### 1. MVSK FISTA `O(1 / k^2)` Specializations (Quadratic, Quartic, and Local-Ball) -/
 
 section QuadraticMvskFista
 
@@ -441,6 +331,559 @@ theorem scalarizedMvsk_quadratic_fista_rate_subSimplex {Ω : Type*} [MeasurableS
   exact fista_indicator_rate_of_smooth_convex (isClosed_subSimplex U) (convex_subSimplex U)
     (subSimplex_nonempty_iff.mpr hU) hL hf_conv hf_grad hlip x₀ hxStar hk
 
+private lemma integrable_coord_mul_g {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ : Measure Ω}
+    {R : Ω → EuclideanSpace ℝ (Fin n)} {k : ℕ} (hk : 1 ≤ k) (hR : MemLp R k μ)
+    {g : Ω → ℝ} (hg_meas : AEStronglyMeasurable g μ) {C : ℝ} (hC : 0 ≤ C)
+    (hg_bnd : ∀ ω, ‖R ω‖ * |g ω| ≤ C * ‖R ω‖ ^ k) (i : Fin n) :
+    Integrable (fun ω ↦ R ω i * g ω) μ := by
+  have hdom : Integrable (fun ω ↦ C * ‖R ω‖ ^ k) μ :=
+    (hR.integrable_norm_pow (by exact_mod_cast (by omega : k ≠ 0))).const_mul C
+  have h1 := (hR.continuousLinearMap_comp (EuclideanSpace.proj (𝕜 := ℝ) i)).aestronglyMeasurable
+  refine hdom.mono (h1.mul hg_meas) (ae_of_all μ fun ω ↦ ?_)
+  rw [Real.norm_eq_abs, abs_mul, Real.norm_of_nonneg (mul_nonneg hC (pow_nonneg (norm_nonneg _) _))]
+  exact (mul_le_mul_of_nonneg_right (PiLp.norm_apply_le (R ω) i) (abs_nonneg (g ω))).trans
+    (hg_bnd ω)
+
+private lemma norm_integral_coord_mul_le {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ : Measure Ω}
+    {R : Ω → EuclideanSpace ℝ (Fin n)} {k : ℕ} (hk : 1 ≤ k) (hR : MemLp R k μ)
+    {g : Ω → ℝ} (hg_meas : AEStronglyMeasurable g μ) {C : ℝ} (hC : 0 ≤ C)
+    (hg_bnd : ∀ ω, ‖R ω‖ * |g ω| ≤ C * ‖R ω‖ ^ k) :
+    ‖(WithLp.toLp 2 fun i : Fin n ↦ ∫ ω, R ω i * g ω ∂μ : EuclideanSpace ℝ (Fin n))‖ ≤
+      C * ∫ ω, ‖R ω‖ ^ k ∂μ := by
+  let u : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 fun i ↦ ∫ ω, R ω i * g ω ∂μ
+  have hint : ∀ i : Fin n, Integrable (fun ω ↦ R ω i * g ω) μ :=
+    integrable_coord_mul_g hk hR hg_meas hC hg_bnd
+  have hid : ∀ ω, g ω * ⟪R ω, u⟫ = ∑ i : Fin n, (R ω i * g ω) * u i := fun ω ↦ by
+    rw [PiLp.inner_apply (R ω) u]; simp only [RCLike.inner_apply, conj_trivial, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ ↦ by ring
+  by_cases hu0 : ‖u‖ = 0
+  · change ‖u‖ ≤ C * ∫ ω, ‖R ω‖ ^ k ∂μ
+    rw [hu0]; exact mul_nonneg hC (integral_nonneg fun _ ↦ pow_nonneg (norm_nonneg _) _)
+  · have hu_pos : 0 < ‖u‖ := (norm_nonneg u).lt_of_ne' hu0
+    have hsq : ‖u‖ ^ 2 = ∫ ω, g ω * ⟪R ω, u⟫ ∂μ := by
+      rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply]
+      simp_rw [RCLike.inner_apply, conj_trivial, hid,
+        integral_finsetSum _ fun i _ ↦ (hint i).mul_const _, integral_mul_const]
+      exact Finset.sum_congr rfl fun i _ ↦ by simp [u]
+    have hint_gu : Integrable (fun ω ↦ g ω * ⟪R ω, u⟫) μ := by
+      simp_rw [hid]; exact integrable_finsetSum _ fun i _ ↦ (hint i).mul_const _
+    have hdom : Integrable (fun ω ↦ C * ‖R ω‖ ^ k * ‖u‖) μ :=
+      ((hR.integrable_norm_pow (by exact_mod_cast (by omega : k ≠ 0))).const_mul C).mul_const ‖u‖
+    have hcs : ∫ ω, g ω * ⟪R ω, u⟫ ∂μ ≤ (C * ∫ ω, ‖R ω‖ ^ k ∂μ) * ‖u‖ := by
+      calc ∫ ω, g ω * ⟪R ω, u⟫ ∂μ
+          ≤ ∫ ω, C * ‖R ω‖ ^ k * ‖u‖ ∂μ := integral_mono hint_gu hdom fun ω ↦ by
+            have hu := abs_real_inner_le_norm (R ω) u
+            calc g ω * ⟪R ω, u⟫ ≤ |g ω| * |⟪R ω, u⟫| :=
+                  (le_abs_self _).trans (by rw [abs_mul])
+              _ ≤ |g ω| * (‖R ω‖ * ‖u‖) := by gcongr
+              _ = (‖R ω‖ * |g ω|) * ‖u‖ := by ring
+              _ ≤ (C * ‖R ω‖ ^ k) * ‖u‖ := mul_le_mul_of_nonneg_right (hg_bnd ω) (norm_nonneg u)
+        _ = (C * ∫ ω, ‖R ω‖ ^ k ∂μ) * ‖u‖ := by
+            rw [integral_mul_const, integral_const_mul]
+    rw [← hsq, sq] at hcs
+    exact le_of_mul_le_mul_right hcs hu_pos
+
+private lemma aesm_inner_fista {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ : Measure Ω}
+    {k : ENNReal} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR : MemLp R k μ)
+    (z : EuclideanSpace ℝ (Fin n)) : AEStronglyMeasurable (fun ω ↦ ⟪R ω, z⟫) μ := by
+  have h0 := (hR.continuousLinearMap_comp
+    ((InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))) z)).aestronglyMeasurable
+  simpa only [InnerProductSpace.toDual_apply_apply, real_inner_comm] using h0
+
+/-- Lipschitz constant of `mvskGradient M R μ lam` on `Metric.closedBall 0 rho` (`0 ≤ rho`),
+plus `+ 1` to ensure strict positivity (`MVSK.tex:777-780`). -/
+@[expose] noncomputable def mvskLipConst {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω) (lam : Fin 4 → ℝ) (rho : ℝ) : ℝ :=
+  2 * |lam 1| * (∫ ω, ‖R ω‖ ^ 2 ∂μ) +
+    6 * |lam 2| * rho * (∫ ω, ‖R ω‖ ^ 3 ∂μ) +
+    12 * |lam 3| * rho ^ 2 * (∫ ω, ‖R ω‖ ^ 4 ∂μ) + 1
+
+/-- Strict positivity `0 < mvskLipConst R μ lam rho` whenever `0 ≤ rho`. -/
+theorem mvskLipConst_pos {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω) (lam : Fin 4 → ℝ) {rho : ℝ}
+    (hrho : 0 ≤ rho) : 0 < mvskLipConst R μ lam rho := by
+  dsimp [mvskLipConst]
+  have hi2 : 0 ≤ ∫ ω, ‖R ω‖ ^ 2 ∂μ := integral_nonneg fun _ ↦ pow_nonneg (norm_nonneg _) _
+  have hi3 : 0 ≤ ∫ ω, ‖R ω‖ ^ 3 ∂μ := integral_nonneg fun _ ↦ pow_nonneg (norm_nonneg _) _
+  have hi4 : 0 ≤ ∫ ω, ‖R ω‖ ^ 4 ∂μ := integral_nonneg fun _ ↦ pow_nonneg (norm_nonneg _) _
+  positivity
+
+/-- FISTA iterate trajectory on domain `S` for `scalarizedMvsk M R μ lam`. -/
+@[expose] noncomputable def fistaMvskIter {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
+    (lam : Fin 4 → ℝ) (S : Set (EuclideanSpace ℝ (Fin n))) (γ : ℝ≥0)
+    (x₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
+  TauCeti.fistaX (mvskGradient M R μ lam) (MonotoneOperator.indicatorEReal S) γ
+    TauCeti.nesterovWeight x₀ k
+
+private lemma integrable_coord_mul_inner_sq {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ : Measure Ω}
+    {R : Ω → EuclideanSpace ℝ (Fin n)} (hR3 : MemLp R 3 μ) (i : Fin n)
+    (z : EuclideanSpace ℝ (Fin n)) : Integrable (fun ω ↦ R ω i * ⟪R ω, z⟫ ^ 2) μ := by
+  have hdom : Integrable (fun ω ↦ ‖z‖ ^ 2 * ‖R ω‖ ^ 3) μ :=
+    (hR3.integrable_norm_pow (by decide)).const_mul _
+  have h1 := (hR3.continuousLinearMap_comp (EuclideanSpace.proj (𝕜 := ℝ) i)).aestronglyMeasurable
+  have h2 : AEStronglyMeasurable (fun ω ↦ ⟪R ω, z⟫ ^ 2) μ := (aesm_inner_fista hR3 z).pow 2
+  refine hdom.mono (h1.mul h2) (ae_of_all μ fun ω ↦ ?_)
+  have hi : |R ω i| ≤ ‖R ω‖ := PiLp.norm_apply_le (R ω) i
+  have hin : |⟪R ω, z⟫| ≤ ‖R ω‖ * ‖z‖ := abs_real_inner_le_norm (R ω) z
+  rw [Real.norm_eq_abs, abs_mul, abs_pow, Real.norm_of_nonneg (by positivity)]
+  calc |R ω i| * |⟪R ω, z⟫| ^ 2 ≤ ‖R ω‖ * (‖R ω‖ * ‖z‖) ^ 2 := by gcongr
+    _ = ‖z‖ ^ 2 * ‖R ω‖ ^ 3 := by ring
+
+private lemma integrable_coord_mul_inner_cube {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR4 : MemLp R 4 μ) (i : Fin n)
+    (z : EuclideanSpace ℝ (Fin n)) : Integrable (fun ω ↦ R ω i * ⟪R ω, z⟫ ^ 3) μ := by
+  have hdom : Integrable (fun ω ↦ ‖z‖ ^ 3 * ‖R ω‖ ^ 4) μ :=
+    (hR4.integrable_norm_pow (by decide)).const_mul _
+  have h1 := (hR4.continuousLinearMap_comp (EuclideanSpace.proj (𝕜 := ℝ) i)).aestronglyMeasurable
+  have h2 : AEStronglyMeasurable (fun ω ↦ ⟪R ω, z⟫ ^ 3) μ := (aesm_inner_fista hR4 z).pow 3
+  refine hdom.mono (h1.mul h2) (ae_of_all μ fun ω ↦ ?_)
+  have hi : |R ω i| ≤ ‖R ω‖ := PiLp.norm_apply_le (R ω) i
+  have hin : |⟪R ω, z⟫| ≤ ‖R ω‖ * ‖z‖ := abs_real_inner_le_norm (R ω) z
+  rw [Real.norm_eq_abs, abs_mul, abs_pow, Real.norm_of_nonneg (by positivity)]
+  calc |R ω i| * |⟪R ω, z⟫| ^ 3 ≤ ‖R ω‖ * (‖R ω‖ * ‖z‖) ^ 3 := by gcongr
+    _ = ‖z‖ ^ 3 * ‖R ω‖ ^ 4 := by ring
+
+/-- Local Lipschitz bound for the full 4-moment MVSK gradient `mvskGradient M R μ lam` on
+`Metric.closedBall 0 rho` (`0 ≤ rho`). -/
+theorem norm_mvskGradient_sub_le_on_closedBall {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ) (hR3 : MemLp R 3 μ)
+    (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) (lam : Fin 4 → ℝ) {rho : ℝ}
+    (hrho : 0 ≤ rho) {x y : EuclideanSpace ℝ (Fin n)}
+    (hx : x ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) rho)
+    (hy : y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) rho) :
+    ‖mvskGradient M R μ lam x - mvskGradient M R μ lam y‖ ≤
+      mvskLipConst R μ lam rho * ‖x - y‖ := by
+  rw [Metric.mem_closedBall, dist_zero_right] at hx hy
+  let g₁ : Ω → ℝ := fun ω ↦ ⟪R ω, x - y⟫
+  let g₂ : Ω → ℝ := fun ω ↦ ⟪R ω, x⟫ ^ 2 - ⟪R ω, y⟫ ^ 2
+  let g₃ : Ω → ℝ := fun ω ↦ ⟪R ω, x⟫ ^ 3 - ⟪R ω, y⟫ ^ 3
+  let u₁ : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 fun i ↦ ∫ ω, R ω i * g₁ ω ∂μ
+  let u₂ : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 fun i ↦ ∫ ω, R ω i * g₂ ω ∂μ
+  let u₃ : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 fun i ↦ ∫ ω, R ω i * g₃ ω ∂μ
+  have hg1_meas : AEStronglyMeasurable g₁ μ := aesm_inner_fista hR2 (x - y)
+  have hg2_meas : AEStronglyMeasurable g₂ μ :=
+    ((aesm_inner_fista hR3 x).pow 2).sub ((aesm_inner_fista hR3 y).pow 2)
+  have hg3_meas : AEStronglyMeasurable g₃ μ :=
+    ((aesm_inner_fista hR4 x).pow 3).sub ((aesm_inner_fista hR4 y).pow 3)
+  have hg1_bnd : ∀ ω, ‖R ω‖ * |g₁ ω| ≤ ‖x - y‖ * ‖R ω‖ ^ 2 := fun ω ↦ by
+    have h := abs_real_inner_le_norm (R ω) (x - y)
+    calc ‖R ω‖ * |⟪R ω, x - y⟫| ≤ ‖R ω‖ * (‖R ω‖ * ‖x - y‖) := by gcongr
+      _ = ‖x - y‖ * ‖R ω‖ ^ 2 := by ring
+  have hg2_bnd : ∀ ω, ‖R ω‖ * |g₂ ω| ≤ (2 * rho * ‖x - y‖) * ‖R ω‖ ^ 3 := fun ω ↦ by
+    have heq : g₂ ω = (⟪R ω, x⟫ + ⟪R ω, y⟫) * ⟪R ω, x - y⟫ := by
+      dsimp [g₂]; rw [inner_sub_right]; ring
+    have hax : |⟪R ω, x⟫| ≤ rho * ‖R ω‖ := by
+      calc |⟪R ω, x⟫| ≤ ‖R ω‖ * ‖x‖ := abs_real_inner_le_norm (R ω) x
+        _ ≤ ‖R ω‖ * rho := by gcongr
+        _ = rho * ‖R ω‖ := mul_comm _ _
+    have hay : |⟪R ω, y⟫| ≤ rho * ‖R ω‖ := by
+      calc |⟪R ω, y⟫| ≤ ‖R ω‖ * ‖y‖ := abs_real_inner_le_norm (R ω) y
+        _ ≤ ‖R ω‖ * rho := by gcongr
+        _ = rho * ‖R ω‖ := mul_comm _ _
+    have hsum : |⟪R ω, x⟫ + ⟪R ω, y⟫| ≤ 2 * rho * ‖R ω‖ :=
+      (abs_add_le _ _).trans (by linarith)
+    have hdiff : |⟪R ω, x - y⟫| ≤ ‖R ω‖ * ‖x - y‖ := abs_real_inner_le_norm (R ω) (x - y)
+    calc ‖R ω‖ * |g₂ ω| = ‖R ω‖ * (|⟪R ω, x⟫ + ⟪R ω, y⟫| * |⟪R ω, x - y⟫|) := by
+          rw [heq, abs_mul]
+      _ ≤ ‖R ω‖ * ((2 * rho * ‖R ω‖) * (‖R ω‖ * ‖x - y‖)) := by gcongr
+      _ = (2 * rho * ‖x - y‖) * ‖R ω‖ ^ 3 := by ring
+  have hg3_bnd : ∀ ω, ‖R ω‖ * |g₃ ω| ≤ (3 * rho ^ 2 * ‖x - y‖) * ‖R ω‖ ^ 4 := fun ω ↦ by
+    have heq : g₃ ω = (⟪R ω, x⟫ ^ 2 + ⟪R ω, x⟫ * ⟪R ω, y⟫ + ⟪R ω, y⟫ ^ 2) * ⟪R ω, x - y⟫ := by
+      dsimp [g₃]; rw [inner_sub_right]; ring
+    have hax : |⟪R ω, x⟫| ≤ rho * ‖R ω‖ := by
+      calc |⟪R ω, x⟫| ≤ ‖R ω‖ * ‖x‖ := abs_real_inner_le_norm (R ω) x
+        _ ≤ ‖R ω‖ * rho := by gcongr
+        _ = rho * ‖R ω‖ := mul_comm _ _
+    have hay : |⟪R ω, y⟫| ≤ rho * ‖R ω‖ := by
+      calc |⟪R ω, y⟫| ≤ ‖R ω‖ * ‖y‖ := abs_real_inner_le_norm (R ω) y
+        _ ≤ ‖R ω‖ * rho := by gcongr
+        _ = rho * ‖R ω‖ := mul_comm _ _
+    have hquad : |⟪R ω, x⟫ ^ 2 + ⟪R ω, x⟫ * ⟪R ω, y⟫ + ⟪R ω, y⟫ ^ 2| ≤
+        3 * rho ^ 2 * ‖R ω‖ ^ 2 := by
+      calc |⟪R ω, x⟫ ^ 2 + ⟪R ω, x⟫ * ⟪R ω, y⟫ + ⟪R ω, y⟫ ^ 2|
+          ≤ |⟪R ω, x⟫ ^ 2 + ⟪R ω, x⟫ * ⟪R ω, y⟫| + |⟪R ω, y⟫ ^ 2| := abs_add_le _ _
+        _ ≤ |⟪R ω, x⟫ ^ 2| + |⟪R ω, x⟫ * ⟪R ω, y⟫| + |⟪R ω, y⟫ ^ 2| := by
+            gcongr; exact abs_add_le _ _
+        _ = |⟪R ω, x⟫| ^ 2 + |⟪R ω, x⟫| * |⟪R ω, y⟫| + |⟪R ω, y⟫| ^ 2 := by
+            simp only [abs_pow, abs_mul]
+        _ ≤ (rho * ‖R ω‖) ^ 2 + (rho * ‖R ω‖) * (rho * ‖R ω‖) + (rho * ‖R ω‖) ^ 2 := by
+            gcongr
+        _ = 3 * rho ^ 2 * ‖R ω‖ ^ 2 := by ring
+    have hdiff : |⟪R ω, x - y⟫| ≤ ‖R ω‖ * ‖x - y‖ := abs_real_inner_le_norm (R ω) (x - y)
+    calc ‖R ω‖ * |g₃ ω|
+          = ‖R ω‖ * (|⟪R ω, x⟫ ^ 2 + ⟪R ω, x⟫ * ⟪R ω, y⟫ + ⟪R ω, y⟫ ^ 2| * |⟪R ω, x - y⟫|) := by
+            rw [heq, abs_mul]
+      _ ≤ ‖R ω‖ * ((3 * rho ^ 2 * ‖R ω‖ ^ 2) * (‖R ω‖ * ‖x - y‖)) := by gcongr
+      _ = (3 * rho ^ 2 * ‖x - y‖) * ‖R ω‖ ^ 4 := by ring
+  have hu1 : ‖u₁‖ ≤ ‖x - y‖ * ∫ ω, ‖R ω‖ ^ 2 ∂μ :=
+    norm_integral_coord_mul_le (by decide) hR2 hg1_meas (norm_nonneg _) hg1_bnd
+  have hu2 : ‖u₂‖ ≤ 2 * rho * ‖x - y‖ * ∫ ω, ‖R ω‖ ^ 3 ∂μ :=
+    norm_integral_coord_mul_le (by decide) hR3 hg2_meas (by positivity) hg2_bnd
+  have hu3 : ‖u₃‖ ≤ 3 * rho ^ 2 * ‖x - y‖ * ∫ ω, ‖R ω‖ ^ 4 ∂μ :=
+    norm_integral_coord_mul_le (by decide) hR4 hg3_meas (by positivity) hg3_bnd
+  have hdiff : mvskGradient M R μ lam x - mvskGradient M R μ lam y =
+      (2 * lam 1) • u₁ - (3 * lam 2) • u₂ + (4 * lam 3) • u₃ := by
+    ext i
+    simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+      mvskGradient_apply, u₁, u₂, u₃]
+    have hs1 : ∫ ω, R ω i * ⟪R ω, x⟫ ∂μ - ∫ ω, R ω i * ⟪R ω, y⟫ ∂μ = ∫ ω, R ω i * g₁ ω ∂μ := by
+      rw [← integral_sub (integrable_coord_mul_inner hR2 i x) (integrable_coord_mul_inner hR2 i y)]
+      refine integral_congr_ae (ae_of_all μ fun ω ↦ ?_); simp [g₁, inner_sub_right, mul_sub]
+    have hs2 : ∫ ω, R ω i * ⟪R ω, x⟫ ^ 2 ∂μ - ∫ ω, R ω i * ⟪R ω, y⟫ ^ 2 ∂μ =
+        ∫ ω, R ω i * g₂ ω ∂μ := by
+      have hsub := integral_congr_ae (ae_of_all μ fun ω ↦ show
+        R ω i * ⟪R ω, x⟫ ^ 2 - R ω i * ⟪R ω, y⟫ ^ 2 = R ω i * g₂ ω by dsimp [g₂]; ring)
+      rw [← hsub]
+      exact (integral_sub
+        (integrable_coord_mul_inner_sq hR3 i x) (integrable_coord_mul_inner_sq hR3 i y)).symm
+    have hs3 : ∫ ω, R ω i * ⟪R ω, x⟫ ^ 3 ∂μ - ∫ ω, R ω i * ⟪R ω, y⟫ ^ 3 ∂μ =
+        ∫ ω, R ω i * g₃ ω ∂μ := by
+      have hsub := integral_congr_ae (ae_of_all μ fun ω ↦ show
+        R ω i * ⟪R ω, x⟫ ^ 3 - R ω i * ⟪R ω, y⟫ ^ 3 = R ω i * g₃ ω by dsimp [g₃]; ring)
+      rw [← hsub]
+      exact (integral_sub
+        (integrable_coord_mul_inner_cube hR4 i x) (integrable_coord_mul_inner_cube hR4 i y)).symm
+    linear_combination 2 * lam 1 * hs1 - 3 * lam 2 * hs2 + 4 * lam 3 * hs3
+  rw [hdiff]
+  calc ‖(2 * lam 1) • u₁ - (3 * lam 2) • u₂ + (4 * lam 3) • u₃‖
+      ≤ ‖(2 * lam 1) • u₁ - (3 * lam 2) • u₂‖ + ‖(4 * lam 3) • u₃‖ := norm_add_le _ _
+    _ ≤ (‖(2 * lam 1) • u₁‖ + ‖(3 * lam 2) • u₂‖) + ‖(4 * lam 3) • u₃‖ := by
+        gcongr; exact norm_sub_le _ _
+    _ = 2 * |lam 1| * ‖u₁‖ + 3 * |lam 2| * ‖u₂‖ + 4 * |lam 3| * ‖u₃‖ := by
+        simp only [norm_smul, Real.norm_eq_abs, abs_mul]
+        norm_num
+    _ ≤ 2 * |lam 1| * (‖x - y‖ * ∫ ω, ‖R ω‖ ^ 2 ∂μ) +
+          3 * |lam 2| * (2 * rho * ‖x - y‖ * ∫ ω, ‖R ω‖ ^ 3 ∂μ) +
+          4 * |lam 3| * (3 * rho ^ 2 * ‖x - y‖ * ∫ ω, ‖R ω‖ ^ 4 ∂μ) := by
+        gcongr
+    _ ≤ mvskLipConst R μ lam rho * ‖x - y‖ := by
+        dsimp [mvskLipConst]; nlinarith [norm_nonneg (x - y)]
+
+/-- Containment `portfolioSimplex n ⊆ Metric.closedBall 0 1`. -/
+theorem portfolioSimplex_subset_closedBall (n : ℕ) :
+    portfolioSimplex n ⊆ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) 1 := by
+  intro w hw
+  rw [Metric.mem_closedBall, dist_zero_right]
+  have hsq : ‖w‖ ^ 2 ≤ 1 := by
+    rw [PiLp.norm_sq_eq_of_L2]
+    have hle : ∀ i : Fin n, ‖w i‖ ^ 2 ≤ w i := fun i ↦ by
+      have hi0 : 0 ≤ w i := hw.1 i
+      have hi1 : w i ≤ 1 := by
+        simpa [hw.2] using Finset.single_le_sum (fun j _ ↦ hw.1 j) (Finset.mem_univ i)
+      rw [Real.norm_of_nonneg hi0]
+      nlinarith
+    exact (Finset.sum_le_sum fun i _ ↦ hle i).trans_eq hw.2
+  nlinarith [norm_nonneg w]
+
+/-- Containment `portfolioCube n ⊆ Metric.closedBall 0 (Real.sqrt n)`. -/
+theorem portfolioCube_subset_closedBall (n : ℕ) :
+    portfolioCube n ⊆ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (Real.sqrt n) := by
+  intro w hw
+  rw [Metric.mem_closedBall, dist_zero_right]
+  have hsq : ‖w‖ ^ 2 ≤ (n : ℝ) := by
+    rw [PiLp.norm_sq_eq_of_L2]
+    have hle : ∀ i : Fin n, ‖w i‖ ^ 2 ≤ 1 := fun i ↦ by
+      have hi : |w i| ≤ 1 := mem_portfolioCube_iff_abs.mp hw i
+      rw [Real.norm_eq_abs]
+      nlinarith [abs_nonneg (w i)]
+    exact (Finset.sum_le_sum fun i _ ↦ hle i).trans_eq (by simp)
+  exact Real.le_sqrt_of_sq_le hsq
+
+/-- Containment `subSimplex U ⊆ Metric.closedBall 0 1`. -/
+theorem subSimplex_subset_closedBall {n : ℕ} (U : Finset (Fin n)) :
+    subSimplex U ⊆ Metric.closedBall (0 : EuclideanSpace ℝ U) 1 := by
+  intro x hx
+  rw [Metric.mem_closedBall, dist_zero_right]
+  have hsq : ‖x‖ ^ 2 ≤ 1 := by
+    rw [PiLp.norm_sq_eq_of_L2]
+    have hle : ∀ i : U, ‖x i‖ ^ 2 ≤ x i := fun i ↦ by
+      have hi0 : 0 ≤ x i := hx.1 i
+      have hi1 : x i ≤ 1 := by
+        rw [← hx.2]; exact Finset.single_le_sum (fun j _ ↦ hx.1 j) (Finset.mem_univ i)
+      rw [Real.norm_of_nonneg hi0]
+      nlinarith
+    exact (Finset.sum_le_sum fun i _ ↦ hle i).trans_eq hx.2
+  nlinarith [norm_nonneg x]
+
+/-- Containment `subCube U ⊆ Metric.closedBall 0 (Real.sqrt U.card)`. -/
+theorem subCube_subset_closedBall {n : ℕ} (U : Finset (Fin n)) :
+    subCube U ⊆ Metric.closedBall (0 : EuclideanSpace ℝ U) (Real.sqrt U.card) := by
+  intro x hx
+  rw [Metric.mem_closedBall, dist_zero_right]
+  have hsq : ‖x‖ ^ 2 ≤ (U.card : ℝ) := by
+    rw [PiLp.norm_sq_eq_of_L2]
+    have hle : ∀ i : U, ‖x i‖ ^ 2 ≤ 1 := fun i ↦ by
+      have hi : |x i| ≤ 1 := abs_le.mpr (hx i)
+      rw [Real.norm_eq_abs]
+      nlinarith [abs_nonneg (x i)]
+    exact (Finset.sum_le_sum fun i _ ↦ hle i).trans_eq (by simp)
+  exact Real.le_sqrt_of_sq_le hsq
+
+private lemma radius_nonneg_of_subset_closedBall {H : Type*} [NormedAddCommGroup H]
+    {S : Set H} (hS_ne : S.Nonempty) {r : ℝ} (hS_sub : S ⊆ Metric.closedBall (0 : H) r) :
+    0 ≤ r := by
+  obtain ⟨s, hs⟩ := hS_ne
+  have hsm := hS_sub hs
+  rw [Metric.mem_closedBall, dist_zero_right] at hsm
+  exact (norm_nonneg s).trans hsm
+
+/-- Strict positivity `0 < mvskLipConst R μ lam (3 * r)` whenever `S.Nonempty` and
+`S ⊆ Metric.closedBall 0 r`. -/
+theorem mvskLipConst_three_mul_pos {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω) (lam : Fin 4 → ℝ)
+    {S : Set (EuclideanSpace ℝ (Fin n))} (hS_ne : S.Nonempty) {r : ℝ}
+    (hS_sub : S ⊆ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) r) :
+    0 < mvskLipConst R μ lam (3 * r) :=
+  mvskLipConst_pos R μ lam (by linarith [radius_nonneg_of_subset_closedBall hS_ne hS_sub])
+
+/-- **General 4-moment MVSK FISTA `O(1 / k^2)` theorem (`MVSK.tex:773-780`)**: holds for any
+`lam : Fin 4 → ℝ` whenever `scalarizedMvsk M R μ lam` is convex on `Metric.closedBall 0 (3 * r)`
+containing the bounded closed convex domain `S ⊆ Metric.closedBall 0 r`. -/
+theorem scalarizedMvsk_fista_rate_of_convexOn_closedBall {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ) (hR3 : MemLp R 3 μ)
+    (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) (lam : Fin 4 → ℝ)
+    {S : Set (EuclideanSpace ℝ (Fin n))} (hS_closed : IsClosed S) (hS_conv : Convex ℝ S)
+    (hS_ne : S.Nonempty) {r : ℝ} (hS_sub : S ⊆ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) r)
+    (hconv : ConvexOn ℝ (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (3 * r))
+      (scalarizedMvsk M R μ lam))
+    {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ S)
+    {xStar : EuclideanSpace ℝ (Fin n)} (hxStar : xStar ∈ S) {k : ℕ} (hk : 1 ≤ k) :
+    let L : ℝ := mvskLipConst R μ lam (3 * r)
+    let γ : ℝ≥0 := ⟨L⁻¹, inv_nonneg.mpr (mvskLipConst_three_mul_pos R μ lam hS_ne hS_sub).le⟩
+    let x := fistaMvskIter M R μ lam S γ x₀
+    x k ∈ S ∧ scalarizedMvsk M R μ lam (x k) - scalarizedMvsk M R μ lam xStar ≤
+      2 * L * ‖x₀ - xStar‖ ^ 2 / ((k : ℝ) + 1) ^ 2 := by
+  have hr_nn : 0 ≤ r := radius_nonneg_of_subset_closedBall hS_ne hS_sub
+  have hL : 0 < mvskLipConst R μ lam (3 * r) := mvskLipConst_three_mul_pos R μ lam hS_ne hS_sub
+  exact fista_indicator_rate_of_smooth_convex_closedBall hS_closed hS_conv hS_ne hS_sub hL hconv
+    (fun w _ ↦ hasGradientAt_scalarizedMvsk hR2 hR3 hR4 M lam w)
+    (fun u hu v hv ↦ norm_mvskGradient_sub_le_on_closedBall hR2 hR3 hR4 M lam (by linarith) hu hv)
+    hx₀ hxStar hk
+
+/-- **General 4-moment MVSK FISTA `O(1 / k^2)` theorem under `posCoefCond` on the 3r-ball**:
+allows nonzero skewness `lam 2 > 0` and kurtosis `lam 3 > 0`. -/
+theorem scalarizedMvsk_fista_rate_of_posCoefCond_ball {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ) (hR3 : MemLp R 3 μ)
+    (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) {lam : Fin 4 → ℝ} {a b : ℝ}
+    {S : Set (EuclideanSpace ℝ (Fin n))} (hS_closed : IsClosed S) (hS_conv : Convex ℝ S)
+    (hS_ne : S.Nonempty) {r : ℝ} (hS_sub : S ⊆ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) r)
+    (h1 : 0 ≤ lam 1) (h2 : 0 ≤ lam 2) (h3 : 0 ≤ lam 3) (hab : a ≤ b)
+    (hcond : posCoefCond lam a b)
+    (hbnd : ∀ w ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (3 * r),
+      ∀ᵐ ω ∂μ, ⟪R ω, w⟫ ∈ Set.Icc a b)
+    {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ S)
+    {xStar : EuclideanSpace ℝ (Fin n)} (hxStar : xStar ∈ S) {k : ℕ} (hk : 1 ≤ k) :
+    let L : ℝ := mvskLipConst R μ lam (3 * r)
+    let γ : ℝ≥0 := ⟨L⁻¹, inv_nonneg.mpr (mvskLipConst_three_mul_pos R μ lam hS_ne hS_sub).le⟩
+    let x := fistaMvskIter M R μ lam S γ x₀
+    x k ∈ S ∧ scalarizedMvsk M R μ lam (x k) - scalarizedMvsk M R μ lam xStar ≤
+      2 * L * ‖x₀ - xStar‖ ^ 2 / ((k : ℝ) + 1) ^ 2 :=
+  scalarizedMvsk_fista_rate_of_convexOn_closedBall hR2 hR3 hR4 M lam hS_closed hS_conv hS_ne
+    hS_sub (convexOn_scalarizedMvsk_of_posCoefCond hR2 hR3 hR4 M (convex_closedBall _ _) h1 h2 h3
+      hab hcond hbnd) hx₀ hxStar hk
+
+private lemma convexOn_scalarizedMvsk_univ_of_quartic_cond {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ) (hR3 : MemLp R 3 μ)
+    (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) {lam : Fin 4 → ℝ} (h1 : 0 ≤ lam 1)
+    (h2 : 0 ≤ lam 2) (h3 : 0 ≤ lam 3)
+    (hcond : lam 2 = 0 ∨ (0 < lam 3 ∧ lam 2 ≤ Real.sqrt (8 / 3 * lam 1 * lam 3))) :
+    ConvexOn ℝ Set.univ (scalarizedMvsk M R μ lam) := by
+  rcases hcond with hl2 | ⟨hl3, hle⟩
+  · refine convexOn_of_mvskHessian_posSemidef hR2 hR3 hR4 M lam convex_univ fun _ _ ↦
+      mvskHessian_posSemidef_of_ae_phiScalar_nonneg hR2 hR3 hR4 (ae_of_all μ fun ω ↦ ?_)
+    simp only [phiScalar_def, hl2, mul_zero, zero_mul, sub_zero]
+    positivity
+  · exact convexOn_scalarizedMvsk_univ_of_case_ii hR2 hR3 hR4 M h1 h2 hl3 hle
+
+/-- **Unconditional quartic MVSK FISTA `O(1 / k^2)` theorem (`MVSK.tex:773-780`)**: applies to
+both `lam 2 = 0, 0 ≤ lam 3` (mean-variance-kurtosis, including `lam 3 > 0`) and full 4-moment
+condition (ii) `0 < lam 3 ∧ lam 2 ≤ √(8/3 * lam 1 * lam 3)`. -/
+theorem scalarizedMvsk_quartic_fista_rate {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ) (hR3 : MemLp R 3 μ)
+    (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) {lam : Fin 4 → ℝ} (h1 : 0 ≤ lam 1)
+    (h2 : 0 ≤ lam 2) (h3 : 0 ≤ lam 3)
+    (hcond : lam 2 = 0 ∨ (0 < lam 3 ∧ lam 2 ≤ Real.sqrt (8 / 3 * lam 1 * lam 3)))
+    {S : Set (EuclideanSpace ℝ (Fin n))} (hS_closed : IsClosed S) (hS_conv : Convex ℝ S)
+    (hS_ne : S.Nonempty) {r : ℝ} (hS_sub : S ⊆ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) r)
+    {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ S)
+    {xStar : EuclideanSpace ℝ (Fin n)} (hxStar : xStar ∈ S) {k : ℕ} (hk : 1 ≤ k) :
+    let L : ℝ := mvskLipConst R μ lam (3 * r)
+    let γ : ℝ≥0 := ⟨L⁻¹, inv_nonneg.mpr (mvskLipConst_three_mul_pos R μ lam hS_ne hS_sub).le⟩
+    let x := fistaMvskIter M R μ lam S γ x₀
+    x k ∈ S ∧ scalarizedMvsk M R μ lam (x k) - scalarizedMvsk M R μ lam xStar ≤
+      2 * L * ‖x₀ - xStar‖ ^ 2 / ((k : ℝ) + 1) ^ 2 :=
+  scalarizedMvsk_fista_rate_of_convexOn_closedBall hR2 hR3 hR4 M lam hS_closed hS_conv hS_ne
+    hS_sub ((convexOn_scalarizedMvsk_univ_of_quartic_cond hR2 hR3 hR4 M h1 h2 h3 hcond).subset
+      (Set.subset_univ _) (convex_closedBall _ _)) hx₀ hxStar hk
+
+/-- Unconditional quartic MVSK FISTA `O(1 / k^2)` rate on `portfolioSimplex n`. -/
+theorem scalarizedMvsk_quartic_fista_rate_portfolioSimplex {Ω : Type*} [MeasurableSpace Ω]
+    {n : ℕ} (hn : 0 < n) {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ)
+    (hR3 : MemLp R 3 μ) (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) {lam : Fin 4 → ℝ}
+    (h1 : 0 ≤ lam 1) (h2 : 0 ≤ lam 2) (h3 : 0 ≤ lam 3)
+    (hcond : lam 2 = 0 ∨ (0 < lam 3 ∧ lam 2 ≤ Real.sqrt (8 / 3 * lam 1 * lam 3)))
+    {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ portfolioSimplex n)
+    {xStar : EuclideanSpace ℝ (Fin n)} (hxStar : xStar ∈ portfolioSimplex n)
+    {k : ℕ} (hk : 1 ≤ k) :
+    let L : ℝ := mvskLipConst R μ lam 3
+    let γ : ℝ≥0 := ⟨L⁻¹, inv_nonneg.mpr (mvskLipConst_pos R μ lam (by norm_num)).le⟩
+    let x := TauCeti.fistaX (mvskGradient M R μ lam)
+      (MonotoneOperator.indicatorEReal (portfolioSimplex n)) γ TauCeti.nesterovWeight x₀
+    x k ∈ portfolioSimplex n ∧
+      scalarizedMvsk M R μ lam (x k) - scalarizedMvsk M R μ lam xStar ≤
+        2 * L * ‖x₀ - xStar‖ ^ 2 / ((k : ℝ) + 1) ^ 2 := by
+  simpa only [fistaMvskIter, show (3 : ℝ) * 1 = 3 by norm_num] using
+    scalarizedMvsk_quartic_fista_rate hR2 hR3 hR4 M h1 h2 h3 hcond
+      (isCompact_portfolioSimplex n).isClosed (convex_portfolioSimplex n)
+      (portfolioSimplex_nonempty_iff.mpr hn) (portfolioSimplex_subset_closedBall n)
+      hx₀ hxStar hk
+
+/-- Unconditional quartic MVSK FISTA `O(1 / k^2)` rate on `portfolioCube n`. -/
+theorem scalarizedMvsk_quartic_fista_rate_portfolioCube {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ) (hR3 : MemLp R 3 μ)
+    (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) {lam : Fin 4 → ℝ} (h1 : 0 ≤ lam 1)
+    (h2 : 0 ≤ lam 2) (h3 : 0 ≤ lam 3)
+    (hcond : lam 2 = 0 ∨ (0 < lam 3 ∧ lam 2 ≤ Real.sqrt (8 / 3 * lam 1 * lam 3)))
+    {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ portfolioCube n)
+    {xStar : EuclideanSpace ℝ (Fin n)} (hxStar : xStar ∈ portfolioCube n)
+    {k : ℕ} (hk : 1 ≤ k) :
+    let L : ℝ := mvskLipConst R μ lam (3 * Real.sqrt n)
+    let γ : ℝ≥0 := ⟨L⁻¹, inv_nonneg.mpr (mvskLipConst_pos R μ lam (by positivity)).le⟩
+    let x := TauCeti.fistaX (mvskGradient M R μ lam)
+      (MonotoneOperator.indicatorEReal (portfolioCube n)) γ TauCeti.nesterovWeight x₀
+    x k ∈ portfolioCube n ∧
+      scalarizedMvsk M R μ lam (x k) - scalarizedMvsk M R μ lam xStar ≤
+        2 * L * ‖x₀ - xStar‖ ^ 2 / ((k : ℝ) + 1) ^ 2 :=
+  scalarizedMvsk_quartic_fista_rate hR2 hR3 hR4 M h1 h2 h3 hcond
+    (isCompact_portfolioCube n).isClosed (convex_portfolioCube n)
+    (portfolioCube_nonempty n) (portfolioCube_subset_closedBall n) hx₀ hxStar hk
+
+private lemma hasGradientAt_scalarizedMvskSub {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ) (hR3 : MemLp R 3 μ)
+    (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) (U : Finset (Fin n)) (lam : Fin 4 → ℝ)
+    (w : EuclideanSpace ℝ U) :
+    HasGradientAt (scalarizedMvskSub U M R μ lam) (mvskGradientSub U M R μ lam w) w := by
+  have heq_f : scalarizedMvskSub U M R μ lam =
+      fun y ↦ scalarizedMvsk M R μ lam (liftSub U y) := funext fun y ↦
+    (scalarizedMvsk_liftSub U M R μ lam y).symm
+  rw [heq_f, hasGradientAt_iff_hasFDerivAt]
+  have hL_fderiv : HasFDerivAt (liftSubLinear U : EuclideanSpace ℝ U →ₗ[ℝ]
+      EuclideanSpace ℝ (Fin n)) (LinearMap.toContinuousLinearMap (liftSubLinear U)) w :=
+    (LinearMap.toContinuousLinearMap (liftSubLinear U)).hasFDerivAt
+  convert (hasGradientAt_scalarizedMvsk hR2 hR3 hR4 M lam (liftSub U w)).hasFDerivAt.comp w
+    hL_fderiv using 1
+  · rfl
+  · ext v
+    simp only [ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap',
+      liftSubLinear_apply, InnerProductSpace.toDual_apply_apply]
+    change ⟪mvskGradientSub U M R μ lam w, v⟫ =
+      ⟪mvskGradient M R μ lam (liftSub U w), liftSub U v⟫
+    rw [inner_liftSub_eq, mvskGradientSub_def]
+
+private lemma norm_liftSub_eq {n : ℕ} (U : Finset (Fin n)) (u : EuclideanSpace ℝ U) :
+    ‖liftSub U u‖ = ‖u‖ := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), PiLp.norm_sq_eq_of_L2,
+    PiLp.norm_sq_eq_of_L2]
+  rw [sum_liftSub_eq U (fun i ↦ ‖liftSub U u i‖ ^ 2)
+    fun i hi ↦ by simp [liftSub_apply_notMem _ hi]]
+  exact Finset.sum_congr rfl fun i _ ↦ by simp [i.2]
+
+private lemma norm_mvskGradientSub_sub_le_on_closedBall {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ) (hR3 : MemLp R 3 μ)
+    (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) (U : Finset (Fin n)) (lam : Fin 4 → ℝ)
+    {rho : ℝ} (hrho : 0 ≤ rho) {u v : EuclideanSpace ℝ U}
+    (hu : u ∈ Metric.closedBall (0 : EuclideanSpace ℝ U) rho)
+    (hv : v ∈ Metric.closedBall (0 : EuclideanSpace ℝ U) rho) :
+    ‖mvskGradientSub U M R μ lam u - mvskGradientSub U M R μ lam v‖ ≤
+      mvskLipConst R μ lam rho * ‖u - v‖ := by
+  have hle : ‖mvskGradientSub U M R μ lam u - mvskGradientSub U M R μ lam v‖ ≤
+      ‖mvskGradient M R μ lam (liftSub U u) - mvskGradient M R μ lam (liftSub U v)‖ := by
+    have heq : mvskGradientSub U M R μ lam u - mvskGradientSub U M R μ lam v =
+        restrictSub U (mvskGradient M R μ lam (liftSub U u) -
+          mvskGradient M R μ lam (liftSub U v)) := by ext i; rfl
+    rw [heq]; exact norm_restrictSub_le U _
+  have hu_lift : liftSub U u ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) rho := by
+    rw [Metric.mem_closedBall, dist_zero_right, norm_liftSub_eq]
+    rwa [Metric.mem_closedBall, dist_zero_right] at hu
+  have hv_lift : liftSub U v ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) rho := by
+    rw [Metric.mem_closedBall, dist_zero_right, norm_liftSub_eq]
+    rwa [Metric.mem_closedBall, dist_zero_right] at hv
+  have hdiff_lift : ‖liftSub U u - liftSub U v‖ = ‖u - v‖ := by
+    rw [← liftSubLinear_apply, ← liftSubLinear_apply, ← map_sub, liftSubLinear_apply,
+      norm_liftSub_eq]
+  calc ‖mvskGradientSub U M R μ lam u - mvskGradientSub U M R μ lam v‖
+      ≤ ‖mvskGradient M R μ lam (liftSub U u) - mvskGradient M R μ lam (liftSub U v)‖ := hle
+    _ ≤ mvskLipConst R μ lam rho * ‖liftSub U u - liftSub U v‖ :=
+        norm_mvskGradient_sub_le_on_closedBall hR2 hR3 hR4 M lam hrho hu_lift hv_lift
+    _ = mvskLipConst R μ lam rho * ‖u - v‖ := by rw [hdiff_lift]
+
+/-- Unconditional quartic MVSK FISTA `O(1 / k^2)` rate on `subSimplex U`. -/
+theorem scalarizedMvsk_quartic_fista_rate_subSimplex {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    {U : Finset (Fin n)} (hU : U.Nonempty) {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)}
+    (hR2 : MemLp R 2 μ) (hR3 : MemLp R 3 μ) (hR4 : MemLp R 4 μ)
+    (M : EuclideanSpace ℝ (Fin n)) {lam : Fin 4 → ℝ} (h1 : 0 ≤ lam 1) (h2 : 0 ≤ lam 2)
+    (h3 : 0 ≤ lam 3) (hcond : lam 2 = 0 ∨ (0 < lam 3 ∧ lam 2 ≤ Real.sqrt (8 / 3 * lam 1 * lam 3)))
+    {x₀ : EuclideanSpace ℝ U} (hx₀ : x₀ ∈ subSimplex U)
+    {xStar : EuclideanSpace ℝ U} (hxStar : xStar ∈ subSimplex U) {k : ℕ} (hk : 1 ≤ k) :
+    let L : ℝ := mvskLipConst R μ lam 3
+    let γ : ℝ≥0 := ⟨L⁻¹, inv_nonneg.mpr (mvskLipConst_pos R μ lam (by norm_num)).le⟩
+    let x := TauCeti.fistaX (mvskGradientSub U M R μ lam)
+      (MonotoneOperator.indicatorEReal (subSimplex U)) γ TauCeti.nesterovWeight x₀
+    x k ∈ subSimplex U ∧
+      scalarizedMvskSub U M R μ lam (x k) - scalarizedMvskSub U M R μ lam xStar ≤
+        2 * L * ‖x₀ - xStar‖ ^ 2 / ((k : ℝ) + 1) ^ 2 := by
+  have hL : 0 < mvskLipConst R μ lam 3 := mvskLipConst_pos R μ lam (by norm_num)
+  have hf_conv : ConvexOn ℝ (Metric.closedBall (0 : EuclideanSpace ℝ U) (3 * 1))
+      (scalarizedMvskSub U M R μ lam) := by
+    have hcomp := (convexOn_scalarizedMvsk_univ_of_quartic_cond hR2 hR3 hR4 M h1 h2 h3
+      hcond).comp_linearMap (liftSubLinear U)
+    rw [Set.preimage_univ] at hcomp
+    refine (hcomp.subset (Set.subset_univ _) (convex_closedBall _ _)).congr ?_
+    intro w _; exact scalarizedMvsk_liftSub U M R μ lam w
+  rw [show (3 : ℝ) * 1 = 3 by norm_num] at hf_conv
+  simpa only [show (3 : ℝ) * 1 = 3 by norm_num] using
+    fista_indicator_rate_of_smooth_convex_closedBall (isClosed_subSimplex U) (convex_subSimplex U)
+      (subSimplex_nonempty_iff.mpr hU) (subSimplex_subset_closedBall U) hL
+      (by simpa only [show (3 : ℝ) * 1 = 3 by norm_num] using hf_conv)
+      (fun w _ ↦ hasGradientAt_scalarizedMvskSub hR2 hR3 hR4 M U lam w)
+      (fun u hu v hv ↦ by
+        rw [show (3 : ℝ) * 1 = 3 by norm_num] at hu hv
+        exact norm_mvskGradientSub_sub_le_on_closedBall hR2 hR3 hR4 M U lam
+          (by norm_num) hu hv)
+      hx₀ hxStar hk
+
+/-- Unconditional quartic MVSK FISTA `O(1 / k^2)` rate on `subCube U`. -/
+theorem scalarizedMvsk_quartic_fista_rate_subCube {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    (U : Finset (Fin n)) {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ)
+    (hR3 : MemLp R 3 μ) (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) {lam : Fin 4 → ℝ}
+    (h1 : 0 ≤ lam 1) (h2 : 0 ≤ lam 2) (h3 : 0 ≤ lam 3)
+    (hcond : lam 2 = 0 ∨ (0 < lam 3 ∧ lam 2 ≤ Real.sqrt (8 / 3 * lam 1 * lam 3)))
+    {x₀ : EuclideanSpace ℝ U} (hx₀ : x₀ ∈ subCube U)
+    {xStar : EuclideanSpace ℝ U} (hxStar : xStar ∈ subCube U) {k : ℕ} (hk : 1 ≤ k) :
+    let L : ℝ := mvskLipConst R μ lam (3 * Real.sqrt U.card)
+    let γ : ℝ≥0 := ⟨L⁻¹, inv_nonneg.mpr (mvskLipConst_pos R μ lam (by positivity)).le⟩
+    let x := TauCeti.fistaX (mvskGradientSub U M R μ lam)
+      (MonotoneOperator.indicatorEReal (subCube U)) γ TauCeti.nesterovWeight x₀
+    x k ∈ subCube U ∧
+      scalarizedMvskSub U M R μ lam (x k) - scalarizedMvskSub U M R μ lam xStar ≤
+        2 * L * ‖x₀ - xStar‖ ^ 2 / ((k : ℝ) + 1) ^ 2 := by
+  have hL : 0 < mvskLipConst R μ lam (3 * Real.sqrt U.card) :=
+    mvskLipConst_pos R μ lam (by positivity)
+  have hf_conv : ConvexOn ℝ (Metric.closedBall (0 : EuclideanSpace ℝ U) (3 * Real.sqrt U.card))
+      (scalarizedMvskSub U M R μ lam) := by
+    have hcomp := (convexOn_scalarizedMvsk_univ_of_quartic_cond hR2 hR3 hR4 M h1 h2 h3
+      hcond).comp_linearMap (liftSubLinear U)
+    rw [Set.preimage_univ] at hcomp
+    refine (hcomp.subset (Set.subset_univ _) (convex_closedBall _ _)).congr ?_
+    intro w _; exact scalarizedMvsk_liftSub U M R μ lam w
+  exact fista_indicator_rate_of_smooth_convex_closedBall (isClosed_subCube U) (convex_subCube U)
+    (subCube_nonempty U) (subCube_subset_closedBall U) hL hf_conv
+    (fun w _ ↦ hasGradientAt_scalarizedMvskSub hR2 hR3 hR4 M U lam w)
+    (fun u hu v hv ↦ norm_mvskGradientSub_sub_le_on_closedBall hR2 hR3 hR4 M U lam
+      (by positivity) hu hv)
+    hx₀ hxStar hk
+
 end QuadraticMvskFista
 
 /-! ### 3. Euclidean Projection, Sparse Warm Starts, and Optimizer Sets -/
@@ -518,11 +961,21 @@ theorem fistaProjection_eq_iff {H : Type*} [NormedAddCommGroup H] [InnerProductS
       EReal.top_add_of_ne_bot (EReal.coe_ennreal_ne_bot _)]
     exact le_top
 
+/-- Warm start `Proj_{Δ^U}(w|_U)` on sub-simplex `subSimplex U` (`MVSK.tex:837,844`). -/
+@[expose] noncomputable def fistaSubSimplexWarmStart {n : ℕ} (w : EuclideanSpace ℝ (Fin n))
+    (U : Finset (Fin n)) : EuclideanSpace ℝ U :=
+  fistaProjection (subSimplex U) (restrictSub U w)
+
+/-- Warm start `Proj_{[-1,1]^U}(w|_U)` on sub-cube `subCube U` (`MVSK.tex:837,867`). -/
+@[expose] noncomputable def fistaSubCubeWarmStart {n : ℕ} (w : EuclideanSpace ℝ (Fin n))
+    (U : Finset (Fin n)) : EuclideanSpace ℝ U :=
+  fistaProjection (subCube U) (restrictSub U w)
+
 /-- Support-pruned warm-start candidate set `W_{λ, k}` (`MVSK.tex:844`). -/
 @[expose] noncomputable def sparseWarmStartCandidates {n : ℕ} (w : EuclideanSpace ℝ (Fin n))
     (k : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {v | ∃ U : Finset (Fin n), U.card = k ∧ U ⊆ portfolioSupport w ∧
-    v = liftSub U (fistaProjection (subSimplex U) (restrictSub U w))}
+    v = liftSub U (fistaSubSimplexWarmStart w U)}
 
 /-- Every candidate in `sparseWarmStartCandidates w k` (`1 ≤ k`) lies in
 `sparseSimplexSet n (cardGtSets n k)`. -/
@@ -535,13 +988,91 @@ theorem sparseWarmStartCandidates_subset_sparseSimplexSet {n k : ℕ} (hk : 1 �
       (subSimplex_nonempty_iff.mpr (Finset.card_pos.mp (by omega))) _)
   have := Finset.card_le_card hsub; simp only [mem_cardGtSets_iff] at hC; omega
 
-/-- FISTA iterate trajectory on domain `S` for `scalarizedMvsk M R μ lam`. -/
-@[expose] noncomputable def fistaMvskIter {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
-    (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
-    (lam : Fin 4 → ℝ) (S : Set (EuclideanSpace ℝ (Fin n))) (γ : ℝ≥0)
-    (x₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
-  TauCeti.fistaX (mvskGradient M R μ lam) (MonotoneOperator.indicatorEReal S) γ
-    TauCeti.nesterovWeight x₀ k
+/-- Cube support-pruned warm-start candidate set (`MVSK.tex:844,867`). -/
+@[expose] noncomputable def sparseWarmStartCandidatesCube {n : ℕ} (w : EuclideanSpace ℝ (Fin n))
+    (k : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
+  {v | ∃ U : Finset (Fin n), U.card = k ∧ U ⊆ portfolioSupport w ∧
+    v = liftSub U (fistaSubCubeWarmStart w U)}
+
+/-- Every candidate in `sparseWarmStartCandidatesCube w k` lies in
+`sparseCubeSet n (cardGtSets n k)`. -/
+theorem sparseWarmStartCandidatesCube_subset_sparseCubeSet {n k : ℕ}
+    (w : EuclideanSpace ℝ (Fin n)) :
+    sparseWarmStartCandidatesCube w k ⊆ sparseCubeSet n (cardGtSets n k) := by
+  rintro v ⟨U, hcard, -, rfl⟩
+  refine liftSub_mem_sparseCubeSet_of_cFree (fun C hC hsub ↦ ?_)
+    (fistaProjection_mem (isClosed_subCube U) (convex_subCube U) (subCube_nonempty U) _)
+  have := Finset.card_le_card hsub; simp only [mem_cardGtSets_iff] at hC; omega
+
+/-- Heuristic 1 (`MVSK.tex:842`): all `k`-element subsets of `portfolioSupport w`. -/
+@[expose] noncomputable def supportPrunedSubsets {n : ℕ} (w : EuclideanSpace ℝ (Fin n))
+    (k : ℕ) : Finset (Finset (Fin n)) :=
+  (portfolioSupport w).powersetCard k
+
+/-- Every subset in `supportPrunedSubsets w k` has cardinality `k`. -/
+theorem supportPrunedSubsets_card_eq {n : ℕ} (w : EuclideanSpace ℝ (Fin n)) {k : ℕ}
+    {U : Finset (Fin n)} (hU : U ∈ supportPrunedSubsets w k) : U.card = k :=
+  (Finset.mem_powersetCard.mp hU).2
+
+/-- When `k < (portfolioSupport w).card`, `supportPrunedSubsets w k` is nonempty (`MVSK.tex:842`).
+-/
+theorem supportPrunedSubsets_nonempty_of_lt {n : ℕ} {w : EuclideanSpace ℝ (Fin n)} {k : ℕ}
+    (hlt : k < (portfolioSupport w).card) : (supportPrunedSubsets w k).Nonempty := by
+  obtain ⟨U, hU_sub, hU_card⟩ := Finset.exists_subset_card_eq hlt.le
+  exact ⟨U, Finset.mem_powersetCard.mpr ⟨hU_sub, hU_card⟩⟩
+
+/-- Sub-problem FISTA iterate trajectory on `SU ⊆ ℝ^U` for `scalarizedMvskSub U M R μ lam`
+(`MVSK.tex:831-837`). -/
+@[expose] noncomputable def fistaMvskSubIter {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    (U : Finset (Fin n)) (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n))
+    (μ : Measure Ω) (lam : Fin 4 → ℝ) (SU : Set (EuclideanSpace ℝ U)) (γ : ℝ≥0)
+    (x₀ : EuclideanSpace ℝ U) (K : ℕ) : EuclideanSpace ℝ U :=
+  TauCeti.fistaX (mvskGradientSub U M R μ lam) (MonotoneOperator.indicatorEReal SU) γ
+    TauCeti.nesterovWeight x₀ K
+
+/-- Lifting any `subSimplex U` FISTA iterate (`U.card = k`, `1 ≤ k`) stays in `sparseSimplexSet`
+(`MVSK.tex:831-837`). -/
+theorem fistaSubSimplex_mem_sparseSimplexSet {Ω : Type*} [MeasurableSpace Ω] {n k : ℕ}
+    (hk : 1 ≤ k) {U : Finset (Fin n)} (hU : U.card = k) (M : EuclideanSpace ℝ (Fin n))
+    (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω) (lam : Fin 4 → ℝ) {γ : ℝ≥0}
+    (hγ : 0 < γ) (x₀ : EuclideanSpace ℝ U) {K : ℕ} (hK : 1 ≤ K) :
+    liftSub U (TauCeti.fistaX (mvskGradientSub U M R μ lam)
+      (MonotoneOperator.indicatorEReal (subSimplex U)) γ TauCeti.nesterovWeight x₀ K) ∈
+      sparseSimplexSet n (cardGtSets n k) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hK
+  have hne : U.Nonempty := Finset.card_pos.mp (by omega)
+  have hmem : TauCeti.fistaX (mvskGradientSub U M R μ lam)
+      (MonotoneOperator.indicatorEReal (subSimplex U)) γ
+      TauCeti.nesterovWeight x₀ (m + 1) ∈ subSimplex U :=
+    indicatorEReal_ne_top_iff.mp
+      (TauCeti.apply_x_succ_ne_top_of_isAcceleratedProxGradSeq
+        (indicatorEReal_isProper (subSimplex_nonempty_iff.mpr hne))
+        (indicatorEReal_lowerSemicontinuous (isClosed_subSimplex U))
+        (indicatorEReal_convex_epigraph (convex_subSimplex U)) hγ
+        (TauCeti.isAcceleratedProxGradSeq_fista _ _ _
+          TauCeti.isNesterovWeightSeq_nesterovWeight _) m)
+  refine liftSub_mem_sparseSimplexSet_of_cFree (fun C hC hsub ↦ ?_) hmem
+  have := Finset.card_le_card hsub; simp only [mem_cardGtSets_iff] at hC; omega
+
+/-- Lifting any `subCube U` FISTA iterate (`U.card = k`) stays in `sparseCubeSet`
+(`MVSK.tex:831-837,867`). -/
+theorem fistaSubCube_mem_sparseCubeSet {Ω : Type*} [MeasurableSpace Ω] {n k : ℕ}
+    {U : Finset (Fin n)} (hU : U.card = k) (M : EuclideanSpace ℝ (Fin n))
+    (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω) (lam : Fin 4 → ℝ) {γ : ℝ≥0}
+    (hγ : 0 < γ) (x₀ : EuclideanSpace ℝ U) {K : ℕ} (hK : 1 ≤ K) :
+    liftSub U (fistaMvskSubIter U M R μ lam (subCube U) γ x₀ K) ∈
+      sparseCubeSet n (cardGtSets n k) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hK
+  have hmem : fistaMvskSubIter U M R μ lam (subCube U) γ x₀ (m + 1) ∈ subCube U :=
+    indicatorEReal_ne_top_iff.mp
+      (TauCeti.apply_x_succ_ne_top_of_isAcceleratedProxGradSeq
+        (indicatorEReal_isProper (subCube_nonempty U))
+        (indicatorEReal_lowerSemicontinuous (isClosed_subCube U))
+        (indicatorEReal_convex_epigraph (convex_subCube U)) hγ
+        (TauCeti.isAcceleratedProxGradSeq_fista _ _ _
+          TauCeti.isNesterovWeightSeq_nesterovWeight _) m)
+  refine liftSub_mem_sparseCubeSet_of_cFree (fun C hC hsub ↦ ?_) hmem
+  have := Finset.card_le_card hsub; simp only [mem_cardGtSets_iff] at hC; omega
 
 /-- FISTA optimizer set over `lam ∈ stdSimplexSet 4` on feasible set `S`. -/
 @[expose] noncomputable def fistaOptimizerSet {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
@@ -551,33 +1082,116 @@ theorem sparseWarmStartCandidates_subset_sparseSimplexSet {n k : ℕ} (hk : 1 �
     Set (EuclideanSpace ℝ (Fin n)) :=
   {w | ∃ lam ∈ Multiobjective.stdSimplexSet 4, w = fistaMvskIter M R μ lam S (γ lam) (x₀ lam) K}
 
-/-- FISTA simplex optimizer set `W_Δ` (`\label{W_delta}`, `MVSK.tex:853`). -/
+/-- FISTA simplex optimizer set `W_Δ` (Eq. (30), `MVSK.tex:853`). -/
 @[expose] noncomputable def fistaOptimizerSimplexSet {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
     (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K : ℕ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   fistaOptimizerSet M R μ (portfolioSimplex n) γ x₀ K
 
-/-- FISTA cube optimizer set `W_□` (`\label{W_delta}`, `MVSK.tex:854`). -/
+/-- FISTA cube optimizer set `W_□` (Eq. (30), `MVSK.tex:854`). -/
 @[expose] noncomputable def fistaOptimizerCubeSet {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
     (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K : ℕ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   fistaOptimizerSet M R μ (portfolioCube n) γ x₀ K
 
-/-- Sparse FISTA simplex optimizer set `W_{Δ, k}` (`MVSK.tex:862`). -/
+/-- Sparse FISTA selection rule (`MVSK.tex:817-847,859-867`): given a dense FISTA solution
+`wDense` at `lam`, if `|supp(wDense)| ≤ k` keep `wDense`; otherwise solve `KSub` FISTA iterations
+on each sub-domain `Ssub U` for `U ∈ candU lam wDense` with warm start `x₀Sub lam wDense U`, lift
+back to `ℝ^n`, and pick a minimizer of `scalarizedMvsk M R μ lam` among those lifted iterates. -/
+@[expose] noncomputable def IsSparseFistaOptimizer {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
+    (S : Set (EuclideanSpace ℝ (Fin n))) (Ssub : ∀ U : Finset (Fin n), Set (EuclideanSpace ℝ U))
+    (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K : ℕ)
+    (γSub : (Fin 4 → ℝ) → Finset (Fin n) → ℝ≥0)
+    (candU : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → Finset (Finset (Fin n)))
+    (x₀Sub : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → ∀ U : Finset (Fin n), EuclideanSpace ℝ U)
+    (KSub k : ℕ) (lam : Fin 4 → ℝ) (w : EuclideanSpace ℝ (Fin n)) : Prop :=
+  let wDense := fistaMvskIter M R μ lam S (γ lam) (x₀ lam) K
+  if (portfolioSupport wDense).card ≤ k then
+    w = wDense
+  else
+    ∃ U ∈ candU lam wDense,
+      w = liftSub U (fistaMvskSubIter U M R μ lam (Ssub U) (γSub lam U)
+        (x₀Sub lam wDense U) KSub) ∧
+      ∀ V ∈ candU lam wDense,
+        scalarizedMvsk M R μ lam w ≤
+          scalarizedMvsk M R μ lam (liftSub V (fistaMvskSubIter V M R μ lam (Ssub V)
+            (γSub lam V) (x₀Sub lam wDense V) KSub))
+
+/-- Sparse FISTA simplex optimizer set `W_{Δ, k}` (`MVSK.tex:862`), obtained via
+`IsSparseFistaOptimizer` over sub-simplices `subSimplex U`. -/
 @[expose] noncomputable def fistaOptimizerSparseSimplexSet {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
-    (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K k : ℕ) :
-    Set (EuclideanSpace ℝ (Fin n)) :=
-  {w ∈ fistaOptimizerSimplexSet M R μ γ x₀ K | (portfolioSupport w).card ≤ k}
+    (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K : ℕ)
+    (γSub : (Fin 4 → ℝ) → Finset (Fin n) → ℝ≥0)
+    (candU : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → Finset (Finset (Fin n)))
+    (x₀Sub : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → ∀ U : Finset (Fin n), EuclideanSpace ℝ U)
+    (KSub k : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
+  {w | ∃ lam ∈ Multiobjective.stdSimplexSet 4,
+    IsSparseFistaOptimizer M R μ (portfolioSimplex n) subSimplex γ x₀ K
+      γSub candU x₀Sub KSub k lam w}
 
-/-- Sparse FISTA cube optimizer set `W_{□, k}` (`MVSK.tex:863`). -/
+/-- Sparse FISTA cube optimizer set `W_{□, k}` (`MVSK.tex:863`), obtained via
+`IsSparseFistaOptimizer` over sub-cubes `subCube U`. -/
 @[expose] noncomputable def fistaOptimizerSparseCubeSet {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
-    (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K k : ℕ) :
+    (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K : ℕ)
+    (γSub : (Fin 4 → ℝ) → Finset (Fin n) → ℝ≥0)
+    (candU : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → Finset (Finset (Fin n)))
+    (x₀Sub : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → ∀ U : Finset (Fin n), EuclideanSpace ℝ U)
+    (KSub k : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
+  {w | ∃ lam ∈ Multiobjective.stdSimplexSet 4,
+    IsSparseFistaOptimizer M R μ (portfolioCube n) subCube γ x₀ K
+      γSub candU x₀Sub KSub k lam w}
+
+/-- Canonical Heuristic-1 + projection warm-start specialization of `W_{Δ, k}`
+(`MVSK.tex:837,842,862`). -/
+@[expose] noncomputable def fistaOptimizerSparseSimplexSetCanonical {Ω : Type*} [MeasurableSpace Ω]
+    {n : ℕ} (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
+    (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K : ℕ)
+    (γSub : (Fin 4 → ℝ) → Finset (Fin n) → ℝ≥0) (KSub k : ℕ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
-  {w ∈ fistaOptimizerCubeSet M R μ γ x₀ K | (portfolioSupport w).card ≤ k}
+  fistaOptimizerSparseSimplexSet M R μ γ x₀ K γSub
+    (fun _ w ↦ supportPrunedSubsets w k) (fun _ w U ↦ fistaSubSimplexWarmStart w U) KSub k
+
+/-- Canonical Heuristic-1 + projection warm-start specialization of `W_{□, k}`
+(`MVSK.tex:837,842,863`). -/
+@[expose] noncomputable def fistaOptimizerSparseCubeSetCanonical {Ω : Type*} [MeasurableSpace Ω]
+    {n : ℕ} (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
+    (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K : ℕ)
+    (γSub : (Fin 4 → ℝ) → Finset (Fin n) → ℝ≥0) (KSub k : ℕ) :
+    Set (EuclideanSpace ℝ (Fin n)) :=
+  fistaOptimizerSparseCubeSet M R μ γ x₀ K γSub
+    (fun _ w ↦ supportPrunedSubsets w k) (fun _ w U ↦ fistaSubCubeWarmStart w U) KSub k
+
+/-- Existence of a sparse FISTA optimizer for any `lam` whenever `candU lam wDense` is nonempty
+in the `k < |supp(wDense)|` branch. -/
+theorem exists_isSparseFistaOptimizer_of_nonempty {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
+    (S : Set (EuclideanSpace ℝ (Fin n))) (Ssub : ∀ U : Finset (Fin n), Set (EuclideanSpace ℝ U))
+    (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K : ℕ)
+    (γSub : (Fin 4 → ℝ) → Finset (Fin n) → ℝ≥0)
+    (candU : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → Finset (Finset (Fin n)))
+    (x₀Sub : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → ∀ U : Finset (Fin n), EuclideanSpace ℝ U)
+    (KSub k : ℕ) (lam : Fin 4 → ℝ)
+    (hcand : k < (portfolioSupport (fistaMvskIter M R μ lam S (γ lam) (x₀ lam) K)).card →
+      (candU lam (fistaMvskIter M R μ lam S (γ lam) (x₀ lam) K)).Nonempty) :
+    ∃ w : EuclideanSpace ℝ (Fin n),
+      IsSparseFistaOptimizer M R μ S Ssub γ x₀ K γSub candU x₀Sub KSub k lam w := by
+  set wDense := fistaMvskIter M R μ lam S (γ lam) (x₀ lam) K
+  by_cases hle : (portfolioSupport wDense).card ≤ k
+  · exact ⟨wDense, by simp [IsSparseFistaOptimizer, wDense, hle]⟩
+  · have hne := hcand (Nat.lt_of_not_ge hle)
+    let eval : Finset (Fin n) → ℝ := fun U ↦
+      scalarizedMvsk M R μ lam (liftSub U (fistaMvskSubIter U M R μ lam (Ssub U) (γSub lam U)
+        (x₀Sub lam wDense U) KSub))
+    obtain ⟨U₀, hU₀, hmin⟩ := Finset.exists_min_image (candU lam wDense) eval hne
+    refine ⟨liftSub U₀ (fistaMvskSubIter U₀ M R μ lam (Ssub U₀) (γSub lam U₀)
+      (x₀Sub lam wDense U₀) KSub), ?_⟩
+    simp only [IsSparseFistaOptimizer, wDense, hle, ↓reduceIte]
+    exact ⟨U₀, hU₀, rfl, hmin⟩
 
 /-- Feasibility of `fistaOptimizerSet` (`1 ≤ K`). -/
 theorem fistaOptimizerSet_subset {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
@@ -613,46 +1227,119 @@ theorem fistaOptimizerCubeSet_subset {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (portfolioCube_nonempty n) hγ x₀ hK
 
 /-- Feasibility `fistaOptimizerSparseSimplexSet ⊆ sparseSimplexSet n (cardGtSets n k)`. -/
-theorem fistaOptimizerSparseSimplexSet_subset {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
-    (hn : 0 < n) {M : EuclideanSpace ℝ (Fin n)} {R : Ω → EuclideanSpace ℝ (Fin n)}
-    {μ : Measure Ω} {γ : (Fin 4 → ℝ) → ℝ≥0} (hγ : ∀ lam, 0 < γ lam)
-    (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) {K : ℕ} (hK : 1 ≤ K) (k : ℕ) :
-    fistaOptimizerSparseSimplexSet M R μ γ x₀ K k ⊆ sparseSimplexSet n (cardGtSets n k) :=
-  fun _ ⟨hw, hcard⟩ ↦ mem_sparseSet_cardGtSets_iff.mpr
-    ⟨fistaOptimizerSimplexSet_subset hn hγ x₀ hK hw, hcard⟩
+theorem fistaOptimizerSparseSimplexSet_subset {Ω : Type*} [MeasurableSpace Ω] {n k : ℕ}
+    (hn : 0 < n) (hk : 1 ≤ k) {M : EuclideanSpace ℝ (Fin n)}
+    {R : Ω → EuclideanSpace ℝ (Fin n)} {μ : Measure Ω} {γ : (Fin 4 → ℝ) → ℝ≥0}
+    (hγ : ∀ lam, 0 < γ lam) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) {K : ℕ} (hK : 1 ≤ K)
+    {γSub : (Fin 4 → ℝ) → Finset (Fin n) → ℝ≥0} (hγSub : ∀ lam U, 0 < γSub lam U)
+    {candU : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → Finset (Finset (Fin n))}
+    (hcand : ∀ lam w U, U ∈ candU lam w → U.card = k)
+    (x₀Sub : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → ∀ U : Finset (Fin n), EuclideanSpace ℝ U)
+    {KSub : ℕ} (hKSub : 1 ≤ KSub) :
+    fistaOptimizerSparseSimplexSet M R μ γ x₀ K γSub candU x₀Sub KSub k ⊆
+      sparseSimplexSet n (cardGtSets n k) := by
+  rintro w ⟨lam, hlam, hw⟩
+  dsimp [IsSparseFistaOptimizer] at hw
+  by_cases hle :
+      (portfolioSupport (fistaMvskIter M R μ lam (portfolioSimplex n) (γ lam) (x₀ lam) K)).card
+        ≤ k
+  · simp only [hle, ↓reduceIte] at hw
+    subst hw
+    exact mem_sparseSet_cardGtSets_iff.mpr
+      ⟨fistaOptimizerSimplexSet_subset hn hγ x₀ hK ⟨lam, hlam, rfl⟩, hle⟩
+  · simp only [hle, ↓reduceIte] at hw
+    rcases hw with ⟨U, hU, rfl, -⟩
+    exact fistaSubSimplex_mem_sparseSimplexSet hk (hcand lam _ U hU) M R μ lam (hγSub lam U)
+      _ hKSub
 
 /-- Feasibility `fistaOptimizerSparseCubeSet ⊆ sparseCubeSet n (cardGtSets n k)`. -/
-theorem fistaOptimizerSparseCubeSet_subset {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+theorem fistaOptimizerSparseCubeSet_subset {Ω : Type*} [MeasurableSpace Ω] {n k : ℕ}
     {M : EuclideanSpace ℝ (Fin n)} {R : Ω → EuclideanSpace ℝ (Fin n)} {μ : Measure Ω}
     {γ : (Fin 4 → ℝ) → ℝ≥0} (hγ : ∀ lam, 0 < γ lam)
-    (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) {K : ℕ} (hK : 1 ≤ K) (k : ℕ) :
-    fistaOptimizerSparseCubeSet M R μ γ x₀ K k ⊆ sparseCubeSet n (cardGtSets n k) :=
-  fun _ ⟨hw, hcard⟩ ↦ mem_sparseSet_cardGtSets_iff.mpr
-    ⟨fistaOptimizerCubeSet_subset hγ x₀ hK hw, hcard⟩
+    (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) {K : ℕ} (hK : 1 ≤ K)
+    {γSub : (Fin 4 → ℝ) → Finset (Fin n) → ℝ≥0} (hγSub : ∀ lam U, 0 < γSub lam U)
+    {candU : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → Finset (Finset (Fin n))}
+    (hcand : ∀ lam w U, U ∈ candU lam w → U.card = k)
+    (x₀Sub : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n) → ∀ U : Finset (Fin n), EuclideanSpace ℝ U)
+    {KSub : ℕ} (hKSub : 1 ≤ KSub) :
+    fistaOptimizerSparseCubeSet M R μ γ x₀ K γSub candU x₀Sub KSub k ⊆
+      sparseCubeSet n (cardGtSets n k) := by
+  rintro w ⟨lam, hlam, hw⟩
+  dsimp [IsSparseFistaOptimizer] at hw
+  by_cases hle :
+      (portfolioSupport (fistaMvskIter M R μ lam (portfolioCube n) (γ lam) (x₀ lam) K)).card ≤ k
+  · simp only [hle, ↓reduceIte] at hw
+    subst hw
+    exact mem_sparseSet_cardGtSets_iff.mpr
+      ⟨fistaOptimizerCubeSet_subset hγ x₀ hK ⟨lam, hlam, rfl⟩, hle⟩
+  · simp only [hle, ↓reduceIte] at hw
+    rcases hw with ⟨U, hU, rfl, -⟩
+    exact fistaSubCube_mem_sparseCubeSet (hcand lam _ U hU) M R μ lam (hγSub lam U) _ hKSub
 
-/-- Lifting any `subSimplex U` FISTA iterate (`U.card = k`, `1 ≤ k`) stays in `sparseSimplexSet`
-(`MVSK.tex:831-837`). -/
-theorem fistaSubSimplex_mem_sparseSimplexSet {Ω : Type*} [MeasurableSpace Ω] {n k : ℕ}
-    (hk : 1 ≤ k) {U : Finset (Fin n)} (hU : U.card = k) (M : EuclideanSpace ℝ (Fin n))
-    (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω) (lam : Fin 4 → ℝ) {γ : ℝ≥0}
-    (hγ : 0 < γ) (x₀ : EuclideanSpace ℝ U) {K : ℕ} (hK : 1 ≤ K) :
-    liftSub U (TauCeti.fistaX (mvskGradientSub U M R μ lam)
-      (MonotoneOperator.indicatorEReal (subSimplex U)) γ TauCeti.nesterovWeight x₀ K) ∈
-      sparseSimplexSet n (cardGtSets n k) := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hK
-  have hne : U.Nonempty := Finset.card_pos.mp (by omega)
-  have hmem : TauCeti.fistaX (mvskGradientSub U M R μ lam)
-      (MonotoneOperator.indicatorEReal (subSimplex U)) γ
-      TauCeti.nesterovWeight x₀ (m + 1) ∈ subSimplex U :=
-    indicatorEReal_ne_top_iff.mp
-      (TauCeti.apply_x_succ_ne_top_of_isAcceleratedProxGradSeq
-        (indicatorEReal_isProper (subSimplex_nonempty_iff.mpr hne))
-        (indicatorEReal_lowerSemicontinuous (isClosed_subSimplex U))
-        (indicatorEReal_convex_epigraph (convex_subSimplex U)) hγ
-        (TauCeti.isAcceleratedProxGradSeq_fista _ _ _
-          TauCeti.isNesterovWeightSeq_nesterovWeight _) m)
-  refine liftSub_mem_sparseSimplexSet_of_cFree (fun C hC hsub ↦ ?_) hmem
-  have := Finset.card_le_card hsub; simp only [mem_cardGtSets_iff] at hC; omega
+/-- Nonemptiness of `fistaOptimizerSparseSimplexSetCanonical` (`MVSK.tex:862`). -/
+theorem fistaOptimizerSparseSimplexSetCanonical_nonempty {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
+    (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K : ℕ)
+    (γSub : (Fin 4 → ℝ) → Finset (Fin n) → ℝ≥0) (KSub k : ℕ) :
+    (fistaOptimizerSparseSimplexSetCanonical M R μ γ x₀ K γSub KSub k).Nonempty := by
+  let lam0 : Fin 4 → ℝ := ![1, 0, 0, 0]
+  have hlam0 : lam0 ∈ Multiobjective.stdSimplexSet 4 :=
+    ⟨fun i ↦ by fin_cases i <;> norm_num [lam0], by simp [lam0, Fin.sum_univ_four]⟩
+  obtain ⟨w, hw⟩ := exists_isSparseFistaOptimizer_of_nonempty M R μ (portfolioSimplex n) subSimplex
+    γ x₀ K γSub (fun _ w ↦ supportPrunedSubsets w k)
+    (fun _ w U ↦ fistaSubSimplexWarmStart w U) KSub k lam0
+    (fun hlt ↦ supportPrunedSubsets_nonempty_of_lt hlt)
+  exact ⟨w, lam0, hlam0, hw⟩
+
+/-- Unconditional nonemptiness of `fistaOptimizerSparseCubeSetCanonical` (`MVSK.tex:863`). -/
+theorem fistaOptimizerSparseCubeSetCanonical_nonempty {Ω : Type*} [MeasurableSpace Ω]
+    {n : ℕ} (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
+    (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K : ℕ)
+    (γSub : (Fin 4 → ℝ) → Finset (Fin n) → ℝ≥0) (KSub k : ℕ) :
+    (fistaOptimizerSparseCubeSetCanonical M R μ γ x₀ K γSub KSub k).Nonempty := by
+  let lam0 : Fin 4 → ℝ := ![1, 0, 0, 0]
+  have hlam0 : lam0 ∈ Multiobjective.stdSimplexSet 4 :=
+    ⟨fun i ↦ by fin_cases i <;> norm_num [lam0], by simp [lam0, Fin.sum_univ_four]⟩
+  obtain ⟨w, hw⟩ := exists_isSparseFistaOptimizer_of_nonempty M R μ (portfolioCube n) subCube
+    γ x₀ K γSub (fun _ w ↦ supportPrunedSubsets w k)
+    (fun _ w U ↦ fistaSubCubeWarmStart w U) KSub k lam0
+    (fun hlt ↦ supportPrunedSubsets_nonempty_of_lt hlt)
+  exact ⟨w, lam0, hlam0, hw⟩
+
+/-- In the full-support cube regime (`MVSK.tex:787,863,867`), where every dense iterate in
+`W_□` has support size `> k` (so naive filtering of `W_□` would be empty),
+`fistaOptimizerSparseCubeSetCanonical` still produces an optimizer strictly via the
+`k`-dimensional sub-problem FISTA branch. -/
+theorem exists_mem_sparseCubeSetCanonical_subIter_of_full_support {Ω : Type*} [MeasurableSpace Ω]
+    {n : ℕ} (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
+    (γ : (Fin 4 → ℝ) → ℝ≥0) (x₀ : (Fin 4 → ℝ) → EuclideanSpace ℝ (Fin n)) (K : ℕ)
+    (γSub : (Fin 4 → ℝ) → Finset (Fin n) → ℝ≥0) (KSub k : ℕ)
+    (hfull : ∀ w ∈ fistaOptimizerCubeSet M R μ γ x₀ K, k < (portfolioSupport w).card) :
+    ∃ w ∈ fistaOptimizerSparseCubeSetCanonical M R μ γ x₀ K γSub KSub k,
+      ∃ lam ∈ Multiobjective.stdSimplexSet 4,
+        let wDense := fistaMvskIter M R μ lam (portfolioCube n) (γ lam) (x₀ lam) K
+        ∃ U ∈ supportPrunedSubsets wDense k,
+          w = liftSub U (fistaMvskSubIter U M R μ lam (subCube U) (γSub lam U)
+            (fistaSubCubeWarmStart wDense U) KSub) := by
+  let lam0 : Fin 4 → ℝ := ![1, 0, 0, 0]
+  have hlam0 : lam0 ∈ Multiobjective.stdSimplexSet 4 :=
+    ⟨fun i ↦ by fin_cases i <;> norm_num [lam0], by simp [lam0, Fin.sum_univ_four]⟩
+  set wDense := fistaMvskIter M R μ lam0 (portfolioCube n) (γ lam0) (x₀ lam0) K
+  have hlt : k < (portfolioSupport wDense).card := hfull wDense ⟨lam0, hlam0, rfl⟩
+  have hnotle : ¬ (portfolioSupport wDense).card ≤ k := Nat.not_le_of_lt hlt
+  obtain ⟨w, hw⟩ := exists_isSparseFistaOptimizer_of_nonempty M R μ (portfolioCube n) subCube
+    γ x₀ K γSub (fun _ w ↦ supportPrunedSubsets w k)
+    (fun _ w U ↦ fistaSubCubeWarmStart w U) KSub k lam0
+    (fun h ↦ supportPrunedSubsets_nonempty_of_lt h)
+  have hw_sub : ∃ U ∈ supportPrunedSubsets wDense k,
+      w = liftSub U (fistaMvskSubIter U M R μ lam0 (subCube U) (γSub lam0 U)
+        (fistaSubCubeWarmStart wDense U) KSub) := by
+    dsimp only [IsSparseFistaOptimizer] at hw
+    split_ifs at hw with hle
+    · exact absurd hle hnotle
+    · rcases hw with ⟨U, hU, hw_eq, -⟩
+      exact ⟨U, hU, hw_eq⟩
+  exact ⟨w, ⟨lam0, hlam0, hw⟩, lam0, hlam0, hw_sub⟩
 
 end ProjectionAndOptimizerSets
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 Formalizes the lattice-equivalence characterization of `canonicalNormalForm`, reusable
 3-dimensional polytope reflexivity and facet-normal helpers, and the explicit `3 × 4` reflexive
 simplex counterexample demonstrating non-uniqueness of Appendix B Step 4 from Berglund–He–Heyes–
-Hirst–Jejjala–Lukas (`arXiv:2306.06159v1`) under standard Lean axioms.
+Hirst–Jejjala–Lukas (`arXiv:2306.06159v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Hirst–Jejjala–Lukas (`arXiv:2306.06159v1`) under standard Lean axioms.
 ## Source correspondence
 
 Formalizes `appendices.tex`, Section `\label{sec:NF}` (Appendix B,
-`appendices.tex:52, 79`) of `arXiv:2306.06159v1`.
+`appendices.tex:52, 79`) of `arXiv:2306.06159v2`.
 
 ## Formalization notes
 

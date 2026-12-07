@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk A Lorenz, Felix Schneppe, Lionel
    Tondji, "Linearly convergent adjoint free solution of least squares problems by random
-   descent", arXiv:2306.01946v2, https://arxiv.org/abs/2306.01946, DOI:
+   descent", arXiv:2306.01946v3, https://arxiv.org/abs/2306.01946, DOI:
    https://doi.org/10.1088/1361-6420/ad08ed. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,7 +26,7 @@ public import Papers.arxiv_2306_01946.SpectralEstimates.IsotropicAndDiag
 # Formalization Notes Disproofs: Preconditioner Sandwich and Singular-Vector Convergence
 
 Formal counterexamples refuting the un-repaired source claims in Erratum 1 and Erratum 2 of
-`ip_article.tex` (`arXiv:2306.01946v2`) while satisfying all
+`ip_article.tex` (`arXiv:2306.01946v3`) while satisfying all
 remaining un-repaired hypotheses of each claim, together with shared helper lemmas for the
 errata disproofs.
 
@@ -39,7 +39,7 @@ errata disproofs.
   `erratum_thm_conv_singvec_rd_single_step_vs_full`,
   `erratum_thm_conv_singvec_rd_alignment`.
 
-## Source correspondence (`ip_article.tex`, `arXiv:2306.01946v2`)
+## Source correspondence (`ip_article.tex`, `arXiv:2306.01946v3`)
 
 - Proposition `\label{prop:expectation-M-AMA}` (lines 774–784): missing unit-direction isotropy
   and full-column-rank (`injective A.toEuclideanLin`) hypotheses.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,13 +29,13 @@ import Mathlib.Tactic.Ring
 This module formalizes the uniform measure on `EnlargedFamily k m ℱ`, the maximum-entropy
 inequality `basicineq`, the conditional chain rules `chain1` and `chain2`, the conditional-zero
 probability measure `μ_{k,m}(i) ∈ M_{f_i(k,m)}`, and the single-coordinate conditional entropy
-identity `HF` (`arXiv:2305.19338v1`, Sections 1–2).
+identity `HF` (`arXiv:2305.19338v2`, Sections 1–2).
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2305.19338v1`, lines 246–265, 274–277): `basicineq`, `chain1`, `chain2`,
+* Section 1 (`arXiv:2305.19338v2`, lines 246–265, 274–277): `basicineq`, `chain1`, `chain2`,
   `mu_km`, `mu_km_mem_M_phi`.
-* Section 2 (`arXiv:2305.19338v1`, lines 312–345): `fiber_eps_eq_zero`, `fiber_zeta_eq_one`,
+* Section 2 (`arXiv:2305.19338v2`, lines 312–345): `fiber_eps_eq_zero`, `fiber_zeta_eq_one`,
   `fiber_prefix_decompose`, `HF`.
 
 ## Formalization Notes

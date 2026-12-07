@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maël Dumas, Anthony Perez, "An improved
-   kernelization algorithm for Trivially Perfect Editing", arXiv:2306.16899,
+   kernelization algorithm for Trivially Perfect Editing", arXiv:2306.16899v2,
    https://arxiv.org/abs/2306.16899. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 # Universal Clique Decompositions and Forests
 
 This module formalizes Definition 1 (`def:ucd`) of Dumas and Perez (2023),
-*"An improved kernelization algorithm for Trivially Perfect Editing"* (`arXiv:2306.16899`):
+*"An improved kernelization algorithm for Trivially Perfect Editing"* (`arXiv:2306.16899v2`):
 
 * `RootedForest`: rooted forests with parent function, depth, and ancestor relation `IsAnc`.
 * `UniversalCliqueForest` and `UniversalCliqueDecomposition`: Definition 1 (`def:ucd`) for

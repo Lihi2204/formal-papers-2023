@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "Stable Densities, Fractional Integrals and the Mittag-Leffler Function",
-arXiv:2304.00526v1 (2023), https://arxiv.org/abs/2304.00526v1. Original paper copyright (c) 2023
+arXiv:2304.00526v3 (2023), https://arxiv.org/abs/2304.00526v3. Original paper copyright (c) 2023
 Nomvelo Karabo Sibisi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Stable.Cdf
 # Primary Concepts for Stable Densities, Fractional Integrals, and the Mittag-Leffler Function
 
 This module formalizes Section 2 (Primary Concepts) of Nomvelo Karabo Sibisi, *Stable Densities,
-Fractional Integrals and the Mittag-Leffler Function* (`arXiv:2304.00526v1`), building directly on
+Fractional Integrals and the Mittag-Leffler Function* (`arXiv:2304.00526v3`), building directly on
 existing `Mathlib`, `TauCeti`, and `PaperLib` carriers for one-sided stable subordinators,
 Gamma distributions, Prabhakar / Mittag-Leffler kernels, Riemann–Liouville fractional integrals,
 and the Hausdorff–Bernstein–Widder Laplace-transform interface on $\mathbb{R}_{\ge 0}$.

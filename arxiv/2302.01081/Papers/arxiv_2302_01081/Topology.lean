@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Author: Amartya Goswami.
-   Title: "$k$-spaces of non-domain-valued geometric points", arXiv:2302.01081 (v1),
-   https://arxiv.org/abs/2302.01081v1 (Applied General Topology 25(2) (2024), 375-383).
+   Title: "$k$-spaces of non-domain-valued geometric points", arXiv:2302.01081 (v2),
+   https://arxiv.org/abs/2302.01081v2 (Applied General Topology 25(2) (2024), 375-383).
    Copyright © 2023 Amartya Goswami. Licensed under Creative Commons Attribution 4.0
    International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
    (legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -23,7 +23,7 @@ import Mathlib.Topology.Compactness.Compact
 # Topological Properties of $k$-Spaces: Compactness, Separation, Irreducibility, and Spectrality
 
 This module formalizes Section 2.1 (Proposition 2.4 through Theorem 2.11) of Amartya Goswami,
-*"$k$-spaces of non-domain-valued geometric points"*, arXiv:2302.01081v1, under standard Lean
+*"$k$-spaces of non-domain-valued geometric points"*, arXiv:2302.01081v2, under standard Lean
 axioms.
 
 Given a commutative semiring `A`, the proper ideal spectrum `ProperSpectrum A` ($\mathrm{Spi}\,A$)

@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Andre Luiz P. de Lima, Andrew K. Harter,
 Michael J. Martin, and Anatoly Zlotnik, "Optimal Ensemble Control of Matter-Wave Splitting in
-Bose-Einstein Condensates", arXiv:2309.08807 (v1), https://arxiv.org/abs/2309.08807.
+Bose-Einstein Condensates", arXiv:2309.08807 (v2), https://arxiv.org/abs/2309.08807.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -41,7 +41,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 This module formalizes Section II of Andre Luiz P. de Lima, Andrew K. Harter, Michael J. Martin,
 and Anatoly Zlotnik, *"Optimal Ensemble Control of Matter-Wave Splitting in Bose-Einstein
-Condensates"*, `arXiv:2309.08807v1`, in Lean 4 under standard Lean axioms.
+Condensates"*, `arXiv:2309.08807v2`, in Lean 4 under standard Lean axioms.
 
 Starting from the one-dimensional single-atom Schrödinger equation in an optical standing-wave
 potential subject to laser-intensity inhomogeneity $\varepsilon \in [1 - \delta, 1 + \delta]$, we
@@ -100,7 +100,7 @@ norm conservation, and the interleaved realification into $\mathbb{R}^{2(N^+ + 1
 
 ## Source correspondence
 
-Corresponds to Section II of `arXiv:2309.08807v1`:
+Corresponds to Section II of `arXiv:2309.08807v2`:
 - Ensemble interval $K = [1 - \delta, 1 + \delta]$, affine parameter $\varepsilon = 1 + \delta
   \varepsilon^*$, and photon recoil frequency $\omega_r = \hbar k_0^2 / (2m)$:
   `ensembleInterval`, `affineEnsembleParam`, `recoilFreq`, `cutoff_energy_eq_mul_recoilFreq`.
@@ -118,7 +118,7 @@ Corresponds to Section II of `arXiv:2309.08807v1`:
 
 ## Formalization Notes
 
-In `arXiv:2309.08807v1`, Section II, multiplying a complex state coordinate $z = u + i v$ by
+In `arXiv:2309.08807v2`, Section II, multiplying a complex state coordinate $z = u + i v$ by
 $-i \omega_r a$ (for $a, \omega_r \in \mathbb{R}$) gives $\dot{u} + i \dot{v} = \omega_r a v - i
 \omega_r a u$, whose $2 \times 2$ block action on $[u, v]^T$ is $\omega_r a (-J)$ where
 $J = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$. Consequently, direct interleaved
@@ -1436,7 +1436,7 @@ theorem exists_becEnsemble_realification_counterexample {Nplus : ℕ} (hN : 1 �
 
 /-- Specialization of `exists_becEnsemble_realification_counterexample` to the benchmark synthesis
 parameters $N^+ = 9$, $\delta = 1 / 10$, and nominal inhomogeneity $\varepsilon = 1 \in
-[1 - \delta, 1 + \delta]$ of Section V of `arXiv:2309.08807v1`. -/
+[1 - \delta, 1 + \delta]$ of Section V of `arXiv:2309.08807v2`. -/
 theorem exists_becEnsemble_realification_counterexample_nine {ωr Ω₀ : ℝ}
     (hωr : 0 < ωr) (hΩ₀ : Ω₀ ≠ 0) :
     (1 : ℝ) ∈ ensembleInterval (1 / 10) ∧

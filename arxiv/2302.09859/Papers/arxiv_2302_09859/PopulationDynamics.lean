@@ -24,7 +24,7 @@ import Mathlib.Tactic.Tauto
 /-!
 # Well-Mixed Fixation Dynamics, Structured Topologies, and Clustering Protection
 
-This module formalizes Sections 2.4, 2.5, 4.2, and 4.3 of `arXiv:2302.09859v1`:
+This module formalizes Sections 2.4, 2.5, 4.2, and 4.3 of `arXiv:2302.09859v2`:
 
 - **Well-mixed Moran–Fermi fixation and small-mutation Markov transitions** (`Sections 2.4 & 4.2`,
   Equations (2)–(5) and Figure 1):
@@ -82,7 +82,7 @@ This module formalizes Sections 2.4, 2.5, 4.2, and 4.3 of `arXiv:2302.09859v1`:
 
 ## Source correspondence
 
-Anchored to `Journal_version.tex` (`arXiv:2302.09859v1`):
+Anchored to `Journal_version.tex` (`arXiv:2302.09859v2`):
 
 - Section 2.4, Equations (2)–(5) & lines 330–341: `guiltTransitionMatrix`,
   `guiltTransitionMatrix_offDiag`, `guiltTransitionMatrix_stochastic`,

@@ -1,7 +1,9 @@
-# $\theta$-splitting Densities and Reflection Positivity (`arXiv:2308.01051v1`)
+# $\theta$-splitting Densities and Reflection Positivity (`arXiv:2308.01051v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of Jobst Ziebell, *$\theta$-splitting
-Densities and Reflection Positivity* (`arXiv:2308.01051v1`, 2023-08-02).
+Densities and Reflection Positivity* (`arXiv:2308.01051v2`, 2023-08-02).
 
 All results are proved in Lean under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s.
@@ -9,7 +11,7 @@ All results are proved in Lean under standard Lean axioms (`propext`, `Classical
 ## Formalization Notes
 
 Source: `document.tex` (*$\theta$-splitting Densities and
-Reflection Positivity*, Jobst Ziebell, Lett. Math. Phys. **114**, 53 (2024), `arXiv:2308.01051v1`).
+Reflection Positivity*, Jobst Ziebell, Lett. Math. Phys. **114**, 53 (2024), `arXiv:2308.01051v2`).
 
 ### 1. Theorem 3.3 (`document.tex`, lines 262–281): Omitted Centering Hypothesis
 
@@ -79,7 +81,7 @@ $M.\mathrm{PosQuotient} := X / j^{-1}(\ker \pi_+)$.
 - **Title**: *$\theta$-splitting Densities and Reflection Positivity*
 - **Author(s)**: Jobst Ziebell
 - **Copyright**: Copyright © 2023 Jobst Ziebell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.01051 (`arXiv:2308.01051v1`); DOI: https://doi.org/10.1007/s11005-024-01799-8; Lett Math Phys 114, 53 (2024)
+- **Source**: https://arxiv.org/abs/2308.01051 (`arXiv:2308.01051v2`); DOI: https://doi.org/10.1007/s11005-024-01799-8; Lett Math Phys 114, 53 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -88,7 +90,7 @@ $M.\mathrm{PosQuotient} := X / j^{-1}(\ker \pi_+)$.
 ## Scope
 
 Every formalizable definition, theorem, lemma, corollary, example, and remark across Sections 2
-and 3 of `document.tex` (`arXiv:2308.01051v1`) is formalized on
+and 3 of `document.tex` (`arXiv:2308.01051v2`) is formalized on
 canonical topological, measure-theoretic, and nuclear-space carriers:
 
 - Euclidean space-time $\mathbb{R}^{d+1}$ (`EuclideanSpace ℝ (Fin (d + 1))`) and positive-time

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ayan Banerjee, Rimika Jaiswal, Madhusudan
    Manjunath, Awadhesh Narayan, "A Tropical Geometric Approach To Exceptional Points",
-   arXiv:2301.13485 (v1), https://arxiv.org/abs/2301.13485v1, DOI:
+   arXiv:2301.13485 (v3), https://arxiv.org/abs/2301.13485v3, DOI:
    https://doi.org/10.1073/pnas.2302572120. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 Four-site Hatano–Nelson Hamiltonian, scaling-disordered family, tropical homotopy universality,
 anisotropic exceptional-point sections, and Riemann-sheet eigenmode holonomy of
-`arXiv:2301.13485v1` under standard Lean axioms.
+`arXiv:2301.13485v3` under standard Lean axioms.
 
 ## Main declarations
 * `disorderedHatanoNelson`, `hatanoNelson4`, `charpoly_disorderedHatanoNelson`
@@ -39,25 +39,32 @@ anisotropic exceptional-point sections, and Riemann-sheet eigenmode holonomy of
   `disorderedHatanoNelson_theta_pi_div_four_phi_zero`
 * `epHolonomyBranch`, `epHolonomyPerm`, `epHolonomyBranch_add_two_pi`, `orderOf_epHolonomyPerm`,
   `epHolonomyBranch_disorder_rescale`, `disorderedHatanoNelsonAtLoop`,
-  `disorderedHatanoNelson_ep4_loop_holonomy`, `disorderedHatanoNelson_ep3_loop_holonomy`
+  `disorderedHatanoNelson_ep4_loop_holonomy`, `disorderedHatanoNelson_ep3_loop_holonomy`,
+  `disorderedHatanoNelson_ep2_loop_holonomy`, `epPetalBranch`,
+  `disorderedHatanoNelsonAtTouchLoop`, `disorderedHatanoNelson_ep4_touch_petal_holonomy`,
+  `disorderedHatanoNelson_ep3_touch_petal_holonomy`,
+  `disorderedHatanoNelson_ep2_touch_petal_holonomy`
 
 ## Source correspondence
-* `main.tex` (`arXiv:2301.13485v1`):
+* `main.tex` (`arXiv:2301.13485v3`):
   * Lines 195–198 (Fig. 4): `disorderedHatanoNelson_theta_*`,
     `hatanoNelson4_anisotropic_ep_orders`, `epHolonomyBranch`, `epHolonomyPerm`,
     `epHolonomyBranch_add_two_pi`, `disorderedHatanoNelson_ep4_loop_holonomy`,
-    `disorderedHatanoNelson_ep3_loop_holonomy`.
-  * Lines 247–271 (Eqs. (10)–(11)): `hnDelta`, `hnCapDelta`, `hnEta`, `disorderedHatanoNelson`,
+    `disorderedHatanoNelson_ep3_loop_holonomy`, `disorderedHatanoNelson_ep2_loop_holonomy`,
+    `epPetalBranch`, `disorderedHatanoNelson_ep4_touch_petal_holonomy`,
+    `disorderedHatanoNelson_ep3_touch_petal_holonomy`,
+    `disorderedHatanoNelson_ep2_touch_petal_holonomy`.
+  * Lines 247–271 (Eqs. (11)–(12)): `hnDelta`, `hnCapDelta`, `hnEta`, `disorderedHatanoNelson`,
     `hatanoNelson4`, `hatanoNelson4_eq_add_companion`, `charpoly_disorderedHatanoNelson`.
-  * Lines 273–280 (Eq. (12), universality, holonomy): `tropicalEval_disorderedHatanoNelson_eq`,
+  * Lines 273–280 (Eq. (13), universality, holonomy): `tropicalEval_disorderedHatanoNelson_eq`,
     `exceptionalPointOrder_disorderedHatanoNelson_generic`,
     `hatanoNelsonDisorderHomotopy_universality`, `orderOf_epHolonomyPerm`,
     `epHolonomyBranch_disorder_rescale`.
 
 ## Formalization Notes
-* `main.tex` (`arXiv:2301.13485v1`), lines 262–280 (Eqs. (11)–(12)):
+* `main.tex` (`arXiv:2301.13485v3`), lines 262–280 (Eqs. (12)–(13)):
   `main.tex` describes `a, b, c, [d,] m, n` as arbitrary real disorder parameters, whereas
-  Eq. (12) and straight-line homotopy invariance require `c, d, n ≠ 0` (respectively
+  Eq. (13) and straight-line homotopy invariance require `c, d, n ≠ 0` (respectively
   `0 < c, d, n`); see `disorderedHatanoNelson_zero_disorder_counterexample` (`c = 0` yields EP-2
   and `c = -1` hits `c = 0` at `s = 1 / 2`).
 -/
@@ -470,9 +477,9 @@ theorem hatanoNelsonDisorderHomotopy_universality (a b m : ℝ) {c d n θ φ s :
   exact ⟨fun ω ↦ (tropicalEval_disorderedHatanoNelson_eq _ _ _
     (hpos hc) (hpos hd) (hpos hn) hcosθ hsinφ ω).2.2, hord.2.1, hord.2.2.2⟩
 
-/-- **Disorder-Vanishing & Negative-Scaling Counterexample**: Eq. (11) fails over arbitrary real
-disorder parameters when `c = 0` (`trop(p)(ω) = min(4ω, 2ω + 1)`, yielding EP-2 rather than EP-4
-even though `cos θ, sin θ, cos φ, sin φ ≠ 0`), and straight-line homotopy invariance fails when
+/-- **Disorder-Vanishing & Negative-Scaling Counterexample**: Eqs. (12)–(13) fail over arbitrary
+real disorder parameters when `c = 0` (`trop(p)(ω) = min(4ω, 2ω + 1)`, yielding EP-2 rather than
+EP-4 even though `cos θ, sin θ, cos φ, sin φ ≠ 0`), and straight-line homotopy invariance fails when
 `c = -1` at `s = 1 / 2 ∈ [0, 1]` where `(1 - s) + s * (-1) = 0`. -/
 theorem disorderedHatanoNelson_zero_disorder_counterexample :
     let p0 := puiseuxCharpoly (disorderedHatanoNelson 1 1 0 1 1 1 (Real.pi / 4) (Real.pi / 4))
@@ -937,5 +944,539 @@ theorem disorderedHatanoNelson_ep3_loop_holonomy {c d r₀ : ℝ} (hc : 0 < c) (
       push_cast; ring
     · rw [show 4 * (c * d) * r₀ = c * d * (4 * r₀) by ring]; exact hres.1
     · rw [show 4 * (c * d) * r₀ = c * d * (4 * r₀) by ring]; exact hres.2.1
+
+private theorem disorderedHatanoNelson_theta_zero_phi_zero_charpoly (a b c d m n : ℝ) (R : ℂ) :
+    ((disorderedHatanoNelson a b c d m n 0 0).map (Polynomial.eval R)).charpoly =
+      X ^ 4 - C (((a * c + b * d + m * n : ℝ) : ℂ) * R * (2 + R)) * X ^ 2 +
+        C (((a * c * m * n : ℝ) : ℂ) * R ^ 2 * (2 + R) ^ 2) := by
+  change ((disorderedHatanoNelson a b c d m n 0 0).map (Polynomial.evalRingHom R)).charpoly = _
+  rw [Matrix.charpoly_map, charpoly_disorderedHatanoNelson]
+  have hη0 : hnEta 0 = 0 := by simp [hnEta_def]
+  have hΔ0 : hnCapDelta 0 0 = 0 := by simp [hnCapDelta_def]
+  have hδR : (hnDelta 0 0).eval R = R := by simp [hnDelta_def]
+  simp only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow,
+    Polynomial.map_X, Polynomial.map_C, Polynomial.coe_evalRingHom, hη0, hΔ0]
+  norm_num [Polynomial.C_ofNat]
+  rw [hδR]
+
+private theorem ep2_quad_disc_pos {a b c d m n : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hm : 0 < m) (hn : 0 < n) :
+    0 < (a * c + b * d + m * n) ^ 2 - 4 * (a * c * m * n) := by
+  have heq : (a * c + b * d + m * n) ^ 2 - 4 * (a * c * m * n) =
+      (a * c - m * n) ^ 2 + b * d * (b * d + 2 * a * c + 2 * m * n) := by ring
+  rw [heq]
+  have hbd : 0 < b * d := mul_pos hb hd
+  have hac : 0 < a * c := mul_pos ha hc
+  have hmn : 0 < m * n := mul_pos hm hn
+  positivity
+
+private theorem ep2_quad_roots_pos {s p : ℝ} (hs : 0 < s) (hp : 0 < p) (hdisc : 0 < s ^ 2 - 4 * p) :
+    0 < (s + Real.sqrt (s ^ 2 - 4 * p)) / 2 ∧ 0 < (s - Real.sqrt (s ^ 2 - 4 * p)) / 2 ∧
+      (s + Real.sqrt (s ^ 2 - 4 * p)) / 2 ≠ (s - Real.sqrt (s ^ 2 - 4 * p)) / 2 ∧
+      (s + Real.sqrt (s ^ 2 - 4 * p)) / 2 + (s - Real.sqrt (s ^ 2 - 4 * p)) / 2 = s ∧
+      ((s + Real.sqrt (s ^ 2 - 4 * p)) / 2) * ((s - Real.sqrt (s ^ 2 - 4 * p)) / 2) = p := by
+  have hsq : Real.sqrt (s ^ 2 - 4 * p) < s := by
+    rw [Real.sqrt_lt' hs]; linarith
+  have hsq_pos : 0 < Real.sqrt (s ^ 2 - 4 * p) := Real.sqrt_pos.mpr hdisc
+  refine ⟨by linarith, by linarith, by linarith, by ring, ?_⟩
+  have hsq2 : Real.sqrt (s ^ 2 - 4 * p) ^ 2 = s ^ 2 - 4 * p := Real.sq_sqrt hdisc.le
+  linarith
+
+/-- Along the EP-2 circular enclosing loop `(θ, φ) = (0, 0)` (`η = Δ = 0, δ = R = r₀ e^{i ψ}`
+with `0 < r₀ < 2`) and positive disorder `a, b, c, d, m, n > 0`, `Hdis.charpoly` splits into two
+distinct quadratic factors `(λ² - μ₁ R (2 + R))(λ² - μ₂ R (2 + R))` with `μ₁ > μ₂ > 0`. Its `4`
+pairwise distinct eigenvalues `epHolonomyBranch 2 (μⱼ * r₀) k ψ * (2 + R) ^ (1 / 2)` form two
+disjoint `2`-cycles under `ψ ↦ ψ + 2π` (order-`2` holonomy), matching the two-pair EP-2 behavior
+of `hatanoNelson4` (`μclean₁,₂ = (3 ± √5) / 2`). -/
+theorem disorderedHatanoNelson_ep2_loop_holonomy {a b c d m n r₀ : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hm : 0 < m) (hn : 0 < n)
+    (hr₀ : 0 < r₀) (hr₀2 : r₀ < 2) (ψ : ℝ) :
+    let R : ℂ := (r₀ : ℂ) * Complex.exp (Complex.I * (ψ : ℂ))
+    let s : ℝ := a * c + b * d + m * n
+    let p : ℝ := a * c * m * n
+    let μ₁ : ℝ := (s + Real.sqrt (s ^ 2 - 4 * p)) / 2
+    let μ₂ : ℝ := (s - Real.sqrt (s ^ 2 - 4 * p)) / 2
+    let g : ℝ → ℂ := fun φ ↦
+      ((2 : ℂ) + (r₀ : ℂ) * Complex.exp (Complex.I * (φ : ℂ))) ^ ((2 : ℂ)⁻¹)
+    let branch₁ : Fin 2 → ℝ → ℂ := fun k φ ↦ epHolonomyBranch 2 (μ₁ * r₀) k φ * g φ
+    let branch₂ : Fin 2 → ℝ → ℂ := fun k φ ↦ epHolonomyBranch 2 (μ₂ * r₀) k φ * g φ
+    let Hdis := disorderedHatanoNelsonAtLoop a b c d m n 0 0 r₀ ψ
+    Hdis.charpoly =
+        (X ^ 2 - C (((μ₁ : ℂ) * R) * (2 + R))) * (X ^ 2 - C (((μ₂ : ℂ) * R) * (2 + R))) ∧
+      (∀ k : Fin 2,
+        Hdis.charpoly.IsRoot (branch₁ k ψ) ∧ Hdis.charpoly.IsRoot (branch₂ k ψ) ∧
+        branch₁ k (ψ + 2 * Real.pi) = branch₁ (epHolonomyPerm 2 (by decide) k) ψ ∧
+        branch₂ k (ψ + 2 * Real.pi) = branch₂ (epHolonomyPerm 2 (by decide) k) ψ) ∧
+      Function.Injective
+        (Sum.elim (fun k : Fin 2 ↦ branch₁ k ψ) (fun k : Fin 2 ↦ branch₂ k ψ)) := by
+  intro R s p μ₁ μ₂ g branch₁ branch₂ Hdis
+  have hs_pos : 0 < s := by dsimp only [s]; positivity
+  have hp_pos : 0 < p := by dsimp only [p]; positivity
+  have hdisc : 0 < s ^ 2 - 4 * p := ep2_quad_disc_pos ha hb hc hd hm hn
+  obtain ⟨hμ₁_pos, hμ₂_pos, hμ_ne, hμ_sum, hμ_prod⟩ := ep2_quad_roots_pos hs_pos hp_pos hdisc
+  have hcp : Hdis.charpoly =
+      (X ^ 2 - C (((μ₁ : ℂ) * R) * (2 + R))) * (X ^ 2 - C (((μ₂ : ℂ) * R) * (2 + R))) := by
+    dsimp only [Hdis, disorderedHatanoNelsonAtLoop]
+    rw [disorderedHatanoNelson_theta_zero_phi_zero_charpoly]
+    have hsumC : ((μ₁ : ℂ) + (μ₂ : ℂ)) = (s : ℂ) := by exact_mod_cast hμ_sum
+    have hprodC : ((μ₁ : ℂ) * (μ₂ : ℂ)) = (p : ℂ) := by exact_mod_cast hμ_prod
+    trans (X ^ 4 - C (((μ₁ : ℂ) + (μ₂ : ℂ)) * R * (2 + R)) * X ^ 2 +
+        C (((μ₁ : ℂ) * (μ₂ : ℂ)) * R ^ 2 * (2 + R) ^ 2))
+    · rw [hsumC, hprodC]
+    · simp only [map_add, map_mul, map_pow]; ring
+  have hg_sq : ∀ φ : ℝ, (g φ) ^ 2 = (2 : ℂ) + (r₀ : ℂ) * Complex.exp (Complex.I * (φ : ℂ)) :=
+    fun φ ↦ Complex.cpow_nat_inv_pow _ (by decide)
+  have hg_per : g (ψ + 2 * Real.pi) = g ψ := by
+    dsimp only [g]
+    rw [Complex.ofReal_add, mul_add, Complex.ofReal_mul, Complex.ofReal_ofNat,
+      show Complex.I * (2 * (Real.pi : ℂ)) = 2 * (Real.pi : ℂ) * Complex.I by ring,
+      Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
+  have h2R_ne : (2 : ℂ) + R ≠ 0 := by
+    intro h0
+    have hnorm : ‖R‖ = ‖(-2 : ℂ)‖ := by rw [← eq_neg_of_add_eq_zero_right h0]
+    have hRnorm : ‖R‖ = r₀ := by
+      simp [R, Complex.norm_real, Real.norm_of_nonneg hr₀.le]
+    have h2norm : ‖(-2 : ℂ)‖ = 2 := by norm_num
+    linarith
+  have hg_ne : g ψ ≠ 0 := by
+    intro h0
+    apply h2R_ne
+    have hsq := hg_sq ψ
+    rw [h0, zero_pow (by decide : 2 ≠ 0)] at hsq
+    exact hsq.symm
+  have hR_ne : R ≠ 0 := by
+    simp [R, hr₀.ne', Complex.exp_ne_zero]
+  refine ⟨hcp, fun k ↦ ?_, ?_⟩
+  · have hpow₁ : epHolonomyBranch 2 (μ₁ * r₀) k ψ ^ 2 = ((μ₁ : ℂ) * R) := by
+      rw [epHolonomyBranch_pow (N := 2) (mul_pos hμ₁_pos hr₀) k ψ]
+      dsimp only [R, μ₁]; push_cast; ring
+    have hpow₂ : epHolonomyBranch 2 (μ₂ * r₀) k ψ ^ 2 = ((μ₂ : ℂ) * R) := by
+      rw [epHolonomyBranch_pow (N := 2) (mul_pos hμ₂_pos hr₀) k ψ]
+      dsimp only [R, μ₂]; push_cast; ring
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [Polynomial.IsRoot, hcp]
+      simp only [branch₁, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_pow,
+        Polynomial.eval_X, Polynomial.eval_C, mul_pow, hpow₁, hg_sq ψ]
+      dsimp only [R]; ring
+    · rw [Polynomial.IsRoot, hcp]
+      simp only [branch₂, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_pow,
+        Polynomial.eval_X, Polynomial.eval_C, mul_pow, hpow₂, hg_sq ψ]
+      dsimp only [R]; ring
+    · dsimp only [branch₁]; rw [epHolonomyBranch_add_two_pi (by decide), hg_per]
+    · dsimp only [branch₂]; rw [epHolonomyBranch_add_two_pi (by decide), hg_per]
+  · intro x y hxy
+    rcases x with k₁ | k₁ <;> rcases y with k₂ | k₂
+    · simp only [Sum.elim_inl] at hxy
+      congr 1
+      exact epHolonomyBranch_injective (mul_pos hμ₁_pos hr₀) ψ (mul_right_cancel₀ hg_ne hxy)
+    · exfalso
+      simp only [Sum.elim_inl, Sum.elim_inr] at hxy
+      have hsq := congrArg (· ^ 2) hxy
+      dsimp only [branch₁, branch₂] at hsq
+      have hp₁ : epHolonomyBranch 2 (μ₁ * r₀) k₁ ψ ^ 2 = (μ₁ : ℂ) * R := by
+        rw [epHolonomyBranch_pow (N := 2) (mul_pos hμ₁_pos hr₀) k₁ ψ]
+        dsimp only [R, μ₁]; push_cast; ring
+      have hp₂ : epHolonomyBranch 2 (μ₂ * r₀) k₂ ψ ^ 2 = (μ₂ : ℂ) * R := by
+        rw [epHolonomyBranch_pow (N := 2) (mul_pos hμ₂_pos hr₀) k₂ ψ]
+        dsimp only [R, μ₂]; push_cast; ring
+      rw [mul_pow, mul_pow, hp₁, hp₂, hg_sq ψ] at hsq
+      have h12 : ((μ₁ : ℂ) * R) * (2 + R) = ((μ₂ : ℂ) * R) * (2 + R) := by
+        simpa [R] using hsq
+      have hμeq : (μ₁ : ℂ) = (μ₂ : ℂ) :=
+        mul_right_cancel₀ hR_ne (mul_right_cancel₀ h2R_ne h12)
+      exact hμ_ne (Complex.ofReal_inj.mp hμeq)
+    · exfalso
+      simp only [Sum.elim_inr, Sum.elim_inl] at hxy
+      have hsq := congrArg (· ^ 2) hxy
+      dsimp only [branch₁, branch₂] at hsq
+      have hp₁ : epHolonomyBranch 2 (μ₁ * r₀) k₂ ψ ^ 2 = (μ₁ : ℂ) * R := by
+        rw [epHolonomyBranch_pow (N := 2) (mul_pos hμ₁_pos hr₀) k₂ ψ]
+        dsimp only [R, μ₁]; push_cast; ring
+      have hp₂ : epHolonomyBranch 2 (μ₂ * r₀) k₁ ψ ^ 2 = (μ₂ : ℂ) * R := by
+        rw [epHolonomyBranch_pow (N := 2) (mul_pos hμ₂_pos hr₀) k₁ ψ]
+        dsimp only [R, μ₂]; push_cast; ring
+      rw [mul_pow, mul_pow, hp₂, hp₁, hg_sq ψ] at hsq
+      have h21 : ((μ₂ : ℂ) * R) * (2 + R) = ((μ₁ : ℂ) * R) * (2 + R) := by
+        simpa [R] using hsq
+      have hμeq : (μ₂ : ℂ) = (μ₁ : ℂ) :=
+        mul_right_cancel₀ hR_ne (mul_right_cancel₀ h2R_ne h21)
+      exact hμ_ne (Complex.ofReal_inj.mp hμeq).symm
+    · simp only [Sum.elim_inr] at hxy
+      congr 1
+      exact epHolonomyBranch_injective (mul_pos hμ₂_pos hr₀) ψ (mul_right_cancel₀ hg_ne hxy)
+
+/-- Eigenmode petal branch `k : Fin N` along the marginally touching loop
+`R_touch(ψ) = c (1 - e^{i ψ})` for `ψ ∈ [0, 2π]` (touching the exceptional point `R = 0` at
+`ψ = 0, 2π` without enclosing it). -/
+noncomputable def epPetalBranch (N : ℕ) (c : ℝ) (k : Fin N) (ψ : ℝ) : ℂ :=
+  (((2 * c * Real.sin (ψ / 2)) ^ (1 / (N : ℝ)) : ℝ) : ℂ) *
+    Complex.exp (Complex.I *
+      (((ψ - Real.pi + 4 * Real.pi * (k.val : ℝ)) / (2 * (N : ℝ)) : ℝ) : ℂ))
+
+theorem epPetalBranch_def (N : ℕ) (c : ℝ) (k : Fin N) (ψ : ℝ) :
+    epPetalBranch N c k ψ = (((2 * c * Real.sin (ψ / 2)) ^ (1 / (N : ℝ)) : ℝ) : ℂ) *
+      Complex.exp (Complex.I *
+        (((ψ - Real.pi + 4 * Real.pi * (k.val : ℝ)) / (2 * (N : ℝ)) : ℝ) : ℂ)) := by rfl
+
+/-- Each petal branch starts and ends at the coalescent EP eigenvalue `0` (`ψ = 0` and `ψ = 2π`). -/
+theorem epPetalBranch_zero_and_two_pi {N : ℕ} (c : ℝ) (k : Fin N) :
+    epPetalBranch N c k 0 = 0 ∧ epPetalBranch N c k (2 * Real.pi) = 0 := by
+  have hN : (N : ℝ)⁻¹ ≠ 0 := inv_ne_zero (Nat.cast_ne_zero.mpr k.pos.ne')
+  refine ⟨?_, ?_⟩
+  · simp [epPetalBranch_def, hN]
+  · simp [epPetalBranch_def, show 2 * Real.pi / 2 = Real.pi by ring, Real.sin_pi, hN]
+
+/-- Along `ψ ∈ [0, 2π]` (`c > 0`), every petal branch solves `λ ^ N = c (1 - e^{i ψ})`. -/
+theorem epPetalBranch_pow {N : ℕ} {c : ℝ} (hc : 0 < c) (k : Fin N) {ψ : ℝ}
+    (hψ : ψ ∈ Set.Icc 0 (2 * Real.pi)) :
+    epPetalBranch N c k ψ ^ N = (c : ℂ) * (1 - Complex.exp (Complex.I * (ψ : ℂ))) := by
+  rcases eq_or_lt_of_le hψ.1 with rfl | hψ0
+  · rw [(epPetalBranch_zero_and_two_pi c k).1, zero_pow k.pos.ne']; simp
+  rcases eq_or_lt_of_le hψ.2 with rfl | hψ2pi
+  · rw [(epPetalBranch_zero_and_two_pi c k).2, zero_pow k.pos.ne']
+    have hexp : Complex.exp (Complex.I * ((2 * Real.pi : ℝ) : ℂ)) = 1 := by
+      rw [Complex.ofReal_mul, Complex.ofReal_ofNat,
+        show Complex.I * (2 * (Real.pi : ℂ)) = 2 * (Real.pi : ℂ) * Complex.I by ring,
+        Complex.exp_two_pi_mul_I]
+    rw [hexp, sub_self, mul_zero]
+  have hsin : 0 < Real.sin (ψ / 2) :=
+    Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have hrad_nonneg : 0 ≤ 2 * c * Real.sin (ψ / 2) := by positivity
+  have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr k.pos.ne'
+  have hN_c : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.pos.ne'
+  rw [epPetalBranch_def, mul_pow, ← Complex.ofReal_pow, ← Real.rpow_natCast,
+    ← Real.rpow_mul hrad_nonneg, one_div_mul_cancel hN_ne, Real.rpow_one, ← Complex.exp_nat_mul]
+  have harg : (N : ℂ) * (Complex.I *
+      (((ψ - Real.pi + 4 * Real.pi * (k.val : ℝ)) / (2 * (N : ℝ)) : ℝ) : ℂ)) =
+      (Complex.I * ((ψ : ℂ) / 2) - Complex.I * ((Real.pi : ℂ) / 2)) +
+        (k.val : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by
+    push_cast; field_simp [hN_c]; ring
+  rw [harg, Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, mul_one, Complex.exp_sub,
+    show Complex.I * ((Real.pi : ℂ) / 2) = (Real.pi : ℂ) / 2 * Complex.I by ring,
+    Complex.exp_pi_div_two_mul_I]
+  have hsinC : (Real.sin (ψ / 2) : ℂ) =
+      (Complex.exp (Complex.I * ((ψ : ℂ) / 2)) - Complex.exp (-Complex.I * ((ψ : ℂ) / 2))) /
+        (2 * Complex.I) := by
+    rw [Complex.ofReal_sin, Complex.sin]
+    push_cast
+    rw [show -((ψ : ℂ) / 2) * Complex.I = -Complex.I * ((ψ : ℂ) / 2) by ring,
+      show ((ψ : ℂ) / 2) * Complex.I = Complex.I * ((ψ : ℂ) / 2) by ring]
+    field_simp [Complex.I_ne_zero]; rw [Complex.I_sq]; ring
+  rw [Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_ofNat, hsinC]
+  have hexp_mul : Complex.exp (Complex.I * ((ψ : ℂ) / 2)) *
+      Complex.exp (Complex.I * ((ψ : ℂ) / 2)) = Complex.exp (Complex.I * (ψ : ℂ)) := by
+    rw [← Complex.exp_add]; congr 1; ring
+  have hexp_inv : Complex.exp (-Complex.I * ((ψ : ℂ) / 2)) *
+      Complex.exp (Complex.I * ((ψ : ℂ) / 2)) = 1 := by
+    rw [← Complex.exp_add, show -Complex.I * ((ψ : ℂ) / 2) + Complex.I * ((ψ : ℂ) / 2) = 0 by ring,
+      Complex.exp_zero]
+  calc (2 * (c : ℂ) * ((Complex.exp (Complex.I * ((ψ : ℂ) / 2)) -
+        Complex.exp (-Complex.I * ((ψ : ℂ) / 2))) / (2 * Complex.I))) *
+      (Complex.exp (Complex.I * ((ψ : ℂ) / 2)) / Complex.I)
+      = (c : ℂ) * -(Complex.exp (Complex.I * ((ψ : ℂ) / 2)) *
+          Complex.exp (Complex.I * ((ψ : ℂ) / 2)) -
+          Complex.exp (-Complex.I * ((ψ : ℂ) / 2)) *
+          Complex.exp (Complex.I * ((ψ : ℂ) / 2))) := by
+        field_simp [Complex.I_ne_zero]; rw [Complex.I_sq]; ring
+    _ = (c : ℂ) * (1 - Complex.exp (Complex.I * (ψ : ℂ))) := by
+        rw [hexp_mul, hexp_inv]; ring
+
+/-- Along the open arc `ψ ∈ (0, 2π)` (`c > 0`), all `N` petal branches are pairwise distinct. -/
+theorem epPetalBranch_injective {N : ℕ} {c : ℝ} (hc : 0 < c) {ψ : ℝ}
+    (hψ : ψ ∈ Set.Ioo 0 (2 * Real.pi)) :
+    Function.Injective (fun k : Fin N ↦ epPetalBranch N c k ψ) := by
+  intro k₁ k₂ heq
+  have hsin : 0 < Real.sin (ψ / 2) :=
+    Real.sin_pos_of_pos_of_lt_pi (by linarith [hψ.1]) (by linarith [hψ.2])
+  have hrad : (((2 * c * Real.sin (ψ / 2)) ^ (1 / (N : ℝ)) : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos (by positivity) _).ne'
+  dsimp only at heq
+  rw [epPetalBranch_def, epPetalBranch_def] at heq
+  obtain ⟨m, hm⟩ := Complex.exp_eq_exp_iff_exists_int.mp (mul_left_cancel₀ hrad heq)
+  have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr k₁.pos.ne'
+  have hI : Complex.I * (((ψ - Real.pi + 4 * Real.pi * (k₁.val : ℝ)) / (2 * (N : ℝ)) : ℝ) : ℂ) =
+      Complex.I * (((ψ - Real.pi + 4 * Real.pi * (k₂.val : ℝ)) / (2 * (N : ℝ)) +
+        (m : ℝ) * (2 * Real.pi) : ℝ) : ℂ) := by
+    rw [hm]; push_cast; ring
+  have hreal := Complex.ofReal_inj.mp (mul_left_cancel₀ Complex.I_ne_zero hI)
+  field_simp [hN_ne] at hreal
+  have hk_real : (k₁.val : ℝ) - (k₂.val : ℝ) = (m : ℝ) * (N : ℝ) :=
+    mul_left_cancel₀ (mul_ne_zero (by norm_num : (4 : ℝ) ≠ 0) Real.pi_ne_zero) (by linarith)
+  have hk_int : (k₁.val : ℤ) - (k₂.val : ℤ) = m * (N : ℤ) := by exact_mod_cast hk_real
+  have hm0 : m = 0 := by
+    have : (k₁.val : ℤ) < (N : ℤ) := by exact_mod_cast k₁.isLt
+    have : (k₂.val : ℤ) < (N : ℤ) := by exact_mod_cast k₂.isLt
+    nlinarith
+  rw [hm0, zero_mul, sub_eq_zero] at hk_int
+  exact Fin.ext (by omega)
+
+/-- Disorder scaling `c ↦ κ * c` (`κ, c > 0`) scales every petal uniformly by `κ ^ (1 / N)`
+without changing the `N`-petal closed-loop geometry. -/
+theorem epPetalBranch_disorder_rescale {N : ℕ} {κ c : ℝ} (hκ : 0 < κ) (hc : 0 < c)
+    (k : Fin N) {ψ : ℝ} (hψ : ψ ∈ Set.Icc 0 (2 * Real.pi)) :
+    epPetalBranch N (κ * c) k ψ = ((κ ^ (1 / (N : ℝ)) : ℝ) : ℂ) * epPetalBranch N c k ψ := by
+  have hsin : 0 ≤ Real.sin (ψ / 2) :=
+    Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hψ.1]) (by linarith [hψ.2])
+  rw [epPetalBranch_def, epPetalBranch_def,
+    show 2 * (κ * c) * Real.sin (ψ / 2) = κ * (2 * c * Real.sin (ψ / 2)) by ring,
+    Real.mul_rpow hκ.le (by positivity), Complex.ofReal_mul, mul_assoc]
+
+/-- Complex specialization of `disorderedHatanoNelson` along the marginally touching loop
+`R_touch(ψ) = r₀ (1 - e^{i ψ})` (`ψ ∈ [0, 2π]`, touching `R = 0` at `ψ = 0, 2π`). -/
+noncomputable def disorderedHatanoNelsonAtTouchLoop (a b c d m n θ φ r₀ ψ : ℝ) :
+    Matrix (Fin 4) (Fin 4) ℂ :=
+  (disorderedHatanoNelson a b c d m n θ φ).map
+    (Polynomial.eval ((r₀ : ℂ) * (1 - Complex.exp (Complex.I * (ψ : ℂ)))))
+
+theorem disorderedHatanoNelsonAtTouchLoop_def (a b c d m n θ φ r₀ ψ : ℝ) :
+    disorderedHatanoNelsonAtTouchLoop a b c d m n θ φ r₀ ψ =
+      (disorderedHatanoNelson a b c d m n θ φ).map
+        (Polynomial.eval ((r₀ : ℂ) * (1 - Complex.exp (Complex.I * (ψ : ℂ))))) := by rfl
+
+/-- Along the EP-4 marginally touching loop `(θ, φ) = (0, π / 2)` (`R = r₀ (1 - e^{i ψ})`,
+`ψ ∈ [0, 2π]`), the `4` eigenmode branches form `4` closed petals meeting at `0` at `ψ = 0, 2π`
+without permuting sheets, stay pairwise distinct on `(0, 2π)`, and rescale radially by
+`(c * d * n) ^ (1 / 4)` under disorder. -/
+theorem disorderedHatanoNelson_ep4_touch_petal_holonomy {c d n r₀ : ℝ} (hc : 0 < c) (hd : 0 < d)
+    (hn : 0 < n) (hr₀ : 0 < r₀) (a b m : ℝ) {ψ : ℝ} (hψ : ψ ∈ Set.Icc 0 (2 * Real.pi)) :
+    let R : ℂ := (r₀ : ℂ) * (1 - Complex.exp (Complex.I * (ψ : ℂ)))
+    let Hclean := (hatanoNelson4 0 (Real.pi / 2)).map (Polynomial.eval R)
+    let Hdis := disorderedHatanoNelsonAtTouchLoop a b c d m n 0 (Real.pi / 2) r₀ ψ
+    Hdis.charpoly = X ^ 4 - C (8 * ((c * d * n : ℝ) : ℂ) * R) ∧
+      (∀ k : Fin 4,
+        Hdis.charpoly.IsRoot (epPetalBranch 4 (8 * (c * d * n) * r₀) k ψ) ∧
+        Hclean.charpoly.IsRoot (epPetalBranch 4 (8 * r₀) k ψ) ∧
+        epPetalBranch 4 (8 * (c * d * n) * r₀) k 0 = 0 ∧
+        epPetalBranch 4 (8 * (c * d * n) * r₀) k (2 * Real.pi) = 0 ∧
+        epPetalBranch 4 (8 * (c * d * n) * r₀) k ψ =
+          ((((c * d * n) ^ (1 / (4 : ℝ)) : ℝ) : ℂ)) * epPetalBranch 4 (8 * r₀) k ψ) ∧
+      (ψ ∈ Set.Ioo 0 (2 * Real.pi) →
+        Function.Injective (fun k : Fin 4 ↦ epPetalBranch 4 (8 * (c * d * n) * r₀) k ψ)) := by
+  intro R Hclean Hdis
+  have hcp_gen (a' b' c' d' m' n' : ℝ) :
+      ((disorderedHatanoNelson a' b' c' d' m' n' 0 (Real.pi / 2)).map
+        (Polynomial.eval R)).charpoly = X ^ 4 - C (8 * ((c' * d' * n' : ℝ) : ℂ) * R) := by
+    change ((disorderedHatanoNelson a' b' c' d' m' n' 0 (Real.pi / 2)).map
+      (Polynomial.evalRingHom R)).charpoly = _
+    rw [Matrix.charpoly_map, charpoly_disorderedHatanoNelson]
+    have hδ0 : hnDelta 0 (Real.pi / 2) = 0 := by simp [hnDelta_def]
+    have hη0 : hnEta 0 = 0 := by simp [hnEta_def]
+    have hΔR : (hnCapDelta 0 (Real.pi / 2)).eval R = R := by simp [hnCapDelta_def]
+    simp only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow,
+      Polynomial.map_X, Polynomial.map_C, Polynomial.coe_evalRingHom, hδ0, hη0]
+    norm_num [Polynomial.C_ofNat]; rw [hΔR]; ring
+  have hdis_cp : Hdis.charpoly = X ^ 4 - C (8 * ((c * d * n : ℝ) : ℂ) * R) :=
+    hcp_gen a b c d m n
+  have hclean_cp : Hclean.charpoly = X ^ 4 - C (8 * R) := by
+    dsimp only [Hclean]; rw [hatanoNelson4_def, hcp_gen 1 1 1 1 1 1]; norm_num
+  have hcdn : 0 < c * d * n := mul_pos (mul_pos hc hd) hn
+  have h8r : 0 < 8 * r₀ := by positivity
+  refine ⟨hdis_cp, fun k ↦ ?_, fun hψo ↦ epPetalBranch_injective (by positivity) hψo⟩
+  · have hpow_dis := epPetalBranch_pow (N := 4) (by positivity : 0 < 8 * (c * d * n) * r₀) k hψ
+    have hpow_clean := epPetalBranch_pow (N := 4) h8r k hψ
+    have h0 := epPetalBranch_zero_and_two_pi (8 * (c * d * n) * r₀) k
+    have hres := epPetalBranch_disorder_rescale (N := 4) hcdn h8r k hψ
+    refine ⟨?_, ?_, h0.1, h0.2, ?_⟩
+    · rw [Polynomial.IsRoot, hdis_cp, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
+        Polynomial.eval_C, hpow_dis]
+      dsimp only [R]; push_cast; ring
+    · rw [Polynomial.IsRoot, hclean_cp, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
+        Polynomial.eval_C, hpow_clean]
+      dsimp only [R]; push_cast; ring
+    · rw [show 8 * (c * d * n) * r₀ = c * d * n * (8 * r₀) by ring]; exact hres
+
+/-- Along the EP-3 marginally touching loop `(θ, φ) = (π / 2, 0)` (`R = r₀ (1 - e^{i ψ})`,
+`ψ ∈ [0, 2π]`), the `3` nonzero eigenmode branches form `3` closed petals meeting at `0` at
+`ψ = 0, 2π`, stay pairwise distinct on `(0, 2π)`, and rescale radially by `(c * d) ^ (1 / 3)`. -/
+theorem disorderedHatanoNelson_ep3_touch_petal_holonomy {c d r₀ : ℝ} (hc : 0 < c) (hd : 0 < d)
+    (hr₀ : 0 < r₀) (a b m n : ℝ) {ψ : ℝ} (hψ : ψ ∈ Set.Icc 0 (2 * Real.pi)) :
+    let R : ℂ := (r₀ : ℂ) * (1 - Complex.exp (Complex.I * (ψ : ℂ)))
+    let Hclean := (hatanoNelson4 (Real.pi / 2) 0).map (Polynomial.eval R)
+    let Hdis := disorderedHatanoNelsonAtTouchLoop a b c d m n (Real.pi / 2) 0 r₀ ψ
+    Hdis.charpoly = X * (X ^ 3 - C (4 * ((c * d : ℝ) : ℂ) * R)) ∧
+      (∀ k : Fin 3,
+        Hdis.charpoly.IsRoot (epPetalBranch 3 (4 * (c * d) * r₀) k ψ) ∧
+        Hclean.charpoly.IsRoot (epPetalBranch 3 (4 * r₀) k ψ) ∧
+        epPetalBranch 3 (4 * (c * d) * r₀) k 0 = 0 ∧
+        epPetalBranch 3 (4 * (c * d) * r₀) k (2 * Real.pi) = 0 ∧
+        epPetalBranch 3 (4 * (c * d) * r₀) k ψ =
+          ((((c * d) ^ (1 / (3 : ℝ)) : ℝ) : ℂ)) * epPetalBranch 3 (4 * r₀) k ψ) ∧
+      (ψ ∈ Set.Ioo 0 (2 * Real.pi) →
+        Function.Injective (fun k : Fin 3 ↦ epPetalBranch 3 (4 * (c * d) * r₀) k ψ)) := by
+  intro R Hclean Hdis
+  have hcp_gen (a' b' c' d' m' n' : ℝ) :
+      ((disorderedHatanoNelson a' b' c' d' m' n' (Real.pi / 2) 0).map
+        (Polynomial.eval R)).charpoly = X * (X ^ 3 - C (4 * ((c' * d' : ℝ) : ℂ) * R)) := by
+    change ((disorderedHatanoNelson a' b' c' d' m' n' (Real.pi / 2) 0).map
+      (Polynomial.evalRingHom R)).charpoly = _
+    rw [Matrix.charpoly_map, charpoly_disorderedHatanoNelson]
+    have hδ0 : hnDelta (Real.pi / 2) 0 = 0 := by simp [hnDelta_def]
+    have hΔ0 : hnCapDelta (Real.pi / 2) 0 = 0 := by simp [hnCapDelta_def]
+    have hηR : (hnEta (Real.pi / 2)).eval R = R := by simp [hnEta_def]
+    simp only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow,
+      Polynomial.map_X, Polynomial.map_C, Polynomial.coe_evalRingHom, hδ0, hΔ0]
+    norm_num [Polynomial.C_ofNat]; rw [hηR]; ring
+  have hdis_cp : Hdis.charpoly = X * (X ^ 3 - C (4 * ((c * d : ℝ) : ℂ) * R)) :=
+    hcp_gen a b c d m n
+  have hclean_cp : Hclean.charpoly = X * (X ^ 3 - C (4 * R)) := by
+    dsimp only [Hclean]; rw [hatanoNelson4_def, hcp_gen 1 1 1 1 1 1]; norm_num
+  have hcd : 0 < c * d := mul_pos hc hd
+  have h4r : 0 < 4 * r₀ := by positivity
+  refine ⟨hdis_cp, fun k ↦ ?_, fun hψo ↦ epPetalBranch_injective (by positivity) hψo⟩
+  · have hpow_dis := epPetalBranch_pow (N := 3) (by positivity : 0 < 4 * (c * d) * r₀) k hψ
+    have hpow_clean := epPetalBranch_pow (N := 3) h4r k hψ
+    have h0 := epPetalBranch_zero_and_two_pi (4 * (c * d) * r₀) k
+    have hres := epPetalBranch_disorder_rescale (N := 3) hcd h4r k hψ
+    refine ⟨?_, ?_, h0.1, h0.2, ?_⟩
+    · rw [Polynomial.IsRoot, hdis_cp, Polynomial.eval_mul, Polynomial.eval_sub,
+        Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C, hpow_dis]
+      refine mul_eq_zero_of_right _ ?_
+      dsimp only [R]; push_cast; ring
+    · rw [Polynomial.IsRoot, hclean_cp, Polynomial.eval_mul, Polynomial.eval_sub,
+        Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C, hpow_clean]
+      refine mul_eq_zero_of_right _ ?_
+      dsimp only [R]; push_cast; ring
+    · rw [show 4 * (c * d) * r₀ = c * d * (4 * r₀) by ring]; exact hres
+
+/-- Along the EP-2 marginally touching loop `(θ, φ) = (0, 0)` (`R = r₀ (1 - e^{i ψ})`,
+`0 < r₀ < 1`, `ψ ∈ [0, 2π]`) with `a, b, c, d, m, n > 0`, the `4` eigenmode branches form two
+pairs of closed `2`-petals meeting at `0` at `ψ = 0, 2π` and staying pairwise distinct on
+`(0, 2π)`. -/
+theorem disorderedHatanoNelson_ep2_touch_petal_holonomy {a b c d m n r₀ : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hm : 0 < m) (hn : 0 < n)
+    (hr₀ : 0 < r₀) (hr₀1 : r₀ < 1) {ψ : ℝ} (hψ : ψ ∈ Set.Icc 0 (2 * Real.pi)) :
+    let R : ℝ → ℂ := fun φ ↦ (r₀ : ℂ) * (1 - Complex.exp (Complex.I * (φ : ℂ)))
+    let s : ℝ := a * c + b * d + m * n
+    let p : ℝ := a * c * m * n
+    let μ₁ : ℝ := (s + Real.sqrt (s ^ 2 - 4 * p)) / 2
+    let μ₂ : ℝ := (s - Real.sqrt (s ^ 2 - 4 * p)) / 2
+    let g : ℝ → ℂ := fun φ ↦ ((2 : ℂ) + R φ) ^ ((2 : ℂ)⁻¹)
+    let petal₁ : Fin 2 → ℝ → ℂ := fun k φ ↦ epPetalBranch 2 (μ₁ * r₀) k φ * g φ
+    let petal₂ : Fin 2 → ℝ → ℂ := fun k φ ↦ epPetalBranch 2 (μ₂ * r₀) k φ * g φ
+    let Hdis := disorderedHatanoNelsonAtTouchLoop a b c d m n 0 0 r₀ ψ
+    Hdis.charpoly =
+        (X ^ 2 - C (((μ₁ : ℂ) * R ψ) * (2 + R ψ))) *
+          (X ^ 2 - C (((μ₂ : ℂ) * R ψ) * (2 + R ψ))) ∧
+      (∀ k : Fin 2,
+        Hdis.charpoly.IsRoot (petal₁ k ψ) ∧ Hdis.charpoly.IsRoot (petal₂ k ψ) ∧
+        petal₁ k 0 = 0 ∧ petal₁ k (2 * Real.pi) = 0 ∧
+        petal₂ k 0 = 0 ∧ petal₂ k (2 * Real.pi) = 0) ∧
+      (ψ ∈ Set.Ioo 0 (2 * Real.pi) → Function.Injective
+        (Sum.elim (fun k : Fin 2 ↦ petal₁ k ψ) (fun k : Fin 2 ↦ petal₂ k ψ))) := by
+  intro R s p μ₁ μ₂ g petal₁ petal₂ Hdis
+  have hs_pos : 0 < s := by dsimp only [s]; positivity
+  have hp_pos : 0 < p := by dsimp only [p]; positivity
+  have hdisc : 0 < s ^ 2 - 4 * p := ep2_quad_disc_pos ha hb hc hd hm hn
+  obtain ⟨hμ₁_pos, hμ₂_pos, hμ_ne, hμ_sum, hμ_prod⟩ := ep2_quad_roots_pos hs_pos hp_pos hdisc
+  have hcp : Hdis.charpoly =
+      (X ^ 2 - C (((μ₁ : ℂ) * R ψ) * (2 + R ψ))) *
+        (X ^ 2 - C (((μ₂ : ℂ) * R ψ) * (2 + R ψ))) := by
+    dsimp only [Hdis, disorderedHatanoNelsonAtTouchLoop]
+    rw [disorderedHatanoNelson_theta_zero_phi_zero_charpoly]
+    have hsumC : ((μ₁ : ℂ) + (μ₂ : ℂ)) = (s : ℂ) := by exact_mod_cast hμ_sum
+    have hprodC : ((μ₁ : ℂ) * (μ₂ : ℂ)) = (p : ℂ) := by exact_mod_cast hμ_prod
+    trans (X ^ 4 - C (((μ₁ : ℂ) + (μ₂ : ℂ)) * R ψ * (2 + R ψ)) * X ^ 2 +
+        C (((μ₁ : ℂ) * (μ₂ : ℂ)) * (R ψ) ^ 2 * (2 + R ψ) ^ 2))
+    · rw [hsumC, hprodC]
+    · simp only [map_add, map_mul, map_pow]; ring
+  have hg_sq : ∀ φ : ℝ, (g φ) ^ 2 = (2 : ℂ) + R φ :=
+    fun φ ↦ Complex.cpow_nat_inv_pow _ (by decide)
+  have h2R_ne : (2 : ℂ) + R ψ ≠ 0 := by
+    intro h0
+    have hnorm : ‖R ψ‖ = ‖(-2 : ℂ)‖ := by rw [← eq_neg_of_add_eq_zero_right h0]
+    have hRle : ‖R ψ‖ ≤ 2 * r₀ := by
+      dsimp only [R]
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr₀.le]
+      have h1 : ‖1 - Complex.exp (Complex.I * (ψ : ℂ))‖ ≤ 2 := by
+        calc ‖1 - Complex.exp (Complex.I * (ψ : ℂ))‖
+            ≤ ‖(1 : ℂ)‖ + ‖Complex.exp (Complex.I * (ψ : ℂ))‖ := norm_sub_le _ _
+          _ = 1 + 1 := by simp
+          _ = 2 := by norm_num
+      nlinarith
+    have h2norm : ‖(-2 : ℂ)‖ = 2 := by norm_num
+    linarith
+  have hg_ne : g ψ ≠ 0 := by
+    intro h0
+    apply h2R_ne
+    have hsq := hg_sq ψ
+    rw [h0, zero_pow (by decide : 2 ≠ 0)] at hsq
+    exact hsq.symm
+  refine ⟨hcp, fun k ↦ ?_, fun hψo ↦ ?_⟩
+  · have hpow₁ : epPetalBranch 2 (μ₁ * r₀) k ψ ^ 2 = ((μ₁ : ℂ) * R ψ) := by
+      rw [epPetalBranch_pow (N := 2) (mul_pos hμ₁_pos hr₀) k hψ]
+      dsimp only [R, μ₁]; push_cast; ring
+    have hpow₂ : epPetalBranch 2 (μ₂ * r₀) k ψ ^ 2 = ((μ₂ : ℂ) * R ψ) := by
+      rw [epPetalBranch_pow (N := 2) (mul_pos hμ₂_pos hr₀) k hψ]
+      dsimp only [R, μ₂]; push_cast; ring
+    have h01 := epPetalBranch_zero_and_two_pi (μ₁ * r₀) k
+    have h02 := epPetalBranch_zero_and_two_pi (μ₂ * r₀) k
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+    · rw [Polynomial.IsRoot, hcp]
+      simp only [petal₁, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_pow,
+        Polynomial.eval_X, Polynomial.eval_C, mul_pow, hpow₁, hg_sq ψ]
+      dsimp only [R]; ring
+    · rw [Polynomial.IsRoot, hcp]
+      simp only [petal₂, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_pow,
+        Polynomial.eval_X, Polynomial.eval_C, mul_pow, hpow₂, hg_sq ψ]
+      dsimp only [R]; ring
+    · dsimp only [petal₁]; rw [h01.1, zero_mul]
+    · dsimp only [petal₁]; rw [h01.2, zero_mul]
+    · dsimp only [petal₂]; rw [h02.1, zero_mul]
+    · dsimp only [petal₂]; rw [h02.2, zero_mul]
+  · have hR_ne : R ψ ≠ 0 := by
+      dsimp only [R]
+      refine mul_ne_zero (Complex.ofReal_ne_zero.mpr hr₀.ne') ?_
+      intro h0
+      have hexp1 : Complex.exp (Complex.I * (ψ : ℂ)) = 1 := (sub_eq_zero.mp h0).symm
+      rw [Complex.exp_eq_one_iff] at hexp1
+      rcases hexp1 with ⟨m, hm⟩
+      have hI : Complex.I * (ψ : ℂ) = Complex.I * (((m : ℝ) * (2 * Real.pi) : ℝ) : ℂ) := by
+        rw [hm]; push_cast; ring
+      have hreal := Complex.ofReal_inj.mp (mul_left_cancel₀ Complex.I_ne_zero hI)
+      have h0lt := hψo.1
+      have hlt2pi := hψo.2
+      have hm_lt : (m : ℝ) < 1 := by nlinarith [Real.pi_pos]
+      have hm_gt : (0 : ℝ) < m := by nlinarith [Real.pi_pos]
+      have hm_int_lt : m < 1 := by exact_mod_cast hm_lt
+      have hm_int_gt : 0 < m := by exact_mod_cast hm_gt
+      omega
+    intro x y hxy
+    rcases x with k₁ | k₁ <;> rcases y with k₂ | k₂
+    · simp only [Sum.elim_inl] at hxy
+      congr 1
+      exact epPetalBranch_injective (mul_pos hμ₁_pos hr₀) hψo (mul_right_cancel₀ hg_ne hxy)
+    · exfalso
+      simp only [Sum.elim_inl, Sum.elim_inr] at hxy
+      have hsq := congrArg (· ^ 2) hxy
+      dsimp only [petal₁, petal₂] at hsq
+      have hp₁ : epPetalBranch 2 (μ₁ * r₀) k₁ ψ ^ 2 = (μ₁ : ℂ) * R ψ := by
+        rw [epPetalBranch_pow (N := 2) (mul_pos hμ₁_pos hr₀) k₁ hψ]
+        dsimp only [R, μ₁]; push_cast; ring
+      have hp₂ : epPetalBranch 2 (μ₂ * r₀) k₂ ψ ^ 2 = (μ₂ : ℂ) * R ψ := by
+        rw [epPetalBranch_pow (N := 2) (mul_pos hμ₂_pos hr₀) k₂ hψ]
+        dsimp only [R, μ₂]; push_cast; ring
+      rw [mul_pow, mul_pow, hp₁, hp₂, hg_sq ψ] at hsq
+      have h12 : ((μ₁ : ℂ) * R ψ) * (2 + R ψ) = ((μ₂ : ℂ) * R ψ) * (2 + R ψ) := by
+        simpa [R] using hsq
+      exact hμ_ne (Complex.ofReal_inj.mp
+        (mul_right_cancel₀ hR_ne (mul_right_cancel₀ h2R_ne h12)))
+    · exfalso
+      simp only [Sum.elim_inr, Sum.elim_inl] at hxy
+      have hsq := congrArg (· ^ 2) hxy
+      dsimp only [petal₁, petal₂] at hsq
+      have hp₁ : epPetalBranch 2 (μ₁ * r₀) k₂ ψ ^ 2 = (μ₁ : ℂ) * R ψ := by
+        rw [epPetalBranch_pow (N := 2) (mul_pos hμ₁_pos hr₀) k₂ hψ]
+        dsimp only [R, μ₁]; push_cast; ring
+      have hp₂ : epPetalBranch 2 (μ₂ * r₀) k₁ ψ ^ 2 = (μ₂ : ℂ) * R ψ := by
+        rw [epPetalBranch_pow (N := 2) (mul_pos hμ₂_pos hr₀) k₁ hψ]
+        dsimp only [R, μ₂]; push_cast; ring
+      rw [mul_pow, mul_pow, hp₂, hp₁, hg_sq ψ] at hsq
+      have h21 : ((μ₂ : ℂ) * R ψ) * (2 + R ψ) = ((μ₁ : ℂ) * R ψ) * (2 + R ψ) := by
+        simpa [R] using hsq
+      exact hμ_ne (Complex.ofReal_inj.mp
+        (mul_right_cancel₀ hR_ne (mul_right_cancel₀ h2R_ne h21))).symm
+    · simp only [Sum.elim_inr] at hxy
+      congr 1
+      exact epPetalBranch_injective (mul_pos hμ₂_pos hr₀) hψo (mul_right_cancel₀ hg_ne hxy)
 
 end Papers.arxiv_2301_13485

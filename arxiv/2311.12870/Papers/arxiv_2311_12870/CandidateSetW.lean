@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mads J. Damgaard, "Self-adjointness of a
-   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v1),
+   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v4),
    https://arxiv.org/abs/2311.12870. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 This module formalizes Section 4 and the recursive candidate-tower $L^2$ bounds of Section 5 and
 Section 6 of Mads J. Damgaard, *Self-adjointness of a simplified Dirac interaction operator without
-any cutoffs* (`arXiv:2311.12870v1`), constructing the recursive multi-photon candidate states
+any cutoffs* (`arXiv:2311.12870v4`), constructing the recursive multi-photon candidate states
 $\ket{\chi} = \sum_{k=0}^\infty \ket{\chi_{m+2k}}$, the candidate subset $W \subseteq \mathbf{H}$,
 the super-exponential recursive $L^2$ bounds on $\chi_{m+2k}$ and uniform $C_2$ norm bound, the
 support inclusion $\mathrm{supp}(\chi_{m+2(k+1)}) \subseteq F_{m+2(k+1)} \times \mathbb{R}^3$, and

@@ -1,4 +1,6 @@
-# Reducing Aggregate Electric Vehicle Battery Capacity through Sharing (`arXiv:2304.10461v1`)
+# Reducing Aggregate Electric Vehicle Battery Capacity through Sharing (`arXiv:2304.10461v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the chance-constrained electric vehicle (EV) battery capacity planning
 framework with and without a shared range-extender battery resource.
@@ -8,7 +10,7 @@ framework with and without a shared range-extender battery resource.
 - **Title**: *Reducing Aggregate Electric Vehicle Battery Capacity through Sharing*
 - **Author(s)**: Polina Alexeenko, Vasileios Charisopoulos
 - **Copyright**: Copyright © 2023 Polina Alexeenko, Vasileios Charisopoulos (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.10461 (`arXiv:2304.10461v1`); arXiv eess.SY (2023)
+- **Source**: https://arxiv.org/abs/2304.10461 (`arXiv:2304.10461v2`); arXiv eess.SY (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ framework with and without a shared range-extender battery resource.
 ## Scope
 
 All mathematical definitions, optimization formulations, theorems, allocation rules, algorithms,
-scenario approximations, and appendix analyses in `arXiv:2304.10461v1` are formalized inside
+scenario approximations, and appendix analyses in `arXiv:2304.10461v2` are formalized inside
 `namespace Papers.arxiv_2304_10461` and proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
@@ -53,7 +55,7 @@ and are not part of the formalization.
 
 ## Formalization Notes
 
-The formalization preserves all results in `arXiv:2304.10461v1` and records the following minor
+The formalization preserves all results in `arXiv:2304.10461v2` and records the following minor
 preprint statement refinements alongside formal counterexamples to literal readings:
 
 1. **Strict vs. non-strict `(P-NS)` quantile attainment under atoms (`formulation.tex:14-27`,

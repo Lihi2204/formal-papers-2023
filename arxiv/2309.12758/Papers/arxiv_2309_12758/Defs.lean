@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 Formalization of the core mathematical objects, cost functions, Gelbrich distributionally
 robust ambiguity sets, closed-loop trajectories, and standing technical assumptions of Robert D.
 McAllister and Peyman Mohajerin Esfahani, *Distributionally Robust Model Predictive Control:
-Closed-loop Guarantees and Scalable Algorithms*, `arXiv:2309.12758v1` (`paper.tex`, Sections 2–3),
+Closed-loop Guarantees and Scalable Algorithms*, `arXiv:2309.12758v2` (`paper.tex`, Sections 2–3),
 under standard Lean axioms.
 
 ## Main declarations
@@ -63,7 +63,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 
 - Notation (`paper.tex:207`, `1267`): `IsClassK`, `IsBorelMeasurableSetValued`.
 - Equations `\eqref{eq:f}`–`\eqref{eq:bbZ}` (`paper.tex:215-221`): `openLoopState`.

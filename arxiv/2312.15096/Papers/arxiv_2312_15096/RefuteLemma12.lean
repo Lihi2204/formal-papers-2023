@@ -15,7 +15,7 @@ public import Papers.arxiv_2312_15096.Refutations
 import Mathlib.Tactic
 
 /-!
-# Case-2 Disproof of Lemma 12 (`lem:j_sum_of_coords`)
+# Disproof of Lemma 12 (`lem:j_sum_of_coords`)
 
 This module formalizes the infinite $(M + 13)$-cube simple-path configuration family
 `counterexampleFamily M` ($M \ge 6$), disproving both the intermediate size bound
@@ -33,7 +33,7 @@ $|L| = O(c_x + c_y)$ (`main.tex:589`) and **Lemma 12** (`lem:j_sum_of_coords`,
 ## Main results
 
 * `disproof_low_component_size_bound`: refutation of $|L| = O(c_x + c_y)$ (`main.tex:589`).
-* `disproof_lemma_j_sum_of_coords`: Case-2 disproof of Lemma 12 (`lem:j_sum_of_coords`,
+* `disproof_lemma_j_sum_of_coords`: refutation of Lemma 12 (`lem:j_sum_of_coords`,
   `main.tex:577-592`), showing that for every constant $K \in \mathbb{N}$ there is a valid
   unfinished configuration satisfying every standing and local hypothesis of Operation (i) for
   which every origin-preserving move sequence to $\mathrm{shove}(\C, P, (2, 1))$ takes strictly
@@ -923,7 +923,7 @@ theorem disproof_low_component_size_bound (K : ℕ) :
     omega
   rw [hcard]; dsimp; omega
 
-/-- **Case-2 Disproof of Lemma 12** (`lem:j_sum_of_coords`, `main.tex:577-592`):
+/-- **Disproof of Lemma 12** (`lem:j_sum_of_coords`, `main.tex:577-592`):
 For every constant $K \in \mathbb{N}$, there exists a valid unfinished configuration $\C$
 satisfying every standing and local hypothesis of Operation (i) (`enum:pillar_j`,
 `main.tex:521-535`) — no operations (a)–(e), no operation (f) under any potential, root

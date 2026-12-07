@@ -1,5 +1,7 @@
 # Polynomial Formulations of Multivariable Arithmetic Progressions of Alternating Powers (`arxiv-2312.00974`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled TeX source `main.tex` of Brian Nguyen, *Polynomial formulations of Multivariable Arithmetic Progressions of Alternating Powers* (`arXiv:2312.00974v1`, submitted 2023-12-01). Every discrepancy below is accompanied by a compiling Lean 4 counterexample theorem in `namespace Papers.arxiv_2312_00974` satisfying all standing assumptions of the preprint.

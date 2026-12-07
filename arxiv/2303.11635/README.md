@@ -1,5 +1,7 @@
 # A Tail Estimate for Empirical Processes of Multivariate Gaussian under General Dependence
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Wen Huo and Yasutaka Shimizu, *"A tail estimate for empirical processes of multivariate Gaussian under general dependence"* ([`arXiv:2303.11635v1`](https://arxiv.org/abs/2303.11635), submitted March 21, 2023; manuscript dated March 20, 2023; MSC 2020: 60E15), proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope & Overview

@@ -30,10 +30,10 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.AddO
 import TauCeti.Geometry.Manifold.VectorBundle.Hom
 
 /-!
-# Compiled-Source Counterexamples for arXiv:2304.06324
+# Compiled-Source Counterexamples for arXiv:2304.06324v1
 
 This module formalizes seven concrete counterexamples over characteristic-zero base fields (`ℝ` or
-`ℚ`) refuting literal statements and formulas in the compiled source of arXiv:2304.06324:
+`ℚ`) refuting literal statements and formulas in the compiled source of arXiv:2304.06324v1:
 
 1. **Nomizu connection without parallel torsion/curvature**: on the compact boundaryless smooth
    3-sphere `S³`, a smooth affine connection perturbing the Levi-Civita connection violates `(LY1)`
@@ -1118,7 +1118,7 @@ def zeroActionInducedRep {R : Type u} {G : Type v} {H : Type w} [CommRing R] [Ad
     (zeroActionInducedRep LYG LYH hH T hT).derivOp u v x = LYG.triple (T u) (T v) x := rfl
 
 /-- Degree-`0` coboundary `∂ : LeftLeibnizWedge LYG →ₗ Hom(H, G)` (`main.tex:1032`). -/
-noncomputable def errata_rboZeroCoboundary {R : Type u} {G : Type v} {H : Type w} [CommRing R]
+noncomputable def errataRBOZeroCoboundary {R : Type u} {G : Type v} {H : Type w} [CommRing R]
     [Invertible (2 : R)] [AddCommGroup G] [Module R G] [AddCommGroup H] [Module R H]
     {LYG : LieYamaguti.Algebra R G} {LYH : LieYamaguti.Algebra R H}
     (act : LieYamaguti.Action LYG LYH) (T : H →ₗ[R] G) :
@@ -1133,7 +1133,7 @@ noncomputable def errata_rboZeroCoboundary {R : Type u} {G : Type v} {H : Type w
     {LYG : LieYamaguti.Algebra R G} {LYH : LieYamaguti.Algebra R H}
     (act : LieYamaguti.Action LYG LYH) (T : H →ₗ[R] G) (X : LieYamaguti.LeftLeibnizWedge LYG)
     (v : H) :
-    errata_rboZeroCoboundary act T X v =
+    errataRBOZeroCoboundary act T X v =
       T (act.toRepresentation.liftDerivOp X v) - LYG.liftLeftDeriv X (T v) := by rfl
 
 /-- Linear deformation predicate `T + t • 𝔗` (`main.tex:1187`). -/
@@ -1185,7 +1185,7 @@ theorem erratum_linear_deformations_inequivalent_with_zero_second_cohomology :
       generatesLinearDeformation act T LinearMap.id ∧
       ¬ areEquivalentLinearDeformations act T 0 LinearMap.id ∧
       (LieYamaguti.Cochain.oneEquiv ℚ ℚ ℚ).symm LinearMap.id ∈ rep.cocycles 1 ∧
-      (LinearMap.id : ℚ →ₗ[ℚ] ℚ) - 0 ∉ LinearMap.range (errata_rboZeroCoboundary act T) := by
+      (LinearMap.id : ℚ →ₗ[ℚ] ℚ) - 0 ∉ LinearMap.range (errataRBOZeroCoboundary act T) := by
   intro LY act T hT rep
   have hwedge_G := rat_wedge_subsingleton LY
   have hext_sub : Subsingleton (⋀[ℚ]^2 ℚ) :=
@@ -1223,7 +1223,7 @@ theorem erratum_linear_deformations_inequivalent_with_zero_second_cohomology :
       simp [rep, act, T, LY, LieYamaguti.Algebra.isAbelian_trivial.bracket_eq_zero,
         LieYamaguti.Algebra.isAbelian_trivial.triple_eq_zero]
   · rintro ⟨X, hX⟩
-    have h0 : errata_rboZeroCoboundary act T X = 0 :=
+    have h0 : errataRBOZeroCoboundary act T X = 0 :=
       LinearMap.ext fun v ↦ by simp [hderivG_zero, hrepD_zero]
     rw [h0, sub_zero] at hX
     have h1 := congrArg (fun f : ℚ →ₗ[ℚ] ℚ ↦ f 1) hX; norm_num at h1

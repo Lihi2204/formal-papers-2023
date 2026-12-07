@@ -1,5 +1,7 @@
 # Geodesics on Metrics of Eguchi-Hanson Type (`arXiv:2305.18621v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yekun Yang and Xiao Zhang, *"Geodesics on metrics of Eguchi-Hanson type"*
 (`arXiv:2305.18621v1`, Eur. Phys. J. C (2023), DOI
 [10.1140/epjc/s10052-023-11762-x](https://doi.org/10.1140/epjc/s10052-023-11762-x)).

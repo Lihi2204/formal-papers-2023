@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Gramlich, Carsten W. Scherer, Hannah
    Häring, Christian Ebenbauer, "Synthesis of constrained robust feedback policies and model
-   predictive control", arXiv:2310.11404v1, https://arxiv.org/abs/2310.11404. Original paper
+   predictive control", arXiv:2310.11404v2, https://arxiv.org/abs/2310.11404. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,9 +13,9 @@ module
 public import Papers.arxiv_2310_11404.NominalFiniteHorizon
 
 /-!
-# Lossless Finite-Horizon SDP Relaxation (`arXiv:2310.11404v1`)
+# Lossless Finite-Horizon SDP Relaxation (`arXiv:2310.11404v2`)
 
-Formalization of Theorem 2.4 (`thm:losslessCase`) and Appendix A of `arXiv:2310.11404v1`
+Formalization of Theorem 2.4 (`thm:losslessCase`) and Appendix A of `arXiv:2310.11404v2`
 (*Synthesis of constrained robust feedback policies and model predictive control*): in the
 uncertainty-free finite-horizon setting, the open-loop problem Eq. (3) admits a strictly
 feasible input sequence if and only if the convexified SDP Eq. (8) is strictly

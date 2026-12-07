@@ -18,7 +18,7 @@ public import Papers.arxiv_2310_04103.GridGraphs
 
 This module completes the formalization of Section 4 ("Products of complete bipartite graphs") of
 Pakanun Dokyeesun, *Maker-Breaker domination game on Cartesian products of graphs*
-(`arXiv:2310.04103v1`), proved under standard Lean axioms on Mathlib's `completeBipartiteGraph` and
+(`arXiv:2310.04103v3`), proved under standard Lean axioms on Mathlib's `completeBipartiteGraph` and
 Cartesian product (`□`) carriers.
 
 Building on the complete bipartite outcomes and strategy engines in `StarProductStrategies.lean`
@@ -1069,7 +1069,7 @@ theorem smbdNumber_star_boxProd {m n : ℕ} (hmn : n ≤ m) (hn : 3 ≤ n) :
         (hwin.mono_steps (by omega))
     simpa [hn3] using h4
 
-/-- Discrepancy witness for Theorem 4.5 (`arXiv:2310.04103v1`, line 2132): on
+/-- Discrepancy witness for Theorem 4.5 (`arXiv:2310.04103v3`, line 2132): on
 $K_{1,4} \mathbin{\square} K_{1,3}$, $\gamma_{\mathrm{SMB}}(K_{1,4} \mathbin{\square} K_{1,3})
 = 6$. -/
 theorem smbdNumber_star_four_three_eq_six :
@@ -1077,7 +1077,7 @@ theorem smbdNumber_star_four_three_eq_six :
       completeBipartiteGraph (Fin 1) (Fin 3)).smbdNumber = 6 := by
   simpa using smbdNumber_star_boxProd (m := 4) (n := 3) (by decide) (by decide)
 
-/-- Discrepancy witness for Theorem 4.5 (`arXiv:2310.04103v1`, line 2132):
+/-- Discrepancy witness for Theorem 4.5 (`arXiv:2310.04103v3`, line 2132):
 $\gamma_{\mathrm{SMB}}(K_{1,4} \mathbin{\square} K_{1,3}) \ne 5$. -/
 theorem smbdNumber_star_four_three_ne_five :
     (completeBipartiteGraph (Fin 1) (Fin 4) □
@@ -1085,7 +1085,7 @@ theorem smbdNumber_star_four_three_ne_five :
   rw [smbdNumber_star_four_three_eq_six]
   decide
 
-/-- Refutation of the universal `n = 3 ↦ 5` clause of Theorem 4.5 (`arXiv:2310.04103v1`,
+/-- Refutation of the universal `n = 3 ↦ 5` clause of Theorem 4.5 (`arXiv:2310.04103v3`,
 lines 2130–2137) for $m \ge n \ge 3$. -/
 theorem not_forall_smbdNumber_star_boxProd_eq_five :
     ¬ (∀ m n : ℕ, n ≤ m → 3 ≤ n →

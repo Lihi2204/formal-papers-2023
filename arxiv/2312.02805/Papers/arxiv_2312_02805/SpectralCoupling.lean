@@ -54,15 +54,11 @@ random graphs (`arXiv:2312.02805v1`):
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`):
-* Section 2.1 (`\label{theorem:dense}`) and Section 2.2 (`\label{item:A3}`): limiting weight law
+* Section 2.1 (Theorem 1.1) and Section 2.2 (Assumption A.3): limiting weight law
   realization and dense-regime diagonal/centering reductions.
-* Section 2.3 (`\label{fact:HW}`, `\label{fact:coupling}`): Hoffman–Wielandt cubic Lévy inequality
+* Section 2.3 (Facts 3.2 and 3.3): Hoffman–Wielandt cubic Lévy inequality
   and optimal Bernoulli edge coupling.
-* Section 3 (`\label{pap1-zerodiagonal}`): self-loop diagonal removal for scaled adjacency matrices.
-
-## Formalization notes
-
-None.
+* Section 3 (Lemma 0.4): self-loop diagonal removal for scaled adjacency matrices.
 -/
 
 public section

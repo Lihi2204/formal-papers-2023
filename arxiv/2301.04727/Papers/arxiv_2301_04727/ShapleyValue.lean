@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iain Burge, Michel Barbeau, Joaquin
-   Garcia-Alfaro, "A Quantum Algorithm for Shapley Value Estimation", arXiv:2301.04727 (v1),
-   https://arxiv.org/abs/2301.04727v1, DOI: https://doi.org/10.1109/QCE57702.2023.00024. Original
+   Garcia-Alfaro, "A Quantum Algorithm for Shapley Value Estimation", arXiv:2301.04727 (v4),
+   https://arxiv.org/abs/2301.04727v4, DOI: https://doi.org/10.1109/QCE57702.2023.00024. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Coalitional Games, Shapley Values, Monotonic Games, and Weighted Voting Games
 
 Formalization of Sections III and IV of Iain Burge, Michel Barbeau, and Joaquin Garcia-Alfaro,
-*Quantum Algorithms for Shapley Value Calculation* (`arXiv:2301.04727v1`).
+*Quantum Algorithms for Shapley Value Calculation* (`arXiv:2301.04727v4`).
 
 Coalitional games and payoff vectors are represented using the canonical shared type
 `GameTheory.CooperativeGame` and payoff maps `α → ℝ`, and the Shapley axioms, Harsanyi

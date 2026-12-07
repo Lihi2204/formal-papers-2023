@@ -11,6 +11,7 @@ See README.md. -/
 
 public import Papers.arxiv_2309_09999.BlockTree
 
+import Papers.arxiv_2309_09999.Exactness
 import Papers.arxiv_2309_09999.CycleSeparation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
@@ -382,7 +383,6 @@ def Deg5StandardColoring [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
   C (deg5OuterVert hM d₁ 3) = kleinColor4 ∧
   C (deg5OuterVert hM d₁ 4) = kleinColor2
 
-@[simp]
 theorem deg5StandardColoring_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (hM : IsMPG M) (d₁ : G.Dart)
     (C : (G.induce ({d₁.fst}ᶜ : Set V)).Coloring (Fin 4)) :
@@ -966,7 +966,6 @@ def TanglingProperty [Fintype V] {G : SimpleGraph V}
    ¬ (T_after_v5.colorGraph .red).Reachable (w 0) (w 2) ∧
    (T_after_v5.colorGraph .red).Reachable (w 1) (w 3))
 
-@[simp]
 theorem tanglingProperty_iff [Fintype V] {G : SimpleGraph V}
     {M : PlanarMap G} (hM : IsMPG M) (hcard4 : 4 ≤ Nat.card V) (d₁ : G.Dart)
     (C : (G.induce ({d₁.fst}ᶜ : Set V)).Coloring (Fin 4)) :

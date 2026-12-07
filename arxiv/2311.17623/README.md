@@ -1,5 +1,7 @@
 # Supremal Inequalities for Convex M-Estimators with Applications to Complete and Quick Convergence
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dietmar Ferger, *"Supremal inequalities for convex M-estimators with applications to complete and quick convergence"*, `arXiv:2311.17623v1` (2023).
 
 ## Source & Attribution

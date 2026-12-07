@@ -1,5 +1,7 @@
 # Characterization of Exchangeable Measure-Valued Pólya Urn Sequences
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Hristo Sariev** and **Mladen Savov**, *"Characterization of exchangeable
 measure-valued Pólya urn sequences"*, `arXiv:2305.10083v4` (*Electronic Journal of Probability*,
 2024, Vol. 29, paper no. 73, 1–23, DOI: `10.1214/24-EJP1132`).
@@ -52,11 +54,31 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
    `Papers/arxiv_2305_10083/SingularAtoms.lean` provides the accompanying $m = 2$ witness
    `exists_mvps_directing_law_ne_unnormalized_singular_stickBreaking`.
 
-4. **Section 3.2, Theorem 3.13 — Explicit Dirichlet marginal hypotheses**:
-   In `Papers/arxiv_2305_10083/PartitionMixtures.lean`,
-   `IsMVPS.hasLaw_directing_partition_fin_snoc_dirichletMeasure` makes explicit the injectivity of
-   the chosen cell indices $(k_1, \dots, k_j)$ and the positivity of the corresponding cell masses
-   required to form the finite-dimensional Dirichlet distribution `dirichletMeasure`.
+4. **Section 3.2, Theorem 3.13 — Explicit Dirichlet marginal hypotheses and unsplit laws**:
+   In `Papers/arxiv_2305_10083/PartitionMixtures.lean`, distinctness of the chosen cell indices
+   `Function.Injective k` is explicit so that the cells
+   $(D_{k_1}, \dots, D_{k_j}, \bigcap_{i=1}^j D_{k_i}^c)$ form a disjoint partition of
+   $\mathbb{X}$. Because `TauCeti.Probability.dirichletMeasure` is totalized to the zero measure
+   whenever any concentration parameter is nonpositive, the library provides both the
+   positive-parameter formulation `IsMVPS.hasLaw_directing_partition_fin_snoc_dirichletMeasure`
+   (and null-complement companion
+   `IsMVPS.hasLaw_directing_partition_fin_dirichletMeasure_of_compl_null`) and unsplit
+   formulations valid for arbitrary injective $k : \mathrm{Fin}\,j \to \mathbb{N}$ without
+   positivity hypotheses: `IsMVPS.hasLaw_directing_partition_fin_snoc_pos_dirichletMeasure`
+   (stating almost-sure vanishing on $\nu$-null cells and `TauCeti.Probability.dirichletMeasure`
+   on the positive-mass cells) and
+   `IsMVPS.hasLaw_directing_partition_fin_snoc_degenerateDirichletMeasure` (via
+   `degenerateDirichletMeasure`, which agrees with `dirichletMeasure` when all parameters are
+   strictly positive).
+
+5. **Section 4, Remark 4.1 — Outside-model proof note**:
+   Remark 4.1 in Section 4 of `manuscript_submit_arxiv.tex` discusses an extension of the balance
+   argument (Theorem 3.2) when the Section 2 non-null replacement requirement
+   ($R_x(\mathbb{X}) > 0$ for all $x$) is relaxed to permit $R_x(\mathbb{X}) = 0$ on a measurable
+   set $Z$ with $0 < \nu(Z) < 1$. Because `IsReplacementKernel`
+   (`Papers/arxiv_2305_10083/Model.lean`) encodes the standing non-null assumption
+   $0 < R_x(\mathbb{X}) < \infty$ of Section 2, this outside-model proof note has no standalone
+   Lean declaration.
 
 ## Source & Attribution
 
@@ -70,15 +92,16 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Mathematical Scope & Verification
 
-All definitions, propositions, theorems, corollaries, remarks, and examples of `arXiv:2305.10083v4`
-(`manuscript_submit_arxiv.tex`) are formalized inside `namespace Papers.arxiv_2305_10083` and
-verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no
-additional axioms or conditional hypotheses. Formalization conventions and supplementary witnesses
-are documented in `## Formalization Notes`.
+All definitions, propositions, theorems, corollaries, examples, and in-model remarks (Remarks 3.3,
+3.6, 3.8, and 3.15) of `arXiv:2305.10083v4` (`manuscript_submit_arxiv.tex`) are formalized inside
+`namespace Papers.arxiv_2305_10083` and verified under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`), with no additional axioms or conditional hypotheses (see Note 5
+regarding the outside-model proof note Remark 4.1). Formalization conventions and supplementary
+witnesses are documented in `## Formalization Notes`.
 
 ## Module Map
 
-All modules are exported by `Papers/arxiv_2305_10083.lean`:
+All modules reside under `Papers/arxiv_2305_10083/`:
 
 - **`Papers/arxiv_2305_10083/Model.lean`**: Measure-valued Pólya urn sequence predicate `IsMVPS`,
   coordinate prefix tuples `prefixTuple` and $\sigma$-algebras `prefixSigma`, finite nonzero
@@ -129,15 +152,17 @@ All modules are exported by `Papers/arxiv_2305_10083.lean`:
   `isCountablyGeneratedUnder_iff_exists_proper_mem` and sharpness witness
   `exists_proper_measurable_not_isCountablyGeneratedUnder`, necessary and sufficient RCD
   characterization of exchangeable MVPSs `IsMVPS.exists_isRegularCondDist_of_exchangeable` and
-  `IsMVPS.exchangeable_iff_exists_isRegularCondDist` (Theorem 3.7), almost-sure predictive
-  convergence in `tvSupDist` and `MeasureTheory.tvDist`, and normalized / unit-mass
-  stick-breaking directing laws plus $m = 2$ non-normalization witness
+  `IsMVPS.exchangeable_iff_exists_isRegularCondDist` (Theorem 3.7), countably generated reduction
+  `IsMVPS.exists_isCountablyGeneratedUnder_and_ae_eq_of_isRegularCondDist` (Remark 3.8),
+  almost-sure predictive convergence in `tvSupDist` and `MeasureTheory.tvDist`, and normalized /
+  unit-mass stick-breaking directing laws plus $m = 2$ non-normalization witness
   `exists_exchangeable_mvps_directing_law_ne_unnormalized_stickBreaking` (Theorem 3.9).
 - **`Papers/arxiv_2305_10083/AbsolutelyContinuous.lean`**: Countable measurable partitions
   `IsCountableMeasurablePartition`, conditional kernel `partitionCondMeasure`, generated
   $\sigma$-algebra `partitionSigma`, proper RCD `partitionRCDKernel`, cell label `partitionLabel`,
   countable partition characterization under $\nu$-a.e. absolute continuity
-  `IsMVPS.exists_partition_of_exchangeable_of_ae_absolutelyContinuous` and
+  `IsMVPS.exists_partition_of_exchangeable_of_ae_absolutelyContinuous`,
+  `IsMVPS.ae_absolutelyContinuous_iff_exists_partition_of_exchangeable`, and
   `IsMVPS.exchangeable_iff_exists_partition_of_ae_absolutelyContinuous` (Theorem 3.10), and
   automatic absolute continuity and partition representation for discrete base measures
   `IsMVPS.ae_absolutelyContinuous_of_exchangeable_of_countable_support` and
@@ -152,14 +177,18 @@ All modules are exported by `Papers/arxiv_2305_10083.lean`:
 - **`Papers/arxiv_2305_10083/PartitionMixtures.lean`**: Almost-sure cluster-mixture directing
   representation `IsMVPS.ae_directing_eq_sum_cond_of_partition`, cluster-label Dirichlet process
   `IsMVPS.isDirichletProcess_map_partitionLabel_directing`, finite-dimensional Dirichlet marginals
-  `IsMVPS.hasLaw_directing_partition_fin_snoc_dirichletMeasure` (Theorem 3.13), and hierarchical
-  Dirichlet process cluster-label mixture characterization
+  `IsMVPS.hasLaw_directing_partition_fin_snoc_dirichletMeasure`,
+  `IsMVPS.hasLaw_directing_partition_fin_snoc_pos_dirichletMeasure`, and
+  `IsMVPS.hasLaw_directing_partition_fin_snoc_degenerateDirichletMeasure` (Theorem 3.13), and
+  hierarchical Dirichlet process cluster-label mixture characterization
   `IsMVPS.exists_dirichletProcessMixture_of_ae_absolutelyContinuous` with diffuse Gaussian witness
   `exists_gaussian_twoCluster_mvps_dirichletProcessMixture`.
 - **`Papers/arxiv_2305_10083/Singular.lean`**: Universal measurable separation of singular and
   absolutely-continuous replacement regimes
   `IsMVPS.exists_measurableSet_singular_absolutelyContinuous_decomposition` (Theorem 3.14),
-  almost-sure Lebesgue decomposition of the directing random measure
+  strict sub-unit support property
+  `IsMVPS.ae_exists_measurableSet_normalizeKernel_eq_one_and_measure_lt_one_of_not_iIndepFun`
+  (Remark 3.15), almost-sure Lebesgue decomposition of the directing random measure
   `IsMVPS.ae_directing_singularPart_and_rnDeriv_of_decomposition`, and normalized / unit-mass
   split stick-breaking directing laws.
 - **`Papers/arxiv_2305_10083/SingularAtoms.lean`**: Piecewise hybrid singular /

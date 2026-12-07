@@ -1,8 +1,10 @@
 # The BMO-Discrepancy Suffers from the Curse of Dimensionality
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Author**: Friedrich Pillichshammer
 * **Publication**: *Journal of Complexity* (2023), DOI: `10.1016/j.jco.2023.101739`
-* **arXiv**: `arXiv:2301.06853v1`
+* **arXiv**: `arXiv:2301.06853v3`
 * **Umbrella module**: `Papers.arxiv_2301_06853` (`Papers/arxiv_2301_06853.lean`)
 
 ## Source & Attribution
@@ -10,14 +12,14 @@
 - **Title**: *The BMO-discrepancy suffers from the curse of dimensionality*
 - **Author(s)**: Friedrich Pillichshammer
 - **Copyright**: Copyright © 2023 Friedrich Pillichshammer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.06853 (`arXiv:2301.06853v1`); DOI: https://doi.org/10.1016/j.jco.2023.101739
+- **Source**: https://arxiv.org/abs/2301.06853 (`arXiv:2301.06853v3`); DOI: https://doi.org/10.1016/j.jco.2023.101739
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Foundations
 
-This directory provides a complete, `sorry`-free Lean 4 formalization of `arXiv:2301.06853v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). No external `megatheorem` axioms or unproven conjecture hypotheses are used; all cited auxiliary results — including multidimensional dyadic Haar completeness and Parseval's identity on $L^2([0, 1)^d)$, the Haar series expansion of extreme $L_2$-discrepancy, Warnock's exact $L_2$-discrepancy formulas, the Novak–Woźniakowski exponential lower bound for inverse extreme $L_2$-discrepancy, Woźniakowski's exponential lower bound for inverse star $L_2$-discrepancy, and Roth's Haar-wavelet lower bound for extreme and star $L_2$-discrepancies — are proved from first principles.
+This directory provides a complete, `sorry`-free Lean 4 formalization of `arXiv:2301.06853v3` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). No external `megatheorem` axioms or unproven conjecture hypotheses are used; all cited auxiliary results — including multidimensional dyadic Haar completeness and Parseval's identity on $L^2([0, 1)^d)$, the Haar series expansion of extreme $L_2$-discrepancy, Warnock's exact $L_2$-discrepancy formulas, the Novak–Woźniakowski exponential lower bound for inverse extreme $L_2$-discrepancy, Woźniakowski's exponential lower bound for inverse star $L_2$-discrepancy, and Roth's Haar-wavelet lower bound for extreme and star $L_2$-discrepancies — are proved from first principles.
 
 ## Mathematical Summary
 
@@ -41,7 +43,7 @@ The paper establishes:
 
 ## Module Mapping
 
-| Source (`main.tex`, `arXiv:2301.06853v1`) | Lean Module | Key Declarations (`Papers.arxiv_2301_06853`) |
+| Source (`main.tex`, `arXiv:2301.06853v3`) | Lean Module | Key Declarations (`Papers.arxiv_2301_06853`) |
 | :--- | :--- | :--- |
 | Lines 84–166: Discrepancy norms, minimal & inverse discrepancy, tractability notions, dyadic Haar system, and $\mathrm{BMO}$ seminorm | `Papers/arxiv_2301_06853/Defs.lean` | `normalizedLocalDiscrepancy`, `anchoredDiscrepancyFun`, `lpStarDiscrepancy`, `lpExtremeDiscrepancy`, `normL2StarDiscrepancy`, `normL2ExtremeDiscrepancy`, `nthMinimalDiscrepancy`, `initialDiscrepancy`, `inverseDiscrepancy`, `SuffersCurseOfDimensionality`, `IsTractable`, `IsPolynomiallyTractable`, `IsWeaklyTractable`, `dyadicIntervalBox`, `dyadicHaarFun`, `haarCoeffPair`, `eBMOSeminormSq`, `bmoSeminorm`, `MemBMO`, `bmoDiscrepancy`, `inverseBMODiscrepancy`, `inverseL2ExtremeDiscrepancy` |
 | Lines 84–166: Elementary discrepancy identities, minimal/inverse discrepancy order lemmas, and dyadic box & Haar index bridges | `Papers/arxiv_2301_06853/BasicDiscrepancy.lean` | `normalizedLocalDiscrepancy_of_pos`, `lpStarDiscrepancy_two_eq`, `lpExtremeDiscrepancy_two_eq`, `normL2StarDiscrepancy_of_pos`, `normL2ExtremeDiscrepancy_of_pos`, `nthMinimalDiscrepancy_le`, `le_nthMinimalDiscrepancy_iff`, `inverseDiscrepancy_mem`, `volume_real_dyadicIntervalBox`, `haarNormSq_toHaarIndex` |
@@ -55,10 +57,10 @@ The paper establishes:
 
 ## Formalization Notes
 
-Every definition, lemma, theorem, and remark statement in `main.tex` (`arXiv:2301.06853v1`) holds as stated. Two intermediate proof-step notes in `main.tex` (`arXiv:2301.06853v1`) are documented with concrete counterexamples and repaired steps on the canonical carriers:
+Every definition, lemma, theorem, and remark statement in `main.tex` (`arXiv:2301.06853v3`) holds as stated. Two intermediate proof-step notes in `main.tex` (`arXiv:2301.06853v3`) are documented with concrete counterexamples and repaired steps on the canonical carriers:
 
-1. **Overall sign of $\langle \Delta_\emptyset, h_{\mathbf{j}, \mathbf{m}} \rangle$ in the proof of Lemma 1** (`main.tex`, lines 183–185, `arXiv:2301.06853v1`):
+1. **Overall sign of $\langle \Delta_\emptyset, h_{\mathbf{j}, \mathbf{m}} \rangle$ in the proof of Lemma 1** (`main.tex`, lines 183–185, `arXiv:2301.06853v3`):
    Lines 183–185 write $\langle \Delta_\emptyset, h_{\mathbf{j}, \mathbf{m}} \rangle = \prod_{i=1}^d \int_0^1 x\, h_{j_i, m_i}(x)\,\mathrm{d}x = (-1)^d / 2^{2(d + |\mathbf{j}|)}$. Because $\Delta_\emptyset([\mathbf{0}, \mathbf{x})) = -\lambda_d([\mathbf{0}, \mathbf{x})) = -\prod_{i=1}^d x_i$ carries a single overall minus sign and $\int_0^1 x\, h_{j_i, m_i}(x)\,\mathrm{d}x = -2^{-2(j_i + 1)}$, the exact coefficient is $\langle \Delta_\emptyset, h_{\mathbf{j}, \mathbf{m}} \rangle = (-1)^{d + 1} / 2^{2(d + |\mathbf{j}|)}$. This is witnessed at $d = 1$, $\mathbf{j} = (0)$, $\mathbf{m} = (0)$ by `Papers.arxiv_2301_06853.haarCoeffPair_anchoredDiscrepancyFun_empty_sign_counterexample` and proved in repaired form in `Papers.arxiv_2301_06853.haarCoeffPair_anchoredDiscrepancyFun_empty` (`Papers/arxiv_2301_06853/InitialBMO.lean`). Because lines 188 and 192 immediately pass to $|\langle \Delta_\emptyset, h_{\mathbf{j}, \mathbf{m}} \rangle|^2$, the overall minus sign cancels upon squaring and Lemma 1 (`Papers.arxiv_2301_06853.bmoDiscrepancy_empty` and `Papers.arxiv_2301_06853.initialDiscrepancy_bmoDiscrepancy`) holds unchanged.
 
-2. **Exponential base in the intermediate bound for $N_{L_2^{\mathrm{extr}}}(\varepsilon, d)$ in the proof of Theorem 1** (`main.tex`, line 222, `arXiv:2301.06853v1`):
+2. **Exponential base in the intermediate bound for $N_{L_2^{\mathrm{extr}}}(\varepsilon, d)$ in the proof of Theorem 1** (`main.tex`, line 222, `arXiv:2301.06853v3`):
    After establishing $N_{\mathrm{BMO}}(\varepsilon, d) \ge N_{L_2^{\mathrm{extr}}}(\varepsilon, d)$ on lines 219–220, line 222 cites Novak and Woźniakowski (`[NW10, Section 10.5.3, p. 94]`) as giving $N_{L_2^{\mathrm{extr}}}(\varepsilon, d) \ge (9 / 4)^d (1 - \varepsilon^2)$ to deduce $N_{\mathrm{BMO}}(\varepsilon, d) \ge (4 / 3)^d (1 - \varepsilon^2)$. For the ordered extreme $L_2$-discrepancy defined on lines 91–93, Novak and Woźniakowski establish the sharp base $16 / 12 = 4 / 3$, i.e., $N_{L_2^{\mathrm{extr}}}(\varepsilon, d) \ge (4 / 3)^d (1 - \varepsilon^2)$. Averaging Warnock's formula over independent uniform points in $[0, 1)^d$ shows that for every $N \ge 1$ there exists an $N$-point configuration in $[0, 1)^d$ with $(L_{2, N}^{\mathrm{extr}}(\mathcal{P}))^2 \le (6^{-d} - 12^{-d}) / N$ (`Papers.arxiv_2301_06853.exists_normL2ExtremeDiscrepancySq_le_avg`), yielding $N_{L_2^{\mathrm{extr}}}(\varepsilon, d) \le \lceil \varepsilon^{-2} (2^d - 1) \rceil$ (`Papers.arxiv_2301_06853.inverseL2ExtremeDiscrepancy_le_of_two_pow_sub_one_le`) and refuting the $(9 / 4)^d$ intermediate inequality at $d = 12, \varepsilon = 3 / 4$ (`Papers.arxiv_2301_06853.inverseL2ExtremeDiscrepancy_three_fourths_twelve_lt` and `Papers.arxiv_2301_06853.not_forall_nine_fourths_pow_mul_le_inverseL2ExtremeDiscrepancy` in `Papers/arxiv_2301_06853/ExtremeMonteCarlo.lean`). Using the sharp Warnock bound (`Papers.arxiv_2301_06853.four_thirds_pow_mul_le_inverseL2ExtremeDiscrepancy` in `Papers/arxiv_2301_06853/TractabilityBounds.lean`) establishes Theorem 1 (`Papers.arxiv_2301_06853.four_thirds_pow_mul_le_inverseBMODiscrepancy` and `Papers.arxiv_2301_06853.suffersCurseOfDimensionality_bmoDiscrepancy` in `Papers/arxiv_2301_06853/MainResults.lean`) verbatim.

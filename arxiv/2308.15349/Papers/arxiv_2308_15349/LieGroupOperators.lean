@@ -43,8 +43,7 @@ with Symmetries* (`arXiv:2308.15349v1`), under standard Lean axioms.
 ## Source correspondence
 
 - `Main_Elsarticle.tex` (`arXiv:2308.15349v1`, lines 627–695):
-  Section 4,
-  Remark 4.1, `\label{LPNets_transformation}`.
+  Section 4, Remark 4.1 (`Main_Elsarticle.tex:648`), and Eq. (23) (`Main_Elsarticle.tex:674-677`).
 
 ## Formalization Notes
 
@@ -147,7 +146,7 @@ theorem lpDualOperatorMatrix_def (b : Module.Basis (Fin n) ℝ L) (μ : Fin n �
 
 @[simp, grind =] theorem lpDualOperatorMatrix_apply (b : Module.Basis (Fin n) ℝ L) (μ : Fin n → ℝ)
     (a c : Fin n) : lpDualOperatorMatrix b μ a c =
-      ∑ d : Fin n, lieStructureConstants b a c d * μ d := by rfl
+      ∑ d : Fin n, lieStructureConstants b a c d * μ d := by simp [lpDualOperatorMatrix_def]
 
 /-- Skew-symmetry `(ℕ(μ))ᵀ = -ℕ(μ)` of `lpDualOperatorMatrix b μ`. -/
 theorem lpDualOperatorMatrix_transpose (b : Module.Basis (Fin n) ℝ L) (μ : Fin n → ℝ) :
@@ -299,12 +298,14 @@ theorem lpNullity_eq_finrank_lieAnnihilator [TopologicalSpace L] [IsTopologicalA
     refine ⟨fun h ↦ ?_, fun h ↦ ContinuousLinearMap.ext fun η ↦ ?_⟩
     · rw [LieSubalgebra.mem_toSubmodule, mem_lieAnnihilator]
       ext η; simp only [Module.Dual.lie_apply, LinearMap.zero_apply, ContinuousLinearMap.coe_coe]
-      exact neg_eq_zero.mpr (DFunLike.congr_fun h η)
+      have h' := DFunLike.congr_fun h η
+      rw [infCoadjoint_apply, zero_apply] at h'
+      exact neg_eq_zero.mpr h'
     · rw [LieSubalgebra.mem_toSubmodule, mem_lieAnnihilator] at h
       have hη := LinearMap.congr_fun h η
       simp only [Module.Dual.lie_apply, LinearMap.zero_apply, ContinuousLinearMap.coe_coe,
         neg_eq_zero] at hη
-      exact hη
+      rw [infCoadjoint_apply]; exact hη
   let e : K ≃ₗ[ℝ] A := LinearEquiv.ofBijective
     { toFun := fun x ↦ ⟨b.equivFun.symm x.1, (hmem x.1).mp x.2⟩
       map_add' := fun x y ↦ Subtype.ext (map_add b.equivFun.symm x.1 y.1)
@@ -324,7 +325,7 @@ theorem lpNullity_eq_of_mem_rightCoadjointOrbit
     (b : Module.Basis (Fin n) ℝ (GroupLieAlgebra I G)) {μ₀ μ₁ : Fin n → ℝ}
     (horb : lieDualCoordCLE b μ₁ ∈ rightCoadjointOrbit (lieDualCoordCLE b μ₀)) :
     lpNullity b μ₁ = lpNullity b μ₀ ∧ lpOrbitDim b μ₁ = lpOrbitDim b μ₀ := by
-  obtain ⟨g, hg⟩ := horb
+  obtain ⟨g, hg⟩ := (mem_rightCoadjointOrbit_iff _ _).mp horb
   let L := GroupLieAlgebra I G
   let f : L ≃ₗ⁅ℝ⁆ L := Lie.tangentAd (I := I) g
   let fL : L →ₗ⁅ℝ⁆ L := f
@@ -368,8 +369,8 @@ theorem se3PoissonField_nullity_four_vs_two :
       Module.finrank ℝ (LinearMap.range (Matrix.toLin' (se3PoissonField yExc))) = 2 := by
   intro yReg yExc
   have hzero : se3State 0 0 = 0 := by
-    conv_rhs => rw [← se3State_angMom_linMom 0]
-    congr 1
+    rw [← se3State_angMom_linMom 0]
+    congr 1 <;> ext i <;> simp
   let φReg : (Fin 6 → ℝ) →ₗ[ℝ] (Fin 4 → ℝ) :=
     { toFun := fun v ↦ ![v 0, v 1, v 3, v 4]
       map_add' := fun _ _ ↦ by ext i; fin_cases i <;> rfl

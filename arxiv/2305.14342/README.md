@@ -1,15 +1,17 @@
 # Sophia: A Scalable Stochastic Second-order Optimizer for Language Model Pre-training
 
-Lean 4 formalization of the mathematical results in `arXiv:2305.14342v1`.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical results in `arXiv:2305.14342v4`.
 
 ## Formalization Notes
 
-The notes below record two statement discrepancies encountered in Appendix D (`appendix.tex`) of Hong Liu, Zhiyuan Li, David Hall, Percy Liang, and Tengyu Ma, *Sophia: A Scalable Stochastic Second-order Optimizer for Language Model Pre-training* (`arXiv:2305.14342v1`), together with compiling counterexamples on canonical carriers under all standing assumptions and the amended theorem statements proved under standard Lean axioms. Neither item affects the main convergence theorem (`Theorem 4.3`).
+The notes below record two statement discrepancies encountered in Appendix D (`appendix.tex`) of Hong Liu, Zhiyuan Li, David Hall, Percy Liang, and Tengyu Ma, *Sophia: A Scalable Stochastic Second-order Optimizer for Language Model Pre-training* (`arXiv:2305.14342v4`), together with compiling counterexamples on canonical carriers under all standing assumptions and the amended theorem statements proved under standard Lean axioms. Neither item affects the main convergence theorem (`Theorem 4.3`).
 
 ### 1. Explicit Step-Size and Clipping-Radius Bounds in Lemma D.11
 
 - **Compiled location**: `appendix.tex`, lines 376–394.
-- **As written in `arXiv:2305.14342v1`**: Under Assumptions 4.1 and 4.2, if $\eta \rho \le R / \sqrt{d}$ (with $\eta, \rho > 0$) and $L(\theta_T) - \min L \le \frac{\mu \rho^2}{8}$ for some $T \in \mathbb{N}$, then for all $t \ge T$:
+- **As written in `arXiv:2305.14342v4`**: Under Assumptions 4.1 and 4.2, if $\eta \rho \le R / \sqrt{d}$ (with $\eta, \rho > 0$) and $L(\theta_T) - \min L \le \frac{\mu \rho^2}{8}$ for some $T \in \mathbb{N}$, then for all $t \ge T$:
   1. $\theta_{t+1} = \theta_t - \eta (\nabla^2 L(\theta_t))^{-1} \nabla L(\theta_t)$, and
   2. $L(\theta_t) - \min L \le (1 - \eta(1 - \eta))^{t - T} (L(\theta_T) - \min L)$.
 - **Mathematical analysis**: In the proof of Theorem 4.3, Lemma D.11 is invoked at the specific hyperparameter choice $\eta = 1/2$ and $\rho = \frac{R}{2\sqrt{d}}$, which automatically satisfies both $\eta \le 1$ and $\rho \le R / \sqrt{2}$ for every $d \ge 1$. When stated as a standalone lemma for general $\eta, \rho > 0$ satisfying only $\eta \rho \le R / \sqrt{d}$, two steps in lines 384–391 require those two bounds explicitly:
@@ -23,7 +25,7 @@ The notes below record two statement discrepancies encountered in Appendix D (`a
 ### 2. Typographical Endpoint Index in Lemma D.4
 
 - **Compiled location**: `appendix.tex`, line 172.
-- **As written in `arXiv:2305.14342v1`**: Line 170 specifies the initial condition $\theta(0) = \theta$ in equation `\eqref{eq:mirror_ode}`, while line 172 writes `and \theta(0) = \theta^*`.
+- **As written in `arXiv:2305.14342v4`**: Line 170 specifies the initial condition $\theta(0) = \theta$ in equation `\eqref{eq:mirror_ode}`, while line 172 writes `and \theta(0) = \theta^*`.
 - **Mathematical analysis**: This is a typographical slip for $\theta(1) = \theta^*$, as confirmed both by the proof's final sentence on line 183 (`"Note that \theta(1) has zero gradient, \theta(1) must be \theta^*"`) and by its citation on line 197 (`"and that \theta(1) = \theta^* by \Cref{lem:soln_existence_mirror_ode}"`, i.e., Lemma D.4). Whenever $\theta \ne \theta^*$, no function $\theta : \mathbb{R} \to \mathbb{R}^d$ can simultaneously satisfy $\theta(0) = \theta$ and $\theta(0) = \theta^*$.
 - **Counterexample & amended statement**: `Papers.arxiv_2305_14342.lem_mirror_ode_typo_theta0_eq_thetastar_false` (`Papers/arxiv_2305_14342/ErrataWitnesses.lean`) records the refutation of the literal $\theta(0) = \theta^*$ condition on $L(\theta) = \frac{1}{2}\theta_0^2$ at $\theta = 1$, and `Papers.arxiv_2305_14342.exists_mirrorODE_solution` (`Papers/arxiv_2305_14342/MirrorODE.lean`) proves `x 0 = θ ∧ x 1 = θstar`.
 
@@ -32,14 +34,14 @@ The notes below record two statement discrepancies encountered in Appendix D (`a
 - **Title**: *Sophia: A Scalable Stochastic Second-order Optimizer for Language Model Pre-training*
 - **Author(s)**: Hong Liu, Zhiyuan Li, David Hall, Percy Liang, Tengyu Ma
 - **Copyright**: Copyright © 2023 Hong Liu, Zhiyuan Li, David Hall, Percy Liang, Tengyu Ma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.14342 (`arXiv:2305.14342v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2305.14342 (`arXiv:2305.14342v4`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, diagonal Hessian estimator identities, mirror-ODE lemmas, convergence theorems, and lower-bound results in `arXiv:2305.14342v1` are formalized inside `namespace Papers.arxiv_2305_14342` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no conditional open-conjecture hypotheses.
+All mathematical definitions, diagonal Hessian estimator identities, mirror-ODE lemmas, convergence theorems, and lower-bound results in `arXiv:2305.14342v4` are formalized inside `namespace Papers.arxiv_2305_14342` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no conditional open-conjecture hypotheses.
 
 - **Formalized mathematical scope**:
   - **Algorithmic structure & clipping (`Section 2.1–2.2`, `Algorithms 1–3`)**: coordinatewise clipping rescaling between unit-threshold and threshold-`γ` updates, negative-Hessian fallback to stochastic momentum SignSGD / SignGD, non-negativity of single-example and mini-batch Gauss–Newton–Bartlett (GNB) diagonal estimates, and strict descent-direction inner-product guarantees.

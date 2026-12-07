@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han,
-   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v1),
+   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v2),
    https://arxiv.org/abs/2305.09318. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Formalization of Theorem 2.2 (Section V, lines 296–299 & 538–604),
 Theorems 2.3 & 2.4 (Section II, lines 320–335), Section VI unconstrained
 distortion and perception reductions (lines 609–621), and concrete non-vacuity and
-strict trade-off witnesses from Niu–Gündüz–Bai–Han (`arXiv:2305.09318v1`).
+strict trade-off witnesses from Niu–Gündüz–Bai–Han (`arXiv:2305.09318v2`).
 
 ## Main declarations
 

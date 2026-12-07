@@ -676,16 +676,19 @@ theorem hasGradientAt_moreauEnvelope_hubGroupConjugate (h₂ : 0 ≤ lam₂) (h�
 end
 
 /-! ### Composite Surrogate Generalized Jacobian and Strong Semismoothness -/
-/-- Composite surrogate generalized Jacobian `(I - P* Δ P)(I - P* Ξ P)` of `proxHubGroup w₁ w₂`. -/
+/-- Composite surrogate generalized Jacobian `(I - P* Δ P)(I - P* Ξ P)` of `proxHubGroup w₁ w₂`
+(using `{0}`, the exact Clarke generalized Jacobian of `Π_{B_2^0} ≡ 0`, when `w₂ j ≤ 0`). -/
 def surrogateJacProxR (w₁ w₂ : Fin p → ℝ) (Y : Matrix (Fin p) (Fin p) ℝ) :
     Set (Matrix (Fin p) (Fin p) ℝ →L[ℝ] Matrix (Fin p) (Fin p) ℝ) :=
-  {W | ∃ Δ ∈ blockDiagSet (fun j ↦ projClosedBallJacobian (w₂ j))
+  {W | ∃ Δ ∈ blockDiagSet
+      (fun j ↦ if w₂ j ≤ 0 then fun _ ↦ {0} else projClosedBallJacobian (w₂ j))
       (offDiagStackCLM p (proxPsi w₁ Y)),
     ∃ Ξ ∈ blockDiagSet (fun j ↦ projLinfBallJacobian (w₁ j)) (offDiagStackCLM p Y),
     (ContinuousLinearMap.id ℝ _ - (offDiagStackAdjCLM p).comp (Δ.comp (offDiagStackCLM p))).comp
       (ContinuousLinearMap.id ℝ _ - (offDiagStackAdjCLM p).comp (Ξ.comp (offDiagStackCLM p))) = W}
 theorem surrogateJacProxR_def (w₁ w₂ : Fin p → ℝ) (Y : Matrix (Fin p) (Fin p) ℝ) :
-    surrogateJacProxR w₁ w₂ Y = {W | ∃ Δ ∈ blockDiagSet (fun j ↦ projClosedBallJacobian (w₂ j))
+    surrogateJacProxR w₁ w₂ Y = {W | ∃ Δ ∈ blockDiagSet
+      (fun j ↦ if w₂ j ≤ 0 then fun _ ↦ {0} else projClosedBallJacobian (w₂ j))
       (offDiagStackCLM p (proxPsi w₁ Y)),
       ∃ Ξ ∈ blockDiagSet (fun j ↦ projLinfBallJacobian (w₁ j)) (offDiagStackCLM p Y),
       (ContinuousLinearMap.id ℝ _ - (offDiagStackAdjCLM p).comp (Δ.comp (offDiagStackCLM p))).comp
@@ -695,12 +698,14 @@ section
 variable {w₁ w₂ : Fin p → ℝ} {Y : Matrix (Fin p) (Fin p) ℝ}
   {W : Matrix (Fin p) (Fin p) ℝ →L[ℝ] Matrix (Fin p) (Fin p) ℝ}
 @[simp, grind =] theorem mem_surrogateJacProxR_iff : W ∈ surrogateJacProxR w₁ w₂ Y ↔
-    ∃ Δ ∈ blockDiagSet (fun j ↦ projClosedBallJacobian (w₂ j)) (offDiagStackCLM p (proxPsi w₁ Y)),
+    ∃ Δ ∈ blockDiagSet
+      (fun j ↦ if w₂ j ≤ 0 then fun _ ↦ {0} else projClosedBallJacobian (w₂ j))
+      (offDiagStackCLM p (proxPsi w₁ Y)),
       ∃ Ξ ∈ blockDiagSet (fun j ↦ projLinfBallJacobian (w₁ j)) (offDiagStackCLM p Y),
       (ContinuousLinearMap.id ℝ _ - (offDiagStackAdjCLM p).comp (Δ.comp (offDiagStackCLM p))).comp
         (ContinuousLinearMap.id ℝ _ -
           (offDiagStackAdjCLM p).comp (Ξ.comp (offDiagStackCLM p))) = W := by rfl
-theorem surrogateJacProxR_symm_psd (hw₁ : ∀ j : Fin p, 0 ≤ w₁ j) (hw₂ : ∀ j : Fin p, 0 < w₂ j)
+theorem surrogateJacProxR_symm_psd (hw₁ : ∀ j : Fin p, 0 ≤ w₁ j) (_hw₂ : ∀ j : Fin p, 0 ≤ w₂ j)
     (hW : W ∈ surrogateJacProxR w₁ w₂ Y) (H₁ H₂ H : Matrix (Fin p) (Fin p) ℝ) :
     ⟪W H₁, H₂⟫_ℝ = ⟪H₁, W H₂⟫_ℝ ∧ 0 ≤ ⟪W H, H⟫_ℝ ∧ ⟪W H, H⟫_ℝ ≤ ‖H‖ ^ 2 := by
   obtain ⟨Δ, hΔ, Ξ, hΞ, rfl⟩ := hW; obtain ⟨Δc, hΔc, rfl⟩ := mem_blockDiagSet_iff.mp hΔ
@@ -708,14 +713,18 @@ theorem surrogateJacProxR_symm_psd (hw₁ : ∀ j : Fin p, 0 ≤ w₁ j) (hw₂ 
   have hΔ_ab (j : Fin p) : let z := offDiagColCLM j (proxPsi w₁ Y)
       ∃ a b : ℝ, ∀ x, (idEuc p - Δc j) x = a • x + b • rankOneCLM z z x := by
     intro z; have hΔM := hΔc j
-    rw [offDiagStackCLM_apply, show offDiagColCLM j (proxPsi w₁ Y) = z from rfl,
-      projClosedBallJacobian_eq] at hΔM; split_ifs at hΔM
-    · exact ⟨0, 0, fun x ↦ by simp [idEuc, mem_singleton_iff.mp hΔM]⟩
-    · obtain ⟨t, _, hΔeq⟩ := hΔM
-      exact ⟨0, t / w₂ j ^ 2, fun x ↦ by change x - Δc j x = _; rw [← hΔeq]; simp⟩
-    · refine ⟨1 - w₂ j / ‖z‖, (w₂ j / ‖z‖) * (1 / ‖z‖ ^ 2), fun x ↦ ?_⟩
-      change x - Δc j x = _; rw [mem_singleton_iff.mp hΔM]
-      simp only [smul_apply, sub_apply, ContinuousLinearMap.id_apply, smul_sub, smul_smul]; module
+    rw [offDiagStackCLM_apply] at hΔM
+    by_cases hwj : w₂ j ≤ 0
+    · rw [ite_eq_left hwj] at hΔM
+      exact ⟨1, 0, fun x ↦ by simp [idEuc, mem_singleton_iff.mp hΔM]⟩
+    · rw [ite_eq_right hwj, show offDiagColCLM j (proxPsi w₁ Y) = z from rfl,
+        projClosedBallJacobian_eq] at hΔM; split_ifs at hΔM
+      · exact ⟨0, 0, fun x ↦ by simp [idEuc, mem_singleton_iff.mp hΔM]⟩
+      · obtain ⟨t, _, hΔeq⟩ := hΔM
+        exact ⟨0, t / w₂ j ^ 2, fun x ↦ by change x - Δc j x = _; rw [← hΔeq]; simp⟩
+      · refine ⟨1 - w₂ j / ‖z‖, (w₂ j / ‖z‖) * (1 / ‖z‖ ^ 2), fun x ↦ ?_⟩
+        change x - Δc j x = _; rw [mem_singleton_iff.mp hΔM]
+        simp only [smul_apply, sub_apply, ContinuousLinearMap.id_apply, smul_sub, smul_smul]; module
   have hcΞ := offDiag_op_col Ξc (fun j _ ↦ apply_eq_zero_of_mem_projLinfBallJacobian (hΞc j))
   have hcΔ := offDiag_op_col Δc fun j v hv ↦ by
     obtain ⟨a, b, hEq⟩ := hΔ_ab j; have h := congrArg (fun u : Euc p ↦ u j) (hEq v)
@@ -744,7 +753,16 @@ theorem surrogateJacProxR_symm_psd (hw₁ : ∀ j : Fin p, 0 ≤ w₁ j) (hw₂ 
   have hcomm (x : Euc p) : Dj (Sj x) = Rj (Dj (Rj x)) := by
     rw [← hRj_sq x, hD_eq (Rj (Rj x)), hD_eq (Rj x), map_add, map_smul, map_smul,
       rankOneCLM_apply, rankOneCLM_apply, map_smul, hRj_z, ← hRj_symm z (Rj x), hRj_z]
-  have hΔp := projClosedBallJacobian_symm_psd (hw₂ j) (by simpa using hΔc j)
+  have hΔp : ∀ x y : Euc p,
+      ⟪Δc j x, y⟫_ℝ = ⟪x, Δc j y⟫_ℝ ∧ 0 ≤ ⟪Δc j x, x⟫_ℝ ∧ ⟪Δc j x, x⟫_ℝ ≤ ‖x‖ ^ 2 := by
+    by_cases hwj : w₂ j ≤ 0
+    · have hΔ0 : Δc j = 0 := by
+        have h := hΔc j; rw [offDiagStackCLM_apply, ite_eq_left hwj] at h
+        exact mem_singleton_iff.mp h
+      intro x y; simp [hΔ0]
+    · have hwj_pos : 0 < w₂ j := lt_of_not_ge hwj
+      have h := hΔc j; rw [offDiagStackCLM_apply, ite_eq_right hwj] at h
+      exact fun x y ↦ projClosedBallJacobian_symm_psd hwj_pos h x y
   have hRn : ‖Rj u‖ ^ 2 ≤ ‖u‖ ^ 2 := by
     have hΞp := projLinfBallJacobian_symm_psd (hw₁ j) (hΞc j) u u
     rw [← real_inner_self_eq_norm_sq, hRj_symm, hRj_sq]
@@ -767,7 +785,8 @@ private abbrev offDiagJacSet (𝓜 : Fin p → Euc p → Set (Euc p →L[ℝ] Eu
   {W | ∃ M ∈ blockDiagSet 𝓜 (offDiagStackCLM p Y'),
     idMat p - (offDiagStackAdjCLM p).comp (M.comp (offDiagStackCLM p)) = W}
 private abbrev jacPsiSet (w₁ : Fin p → ℝ) := offDiagJacSet (fun j ↦ projLinfBallJacobian (w₁ j))
-private abbrev jacPhiSet (w₂ : Fin p → ℝ) := offDiagJacSet (fun j ↦ projClosedBallJacobian (w₂ j))
+private abbrev jacPhiSet (w₂ : Fin p → ℝ) :=
+  offDiagJacSet (fun j ↦ if w₂ j ≤ 0 then fun _ ↦ {0} else projClosedBallJacobian (w₂ j))
 private lemma isStronglySemismoothWrtAt_offDiagProx (g : Fin p → Euc p → Euc p)
     (𝓜 : Fin p → Euc p → Set (Euc p →L[ℝ] Euc p)) {X : SqMat p}
     (hg : ∀ j, IsStronglySemismoothWrtAt (g j) (𝓜 j) (offDiagColCLM j X)) :
@@ -820,12 +839,26 @@ theorem eventually_norm_proxGlPenalty_sub_le {lam₁ : ℝ} (hlam₁ : 0 ≤ lam
   have hbd := hY W (by rwa [hadd])
   rwa [hadd, ← coe_proxGlPenalty_eq_proxPsi, ← coe_proxGlPenalty_eq_proxPsi, norm_coe_symMatrix]
     at hbd
+private lemma projClosedBall_zero_eq_zero (x : Euc p) :
+    projClosedBall (0 : Euc p) 0 x = 0 := by
+  rw [projClosedBall_def, sub_zero, zero_add]
+  split_ifs with hlt
+  · exact norm_eq_zero.mp (le_antisymm hlt (norm_nonneg x))
+  · simp
 theorem isStronglySemismoothWrtAt_proxHubGroup {w₁ w₂ : Fin p → ℝ} (hw₁ : ∀ j : Fin p, 0 ≤ w₁ j)
-    (hw₂ : ∀ j : Fin p, 0 < w₂ j) (U : Matrix (Fin p) (Fin p) ℝ) :
+    (hw₂ : ∀ j : Fin p, 0 ≤ w₂ j) (U : Matrix (Fin p) (Fin p) ℝ) :
     IsStronglySemismoothWrtAt (proxHubGroup w₁ w₂) (surrogateJacProxR w₁ w₂) U := by
-  have hφ : IsStronglySemismoothWrtAt (proxPhi w₂) (jacPhiSet w₂) (proxPsi w₁ U) :=
-    isStronglySemismoothWrtAt_offDiagProx _ _ fun j ↦
-      isStronglySemismoothWrtAt_projClosedBall (hw₂ j) _
+  have hφ : IsStronglySemismoothWrtAt (proxPhi w₂) (jacPhiSet w₂) (proxPsi w₁ U) := by
+    refine isStronglySemismoothWrtAt_offDiagProx _ _ fun j ↦ ?_
+    by_cases hwj : w₂ j ≤ 0
+    · have hwj0 : w₂ j = 0 := le_antisymm hwj (hw₂ j)
+      have hfun : projClosedBall (0 : Euc p) (w₂ j) =
+          fun y ↦ (0 : Euc p →L[ℝ] Euc p) y + 0 :=
+        funext fun x ↦ by rw [hwj0, projClosedBall_zero_eq_zero]; simp
+      rw [ite_eq_left hwj, hfun]
+      exact isStronglySemismoothWrtAt_affine 0 0 _
+    · rw [ite_eq_right hwj]
+      exact isStronglySemismoothWrtAt_projClosedBall (lt_of_not_ge hwj) _
   have hset : compJacobianSet (jacPhiSet w₂) (jacPsiSet w₁) (proxPsi w₁) =
       surrogateJacProxR w₁ w₂ := by
     ext Y W; refine mem_compJacobianSet_iff.trans ⟨?_, ?_⟩
@@ -833,7 +866,7 @@ theorem isStronglySemismoothWrtAt_proxHubGroup {w₁ w₂ : Fin p → ℝ} (hw�
     · rintro ⟨Δ, hΔ, Ξ, hΞ, rfl⟩; exact ⟨_, ⟨Δ, hΔ, rfl⟩, _, ⟨Ξ, hΞ, rfl⟩, rfl⟩
   exact hset ▸ hφ.comp (isStronglySemismoothWrtAt_proxPsi hw₁ U)
 theorem eventually_norm_proxHubGroup_sub_le {w₁ w₂ : Fin p → ℝ} (hw₁ : ∀ j : Fin p, 0 ≤ w₁ j)
-    (hw₂ : ∀ j : Fin p, 0 < w₂ j) (U : Matrix (Fin p) (Fin p) ℝ) :
+    (hw₂ : ∀ j : Fin p, 0 ≤ w₂ j) (U : Matrix (Fin p) (Fin p) ℝ) :
     ∃ C ≥ 0, ∀ᶠ V in 𝓝 U, ∀ W ∈ surrogateJacProxR w₁ w₂ V,
       ‖proxHubGroup w₁ w₂ V - proxHubGroup w₁ w₂ U - W (V - U)‖ ≤ C * ‖V - U‖ ^ 2 := by
   obtain ⟨_, _, _, C, hC, hq⟩ := isStronglySemismoothWrtAt_iff.mp
@@ -842,5 +875,111 @@ theorem eventually_norm_proxHubGroup_sub_le {w₁ w₂ : Fin p → ℝ} (hw₁ :
     (continuous_id.sub continuous_const).tendsto' U 0 (sub_self U)
   refine ⟨C, hC, (htend.eventually hq).mono fun V hV W hW ↦ ?_⟩
   have hbd := hV W (by rwa [add_sub_cancel]); rwa [add_sub_cancel] at hbd
+
+private lemma norm_sub_apply_lt_of_norm_lt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {M M₀ : E →L[ℝ] E} {r : ℝ} (h : ‖M - M₀‖ < r) (x : E) (hx : ‖x‖ = 1) :
+    ‖M x - M₀ x‖ < r := by
+  calc ‖M x - M₀ x‖ = ‖(M - M₀) x‖ := rfl
+    _ ≤ ‖M - M₀‖ * ‖x‖ := (M - M₀).le_opNorm x
+    _ = ‖M - M₀‖ := by rw [hx, mul_one]
+    _ < r := h
+
+/-- Counterexample showing that if `surrogateJacProxR` uses the literal `projClosedBallJacobian`
+formula of Definition 1 without handling the `w₂ j = 0` division-by-zero degeneracy (so
+`projClosedBallJacobian 0 0 = {id}`), strong semismoothness fails at `U = !![0, 1; 1, 0]` on
+`Fin 2`. -/
+theorem exists_not_isStronglySemismoothWrtAt_paper_def1_w2_zero :
+    let w₁ : Fin 2 → ℝ := fun _ ↦ 1
+    let w₂ : Fin 2 → ℝ := fun _ ↦ 0
+    let U : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, 0]
+    let paperJac : Matrix (Fin 2) (Fin 2) ℝ →
+        Set (Matrix (Fin 2) (Fin 2) ℝ →L[ℝ] Matrix (Fin 2) (Fin 2) ℝ) := fun Y ↦
+      {W | ∃ Δ ∈ blockDiagSet (fun j ↦ projClosedBallJacobian (w₂ j))
+          (offDiagStackCLM 2 (proxPsi w₁ Y)),
+        ∃ Ξ ∈ blockDiagSet (fun j ↦ projLinfBallJacobian (w₁ j)) (offDiagStackCLM 2 Y),
+        (ContinuousLinearMap.id ℝ (Matrix (Fin 2) (Fin 2) ℝ) -
+            (offDiagStackAdjCLM 2).comp (Δ.comp (offDiagStackCLM 2))).comp
+          (ContinuousLinearMap.id ℝ (Matrix (Fin 2) (Fin 2) ℝ) -
+            (offDiagStackAdjCLM 2).comp (Ξ.comp (offDiagStackCLM 2))) = W}
+    ¬ IsStronglySemismoothWrtAt (proxHubGroup w₁ w₂) paperJac U := by
+  intro w₁ w₂ U paperJac hss
+  let I₂ : Matrix (Fin 2) (Fin 2) ℝ →L[ℝ] Matrix (Fin 2) (Fin 2) ℝ := ContinuousLinearMap.id ℝ _
+  let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℝ)
+  let x : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun n ↦ (1 + (1 : ℝ) / ((n : ℝ) + 2)) • U
+  have hx_tend : Tendsto x atTop (𝓝 U) := by
+    have h0 : Tendsto (fun n : ℕ ↦ 1 + (1 : ℝ) / ((n : ℝ) + 2)) atTop (𝓝 (1 + 0)) :=
+      tendsto_const_nhds.add
+        (tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))
+    simpa [x] using h0.smul_const U
+  have hI_mem (n : ℕ) : I₂ ∈ paperJac (x n) := by
+    have ht_pos : (0 : ℝ) < 1 / ((n : ℝ) + 2) := by positivity
+    have hprox_x : proxPsi w₁ (x n) = ((1 : ℝ) / ((n : ℝ) + 2)) • U := by
+      have hle : (1 : ℝ) ≤ 1 + ((n : ℝ) + 2)⁻¹ := le_add_of_nonneg_right (by positivity)
+      have hmin : min (1 : ℝ) (1 + ((n : ℝ) + 2)⁻¹) = 1 := min_eq_left hle
+      ext i j; fin_cases i <;> fin_cases j
+      · simp [proxPsi_apply, x, U]
+      · simp [proxPsi_apply, projLinfBall_coord, x, U, w₁, hmin]
+      · simp [proxPsi_apply, projLinfBall_coord, x, U, w₁, hmin]
+      · simp [proxPsi_apply, x, U]
+    have hcol (j : Fin 2) : ‖offDiagColCLM j (proxPsi w₁ (x n))‖ = 1 / ((n : ℝ) + 2) := by
+      rw [hprox_x]
+      refine (sq_eq_sq₀ (norm_nonneg _) ht_pos.le).mp ?_
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
+      fin_cases j <;> simp [U]
+    refine ⟨0, mem_blockDiagSet_iff.mpr ⟨fun _ ↦ 0, fun j ↦ ?_, by ext u k; simp⟩,
+      piLpBlockDiagCLM (fun j ↦ diagCLM (fun i ↦ if i = j then 1 else 0)),
+      mem_blockDiagSet_iff.mpr ⟨_, fun j ↦ mem_projLinfBallJacobian_iff.mpr ⟨_, fun i ↦ ?_, rfl⟩,
+        rfl⟩, ?_⟩
+    · rw [offDiagStackCLM_apply, projClosedBallJacobian_eq, hcol j]
+      simp only [w₂, show ¬ (1 / ((n : ℝ) + 2) < 0) by linarith,
+        show 1 / ((n : ℝ) + 2) ≠ 0 by positivity, ↓reduceIte, zero_div, zero_smul,
+        mem_singleton_iff]
+    · by_cases hij : i = j
+      · subst hij; simp [w₁, offDiagColCLM_apply]; norm_num
+      · have hgt : w₁ j < |offDiagColCLM j (x n) i| := by
+          have hpos : (0 : ℝ) < 1 + ((n : ℝ) + 2)⁻¹ := by positivity
+          have hadd : (1 : ℝ) < 1 + ((n : ℝ) + 2)⁻¹ := lt_add_of_pos_right 1 (by positivity)
+          fin_cases j <;> fin_cases i
+          · exact absurd rfl hij
+          · simpa [w₁, x, U, abs_of_pos hpos] using hadd
+          · simpa [w₁, x, U, abs_of_pos hpos] using hadd
+          · exact absurd rfl hij
+        rw [offDiagStackCLM_apply, ite_eq_right hij, ite_eq_left hgt]
+        exact mem_singleton _
+    · ext H i j; by_cases hij : i = j <;> simp [I₂, hij]
+  obtain ⟨n, _, hnM⟩ := (hx_tend.eventually (hss.2.1.2 (1 / 2) (by norm_num))).exists
+  obtain ⟨M₀, hM₀, hnorm⟩ := hnM I₂ (hI_mem n)
+  obtain ⟨Δ, hΔ, _, _, hWeq⟩ := hM₀
+  obtain ⟨Δc, hΔc, rfl⟩ := mem_blockDiagSet_iff.mp hΔ
+  have hΔc0 : Δc 0 = ContinuousLinearMap.id ℝ (Euc 2) := by
+    have hm := hΔc 0
+    have hz : offDiagStackCLM 2 (proxPsi w₁ U) 0 = 0 := by
+      ext i; fin_cases i <;> simp [proxPsi_apply, projLinfBall_coord, w₁, U]
+    rw [hz, projClosedBallJacobian_eq, norm_zero] at hm
+    simp only [w₂, lt_irrefl, ↓reduceIte, mem_ofPred_eq] at hm
+    obtain ⟨t, _, hΔ0⟩ := hm
+    rw [← hΔ0]; ext u i; simp
+  have hA_eq := congrArg (fun T : Matrix (Fin 2) (Fin 2) ℝ →L[ℝ] Matrix (Fin 2) (Fin 2) ℝ ↦
+    T A 1 0) hWeq
+  simp only [ContinuousLinearMap.comp_apply, sub_apply, ContinuousLinearMap.id_apply,
+    Matrix.sub_apply, offDiagStackAdjCLM_apply, piLpBlockDiagCLM_apply, offDiagStackCLM_apply,
+    offDiagColCLM_apply, hΔc0, A, Matrix.single_apply] at hA_eq
+  norm_num at hA_eq
+  have hA_norm : ‖A‖ = 1 := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, ← real_inner_self_eq_norm_sq, inner_matrix_apply]
+    simp [A, Fin.sum_univ_two]
+  have h_lt : ‖I₂ A - M₀ A‖ < 1 / 2 := norm_sub_apply_lt_of_norm_lt hnorm A hA_norm
+  have hM0_val : M₀ A 1 0 = 0 := hA_eq.symm
+  have hdiff10 : (I₂ A - M₀ A) 1 0 = 1 := by
+    change I₂ A 1 0 - M₀ A 1 0 = 1
+    rw [hM0_val, sub_zero]
+    simp [I₂, A]
+  have hB_le : ((I₂ A - M₀ A) 1 0) ^ 2 ≤ ‖I₂ A - M₀ A‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, inner_matrix_apply, Fin.sum_univ_two, Fin.sum_univ_two,
+      Fin.sum_univ_two]
+    nlinarith [mul_self_nonneg ((I₂ A - M₀ A) 0 0), mul_self_nonneg ((I₂ A - M₀ A) 0 1),
+      mul_self_nonneg ((I₂ A - M₀ A) 1 1)]
+  rw [hdiff10, one_pow] at hB_le
+  nlinarith [norm_nonneg (I₂ A - M₀ A)]
 
 end Papers.arxiv_2308_08852

@@ -28,7 +28,7 @@ import TauCeti.Algebra.Polynomial.BigOperators
 
 Formalization of the preliminaries on degree-`d` forms, isotropic and anisotropic forms,
 diagonal-fullness, represented units, and function-field properties from Section 2 of
-Francesca Balestrieri, *Degrees of closed points on hypersurfaces* (`arXiv:2304.04562`),
+Francesca Balestrieri, *Degrees of closed points on hypersurfaces* (`arXiv:2304.04562v2`),
 under standard Lean axioms.
 -/
 
@@ -414,7 +414,7 @@ universe u
 
 variable {k : Type u} [Field k] {V : Type*} [AddCommGroup V] [Module k V]
 
-/-- Definition 2.4 (`\label{diagfull}`): a form `φ : V →ₚₗ[k] k` of degree `d` is diagonal-full
+/-- Definition 2.4: a form `φ : V →ₚₗ[k] k` of degree `d` is diagonal-full
 with respect to a finite `k`-basis `b` if each pure power `X_i^d` has nonzero coefficient. -/
 def IsDiagonalFull {ι : Type*} [Fintype ι] (b : Module.Basis ι k V) (d : ℕ)
     (φ : V →ₚₗ[k] k) : Prop :=
@@ -497,7 +497,7 @@ theorem ground_basis_eq_coeff_single {ι : Type*} [Fintype ι]
   · exact ite_eq_left_iff.mpr (fun h ↦ absurd hmem h)
   · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hmem), Finsupp.notMem_support_iff.mp hmem]
 
-/-- Remark 2.5 (`\label{alreadyiso}`): if a degree-`d` form `φ` is not diagonal-full, then `φ` is
+/-- Remark 2.5: if a degree-`d` form `φ` is not diagonal-full, then `φ` is
 already isotropic (witnessed by the missing basis vector `b i`). -/
 theorem isIsotropic_of_not_isDiagonalFull {ι : Type*} [Fintype ι] (b : Module.Basis ι k V) {d : ℕ}
     {φ : V →ₚₗ[k] k} (hφ : φ.IsHomogeneousOfDegree d) (hnd : ¬ IsDiagonalFull b d φ) :
@@ -745,7 +745,7 @@ private theorem clearDenom_ratFunc_tensor {k : Type u} [Field k] {V : Type*} [Ad
   rw [smul_tmul', smul_eq_mul, LinearMap.rTensor_tmul, AlgHom.toLinearMap_apply,
     IsScalarTower.toAlgHom_apply, hcoord i]
 
-/-- Lemma 2.7 (`\label{lemma1}`), sharp repaired version for `2 ≤ d`: if `a * f` belongs to the
+/-- Lemma 2.7, sharp repaired version for `2 ≤ d`: if `a * f` belongs to the
 multiplicative submonoid `⟨D(φ_{k(t)})⟩` for `a ∈ kˣ` and `f ∈ k[t]` non-constant, and `p` is an
 irreducible polynomial whose multiplicity in `f` is coprime to `d`, then `φ_{k(p)}` is
 isotropic. -/
@@ -1078,7 +1078,7 @@ private theorem coeff_evalScalar_poly_top {ι : Type*} [Fintype ι]
     exact Finset.sum_eq_zero fun e he ↦
       Polynomial.coeff_eq_zero_of_natDegree_lt ((hterm_deg e he).trans_lt hr)
 
-/-- Lemma 2.8 (`\label{degr}`), nonvanishing and natural degree formula for a given finite basis.
+/-- Lemma 2.8, nonvanishing and natural degree formula for a given finite basis.
 -/
 theorem natDegree_evalScalar_poly_eq_and_ne_zero {ι : Type*} [Fintype ι]
     (b : Module.Basis ι k V) {d : ℕ} {φ : V →ₚₗ[k] k} (hφ : φ.IsHomogeneousOfDegree d)
@@ -1133,7 +1133,7 @@ theorem natDegree_evalScalar_poly_eq_and_ne_zero {ι : Type*} [Fintype ι]
     exact htop.2
   · exact Polynomial.le_natDegree_of_ne_zero hcoeff_ne
 
-/-- Lemma 2.8 (`\label{degr}`), nonvanishing part: for an anisotropic homogeneous form `φ` and
+/-- Lemma 2.8, nonvanishing part: for an anisotropic homogeneous form `φ` and
 `s ≠ 0` in `k[X] ⊗[k] V`, `evalScalar k[X] φ s ≠ 0`. -/
 theorem evalScalar_poly_ne_zero [Module.Finite k V] {d : ℕ} {φ : V →ₚₗ[k] k}
     (hφ : φ.IsHomogeneousOfDegree d) (haniso : IsAnisotropic φ) {s : Polynomial k ⊗[k] V}
@@ -1141,7 +1141,7 @@ theorem evalScalar_poly_ne_zero [Module.Finite k V] {d : ℕ} {φ : V →ₚₗ[
     evalScalar (Polynomial k) φ s ≠ 0 :=
   (natDegree_evalScalar_poly_eq_and_ne_zero (Module.finBasis k V) hφ haniso hs).1
 
-/-- Lemma 2.8 (`\label{degr}`), natural degree formula:
+/-- Lemma 2.8, natural degree formula:
 `(evalScalar k[X] φ s).natDegree = d * polyVecNatDegree b s`. -/
 theorem natDegree_evalScalar_poly_eq {ι : Type*} [Fintype ι] (b : Module.Basis ι k V) {d : ℕ}
     {φ : V →ₚₗ[k] k} (hφ : φ.IsHomogeneousOfDegree d) (haniso : IsAnisotropic φ)
@@ -1149,7 +1149,7 @@ theorem natDegree_evalScalar_poly_eq {ι : Type*} [Fintype ι] (b : Module.Basis
     (evalScalar (Polynomial k) φ s).natDegree = d * polyVecNatDegree b s :=
   (natDegree_evalScalar_poly_eq_and_ne_zero b hφ haniso hs).2
 
-/-- Lemma 2.8 (`\label{degr}`), `WithBot ℕ` degree formula:
+/-- Lemma 2.8, `WithBot ℕ` degree formula:
 `(evalScalar k[X] φ s).degree = d • polyVecDegree b s`. -/
 theorem degree_evalScalar_poly_eq {ι : Type*} [Fintype ι] (b : Module.Basis ι k V) {d : ℕ}
     {φ : V →ₚₗ[k] k} (hφ : φ.IsHomogeneousOfDegree d) (haniso : IsAnisotropic φ)
@@ -1166,7 +1166,7 @@ section Lemma29
 
 universe u
 
-/-- Lemma 2.9 (`\label{stayaniso}`): if `φ` is anisotropic over `k`, then `φ` remains anisotropic
+/-- Lemma 2.9: if `φ` is anisotropic over `k`, then `φ` remains anisotropic
 over the rational function field `k(t)`. -/
 theorem isAnisotropicOver_ratFunc_of_isAnisotropic {k : Type u} [Field k] {V : Type*}
     [AddCommGroup V] [Module k V] [Module.Finite k V] {d : ℕ} {φ : V →ₚₗ[k] k}

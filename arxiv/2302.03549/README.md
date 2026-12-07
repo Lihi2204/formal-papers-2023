@@ -1,17 +1,19 @@
 # An Achievable and Analytic Solution to Information Bottleneck for Gaussian Mixtures
 
-Lean 4 formalization of `arXiv:2302.03549v1` in `namespace Papers.arxiv_2302_03549`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2302.03549v3` in `namespace Papers.arxiv_2302_03549`.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies encountered while formalizing *An Achievable and Analytic Solution to Information Bottleneck for Gaussian Mixtures* (`arXiv:2302.03549v1`, compiled file `paper_v7.tex`).
+The notes below record statement discrepancies encountered while formalizing *An Achievable and Analytic Solution to Information Bottleneck for Gaussian Mixtures* (`arXiv:2302.03549v3`, compiled file `paper_v7.tex`).
 
 ### 1. Natural-Unit Boundary Expression in Section III-A, Remark 1
 
-- **Source location**: `paper_v7.tex`, Section III-A, Remark 1 (line 449) of `arXiv:2302.03549v1`.
+- **Source location**: `paper_v7.tex`, Section III-A, Remark 1 (line 449) of `arXiv:2302.03549v3`.
 - **Source statement**:
   > *"Similarly, for $R = \ln 2$ nats, the optimal value of $q$ that satisfies (16) can be either $0$ or $1$. From (15), we obtain $I(Y; T) = 1 - H(p)$ in this case."*
-- **Observation**: Throughout `arXiv:2302.03549v1` — including Proposition 1 (Section III-A, Eqs. (15)–(16), `paper_v7.tex:428–435`) — binary entropy and mutual information are defined in natural units (nats):
+- **Observation**: Throughout `arXiv:2302.03549v3` — including Proposition 1 (Section III-A, Eqs. (15)–(16), `paper_v7.tex:428–435`) — binary entropy and mutual information are defined in natural units (nats):
   $$H(q) = -q\ln q - (1 - q)\ln(1 - q), \qquad \ln 2 - H(q) = R, \qquad I_1(q) = \ln 2 - H\bigl(p(1 - q) + q(1 - p)\bigr).$$
   Substituting $q = 0$ or $q = 1$ (corresponding to $R = \ln 2$ nats, since $H(0) = H(1) = 0$) into Eq. (15) yields
   $$I_1(0) = I_1(1) = \ln 2 - H(p) \text{ nats},$$
@@ -27,14 +29,14 @@ The notes below record statement discrepancies encountered while formalizing *An
 - **Title**: *An Achievable and Analytic Solution to Information Bottleneck for Gaussian Mixtures*
 - **Author(s)**: Yi Song, Kai Wan, Zhenyu Liao, Giuseppe Caire (compiled TeX author list: Yi Song, Kai Wan, Zhenyu Liao, Hao Xu, Giuseppe Caire, Shlomo Shamai (Shitz))
 - **Copyright**: Copyright © 2023 Yi Song, Kai Wan, Zhenyu Liao, Giuseppe Caire (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.03549 (`arXiv:2302.03549v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2302.03549 (`arXiv:2302.03549v3`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, propositions, theorems, analytical remarks, and appendix derivations in `arXiv:2302.03549v1` (`paper_v7.tex`) are proved in Lean 4 **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no unproved conjecture or preprint hypotheses.
+All mathematical definitions, propositions, theorems, analytical remarks, and appendix derivations in `arXiv:2302.03549v3` (`paper_v7.tex`) are proved in Lean 4 **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no unproved conjecture or preprint hypotheses.
 
 - **Analytical sections formalized**:
   - **Section II-A**: BPSK-modulated symmetric Bernoulli source over an AWGN channel, scalar symmetric Gaussian mixture observation measure/density/CDF, remote source coding log-loss identity $H(Y \mid T) = \ln 2 - I(Y; T)$, measure-theoretic information bottleneck (IB) problem $I^\star(Y; T) = \sup_{I(X; T) \le R} I(Y; T)$, and data-processing upper bound $I^\star(Y; T) \le I(Y; X) \le \ln 2$.

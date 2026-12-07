@@ -21,9 +21,9 @@ public import Papers.arxiv_2304_14748.AverageCaseEquiv
 public import Papers.arxiv_2304_14748.MainBounds
 
 /-!
-# Exponential-Weight Korobov Tractability Theorems (Theorems 5.3–5.7)
+# Exponential-Weight Korobov Tractability Theorems (Theorems 5.4–5.8)
 
-Formalizes Theorems 5.3–5.7 from Subsection 5.2 of Geng and Wang (`arXiv:2304.14748`,
+Formalizes Theorems 5.4–5.8 from Subsection 5.2 of Geng and Wang (`arXiv:2304.14748v1`,
 `main.tex:1533-1832`), completing the necessary directions of `EXP-(s, 1)-WT` (`s ≥ 1`),
 `EXP-(1, t)-WT` (`0 < t < 1`), and `EXP-(s, t)-WT` (`s > 1`, `0 < t < 1`) via the product-weight
 entropy engine, and assembling all average-case (`\tilde I`) and worst-case (`\mathrm{APP}`)
@@ -39,20 +39,20 @@ algebraic and exponential tractability characterizations for `ExpKorobovSpace`.
   `EXP-(1, t)-WT` (`0 < t < 1`, `a_j / ln j → ∞`).
 * `Papers.arxiv_2304_14748.expKorobov_expSTWT_gt_one_lt_one_iff`: full characterization of
   `EXP-(s, t)-WT` (`s > 1`, `0 < t < 1`, `j^{1 - t} a_j ω₀^{a_j} → 0`).
-* `Papers.arxiv_2304_14748.thm5_3_expKorobov_worst`: Theorem 5.3.
-* `Papers.arxiv_2304_14748.thm5_4_expKorobov_avg_alg`: Theorem 5.4.
-* `Papers.arxiv_2304_14748.thm5_5_expKorobov_avg_exp`: Theorem 5.5.
-* `Papers.arxiv_2304_14748.thm5_6_expKorobov_worst_alg`: Theorem 5.6 (`main.tex:1751-1789`).
-* `Papers.arxiv_2304_14748.thm5_7_expKorobov_worst_exp`: Theorem 5.7 (`main.tex:1797-1832`).
+* `Papers.arxiv_2304_14748.thm5_3_expKorobov_worst`: Theorem 5.4.
+* `Papers.arxiv_2304_14748.thm5_4_expKorobov_avg_alg`: Theorem 5.5.
+* `Papers.arxiv_2304_14748.thm5_5_expKorobov_avg_exp`: Theorem 5.6.
+* `Papers.arxiv_2304_14748.thm5_6_expKorobov_worst_alg`: Theorem 5.7 (`main.tex:1751-1789`).
+* `Papers.arxiv_2304_14748.thm5_7_expKorobov_worst_exp`: Theorem 5.8 (`main.tex:1797-1832`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Section 5, Subsection 5.2):
-* Theorem 5.3 (`\label{thm5.6}`, `main.tex:1583-1602`): `thm5_3_expKorobov_worst`.
-* Theorem 5.4 (`\label{thm5.7-0}`, `main.tex:1645-1681`): `thm5_4_expKorobov_avg_alg`.
-* Theorem 5.5 (`\label{thm5.7-1}`, `main.tex:1692-1740`): `thm5_5_expKorobov_avg_exp`.
-* Theorem 5.6 (`main.tex:1751-1789`): `thm5_6_expKorobov_worst_alg`.
-* Theorem 5.7 (`main.tex:1797-1832`): `thm5_7_expKorobov_worst_exp`.
+From `main.tex` (`arXiv:2304.14748v1`, Section 5, Subsection 5.2):
+* Theorem 5.4 (`main.tex:1583-1602`): `thm5_3_expKorobov_worst`.
+* Theorem 5.5 (`main.tex:1645-1681`): `thm5_4_expKorobov_avg_alg`.
+* Theorem 5.6 (`main.tex:1692-1740`): `thm5_5_expKorobov_avg_exp`.
+* Theorem 5.7 (`main.tex:1751-1789`): `thm5_6_expKorobov_worst_alg`.
+* Theorem 5.8 (`main.tex:1797-1832`): `thm5_7_expKorobov_worst_exp`.
 -/
 
 public section
@@ -515,7 +515,7 @@ private lemma expKorobov_tendsto_a_of_expSTWT_nor {ω₀ : ℝ} {a b : ℕ → �
   ((expKorobov_all_alg_iff hp).2.2.2.2.2.1 .nor s' hs').1.mp
     (isExpSTWT_implies_isAlgSTWT hs' hstwt)
 
-/-- **Theorem 5.3 (Part 2) / Theorem 5.5 (Part 4)**: for `s ≥ 1`, `ExpKorobovSpace d ω₀ a b`
+/-- **Theorem 5.4 (Part 2) / Theorem 5.6 (Part 4)**: for `s ≥ 1`, `ExpKorobovSpace d ω₀ a b`
 is `EXP-(s, 1)-WT` and `EXP-WT` (under `abs` or `nor`) iff `a_j → ∞`. -/
 theorem expKorobov_expSTWT_s_ge_one_t_one_iff {ω₀ : ℝ} {a b : ℕ → ℝ}
     (hp : IsExpKorobovParams ω₀ a b) {s : ℝ} (hs : 1 ≤ s) :
@@ -539,7 +539,7 @@ theorem expKorobov_expSTWT_s_ge_one_t_one_iff {ω₀ : ℝ} {a b : ℕ → ℝ}
   · exact ⟨expKorobov_tendsto_a_of_expSTWT_nor hp zero_lt_one,
       fun ht ↦ (expKorobov_expSTWT_s_ge_one_t_one_of_tendsto hp hs ht).2.1⟩
 
-/-- **Theorem 5.5 (Part 6) / Theorem 5.7 (Part 4)**: for `0 < t < 1`,
+/-- **Theorem 5.6 (Part 6) / Theorem 5.8 (Part 4)**: for `0 < t < 1`,
 `ExpKorobovSpace d ω₀ a b` is `EXP-(1, t)-WT` (under `abs` or `nor`) iff `a_j / ln j → ∞`. -/
 theorem expKorobov_expSTWT_one_lt_one_iff {ω₀ : ℝ} {a b : ℕ → ℝ}
     (hp : IsExpKorobovParams ω₀ a b) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
@@ -695,7 +695,7 @@ private lemma expKorobov_stwt_lt_one_cond_of_expSTWT_nor {ω₀ : ℝ} {a b : �
   ((expKorobov_all_alg_iff hp).2.2.2.2.2.2 .nor s t (zero_lt_one.trans hs) ht0 ht1).mp
     (isExpSTWT_implies_isAlgSTWT (zero_lt_one.trans hs) hSTWT)
 
-/-- **Theorem 5.5 (Part 7) / Theorem 5.7 (Part 5)**: for `s > 1` and `0 < t < 1`,
+/-- **Theorem 5.6 (Part 7) / Theorem 5.8 (Part 5)**: for `s > 1` and `0 < t < 1`,
 `ExpKorobovSpace d ω₀ a b` is `EXP-(s, t)-WT` (under `abs` or `nor`) iff
 `j^{1 - t} a_j ω₀^{a_j} → 0`. -/
 theorem expKorobov_expSTWT_gt_one_lt_one_iff {ω₀ : ℝ} {a b : ℕ → ℝ}
@@ -714,7 +714,7 @@ theorem expKorobov_expSTWT_gt_one_lt_one_iff {ω₀ : ℝ} {a b : ℕ → ℝ}
 
 end FullExpWTCharacterizations
 
-/-! ### 3. Theorems 5.3, 5.4, 5.5, 5.6, and 5.7 -/
+/-! ### 3. Theorems 5.4, 5.5, 5.6, 5.7, and 5.8 -/
 
 section Theorems53To57
 
@@ -728,7 +728,7 @@ noncomputable abbrev expKorobovWorst {ω₀ : ℝ} {a b : ℕ → ℝ} (hp : IsE
       (periodicEmbeddingInfty d (expKorobovWeight d ω₀ a b)) n Λ)
     star (initialErr ℂ (periodicEmbeddingInfty d (expKorobovWeight d ω₀ a b))) ε
 
-/-- **Theorem 5.3 (`\label{thm5.6}`, `main.tex:1583-1602`)**: for the worst-case $L_\infty$
+/-- **Theorem 5.4 (`main.tex:1583-1602`)**: for the worst-case $L_\infty$
 approximation problem $\mathrm{APP} = \{\mathrm{APP}_{\infty, d}\}_{d \ge 1}$ over
 `ExpKorobovSpace d ω₀ a b` (`IsExpKorobovParams ω₀ a b`) with $\Lambda^{\mathrm{all}}$ or
 $\Lambda^{\mathrm{std}}$ under `abs` or `nor`:
@@ -780,16 +780,19 @@ theorem thm5_3_expKorobov_worst {ω₀ : ℝ} {a b : ℕ → ℝ}
     | nor => exact ⟨((heq_all_std Λ .nor).2.2.2 s 1 (by linarith) zero_lt_one).trans h2.2.2.1,
         (heq_all_std Λ .nor).2.2.1.trans h2.2.2.2⟩
 
-/-- **Theorem 5.4 (`\label{thm5.7-0}`, `main.tex:1645-1681`)**: algebraic tractability of
-average-case $L_2$ approximation $\tilde I = \{\tilde I_d\}_{d \ge 1}$ with covariance kernel
-$K_{d, \mathbf{a}, \mathbf{b}}$ (`IsExpKorobovParams ω₀ a b`) for $\Lambda^{\mathrm{all}}$
-(Parts 1–7). -/
+/-- **Theorem 5.5 (`main.tex:1645-1681`)**: algebraic tractability of
+average-case $L_2$ approximation $\tilde I = \{\tilde I_d\}_{d \ge 1}$ on $C([0,1]^d, \mathbb{R})$
+with covariance kernel $K_{d, \mathbf{a}, \mathbf{b}}$ (`IsExpKorobovParams ω₀ a b`) for
+$\Lambda^{\mathrm{all}}$ (Parts 1–7). -/
 theorem thm5_4_expKorobov_avg_alg {ω₀ : ℝ} {a b : ℕ → ℝ}
     (hp : IsExpKorobovParams ω₀ a b) :
     let nAvg : ErrorCriterion → ℕ → ℝ → ℕ := fun star d ε ↦
-      if hd : 1 ≤ d then
-        let _ := factExpKorobovPos hp d; let _ := factExpKorobovSum hp d
-        avgInfoComplexity d hd (expKorobovWeight d ω₀ a b) star ε
+      if 1 ≤ d then
+        let _ := factExpKorobovSum hp d
+        avgInfoComplexity d
+          (periodicGaussianMeasure d (expKorobovWeight d ω₀ a b)
+            (expKorobovWeight_holder_summable hp d))
+          star ε
       else 0
     (∀ star : ErrorCriterion,
       (IsAlgSPT (nAvg star) ↔
@@ -828,6 +831,8 @@ theorem thm5_4_expKorobov_avg_alg {ω₀ : ℝ} {a b : ℕ → ℝ}
         (IsAlgSTWT (nAvg star) s t ↔ IsAlgSTWT (nAll star) s t)) ∧
       (IsAlgUWT (nAvg star) ↔ IsAlgUWT (nAll star)) := fun star ↦ by
     have h := avgCase_tractability_iff_worstCase_all star ω
+      (fun d ↦ expKorobovWeight_symm d ω₀ a b)
+      (fun d ↦ expKorobovWeight_holder_summable hp d)
     exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1⟩
   have hall := expKorobov_all_alg_iff hp
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -844,16 +849,19 @@ theorem thm5_4_expKorobov_avg_alg {ω₀ : ℝ} {a b : ℕ → ℝ}
   · intro star s t hs ht0 ht1
     exact ((heq star).2.2.2.2.1 s t hs ht0).trans (hall.2.2.2.2.2.2 star s t hs ht0 ht1)
 
-/-- **Theorem 5.5 (`\label{thm5.7-1}`, `main.tex:1692-1740`)**: exponential tractability of
-average-case $L_2$ approximation $\tilde I = \{\tilde I_d\}_{d \ge 1}$ with covariance kernel
-$K_{d, \mathbf{a}, \mathbf{b}}$ (`IsExpKorobovParams ω₀ a b`) for $\Lambda^{\mathrm{all}}$ under
-`abs` or `nor` (Parts 1–7). -/
+/-- **Theorem 5.6 (`main.tex:1692-1740`)**: exponential tractability of
+average-case $L_2$ approximation $\tilde I = \{\tilde I_d\}_{d \ge 1}$ on $C([0,1]^d, \mathbb{R})$
+with covariance kernel $K_{d, \mathbf{a}, \mathbf{b}}$ (`IsExpKorobovParams ω₀ a b`) for
+$\Lambda^{\mathrm{all}}$ under `abs` or `nor` (Parts 1–7). -/
 theorem thm5_5_expKorobov_avg_exp {ω₀ : ℝ} {a b : ℕ → ℝ}
     (hp : IsExpKorobovParams ω₀ a b) (star : ErrorCriterion) :
     let nAvg : ℕ → ℝ → ℕ := fun d ε ↦
-      if hd : 1 ≤ d then
-        let _ := factExpKorobovPos hp d; let _ := factExpKorobovSum hp d
-        avgInfoComplexity d hd (expKorobovWeight d ω₀ a b) star ε
+      if 1 ≤ d then
+        let _ := factExpKorobovSum hp d
+        avgInfoComplexity d
+          (periodicGaussianMeasure d (expKorobovWeight d ω₀ a b)
+            (expKorobovWeight_holder_summable hp d))
+          star ε
       else 0
     let P₁ : Prop := Summable (fun j : ℕ ↦ (b j)⁻¹) ∧
       (0 : EReal) < Filter.liminf (fun j : ℕ ↦ ((Real.log (a j) / (j : ℝ) : ℝ) : EReal)) atTop
@@ -877,6 +885,8 @@ theorem thm5_5_expKorobov_avg_exp {ω₀ : ℝ} {a b : ℕ → ℝ}
   let _ := factExpKorobovSum hp
   let ω : (d : ℕ) → (Fin d → ℤ) → ℝ := fun d ↦ expKorobovWeight d ω₀ a b
   have h := avgCase_tractability_iff_worstCase_all star ω
+    (fun d ↦ expKorobovWeight_symm d ω₀ a b)
+    (fun d ↦ expKorobovWeight_holder_summable hp d)
   let nAll : ErrorCriterion → ℕ → ℝ → ℕ := fun s d ε ↦
     let _ := factExpKorobovPos hp d; let _ := factExpKorobovSum hp d
     expKorobovWorstAll ω₀ a b s d ε
@@ -924,7 +934,7 @@ theorem thm5_5_expKorobov_avg_exp {ω₀ : ℝ} {a b : ℕ → ℝ}
     | abs => exact (h.2.2.2.2.2.2.2.2.2.2.1 s t (zero_lt_one.trans hs) ht0).trans h7.1
     | nor => exact (h.2.2.2.2.2.2.2.2.2.2.1 s t (zero_lt_one.trans hs) ht0).trans h7.2
 
-/-- **Theorem 5.6 (`main.tex:1751-1789`)**: algebraic tractability of worst-case $L_\infty$
+/-- **Theorem 5.7 (`main.tex:1751-1789`)**: algebraic tractability of worst-case $L_\infty$
 approximation $\mathrm{APP} = \{\mathrm{APP}_{\infty, d}\}_{d \ge 1}$ over
 `ExpKorobovSpace d ω₀ a b` (`IsExpKorobovParams ω₀ a b`) for both $\Lambda^{\mathrm{std}}$ and
 $\Lambda^{\mathrm{all}}$ (Parts 1–6). -/
@@ -958,20 +968,34 @@ theorem thm5_6_expKorobov_worst_alg {ω₀ : ℝ} {a b : ℕ → ℝ}
   let ω : (d : ℕ) → (Fin d → ℤ) → ℝ := fun d ↦ expKorobovWeight d ω₀ a b
   have h54 := thm5_4_expKorobov_avg_alg hp
   have heq : ∀ (Λ : InfoClass) (star : ErrorCriterion),
-      (IsAlgSPT (nWorst Λ star) ↔ IsAlgSPT (fun d ε ↦ if hd : 1 ≤ d then
-        avgInfoComplexity d hd (expKorobovWeight d ω₀ a b) star ε else 0)) ∧
-      (IsAlgPT (nWorst Λ star) ↔ IsAlgPT (fun d ε ↦ if hd : 1 ≤ d then
-        avgInfoComplexity d hd (expKorobovWeight d ω₀ a b) star ε else 0)) ∧
-      (IsAlgQPT (nWorst Λ star) ↔ IsAlgQPT (fun d ε ↦ if hd : 1 ≤ d then
-        avgInfoComplexity d hd (expKorobovWeight d ω₀ a b) star ε else 0)) ∧
-      (IsAlgWT (nWorst Λ star) ↔ IsAlgWT (fun d ε ↦ if hd : 1 ≤ d then
-        avgInfoComplexity d hd (expKorobovWeight d ω₀ a b) star ε else 0)) ∧
+      (IsAlgSPT (nWorst Λ star) ↔ IsAlgSPT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+        (periodicGaussianMeasure d (expKorobovWeight d ω₀ a b)
+          (expKorobovWeight_holder_summable hp d))
+        star ε else 0)) ∧
+      (IsAlgPT (nWorst Λ star) ↔ IsAlgPT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+        (periodicGaussianMeasure d (expKorobovWeight d ω₀ a b)
+          (expKorobovWeight_holder_summable hp d))
+        star ε else 0)) ∧
+      (IsAlgQPT (nWorst Λ star) ↔ IsAlgQPT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+        (periodicGaussianMeasure d (expKorobovWeight d ω₀ a b)
+          (expKorobovWeight_holder_summable hp d))
+        star ε else 0)) ∧
+      (IsAlgWT (nWorst Λ star) ↔ IsAlgWT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+        (periodicGaussianMeasure d (expKorobovWeight d ω₀ a b)
+          (expKorobovWeight_holder_summable hp d))
+        star ε else 0)) ∧
       (∀ s t : ℝ, 0 < s → 0 < t →
-        (IsAlgSTWT (nWorst Λ star) s t ↔ IsAlgSTWT (fun d ε ↦ if hd : 1 ≤ d then
-          avgInfoComplexity d hd (expKorobovWeight d ω₀ a b) star ε else 0) s t)) ∧
-      (IsAlgUWT (nWorst Λ star) ↔ IsAlgUWT (fun d ε ↦ if hd : 1 ≤ d then
-        avgInfoComplexity d hd (expKorobovWeight d ω₀ a b) star ε else 0)) := fun Λ star ↦ by
+        (IsAlgSTWT (nWorst Λ star) s t ↔ IsAlgSTWT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+          (periodicGaussianMeasure d (expKorobovWeight d ω₀ a b)
+            (expKorobovWeight_holder_summable hp d))
+          star ε else 0) s t)) ∧
+      (IsAlgUWT (nWorst Λ star) ↔ IsAlgUWT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+        (periodicGaussianMeasure d (expKorobovWeight d ω₀ a b)
+          (expKorobovWeight_holder_summable hp d))
+        star ε else 0)) := fun Λ star ↦ by
     have havg := avgCase_tractability_iff_worstCase_all star ω
+      (fun d ↦ expKorobovWeight_symm d ω₀ a b)
+      (fun d ↦ expKorobovWeight_holder_summable hp d)
     have h24 := thm2_4_periodic_tractability star ω
     cases Λ with
     | all => exact ⟨havg.1.symm, havg.2.1.symm, havg.2.2.1.symm, havg.2.2.2.1.symm,
@@ -992,7 +1016,7 @@ theorem thm5_6_expKorobov_worst_alg {ω₀ : ℝ} {a b : ℕ → ℝ}
   · intro Λ star s t hs ht0 ht1
     exact ((heq Λ star).2.2.2.2.1 s t hs ht0).trans (h54.2.2.2.2.2.2 star s t hs ht0 ht1)
 
-/-- **Theorem 5.7 (`main.tex:1797-1832`)**: exponential tractability of worst-case $L_\infty$
+/-- **Theorem 5.8 (`main.tex:1797-1832`)**: exponential tractability of worst-case $L_\infty$
 approximation $\mathrm{APP} = \{\mathrm{APP}_{\infty, d}\}_{d \ge 1}$ over
 `ExpKorobovSpace d ω₀ a b` (`IsExpKorobovParams ω₀ a b`) for $\Lambda^{\mathrm{std}}$ and
 $\Lambda^{\mathrm{all}}$ under `abs` or `nor` (Parts 1–5). -/
@@ -1015,12 +1039,18 @@ theorem thm5_7_expKorobov_worst_exp {ω₀ : ℝ} {a b : ℕ → ℝ}
   let ω : (d : ℕ) → (Fin d → ℤ) → ℝ := fun d ↦ expKorobovWeight d ω₀ a b
   have h55 := thm5_5_expKorobov_avg_exp hp star
   have heq :
-      (IsExpUWT nWorst ↔ IsExpUWT (fun d ε ↦ if hd : 1 ≤ d then
-        avgInfoComplexity d hd (expKorobovWeight d ω₀ a b) star ε else 0)) ∧
+      (IsExpUWT nWorst ↔ IsExpUWT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+        (periodicGaussianMeasure d (expKorobovWeight d ω₀ a b)
+          (expKorobovWeight_holder_summable hp d))
+        star ε else 0)) ∧
       (∀ s t : ℝ, 0 < s → 0 < t →
-        (IsExpSTWT nWorst s t ↔ IsExpSTWT (fun d ε ↦ if hd : 1 ≤ d then
-          avgInfoComplexity d hd (expKorobovWeight d ω₀ a b) star ε else 0) s t)) := by
+        (IsExpSTWT nWorst s t ↔ IsExpSTWT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+          (periodicGaussianMeasure d (expKorobovWeight d ω₀ a b)
+            (expKorobovWeight_holder_summable hp d))
+          star ε else 0) s t)) := by
     have havg := avgCase_tractability_iff_worstCase_all star ω
+      (fun d ↦ expKorobovWeight_symm d ω₀ a b)
+      (fun d ↦ expKorobovWeight_holder_summable hp d)
     have h24 := thm2_4_periodic_tractability star ω
     cases Λ with
     | all => exact ⟨havg.2.2.2.2.2.2.2.2.2.2.2.1.symm,

@@ -1,5 +1,7 @@
 # FedLALR: Client-Specific Adaptive Learning Rates Achieve Linear Speedup for Non-IID Data (`arXiv:2309.09719v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hao Sun, Li Shen, Shixiang Chen, Jingwei Sun, Jing Li, Guangzhong Sun, and Dacheng Tao, *"FedLALR: Client-Specific Adaptive Learning Rates Achieve Linear Speedup for Non-IID Data"* (`arXiv:2309.09719v1`).
 
 ## Source & Attribution

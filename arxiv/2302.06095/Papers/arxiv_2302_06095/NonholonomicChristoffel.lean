@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: S. N. Storchak, "On the geometric
    representation of the path integral reduction Jacobian in the path integral for interacting
    systems: The case of dependent coordinates in the description of reduced motion on the orbit
-   space", arXiv:2302.06095 (v1), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
+   space", arXiv:2302.06095 (v2), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,14 +18,14 @@ public import Papers.arxiv_2302_06095.HorizontalLift
 # Nonholonomic Christoffel Symbols, Koszul Verification, Traces, and Regularity
 
 Defines the nonholonomic Christoffel symbols $\check\Gamma^{\mathscr D}_{\mathscr A \mathscr B}$
-of the horizontal-lift frame $(H_A, H_p, L_\alpha)$ for `arXiv:2302.06095v1`, verifies all 27
+of the horizontal-lift frame $(H_A, H_p, L_\alpha)$ for `arXiv:2302.06095v2`, verifies all 27
 coordinate-block formulas, proves the full Koszul equation (`checkGamma_koszul`) together with the
 block and mixed-table equations, derives trace and unimodular divergence identities, and
 establishes coordinate, group, and joint regularity under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2302.06095v1`): Section 3.1 (lines 602–1030).
+- `main.tex` (`arXiv:2302.06095v2`): Section 3.1 (lines 602–1030).
 
 ## Formalization notes
 

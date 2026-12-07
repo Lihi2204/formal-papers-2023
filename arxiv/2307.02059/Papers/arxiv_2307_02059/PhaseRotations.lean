@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fattah Sakuldee, Behnam Tonekaboni, "Noise
-   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v1),
-   https://arxiv.org/abs/2307.02059v1. Original paper copyright (c) 2023 the author(s), licensed
+   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v4),
+   https://arxiv.org/abs/2307.02059v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Fourier.HilbertBasis
 # Spatial Parity, Fock-Diagonal Phase Rotations, and Ladder Conjugation
 
 Spatial parity and phase-space rotation unitaries on `CVHilbert := L²(ℝ; ℂ)` for
-`arXiv:2307.02059v1`:
+`arXiv:2307.02059v4`:
 
 * Parity unitary `parityOp` (`x ↦ -x`), Schwartz parity `paritySchwartz`, parity inversion of
   `posOp`, `momOp`, `annihilateOp`, `createOp`, vanishing parity-group averages `(I + Π · Π)/2`,

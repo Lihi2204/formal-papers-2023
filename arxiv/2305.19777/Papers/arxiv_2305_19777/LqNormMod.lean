@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yael Eisenberg, Itamar Rot, and Muli Safra, "On the Shortest Lattice Vector vs. the Shortest
-Basis", arXiv:2305.19777 (v1), https://arxiv.org/abs/2305.19777v1. Original paper copyright (c) 2023
+Basis", arXiv:2305.19777 (v2), https://arxiv.org/abs/2305.19777v2. Original paper copyright (c) 2023
 Yael Eisenberg, Itamar Rot, and Muli Safra, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ import Mathlib.Algebra.Order.Floor.Defs
 # $\ell^q$ Norms, Open Balls, and Modular $\ell^q$ Distances on $\mathbb{R}^n$
 
 This module formalizes Section 2.1 (`main.tex:301–323`) of Yael Eisenberg, Itamar Rot, and Muli
-Safra, *On the Shortest Lattice Vector vs. the Shortest Basis*, `arXiv:2305.19777v1`: the $\ell^q$
+Safra, *On the Shortest Lattice Vector vs. the Shortest Basis*, `arXiv:2305.19777v2`: the $\ell^q$
 norm `lqNorm` and centralized open $\ell^q$ ball `lqOpenBall` on `Fin n → ℝ`, the scalar modular
 distance `absMod` from $m\mathbb{Z}$, and the $\ell^q$ norm modulo $m$ (`lqNormMod`) measuring the
 $\ell^q$ distance to $m\mathbb{Z}^n$.
@@ -41,7 +41,7 @@ $\ell^q$ distance to $m\mathbb{Z}^n$.
 
 ## Source correspondence
 
-Corresponds to Section 2.1 of `main.tex` (`arXiv:2305.19777v1`):
+Corresponds to Section 2.1 of `main.tex` (`arXiv:2305.19777v2`):
 - `main.tex:303–306` ($\ell^q$ norm and open ball $\mathcal{B}_q(r)$): `lqNorm`, `lqOpenBall`.
 - `main.tex:309–323` ($\ell^q$ norm modulo $m$): `absMod`, `lqNormMod`,
   `absMod_intCast_eq_iff_modeq`, `lqNormMod_eq_sInf_dist`, `lqNormMod_le_lqNorm`,
@@ -49,7 +49,7 @@ Corresponds to Section 2.1 of `main.tex` (`arXiv:2305.19777v1`):
 
 ## Formalization Notes
 
-Minor statement clarifications in Section 2.1 of `arXiv:2305.19777v1`:
+Minor statement clarifications in Section 2.1 of `arXiv:2305.19777v2`:
 - On `main.tex:313`, the inline formula writes $|\alpha|_m = \min_{z \in \mathbb{Z}} |\alpha - z|$,
   omitting the factor $m$ described in the surrounding prose (`main.tex:311–312, 319`, distance to
   $m\mathbb{Z}^n$); `absMod` formalizes $\inf_{z \in \mathbb{Z}} |\alpha - z m|$.

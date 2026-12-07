@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dingding Li, Chao Zhang, "On the solutions
-   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218,
+   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218v1,
    https://arxiv.org/abs/2311.00218, DOI: https://doi.org/10.3934/dcds.2023148. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -11,9 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2311_00218.Defs
 public import PaperLib.Analysis.FractionalPLaplacian.RenormalizedExistence
 
+import Papers.arxiv_2311_00218.Defs
 import PaperLib.Analysis.FractionalPLaplacian.WspMollification
 import PaperLib.Analysis.Sobolev.FractionalEmbedding
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
@@ -22,20 +22,22 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import TauCeti.MeasureTheory.Integral.NormRpow
 
 /-!
-# Source-Errata Counterexamples for `arXiv:2311.00218`
+# Section 3 Counterexamples and Disproofs for `arXiv:2311.00218v1`
 
-Formal disproofs of two statements in Dingding Li and Chao Zhang, *On the solutions of nonlocal
-1-Laplacian equation with `L¹`-data* (`arXiv:2311.00218v1`, Section 3), under standard Lean axioms:
+Formal disproofs of Section 3 claims in Dingding Li and Chao Zhang, *On the solutions of nonlocal
+1-Laplacian equation with `L¹`-data* (`arXiv:2311.00218v1`), under standard Lean axioms:
 
-* `erratum_pro_3_2_phi_top`: disproof of `(3.8)` (`main.tex:468–473`), showing `Φ(k, 0) = ⊤` on
+* `erratum_pro_3_2_phi_top`: disproof of Eq. (3.7) (`main.tex:468–473`), showing `Φ(k, 0) = ⊤` on
   `E × E` when `volume Ω < ⊤`, `u = 0` a.e. on `Ωᶜ`, and `0 < volume {x ∈ Ω | k < u x}`.
-* `erratum_pro_3_2_global_false` (with `erratum_pro_3_2_nonvacuous`): disproof of Proposition 3.2
+* `erratum_pro_3_2_global_false` (with `erratum_pro_3_2_nonvacuous`): disproof of Proposition 3.3
   (`main.tex:429–442`) on `Ω = ball 0 1`, `f = 1` for `p > 1`, `0 < s < 1`, `s * p ^ 2 < dim E`.
 * `isRenormalizedFracPLaplaceSol_of_isWeakFracPLaplaceSol`: weak solutions of `(-Δ)_p^s u = f`
   (`1 < p`, `0 < s < 1`, `f ∈ L¹(Ω)`) are renormalized solutions.
-* `erratum_rem_after_3_4_unbounded`: disproof of the Remark after Theorem 3.4 (`main.tex:639–641`),
+* `erratum_rem_after_3_4_unbounded`: disproof of Remark 3.6 (`main.tex:639–641`),
   constructing `c₀ > 0`, `p n → 1⁺`, and nonnegative renormalized solutions `u n` on `ball 0 1`
   with `∫_Ω |u n| ^ q → ∞` for every `1 ≤ q`.
+* `erratum_rem_3_3_one_dim_false`: disproof of Remark 3.4 (`main.tex:508–511`) over `p ∈ (1, 2)`
+  when `dim E = 1` and `1 / 2 < s < 1` (requiring the `s * p < dim E` range).
 -/
 
 public section
@@ -50,7 +52,7 @@ open scoped ENNReal NNReal Pointwise Topology
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-! ### 1. Disproof of Proposition 3.2 and `(3.8)` on `E × E` -/
+/-! ### 1. Disproof of Proposition 3.3 and Eq. (3.7) on `E × E` -/
 
 private lemma volume_univ_eq_top [Nontrivial E] :
     (volume : Measure E) Set.univ = ⊤ := by
@@ -68,7 +70,23 @@ private lemma volume_univ_eq_top [Nontrivial E] :
     (div_lt_iff₀ hb_r).mp ((lt_add_one _).trans_le (le_max_right _ _))
   linarith [mul_le_mul_of_nonneg_right hm_pow hb_r.le]
 
-/-- **Erratum to Proposition 3.2 / `(3.8)` (`main.tex:468–473`)**: when `Ω` is measurable with
+private lemma exists_nat_inv_add_one_pos_measure_ball {u : E → ℝ} (hu_nn : ∀ x, 0 ≤ u x)
+    (hu_nz : ¬ (u =ᵐ[volume.restrict (ball (0 : E) 1)] 0)) :
+    ∃ n : ℕ, 0 < (volume : Measure E) {x ∈ ball (0 : E) 1 | ((n : ℝ) + 1)⁻¹ ≤ u x} := by
+  by_contra hnone; push Not at hnone
+  have hunion : {x ∈ ball (0 : E) 1 | 0 < u x} =
+      ⋃ n : ℕ, {x ∈ ball (0 : E) 1 | ((n : ℝ) + 1)⁻¹ ≤ u x} := by
+    ext x; simp only [mem_ofPred_eq, mem_iUnion]
+    refine ⟨fun ⟨hxB, hux⟩ ↦ ?_, fun ⟨n, hxB, hux⟩ ↦ ⟨hxB, lt_of_lt_of_le (by positivity) hux⟩⟩
+    let ⟨n, hn⟩ := exists_nat_one_div_lt hux
+    exact ⟨n, hxB, by simpa only [one_div] using hn.le⟩
+  refine hu_nz (ae_iff.mpr ?_)
+  rw [Measure.restrict_apply' isOpen_ball.measurableSet]
+  refine measure_mono_null ?_
+    (hunion ▸ measure_iUnion_null fun n ↦ nonpos_iff_eq_zero.mp (hnone n))
+  rintro x ⟨hne, hxB⟩; exact ⟨hxB, lt_of_le_of_ne (hu_nn x) (Ne.symm hne)⟩
+
+/-- **Disproof of Proposition 3.3 / Eq. (3.7) (`main.tex:468–473`)**: when `Ω` is measurable with
 `volume Ω < ⊤`, `u = 0` a.e. on `Ωᶜ`, and `volume {x ∈ Ω | k < u x} > 0` for `k > 0`, the global
 set `{z : E × E | 0 < |u z.1 - u z.2| ^ p / ‖z.1 - z.2‖ ^ (N + s * p) ∧ k < max (u z.1) (u z.2)}`
 has infinite product measure. -/
@@ -100,7 +118,7 @@ theorem erratum_pro_3_2_phi_top [Nontrivial E] {Ω : Set E} (hΩ : MeasurableSet
     ((volume : Measure E).prod (volume : Measure E))
       ({x ∈ Ω | k < u x} ×ˢ ({x : E | u x = 0} ∩ Ωᶜ)) = ⊤) ▸ measure_mono hsub)
 
-/-- Unconditional witness showing `(3.8)` (`main.tex:468–473`) fails on `Ω = ball (0 : E) 1`,
+/-- Unconditional witness showing Eq. (3.7) (`main.tex:468–473`) fails on `Ω = ball (0 : E) 1`,
 `f = 1`: for any `1 < p` and `0 < s < 1`, there exist a nonnegative renormalized solution `u`
 vanishing outside `Ω` and a level `k > 0` with `Φ(k, 0) = ⊤`. -/
 theorem erratum_pro_3_2_phi_top_exists [Nontrivial E] {p s : ℝ} (hp : 1 < p) (hs0 : 0 < s)
@@ -114,20 +132,7 @@ theorem erratum_pro_3_2_phi_top_exists [Nontrivial E] {p s : ℝ} (hp : 1 < p) (
             k < max (u z.1) (u z.2)} = ⊤ := by
   obtain ⟨u, hu_m, hu_nn, hu_compl, hu_sol, hu_nz⟩ :=
     exists_not_ae_eq_zero_isRenormalizedFracPLaplaceSol_ball (E := E) hp hs0 hs1
-  obtain ⟨n₀, hS_pos⟩ :
-      ∃ n : ℕ, 0 < (volume : Measure E) {x ∈ ball (0 : E) 1 | ((n : ℝ) + 1)⁻¹ ≤ u x} := by
-    by_contra hnone; push Not at hnone
-    have hunion : {x ∈ ball (0 : E) 1 | 0 < u x} =
-        ⋃ n : ℕ, {x ∈ ball (0 : E) 1 | ((n : ℝ) + 1)⁻¹ ≤ u x} := by
-      ext x; simp only [mem_ofPred_eq, mem_iUnion]
-      refine ⟨fun ⟨hxB, hux⟩ ↦ ?_, fun ⟨n, hxB, hux⟩ ↦ ⟨hxB, lt_of_lt_of_le (by positivity) hux⟩⟩
-      let ⟨n, hn⟩ := exists_nat_one_div_lt hux
-      exact ⟨n, hxB, by simpa only [one_div] using hn.le⟩
-    refine hu_nz (ae_iff.mpr ?_)
-    rw [Measure.restrict_apply' isOpen_ball.measurableSet]
-    refine measure_mono_null ?_
-      (hunion ▸ measure_iUnion_null fun n ↦ nonpos_iff_eq_zero.mp (hnone n))
-    rintro x ⟨hne, hxB⟩; exact ⟨hxB, lt_of_le_of_ne (hu_nn x) (Ne.symm hne)⟩
+  obtain ⟨n₀, hS_pos⟩ := exists_nat_inv_add_one_pos_measure_ball hu_nn hu_nz
   set k : ℝ := ((n₀ : ℝ) + 1)⁻¹ / 2
   have hk : 0 < k := by positivity
   have hpos_lt : 0 < (volume : Measure E) {x ∈ ball (0 : E) 1 | k < u x} :=
@@ -146,7 +151,7 @@ theorem erratum_pro_3_2_nonvacuous [Nontrivial E] :
     linarith [show (1 : ℝ) ≤ Module.finrank ℝ E from
       Nat.one_le_cast.mpr (Module.finrank_pos (R := ℝ) (M := E))]⟩
 
-/-- **Erratum to Proposition 3.2 (`main.tex:429–442`)**: on `Ω = Metric.ball (0 : E) 1` with
+/-- **Disproof of Proposition 3.3 (`main.tex:429–442`)**: on `Ω = Metric.ball (0 : E) 1` with
 `f = 1`, for any `p > 1` and `0 < s < 1` satisfying `s * p ^ 2 < Module.finrank ℝ E`, there is a
 nonnegative renormalized solution `u` vanishing outside `Ω` for which the global `E × E`
 Marcinkiewicz tail bound fails. -/
@@ -163,20 +168,7 @@ theorem erratum_pro_3_2_global_false [Nontrivial E] {p s : ℝ} (hp : 1 < p) (hs
   obtain ⟨u, hu_m, hu_nn, hu_compl, hu_sol, hu_nz⟩ :=
     exists_not_ae_eq_zero_isRenormalizedFracPLaplaceSol_ball (E := E) hp hs0 hs1
   refine ⟨u, hu_m, hu_nn, hu_compl, hu_sol, ?_⟩; rintro ⟨C, hC⟩
-  obtain ⟨n₀, hS_pos⟩ :
-      ∃ n : ℕ, 0 < (volume : Measure E) {x ∈ ball (0 : E) 1 | ((n : ℝ) + 1)⁻¹ ≤ u x} := by
-    by_contra hnone; push Not at hnone
-    have hunion : {x ∈ ball (0 : E) 1 | 0 < u x} =
-        ⋃ n : ℕ, {x ∈ ball (0 : E) 1 | ((n : ℝ) + 1)⁻¹ ≤ u x} := by
-      ext x; simp only [mem_ofPred_eq, mem_iUnion]
-      refine ⟨fun ⟨hxB, hux⟩ ↦ ?_, fun ⟨n, hxB, hux⟩ ↦ ⟨hxB, lt_of_lt_of_le (by positivity) hux⟩⟩
-      let ⟨n, hn⟩ := exists_nat_one_div_lt hux
-      exact ⟨n, hxB, by simpa only [one_div] using hn.le⟩
-    refine hu_nz (ae_iff.mpr ?_)
-    rw [Measure.restrict_apply' isOpen_ball.measurableSet]
-    refine measure_mono_null ?_
-      (hunion ▸ measure_iUnion_null fun n ↦ nonpos_iff_eq_zero.mp (hnone n))
-    rintro x ⟨hne, hxB⟩; exact ⟨hxB, lt_of_le_of_ne (hu_nn x) (Ne.symm hne)⟩
+  obtain ⟨n₀, hS_pos⟩ := exists_nat_inv_add_one_pos_measure_ball hu_nn hu_nz
   set δ : ℝ := ((n₀ : ℝ) + 1)⁻¹; have hδ : 0 < δ := by positivity
   set S : Set E := {x ∈ ball (0 : E) 1 | δ ≤ u x}
   have hS_lt : (volume : Measure E) S < ⊤ :=
@@ -393,7 +385,7 @@ theorem isRenormalizedFracPLaplaceSol_of_isWeakFracPLaplaceSol [Nontrivial E] {p
       hw.memWsp_univ.gagliardoEnergy_ne_top).integrableOn,
       hu.integrableOn hw, hu.setIntegral_eq hw⟩
 
-/-! ### 3. Unboundedness of `{u_p}` in `L^q(Ω)` (Remark After Theorem 3.4) -/
+/-! ### 3. Unboundedness of `{u_p}` in `L^q(Ω)` (Remark 3.6) -/
 
 private lemma memWspZero_indicator_ball_one [Nontrivial E] {p s : ℝ} (hp : 1 ≤ p) (hs0 : 0 < s)
     (hsp : s * p < 1) :
@@ -700,7 +692,7 @@ private lemma gagliardoSeminorm_le_of_Icc [Nontrivial E] {s : ℝ} (hs0 : 0 < s)
     ((Real.rpow_le_rpow_of_exponent_le hbase ((div_le_one hp0).mpr hp1)).trans_eq
       (Real.rpow_one _))
 
-/-- **Erratum to the Remark after Theorem 3.4 (`main.tex:639–641`)**: for any `[Nontrivial E]`
+/-- **Disproof of Remark 3.6 (`main.tex:639–641`)**: for any `[Nontrivial E]`
 and `0 < s < 1`, there exist a positive constant datum `f ≡ c₀ > 0`, a sequence `p n → 1⁺` with
 `s * p n < Module.finrank ℝ E`, and nonnegative renormalized solutions `u n` on
 `Ω = Metric.ball (0 : E) 1` vanishing outside `Ω`, such that for every `1 ≤ q`
@@ -833,5 +825,74 @@ theorem erratum_rem_after_3_4_unbounded [Nontrivial E] {s : ℝ} (hs0 : 0 < s) (
     linarith [hu_L1_lb n]
   exact ⟨hint_rpow q (zero_le_one.trans hq), htend_q, fun ⟨B, hB⟩ ↦ by
     obtain ⟨n, hn⟩ := (tendsto_atTop.mp htend_q (B + 1)).exists; linarith [hB n]⟩
+
+/-! ### 4. Necessity of `s * p < dim E` in Remark 3.4 -/
+
+/-- **Disproof of Remark 3.4 (`main.tex:508–511`) over `p ∈ (1, 2)` when `dim E = 1`, `s > 1/2`**:
+for any `1`-dimensional real inner product space `E` and `1 / 2 < s < 1`, there exist
+`p ∈ Set.Ioo (1 : ℝ) 2` and a nonnegative renormalized solution `u` to `(-Δ)_p^s u = 1` on
+`Ω = Metric.ball (0 : E) 1` vanishing outside `Ω` for which the Proposition 3.3 / Remark 3.4
+level-set bound fails for every `C₀ : ℝ`. -/
+theorem erratum_rem_3_3_one_dim_false [Nontrivial E] (hN : Module.finrank ℝ E = 1)
+    {s : ℝ} (hs12 : 1 / 2 < s) (hs1 : s < 1) :
+    ∃ p ∈ Set.Ioo (1 : ℝ) 2, ∃ u : E → ℝ,
+      Measurable u ∧ (∀ x, 0 ≤ u x) ∧ (∀ x ∈ (ball (0 : E) 1)ᶜ, u x = 0) ∧
+      IsRenormalizedFracPLaplaceSol p s (ball (0 : E) 1) (fun _ ↦ 1) u ∧
+      ¬ ∃ C₀ : ℝ, ∀ k : ℝ, 0 < k →
+        volume {x ∈ ball (0 : E) 1 | k < |u x|} ≤
+          ENNReal.ofReal (C₀ * k ^ ((Module.finrank ℝ E : ℝ) * (1 - p) /
+            ((Module.finrank ℝ E : ℝ) - s * p))) := by
+  have hs0 : 0 < s := by linarith
+  set p : ℝ := (1 / s + 2) / 2
+  have h1s_gt : 1 < 1 / s := one_lt_one_div hs0 hs1
+  have h1s_lt2 : 1 / s < 2 := by rw [div_lt_iff₀ hs0]; linarith
+  have hp_mem : p ∈ Set.Ioo (1 : ℝ) 2 :=
+    ⟨by dsimp only [p]; linarith, by dsimp only [p]; linarith⟩
+  have hsp : 1 < s * p := by
+    have : s * p = (1 + 2 * s) / 2 := by dsimp only [p]; field_simp [hs0.ne']
+    linarith
+  obtain ⟨u, hu_m, hu_nn, hu_compl, hu_sol, hu_nz⟩ :=
+    exists_not_ae_eq_zero_isRenormalizedFracPLaplaceSol_ball (E := E) hp_mem.1 hs0 hs1
+  refine ⟨p, hp_mem, u, hu_m, hu_nn, hu_compl, hu_sol, ?_⟩
+  rintro ⟨C₀, hC₀⟩
+  obtain ⟨n₀, hn₀⟩ := exists_nat_inv_add_one_pos_measure_ball hu_nn hu_nz
+  set k₀ : ℝ := ((n₀ : ℝ) + 1)⁻¹ / 2
+  have hk₀ : 0 < k₀ := by positivity
+  have hpos_k₀ : 0 < (volume : Measure E) {x ∈ ball (0 : E) 1 | k₀ < |u x|} :=
+    hn₀.trans_le (measure_mono fun x hx ↦ ⟨hx.1, by
+      rw [abs_of_nonneg (hu_nn x)]
+      exact lt_of_lt_of_le (half_lt_self (by positivity)) hx.2⟩)
+  set α : ℝ := (Module.finrank ℝ E : ℝ) * (1 - p) / ((Module.finrank ℝ E : ℝ) - s * p)
+  have hα_pos : 0 < α := by
+    dsimp only [α]; rw [hN, Nat.cast_one, one_mul]
+    exact div_pos_of_neg_of_neg (sub_neg.mpr hp_mem.1) (sub_neg.mpr hsp)
+  have hk_tend : Tendsto (fun n : ℕ ↦ k₀ / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop
+      ((tendsto_natCast_atTop_atTop (R := ℝ)).atTop_add tendsto_const_nhds)
+  have hpow_tend : Tendsto (fun n : ℕ ↦ (k₀ / ((n : ℝ) + 1)) ^ α) atTop (𝓝 0) := by
+    rw [← Real.zero_rpow hα_pos.ne']
+    exact ((Real.continuous_rpow_const hα_pos.le).tendsto 0).comp hk_tend
+  have htend :
+      Tendsto (fun n : ℕ ↦ ENNReal.ofReal (C₀ * (k₀ / ((n : ℝ) + 1)) ^ α)) atTop (𝓝 0) := by
+    rw [← ENNReal.ofReal_zero]
+    exact ENNReal.tendsto_ofReal (by simpa using (tendsto_const_nhds (x := C₀)).mul hpow_tend)
+  obtain ⟨n, hn⟩ := (htend.eventually (gt_mem_nhds hpos_k₀)).exists
+  have hkn_pos : 0 < k₀ / ((n : ℝ) + 1) := by positivity
+  have hkn_le : k₀ / ((n : ℝ) + 1) ≤ k₀ :=
+    div_le_self hk₀.le (by linarith [Nat.cast_nonneg (α := ℝ) n])
+  have hsub : {x ∈ ball (0 : E) 1 | k₀ < |u x|} ⊆
+      {x ∈ ball (0 : E) 1 | k₀ / ((n : ℝ) + 1) < |u x|} := fun x hx ↦
+    ⟨hx.1, lt_of_le_of_lt hkn_le hx.2⟩
+  exact absurd ((measure_mono hsub).trans (hC₀ (k₀ / ((n : ℝ) + 1)) hkn_pos)) (not_le_of_gt hn)
+
+private example :
+    ∃ p ∈ Set.Ioo (1 : ℝ) 2, ∃ u : ℝ → ℝ,
+      Measurable u ∧ (∀ x, 0 ≤ u x) ∧ (∀ x ∈ (ball (0 : ℝ) 1)ᶜ, u x = 0) ∧
+      IsRenormalizedFracPLaplaceSol p (3 / 4) (ball (0 : ℝ) 1) (fun _ ↦ 1) u ∧
+      ¬ ∃ C₀ : ℝ, ∀ k : ℝ, 0 < k →
+        volume {x ∈ ball (0 : ℝ) 1 | k < |u x|} ≤
+          ENNReal.ofReal (C₀ * k ^ ((Module.finrank ℝ ℝ : ℝ) * (1 - p) /
+            ((Module.finrank ℝ ℝ : ℝ) - (3 / 4 : ℝ) * p))) :=
+  erratum_rem_3_3_one_dim_false (E := ℝ) (by simp) (s := 3 / 4) (by norm_num) (by norm_num)
 
 end Papers.arxiv_2311_00218

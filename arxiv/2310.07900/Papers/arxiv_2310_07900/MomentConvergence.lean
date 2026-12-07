@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruchira Ray, Marco Avella Medina, Cynthia
-   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v1),
+   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v2),
    https://arxiv.org/abs/2310.07900, DOI: https://doi.org/10.1109/Allerton58177.2023.10313460.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,30 +20,30 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Convergence of Power Posterior Moments (Theorem 1)
 
-Formalizes Theorem 1 (`\label{thm:moments_alt}`) and its supporting moment bounds of Ruchira Ray,
+Formalizes Theorem 1 (lines 133–154) and its supporting moment bounds of Ruchira Ray,
 Marco Avella Medina, and Cynthia Rush, *Asymptotics for power posterior mean estimation*
-(`arXiv:2310.07900v1`, Sections II-C and IV-A).
+(`arXiv:2310.07900v2`, Sections II-C and IV-A).
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.07900».integral_tensorOneNorm_mul_abs_sub_le`: Euclidean $k$-th moment bound
+* `Papers.arxiv_2310_07900.integral_tensorOneNorm_mul_abs_sub_le`: Euclidean $k$-th moment bound
   for the tensor $1$-norm discrepancy $Z_0 \le p^{k/2} Z$ (Eqs. 7–9).
-* `Papers.«arxiv-2310.07900».uniform_rpow_moment_bound`: uniform $(1+\gamma)$-th moment bound for
+* `Papers.arxiv_2310_07900.uniform_rpow_moment_bound`: uniform $(1+\gamma)$-th moment bound for
   $\int \|h\|_2^k |\pi_{n,\alpha}^{LAN}(h) - \phi_n(h)|\,dh$ on
   $\{\|\sqrt{n}(\hat{\theta}^{ML}_n - \theta^*)\|_2 \le C\}$ (Section V-A).
-* `Papers.«arxiv-2310.07900».tendsto_expectation_restricted_momentDiff`: $L^1(P_{0,n})$ convergence
+* `Papers.arxiv_2310_07900.tendsto_expectation_restricted_momentDiff`: $L^1(P_{0,n})$ convergence
   of $\int \|h\|_2^k |\pi_{n,\alpha}^{LAN}(h) - \phi_n(h)|\,dh$ restricted to
   $\{\|\sqrt{n}(\hat{\theta}^{ML}_n - \theta^*)\|_2 \le C\}$ (Eqs. 13–22).
-* `Papers.«arxiv-2310.07900».tendstoInProbability_tensorMomentDiff`: **Theorem 1**
-  (`\label{thm:moments_alt}`), convergence in $P_{0,n}$-probability of
+* `Papers.arxiv_2310_07900.tendstoInProbability_tensorMomentDiff`: **Theorem 1**
+  (lines 133–154), convergence in $P_{0,n}$-probability of
   $\int \|h^{\otimes k}\|_1 |\pi_{n,\alpha}^{LAN}(h) - \phi_n(h)|\,dh$ to $0$ for
   $1 \le k \le k_0$.
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2310.07900v1`):
+From `conference_101719.tex` (`arXiv:2310.07900v2`):
 
-* Section II-C, Theorem 1 (`\label{thm:moments_alt}`) & Section V-A (Eqs. 7–22):
+* Section II-C, Theorem 1 (lines 133–154) & Section V-A (Eqs. (7)–(22)):
   `integral_tensorOneNorm_mul_abs_sub_le`, `uniform_rpow_moment_bound`,
   `tendsto_expectation_restricted_momentDiff`, `tendstoInProbability_tensorMomentDiff`.
 -/
@@ -976,7 +976,7 @@ theorem tendsto_expectation_restricted_momentDiff
   have hM_ψ_nn : 0 ≤ M_ψ := mul_nonneg (Real.rpow_nonneg (by norm_num) _)
     (add_nonneg (Real.rpow_nonneg hC.le _)
       (integral_nonneg fun z ↦ Real.rpow_nonneg (norm_nonneg z) _))
-  obtain ⟨r, hr_ge_one, hr_tendsto, _, h_ball_ev, h_pos_tendsto, h_neg_tendsto⟩ :=
+  obtain ⟨r, hr_ge_one, hr_tendsto, _, h_ball_ev, h_f_pos_tendsto, h_pos_tendsto, h_neg_tendsto⟩ :=
     exists_ball_radius_tendsto_and_lrRatio_small hReg hA1 hA2
   have hint_Y := fun n ↦ integrableOn_momDiff hReg hθHat hk1 hγu n (hint_u n)
   refine tendsto_order.mpr ⟨fun a ha ↦ Eventually.of_forall fun n ↦
@@ -1001,7 +1001,7 @@ theorem tendsto_expectation_restricted_momentDiff
     have hexp : (k : ℝ) * (1 + γk) = (k₀ : ℝ) * (1 + γ) := by
       dsimp only [γk]; field_simp [hk_pos.ne']; ring
     refine tendsto_expectation_tail_moment
-      (fun n ω ↦ measurable_scaledPowerPosteriorDensity hReg n ω θStar)
+      (fun n ↦ measurable_uncurry_scaledPowerPosteriorDensity hReg n θStar)
       (fun n ω h ↦ scaledPowerPosteriorDensity_nonneg n θStar (hf_nn n ω) hπ_nn (hZ_pos n ω).le h)
       hk1 hγk (M := M) (fun n ω ↦ by convert hint_in n ω using 2; rw [hexp])
       (fun n ↦ by convert hint_out n using 2; rw [hexp])
@@ -1014,12 +1014,17 @@ theorem tendsto_expectation_restricted_momentDiff
     lrRatioNeg (φDens f π Θ α n ω θStar) (ψDens α n (θHat n ω) θStar V) p.1 p.2) ''
     (Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n) ×ˢ
       Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n))) ≤ η}
+  let Good_f : ∀ n, Set (Ω n) := fun n ↦ {ω | 0 < f n ω θStar ∧
+    ∀ h ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
+      0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h)}
   let pu : ℝ := 1 + γu; let qu : ℝ := (1 + γu) / γu
   have hpqu : pu.HolderConjugate qu := holderConjugate_one_add hγu
   have h_bad_ev : ∀ᶠ n in atTop,
-      Bu ^ (1 / pu) * ((P₀ n).real (A n)ᶜ + (P₀ n).real (B_ev n)ᶜ) ^ (1 / qu) < ε / 6 := by
-    have h_sum_t : Tendsto (fun n ↦ (P₀ n).real (A n)ᶜ + (P₀ n).real (B_ev n)ᶜ)
-        atTop (𝓝 (0 + 0)) := by
+      Bu ^ (1 / pu) * ((P₀ n).real (A n)ᶜ +
+        ((P₀ n).real (B_ev n)ᶜ + (P₀ n).real (Good_f n)ᶜ)) ^ (1 / qu) < ε / 6 := by
+    have h_sum_t : Tendsto (fun n ↦ (P₀ n).real (A n)ᶜ +
+        ((P₀ n).real (B_ev n)ᶜ + (P₀ n).real (Good_f n)ᶜ))
+        atTop (𝓝 (0 + (0 + 0))) := by
       have hA_eq : ∀ n, (A n)ᶜ =
           {ω | η < sSup ((fun p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
             lrRatioPos (φDens f π Θ α n ω θStar) (ψDens α n (θHat n ω) θStar V) p.1 p.2) ''
@@ -1031,11 +1036,18 @@ theorem tendsto_expectation_restricted_momentDiff
             (Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n) ×ˢ
               Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n)))} := fun n ↦ by
         ext ω; simp [B_ev]
-      simp_rw [hA_eq, hB_eq]; exact (h_pos_tendsto η hη).add (h_neg_tendsto η hη)
-    rw [add_zero] at h_sum_t
+      have hG_eq : ∀ n, (Good_f n)ᶜ =
+          {ω | ¬ (0 < f n ω θStar ∧
+            ∀ h ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
+              0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h))} := fun n ↦ by
+        ext ω; simp [Good_f]
+      simp_rw [hA_eq, hB_eq, hG_eq]
+      exact (h_pos_tendsto η hη).add ((h_neg_tendsto η hη).add h_f_pos_tendsto)
+    rw [add_zero, add_zero] at h_sum_t
     exact (by simpa [one_div, Real.zero_rpow (inv_ne_zero hpqu.symm.pos.ne')] using
       Tendsto.const_mul (Bu ^ (1 / pu)) (h_sum_t.rpow_const (Or.inr (by positivity : 0 ≤ 1 / qu))) :
-      Tendsto (fun n ↦ Bu ^ (1 / pu) * ((P₀ n).real (A n)ᶜ + (P₀ n).real (B_ev n)ᶜ) ^ (1 / qu))
+      Tendsto (fun n ↦ Bu ^ (1 / pu) * ((P₀ n).real (A n)ᶜ +
+          ((P₀ n).real (B_ev n)ᶜ + (P₀ n).real (Good_f n)ᶜ)) ^ (1 / qu))
         atTop (𝓝 0)).eventually (eventually_lt_nhds (by positivity))
   have h_tail_φ0_ev : ∀ᶠ n in atTop, B_mm ^ (1 / (1 + γ)) *
       ((∫ ω, postTail f π Θ α n θStar (r n) ω ∂(P₀ n)) / δ₃) ^ (γ / (1 + γ)) < ε / 12 := by
@@ -1050,9 +1062,9 @@ theorem tendsto_expectation_restricted_momentDiff
     exact h_lim.eventually (eventually_lt_nhds (by positivity))
   filter_upwards [eventually_ge_atTop 1, h_ball_ev, h_tail_ψ0, h_tail_ψk, h_tail_φk,
     h_bad_ev, h_tail_φ0_ev] with
-    n hn ⟨hΘ_sub, hπ_pos, hf_pos⟩ hψ0_small hψk_small hφk_small h_bad_small h_tail_φ0_small
+    n hn ⟨hΘ_sub, hπ_pos⟩ hψ0_small hψk_small hφk_small h_bad_small h_tail_φ0_small
   let E_C := {ω : Ω n | ‖Real.sqrt n • (θHat n ω - θStar)‖ ≤ C}
-  let N_bad := toMeasurable (P₀ n) ((A n)ᶜ ∪ (B_ev n)ᶜ)
+  let N_bad := toMeasurable (P₀ n) ((A n)ᶜ ∪ ((B_ev n)ᶜ ∪ (Good_f n)ᶜ))
   have hN_meas : MeasurableSet N_bad := measurableSet_toMeasurable _ _
   have h_split_EC := (integral_add_compl hN_meas (hint_Y n)).symm
   have h_part_bad :
@@ -1061,13 +1073,19 @@ theorem tendsto_expectation_restricted_momentDiff
       (Z := momDiff f π Θ α θHat θStar V n (k : ℝ))
       (fun ω ↦ momDiff_nonneg _ _ _) hpqu (hint_u n) hN_meas.nullMeasurableSet
     have h_meas_le : ((P₀ n).restrict E_C).real N_bad ≤
-        (P₀ n).real (A n)ᶜ + (P₀ n).real (B_ev n)ᶜ := by
+        (P₀ n).real (A n)ᶜ + ((P₀ n).real (B_ev n)ᶜ + (P₀ n).real (Good_f n)ᶜ) := by
       have h1 : ((P₀ n).restrict E_C).real N_bad ≤ (P₀ n).real N_bad := by
         simp only [Measure.real]
         exact ENNReal.toReal_mono (measure_ne_top _ _) (Measure.restrict_apply_le _ _)
-      have h2 : (P₀ n).real N_bad = (P₀ n).real ((A n)ᶜ ∪ (B_ev n)ᶜ) := by
+      have h2 : (P₀ n).real N_bad = (P₀ n).real ((A n)ᶜ ∪ ((B_ev n)ᶜ ∪ (Good_f n)ᶜ)) := by
         simp only [N_bad, Measure.real, measure_toMeasurable]
-      exact h1.trans (h2 ▸ measureReal_union_le _ _)
+      have h3 : (P₀ n).real ((A n)ᶜ ∪ ((B_ev n)ᶜ ∪ (Good_f n)ᶜ)) ≤
+          (P₀ n).real (A n)ᶜ + (P₀ n).real ((B_ev n)ᶜ ∪ (Good_f n)ᶜ) :=
+        measureReal_union_le _ _
+      have h4 : (P₀ n).real ((B_ev n)ᶜ ∪ (Good_f n)ᶜ) ≤
+          (P₀ n).real (B_ev n)ᶜ + (P₀ n).real (Good_f n)ᶜ :=
+        measureReal_union_le _ _
+      linarith
     refine lt_of_le_of_lt h_holder (lt_of_le_of_lt ?_ h_bad_small)
     exact mul_le_mul (Real.rpow_le_rpow (integral_nonneg fun ω ↦
       Real.rpow_nonneg (momDiff_nonneg _ _ _) _) (hbound_u n) (by positivity))
@@ -1109,17 +1127,17 @@ theorem tendsto_expectation_restricted_momentDiff
         (add_nonneg hM_ψ_nn (hMom_nn ω)))) (by positivity)) (hTailk_nn ω)
     have h_pt_U : ∀ ω ∈ N_badᶜ ∩ E_C, momDiff f π Θ α θHat θStar V n (k : ℝ) ω ≤ U ω := by
       rintro ω ⟨hω_N, hω_EC⟩
-      have hω_AB : ω ∈ A n ∩ B_ev n := by
+      have hω_AB : ω ∈ A n ∩ (B_ev n ∩ Good_f n) := by
         by_contra hnot
-        exact hω_N (subset_toMeasurable (P₀ n) _ (by rw [← compl_inter]; exact hnot))
+        exact hω_N (subset_toMeasurable (P₀ n) _ (by rw [← compl_inter, ← compl_inter]; exact hnot))
       have hψ0_lt : ∫ h in {h : EuclideanSpace ℝ ι | r n < ‖h‖},
           ψDens α n (θHat n ω) θStar V h ∂volume < δ₁ := by
         simpa only [Real.rpow_zero, one_mul] using hψ0_small (θHat n ω) θStar hω_EC
       have hpt := pointwise_momentTVbound_on_ball hReg hn ω (θHat n ω) θStar hV
-        (hr_ge_one n) hη hΘ_sub hπ_pos (hf_pos ω).2
+        (hr_ge_one n) hη hΘ_sub hπ_pos hω_AB.2.2.2
         (integrable_norm_rpow_mul_scaledPowerPosteriorDensity_of_le hReg hn ω θStar hk_pos.le
           (le_trans hk_le_k₀ (le_mul_of_one_le_right (Nat.cast_nonneg k₀) hp_ge_one)) (hint_in n ω))
-        hω_EC rfl hω_AB.1 hω_AB.2 (le_trans hψ0_lt.le (min_le_left _ _))
+        hω_EC rfl hω_AB.1 hω_AB.2.1 (le_trans hψ0_lt.le (min_le_left _ _))
       have h_mul_mono := mul_le_mul_of_nonneg_right (min_le_min (le_refl (1 : ℝ))
         (show 2 * (∫ h in {h : EuclideanSpace ℝ ι | r n < ‖h‖},
             ψDens α n (θHat n ω) θStar V h ∂volume) + 2 * Tail_φ0 ω ≤
@@ -1172,7 +1190,7 @@ theorem tendsto_expectation_restricted_momentDiff
     linarith
   linarith
 
-/-- **Theorem 1** (`\label{thm:moments_alt}`, lines 133–154): under `IsRegularStatisticalModel`
+/-- **Theorem 1** (lines 133–154): under `IsRegularStatisticalModel`
 and Assumptions `(A0)`–`(A3)`, for any $k \in \mathbb{N}$ with $1 \le k \le k_0$,
 $\int_{\mathbb{R}^p} \|h^{\otimes k}\|_1 |\pi_{n,\alpha}^{LAN}(h \mid X^n) - \phi_n(h)|\,dh
 \to 0$ in $P_{0,n}$-probability as $n \to \infty$. -/

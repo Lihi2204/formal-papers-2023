@@ -24,7 +24,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2301.06973v1"
     source_category: "arxiv"
-    arxiv: "2301.06973v1"
+    arxiv: "2301.06973"
+    arxiv_version: "v1"
     submitted_date: "2023-01-17"
     doi: "10.1112/blms.12963"
 

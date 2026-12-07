@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lotte van Hezewijk, Nico Dellaert, Willem
    van Jaarsveld, "On non-negative auto-correlated integer demand processes", arXiv:2312.11273
-   (v1), https://arxiv.org/abs/2312.11273. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2312.11273. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 Constructs the canonical Ionescu–Tulcea trajectory measure `adanSESMeasure` on `ℕ → ℕ` for the
 discrete non-negative autoregressive demand generating process (DGP) of van Hezewijk, Dellaert, and
 van Jaarsveld (2023), *On non-negative auto-correlated integer demand processes*
-(`arXiv:2312.11273v1`), proves its SES consistency and long-term moment and autocorrelation
+(`arXiv:2312.11273v2`), proves its SES consistency and long-term moment and autocorrelation
 identities, characterizes the exact smoothing-parameter region admitting SES-consistent `ℕ`-valued
 DGPs across all feasible initial forecasts, and establishes upward MSE revision and Adan dispersion
 regime switching under standard Lean axioms.

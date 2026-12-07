@@ -345,6 +345,26 @@ noncomputable def fireflyGeneration {n d : ℕ} (g : EuclideanSpace ℝ (Fin d) 
     (pop : Fin n → EuclideanSpace ℝ (Fin d)) : Fin n → EuclideanSpace ℝ (Fin d) :=
   (List.finRange n).foldl (fun cur i ↦ fireflyInnerLoop g p (noise i) i cur) pop
 
+/-- Equation lemma exposing the `foldl` definition of `fireflyInnerLoop`. -/
+theorem fireflyInnerLoop_eq {n d : ℕ} (g : EuclideanSpace ℝ (Fin d) → ℝ)
+    (p : FireflyParams) (noise : Fin n → EuclideanSpace ℝ (Fin d)) (i : Fin n)
+    (pop : Fin n → EuclideanSpace ℝ (Fin d)) :
+    fireflyInnerLoop g p noise i pop =
+      (List.finRange n).foldl
+        (fun cur j ↦ Function.update cur i (fireflyPairStep g p (cur i) (cur j) (noise j)))
+        pop := by
+  unfold fireflyInnerLoop
+  rfl
+
+/-- Equation lemma exposing the `foldl` definition of `fireflyGeneration`. -/
+theorem fireflyGeneration_eq {n d : ℕ} (g : EuclideanSpace ℝ (Fin d) → ℝ)
+    (p : FireflyParams) (noise : Fin n → Fin n → EuclideanSpace ℝ (Fin d))
+    (pop : Fin n → EuclideanSpace ℝ (Fin d)) :
+    fireflyGeneration g p noise pop =
+      (List.finRange n).foldl (fun cur i ↦ fireflyInnerLoop g p (noise i) i cur) pop := by
+  unfold fireflyGeneration
+  rfl
+
 /-- Exact pairwise comparison count of Algorithm 1 across `T` generations of `n` fireflies
 (`main.tex:322-337`): `T * n^2`. -/
 def fireflyComparisonCount (n T : ℕ) : ℕ :=

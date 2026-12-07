@@ -19,19 +19,19 @@ import TauCeti.Analysis.Complex.Conformal.Vitali
 /-!
 # Sparse Stieltjes Transform Formula, Kernel Properties, and Homogeneous Case
 
-Proves Claim 4.9 (`\label{pap1-claimbound}`), Corollary 2.8 (`\label{pap1-Stieltjescorollary}`,
-Eq. `(2.11)`), positivity and holomorphy of `sparseStieltjesKernel` on `ℂ⁺`, and Remark 2.10
-(`\label{remark:st:homogeneous}`, Eq. `(2.12)` and Poisson PGF representation) of
-`arXiv:2312.02805v1` under standard Lean axioms, together with counterexamples to the literal
-`-i` sign in `main.tex:699, 2197` and double `√u` factor in `main.tex:670`.
+Proves Section 4.2 Claim 2.2 (`main.tex:2249`), Corollary 2.10 (`main.tex:644`, Eq. `(2.16)`),
+positivity and holomorphy of `sparseStieltjesKernel` on `ℂ⁺`, and Remark 2.12 (`main.tex:668`,
+Eq. `(2.19)` and Poisson PGF representation) of `arXiv:2312.02805v1` under standard Lean axioms,
+together with counterexamples to the literal `-i` sign in `main.tex:699, 2197` and double `√u`
+factor in `main.tex:670`.
 
 ## Main declarations
 
 * `Papers.«arxiv-2312.02805».norm_exp_neg_lam_degreeFn_add_khorunzhyFixedPoint_le_one`:
-  Claim 4.9 (`‖exp(-λ d_f(x) + λ φ*(x, u))‖ ≤ 1`).
+  Section 4.2 Claim 2.2 (`‖exp(-λ d_f(x) + λ φ*(x, u))‖ ≤ 1`).
 * `Papers.«arxiv-2312.02805».resolventTransform_sparseLSD`,
   `Papers.«arxiv-2312.02805».tendstoInProb_resolventTransform_sparseScaledAdj`:
-  Corollary 2.8 (`\label{pap1-Stieltjescorollary}`, Eq. `(2.11)`).
+  Corollary 2.10 (Eq. `(2.16)`).
 * `Papers.«arxiv-2312.02805».sparseStieltjes_literal_neg_I_counterexample`:
   refutes literal `-i` in `main.tex:699, 2197`.
 * `Papers.«arxiv-2312.02805».sparseStieltjesKernel`, `norm_sparseStieltjesKernel_le`,
@@ -40,7 +40,7 @@ Eq. `(2.11)`), positivity and holomorphy of `sparseStieltjesKernel` on `ℂ⁺`,
   Herglotz, bound, and holomorphy properties of `H^λ(z, x)` on `ℂ⁺`.
 * `Papers.«arxiv-2312.02805».khorunzhyFixedPoint_const_one_eq`, `poissonPGF_eq_exp`,
   `resolventTransform_sparseLSD_const_one`, `homogeneous_khorunzhy_double_sqrt_counterexample`:
-  Remark 2.10 (`\label{remark:st:homogeneous}`).
+  Remark 2.12 (`main.tex:668`).
 -/
 
 public section
@@ -99,9 +99,9 @@ private lemma integral_Ioi_exp_neg_real {η : ℝ} (hη : 0 < η) :
   simpa only [Complex.ofReal_re, ← Complex.ofReal_inv] using
     congrArg Complex.re (hreal.symm.trans hc)
 
-/-! ### Section 1: Claim 4.9 and Corollary 2.8 (`\label{pap1-Stieltjescorollary}`, Eq. `(2.11)`) -/
+/-! ### Section 1: Claim 2.2 and Corollary 2.10 (`main.tex:644`, Eq. `(2.16)`) -/
 
-/-- **Claim 4.9 (`\label{pap1-claimbound}`)**: for any `x, u ≥ 0`, `λ > 0`, and `z ∈ ℂ⁺`,
+/-- **Section 4.2 Claim 2.2 (`main.tex:2249`)**: for `x, u ≥ 0`, `λ > 0`, `z ∈ ℂ⁺`,
 `‖exp(-λ d_f(x) + λ φ*(x, u))‖ ≤ 1`. -/
 theorem norm_exp_neg_lam_degreeFn_add_khorunzhyFixedPoint_le_one {f : ℝ → ℝ → ℝ}
     {μ_w : ProbabilityMeasure ℝ} {lam : ℝ} (hf : IsLipschitzIERKernel f)
@@ -230,8 +230,8 @@ theorem hasDerivWithinAt_constKhorunzhyOp_khorunzhyFixedPoint_zero_integral {f :
       simpa only [I₀, H, φ] using (tendsto_const_nhds.mul (hcomp.congr' heq_seq)).neg
   simpa only [I₀, H, φ] using ht_lim
 
-/-- **Corollary 2.8 (`\label{pap1-Stieltjescorollary}`, Eq. `(2.11)`)**: exact Stieltjes transform
-representation of `sparseLSD f μ_w lam` across the whole upper half-plane `ℂ⁺`. -/
+/-- **Corollary 2.10 (`main.tex:644`, Eq. `(2.16)`)**: exact Stieltjes
+transform representation of `sparseLSD f μ_w lam` across the whole upper half-plane `ℂ⁺`. -/
 theorem resolventTransform_sparseLSD {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ} {lam : ℝ}
     (hf : IsLipschitzIERKernel f) (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) (hlam : 0 < lam)
     {z : ℂ} (hz : 0 < z.im) :
@@ -247,7 +247,7 @@ theorem resolventTransform_sparseLSD {f : ℝ → ℝ → ℝ} {μ_w : Probabili
   have himul := congrArg (fun w : ℂ ↦ -Complex.I * w) heq
   simpa [← mul_assoc, Complex.I_mul_I] using himul
 
-/-- **Corollary 2.8 (`\label{pap1-Stieltjescorollary}`, convergence in probability)**: for every
+/-- **Corollary 2.10 (`main.tex:644`, convergence in probability)**: for every
 `z ∈ ℂ⁺`, `St_{A_N}(z) → St_{μ_λ}(z)` in probability. -/
 theorem tendstoInProb_resolventTransform_sparseScaledAdj {Ω : ℕ → Type*}
     [∀ N, MeasurableSpace (Ω N)] {P : ∀ N, Measure (Ω N)}
@@ -1166,10 +1166,10 @@ theorem continuousOn_sparseStieltjesKernel {f : ℝ → ℝ → ℝ} {μ_w : Pro
             (continuous_real_toNNReal.prodMk continuous_const)))))
   exact hcont_all.continuousOn
 
-/-! ### Section 3: Remark 2.10 (`\label{remark:st:homogeneous}`) -/
+/-! ### Section 3: Remark 2.12 (`main.tex:668`) -/
 
-/-- **Remark 2.10 (`\label{remark:st:homogeneous}`, Eq. `(2.12)`)**: when `f ≡ 1`, `φ*(x, u)` is
-independent of `x` (`φ*(x, u) = φ*(0, u)`) and solves Eq. `(2.12)`:
+/-- **Remark 2.12 (`main.tex:668`, Eq. `(2.19)`)**: when `f ≡ 1`, `φ*(x, u)` is
+independent of `x` (`φ*(x, u) = φ*(0, u)`) and solves Eq. `(2.19)`:
 `φ̃*(u) = 1 - exp(-λ) besselTransform z (fun v ↦ exp(λ φ̃*(v/λ))) u`. -/
 theorem khorunzhyFixedPoint_const_one_eq {μ_w : ProbabilityMeasure ℝ} {lam : ℝ}
     (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) (hlam : 0 < lam) {z : ℂ} (hz : 0 < z.im)
@@ -1209,7 +1209,7 @@ theorem khorunzhyFixedPoint_const_one_eq {μ_w : ProbabilityMeasure ℝ} {lam : 
   rw [hconst] at hfix
   exact ⟨hx_indep z hz x u, hfix.symm⟩
 
-/-- **Remark 2.10 (Poisson PGF)**: `∑' k : ℕ, (exp(-λ) * λ^k / k!) * w^k = exp(λ * (w - 1))`. -/
+/-- **Remark 2.12 (Poisson PGF)**: `∑' k : ℕ, (exp(-λ) * λ^k / k!) * w^k = exp(λ * (w - 1))`. -/
 theorem poissonPGF_eq_exp (lam : ℝ) (w : ℂ) :
     (∑' k : ℕ, ((Real.exp (-lam) * lam ^ k / (k.factorial : ℝ) : ℝ) : ℂ) * w ^ k) =
       Complex.exp ((lam : ℂ) * (w - 1)) := by
@@ -1223,7 +1223,7 @@ theorem poissonPGF_eq_exp (lam : ℝ) (w : ℂ) :
   rw [hm.tsum_eq, ← Complex.exp_add]
   congr 1; ring
 
-/-- **Remark 2.10 (Homogeneous Stieltjes formula)**: when `f ≡ 1`, `St_{μ_λ}(z)` reduces to
+/-- **Remark 2.12 (Homogeneous Stieltjes formula)**: when `f ≡ 1`, `St_{μ_λ}(z)` reduces to
 `i * ∫_0^∞ exp(i v z) exp(λ * (φ̃*(v/λ) - 1)) dv`. -/
 theorem resolventTransform_sparseLSD_const_one {μ_w : ProbabilityMeasure ℝ} {lam : ℝ}
     (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) (hlam : 0 < lam) {z : ℂ} (hz : 0 < z.im) :

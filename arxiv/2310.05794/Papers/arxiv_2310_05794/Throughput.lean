@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saulo Queiroz, João P. Vilela, Edmundo
    Monteiro, "Computation-Limited Signals: A Channel Capacity Regime Constrained by
-   Computational Complexity", arXiv:2310.05794 (v1), https://arxiv.org/abs/2310.05794v1, DOI:
+   Computational Complexity", arXiv:2310.05794 (v3), https://arxiv.org/abs/2310.05794v3, DOI:
    https://doi.org/10.1109/LCOMM.2024.3417711. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2310_05794.Asymptotics
 
 This module formalizes Section III ("Fundamentals of Spectro-Computational Complexity") and the
 Section II–III rate/asymptotic bridges of Queiroz, Vilela, and Monteiro, *Computation-Limited
-Signals: A Channel Capacity Regime Constrained by Computational Complexity* (`arXiv:2310.05794v1`).
+Signals: A Channel Capacity Regime Constrained by Computational Complexity* (`arXiv:2310.05794v3`).
 
 We define the baseband signal processing runtime $T_{\mathrm{comp}}(W) = T(W)/\mathcal{I}$, the
 algorithmic throughput $A(W) = B(W)/T_{\mathrm{comp}}(W)$, the spectro-computational (SC)

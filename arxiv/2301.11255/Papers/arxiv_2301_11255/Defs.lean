@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.Bornology
 
 Core definitions and algebraic lemmas from Sections 1, 2, 4, and 8 of Tom Meyerovitch,
 Shrey Sanadhya, and Yaar Solomon, *Periodicity of joint co-tiles in $\mathbb{Z}^d$*
-(`arXiv:2301.11255`, Discrete Analysis 2024:13): translational tilings $F \oplus A = \Gamma$,
+(`arXiv:2301.11255v4`, Discrete Analysis 2024:13): translational tilings $F \oplus A = \Gamma$,
 convolutions, integer-valued and higher-level co-tiles, stabilizers, $k$-periodicity,
 piecewise $k$-periodicity, rank-index and sum-intersection dichotomies, torsion splits,
 independent tuples of tiles, and property $(\star)$.
@@ -45,9 +45,9 @@ independent tuples of tiles, and property $(\star)$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- **Section 1**: `\eqref{eq:tiling}`, `\eqref{eq:system_of_tiling_equations}`,
-  `\label{def:property_star}`.
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- **Section 1**: Eq. (1) (`main.tex:182`), Eq. (2) (`main.tex:204`),
+  Definition 1.4 (`main.tex:287-291`).
 - **Section 2**: periodicity and piecewise periodicity.
 - **Sections 4 and 8**: torsion split `F^Tor`, integer-valued and level-$\ell$ co-tiles.
 
@@ -56,7 +56,7 @@ Corresponds to `main.tex` (`arXiv:2301.11255`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11255
 
@@ -71,10 +71,10 @@ variable {Γ ι : Type*} [AddCommGroup Γ]
 
 /-- A subset `A` of an additive abelian group `Γ` is a **co-tile** for `F ⊆ Γ` (`F ⊕ A = Γ`) if
 every element of `Γ` admits a unique representation `f + a` with `f ∈ F` and `a ∈ A`. -/
-def IsCoTile (F A : Set Γ) : Prop := AddSubgroup.IsComplement F A
-theorem isCoTile_def (F A : Set Γ) : IsCoTile F A = AddSubgroup.IsComplement F A := rfl
+@[expose] def IsCoTile (F A : Set Γ) : Prop := AddSubgroup.IsComplement F A
+theorem isCoTile_def (F A : Set Γ) : IsCoTile F A = AddSubgroup.IsComplement F A := by rfl
 @[simp, grind =]
-theorem isCoTile_iff {F A : Set Γ} : IsCoTile F A ↔ AddSubgroup.IsComplement F A := Iff.rfl
+theorem isCoTile_iff {F A : Set Γ} : IsCoTile F A ↔ AddSubgroup.IsComplement F A := by exact Iff.rfl
 
 /-- Characterization of `IsCoTile F A` by unique additive decomposition `f + a = g`. -/
 theorem isCoTile_iff_existsUnique {F A : Set Γ} :
@@ -93,19 +93,19 @@ theorem isCoTile_comm {F A : Set Γ} : IsCoTile F A ↔ IsCoTile A F :=
   ⟨IsCoTile.symm, IsCoTile.symm⟩
 
 /-- A subset `F ⊆ Γ` **tiles** `Γ` if it admits at least one co-tile `A ⊆ Γ`. -/
-def Tiles (F : Set Γ) : Prop := ∃ A : Set Γ, IsCoTile F A
-theorem tiles_def (F : Set Γ) : Tiles F = ∃ A : Set Γ, IsCoTile F A := rfl
+@[expose] def Tiles (F : Set Γ) : Prop := ∃ A : Set Γ, IsCoTile F A
+theorem tiles_def (F : Set Γ) : Tiles F = ∃ A : Set Γ, IsCoTile F A := by rfl
 @[simp, grind =]
-theorem tiles_iff {F : Set Γ} : Tiles F ↔ ∃ A : Set Γ, IsCoTile F A := Iff.rfl
+theorem tiles_iff {F : Set Γ} : Tiles F ↔ ∃ A : Set Γ, IsCoTile F A := by exact Iff.rfl
 
 /-- A subset `A ⊆ Γ` is a **joint co-tile** for an indexed family of tiles `F : ι → Set Γ` if
 `F i ⊕ A = Γ` holds for every index `i : ι`. -/
-def IsJointCoTile (F : ι → Set Γ) (A : Set Γ) : Prop := ∀ i : ι, IsCoTile (F i) A
+@[expose] def IsJointCoTile (F : ι → Set Γ) (A : Set Γ) : Prop := ∀ i : ι, IsCoTile (F i) A
 theorem isJointCoTile_def (F : ι → Set Γ) (A : Set Γ) :
-    IsJointCoTile F A = ∀ i : ι, IsCoTile (F i) A := rfl
+    IsJointCoTile F A = ∀ i : ι, IsCoTile (F i) A := by rfl
 @[simp, grind =]
 theorem isJointCoTile_iff {F : ι → Set Γ} {A : Set Γ} :
-    IsJointCoTile F A ↔ ∀ i : ι, IsCoTile (F i) A := Iff.rfl
+    IsJointCoTile F A ↔ ∀ i : ι, IsCoTile (F i) A := by exact Iff.rfl
 
 end Tilings
 
@@ -115,22 +115,22 @@ variable {Γ R : Type*} [AddCommGroup Γ] [Semiring R]
 
 /-- Convolution `1_F * f` of the indicator of a finite subset `F : Finset Γ` with `f : Γ → R`,
 evaluated at `x : Γ` as `∑ y ∈ F, f (x - y)`. -/
-def finsetIndConv (F : Finset Γ) (f : Γ → R) (x : Γ) : R := ∑ y ∈ F, f (x - y)
+@[expose] def finsetIndConv (F : Finset Γ) (f : Γ → R) (x : Γ) : R := ∑ y ∈ F, f (x - y)
 theorem finsetIndConv_def (F : Finset Γ) (f : Γ → R) :
-    finsetIndConv F f = fun x ↦ ∑ y ∈ F, f (x - y) := rfl
+    finsetIndConv F f = fun x ↦ ∑ y ∈ F, f (x - y) := by rfl
 @[simp, grind =]
 theorem finsetIndConv_apply (F : Finset Γ) (f : Γ → R) (x : Γ) :
-    finsetIndConv F f x = ∑ y ∈ F, f (x - y) := rfl
+    finsetIndConv F f x = ∑ y ∈ F, f (x - y) := by rfl
 
 /-- Convolution of two functions `g, h : Γ → R` defined via the finite-support sum
 `∑ᶠ y : Γ, g y * h (x - y)`, well-defined whenever `y ↦ g y * h (x - y)` is finitely supported. -/
 noncomputable def finitelySupportedConv (g h : Γ → R) (x : Γ) : R :=
   ∑ᶠ y : Γ, g y * h (x - y)
 theorem finitelySupportedConv_def (g h : Γ → R) :
-    finitelySupportedConv g h = fun x ↦ ∑ᶠ y : Γ, g y * h (x - y) := rfl
+    finitelySupportedConv g h = fun x ↦ ∑ᶠ y : Γ, g y * h (x - y) := by rfl
 @[simp, grind =]
 theorem finitelySupportedConv_apply (g h : Γ → R) (x : Γ) :
-    finitelySupportedConv g h x = ∑ᶠ y : Γ, g y * h (x - y) := rfl
+    finitelySupportedConv g h x = ∑ᶠ y : Γ, g y * h (x - y) := by rfl
 
 /-- When `g` is supported in a finite set `F`, `finitelySupportedConv g h` reduces to the finite
 sum over `F`. -/
@@ -200,35 +200,35 @@ section GeneralizedCoTiles
 variable {Γ ι : Type*} [AddCommGroup Γ]
 
 /-- A bounded function `f : Γ → ℤ` is an **integer-valued co-tile** for `F` if `1_F * f = 1`. -/
-def IsIntCoTile (F : Finset Γ) (f : Γ → ℤ) : Prop :=
+@[expose] def IsIntCoTile (F : Finset Γ) (f : Γ → ℤ) : Prop :=
   Bornology.IsBounded (Set.range f) ∧ finsetIndConv F f = 1
 theorem isIntCoTile_def (F : Finset Γ) (f : Γ → ℤ) :
-    IsIntCoTile F f = (Bornology.IsBounded (Set.range f) ∧ finsetIndConv F f = 1) := rfl
+    IsIntCoTile F f = (Bornology.IsBounded (Set.range f) ∧ finsetIndConv F f = 1) := by rfl
 @[simp, grind =]
 theorem isIntCoTile_iff {F : Finset Γ} {f : Γ → ℤ} :
-    IsIntCoTile F f ↔ Bornology.IsBounded (Set.range f) ∧ finsetIndConv F f = 1 := Iff.rfl
+    IsIntCoTile F f ↔ Bornology.IsBounded (Set.range f) ∧ finsetIndConv F f = 1 := by exact Iff.rfl
 
 /-- A bounded `f : Γ → ℤ` is an **integer-valued joint co-tile** if `∀ i, 1_{F i} * f = 1`. -/
-def IsJointIntCoTile (F : ι → Finset Γ) (f : Γ → ℤ) : Prop :=
+@[expose] def IsJointIntCoTile (F : ι → Finset Γ) (f : Γ → ℤ) : Prop :=
   Bornology.IsBounded (Set.range f) ∧ ∀ i : ι, finsetIndConv (F i) f = 1
 theorem isJointIntCoTile_def (F : ι → Finset Γ) (f : Γ → ℤ) :
     IsJointIntCoTile F f = (Bornology.IsBounded (Set.range f) ∧
-      ∀ i : ι, finsetIndConv (F i) f = 1) := rfl
+      ∀ i : ι, finsetIndConv (F i) f = 1) := by rfl
 @[simp, grind =]
 theorem isJointIntCoTile_iff {F : ι → Finset Γ} {f : Γ → ℤ} :
     IsJointIntCoTile F f ↔ Bornology.IsBounded (Set.range f) ∧
-      ∀ i : ι, finsetIndConv (F i) f = 1 := Iff.rfl
+      ∀ i : ι, finsetIndConv (F i) f = 1 := by exact Iff.rfl
 
 /-- A subset `A ⊆ Γ` is a **level-`ℓ` co-tile** for `F : Finset Γ` if `1_F * 1_A = ℓ`. -/
-def IsLevelCoTile (F : Finset Γ) (ℓ : ℕ) (A : Set Γ) : Prop :=
+@[expose] def IsLevelCoTile (F : Finset Γ) (ℓ : ℕ) (A : Set Γ) : Prop :=
   finsetIndConv F (Set.indicator A (1 : Γ → ℤ)) = fun _ ↦ (ℓ : ℤ)
 theorem isLevelCoTile_def (F : Finset Γ) (ℓ : ℕ) (A : Set Γ) :
     IsLevelCoTile F ℓ A =
-      (finsetIndConv F (Set.indicator A (1 : Γ → ℤ)) = fun _ ↦ (ℓ : ℤ)) := rfl
+      (finsetIndConv F (Set.indicator A (1 : Γ → ℤ)) = fun _ ↦ (ℓ : ℤ)) := by rfl
 @[simp, grind =]
 theorem isLevelCoTile_iff {F : Finset Γ} {ℓ : ℕ} {A : Set Γ} :
     IsLevelCoTile F ℓ A ↔
-      finsetIndConv F (Set.indicator A (1 : Γ → ℤ)) = fun _ ↦ (ℓ : ℤ) := Iff.rfl
+      finsetIndConv F (Set.indicator A (1 : Γ → ℤ)) = fun _ ↦ (ℓ : ℤ) := by exact Iff.rfl
 theorem isLevelCoTile_one_iff {F : Finset Γ} {A : Set Γ} :
     IsLevelCoTile F 1 A ↔ IsCoTile (F : Set Γ) A := by
   rw [isLevelCoTile_iff, isCoTile_coe_iff_finsetIndConv_int_eq_one]; rfl
@@ -242,17 +242,17 @@ section StabilizerAndPeriodicity
 variable {Γ α : Type*} [AddCommGroup Γ]
 
 /-- The translation stabilizer subgroup `{v : Γ | ∀ x : Γ, f (x + v) = f x}` of `f : Γ → α`. -/
-def funcStabilizer (f : Γ → α) : AddSubgroup Γ where
+@[expose] def funcStabilizer (f : Γ → α) : AddSubgroup Γ where
   carrier := {v : Γ | ∀ x : Γ, f (x + v) = f x}
   zero_mem' x := by rw [add_zero]
   add_mem' {u v} hu hv x := by rw [← add_assoc, hv (x + u), hu x]
   neg_mem' {v} hv x := by
     have h := (hv (x + -v)).symm; rwa [add_assoc, neg_add_cancel, add_zero] at h
 theorem funcStabilizer_def (f : Γ → α) :
-    (funcStabilizer f : Set Γ) = {v : Γ | ∀ x : Γ, f (x + v) = f x} := rfl
+    (funcStabilizer f : Set Γ) = {v : Γ | ∀ x : Γ, f (x + v) = f x} := by rfl
 @[simp, grind =]
 theorem mem_funcStabilizer_iff {f : Γ → α} {v : Γ} :
-    v ∈ funcStabilizer f ↔ ∀ x : Γ, f (x + v) = f x := Iff.rfl
+    v ∈ funcStabilizer f ↔ ∀ x : Γ, f (x + v) = f x := by exact Iff.rfl
 
 theorem funcStabilizer_le_finsetIndConv {R : Type*} [Semiring R] (F : Finset Γ) (f : Γ → R) :
     funcStabilizer f ≤ funcStabilizer (finsetIndConv F f) :=
@@ -260,24 +260,24 @@ theorem funcStabilizer_le_finsetIndConv {R : Type*} [Semiring R] (F : Finset Γ)
 
 /-- A function `f : Γ → α` is **`L`-periodic** for `L : AddSubgroup Γ` if
 `L ≤ funcStabilizer f`. -/
-def IsSubgroupPeriodic (L : AddSubgroup Γ) (f : Γ → α) : Prop := L ≤ funcStabilizer f
+@[expose] def IsSubgroupPeriodic (L : AddSubgroup Γ) (f : Γ → α) : Prop := L ≤ funcStabilizer f
 theorem isSubgroupPeriodic_def (L : AddSubgroup Γ) (f : Γ → α) :
-    IsSubgroupPeriodic L f = (L ≤ funcStabilizer f) := rfl
+    IsSubgroupPeriodic L f = (L ≤ funcStabilizer f) := by rfl
 @[simp, grind =]
 theorem isSubgroupPeriodic_iff {L : AddSubgroup Γ} {f : Γ → α} :
-    IsSubgroupPeriodic L f ↔ L ≤ funcStabilizer f := Iff.rfl
+    IsSubgroupPeriodic L f ↔ L ≤ funcStabilizer f := by exact Iff.rfl
 theorem isSubgroupPeriodic_iff_forall {L : AddSubgroup Γ} {f : Γ → α} :
     IsSubgroupPeriodic L f ↔ ∀ x : Γ, ∀ v ∈ L, f (x + v) = f x :=
   ⟨fun h x v hv ↦ (@h v hv) x, fun h v hv x ↦ h x v hv⟩
 
 /-- A function `f : Γ → α` is **`k`-periodic** if `k ≤ Module.rank ℤ (funcStabilizer f)`. -/
-def IsKPeriodicFunc (k : ℕ) (f : Γ → α) : Prop :=
+@[expose] def IsKPeriodicFunc (k : ℕ) (f : Γ → α) : Prop :=
   (k : Cardinal) ≤ Module.rank ℤ (funcStabilizer f)
 theorem isKPeriodicFunc_def (k : ℕ) (f : Γ → α) :
-    IsKPeriodicFunc k f = ((k : Cardinal) ≤ Module.rank ℤ (funcStabilizer f)) := rfl
+    IsKPeriodicFunc k f = ((k : Cardinal) ≤ Module.rank ℤ (funcStabilizer f)) := by rfl
 @[simp, grind =]
 theorem isKPeriodicFunc_iff {k : ℕ} {f : Γ → α} :
-    IsKPeriodicFunc k f ↔ (k : Cardinal) ≤ Module.rank ℤ (funcStabilizer f) := Iff.rfl
+    IsKPeriodicFunc k f ↔ (k : Cardinal) ≤ Module.rank ℤ (funcStabilizer f) := by exact Iff.rfl
 
 /-- A function `f` is `k`-periodic iff it is `L`-periodic for some `L ≤ Γ` of `ℤ`-rank `≥ k`. -/
 theorem isKPeriodicFunc_iff_exists_subgroup {k : ℕ} {f : Γ → α} :
@@ -287,13 +287,13 @@ theorem isKPeriodicFunc_iff_exists_subgroup {k : ℕ} {f : Γ → α} :
     (Submodule.rank_mono (show L.toIntSubmodule ≤ (funcStabilizer f).toIntSubmodule from hper))⟩
 
 /-- A subset `C ⊆ Γ` is **`k`-periodic** if `C + L = C` for some `L ≤ Γ` of `ℤ`-rank `≥ k`. -/
-def IsKPeriodicSet (k : ℕ) (C : Set Γ) : Prop :=
+@[expose] def IsKPeriodicSet (k : ℕ) (C : Set Γ) : Prop :=
   ∃ L : AddSubgroup Γ, (k : Cardinal) ≤ Module.rank ℤ L ∧ C + (L : Set Γ) = C
 theorem isKPeriodicSet_def (k : ℕ) (C : Set Γ) : IsKPeriodicSet k C =
-    ∃ L : AddSubgroup Γ, (k : Cardinal) ≤ Module.rank ℤ L ∧ C + (L : Set Γ) = C := rfl
+    ∃ L : AddSubgroup Γ, (k : Cardinal) ≤ Module.rank ℤ L ∧ C + (L : Set Γ) = C := by rfl
 @[simp, grind =]
 theorem isKPeriodicSet_iff {k : ℕ} {C : Set Γ} : IsKPeriodicSet k C ↔
-    ∃ L : AddSubgroup Γ, (k : Cardinal) ≤ Module.rank ℤ L ∧ C + (L : Set Γ) = C := Iff.rfl
+    ∃ L : AddSubgroup Γ, (k : Cardinal) ≤ Module.rank ℤ L ∧ C + (L : Set Γ) = C := by exact Iff.rfl
 
 /-- `C + L = C` holds iff membership in `C` is invariant under translation by elements of `L`. -/
 theorem add_coe_eq_self_iff {C : Set Γ} {L : AddSubgroup Γ} :
@@ -438,37 +438,37 @@ section PeriodicTilingsAndPiecewise
 variable {Γ : Type*} [AddCommGroup Γ]
 
 /-- A subset `F ⊆ Γ` **tiles periodically** (at rank `d`) if it admits a `d`-periodic co-tile. -/
-def TilesPeriodically (d : ℕ) (F : Set Γ) : Prop :=
+@[expose] def TilesPeriodically (d : ℕ) (F : Set Γ) : Prop :=
   ∃ A : Set Γ, IsCoTile F A ∧ IsKPeriodicSet d A
 theorem tilesPeriodically_def (d : ℕ) (F : Set Γ) :
-    TilesPeriodically d F = ∃ A : Set Γ, IsCoTile F A ∧ IsKPeriodicSet d A := rfl
+    TilesPeriodically d F = ∃ A : Set Γ, IsCoTile F A ∧ IsKPeriodicSet d A := by rfl
 @[simp, grind =]
 theorem tilesPeriodically_iff {d : ℕ} {F : Set Γ} :
-    TilesPeriodically d F ↔ ∃ A : Set Γ, IsCoTile F A ∧ IsKPeriodicSet d A := Iff.rfl
+    TilesPeriodically d F ↔ ∃ A : Set Γ, IsCoTile F A ∧ IsKPeriodicSet d A := by exact Iff.rfl
 
 /-- A subset `F ⊆ Γ` is an **aperiodic tile** (at rank `d`) if it tiles `Γ` yet admits no
 `d`-periodic co-tile. -/
-def IsAperiodicTile (d : ℕ) (F : Set Γ) : Prop := Tiles F ∧ ¬ TilesPeriodically d F
+@[expose] def IsAperiodicTile (d : ℕ) (F : Set Γ) : Prop := Tiles F ∧ ¬ TilesPeriodically d F
 theorem isAperiodicTile_def (d : ℕ) (F : Set Γ) :
-    IsAperiodicTile d F = (Tiles F ∧ ¬ TilesPeriodically d F) := rfl
+    IsAperiodicTile d F = (Tiles F ∧ ¬ TilesPeriodically d F) := by rfl
 @[simp, grind =]
 theorem isAperiodicTile_iff {d : ℕ} {F : Set Γ} :
-    IsAperiodicTile d F ↔ Tiles F ∧ ¬ TilesPeriodically d F := Iff.rfl
+    IsAperiodicTile d F ↔ Tiles F ∧ ¬ TilesPeriodically d F := by exact Iff.rfl
 
 /-- A subset `A ⊆ Γ` is **piecewise `k`-periodic** if it decomposes as a finite pairwise-disjoint
 union `A = ⋃ j : Fin r, B j` of `k`-periodic subsets `B j ⊆ Γ`. -/
-def IsPiecewiseKPeriodic (k : ℕ) (A : Set Γ) : Prop :=
+@[expose] def IsPiecewiseKPeriodic (k : ℕ) (A : Set Γ) : Prop :=
   ∃ (r : ℕ) (B : Fin r → Set Γ), Pairwise (fun i j ↦ Disjoint (B i) (B j)) ∧
     (⋃ j : Fin r, B j) = A ∧ ∀ j : Fin r, IsKPeriodicSet k (B j)
 theorem isPiecewiseKPeriodic_def (k : ℕ) (A : Set Γ) :
     IsPiecewiseKPeriodic k A =
       ∃ (r : ℕ) (B : Fin r → Set Γ), Pairwise (fun i j ↦ Disjoint (B i) (B j)) ∧
-        (⋃ j : Fin r, B j) = A ∧ ∀ j : Fin r, IsKPeriodicSet k (B j) := rfl
+        (⋃ j : Fin r, B j) = A ∧ ∀ j : Fin r, IsKPeriodicSet k (B j) := by rfl
 @[simp, grind =]
 theorem isPiecewiseKPeriodic_iff {k : ℕ} {A : Set Γ} :
     IsPiecewiseKPeriodic k A ↔
       ∃ (r : ℕ) (B : Fin r → Set Γ), Pairwise (fun i j ↦ Disjoint (B i) (B j)) ∧
-        (⋃ j : Fin r, B j) = A ∧ ∀ j : Fin r, IsKPeriodicSet k (B j) := Iff.rfl
+        (⋃ j : Fin r, B j) = A ∧ ∀ j : Fin r, IsKPeriodicSet k (B j) := by exact Iff.rfl
 
 /-- A set `A ⊆ Γ` is piecewise `k`-periodic if and only if its `{0, 1}`-valued integer indicator
 function is a finite sum of `{0, 1}`-valued `k`-periodic functions. -/
@@ -525,10 +525,10 @@ end PeriodicTilingsAndPiecewise
 section PuncturedAndTorsion
 
 /-- The punctured finite tile `F^* = F \ {0}` obtained by removing `0` from `F`. -/
-noncomputable def puncturedTile {Γ : Type*} [Zero Γ] (F : Finset Γ) : Finset Γ :=
+@[expose] noncomputable def puncturedTile {Γ : Type*} [Zero Γ] (F : Finset Γ) : Finset Γ :=
   @Finset.erase Γ (Classical.decEq Γ) F 0
 theorem puncturedTile_def {Γ : Type*} [Zero Γ] (F : Finset Γ) :
-    puncturedTile F = @Finset.erase Γ (Classical.decEq Γ) F 0 := rfl
+    puncturedTile F = @Finset.erase Γ (Classical.decEq Γ) F 0 := by rfl
 @[simp, grind =]
 theorem mem_puncturedTile_iff {Γ : Type*} [Zero Γ] {F : Finset Γ} {x : Γ} :
     x ∈ puncturedTile F ↔ x ∈ F ∧ x ≠ 0 := by
@@ -544,21 +544,21 @@ theorem card_puncturedTile_of_zero_mem {Γ : Type*} [Zero Γ] {F : Finset Γ} (h
 variable {Γ : Type*} [AddCommGroup Γ]
 
 /-- The torsion part `F^Tor = {x ∈ F | IsOfFinAddOrder x}` of a finite subset `F : Finset Γ`. -/
-noncomputable def torsionPart (F : Finset Γ) : Finset Γ :=
+@[expose] noncomputable def torsionPart (F : Finset Γ) : Finset Γ :=
   @Finset.filter Γ IsOfFinAddOrder (Classical.decPred _) F
 theorem torsionPart_def (F : Finset Γ) :
-    torsionPart F = @Finset.filter Γ IsOfFinAddOrder (Classical.decPred _) F := rfl
+    torsionPart F = @Finset.filter Γ IsOfFinAddOrder (Classical.decPred _) F := by rfl
 @[simp, grind =]
 theorem mem_torsionPart_iff {F : Finset Γ} {x : Γ} :
     x ∈ torsionPart F ↔ x ∈ F ∧ IsOfFinAddOrder x :=
   @Finset.mem_filter Γ IsOfFinAddOrder (Classical.decPred _) F x
 
 /-- The non-torsion part `{x ∈ F | ¬ IsOfFinAddOrder x}` of a finite subset `F : Finset Γ`. -/
-noncomputable def nonTorsionPart (F : Finset Γ) : Finset Γ :=
+@[expose] noncomputable def nonTorsionPart (F : Finset Γ) : Finset Γ :=
   @Finset.filter Γ (fun x ↦ ¬ IsOfFinAddOrder x) (Classical.decPred _) F
 theorem nonTorsionPart_def (F : Finset Γ) :
     nonTorsionPart F = @Finset.filter Γ (fun x ↦ ¬ IsOfFinAddOrder x) (Classical.decPred _) F :=
-  rfl
+  by rfl
 @[simp, grind =]
 theorem mem_nonTorsionPart_iff {F : Finset Γ} {x : Γ} :
     x ∈ nonTorsionPart F ↔ x ∈ F ∧ ¬ IsOfFinAddOrder x :=
@@ -603,16 +603,18 @@ section IndependentTilesAndPropertyStar
 /-- A `k`-tuple `F : Fin k → Finset Γ` of finite subsets of an abelian group `Γ` is an
 **independent tuple of tiles** if `0 ∈ F j` for every `j` and every choice of nonzero elements
 `v j ∈ (F j)^*` is `ℤ`-linearly independent. -/
-def IsIndependentTileTuple {Γ : Type*} [AddCommGroup Γ] {k : ℕ} (F : Fin k → Finset Γ) : Prop :=
+@[expose] def IsIndependentTileTuple {Γ : Type*} [AddCommGroup Γ] {k : ℕ}
+    (F : Fin k → Finset Γ) : Prop :=
   (∀ j : Fin k, (0 : Γ) ∈ F j) ∧
     ∀ v : Fin k → Γ, (∀ j : Fin k, v j ∈ puncturedTile (F j)) → LinearIndependent ℤ v
 theorem isIndependentTileTuple_def {Γ : Type*} [AddCommGroup Γ] {k : ℕ} (F : Fin k → Finset Γ) :
     IsIndependentTileTuple F = ((∀ j : Fin k, (0 : Γ) ∈ F j) ∧
-      ∀ v : Fin k → Γ, (∀ j : Fin k, v j ∈ puncturedTile (F j)) → LinearIndependent ℤ v) := rfl
+      ∀ v : Fin k → Γ, (∀ j : Fin k, v j ∈ puncturedTile (F j)) → LinearIndependent ℤ v) := by rfl
 @[simp, grind =]
 theorem isIndependentTileTuple_iff {Γ : Type*} [AddCommGroup Γ] {k : ℕ} {F : Fin k → Finset Γ} :
     IsIndependentTileTuple F ↔ (∀ j : Fin k, (0 : Γ) ∈ F j) ∧
-      ∀ v : Fin k → Γ, (∀ j : Fin k, v j ∈ puncturedTile (F j)) → LinearIndependent ℤ v := Iff.rfl
+      ∀ v : Fin k → Γ, (∀ j : Fin k, v j ∈ puncturedTile (F j)) → LinearIndependent ℤ v := by
+  exact Iff.rfl
 
 /-- For integer vectors `v : ι → (Fin d → ℤ)`, `ℤ`-linear independence is equivalent to `ℝ`-linear
 independence after casting coordinates to `ℝ`. -/
@@ -634,7 +636,7 @@ theorem isIndependentTileTuple_iff_real {k d : ℕ} {F : Fin k → Finset (Fin d
 is an independent tuple of tiles and whenever two punctured selections `v, w` span the same
 `(d - 1)`-dimensional real subspace of `ℝ^d`, they agree in their first `d - 2` coordinates
 (`v i = w i` for `i.val < d - 2`). -/
-def HasPropertyStar {d : ℕ} (F : Fin (d - 1) → Finset (Fin d → ℤ)) : Prop :=
+@[expose] def HasPropertyStar {d : ℕ} (F : Fin (d - 1) → Finset (Fin d → ℤ)) : Prop :=
   IsIndependentTileTuple F ∧
     ∀ v w : Fin (d - 1) → (Fin d → ℤ),
       (∀ j, v j ∈ puncturedTile (F j)) → (∀ j, w j ∈ puncturedTile (F j)) →
@@ -647,7 +649,7 @@ theorem hasPropertyStar_def {d : ℕ} (F : Fin (d - 1) → Finset (Fin d → ℤ
         (∀ j, v j ∈ puncturedTile (F j)) → (∀ j, w j ∈ puncturedTile (F j)) →
         Submodule.span ℝ (Set.range (fun j i ↦ (v j i : ℝ))) =
           Submodule.span ℝ (Set.range (fun j i ↦ (w j i : ℝ))) →
-        ∀ i : Fin (d - 1), i.val < d - 2 → v i = w i) := rfl
+        ∀ i : Fin (d - 1), i.val < d - 2 → v i = w i) := by rfl
 @[simp, grind =]
 theorem hasPropertyStar_iff {d : ℕ} {F : Fin (d - 1) → Finset (Fin d → ℤ)} :
     HasPropertyStar F ↔ IsIndependentTileTuple F ∧
@@ -655,7 +657,7 @@ theorem hasPropertyStar_iff {d : ℕ} {F : Fin (d - 1) → Finset (Fin d → ℤ
         (∀ j, v j ∈ puncturedTile (F j)) → (∀ j, w j ∈ puncturedTile (F j)) →
         Submodule.span ℝ (Set.range (fun j i ↦ (v j i : ℝ))) =
           Submodule.span ℝ (Set.range (fun j i ↦ (w j i : ℝ))) →
-        ∀ i : Fin (d - 1), i.val < d - 2 → v i = w i := Iff.rfl
+        ∀ i : Fin (d - 1), i.val < d - 2 → v i = w i := by exact Iff.rfl
 
 end IndependentTilesAndPropertyStar
 

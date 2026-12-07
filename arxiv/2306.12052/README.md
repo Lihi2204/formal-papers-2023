@@ -1,5 +1,7 @@
 # Some invariants of $U(1,1;\mathbb{H})$ and diagonalization (`arXiv:2306.12052v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Cailing Yao, Bingzhe Hou, and Xiaoqi Feng**, *"Some invariants of $U(1,1;\mathbb{H})$ and diagonalization"*, `arXiv:2306.12052v1` (2023-06-21).
 
 ## Formalization Notes

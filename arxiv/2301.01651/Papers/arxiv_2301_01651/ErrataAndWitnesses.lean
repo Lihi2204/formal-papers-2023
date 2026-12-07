@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Cacciola, Antonio Frangioni, Masoud
    Asgharian, Alireza Ghaffari, Vahid Partovi Nia, "On the Convergence of Stochastic Gradient
-   Descent in Low-precision Number Formats", arXiv:2301.01651 (v1),
+   Descent in Low-precision Number Formats", arXiv:2301.01651 (v2),
    https://arxiv.org/abs/2301.01651. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,10 +27,10 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
 /-!
-# Discrepancy Counterexamples and Intended-Domain Witnesses (`arXiv:2301.01651v1`)
+# Discrepancy Counterexamples and Intended-Domain Witnesses (`arXiv:2301.01651v2`)
 
 Compiling counterexamples for the seven mathematical discrepancies identified in
-`main.tex` (`arXiv:2301.01651v1`), together with concrete
+`main.tex` (`arXiv:2301.01651v2`), together with concrete
 intended-domain joint satisfiability witnesses on the Section 5.1 radial model
 `f w = 3 * ‖w‖ ^ (1 / 5)` over `EuclideanSpace ℝ (Fin 40)` under standard Lean axioms:
 

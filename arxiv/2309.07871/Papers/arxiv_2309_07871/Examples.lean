@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feras Al Taha, Kiran Rokade, and Francesca
    Parise, "Gradient Dynamics in Linear Quadratic Network Games with Time-Varying Connectivity
-   and Population Fluctuation", arXiv:2309.07871 (v1), https://arxiv.org/abs/2309.07871. Original
+   and Population Fluctuation", arXiv:2309.07871 (v2), https://arxiv.org/abs/2309.07871. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import «Papers».arxiv_2309_07871.DynamicPopulation
 # Normalized Suboptimality Gap and Two-Category Dynamic Pricing Game
 
 This module formalizes Section 5 (`\label{sec:num_exp}`) of Al Taha, Rokade, and Parise
-(`arXiv:2309.07871v1`), connecting the general convergence and high-probability $\varepsilon$-Nash
+(`arXiv:2309.07871v2`), connecting the general convergence and high-probability $\varepsilon$-Nash
 theorems of Sections 2–4 to the normalized suboptimality gap metric (`\label{eq:epsilon_k}`) and
 the $N$-seller two-category online dynamic pricing game:
 
@@ -67,7 +67,7 @@ the $N$-seller two-category online dynamic pricing game:
 
 ## Source correspondence
 
-Anchored to `ms.tex` (`arXiv:2309.07871v1`):
+Anchored to `ms.tex` (`arXiv:2309.07871v2`):
 
 * `\label{eq:epsilon_k}` (`ms.tex` lines 393–398): `bestResponseCost`,
   `normalizedSuboptimalityGap`, `isLQEpsNashEquilibrium_iff_bestResponseCost`,

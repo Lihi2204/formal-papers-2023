@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 # Counterexamples for Energy, Output Basis, and Lipschitz Errata (`arXiv:2306.10685`)
 
 This module formalizes the genuine-carrier counterexamples and disproofs documented under
-`## Formalization Notes` in `Papers/arxiv-2306.10685/README.md` for `arXiv:2306.10685v1`
+`## Formalization Notes` in `Papers/arxiv-2306.10685/README.md` for `arXiv:2306.10685v2`
 (`lop83.tex`), strictly under the standing assumptions of the paper:
 
 1. **Erratum 1 (`lop83.tex:612`, Def. 2.2 eq. (4))**: Exact single-mode Stokes shear decay

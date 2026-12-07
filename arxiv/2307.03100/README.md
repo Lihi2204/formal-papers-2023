@@ -1,14 +1,16 @@
-# Note on a Numerical Equality Regarding the Eta Invariant on Berger Spheres (`arXiv:2307.03100v1`)
+# Note on a Numerical Equality Regarding the Eta Invariant on Berger Spheres (`arXiv:2307.03100v2`)
 
-Lean 4 formalization of J. S. Dowker, *"Note on a numerical equality regarding the eta invariant on Berger spheres"*, `arXiv:2307.03100v1` (submitted 6 July 2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of J. S. Dowker, *"Note on a numerical equality regarding the eta invariant on Berger spheres"*, `arXiv:2307.03100v2` (submitted 6 July 2023).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified while formalizing J. S. Dowker, *"Note on a numerical equality regarding the eta invariant on Berger spheres"*, `arXiv:2307.03100v1`.
+The notes below record statement discrepancies identified while formalizing J. S. Dowker, *"Note on a numerical equality regarding the eta invariant on Berger spheres"*, `arXiv:2307.03100v2`.
 
 ### 1. Prefactor `4 / n!` vs `2 / n!` in the First Line of Equation `(ceen)`
 
-- **Source location**: `main.tex` (`arXiv:2307.03100v1`), Section 3 (`3. A numerical identity`), equation `(ceen)`, line 2433.
+- **Source location**: `main.tex` (`arXiv:2307.03100v2`), Section 3 (`3. A numerical identity`), equation `(ceen)`, line 2433.
 - **Printed statement**: Equations (lines 2433–2434) display
   $$c_n = \frac{4}{n!} B_n^{(n)}(n / 2) = \frac{1}{2^{n-1} n!} D_n^{(n)} \qquad (n \text{ even}).$$
 - **Note**: Under Nörlund's definition of the $D$-numbers (`[Norlund]`, N. E. Nörlund, *Mémoire sur les polynomes de Bernoulli*, Acta Math. 43 (1922), 121–196; `[Norlund2]`, *Vorlesungen über Differenzenrechnung*, Springer, 1924), $D_{\nu}^{(n)} = 2^{\nu} B_{\nu}^{(n)}(n / 2)$, so $B_n^{(n)}(n / 2) = 2^{-n} D_n^{(n)}$. Consequently, the second line $\frac{1}{2^{n-1} n!} D_n^{(n)}$ of `(ceen)` equals
@@ -24,7 +26,7 @@ The notes below record statement discrepancies identified while formalizing J. S
 - **Title**: *Note on a numerical equality regarding the eta invariant on Berger spheres*
 - **Author(s)**: J. S. Dowker
 - **Copyright**: Copyright © 2023 J. S. Dowker (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.03100 (`arXiv:2307.03100v1`); arXiv math.DG (2023)
+- **Source**: https://arxiv.org/abs/2307.03100 (`arXiv:2307.03100v2`); arXiv math.DG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -33,7 +35,7 @@ The notes below record statement discrepancies identified while formalizing J. S
 
 All declarations in `Papers.arxiv_2307_03100` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using no custom axioms and no external megatheorems.
 
-Following the presentation of `arXiv:2307.03100v1`, Weingart's extrinsic generating-function formula `(Wein)` for the Dirac Atiyah–Patodi–Singer $\eta$-invariant $\eta_n(\rho)$ on the $(2n - 1)$-dimensional Berger sphere $\widetilde{\mathrm{S}}^{2n-1}$ and the explicit Dirac squared-operator eigenvalue spectrum $(k + n / 2)^2$ with multiplicity $2 \cdot 2^{n / 2} \binom{k + n - 1}{n - 1}$ on the even-dimensional round sphere $\mathrm{S}^n$ serve as the starting spectral and index-theoretic formulas from the cited literature (spinor bundle differential operators and the Atiyah–Patodi–Singer index theorem on manifolds with boundary are not formalized here). Every analytical proof, meromorphic Barnes spectral zeta continuation, Hurwitz/Riemann zeta decomposition, formal and real-analytic generating-series identity, rational benchmark evaluation, and Riemannian/Sasakian Berger-metric construction in `arXiv:2307.03100v1` is formalized and proved:
+Following the presentation of `arXiv:2307.03100v2`, Weingart's extrinsic generating-function formula `(Wein)` for the Dirac Atiyah–Patodi–Singer $\eta$-invariant $\eta_n(\rho)$ on the $(2n - 1)$-dimensional Berger sphere $\widetilde{\mathrm{S}}^{2n-1}$ and the explicit Dirac squared-operator eigenvalue spectrum $(k + n / 2)^2$ with multiplicity $2 \cdot 2^{n / 2} \binom{k + n - 1}{n - 1}$ on the even-dimensional round sphere $\mathrm{S}^n$ serve as the starting spectral and index-theoretic formulas from the cited literature (spinor bundle differential operators and the Atiyah–Patodi–Singer index theorem on manifolds with boundary are not formalized here). Every analytical proof, meromorphic Barnes spectral zeta continuation, Hurwitz/Riemann zeta decomposition, formal and real-analytic generating-series identity, rational benchmark evaluation, and Riemannian/Sasakian Berger-metric construction in `arXiv:2307.03100v2` is formalized and proved:
 
 - **Equivalence of Weingart's, Habel's, and Nörlund's formulas**: We define `bergerEta n ρ` from Weingart's generating series `(Wein)`, `habelCoeff n` from Habel's conjectured sum `(hab)`, and `etaCoeff n` from Nörlund's $D$-numbers `(ceen)`, and prove $\eta_n(\rho) = c_n \rho^n$ for all $n$ together with $c_n = c_n^{\mathrm{Hab}}$ (and hence $\eta_n(\rho) = c_n^{\mathrm{Hab}} \rho^n$) for all even $n \ge 2$ via an algebraic proof of Nörlund's rising-factorial diagonal Bernoulli expansion and Lagrange–Bürmann inversion along $\sinh X$.
 - **Real-analytic Weingart generating function on $|\rho z| < 2$**: Extending $u \mapsto \frac{u}{\sqrt{1 + u^2}\,\mathrm{arsinh}(u)}$ holomorphically to the open complex unit disk $\|u\| < 1$, we prove unconditional Taylor `HasSum` convergence of $1 + \frac{1}{2} \sum_{n=1}^{\infty} \eta_n(\rho) z^n$ to $z \frac{\mathrm{d}}{\mathrm{d}z} \log\bigl(2\,\mathrm{arsinh}(\rho z / 2)\bigr)$ on the sharp domain $|\rho z| < 2$.
@@ -45,7 +47,7 @@ See `## Formalization Notes` for the single prefactor discrepancy ($\frac{4}{n!}
 
 ## Module Structure & Paper Correspondence
 
-| Module | Paper Section(s) in `arXiv:2307.03100v1` | Main Lean Declarations (`Papers.arxiv_2307_03100`) |
+| Module | Paper Section(s) in `arXiv:2307.03100v2` | Main Lean Declarations (`Papers.arxiv_2307_03100`) |
 |:--- |:--- |:--- |
 | `BergerMetric.lean` | §1, §2 eq. `(met3)` & Footnote 3 (lines 2390–2401), §4 adiabatic collapse (lines 2448–2451) | `bergerMetric`, `bergerMetric_pos_def_iff`, `bergerMetric_neg_one_radical_iff`, `bergerSphereMetric`, `eulerSphere3Map`, `four_mul_bergerSphereMetric_eulerSphere3Map_self`, `bijective_mfderiv_eulerSphere3Map_iff` |
 | `NorlundNumbers.lean` | §2 eq. `(hab)` (lines 2402–2409), §3 eq. `(ceen)` & Nörlund/Liu equivalences (lines 2432–2444), §4 Hirzebruch $\hat{A}$ & $L$ series (lines 2452–2454) | `norlundD`, `norlundDSeries_eq_rescale_two_aHatSeries_pow`, `risingFactPoly`, `higherOrderBernoulli_diag_eq_norlund_sum`, `norlundD_diag_eq_habel_sum`, `coeff_eq_coeff_subst_sinhSeries_mul`, `arsinhSeries`, `weingartUnitSeries`, `coeff_weingartUnitSeries`, `norlundD_two_two` .. `norlundD_fourteen_fourteen` |

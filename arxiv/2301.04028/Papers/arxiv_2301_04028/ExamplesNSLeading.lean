@@ -17,9 +17,9 @@ import PaperLib.NumberTheory.ModularForms.JacobiTheta.CharacteristicsModular
 /-!
 # Section 10 ($M = 2$, NS): Leading-Term $q$-Asymptotics
 
-Formalizes **Proposition 10.1 `3)`** (`\label{n4:prop:2023-106a}`, `main.tex:4095–4115`) of Minoru
+Formalizes **Proposition 10.1 `3)`** (`main.tex:4095–4115`) of Minoru
 Wakimoto, *On the characters of a certain series of N=4 superconformal modules*
-(`arXiv:2301.04028v1`): the leading-term $q$-asymptotics as $\mathrm{Im}\,\tau \to +\infty$ for
+(`arXiv:2301.04028v2`): the leading-term $q$-asymptotics as $\mathrm{Im}\,\tau \to +\infty$ for
 fixed $z \in \mathbb{C}$ with $\mathrm{Im}\,z < 0$ of the Neveu--Schwarz $M = 2$ characters
 $\mathrm{ch}^{(\pm)}_{V^{[2, \pm 1/2]}}(\tau, z)$.
 -/
@@ -33,9 +33,9 @@ namespace Papers.arxiv_2301_04028
 open Complex Filter Topology ModularForm PaperLib.Algebra.Vertex.SmallN4
 open scoped Real ModularForm
 
-/-! ### Proposition 10.1 `3)` (`\label{n4:prop:2023-106a}`, `main.tex:4095–4115`): $M = 2$ (NS) -/
+/-! ### Proposition 10.1 `3)` (`main.tex:4095–4115`): $M = 2$ (NS) -/
 
-/-- **Proposition 10.1 3) (`\label{n4:prop:2023-106a}`, `main.tex:4095–4113`)**: conditional on
+/-- **Proposition 10.1 3) (`main.tex:4095–4113`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, leading-term $q$-asymptotics as
 $\mathrm{Im}\,\tau \to +\infty$ for fixed $z \in \mathbb{C}$ with $\mathrm{Im}\,z < 0$ (both
 `(i)` $j = 1/2$ and `(ii)` $j = -1/2$, for both `(+)` and `(-)`). -/

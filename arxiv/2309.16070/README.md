@@ -1,5 +1,7 @@
 # Negative Type and Bi-Lipschitz Embeddings into Hilbert Space
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gavin Robertson, *Negative type and bi-lipschitz embeddings into Hilbert space* (`arXiv:2309.16070`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2309_16070`.
 
 ## Formalization Notes
@@ -18,7 +20,7 @@ Lean 4 formalization of Gavin Robertson, *Negative type and bi-lipschitz embeddi
 - **Title**: *Negative type and bi-lipschitz embeddings into Hilbert space*
 - **Author(s)**: Gavin Robertson
 - **Copyright**: Copyright © 2023 Gavin Robertson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.16070 (`arXiv:2309.16070`); arXiv math.FA (2023)
+- **Source**: https://arxiv.org/abs/2309.16070 (`arXiv:2309.16070v1`); arXiv math.FA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

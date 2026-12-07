@@ -43,7 +43,7 @@ real-part eigenvalue formula of Section 3.3 from M. V. Kukushkin,
 ## Source correspondence
 
 `main.tex` (`arXiv:2303.11627v1`, compiled lines 1–1487):
-- Section 3.2, Example 1 (`\label{E1}`, lines 466–476): `example1Seq` and its properties.
+- Section 3.2, Example 1 (lines 466–476): `example1Seq` and its properties.
 - Section 3.3 (lines 543–575): weighted Hilbert space, `(H1)`/`(H2)`,
   real-part eigenvalues.
 

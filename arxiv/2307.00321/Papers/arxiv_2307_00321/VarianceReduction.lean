@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
    Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
-   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   Transport", arXiv:2307.00321 (v2), https://arxiv.org/abs/2307.00321. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2307_00321.Rounding
 # Coordinate Linear Variance Reduction for Euclidean-Regularised Optimal Transport
 
 Formalizes Section 3.5 (`main.tex:478-530`) of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov
-(`arXiv:2307.00321v1`): repaired Algorithm 6, a direct proof of Theorem 3.7 (`main.tex:515-519`,
+(`arXiv:2307.00321v2`): repaired Algorithm 6, a direct proof of Theorem 3.7 (`main.tex:515-519`,
 Song et al. 2022 Corollary 1 for `b = 2`), and Theorem 3.8 (`main.tex:522-528`) for expected
 `ε`-optimal unregularised optimal transport.
 

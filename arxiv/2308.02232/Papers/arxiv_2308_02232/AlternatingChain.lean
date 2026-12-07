@@ -481,7 +481,8 @@ theorem isHilbertSchmidtOp_altOp {q : ℝ} (hq : 1 < q) : IsHilbertSchmidtOp (al
 theorem isHilbertSchmidtMarkov_transAlt {q : ℝ} (hq : 1 < q) :
     IsHilbertSchmidtMarkov (piAlt_pos hq) (transAlt q) (transAlt_isMarkovMatrix hq)
       (transAlt_isReversible hq) :=
-  ⟨transAlt_isIrreducible hq, transAlt_isAperiodicDiag hq, isHilbertSchmidtOp_altOp hq⟩
+  ⟨transAlt_isIrreducible hq, (transAlt_isAperiodicDiag hq).isAperiodic,
+    isHilbertSchmidtOp_altOp hq⟩
 theorem altOp_hilbertSchmidtNorm_sq_eq {q : ℝ} (hq : 1 < q) :
     (altOp hq).hilbertSchmidtNorm ^ 2 = (1 - q ^ (-4 : ℤ))⁻¹ := by
   rw [sq_hilbertSchmidtNorm_eq_tsum_eigenvectors (altEigenbasis hq) (altOp_apply_altEigenbasis hq)
@@ -518,7 +519,8 @@ theorem isHilbertSchmidtOp_altEvenOp {q : ℝ} (hq : 1 < q) : IsHilbertSchmidtOp
 theorem isHilbertSchmidtMarkov_transAltEven {q : ℝ} (hq : 1 < q) :
     IsHilbertSchmidtMarkov (piAltEven_pos hq) (transAltEven q) (transAltEven_isMarkovMatrix hq)
       (transAltEven_isReversible hq) :=
-  ⟨transAltEven_isIrreducible hq, transAltEven_isAperiodicDiag hq, isHilbertSchmidtOp_altEvenOp hq⟩
+  ⟨transAltEven_isIrreducible hq, (transAltEven_isAperiodicDiag hq).isAperiodic,
+    isHilbertSchmidtOp_altEvenOp hq⟩
 theorem altEvenOp_hilbertSchmidtNorm_sq_eq {q : ℝ} (hq : 1 < q) :
     (altEvenOp hq).hilbertSchmidtNorm ^ 2 = (1 - q ^ (-4 : ℤ))⁻¹ := by
   rw [sq_hilbertSchmidtNorm_eq_tsum_eigenvectors (altEvenEigenbasis hq)
@@ -1041,7 +1043,7 @@ theorem tsum_altCorankProb_even_sub_eq (n : ℕ) (F : Type*) [Field F] [Fintype 
   rw [((Function.Injective.hasSum_iff (g := fun j : ℕ ↦ 2 * j)
     (fun _ _ h ↦ by dsimp at h; omega) hf_odd).mp hs.hasSum).tsum_eq, hcomp]
 
-/-- Finite-field odd-order alternating corank asymptotics (`\label{cor:alt_converg}`, eq. (1)). -/
+/-- Finite-field odd-order alternating corank asymptotics (`cor:alt_converg`, eq. (1)). -/
 theorem cor_alt_odd_converg_le (n : ℕ) (F : Type*) [Field F] [Fintype F] :
     let q : ℝ := (Fintype.card F : ℝ)
     |(∑' j : ℕ, |altCorankProb (2 * n + 1) (2 * j + 1) F - piAlt q j|) -
@@ -1064,7 +1066,7 @@ theorem cor_alt_odd_full_converg (n : ℕ) (F : Type*) [Field F] [Fintype F] :
       Real.sqrt (etaFin 1 q ^ 2 * (alphaQ q)⁻¹ ^ 2 - 1) * q ^ (-4 * (n : ℤ)) := by
   intro q; rw [tsum_altCorankProb_odd_sub_eq n F]; exact cor_alt_odd_converg n F
 
-/-- **Repaired** finite-field even-order alternating corank asymptotics (`\label{cor:alt_converg}`,
+/-- **Repaired** finite-field even-order alternating corank asymptotics (`cor:alt_converg`,
 eq. (2), with leading factor `2`). -/
 theorem cor_alt_even_converg_le (n : ℕ) (F : Type*) [Field F] [Fintype F] :
     let q : ℝ := (Fintype.card F : ℝ)
@@ -1120,7 +1122,7 @@ theorem etaInf_lt_alphaQ {q : ℝ} (hq : 1 < q) : etaInf q < alphaQ q := by
   exact mul_lt_of_lt_one_left (alphaQ_pos hq) (etaInf_lt_one (one_lt_pow₀ hq two_ne_zero))
 theorem etaInf_le_alphaQ {q : ℝ} (hq : 1 < q) : etaInf q ≤ alphaQ q := (etaInf_lt_alphaQ hq).le
 
-/-- **Source erratum counterexample for `Q_alt` (`\label{cor:alt_converg}`, lines 1125 & 1177)**:
+/-- **Source erratum counterexample for `Q_alt` (`cor:alt_converg`, lines 1125 & 1177)**:
 over `F = ZMod 2` (`q = 2`), `tvNorm (altEvenLeadVec one_lt_two)` is unequal to the un-doubled
 `alphaQ 2 * 2 / (2 + 1)`, and at `n = 3` (`6 × 6` alternating matrices over `𝔽₂`) the un-doubled
 leading term violates the stated remainder bound on lines 1125 & 1127. -/

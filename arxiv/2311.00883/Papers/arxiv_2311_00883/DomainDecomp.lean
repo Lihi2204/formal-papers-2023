@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Gabriel Farcas, Rayomand P. Gundevia,
    Ramakanth Munipalli, Karen E. Willcox, "Domain decomposition for data-driven reduced modeling
-   of large-scale systems", arXiv:2311.00883 (v1), https://arxiv.org/abs/2311.00883v1, DOI:
+   of large-scale systems", arXiv:2311.00883 (v2), https://arxiv.org/abs/2311.00883v2, DOI:
    https://doi.org/10.2514/1.J063715. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Domain-Decomposed Governing Equations and DD-k Operator Inference
 
 This module formalizes the domain-decomposed governing full-order equations and the overlapping
-domain-decomposed Operator Inference (DD-$k$ OpInf) framework from `arXiv:2311.00883v1` under
+domain-decomposed Operator Inference (DD-$k$ OpInf) framework from `arXiv:2311.00883v2` under
 standard Lean axioms: subdomain coverings, rectangular chain and periodic annular adjacency
 topologies, and the strict overlapping degree-of-freedom inequality $\sum_{i=1}^k n_i > n$;
 coupled subdomain ODE systems and their equivalence with full-domain governing equations;

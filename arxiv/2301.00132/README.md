@@ -1,5 +1,7 @@
 # Relationships Between Two Linearizations of the Box-Ball System (`arxiv-2301.00132`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of:
 
 > Matteo Mucciconi, Makiko Sasada, Tomohiro Sasamoto, and Hayate Suda, *Relationships between two linearizations of the box-ball system: Kerov–Kirillov–Reshetikhin bijection and slot configuration*, Forum of Mathematics, Sigma **12** (2024), e46 (`arXiv:2301.00132v2`, `main.tex`).

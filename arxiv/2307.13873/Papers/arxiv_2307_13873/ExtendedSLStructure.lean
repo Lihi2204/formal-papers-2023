@@ -42,7 +42,7 @@ Formalizes the structural remarks, generators and relations, and subgroup decomp
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.13873v1`):
+- `main.tex` (`arXiv:2307.13873v7`):
   - Contragredient & diagonal automorphisms (lines 296–299): `contragredientAut`,
     `diagonalConjAut`, `diagonalConjAut_eq_reflectionConjAut`.
   - Remark 1 (lines 301–318): `reflectionSubgroup`, `eslDiagonalSubgroup`,

@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2302.02454"
     source_category: "arxiv"
     arxiv: "2302.02454"
-    arxiv_version: "v3"
+    arxiv_version: "v4"
     doi: "10.22331/q-2023-11-06-1165"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); Quantum-accepted version (accepted 2023-10-28)."

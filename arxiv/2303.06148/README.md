@@ -1,5 +1,7 @@
 # Probabilistic Overview of Probabilities of Default for Low Default Portfolios (`arXiv:2303.06148v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrius Grigutis, *Probabilistic Overview of Probabilities of Default for Low Default Portfolios by K. Pluto and D. Tasche* (`arXiv:2303.06148v1`), verified with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

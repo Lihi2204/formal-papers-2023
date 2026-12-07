@@ -1,14 +1,16 @@
-# Inexact Proximal Methods for Weakly Convex Functions (`arXiv:2307.15596v1`)
+# Inexact Proximal Methods for Weakly Convex Functions (`arXiv:2307.15596v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Pham Duy Khanh, Boris S. Mordukhovich, Vo Thanh Phat, and Dat Ba Tran,
-*Inexact Proximal Methods for Weakly Convex Functions* (`arXiv:2307.15596v1`, `main.tex`), conducted inside `namespace Papers.arxiv_2307_15596` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or external axiomatizations.
+*Inexact Proximal Methods for Weakly Convex Functions* (`arXiv:2307.15596v2`, `main.tex`), conducted inside `namespace Papers.arxiv_2307_15596` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or external axiomatizations.
 
 ## Source & Attribution
 
 - **Title**: *Inexact proximal methods for weakly convex functions*
 - **Author(s)**: Pham Duy Khanh, Boris S. Mordukhovich, Vo Thanh Phat, Dat Ba Tran
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2307.15596 (`arXiv:2307.15596v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2307.15596 (`arXiv:2307.15596v2`); arXiv math.OC (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,7 +22,7 @@ Lean 4 formalization of Pham Duy Khanh, Boris S. Mordukhovich, Vo Thanh Phat, an
 
 ## Formalization Notes
 
-All locations below refer to `main.tex` (`arXiv:2307.15596v1`). Each statement repair is accompanied by a compiled Lean 4 counterexample (under standard Lean axioms) satisfying all stated assumptions of the literal source formulation, together with the proved repaired theorem in `Papers.arxiv_2307_15596`.
+All locations below refer to `main.tex` (`arXiv:2307.15596v2`). Each statement repair is accompanied by a compiled Lean 4 counterexample (under standard Lean axioms) satisfying all stated assumptions of the literal source formulation, together with the proved repaired theorem in `Papers.arxiv_2307_15596`.
 
 ### 1. Stepsize Upper Bound and Disjunction in Proposition 3.7 (`main.tex:577-591`)
 

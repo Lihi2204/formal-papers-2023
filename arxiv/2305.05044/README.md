@@ -1,5 +1,7 @@
 # Some properties of affine $\mathcal{C}$-semigroups (`arXiv:2305.05044`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four statement-level omissions or typographical discrepancies identified while formalizing the compiled source `fundamental_gaps.tex` (`arXiv:2305.05044v1`), together with Lean counterexamples on genuine carriers in [`Examples.lean`](Papers/arxiv_2305_05044/Examples.lean) and the amended theorems proved in this formalization.

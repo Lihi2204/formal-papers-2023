@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gennian Ge, Zixiang Xu, Yixuan Zhang, "A
-   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v1),
+   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v2),
    https://arxiv.org/abs/2306.14682. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Proof of Theorem 1.3 (`thm:K5`): Subpolynomial Upper Bound for $f(n, K_5)$
 
-This module formalizes Section 4 (`sec:FormalProof`) of Ge, Xu, and Zhang (`arXiv:2306.14682v1`),
+This module formalizes Section 4 (`sec:FormalProof`) of Ge, Xu, and Zhang (`arXiv:2306.14682v2`),
 refuting all five canonical `(2, 2, 2, 2, 2)` colorings of $K_5$ from Figure 3.2 (`fig:possibleK5`)
 under the three-level edge coloring $\psi_\beta$, proving that every copy of $K_5$ in
 $K_{2^{\beta^3}}$ meets at least one color class of $\psi_\beta$ in an odd number of edges, and
@@ -52,7 +52,7 @@ corollaries.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.14682v1`, Section 1 Theorem 1.3 `thm:K5`
+- `main.tex` (`arXiv:2306.14682v2`, Section 1 Theorem 1.3 `thm:K5`
   and Section 4 `sec:FormalProof`, Subsections 4.1–4.5).
 -/
 

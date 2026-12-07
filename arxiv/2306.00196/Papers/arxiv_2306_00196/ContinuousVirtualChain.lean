@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2306_00196.ContinuousVirtualGenerator
+public import Papers.arxiv_2306_00196.JointMarkovChain
 
 /-!
 # Continuous-Time `FTVA-CT` Embedded Chain and Stationary Distributions
@@ -19,7 +20,7 @@ This module formalizes the embedded uniformized Markov chain of Algorithm 2 (`FT
 process independence and stationarity preservation (Lemma 6), unconditional existence of
 rate-independent
 stationary distributions, and induced real stationary occupancy from Section 5 and Appendix F of
-`arXiv:2306.00196v1`:
+`arXiv:2306.00196v3`:
 
 1. **Algorithm 2 embedded uniformized chain and exact uniformization equivalence**:
    `ftvaCTArmStep`, `ftvaCTCoupledStateStep`, `ftvaCTJointMatrix`,
@@ -55,18 +56,18 @@ stationary distributions, and induced real stationary occupancy from Section 5 a
 
 ## Source correspondence
 
-* `RB-Break-UGAP-neurips23f.tex`: `\label{alg:main-alg-cont}`.
+* `RB-Break-UGAP-neurips23f.tex`: Algorithm 2.
 * `CT-proof-neurips23f.tex`:
-  `\label{lem:cont-markovian-and-virtual-process-distr}`,
-  `\eqref{eq:cont-virtual-independence-intermidiate-1}`,
-  `\eqref{eq:cont-virtual-independence-intermidiate-2}`.
+  Lemma 6,
+  Eq. (34),
+  Eq. (35).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -81,6 +82,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- Single-arm component of the $N$-armed uniformized coupled transition step in Algorithm 2
 (`FTVA-CT`): arm `i` transitions according to
 `ctCoupledArmStep G (2 * γ_arm)` while all other arms `j ≠ i` remain unchanged. -/
+@[expose]
 noncomputable def ftvaCTArmStep {N : ℕ} (G : S → Fin 2 → S → ℝ) (γ_arm : ℝ) (i : Fin N)
     (s : Fin N → S) (a : Fin N → Fin 2) (sHat : Fin N → S) (aHat : Fin N → Fin 2)
     (s' sHat' : Fin N → S) : ℝ :=
@@ -141,6 +143,7 @@ theorem ftvaCTArmStep_eq_ite_add_inv_mul_ftvaCTCoupledArmGenerator {N : ℕ}
 
 /-- Embedded uniformized coupled transition kernel of Algorithm 2 (`FTVA-CT`, lines 12–29) at
 uniformization rate $2 N \gamma_{\mathrm{arm}}$. -/
+@[expose]
 noncomputable def ftvaCTCoupledStateStep {N : ℕ} (G : S → Fin 2 → S → ℝ) (γ_arm : ℝ)
     (s : Fin N → S) (a : Fin N → Fin 2) (sHat : Fin N → S) (aHat : Fin N → Fin 2)
     (s' sHat' : Fin N → S) : ℝ :=
@@ -189,6 +192,7 @@ theorem ftvaCTCoupledStateStep_eq_ite_add_inv_mul_ftvaCTCoupledStateGenerator {N
 /-- Embedded uniformized transition matrix of the joint real-and-virtual state process
 $(\mathbf{S}(t_k), \widehat{\mathbf{S}}(t_k))$ on `(Fin N → S) × (Fin N → S)` under Algorithm 2
 (`FTVA-CT`). -/
+@[expose]
 noncomputable def ftvaCTJointMatrix {N : ℕ} (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (γ_arm : ℝ) (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2)) :
     Matrix ((Fin N → S) × (Fin N → S)) ((Fin N → S) × (Fin N → S)) ℝ :=
@@ -240,7 +244,7 @@ theorem ftvaCTJointMatrix_eq_uniformizedChain {N : ℕ} {G : S → Fin 2 → S �
   · rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun aHat _ ↦ by ring
 
-/-- **Lemma 6(1) (`\label{lem:cont-markovian-and-virtual-process-distr}`, constant uniformized
+/-- **Lemma 6(1) (constant uniformized
 decision epoch rate):** the sum of the exponential timer rate
 $2 N \gamma_{\mathrm{arm}} - g_k^{\mathrm{real}}$ and the real state transition rate
 $g_k^{\mathrm{real}} = \sum_{i=1}^N G(S_i(t_k), A_i(t_k))$ equals the constant uniformization rate
@@ -424,8 +428,8 @@ theorem sum_ftvaCTCoupledStateStep_coord {N : ℕ} (hN : 0 < N) {G : S → Fin 2
   have hk_mem : (if k ∈ (Finset.univ : Finset (Fin N)) then A - B else 0) = A - B := by simp
   rw [hk_mem, mul_add, ← mul_assoc, one_div_mul_cancel hN_ne, one_mul]
 
-/-- **Lemma 6 (`\eqref{eq:cont-virtual-independence-intermidiate-1}`,
-`\eqref{eq:cont-virtual-independence-intermidiate-2}`):** for any arm `k : Fin N` and state
+/-- **Lemma 6 (Eq. (34),
+Eq. (35)):** for any arm `k : Fin N` and state
 `sHat' ≠ sHat k`, the conditional probability that arm `k`'s virtual state transitions to `sHat'`
 at the next decision epoch is
 $G(\widehat{s}_k, \widehat{a}_k, \widehat{s}') / (2 N \gamma_{\mathrm{arm}})$, independent of
@@ -530,7 +534,7 @@ theorem sum_real_ftvaCTJointMatrix_eq {N : ℕ} (hN : 0 < N) (G : S → Fin 2 �
   · simp_rw [mul_one, hπ.row_sum]
   · simp
 
-/-- **Lemma 6(2) (`\label{lem:cont-markovian-and-virtual-process-distr}`, preservation of product
+/-- **Lemma 6(2) (preservation of product
 virtual stationarity):** if `ν` is stationary for
 `mdpPolicyTransitionMatrix (uniformizedKernel G (2 * γ_arm)) π`, then one step of
 `ftvaCTJointMatrix G π γ_arm sel` preserves the product virtual marginal `prodStateDist N ν`. -/
@@ -620,6 +624,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- Rate-independent predicate characterizing a stationary joint state distribution `μ` of the
 continuous-time `FTVA-CT` Markov generator `ftvaCTGenerator G π sel` whose virtual state marginal
 is the product distribution `prodStateDist N ν` (Lemma 6). -/
+@[expose]
 def IsFTVACTStationaryDist {N : ℕ} (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (ν : S → ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))

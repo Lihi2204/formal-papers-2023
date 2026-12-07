@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saeed Damadi, Golnaz Moharrer, Mostafa
-   Cham, "The Backpropagation algorithm for a math student", arXiv:2301.09977 (v1),
-   https://arxiv.org/abs/2301.09977v1. Original paper copyright (c) 2023 the author(s), licensed
+   Cham, "The Backpropagation algorithm for a math student", arXiv:2301.09977 (v3),
+   https://arxiv.org/abs/2301.09977v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,7 +34,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Activation Functions, Loss Functions, and Layer Gradients
 
 This module formalizes the activation functions, loss functions, activation Jacobians, and
-output-layer / single-layer gradient formulas of `arXiv:2301.09977v1` directly on canonical
+output-layer / single-layer gradient formulas of `arXiv:2301.09977v3` directly on canonical
 `Mathlib` and `PaperLib` carriers (`Real.sigmoid`, `InformationTheory.softmax`,
 `Optimization.binaryCrossEntropy`, `InformationTheory.crossEntropy`, `InformationTheory.seLoss`,
 `InformationTheory.vecSeLoss`, `NeuralNetwork.multidimAct`, `NeuralNetwork.relu`,
@@ -70,7 +70,7 @@ output-layer / single-layer gradient formulas of `arXiv:2301.09977v1` directly o
 
 ## Source correspondence
 
-From `IJCNN2023_conference.tex` (`arXiv:2301.09977v1`), proved
+From `IJCNN2023_conference.tex` (`arXiv:2301.09977v3`), proved
 under standard Lean axioms:
 
 - Subsection 3.4 (`Jacobian of activation functions`, lines 937–1002): `differentiableAt_elemAct`,

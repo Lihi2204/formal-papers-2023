@@ -21,7 +21,7 @@ Section 3 Ramanujan theta factorizations and $2$-, $3$-, and prime-$p$ Euler-pro
 modular coefficient-extraction bridges, and $2$-adic Euler-product reductions in `ZMod 4`,
 `ZMod 8`, and `ZMod 16` for Manjil P. Saikia, Abhishek Sarma, and James A. Sellers,
 *Arithmetic properties modulo powers of $2$ for overpartition $k$-tuples with odd parts*
-(`arXiv:2312.12011v1`, `main.tex`, Section 3).
+(`arXiv:2312.12011v2`, `main.tex`, Section 3).
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ modular coefficient-extraction bridges, and $2$-adic Euler-product reductions in
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.12011v1`, Section 3
+Corresponds to `main.tex` (`arXiv:2312.12011v2`, Section 3
 `\label{sec:prelim}`, `lines 362–436`):
 - `\label{lem3}`, `\label{phi-2-dissect}` (`lines 377–382`):
   `Papers.arxiv_2312_12011.ramanujanPhi_two_dissect`.

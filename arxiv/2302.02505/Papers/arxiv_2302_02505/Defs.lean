@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Seth Ireland, "A Bijection Between Strongly Stable and Totally Symmetric Partitions",
-arXiv:2302.02505 (v1), https://arxiv.org/abs/2302.02505v1. Original paper copyright (c) 2023
+arXiv:2302.02505 (v2), https://arxiv.org/abs/2302.02505v2. Original paper copyright (c) 2023
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import PaperLib.RingTheory.Groebner.InitialIdealDim
 # Definitions for Strongly Stable and Totally Symmetric Partitions and Artinian Monomial Ideals
 
 Core mathematical definitions and foundational API for Seth Ireland's paper
-*A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v1`),
+*A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v2`),
 built directly on `MultidimYoungDiagram`, `MvPolynomial`, `IsDescStronglyStable`,
 `IsSymmetricIdeal`, and `ringKrullDim`.
 
@@ -50,7 +50,7 @@ built directly on `MultidimYoungDiagram`, `MvPolynomial`, `IsDescStronglyStable`
 ## Source correspondence
 
 Corresponds to the principal collections and definitions of
-`main.tex` (`arXiv:2302.02505v1`):
+`main.tex` (`arXiv:2302.02505v2`):
 - Section 2 (lines 127, 174, 206): $\mathcal{P}_d(n)$, $\tilde{\mathcal{B}}_d(n)$,
   $\tilde{\mathcal{T}}_d(n)$ (`partitionSet`, `stronglyStablePartitionSet`,
   `totallySymmetricPartitionSet`).

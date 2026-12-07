@@ -1,5 +1,7 @@
 # Variational Multichannel Multiclass Segmentation Using Unsupervised Lifting with CNNs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the variational multichannel multiphase segmentation framework,
 unsupervised convolutional neural network (CNN) feature lifting, and Gabor filter bank analysis
 from Nadja Gruber, Johannes Schwab, Sebastien Court, Elke Gizewski, and Markus Haltmeier.

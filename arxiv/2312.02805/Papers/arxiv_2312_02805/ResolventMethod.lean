@@ -18,37 +18,35 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.Analysis.Complex.Conformal.Vitali
 
 /-!
-# Resolvent Method: Banach Concentration, Theorem 2.7, and Moore–Osgood Derivative Limit
+# Resolvent Method: Banach Concentration, Theorem 2.9, and Moore–Osgood Derivative Limit
 
-Proves Proposition 4.7 (`\label{pap1-Banachconcentration}`), Theorem 2.7
-(`\label{pap1-Resolventtheorem}`), and Proposition 4.8 (`\label{pap1-MooreOsgoodstep}`) of
-`arXiv:2312.02805v1` on the entire open upper half-plane `{z : ℂ | 0 < z.im}` under standard Lean
-axioms, together with a finite-matrix counterexample to the literal missing `i` factor in
-`∂_u G_N(0, z)`.
+Proves Section 4.1 Proposition 1.7 (`main.tex:1941`), Theorem 2.9 (`main.tex:620`), and
+Section 4.2 Proposition 2.1 (`main.tex:2109`) of `arXiv:2312.02805v1` on the entire open upper
+half-plane `{z : ℂ | 0 < z.im}` under standard Lean axioms, together with a finite-matrix
+counterexample to the literal missing `i` factor in `∂_u G_N(0, z)`.
 
 ## Main declarations
 
 * `Papers.«arxiv-2312.02805».tendsto_meanWeightedResolventElem_apply`,
   `Papers.«arxiv-2312.02805».tendsto_meanWeightedResolventElem_uniform`,
-  `Papers.«arxiv-2312.02805».prop_banachConcentration`: Proposition 4.7
-  (`\label{pap1-Banachconcentration}`).
+  `Papers.«arxiv-2312.02805».prop_banachConcentration`: Section 4.1 Proposition 1.7.
 * `Papers.«arxiv-2312.02805».tendsto_mean_resolventFunctionalG_apply`,
   `Papers.«arxiv-2312.02805».tendsto_mean_resolventFunctionalG_uniform`,
-  `Papers.«arxiv-2312.02805».theorem_analyticResolventFunctional`: Theorem 2.7
-  (`\label{pap1-Resolventtheorem}`, Eqs. (2.8)–(2.10)).
+  `Papers.«arxiv-2312.02805».theorem_analyticResolventFunctional`: Theorem 2.9
+  (Eqs. `(2.13)`–`(2.15)`).
 * `Papers.«arxiv-2312.02805».norm_mean_resolventFunctionalG_sub_one_div_sub_trace_le`,
   `Papers.«arxiv-2312.02805».hasDerivAt_mean_resolventFunctionalG_zero`,
   `Papers.«arxiv-2312.02805».tendsto_mean_resolventTransform_sparseScaledAdj`,
   `Papers.«arxiv-2312.02805».hasDerivWithinAt_constKhorunzhyOp_khorunzhyFixedPoint_zero`:
-  Proposition 4.8 (`\label{pap1-MooreOsgoodstep}`) with the exact `i` factor.
+  Section 4.2 Proposition 2.1 with the exact `i` factor.
 * `Papers.«arxiv-2312.02805».resolventFunctionalG_deriv_missing_I_counterexample`: refutes
   `main.tex:615, 2133` literal `∂_u G_N(0, z) = S_{A_N}(z)`.
 
-## Source correspondence & errata
+## Source correspondence
 
-`main.tex` (`arXiv:2312.02805v1`), Section 2.2 & Section 4.4–4.5:
-* Proposition 4.7 (`\label{pap1-Banachconcentration}`), Theorem 2.7
-  (`\label{pap1-Resolventtheorem}`), and Proposition 4.8 (`\label{pap1-MooreOsgoodstep}`).
+`main.tex` (`arXiv:2312.02805v1`), Section 2.2 & Section 4.1–4.2:
+* Section 4.1 Proposition 1.7 (`main.tex:1941`), Theorem 2.9 (`main.tex:620`), and Section 4.2
+  Proposition 2.1 (`main.tex:2109`).
 * `resolventFunctionalG_deriv_missing_I_counterexample`: `main.tex:615, 2133` writes
   `∂_u G_N(0, z) = tr(R_{A_N}(z))` without the imaginary unit `i`.
 -/
@@ -68,10 +66,10 @@ private lemma prob_ier_res {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     IsProbabilityMeasure (P N) :=
   (isSymmetricBernoulliMatrix_def (P N) (M N) _ ▸ hM.symmBernoulli N).1
 
-/-! ### Section 1: Proposition 4.7 (`\label{pap1-Banachconcentration}`) -/
+/-! ### Section 1: Section 4.1 Proposition 1.7 (`main.tex:1941`) -/
 
 /-- Pointwise convergence of `E[g_N](p, z)` to `khorunzhyFixedPoint f μ_w lam z p` for every
-`z ∈ ℂ⁺` and every IER ensemble satisfying Assumptions A.2–A.4 (`Proposition 4.7`). -/
+`z ∈ ℂ⁺` and every IER ensemble satisfying Assumptions A.2–A.4 (`Section 4.1 Proposition 1.7`). -/
 theorem tendsto_meanWeightedResolventElem_apply {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {lam : ℝ} {f : ℝ → ℝ → ℝ} {w : ℕ → ℕ → ℝ} {μ_w : ProbabilityMeasure ℝ}
@@ -137,7 +135,7 @@ theorem tendsto_meanWeightedResolventElem_apply {Ω : ℕ → Type*} [∀ N, Mea
   simpa [F, dite_eq_left_of_eq_true (eq_true hz), heq] using hg_conv.tendsto_at hz
 
 /-- Uniform convergence of `E[g_N](x, u, z)` to `khorunzhyFixedPoint f μ_w lam z (x, u)` over
-`u ∈ [0, U]` for every `z ∈ ℂ⁺` and `x ≥ 0` (`Proposition 4.7`). -/
+`u ∈ [0, U]` for every `z ∈ ℂ⁺` and `x ≥ 0` (`Section 4.1 Proposition 1.7`). -/
 theorem tendsto_meanWeightedResolventElem_uniform {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {lam : ℝ} {f : ℝ → ℝ → ℝ} {w : ℕ → ℕ → ℝ} {μ_w : ProbabilityMeasure ℝ}
@@ -232,7 +230,8 @@ theorem tendsto_meanWeightedResolventElem_uniform {Ω : ℕ → Type*} [∀ N, M
       (khorunzhyFixedPoint f μ_w lam z (x, u))
     linarith
 
-/-- Uniform convergence on `[0, 1]` of `E[g_N](x, u, z)` to `φ*(x, u)` (`Proposition 4.7`). -/
+/-- Uniform convergence on `[0, 1]` of `E[g_N](x, u, z)` to `φ*(x, u)`
+(`Section 4.1 Proposition 1.7`). -/
 theorem tendsto_meanWeightedResolventElem_uniform_Icc_zero_one {Ω : ℕ → Type*}
     [∀ N, MeasurableSpace (Ω N)] {P : ∀ N, Measure (Ω N)}
     {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ} {ε : ℕ → ℝ} {lam : ℝ}
@@ -247,9 +246,9 @@ theorem tendsto_meanWeightedResolventElem_uniform_Icc_zero_one {Ω : ℕ → Typ
         khorunzhyFixedPoint f μ_w lam z (x, u)‖ < δ :=
   tendsto_meanWeightedResolventElem_uniform hf hε hw hM hz x zero_le_one hδ
 
-/-- **Proposition 4.7 (`\label{pap1-Banachconcentration}`)**: global upper-half-plane uniform
-convergence of `E[g_N]` on `u ∈ [0, 1]` together with `L²` Banach concentration of `g_N` and
-`G_tilde_N`. -/
+/-- **Section 4.1 Proposition 1.7 (`main.tex:1941`)**: global upper-half-plane
+uniform convergence of `E[g_N]` on `u ∈ [0, 1]` together with `L²` Banach concentration of `g_N`
+and `G_tilde_N`. -/
 theorem prop_banachConcentration {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {lam : ℝ} {f : ℝ → ℝ → ℝ} {w : ℕ → ℕ → ℝ} {μ_w : ProbabilityMeasure ℝ}
@@ -278,7 +277,7 @@ theorem prop_banachConcentration {Ω : ℕ → Type*} [∀ N, MeasurableSpace (�
     tendsto_sq_norm_constResolventElem_sub_expectation hf.isIERKernel hε
       (hasLimitingWeightLaw_def w μ_w ▸ hw).1 hM hz⟩
 
-/-! ### Section 2: Theorem 2.7 (`\label{pap1-Resolventtheorem}`) -/
+/-! ### Section 2: Theorem 2.9 (`main.tex:620`) -/
 
 private lemma tendsto_constKhorunzhyOp_meanWeighted_khorunzhyFixedPoint {Ω : ℕ → Type*}
     [∀ N, MeasurableSpace (Ω N)] {P : ∀ N, Measure (Ω N)}
@@ -361,7 +360,7 @@ private lemma tendsto_constKhorunzhyOp_meanWeighted_khorunzhyFixedPoint {Ω : �
     hpt_bessel
 
 /-- Pointwise convergence `E[G_N(u, z)] → constKhorunzhyOp f μ_w lam z (khorunzhyFixedPoint ...)`
-at `(0, u)` for every `z ∈ ℂ⁺` and `u ≥ 0` (`Theorem 2.7`, Eq. `(2.8)`). -/
+at `(0, u)` for every `z ∈ ℂ⁺` and `u ≥ 0` (`Theorem 2.9`, Eq. `(2.13)`). -/
 theorem tendsto_mean_resolventFunctionalG_apply {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {lam : ℝ} {f : ℝ → ℝ → ℝ} {w : ℕ → ℕ → ℝ} {μ_w : ProbabilityMeasure ℝ}
@@ -422,7 +421,7 @@ theorem norm_mean_resolventFunctionalG_sub_le {Ω : ℕ → Type*} [∀ N, Measu
       nsmul_eq_mul]))) (inv_nonneg.mpr hn_pos.le)).trans_eq (by field_simp [hn_pos.ne'])
 
 /-- Uniform convergence on `[0, U]` (hence `(0, 1]`) of `E[G_N(u, z)]` to the Bessel–Khorunzhy
-limiting integral (`Theorem 2.7`, Eq. `(2.8)`). -/
+limiting integral (`Theorem 2.9`, Eq. `(2.13)`). -/
 theorem tendsto_mean_resolventFunctionalG_uniform {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {lam : ℝ} {f : ℝ → ℝ → ℝ} {w : ℕ → ℕ → ℝ} {μ_w : ProbabilityMeasure ℝ}
@@ -514,10 +513,10 @@ theorem tendsto_mean_resolventFunctionalG_uniform {Ω : ℕ → Type*} [∀ N, M
       (constKhorunzhyOp f μ_w lam z (khorunzhyFixedPoint f μ_w lam z) (0, u))
     linarith
 
-/-- **Theorem 2.7 (`\label{pap1-Resolventtheorem}`, Eqs. `(2.8)`–`(2.10)`)**: for every `z ∈ ℂ⁺`,
+/-- **Theorem 2.9 (`main.tex:620`, Eqs. `(2.13)`–`(2.15)`)**: for every `z ∈ ℂ⁺`,
 the unique holomorphic fixed-point family `φ* = khorunzhyFixedPoint f μ_w lam` satisfies the
-Khorunzhy fixed-point equation `(2.9)` on all `ℂ⁺`, `E[G_N(u, z)]` converges uniformly on
-`u ∈ [0, 1]` to Eq. `(2.8)`, and `Var[G_N(u, z)] → 0`. -/
+Khorunzhy fixed-point equation `(2.14)` on all `ℂ⁺`, `E[G_N(u, z)]` converges uniformly on
+`u ∈ [0, 1]` to Eq. `(2.13)`, and `Var[G_N(u, z)] → 0`. -/
 theorem theorem_analyticResolventFunctional {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {lam : ℝ} {f : ℝ → ℝ → ℝ} {w : ℕ → ℕ → ℝ} {μ_w : ProbabilityMeasure ℝ}
@@ -548,7 +547,7 @@ theorem theorem_analyticResolventFunctional {Ω : ℕ → Type*} [∀ N, Measura
     fun {_z} hz u hu ↦ tendsto_variance_resolventFunctionalG hf.isIERKernel hε
       (hasLimitingWeightLaw_def w μ_w ▸ hw).1 hM hu hz⟩
 
-/-! ### Section 3: Proposition 4.8 (`\label{pap1-MooreOsgoodstep}`) and derivative identity -/
+/-! ### Section 3: Section 4.2 Proposition 2.1 (`main.tex:2109`) and derivative -/
 
 /-- Quantitative Taylor difference-quotient bound for `E[G_N(u, z)]` at `u = 0`:
 `‖(E[G_N(u, z)] - 1) / u - i * E[S_{A_N}(z)]‖ ≤ u / z.im^2` for `u > 0`. -/
@@ -722,7 +721,7 @@ theorem hasDerivAt_mean_resolventFunctionalG_zero {Ω : ℕ → Type*} [∀ N, M
   exact (hasDerivAt_resolventFunctionalG_zero _ hσ_symm hz).const_mul (P_can.real {σ} : ℂ)
 
 /-- Convergence of expected Stieltjes transforms `E[S_{A_N}(z)] → S_{μ_λ}(z)` for every `z ∈ ℂ⁺`
-from Theorem 2.6(a) and uniform boundedness `‖S_{A_N}(z)‖ ≤ z.im⁻¹`. -/
+from Theorem 2.7(a) and uniform boundedness `‖S_{A_N}(z)‖ ≤ z.im⁻¹`. -/
 theorem tendsto_mean_resolventTransform_sparseScaledAdj {Ω : ℕ → Type*}
     [∀ N, MeasurableSpace (Ω N)] {P : ∀ N, Measure (Ω N)}
     {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ} {ε : ℕ → ℝ} {lam : ℝ}
@@ -805,7 +804,7 @@ theorem tendsto_mean_resolventTransform_sparseScaledAdj {Ω : ℕ → Type*}
     exact h1.trans_eq (by field_simp [hz.ne']; ring)
   linarith
 
-/-- **Proposition 4.8 (`\label{pap1-MooreOsgoodstep}`, finite-`N` derivative limit)**:
+/-- **Section 4.2 Proposition 2.1 (`main.tex:2109`, finite-`N` derivative limit)**:
 `lim_{N→∞} ∂_u E[G_N(u, z)]|_{u=0} = i * S_{μ_λ}(z)`. -/
 theorem tendsto_hasDerivAt_mean_resolventFunctionalG_zero {Ω : ℕ → Type*}
     [∀ N, MeasurableSpace (Ω N)] {P : ∀ N, Measure (Ω N)}
@@ -819,7 +818,7 @@ theorem tendsto_hasDerivAt_mean_resolventFunctionalG_zero {Ω : ℕ → Type*}
       atTop (𝓝 (Complex.I * resolventTransform (sparseLSD f μ_w lam : Measure ℝ) z)) :=
   (tendsto_mean_resolventTransform_sparseScaledAdj hε hf hw hM hz).const_mul Complex.I
 
-/-- **Proposition 4.8 (`\label{pap1-MooreOsgoodstep}`, limiting right derivative)**:
+/-- **Section 4.2 Proposition 2.1 (`main.tex:2109`, limiting right derivative)**:
 for any `IsLipschitzIERKernel f`, `μ_w` supported on `[0, ∞)`, `lam > 0`, and `z ∈ ℂ⁺`, the
 limiting function `u ↦ constKhorunzhyOp f μ_w lam z (khorunzhyFixedPoint f μ_w lam z) (0, u)`
 has right derivative at `u = 0` equal to `i * S_{μ_λ}(z)`, matching the `N → ∞` limit of

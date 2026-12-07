@@ -32,7 +32,7 @@ Formalization of the $p \to 1$ continuity limits for $\varphi^L_{p,q}(A)$, the v
 concavity and convexity cases (a1), (b), (d), and (e) of the main theorem, and the generalised
 Carlen–Lieb functional $\Upsilon^K_{p,s}(A)$ together with its kernel-projection positive definite
 regularization in Section 4 (`lines 470–590`) of Frank Hansen, *Geometric properties for a class
-of deformed trace functions* (`arXiv:2307.13097v1`, `main.tex`),
+of deformed trace functions* (`arXiv:2307.13097v5`, `main.tex`),
 proved under standard Lean axioms over an `RCLike` scalar field `𝕜`.
 
 ## Main declarations

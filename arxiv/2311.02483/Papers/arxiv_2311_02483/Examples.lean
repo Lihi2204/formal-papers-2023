@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu, "Centers of
-   quantum-Wajsberg algebras", arXiv:2311.02483v1, https://arxiv.org/abs/2311.02483. Public domain
+   quantum-Wajsberg algebras", arXiv:2311.02483v2, https://arxiv.org/abs/2311.02483. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -16,7 +16,7 @@ public import Papers.arxiv_2311_02483.OMLCenter
 
 This module formalizes the concrete 6-element quantum-Wajsberg algebra and non-distributivity of
 the OML-center from Section 5 of L. C. Ciungu, *Centers of quantum-Wajsberg algebras*
-(`arXiv:2311.02483v1`), together with the counterexample to the literal printed right-hand side of
+(`arXiv:2311.02483v2`), together with the counterexample to the literal printed right-hand side of
 Proposition 4.4(2) and non-vacuity witnesses for quasi-linear quantum-Wajsberg algebras and
 simultaneous proper Wajsberg- and OML-centers, all proved under standard Lean axioms.
 
@@ -51,7 +51,7 @@ simultaneous proper Wajsberg- and OML-centers, all proved under standard Lean ax
 Corresponds to Section 5, Section 4 (`\label{lqbe-30}`
 typographical counterexample), and Section 3 (`\label{cqbe-180-10}`, `\label{cqbe-190}`
 non-vacuity witnesses) of L. C. Ciungu, *Centers of quantum-Wajsberg algebras*
-(`arXiv:2311.02483v1`):
+(`arXiv:2311.02483v2`):
 
 - Example 5.13 (`\label{oqbe-120}`, `main.tex` lines 945–995): `SixElemOMLQW`,
   `SixElemOMLQW.impTable`, `SixElemOMLQW.instQuantumWajsbergAlgebra`, `SixElemOMLQW.capTable`,
@@ -79,7 +79,7 @@ non-vacuity witnesses) of L. C. Ciungu, *Centers of quantum-Wajsberg algebras*
 
 ## Formalization Notes
 
-In Proposition 4.4(2) (`\label{lqbe-30}`, `main.tex` line 688) of `arXiv:2311.02483v1`, the
+In Proposition 4.4(2) (`\label{lqbe-30}`, `main.tex` line 688) of `arXiv:2311.02483v2`, the
 printed right-hand side reads $(x \odot y) \Cap (x \Cup z)$ rather than
 $(x \odot y) \Cap (x \odot z)$. For $x = 1$, $y = 1$, $z = 0 \in \mathcal{Z}(X)$ in any nontrivial
 quantum-Wajsberg algebra $X$, $1 \odot (1 \Cap 0) = 0 \neq 1 = (1 \odot 1) \Cap (1 \Cup 0)$,

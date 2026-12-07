@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,16 +29,15 @@ import TauCeti.Geometry.Manifold.Riemannian.Basic
 # Global Lie-Derivative Equation and Ergodic Characterization of Covariant Lyapunov Fields
 
 This module formalizes Sections 4, 5 (gauge-average invariance), and 7 (`F` as a `λ = 0` CLF) of
-Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`, under standard Lean axioms:
+Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v3`, under standard Lean axioms:
 
-* **Lemma 4.2** (`\label{lemma:eq_br}`,
-  `\label{eq:delta_x}`–`\label{eq:sol_cauchy}`): `clfTrajectoryRatio`, `clfExponentField`,
+* **Lemma 4.2** (Eqs. (13)–(19), lines 552–779): `clfTrajectoryRatio`, `clfExponentField`,
   `flowPullback_eq_clfTrajectoryRatio_smul`, `apply_flowOf_eq_clfTrajectoryRatio_smul`,
   `hasFlowLieDerivAt_clfExponentField`, `eq_clfExponentField_of_hasFlowLieDerivAt`,
   `clfExponentField_flowOf_eq_neg_deriv_log`, `log_clfTrajectoryRatio_eq_neg_integral`,
   `mlieBracket_eq_clfExponentField_smul`, `tendsto_timeAverage_clfExponentField_atTop`,
   `tendsto_timeAverage_clfExponentField_atBot`, `hasDerivAt_flowOf_clfExponentField_modelSpace`.
-* **Lemma 4.3 & Section 5** (`\label{lemma:lie}`, gauge average `<b - 𝓛_F φ> = <b>`):
+* **Lemma 4.3 & Section 5** (lines 782–822 and 1044–1135, gauge average `<b - 𝓛_F φ> = <b>`):
   `integral_flowScalarLieDeriv_eq_zero_of_invariant`, `integral_flowScalarLieDeriv_eq_zero`,
   `integral_flowScalarLieDeriv_eq_zero_of_compactSpace`, `average_gauge_transformed_eq`.
 * **Two-sided Birkhoff helper**: `isErgodicSemiflow_flowOf_neg`,
@@ -52,10 +51,10 @@ Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`, under standard Lean a
 
 ## Formalization notes
 
-On noncompact manifolds in `arXiv:2301.12543v2`, exchanging `d/dt|_{t=0}` with `∫_X dμ` in
-`\label{lemma:lie}` requires `Integrable (𝓛_F c) μ` (proved unconditionally on compact `X` in
+On noncompact manifolds in `arXiv:2301.12543v3`, exchanging `d/dt|_{t=0}` with `∫_X dμ` in
+Lemma 4.3 requires `Integrable (𝓛_F c) μ` (proved unconditionally on compact `X` in
 `integral_flowScalarLieDeriv_eq_zero_of_compactSpace`), and passing from `<c>` to `<b>` in
-`\label{prop:1}` and `\label{prop:alt:def}` requires integrability of `b` (or `c`) and
+Propositions 4.4 and 4.5 requires integrability of `b` (or `c`) and
 `𝓛_F (ln ‖v‖)`; see `Papers/arxiv_2301_12543/README.md` (`## Formalization Notes`).
 -/
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federico Zullo, "Integral representations
-   and zeros of the Lommel function and the hypergeometric $_1F_2$ function", arXiv:2312.00426v1,
-   https://arxiv.org/abs/2312.00426v1. Original paper copyright (c) 2023 the author(s), licensed
+   and zeros of the Lommel function and the hypergeometric $_1F_2$ function", arXiv:2312.00426v3,
+   https://arxiv.org/abs/2312.00426v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,11 +28,11 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 import TauCeti.Analysis.Complex.Conformal.Hurwitz
 
 /-!
-# Laguerre--Pólya Class `LP⁺`, Parameter Continuity, and `₁F₂` Shift Lemmas (`arXiv:2312.00426v1`)
+# Laguerre--Pólya Class `LP⁺`, Parameter Continuity, and `₁F₂` Shift Lemmas (`arXiv:2312.00426v3`)
 
 General complex-analytic machinery supporting Section 4 (`Lommel.tex:516-569`) of Federico Zullo's
 *Integral representations and zeros of the Lommel function and the hypergeometric $_1F_2$ function*
-(`arXiv:2312.00426v1`): Hadamard factorization of order `< 1` functions with negative real zeros
+(`arXiv:2312.00426v3`): Hadamard factorization of order `< 1` functions with negative real zeros
 into `LaguerrePolyaPlus`, Hurwitz nonvanishing and Laguerre's inequality for `LP⁺`, uniform
 convergence of `Complex.hypergeometric1F2 1 b₁ b₂` on `(0, ∞)²`, closed trigonometric cases
 `sin` and `cos`, and the `b₁`-shift differential, Hurwitz, and Rolle transfer lemmas.

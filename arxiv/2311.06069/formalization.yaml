@@ -30,6 +30,7 @@ sources:
     url: "https://arxiv.org/abs/2311.06069"
     source_category: "arxiv"
     arxiv: "2311.06069"
+    arxiv_version: "v4"
     submitted_date: "2025-07-11"
     updated_date: "2025-07-14"
     doi: "10.1615/Int.J.UncertaintyQuantification.2025057754"

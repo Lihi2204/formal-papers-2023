@@ -29,7 +29,7 @@ import Papers.arxiv_2310_05792.ProbTVBounds
 This module constructs an explicit non-degenerate intended-domain Markovian performative prediction
 model jointly witnessing all standing regularity, mixing, total-variation, and `1`-Wasserstein
 sensitivity assumptions of Haitong Liu, Qiang Li, and Hoi-To Wai, *Two-timescale Derivative Free
-Optimization for Performative Prediction with Markovian Data* (`arXiv:2310.05792v1`), and proves
+Optimization for Performative Prediction with Markovian Data* (`arXiv:2310.05792v4`), and proves
 the closed-form performative risk identities, stationarity sets, and global minimizers for the
 three analytical problem families in Section 5 under standard Lean axioms.
 
@@ -78,7 +78,7 @@ three analytical problem families in Section 5 under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `main_results.tex`, Assumptions 3.1–3.5 (lines 4–38), and
   `appendix.tex`, Assumptions E.1 and F.1:

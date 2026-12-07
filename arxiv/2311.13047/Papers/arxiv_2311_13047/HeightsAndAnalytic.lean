@@ -52,15 +52,15 @@ prime bounds for Batte and Luca (`arXiv:2311.13047`), in Lean with standard axio
 
 ## Source correspondence
 
-- Section 2.1, `\label{lem2.1}` (`main.tex`, lines 115–121, 309): `norm_two_add_mul_sub_two_gt`,
+- Section 2.1, Lemma 2.1 (`main.tex`, lines 115–121, 309): `norm_two_add_mul_sub_two_gt`,
   `norm_binetCoeff_lt_one_of_root_charPoly`, `not_isIntegral_binetCoeff_dominantRoot`.
-- Section 2.2, `\label{def2.1}`, `\eqref{eq2.9}` (`main.tex`, lines 158–173, 323):
+- Section 2.2, Definition 2.1, Eq. (2.11) (`main.tex`, lines 158–173, 323):
   `absLogHeight₁_eq_primitiveMinpoly_formula`, `absLogHeight₁_rat_div_eq_log_max`,
   `absLogHeight₁_zpow`, `mul_absLogHeight₁_aeval_dominantRoot_eq`,
   `mul_absLogHeight₁_aeval_dominantRoot_le`, `absLogHeight₁_dominantRoot`,
   `absLogHeight₁_dominantRoot_lt`, `absLogHeight₁_binetCoeff_dominantRoot_lt`,
   `mul_absLogHeight₁_two_mul_sub_one_mul_binetCoeff_lt`.
-- Section 2.3, `\label{Guz}` (`main.tex`, lines 267–269) & Section 3.1 (lines 343, 376):
+- Section 2.3, Lemma 2.4 (`main.tex`, lines 267–269) & Section 3.1 (lines 343, 376):
   `lt_two_rpow_mul_mul_log_rpow_of_div_log_rpow_lt`,
   `lt_two_pow_mul_mul_log_pow_of_div_log_pow_lt`, `nth_prime_sub_one_lt_sq`,
   `mul_log_lt_nth_prime_sub_one`.
@@ -74,7 +74,7 @@ prime bounds for Batte and Luca (`arXiv:2311.13047`), in Lean with standard axio
   preserves the main bound.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Finset Complex IntermediateField NumberField Height
 

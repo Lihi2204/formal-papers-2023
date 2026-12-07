@@ -1,12 +1,14 @@
-# Quantization of Counterexamples to Dirac's Conjecture (`arXiv:2306.03080v1`)
+# Quantization of Counterexamples to Dirac's Conjecture (`arXiv:2306.03080v2`)
 
-Lean 4 formalization of Mauricio Valenzuela, *Quantization of counterexamples to Dirac's conjecture* (`arXiv:2306.03080v1`), using canonical symplectic, calculus, and measure-theoretic carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mauricio Valenzuela, *Quantization of counterexamples to Dirac's conjecture* (`arXiv:2306.03080v2`), using canonical symplectic, calculus, and measure-theoretic carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 All proofs in `Papers.arxiv_2306_03080` and `PaperLib.Geometry.Symplectic.DiracBracket` are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) without external axiomatic pillars or open-conjecture assumptions. Five localized statement discrepancies in the source preprint are documented in `## Formalization Notes`, with explicit Lean counterexamples and adjusted formulations for the classical sign/equation and quantum operator-ordering discrepancies.
 
 ## Formalization Notes
 
-The notes below record localized statement discrepancies identified while formalizing Mauricio Valenzuela, *Quantization of counterexamples to Dirac's conjecture* (`arXiv:2306.03080v1`, `main.tex`), together with the corresponding Lean 4 counterexamples and adjusted formulations in `Papers.arxiv_2306_03080` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The notes below record localized statement discrepancies identified while formalizing Mauricio Valenzuela, *Quantization of counterexamples to Dirac's conjecture* (`arXiv:2306.03080v2`, `main.tex`), together with the corresponding Lean 4 counterexamples and adjusted formulations in `Papers.arxiv_2306_03080` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -69,14 +71,14 @@ The notes below record localized statement discrepancies identified while formal
 - **Title**: *Quantization of counterexamples to Dirac's conjecture*
 - **Author(s)**: Mauricio Valenzuela
 - **Copyright**: Copyright © 2023 Mauricio Valenzuela (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.03080 (`arXiv:2306.03080v1`); arXiv quant-ph (2023)
+- **Source**: https://arxiv.org/abs/2306.03080 (`arXiv:2306.03080v2`); arXiv quant-ph (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-The compiled mathematical content of `main.tex` (`arXiv:2306.03080v1`) spans Sections 1–5:
+The compiled mathematical content of `main.tex` (`arXiv:2306.03080v2`) spans Sections 1–5:
 
 - **Section 2 (Total Hamiltonian Dynamics)**: Legendre transform, orthonormal coordinate Poisson brackets, total Hamiltonian equations of motion, forward and converse Hamiltonian least-action principles, secondary constraint chains, Cauchy-surface initial-condition equivalences (including Grönwall stability), ineffective constraints, and Castellani chain reduction — **formalized**.
 - **Section 3 (Exponential Counterexample)**: $L = \frac{1}{2} e^y \dot{x}^2$, Euler–Lagrange reduction, total Hamiltonian flow vs. extended Hamiltonian gauge-away contrast, ineffective secondary constraint $c_{(1)}$, Maskawa–Nakajima gauge fixing $y - a(x) = 0$, global gauge-fixed solution, and Schrödinger quantization — **formalized** (including counterexamples and adjusted formulations for two classical sign/equation discrepancies and the Eq. (27) affine-gauge ordering discrepancy).

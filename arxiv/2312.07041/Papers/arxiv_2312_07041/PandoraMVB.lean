@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gioni Mexi, Somayeh Shamsi, Mathieu Besançon,
 Pierre Le Bodic, "Probabilistic Lookahead Strong Branching via a Stochastic Abstract Branching
-Model", arXiv:2312.07041 (v1), https://arxiv.org/abs/2312.07041v1. Original paper copyright (c) 2023
+Model", arXiv:2312.07041 (v4), https://arxiv.org/abs/2312.07041v4. Original paper copyright (c) 2023
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2312_07041.BranchingTree
 
 This module formalizes the stochastic abstract branch-and-bound model with restarts and
 Pandora's Multi-Variable Branching (PVB) problem of Mexi, Shamsi, Besançon, and Le Bodic
-(`arXiv:2312.07041v1`, Section 3.2) under standard Lean axioms:
+(`arXiv:2312.07041v4`, Section 3.2) under standard Lean axioms:
 
 - Dynamic leaf expansion (`BranchingTree.branchAtLeaf`) preserving node-count and
   branching-variable invariants.
@@ -51,7 +51,7 @@ Pandora's Multi-Variable Branching (PVB) problem of Mexi, Shamsi, Besançon, and
 
 ## Source correspondence
 
-Corresponds to `arXiv:2312.07041v1` (`dynamiclookahead.tex`):
+Corresponds to `arXiv:2312.07041v4` (`dynamiclookahead.tex`):
 - Section 3.2 (restarts preserving node counts and observed dual gains; Definition 2, Pandora's
   Multi-Variable Branching Problem): `BranchingTree.branchAtLeaf`, `PVBStrategy`,
   `PVBStrategy.run`, `PVBStrategy.run_congr_revealed`, `PVBStrategy.ofTree`,

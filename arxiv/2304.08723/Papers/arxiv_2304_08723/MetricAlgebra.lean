@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stephen Ebert, Christian Ferko, Zhengdi
    Sun, "Root-$T \overline{T}$ Deformed Boundary Conditions in Holography", arXiv:2304.08723
-   (v1), https://arxiv.org/abs/2304.08723, DOI: https://doi.org/10.1103/PhysRevD.107.126022.
+   (v3), https://arxiv.org/abs/2304.08723, DOI: https://doi.org/10.1103/PhysRevD.107.126022.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ This module defines the two-dimensional Lorentzian metric matrix predicate, the 
 invariants $x_1 = \mathrm{tr}(\gamma^{-1} T)$ and $x_2 = \mathrm{tr}((\gamma^{-1} T)^2)$,
 the trace-reversed and traceless stress tensors, and the $T\overline{T}$ and root-$T\overline{T}$
 operators, together with the $2 \times 2$ Cayley-Hamilton reductions used throughout Sections 1--4
-of Ebert, Ferko, and Sun (`arXiv:2304.08723v1`).
+of Ebert, Ferko, and Sun (`arXiv:2304.08723v3`).
 
 ## Main declarations
 - `Papers.arxiv_2304_08723.IsLorentzianMatrix2`: symmetric $2\times 2$ metric with negative

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fattah Sakuldee, Behnam Tonekaboni, "Noise
-   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v1),
-   https://arxiv.org/abs/2307.02059v1. Original paper copyright (c) 2023 the author(s), licensed
+   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v4),
+   https://arxiv.org/abs/2307.02059v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,9 +16,9 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Compiling Genuine-Carrier Errata Counterexamples for `arXiv:2307.02059v1`
+# Compiling Genuine-Carrier Errata Counterexamples for `arXiv:2307.02059v4`
 
-Formal refutations under all standing assumptions of `arXiv:2307.02059v1` for the nine mathematical
+Formal refutations under all standing assumptions of `arXiv:2307.02059v4` for the nine mathematical
 statement discrepancies recorded in `README.md#formalization-notes`, proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 

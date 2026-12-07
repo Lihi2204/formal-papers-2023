@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brooks A. Butler, Philip E. Paré,
    "Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems",
-   arXiv:2310.03289 (v1), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
+   arXiv:2310.03289 (v3), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Formalization of the two Theorem 2 statement-discrepancy
 witnesses and the 3-node star network benchmark (`0 → 1 ← 2`) from Section 4 of Brooks A. Butler
 and Philip E. Paré, *"Collaborative Safety-Critical
-Control for Dynamically Coupled Networked Systems"* (`arXiv:2310.03289v1`), verified under
+Control for Dynamically Coupled Networked Systems"* (`arXiv:2310.03289v3`), verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -33,16 +33,15 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-* `main.tex` (`\label{sec:colab_safety}`, Theorem 2
-  `\label{thm:colab_alg_convergence}`, lines 630–673).
+* `main.tex` (Section 4, Theorem 2, lines 630–673).
 
 ## Formalization Notes
 
-* **Theorem 2 (`\label{thm:colab_alg_convergence}`, lines 630–673) — Unbounded admissible set**:
+* **Theorem 2 (lines 630–673) — Unbounded admissible set**:
   Assumption 2 omits compactness, so `max` in
-  `\label{eq:max_cap}` fails on $\mathcal{U}_0 = [0, \infty)$
+  Eq. (23) fails on $\mathcal{U}_0 = [0, \infty)$
   (`thm2_unbounded_controlSet_counterexample`).
-* **Theorem 2 (`\label{thm:colab_alg_convergence}`, lines 630–673) — Compact greedy trapping**:
+* **Theorem 2 (lines 630–673) — Compact greedy trapping**:
   Even on compact convex sets $\mathcal{U}_i = [0, 1]$ with weak non-interference and a
   non-terminally-infeasible state, Algorithm 3 intersects $\mathcal{U}_i$ instead of the locally
   self-viable set, trapping node `0` of $0 \to 1 \leftarrow 2$ in $\overline{\mathcal{U}}_0 =
@@ -50,7 +49,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `collabSafetyOuterLoop` (`thm2_compact_greedy_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped InnerProductSpace RealInnerProductSpace
@@ -123,7 +122,7 @@ private lemma scalarAffineNode_eval {n : ℕ} (net : ControlAffineNetwork n (fun
   have hdid : deriv id (c + s * x_th.fst.fst 0) = 1 := congrFun deriv_id'' _
   rw [hdid]; ring
 
-/-- **Source erratum witness 1 (unbounded admissible control set)**: on a 1-node smooth
+/-- **Statement discrepancy witness 1 (unbounded admissible control set)**: on a 1-node smooth
 integrator $\dot{x}_0 = u_0$ with $\mathcal{U}_0 = [0, \infty)$ and $h_0(x_0) = x_0$ at $x_0 = 0$,
 all standing hypotheses hold and the state is not terminally infeasible, yet `IsMaxCapability` is
 uninhabited. -/
@@ -133,6 +132,10 @@ theorem thm2_unbounded_controlSet_counterexample :
       (d : (i : Fin 1) → NodeControl (fun _ : Fin 1 ↦ 1) i → NodeControl (fun _ : Fin 1 ↦ 1) i)
       (η κ : (i : Fin 1) → ℝ → ℝ) (x : NetState (fun _ : Fin 1 ↦ 1)),
       IsLocallyLipschitzNetwork net ∧ (∀ i, LocallyLipschitz (d i)) ∧
+      (∀ i, ContDiff ℝ ⊤ (h i)) ∧
+      (∀ i, ODE.IsClassK (η i) ∧ ContDiff ℝ ⊤ (η i)) ∧
+      (∀ i, ODE.IsClassK (κ i) ∧ ContDiff ℝ ⊤ (κ i)) ∧
+      (∀ i, IsCCBF net i (h i) net.controlSet (d i) (η i) (κ i)) ∧
       (∀ i, IsAdmissibleControlSet (net.controlSet i)) ∧
       (∀ i, IsWeaklyNonInterferingAt net h x i) ∧
       (∀ i, oneHopProj net.graph (fun _ ↦ 1) i x ∈
@@ -149,9 +152,30 @@ theorem thm2_unbounded_controlSet_counterexample :
   let x : NetState (fun _ : Fin 1 ↦ 1) := 0
   have heval := scalarAffineNode_eval net 0 (h 0) 0 1 (fun z ↦ by simp [h])
     (fun _ ↦ rfl) (fun _ ↦ rfl) fun j ↦ (mem_inNeighbors_iff.mp j.2).2.elim
+  have h_cd : ∀ i, ContDiff ℝ ⊤ (h i) := fun i ↦ by
+    fin_cases i
+    exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).contDiff
+  have hccbf : ∀ i, IsCCBF net i (h i) net.controlSet (d i) id id := fun i ↦ by
+    obtain rfl := Fin.eq_zero i
+    refine ⟨LocallyLipschitz.const _, (h_cd 0).of_le (by norm_num),
+      ODE.isClassK_id, contDiff_id, ODE.isClassK_id, fun z hz ↦ ?_⟩
+    refine ⟨0, show (0 : ℝ) ≤ (0 : NodeControl (fun _ ↦ 1) 0) 0 from le_rfl, 0,
+      fun j ↦ (mem_inNeighbors_iff.mp j.2).2.elim, ?_⟩
+    rw [ccbfPsi2_eq_grouped]
+    have hemp : (Finset.univ : Finset (inNeighbors net.graph 0)) = ∅ :=
+      Finset.univ_eq_empty_iff.mpr ⟨fun j ↦ (mem_inNeighbors_iff.mp j.2).2⟩
+    rw [hemp, Finset.sum_empty, zero_add]
+    change 0 ≤ ccbfSelfCapability net 0 (h 0) (fun _ ↦ 0) id id
+      (twoHopProj net.graph (fun _ ↦ 1) 0 z) 0
+    rw [heval.2]
+    have hz0 : 0 ≤ z 0 0 := hz.1
+    change 0 ≤ 2 * 1 * (0 : ℝ) + (0 + 1 * z 0 0)
+    linarith
   refine ⟨net, h, d, (fun _ ↦ id), (fun _ ↦ id), x, ⟨fun _ ↦ LocallyLipschitz.const _,
-    fun _ ↦ LocallyLipschitz.const _⟩, fun _ ↦ LocallyLipschitz.const _, fun _ ↦ ?_,
-    fun _ ↦ ⟨0, fun k ↦ (mem_outNeighbors_iff.mp k.2).2.elim⟩, fun i ↦ ?_, ?_, ?_⟩
+    fun _ ↦ LocallyLipschitz.const _⟩, fun _ ↦ LocallyLipschitz.const _, h_cd,
+    fun _ ↦ ⟨ODE.isClassK_id, contDiff_id⟩, fun _ ↦ ⟨ODE.isClassK_id, contDiff_id⟩,
+    hccbf, fun _ ↦ ?_, fun _ ↦ ⟨0, fun k ↦ (mem_outNeighbors_iff.mp k.2).2.elim⟩,
+    fun i ↦ ?_, ?_, ?_⟩
   · exact ⟨⟨0, show (0 : ℝ) ≤ (0 : NodeControl (fun _ ↦ 1) _) 0 from le_rfl⟩,
       fun u hu v hv a b ha hb _ ↦ add_nonneg (mul_nonneg ha hu) (mul_nonneg hb hv),
       isClosed_Ici.preimage (EuclideanSpace.proj 0).continuous⟩
@@ -179,54 +203,54 @@ theorem thm2_unbounded_controlSet_counterexample :
     linarith [le_max_right (1 : ℝ) (cbar + 1), le_max_left (1 : ℝ) (cbar + 1)]
 
 /-- Coupling digraph $0 \to 1 \leftarrow 2$ of the 3-node star benchmark. -/
-def starCounterGraph : Digraph (Fin 3) where Adj i j := i = 1 ∧ (j = 0 ∨ j = 2)
+@[expose] def starCounterGraph : Digraph (Fin 3) where Adj i j := i = 1 ∧ (j = 0 ∨ j = 2)
 
 /-- Adjacency characterization for `starCounterGraph`. -/
-@[simp, grind =]
+@[grind =]
 theorem starCounterGraph_adj (i j : Fin 3) :
     starCounterGraph.Adj i j ↔ i = 1 ∧ (j = 0 ∨ j = 2) := Iff.rfl
 
 /-- Node `0` is an incoming neighbor of center node `1` in `starCounterGraph`. -/
 lemma star_in_01 : (0 : Fin 3) ∈ inNeighbors starCounterGraph 1 := by
-  simp
+  simp [mem_inNeighbors_iff, starCounterGraph_adj]
 
 /-- Node `2` is an incoming neighbor of center node `1` in `starCounterGraph`. -/
 lemma star_in_21 : (2 : Fin 3) ∈ inNeighbors starCounterGraph 1 := by
-  simp
+  simp [mem_inNeighbors_iff, starCounterGraph_adj]
 
 /-- Node `0` has no incoming neighbors in `starCounterGraph`. -/
 @[simp]
 theorem inNeighbors_starCounterGraph_zero : inNeighbors starCounterGraph 0 = ∅ := by
-  ext j; simp
+  ext j; simp [mem_inNeighbors_iff, starCounterGraph_adj]
 
 /-- Node `2` has no incoming neighbors in `starCounterGraph`. -/
 @[simp]
 theorem inNeighbors_starCounterGraph_two : inNeighbors starCounterGraph 2 = ∅ := by
-  ext j; simp
+  ext j; simp [mem_inNeighbors_iff, starCounterGraph_adj]
 
 /-- Incoming neighbors of node `1` in `starCounterGraph` are `0` and `2`. -/
 theorem mem_inNeighbors_starCounterGraph_one (j : Fin 3) :
     j ∈ inNeighbors starCounterGraph 1 ↔ j = 0 ∨ j = 2 := by
-  fin_cases j <;> simp
+  fin_cases j <;> simp [mem_inNeighbors_iff, starCounterGraph_adj]
 
 /-- Outgoing neighbor of node `0` in `starCounterGraph` is `1`. -/
 theorem mem_outNeighbors_starCounterGraph_zero (k : Fin 3) :
     k ∈ outNeighbors starCounterGraph 0 ↔ k = 1 := by
-  fin_cases k <;> simp
+  fin_cases k <;> simp [mem_outNeighbors_iff, starCounterGraph_adj]
 
 /-- Center node `1` has no outgoing neighbors in `starCounterGraph`. -/
 @[simp]
 theorem outNeighbors_starCounterGraph_one : outNeighbors starCounterGraph 1 = ∅ := by
-  ext k; simp
+  ext k; simp [mem_outNeighbors_iff, starCounterGraph_adj]
 
 /-- Outgoing neighbor of node `2` in `starCounterGraph` is `1`. -/
 theorem mem_outNeighbors_starCounterGraph_two (k : Fin 3) :
     k ∈ outNeighbors starCounterGraph 2 ↔ k = 1 := by
-  fin_cases k <;> simp
+  fin_cases k <;> simp [mem_outNeighbors_iff, starCounterGraph_adj]
 
 /-- 3-node star `ControlAffineNetwork` with $\mathcal{U}_i = [0, 1]$, $\dot{x}_0 = u_0$,
 $\dot{x}_1 = x_0 + x_2 - 1$, $\dot{x}_2 = u_2$. -/
-noncomputable def starCounterNet : ControlAffineNetwork 3 (fun _ ↦ 1) (fun _ ↦ 1) where
+@[expose] noncomputable def starCounterNet : ControlAffineNetwork 3 (fun _ ↦ 1) (fun _ ↦ 1) where
   graph := starCounterGraph
   drift i x_oh := match i with
     | 0 => 0
@@ -249,13 +273,14 @@ theorem mem_starCounterNet_controlSet_iff (i : Fin 3) (u : NodeControl (fun _ �
 
 /-- Linear safety barriers for `starCounterNet`: $h_0 = \frac{1}{8} - x_0$, $h_1 = x_1$,
 $h_2 = 2 - x_2$. -/
+@[expose]
 noncomputable def starBarriers (i : Fin 3) (z : NodeState (fun _ ↦ 1) i) : ℝ := match i with
   | 0 => 1 / 8 - z 0
   | 1 => z 0
   | 2 => 2 - z 0
 
 /-- Initial state $x = (0, \frac{3}{2}, 0)$ for `starCounterNet`. -/
-noncomputable def starInitState : NetState (n := 3) (fun _ ↦ 1) :=
+@[expose] noncomputable def starInitState : NetState (n := 3) (fun _ ↦ 1) :=
   WithLp.toLp 2 fun i ↦ match i with
     | 0 => WithLp.toLp 2 fun _ ↦ 0
     | 1 => WithLp.toLp 2 fun _ ↦ 3 / 2
@@ -318,7 +343,8 @@ lemma starNode1_eval :
           (twoHopToOneHop starCounterNet.graph (fun _ ↦ 1) 1 x_th) j) 0 := by
       rw [PiLp.inner_apply, Finset.univ_unique, Finset.sum_singleton]; simp
     have hj_cases : j = ⟨0, star_in_01⟩ ∨ j = ⟨2, star_in_21⟩ := by
-      rcases j with ⟨j, hj⟩; fin_cases j <;> simp [starCounterNet, starCounterGraph] at hj ⊢
+      rcases j with ⟨j, hj⟩
+      fin_cases j <;> simp [starCounterNet, mem_inNeighbors_iff, starCounterGraph_adj] at hj ⊢
     change (ccbfCouplingCoeff starCounterNet 1 (starBarriers 1)
       (twoHopToOneHop starCounterNet.graph (fun _ ↦ 1) 1 x_th) j) 0 = 1
     rcases hj_cases with rfl | rfl
@@ -355,7 +381,7 @@ lemma starNode1_eval :
           inNeighborStateSingle starCounterNet.graph (fun _ ↦ 1) 1 ⟨0, hj⟩)
           (starCounterNet.drift 0 _) = 0
         rw [hd, map_zero]
-      | 1 => exfalso; simp [starCounterNet, starCounterGraph] at hj
+      | 1 => exfalso; simp [starCounterNet, mem_inNeighbors_iff, starCounterGraph_adj] at hj
       | 2 =>
         have hd : starCounterNet.drift 2
             (twoHopToNeighborOneHop starCounterNet.graph (fun _ ↦ 1) 1 ⟨2, hj⟩ x_th) = 0 := rfl
@@ -413,12 +439,12 @@ lemma star_eval_all :
     (fun z ↦ by simp [starBarriers]; ring) (fun _ ↦ rfl) (fun _ ↦ rfl)
     fun j ↦ by
       exfalso; have hj := (mem_inNeighbors_iff.mp j.2).2
-      simp [starCounterNet, starCounterGraph] at hj
+      simp [starCounterNet, starCounterGraph_adj] at hj
   have h2 := scalarAffineNode_eval starCounterNet 2 (starBarriers 2) 2 (-1)
     (fun z ↦ by simp [starBarriers]; ring) (fun _ ↦ rfl) (fun _ ↦ rfl)
     fun j ↦ by
       exfalso; have hj := (mem_inNeighbors_iff.mp j.2).2
-      simp [starCounterNet, starCounterGraph] at hj
+      simp [starCounterNet, starCounterGraph_adj] at hj
   refine ⟨fun u_0 ↦ ?_, fun u_1 ↦ ?_, fun u_2 ↦ ?_⟩
   · change ccbfSelfCapability starCounterNet 0 (starBarriers 0) (fun _ ↦ 0) id id
       (twoHopProj starCounterNet.graph (fun _ ↦ 1) 0 starInitState) u_0 = _
@@ -444,12 +470,12 @@ private lemma star_standing_hyps :
     (fun z ↦ by simp [starBarriers]; ring) (fun _ ↦ rfl) (fun _ ↦ rfl)
     fun j ↦ by
       exfalso; have hj := (mem_inNeighbors_iff.mp j.2).2
-      simp [starCounterNet, starCounterGraph] at hj
+      simp [starCounterNet, starCounterGraph_adj] at hj
   have h2 := scalarAffineNode_eval starCounterNet 2 (starBarriers 2) 2 (-1)
     (fun z ↦ by simp [starBarriers]; ring) (fun _ ↦ rfl) (fun _ ↦ rfl)
     fun j ↦ by
       exfalso; have hj := (mem_inNeighbors_iff.mp j.2).2
-      simp [starCounterNet, starCounterGraph] at hj
+      simp [starCounterNet, starCounterGraph_adj] at hj
   have hcp : ∀ i : Fin 3, IsAdmissibleControlSet (starCounterNet.controlSet i) ∧
       IsCompact (starCounterNet.controlSet i) := fun i ↦ by
     let e0 : NodeControl (fun _ : Fin 3 ↦ 1) i →L[ℝ] ℝ :=
@@ -534,7 +560,7 @@ private lemma star_standing_hyps :
     rcases i with ⟨i, hi⟩; interval_cases i
     · rw [Finset.sum_eq_zero (fun j _ ↦ by
         exfalso; have hj := (mem_inNeighbors_iff.mp j.2).2
-        simp [starCounterNet, starCounterGraph] at hj), zero_add]
+        simp [starCounterNet, starCounterGraph_adj] at hj), zero_add]
       change 0 ≤ ccbfSelfCapability starCounterNet 0 (starBarriers 0) (fun _ ↦ 0) id id
         (twoHopProj starCounterGraph (fun _ ↦ 1) 0 starInitState) (u_safe 0)
       rw [star_eval_all.1]; simp [u_safe]
@@ -542,7 +568,7 @@ private lemma star_standing_hyps :
           {⟨0, star_in_01⟩, ⟨2, star_in_21⟩} := by
         ext ⟨j, hj⟩
         simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-        fin_cases j <;> simp [starCounterNet, starCounterGraph] at hj ⊢
+        fin_cases j <;> simp [starCounterNet, mem_inNeighbors_iff, starCounterGraph_adj] at hj ⊢
       have hc0 := (starNode1_eval.2
         (twoHopProj starCounterNet.graph (fun _ ↦ 1) 1 starInitState) 0).1 ⟨0, star_in_01⟩
       have hc2 := (starNode1_eval.2
@@ -559,7 +585,7 @@ private lemma star_standing_hyps :
       simp [inNeighborControlProj_apply, u_safe, PiLp.inner_apply, Finset.univ_unique]; norm_num
     · rw [Finset.sum_eq_zero (fun j _ ↦ by
         exfalso; have hj := (mem_inNeighbors_iff.mp j.2).2
-        simp [starCounterNet, starCounterGraph] at hj), zero_add]
+        simp [starCounterNet, starCounterGraph_adj] at hj), zero_add]
       change 0 ≤ ccbfSelfCapability starCounterNet 2 (starBarriers 2) (fun _ ↦ 0) id id
         (twoHopProj starCounterGraph (fun _ ↦ 1) 2 starInitState) (u_safe 2)
       rw [star_eval_all.2.2]; simp [u_safe]
@@ -841,7 +867,7 @@ lemma star_w_vals (w : ∀ i, inNeighbors starCounterGraph i → ℝ)
     ext ⟨j, hj⟩
     simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, Subtype.mk.injEq,
       true_iff]
-    fin_cases j <;> simp [starCounterGraph] at hj ⊢
+    fin_cases j <;> simp [mem_inNeighbors_iff, starCounterGraph_adj] at hj ⊢
   refine ⟨hw0, hw2, ?_⟩
   rw [hfin, Finset.sum_pair (by intro h; exact absurd (congrArg Subtype.val h) (by decide)),
     hw0, hw2]; norm_num
@@ -878,8 +904,10 @@ theorem thm2_compact_greedy_counterexample (K τ : ℕ) :
   obtain ⟨hw0, hw2, hsum_w⟩ := star_w_vals w rfl
   let step := collabSafetyStep starCounterNet starBarriers (fun _ _ ↦ 0) (fun _ ↦ id) (fun _ ↦ id)
     starInitState starCounterNet.controlSet w (K + 1)
-  have hk01 : (1 : Fin 3) ∈ outNeighbors starCounterGraph 0 := by simp [starCounterGraph]
-  have hk21 : (1 : Fin 3) ∈ outNeighbors starCounterGraph 2 := by simp [starCounterGraph]
+  have hk01 : (1 : Fin 3) ∈ outNeighbors starCounterGraph 0 := by
+    simp [mem_outNeighbors_iff, starCounterGraph_adj]
+  have hk21 : (1 : Fin 3) ∈ outNeighbors starCounterGraph 2 := by
+    simp [mem_outNeighbors_iff, starCounterGraph_adj]
   have hinv : ∀ m : ℕ,
       let sm := step^[m + 1] (initCollabNetworkState starCounterNet)
       sm.controlSets 0 = {u | u 0 ∈ Icc (1 / 4 : ℝ) 1} ∧
@@ -1044,7 +1072,7 @@ theorem thm2_compact_greedy_counterexample (K τ : ℕ) :
         rw [hcs0_eq, responsibilityDeficit_def, star_maxCap_0 (by norm_num),
           Finset.sum_eq_zero (fun j _ ↦ by
             exfalso; have hj := (mem_inNeighbors_iff.mp j.2).2
-            simp [starCounterNet, starCounterGraph] at hj)]
+            simp [starCounterNet, starCounterGraph_adj] at hj)]
         norm_num
     | succ m ih =>
       classical
@@ -1061,7 +1089,7 @@ theorem thm2_compact_greedy_counterexample (K τ : ℕ) :
             {⟨0, star_in_01⟩, ⟨2, star_in_21⟩} := by
           ext ⟨j, hj⟩
           simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-          fin_cases j <;> simp [starCounterNet, starCounterGraph] at hj ⊢
+          fin_cases j <;> simp [starCounterNet, mem_inNeighbors_iff, starCounterGraph_adj] at hj ⊢
         rw [hfin, Finset.sum_pair (by intro h; exact absurd (congrArg Subtype.val h) (by decide)),
           hr0, hr2]; norm_num
       let sm' : CollabNetworkState starCounterNet.graph (fun _ ↦ 1) :=
@@ -1197,7 +1225,7 @@ theorem thm2_compact_greedy_counterexample (K τ : ℕ) :
         rw [hcs0_eq, responsibilityDeficit_def, star_maxCap_0 (by norm_num),
           Finset.sum_eq_zero (fun j _ ↦ by
             exfalso; have hj := (mem_inNeighbors_iff.mp j.2).2
-            simp [starCounterNet, starCounterGraph] at hj)]
+            simp [starCounterNet, starCounterGraph_adj] at hj)]
         norm_num
   have hloop_eq_iter : ∀ r m : ℕ,
       collabSafetyOuterLoop starCounterNet starBarriers (fun _ _ ↦ 0) (fun _ ↦ id)
@@ -1238,7 +1266,7 @@ theorem thm2_compact_greedy_counterexample (K τ : ℕ) :
     (twoHopProj starCounterNet.graph (fun _ ↦ 1) 0 starInitState) u_0 u_nb' < 0
   rw [ccbfPsi2_eq_grouped, Finset.sum_eq_zero (fun j _ ↦ by
     exfalso; have hj := (mem_inNeighbors_iff.mp j.2).2
-    simp [starCounterNet, starCounterGraph] at hj), zero_add]
+    simp [starCounterNet, starCounterGraph_adj] at hj), zero_add]
   change ccbfSelfCapability starCounterNet 0 (starBarriers 0) (fun _ ↦ 0) id id
     (twoHopProj starCounterGraph (fun _ ↦ 1) 0 starInitState) u_0 < 0
   rw [star_eval_all.1, hset0] at *; linarith [hu_0.1]

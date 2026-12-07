@@ -27,7 +27,7 @@ multiplication and powering) of Charlotte Deconinck and Karel Dekimpe, *Nielsen 
 $n$-valued maps on nilmanifolds* (`arXiv:2304.04438v1`), proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_04438
 
@@ -37,7 +37,7 @@ open scoped commutatorElement Matrix
 /-! ### 1. Lower Central Isolator Series `N_i = \sqrt[N]{\gamma_i(N)}` -/
 
 /-- The `i`-th isolator subgroup $N_i = \sqrt[N]{\gamma_i(N)}$ (`arXiv:2304.04438v1`, Section 3). -/
-def lcsIsolator (N : Type*) [Group N] (i : ℕ) : Subgroup N :=
+@[expose] def lcsIsolator (N : Type*) [Group N] (i : ℕ) : Subgroup N :=
   (Group.lowerCentralFiltration N i).isolator
 
 section IsolatorSeries
@@ -162,7 +162,7 @@ instance instIsMulCommutativeLcsFactor (i : ℕ) [NeZero i] : IsMulCommutative (
   rwa [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
 
 /-- Commutative group structure on the $i$-th isolator factor $N_i / N_{i+1}$ for $i \ge 1$. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def lcsFactorCommGroup {i : ℕ} (hi : 1 ≤ i) : CommGroup (lcsFactor N i) :=
   have : NeZero i := ⟨by omega⟩
   { (inferInstance : Group (lcsFactor N i)) with mul_comm := fun a b ↦ mul_comm' a b }
@@ -240,7 +240,8 @@ noncomputable def blockSigmaEquiv {c : ℕ} (k : Fin c → ℕ) :
       by simp [Fintype.card_sigma]⟩)
 
 @[simp] theorem blockSigmaEquiv_val {c : ℕ} (k : Fin c → ℕ) (s : Fin c) (j : Fin (k s)) :
-    (blockSigmaEquiv k ⟨s, j⟩).val = (blockOffset k s.castSucc).val + j.val := rfl
+    (blockSigmaEquiv k ⟨s, j⟩).val = (blockOffset k s.castSucc).val + j.val := by
+  rfl
 
 /-- Flattens block coordinates `z : ∀ s : Fin c, Fin (k s) → ℤ` to `Fin (∑ t, k t) → ℤ`. -/
 noncomputable def flattenBlockCoords {c : ℕ} {k : Fin c → ℕ}
@@ -254,7 +255,7 @@ noncomputable def flattenBlockCoords {c : ℕ} {k : Fin c → ℕ}
 
 /-- A tuple `a : Fin (∑ t : Fin c, k t) → G` is **compatible with the isolators of the lower
 central series** (`arXiv:2304.04438v1`, Section 3, p. 4). -/
-def IsIsolatorCompatibleBasis {G : Type*} [Group G] {c : ℕ} (k : Fin c → ℕ)
+@[expose] def IsIsolatorCompatibleBasis {G : Type*} [Group G] {c : ℕ} (k : Fin c → ℕ)
     (a : Fin (∑ t : Fin c, k t) → G) : Prop :=
   Group.IsMalcevBasis a ∧
     ∀ s : Fin (c + 1), lcsIsolator G (s.val + 1) = Group.malcevSubgroup a (blockOffset k s)

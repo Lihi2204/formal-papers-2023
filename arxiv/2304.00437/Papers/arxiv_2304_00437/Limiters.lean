@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jingcheng Lu and Eitan Tadmor, "Revisting high-resolution schemes with van Albada slope limiter",
-arXiv:2304.00437 (v1), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
+arXiv:2304.00437 (v2), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Slope Limiters, MUSCL Reconstruction, and van Albada Estimates
 
 Formalizes the slope limiters, piecewise-linear MUSCL reconstruction, and analytical properties of
-the smooth van Albada limiter from Sections 1, 3, and 3.2 of Lu and Tadmor (arXiv:2304.00437v1):
+the smooth van Albada limiter from Sections 1, 3, and 3.2 of Lu and Tadmor (arXiv:2304.00437v2):
 
 1. **Minmod and $\mathrm{minmod}_\theta$ limiters**: sign-formula characterizations of `minmod`
 and `minmodTheta`

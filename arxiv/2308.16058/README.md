@@ -1,5 +1,7 @@
 # A Classification of Observation-Driven State-Space Count Models for Panel Data (`arXiv:2308.16058v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, stochastic representation, moment
 theory, and variance regime classification in Jae Youn Ahn, Himchan Jeong, Yang Lu, and
 Mario V. Wüthrich, *A Classification of Observation-Driven State-Space Count Models for

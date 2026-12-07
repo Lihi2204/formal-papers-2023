@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Ciszewski, Jakob Söhl, Ton Leenen,
    Bart van Trigt, Geurt Jongbloed, "Testing for no effect in regression problems: a permutation
-   approach", arXiv:2305.02685 (v1), https://arxiv.org/abs/2305.02685v1. Original paper copyright
+   approach", arXiv:2305.02685 (v3), https://arxiv.org/abs/2305.02685v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 
 Formalizes the regression setup and null hypothesis of Section 2.1–2.2 (`main.tex`,
 lines 139–276, Eq. (1)) of Ciszewski, Söhl, Leenen, van Trigt, and
-Jongbloed (`arXiv:2305.02685v1`):
+Jongbloed (`arXiv:2305.02685v3`):
 
 - For a predictor space $\mathcal{X}$, response $Y : \Omega \to \mathbb{R}$, and function class
   $\mathcal{F} \subseteq (\mathcal{X} \to \mathbb{R})$, `evalFamily` packages the family
@@ -41,7 +41,7 @@ Jongbloed (`arXiv:2305.02685v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.02685v1`):
+- `main.tex` (`arXiv:2305.02685v3`):
   - Section 2.1: `indepFun_evalFamily_of_indepFun`,
     `condExp_regression_eq_ae`, `regressionNullHypothesis_of_const_add_noise`.
   - Section 2.2, Eq. (1): `evalFamily`, `RegressionNullHypothesis`,
@@ -128,7 +128,7 @@ section NullHypothesis
 variable {Ω 𝒳 : Type*} [MeasurableSpace Ω]
 
 /-- Null hypothesis $H_0$ of no effect for function class $\mathcal{F}$ (Eq. (1)
-of `arXiv:2305.02685v1`): $Y$ is independent of the indexed family $(f(X))_{f \in \mathcal{F}}$. -/
+of `arXiv:2305.02685v3`): $Y$ is independent of the indexed family $(f(X))_{f \in \mathcal{F}}$. -/
 @[expose, nolint defsWithUnderscore]
 def RegressionNullHypothesis (ℱ : Set (𝒳 → ℝ)) (X : Ω → 𝒳) (Y : Ω → ℝ)
     (μ : Measure Ω) : Prop :=
@@ -277,7 +277,7 @@ theorem regressionNullHypothesis_iff_forall_finTuple {μ : Measure Ω} [IsProbab
     (comap_evalFinset_le_comap_evalFinTuple ℱ X s))
 
 /-- Adjoining all constant functions to $\mathcal{F}$ does not affect the null hypothesis $H_0$
-(Section 2.2 of `arXiv:2305.02685v1`). -/
+(Section 2.2 of `arXiv:2305.02685v3`). -/
 theorem regressionNullHypothesis_union_const {μ : Measure Ω} [IsProbabilityMeasure μ]
     {ℱ : Set (𝒳 → ℝ)} {X : Ω → 𝒳} {Y : Ω → ℝ}
     (hX : ∀ f ∈ ℱ, Measurable (fun ω ↦ f (X ω))) (hY : Measurable Y) :
@@ -340,7 +340,7 @@ section RegressionModel
 
 variable {Ω 𝒳 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳]
 
-/-- In the regression model $Y = f(X) + \epsilon$ (Section 2.1 of `arXiv:2305.02685v1`), if the
+/-- In the regression model $Y = f(X) + \epsilon$ (Section 2.1 of `arXiv:2305.02685v3`), if the
 noise $\epsilon$ is independent of $X$, then $\epsilon$ is also independent of $(g(X))_{g \in
 \mathcal{F}}$ for any class $\mathcal{F}$ of measurable functions. -/
 theorem indepFun_evalFamily_of_indepFun {ℱ : Set (𝒳 → ℝ)} (hℱ : ∀ g ∈ ℱ, Measurable g)

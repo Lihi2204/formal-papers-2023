@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salvador Pineda, Juan Miguel Morales,
    Álvaro Porras, Concepción Domínguez, "Tight Big-Ms for Optimal Transmission Switching",
-   arXiv:2306.02784, https://arxiv.org/abs/2306.02784v1. Original paper copyright (c) 2023 the
+   arXiv:2306.02784, https://arxiv.org/abs/2306.02784v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2306_02784.CostBounds
 
 Concrete 3-bus DC transmission network (`triangleGrid`) proving joint satisfiability of all
 standing assumptions and establishing the qualitative phenomena in Sections II–III of Pineda,
-Morales, Porras, and Domínguez (`arXiv:2306.02784v1`) under standard Lean axioms:
+Morales, Porras, and Domínguez (`arXiv:2306.02784v2`) under standard Lean axioms:
 
 - **Three-bus triangle network (`triangleGrid`)**: connected non-switchable tree (`0 — 2 — 1`)
   with switchable line `0` (`0 → 1`), symmetric positive capacities, nonempty all-connected
@@ -41,7 +41,7 @@ Morales, Porras, and Domínguez (`arXiv:2306.02784v1`) under standard Lean axiom
 
 ## Source correspondence
 
-Compiled source `template.tex` (`arXiv:2306.02784v1`):
+Compiled source `template.tex` (`arXiv:2306.02784v2`):
 - Sections II & III-C: `triangleGrid`, `triangleGrid_strict_cost_hierarchy`,
   `triangleGrid_joint_standing_hypotheses`, `triangleGrid_alg_joint_hypotheses`.
 - Section III-A: `triangleGrid_bmUpdate_asymmetric`, `triangleGrid_bmUpdate_strict_tightening`,

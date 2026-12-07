@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuesheng Xu,
    "Successive Affine Learning for Deep Neural Networks",
-   arXiv:2305.07996 (v1), https://arxiv.org/abs/2305.07996. Original paper copyright (c) 2023 the
+   arXiv:2305.07996 (v2), https://arxiv.org/abs/2305.07996. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Evaluation Metrics, Benchmark Target Functions, and Multi-Grade SAL Witnesses
 
 This module formalizes the evaluation metric and benchmark target functions from Section 8 of
-Yuesheng Xu, *"Successive Affine Learning for Deep Neural Networks"* (`arXiv:2305.07996v1`),
+Yuesheng Xu, *"Successive Affine Learning for Deep Neural Networks"* (`arXiv:2305.07996v2`),
 together with concrete non-degenerate multivariate witnesses for MGDL and SAL:
 
 1. **Relative squared error**: `relativeSquaredError`, `relativeSquaredError_nonneg`, and

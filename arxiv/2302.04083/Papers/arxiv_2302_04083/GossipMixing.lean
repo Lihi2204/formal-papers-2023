@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 Spectral properties of symmetric gossip matrices, operator-norm contraction of `W ^ t - P`,
 preservation of client averages across single and multiple gossip steps, one-step and unrolled
 multi-gossip consensus recurrences, and repaired perturbed-gradient variance and SAM perturbation
-drift bounds for `arXiv:2302.04083v1` (*Improving the Model Consistency of Decentralized Federated
+drift bounds for `arXiv:2302.04083v2` (*Improving the Model Consistency of Decentralized Federated
 Learning*).
 
 ## Main declarations
@@ -57,7 +57,7 @@ Learning*).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2302.04083v1`):
+From `main.tex` (`arXiv:2302.04083v2`):
 
 * Unlabelled gossip-matrix definition (`main.tex:341-348`):
   `IsGossipMatrix.eigenvalues₀_zero_eq_one`, `IsGossipMatrix.eigenvalues₀_lt_one_of_pos`,
@@ -79,7 +79,7 @@ From `main.tex` (`arXiv:2302.04083v1`):
 
 ## Formalization notes
 
-In `arXiv:2302.04083v1`, Lemma `\label{lemma:sigmag}` (`main.tex:787`) omits the client average
+In `arXiv:2302.04083v2`, Lemma `\label{lemma:sigmag}` (`main.tex:787`) omits the client average
 `(1 / m) ∑_{i=1}^m` on the left-hand side while assuming only global variance `σ_g^2`; we prove
 both the repaired client-averaged bound under `HasBoundedGlobalVariance` and the pointwise bound
 under `HasHomogeneityBound`. In Lemma `\label{lemma:deltadrift}` (`main.tex:793`), unit-norm

@@ -1,5 +1,7 @@
 # Simultaneous Perturbed Minimization of a Convergent Sequence of Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hristina Topalova and Nadia Zlateva, *"Simultaneous perturbed minimization of a convergent sequence of functions"* (`arXiv:2310.19749v1`, published as `DOI: 10.1080/02331934.2024.2386112`). All definitions, theorems, lemmata, and Section 1–4 examples are formalized without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside namespace `Papers.arxiv_2310_19749`.
 
 ## Source & Attribution

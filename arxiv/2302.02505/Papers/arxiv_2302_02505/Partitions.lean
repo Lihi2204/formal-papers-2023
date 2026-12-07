@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Seth Ireland, "A Bijection Between Strongly Stable and Totally Symmetric Partitions",
-arXiv:2302.02505 (v1), https://arxiv.org/abs/2302.02505v1. Original paper copyright (c) 2023
+arXiv:2302.02505 (v2), https://arxiv.org/abs/2302.02505v2. Original paper copyright (c) 2023
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -15,7 +15,7 @@ public import Papers.arxiv_2302_02505.Defs
 # Section 2: Multidimensional Partitions, Concrete Examples, and 2D Characterizations
 
 Formalization of Section 2 of Seth Ireland's paper *A Bijection Between Strongly Stable and
-Totally Symmetric Partitions* (`arXiv:2302.02505v1`), covering multidimensional partitions,
+Totally Symmetric Partitions* (`arXiv:2302.02505v2`), covering multidimensional partitions,
 bounding boxes $\mathcal{P}_d(n)$, hook vectors and strongly stable partitions
 $\tilde{\mathcal{B}}_d(n)$, totally symmetric partitions $\tilde{\mathcal{T}}_d(n)$, all 2D
 and 3D concrete examples, the two-dimensional characterizations via `YoungDiagram.IsStrictPartition`
@@ -53,7 +53,7 @@ and `YoungDiagram.transpose`, and an explicit witness for the Example 2.3 cell-l
 
 ## Source correspondence
 
-Corresponds to Section 2 of `main.tex` (`arXiv:2302.02505v1`,
+Corresponds to Section 2 of `main.tex` (`arXiv:2302.02505v2`,
 lines 115–231):
 - **Def 2.1 (lines 119–125)**: `Papers.arxiv_2302_02505.isPartition_iff_forall_sub_mem`.
 - **Ex 2.2 (lines 129–143)**: `Papers.arxiv_2302_02505.ferrersSevenPartition`,

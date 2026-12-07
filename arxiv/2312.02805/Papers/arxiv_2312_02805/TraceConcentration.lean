@@ -16,8 +16,8 @@ public import Papers.arxiv_2312_02805.WalkMomentBounds
 # Sparse Expected Moments and Trace Variance Concentration
 
 Sparse expected spectral moment limits (`tendsto_expected_moment_zeroDiag_sparseScaledAdj`,
-`tendsto_expected_moment_sparseScaledAdj`), trace variance concentration (`Lemma 3.7`), and
-in-probability convergence of normalized traces in the sparse regime (`arXiv:2312.02805v1`),
+`tendsto_expected_moment_sparseScaledAdj`), trace variance concentration (`Section 3.2 Lemma 2.1`),
+and in-probability convergence of normalized traces in the sparse regime (`arXiv:2312.02805v1`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -25,8 +25,7 @@ proved under standard Lean axioms.
 * `Papers.«arxiv-2312.02805».tendsto_expected_moment_zeroDiag_sparseScaledAdj`,
   `Papers.«arxiv-2312.02805».tendsto_expected_moment_sparseScaledAdj`: sparse expected moments.
 * `Papers.«arxiv-2312.02805».variance_trace_zeroDiag_sparseScaledAdj_isBigO`,
-  `Papers.«arxiv-2312.02805».variance_trace_sparseScaledAdj_isBigO`: Lemma 3.7
-  (`\label{pap1-traceconcentrate}`).
+  `Papers.«arxiv-2312.02805».variance_trace_sparseScaledAdj_isBigO`: Section 3.2 Lemma 2.1.
 * `Papers.«arxiv-2312.02805».tendstoInProb_normalizedTrace_zeroDiag_sparseScaledAdj`,
   `Papers.«arxiv-2312.02805».tendstoInProb_normalizedTrace_sparseScaledAdj`: convergence in
   probability of normalized traces.
@@ -34,9 +33,9 @@ proved under standard Lean axioms.
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`):
-* Section 3.1 (`\label{pap1-integrability}`, Eq. `(\ref{eq:limitmoments})`): sparse expected
+* Section 3.1 (Lemma 1.7, Eq. `(3.9)`): sparse expected
   moments.
-* Section 3.2 (`Lemma \ref{pap1-traceconcentrate}`): trace variance concentration and convergence
+* Section 3.2 (Lemma 2.1): trace variance concentration and convergence
   in probability.
 -/
 
@@ -227,7 +226,7 @@ theorem tendsto_expected_moment_sparseScaledAdj
       exact (mul_le_mul_of_nonneg_left hsum_rem (by positivity)).trans_eq (by dsimp [K_diag]; ring)
     simpa using hdiff0.add hzd
 
-/-! ### 2. Lemma 3.7: Sparse trace variance concentration and convergence in probability -/
+/-! ### 2. Section 3.2 Lemma 2.1: Sparse trace variance concentration and convergence -/
 
 private def sparseMat (useZeroDiag : Bool) (lam : ℝ) {N : ℕ}
     (A : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℝ :=
@@ -429,8 +428,8 @@ private lemma sparse_variance_isBigO (useZeroDiag : Bool)
             gcongr; exact (mul_le_mul_of_nonneg_left hmul_lt.le hC_pos.le).trans (le_max_right _ _)
         _ ≤ lam⁻¹ ^ k * B ^ (2 * k) * ((N + 1 : ℕ) : ℝ)⁻¹ := by gcongr; exact le_max_left _ _
 
-/-- Lemma 3.7 (`\label{pap1-traceconcentrate}`): variance of the normalized `k`-th trace of
-`zeroDiag (sparseScaledAdj lam (M (N + 1) ω))` is `O((lam * (N + 1))⁻¹)`. -/
+/-- Section 3.2 Lemma 2.1 (`main.tex:1389`): variance of the normalized `k`-th
+trace of `zeroDiag (sparseScaledAdj lam (M (N + 1) ω))` is `O((lam * (N + 1))⁻¹)`. -/
 theorem variance_trace_zeroDiag_sparseScaledAdj_isBigO
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
@@ -447,8 +446,8 @@ theorem variance_trace_zeroDiag_sparseScaledAdj_isBigO
       (fun N : ℕ ↦ (lam * ((N + 1 : ℕ) : ℝ))⁻¹) := by
   simpa [sparseMat] using sparse_variance_isBigO true hε hf hw hM k
 
-/-- Lemma 3.7 (`\label{pap1-traceconcentrate}`): variance of the normalized `k`-th trace of
-`sparseScaledAdj lam (M (N + 1) ω)` is `O((lam * (N + 1))⁻¹)`. -/
+/-- Section 3.2 Lemma 2.1 (`main.tex:1389`): variance of the normalized `k`-th
+trace of `sparseScaledAdj lam (M (N + 1) ω)` is `O((lam * (N + 1))⁻¹)`. -/
 theorem variance_trace_sparseScaledAdj_isBigO
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}

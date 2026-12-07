@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gennian Ge, Zixiang Xu, Yixuan Zhang, "A
-   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v1),
+   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v2),
    https://arxiv.org/abs/2306.14682. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Proposition 3.2 (`Allpossible`): Exhaustive `(2, 2, 2, 2, 2)` $K_5$ Classification
 
-This module completes Section 3.3 of Ge, Xu, and Zhang (`arXiv:2306.14682v1`) by classifying the
+This module completes Section 3.3 of Ge, Xu, and Zhang (`arXiv:2306.14682v2`) by classifying the
 high-star cases $k = 4$ (`classify_four_stars`) and $k = 5$ (`classify_five_stars`) and proving
 **Proposition 3.2 (`Allpossible`, `all_possible_colorType_22222`)**: under $\psi_\beta$, every copy
 of $K_5$ of color type `(2, 2, 2, 2, 2)` induces, after a permutation of `Fin 5`, the exact same
@@ -37,7 +37,7 @@ five-pair edge partition as one of the five canonical Figure 3.2 colorings `fig3
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.14682v1`, Section 3.3, Proposition 3.2
+- `main.tex` (`arXiv:2306.14682v2`, Section 3.3, Proposition 3.2
   `Allpossible` and Figure 3.2 `fig:possibleK5`).
 -/
 

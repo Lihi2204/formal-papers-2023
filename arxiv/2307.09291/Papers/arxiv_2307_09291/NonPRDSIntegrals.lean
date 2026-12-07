@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Jin, Emmanuel J. Candès, "Model-free
    selective inference under covariate shift via weighted conformal p-values", arXiv:2307.09291
-   (v1), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of the three exact 4-dimensional Lebesgue integrals in Appendix B.3
 (`\eqref{eq:prob12}`, `\eqref{eq:prob2}`, `\eqref{eq:prob3}`) of Jin and Candès
-(`arXiv:2307.09291v1`) under standard Lean axioms:
+(`arXiv:2307.09291v2`) under standard Lean axioms:
 
 - `nonPRDS_prob_one_tenth_nine_tenths`: `ℙ(p_{j₁} ≤ 1/10, p_{j₂} ≥ 9/10) = 547 / 72000`.
 - `nonPRDS_prob_one_tenth_three_fifths_lt_cal`:
@@ -38,7 +38,7 @@ Formalization of the three exact 4-dimensional Lebesgue integrals in Appendix B.
 
 ## Formalization Notes
 
-Minor intermediate display typos in Appendix B.3 (`appendix.tex` in `arXiv:2307.09291v1`) whose
+Minor intermediate display typos in Appendix B.3 (`appendix.tex` in `arXiv:2307.09291v2`) whose
 final numerical values (`547/72000`, `47/4800`, `361/72000`) are exact:
 - `appendix.tex:423,460,485`: the complementary conditions on `1 - U₂` print `\ge` instead of `\le`.
 - `appendix.tex:438`: `Unif([\tilde{W}_1, \tilde{W}_2])` has swapped endpoints.

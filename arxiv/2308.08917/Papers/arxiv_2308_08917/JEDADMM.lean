@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Swati
 Bhattacharya, K. V. S. Hari, and Yonina C. Eldar, "Unfolding for Joint Channel Estimation and Symbol
-Detection in MIMO Communication Systems", arXiv:2308.08917 (v1), https://arxiv.org/abs/2308.08917v1.
+Detection in MIMO Communication Systems", arXiv:2308.08917 (v2), https://arxiv.org/abs/2308.08917v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ public import Papers.arxiv_2308_08917.DetectionAndJEDAM
 /-!
 # JED-ADMM Alternating Direction Method of Multipliers and FLOPS Complexity
 
-Formalizes Section IV of `arXiv:2308.08917v1` (Bhattacharya, Hari, and Eldar):
+Formalizes Section IV of `arXiv:2308.08917v2` (Bhattacharya, Hari, and Eldar):
 
 1. **ADMM variable splitting and augmented Lagrangians (`Papers.arxiv_2308_08917.jed_eq_split`,
    `Papers.arxiv_2308_08917.jedUnscaledLagrangian_eq_scaled`,
@@ -73,7 +73,7 @@ Formalizes Section IV of `arXiv:2308.08917v1` (Bhattacharya, Hari, and Eldar):
 
 ## Source correspondence
 
-- `arXiv:2308.08917v1` (`doubleColumn_finalJournal_ver1.tex`), Sections IV-A and IV-B,
+- `arXiv:2308.08917v2` (`doubleColumn_finalJournal_ver1.tex`), Sections IV-A and IV-B,
   Eqs. (9)–(19), Algorithm 2, and Table III.
 
 ## Formalization Notes

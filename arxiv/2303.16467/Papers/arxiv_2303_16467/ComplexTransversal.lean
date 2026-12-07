@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Daniel McGinnis,
 "A complex analogue of the Goodman-Pollack-Wenger theorem",
-arXiv:2303.16467 (arXiv:2303.16467v1), https://arxiv.org/abs/2303.16467.
+arXiv:2303.16467 (arXiv:2303.16467v2), https://arxiv.org/abs/2303.16467.
 Original paper copyright (c) 2023 Daniel McGinnis, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 
 This module formalizes the complex analogue of the Goodman-Pollack-Wenger hyperplane transversal
 theorem from Section 3 of Daniel McGinnis, *A complex analogue of the Goodman-Pollack-Wenger
-theorem* (`arXiv:2303.16467v1`), proved completely under standard Lean axioms (`propext`,
+theorem* (`arXiv:2303.16467v2`), proved completely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 1. **Borsuk-Ulam theorem and complex unit-sphere bridge**: `borsuk_ulam` states the odd-map
@@ -71,24 +71,24 @@ theorem* (`arXiv:2303.16467v1`), proved completely under standard Lean axioms (`
 ## Source correspondence
 
 - Theorem 3.3 (`main.tex`, lines 190–192,
-  `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.borsuk_ulam`, together with the complex
+  `arXiv:2303.16467v2`): `Papers.arxiv_2303_16467.borsuk_ulam`, together with the complex
   sphere bridge (`lines 208–217`) `Papers.arxiv_2303_16467.borsuk_ulam_complex_sphere`.
 - Figure 1 (`main.tex`, lines 233–234 and 237–252,
-  `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.re_conj_lineProjScalar_mul_inner_pos`,
+  `arXiv:2303.16467v2`): `Papers.arxiv_2303_16467.re_conj_lineProjScalar_mul_inner_pos`,
   `Papers.arxiv_2303_16467.starProjection_span_singleton_eq_inner_smul`,
   `Papers.arxiv_2303_16467.re_conj_lineProjScalar_mul_of_starProjection_eq`,
   `Papers.arxiv_2303_16467.real_inner_lineProjScalar_smul_starProjection_pos`.
 - Theorem 3.4 (`main.tex`, lines 194–235,
-  `arXiv:2303.16467v1`):
+  `arXiv:2303.16467v2`):
   `Papers.arxiv_2303_16467.hasTransversal_imp_exists_isDependencyConsistent`,
   `Papers.arxiv_2303_16467.exists_isDependencyConsistent_imp_hasTransversal`,
   `Papers.arxiv_2303_16467.complex_goodman_pollack_wenger`.
 - Remark 3.2 (`main.tex`, lines 180–187 and 229,
-  `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.complex_goodman_pollack_wenger_bounded`.
+  `arXiv:2303.16467v2`): `Papers.arxiv_2303_16467.complex_goodman_pollack_wenger_bounded`.
 
 ## Formalization notes
 
-In Theorem 3.4 (`main.tex`, lines 196–199, `arXiv:2303.16467v1`), the backward direction and
+In Theorem 3.4 (`main.tex`, lines 196–199, `arXiv:2303.16467v2`), the backward direction and
 equivalences (`exists_isDependencyConsistent_imp_hasTransversal`, `complex_goodman_pollack_wenger`,
 and `complex_goodman_pollack_wenger_bounded`) assume `1 ≤ d`, `∀ F ∈ 𝓕, F.Nonempty`, and
 `∀ F ∈ 𝓕, IsCompact F` in addition to `∀ F ∈ 𝓕, Convex ℝ F`:

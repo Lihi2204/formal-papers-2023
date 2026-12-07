@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2306.06182"
     source_category: "arxiv"
     arxiv: "2306.06182"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.1137/23m1578255"
     venue: "SIAM Journal on Scientific Computing"
 

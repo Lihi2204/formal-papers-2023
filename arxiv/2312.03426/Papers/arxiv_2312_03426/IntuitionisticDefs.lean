@@ -44,19 +44,19 @@ Formalizes the intuitionistic logic foundations and internal calculi from Lyon e
 
 ## Source correspondence
 
-- `main.tex` (§1.3): `persistentValuation`, `IsIntValid`, `isIntValid_iff_kripkeEntails_empty`,
-  `isIntValid_iff_persistent`.
-- `main.tex` (§2.1): `SILSeq`, `SILDeriv`, `SILDeriv.sound`, `SILDeriv.cut`.
-- `main.tex` (§2.5): `IntNestedSeq`, `NILDeriv`,
+- `main_BSL.tex` (§1.3, lines 440–468): `persistentValuation`, `IsIntValid`,
+  `isIntValid_iff_kripkeEntails_empty`, `isIntValid_iff_persistent`.
+- `main_BSL.tex` (§2.1, lines 901–942): `SILSeq`, `SILDeriv`, `SILDeriv.sound`, `SILDeriv.cut`.
+- `main_BSL.tex` (§2.5, lines 1592–1684): `IntNestedSeq`, `NILDeriv`,
   `NILDeriv.exampleImpSelf`, `NILDeriv.sound`.
-- `main.tex` (§4.1): `nilFormula`, `forces_nilFormula_iff`.
+- `main_BSL.tex` (§4.1, line 4352): `nilFormula`, `forces_nilFormula_iff`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -109,7 +109,7 @@ def persistentValuation [Preorder W] (V : P → Set W) (hV : ∀ p, IsUpperSet (
 
 /-- Definitional expansion of `persistentValuation`. -/
 lemma persistentValuation_def [Preorder W] (V : P → Set W) (hV : ∀ p, IsUpperSet (V p)) :
-    persistentValuation V hV = fun p ↦ ⟨V p, hV p⟩ := rfl
+    persistentValuation V hV = fun p ↦ ⟨V p, hV p⟩ := by rfl
 
 /-- Membership in `persistentValuation V hV p` is membership in `V p`. -/
 @[simp]
@@ -122,14 +122,14 @@ lemma forces_persistentValuation_var [Preorder W] (V : P → Set W) (hV : ∀ p,
 
 /-- An intuitionistic formula `A : IntFormula P` is intuitionistically valid (Section 1.3) iff it
 holds at every world of every nonempty preorder Kripke model in universe `u`. -/
-def IsIntValid (A : IntFormula P) : Prop :=
+@[expose] def IsIntValid (A : IntFormula P) : Prop :=
   ∀ (W : Type u) [Nonempty W] [Preorder W] (V : P → UpperSet W), IntFormula.ValidInKripke V A
 
 /-- Definitional unfolding of `IsIntValid`. -/
 lemma isIntValid_def (A : IntFormula P) :
     IsIntValid A =
       ∀ (W : Type u) [Nonempty W] [Preorder W] (V : P → UpperSet W),
-        IntFormula.ValidInKripke V A := rfl
+        IntFormula.ValidInKripke V A := by rfl
 
 /-- `IsIntValid` coincides with canonical `IntFormula.KripkeEntails ∅`. -/
 theorem isIntValid_iff_kripkeEntails_empty (A : IntFormula P) :
@@ -150,32 +150,32 @@ def intFormulaSize : IntFormula P → ℕ
   | .and A B | .or A B | .imp A B => intFormulaSize A + intFormulaSize B + 1
 
 /-- Structural size of an atomic variable is `1`. -/
-@[simp] lemma intFormulaSize_var (p : P) : intFormulaSize (IntFormula.var p) = 1 := rfl
+@[simp] lemma intFormulaSize_var (p : P) : intFormulaSize (IntFormula.var p) = 1 := by rfl
 /-- Structural size of falsum is `1`. -/
-@[simp] lemma intFormulaSize_bot : intFormulaSize (IntFormula.bot : IntFormula P) = 1 := rfl
+@[simp] lemma intFormulaSize_bot : intFormulaSize (IntFormula.bot : IntFormula P) = 1 := by rfl
 /-- Structural size of a conjunction. -/
 @[simp] lemma intFormulaSize_and (A B : IntFormula P) :
-    intFormulaSize (A.and B) = intFormulaSize A + intFormulaSize B + 1 := rfl
+    intFormulaSize (A.and B) = intFormulaSize A + intFormulaSize B + 1 := by rfl
 /-- Structural size of a disjunction. -/
 @[simp] lemma intFormulaSize_or (A B : IntFormula P) :
-    intFormulaSize (A.or B) = intFormulaSize A + intFormulaSize B + 1 := rfl
+    intFormulaSize (A.or B) = intFormulaSize A + intFormulaSize B + 1 := by rfl
 /-- Structural size of an implication. -/
 @[simp] lemma intFormulaSize_imp (A B : IntFormula P) :
-    intFormulaSize (A.imp B) = intFormulaSize A + intFormulaSize B + 1 := rfl
+    intFormulaSize (A.imp B) = intFormulaSize A + intFormulaSize B + 1 := by rfl
 /-- Every formula has strictly positive structural size. -/
 lemma intFormulaSize_pos (A : IntFormula P) : 0 < intFormulaSize A := by cases A <;> simp
 
 /-- Finite conjunction $\bigwedge l$ of a list of intuitionistic formulas (`IntFormula.top` on
 `[]`). -/
-def intListAnd : List (IntFormula P) → IntFormula P
+@[expose] def intListAnd : List (IntFormula P) → IntFormula P
   | [] => .top
   | A :: As => A.and (intListAnd As)
 
 /-- Empty list conjunction is `IntFormula.top`. -/
-@[simp] lemma intListAnd_nil : intListAnd ([] : List (IntFormula P)) = .top := rfl
+@[simp] lemma intListAnd_nil : intListAnd ([] : List (IntFormula P)) = .top := by rfl
 /-- Cons clause for `intListAnd`. -/
 @[simp] lemma intListAnd_cons (A : IntFormula P) (As : List (IntFormula P)) :
-    intListAnd (A :: As) = A.and (intListAnd As) := rfl
+    intListAnd (A :: As) = A.and (intListAnd As) := by rfl
 
 /-- Kripke forcing of `intListAnd l` holds iff every formula in `l` is forced. -/
 @[simp]
@@ -186,15 +186,15 @@ theorem forces_intListAnd_iff [Preorder W] (V : P → UpperSet W) (w : W)
 
 /-- Finite disjunction $\bigvee l$ of a list of intuitionistic formulas (`IntFormula.bot` on
 `[]`). -/
-def intListOr : List (IntFormula P) → IntFormula P
+@[expose] def intListOr : List (IntFormula P) → IntFormula P
   | [] => .bot
   | A :: As => A.or (intListOr As)
 
 /-- Empty list disjunction is `IntFormula.bot`. -/
-@[simp] lemma intListOr_nil : intListOr ([] : List (IntFormula P)) = .bot := rfl
+@[simp] lemma intListOr_nil : intListOr ([] : List (IntFormula P)) = .bot := by rfl
 /-- Cons clause for `intListOr`. -/
 @[simp] lemma intListOr_cons (A : IntFormula P) (As : List (IntFormula P)) :
-    intListOr (A :: As) = A.or (intListOr As) := rfl
+    intListOr (A :: As) = A.or (intListOr As) := by rfl
 
 /-- Kripke forcing of `intListOr l` holds iff some formula in `l` is forced. -/
 @[simp]
@@ -224,7 +224,7 @@ lemma SILSeq.holds_iff {P : Type u} {W : Type w} [Preorder W] (V : P → UpperSe
       ((∀ A ∈ Γ, IntFormula.Forces V w A) → ∃ B ∈ Δ, IntFormula.Forces V w B) := Iff.rfl
 
 /-- Height-indexed derivability in the multi-succedent Gentzen sequent calculus $\mathsf{S(IL)}$
-(Figure `IntNUOVO`, `main.tex:777-847`). -/
+(Figure `IntNUOVO`, `main_BSL.tex:907-930`). -/
 inductive SILDerivH {P : Type u} : ℕ → SILSeq P → Prop where
   /-- Initial sequent $\Gamma, p \Rightarrow p, \Delta$. -/
   | id {n : ℕ} (p : P) (Γ Δ : Multiset (IntFormula P)) :
@@ -253,7 +253,7 @@ inductive SILDerivH {P : Type u} : ℕ → SILSeq P → Prop where
       SILDerivH (n + 1) (Γ + {A.imp B}, Δ)
 
 /-- Derivability in $\mathsf{S(IL)}$ (existential over derivation height). -/
-def SILDeriv {P : Type u} (s : SILSeq P) : Prop := ∃ n, SILDerivH n s
+@[expose] def SILDeriv {P : Type u} (s : SILSeq P) : Prop := ∃ n, SILDerivH n s
 
 /-- Characterization of `SILDeriv`. -/
 lemma silDeriv_iff {P : Type u} {s : SILSeq P} : SILDeriv s ↔ ∃ n, SILDerivH n s := Iff.rfl
@@ -887,8 +887,9 @@ theorem genId (A : IntFormula P) (Γ Δ : Multiset (IntFormula P)) :
     have h : SILDeriv (Γ + {A} + {A.imp B}, {B}) := impL hB hA
     rw [add_right_comm]; exact h
 
-/-- Cut-admissibility for $\mathsf{S(IL)}$ (`main.tex:850`): from $\Gamma \Rightarrow \Delta, A$
-and $\Gamma, A \Rightarrow \Delta$, derive $\Gamma \Rightarrow \Delta$. -/
+/-- Cut-admissibility for $\mathsf{S(IL)}$ (`main_BSL.tex:931-942`): from
+$\Gamma \Rightarrow \Delta, A$ and $\Gamma, A \Rightarrow \Delta$, derive
+$\Gamma \Rightarrow \Delta$. -/
 theorem cut {Γ Δ : Multiset (IntFormula P)} (A : IntFormula P)
     (d₁ : SILDeriv (Γ, Δ + {A})) (d₂ : SILDeriv (Γ + {A}, Δ)) : SILDeriv (Γ, Δ) := by
   obtain ⟨n₁, h₁⟩ := d₁; obtain ⟨n₂, h₂⟩ := d₂
@@ -974,24 +975,26 @@ lemma Equiv.size_eq {P : Type u} {t₁ t₂ : IntRawNestedSeq P} (h : Equiv t₁
     (fun x y xs ↦ by simp [add_left_comm]) (fun _ _ ih₁ ih₂ ↦ ih₁.trans ih₂) t₁ t₂ h
 
 /-- Setoid on `IntRawNestedSeq P` given by recursive child permutation. -/
-def setoid (P : Type u) : Setoid (IntRawNestedSeq P) :=
+@[expose] def setoid (P : Type u) : Setoid (IntRawNestedSeq P) :=
   ⟨Equiv, ⟨Equiv.refl, Equiv.symm, Equiv.trans⟩⟩
 
 end IntRawNestedSeq
 
 /-- Unordered intuitionistic nested sequents $\Sigma ::= \Gamma \Rightarrow \Delta \mid
-\Sigma, [\Sigma]_w$ (`main.tex:1478`), defined as finite rooted trees with multisets of formulas
-and multisets of children (quotient of `IntRawNestedSeq` by recursive child permutation). -/
-def IntNestedSeq (P : Type u) : Type u := Quotient (IntRawNestedSeq.setoid P)
+\Sigma, [\Sigma]_w$ (`main_BSL.tex:1678-1684`), defined as finite rooted trees with multisets of
+formulas and multisets of children (quotient of `IntRawNestedSeq` by recursive child
+permutation). -/
+@[expose] def IntNestedSeq (P : Type u) : Type u := Quotient (IntRawNestedSeq.setoid P)
 
 namespace IntNestedSeq
 
 variable {P : Type u}
 
 /-- Quotient projection from a raw tree to `IntNestedSeq P`. -/
-def ofRaw (t : IntRawNestedSeq P) : IntNestedSeq P := Quotient.mk (IntRawNestedSeq.setoid P) t
+@[expose] def ofRaw (t : IntRawNestedSeq P) : IntNestedSeq P :=
+  Quotient.mk (IntRawNestedSeq.setoid P) t
 /-- Representative extraction from `IntNestedSeq P` back to `IntRawNestedSeq P`. -/
-noncomputable def toRaw (S : IntNestedSeq P) : IntRawNestedSeq P :=
+@[expose] noncomputable def toRaw (S : IntNestedSeq P) : IntRawNestedSeq P :=
   Quotient.out (s := IntRawNestedSeq.setoid P) S
 private lemma ofRaw_toRaw (S : IntNestedSeq P) : ofRaw (toRaw S) = S :=
   Quotient.out_eq (s := IntRawNestedSeq.setoid P) S
@@ -1053,7 +1056,7 @@ def size : IntNestedSeq P → ℕ :=
   Quotient.lift IntRawNestedSeq.size (fun _ _ h ↦ h.size_eq)
 
 /-- Construct a nested sequent node from antecedent `Γ`, succedent `Δ`, and children `cs`. -/
-noncomputable def node (Γ Δ : Multiset (IntFormula P))
+@[expose] noncomputable def node (Γ Δ : Multiset (IntFormula P))
     (cs : Multiset (IntNestedSeq P)) : IntNestedSeq P :=
   Quot.liftOn cs (fun l ↦ ofRaw (.mk Γ Δ (l.map toRaw)))
     (fun _ _ h ↦ Quotient.sound (.mk (.of_perm (h.map toRaw))))
@@ -1119,16 +1122,16 @@ inductive IntNestedCtx (P : Type u) : Type u where
 namespace IntNestedCtx
 
 /-- Plug a nested sequent `S` into a context `C`. -/
-noncomputable def fill : IntNestedCtx P → IntNestedSeq P → IntNestedSeq P
+@[expose] noncomputable def fill : IntNestedCtx P → IntNestedSeq P → IntNestedSeq P
   | .hole, S => S
   | .child Γ Δ sibs C, S => node Γ Δ (sibs + {C.fill S})
 
 /-- Filling the empty context is the identity. -/
-@[simp] lemma fill_hole (S : IntNestedSeq P) : (hole : IntNestedCtx P).fill S = S := rfl
+@[simp] lemma fill_hole (S : IntNestedSeq P) : (hole : IntNestedCtx P).fill S = S := by rfl
 /-- Filling a child context constructs a node with the plugged inner context. -/
 @[simp] lemma fill_child (Γ Δ : Multiset (IntFormula P)) (sibs : Multiset (IntNestedSeq P))
     (C : IntNestedCtx P) (S : IntNestedSeq P) :
-    (child Γ Δ sibs C).fill S = node Γ Δ (sibs + {C.fill S}) := rfl
+    (child Γ Δ sibs C).fill S = node Γ Δ (sibs + {C.fill S}) := by rfl
 
 /-- Compose two nested contexts outer-to-inner. -/
 def comp : IntNestedCtx P → IntNestedCtx P → IntNestedCtx P
@@ -1146,10 +1149,10 @@ def ancAnts : IntNestedCtx P → Multiset (IntFormula P)
   | .child Γ _ _ C => Γ + C.ancAnts
 
 /-- `ancAnts` of the empty context is `0`. -/
-@[simp] lemma ancAnts_hole : (hole : IntNestedCtx P).ancAnts = 0 := rfl
+@[simp] lemma ancAnts_hole : (hole : IntNestedCtx P).ancAnts = 0 := by rfl
 /-- `ancAnts` of a child context adds the node's antecedent. -/
 @[simp] lemma ancAnts_child (Γ Δ : Multiset (IntFormula P)) (sibs : Multiset (IntNestedSeq P))
-    (C : IntNestedCtx P) : (child Γ Δ sibs C).ancAnts = Γ + C.ancAnts := rfl
+    (C : IntNestedCtx P) : (child Γ Δ sibs C).ancAnts = Γ + C.ancAnts := by rfl
 /-- `ancAnts` distributes over context composition. -/
 @[simp] lemma ancAnts_comp (C₁ C₂ : IntNestedCtx P) :
     (C₁.comp C₂).ancAnts = C₁.ancAnts + C₂.ancAnts := by
@@ -1242,7 +1245,7 @@ end IntNestedSeq
 abbrev IntNestedCtx (P : Type u) : Type u := IntNestedSeq.IntNestedCtx P
 
 /-- Derivability in the nested sequent calculus $\mathsf{N(IL)}$
-(Figure `fig:nested-calculus-Int`, `main.tex:1391-1468`). Reachability of `u` from `w` in the
+(Figure `fig:nested-calculus-Int`, `main_BSL.tex:1592-1670`). Reachability of `u` from `w` in the
 nested sequent tree splits into the distance-0 case `u = w` (`idSame`, `impLSame`) and the
 strict-descendant case (`idReach`, `impLReach`). -/
 inductive NILDeriv {P : Type u} : IntNestedSeq P → Prop where
@@ -1304,7 +1307,7 @@ namespace NILDeriv
 
 variable {P : Type u}
 
-/-- Worked example (`main.tex:1483-1499`): derivation of
+/-- Worked example (`main_BSL.tex:1686-1702`): derivation of
 $\emptyset \Rightarrow (p \supset q) \supset (p \supset q)$ in $\mathsf{N(IL)}$. -/
 theorem exampleImpSelf (p q : P) :
     NILDeriv (.node 0 {((IntFormula.var p).imp (.var q)).imp ((IntFormula.var p).imp (.var q))}
@@ -1440,7 +1443,7 @@ section NestedFormulaTranslation
 
 variable {P : Type u} {W : Type w}
 
-/-- Section 4.1 formula translation $\tau$ (`main.tex:4063`) mapping a nested sequent
+/-- Section 4.1 formula translation $\tau$ (`main_BSL.tex:4351-4352`) mapping a nested sequent
 $\Gamma \Rightarrow \Delta, [\Sigma_1], \dots, [\Sigma_n]$ to
 $\bigwedge \Gamma \supset (\bigvee \Delta \lor \bigvee_i \tau(\Sigma_i))$. -/
 noncomputable def nilFormula (S : IntNestedSeq P) : IntFormula P :=

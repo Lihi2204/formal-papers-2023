@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "Stable Densities, Fractional Integrals and the Mittag-Leffler Function",
-arXiv:2304.00526v1 (2023), https://arxiv.org/abs/2304.00526v1. Original paper copyright (c) 2023
+arXiv:2304.00526v3 (2023), https://arxiv.org/abs/2304.00526v3. Original paper copyright (c) 2023
 Nomvelo Karabo Sibisi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Stable.Cdf
 
 This module formalizes Sections 4 and 5 (specializations $\theta = 0$ and $\theta \ne 0$) of
 Nomvelo Karabo Sibisi, *Stable Densities, Fractional Integrals and the Mittag-Leffler Function*
-(`arXiv:2304.00526v1`), under standard Lean axioms.
+(`arXiv:2304.00526v3`), under standard Lean axioms.
 
 ## Main declarations
 

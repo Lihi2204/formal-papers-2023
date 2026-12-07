@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Group.LIntegral
 /-!
 # Potential-Theoretic Lower Bound for the Graph (`arXiv:2312.13800`, Section 5)
 
-This module completes Section 5 of Kern–Pleschberger (`arXiv:2312.13800v1`) under standard Lean
+This module completes Section 5 of Kern–Pleschberger (`arXiv:2312.13800v2`) under standard Lean
 axioms, establishing the almost-sure Euclidean Hausdorff dimension lower bounds for the perturbed
 graph `graphOn (fun t ↦ X t ω + f t) T` of an isotropic `α`-stable Lévy process (`α ∈ (0, 2]`)
 plus a bounded Borel drift `f`, together with a compiling genuine-carrier counterexample showing

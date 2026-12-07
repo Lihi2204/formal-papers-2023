@@ -1,24 +1,26 @@
-# Formalization of *$k$-spaces of non-domain-valued geometric points* (`arXiv:2302.01081v1`)
+# Formalization of *$k$-spaces of non-domain-valued geometric points* (`arXiv:2302.01081v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *$k$-spaces of non-domain-valued geometric points*
 - **Author(s)**: Amartya Goswami
 - **Copyright**: Copyright © 2023 Amartya Goswami (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.01081 (`arXiv:2302.01081v1`); *Applied General Topology* 25(2) (2024), 375–383
+- **Source**: https://arxiv.org/abs/2302.01081 (`arXiv:2302.01081v2`); *Applied General Topology* 25(2) (2024), 375–383
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all sound definitions, propositions, lemmas, theorems, corollaries, examples, remarks, and summary tables in `arXiv:2302.01081v1` (`Geo_k-spaces.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and includes formal counterexamples and sharp repairs for statements in `arXiv:2302.01081v1` that do not hold as written (Proposition 2.2 items 2, 3, 8, and 10, Proposition 2.12(4), and Table 1 Row 10 and Rows 12–15; see `## Formalization Notes`).
+This formalization covers all sound definitions, propositions, lemmas, theorems, corollaries, examples, remarks, and summary tables in `arXiv:2302.01081v2` (`Geo_k-spaces.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and includes formal counterexamples and sharp repairs for statements in `arXiv:2302.01081v2` that do not hold as written (Proposition 2.2 items 2, 3, 8, and 10, Proposition 2.12(4), and Table 1 Row 10 and Rows 12–15; see `## Formalization Notes`).
 
 Given a commutative semiring (or commutative ring) $A$, the *proper ideal spectrum* `ProperSpectrum A` ($\mathrm{Spi}\,A$) consists of all proper ideals $\mathfrak{a} \neq \top$ of $A$. Unlike on `PrimeSpectrum A` ($\mathrm{Spec}\,A$), the subbasic closed sets $\mathcal{V}(\mathfrak{a}) = \{\mathfrak{s} \in \mathrm{Spi}\,A \mid \mathfrak{a} \subseteq \mathfrak{s}\}$ need not be closed under finite unions, so the collection $\mathcal{C}_{\mathcal{V}} = \{\mathcal{V}(\mathfrak{a}) \mid \mathfrak{a} \in \mathrm{Idl}\,A\}$ serves as a closed subbasis generating the *$k$-topology* on `ProperSpectrum A`. The formalization establishes that `ProperSpectrum A` is quasi-compact, $T_0$, preconnected (and irreducible and connected whenever $A$ is nontrivial), quasi-sober, and spectral, and analyzes functorial pullback maps $\phi^* \colon \mathrm{Spi}\,A' \to \mathrm{Spi}\,A$ under surjective, dense-range, and localization homomorphisms.
 
 ## Formalization Notes
 
-The following formalization notes and statement discrepancies in `Geo_k-spaces.tex` (`arXiv:2302.01081v1`) are accompanied by compiling counterexamples and sharp repairs under standard Lean axioms (`Downstream results not formalized: None.`):
+The following formalization notes and statement discrepancies in `Geo_k-spaces.tex` (`arXiv:2302.01081v2`) are accompanied by compiling counterexamples and sharp repairs under standard Lean axioms (`Downstream results not formalized: None.`):
 
 1. **Section 1, lines 96–100 (type of $S$ in the Zariski vanishing locus $\mathcal{V}(S)$)**:
    $S = \{p_j\}_{j \in J}$ is introduced as a family of polynomials in $P_I = k[(x_i)_{i \in I}]$, while the vanishing condition $f_i(u) = u(f_i) = 0$ at $u \in \mathcal{R}_A(A')$ and $\mathcal{V}(S) = \{\mathfrak{p} \in \mathrm{Spec}\,A \mid S \subseteq \mathfrak{p}\}$ treat $S$ as a subset of $A$. Both forms are formalized in `GeometricPoints.lean`: `Algebra.image_fieldValuedLocus_vanishing_eq_zeroLocus` (`S : Set A`) and `Algebra.image_fieldValuedLocus_polySet_vanishing_eq_zeroLocus` (`S : Set (MvPolynomial I k)` evaluated via a presentation `π : MvPolynomial I k →ₐ[k] A`).

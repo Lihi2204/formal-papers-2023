@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 # Extensional Subsets
 
 Formalization of Section 3 ("Extensional subsets") of Iosif Petrakis,
-"Topologies of open complemented subsets" (`arXiv:2312.17095v1`), covering extensional properties
+"Topologies of open complemented subsets" (`arXiv:2312.17095v2`), covering extensional properties
 (`IsExtProp`), non-extensional predicates on rational Cauchy sequences (`RatCauchySeq`,
 `not_isExtProp_nthEq`), extensional subsets (`ExtSubset`) with `SetLike`, `PartialOrder`,
 `CompleteLattice`, and `Setoid` structures, inherited subtype inequalities, canonical subsets

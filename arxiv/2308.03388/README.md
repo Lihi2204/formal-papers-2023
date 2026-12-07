@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2308.03388v1`: *Optimal Design of Line Replaceable Units*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the system model, graph-theoretic disassembly theory, set-partitioning
 integrality analysis, column-generation pricing linearization, binary linear programming
 formulations, and algorithmic/modeling appendices from *Optimal Design of Line Replaceable Units*

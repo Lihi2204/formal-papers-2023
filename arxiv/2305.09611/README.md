@@ -1,5 +1,7 @@
 # Topological Games in Ramsey Spaces (`arXiv:2305.09611v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Julián C. Cano and Carlos A. Di Prisco, *"Topological games in Ramsey spaces"* (`arXiv:2305.09611v2`), built on `Mathlib` and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external `megatheorem` axioms.
 
 ## Source & Attribution

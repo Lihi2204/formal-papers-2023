@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laszlo E. Szabo, Marton Gomori, Zalan
-   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v1),
-   https://arxiv.org/abs/2309.01928v1. Original paper copyright (c) 2025 the author(s), licensed
+   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v3),
+   https://arxiv.org/abs/2309.01928v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,11 +14,11 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 
 /-!
-# The General Operational Schema and State Determination (`arXiv:2309.01928v1`)
+# The General Operational Schema and State Determination (`arXiv:2309.01928v3`)
 
 This module formalizes the core structural results of Sections 2 and 3 of László E. Szabó,
 Márton Gömöri, and Zalán Gyenis, *Questionable and Unquestionable in Quantum Mechanics*
-(`arXiv:2309.01928v1`):
+(`arXiv:2309.01928v3`):
 
 1. **Cardinality of $S_{\max}^M$**: $1 + M + |S_{\max}^M| = 2^M$
    (`one_add_totalOutcomes_add_card_maxConjSet`).

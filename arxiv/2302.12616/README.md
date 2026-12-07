@@ -1,10 +1,12 @@
 # Does an IRS Degrade Out-of-Band Performance?
 
-Lean 4 formalization of L. Yashvanth and Chandra R. Murthy, *"Does an IRS Degrade Out-of-Band Performance?"*, `arXiv:2302.12616v1` (IEEE 24th International Workshop on Signal Processing Advances in Wireless Communications, SPAWC 2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of L. Yashvanth and Chandra R. Murthy, *"Does an IRS Degrade Out-of-Band Performance?"*, `arXiv:2302.12616v2` (IEEE 24th International Workshop on Signal Processing Advances in Wireless Communications, SPAWC 2023).
 
 ## Formalization Notes
 
-The notes below record three formalization notes verified against the compiled source `IRS_arxiv_june.tex` of L. Yashvanth and Chandra R. Murthy, *"Does an IRS Degrade Out-of-Band Performance?"* (`arXiv:2302.12616v1`). Each entry cites the exact compiled location, states a compiling counterexample under all standing paper assumptions, and points to the sharp amended theorem in the formalization.
+The notes below record three formalization notes verified against the compiled source `IRS_arxiv_june.tex` of L. Yashvanth and Chandra R. Murthy, *"Does an IRS Degrade Out-of-Band Performance?"* (`arXiv:2302.12616v2`). Each entry cites the exact compiled location, states a compiling counterexample under all standing paper assumptions, and points to the sharp amended theorem in the formalization.
 
 ---
 
@@ -51,14 +53,14 @@ The notes below record three formalization notes verified against the compiled s
 - **Title**: *Does an IRS Degrade Out-of-Band Performance?*
 - **Author(s)**: L. Yashvanth, Chandra R. Murthy
 - **Copyright**: Copyright © 2023 L. Yashvanth, Chandra R. Murthy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.12616 (`arXiv:2302.12616v1`); DOI: https://doi.org/10.1109/SPAWC53906.2023.10304535; arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2302.12616 (`arXiv:2302.12616v2`); DOI: https://doi.org/10.1109/SPAWC53906.2023.10304535; arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers every compiled mathematical definition, theorem, proposition, and appendix derivation in `IRS_arxiv_june.tex` (`arXiv:2302.12616v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiom dependencies. Empirical Monte Carlo plots in Section IV (Figures 2–4) are outside the scope of theorem proving; the Section IV path-loss model and deployment parameters are formalized alongside the analytical results.
+This formalization covers every compiled mathematical definition, theorem, proposition, and appendix derivation in `IRS_arxiv_june.tex` (`arXiv:2302.12616v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiom dependencies. Empirical Monte Carlo plots in Section IV (Figures 2–4) are outside the scope of theorem proving; the Section IV path-loss model and deployment parameters are formalized alongside the analytical results.
 
 - **Downlink System Model, Optimal In-Band IRS Phase Alignment, and Random-Phase Invariance (Section II & Section III, Eqs. (1)–(7))**:
   - Single-antenna base stations BS-X and BS-Y serving $K$ in-band and $Q$ out-of-band (OOB) UEs in non-overlapping frequency bands in the presence of an $N$-element passive intelligent reflecting surface (IRS) with diagonal reflection matrix $\boldsymbol{\Theta} = \mathrm{diag}(e^{j\theta_1}, \dots, e^{j\theta_N})$.
@@ -78,11 +80,11 @@ This formalization covers every compiled mathematical definition, theorem, propo
 - **Theorem 2 CCDF, Stochastic Dominance (Proposition 1), Exact Finite-$N$ Dominance, and Section IV Benchmarks**:
   - Theorem 2 (Eq. (13)): closed-form CCDF $\bar{F}_{Z_N^{(Y)}}(z)$, asymmetric Laplace realization `oobGainOffsetLaw`, $\bar{F}_{Z_N^{(Y)}}(0) = 1 - 1 / (2 + N\tilde{\beta})$, and $\mathcal{O}(1/N)$ decay of the adverse-gain probability $\mathbb{P}(Z_N^{(Y)} < 0)$.
   - Proposition 1: strict first-order stochastic dominance $Z_M^{(Y)} >_{\mathrm{st}} Z_N^{(Y)}$ for $0 < N < M$ in the asymptotic Theorem 2 model (pointwise CCDF, reversed CDF, and almost-sure ordered coupling); exact finite-$N$ stochastic dominance $|h_{1,q}^{(N)}|^2 \le_{\mathrm{st}} |h_{1,q}^{(M)}|^2$ for all $0 \le N \le M$ directly on the Rayleigh fading channel model (including $|h_{2,q}|^2 \le_{\mathrm{st}} |h_{1,q}^{(N)}|^2$); exact finite-$N$ positive half-line monotonicity of $Z_N^{(Y)}$ for $0 < N \le M$; and the Section IV distance-dependent path-loss model $\beta = C_0 (d_0 / d)^\alpha$ and deployment benchmark.
-  - Three verified formalization notes in `arXiv:2302.12616v1` (Proposition 1 at $N = 0$, Proposition 1 for $0 < N < M$ on the exact correlated-Gaussian model prior to $\rho_{12} \to 0$, and the $\rho_{12}$ vs. $\sqrt{\rho_{12}}$ substitution in Appendix B Eqs. (23)–(24)) are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
+  - Three verified formalization notes in `arXiv:2302.12616v2` (Proposition 1 at $N = 0$, Proposition 1 for $0 < N < M$ on the exact correlated-Gaussian model prior to $\rho_{12} \to 0$, and the $\rho_{12}$ vs. $\sqrt{\rho_{12}}$ substitution in Appendix B Eqs. (23)–(24)) are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
-| Paper Section / Result (`arXiv:2302.12616v1`) | Lean Module | Key Declarations |
+| Paper Section / Result (`arXiv:2302.12616v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section II & Section III (Eqs. (1)–(7)) | `Papers.arxiv_2302_12616.SystemModel` | `irsPhaseMatrix`, `irsCascadedChannel`, `downlinkSignal`, `optimalPhaseConfig`, `measurable_optimalPhaseConfig`, `coherentChannelGain`, `unconfiguredChannelGain`, `beamformingRate`, `norm_irsCascadedChannel_optimalPhaseConfig`, `spectralEfficiency_irsCascadedChannel_le_beamformingRate`, `complexGaussianLaw`, `complexGaussianVecLaw`, `identDistrib_irsCascadedChannel_of_indepFun`, `identDistrib_irsCascadedChannel_of_indepFun_randomPhase`, `ergodicSEOutOfBand_eq_with_optimalPhaseConfig`, `ergodicSEInBand`, `ergodicSEOutOfBand`, `ergodicSumSEInBand`, `ergodicSumSEOutOfBand` |
 | Appendix A Rayleigh fading moment lemmas | `Papers.arxiv_2302_12616.RayleighMoments` | `map_norm_sq_complexGaussianLaw_of_pos`, `map_norm_complexGaussianLaw`, `integral_norm_sq_complexGaussianLaw`, `integral_norm_complexGaussianLaw`, `integral_norm_pow_four_complexGaussianLaw`, `iIndepFun_eval_complexGaussianVecLaw` |

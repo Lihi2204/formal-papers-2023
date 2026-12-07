@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Yashvanth, Chandra R. Murthy, "Does an
-   IRS Degrade Out-of-Band Performance?", arXiv:2302.12616 (v1),
+   IRS Degrade Out-of-Band Performance?", arXiv:2302.12616 (v2),
    https://arxiv.org/abs/2302.12616, DOI: https://doi.org/10.1109/SPAWC53906.2023.10304535.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import TauCeti.Probability.Distributions.AsymmetricLaplace.Basic
 This module formalizes Equations (10)–(12) (`\label{eq:aux_RV_defn}`, `\label{eq:snr_offset}`,
 `\label{eq:ccdf_notation}`) and Appendix B (`\label{sec:ccdf_proof}`, Equations (20)–(25)) of
 L. Yashvanth and C. R. Murthy, *"Does an IRS Degrade Out-of-Band Performance?"*
-(`arXiv:2302.12616v1`):
+(`arXiv:2302.12616v2`):
 
 1. **OOB Channel Gains, Gain Offset $Z_N^{(Y)}$, and CCDF Definitions**: `oobGainWithIRS`,
    `oobGainWithoutIRS`, `oobGainOffset`, `ccdf`, `measureCCDF`, `measureCCDF_eq_one_sub_cdf`.
@@ -70,7 +70,7 @@ L. Yashvanth and C. R. Murthy, *"Does an IRS Degrade Out-of-Band Performance?"*
 
 ## Source correspondence
 
-- `IRS_arxiv_june.tex` (`arXiv:2302.12616v1`):
+- `IRS_arxiv_june.tex` (`arXiv:2302.12616v2`):
   - Section III (`\label{sec:OOB_perf_analysis}`), Equations `\label{eq:aux_RV_defn}`,
     `\label{eq:snr_offset}`, and `\label{eq:ccdf_notation}`: `oobGainWithIRS`,
     `oobGainWithoutIRS`, `oobGainOffset`, `ccdf`, `measureCCDF`.

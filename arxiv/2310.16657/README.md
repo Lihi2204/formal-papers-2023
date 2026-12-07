@@ -1,5 +1,7 @@
 # Formalization of *The asymptotic behavior of rarely visited edges of the simple random walk* (`arXiv:2310.16657v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of **The asymptotic behavior of rarely visited edges of the simple random walk** by Ze-Chun Hu, Xue Peng, Renming Song, and Yuan Tan (`Rarely-visited-edges_2026-1-19.tex`, `arXiv:2310.16657v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

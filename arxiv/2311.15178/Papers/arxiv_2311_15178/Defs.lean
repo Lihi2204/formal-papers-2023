@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruizhong Wei, "Combinatorial Analysis of
-   Coded Caching Schemes", arXiv:2311.15178 (v1), https://arxiv.org/abs/2311.15178. Original
+   Coded Caching Schemes", arXiv:2311.15178 (v2), https://arxiv.org/abs/2311.15178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -64,7 +64,7 @@ and structural array operations for placement delivery arrays (PDAs) in centrali
 
 ## Source correspondence
 
-Corresponds to `optimal-4.tex` (`arXiv:2311.15178v1`):
+Corresponds to `optimal-4.tex` (`arXiv:2311.15178v2`):
 * Definition `\label{def-PDA}` (Section 2, lines 198–215): `Papers.arxiv_2311_15178.IsPDA`,
   `Papers.arxiv_2311_15178.ofNatGrid`, `Papers.arxiv_2311_15178.isPDA_ofNatGrid_iff`.
 * Examples `\label{e.demo}` and 2.2 (lines 130–139, 243–256): `Papers.arxiv_2311_15178.demoPDA`,

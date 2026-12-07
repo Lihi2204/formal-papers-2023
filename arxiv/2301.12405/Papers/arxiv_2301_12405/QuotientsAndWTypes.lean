@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,27 +18,27 @@ public import Papers.arxiv_2301_12405.LogicAndResizing
 /-!
 # Set Quotients, Replacement, Indexed W-Types, and Decidable Equality
 
-Chapter 2, Sections 2.10–2.11 (`univalent-foundations.tex`, lines 2062–3240) of Tom de Jong,
-*Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v1`),
-formalized under standard Lean axioms.
+Chapter 2, Sections 2.11–2.12 (`mainmatter/univalent-foundations.tex`, lines 2062–3240) of
+Tom de Jong, *Domain Theory in Constructive and Predicative Univalent Foundations*
+(`arXiv:2301.12405v8`), formalized under standard Lean axioms.
 
-## Source correspondence ( → Lean)
+## Source correspondence (TeX → Lean)
 
-- §2.10.1 (`Voevodsky-prop-trunc-func`, `prop-trunc-implies-resizing-of-VV-trunc`):
+- §2.11.1 (`Voevodsky-prop-trunc-func`, `prop-trunc-implies-resizing-of-VV-trunc`):
   `VoevodskyTrunc`, `voevodskyTruncMk`, `voevodskyTruncMap`, `truncEquivVoevodskyTrunc`,
   `smallTypeData_voevodskyTrunc`, `voevodskyTruncElimAnyUniv`.
-- §2.10.2 (`set-quotient-induction`, `eta-respects-and-effective`,
+- §2.11.2 (`set-quotient-induction`, `eta-respects-and-effective`,
   `set-quotient-universal-property`, `quotient-resizing-1`, `quotient-resizing-2`):
   `OmegaEquivRel`, `SetQuot`, `isHSet_setQuot`, `setQuotEta`, `setQuot_induction`,
   `RespectsEquivRel`, `setQuotEta_eq_iff`, `setQuotDesc`, `setQuotMapEquiv`,
   `setQuotEquivQuotient`, `small_setQuot_of_omegaResizing`,
   `propositionalResizing_of_small_setQuot_two`.
-- §2.10.3–2.10.4 (`existence-of-set-quotients`, `set-quotients-give-propositional-truncations`,
+- §2.11.3–2.11.4 (`existence-of-set-quotients`, `set-quotients-give-propositional-truncations`,
   `existence-of-small-set-quotients`): `AbstractSetQuotient`, `AbstractSetQuotient.equiv`,
   `AbstractSetQuotient.induction`, `setQuotients_give_propositionalTruncations`,
   `AbstractSetQuotient.effective`, `SetReplacementPrinciple`, `HasSmallSetQuotients`,
   `setReplacement_iff_hasSmallSetQuotients`.
-- §2.11 (`W-PCF-types`, `def:indexed-W-type`, `nonindexed-as-indexed-over-One`, `W-PCF-terms`,
+- §2.12 (`W-PCF-types`, `def:indexed-W-type`, `nonindexed-as-indexed-over-One`, `W-PCF-terms`,
   `picompact`, `emptyunitpicompact`, `coproductpicompact`, `indexedWtypedeceq'`, `Wtypedeceq`,
   `PCF-terms-have-decidable-equality`, `rightpairinj`, `eqtosubtreeeq`, `tofib`,
   `tofibtransport`, `indexedWtypedeceqtransport`): `natEquivWType`, `simpleTypeEquivWType`,
@@ -295,12 +295,8 @@ theorem propositionalResizing_of_small_setQuot_two.{v, u}
       (isSubsingleton_of_invertibleData (InvertibleData.ofEquiv e.symm) fun a b ↦ (d a b).down),
      fun hp ↦ ⟨fun a b ↦ ⟨e.injective
       ((isSubsingleton_setQuot_twoOrPropEquivRel_iff P).mpr hp (e a) (e b))⟩⟩⟩
-  by_cases hp : Nonempty P
-  · let p₀ : P := Classical.choice hp
-    exact ⟨fun _ ↦ p₀, fun _ ↦ Classical.choice (hiff.mpr ⟨p₀⟩),
-      fun _ ↦ Subsingleton.elim _ _, fun _ ↦ hP.elim _ _⟩
-  · exact ⟨fun d ↦ False.elim (hp (hiff.mp ⟨d⟩)), fun p ↦ False.elim (hp ⟨p⟩),
-      fun d ↦ False.elim (hp (hiff.mp ⟨d⟩)), fun p ↦ False.elim (hp ⟨p⟩)⟩
+  exact ⟨fun d ↦ Classical.choice (hiff.mp ⟨d⟩), fun p ↦ Classical.choice (hiff.mpr ⟨p⟩),
+    fun _ ↦ Subsingleton.elim _ _, fun _ ↦ hP.elim _ _⟩
 
 /-! ## Abstract set quotients, truncations, and set replacement -/
 

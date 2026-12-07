@@ -1,5 +1,7 @@
 # The Odd Hummer Principle (`arXiv:2308.02684v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sergio Fernandez de soto Guerrero, *The Odd Hummer Principle* (`arXiv:2308.02684v2`), studying CATO (Cut And Turn Over) and DATO (Deal And Turn Over) card shuffles as signed-permutation group actions and establishing Hummer's principle, its odd-deck generalization, Baby Hummer invariants, three-attribute reconstruction laws, and odd-packet-flip alternation principles.
 
 ## Source & Attribution

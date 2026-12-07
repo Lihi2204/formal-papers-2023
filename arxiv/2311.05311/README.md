@@ -1,5 +1,7 @@
 # Newton-GSOR Method for Solving Large-Scale Unconstrained Optimization Problems (`arXiv:2311.05311`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (with standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) of the
 analytical framework, iterative schemes, convergence guarantees, and benchmark test objectives from
 Ray and Saha's preprint on the Newton-GSOR method.
@@ -179,7 +181,7 @@ The following minor formatting slips in the compiled TeX are adjusted silently i
 * **Authors**: Santoshi Subhalaxmi Ray and Manideepa Saha
 * **Copyright**: Copyright © 2023 Santoshi Subhalaxmi Ray and Manideepa Saha (retained by the
   authors under the source license; no copyright notice appears inside `SubS23.tex`)
-* **Source**: <https://arxiv.org/abs/2311.05311> (`arXiv:2311.05311`, staged source dated
+* **Source**: <https://arxiv.org/abs/2311.05311> (`arXiv:2311.05311v1`, staged source dated
   `2023-11-09` in `SOURCE_LICENSE.txt`; no `vN` version suffix is recorded in the staged source)
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   <https://creativecommons.org/licenses/by/4.0/> (legal text:

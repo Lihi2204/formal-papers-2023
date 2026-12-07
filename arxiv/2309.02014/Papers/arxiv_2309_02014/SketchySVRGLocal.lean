@@ -49,7 +49,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source notes and errata
 
 * Formalized from the compiled (`\preprintfalse`) JMLR revision of `arXiv:2309.02014`
-  (dated `2023-09-05`; distinct from `arXiv:2309.02014v2` cited in `main.tex:131`), including
+  (dated `2023-09-05`; distinct from `arXiv:2309.02014v3` cited in `main.tex:131`), including
   compiled Appendix A (`proofs_appendix.tex` lines 866–922).
 * In `theory.tex` (`\label{thm:sksvrg_loc_con}`, lines 657–663, and `\label{cor:sksvrg_fast_glm}`,
   lines 683–687, `arXiv:2309.02014`), the outer iteration count omits `F(w₀) - F(w_⋆)` inside

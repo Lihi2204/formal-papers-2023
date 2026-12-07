@@ -15,28 +15,30 @@ public import Papers.arxiv_2305_18749.ReverseFarkas
 import TauCeti.Analysis.Convex.EffectiveDomain
 
 /-!
-# KKT Characterization and Erratum Witness (arXiv:2305.18749v1)
+# KKT Characterization and Counterexample Witnesses (arXiv:2305.18749v1)
 
-Formalization of `Proposition \ref{prop4}` (`main.tex`, Section 5,
-lines 2189–2276), together with the erratum counterexample and universal negation for the literal
-formulation of `Proposition \ref{prop4}(ii)`, from N. Dinh, M. A. Goberna, and M. Volle,
-*Around a Farkas type Lemma* (`arXiv:2305.18749v1`).
+Formalization of Proposition 5.4 (`main.tex`, Section 5,
+lines 2189–2276), together with counterexamples and universal negations for the literal
+formulation of Proposition 5.4(ii) and for the empty-index case `I = \emptyset`, from N. Dinh,
+M. A. Goberna, and M. Volle, *Around a Farkas type Lemma* (`arXiv:2305.18749v1`).
 
 ## Main declarations
 
 * `Papers.arxiv_2305_18749.prop4_literal_ii_counterexample`: witness on `ℝ` using
-  `TauCeti.negSqrtRay` showing literal `Proposition \ref{prop4}(ii)` (`J ∈ \mathcal{J}`,
+  `TauCeti.negSqrtRay` showing literal Proposition 5.4(ii) (`J ∈ \mathcal{J}`,
   `\lambda_j \ge 0`) fails when `\partial f_j(\overline{x}) = \emptyset` at `\lambda_j = 0`.
 * `Papers.arxiv_2305_18749.prop4_literal_ii_false`: universal negation of literal
-  `Proposition \ref{prop4}` `(i) ↔ (ii)` under all standing and local hypotheses.
+  Proposition 5.4 `(i) ↔ (ii)` under all standing and local hypotheses.
 * `Papers.arxiv_2305_18749.prop4`: repaired KKT characterization with
   strictly positive multipliers on `J : Finset I`.
 * `Papers.arxiv_2305_18749.prop4_nonempty_finset`: `[Nonempty I]` variant matching
   `J ∈ \mathcal{J}` via `J.filter (fun j ↦ 0 < lam j)`.
+* `Papers.arxiv_2305_18749.prop4_nonempty_finset_empty_false`: counterexample showing the
+  `J ∈ \mathcal{J}` (`J.Nonempty`) formulation fails when `I = \emptyset`.
 
 ## Formalization Notes
 
-* In `main.tex` (lines 2189–2247, `Proposition \ref{prop4}`),
+* In `main.tex` (lines 2189–2247, Proposition 5.4),
   published `(ii)` quantifies over `J ∈ \mathcal{J}` and `\lambda_j \ge 0` with
   `\sum_{j \in J} \lambda_j \partial f_j(\overline{x})`, whereas the proof (lines 2235–2244)
   restricts the sum to `J_0 := \{j \in J : \lambda_j > 0\}` and invokes the empty-sum convention
@@ -44,6 +46,10 @@ formulation of `Proposition \ref{prop4}(ii)`, from N. Dinh, M. A. Goberna, and M
   `0 \cdot \emptyset = \emptyset` collapses the full sum to `\emptyset`. Formalized in
   `prop4_literal_ii_counterexample` and `prop4_literal_ii_false`, with repaired equivalences in
   `prop4` and `prop4_nonempty_finset`.
+* Because `\mathcal{J}` is the family of nonempty finite subsets of `I`, Proposition 5.4 with
+  `J ∈ \mathcal{J}` also fails when `I = \emptyset` (`prop4_nonempty_finset_empty_false`).
+  `prop4` omits `[Nonempty I]` by allowing `J = \emptyset`, while `prop4_nonempty_finset`
+  makes `[Nonempty I]` explicit.
 -/
 
 public section
@@ -410,16 +416,16 @@ private lemma isOptimalPerturbed_of_lagrangian_subdifferential {I X : Type*}
 
 end Helpers
 
-/-! ### Proposition 4: KKT characterization and literal `(ii)` erratum witness -/
+/-! ### Proposition 5.4: KKT characterization and literal `(ii)` counterexample witness -/
 
 section OptimalityAndKKT
 
 variable {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
   [IsTopologicalAddGroup X] [ContinuousSMul ℝ X] [LocallyConvexSpace ℝ X]
 
-/-- Counterexample to the literal formulation of `Proposition \ref{prop4}(ii)` with
+/-- Counterexample to the literal formulation of Proposition 5.4(ii) with
 `J ∈ \mathcal{J}` and `\lambda_j \ge 0`: taking `C = [0, 1]`, `f_ () = negSqrtRay`, `f x = x`,
-`x^* = 0`, and `\overline{x} = 0`, all hypotheses of `Proposition \ref{prop4}` and literal
+`x^* = 0`, and `\overline{x} = 0`, all hypotheses of Proposition 5.4 and literal
 `(iii)` hold, yet `\partial f_{()}(0) = \emptyset` forces the Minkowski sum in literal `(ii)` to
 be empty for every nonempty `J : Finset Unit`. -/
 theorem prop4_literal_ii_counterexample :
@@ -530,7 +536,7 @@ theorem prop4_literal_ii_counterexample :
     rw [hsum_empty, Set.add_empty] at hmem; exact hmem
   exact ⟨⟨hCne, hCcl, hCc, hf_, hf, hcl, hxBar_mem, by simp, hopt⟩, hlit_iii, hno_ii⟩
 
-/-- Explicit universal negation of the literal `Proposition \ref{prop4}` `(i) ↔ (ii)` equivalence
+/-- Explicit universal negation of the literal Proposition 5.4 `(i) ↔ (ii)` equivalence
 over nonempty `J : Finset Unit` and `0 ≤ lam j`, proved from `prop4_literal_ii_counterexample`. -/
 theorem prop4_literal_ii_false :
     ¬ ∀ (C : Set ℝ) (f_ : Unit → ℝ → EReal) (f : ℝ → EReal)
@@ -553,7 +559,7 @@ theorem prop4_literal_ii_false :
   rcases hw with ⟨⟨hCne, hCcl, hCc, hf_, hf, hcl, hxBar, hxBar_dom, hopt⟩, _, hno_ii⟩
   exact hno_ii ((hall _ _ _ _ _ hCne hCcl hCc hf_ hf hcl hxBar hxBar_dom).1 hopt)
 
-/-- **Proposition 4** (`\label{prop4}`, Repaired KKT characterization): assuming
+/-- **Proposition 5.4** (`prop4`, Repaired KKT characterization): assuming
 `epi f^\star + charCone C f_` is weak-$*$ × `ℝ` closed, `\overline{x} ∈ A ∩ dom f`, and
 `x^* ∈ X^*`, optimality of `\overline{x}` for `(P_{x^*})` is equivalent to the KKT condition with
 strictly positive multipliers on `J : Finset I` and to the Lagrangian subdifferential condition. -/
@@ -688,6 +694,81 @@ theorem prop4_nonempty_finset [Nonempty I] {C : Set X} {f_ : I → X → EReal} 
     rintro ⟨J, -, lam, hlam, hsub, hcomp⟩
     exact isOptimalPerturbed_of_lagrangian_subdifferential hf hxBar hxBar_dom hlam hsub hcomp
   tfae_finish
+
+/-- Counterexample to Proposition 5.4 (`prop4_nonempty_finset`) when `I` is empty: for
+`C = \{0\}`, `f = 0`, `\overline{x} = 0`, and `x^\ast = 0`, `(i)` holds, yet `(ii')` and `(iii')`
+with `J.Nonempty` fail because `I = \emptyset` admits no nonempty finite subset `J`. -/
+theorem prop4_nonempty_finset_empty_false :
+    ¬ ∀ (I : Type) (C : Set ℝ) (f_ : I → ℝ → EReal) (f : ℝ → EReal)
+        (xBar : ℝ) (xStar : WeakDual ℝ ℝ),
+      C.Nonempty → IsClosed C → Convex ℝ C → (∀ i : I, IsLscConvexProper (f_ i)) →
+      IsLscConvexProper f →
+      IsClosed ({p : WeakDual ℝ ℝ × ℝ |
+        fenchelConjugate (weakDualPairing ℝ ℝ).flip f p.1 ≤ (p.2 : EReal)} +
+        charCone C f_) →
+      xBar ∈ solutionSet C f_ → f xBar ≠ ⊤ →
+      (IsOptimalPerturbed C f_ f xStar xBar →
+        ∃ J : Finset I, J.Nonempty ∧ ∃ lam : I → ℝ,
+          (∀ j ∈ J, 0 ≤ lam j) ∧
+          xStar ∈ subdifferential (weakDualPairing ℝ ℝ).flip f xBar + normalCone C xBar +
+            ∑ j ∈ J.filter (fun j ↦ 0 < lam j),
+              lam j • subdifferential (weakDualPairing ℝ ℝ).flip (f_ j) xBar ∧
+          (∀ j ∈ J, (lam j : EReal) * f_ j xBar = 0)) := by
+  intro hall
+  let f_ : Empty → ℝ → EReal := Empty.elim
+  have hchar : charCone ({(0 : ℝ)} : Set ℝ) f_ = (univ : Set (WeakDual ℝ ℝ)) ×ˢ Ici (0 : ℝ) := by
+    have hepi_empty : epiUnion f_ = ∅ := by
+      ext p; simp only [mem_epiUnion_iff, mem_empty_iff_false, iff_false]
+      rintro ⟨i, -⟩; exact i.elim
+    have hhull_bot : PointedCone.hull ℝ (epiUnion f_) = ⊥ := by
+      rw [hepi_empty]; exact eq_bot_iff.2 (Submodule.span_le.2 (empty_subset _))
+    rw [charCone_eq_add, hhull_bot, Submodule.bot_coe, Set.add_singleton]
+    simp only [add_zero, image_id']
+    ext ⟨φ, r⟩
+    simp only [mem_ofPred_eq, mem_prod, mem_univ, mem_Ici, true_and]
+    have hconj : fenchelConjugate (weakDualPairing ℝ ℝ).flip (erealIndicator {(0 : ℝ)}) φ = 0 := by
+      refine le_antisymm (fenchelConjugate_le _ fun x ↦ ?_) ?_
+      · by_cases hx : x = 0
+        · subst hx; simp
+        · rw [erealIndicator_of_notMem (by simpa using hx)]
+          simp
+      · have h0 := sub_le_fenchelConjugate (weakDualPairing ℝ ℝ).flip (erealIndicator {(0 : ℝ)}) 0 φ
+        rw [weakDualPairing_flip_apply, map_zero, EReal.coe_zero,
+          erealIndicator_of_mem (mem_singleton (0 : ℝ)), sub_zero] at h0
+        exact h0
+    rw [hconj, EReal.coe_nonneg]
+  have hcl : IsClosed ({p : WeakDual ℝ ℝ × ℝ |
+      fenchelConjugate (weakDualPairing ℝ ℝ).flip (0 : ℝ → EReal) p.1 ≤ (p.2 : EReal)} +
+      charCone ({(0 : ℝ)} : Set ℝ) f_) := by
+    rw [epigraph_fenchelConjugate_zero_weakDualPairing, hchar]
+    have heq : ({(0 : WeakDual ℝ ℝ)} ×ˢ Ici (0 : ℝ)) +
+        ((univ : Set (WeakDual ℝ ℝ)) ×ˢ Ici (0 : ℝ)) =
+        (univ : Set (WeakDual ℝ ℝ)) ×ˢ Ici (0 : ℝ) := by
+      ext ⟨φ, r⟩
+      simp only [Set.mem_add, mem_prod, mem_singleton_iff, mem_Ici, mem_univ, true_and, Prod.exists]
+      constructor
+      · rintro ⟨_, r₁, ⟨rfl, hr₁⟩, φ₂, r₂, hr₂, hsum⟩
+        have h2 := congrArg Prod.snd hsum
+        dsimp only [Prod.snd_add] at h2
+        linarith
+      · intro hr
+        exact ⟨0, 0, ⟨rfl, le_rfl⟩, φ, r, hr, by ext <;> simp⟩
+    rw [heq]
+    exact isClosed_univ.prod isClosed_Ici
+  have hmem0 : (0 : ℝ) ∈ solutionSet ({(0 : ℝ)} : Set ℝ) f_ :=
+    mem_solutionSet_iff.2 ⟨rfl, fun i ↦ i.elim⟩
+  have hopt : IsOptimalPerturbed ({(0 : ℝ)} : Set ℝ) f_ (0 : ℝ → EReal) 0 0 :=
+    isOptimalPerturbed_iff.2 ⟨hmem0, fun x _ ↦ by
+      change (0 : EReal) - (((0 : WeakDual ℝ ℝ) 0 : ℝ) : EReal) ≤
+        (0 : EReal) - (((0 : WeakDual ℝ ℝ) x : ℝ) : EReal)
+      have hx0 : (0 : WeakDual ℝ ℝ) x = 0 := rfl
+      have h00 : (0 : WeakDual ℝ ℝ) 0 = 0 := rfl
+      rw [hx0, h00]⟩
+  have h := hall Empty {(0 : ℝ)} f_ (0 : ℝ → EReal) 0 0 ⟨0, rfl⟩ isClosed_singleton
+    (convex_singleton 0) (fun i ↦ i.elim) isLscConvexProper_zero hcl
+    hmem0 EReal.zero_ne_top hopt
+  rcases h with ⟨J, ⟨j, -⟩, -⟩
+  exact j.elim
 
 end OptimalityAndKKT
 

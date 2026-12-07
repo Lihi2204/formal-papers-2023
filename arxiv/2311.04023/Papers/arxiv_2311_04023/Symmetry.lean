@@ -43,7 +43,7 @@ of weight-dependent random connection models* (`arXiv:2311.04023`).
 ## Source correspondence
 
 - `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex`
-  (Sections 2–3, `arXiv:2311.04023v2`):
+  (Sections 2–3, `arXiv:2311.04023v3`):
   - Spatial homogeneity of $G(r, x)$ and $L(r, c)$: `localCrossingProbReal_eq_origin`,
     `shiftedLongEdgeProbReal_eq`, `covariance_localCrossing_eq`.
   - Void-ball bound $\mathbb{P}_\lambda(C(r)) \le 1 - \exp(-\lambda |B(0, r)|)$:

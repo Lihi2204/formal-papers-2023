@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Naoki Marumo, Takeru Matsuda, and Yuto Miyatake, "Modelling the discretization error of initial
-value problems using the Wishart distribution", arXiv:2306.04084 (v1),
-https://arxiv.org/abs/2306.04084v1. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
+value problems using the Wishart distribution", arXiv:2306.04084 (v2),
+https://arxiv.org/abs/2306.04084v2. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
 and Yuto Miyatake, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ This module formalizes the root-incident edge block-coordinate ascent subproblem
 PSD projection certification for its closed-form solution, and two concrete `Fin 2` counterexamples
 to compiled-source discrepancies in Section 3.2 of Naoki Marumo, Takeru Matsuda, and Yuto
 Miyatake, *Modelling the discretization error of initial value problems using the Wishart
-distribution* (`arXiv:2306.04084v1`).
+distribution* (`arXiv:2306.04084v2`).
 
 1. **Root-incident edge subproblem and Proposition 2**:
    For an edge `e = (0, j)` incident to the root (`i = 0`, `j ≠ 0`) with positive-definite base
@@ -61,7 +61,7 @@ All declarations live in `namespace Papers.arxiv_2306_04084`.
 
 ## Source correspondence
 
-* `arxiv_v2.tex` (`arXiv:2306.04084v1`, Section 3.2):
+* `arxiv_v2.tex` (`arXiv:2306.04084v2`, Section 3.2):
   * Equation `\eqref{sub_opt_problem_0j}` (lines 528–537): `subproblemTwoFeasible`,
     `subproblemTwoObj`.
   * Proposition 2 (lines 539–545): `subproblemTwoSol`, `subproblemTwoSol_feasible`,

@@ -31,8 +31,9 @@ import Mathlib.Data.Fintype.Pi
 /-!
 # Lasserre Systems, Multiset Formulations, and $\mathcal{K}$-Isomorphism Equivalences
 
-Formalizes Appendix A (`app:lasserre`), Section 3.3 (`sec:connection-lasserre`), Remark
-`rem:num-vertices`, and Appendix B.2 (`app:thm:lasserre-iso`) of `arXiv:2302.10538`:
+Formalizes Appendix A (Lemma A.1 / `app:lasserre`), Section 3.2 (Remark 3.7 / `rem:num-vertices`),
+and Section 3.3 (Theorems 3.8, 3.9 / `sec:connection-lasserre`) of `final-theoretics.tex`
+(`arXiv:2302.10538v3`):
 * Multiset-indexed Lasserre system `SharpMultisetLasserreSol` with sharp index bound `t - 1` in
   `(ao6)`–`(ao7)`, and equivalence with `LasserreEquiv`
   (`sharpMultisetLasserreEquiv_iff_lasserreEquiv`).
@@ -41,11 +42,12 @@ Formalizes Appendix A (`app:lasserre`), Section 3.3 (`sec:connection-lasserre`),
 * Equal-cardinality consequences (`KIsomorphismMatrix.card_eq_card`, `KIsomorphic.card_eq_card`)
   and equivalence between complex and real $\mathcal{S}_+$-isomorphism
   (`kIsomorphic_sPlus_iff_realSPlus`).
-* Main Section 3.3 characterizations: `lasserreEquiv_iff_kIsomorphic_sPlus`,
-  `lasserreEquiv_iff_kIsomorphic_realSPlus`, and `lasserrePlusEquiv_iff_kIsomorphic_dnn`.
+* Main Section 3.3 characterizations: `lasserreEquiv_iff_kIsomorphic_sPlus` (Theorem 3.8),
+  `lasserreEquiv_iff_kIsomorphic_realSPlus`, and `lasserrePlusEquiv_iff_kIsomorphic_dnn`
+  (Theorem 3.9).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -197,7 +199,7 @@ end LinearAlgebraHelpers
 section AppendixALasserre
 
 /-- Total size $|\alpha| = \sum_p \alpha_p$ of a multiset `α : αType →₀ ℕ`. -/
-def multisetCard {αType : Type*} (s : αType →₀ ℕ) : ℕ := s.sum fun _ c ↦ c
+@[expose] def multisetCard {αType : Type*} (s : αType →₀ ℕ) : ℕ := s.sum fun _ c ↦ c
 
 lemma multisetCard_def {αType : Type*} (s : αType →₀ ℕ) : multisetCard s = s.sum fun _ c ↦ c := rfl
 
@@ -226,7 +228,7 @@ lemma card_support_le_multisetCard {αType : Type*} (s : αType →₀ ℕ) :
   exact Finset.sum_le_sum fun x hx ↦ Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hx)
 
 /-- Indicator multiset $\delta_I \in \mathbb{N}^{V \times W}$ of a finite set `I`. -/
-noncomputable def indicatorMultiset {αType : Type*} (I : Finset αType) : αType →₀ ℕ :=
+@[expose] noncomputable def indicatorMultiset {αType : Type*} (I : Finset αType) : αType →₀ ℕ :=
   ∑ p ∈ I, Finsupp.single p 1
 
 lemma indicatorMultiset_def {αType : Type*} (I : Finset αType) :
@@ -260,7 +262,7 @@ private lemma support_smul_pos_nat {αType : Type*} {c : ℕ} (hc : 0 < c) (s : 
 
 /-- A multiset $\alpha \in \mathbb{N}^{V \times W}$ is a partial isomorphism if its support
 is a partial isomorphism between `G` and `H`. -/
-def IsPartialIsoMultiset {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W)
+@[expose] def IsPartialIsoMultiset {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W)
     (α : V × W →₀ ℕ) : Prop := IsPartialIso G H α.support
 
 lemma isPartialIsoMultiset_def {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W)
@@ -299,7 +301,7 @@ structure SharpMultisetLasserreSol (t : ℕ) {V W : Type*} [Fintype V] [Fintype 
   zero_eq_one : val 0 = 1
 
 /-- Feasibility of the multiset-indexed level-`t` Lasserre relaxation. -/
-def SharpMultisetLasserreEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
+@[expose] def SharpMultisetLasserreEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   let _ : Fintype V := Fintype.ofFinite V; let _ : Fintype W := Fintype.ofFinite W
   let _ : DecidableEq V := Classical.decEq V; let _ : DecidableEq W := Classical.decEq W
@@ -463,7 +465,7 @@ theorem sharpMultisetLasserreEquiv_iff_lasserreEquiv {t : ℕ} (ht : 1 ≤ t) {V
               zero_eq_one := by simpa using y.empty_eq_one }⟩
 
 /-- Literal shifted PSD condition from `(ao6)` of Appendix A using index bound `2 * t - 2`. -/
-def LiteralTruncatedShiftPSD (t : ℕ) {V W : Type*} (z : (V × W →₀ ℕ) → ℝ) : Prop :=
+@[expose] def LiteralTruncatedShiftPSD (t : ℕ) {V W : Type*} (z : (V × W →₀ ℕ) → ℝ) : Prop :=
   ∀ p : V × W, (Matrix.of fun α β : {α : V × W →₀ ℕ // multisetCard α ≤ 2 * t - 2} ↦
     z (α.1 + β.1 + Finsupp.single p 1)).PosSemidef
 

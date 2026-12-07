@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saptarshi Roy, Amit Mitra, and N K Archak,
    "On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for
-   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v1), https://arxiv.org/abs/2301.03229.
+   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v2), https://arxiv.org/abs/2301.03229.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,10 +22,10 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
 /-!
-# Counterexamples Documenting Unstated Side Conditions in arXiv:2301.03229v1
+# Counterexamples Documenting Unstated Side Conditions in arXiv:2301.03229v2
 
 Formal counterexamples demonstrating four standing-assumption-compliant edge cases across three
-categories in `arXiv:2301.03229v1`, clarifying the exact regularity conditions required for
+categories in `arXiv:2301.03229v2`, clarifying the exact regularity conditions required for
 strong consistency and asymptotic normality of the 2-dimensional sinusoidal LAD estimator:
 
 1. **Zero-amplitude unidentifiability and singular information matrix**: when $(A^0, B^0) = (0, 0)$,

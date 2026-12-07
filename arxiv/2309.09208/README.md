@@ -1,5 +1,7 @@
 # Data-Driven Control of Nonlinear Systems from Input-Output Data
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Xiaoyan Dai, Claudio De Persis, Nima Monshizadeh, Pietro Tesi
 - **Title**: *Data-driven control of nonlinear systems from input-output data*
 - **Source**: `arXiv:2309.09208v1` (IEEE Conference on Decision and Control (CDC), 2023, pp. 1018–1023, DOI: `10.1109/CDC49753.2023.10384071`)

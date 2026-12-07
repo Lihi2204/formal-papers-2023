@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oussama Sifour, Soulaimane Berkane,
    Abdelhamid Tayebi, "Modeling of Four-Winged Micro Ornithopters Inspired by Dragonflies",
-   arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187. Original paper copyright (c) 2023
+   arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ Formalizes the structural skew-symmetry / passivity identity
 $\xi^\top (\dot{\mathbf{C}}(\mathfrak{g}, \xi) - 2 \mathbf{D}(\mathfrak{g}, \xi)) \xi = 0$
 and the instantaneous mechanical energy balance
 $\frac{d}{dt}(T + U) = \xi^\top F_{\mathrm{ext}}$ for both the paper and physical full dynamical
-models of `arXiv:2301.03187v1`, proved under standard Lean axioms:
+models of `arXiv:2301.03187v2`, proved under standard Lean axioms:
 
 - **Structural passivity**: `passivity_quadForm`.
 - **Potential & mechanical energy balance**: `hasDerivAt_totalPotentialEnergy`,

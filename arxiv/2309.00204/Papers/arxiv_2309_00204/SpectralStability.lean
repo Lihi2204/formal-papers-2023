@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Miller, Alexander K. Y. Tam, Robert
    Marangell, Martin Wechselberger, Bronwyn H. Bradshaw-Hajek, "Analytic shock-fronted solutions
-   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v1),
+   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v2),
    https://arxiv.org/abs/2309.00204. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Remarks 1--2, the full spectral decomposition of the linearised operator `L(ū)`
 `L²((-∞, 0); ℂ)`, and a joint non-vacuity verification at the running parameter values
 `(a, b) = (1/5, 2/5)` for all `k > 0`, from Section 2.4.2 of Miller, Tam, Marangell,
 Wechselberger, and Bradshaw-Hajek, *Analytic shock-fronted solutions to a reaction--diffusion
-equation with negative diffusivity* (`arXiv:2309.00204v1`). All results are proved under standard
+equation with negative diffusivity* (`arXiv:2309.00204v2`). All results are proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v1`):
+* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v2`):
   - Section 2.4.2 (`subsubsection:TWS_Stability`): Theorem (`th:stability`), Remarks 1--2, and
     Figure 8 (`figure:allConditions`).
 

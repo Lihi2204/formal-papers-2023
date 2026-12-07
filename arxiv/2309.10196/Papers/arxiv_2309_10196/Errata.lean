@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudhir R. Ghorpade, Rati Ludhani, "On the
    Minimum Distance, Minimum Weight Codewords, and the Dimension of Projective Reed-Muller
-   Codes", arXiv:2309.10196 (v1), https://arxiv.org/abs/2309.10196, DOI:
+   Codes", arXiv:2309.10196 (v2), https://arxiv.org/abs/2309.10196, DOI:
    https://doi.org/10.3934/amc.2023035. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes genuine-carrier counterexamples to statement/formula discrepancies in Sudhir R.
 Ghorpade and Rati Ludhani, *"On the Minimum Distance, Minimum Weight Codewords, and the Dimension
-of Projective Reed-Muller Codes"* (`arXiv:2309.10196v1`), together with a concrete joint
+of Projective Reed-Muller Codes"* (`arXiv:2309.10196v2`), together with a concrete joint
 non-vacuity benchmark on $\mathrm{PRM}_3(4, 2)$ over $\mathbb{Z}/3\mathbb{Z}$, under standard Lean
 axioms.
 

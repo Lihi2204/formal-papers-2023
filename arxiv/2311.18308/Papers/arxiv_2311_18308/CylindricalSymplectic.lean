@@ -27,7 +27,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 Formalization of the $x_3$-dependent cylindrical symplectic reduction and the cylindrical disc and
 annulus eigenmode solution classes $\mathbb{Y}_E$, $\mathbb{Y}_{NS}$, $\mathbb{Z}_E$, and
 $\mathbb{Z}_{NS}$ from Section 3 of Yongqian Han, *Symplectic Representation and Turbulent Global
-Solutions of Incompressible Navier-Stokes Equations in $\mathbb{R}^3$* (`arXiv:2311.18308v1`),
+Solutions of Incompressible Navier-Stokes Equations in $\mathbb{R}^3$* (`arXiv:2311.18308v2`),
 under standard Lean axioms, complementing `RadialSymplectic` (`symplecticBeltramiField`,
 `symplecticBeltramiFlow`), `CylindricalHeat2R` ($\mathbb{X}_E^{2R}$, $\mathbb{X}_{NS}^{2R}$),
 `DiscBesselSpectrum`, `AnnulusSturmLiouvilleSpectrum`, and `AnnulusDirichletSpectrum`.
@@ -56,7 +56,7 @@ under standard Lean axioms, complementing `RadialSymplectic` (`symplecticBeltram
 
 ## Source correspondence
 
-* Section 3 (`main.tex`, `arXiv:2311.18308v1`, lines 362–528):
+* Section 3 (`main.tex`, `arXiv:2311.18308v2`, lines 362–528):
   * Equations (3.3)–(3.7) and cylindrical Laplacian $\Delta = \partial_r^2 + \frac{1}{r}\partial_r
     + \partial_3^2$: `cylProfileLift`, `laplacian_cylProfileLift` (instantiating
     `RadialSymplectic.isSteadyEulerFlowOn_symplecticBeltramiField` and

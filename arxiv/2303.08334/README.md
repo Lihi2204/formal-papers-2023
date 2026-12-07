@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2303.08334v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Paper:** *Improvement of selection formulas of mesh size and truncation numbers for the DE-Sinc approximation and its theoretical error bound*  
 **Authors:** Tomoaki Okayama, Shota Ogawa  
 **Source:** `improve-h-n-DE.tex` (`arXiv:2303.08334v3`; published in *Japan Journal of Industrial and Applied Mathematics*, DOI `10.1007/s13160-023-00634-2`)  

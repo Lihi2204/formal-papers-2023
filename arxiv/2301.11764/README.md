@@ -1,14 +1,16 @@
-# 3D Genome Reconstruction from Partially Phased Hi-C Data (`arXiv:2301.11764v1`)
+# 3D Genome Reconstruction from Partially Phased Hi-C Data (`arXiv:2301.11764v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical model, identifiability theorems, optimization objectives,
 symmetry-breaking clustering algorithm, and evaluation metrics from *3D genome reconstruction from
-partially phased Hi-C data* (`arXiv:2301.11764v1`).
+partially phased Hi-C data* (`arXiv:2301.11764v2`).
 
 ## Formalization Notes
 
 - **Title**: *3D genome reconstruction from partially phased Hi-C data*
 - **Authors**: Diego Cifuentes, Jan Draisma, Oskar Henriksson, Annachiara Korchmaros, Kaie Kubjas
-- **Source Version**: `arXiv:2301.11764v1` (*Bulletin of Mathematical Biology* 86, 33 (2024), DOI: `10.1007/s11538-024-01263-7`)
+- **Source Version**: `arXiv:2301.11764v2` (*Bulletin of Mathematical Biology* 86, 33 (2024), DOI: `10.1007/s11538-024-01263-7`)
 
 None.
 
@@ -17,7 +19,7 @@ None.
 - **Title**: *3D genome reconstruction from partially phased Hi-C data*
 - **Author(s)**: Diego Cifuentes, Jan Draisma, Oskar Henriksson, Annachiara Korchmaros, Kaie Kubjas
 - **Copyright**: Copyright © 2023 Diego Cifuentes, Jan Draisma, Oskar Henriksson, Annachiara Korchmaros, Kaie Kubjas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.11764 (`arXiv:2301.11764v1`); DOI: https://doi.org/10.1007/s11538-024-01263-7; Bulletin of Mathematical Biology 86, 33 (2024)
+- **Source**: https://arxiv.org/abs/2301.11764 (`arXiv:2301.11764v2`); DOI: https://doi.org/10.1007/s11538-024-01263-7; Bulletin of Mathematical Biology 86, 33 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

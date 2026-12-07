@@ -66,12 +66,12 @@ Markov generators from Michael C. H. Choi and Geoffrey Wolfer,
 ## Source correspondence
 
 Corresponds to `paper.tex` (`arXiv:2303.03650v4`):
-* Section 3.5 (`\label{thm:Peskun}`, `\label{hit}`, `\label{asva}`, `\label{cor:AMGMHM}`).
-* Section 4.1.2 (`\label{thm:dualPeskun}`, `\label{thm:AMLMGM}`).
-* Sections 4.2.1 & 4.2.3 (`\label{subsec:dual}`) and Section 4.3 (`\label{eq:maxminTV}`).
+* Section 3.5 (Theorem 3.7 and Corollary 3.3, lines 1109–1205).
+* Section 4.1.2 (Theorem 4.3, lines 1572–1605).
+* Sections 4.2.1 & 4.2.3 (lines 1645–1670) and Section 4.3 (Eq. (4.10), line 1692).
 -/
 
-@[expose] public section
+public section
 open scoped BigOperators Matrix ENNReal NNReal Topology
 
 /-! ### 1. Direct Poisson Identity, Power-Mean Peskun Dominance, and Equality Rigidity -/
@@ -154,10 +154,10 @@ def unidirCyclicGeneratorFinThree : Matrix (Fin 3) (Fin 3) ℝ :=
 /-- Definitional expansion of `unidirCyclicGeneratorFinThree`. -/
 theorem unidirCyclicGeneratorFinThree_def :
     unidirCyclicGeneratorFinThree =
-      Matrix.of fun x y ↦ if x = y then -1 else if y = x + 1 then 1 else 0 := rfl
+      Matrix.of fun x y ↦ if x = y then -1 else if y = x + 1 then 1 else 0 := by rfl
 @[simp, grind =]
 theorem unidirCyclicGeneratorFinThree_apply (x y : Fin 3) :
-    unidirCyclicGeneratorFinThree x y = if x = y then -1 else if y = x + 1 then 1 else 0 := rfl
+    unidirCyclicGeneratorFinThree x y = if x = y then -1 else if y = x + 1 then 1 else 0 := by rfl
 /-- `unidirCyclicGeneratorFinThree` is a uniformly stationary, non-reversible Markov
 generator on `Fin 3`. -/
 theorem unidirCyclicGeneratorFinThree_properties :
@@ -699,18 +699,20 @@ theorem peskunDominates_dual_gm_log_lorentz_barker {π : X → ℝ} (hπ_pos : �
 /-- Positive off-diagonal preservation for `dualPowerMeanRev`. -/
 theorem isPosReversibleGenerator_dualPowerMeanRev {π : X → ℝ} (p : ℝ) (hπ_pos : ∀ x, 0 < π x)
     {L : Matrix X X ℝ} (hL : L.IsMarkovGenerator) (hpos : HasPosOffDiag L) :
-    IsPosReversibleGenerator π (dualPowerMeanRev π p L) :=
-  ⟨isReversibleGenerator_dualPowerMeanRev p hπ_pos hL,
-    hasPosOffDiag_dualMeanRev (instIsBinaryMean_binPowerMean _)
-      (instIsHomogBinaryMean_binPowerMean _) hπ_pos hpos⟩
+    IsPosReversibleGenerator π (dualPowerMeanRev π p L) := by
+  refine ⟨isReversibleGenerator_dualPowerMeanRev p hπ_pos hL, ?_⟩
+  rw [dualPowerMeanRev_def]
+  exact hasPosOffDiag_dualMeanRev (instIsBinaryMean_binPowerMean _)
+    (instIsHomogBinaryMean_binPowerMean _) hπ_pos hpos
 /-- Positive off-diagonal preservation for `dualLogMeanRev` when $0 < p$. -/
 theorem isPosReversibleGenerator_dualLogMeanRev {π : X → ℝ} {p : ℝ} (hp : 0 < p)
     (hπ_pos : ∀ x, 0 < π x) {L : Matrix X X ℝ} (hL : L.IsMarkovGenerator)
     (hpos : HasPosOffDiag L) :
-    IsPosReversibleGenerator π (dualLogMeanRev π p L) :=
-  ⟨isReversibleGenerator_dualLogMeanRev hp hπ_pos hL,
-    hasPosOffDiag_dualMeanRev (isBinaryMean_genLogarithmicMean hp)
-      (isHomogBinaryMean_genLogarithmicMean p) hπ_pos hpos⟩
+    IsPosReversibleGenerator π (dualLogMeanRev π p L) := by
+  refine ⟨isReversibleGenerator_dualLogMeanRev hp hπ_pos hL, ?_⟩
+  rw [dualLogMeanRev_def]
+  exact hasPosOffDiag_dualMeanRev (isBinaryMean_genLogarithmicMean hp)
+    (isHomogBinaryMean_genLogarithmicMean p) hπ_pos hpos
 /-- **Total-variation spectral-gap superadditivity**:
 $\lambda_2(P_{-\infty}, \pi) + \lambda_2(\mathrm{TV}, \pi) \le \lambda_2(P_\infty, \pi)$. -/
 theorem genSpectralGap_powerMeanRev_bot_add_tvRev_le_top [Nontrivial X] {π : X → ℝ}
@@ -1282,7 +1284,7 @@ private lemma cyclicGeneratorFinThree_rev_constOffDiag {R : Matrix (Fin 3) (Fin 
         (piDual (fun _ ↦ (1 / 3 : ℝ)) cyclicGeneratorFinThree x y)) :
     ∀ ⦃x y : Fin 3⦄, x ≠ y → R x y = R 0 1 := by
   have hdef : cyclicGeneratorFinThree =
-      Matrix.of fun x y ↦ if x = y then -3 else if y = x + 1 then (2 : ℝ) else 1 := rfl
+      Matrix.of fun x y ↦ if x = y then -3 else if y = x + 1 then (2 : ℝ) else 1 := by rfl
   have hsymm : ∀ a b : Fin 3, R a b = R b a := fun a b ↦ by linarith [hR.detailed_balance a b]
   have h01 : R 0 1 = K 2 1 := by
     rw [hoff (by decide : (0 : Fin 3) ≠ 1), piDual_of_ne _ _ (by decide), hdef]; norm_num
@@ -1348,7 +1350,7 @@ theorem cyclicGeneratorFinThree_strict_peskun_chains :
   have hpos : HasPosOffDiag L := cyclicGeneratorFinThree_properties.2.2.2.1
   have h01 : (0 : Fin 3) ≠ 1 := by decide
   have hdef : cyclicGeneratorFinThree =
-      Matrix.of fun x y ↦ if x = y then -3 else if y = x + 1 then (2 : ℝ) else 1 := rfl
+      Matrix.of fun x y ↦ if x = y then -3 else if y = x + 1 then (2 : ℝ) else 1 := by rfl
   have hL01 : L 0 1 = 2 := by change cyclicGeneratorFinThree 0 1 = 2; rw [hdef]; simp
   have hLπ01 : piDual π L 0 1 = 1 := by
     rw [piDual_of_ne _ _ h01, show L 1 0 = 1 by
@@ -1396,10 +1398,10 @@ theorem cyclicGeneratorFinThree_strict_peskun_chains :
     fun _ _ hxy ↦ logMeanRev_of_ne π 1 L hxy
   have hconstDLog := cyclicGeneratorFinThree_rev_constOffDiag
     (isReversibleGenerator_dualLogMeanRev one_pos hπ_pos hL) _
-    fun _ _ hxy ↦ dualMeanRev_of_ne π _ L hxy
+    fun _ _ hxy ↦ by rw [dualLogMeanRev_def]; exact dualMeanRev_of_ne π _ L hxy
   have hconstD3 := cyclicGeneratorFinThree_rev_constOffDiag
     (isReversibleGenerator_dualPowerMeanRev (1 / 3) hπ_pos hL) _
-    fun _ _ hxy ↦ dualMeanRev_of_ne π _ L hxy
+    fun _ _ hxy ↦ by rw [dualPowerMeanRev_def]; exact dualMeanRev_of_ne π _ L hxy
   have hconstTV := cyclicGeneratorFinThree_rev_constOffDiag
     (isReversibleGenerator_tvRev hπ_pos hL) (fun a b ↦ |a - b|)
     fun _ _ hxy ↦ tvRev_of_ne hπ_pos hL hxy

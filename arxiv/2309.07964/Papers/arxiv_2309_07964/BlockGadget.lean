@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Greg Bodwin, Lily Wang, "Improved Shortest Path Restoration Lemmas for Multiple Edge
-   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v1),
-   https://arxiv.org/abs/2309.07964v1. Original paper copyright (c) 2023 the author(s), licensed
+   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v2),
+   https://arxiv.org/abs/2309.07964v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring
 
 /-!
-# Lower-Bound Block Gadget (`arXiv:2309.07964v1`, Section 3)
+# Lower-Bound Block Gadget (`arXiv:2309.07964v2`, Section 3)
 
 Repaired single-block lower-bound graph `H(m, M)` (`m ≥ 2` chords, `M` parallel length-`2`
 spine paths per step) and the half-arc fault lower bounds used to construct multi-`k`
@@ -38,7 +38,7 @@ lower-bound graphs.
 ## Source correspondence
 
 Corresponds to the single-block gadget `G_f` in `main.tex`
-(`arXiv:2309.07964v1`, Section 3, `\label{2subpath}` and `\label{lem:halfarc}`).
+(`arXiv:2309.07964v2`, Section 3, `\label{2subpath}` and `\label{lem:halfarc}`).
 
 ## Formalization Notes
 

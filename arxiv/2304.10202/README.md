@@ -1,5 +1,7 @@
 # Bounds on Maximum Weight Directed Cut (`arXiv:2304.10202`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all definitions, constructions, lemmas, propositions, theorems,
 corollaries, and exact small-order extremal constructions from the compiled text (`main.tex`, lines
 `1–1430` up to `\end{document}`, excluding post-`\end{document}` lines `1431–1493`) of Jiangdong
@@ -73,7 +75,7 @@ together with explicit counterexample theorems proved under standard Lean axioms
 - **Title**: *Bounds on Maximum Weight Directed Cut*
 - **Author(s)**: Jiangdong Ai, Stefanie Gerke, Gregory Gutin, Anders Yeo, Yacong Zhou
 - **Copyright**: Copyright © 2024 Jiangdong Ai, Stefanie Gerke, Gregory Gutin, Anders Yeo, Yacong Zhou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.10202 (`arXiv:2304.10202`); DOI: https://doi.org/10.1137/23m1567394; SIAM Journal on Discrete Mathematics (Rank #105)
+- **Source**: https://arxiv.org/abs/2304.10202 (`arXiv:2304.10202v1`); DOI: https://doi.org/10.1137/23m1567394; SIAM Journal on Discrete Mathematics (Rank #105)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

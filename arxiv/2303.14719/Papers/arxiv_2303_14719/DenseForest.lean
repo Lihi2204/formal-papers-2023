@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Shirandami, "Dense forests
-   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v1),
+   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v2),
    https://arxiv.org/abs/2303.14719, DOI: https://doi.org/10.1007/s00209-023-03331-5. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Real.Cardinality
 
 Complete, `sorry`-free Lean 4 formalization under standard Lean axioms of the Introduction and
 Section 2 of Victor Shirandami, *Dense Forests Constructed from Grids*
-(`arXiv:2303.14719v1`, `main.tex`, lines 65–300).
+(`arXiv:2303.14719v2`, `main.tex`, lines 65–300).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Section 2 of Victor Shirandami, *Dense Forests Constructed from Grids*
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2303.14719v1`, lines 65–300):
+Anchored to `main.tex` (`arXiv:2303.14719v2`, lines 65–300):
 - Introduction (`\label{introduction}`, lines 72–90): `IsVisibilityFunction`, `IsDenseForest`,
   `isDenseForest_iff_eventually`, `HasFiniteDensity`, `Metric.IsUniformlyDiscrete`,
   `hasFiniteDensity_of_isUniformlyDiscrete`, `exists_hasFiniteDensity_not_isUniformlyDiscrete`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aritram Dhar, Avi Mukhopadhyay, "A
    bijective proof of an identity of Berkovich and Uncu", arXiv:2309.07785,
-   https://arxiv.org/abs/2309.07785v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2309.07785v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import PaperLib.Combinatorics.Young.ShiftedPlanePartition
 # BG-Rank, $2$-Residue Ferrers Diagrams, and Shifted Column-Length Sequences
 
 This module formalizes the partition-statistic and shifted-diagram foundations for the bijective
-proof of Berkovich and Uncu's bounded strict-partition identity (`arXiv:2309.07785v1`):
+proof of Berkovich and Uncu's bounded strict-partition identity (`arXiv:2309.07785v3`):
 
 1. **Berkovich–Garvan BG-rank, $2$-residue Ferrers diagrams, and Vandervelde's characteristic**:
    Defines `oddIndexedOddCount`, `evenIndexedOddCount`, `bgRank`, `partitionBgRank`,
@@ -70,7 +70,7 @@ proof of Berkovich and Uncu's bounded strict-partition identity (`arXiv:2309.077
 
 ## Source correspondence
 
-Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v1`)
+Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v3`)
 
 - Section 1 (, lines 84–133) and Figure 1 (, lines 94–101):
   `oddIndexedOddCount`, `evenIndexedOddCount`, `bgRank`, `partitionBgRank`, `vanderveldeChar`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ewa Bednarczuk, Giovanni Bruccola, Gabriele
    Scrivanti, The Hung Tran, "Forward-Backward algorithms for weakly convex problems",
-   arXiv:2303.14021 (v1), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
+   arXiv:2303.14021 (v3), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 Formalizes the sharpness examples, `C`-`ε`-criticality localization theorems, quadratic-growth
 counterexample, and subdifferential error bound analysis of Section 4 of
 Bednarczuk, Bruccola, Scrivanti, and Tran, *Forward-Backward algorithms for weakly convex problems*
-(`arXiv:2303.14021v1`, `13_arxiv.tex`), strictly inside
+(`arXiv:2303.14021v3`, `13_arxiv.tex`), strictly inside
 `namespace Papers.arxiv_2303_14021` under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ Bednarczuk, Bruccola, Scrivanti, and Tran, *Forward-Backward algorithms for weak
 
 ## Source correspondence
 
-Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
+Anchored to `13_arxiv.tex` (`arXiv:2303.14021v3`):
 
 * `\label{ex:sharpness}` (`13_arxiv.tex:675–688`): `solutionSet_absQuadPenalty`,
   `infDist_solutionSet_absQuadPenalty`, `absQuadPenalty_ge_mul_infDist`,
@@ -78,13 +78,13 @@ Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
 
 ## Formalization notes
 
-* Proposition 2 (`\label{prop:eps:statpoint}`, `13_arxiv.tex:697–709`, `arXiv:2303.14021v1`):
+* Proposition 2 (`\label{prop:eps:statpoint}`, `13_arxiv.tex:697–709`, `arXiv:2303.14021v3`):
   strict positivity `0 < dist(x, S)` for `x ∉ S` requires `S` to be closed (automatic when `h` is
   lower semicontinuous, disproved without closedness in
   `not_prop_eps_statpoint_pos_dist_without_isClosed`); `C > 0` vs `C = 0` (`τ_i(ε)` dividing by
   `2C`) is formalized in `prop_eps_statpoint`, `prop_eps_statpoint_pos_dist`, and
   `prop_eps_statpoint_zero_const`.
-* Example 4 (`13_arxiv.tex:847–870`, `arXiv:2303.14021v1`) exhibits two statement discrepancies for
+* Example 4 (`13_arxiv.tex:847–870`, `arXiv:2303.14021v3`) exhibits two statement discrepancies for
   `f̄(x) = |x ^ 2 - 1|`: (1) `dist(0, ∂_P f̄(x)) = 2 |x|` holds on `ℝ \ {-1, 1}`
   (`infDist_zero_proxSubdiffUnion_absQuadPenalty`), whereas at the kinks `x = ±1`, `0 ∈ ∂_P f̄(±1)`
   so `dist(0, ∂_P f̄(±1)) = 0 ≠ 2 |±1|` (`infDist_zero_proxSubdiffUnion_absQuadPenalty_of_mem`);

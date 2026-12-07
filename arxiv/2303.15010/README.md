@@ -1,5 +1,7 @@
 # $p$-adic Valuation of Harmonic Sums and Their Connections with Wolstenholme Primes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Leonardo Carofiglio, Luigi De Filpo, Alessandro Gambini
 * **Source**: *Indian Journal of Pure and Applied Mathematics* (2023), `arXiv:2303.15010v1` (`10.1007/s13226-023-00387-1`)
 * **Umbrella module**: `Papers/arxiv-2303.15010.lean` (`Papers.arxiv_2303_15010`)

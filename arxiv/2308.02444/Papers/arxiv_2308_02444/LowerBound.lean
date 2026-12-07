@@ -28,41 +28,41 @@ This module formalizes the consecutive-gap lower bound of Theorem 1 (Section 3, 
 (Section 1, Eqs. `(1)`, `(2)`, and `(4)`) of C. L. Stewart, *On sequences of integers with small
 prime factors* (`arXiv:2308.02444`).
 
-The sublinear growth estimate `Real.isLittleO_log_rpow_stewartDelta_of_isLittleO` is proved in
+The sublinear growth estimate `isLittleO_log_rpow_stewartDelta_of_isLittleO` is proved in
 standard Lean axioms; the consecutive-gap lower bounds and divergence theorems deduce their
 estimates from Matveev's explicit lower bound (`PaperLib.Real.matveev_linearForm_log`) through
-`Nat.exists_prime_linearForm_log_lower_bound` together with Chebyshev prime-counting bounds from
+`exists_prime_linearForm_log_lower_bound` together with Chebyshev prime-counting bounds from
 `Mathlib.NumberTheory.Chebyshev`.
 
 ## Main declarations
 
-- `Nat.exists_uniform_smoothSeq_gap_lower_bound`: universal constant $c > 0$ (uniform across all
+- `exists_uniform_smoothSeq_gap_lower_bound`: universal constant $c > 0$ (uniform across all
   nondecreasing functions $y : (0, \infty) \to [3, \infty)$) such that for all $i \ge 3$,
   $n_{i+1} - n_i > n_i / (\log n_i)^{\delta(c y(n_{i+1}))}$.
-- `Nat.exists_smoothSeq_gap_lower_bound`: per-$y$ consecutive-gap lower bound matching the exact
+- `exists_smoothSeq_gap_lower_bound`: per-$y$ consecutive-gap lower bound matching the exact
   quantifier structure of Theorem 1, Eq. `(6)`.
-- `Real.isLittleO_log_rpow_stewartDelta_of_isLittleO`: when
+- `isLittleO_log_rpow_stewartDelta_of_isLittleO`: when
   $y(n) = o(\log_2 n \log_3 n / \log_4 n)$, $(\log n)^{\delta(c y(n))} = o(n)$ as $n \to \infty$
   for every $c > 0$.
-- `Nat.tendsto_smoothSeq_gap_atTop_of_isLittleO`, `Nat.tendsto_smoothSeq_sub_atTop_of_isLittleO`:
+- `tendsto_smoothSeq_gap_atTop_of_isLittleO`, `tendsto_smoothSeq_sub_atTop_of_isLittleO`:
   unconditional divergence $\lim_{i \to \infty} (n_{i+1} - n_i) = \infty$ (in $\mathbb{R}$ and in
   $\mathbb{N}$) whenever $y(n) = o(\log_2 n \log_3 n / \log_4 n)$.
-- `Nat.tendsto_smoothSeq_const_gap_atTop`, `Nat.exists_smoothSeq_const_gap_lower_bound`:
+- `tendsto_smoothSeq_const_gap_atTop`, `exists_smoothSeq_const_gap_lower_bound`:
   constant-cutoff specializations ($y \equiv y_0 \ge 3$) recovering Thue's gap divergence and
   Tijdeman's power-of-logarithm gap lower bound.
 
 ## Source correspondence
 
-- Section 1, Thue gap divergence (`\label{eq1}`, lines 119–123):
-  `Nat.tendsto_smoothSeq_const_gap_atTop`.
-- Section 1, Tijdeman lower bound (`\label{2}`, lines 124–128):
-  `Nat.exists_smoothSeq_const_gap_lower_bound`.
+- Section 1, Thue gap divergence (Eq. `(1)`, lines 119–123):
+  `tendsto_smoothSeq_const_gap_atTop`.
+- Section 1, Tijdeman lower bound (Eq. `(2)`, lines 124–128):
+  `exists_smoothSeq_const_gap_lower_bound`.
 - Section 1, unconditional gap divergence under `y(n) = o(\log_2 n \log_3 n / \log_4 n)`
-  (`\label{4}`, lines 135–138 & 166–169): `Real.isLittleO_log_rpow_stewartDelta_of_isLittleO`,
-  `Nat.tendsto_smoothSeq_gap_atTop_of_isLittleO`, `Nat.tendsto_smoothSeq_sub_atTop_of_isLittleO`.
-- Section 1, Theorem 1 first half (`\label{Theorem 1}`, `\label{6}`, lines 152–157) and Section 3
-  proof (`\label{9}`–`\label{18}`, lines 245–295):
-  `Nat.exists_uniform_smoothSeq_gap_lower_bound`, `Nat.exists_smoothSeq_gap_lower_bound`.
+  (Eq. `(4)`, lines 135–138 & 166–169): `isLittleO_log_rpow_stewartDelta_of_isLittleO`,
+  `tendsto_smoothSeq_gap_atTop_of_isLittleO`, `tendsto_smoothSeq_sub_atTop_of_isLittleO`.
+- Section 1, Theorem 1 first half (Eq. `(6)`, lines 152–157) and Section 3
+  proof (Eqs. `(9)`–`(18)`, lines 245–295):
+  `exists_uniform_smoothSeq_gap_lower_bound`, `exists_smoothSeq_gap_lower_bound`.
 
 ## Formalization notes
 
@@ -71,7 +71,7 @@ None.
 
 public section
 
-namespace Nat
+namespace Papers.arxiv_2308_02444
 
 private lemma one_div_twelve_lt_log_log_three : (1 / 12 : ℝ) < Real.log (Real.log 3) := by
   have he11 : Real.exp (1 / 11 : ℝ) ≤ 11 / 10 := by
@@ -245,7 +245,7 @@ private lemma primeCounting_floor_le_five_mul_div_log {Y : ℝ} (hY : 3 ≤ Y) :
 
 private lemma mul_log_pow_lt_stewartDelta {c₅ : ℝ} (hc₅ : 1 < c₅) {Y : ℝ} (hY : 3 ≤ Y) :
     (c₅ * Real.log ((Nat.floor Y).primeCounting : ℝ)) ^ (Nat.floor Y).primeCounting <
-      Real.stewartDelta ((10 * (Real.log c₅ + 2)) ^ 2 * Y) := by
+      stewartDelta ((10 * (Real.log c₅ + 2)) ^ 2 * Y) := by
   set r : ℕ := (Nat.floor Y).primeCounting
   have hfl3 : 3 ≤ Nat.floor Y := Nat.le_floor hY
   have hr2 : 2 ≤ r :=
@@ -255,18 +255,18 @@ private lemma mul_log_pow_lt_stewartDelta {c₅ : ℝ} (hc₅ : 1 < c₅) {Y : �
     Real.log_pos (by exact_mod_cast (show 1 < r by omega))
   set c₆ : ℝ := Real.log c₅ + 2
   have hc₆_gt2 : 2 < c₆ := by linarith [Real.log_pos hc₅]
-  have hiter_ge1 : 1 ≤ Real.iterClipLog 2 (r : ℝ) := Real.one_le_iterClipLog (by omega) (r : ℝ)
-  have hll_le_iter : Real.log (Real.log (r : ℝ)) ≤ Real.iterClipLog 2 (r : ℝ) := by
-    rw [Real.iterClipLog_two]
+  have hiter_ge1 : 1 ≤ iterClipLog 2 (r : ℝ) := one_le_iterClipLog (by omega) (r : ℝ)
+  have hll_le_iter : Real.log (Real.log (r : ℝ)) ≤ iterClipLog 2 (r : ℝ) := by
+    rw [iterClipLog_two]
     exact (Real.log_le_log hlogr_pos (le_max_right 1 (Real.log (r : ℝ)))).trans
       (le_max_right 1 _)
   have hstep16 : (c₅ * Real.log (r : ℝ)) ^ r <
-      Real.exp (c₆ * (r : ℝ) * Real.iterClipLog 2 (r : ℝ)) := by
+      Real.exp (c₆ * (r : ℝ) * iterClipLog 2 (r : ℝ)) := by
     have hbase_pos : 0 < c₅ * Real.log (r : ℝ) := by positivity
     rw [← Real.exp_log (pow_pos hbase_pos r), Real.log_pow,
       Real.log_mul (by linarith) hlogr_pos.ne', Real.exp_lt_exp]
-    have hlin : Real.log c₅ + Real.log (Real.log (r : ℝ)) < c₆ * Real.iterClipLog 2 (r : ℝ) := by
-      have h1 : Real.log c₅ ≤ Real.log c₅ * Real.iterClipLog 2 (r : ℝ) :=
+    have hlin : Real.log c₅ + Real.log (Real.log (r : ℝ)) < c₆ * iterClipLog 2 (r : ℝ) := by
+      have h1 : Real.log c₅ ≤ Real.log c₅ * iterClipLog 2 (r : ℝ) :=
         le_mul_of_one_le_right (Real.log_pos hc₅).le hiter_ge1
       dsimp [c₆]
       nlinarith
@@ -282,8 +282,8 @@ private lemma mul_log_pow_lt_stewartDelta {c₅ : ℝ} (hc₅ : 1 < c₅) {Y : �
     have h5Y : 5 * Y / Real.log Y ≤ 5 * Y := _root_.div_le_self (by linarith) hlogY_gt1.le
     nlinarith
   have hcY_pos : 0 < c * Y := by nlinarith
-  have hiter_mono : Real.iterClipLog 2 (r : ℝ) ≤ Real.iterClipLog 2 (c * Y) :=
-    Real.monotoneOn_iterClipLog 2 hr_pos hcY_pos hr_le_cY
+  have hiter_mono : iterClipLog 2 (r : ℝ) ≤ iterClipLog 2 (c * Y) :=
+    monotoneOn_iterClipLog 2 hr_pos hcY_pos hr_le_cY
   have hcoef : 5 * c₆ * (Real.log c + 1) ≤ c := by
     have hlogc : Real.log c ≤ 2 * (m - 1) := by
       dsimp [c]
@@ -303,17 +303,17 @@ private lemma mul_log_pow_lt_stewartDelta {c₅ : ℝ} (hc₅ : 1 < c₅) {Y : �
     have hsub : 5 * c₆ * (Real.log c + Real.log Y) ≤ c * Real.log Y := by nlinarith
     have hmY := mul_le_mul_of_nonneg_right hsub (by linarith : 0 ≤ Y)
     linarith
-  have hexp_le : Real.exp (c₆ * (r : ℝ) * Real.iterClipLog 2 (r : ℝ)) ≤
-      Real.stewartDelta (c * Y) := by
-    rw [Real.stewartDelta_def, Real.exp_le_exp]
-    calc c₆ * (r : ℝ) * Real.iterClipLog 2 (r : ℝ)
-        ≤ c₆ * (5 * Y / Real.log Y) * Real.iterClipLog 2 (c * Y) := by
+  have hexp_le : Real.exp (c₆ * (r : ℝ) * iterClipLog 2 (r : ℝ)) ≤
+      stewartDelta (c * Y) := by
+    rw [stewartDelta_def, Real.exp_le_exp]
+    calc c₆ * (r : ℝ) * iterClipLog 2 (r : ℝ)
+        ≤ c₆ * (5 * Y / Real.log Y) * iterClipLog 2 (c * Y) := by
           have hm1 : c₆ * (r : ℝ) ≤ c₆ * (5 * Y / Real.log Y) :=
             mul_le_mul_of_nonneg_left hr_le_div (by linarith)
           exact mul_le_mul hm1 hiter_mono (by linarith) (by positivity)
-      _ ≤ (c * Y / Real.log (c * Y)) * Real.iterClipLog 2 (c * Y) :=
+      _ ≤ (c * Y / Real.log (c * Y)) * iterClipLog 2 (c * Y) :=
           mul_le_mul_of_nonneg_right hquot (by linarith [hiter_ge1, hiter_mono])
-      _ = c * Y * Real.iterClipLog 2 (c * Y) / Real.log (c * Y) := div_mul_eq_mul_div _ _ _
+      _ = c * Y * iterClipLog 2 (c * Y) / Real.log (c * Y) := div_mul_eq_mul_div _ _ _
   exact hstep16.trans_le hexp_le
 
 private lemma prod_nth_prime_pow_padicValNat_eq {N m : ℕ}
@@ -391,10 +391,10 @@ theorem exists_uniform_smoothSeq_gap_lower_bound :
       MonotoneOn y (Set.Ioi 0) →
       (∀ x > 0, 3 ≤ y x) →
       ∀ i ≥ 3,
-        (Nat.smoothSeq y i : ℝ) /
-            (Real.log (Nat.smoothSeq y i)) ^
-              Real.stewartDelta (c * y (Nat.smoothSeq y (i + 1))) <
-          (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i := by
+        (smoothSeq y i : ℝ) /
+            (Real.log (smoothSeq y i)) ^
+              stewartDelta (c * y (smoothSeq y (i + 1))) <
+          (smoothSeq y (i + 1) : ℝ) - smoothSeq y i := by
   obtain ⟨c₃, hc₃_gt1, hc₃_bound⟩ := exists_prime_linearForm_log_lower_bound
   let c₅ : ℝ := 100 * c₃
   have hc₅_gt1 : 1 < c₅ := by dsimp [c₅]; linarith
@@ -486,10 +486,10 @@ theorem exists_uniform_smoothSeq_gap_lower_bound :
           rw [← mul_pow]
           dsimp [c₅]
           ring_nf
-  have hdelta_gt : (c₅ * Real.log (r : ℝ)) ^ r < Real.stewartDelta (c * Y) :=
+  have hdelta_gt : (c₅ * Real.log (r : ℝ)) ^ r < stewartDelta (c * Y) :=
     mul_log_pow_lt_stewartDelta hc₅_gt1 hY3
   have hexp_lt :
-      -Real.stewartDelta (c * Y) * Real.log (Real.log (a : ℝ)) <
+      -stewartDelta (c * Y) * Real.log (Real.log (a : ℝ)) <
         Real.log (Real.log ((b : ℝ) / a)) := by
     have hll_pos : 0 < Real.log (Real.log (a : ℝ)) := Real.log_pos hloga_gt1
     have h25_pow : (25 : ℝ) ≤ (25 : ℝ) ^ r := by
@@ -509,14 +509,14 @@ theorem exists_uniform_smoothSeq_gap_lower_bound :
         _ = (25 * c₃) ^ r * (∏ j : Fin r, Real.log (p j : ℝ)) * Real.log (Real.log (a : ℝ)) := by
             rw [mul_pow]; ring
     have h2 : (25 * c₃) ^ r * (∏ j : Fin r, Real.log (p j : ℝ)) * Real.log (Real.log (a : ℝ)) <
-        Real.stewartDelta (c * Y) * Real.log (Real.log (a : ℝ)) :=
+        stewartDelta (c * Y) * Real.log (Real.log (a : ℝ)) :=
       mul_lt_mul_of_pos_right (hprod_le.trans_lt hdelta_gt) hll_pos
     linarith
-  have hrpow_lt : (Real.log (a : ℝ)) ^ (-Real.stewartDelta (c * Y)) < Real.log ((b : ℝ) / a) := by
+  have hrpow_lt : (Real.log (a : ℝ)) ^ (-stewartDelta (c * Y)) < Real.log ((b : ℝ) / a) := by
     rw [Real.rpow_def_of_pos (by linarith : 0 < Real.log (a : ℝ)), mul_comm]
     have hexp := Real.exp_lt_exp.mpr hexp_lt
     rwa [Real.exp_log hlog_div_pos] at hexp
-  have hdiv_lt : (a : ℝ) / (Real.log (a : ℝ)) ^ Real.stewartDelta (c * Y) <
+  have hdiv_lt : (a : ℝ) / (Real.log (a : ℝ)) ^ stewartDelta (c * Y) <
       (a : ℝ) * Real.log ((b : ℝ) / a) := by
     rw [div_eq_mul_inv, ← Real.rpow_neg (by linarith : 0 ≤ Real.log (a : ℝ))]
     exact mul_lt_mul_of_pos_left hrpow_lt ha_pos
@@ -529,16 +529,12 @@ there exists `c > 0` such that for all `i ≥ 3`,
 theorem exists_smoothSeq_gap_lower_bound
     (y : ℝ → ℝ) (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x) :
     ∃ c > 0, ∀ i ≥ 3,
-      (Nat.smoothSeq y i : ℝ) /
-          (Real.log (Nat.smoothSeq y i)) ^
-            Real.stewartDelta (c * y (Nat.smoothSeq y (i + 1))) <
-        (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i := by
+      (smoothSeq y i : ℝ) /
+          (Real.log (smoothSeq y i)) ^
+            stewartDelta (c * y (smoothSeq y (i + 1))) <
+        (smoothSeq y (i + 1) : ℝ) - smoothSeq y i := by
   obtain ⟨c, hc_pos, hc_bound⟩ := exists_uniform_smoothSeq_gap_lower_bound
   exact ⟨c, hc_pos, hc_bound y hy_mono hy_ge⟩
-
-end Nat
-
-namespace Real
 
 private lemma four_mul_le_exp_of_sixteen_le {u : ℝ} (hu : 16 ≤ u) :
     4 * u ≤ Real.exp u := by
@@ -553,7 +549,7 @@ private lemma four_mul_le_exp_of_sixteen_le {u : ℝ} (hu : 16 ≤ u) :
 private lemma exists_eventually_stewartDelta_le_of_lt_exp_one
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
     {c : ℝ} (hc : 0 < c) (hexp : ∀ n : ℕ, 1 ≤ n → c * y n < Real.exp 1) :
-    ∃ K : ℝ, ∀ᶠ n : ℕ in Filter.atTop, Real.stewartDelta (c * y n) ≤ K := by
+    ∃ K : ℝ, ∀ᶠ n : ℕ in Filter.atTop, stewartDelta (c * y n) ≤ K := by
   by_cases hgt1 : ∃ n₀ : ℕ, 1 ≤ n₀ ∧ 1 < c * y n₀
   · obtain ⟨n₀, hn₀_pos, hn₀_gt1⟩ := hgt1
     refine ⟨Real.exp (3 / Real.log (c * y n₀)), ?_⟩
@@ -591,10 +587,10 @@ private lemma exists_eventually_stewartDelta_le_of_lt_exp_one
 private lemma eventually_stewartDelta_le_sqrt_log
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
     (hy_o : (fun n : ℕ ↦ y n) =o[Filter.atTop]
-      (fun n : ℕ ↦ Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n))
+      (fun n : ℕ ↦ iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n))
     {c : ℝ} (hc : 0 < c) :
     ∀ᶠ n : ℕ in Filter.atTop,
-      Real.stewartDelta (c * y n) ≤ (Real.log n) ^ (1 / 2 : ℝ) := by
+      stewartDelta (c * y n) ≤ (Real.log n) ^ (1 / 2 : ℝ) := by
   have hcast := tendsto_natCast_atTop_atTop (R := ℝ)
   have hev_L1 : ∀ᶠ n : ℕ in Filter.atTop, iterClipLog 1 (n : ℝ) = Real.log n := by
     filter_upwards [hcast.eventually (eventually_iterClipLog_succ_eq_log 0)] with n hn
@@ -670,7 +666,7 @@ private lemma eventually_stewartDelta_le_sqrt_log
         _ = Real.log 2 + L₄ := by rw [Real.log_mul two_ne_zero hL₃_pos.ne', hL4]
         _ ≤ 2 * L₄ := by linarith [Real.log_two_lt_d9]
     have hdeltaX_le : stewartDelta X ≤ (Real.log n) ^ (1 / 2 : ℝ) := by
-      rw [stewartDelta_def, ← hL1, rpow_def_of_pos hL₁_pos, ← hL2, exp_le_exp]
+      rw [stewartDelta_def, ← hL1, Real.rpow_def_of_pos hL₁_pos, ← hL2, Real.exp_le_exp]
       have hnum : X * iterClipLog 2 X ≤ ((1 / 2 : ℝ) * L₂) * L₃ := by
         calc X * iterClipLog 2 X
             ≤ ((1 / 4 : ℝ) * L₂ * L₃ / L₄) * (2 * L₄) :=
@@ -691,11 +687,11 @@ private lemma eventually_stewartDelta_le_sqrt_log
       filter_upwards [hlog_top.eventually_ge_atTop (max 1 (K ^ 2))] with n hn
       have hlog_ge1 : 1 ≤ Real.log (n : ℝ) := (le_max_left _ _).trans hn
       rcases le_or_gt K 0 with hK0 | hK0
-      · exact hK0.trans (rpow_nonneg (by linarith) _)
+      · exact hK0.trans (Real.rpow_nonneg (by linarith) _)
       · have hK2 : K ^ (2 : ℕ) ≤ Real.log (n : ℝ) := (le_max_right _ _).trans hn
-        have hr := rpow_le_rpow (by positivity) hK2 (by norm_num : (0 : ℝ) ≤ 1 / 2)
-        rwa [← rpow_natCast, ← rpow_mul hK0.le, show (2 : ℕ) * (1 / 2 : ℝ) = 1 by norm_num,
-          rpow_one] at hr
+        have hr := Real.rpow_le_rpow (by positivity) hK2 (by norm_num : (0 : ℝ) ≤ 1 / 2)
+        rwa [← Real.rpow_natCast, ← Real.rpow_mul hK0.le,
+          show (2 : ℕ) * (1 / 2 : ℝ) = 1 by norm_num, Real.rpow_one] at hr
     filter_upwards [hK_ev, hK_le_sqrt] with n h1 h2
     exact h1.trans h2
 
@@ -713,18 +709,18 @@ private lemma eventually_log_rpow_sqrt_log_le_sqrt :
   have hL_pos : 0 < L := Real.log_pos (by exact_mod_cast (show 1 < n by omega))
   have hL_eq : L = Real.exp M := (Real.exp_log hL_pos).symm
   have hsqrtL_ge : 2 * M ≤ L ^ (1 / 2 : ℝ) := by
-    rw [rpow_def_of_pos hL_pos, show M * (1 / 2 : ℝ) = M / 2 by ring]
+    rw [Real.rpow_def_of_pos hL_pos, show M * (1 / 2 : ℝ) = M / 2 by ring]
     have h4 : (M / 4) ^ 2 ≤ Real.exp (M / 4) ^ 2 :=
       pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp (M / 4)]) 2
     have heq : ((2 : ℕ) : ℝ) * (M / 4) = M / 2 := by push_cast; ring
     rw [← Real.exp_nat_mul, heq] at h4
     nlinarith
   have hexp_bound : L ^ (1 / 2 : ℝ) * M ≤ (1 / 2 : ℝ) * L := by
-    have hm := mul_le_mul_of_nonneg_left hsqrtL_ge (rpow_nonneg hL_pos.le (1 / 2 : ℝ))
+    have hm := mul_le_mul_of_nonneg_left hsqrtL_ge (Real.rpow_nonneg hL_pos.le (1 / 2 : ℝ))
     have hsq : L ^ (1 / 2 : ℝ) * L ^ (1 / 2 : ℝ) = L := by
-      rw [← rpow_add hL_pos]; norm_num
+      rw [← Real.rpow_add hL_pos]; norm_num
     linarith
-  rw [rpow_def_of_pos hL_pos, rpow_def_of_pos hn_pos, Real.exp_le_exp]
+  rw [Real.rpow_def_of_pos hL_pos, Real.rpow_def_of_pos hn_pos, Real.exp_le_exp]
   dsimp [L, M] at hexp_bound ⊢
   linarith
 
@@ -734,9 +730,9 @@ private lemma eventually_log_rpow_sqrt_log_le_sqrt :
 theorem isLittleO_log_rpow_stewartDelta_of_isLittleO
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
     (hy_o : (fun n : ℕ ↦ y n) =o[Filter.atTop]
-      (fun n : ℕ ↦ Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n))
+      (fun n : ℕ ↦ iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n))
     {c : ℝ} (hc : 0 < c) :
-    (fun n : ℕ ↦ (Real.log n) ^ Real.stewartDelta (c * y n)) =o[Filter.atTop]
+    (fun n : ℕ ↦ (Real.log n) ^ stewartDelta (c * y n)) =o[Filter.atTop]
       (fun n : ℕ ↦ (n : ℝ)) := by
   rw [Asymptotics.isLittleO_iff]
   intro ε hε
@@ -751,28 +747,24 @@ theorem isLittleO_log_rpow_stewartDelta_of_isLittleO
     rw [Real.le_log_iff_exp_le hn_pos]
     have hn3R : (3 : ℝ) ≤ n := by exact_mod_cast hn3
     linarith [Real.exp_one_lt_d9]
-  have hrpow_le : (Real.log n) ^ Real.stewartDelta (c * y n) ≤ (n : ℝ) ^ (1 / 2 : ℝ) :=
-    (rpow_le_rpow_of_exponent_le hlog_ge1 hdelta).trans hsqrt
+  have hrpow_le : (Real.log n) ^ stewartDelta (c * y n) ≤ (n : ℝ) ^ (1 / 2 : ℝ) :=
+    (Real.rpow_le_rpow_of_exponent_le hlog_ge1 hdelta).trans hsqrt
   have hsqrt_le_eps : (n : ℝ) ^ (1 / 2 : ℝ) ≤ ε * n := by
     have hn_ge_eps : (1 / ε) ^ (2 : ℕ) ≤ (n : ℝ) := hN₀.trans (Nat.cast_le.mpr hnN₀)
     have hinv_le : 1 / ε ≤ (n : ℝ) ^ (1 / 2 : ℝ) := by
-      have hr := rpow_le_rpow (by positivity) hn_ge_eps (by norm_num : (0 : ℝ) ≤ 1 / 2)
-      rwa [← rpow_natCast, ← rpow_mul (by positivity),
-        show (2 : ℕ) * (1 / 2 : ℝ) = 1 by norm_num, rpow_one] at hr
+      have hr := Real.rpow_le_rpow (by positivity) hn_ge_eps (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      rwa [← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
+        show (2 : ℕ) * (1 / 2 : ℝ) = 1 by norm_num, Real.rpow_one] at hr
     have hm := mul_le_mul_of_nonneg_left hinv_le
-      (mul_nonneg hε.le (rpow_nonneg hn_pos.le (1 / 2 : ℝ)))
+      (mul_nonneg hε.le (Real.rpow_nonneg hn_pos.le (1 / 2 : ℝ)))
     have hsq : (n : ℝ) ^ (1 / 2 : ℝ) * (n : ℝ) ^ (1 / 2 : ℝ) = n := by
-      rw [← rpow_add hn_pos]; norm_num
+      rw [← Real.rpow_add hn_pos]; norm_num
     have hsimp : ε * (n : ℝ) ^ (1 / 2 : ℝ) * (1 / ε) = (n : ℝ) ^ (1 / 2 : ℝ) := by
       field_simp [hε.ne']
     linarith [show ε * (n : ℝ) ^ (1 / 2 : ℝ) * (n : ℝ) ^ (1 / 2 : ℝ) = ε * n by
       rw [mul_assoc, hsq]]
-  rw [Real.norm_of_nonneg (rpow_nonneg (by linarith) _), Real.norm_of_nonneg hn_pos.le]
+  rw [Real.norm_of_nonneg (Real.rpow_nonneg (by linarith) _), Real.norm_of_nonneg hn_pos.le]
   exact hrpow_le.trans hsqrt_le_eps
-
-end Real
-
-namespace Nat
 
 /-- Unconditional consecutive-gap divergence in `ℝ`: if `y` is nondecreasing on `(0, ∞)` with
 `y x ≥ 3` for all `x > 0` and satisfies `y n = o(log_2 n * log_3 n / log_4 n)`, then
@@ -780,12 +772,12 @@ namespace Nat
 theorem tendsto_smoothSeq_gap_atTop_of_isLittleO
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
     (hy_o : (fun n : ℕ ↦ y n) =o[Filter.atTop]
-      (fun n : ℕ ↦ Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n)) :
+      (fun n : ℕ ↦ iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n)) :
     Filter.Tendsto
-      (fun i : ℕ ↦ (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i)
+      (fun i : ℕ ↦ (smoothSeq y (i + 1) : ℝ) - smoothSeq y i)
       Filter.atTop Filter.atTop := by
   obtain ⟨c, hc_pos, hc_bound⟩ := exists_smoothSeq_gap_lower_bound y hy_mono hy_ge
-  have ho := Real.isLittleO_log_rpow_stewartDelta_of_isLittleO hy_mono hy_ge hy_o hc_pos
+  have ho := isLittleO_log_rpow_stewartDelta_of_isLittleO hy_mono hy_ge hy_o hc_pos
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
   have hseq_top : Filter.Tendsto (fun i : ℕ ↦ smoothSeq y (i + 1)) Filter.atTop Filter.atTop :=
     (tendsto_smoothSeq_atTop hy2).comp (Filter.tendsto_add_atTop_nat 1)
@@ -808,24 +800,24 @@ theorem tendsto_smoothSeq_gap_atTop_of_isLittleO
     linarith [Real.exp_one_lt_d9]
   have hlog_mono : Real.log (a : ℝ) ≤ Real.log (b : ℝ) :=
     Real.log_le_log ha_pos (Nat.cast_le.mpr hab.le)
-  have hdelta_pos : 0 < Real.stewartDelta (c * y b) := Real.stewartDelta_pos _
+  have hdelta_pos : 0 < stewartDelta (c * y b) := stewartDelta_pos _
   have hrpow_mono :
-      (Real.log (a : ℝ)) ^ Real.stewartDelta (c * y b) ≤
-        (Real.log (b : ℝ)) ^ Real.stewartDelta (c * y b) :=
+      (Real.log (a : ℝ)) ^ stewartDelta (c * y b) ≤
+        (Real.log (b : ℝ)) ^ stewartDelta (c * y b) :=
     Real.rpow_le_rpow (by linarith) hlog_mono hdelta_pos.le
   have hb_bound :
-      (Real.log (b : ℝ)) ^ Real.stewartDelta (c * y b) ≤ (1 / (2 * M')) * (b : ℝ) := by
+      (Real.log (b : ℝ)) ^ stewartDelta (c * y b) ≤ (1 / (2 * M')) * (b : ℝ) := by
     simpa [Real.norm_of_nonneg (Real.rpow_nonneg (by linarith : 0 ≤ Real.log (b : ℝ)) _),
       Real.norm_of_nonneg (Nat.cast_nonneg (α := ℝ) b)] using hm
-  have hden_le : (Real.log (a : ℝ)) ^ Real.stewartDelta (c * y b) ≤ (a : ℝ) / M' := by
-    calc (Real.log (a : ℝ)) ^ Real.stewartDelta (c * y b)
+  have hden_le : (Real.log (a : ℝ)) ^ stewartDelta (c * y b) ≤ (a : ℝ) / M' := by
+    calc (Real.log (a : ℝ)) ^ stewartDelta (c * y b)
         ≤ (1 / (2 * M')) * (b : ℝ) := hrpow_mono.trans hb_bound
       _ ≤ (1 / (2 * M')) * (2 * (a : ℝ)) :=
           mul_le_mul_of_nonneg_left hb_le_2a (by positivity)
       _ = (a : ℝ) / M' := by field_simp [hM'_pos.ne']
-  have hden_pos : 0 < (Real.log (a : ℝ)) ^ Real.stewartDelta (c * y b) :=
+  have hden_pos : 0 < (Real.log (a : ℝ)) ^ stewartDelta (c * y b) :=
     Real.rpow_pos_of_pos (by linarith) _
-  have hM'_le : M' ≤ (a : ℝ) / (Real.log (a : ℝ)) ^ Real.stewartDelta (c * y b) := by
+  have hM'_le : M' ≤ (a : ℝ) / (Real.log (a : ℝ)) ^ stewartDelta (c * y b) := by
     rw [le_div_iff₀ hden_pos]
     have hm' := mul_le_mul_of_nonneg_left hden_le hM'_pos.le
     rwa [mul_div_cancel₀ _ hM'_pos.ne'] at hm'
@@ -837,9 +829,9 @@ theorem tendsto_smoothSeq_gap_atTop_of_isLittleO
 theorem tendsto_smoothSeq_sub_atTop_of_isLittleO
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
     (hy_o : (fun n : ℕ ↦ y n) =o[Filter.atTop]
-      (fun n : ℕ ↦ Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n)) :
+      (fun n : ℕ ↦ iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n)) :
     Filter.Tendsto
-      (fun i : ℕ ↦ Nat.smoothSeq y (i + 1) - Nat.smoothSeq y i)
+      (fun i : ℕ ↦ smoothSeq y (i + 1) - smoothSeq y i)
       Filter.atTop Filter.atTop := by
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
   have hreal := tendsto_smoothSeq_gap_atTop_of_isLittleO hy_mono hy_ge hy_o
@@ -855,33 +847,33 @@ theorem tendsto_smoothSeq_sub_atTop_of_isLittleO
 `n_{i+1} - n_i → +∞` as `i → ∞`. -/
 theorem tendsto_smoothSeq_const_gap_atTop {y₀ : ℝ} (hy₀ : 3 ≤ y₀) :
     Filter.Tendsto
-      (fun i : ℕ ↦ (Nat.smoothSeq (fun _ ↦ y₀) (i + 1) : ℝ) - Nat.smoothSeq (fun _ ↦ y₀) i)
+      (fun i : ℕ ↦ (smoothSeq (fun _ ↦ y₀) (i + 1) : ℝ) - smoothSeq (fun _ ↦ y₀) i)
       Filter.atTop Filter.atTop := by
   refine tendsto_smoothSeq_gap_atTop_of_isLittleO monotoneOn_const (fun _ _ ↦ hy₀) ?_
   rw [Asymptotics.isLittleO_iff]
   intro ε hε
   have hcast := tendsto_natCast_atTop_atTop (R := ℝ)
   have hev_L4 : ∀ᶠ n : ℕ in Filter.atTop,
-      Real.iterClipLog 4 (n : ℝ) = Real.log (Real.iterClipLog 3 n) :=
-    hcast.eventually (Real.eventually_iterClipLog_succ_eq_log 3)
-  have hev_L4_16 : ∀ᶠ n : ℕ in Filter.atTop, 16 ≤ Real.iterClipLog 4 (n : ℝ) :=
-    hcast.eventually ((Real.tendsto_iterClipLog_atTop 4).eventually_ge_atTop 16)
-  have hev_L2 : ∀ᶠ n : ℕ in Filter.atTop, y₀ / ε ≤ Real.iterClipLog 2 (n : ℝ) :=
-    hcast.eventually ((Real.tendsto_iterClipLog_atTop 2).eventually_ge_atTop (y₀ / ε))
+      iterClipLog 4 (n : ℝ) = Real.log (iterClipLog 3 n) :=
+    hcast.eventually (eventually_iterClipLog_succ_eq_log 3)
+  have hev_L4_16 : ∀ᶠ n : ℕ in Filter.atTop, 16 ≤ iterClipLog 4 (n : ℝ) :=
+    hcast.eventually ((tendsto_iterClipLog_atTop 4).eventually_ge_atTop 16)
+  have hev_L2 : ∀ᶠ n : ℕ in Filter.atTop, y₀ / ε ≤ iterClipLog 2 (n : ℝ) :=
+    hcast.eventually ((tendsto_iterClipLog_atTop 2).eventually_ge_atTop (y₀ / ε))
   filter_upwards [hev_L4, hev_L4_16, hev_L2] with n hL4 hL4_16 hL2
-  have hL3_pos : 0 < Real.iterClipLog 3 (n : ℝ) := Real.iterClipLog_pos (by omega) n
-  have hL2_pos : 0 < Real.iterClipLog 2 (n : ℝ) := Real.iterClipLog_pos (by omega) n
-  have hL3_eq : Real.iterClipLog 3 (n : ℝ) = Real.exp (Real.iterClipLog 4 (n : ℝ)) := by
+  have hL3_pos : 0 < iterClipLog 3 (n : ℝ) := iterClipLog_pos (by omega) n
+  have hL2_pos : 0 < iterClipLog 2 (n : ℝ) := iterClipLog_pos (by omega) n
+  have hL3_eq : iterClipLog 3 (n : ℝ) = Real.exp (iterClipLog 4 (n : ℝ)) := by
     have h := congrArg Real.exp hL4
     rw [Real.exp_log hL3_pos] at h
     exact h.symm
-  have hL3_ge : 4 * Real.iterClipLog 4 (n : ℝ) ≤ Real.iterClipLog 3 (n : ℝ) :=
-    hL3_eq ▸ Real.four_mul_le_exp_of_sixteen_le hL4_16
-  have hquot_ge1 : 1 ≤ Real.iterClipLog 3 (n : ℝ) / Real.iterClipLog 4 (n : ℝ) := by
+  have hL3_ge : 4 * iterClipLog 4 (n : ℝ) ≤ iterClipLog 3 (n : ℝ) :=
+    hL3_eq ▸ four_mul_le_exp_of_sixteen_le hL4_16
+  have hquot_ge1 : 1 ≤ iterClipLog 3 (n : ℝ) / iterClipLog 4 (n : ℝ) := by
     rw [one_le_div (by linarith)]
     linarith
-  have hrhs_ge : Real.iterClipLog 2 (n : ℝ) ≤
-      Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n := by
+  have hrhs_ge : iterClipLog 2 (n : ℝ) ≤
+      iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n := by
     rw [mul_div_assoc]
     exact le_mul_of_one_le_right hL2_pos.le hquot_ge1
   rw [Real.norm_of_nonneg (by linarith), Real.norm_of_nonneg (by linarith)]
@@ -892,14 +884,14 @@ theorem tendsto_smoothSeq_const_gap_atTop {y₀ : ℝ} (hy₀ : 3 ≤ y₀) :
 `y₀ ≥ 3`: there exists `c > 0` such that whenever `3 ≤ n_i`,
 `n_i / (log n_i) ^ c < n_{i+1} - n_i`. -/
 theorem exists_smoothSeq_const_gap_lower_bound {y₀ : ℝ} (hy₀ : 3 ≤ y₀) :
-    ∃ c > (0 : ℝ), ∀ i : ℕ, 3 ≤ Nat.smoothSeq (fun _ ↦ y₀) i →
-      (Nat.smoothSeq (fun _ ↦ y₀) i : ℝ) /
-          (Real.log (Nat.smoothSeq (fun _ ↦ y₀) i)) ^ c <
-        (Nat.smoothSeq (fun _ ↦ y₀) (i + 1) : ℝ) - Nat.smoothSeq (fun _ ↦ y₀) i := by
+    ∃ c > (0 : ℝ), ∀ i : ℕ, 3 ≤ smoothSeq (fun _ ↦ y₀) i →
+      (smoothSeq (fun _ ↦ y₀) i : ℝ) /
+          (Real.log (smoothSeq (fun _ ↦ y₀) i)) ^ c <
+        (smoothSeq (fun _ ↦ y₀) (i + 1) : ℝ) - smoothSeq (fun _ ↦ y₀) i := by
   let y : ℝ → ℝ := fun _ ↦ y₀
   obtain ⟨c₀, hc₀_pos, hc₀_bound⟩ :=
     exists_smoothSeq_gap_lower_bound y monotoneOn_const (fun _ _ ↦ hy₀)
-  refine ⟨Real.stewartDelta (c₀ * y₀), Real.stewartDelta_pos _, fun i hi ↦ ?_⟩
+  refine ⟨stewartDelta (c₀ * y₀), stewartDelta_pos _, fun i hi ↦ ?_⟩
   have hy2 : ∀ x > 0, 2 ≤ y x := fun _ _ ↦ by linarith
   have hi3 : 3 ≤ i := by
     by_contra hlt
@@ -910,6 +902,6 @@ theorem exists_smoothSeq_const_gap_lower_bound {y₀ : ℝ} (hy₀ : 3 ≤ y₀)
     rcases hcases with rfl | rfl | rfl <;> omega
   exact hc₀_bound i hi3
 
-end Nat
+end Papers.arxiv_2308_02444
 
 end

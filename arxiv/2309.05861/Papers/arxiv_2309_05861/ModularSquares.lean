@@ -32,7 +32,7 @@ import TauCeti.NumberTheory.LegendreSymbol.QuadraticCongruence
 
 This module formalizes the modular quadratic congruence counting theory from Eun Hye Lee and
 Ramin Takloo-Bighash, *A two variable zeta function associated to the space of binary forms of
-degree $d$* (`arXiv:2309.05861v1`), in Lean with standard axioms.
+degree $d$* (`arXiv:2309.05861v3`), in Lean with standard axioms.
 
 For coprime integers $A, B$ with $A > 0$ and positive integers $m, n$, the coefficient
 $C_{A, B}(m, n)$ counts solutions $x \pmod{m A}$ to $B x^2 \equiv -n \pmod{m A}$. Grouping the

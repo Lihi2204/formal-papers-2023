@@ -19,7 +19,7 @@ public import TauCeti.Probability.Distributions.Uniform.Sphere.Basic
 
 This module formalizes the model-free zeroth-order policy gradient estimator (Algorithm 1),
 uniform sphere perturbation measure primitives, and policy-gradient update iterations from
-`arXiv:2303.08431v1`.
+`arXiv:2303.08431v5`.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ uniform sphere perturbation measure primitives, and policy-gradient update itera
 
 * `arxiv.tex`, Algorithm 1
   (`\label{alg:policy gradient estimation}`, lines 224--264) and Section 6.7
-  (`arxiv.tex:1241--1314`), `arXiv:2303.08431v1`.
+  (`arxiv.tex:1241--1314`), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

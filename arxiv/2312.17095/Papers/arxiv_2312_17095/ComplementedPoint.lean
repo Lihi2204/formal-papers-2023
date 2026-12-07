@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -14,7 +14,7 @@ public import Papers.arxiv_2312_17095.ComplementedSubset
 # Complemented Points
 
 Formalization of Section 5 ("Complemented points", lines 2591–2935) of Iosif Petrakis,
-"Topologies of open complemented subsets" (`arXiv:2312.17095v1`), together with the Type (I) swap
+"Topologies of open complemented subsets" (`arXiv:2312.17095v2`), together with the Type (I) swap
 algebra structures on `CompSubset` and `CompField` (Section 4, lines 2297–2299, 2552–2556).
 
 ## Main declarations

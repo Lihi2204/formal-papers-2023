@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 /-!
 # Fuchs–Corner Strongly Irreducible vs. Irreducible Example (Subsection 2.1)
 
-This module formalizes the Subsection 2.1 example in Chekhlov and Danchev (`arXiv:2307.16224`,
+This module formalizes Example 2.16 in Chekhlov and Danchev (`arXiv:2307.16224v1`,
 `main.tex:397-401`) built on Fuchs–Corner $p$-adic matrix groups (`FuchsMatrixGroups.lean`):
 
 - **Strongly irreducible, not irreducible**: defines `IsIrreducible` (absence of proper nonzero
@@ -28,14 +28,14 @@ This module formalizes the Subsection 2.1 example in Chekhlov and Danchev (`arXi
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Subsection 2.1, Example (L397–401): `IsIrreducible`, `isIrreducible_def`,
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Subsection 2.1, Example 2.16 (`main.tex:397-401`): `IsIrreducible`, `isIrreducible_def`,
     `isStronglyIrreducible_fuchsMatrixGroup_one`, `not_isIrreducible_fuchsMatrixGroup_one`,
     `exists_isStronglyIrreducible_not_isIrreducible`
 
 ## Formalization Notes
 
-None (see `README.md#formalization-notes` for Subsection 2.1 errata in later examples).
+None (see `README.md#formalization-notes` for Subsection 2.1 discrepancies in later examples).
 -/
 
 open scoped DirectSum TensorProduct

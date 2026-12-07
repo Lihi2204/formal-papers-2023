@@ -11,7 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2303_06515.Complexity
-public import Papers.arxiv_2303_06515.ErrataWitnesses
+public import PaperLib.NumericalAnalysis.Approximation.Kernel
+import Papers.arxiv_2303_06515.NonvacuityWitnesses
 import PaperLib.Analysis.PositiveDefinite.Aronszajn
 import TauCeti.Analysis.PositiveDefinite.Kernel.Universal
 

@@ -17,10 +17,13 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 public import TauCeti.Geometry.Manifold.Distribution
 public import TauCeti.Geometry.Manifold.Distribution.Annihilator
 
+import TauCeti.Geometry.Manifold.ContMDiff.LeftInverse
 import TauCeti.Geometry.Manifold.DifferentialForm.Proportional
 import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
+import TauCeti.Geometry.Manifold.Distribution.VectorBundle
 import TauCeti.Geometry.Manifold.VectorBundle.FrameTrivialization
+import TauCeti.Geometry.Manifold.VectorBundle.Subbundle
 
 /-!
 # Involutive Distributions, $\mathcal{C}^{\infty}$-Symmetries, and Symmetrizing Factors
@@ -54,7 +57,7 @@ smooth finite-dimensional real manifold `M` (specializing in particular to open 
 ## Source correspondence
 
 - `01_estilo_Arxiv_original.tex` (`arXiv:2305.07509v1`):
-  - Section 2 (`\label{preliminaries}`, eqs. (299), (303)): `spanDistribution`,
+  - Section 2 (eqs. (299), (303)): `spanDistribution`,
     `IsRankDistribution`, `annihilatorForms`, `characteristicDistribution`,
     `IsFrobeniusIntegrableOneForm`, `isFrobeniusIntegrableOneForm_iff_isInvolutiveDistribution`.
   - Definition 2.1: `IsCInfSymmetry`.
@@ -70,7 +73,7 @@ smooth finite-dimensional real manifold `M` (specializing in particular to open 
 None in this section.
 -/
 
-@[expose] public section
+public section
 
 open Bundle Filter Manifold VectorField TauCeti
 open scoped ContDiff Manifold Topology
@@ -92,7 +95,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
 /-- Directional derivative of a smooth scalar function `f` along a smooth vector field `X`. -/
-def vfDeriv (X : SmoothVF I M) (f : C^∞⟮I, M; ℝ⟯) : C^∞⟮I, M; ℝ⟯ :=
+@[expose] def vfDeriv (X : SmoothVF I M) (f : C^∞⟮I, M; ℝ⟯) : C^∞⟮I, M; ℝ⟯ :=
   vectorFieldDerivation X f
 
 /-- Pointwise evaluation of `vfDeriv X f` at `x`. -/
@@ -109,7 +112,7 @@ theorem smul_vf_apply (f : C^∞⟮I, M; ℝ⟯) (X : SmoothVF I M) (x : M) :
 
 /-- The distribution $\mathcal{S}(\{Z_1,\ldots,Z_r\})$ spanned pointwise by a family `Z` of smooth
 vector fields. -/
-def spanDistribution {r : ℕ} (Z : Fin r → SmoothVF I M) (x : M) :
+@[expose] def spanDistribution {r : ℕ} (Z : Fin r → SmoothVF I M) (x : M) :
     Submodule ℝ (TangentSpace I x) :=
   Submodule.span ℝ (Set.range (fun i : Fin r ↦ Z i x))
 
@@ -127,7 +130,7 @@ theorem generator_mem_spanDistribution {r : ℕ} (Z : Fin r → SmoothVF I M) (i
 
 /-- A smooth family `Z : Fin r → SmoothVF I M` defines a rank-`r` smooth distribution on `M` when
 its values are pointwise linearly independent at every `x ∈ M`. -/
-def IsRankDistribution {r : ℕ} (Z : Fin r → SmoothVF I M) : Prop :=
+@[expose] def IsRankDistribution {r : ℕ} (Z : Fin r → SmoothVF I M) : Prop :=
   ∀ x : M, LinearIndependent ℝ (fun i : Fin r ↦ Z i x)
 
 /-- A rank-`r` family `Z` forms a global smooth distribution frame for `spanDistribution Z` in the
@@ -147,7 +150,7 @@ theorem IsRankDistribution.isContMDiffDistribution {r : ℕ} {Z : Fin r → Smoo
 
 /-- Evaluation of a smooth 1-form `alpha` on a smooth vector field `X`, corresponding to the
 contraction $X \lrcorner \omega$. -/
-def contractOneForm (X : SmoothVF I M) (alpha : SmoothForm I M ℝ 1) : C^∞⟮I, M; ℝ⟯ :=
+@[expose] def contractOneForm (X : SmoothVF I M) (alpha : SmoothForm I M ℝ 1) : C^∞⟮I, M; ℝ⟯ :=
   SmoothForm.evalVectorField alpha X
 
 /-- Pointwise evaluation of `contractOneForm X alpha`. -/
@@ -159,7 +162,7 @@ theorem contractOneForm_apply (X : SmoothVF I M) (alpha : SmoothForm I M ℝ 1) 
 
 /-- The annihilator $\mathcal{Z}^\circ$ of a family `Z` of vector fields, consisting of smooth
 1-forms $\omega$ with $Z_i \lrcorner \omega = 0$ for every $i$. -/
-def annihilatorForms {r : ℕ} (Z : Fin r → SmoothVF I M) :
+@[expose] def annihilatorForms {r : ℕ} (Z : Fin r → SmoothVF I M) :
     Submodule C^∞⟮I, M; ℝ⟯ (SmoothForm I M ℝ 1) where
   carrier := {alpha : SmoothForm I M ℝ 1 | ∀ i : Fin r, contractOneForm (Z i) alpha = 0}
   add_mem' {a₁ a₂} h₁ h₂ i := by
@@ -229,7 +232,7 @@ theorem oneForm_apply_smul {alpha : SmoothForm I M ℝ 1} {x : M}
 /-- The characteristic distribution $\Lambda^\perp$ of a system of smooth 1-forms
 $\Lambda = \{\omega_1,\ldots,\omega_s\}$, consisting at each point $x$ of tangent vectors
 annihilated by every $\omega_i(x)$. -/
-def characteristicDistribution {s : ℕ} (alpha : Fin s → SmoothForm I M ℝ 1) (x : M) :
+@[expose] def characteristicDistribution {s : ℕ} (alpha : Fin s → SmoothForm I M ℝ 1) (x : M) :
     Submodule ℝ (TangentSpace I x) where
   carrier := {v : TangentSpace I x | ∀ i : Fin s, (alpha i).1 x ![v] = 0}
   add_mem' {v w} hv hw i := by
@@ -257,12 +260,12 @@ theorem spanDistribution_le_characteristicDistribution {r s : ℕ}
   exact (mem_annihilatorForms_iff Z (alpha j)).mp (h j) i x
 
 /-- A smooth 1-form $\omega$ is Frobenius integrable if $d\omega \wedge \omega = 0$. -/
-def IsFrobeniusIntegrableOneForm (alpha : SmoothForm I M ℝ 1) : Prop :=
+@[expose] def IsFrobeniusIntegrableOneForm (alpha : SmoothForm I M ℝ 1) : Prop :=
   SmoothForm.wedge (mextDerivₗ I 1 alpha) alpha = 0
 
 /-- A nowhere-vanishing smooth function $\mu \in C^\infty(M, \mathbb{R})$ is an integrating factor
 for a smooth 1-form $\omega$ if $\mu \omega$ is closed, i.e., $d(\mu\omega) = 0$. -/
-def IsIntegratingFactor (alpha : SmoothForm I M ℝ 1) (μ : C^∞⟮I, M; ℝ⟯) : Prop :=
+@[expose] def IsIntegratingFactor (alpha : SmoothForm I M ℝ 1) (μ : C^∞⟮I, M; ℝ⟯) : Prop :=
   (∀ x : M, μ x ≠ 0) ∧ mextDerivₗ I 1 (μ • alpha) = 0
 
 /-- Pointwise expansion of the wedge product `β ∧ alpha` of a smooth 2-form `β` and a smooth
@@ -521,7 +524,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A smooth vector field `X` is a symmetry of the distribution $\mathcal{Z} = \mathcal{S}(Z)$ if
 $[X, Z_i](x) \in \mathcal{Z}(x)$ for every $i$ and every $x \in M$. -/
-def IsDistributionSymmetry {r : ℕ} (Z : Fin r → SmoothVF I M) (X : SmoothVF I M) : Prop :=
+@[expose] def IsDistributionSymmetry {r : ℕ} (Z : Fin r → SmoothVF I M) (X : SmoothVF I M) : Prop :=
   ∀ i : Fin r, ∀ x : M, mlieBracket I X (Z i) x ∈ spanDistribution Z x
 
 /-- Definition 2.1: a smooth vector field `X`
@@ -529,24 +532,60 @@ is a $\mathcal{C}^{\infty}$-symmetry of $\mathcal{Z} = \mathcal{S}(\{Z_1,\ldots,
 $\{Z_1,\ldots,Z_r,X\}$ is pointwise linearly independent on `M` and there exist smooth functions
 $\lambda_i, c_{ik} \in C^\infty(M, \mathbb{R})$ such that
 $[X, Z_i] = \lambda_i X + \sum_{k=1}^r c_{ik} Z_k$ for all $i$. -/
-def IsCInfSymmetry {r : ℕ} (Z : Fin r → SmoothVF I M) (X : SmoothVF I M) : Prop :=
+@[expose] def IsCInfSymmetry {r : ℕ} (Z : Fin r → SmoothVF I M) (X : SmoothVF I M) : Prop :=
   (∀ x : M, LinearIndependent ℝ (Fin.snoc (fun i : Fin r ↦ Z i x) (X x))) ∧
     ∀ i : Fin r, ∃ (lam : C^∞⟮I, M; ℝ⟯) (c : Fin r → C^∞⟮I, M; ℝ⟯),
       ∀ x : M, mlieBracket I X (Z i) x = lam x • X x + ∑ k : Fin r, c k x • Z k x
 
+private theorem exists_smooth_coords_of_mem_spanDistribution {r : ℕ}
+    {Z : Fin r → SmoothVF I M} (hZ : IsRankDistribution Z) (W : SmoothVF I M)
+    (hW : ∀ x : M, W x ∈ spanDistribution Z x) :
+    ∃ c : Fin r → C^∞⟮I, M; ℝ⟯, ∀ x : M, W x = ∑ k : Fin r, c k x • Z k x := by
+  let c_fun : M → Fin r → ℝ := fun x ↦
+    Classical.choose ((mem_spanDistribution_iff Z x (W x)).mp (hW x))
+  have hc_eq : ∀ x : M, ∑ k : Fin r, c_fun x k • Z k x = W x := fun x ↦
+    Classical.choose_spec ((mem_spanDistribution_iff Z x (W x)).mp (hW x))
+  have hZ_frame := hZ.isDistributionFrameOn
+  have hc_sm : ContMDiff I 𝓘(ℝ, Fin r → ℝ) ∞ c_fun := by
+    intro x₀
+    let e := trivializationAt E (TangentSpace I) x₀
+    have hxe : x₀ ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' x₀
+    have : IsManifold I (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
+    have : ContMDiffVectorBundle ∞ E (TangentSpace I : M → Type _) I :=
+      TangentBundle.contMDiffVectorBundle
+    obtain ⟨L, hL, hLinv⟩ := ContMDiffAt.exists_contMDiffAt_leftInverse
+      (IsSubbundleFrameOn.contMDiffAt_trivOperator (𝕜 := ℝ) (𝕜' := ℝ) (F := E) (n := ∞)
+        (X := fun k x ↦ Z k x) (fun k ↦ (Z k).contMDiff x₀) hxe)
+      (.of_injective_of_finiteDimensional_domain
+        (hZ_frame.isSubbundleFrameOn.injective_trivOperator (Set.mem_univ x₀)))
+    have heW : ContMDiffAt I 𝓘(ℝ, E) ∞ (fun y : M ↦ (e ⟨y, W y⟩).2) x₀ :=
+      (contMDiffAt_totalSpace_iff.1 (W.contMDiff x₀)).2
+    have hc_loc : ContMDiffAt I 𝓘(ℝ, Fin r → ℝ) ∞
+        (fun y : M ↦ L y (e ⟨y, W y⟩).2) x₀ := hL.clm_apply heW
+    refine hc_loc.congr_of_eventuallyEq ?_
+    filter_upwards [e.open_baseSet.mem_nhds hxe, hLinv] with y hy_base hy_inv
+    have htriv : (e ⟨y, W y⟩).2 =
+        IsSubbundleFrameOn.trivOperator ℝ E (fun k z ↦ Z k z) x₀ y (c_fun y) := by
+      rw [← hc_eq y, IsSubbundleFrameOn.trivOperator_apply hy_base]
+    rw [htriv, hy_inv]
+  refine ⟨fun k ↦ ⟨fun x ↦ c_fun x k, ?_⟩, fun x ↦ (hc_eq x).symm⟩
+  exact (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin r ↦ ℝ) k).contMDiff.comp hc_sm
+
 /-- Remark 2.1 (1): a symmetry `Y` of $\mathcal{Z}$ with $\{Z_1,\ldots,Z_r,Y\}$ pointwise linearly
-independent and smooth bracket coordinates is a $\mathcal{C}^\infty$-symmetry with
-$\lambda_i = 0$. -/
-theorem isCInfSymmetry_of_isDistributionSymmetry {r : ℕ} {Z : Fin r → SmoothVF I M}
-    {Y : SmoothVF I M}
+independent is a $\mathcal{C}^\infty$-symmetry with $\lambda_i = 0$. -/
+theorem isCInfSymmetry_of_isDistributionSymmetry [CompleteSpace E] {r : ℕ}
+    {Z : Fin r → SmoothVF I M} {Y : SmoothVF I M}
     (hind : ∀ x : M, LinearIndependent ℝ (Fin.snoc (fun i : Fin r ↦ Z i x) (Y x)))
-    (_hsym : IsDistributionSymmetry Z Y)
-    (hcoord : ∀ i : Fin r, ∃ c : Fin r → C^∞⟮I, M; ℝ⟯,
-      ∀ x : M, mlieBracket I Y (Z i) x = ∑ k : Fin r, c k x • Z k x) :
+    (hsym : IsDistributionSymmetry Z Y) :
     IsCInfSymmetry Z Y := by
+  have hZ : IsRankDistribution Z := fun x ↦ by
+    simpa [Function.comp_def, Fin.snoc_castSucc] using
+      (hind x).comp Fin.castSucc (Fin.castSucc_injective r)
   refine ⟨hind, fun i ↦ ?_⟩
-  obtain ⟨c, hc⟩ := hcoord i
-  exact ⟨0, c, fun x ↦ by simp [hc x]⟩
+  let br : SmoothVF I M :=
+    ⟨mlieBracket I Y (Z i), contMDiff_mlieBracket Y.contMDiff (Z i).contMDiff⟩
+  obtain ⟨c, hc⟩ := exists_smooth_coords_of_mem_spanDistribution hZ br (hsym i)
+  exact ⟨0, c, fun x ↦ by simpa [br] using hc x⟩
 
 /-- Remark 2.1 (3): in corank 1 (`r + 1 = finrank ℝ E`), any smooth vector field `X` such that
 $\{Z_1,\ldots,Z_{n-1},X\}$ is pointwise linearly independent on `M` is automatically a
@@ -593,7 +632,7 @@ theorem isCInfSymmetry_corank_one [FiniteDimensional ℝ E] {r : ℕ} {Z : Fin r
   simpa [br, lam, c, frame, add_comm] using hdecomp
 
 /-- Leibniz formula for the Lie bracket `[h • X, Z]` of a rescaled smooth vector field
-(eq. `\label{eq_obs_cinfsym}`). -/
+(Eq. (10)). -/
 theorem mlieBracket_smul_left_apply [FiniteDimensional ℝ E] (h : C^∞⟮I, M; ℝ⟯)
     (X Z : SmoothVF I M) (x : M) :
     mlieBracket I (h • X) Z x =
@@ -664,22 +703,20 @@ theorem IsCInfSymmetry.smul [FiniteDimensional ℝ E] {r : ℕ} {Z : Fin r → S
             rfl
 
 /-- Proposition 2.1 (2): if `Y` is a symmetry of $\mathcal{Z}$ with $\{Z_1,\ldots,Z_r,Y\}$
-linearly independent and smooth bracket coordinates, and $h \in C^\infty(M, \mathbb{R})$ is
-nowhere-vanishing, then `h • Y` is a $\mathcal{C}^{\infty}$-symmetry of $\mathcal{Z}$. -/
+linearly independent, and $h \in C^\infty(M, \mathbb{R})$ is nowhere-vanishing, then `h • Y` is a
+$\mathcal{C}^{\infty}$-symmetry of $\mathcal{Z}$. -/
 theorem IsDistributionSymmetry.smul_isCInfSymmetry [FiniteDimensional ℝ E] {r : ℕ}
     {Z : Fin r → SmoothVF I M} {Y : SmoothVF I M}
     (hind : ∀ x : M, LinearIndependent ℝ (Fin.snoc (fun i : Fin r ↦ Z i x) (Y x)))
     (hsym : IsDistributionSymmetry Z Y)
-    (hcoord : ∀ i : Fin r, ∃ c : Fin r → C^∞⟮I, M; ℝ⟯,
-      ∀ x : M, mlieBracket I Y (Z i) x = ∑ k : Fin r, c k x • Z k x)
     {h : C^∞⟮I, M; ℝ⟯} (hh : ∀ x : M, h x ≠ 0) :
     IsCInfSymmetry Z (h • Y) :=
-  (isCInfSymmetry_of_isDistributionSymmetry hind hsym hcoord).smul hh
+  (isCInfSymmetry_of_isDistributionSymmetry hind hsym).smul hh
 
 /-- Corollary 2.1: a nowhere-vanishing smooth function
 $f \in C^\infty(M, \mathbb{R})$ is a symmetrizing factor of `X` with respect to $\mathcal{Z}$ if
 `f • X` is a symmetry of $\mathcal{Z}$. -/
-def IsSymmetrizingFactor {r : ℕ} (Z : Fin r → SmoothVF I M) (X : SmoothVF I M)
+@[expose] def IsSymmetrizingFactor {r : ℕ} (Z : Fin r → SmoothVF I M) (X : SmoothVF I M)
     (f : C^∞⟮I, M; ℝ⟯) : Prop :=
   (∀ x : M, f x ≠ 0) ∧ IsDistributionSymmetry Z (f • X)
 

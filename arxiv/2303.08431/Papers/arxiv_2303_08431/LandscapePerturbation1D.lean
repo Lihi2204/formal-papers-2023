@@ -36,7 +36,7 @@ Establishes scalar product/series/trigonometric comparison estimates and proves
 ## Source correspondence
 
 * `arxiv.tex`, Section 4.2 (`\label{thm: landscape}`, lines
-  489--502), `arXiv:2303.08431v1`.
+  489--502), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

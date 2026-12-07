@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Wang, Guoce Xin, Yingrui Zhang,
-   "Inverting the General Order Sweep Map", arXiv:2307.15357v1, https://arxiv.org/abs/2307.15357v1.
+   "Inverting the General Order Sweep Map", arXiv:2307.15357v2, https://arxiv.org/abs/2307.15357v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Path Diagrams, General Dyck Paths, and the Order Sweep Map
 
 Core definitions, row-count identities, and Order sweep sorting keys for Ying Wang, Guoce Xin, and
-Yingrui Zhang, *"Inverting the General Order Sweep Map"* (`arXiv:2307.15357v1`).
+Yingrui Zhang, *"Inverting the General Order Sweep Map"* (`arXiv:2307.15357v2`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Yingrui Zhang, *"Inverting the General Order Sweep Map"* (`arXiv:2307.15357v1`).
 
 ## Source correspondence
 
-- `arXiv:2307.15357v1` (`1_OrderSweepGeneral.tex`):
+- `arXiv:2307.15357v2` (`1_OrderSweepGeneral.tex`):
   - Path diagrams, row counts, and Lemma 1 (`\label{l-DifferenceLevelCount}`, lines 161--205).
   - Connected paths, V-paths, minimal diagrams, and Proposition 2 (`\label{p-zero-row-count}`,
     lines 207--228).

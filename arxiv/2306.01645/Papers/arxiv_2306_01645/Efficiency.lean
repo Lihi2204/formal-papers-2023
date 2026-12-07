@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea I. Luppi, Eckehard Olbrich, Conor
    Finn, Laura E. Suárez, Fernando E. Rosas, Pedro A. M. Mediano, Jürgen Jost, "Quantifying
-   synergy and redundancy in multiplex networks", arXiv:2306.01645 (v1),
+   synergy and redundancy in multiplex networks", arXiv:2306.01645 (v2),
    https://arxiv.org/abs/2306.01645. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 # Pairwise and Global Network Efficiency, Layer Unions, and Small-World Propensity
 
 This module formalizes the graph-theoretic utility observables of Luppi et al.,
-*Quantifying synergy and redundancy in multiplex networks* (`arXiv:2306.01645v1`):
+*Quantifying synergy and redundancy in multiplex networks* (`arXiv:2306.01645v2`):
 
 - **Pairwise efficiency** $f((v_1, v_2); \mathcal{E})$ defined as the reciprocal of the
   shortest-path distance between distinct reachable vertices and $0$ otherwise
@@ -58,7 +58,7 @@ This module formalizes the graph-theoretic utility observables of Luppi et al.,
 
 ## Source correspondence
 
-- `arXiv_version_UPDATED.tex` (`arXiv:2306.01645v1`):
+- `arXiv_version_UPDATED.tex` (`arXiv:2306.01645v2`):
   - Materials and Methods, Eqs. (1)–(2): `pairEfficiency`,
     `expectedUtility`, `globalEfficiency`, `marginalUtility`, `marginalGlobalEfficiency_nonneg`.
   - Materials and Methods, Network models, Eqs. (11)–(13): `smallWorldPropensity`,

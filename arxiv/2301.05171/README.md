@@ -1,5 +1,7 @@
 # Segre's Theorem on Ovals in Desarguesian Projective Planes (`arXiv:2301.05171v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms of Patrick J. Browne, Steven T. Dougherty, and Padraig Ó Catháin, *"Segre's theorem on ovals in Desarguesian projective planes"* (`arXiv:2301.05171v1`, *Irish Math. Soc. Bull.* 91 (2023), 37–47).
 
 ## Formalization Notes

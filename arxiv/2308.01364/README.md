@@ -1,8 +1,10 @@
-# Dispersal-Enhanced Resilience in Two-Patch Metapopulations (`arXiv:2308.01364v1`)
+# Dispersal-Enhanced Resilience in Two-Patch Metapopulations (`arXiv:2308.01364v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical results in Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga, Josep
 Sardanyés, and Daniel Pérez-Palau, *Optimal dispersal and diffusion-enhanced robustness in two-patch
-metapopulations: origin's saddle-source nature matters* (`arXiv:2308.01364v1`). All definitions,
+metapopulations: origin's saddle-source nature matters* (`arXiv:2308.01364v2`). All definitions,
 lemmas, theorems, corollaries, and remarks of the paper are proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or `megatheorem`s.
 
@@ -11,7 +13,7 @@ lemmas, theorems, corollaries, and remarks of the paper are proved under standar
 The notes below record verified statement discrepancies encountered while formalizing Marc Jorba-Cuscó,
 Ruth I. Oliva-Zúniga, Josep Sardanyés, and Daniel Pérez-Palau, *Optimal dispersal and
 diffusion-enhanced robustness in two-patch metapopulations: origin's saddle-source nature matters*
-(`arXiv:2308.01364v1`, compiled source `def_arXive.tex`). Standard
+(`arXiv:2308.01364v2`, compiled source `def_arXive.tex`). Standard
 positivity conventions on model parameters (`r > 0`, `k > 0`, `D ≥ 0` or `D > 0` where required)
 and division-by-zero guards are incorporated silently into the Lean signatures without being treated
 as source discrepancies.
@@ -156,7 +158,7 @@ as source discrepancies.
 - **Title**: *Dispersal-enhanced resilience in two-patch metapopulations: origin's instability type matters* (TeX manuscript title: *Optimal dispersal and diffusion-enhanced robustness in two-patch metapopulations: origin's saddle-source nature matters*)
 - **Author(s)**: Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga, Josep Sardanyés, Daniel Pérez-Palau
 - **Copyright**: Copyright © 2023 Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga, Josep Sardanyés, Daniel Pérez-Palau (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.01364 (`arXiv:2308.01364v1`); DOI: https://doi.org/10.1007/s12064-023-00411-2; arXiv q-bio.PE (2023)
+- **Source**: https://arxiv.org/abs/2308.01364 (`arXiv:2308.01364v2`); DOI: https://doi.org/10.1007/s12064-023-00411-2; arXiv q-bio.PE (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -164,7 +166,7 @@ as source discrepancies.
 ## Scope
 
 - **Formalized scope**: Every mathematical definition, lemma, theorem, corollary, and analytical
-  remark in Sections 2, 4, and 5 of `def_arXive.tex` (`arXiv:2308.01364v1`):
+  remark in Sections 2, 4, and 5 of `def_arXive.tex` (`arXiv:2308.01364v2`):
   - **Section 2.1**: dimensional and dimensionless two-patch logistic ODEs
     (Equations (1)–(2)); isolation of $x_2$ (Equation (3)), equilibrium quartic
     (Equation (4)), and equilibrium cardinality in $\{2, 3, 4\}$ (Lemma 2.1); uniform

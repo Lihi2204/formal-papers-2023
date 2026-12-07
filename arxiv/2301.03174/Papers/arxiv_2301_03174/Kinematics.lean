@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Liqun Qi, Xiangke Wang, Chunfeng Cui, "Augmented Quaternion and Augmented Unit Quaternion
-   Optimization", arXiv:2301.03174 (v1), https://arxiv.org/abs/2301.03174. Original paper
+   Optimization", arXiv:2301.03174 (v2), https://arxiv.org/abs/2301.03174. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Kinematical error model, tangent space characterization, genuine-carrier discrepancy witnesses,
 and sharp exponential stabilization theorems for augmented unit quaternions from
-`main.tex` (`arXiv:2301.03174v1`, Section 4, Error Model and
+`main.tex` (`arXiv:2301.03174v2`, Section 4, Error Model and
 Kinematics), proved under standard Lean axioms:
 
 * **Main declarations**: `axisAngleQuat_deriv_eq_half_mul`, `hasDerivAt_axisAngleQuat_half`,
@@ -43,7 +43,7 @@ Kinematics), proved under standard Lean axioms:
   `thm_compensated_control_exponential_stability`, `thm_prop_control_exponential_stability`,
   `thm_prop_control_tracking_convergence`, `prop_control_coupled_trajectory_witness`,
   `compensated_control_coupled_trajectory_witness`.
-* **Source correspondence** (`main.tex`, `arXiv:2301.03174v1`):
+* **Source correspondence** (`main.tex`, `arXiv:2301.03174v2`):
   Section 4 (`\label{equ:error}`, `\label{equ:dotpe}`, `\label{equ:contol}`, `\label{equ:xie}`,
   `\label{equ:controllaw}`, `\label{equ:thetadot}`, `\label{equ:we}`, `\label{equ:dotve}`,
   `\label{equ:Ve}`).

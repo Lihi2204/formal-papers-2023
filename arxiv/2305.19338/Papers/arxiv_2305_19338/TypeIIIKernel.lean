@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 This module provides the exact algebraic expansions for type III two-point measures
 `((1 - φ) / (1 - x)) δ_x + ((φ - x) / (1 - x)) δ_1`, the quadratic concavity identity in `q`,
 reusable `Real.negMulLog` / `Real.log` / Bernstein polynomial bounds, and non-positivity of
-`typeIIILead k m x` (`arXiv:2305.19338v1`, Sections 1 and 6).
+`typeIIILead k m x` (`arXiv:2305.19338v2`, Sections 1 and 6).
 
 ## Main declarations
 
@@ -55,9 +55,9 @@ reusable `Real.negMulLog` / `Real.log` / Bernstein polynomial bounds, and non-po
 
 ## Source correspondence
 
-* Section 6 (`arXiv:2305.19338v1`, lines 787–878): type III two-point expansion and concavity
+* Section 6 (`arXiv:2305.19338v2`, lines 787–878): type III two-point expansion and concavity
   reduction on `0 ≤ x ≤ φ ≤ 1 / 2`.
-* Section 1 (`arXiv:2305.19338v1`, equations `\eqref{km42}`, `\eqref{km53}`): `(4, 2)` at
+* Section 1 (`arXiv:2305.19338v2`, equations `\eqref{km42}`, `\eqref{km53}`): `(4, 2)` at
   `φ = 0.469` and `(5, 3)` at `φ = 0.385`.
 
 ## Formalization Notes

@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2308.09394v1`
+# Formalization of `arXiv:2308.09394v2`
 
-Lean 4 formalization of *An Eigenvalue-Free Implementation of the Log-Conformation Formulation* (`arXiv:2308.09394v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *An Eigenvalue-Free Implementation of the Log-Conformation Formulation* (`arXiv:2308.09394v2`).
 
 ## Source & Attribution
 
 - **Title**: *An Eigenvalue-Free Implementation of the Log-Conformation Formulation*
 - **Author(s)**: Florian Becker, Katharina Rauthmann, Lutz Pauli, Philipp Knechtges
 - **Copyright**: Copyright © 2023 Florian Becker, Katharina Rauthmann, Lutz Pauli, Philipp Knechtges (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.09394 (`arXiv:2308.09394v1`); DOI: https://doi.org/10.1016/j.jnnfm.2023.105133; Journal of Non-Newtonian Fluid Mechanics 322 (2023) 105133
+- **Source**: https://arxiv.org/abs/2308.09394 (`arXiv:2308.09394v2`); DOI: https://doi.org/10.1016/j.jnnfm.2023.105133; Journal of Non-Newtonian Fluid Mechanics 322 (2023) 105133
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -48,7 +50,7 @@ lake env .lake/build/bin/module-system Papers.arxiv_2308_09394
 
 ## Formalization Notes
 
-This document records statement discrepancies identified while formalizing Florian Becker, Katharina Rauthmann, Lutz Pauli, and Philipp Knechtges, *An Eigenvalue-Free Implementation of the Log-Conformation Formulation* (`main.tex`, `arXiv:2308.09394v1`), together with the machine-checked counterexamples and verified repairs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This document records statement discrepancies identified while formalizing Florian Becker, Katharina Rauthmann, Lutz Pauli, and Philipp Knechtges, *An Eigenvalue-Free Implementation of the Log-Conformation Formulation* (`main.tex`, `arXiv:2308.09394v2`), together with the machine-checked counterexamples and verified repairs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Velocity-Gradient Index Convention in Eq. `(2)` (`main.tex:216` vs `main.tex:212, 1045–1059`)
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaojie Tang, Jing Yuan, Twumasi
    Mensah-Boateng, "Achieving Long-term Fairness in Submodular Maximization through
-   Randomization", arXiv:2304.04700, https://arxiv.org/abs/2304.04700. Original paper copyright
+   Randomization", arXiv:2304.04700v1, https://arxiv.org/abs/2304.04700. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,11 +28,11 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 
 /-!
-# NP-Hardness of Problem P.0 (Section 2 of `arXiv:2304.04700`)
+# NP-Hardness of Problem P.0 (Section 2 of `arXiv:2304.04700v1`)
 
-This module formalizes the unnumbered Lemma in Section 2 (`main.tex:137-144`): Problem **P.0**
+This module formalizes **Lemma 1** in Section 2 (`main.tex:137-144`): Problem **P.0**
 is NP-hard, proved by reducing from cardinality-constrained monotone submodular maximization
-(Section 2 Definition, `main.tex:141-142`) via a single unconstrained group `V_1 = V` with
+(**Definition 1**, `main.tex:141-142`) via a single unconstrained group `V_1 = V` with
 `\alpha_1 = 0` and `\beta_1 = |V|`.
 
 We formalize both:

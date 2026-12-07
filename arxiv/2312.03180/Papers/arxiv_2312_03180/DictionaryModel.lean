@@ -103,13 +103,13 @@ Jack Michael Solomon, and Matthias Chung (`arXiv:2312.03180v1`):
   `exists_nonnegOrthant_ne_dictSynthesize_eq_of_card_lt`, `nnzVec`, `nnzVec_smul_ne_abs_mul`,
   `sparseReconFeasible`, `IsSparseReconOptimal`, `exists_isSparseReconOptimal`, `nnLassoObj`,
   `IsNNLassoOptimal`, `exists_isNNLassoOptimal`, `isNNLassoOptimal_iff_kkt`.
-- Section 2.2 (`\label{sec:background}`, and the global-patch Kronecker
+- Section 2.2 (Dictionary Learning, and the global-patch Kronecker
   relation $\mathrm{vec}(Y_i) = P\,\mathrm{vec}(D X_i) = P(I \otimes D)\,\mathrm{vec}(X_i)$ for
   $D \in \mathbb{R}_+^{pq \times s}$ and $X_i \in \mathbb{R}_+^{s \times r}$):
   `patchify`, `patchVecEquiv`, `patchPermMatrix`, `patchPermMatrix_mulVec_vec_patchify`,
   `globalPatchDict`, `patchPermMatrix_mulVec_vec_mul`,
   `vec_eq_globalPatchDict_mulVec_of_patchify_eq`, `globalPatchDict_nonneg`.
-- Section 2.2 (`\label{eq:DLOpt}`, summing the
+- Section 2.2 (Eq. (11), summing the
   columnwise $\ell_1$ penalty over all patch columns $j$):
   `dictBoxSet`, `isCompact_dictBoxSet`, `nonnegMatrixSet`, `dictLearnObj`, `IsDictLearnOptimal`,
   `convexOn_dictLearnObj_left`, `convexOn_dictLearnObj_right`, `not_convexOn_dictLearnObj_joint`,
@@ -121,7 +121,7 @@ Jack Michael Solomon, and Matthias Chung (`arXiv:2312.03180v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal Kronecker Matrix RealInnerProductSpace
 
@@ -149,7 +149,7 @@ noncomputable def variationalObj [Fintype m] [Fintype n] (C : Matrix m n ℝ)
 lemma variationalObj_def [Fintype m] [Fintype n] (C : Matrix m n ℝ)
     (b : EuclideanSpace ℝ m) (reg : EuclideanSpace ℝ n → ℝ) (μ : ℝ)
     (y : EuclideanSpace ℝ n) :
-    variationalObj C b reg μ y = NNLS.primalObj C b y + μ * reg y := rfl
+    variationalObj C b reg μ y = NNLS.primalObj C b y + μ * reg y := by rfl
 
 /-- At regularization weight $\mu = 0$, `variationalObj` reduces to the unregularized Gaussian
 least-squares fidelity objective `NNLS.primalObj C b y`. -/
@@ -179,7 +179,7 @@ noncomputable def tvRegularizer [Fintype ℓ] [Fintype n] (L : Matrix ℓ n ℝ)
 
 lemma tvRegularizer_def [Fintype ℓ] [Fintype n] (L : Matrix ℓ n ℝ) (p : ℝ≥0∞)
     (y : EuclideanSpace ℝ n) :
-    tvRegularizer L p y = ‖WithLp.toLp p (L *ᵥ y.ofLp)‖ := rfl
+    tvRegularizer L p y = ‖WithLp.toLp p (L *ᵥ y.ofLp)‖ := by rfl
 
 @[simp, grind =]
 lemma tvRegularizer_zero [Fintype ℓ] [Fintype n] (L : Matrix ℓ n ℝ) (p : ℝ≥0∞) :
@@ -244,11 +244,11 @@ def dictSynthesize (G : Matrix n K ℝ) (x : EuclideanSpace ℝ K) : EuclideanSp
   WithLp.toLp 2 (G *ᵥ x.ofLp)
 
 lemma dictSynthesize_def (G : Matrix n K ℝ) (x : EuclideanSpace ℝ K) :
-    dictSynthesize G x = WithLp.toLp 2 (G *ᵥ x.ofLp) := rfl
+    dictSynthesize G x = WithLp.toLp 2 (G *ᵥ x.ofLp) := by rfl
 
 @[simp, grind =]
 lemma dictSynthesize_apply (G : Matrix n K ℝ) (x : EuclideanSpace ℝ K) (i : n) :
-    (dictSynthesize G x).ofLp i = (G *ᵥ x.ofLp) i := rfl
+    (dictSynthesize G x).ofLp i = (G *ᵥ x.ofLp) i := by rfl
 
 @[simp, grind =]
 lemma dictSynthesize_zero (G : Matrix n K ℝ) : dictSynthesize G 0 = 0 := by
@@ -323,7 +323,7 @@ variable {K : Type*} [Fintype K]
 
 /-- The $\ell_0$ sparsity count $\|x\|_0$, defined as the number of non-zero coordinates of
 `x : K → ℝ`. -/
-noncomputable def nnzVec (x : K → ℝ) : ℕ := by
+@[expose] noncomputable def nnzVec (x : K → ℝ) : ℕ := by
   classical exact (Finset.univ.filter fun k ↦ x k ≠ 0).card
 
 private lemma nnzVec_eq_card_filter [DecidableEq ℝ] (x : K → ℝ) :
@@ -416,13 +416,13 @@ def sparseReconFeasible (C : Matrix m n ℝ) (G : Matrix n K ℝ) (b : Euclidean
 lemma sparseReconFeasible_def (C : Matrix m n ℝ) (G : Matrix n K ℝ) (b : EuclideanSpace ℝ m)
     (δ : ℝ) :
     sparseReconFeasible C G b δ =
-      {x | x ∈ ProperCone.nonnegOrthant K ∧ NNLS.primalObj (C * G) b x ≤ δ ^ 2} := rfl
+      {x | x ∈ ProperCone.nonnegOrthant K ∧ NNLS.primalObj (C * G) b x ≤ δ ^ 2} := by rfl
 
 @[simp, grind =]
 lemma mem_sparseReconFeasible_iff {C : Matrix m n ℝ} {G : Matrix n K ℝ}
     {b : EuclideanSpace ℝ m} {δ : ℝ} {x : EuclideanSpace ℝ K} :
     x ∈ sparseReconFeasible C G b δ ↔
-      x ∈ ProperCone.nonnegOrthant K ∧ NNLS.primalObj (C * G) b x ≤ δ ^ 2 := Iff.rfl
+      x ∈ ProperCone.nonnegOrthant K ∧ NNLS.primalObj (C * G) b x ≤ δ ^ 2 := by rfl
 
 /-- Topological closedness of `sparseReconFeasible C G b δ`. -/
 theorem isClosed_sparseReconFeasible (C : Matrix m n ℝ) (G : Matrix n K ℝ)
@@ -442,14 +442,14 @@ lemma isSparseReconOptimal_def (C : Matrix m n ℝ) (G : Matrix n K ℝ) (b : Eu
     (δ : ℝ) (x : EuclideanSpace ℝ K) :
     IsSparseReconOptimal C G b δ x =
       (x ∈ sparseReconFeasible C G b δ ∧
-        ∀ y ∈ sparseReconFeasible C G b δ, nnzVec (fun k ↦ x k) ≤ nnzVec (fun k ↦ y k)) := rfl
+        ∀ y ∈ sparseReconFeasible C G b δ, nnzVec (fun k ↦ x k) ≤ nnzVec (fun k ↦ y k)) := by rfl
 
 @[simp, grind =]
 lemma isSparseReconOptimal_iff {C : Matrix m n ℝ} {G : Matrix n K ℝ} {b : EuclideanSpace ℝ m}
     {δ : ℝ} {x : EuclideanSpace ℝ K} :
     IsSparseReconOptimal C G b δ x ↔
       x ∈ sparseReconFeasible C G b δ ∧
-        ∀ y ∈ sparseReconFeasible C G b δ, nnzVec (fun k ↦ x k) ≤ nnzVec (fun k ↦ y k) := Iff.rfl
+        ∀ y ∈ sparseReconFeasible C G b δ, nnzVec (fun k ↦ x k) ≤ nnzVec (fun k ↦ y k) := by rfl
 
 /-- **Unconditional attainment for $\ell_0$ sparse reconstruction**: whenever
 `sparseReconFeasible C G b δ` is nonempty, an $\ell_0$-minimal feasible solution exists. -/
@@ -471,7 +471,7 @@ noncomputable def nnLassoObj (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (la
 
 lemma nnLassoObj_def (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
     (x : EuclideanSpace ℝ K) :
-    nnLassoObj A b lam x = NNLS.primalObj A b x + Optimization.weightedL1 lam x := rfl
+    nnLassoObj A b lam x = NNLS.primalObj A b x + Optimization.weightedL1 lam x := by rfl
 
 @[simp, grind =]
 lemma nnLassoObj_zero_lam (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m)
@@ -522,14 +522,14 @@ lemma isNNLassoOptimal_def (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam 
     (x : EuclideanSpace ℝ K) :
     IsNNLassoOptimal A b lam x =
       (x ∈ ProperCone.nonnegOrthant K ∧
-        ∀ y ∈ ProperCone.nonnegOrthant K, nnLassoObj A b lam x ≤ nnLassoObj A b lam y) := rfl
+        ∀ y ∈ ProperCone.nonnegOrthant K, nnLassoObj A b lam x ≤ nnLassoObj A b lam y) := by rfl
 
 @[simp, grind =]
 lemma isNNLassoOptimal_iff {A : Matrix m K ℝ} {b : EuclideanSpace ℝ m} {lam : ℝ}
     {x : EuclideanSpace ℝ K} :
     IsNNLassoOptimal A b lam x ↔
       x ∈ ProperCone.nonnegOrthant K ∧
-        ∀ y ∈ ProperCone.nonnegOrthant K, nnLassoObj A b lam x ≤ nnLassoObj A b lam y := Iff.rfl
+        ∀ y ∈ ProperCone.nonnegOrthant K, nnLassoObj A b lam x ≤ nnLassoObj A b lam y := by rfl
 
 private lemma norm_le_sum_abs (x : EuclideanSpace ℝ K) : ‖x‖ ≤ ∑ k : K, |x k| := by
   refine (sq_le_sq₀ (norm_nonneg x) (Finset.sum_nonneg fun k _ ↦ abs_nonneg (x k))).mp ?_
@@ -698,17 +698,17 @@ lemma patchify_def (mp p nq q : ℕ) :
       { toFun := fun Y ↦ Matrix.of fun u v ↦ Y (v.2, u.2) (v.1, u.1),
         invFun := fun Z ↦ Matrix.of fun r c ↦ Z (c.2, r.2) (c.1, r.1),
         map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl,
-        left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl } := rfl
+        left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl } := by rfl
 
 @[simp, grind =]
 lemma patchify_apply (mp p nq q : ℕ) (Y : Matrix (Fin mp × Fin p) (Fin nq × Fin q) ℝ)
     (u : Fin q × Fin p) (v : Fin nq × Fin mp) :
-    patchify mp p nq q Y u v = Y (v.2, u.2) (v.1, u.1) := rfl
+    patchify mp p nq q Y u v = Y (v.2, u.2) (v.1, u.1) := by rfl
 
 @[simp, grind =]
 lemma patchify_symm_apply (mp p nq q : ℕ) (Z : Matrix (Fin q × Fin p) (Fin nq × Fin mp) ℝ)
     (r : Fin mp × Fin p) (c : Fin nq × Fin q) :
-    (patchify mp p nq q).symm Z r c = Z (c.2, r.2) (c.1, r.1) := rfl
+    (patchify mp p nq q).symm Z r c = Z (c.2, r.2) (c.1, r.1) := by rfl
 
 /-- `patchify` preserves the squared Frobenius norm (sum of squared entries). -/
 theorem sum_sq_patchify (mp p nq q : ℕ) (Y : Matrix (Fin mp × Fin p) (Fin nq × Fin q) ℝ) :
@@ -744,17 +744,17 @@ lemma patchVecEquiv_def (mp p nq q : ℕ) :
     patchVecEquiv mp p nq q =
       { toFun := fun x ↦ ((x.1.1, x.2.1), (x.1.2, x.2.2)),
         invFun := fun y ↦ ((y.1.1, y.2.1), (y.1.2, y.2.2)),
-        left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl } := rfl
+        left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl } := by rfl
 
 @[simp, grind =]
 lemma patchVecEquiv_apply (mp p nq q : ℕ)
     (x : (Fin nq × Fin mp) × (Fin q × Fin p)) :
-    patchVecEquiv mp p nq q x = ((x.1.1, x.2.1), (x.1.2, x.2.2)) := rfl
+    patchVecEquiv mp p nq q x = ((x.1.1, x.2.1), (x.1.2, x.2.2)) := by rfl
 
 @[simp, grind =]
 lemma patchVecEquiv_symm_apply (mp p nq q : ℕ)
     (y : (Fin nq × Fin q) × (Fin mp × Fin p)) :
-    (patchVecEquiv mp p nq q).symm y = ((y.1.1, y.2.1), (y.1.2, y.2.2)) := rfl
+    (patchVecEquiv mp p nq q).symm y = ((y.1.1, y.2.1), (y.1.2, y.2.2)) := by rfl
 
 /-- The pixel-reordering permutation matrix $P$ mapping stacked patch vectorizations to the
 column-major vectorization of the full image. -/
@@ -768,7 +768,7 @@ lemma patchPermMatrix_def (mp p nq q : ℕ) :
     patchPermMatrix mp p nq q =
       (1 : Matrix ((Fin nq × Fin mp) × (Fin q × Fin p))
         ((Fin nq × Fin mp) × (Fin q × Fin p)) ℝ).submatrix
-          (patchVecEquiv mp p nq q).symm id := rfl
+          (patchVecEquiv mp p nq q).symm id := by rfl
 
 @[simp, grind =]
 lemma patchPermMatrix_apply (mp p nq q : ℕ)
@@ -855,7 +855,7 @@ def globalPatchDict (mp nq : ℕ) {p q s : ℕ} (D : Matrix (Fin q × Fin p) (Fi
 lemma globalPatchDict_def (mp nq : ℕ) {p q s : ℕ} (D : Matrix (Fin q × Fin p) (Fin s) ℝ) :
     globalPatchDict mp nq D =
       patchPermMatrix mp p nq q *
-        ((1 : Matrix (Fin nq × Fin mp) (Fin nq × Fin mp) ℝ) ⊗ₖ D) := rfl
+        ((1 : Matrix (Fin nq × Fin mp) (Fin nq × Fin mp) ℝ) ⊗ₖ D) := by rfl
 
 /-- **Global-patch Kronecker factorization identity**: for any patch dictionary `D` and patch
 coefficient matrix `X`, $P\,\mathrm{vec}(D X) = (P(I \otimes D))\,\mathrm{vec}(X)$. -/
@@ -902,11 +902,11 @@ def dictBoxSet (pq s : Type*) : Set (Matrix pq s ℝ) :=
   {D | ∀ i j, 0 ≤ D i j ∧ D i j ≤ 1}
 
 lemma dictBoxSet_def (pq s : Type*) :
-    dictBoxSet pq s = {D | ∀ i j, 0 ≤ D i j ∧ D i j ≤ 1} := rfl
+    dictBoxSet pq s = {D | ∀ i j, 0 ≤ D i j ∧ D i j ≤ 1} := by rfl
 
 @[simp, grind =]
 lemma mem_dictBoxSet_iff {D : Matrix pq s ℝ} :
-    D ∈ dictBoxSet pq s ↔ ∀ i j, 0 ≤ D i j ∧ D i j ≤ 1 := Iff.rfl
+    D ∈ dictBoxSet pq s ↔ ∀ i j, 0 ≤ D i j ∧ D i j ≤ 1 := by rfl
 
 /-- The zero matrix lies in `dictBoxSet pq s`. -/
 lemma zero_mem_dictBoxSet : (0 : Matrix pq s ℝ) ∈ dictBoxSet pq s :=
@@ -943,11 +943,11 @@ def nonnegMatrixSet (s r : Type*) : Set (Matrix s r ℝ) :=
   {X | ∀ k j, 0 ≤ X k j}
 
 lemma nonnegMatrixSet_def (s r : Type*) :
-    nonnegMatrixSet s r = {X | ∀ k j, 0 ≤ X k j} := rfl
+    nonnegMatrixSet s r = {X | ∀ k j, 0 ≤ X k j} := by rfl
 
 @[simp, grind =]
 lemma mem_nonnegMatrixSet_iff {X : Matrix s r ℝ} :
-    X ∈ nonnegMatrixSet s r ↔ ∀ k j, 0 ≤ X k j := Iff.rfl
+    X ∈ nonnegMatrixSet s r ↔ ∀ k j, 0 ≤ X k j := by rfl
 
 /-- The zero matrix lies in `nonnegMatrixSet s r`. -/
 lemma zero_mem_nonnegMatrixSet : (0 : Matrix s r ℝ) ∈ nonnegMatrixSet s r :=
@@ -990,7 +990,7 @@ noncomputable def dictLearnObj (Y : Matrix pq r ℝ) (β : ℝ) (D : Matrix pq s
 lemma dictLearnObj_def (Y : Matrix pq r ℝ) (β : ℝ) (D : Matrix pq s ℝ) (X : Matrix s r ℝ) :
     dictLearnObj Y β D X =
       (1 / 2 : ℝ) * (∑ i : pq, ∑ j : r, (Y i j - (D * X) i j) ^ 2) +
-        β * ∑ j : r, ∑ k : s, |X k j| := rfl
+        β * ∑ j : r, ∑ k : s, |X k j| := by rfl
 
 @[simp, grind =]
 lemma dictLearnObj_zero_right (Y : Matrix pq r ℝ) (β : ℝ) (D : Matrix pq s ℝ) :
@@ -1174,7 +1174,7 @@ lemma isDictLearnOptimal_def (Y : Matrix pq r ℝ) (β : ℝ) (D : Matrix pq s �
     IsDictLearnOptimal Y β D X =
       (D ∈ dictBoxSet pq s ∧ X ∈ nonnegMatrixSet s r ∧
         ∀ D' ∈ dictBoxSet pq s, ∀ X' ∈ nonnegMatrixSet s r,
-          dictLearnObj Y β D X ≤ dictLearnObj Y β D' X') := rfl
+          dictLearnObj Y β D X ≤ dictLearnObj Y β D' X') := by rfl
 
 @[simp, grind =]
 lemma isDictLearnOptimal_iff {Y : Matrix pq r ℝ} {β : ℝ} {D : Matrix pq s ℝ}
@@ -1182,7 +1182,7 @@ lemma isDictLearnOptimal_iff {Y : Matrix pq r ℝ} {β : ℝ} {D : Matrix pq s �
     IsDictLearnOptimal Y β D X ↔
       D ∈ dictBoxSet pq s ∧ X ∈ nonnegMatrixSet s r ∧
         ∀ D' ∈ dictBoxSet pq s, ∀ X' ∈ nonnegMatrixSet s r,
-          dictLearnObj Y β D X ≤ dictLearnObj Y β D' X' := Iff.rfl
+          dictLearnObj Y β D X ≤ dictLearnObj Y β D' X' := by rfl
 
 /-- **Global minimizer attainment for patch dictionary learning**: for every training patch matrix
 `Y` and regularization parameter `0 < β`, `dictLearnObj Y β` attains a global minimum over
@@ -1271,7 +1271,7 @@ noncomputable def dictLearnRegBlock (β : ℝ) (D : Matrix pq s ℝ) (X : Matrix
 lemma dictLearnRegBlock_def (β : ℝ) (D : Matrix pq s ℝ) (X : Matrix s r ℝ) :
     dictLearnRegBlock β D X =
       ((β * ∑ j : r, ∑ k : s, |X k j| : ℝ) : EReal) +
-        charIndicator (dictBoxSet pq s) D + charIndicator (nonnegMatrixSet s r) X := rfl
+        charIndicator (dictBoxSet pq s) D + charIndicator (nonnegMatrixSet s r) X := by rfl
 
 variable [Fintype pq]
 
@@ -1283,7 +1283,7 @@ noncomputable def dictLearnFitBlock (Y : Matrix pq r ℝ) (U : Matrix pq s ℝ)
 
 lemma dictLearnFitBlock_def (Y : Matrix pq r ℝ) (U : Matrix pq s ℝ) (V : Matrix s r ℝ) :
     dictLearnFitBlock Y U V =
-      (((1 / 2 : ℝ) * ∑ i : pq, ∑ j : r, (Y i j - (U * V) i j) ^ 2 : ℝ) : EReal) := rfl
+      (((1 / 2 : ℝ) * ∑ i : pq, ∑ j : r, (Y i j - (U * V) i j) ^ 2 : ℝ) : EReal) := by rfl
 
 /-- Full separable ADMM objective
 $\frac{1}{2}\|Y - U V\|_F^2 + \beta \sum_{j=1}^r \|x_j\|_1 + \chi_{\mathcal{D}}(D) +
@@ -1294,7 +1294,7 @@ noncomputable def dictLearnAdmmObj (Y : Matrix pq r ℝ) (β : ℝ) (D : Matrix 
 
 lemma dictLearnAdmmObj_def (Y : Matrix pq r ℝ) (β : ℝ) (D : Matrix pq s ℝ)
     (X : Matrix s r ℝ) (U : Matrix pq s ℝ) (V : Matrix s r ℝ) :
-    dictLearnAdmmObj Y β D X U V = dictLearnFitBlock Y U V + dictLearnRegBlock β D X := rfl
+    dictLearnAdmmObj Y β D X U V = dictLearnFitBlock Y U V + dictLearnRegBlock β D X := by rfl
 
 /-- On feasible pairs `(D, X) ∈ dictBoxSet pq s ×ˢ nonnegMatrixSet s r` with consensus `U = D` and
 `V = X`, `dictLearnAdmmObj` agrees with `(dictLearnObj Y β D X : EReal)`. -/

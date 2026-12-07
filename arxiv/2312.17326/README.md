@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2312.17326`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. A. Kon'kov and A. E. Shishkov, *"On a Dini type blow-up condition for nonlinear higher order differential inequalities"* (`arXiv:2312.17326v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -41,7 +43,6 @@ All numbered results of the paper (`Theorem 2.1`, `Remark 2.1`, `Example 2.1`, `
 
 ## Module Map
 
-- [`Papers/arxiv_2312_17326.lean`](Papers/arxiv_2312_17326/): Top-level module re-exporting all formalization components.
 - [`Papers/arxiv_2312_17326/Defs.lean`](Papers/arxiv_2312_17326/Defs.lean): Definitions of Carathéodory functions (`IsCaratheodory`), linear growth bounds (`HasLinearGrowthBound`), admissible absorption nonlinearities (`AdmissibleNonlinearity`), global weak solutions (`IsGlobalWeakSolution`), trivial solutions (`IsTrivialSolution`), upper and lower Dini-type integral conditions (`DiniUpperCondition`, `DiniLowerBlowupCondition`), ball energy (`ballEnergy`), scaling ratio (`auxRatio`), dyadic lower envelope (`lowerEnvelopeRatio`), and descent index set (`descentIndices`).
 - [`Papers/arxiv_2312_17326/TestFunctionEstimate.lean`](Papers/arxiv_2312_17326/TestFunctionEstimate.lean): Explicit smooth radial cutoff construction $\eta_0((\|x\|^2 - r_1^2)/(r_2^2 - r_1^2))$ and proof of `lemma_3_1` (Lemma 3.1).
 - [`Papers/arxiv_2312_17326/KellerOssermanDecay.lean`](Papers/arxiv_2312_17326/KellerOssermanDecay.lean): Measure-theoretic shell averages, Jensen's inequality on balls and annuli, dyadic energy increment bound (`lemma_3_2_of_shell_estimate`), large-radius $L^1$ mean decay (`theorem_3_1_of_shell_estimate`), and the $n \le m$ case (`remark_2_1_of_shell_estimate`).

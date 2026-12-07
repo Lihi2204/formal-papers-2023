@@ -40,16 +40,18 @@ Formalization of Section 1.4 of Andries Steenkamp,
   (`MVSK.tex:274-275`).
 - `Papers.arxiv_2302_10573.localPareto_implies_globalPareto_of_convex`: Lemma 1
   (`MVSK.tex:237-240`), local Pareto optimality implies global Pareto optimality under convexity.
-- `Papers.arxiv_2302_10573.linearScalarization_isNeat_of_pos`: Lemma 2 (`\label{lem_neat}`,
-  `MVSK.tex:277-279`), positive weighted-sum scalarization is neat (plus local and scaling laws).
+- `Papers.arxiv_2302_10573.linearScalarization_isNeat_of_pos`: Lemma 2 (`MVSK.tex:277-279`),
+  positive weighted-sum scalarization is neat, together with local neatness
+  (`linearScalarization_isLocallyEfficient_of_pos`) and scaling invariance
+  (`linearScalarization_isMinOn_smul_iff`).
 - `Papers.arxiv_2302_10573.NoImprovingKTDirLe`,
   `Papers.arxiv_2302_10573.NoImprovingKTDirGe`,
   `Papers.arxiv_2302_10573.ehrgott_kkt_le`,
-  `Papers.arxiv_2302_10573.ehrgott_kkt_ge`: Theorem 3 (`\label{theo_KKT}`, `MVSK.tex:294-318`,
+  `Papers.arxiv_2302_10573.ehrgott_kkt_ge`: Theorem 3 (`MVSK.tex:294-318`,
   Ehrgott Theorem 3.25) in both consistent constraint conventions (`g ≤ 0` and `g ≥ 0`).
 - `Papers.arxiv_2302_10573.globalMin_of_isKuhnTuckerTriple_of_convex`,
   `Papers.arxiv_2302_10573.globalMin_of_isPositiveKKTGe_of_convex`: Proposition 4
-  (`\label{prop_KKT_convex}`, `MVSK.tex:324-327`), convex KKT global optimality.
+  (`MVSK.tex:324-327`), convex KKT global optimality.
 - `Papers.arxiv_2302_10573.theo_KKT_mixed_sign_counterexample`,
   `Papers.arxiv_2302_10573.prop_KKT_convex_mixed_sign_counterexample`: counterexamples to the
   sign mismatch in `MVSK.tex:290,302,308`.
@@ -70,9 +72,9 @@ Formalization of Section 1.4 of Andries Steenkamp,
 ## Formalization Notes
 
 In `MVSK.tex:290,302,308`, the source
-defines `X := {x | g_j(x) ≥ 0}` (`MVSK.tex:290`), writes `\nabla f_j` instead of `\nabla g_j` in
-`\label{KT_cond}` (`MVSK.tex:302`), and keeps the `g_j(x) ≤ 0` sign conventions (`≤ 0` in
-`\label{KT_cond}` and `+ ∑ η_j ∇ g_j(x^*) = 0` in `MVSK.tex:308`). We provide counterexamples to
+defines `X := {x | g_j(x) ≥ 0}` (Eq. (9), `MVSK.tex:290`), writes `\nabla f_j` instead of
+`\nabla g_j` in Eq. (10) (`MVSK.tex:302`), and keeps the `g_j(x) ≤ 0` sign conventions (`≤ 0` in
+Eq. (10) and `+ ∑ η_j ∇ g_j(x^*) = 0` in `MVSK.tex:308`). We provide counterexamples to
 the mixed `g_j ≥ 0` with `+ ∑ η_j ∇ g_j = 0` convention and prove both consistent versions (`g ≤ 0`
 as in Ehrgott 2005 Theorem 3.25 and `g ≥ 0` with `0 ≤ ⟨∇ g_j(x^*), v⟩` and `- ∑ η_j ∇ g_j = 0`).
 -/
@@ -120,7 +122,7 @@ theorem localPareto_implies_globalPareto_of_convex {E ι : Type*} [AddCommMonoid
     Multiobjective.IsEfficient X f xStar :=
   hloc.isEfficient_of_convex hX hf
 
-/-- **Lemma 2 (`\label{lem_neat}`, `MVSK.tex:277-279`, Proposition 3.9 of Ehrgott 2005)**:
+/-- **Lemma 2 (`MVSK.tex:277-279`, Proposition 3.9 of Ehrgott 2005)**:
 if `∀ i, 0 < lam i`, then the linear scalarization `Multiobjective.weightedObj lam f` is neat, i.e.,
 every global optimizer on `S` is globally Pareto optimal for `f` on `S`. -/
 theorem linearScalarization_isNeat_of_pos {U ι : Type*} [Fintype ι] (S : Set U) (f : U → ι → ℝ)
@@ -148,7 +150,7 @@ end ParetoAndScalarization
 
 section KuhnTuckerAndConvexity
 
-/-- Feasible set `{x | ∀ j, 0 ≤ g x j}` (`\label{def_X}`, `MVSK.tex:290`). -/
+/-- Feasible set `{x | ∀ j, 0 ≤ g x j}` (Eq. (9), `MVSK.tex:290`). -/
 @[expose] def geFeasibleSet {U κ : Type*} (g : U → κ → ℝ) : Set U := {x | ∀ j, 0 ≤ g x j}
 
 /-- Definitional equality for `geFeasibleSet`. -/
@@ -167,9 +169,12 @@ theorem geFeasibleSet_eq_ineqFeasibleSet_neg {U κ : Type*} (g : U → κ → �
     Set.mem_univ, true_and, neg_nonpos]
 
 /-- The Kuhn-Tucker non-existence of an improving feasible linearized direction
-in the `g x j ≤ 0` constraint convention (Ehrgott 2005, Theorem 3.25). -/
+in the `g x j ≤ 0` constraint convention (Ehrgott 2005, Theorem 3.25), together with
+differentiability of `f · i` and `g · j` at `x`. -/
 @[expose] def NoImprovingKTDirLe {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p q : ℕ}
     (f : E → Fin p → ℝ) (g : E → Fin q → ℝ) (x : E) : Prop :=
+  (∀ i, DifferentiableAt ℝ (fun y ↦ f y i) x) ∧
+  (∀ j, DifferentiableAt ℝ (fun y ↦ g y j) x) ∧
   ¬ ∃ v : E,
     (∀ i, fderiv ℝ (fun y ↦ f y i) x v ≤ 0) ∧
     (∃ k, fderiv ℝ (fun y ↦ f y k) x v < 0) ∧
@@ -179,15 +184,19 @@ in the `g x j ≤ 0` constraint convention (Ehrgott 2005, Theorem 3.25). -/
 theorem noImprovingKTDirLe_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p q : ℕ}
     (f : E → Fin p → ℝ) (g : E → Fin q → ℝ) (x : E) :
     NoImprovingKTDirLe f g x =
-      (¬ ∃ v : E,
-        (∀ i, fderiv ℝ (fun y ↦ f y i) x v ≤ 0) ∧
-        (∃ k, fderiv ℝ (fun y ↦ f y k) x v < 0) ∧
-        (∀ j ∈ Multiobjective.activeIneqSet g x, fderiv ℝ (fun y ↦ g y j) x v ≤ 0)) := rfl
+      ((∀ i, DifferentiableAt ℝ (fun y ↦ f y i) x) ∧
+        (∀ j, DifferentiableAt ℝ (fun y ↦ g y j) x) ∧
+        ¬ ∃ v : E,
+          (∀ i, fderiv ℝ (fun y ↦ f y i) x v ≤ 0) ∧
+          (∃ k, fderiv ℝ (fun y ↦ f y k) x v < 0) ∧
+          (∀ j ∈ Multiobjective.activeIneqSet g x, fderiv ℝ (fun y ↦ g y j) x v ≤ 0)) := rfl
 
 /-- Hilbert-space gradient characterization of `NoImprovingKTDirLe`. -/
 theorem noImprovingKTDirLe_iff_gradient {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {p q : ℕ} (f : E → Fin p → ℝ) (g : E → Fin q → ℝ) (x : E) :
     NoImprovingKTDirLe f g x ↔
+      (∀ i, DifferentiableAt ℝ (fun y ↦ f y i) x) ∧
+      (∀ j, DifferentiableAt ℝ (fun y ↦ g y j) x) ∧
       ¬ ∃ v : E,
         (∀ i, ⟪∇ (fun y ↦ f y i) x, v⟫ ≤ 0) ∧
         (∃ k, ⟪∇ (fun y ↦ f y k) x, v⟫ < 0) ∧
@@ -195,9 +204,12 @@ theorem noImprovingKTDirLe_iff_gradient {E : Type*} [NormedAddCommGroup E] [Inne
   simp only [NoImprovingKTDirLe, gradient, InnerProductSpace.toDual_symm_apply]
 
 /-- The Kuhn-Tucker non-existence of an improving feasible linearized direction
-in the `0 ≤ g x j` constraint convention (`MVSK.tex:290`). -/
+in the `0 ≤ g x j` constraint convention (`MVSK.tex:290`), together with
+differentiability of `f · i` and `g · j` at `x`. -/
 @[expose] def NoImprovingKTDirGe {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p q : ℕ}
     (f : E → Fin p → ℝ) (g : E → Fin q → ℝ) (x : E) : Prop :=
+  (∀ i, DifferentiableAt ℝ (fun y ↦ f y i) x) ∧
+  (∀ j, DifferentiableAt ℝ (fun y ↦ g y j) x) ∧
   ¬ ∃ v : E,
     (∀ i, fderiv ℝ (fun y ↦ f y i) x v ≤ 0) ∧
     (∃ k, fderiv ℝ (fun y ↦ f y k) x v < 0) ∧
@@ -207,15 +219,19 @@ in the `0 ≤ g x j` constraint convention (`MVSK.tex:290`). -/
 theorem noImprovingKTDirGe_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p q : ℕ}
     (f : E → Fin p → ℝ) (g : E → Fin q → ℝ) (x : E) :
     NoImprovingKTDirGe f g x =
-      (¬ ∃ v : E,
-        (∀ i, fderiv ℝ (fun y ↦ f y i) x v ≤ 0) ∧
-        (∃ k, fderiv ℝ (fun y ↦ f y k) x v < 0) ∧
-        (∀ j ∈ Multiobjective.activeIneqSet g x, 0 ≤ fderiv ℝ (fun y ↦ g y j) x v)) := rfl
+      ((∀ i, DifferentiableAt ℝ (fun y ↦ f y i) x) ∧
+        (∀ j, DifferentiableAt ℝ (fun y ↦ g y j) x) ∧
+        ¬ ∃ v : E,
+          (∀ i, fderiv ℝ (fun y ↦ f y i) x v ≤ 0) ∧
+          (∃ k, fderiv ℝ (fun y ↦ f y k) x v < 0) ∧
+          (∀ j ∈ Multiobjective.activeIneqSet g x, 0 ≤ fderiv ℝ (fun y ↦ g y j) x v)) := rfl
 
 /-- Hilbert-space gradient characterization of `NoImprovingKTDirGe`. -/
 theorem noImprovingKTDirGe_iff_gradient {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {p q : ℕ} (f : E → Fin p → ℝ) (g : E → Fin q → ℝ) (x : E) :
     NoImprovingKTDirGe f g x ↔
+      (∀ i, DifferentiableAt ℝ (fun y ↦ f y i) x) ∧
+      (∀ j, DifferentiableAt ℝ (fun y ↦ g y j) x) ∧
       ¬ ∃ v : E,
         (∀ i, ⟪∇ (fun y ↦ f y i) x, v⟫ ≤ 0) ∧
         (∃ k, ⟪∇ (fun y ↦ f y k) x, v⟫ < 0) ∧
@@ -229,21 +245,28 @@ theorem noImprovingKTDirGe_iff_noImprovingKTDirLe_neg {E : Type*} [NormedAddComm
   have hact : Multiobjective.activeIneqSet (fun y j ↦ -g y j) x =
       Multiobjective.activeIneqSet g x := by
     ext j; simp [Multiobjective.mem_activeIneqSet_iff]
+  have hgdiff : (∀ j, DifferentiableAt ℝ (fun y ↦ g y j) x) ↔
+      (∀ j, DifferentiableAt ℝ (fun y ↦ -g y j) x) :=
+    forall_congr' fun j ↦ differentiableAt_neg_iff.symm
   have hfderiv : ∀ j, fderiv ℝ (fun y ↦ -g y j) x = -fderiv ℝ (fun y ↦ g y j) x := fun j ↦
     fderiv_neg
-  simp only [NoImprovingKTDirGe, NoImprovingKTDirLe, hact]
-  refine not_congr (exists_congr fun v ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_)
+  simp only [NoImprovingKTDirGe, NoImprovingKTDirLe, hact, hgdiff]
+  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    not_congr (exists_congr fun v ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_)
   refine forall₂_congr fun j _ ↦ ?_
   rw [hfderiv j, neg_apply, neg_nonpos]
 
 /-- Strictly positive KKT triple in the `0 ≤ g x j` convention: `x ∈ geFeasibleSet g`,
-`lam ∈ Multiobjective.stdSimplexSet p` with `∀ i, 0 < lam i`, `∀ j, 0 ≤ eta j`, complementary
-slackness `∀ j, eta j * g x j = 0`, and stationarity
+differentiability of `f · i` and `g · j` at `x`, `lam ∈ Multiobjective.stdSimplexSet p` with
+`∀ i, 0 < lam i`, `∀ j, 0 ≤ eta j`, complementary slackness `∀ j, eta j * g x j = 0`, and
+stationarity
 `(∑ i, lam i • fderiv ℝ (fun y ↦ f y i) x) - (∑ j, eta j • fderiv ℝ (fun y ↦ g y j) x) = 0`. -/
 @[expose] def IsPositiveKKTGe {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p q : ℕ}
     (f : E → Fin p → ℝ) (g : E → Fin q → ℝ) (x : E) (lam : Fin p → ℝ) (eta : Fin q → ℝ) :
     Prop :=
   x ∈ geFeasibleSet g ∧
+    (∀ i, DifferentiableAt ℝ (fun y ↦ f y i) x) ∧
+    (∀ j, DifferentiableAt ℝ (fun y ↦ g y j) x) ∧
     lam ∈ Multiobjective.stdSimplexSet p ∧
     (∀ i, 0 < lam i) ∧
     (∀ j, 0 ≤ eta j) ∧
@@ -256,6 +279,8 @@ theorem isPositiveKKTGe_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
     (f : E → Fin p → ℝ) (g : E → Fin q → ℝ) (x : E) (lam : Fin p → ℝ) (eta : Fin q → ℝ) :
     IsPositiveKKTGe f g x lam eta =
       (x ∈ geFeasibleSet g ∧
+        (∀ i, DifferentiableAt ℝ (fun y ↦ f y i) x) ∧
+        (∀ j, DifferentiableAt ℝ (fun y ↦ g y j) x) ∧
         lam ∈ Multiobjective.stdSimplexSet p ∧
         (∀ i, 0 < lam i) ∧
         (∀ j, 0 ≤ eta j) ∧
@@ -269,6 +294,8 @@ theorem isPositiveKKTGe_iff_gradient {E : Type*} [NormedAddCommGroup E] [InnerPr
     (lam : Fin p → ℝ) (eta : Fin q → ℝ) :
     IsPositiveKKTGe f g x lam eta ↔
       x ∈ geFeasibleSet g ∧
+      (∀ i, DifferentiableAt ℝ (fun y ↦ f y i) x) ∧
+      (∀ j, DifferentiableAt ℝ (fun y ↦ g y j) x) ∧
       lam ∈ Multiobjective.stdSimplexSet p ∧
       (∀ i, 0 < lam i) ∧
       (∀ j, 0 ≤ eta j) ∧
@@ -276,7 +303,8 @@ theorem isPositiveKKTGe_iff_gradient {E : Type*} [NormedAddCommGroup E] [InnerPr
       (∑ i, lam i • ∇ (fun y ↦ f y i) x) - (∑ j, eta j • ∇ (fun y ↦ g y j) x) = 0 := by
   simp only [isPositiveKKTGe_def]
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
-    and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
+    and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    and_congr_right fun _ ↦ ?_
   have hmap : InnerProductSpace.toDual ℝ E
       ((∑ i, lam i • ∇ (fun y ↦ f y i) x) - (∑ j, eta j • ∇ (fun y ↦ g y j) x)) =
       (∑ i, lam i • fderiv ℝ (fun y ↦ f y i) x) -
@@ -284,13 +312,15 @@ theorem isPositiveKKTGe_iff_gradient {E : Type*} [NormedAddCommGroup E] [InnerPr
     simp [map_sub, map_sum, map_smul]
   rw [← hmap, map_eq_zero_iff _ (InnerProductSpace.toDual ℝ E).injective]
 
-/-- **Theorem 3 (`\label{theo_KKT}`, `MVSK.tex:294-318`, Ehrgott 2005 Theorem 3.25) in the
-`g x j ≤ 0` convention**: if `xStar` is Pareto optimal for `f` on `ineqFeasibleSet Set.univ g` and
-satisfies `NoImprovingKTDirLe f g xStar`, then there exist `lam ∈ stdSimplexSet p` with
-`∀ i, 0 < lam i` and `eta : Fin q → ℝ` with `∀ j, 0 ≤ eta j` forming a Kuhn-Tucker triple
-`Multiobjective.IsKuhnTuckerTriple Set.univ f g xStar lam eta`. -/
+/-- **Theorem 3 (`MVSK.tex:294-318`, Ehrgott 2005 Theorem 3.25) in the `g x j ≤ 0` convention**:
+if `f · i` and `g · j` are differentiable at `xStar`, `xStar` is Pareto optimal for `f` on
+`ineqFeasibleSet Set.univ g`, and `xStar` satisfies `NoImprovingKTDirLe f g xStar`, then there
+exist `lam ∈ stdSimplexSet p` with `∀ i, 0 < lam i` and `eta : Fin q → ℝ` forming a Kuhn-Tucker
+triple `Multiobjective.IsKuhnTuckerTriple Set.univ f g xStar lam eta`. -/
 theorem ehrgott_kkt_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p q : ℕ}
     [NeZero p] {f : E → Fin p → ℝ} {g : E → Fin q → ℝ} {xStar : E}
+    (_hf_diff : ∀ i, DifferentiableAt ℝ (fun y ↦ f y i) xStar)
+    (_hg_diff : ∀ j, DifferentiableAt ℝ (fun y ↦ g y j) xStar)
     (hpareto : Multiobjective.IsEfficient (Multiobjective.ineqFeasibleSet Set.univ g) f xStar)
     (hkt : NoImprovingKTDirLe f g xStar) :
     ∃ (lam : Fin p → ℝ) (eta : Fin q → ℝ),
@@ -313,7 +343,7 @@ theorem ehrgott_kkt_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p
       intro v hv
       by_contra hlt
       push Not at hlt
-      refine hkt ⟨v, fun i ↦ ?_, ⟨k, hlt⟩, fun j hj ↦ ?_⟩
+      refine hkt.2.2 ⟨v, fun i ↦ ?_, ⟨k, hlt⟩, fun j hj ↦ ?_⟩
       · have h1 := hv (Sum.inl i)
         simp only [φ, Sum.elim_inl, neg_apply] at h1
         linarith
@@ -421,12 +451,15 @@ theorem ehrgott_kkt_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p
   exact ⟨lam, eta, ⟨fun i ↦ (hlam_pos i).le, hlam_sum⟩, hlam_pos,
     hpareto.mem, fun i ↦ (hlam_pos i).le, hlam_ne, heta_nn, heta_cs, hstat⟩
 
-/-- **Theorem 3 (`\label{theo_KKT}`, `MVSK.tex:294-318`) in the `0 ≤ g x j` convention**
-(`geFeasibleSet g`): if `xStar` is Pareto optimal for `f` on `geFeasibleSet g` and satisfies
-`NoImprovingKTDirGe f g xStar`, then there exist `lam ∈ stdSimplexSet p` with `∀ i, 0 < lam i` and
-`eta ≥ 0` satisfying `IsPositiveKKTGe f g xStar lam eta`. -/
+/-- **Theorem 3 (`MVSK.tex:294-318`) in the `0 ≤ g x j` convention**
+(`geFeasibleSet g`): if `f · i` and `g · j` are differentiable at `xStar`, `xStar` is Pareto
+optimal for `f` on `geFeasibleSet g`, and `xStar` satisfies `NoImprovingKTDirGe f g xStar`, then
+there exist `lam ∈ stdSimplexSet p` with `∀ i, 0 < lam i` and `eta ≥ 0` satisfying
+`IsPositiveKKTGe f g xStar lam eta`. -/
 theorem ehrgott_kkt_ge {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p q : ℕ}
     [NeZero p] {f : E → Fin p → ℝ} {g : E → Fin q → ℝ} {xStar : E}
+    (hf_diff : ∀ i, DifferentiableAt ℝ (fun y ↦ f y i) xStar)
+    (hg_diff : ∀ j, DifferentiableAt ℝ (fun y ↦ g y j) xStar)
     (hpareto : Multiobjective.IsEfficient (geFeasibleSet g) f xStar)
     (hkt : NoImprovingKTDirGe f g xStar) :
     ∃ (lam : Fin p → ℝ) (eta : Fin q → ℝ), IsPositiveKKTGe f g xStar lam eta := by
@@ -435,8 +468,9 @@ theorem ehrgott_kkt_ge {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p
     rwa [← geFeasibleSet_eq_ineqFeasibleSet_neg]
   have hkt' : NoImprovingKTDirLe f (fun x j ↦ -g x j) xStar :=
     (noImprovingKTDirGe_iff_noImprovingKTDirLe_neg f g xStar).mp hkt
-  obtain ⟨lam, eta, hlam_simp, hlam_pos, htriple⟩ := ehrgott_kkt_le hpareto' hkt'
-  refine ⟨lam, eta, ?_, hlam_simp, hlam_pos, htriple.mu_nonneg, fun j ↦ ?_, ?_⟩
+  obtain ⟨lam, eta, hlam_simp, hlam_pos, htriple⟩ :=
+    ehrgott_kkt_le (g := fun x j ↦ -g x j) hf_diff (fun j ↦ (hg_diff j).neg) hpareto' hkt'
+  refine ⟨lam, eta, ?_, hf_diff, hg_diff, hlam_simp, hlam_pos, htriple.mu_nonneg, fun j ↦ ?_, ?_⟩
   · simpa only [geFeasibleSet_eq_ineqFeasibleSet_neg] using htriple.mem_ineqFeasibleSet
   · have hcs := htriple.compl_slackness j
     simp only [mul_neg, neg_eq_zero] at hcs
@@ -479,8 +513,8 @@ private lemma le_of_convexOn_of_fderiv_nonneg {E : Type*} [NormedAddCommGroup E]
     le_of_tendsto hslope hev
   linarith
 
-/-- **Proposition 4 (`\label{prop_KKT_convex}`, `MVSK.tex:324-327`) in the `g x j ≤ 0`
-convention**: if `ineqFeasibleSet Set.univ g` is convex, `F_lam := weightedObj lam f` is convex
+/-- **Proposition 4 (`MVSK.tex:324-327`) in the `g x j ≤ 0` convention**:
+if `ineqFeasibleSet Set.univ g` is convex, `F_lam := weightedObj lam f` is convex
 on it, and `(xStar, lam, eta)` is a KKT triple (with `f · i` and `g · j` differentiable at
 `xStar`), then `xStar` is a global minimizer of `F_lam` on `ineqFeasibleSet Set.univ g`. -/
 theorem globalMin_of_isKuhnTuckerTriple_of_convex {E : Type*} [NormedAddCommGroup E]
@@ -544,8 +578,7 @@ theorem globalMin_of_isKuhnTuckerTriple_of_convex {E : Type*} [NormedAddCommGrou
   exact le_of_convexOn_of_fderiv_nonneg hF_conv hkkt.mem_ineqFeasibleSet hx hF_diff
     hgrad_nonneg
 
-/-- **Proposition 4 (`\label{prop_KKT_convex}`, `MVSK.tex:324-327`) in the `0 ≤ g x j`
-convention** (`geFeasibleSet g`). -/
+/-- **Proposition 4 (`MVSK.tex:324-327`) in the `0 ≤ g x j` convention** (`geFeasibleSet g`). -/
 theorem globalMin_of_isPositiveKKTGe_of_convex {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {p q : ℕ} [NeZero p] {f : E → Fin p → ℝ} {g : E → Fin q → ℝ} {xStar : E}
     {lam : Fin p → ℝ} {eta : Fin q → ℝ}
@@ -555,6 +588,7 @@ theorem globalMin_of_isPositiveKKTGe_of_convex {E : Type*} [NormedAddCommGroup E
     (hg_diff : ∀ j, DifferentiableAt ℝ (fun y ↦ g y j) xStar)
     (hkkt : IsPositiveKKTGe f g xStar lam eta) :
     IsMinOn (Multiobjective.weightedObj lam f) (geFeasibleSet g) xStar := by
+  rcases hkkt with ⟨hx_feas, -, -, hlam_simp, hlam_pos, heta_nn, hcs, hstat⟩
   have hX_conv' : Convex ℝ (Multiobjective.ineqFeasibleSet Set.univ (fun y j ↦ -g y j)) := by
     rwa [← geFeasibleSet_eq_ineqFeasibleSet_neg]
   have hF_conv' : ConvexOn ℝ (Multiobjective.ineqFeasibleSet Set.univ (fun y j ↦ -g y j))
@@ -564,17 +598,17 @@ theorem globalMin_of_isPositiveKKTGe_of_convex {E : Type*} [NormedAddCommGroup E
     intro h0
     have h := congr_fun h0 0
     simp only [Pi.zero_apply] at h
-    linarith [hkkt.2.2.1 0]
+    linarith [hlam_pos 0]
   have hkkt' : Multiobjective.IsKuhnTuckerTriple Set.univ f (fun y j ↦ -g y j) xStar lam eta := by
-    refine ⟨?_, hkkt.2.1.1, hlam_ne, hkkt.2.2.2.1, fun j ↦ ?_, ?_⟩
-    · simpa only [← geFeasibleSet_eq_ineqFeasibleSet_neg] using hkkt.1
+    refine ⟨?_, hlam_simp.1, hlam_ne, heta_nn, fun j ↦ ?_, ?_⟩
+    · simpa only [← geFeasibleSet_eq_ineqFeasibleSet_neg] using hx_feas
     · simp only [mul_neg, neg_eq_zero]
-      exact hkkt.2.2.2.2.1 j
+      exact hcs j
     · have hgneg : ∀ j : Fin q,
           fderiv ℝ (fun y ↦ -g y j) xStar = -fderiv ℝ (fun y ↦ g y j) xStar :=
         fun j ↦ fderiv_neg
       simp only [hgneg, smul_neg, Finset.sum_neg_distrib, ← sub_eq_add_neg]
-      exact hkkt.2.2.2.2.2
+      exact hstat
   have hmin := globalMin_of_isKuhnTuckerTriple_of_convex hX_conv' hF_conv' hf_diff
     (fun j ↦ (hg_diff j).neg) hkkt'
   simpa only [← geFeasibleSet_eq_ineqFeasibleSet_neg] using hmin
@@ -595,7 +629,7 @@ private lemma fderiv_cexE1Coord (x : EuclideanSpace ℝ (Fin 1)) :
     fderiv ℝ cexE1Coord x = EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1) :=
   (hasFDerivAt_cexE1Coord x).fderiv
 
-/-- Counterexample showing `theo_KKT` (`MVSK.tex:294-318`) fails under the literal combination of
+/-- Counterexample showing Theorem 3 (`MVSK.tex:294-318`) fails under the literal combination of
 `X = {x | g_j(x) ≥ 0}` (`MVSK.tex:290`) and `+ ∑ η_j ∇ g_j(x^*) = 0` (`MVSK.tex:308`): for
 `n = p = q = 1`, `f_1(x) = x_0`, `g_1(x) = x_0`, `x^* = 0` is Pareto optimal on `[0, ∞)` and
 satisfies `NoImprovingKTDirGe f g 0`, yet no `λ > 0, η ≥ 0` satisfies
@@ -610,7 +644,9 @@ theorem theo_KKT_mixed_sign_counterexample :
         lam ∈ Multiobjective.stdSimplexSet 1 ∧ (∀ i, 0 < lam i) ∧ (∀ j, 0 ≤ eta j) ∧
         (∑ i, lam i • ∇ (fun y ↦ f y i) xStar) + (∑ j, eta j • ∇ (fun y ↦ g y j) xStar) = 0 := by
   intro f g xStar
-  refine ⟨⟨fun j ↦ by simp [xStar, g], fun x hx hlt ↦ ?_⟩, ?_, ?_⟩
+  refine ⟨⟨fun j ↦ by simp [xStar, g], fun x hx hlt ↦ ?_⟩,
+    ⟨fun _ ↦ (hasFDerivAt_cexE1Coord xStar).differentiableAt,
+      fun _ ↦ (hasFDerivAt_cexE1Coord xStar).differentiableAt, ?_⟩, ?_⟩
   · have hle := (Pi.lt_def.mp hlt).1 0
     have hx0 : 0 ≤ x 0 := hx 0
     obtain ⟨i, hi⟩ := (Pi.lt_def.mp hlt).2
@@ -652,7 +688,7 @@ theorem theo_KKT_mixed_sign_counterexample :
     rw [hproj, mul_one, mul_one] at hev
     linarith [hlam_pos 0, heta_nn 0]
 
-/-- Counterexample showing `prop_KKT_convex` (`MVSK.tex:324-327`) fails under the mismatched sign
+/-- Counterexample showing Proposition 4 (`MVSK.tex:324-327`) fails under the mismatched sign
 `+ ∑ η_j ∇ g_j(x^*) = 0` on `X = {x | g_j(x) ≥ 0}`: for `n = 1, p = 2, q = 1`, `f(x) = (-x_0, x_0)`,
 `g_1(x) = x_0`, `x^* = 0`, `λ = (2/3, 1/3)`, `η = (1/3)` satisfies
 `λ_1 ∇ f_1 + λ_2 ∇ f_2 + η ∇ g_1 = 0`, `X` and `F_λ` are convex, yet `0` is not a global

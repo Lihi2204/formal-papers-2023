@@ -1,5 +1,7 @@
 # Formalization of *Counting subtrees of the branching process tree by the number of leaves* (`arXiv:2305.03690`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Boris Pittel, *Counting subtrees of the
 branching process tree by the number of leaves* (`arXiv:2305.03690v1`, 2023-05-05), verified
 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
@@ -15,8 +17,7 @@ literal false claims are disproved by compiling counterexamples under standard L
 [`Counterexamples.lean`](Papers/arxiv_2305_03690/Counterexamples.lean) and omitted as conditional statements,
 while their sharp $(1 - p_1)$-free repaired versions (convergence to $\mathbb{P}(L = t)$, full
 tightness even for $p_1 > 0$, and $O(\ell^{-1/4}\log\ell)$ tail decay) are proved in
-[`GeneralSubtreeTheorem.lean`](Papers/arxiv_2305_03690/GeneralSubtreeTheorem.lean). See `## Refuted Key Results` and
-`## Formalization Notes` below.
+[`GeneralSubtreeTheorem.lean`](Papers/arxiv_2305_03690/GeneralSubtreeTheorem.lean). See `## Formalization Notes` below.
 
 ## Source & Attribution
 
@@ -30,29 +31,15 @@ tightness even for $p_1 > 0$, and $O(\ell^{-1/4}\log\ell)$ tail decay) are prove
 
 ---
 
-## Refuted Key Results
-
-Under all standing and Section 4 hypotheses (critical finite-variance offspring law, exponential
-tail `HasExpTail`, aperiodicity `IsAperiodicBranching`, $p_0 > 0$, $p_1 > 0$, $\sigma^2 > 0$, and
-$0 < \mathbb{P}(L = \ell)$ for every $\ell \ge 1$), the following literal claims in
-`arXiv:2305.03690v1` are refuted in Lean under standard Lean axioms:
-
-- **Eq. (4.10) (`main.tex:339`, `arXiv:2305.03690v1`)**: literal $(1 - p_1)$-prefactored approximation $\mathbb{P}(\mathcal{L} = t \mid L = \ell) = (1 - p_1)\frac{(\ell - t + 1)\mathbb{P}(L = \ell - t + 1)\mathbb{P}(L = t)}{\ell \mathbb{P}(L = \ell)} + O(\ell^{-1/4} t^{-1})$ disproved by `Papers.arxiv_2305_03690.refuted_eq_14_counterexample` (repaired $(1 - p_1)$-free form proved in `Papers.arxiv_2305_03690.exists_bound_condSubtreeLeafProb_sub_explicit`).
-- **Theorem 1.2(i) (`main.tex:135–140`, `arXiv:2305.03690v1`)**: literal limit $\lim_{\ell \to \infty} \mathbb{P}(\mathcal{L} = t \mid L = \ell) = (1 - p_1)\mathbb{P}(L = t)$ and non-tightness conclusion when $p_1 > 0$ disproved by `Papers.arxiv_2305_03690.refuted_theorem2_part1_counterexample` (repaired limit $\mathbb{P}(L = t)$ and tightness proved in `Papers.arxiv_2305_03690.theorem2_part1`, `theorem2_part1_aperiodic`, `theorem2_part1_tight`, and `theorem2_part1_tight_aperiodic`).
-- **Theorem 1.2(ii) (`main.tex:140–145`, `arXiv:2305.03690v1`)**: literal tail formula $\mathbb{P}(\mathcal{L} > \ell^{1/2}/\log^2 \ell \mid L = \ell) = p_1 + O(\ell^{-1/4}\log\ell)$ and conclusion that the tail probability stays bounded away from zero as $\ell \to \infty$ disproved by `Papers.arxiv_2305_03690.refuted_theorem2_part2_counterexample` (repaired $O(\ell^{-1/4}\log\ell)$ bound proved in `Papers.arxiv_2305_03690.theorem2_part2` and `theorem2_part2_aperiodic`).
-  - **Downstream results not formalized (depend on refuted Eq. (4.10) and refuted literal $p_1$-deficit claims)**: the literal $p_1$-deficit limit and non-tightness claims (`main.tex:135–140`, `341–346`) and the literal $p_1 + O(\ell^{-1/4}\log\ell)$ asymptotic and positive lower bound (`main.tex:140–145`, `348–365`) are omitted as conditional statements because they are disproved when $p_1 > 0$; their mathematically sound $(1 - p_1)$-free counterparts are proved in [`GeneralSubtreeTheorem.lean`](Papers/arxiv_2305_03690/GeneralSubtreeTheorem.lean).
-- **Eq. (1.2) (`main.tex:114`, `arXiv:2305.03690v1`)**: literal $(2\ell - 1)!!$ expression with $\gamma = (p_0 / (2\pi\sigma^2))^{1/2}$ disproved by `Papers.arxiv_2305_03690.refuted_eq_1_05_counterexample` (which also verifies the corrected $(2\ell - 3)!!$ / $(2p_0/\sigma^2)^{1/2}$ formula), and failure of $\gamma\ell^{-3/2} + O(\ell^{-2})$ without aperiodicity disproved by `Papers.arxiv_2305_03690.refuted_eq_1_05_periodic_counterexample` (leading $\ell^{-3/2}$ limits proved in `Papers.arxiv_2305_03690.eq_1_05_tendsto` and `eq_1_05_tendsto_aperiodic`; the formalization proves the leading $\ell^{-3/2}$ asymptotics rather than an $O(\ell^{-2})$ remainder).
-- **Section 2 (`f(t, t)`, Eq. (2.3), Lemma 2.1, `main.tex:164,192,197`, `arXiv:2305.03690v1`)**: literal $f(t, t) = \mathbb{P}(L = t)$ and $(1 - p_1)$-prefactored Eq. (2.3) and Lemma 2.1 disproved by `Papers.arxiv_2305_03690.refuted_section2_counterexample` (repaired formulas proved in `Papers.arxiv_2305_03690.jointSubtreeLeafExp_self`, `hasSum_jointSubtreeLeafExp_pow`, `lemma1_condExp_subtreeLeafCount`, and `lemma1_condExp_subtreeLeafCount_coeff`).
-- **Section 4 (`g(y, 1) = p₀ y`, `main.tex:235`, `arXiv:2305.03690v1`)**: literal identity $g(y, 1) = p_0 y$ disproved for all nonzero $\|y\| \le 1$ by `Papers.arxiv_2305_03690.refuted_section4_g_one_counterexample` (exact formula $g(y, 1) = p_0 y / (1 - p_1 y)$ proved in `Papers.arxiv_2305_03690.treeVertexLeafGenFun_one`).
-
----
-
 ## Formalization Notes
 
 All counterexamples and literal refutations below are proved in
 [`Counterexamples.lean`](Papers/arxiv_2305_03690/Counterexamples.lean) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) on genuine `Measure ℕ` Galton–Watson offspring distributions,
-referencing compiled lines of `main.tex` (`arXiv:2305.03690v1`).
+referencing compiled lines of `main.tex` (`arXiv:2305.03690v1`), under all standing and Section 4
+hypotheses (critical finite-variance offspring law, exponential tail `HasExpTail`, aperiodicity
+`IsAperiodicBranching`, $p_0 > 0$, $p_1 > 0$, $\sigma^2 > 0$, and $0 < \mathbb{P}(L = \ell)$ for
+every $\ell \ge 1$).
 
 1. **Literal Eq. (4.10) (`main.tex:339`, `arXiv:2305.03690v1`)**:
    - *Compiled source statement*: `main.tex:339` states
@@ -106,6 +93,12 @@ referencing compiled lines of `main.tex` (`arXiv:2305.03690v1`).
      $p_1 + O(\ell^{-1/4}\log\ell)$.
    - *Repaired formalization*: `Papers.arxiv_2305_03690.theorem2_part2` and
      `Papers.arxiv_2305_03690.theorem2_part2_aperiodic`.
+   - *Downstream results not formalized (depend on literal Eq. (4.10) and literal $p_1$-deficit claims)*:
+     the literal $p_1$-deficit limit and non-tightness claims (`main.tex:135–140`, `341–346`) and
+     the literal $p_1 + O(\ell^{-1/4}\log\ell)$ asymptotic and positive lower bound
+     (`main.tex:140–145`, `348–365`) are omitted as conditional statements because they are
+     disproved when $p_1 > 0$; their mathematically sound $(1 - p_1)$-free counterparts are proved in
+     [`GeneralSubtreeTheorem.lean`](Papers/arxiv_2305_03690/GeneralSubtreeTheorem.lean).
 
 4. **Eq. (1.2) (`main.tex:112–117`, `arXiv:2305.03690v1`)**:
    - *Compiled source statement*: `main.tex:114` states, assuming only finite variance $\sigma^2$ and

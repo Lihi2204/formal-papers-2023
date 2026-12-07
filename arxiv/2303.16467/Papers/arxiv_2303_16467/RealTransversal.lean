@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Daniel McGinnis,
 "A complex analogue of the Goodman-Pollack-Wenger theorem",
-arXiv:2303.16467 (arXiv:2303.16467v1), https://arxiv.org/abs/2303.16467.
+arXiv:2303.16467 (arXiv:2303.16467v2), https://arxiv.org/abs/2303.16467.
 Original paper copyright (c) 2023 Daniel McGinnis, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Normed.Affine.Convex
 # Real Line and Hyperplane Transversal Background
 
 This module formalizes the real geometric transversal results recalled in Sections 1 and 2 of
-Daniel McGinnis, *A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v1`),
+Daniel McGinnis, *A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v2`),
 under standard Lean axioms:
 
 1. **Hadwiger's planar line transversal theorem**: a finite family `𝓕` of pairwise disjoint
@@ -73,13 +73,13 @@ under standard Lean axioms:
 ## Source correspondence
 
 - Theorem 1.1, Hadwiger's theorem (`main.tex`, lines 116–118,
-  `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.hadwiger_transversal`.
+  `arXiv:2303.16467v2`): `Papers.arxiv_2303_16467.hadwiger_transversal`.
 - Section 2 (`main.tex`, lines 129–138,
-  `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.separatesConsistently_iff_card_add_le_two`.
+  `arXiv:2303.16467v2`): `Papers.arxiv_2303_16467.separatesConsistently_iff_card_add_le_two`.
 - Theorem 2.1 (`main.tex`, lines 140–142,
-  `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.goodman_pollack_wenger`.
+  `arXiv:2303.16467v2`): `Papers.arxiv_2303_16467.goodman_pollack_wenger`.
 - Section 2 contrapositive and real affine-dependence lifting rephrasings
-  (`main.tex`, lines 144–157, `arXiv:2303.16467v1`):
+  (`main.tex`, lines 144–157, `arXiv:2303.16467v2`):
   `Papers.arxiv_2303_16467.separatesConsistently_iff_convexHull_inter_nonempty`,
   `Papers.arxiv_2303_16467.separatesConsistently_iff_real_affine_dependence`,
   `Papers.arxiv_2303_16467.goodman_pollack_wenger_iff_affine_dependence`.

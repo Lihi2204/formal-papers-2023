@@ -1,5 +1,7 @@
 # Enhancing Signal Space Diversity for SCMA Over Rayleigh Fading Channels
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Qu Luo, Zilong Liu, Gaojie Chen, and Pei Xiao, *"Enhancing Signal Space Diversity for SCMA Over Rayleigh Fading Channels"* (`arXiv:2308.13330v1`, `cs.IT` / `eess.SP` / `math.IT`).
 
 Every compiled definition, lemma, remark, bound, asymptotic theorem, codebook construction, and algebraic property in `main.tex` is formalized in Lean 4 inside `namespace Papers.arxiv_2308_13330` (together with one paper-independent Gaussian-tail integral module in `PaperLib/`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero megatheorems. Section VI empirical Monte-Carlo / LDPC simulation plots and tables are simulation outputs rather than theorems; the deterministic mathematical objects in Section VI and Appendix A (basic constellations in Fig. 4, Table I angle vectors, `AMI-CB1`/`AMI-CB2` parameters, and the Appendix A `AMI-CB1` codebook) are formalized and verified.

@@ -1,5 +1,7 @@
 # Formalization of *On the Limit of the Positive $\ell$-Degree Turán Problem* (`arXiv:2302.08123`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Provenance note: The staged source bundle (`SOURCE_LICENSE.txt`) records Oleg Pikhurko's *The Electronic Journal of Combinatorics* published version (Publication Date: `2023-08-25`, DOI [`10.37236/11912`](https://doi.org/10.37236/11912), `arXiv:2302.08123`); no `arxiv_metadata.json` or separate `vN` version tag is present in the staged bundle. All references below are to the compiled text of `LimitPositiveCodegreeDensity.tex` (up to `\end{document}` at line 866).
@@ -23,7 +25,7 @@ Provenance note: The staged source bundle (`SOURCE_LICENSE.txt`) records Oleg Pi
 - **Title**: *On the Limit of the Positive $\ell$-Degree Turán Problem*
 - **Author(s)**: Oleg Pikhurko
 - **Copyright**: Copyright © 2023 Oleg Pikhurko (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.08123v1 (`arXiv:2302.08123v1`); DOI: https://doi.org/10.37236/11912; *The Electronic Journal of Combinatorics* (Publication Date: `2023-08-25`; the staged `SOURCE_LICENSE.txt` records the E-JC published source and `arXiv:2302.08123`, with no separate `arxiv_metadata.json` or `vN` tag present)
+- **Source**: https://arxiv.org/abs/2302.08123v2 (`arXiv:2302.08123v2`); DOI: https://doi.org/10.37236/11912; *The Electronic Journal of Combinatorics* (Publication Date: `2023-08-25`; the staged `SOURCE_LICENSE.txt` records the E-JC published source and `arXiv:2302.08123`, with no separate `arxiv_metadata.json` or `vN` tag present)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jongmin Lee, Ernest K. Ryu, "Accelerating
-   Value Iteration with Anchoring", arXiv:2305.16569 (v1), https://arxiv.org/abs/2305.16569v1.
+   Value Iteration with Anchoring", arXiv:2305.16569 (v2), https://arxiv.org/abs/2305.16569v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Scalar anchor sequences, closed-form product and residual bounds, Taylor expansi
 $\epsilon = 1 - \gamma \to 0$, rate comparisons with standard Value Iteration (VI) and the
 complexity lower bound, and abstract iteration sequences for Anchored Value Iteration (`Anc-VI`),
 Approximate `Anc-VI`, and reverse-indexed linear operator compositions for Lee and Ryu
-(arXiv:2305.16569v1).
+(arXiv:2305.16569v2).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Approximate `Anc-VI`, and reverse-indexed linear operator compositions for Lee a
 
 ## Source correspondence
 
-- `AnchoredVI.tex` (`arXiv:2305.16569v1`):
+- `AnchoredVI.tex` (`arXiv:2305.16569v2`):
   - Eq. `(eq:anc-vi)` (`L249–L252`): `ancBeta`, `ancVI`.
   - `thm::Anc-VIE` (`L270–L289`) Taylor & rate comparisons (`L291–L298`, `L945–L946`):
     `rateCoeff₁`, `rateCoeff₂`, `rateCoeff₁_taylor`, `rateCoeff₂_taylor`, `rateCoeff₁_le_vi`,

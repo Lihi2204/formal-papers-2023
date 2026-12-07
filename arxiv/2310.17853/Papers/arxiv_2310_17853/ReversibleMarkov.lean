@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Rahman polynomials",
-   arXiv:2310.17853 (arXiv:2310.17853v1), https://arxiv.org/abs/2310.17853, DOI:
+   arXiv:2310.17853 (arXiv:2310.17853v2), https://arxiv.org/abs/2310.17853, DOI:
    https://doi.org/10.1007/s11139-024-00966-8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Primitive
 
 Spectral theory of finite-state reversible Markov chains and normalization, positivity,
 primitivity, conservation of probability, and detailed balance for the Rahman kernels
-$K_n^{(1)}, K_n^{(2)}$ of Ryu Sasaki, *Rahman polynomials*, `arXiv:2310.17853v1`, formalized
+$K_n^{(1)}, K_n^{(2)}$ of Ryu Sasaki, *Rahman polynomials*, `arXiv:2310.17853v2`, formalized
 under standard Lean axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2310.17853v1`):
+Source file: `main.tex` (`arXiv:2310.17853v2`):
 
 - `\label{conspr}`--`\label{symm}` (`main.tex:190-224`): `isProbDist_markovStep`,
   `isProbDist_markovChain`, `isSymm_symmetrizedMatrix`, `isHermitian_symmetrizedMatrix`,

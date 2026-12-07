@@ -1,5 +1,7 @@
 # Edge General Position Sets in Fibonacci and Lucas Cubes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sandi Klavžar and Elif Tan, *"Edge general position sets in Fibonacci and Lucas cubes"* (`arXiv:2304.10114v1`, 2023-04-20, `math.CO`).
 
 ## Overview & Scope

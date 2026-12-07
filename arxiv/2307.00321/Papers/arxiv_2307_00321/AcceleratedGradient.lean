@@ -4,7 +4,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
    Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
-   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   Transport", arXiv:2307.00321 (v2), https://arxiv.org/abs/2307.00321. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2307_00321.Rounding
 /-!
 # Adaptive Primal-Dual Accelerated Gradient Descent (APDAGD)
 
-Formalizes Section 3.3 of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321v1`):
+Formalizes Section 3.3 of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321v2`):
 repaired Algorithm 3 (Adaptive Primal-Dual Accelerated Gradient Descent), a direct proof of
 Theorem 3.3 (`main.tex:340-345`, Dvurechensky et al. 2018 Theorem 3) under standard Lean axioms,
 Algorithm 4 (`main.tex:407-421`, rounded approximate OT via APDAGD), and Theorem 3.4

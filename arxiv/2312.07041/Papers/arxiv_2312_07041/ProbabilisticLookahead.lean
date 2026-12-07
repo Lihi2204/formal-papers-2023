@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gioni Mexi, Somayeh Shamsi, Mathieu
    Besançon, Pierre Le Bodic, "Probabilistic Lookahead Strong Branching via a Stochastic
-   Abstract Branching Model", arXiv:2312.07041, https://arxiv.org/abs/2312.07041v1. Original paper
+   Abstract Branching Model", arXiv:2312.07041, https://arxiv.org/abs/2312.07041v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Pareto.Basic
 # Probabilistic Lookahead Strong Branching on Pandora's MVB
 
 This module formalizes the third part of Section 4.2 of Mexi, Shamsi,
-Besançon, and Le Bodic (`arXiv:2312.07041v1`) on top of `Papers.arxiv_2312_07041.NodesUsed` and
+Besançon, and Le Bodic (`arXiv:2312.07041v4`) on top of `Papers.arxiv_2312_07041.NodesUsed` and
 `Papers.arxiv_2312_07041.DepthDistribution` under standard Lean axioms:
 
 - **One-step depth recurrence & MVB size bridge**: `minKnownDepthNat_insert`,
@@ -68,7 +68,7 @@ Besançon, and Le Bodic (`arXiv:2312.07041v1`) on top of `Papers.arxiv_2312_0704
 
 ## Source correspondence
 
-Corresponds to `arXiv:2312.07041v1` (`dynamiclookahead.tex`),
+Corresponds to `arXiv:2312.07041v4` (`dynamiclookahead.tex`),
 Section 4.2:
 - Depth update `d^*_{i+1}` on revealing a new variable: `minKnownDepthNat_insert`.
 - Theorem 1: `expectedNodesNextLaw`, `expectedNodesNextRV`,

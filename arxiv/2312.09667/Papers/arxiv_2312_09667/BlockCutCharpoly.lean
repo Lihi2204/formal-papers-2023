@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Habib Ammari, Silvio Barandun, Bryn Davies,
    Erik Orvehed Hiltunen, Thea Kosche, Ping Liu, "Exponentially localised interface eigenmodes
-   in finite chains of resonators", arXiv:2312.09667 (v1), https://arxiv.org/abs/2312.09667.
+   in finite chains of resonators", arXiv:2312.09667 (v2), https://arxiv.org/abs/2312.09667.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.LinearCombination
 # Block-Cut Characteristic Polynomial and Submatrix Spectral Absence
 
 This module formalizes Section 5.1 equations `(5.1)`–`(5.2)` and the Section 5.2 submatrix
-spectral absence in `Γ` for arXiv:2312.09667v1 under standard Lean axioms:
+spectral absence in `Γ` for arXiv:2312.09667v2 under standard Lean axioms:
 
 - Absence of eigenvalues of the `(2m) × (2m)` corner-perturbed sub-block
   `evenTwoToeplitz m (beta2 s₂) 0 α β₁ β₂` (and its mirror `evenTwoToeplitz m 0 (beta2 s₂) ...`)

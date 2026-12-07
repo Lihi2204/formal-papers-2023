@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Peng Lin, Shaowei Cai, Mengchuan Zou, and Jinkun Lin, "New Characterizations and Efficient Local
-Search for General Integer Linear Programming", arXiv:2305.00188v1,
+Search for General Integer Linear Programming", arXiv:2305.00188v4,
 https://arxiv.org/abs/2305.00188. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 This module formalizes the local domain reduction procedure, the lift move operator $lm(x_j, x)$,
 the lift score $score_{lm}$, and the unit incremental fallback move in Improve mode from
 Lin, Cai, Zou, and Lin, *New Characterizations and Efficient Local Search for General Integer
-Linear Programming* (`arXiv:2305.00188v1`):
+Linear Programming* (`arXiv:2305.00188v4`):
 
 - **Local domain reduction** (`constraintLocalDomain`, `localFeasibleDomain`,
   `localFeasibleDomain_eq_biInter_ne_zero`, `localFeasibleLower`, `localFeasibleUpper`,

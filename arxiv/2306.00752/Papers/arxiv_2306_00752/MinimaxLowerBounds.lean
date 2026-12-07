@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Karim Lounici, Grégoire Pacreau, "Robust covariance estimation with missing values and cell-wise
-contamination", arXiv:2306.00752 (v1), https://arxiv.org/abs/2306.00752. Original paper copyright
+contamination", arXiv:2306.00752 (v3), https://arxiv.org/abs/2306.00752. Original paper copyright
 (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 # Operator-Norm Minimax Lower Bounds for Missing-Values and Cell-Wise Contaminated Covariance
 
 Completes the operator-norm minimax lower-bound theorems of Lounici and Pacreau
-(`arXiv:2306.00752v1`) under standard Lean axioms:
+(`arXiv:2306.00752v3`) under standard Lean axioms:
 
 1. **Theorem 2(ii) (`\label{thm:MAR}`, `\eqref{eq:under_hetero}`) & Theorem 1
    (`\label{th:lower}`)**: `mar_minimax_opNorm_lower_bound`,

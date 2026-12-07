@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kenneth M. Mayer, Laura Cottatellucci,
    Robert Schober, "Optimal Transmit Antenna Deployment and Power Allocation for Wireless Power
-   Supply in an Indoor Space", arXiv:2307.02076 (v1), https://arxiv.org/abs/2307.02076, DOI:
+   Supply in an Indoor Space", arXiv:2307.02076 (v2), https://arxiv.org/abs/2307.02076, DOI:
    https://doi.org/10.1109/OJCOMS.2024.3407861. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -65,7 +65,7 @@ support form, and existence of reflection-symmetric optimal transmit power distr
 
 ## Source correspondence
 
-* `Text/Methods.tex` (`arXiv:2307.02076v1`, Section III):
+* `Text/Methods.tex` (`arXiv:2307.02076v2`, Section III):
   Problem `\eqref{Problem: General Problem}`, optimal value `\eqref{Problem: Optimiser P}`, Key
   Observation `\label{lemma: Restriction to necessary Locations}`, Lemma
   `\label{lemma: Lagrangian General Problem}` (repaired with normalized nonnegative multipliers on

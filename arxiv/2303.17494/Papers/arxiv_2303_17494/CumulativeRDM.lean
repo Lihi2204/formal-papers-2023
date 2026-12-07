@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ import Mathlib.GroupTheory.Perm.Fin
 # Reduced and Cumulative Reduced Density Matrices (§4.1 & §4.4.1)
 
 Formalizes the reduced density matrix `ρ_S` and cumulative reduced density matrix `ρ_S^{cumul}` of
-Etienne Granet, *"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v1`
+Etienne Granet, *"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v2`
 (`main.tex:583, 587, 691, 695`), under standard Lean axioms (`modeContractOp` inversion lives in
 `ModeContraction.lean` and Theorem 2 lives in `Theorem2RDM.lean`):
 
@@ -35,7 +35,7 @@ Etienne Granet, *"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`):
+In `main.tex` (`arXiv:2303.17494v2`):
 * §4.1 (`main.tex:580–589`): `reducedDensityMat`, `cumulativeRDM`,
   `reducedDensityMatState_singleton_eq_sorted`.
 * §4.4.1 (`main.tex:688–697`): multi-box parameterization `S : Finset (Fin n)`.

@@ -1,5 +1,7 @@
 # Coagulation, Non-Associative Algebras and Binary Trees (`arXiv:2307.00029v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, procedures, prescriptions, lemmas, main
 solution theorem, classical kernel reductions, word-coding and non-planar tree combinatorics,
 Fourier/DFT separable decoupling, and exact Bessel $I_1$ gelation analysis from Simon J. A. Malham,

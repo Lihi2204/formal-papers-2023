@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grigorii Veviurko, Wendelin Böhmer, Mathijs
    de Weerdt, "You Shall Pass: Dealing with the Zero-Gradient Problem in Predict and Optimize
-   for Convex Optimization", arXiv:2307.16304 (v1), https://arxiv.org/abs/2307.16304. Original
+   for Convex Optimization", arXiv:2307.16304 (v2), https://arxiv.org/abs/2307.16304. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ projection variational characterization, firm nonexpansiveness, KKT sufficiency,
 along the active normal span under strict complementary slackness, and exact Fréchet derivative
 representation for affine active constraints from Section 3.2 and Appendix A of Grigorii Veviurko,
 Wendelin Böhmer, and Mathijs de Weerdt, *You Shall Pass: Dealing with the Zero-Gradient Problem in
-Predict and Optimize for Convex Optimization* (`arXiv:2307.16304v1`).
+Predict and Optimize for Convex Optimization* (`arXiv:2307.16304v2`).
 
 All results are proved under standard Lean axioms.
 

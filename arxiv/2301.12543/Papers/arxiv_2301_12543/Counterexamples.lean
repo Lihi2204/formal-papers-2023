@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -10,15 +10,11 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.BumpFunction.Basic
 public import Papers.arxiv_2301_12543.CatSuspension
 public import Papers.arxiv_2301_12543.Defs
 public import Papers.arxiv_2301_12543.FlowLieDeriv
-public import Papers.arxiv_2301_12543.MetricCalculus
-public import TauCeti.Geometry.Manifold.Riemannian.Prod.Basic
-public import TauCeti.Geometry.Manifold.Riemannian.Restriction.Basic
-public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Conformal
 
+import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -30,6 +26,9 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Conformal
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.Restriction
+import TauCeti.Geometry.Manifold.Riemannian.Prod.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Restriction.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Conformal
 import TauCeti.Geometry.Manifold.VectorField.AddCircle
 import TauCeti.Geometry.Manifold.VectorField.Related
 import TauCeti.Topology.Circle.AddCircle
@@ -38,7 +37,7 @@ import TauCeti.Topology.Circle.AddCircle
 # Smooth Manifold Counterexamples to Unconditional Integrability and Involutivity Claims
 
 Smooth Riemannian manifold counterexamples documenting the hypotheses needed for Lemma 4.3,
-Propositions 4.4, 4.5, and 6.3 of Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
+Propositions 4.4, 4.5, and 6.3 of Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v3`
 (`lyapunov.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -57,15 +56,14 @@ Propositions 4.4, 4.5, and 6.3 of Massimo Marino and Doriano Brogioli, `arXiv:23
 
 ## Source correspondence
 
-* Section 4, Lemma 4.3 (`\label{lemma:lie}`, lines 682–692 of `arXiv:2301.12543v2`).
-* Section 4, Propositions 4.4–4.5 (`\label{prop:1}`, lines 728–819 of
-  `arXiv:2301.12543v2`), and Section 6, Proposition 6.3 (`\label{prop:alt:def2}`, lines 1220–1240
-  of `arXiv:2301.12543v2`).
+* Section 4, Lemma 4.3 (lines 782–822 of `arXiv:2301.12543v3`).
+* Section 4, Propositions 4.4–4.5 (lines 830–1013 of `arXiv:2301.12543v3`), and Section 6,
+  Proposition 6.3 (lines 1346–1378 of `arXiv:2301.12543v3`).
 
 ## Formalization notes
 
 See `Papers/arxiv_2301_12543/README.md` (`## Formalization Notes`) for the corresponding statements
-in `arXiv:2301.12543v2` that omit integrability hypotheses,
+in `arXiv:2301.12543v3` that omit integrability hypotheses,
 `Papers/arxiv_2301_12543/MetricConverseCounterexamples.lean` for the Proposition 6.2 and Proposition
 7.1 counterexamples, and `Papers/arxiv_2301_12543/FoliationMeasureCounterexamples.lean` for the
 Proposition 7.2–7.3 measure-positivity and linear-independence counterexamples.
@@ -631,7 +629,7 @@ theorem not_integrable_flowScalarLieDeriv_cauchySinScalar :
   rw [hr_top, ENNReal.top_mul hcos_pos.ne'] at hfin
   exact lt_irrefl ⊤ hfin
 
-/-! ### 2. Counterexample to Propositions 4.4, 4.5, 6.3, and `\label{eq:foliation_ci}` -/
+/-! ### 2. Counterexample to Propositions 4.4, 4.5, 6.3, and Section 7 Eq. (66) -/
 
 /-- Open full-measure flow-invariant domain `CatSuspension \ catZeroOrbitSet`. -/
 def catNonzeroDomain : Set CatSuspension := catZeroOrbitSetᶜ

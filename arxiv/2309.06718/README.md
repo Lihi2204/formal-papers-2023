@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2309.06718v1`
+# Formalization of `arXiv:2309.06718v2`
 
-Lean 4 formalization of Yujie Wang and Xiangru Xu, *Immersion and Invariance-based Disturbance Observer and Its Application to Safe Control* (`arXiv:2309.06718v1`). All definitions, theorems, lemmas, propositions, examples, and witnesses are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero external megatheorems.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yujie Wang and Xiangru Xu, *Immersion and Invariance-based Disturbance Observer and Its Application to Safe Control* (`arXiv:2309.06718v2`). All definitions, theorems, lemmas, propositions, examples, and witnesses are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero external megatheorems.
 
 ## Formalization Notes
 
-These notes document two numerical statement discrepancies found while formalizing Section V of Yujie Wang and Xiangru Xu, *Immersion and Invariance-based Disturbance Observer and Its Application to Safe Control*, `main.tex` (`arXiv:2309.06718v1`). All analytical bounds in the examples are verified on canonical Euclidean spaces under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+These notes document two numerical statement discrepancies found while formalizing Section V of Yujie Wang and Xiangru Xu, *Immersion and Invariance-based Disturbance Observer and Its Application to Safe Control*, `main.tex` (`arXiv:2309.06718v2`). All analytical bounds in the examples are verified on canonical Euclidean spaces under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Example 1 Disturbance Amplitude Bound (Section V, Example 1, eq. (41), line 610)
 
-- **Source statement (`main.tex`, `arXiv:2309.06718v1`, line 610)**: For the scalar multi-harmonic disturbance
+- **Source statement (`main.tex`, `arXiv:2309.06718v2`, line 610)**: For the scalar multi-harmonic disturbance
   $$w(t) = 5\sin(t) + 2\cos(2t) + 4\sin(3t) + 3\cos(4t),$$
   the text states that Assumption 1 (`SatisfiesDisturbanceBound`) holds with $\omega_0 = 8$ and $\omega_1 = 26$.
 - **Counterexample (`DisturbanceBenchmarks.lean`)**: While the one-sided upper bound $w(t) \le 8$ holds globally (`example1_disturbance_le_8`), at $t_0 = \frac{7\pi}{4} \ge 0$ one has $\sin(7\pi/4) = -\frac{\sqrt{2}}{2}$, giving
@@ -18,7 +20,7 @@ These notes document two numerical statement discrepancies found while formalizi
 
 ### 2. Example 2 Force-Disturbance Amplitude Bound (Section V, Example 2, eq. (42), line 656)
 
-- **Source statement (`main.tex`, `arXiv:2309.06718v1`, line 656)**: For the two-channel manipulator force disturbance $F_d(t) = [w(t), w(t)]^\top \in \mathbb{R}^2$ with the same $w(t)$, the text states that Assumption 1 holds with $\omega_0 = 11$ and $\omega_1 = 37$.
+- **Source statement (`main.tex`, `arXiv:2309.06718v2`, line 656)**: For the two-channel manipulator force disturbance $F_d(t) = [w(t), w(t)]^\top \in \mathbb{R}^2$ with the same $w(t)$, the text states that Assumption 1 holds with $\omega_0 = 11$ and $\omega_1 = 37$.
 - **Counterexample (`DisturbanceBenchmarks.lean`)**: At $t_0 = \frac{7\pi}{4} \ge 0$, the Euclidean norm satisfies
   $$\bigl\|F_d\!\left(\tfrac{7\pi}{4}\right)\bigr\|_2 = \sqrt{2}\,\left|w\!\left(\tfrac{7\pi}{4}\right)\right| = 9 + 3\sqrt{2} \approx 13.243 > 13 > 11.$$
   Hence `ex2Disturbance` violates `SatisfiesDisturbanceBound ex2Disturbance 11 37` (`example2_disturbance_not_bounded_by_11`), and any valid constants must satisfy $\omega_0 > 13$ and $\omega_1 > 36$ (`example2_disturbance_omega0_gt_13`, `example2_disturbance_omega1_gt_36`).
@@ -29,7 +31,7 @@ These notes document two numerical statement discrepancies found while formalizi
 - **Title**: *Immersion and Invariance-based Disturbance Observer and Its Application to Safe Control*
 - **Author(s)**: Yujie Wang, Xiangru Xu
 - **Copyright**: Copyright © 2023 Yujie Wang, Xiangru Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.06718 (`arXiv:2309.06718v1`); 10.1109/TAC.2024.3416323
+- **Source**: https://arxiv.org/abs/2309.06718 (`arXiv:2309.06718v2`); 10.1109/TAC.2024.3416323
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -37,11 +39,11 @@ These notes document two numerical statement discrepancies found while formalizi
 ## Scope
 
 - **Carrier reuse**: Continuous-time state/input trajectories, Euclidean $2$-norms, Frobenius matrix norms, gradients (`gradient`), Moore–Penrose pseudoinverses (`Matrix.pinv`), Lie derivatives (`Dynamics.lieDeriv`, `Dynamics.iteratedLieDeriv`), Grönwall/Lyapunov exponential comparison (`ODE.le_affine_exp_of_hasDerivWithinAt_le_nonneg`, `ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul_Icc`), parametric integral differentiation, and Hadamard coordinate decompositions reuse canonical `Mathlib`, `TauCeti`, and `PaperLib` definitions directly.
-- **Simulation benchmarks and Section V notes**: Numerical ODE integration plots in Figures 1–3 are simulation figures; analytically, the formalization verifies all model properties, parameter inequalities, universal CBF-QP feasibility, joint initial-state satisfiability, and an explicit global closed-loop trajectory witness on $[0, \infty)$ (`exists_inhabited_iidobCBFQP_closedLoop_trajectory`) (see `## Formalization Notes` for the Section V disturbance-bound notes on `arXiv:2309.06718v1`).
+- **Simulation benchmarks and Section V notes**: Numerical ODE integration plots in Figures 1–3 are simulation figures; analytically, the formalization verifies all model properties, parameter inequalities, universal CBF-QP feasibility, joint initial-state satisfiability, and an explicit global closed-loop trajectory witness on $[0, \infty)$ (`exists_inhabited_iidobCBFQP_closedLoop_trajectory`) (see `## Formalization Notes` for the Section V disturbance-bound notes on `arXiv:2309.06718v2`).
 
 ## Source-to-Module Mapping
 
-| Paper Section / Result (`main.tex`, `arXiv:2309.06718v1`) | Lean Module | Key Declarations |
+| Paper Section / Result (`main.tex`, `arXiv:2309.06718v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Sec. I–II.A: Notation, control-affine systems, safe sets, nominal relative-degree-1 CBF (eq. (1)), classical Chen DOB (eqs. (3)–(5)) | `Papers.arxiv_2309_06718.Basic` | `matMulVec`, `jacobianMat`, `gradient`, `safeSet`, `IsNominalCBF`, `mem_safeSet_of_nominalCBF`, `chenDOBEstimate`, `hasDerivWithinAt_chenDOBError` |
 | Sec. II.B: Vector IRD/DRD, $r_I, r_D$, uniform lower relative degree, Remark 1, Assumption 1, global UUB | `Papers.arxiv_2309_06718.Basic` | `HasVectorIRDAt`, `HasVectorDRDAt`, `minVecRelDeg`, `HasUniformLowerRelDeg`, `SatisfiesDisturbanceBound`, `IsGloballyUUB`, `IsUltimatelyBounded` |

@@ -57,12 +57,12 @@ Polyhedral Join over the Independence Complex of a Forest* (`arXiv:2303.11984v1`
     `indepComplex_induce_le`, `indepComplex_induce_inter`, `indepComplex_closedStar_singleton`,
     `indepComplex_deletion_singleton`, `indepComplex_link_singleton`.
   - Section 3 (`L394-405`): `IsSVertexDecomposable`, `IsSSheddingVertex`.
-  - `\label{forest s-v-d}` (`L408-421`): `theorem_3_2_forest_s_vertex_decomposable`.
-  - `\label{forest counter example}` (`L423-458`): `counterexampleGraph`,
+  - Theorem 3.2 (`L408-421`): `theorem_3_2_forest_s_vertex_decomposable`.
+  - Remark 3.3 (`L423-458`): `counterexampleGraph`,
     `rem_3_3_counterexample`.
-  - `\label{non-connected}` (`L460-475`): `prop_3_4_non_connected`.
-  - `\label{link inclusion}` (`L488-503`): `lemma_3_5_link_inclusion`.
-  - Proposition (`L505-523`): `prop_3_6_isVertexDecomposable`.
+  - Proposition 3.4 (`L460-475`): `prop_3_4_non_connected`.
+  - Lemma 3.5 (`L488-503`): `lemma_3_5_link_inclusion`.
+  - Proposition 3.6 (`L505-523`): `prop_3_6_isVertexDecomposable`.
 
 ## Formalization notes
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose M. Peña, "On the Probability of
-   Immunity", arXiv:2309.11942 (v1), https://arxiv.org/abs/2309.11942v1. Original paper copyright
+   Immunity", arXiv:2309.11942 (v2), https://arxiv.org/abs/2309.11942v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Indirect Mediation, Causal DAGs $G$ and $H$, and Front-Door Identification
 
 Formalizes the first half of Section 3 of Jose M. Peña, *On the Probability of Immunity*
-(`arXiv:2309.11942v1`, `main.tex:237-297`), under standard Lean axioms: literature indirect
+(`arXiv:2309.11942v2`, `main.tex:237-297`), under standard Lean axioms: literature indirect
 effects (`NIE`, `IIE`, `PIIE`, and VanderWeele et al.'s `NIE = IIE`), causal DAGs $G$ and $H$
 with distribution equivalence, front-door identification in $H$, $G$-adjustment vs. front-door
 equivalence, and total effect in $G$ as observational association. (Indirect benefit/harm bounds
@@ -37,6 +37,8 @@ and the non-vacuity witness live in `Papers.arxiv_2309_11942.IndirectImmunity`.)
   `Papers.arxiv_2309_11942.naturalIndirectEffectExp`,
   `Papers.arxiv_2309_11942.nie_eq_avgNaturalIndirectEffect`,
   `Papers.arxiv_2309_11942.interventionalIndirectEffect`,
+  `Papers.arxiv_2309_11942.interventionalIndirectEffectMeas`,
+  `Papers.arxiv_2309_11942.interventionalIndirectEffectMeas_eq_interventionalIndirectEffect`,
   `Papers.arxiv_2309_11942.popInterventionIndirectEffect`,
   `Papers.arxiv_2309_11942.popInterventionIndirectEffect_eq_realizedOutcome`,
   `Papers.arxiv_2309_11942.nie_eq_iie_of_indepFun`, `Papers.arxiv_2309_11942.nie_eq_iie`
@@ -48,6 +50,8 @@ and the non-vacuity witness live in `Papers.arxiv_2309_11942.IndirectImmunity`.)
   `Papers.arxiv_2309_11942.gFactorizedProb`, `Papers.arxiv_2309_11942.hFactorizedProb`,
   `Papers.arxiv_2309_11942.exists_hFactorization_of_gFactorization`,
   `Papers.arxiv_2309_11942.exists_gFactorization_of_hFactorization`,
+  `Papers.arxiv_2309_11942.exists_hMeasure_of_gMeasure`,
+  `Papers.arxiv_2309_11942.exists_gMeasure_of_hMeasure`,
   `Papers.arxiv_2309_11942.discretePMFMeasure`,
   `Papers.arxiv_2309_11942.isProbabilityMeasure_discretePMFMeasure`,
   `Papers.arxiv_2309_11942.discreteMarkovKernel`,
@@ -56,9 +60,12 @@ and the non-vacuity witness live in `Papers.arxiv_2309_11942.IndirectImmunity`.)
 - `Papers.arxiv_2309_11942.frontdoorProb`, `Papers.arxiv_2309_11942.frontdoorProb_nonneg`,
   `Papers.arxiv_2309_11942.frontdoorProb_true_add_false_eq`,
   `Papers.arxiv_2309_11942.liftOutcomeKernel`,
+  `Papers.arxiv_2309_11942.liftOutcomeKernelG`,
   `Papers.arxiv_2309_11942.q_interventional_eq_frontdoorProb`,
+  `Papers.arxiv_2309_11942.q_interventional_eq_frontdoorMeasure`,
   `Papers.arxiv_2309_11942.totalEffect_eq_frontdoor_sub`,
   `Papers.arxiv_2309_11942.gAdjustment_eq_frontdoorProb`,
+  `Papers.arxiv_2309_11942.gAdjustmentMeasure_eq_frontdoorMeasure`,
   `Papers.arxiv_2309_11942.gAdjustment_sub_eq_frontdoorProb_sub`,
   `Papers.arxiv_2309_11942.condEventProb_eq_sum_of_gFactorization`,
   `Papers.arxiv_2309_11942.totalEffect_g_eq_association`,
@@ -66,31 +73,36 @@ and the non-vacuity witness live in `Papers.arxiv_2309_11942.IndirectImmunity`.)
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2309.11942v1`, Section 3).
+Source: `main.tex` (`arXiv:2309.11942v2`, Section 3).
 
 - Original mediation DAG and unconfounded identification (`main.tex:239-250`):
   `originalMediationDigraph`, `isAcyclic_originalMediationDigraph`,
   `probYx_eq_condProb_of_indepFun`, `probYxp_eq_condProb_of_indepFun`.
 - Literature indirect effects (`main.tex:252-264`): `naturalIndirectEffectExp`,
   `nie_eq_avgNaturalIndirectEffect`, `interventionalIndirectEffect`,
-  `popInterventionIndirectEffect`, `popInterventionIndirectEffect_eq_realizedOutcome`,
-  `nie_eq_iie_of_indepFun`, `nie_eq_iie`.
+  `interventionalIndirectEffectMeas`, `popInterventionIndirectEffect`,
+  `popInterventionIndirectEffect_eq_realizedOutcome`, `nie_eq_iie_of_indepFun`, `nie_eq_iie`.
 - Graphs $G, H$, distribution equivalence, front-door criterion, $G$-adjustment, and total
   effect (`main.tex:266-297`): `mediatedGraphG`, `isAcyclic_mediatedGraphG`,
   `mediatedGraphG_isBackDoorSet_empty`, `frontdoorGraphH`, `isAcyclic_frontdoorGraphH`,
   `gFactorizedProb`, `hFactorizedProb`, `exists_hFactorization_of_gFactorization`,
-  `exists_gFactorization_of_hFactorization`, `discretePMFMeasure`,
+  `exists_gFactorization_of_hFactorization`, `exists_hMeasure_of_gMeasure`,
+  `exists_gMeasure_of_hMeasure`, `discretePMFMeasure`,
   `isProbabilityMeasure_discretePMFMeasure`, `discreteMarkovKernel`,
   `isMarkovKernel_discreteMarkovKernel`, `isBayesianInverse_discrete`, `frontdoorProb`,
   `frontdoorProb_nonneg`, `frontdoorProb_true_add_false_eq`, `liftOutcomeKernel`,
-  `q_interventional_eq_frontdoorProb`, `totalEffect_eq_frontdoor_sub`,
-  `gAdjustment_eq_frontdoorProb`, `gAdjustment_sub_eq_frontdoorProb_sub`,
-  `condEventProb_eq_sum_of_gFactorization`, `totalEffect_g_eq_association`,
-  `totalEffect_g_eq_association_of_gFactorization`.
+  `liftOutcomeKernelG`, `q_interventional_eq_frontdoorProb`,
+  `q_interventional_eq_frontdoorMeasure`, `totalEffect_eq_frontdoor_sub`,
+  `gAdjustment_eq_frontdoorProb`, `gAdjustmentMeasure_eq_frontdoorMeasure`,
+  `gAdjustment_sub_eq_frontdoorProb_sub`, `condEventProb_eq_sum_of_gFactorization`,
+  `totalEffect_g_eq_association`, `totalEffect_g_eq_association_of_gFactorization`.
 
 ## Formalization Notes
 
-None.
+General measurable-space (possibly continuous) confounder `𝒰` and mediator `𝒵` theorems
+(`interventionalIndirectEffectMeas`, `exists_hMeasure_of_gMeasure`, `exists_gMeasure_of_hMeasure`,
+`q_interventional_eq_frontdoorMeasure`, `gAdjustmentMeasure_eq_frontdoorMeasure`) accompany the
+categorical finite-sum formalization of Section 3.
 -/
 
 open MeasureTheory Set ProbabilityTheory
@@ -171,6 +183,33 @@ theorem interventionalIndirectEffect_def [Fintype 𝒵] (Y : Bool → 𝒵 → �
     (Z : Bool → Ω → 𝒵) (μ : Measure Ω) : interventionalIndirectEffect Y Z μ = ∑ z : 𝒵,
       (μ.real {ω | Z true ω = z} - μ.real {ω | Z false ω = z}) * ∫ ω, Y false z ω ∂μ := by
   simp only [interventionalIndirectEffect]
+/-- Geneletti (2007) interventional indirect effect on an arbitrary measurable mediator space
+`𝒵`, given by $\int E[Y_{x', z}]\, d(\mu \circ Z_x^{-1})(z) - \int E[Y_{x', z}]\,
+d(\mu \circ Z_{x'}^{-1})(z)$. -/
+noncomputable def interventionalIndirectEffectMeas [MeasurableSpace 𝒵] (Y : Bool → 𝒵 → Ω → ℝ)
+    (Z : Bool → Ω → 𝒵) (μ : Measure Ω) : ℝ :=
+  (∫ z, (∫ ω, Y false z ω ∂μ) ∂(μ.map (Z true))) -
+    ∫ z, (∫ ω, Y false z ω ∂μ) ∂(μ.map (Z false))
+/-- Definitional equality for `interventionalIndirectEffectMeas`. -/
+theorem interventionalIndirectEffectMeas_def [MeasurableSpace 𝒵] (Y : Bool → 𝒵 → Ω → ℝ)
+    (Z : Bool → Ω → 𝒵) (μ : Measure Ω) : interventionalIndirectEffectMeas Y Z μ =
+      (∫ z, (∫ ω, Y false z ω ∂μ) ∂(μ.map (Z true))) -
+        ∫ z, (∫ ω, Y false z ω ∂μ) ∂(μ.map (Z false)) := by
+  simp only [interventionalIndirectEffectMeas]
+/-- On a finite discrete mediator space `𝒵` under a finite measure,
+`interventionalIndirectEffectMeas` agrees with `interventionalIndirectEffect`. -/
+theorem interventionalIndirectEffectMeas_eq_interventionalIndirectEffect [MeasurableSpace 𝒵]
+    [Fintype 𝒵] [MeasurableSingletonClass 𝒵] {μ : Measure Ω} [IsFiniteMeasure μ]
+    {Y : Bool → 𝒵 → Ω → ℝ} {Z : Bool → Ω → 𝒵} (hZ : ∀ t, Measurable (Z t)) :
+    interventionalIndirectEffectMeas Y Z μ = interventionalIndirectEffect Y Z μ := by
+  have hint (t : Bool) : IsFiniteMeasure (μ.map (Z t)) := Measure.isFiniteMeasure_map μ (Z t)
+  rw [interventionalIndirectEffectMeas_def, interventionalIndirectEffect_def,
+    integral_fintype Integrable.of_finite, integral_fintype Integrable.of_finite,
+    ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun z _ ↦ ?_
+  have hr (t : Bool) : (μ.map (Z t)).real {z} = μ.real {ω | Z t ω = z} := by
+    rw [Measure.real, Measure.real, Measure.map_apply (hZ t) (measurableSet_singleton z)]; rfl
+  simp only [smul_eq_mul, hr]; ring
 /-- Fulcher et al. (2020) population intervention indirect effect
 $\mathrm{PIIE} = E[Y_{X, Z_X}] - E[Y_{X, Z_{x'}}]$. -/
 noncomputable def popInterventionIndirectEffect (X : Ω → Bool) (Y : Bool → 𝒵 → Ω → ℝ)
@@ -503,6 +542,23 @@ theorem liftOutcomeKernel_def {𝒰 𝒵 : Type*} [MeasurableSpace 𝒰] [Measur
     [MeasurableSpace 𝒵] (κY : Kernel (𝒰 × 𝒵) Bool) (p : (𝒰 × Bool) × 𝒵) :
     liftOutcomeKernel κY p = κY (p.1.1, p.2) := by
   rw [liftOutcomeKernel_def, Kernel.comap_apply]
+
+/-- Lift an outcome kernel `κY : Kernel (𝒰 × 𝒵) Bool` along `((x, u), z) ↦ (u, z)` for
+DAG $G$. -/
+noncomputable def liftOutcomeKernelG {𝒰 𝒵 : Type*} [MeasurableSpace 𝒰] [MeasurableSpace 𝒵]
+    (κY : Kernel (𝒰 × 𝒵) Bool) : Kernel ((Bool × 𝒰) × 𝒵) Bool :=
+  κY.comap (fun p : (Bool × 𝒰) × 𝒵 ↦ (p.1.2, p.2))
+    ((measurable_snd.comp measurable_fst).prodMk measurable_snd)
+/-- Definitional equality for `liftOutcomeKernelG`. -/
+theorem liftOutcomeKernelG_def {𝒰 𝒵 : Type*} [MeasurableSpace 𝒰] [MeasurableSpace 𝒵]
+    (κY : Kernel (𝒰 × 𝒵) Bool) : liftOutcomeKernelG κY = κY.comap (fun p : (Bool × 𝒰) × 𝒵 ↦
+      (p.1.2, p.2)) ((measurable_snd.comp measurable_fst).prodMk measurable_snd) := by
+  simp only [liftOutcomeKernelG]
+/-- Pointwise evaluation for `liftOutcomeKernelG`. -/
+@[simp, grind =] theorem liftOutcomeKernelG_apply {𝒰 𝒵 : Type*} [MeasurableSpace 𝒰]
+    [MeasurableSpace 𝒵] (κY : Kernel (𝒰 × 𝒵) Bool) (p : (Bool × 𝒰) × 𝒵) :
+    liftOutcomeKernelG κY p = κY (p.1.2, p.2) := by
+  rw [liftOutcomeKernelG_def, Kernel.comap_apply]
 
 private lemma condEventProb_pred {Ω : Type*} [MeasurableSpace Ω] (P Q : Ω → Prop)
     (μ : Measure Ω) : condEventProb {ω | P ω} {ω | Q ω} μ =
@@ -839,6 +895,151 @@ theorem totalEffect_g_eq_association_of_gFactorization {Ω 𝒰 𝒵 : Type*} [M
       (hPosX true),
     condEventProb_eq_sum_of_gFactorization hX hU hZ hY hpUX_sum hpZ_sum hpY_sum hG false
       (hPosX false)]
+
+private theorem g_swap_h_joint_eq {𝒰 𝒵 : Type*} [MeasurableSpace 𝒰] [MeasurableSpace 𝒵]
+    (μ₁ : Measure (Bool × 𝒰)) [SFinite μ₁] (κZ : Kernel Bool 𝒵) [IsSFiniteKernel κZ]
+    (κY : Kernel (𝒰 × 𝒵) Bool) [IsSFiniteKernel κY] :
+    (((μ₁ ⊗ₘ κZ.prodMkRight 𝒰) ⊗ₘ liftOutcomeKernelG κY).map
+      (fun p : ((Bool × 𝒰) × 𝒵) × Bool ↦ (((p.1.1.2, p.1.1.1), p.1.2), p.2))) =
+      ((μ₁.map Prod.swap ⊗ₘ κZ.prodMkLeft 𝒰) ⊗ₘ liftOutcomeKernel κY) := by
+  have hm : Measurable
+      (fun p : ((Bool × 𝒰) × 𝒵) × Bool ↦ (((p.1.1.2, p.1.1.1), p.1.2), p.2)) :=
+    (((measurable_snd.comp (measurable_fst.comp measurable_fst)).prodMk
+      (measurable_fst.comp (measurable_fst.comp measurable_fst))).prodMk
+      (measurable_snd.comp measurable_fst)).prodMk measurable_snd
+  rw [liftOutcomeKernelG_def, liftOutcomeKernel_def]
+  ext s hs
+  rw [Measure.map_apply hm hs, Measure.compProd_apply (hm hs), Measure.compProd_apply hs,
+    Measure.lintegral_compProd (Kernel.measurable_kernel_prodMk_left (hm hs)),
+    Measure.lintegral_compProd (Kernel.measurable_kernel_prodMk_left hs),
+    lintegral_map _ measurable_swap]
+  · refine lintegral_congr_ae (ae_of_all _ fun xu ↦ ?_)
+    simp only [Kernel.prodMkRight_apply, Kernel.prodMkLeft_apply]
+    refine lintegral_congr_ae (ae_of_all _ fun z ↦ ?_)
+    simp only [Kernel.comap_apply]; rfl
+  · exact Measurable.lintegral_kernel_prod_right (Kernel.measurable_kernel_prodMk_left hs)
+
+private theorem gh_obs_marginal_eq {𝒰 𝒵 : Type*} [MeasurableSpace 𝒰] [MeasurableSpace 𝒵]
+    (μG : Measure (Bool × 𝒰)) [SFinite μG] (μH : Measure (𝒰 × Bool))
+    (hswap : μG.map Prod.swap = μH) (κZ : Kernel Bool 𝒵) [IsSFiniteKernel κZ]
+    (κY : Kernel (𝒰 × 𝒵) Bool) [IsSFiniteKernel κY] :
+    (((μG ⊗ₘ κZ.prodMkRight 𝒰) ⊗ₘ liftOutcomeKernelG κY).map
+      (fun p : ((Bool × 𝒰) × 𝒵) × Bool ↦ ((p.1.1.1, p.1.2), p.2))) =
+      (((μH ⊗ₘ κZ.prodMkLeft 𝒰) ⊗ₘ liftOutcomeKernel κY).map
+        (fun q : ((𝒰 × Bool) × 𝒵) × Bool ↦ ((q.1.1.2, q.1.2), q.2))) := by
+  let projH : ((𝒰 × Bool) × 𝒵) × Bool → (Bool × 𝒵) × Bool := fun q ↦ ((q.1.1.2, q.1.2), q.2)
+  have hmH : Measurable projH :=
+    ((measurable_snd.comp (measurable_fst.comp measurable_fst)).prodMk
+      (measurable_snd.comp measurable_fst)).prodMk measurable_snd
+  have hmSwap : Measurable
+      (fun p : ((Bool × 𝒰) × 𝒵) × Bool ↦ (((p.1.1.2, p.1.1.1), p.1.2), p.2)) :=
+    (((measurable_snd.comp (measurable_fst.comp measurable_fst)).prodMk
+      (measurable_fst.comp (measurable_fst.comp measurable_fst))).prodMk
+      (measurable_snd.comp measurable_fst)).prodMk measurable_snd
+  have hcomp : (fun p : ((Bool × 𝒰) × 𝒵) × Bool ↦ ((p.1.1.1, p.1.2), p.2)) =
+      projH ∘ (fun p ↦ (((p.1.1.2, p.1.1.1), p.1.2), p.2)) := rfl
+  rw [hcomp, ← Measure.map_map hmH hmSwap, g_swap_h_joint_eq, hswap]
+
+/-- **Measure-theoretic distribution equivalence ($G \to H$)** on arbitrary measurable confounder
+and mediator spaces `𝒰, 𝒵`: any $G$-factorized Markov specification `(μX, κU, κZ, κY)` admits
+a probability prior `μU : Measure 𝒰` and Markov kernel `κX : Kernel 𝒰 Bool` satisfying
+`IsBayesianInverse μU κX κU`, `κX ∘ₘ μU = μX`, joint measure equivalence under coordinate swap,
+and identical observable `(X, Z, Y)` marginal. -/
+theorem exists_hMeasure_of_gMeasure {𝒰 𝒵 : Type*} [MeasurableSpace 𝒰] [MeasurableSpace 𝒵]
+    (μX : Measure Bool) [IsProbabilityMeasure μX] (κU : Kernel Bool 𝒰) [IsMarkovKernel κU]
+    (κZ : Kernel Bool 𝒵) [IsMarkovKernel κZ] (κY : Kernel (𝒰 × 𝒵) Bool) [IsMarkovKernel κY] :
+    ∃ (μU : Measure 𝒰) (_ : IsProbabilityMeasure μU) (κX : Kernel 𝒰 Bool) (_ : IsMarkovKernel κX),
+      IsBayesianInverse μU κX κU ∧ κX ∘ₘ μU = μX ∧
+      (((μX ⊗ₘ κU) ⊗ₘ κZ.prodMkRight 𝒰) ⊗ₘ liftOutcomeKernelG κY).map
+        (fun p : ((Bool × 𝒰) × 𝒵) × Bool ↦ (((p.1.1.2, p.1.1.1), p.1.2), p.2)) =
+        (((μU ⊗ₘ κX) ⊗ₘ κZ.prodMkLeft 𝒰) ⊗ₘ liftOutcomeKernel κY) ∧
+      (((μX ⊗ₘ κU) ⊗ₘ κZ.prodMkRight 𝒰) ⊗ₘ liftOutcomeKernelG κY).map
+        (fun p : ((Bool × 𝒰) × 𝒵) × Bool ↦ ((p.1.1.1, p.1.2), p.2)) =
+        (((μU ⊗ₘ κX) ⊗ₘ κZ.prodMkLeft 𝒰) ⊗ₘ liftOutcomeKernel κY).map
+          (fun q : ((𝒰 × Bool) × 𝒵) × Bool ↦ ((q.1.1.2, q.1.2), q.2)) := by
+  let μU : Measure 𝒰 := κU ∘ₘ μX
+  let κX : Kernel 𝒰 Bool := κU†μX
+  have hpost : (μX ⊗ₘ κU).map Prod.swap = μU ⊗ₘ κX :=
+    (isBayesianInverse_posterior μX κU).symm
+  have hcomp : κX ∘ₘ μU = μX := by
+    rw [← Measure.snd_compProd, ← hpost, Measure.snd_map_swap, Measure.fst_compProd]
+  have hinv : IsBayesianInverse μU κX κU := by
+    rw [isBayesianInverse_iff, hcomp, ← hpost, Measure.map_map measurable_swap measurable_swap]
+    simp
+  exact ⟨μU, inferInstance, κX, inferInstance, hinv, hcomp,
+    by rw [g_swap_h_joint_eq, hpost], gh_obs_marginal_eq _ _ hpost κZ κY⟩
+
+/-- **Measure-theoretic distribution equivalence ($H \to G$)** on standard Borel nonempty `𝒰`
+and arbitrary measurable `𝒵`: any $H$-factorized Markov specification `(μU, κX, κZ, κY)` admits
+a probability marginal `μX : Measure Bool` and Markov kernel `κU : Kernel Bool 𝒰` satisfying
+`IsBayesianInverse μU κX κU`, `κU ∘ₘ μX = μU`, joint measure equivalence under coordinate swap,
+and identical observable `(X, Z, Y)` marginal. -/
+theorem exists_gMeasure_of_hMeasure {𝒰 𝒵 : Type*} [MeasurableSpace 𝒰] [StandardBorelSpace 𝒰]
+    [Nonempty 𝒰] [MeasurableSpace 𝒵] (μU : Measure 𝒰) [IsProbabilityMeasure μU]
+    (κX : Kernel 𝒰 Bool) [IsMarkovKernel κX] (κZ : Kernel Bool 𝒵) [IsMarkovKernel κZ]
+    (κY : Kernel (𝒰 × 𝒵) Bool) [IsMarkovKernel κY] :
+    ∃ (μX : Measure Bool) (_ : IsProbabilityMeasure μX)
+      (κU : Kernel Bool 𝒰) (_ : IsMarkovKernel κU),
+      IsBayesianInverse μU κX κU ∧ κU ∘ₘ μX = μU ∧
+      (((μX ⊗ₘ κU) ⊗ₘ κZ.prodMkRight 𝒰) ⊗ₘ liftOutcomeKernelG κY).map
+        (fun p : ((Bool × 𝒰) × 𝒵) × Bool ↦ (((p.1.1.2, p.1.1.1), p.1.2), p.2)) =
+        (((μU ⊗ₘ κX) ⊗ₘ κZ.prodMkLeft 𝒰) ⊗ₘ liftOutcomeKernel κY) ∧
+      (((μX ⊗ₘ κU) ⊗ₘ κZ.prodMkRight 𝒰) ⊗ₘ liftOutcomeKernelG κY).map
+        (fun p : ((Bool × 𝒰) × 𝒵) × Bool ↦ ((p.1.1.1, p.1.2), p.2)) =
+        (((μU ⊗ₘ κX) ⊗ₘ κZ.prodMkLeft 𝒰) ⊗ₘ liftOutcomeKernel κY).map
+          (fun q : ((𝒰 × Bool) × 𝒵) × Bool ↦ ((q.1.1.2, q.1.2), q.2)) := by
+  let μX : Measure Bool := κX ∘ₘ μU
+  let κU : Kernel Bool 𝒰 := κX†μU
+  have hpost : μX ⊗ₘ κU = (μU ⊗ₘ κX).map Prod.swap := isBayesianInverse_posterior μU κX
+  have hswap : (μX ⊗ₘ κU).map Prod.swap = μU ⊗ₘ κX := by
+    rw [hpost, Measure.map_map measurable_swap measurable_swap]; simp
+  have hcomp : κU ∘ₘ μX = μU := by
+    rw [← Measure.snd_compProd, hpost, Measure.snd_map_swap, Measure.fst_compProd]
+  exact ⟨μX, inferInstance, κU, inferInstance, isBayesianInverse_posterior μU κX, hcomp,
+    by rw [g_swap_h_joint_eq, hswap], gh_obs_marginal_eq _ _ hswap κZ κY⟩
+
+/-- **General front-door identification in $H$** on arbitrary measurable confounder and mediator
+spaces `𝒰, 𝒵`: if `Y_H a` pushes `μ` forward to `latentFrontdoorLaw μU κZ κY a` and `π` is a
+Bayesian inverse of `(μU, κX)`, then `μ.real {ω | Y_H a ω = true}` equals
+`(frontdoorMeasure (κX ∘ₘ μU) κZ (obsFrontdoorOutcomeKernel π κY) a).real {true}`. -/
+theorem q_interventional_eq_frontdoorMeasure {Ω 𝒰 𝒵 : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace 𝒰] [MeasurableSpace 𝒵] {μ : Measure Ω} (Y_H : Bool → Ω → Bool)
+    (hYa : ∀ a, Measurable (Y_H a)) (μU : Measure 𝒰) [SFinite μU] (κX : Kernel 𝒰 Bool)
+    [IsMarkovKernel κX] (κZ : Kernel Bool 𝒵) [IsSFiniteKernel κZ] (κY : Kernel (𝒰 × 𝒵) Bool)
+    (π : Kernel Bool 𝒰) [IsSFiniteKernel π] (hπ : IsBayesianInverse μU κX π) (a : Bool)
+    (hInterv : μ.map (Y_H a) = latentFrontdoorLaw μU κZ κY a) :
+    μ.real {ω | Y_H a ω = true} =
+      (frontdoorMeasure (κX ∘ₘ μU) κZ (obsFrontdoorOutcomeKernel π κY) a).real {true} := by
+  rw [frontdoorMeasure_obsFrontdoorOutcomeKernel hπ κZ κY a, Measure.real, Measure.real,
+    ← hInterv, Measure.map_apply (hYa a) (measurableSet_singleton true)]
+  rfl
+
+/-- **General $G$-adjustment vs. front-door equivalence** on arbitrary measurable confounder and
+mediator spaces `𝒰, 𝒵`: for a $G$-factorized specification `(μX, κU, κZ, κY)` with
+$\mu_U = \kappa_U \circ_m \mu_X$, the $U$-adjusted outcome measure
+`backdoorMeasure (κU ∘ₘ μX) (κY ∘ₖ (Kernel.id ∥ₖ κZ)) a` equals the observable front-door
+adjustment measure `frontdoorMeasure μX κZ (obsFrontdoorOutcomeKernel κU κY) a`. -/
+theorem gAdjustmentMeasure_eq_frontdoorMeasure {𝒰 𝒵 : Type*} [MeasurableSpace 𝒰]
+    [MeasurableSpace 𝒵] (μX : Measure Bool) [IsProbabilityMeasure μX] (κU : Kernel Bool 𝒰)
+    [IsMarkovKernel κU] (κZ : Kernel Bool 𝒵) [IsMarkovKernel κZ] (κY : Kernel (𝒰 × 𝒵) Bool)
+    [IsMarkovKernel κY] (a : Bool) :
+    backdoorMeasure (κU ∘ₘ μX) (κY ∘ₖ (Kernel.id ∥ₖ κZ)) a =
+      frontdoorMeasure μX κZ (obsFrontdoorOutcomeKernel κU κY) a := by
+  obtain ⟨μU, _, κX, _, hinv, hcomp, _, _⟩ := exists_hMeasure_of_gMeasure μX κU κZ κY
+  have hUeq : κU ∘ₘ μX = μU := by
+    rw [← hcomp, ← Measure.snd_compProd, ← Measure.fst_map_swap,
+      (isBayesianInverse_iff μU κX κU).mp hinv, Measure.map_map measurable_swap measurable_swap]
+    simp [Measure.fst_compProd]
+  ext B hB
+  rw [hUeq, backdoorMeasure_apply _ _ _ hB, ← hcomp,
+    frontdoorMeasure_obsFrontdoorOutcomeKernel hinv κZ κY a,
+    latentFrontdoorLaw_apply _ _ _ _ hB]
+  refine lintegral_congr_ae (ae_of_all _ fun u ↦ ?_)
+  dsimp only
+  rw [Kernel.comp_apply' _ _ _ hB, Kernel.parallelComp_apply, Kernel.id_apply,
+    lintegral_prod _ (κY.measurable_coe hB).aemeasurable]
+  exact lintegral_dirac' u (Measurable.lintegral_kernel_prod_right
+    (κ := Kernel.const 𝒰 (κZ a)) (f := fun x y ↦ (κY (x, y)) B) (κY.measurable_coe hB))
 end GraphsGHAndFrontDoor
 end
 end Papers.arxiv_2309_11942

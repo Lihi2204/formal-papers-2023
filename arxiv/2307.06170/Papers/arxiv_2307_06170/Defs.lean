@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onur Baysal, Alemdar Hasanov, Alexandre
    Kawano, "Exponential stability of damped Euler-Bernoulli beam controlled by boundary springs
-   and dampers", arXiv:2307.06170 (v1), https://arxiv.org/abs/2307.06170v1, DOI:
+   and dampers", arXiv:2307.06170 (v2), https://arxiv.org/abs/2307.06170v2, DOI:
    https://doi.org/10.1016/j.jmaa.2023.128031. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 This module defines the Sobolev spatial traces, variable-rigidity bending-moment operator, Bochner
 continuous time-trace API, energy/dissipation/auxiliary/Lyapunov functionals, decay constants,
 regular weak solution predicate, and separable smooth trajectory constructors for the damped
-Euler--Bernoulli beam model of Baysal, Hasanov, and Kawano (`arXiv:2307.06170v1`).
+Euler--Bernoulli beam model of Baysal, Hasanov, and Kawano (`arXiv:2307.06170v2`).
 
 ## Main declarations
 

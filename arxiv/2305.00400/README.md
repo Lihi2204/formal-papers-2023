@@ -1,5 +1,7 @@
 # On LinDistFlow Model Congestion Pricing: Bounding the Changes in Power Tariffs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical theory of single-phase radial LinDistFlow Optimal Power Flow (LDF-OPF), conic strong duality, marginal demand and flow pricing, and congestion tariff-variation upper bounds from Bose, Chen, and Zhang (`arXiv:2305.00400v1`).
 
 ## Source & Attribution

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Sun, "Some Ramsey-type results",
-   arXiv:2305.01909 (v1), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
+   arXiv:2305.01909 (v2), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2305_01909.ForbiddenFamilies
 Formalizes the bipartite induced-matching lower bound and its tightness construction, together
 with the forbidden-subgraph characterization of finite graph families $\mathcal{H}$ for which
 every connected $\mathcal{H}$-free graph has uniformly bounded count of vertices of degree at
-least $2$, from Jin Sun, *"Some Ramsey-type results"* (`arXiv:2305.01909v1`).
+least $2$, from Jin Sun, *"Some Ramsey-type results"* (`arXiv:2305.01909v2`).
 
 ## Main declarations
 
@@ -29,7 +29,7 @@ least $2$, from Jin Sun, *"Some Ramsey-type results"* (`arXiv:2305.01909v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2305.01909v1`):
+Corresponds to `main.tex` (`arXiv:2305.01909v2`):
 - `main.tex:264-273`: bipartite induced matching lower bound
   (`bipartite_induced_matching_ge`) and tightness on `(p - 1) K_{1,n}`
   (`bipartite_induced_matching_tight`).

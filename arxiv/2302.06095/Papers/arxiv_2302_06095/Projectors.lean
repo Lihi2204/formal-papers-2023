@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: S. N. Storchak, "On the geometric
    representation of the path integral reduction Jacobian in the path integral for interacting
    systems: The case of dependent coordinates in the description of reduced motion on the orbit
-   space", arXiv:2302.06095 (v1), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
+   space", arXiv:2302.06095 (v2), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 This module establishes the coordinate smoothness (`ContDiffOn`) on `fullDomain S`, the Appendix A
 projector and differentiated horizontal-metric identities, the Section 2 adapted-metric
 pseudoinverse and Schur-complement determinant factorization, and the Section 3 nonholonomic
-horizontal-lift metric orthogonality of `arXiv:2302.06095v1`, proved under standard Lean axioms.
+horizontal-lift metric orthogonality of `arXiv:2302.06095v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ horizontal-lift metric orthogonality of `arXiv:2302.06095v1`, proved under stand
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2302.06095v1`):
+- `main.tex` (`arXiv:2302.06095v2`):
   Section 2 (lines 354–385), Section 3 (lines 512–586, 936), Appendix A (lines 1488–1576).
 
 ## Formalization notes

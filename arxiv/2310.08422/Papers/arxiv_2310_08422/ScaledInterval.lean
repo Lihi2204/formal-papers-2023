@@ -42,8 +42,8 @@ bounds and Baker–Davenport reductions for `arXiv:2310.08422v1`.
 
 ## Source correspondence
 
-* Supports certified logarithm evaluation and Baker–Davenport gap checks in Sections 3–4 of
-  `main.tex`.
+* Supports certified logarithm evaluation and Baker–Davenport gap checks in Section 3 and the
+  unnumbered section "Proof of Theorem 2" of `main.tex`.
 
 ## Formalization Notes
 

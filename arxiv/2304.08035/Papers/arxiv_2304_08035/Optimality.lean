@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subhankar Mondal, M. Thamban Nair, "A
    source identification problem in a bi-parabolic equation: convergence rates and some optimal
-   results", arXiv:2304.08035 (v1), https://arxiv.org/abs/2304.08035v1. Original paper copyright
+   results", arXiv:2304.08035 (v2), https://arxiv.org/abs/2304.08035v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Real.Cardinality
 
 Formalization of the remainder of Section 5 (Optimality) of Subhankar Mondal and M. Thamban Nair,
 *A source identification problem in a bi-parabolic equation: convergence rates and some optimal
-results* (`arXiv:2304.08035v1`), covering Remarks 5.2–5.5, a concrete counterexample to literal
+results* (`arXiv:2304.08035v2`), covering Remarks 5.2–5.5, a concrete counterexample to literal
 Theorem 5.1(ii) on `(0, 1)²` with `smoothSignChangePsi`, canonical a priori QRM operator
 `qrmAprioriOp`, worst-case error bounds, and joint order optimality.
 
@@ -44,7 +44,7 @@ Theorem 5.1(ii) on `(0, 1)²` with `smoothSignChangePsi`, canonical a priori QRM
 
 ## Source correspondence
 
-Corresponds to compiled `main.tex` (`arXiv:2304.08035v1`),
+Corresponds to compiled `main.tex` (`arXiv:2304.08035v2`),
 Section 5 (lines 900–993):
 - Theorem 5.1(ii):
   `exists_unitSquareDomain_minmax_ii_counterexample`.

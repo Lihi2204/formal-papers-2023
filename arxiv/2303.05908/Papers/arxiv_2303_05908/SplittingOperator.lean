@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,31 +20,53 @@ public import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.OpenPos
+import Mathlib.MeasureTheory.Measure.Prod
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Binary Vortex-Splitting Operator $\Omega_1$, Number Operator $\Omega_0$, and Normal Ordering
 
-Formalization of $\Omega_0$, $:\Omega_0^r:$, the energy-conserving spherical-shell kinematics and
-mollified Dirac-delta surface limit of $\Omega_1$, the bosonic $1 \to 2$ sector-lifting operator
-$\Omega_1 : \boldsymbol{H}_m \to \boldsymbol{H}_{m+1}$, and $:\Omega_1 \Omega_0^{n-1}:$ from
-Section 4 of S. V. Talalov, *The turbulence development at its initial stage: a scenario based on
-the idea of vortices decay* (`arXiv:2303.05908v1`, https://arxiv.org/abs/2303.05908), verified
-under standard Lean axioms.
+Formalization of $\Omega_0$, $:\Omega_0^r:$, the energy-conserving spherical-shell kinematics,
+mollified Dirac-delta surface limit and $L^2$-kernel obstruction of $\Omega_1$, the bosonic
+$1 \to 2$ sector-lifting operator $\Omega_1 : \boldsymbol{H}_m \to \boldsymbol{H}_{m+1}$, and
+$:\Omega_1 \Omega_0^{n-1}:$ from Section 4 of S. V. Talalov, *The turbulence development at its
+initial stage: a scenario based on the idea of vortices decay* (`arXiv:2303.05908v3`,
+https://arxiv.org/abs/2303.05908), verified under standard Lean axioms.
 
 ## Main declarations
 
 * `omegaZeroOp`, `normalOrderedOmegaZeroPow`, `iterCreateSector_iterAnnihilSector_symPow`.
 * `omegaOneEnergyArg`, `singleVortexDispersion_add_sub_parent`, `splittingShellRadiusSq`,
-  `omegaOneEnergyArg_cm`, `omegaOneModeShellPairing`, `tendsto_mollified_shell_integral`.
+  `omegaOneEnergyArg_cm`, `omegaOneModeShellPairing`, `tendsto_mollified_shell_integral`,
+  `not_exists_L2_kernel_omegaOneModeShellPairing`,
+  `not_exists_L2_output_omegaOneModeShellPairing`.
 * `tensorPowTwoConcat`, `omegaOneSector`, `omegaOneSector_rankOne_eq`,
   `normalOrderedOmegaOneZeroSector`, `normalOrderedOmegaOneZeroOp`, `canonicalShellSplitting`.
 
-## Source correspondence & errata
+## Source correspondence
 
-`Talalov_2023_revised2.tex` (`arXiv:2303.05908v1`), Section 4
-(`\label{Omega_0}`, and $:\Omega_1 \Omega_0^{n-1}:$). Errata: None.
+Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v3`), Section 4:
+Eq. (19) (line 403, $\Omega_0$), Eq. (20) (lines 408–415, $\Omega_1$), and
+$:\Omega_1 \Omega_0^{n-1}:$ (lines 418–422).
+
+## Formalization Notes
+
+- **Bounded splitting parameter `S` vs. Eq. (20) Dirac-delta kernel**: The unregularized kernel
+  $\delta((\hbar\beta_2/t_0)[n + m - k] - \boldsymbol{p}_1 \cdot \boldsymbol{p}_2 / \mu_0)$
+  in Eq. (20) (`Talalov_2023_revised2.tex`, lines 410–415) is a codimension-1 distribution in
+  $\mathbb{R}^6$; no function $F \in L^2(\mathbb{R}^3 \times \mathbb{R}^3; \mathbb{C})$ can
+  represent `omegaOneModeShellPairing` (`not_exists_L2_kernel_omegaOneModeShellPairing`), and
+  even acting on a continuous, compactly supported, $L^2$-normalized single-vortex state
+  $f \in C_c(\mathbb{R}^3)$ produces a distribution not representable in $L^2(\mathbb{R}^6)$
+  (`not_exists_L2_output_omegaOneModeShellPairing`). Consequently, $\Omega_1$ on
+  $\boldsymbol{H}_1 \to \boldsymbol{H}_2$ is formalized with an arbitrary bounded operator
+  parameter $S : \boldsymbol{H}_1 \to_L \boldsymbol{H}_2$ (`omegaOneSector`), proved rigorously
+  to agree with the Dirac-delta shell pairing via the mollified limit
+  `tendsto_mollified_shell_integral` (and lifted to genuine bounded mollified Fock operators
+  converging weakly to Eq. (20) in `MollifiedSplitting.lean`) and instantiated by the nontrivial
+  energy-shell witness `canonicalShellSplitting`.
 -/
 
 public section
@@ -354,6 +376,456 @@ theorem tendsto_mollified_shell_integral {μ₀ : ℝ} (hμ₀ : 0 < μ₀) (β�
         rMinus),
     ball_integral_eq_radial_intervalIntegral hg (Real.sqrt_nonneg _),
     ball_integral_eq_radial_intervalIntegral hg (Real.sqrt_nonneg _)]
+
+private lemma not_exists_L2_kernel_unitBallTotalMomentum {μ₀ β₂ t₀ ℏ : ℝ}
+    (hμ₀ : 0 < μ₀) (hβ₂ : 0 < β₂) (ht₀ : 0 < t₀) (hℏ : 0 < ℏ) :
+    ¬ ∃ F : MeasureTheory.Lp ℂ 2
+      (volume : Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))),
+      ∀ G : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℂ,
+        Continuous G → HasCompactSupport G →
+        (∀ p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
+          1 < ‖p.1 + p.2‖ → G p = 0) →
+        omegaOneModeShellPairing μ₀ β₂ t₀ ℏ 0 0 1 (Function.curry G) =
+          ∫ x : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3), F x * G x := by
+  rintro ⟨F, hF⟩
+  let r₀ : EuclideanSpace ℝ (Fin 3) → ℝ := splittingShellRadius μ₀ β₂ t₀ ℏ 0 0 1
+  let R₁ : ℝ := Real.sqrt (1 / 4 + μ₀ * (ℏ * β₂ / t₀))
+  let χ : EuclideanSpace ℝ (Fin 3) → ℝ := fun P ↦ max 0 (1 - ‖P‖)
+  let T : (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) ≃L[ℝ]
+      (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :=
+    { toFun := fun p ↦ (p.1 + p.2, (1 / 2 : ℝ) • (p.1 - p.2))
+      map_add' := fun p q ↦ Prod.ext (by dsimp; module) (by dsimp; module)
+      map_smul' := fun c p ↦ Prod.ext (by dsimp; module) (by dsimp; module)
+      invFun := fun p ↦ ((1 / 2 : ℝ) • p.1 + p.2, (1 / 2 : ℝ) • p.1 - p.2)
+      left_inv := fun p ↦ Prod.ext (by dsimp; module) (by dsimp; module)
+      right_inv := fun p ↦ Prod.ext (by dsimp; module) (by dsimp; module)
+      continuous_toFun := by fun_prop
+      continuous_invFun := by fun_prop }
+  let G : ℝ → EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℂ := fun ε p ↦
+    (((χ (T p).1 * max 0 (1 - |‖(T p).2‖ - r₀ (T p).1| / ε)) : ℝ) : ℂ)
+  have hr₀_sq_pos : ∀ P, 0 < splittingShellRadiusSq μ₀ β₂ t₀ ℏ 0 0 1 P := fun P ↦ by
+    rw [splittingShellRadiusSq_def]
+    have h0 : ((0 : ℕ) : ℝ) + ((0 : ℕ) : ℝ) - ((1 : ℕ) : ℝ) = -1 := by norm_num
+    rw [h0]
+    have hconst : 0 < μ₀ * (ℏ * β₂ / t₀) := by positivity
+    have hnsq : 0 ≤ ‖P‖ ^ 2 / 4 := by positivity
+    linarith
+  have hr₀_pos : ∀ P, 0 < r₀ P := fun P ↦ Real.sqrt_pos.mpr (hr₀_sq_pos P)
+  have hr₀_min : ∀ P, r₀ 0 ≤ r₀ P := fun P ↦ Real.sqrt_le_sqrt <| by
+    simp only [splittingShellRadiusSq_def, norm_zero]
+    have hnsq : 0 ≤ ‖P‖ ^ 2 / 4 := by positivity
+    linarith
+  have hr₀_max : ∀ P ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1, r₀ P ≤ R₁ := by
+    intro P hP
+    refine Real.sqrt_le_sqrt ?_
+    rw [splittingShellRadiusSq_def]
+    have hPnorm : ‖P‖ ≤ 1 := by simpa [mem_closedBall_zero_iff] using hP
+    have hsq : ‖P‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg P]
+    have h0 : ((0 : ℕ) : ℝ) + ((0 : ℕ) : ℝ) - ((1 : ℕ) : ℝ) = -1 := by norm_num
+    rw [h0]; nlinarith
+  have hr₀_cont : Continuous r₀ := by
+    unfold r₀ splittingShellRadius splittingShellRadiusSq; fun_prop
+  have hG_cont : ∀ ε : ℝ, Continuous (G ε) := fun ε ↦ by
+    dsimp [G, χ]; fun_prop
+  have hG_cs : ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 → HasCompactSupport (G ε) := by
+    intro ε hε_pos hε_le
+    refine HasCompactSupport.of_support_subset_isCompact
+      ((isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 3)) (R₁ + 2)).prod
+        (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 3)) (R₁ + 2))) ?_
+    intro p hp
+    rw [Function.mem_support] at hp
+    have hprod_ne : χ (T p).1 * max 0 (1 - |‖(T p).2‖ - r₀ (T p).1| / ε) ≠ 0 := by
+      intro h0; apply hp; dsimp [G]; rw [h0, Complex.ofReal_zero]
+    have h1 : χ (T p).1 ≠ 0 := left_ne_zero_of_mul hprod_ne
+    have h2 : max 0 (1 - |‖(T p).2‖ - r₀ (T p).1| / ε) ≠ 0 := right_ne_zero_of_mul hprod_ne
+    have hT1 : ‖(T p).1‖ ≤ 1 := by
+      have : 0 < 1 - ‖(T p).1‖ := by
+        by_contra hle; exact h1 (max_eq_left (not_lt.mp hle))
+      linarith
+    have hT2_abs : |‖(T p).2‖ - r₀ (T p).1| < ε := by
+      have : 0 < 1 - |‖(T p).2‖ - r₀ (T p).1| / ε := by
+        by_contra hle; exact h2 (max_eq_left (not_lt.mp hle))
+      exact (div_lt_one hε_pos).mp (by linarith)
+    have hr1 : r₀ (T p).1 ≤ R₁ := hr₀_max (T p).1 (mem_closedBall_zero_iff.mpr hT1)
+    have hT2 : ‖(T p).2‖ ≤ R₁ + 1 := by
+      have := (abs_lt.mp hT2_abs).2; linarith
+    have hp_eq : p = T.symm (T p) := (T.symm_apply_apply p).symm
+    have hp1_eq : p.1 = (1 / 2 : ℝ) • (T p).1 + (T p).2 := congrArg Prod.fst hp_eq
+    have hp2_eq : p.2 = (1 / 2 : ℝ) • (T p).1 - (T p).2 := congrArg Prod.snd hp_eq
+    have hp1 : ‖p.1‖ ≤ R₁ + 2 := by
+      calc ‖p.1‖ = ‖(1 / 2 : ℝ) • (T p).1 + (T p).2‖ := by rw [hp1_eq]
+        _ ≤ ‖(1 / 2 : ℝ) • (T p).1‖ + ‖(T p).2‖ := norm_add_le _ _
+        _ = (1 / 2 : ℝ) * ‖(T p).1‖ + ‖(T p).2‖ := by
+          rw [norm_smul, Real.norm_of_nonneg (by norm_num)]
+        _ ≤ (1 / 2 : ℝ) * 1 + (R₁ + 1) := by linarith
+        _ ≤ R₁ + 2 := by linarith
+    have hp2 : ‖p.2‖ ≤ R₁ + 2 := by
+      calc ‖p.2‖ = ‖(1 / 2 : ℝ) • (T p).1 - (T p).2‖ := by rw [hp2_eq]
+        _ ≤ ‖(1 / 2 : ℝ) • (T p).1‖ + ‖(T p).2‖ := norm_sub_le _ _
+        _ = (1 / 2 : ℝ) * ‖(T p).1‖ + ‖(T p).2‖ := by
+          rw [norm_smul, Real.norm_of_nonneg (by norm_num)]
+        _ ≤ (1 / 2 : ℝ) * 1 + (R₁ + 1) := by linarith
+        _ ≤ R₁ + 2 := by linarith
+    exact ⟨mem_closedBall_zero_iff.mpr hp1, mem_closedBall_zero_iff.mpr hp2⟩
+  let f₀ : EuclideanSpace ℝ (Fin 3) → ℝ := fun P ↦
+    (μ₀ * r₀ P / 2) * (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere.real Set.univ * χ P
+  let c₀ : ℝ := ∫ P : EuclideanSpace ℝ (Fin 3), f₀ P
+  have hc₀_pos : 0 < c₀ := by
+    have hf₀_cont : Continuous f₀ := by dsimp [f₀, χ]; fun_prop
+    have hf₀_cs : HasCompactSupport f₀ := by
+      refine HasCompactSupport.of_support_subset_isCompact
+        (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1) fun P hP ↦ ?_
+      rw [Function.mem_support] at hP
+      have hχ : χ P ≠ 0 := fun h0 ↦ hP (by simp [f₀, h0])
+      have hlt : ‖P‖ < 1 := by
+        by_contra hle; exact hχ (max_eq_left (by linarith [not_lt.mp hle]))
+      exact mem_closedBall_zero_iff.mpr hlt.le
+    have hf₀_nonneg : 0 ≤ f₀ := fun P ↦ by
+      dsimp [f₀, χ]
+      have h1 : 0 ≤ μ₀ * r₀ P / 2 := by have := (hr₀_pos P).le; positivity
+      exact mul_nonneg (mul_nonneg h1 measureReal_nonneg) (le_max_left _ _)
+    have hsphere_pos :
+        0 < (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere.real Set.univ := by
+      rw [Measure.toSphere_real_apply_univ, finrank_euclideanSpace_fin]
+      have hball_pos : 0 < (volume : Measure (EuclideanSpace ℝ (Fin 3))).real (Metric.ball 0 1) :=
+        ENNReal.toReal_pos (Metric.measure_ball_pos volume 0 zero_lt_one).ne' measure_ball_lt_top.ne
+      positivity
+    have hf₀_zero : f₀ 0 ≠ 0 := by
+      dsimp [f₀, χ]
+      rw [norm_zero, sub_zero, max_eq_right zero_le_one, mul_one]
+      exact (mul_pos (by have := hr₀_pos 0; positivity) hsphere_pos).ne'
+    exact hf₀_cont.integral_pos_of_hasCompactSupport_nonneg_ne_zero hf₀_cs hf₀_nonneg hf₀_zero
+  have hpair_eq : ∀ {ε : ℝ}, 0 < ε →
+      omegaOneModeShellPairing μ₀ β₂ t₀ ℏ 0 0 1 (Function.curry (G ε)) = (c₀ : ℂ) := by
+    intro ε hε_pos
+    have huniv : {P : EuclideanSpace ℝ (Fin 3) |
+        0 < splittingShellRadiusSq μ₀ β₂ t₀ ℏ 0 0 1 P} = Set.univ :=
+      Set.ext fun P ↦ ⟨fun _ ↦ trivial, fun _ ↦ hr₀_sq_pos P⟩
+    rw [omegaOneModeShellPairing_def, huniv, Measure.restrict_univ]
+    have hpt : ∀ P : EuclideanSpace ℝ (Fin 3),
+        relativeMomentumShellIntegral μ₀ (splittingShellRadius μ₀ β₂ t₀ ℏ 0 0 1 P)
+          (fun q ↦ Function.curry (G ε) ((1 / 2 : ℝ) • P + q) ((1 / 2 : ℝ) • P - q)) =
+          ((f₀ P : ℝ) : ℂ) := fun P ↦ by
+      rw [relativeMomentumShellIntegral_def]
+      have hcongr : (fun u : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 ↦
+          Function.curry (G ε) ((1 / 2 : ℝ) • P + r₀ P • (u : EuclideanSpace ℝ (Fin 3)))
+            ((1 / 2 : ℝ) • P - r₀ P • (u : EuclideanSpace ℝ (Fin 3)))) =
+          fun _ ↦ ((χ P : ℝ) : ℂ) := by
+        funext u
+        have hTpq : T ((1 / 2 : ℝ) • P + r₀ P • (u : EuclideanSpace ℝ (Fin 3)),
+            (1 / 2 : ℝ) • P - r₀ P • (u : EuclideanSpace ℝ (Fin 3))) =
+            (P, r₀ P • (u : EuclideanSpace ℝ (Fin 3))) := by
+          exact T.right_inv (P, r₀ P • (u : EuclideanSpace ℝ (Fin 3)))
+        change G ε ((1 / 2 : ℝ) • P + r₀ P • (u : EuclideanSpace ℝ (Fin 3)),
+          (1 / 2 : ℝ) • P - r₀ P • (u : EuclideanSpace ℝ (Fin 3))) = ((χ P : ℝ) : ℂ)
+        dsimp only [G]
+        rw [hTpq]
+        have hu_norm : ‖r₀ P • (u : EuclideanSpace ℝ (Fin 3))‖ = r₀ P := by
+          rw [norm_smul, Real.norm_of_nonneg (hr₀_pos P).le,
+            mem_sphere_zero_iff_norm.mp u.2, mul_one]
+        rw [hu_norm, sub_self, abs_zero, zero_div, sub_zero, max_eq_right zero_le_one, mul_one]
+      change ((μ₀ * r₀ P / 2 : ℝ) : ℂ) •
+        ∫ u : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
+          Function.curry (G ε) ((1 / 2 : ℝ) • P + r₀ P • (u : EuclideanSpace ℝ (Fin 3)))
+            ((1 / 2 : ℝ) • P - r₀ P • (u : EuclideanSpace ℝ (Fin 3)))
+          ∂(volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere = ((f₀ P : ℝ) : ℂ)
+      rw [hcongr, MeasureTheory.integral_const]
+      simp only [Complex.real_smul, smul_eq_mul]
+      dsimp [f₀]
+      push_cast; ring
+    simp_rw [hpt]
+    exact integral_ofReal
+  let B : ℝ → Set (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) := fun ε ↦
+    {p | ‖p.1‖ ≤ 1 ∧ |‖p.2‖ - r₀ p.1| ≤ ε}
+  have hB_meas : ∀ ε : ℝ, MeasurableSet (B ε) := fun ε ↦
+    ((isClosed_le (continuous_norm.comp continuous_fst) continuous_const).inter
+      (isClosed_le (continuous_abs.comp ((continuous_norm.comp continuous_snd).sub
+        (hr₀_cont.comp continuous_fst))) continuous_const)).measurableSet
+  let C_det : ℝ := |LinearMap.det (T.symm :
+    (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) →ₗ[ℝ]
+    (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)))|
+  let C_tot : ℝ := C_det * (6 * R₁ ^ 2 + 2) *
+    (volume : Measure (EuclideanSpace ℝ (Fin 3))).real (Metric.ball 0 1) *
+    (volume : Measure (EuclideanSpace ℝ (Fin 3))).real (Metric.closedBall 0 1)
+  have hC_tot_nonneg : 0 ≤ C_tot := by
+    dsimp [C_tot, C_det]; positivity
+  have hvol_bound : ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 → ε ≤ r₀ 0 / 2 →
+      (volume : Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))) (T ⁻¹' B ε) ≤
+        ENNReal.ofReal (C_tot * ε) := by
+    intro ε hε_pos hε_le1 hε_le_half
+    have hvolB : (volume : Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))) (B ε) ≤
+        ENNReal.ofReal ((6 * R₁ ^ 2 + 2) * ε) *
+          (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Metric.ball 0 1) *
+          (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Metric.closedBall 0 1) := by
+      rw [Measure.volume_eq_prod, Measure.prod_apply (hB_meas ε)]
+      have hslice : ∀ P : EuclideanSpace ℝ (Fin 3),
+          (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Prod.mk P ⁻¹' B ε) ≤
+            (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1).indicator
+              (fun _ ↦ ENNReal.ofReal ((6 * R₁ ^ 2 + 2) * ε) *
+                (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Metric.ball 0 1)) P := by
+        intro P
+        by_cases hP : P ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1
+        · rw [Set.indicator_of_mem hP]
+          have hrP_min : r₀ 0 ≤ r₀ P := hr₀_min P
+          have hrP_max : r₀ P ≤ R₁ := hr₀_max P hP
+          have hsub_le : 0 ≤ r₀ P - ε := by linarith
+          have hslice_sub : Prod.mk P ⁻¹' B ε ⊆
+              Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) (r₀ P + ε) \
+                Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) (r₀ P - ε) := by
+            intro q hq
+            have hq_abs := abs_le.mp hq.2
+            refine ⟨mem_closedBall_zero_iff.mpr (by linarith), ?_⟩
+            rw [mem_ball_zero_iff, not_lt]; linarith
+          refine (measure_mono hslice_sub).trans ?_
+          rw [measure_sdiff (Metric.ball_subset_closedBall.trans
+                (Metric.closedBall_subset_closedBall (by linarith)))
+              measurableSet_ball.nullMeasurableSet measure_ball_lt_top.ne,
+            Measure.addHaar_closedBall volume 0 (by linarith),
+            Measure.addHaar_ball volume 0 hsub_le, finrank_euclideanSpace_fin, ← ENNReal.sub_mul
+              (fun _ _ ↦ measure_ball_lt_top.ne), ← ENNReal.ofReal_sub _ (by positivity)]
+          gcongr
+          have hid : (r₀ P + ε) ^ 3 - (r₀ P - ε) ^ 3 = (6 * (r₀ P) ^ 2 + 2 * ε ^ 2) * ε := by ring
+          rw [hid]
+          have hsq_r : (r₀ P) ^ 2 ≤ R₁ ^ 2 := by nlinarith [hr₀_pos P]
+          have hsq_e : ε ^ 2 ≤ 1 := by nlinarith
+          nlinarith
+        · rw [Set.indicator_of_notMem hP]
+          have hempty : Prod.mk P ⁻¹' B ε = ∅ := by
+            ext q; simp only [Set.mem_preimage, Set.mem_empty_iff_false, iff_false]
+            intro hq; exact hP (mem_closedBall_zero_iff.mpr hq.1)
+          rw [hempty, measure_empty]
+      calc ∫⁻ P, (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Prod.mk P ⁻¹' B ε)
+          ≤ ∫⁻ P, (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1).indicator
+              (fun _ ↦ ENNReal.ofReal ((6 * R₁ ^ 2 + 2) * ε) *
+                (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Metric.ball 0 1)) P :=
+            lintegral_mono hslice
+        _ = ENNReal.ofReal ((6 * R₁ ^ 2 + 2) * ε) *
+              (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Metric.ball 0 1) *
+              (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Metric.closedBall 0 1) := by
+            rw [lintegral_indicator measurableSet_closedBall, setLIntegral_const]
+    rw [Measure.volume_eq_prod, Measure.addHaar_preimage_continuousLinearEquiv
+      ((volume : Measure (EuclideanSpace ℝ (Fin 3))).prod
+        (volume : Measure (EuclideanSpace ℝ (Fin 3)))) T (B ε), ← Measure.volume_eq_prod]
+    calc ENNReal.ofReal C_det *
+          (volume : Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))) (B ε)
+        ≤ ENNReal.ofReal C_det * (ENNReal.ofReal ((6 * R₁ ^ 2 + 2) * ε) *
+            (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Metric.ball 0 1) *
+            (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Metric.closedBall 0 1)) := by
+          gcongr
+      _ = ENNReal.ofReal (C_tot * ε) := by
+          have hb_fin : (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Metric.ball 0 1) ≠ ⊤ :=
+            measure_ball_lt_top.ne
+          have hcb_fin :
+              (volume : Measure (EuclideanSpace ℝ (Fin 3))) (Metric.closedBall 0 1) ≠ ⊤ :=
+            measure_closedBall_lt_top.ne
+          rw [← ENNReal.ofReal_toReal hb_fin, ← ENNReal.ofReal_toReal hcb_fin]
+          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+            ← ENNReal.ofReal_mul (abs_nonneg _)]
+          congr 1; dsimp [C_tot, C_det, measureReal_def]; ring
+  let A : ℝ := (∫ x : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
+    ‖F x‖ ^ (2 : ℝ)) ^ (1 / (2 : ℝ))
+  have hA_nonneg : 0 ≤ A := Real.rpow_nonneg (integral_nonneg fun _ ↦ by positivity) _
+  let ε : ℝ := min (min 1 (r₀ 0 / 2)) (c₀ ^ 2 / (2 * (C_tot + 1) * (A + 1) ^ 2))
+  have hε_pos : 0 < ε := by
+    have h0 : 0 < r₀ 0 / 2 := half_pos (hr₀_pos 0)
+    have hnum : 0 < c₀ ^ 2 / (2 * (C_tot + 1) * (A + 1) ^ 2) := by positivity
+    exact lt_min (lt_min zero_lt_one h0) hnum
+  have hε_le1 : ε ≤ 1 := (min_le_left _ _).trans (min_le_left _ _)
+  have hε_half : ε ≤ r₀ 0 / 2 := (min_le_left _ _).trans (min_le_right _ _)
+  have hε_small : ε ≤ c₀ ^ 2 / (2 * (C_tot + 1) * (A + 1) ^ 2) := min_le_right _ _
+  have hcs_bound : c₀ ≤ A * (C_tot * ε) ^ (1 / (2 : ℝ)) := by
+    have hmemF : MemLp (F : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℂ)
+        (ENNReal.ofReal 2) volume := by simpa using Lp.memLp F
+    have hmemG : MemLp (G ε) (ENNReal.ofReal 2) volume := by
+      simpa using (hG_cont ε).memLp_of_hasCompactSupport (hG_cs hε_pos hε_le1)
+    have hpq : (2 : ℝ).HolderConjugate 2 :=
+      Real.holderConjugate_iff.mpr ⟨by norm_num, by norm_num⟩
+    have heq := hF (G ε) (hG_cont ε) (hG_cs hε_pos hε_le1) fun p hp ↦ by
+      have hχ0 : χ (T p).1 = 0 := by
+        change max 0 (1 - ‖p.1 + p.2‖) = 0
+        exact max_eq_left (by linarith)
+      dsimp [G]; rw [hχ0, zero_mul, ofReal_zero]
+    rw [hpair_eq hε_pos] at heq
+    have hc₀_norm : c₀ = ‖(c₀ : ℂ)‖ := by
+      rw [Complex.norm_real, Real.norm_of_nonneg hc₀_pos.le]
+    have hnorm_le : c₀ ≤ A *
+        (∫ x : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
+          ‖G ε x‖ ^ (2 : ℝ)) ^ (1 / (2 : ℝ)) := by
+      calc c₀ = ‖∫ x, F x * G ε x‖ := by rw [hc₀_norm, heq]
+        _ ≤ ∫ x, ‖F x * G ε x‖ := norm_integral_le_integral_norm _
+        _ = ∫ x, ‖F x‖ * ‖G ε x‖ := by simp_rw [norm_mul]
+        _ ≤ A * (∫ x, ‖G ε x‖ ^ (2 : ℝ)) ^ (1 / (2 : ℝ)) :=
+          integral_mul_norm_le_Lp_mul_Lq hpq hmemF hmemG
+    have hG_int_le :
+        (∫ x : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3), ‖G ε x‖ ^ (2 : ℝ)) ≤
+          C_tot * ε := by
+      have hG_le : ∀ x, ‖G ε x‖ ^ (2 : ℝ) ≤
+          (T ⁻¹' B ε).indicator (fun _ ↦ (1 : ℝ)) x := fun x ↦ by
+        by_cases hx : x ∈ T ⁻¹' B ε
+        · rw [Set.indicator_of_mem hx]
+          have hχ_le : 0 ≤ χ (T x).1 ∧ χ (T x).1 ≤ 1 :=
+            ⟨le_max_left _ _, max_le zero_le_one (by linarith [norm_nonneg (T x).1])⟩
+          have hψ_le : 0 ≤ max 0 (1 - |‖(T x).2‖ - r₀ (T x).1| / ε) ∧
+              max 0 (1 - |‖(T x).2‖ - r₀ (T x).1| / ε) ≤ 1 :=
+            ⟨le_max_left _ _, max_le zero_le_one (by
+              have : 0 ≤ |‖(T x).2‖ - r₀ (T x).1| / ε := by positivity
+              linarith)⟩
+          have hnorm_le1 : ‖G ε x‖ ≤ 1 := by
+            dsimp [G]
+            rw [Complex.norm_real, Real.norm_of_nonneg (mul_nonneg hχ_le.1 hψ_le.1)]
+            nlinarith
+          have hsq : ‖G ε x‖ ^ (2 : ℝ) ≤ (1 : ℝ) ^ (2 : ℝ) :=
+            Real.rpow_le_rpow (norm_nonneg _) hnorm_le1 (by norm_num)
+          simpa using hsq
+        · rw [Set.indicator_of_notMem hx]
+          have hnot : ¬ (‖(T x).1‖ ≤ 1 ∧ |‖(T x).2‖ - r₀ (T x).1| ≤ ε) := hx
+          have hG0 : G ε x = 0 := by
+            rw [not_and_or] at hnot
+            rcases hnot with h1 | h2
+            · have hzero : χ (T x).1 = 0 := by
+                dsimp [χ]; exact max_eq_left (by linarith [not_le.mp h1])
+              dsimp [G]; rw [hzero, zero_mul, ofReal_zero]
+            · have hgt : 1 < |‖(T x).2‖ - r₀ (T x).1| / ε := (one_lt_div hε_pos).mpr (not_le.mp h2)
+              have hzero : max 0 (1 - |‖(T x).2‖ - r₀ (T x).1| / ε) = 0 := max_eq_left (by linarith)
+              dsimp [G]; rw [hzero, mul_zero, ofReal_zero]
+          simp [hG0]
+      have hG_sq_int : Integrable (fun x ↦ ‖G ε x‖ ^ (2 : ℝ)) volume := by
+        have hcs : HasCompactSupport (fun x ↦ ‖G ε x‖ ^ (2 : ℝ)) :=
+          (hG_cs hε_pos hε_le1).norm.comp_left (g := fun r : ℝ ↦ r ^ (2 : ℝ))
+            (by norm_num)
+        exact (by fun_prop : Continuous (fun x ↦ ‖G ε x‖ ^ (2 : ℝ))).integrable_of_hasCompactSupport
+          hcs
+      have hvol_lt : (volume : Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)))
+          (T ⁻¹' B ε) < ⊤ :=
+        lt_of_le_of_lt (hvol_bound hε_pos hε_le1 hε_half) ENNReal.ofReal_lt_top
+      have hind_int : Integrable ((T ⁻¹' B ε).indicator (fun _ ↦ (1 : ℝ))) volume :=
+        (integrableOn_const (C := (1 : ℝ)) (hs := hvol_lt.ne)).integrable_indicator
+          ((hB_meas ε).preimage T.continuous.measurable)
+      have hmono := integral_mono hG_sq_int hind_int hG_le
+      rw [integral_indicator ((hB_meas ε).preimage T.continuous.measurable),
+        setIntegral_const, smul_eq_mul, mul_one] at hmono
+      have hvol_real : (volume : Measure (EuclideanSpace ℝ (Fin 3) ×
+          EuclideanSpace ℝ (Fin 3))).real (T ⁻¹' B ε) ≤ C_tot * ε := by
+        rw [measureReal_def]
+        exact ENNReal.toReal_le_of_le_ofReal (by positivity) (hvol_bound hε_pos hε_le1 hε_half)
+      exact hmono.trans hvol_real
+    have hrpow_le := Real.rpow_le_rpow (integral_nonneg fun _ ↦ by positivity) hG_int_le
+      (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    exact hnorm_le.trans (mul_le_mul_of_nonneg_left hrpow_le hA_nonneg)
+  have hsq : c₀ ^ 2 ≤ A ^ 2 * (C_tot * ε) := by
+    have hrhs_nonneg : 0 ≤ A * (C_tot * ε) ^ (1 / (2 : ℝ)) := by positivity
+    have hpow := pow_le_pow_left₀ hc₀_pos.le hcs_bound 2
+    rw [mul_pow, ← Real.rpow_natCast ((C_tot * ε) ^ (1 / (2 : ℝ))) 2,
+      ← Real.rpow_mul (by positivity)] at hpow
+    norm_num at hpow; exact hpow
+  have hcontra : A ^ 2 * (C_tot * ε) < c₀ ^ 2 := by
+    have h1 : A ^ 2 * C_tot ≤ (A + 1) ^ 2 * (C_tot + 1) := by nlinarith
+    have h2 : (A + 1) ^ 2 * (C_tot + 1) * ε ≤ c₀ ^ 2 / 2 := by
+      have := mul_le_mul_of_nonneg_left hε_small (by positivity : 0 ≤ (A + 1) ^ 2 * (C_tot + 1))
+      have hden : (A + 1) ^ 2 * (C_tot + 1) * (c₀ ^ 2 / (2 * (C_tot + 1) * (A + 1) ^ 2)) =
+          c₀ ^ 2 / 2 := by
+        field_simp [(by positivity : 0 < C_tot + 1), (by positivity : 0 < A + 1)]
+      linarith
+    have hc₀_sq : 0 < c₀ ^ 2 := by positivity
+    nlinarith
+  linarith
+
+/-- Non-representability of the Eq. (20) Dirac-delta energy-shell pairing by an $L^2$ kernel:
+when $\mu_0, \beta_2, t_0, \hbar > 0$, no $F \in L^2(\mathbb{R}^3 \times \mathbb{R}^3; \mathbb{C})$
+satisfies `omegaOneModeShellPairing μ₀ β₂ t₀ ℏ 0 0 1 (Function.curry G) = ∫ x, F x * G x`
+for all continuous compactly supported test functions `G`. -/
+theorem not_exists_L2_kernel_omegaOneModeShellPairing {μ₀ β₂ t₀ ℏ : ℝ}
+    (hμ₀ : 0 < μ₀) (hβ₂ : 0 < β₂) (ht₀ : 0 < t₀) (hℏ : 0 < ℏ) :
+    ¬ ∃ F : MeasureTheory.Lp ℂ 2
+      (volume : Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))),
+      ∀ G : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℂ,
+        Continuous G → HasCompactSupport G →
+        omegaOneModeShellPairing μ₀ β₂ t₀ ℏ 0 0 1 (Function.curry G) =
+          ∫ x : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3), F x * G x := by
+  rintro ⟨F, hF⟩
+  exact not_exists_L2_kernel_unitBallTotalMomentum hμ₀ hβ₂ ht₀ hℏ
+    ⟨F, fun G hGc hGcs _ ↦ hF G hGc hGcs⟩
+
+/-- Non-existence of an $L^2(\mathbb{R}^6)$ output state for the unregularized Eq. (20)
+Dirac-delta splitting operator: when $\mu_0, \beta_2, t_0, \hbar > 0$, there exists a continuous,
+compactly supported, $L^2$-normalized single-vortex momentum wavefunction $f \in C_c(\mathbb{R}^3)$
+($\int \|f(\boldsymbol{P})\|^2\,d\boldsymbol{P} = 1$) whose formal Eq. (20) $1 \to (0, 0)$ image
+$\delta(\omega_1)\cdot f(\boldsymbol{p}_1 + \boldsymbol{p}_2)$ is not representable by any
+$\Psi \in L^2(\mathbb{R}^3 \times \mathbb{R}^3; \mathbb{C})$. -/
+theorem not_exists_L2_output_omegaOneModeShellPairing {μ₀ β₂ t₀ ℏ : ℝ}
+    (hμ₀ : 0 < μ₀) (hβ₂ : 0 < β₂) (ht₀ : 0 < t₀) (hℏ : 0 < ℏ) :
+    ∃ f : EuclideanSpace ℝ (Fin 3) → ℂ,
+      Continuous f ∧ HasCompactSupport f ∧
+      (∫ P : EuclideanSpace ℝ (Fin 3), ‖f P‖ ^ 2) = 1 ∧
+      ¬ ∃ Ψ : MeasureTheory.Lp ℂ 2
+        (volume : Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))),
+        ∀ G : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℂ,
+          Continuous G → HasCompactSupport G →
+          omegaOneModeShellPairing μ₀ β₂ t₀ ℏ 0 0 1
+              (fun p₁ p₂ ↦ f (p₁ + p₂) * G (p₁, p₂)) =
+            ∫ x : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3), Ψ x * G x := by
+  let η : EuclideanSpace ℝ (Fin 3) → ℝ := fun P ↦ max 0 (min 1 (2 - ‖P‖))
+  have hη_cont : Continuous η := by dsimp [η]; fun_prop
+  have hη_nonneg : ∀ P, 0 ≤ η P := fun P ↦ le_max_left _ _
+  have hη_cs : HasCompactSupport η := by
+    refine HasCompactSupport.of_support_subset_isCompact
+      (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 3)) 2) fun P hP ↦ ?_
+    rw [Function.mem_support] at hP
+    have hpos : 0 < min 1 (2 - ‖P‖) := by
+      by_contra hle; exact hP (max_eq_left (not_lt.mp hle))
+    have hlt : 0 < 2 - ‖P‖ := lt_of_lt_of_le hpos (min_le_right _ _)
+    exact mem_closedBall_zero_iff.mpr (by linarith)
+  let I : ℝ := ∫ P : EuclideanSpace ℝ (Fin 3), (η P) ^ 2
+  have hI_pos : 0 < I := by
+    have hη2_cont : Continuous fun P ↦ (η P) ^ 2 := by fun_prop
+    refine hη2_cont.integral_pos_of_hasCompactSupport_nonneg_ne_zero (x := 0)
+      (hη_cs.comp_left (g := fun r : ℝ ↦ r ^ 2) (by norm_num)) (fun P ↦ sq_nonneg _) ?_
+    dsimp [η]; norm_num
+  let c : ℝ := (Real.sqrt I)⁻¹
+  have hc_pos : 0 < c := inv_pos.mpr (Real.sqrt_pos.mpr hI_pos)
+  let f : EuclideanSpace ℝ (Fin 3) → ℂ := fun P ↦ ((c * η P : ℝ) : ℂ)
+  refine ⟨f, by dsimp [f]; fun_prop,
+    hη_cs.comp_left (g := fun r : ℝ ↦ ((c * r : ℝ) : ℂ)) (by simp), ?_, ?_⟩
+  · have hnorm_sq : ∀ P, ‖f P‖ ^ 2 = c ^ 2 * (η P) ^ 2 := fun P ↦ by
+      dsimp [f]
+      rw [Complex.norm_real, Real.norm_of_nonneg (mul_nonneg hc_pos.le (hη_nonneg P)), mul_pow]
+    simp_rw [hnorm_sq, integral_const_mul]
+    dsimp [c, I]
+    rw [inv_pow, Real.sq_sqrt hI_pos.le, inv_mul_cancel₀ hI_pos.ne']
+  · rintro ⟨Ψ, hΨ⟩
+    refine not_exists_L2_kernel_unitBallTotalMomentum hμ₀ hβ₂ ht₀ hℏ
+      ⟨((c⁻¹ : ℝ) : ℂ) • Ψ, fun G hGc hGcs hGvan ↦ ?_⟩
+    have hprod_eq : (fun p₁ p₂ ↦ f (p₁ + p₂) * G (p₁, p₂)) =
+        fun p₁ p₂ ↦ (c : ℂ) * Function.curry G p₁ p₂ := by
+      funext p₁ p₂
+      by_cases hnorm : ‖p₁ + p₂‖ ≤ 1
+      · have hη1 : η (p₁ + p₂) = 1 := by
+          dsimp [η]
+          rw [min_eq_left (by linarith : (1 : ℝ) ≤ 2 - ‖p₁ + p₂‖), max_eq_right zero_le_one]
+        change ((c * η (p₁ + p₂) : ℝ) : ℂ) * G (p₁, p₂) = (c : ℂ) * G (p₁, p₂)
+        rw [hη1, mul_one]
+      · have hG0 : G (p₁, p₂) = 0 := hGvan (p₁, p₂) (not_le.mp hnorm)
+        simp [Function.curry, hG0]
+    have hscale : omegaOneModeShellPairing μ₀ β₂ t₀ ℏ 0 0 1
+          (fun p₁ p₂ ↦ f (p₁ + p₂) * G (p₁, p₂)) =
+        (c : ℂ) * omegaOneModeShellPairing μ₀ β₂ t₀ ℏ 0 0 1 (Function.curry G) := by
+      rw [hprod_eq, omegaOneModeShellPairing_def, omegaOneModeShellPairing_def,
+        ← integral_const_mul]
+      refine setIntegral_congr_fun
+        ((isOpen_lt continuous_const (by unfold splittingShellRadiusSq; fun_prop)).measurableSet)
+        fun P _ ↦ ?_
+      simp only [relativeMomentumShellIntegral_def, integral_const_mul, smul_eq_mul]
+      ring
+    have heq := hΨ G hGc hGcs
+    rw [hscale] at heq
+    have hinv : omegaOneModeShellPairing μ₀ β₂ t₀ ℏ 0 0 1 (Function.curry G) =
+        ((c⁻¹ : ℝ) : ℂ) * ∫ x, Ψ x * G x := by
+      rw [← heq, ← mul_assoc, ← Complex.ofReal_mul, inv_mul_cancel₀ hc_pos.ne',
+        Complex.ofReal_one, one_mul]
+    rw [hinv, ← integral_const_mul]
+    refine integral_congr_ae ?_
+    filter_upwards [Lp.coeFn_smul ((c⁻¹ : ℝ) : ℂ) Ψ] with x hx
+    rw [hx, Pi.smul_apply, smul_eq_mul, mul_assoc]
 
 end OmegaOneKinematics
 

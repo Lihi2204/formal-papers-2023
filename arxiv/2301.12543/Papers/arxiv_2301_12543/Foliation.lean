@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import TauCeti.Geometry.Manifold.VectorField.Related
 This module develops open-submanifold restriction and zero-extension regularity, flow completeness
 and identification, Lie-bracket naturality, and flat-chart/leaf bridges for vector fields and
 foliations on invariant open domains `U`, and formalizes Section 7 Proposition 7.1 of Massimo
-Marino and Doriano Brogioli, `arXiv:2301.12543v2`, under standard Lean axioms.
+Marino and Doriano Brogioli, `arXiv:2301.12543v3`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -61,14 +61,14 @@ Marino and Doriano Brogioli, `arXiv:2301.12543v2`, under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 7 (`\label{prop:geo:CLF:foliation}`, lines 1263–1303 of `arXiv:2301.12543v2`):
+* Section 7, Proposition 7.1 (lines 1413–1429 of `arXiv:2301.12543v3`):
   `mlieBracket_clf_mem_span`, `clfFoliation`, `clfFoliation_distribution`,
   `sameLeaf_clfFoliation_flowOf`, `exists_isIntegralManifold_clfFoliation`,
   `prop_clf_generates_foliation`.
 
 ## Formalization notes
 
-In `arXiv:2301.12543v2`, Proposition 7.1 omits the
+In `arXiv:2301.12543v3`, Proposition 7.1 omits the
 nondegeneracy hypothesis (`IsNondegenerateLyapunovExponentOn`) on the Lyapunov exponent `lam`; see
 `Papers/arxiv_2301_12543/MetricConverseCounterexamples.lean` and
 `Papers/arxiv_2301_12543/README.md` (`## Formalization Notes`).

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jintao Sun, Michael Cantoni, "On Riccati
-   contraction in time-varying linear-quadratic control", arXiv:2305.06003 (v1),
+   contraction in time-varying linear-quadratic control", arXiv:2305.06003 (v2),
    https://arxiv.org/abs/2305.06003. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 # Riemannian Metric on Positive Definite Matrices and Translation Contraction
 
 This module formalizes the Riemannian distance $\delta(U, V)$ on the cone of real symmetric
-positive definite matrices (Section 2, Definition 1 of `arXiv:2305.06003v1`) on top of the
+positive definite matrices (Section 2, Definition 1 of `arXiv:2305.06003v2`) on top of the
 canonical Förstner–Moonen carrier `Matrix.forstnerDist` and establishes:
 
 - Spectral characterization of `riemannianDist U V` in terms of the eigenvalues of $U V^{-1}$ and
@@ -246,7 +246,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The affine-invariant Riemannian distance
 $\delta(U, V) = \left(\sum_{i=1}^n \log^2 \lambda_i\right)^{1/2}$ between positive definite
-matrices $U, V \in \mathbb{S}_{++}^n$ (Section 2, Definition 1 of `arXiv:2305.06003v1`), defined
+matrices $U, V \in \mathbb{S}_{++}^n$ (Section 2, Definition 1 of `arXiv:2305.06003v2`), defined
 via the canonical Förstner–Moonen metric `Matrix.forstnerDist U V`. -/
 def riemannianDist (U V : Matrix n n ℝ) : ℝ := Matrix.forstnerDist U V
 

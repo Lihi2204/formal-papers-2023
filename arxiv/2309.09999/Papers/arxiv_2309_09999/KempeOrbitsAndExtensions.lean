@@ -274,7 +274,6 @@ def Deg5V2SwitchedColoring [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
   C (deg5OuterVert hM d₁ 2) = kleinColor3 ∧ C (deg5OuterVert hM d₁ 3) = kleinColor4 ∧
   C (deg5OuterVert hM d₁ 4) = kleinColor2
 
-@[simp]
 theorem deg5V2SwitchedColoring_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (hM : IsMPG M) (d₁ : G.Dart) (C : (G.induce ({d₁.fst}ᶜ : Set V)).Coloring (Fin 4)) :
     Deg5V2SwitchedColoring hM d₁ C ↔

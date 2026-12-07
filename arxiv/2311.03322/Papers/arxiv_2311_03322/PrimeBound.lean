@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Shakov, "Infinite Primes From Integer
-   Partitions", arXiv:2311.03322 (v1), https://arxiv.org/abs/2311.03322. Original paper
+   Partitions", arXiv:2311.03322 (v3), https://arxiv.org/abs/2311.03322. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Combinatorics.Young.Diagram
 
 This module formalizes Lemma 1 (monotonicity and strict monotonicity of $\mathcal{F}^{-1}$) and
 the $p_{\mathrm{width}(\mathcal{F}(n))} \le n$ width characterization from Section 3 of Anton
-Shakov's *Infinite Primes From Integer Partitions* (`arXiv:2311.03322v1`), deriving them from
+Shakov's *Infinite Primes From Integer Partitions* (`arXiv:2311.03322v3`), deriving them from
 `Papers.arxiv_2311_03322.infinite_primes` and re-exporting `Papers.arxiv_2311_03322.PartitionBound`
 and `Papers.arxiv_2311_03322.Bijection`.
 

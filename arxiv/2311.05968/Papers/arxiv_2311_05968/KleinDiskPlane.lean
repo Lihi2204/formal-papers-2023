@@ -1017,13 +1017,12 @@ noncomputable def kleinDiskPlane : GeodesicPlaneG123 (HilbertPoint unitDiskDomai
 coordinate. -/
 @[simp]
 theorem kleinDiskPlane_homeo_emb (x : HilbertPoint unitDiskDomain) :
-    (kleinDiskPlane.homeo (kleinDiskPlane.emb x) : ℂ) = x.val := by
-  rfl
+    (kleinDiskPlane.homeo (kleinDiskPlane.emb x) : ℂ) = x.val := by rfl
 
 /-- The disk coordinate map of `kleinDiskPlane` is simply the underlying complex coordinate. -/
 theorem kleinDiskPlane_diskMap_apply (x : HilbertPoint unitDiskDomain) :
     kleinDiskPlane.diskMap x = x.val := by
-  rw [GeodesicPlaneG123.diskMap_apply, kleinDiskPlane_homeo_emb]
+  rw [GeodesicPlaneG123.diskMap_apply, kleinDiskPlane_homeo_emb x]
 
 private lemma euclideanCurveSystem_line_image_eq_chord (a b : CirclePt) (hab : a ≠ b) :
     (euclideanCurveSystem.line hab).image = (euclideanChord a b hab).image := by

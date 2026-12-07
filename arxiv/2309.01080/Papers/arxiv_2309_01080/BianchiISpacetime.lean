@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manabendra Sharma, Gustavo S. Vicente,
    Leila L. Graef, Rudnei O. Ramos, Anzhong Wang, "Quantum geometric formulation of Brans-Dicke
-   theory for Bianchi I spacetime", arXiv:2309.01080 (v1), https://arxiv.org/abs/2309.01080v1,
+   theory for Bianchi I spacetime", arXiv:2309.01080 (v3), https://arxiv.org/abs/2309.01080v3,
    DOI: https://doi.org/10.1103/PhysRevD.111.043501. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -46,7 +46,7 @@ import TauCeti.Geometry.Manifold.VectorField.LieBracket
 # Bianchi I Spacetime Geometry, Symmetry Reduction, and Symplectic Structure
 
 This module formalizes Section 3 and Section 3.1 of Sharma, Vicente, Graef, Ramos,
-and Wang, `arXiv:2309.01080v1`:
+and Wang, `arXiv:2309.01080v3`:
 
 * The 4D Bianchi I Lorentzian spacetime metric
   `ds² = -N(t)² dt² + ∑_{I=1}^3 a_I(t)² (dx_I)²` on `ℝ × EuclideanSpace ℝ (Fin 3)`, constructed
@@ -98,7 +98,7 @@ and Wang, `arXiv:2309.01080v1`:
 
 ## Source correspondence
 
-* `BDT_v4.tex` (`arXiv:2309.01080v1`):
+* `BDT_v4.tex` (`arXiv:2309.01080v3`):
   - `Eq. 3.1`: `BianchiICoords`, `bianchiIMetric`, `bianchiIMetric_isLorentzian`,
     `spatialTranslationField_isKillingField`.
   - `Eqs. 3.2–3.3`: `fiducialCell`, `fiducialCell_integral_const`,

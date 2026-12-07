@@ -22,7 +22,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2301.11473v1"
     source_category: "arxiv"
-    arxiv: "2301.11473v1"
+    arxiv: "2301.11473"
+    arxiv_version: "v1"
     submitted_date: "2023-01-26"
 
 classification:

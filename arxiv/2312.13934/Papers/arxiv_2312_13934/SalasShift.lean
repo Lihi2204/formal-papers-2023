@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ This module defines the unilateral backward shift $B_0$ on $\ell^p(\mathbb{N}, \
 ($1 \le p < \infty$) and $c_0(\mathbb{N}, \mu)$, proves its edgewise weight-ratio
 boundedness criterion, and proves Salas's theorem (`[sal]`; `[gp]`, Theorem 8.2) that $I + B_0$
 is topologically mixing whenever $B_0$ is bounded, all under standard Lean axioms
-(`arXiv:2312.13934v1`, Section 5).
+(`arXiv:2312.13934v2`, Section 5).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ is topologically mixing whenever $B_0$ is bounded, all under standard Lean axiom
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Section 5,
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Section 5,
 lines 927–945), proving Salas's theorem (`[sal]`; `[gp]`, Theorem 8.2) directly under standard
 Lean axioms.
 

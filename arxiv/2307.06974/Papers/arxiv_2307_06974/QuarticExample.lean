@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge M. Ramirez, Juan M. Restrepo, Valerio
    Lucarini, David Weston, "Probabilistic Measures for Biological Adaptation and Resilience",
-   arXiv:2307.06974 (v1), https://arxiv.org/abs/2307.06974, DOI:
+   arXiv:2307.06974 (v3), https://arxiv.org/abs/2307.06974, DOI:
    https://doi.org/10.1103/PhysRevE.109.024413. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,11 +20,11 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Quartic Potential Example and Saddle-Node Bifurcation Analysis (`arXiv:2307.06974v1`)
+# Quartic Potential Example and Saddle-Node Bifurcation Analysis (`arXiv:2307.06974v3`)
 
 Formalizes Section 4 and Section 4.1 of:
 Jorge M. Ramirez, Juan M. Restrepo, Valerio Lucarini, and David Weston,
-*Probabilistic Measures for Biological Adaptation and Resilience*, `arXiv:2307.06974v1`
+*Probabilistic Measures for Biological Adaptation and Resilience*, `arXiv:2307.06974v3`
 (`q-bio.QM`, 2023; DOI: `10.1103/PhysRevE.109.024413`).
 
 All results in this module are proved unconditionally under standard Lean axioms
@@ -63,7 +63,7 @@ All results in this module are proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-Compiled source `resilience.tex` (`arXiv:2307.06974v1`):
+Compiled source `resilience.tex` (`arXiv:2307.06974v3`):
 * `\label{eq:gradientexample}` (lines 405–409): `quarticPotentialScalar`, `quarticPotential`,
   `quarticPotential_nonneg_exists`, `contDiff_quarticPotential`,
   `hasDerivAt_quarticPotentialScalar`, `quarticDrift`, `quarticDrift_apply`.

@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Leblanc, Mathias Hofer, Siddharth
    Sivankutty, Hervé Rigneault, Laurent Jacques, "Interferometric lensless imaging: rank-one
-   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v1),
-   https://arxiv.org/abs/2306.12698v1, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
+   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v3),
+   https://arxiv.org/abs/2306.12698v3, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,22 +54,22 @@ Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `paper.tex` (`arXiv:2306.12698v1`):
-- Section IV-D (`\label{sec:rec-anl}`, `paper.tex:751-761`): Proposition 2.
-- Appendix C (`\label{app:proof-prop-rip-ileop}`, `paper.tex:1132-1166`): Baraniuk covering-net
+Corresponds to `paper.tex` (`arXiv:2306.12698v3`):
+- Section IV-D (`paper.tex:751-761`): Proposition 2.
+- Appendix C (`paper.tex:1132-1166`): Baraniuk covering-net
   proof of Proposition 2.
 
 ## Formalization Notes
 
-- In the proof of Proposition 2 (`paper.tex:1163-1165`, `arXiv:2306.12698v1`), subtracting the
+- In the proof of Proposition 2 (`paper.tex:1163-1165`, `arXiv:2306.12698v3`), subtracting the
   cone remainder bound $2 S \lambda / (1 - \lambda)$ from $(c_\alpha / (2\sqrt{2})) S$ gives the
   lower-bound factor $c_\alpha / (2\sqrt{2}) - 2 \lambda / (1 - \lambda)$ rather than
   $(c_\alpha / (2\sqrt{2}))(1 - 2\lambda)/(1 - \lambda)$. At the paper's net radius
   $\lambda = 1/4$, this genuine lower-bound factor is strictly negative because $c_\alpha < 1$
   (`ile_quarter_net_lower_factor_neg`). Choosing $\lambda_\kappa = c_\alpha(\kappa) /
   (30\sqrt{2})$ (still depending solely on the distribution of $\alpha$) yields
-  `cAlpha_div_three_sqrt_two_lt_ileRipLowerFactor` and establishes Proposition 2 (`eq:QM_vs_K`,
-  `eq:rip-l2l1-ilerop`) verbatim.
+  `cAlpha_div_three_sqrt_two_lt_ileRipLowerFactor` and establishes Proposition 2 (Eqs. (32)–(33))
+  verbatim.
 -/
 
 public section
@@ -357,7 +357,7 @@ theorem cAlpha_div_three_sqrt_two_lt_ileRipLowerFactor {κ : ℝ} (hκ : 1 ≤ �
   linarith [show cAlpha κ / (2 * Real.sqrt 2) - cAlpha κ / (3 * Real.sqrt 2) =
     cAlpha κ / (6 * Real.sqrt 2) by ring]
 
-/-- Check for the `paper.tex:1163-1165` erratum: at net radius $\lambda = 1/4$, the genuine
+/-- Check for the `paper.tex:1163-1165` discrepancy: at net radius $\lambda = 1/4$, the genuine
 Baraniuk cone lower factor $c_\alpha(\kappa)/(2\sqrt{2}) - 2\lambda/(1 - \lambda)$ is strictly
 negative for every $\kappa \ge 1$, whereas $\lambda_\kappa = c_\alpha(\kappa)/(30\sqrt{2})$ gives
 the positive bound `cAlpha_div_three_sqrt_two_lt_ileRipLowerFactor`. -/
@@ -512,6 +512,7 @@ theorem measureReal_not_hasRIPL2L1_ileOp_explicit_lt {Ω : Type*} [MeasurableSpa
         K₀ (ileRipLowerFactor κ * S) (ileRipUpperFactor κ * S)} ⊆ ⋃ u ∈ G, Bad u := by
     intro ω hω; by_contra hgood_all
     simp only [Set.mem_iUnion, exists_prop, not_exists, not_and] at hgood_all; apply hω
+    rw [hasRIPL2L1_iff]
     refine ⟨mul_pos (ileRipLowerFactor_pos hκ) hS_pos,
       mul_lt_mul_of_pos_right (ileRipLowerFactor_lt_ileRipUpperFactor hκ) hS_pos, fun v hv ↦ ?_⟩
     obtain ⟨h1, h2⟩ := sparse_cone_l1_bounds_of_net

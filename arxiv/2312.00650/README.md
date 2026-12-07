@@ -1,20 +1,22 @@
-# Categories of impartial rulegraphs and gamegraphs (`arXiv:2312.00650v1`)
+# Categories of impartial rulegraphs and gamegraphs (`arXiv:2312.00650v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Bojan Bašić, Paul Ellis, Dana C. Ernst, Danijela Popović,
-and Nándor Sieben, *Categories of impartial rulegraphs and gamegraphs*, `arXiv:2312.00650v1`
+and Nándor Sieben, *Categories of impartial rulegraphs and gamegraphs*, `arXiv:2312.00650v2`
 (December 1, 2023).
 
 ## Formalization Notes
 
 The notes below record statement and proof discrepancies observed while formalizing
 Bojan Bašić, Paul Ellis, Dana C. Ernst, Danijela Popović, and Nándor Sieben,
-*Categories of impartial rulegraphs and gamegraphs* (`arXiv:2312.00650v1`,
+*Categories of impartial rulegraphs and gamegraphs* (`arXiv:2312.00650v2`,
 `main.tex`).
 
 ### 1. Unilateral injectivity in the Schröder–Bernstein consequence for `GGph` (`Section 5`, line 1039)
 
 - **Source location**: `main.tex`, Section 5 (*Categories*), line
-  1039 (`arXiv:2312.00650v1`).
+  1039 (`arXiv:2312.00650v2`).
 - **Source statement**: Immediately after proving that whenever $\alpha : \mathsf{G} \to \mathsf{H}$
   and $\beta : \mathsf{H} \to \mathsf{G}$ are option-preserving gamegraph maps both $\alpha$ and
   $\beta$ are source preserving (lines 1027–1029), line 1039 writes:
@@ -44,7 +46,7 @@ Bojan Bašić, Paul Ellis, Dana C. Ernst, Danijela Popović, and Nándor Sieben,
 
 - **Source location**: `main.tex`, Section 7 (*Minimum quotient*),
   proof of the proposition that $\Con(\mathsf{R})$ is a complete lattice under inclusion, lines
-  1717–1719 (`arXiv:2312.00650v1`).
+  1717–1719 (`arXiv:2312.00650v2`).
 - **Source statement**: For $\mathcal{A} \subseteq \Con(\mathsf{R})$, lines 1717–1719 state:
   *"It is easy to see that the meet of $\mathcal{A}$ is $\bigwedge\mathcal{A}:=\bigcap\mathcal{A}$.
   Let $\mathcal{B}:=\{C\in\Con(\mathsf{R}) \mid \bigcup\mathcal{A}\subseteq C\}$. Note that
@@ -80,7 +82,7 @@ Bojan Bašić, Paul Ellis, Dana C. Ernst, Danijela Popović, and Nándor Sieben,
 - **Title**: *Categories of impartial rulegraphs and gamegraphs*
 - **Author(s)**: Bojan Bašić, Paul Ellis, Dana C. Ernst, Danijela Popović, Nándor Sieben
 - **Copyright**: Copyright © 2023 Bojan Bašić, Paul Ellis, Dana C. Ernst, Danijela Popović, Nándor Sieben (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.00650 (`arXiv:2312.00650v1`); arXiv math.CO (2023-12-01)
+- **Source**: https://arxiv.org/abs/2312.00650 (`arXiv:2312.00650v2`); arXiv math.CO (2023-12-01)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -88,7 +90,7 @@ Bojan Bašić, Paul Ellis, Dana C. Ernst, Danijela Popović, and Nándor Sieben,
 ## Scope
 
 All formalizable definitions, propositions, lemmas, corollaries, and concrete examples from
-Sections 2–8 of `arXiv:2312.00650v1` are formalized under standard Lean axioms (`propext`,
+Sections 2–8 of `arXiv:2312.00650v2` are formalized under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with no external axioms or `sorry` placeholders. All
 paper-specific declarations are scoped inside `namespace Papers.arxiv_2312_00650`.
 
@@ -103,7 +105,7 @@ Scope boundaries and formalization notes:
 - **Section 9 (Further questions)**: Section 9 consists of open research questions and is outside
   the theorem scope of this formalization.
 - **Discrepancies documented in `## Formalization Notes`**: Two statement/proof discrepancies in Sections 5 and
-  7 of `arXiv:2312.00650v1` are documented with compiling Lean counterexamples and proved repairs in
+  7 of `arXiv:2312.00650v2` are documented with compiling Lean counterexamples and proved repairs in
   `## Formalization Notes`.
 
 ## Module & Section Mapping

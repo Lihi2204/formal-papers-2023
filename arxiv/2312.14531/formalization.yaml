@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2312.14531"
-  description: "Lean 4 formalization of \"Bounds for the quartic Weyl sum\" (arXiv:2312.14531v2)."
+  description: "Lean 4 formalization of \"Bounds for the quartic Weyl sum\" (arXiv:2312.14531v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -19,10 +19,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2312.14531v2"
+    url: "https://arxiv.org/abs/2312.14531v3"
     source_category: "arxiv"
     arxiv: "2312.14531"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.1016/j.jnt.2024.01.015"
     venue: "Journal of Number Theory"
 

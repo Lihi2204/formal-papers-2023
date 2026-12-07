@@ -33,9 +33,19 @@ symplectic maps (`isSymplecticCoordMap_iff_isPoissonMap`), Casimir level-set inv
 rigid-body momentum reduction, Lie structure constants and `(±)` Lie–Poisson operator fields
 bridged to `plusLiePoissonBracket` and `minusLiePoissonBracket` via `lieDualCoordCLE`, and
 smooth Hamiltonian flows (`hamiltonianFlow_solves_and_preserves_bracket`).
+
+## Formalization Notes
+
+- Section 2.1, Eq. (10) (`Main_Elsarticle.tex:524-536`): writing `J⁻¹` instead of `J` reverses the
+  canonical bracket and Hamilton ODE sign relative to Eqs. (2), (8), and (9)
+  (`canonicalJMatrix_inv_bracket_counterexample`, `canonicalJMatrix_repaired_bracket_and_ode`).
+- Section 3, Theorem 3.2 (`Main_Elsarticle.tex:614-622`):
+  `hamiltonianFlow_solves_and_preserves_bracket` makes explicit the standard Marsden–Ratiu Theorem
+  10.3.1 global-flow manifold hypotheses (`FiniteDimensional ℝ E`, `T2Space P`,
+  `BoundarylessManifold I P`, and `IsCompleteVectorField (hB.hamiltonianVectorField H)`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15349
@@ -72,11 +82,11 @@ private theorem finSumFinEquiv_symm_addNat (i : Fin n) :
 /-- Configuration projection `q : Fin n → ℝ` of `u : Fin (n + n) → ℝ`. -/
 def canonicalPos (u : Fin (n + n) → ℝ) : Fin n → ℝ := fun i ↦ u (Fin.castAdd n i)
 @[simp, grind =] theorem canonicalPos_apply (u : Fin (n + n) → ℝ) (i : Fin n) :
-    canonicalPos u i = u (Fin.castAdd n i) := rfl
+    canonicalPos u i = u (Fin.castAdd n i) := by rfl
 /-- Momentum projection `p : Fin n → ℝ` of `u : Fin (n + n) → ℝ`. -/
 def canonicalMom (u : Fin (n + n) → ℝ) : Fin n → ℝ := fun i ↦ u (i.addNat n)
 @[simp, grind =] theorem canonicalMom_apply (u : Fin (n + n) → ℝ) (i : Fin n) :
-    canonicalMom u i = u (i.addNat n) := rfl
+    canonicalMom u i = u (i.addNat n) := by rfl
 /-- Phase-space concatenation `u = (q, p) : Fin (n + n) → ℝ` of `q, p : Fin n → ℝ`. -/
 def canonicalPhase (q p : Fin n → ℝ) : Fin (n + n) → ℝ :=
   fun k ↦ Sum.elim q p (finSumFinEquiv.symm k)
@@ -174,7 +184,7 @@ def legendreHamiltonian (L : (Fin n → ℝ) → (Fin n → ℝ) → ℝ)
     (v : (Fin n → ℝ) → (Fin n → ℝ) → Fin n → ℝ) (q p : Fin n → ℝ) : ℝ := p ⬝ᵥ v q p - L q (v q p)
 @[simp, grind =] theorem legendreHamiltonian_apply (L : (Fin n → ℝ) → (Fin n → ℝ) → ℝ)
     (v : (Fin n → ℝ) → (Fin n → ℝ) → Fin n → ℝ) (q p : Fin n → ℝ) :
-    legendreHamiltonian L v q p = p ⬝ᵥ v q p - L q (v q p) := rfl
+    legendreHamiltonian L v q p = p ⬝ᵥ v q p - L q (v q p) := by rfl
 /-- Legendre momentum-gradient identity: `grad (L q) (v q p) = p → grad (H q) p = v q p`. -/
 theorem grad_legendreHamiltonian_mom {L : (Fin n → ℝ) → (Fin n → ℝ) → ℝ}
     {v : (Fin n → ℝ) → (Fin n → ℝ) → Fin n → ℝ} {q p : Fin n → ℝ}
@@ -394,7 +404,7 @@ theorem casimir_levelSet_invariant_of_hasDerivAt {n : ℕ}
 def rigidBodyMomentumHamiltonian (I : Matrix (Fin 3) (Fin 3) ℝ) (m : Fin 3 → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (m ⬝ᵥ (I⁻¹ *ᵥ m))
 @[simp, grind =] theorem rigidBodyMomentumHamiltonian_apply (I : Matrix (Fin 3) (Fin 3) ℝ)
-    (m : Fin 3 → ℝ) : rigidBodyMomentumHamiltonian I m = (1 / 2 : ℝ) * (m ⬝ᵥ (I⁻¹ *ᵥ m)) := rfl
+    (m : Fin 3 → ℝ) : rigidBodyMomentumHamiltonian I m = (1 / 2 : ℝ) * (m ⬝ᵥ (I⁻¹ *ᵥ m)) := by rfl
 /-- Gradient of `rigidBodyMomentumHamiltonian I` for symmetric `I` equals `I⁻¹ *ᵥ m`. -/
 theorem grad_rigidBodyMomentumHamiltonian {I : Matrix (Fin 3) (Fin 3) ℝ} (hIsym : Iᵀ = I)
     (m : Fin 3 → ℝ) : grad (rigidBodyMomentumHamiltonian I) m = I⁻¹ *ᵥ m := by
@@ -458,7 +468,7 @@ variable {L : Type*} [LieRing L] [LieAlgebra ℝ L] {n : ℕ}
 /-- Structure constants `C^d_{ac} = (b.repr ⁅b a, b c⁆) d` of Lie algebra `L` in basis `b`. -/
 def lieStructureConstants (b : Basis (Fin n) ℝ L) (a c d : Fin n) : ℝ := b.repr ⁅b a, b c⁆ d
 @[simp, grind =] theorem lieStructureConstants_apply (b : Module.Basis (Fin n) ℝ L)
-    (a c d : Fin n) : lieStructureConstants b a c d = b.repr ⁅b a, b c⁆ d := rfl
+    (a c d : Fin n) : lieStructureConstants b a c d = b.repr ⁅b a, b c⁆ d := by rfl
 /-- Basis Lie-bracket expansion `⁅b a, b c⁆ = ∑ d, lieStructureConstants b a c d • b d`. -/
 theorem lie_basis_eq_sum_lieStructureConstants (b : Module.Basis (Fin n) ℝ L) (a c : Fin n) :
     ⁅b a, b c⁆ = ∑ d : Fin n, lieStructureConstants b a c d • b d := (b.sum_repr ⁅b a, b c⁆).symm
@@ -489,13 +499,13 @@ def plusLiePoissonMatrix (b : Module.Basis (Fin n) ℝ L) (μ : Fin n → ℝ) :
     Matrix (Fin n) (Fin n) ℝ := Matrix.of fun a c ↦ ∑ d, lieStructureConstants b a c d * μ d
 @[simp, grind =] theorem plusLiePoissonMatrix_apply (b : Module.Basis (Fin n) ℝ L)
     (μ : Fin n → ℝ) (a c : Fin n) :
-    plusLiePoissonMatrix b μ a c = ∑ d : Fin n, lieStructureConstants b a c d * μ d := rfl
+    plusLiePoissonMatrix b μ a c = ∑ d : Fin n, lieStructureConstants b a c d * μ d := by rfl
 /-- Coordinate `(-)` Lie–Poisson operator matrix `B^-_{ac}(μ) = -B^+_{ac}(μ)`. -/
 def minusLiePoissonMatrix (b : Module.Basis (Fin n) ℝ L) (μ : Fin n → ℝ) :
     Matrix (Fin n) (Fin n) ℝ := -plusLiePoissonMatrix b μ
 @[simp, grind =] theorem minusLiePoissonMatrix_apply (b : Module.Basis (Fin n) ℝ L)
     (μ : Fin n → ℝ) (a c : Fin n) :
-    minusLiePoissonMatrix b μ a c = -∑ d : Fin n, lieStructureConstants b a c d * μ d := rfl
+    minusLiePoissonMatrix b μ a c = -∑ d : Fin n, lieStructureConstants b a c d * μ d := by rfl
 /-- Coordinate `(±)` Lie–Poisson equations of motion `μ'_a = ± ∑ c, d, C^d_{ac} μ_d ∂_c H`. -/
 theorem noncanonicalHamiltonianVec_liePoissonMatrix (b : Module.Basis (Fin n) ℝ L)
     (H : (Fin n → ℝ) → ℝ) (μ : Fin n → ℝ) (a : Fin n) :
@@ -634,9 +644,9 @@ def lieDualCoordCLE (b : Module.Basis (Fin n) ℝ L) : (Fin n → ℝ) ≃L[ℝ]
     continuous_toFun := fwd.continuous_of_finiteDimensional
     continuous_invFun := invCLM.continuous }
 @[simp] theorem lieDualCoordCLE_apply (b : Module.Basis (Fin n) ℝ L) (μ : Fin n → ℝ) :
-    lieDualCoordCLE b μ = (∑ a : Fin n, μ a • b.coord a).toContinuousLinearMap := rfl
+    lieDualCoordCLE b μ = (∑ a : Fin n, μ a • b.coord a).toContinuousLinearMap := by rfl
 @[simp] theorem lieDualCoordCLE_symm_apply (b : Module.Basis (Fin n) ℝ L)
-    (ν : StrongDual ℝ L) (a : Fin n) : (lieDualCoordCLE b).symm ν a = ν (b a) := rfl
+    (ν : StrongDual ℝ L) (a : Fin n) : (lieDualCoordCLE b).symm ν a = ν (b a) := by rfl
 private theorem hasFDerivAt_comp_lieDualCoordCLE (b : Module.Basis (Fin n) ℝ L)
     {f : StrongDual ℝ L → ℝ} {μ : Fin n → ℝ} (hf : DifferentiableAt ℝ f (lieDualCoordCLE b μ)) :
     HasFDerivAt (f ∘ lieDualCoordCLE b)

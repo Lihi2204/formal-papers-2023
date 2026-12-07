@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Aicardi, "Fuss-Catalan
-   Triangles", arXiv:2310.07317 (v1), https://arxiv.org/abs/2310.07317v1. Original paper copyright
+   Triangles", arXiv:2310.07317 (v2), https://arxiv.org/abs/2310.07317v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ public import Papers.arxiv_2310_07317.Triangle
 import Mathlib.Tactic.FieldSimp
 
 /-!
-# Fuss–Catalan Triangle Row Sums and Closed Formulas (`arXiv:2310.07317v1`, Sections 1–2)
+# Fuss–Catalan Triangle Row Sums and Closed Formulas (`arXiv:2310.07317v2`, Sections 1–2)
 
 Power-series representation, Proposition `P3` row-sum identity (`f3`), Catalan-triangle
 row-sum specialization, Remark `formul` explicit binomial formula and slope-$1/(p-1)$
 lattice-path enumeration, and the `Nat.raneyCatalan` / `Nat.fussCatalan` bridge from Sections 1–2
-of Francesca Aicardi, *"Fuss-Catalan Triangles"* (`arXiv:2310.07317v1`).
+of Francesca Aicardi, *"Fuss-Catalan Triangles"* (`arXiv:2310.07317v2`).
 
 ## Main declarations
 

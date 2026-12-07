@@ -24,32 +24,31 @@ import TauCeti.Combinatorics.SimpleGraph.PathGraph
 Formalization of the main theorems of Yiao Ju and Shenwei Huang,
 *Near Optimal Colourability on Hereditary Graph Families* (`arXiv:2303.18003v2`,
 `main.tex`), using standard Lean axioms together with the Strong Perfect Graph Theorem
-(`PaperLib.SimpleGraph.IsBerge.isPerfect_of_finite`, cited as Theorem 4 `\label{thm:SPGT}`):
+(`PaperLib.SimpleGraph.IsBerge.isPerfect_of_finite`, cited as Theorem 4):
 
-1. **Lemma 3 (`\label{thm:big_antihole}`), Theorem 8 (`\label{thm:c5}`), and
-   Theorem 7 (`\label{thm:2k2p4kp}`)**:
+1. **Lemma 3, Theorem 8, and Theorem 7**:
    - `c5Threshold`: explicit inductive clique threshold `g_n` for `C₅`-containing
      `(2K₂, P₄ ∨ Kₙ)`-free graphs without antiholes on `6` or more vertices.
-   - `exists_chromaticNumber_bound_of_hasAntiholeGe_six` (`\label{thm:big_antihole}`):
+   - `exists_chromaticNumber_bound_of_hasAntiholeGe_six` (Lemma 3):
      uniform chromatic-number bound for `(2K₂, P₄ ∨ Kₙ)`-free graphs containing an antihole on
      `6` or more vertices.
    - `chromaticNumber_eq_cliqueNum_of_twoK2_p4JoinClique_free_of_not_hasAntiholeGe_six`,
      `exists_threshold_chromaticNumber_eq_cliqueNum_of_no_antiholeGe_six`, and
-     `isNearOptimalColorable_twoK2_p4JoinClique_no_antiholeGe_six` (`\label{thm:c5}`):
+     `isNearOptimalColorable_twoK2_p4JoinClique_no_antiholeGe_six` (Theorem 8):
      for every `n ≥ 1`, every finite `(2K₂, P₄ ∨ Kₙ)`-free graph with no antihole on `≥ 6`
      vertices and `ω(G) ≥ c5Threshold n` satisfies `χ(G) = ω(G)` (hence the class is
      near-optimal colourable).
-   - `isNearOptimalColorable_twoK2_p4JoinClique` (`\label{thm:2k2p4kp}`): for every `n ≥ 1`, the
+   - `isNearOptimalColorable_twoK2_p4JoinClique` (Theorem 7): for every `n ≥ 1`, the
      family of `(2K₂, P₄ ∨ Kₙ)`-free graphs is near-optimal colourable.
-2. **Single-graph characterization (`\label{sec:intro}`, lines 135–136)**:
+2. **Single-graph characterization (Section 1, lines 135–136)**:
    - `isChiBoundedForWith_id_of_isIndContained_pathGraph_four` and
      `not_exists_linear_chiBound_of_not_isIndContained_pathGraph_four`: `Free(H)` has a linear
      `χ`-binding function if and only if `H` is an induced subgraph of `P₄`, whence
      `isNearOptimalColorableFor_iff_isIndContained_pathGraph_four`.
-3. **Theorem 2 (`\label{thm:dividing}`): Near-optimal colourability of `(H₁, H₂)`-free graphs**:
+3. **Theorem 2: Near-optimal colourability of `(H₁, H₂)`-free graphs**:
    - `thm_dividing_one`, `thm_dividing_two`, `thm_dividing_three`, `thm_dividing_four_one`,
      `thm_dividing_four_two`, and `thm_dividing` proving all parts of Theorem 2.
-4. **Remaining open cases and equivalence with the Gyárfás conjecture (`\label{sec:conc}`)**:
+4. **Remaining open cases and equivalence with the Gyárfás conjecture (Section 5)**:
    - `gyarfasSumnerConjecture_iff_forall_case1_isNearOptimalColorable` and
      `case3_paw_reduces_to_case1_cliqueThree`.
 
@@ -72,21 +71,21 @@ Formalization of the main theorems of Yiao Ju and Shenwei Huang,
 ## Source correspondence
 
 All references are to `main.tex` (`arXiv:2303.18003v2`):
-- Single-graph linear `χ`-boundedness / near-optimal colourability (`\label{sec:intro}`,
-  lines 135–136; `\label{obs:linearbound}`):
+- Section 1 prose, single-graph linear `χ`-boundedness / near-optimal colourability
+  (lines 135–136):
   `isChiBoundedForWith_id_of_isIndContained_pathGraph_four`,
   `not_exists_linear_chiBound_of_not_isIndContained_pathGraph_four`,
   `isNearOptimalColorableFor_iff_isIndContained_pathGraph_four`.
-- Theorem 2 (`\label{thm:dividing}`, lines 166–191, proof lines 314–326): `thm_dividing_one`,
+- Sections 1 and 3, Theorem 2 (lines 166–191, proof lines 314–326): `thm_dividing_one`,
   `thm_dividing_two`, `thm_dividing_three`, `thm_dividing_four_one`, `thm_dividing_four_two`,
   `thm_dividing`.
-- Section 5 (`\label{sec:conc}`, line 600): paw-free reduction and Gyárfás–Sumner equivalence
+- Section 5 (line 600): paw-free reduction and Gyárfás–Sumner equivalence
   (`gyarfasSumnerConjecture_iff_forall_case1_isNearOptimalColorable`,
   `case3_paw_reduces_to_case1_cliqueThree`).
-- Theorem 7 (`\label{thm:2k2p4kp}`, lines 308–310): `isNearOptimalColorable_twoK2_p4JoinClique`.
-- Lemma 3 (`\label{thm:big_antihole}`, lines 336–350):
+- Section 3, Theorem 7 (lines 308–310): `isNearOptimalColorable_twoK2_p4JoinClique`.
+- Section 4, Lemma 3 (lines 336–350):
   `exists_chromaticNumber_bound_of_hasAntiholeGe_six`.
-- Theorem 8 (`\label{thm:c5}`, lines 354–596): `c5Threshold`,
+- Section 4, Theorem 8 (lines 354–596): `c5Threshold`,
   `chromaticNumber_eq_cliqueNum_of_twoK2_p4JoinClique_free_of_not_hasAntiholeGe_six`,
   `exists_threshold_chromaticNumber_eq_cliqueNum_of_no_antiholeGe_six`,
   `isNearOptimalColorable_twoK2_p4JoinClique_no_antiholeGe_six`.
@@ -94,24 +93,24 @@ All references are to `main.tex` (`arXiv:2303.18003v2`):
 ## Formalization notes
 
 Depends on `PaperLib.SimpleGraph.IsBerge.isPerfect_of_finite` (Strong Perfect Graph Theorem,
-Theorem 4 `\label{thm:SPGT}`). The algorithmic complexity corollaries (Theorem 1
-`\label{thm:reduce_omega}` and Theorem 3 `\label{thm:2k2p4kp_poly}`) are not formalized here
-(the Lovász `ϑ`-function ceiling reduction underlying Theorem 1 is in `PaperLib`).
+Theorem 4). The polynomial-time complexity corollaries (Theorems 1 and 3) are outside the
+combinatorial scope of this formalization (the Lovász `ϑ`-function ceiling identity underlying
+Theorem 1 is formalized in `PaperLib`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_18003
 
 open SimpleGraph
 
-/-! ### 1. Inductive Proof of Theorem 8 (`\label{thm:c5}`) and Theorem 7 (`\label{thm:2k2p4kp}`) -/
+/-! ### 1. Inductive Proof of Theorem 8 and Theorem 7 -/
 
 section TheoremC5And2K2P4Kn
 
-/-- Explicit inductive clique-number threshold `g_n` in Theorem 8 (`\label{thm:c5}`):
+/-- Explicit inductive clique-number threshold `g_n` in Theorem 8:
 `g_0 = 0`, `g_1 = 4`, and `g_n = max(g_{n-1}, 4n + 2) + 10n` for `n ≥ 2`. -/
-def c5Threshold (n : ℕ) : ℕ :=
+@[expose] def c5Threshold (n : ℕ) : ℕ :=
   Nat.rec 0
     (fun m prev ↦ match m with
       | 0 => 4
@@ -223,7 +222,7 @@ private lemma cliqueNum_le_eleven_mul_of_all_partB_le {V : Type*} [Finite V]
       hZ_le)
   omega
 
-/-- **Theorem 8 (`\label{thm:c5}`, quantitative form)**: For every `n ≥ 1`, every finite
+/-- **Theorem 8 (quantitative form)**: For every `n ≥ 1`, every finite
 `(2K₂, P₄ ∨ Kₙ)`-free simple graph `G` with no antihole on `6` or more vertices and
 `c5Threshold n ≤ G.cliqueNum` satisfies `χ(G) = ω(G)`. -/
 theorem chromaticNumber_eq_cliqueNum_of_twoK2_p4JoinClique_free_of_not_hasAntiholeGe_six.{u} :
@@ -300,7 +299,7 @@ theorem chromaticNumber_eq_cliqueNum_of_twoK2_p4JoinClique_free_of_not_hasAntiho
           exact chromaticNumber_eq_cliqueNum_case2 hn h2k2' hp4k' hno_ah' hno_comp q'
             hb0 (Nat.lt_succ_iff.mp hb1) (Nat.lt_succ_iff.mp hb4) homega_case2 hih
 
-/-- **Lemma 3 (`\label{thm:big_antihole}`)**: For every positive integer `n ≥ 1`, there exists
+/-- **Lemma 3**: For every positive integer `n ≥ 1`, there exists
 a constant `c : ℕ` such that every finite `(2K₂, P₄ ∨ Kₙ)`-free graph `G` containing an antihole
 on `6` or more vertices satisfies `χ(G) ≤ c`. -/
 theorem exists_chromaticNumber_bound_of_hasAntiholeGe_six (n : ℕ) (hn : 1 ≤ n) :
@@ -314,7 +313,7 @@ theorem exists_chromaticNumber_bound_of_hasAntiholeGe_six (n : ℕ) (hn : 1 ≤ 
   have hcl := cliqueNum_le_bigAntiholeCliqueBound hn h2k2 hp4k hah
   exact hchi.trans (Nat.cast_le.mpr (Nat.choose_le_choose 2 (Nat.add_le_add_right hcl 1)))
 
-/-- **Theorem 8 (`\label{thm:c5}`, threshold form)**: For every positive integer `n ≥ 1`, there
+/-- **Theorem 8 (threshold form)**: For every positive integer `n ≥ 1`, there
 exists `g : ℕ` such that every finite `(2K₂, P₄ ∨ Kₙ)`-free graph `G` with no antihole on `6` or
 more vertices and `ω(G) ≥ g` satisfies `χ(G) = ω(G)`. -/
 theorem exists_threshold_chromaticNumber_eq_cliqueNum_of_no_antiholeGe_six (n : ℕ) (hn : 1 ≤ n) :
@@ -328,7 +327,7 @@ theorem exists_threshold_chromaticNumber_eq_cliqueNum_of_no_antiholeGe_six (n : 
     chromaticNumber_eq_cliqueNum_of_twoK2_p4JoinClique_free_of_not_hasAntiholeGe_six
       hn G h2k2 hp4k hno_ah homega⟩
 
-/-- **Theorem 8 (`\label{thm:c5}`, near-optimal colourability form)**: For every positive integer
+/-- **Theorem 8 (near-optimal colourability form)**: For every positive integer
 `n ≥ 1`, the family of `(2K₂, P₄ ∨ Kₙ)`-free graphs containing no antiholes on `6` or more
 vertices is near-optimal colourable. -/
 theorem isNearOptimalColorable_twoK2_p4JoinClique_no_antiholeGe_six (n : ℕ) (hn : 1 ≤ n) :
@@ -348,7 +347,7 @@ theorem isNearOptimalColorable_twoK2_p4JoinClique_no_antiholeGe_six (n : ℕ) (h
     chromaticNumber_eq_cliqueNum_of_twoK2_p4JoinClique_free_of_not_hasAntiholeGe_six
       hn G h2k2 hp4k hno_ah homega⟩
 
-/-- **Theorem 7 (`\label{thm:2k2p4kp}`)**: For every positive integer `n ≥ 1`, the family of
+/-- **Theorem 7**: For every positive integer `n ≥ 1`, the family of
 `(2K₂, P₄ ∨ Kₙ)`-free graphs is near-optimal colourable. -/
 theorem isNearOptimalColorable_twoK2_p4JoinClique (n : ℕ) (hn : 1 ≤ n) :
     IsNearOptimalColorable (FreePairGraphClass twoK2Graph (p4JoinClique n)) := by
@@ -365,7 +364,7 @@ theorem isNearOptimalColorable_twoK2_p4JoinClique (n : ℕ) (hn : 1 ≤ n) :
 
 end TheoremC5And2K2P4Kn
 
-/-! ### 2. Single-Graph Characterization (`\label{sec:intro}`, lines 135–136) -/
+/-! ### 2. Single-Graph Characterization (Section 1, lines 135–136) -/
 
 section LinearBoundObservation
 
@@ -380,23 +379,24 @@ private lemma exists_isCycle_of_cycleGraph_embedding {V : Type*} {G : SimpleGrap
   obtain ⟨u, p, hp, hlen⟩ := aux (m - 3) (by rw [hm_eq]; exact f)
   exact ⟨u, p, hp, hlen.trans hm_eq⟩
 
-/-- **Observation 1 (`\label{obs:linearbound}`, positive direction)**: If `H` is an induced
-subgraph of `P₄`, then `Free(H)` has the optimal `χ`-binding function `ω ↦ ω`. -/
+/-- **Section 1 single-graph characterization (lines 135–136, positive direction)**: If `H` is an
+induced subgraph of `P₄`, then `Free(H)` has the optimal `χ`-binding function `ω ↦ ω`. -/
 theorem isChiBoundedForWith_id_of_isIndContained_pathGraph_four {W : Type*}
     {H : SimpleGraph W} (hH : H ⊴ pathGraph 4) :
     H.IsChiBoundedForWith id := by
   intro V _ G hG
   simpa using isNearOptimalColorableForWith_pathGraph_four V G (hG.mono_right hH)
 
-/-- **Observation 1 (`\label{obs:linearbound}`, negative direction)**: If `H` is not an induced
-subgraph of `P₄`, then `Free(H)` admits no linear `χ`-binding function `ω ↦ a * ω + b`. -/
+/-- **Section 1 single-graph characterization (lines 135–136, negative direction)**: If `H` is not
+an induced subgraph of `P₄`, then `Free(H)` admits no linear `χ`-binding function
+`ω ↦ a * ω + b`. -/
 theorem not_exists_linear_chiBound_of_not_isIndContained_pathGraph_four {W : Type*} [Finite W]
     {H : SimpleGraph W} (hnot_p4 : ¬ (H ⊴ pathGraph 4)) :
     ¬ ∃ a b : ℕ, H.IsChiBoundedForWith (fun ω ↦ a * ω + b) := by
   classical
   rintro ⟨a, b, hlin⟩
   by_cases hacyc : H.IsAcyclic
-  · -- `H` is a forest not induced in `P₄`; by `lem:2k23k1`, `H ≃g 2K₂` or `3K₁ ⊴ H`.
+  · -- `H` is a forest not induced in `P₄`; by Lemma 1, `H ≃g 2K₂` or `3K₁ ⊴ H`.
     -- Using Erdős's high-girth small-independence theorem with `g = 5` and `k = 2 * (a + b + 1)`,
     -- the complement `G = G₀ᶜ` is `(2K₂, 3K₁)`-free (hence `H`-free) with `χ(G) > a * ω(G) + b`.
     let k : ℕ := 2 * (a + b + 1)
@@ -520,9 +520,9 @@ theorem not_exists_linear_chiBound_of_not_isIndContained_pathGraph_four {W : Typ
     have hnat : a * 2 + b + 1 ≤ a * G.cliqueNum + b := by exact_mod_cast htot
     nlinarith
 
-/-- **Corollary of Observation 1 (`\label{sec:intro}`, line 122)**: For every finite graph `H`,
-the family of `H`-free graphs is near-optimal colourable if and only if `H` is an induced subgraph
-of `P₄`. -/
+/-- **Section 1 single-graph near-optimal colourability characterization (lines 135–136)**: For
+every finite graph `H`, the family of `H`-free graphs is near-optimal colourable if and only if `H`
+is an induced subgraph of `P₄`. -/
 theorem isNearOptimalColorableFor_iff_isIndContained_pathGraph_four {W : Type*} [Finite W]
     (H : SimpleGraph W) :
     H.IsNearOptimalColorableFor ↔ H ⊴ pathGraph 4 := by
@@ -537,11 +537,11 @@ theorem isNearOptimalColorableFor_iff_isIndContained_pathGraph_four {W : Type*} 
 
 end LinearBoundObservation
 
-/-! ### 3. Theorem 2 (`\label{thm:dividing}`): Dichotomy for `(H₁, H₂)`-Free Graphs -/
+/-! ### 3. Theorem 2: Dichotomy for `(H₁, H₂)`-Free Graphs -/
 
 section TheoremDividing
 
-/-- **Theorem 2(1) (`\label{thm:dividing}`)**: If `H₁` or `H₂` is an induced subgraph of `P₄`, then
+/-- **Theorem 2(1)**: If `H₁` or `H₂` is an induced subgraph of `P₄`, then
 the family of `(H₁, H₂)`-free graphs is near-optimal colourable. -/
 theorem thm_dividing_one {W₁ W₂ : Type*} (H₁ : SimpleGraph W₁) (H₂ : SimpleGraph W₂)
     (h : H₁ ⊴ pathGraph 4 ∨ H₂ ⊴ pathGraph 4) :
@@ -550,7 +550,7 @@ theorem thm_dividing_one {W₁ W₂ : Type*} (H₁ : SimpleGraph W₁) (H₂ : S
   · exact (isNearOptimalColorableFor_pathGraph_four.mono_left h₁).mono fun _ _ hG ↦ hG.1
   · exact (isNearOptimalColorableFor_pathGraph_four.mono_left h₂).mono fun _ _ hG ↦ hG.2
 
-/-- **Theorem 2(2) (`\label{thm:dividing}`)**: If neither `H₁` nor `H₂` is a forest, then the
+/-- **Theorem 2(2)**: If neither `H₁` nor `H₂` is a forest, then the
 family of `(H₁, H₂)`-free graphs is not near-optimal colourable. -/
 theorem thm_dividing_two {W₁ W₂ : Type*} (H₁ : SimpleGraph W₁) (H₂ : SimpleGraph W₂)
     (h₁ : ¬ H₁.IsAcyclic) (h₂ : ¬ H₂.IsAcyclic) :
@@ -666,7 +666,7 @@ private lemma isInducedSubgraphFree_compl_cycleGraph_of_not_compl_isLinearForest
   exact hnotLF ((isLinearForest_iff_isAcyclic_and_optionStarGraph_three_free Hᶜ).mpr
     ⟨hacyc_Hc, hclaw_Hc⟩)
 
-/-- **Theorem 2(3) (`\label{thm:dividing}`)**: If neither `H₁` nor `H₂` is the complement of a
+/-- **Theorem 2(3)**: If neither `H₁` nor `H₂` is the complement of a
 linear forest, then the family of `(H₁, H₂)`-free graphs is not near-optimal colourable. -/
 theorem thm_dividing_three {W₁ W₂ : Type*} [Finite W₁] [Finite W₂]
     (H₁ : SimpleGraph W₁) (H₂ : SimpleGraph W₂)
@@ -701,7 +701,7 @@ theorem thm_dividing_three {W₁ W₂ : Type*} [Finite W₁] [Finite W₂]
   have hnat : k + 1 ≤ max c k := by exact_mod_cast htot
   omega
 
-/-- **Theorem 2(4.1) (`\label{thm:dividing}`)**: If `H₁` is a forest, `H₂` is a complement of a
+/-- **Theorem 2(4.1)**: If `H₁` is a forest, `H₂` is a complement of a
 linear forest, neither `H₁` nor `H₂` is an induced subgraph of `P₄`, and `H₂` is not isomorphic
 to `P₄ ∨ Kₙ`, `(K₂ + K₁) ∨ Kₙ`, `Kₙ - e`, or `Kₙ` for any `n`, then the family of
 `(H₁, H₂)`-free graphs is not near-optimal colourable. -/
@@ -778,7 +778,7 @@ theorem k2PlusK1JoinClique_isIndContained_p4JoinClique (n : ℕ) :
     · fin_cases d; simp [fn]
     · simp [fn]
 
-/-- **Theorem 2(4.2) (`\label{thm:dividing}`)**: If `H₁` is a forest, `H₂` is a complement of a
+/-- **Theorem 2(4.2)**: If `H₁` is a forest, `H₂` is a complement of a
 linear forest, neither `H₁` nor `H₂` is an induced subgraph of `P₄`, and `H₂` is isomorphic to
 `P₄ ∨ Kₙ` or `(K₂ + K₁) ∨ K_{n+1}` for some `n ≥ 1`, then the family of `(H₁, H₂)`-free graphs
 is near-optimal colourable if and only if `H₁` is isomorphic to `2K₂`. -/
@@ -843,7 +843,7 @@ theorem thm_dividing_four_two {W₁ W₂ : Type*} [Finite W₁]
         e₁.isIndContained
         (e₂.isIndContained.trans (k2PlusK1JoinClique_isIndContained_p4JoinClique (n + 1)))
 
-/-- **Theorem 2 (`\label{thm:dividing}`, full characterization)**: Complete statement combining
+/-- **Theorem 2 (full characterization)**: Complete statement combining
 parts (1), (2), (3), (4.1), and (4.2) for near-optimal colourability of `(H₁, H₂)`-free graphs. -/
 theorem thm_dividing {W₁ W₂ : Type*} [Finite W₁] [Finite W₂]
     (H₁ : SimpleGraph W₁) (H₂ : SimpleGraph W₂) :
@@ -880,7 +880,7 @@ end TheoremDividing
 
 section ResidualCasesAndGyarfas
 
-/-- **Case 3 reduction (`\label{sec:intro}`, line 168)**: For every graph `H₁`, near-optimal
+/-- **Section 5 paw-free reduction (line 600)**: For every graph `H₁`, near-optimal
 colourability of `(H₁, paw)`-free graphs is equivalent to near-optimal colourability of
 `(H₁, K₃)`-free graphs (Case 1 at `n = 3`). -/
 theorem case3_paw_reduces_to_case1_cliqueThree {W : Type*} (H₁ : SimpleGraph W) :
@@ -888,7 +888,7 @@ theorem case3_paw_reduces_to_case1_cliqueThree {W : Type*} (H₁ : SimpleGraph W
       IsNearOptimalColorable (FreePairGraphClass H₁ (⊤ : SimpleGraph (Fin 3))) :=
   isNearOptimalColorable_pawGraph_iff_cliqueThree H₁
 
-/-- **Equivalence with the Gyárfás–Sumner Conjecture (`\label{sec:intro}`, line 168)**: The
+/-- **Section 5 equivalence with the Gyárfás–Sumner Conjecture (line 600)**: The
 Gyárfás–Sumner conjecture holds if and only if for every finite forest `H₁` that is not an
 induced subgraph of `P₄` and every `n ≥ 3`, the family of `(H₁, Kₙ)`-free graphs (Case 1) is
 near-optimal colourable. -/
@@ -919,7 +919,7 @@ end ResidualCasesAndGyarfas
 
 section Witnesses
 
-/-- Non-vacuity witness for Theorem 7 (`\label{thm:2k2p4kp}`): the `5`-cycle `cycleGraph 5`
+/-- Non-vacuity witness for Theorem 7: the `5`-cycle `cycleGraph 5`
 belongs to `FreePairGraphClass twoK2Graph (p4JoinClique 1)` and satisfies `χ(C₅) = 3` and
 `ω(C₅) = 2`. -/
 theorem cycleGraph_five_in_twoK2_gem_free :
@@ -982,7 +982,7 @@ theorem cycleGraph_five_in_twoK2_gem_free :
         exact WithTop.coe_le_coe.mpr
           (by have := mt WithTop.coe_le_coe.mpr hnot2; dsimp only; omega)
 
-/-- Sharpness witness for Theorem 7 (`\label{thm:2k2p4kp}`): replacing `P₄ ∨ Kₙ` by `C₅ ∨ Kₙ`
+/-- Sharpness witness for Theorem 7: replacing `P₄ ∨ Kₙ` by `C₅ ∨ Kₙ`
 destroys near-optimal colourability (`FreePairGraphClass twoK2Graph (c5JoinClique n)` is not
 near-optimal colourable for any `n : ℕ`, witnessed by odd antiholes `(cycleGraph (2 * k + 1))ᶜ`). -/
 theorem not_isNearOptimalColorable_twoK2_c5JoinClique (n : ℕ) :

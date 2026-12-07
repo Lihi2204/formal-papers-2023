@@ -44,13 +44,13 @@ delay-embedded spectral submanifolds* (`arXiv:2301.04560v1`):
    - `sloshingDispersionFreq`, positivity, strict monotonicity in mode number `k ≥ 1`, and the
      exact mode-4 to mode-1 frequency-squared ratio formula (`2 ω₁ < ω₄`, `ω₄ ≈ 2 ω₁`).
 4. **Counterexamples for `README.md#formalization-notes`**:
-   - Erratum 1 (`\label{thm:tangent}` / `\label{thm:noobs}` / `\label{sec:diagproof}`):
+   - Erratum 1 (Theorem 1 / Corollary 1 / Appendix A.2):
      `erratum1Matrix` with distinct eigenvalues `-1 ± i π` and generic observable `x ↦ x 0`, yet
      colliding multipliers `exp(λ_k) = -e⁻¹` and rank-1 delay Vandermonde/sampling differential.
-   - Erratum 2 (`\label{eq:multidimeig}`, Eq. (17)): `erratum2Ehat` and `erratum2Lam` showing
-     that Eq. (17) block-column indexing has a strictly different column space from
+   - Erratum 2 (Eq. (18)): `erratum2Ehat` and `erratum2Lam` showing
+     that Eq. (18) block-column indexing has a strictly different column space from
      `khatriRao erratum2Ehat erratum2V`.
-   - Erratum 3 (`\label{eq:delaycost}`, Eq. (19)): `erratum3Lam` (`± i π/2`) where
+   - Erratum 3 (Eq. (19)): `erratum3Lam` (`± i π/2`) where
      `delayOrthogonalityCost 2 erratum3Lam 1 1 = 0` (`V_normᴴ * V_norm = 1`) while transpose
      `V_normᵀ * V_norm = !![0, 1; 1, 0] ≠ 1`.
 
@@ -702,6 +702,9 @@ theorem oscillator_joint_theorems_witness :
         (delaySamplingMap (p := 5) oscObsX1 Φ (3 / 2) ∘ oscCurvedChart.φ '' U₁) 2
         (delayFixedPoint 5 (oscObsX1 0)))
       (U₂ : Set (Fin 2 → ℝ)),
+      (∀ t, Φ t 0 = 0) ∧
+      (∀ᶠ x in 𝓝 (0 : Fin 4 → ℝ), ∀ t ∈ Set.uIcc 0 ((5 : ℝ) * (3 / 2 : ℝ)),
+        HasDerivAt (fun s ↦ Φ s x) (oscVectorField (Φ t x)) t) ∧
       Nonempty (Dynamics.SubmanifoldChart ⊤ Set.univ
         (delaySamplingMap (p := 5) oscObsX2 Φ (3 / 2) ∘ oscCurvedChart.φ '' U₂) 2
         (delayFixedPoint 5 (oscObsX2 0))) ∧
@@ -732,11 +735,11 @@ theorem oscillator_joint_theorems_witness :
   have hcd_x2 : ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) oscObsX2 Set.univ := by
     rw [oscObsX2_eq_clm]
     exact oscObsX2CLM.contDiff.contDiffOn
-  obtain ⟨Φ, hfix, _, hΦ_time, _, hΦ_var⟩ :=
+  obtain ⟨Φ, hfix, _, hΦ_time, hode, hΦ_var⟩ :=
     exists_local_flow_eq_exp_of_contDiffOn (r := ⊤) (le_top : (1 : ℕ∞) ≤ ⊤) isOpen_univ
       (mem_univ (0 : Fin 4 → ℝ)) oscVectorField_contDiff.contDiffOn
       oscVectorField_isAutonomous.apply_zero oscVectorField_isAutonomous.hasFDerivAt_zero
-      ((5 : ℝ) * |(3 / 2 : ℝ)|)
+      ((5 : ℝ) * (3 / 2 : ℝ))
   obtain ⟨U₁, _, c_tilde₁, _, _, _, _, _, _, _, _, hcφ₁, hTang₁⟩ :=
     thm_tangent (k := ⊤) (le_top : (1 : ℕ∞) ≤ ⊤) oscCurvedChart isOpen_univ (mem_univ 0) hcd_x1
       (fun j ↦ (hΦ_time _).contDiffOn) (by decide : (2 : ℕ) ≤ 5) oscSlow_multiplier_injective
@@ -745,30 +748,30 @@ theorem oscillator_joint_theorems_witness :
     thm_tangent (k := ⊤) (le_top : (1 : ℕ∞) ≤ ⊤) oscCurvedChart isOpen_univ (mem_univ 0) hcd_x2
       (fun j ↦ (hΦ_time _).contDiffOn) (by decide : (2 : ℕ) ≤ 5) oscSlow_multiplier_injective
       oscObsX2_generic hfix (fun j ↦ hΦ_var _) oscSlow_eigenvector oscCurvedChart_geomTangent_cpx
-  have hS1_cd : ContDiffAt ℝ 2 (delaySamplingMap (p := 5) oscObsX1 Φ (3 / 2)) 0 := by
+  have hS1_cd : ContDiffAt ℝ 1 (delaySamplingMap (p := 5) oscObsX1 Φ (3 / 2)) 0 := by
     refine contDiffAt_pi.mpr fun j ↦ ?_
     have heq : (fun x ↦ oscObsX1 (Φ (((j : ℕ) : ℝ) * (3 / 2)) x)) =
         fun x ↦ delaySamplingMap (p := 5) oscObsX1 Φ (3 / 2) x j := by
       ext x; rw [delaySamplingMap_apply]
     rw [← heq]
-    have hΦ2 : ContDiffAt ℝ (2 : WithTop ℕ∞) (Φ (((j : ℕ) : ℝ) * (3 / 2))) 0 :=
-      ((hΦ_time _).of_le (WithTop.coe_le_coe.mpr (le_top : (2 : ℕ∞) ≤ ⊤))).contDiffAt
-    have hμ2 : ContDiffAt ℝ (2 : WithTop ℕ∞) oscObsX1 (Φ (((j : ℕ) : ℝ) * (3 / 2)) 0) := by
+    have hΦ1 : ContDiffAt ℝ (1 : WithTop ℕ∞) (Φ (((j : ℕ) : ℝ) * (3 / 2))) 0 :=
+      ((hΦ_time _).of_le (WithTop.coe_le_coe.mpr (le_top : (1 : ℕ∞) ≤ ⊤))).contDiffAt
+    have hμ1 : ContDiffAt ℝ (1 : WithTop ℕ∞) oscObsX1 (Φ (((j : ℕ) : ℝ) * (3 / 2)) 0) := by
       rw [oscObsX1_eq_clm]
       exact oscObsX1CLM.contDiff.contDiffAt
-    exact hμ2.comp 0 hΦ2
-  have hS2_cd : ContDiffAt ℝ 2 (delaySamplingMap (p := 5) oscObsX2 Φ (3 / 2)) 0 := by
+    exact hμ1.comp 0 hΦ1
+  have hS2_cd : ContDiffAt ℝ 1 (delaySamplingMap (p := 5) oscObsX2 Φ (3 / 2)) 0 := by
     refine contDiffAt_pi.mpr fun j ↦ ?_
     have heq : (fun x ↦ oscObsX2 (Φ (((j : ℕ) : ℝ) * (3 / 2)) x)) =
         fun x ↦ delaySamplingMap (p := 5) oscObsX2 Φ (3 / 2) x j := by
       ext x; rw [delaySamplingMap_apply]
     rw [← heq]
-    have hΦ2 : ContDiffAt ℝ (2 : WithTop ℕ∞) (Φ (((j : ℕ) : ℝ) * (3 / 2))) 0 :=
-      ((hΦ_time _).of_le (WithTop.coe_le_coe.mpr (le_top : (2 : ℕ∞) ≤ ⊤))).contDiffAt
-    have hμ2 : ContDiffAt ℝ (2 : WithTop ℕ∞) oscObsX2 (Φ (((j : ℕ) : ℝ) * (3 / 2)) 0) := by
+    have hΦ1 : ContDiffAt ℝ (1 : WithTop ℕ∞) (Φ (((j : ℕ) : ℝ) * (3 / 2))) 0 :=
+      ((hΦ_time _).of_le (WithTop.coe_le_coe.mpr (le_top : (1 : ℕ∞) ≤ ⊤))).contDiffAt
+    have hμ1 : ContDiffAt ℝ (1 : WithTop ℕ∞) oscObsX2 (Φ (((j : ℕ) : ℝ) * (3 / 2)) 0) := by
       rw [oscObsX2_eq_clm]
       exact oscObsX2CLM.contDiff.contDiffAt
-    exact hμ2.comp 0 hΦ2
+    exact hμ1.comp 0 hΦ1
   have hΦ_diff : ∀ j : Fin 5, DifferentiableAt ℝ (Φ (((j : ℕ) : ℝ) * (3 / 2))) 0 := by
     intro j
     have hΦ1 : ContDiff ℝ (1 : WithTop ℕ∞) (Φ (((j : ℕ) : ℝ) * (3 / 2))) :=
@@ -795,8 +798,8 @@ theorem oscillator_joint_theorems_witness :
   have hnot_inj := (not_injective_fderiv_delaySamplingMap_comp_chart_of_orthogonal
     (le_top : (1 : ℕ∞) ≤ ⊤) oscCurvedChart hdiff_diff hfix hΦ_diff (fun j ↦ hΦ_var _)
     he0_ne (oscSlow_eigenvector 0) he0_mem (oscObsDiff_orthogonal 0)).1
-  exact ⟨Φ, U₁, c_tilde₁, U₂, ⟨c_tilde₂⟩, hTang₁, fun idx ↦ (hnoobs.2.2.2.1 idx).1,
-    hnoobs.2.2.1, hnot_inj⟩
+  exact ⟨Φ, U₁, c_tilde₁, U₂, hfix, hode.mono fun x hx t ht ↦ (hx t ht).2, ⟨c_tilde₂⟩,
+    hTang₁, fun idx ↦ (hnoobs.2.2.2.1 idx).1, hnoobs.2.2.1, hnot_inj⟩
 
 end Oscillator2DOF
 
@@ -805,60 +808,49 @@ end Oscillator2DOF
 section SymmetryObstruction
 
 /-- **Midpoint / reflection symmetry obstruction (Section 4.2)**: If a real linear reflection
-`R : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)` leaves a scalar observable `μ` invariant (`∀ x, μ (R x) = μ x`)
-and acts as `-1` on a complex mode `e k₀` (`complexifyLin R (e k₀) = -(e k₀)`), then the
-complexified observable differential annihilates `e k₀` and `μ` is not generic for `e`. -/
+`R : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)` leaves a differentiable scalar observable `μ` invariant
+(`∀ x, μ (R x) = μ x`) and acts as `-1` on a complex mode `e k₀`
+(`complexifyLin R (e k₀) = -(e k₀)`), then the complexified observable differential annihilates
+`e k₀` and `μ` is not generic for `e`. -/
 theorem midpoint_symmetry_obstruction {n d : ℕ} (R : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))
-    (μ : (Fin n → ℝ) → ℝ) (hμ_symm : ∀ x, μ (R x) = μ x)
+    (μ : (Fin n → ℝ) → ℝ) (hμ_diff : DifferentiableAt ℝ μ 0) (hμ_symm : ∀ x, μ (R x) = μ x)
     (e : Fin d → (Fin n → ℂ)) (k₀ : Fin d)
     (he_anti : complexifyLin R (e k₀) = -(e k₀)) :
     complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀) = 0 ∧
       ¬ IsGenericScalarObservable μ e := by
-  by_cases hμ_diff : DifferentiableAt ℝ μ 0
-  · have hμ0 : DifferentiableAt ℝ μ (R.toContinuousLinearMap 0) := by simpa using hμ_diff
-    have hcomp_eq : μ ∘ R.toContinuousLinearMap = μ := funext hμ_symm
-    have hfd : (fderiv ℝ μ 0).comp R.toContinuousLinearMap = fderiv ℝ μ 0 := by
-      have h1 := fderiv_comp 0 hμ0 R.toContinuousLinearMap.differentiableAt
-      rw [hcomp_eq, map_zero, R.toContinuousLinearMap.fderiv] at h1
-      exact h1.symm
-    have hlin_comp : (fderiv ℝ μ 0).toLinearMap.comp R = (fderiv ℝ μ 0).toLinearMap :=
-      LinearMap.ext fun x ↦ congrArg (fun L ↦ L x) hfd
-    have heval_comp :
-        complexifyFunctional ((fderiv ℝ μ 0).toLinearMap.comp R) (e k₀) =
-          complexifyFunctional (fderiv ℝ μ 0).toLinearMap (complexifyLin R (e k₀)) := by
-      rw [complexifyFunctional_apply, complexifyFunctional_apply]
-      have hre : (fun i ↦ (complexifyLin R (e k₀) i).re) = R (fun i ↦ (e k₀ i).re) := by
-        ext i; simp
-      have him : (fun i ↦ (complexifyLin R (e k₀) i).im) = R (fun i ↦ (e k₀ i).im) := by
-        ext i; simp
-      rw [hre, him, LinearMap.comp_apply, LinearMap.comp_apply]
-    have hneg :
-        complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀) =
-          -complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀) := by
-      calc
-        complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀)
-            = complexifyFunctional ((fderiv ℝ μ 0).toLinearMap.comp R) (e k₀) := by
-                rw [hlin_comp]
-        _ = complexifyFunctional (fderiv ℝ μ 0).toLinearMap (complexifyLin R (e k₀)) := heval_comp
-        _ = complexifyFunctional (fderiv ℝ μ 0).toLinearMap (-(e k₀)) := by rw [he_anti]
-        _ = -complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀) := map_neg _ _
-    have hzero : complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀) = 0 :=
-      CharZero.eq_neg_self_iff.mp hneg
-    refine ⟨hzero, ?_⟩
-    rw [isGenericScalarObservable_iff]
-    rintro ⟨_, hgen⟩
-    exact hgen k₀ hzero
-  · have hfd0 : fderiv ℝ μ 0 = 0 := fderiv_zero_of_not_differentiableAt hμ_diff
-    have hzero : complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀) = 0 := by
-      have hlin0 : (fderiv ℝ μ 0).toLinearMap = 0 := by
-        rw [hfd0]
-        rfl
-      rw [hlin0, complexifyFunctional_apply]
-      simp
-    refine ⟨hzero, ?_⟩
-    rw [isGenericScalarObservable_iff]
-    rintro ⟨hdiff, _⟩
-    exact hμ_diff hdiff
+  have hμ0 : DifferentiableAt ℝ μ (R.toContinuousLinearMap 0) := by simpa using hμ_diff
+  have hcomp_eq : μ ∘ R.toContinuousLinearMap = μ := funext hμ_symm
+  have hfd : (fderiv ℝ μ 0).comp R.toContinuousLinearMap = fderiv ℝ μ 0 := by
+    have h1 := fderiv_comp 0 hμ0 R.toContinuousLinearMap.differentiableAt
+    rw [hcomp_eq, map_zero, R.toContinuousLinearMap.fderiv] at h1
+    exact h1.symm
+  have hlin_comp : (fderiv ℝ μ 0).toLinearMap.comp R = (fderiv ℝ μ 0).toLinearMap :=
+    LinearMap.ext fun x ↦ congrArg (fun L ↦ L x) hfd
+  have heval_comp :
+      complexifyFunctional ((fderiv ℝ μ 0).toLinearMap.comp R) (e k₀) =
+        complexifyFunctional (fderiv ℝ μ 0).toLinearMap (complexifyLin R (e k₀)) := by
+    rw [complexifyFunctional_apply, complexifyFunctional_apply]
+    have hre : (fun i ↦ (complexifyLin R (e k₀) i).re) = R (fun i ↦ (e k₀ i).re) := by
+      ext i; simp
+    have him : (fun i ↦ (complexifyLin R (e k₀) i).im) = R (fun i ↦ (e k₀ i).im) := by
+      ext i; simp
+    rw [hre, him, LinearMap.comp_apply, LinearMap.comp_apply]
+  have hneg :
+      complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀) =
+        -complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀) := by
+    calc
+      complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀)
+          = complexifyFunctional ((fderiv ℝ μ 0).toLinearMap.comp R) (e k₀) := by
+              rw [hlin_comp]
+      _ = complexifyFunctional (fderiv ℝ μ 0).toLinearMap (complexifyLin R (e k₀)) := heval_comp
+      _ = complexifyFunctional (fderiv ℝ μ 0).toLinearMap (-(e k₀)) := by rw [he_anti]
+      _ = -complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀) := map_neg _ _
+  have hzero : complexifyFunctional (fderiv ℝ μ 0).toLinearMap (e k₀) = 0 :=
+    CharZero.eq_neg_self_iff.mp hneg
+  refine ⟨hzero, ?_⟩
+  rw [isGenericScalarObservable_iff]
+  rintro ⟨_, hgen⟩
+  exact hgen k₀ hzero
 
 /-- Every linear involution `R` (`R ∘ₗ R = id`) splits any complex vector `z` into an
 `R`-symmetric part and an `R`-antisymmetric part. -/
@@ -1249,9 +1241,9 @@ theorem erratum1_fderiv_delaySamplingMap_not_injective :
   change r = 1
   omega
 
-/-! #### Erratum 2: Eq. (17) block-column indexing vs. Khatri–Rao product -/
+/-! #### Erratum 2: Eq. (18) block-column indexing vs. Khatri–Rao product -/
 
-/-- Literal block-column stacking written in Eq. (17), stacking
+/-- Literal block-column stacking written in Eq. (18), stacking
 `V * Matrix.diagonal (Ehat.col l)` instead of `V * Matrix.diagonal (Ehat.row l)`. -/
 noncomputable def eq17WrongBlockStack {p d : ℕ} (Ehat : Matrix (Fin d) (Fin d) ℂ)
     (V : Matrix (Fin p) (Fin d) ℂ) : Matrix (Fin d × Fin p) (Fin d) ℂ :=
@@ -1295,9 +1287,9 @@ lemma erratum2V_apply (j k : Fin 2) :
   fin_cases j <;> fin_cases k <;>
     simp [erratum2V, delayVandermonde_apply, erratum2Lam_apply, hexp]
 
-/-- Eq. (17) block-column indexing produces a strictly different column space from the true
+/-- Eq. (18) block-column indexing produces a strictly different column space from the true
 Khatri–Rao product `khatriRao erratum2Ehat erratum2V`: the vector `![1, 1, 0, 0]` lies in the
-range of Eq. (17) but not in `LinearMap.range (khatriRao erratum2Ehat erratum2V).mulVecLin`. -/
+range of Eq. (18) but not in `LinearMap.range (khatriRao erratum2Ehat erratum2V).mulVecLin`. -/
 theorem erratum2_eq17_range_ne_khatriRao :
     LinearMap.range (eq17WrongBlockStack erratum2Ehat erratum2V).mulVecLin ≠
       LinearMap.range (khatriRao erratum2Ehat erratum2V).mulVecLin := by

@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2311.18634"
     source_category: "arxiv"
     arxiv: "2311.18634"
+    arxiv_version: "v2"
     submitted_date: "2024-11-14"
     doi: "10.5802/crmath.649"
     venue: "Comptes Rendus. Mathématique (Rank #136)"

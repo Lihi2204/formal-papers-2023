@@ -1,5 +1,7 @@
 # Distributed Optimization via Gradient Descent with Event-Triggered Zooming over Quantized Communication (`arXiv:2309.04588v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to `arXiv:2309.04588v1`. Every discrepancy is accompanied by a compiling counterexample theorem in `Papers.arxiv_2309_04588` (`ErrataAndWitnesses.lean`) proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with the sharp repaired and full-range theorems in `Convergence.lean`.

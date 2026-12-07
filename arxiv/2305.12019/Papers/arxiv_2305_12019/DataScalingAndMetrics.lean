@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Srivathsan Amruth, Xin Yee Lam, "A Foray
    into Parallel Optimisation Algorithms for High Dimension Low Sample Space (HDLSS) Generalized
-   Distance Weighted Discrimination problems", arXiv:2305.12019,
+   Distance Weighted Discrimination problems", arXiv:2305.12019v1,
    https://arxiv.org/abs/2305.12019. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,14 +25,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Generalized DWD: Data Scaling, KKT Stopping Residuals, and Evaluation Metrics
 
-This module formalizes Section 4 (`\label{eq-gen-scale}`, §§4.2, 4.3, 4.5) of Amruth and Lam
-(`arXiv:2305.12019`):
+This module formalizes Section 4 (Eq. (18), Sections 4.2, 4.3, 4.5) of Amruth and Lam
+(`arXiv:2305.12019v1`):
 
-1. **Data Scaling (§4.2, `\eqref{eq-gen-scale}`, lines 1107–1131)**: squared Frobenius norm
+1. **Data Scaling (§4.2, Eq. (18), lines 1107–1131)**: squared Frobenius norm
    `‖X‖_F²`, scaling factor `Z_scale = √‖X‖_F`, scaled matrix `\widetilde{Z} = Z_scale⁻¹ Z`,
-   feasible set `IsScaledPrimalFeasible` of `\eqref{eq-gen-scale}`, exact feasibility and global
-   optimality equivalences with `\eqref{eq-primal}` and the three-block reformulation
-   `\eqref{eq-gen}`, and specialization to `Z_scale = dataScaleFactor X` for `X ≠ 0`.
+   feasible set `IsScaledPrimalFeasible` of Eq. (18), exact feasibility and global
+   optimality equivalences with Eq. (4) and the three-block reformulation
+   Eq. (7), and specialization to `Z_scale = dataScaleFactor X` for `X ≠ 0`.
 2. **KKT Stopping Criteria and Relative Duality Gap (§4.3, lines 1137–1168)**: relative residuals
    `η_{C₁}, η_{C₂}, η_{C₃}, η_{P₁}, η_{P₂}, η_{P₃}, η_{D₁}, η_{D₂}`, combined residuals
    `η_C, η_P, η_D`, scaled dual objective, relative duality gap `η_{gap}`, nonnegativity, exact
@@ -66,12 +66,12 @@ This module formalizes Section 4 (`\label{eq-gen-scale}`, §§4.2, 4.3, 4.5) of 
 
 ## Source correspondence
 
-Read against `HDLSS_DWD.tex` (`arXiv:2305.12019`, Section 4):
-* Section 4.2 (`\label{eq-gen-scale}`, lines 1107–1131): `frobeniusNormSq`, `dataScaleFactor`,
+Read against `HDLSS_DWD.tex` (`arXiv:2305.12019v1`, Section 4):
+* Section 4.2 (Eq. (18), lines 1107–1131): `frobeniusNormSq`, `dataScaleFactor`,
   `scaledDataMatrix`, `IsScaledPrimalFeasible`, `scaled_primal_equiv_unscaled`,
   `scaled_feasible_iff_reformulated`, `scaled_optimal_equiv_reformulated_optimal`,
   `scaled_optimal_equiv_primal_optimal`, `dataScaleFactor_optimal_of_scaled`.
-* Section 4.3 (`\label{subsec-stopping}`, lines 1137–1168): `relResidualC1`–`relResidualD2`,
+* Section 4.3 (lines 1137–1168): `relResidualC1`–`relResidualD2`,
   `relResidualC`, `relResidualP`, `relResidualD`, `scaledDualObj`, `relDualityGap`,
   `relResidualD_eq_zero_iff`, `relativeResiduals_eq_zero_of_isDwdKKT`.
 * Section 4.5 (lines 1183–1306): `classPosCount`, `classNegCount`, `imbalanceNormFactor`,
@@ -93,7 +93,7 @@ open scoped BigOperators
 
 noncomputable section
 
-/-! ### 1. Data scaling (`Section 4.2`, `\eqref{eq-gen-scale}`) -/
+/-! ### 1. Data scaling (`Section 4.2`, Eq. (18)) -/
 
 /-- Squared Frobenius norm `‖X‖_F² = ∑_{j, i} X_{j, i}²` (line 1114). -/
 @[expose] def frobeniusNormSq {d n : ℕ} (X : Matrix (Fin d) (Fin n) ℝ) : ℝ :=
@@ -167,7 +167,7 @@ theorem scaledDataMatrix_apply {d n : ℕ} (zScale : ℝ) (Z : Matrix (Fin d) (F
     scaledDataMatrix zScale Z j i = zScale⁻¹ * Z j i :=
   rfl
 
-/-- Primal feasibility predicate for the scaled reformulation `\eqref{eq-gen-scale}`
+/-- Primal feasibility predicate for the scaled reformulation Eq. (18)
 (lines 1116–1128), with `D(\tilde{w} - \tilde{u}) = 0` represented by `\tilde{w} = \tilde{u}`
 and `\tilde{u} ∈ \widetilde{B} = {\tilde{w} | ‖\tilde{w}‖ ≤ Z_scale}`. -/
 @[expose] def IsScaledPrimalFeasible {d n : ℕ} (zScale : ℝ) (Ztilde : Matrix (Fin d) (Fin n) ℝ)
@@ -188,8 +188,8 @@ theorem isScaledPrimalFeasible_def {d n : ℕ} (zScale : ℝ) (Ztilde : Matrix (
         (∀ i : Fin n, 0 < r i) :=
   Iff.rfl
 
-/-- Feasibility equivalence between the scaled problem `\eqref{eq-gen-scale}` and the original
-Generalized DWD problem `\eqref{eq-primal}` under
+/-- Feasibility equivalence between the scaled problem Eq. (18) and the original
+Generalized DWD problem Eq. (4) under
 `(w, u) = (Z_scale⁻¹ \tilde{w}, Z_scale⁻¹ \tilde{u})` for `0 < Z_scale` (lines 1126–1131). -/
 theorem scaled_primal_equiv_unscaled {d n : ℕ} {zScale : ℝ} (hz : 0 < zScale)
     (Z : Matrix (Fin d) (Fin n) ℝ) (y r ξ : Fin n → ℝ)
@@ -214,8 +214,8 @@ theorem scaled_primal_equiv_unscaled {d n : ℕ} {zScale : ℝ} (hz : 0 < zScale
     rw [hlin i]
     exact h1 i
 
-/-- Feasibility equivalence between the scaled problem `\eqref{eq-gen-scale}` and the three-block
-reformulated problem `\eqref{eq-gen}` with `D = μ I_d` (`μ ≠ 0`, `0 < Z_scale`). -/
+/-- Feasibility equivalence between the scaled problem Eq. (18) and the three-block
+reformulated problem Eq. (7) with `D = μ I_d` (`μ ≠ 0`, `0 < Z_scale`). -/
 theorem scaled_feasible_iff_reformulated {d n : ℕ} {zScale μ : ℝ} (hz : 0 < zScale)
     (hμ : μ ≠ 0) (Z : Matrix (Fin d) (Fin n) ℝ) (y r ξ : Fin n → ℝ)
     (wtilde utilde : EuclideanSpace ℝ (Fin d)) (β : ℝ) :
@@ -226,8 +226,8 @@ theorem scaled_feasible_iff_reformulated {d n : ℕ} {zScale μ : ℝ} (hz : 0 <
     smul_right_inj (inv_ne_zero hz.ne')]
   exact and_comm
 
-/-- Global optimality equivalence between the scaled problem `\eqref{eq-gen-scale}` and the
-three-block reformulation `\eqref{eq-gen}` with `D = μ I_d` (`μ ≠ 0`, `0 < Z_scale`,
+/-- Global optimality equivalence between the scaled problem Eq. (18) and the
+three-block reformulation Eq. (7) with `D = μ I_d` (`μ ≠ 0`, `0 < Z_scale`,
 lines 1128–1131). -/
 theorem scaled_optimal_equiv_reformulated_optimal {d n : ℕ} {q C zScale μ : ℝ}
     (hz : 0 < zScale) (hμ : μ ≠ 0) (e : Fin n → ℝ) (Z : Matrix (Fin d) (Fin n) ℝ)
@@ -257,8 +257,8 @@ theorem scaled_optimal_equiv_reformulated_optimal {d n : ℕ} {q C zScale μ : �
     exact hmin r' ξ' (zScale⁻¹ • wtilde') (zScale⁻¹ • utilde') β'
       ((scaled_feasible_iff_reformulated hz hμ Z y r' ξ' wtilde' utilde' β').mp hs')
 
-/-- Global optimality equivalence between the scaled problem `\eqref{eq-gen-scale}` and the
-original Generalized DWD primal problem `\eqref{eq-primal}` (`0 < Z_scale`, lines 1128–1131). -/
+/-- Global optimality equivalence between the scaled problem Eq. (18) and the
+original Generalized DWD primal problem Eq. (4) (`0 < Z_scale`, lines 1128–1131). -/
 theorem scaled_optimal_equiv_primal_optimal {d n : ℕ} {q C zScale : ℝ} (hz : 0 < zScale)
     (e : Fin n → ℝ) (Z : Matrix (Fin d) (Fin n) ℝ) (y r ξ : Fin n → ℝ)
     (wtilde utilde : EuclideanSpace ℝ (Fin d)) (β : ℝ) :

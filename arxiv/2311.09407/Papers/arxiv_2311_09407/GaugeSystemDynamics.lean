@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge Paulin Fuente, Carlos Manuel López
    Arellano, Jaime Manuel Cabrera, "Singular Lagrangians and the Faddeev-Jackiw Formalism in
-   Classical Mechanics", arXiv:2311.09407 (v1), https://arxiv.org/abs/2311.09407, DOI:
+   Classical Mechanics", arXiv:2311.09407 (v2), https://arxiv.org/abs/2311.09407, DOI:
    https://doi.org/10.1007/s10773-024-05626-7. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 Formalization under standard Lean axioms of the second half of Section 3 (Gauge system,
 `\label{43}`–`\label{53}`, lines 483–574) of Jorge Paulin Fuente, Carlos Manuel López Arellano,
 and Jaime Manuel Cabrera, *Singular Lagrangians and the Faddeev-Jackiw Formalism in Classical
-Mechanics* (`Main.tex`, `arXiv:2311.09407v1`).
+Mechanics* (`Main.tex`, `arXiv:2311.09407v2`).
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ Mechanics* (`Main.tex`, `arXiv:2311.09407v1`).
 
 ## Source correspondence
 
-From `Main.tex` (`arXiv:2311.09407v1`, Section 3, lines 483–574):
+From `Main.tex` (`arXiv:2311.09407v2`, Section 3, lines 483–574):
 `\label{43}` (`gaugeSystemPhi1`, `gaugeSystemPhi2`, `gaugeSystemGaugeFixingVec`);
 `\label{44}`–`\label{45}` (`gaugeSystemOneForm2`, `faddeevJackiwLagrangian_gaugeSystem2`,
 `gaugeSystemReducedPotential`, `gaugeSystemPotential2`, `gaugeSystemPotential2_eq_bnwLift1`,
@@ -93,7 +93,7 @@ From `Main.tex` (`arXiv:2311.09407v1`, Section 3, lines 483–574):
 
 ## Formalization Notes
 
-In `Main.tex` lines 569–573 (`arXiv:2311.09407v1`), the coordinate transformation rules
+In `Main.tex` lines 569–573 (`arXiv:2311.09407v2`), the coordinate transformation rules
 $\delta q_1 = 2\epsilon^2(t)$, $\delta q_2 = -\epsilon^2(t)$,
 $\delta q_3 = 2\epsilon^1(t) + \epsilon^2(t)$, $\delta q_4 = -\epsilon^2(t)$ with independent
 arbitrary time functions $\epsilon^1(t), \epsilon^2(t)$ leave the first-extended 8D

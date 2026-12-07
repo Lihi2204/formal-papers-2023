@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. W. Nijhoff, D. J. Zhang, "On the
    Lagrangian multiform structure of the extended lattice Boussinesq system", arXiv:2312.12684
-   (v1), https://arxiv.org/abs/2312.12684v1, DOI: https://doi.org/10.46298/ocnmp.12759. Original
+   (v3), https://arxiv.org/abs/2312.12684v3, DOI: https://doi.org/10.46298/ocnmp.12759. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ This module formalizes the eight corner Euler--Lagrange equations of the element
 for the lattice potential KdV (`N = 2`), pure lattice Boussinesq (`N = 3`), and extended lattice
 Boussinesq (`(3.4)`--`(3.5)`) Lagrangians, separation of variables to the lattice potential KdV
 equation, and potential reduction (`F_r, G_r`) to the 9-point scalar pure lBSQ equation in
-Section 3 of Nijhoff and Zhang (`arXiv:2312.12684v1`) under standard Lean axioms.
+Section 3 of Nijhoff and Zhang (`arXiv:2312.12684v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,13 +54,13 @@ Section 3 of Nijhoff and Zhang (`arXiv:2312.12684v1`) under standard Lean axioms
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.12684v1`):
+Corresponds to `main.tex` (`arXiv:2312.12684v3`):
 - Section 3 (`\label{eq:CELe}`--`\label{eq:CELf}`, `\label{eq:CELa}`--
   `\label{eq:CELd}`, and the potential reduction to `\label{eq:fullBSQ}`).
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2312.12684v1`):
+In `main.tex` (`arXiv:2312.12684v3`):
 - Equation `(3.5c)` (`\label{eq:CELc}`, line 478) prints
   `+(p-q+\wh{\ol{u}}-\wt{\ol{u}})(p+q-\wh{\wt{\ol{u}}})` with `+` instead of `-`
   (`cornerELBSQCompiledU001` vs `cornerELBSQU001`).

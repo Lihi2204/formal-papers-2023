@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dingding Li, Chao Zhang, "On the solutions
-   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218,
+   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218v1,
    https://arxiv.org/abs/2311.00218, DOI: https://doi.org/10.3934/dcds.2023148. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -13,8 +13,8 @@ module
 
 public import Mathlib.Topology.Algebra.Module.Spaces.WeakDual
 public import Papers.arxiv_2311_00218.Asymptotics
-public import Papers.arxiv_2311_00218.Embedding
 
+import Papers.arxiv_2311_00218.Embedding
 import PaperLib.Analysis.Sobolev.FractionalEmbedding
 import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact
@@ -28,7 +28,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Subsequential Convergence as `p → 1⁺`
 
-Subsequential convergence (`arXiv:2311.00218v1`, Section 3 Theorem 3.4, `main.tex:513–638`) of
+Subsequential convergence (`arXiv:2311.00218v1`, Section 3 Theorem 3.5, `main.tex:513–638`) of
 renormalized solutions `u_{p_n}` as `p_n → 1⁺` (`1 < p_n`, `s p_n < N`) to a measurable
 `[0, +∞]`-valued limit `u` and an antisymmetric flux `Z ∈ L^q(A_Ω)` (`1 ≤ q < N / (N - s)`),
 formalized under standard Lean axioms.
@@ -567,7 +567,7 @@ private lemma exists_subseq_ae_tendsto_ereal [Nontrivial E] {s : ℝ} (hs0 : 0 <
 
 end AeConvergence
 
-/-! ### 3. Theorem 3.4: Subsequential Convergence and Flux Construction -/
+/-! ### 3. Theorem 3.5: Subsequential Convergence and Flux Construction -/
 
 section Theorem34
 
@@ -644,7 +644,7 @@ private lemma prod_swap_ae_eq_neg {Ω : Set E} (hΩ : MeasurableSet Ω) (hb : Bo
   have huniq := tendsto_nhds_unique (hZ_pair hψ_top) ((hZ_pair hψswap_top).neg.congr hswap_id)
   rw [hswap_int Zbar] at huniq; rwa [hind_eq Zbar, hind_eq (fun z ↦ -Zbar z.swap)] at huniq
 
-/-- **Theorem 3.4** (`\label{the3.4}`, `main.tex:513–638`): for `0 < s < 1`, bounded smooth
+/-- **Theorem 3.5** (`main.tex:513–638`): for `0 < s < 1`, bounded smooth
 `Ω ⊆ E`, `0 ≤ f ∈ L¹(Ω)`, `p_n → 1⁺` (`1 < p_n`, `s p_n < N`), and renormalized solutions
 `u_{p_n}`, extract a subsequence `φ`, limit `u : E → [0, +∞]`, and measurable antisymmetric
 flux `Z` vanishing off `𝒞_Ω` and independent of `y ∈ Ω₀ᶜ` on `Ω`, with a.e. convergence and weak

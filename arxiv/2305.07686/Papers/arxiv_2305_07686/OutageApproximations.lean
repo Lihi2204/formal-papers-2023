@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dimitrios Tyrovolas, Sotiris A. Tegos,
    Vasilis K. Papanikolaou, Yue Xiao, Prodromos-Vasileios Mekikis, Panagiotis D. Diamantoulakis,
    Sotiris Ioannidis, Christos K. Liaskos, George K. Karagiannidis, "Zero-Energy Reconfigurable
-   Intelligent Surfaces (zeRIS)", arXiv:2305.07686 (v1), https://arxiv.org/abs/2305.07686.
+   Intelligent Surfaces (zeRIS)", arXiv:2305.07686 (v3), https://arxiv.org/abs/2305.07686.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,12 +14,15 @@ module
 
 public import Papers.arxiv_2305_07686.ChannelModel
 public import Papers.arxiv_2305_07686.DistributionTheory
-public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 public import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
 
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import TauCeti.Analysis.SpecialFunctions.BesselI
+import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 
 /-!
 # Zero-Energy Reconfigurable Intelligent Surfaces: Outage Thresholds and Approximations
@@ -36,7 +39,7 @@ Element Splitting (ES) under standard Lean axioms.
   `tsRateThresh`, `esHarvestThresh`, `esRateThresh` (`_def`, `_nonneg`, `_pos`).
 - Exact energy and rate outage event equivalences: `psEnergyHarvested_le_psEnergyReq_iff_bs`,
   `psRate_le_iff`, `tsEnergyHarvested_le_tsEnergyReq_iff_bs`, `tsRate_le_iff`,
-  `esEnergyHarvested_le_esEnergyReq_iff_bs`, `esRate_le_iff`,
+  `esEnergyHarvested_le_esEnergyReq_iff_bs`, `esRate_le_iff_of_pos`, `esRate_le_iff`,
   `psEnergyHarvested_le_psEnergyReq_iff_ue`, `tsEnergyHarvested_le_tsEnergyReq_iff_ue`,
   `esEnergyHarvested_le_esEnergyReq_iff_ue`.
 - Closed-form analytical outage approximations and `[0, 1]` bounds: `bsPSOutageApprox`,
@@ -45,9 +48,13 @@ Element Splitting (ES) under standard Lean axioms.
 - Compiled-source discrepancies variants and strict comparison theorems: `bsPSOutagePaperEq21`,
   `nakagamiSumShapePaperEq18`, `bsPSOutagePaperEq17`, `bsTSOutagePaperEq25`,
   `bsESOutagePaperEq28`, `bsPSOutagePaperEq21_lt_bsPSOutageApprox_rayleigh`,
-  `bsPSOutagePaperEq17_lt_bsPSOutageApprox_half`,
-  `nakagamiSumShapePaperEq18_lt_nakagamiSumShape_two`,
-  `bsTSOutagePaperEq25_lt_bsTSOutageApprox`, and `bsESOutagePaperEq28_lt_bsESOutageApprox`.
+  `abdiPhasorVarPaperEq21_lt_abdiPhasorVar_rayleigh`,
+  `tendsto_foldedNormalCdfExpr_zero_nhdsGT`, `abdiPhasorVar_lt_paperEq21_of_ge_two`,
+  `bsPSOutagePaperEq21_lt_bsPSOutageApprox`, `bsPSOutagePaperEq21_lt_bsPSOutageApprox_table1`,
+  `bsPSOutagePaperEq17_lt_bsPSOutageApprox_half`, `nakagamiSumShapePaperEq18_neg_half`,
+  `nakagamiSumShapePaperEq18_pos_two`, `nakagamiSumShapePaperEq18_lt_nakagamiSumShape_two`,
+  `bsPSOutageApprox_lt_bsPSOutagePaperEq17_two`, `bsTSOutagePaperEq25_lt_bsTSOutageApprox`, and
+  `bsESOutagePaperEq28_lt_bsESOutageApprox`.
 - Network energy efficiencies and bounds: `bsPSEnergyEff`, `bsTSEnergyEff`, `bsESEnergyEff`,
   `uePSEnergyEff`, `ueTSEnergyEff`, `ueESEnergyEff` (`_def`, `_nonneg`, `_le`).
 
@@ -62,19 +69,19 @@ Element Splitting (ES) under standard Lean axioms.
 ## Formalization Notes
 
 - Proposition 1 prints `σ² = (N / 2) φ₂` (`abdiPhasorVarPaperEq21`) instead of Appendix A's
-  `σ² = (N / 2)(1 + φ₂ - 2 φ₁²)` (`abdiPhasorVar`), causing `bsPSOutagePaperEq21` to vanish
-  on the harvested-energy branch under Rayleigh NLoS (`m = 1`, `κ = 0`).
+  `σ² = (N / 2)(1 + φ₂ - 2 φ₁²)` (`abdiPhasorVar`), so `abdiPhasorVarPaperEq21` vanishes at
+  Rayleigh NLoS (`m = 1`, `κ = 0`) and overestimates the positive variance for `m ≥ 2`, `κ > 0`.
 - Proposition 1 prints `(Γ(m + 1/2) / m)²` inside `k_PS` (`nakagamiSumShapePaperEq18`) instead of
-  `(Γ(m + 1/2) / Γ(m))²` (`nakagamiSumShape`), giving negative shape at `m = 1 / 2` and
-  mismatch at `m = 2`.
+  `(Γ(m + 1/2) / Γ(m))²` (`nakagamiSumShape`), giving negative shape at `m = 1 / 2` and a
+  smaller positive shape at `m = 2` (raising `bsPSOutagePaperEq17` at `m = 2`, `κ = 0`).
 - Propositions 2 and 3 write strict `N < w₃` and `N₁ < w₅` (`bsTSOutagePaperEq25`,
   `bsESOutagePaperEq28`) in place of `N ≤ w₃` and `N₁ ≤ w₅` from `Q ≤ E`.
 -/
 
-@[expose] public section
+public section
 
 open Real Finset
-open scoped BigOperators
+open scoped BigOperators Topology
 
 namespace Papers.arxiv_2305_07686
 
@@ -140,6 +147,7 @@ private lemma union_prob_le_one {a b : ℝ} (ha : a ≤ 1) (hb : b ≤ 1) :
 /-! ### 1. Outage Thresholds and Exact Event Equivalences -/
 
 /-- Harvested-energy threshold `w₁ = √((N P_e + P_circ) / (ρ ζ P_t G_t ℓ₁))` for PS. -/
+@[expose]
 noncomputable def psHarvestThresh (link : ZeRISLink) (rho : ℝ) : ℝ :=
   √(((link.N : ℝ) * link.Pe + link.Pcirc) / (rho * link.zeta * link.Pt * link.Gt * link.l1))
 
@@ -150,7 +158,8 @@ theorem psHarvestThresh_def (link : ZeRISLink) (rho : ℝ) :
 
 /-- Nonnegativity of `psHarvestThresh`. -/
 theorem psHarvestThresh_nonneg (link : ZeRISLink) (rho : ℝ) :
-    0 ≤ psHarvestThresh link rho := Real.sqrt_nonneg _
+    0 ≤ psHarvestThresh link rho := by
+  rw [psHarvestThresh_def link]; exact Real.sqrt_nonneg _
 
 /-- Positivity of `psHarvestThresh` for an admissible link, `0 < rho`, and `0 < N P_e + P_circ`. -/
 theorem psHarvestThresh_pos {link : ZeRISLink} (hlink : AdmissibleLink link) {rho : ℝ}
@@ -161,6 +170,7 @@ theorem psHarvestThresh_pos {link : ZeRISLink} (hlink : AdmissibleLink link) {rh
   exact Real.sqrt_pos.mpr (div_pos hP hden)
 
 /-- Rate threshold `w₂ = √((2 ^ R_thr - 1) / (γ_t G ℓ (1 - ρ)))` for PS. -/
+@[expose]
 noncomputable def psRateThresh (link : ZeRISLink) (rho Rthr : ℝ) : ℝ :=
   √(((2 : ℝ) ^ Rthr - 1) / (link.snr * link.gain * link.pathLoss * (1 - rho)))
 
@@ -171,7 +181,8 @@ theorem psRateThresh_def (link : ZeRISLink) (rho Rthr : ℝ) :
 
 /-- Nonnegativity of `psRateThresh`. -/
 theorem psRateThresh_nonneg (link : ZeRISLink) (rho Rthr : ℝ) :
-    0 ≤ psRateThresh link rho Rthr := Real.sqrt_nonneg _
+    0 ≤ psRateThresh link rho Rthr := by
+  rw [psRateThresh_def link]; exact Real.sqrt_nonneg _
 
 /-- Positivity of `psRateThresh` for an admissible link when `rho < 1` and `0 < Rthr`. -/
 theorem psRateThresh_pos {link : ZeRISLink} (hlink : AdmissibleLink link) {rho Rthr : ℝ}
@@ -180,6 +191,7 @@ theorem psRateThresh_pos {link : ZeRISLink} (hlink : AdmissibleLink link) {rho R
     (mul_pos (hlink_rate_coeff hlink) (sub_pos.mpr hrho)))
 
 /-- Harvested-energy threshold `w₃ = √(((1 - τ) N P_e + P_circ) / (τ ζ P_t G_t ℓ₁))` for TS. -/
+@[expose]
 noncomputable def tsHarvestThresh (link : ZeRISLink) (tau : ℝ) : ℝ :=
   √(((1 - tau) * (link.N : ℝ) * link.Pe + link.Pcirc) /
     (tau * link.zeta * link.Pt * link.Gt * link.l1))
@@ -191,7 +203,8 @@ theorem tsHarvestThresh_def (link : ZeRISLink) (tau : ℝ) :
 
 /-- Nonnegativity of `tsHarvestThresh`. -/
 theorem tsHarvestThresh_nonneg (link : ZeRISLink) (tau : ℝ) :
-    0 ≤ tsHarvestThresh link tau := Real.sqrt_nonneg _
+    0 ≤ tsHarvestThresh link tau := by
+  rw [tsHarvestThresh_def link]; exact Real.sqrt_nonneg _
 
 /-- Positivity of `tsHarvestThresh` for an admissible link, `0 < tau`, and
 `0 < (1 - τ) N P_e + P_circ`. -/
@@ -203,6 +216,7 @@ theorem tsHarvestThresh_pos {link : ZeRISLink} (hlink : AdmissibleLink link) {ta
   exact Real.sqrt_pos.mpr (div_pos hP hden)
 
 /-- Rate threshold `w₄ = √((2 ^ (R_thr / (1 - τ)) - 1) / (γ_t G ℓ))` for TS. -/
+@[expose]
 noncomputable def tsRateThresh (link : ZeRISLink) (tau Rthr : ℝ) : ℝ :=
   √(((2 : ℝ) ^ (Rthr / (1 - tau)) - 1) / (link.snr * link.gain * link.pathLoss))
 
@@ -213,7 +227,8 @@ theorem tsRateThresh_def (link : ZeRISLink) (tau Rthr : ℝ) :
 
 /-- Nonnegativity of `tsRateThresh`. -/
 theorem tsRateThresh_nonneg (link : ZeRISLink) (tau Rthr : ℝ) :
-    0 ≤ tsRateThresh link tau Rthr := Real.sqrt_nonneg _
+    0 ≤ tsRateThresh link tau Rthr := by
+  rw [tsRateThresh_def link]; exact Real.sqrt_nonneg _
 
 /-- Positivity of `tsRateThresh` for an admissible link when `tau < 1` and `0 < Rthr`. -/
 theorem tsRateThresh_pos {link : ZeRISLink} (hlink : AdmissibleLink link) {tau Rthr : ℝ}
@@ -223,6 +238,7 @@ theorem tsRateThresh_pos {link : ZeRISLink} (hlink : AdmissibleLink link) {tau R
     (hlink_rate_coeff hlink))
 
 /-- Harvested-energy threshold `w₅ = √((N₂ P_e + P_circ) / (ζ P_t G_t ℓ₁))` for ES. -/
+@[expose]
 noncomputable def esHarvestThresh (link : ZeRISLink) (N2 : ℕ) : ℝ :=
   √(((N2 : ℝ) * link.Pe + link.Pcirc) / (link.zeta * link.Pt * link.Gt * link.l1))
 
@@ -233,7 +249,8 @@ theorem esHarvestThresh_def (link : ZeRISLink) (N2 : ℕ) :
 
 /-- Nonnegativity of `esHarvestThresh`. -/
 theorem esHarvestThresh_nonneg (link : ZeRISLink) (N2 : ℕ) :
-    0 ≤ esHarvestThresh link N2 := Real.sqrt_nonneg _
+    0 ≤ esHarvestThresh link N2 := by
+  rw [esHarvestThresh_def link]; exact Real.sqrt_nonneg _
 
 /-- Positivity of `esHarvestThresh` for an admissible link when `0 < N₂ P_e + P_circ`. -/
 theorem esHarvestThresh_pos {link : ZeRISLink} (hlink : AdmissibleLink link) {N2 : ℕ}
@@ -241,6 +258,7 @@ theorem esHarvestThresh_pos {link : ZeRISLink} (hlink : AdmissibleLink link) {N2
   Real.sqrt_pos.mpr (div_pos hP (hlink_eh_coeff hlink))
 
 /-- Rate threshold `w₆ = √((2 ^ R_thr - 1) / (γ_t G ℓ))` for ES. -/
+@[expose]
 noncomputable def esRateThresh (link : ZeRISLink) (Rthr : ℝ) : ℝ :=
   √(((2 : ℝ) ^ Rthr - 1) / (link.snr * link.gain * link.pathLoss))
 
@@ -251,7 +269,8 @@ theorem esRateThresh_def (link : ZeRISLink) (Rthr : ℝ) :
 
 /-- Nonnegativity of `esRateThresh`. -/
 theorem esRateThresh_nonneg (link : ZeRISLink) (Rthr : ℝ) :
-    0 ≤ esRateThresh link Rthr := Real.sqrt_nonneg _
+    0 ≤ esRateThresh link Rthr := by
+  rw [esRateThresh_def link]; exact Real.sqrt_nonneg _
 
 /-- Positivity of `esRateThresh` for an admissible link when `0 < Rthr`. -/
 theorem esRateThresh_pos {link : ZeRISLink} (hlink : AdmissibleLink link) {Rthr : ℝ}
@@ -322,16 +341,26 @@ theorem esEnergyHarvested_le_esEnergyReq_iff_bs {link : ZeRISLink}
   simpa only [mul_assoc] using eh_le_iff hlink.T_pos (hlink_eh_coeff hlink) (Nat.cast_nonneg _)
     (add_nonneg (mul_nonneg (Nat.cast_nonneg _) hlink.Pe_nonneg) hlink.Pcirc_nonneg)
 
-/-- Element Splitting data-rate outage equivalence:
-`R_ES ≤ R_thr ↔ ∑_{i ≥ N₁} ‖h₁ᵢ‖ ‖h₂ᵢ‖ ≤ w₆`. -/
+/-- Element Splitting data-rate outage equivalence for arbitrary positive bandwidth `B`:
+`R_ES ≤ R_thr ↔ ∑_{i ≥ N₁} ‖h₁ᵢ‖ ‖h₂ᵢ‖ ≤ w₆(R_thr / B)`. -/
+theorem esRate_le_iff_of_pos {link : ZeRISLink} (hlink : AdmissibleLink link) {B : ℝ}
+    (hB : 0 < B) (N1 : ℕ) {Rthr : ℝ} (hR : 0 ≤ Rthr) (h1 h2 : Fin link.N → ℂ) :
+    esRate link B N1 h1 h2 ≤ Rthr ↔
+      (∑ i ∈ Finset.univ.filter (fun i : Fin link.N ↦ N1 ≤ i.1), ‖h1 i‖ * ‖h2 i‖) ≤
+        esRateThresh link (Rthr / B) := by
+  rw [esRate_eq_logb_sum, esRateThresh_def, ← le_div_iff₀' hB]
+  exact logb_two_one_add_mul_sq_le_iff (hlink_rate_coeff hlink)
+    (Finset.sum_nonneg fun i _ ↦ mul_nonneg (norm_nonneg _) (norm_nonneg _))
+    (div_nonneg hR hB.le)
+
+/-- Element Splitting data-rate outage equivalence at normalized bandwidth `B = 1` (bit/s/Hz):
+`R_ES(B = 1) ≤ R_thr ↔ ∑_{i ≥ N₁} ‖h₁ᵢ‖ ‖h₂ᵢ‖ ≤ w₆`. -/
 theorem esRate_le_iff {link : ZeRISLink} (hlink : AdmissibleLink link) (N1 : ℕ)
     {Rthr : ℝ} (hR : 0 ≤ Rthr) (h1 h2 : Fin link.N → ℂ) :
-    esRate link N1 h1 h2 ≤ Rthr ↔
+    esRate link 1 N1 h1 h2 ≤ Rthr ↔
       (∑ i ∈ Finset.univ.filter (fun i : Fin link.N ↦ N1 ≤ i.1), ‖h1 i‖ * ‖h2 i‖) ≤
         esRateThresh link Rthr := by
-  rw [esRate_eq_logb_sum, esRateThresh_def]
-  exact logb_two_one_add_mul_sq_le_iff (hlink_rate_coeff hlink)
-    (Finset.sum_nonneg fun i _ ↦ mul_nonneg (norm_nonneg _) (norm_nonneg _)) hR
+  simpa only [div_one] using esRate_le_iff_of_pos hlink one_pos N1 hR h1 h2
 
 /-- UE-side Power Splitting energy-outage event equivalence under constant LoS phase
 `arg(h₂ᵢ) = theta2`: `Q_PS ≤ E_PS ↔ ∑ i, ‖h₁ᵢ‖ ≤ w₁`. -/
@@ -389,6 +418,7 @@ theorem esEnergyHarvested_le_esEnergyReq_iff_ue {link : ZeRISLink}
 /-! ### 2. Closed-Form Outage Approximations, Errata Variants, and Energy Efficiencies -/
 
 /-- Closed-form analytical joint outage approximation for BS-side PS. -/
+@[expose]
 noncomputable def bsPSOutageApprox (link : ZeRISLink) (rho Rthr m Omega kappa : ℝ) : ℝ :=
   let K := riceFactorApprox m
   let f1 := foldedNormalCdfExpr (abdiPhasorMean link.N K kappa) (abdiPhasorVar link.N K kappa)
@@ -409,6 +439,7 @@ theorem bsPSOutageApprox_def (link : ZeRISLink) (rho Rthr m Omega kappa : ℝ) :
   rfl
 
 /-- BS-side PS outage approximation variant using `abdiPhasorVarPaperEq21`. -/
+@[expose]
 noncomputable def bsPSOutagePaperEq21 (link : ZeRISLink) (rho Rthr m Omega kappa : ℝ) : ℝ :=
   let K := riceFactorApprox m
   let f1 := foldedNormalCdfExpr (abdiPhasorMean link.N K kappa)
@@ -418,11 +449,13 @@ noncomputable def bsPSOutagePaperEq21 (link : ZeRISLink) (rho Rthr m Omega kappa
   f1 + f2 - f1 * f2
 
 /-- Gamma shape parameter variant `N (Γ(m + 1/2) / m)² / (m - (Γ(m + 1/2) / m)²)`. -/
+@[expose]
 noncomputable def nakagamiSumShapePaperEq18 (N : ℕ) (m : ℝ) : ℝ :=
   (N : ℝ) * (Real.Gamma (m + 1 / 2) / m) ^ 2 / (m - (Real.Gamma (m + 1 / 2) / m) ^ 2)
 
 /-- BS-side PS outage approximation variant using `nakagamiSumShapePaperEq18` and
 `abdiPhasorVarPaperEq21`. -/
+@[expose]
 noncomputable def bsPSOutagePaperEq17 (link : ZeRISLink) (rho Rthr m Omega kappa : ℝ) : ℝ :=
   let K := riceFactorApprox m
   let f1 := foldedNormalCdfExpr (abdiPhasorMean link.N K kappa)
@@ -432,6 +465,7 @@ noncomputable def bsPSOutagePaperEq17 (link : ZeRISLink) (rho Rthr m Omega kappa
   f1 + f2 - f1 * f2
 
 /-- Closed-form analytical joint outage approximation for BS-side TS. -/
+@[expose]
 noncomputable def bsTSOutageApprox (link : ZeRISLink) (tau Rthr m Omega : ℝ) : ℝ :=
   if (link.N : ℝ) ≤ tsHarvestThresh link tau then 1
   else TauCeti.regularizedGamma (nakagamiSumShape link.N m)
@@ -446,12 +480,14 @@ theorem bsTSOutageApprox_def (link : ZeRISLink) (tau Rthr m Omega : ℝ) :
   rfl
 
 /-- BS-side TS outage approximation variant using strict inequality `N < w₃`. -/
+@[expose]
 noncomputable def bsTSOutagePaperEq25 (link : ZeRISLink) (tau Rthr m Omega : ℝ) : ℝ :=
   if (link.N : ℝ) < tsHarvestThresh link tau then 1
   else TauCeti.regularizedGamma (nakagamiSumShape link.N m)
     (tsRateThresh link tau Rthr / nakagamiSumScale m Omega)
 
 /-- Closed-form analytical joint outage approximation for BS-side ES. -/
+@[expose]
 noncomputable def bsESOutageApprox (link : ZeRISLink) (N1 N2 : ℕ) (Rthr m Omega : ℝ) : ℝ :=
   if (N1 : ℝ) ≤ esHarvestThresh link N2 then 1
   else nakagamiCdfExpr (esShape N2 m Omega) (esSecondMoment N2 m Omega) (esRateThresh link Rthr)
@@ -465,11 +501,13 @@ theorem bsESOutageApprox_def (link : ZeRISLink) (N1 N2 : ℕ) (Rthr m Omega : �
   rfl
 
 /-- BS-side ES outage approximation variant using strict inequality `N₁ < w₅`. -/
+@[expose]
 noncomputable def bsESOutagePaperEq28 (link : ZeRISLink) (N1 N2 : ℕ) (Rthr m Omega : ℝ) : ℝ :=
   if (N1 : ℝ) < esHarvestThresh link N2 then 1
   else nakagamiCdfExpr (esShape N2 m Omega) (esSecondMoment N2 m Omega) (esRateThresh link Rthr)
 
 /-- Closed-form analytical joint outage approximation for UE-side PS. -/
+@[expose]
 noncomputable def uePSOutageApprox (link : ZeRISLink) (rho Rthr m Omega : ℝ) : ℝ :=
   TauCeti.regularizedGamma (nakagamiSumShape link.N m)
     (max (psHarvestThresh link rho) (psRateThresh link rho Rthr) / nakagamiSumScale m Omega)
@@ -483,6 +521,7 @@ theorem uePSOutageApprox_def (link : ZeRISLink) (rho Rthr m Omega : ℝ) :
   rfl
 
 /-- Closed-form analytical joint outage approximation for UE-side TS. -/
+@[expose]
 noncomputable def ueTSOutageApprox (link : ZeRISLink) (tau Rthr m Omega : ℝ) : ℝ :=
   TauCeti.regularizedGamma (nakagamiSumShape link.N m)
     (max (tsHarvestThresh link tau) (tsRateThresh link tau Rthr) / nakagamiSumScale m Omega)
@@ -496,6 +535,7 @@ theorem ueTSOutageApprox_def (link : ZeRISLink) (tau Rthr m Omega : ℝ) :
   rfl
 
 /-- Closed-form analytical joint outage approximation for UE-side ES. -/
+@[expose]
 noncomputable def ueESOutageApprox (link : ZeRISLink) (N1 N2 : ℕ) (Rthr m Omega : ℝ) : ℝ :=
   let f1 := nakagamiCdfExpr (esShape N1 m Omega) (esSecondMoment N1 m Omega)
     (esHarvestThresh link N2)
@@ -573,10 +613,196 @@ theorem ueESOutageApprox_le_one (link : ZeRISLink) (N1 N2 : ℕ) (Rthr m Omega :
     ueESOutageApprox link N1 N2 Rthr m Omega ≤ 1 :=
   union_prob_le_one (TauCeti.regularizedGamma_le_one _ _) (TauCeti.regularizedGamma_le_one _ _)
 
-/-! ### Errata Comparison Theorems -/
+/-! ### Formalization Notes Comparison Theorems -/
+
+private lemma regularizedGamma_strictAnti_left {a1 a2 x : ℝ} (ha1 : 0 < a1) (ha : a1 < a2)
+    (hx : 0 < x) :
+    TauCeti.regularizedGamma a2 x < TauCeti.regularizedGamma a1 x := by
+  have ha2 : 0 < a2 := ha1.trans ha
+  have hG1 : 0 < Real.Gamma a1 := Real.Gamma_pos_of_pos ha1
+  have hG2 : 0 < Real.Gamma a2 := Real.Gamma_pos_of_pos ha2
+  have hg1_pos : 0 < TauCeti.lowerIncompleteGamma a1 x := by
+    have hr := TauCeti.regularizedGamma_pos ha1 hx
+    rw [TauCeti.regularizedGamma_eq_div] at hr
+    exact (div_pos_iff_of_pos_right hG1).mp hr
+  have hg1_lt : TauCeti.lowerIncompleteGamma a1 x < Real.Gamma a1 := by
+    have hr := TauCeti.regularizedGamma_lt_one a1 x
+    rw [TauCeti.regularizedGamma_eq_div] at hr
+    exact (div_lt_one hG1).mp hr
+  have hI1 : IntervalIntegrable (fun t : ℝ ↦ t ^ (a1 - 1) * Real.exp (-t))
+      MeasureTheory.volume 0 x :=
+    TauCeti.intervalIntegrable_rpow_mul_exp_neg (by linarith) 0 x
+  have hI2 : IntervalIntegrable (fun t : ℝ ↦ t ^ (a2 - 1) * Real.exp (-t))
+      MeasureTheory.volume 0 x :=
+    TauCeti.intervalIntegrable_rpow_mul_exp_neg (by linarith) 0 x
+  have hI1_on : MeasureTheory.IntegrableOn
+      (fun t : ℝ ↦ t ^ (a1 - 1) * Real.exp (-t)) (Set.Ioc 0 x) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hx.le).mp hI1
+  have hI2_on : MeasureTheory.IntegrableOn
+      (fun t : ℝ ↦ t ^ (a2 - 1) * Real.exp (-t)) (Set.Ioc 0 x) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hx.le).mp hI2
+  have hdiff_int : MeasureTheory.IntegrableOn
+      (fun t : ℝ ↦ x ^ (a2 - a1) * (t ^ (a1 - 1) * Real.exp (-t)) -
+        t ^ (a2 - 1) * Real.exp (-t)) (Set.Ioc 0 x) :=
+    (hI1_on.const_mul _).sub hI2_on
+  have hdiff_nonneg : ∀ t ∈ Set.Ioc (0 : ℝ) x,
+      0 ≤ x ^ (a2 - a1) * (t ^ (a1 - 1) * Real.exp (-t)) -
+        t ^ (a2 - 1) * Real.exp (-t) := by
+    intro t ht
+    have hpow : t ^ (a2 - 1) = t ^ (a2 - a1) * t ^ (a1 - 1) := by
+      rw [← Real.rpow_add ht.1]; ring_nf
+    have hle : t ^ (a2 - a1) ≤ x ^ (a2 - a1) :=
+      Real.rpow_le_rpow ht.1.le ht.2 (sub_pos.mpr ha).le
+    have hfac : 0 ≤ t ^ (a1 - 1) * Real.exp (-t) :=
+      mul_nonneg (Real.rpow_nonneg ht.1.le _) (Real.exp_pos _).le
+    rw [hpow]
+    nlinarith
+  set c : ℝ := (x ^ (a2 - a1) - (x / 2) ^ (a2 - a1)) *
+      (min ((x / 4) ^ (a1 - 1)) ((x / 2) ^ (a1 - 1)) * Real.exp (-(x / 2)))
+  have hc_pos : 0 < c := by
+    have h1 : (x / 2) ^ (a2 - a1) < x ^ (a2 - a1) :=
+      Real.rpow_lt_rpow (by positivity) (by linarith) (sub_pos.mpr ha)
+    have h2 : 0 < min ((x / 4) ^ (a1 - 1)) ((x / 2) ^ (a1 - 1)) :=
+      lt_min (Real.rpow_pos_of_pos (by positivity) _) (Real.rpow_pos_of_pos (by positivity) _)
+    exact mul_pos (sub_pos.mpr h1) (mul_pos h2 (Real.exp_pos _))
+  have hsub_le : ∀ t ∈ Set.Ioc (x / 4) (x / 2),
+      c ≤ x ^ (a2 - a1) * (t ^ (a1 - 1) * Real.exp (-t)) -
+        t ^ (a2 - 1) * Real.exp (-t) := by
+    intro t ht
+    have ht0 : 0 < t := lt_trans (by positivity) ht.1
+    have hpow : t ^ (a2 - 1) = t ^ (a2 - a1) * t ^ (a1 - 1) := by
+      rw [← Real.rpow_add ht0]; ring_nf
+    have h1 : x ^ (a2 - a1) - (x / 2) ^ (a2 - a1) ≤ x ^ (a2 - a1) - t ^ (a2 - a1) :=
+      sub_le_sub_left (Real.rpow_le_rpow ht0.le ht.2 (sub_pos.mpr ha).le) _
+    have hexp : Real.exp (-(x / 2)) ≤ Real.exp (-t) :=
+      Real.exp_le_exp.mpr (by linarith [ht.2])
+    have hrp : min ((x / 4) ^ (a1 - 1)) ((x / 2) ^ (a1 - 1)) ≤ t ^ (a1 - 1) := by
+      rcases le_or_gt 0 (a1 - 1) with h_nn | h_neg
+      · exact (min_le_left _ _).trans (Real.rpow_le_rpow (by positivity) ht.1.le h_nn)
+      · exact (min_le_right _ _).trans (Real.rpow_le_rpow_of_nonpos ht0 ht.2 h_neg.le)
+    have hfac : min ((x / 4) ^ (a1 - 1)) ((x / 2) ^ (a1 - 1)) * Real.exp (-(x / 2)) ≤
+        t ^ (a1 - 1) * Real.exp (-t) :=
+      mul_le_mul hrp hexp (by positivity) (by positivity)
+    rw [hpow, show x ^ (a2 - a1) * (t ^ (a1 - 1) * Real.exp (-t)) -
+        t ^ (a2 - a1) * t ^ (a1 - 1) * Real.exp (-t) =
+        (x ^ (a2 - a1) - t ^ (a2 - a1)) * (t ^ (a1 - 1) * Real.exp (-t)) by ring]
+    exact mul_le_mul h1 hfac (by positivity) (sub_nonneg.mpr
+      (Real.rpow_le_rpow ht0.le (by linarith [ht.2]) (sub_pos.mpr ha).le))
+  have hsub_subset : Set.Ioc (x / 4) (x / 2) ⊆ Set.Ioc 0 x := fun t ht ↦
+    ⟨lt_trans (by positivity) ht.1, ht.2.trans (by linarith)⟩
+  have hsub_int : MeasureTheory.IntegrableOn
+      (fun t : ℝ ↦ x ^ (a2 - a1) * (t ^ (a1 - 1) * Real.exp (-t)) -
+        t ^ (a2 - 1) * Real.exp (-t)) (Set.Ioc (x / 4) (x / 2)) :=
+    hdiff_int.mono_set hsub_subset
+  have hpos_sub : 0 < ∫ t in Set.Ioc (x / 4) (x / 2),
+      (x ^ (a2 - a1) * (t ^ (a1 - 1) * Real.exp (-t)) -
+        t ^ (a2 - 1) * Real.exp (-t)) := by
+    have hconst : ∫ _t in Set.Ioc (x / 4) (x / 2), c = (x / 2 - x / 4) * c := by
+      rw [MeasureTheory.setIntegral_const, Real.volume_real_Ioc_of_le (by linarith), smul_eq_mul]
+    have hmono : ∫ _t in Set.Ioc (x / 4) (x / 2), c ≤
+        ∫ t in Set.Ioc (x / 4) (x / 2),
+          (x ^ (a2 - a1) * (t ^ (a1 - 1) * Real.exp (-t)) -
+            t ^ (a2 - 1) * Real.exp (-t)) :=
+      MeasureTheory.setIntegral_mono_on
+        (MeasureTheory.integrableOn_const (hs := by simp))
+        hsub_int measurableSet_Ioc hsub_le
+    have hc_mul : 0 < (x / 2 - x / 4) * c := mul_pos (by linarith) hc_pos
+    linarith
+  have hpos_all : 0 < ∫ t in Set.Ioc 0 x,
+      (x ^ (a2 - a1) * (t ^ (a1 - 1) * Real.exp (-t)) -
+        t ^ (a2 - 1) * Real.exp (-t)) := by
+    have hset : ∫ t in Set.Ioc (x / 4) (x / 2),
+        (x ^ (a2 - a1) * (t ^ (a1 - 1) * Real.exp (-t)) -
+          t ^ (a2 - 1) * Real.exp (-t)) ≤
+        ∫ t in Set.Ioc 0 x,
+          (x ^ (a2 - a1) * (t ^ (a1 - 1) * Real.exp (-t)) -
+            t ^ (a2 - 1) * Real.exp (-t)) :=
+      MeasureTheory.setIntegral_mono_set hdiff_int
+        (MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioc hdiff_nonneg)
+        (Filter.Eventually.of_forall hsub_subset)
+    linarith
+  have hlow_lt : TauCeti.lowerIncompleteGamma a2 x <
+      x ^ (a2 - a1) * TauCeti.lowerIncompleteGamma a1 x := by
+    rw [TauCeti.lowerIncompleteGamma_eq_integral hx.le,
+      TauCeti.lowerIncompleteGamma_eq_integral hx.le,
+      intervalIntegral.integral_of_le hx.le, intervalIntegral.integral_of_le hx.le]
+    rw [MeasureTheory.integral_sub (hI1_on.const_mul _) hI2_on,
+      MeasureTheory.integral_const_mul] at hpos_all
+    linarith
+  have htail_le_y : ∀ y : ℝ, x ≤ y →
+      x ^ (a2 - a1) * (TauCeti.lowerIncompleteGamma a1 y - TauCeti.lowerIncompleteGamma a1 x) ≤
+        TauCeti.lowerIncompleteGamma a2 y - TauCeti.lowerIncompleteGamma a2 x := by
+    intro y hxy
+    have hy0 : 0 ≤ y := hx.le.trans hxy
+    have hI1y : IntervalIntegrable (fun t : ℝ ↦ t ^ (a1 - 1) * Real.exp (-t))
+        MeasureTheory.volume x y :=
+      TauCeti.intervalIntegrable_rpow_mul_exp_neg (by linarith) x y
+    have hI2y : IntervalIntegrable (fun t : ℝ ↦ t ^ (a2 - 1) * Real.exp (-t))
+        MeasureTheory.volume x y :=
+      TauCeti.intervalIntegrable_rpow_mul_exp_neg (by linarith) x y
+    have hsplit1 : TauCeti.lowerIncompleteGamma a1 y - TauCeti.lowerIncompleteGamma a1 x =
+        ∫ t in x..y, t ^ (a1 - 1) * Real.exp (-t) := by
+      rw [TauCeti.lowerIncompleteGamma_eq_integral hy0,
+        TauCeti.lowerIncompleteGamma_eq_integral hx.le,
+        ← intervalIntegral.integral_add_adjacent_intervals hI1 hI1y]
+      ring
+    have hsplit2 : TauCeti.lowerIncompleteGamma a2 y - TauCeti.lowerIncompleteGamma a2 x =
+        ∫ t in x..y, t ^ (a2 - 1) * Real.exp (-t) := by
+      rw [TauCeti.lowerIncompleteGamma_eq_integral hy0,
+        TauCeti.lowerIncompleteGamma_eq_integral hx.le,
+        ← intervalIntegral.integral_add_adjacent_intervals hI2 hI2y]
+      ring
+    rw [hsplit1, hsplit2, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_mono_on hxy (hI1y.const_mul _) hI2y fun t ht ↦ ?_
+    have ht0 : 0 < t := lt_of_lt_of_le hx ht.1
+    have hpow : t ^ (a2 - 1) = t ^ (a2 - a1) * t ^ (a1 - 1) := by
+      rw [← Real.rpow_add ht0]; ring_nf
+    have hle : x ^ (a2 - a1) ≤ t ^ (a2 - a1) :=
+      Real.rpow_le_rpow hx.le ht.1 (sub_pos.mpr ha).le
+    have hfac : 0 ≤ t ^ (a1 - 1) * Real.exp (-t) := by positivity
+    rw [hpow]
+    nlinarith
+  have htail_le :
+      x ^ (a2 - a1) * (Real.Gamma a1 - TauCeti.lowerIncompleteGamma a1 x) ≤
+        Real.Gamma a2 - TauCeti.lowerIncompleteGamma a2 x := by
+    have hL : Filter.Tendsto
+        (fun y : ℝ ↦ x ^ (a2 - a1) *
+          (TauCeti.lowerIncompleteGamma a1 y - TauCeti.lowerIncompleteGamma a1 x))
+        Filter.atTop
+        (𝓝 (x ^ (a2 - a1) * (Real.Gamma a1 - TauCeti.lowerIncompleteGamma a1 x))) :=
+      ((TauCeti.tendsto_lowerIncompleteGamma_atTop ha1).sub_const _).const_mul _
+    have hR : Filter.Tendsto
+        (fun y : ℝ ↦ TauCeti.lowerIncompleteGamma a2 y - TauCeti.lowerIncompleteGamma a2 x)
+        Filter.atTop
+        (𝓝 (Real.Gamma a2 - TauCeti.lowerIncompleteGamma a2 x)) :=
+      (TauCeti.tendsto_lowerIncompleteGamma_atTop ha2).sub_const _
+    exact le_of_tendsto_of_tendsto hL hR (Filter.eventually_atTop.mpr ⟨x, htail_le_y⟩)
+  have h1 : TauCeti.lowerIncompleteGamma a2 x *
+      (Real.Gamma a1 - TauCeti.lowerIncompleteGamma a1 x) <
+      (x ^ (a2 - a1) * TauCeti.lowerIncompleteGamma a1 x) *
+        (Real.Gamma a1 - TauCeti.lowerIncompleteGamma a1 x) :=
+    mul_lt_mul_of_pos_right hlow_lt (sub_pos.mpr hg1_lt)
+  have h2 : (x ^ (a2 - a1) * TauCeti.lowerIncompleteGamma a1 x) *
+      (Real.Gamma a1 - TauCeti.lowerIncompleteGamma a1 x) ≤
+      TauCeti.lowerIncompleteGamma a1 x *
+        (Real.Gamma a2 - TauCeti.lowerIncompleteGamma a2 x) := by
+    have hmul : (x ^ (a2 - a1) * TauCeti.lowerIncompleteGamma a1 x) *
+        (Real.Gamma a1 - TauCeti.lowerIncompleteGamma a1 x) =
+        TauCeti.lowerIncompleteGamma a1 x *
+          (x ^ (a2 - a1) * (Real.Gamma a1 - TauCeti.lowerIncompleteGamma a1 x)) := by ring
+    rw [hmul]
+    exact mul_le_mul_of_nonneg_left htail_le hg1_pos.le
+  have hcross : TauCeti.lowerIncompleteGamma a2 x * Real.Gamma a1 <
+      TauCeti.lowerIncompleteGamma a1 x * Real.Gamma a2 := by linarith
+  rw [TauCeti.regularizedGamma_eq_div, TauCeti.regularizedGamma_eq_div]
+  exact (div_lt_div_iff₀ hG2 hG1).mpr hcross
 
 /-- Under Rayleigh NLoS propagation (`m = 1`, `κ = 0`) and `R_thr = 0`, `bsPSOutagePaperEq21`
-vanishes identically whenever `0 < w₁`, whereas `bsPSOutageApprox` is strictly positive. -/
+vanishes under Lean's `/ 0` totalization of `foldedNormalCdfExpr` at `σ² = 0` whenever `0 < w₁`,
+whereas `bsPSOutageApprox` is strictly positive. See
+`abdiPhasorVarPaperEq21_lt_abdiPhasorVar_rayleigh`, `tendsto_foldedNormalCdfExpr_zero_nhdsGT`, and
+`bsPSOutagePaperEq21_lt_bsPSOutageApprox` for the non-totalized variance, `σ² → 0⁺` limit, and
+positive-variance outage comparisons. -/
 theorem bsPSOutagePaperEq21_lt_bsPSOutageApprox_rayleigh {link : ZeRISLink}
     (hlink : AdmissibleLink link) {rho Omega : ℝ} (hrho : 0 < rho)
     (hP : 0 < (link.N : ℝ) * link.Pe + link.Pcirc) :
@@ -604,9 +830,192 @@ theorem bsPSOutagePaperEq21_lt_bsPSOutageApprox_rayleigh {link : ZeRISLink}
   rw [hp, ha]
   exact TauCeti.Real.erf_pos (div_pos hw1 hsqrtN)
 
+/-- Under Rayleigh NLoS propagation (`m = 1`, `κ = 0`), Proposition 1's printed variance
+`abdiPhasorVarPaperEq21` evaluates to `0`, whereas the true folded-normal variance `abdiPhasorVar`
+is strictly positive (`N / 2 > 0`). -/
+theorem abdiPhasorVarPaperEq21_lt_abdiPhasorVar_rayleigh {N : ℕ} (hN : 0 < N) :
+    abdiPhasorVarPaperEq21 N (riceFactorApprox 1) 0 = 0 ∧
+      abdiPhasorVarPaperEq21 N (riceFactorApprox 1) 0 <
+        abdiPhasorVar N (riceFactorApprox 1) 0 := by
+  have hK : riceFactorApprox 1 = 0 := by rw [riceFactorApprox_def]; norm_num
+  have hvar0 : abdiPhasorVarPaperEq21 N (riceFactorApprox 1) 0 = 0 := by
+    rw [hK, abdiPhasorVarPaperEq21_def, abdiTrigMoment_def]; norm_num
+  have hvar1 : 0 < abdiPhasorVar N (riceFactorApprox 1) 0 :=
+    hK ▸ abdiPhasorVar_pos hN le_rfl le_rfl
+  exact ⟨hvar0, by rw [hvar0]; exact hvar1⟩
+
+/-- Under Rayleigh NLoS (`μ = 0`) and positive harvesting threshold (`0 < w₁`), Proposition 1's
+folded-normal CDF expression `foldedNormalCdfExpr 0 s2 w₁` tends to `1` as the variance parameter
+`s2 → 0⁺`, formally establishing the `σ² = 0` singularity limit. -/
+theorem tendsto_foldedNormalCdfExpr_zero_nhdsGT {w1 : ℝ} (hw1 : 0 < w1) :
+    Filter.Tendsto (fun s2 : ℝ ↦ foldedNormalCdfExpr 0 s2 w1) (𝓝[>] 0) (𝓝 1) := by
+  have hsqrt0 : Filter.Tendsto (fun s2 : ℝ ↦ √(2 * s2)) (𝓝[>] 0) (𝓝 0) := by
+    have hc : ContinuousAt (fun s2 : ℝ ↦ √(2 * s2)) 0 :=
+      (Real.continuous_sqrt.comp (continuous_const.mul continuous_id)).continuousAt
+    simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
+  have hsqrt : Filter.Tendsto (fun s2 : ℝ ↦ √(2 * s2)) (𝓝[>] 0) (𝓝[>] 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hsqrt0
+      (eventually_nhdsWithin_of_forall fun s2 (hs2 : 0 < s2) ↦
+        Real.sqrt_pos.mpr (mul_pos two_pos hs2))
+  have hdiv : Filter.Tendsto (fun s2 : ℝ ↦ w1 / √(2 * s2)) (𝓝[>] 0) Filter.atTop := by
+    simpa [div_eq_mul_inv] using
+      Filter.Tendsto.const_mul_atTop hw1 (Filter.Tendsto.inv_tendsto_nhdsGT_zero hsqrt)
+  have herf : Filter.Tendsto (fun s2 : ℝ ↦ TauCeti.Real.erf (w1 / √(2 * s2)))
+      (𝓝[>] 0) (𝓝 1) :=
+    TauCeti.Real.tendsto_erf_atTop.comp hdiv
+  refine herf.congr fun s2 ↦ ?_
+  rw [foldedNormalCdfExpr_def, add_zero, sub_zero]
+  ring
+
+/-- For `m ≥ 2` and `0 < κ`, `2 φ₁² > 1`, so both `abdiPhasorVar` and `abdiPhasorVarPaperEq21`
+are strictly positive and `abdiPhasorVar < abdiPhasorVarPaperEq21`. -/
+theorem abdiPhasorVar_lt_paperEq21_of_ge_two {N : ℕ} (hN : 0 < N) {m kappa : ℝ}
+    (hm : 2 ≤ m) (hkappa : 0 < kappa) :
+    0 < abdiPhasorVar N (riceFactorApprox m) kappa ∧
+      abdiPhasorVar N (riceFactorApprox m) kappa <
+        abdiPhasorVarPaperEq21 N (riceFactorApprox m) kappa := by
+  have hm1 : 1 ≤ m := by linarith
+  have hK : 0 ≤ riceFactorApprox m := riceFactorApprox_nonneg hm1
+  have hvar_pos : 0 < abdiPhasorVar N (riceFactorApprox m) kappa :=
+    abdiPhasorVar_pos hN hK hkappa.le
+  have hfrac : √(1 / 2) ≤ riceFactorApprox m / (riceFactorApprox m + 1) := by
+    rw [riceFactorApprox_div_add_one hm1]
+    exact Real.sqrt_le_sqrt (by
+      have hinv : m⁻¹ ≤ (2 : ℝ)⁻¹ := inv_anti₀ (by norm_num) hm
+      linarith [show 1 / m = m⁻¹ from one_div m])
+  have hI1 : 0 < Real.besselI ((1 : ℕ) : ℝ) kappa :=
+    Real.besselI_pos (by norm_num) hkappa
+  have hI0 : 0 < Real.besselI 0 kappa := Real.besselI_zero_left_pos kappa
+  have hphi1_gt : √(1 / 2) < abdiTrigMoment (riceFactorApprox m) kappa 1 := by
+    rw [abdiTrigMoment_def]
+    have hterm : 0 < Real.besselI ((1 : ℕ) : ℝ) kappa /
+        (Real.besselI 0 kappa * (riceFactorApprox m + 1)) := by
+      positivity
+    linarith
+  have hsq : 1 < 2 * abdiTrigMoment (riceFactorApprox m) kappa 1 ^ 2 := by
+    have h1 : (√(1 / 2)) ^ 2 < abdiTrigMoment (riceFactorApprox m) kappa 1 ^ 2 :=
+      pow_lt_pow_left₀ hphi1_gt (Real.sqrt_nonneg _) (by norm_num)
+    rw [Real.sq_sqrt (by norm_num)] at h1
+    linarith
+  have hsub : 0 < abdiPhasorVarPaperEq21 N (riceFactorApprox m) kappa -
+      abdiPhasorVar N (riceFactorApprox m) kappa := by
+    rw [abdiPhasorVarPaperEq21_sub_abdiPhasorVar]
+    have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+    nlinarith
+  exact ⟨hvar_pos, sub_pos.mp hsub⟩
+
+/-- At any in-domain point with `m ≥ 2`, `0 < κ`, `0 < ρ < 1`, `0 ≤ R_thr`, `0 < Ω`, and
+`abdiPhasorMean ≤ psHarvestThresh` (`μ ≤ w₁`), both variances are strictly positive and
+`bsPSOutagePaperEq21 < bsPSOutageApprox`. -/
+theorem bsPSOutagePaperEq21_lt_bsPSOutageApprox {link : ZeRISLink}
+    (hlink : AdmissibleLink link) {rho Rthr m Omega kappa : ℝ}
+    (hrho0 : 0 < rho) (hrho1 : rho < 1) (hR : 0 ≤ Rthr)
+    (hm : 2 ≤ m) (hOmega : 0 < Omega) (hkappa : 0 < kappa)
+    (hw1 : abdiPhasorMean link.N (riceFactorApprox m) kappa ≤ psHarvestThresh link rho) :
+    bsPSOutagePaperEq21 link rho Rthr m Omega kappa <
+      bsPSOutageApprox link rho Rthr m Omega kappa := by
+  set K : ℝ := riceFactorApprox m
+  set mu : ℝ := abdiPhasorMean link.N K kappa
+  set varTrue : ℝ := abdiPhasorVar link.N K kappa
+  set varPaper : ℝ := abdiPhasorVarPaperEq21 link.N K kappa
+  set w1 : ℝ := psHarvestThresh link rho
+  have hm1 : 1 ≤ m := by linarith
+  have hK : 0 ≤ K := riceFactorApprox_nonneg hm1
+  have hvar := abdiPhasorVar_lt_paperEq21_of_ge_two hlink.N_pos hm hkappa
+  have hvarTrue_pos : 0 < varTrue := hvar.1
+  have hvar_lt : varTrue < varPaper := hvar.2
+  have hvarPaper_pos : 0 < varPaper := hvarTrue_pos.trans hvar_lt
+  have hs_lt : √(2 * varTrue) < √(2 * varPaper) :=
+    Real.sqrt_lt_sqrt (by positivity) (by linarith)
+  have hs_true_pos : 0 < √(2 * varTrue) := Real.sqrt_pos.mpr (by positivity)
+  have hs_paper_pos : 0 < √(2 * varPaper) := Real.sqrt_pos.mpr (by positivity)
+  have hphi1_pos : 0 < abdiTrigMoment K kappa 1 := by
+    have hI1 : 0 < Real.besselI ((1 : ℕ) : ℝ) kappa := Real.besselI_pos (by norm_num) hkappa
+    have hI0 : 0 < Real.besselI 0 kappa := Real.besselI_zero_left_pos kappa
+    rw [abdiTrigMoment_def]
+    positivity
+  have hmu_pos : 0 < mu := mul_pos (Nat.cast_pos.mpr hlink.N_pos) hphi1_pos
+  have hplus_pos : 0 < w1 + mu := by linarith
+  have hminus_nn : 0 ≤ w1 - mu := sub_nonneg.mpr hw1
+  have harg1 : (w1 + mu) / √(2 * varPaper) < (w1 + mu) / √(2 * varTrue) :=
+    div_lt_div_of_pos_left hplus_pos hs_true_pos hs_lt
+  have harg2 : (w1 - mu) / √(2 * varPaper) ≤ (w1 - mu) / √(2 * varTrue) := by
+    rcases eq_or_lt_of_le hminus_nn with h0 | hpos
+    · rw [← h0, zero_div, zero_div]
+    · exact (div_lt_div_of_pos_left hpos hs_true_pos hs_lt).le
+  have hf1_lt : foldedNormalCdfExpr mu varPaper w1 < foldedNormalCdfExpr mu varTrue w1 := by
+    rw [foldedNormalCdfExpr_def, foldedNormalCdfExpr_def]
+    have he1 : TauCeti.Real.erf ((w1 + mu) / √(2 * varPaper)) <
+        TauCeti.Real.erf ((w1 + mu) / √(2 * varTrue)) :=
+      TauCeti.Real.strictMono_erf harg1
+    have he2 : TauCeti.Real.erf ((w1 - mu) / √(2 * varPaper)) ≤
+        TauCeti.Real.erf ((w1 - mu) / √(2 * varTrue)) :=
+      TauCeti.Real.strictMono_erf.monotone harg2
+    linarith
+  have hrho_pos : 0 < rho * (1 - rho) := mul_pos hrho0 (sub_pos.mpr hrho1)
+  have h2R : 0 ≤ (2 : ℝ) ^ Rthr - 1 := sub_nonneg.mpr (Real.one_le_rpow one_le_two hR)
+  have hscale : 0 < nakagamiSumScale m Omega := nakagamiSumScale_pos (by linarith) hOmega
+  set f2 : ℝ := TauCeti.regularizedGamma (nakagamiSumShape link.N m)
+      (psRateThresh link rho Rthr / nakagamiSumScale m Omega)
+  have hf2_lt : f2 < 1 := TauCeti.regularizedGamma_lt_one _ _
+  dsimp [bsPSOutagePaperEq21, bsPSOutageApprox]
+  change foldedNormalCdfExpr mu varPaper w1 + f2 - foldedNormalCdfExpr mu varPaper w1 * f2 <
+      foldedNormalCdfExpr mu varTrue w1 + f2 - foldedNormalCdfExpr mu varTrue w1 * f2
+  nlinarith [hrho_pos, h2R, hscale]
+
+/-- Concrete Table I in-domain witness (`m = 2`, `κ = 3`, `ρ = 1 / 4`, `R_thr = 1`, `Ω = 1`) for
+`bsPSOutagePaperEq21 < bsPSOutageApprox`. -/
+theorem bsPSOutagePaperEq21_lt_bsPSOutageApprox_table1 :
+    bsPSOutagePaperEq21 table1BSLink (1 / 4) 1 2 1 3 <
+      bsPSOutageApprox table1BSLink (1 / 4) 1 2 1 3 := by
+  refine bsPSOutagePaperEq21_lt_bsPSOutageApprox admissibleLink_table1BSLink (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
+  have hK : 0 ≤ riceFactorApprox 2 := riceFactorApprox_nonneg (by norm_num)
+  have hmu_le : abdiPhasorMean table1BSLink.N (riceFactorApprox 2) 3 ≤ (table1BSLink.N : ℝ) := by
+    rw [abdiPhasorMean_def]
+    exact mul_le_of_le_one_right (Nat.cast_nonneg _) (abdiTrigMoment_le_one hK (by norm_num) 1)
+  have hGt_lt : table1BSLink.Gt < (32 : ℝ) / 10 := by
+    rw [table1BSLink_def]
+    have h1 : (10 : ℝ) ^ ((4 : ℝ) / 10) ≤ (10 : ℝ) ^ ((1 : ℝ) / 2) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+    have h2 : (10 : ℝ) ^ ((1 : ℝ) / 2) < (32 : ℝ) / 10 := by
+      rw [← Real.sqrt_eq_rpow]
+      exact (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+    exact h1.trans_lt h2
+  have hl1_eq : table1BSLink.l1 = (10 : ℝ) ^ (-3 : ℤ) / 400 := by
+    rw [table1BSLink_def, linkPathLoss_def]; norm_num
+  have hden_pos : 0 < (1 / 4 : ℝ) * table1BSLink.zeta * table1BSLink.Pt * table1BSLink.Gt *
+      table1BSLink.l1 := by
+    have hz := admissibleLink_table1BSLink.zeta_pos
+    have hPt := admissibleLink_table1BSLink.Pt_pos
+    have hGt := admissibleLink_table1BSLink.Gt_pos
+    have hl1 := admissibleLink_table1BSLink.l1_pos
+    positivity
+  have hden_lt : (1 / 4 : ℝ) * table1BSLink.zeta * table1BSLink.Pt * table1BSLink.Gt *
+      table1BSLink.l1 < (65 : ℝ) / 100_000_000 := by
+    have hz : table1BSLink.zeta = (65 : ℝ) / 100 := by rw [table1BSLink_def]
+    have hPt : table1BSLink.Pt = (1 : ℝ) / 2 := by rw [table1BSLink_def]
+    rw [hz, hPt, hl1_eq]
+    nlinarith
+  have hnum_eq : (table1BSLink.N : ℝ) * table1BSLink.Pe + table1BSLink.Pcirc =
+      (5055 : ℝ) / 100_000 := by
+    rw [table1BSLink_def]; norm_num
+  have hN_le : (table1BSLink.N : ℝ) ≤ psHarvestThresh table1BSLink (1 / 4) := by
+    rw [psHarvestThresh_def]
+    refine Real.le_sqrt_of_sq_le ?_
+    rw [le_div_iff₀ hden_pos, hnum_eq]
+    have hN : (table1BSLink.N : ℝ) = 275 := by rw [table1BSLink_def]; norm_num
+    rw [hN]
+    nlinarith
+  exact hmu_le.trans hN_le
+
 /-- At `m = 1 / 2` with zero circuit/element power (`P_e = P_circ = 0`),
-`nakagamiSumShapePaperEq18` is negative and `bsPSOutagePaperEq17` vanishes identically, whereas
-`bsPSOutageApprox` is strictly positive for `0 < R_thr`. -/
+`nakagamiSumShapePaperEq18` is negative (`-(8 / 7) N < 0`), so under Lean's totalized
+`regularizedGamma` (at nonpositive shape) and `Real.sqrt` (at `-1 / 4`), `bsPSOutagePaperEq17`
+vanishes identically whereas `bsPSOutageApprox` is strictly positive for `0 < R_thr`.
+See `nakagamiSumShapePaperEq18_neg_half`, `nakagamiSumShapePaperEq18_lt_nakagamiSumShape_two`, and
+`bsPSOutageApprox_lt_bsPSOutagePaperEq17_two` for the non-totalized shape and `m = 2` outage
+comparisons. -/
 theorem bsPSOutagePaperEq17_lt_bsPSOutageApprox_half {link : ZeRISLink}
     (hlink : AdmissibleLink link) {rho Rthr Omega : ℝ} (hrho : rho < 1) (hR : 0 < Rthr)
     (hOmega : 0 < Omega) (hPe : link.Pe = 0) (hPcirc : link.Pcirc = 0) (kappa : ℝ) :
@@ -635,6 +1044,32 @@ theorem bsPSOutagePaperEq17_lt_bsPSOutageApprox_half {link : ZeRISLink}
   exact TauCeti.regularizedGamma_pos (nakagamiSumShape_pos hlink.N_pos (by norm_num))
     (div_pos (psRateThresh_pos hlink hrho hR) (nakagamiSumScale_pos (by norm_num) hOmega))
 
+/-- At `m = 1 / 2`, Proposition 1's printed formula `nakagamiSumShapePaperEq18` evaluates to
+`-(8 / 7) N < 0` for any `0 < N`. -/
+theorem nakagamiSumShapePaperEq18_neg_half {N : ℕ} (hN : 0 < N) :
+    nakagamiSumShapePaperEq18 N (1 / 2) = -(8 / 7) * (N : ℝ) ∧
+      nakagamiSumShapePaperEq18 N (1 / 2) < 0 := by
+  have heq : nakagamiSumShapePaperEq18 N (1 / 2) = -(8 / 7) * (N : ℝ) := by
+    rw [nakagamiSumShapePaperEq18, show (1 : ℝ) / 2 + 1 / 2 = 1 by norm_num, Real.Gamma_one]
+    ring
+  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  exact ⟨heq, by rw [heq]; linarith⟩
+
+/-- At `m = 2`, Proposition 1's printed formula `nakagamiSumShapePaperEq18 N 2` is strictly
+positive for any `0 < N`. -/
+theorem nakagamiSumShapePaperEq18_pos_two {N : ℕ} (hN : 0 < N) :
+    0 < nakagamiSumShapePaperEq18 N 2 := by
+  have hG2 : Real.Gamma 2 = 1 := by simp
+  have hlt : (Real.Gamma (2 + 1 / 2) / Real.Gamma 2) ^ 2 < 2 :=
+    gamma_add_half_div_gamma_sq_lt (by norm_num)
+  rw [hG2, div_one] at hlt
+  rw [nakagamiSumShapePaperEq18]
+  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  have hr : 0 < (Real.Gamma (2 + 1 / 2) / 2) ^ 2 :=
+    sq_pos_of_pos (div_pos (Real.Gamma_pos_of_pos (by norm_num)) (by norm_num))
+  have hden : 0 < 2 - (Real.Gamma (2 + 1 / 2) / 2) ^ 2 := by nlinarith
+  exact div_pos (mul_pos hN_pos hr) hden
+
 /-- Strict shape comparison `nakagamiSumShapePaperEq18 N 2 < nakagamiSumShape N 2` at `m = 2`. -/
 theorem nakagamiSumShapePaperEq18_lt_nakagamiSumShape_two {N : ℕ} (hN : 0 < N) :
     nakagamiSumShapePaperEq18 N 2 < nakagamiSumShape N 2 := by
@@ -649,6 +1084,65 @@ theorem nakagamiSumShapePaperEq18_lt_nakagamiSumShape_two {N : ℕ} (hN : 0 < N)
   have h1 : 0 < 2 - (Real.Gamma (2 + 1 / 2)) ^ 2 := sub_pos.mpr hlt
   have h2 : 0 < 2 - (Real.Gamma (2 + 1 / 2) / 2) ^ 2 := by nlinarith
   rw [div_lt_div_iff₀ h2 h1]
+  nlinarith
+
+/-- At `m = 2 ≥ 1` and `κ = 0`, where `abdiPhasorVarPaperEq21` and `abdiPhasorVar` coincide
+and are strictly positive, and `0 < nakagamiSumShapePaperEq18 link.N 2 < nakagamiSumShape link.N 2`,
+`bsPSOutageApprox` is strictly less than `bsPSOutagePaperEq17` for any admissible link with
+`0 < ρ < 1`, `0 < R_thr`, and `0 < Ω`. -/
+theorem bsPSOutageApprox_lt_bsPSOutagePaperEq17_two {link : ZeRISLink}
+    (hlink : AdmissibleLink link) {rho Rthr Omega : ℝ} (hrho0 : 0 < rho) (hrho1 : rho < 1)
+    (hR : 0 < Rthr) (hOmega : 0 < Omega) :
+    bsPSOutageApprox link rho Rthr 2 Omega 0 <
+      bsPSOutagePaperEq17 link rho Rthr 2 Omega 0 := by
+  set K : ℝ := riceFactorApprox 2
+  have hden_pos : 0 < rho * link.zeta * link.Pt * link.Gt * link.l1 := by
+    simpa only [mul_assoc] using mul_pos hrho0 (hlink_eh_coeff hlink)
+  have hK : 0 ≤ K := riceFactorApprox_nonneg (by norm_num)
+  have hphi1 : abdiTrigMoment K 0 1 = √(1 / 2) := by
+    rw [abdiTrigMoment_def]
+    have hI1 : Real.besselI ((1 : ℕ) : ℝ) 0 = 0 := by simp [Real.besselI_zero]
+    rw [hI1, zero_div, zero_add, riceFactorApprox_div_add_one (by norm_num)]
+    norm_num
+  have hvar_eq : abdiPhasorVarPaperEq21 link.N K 0 = abdiPhasorVar link.N K 0 := by
+    rw [← sub_eq_zero, abdiPhasorVarPaperEq21_sub_abdiPhasorVar, hphi1, Real.sq_sqrt (by norm_num)]
+    ring
+  set f1 : ℝ := foldedNormalCdfExpr (abdiPhasorMean link.N K 0) (abdiPhasorVar link.N K 0)
+      (psHarvestThresh link rho)
+  have hf1_lt : f1 < 1 := by
+    dsimp [f1]
+    rw [foldedNormalCdfExpr_def]
+    linarith [TauCeti.Real.erf_lt_one ((psHarvestThresh link rho + abdiPhasorMean link.N K 0) /
+        √(2 * abdiPhasorVar link.N K 0)),
+      TauCeti.Real.erf_lt_one ((psHarvestThresh link rho - abdiPhasorMean link.N K 0) /
+        √(2 * abdiPhasorVar link.N K 0))]
+  have hk_pos : 0 < nakagamiSumShapePaperEq18 link.N 2 :=
+    nakagamiSumShapePaperEq18_pos_two hlink.N_pos
+  have hk_lt : nakagamiSumShapePaperEq18 link.N 2 < nakagamiSumShape link.N 2 :=
+    nakagamiSumShapePaperEq18_lt_nakagamiSumShape_two hlink.N_pos
+  have hx_pos : 0 < psRateThresh link rho Rthr / nakagamiSumScale 2 Omega :=
+    div_pos (psRateThresh_pos hlink hrho1 hR) (nakagamiSumScale_pos (by norm_num) hOmega)
+  have hf2_lt :
+      TauCeti.regularizedGamma (nakagamiSumShape link.N 2)
+        (psRateThresh link rho Rthr / nakagamiSumScale 2 Omega) <
+      TauCeti.regularizedGamma (nakagamiSumShapePaperEq18 link.N 2)
+        (psRateThresh link rho Rthr / nakagamiSumScale 2 Omega) :=
+    regularizedGamma_strictAnti_left hk_pos hk_lt hx_pos
+  dsimp [bsPSOutageApprox, bsPSOutagePaperEq17]
+  change f1 + TauCeti.regularizedGamma (nakagamiSumShape link.N 2)
+        (psRateThresh link rho Rthr / nakagamiSumScale 2 Omega) -
+      f1 * TauCeti.regularizedGamma (nakagamiSumShape link.N 2)
+        (psRateThresh link rho Rthr / nakagamiSumScale 2 Omega) <
+    foldedNormalCdfExpr (abdiPhasorMean link.N K 0) (abdiPhasorVarPaperEq21 link.N K 0)
+        (psHarvestThresh link rho) +
+      TauCeti.regularizedGamma (nakagamiSumShapePaperEq18 link.N 2)
+        (psRateThresh link rho Rthr / nakagamiSumScale 2 Omega) -
+      foldedNormalCdfExpr (abdiPhasorMean link.N K 0) (abdiPhasorVarPaperEq21 link.N K 0)
+        (psHarvestThresh link rho) *
+      TauCeti.regularizedGamma (nakagamiSumShapePaperEq18 link.N 2)
+        (psRateThresh link rho Rthr / nakagamiSumScale 2 Omega)
+  rw [hvar_eq]
+  change f1 + _ - f1 * _ < f1 + _ - f1 * _
   nlinarith
 
 /-- On the exact BS-side TS energy boundary `N = w₃`, `bsTSOutagePaperEq25` is strictly less
@@ -672,6 +1166,7 @@ theorem bsESOutagePaperEq28_lt_bsESOutageApprox (link : ZeRISLink) (N1 N2 : ℕ)
 /-! ### Network Energy Efficiencies -/
 
 /-- Network energy efficiency `ℰ_B^PS = (R_thr / P_t)(1 - P_B^PS)` for BS-side PS. -/
+@[expose]
 noncomputable def bsPSEnergyEff (link : ZeRISLink) (rho Rthr m Omega kappa : ℝ) : ℝ :=
   energyEfficiency link.Pt Rthr (bsPSOutageApprox link rho Rthr m Omega kappa)
 
@@ -692,6 +1187,7 @@ theorem bsPSEnergyEff_le {link : ZeRISLink} (hPt : 0 ≤ link.Pt) {Rthr : ℝ} (
   energyEfficiency_le hPt hR (bsPSOutageApprox_nonneg link rho Rthr m Omega kappa)
 
 /-- Network energy efficiency `ℰ_B^TS = (R_thr / P_t)(1 - P_B^TS)` for BS-side TS. -/
+@[expose]
 noncomputable def bsTSEnergyEff (link : ZeRISLink) (tau Rthr m Omega : ℝ) : ℝ :=
   energyEfficiency link.Pt Rthr (bsTSOutageApprox link tau Rthr m Omega)
 
@@ -712,6 +1208,7 @@ theorem bsTSEnergyEff_le {link : ZeRISLink} (hPt : 0 ≤ link.Pt) {Rthr : ℝ} (
   energyEfficiency_le hPt hR (bsTSOutageApprox_nonneg link tau Rthr m Omega)
 
 /-- Network energy efficiency `ℰ_B^ES = (R_thr / P_t)(1 - P_B^ES)` for BS-side ES. -/
+@[expose]
 noncomputable def bsESEnergyEff (link : ZeRISLink) (N1 N2 : ℕ) (Rthr m Omega : ℝ) : ℝ :=
   energyEfficiency link.Pt Rthr (bsESOutageApprox link N1 N2 Rthr m Omega)
 
@@ -732,6 +1229,7 @@ theorem bsESEnergyEff_le {link : ZeRISLink} (hPt : 0 ≤ link.Pt) {Rthr : ℝ} (
   energyEfficiency_le hPt hR (bsESOutageApprox_nonneg link N1 N2 Rthr m Omega)
 
 /-- Network energy efficiency `ℰ_U^PS = (R_thr / P_t)(1 - P_U^PS)` for UE-side PS. -/
+@[expose]
 noncomputable def uePSEnergyEff (link : ZeRISLink) (rho Rthr m Omega : ℝ) : ℝ :=
   energyEfficiency link.Pt Rthr (uePSOutageApprox link rho Rthr m Omega)
 
@@ -752,6 +1250,7 @@ theorem uePSEnergyEff_le {link : ZeRISLink} (hPt : 0 ≤ link.Pt) {Rthr : ℝ} (
   energyEfficiency_le hPt hR (uePSOutageApprox_nonneg link rho Rthr m Omega)
 
 /-- Network energy efficiency `ℰ_U^TS = (R_thr / P_t)(1 - P_U^TS)` for UE-side TS. -/
+@[expose]
 noncomputable def ueTSEnergyEff (link : ZeRISLink) (tau Rthr m Omega : ℝ) : ℝ :=
   energyEfficiency link.Pt Rthr (ueTSOutageApprox link tau Rthr m Omega)
 
@@ -772,6 +1271,7 @@ theorem ueTSEnergyEff_le {link : ZeRISLink} (hPt : 0 ≤ link.Pt) {Rthr : ℝ} (
   energyEfficiency_le hPt hR (ueTSOutageApprox_nonneg link tau Rthr m Omega)
 
 /-- Network energy efficiency `ℰ_U^ES = (R_thr / P_t)(1 - P_U^ES)` for UE-side ES. -/
+@[expose]
 noncomputable def ueESEnergyEff (link : ZeRISLink) (N1 N2 : ℕ) (Rthr m Omega : ℝ) : ℝ :=
   energyEfficiency link.Pt Rthr (ueESOutageApprox link N1 N2 Rthr m Omega)
 

@@ -29,6 +29,8 @@ strictly under standard Lean axioms.
 ## Main definitions
 
 - `DEParams`, `defaultDEParams`: perturbation `F ∈ [0, 2]` and crossover `Cr ∈ [0, 1]`.
+- `DETriple`: valid DE/rand/1 mutation index triple `(r₁, r₂, r₃)` satisfying pairwise
+  distinctness `r₁ ≠ r₂ ≠ r₃ ≠ i` (`main.tex:352`).
 - `deMutate`: Eq. (5) mutation operator `v = x_{r₁} + F (x_{r₂} - x_{r₃})` (`main.tex:349`).
 - `deCrossoverBranch1`, `deCrossoverBranch2Lit`, `deCrossover`: literal branch predicates of
   Eq. (6) (`main.tex:357-360`) and the repaired disjoint binomial crossover operator.
@@ -38,6 +40,7 @@ strictly under standard Lean axioms.
 
 ## Main results
 
+- `DETriple.four_le_of_nonempty`: any valid DE/rand/1 triple requires population size `n ≥ 4`.
 - `dist_deMutate_base`, `dist_deMutate_le_two_mul`, `deMutate_translation_equivariant`: exact
   mutation displacement norm and affine translation equivariance.
 - `deCrossover_literal_branches_overlap`: counterexample showing the two literal branch
@@ -223,24 +226,77 @@ theorem deSelect_obj_eq_min {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
   · exact (min_eq_left h).symm
   · exact (min_eq_right (le_of_not_ge h)).symm
 
-/-- One complete DE/rand/1/bin generation combining mutation (Eq. 5), repaired crossover (Eq. 6),
-and greedy selection (Eq. 7) (`alg:DE_algo`, `main.tex:348-408`). -/
+/-- Valid DE/rand/1 mutation index triple `(r₁, r₂, r₃)` for target individual `i`
+(`main.tex:352`): all four indices `r₁, r₂, r₃, i` are pairwise distinct. -/
+@[ext]
+structure DETriple (n : ℕ) (i : Fin n) where
+  /-- Base vector index `r₁`. -/
+  r₁ : Fin n
+  /-- First difference vector index `r₂`. -/
+  r₂ : Fin n
+  /-- Second difference vector index `r₃`. -/
+  r₃ : Fin n
+  /-- Pairwise distinctness `r₁ ≠ r₂ ≠ r₃ ≠ i` (`main.tex:352`). -/
+  distinct : r₁ ≠ r₂ ∧ r₁ ≠ r₃ ∧ r₂ ≠ r₃ ∧ r₁ ≠ i ∧ r₂ ≠ i ∧ r₃ ≠ i
+
+/-- The four indices `[t.r₁, t.r₂, t.r₃, i]` of a `DETriple` have no duplicates. -/
+theorem DETriple.nodup {n : ℕ} {i : Fin n} (t : DETriple n i) :
+    [t.r₁, t.r₂, t.r₃, i].Nodup := by
+  rcases t.distinct with ⟨h12, h13, h23, h1i, h2i, h3i⟩
+  simp [h12, h13, h23, h1i, h2i, h3i]
+
+/-- Any valid DE/rand/1 triple requires population size `n ≥ 4`. -/
+theorem DETriple.four_le_of_nonempty {n : ℕ} {i : Fin n} (t : DETriple n i) : 4 ≤ n := by
+  have hcard : [t.r₁, t.r₂, t.r₃, i].toFinset.card ≤ Fintype.card (Fin n) :=
+    Finset.card_le_univ _
+  rw [List.toFinset_card_of_nodup t.nodup, Fintype.card_fin] at hcard
+  simpa using hcard
+
+private theorem add_mod_ne {n x a b : ℕ} (hn : 4 ≤ n) (hx : x < n)
+    (ha : a < 4) (hb : b < 4) (hab : a ≠ b) : (x + a) % n ≠ (x + b) % n := by
+  have hmod : ∀ c : ℕ, c < 4 → (x + c) % n = if x + c < n then x + c else x + c - n := by
+    intro c hc
+    split_ifs with hlt
+    · exact Nat.mod_eq_of_lt hlt
+    · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+  rw [hmod a ha, hmod b hb]
+  split_ifs <;> omega
+
+/-- Canonical cyclic DE/rand/1 triple `(i + 1, i + 2, i + 3) mod n` when `4 ≤ n`. -/
+def DETriple.cyclic {n : ℕ} (hn : 4 ≤ n) (i : Fin n) : DETriple n i where
+  r₁ := ⟨(i.1 + 1) % n, Nat.mod_lt _ (by omega)⟩
+  r₂ := ⟨(i.1 + 2) % n, Nat.mod_lt _ (by omega)⟩
+  r₃ := ⟨(i.1 + 3) % n, Nat.mod_lt _ (by omega)⟩
+  distinct := by
+    have hi : i.1 < n := i.isLt
+    have h0 : i.1 = (i.1 + 0) % n := (Nat.mod_eq_of_lt hi).symm
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+    · exact fun h ↦ add_mod_ne hn hi (by omega) (by omega) (by omega) (Fin.ext_iff.mp h)
+    · exact fun h ↦ add_mod_ne hn hi (by omega) (by omega) (by omega) (Fin.ext_iff.mp h)
+    · exact fun h ↦ add_mod_ne hn hi (by omega) (by omega) (by omega) (Fin.ext_iff.mp h)
+    · exact fun h ↦ add_mod_ne hn hi (by omega) (by omega) (by omega) ((Fin.ext_iff.mp h).trans h0)
+    · exact fun h ↦ add_mod_ne hn hi (by omega) (by omega) (by omega) ((Fin.ext_iff.mp h).trans h0)
+    · exact fun h ↦ add_mod_ne hn hi (by omega) (by omega) (by omega) ((Fin.ext_iff.mp h).trans h0)
+
+/-- One complete DE/rand/1/bin generation combining mutation (Eq. 5) with pairwise-distinct
+indices `r₁ ≠ r₂ ≠ r₃ ≠ i` (`main.tex:352`), repaired crossover (Eq. 6), and greedy selection
+(Eq. 7) (`alg:DE_algo`, `main.tex:348-408`). -/
 noncomputable def deGeneration {n d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (p : DEParams)
-    (triples : Fin n → Fin n × Fin n × Fin n)
+    (triples : (i : Fin n) → DETriple n i)
     (r : Fin n → Fin d → ℝ)
     (jRand : Fin n → Fin d)
     (pop : Fin n → EuclideanSpace ℝ (Fin d)) : Fin n → EuclideanSpace ℝ (Fin d) :=
   fun i ↦
     let t := triples i
-    let v := deMutate p.F (pop t.1) (pop t.2.1) (pop t.2.2)
+    let v := deMutate p.F (pop t.r₁) (pop t.r₂) (pop t.r₃)
     let u := deCrossover p.Cr (r i) (jRand i) v (pop i)
     deSelect f u (pop i)
 
 /-- Multi-generation DE iteration over `T` generations given per-generation schedules. -/
 noncomputable def deIterate {n d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (p : DEParams)
-    (triples : ℕ → Fin n → Fin n × Fin n × Fin n)
+    (triples : ℕ → (i : Fin n) → DETriple n i)
     (r : ℕ → Fin n → Fin d → ℝ)
     (jRand : ℕ → Fin n → Fin d) :
     ℕ → (Fin n → EuclideanSpace ℝ (Fin d)) → (Fin n → EuclideanSpace ℝ (Fin d))
@@ -257,16 +313,20 @@ noncomputable def dePopulationBest {n d : ℕ} [NeZero n]
 /-- Every individual's objective is non-increasing across one DE generation. -/
 theorem deGeneration_obj_le {n d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (p : DEParams)
-    (triples : Fin n → Fin n × Fin n × Fin n)
+    (triples : (i : Fin n) → DETriple n i)
     (r : Fin n → Fin d → ℝ) (jRand : Fin n → Fin d)
     (pop : Fin n → EuclideanSpace ℝ (Fin d)) (i : Fin n) :
-    f (deGeneration f p triples r jRand pop i) ≤ f (pop i) :=
-  deSelect_obj_le f _ (pop i)
+    f (deGeneration f p triples r jRand pop i) ≤ f (pop i) := by
+  unfold deGeneration
+  let t := triples i
+  exact deSelect_obj_le f
+    (deCrossover p.Cr (r i) (jRand i) (deMutate p.F (pop t.r₁) (pop t.r₂) (pop t.r₃)) (pop i))
+    (pop i)
 
 /-- Total population objective is non-increasing across one DE generation. -/
 theorem deGeneration_sum_obj_le {n d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (p : DEParams)
-    (triples : Fin n → Fin n × Fin n × Fin n)
+    (triples : (i : Fin n) → DETriple n i)
     (r : Fin n → Fin d → ℝ) (jRand : Fin n → Fin d)
     (pop : Fin n → EuclideanSpace ℝ (Fin d)) :
     ∑ i : Fin n, f (deGeneration f p triples r jRand pop i) ≤ ∑ i : Fin n, f (pop i) :=
@@ -275,7 +335,7 @@ theorem deGeneration_sum_obj_le {n d : ℕ} (f : EuclideanSpace ℝ (Fin d) → 
 /-- Best population objective is non-increasing across one DE generation. -/
 theorem deGeneration_best_le {n d : ℕ} [NeZero n] (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (p : DEParams)
-    (triples : Fin n → Fin n × Fin n × Fin n)
+    (triples : (i : Fin n) → DETriple n i)
     (r : Fin n → Fin d → ℝ) (jRand : Fin n → Fin d)
     (pop : Fin n → EuclideanSpace ℝ (Fin d)) :
     dePopulationBest f (deGeneration f p triples r jRand pop) ≤ dePopulationBest f pop := by
@@ -287,7 +347,7 @@ theorem deGeneration_best_le {n d : ℕ} [NeZero n] (f : EuclideanSpace ℝ (Fin
 /-- Best population objective is non-increasing across any `T` generations of DE. -/
 theorem deIterate_best_le {n d : ℕ} [NeZero n] (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (p : DEParams)
-    (triples : ℕ → Fin n → Fin n × Fin n × Fin n)
+    (triples : ℕ → (i : Fin n) → DETriple n i)
     (r : ℕ → Fin n → Fin d → ℝ) (jRand : ℕ → Fin n → Fin d)
     (T : ℕ) (pop : Fin n → EuclideanSpace ℝ (Fin d)) :
     dePopulationBest f (deIterate f p triples r jRand T pop) ≤ dePopulationBest f pop := by

@@ -575,12 +575,11 @@ theorem dualAdmm_convergence {S : SymMatrix p} {D : Finset (Fin p)}
   dualAdmm_convergence_of_exists_kkt h₁ h₂ h₃ h₄ h₅ hσ hτ0 hτ_gold
     (exists_isDhglKKT_of_isDualOptimal h₁ h₂ h₃ h₄ h₅ hslater hX₀) hseq
 
-/-- Corollary of Theorem 1 under `HasDualSlaterCQ` and `0 < lam₂ + lam₃`, `0 < lam₄ + lam₅`
+/-- Corollary of Theorem 1 under `HasDualSlaterCQ` and `0 ≤ lam₁, ..., lam₅`
 (without assuming a priori existence of a dual minimizer). -/
 theorem dualAdmm_convergence_of_hasDualSlaterCQ {S : SymMatrix p} {D : Finset (Fin p)}
     {lam₁ lam₂ lam₃ lam₄ lam₅ σ τ : ℝ}
     (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 ≤ lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅)
-    (h₂₃ : 0 < lam₂ + lam₃) (h₄₅ : 0 < lam₄ + lam₅)
     (hσ : 0 < σ) (hτ0 : 0 < τ) (hτ_gold : τ < (1 + Real.sqrt 5) / 2)
     (hslater : HasDualSlaterCQ S D lam₁ lam₂ lam₃ lam₄ lam₅)
     {X_D : ℕ → DualSpace p} {X_P : ℕ → PrimalSpace p}
@@ -590,7 +589,7 @@ theorem dualAdmm_convergence_of_hasDualSlaterCQ {S : SymMatrix p} {D : Finset (F
       IsPrimalOptimal S D lam₁ lam₂ lam₃ lam₄ lam₅ X_P_bar ∧
       Tendsto X_D atTop (𝓝 X_D_bar) ∧ Tendsto X_P atTop (𝓝 X_P_bar) :=
   dualAdmm_convergence_of_exists_kkt h₁ h₂ h₃ h₄ h₅ hσ hτ0 hτ_gold
-    (exists_isDhglKKT_of_hasDualSlaterCQ h₁ h₂ h₃ h₄ h₅ h₂₃ h₄₅ hslater) hseq
+    (exists_isDhglKKT_of_hasDualSlaterCQ h₁ h₂ h₃ h₄ h₅ hslater) hseq
 
 /-- Corollary of Theorem 1 assuming a primal optimal solution exists and `HasDualSlaterCQ` holds. -/
 theorem dualAdmm_convergence_of_isPrimalOptimal {S : SymMatrix p} {D : Finset (Fin p)}

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jintao Sun, Michael Cantoni, "On Riccati
-   contraction in time-varying linear-quadratic control", arXiv:2305.06003 (v1),
+   contraction in time-varying linear-quadratic control", arXiv:2305.06003 (v2),
    https://arxiv.org/abs/2305.06003. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import PaperLib.LinearAlgebra.Matrix.Woodbury
 # Strict Contraction of the Lifted Riccati Operator
 
 This module formalizes the second half of Section 3 (`\label{sec:lifting}`, from
-`\label{asm:uni_ctr_obs}` through `\label{prop:composition}`) of `arXiv:2305.06003v1`:
+`\label{asm:uni_ctr_obs}` through `\label{prop:composition}`) of `arXiv:2305.06003v2`:
 
 - Uniform $d$-step controllability and observability Assumption 2
   (`IsUniformlyControllableObservable`).

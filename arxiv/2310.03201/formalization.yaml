@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2310.03201"
-  description: "Lean 4 formalization of \"A Hidden Convexity in Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent plasticity\" (arXiv:2310.03201v1)."
+  description: "Lean 4 formalization of \"A Hidden Convexity in Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent plasticity\" (arXiv:2310.03201v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2310.03201"
     source_category: "arxiv"
     arxiv: "2310.03201"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     venue: "arXiv math.AP (2023)"
 
 related_formalizations:

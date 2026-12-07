@@ -1,5 +1,7 @@
 # Formalization of *"On information content in certain objects"* (`arXiv:2307.04530v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nikolay Vereshchagin's paper *"On information content in certain objects"* (`arXiv:2307.04530v1`, `main-eng.tex`), built on top of `Mathlib` and the reusable total Kolmogorov complexity foundations in [`PaperLib/Computability/KolmogorovComplexity/TotalComplexity.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Computability/KolmogorovComplexity/TotalComplexity.lean).
 
 All theorems, lemmas, definitions, and constructions in the paper are formalized constructively and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero megatheorem axioms.

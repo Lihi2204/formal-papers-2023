@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anna Melnykova, Patricia Reynaud-Bouret,
    Adeline Samson, "Non-asymptotic statistical test of the diffusion coefficient of stochastic
-   differential equations", arXiv:2307.10888 (v1), https://arxiv.org/abs/2307.10888. Original
+   differential equations", arXiv:2307.10888 (v2), https://arxiv.org/abs/2307.10888. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ import TauCeti.Probability.Distributions.NoncentralChiSquared.Quantile
 import TauCeti.Probability.Distributions.NoncentralChiSquared.Transforms
 
 /-!
-# Appendix Quantile Bounds (`arXiv:2307.10888v1`, Lemma `quant_bound`)
+# Appendix Quantile Bounds (`arXiv:2307.10888v2`, Lemma `quant_bound`)
 
 Formalization under standard Lean axioms of Appendix Lemma `quant_bound` for standard Gaussian and
 noncentral chi-squared quantiles:
@@ -75,7 +75,7 @@ noncentral chi-squared quantiles:
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2307.10888v1`):
+* `main_arxiv.tex` (`arXiv:2307.10888v2`):
   Appendix Lemma `quant_bound` (L1098–L1149).
 
 ## Formalization notes

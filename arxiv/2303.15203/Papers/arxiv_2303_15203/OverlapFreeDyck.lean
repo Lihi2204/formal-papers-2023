@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, Anatoly Zavyalov,
-   "Transduction of Automatic Sequences and Applications", arXiv:2303.15203 (v1),
-   https://arxiv.org/abs/2303.15203v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Transduction of Automatic Sequences and Applications", arXiv:2303.15203 (v2),
+   https://arxiv.org/abs/2303.15203v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Data.Nat.Digits
 # Overlap-Free Dyck Words
 
 Formalization of the overlap-free Dyck word construction from Shallit and Zavyalov
-(`arXiv:2303.15203v1`, Section 5.2), proving under standard Lean axioms that the explicit binary
+(`arXiv:2303.15203v2`, Section 5.2), proving under standard Lean axioms that the explicit binary
 sequence `ySeq n = 00 x_n 11` built via `TauCeti.thueMorseMorphism` consists of overlap-free
 Dyck words of exact nesting level `3` for all `n ≥ 1`.
 

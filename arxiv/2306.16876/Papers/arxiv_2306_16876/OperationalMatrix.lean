@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shivani Aeri, Rakesh Kumar,
 Dumitru Baleanu, and Kottakkaran Sooppy Nisar, "Vieta-Lucas Wavelet based schemes
-for the numerical solution of the singular models", arXiv:2306.16876 (v1),
+for the numerical solution of the singular models", arXiv:2306.16876 (v2),
 https://arxiv.org/abs/2306.16876v1. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -79,7 +79,7 @@ family on `[0, 2)`, its higher-order powers, the worked six-element operational 
 
 ## Source correspondence
 
-* `arXiv:2306.16876v1` (`main.tex`):
+* `arXiv:2306.16876v2` (`main.tex`):
   - Section 5 (`\label{sec5}`, lines 363–500):
     - Theorem 5.1 & Eqs. `\label{6b}`–`\label{6d}` (lines 365–438):
       `omBlock`, `operationalMatrix`, `operationalMatrix_waveletIndexEquiv`,

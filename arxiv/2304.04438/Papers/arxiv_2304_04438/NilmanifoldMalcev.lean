@@ -28,15 +28,16 @@ Deconinck and Karel Dekimpe, *Nielsen numbers of affine $n$-valued maps on nilma
 (`arXiv:2304.04438v1`):
 
 1. Lower central series $\gamma_i(N)$ and nilpotency class $c$.
-2. Mal'cev completion existence (`HallCompletion`) and uniqueness, morphism extension,
-   nilmanifolds $N \backslash G$, covering/ANR properties, and the $\exp/\log$ diagram.
+2. Mal'cev completion existence (`nilmanifold_completion_existence`, `HallCompletion`) and
+   uniqueness (`malcevCompletion_unique`), morphism extension, nilmanifolds $N \backslash G$,
+   covering/ANR properties, and the $\exp/\log$ diagram.
 3. Subgroup isolators $\sqrt[K]{H}$, lower central isolators $N_i$, isolator-compatible Mal'cev
    bases, **Theorem 3.1**, and the polynomial Lie group structure on $\mathbb{R}^{\sum k_i}$.
    (See `NilmanifoldFiltration.lean` for the Lie algebra filtration $\gamma_i(\mathfrak{g})$,
    block matrices $M_i$, and **Theorem 3.2**.)
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Manifold Set TopologicalSpace Topology
 open scoped ContDiff Manifold Pointwise commutatorElement
@@ -49,7 +50,7 @@ section LowerCentralSeries
 
 /-- The $i$-th term $\gamma_i(G)$ of the lower central series ($\gamma_1(G) = G$,
 $\gamma_{i+1}(G) = [G, \gamma_i(G)]$). -/
-def lcsGroup (G : Type*) [Group G] : ℕ → Subgroup G := Group.lowerCentralFiltration G
+@[expose] def lcsGroup (G : Type*) [Group G] : ℕ → Subgroup G := Group.lowerCentralFiltration G
 
 instance instNormalLcsGroup (G : Type*) [Group G] (i : ℕ) : (lcsGroup G i).Normal :=
   Group.instNormalLowerCentralFiltration i
@@ -81,10 +82,11 @@ theorem map_lcsGroup_le {G₁ G₂ : Type*} [Group G₁] [Group G₂] (φ : G₁
     exact Subgroup.lowerCentralSeries_mono i le_top
 
 /-- `HasNilpotencyClass N c` means `c ≥ 1` is minimal with $\gamma_{c+1}(N) = 1$. -/
-def HasNilpotencyClass (N : Type*) [Group N] (c : ℕ) : Prop :=
+@[expose] def HasNilpotencyClass (N : Type*) [Group N] (c : ℕ) : Prop :=
   1 ≤ c ∧ lcsGroup N (c + 1) = ⊥ ∧ ∀ k : ℕ, 1 ≤ k → lcsGroup N (k + 1) = ⊥ → c ≤ k
 
 /-- Positive nilpotency class `max 1 (Group.nilpotencyClass N)` matching the paper's convention. -/
+@[expose]
 noncomputable def posNilpotencyClass (N : Type*) [Group N] : ℕ := max 1 (Group.nilpotencyClass N)
 
 theorem hasNilpotencyClass_posNilpotencyClass (N : Type*) [Group N] [Group.IsNilpotent N] :
@@ -120,7 +122,7 @@ section MalcevCompletionsAndNilmanifolds
 abbrev NilmanifoldSpace {G : Type*} [Group G] (N : Subgroup G) : Type _ := LieGroup.Nilmanifold N
 
 /-- Canonical quotient covering projection $p : G \to N \backslash G$. -/
-def nilmanifoldProj {G : Type*} [Group G] (N : Subgroup G) : G → NilmanifoldSpace N :=
+@[expose] def nilmanifoldProj {G : Type*} [Group G] (N : Subgroup G) : G → NilmanifoldSpace N :=
   LieGroup.Nilmanifold.mk N
 
 theorem nilmanifoldProj_def {G : Type*} [Group G] (N : Subgroup G) :
@@ -298,14 +300,14 @@ end MalcevCompletionsAndNilmanifolds
 section IsolatorsAndTheorem31
 
 /-- The isolator $\sqrt[K]{H} = \{x \in K \mid \exists m > 0,\, x^m \in H\}$ of `H ≤ K`. -/
-def groupIsolator {K : Type*} [Group K] (H : Subgroup K) : Subgroup K := H.isolator
+@[expose] def groupIsolator {K : Type*} [Group K] (H : Subgroup K) : Subgroup K := H.isolator
 
 theorem mem_groupIsolator_iff {K : Type*} [Group K] [Group.IsLocallyNilpotent K]
     (H : Subgroup K) (x : K) : x ∈ groupIsolator H ↔ ∃ m : ℕ, 0 < m ∧ x ^ m ∈ H :=
   Subgroup.mem_isolator_iff_exists_pow_mem
 
 /-- The lower central isolator $N_i = \sqrt[N]{\gamma_i(N)}$. -/
-def lcsIso (N : Type*) [Group N] (i : ℕ) : Subgroup N := groupIsolator (lcsGroup N i)
+@[expose] def lcsIso (N : Type*) [Group N] (i : ℕ) : Subgroup N := groupIsolator (lcsGroup N i)
 
 theorem lcsIso_antitone (N : Type*) [Group N] : Antitone (lcsIso N) :=
   fun _ _ h ↦ Subgroup.isolator_mono (lcsGroup_antitone N h)
@@ -424,10 +426,11 @@ theorem AdaptedMalcevData.basis_lieExp_mem (r : Fin d) :
   · rw [QuotientGroup.malcevCoordInv_single, one_smul]
 
 /-- The basis elements $a_r = \exp(A_r) \in N$ forming an isolator-compatible Mal'cev basis. -/
-noncomputable def AdaptedMalcevData.latticeGen (r : Fin d) : N :=
+@[expose] noncomputable def AdaptedMalcevData.latticeGen (r : Fin d) : N :=
   ⟨lieExp (I := 𝓡 d) (B.basis r), B.basis_lieExp_mem r⟩
 
 /-- The Lie-algebra basis elements $A_r = \log(a_r) \in \mathfrak{g}$. -/
+@[expose]
 noncomputable def AdaptedMalcevData.lieGen (r : Fin d) : LeftInvariantDerivation (𝓡 d) G :=
   B.basis r
 
@@ -444,7 +447,7 @@ abbrev AdaptedMalcevData.blockIdx (i : ℕ) : Type :=
   {r : Fin d // B.cut i ≤ r.1 ∧ r.1 < B.cut (i + 1)}
 
 /-- Block rank $k_i = \mathrm{cut}(i + 1) - \mathrm{cut}(i)$ of $N_i / N_{i+1}$. -/
-def AdaptedMalcevData.blockRank (i : ℕ) : ℕ := B.cut (i + 1) - B.cut i
+@[expose] def AdaptedMalcevData.blockRank (i : ℕ) : ℕ := B.cut (i + 1) - B.cut i
 
 theorem AdaptedMalcevData.blockRank_def (i : ℕ) : B.blockRank i = B.cut (i + 1) - B.cut i := rfl
 
@@ -948,6 +951,7 @@ theorem AdaptedMalcevData.coordPsi_mul_of_mem_lcs {i : ℕ} (hi : 1 ≤ i) {x y 
     QuotientGroup.malcevMul_zero_right B.strict, Pi.zero_apply, add_zero]
 
 /-- Free-abelian factor isomorphism $N_i / N_{i+1} \cong \mathbb{Z}^{k_i}$. -/
+@[expose]
 noncomputable def AdaptedMalcevData.lcsIsoFactorEquiv {i : ℕ} (hi : 1 ≤ i) :
     (↥(lcsIso N i) ⧸ (lcsIso N (i + 1)).subgroupOf (lcsIso N i)) ≃*
       Multiplicative (B.blockIdx i → ℤ) := by

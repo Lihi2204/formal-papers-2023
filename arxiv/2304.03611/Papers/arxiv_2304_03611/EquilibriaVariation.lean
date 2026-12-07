@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduardo R. Mendoza, Dylan Antonio SJ.
    Talabis, Editha C. Jose, Lauro L. Fontanil, "Absolute Concentration Robustness in Rank-One
-   Kinetic Systems", arXiv:2304.03611, https://arxiv.org/abs/2304.03611. Original paper
+   Kinetic Systems", arXiv:2304.03611v1, https://arxiv.org/abs/2304.03611v1. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,19 +11,20 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_03611.Multistationary
+public import PaperLib.Dynamics.ReactionNetwork.LogParam
 
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2304_03611.Multistationary
 
 /-!
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Eduardo R. Mendoza, Dylan Antonio SJ.
 Talabis, Editha C. Jose, Lauro L. Fontanil, "Absolute Concentration Robustness in Rank-One
-Kinetic Systems", arXiv:2304.03611, https://arxiv.org/abs/2304.03611. Original paper
+Kinetic Systems", arXiv:2304.03611v1, https://arxiv.org/abs/2304.03611v1. Original paper
 copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,20 +37,20 @@ authors is implied. See README.md.
 
 Formalization of Section 5 (Theorems/Propositions/Corollaries 5.1.1–5.3.3) of Eduardo R. Mendoza,
 Dylan Antonio SJ. Talabis, Editha C. Jose, and Lauro L. Fontanil, *Absolute Concentration
-Robustness in Rank-One Kinetic Systems* (`arXiv:2304.03611`):
+Robustness in Rank-One Kinetic Systems* (`arXiv:2304.03611v1`):
 
 1. **Positive equilibria variation (`equilibriaVariation`, Definition 5.1.1)**:
    `v_+(N, K) = (m - m_ACR) / m ∈ [0, 1]`.
-2. **Characterization of extreme values (`Proposition 5.1.2`) and multistationarity corollaries
-   (`Corollary 5.1.3`)**:
+2. **Characterization of extreme values (`Proposition 5.1.1`) and multistationarity corollaries
+   (`Corollary 5.1.1`)**:
    - `v_+(N, K) = 0 ↔ (N.posEquilibria K).Subsingleton` (when `E_+(N, K) ≠ ∅`);
    - `v_+(N, K) = 1 ↔ ∀ X, ¬ N.HasACR K X`;
    - if `(N, K)` is multistationary, then `1 / m ≤ v_+(N, K)` (and `v_+ = 0 → monostationary`);
    - if `N` is open (`S = ℝ^S`) and `0 < v_+(N, K)` (with `E_+ ≠ ∅`), then `(N, K)` is
      multistationary.
-3. **Rank-one multistationary lower bound (`Proposition 5.1.5`)**:
+3. **Rank-one multistationary lower bound (`Proposition 5.1.2`)**:
    `|supp v| / m ≤ v_+(N, K)` and `1 / m ≤ |supp v| / m` for any basis vector `v` of `S`.
-4. **Transformed equilibria difference space (`Definitions 5.1.6–5.1.7`, `Proposition 5.1.8`)**:
+4. **Transformed equilibria difference space (`Definitions 5.1.2–5.1.3`, `Proposition 5.1.3`)**:
    Hernandez–Mendoza's bound `m_ACR ≤ m - dim ⟨Δ_φ E_+⟩` and `dim ⟨Δ_φ E_+⟩ / m ≤ v_+(N, K)` for
    any map `φ : ℝ → ℝ` injective on `(0, ∞)`.
 5. **PLP and weakly reversible deficiency-zero PL-RDK bounds (Section 5.2)**:
@@ -61,7 +62,7 @@ Robustness in Rank-One Kinetic Systems* (`arXiv:2304.03611`):
    component of an independent reaction decomposition.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Dynamics
 
@@ -73,7 +74,7 @@ section EquilibriaVariationCore
 
 /-- **Definition 5.1.1**: The positive equilibria variation of `(N, K)` is
 `v_+(N, K) = (m - m_ACR) / m`. -/
-noncomputable def equilibriaVariation {S : Type*} [Fintype S] (N : ReactionNetwork S)
+@[expose] noncomputable def equilibriaVariation {S : Type*} [Fintype S] (N : ReactionNetwork S)
     (K : (S → ℝ) → ↥N.reactions → ℝ) : ℝ :=
   ((N.numSpecies : ℝ) - (N.numACRSpecies K : ℝ)) / (N.numSpecies : ℝ)
 
@@ -101,7 +102,7 @@ theorem equilibriaVariation_le_one {S : Type*} [Fintype S] (N : ReactionNetwork 
   rw [equilibriaVariation_def, div_le_one hm_pos]
   linarith
 
-/-- **Proposition 5.1.2 (i)**: For a positively equilibrated system (`E_+(N, K) ≠ ∅`),
+/-- **Proposition 5.1.1 (i)**: For a positively equilibrated system (`E_+(N, K) ≠ ∅`),
 `v_+(N, K) = 0` if and only if `E_+(N, K)` has a unique element (`Subsingleton`). -/
 theorem equilibriaVariation_eq_zero_iff {S : Type*} [Fintype S] (N : ReactionNetwork S)
     {K : (S → ℝ) → ↥N.reactions → ℝ} (hne : (N.posEquilibria K).Nonempty) :
@@ -146,7 +147,7 @@ theorem equilibriaVariation_eq_zero_iff {S : Type*} [Fintype S] (N : ReactionNet
   · intro hsub X
     exact ⟨hne, fun x hx y hy ↦ congrFun (hsub hx hy) X⟩
 
-/-- **Proposition 5.1.2 (ii)**: `v_+(N, K) = 1` if and only if `(N, K)` has no ACR species. -/
+/-- **Proposition 5.1.1 (ii)**: `v_+(N, K) = 1` if and only if `(N, K)` has no ACR species. -/
 theorem equilibriaVariation_eq_one_iff {S : Type*} [Fintype S] (N : ReactionNetwork S)
     (K : (S → ℝ) → ↥N.reactions → ℝ) :
     equilibriaVariation N K = 1 ↔ ∀ X : S, ¬ N.HasACR K X := by
@@ -163,7 +164,7 @@ theorem equilibriaVariation_eq_one_iff {S : Type*} [Fintype S] (N : ReactionNetw
   rw [h0_iff, ReactionNetwork.numACRSpecies_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   simp
 
-/-- **Corollary 5.1.3 (a)**: If `(N, K)` is multistationary, then `1 / m ≤ v_+(N, K)`. In
+/-- **Corollary 5.1.1 (a)**: If `(N, K)` is multistationary, then `1 / m ≤ v_+(N, K)`. In
 particular, `v_+(N, K) = 0` implies `(N, K)` is monostationary. -/
 theorem one_div_numSpecies_le_equilibriaVariation_of_isMultistationary
     {S : Type*} [Fintype S] {N : ReactionNetwork S}
@@ -189,7 +190,7 @@ theorem one_div_numSpecies_le_equilibriaVariation_of_isMultistationary
   rw [equilibriaVariation_def]
   exact div_le_div_of_nonneg_right h1 hm_pos.le
 
-/-- **Corollary 5.1.3 (a) (monostationary case)**: Zero equilibria variation forces
+/-- **Corollary 5.1.1 (a) (monostationary case)**: Zero equilibria variation forces
 monostationarity. -/
 theorem isMonostationary_of_equilibriaVariation_eq_zero
     {S : Type*} [Fintype S] {N : ReactionNetwork S}
@@ -202,7 +203,7 @@ theorem isMonostationary_of_equilibriaVariation_eq_zero
   have hpos : 0 < 1 / (N.numSpecies : ℝ) := div_pos one_pos hm_pos
   linarith
 
-/-- **Corollary 5.1.3 (b)**: If `N` is an open network (`S = ℝ^S`), `E_+(N, K) ≠ ∅`, and
+/-- **Corollary 5.1.1 (b)**: If `N` is an open network (`S = ℝ^S`), `E_+(N, K) ≠ ∅`, and
 `0 < v_+(N, K)`, then `(N, K)` is multistationary. -/
 theorem isMultistationary_of_isOpenNetwork_of_equilibriaVariation_pos
     {S : Type*} [Fintype S] {N : ReactionNetwork S} (hopen : N.IsOpenNetwork)
@@ -220,7 +221,7 @@ theorem isMultistationary_of_isOpenNetwork_of_equilibriaVariation_pos
   rw [hopen]
   exact Submodule.mem_top
 
-/-- **Proposition 5.1.5**: For a multistationary rank-one kinetic system `(N, K)` and any nonzero
+/-- **Proposition 5.1.2**: For a multistationary rank-one kinetic system `(N, K)` and any nonzero
 vector `v ∈ N.stoichSubspace` (such as a basis vector of `S`),
 `1 / m ≤ |supp v| / m ≤ v_+(N, K)`. -/
 theorem card_support_div_numSpecies_le_equilibriaVariation_of_isMultistationary
@@ -257,15 +258,16 @@ theorem card_support_div_numSpecies_le_equilibriaVariation_of_isMultistationary
   rw [equilibriaVariation_def]
   exact div_le_div_of_nonneg_right hcast_le hm_pos.le
 
-/-! ### 2. Transformed Equilibria Difference Space (Definitions 5.1.6–5.1.7, Proposition 5.1.8) -/
+/-! ### 2. Transformed Equilibria Difference Space (Definitions 5.1.2–5.1.3, Proposition 5.1.3) -/
 
-/-- **Definition 5.1.7 (difference set)**: `Δ_φ Y = {φ(x) - φ(x') | x, x' ∈ Y}` for a scalar map
+/-- **Definition 5.1.3 (difference set)**: `Δ_φ Y = {φ(x) - φ(x') | x, x' ∈ Y}` for a scalar map
 `φ : ℝ → ℝ` applied componentwise. -/
-def transformedEquilibriaDiffSet {S : Type*} (φ : ℝ → ℝ) (Y : Set (S → ℝ)) : Set (S → ℝ) :=
+@[expose] def transformedEquilibriaDiffSet {S : Type*} (φ : ℝ → ℝ) (Y : Set (S → ℝ)) :
+    Set (S → ℝ) :=
   {d : S → ℝ | ∃ x ∈ Y, ∃ x' ∈ Y, d = fun s ↦ φ (x s) - φ (x' s)}
 
-/-- **Definition 5.1.7 (difference space)**: `⟨Δ_φ Y⟩ = span_ℝ(Δ_φ Y)`. -/
-def transformedEquilibriaDiffSubspace {S : Type*} (φ : ℝ → ℝ) (Y : Set (S → ℝ)) :
+/-- **Definition 5.1.3 (difference space)**: `⟨Δ_φ Y⟩ = span_ℝ(Δ_φ Y)`. -/
+@[expose] def transformedEquilibriaDiffSubspace {S : Type*} (φ : ℝ → ℝ) (Y : Set (S → ℝ)) :
     Submodule ℝ (S → ℝ) :=
   Submodule.span ℝ (transformedEquilibriaDiffSet φ Y)
 
@@ -322,7 +324,7 @@ theorem numACRSpecies_le_sub_finrank_diffSubspace
   change acrSet.card ≤ Fintype.card S - _
   omega
 
-/-- **Proposition 5.1.8**: For any kinetic system `(N, K)` and any map `φ : ℝ → ℝ`,
+/-- **Proposition 5.1.3**: For any kinetic system `(N, K)` and any map `φ : ℝ → ℝ`,
 `dim ⟨Δ_φ E_+(N, K)⟩ / m ≤ v_+(N, K)`. -/
 theorem finrank_diffSubspace_div_numSpecies_le_equilibriaVariation
     {S : Type*} [Fintype S] (N : ReactionNetwork S)

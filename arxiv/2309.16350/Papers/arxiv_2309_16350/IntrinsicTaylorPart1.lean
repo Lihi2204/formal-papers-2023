@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,12 +17,12 @@ public import Papers.arxiv_2309_16350.IntrinsicTaylorCore
 # Intrinsic Taylor Estimate from Mixed-Derivative Regularity
 
 Proof of the global intrinsic Taylor remainder bound (Section 4.1, Steps I–II) assuming the
-higher-order mixed-derivative hypothesis `Part1At` for `arXiv:2309.16350v1` under standard Lean
+higher-order mixed-derivative hypothesis `Part1At` for `arXiv:2309.16350v2` under standard Lean
 axioms.
 
 ## Source correspondence
 
-* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v1`):
+* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v2`):
   - Section 4.1 (`Step I`–`Step II`): `Part1At`, `Part1At.spatialPart1`,
     `intrinsicTaylor_of_part1`.
 -/

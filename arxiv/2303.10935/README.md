@@ -1,14 +1,16 @@
 # Exact Quantum Query Complexity of $\text{MOD}_m^n$ and $\text{EXACT}_{k,l}^n$ (`arXiv:2303.10935`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Penghui Yao and Zekun Ye, *"On the exact quantum query
-complexity of $\text{MOD}_m^n$ and $\text{EXACT}_{k,l}^n$"* (`arXiv:2303.10935v1`).
+complexity of $\text{MOD}_m^n$ and $\text{EXACT}_{k,l}^n$"* (`arXiv:2303.10935v5`).
 
 ## Source & Attribution
 
 - **Title**: *On the exact quantum query complexity of $\text{MOD}_m^n$ and $\text{EXACT}_{k,l}^n$*
 - **Author(s)**: Penghui Yao, Zekun Ye
 - **Copyright**: Copyright © 2023 Penghui Yao, Zekun Ye (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.10935 (`arXiv:2303.10935v1`)
+- **Source**: https://arxiv.org/abs/2303.10935 (`arXiv:2303.10935v5`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -68,7 +70,7 @@ complexity of $\text{MOD}_m^n$ and $\text{EXACT}_{k,l}^n$"* (`arXiv:2303.10935v1
 
 ## Formalization Notes
 
-- **Answer-register modulus in Definition 2 (`R3.tex:318, 331-332`, `arXiv:2303.10935v1`)**: Definition 2
+- **Answer-register modulus in Definition 2 (`R3.tex:318, 331-332`, `arXiv:2303.10935v5`)**: Definition 2
   writes the modular-addition oracle as $O_x |i\rangle |b\rangle = |i\rangle |b + x_i\rangle$ with
   answer register $b \in \mathbb{Z}_n$, and Section 2 (`R3.tex:331-332`) states that recursive calls
   on smaller instances transform into this model with the same query complexity. Throughout the

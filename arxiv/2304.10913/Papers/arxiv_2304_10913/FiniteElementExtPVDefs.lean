@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elizabeth L. Mansfield, "On discrete
    analogues of potential vorticity for variational shallow water systems", arXiv:2304.10913,
-   https://arxiv.org/abs/2304.10913v2. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2304.10913v1. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,7 +34,7 @@ import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 Definitions, local simplex divergence / parametric derivative tools, regularity propagation, and
 pointwise relabelling Noether identity supporting Section 3 (line 546) of Elizabeth L. Mansfield,
 *On discrete analogues of potential vorticity for variational shallow water systems*
-(`arXiv:2304.10913v2`, `PotVortPrePr-FEMv2.tex`), proved unconditionally under standard Lean
+(`arXiv:2304.10913v1`, `PotVortPrePr-FEMv2.tex`), proved unconditionally under standard Lean
 axioms:
 
 1. **Local Simplex Divergence & Parametric Time Derivatives**:

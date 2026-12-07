@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Faizuddin Ahmed, Biswa
    Ranjan Datta, "Geometrical Properties of a Point-like Global Monopole Spacetime",
-   arXiv:2301.04897 (v1), https://arxiv.org/abs/2301.04897v1. Original paper copyright (c) 2023
+   arXiv:2301.04897 (v2), https://arxiv.org/abs/2301.04897v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ public import PaperLib.Geometry.Riemannian.Pseudosymmetry
 /-!
 # Pseudosymmetric Curvature Properties of PGM Spacetime
 
-Formalizes Section 3 (`main.tex` ll. 323–685) of Shaikh–Ahmed–Datta (`arXiv:2301.04897v1`) building
+Formalizes Section 3 (`main.tex` ll. 323–685) of Shaikh–Ahmed–Datta (`arXiv:2301.04897v2`) building
 on the algebraic master derivation engine and Propositions 3.3–3.5 in `PseudosymmetricAlgebra`:
 Proposition 3.1 (generalized Einstein conditions, Roter decompositions, Mantica–Molinari
 compatibility, and literal Chaki GQE / Def. 2.7 projective-compatibility refutations + repairs),

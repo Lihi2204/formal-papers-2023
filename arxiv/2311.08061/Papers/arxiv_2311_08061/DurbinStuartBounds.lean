@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shital Saha and Suchandan Kayal,
 "Copula-based extropy measures, properties and dependence in bivariate distributions",
-arXiv:2311.08061 (v1), https://arxiv.org/abs/2311.08061.
+arXiv:2311.08061 (v2), https://arxiv.org/abs/2311.08061.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import PaperLib.Statistics.Dependence.Copula.Basic
 # Durbin--Stuart Universal Inequalities Between Spearman's Rho and Kendall's Tau
 
 This module formalizes Durbin and Stuart's universal inequalities (`\label{eq5.4}`,
-Durbin & Stuart 1951; cited in Section 5, line 1046 of Saha and Kayal, `arXiv:2311.08061v1`),
+Durbin & Stuart 1951; cited in Section 5, line 1046 of Saha and Kayal, `arXiv:2311.08061v2`),
 proving `(1 + τ)^2 / 2 ≤ 1 + ρ` and `(1 - τ)^2 / 2 ≤ 1 - ρ` for every bivariate probability
 measure `π` with atom-free marginals (`durbinStuart_ineq`) and for every copula `C`
 (`Copula.durbinStuart_ineq`).

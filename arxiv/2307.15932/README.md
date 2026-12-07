@@ -1,27 +1,29 @@
 # Solution to the Uniformly Fully Inert Subgroups Problem for Abelian Groups
 
-Formalization in Lean 4 of **Andrey R. Chekhlov and Peter V. Danchev**, *Solution to the Uniformly Fully Inert Subgroups Problem for Abelian Groups* (`arXiv:2307.15932v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of **Andrey R. Chekhlov and Peter V. Danchev**, *Solution to the Uniformly Fully Inert Subgroups Problem for Abelian Groups* (`arXiv:2307.15932v3`).
 
 ## Source & Attribution
 
 - **Title**: *Solution to the Uniformly Fully Inert Subgroups Problem for Abelian Groups*
 - **Author(s)**: Andrey R. Chekhlov (Tomsk State University) and Peter V. Danchev (Institute of Mathematics and Informatics, Bulgarian Academy of Sciences)
 - **Copyright**: Copyright © 2023 Andrey R. Chekhlov and Peter V. Danchev (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: https://arxiv.org/abs/2307.15932 (`arXiv:2307.15932v1`, submitted 2023-07-29; DOI: https://doi.org/10.48550/arXiv.2307.15932); arXiv math.RA (2023)
+- **Source**: https://arxiv.org/abs/2307.15932 (`arXiv:2307.15932v3`, submitted 2023-07-29; DOI: https://doi.org/10.48550/arXiv.2307.15932); arXiv math.RA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is provided "as-is" and "as-available", without warranties or representations of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2307_15932.lean` and `Papers/arxiv_2307_15932/*.lean`) and companion markdown files (`README.md`) are an AI-generated mathematical formalization adapted from the source preprint `arXiv:2307.15932v1`, translating its definitions, lemmas, propositions, main theorem, and remarks into machine-checked proofs. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2307_15932.lean` and `Papers/arxiv_2307_15932/*.lean`) and companion markdown files (`README.md`) are an AI-generated mathematical formalization adapted from the source preprint `arXiv:2307.15932v3`, translating its definitions, lemmas, propositions, main theorem, and remarks into machine-checked proofs. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization proves all definitions, lemmas, propositions, facts, the main theorem, and the closing remark of `arXiv:2307.15932v1` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero megatheorems**, **zero open-conjecture hypotheses**, and **zero omitted sections**:
+This formalization proves all definitions, lemmas, propositions, facts, the main theorem, and the closing remark of `arXiv:2307.15932v3` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero megatheorems**, **zero open-conjecture hypotheses**, and **zero omitted sections**:
 
 - **Main Theorem**: Every additive abelian group `G` belongs to the class $\mathcal{U}$ (`Papers.arxiv_2307_15932.inClassU G`), i.e., every uniformly fully inert subgroup `H : AddSubgroup G` is commensurable with some fully invariant subgroup `F : AddSubgroup G` (`Papers.arxiv_2307_15932.exists_isFullyInvariant_commensurable_of_isUniformlyFullyInert`). This settles Conjecture 5.2 of Dardano–Dikranjan–Rinauro (2018) and Conjecture 1.6 of Dardano–Dikranjan–Salce (2020) in the affirmative for all abelian groups.
 - **External citations proved under standard Lean axioms**: Both external results invoked by the paper—Henriksen's three-unit decomposition for matrix rings $M_n(R)$ ($n \ge 2$) over arbitrary associative unital rings (`PaperLib/LinearAlgebra/Matrix/ThreeUnitSum.lean` and `PaperLib/LinearAlgebra/End/ProductAutSum.lean`) and the Bergman–Lenstra / Schlichting theorem (`[DDR, Corollary 1.9]`) that every uniformly characteristically inert subgroup of an abelian group is commensurable with a characteristic subgroup (`PaperLib/GroupTheory/Subgroup/Schlichting.lean` and `PaperLib/GroupTheory/Subgroup/InertSharpness.lean`)—are proved in full under standard Lean axioms.
 
 ## Section-to-Module Mapping
 
-| Paper section & item (`arXiv:2307.15932v1`) | Lean module | Key Lean declaration(s) |
+| Paper section & item (`arXiv:2307.15932v3`) | Lean module | Key Lean declaration(s) |
 |:--- |:--- |:--- |
 | Section 1: Fully invariant, characteristic, (uniformly) inert, and commensurable subgroups | `PaperLib/GroupTheory/Subgroup/InertSubgroup.lean` | `AddSubgroup.IsFullyInvariant`, `AddSubgroup.Characteristic`, `AddSubgroup.IsFullyInert`, `AddSubgroup.IsCharacteristicallyInert`, `AddSubgroup.IsUniformlyFullyInert`, `AddSubgroup.IsUniformlyCharacteristicallyInert`, `AddSubgroup.Commensurable`, `AddSubgroup.commensurable_iff_finite_sup_quotient`, `AddSubgroup.isUniformlyFullyInert_iff_card_sup_quotient_le`, `AddSubgroup.isUniformlyCharacteristicallyInert_iff_card_sup_quotient_le` |
 | Section 1: `[DDR, Corollary 1.9]` (uniformly characteristically inert $\Rightarrow$ commensurable with characteristic) and strictness witnesses | `PaperLib/GroupTheory/Subgroup/Schlichting.lean`, `PaperLib/GroupTheory/Subgroup/InertSharpness.lean` | `AddSubgroup.exists_characteristic_commensurable_of_autInvariant_uniform`, `AddSubgroup.IsUniformlyCharacteristicallyInert.exists_characteristic_commensurable`, `AddSubgroup.exists_characteristic_not_isFullyInvariant`, `Subgroup.exists_isUniformlyCharacteristicallyInert_not_isFullyInert` |

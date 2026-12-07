@@ -32,7 +32,7 @@ Formalizes two central examples of `arXiv:2312.02805v1` under standard Lean axio
    `ProbabilityTheory.semicircularProbMeasure` (and `TauCeti.Probability.semicircleReal 0 1`),
    `sparseMomentSeq` has the explicit `SS(2m)` power expansion in `λ^(l - m)`, and both the even
    moments and the sparse limiting measure converge to the semicircular law as `λ → ∞`.
-2. **Example 2.3 (Rank-1 factorization `f(x, y) = r(x) r(y)` and `μ_s ⊠ μ_{r(W)}`,
+2. **Example 1.3 (Rank-1 factorization `f(x, y) = r(x) r(y)` and `μ_s ⊠ μ_{r(W)}`,
    `main.tex:331-334`)**: for `r : ℝ → ℝ` continuous and bounded in `[0, M_r]` on `[0, ∞)`,
    `ierHomDensity (partitionGraph π) (rankOneKernel r) μ_w` factors over the Kreweras complement
    `π.kreweras` for every `π ∈ NC_2(2m)`, and the moments of `denseLSD (rankOneKernel r) μ_w`
@@ -42,7 +42,7 @@ Formalizes two central examples of `arXiv:2312.02805v1` under standard Lean axio
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`):
-* Section 2.1, Example 2.3 (`main.tex:331-334`): `rankOneKernel`, `isIERKernel_rankOneKernel`,
+* Section 2.1, Example 1.3 (`main.tex:331-334`): `rankOneKernel`, `isIERKernel_rankOneKernel`,
   `ierHomDensity_partitionGraph_rankOneKernel`, `integral_pow_two_mul_denseLSD_rankOneKernel`,
   `rankOneFreeProdState`, `eq_denseLSD_rankOneKernel_of_forall_integral_pow_eq`,
   `denseLSD_rankOneKernel_const_one`.
@@ -200,7 +200,7 @@ theorem tendsto_sparseLSD_const_one_atTop {μ_w : ProbabilityMeasure ℝ}
   denseLSD_const_one_eq_semicircularProbMeasure hμ ▸
     tendsto_sparseLSD_atTop isIERKernel_const_one hμ
 
-/-! ### 2. Example 2.3: Rank-1 factorization and Kreweras moment formula -/
+/-! ### 2. Example 1.3: Rank-1 factorization and Kreweras moment formula -/
 
 /-- Rank-1 multiplicative connectivity kernel `f(x, y) = r(x) * r(y)`. -/
 def rankOneKernel (r : ℝ → ℝ) (x y : ℝ) : ℝ := r x * r y
@@ -322,7 +322,7 @@ theorem ierHomDensity_partitionGraph_rankOneKernel (r : ℝ → ℝ) (μ_w : Pro
   rw [hdeg]
   exact prod_card_parts_gammaPi_eq_kreweras hπ fun d ↦ ∫ x : ℝ, (r x) ^ d ∂(μ_w : Measure ℝ)
 
-/-- **Example 2.3 (Kreweras moment formula, `main.tex:332, 755`)**: for any rank-1 kernel
+/-- **Example 1.3 (Kreweras moment formula, `main.tex:332, 755`)**: for any rank-1 kernel
 `f(x, y) = r(x) r(y)`, the `(2 * m)`-th moment of `denseLSD (rankOneKernel r) μ_w` is the sum
 over `π ∈ NC_2(2 * m)` of the Kreweras-block moment products `∏ B ∈ π.kreweras.parts, E[r(W)^|B|]`.
 -/
@@ -605,7 +605,7 @@ private lemma pow_BSB_succ (M_r : ℝ) (k : ℕ) :
             rankOneSqrtWeightElem M_r := by simp only [mul_assoc]
       _ = _ := by rw [rankOneSqrtWeightElem_sq]
 
-/-- **Example 2.3 (`main.tex:331-334`, free multiplicative convolution `μ_s ⊠ μ_{r(W)}`)**:
+/-- **Example 1.3 (`main.tex:331-334`, free multiplicative convolution `μ_s ⊠ μ_{r(W)}`)**:
 every moment of `denseLSD (rankOneKernel r) μ_w` equals the real part of the free-product moment
 `ψ ((B * S * B) ^ n)`, and matches `ψ ((S * R) ^ n)` and the boxed convolution of the free
 cumulant series of `S` with the moment series of `R`. -/
@@ -776,7 +776,7 @@ theorem eq_denseLSD_rankOneKernel_of_forall_integral_pow_eq {r : ℝ → ℝ}
   rw [(hν n).2, ← (rankOneFreeProdState hr_cont hr_nn hMr_pos hr_le hμ n).1,
     integral_pow_denseLSD hf hμ n]
 
-/-- **Example 2.3 (special case `r ≡ 1`, `main.tex:333`)**: when `r ≡ 1`,
+/-- **Example 1.3 (special case `r ≡ 1`, `main.tex:333`)**: when `r ≡ 1`,
 `denseLSD (rankOneKernel fun _ ↦ 1) μ_w` equals `ProbabilityTheory.semicircularProbMeasure`. -/
 theorem denseLSD_rankOneKernel_const_one {μ_w : ProbabilityMeasure ℝ}
     (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) :

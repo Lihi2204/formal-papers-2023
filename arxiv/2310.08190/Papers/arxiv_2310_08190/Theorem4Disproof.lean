@@ -27,16 +27,16 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 # Irreparable Disproof of Theorem 4
 
 This module proves standing-hypothesis non-vacuity and irreparably refutes Theorem 4
-(`\label{10}`, `JPCS_QTS12_Rouleux.tex`, lines 361–368) of Michel Rouleux, *Tunneling for a
+(Eq. (14), `JPCS_QTS12_Rouleux.tex`, lines 361–368) of Michel Rouleux, *Tunneling for a
 semi-classical magnetic Schrödinger operator with symmetries* (`arXiv:2310.08190v1`), verified
 under standard Lean axioms.
 
 * **Non-vacuity**: `theorem4_standing_hypotheses_nonvacuous` proves that all standing geometric,
-  spectral, current-phase orthogonality (Eq. (8)), global eikonal subsolution, exact
+  spectral, current-phase orthogonality (Eq. (12)), global eikonal subsolution, exact
   $C^1$-path Agmon distance (`IsExactAgmonDistanceAt Set.univ`) on `closure (Ω ∪ B_A)`, and WKB
   monotonicity hypotheses hold jointly on `Ω = ball 0 3 \ closedBall 0 1` and
   `B_A = closedBall 0 1`.
-* **Disproofs**: `theorem4_disproof` refutes both Eq. (10) and its large-`μ` exponential
+* **Disproofs**: `theorem4_disproof` refutes both Eq. (14) and its large-`μ` exponential
   improvement under all standing hypotheses; `theorem4_full_lhs_disproof` extends the refutation
   to the full LHS including the kinetic gradient integral; and `theorem4_exterior_disproof`
   establishes the same refutation directly on the unbounded well-complement
@@ -173,9 +173,9 @@ private lemma thm4_standing_witness_props :
         dsimp only [thm4RePsiA]; ring]
     ring
 
-/-- Non-vacuity of all standing hypotheses of Theorem 4 (`\label{10}`, `JPCS_QTS12_Rouleux.tex`,
+/-- Non-vacuity of all standing hypotheses of Theorem 4 (Eq. (14), `JPCS_QTS12_Rouleux.tex`,
 lines 361–368): the annular domain `ball 0 3 \ closedBall 0 1`, well `closedBall 0 1`,
-potential `example9V`, gauge potential `thm4GaugePotential`, exact Eq. (8) solution `thm4PhaseI`,
+potential `example9V`, gauge potential `thm4GaugePotential`, exact Eq. (12) solution `thm4PhaseI`,
 and global Agmon weights `thm4Phi0` / `thm4Phi1` (agreeing with the exact $C^1$-path Agmon
 distances everywhere on `closure (Ω ∪ B_A)`) satisfy every standing hypothesis jointly. -/
 theorem theorem4_standing_hypotheses_nonvacuous :
@@ -412,10 +412,10 @@ private lemma thm4_not_exp_bound_of_lt {Ω : Set R2} (hΩ_sub : thm4Omega ⊆ Ω
     hv_pos
   linarith
 
-/-- **Public irreparable disproof of Theorem 4 (`\label{10}`, `JPCS_QTS12_Rouleux.tex`,
+/-- **Public irreparable disproof of Theorem 4 (Eq. (14), `JPCS_QTS12_Rouleux.tex`,
 lines 361–368)**: retaining all standing geometric, spectral, current-phase orthogonality
-(Eq. (8)), global eikonal subsolution, exact $C^1$-path Agmon distance (`IsExactAgmonDistanceAt`)
-on `closure (Ω ∪ B_A)`, and WKB monotonicity hypotheses, both Eq. (10) (`O(e^{2 a(δ)/h})` with
+(Eq. (12)), global eikonal subsolution, exact $C^1$-path Agmon distance (`IsExactAgmonDistanceAt`)
+on `closure (Ω ∪ B_A)`, and WKB monotonicity hypotheses, both Eq. (14) (`O(e^{2 a(δ)/h})` with
 `a(δ) → 0`) and its large-`μ` exponential improvement (`O(e^{-ε₂/h})` with `ε₂ > 0`) fail on
 the gauge-transformed planar magnetic harmonic oscillator. -/
 theorem theorem4_disproof :
@@ -479,7 +479,7 @@ theorem theorem4_disproof :
     obtain ⟨eps, heps, C, hC, h₀, hh₀, hstep⟩ := hμ₀ (max μ₀ 1) (le_max_left _ _)
     exact thm4_not_exp_bound_of_lt Subset.rfl hint hμ1 (by linarith) ⟨C, hC, h₀, hh₀, hstep⟩
 
-/-- Corollary refuting the full LHS of Eq. (10) (including the nonnegative gradient kinetic term
+/-- Corollary refuting the full LHS of Eq. (14) (including the nonnegative gradient kinetic term
 `∫ x in Ω, ∑ j : Fin 2, ‖∂_j (e^{Φ_A/h} u_A)(x)‖^2`) under all standing hypotheses of
 Theorem 4. -/
 theorem theorem4_full_lhs_disproof :
@@ -548,9 +548,9 @@ theorem theorem4_full_lhs_disproof :
 on the genuine unbounded complement $\Omega_{\mathrm{ext}} = \mathbb{R}^2 \setminus
 \overline{B(0, 1)}$
 of the magnetic well (Section 2(3), line 257), the weighted $L^2$ integral converges globally, all
-spectral, current-phase orthogonality (Eq. (8)), global eikonal, and WKB monotonicity hypotheses
+spectral, current-phase orthogonality (Eq. (12)), global eikonal, and WKB monotonicity hypotheses
 hold (with `thm4Phi0` / `thm4Phi1` matching the exact $C^1$-path Agmon distances on
-`closedBall 0 3`), yet both Eq. (10) and its large-`μ` exponential improvement fail. -/
+`closedBall 0 3`), yet both Eq. (14) and its large-`μ` exponential improvement fail. -/
 theorem theorem4_exterior_disproof :
     let Ω : Set (EuclideanSpace ℝ (Fin 2)) := Set.univ \ closedBall 0 1
     IsOpen Ω ∧ Ω.Nonempty ∧

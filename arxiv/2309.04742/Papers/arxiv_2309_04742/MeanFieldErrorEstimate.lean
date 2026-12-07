@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diksha Bhandari, Jakiw Pidstrigach,
    Sebastian Reich, "Affine Invariant Ensemble Transform Methods to Improve Predictive
-   Uncertainty in Neural Networks", arXiv:2309.04742 (v1), https://arxiv.org/abs/2309.04742.
+   Uncertainty in Neural Networks", arXiv:2309.04742 (v2), https://arxiv.org/abs/2309.04742.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ $O(J^{-1/4})$ and $O(J^{-1/2})$ estimator error fields `errFieldQuarter` and `er
 with uniform $L^p(\Omega)$ convergence rates, and the pointwise differential inequality for
 $\Delta_s^2 = \frac{1}{J} \sum_{j=1}^J \|\eta_s^j - \theta_s^j\|^2$ of Diksha Bhandari, Jakiw
 Pidstrigach, and Sebastian Reich, *Affine Invariant ensemble transform methods to improve predictive
-uncertainty in neural networks* (`arXiv:2309.04742v1`), proved under standard Lean axioms.
+uncertainty in neural networks* (`arXiv:2309.04742v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,9 +36,9 @@ uncertainty in neural networks* (`arXiv:2309.04742v1`), proved under standard Le
 
 ## Source correspondence
 
-- `journal.tex` (`arXiv:2309.04742v1`): Section 3.2
-  (`\label{thm:mfl_deterministic_aldi}`, lines 574–647) and Appendix C.3
-  (`\label{sec:mfl_deterministic_aldi_proof}`, lines 1639–1758).
+- `journal.tex` (`arXiv:2309.04742v2`): Section 3.2 (Theorem 3.3
+  `thm:mfl_deterministic_aldi`, lines 574–647) and Appendix C.3
+  (`sec:mfl_deterministic_aldi_proof`, lines 1639–1758).
 
 ## Formalization notes
 

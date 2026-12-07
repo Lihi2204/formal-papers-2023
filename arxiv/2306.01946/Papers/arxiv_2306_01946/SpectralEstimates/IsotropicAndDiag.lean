@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk A Lorenz, Felix Schneppe, Lionel
    Tondji, "Linearly convergent adjoint free solution of least squares problems by random
-   descent", arXiv:2306.01946v2, https://arxiv.org/abs/2306.01946, DOI:
+   descent", arXiv:2306.01946v3, https://arxiv.org/abs/2306.01946, DOI:
    https://doi.org/10.1088/1361-6420/ad08ed. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 
 Formalization of Proposition `\label{prop:expectation-M-AMA}` and the spherical-normal
 equivalence and simultaneous diagonalization steps of Lemma
-`\label{lem:ev-estimates-M-normal-dist}` in Section 3.2 of `arXiv:2306.01946v2`:
+`\label{lem:ev-estimates-M-normal-dist}` in Section 3.2 of `arXiv:2306.01946v3`:
 
 1. **General unit-direction isotropic bounds (`\label{prop:expectation-M-AMA}`, Erratum 1)**:
    integrability of `rdPrecondMatrix` under finite measures and injectivity of `A.toEuclideanLin`,

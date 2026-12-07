@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marwa El Halabi, George Orfanides, Tim
-   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v1),
+   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v2),
    https://arxiv.org/abs/2305.11046. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 
 Formalization of the general and DS-specialized approximate DCA convergence theory from Section 3
 (`DSviaDCA.tex:50-172`) and Appendix C (`appendix-proofs.tex:63-339`) of El Halabi, Orfanides,
-and Hoheisel (`arXiv:2305.11046v1`) under standard Lean axioms.
+and Hoheisel (`arXiv:2305.11046v2`) under standard Lean axioms.
 
 ## Main declarations
 

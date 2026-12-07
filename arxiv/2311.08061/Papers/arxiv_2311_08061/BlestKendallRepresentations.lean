@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shital Saha and Suchandan Kayal,
 "Copula-based extropy measures, properties and dependence in bivariate distributions",
-arXiv:2311.08061 (v1), https://arxiv.org/abs/2311.08061.
+arXiv:2311.08061 (v2), https://arxiv.org/abs/2311.08061.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv
 
 This module formalizes the integral and linear-moment representations of Blest's rank
 correlation `η` and smooth-density Kendall's `τ` in Section 5 (lines 1038--1176) of Saha and
-Kayal (`arXiv:2311.08061v1`):
+Kayal (`arXiv:2311.08061v2`):
 1. Blest's rank correlation `Copula.blestEta` (`η`), its concordance monotonicity, independence
    normalization, linear-moment bridge (`blestEta_eq_sub_weightedCumExtropy`), and survival
    copula representation (`\label{eq5.17}`--Remark 5.3).
@@ -103,7 +103,7 @@ private lemma integral_prod_unitInterval_symm (F : unitInterval × unitInterval 
 namespace Copula
 
 /-- **Blest's measure of rank correlation** `η = 24 ∫_{[0, 1]^2} (1 - u) C(u, v) du dv - 2`
-(Section 5, line 1042 of `arXiv:2311.08061v1`). -/
+(Section 5, line 1042 of `arXiv:2311.08061v2`). -/
 def blestEta (C : Copula) : ℝ :=
   24 * (∫ p : unitInterval × unitInterval, (1 - (p.1 : ℝ)) * C p.1 p.2) - 2
 

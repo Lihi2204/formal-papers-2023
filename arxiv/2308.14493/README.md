@@ -1,5 +1,7 @@
 # Efficient Batch Dynamic Graphlet Counting (`arXiv:2308.14493`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, exact static and batch dynamic graphlet counting algorithms, and correctness proofs in *Efficient Batch Dynamic Graphlet Counting* by Hriday G, Pranav Saikiran Sista, and Apurba Das (`arXiv:2308.14493`), verified unconditionally under standard Lean axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the mathematical definitions, exact static and batch dyn
 - **Title**: *Efficient Batch Dynamic Graphlet Counting*
 - **Author(s)**: Hriday G, Pranav Saikiran Sista, Apurba Das
 - **Copyright**: Copyright © 2023 Hriday G, Pranav Saikiran Sista, Apurba Das (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.14493 (`arXiv:2308.14493`)
+- **Source**: https://arxiv.org/abs/2308.14493 (`arXiv:2308.14493v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

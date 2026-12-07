@@ -10,9 +10,10 @@ module
 -/
 
 public import Papers.arxiv_2304_06316.GeneratingSeries
-public import PaperLib.Combinatorics.Enumerative.WeightedPartitionAnalytic
-public import PaperLib.NumberTheory.QSeries.ThetaAsymptotics
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+import PaperLib.Combinatorics.Enumerative.WeightedPartitionAnalytic
+import PaperLib.NumberTheory.QSeries.ThetaAsymptotics
 
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -69,10 +70,10 @@ under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - `\eqref{eq-ck}` (`L169–171`): `hasSum_kCrankGenSeries`, `hasSum_coloredPartitionCount_mul_pow`.
+  - Eq. (1.1) (`L169–171`): `hasSum_kCrankGenSeries`, `hasSum_coloredPartitionCount_mul_pow`.
   - Cauchy circle integral (`L513`, `L531`): `hasSum_kCrankRootCoeff_mul_pow`,
     `kCrankRootCoeff_eq_integral`.
-  - `\eqref{M}` (`L772`): `kCrankModCount_eq_sum_kCrankRootCoeff`,
+  - Eq. (3.14) (`L772`): `kCrankModCount_eq_sum_kCrankRootCoeff`,
     `hasSum_kCrankModCount_mul_pow`.
   - Cosine difference (`L813–816`, `L857`, `L881`): `rhoCoeff`, `abs_rhoCoeff_le_two`,
     `rhoCoeff_one_pos`, `kCrankModCount_sub_eq_sum_cos`, `hasSum_kCrankModCount_sub_mul_pow`.
@@ -530,7 +531,7 @@ private lemma hasSum_powerSeries_mul_complex {F G : PowerSeries ℂ} {q A B : �
   rw [hmul]
   exact hnorm_prod.of_norm.hasSum
 
-/-- Analytic two-variable expansion (`\eqref{eq-ck}`): for $x \ne 0$, $\|x q\| < 1$,
+/-- Analytic two-variable expansion (Eq. (1.1)): for $x \ne 0$, $\|x q\| < 1$,
 $\|x^{-1} q\| < 1$, and $\|q\| < 1$,
 $\sum_{n = 0}^\infty (\sum_{m = -n}^n M_k(m, n) x^m) q^n = C_k(x; q)$. -/
 theorem hasSum_kCrankGenSeries (k : ℕ) {x q : ℂ} (hx : x ≠ 0) (hxq : ‖x * q‖ < 1)
@@ -842,7 +843,7 @@ private lemma sum_range_exp_two_pi_I_div (d : ℤ) {c : ℕ} (hc : 0 < c) :
       rw [this, Complex.exp_int_mul_two_pi_mul_I]
     rw [geom_sum_eq hζ_ne, hζc, sub_self, zero_div]
 
-/-- Root-of-unity orthogonality identity (`\eqref{M}`, coefficient form): for $c > 0$,
+/-- Root-of-unity orthogonality identity (Eq. (3.14), coefficient form): for $c > 0$,
 $M_k(a, c; n) = \frac{1}{c}(p_k(n) + \sum_{\beta = 1}^{c - 1} \zeta_c^{-a \beta} A_k(\beta/c; n))$.
 -/
 theorem kCrankModCount_eq_sum_kCrankRootCoeff (k : ℕ) (a : ℤ) {c : ℕ} (hc : 0 < c) (n : ℕ) :
@@ -893,7 +894,7 @@ theorem kCrankModCount_eq_sum_kCrankRootCoeff (k : ℕ) (a : ℤ) {c : ℕ} (hc 
   rw [Finset.sum_congr rfl hinner, kCrankModCount_def, Int.cast_sum, Finset.sum_mul,
     Finset.sum_filter]
 
-/-- Analytic generating series version of `\eqref{M}` (`L772`) on $\|q\| < 1$. -/
+/-- Analytic generating series version of Eq. (3.14) (`L772`) on $\|q\| < 1$. -/
 theorem hasSum_kCrankModCount_mul_pow (k : ℕ) (a : ℤ) {c : ℕ} (hc : 0 < c) {q : ℂ}
     (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ ↦ (kCrankModCount k a c n : ℂ) * q ^ n)

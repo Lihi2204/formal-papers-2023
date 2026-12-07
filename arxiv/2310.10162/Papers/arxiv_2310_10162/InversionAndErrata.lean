@@ -23,16 +23,16 @@ import Mathlib.Algebra.Polynomial.Splits
 
 This module establishes the algebraic $(P_1)$ properties of finite-field inversion
 $y \mapsto y^{2^m - 2}$, exposes finite-field trace and primitive-element helpers used by
-`Papers.«arxiv-2310.10162».FieldExamples`, and proves the two errata counterexamples from
+`Papers.arxiv_2310_10162.FieldExamples`, and proves the two errata counterexamples from
 Sections 3 and 4 of Polujan, Pasalic, Kudin, and Zhang (`arXiv:2310.10162v1`), inside
-`namespace Papers.«arxiv-2310.10162»` under standard Lean axioms:
+`namespace Papers.arxiv_2310_10162` under standard Lean axioms:
 
-1. **Inversion-power $(P_1)$ properties** (`Papers.«arxiv-2310.10162».hasPropertyP1_inv_pow`,
-   `Papers.«arxiv-2310.10162».hasStrongPropertyP1_inv_pow`):
+1. **Inversion-power $(P_1)$ properties** (`Papers.arxiv_2310_10162.hasPropertyP1_inv_pow`,
+   `Papers.arxiv_2310_10162.hasStrongPropertyP1_inv_pow`):
    Over any finite field $F \cong \mathbb{F}_{2^m}$ ($m \ge 3$), $y \mapsto y^{2^m - 2} = y^{-1}$
    satisfies `HasPropertyP1`, and when $m$ is odd it satisfies pointwise `HasStrongPropertyP1`.
 2. **Counterexample to unamended Theorem 3.1**
-   (`Papers.«arxiv-2310.10162».theorem33_counterexample_gf32`):
+   (`Papers.arxiv_2310_10162.theorem33_counterexample_gf32`):
    Over $F = \mathbb{F}_{2^5}$ ($m = 5 > 3$), $\pi_1(y) = \pi_3(y) = y^{30}$,
    $\pi_2(y) = a y^{30}$ ($a \in \mathbb{F}_{2^5} \setminus \{0, 1\}$), $h_1 = h_2 = 0$,
    $h_3 = 1$, $s = 1$ ($h_4 = 0$, $\pi_4 = \pi_2$) satisfy $(\mathcal{A}_5)$, pointwise strong
@@ -41,25 +41,27 @@ Sections 3 and 4 of Polujan, Pasalic, Kudin, and Zhang (`arXiv:2310.10162v1`), i
    6-dimensional $\mathcal{M}$-subspace
    $(\mathbb{F}_2^5 \times \{0\} \times \{(0, 0)\}) \oplus \langle (0, 0, 1, 0) \rangle$.
 3. **Counterexample to Theorem 4.2's first sentence**
-   (`Papers.«arxiv-2310.10162».theorem43_counterexample_gf16`):
+   (`Papers.arxiv_2310_10162.theorem43_counterexample_gf16`):
    Over $F = \mathbb{F}_{2^4}$ ($a^4 + a + 1 = 0$), with $s = 3 = 2^0(2^1 + 1)$
    ($i = 1 \notin \{0, 2\}$) and $\delta = a$ (a non-cube in $\mathbb{F}_{2^4}$),
    $x \mapsto \mathrm{Tr}(a x^3)$ is nonzero yet admits no nonzero linear structure.
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.10162».inv_pow_eq_inv`,
-  `Papers.«arxiv-2310.10162».hasStrongPropertyP1_scale`,
-  `Papers.«arxiv-2310.10162».exists_root_of_dvd_X_pow_sub_X`,
-  `Papers.«arxiv-2310.10162».trace_eq_sum_frob`,
-  `Papers.«arxiv-2310.10162».exists_prim_gf16`: finite-field inversion, root, trace, and
+- `Papers.arxiv_2310_10162.inv_pow_eq_inv`,
+  `Papers.arxiv_2310_10162.hasStrongPropertyP1_scale`,
+  `Papers.arxiv_2310_10162.exists_root_of_dvd_X_pow_sub_X`,
+  `Papers.arxiv_2310_10162.trace_eq_sum_frob`,
+  `Papers.arxiv_2310_10162.exists_prim_gf16`: finite-field inversion, root, trace, and
   $\mathbb{F}_{2^4}$ primitive-element helpers.
-- `Papers.«arxiv-2310.10162».hasPropertyP1_inv_pow`,
-  `Papers.«arxiv-2310.10162».hasStrongPropertyP1_inv_pow`: $(P_1)$ and strong $(P_1)$ for
-  inversion $y \mapsto y^{2^m - 2}$.
-- `Papers.«arxiv-2310.10162».theorem33_counterexample_gf32`: counterexample to unamended
+- `Papers.arxiv_2310_10162.hasPropertyP1_inv_pow`,
+  `Papers.arxiv_2310_10162.hasStrongPropertyP1_inv_pow`,
+  `Papers.arxiv_2310_10162.hasPropertyP1_and_not_hasStrongPropertyP1_mul_inv_pow_gf16`: $(P_1)$,
+  strong $(P_1)$, and failure of pointwise strong $(P_1)$ on $\mathbb{F}_{2^4}$ for inversion
+  $y \mapsto y^{2^m - 2}$.
+- `Papers.arxiv_2310_10162.theorem33_counterexample_gf32`: counterexample to unamended
   Theorem 3.1 on $\mathbb{F}_{2^5}$.
-- `Papers.«arxiv-2310.10162».theorem43_counterexample_gf16`: counterexample to Theorem 4.2's
+- `Papers.arxiv_2310_10162.theorem43_counterexample_gf16`: counterexample to Theorem 4.2's
   first sentence on $\mathbb{F}_{2^4}$.
 
 ## Source correspondence
@@ -67,7 +69,11 @@ Sections 3 and 4 of Polujan, Pasalic, Kudin, and Zhang (`arXiv:2310.10162v1`), i
 `final_v3_dual-bent_CCDS-BFA_submission.tex` (`arXiv:2310.10162v1`):
 
 - Section 3, Definition 2 and Example 2 inversion $(P_1)$ property:
-  `hasPropertyP1_inv_pow`, `hasStrongPropertyP1_inv_pow`.
+  `hasPropertyP1_inv_pow`, `hasStrongPropertyP1_inv_pow`,
+  `hasPropertyP1_and_not_hasStrongPropertyP1_mul_inv_pow_gf16` (counterexample showing Definition
+  2's literal pointwise phrasing fails on Example 2's $\mathbb{F}_{2^4}$ inversion map at $y = 0$,
+  whereas the functional condition `HasPropertyP1` holds; see `README.md`
+  `## Formalization Notes`).
 - Section 3, Theorem 3.1:
   `theorem33_counterexample_gf32` (counterexample showing necessity of
   $\pi_1 \ne \pi_3 \land \pi_2 \ne \pi_3$; see `README.md` `## Formalization Notes`).
@@ -137,7 +143,7 @@ private lemma secondDeriv_inv_of_disjoint {F : Type*} [Field F] [CharP F 2]
     (mul_ne_zero (mul_ne_zero (mul_ne_zero hy0 h1) h2) h3)
 
 /-- Over any finite field $F \cong \mathbb{F}_{2^m}$ with $m \ge 3$, the inversion power map
-$y \mapsto y^{2^m - 2}$ satisfies `Papers.«arxiv-2310.10162».HasPropertyP1`. -/
+$y \mapsto y^{2^m - 2}$ satisfies `Papers.arxiv_2310_10162.HasPropertyP1`. -/
 theorem hasPropertyP1_inv_pow {m : ℕ} (hm : 3 ≤ m) {F : Type*} [Field F] [Fintype F]
     [Algebra (ZMod 2) F] (hcard : Fintype.card F = 2 ^ m) :
     HasPropertyP1 (fun y : F ↦ y ^ (2 ^ m - 2)) := by
@@ -173,7 +179,7 @@ private lemma two_pow_odd_mod_three (k : ℕ) : 2 ^ (2 * k + 1) % 3 = 2 := by
     rw [this, Nat.mul_mod, ih]
 
 /-- Over any finite field $F \cong \mathbb{F}_{2^m}$ with $m \ge 3$ odd, the inversion power map
-$y \mapsto y^{2^m - 2}$ satisfies pointwise `Papers.«arxiv-2310.10162».HasStrongPropertyP1`. -/
+$y \mapsto y^{2^m - 2}$ satisfies pointwise `Papers.arxiv_2310_10162.HasStrongPropertyP1`. -/
 theorem hasStrongPropertyP1_inv_pow {m : ℕ} (hm : 3 ≤ m) (hodd : Odd m) {F : Type*} [Field F]
     [Fintype F] [Algebra (ZMod 2) F] (hcard : Fintype.card F = 2 ^ m) :
     HasStrongPropertyP1 (fun y : F ↦ y ^ (2 ^ m - 2)) := by
@@ -762,5 +768,68 @@ theorem theorem43_counterexample_gf16 :
     exact hasNoNonzeroLinearStructures_iff.mp hnoLS α hα0 hLS
 
 end Theorem43Counterexample
+
+/-! ### 4. Failure of Pointwise $(P_1)$ on $\mathbb{F}_{2^4}$ (Definition 2 vs. Example 2) -/
+
+section Definition2PointwiseFailure
+
+/-- Over $\mathbb{F}_{2^4}$ ($m = 4$, as in Example 2), for every nonzero $c \in \mathbb{F}_{2^4}$,
+the scaled inversion permutation $y \mapsto c y^{14}$ satisfies the functional condition
+`HasPropertyP1`, yet fails the literal pointwise condition `HasStrongPropertyP1` (Definition 2) at
+$y = 0$ for $v = a^5$, $w = 1$ ($a^4 + a + 1 = 0$). -/
+theorem hasPropertyP1_and_not_hasStrongPropertyP1_mul_inv_pow_gf16
+    {c : GaloisField 2 4} (hc : c ≠ 0) :
+    HasPropertyP1 (fun y : GaloisField 2 4 ↦ c * y ^ 14) ∧
+      ¬ HasStrongPropertyP1 (fun y : GaloisField 2 4 ↦ c * y ^ 14) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Fintype (GaloisField 2 4) := Fintype.ofFinite (GaloisField 2 4)
+  have hcard : Fintype.card (GaloisField 2 4) = 2 ^ 4 := by
+    rw [← Nat.card_eq_fintype_card]; exact GaloisField.card 2 4 (by decide)
+  have hchar2 : CharP (GaloisField 2 4) 2 :=
+    charP_of_injective_algebraMap (algebraMap (ZMod 2) (GaloisField 2 4)).injective 2
+  refine ⟨?_, ?_⟩
+  · have hP1_inv := hasPropertyP1_inv_pow (m := 4) (by decide) hcard
+    rw [hasPropertyP1_iff] at hP1_inv ⊢
+    intro v w hv hw hvw
+    obtain ⟨y, hy⟩ := hP1_inv v w hv hw hvw
+    refine ⟨y, ?_⟩
+    rw [show secondDeriv v w (fun z : GaloisField 2 4 ↦ c * z ^ 14) y =
+      c * secondDeriv v w (fun z : GaloisField 2 4 ↦ z ^ 14) y by
+      simp only [secondDeriv_apply]; ring]
+    exact mul_ne_zero hc hy
+  · obtain ⟨a, _, ha0, _, ha5, ha15⟩ := exists_prim_gf16
+    let v : GaloisField 2 4 := a ^ 5
+    have hv0 : v ≠ 0 := pow_ne_zero 5 ha0
+    have hv1 : v ≠ 1 := ha5
+    have hv3 : v ^ 3 = 1 := by
+      dsimp [v]
+      rw [← pow_mul]
+      exact ha15
+    have hv_quad : v ^ 2 + v + 1 = 0 := by
+      have hfac : (v - 1) * (v ^ 2 + v + 1) = 0 := by
+        calc (v - 1) * (v ^ 2 + v + 1) = v ^ 3 - 1 := by ring
+          _ = 0 := sub_eq_zero.mpr hv3
+      exact (mul_eq_zero.mp hfac).resolve_left (sub_ne_zero.mpr hv1)
+    have hv_add1 : v + 1 = v ^ 2 := by
+      have hself : v ^ 2 + v ^ 2 = 0 := CharTwo.add_self_eq_zero (v ^ 2)
+      linear_combination hv_quad - hself
+    intro hstrong
+    rw [hasStrongPropertyP1_iff] at hstrong
+    have hne := hstrong v 1 hv0 one_ne_zero hv1 0
+    have hinv : ∀ y : GaloisField 2 4, y ^ 14 = y⁻¹ := fun y ↦
+      inv_pow_eq_inv hcard (by decide) y
+    have hzero : secondDeriv v 1 (fun y : GaloisField 2 4 ↦ c * y ^ 14) 0 = 0 := by
+      rw [secondDeriv_apply]
+      simp only [zero_add, hinv, inv_zero, mul_zero, add_zero, inv_one]
+      rw [add_comm 1 v,
+        show c * (v + 1)⁻¹ + c * v⁻¹ + c * 1 = c * (v⁻¹ + 1 + (v + 1)⁻¹) by ring]
+      have hsum : v⁻¹ + 1 + (v + 1)⁻¹ = 0 := by
+        rw [hv_add1]
+        field_simp [hv0]
+        linear_combination hv_quad
+      rw [hsum, mul_zero]
+    exact hne hzero
+
+end Definition2PointwiseFailure
 
 end Papers.arxiv_2310_10162

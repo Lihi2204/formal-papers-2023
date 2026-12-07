@@ -84,9 +84,15 @@ of submodules* (`arXiv:2304.07692v1`).
   space $M = \bigoplus_{n \in \mathbb{N}} \mathbb{Q}$ over the field $\mathbb{Q}$, the structure
   space of proper submodules is not quasi-compact (`Errata.lean`; see also `README.md`
   `## Formalization Notes`).
+- In Corollary 2.4 (`main.tex:172-174`), `stronglyIrreducibleClass` and `extraordinaryClass`
+  additionally require $M$ to be cyclic (`[(⊤ : Submodule R M).IsPrincipal]`), as shown by the
+  $2$-generated left-perfect counterexample in `Errata.lean`; `fgProperClass` holds under
+  `[IsNoetherianRing R] [Module.Finite R M]`.
+- `maximalClass_subset_fgProperClass_of_compactSpace` generalizes Proposition 2.5
+  (`main.tex:181-183`) by dropping the redundant hypothesis that $R$ is a perfect ring.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07692
 

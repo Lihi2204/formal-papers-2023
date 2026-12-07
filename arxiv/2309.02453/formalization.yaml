@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2309.02453"
     source_category: "arxiv"
     arxiv: "2309.02453"
+    arxiv_version: "v1"
     submitted_date: "2023-09-02"
     venue: "16th International Material Handling Research Colloquium, Dresden, Saxony, Germany, June 20-23, 2023"
 

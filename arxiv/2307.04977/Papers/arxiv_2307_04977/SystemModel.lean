@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Xie, Hengtao He, Shenghui Song, Yonina
    C. Eldar, "Model-Driven Sensing-Node Selection and Power Allocation for Tracking Maneuvering
-   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v1),
+   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v2),
    https://arxiv.org/abs/2307.04977. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,14 +25,14 @@ import PaperLib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Analysis.Matrix.Order
 
 /-!
-# System Model, PCRLB, and Problem Formulation (`arXiv:2307.04977v1`, Section II)
+# System Model, PCRLB, and Problem Formulation (`arXiv:2307.04977v2`, Section II)
 
 Formalizes the near-constant-velocity (NCV) target motion model, radar/ISAC sensing signal and
 measurement model, Posterior Cramér–Rao Lower Bound (PCRLB) Fisher information matrices, and the
 joint sensing-node selection and power-allocation problem from Section II of
 Lei Xie, Hengtao He, Shenghui Song, and Yonina C. Eldar, *Model-Driven Sensing-Node Selection
 and Power Allocation for Tracking Maneuvering Targets in Perceptive Mobile Networks*,
-`arXiv:2307.04977v1`.
+`arXiv:2307.04977v2`.
 
 All results are proved under standard Lean axioms.
 
@@ -53,7 +53,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2307.04977v1`):
+Compiled `main.tex` (`arXiv:2307.04977v2`):
 - Section II-A (`main.tex:267-299`): NCV motion transition `G`, state update, covariance `Q`.
 - Section II-B (`main.tex:314-380`): AOA/delay/Doppler measurements, baseband echo `\label{yqnt}`,
   and measurement covariance `\label{meacov}`.

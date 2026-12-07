@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isaac Dobes, Naihuan Jing, "Qubits as
-   Hypermatrices and Entanglement", arXiv:2312.06944 (v1), https://arxiv.org/abs/2312.06944,
+   Hypermatrices and Entanglement", arXiv:2312.06944 (v3), https://arxiv.org/abs/2312.06944,
    DOI: https://doi.org/10.1088/1402-4896/ad3989. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -57,7 +57,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on
 ## Source correspondence
 
 This module corresponds to Section 2 (Preliminaries) of Isaac Dobes and Naihuan
-Jing, *Qubits as Hypermatrices and Entanglement* (`arXiv:2312.06944v1`):
+Jing, *Qubits as Hypermatrices and Entanglement* (`arXiv:2312.06944v3`):
 * Outer product and multilinear multiplication calculus (eqs. (2.1)–(2.4)):
   `Matrix.outerProd`, `Matrix.multilinearContract`, `Matrix.multilinearContract_add`,
   `Matrix.multilinearContract_smul`, `multilinearContract_update_add`,

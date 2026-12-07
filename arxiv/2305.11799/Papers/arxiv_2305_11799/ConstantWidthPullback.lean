@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Sobolev.W1p.Zero
 Defines the cosinoidal eigenvalue bound quantities `cwLambdaPlus` and `cwLambdaMinus` for domains
 of constant width `D` (`ConstantWidthDomain`), constructs the `C¹` straightening diffeomorphism
 `cwPhi : D → Q = (0, 1)²` and its inverse `cwPsi : Q → D`, and evaluates the weighted pullback
-Dirichlet and `L²` forms on cosinoidal trial functions for Section 4 of `arXiv:2305.11799v1` under
+Dirichlet and `L²` forms on cosinoidal trial functions for Section 4 of `arXiv:2305.11799v4` under
 standard Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Section 4 (`main.tex:763-850`) of `main.tex`
-(`arXiv:2305.11799v1`).
+(`arXiv:2305.11799v4`).
 -/
 
 public section

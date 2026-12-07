@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,6 +17,7 @@ public import PaperLib.Analysis.Fourier.BochnerPlancherel
 public import PaperLib.Analysis.UnboundedOperator.Multiplication
 public import PaperLib.Analysis.UnboundedOperator.SpectralTheorem
 
+import Mathlib.Analysis.Fourier.FourierTransformDeriv
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
@@ -28,7 +29,7 @@ Formalization of the single-vortex quantization postulates ($q_{x,y,z} \mapsto q
 $b \mapsto \sqrt{\hbar / (t_0 \mathcal{E}_0)} (\hat{I}_{pq} \otimes \hat{b})$), momentum and
 position operators, free single-vortex Hamiltonian $\hat{H}_1$, and absence of point eigenvalues
 from Section 3 of S. V. Talalov, *The turbulence development at its initial stage: a scenario
-based on the idea of vortices decay* (`arXiv:2303.05908v1`, https://arxiv.org/abs/2303.05908),
+based on the idea of vortices decay* (`arXiv:2303.05908v3`, https://arxiv.org/abs/2303.05908),
 verified under standard Lean axioms.
 
 ## Main declarations
@@ -39,18 +40,24 @@ verified under standard Lean axioms.
   the $\hbar$-scaled unitary Bochner–Plancherel transform.
 * `Papers.arxiv_2303_05908.momentumCompOp`,
   `Papers.arxiv_2303_05908.isSelfAdjoint_momentumCompOp`,
+  `Papers.arxiv_2303_05908.momentumCompOp_positionToMomentumEquiv_schwartz`,
+  `Papers.arxiv_2303_05908.coeFn_unitaryConj_symm_momentumCompOp_schwartz`,
+  `Papers.arxiv_2303_05908.positionCompOp_momentumCompOp_commutator_schwartz`,
   `Papers.arxiv_2303_05908.momentumSqOp`, `Papers.arxiv_2303_05908.isSelfAdjoint_momentumSqOp`,
   `Papers.arxiv_2303_05908.isNonnegative_momentumSqOp`,
   `Papers.arxiv_2303_05908.momentumSqOp_eq_sum_sq_momentumCompOp`: momentum multiplication
-  operators $\hat{p}_j$ and squared momentum $\hat{\boldsymbol{p}}^2 = \sum_{j=0}^2 \hat{p}_j^2$.
+  operators $\hat{p}_j$, Schwartz-space differential action $-i\hbar \partial_{q_j}$ and canonical
+  commutation relations $[\hat{q}_j, \hat{p}_k] = i\hbar\delta_{jk}$, and squared momentum
+  $\hat{\boldsymbol{p}}^2 = \sum_{j=0}^2 \hat{p}_j^2$.
 * `Papers.arxiv_2303_05908.singleVortexPositionOp`,
   `Papers.arxiv_2303_05908.singleVortexMomentumOp`,
+  `Papers.arxiv_2303_05908.singleVortexPositionOp_singleVortexMomentumOp_commutator_schwartz`,
   `Papers.arxiv_2303_05908.singleVortexOscAmplitudeOp`,
   `Papers.arxiv_2303_05908.singleVortexOscCreateAmplitudeOp`,
   `Papers.arxiv_2303_05908.singleVortexOscCommutator_singleVortexKet`,
   `Papers.arxiv_2303_05908.internalEnergyQuantumSpacing_eq`: lifted single-vortex quantization
-  operators on $\boldsymbol{H}_1$, formal adjointness, scaled CCR, and classical-to-quantum
-  internal energy spacing identity.
+  operators on $\boldsymbol{H}_1$, formal adjointness, Heisenberg and scaled internal CCR, and
+  classical-to-quantum internal energy spacing identity.
 * `Papers.arxiv_2303_05908.singleVortexDispersion`,
   `Papers.arxiv_2303_05908.singleVortexModeOp`,
   `Papers.arxiv_2303_05908.singleVortexHamiltonian`,
@@ -63,13 +70,20 @@ verified under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v1`),
-Section 2 (classical internal energy $\beta_2 \mathcal{E}_0 |b|^2$) and Section 3
-(`\label{space_quant}`, single-vortex quantization postulates, and single-particle dispersion).
+Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v3`), Section 2 (classical internal
+energy $\beta_2 \mathcal{E}_0 |b|^2$, lines 200–203) and Section 3 (Eq. (8) at line 219,
+single-vortex quantization postulates at lines 233–236, and single-particle dispersion).
 
 ## Formalization Notes
 
-None.
+`positionToMomentumEquiv` composes `MeasureTheory.Lp.bochnerPlancherelEquiv` (which uses the
+angular-frequency kernel $(2\pi)^{-3/2} e^{-i\langle \boldsymbol{q}, \boldsymbol{\xi}\rangle}$)
+with unitary dilation by $\hbar^{-1}$, yielding $(2\pi|\hbar|)^{-3/2} e^{-i\langle \boldsymbol{q},
+\boldsymbol{p}\rangle/\hbar}$. Consequently, `momentumCompOp j` corresponds under
+`positionToMomentumEquiv` to $-i\hbar \partial_{q_j}$ with exact unit proportionality (no $2\pi$
+discrepancy), verified on Schwartz space by `momentumCompOp_positionToMomentumEquiv_schwartz`,
+`positionCompOp_momentumCompOp_commutator_schwartz`, and
+`singleVortexPositionOp_singleVortexMomentumOp_commutator_schwartz`.
 -/
 
 public section
@@ -77,7 +91,8 @@ public section
 noncomputable section
 
 open Complex Filter MeasureTheory PaperLib Set Submodule
-open scoped ComplexConjugate ENNReal InnerProductSpace LinearPMap NNReal TensorProduct Topology
+open scoped ComplexConjugate ENNReal FourierTransform InnerProductSpace LinearPMap NNReal
+open scoped RealInnerProductSpace SchwartzMap TensorProduct Topology
 
 namespace Papers.arxiv_2303_05908
 
@@ -181,6 +196,272 @@ theorem isSelfAdjoint_momentumCompOp (j : Fin 3) : IsSelfAdjoint (momentumCompOp
   exact MeasureTheory.isSelfAdjoint_l2MultOp_ofReal
     (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) j).measurable.aemeasurable
 
+private def coordMulSchwartz (j : Fin 3) (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) :
+    𝓢(EuclideanSpace ℝ (Fin 3), ℂ) :=
+  SchwartzMap.smulLeftCLM ℂ (fun q : EuclideanSpace ℝ (Fin 3) ↦ (q j : ℂ)) ψ
+
+private lemma coordMulSchwartz_apply (j : Fin 3) (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ))
+    (q : EuclideanSpace ℝ (Fin 3)) : coordMulSchwartz j ψ q = (q j : ℂ) * ψ q := by
+  have hg : (fun q : EuclideanSpace ℝ (Fin 3) ↦ (q j : ℂ)).HasTemperateGrowth :=
+    (Complex.ofRealCLM ∘L EuclideanSpace.proj (𝕜 := ℝ) j).hasTemperateGrowth
+  simp [coordMulSchwartz, hg]
+
+private def posMomSchwartz (ℏ : ℝ) (j : Fin 3) (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) :
+    𝓢(EuclideanSpace ℝ (Fin 3), ℂ) :=
+  (-(Complex.I * (ℏ : ℂ))) • LineDeriv.lineDerivOp (EuclideanSpace.single j (1 : ℝ)) ψ
+
+private lemma posMomSchwartz_apply (ℏ : ℝ) (j : Fin 3) (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ))
+    (q : EuclideanSpace ℝ (Fin 3)) :
+    posMomSchwartz ℏ j ψ q =
+      -(Complex.I * (ℏ : ℂ)) * fderiv ℝ (ψ : EuclideanSpace ℝ (Fin 3) → ℂ) q
+        (EuclideanSpace.single j 1) := by
+  simp [posMomSchwartz, SchwartzMap.lineDerivOp_apply_eq_fderiv]
+
+private lemma fourier_posMomSchwartz_apply (ℏ : ℝ) (j : Fin 3)
+    (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) (ξ : EuclideanSpace ℝ (Fin 3)) :
+    (𝓕 (posMomSchwartz ℏ j ψ) : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) ξ =
+      ((2 * Real.pi * ℏ * ξ j : ℝ) : ℂ) * (𝓕 ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) ξ := by
+  have hg : (inner ℝ · (EuclideanSpace.single j (1 : ℝ))).HasTemperateGrowth := by fun_prop
+  have hinner : inner ℝ ξ (EuclideanSpace.single j (1 : ℝ)) = ξ j := by
+    simp [EuclideanSpace.inner_single_right]
+  rw [posMomSchwartz, FourierSMul.fourier_smul, SchwartzMap.fourier_lineDerivOp_eq]
+  simp only [smul_apply, smul_eq_mul, SchwartzMap.smulLeftCLM_apply_apply hg,
+    Complex.real_smul, hinner]
+  push_cast
+  have hI : -(Complex.I * (ℏ : ℂ)) * (2 * (Real.pi : ℂ) * Complex.I) =
+      2 * (Real.pi : ℂ) * (ℏ : ℂ) := by
+    linear_combination (-2 * (Real.pi : ℂ) * (ℏ : ℂ)) * Complex.I_sq
+  calc -(Complex.I * (ℏ : ℂ)) * (2 * (Real.pi : ℂ) * Complex.I *
+        ((ξ j : ℂ) * (𝓕 ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) ξ))
+      = (-(Complex.I * (ℏ : ℂ)) * (2 * (Real.pi : ℂ) * Complex.I)) *
+          ((ξ j : ℂ) * (𝓕 ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) ξ) := by ring
+    _ = 2 * (Real.pi : ℂ) * (ℏ : ℂ) * (ξ j : ℂ) *
+          (𝓕 ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) ξ := by rw [hI]; ring
+
+private lemma coeFn_positionToMomentumEquiv_schwartz (ℏ : ℝ) (hℏ : ℏ ≠ 0)
+    (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) :
+    (positionToMomentumEquiv ℏ hℏ (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))) :
+        EuclideanSpace ℝ (Fin 3) → ℂ) =ᵐ[volume]
+      fun p ↦ (|ℏ⁻¹| ^ ((Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) : ℝ) / 2) : ℝ) •
+        ((2 * Real.pi) ^ (-(Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) : ℝ) / 2) : ℝ) •
+          (𝓕 ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) (((2 * Real.pi)⁻¹ * ℏ⁻¹) • p) := by
+  rw [positionToMomentumEquiv_def, LinearIsometryEquiv.trans_apply]
+  have hdil := MeasureTheory.Lp.coeFn_dilateLinearIsometryEquiv
+    ℏ⁻¹ (inv_ne_zero hℏ)
+    (MeasureTheory.Lp.bochnerPlancherelEquiv (EuclideanSpace ℝ (Fin 3)) ℂ
+      (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))))
+  have hbp : (MeasureTheory.Lp.bochnerPlancherelEquiv (EuclideanSpace ℝ (Fin 3)) ℂ
+      (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))) :
+        EuclideanSpace ℝ (Fin 3) → ℂ) =ᵐ[volume]
+      MeasureTheory.bochnerFourier (ψ : EuclideanSpace ℝ (Fin 3) → ℂ) :=
+    (SchwartzMap.integrable ψ).coeFn_bochnerPlancherelEquiv_toLp (ψ.memLp 2)
+  have hqmp : MeasureTheory.QuasiMeasurePreserving
+      (fun p : EuclideanSpace ℝ (Fin 3) ↦ ℏ⁻¹ • p) volume volume :=
+    Measure.quasiMeasurePreserving_smul volume (inv_ne_zero hℏ)
+  filter_upwards [hdil, hqmp.ae_eq_comp hbp] with p hp1 hp2
+  dsimp only [Function.comp_apply] at hp2
+  rw [hp1, hp2, MeasureTheory.bochnerFourier_eq_smul_fourier]
+  congr 2
+  rw [smul_smul]
+  rfl
+
+/-- Every Schwartz position-space state mapped via `positionToMomentumEquiv` lies in
+`(positionCompOp ℏ hℏ j).domain`. -/
+theorem schwartz_mem_positionCompOp_domain (ℏ : ℝ) (hℏ : ℏ ≠ 0) (j : Fin 3)
+    (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) :
+    positionToMomentumEquiv ℏ hℏ (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))) ∈
+      (positionCompOp ℏ hℏ j).domain := by
+  rw [positionCompOp_def, LinearPMap.mem_unitaryConj_domain_iff,
+    LinearIsometryEquiv.symm_apply_apply, coordMultOp_domain, MeasureTheory.mem_l2MultOpDomain_iff]
+  refine ((coordMulSchwartz j ψ).memLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))).ae_eq ?_
+  filter_upwards [ψ.coeFn_toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))] with q hq
+  rw [hq, coordMulSchwartz_apply]
+
+private lemma positionCompOp_schwartz_eq (ℏ : ℝ) (hℏ : ℏ ≠ 0) (j : Fin 3)
+    (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) :
+    positionCompOp ℏ hℏ j
+        ⟨positionToMomentumEquiv ℏ hℏ (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))),
+          schwartz_mem_positionCompOp_domain ℏ hℏ j ψ⟩ =
+      positionToMomentumEquiv ℏ hℏ
+        ((coordMulSchwartz j ψ).toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))) := by
+  have hdom : ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3))) ∈ (coordMultOp j).domain := by
+    rw [coordMultOp_domain, MeasureTheory.mem_l2MultOpDomain_iff]
+    refine ((coordMulSchwartz j ψ).memLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))).ae_eq ?_
+    filter_upwards [ψ.coeFn_toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))] with q hq
+    rw [hq, coordMulSchwartz_apply]
+  have h1 : positionCompOp ℏ hℏ j
+      ⟨positionToMomentumEquiv ℏ hℏ (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))),
+        schwartz_mem_positionCompOp_domain ℏ hℏ j ψ⟩ =
+      positionToMomentumEquiv ℏ hℏ (coordMultOp j
+        ⟨ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3))), hdom⟩) := by
+    have hdom' : positionToMomentumEquiv ℏ hℏ
+        (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))) ∈
+          ((coordMultOp j).unitaryConj (positionToMomentumEquiv ℏ hℏ)).domain := by
+      rw [← positionCompOp_def]
+      exact schwartz_mem_positionCompOp_domain ℏ hℏ j ψ
+    change ((coordMultOp j).unitaryConj (positionToMomentumEquiv ℏ hℏ))
+        ⟨positionToMomentumEquiv ℏ hℏ (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))),
+          hdom'⟩ = _
+    rw [LinearPMap.unitaryConj_apply]
+    congr 2
+    exact Subtype.ext (LinearIsometryEquiv.symm_apply_apply _ _)
+  rw [h1]
+  congr 1
+  refine Lp.ext ?_
+  filter_upwards [coordMultOp_apply_ae j ⟨ψ.toLp 2 _, hdom⟩,
+    ψ.coeFn_toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3))),
+    (coordMulSchwartz j ψ).coeFn_toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))]
+    with q hq1 hq2 hq3
+  rw [hq1, hq2, hq3, coordMulSchwartz_apply]
+
+/-- Every Schwartz position-space state mapped via `positionToMomentumEquiv` lies in
+`(momentumCompOp j).domain`. -/
+theorem schwartz_mem_momentumCompOp_domain_positionToMomentumEquiv (ℏ : ℝ) (hℏ : ℏ ≠ 0) (j : Fin 3)
+    (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) :
+    positionToMomentumEquiv ℏ hℏ (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))) ∈
+      (momentumCompOp j).domain := by
+  rw [momentumCompOp_domain, MeasureTheory.mem_l2MultOpDomain_iff]
+  let φ := positionToMomentumEquiv ℏ hℏ
+    ((posMomSchwartz ℏ j ψ).toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3))))
+  refine (MeasureTheory.Lp.memLp φ).ae_eq ?_
+  filter_upwards [coeFn_positionToMomentumEquiv_schwartz ℏ hℏ (posMomSchwartz ℏ j ψ),
+    coeFn_positionToMomentumEquiv_schwartz ℏ hℏ ψ] with p hp1 hp2
+  rw [hp1, hp2, fourier_posMomSchwartz_apply]
+  simp only [Complex.real_smul, PiLp.smul_apply, smul_eq_mul]
+  push_cast
+  have h2pi : (2 * (Real.pi : ℂ)) ≠ 0 := by
+    exact_mod_cast mul_ne_zero two_ne_zero Real.pi_ne_zero
+  have hℏC : (ℏ : ℂ) ≠ 0 := by exact_mod_cast hℏ
+  field_simp
+
+/-- Exact momentum-representation intertwining on Schwartz states: `momentumCompOp j` acts after
+`positionToMomentumEquiv ℏ hℏ` as $-i\hbar\,\partial_{q_j}$ in position space, with exact unit
+proportionality and zero $2\pi$ factor. -/
+theorem momentumCompOp_positionToMomentumEquiv_schwartz (ℏ : ℝ) (hℏ : ℏ ≠ 0) (j : Fin 3)
+    (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) :
+    momentumCompOp j
+        ⟨positionToMomentumEquiv ℏ hℏ (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))),
+          schwartz_mem_momentumCompOp_domain_positionToMomentumEquiv ℏ hℏ j ψ⟩ =
+      positionToMomentumEquiv ℏ hℏ
+        (((-(Complex.I * (ℏ : ℂ))) •
+          LineDeriv.lineDerivOp (EuclideanSpace.single j (1 : ℝ)) ψ).toLp 2
+            (volume : Measure (EuclideanSpace ℝ (Fin 3)))) := by
+  refine Lp.ext ?_
+  filter_upwards [momentumCompOp_apply_ae j
+      ⟨positionToMomentumEquiv ℏ hℏ (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))),
+        schwartz_mem_momentumCompOp_domain_positionToMomentumEquiv ℏ hℏ j ψ⟩,
+    coeFn_positionToMomentumEquiv_schwartz ℏ hℏ ψ,
+    coeFn_positionToMomentumEquiv_schwartz ℏ hℏ (posMomSchwartz ℏ j ψ)] with p hp1 hp2 hp3
+  rw [hp1, hp2]
+  change (p j : ℂ) * _ =
+    (positionToMomentumEquiv ℏ hℏ ((posMomSchwartz ℏ j ψ).toLp 2 volume) :
+      EuclideanSpace ℝ (Fin 3) → ℂ) p
+  rw [hp3, fourier_posMomSchwartz_apply]
+  simp only [Complex.real_smul, PiLp.smul_apply, smul_eq_mul]
+  push_cast
+  have h2pi : (2 * (Real.pi : ℂ)) ≠ 0 := by
+    exact_mod_cast mul_ne_zero two_ne_zero Real.pi_ne_zero
+  have hℏC : (ℏ : ℂ) ≠ 0 := by exact_mod_cast hℏ
+  field_simp
+
+/-- Position-space differential action $-i\hbar\,\partial_{q_j}$ of `momentumCompOp j`
+conjugated back by `(positionToMomentumEquiv ℏ hℏ).symm` on Schwartz functions. -/
+theorem coeFn_unitaryConj_symm_momentumCompOp_schwartz (ℏ : ℝ) (hℏ : ℏ ≠ 0) (j : Fin 3)
+    (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) :
+    ((positionToMomentumEquiv ℏ hℏ).symm
+        (momentumCompOp j
+          ⟨positionToMomentumEquiv ℏ hℏ (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))),
+            schwartz_mem_momentumCompOp_domain_positionToMomentumEquiv ℏ hℏ j ψ⟩) :
+        EuclideanSpace ℝ (Fin 3) → ℂ) =ᵐ[volume]
+      fun q ↦ -(Complex.I * (ℏ : ℂ)) *
+        fderiv ℝ (ψ : EuclideanSpace ℝ (Fin 3) → ℂ) q (EuclideanSpace.single j 1) := by
+  rw [momentumCompOp_positionToMomentumEquiv_schwartz ℏ hℏ j ψ,
+    LinearIsometryEquiv.symm_apply_apply]
+  filter_upwards [(posMomSchwartz ℏ j ψ).coeFn_toLp 2
+    (volume : Measure (EuclideanSpace ℝ (Fin 3)))] with q hq
+  rw [← posMomSchwartz_apply ℏ j ψ q]
+  exact hq
+
+/-- Heisenberg canonical commutation relation $[\hat{q}_j, \hat{p}_k] = i\hbar\delta_{jk}$ in
+momentum representation on `positionToMomentumEquiv`-transformed Schwartz states. -/
+theorem positionCompOp_momentumCompOp_commutator_schwartz (ℏ : ℝ) (hℏ : ℏ ≠ 0) (j k : Fin 3)
+    (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) :
+    let ψhat := positionToMomentumEquiv ℏ hℏ
+      (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3))))
+    ∃ (hq : ψhat ∈ (positionCompOp ℏ hℏ j).domain)
+      (hp : ψhat ∈ (momentumCompOp k).domain)
+      (hqp : momentumCompOp k ⟨ψhat, hp⟩ ∈ (positionCompOp ℏ hℏ j).domain)
+      (hpq : positionCompOp ℏ hℏ j ⟨ψhat, hq⟩ ∈ (momentumCompOp k).domain),
+      positionCompOp ℏ hℏ j ⟨momentumCompOp k ⟨ψhat, hp⟩, hqp⟩ -
+        momentumCompOp k ⟨positionCompOp ℏ hℏ j ⟨ψhat, hq⟩, hpq⟩ =
+        (if j = k then Complex.I * (ℏ : ℂ) else 0) • ψhat := by
+  intro ψhat
+  let U := positionToMomentumEquiv ℏ hℏ
+  have hq : ψhat ∈ (positionCompOp ℏ hℏ j).domain :=
+    schwartz_mem_positionCompOp_domain ℏ hℏ j ψ
+  have hp : ψhat ∈ (momentumCompOp k).domain :=
+    schwartz_mem_momentumCompOp_domain_positionToMomentumEquiv ℏ hℏ k ψ
+  have hqp : momentumCompOp k ⟨ψhat, hp⟩ ∈ (positionCompOp ℏ hℏ j).domain := by
+    change momentumCompOp k ⟨U (ψ.toLp 2 volume), hp⟩ ∈ (positionCompOp ℏ hℏ j).domain
+    rw [momentumCompOp_positionToMomentumEquiv_schwartz]
+    exact schwartz_mem_positionCompOp_domain ℏ hℏ j (posMomSchwartz ℏ k ψ)
+  have hpq : positionCompOp ℏ hℏ j ⟨ψhat, hq⟩ ∈ (momentumCompOp k).domain := by
+    change positionCompOp ℏ hℏ j ⟨U (ψ.toLp 2 volume), hq⟩ ∈ (momentumCompOp k).domain
+    rw [positionCompOp_schwartz_eq]
+    exact schwartz_mem_momentumCompOp_domain_positionToMomentumEquiv ℏ hℏ k
+      (coordMulSchwartz j ψ)
+  refine ⟨hq, hp, hqp, hpq, ?_⟩
+  have h1 : positionCompOp ℏ hℏ j ⟨momentumCompOp k ⟨ψhat, hp⟩, hqp⟩ =
+      U ((coordMulSchwartz j (posMomSchwartz ℏ k ψ)).toLp 2
+        (volume : Measure (EuclideanSpace ℝ (Fin 3)))) := by
+    have hp_sub : (⟨momentumCompOp k ⟨ψhat, hp⟩, hqp⟩ : (positionCompOp ℏ hℏ j).domain) =
+        ⟨U ((posMomSchwartz ℏ k ψ).toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))),
+          schwartz_mem_positionCompOp_domain ℏ hℏ j (posMomSchwartz ℏ k ψ)⟩ :=
+      Subtype.ext (momentumCompOp_positionToMomentumEquiv_schwartz ℏ hℏ k ψ)
+    rw [hp_sub, positionCompOp_schwartz_eq]
+  have h2 : momentumCompOp k ⟨positionCompOp ℏ hℏ j ⟨ψhat, hq⟩, hpq⟩ =
+      U ((posMomSchwartz ℏ k (coordMulSchwartz j ψ)).toLp 2
+        (volume : Measure (EuclideanSpace ℝ (Fin 3)))) := by
+    have hq_sub : (⟨positionCompOp ℏ hℏ j ⟨ψhat, hq⟩, hpq⟩ : (momentumCompOp k).domain) =
+        ⟨U ((coordMulSchwartz j ψ).toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))),
+          schwartz_mem_momentumCompOp_domain_positionToMomentumEquiv ℏ hℏ k
+            (coordMulSchwartz j ψ)⟩ :=
+      Subtype.ext (positionCompOp_schwartz_eq ℏ hℏ j ψ)
+    rw [hq_sub, momentumCompOp_positionToMomentumEquiv_schwartz]
+    rfl
+  rw [h1, h2, ← U.map_sub, ← U.map_smul]
+  congr 1
+  refine Lp.ext ?_
+  filter_upwards
+    [(coordMulSchwartz j (posMomSchwartz ℏ k ψ)).coeFn_toLp 2
+      (volume : Measure (EuclideanSpace ℝ (Fin 3))),
+     (posMomSchwartz ℏ k (coordMulSchwartz j ψ)).coeFn_toLp 2
+      (volume : Measure (EuclideanSpace ℝ (Fin 3))),
+     Lp.coeFn_sub
+      ((coordMulSchwartz j (posMomSchwartz ℏ k ψ)).toLp 2
+        (volume : Measure (EuclideanSpace ℝ (Fin 3))))
+      ((posMomSchwartz ℏ k (coordMulSchwartz j ψ)).toLp 2
+        (volume : Measure (EuclideanSpace ℝ (Fin 3)))),
+     Lp.coeFn_smul (if j = k then Complex.I * (ℏ : ℂ) else 0)
+      (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))),
+     ψ.coeFn_toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))] with q hA hB hsub hsmul hψ
+  rw [hsub, Pi.sub_apply, hA, hB, hsmul, Pi.smul_apply, smul_eq_mul, hψ,
+    coordMulSchwartz_apply, posMomSchwartz_apply, posMomSchwartz_apply]
+  have hmul_eq : (coordMulSchwartz j ψ : EuclideanSpace ℝ (Fin 3) → ℂ) =
+      fun y : EuclideanSpace ℝ (Fin 3) ↦ (y j : ℂ) * ψ y :=
+    funext (coordMulSchwartz_apply j ψ)
+  have hprod : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 3) ↦ (y j : ℂ) * ψ y)
+      ((q j : ℂ) • fderiv ℝ (ψ : EuclideanSpace ℝ (Fin 3) → ℂ) q +
+        ψ q • (Complex.ofRealCLM ∘L EuclideanSpace.proj (𝕜 := ℝ) j)) q :=
+    (Complex.ofRealCLM ∘L EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt.mul
+      ψ.differentiableAt.hasFDerivAt
+  rw [hmul_eq, hprod.fderiv]
+  simp only [add_apply, smul_apply, ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply,
+    EuclideanSpace.coe_proj, PiLp.single_apply, smul_eq_mul]
+  by_cases hjk : j = k
+  · subst hjk; simp only [↓reduceIte, Complex.ofReal_one, mul_one]; ring
+  · simp only [hjk, ↓reduceIte, Complex.ofReal_zero, mul_zero, add_zero, zero_mul]; ring
+
 /-- Quantized single-vortex position operator $q_j \otimes \hat{I}_b$ on `SingleVortexHilbert`. -/
 def singleVortexPositionOp (ℏ : ℝ) (hℏ : ℏ ≠ 0) (j : Fin 3) :
     SingleVortexHilbert →ₗ.[ℂ] SingleVortexHilbert :=
@@ -256,6 +537,95 @@ theorem singleVortexMomentumOp_singleVortexKet (j : Fin 3)
   rw [idPMap_apply] at h
   exact (congrArg (tensorPMap (momentumCompOp j) (idPMap OscillatorHilbert))
     (Subtype.ext (singleVortexKet_def φ χ))).trans (h.trans (coe_tmul_eq_singleVortexKet _ _))
+
+private lemma tensorPMap_commutator_left_sv (A C : MomentumHilbert →ₗ.[ℂ] MomentumHilbert)
+    {φ : MomentumHilbert} (hC0 : φ ∈ C.domain) (hCA0 : C ⟨φ, hC0⟩ ∈ A.domain)
+    (hA0 : φ ∈ A.domain) (hAC0 : A ⟨φ, hA0⟩ ∈ C.domain) (χ : OscillatorHilbert)
+    {c : ℂ} (hcomm : A ⟨C ⟨φ, hC0⟩, hCA0⟩ - C ⟨A ⟨φ, hA0⟩, hAC0⟩ = c • φ) :
+    let u : SingleVortexHilbert := singleVortexKet φ χ
+    ∃ (hA : u ∈ (tensorPMap A (idPMap OscillatorHilbert)).domain)
+      (hC : u ∈ (tensorPMap C (idPMap OscillatorHilbert)).domain)
+      (hCA : tensorPMap C (idPMap OscillatorHilbert) ⟨u, hC⟩ ∈
+        (tensorPMap A (idPMap OscillatorHilbert)).domain)
+      (hAC : tensorPMap A (idPMap OscillatorHilbert) ⟨u, hA⟩ ∈
+        (tensorPMap C (idPMap OscillatorHilbert)).domain),
+      tensorPMap A (idPMap OscillatorHilbert)
+          ⟨tensorPMap C (idPMap OscillatorHilbert) ⟨u, hC⟩, hCA⟩ -
+        tensorPMap C (idPMap OscillatorHilbert)
+          ⟨tensorPMap A (idPMap OscillatorHilbert) ⟨u, hA⟩, hAC⟩ = c • u := by
+  intro u
+  have hu : u = (((φ ⊗ₜ[ℂ] χ : MomentumHilbert ⊗[ℂ] OscillatorHilbert) : SingleVortexHilbert)) :=
+    singleVortexKet_def φ χ
+  have hχ : χ ∈ (idPMap OscillatorHilbert).domain := by simp
+  have hA : u ∈ (tensorPMap A (idPMap OscillatorHilbert)).domain := by
+    rw [hu]; exact tmul_mem_tensorPMap_domain A (idPMap OscillatorHilbert) hA0 hχ
+  have hC : u ∈ (tensorPMap C (idPMap OscillatorHilbert)).domain := by
+    rw [hu]; exact tmul_mem_tensorPMap_domain C (idPMap OscillatorHilbert) hC0 hχ
+  have hC_val : tensorPMap C (idPMap OscillatorHilbert) ⟨u, hC⟩ =
+      singleVortexKet (C ⟨φ, hC0⟩) χ := by
+    have h := tensorPMap_tmul C (idPMap OscillatorHilbert) hC0 hχ
+    rw [idPMap_apply] at h
+    exact (congrArg (tensorPMap C (idPMap OscillatorHilbert)) (Subtype.ext hu)).trans
+      (h.trans (coe_tmul_eq_singleVortexKet _ _))
+  have hA_val : tensorPMap A (idPMap OscillatorHilbert) ⟨u, hA⟩ =
+      singleVortexKet (A ⟨φ, hA0⟩) χ := by
+    have h := tensorPMap_tmul A (idPMap OscillatorHilbert) hA0 hχ
+    rw [idPMap_apply] at h
+    exact (congrArg (tensorPMap A (idPMap OscillatorHilbert)) (Subtype.ext hu)).trans
+      (h.trans (coe_tmul_eq_singleVortexKet _ _))
+  have hCA_dom : singleVortexKet (C ⟨φ, hC0⟩) χ ∈
+      (tensorPMap A (idPMap OscillatorHilbert)).domain := by
+    rw [singleVortexKet_def]; exact tmul_mem_tensorPMap_domain A (idPMap OscillatorHilbert) hCA0 hχ
+  have hAC_dom : singleVortexKet (A ⟨φ, hA0⟩) χ ∈
+      (tensorPMap C (idPMap OscillatorHilbert)).domain := by
+    rw [singleVortexKet_def]; exact tmul_mem_tensorPMap_domain C (idPMap OscillatorHilbert) hAC0 hχ
+  have hCA : tensorPMap C (idPMap OscillatorHilbert) ⟨u, hC⟩ ∈
+      (tensorPMap A (idPMap OscillatorHilbert)).domain := by
+    rw [hC_val]; exact hCA_dom
+  have hAC : tensorPMap A (idPMap OscillatorHilbert) ⟨u, hA⟩ ∈
+      (tensorPMap C (idPMap OscillatorHilbert)).domain := by
+    rw [hA_val]; exact hAC_dom
+  refine ⟨hA, hC, hCA, hAC, ?_⟩
+  have h1 : tensorPMap A (idPMap OscillatorHilbert)
+      ⟨tensorPMap C (idPMap OscillatorHilbert) ⟨u, hC⟩, hCA⟩ =
+      (((A ⟨C ⟨φ, hC0⟩, hCA0⟩ ⊗ₜ[ℂ] χ : MomentumHilbert ⊗[ℂ] OscillatorHilbert) :
+        SingleVortexHilbert)) := by
+    have h := tensorPMap_tmul A (idPMap OscillatorHilbert) hCA0 hχ
+    rw [idPMap_apply] at h
+    exact (congrArg (tensorPMap A (idPMap OscillatorHilbert))
+      (Subtype.ext (hC_val.trans (singleVortexKet_def _ _)))).trans h
+  have h2 : tensorPMap C (idPMap OscillatorHilbert)
+      ⟨tensorPMap A (idPMap OscillatorHilbert) ⟨u, hA⟩, hAC⟩ =
+      (((C ⟨A ⟨φ, hA0⟩, hAC0⟩ ⊗ₜ[ℂ] χ : MomentumHilbert ⊗[ℂ] OscillatorHilbert) :
+        SingleVortexHilbert)) := by
+    have h := tensorPMap_tmul C (idPMap OscillatorHilbert) hAC0 hχ
+    rw [idPMap_apply] at h
+    exact (congrArg (tensorPMap C (idPMap OscillatorHilbert))
+      (Subtype.ext (hA_val.trans (singleVortexKet_def _ _)))).trans h
+  rw [h1, h2, ← UniformSpace.Completion.coe_sub, ← TensorProduct.sub_tmul, hcomm, hu]
+  exact UniformSpace.Completion.toComplₗᵢ.map_smul c (φ ⊗ₜ[ℂ] χ)
+
+/-- Heisenberg canonical commutation relation
+$[q_j \otimes \hat{I}_b, \hat{p}_k \otimes \hat{I}_b] = i\hbar\delta_{jk}(\hat{I}_{pq} \otimes
+\hat{I}_b)$ on `SingleVortexHilbert` for `positionToMomentumEquiv`-transformed Schwartz product
+states. -/
+theorem singleVortexPositionOp_singleVortexMomentumOp_commutator_schwartz (ℏ : ℝ) (hℏ : ℏ ≠ 0)
+    (j k : Fin 3) (ψ : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ)) (χ : OscillatorHilbert) :
+    let u : SingleVortexHilbert :=
+      singleVortexKet
+        (positionToMomentumEquiv ℏ hℏ
+          (ψ.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin 3))))) χ
+    ∃ (hq : u ∈ (singleVortexPositionOp ℏ hℏ j).domain)
+      (hp : u ∈ (singleVortexMomentumOp k).domain)
+      (hqp : singleVortexMomentumOp k ⟨u, hp⟩ ∈ (singleVortexPositionOp ℏ hℏ j).domain)
+      (hpq : singleVortexPositionOp ℏ hℏ j ⟨u, hq⟩ ∈ (singleVortexMomentumOp k).domain),
+      singleVortexPositionOp ℏ hℏ j ⟨singleVortexMomentumOp k ⟨u, hp⟩, hqp⟩ -
+        singleVortexMomentumOp k ⟨singleVortexPositionOp ℏ hℏ j ⟨u, hq⟩, hpq⟩ =
+        (if j = k then Complex.I * (ℏ : ℂ) else 0) • u := by
+  obtain ⟨hq0, hp0, hqp0, hpq0, hcomm⟩ :=
+    positionCompOp_momentumCompOp_commutator_schwartz ℏ hℏ j k ψ
+  exact tensorPMap_commutator_left_sv (positionCompOp ℏ hℏ j) (momentumCompOp k)
+    hp0 hqp0 hq0 hpq0 χ hcomm
 
 /-- Quantized single-vortex internal complex-amplitude lowering operator
 $\sqrt{\hbar / (t_0 \mathcal{E}_0)}\, (\hat{I}_{pq} \otimes \hat{b})$ on `SingleVortexHilbert`. -/

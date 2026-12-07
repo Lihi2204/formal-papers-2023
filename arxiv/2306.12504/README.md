@@ -1,5 +1,7 @@
 # Accelerated Griffin-Lim Algorithm (`arXiv:2306.12504`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Accelerated Griffin-Lim algorithm: A fast and provably converging numerical method for phase retrieval* by Rossen Nenov, Dang-Khoa Nguyen, Peter Balazs, and Radu Ioan Bot.
 
 ## Formalization Notes
@@ -52,7 +54,7 @@ The notes below record boundary statement discrepancies and minor formalization 
 - **Title**: *Accelerated Griffin-Lim algorithm: A fast and provably converging numerical method for phase retrieval*
 - **Author(s)**: Rossen Nenov, Dang-Khoa Nguyen, Peter Balazs, Radu Ioan Bot
 - **Copyright**: Copyright © 2023 Rossen Nenov, Dang-Khoa Nguyen, Peter Balazs, Radu Ioan Bot (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.12504 (`arXiv:2306.12504`, dated 2023-06-21); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2306.12504 (`arXiv:2306.12504v1`, dated 2023-06-21); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

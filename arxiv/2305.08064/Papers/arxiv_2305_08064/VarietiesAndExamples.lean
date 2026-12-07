@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Tim Stokes, "Ehresmann-Schein-Nambooripad theorems for classes of biunary
-   semigroups", arXiv:2305.08064 (v1), https://arxiv.org/abs/2305.08064.
+   semigroups", arXiv:2305.08064 (v2), https://arxiv.org/abs/2305.08064.
    Copyright (c) 2023 Tim Stokes, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -22,7 +22,7 @@ import Mathlib.Data.Finset.Insert
 
 Universal-algebraic presentations, structural characterizations, separating finite examples, and
 canonical relational and partial-bijection models of biunary semigroups studied by Tim Stokes
-(`arXiv:2305.08064v1`, Section 1 and Section 2.2–2.7).
+(`arXiv:2305.08064v2`, Section 1 and Section 2.2–2.7).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ canonical relational and partial-bijection models of biunary semigroups studied 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.08064v1`):
+- `main.tex` (`arXiv:2305.08064v2`):
   - Section 1 (`\label{sec:intro}`, lines 64–95): `Papers.arxiv_2305_08064.RelBiunary`,
     `Papers.arxiv_2305_08064.PartialBijBiunary`.
   - Subsection 2.2 (`\label{catqv}`, lines 196–220):
@@ -101,7 +101,7 @@ canonical relational and partial-bijection models of biunary semigroups studied 
 
 ## Formalization Notes
 
-In `arXiv:2305.08064v1`, Definition 2.2 (`main.tex`, line 170) prints $D(R(x)y) = R(x D(R(y)x))$
+In `arXiv:2305.08064v2`, Definition 2.2 (`main.tex`, line 170) prints $D(R(x)y) = R(x D(R(y)x))$
 rather than $D(R(x)y) = R(x D(R(x)y))$. The counterexample
 `Papers.arxiv_2305_08064.not_forall_printed_rightMatchUp_partialFnBiunary_bool` refutes the
 printed formula in

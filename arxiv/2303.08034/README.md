@@ -1,5 +1,7 @@
 # Discrete Gradient Methods for Irreversible Port-Hamiltonian Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical framework, thermodynamic balance laws, discrete-gradient numerical schemes, and ideal-gas piston physical model from *Discrete gradient methods for irreversible port-Hamiltonian systems* (`arXiv:2303.08034v1`, dated 2023-03-14).
 
 ## Source & Attribution

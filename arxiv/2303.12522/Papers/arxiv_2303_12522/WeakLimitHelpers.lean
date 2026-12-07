@@ -43,7 +43,7 @@ operator `mulContCLM` used to lift compactness limits to `IsWeakSolution1D`.
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.2, proof of Theorem 4.4 (`\label{weakex}`).
+  * Section 4.2, proof of Theorem 4.4 (Eq. (26)).
 
 -/
 

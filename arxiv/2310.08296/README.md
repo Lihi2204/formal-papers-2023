@@ -1,13 +1,15 @@
-# Construction of Integrable Generalised Travelling Wave Models and Analytical Solutions Using Lie Symmetries (`arXiv:2310.08296v1`)
+# Construction of Integrable Generalised Travelling Wave Models and Analytical Solutions Using Lie Symmetries (`arXiv:2310.08296v2`)
 
-Lean 4 formalization of `arXiv:2310.08296v1`, *Construction of integrable generalised travelling
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2310.08296v2`, *Construction of integrable generalised travelling
 wave models and analytical solutions using Lie symmetries*, by Johannes G. Borgqvist, Fredrik
 Ohlsson, Xingjian Zhou, and Ruth E. Baker.
 
 ## Formalization Notes
 
 The notes below record minor statement discrepancies and typographical expressions encountered while
-formalizing `arXiv:2310.08296v1` (*Construction of integrable generalised travelling wave models and
+formalizing `arXiv:2310.08296v2` (*Construction of integrable generalised travelling wave models and
 analytical solutions using Lie symmetries*, by Johannes G. Borgqvist, Fredrik Ohlsson, Xingjian
 Zhou, and Ruth E. Baker; source file
 `2023_Borgqvist_Ohlsson_Zhou_Baker_travelling_wave_arXiv_version.tex`), together with the
@@ -17,7 +19,7 @@ corresponding Lean 4 counterexamples and amended theorems.
 
 ### 1. Corollary 2 (`thm:travelling_wave`, Eq. `eq:limit_TW`, lines 288–295): Positivity of the Integration Constant $\Upsilon > 0$ for the $z \to +\infty$ Limit
 
-#### Source statement (`arXiv:2310.08296v1`, lines 288–295)
+#### Source statement (`arXiv:2310.08296v2`, lines 288–295)
 
 In Theorem 1 (`thm:analytical_solution`, lines 267–280), the analytical solution family is given by
 $$u(z) = \left(\frac{1}{(K\omega)^{1/(Kp)}}\right)
@@ -61,7 +63,7 @@ denominator $1 + \Upsilon \exp(pz)$ on $\mathbb{R}$ require $\Upsilon > 0$:
 
 ### 2. Theorem 1 (`thm:analytical_solution`, lines 267–280) & Section 3.2.1 (`eq:roots_RD`, lines 316–320): Positivity Condition $K\omega > 0$
 
-#### Source statement (`arXiv:2310.08296v1`, lines 267–280 and 316–320)
+#### Source statement (`arXiv:2310.08296v2`, lines 267–280 and 316–320)
 
 Theorem 1 states that whenever $\omega \neq 0$ solves $0 = F_{zG}(\omega) - (Kp + 1)\omega^2$,
 the analytical solution formula
@@ -100,7 +102,7 @@ whose first-order invariant $r_1(u(0), u'(0)) = 1 = -\omega \neq \omega$ fails t
 
 ### 3. Section 2.3 (Eqs. `eq:class_fibre` and `eq:nu`, lines 188–196): Integrating Factor $\nu$ in the Numerator of the Fibre-Preserving ODE Class
 
-#### Source statement (`arXiv:2310.08296v1`, Section 2.3, lines 188–196)
+#### Source statement (`arXiv:2310.08296v2`, Section 2.3, lines 188–196)
 
 For a fibre-preserving generator $X_G = \xi(z)\partial_z + f(z)u\partial_u$, Eq. `eq:class_fibre`
 (Eq. (16), line 188) writes the general invariant second-order ODE class as
@@ -134,7 +136,7 @@ yield $u^{2Kp + 1} F_{zG}(v)$.
 
 ### 4. Figure 1(B) Caption (`fig:Fisher`, lines 707–712): Sign of $\epsilon = -0.05$ for the Plotted Curve
 
-#### Source statement (`arXiv:2310.08296v1`, Supplementary Material Section 4.2, Figure 1, lines 707–712, caption line 710)
+#### Source statement (`arXiv:2310.08296v2`, Supplementary Material Section 4.2, Figure 1, lines 707–712, caption line 710)
 
 The caption of Figure 1(B) (line 710) states that the light green transformed curve depicts the
 action of the generalised symmetry $\Gamma_\epsilon^G$ with $\epsilon = 0.05$ on the classical
@@ -165,7 +167,7 @@ and $\hat{\Upsilon} = 0.01 + 0.025 = 0.035 = 7/200 > 0$.
 
 ### 5. Section 3.2 Prose Remark (line 299): Growth Condition for Root Existence when $F_{zG}$ Is Continuous with $F_{zG}(0) > 0$
 
-#### Source statement (`arXiv:2310.08296v1`, line 299)
+#### Source statement (`arXiv:2310.08296v2`, line 299)
 
 Following Corollary 2, the text remarks that under $K, p > 0$, all continuous functions
 $F_{zG} : \mathbb{R} \to \mathbb{R}$ satisfying $F_{zG}(0) > 0$ intersect the parabola
@@ -194,7 +196,7 @@ $F_{zG}(\omega) - (K p + 1)\omega^2 = 1 \neq 0$ for all $\omega \in \mathbb{R}$.
 
 ### 6. Supplementary Material Section 3 (line 605): Integration-Constant Reparameterization $\Upsilon = K p \tilde{\Upsilon}$
 
-#### Source statement (`arXiv:2310.08296v1`, Supplementary Material Section 3, Eqs. `eq:solution_1`–`eq:solution_2`, Eqs. (57)–(58), and line 605)
+#### Source statement (`arXiv:2310.08296v2`, Supplementary Material Section 3, Eqs. `eq:solution_1`–`eq:solution_2`, Eqs. (57)–(58), and line 605)
 
 After integrating the canonical-coordinate ODE in Eqs. `eq:solution_1`–`eq:solution_2`
 (Eqs. (57)–(58)),
@@ -224,7 +226,7 @@ $\Upsilon = K p \tilde{\Upsilon}$ rather than $\tilde{\Upsilon} / (K p)$ wheneve
 
 ### 7. Supplementary Material Section 1 (Eq. `eq:w_eq_new`, Eq. (45), line 515): Constant Term $-2p / K$ in the Characteristic Equation for $w$
 
-#### Source statement (`arXiv:2310.08296v1`, Supplementary Material Section 1, Eqs. `eq:w_eq`–`eq:w_eq_new`, Eqs. (43)–(45), lines 505–516)
+#### Source statement (`arXiv:2310.08296v2`, Supplementary Material Section 1, Eqs. `eq:w_eq`–`eq:w_eq_new`, Eqs. (43)–(45), lines 505–516)
 
 Substituting $\frac{u_z}{u} = v u^{Kp} - \frac{1}{K}$ (Eq. `eq:v_subs`, Eq. (44)) into the
 characteristic ODE
@@ -255,7 +257,7 @@ $X_G^{(2)}(w) = 0$ identically.
 
 ### 8. Section 1 Introductory Review (lines 104, 108): Exponent Rate $b$ and Sign of $\Upsilon$ in the Aronson–Newman Example, and Liénard Parameter Notation
 
-#### Source statement (`arXiv:2310.08296v1`, Section 1, lines 104 and 108)
+#### Source statement (`arXiv:2310.08296v2`, Section 1, lines 104 and 108)
 
 In the literature overview of Section 1 (line 104), the travelling-wave ODE
 $$0 = \frac{\mathrm{d}}{\mathrm{d}z}\left(D(u) u_z\right) + (\mu(u) + c)u_z + g(u)$$
@@ -296,7 +298,7 @@ $z_0 = \frac{1}{b}\ln(-1/\Upsilon)$ with blowup as $z \to z_0^-$.
 
 ### 9. Section 1 Kaliappan Solution (Eq. `eq:kalliappan_solution`, lines 97–102): Sign of $\Upsilon < 0$ for Boundedness and Decay
 
-#### Source statement (`arXiv:2310.08296v1`, Section 1, lines 97–102)
+#### Source statement (`arXiv:2310.08296v2`, Section 1, lines 97–102)
 
 Kaliappan's analytical solution for $D(u) = 1$, $\mu(u) = 0$, $g(u) = u - u^k$ ($k > 1$) is
 written in Eq. `eq:kalliappan_solution` as
@@ -337,7 +339,7 @@ right-hand limit $\lim_{z \to \infty} u(z) = 0$ require $\Upsilon < 0$:
 * **Copyright**: Copyright (c) 2023 Johannes G. Borgqvist, Fredrik Ohlsson, Xingjian Zhou,
   Ruth E. Baker (retained under the Creative Commons Attribution 4.0 International license)
 * **Source**: [https://arxiv.org/abs/2310.08296](https://arxiv.org/abs/2310.08296), formalized
-  version `arXiv:2310.08296v1` (submitted 2023-10-12, updated 2023-10-14)
+  version `arXiv:2310.08296v2` (submitted 2023-10-12, updated 2023-10-14)
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
   (full legal code:
@@ -348,13 +350,13 @@ right-hand limit $\lim_{z \to \infty} u(z) = 0$ require $\Upsilon < 0$:
 * **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2310.08296.lean` and
   `Papers/arxiv-2310.08296/`, together with `Papers/arxiv-2310.08296/README.md` and
   `## Formalization Notes`, constitute an AI-generated formalization adapted from the
-  `arXiv:2310.08296v1` preprint by translating its mathematical definitions, derivations, theorems,
+  `arXiv:2310.08296v2` preprint by translating its mathematical definitions, derivations, theorems,
   and examples into formal Lean 4 statements and machine-checked proofs. No endorsement by, or
   affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification Summary
 
-Every section of the main article and Supplementary Material of `arXiv:2310.08296v1` is formalized
+Every section of the main article and Supplementary Material of `arXiv:2310.08296v2` is formalized
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms,
 zero megatheorems, and zero unproven conjecture assumptions, on the domain of positive solution
 values $u > 0$, non-degenerate parameters ($K \neq 0$, $p \neq 0$, $K\omega > 0$), and

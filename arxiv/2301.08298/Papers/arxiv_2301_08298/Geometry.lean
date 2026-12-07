@@ -69,7 +69,7 @@ Morán, *"On the Centred Hausdorff Measure of the Sierpinski Gasket"* (`arXiv:23
 None in the geometric foundations formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_08298
 
@@ -88,6 +88,7 @@ private lemma fin3_eq (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by
   | ⟨2, _⟩ => exact Or.inr (Or.inr rfl)
 
 /-- Construct a vector in `EuclideanSpace ℝ (Fin 2)` from its two coordinates $(x, y)$. -/
+@[expose]
 noncomputable def euclideanVec2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![x, y]
 lemma euclideanVec2_def (x y : ℝ) :
@@ -143,8 +144,8 @@ private lemma continuous_euclideanVec2_of_continuous {X : Type*} [TopologicalSpa
 
 /-- Translation vectors $v_0 = (0, 0)$, $v_1 = (1/2, 0)$, and $v_2 = (1/4, \sqrt{3}/4)$ defining
 the Sierpinski gasket similitudes in `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def sierpinskiShift (i : Fin 3) : EuclideanSpace ℝ (Fin 2) :=
-  match i with
+@[expose] noncomputable def sierpinskiShift (i : Fin 3) :
+    EuclideanSpace ℝ (Fin 2) := match i with
   | 0 => euclideanVec2 0 0 | 1 => euclideanVec2 (1 / 2) 0
   | 2 => euclideanVec2 (1 / 4) (Real.sqrt 3 / 4)
 lemma sierpinskiShift_def (i : Fin 3) :
@@ -158,8 +159,8 @@ lemma sierpinskiShift_def (i : Fin 3) :
 
 /-- Vertices $z_i = 2 v_i$ ($i \in \{0, 1, 2\}$) of the unit equilateral triangle:
 $z_0 = (0, 0)$, $z_1 = (1, 0)$, and $z_2 = (1/2, \sqrt{3}/2)$. -/
-noncomputable def sierpinskiVertex (i : Fin 3) : EuclideanSpace ℝ (Fin 2) :=
-  (2 : ℝ) • sierpinskiShift i
+@[expose] noncomputable def sierpinskiVertex (i : Fin 3) :
+    EuclideanSpace ℝ (Fin 2) := (2 : ℝ) • sierpinskiShift i
 lemma sierpinskiVertex_def (i : Fin 3) : sierpinskiVertex i = (2 : ℝ) • sierpinskiShift i := rfl
 @[simp, grind =] lemma sierpinskiVertex_zero : sierpinskiVertex 0 = euclideanVec2 0 0 := by
   rw [sierpinskiVertex_def, sierpinskiShift_zero, smul_euclideanVec2]; norm_num
@@ -196,6 +197,7 @@ theorem injective_sierpinskiVertex : Function.Injective sierpinskiVertex := fun 
 
 /-- The three contracting similitudes $f_i(x) = \tfrac{1}{2} x + v_i$ ($i \in \{0, 1, 2\}$)
 generating the Sierpinski gasket on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 noncomputable def sierpinskiSim (i : Fin 3) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := (1 / 2 : ℝ) • x + sierpinskiShift i
 lemma sierpinskiSim_def (i : Fin 3) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -258,7 +260,7 @@ theorem image_sierpinskiSim_closedBall (i : Fin 3) (x : EuclideanSpace ℝ (Fin 
     have h := Metric.mem_closedBall.mp hy; rw [dist_sierpinskiSim] at h; linarith
 
 /-- Similarity dimension $s = \dim S = \frac{\log 3}{\log 2}$ of the Sierpinski gasket. -/
-noncomputable def sierpinskiDim : ℝ := Real.log 3 / Real.log 2
+@[expose] noncomputable def sierpinskiDim : ℝ := Real.log 3 / Real.log 2
 lemma sierpinskiDim_def : sierpinskiDim = Real.log 3 / Real.log 2 := rfl
 /-- The similarity dimension $s = \log 3 / \log 2$ is strictly positive. -/
 theorem sierpinskiDim_pos : 0 < sierpinskiDim :=
@@ -293,6 +295,7 @@ section GasketTriangleAndConnectedness
 
 /-- The Sierpinski gasket $S \subset \mathbb{R}^2$, defined as the unique nonempty compact
 attractor of `Dynamics.sierpinskiSim`. -/
+@[expose]
 noncomputable def sierpinskiGasket : Set (EuclideanSpace ℝ (Fin 2)) :=
   (isHyperbolicIFSWith_sierpinskiSim.attractor : Set (EuclideanSpace ℝ (Fin 2)))
 lemma sierpinskiGasket_def :
@@ -338,6 +341,7 @@ theorem eq_sierpinskiGasket_of_isCompact_nonempty {K : Set (EuclideanSpace ℝ (
 
 /-- The canonical geometric coding map $\pi : (\mathbb{N} \to \mathrm{Fin}\,3) \to
 \mathbb{R}^2$ onto the Sierpinski gasket $S$. -/
+@[expose]
 noncomputable def sierpinskiCodingMap : (ℕ → Fin 3) → EuclideanSpace ℝ (Fin 2) :=
   (existsUnique_codingMap isHyperbolicIFSWith_sierpinskiSim).choose
 lemma sierpinskiCodingMap_def :
@@ -379,8 +383,8 @@ theorem not_injective_sierpinskiCodingMap : ¬ Function.Injective sierpinskiCodi
   omega
 
 /-- The $k$-th generation cylinder set $S_w = f_w(S)$ of the Sierpinski gasket ($S_{[]} = S$). -/
-noncomputable def sierpinskiCylinder (w : Word (Fin 3)) : Set (EuclideanSpace ℝ (Fin 2)) :=
-  ifsCell sierpinskiSim sierpinskiGasket w
+@[expose] noncomputable def sierpinskiCylinder (w : Word (Fin 3)) :
+    Set (EuclideanSpace ℝ (Fin 2)) := ifsCell sierpinskiSim sierpinskiGasket w
 lemma sierpinskiCylinder_def (w : Word (Fin 3)) :
     sierpinskiCylinder w = ifsCell sierpinskiSim sierpinskiGasket w := rfl
 lemma sierpinskiCylinder_eq_image_wordMap (w : Word (Fin 3)) :
@@ -436,12 +440,12 @@ theorem sierpinskiCylinder_eq_union_children (w : Word (Fin 3)) :
     ← sierpinskiCylinder_eq_image_wordMap]
 
 /-- The solid equilateral triangle $T = \mathrm{conv}\{z_0, z_1, z_2\} \subset \mathbb{R}^2$. -/
-noncomputable def sierpinskiTriangle : Set (EuclideanSpace ℝ (Fin 2)) :=
-  convexHull ℝ (Set.range sierpinskiVertex)
-lemma sierpinskiTriangle_def :
-    sierpinskiTriangle = convexHull ℝ (Set.range sierpinskiVertex) := rfl
+@[expose] noncomputable def sierpinskiTriangle :
+    Set (EuclideanSpace ℝ (Fin 2)) := convexHull ℝ (Set.range sierpinskiVertex)
+lemma sierpinskiTriangle_def : sierpinskiTriangle = convexHull ℝ (Set.range sierpinskiVertex) := rfl
 /-- The solid subtriangle $T_w = f_w(T)$ associated with a finite word $w \in \{0, 1, 2\}^*$. -/
-noncomputable def sierpinskiSubtriangle (w : Word (Fin 3)) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def sierpinskiSubtriangle
+    (w : Word (Fin 3)) : Set (EuclideanSpace ℝ (Fin 2)) :=
   wordMap sierpinskiSim w '' sierpinskiTriangle
 lemma sierpinskiSubtriangle_def (w : Word (Fin 3)) :
     sierpinskiSubtriangle w = wordMap sierpinskiSim w '' sierpinskiTriangle := rfl
@@ -769,6 +773,7 @@ section FeasibleOpenSetAndRhombus
 /-- A set $\mathcal{R} \subset \mathbb{R}^2$ is a feasible open set for the Sierpinski gasket if
 $\mathcal{R}$ is open, forward-invariant under every branch $f_i$, and its three images
 $f_0(\mathcal{R}), f_1(\mathcal{R}), f_2(\mathcal{R})$ are pairwise disjoint. -/
+@[expose]
 def IsSierpinskiFeasibleOpenSet (R : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
   IsOpen R ∧ (∀ i : Fin 3, sierpinskiSim i '' R ⊆ R) ∧
     Pairwise fun i j ↦ Disjoint (sierpinskiSim i '' R) (sierpinskiSim j '' R)
@@ -781,6 +786,7 @@ lemma isSierpinskiFeasibleOpenSet_def (R : Set (EuclideanSpace ℝ (Fin 2))) :
 
 /-- The open rhombus $\mathcal{R} \subset \mathbb{R}^2$, defined as the topological interior of
 the union of $T$ and its reflection across the horizontal edge $[z_0, z_1]$ opposite $z_2$. -/
+@[expose]
 noncomputable def sierpinskiRhombus : Set (EuclideanSpace ℝ (Fin 2)) :=
   interior (sierpinskiTriangle ∪ (fun x ↦ euclideanVec2 (x 0) (-x 1)) '' sierpinskiTriangle)
 lemma sierpinskiRhombus_def :
@@ -905,7 +911,8 @@ theorem satisfiesOSC_sierpinskiSim : SatisfiesOSC sierpinskiSim := by
 
 /-- Predicate $(x, d) \in \mathcal{B}$ for typical closed balls $B(x, d)$: $x \in S$, $d > 0$,
 and $B(x, d) \subseteq \mathcal{R}$ for some feasible open set $\mathcal{R}$ of $S$. -/
-def IsTypicalSierpinskiBall (x : EuclideanSpace ℝ (Fin 2)) (d : ℝ) : Prop :=
+@[expose] def IsTypicalSierpinskiBall
+    (x : EuclideanSpace ℝ (Fin 2)) (d : ℝ) : Prop :=
   x ∈ sierpinskiGasket ∧ 0 < d ∧
     ∃ R : Set (EuclideanSpace ℝ (Fin 2)),
       IsSierpinskiFeasibleOpenSet R ∧ Metric.closedBall x d ⊆ R
@@ -937,8 +944,8 @@ section SymmetriesHomothetyAndSeparation
 
 /-- Orthogonal reflections $\pi_0, \pi_1, \pi_2$ across the three altitudes $h_0, h_1, h_2$ of
 the equilateral triangle $T$ passing through $z_0, z_1, z_2$ respectively. -/
-noncomputable def sierpinskiReflect (i : Fin 3) (x : EuclideanSpace ℝ (Fin 2)) :
-    EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def sierpinskiReflect
+    (i : Fin 3) (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   match i with
   | 0 => euclideanVec2 ((1 / 2 : ℝ) * x 0 + (Real.sqrt 3 / 2) * x 1)
       ((Real.sqrt 3 / 2) * x 0 - (1 / 2 : ℝ) * x 1)
@@ -1081,8 +1088,8 @@ theorem sierpinskiReflect_two_sierpinskiSim_one_mem {x : EuclideanSpace ℝ (Fin
 
 /-- Local reflection $\pi_4(x_0, x_1) = (1/2 - x_0, x_1)$ across the vertical altitude $h_4$ of
 subtriangle $T_0$ passing through $f_2(z_0) = (1/4, \sqrt{3}/4)$. -/
-noncomputable def sierpinskiReflectH4 (x : EuclideanSpace ℝ (Fin 2)) :
-    EuclideanSpace ℝ (Fin 2) := euclideanVec2 (1 / 2 - x 0) (x 1)
+@[expose] noncomputable def sierpinskiReflectH4
+    (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) := euclideanVec2 (1 / 2 - x 0) (x 1)
 lemma sierpinskiReflectH4_def (x : EuclideanSpace ℝ (Fin 2)) :
     sierpinskiReflectH4 x = euclideanVec2 (1 / 2 - x 0) (x 1) := rfl
 @[simp, grind =] lemma sierpinskiReflectH4_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
@@ -1158,8 +1165,9 @@ theorem dist_sierpinskiReflectH4_le {x y : EuclideanSpace ℝ (Fin 2)}
 
 /-- Internal homothety $h(x_0, x_1) = (2 x_0 - 1/2, 2 x_1)$ of ratio $2$ centered at
 $(1/2, 0) \in S_0 \cap S_1$. -/
-noncomputable def sierpinskiHomothety (x : EuclideanSpace ℝ (Fin 2)) :
-    EuclideanSpace ℝ (Fin 2) := euclideanVec2 (2 * x 0 - 1 / 2) (2 * x 1)
+@[expose] noncomputable def sierpinskiHomothety
+    (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+  euclideanVec2 (2 * x 0 - 1 / 2) (2 * x 1)
 lemma sierpinskiHomothety_def (x : EuclideanSpace ℝ (Fin 2)) :
     sierpinskiHomothety x = euclideanVec2 (2 * x 0 - 1 / 2) (2 * x 1) := rfl
 @[simp, grind =] lemma sierpinskiHomothety_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
@@ -1407,8 +1415,8 @@ theorem mem_zero_one_one_and_closedBall_inter_eq {x : EuclideanSpace ℝ (Fin 2)
       dsimp only [wordLinLo, wordLinHi, shiftPlus] at hs; linarith
 
 /-- Barycenter $x_b = (1/2, \sqrt{3}/6)$ of the equilateral triangle $T$. -/
-noncomputable def sierpinskiBarycenter : EuclideanSpace ℝ (Fin 2) :=
-  euclideanVec2 (1 / 2) (Real.sqrt 3 / 6)
+@[expose] noncomputable def sierpinskiBarycenter :
+    EuclideanSpace ℝ (Fin 2) := euclideanVec2 (1 / 2) (Real.sqrt 3 / 6)
 lemma sierpinskiBarycenter_def :
     sierpinskiBarycenter = euclideanVec2 (1 / 2) (Real.sqrt 3 / 6) := rfl
 @[simp, grind =] lemma sierpinskiBarycenter_apply_zero : sierpinskiBarycenter 0 = 1 / 2 := rfl

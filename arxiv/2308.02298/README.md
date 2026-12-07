@@ -1,6 +1,8 @@
 # Efficient Spectrum Sharing Between Coexisting OFDM Radar and Downlink Multiuser Communication Systems
 
-Lean 4 formalization of `arXiv:2308.02298v1` under standard Lean axioms (`propext`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2308.02298v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -8,7 +10,7 @@ Lean 4 formalization of `arXiv:2308.02298v1` under standard Lean axioms (`propex
 - **Title**: *Efficient Spectrum Sharing Between Coexisting OFDM Radar and Downlink Multiuser Communication Systems*
 - **Author(s)**: Jia Zhu, Yifeng Xiong, Junsheng Mu, Ronghui Zhang, Xiaojun Jing
 - **Copyright**: Copyright © 2023 Jia Zhu, Yifeng Xiong, Junsheng Mu, Ronghui Zhang, Xiaojun Jing (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.02298 (`arXiv:2308.02298v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2308.02298 (`arXiv:2308.02298v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,7 +19,7 @@ Lean 4 formalization of `arXiv:2308.02298v1` under standard Lean axioms (`propex
 
 This directory formalizes the mathematical definitions, optimization problem formulations,
 continuous penalty reformulation, matrix fractional programming representation, quadratic transform
-relaxation, and radar-SINR-constrained communication power saturation of `arXiv:2308.02298v1` under
+relaxation, and radar-SINR-constrained communication power saturation of `arXiv:2308.02298v2` under
 standard Lean axioms:
 
 1. **System Model and Mixed-Integer Formulation (Section II, Equations (1)–(6))**:
@@ -77,13 +79,13 @@ theorems underlying Figures 2–3 and Section V are proved in `QuadraticTransfor
 ## Formalization Notes
 
 This section records minor statement and formula discrepancies encountered while formalizing the
-compiled LaTeX source `Main-Sharing_V1.2.tex` of `arXiv:2308.02298v1`, together with their
+compiled LaTeX source `Main-Sharing_V1.2.tex` of `arXiv:2308.02298v2`, together with their
 formalized counterexamples and repaired statements.
 
 ### 1. Per-Subcarrier Peak Power Constraint in Proposition 1 (Constraint (8e))
 
 - **Location**: Section III-A, Proposition 1 (lines 155–169) and constraint (8e) (line 164) of
-  `Main-Sharing_V1.2.tex` in `arXiv:2308.02298v1`.
+  `Main-Sharing_V1.2.tex` in `arXiv:2308.02298v2`.
 - **Discrepancy**: In the original mixed-integer Problem (6), each subcarrier $n$ is assigned to at
   most one user ($\sum_{k=1}^K f_{n,k} \le 1$, $f_{n,k} \in \{0, 1\}$) with communication power
   $0 \le P_n^c \le P_c$, so the auxiliary variables $w_{n,k} = f_{n,k} P_n^c$ satisfy the
@@ -114,7 +116,7 @@ formalized counterexamples and repaired statements.
 ### 2. Derivative Formula and Half-Interval Sign in the Proof of Proposition 1 (Equations (12)–(14) and (17))
 
 - **Location**: Section III-A, Proof of Proposition 1, Equations (12)–(14) and (17) (lines 187–199,
-  216–219, and 235–251 of `Main-Sharing_V1.2.tex` in `arXiv:2308.02298v1`).
+  216–219, and 235–251 of `Main-Sharing_V1.2.tex` in `arXiv:2308.02298v2`).
 - **Discrepancy**:
   1. In Equation (12), the denominator of the first term of $f'(\delta_{n,1})$ is
      printed as $(\eta \delta_{n,1} + \zeta_{n,1})(\zeta_{n,1}(W_n - \delta_{n,1}) + \zeta_{n,2})$,
@@ -146,7 +148,7 @@ formalized counterexamples and repaired statements.
 ### 3. Radar Interference Basis Vector $\bm{\beta}_{n,k}$ and Multiplexing Penalty Weights in the Matrix Formulation (Equation (18))
 
 - **Location**: Section III-B, line 264 and Equation (18) (line 267) of `Main-Sharing_V1.2.tex` in
-  `arXiv:2308.02298v1`.
+  `arXiv:2308.02298v2`.
 - **Discrepancy**:
   1. Line 264 defines $\bm{\beta}_{n,k} = \frac{s_{n,k}^2}{\sigma_{c,k}^2} \bm{e}_k$ where
      $\bm{P} = [\bm{w}_1; \dots; \bm{w}_K; \bm{p}^r]$. Because row $k$ ($1 \le k \le K$) of

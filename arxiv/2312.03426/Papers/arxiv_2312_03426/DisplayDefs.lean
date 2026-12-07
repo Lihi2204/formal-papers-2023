@@ -47,7 +47,7 @@ al. (`arXiv:2312.03426`):
 
 ## Source correspondence
 
-- `main.tex`: `DisplayStruct`, `DisplaySeq`, `DisplayCtx`, `SeqCtx`,
+- `main_BSL.tex` (§2.6, lines 1742–1862): `DisplayStruct`, `DisplaySeq`, `DisplayCtx`, `SeqCtx`,
   `DisplayEquiv`, `HasDisplayProperty`, `StandardDisplayStep`,
   `standardDisplayStep_hasDisplayProperty`, `exampleDisplaySeq`, `exampleDisplaySeq_display_A2`,
   `StructPat`, `SeqPat`, `DisplayRuleSchema`, `DisplayCalculus`, `CutFreeDeriv`,
@@ -58,7 +58,7 @@ al. (`arXiv:2312.03426`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -75,17 +75,17 @@ inductive Polarity : Type where
 namespace Polarity
 
 /-- Reverse polarity: swaps `ant` and `suc` (induced by the structural connective $\ast$). -/
-def flip : Polarity → Polarity | .ant => .suc | .suc => .ant
+@[expose] def flip : Polarity → Polarity | .ant => .suc | .suc => .ant
 
 /-- Definitional expansion of `Polarity.flip`. -/
 lemma flip_def (p : Polarity) : p.flip = match p with | .ant => .suc | .suc => .ant := by
   cases p <;> rfl
 
 /-- Flipping antecedent polarity yields consequent polarity. -/
-@[simp, grind =] theorem flip_ant : Polarity.ant.flip = .suc := rfl
+@[simp, grind =] theorem flip_ant : Polarity.ant.flip = .suc := by rfl
 
 /-- Flipping consequent polarity yields antecedent polarity. -/
-@[simp, grind =] theorem flip_suc : Polarity.suc.flip = .ant := rfl
+@[simp, grind =] theorem flip_suc : Polarity.suc.flip = .ant := by rfl
 
 /-- Polarity reversal is an involution. -/
 @[simp, grind =] theorem flip_flip (p : Polarity) : p.flip.flip = p := by cases p <;> rfl
@@ -193,7 +193,7 @@ inductive DisplayEquiv {F : Type u} (step : DisplaySeq F → DisplaySeq F → Pr
 /-- The display property for a display-rule step relation `step`: every substructure occurrence $Z$
 in a sequent context $K[Z]$ is display-equivalent to $Z \vdash W$ when $K$ is an a-part, and to
 $W \vdash Z$ when $K$ is a c-part. -/
-def HasDisplayProperty {F : Type u} (step : DisplaySeq F → DisplaySeq F → Prop) : Prop :=
+@[expose] def HasDisplayProperty {F : Type u} (step : DisplaySeq F → DisplaySeq F → Prop) : Prop :=
   ∀ (K : SeqCtx F) (Z : DisplayStruct F),
     match K.polarity with
     | .ant => ∃ W : DisplayStruct F, DisplayEquiv step (K.plug Z) ⟨Z, W⟩
@@ -205,7 +205,7 @@ lemma hasDisplayProperty_def {F : Type u} (step : DisplaySeq F → DisplaySeq F 
       ∀ (K : SeqCtx F) (Z : DisplayStruct F),
         match K.polarity with
         | .ant => ∃ W : DisplayStruct F, DisplayEquiv step (K.plug Z) ⟨Z, W⟩
-        | .suc => ∃ W : DisplayStruct F, DisplayEquiv step (K.plug Z) ⟨W, Z⟩ := rfl
+        | .suc => ∃ W : DisplayStruct F, DisplayEquiv step (K.plug Z) ⟨W, Z⟩ := by rfl
 
 /-- The standard binary step relation of the classical-tense display rules:
 - $\ast X \vdash Y \iff \ast Y \vdash X$ and $X \vdash \ast Y \iff Y \vdash \ast X$;
@@ -299,7 +299,7 @@ lemma exampleDisplaySeq_def {F : Type u} (A₁ A₂ A₃ A₄ A₅ A₆ A₇ A�
       ⟨.circ (.circ (.bullet (.circ (.form A₁) (.star (.form A₂)))) (.bullet (.form A₃)))
          (.form A₄),
        .circ (.circ (.form A₅) (.bullet (.circ (.star (.form A₆)) (.star (.form A₇)))))
-         (.bullet (.form A₈))⟩ := rfl
+         (.bullet (.form A₈))⟩ := by rfl
 
 /-- In the worked example display sequent, $A_2$ occurs under a single $\ast$ in the antecedent and
 is therefore a consequent part (c-part) displayable on the right. -/
@@ -341,7 +341,7 @@ namespace StructPat
 variable {F : Type u} {SV : Type v} {FV : Type w}
 
 /-- Instantiate a structure pattern using `σ : SV → DisplayStruct F` and `τ : FV → F`. -/
-def inst (σ : SV → DisplayStruct F) (τ : FV → F) : StructPat SV FV → DisplayStruct F
+@[expose] def inst (σ : SV → DisplayStruct F) (τ : FV → F) : StructPat SV FV → DisplayStruct F
   | .svar x => σ x | .fvar a => .form (τ a) | .unit => .unit
   | .star P => .star (P.inst σ τ) | .bullet P => .bullet (P.inst σ τ)
   | .circ P Q => .circ (P.inst σ τ) (Q.inst σ τ)
@@ -354,21 +354,21 @@ lemma inst_def (σ : SV → DisplayStruct F) (τ : FV → F) (P : StructPat SV F
       | .circ P' Q' => .circ (P'.inst σ τ) (Q'.inst σ τ) := by cases P <;> rfl
 
 @[simp, grind =] lemma inst_svar (σ : SV → DisplayStruct F) (τ : FV → F) (x : SV) :
-    (StructPat.svar x : StructPat SV FV).inst σ τ = σ x := rfl
+    (StructPat.svar x : StructPat SV FV).inst σ τ = σ x := by rfl
 @[simp, grind =] lemma inst_fvar (σ : SV → DisplayStruct F) (τ : FV → F) (a : FV) :
-    (StructPat.fvar a : StructPat SV FV).inst σ τ = .form (τ a) := rfl
+    (StructPat.fvar a : StructPat SV FV).inst σ τ = .form (τ a) := by rfl
 @[simp, grind =] lemma inst_unit (σ : SV → DisplayStruct F) (τ : FV → F) :
-    (StructPat.unit : StructPat SV FV).inst σ τ = .unit := rfl
+    (StructPat.unit : StructPat SV FV).inst σ τ = .unit := by rfl
 @[simp, grind =] lemma inst_star (σ : SV → DisplayStruct F) (τ : FV → F) (P : StructPat SV FV) :
-    (StructPat.star P).inst σ τ = .star (P.inst σ τ) := rfl
+    (StructPat.star P).inst σ τ = .star (P.inst σ τ) := by rfl
 @[simp, grind =] lemma inst_bullet (σ : SV → DisplayStruct F) (τ : FV → F) (P : StructPat SV FV) :
-    (StructPat.bullet P).inst σ τ = .bullet (P.inst σ τ) := rfl
+    (StructPat.bullet P).inst σ τ = .bullet (P.inst σ τ) := by rfl
 @[simp, grind =] lemma inst_circ (σ : SV → DisplayStruct F) (τ : FV → F)
     (P Q : StructPat SV FV) :
-    (StructPat.circ P Q).inst σ τ = .circ (P.inst σ τ) (Q.inst σ τ) := rfl
+    (StructPat.circ P Q).inst σ τ = .circ (P.inst σ τ) (Q.inst σ τ) := by rfl
 
 /-- Structure-variable occurrences paired with their polarities relative to root polarity `p`. -/
-def svarsWithPol (p : Polarity) : StructPat SV FV → List (SV × Polarity)
+@[expose] def svarsWithPol (p : Polarity) : StructPat SV FV → List (SV × Polarity)
   | .svar x => [(x, p)] | .fvar _ | .unit => []
   | .star P => P.svarsWithPol p.flip | .bullet P => P.svarsWithPol p
   | .circ P Q => P.svarsWithPol p ++ Q.svarsWithPol p
@@ -381,17 +381,17 @@ lemma svarsWithPol_def (p : Polarity) (P : StructPat SV FV) :
       | .circ P' Q' => P'.svarsWithPol p ++ Q'.svarsWithPol p := by cases P <;> rfl
 
 @[simp, grind =] lemma svarsWithPol_svar (p : Polarity) (x : SV) :
-    (StructPat.svar x : StructPat SV FV).svarsWithPol p = [(x, p)] := rfl
+    (StructPat.svar x : StructPat SV FV).svarsWithPol p = [(x, p)] := by rfl
 @[simp, grind =] lemma svarsWithPol_fvar (p : Polarity) (a : FV) :
-    (StructPat.fvar a : StructPat SV FV).svarsWithPol p = [] := rfl
+    (StructPat.fvar a : StructPat SV FV).svarsWithPol p = [] := by rfl
 @[simp, grind =] lemma svarsWithPol_unit (p : Polarity) :
-    (StructPat.unit : StructPat SV FV).svarsWithPol p = [] := rfl
+    (StructPat.unit : StructPat SV FV).svarsWithPol p = [] := by rfl
 @[simp, grind =] lemma svarsWithPol_star (p : Polarity) (P : StructPat SV FV) :
-    (StructPat.star P).svarsWithPol p = P.svarsWithPol p.flip := rfl
+    (StructPat.star P).svarsWithPol p = P.svarsWithPol p.flip := by rfl
 @[simp, grind =] lemma svarsWithPol_bullet (p : Polarity) (P : StructPat SV FV) :
-    (StructPat.bullet P).svarsWithPol p = P.svarsWithPol p := rfl
+    (StructPat.bullet P).svarsWithPol p = P.svarsWithPol p := by rfl
 @[simp, grind =] lemma svarsWithPol_circ (p : Polarity) (P Q : StructPat SV FV) :
-    (StructPat.circ P Q).svarsWithPol p = P.svarsWithPol p ++ Q.svarsWithPol p := rfl
+    (StructPat.circ P Q).svarsWithPol p = P.svarsWithPol p ++ Q.svarsWithPol p := by rfl
 
 /-- Structure variable names extracted from `svarsWithPol` are independent of root polarity. -/
 theorem svarsWithPol_map_fst_indep (P : StructPat SV FV) (c₁ c₂ : Polarity) :
@@ -404,23 +404,25 @@ theorem svarsWithPol_map_fst_indep (P : StructPat SV FV) (c₁ c₂ : Polarity) 
     simp only [svarsWithPol_circ, List.map_append, ihP c₁ c₂, ihQ c₁ c₂]
 
 /-- List of structure variable names occurring in a pattern. -/
-def svars (P : StructPat SV FV) : List SV := (P.svarsWithPol .ant).map Prod.fst
+@[expose] def svars (P : StructPat SV FV) : List SV := (P.svarsWithPol .ant).map Prod.fst
 
 /-- Definitional expansion of `StructPat.svars`. -/
-lemma svars_def (P : StructPat SV FV) : P.svars = (P.svarsWithPol .ant).map Prod.fst := rfl
+lemma svars_def (P : StructPat SV FV) : P.svars = (P.svarsWithPol .ant).map Prod.fst := by rfl
 
 /-- `StructPat.svars` equals `(P.svarsWithPol c).map Prod.fst` for any root polarity `c`. -/
 theorem svars_eq_map_fst (P : StructPat SV FV) (c : Polarity) :
     P.svars = (P.svarsWithPol c).map Prod.fst :=
   svarsWithPol_map_fst_indep P .ant c
 
-@[simp, grind =] lemma svars_svar (x : SV) : (StructPat.svar x : StructPat SV FV).svars = [x] := rfl
-@[simp, grind =] lemma svars_fvar (a : FV) : (StructPat.fvar a : StructPat SV FV).svars = [] := rfl
-@[simp, grind =] lemma svars_unit : (StructPat.unit : StructPat SV FV).svars = [] := rfl
+@[simp, grind =] lemma svars_svar (x : SV) :
+    (StructPat.svar x : StructPat SV FV).svars = [x] := by rfl
+@[simp, grind =] lemma svars_fvar (a : FV) :
+    (StructPat.fvar a : StructPat SV FV).svars = [] := by rfl
+@[simp, grind =] lemma svars_unit : (StructPat.unit : StructPat SV FV).svars = [] := by rfl
 @[simp, grind =] lemma svars_star (P : StructPat SV FV) : (StructPat.star P).svars = P.svars := by
   rw [svars_def, svarsWithPol_star, svarsWithPol_map_fst_indep P _ .ant, ← svars_def]
 @[simp, grind =] lemma svars_bullet (P : StructPat SV FV) :
-    (StructPat.bullet P).svars = P.svars := rfl
+    (StructPat.bullet P).svars = P.svars := by rfl
 @[simp, grind =] lemma svars_circ (P Q : StructPat SV FV) :
     (StructPat.circ P Q).svars = P.svars ++ Q.svars := by simp [svars_def]
 
@@ -442,7 +444,7 @@ theorem inst_congr {G : Type*} {P : StructPat SV FV}
     exact ⟨ihP fun x hx ↦ h x (by simp [hx]), ihQ fun x hx ↦ h x (by simp [hx])⟩
 
 /-- List of formula variables occurring in a pattern. -/
-def fvars : StructPat SV FV → List FV
+@[expose] def fvars : StructPat SV FV → List FV
   | .svar _ | .unit => [] | .fvar a => [a] | .star P | .bullet P => P.fvars
   | .circ P Q => P.fvars ++ Q.fvars
 
@@ -452,20 +454,23 @@ lemma fvars_def (P : StructPat SV FV) :
       | .svar _ | .unit => [] | .fvar a => [a] | .star P' | .bullet P' => P'.fvars
       | .circ P' Q' => P'.fvars ++ Q'.fvars := by cases P <;> rfl
 
-@[simp, grind =] lemma fvars_svar (x : SV) : (StructPat.svar x : StructPat SV FV).fvars = [] := rfl
-@[simp, grind =] lemma fvars_fvar (a : FV) : (StructPat.fvar a : StructPat SV FV).fvars = [a] := rfl
-@[simp, grind =] lemma fvars_unit : (StructPat.unit : StructPat SV FV).fvars = [] := rfl
-@[simp, grind =] lemma fvars_star (P : StructPat SV FV) : (StructPat.star P).fvars = P.fvars := rfl
+@[simp, grind =] lemma fvars_svar (x : SV) :
+    (StructPat.svar x : StructPat SV FV).fvars = [] := by rfl
+@[simp, grind =] lemma fvars_fvar (a : FV) :
+    (StructPat.fvar a : StructPat SV FV).fvars = [a] := by rfl
+@[simp, grind =] lemma fvars_unit : (StructPat.unit : StructPat SV FV).fvars = [] := by rfl
+@[simp, grind =] lemma fvars_star (P : StructPat SV FV) :
+    (StructPat.star P).fvars = P.fvars := by rfl
 @[simp, grind =] lemma fvars_bullet (P : StructPat SV FV) :
-    (StructPat.bullet P).fvars = P.fvars := rfl
+    (StructPat.bullet P).fvars = P.fvars := by rfl
 @[simp, grind =] lemma fvars_circ (P Q : StructPat SV FV) :
-    (StructPat.circ P Q).fvars = P.fvars ++ Q.fvars := rfl
+    (StructPat.circ P Q).fvars = P.fvars ++ Q.fvars := by rfl
 
 /-- Whether a pattern contains no formula variables. -/
-def isFormulaFree (P : StructPat SV FV) : Prop := P.fvars = []
+@[expose] def isFormulaFree (P : StructPat SV FV) : Prop := P.fvars = []
 
 /-- Definitional expansion of `StructPat.isFormulaFree`. -/
-lemma isFormulaFree_def (P : StructPat SV FV) : P.isFormulaFree = (P.fvars = []) := rfl
+lemma isFormulaFree_def (P : StructPat SV FV) : P.isFormulaFree = (P.fvars = []) := by rfl
 
 @[simp, grind =] lemma isFormulaFree_iff (P : StructPat SV FV) :
     P.isFormulaFree ↔ P.fvars = [] := Iff.rfl
@@ -489,19 +494,19 @@ namespace SeqPat
 variable {F : Type u} {SV : Type v} {FV : Type w}
 
 /-- Instantiate a sequent pattern under valuations `σ : SV → DisplayStruct F` and `τ : FV → F`. -/
-def inst (σ : SV → DisplayStruct F) (τ : FV → F) (S : SeqPat SV FV) : DisplaySeq F :=
+@[expose] def inst (σ : SV → DisplayStruct F) (τ : FV → F) (S : SeqPat SV FV) : DisplaySeq F :=
   ⟨S.ant.inst σ τ, S.suc.inst σ τ⟩
 
 /-- Definitional expansion of `SeqPat.inst`. -/
 lemma inst_def (σ : SV → DisplayStruct F) (τ : FV → F) (S : SeqPat SV FV) :
-    S.inst σ τ = ⟨S.ant.inst σ τ, S.suc.inst σ τ⟩ := rfl
+    S.inst σ τ = ⟨S.ant.inst σ τ, S.suc.inst σ τ⟩ := by rfl
 
 @[simp, grind =] lemma inst_ant (σ : SV → DisplayStruct F) (τ : FV → F) (S : SeqPat SV FV) :
-    (S.inst σ τ).ant = S.ant.inst σ τ := rfl
+    (S.inst σ τ).ant = S.ant.inst σ τ := by rfl
 @[simp, grind =] lemma inst_suc (σ : SV → DisplayStruct F) (τ : FV → F) (S : SeqPat SV FV) :
-    (S.inst σ τ).suc = S.suc.inst σ τ := rfl
+    (S.inst σ τ).suc = S.suc.inst σ τ := by rfl
 @[simp, grind =] lemma inst_mk (σ : SV → DisplayStruct F) (τ : FV → F) (P Q : StructPat SV FV) :
-    (SeqPat.mk P Q).inst σ τ = ⟨P.inst σ τ, Q.inst σ τ⟩ := rfl
+    (SeqPat.mk P Q).inst σ τ = ⟨P.inst σ τ, Q.inst σ τ⟩ := by rfl
 
 /-- All structure variable occurrences in a sequent pattern paired with their polarities (`ant` for
 antecedent, `suc` for consequent). -/
@@ -510,22 +515,22 @@ def svarsWithPol (S : SeqPat SV FV) : List (SV × Polarity) :=
 
 /-- Definitional expansion of `SeqPat.svarsWithPol`. -/
 lemma svarsWithPol_def (S : SeqPat SV FV) :
-    S.svarsWithPol = S.ant.svarsWithPol .ant ++ S.suc.svarsWithPol .suc := rfl
+    S.svarsWithPol = S.ant.svarsWithPol .ant ++ S.suc.svarsWithPol .suc := by rfl
 
 @[simp, grind =] lemma svarsWithPol_mk (P Q : StructPat SV FV) :
-    (SeqPat.mk P Q).svarsWithPol = P.svarsWithPol .ant ++ Q.svarsWithPol .suc := rfl
+    (SeqPat.mk P Q).svarsWithPol = P.svarsWithPol .ant ++ Q.svarsWithPol .suc := by rfl
 
 /-- Membership characterization for `SeqPat.svarsWithPol`. -/
 lemma mem_svarsWithPol_iff (S : SeqPat SV FV) (x : SV) (pol : Polarity) :
     (x, pol) ∈ S.svarsWithPol ↔
-      (x, pol) ∈ S.ant.svarsWithPol .ant ∨ (x, pol) ∈ S.suc.svarsWithPol .suc :=
-  List.mem_append
+      (x, pol) ∈ S.ant.svarsWithPol .ant ∨ (x, pol) ∈ S.suc.svarsWithPol .suc := by
+  cases S; exact List.mem_append
 
 /-- List of structure variable names occurring in a sequent pattern. -/
 def svars (S : SeqPat SV FV) : List SV := S.svarsWithPol.map Prod.fst
 
 /-- Definitional expansion of `SeqPat.svars`. -/
-lemma svars_def (S : SeqPat SV FV) : S.svars = S.svarsWithPol.map Prod.fst := rfl
+lemma svars_def (S : SeqPat SV FV) : S.svars = S.svarsWithPol.map Prod.fst := by rfl
 
 /-- `SeqPat.svars` splits into antecedent and consequent structure variables. -/
 theorem svars_eq_append (S : SeqPat SV FV) : S.svars = S.ant.svars ++ S.suc.svars := by
@@ -539,10 +544,10 @@ theorem svars_eq_append (S : SeqPat SV FV) : S.svars = S.ant.svars ++ S.suc.svar
 def fvars (S : SeqPat SV FV) : List FV := S.ant.fvars ++ S.suc.fvars
 
 /-- Definitional expansion of `SeqPat.fvars`. -/
-lemma fvars_def (S : SeqPat SV FV) : S.fvars = S.ant.fvars ++ S.suc.fvars := rfl
+lemma fvars_def (S : SeqPat SV FV) : S.fvars = S.ant.fvars ++ S.suc.fvars := by rfl
 
 @[simp, grind =] lemma fvars_mk (P Q : StructPat SV FV) :
-    (SeqPat.mk P Q).fvars = P.fvars ++ Q.fvars := rfl
+    (SeqPat.mk P Q).fvars = P.fvars ++ Q.fvars := by rfl
 
 end SeqPat
 
@@ -556,18 +561,28 @@ structure DisplayRuleSchema (F : Type u) (SV : Type v) (FV : Type w) :
   /-- Schematic conclusion of the rule. -/
   conclusion : SeqPat SV FV
   /-- Formula side condition restricting valid formula valuations `τ : FV → F`. -/
-  sideCond : (FV → F) → Prop := fun _ ↦ True
+  sideCondSet : Set (FV → F) := Set.univ
+
+/-- Formula side condition restricting valid formula valuations `τ : FV → F`. -/
+abbrev DisplayRuleSchema.sideCond {F : Type u} {SV : Type v} {FV : Type w}
+    (r : DisplayRuleSchema F SV FV) (τ : FV → F) : Prop :=
+  τ ∈ r.sideCondSet
 
 /-- A display calculus over formulas `F`, structure variables `SV`, and formula variables `FV`,
 equipped with a strict subformula relation `IsProperSub` and a set of rule schemas `rules`. -/
 structure DisplayCalculus (F : Type u) (SV : Type v) (FV : Type w) :
     Type (max u v w + 1) where
   /-- Strict subformula relation $B \prec A$ (required to be well-founded in Belnap's setup). -/
-  IsProperSub : F → F → Prop
+  properSubSet : Set (F × F)
   /-- Well-foundedness of the strict subformula order. -/
-  wfProperSub : WellFounded IsProperSub
+  wfProperSub : WellFounded (fun b a ↦ (b, a) ∈ properSubSet)
   /-- Collection of display, structural, and logical rule schemas. -/
   rules : Set (DisplayRuleSchema F SV FV)
+
+/-- Strict subformula relation $B \prec A$ (required to be well-founded in Belnap's setup). -/
+abbrev DisplayCalculus.IsProperSub {F : Type u} {SV : Type v} {FV : Type w}
+    (C : DisplayCalculus F SV FV) (b a : F) : Prop :=
+  (b, a) ∈ C.properSubSet
 
 /-- Reflexive-transitive subformula relation $B \preceq A$ generated by `C.IsProperSub`. -/
 def DisplayCalculus.IsSub {F : Type u} {SV : Type v} {FV : Type w}
@@ -577,7 +592,7 @@ def DisplayCalculus.IsSub {F : Type u} {SV : Type v} {FV : Type w}
 /-- Definitional expansion of `DisplayCalculus.IsSub`. -/
 lemma DisplayCalculus.isSub_def {F : Type u} {SV : Type v} {FV : Type w}
     (C : DisplayCalculus F SV FV) :
-    C.IsSub = Relation.ReflTransGen C.IsProperSub := rfl
+    C.IsSub = Relation.ReflTransGen C.IsProperSub := by rfl
 
 /-- Every proper subformula is a subformula. -/
 theorem DisplayCalculus.isSub_of_proper {F : Type u} {SV : Type v} {FV : Type w}
@@ -619,28 +634,28 @@ abbrev CutDeriv {F : Type u} {SV : Type v} {FV : Type w}
   BoundedCutDeriv C (fun _ ↦ True) ∅ S
 
 /-- Whether a formula $A$ is principal in the consequent of a rule instance `(r, σ, τ)`. -/
-def IsRightPrincipal {F : Type u} {SV : Type v} {FV : Type w}
+@[expose] def IsRightPrincipal {F : Type u} {SV : Type v} {FV : Type w}
     (r : DisplayRuleSchema F SV FV) (τ : FV → F) (A : F) : Prop :=
   ∃ a : FV, r.conclusion.suc = .fvar a ∧ τ a = A
 
 /-- Definitional expansion of `IsRightPrincipal`. -/
 lemma isRightPrincipal_def {F : Type u} {SV : Type v} {FV : Type w}
     (r : DisplayRuleSchema F SV FV) (τ : FV → F) (A : F) :
-    IsRightPrincipal r τ A = ∃ a : FV, r.conclusion.suc = .fvar a ∧ τ a = A := rfl
+    IsRightPrincipal r τ A = ∃ a : FV, r.conclusion.suc = .fvar a ∧ τ a = A := by rfl
 
 @[simp, grind =] lemma isRightPrincipal_iff {F : Type u} {SV : Type v} {FV : Type w}
     (r : DisplayRuleSchema F SV FV) (τ : FV → F) (A : F) :
     IsRightPrincipal r τ A ↔ ∃ a : FV, r.conclusion.suc = .fvar a ∧ τ a = A := Iff.rfl
 
 /-- Whether a formula $A$ is principal in the antecedent of a rule instance `(r, σ, τ)`. -/
-def IsLeftPrincipal {F : Type u} {SV : Type v} {FV : Type w}
+@[expose] def IsLeftPrincipal {F : Type u} {SV : Type v} {FV : Type w}
     (r : DisplayRuleSchema F SV FV) (τ : FV → F) (A : F) : Prop :=
   ∃ a : FV, r.conclusion.ant = .fvar a ∧ τ a = A
 
 /-- Definitional expansion of `IsLeftPrincipal`. -/
 lemma isLeftPrincipal_def {F : Type u} {SV : Type v} {FV : Type w}
     (r : DisplayRuleSchema F SV FV) (τ : FV → F) (A : F) :
-    IsLeftPrincipal r τ A = ∃ a : FV, r.conclusion.ant = .fvar a ∧ τ a = A := rfl
+    IsLeftPrincipal r τ A = ∃ a : FV, r.conclusion.ant = .fvar a ∧ τ a = A := by rfl
 
 @[simp, grind =] lemma isLeftPrincipal_iff {F : Type u} {SV : Type v} {FV : Type w}
     (r : DisplayRuleSchema F SV FV) (τ : FV → F) (A : F) :

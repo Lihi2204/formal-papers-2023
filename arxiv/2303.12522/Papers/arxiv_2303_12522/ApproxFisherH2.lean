@@ -38,7 +38,7 @@ approximate heat trajectory `U : ℝ → W^{2,2}(a, b)`.
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.2, proof of Theorem 4.3 (`\label{twosz}`): second-order displacement energy step and
+  * Section 4.2, proof of Theorem 4.3: second-order displacement energy step and
     parabolic Fisher regularity.
 
 -/

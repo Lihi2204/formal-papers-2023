@@ -20,7 +20,7 @@ import Mathlib.Probability.Independence.Basic
 
 This module formalizes Example 2.5 and the source/non-source
 analysis of Example 2.5 in Appendix D (`\label{Ssource}`, line 672) of Park, Buchholz, Schölkopf,
-and Muandet, *A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v1`), on top of
+and Muandet, *A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v3`), on top of
 `ProbabilityTheory.CausalSpace` (`PaperLib.Statistics.Causal.CausalSpace`),
 `Papers.arxiv_2305_17139.TwoCoordGaussian`, and `Papers.arxiv_2305_17139.Sources`, under
 standard Lean axioms:

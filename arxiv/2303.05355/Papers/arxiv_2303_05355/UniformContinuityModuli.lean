@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffry L. Hirst, Carl Mummert, "Banach's
-   theorem in higher order reverse mathematics", arXiv:2303.05355 (v1),
+   theorem in higher order reverse mathematics", arXiv:2303.05355 (v2),
    https://arxiv.org/abs/2303.05355, DOI: https://doi.org/10.3233/COM-230453. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Tauto
 
 This module formalizes the first half of Section 7 (`\label{sec:moduli}`, Definition 7.1,
 Lemma 7.2, and Theorem 7.3) of Jeffry L. Hirst and Carl Mummert, *Banach's theorem in higher order
-reverse mathematics* (`main.tex`, `arXiv:2303.05355v1`), over
+reverse mathematics* (`main.tex`, `arXiv:2303.05355v2`), over
 Kohlenbach's base system $\mathsf{RCA}_0^\omega$:
 
 1. **Modulus-of-uniform-continuity principle $(\mathsf{M})$ (`ModelsModulusM`,
@@ -56,7 +56,7 @@ The genuine-model disproof of the literal unguarded statement of Theorem 7.3 on
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.05355v1`, Section 7, lines 1471–1579):
+- `main.tex` (`arXiv:2303.05355v2`, Section 7, lines 1471–1579):
   - Definition of $(\mathsf{M})$ and $(\mathsf{MUC}) \to (\mathsf{M})$ (lines 1475–1486,
     1577–1578): `TypeStructure.ModelsModulusM`, `modelsModulusM_of_modelsMUC`,
     `not_modelsExists2_of_modelsModulusM`.

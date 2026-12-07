@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Reimplementing Mizar in
-   Rust", arXiv:2304.08391, https://arxiv.org/abs/2304.08391. Original paper copyright (c) 2023
+   Rust", arXiv:2304.08391v1, https://arxiv.org/abs/2304.08391. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes the core Mizar syntax, internal normalization invariants, de Bruijn level
 convention, typing reification, and Tarskian soft-type semantics described in Sections 2 and 3.1 of
-Mario Carneiro, *Reimplementing Mizar in Rust* (`arXiv:2304.08391`, `main.tex:271`,
+Mario Carneiro, *Reimplementing Mizar in Rust* (`arXiv:2304.08391v1`, `main.tex:271`,
 `main.tex:274-334`).
 
 ## Main definitions
@@ -422,15 +422,15 @@ public structure CoreModel (U : Type*) where
   /-- Embedding of numerals `ℕ` into the universe `U`. -/
   ofNat : ℕ → U
   /-- Order relation `≤` used to interpret flex-conjunction bounds (`main.tex:319`). -/
-  leNat : U → U → Prop
+  leNat : Set (U × U)
   /-- Interpretation of functor symbols `{F, G, K, U}`. -/
   funInterp : FunctorKind → ℕ → List U → U
   /-- Interpretation of predicate symbols `{P, R}`. -/
-  predInterp : PredKind → ℕ → List U → Prop
+  predInterp : PredKind → ℕ → Set (List U)
   /-- Interpretation of positive attribute symbols `V(t₁, ..., tₙ)`. -/
-  attrInterp : ℕ → List U → U → Prop
+  attrInterp : ℕ → List U → Set U
   /-- Interpretation of base modes `T_M` and structure types `T_G`. -/
-  baseTypeInterp : BaseTypeKind → ℕ → List U → U → Prop
+  baseTypeInterp : BaseTypeKind → ℕ → List U → Set U
   /-- Set-formation operator interpreting Fraenkel terms `{t | bᵢ : τᵢ | φ}` (`main.tex:309`). -/
   fraenkelOp : (U → Prop) → U
 
@@ -495,14 +495,16 @@ public theorem Env.pushBound_nil {U : Type*} (l c ic ec : ℕ → U) (x : U) :
 
 /-- Looking up the newly pushed de Bruijn level returns the pushed value. -/
 public theorem Env.lookup_pushBound_length {U : Type*} (M : CoreModel U) (ρ : Env U) (x : U) :
-    (ρ.pushBound x).lookup M .bound ρ.bound.length = x := by
-  simp [Env.pushBound, Env.lookup, List.getD_eq_getElem?_getD]
+    (ρ.pushBound x).lookup M .bound ρ.bound.length = x :=
+  show (ρ.pushBound x).lookup M .bound ρ.bound.length = x from by
+    simp [Env.pushBound, Env.lookup, List.getD_eq_getElem?_getD]
 
 /-- Looking up an older de Bruijn level `i < ρ.bound.length` is unchanged by `pushBound`. -/
 public theorem Env.lookup_pushBound_lt {U : Type*} (M : CoreModel U) (ρ : Env U) (x : U)
     {i : ℕ} (hi : i < ρ.bound.length) :
-    (ρ.pushBound x).lookup M .bound i = ρ.lookup M .bound i := by
-  simp [Env.pushBound, Env.lookup, List.getD_eq_getElem?_getD, List.getElem?_append_left hi]
+    (ρ.pushBound x).lookup M .bound i = ρ.lookup M .bound i :=
+  show (ρ.pushBound x).lookup M .bound i = ρ.lookup M .bound i from by
+    simp [Env.pushBound, Env.lookup, List.getD_eq_getElem?_getD, List.getElem?_append_left hi]
 
 /-- Indefinite description choice operator (`the τ`, `main.tex:311`): selects a witness satisfying
 `P` whenever `P` is nonempty, and falls back to `M.defaultVal` otherwise. -/
@@ -512,10 +514,11 @@ public noncomputable def chooseOfType {U : Type*} (M : CoreModel U) (P : U → P
 
 /-- Whenever a type predicate `P` is nonempty, `chooseOfType M P` satisfies `P` (`main.tex:311`). -/
 public theorem chooseOfType_spec {U : Type*} (M : CoreModel U) {P : U → Prop}
-    (hne : ∃ x, P x) : P (chooseOfType M P) := by
-  classical
-  simp only [chooseOfType, hne, ↓reduceDIte]
-  exact Classical.choose_spec hne
+    (hne : ∃ x, P x) : P (chooseOfType M P) :=
+  show P (chooseOfType M P) from by
+    classical
+    simp only [chooseOfType, hne, ↓reduceDIte]
+    exact Classical.choose_spec hne
 
 mutual
   private noncomputable def evalTermAux {U : Type u} (M : CoreModel U) (ρ : Env U) : Term → U
@@ -544,8 +547,8 @@ mutual
 
   private noncomputable def evalAttrAux {U : Type u} (M : CoreModel U) (ρ : Env U) :
       Attr → U → ULift.{u} Prop
-    | .mk true id args, x => ULift.up (M.attrInterp id (evalTermsAux M ρ args) x)
-    | .mk false id args, x => ULift.up (¬ M.attrInterp id (evalTermsAux M ρ args) x)
+    | .mk true id args, x => ULift.up (x ∈ M.attrInterp id (evalTermsAux M ρ args))
+    | .mk false id args, x => ULift.up (x ∉ M.attrInterp id (evalTermsAux M ρ args))
   termination_by χ _ => sizeOf χ
 
   private noncomputable def evalAttrsAux {U : Type u} (M : CoreModel U) (ρ : Env U) :
@@ -558,7 +561,7 @@ mutual
       MizarType → U → ULift.{u} Prop
     | .mk attrs kind id args, x =>
       ULift.up ((evalAttrsAux M ρ attrs x).down ∧
-        M.baseTypeInterp kind id (evalTermsAux M ρ args) x)
+        x ∈ M.baseTypeInterp kind id (evalTermsAux M ρ args))
   termination_by τ _ => sizeOf τ
 
   private noncomputable def evalFormulaAux {U : Type u} (M : CoreModel U) (ρ : Env U) :
@@ -567,12 +570,12 @@ mutual
     | .neg φ => ULift.up (¬ (evalFormulaAux M ρ φ).down)
     | .conj cs => evalFormulasAux M ρ cs
     | .flexConj l u φ =>
-      ULift.up (∀ n : ℕ, M.leNat (evalTermAux M ρ l) (M.ofNat n) ∧
-        M.leNat (M.ofNat n) (evalTermAux M ρ u) →
+      ULift.up (∀ n : ℕ, (evalTermAux M ρ l, M.ofNat n) ∈ M.leNat ∧
+        (M.ofNat n, evalTermAux M ρ u) ∈ M.leNat →
         (evalFormulaAux M (ρ.pushBound (M.ofNat n)) φ).down)
     | .forall_ τ φ =>
       ULift.up (∀ x : U, (evalTypeAux M ρ τ x).down → (evalFormulaAux M (ρ.pushBound x) φ).down)
-    | .pred k id args => ULift.up (M.predInterp k id (evalTermsAux M ρ args))
+    | .pred k id args => ULift.up (evalTermsAux M ρ args ∈ M.predInterp k id)
     | .privPred _ _ body => evalFormulaAux M ρ body
     | .isAttr t χ => evalAttrAux M ρ χ (evalTermAux M ρ t)
     | .qual t τ => evalTypeAux M ρ τ (evalTermAux M ρ t)
@@ -629,186 +632,209 @@ public noncomputable def evalFormulas {U : Type u} (M : CoreModel U) (ρ : Env U
 /-- Evaluation of a variable term. -/
 @[simp]
 public theorem evalTerm_var {U : Type u} (M : CoreModel U) (ρ : Env U) (k : VarKind) (i : ℕ) :
-    evalTerm M ρ (.var k i) = ρ.lookup M k i := by
-  simp [evalTerm, evalTermAux]
+    evalTerm M ρ (.var k i) = ρ.lookup M k i :=
+  show evalTerm M ρ (.var k i) = ρ.lookup M k i from by simp [evalTerm, evalTermAux]
 
 /-- Evaluation of a numeral term. -/
 @[simp]
 public theorem evalTerm_numeral {U : Type u} (M : CoreModel U) (ρ : Env U) (n : ℕ) :
-    evalTerm M ρ (.numeral n) = M.ofNat n := by
-  simp [evalTerm, evalTermAux]
+    evalTerm M ρ (.numeral n) = M.ofNat n :=
+  show evalTerm M ρ (.numeral n) = M.ofNat n from by simp [evalTerm, evalTermAux]
 
 /-- Evaluation of a functor application term. -/
 @[simp]
 public theorem evalTerm_functor {U : Type u} (M : CoreModel U) (ρ : Env U)
     (k : FunctorKind) (id : ℕ) (args : List Term) :
-    evalTerm M ρ (.functor k id args) = M.funInterp k id (evalTerms M ρ args) := by
-  simp [evalTerm, evalTerms, evalTermAux]
+    evalTerm M ρ (.functor k id args) = M.funInterp k id (evalTerms M ρ args) :=
+  show evalTerm M ρ (.functor k id args) = M.funInterp k id (evalTerms M ρ args) from by
+    simp [evalTerm, evalTerms, evalTermAux]
 
 /-- Evaluation of a private functor term. -/
 @[simp]
 public theorem evalTerm_privFunctor {U : Type u} (M : CoreModel U) (ρ : Env U)
     (id : ℕ) (args : List Term) (body : Term) :
-    evalTerm M ρ (.privFunctor id args body) = evalTerm M ρ body := by
-  simp [evalTerm, evalTermAux]
+    evalTerm M ρ (.privFunctor id args body) = evalTerm M ρ body :=
+  show evalTerm M ρ (.privFunctor id args body) = evalTerm M ρ body from by
+    simp [evalTerm, evalTermAux]
 
 /-- Evaluation of an indefinite description `the τ`. -/
 @[simp]
 public theorem evalTerm_choice {U : Type u} (M : CoreModel U) (ρ : Env U) (τ : MizarType) :
-    evalTerm M ρ (.choice τ) = chooseOfType M (evalType M ρ τ) := by
-  simp only [evalTerm, evalTermAux]
-  rfl
+    evalTerm M ρ (.choice τ) = chooseOfType M (evalType M ρ τ) :=
+  show evalTerm M ρ (.choice τ) = chooseOfType M (evalType M ρ τ) from by
+    simp only [evalTerm, evalTermAux]; rfl
 
 /-- Evaluation of a Fraenkel comprehension `{t | bᵢ : τᵢ | φ}`. -/
 @[simp]
 public theorem evalTerm_fraenkel {U : Type u} (M : CoreModel U) (ρ : Env U)
     (body : Term) (binders : List MizarType) (guard : Formula) :
     evalTerm M ρ (.fraenkel body binders guard) =
-      M.fraenkelOp (fun y ↦ evalFraenkelMem M ρ body binders guard y) := by
-  simp only [evalTerm, evalTermAux]
-  rfl
+      M.fraenkelOp (fun y ↦ evalFraenkelMem M ρ body binders guard y) :=
+  show evalTerm M ρ (.fraenkel body binders guard) =
+      M.fraenkelOp (fun y ↦ evalFraenkelMem M ρ body binders guard y) from by
+    simp only [evalTerm, evalTermAux]; rfl
 
 /-- Base case of `evalFraenkelMem` with empty binder list. -/
 @[simp]
 public theorem evalFraenkelMem_nil {U : Type u} (M : CoreModel U) (ρ : Env U)
     (body : Term) (guard : Formula) (y : U) :
-    evalFraenkelMem M ρ body [] guard y ↔ evalFormula M ρ guard ∧ evalTerm M ρ body = y := by
-  simp only [evalFraenkelMem, evalFraenkelMemAux]
-  rfl
+    evalFraenkelMem M ρ body [] guard y ↔ evalFormula M ρ guard ∧ evalTerm M ρ body = y :=
+  show evalFraenkelMem M ρ body [] guard y ↔
+      evalFormula M ρ guard ∧ evalTerm M ρ body = y from by
+    simp only [evalFraenkelMem, evalFraenkelMemAux]; rfl
 
 /-- Cons case of `evalFraenkelMem` peeling one binder `b : τ`. -/
 @[simp]
 public theorem evalFraenkelMem_cons {U : Type u} (M : CoreModel U) (ρ : Env U)
     (body : Term) (τ : MizarType) (rest : List MizarType) (guard : Formula) (y : U) :
     evalFraenkelMem M ρ body (τ :: rest) guard y ↔
-      ∃ x : U, evalType M ρ τ x ∧ evalFraenkelMem M (ρ.pushBound x) body rest guard y := by
-  simp only [evalFraenkelMem, evalFraenkelMemAux]
-  rfl
+      ∃ x : U, evalType M ρ τ x ∧ evalFraenkelMem M (ρ.pushBound x) body rest guard y :=
+  show evalFraenkelMem M ρ body (τ :: rest) guard y ↔
+      ∃ x : U, evalType M ρ τ x ∧ evalFraenkelMem M (ρ.pushBound x) body rest guard y from by
+    simp only [evalFraenkelMem, evalFraenkelMemAux]; rfl
 
 /-- Evaluation of an empty term list. -/
 @[simp]
 public theorem evalTerms_nil {U : Type u} (M : CoreModel U) (ρ : Env U) :
-    evalTerms M ρ [] = [] := by
-  simp [evalTerms, evalTermsAux]
+    evalTerms M ρ [] = [] :=
+  show evalTerms M ρ [] = [] from by simp [evalTerms, evalTermsAux]
 
 /-- Evaluation of a cons term list. -/
 @[simp]
 public theorem evalTerms_cons {U : Type u} (M : CoreModel U) (ρ : Env U)
     (t : Term) (ts : List Term) :
-    evalTerms M ρ (t :: ts) = evalTerm M ρ t :: evalTerms M ρ ts := by
-  simp [evalTerms, evalTerm, evalTermsAux]
+    evalTerms M ρ (t :: ts) = evalTerm M ρ t :: evalTerms M ρ ts :=
+  show evalTerms M ρ (t :: ts) = evalTerm M ρ t :: evalTerms M ρ ts from by
+    simp [evalTerms, evalTerm, evalTermsAux]
 
 /-- Evaluation of a positive attribute. -/
 @[simp]
 public theorem evalAttr_pos {U : Type u} (M : CoreModel U) (ρ : Env U)
     (id : ℕ) (args : List Term) (x : U) :
-    evalAttr M ρ (.mk true id args) x ↔ M.attrInterp id (evalTerms M ρ args) x := by
-  simp [evalAttr, evalTerms, evalAttrAux]
+    evalAttr M ρ (.mk true id args) x ↔ x ∈ M.attrInterp id (evalTerms M ρ args) :=
+  show evalAttr M ρ (.mk true id args) x ↔ x ∈ M.attrInterp id (evalTerms M ρ args) from by
+    simp [evalAttr, evalTerms, evalAttrAux]
 
 /-- Evaluation of a negative attribute. -/
 @[simp]
 public theorem evalAttr_neg {U : Type u} (M : CoreModel U) (ρ : Env U)
     (id : ℕ) (args : List Term) (x : U) :
-    evalAttr M ρ (.mk false id args) x ↔ ¬ M.attrInterp id (evalTerms M ρ args) x := by
-  simp [evalAttr, evalTerms, evalAttrAux]
+    evalAttr M ρ (.mk false id args) x ↔ x ∉ M.attrInterp id (evalTerms M ρ args) :=
+  show evalAttr M ρ (.mk false id args) x ↔ x ∉ M.attrInterp id (evalTerms M ρ args) from by
+    simp [evalAttr, evalTerms, evalAttrAux]
 
 /-- Evaluation of an empty attribute cluster. -/
 @[simp]
 public theorem evalAttrs_nil {U : Type u} (M : CoreModel U) (ρ : Env U) (x : U) :
-    evalAttrs M ρ [] x ↔ True := by
-  simp [evalAttrs, evalAttrsAux]
+    evalAttrs M ρ [] x ↔ True :=
+  show evalAttrs M ρ [] x ↔ True from by simp [evalAttrs, evalAttrsAux]
 
 /-- Evaluation of a cons attribute cluster. -/
 @[simp]
 public theorem evalAttrs_cons {U : Type u} (M : CoreModel U) (ρ : Env U)
     (χ : Attr) (χs : List Attr) (x : U) :
-    evalAttrs M ρ (χ :: χs) x ↔ evalAttr M ρ χ x ∧ evalAttrs M ρ χs x := by
-  simp [evalAttrs, evalAttr, evalAttrsAux]
+    evalAttrs M ρ (χ :: χs) x ↔ evalAttr M ρ χ x ∧ evalAttrs M ρ χs x :=
+  show evalAttrs M ρ (χ :: χs) x ↔ evalAttr M ρ χ x ∧ evalAttrs M ρ χs x from by
+    simp [evalAttrs, evalAttr, evalAttrsAux]
 
 /-- Evaluation of a Mizar type `χ⃗ T(t⃗)`. -/
 @[simp]
 public theorem evalType_mk {U : Type u} (M : CoreModel U) (ρ : Env U)
     (attrs : List Attr) (kind : BaseTypeKind) (id : ℕ) (args : List Term) (x : U) :
     evalType M ρ (.mk attrs kind id args) x ↔
-      evalAttrs M ρ attrs x ∧ M.baseTypeInterp kind id (evalTerms M ρ args) x := by
-  simp [evalType, evalAttrs, evalTerms, evalTypeAux]
+      evalAttrs M ρ attrs x ∧ x ∈ M.baseTypeInterp kind id (evalTerms M ρ args) :=
+  show evalType M ρ (.mk attrs kind id args) x ↔
+      evalAttrs M ρ attrs x ∧ x ∈ M.baseTypeInterp kind id (evalTerms M ρ args) from by
+    simp [evalType, evalAttrs, evalTerms, evalTypeAux]
 
 /-- Evaluation of `⊤`. -/
 @[simp]
 public theorem evalFormula_top {U : Type u} (M : CoreModel U) (ρ : Env U) :
-    evalFormula M ρ .top ↔ True := by
-  simp [evalFormula, evalFormulaAux]
+    evalFormula M ρ .top ↔ True :=
+  show evalFormula M ρ .top ↔ True from by simp [evalFormula, evalFormulaAux]
 
 /-- Evaluation of negation `¬φ`. -/
 @[simp]
 public theorem evalFormula_neg {U : Type u} (M : CoreModel U) (ρ : Env U) (φ : Formula) :
-    evalFormula M ρ (.neg φ) ↔ ¬ evalFormula M ρ φ := by
-  simp [evalFormula, evalFormulaAux]
+    evalFormula M ρ (.neg φ) ↔ ¬ evalFormula M ρ φ :=
+  show evalFormula M ρ (.neg φ) ↔ ¬ evalFormula M ρ φ from by simp [evalFormula, evalFormulaAux]
 
 /-- Evaluation of `n`-ary conjunction `⋀ cs`. -/
 @[simp]
 public theorem evalFormula_conj {U : Type u} (M : CoreModel U) (ρ : Env U) (cs : List Formula) :
-    evalFormula M ρ (.conj cs) ↔ evalFormulas M ρ cs := by
-  simp [evalFormula, evalFormulas, evalFormulaAux]
+    evalFormula M ρ (.conj cs) ↔ evalFormulas M ρ cs :=
+  show evalFormula M ρ (.conj cs) ↔ evalFormulas M ρ cs from by
+    simp [evalFormula, evalFormulas, evalFormulaAux]
 
 /-- Evaluation of flex-conjunction `⋀_{i=l}^u φ`. -/
 @[simp]
 public theorem evalFormula_flexConj {U : Type u} (M : CoreModel U) (ρ : Env U)
     (l u : Term) (φ : Formula) :
     evalFormula M ρ (.flexConj l u φ) ↔
-      ∀ n : ℕ, M.leNat (evalTerm M ρ l) (M.ofNat n) ∧
-        M.leNat (M.ofNat n) (evalTerm M ρ u) →
-        evalFormula M (ρ.pushBound (M.ofNat n)) φ := by
-  simp [evalFormula, evalTerm, evalFormulaAux]
+      ∀ n : ℕ, (evalTerm M ρ l, M.ofNat n) ∈ M.leNat ∧
+        (M.ofNat n, evalTerm M ρ u) ∈ M.leNat →
+        evalFormula M (ρ.pushBound (M.ofNat n)) φ :=
+  show evalFormula M ρ (.flexConj l u φ) ↔
+      ∀ n : ℕ, (evalTerm M ρ l, M.ofNat n) ∈ M.leNat ∧
+        (M.ofNat n, evalTerm M ρ u) ∈ M.leNat →
+        evalFormula M (ρ.pushBound (M.ofNat n)) φ from by
+    simp [evalFormula, evalTerm, evalFormulaAux]
 
 /-- Evaluation of universal quantification `∀ b : τ, φ`. -/
 @[simp]
 public theorem evalFormula_forall {U : Type u} (M : CoreModel U) (ρ : Env U)
     (τ : MizarType) (φ : Formula) :
     evalFormula M ρ (.forall_ τ φ) ↔
-      ∀ x : U, evalType M ρ τ x → evalFormula M (ρ.pushBound x) φ := by
-  simp [evalFormula, evalType, evalFormulaAux]
+      ∀ x : U, evalType M ρ τ x → evalFormula M (ρ.pushBound x) φ :=
+  show evalFormula M ρ (.forall_ τ φ) ↔
+      ∀ x : U, evalType M ρ τ x → evalFormula M (ρ.pushBound x) φ from by
+    simp [evalFormula, evalType, evalFormulaAux]
 
 /-- Evaluation of a predicate application. -/
 @[simp]
 public theorem evalFormula_pred {U : Type u} (M : CoreModel U) (ρ : Env U)
     (k : PredKind) (id : ℕ) (args : List Term) :
-    evalFormula M ρ (.pred k id args) ↔ M.predInterp k id (evalTerms M ρ args) := by
-  simp [evalFormula, evalTerms, evalFormulaAux]
+    evalFormula M ρ (.pred k id args) ↔ evalTerms M ρ args ∈ M.predInterp k id :=
+  show evalFormula M ρ (.pred k id args) ↔ evalTerms M ρ args ∈ M.predInterp k id from by
+    simp [evalFormula, evalTerms, evalFormulaAux]
 
 /-- Evaluation of a private predicate application. -/
 @[simp]
 public theorem evalFormula_privPred {U : Type u} (M : CoreModel U) (ρ : Env U)
     (id : ℕ) (args : List Term) (body : Formula) :
-    evalFormula M ρ (.privPred id args body) ↔ evalFormula M ρ body := by
-  simp [evalFormula, evalFormulaAux]
+    evalFormula M ρ (.privPred id args body) ↔ evalFormula M ρ body :=
+  show evalFormula M ρ (.privPred id args body) ↔ evalFormula M ρ body from by
+    simp [evalFormula, evalFormulaAux]
 
 /-- Evaluation of an attribute assertion `t is χ`. -/
 @[simp]
 public theorem evalFormula_isAttr {U : Type u} (M : CoreModel U) (ρ : Env U)
     (t : Term) (χ : Attr) :
-    evalFormula M ρ (.isAttr t χ) ↔ evalAttr M ρ χ (evalTerm M ρ t) := by
-  simp [evalFormula, evalAttr, evalTerm, evalFormulaAux]
+    evalFormula M ρ (.isAttr t χ) ↔ evalAttr M ρ χ (evalTerm M ρ t) :=
+  show evalFormula M ρ (.isAttr t χ) ↔ evalAttr M ρ χ (evalTerm M ρ t) from by
+    simp [evalFormula, evalAttr, evalTerm, evalFormulaAux]
 
 /-- Evaluation of a typing assertion `t : τ`. -/
 @[simp]
 public theorem evalFormula_qual {U : Type u} (M : CoreModel U) (ρ : Env U)
     (t : Term) (τ : MizarType) :
-    evalFormula M ρ (.qual t τ) ↔ evalType M ρ τ (evalTerm M ρ t) := by
-  simp [evalFormula, evalType, evalTerm, evalFormulaAux]
+    evalFormula M ρ (.qual t τ) ↔ evalType M ρ τ (evalTerm M ρ t) :=
+  show evalFormula M ρ (.qual t τ) ↔ evalType M ρ τ (evalTerm M ρ t) from by
+    simp [evalFormula, evalType, evalTerm, evalFormulaAux]
 
 /-- Evaluation of an empty formula list. -/
 @[simp]
 public theorem evalFormulas_nil {U : Type u} (M : CoreModel U) (ρ : Env U) :
-    evalFormulas M ρ [] ↔ True := by
-  simp [evalFormulas, evalFormulasAux]
+    evalFormulas M ρ [] ↔ True :=
+  show evalFormulas M ρ [] ↔ True from by simp [evalFormulas, evalFormulasAux]
 
 /-- Evaluation of a cons formula list. -/
 @[simp]
 public theorem evalFormulas_cons {U : Type u} (M : CoreModel U) (ρ : Env U)
     (φ : Formula) (rest : List Formula) :
-    evalFormulas M ρ (φ :: rest) ↔ evalFormula M ρ φ ∧ evalFormulas M ρ rest := by
-  simp [evalFormulas, evalFormula, evalFormulasAux]
+    evalFormulas M ρ (φ :: rest) ↔ evalFormula M ρ φ ∧ evalFormulas M ρ rest :=
+  show evalFormulas M ρ (φ :: rest) ↔ evalFormula M ρ φ ∧ evalFormulas M ρ rest from by
+    simp [evalFormulas, evalFormula, evalFormulasAux]
 
 /-! ### Semantic soundness of normalization, desugaring, typing, and choice -/
 
@@ -817,49 +843,50 @@ public theorem evalFormulas_iff_forall {U : Type u} (M : CoreModel U) (ρ : Env 
     (cs : List Formula) :
     evalFormulas M ρ cs ↔ ∀ φ ∈ cs, evalFormula M ρ φ := by
   induction cs with
-  | nil => simp
-  | cons φ rest ih => simp [ih]
+  | nil => simp [evalFormulas_nil M]
+  | cons φ rest ih => simp [evalFormulas_cons M, ih]
 
 /-- `evalFormulas` distributes over list append. -/
 public theorem evalFormulas_append {U : Type u} (M : CoreModel U) (ρ : Env U)
     (cs₁ cs₂ : List Formula) :
     evalFormulas M ρ (cs₁ ++ cs₂) ↔ evalFormulas M ρ cs₁ ∧ evalFormulas M ρ cs₂ := by
   induction cs₁ with
-  | nil => simp
-  | cons φ rest ih => simp [ih, and_assoc]
+  | nil => simp [evalFormulas_nil M]
+  | cons φ rest ih => simp [evalFormulas_cons M, ih, and_assoc]
 
 /-- `evalAttrs` holds iff every attribute in the cluster holds. -/
 public theorem evalAttrs_iff_forall {U : Type u} (M : CoreModel U) (ρ : Env U)
     (χs : List Attr) (x : U) :
     evalAttrs M ρ χs x ↔ ∀ χ ∈ χs, evalAttr M ρ χ x := by
   induction χs with
-  | nil => simp
-  | cons χ rest ih => simp [ih]
+  | nil => simp [evalAttrs_nil M]
+  | cons χ rest ih => simp [evalAttrs_cons M, ih]
 
 /-- `mkNeg` semantically negates any formula (`main.tex:315`). -/
 public theorem evalFormula_mkNeg {U : Type u} (M : CoreModel U) (ρ : Env U) (φ : Formula) :
     evalFormula M ρ (mkNeg φ) ↔ ¬ evalFormula M ρ φ := by
   cases φ with
-  | neg ψ => simp [mkNeg]
+  | neg ψ => simp [mkNeg, evalFormula_neg M]
   | top | conj _ | flexConj _ _ _ | forall_ _ _ | pred _ _ _ | privPred _ _ _ | isAttr _ _
-    | qual _ _ => simp [mkNeg]
+    | qual _ _ => simp [mkNeg, evalFormula_neg M]
 
 /-- Flattening nested conjunctions preserves semantics (`main.tex:316`). -/
 public theorem evalFormulas_flattenConjList {U : Type u} (M : CoreModel U) (ρ : Env U)
     (cs : List Formula) :
     evalFormulas M ρ (flattenConjList cs) ↔ evalFormulas M ρ cs := by
   induction cs with
-  | nil => simp [flattenConjList]
+  | nil => simp [flattenConjList, evalFormulas_nil M]
   | cons φ rest ih =>
     cases φ with
-    | conj sub => simp [flattenConjList, evalFormulas_append, ih]
+    | conj sub =>
+      simp [flattenConjList, evalFormulas_append M, evalFormulas_cons M, evalFormula_conj M, ih]
     | top | neg _ | flexConj _ _ _ | forall_ _ _ | pred _ _ _ | privPred _ _ _ | isAttr _ _
-      | qual _ _ => simp [flattenConjList, ih]
+      | qual _ _ => simp [flattenConjList, evalFormulas_cons M, ih]
 
 /-- `mkConj` evaluates to the conjunction of its conjuncts (`main.tex:316`). -/
 public theorem evalFormula_mkConj {U : Type u} (M : CoreModel U) (ρ : Env U) (cs : List Formula) :
     evalFormula M ρ (mkConj cs) ↔ ∀ φ ∈ cs, evalFormula M ρ φ := by
-  rw [mkConj, evalFormula_conj, evalFormulas_flattenConjList, evalFormulas_iff_forall]
+  rw [mkConj, evalFormula_conj M, evalFormulas_flattenConjList M, evalFormulas_iff_forall M]
 
 /-- Full normalization preserves truth in every model (`main.tex:271`, `main.tex:315-316`). -/
 public theorem evalFormula_normalize {U : Type u} (M : CoreModel U) (ρ : Env U) (φ : Formula) :
@@ -901,7 +928,7 @@ where
 /-- Implication desugaring `P → Q := ¬(P ∧ ¬Q)` is semantically exact (`main.tex:271`). -/
 public theorem evalFormula_mkImp {U : Type u} (M : CoreModel U) (ρ : Env U) (P Q : Formula) :
     evalFormula M ρ (mkImp P Q) ↔ (evalFormula M ρ P → evalFormula M ρ Q) := by
-  rw [mkImp, evalFormula_mkNeg, evalFormula_mkConj]
+  rw [mkImp, evalFormula_mkNeg M, evalFormula_mkConj M]
   simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq,
     evalFormula_mkNeg]
   tauto
@@ -909,7 +936,7 @@ public theorem evalFormula_mkImp {U : Type u} (M : CoreModel U) (ρ : Env U) (P 
 /-- Disjunction desugaring `P ∨ Q := ¬(¬P ∧ ¬Q)` is semantically exact (`main.tex:271`). -/
 public theorem evalFormula_mkOr {U : Type u} (M : CoreModel U) (ρ : Env U) (P Q : Formula) :
     evalFormula M ρ (mkOr P Q) ↔ (evalFormula M ρ P ∨ evalFormula M ρ Q) := by
-  rw [mkOr, evalFormula_mkNeg, evalFormula_mkConj]
+  rw [mkOr, evalFormula_mkNeg M, evalFormula_mkConj M]
   simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq,
     evalFormula_mkNeg]
   tauto
@@ -918,7 +945,7 @@ public theorem evalFormula_mkOr {U : Type u} (M : CoreModel U) (ρ : Env U) (P Q
 (`main.tex:271`). -/
 public theorem evalFormula_mkIff {U : Type u} (M : CoreModel U) (ρ : Env U) (P Q : Formula) :
     evalFormula M ρ (mkIff P Q) ↔ (evalFormula M ρ P ↔ evalFormula M ρ Q) := by
-  rw [mkIff, evalFormula_mkConj]
+  rw [mkIff, evalFormula_mkConj M]
   simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq,
     evalFormula_mkImp]
   tauto
@@ -928,7 +955,7 @@ public theorem evalFormula_mkExists {U : Type u} (M : CoreModel U) (ρ : Env U)
     (τ : MizarType) (φ : Formula) :
     evalFormula M ρ (mkExists τ φ) ↔
       ∃ x : U, evalType M ρ τ x ∧ evalFormula M (ρ.pushBound x) φ := by
-  rw [mkExists, evalFormula_mkNeg, evalFormula_forall]
+  rw [mkExists, evalFormula_mkNeg M, evalFormula_forall M]
   simp only [evalFormula_mkNeg, not_forall, not_not, exists_prop]
 
 /-- Typing-attribute decomposition `(t : χ τ) ↔ (t is χ) ∧ (t : τ)` (`main.tex:318`). -/
@@ -938,7 +965,7 @@ public theorem evalFormula_qual_cons_attr {U : Type u} (M : CoreModel U) (ρ : E
       evalFormula M ρ (.isAttr t χ) ∧ evalFormula M ρ (.qual t τ) := by
   cases τ with
   | mk attrs kind id args =>
-    simp only [MizarType.consAttr, evalFormula_qual, evalFormula_isAttr, evalType_mk,
+    simp only [MizarType.consAttr, evalFormula_qual M, evalFormula_isAttr M, evalType_mk M,
       evalAttrs_cons]
     tauto
 
@@ -984,6 +1011,98 @@ public theorem natToZFSet_injective : Function.Injective natToZFSet := by
     rw [← h] at hmem
     exact ZFSet.mem_irrefl _ hmem
 
+/-- Replace scheme functor and predicate interpretations in a `CoreModel` (`main.tex:330`). -/
+public def CoreModel.withScheme {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) : CoreModel U where
+  defaultVal := M.defaultVal
+  ofNat := M.ofNat
+  leNat := M.leNat
+  funInterp := fun k id args ↦ match k with | .scheme => σF id args | _ => M.funInterp k id args
+  predInterp := fun k id ↦ match k with | .scheme => σP id | _ => M.predInterp k id
+  attrInterp := M.attrInterp
+  baseTypeInterp := M.baseTypeInterp
+  fraenkelOp := M.fraenkelOp
+
+/-- `withScheme` preserves `defaultVal`. -/
+@[simp]
+public theorem CoreModel.withScheme_defaultVal {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) :
+    (M.withScheme σF σP).defaultVal = M.defaultVal := by rfl
+
+/-- `withScheme` preserves `ofNat`. -/
+@[simp]
+public theorem CoreModel.withScheme_ofNat {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) :
+    (M.withScheme σF σP).ofNat = M.ofNat := by rfl
+
+/-- `withScheme` preserves `leNat`. -/
+@[simp]
+public theorem CoreModel.withScheme_leNat {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) :
+    (M.withScheme σF σP).leNat = M.leNat := by rfl
+
+/-- `withScheme` updates scheme functor interpretations. -/
+@[simp]
+public theorem CoreModel.withScheme_funInterp_scheme {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) (id : ℕ) (args : List U) :
+    (M.withScheme σF σP).funInterp .scheme id args = σF id args := by rfl
+
+/-- `withScheme` preserves regular functor interpretations. -/
+@[simp]
+public theorem CoreModel.withScheme_funInterp_regular {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) (id : ℕ) (args : List U) :
+    (M.withScheme σF σP).funInterp .regular id args = M.funInterp .regular id args := by rfl
+
+/-- `withScheme` preserves aggregate functor interpretations. -/
+@[simp]
+public theorem CoreModel.withScheme_funInterp_aggregate {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) (id : ℕ) (args : List U) :
+    (M.withScheme σF σP).funInterp .aggregate id args = M.funInterp .aggregate id args := by rfl
+
+/-- `withScheme` preserves selector functor interpretations. -/
+@[simp]
+public theorem CoreModel.withScheme_funInterp_selector {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) (id : ℕ) (args : List U) :
+    (M.withScheme σF σP).funInterp .selector id args = M.funInterp .selector id args := by rfl
+
+/-- `withScheme` updates scheme predicate interpretations. -/
+@[simp]
+public theorem CoreModel.withScheme_predInterp_scheme {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) (id : ℕ) :
+    (M.withScheme σF σP).predInterp .scheme id = σP id := by rfl
+
+/-- `withScheme` preserves regular predicate interpretations. -/
+@[simp]
+public theorem CoreModel.withScheme_predInterp_regular {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) (id : ℕ) :
+    (M.withScheme σF σP).predInterp .regular id = M.predInterp .regular id := by rfl
+
+/-- `withScheme` preserves `attrInterp`. -/
+@[simp]
+public theorem CoreModel.withScheme_attrInterp {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) :
+    (M.withScheme σF σP).attrInterp = M.attrInterp := by rfl
+
+/-- `withScheme` preserves `baseTypeInterp`. -/
+@[simp]
+public theorem CoreModel.withScheme_baseTypeInterp {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) :
+    (M.withScheme σF σP).baseTypeInterp = M.baseTypeInterp := by rfl
+
+/-- `withScheme` preserves `fraenkelOp`. -/
+@[simp]
+public theorem CoreModel.withScheme_fraenkelOp {U : Type u} (M : CoreModel U)
+    (σF : ℕ → List U → U) (σP : ℕ → Set (List U)) :
+    (M.withScheme σF σP).fraenkelOp = M.fraenkelOp := by rfl
+
+/-- Replacing scheme interpretations with `M`'s own returns `M`. -/
+@[simp]
+public theorem CoreModel.withScheme_self {U : Type u} (M : CoreModel U) :
+    M.withScheme (M.funInterp .scheme) (M.predInterp .scheme) = M := by
+  cases M
+  simp only [CoreModel.withScheme, CoreModel.mk.injEq, true_and, and_true]
+  constructor <;> (funext k; cases k <;> rfl)
+
 /-- A concrete non-degenerate `CoreModel ZFSet.{0}` interpreting:
 - numerals via von Neumann naturals `natToZFSet`,
 - `leNat` via subset inclusion (`⊆`),
@@ -993,35 +1112,38 @@ public theorem natToZFSet_injective : Function.Injective natToZFSet := by
 public noncomputable def zfCoreModel : CoreModel ZFSet.{0} where
   defaultVal := ∅
   ofNat := natToZFSet
-  leNat := fun x y ↦ x ⊆ y
+  leNat := { p | p.1 ⊆ p.2 }
   funInterp := fun _ id args ↦
     match id, args with
     | 0, [x, y] => x ∪ y
     | 1, [x, y] => x ∩ y
     | 2, [x] => x.powerset
     | _, _ => ∅
-  predInterp := fun _ id args ↦
-    match id, args with
-    | 0, [x, y] => x = y
-    | 1, [x, y] => x ∈ y
-    | 2, [x, y] => x ⊆ y
-    | _, _ => False
-  attrInterp := fun id _ x ↦
-    match id with
-    | 0 => x = ∅
-    | 1 => ∃ n : ℕ, x = natToZFSet n
-    | _ => False
-  baseTypeInterp := fun _ id _ x ↦
-    match id with
-    | 0 => True
-    | 1 => ∃ n : ℕ, x = natToZFSet n
-    | _ => False
+  predInterp := fun _ id ↦
+    { args |
+      match id, args with
+      | 0, [x, y] => x = y
+      | 1, [x, y] => x ∈ y
+      | 2, [x, y] => x ⊆ y
+      | _, _ => False }
+  attrInterp := fun id _ ↦
+    { x |
+      match id with
+      | 0 => x = ∅
+      | 1 => ∃ n : ℕ, x = natToZFSet n
+      | _ => False }
+  baseTypeInterp := fun _ id _ ↦
+    { x |
+      match id with
+      | 0 => True
+      | 1 => ∃ n : ℕ, x = natToZFSet n
+      | _ => False }
   fraenkelOp := fun _ ↦ ∅
 
 /-- Equality predicate `0` in `zfCoreModel` evaluates to set equality. -/
 @[simp]
 public theorem zfCoreModel_predInterp_zero (k : PredKind) (x y : ZFSet.{0}) :
-    zfCoreModel.predInterp k 0 [x, y] ↔ x = y := Iff.rfl
+    [x, y] ∈ zfCoreModel.predInterp k 0 ↔ x = y := Iff.rfl
 
 /-- Empty evaluation environment on `ZFSet.{0}`. -/
 public def zfEmptyEnv : Env ZFSet.{0} where
@@ -1045,7 +1167,7 @@ public theorem zfCoreModel_nonvacuity :
   intro nonEmptyAttr natMode nonEmptyNat
   have h1 : evalType zfCoreModel zfEmptyEnv nonEmptyNat (natToZFSet 1) := by
     simp only [nonEmptyNat, natMode, nonEmptyAttr, MizarType.consAttr, evalType_mk,
-      evalAttrs_cons, evalAttrs_nil, evalAttr_neg, zfCoreModel, and_true]
+      evalAttrs_cons, evalAttrs_nil, evalAttr_neg, zfCoreModel, Set.mem_ofPred_eq, and_true]
     refine ⟨?_, ⟨1, rfl⟩⟩
     intro heq
     have hmem : natToZFSet 0 ∈ natToZFSet 1 := natToZFSet_mem_succ 0
@@ -1057,7 +1179,8 @@ public theorem zfCoreModel_nonvacuity :
   refine ⟨?_, hchoice, ?_⟩
   · simpa only [evalFormula_qual, evalTerm_numeral, zfCoreModel] using h1
   · simp only [nonEmptyNat, natMode, nonEmptyAttr, MizarType.consAttr, evalType_mk,
-      evalAttrs_cons, evalAttrs_nil, evalAttr_neg, zfCoreModel, and_true] at hchoice
+      evalAttrs_cons, evalAttrs_nil, evalAttr_neg, zfCoreModel, Set.mem_ofPred_eq,
+      and_true] at hchoice
     exact hchoice.1
 
 end Papers.arxiv_2304_08391

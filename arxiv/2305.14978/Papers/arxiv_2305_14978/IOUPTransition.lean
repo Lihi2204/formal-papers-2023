@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathanael Bosch, Philipp Hennig, Filip
    Tronarp, "Probabilistic Exponential Integrators", arXiv:2305.14978,
-   https://arxiv.org/abs/2305.14978v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.14978v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Normed
 
 Complete formalization in Lean with standard axioms of the probabilistic exponential integrator
 prior, transition structure, quadrature covariance square-root, and `EKL` linearization in Bosch,
-Hennig, and Tronarp (*Probabilistic Exponential Integrators*, `arXiv:2305.14978v1`): semilinear
+Hennig, and Tronarp (*Probabilistic Exponential Integrators*, `arXiv:2305.14978v2`): semilinear
 vector fields, entrywise matrix $\varphi$-integrals and their exact bridge to
 `NumericalAnalysis.phiSeries`, variation-of-constants $\varphi$-series expansions, the $q$-times
 integrated Ornstein–Uhlenbeck process (IOUP) and exact linear-ODE mean characterization, the block
@@ -86,7 +86,7 @@ Gauss–Legendre nodes, and the `EKL` probabilistic exponential integrator step 
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2305.14978v1`):
+- `paper.tex` (`arXiv:2305.14978v2`):
   - `\label{sec:method}`, `\label{eq:phi-functions}`:
     `semilinearField`, `phiIntegral`, `phiIntegral_eq_phiSeries`,
     `semilinear_variation_of_constants_poly`,
@@ -108,7 +108,7 @@ Gauss–Legendre nodes, and the `EKL` probabilistic exponential integrator step 
     `exists_ioup_gaussLegendre_qr_sqrt`.
   - `\label{sec:expint:linearization}`: `eklJacobian`, `peiObsMatrix`, `peiStep`, `peiFilterRun`,
     `peiEklStep`, `peiEklFilterRun`, `exists_peiEkl_step_witness`.
-- `appendix.tex` (`arXiv:2305.14978v1`):
+- `appendix.tex` (`arXiv:2305.14978v2`):
   - `\label{proof:prop:transition-matrix-structure}`, `\label{eq:Aioup-block-structure}`:
     `ioupSplitEquiv`, `ioupDrift_succ_reindex_eq_fromBlocks`, `ioupPhi12_block_eq_vanLoan_integral`,
     `ioupPhi12_eq_vanLoan_matrix_integral`, `mul_phiSeries_succ_real`,

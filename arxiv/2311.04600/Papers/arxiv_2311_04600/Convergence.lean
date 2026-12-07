@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pourya Behmandpoor, Mark Eisen, Panagiotis
    Patrinos, Marc Moonen, "A Deep Learning Based Resource Allocator for Communication Networks
-   with Dynamic User Utility Demands", arXiv:2311.04600 (v1), https://arxiv.org/abs/2311.04600,
+   with Dynamic User Utility Demands", arXiv:2311.04600 (v3), https://arxiv.org/abs/2311.04600,
    DOI: https://doi.org/10.1109/TWC.2025.3592774. Original paper copyright (c) 2025 IEEE / the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Papers.arxiv_2311_04600.OneStepBounds
 # Subsequential Convergence of ALCOR (arXiv:2311.04600)
 
 This module proves the main convergence theorem (`thm:conv`) of the ALCOR stochastic
-extragradient-like algorithm from Behmandpoor, Eisen, Patrinos, and Moonen (`arXiv:2311.04600v1`)
+extragradient-like algorithm from Behmandpoor, Eisen, Patrinos, and Moonen (`arXiv:2311.04600v3`)
 under standard Lean axioms:
 
 * `alcorA_gt_three`: Strict lower bound `3 < alcorA αMax γ L_F` on the Lyapunov constant.

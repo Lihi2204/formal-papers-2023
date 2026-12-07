@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin B. Bruce, Malabika Pramanik,
-   "Two-point patterns determined by curves", arXiv:2304.02882 (2025-08-20),
+   "Two-point patterns determined by curves", arXiv:2304.02882v1 (2025-08-20),
    https://arxiv.org/abs/2304.02882, DOI: https://doi.org/10.1007/s00208-025-03254-y. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -68,16 +68,16 @@ linear-independence / shared-zero criterion, and the three concrete `d = 3` exam
 
 All anchors refer to `main.tex`:
 
-- Polynomial curve characterization, statements (2)–(5) (`\label{polynomial result}`,
+- Polynomial curve characterization, statements (2)–(5) (Theorem 1.4,
   Section 1.1, lines 285–294, and Section 5, line 692):
   `polyCurveEval`, `IsPolynomialCurve`, `InHyperplane`,
   `polynomialCurve_tfae_two_to_five`.
-- Avoidability of infinite-type polynomial curves (`\label{polynomial result}`, implication
+- Avoidability of infinite-type polynomial curves (Theorem 1.4, implication
   `(1) → (2)`, Section 5.1, lines 694–707):
   `isAvoidableSet_of_isPolynomialCurve_not_isFiniteType`,
   `isFiniteTypeSetAtOrigin_of_isPolynomialCurve_isUnavoidableSet`.
 - Criterion for checking (un)avoidability and three `d = 3` examples
-  (`\label{linear independence conditions}`, Section 5.2, lines 709–716):
+  (Section 5.2, lines 709–716):
   `isFiniteTypeSetAtOrigin_polyCurveEval_iff`,
   `polyExample1`, `isFiniteTypeSetAtOrigin_polyExample1`,
   `polyExample2`, `isAvoidableSet_polyExample2_Icc_zero_one`,
@@ -89,7 +89,7 @@ All anchors refer to `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff Pointwise ENNReal
 open MeasureTheory Polynomial
@@ -170,6 +170,7 @@ variable {d : ℕ}
 
 /-- Evaluation of a `d`-tuple of real univariate polynomials `P : Fin d → Polynomial ℝ` at `t : ℝ`
 as a point in `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 noncomputable def polyCurveEval (P : Fin d → Polynomial ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i ↦ (P i).eval t
 
@@ -195,7 +196,7 @@ theorem isSmoothCurveOn_polyCurveEval (P : Fin d → Polynomial ℝ) {a b : ℝ}
 /-- A subset `Γ ⊆ EuclideanSpace ℝ (Fin d)` is a polynomial curve if it is the image of some
 nondegenerate compact interval `[a, b]` (`a < b`) under `polyCurveEval P` for a `d`-tuple of real
 univariate polynomials `P`. -/
-def IsPolynomialCurve (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+@[expose] def IsPolynomialCurve (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ (P : Fin d → Polynomial ℝ) (a b : ℝ), a < b ∧ Γ = polyCurveEval P '' Set.Icc a b
 
 /-- Definitional unfolding of `IsPolynomialCurve`. -/
@@ -218,7 +219,7 @@ theorem IsPolynomialCurve.isSmoothCurve {Γ : Set (EuclideanSpace ℝ (Fin d))}
 /-- A subset `Γ ⊆ EuclideanSpace ℝ (Fin d)` lies in an affine hyperplane if there exist a nonzero
 normal vector `u : EuclideanSpace ℝ (Fin d)` and scalar `c : ℝ` such that `inner ℝ x u = c` for
 every `x ∈ Γ`. -/
-def InHyperplane (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+@[expose] def InHyperplane (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ (u : EuclideanSpace ℝ (Fin d)) (c : ℝ), u ≠ 0 ∧ ∀ x ∈ Γ, inner ℝ x u = c
 
 /-- Definitional unfolding of `InHyperplane`. -/
@@ -501,7 +502,7 @@ theorem isFiniteTypeSetAtOrigin_polyCurveEval_iff {d : ℕ} (P : Fin d → Polyn
       ⟨P, a, b, hab, hli, rfl⟩
 
 /-- First `d = 3` polynomial example: `(t^2 - 1, t^3 + 5t - 6, 2t^3 - t^2 - 1)`. -/
-noncomputable def polyExample1 : Fin 3 → Polynomial ℝ :=
+@[expose] noncomputable def polyExample1 : Fin 3 → Polynomial ℝ :=
   ![X ^ 2 - 1, X ^ 3 + C 5 * X - C 6, C 2 * X ^ 3 - X ^ 2 - 1]
 
 /-- Definitional unfolding of `polyExample1`. -/
@@ -564,7 +565,7 @@ theorem isFiniteTypeSetAtOrigin_polyExample1 :
   simpa using congrArg (fun v ↦ v i) polyCurveEval_polyExample1_one
 
 /-- Second `d = 3` polynomial example: `(t - 2, t^2 - 2t, t^2 + t - 6)`. -/
-noncomputable def polyExample2 : Fin 3 → Polynomial ℝ :=
+@[expose] noncomputable def polyExample2 : Fin 3 → Polynomial ℝ :=
   ![X - C 2, X ^ 2 - C 2 * X, X ^ 2 + X - C 6]
 
 /-- Definitional unfolding of `polyExample2`. -/
@@ -628,7 +629,7 @@ theorem isAvoidableSet_polyExample2_Icc_zero_two :
   exact isAvoidableSet_of_isPolynomialCurve_not_isFiniteType (by omega : 2 ≤ 3) hΓ h0 hnot
 
 /-- Third `d = 3` polynomial example: `(t + 1, t^2 - 1, t^3 + 2t + 1)`. -/
-noncomputable def polyExample3 : Fin 3 → Polynomial ℝ :=
+@[expose] noncomputable def polyExample3 : Fin 3 → Polynomial ℝ :=
   ![X + 1, X ^ 2 - 1, X ^ 3 + C 2 * X + 1]
 
 /-- Definitional unfolding of `polyExample3`. -/

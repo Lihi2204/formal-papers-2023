@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,11 +19,11 @@ import Mathlib.Topology.Instances.Matrix
 # Constructive Candidate Reduction and Strong Consistency (Theorem 1)
 
 Formalization of the constructive candidate sets $\hat{B}_{\mathrm{inf}}$, $\hat{B}_{\mathrm{int}}$,
-the finite-search-space characterization `\eqref{betaeqemp}`, pointwise candidate convergence along
+the finite-search-space characterization Eq. (4.14), pointwise candidate convergence along
 Lagrange intersections (Appendix A Step 5), and strong consistency of the constructive estimator
 for $k = 1$ (all $\tau \ge -1/2$) and $k = 2, \tau = 0$ (both abstract moment parameters and SEM
 environments) in Kennerberg and Wit (2023), *Optimal worst-risk minimization in structural equation
-models with random coefficients* (`arXiv:2307.15350v1`).
+models with random coefficients* (`arXiv:2307.15350v3`).
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ models with random coefficients* (`arXiv:2307.15350v1`).
   `inflexionPoint_eq_gramPlus_add_smul_gramDelta`, `inflexionSet`, `lagrangePoint`,
   `pairLagrangeCandidates`, `pairIntersectionSet`, `intersectionSet`,
   `constructiveCandidateSet`, `constructiveArgmin`.
-- **Exact finite-set reduction (`Theorem 1`, `\eqref{betaeqemp}`)**:
+- **Exact finite-set reduction (`Theorem 1`, Eq. (4.14))**:
   `constructiveArgmin_eq_worstRiskMinimizersOfParam_of_one`,
   `constructiveArgmin_eq_worstRiskMinimizersOfParam_of_two_zero`.
 - **Convergence & strong consistency**: `tendsto_lagrangePoint`,
@@ -43,8 +43,8 @@ models with random coefficients* (`arXiv:2307.15350v1`).
 
 ## Source correspondence
 
-From `arXiv_version.tex` (`arXiv:2307.15350v1`):
-- Section 4.1 (`\eqref{Bij}`, Theorem 1 `\label{optimalregthm}`, `\eqref{betaeqemp}`,
+From `arXiv_version.tex` (`arXiv:2307.15350v3`):
+- Section 4.1 (Eq. (4.13), Theorem 1, Eq. (4.14),
   lines 503–526): `inflexionSet`, `pairIntersectionSet`, `intersectionSet`,
   `constructiveCandidateSet`, `constructiveArgmin`, and the constructive Theorem 1 statements.
 - Appendix A, Part 2, Steps 1–5 (lines 907–1061):
@@ -54,14 +54,16 @@ From `arXiv_version.tex` (`arXiv:2307.15350v1`):
 
 ## Formalization Notes
 
-- For $k = 2$ with $\tau \neq 0$ and for $k \ge 3$ even at $\tau = 0$, the constructive reduction
-  `constructiveCandidateSet` can miss the unique global worst-risk minimizer (counterexamples in
-  `Papers.arxiv_2307_15350.Counterexamples`). Here we prove the exact constructive reduction and
-  consistency for $k = 1$ (all $\tau \ge -1/2$) and $k = 2$ ($\tau = 0$), complementing global
-  consistency for arbitrary $k \ge 1, \tau \ge -1/2$ in `Estimation.lean`.
+- For $k = 2$ with $\tau \neq 0$ and for $k \ge 3$ even at $\tau = 0$, the literal
+  $\tau$-independent `constructiveCandidateSet` can miss the unique global worst-risk minimizer
+  (counterexamples in `Papers.arxiv_2307_15350.Counterexamples`). Here we prove the literal
+  constructive reduction and consistency for $k = 1$ (all $\tau \ge -1/2$) and $k = 2$ ($\tau = 0$);
+  the $\tau$-shifted pairwise repair for $k = 2$ and all $\tau \ge -1/2$ is proved in
+  `ShiftedEstimator.lean`, complementing global consistency for arbitrary $k \ge 1, \tau \ge -1/2$
+  in `Estimation.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_15350
 
@@ -81,7 +83,7 @@ noncomputable def inflexionPoint (τ : ℝ) (θ₀ θ₁ : EnvParam p) : Fin p �
 lemma inflexionPoint_def (τ : ℝ) (θ₀ θ₁ : EnvParam p) :
     inflexionPoint τ θ₀ θ₁ =
       (symMatrixOf (shiftedEnvParam τ θ₀ θ₁))⁻¹ *ᵥ
-        crossVecOf (shiftedEnvParam τ θ₀ θ₁) := rfl
+        crossVecOf (shiftedEnvParam τ θ₀ θ₁) := (rfl)
 
 /-- Exact correspondence between `inflexionPoint` and the paper's Gram formula
 `(G_+ + γ G_Δ)⁻¹ (Z_+ + γ Z_Δ)` with the corrected weight `γ = 1 + 2 * τ`. -/
@@ -191,23 +193,25 @@ theorem tendsto_inflexionPoint {ι : Type*} {l : Filter ι} {τ : ℝ} {θ₀ θ
   exact hcont.continuousAt.tendsto.comp hpair
 
 /-- Set of environment inflexion points `B_inf`. -/
+@[expose]
 noncomputable def inflexionSet (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p) :
     Set (Fin p → ℝ) :=
   Set.range fun i : Fin k ↦ inflexionPoint τ θ₀ (θ i)
 
 lemma inflexionSet_def (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p) :
-    inflexionSet τ θ₀ θ = Set.range fun i : Fin k ↦ inflexionPoint τ θ₀ (θ i) := rfl
+    inflexionSet τ θ₀ θ = Set.range fun i : Fin k ↦ inflexionPoint τ θ₀ (θ i) := (rfl)
 
 lemma inflexionSet_finite (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p) :
     (inflexionSet τ θ₀ θ).Finite :=
   Set.finite_range _
 
 /-- Lagrange predictor point `M(λ)⁻¹ C(λ)` associated to pair parameters `φ` and multiplier `λ`. -/
+@[expose]
 noncomputable def lagrangePoint (φ : PairParam p) (lam : ℝ) : Fin p → ℝ :=
   (affineCovMatrixAt φ lam)⁻¹ *ᵥ affineTargetVecAt φ lam
 
 lemma lagrangePoint_def (φ : PairParam p) (lam : ℝ) :
-    lagrangePoint φ lam = (affineCovMatrixAt φ lam)⁻¹ *ᵥ affineTargetVecAt φ lam := rfl
+    lagrangePoint φ lam = (affineCovMatrixAt φ lam)⁻¹ *ᵥ affineTargetVecAt φ lam := (rfl)
 
 /-- Joint continuity of `lagrangePoint` at any `(φ, λ)` with `det(M(λ)) ≠ 0`. -/
 theorem tendsto_lagrangePoint {ι : Type*} {l : Filter ι} {φ : PairParam p} {lam : ℝ}
@@ -241,6 +245,7 @@ theorem tendsto_lagrangePoint {ι : Type*} {l : Filter ι} {φ : PairParam p} {l
 
 /-- All nonsingular Lagrange points `M(λ)⁻¹ C(λ)` generated by real roots `λ` of
 `lagrangePolyAt φ`. -/
+@[expose]
 noncomputable def pairLagrangeCandidates (φ : PairParam p) : Set (Fin p → ℝ) :=
   {β | ∃ lam ∈ sortedRealRoots (lagrangePolyAt φ),
     (affineCovMatrixAt φ lam).det ≠ 0 ∧ β = lagrangePoint φ lam}
@@ -248,7 +253,7 @@ noncomputable def pairLagrangeCandidates (φ : PairParam p) : Set (Fin p → ℝ
 lemma pairLagrangeCandidates_def (φ : PairParam p) :
     pairLagrangeCandidates φ =
       {β | ∃ lam ∈ sortedRealRoots (lagrangePolyAt φ),
-        (affineCovMatrixAt φ lam).det ≠ 0 ∧ β = lagrangePoint φ lam} := rfl
+        (affineCovMatrixAt φ lam).det ≠ 0 ∧ β = lagrangePoint φ lam} := (rfl)
 
 lemma pairLagrangeCandidates_finite (φ : PairParam p) : (pairLagrangeCandidates φ).Finite := by
   refine ((sortedRealRoots (lagrangePolyAt φ)).toFinset.finite_toSet.image
@@ -268,8 +273,9 @@ lemma quadRiskDiffAt_eq_zero_of_mem_pairLagrangeCandidates {φ : PairParam p} {�
   rw [eval_lagrangePolyAt_eq_det_sq_mul_quadRiskDiff φ hdet] at hroot
   exact (mul_eq_zero.mp hroot).resolve_left (pow_ne_zero 2 hdet)
 
-/-- Pairwise intersection candidate set `B^{i,j}` (`\eqref{Bij}`): minimizers of the left risk
+/-- Pairwise intersection candidate set `B^{i,j}` (Eq. (4.13)): minimizers of the left risk
 over `pairLagrangeCandidates φ`. -/
+@[expose]
 noncomputable def pairIntersectionSet (φ : PairParam p) : Set (Fin p → ℝ) :=
   {β ∈ pairLagrangeCandidates φ | ∀ β' ∈ pairLagrangeCandidates φ,
     quadFormOfEnvParam (pairLeft φ) β ≤ quadFormOfEnvParam (pairLeft φ) β'}
@@ -277,7 +283,7 @@ noncomputable def pairIntersectionSet (φ : PairParam p) : Set (Fin p → ℝ) :
 lemma pairIntersectionSet_def (φ : PairParam p) :
     pairIntersectionSet φ =
       {β ∈ pairLagrangeCandidates φ | ∀ β' ∈ pairLagrangeCandidates φ,
-        quadFormOfEnvParam (pairLeft φ) β ≤ quadFormOfEnvParam (pairLeft φ) β'} := rfl
+        quadFormOfEnvParam (pairLeft φ) β ≤ quadFormOfEnvParam (pairLeft φ) β'} := (rfl)
 
 lemma pairIntersectionSet_finite (φ : PairParam p) : (pairIntersectionSet φ).Finite :=
   (pairLagrangeCandidates_finite φ).subset fun _ h ↦ h.1
@@ -382,13 +388,13 @@ noncomputable def intersectionSet (θ : Fin k → EnvParam p) : Set (Fin p → �
 
 lemma intersectionSet_def (θ : Fin k → EnvParam p) :
     intersectionSet θ =
-      ⋃ (i : Fin k) (j : Fin k) (_ : i < j), pairIntersectionSet (pairParamOf (θ i) (θ j)) := rfl
+      ⋃ (i : Fin k) (j : Fin k) (_ : i < j), pairIntersectionSet (pairParamOf (θ i) (θ j)) := (rfl)
 
 lemma intersectionSet_finite (θ : Fin k → EnvParam p) : (intersectionSet θ).Finite :=
   Set.finite_iUnion fun _ ↦ Set.finite_iUnion fun _ ↦ Set.finite_iUnion fun _ ↦
     pairIntersectionSet_finite _
 
-/-- Constructive search space `(B_inf ∪ B_int) ∩ {β | ∃ i, f(β) = f_i(β)}` from `\eqref{betaeqemp}`.
+/-- Constructive search space `(B_inf ∪ B_int) ∩ {β | ∃ i, f(β) = f_i(β)}` from Eq. (4.14).
 -/
 noncomputable def constructiveCandidateSet (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p)
     (hk : 0 < k) : Set (Fin p → ℝ) :=
@@ -401,7 +407,7 @@ lemma constructiveCandidateSet_def (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k �
     constructiveCandidateSet τ θ₀ θ hk =
       (inflexionSet τ θ₀ θ ∪ intersectionSet θ) ∩
         {β | ∃ i : Fin k, worstRiskSupOfParam τ θ₀ θ hk β =
-          quadFormOfEnvParam (shiftedEnvParam τ θ₀ (θ i)) β} := rfl
+          quadFormOfEnvParam (shiftedEnvParam τ θ₀ (θ i)) β} := (rfl)
 
 lemma constructiveCandidateSet_finite (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p)
     (hk : 0 < k) : (constructiveCandidateSet τ θ₀ θ hk).Finite :=
@@ -417,7 +423,8 @@ lemma constructiveCandidateSet_eq_union {τ : ℝ} (hτ : 0 ≤ 1 + τ) (θ₀ :
     fun i ↦ quadFormOfEnvParam (shiftedEnvParam τ θ₀ (θ i)) β
   exact ⟨i₀, (worstRiskSupOfParam_eq_sup hτ θ₀ θ hk β).trans hi₀⟩
 
-/-- Constructive estimator argmin set (`\eqref{betaeqemp}`). -/
+/-- Constructive estimator argmin set (Eq. (4.14)). -/
+@[expose]
 noncomputable def constructiveArgmin (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p)
     (hk : 0 < k) : Set (Fin p → ℝ) :=
   {β ∈ constructiveCandidateSet τ θ₀ θ hk | ∀ β' ∈ constructiveCandidateSet τ θ₀ θ hk,
@@ -426,7 +433,7 @@ noncomputable def constructiveArgmin (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k
 lemma constructiveArgmin_def (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p) (hk : 0 < k) :
     constructiveArgmin τ θ₀ θ hk =
       {β ∈ constructiveCandidateSet τ θ₀ θ hk | ∀ β' ∈ constructiveCandidateSet τ θ₀ θ hk,
-        worstRiskSupOfParam τ θ₀ θ hk β ≤ worstRiskSupOfParam τ θ₀ θ hk β'} := rfl
+        worstRiskSupOfParam τ θ₀ θ hk β ≤ worstRiskSupOfParam τ θ₀ θ hk β'} := (rfl)
 
 end ConstructiveCandidates
 

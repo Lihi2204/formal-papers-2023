@@ -673,8 +673,8 @@ theorem exists_fortress_disjoint_of_card_ge_pred {V : Type*} [Fintype V]
 
 /-- Auxiliary: non-adjacency to `M.φ w` in the fortress implies disjointness from `M.ψ w`. -/
 private theorem Mould.disjoint_ψ_of_not_adj {V W : Type*} [Fintype V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] {s : ℕ} {H : SimpleGraph W}
-    (hG : G.IsRamseyTuranExtremal 3 s) (h3s : Fintype.card V < 3 * s)
+    {G : SimpleGraph V} {s : ℕ} {H : SimpleGraph W}
+    (hcf : G.CliqueFree 3) (hind : G.indepNum ≤ s) (h3s : Fintype.card V < 3 * s)
     (M : Mould G s H) {A : { X : Finset V // G.IsNIndepSet s X }} {w : W}
     (hnot : ¬ (fortress G s).Adj A (M.φ w)) :
     Disjoint A.1 (M.ψ w) := by
@@ -684,7 +684,7 @@ private theorem Mould.disjoint_ψ_of_not_adj {V W : Type*} [Fintype V]
     intro hdisj
     exact hnot ((fortress_adj_iff_disjoint hs_pos).mpr hdisj.symm)
   have hnot_nonempty : ¬ (M.ψ w ∩ A.1).Nonempty := by
-    rwa [M.inter_ψ_nonempty_iff_disjoint_φ hG h3s A w]
+    rwa [M.inter_ψ_nonempty_iff_disjoint_φ hcf hind h3s A w]
   rw [Finset.not_nonempty_iff_eq_empty, Finset.inter_comm, ← Finset.disjoint_iff_inter_eq_empty]
     at hnot_nonempty
   exact hnot_nonempty
@@ -701,20 +701,21 @@ theorem Mould.exists_adj_of_edge_triple {V W : Type*} [Fintype V]
       (fortress G s).Adj X (M.φ k) ∨ (fortress G s).Adj Y (M.φ i) ∨
       (fortress G s).Adj Y (M.φ j) ∨ (fortress G s).Adj Y (M.φ k) := by
   classical
+  obtain ⟨hcf, hind, -⟩ := SimpleGraph.isRamseyTuranExtremal_iff.mp hG
   have h3s : Fintype.card V < 3 * s := by omega
   by_contra hnot
   push Not at hnot
   obtain ⟨hXi, hXj, hXk, hYi, hYj, hYk⟩ := hnot
   have hdXY : Disjoint X.1 Y.1 := (fortress_adj.mp hXY).2
-  have hdXi : Disjoint X.1 (M.ψ i) := M.disjoint_ψ_of_not_adj hG h3s hXi
-  have hdXj : Disjoint X.1 (M.ψ j) := M.disjoint_ψ_of_not_adj hG h3s hXj
-  have hdXk : Disjoint X.1 (M.ψ k) := M.disjoint_ψ_of_not_adj hG h3s hXk
-  have hdYi : Disjoint Y.1 (M.ψ i) := M.disjoint_ψ_of_not_adj hG h3s hYi
-  have hdYj : Disjoint Y.1 (M.ψ j) := M.disjoint_ψ_of_not_adj hG h3s hYj
-  have hdYk : Disjoint Y.1 (M.ψ k) := M.disjoint_ψ_of_not_adj hG h3s hYk
-  have hdij : Disjoint (M.ψ i) (M.ψ j) := M.disjoint_ψ hG hij
-  have hdik : Disjoint (M.ψ i) (M.ψ k) := M.disjoint_ψ hG hik
-  have hdjk : Disjoint (M.ψ j) (M.ψ k) := M.disjoint_ψ hG hjk
+  have hdXi : Disjoint X.1 (M.ψ i) := M.disjoint_ψ_of_not_adj hcf hind h3s hXi
+  have hdXj : Disjoint X.1 (M.ψ j) := M.disjoint_ψ_of_not_adj hcf hind h3s hXj
+  have hdXk : Disjoint X.1 (M.ψ k) := M.disjoint_ψ_of_not_adj hcf hind h3s hXk
+  have hdYi : Disjoint Y.1 (M.ψ i) := M.disjoint_ψ_of_not_adj hcf hind h3s hYi
+  have hdYj : Disjoint Y.1 (M.ψ j) := M.disjoint_ψ_of_not_adj hcf hind h3s hYj
+  have hdYk : Disjoint Y.1 (M.ψ k) := M.disjoint_ψ_of_not_adj hcf hind h3s hYk
+  have hdij : Disjoint (M.ψ i) (M.ψ j) := M.disjoint_ψ hcf hind hij
+  have hdik : Disjoint (M.ψ i) (M.ψ k) := M.disjoint_ψ hcf hind hik
+  have hdjk : Disjoint (M.ψ j) (M.ψ k) := M.disjoint_ψ hcf hind hjk
   have hd1 : Disjoint (X.1 ∪ Y.1) (M.ψ i) := Finset.disjoint_union_left.mpr ⟨hdXi, hdYi⟩
   have hd2 : Disjoint (X.1 ∪ Y.1 ∪ M.ψ i) (M.ψ j) :=
     Finset.disjoint_union_left.mpr ⟨Finset.disjoint_union_left.mpr ⟨hdXj, hdYj⟩, hdij⟩
@@ -750,7 +751,7 @@ theorem Mould.exists_adj_of_claw_mould {V : Type*} [Fintype V]
   let w : Fin 1 ⊕ Fin 3 := Sum.inr 2
   by_cases hx : (fortress G s).Adj Z (M.φ x)
   · exact ⟨x, hx⟩
-  · have hdisj_Zψx : Disjoint Z.1 (M.ψ x) := M.disjoint_ψ_of_not_adj hG h3s hx
+  · have hdisj_Zψx : Disjoint Z.1 (M.ψ x) := M.disjoint_ψ_of_not_adj hcf hind h3s hx
     have hdisj_sdiff : Disjoint (Z.1 \ (M.φ x).1) (M.ψ x) :=
       hdisj_Zψx.mono_left Finset.sdiff_subset
     have hunion_ind : G.IsIndepSet ((((Z.1 \ (M.φ x).1) ∪ M.ψ x : Finset V) : Set V)) := by
@@ -776,21 +777,21 @@ theorem Mould.exists_adj_of_claw_mould {V : Type*} [Fintype V]
       intro t htx
       have hdisj_φ : Disjoint (M.φ t).1 (M.φ x).1 :=
         (fortress_adj.mp (M.φ.map_adj_iff.mpr htx)).2
-      exact (M.ψ_subset_iff_disjoint_φ hG h3s (M.φ x) t).mpr hdisj_φ
+      exact (M.ψ_subset_iff_disjoint_φ hcf hind h3s (M.φ x) t).mpr hdisj_φ
     have hsub_u : M.ψ u ⊆ (M.φ x).1 := hsub_leaf u (by simp [completeBipartiteGraph_adj, u, x])
     have hsub_v : M.ψ v ⊆ (M.φ x).1 := hsub_leaf v (by simp [completeBipartiteGraph_adj, v, x])
     have hsub_w : M.ψ w ⊆ (M.φ x).1 := hsub_leaf w (by simp [completeBipartiteGraph_adj, w, x])
     by_contra hnone
     push Not at hnone
     have hdu : Disjoint (Z.1 ∩ (M.φ x).1) (M.ψ u) :=
-      (M.disjoint_ψ_of_not_adj hG h3s (hnone u)).mono_left Finset.inter_subset_left
+      (M.disjoint_ψ_of_not_adj hcf hind h3s (hnone u)).mono_left Finset.inter_subset_left
     have hdv : Disjoint (Z.1 ∩ (M.φ x).1) (M.ψ v) :=
-      (M.disjoint_ψ_of_not_adj hG h3s (hnone v)).mono_left Finset.inter_subset_left
+      (M.disjoint_ψ_of_not_adj hcf hind h3s (hnone v)).mono_left Finset.inter_subset_left
     have hdw : Disjoint (Z.1 ∩ (M.φ x).1) (M.ψ w) :=
-      (M.disjoint_ψ_of_not_adj hG h3s (hnone w)).mono_left Finset.inter_subset_left
-    have hduv : Disjoint (M.ψ u) (M.ψ v) := M.disjoint_ψ hG (by decide)
-    have hduw : Disjoint (M.ψ u) (M.ψ w) := M.disjoint_ψ hG (by decide)
-    have hdvw : Disjoint (M.ψ v) (M.ψ w) := M.disjoint_ψ hG (by decide)
+      (M.disjoint_ψ_of_not_adj hcf hind h3s (hnone w)).mono_left Finset.inter_subset_left
+    have hduv : Disjoint (M.ψ u) (M.ψ v) := M.disjoint_ψ hcf hind (by decide)
+    have hduw : Disjoint (M.ψ u) (M.ψ w) := M.disjoint_ψ hcf hind (by decide)
+    have hdvw : Disjoint (M.ψ v) (M.ψ w) := M.disjoint_ψ hcf hind (by decide)
     have hd1 : Disjoint (Z.1 ∩ (M.φ x).1 ∪ M.ψ u) (M.ψ v) :=
       Finset.disjoint_union_left.mpr ⟨hdv, hduv⟩
     have hd2 : Disjoint (Z.1 ∩ (M.φ x).1 ∪ M.ψ u ∪ M.ψ v) (M.ψ w) :=

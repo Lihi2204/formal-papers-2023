@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Koymans, Jesse Thorner, "Bounds for
-   moments of $$\ell $$-torsion in class groups", arXiv:2309.07204,
-   https://arxiv.org/abs/2309.07204, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   moments of $\ell$-torsion in class groups", arXiv:2309.07204v1,
+   https://arxiv.org/abs/2309.07204v1, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
+   paper copyright © 2023–2024 Peter Koymans, Jesse Thorner, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import TauCeti.RingTheory.DedekindDomain.Factorization
 /-!
 # Average Bounds on $|S_\ell(K, Z)|$ over Number Field Families
 
-This module formalizes the main average bound of Section 4 (`\label{letaBound}`, Lemma 4.1) of
+This module formalizes the main average bound of Section 4 (Lemma 4.1) of
 Koymans and Thorner, *Bounds for moments of $\ell$-torsion in class groups*
 (`TorsionV7.tex`), combining the height prerequisites of
 `Papers.arxiv_2309_07204.HeightPrerequisites` with the minimal polynomial properties of
@@ -37,7 +37,7 @@ Koymans and Thorner, *Bounds for moments of $\ell$-torsion in class groups*
   uniform `finsum` average upper bound
   $\sum_{K \in \mathcal{S}} |S_\ell(K, Z)| \ll_{k, d, \ell, \varepsilon}
     Z^{d - 1 + 2/\ell + \varepsilon}$ for every subfamily $\mathcal{S} \subseteq \mathscr{F}_k^d$
-  and every $Z \ge 1$ (Lemma 4.1, `\label{letaBound}`).
+  and every $Z \ge 1$ (Lemma 4.1).
 - `Papers.arxiv_2309_07204.exists_finset_sum_ncard_relDegOnePowerGenSet_le`:
   finite-sum (`Finset`) specialization of Lemma 4.1 for any finite subfamily of $\mathscr{F}_k^d$.
 - `Papers.arxiv_2309_07204.rat_averageSBound_witness`:
@@ -49,14 +49,13 @@ Koymans and Thorner, *Bounds for moments of $\ell$-torsion in class groups*
 
 ## Source correspondence
 
-- `TorsionV7.tex`, Section 4, Lemma 4.1 (`\label{letaBound}`,
-  lines 431–435, 516–526):
+- `TorsionV7.tex`, Section 4, Lemma 4.1 (lines 431–435, 516–526):
   `finite_support_relDegOnePowerGenSet`, `exists_sum_ncard_relDegOnePowerGenSet_le`,
   `exists_finset_sum_ncard_relDegOnePowerGenSet_le`.
 
 ## Formalization notes
 
-None in Lemma 4.1 (`\label{letaBound}`).
+None in Lemma 4.1.
 -/
 
 public section
@@ -66,7 +65,7 @@ open scoped NumberField Pointwise WithZero nonZeroDivisors
 
 namespace Papers.arxiv_2309_07204
 
-/-! ### 1. Average bound on $|S_\ell(K, Z)|$ (`\label{letaBound}`, Lemma 4.1) -/
+/-! ### 1. Average bound on $|S_\ell(K, Z)|$ (Lemma 4.1) -/
 
 section AverageBound
 
@@ -578,7 +577,7 @@ private lemma exists_ncard_heightOneSpectrum_absNorm_le (k : Type*) [Field k] [N
     exact_mod_cast hle_nat
   exact hcast.trans (B.card_le X hX1)
 
-/-- **Lemma 4.1 (`\label{letaBound}`)**: For every base number field `k`, ambient field `Ω / k`,
+/-- **Lemma 4.1**: For every base number field `k`, ambient field `Ω / k`,
 degree `d ≥ 1`, exponent `ℓ ≥ 1`, and `ε > 0`, there exists a constant `C > 0` depending only on
 `k, d, ℓ, ε` such that for every subfamily `𝒮 ⊆ NumberField.extFamily k Ω d` and every `Z ≥ 1`,
 $$\sum_{K \in \mathcal{S}} |S_\ell(K, Z)| \le C \, Z^{d - 1 + 2 / \ell + \varepsilon}.$$
@@ -906,7 +905,7 @@ theorem exists_sum_ncard_relDegOnePowerGenSet_le (k Ω : Type*) [Field k] [Numbe
     _ = C * Z ^ (((d - 1 : ℕ) : ℝ) + 2 / (ℓ : ℝ) + ε) := by
         simp only [C]; ring
 
-/-- Finite-sum form of Lemma 4.1 (`\label{letaBound}`) for any finite subfamily `s` of
+/-- Finite-sum form of Lemma 4.1 for any finite subfamily `s` of
 `NumberField.extFamily k Ω d` (for example a dyadic discriminant window). -/
 theorem exists_finset_sum_ncard_relDegOnePowerGenSet_le (k Ω : Type*) [Field k] [NumberField k]
     [Field Ω] [Algebra k Ω] {d ℓ : ℕ} (hd : 1 ≤ d) (hℓ : 1 ≤ ℓ) {ε : ℝ} (hε : 0 < ε) :

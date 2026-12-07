@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Wang, Huishuai Zhang, Zhi-Ming Ma,
    Wei Chen, "Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed
-   Assumptions", arXiv:2305.18471 (v1), https://arxiv.org/abs/2305.18471. Original paper
+   Assumptions", arXiv:2305.18471 (v2), https://arxiv.org/abs/2305.18471. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2305_18471.DivergenceNorm
 # Theorem 5: Divergence of AdaGrad and AdaGrad-Norm on `(L₀, L₁)`-Smooth Objectives
 
 Exports the complete formalization of Theorem 5 (`Main_Results.tex:422–425`,
-`Appendix.tex:635–680`) from `arXiv:2305.18471v1` under standard Lean axioms (`propext`,
+`Appendix.tex:635–680`) from `arXiv:2305.18471v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 - From `DivergenceCoord`: `exists_adaGrad_diverges_of_uniform_gt`,
   `exists_adaGrad_diverges_one_of_gt`, and `exists_adaGrad_diverges_of_gt`.

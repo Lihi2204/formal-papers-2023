@@ -1,14 +1,16 @@
-# Universality of Almost Periodic Orbits in Certain Composite Functions (`arXiv:2310.00290v1`)
+# Universality of Almost Periodic Orbits in Certain Composite Functions (`arXiv:2310.00290v7`)
+
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 A complete, `sorry`-free Lean 4 formalization of Chikara Nakayama and Tsuyoshi Yoneda,
-*Universality of almost periodic orbits in certain composite functions* (`arXiv:2310.00290v1`),
+*Universality of almost periodic orbits in certain composite functions* (`arXiv:2310.00290v7`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 All formalizable definitions, equations, and theorems in the compiled source of
 Chikara Nakayama and Tsuyoshi Yoneda, *Universality of almost periodic orbits in certain composite
-functions* (`arXiv:2310.00290v1`, `main.tex`, strictly before
+functions* (`arXiv:2310.00290v7`, `main.tex`, strictly before
 `\end{document}`) hold faithfully as formalized under standard domain conventions:
 
 1. **Grid discretization and Euclidean norm (Eq. (8), Eq. (3)):**
@@ -35,7 +37,7 @@ functions* (`arXiv:2310.00290v1`, `main.tex`, strictly before
 - **Title:** Universality of almost periodic orbits in certain composite functions
 - **Authors:** Chikara Nakayama, Tsuyoshi Yoneda
 - **Copyright:** Copyright © 2023 Chikara Nakayama and Tsuyoshi Yoneda (authors' copyright retained under CC BY 4.0)
-- **Source:** [`https://arxiv.org/abs/2310.00290`](https://arxiv.org/abs/2310.00290) (`arXiv:2310.00290v1`, submitted 2025-06-14, updated 2025-06-17)
+- **Source:** [`https://arxiv.org/abs/2310.00290`](https://arxiv.org/abs/2310.00290) (`arXiv:2310.00290v7`, submitted 2025-06-14, updated 2025-06-17)
 - **Source Paper License:** Creative Commons Attribution 4.0 International (CC BY 4.0) — [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/) (legal code: [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties:** Provided as-is and without warranties of any kind (see Section 5 of the CC BY 4.0 legal code at [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice:** This Lean 4 formalization (`Papers/arxiv_2310_00290.lean`, `Papers/arxiv_2310_00290/*.lean`), together with `README.md`, is an AI-generated adaptation translating and formalizing the mathematical definitions, statements, and proofs of the source preprint into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,7 +45,7 @@ functions* (`arXiv:2310.00290v1`, `main.tex`, strictly before
 ## Scope
 
 This formalization covers every compiled definition, estimate, and theorem in
-`main.tex` (`arXiv:2310.00290v1`, strictly before `\end{document}`):
+`main.tex` (`arXiv:2310.00290v7`, strictly before `\end{document}`):
 
 - **Namespace & canonical carriers:** All declarations live in `namespace Papers.arxiv_2310_00290`.
   $\mathbb{R}^d$ is modeled as `EuclideanSpace ℝ (Fin d)` equipped with its Euclidean $L^2$ norm,

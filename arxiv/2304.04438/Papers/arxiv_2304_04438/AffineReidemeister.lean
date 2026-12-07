@@ -25,18 +25,18 @@ Deconinck and Karel Dekimpe, *Nielsen numbers of affine $n$-valued maps on nilma
 1. Affine self-maps $x \mapsto g \varphi(x)$ of a Lie group $G$, the Section 5 **Definition**
    (`IsAffineNValuedMap`), and **Remark 5.1** (`isAffineBasicLifting_of_isAffineNValuedMap`,
    lifting independence).
-2. **Lemma 5.3** (`deckFactorHom_eq_conj_affine`, `\label{phi_i conjugatie}`):
+2. **Lemma 5.3** (`deckFactorHom_eq_conj_affine`):
    $\phi_i(\gamma) = g_i \varphi_i(\gamma) g_i^{-1}$ for $\gamma \in S_i$, and identification of
    the unique smooth Mal'cev extension $\widetilde{\phi_i} : G \to G$ as $\mu(g_i) \circ \varphi_i$.
 3. **Theorem 5.4** (`thm_differential_deckExtend_blockTriangular`): block-triangular matrix
    representation of $\phi_{i*}$ with respect to $A_{1,1}, \dots, A_{c, k_c}$ with rational
    diagonal blocks $M_1, \dots, M_c$.
-4. **Theorem 5.5** (`thm_affine_reidemeisterNumber`, `\label{Formule Reidemeister}`):
+4. **Theorem 5.5** (`thm_affine_reidemeisterNumber`):
    $R_i(f) = [N : S_i] \cdot |\det(I - \varphi_{i*})|_\infty$ and
    $R(f) = \sum_{i=1}^n |\det(I - \varphi_{i*})|_\infty$.
 -/
 
-@[expose] public section
+public section
 
 open ContinuousMap ENNReal Filter Function Manifold Set TopologicalSpace Topology PaperLib.Topology
 open CoveringOrbitConfigurationSpace
@@ -50,7 +50,7 @@ section AffineDefinitions
 
 /-- The affine self-map $x \mapsto g \varphi(x)$ of a group $G$ associated with $g \in G$ and an
 endomorphism $\varphi \in \mathrm{End}(G)$ (`main.tex`, lines 1006–1008). -/
-def lieAffineMap {G : Type*} [Group G] (g : G) (φ : G →* G) (x : G) : G :=
+@[expose] def lieAffineMap {G : Type*} [Group G] (g : G) (φ : G →* G) (x : G) : G :=
   g * φ x
 
 @[simp] theorem lieAffineMap_apply {G : Type*} [Group G] (g : G) (φ : G →* G) (x : G) :
@@ -77,7 +77,7 @@ theorem contMDiff_iff_continuous_end (d : ℕ) {G : Type*} [Group G] [Topologica
 
 /-- A map $h : G \to G$ is an affine map of the Lie group $G$ if $h(x) = g \varphi(x)$ for some
 $g \in G$ and smooth Lie-group endomorphism $\varphi : G \to G$ (`main.tex`, lines 1006–1008). -/
-def IsLieGroupAffineMap (d : ℕ) {G : Type*} [Group G] [TopologicalSpace G]
+@[expose] def IsLieGroupAffineMap (d : ℕ) {G : Type*} [Group G] [TopologicalSpace G]
     [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] (h : G → G) : Prop :=
   ∃ (g : G) (φ : G →* G), ContMDiff (𝓡 d) (𝓡 d) ∞ φ ∧ ∀ x : G, h x = g * φ x
 
@@ -115,7 +115,7 @@ theorem isLieGroupAffineMap_euclidean_of_linear (d : ℕ)
 $f : N \backslash G \to D_n(N \backslash G)$ is an *affine $n$-valued map* if it admits a basic
 lifting $\bar{f}^* = (\bar{f}^*_1, \dots, \bar{f}^*_n) : G \to F_n(G, N)$ each of whose component
 maps $\bar{f}^*_i : G \to G$ is an affine map of $G$. -/
-def IsAffineNValuedMap (d : ℕ) {G : Type*} [Group G] [TopologicalSpace G]
+@[expose] def IsAffineNValuedMap (d : ℕ) {G : Type*} [Group G] [TopologicalSpace G]
     [ChartedSpace (EuclideanSpace ℝ (Fin d)) G]
     (N : Subgroup G) {n : ℕ} (f : nValuedMap (NilmanifoldSpace N) n) : Prop :=
   ∃ (F : C(G, orbitConfigSpace (nilmanifoldProj N) n)),
@@ -144,7 +144,7 @@ theorem isAffineBasicLifting_of_isAffineNValuedMap (d : ℕ) {G : Type*} [Group 
 
 end AffineDefinitions
 
-/-! ### 2. Lemma 5.3 (`\label{phi_i conjugatie}`), Orbit Invariance, and Theorem 5.4 -/
+/-! ### 2. Lemma 5.3, Orbit Invariance, and Theorem 5.4 -/
 
 section OrbitAndConj
 
@@ -180,7 +180,7 @@ theorem affine_endomorphism_eq_of_permOrbit {n : ℕ}
   rw [map_mul, ← mul_assoc, h1, mul_assoc] at hx
   exact mul_left_cancel (mul_left_cancel hx)
 
-/-- **Lemma 5.3** (`arXiv:2304.04438v1`, `\label{phi_i conjugatie}`, p. 19): if
+/-- **Lemma 5.3** (`arXiv:2304.04438v1`, p. 19): if
 $\bar{f}^*_i(x) = g_i \varphi_i(x)$, then for every $\gamma \in S_i = \{\gamma \in N \mid
 \sigma_\gamma(i) = i\}$, $\phi_i(\gamma) = g_i \varphi_i(\gamma) g_i^{-1}$. -/
 theorem deckFactorHom_eq_conj_affine {n : ℕ}
@@ -451,7 +451,7 @@ theorem thm_differential_deckExtend_blockTriangular {N : Subgroup G} [N.IsUnifor
 
 end Lemma53AndTheorem54
 
-/-! ### 3. Block-Determinant Product Identity and Theorem 5.5 (`\label{Formule Reidemeister}`) -/
+/-! ### 3. Block-Determinant Product Identity and Theorem 5.5 -/
 
 section Theorem55
 
@@ -567,7 +567,7 @@ theorem det_one_sub_differentialEnd_eq_prod_blocks {N : Subgroup G}
     have h2 : e_s a ≠ e_s r := e_s.injective.ne (Ne.symm h)
     simp only [h1, h2, ↓reduceIte]; rfl
 
-/-- **Theorem 5.5** (`arXiv:2304.04438v1`, `\label{Formule Reidemeister}`, pp. 20–21): for any
+/-- **Theorem 5.5** (`arXiv:2304.04438v1`, pp. 20–21): for any
 affine $n$-valued map $f : N \backslash G \to D_n(N \backslash G)$ with basic lifting
 $\bar{f}^* = ((g_1, \varphi_1), \dots, (g_n, \varphi_n))$,
 1. $R_i(f) = [N : S_i] \cdot |\det(I - \varphi_{i*})|_\infty$ for every $i \in \{1, \dots, n\}$,

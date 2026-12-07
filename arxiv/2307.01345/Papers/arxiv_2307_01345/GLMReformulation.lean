@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Imre Fekete, Lajos Lóczi, "Linear multistep
-   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v1),
+   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v2),
    https://arxiv.org/abs/2307.01345. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 
 Formalization under standard Lean axioms of the one-step companion general linear method (GLM)
 reformulation `\eqref{onestepreformulation}` and Steps 1–4 of Theorem `\label{convergencethm}` in
-Section 2 of `arXiv:2307.01345v1`, for a $k$-step linear multistep method ($k \ge 1$,
+Section 2 of `arXiv:2307.01345v2`, for a $k$-step linear multistep method ($k \ge 1$,
 $\alpha_k \ne 0$, consistent) applied to a smooth ODE $y' = f(t, y)$ on a finite-dimensional real
 normed space $E$:
 
@@ -61,7 +61,7 @@ normed space $E$:
 
 ## Source correspondence
 
-- `FL_ArXiv.tex` (`arXiv:2307.01345v1`):
+- `FL_ArXiv.tex` (`arXiv:2307.01345v2`):
   - Equation `\eqref{ODE}` (`FL_ArXiv.tex:68-70`): `contDiffOn_ode_solution`,
     `exists_contDiff_ode_extension`.
   - Equation `\eqref{multistepdefn}` (`FL_ArXiv.tex:72-75`): `IsLMMTrajectory`.

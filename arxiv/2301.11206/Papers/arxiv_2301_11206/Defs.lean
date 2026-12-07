@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dafa Li, "Simplifying the axiomatization
    for the ordered affine geometry via a theorem prover", arXiv:2301.11206,
-   https://arxiv.org/abs/2301.11206v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2301.11206v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import PaperLib.Geometry.Affine.OrderedAffine.AxiomIndependence
 # Constructive Simplification of Directed-Line Axioms in Ordered Affine Geometry
 
 This module formalizes Dafa Li's constructive simplification of the directed-line axioms `I.5`–`I.8`
-of Jan von Plato's ordered affine geometry (`arXiv:2301.11206v1`), built directly on the canonical
+of Jan von Plato's ordered affine geometry (`arXiv:2301.11206v2`), built directly on the canonical
 carriers `OrderedAffineGeometry.{Con, Dir, Opp, Inopp, AxiomI5, AxiomI6, AxiomI7, AxiomI8,
 IsVonPlatoDirected, comapUndir, comapRev, orientedSlopeRev}` from
 `PaperLib.Geometry.OrderedAffine.{Basic, AxiomIndependence}`.
@@ -26,7 +26,7 @@ All core axiomatic decompositions, constructive derivations (Lemmas 1–3, Theor
 axioms in Lean's kernel; equivalence transfer, the generic oriented-slope model, and reused finite
 separation witnesses depend only on standard Lean axioms.
 
-## Source correspondence (`main.tex`, `arXiv:2301.11206v1`)
+## Source correspondence (`main.tex`, `arXiv:2301.11206v2`)
 
 - Section 2, eqs. (1)–(4): `OrderedAffineGeometry.{AxiomI5, AxiomI6, AxiomI7, AxiomI8}`,
   `axiomI6_iff_forall₃`

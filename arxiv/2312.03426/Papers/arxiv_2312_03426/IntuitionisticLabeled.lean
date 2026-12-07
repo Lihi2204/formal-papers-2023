@@ -23,7 +23,7 @@ Formalizes the labeled sequent calculus $\mathsf{L(IL)}$ and its proof-theoretic
 from Sections 2.7 and 3.4 of Lyon et al. (`arXiv:2312.03426`, DOI
 `10.18778/0138-0680.2025.02`):
 
-- Labeled sequents `LILSeq`, Kripke satisfaction `LILSeq.Holds`, and repaired $\mathsf{L(IL)}$
+- Labeled sequents `LILSeq`, Kripke satisfaction `LILSeq.Holds`, and $\mathsf{L(IL)}$
   (`LILDerivH`, `LILDeriv`) with soundness (`LILDeriv.sound`).
 - Admissibility of labeled structural rules (Fig. `fig:lab-struc-rules`): `lsub`, `wkRel`, `wkL`,
   `wkR`, invertibility, `ctrRel`, `ctrL`, `ctrR`, and monotonicity lifting `lift`.
@@ -32,30 +32,27 @@ from Sections 2.7 and 3.4 of Lyon et al. (`arXiv:2312.03426`, DOI
 - Directed paths (`DirectedPath`), extended calculus `LILExtDeriv`, refined calculus
   $\mathsf{L'(IL)}$ (`LILPrimeDeriv`), and Lemma `lem:refine-labeled-int`
   (`LILExtDeriv.toLILPrimeDeriv`, `LILDeriv.toLILPrimeDeriv`).
-- Formal counterexample to printed $(\bot_l)$ in Fig. `fig:labeled-calculus-Int`:
-  `not_printedLILPrimeDeriv_bot_imp_var` alongside `printedLILDeriv_bot_imp_var` and
-  `lilPrimeDeriv_bot_imp_var`.
+- Formal counterexample to an earlier-draft $(\bot_l)$ variant with an extraneous $w \leq u$ atom
+  (already corrected in `arXiv:2312.03426v2`): `not_draftLILPrimeDeriv_bot_imp_var` alongside
+  `draftLILDeriv_bot_imp_var` and `lilPrimeDeriv_bot_imp_var`.
 
 ## Formalization Notes
 
-- `arXiv:2312.03426` (`main.tex`, Fig. `fig:labeled-calculus-Int`, rule $(\bot_l)$) requires an
-  auxiliary relational atom $w \leq u$ in $\mathcal{R}, w \leq u, \Gamma, w : \bot \Rightarrow
-  \Delta$, which breaks Lemma `lem:refine-labeled-int`: eliminating $\mathsf{ref}$ renders
-  $\bot \supset p$ unprovable (`not_printedLILPrimeDeriv_bot_imp_var`). Repaired $(\bot_l)$ omits
-  $w \leq u$ (`LILDerivH.botL`, `LILPrimeDeriv.botL`), restoring Lemma `lem:refine-labeled-int`.
+- `main_BSL.tex` (`arXiv:2312.03426v2`, `fig:labeled-calculus-Int`, lines 2494–2497) prints
+  $(\bot_l)$ as $\mathcal{R}, \Gamma, w : \bot \Rightarrow \Delta$, matching `LILDerivH.botL` and
+  `LILPrimeDeriv.botL` verbatim. An earlier draft version included an extraneous relational atom
+  $w \leq u$ in the antecedent, which breaks Lemma `lem:refine-labeled-int` (eliminating
+  $\mathsf{ref}$ renders $\bot \supset p$ unprovable, witnessed by `DraftLILDeriv`,
+  `DraftLILPrimeDeriv`, and `not_draftLILPrimeDeriv_bot_imp_var`).
 -/
 
-@[expose] public section
-
+public section
 namespace Papers.arxiv_2312_03426
-
 universe u v w
-
 /-! ### Section 3.4: Labeled Sequents and `L(IL)` -/
-
 section LabeledSequents
-
-/-- A labeled intuitionistic sequent $\mathcal{R}, \Gamma \Rightarrow \Delta$ (`main.tex:2451`). -/
+/-- A labeled intuitionistic sequent $\mathcal{R}, \Gamma \Rightarrow \Delta$
+(`main_BSL.tex:2481-2578`). -/
 @[ext]
 structure LILSeq (P : Type u) (L : Type v) : Type (max u v) where
   /-- Multiset of relational atoms $w \leq u$. -/
@@ -64,9 +61,7 @@ structure LILSeq (P : Type u) (L : Type v) : Type (max u v) where
   ant : Multiset (L × IntFormula P)
   /-- Multiset of succedent labeled formulas $w : A$. -/
   suc : Multiset (L × IntFormula P)
-
 namespace LILSeq
-
 variable {P : Type u} {L : Type v}
 
 /-- Predicate stating that label `u` occurs in `S` (in any relational atom or labeled formula). -/
@@ -74,10 +69,9 @@ def occurs (S : LILSeq P L) (u : L) : Prop :=
   (∃ e ∈ S.rels, e.1 = u ∨ e.2 = u) ∨ (∃ p ∈ S.ant, p.1 = u) ∨ (∃ q ∈ S.suc, q.1 = u)
 
 /-- Unfolding characterization of `LILSeq.occurs`. -/
-lemma occurs_iff (S : LILSeq P L) (u : L) :
-    S.occurs u ↔
-      (∃ e ∈ S.rels, e.1 = u ∨ e.2 = u) ∨ (∃ p ∈ S.ant, p.1 = u) ∨ (∃ q ∈ S.suc, q.1 = u) :=
-  Iff.rfl
+lemma occurs_iff (S : LILSeq P L) (u : L) : S.occurs u ↔
+    (∃ e ∈ S.rels, e.1 = u ∨ e.2 = u) ∨ (∃ p ∈ S.ant, p.1 = u) ∨ (∃ q ∈ S.suc, q.1 = u) := by
+  cases S; exact Iff.rfl
 
 /-- Negated characterization of `LILSeq.occurs`. -/
 lemma not_occurs_iff {R : Multiset (L × L)} {Γ Δ : Multiset (L × IntFormula P)} {u : L} :
@@ -98,14 +92,30 @@ private lemma not_occurs_suc_drop {R : Multiset (L × L)} {Γ Δ Δ' : Multiset 
 /-- Applying a label substitution `f : L → L` to all relational atoms and labeled formulas. -/
 def substLabel (f : L → L) (S : LILSeq P L) : LILSeq P L :=
   ⟨S.rels.map (Prod.map f f), S.ant.map (Prod.map f id), S.suc.map (Prod.map f id)⟩
+/-- Definitional expansion of `LILSeq.substLabel`. -/
+lemma substLabel_def (f : L → L) (S : LILSeq P L) : S.substLabel f =
+    ⟨S.rels.map (Prod.map f f), S.ant.map (Prod.map f id), S.suc.map (Prod.map f id)⟩ := by
+  cases S; unfold substLabel; rfl
 /-- Label substitution by `id` is the identity. -/
-@[simp] lemma substLabel_id (S : LILSeq P L) : S.substLabel id = S := by ext <;> simp [substLabel]
+@[simp] lemma substLabel_id (S : LILSeq P L) : S.substLabel id = S := by
+  cases S; ext <;> simp [substLabel]
 /-- Embed a Gentzen sequent `s : SILSeq P` at a single label `w : L`. -/
 def embed (w : L) (s : SILSeq P) : LILSeq P L := ⟨0, s.1.map (w, ·), s.2.map (w, ·)⟩
+/-- Definitional expansion of `LILSeq.embed`. -/
+lemma embed_def (w : L) (s : SILSeq P) :
+    embed w s = ⟨0, s.1.map (w, ·), s.2.map (w, ·)⟩ := by unfold embed; rfl
+/-- Embedding a single-formula Gentzen sequent `⇒ A` at label `w`. -/
+@[simp] lemma embed_zero_singleton (w : L) (A : IntFormula P) :
+    embed w (0, {A}) = ⟨0, 0, {(w, A)}⟩ := by simp [embed_def]
 /-- Kripke satisfaction of a labeled sequent under world interpretation `ι : L → W`. -/
 def Holds {W : Type w} [Preorder W] (V : P → UpperSet W) (ι : L → W) (S : LILSeq P L) : Prop :=
   (∀ r ∈ S.rels, ι r.1 ≤ ι r.2) → (∀ p ∈ S.ant, IntFormula.Forces V (ι p.1) p.2) →
     ∃ q ∈ S.suc, IntFormula.Forces V (ι q.1) q.2
+/-- Unfolding characterization of `LILSeq.Holds`. -/
+lemma holds_iff {W : Type w} [Preorder W] (V : P → UpperSet W) (ι : L → W) (S : LILSeq P L) :
+    S.Holds V ι ↔ ((∀ r ∈ S.rels, ι r.1 ≤ ι r.2) →
+      (∀ p ∈ S.ant, IntFormula.Forces V (ι p.1) p.2) →
+      ∃ q ∈ S.suc, IntFormula.Forces V (ι q.1) q.2) := by cases S; exact Iff.rfl
 
 /-- Over an infinite label type, there is always a label fresh for `S` and outside `avoid`. -/
 lemma exists_fresh [Infinite L] (S : LILSeq P L) (avoid : List L) :
@@ -117,12 +127,8 @@ lemma exists_fresh [Infinite L] (S : LILSeq P L) (avoid : List L) :
   refine ⟨u, ?_, fun h ↦ hu (by simp [used, h])⟩
   simp only [used, Finset.mem_union, Finset.mem_image, Multiset.mem_toFinset, List.mem_toFinset,
     not_or, not_exists, not_and] at hu
-  rintro (⟨e, he, h | h⟩ | ⟨p, hp, h⟩ | ⟨q, hq, h⟩)
-  · exact hu.1.1.1.1 e he h
-  · exact hu.1.1.1.2 e he h
-  · exact hu.1.1.2 p hp h
-  · exact hu.1.2 q hq h
-
+  intro h; rcases h with ⟨e, he, h | h⟩ | ⟨p, hp, h⟩ | ⟨q, hq, h⟩ <;> [exact hu.1.1.1.1 e he h;
+    exact hu.1.1.1.2 e he h; exact hu.1.1.2 p hp h; exact hu.1.2 q hq h]
 private lemma map_rels_update [DecidableEq L] {R : Multiset (L × L)} {u u' : L} {f : L → L}
     (hu : ∀ e ∈ R, e.1 ≠ u ∧ e.2 ≠ u) :
     R.map (Prod.map (Function.update f u u') (Function.update f u u')) = R.map (Prod.map f f) :=
@@ -132,21 +138,17 @@ private lemma map_forms_update [DecidableEq L] {M : Multiset (L × IntFormula P)
     {f : L → L} (hu : ∀ p ∈ M, p.1 ≠ u) :
     M.map (Prod.map (Function.update f u u') id) = M.map (Prod.map f id) :=
   Multiset.map_congr rfl fun p hp ↦ by simp [Prod.map, Function.update_of_ne (hu p hp)]
-
 end LILSeq
-
 private lemma multiset_add_two_eq {α : Type*} {s₁ s₂ : Multiset α} {a b c : α}
-    (h : s₁ + {a} + {b} = s₂ + {c}) :
-    (b = c ∧ s₁ + {a} = s₂) ∨ (a = c ∧ s₁ + {b} = s₂) ∨
-      ∃ t, s₁ = t + {c} ∧ s₂ = t + {a} + {b} := by
+    (h : s₁ + {a} + {b} = s₂ + {c}) : (b = c ∧ s₁ + {a} = s₂) ∨
+      (a = c ∧ s₁ + {b} = s₂) ∨ ∃ t, s₁ = t + {c} ∧ s₂ = t + {a} + {b} := by
   rcases multiset_add_singleton_eq h with ⟨rfl, h₁⟩ | ⟨t₁, ht₁, rfl⟩
   · exact Or.inl ⟨rfl, h₁⟩
   · rcases multiset_add_singleton_eq ht₁ with ⟨rfl, rfl⟩ | ⟨t₂, rfl, rfl⟩
     · exact Or.inr (Or.inl ⟨rfl, rfl⟩)
     · exact Or.inr (Or.inr ⟨t₂, rfl, by ac_rfl⟩)
-
-/-- Height-indexed derivability in the repaired labeled sequent calculus $\mathsf{L(IL)}$
-(Figure `fig:labeled-calculus-Int`, `main.tex:2356-2444`, with $(\bot_l)$ omitting $w \leq u$). -/
+/-- Height-indexed derivability in the labeled sequent calculus $\mathsf{L(IL)}$
+(`fig:labeled-calculus-Int`, `main_BSL.tex:2484-2578`). -/
 inductive LILDerivH {P : Type u} {L : Type v} : ℕ → LILSeq P L → Prop where
   | id {n} (p : P) (w u : L) (R Γ Δ) :
       LILDerivH n ⟨R + {(w, u)}, Γ + {(w, .var p)}, Δ + {(u, .var p)}⟩
@@ -170,18 +172,22 @@ inductive LILDerivH {P : Type u} {L : Type v} : ℕ → LILSeq P L → Prop wher
   | ref {n} (w : L) {R Γ Δ} : LILDerivH n ⟨R + {(w, w)}, Γ, Δ⟩ → LILDerivH (n + 1) ⟨R, Γ, Δ⟩
   | tra {n} (w u v : L) {R Γ Δ} : LILDerivH n ⟨R + {(w, u)} + {(u, v)} + {(w, v)}, Γ, Δ⟩ →
       LILDerivH (n + 1) ⟨R + {(w, u)} + {(u, v)}, Γ, Δ⟩
-
 /-- Derivability in $\mathsf{L(IL)}$ (existential over derivation height). -/
 def LILDeriv {P : Type u} {L : Type v} (S : LILSeq P L) : Prop := ∃ n, LILDerivH n S
-
+/-- Unfolding characterization of `LILDeriv`. -/
+lemma lilDeriv_iff {P : Type u} {L : Type v} {S : LILSeq P L} :
+    LILDeriv S ↔ ∃ n, LILDerivH n S := Iff.rfl
+/-- Construct a `LILDeriv` from a height-indexed derivation `LILDerivH n S`. -/
+lemma LILDeriv.of_height {P : Type u} {L : Type v} {n : ℕ} {S : LILSeq P L}
+    (d : LILDerivH n S) : LILDeriv S := ⟨n, d⟩
+/-- Extract an existential height witness from `LILDeriv S`. -/
+lemma LILDeriv.exists_height {P : Type u} {L : Type v} {S : LILSeq P L}
+    (d : LILDeriv S) : ∃ n, LILDerivH n S := d
 private lemma forall_add_sing {α : Type*} {p : α → Prop} {s : Multiset α} {a : α}
     (hs : ∀ x ∈ s, p x) (ha : p a) : ∀ x ∈ s + {a}, p x := fun x hx ↦
   (Multiset.mem_add.mp hx).elim (hs x) (fun h ↦ Multiset.mem_singleton.mp h ▸ ha)
-
 namespace LILDerivH
-
 variable {P : Type u} {L : Type v}
-
 /-- Height monotonicity for `LILDerivH`. -/
 theorem mono {n m : ℕ} {S : LILSeq P L} (hnm : n ≤ m) (d : LILDerivH n S) : LILDerivH m S := by
   induction d generalizing m with
@@ -220,9 +226,8 @@ theorem sound {W : Type w} [Preorder W] (V : P → UpperSet W) {n : ℕ} {S : LI
         (forall_add_sing (fun e he ↦ by
           simpa [ι', Function.update_of_ne (hf.1 e he).1, Function.update_of_ne (hf.1 e he).2]
             using hR e he) (by simpa [ι', Function.update_of_ne huw] using hwv))
-        (forall_add_sing
-          (fun p hp ↦ by simpa [ι', Function.update_of_ne (hf.2.1 p hp)] using hΓ p hp)
-          (by simpa [ι'] using hvA))
+        (forall_add_sing (fun p hp ↦ by
+          simpa [ι', Function.update_of_ne (hf.2.1 p hp)] using hΓ p hp) (by simpa [ι'] using hvA))
       rcases Multiset.mem_add.mp hq with hq | hq
       · rw [show ι' q.1 = ι q.1 from Function.update_of_ne (hf.2.2 q (by simp [hq])) _ _] at hFq
         exact (hΔ ⟨q, hq, hFq⟩).elim
@@ -245,8 +250,7 @@ theorem sound {W : Type w} [Preorder W] (V : P → UpperSet W) {n : ℕ} {S : LI
     exact ih ι hR (forall_add_sing
       (forall_add_sing (fun p hp ↦ hΓ p (by simp [hp])) hAB.1) hAB.2)
   | @andR _ A B w R Γ Δ _ _ ih₁ ih₂ =>
-    intro ι hR hΓ
-    obtain ⟨q₁, hq₁, hFq₁⟩ := ih₁ ι hR hΓ; obtain ⟨q₂, hq₂, hFq₂⟩ := ih₂ ι hR hΓ
+    intro ι hR hΓ; obtain ⟨q₁, hq₁, hFq₁⟩ := ih₁ ι hR hΓ; obtain ⟨q₂, hq₂, hFq₂⟩ := ih₂ ι hR hΓ
     rcases Multiset.mem_add.mp hq₁ with hq₁ | hq₁
     · exact ⟨q₁, by simp [hq₁], hFq₁⟩
     · obtain rfl := Multiset.mem_singleton.mp hq₁
@@ -509,8 +513,8 @@ theorem inv_orL {w : L} {A B : IntFormula P} (d : LILDerivH n ⟨R, Γ + {(w, A.
 /-- Height-preserving invertibility of `andL` in $\mathsf{L(IL)}$. -/
 theorem inv_andL {w : L} {A B : IntFormula P} (d : LILDerivH n ⟨R, Γ + {(w, A.and B)}, Δ⟩) :
     LILDerivH n ⟨R, Γ + {(w, A)} + {(w, B)}, Δ⟩ :=
-  (inv_ant_replace ({(w, A)} + {(w, B)}) (by simp)
-    (by rintro _ ⟨⟩) (by rintro ⟨⟩) (by rintro _ _ ⟨⟩) (fun _ _ _ _ _ _ h _ _ ↦ by cases h)
+  (inv_ant_replace ({(w, A)} + {(w, B)}) (by simp) (by rintro _ ⟨⟩) (by rintro ⟨⟩)
+    (by rintro _ _ ⟨⟩) (fun _ _ _ _ _ _ h _ _ ↦ by cases h)
     (fun k _ _ _ _ _ h d₀ ↦ by cases h; exact (d₀.mono (Nat.le_succ k)).castAnt (by ac_rfl))
     d).castAnt (by ac_rfl)
 /-- Height-preserving invertibility of `orR` in $\mathsf{L(IL)}$. -/
@@ -857,7 +861,7 @@ variable {P : Type u} {L : Type v} {R : Multiset (L × L)} {Γ Δ : Multiset (L 
 /-- Axiom `id` in $\mathsf{L(IL)}$. -/
 lemma id (p : P) (w u : L) (R : Multiset (L × L)) (Γ Δ : Multiset (L × IntFormula P)) :
     LILDeriv ⟨R + {(w, u)}, Γ + {(w, .var p)}, Δ + {(u, .var p)}⟩ := ⟨0, .id p w u R Γ Δ⟩
-/-- Repaired axiom `botL` in $\mathsf{L(IL)}$. -/
+/-- Axiom `botL` in $\mathsf{L(IL)}$ (`fig:labeled-calculus-Int`, `main_BSL.tex:2494-2497`). -/
 lemma botL (w : L) (R : Multiset (L × L)) (Γ Δ : Multiset (L × IntFormula P)) :
     LILDeriv ⟨R, Γ + {(w, .bot)}, Δ⟩ := ⟨0, .botL w R Γ Δ⟩
 /-- Rule `impR` in $\mathsf{L(IL)}$. -/
@@ -1062,7 +1066,7 @@ theorem liftMultiset [Infinite L] (Θ : Multiset (IntFormula P)) {w u : L}
     exact (ih (Γ := Γ + {(w, A)}) (h₂.castAnt (by ac_rfl))).castAnt
       (by rw [Multiset.map_cons, ← Multiset.singleton_add, add_assoc])
 end LILDeriv
-/-- Theorem `thm:seq-to-lab-k` (`main.tex:2454-2561`): every derivation of $\Gamma \Rightarrow
+/-- Theorem `thm:seq-to-lab-k` (`main_BSL.tex:2581-2687`): every derivation of $\Gamma \Rightarrow
 \Delta$ in $\mathsf{S(IL)}$ translates step-wise into a derivation of
 $w : \Gamma \Rightarrow w : \Delta$ in $\mathsf{L(IL)}$. -/
 theorem SILDeriv.toLILDeriv {P : Type u} {L : Type v} [Infinite L] (w : L) {s : SILSeq P}
@@ -1109,9 +1113,9 @@ end LabeledSequents
 /-! ### Section 3.4: Directed Paths, Extended Calculus, and Refinement `L'(IL)` -/
 section RefinedLabeledCalculus
 variable {P : Type u} {L : Type v}
-/-- Definition `def:directed-path` (`main.tex:2599-2600`): directed path
+/-- Definition `def:directed-path` (`main_BSL.tex:2727-2728`): directed path
 $w \rightsquigarrow_{\mathcal{R}} u$ along relational atoms in `R`. -/
-def DirectedPath (R : Multiset (L × L)) (w u : L) : Prop :=
+@[expose] def DirectedPath (R : Multiset (L × L)) (w u : L) : Prop :=
   Relation.ReflTransGen (fun x y ↦ (x, y) ∈ R) w u
 namespace DirectedPath
 /-- Every label has a directed path to itself. -/
@@ -1137,8 +1141,7 @@ lemma elim_refl {R : Multiset (L × L)} {a w u : L} (h : DirectedPath (R + {(a, 
     rcases Multiset.mem_add.mp hstep with hstep | hstep
     · exact ih.trans (DirectedPath.single hstep)
     · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Multiset.mem_singleton.mp hstep); exact ih
-/-- Removing a transitive shortcut `(a, c)` when `(a, b)` and `(b, c)` are present preserves
-directed paths. -/
+/-- Removing a transitive shortcut `(a, c)` preserves directed paths when `(a, b), (b, c) ∈ R`. -/
 lemma elim_trans {R : Multiset (L × L)} {a b c w u : L}
     (h : DirectedPath (R + {(a, b)} + {(b, c)} + {(a, c)}) w u) :
     DirectedPath (R + {(a, b)} + {(b, c)}) w u := by
@@ -1153,7 +1156,8 @@ lemma elim_trans {R : Multiset (L × L)} {a b c w u : L}
 end DirectedPath
 
 /-- Extended labeled calculus $\mathsf{L(IL)} + \{\mathsf{r}_{\mathsf{id}},
-\mathsf{p}_{\supset_l}\}$ (Figure `fig:propagation-rules-lab-int`, `main.tex:2606-2630`). -/
+\mathsf{p}_{\supset_l}\}$ (Figure `fig:propagation-rules-lab-int`,
+`main_BSL.tex:2734-2758`). -/
 inductive LILExtDeriv {P : Type u} {L : Type v} : LILSeq P L → Prop where
   /-- Standard $\mathsf{id}$. -/
   | id (p : P) (w u : L) (R Γ Δ) :
@@ -1161,7 +1165,7 @@ inductive LILExtDeriv {P : Type u} {L : Type v} : LILSeq P L → Prop where
   /-- Reachability axiom $\mathsf{r}_{\mathsf{id}}$. -/
   | rId (p : P) (w u : L) (R Γ Δ) :
       DirectedPath R w u → LILExtDeriv ⟨R, Γ + {(w, .var p)}, Δ + {(u, .var p)}⟩
-  /-- Repaired falsum left. -/
+  /-- Falsum left. -/
   | botL (w : L) (R Γ Δ) : LILExtDeriv ⟨R, Γ + {(w, .bot)}, Δ⟩
   /-- Implication right with fresh label `u`. -/
   | impR {A B : IntFormula P} {w u : L} {R Γ Δ} :
@@ -1197,7 +1201,7 @@ inductive LILExtDeriv {P : Type u} {L : Type v} : LILSeq P L → Prop where
 
 /-- Type-valued derivation trees in the refined labeled calculus
 $\mathsf{L'(IL)} = \mathsf{L(IL)} + \{\mathsf{r}_{\mathsf{id}}, \mathsf{p}_{\supset_l}\} -
-\{\mathsf{ref}, \mathsf{tra}\}$ (`main.tex:2792`), supporting derivation-tree invariants. -/
+\{\mathsf{ref}, \mathsf{tra}\}$ (`main_BSL.tex:2885`), supporting derivation-tree invariants. -/
 inductive LILPrimeDeriv {P : Type u} {L : Type v} : LILSeq P L → Type (max u v) where
   /-- Standard $\mathsf{id}$. -/
   | id (p : P) (w u : L) (R Γ Δ) :
@@ -1205,7 +1209,7 @@ inductive LILPrimeDeriv {P : Type u} {L : Type v} : LILSeq P L → Type (max u v
   /-- Reachability axiom $\mathsf{r}_{\mathsf{id}}$. -/
   | rId (p : P) (w u : L) (R Γ Δ) :
       DirectedPath R w u → LILPrimeDeriv ⟨R, Γ + {(w, .var p)}, Δ + {(u, .var p)}⟩
-  /-- Repaired falsum left. -/
+  /-- Falsum left. -/
   | botL (w : L) (R Γ Δ) : LILPrimeDeriv ⟨R, Γ + {(w, .bot)}, Δ⟩
   /-- Implication right with fresh label `u`. -/
   | impR {A B : IntFormula P} {w u : L} {R Γ Δ} :
@@ -1246,15 +1250,11 @@ theorem LILDeriv.toLILExtDeriv {S : LILSeq P L} (d : LILDeriv S) : LILExtDeriv S
   | ref w _ ih => exact .ref w ih | tra w u v _ ih => exact .tra w u v ih
 
 namespace LILPrimeDeriv
-
 variable {R : Multiset (L × L)} {Γ Δ : Multiset (L × IntFormula P)}
-
 private def castRels {R₁ R₂ : Multiset (L × L)} (h : R₁ = R₂) (d : LILPrimeDeriv ⟨R₁, Γ, Δ⟩) :
     LILPrimeDeriv ⟨R₂, Γ, Δ⟩ := h ▸ d
-
 private lemma nonempty_map2 {α β γ : Type*} (f : α → β → γ) :
     Nonempty α → Nonempty β → Nonempty γ | ⟨a⟩, ⟨b⟩ => ⟨f a b⟩
-
 /-- Eliminability of $\mathsf{ref}$ in $\mathsf{L'(IL)}$ (Lemma `lem:refine-labeled-int`). -/
 theorem elimRef (a : L) (d : LILPrimeDeriv ⟨R + {(a, a)}, Γ, Δ⟩) :
     Nonempty (LILPrimeDeriv ⟨R, Γ, Δ⟩) := by
@@ -1272,12 +1272,12 @@ theorem elimRef (a : L) (d : LILPrimeDeriv ⟨R + {(a, a)}, Γ, Δ⟩) :
     obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS
     exact (ih (R := R + {(w, u)}) (Γ := Γ + {(u, A)}) (Δ := Δ₀ + {(u, B)})
       (LILSeq.ext (by ac_rfl) rfl rfl)).map (.impR (LILSeq.not_occurs_rel_drop hf))
-  | orL _ _ ih₁ ih₂ =>
-    obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact nonempty_map2 .orL (ih₁ rfl) (ih₂ rfl)
+  | orL _ _ i₁ i₂ =>
+    obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact nonempty_map2 .orL (i₁ rfl) (i₂ rfl)
   | orR _ ih => obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact (ih rfl).map .orR
   | andL _ ih => obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact (ih rfl).map .andL
-  | andR _ _ ih₁ ih₂ =>
-    obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact nonempty_map2 .andR (ih₁ rfl) (ih₂ rfl)
+  | andR _ _ i₁ i₂ =>
+    obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact nonempty_map2 .andR (i₁ rfl) (i₂ rfl)
   | @impL A B w u _ Γ₀ _ _ _ ih₁ ih₂ =>
     obtain ⟨hR, rfl, rfl⟩ := LILSeq.mk.inj hS
     rcases multiset_add_singleton_eq hR with ⟨hEq, rfl⟩ | ⟨t, rfl, rfl⟩
@@ -1291,7 +1291,6 @@ theorem elimRef (a : L) (d : LILPrimeDeriv ⟨R + {(a, a)}, Γ, Δ⟩) :
   | pImpL hp _ _ ih₁ ih₂ =>
     obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS
     exact nonempty_map2 (.pImpL hp.elim_refl) (ih₁ rfl) (ih₂ rfl)
-
 /-- Eliminability of $\mathsf{tra}$ in $\mathsf{L'(IL)}$ (Lemma `lem:refine-labeled-int`). -/
 theorem elimTra (a b c : L) (d : LILPrimeDeriv ⟨R + {(a, b)} + {(b, c)} + {(a, c)}, Γ, Δ⟩) :
     Nonempty (LILPrimeDeriv ⟨R + {(a, b)} + {(b, c)}, Γ, Δ⟩) := by
@@ -1314,12 +1313,12 @@ theorem elimTra (a b c : L) (d : LILPrimeDeriv ⟨R + {(a, b)} + {(b, c)} + {(a,
     exact (ih (R := R + {(w, u)}) (Γ := Γ + {(u, A)}) (Δ := Δ₀ + {(u, B)})
       (LILSeq.ext (by ac_rfl) rfl rfl)).map fun d' ↦
         .impR (LILSeq.not_occurs_rel_drop hf) (d'.castRels (by ac_rfl))
-  | orL _ _ ih₁ ih₂ =>
-    obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact nonempty_map2 .orL (ih₁ rfl) (ih₂ rfl)
+  | orL _ _ i₁ i₂ =>
+    obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact nonempty_map2 .orL (i₁ rfl) (i₂ rfl)
   | orR _ ih => obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact (ih rfl).map .orR
   | andL _ ih => obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact (ih rfl).map .andL
-  | andR _ _ ih₁ ih₂ =>
-    obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact nonempty_map2 .andR (ih₁ rfl) (ih₂ rfl)
+  | andR _ _ i₁ i₂ =>
+    obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS; exact nonempty_map2 .andR (i₁ rfl) (i₂ rfl)
   | @impL A B w u _ Γ₀ _ _ _ ih₁ ih₂ =>
     obtain ⟨hR, rfl, rfl⟩ := LILSeq.mk.inj hS
     rcases multiset_add_singleton_eq hR with ⟨hEq, _⟩ | ⟨t, ht, _⟩
@@ -1336,11 +1335,10 @@ theorem elimTra (a b c : L) (d : LILPrimeDeriv ⟨R + {(a, b)} + {(b, c)} + {(a,
   | pImpL hp _ _ ih₁ ih₂ =>
     obtain ⟨rfl, rfl, rfl⟩ := LILSeq.mk.inj hS
     exact nonempty_map2 (.pImpL hp.elim_trans) (ih₁ rfl) (ih₂ rfl)
-
 end LILPrimeDeriv
 
-/-- Lemma `lem:refine-labeled-int` (`main.tex:2632-2790`): $\mathsf{ref}$ and $\mathsf{tra}$ are
-eliminable from $\mathsf{L(IL)} + \{\mathsf{r}_{\mathsf{id}}, \mathsf{p}_{\supset_l}\}$. -/
+/-- Lemma `lem:refine-labeled-int` (`main_BSL.tex:2760-2883`): $\mathsf{ref}$ and $\mathsf{tra}$
+are eliminable from $\mathsf{L(IL)} + \{\mathsf{r}_{\mathsf{id}}, \mathsf{p}_{\supset_l}\}$. -/
 theorem LILExtDeriv.toLILPrimeDeriv {S : LILSeq P L} (d : LILExtDeriv S) :
     Nonempty (LILPrimeDeriv S) := by
   induction d with
@@ -1353,87 +1351,81 @@ theorem LILExtDeriv.toLILPrimeDeriv {S : LILSeq P L} (d : LILExtDeriv S) :
   | pImpL hp _ _ ih₁ ih₂ => exact LILPrimeDeriv.nonempty_map2 (.pImpL hp) ih₁ ih₂
   | ref w _ ih => exact ih.elim fun e ↦ e.elimRef w
   | tra w u v _ ih => exact ih.elim fun e ↦ e.elimTra w u v
-
 /-- Every derivation in $\mathsf{L(IL)}$ refines to a `ref`/`tra`-free derivation in
 $\mathsf{L'(IL)}$. -/
 theorem LILDeriv.toLILPrimeDeriv {S : LILSeq P L} (d : LILDeriv S) :
     Nonempty (LILPrimeDeriv S) := d.toLILExtDeriv.toLILPrimeDeriv
-
 end RefinedLabeledCalculus
-
-/-! ### Source Erratum Counterexample: Printed $(\bot_l)$ Breaks Lemma `lem:refine-labeled-int` -/
-
-section PrintedBotLErratum
-
+/-! ### Earlier-Draft $(\bot_l)$ Variant with Extraneous $w \leq u$ -/
+section DraftBotLVariant
 variable {P : Type u} {L : Type v}
-
-/-- Printed $\mathsf{L(IL)}$ from Figure `fig:labeled-calculus-Int` (`main.tex:2368`), where
-$(\bot_l)$ requires an auxiliary relational atom $w \leq u$. -/
-inductive PrintedLILDeriv {P : Type u} {L : Type v} : LILSeq P L → Prop where
+/-- Earlier-draft $\mathsf{L(IL)}$ variant (already corrected in `main_BSL.tex`,
+`arXiv:2312.03426v2`, `fig:labeled-calculus-Int`, lines 2494–2497), where $(\bot_l)$ required an
+auxiliary relational atom $w \leq u$. -/
+inductive DraftLILDeriv {P : Type u} {L : Type v} : LILSeq P L → Prop where
   | id (p : P) (w u : L) (R Γ Δ) :
-      PrintedLILDeriv ⟨R + {(w, u)}, Γ + {(w, .var p)}, Δ + {(u, .var p)}⟩
-  | botL (w u : L) (R Γ Δ) : PrintedLILDeriv ⟨R + {(w, u)}, Γ + {(w, .bot)}, Δ⟩
+      DraftLILDeriv ⟨R + {(w, u)}, Γ + {(w, .var p)}, Δ + {(u, .var p)}⟩
+  | botL (w u : L) (R Γ Δ) : DraftLILDeriv ⟨R + {(w, u)}, Γ + {(w, .bot)}, Δ⟩
   | impR {A B : IntFormula P} {w u : L} {R Γ Δ} :
       ¬ (LILSeq.mk R Γ (Δ + {(w, A.imp B)})).occurs u →
-      PrintedLILDeriv ⟨R + {(w, u)}, Γ + {(u, A)}, Δ + {(u, B)}⟩ →
-      PrintedLILDeriv ⟨R, Γ, Δ + {(w, A.imp B)}⟩
-  | orL {A B : IntFormula P} {w : L} {R Γ Δ} : PrintedLILDeriv ⟨R, Γ + {(w, A)}, Δ⟩ →
-      PrintedLILDeriv ⟨R, Γ + {(w, B)}, Δ⟩ → PrintedLILDeriv ⟨R, Γ + {(w, A.or B)}, Δ⟩
+      DraftLILDeriv ⟨R + {(w, u)}, Γ + {(u, A)}, Δ + {(u, B)}⟩ →
+      DraftLILDeriv ⟨R, Γ, Δ + {(w, A.imp B)}⟩
+  | orL {A B : IntFormula P} {w : L} {R Γ Δ} : DraftLILDeriv ⟨R, Γ + {(w, A)}, Δ⟩ →
+      DraftLILDeriv ⟨R, Γ + {(w, B)}, Δ⟩ → DraftLILDeriv ⟨R, Γ + {(w, A.or B)}, Δ⟩
   | orR {A B : IntFormula P} {w : L} {R Γ Δ} :
-      PrintedLILDeriv ⟨R, Γ, Δ + {(w, A)} + {(w, B)}⟩ → PrintedLILDeriv ⟨R, Γ, Δ + {(w, A.or B)}⟩
+      DraftLILDeriv ⟨R, Γ, Δ + {(w, A)} + {(w, B)}⟩ → DraftLILDeriv ⟨R, Γ, Δ + {(w, A.or B)}⟩
   | andL {A B : IntFormula P} {w : L} {R Γ Δ} :
-      PrintedLILDeriv ⟨R, Γ + {(w, A)} + {(w, B)}, Δ⟩ → PrintedLILDeriv ⟨R, Γ + {(w, A.and B)}, Δ⟩
-  | andR {A B : IntFormula P} {w : L} {R Γ Δ} : PrintedLILDeriv ⟨R, Γ, Δ + {(w, A)}⟩ →
-      PrintedLILDeriv ⟨R, Γ, Δ + {(w, B)}⟩ → PrintedLILDeriv ⟨R, Γ, Δ + {(w, A.and B)}⟩
+      DraftLILDeriv ⟨R, Γ + {(w, A)} + {(w, B)}, Δ⟩ → DraftLILDeriv ⟨R, Γ + {(w, A.and B)}, Δ⟩
+  | andR {A B : IntFormula P} {w : L} {R Γ Δ} : DraftLILDeriv ⟨R, Γ, Δ + {(w, A)}⟩ →
+      DraftLILDeriv ⟨R, Γ, Δ + {(w, B)}⟩ → DraftLILDeriv ⟨R, Γ, Δ + {(w, A.and B)}⟩
   | impL {A B : IntFormula P} {w u : L} {R Γ Δ} :
-      PrintedLILDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)} + {(u, B)}, Δ⟩ →
-      PrintedLILDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)}, Δ + {(u, A)}⟩ →
-      PrintedLILDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)}, Δ⟩
-  | ref (w : L) {R Γ Δ} : PrintedLILDeriv ⟨R + {(w, w)}, Γ, Δ⟩ → PrintedLILDeriv ⟨R, Γ, Δ⟩
-  | tra (w u v : L) {R Γ Δ} : PrintedLILDeriv ⟨R + {(w, u)} + {(u, v)} + {(w, v)}, Γ, Δ⟩ →
-      PrintedLILDeriv ⟨R + {(w, u)} + {(u, v)}, Γ, Δ⟩
-
-/-- Printed refined calculus $\mathsf{L'(IL)}$ using Figure `fig:labeled-calculus-Int`'s printed
-$(\bot_l)$ rule (requiring $w \leq u \in \mathcal{R}$), without $\mathsf{ref}$ or $\mathsf{tra}$. -/
-inductive PrintedLILPrimeDeriv {P : Type u} {L : Type v} : LILSeq P L → Type (max u v) where
+      DraftLILDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)} + {(u, B)}, Δ⟩ →
+      DraftLILDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)}, Δ + {(u, A)}⟩ →
+      DraftLILDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)}, Δ⟩
+  | ref (w : L) {R Γ Δ} : DraftLILDeriv ⟨R + {(w, w)}, Γ, Δ⟩ → DraftLILDeriv ⟨R, Γ, Δ⟩
+  | tra (w u v : L) {R Γ Δ} : DraftLILDeriv ⟨R + {(w, u)} + {(u, v)} + {(w, v)}, Γ, Δ⟩ →
+      DraftLILDeriv ⟨R + {(w, u)} + {(u, v)}, Γ, Δ⟩
+/-- Earlier-draft refined calculus $\mathsf{L'(IL)}$ using the earlier-draft $(\bot_l)$ rule
+(requiring $w \leq u \in \mathcal{R}$), without $\mathsf{ref}$ or $\mathsf{tra}$. -/
+inductive DraftLILPrimeDeriv {P : Type u} {L : Type v} : LILSeq P L → Type (max u v) where
   | id (p : P) (w u : L) (R Γ Δ) :
-      PrintedLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(w, .var p)}, Δ + {(u, .var p)}⟩
+      DraftLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(w, .var p)}, Δ + {(u, .var p)}⟩
   | rId (p : P) (w u : L) (R Γ Δ) :
-      DirectedPath R w u → PrintedLILPrimeDeriv ⟨R, Γ + {(w, .var p)}, Δ + {(u, .var p)}⟩
-  | botL (w u : L) (R Γ Δ) : PrintedLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(w, .bot)}, Δ⟩
+      DirectedPath R w u → DraftLILPrimeDeriv ⟨R, Γ + {(w, .var p)}, Δ + {(u, .var p)}⟩
+  | botL (w u : L) (R Γ Δ) : DraftLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(w, .bot)}, Δ⟩
   | impR {A B : IntFormula P} {w u : L} {R Γ Δ} :
       ¬ (LILSeq.mk R Γ (Δ + {(w, A.imp B)})).occurs u →
-      PrintedLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(u, A)}, Δ + {(u, B)}⟩ →
-      PrintedLILPrimeDeriv ⟨R, Γ, Δ + {(w, A.imp B)}⟩
-  | orL {A B : IntFormula P} {w : L} {R Γ Δ} : PrintedLILPrimeDeriv ⟨R, Γ + {(w, A)}, Δ⟩ →
-      PrintedLILPrimeDeriv ⟨R, Γ + {(w, B)}, Δ⟩ → PrintedLILPrimeDeriv ⟨R, Γ + {(w, A.or B)}, Δ⟩
+      DraftLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(u, A)}, Δ + {(u, B)}⟩ →
+      DraftLILPrimeDeriv ⟨R, Γ, Δ + {(w, A.imp B)}⟩
+  | orL {A B : IntFormula P} {w : L} {R Γ Δ} : DraftLILPrimeDeriv ⟨R, Γ + {(w, A)}, Δ⟩ →
+      DraftLILPrimeDeriv ⟨R, Γ + {(w, B)}, Δ⟩ → DraftLILPrimeDeriv ⟨R, Γ + {(w, A.or B)}, Δ⟩
   | orR {A B : IntFormula P} {w : L} {R Γ Δ} :
-      PrintedLILPrimeDeriv ⟨R, Γ, Δ + {(w, A)} + {(w, B)}⟩ →
-      PrintedLILPrimeDeriv ⟨R, Γ, Δ + {(w, A.or B)}⟩
+      DraftLILPrimeDeriv ⟨R, Γ, Δ + {(w, A)} + {(w, B)}⟩ →
+      DraftLILPrimeDeriv ⟨R, Γ, Δ + {(w, A.or B)}⟩
   | andL {A B : IntFormula P} {w : L} {R Γ Δ} :
-      PrintedLILPrimeDeriv ⟨R, Γ + {(w, A)} + {(w, B)}, Δ⟩ →
-      PrintedLILPrimeDeriv ⟨R, Γ + {(w, A.and B)}, Δ⟩
-  | andR {A B : IntFormula P} {w : L} {R Γ Δ} : PrintedLILPrimeDeriv ⟨R, Γ, Δ + {(w, A)}⟩ →
-      PrintedLILPrimeDeriv ⟨R, Γ, Δ + {(w, B)}⟩ → PrintedLILPrimeDeriv ⟨R, Γ, Δ + {(w, A.and B)}⟩
+      DraftLILPrimeDeriv ⟨R, Γ + {(w, A)} + {(w, B)}, Δ⟩ →
+      DraftLILPrimeDeriv ⟨R, Γ + {(w, A.and B)}, Δ⟩
+  | andR {A B : IntFormula P} {w : L} {R Γ Δ} : DraftLILPrimeDeriv ⟨R, Γ, Δ + {(w, A)}⟩ →
+      DraftLILPrimeDeriv ⟨R, Γ, Δ + {(w, B)}⟩ → DraftLILPrimeDeriv ⟨R, Γ, Δ + {(w, A.and B)}⟩
   | impL {A B : IntFormula P} {w u : L} {R Γ Δ} :
-      PrintedLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)} + {(u, B)}, Δ⟩ →
-      PrintedLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)}, Δ + {(u, A)}⟩ →
-      PrintedLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)}, Δ⟩
+      DraftLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)} + {(u, B)}, Δ⟩ →
+      DraftLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)}, Δ + {(u, A)}⟩ →
+      DraftLILPrimeDeriv ⟨R + {(w, u)}, Γ + {(w, A.imp B)}, Δ⟩
   | pImpL {A B : IntFormula P} {w u : L} {R Γ Δ} : DirectedPath R w u →
-      PrintedLILPrimeDeriv ⟨R, Γ + {(w, A.imp B)} + {(u, B)}, Δ⟩ →
-      PrintedLILPrimeDeriv ⟨R, Γ + {(w, A.imp B)}, Δ + {(u, A)}⟩ →
-      PrintedLILPrimeDeriv ⟨R, Γ + {(w, A.imp B)}, Δ⟩
-
+      DraftLILPrimeDeriv ⟨R, Γ + {(w, A.imp B)} + {(u, B)}, Δ⟩ →
+      DraftLILPrimeDeriv ⟨R, Γ + {(w, A.imp B)}, Δ + {(u, A)}⟩ →
+      DraftLILPrimeDeriv ⟨R, Γ + {(w, A.imp B)}, Δ⟩
 private lemma not_occurs_bot_imp_singleton {w u : L} (hne : u ≠ w) (p : P) :
     ¬ (LILSeq.mk 0 0 (0 + {(w, IntFormula.bot.imp (.var p))})).occurs u := by
   simp [LILSeq.occurs, hne.symm]
-/-- In printed $\mathsf{L(IL)}$ (with $\mathsf{ref}$), $\emptyset \Rightarrow w : \bot \supset p$
-is derivable using any distinct label `u ≠ w`. -/
-theorem printedLILDeriv_bot_imp_var (w u : L) (hne : u ≠ w) (p : P) :
-    PrintedLILDeriv ⟨0, 0, {(w, IntFormula.bot.imp (.var p))}⟩ := by
-  simpa using PrintedLILDeriv.impR (not_occurs_bot_imp_singleton hne p)
-    (PrintedLILDeriv.ref u (PrintedLILDeriv.botL u u (0 + {(w, u)}) 0 (0 + {(u, .var p)})))
-/-- In repaired $\mathsf{L'(IL)}$, $\emptyset \Rightarrow w : \bot \supset p$ is derivable. -/
+/-- In the earlier-draft $\mathsf{L(IL)}$ variant (with $\mathsf{ref}$),
+$\emptyset \Rightarrow w : \bot \supset p$ is derivable using any distinct label `u ≠ w`. -/
+theorem draftLILDeriv_bot_imp_var (w u : L) (hne : u ≠ w) (p : P) :
+    DraftLILDeriv ⟨0, 0, {(w, IntFormula.bot.imp (.var p))}⟩ := by
+  simpa using DraftLILDeriv.impR (not_occurs_bot_imp_singleton hne p)
+    (DraftLILDeriv.ref u (DraftLILDeriv.botL u u (0 + {(w, u)}) 0 (0 + {(u, .var p)})))
+/-- In $\mathsf{L'(IL)}$ (`main_BSL.tex`, `fig:labeled-calculus-Int`),
+$\emptyset \Rightarrow w : \bot \supset p$ is derivable. -/
 theorem lilPrimeDeriv_bot_imp_var (w u : L) (hne : u ≠ w) (p : P) :
     Nonempty (LILPrimeDeriv ⟨0, 0, {(w, IntFormula.bot.imp (.var p))}⟩) := by
   refine ⟨?_⟩
@@ -1443,8 +1435,8 @@ private def BotImpInv (p : P) (S : LILSeq P L) : Prop :=
   (∀ x A, (x, A) ∈ S.ant → A = .bot ∧ ∀ y, (x, y) ∉ S.rels) ∧
   (∀ x B, (x, B) ∈ S.suc → B = IntFormula.bot.imp (.var p) ∨ B = .var p) ∧
   (∀ x, (x, .bot) ∈ S.ant → (x, IntFormula.bot.imp (.var p)) ∉ S.suc)
-private lemma not_printedLILPrimeDeriv_of_inv {p : P} {S : LILSeq P L}
-    (d : PrintedLILPrimeDeriv S) (hinv : BotImpInv p S) : False := by
+private lemma not_draftLILPrimeDeriv_of_inv {p : P} {S : LILSeq P L}
+    (d : DraftLILPrimeDeriv S) (hinv : BotImpInv p S) : False := by
   induction d with
   | id q w _ _ _ _ | rId q w _ _ _ _ _ => cases (hinv.1 w (.var q) (by simp)).1
   | botL w u _ _ _ => exact (hinv.1 w .bot (by simp)).2 u (by simp)
@@ -1459,14 +1451,13 @@ private lemma not_printedLILPrimeDeriv_of_inv {p : P} {S : LILSeq P L}
           exact hinv.2.2 x hxC' (by simp)
         · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Multiset.mem_singleton.mp hxC')
           refine ⟨rfl, fun y hy ↦ (Multiset.mem_add.mp hy).elim
-            (fun hy' ↦ (hf.1 (x, y) hy').1 rfl) fun hy' ↦ ?_⟩
-          exact hf.2.2 (w, IntFormula.bot.imp (.var p)) (by simp)
-            (Prod.mk.inj (Multiset.mem_singleton.mp hy')).1.symm
+            (fun hy' ↦ (hf.1 (x, y) hy').1 rfl) fun hy' ↦ hf.2.2 (w, IntFormula.bot.imp (.var p))
+              (by simp) (Prod.mk.inj (Multiset.mem_singleton.mp hy')).1.symm⟩
       · exact (Multiset.mem_add.mp hxC).elim (fun h ↦ hinv.2.1 x C (by simp [h]))
           (fun h ↦ Or.inr (Prod.mk.inj (Multiset.mem_singleton.mp h)).2)
       · rcases Multiset.mem_add.mp hxI with hxI' | hxI'
-        · exact (Multiset.mem_add.mp hxB).elim (fun h ↦ hinv.2.2 x h (by simp [hxI']))
-            fun h ↦ hf.2.2 (x, IntFormula.bot.imp (.var p)) (by simp [hxI'])
+        · exact (Multiset.mem_add.mp hxB).elim (fun h ↦ hinv.2.2 x h (by simp [hxI'])) fun h ↦
+            hf.2.2 (x, IntFormula.bot.imp (.var p)) (by simp [hxI'])
               (Prod.mk.inj (Multiset.mem_singleton.mp h)).1
         · cases (Prod.mk.inj (Multiset.mem_singleton.mp hxI')).2
     · cases hEq
@@ -1476,14 +1467,26 @@ private lemma not_printedLILPrimeDeriv_of_inv {p : P} {S : LILSeq P L}
   | @andR A B w _ _ _ _ _ _ _ => rcases hinv.2.1 w (A.and B) (by simp) with h | h <;> cases h
   | @impL A B w _ _ _ _ _ _ _ _ | @pImpL A B w _ _ _ _ _ _ _ _ _ =>
     cases (hinv.1 w (A.imp B) (by simp)).1
-/-- Counterexample for Erratum 2 (`main.tex:2368`, Lemma `lem:refine-labeled-int`): under the
-printed $(\bot_l)$ rule requiring $w \leq u$, $\emptyset \Rightarrow w : \bot \supset p$ has NO
-derivation in $\mathsf{L'(IL)}$. -/
+/-- Counterexample for the earlier-draft $(\bot_l)$ variant requiring $w \leq u$ (already corrected
+in `arXiv:2312.03426v2`): under that variant, $\emptyset \Rightarrow w : \bot \supset p$ has
+NO derivation in $\mathsf{L'(IL)}$. -/
+theorem not_draftLILPrimeDeriv_bot_imp_var (w : L) (p : P) :
+    IsEmpty (DraftLILPrimeDeriv ⟨0, 0, {(w, IntFormula.bot.imp (.var p))}⟩) :=
+  ⟨fun d ↦ not_draftLILPrimeDeriv_of_inv d ⟨fun _ _ h ↦ (Multiset.notMem_zero _ h).elim,
+    fun _ _ h ↦ Or.inl (Prod.mk.inj (Multiset.mem_singleton.mp h)).2,
+    fun _ h ↦ (Multiset.notMem_zero _ h).elim⟩⟩
+/-- Compatibility alias for `DraftLILDeriv`. -/
+abbrev PrintedLILDeriv {P : Type u} {L : Type v} : LILSeq P L → Prop := DraftLILDeriv
+/-- Compatibility alias for `DraftLILPrimeDeriv`. -/
+abbrev PrintedLILPrimeDeriv {P : Type u} {L : Type v} : LILSeq P L → Type (max u v) :=
+  DraftLILPrimeDeriv
+/-- Compatibility alias for `draftLILDeriv_bot_imp_var`. -/
+theorem printedLILDeriv_bot_imp_var (w u : L) (hne : u ≠ w) (p : P) :
+    PrintedLILDeriv ⟨0, 0, {(w, IntFormula.bot.imp (.var p))}⟩ :=
+  draftLILDeriv_bot_imp_var w u hne p
+/-- Compatibility alias for `not_draftLILPrimeDeriv_bot_imp_var`. -/
 theorem not_printedLILPrimeDeriv_bot_imp_var (w : L) (p : P) :
     IsEmpty (PrintedLILPrimeDeriv ⟨0, 0, {(w, IntFormula.bot.imp (.var p))}⟩) :=
-  ⟨fun d ↦ not_printedLILPrimeDeriv_of_inv d
-    ⟨fun _ _ h ↦ (Multiset.notMem_zero _ h).elim,
-      fun _ _ h ↦ Or.inl (Prod.mk.inj (Multiset.mem_singleton.mp h)).2,
-      fun _ h ↦ (Multiset.notMem_zero _ h).elim⟩⟩
-end PrintedBotLErratum
+  not_draftLILPrimeDeriv_bot_imp_var w p
+end DraftBotLVariant
 end Papers.arxiv_2312_03426

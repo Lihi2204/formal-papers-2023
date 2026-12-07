@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mike R Jeffrey, "Elementary catastrophes
    underlying bifurcations of vector fields and PDEs", arXiv:2310.14818,
-   https://arxiv.org/abs/2310.14818v1, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
+   https://arxiv.org/abs/2310.14818v2, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalization of primary catastrophe forms, full-subrank characterization and
 dimension reduction, exact `\mathcal{B}`- and `\mathcal{G}`-determinant formulas, and
 genuine-carrier counterexamples to source exponent and subrank slips
 from Mike R. Jeffrey, *Elementary catastrophes underlying bifurcations of vector fields and PDEs*
-(`arXiv:2310.14818v1`), under standard Lean axioms.
+(`arXiv:2310.14818v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ from Mike R. Jeffrey, *Elementary catastrophes underlying bifurcations of vector
 
 ## Source correspondence
 
-* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v1`): Sections
+* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v2`): Sections
   `\label{sec:intro}` (`\label{primary}`, lines 202–210), `\label{sec:bg}` (lines 545–549), and
   `\label{sec:Gfull}` (`\label{primaryBG}`, lines 854–875).
 

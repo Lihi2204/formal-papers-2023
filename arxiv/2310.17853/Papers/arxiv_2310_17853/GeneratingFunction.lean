@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Rahman polynomials",
-   arXiv:2310.17853 (arXiv:2310.17853v1), https://arxiv.org/abs/2310.17853, DOI:
+   arXiv:2310.17853 (arXiv:2310.17853v2), https://arxiv.org/abs/2310.17853, DOI:
    https://doi.org/10.1007/s11139-024-00966-8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 Mizukawa's generating function, hypergeometric duality and column-permutation symmetry, degree-one
 evaluation and parameter recovery, multinomial moments, orthogonality, squared norms, and basis
-completeness for Ryu Sasaki, *Rahman polynomials*, `arXiv:2310.17853v1`, formalized under standard
+completeness for Ryu Sasaki, *Rahman polynomials*, `arXiv:2310.17853v2`, formalized under standard
 Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ Lean axioms.
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2310.17853v1`):
+Source file: `main.tex` (`arXiv:2310.17853v2`):
 
 - `\label{Pm}`, `\label{aurel}` (`main.tex:479-514`):
   `rahmanHypergeom_zero_left`, `rahmanHypergeom_zero_right`, `rahmanGenFun_eq_sum`.

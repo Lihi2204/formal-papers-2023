@@ -1,5 +1,7 @@
 # Attractor for Minimal Iterated Function Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Aliasghar Sarizadeh
 - **Source**: `arXiv:2303.12349v1` (*Collectanea Mathematica*, DOI `10.1007/s13348-023-00422-8`, compiled source `Attractor_for_minimal_IFSs.tex`)
 - **Umbrella module**: `Papers.arxiv_2303_12349` (`Papers/arxiv_2303_12349.lean`)

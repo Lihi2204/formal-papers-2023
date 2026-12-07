@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2307.00303"
     source_category: "arxiv"
     arxiv: "2307.00303"
+    arxiv_version: "v1"
     submitted_date: "2023-07-01"
     doi: "10.1142/S2811007224500056"
     venue: "Mathematics Open 2024"

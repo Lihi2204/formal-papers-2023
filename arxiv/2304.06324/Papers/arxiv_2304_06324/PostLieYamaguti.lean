@@ -18,67 +18,65 @@ public import PaperLib.Algebra.NonAssociative.LieYamaguti.PostLieYamaguti
 
 This module formalizes Section 4 of Jia Zhao, Senrong Xu, and Yu Qiao,
 *"Post Lie-Yamaguti algebras, relative Rota-Baxter operators of nonzero weights, and their
-deformations"* (`arXiv:2304.06324`), on the canonical bundled carriers
+deformations"* (`arXiv:2304.06324v1`), on the canonical bundled carriers
 `LieYamaguti.PostAlgebra`, `LieYamaguti.PostHom`, `LieYamaguti.PostEquiv`, `LieYamaguti.Action`,
 `LieYamaguti.RBOHom`, `LieYamaguti.RBOEquiv`, `LieYamaguti.IsRelativeRotaBaxterOp`, and
 `LieYamaguti.FourDimNonLie`, under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2304.06324».postLieYamaguti_auxiliary_operations`,
-  `Papers.«arxiv-2304.06324».postLieYamaguti_defining_identities`,
-  `Papers.«arxiv-2304.06324».postLieYamaguti_derived_identities`: auxiliary operations (`starAssoc`,
+- `Papers.arxiv_2304_06324.postLieYamaguti_auxiliary_operations`,
+  `Papers.arxiv_2304_06324.postLieYamaguti_defining_identities`,
+  `Papers.arxiv_2304_06324.postLieYamaguti_derived_identities`: auxiliary operations (`starAssoc`,
   `postD`, `subBracket`, `subTriple`) and the repaired defining system `(PLY1)`–`(PLY8)` of
   `LieYamaguti.PostAlgebra` (Definition 4.1).
-- `Papers.«arxiv-2304.06324».PreLieYamagutiAlgebra`,
-  `Papers.«arxiv-2304.06324».PreLieYamagutiAlgebra.ofAbelianPostAlgebra`,
-  `Papers.«arxiv-2304.06324».PreLieYamagutiAlgebra.toPostAlgebra`,
-  `Papers.«arxiv-2304.06324».abelianPostAlgebraEquivPreLie`,
-  `Papers.«arxiv-2304.06324».isAbelianPostAlgebraEquivSigmaPreLie`,
-  `Papers.«arxiv-2304.06324».repRBOZeroPreLieYamaguti`,
-  `Papers.«arxiv-2304.06324».actionRBOZeroPreLieYamaguti`: bundled pre-Lie–Yamaguti algebras,
+- `Papers.arxiv_2304_06324.PreLieYamagutiAlgebra`,
+  `Papers.arxiv_2304_06324.PreLieYamagutiAlgebra.ofAbelianPostAlgebra`,
+  `Papers.arxiv_2304_06324.PreLieYamagutiAlgebra.toPostAlgebra`,
+  `Papers.arxiv_2304_06324.abelianPostAlgebraEquivPreLie`,
+  `Papers.arxiv_2304_06324.isAbelianPostAlgebraEquivSigmaPreLie`,
+  `Papers.arxiv_2304_06324.repRBOZeroPreLieYamaguti`,
+  `Papers.arxiv_2304_06324.actionRBOZeroPreLieYamaguti`: bundled pre-Lie–Yamaguti algebras,
   their exact equivalence with abelian-underlying post-Lie–Yamaguti algebras, and their descent
   construction from weight-zero relative Rota–Baxter operators (Remark 4.2).
-- `Papers.«arxiv-2304.06324».postHom_characterization`,
-  `Papers.«arxiv-2304.06324».postEquivOfBijective`,
-  `Papers.«arxiv-2304.06324».postHom_bijective_iff_exists_equiv`: homomorphisms and isomorphisms
+- `Papers.arxiv_2304_06324.postHom_characterization`,
+  `Papers.arxiv_2304_06324.postEquivOfBijective`,
+  `Papers.arxiv_2304_06324.postHom_bijective_iff_exists_equiv`: homomorphisms and isomorphisms
   of post-Lie–Yamaguti algebras (Definition 4.3).
-- `Papers.«arxiv-2304.06324».subAdjacent_structure_and_rbo`,
-  `Papers.«arxiv-2304.06324».subAdjacentHom_functorial`,
-  `Papers.«arxiv-2304.06324».subAdjacentEquiv_functorial`: sub-adjacent Lie–Yamaguti algebra `A^c`,
+- `Papers.arxiv_2304_06324.subAdjacent_structure_and_rbo`,
+  `Papers.arxiv_2304_06324.subAdjacentHom_functorial`,
+  `Papers.arxiv_2304_06324.subAdjacentEquiv_functorial`: sub-adjacent Lie–Yamaguti algebra `A^c`,
   canonical action `(L, R)` on `A`, weight-`1` relative Rota–Baxter identity map, and functoriality
   under homomorphisms and equivalences (Theorem 4.4 and Corollary 4.5).
-- `Papers.«arxiv-2304.06324».rbo_induces_postLieYamaguti`,
-  `Papers.«arxiv-2304.06324».subAdjacent_rboPostAlgebra_roundTrip`,
-  `Papers.«arxiv-2304.06324».descent_structure_and_hom`,
-  `Papers.«arxiv-2304.06324».rboHom_toPostHom_and_toDescentHom`,
-  `Papers.«arxiv-2304.06324».rboEquiv_toPostEquiv_and_toDescentEquiv`: post-Lie–Yamaguti algebra
+- `Papers.arxiv_2304_06324.rbo_induces_postLieYamaguti`,
+  `Papers.arxiv_2304_06324.subAdjacent_rboPostAlgebra_roundTrip`,
+  `Papers.arxiv_2304_06324.descent_structure_and_hom`,
+  `Papers.arxiv_2304_06324.rboHom_toPostHom_and_toDescentHom`,
+  `Papers.arxiv_2304_06324.rboEquiv_toPostEquiv_and_toDescentEquiv`: post-Lie–Yamaguti algebra
   and descent Lie–Yamaguti algebra of a weight-`1` relative Rota–Baxter operator, round-trip
   recovery, and functoriality for morphisms and equivalences of relative Rota–Baxter operators
   (Theorem 4.6, Corollary 4.7, and Proposition 4.8).
-- `Papers.«arxiv-2304.06324».fourDimPostAlgebra`,
-  `Papers.«arxiv-2304.06324».fourDimPreLieYamagutiAlgebra`,
-  `Papers.«arxiv-2304.06324».fourDimPostAlgebra_nondegenerate`: concrete non-degenerate
+- `Papers.arxiv_2304_06324.fourDimPostAlgebra`,
+  `Papers.arxiv_2304_06324.fourDimPreLieYamagutiAlgebra`,
+  `Papers.arxiv_2304_06324.fourDimPostAlgebra_nondegenerate`: concrete non-degenerate
   post-Lie–Yamaguti and pre-Lie–Yamaguti witnesses on `LieYamaguti.FourDimNonLie ℤ`.
 
 ## Source correspondence
 
-- `main.tex` lines 787–807 (`\label{post1}`, `\label{post3}`,
-  `\label{post5}`, `\label{post6}`, `\label{post8}`, `\label{sub1}`, `\label{sub2}`,
-  `\label{dbra}`): Definition 4.1.
+- `main.tex` lines 787–807: Definition 4.1.
 - `main.tex` lines 809–811: Remark 4.2.
 - `main.tex` lines 813–819: Definition 4.3.
-- `main.tex` lines 822–868 (`\label{thm:sub}`): Theorem 4.4.
-- `main.tex` lines 870–873 (`\label{homosub}`): Corollary 4.5.
-- `main.tex` lines 876–906 (`\label{underlying}`): Theorem 4.6.
-- `main.tex` lines 909–917 (`\label{cor:des}`): Corollary 4.7.
-- `main.tex` lines 919–938 (`\label{homopost}`): Proposition 4.8.
+- `main.tex` lines 822–868: Theorem 4.4.
+- `main.tex` lines 870–873: Corollary 4.5.
+- `main.tex` lines 876–906: Theorem 4.6.
+- `main.tex` lines 909–917: Corollary 4.7.
+- `main.tex` lines 919–938: Proposition 4.8.
 
 ## Formalization notes
 
 - The repaired `(PLY4)`–`(PLY6)` axioms and ternary centrality `{x, y, z} ∈ C(A)` (as well as the
-  `\label{homopost}` display typo at `main.tex:926–927`) are verified in
-  `Papers/arxiv-2304-06324/Errata.lean` and documented in `README.md` (`## Formalization Notes`).
+  Proposition 4.8 display typo at `main.tex:926–927`) are verified in
+  `Papers/arxiv_2304_06324/Errata.lean` and documented in `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -229,8 +227,7 @@ def preStarAssoc (Pre : PreLieYamagutiAlgebra R A) : A →ₗ[R] A →ₗ[R] A �
 /-- Definitional characterization of `Pre.preStarAssoc`. -/
 theorem preStarAssoc_def (Pre : PreLieYamagutiAlgebra R A) :
     (fun x y z ↦ Pre.preStarAssoc x y z) =
-      fun x y z ↦ Pre.preMul (Pre.preMul x y) z - Pre.preMul x (Pre.preMul y z) := by
-  rfl
+      fun x y z ↦ Pre.preMul (Pre.preMul x y) z - Pre.preMul x (Pre.preMul y z) := by rfl
 
 /-- Evaluation formula for `Pre.preStarAssoc`. -/
 @[simp, grind =] theorem preStarAssoc_apply (Pre : PreLieYamagutiAlgebra R A) (x y z : A) :
@@ -264,8 +261,7 @@ theorem preD_def (Pre : PreLieYamagutiAlgebra R A) :
     (fun x y z ↦ Pre.preD x y z) =
       fun x y z ↦
         Pre.preTriple z y x - Pre.preTriple z x y +
-          Pre.preStarAssoc y x z - Pre.preStarAssoc x y z := by
-  rfl
+          Pre.preStarAssoc y x z - Pre.preStarAssoc x y z := by rfl
 
 /-- Evaluation formula for `Pre.preD`. -/
 @[simp, grind =] theorem preD_apply (Pre : PreLieYamagutiAlgebra R A) (x y z : A) :
@@ -283,8 +279,7 @@ def preSubBracket (Pre : PreLieYamagutiAlgebra R A) : A →ₗ[R] A →ₗ[R] A 
 
 /-- Definitional characterization of `Pre.preSubBracket`. -/
 theorem preSubBracket_def (Pre : PreLieYamagutiAlgebra R A) :
-    (fun x y ↦ Pre.preSubBracket x y) = fun x y ↦ Pre.preMul x y - Pre.preMul y x := by
-  rfl
+    (fun x y ↦ Pre.preSubBracket x y) = fun x y ↦ Pre.preMul x y - Pre.preMul y x := by rfl
 
 /-- Evaluation formula for `Pre.preSubBracket`. -/
 @[simp, grind =] theorem preSubBracket_apply (Pre : PreLieYamagutiAlgebra R A) (x y : A) :
@@ -313,8 +308,7 @@ def preSubTriple (Pre : PreLieYamagutiAlgebra R A) : A →ₗ[R] A →ₗ[R] A �
 /-- Definitional characterization of `Pre.preSubTriple`. -/
 theorem preSubTriple_def (Pre : PreLieYamagutiAlgebra R A) :
     (fun x y z ↦ Pre.preSubTriple x y z) =
-      fun x y z ↦ Pre.preD x y z + Pre.preTriple x y z - Pre.preTriple y x z := by
-  rfl
+      fun x y z ↦ Pre.preD x y z + Pre.preTriple x y z - Pre.preTriple y x z := by rfl
 
 /-- Evaluation formula for `Pre.preSubTriple`. -/
 @[simp, grind =] theorem preSubTriple_apply (Pre : PreLieYamagutiAlgebra R A) (x y z : A) :
@@ -466,22 +460,28 @@ theorem toPostAlgebra_def (Pre : PreLieYamagutiAlgebra R A) {LY : LieYamaguti.Al
 @[simp] theorem toPostAlgebra_toAlgebra (Pre : PreLieYamagutiAlgebra R A)
     {LY : LieYamaguti.Algebra R A} (hLY : LY.IsAbelian) :
     (Pre.toPostAlgebra hLY).toAlgebra = LY :=
-  LieYamaguti.PostAlgebra.ofIsAbelian_toAlgebra hLY _ _ _ _ _ _ _
+  LieYamaguti.PostAlgebra.ofIsAbelian_toAlgebra hLY Pre.preMul Pre.preTriple
+    Pre.preTriple_subBracket_mid' Pre.preTriple_subBracket_right'
+    Pre.subTriple_preMul' Pre.preTriple_subTriple_right' Pre.preD_preTriple'
 
 @[simp] theorem toPostAlgebra_postMul (Pre : PreLieYamagutiAlgebra R A)
     {LY : LieYamaguti.Algebra R A} (hLY : LY.IsAbelian) :
     (Pre.toPostAlgebra hLY).postMul = Pre.preMul :=
-  LieYamaguti.PostAlgebra.ofIsAbelian_postMul hLY _ _ _ _ _ _ _
+  LieYamaguti.PostAlgebra.ofIsAbelian_postMul hLY Pre.preMul Pre.preTriple
+    Pre.preTriple_subBracket_mid' Pre.preTriple_subBracket_right'
+    Pre.subTriple_preMul' Pre.preTriple_subTriple_right' Pre.preD_preTriple'
 
 @[simp] theorem toPostAlgebra_postTriple (Pre : PreLieYamagutiAlgebra R A)
     {LY : LieYamaguti.Algebra R A} (hLY : LY.IsAbelian) :
     (Pre.toPostAlgebra hLY).postTriple = Pre.preTriple :=
-  LieYamaguti.PostAlgebra.ofIsAbelian_postTriple hLY _ _ _ _ _ _ _
+  LieYamaguti.PostAlgebra.ofIsAbelian_postTriple hLY Pre.preMul Pre.preTriple
+    Pre.preTriple_subBracket_mid' Pre.preTriple_subBracket_right'
+    Pre.subTriple_preMul' Pre.preTriple_subTriple_right' Pre.preD_preTriple'
 
 /-- The underlying Lie–Yamaguti algebra of `Pre.toPostAlgebra hLY` is abelian. -/
 theorem toPostAlgebra_isAbelian (Pre : PreLieYamagutiAlgebra R A) {LY : LieYamaguti.Algebra R A}
     (hLY : LY.IsAbelian) : (Pre.toPostAlgebra hLY).toAlgebra.IsAbelian := by
-  rw [toPostAlgebra_toAlgebra]
+  rw [Pre.toPostAlgebra_toAlgebra]
   exact hLY
 
 /-- Canonical realization of `Pre : PreLieYamagutiAlgebra R A` as a post-Lie–Yamaguti algebra
@@ -492,7 +492,8 @@ def toTrivialPostAlgebra (Pre : PreLieYamagutiAlgebra R A) : LieYamaguti.PostAlg
 /-- Definitional characterization of `PreLieYamagutiAlgebra.toTrivialPostAlgebra`. -/
 theorem toTrivialPostAlgebra_def (Pre : PreLieYamagutiAlgebra R A) :
     Pre.toTrivialPostAlgebra =
-      Pre.toPostAlgebra (LieYamaguti.Algebra.isAbelian_trivial (R := R) (G := A)) := by rfl
+      Pre.toPostAlgebra (LieYamaguti.Algebra.isAbelian_trivial (R := R) (G := A)) :=
+  Eq.refl Pre.toTrivialPostAlgebra
 
 @[simp] theorem toTrivialPostAlgebra_toAlgebra (Pre : PreLieYamagutiAlgebra R A) :
     Pre.toTrivialPostAlgebra.toAlgebra = LieYamaguti.Algebra.trivial R A :=
@@ -873,7 +874,7 @@ variable {R : Type u} {A₁ : Type v} {A₂ : Type w} {A₃ : Type w₁} [CommRi
 variable [AddCommGroup A₁] [Module R A₁] [AddCommGroup A₂] [Module R A₂]
 variable [AddCommGroup A₃] [Module R A₃]
 
-/-- **Theorem 4.4 (`\label{thm:sub}`, `main.tex:822–831`)**: every post-Lie–Yamaguti `R`-algebra
+/-- **Theorem 4.4 (`main.tex:822–831`)**: every post-Lie–Yamaguti `R`-algebra
 `P : LieYamaguti.PostAlgebra R A₁` induces:
 1. the sub-adjacent Lie–Yamaguti algebra `P.subAdjacent` (`A^c`) with brackets `[x, y]_C` and
    `⟪x, y, z⟫_C`,
@@ -892,7 +893,7 @@ theorem subAdjacent_structure_and_rbo (P : LieYamaguti.PostAlgebra R A₁) :
     P.subAdjacentAction_theta_apply, P.subAdjacentAction_derivOp_apply,
     P.isRelativeRotaBaxterOp_id⟩
 
-/-- **Corollary 4.5 (`\label{homosub}`, `main.tex:870–873`)**: functoriality of the sub-adjacent
+/-- **Corollary 4.5 (`main.tex:870–873`)**: functoriality of the sub-adjacent
 Lie–Yamaguti algebra on post-Lie–Yamaguti homomorphisms: every `φ : LieYamaguti.PostHom P₁ P₂`
 induces a Lie–Yamaguti homomorphism `φ.toSubAdjacentHom : LieYamaguti.Hom P₁.subAdjacent
 P₂.subAdjacent`, preserving identities and compositions. -/
@@ -934,7 +935,7 @@ variable {R : Type u} {G : Type v} {H : Type w} [CommRing R]
 variable [AddCommGroup G] [Module R G] [AddCommGroup H] [Module R H]
 variable {LYG : LieYamaguti.Algebra R G} {LYH : LieYamaguti.Algebra R H}
 
-/-- **Theorem 4.6 (`\label{underlying}`, `main.tex:876–906`)**: every weight-`1` relative
+/-- **Theorem 4.6 (`main.tex:876–906`)**: every weight-`1` relative
 Rota–Baxter operator `T : H →ₗ[R] G` with respect to `act : LieYamaguti.Action LYG LYH` induces a
 post-Lie–Yamaguti algebra `act.rboPostAlgebra T hT` on `H` extending `LYH` with
 `u * v = act.rho (T u) v`, `{u, v, w} = act.theta (T v) (T w) u`, and
@@ -955,7 +956,7 @@ theorem subAdjacent_rboPostAlgebra_roundTrip {A : Type v} [AddCommGroup A] [Modu
     P.subAdjacentAction.rboPostAlgebra LinearMap.id P.isRelativeRotaBaxterOp_id = P :=
   P.rboPostAlgebra_subAdjacentAction_id
 
-/-- **Corollary 4.7 (`\label{cor:des}`, `main.tex:909–917`)**: every weight-`1` relative
+/-- **Corollary 4.7 (`main.tex:909–917`)**: every weight-`1` relative
 Rota–Baxter operator `T : H →ₗ[R] G` with respect to `act` defines the descent Lie–Yamaguti
 algebra `act.descentAlgebra T hT` (`H_T`) on `H`, coinciding with `(act.rboPostAlgebra T
 hT).subAdjacent`, and `T` itself is a Lie–Yamaguti homomorphism `act.descentHom T hT :
@@ -977,7 +978,7 @@ theorem descent_structure_and_hom (act : LieYamaguti.Action LYG LYH) (T : H →�
     fun u v w ↦ by
       simpa only [act.descentHom_apply T hT] using (act.descentHom T hT).map_triple u v w⟩
 
-/-- **Proposition 4.8 (`\label{homopost}`, `main.tex:919–938`) — homomorphism part**: every
+/-- **Proposition 4.8 (`main.tex:919–938`) — homomorphism part**: every
 homomorphism `φ : LieYamaguti.RBOHom act T' T` between weight-`1` relative Rota–Baxter operators
 induces a post-Lie–Yamaguti homomorphism `φ.toPostHom hT' hT : LieYamaguti.PostHom
 (act.rboPostAlgebra T' hT') (act.rboPostAlgebra T hT)` and a descent Lie–Yamaguti homomorphism
@@ -999,7 +1000,7 @@ theorem rboHom_toPostHom_and_toDescentHom (act : LieYamaguti.Action LYG LYH)
     LieYamaguti.RBOHom.toPostHom_comp φ ψ hT₁ hT₂ hT₃, ψ.toDescentHom_apply hT₁ hT₂,
     ψ.descentHom_comp_toDescentHom hT₁ hT₂⟩
 
-/-- **Proposition 4.8 (`\label{homopost}`, `main.tex:919–938`) — isomorphism part**: every
+/-- **Proposition 4.8 (`main.tex:919–938`) — isomorphism part**: every
 equivalence `e : LieYamaguti.RBOEquiv act T' T` between weight-`1` relative Rota–Baxter operators
 induces a post-Lie–Yamaguti equivalence `e.toPostEquiv hT' hT` and a descent Lie–Yamaguti
 equivalence `e.toDescentEquiv hT' hT`. -/

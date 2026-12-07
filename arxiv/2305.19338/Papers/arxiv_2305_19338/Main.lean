@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -35,7 +35,7 @@ import Papers.arxiv_2305_19338.TypeIII
 # Main Theorems for Non-Uniform Distributions on Union-Closed and Intersection-Closed Families
 
 This module formalizes Section 1 of Masoud Zargar, *"The union-closed sets conjecture for
-non-uniform distributions"* (`arXiv:2305.19338v1`), assembling the three-type minimization
+non-uniform distributions"* (`arXiv:2305.19338v2`), assembling the three-type minimization
 theorems and entropy difference identity under standard Lean axioms.
 
 ## Main declarations
@@ -57,14 +57,14 @@ theorems and entropy difference identity under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2305.19338v1`, lines 179–180): Conjecture `\ref{ucconj}` via
+* Section 1 (`arXiv:2305.19338v2`, lines 179–180): Conjecture `\ref{ucconj}` via
   `Finset.FranklUnionClosedConjecture` (`ucconj_iff_ne_singleton_empty`).
-* Section 1 (`arXiv:2305.19338v1`, lines 194–208): `mainthmA`, `mainthm`, `maincor_fin`,
+* Section 1 (`arXiv:2305.19338v2`, lines 194–208): `mainthmA`, `mainthm`, `maincor_fin`,
   `maincor`, `maincor_fin_unionClosed`, `maincor_unionClosed`.
-* Section 1 (`arXiv:2305.19338v1`, lines 214–225): `maxwellBoltzmannFreq_eq`,
+* Section 1 (`arXiv:2305.19338v2`, lines 214–225): `maxwellBoltzmannFreq_eq`,
   `inverseTemp_ge_log_five_div_two`, `maincor_maxwellBoltzmann`, `ucconj_iff_infClosed`,
   `ucconj_iff_infClosed_forall_type`, `ucconj_iff_weightedFreq_one`.
-* Section 1 (`arXiv:2305.19338v1`, lines 279–296): `functionalthm`, `mainprop`, and the entropy
+* Section 1 (`arXiv:2305.19338v2`, lines 279–296): `functionalthm`, `mainprop`, and the entropy
   contradiction proving `mainthm`.
 
 ## Formalization Notes
@@ -84,7 +84,7 @@ section MainResults
 
 /-- **Theorem `\ref{functionalthm}`**: for integers `k ≥ 5` and `1 ≤ m ≤ √k`, and for
 `0 < φ < 1 / 2`, every probability measure `μ ∈ M_φ` satisfies `F_{k,m}(μ) > 0`
-(`arXiv:2305.19338v1`, Section 1, lines 279–280). -/
+(`arXiv:2305.19338v2`, Section 1, lines 279–280). -/
 theorem functionalthm {k m : ℕ} (hk : 5 ≤ k) (hm1 : 1 ≤ m) (hm2 : (m : ℝ) ≤ Real.sqrt k)
     {φ : ℝ} (hφ0 : 0 < φ) (hφ1 : φ < 1 / 2)
     {μ : ProbabilityMeasure (Set.Icc (0 : ℝ) 1)} (hμ : μ ∈ M_phi φ) :
@@ -116,7 +116,7 @@ private lemma unifEnlarged_real_coord_zero {n : ℕ} (k m : Fin n → ℕ)
 /-- **Corollary `\ref{mainprop}`**: if `kᵢ ≥ 5`, `1 ≤ mᵢ ≤ √kᵢ`, and
 `0 < kᵢ P[Xᵢ = 0] < 1 / 2` under the uniform distribution on `EnlargedFamily k m ℱ`, then
 `H(Xᵢ | X_{<i}) < H(Xᵢ Yᵢ | X_{<i}, Y_{<i})`
-(`arXiv:2305.19338v1`, Section 1, lines 282–287). -/
+(`arXiv:2305.19338v2`, Section 1, lines 282–287). -/
 theorem mainprop {n : ℕ} {k m : Fin n → ℕ} (hk : ∀ l, 1 ≤ k l) (hm : ∀ l, 1 ≤ m l)
     {ℱ : Finset (Finset (Fin n))} (hne : ℱ.Nonempty) (i : Fin n)
     (hki : 5 ≤ k i) (hmi2 : (m i : ℝ) ≤ Real.sqrt (k i))
@@ -133,7 +133,7 @@ theorem mainprop {n : ℕ} {k m : Fin n → ℕ} (hk : ∀ l, 1 ≤ k l) (hm : �
 
 /-- **Theorem `\ref{mainthm}`**: if `kᵢ ≥ 5` and `1 ≤ mᵢ ≤ √kᵢ` for all `i : Fin n`, and
 `ℱ ⊆ 2^{[n]}` is intersection-closed with `|ℱ| ≥ 2`, then there exists `i ∈ ⋃_{A ∈ ℱ} A` with
-`fᵢ(k, m) ≥ 1 / 2` (`arXiv:2305.19338v1`, Section 1, lines 198–200). -/
+`fᵢ(k, m) ≥ 1 / 2` (`arXiv:2305.19338v2`, Section 1, lines 198–200). -/
 theorem mainthm {n : ℕ} {k m : Fin n → ℕ}
     (hk : ∀ i, 5 ≤ k i) (hm1 : ∀ i, 1 ≤ m i) (hm2 : ∀ i, (m i : ℝ) ≤ Real.sqrt (k i))
     {ℱ : Finset (Finset (Fin n))} (hinf : InfClosed (ℱ : Set (Finset (Fin n))))
@@ -143,7 +143,7 @@ theorem mainthm {n : ℕ} {k m : Fin n → ℕ}
     (θ := 1 / 2) fun i _ _ hφ0 hφ1 _ hμ ↦ functionalthm (hk i) (hm1 i) (hm2 i) hφ0 hφ1 hμ
 
 /-- **Corollary `\ref{maincor}` on `Fin n`** (`\eqref{mainineqthm}`): uniform `(k, m)`
-specialization of `mainthm` (`arXiv:2305.19338v1`, Section 1, lines 202–206). -/
+specialization of `mainthm` (`arXiv:2305.19338v2`, Section 1, lines 202–206). -/
 theorem maincor_fin {n k m : ℕ} (hk : 5 ≤ k) (hm1 : 1 ≤ m) (hm2 : (m : ℝ) ≤ Real.sqrt k)
     {ℱ : Finset (Finset (Fin n))} (hinf : InfClosed (ℱ : Set (Finset (Fin n))))
     (hcard : 2 ≤ ℱ.card) :
@@ -157,7 +157,7 @@ theorem maincor_fin {n k m : ℕ} (hk : 5 ≤ k) (hm1 : 1 ≤ m) (hm2 : (m : ℝ
 /-- **Corollary `\ref{maincor}`** (`\eqref{mainineqthm}`): for integers `k ≥ 5` and `1 ≤ m ≤ √k`
 and any finite intersection-closed family `ℱ` of finite sets with `|ℱ| ≥ 2`, there exists
 `i ∈ ⋃_{A ∈ ℱ} A` with `fᵢ(m / k) ≥ 1 / 2`
-(`arXiv:2305.19338v1`, Section 1, lines 202–206). -/
+(`arXiv:2305.19338v2`, Section 1, lines 202–206). -/
 theorem maincor {α : Type*} [DecidableEq α] {k m : ℕ}
     (hk : 5 ≤ k) (hm1 : 1 ≤ m) (hm2 : (m : ℝ) ≤ Real.sqrt k)
     {ℱ : Finset (Finset α)} (hinf : InfClosed (ℱ : Set (Finset α))) (hcard : 2 ≤ ℱ.card) :
@@ -172,7 +172,7 @@ theorem maincor {α : Type*} [DecidableEq α] {k m : ℕ}
 /-- **Theorem `\ref{mainthmA}`**: for `kᵢ ≥ 5` and `1 ≤ mᵢ ≤ √kᵢ` for all `i : Fin n`, and any
 nonempty finite union-closed family `ℱ ⊆ 2^{[n]}` with `ℱ ≠ {∅}`, there exists
 `i ∈ ⋃_{A ∈ ℱ} A` such that `(∑_{A ∈ ℱ : i ∈ A} ∏_{j ∈ A} k_j / m_j) /
-(∑_{A ∈ ℱ} ∏_{j ∈ A} k_j / m_j) ≥ 1 / 2` (`arXiv:2305.19338v1`, Section 1, lines 194–196). -/
+(∑_{A ∈ ℱ} ∏_{j ∈ A} k_j / m_j) ≥ 1 / 2` (`arXiv:2305.19338v2`, Section 1, lines 194–196). -/
 theorem mainthmA {n : ℕ} {k m : Fin n → ℕ}
     (hk : ∀ i, 5 ≤ k i) (hm1 : ∀ i, 1 ≤ m i) (hm2 : ∀ i, (m i : ℝ) ≤ Real.sqrt (k i))
     {ℱ : Finset (Finset (Fin n))} (huc : IsUnionClosed ℱ)
@@ -259,7 +259,7 @@ theorem mainthmA {n : ℕ} {k m : Fin n → ℕ}
     exact ⟨i, Finset.mem_biUnion.mpr ⟨A, hA.1, hA.2⟩, hfreq⟩
 
 /-- Uniform `(k, m)` union-closed corollary on `Fin n`
-(`arXiv:2305.19338v1`, Section 1, lines 207–208). -/
+(`arXiv:2305.19338v2`, Section 1, lines 207–208). -/
 theorem maincor_fin_unionClosed {n k m : ℕ} (hk : 5 ≤ k) (hm1 : 1 ≤ m)
     (hm2 : (m : ℝ) ≤ Real.sqrt k) {ℱ : Finset (Finset (Fin n))} (huc : IsUnionClosed ℱ)
     (hne : ℱ.Nonempty) (hne_empty : ℱ ≠ {∅}) :
@@ -274,7 +274,7 @@ theorem maincor_fin_unionClosed {n k m : ℕ} (hk : 5 ≤ k) (hm1 : 1 ≤ m)
 `k ≥ 5` and `1 ≤ m ≤ √k` and any nonempty finite union-closed family `ℱ ≠ {∅}` of finite sets,
 there exists `i ∈ ⋃_{A ∈ ℱ} A` with
 `(∑_{A ∈ ℱ : i ∈ A} (k / m)^{|A|}) / (∑_{A ∈ ℱ} (k / m)^{|A|}) ≥ 1 / 2`
-(`arXiv:2305.19338v1`, Section 1, lines 207–208). -/
+(`arXiv:2305.19338v2`, Section 1, lines 207–208). -/
 theorem maincor_unionClosed {α : Type*} [DecidableEq α] {k m : ℕ}
     (hk : 5 ≤ k) (hm1 : 1 ≤ m) (hm2 : (m : ℝ) ≤ Real.sqrt k)
     {ℱ : Finset (Finset α)} (huc : IsUnionClosed ℱ)
@@ -354,7 +354,7 @@ section MaxwellBoltzmannAndEquivalence
 
 /-- Maxwell–Boltzmann weight identity `t^|A| = exp(-|A| log(1 / t))` for `t > 0`, identifying the
 non-uniform intersection-closed distribution with inverse temperature `β = log(1 / t)`
-(`arXiv:2305.19338v1`, Section 1, lines 214–220). -/
+(`arXiv:2305.19338v2`, Section 1, lines 214–220). -/
 theorem maxwellBoltzmannFreq_eq {α : Type*} [DecidableEq α] (ℱ : Finset (Finset α))
     (i : α) {t : ℝ} (ht : 0 < t) :
     (∑ A ∈ ℱ with i ∉ A, t ^ A.card) / ∑ A ∈ ℱ, t ^ A.card =
@@ -366,7 +366,7 @@ theorem maxwellBoltzmannFreq_eq {α : Type*} [DecidableEq α] (ℱ : Finset (Fin
   simp_rw [hterm]
 
 /-- Universal lower bound `log(5 / 2) ≤ log(k / ⌊√k⌋) ≤ log(k / m)` on the inverse temperature
-for integers `k ≥ 5` and `1 ≤ m ≤ √k` (`arXiv:2305.19338v1`, Section 1, line 224). -/
+for integers `k ≥ 5` and `1 ≤ m ≤ √k` (`arXiv:2305.19338v2`, Section 1, line 224). -/
 theorem inverseTemp_ge_log_five_div_two {k m : ℕ} (hk : 5 ≤ k) (hm1 : 1 ≤ m)
     (hm2 : (m : ℝ) ≤ Real.sqrt k) :
     Real.log (5 / 2 : ℝ) ≤ Real.log ((k : ℝ) / Nat.floor (Real.sqrt k)) ∧
@@ -408,7 +408,7 @@ theorem inverseTemp_ge_log_five_div_two {k m : ℕ} (hk : 5 ≤ k) (hm1 : 1 ≤ 
 /-- Maxwell–Boltzmann form of Corollary `\ref{maincor}`: for inverse temperature
 `β = log(k / m) ≥ log(5 / 2)` (`k ≥ 5`, `1 ≤ m ≤ √k`), every finite intersection-closed family `ℱ`
 with `|ℱ| ≥ 2` has an element `i ∈ ⋃_{A ∈ ℱ} A` with Boltzmann-weighted avoidance frequency at
-least `1 / 2` (`arXiv:2305.19338v1`, Section 1, lines 214–225). -/
+least `1 / 2` (`arXiv:2305.19338v2`, Section 1, lines 214–225). -/
 theorem maincor_maxwellBoltzmann {α : Type*} [DecidableEq α] {k m : ℕ}
     (hk : 5 ≤ k) (hm1 : 1 ≤ m) (hm2 : (m : ℝ) ≤ Real.sqrt k)
     {ℱ : Finset (Finset α)} (hinf : InfClosed (ℱ : Set (Finset α))) (hcard : 2 ≤ ℱ.card) :
@@ -433,7 +433,7 @@ theorem maincor_maxwellBoltzmann {α : Type*} [DecidableEq α] {k m : ℕ}
 
 /-- **Conjecture `\ref{ucconj}`** (Frankl's union-closed sets conjecture) phrased with `ℱ ≠ {∅}`
 for all nonempty finite union-closed families of finite sets
-(`arXiv:2305.19338v1`, Section 1, lines 179–180). -/
+(`arXiv:2305.19338v2`, Section 1, lines 179–180). -/
 theorem ucconj_iff_ne_singleton_empty.{u} :
     FranklUnionClosedConjecture ↔
       ∀ {α : Type u} [DecidableEq α] (ℱ : Finset (Finset α)),
@@ -452,7 +452,7 @@ theorem ucconj_iff_ne_singleton_empty.{u} :
       exact hAne.ne_empty hA
 
 /-- Equivalence between Frankl's union-closed sets conjecture (`\ref{ucconj}`) and the `t = 1`
-intersection-closed formulation on `Fin n` (`arXiv:2305.19338v1`, Section 1, lines 220–223). -/
+intersection-closed formulation on `Fin n` (`arXiv:2305.19338v2`, Section 1, lines 220–223). -/
 theorem ucconj_iff_infClosed :
     FranklUnionClosedConjecture ↔
       ∀ (n : ℕ) (ℱ : Finset (Finset (Fin n))),
@@ -564,7 +564,7 @@ theorem ucconj_iff_infClosed :
 
 /-- Universe-polymorphic equivalence between Frankl's union-closed sets conjecture (`\ref{ucconj}`)
 and the `t = 1` intersection-closed formulation over arbitrary finite families of finite sets
-(`arXiv:2305.19338v1`, Section 1, lines 220–223). -/
+(`arXiv:2305.19338v2`, Section 1, lines 220–223). -/
 theorem ucconj_iff_infClosed_forall_type.{u} :
     FranklUnionClosedConjecture ↔
       ∀ {α : Type u} [DecidableEq α] (ℱ : Finset (Finset α)),

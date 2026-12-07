@@ -29,14 +29,14 @@ under standard Lean axioms.
 - Section 3.3 of `arXiv:2310.16237v3` (Eqs. (48)–(55) and Lemma 3.1): `elemScalarInner`,
   `globalScalarInner`, `elemVecInner`, `globalVecInner`, `elemBdryInner`, `avg`, `jump`, `jump_mul`,
   `element_sbp_nodal`, `element_sbp`.
-- Note on Section 3.3, Eq. (52) of `arXiv:2310.16237v3` (`main.tex:441–445`): the printed display
+- Note on Section 3.3, Eq. (52) of `arXiv:2310.16237v3` (`main.tex:463–467`): the printed display
   swaps $|\mathbf{g}_1|$ and $|\mathbf{g}_2|$ on constant-$\xi$ and constant-$\eta$ edges;
   `erratum_swapped_bdry_quadrature_breaks_sbp` proves this yields $16 \ne 8$ on $[0, 4] \times
   [0, 2]$ and breaks Lemma 3.1, whereas `elemBdryInner` uses `bdryMetricFactor` so `element_sbp`
   holds identically.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_16237
 
@@ -50,11 +50,11 @@ section DiscreteDiffOps
 variable {p : ℕ} (M : CurvilinearDGMesh p)
 
 /-- First contravariant nodal component $w^1 = \mathbf{w} \cdot \mathbf{g}^1$ at $(m, i, j)$. -/
-noncomputable def contraComp1 (w : M.Elem → Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ))
+@[expose] noncomputable def contraComp1 (w : M.Elem → Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ))
     (m : M.Elem) (i j : Fin (p + 1)) : ℝ := w m i j ⬝ᵥ nodalContra1 M m i j
 
 /-- Second contravariant nodal component $w^2 = \mathbf{w} \cdot \mathbf{g}^2$ at $(m, i, j)$. -/
-noncomputable def contraComp2 (w : M.Elem → Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ))
+@[expose] noncomputable def contraComp2 (w : M.Elem → Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ))
     (m : M.Elem) (i j : Fin (p + 1)) : ℝ := w m i j ⬝ᵥ nodalContra2 M m i j
 
 /-- First covariant nodal component $w_1 = \mathbf{w} \cdot \mathbf{g}_1$ at $(m, i, j)$. -/
@@ -76,7 +76,7 @@ theorem discreteDiv_def (w : M.Elem → Fin (p + 1) → Fin (p + 1) → (Fin 3 �
     (m : M.Elem) (i j : Fin (p + 1)) : discreteDiv M w m i j = (nodalJacobian M m i j)⁻¹ *
       ((∑ k : Fin (p + 1), gllDiffMatrix p i k * (nodalJacobian M m k j * contraComp1 M w m k j)) +
         (∑ l : Fin (p + 1),
-          gllDiffMatrix p j l * (nodalJacobian M m i l * contraComp2 M w m i l))) := rfl
+          gllDiffMatrix p j l * (nodalJacobian M m i l * contraComp2 M w m i l)))  := by rfl
 
 /-- Discrete curvilinear gradient $(\nabla_d \phi)_{ij}^m$. -/
 noncomputable def discreteGrad (ϕ : M.Elem → Fin (p + 1) → Fin (p + 1) → ℝ)
@@ -87,7 +87,7 @@ noncomputable def discreteGrad (ϕ : M.Elem → Fin (p + 1) → Fin (p + 1) → 
 theorem discreteGrad_def (ϕ : M.Elem → Fin (p + 1) → Fin (p + 1) → ℝ)
     (m : M.Elem) (i j : Fin (p + 1)) : discreteGrad M ϕ m i j =
       (∑ k : Fin (p + 1), gllDiffMatrix p i k * ϕ m k j) • nodalContra1 M m i j +
-        (∑ l : Fin (p + 1), gllDiffMatrix p j l * ϕ m i l) • nodalContra2 M m i j := rfl
+        (∑ l : Fin (p + 1), gllDiffMatrix p j l * ϕ m i l) • nodalContra2 M m i j  := by rfl
 
 /-- Discrete curl of a tangential vector field $(\nabla_d \times \mathbf{w})_{ij}^m$. -/
 noncomputable def discreteCurlTangential (w : M.Elem → Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ))
@@ -97,7 +97,7 @@ noncomputable def discreteCurlTangential (w : M.Elem → Fin (p + 1) → Fin (p 
       (∑ k : Fin (p + 1), gllDiffMatrix p i k * covComp1 M w m k j))) • nodalSurfNormal M m i j
 
 /-- Discrete curl of a normal vector field $(\nabla_d \times (\phi \mathbf{k}))_{ij}^m$. -/
-noncomputable def discreteCurlNormal (ϕ : M.Elem → Fin (p + 1) → Fin (p + 1) → ℝ)
+@[expose] noncomputable def discreteCurlNormal (ϕ : M.Elem → Fin (p + 1) → Fin (p + 1) → ℝ)
     (m : M.Elem) (i j : Fin (p + 1)) : Fin 3 → ℝ :=
   (nodalJacobian M m i j)⁻¹ •
     ((∑ l : Fin (p + 1), gllDiffMatrix p j l * ϕ m i l) • nodalCov1 M m i j -
@@ -106,7 +106,7 @@ noncomputable def discreteCurlNormal (ϕ : M.Elem → Fin (p + 1) → Fin (p + 1
 theorem discreteCurlNormal_def (ϕ : M.Elem → Fin (p + 1) → Fin (p + 1) → ℝ)
     (m : M.Elem) (i j : Fin (p + 1)) : discreteCurlNormal M ϕ m i j = (nodalJacobian M m i j)⁻¹ •
       ((∑ l : Fin (p + 1), gllDiffMatrix p j l * ϕ m i l) • nodalCov1 M m i j -
-        (∑ k : Fin (p + 1), gllDiffMatrix p i k * ϕ m k j) • nodalCov2 M m i j) := rfl
+        (∑ k : Fin (p + 1), gllDiffMatrix p i k * ϕ m k j) • nodalCov2 M m i j)  := by rfl
 
 /-- `discreteGrad` vanishes on element-wise constant scalar fields. -/
 @[simp] theorem discreteGrad_const_eq_zero (c : ℝ) (m : M.Elem) (i j : Fin (p + 1)) :
@@ -140,31 +140,32 @@ noncomputable def elemScalarInner (m : M.Elem) (f g : Fin (p + 1) → Fin (p + 1
 /-- Definitional expansion of `elemScalarInner`. -/
 theorem elemScalarInner_def (m : M.Elem) (f g : Fin (p + 1) → Fin (p + 1) → ℝ) :
     elemScalarInner M m f g = ∑ i : Fin (p + 1), ∑ j : Fin (p + 1),
-      gllRefWeights p i * gllRefWeights p j * nodalJacobian M m i j * (f i j * g i j) := rfl
+      gllRefWeights p i * gllRefWeights p j * nodalJacobian M m i j * (f i j * g i j)  := by rfl
 
 /-- Global GLL quadrature scalar inner product $\langle f, g \rangle_\Omega$. -/
 noncomputable def globalScalarInner (f g : M.Elem → Fin (p + 1) → Fin (p + 1) → ℝ) : ℝ :=
   ∑ m : M.Elem, elemScalarInner M m (f m) (g m)
 /-- Definitional expansion of `globalScalarInner`. -/
 theorem globalScalarInner_def (f g : M.Elem → Fin (p + 1) → Fin (p + 1) → ℝ) :
-    globalScalarInner M f g = ∑ m : M.Elem, elemScalarInner M m (f m) (g m) := rfl
+    globalScalarInner M f g = ∑ m : M.Elem, elemScalarInner M m (f m) (g m)  := by rfl
 
 /-- Element GLL quadrature vector inner product $\langle \mathbf{f}, \mathbf{g}
 \rangle_{\Omega^m}$. -/
-noncomputable def elemVecInner (m : M.Elem) (f g : Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ)) : ℝ :=
+@[expose] noncomputable def elemVecInner (m : M.Elem)
+    (f g : Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ)) : ℝ :=
   ∑ i : Fin (p + 1), ∑ j : Fin (p + 1),
     gllRefWeights p i * gllRefWeights p j * nodalJacobian M m i j * (f i j ⬝ᵥ g i j)
 /-- Definitional expansion of `elemVecInner`. -/
 theorem elemVecInner_def (m : M.Elem) (f g : Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ)) :
     elemVecInner M m f g = ∑ i : Fin (p + 1), ∑ j : Fin (p + 1),
-      gllRefWeights p i * gllRefWeights p j * nodalJacobian M m i j * (f i j ⬝ᵥ g i j) := rfl
+      gllRefWeights p i * gllRefWeights p j * nodalJacobian M m i j * (f i j ⬝ᵥ g i j)  := by rfl
 
 /-- Global GLL quadrature vector inner product $\langle \mathbf{f}, \mathbf{g} \rangle_\Omega$. -/
 noncomputable def globalVecInner (f g : M.Elem → Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ)) : ℝ :=
   ∑ m : M.Elem, elemVecInner M m (f m) (g m)
 /-- Definitional expansion of `globalVecInner`. -/
 theorem globalVecInner_def (f g : M.Elem → Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ)) :
-    globalVecInner M f g = ∑ m : M.Elem, elemVecInner M m (f m) (g m) := rfl
+    globalVecInner M f g = ∑ m : M.Elem, elemVecInner M m (f m) (g m)  := by rfl
 
 /-- Symmetry of `elemScalarInner`. -/
 theorem elemScalarInner_comm (m : M.Elem) (f g : Fin (p + 1) → Fin (p + 1) → ℝ) :
@@ -225,7 +226,7 @@ $\omega_i \omega_j J_{ij}^m f_{ijm}$. -/
 
 /-- Explicit diagonal GLL mass-matrix inverse representing any linear functional on nodal scalar
 arrays with respect to `globalScalarInner`. -/
-noncomputable def rieszScalarNodal (L : (M.Elem → Fin (p + 1) → Fin (p + 1) → ℝ) →ₗ[ℝ] ℝ)
+@[expose] noncomputable def rieszScalarNodal (L : (M.Elem → Fin (p + 1) → Fin (p + 1) → ℝ) →ₗ[ℝ] ℝ)
     (m : M.Elem) (i j : Fin (p + 1)) : ℝ :=
   (gllRefWeights p i * gllRefWeights p j * nodalJacobian M m i j)⁻¹ *
     L (Pi.single m (Pi.single i (Pi.single j 1)))
@@ -372,12 +373,12 @@ theorem dgVector_eq_of_forall_globalVecInner_eq {p : ℕ} (hp : 1 ≤ p) (M : Cu
 
 /-- Global boundary GLL trace of an element-indexed nodal array along edge $e = (m, s)$ at node $j$.
 -/
-def bdryTrace {α : Type*} {p : ℕ} {Elem : Type*}
+@[expose] def bdryTrace {α : Type*} {p : ℕ} {Elem : Type*}
     (f : Elem → Fin (p + 1) → Fin (p + 1) → α) (e : Elem × Fin 4) (j : Fin (p + 1)) : α :=
   f e.1 (bdryRefIdx p e.2 j).1 (bdryRefIdx p e.2 j).2
 
 /-- Single-element boundary GLL trace along side $s \in \mathrm{Fin}\;4$ at node $j$. -/
-def elemBdryTrace {α : Type*} {p : ℕ}
+@[expose] def elemBdryTrace {α : Type*} {p : ℕ}
     (f : Fin (p + 1) → Fin (p + 1) → α) (s : Fin 4) (j : Fin (p + 1)) : α :=
   f (bdryRefIdx p s j).1 (bdryRefIdx p s j).2
 
@@ -386,21 +387,22 @@ variable {p : ℕ} (M : CurvilinearDGMesh p)
 
 /-- Element boundary GLL quadrature sum $\sum_{s, j} \omega_j |\mathbf{g}_\perp|\,a_{sj}$ on
 $\partial \Omega^m$. -/
-noncomputable def elemBdryScalar (m : M.Elem) (a : Fin 4 → Fin (p + 1) → ℝ) : ℝ :=
+@[expose] noncomputable def elemBdryScalar (m : M.Elem) (a : Fin 4 → Fin (p + 1) → ℝ) : ℝ :=
   ∑ s : Fin 4, ∑ j : Fin (p + 1), gllRefWeights p j * bdryMetricFactor M (m, s) j * a s j
 /-- Definitional expansion of `elemBdryScalar`. -/
 theorem elemBdryScalar_def (m : M.Elem) (a : Fin 4 → Fin (p + 1) → ℝ) : elemBdryScalar M m a =
-    ∑ s : Fin 4, ∑ j : Fin (p + 1), gllRefWeights p j * bdryMetricFactor M (m, s) j * a s j := rfl
+    ∑ s : Fin 4, ∑ j : Fin (p + 1), gllRefWeights p j * bdryMetricFactor M (m, s) j * a s j  := by
+  rfl
 
 /-- Element boundary normal flux quadrature pairing
 $\langle \mathbf{f}, \mathbf{n} \rangle_{\partial \Omega^m}$. -/
-noncomputable def elemBdryInner (m : M.Elem)
+@[expose] noncomputable def elemBdryInner (m : M.Elem)
     (f : Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ)) : ℝ :=
   elemBdryScalar M m (fun s j ↦ elemBdryTrace f s j ⬝ᵥ bdryConormal M (m, s) j)
 /-- Definitional expansion of `elemBdryInner`. -/
 theorem elemBdryInner_def (m : M.Elem) (f : Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ)) :
     elemBdryInner M m f =
-      elemBdryScalar M m (fun s j ↦ elemBdryTrace f s j ⬝ᵥ bdryConormal M (m, s) j) := rfl
+      elemBdryScalar M m (fun s j ↦ elemBdryTrace f s j ⬝ᵥ bdryConormal M (m, s) j)  := by rfl
 
 end BoundaryTrace
 
@@ -409,13 +411,13 @@ noncomputable def avg {V : Type*} [AddCommGroup V] [Module ℝ V] (aPlus aMinus 
   (1 / 2 : ℝ) • (aPlus + aMinus)
 /-- Definitional expansion of `avg`. -/
 theorem avg_def {V : Type*} [AddCommGroup V] [Module ℝ V] (aPlus aMinus : V) :
-    avg aPlus aMinus = (1 / 2 : ℝ) • (aPlus + aMinus) := rfl
+    avg aPlus aMinus = (1 / 2 : ℝ) • (aPlus + aMinus)  := by rfl
 
 /-- Interface jump $[\![a]\!] = a^+ - a^-$. -/
 def jump {V : Type*} [AddCommGroup V] (aPlus aMinus : V) : V := aPlus - aMinus
 /-- Definitional expansion of `jump`. -/
 theorem jump_def {V : Type*} [AddCommGroup V] (aPlus aMinus : V) :
-    jump aPlus aMinus = aPlus - aMinus := rfl
+    jump aPlus aMinus = aPlus - aMinus  := by rfl
 
 /-- Algebraic interface product rule $[\![ab]\!] = \{\!\{a\}\!\}\,[\![b]\!] +
 [\![a]\!]\,\{\!\{b\}\!\}$. -/
@@ -630,11 +632,11 @@ noncomputable def rawPrintedBdryInner {p : ℕ} (M : CurvilinearDGMesh p) (m : M
         (f j (Fin.last p) ⬝ᵥ bdryConormal M (m, 2) j))
 
 /-- Reference-to-physical map for cell `m` of the $2 \times 2$ $[0, 4] \times [0, 2]$ mesh. -/
-def rectInvRefMap (m : Fin 2 × Fin 2) (ξ : Fin 2 → ℝ) : Fin 3 → ℝ :=
+@[expose] def rectInvRefMap (m : Fin 2 × Fin 2) (ξ : Fin 2 → ℝ) : Fin 3 → ℝ :=
   ![4 * (m.1.1 : ℝ) + 2 * (ξ 0 + 1), 2 * (m.2.1 : ℝ) + (ξ 1 + 1), 0]
 
 /-- Periodic neighbor seam pairing on the $2 \times 2$ rectangular mesh. -/
-def rectSeam (e : (Fin 2 × Fin 2) × Fin 4) : (Fin 2 × Fin 2) × Fin 4 :=
+@[expose] def rectSeam (e : (Fin 2 × Fin 2) × Fin 4) : (Fin 2 × Fin 2) × Fin 4 :=
   let flip : Fin 2 → Fin 2 := fun | 0 => 1 | 1 => 0
   match e.2 with
   | 0 => ((flip e.1.1, e.1.2), 1) | 1 => ((flip e.1.1, e.1.2), 0)
@@ -702,7 +704,7 @@ private theorem outwardConormal_rect (m : Fin 2 × Fin 2) (s : Fin 4) (ξ : Fin 
 
 /-- Concrete $2 \times 2$ conforming periodic rectangular `CurvilinearDGMesh 1` tiling
 $[0, 8] \times [0, 4]$ by $[0, 4] \times [0, 2]$ elements with zero self-loop seams. -/
-noncomputable def rectPeriodicMesh : CurvilinearDGMesh 1 where
+@[expose] noncomputable def rectPeriodicMesh : CurvilinearDGMesh 1 where
   Elem := Fin 2 × Fin 2
   instFintype := inferInstance
   instDecidableEq := inferInstance
@@ -798,7 +800,7 @@ theorem erratum_swapped_bdry_quadrature_breaks_sbp :
   have hsbp := element_sbp (p := 1) le_rfl rectPeriodicMesh m0 ϕ w
   have hg0 : gllRefNodes 1 0 = -1 := gllRefNodes_zero 1
   have hg1 : gllRefNodes 1 1 = 1 := gllRefNodes_last (P := 1) le_rfl
-  have hlast1 : (Fin.last 1 : Fin 2) = 1 := rfl
+  have hlast1 : (Fin.last 1 : Fin 2) = 1  := by rfl
   have hnodal_ϕ : ∀ i j : Fin 2, nodalScalar rectPeriodicMesh ϕ m0 i j = 1 := fun _ _ ↦ rfl
   have hnodal_w0 : ∀ j : Fin 2, nodalVec rectPeriodicMesh w m0 0 j = ![0, 0, 0] := fun j ↦ by
     rw [hw_nodal]; dsimp only [W]; rw [gllPhysNode_coe]

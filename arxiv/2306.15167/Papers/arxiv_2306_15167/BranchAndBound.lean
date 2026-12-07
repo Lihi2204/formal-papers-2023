@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng-Yang Yu, Mingjie Shao, Wei-Kun Chen,
    Ya-Feng Liu, Wing-Kin Ma, "An Efficient Global Algorithm for One-Bit Maximum-Likelihood MIMO
-   Detection", arXiv:2306.15167 (v1), https://arxiv.org/abs/2306.15167v1. Public domain dedication
+   Detection", arXiv:2306.15167 (v2), https://arxiv.org/abs/2306.15167v2. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.Compact
 # Branch Subproblems, LP Relaxations, and Case Analysis for Algorithm 2
 
 This module formalizes Section III-C.1 and the four-case step analysis of Section III-C.2 of
-`arXiv:2306.15167v1`, covering:
+`arXiv:2306.15167v2`, covering:
 - Branch-fixed subproblems defined by disjoint coordinate sets $(\mathcal{F}_+, \mathcal{F}_-)
   \subseteq \{1,\dots,K\}$ and their continuous linear programming (LP) relaxations over
   $[-1, 1]^K$ and active cut sets $\setS \subseteq \setC$.
@@ -56,7 +56,7 @@ This module formalizes Section III-C.1 and the four-case step analysis of Sectio
 
 ## Source correspondence
 
-- `OneBitMIMO_SPAWC_revision.tex` (`arXiv:2306.15167v1`):
+- `OneBitMIMO_SPAWC_revision.tex` (`arXiv:2306.15167v2`):
   - `\label{eq:ML3r}`, `\label{eq:bin}` (lines 500–509):
     `SatisfiesBranchFix`, `IsSubproblemFeasible`, `IsSubproblemOptimal`,
     `isSubproblemFeasible_empty_iff`, `isSubproblemOptimal_empty_iff`.
@@ -71,10 +71,10 @@ This module formalizes Section III-C.1 and the four-case step analysis of Sectio
 
 ## Formalization Notes
 
-- `OneBitMIMO_SPAWC_revision.tex` (line 500, `arXiv:2306.15167v1`): the prose writes
+- `OneBitMIMO_SPAWC_revision.tex` (line 500, `arXiv:2306.15167v2`): the prose writes
   $\mathcal{F}_+, \mathcal{F}_- \subseteq \{1, 2, \dots, N\}$ by a typographical index-set slip,
   whereas $x_j$ is indexed by $j \in \{1, 2, \dots, K\}$ (`Fin K`).
-- `OneBitMIMO_SPAWC_revision.tex` (lines 519, 546, and 569, `arXiv:2306.15167v1`): the LP
+- `OneBitMIMO_SPAWC_revision.tex` (lines 519, 546, and 569, `arXiv:2306.15167v2`): the LP
   relaxation `\eqref{eq:rel2}` admits an optimal solution if and only if
   $\mathcal{F}_+ \cap \mathcal{F}_- = \varnothing$ and $\setS$ covers every antenna
   (`exists_isLPRelaxOptimal_iff`, `counterexample_lpRelax_unbounded_empty`). See
@@ -484,7 +484,7 @@ theorem exists_isLPRelaxOptimal_iff {N K : ℕ}
     exact exists_isLPRelaxOptimal_of_coversAllAntennas H r σ hDisj hCov
 
 /-- Concrete counterexample for `OneBitMIMO_SPAWC_revision.tex` (lines 519, 546, and 569,
-`arXiv:2306.15167v1`): at the root node $(\varnothing, \varnothing, \varnothing)$ with $N = K = 1$,
+`arXiv:2306.15167v2`): at the root node $(\varnothing, \varnothing, \varnothing)$ with $N = K = 1$,
 $\bH = [1]$, $\br = [1]$, $\sigma = 1 > 0$, the LP relaxation `\eqref{eq:rel2}` has no optimal
 solution. -/
 theorem counterexample_lpRelax_unbounded_empty :

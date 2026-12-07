@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sjors Heefer, Christian Pfeifer, Antonio
    Reggio, Andrea Fuster, "A Cosmological Unicorn Solution to Finsler Gravity", arXiv:2306.00722
-   (v1), https://arxiv.org/abs/2306.00722v1, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
+   (v2), https://arxiv.org/abs/2306.00722v2, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Compactness.Compact
 
 Detailed light-cone continuity vs. divergence classification and punctured deformed-sphere
 geometry of the timelike indicatrix for the modified unicorn spacetime metrics of Heefer, Pfeifer,
-Reggio, and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v1`),
+Reggio, and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v2`),
 Sec. 4.2.2, proved strictly under standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ Sec. 4.2.2, proved strictly under standard Lean axioms.
 
 ## Source correspondence
 
-- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v1`), Sec. 4.2.2 (lines 404--415):
+- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v2`), Sec. 4.2.2 (lines 404--415):
   Eqs. (22)--(23), reversed continuity vs. blow-up signs between negative-definite `(-, -, -)` and
   Lorentzian `(+, +, -)` spatial forms, and the bounded, origin-punctured deformed-sphere
   future/past timelike indicatrix for negative-definite `ϕ`.

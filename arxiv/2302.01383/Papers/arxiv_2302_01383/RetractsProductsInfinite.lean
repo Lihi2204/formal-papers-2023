@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurence Boxer, "Limiting Sets in Digital
-   Topology", arXiv:2302.01383 (v1), https://arxiv.org/abs/2302.01383v1. Original paper copyright
+   Topology", arXiv:2302.01383 (v3), https://arxiv.org/abs/2302.01383v3. Original paper copyright
    (c) 2023 Laurence Boxer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 # Limiting Sets for Retracts, Cartesian Products, and Infinite Digital Images
 
 This module formalizes Sections 7–9 (*Limiting sets and retracts*, *Cartesian products*, and
-*Infinite $X$*) of Laurence Boxer, *"Limiting Sets in Digital Topology"*, `arXiv:2302.01383v1`,
+*Infinite $X$*) of Laurence Boxer, *"Limiting Sets in Digital Topology"*, `arXiv:2302.01383v3`,
 under standard Lean axioms on canonical `SimpleGraph` and `Combinatorics.Grid` carriers.
 
 ## Main declarations
@@ -53,7 +53,7 @@ under standard Lean axioms on canonical `SimpleGraph` and `Combinatorics.Grid` c
 
 ## Source correspondence
 
-- **§7 Limiting sets and retracts** (`arXiv:2302.01383v1`, lines 1191–1254):
+- **§7 Limiting sets and retracts** (`arXiv:2302.01383v3`, lines 1191–1254):
   - Theorem 7.1 (, lines 1198–1234): `isNMap_of_isDigitalRetraction`,
     `isLimitingSet_of_isDigitalRetraction` (generalized to arbitrary connected graphs with an
     integer distance-cover bound, without requiring $A \neq \emptyset$ or $A \subseteq Y$), and
@@ -64,7 +64,7 @@ under standard Lean axioms on canonical `SimpleGraph` and `Combinatorics.Grid` c
     `singletonRetract_not_isLimitingSet_hausdorff_witness`, and sharp repairs
     `singleton_isLimitingSet_zero_two_mul`,
     `singleton_isLimitingSet_zero_diam_and_two_mul_hausdorffDist`.
-- **§8 Cartesian products** (`arXiv:2302.01383v1`, lines 1255–1348; lines 1349–1409 are uncompiled
+- **§8 Cartesian products** (`arXiv:2302.01383v3`, lines 1255–1348; lines 1349–1409 are uncompiled
   `\begin{comment}...\end{comment}` blocks and are excluded):
   - Definition 8.1 (, lines 1267–1278): `SimpleGraph.strongProd` and
     `normalProd_adj_iff`.
@@ -75,7 +75,7 @@ under standard Lean axioms on canonical `SimpleGraph` and `Combinatorics.Grid` c
     `isDigitalContinuous_piMap_genNormalProd_top_iff`.
   - Theorem 8.4 (, lines 1311–1347): `IsLimitingSet.proj_piStrongProd`,
     `isLimitingSet_proj_genNormalProd_top` (generalized without requiring $A \neq \emptyset$).
-- **§9 Infinite $X$** (`arXiv:2302.01383v1`, lines 1411–1485):
+- **§9 Infinite $X$** (`arXiv:2302.01383v3`, lines 1411–1485):
   - Proposition 9.1 (lines 1416–1443): counterexample on an infinite $c_{22}$-connected digital
     image (`cylInfSet`, `cylInfGraph_isLimitingSet_zero`,
     `exists_infinite_connected_cuAdj_limitingSet_counterexample`) and sharp repaired theorems
@@ -86,7 +86,7 @@ under standard Lean axioms on canonical `SimpleGraph` and `Combinatorics.Grid` c
 
 ## Formalization Notes
 
-- **Example 7.2** (`arXiv:2302.01383v1`, , line 1251): for a finite
+- **Example 7.2** (`arXiv:2302.01383v3`, , line 1251): for a finite
   connected digital image $(X, \kappa)$, $x_0 \in X$, $A = Y = \{x_0\}$, and
   $h = H_{d_{(X,\kappa)}}(X, \{x_0\}) = \max_{x \in X} d(x, x_0)$, line 1251 asserts that
   $(X, \kappa)$ is $(A, 0, h)$-limited by appealing to Remark 3.3 (`\ref{elementaryProps}`).
@@ -97,7 +97,7 @@ under standard Lean axioms on canonical `SimpleGraph` and `Combinatorics.Grid` c
   $(\{x_0\}, 0, \mathrm{diam}(X, \kappa))$-limited and $(\{x_0\}, 0, 2h)$-limited, with
   $\mathrm{diam}(X, \kappa) \le 2h$ strictly improving $3h$ whenever $h > 0$
   (`singleton_isLimitingSet_zero_diam_and_two_mul_hausdorffDist`).
-- **Proposition 9.1** (`arXiv:2302.01383v1`, lines 1416–1443): asserts that for every infinite
+- **Proposition 9.1** (`arXiv:2302.01383v3`, lines 1416–1443): asserts that for every infinite
   subset $X \subseteq \mathbb{Z}^d$, $1 \le u \le d$, $m, n \in \mathbb{N}^* = \{0, 1, 2, \dots\}$,
   and finite $A \subset X$, $(X, c_u)$ is not $(A, m, n)$-limited. The proof applies the coordinate
   clamping retraction $r_d : \mathbb{Z}^d \to [-k, k]_{\mathbb{Z}}^d$ of the ambient grid without

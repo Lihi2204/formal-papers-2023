@@ -26,7 +26,7 @@ import Papers.arxiv_2311_13047.UpperBoundN
 /-!
 # 7-Smooth $k$-Generalized Lucas Bounds and 4D LLL Elimination
 
-This module formalizes Section 4.1 (`\label{lem4.1}`) and Section 4.2 (4D LLL elimination for
+This module formalizes Section 4.1 (Lemma 4.1) and Section 4.2 (4D LLL elimination for
 $k > 1000$ and $59 \le k, n \le 620$) of Batte and Luca (`arXiv:2311.13047v1`), building on
 `SmoothLinearApprox.lean`.
 
@@ -35,8 +35,8 @@ $k > 1000$ and $59 \le k, n \le 620$) of Batte and Luca (`arXiv:2311.13047v1`), 
 - `Papers.arxiv_2311_13047.tight_seven_smooth_n_bound`, `Papers.arxiv_2311_13047.lemma4_1_a`:
   Matveev upper bounds on $n$ when $P(L_n^{(k)}) \le 7$.
 - `Papers.arxiv_2311_13047.exists_counterexample_lemma4_1_b`: counterexample at $k = 10^{21}$,
-  $n = 2$ showing `\label{lem4.1}(b)` requires $n \ge k + 1$.
-- `Papers.arxiv_2311_13047.lemma4_1_b`: repaired `\label{lem4.1}(b)` for $n \ge k + 1$.
+  $n = 2$ showing Lemma 4.1(b) requires $n \ge k + 1$.
+- `Papers.arxiv_2311_13047.lemma4_1_b`: repaired Lemma 4.1(b) for $n \ge k + 1$.
 - `Papers.arxiv_2311_13047.seven_smooth_k_le_592`,
   `Papers.arxiv_2311_13047.no_seven_smooth_ge_59_le_620`: 4D LLL elimination bounds.
 -/
@@ -47,7 +47,7 @@ open Finset IntermediateField
 
 namespace Papers.arxiv_2311_13047
 
-/-! ### 1. Tight 7-Smooth Upper Bounds, Counterexample, and Lemma `\label{lem4.1}` -/
+/-! ### 1. Tight 7-Smooth Upper Bounds, Counterexample, and Lemma 4.1 -/
 
 private lemma log_three_lt_bound : Real.log 3 ≤ 1.1023 := by
   have h98 := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 9 / 8)
@@ -491,7 +491,7 @@ theorem tight_seven_smooth_n_bound {k n : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n)
         have hnum : (2 * 5.4e18 * (43.2 / 0.69 + 9) : ℝ) ≤ 8.5e20 := by norm_num
         gcongr
 
-/-- Lemma `\label{lem4.1}`(a): if $k \ge 2$, $n \ge 3$, and $P(L_n^{(k)}) \le 7$, then
+/-- Lemma 4.1(a): if $k \ge 2$, $n \ge 3$, and $P(L_n^{(k)}) \le 7$, then
 $n < 1.4 \cdot 10^{27} k^7 (\log k)^3$. -/
 theorem lemma4_1_a {k n : ℕ} (hk : 2 ≤ k) (_hn : 3 ≤ n)
     (hp : largestPrimeFactorNat (genLucasNat k n) ≤ 7) :
@@ -511,7 +511,7 @@ theorem lemma4_1_a {k n : ℕ} (hk : 2 ≤ k) (_hn : 3 ≤ n)
       positivity
     nlinarith
 
-/-- Counterexample showing that `\label{lem4.1}`(b) in `arXiv:2311.13047v1` fails without the
+/-- Counterexample showing that Lemma 4.1(b) in `arXiv:2311.13047v1` fails without the
 hypothesis $n \ge k + 1$: for $k = 10^{21}$ and $n = 2$, $P(L_2^{(10^{21})}) = 3 \le 7$,
 $k > 1000$, and yet $k \ge 1.64 \cdot 10^{20}$. -/
 theorem exists_counterexample_lemma4_1_b :
@@ -730,7 +730,7 @@ private lemma seven_smooth_gt_1000_bound {k n : ℕ} (hk : 1000 < k) (hn : k + 1
     _ < 8.5e20 * (7e16 : ℝ) ^ 7 * 39 ^ 3 := by gcongr
     _ < 5e143 := by norm_num
 
-/-- Repaired Lemma `\label{lem4.1}`(b): if $k > 1000$, $n \ge k + 1$, and $P(L_n^{(k)}) \le 7$,
+/-- Repaired Lemma 4.1(b): if $k > 1000$, $n \ge k + 1$, and $P(L_n^{(k)}) \le 7$,
 then $k < 1.64 \cdot 10^{20}$ and $n < 4.6 \cdot 10^{173}$. -/
 theorem lemma4_1_b {k n : ℕ} (hk : 1000 < k) (hn : k + 1 ≤ n)
     (hp : largestPrimeFactorNat (genLucasNat k n) ≤ 7) :

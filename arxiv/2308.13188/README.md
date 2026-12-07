@@ -1,5 +1,7 @@
 # Generalized Bohr Inequalities for Certain Classes of Functions and Their Applications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Molla Basir Ahamed, *Generalized Bohr inequalities for certain classes of
 functions and their applications*, `arXiv:2308.13188v1` (2023), verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).

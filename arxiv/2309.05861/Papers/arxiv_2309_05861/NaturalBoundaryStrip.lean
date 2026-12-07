@@ -40,7 +40,7 @@ import TauCeti.NumberTheory.PrimeFactors.Bounds
 This module develops the vertical-strip meromorphic quotient representation and boundary polydisc
 propagation machinery used to refute global $\mathbb{C}^2$ meromorphy in
 Eun Hye Lee and Ramin Takloo-Bighash, *A two variable zeta function associated to the space of
-binary forms of degree $d$* (`arXiv:2309.05861v1`), under standard Lean axioms.
+binary forms of degree $d$* (`arXiv:2309.05861v3`), under standard Lean axioms.
 
 Specifically:
 1. For primes $p_0 \equiv 3 \pmod{4}$ with $p_0 > 5$, `imagPolePoint p₀ = i π / log p₀`

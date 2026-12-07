@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Jun Gao, Hong Liu, "Many
    Hamiltonian subsets in large graphs with given density", arXiv:2301.07467
-   (arXiv:2301.07467v2), https://arxiv.org/abs/2301.07467,
+   (arXiv:2301.07467v1), https://arxiv.org/abs/2301.07467,
    DOI: https://doi.org/10.1017/s0963548323000317. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,12 +19,12 @@ import Mathlib.Analysis.SpecialFunctions.Log.Monotone
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Large Wheels in Sublinear Expanders and Heavy Vertices (`arXiv:2301.07467v2`)
+# Large Wheels in Sublinear Expanders and Heavy Vertices (`arXiv:2301.07467v1`)
 
 This module formalizes under standard Lean axioms the wheel-embedding theorem in
 Komlós–Szemerédi sublinear expanders and the existence of a vertex belonging to exponentially many
 Hamiltonian subsets in graphs of given crux order from Stijn Cambie, Jun Gao, and Hong Liu,
-*Many Hamiltonian subsets in large graphs with given density* (`arXiv:2301.07467v2`):
+*Many Hamiltonian subsets in large graphs with given density* (`arXiv:2301.07467v1`):
 
 1. **Large wheels in $(\varepsilon_1, 15)$-expanders (`exists_wheel_in_sublinearExpander`)**:
    combining the disjoint-cycles construction (`exists_many_disjoint_cycles`) with the cycle-DFS
@@ -49,11 +49,11 @@ Hamiltonian subsets in graphs of given crux order from Stijn Cambie, Jun Gao, an
 
 ## Source correspondence
 
-- Section 2.2 & Section 3 (`main.tex`, `arXiv:2301.07467v2`, lines 277–279, 633–634,
+- Section 2.2 & Section 3 (`main.tex`, `arXiv:2301.07467v1`, lines 277–279, 633–634,
   `\label{thr:expander-cycle}`): `exists_wheel_in_sublinearExpander`.
-- Section 1 & Section 3 (`main.tex`, `arXiv:2301.07467v2`, lines 119–121, 636–643,
+- Section 1 & Section 3 (`main.tex`, `arXiv:2301.07467v1`, lines 119–121, 636–643,
   `\label{cor:cycles with v}`): `exists_vertex_many_hamiltonianSubsets`.
-- Section 4 (`main.tex`, `arXiv:2301.07467v2`, lines 651–684, `\label{sec:mainthr}`):
+- Section 4 (`main.tex`, `arXiv:2301.07467v1`, lines 651–684, `\label{sec:mainthr}`):
   `exists_main_parameters`, `exists_heavy_vertex_induce_compl`,
   `exists_heavy_vertex_bipartiteSubgraph`.
 -/

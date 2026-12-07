@@ -1,5 +1,7 @@
 # Optimal Impact Angle Guidance via First-Order Optimization under Nonconvex Constraints
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gyubin Park, Jiwoo Choi, Da Hoon Jeong, and Jong-Han Kim, *"Optimal Impact Angle Guidance via First-Order Optimization under Nonconvex Constraints"* (`arXiv:2310.00398`, submitted `2023-09-30`, compiled TeX source `large-divert.tex`).
 
 ## Formalization Notes
@@ -31,7 +33,7 @@ The following mathematical discrepancies appear in the compiled LaTeX source `la
 - **Title**: *Optimal Impact Angle Guidance via First-Order Optimization under Nonconvex Constraints*
 - **Author(s)**: Gyubin Park, Jiwoo Choi, Da Hoon Jeong, Jong-Han Kim
 - **Copyright**: Copyright © 2023 Gyubin Park, Jiwoo Choi, Da Hoon Jeong, Jong-Han Kim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.00398 (`arXiv:2310.00398`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2310.00398 (`arXiv:2310.00398v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Mathlib.CategoryTheory.Functor.FullyFaithful
 This module formalizes the second directed-colimit construction of Section 3.2 (the directed
 diagram `Δ : I ⥤ Doctrine`, its colimit `P⃗`, and Remark `rmk:recap`) together with Theorem 3.11
 of Section 3.3 (richness of `P⃗`) from Francesca Guffanti, "Rich doctrines and Henkin's Theorem"
-(`arXiv:2310.08374v1`).
+(`arXiv:2310.08374v2`).
 
 Given an implicational existential doctrine `P : Doctrine.{u, v, w}`, let
 `P̲ := constColimit P (RichIdx P)` and let `I := Finset (P.C × RichIdx P)` ordered by inclusion.

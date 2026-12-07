@@ -57,7 +57,7 @@ axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.13873v1`):
+- `main.tex` (`arXiv:2307.13873v7`):
   - Hypothesis & Proposition (lines 1910–1980): `pow_three_eq_fin_two`,
     `trace_pow_three_fin_two`, `cube_root_formula_of_ne_zero`, `cube_root_mem_span_of_ne_zero`,
     `cube_root_mem_span_of_not_isScalarMatrix`, `exists_cube_root_one_not_mem_span`,

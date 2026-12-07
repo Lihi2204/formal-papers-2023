@@ -12,7 +12,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 Lean 4 formalization of the Euclidean gradient and blockwise affine decomposition in Section 3 of
 Yukai Zheng, Weikun Chen, and Qingna Li,
 *An Efficient Algorithm for Computational Protein Design Problem*
-(`arXiv:2308.00360v1`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
+(`arXiv:2308.00360v2`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
 
 When `B` is symmetric and block-hollow, `qsapObj a B` is affine in each block slice
 `x^{(i)} = blockVec x i`, decomposing as `blockGrad a B x i ⬝ᵥ blockVec x i + blockRest a B x i`,
@@ -34,7 +34,7 @@ where both `blockGrad a B x i` and `blockRest a B x i` depend only on blocks `j 
 
 ## Source correspondence
 
-Source file: `interactnlmsample.tex` (`arXiv:2308.00360v1`):
+Source file: `interactnlmsample.tex` (`arXiv:2308.00360v2`):
 
 - Section 3, Proposition 1, eqs. `\label{derivative}`, `\label{function}`:
   - Block gradient $\nabla_{x^{(i)}} f(x) = a^{(i)} + \sum_{j \ne i} B_{ij} x^{(j)}$:

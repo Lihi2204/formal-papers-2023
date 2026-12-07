@@ -18,7 +18,7 @@ public import PaperLib.Optimization.VariationalStability.TychonoffWellPosedness
 
 Formalization under standard Lean axioms of Section 2 ("Characterization of completely regular
 topological spaces") of Detelina Kamburova, Rumen Marinov, and Nadia Zlateva, *Saddle points in
-completely regular topological spaces* (`arXiv:2306.14001v1`).
+completely regular topological spaces* (`arXiv:2306.14001v2`).
 
 In the terminology of the paper, a topological space $X$ is called completely regular when it is
 both Hausdorff ($T_2$) and satisfies continuous separation of points from closures of subsets (or
@@ -62,7 +62,7 @@ This module establishes:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.14001v1`, Section 2, lines 136–195):
+Anchored to `main.tex` (`arXiv:2306.14001v2`, Section 2, lines 136–195):
 
 - Line 137 (closure-separation and $[0, 1]$ closed-set separation definitions of completely regular
   Hausdorff spaces): `Papers.arxiv_2306_14001.t35Space_iff_t2Space_and_closure_separation`,

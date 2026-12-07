@@ -1,5 +1,7 @@
 # Analyzing Inexact Hypergradients for Bilevel Learning (`arXiv:2301.04764`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Matthias J. Ehrhardt and Lindon Roberts, *Analyzing Inexact Hypergradients for Bilevel Learning*.
 
 ## Formalization Notes
@@ -51,7 +53,7 @@ Mathematical statement discrepancies and minor editorial notes identified in the
 
 - **Title**: *Analyzing Inexact Hypergradients for Bilevel Learning*
 - **Authors**: Matthias J. Ehrhardt and Lindon Roberts
-- **Source**: [https://arxiv.org/abs/2301.04764](https://arxiv.org/abs/2301.04764) (`arXiv:2301.04764`, compiled source `main_arxiv_revised2.tex`; published 2023-01-11, `math.OC`)
+- **Source**: [https://arxiv.org/abs/2301.04764](https://arxiv.org/abs/2301.04764) (`arXiv:2301.04764v2`, compiled source `main_arxiv_revised2.tex`; published 2023-01-11, `math.OC`)
 - **Copyright**: Copyright © 2023 Matthias J. Ehrhardt and Lindon Roberts (retained under the Creative Commons Attribution 4.0 International license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal text: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this formalization are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).

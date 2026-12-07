@@ -1,14 +1,16 @@
 # Numerical Methods For PDEs Over Manifolds Using Spectral Physics Informed Neural Networks
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, definitions, architectures, and theorems of
-`arXiv:2302.05322v1`, verified under standard Lean axioms (`propext`, `Classical.choice`,
+`arXiv:2302.05322v3`, verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Formalization Notes
 
 All entries below refer to the compiled LaTeX source `paper-revision-for-upload.tex` of
 Yuval Zelig and Shai Dekel, *Numerical Methods For PDEs Over Manifolds Using Spectral Physics
-Informed Neural Networks*, `arXiv:2302.05322v1`.
+Informed Neural Networks*, `arXiv:2302.05322v3`.
 
 ### 1. Initial-condition notation in Theorem 1
 
@@ -79,7 +81,7 @@ Informed Neural Networks*, `arXiv:2302.05322v1`.
 - **Title**: *Numerical Methods For PDEs Over Manifolds Using Spectral Physics Informed Neural Networks*
 - **Author(s)**: Yuval Zelig, Shai Dekel
 - **Copyright**: Copyright © 2023 Yuval Zelig, Shai Dekel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.05322 (`arXiv:2302.05322v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2302.05322 (`arXiv:2302.05322v3`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -87,7 +89,7 @@ Informed Neural Networks*, `arXiv:2302.05322v1`.
 ## Scope
 
 This formalization covers all mathematical definitions, architectures, lemmas, and theorems of
-`arXiv:2302.05322v1` (Sections 2, 3, 4.1, 5.1, 6, and the Appendix proofs of Theorems 2, 3, and 5)
+`arXiv:2302.05322v3` (Sections 2, 3, 4.1, 5.1, 6, and the Appendix proofs of Theorems 2, 3, and 5)
 under standard Lean axioms. Empirical training experiments, TensorFlow/SPHARAPY numerical tables,
 and benchmark plots (Sections 4.2, 5.2, and the empirical subsections of Section 6) are outside the
 scope of formal mathematical proof.

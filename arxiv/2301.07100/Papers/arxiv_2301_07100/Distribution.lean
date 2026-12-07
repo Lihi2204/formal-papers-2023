@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Nick Laskin, "A New Family of Fractional Counting Probability Distributions",
-   arXiv:2301.07100 (v1), https://arxiv.org/abs/2301.07100. Copyright (c) 2023 Nick Laskin
+   arXiv:2301.07100 (v2), https://arxiv.org/abs/2301.07100. Copyright (c) 2023 Nick Laskin
    (retained under CC BY 4.0), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties.
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 # Fractional Generalized Counting Probability Distributions
 
 Formalizes Sections 2, 3, and 4 of Nick Laskin, *A New Family of Fractional Counting Probability
-Distributions* (`arXiv:2301.07100v1`), constructing the four-parameter fractional generalized
+Distributions* (`arXiv:2301.07100v2`), constructing the four-parameter fractional generalized
 counting distribution on `ℕ` based on the three-parameter Prabhakar generalized Mittag-Leffler
 function `Real.prabhakar`, together with its `PMF ℕ` and `Measure ℕ` carriers, specializations,
 probability and moment generating functions, and mean, second moment, and variance.
@@ -63,7 +63,7 @@ probability and moment generating functions, and mean, second moment, and varian
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.07100v1`):
+- `main.tex` (`arXiv:2301.07100v2`):
   - Section 2 (`\label{eq1.1}`–`\label{eq1.15}`):
     - `\label{eq1.1}`: `frGenCountProb`, `frGenCountProb_def`, `frGenCountProb_zero`.
     - `\label{eq1.2}`, `\label{eq1.3}`: `hasSum_prabhakar_gamma_ratio`,
@@ -118,15 +118,15 @@ probability and moment generating functions, and mean, second moment, and varian
 
 ## Formalization Notes
 
-- In `arXiv:2301.07100v1`, `\label{eq1.13}` prints the intermediate evaluation point as
+- In `arXiv:2301.07100v2`, `\label{eq1.13}` prints the intermediate evaluation point as
   `z = -\lambda_\mu t^\mu` before writing `-\lambda_\sigma t^\sigma` in the following display;
   `frGenCountProb_eq_prabhakar_shift` formalizes the corrected `-\lambda_\sigma t^\sigma`
   identity.
-- In `arXiv:2301.07100v1`, the unnumbered displays for `<(n_\sigma)^2>` and `Var_\sigma`
+- In `arXiv:2301.07100v2`, the unnumbered displays for `<(n_\sigma)^2>` and `Var_\sigma`
   following `\label{eq2.61}` write `<(n_{\mu,\nu}^{\gamma,\sigma})^2>` and
   `<n_{\mu,\nu}^{\gamma,\sigma}>` in place of `<(n_{1,1}^{1,\sigma})^2>` and
   `<n_{1,1}^{1,\sigma}>`.
-- In `arXiv:2301.07100v1`, and `\label{eq1.15}` omit the count index `n` from the left-hand side
+- In `arXiv:2301.07100v2`, and `\label{eq1.15}` omit the count index `n` from the left-hand side
   notation `P_{\mu,\nu}^{\gamma,\sigma}(x)`; `frGenDistProb` takes `n : ℕ` explicitly.
 -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gennian Ge, Zixiang Xu, Yixuan Zhang, "A
-   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v1),
+   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v2),
    https://arxiv.org/abs/2306.14682. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Three-Level Edge Coloring $\psi_\beta$ and Palette Size Bound
 
 This module formalizes the three-level edge coloring $\psi_\beta$ of $K_{2^{\beta^3}}$
-introduced in Section 3.1 of Ge, Xu, and Zhang (`arXiv:2306.14682v1`), proves its hierarchical
+introduced in Section 3.1 of Ge, Xu, and Zhang (`arXiv:2306.14682v2`), proves its hierarchical
 block, lexicographic, and bitwise-complementation properties, exports the level-2 and
 orientation-coordinate projection API, and establishes an explicit upper bound on the number of
 colors used by $\psi_\beta$.
@@ -51,7 +51,7 @@ colors used by $\psi_\beta$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.14682v1`, Section 3.1):
+- `main.tex` (`arXiv:2306.14682v2`, Section 3.1):
   block partition, auxiliary functions $\eta_d, \xi_d, c, \delta_i, \Delta$, coloring $\psi$, and
   the color-count estimate.
 -/

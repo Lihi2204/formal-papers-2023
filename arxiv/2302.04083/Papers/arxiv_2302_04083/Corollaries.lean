@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Asymptotic `Asymptotics.IsBigO Filter.atTop` convergence rates as the communicat
 `T → ∞` for single-gossip `DFedSAM` (`Q = 1`) and multiple-gossip `DFedSAM-MGS` (`Q ≥ 1`) under
 learning-rate schedule `η_T = c_η / (L √(K T))`, bounded client gradient homogeneity, and two
 SAM perturbation-radius schedules (`ρ_T = O(1 / √T)` and `ρ_T = O(1 / (K^(1/4) T^(3/4)))`) in
-`arXiv:2302.04083v1` (*Improving the Model Consistency of Decentralized Federated Learning*).
+`arXiv:2302.04083v2` (*Improving the Model Consistency of Decentralized Federated Learning*).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ SAM perturbation-radius schedules (`ρ_T = O(1 / √T)` and `ρ_T = O(1 / (K^(1/
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2302.04083v1`):
+From `main.tex` (`arXiv:2302.04083v2`):
 
 * Definition `\label{noniid_para}` and Assumption `\label{Bounded_variance}` (`main.tex:350-373`):
   `hasBoundedVariance_homogeneityParam`.
@@ -55,7 +55,7 @@ From `main.tex` (`arXiv:2302.04083v1`):
 
 ## Formalization notes
 
-In `arXiv:2302.04083v1`, Corollaries `\label{proc:DFedSAM}` and `\label{co:mgs}` print
+In `arXiv:2302.04083v2`, Corollaries `\label{proc:DFedSAM}` and `\label{co:mgs}` print
 `L^2 / (K^(1/2) T^(3/2))` under `ρ = O(1 / √T)` (refuted in `Counterexamples.lean`, where a
 `1`-smooth family with `ρ_T = 1 / √T` has stationary gradient norm squared `Ω(1 / T)`) and omit a
 factor of `K` on the consensus-variance term `Φ(λ, m, Q) * (K * β^2 + σ_l^2) / T`. Here

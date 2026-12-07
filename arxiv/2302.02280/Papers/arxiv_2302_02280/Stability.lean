@@ -48,7 +48,7 @@ axioms.
 
 ## Source correspondence
 
-* `Main.tex` (`arXiv:2302.02280v1`):
+* `Main.tex` (`arXiv:2302.02280v2`):
   * Section 3.2: Jacobian matrices and local
     asymptotic stability of $\mathbf{P}_0, \mathbf{P}_1$, and $\mathbf{P}^*$.
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Riad Youmbai and Gang Chen,
 "On the number of primitive and quasi-primitive irreducible characters in finite groups",
-arXiv:2305.18574 (v1), https://arxiv.org/abs/2305.18574v1.
+arXiv:2305.18574 (v2), https://arxiv.org/abs/2305.18574v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ import TauCeti.RepresentationTheory.CharacterTable.Determined
 
 For a finite group $G$ with derived subgroup $G' = [G, G]$, this module formalizes
 Section 2 Lemma 2.4, Theorem 2.5, and Corollary 2.6
-of `arXiv:2305.18574v1`:
+of `arXiv:2305.18574v2`:
 
 1. **Lemma 2.4 (Cyclic-quotient character extension and multiplicity identity)**: over an
    algebraically closed field of characteristic zero (and over $\mathbb{C}$), every

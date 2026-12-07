@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jing Yang, "Theory of Compression Channels
-   for Postselected Quantum Metrology", arXiv:2311.06679 (v1), https://arxiv.org/abs/2311.06679,
+   for Postselected Quantum Metrology", arXiv:2311.06679 (v3), https://arxiv.org/abs/2311.06679,
    DOI: https://doi.org/10.1103/PhysRevLett.132.250802. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 Formalizes the main theorems on lossless compression channels (LCCs) in pure-state postselected
 quantum metrology, the parameter sensitivity of postselected states, the binary Jenne–Arvidsson–
 Shukur channel, and the exact two-level phase-estimation channel from Jing Yang,
-*Theory of Compression Channels for Postselected Quantum Metrology* (`arXiv:2311.06679v1`).
+*Theory of Compression Channels for Postselected Quantum Metrology* (`arXiv:2311.06679v3`).
 
 ## Main declarations
 

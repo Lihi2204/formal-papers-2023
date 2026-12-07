@@ -40,8 +40,8 @@ Section 3 and the connected derivation dimension formula of Yanbo Li and Zeren Z
 
 Section 3 of `main.tex` (`arXiv:2303.00349v1`), proved under
 standard Lean axioms: Peirce equations (3.1)–(3.8) (`main.tex:214-233`) in
-`derivation_vertexIdem_eq_add`–`derivation_cycleGen_eq`, and Lemma 3.1 (`\label{3.1}`,
-`main.tex:198-212, 236-237`) in `mem_derivationLieAlgebra_zigzagAlgebra_iff`,
+`derivation_vertexIdem_eq_add`–`derivation_cycleGen_eq`, and Lemma 3.1
+(`main.tex:198-212, 236-237`) in `mem_derivationLieAlgebra_zigzagAlgebra_iff`,
 `exists_derivation_coeffs_iff`, `cycleWeight`, `derivationEquivParamSpace`, `derivationBasis`,
 and `finrank_derivationLieAlgebra_zigzagAlgebra`.
 

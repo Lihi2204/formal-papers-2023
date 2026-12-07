@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Kon'kov, A. E. Shishkov, "On a Dini
    type blow-up condition for nonlinear higher order differential inequalities",
-   arXiv:2312.17326, https://arxiv.org/abs/2312.17326. Original paper copyright (c) 2023 the
+   arXiv:2312.17326v1, https://arxiv.org/abs/2312.17326. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ Constructs smooth compactly supported radial cutoff test functions
 $\varphi_{r_1, r_2}(x) = \eta_0\!\left(\frac{\|x\|^2 - r_1^2}{r_2^2 - r_1^2}\right)$
 supported in $B_{r_2}$ and identically $1$ on $B_{r_1}$, establishes uniform scaling bounds
 $|\partial^\alpha \varphi_{r_1, r_2}(x)| \le B_m (r_2 - r_1)^{-m}$ for $|\alpha| = m$ and
-$0 < r_1 < r_2 \le 2 r_1$, and deduces Lemma 3.1 of Kon'kov and Shishkov (`arXiv:2312.17326`).
+$0 < r_1 < r_2 \le 2 r_1$, and deduces Lemma 3.1 of Kon'kov and Shishkov (`arXiv:2312.17326v1`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ $0 < r_1 < r_2 \le 2 r_1$, and deduces Lemma 3.1 of Kon'kov and Shishkov (`arXiv
 ## Source correspondence
 
 - `main.tex`, Section 3, Lemma 3.1.
-- Target source version: `arXiv:2312.17326`.
+- Target source version: `arXiv:2312.17326v1`.
 
 ## Formalization Notes
 
@@ -878,24 +878,26 @@ private theorem radialCutoff_deriv_eq_zero_of_not_mem_shell {n m : ℕ} (hm : 1 
 
 /-! ### 4. Proof of Lemma 3.1 -/
 
-/-- **Lemma 3.1** (Kon'kov–Shishkov, `arXiv:2312.17326`, Section 3):
-For any global weak solution `u` of `∑_{|α| = m} ∂^α a_α(x, u) ≥ g(|u|)` in `ℝⁿ`, there exists a
-constant `C > 0` depending only on `A`, `m`, and `n` such that
+/-- **Lemma 3.1** (Kon'kov–Shishkov, `arXiv:2312.17326v1`, Section 3):
+There exists a constant `C > 0` depending only on `A`, `m`, and `n` such that for any
+Carathéodory coefficients `a` with linear growth bound `A`, any admissible nonlinearity `g`,
+and any global weak solution `u` of `∑_{|α| = m} ∂^α a_α(x, u) ≥ g(|u|)` in `ℝⁿ`,
 `C (r₂ - r₁)^m ∫_{B_{r₁}} g(|u|) dx ≤ ∫_{B_{r₂} \ B_{r₁}} |u| dx`
 for all `0 < r₁ < r₂ ≤ 2 r₁`. -/
-theorem lemma_3_1 {n m : ℕ} (hm : 1 ≤ m) {A : ℝ}
-    {a : TauCeti.MultiIndex n m → EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
-    (ha_meas : ∀ α, IsCaratheodory (a α))
-    (ha_bound : HasLinearGrowthBound A a)
-    {g : ℝ → ℝ} (hg : AdmissibleNonlinearity g)
-    {u : EuclideanSpace ℝ (Fin n) → ℝ}
-    (hu : IsGlobalWeakSolution m a g u) :
-    ∃ C : ℝ, 0 < C ∧ ∀ r₁ r₂ : ℝ, 0 < r₁ → r₁ < r₂ → r₂ ≤ 2 * r₁ →
-      C * (r₂ - r₁) ^ m * ballEnergy g u r₁ ≤
-        ∫ x in Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r₂ \
-          Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r₁, |u x| ∂volume := by
+theorem lemma_3_1 {n m : ℕ} (hm : 1 ≤ m) {A : ℝ} (hA : 0 < A) :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ {a : TauCeti.MultiIndex n m → EuclideanSpace ℝ (Fin n) → ℝ → ℝ},
+        (∀ α, IsCaratheodory (a α)) →
+        HasLinearGrowthBound A a →
+        ∀ {g : ℝ → ℝ}, AdmissibleNonlinearity g →
+        ∀ {u : EuclideanSpace ℝ (Fin n) → ℝ},
+        IsGlobalWeakSolution m a g u →
+        ∀ r₁ r₂ : ℝ, 0 < r₁ → r₁ < r₂ → r₂ ≤ 2 * r₁ →
+          C * (r₂ - r₁) ^ m * ballEnergy g u r₁ ≤
+            ∫ x in Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r₂ \
+              Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r₁, |u x| ∂volume := by
   rcases eq_or_ne n 0 with rfl | hn
-  · refine ⟨1, zero_lt_one, fun r₁ r₂ hr₁ hr _ ↦ ?_⟩
+  · refine ⟨1, zero_lt_one, fun {a} _ha_meas _ha_bound {g} hg {u} hu r₁ r₂ hr₁ hr _ ↦ ?_⟩
     let μ₀ : Measure (EuclideanSpace ℝ (Fin 0)) := volume
     have hemp : IsEmpty (TauCeti.MultiIndex 0 m) := ⟨fun α ↦ by
       have h0 := α.2
@@ -958,8 +960,9 @@ theorem lemma_3_1 {n m : ℕ} (hm : 1 ≤ m) {A : ℝ}
     have : (0 : ℝ) ≤ Fintype.card (TauCeti.MultiIndex n m) := Nat.cast_nonneg _
     linarith
   let K : ℝ := N * A * Bm
-  have hK_pos : 0 < K := mul_pos (mul_pos hN_pos ha_bound.1) hBm_pos
-  refine ⟨K⁻¹, inv_pos.mpr hK_pos, fun r₁ r₂ hr₁ hr hr₂ ↦ ?_⟩
+  have hK_pos : 0 < K := mul_pos (mul_pos hN_pos hA) hBm_pos
+  refine ⟨K⁻¹, inv_pos.mpr hK_pos,
+    fun {a} ha_meas ha_bound {g} hg {u} hu r₁ r₂ hr₁ hr hr₂ ↦ ?_⟩
   let φ : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin n))), ℝ) := radialTestFun hr₁ hr
   have hφ_nonneg : ∀ x : EuclideanSpace ℝ (Fin n), 0 ≤ φ x := radialCutoff_nonneg r₁ r₂
   have hweak := hu.2.2 φ hφ_nonneg

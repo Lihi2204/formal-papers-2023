@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neha Elizabeth Thomas, K Vishnu
    Namboothiri, "A computable formula for evaluating the mean square sum of $L$-functions",
-   arXiv:2307.01889, https://arxiv.org/abs/2307.01889v1. Original paper copyright (c) 2023 the
+   arXiv:2307.01889, https://arxiv.org/abs/2307.01889v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import TauCeti.NumberTheory.DirichletCharacter.Even
 # Character Parity Orthogonality, Exponential Reflection, and Bernoulli-Binomial Cancellations
 
 This module formalizes the intermediate algebraic and trigonometric identities used in the proofs
-of Theorems 3.2 and 3.4 of Thomas and Namboothiri (`arXiv:2307.01889v1`):
+of Theorems 3.2 and 3.4 of Thomas and Namboothiri (`arXiv:2307.01889v2`):
 
 - `Papers.arxiv_2307_01889.sum_odd_char_mul_star_eq` and
   `Papers.arxiv_2307_01889.sum_even_char_mul_star_eq`: parity-filtered Dirichlet character
@@ -458,7 +458,7 @@ theorem sum_choose_mul_bernoulli_Icc_even_bound {N : ℕ} (hN : 3 ≤ N) :
     exact sum_choose_mul_bernoulli_Icc_pred (r := 2 * h + 1) (by omega)
 
 /-- Core Bernoulli-binomial cancellation identity (Section 3.1, lines 371–392, following
-Equation `(19)`, of `arXiv:2307.01889v1`): for any $N \ge 3$,
+Equation `(19)`, of `arXiv:2307.01889v2`): for any $N \ge 3$,
 $M = 2\lfloor (N - 1)/2 \rfloor$, and any function $F : \mathbb{N} \to \mathbb{R}$,
 $$\sum_{q_2 = 0}^{M} \sum_{a = 0}^{N - 1 - q_2}
 (-1)^{q_2 + a + 1} \binom{N}{q_2} \binom{N - q_2}{a} B_{q_2} F(q_2 + a) +

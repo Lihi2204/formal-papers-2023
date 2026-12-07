@@ -1,16 +1,18 @@
 # `arxiv-2309.14034` — Unified Worst Case for Simplex and Policy Iteration
 
-Lean 4 formalization of every definition, observation, lemma, proposition, theorem, and corollary in Yann Disser and Nils Mosis, *"A unified worst case for classical simplex and policy iteration pivot rules"* (`arXiv:2309.14034v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of every definition, observation, lemma, proposition, theorem, and corollary in Yann Disser and Nils Mosis, *"A unified worst case for classical simplex and policy iteration pivot rules"* (`arXiv:2309.14034v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-This note documents statement discrepancies identified during formalization of Yann Disser and Nils Mosis, *"A unified worst case for classical simplex and policy iteration pivot rules"* (`arXiv:2309.14034v1`, `main_arXiv.tex`), together with the corresponding counterexample and amended theorem proved under standard Lean axioms.
+This note documents statement discrepancies identified during formalization of Yann Disser and Nils Mosis, *"A unified worst case for classical simplex and policy iteration pivot rules"* (`arXiv:2309.14034v2`, `main_arXiv.tex`), together with the corresponding counterexample and amended theorem proved under standard Lean axioms.
 
-### 1. Literal Hypothesis Gap in Lemma 25 (`main_arXiv.tex:1747-1772`, `arXiv:2309.14034v1`)
+### 1. Literal Hypothesis Gap in Lemma 25 (`main_arXiv.tex:1747-1772`, `arXiv:2309.14034v2`)
 
 #### Note
 
-In `main_arXiv.tex:1747-1754` (`arXiv:2309.14034v1`), Lemma 25 states that `PolicyIteration(D_n, pi_0')` performs $\Omega(2^n)$ improving switches provided the pivot rule satisfies:
+In `main_arXiv.tex:1747-1754` (`arXiv:2309.14034v2`), Lemma 25 states that `PolicyIteration(D_n, pi_0')` performs $\Omega(2^n)$ improving switches provided the pivot rule satisfies:
 
 - **(a)** For every improving switch $(v, w) \in E_{\mathcal{B}_n}$ that `Bland(B_n, pi_0, N_{B_n})` applies to a policy $\pi$, `PolicyIteration` applies $(x_{v,w}, y_{v,w})$ and $(v, x_{v,w})$ to the twin policy $\pi'$ of $\pi$.
 - **(b)** While an edge $(x_{v,\cdot}, v)$ is improving for some $v \in V_{\mathcal{B}_n}$, `PolicyIteration` does not apply an improving switch of the form $(x_{u,\cdot}, y_{u,\cdot})$ with $\mathcal{N}_V(u) > \mathcal{N}_V(v)$.
@@ -49,7 +51,7 @@ Under these conditions:
 - **Title**: *A unified worst case for classical simplex and policy iteration pivot rules*
 - **Author(s)**: Yann Disser, Nils Mosis
 - **Copyright**: Yann Disser and Nils Mosis
-- **Source**: https://arxiv.org/abs/2309.14034 (`arXiv:2309.14034v1`); arXiv cs.DM (2025)
+- **Source**: https://arxiv.org/abs/2309.14034 (`arXiv:2309.14034v2`); arXiv cs.DM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -57,7 +59,7 @@ Under these conditions:
 ## Formalization Context
 
 - **Axioms**: Every declaration in `Papers.arxiv_2309_14034` (and the supporting linear-programming module `PaperLib.Optimization.LinearProgramming.SimplexMethod`) is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- **Formalization notes**: The literal wording of Lemma 25 (`main_arXiv.tex:1747-1772`, `arXiv:2309.14034v1`) admits a linear `9n - 3`-switch counterexample (`Papers.arxiv_2309_14034.exists_literalPRConditions_counterexample` in `Papers/arxiv_2309_14034/Errata.lean`). A sharp amended hypothesis (`SatisfiesRepairedPRConditions`, `repaired_pr_conditions` in `Papers/arxiv_2309_14034/DantzigInvariant.lean`) captures the intended quasi-twin invariant and is proved in `Papers/arxiv_2309_14034/MainTheorems.lean` for Bland's rule, Dantzig's rule, the Largest Increase rule, and arbitrary combinations of them, yielding Theorem 1, Corollary 2, and Corollary 3 in full. See [Formalization Notes](#formalization-notes).
+- **Formalization notes**: The literal wording of Lemma 25 (`main_arXiv.tex:1747-1772`, `arXiv:2309.14034v2`) admits a linear `9n - 3`-switch counterexample (`Papers.arxiv_2309_14034.exists_literalPRConditions_counterexample` in `Papers/arxiv_2309_14034/Errata.lean`). A sharp amended hypothesis (`SatisfiesRepairedPRConditions`, `repaired_pr_conditions` in `Papers/arxiv_2309_14034/DantzigInvariant.lean`) captures the intended quasi-twin invariant and is proved in `Papers/arxiv_2309_14034/MainTheorems.lean` for Bland's rule, Dantzig's rule, the Largest Increase rule, and arbitrary combinations of them, yielding Theorem 1, Corollary 2, and Corollary 3 in full. See [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -78,7 +80,7 @@ Under these conditions:
 - [Papers/arxiv_2309_14034/DantzigInvariant.lean](Papers/arxiv_2309_14034/DantzigInvariant.lean): Quasi-twin invariant (`IsQuasiTwin`), pending-origin invariant (`PendingOriginInv`), and amended Lemma 25 (`SatisfiesRepairedPRConditions`, `repaired_pr_conditions`).
 - [Papers/arxiv_2309_14034/MainTheorems.lean](Papers/arxiv_2309_14034/MainTheorems.lean): Exponential lower bounds on `dantzigMDP` for Bland (`bland_exp_on_D`, Proposition 26), Dantzig (`dantzig_exp_on_D`, Theorem 27), Largest Increase (`largestIncrease_exp_on_D`, Theorem 28), Theorem 1 (`unified_worst_case_mdp`), Corollary 2 (`combined_pivot_exp_mdp`), and Corollary 3 (`simplex_combined_exp_on_L`).
 
-## Correspondence with `main_arXiv.tex` (`arXiv:2309.14034v1`)
+## Correspondence with `main_arXiv.tex` (`arXiv:2309.14034v2`)
 
 | Source item | `main_arXiv.tex` lines | Lean 4 declaration(s) |
 |:--- |:--- |:--- |

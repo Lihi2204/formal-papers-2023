@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Byrne, Lawrence Ong, Parastoo
-   Sadeghi, Badri N. Vellambi, "Preferential Pliable Index Coding", arXiv:2305.06577 (v1),
-   https://arxiv.org/abs/2305.06577v1. Original paper copyright (c) 2023 the author(s), licensed
+   Sadeghi, Badri N. Vellambi, "Preferential Pliable Index Coding", arXiv:2305.06577 (v2),
+   https://arxiv.org/abs/2305.06577v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2305_06577.Defs
 # Deriving Theoretical Characteristics of PPICOD
 
 This module formalizes Section III (up to Section III-A) and Appendix A of
-Byrne–Ong–Sadeghi–Vellambi, *Preferential Pliable Index Coding* (`arXiv:2305.06577v1`):
+Byrne–Ong–Sadeghi–Vellambi, *Preferential Pliable Index Coding* (`arXiv:2305.06577v2`):
 1. **Proposition 1** (`PPICODProblem.LinearPPICODCode.padZeros`,
    `PPICODProblem.GeneralCode.padZeros`, `PPICODProblem.IsAchievable.of_le`,
    `PPICODProblem.IsAchievable.of_lt`, `PPICODProblem.IsGenAchievable.of_le`,
@@ -70,7 +70,7 @@ Byrne–Ong–Sadeghi–Vellambi, *Preferential Pliable Index Coding* (`arXiv:23
 
 ## Source correspondence
 
-- `PPICOD-ISIT-extended.tex` (`arXiv:2305.06577v1`), Section III
+- `PPICOD-ISIT-extended.tex` (`arXiv:2305.06577v2`), Section III
   and Appendix A.
 
 ## Formalization Notes

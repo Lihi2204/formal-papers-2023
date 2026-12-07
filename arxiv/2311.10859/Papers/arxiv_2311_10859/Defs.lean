@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Francisca Vasconcelos, Emmanouil-Vasileios
    Vlatakis-Gkaragkounis, Panayotis Mertikopoulos, Georgios Piliouras, Michael I. Jordan, "A
    Quadratic Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games", arXiv:2311.10859
-   (v1), https://arxiv.org/abs/2311.10859, DOI: https://doi.org/10.22331/q-2025-05-06-1737.
+   (v2), https://arxiv.org/abs/2311.10859, DOI: https://doi.org/10.22331/q-2025-05-06-1737.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ public import TauCeti.Analysis.Matrix.Entropy
 public import TauCeti.LinearAlgebra.Matrix.Trace.Partial
 
 /-!
-# Core Definitions for Quantum Zero-Sum Games (`arXiv:2311.10859v1`)
+# Core Definitions for Quantum Zero-Sum Games (`arXiv:2311.10859v2`)
 
 This module defines the core mathematical objects of Vasconcelos–Vlatakis-Gkaragkounis–
 Mertikopoulos–Piliouras–Jordan (*A Quadratic Speedup in Finding Nash Equilibria of Quantum
-Zero-Sum Games*, `arXiv:2311.10859v1`, Section 2):
+Zero-Sum Games*, `arXiv:2311.10859v2`, Section 2):
 
 - Individual and joint spectraplexes on canonical `Matrix.IsDensityMatrix` carriers;
 - Two-player finite-valued quantum zero-sum games (`QuantumZeroSumGame`) with POVM measurements

@@ -1,7 +1,9 @@
 # Formalization of Daizhan Cheng: *From DK-STP to Non-square General Linear Algebras and General Linear Groups*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Daizhan Cheng, *From DK-STP to Non-square General Linear
-Algebras and General Linear Groups*, `arXiv:2305.19794v1`
+Algebras and General Linear Groups*, `arXiv:2305.19794v2`
 (`DKSTP-2.tex`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with no external megatheorems.
 
@@ -10,7 +12,7 @@ Algebras and General Linear Groups*, `arXiv:2305.19794v1`
 - **Title**: *From DK-STP to Non-square General Linear Algebras and General Linear Groups*
 - **Author(s)**: Daizhan Cheng
 - **Copyright**: Copyright © 2023 Daizhan Cheng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.19794 (`arXiv:2305.19794v1`); arXiv math.RA (2023)
+- **Source**: https://arxiv.org/abs/2305.19794 (`arXiv:2305.19794v2`); arXiv math.RA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -57,18 +59,18 @@ Algebras and General Linear Groups*, `arXiv:2305.19794v1`
 ## Formalization Notes
 
 The following mathematical discrepancies were encountered in the compiled LaTeX source
-(`DKSTP-2.tex`, `arXiv:2305.19794v1`). Each item is accompanied by
+(`DKSTP-2.tex`, `arXiv:2305.19794v2`). Each item is accompanied by
 formal counterexample or disproof theorems and sharp repaired formulations proved under standard
 Lean axioms inside `namespace Papers.arxiv_2305_19794`.
 
 ### 1. Index Ranges and Block-Multiplication Dimensions (§§2.2–2.3)
 
-- **Entrywise column bound in Remark 2.7 (`DKSTP-2.tex:411, 436`, eqs. `(2.201)`, `(2.205)`, `arXiv:2305.19794v1`)**:
+- **Entrywise column bound in Remark 2.7 (`DKSTP-2.tex:411, 436`, eqs. `(2.201)`, `(2.205)`, `arXiv:2305.19794v2`)**:
   For a product matrix `C \in M_{m \times q}`, the column index bound is printed as `j = [1, n]`
   instead of `j \in [1, q]`. Formalized with the exact column bound `j : Fin q` in `Defs.lean`
   (`rightDkStp_apply_eq_rightVvStp`, `weightedDkStp_apply_eq_weightedVvStp`,
   `weightedRightDkStp_apply_eq_weightedRightVvStp`).
-- **Block count `\gcd(p, q)` vs. `\gcd(n, p)` and right-STP failure (`DKSTP-2.tex:462–494`, Proposition 2.9, Remark 2.10, `arXiv:2305.19794v1`)**:
+- **Block count `\gcd(p, q)` vs. `\gcd(n, p)` and right-STP failure (`DKSTP-2.tex:462–494`, Proposition 2.9, Remark 2.10, `arXiv:2305.19794v2`)**:
   For `A \in M_{m \times n}` and `B \in M_{p \times q}`, Proposition 2.9 prints the
   inner block count as `r = \gcd(p, q)` rather than `r = \gcd(n, p)`, and swaps "rows" and
   "columns" relative to the displayed block matrices. In addition, Remark 2.10(i)
@@ -87,12 +89,12 @@ Lean axioms inside `namespace Papers.arxiv_2305_19794`.
 
 ### 2. Non-Square DK-STP Rings (§4)
 
-- **Zero-row and zero-column subscript swap in Example 4.5(iii) (`DKSTP-2.tex:813`, `arXiv:2305.19794v1`)**:
+- **Zero-row and zero-column subscript swap in Example 4.5(iii) (`DKSTP-2.tex:813`, `arXiv:2305.19794v2`)**:
   Prints `\Col_r(A)=0, \Row_s=0` with row/column swapped relative to the index sets
   `r \in \mathbf{r} \subset [1, m]` and `s \in \mathbf{s} \subset [1, n]`. Formalized with
   `rows ⊆ Fin m` and `cols ⊆ Fin n` in `NonSquareRingDefs.lean` (`rowColZeroSubring` and right and
   weighted variants).
-- **Scaling non-isomorphism and weighted embeddings (`DKSTP-2.tex:902–1014`, Theorem 4.8, Remark 4.9, `arXiv:2305.19794v1`)**:
+- **Scaling non-isomorphism and weighted embeddings (`DKSTP-2.tex:902–1014`, Theorem 4.8, Remark 4.9, `arXiv:2305.19794v2`)**:
   1. Theorem 4.8 concludes `R(m \times n, \mathbb{F}) \simeq R(sm \times sn, \mathbb{F})`.
      When `1 \le m`, `1 \le n`, and `2 \le s`, the embeddings `\pi_1(A) = J_s \otimes A` and
      `\pi_2(A) = A \otimes J_s` map onto proper subrings of dimension `mn < s^2 mn`, and no ring
@@ -109,7 +111,7 @@ Lean axioms inside `namespace Papers.arxiv_2305_19794`.
   - Repaired theorems: `Papers.arxiv_2305_19794.pi1Hom`, `pi2Hom`,
     `pi1RangeEquivPi2Range`, `rightPi1Hom`, `rightPi2Hom`, `rightPi1RangeEquivPi2Range`,
     `weightedPi1Hom`, and `weightedRightPi2Hom`.
-- **Transpose and conjugate-transpose anti-isomorphisms (`DKSTP-2.tex:1105–1121`, Proposition 4.13, eqs. `(4.8)`–`(4.9)`, Remark 4.14, `arXiv:2305.19794v1`)**:
+- **Transpose and conjugate-transpose anti-isomorphisms (`DKSTP-2.tex:1105–1121`, Proposition 4.13, eqs. `(4.8)`–`(4.9)`, Remark 4.14, `arXiv:2305.19794v2`)**:
   Claims that transpose `A \mapsto A^T` over `\mathbb{R}` and conjugate transpose `A \mapsto A^H`
   over `\mathbb{C}` are ring isomorphisms `R(m \times n, \mathbb{F}) \cong R(n \times m, \mathbb{F})`
   (and likewise for the right and weighted variants). Because `(A \ttimes B)^T = B^T \ttimes A^T`,
@@ -135,7 +137,7 @@ Lean axioms inside `namespace Papers.arxiv_2305_19794`.
 
 ### 3. Dimension-Free Action, Generalized Cayley–Hamilton, and Dynamics (§5)
 
-- **DK-norm domain dependence (`DKSTP-2.tex:1268–1300`, Proposition 5.4, `(7.2.301)`, `arXiv:2305.19794v1`) and `\Phi_{4 \times 3}` dimensions (`DKSTP-2.tex:1410–1507`, Example 5.12(ii))**:
+- **DK-norm domain dependence (`DKSTP-2.tex:1268–1300`, Proposition 5.4, `(7.2.301)`, `arXiv:2305.19794v2`) and `\Phi_{4 \times 3}` dimensions (`DKSTP-2.tex:1410–1507`, Example 5.12(ii))**:
   1. Because `vvStp (A i) x = \lcm(n, p) \, (A_i \cdot x)` carries an input-dimension-dependent
      factor `\lcm(n, p)`, the ratio `\|A \ttimes x\| / \|x\|` is unbounded over `\mathbb{R}^\infty`
      for every nonzero matrix `A`. Even for fixed input dimension `p = n`, equality in `(7.2.301)`
@@ -148,7 +150,7 @@ Lean axioms inside `namespace Papers.arxiv_2305_19794`.
     `Papers.arxiv_2305_19794.dkStpAction_vvNorm_onesMat`,
     `Papers.arxiv_2305_19794.dkStp_vvNorm_onesVec_lt`, and
     `Papers.arxiv_2305_19794.example_7_2_6_rightSqRestrict`.
-- **Cross-dimension `\Pi`-determinant, full rank vs. `\Pi`-invertibility, and `\Pi`-inverse non-uniqueness (`DKSTP-2.tex:1670–1686`, Proposition 5.18(ii), `(7.3.402)` and `DKSTP-2.tex:1723–1792`, Theorem 5.19, `arXiv:2305.19794v1`)**:
+- **Cross-dimension `\Pi`-determinant, full rank vs. `\Pi`-invertibility, and `\Pi`-inverse non-uniqueness (`DKSTP-2.tex:1670–1686`, Proposition 5.18(ii), `(7.3.402)` and `DKSTP-2.tex:1723–1792`, Theorem 5.19, `arXiv:2305.19794v2`)**:
   1. Eq. `(7.3.402)` states `\Det(A \ttimes B) = \Det(A)\Det(B)` without dimension restriction; it
      holds when `A` and `B` have equal dimensions `(m, n)`, but fails across mismatched dimensions.
      Also, `\Pi`-invertibility implies full rank, whereas a full-rank non-square matrix need not be
@@ -166,7 +168,7 @@ Lean axioms inside `namespace Papers.arxiv_2305_19794`.
   - Repaired theorems: `Papers.arxiv_2305_19794.piDet_dkStp`,
     `Papers.arxiv_2305_19794.rank_eq_min_of_piDet_ne_zero`, and
     `Papers.arxiv_2305_19794.existsUnique_piInv_square`.
-- **Continuous-time series dimension, omitted `t` factor, and orthogonality (`DKSTP-2.tex:1881–1938`, Proposition 5.25, eqs. `(8.2)`, `(8.5)`–`(8.6)`, `arXiv:2305.19794v1`)**:
+- **Continuous-time series dimension, omitted `t` factor, and orthogonality (`DKSTP-2.tex:1881–1938`, Proposition 5.25, eqs. `(8.2)`, `(8.5)`–`(8.6)`, `arXiv:2305.19794v2`)**:
   1. Eq. `(8.2)` solves `\dot{x} = A \ttimes x` when `x_0 \in \mathbb{R}^m`, whereas for `p \ne m`
      the series `(8.2)` remains in `\mathbb{R}^p` while `A \ttimes x(t) \in \mathbb{R}^m`,
      disagreeing even in the quotient space `\Omega`.
@@ -185,7 +187,7 @@ Lean axioms inside `namespace Papers.arxiv_2305_19794`.
 
 ### 4. General Linear Algebra `\gl(m \times n, \mathbb{F})`, Centers, and `\Gamma_{2 \times 4}` (§§6–7, Appendix-2)
 
-- **Killing form second factor (`DKSTP-2.tex:2114–2229`, Proposition 6.11, `(5.10)`, Example 6.12, `arXiv:2305.19794v1`)**:
+- **Killing form second factor (`DKSTP-2.tex:2114–2229`, Proposition 6.11, `(5.10)`, Example 6.12, `arXiv:2305.19794v2`)**:
   1. Eq. `(5.10)` prints `(Y^T \Psi_{m \times n}) \otimes I_n` instead of
      `(Y^T \Psi_{m \times n}) \otimes I_m`.
   2. In Example 6.12 (`DKSTP-2.tex:2203, 2208, 2216, 2229`), the displayed matrix `\ad_A`
@@ -195,7 +197,7 @@ Lean axioms inside `namespace Papers.arxiv_2305_19794`.
   - Repaired theorems (`GeneralLinearAlgebra.lean`): `Papers.arxiv_2305_19794.killingForm_eq_trace`
     (with `I_m`) and `Papers.arxiv_2305_19794.example_5_9_killingForm` (verifying all six trace
     values).
-- **Square Lie algebra center (`DKSTP-2.tex:2289–2348`, Example 7.2(i), `(10.2)`, Remark 7.3(i), `arXiv:2305.19794v1`)**:
+- **Square Lie algebra center (`DKSTP-2.tex:2289–2348`, Example 7.2(i), `(10.2)`, Remark 7.3(i), `arXiv:2305.19794v2`)**:
   1. Eq. `(10.2)` claims `C(\gl(n, \mathbb{F})) = \{0\}` for all `n \ge 1`, whereas scalar matrices
      `\mathbb{F} \cdot I_n` form the center (`center = span {I_n}`). The nontriviality proof
      `center_eq_bot_of_ne` holds when `m \ne n`.
@@ -207,19 +209,19 @@ Lean axioms inside `namespace Papers.arxiv_2305_19794`.
     `Papers.arxiv_2305_19794.one_mem_center_squareMatrix`,
     `Papers.arxiv_2305_19794.center_squareMatrix_ne_bot`, and
     `Papers.arxiv_2305_19794.expOneOne_nonSquare_group_witness`.
-- **Row 36 of `\Gamma_{2 \times 4}` in Appendix-2(iii) (`DKSTP-2.tex:3140`, `arXiv:2305.19794v1`)**:
+- **Row 36 of `\Gamma_{2 \times 4}` in Appendix-2(iii) (`DKSTP-2.tex:3140`, `arXiv:2305.19794v2`)**:
   In 0-indexed row `36` (`(4, 4)` entry of `\ad_A`) of the `64 \times 8` matrix `\Gamma_{2 \times 4}`,
   the `(36, 0)` and `(36, 1)` entries are printed as `0, 0` instead of `1, 1`. Verified in
   `NonSquareGLHomomorphisms.lean` (`Papers.arxiv_2305_19794.gammaMatrix_two_four_row36_erratum`).
 
 ### 5. Non-Square General Linear Group `\mathrm{GL}(m \times n, \mathbb{R})` and Subgroups (§7)
 
-- **Sign omission in the normal equation of Remark 7.9 (`DKSTP-2.tex:2461–2473`, eq. `(9.7)`, `arXiv:2305.19794v1`)**:
+- **Sign omission in the normal equation of Remark 7.9 (`DKSTP-2.tex:2461–2473`, eq. `(9.7)`, `arXiv:2305.19794v2`)**:
   Prints `V_c(A)` instead of `-V_c(A)` on the right-hand side of the normal equation `(9.7)` for
   `A^{\circ -1}`. Witnessed by `Papers.arxiv_2305_19794.remark_9_5_sign_erratum_witness` and
   repaired in `Papers.arxiv_2305_19794.colStackEquiv_circleInv_eq_normal`
   (`GeneralLinearGroup.lean`).
-- **Single-exponential image vs. identity component and `(9.14)` (`DKSTP-2.tex:2497–2552`, Propositions 7.11–7.12, `(9.10)`–`(9.11)`, Proposition 7.13(ii), `(9.14)`, `arXiv:2305.19794v1`)**:
+- **Single-exponential image vs. identity component and `(9.14)` (`DKSTP-2.tex:2497–2552`, Propositions 7.11–7.12, `(9.10)`–`(9.11)`, Proposition 7.13(ii), `(9.14)`, `arXiv:2305.19794v2`)**:
   1. Over `\mathbb{R}`, the single-exponential image `E_0(\mathcal{M}_{m \times n})` is not closed
      under circle multiplication and is not the full connected component of `0` in `M^0_{m \times n}`
      for `m = n = 2` (or generally `2 \le m \le n`): matrices `A` with `I_m + \Pi_A = \mathrm{diag}(-1, -2, 1, \dots)`
@@ -240,14 +242,14 @@ Lean axioms inside `namespace Papers.arxiv_2305_19794`.
     whose Lie algebra is `\gl(m \times n, \mathbb{R})`, is topologically generated by `\Exp`
     (`NonSquareGL.closure_range_Exp_eq_top`), and admits two-exponential surjectivity in the square
     case (`NonSquareGL.exists_eq_Exp_mul_Exp_square`).
-- **Divisor `k = \lcm(m, n)` vs. `s \mid \gcd(m, n)` in Corollary 7.17 (`DKSTP-2.tex:2692–2695`, `arXiv:2305.19794v1`)**:
+- **Divisor `k = \lcm(m, n)` vs. `s \mid \gcd(m, n)` in Corollary 7.17 (`DKSTP-2.tex:2692–2695`, `arXiv:2305.19794v2`)**:
   States `1 < k = \lcm(m, n)` for embedding `\gl(m/k \times n/k, \mathbb{R})` via `I_k \otimes B`;
   whenever `m \ne n`, `\lcm(m, n)` fails to divide both `m` and `n`. Counterexample and repair in
   `NonSquareLieSubgroups.lean`: `Papers.arxiv_2305_19794.not_lcm_dvd_both_of_ne`,
   `Papers.arxiv_2305_19794.cor_9_13_lcm_erratum_witness`, `NonSquareGL.kronIdHom`,
   `NonSquareGL.kronIdHom_range_eq_immersedSubgroup`, and
   `NonSquareGL.kronIdDiffeomorphImmersedSubgroup` for `s \ne 0`, `s \mid m`, `s \mid n`.
-- **Homomorphisms vs. isomorphisms and `\Exp` surjectivity in Theorem 7.18 (`DKSTP-2.tex:2699–2738`, eqs. `(9.140)`–`(9.160)`, `arXiv:2305.19794v1`)**:
+- **Homomorphisms vs. isomorphisms and `\Exp` surjectivity in Theorem 7.18 (`DKSTP-2.tex:2699–2738`, eqs. `(9.140)`–`(9.160)`, `arXiv:2305.19794v2`)**:
   1. Equations `(9.140)` and `(9.160)` write `\simeq` between non-isomorphic objects: `\varphi` is a
      homomorphism rather than an isomorphism whenever `m \ne n`, and over `\mathbb{R}`
      `\mathrm{GL}(m \times n, \mathbb{R})` is connected while `\mathrm{GL}(m, \mathbb{R})` has two

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovanni F. Gronchi, Giulio Baù, Clara
    Grassi, "Revisiting the computation of the critical points of the Keplerian distance",
-   arXiv:2305.13900 (v1), https://arxiv.org/abs/2305.13900v1. Original paper copyright (c) 2023
+   arXiv:2305.13900 (v2), https://arxiv.org/abs/2305.13900v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Tactic.LinearCombination
 # The Planar Case of the Keplerian Squared Distance
 
 Formalizes the foundational planar analysis of Section 7 of Gronchi, Baù,
-and Grassi (`arXiv:2305.13900v1`) on the canonical `PaperLib` carrier
+and Grassi (`arXiv:2305.13900v2`) on the canonical `PaperLib` carrier
 `EuclideanGeometry.ConfocalPlanarConic`:
 
 1. **3D embedding, rotation, and planar tangents**: embedding `planarToConicOrbit` into 3D
@@ -68,7 +68,7 @@ formalized in `Papers/arxiv_2305_13900/PlanarTwoEllipses.lean`.
 
 ## Formalization Notes
 
-* Section 7 (`kepdist_new.tex:1644-1651`, `arXiv:2305.13900v1`) states informally that `(f₁, f₂)`
+* Section 7 (`kepdist_new.tex:1644-1651`, `arXiv:2305.13900v2`) states informally that `(f₁, f₂)`
   is a critical point of `d²` "iff `d²(f₁, f₂) = 0` or the tangent vectors `τ₁(f₁), τ₂(f₂)` are
   parallel", whereas lines 1722–1725 state the exact characterization requiring `τ₁(f₁)` and
   `τ₂(f₂)` to be parallel and orthogonal to `X₂(f₂) - X₁(f₁)`. Theorem

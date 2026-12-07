@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_06925.BarTwoOneBase
 public import Papers.arxiv_2309_06925.BarTwoOneDeriv
 
+import Papers.arxiv_2309_06925.BarTwoOneBase
+import Papers.arxiv_2309_06925.SingleEulerSum
+import Papers.arxiv_2309_06925.ZhaoLift
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -20,11 +22,11 @@ import Mathlib.Tactic.Ring
 
 
 /-!
-# Section 5: Motivic Proofs of `(1.5)` and `(1.6)` and Errata Witnesses (`arXiv:2309.06925v1`)
+# Section 5: Motivic Proofs of `(1.5)` and `(1.6)` and Errata Witnesses (`arXiv:2309.06925v3`)
 
 This module completes Section 5 of Ce Xu and Jianqiang Zhao, *On some unramified families of
-motivic Euler sums* (`arXiv:2309.06925v1`), establishing the $r \equiv 3 \pmod 6$ derivations, the
-inductive steps for `(1.5)` (`equ:bar21bar2Motivic`) and `(1.6)` (`equ:bar21Motivic`), and the
+motivic Euler sums* (`arXiv:2309.06925v3`), establishing the $r \equiv 3 \pmod 6$ derivations, the
+inductive steps for `(1.5)` and `(1.6)`, and the
 Subsubsection 5.2.2 and 5.3.2 errata witnesses.
 
 ## Main declarations
@@ -47,17 +49,15 @@ Subsubsection 5.2.2 and 5.3.2 errata witnesses.
 ## Source correspondence
 
 Corresponds to Subsections 5.2 and 5.3 of `main.tex`
-(`arXiv:2309.06925v1`):
-- Equations `(1.5)` (`\label{equ:bar21bar2Motivic}`) and `(5.1)` (`\label{equ:bar21bar2MotivicN}`),
-  Subsubsection 5.2.1 (`\label{sec:D_6n+3-3a23b}`):
+(`arXiv:2309.06925v3`):
+- Equations `(1.5)` and `(5.1)`, Subsubsection 5.2.1:
   `deriv_mod_three_sumAltMotivicThreeTwoThree`, `bar21bar2_motivic_step`
-- Equations `(1.6)` (`\label{equ:bar21Motivic}`) and `(5.2)` (`\label{equ:bar21MotivicN}`),
-  Subsubsection 5.3.1 (`\label{sec:D_6n+3-bar21}`):
+- Equations `(1.6)` and `(5.2)`, Subsubsection 5.3.1:
   `deriv_mod_three_rhs_bar21`, `bar21_motivic_step`
 
 ## Formalization notes
 
-Subsubsections 5.2.2 (`\label{sec:D_6n+5-bar21bar2}`, `main.tex:1837–1893`) and 5.3.2
+Subsubsections 5.2.2 (`main.tex:1837–1893`) and 5.3.2
 (`main.tex:2004–2006`) assert that every $D_{6n+5}$ cut starts and ends with the same letter and
 that both sides of `(5.5)` and `(5.11)` vanish for $r = 6n + 5$. At $n = 0, r = 5$, the $p = 0$
 boundary cuts have distinct endpoints $a_0 = 0 \ne -1 = a_6$ (`sec522_cut_endpoints_ne`,
@@ -69,7 +69,7 @@ whenever the left Lie factor is nonzero (`sec522_deriv_five_bar21bar2_two_ne_zer
 `sec532_deriv_five_bar21_three_ne_zero`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 

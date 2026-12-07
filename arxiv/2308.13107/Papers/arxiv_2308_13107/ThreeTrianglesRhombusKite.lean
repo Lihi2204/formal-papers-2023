@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eyvindur A. Palsson, Edward Yu, "On Optimal
-   Point Sets Determining Distinct Triangles", arXiv:2308.13107 (v1),
-   https://arxiv.org/abs/2308.13107v1, DOI: https://doi.org/10.37236/12360. Original paper
+   Point Sets Determining Distinct Triangles", arXiv:2308.13107 (v2),
+   https://arxiv.org/abs/2308.13107v2, DOI: https://doi.org/10.37236/12360. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Data.Finset.Sort
 
 Formalization of the squared-side-length multiset criterion, collinear four-point elimination, and
 Cases 1 (rhombus) and 2 (non-rhombus kite) of `\label{thm.3-triangles}` in Section 2 of
-`DistinctTriangles.tex` (`arXiv:2308.13107v1`).
+`DistinctTriangles.tex` (`arXiv:2308.13107v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Cases 1 (rhombus) and 2 (non-rhombus kite) of `\label{thm.3-triangles}` in Secti
 
 ## Source correspondence
 
-`DistinctTriangles.tex` (`arXiv:2308.13107v1`):
+`DistinctTriangles.tex` (`arXiv:2308.13107v2`):
 * Section 2 (`\label{thm.3-triangles}`, Case 1): `three_triangles_case1_rhombus`.
 * Section 2 (`\label{thm.3-triangles}`, Case 2): `three_triangles_case2_kite`.
 * Collinear complement to `\label{lem.case-splitter}` in `\label{thm.3-triangles}`:

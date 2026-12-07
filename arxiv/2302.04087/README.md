@@ -1,5 +1,7 @@
 # Büchi-like characterizations for Parikh-recognizable omega-languages (`arXiv:2302.04087`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Mario Grobler and Sebastian Siebertz, *"Büchi-like
 characterizations for Parikh-recognizable omega-languages"* (`arXiv:2302.04087`). All
 definitions, lemmas, propositions, theorems, corollaries, remarks, examples, and observations of
@@ -13,7 +15,7 @@ sharp multi-initial-state characterization (see [Formalization Notes](#formaliza
 - **Title**: *Büchi-like characterizations for Parikh-recognizable omega-languages*
 - **Author(s)**: Mario Grobler, Sebastian Siebertz
 - **Copyright**: Copyright © 2023 Mario Grobler, Sebastian Siebertz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.04087 (`arXiv:2302.04087`)
+- **Source**: https://arxiv.org/abs/2302.04087 (`arXiv:2302.04087v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

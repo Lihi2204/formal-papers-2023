@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduardo R. Mendoza, Dylan Antonio SJ.
    Talabis, Editha C. Jose, Lauro L. Fontanil, "Absolute Concentration Robustness in Rank-One
-   Kinetic Systems", arXiv:2304.03611, https://arxiv.org/abs/2304.03611. Original paper
+   Kinetic Systems", arXiv:2304.03611v1, https://arxiv.org/abs/2304.03611v1. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,20 +11,24 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Dynamics.ReactionNetwork.RankOneACR
-public import Papers.arxiv_2304_03611.BasicSystems
+public import PaperLib.Dynamics.ReactionNetwork.MstWitnesses
+public import PaperLib.Dynamics.ReactionNetwork.OneSpecies
 
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Order.IntermediateValue
+import PaperLib.Dynamics.ReactionNetwork.RankOneACR
+import Papers.arxiv_2304_03611.BasicSystems
 
 /-!
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Eduardo R. Mendoza, Dylan Antonio SJ.
 Talabis, Editha C. Jose, Lauro L. Fontanil, "Absolute Concentration Robustness in Rank-One
-Kinetic Systems", arXiv:2304.03611, https://arxiv.org/abs/2304.03611. Original paper
+Kinetic Systems", arXiv:2304.03611v1, https://arxiv.org/abs/2304.03611v1. Original paper
 copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +41,7 @@ authors is implied. See README.md.
 
 Formalization of Section 3.2–3.3 of Eduardo R. Mendoza, Dylan Antonio SJ. Talabis, Editha C. Jose,
 and Lauro L. Fontanil, *Absolute Concentration Robustness in Rank-One Kinetic Systems*
-(`arXiv:2304.03611`):
+(`arXiv:2304.03611v1`):
 
 1. **Example 3.2.1 (`example321Network`, `example321Kinetics`)**:
    Two-species (`A, B`), four-reaction rank-one PL-RDK network
@@ -49,7 +53,7 @@ and Lauro L. Fontanil, *Absolute Concentration Robustness in Rank-One Kinetic Sy
      in `A` and `B` (`example321_counterexample`).
    - When `p₁ < p₂ < p₃ < p₄`, Descartes-sign monotonicity yields a unique positive root and ACR in
      `A` (`example321_acr_of_strictMono_exponents`).
-2. **Section 3.3 (`homogeneousPLQuotient`, `IsHomogeneousPLQuotientOf`, `Proposition 3.3.4`)**:
+2. **Section 3.3 (`homogeneousPLQuotient`, `IsHomogeneousPLQuotientOf`, `Proposition 3.3.2`)**:
    Every homogeneous power-law quotient `F_{PLK} = F_{MAK} - F_β` of a mass-action system is
    PFF-equivalent to the underlying mass-action kinetics (`ArePffEquivalent`), sharing the exact
    same positive equilibria and linear stability, so the Meshkat–Shiu–Torres stable ACR criterion
@@ -57,7 +61,7 @@ and Lauro L. Fontanil, *Absolute Concentration Robustness in Rank-One Kinetic Sy
    (`exists_hasStableACR_iff_of_homogeneousPLQuotient`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Dynamics
 
@@ -68,16 +72,16 @@ namespace Papers.arxiv_2304_03611
 section Example321
 
 /-- Reaction `R₁ : B → A` in Example 3.2.1 (`false = A`, `true = B`). -/
-def ex321R1 : (Bool → ℕ) × (Bool → ℕ) := (boolPair 0 1, boolPair 1 0)
+@[expose] def ex321R1 : (Bool → ℕ) × (Bool → ℕ) := (boolPair 0 1, boolPair 1 0)
 /-- Reaction `R₂ : 2A + B → 3A` in Example 3.2.1. -/
-def ex321R2 : (Bool → ℕ) × (Bool → ℕ) := (boolPair 2 1, boolPair 3 0)
+@[expose] def ex321R2 : (Bool → ℕ) × (Bool → ℕ) := (boolPair 2 1, boolPair 3 0)
 /-- Reaction `R₃ : 3A + B → 2A + 2B` in Example 3.2.1. -/
-def ex321R3 : (Bool → ℕ) × (Bool → ℕ) := (boolPair 3 1, boolPair 2 2)
+@[expose] def ex321R3 : (Bool → ℕ) × (Bool → ℕ) := (boolPair 3 1, boolPair 2 2)
 /-- Reaction `R₄ : 4A + B → 3A + 2B` in Example 3.2.1. -/
-def ex321R4 : (Bool → ℕ) × (Bool → ℕ) := (boolPair 4 1, boolPair 3 2)
+@[expose] def ex321R4 : (Bool → ℕ) × (Bool → ℕ) := (boolPair 4 1, boolPair 3 2)
 
 /-- Reaction network of **Example 3.2.1** over `{A, B}` (`false = A`, `true = B`). -/
-def example321Network : ReactionNetwork Bool where
+@[expose] def example321Network : ReactionNetwork Bool where
   complexes := {boolPair 0 1, boolPair 1 0, boolPair 2 1, boolPair 3 0,
     boolPair 3 1, boolPair 2 2, boolPair 4 1, boolPair 3 2}
   reactions := {ex321R1, ex321R2, ex321R3, ex321R4}
@@ -260,7 +264,7 @@ theorem example321_structural_and_mst_pattern :
 
 /-- Power-law kinetics on `example321Network` with rate constants `(r₁, r₂, r₃, r₄)` and kinetic
 order matrix `F = [[p₁, q], [p₂, q], [p₃, q], [p₄, q]]`. -/
-def example321Kinetics (r₁ r₂ r₃ r₄ : ℝ)
+@[expose] def example321Kinetics (r₁ r₂ r₃ r₄ : ℝ)
     (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hr₃ : 0 < r₃) (hr₄ : 0 < r₄)
     (p₁ p₂ p₃ p₄ q : ℝ) : PowerLawKinetics example321Network where
   rateConst r :=
@@ -405,13 +409,10 @@ theorem example321_counterexample (q : ℝ) :
     simp [x₁, x₃] at heq
 
 /-- **Example 3.2.1 (Descartes monotone case)**: When `p₁ < p₂ < p₃ < p₄`, the steady-state
-equation has at most one positive root in `A`, so `(example321Network, K)` has ACR in `A`
-whenever `E_+(example321Network, K)` is nonempty. -/
+equation has a unique positive root in `A`, so `(example321Network, K)` has ACR in `A`. -/
 theorem example321_acr_of_strictMono_exponents (r₁ r₂ r₃ r₄ : ℝ)
     (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hr₃ : 0 < r₃) (hr₄ : 0 < r₄)
-    {p₁ p₂ p₃ p₄ q : ℝ} (hp12 : p₁ < p₂) (hp23 : p₂ < p₃) (hp34 : p₃ < p₄)
-    (hne : (example321Network.posEquilibria
-      (example321Kinetics r₁ r₂ r₃ r₄ hr₁ hr₂ hr₃ hr₄ p₁ p₂ p₃ p₄ q).rate).Nonempty) :
+    {p₁ p₂ p₃ p₄ q : ℝ} (hp12 : p₁ < p₂) (hp23 : p₂ < p₃) (hp34 : p₃ < p₄) :
     example321Network.HasACR
       (example321Kinetics r₁ r₂ r₃ r₄ hr₁ hr₂ hr₃ hr₄ p₁ p₂ p₃ p₄ q).rate false := by
   let K := example321Kinetics r₁ r₂ r₃ r₄ hr₁ hr₂ hr₃ hr₄ p₁ p₂ p₃ p₄ q
@@ -428,6 +429,107 @@ theorem example321_acr_of_strictMono_exponents (r₁ r₂ r₃ r₄ : ℝ)
       Real.rpow_lt_rpow hu.le huv (by linarith)
     simp only [h, Real.rpow_eq_pow] at *
     nlinarith
+  have hne : (example321Network.posEquilibria K.rate).Nonempty := by
+    let c₁ : ℝ := r₁ / (r₃ + r₄ + 1)
+    have hc₁_pos : 0 < c₁ := div_pos hr₁ (by linarith)
+    let u₁ : ℝ := min (1 / 2) (Real.rpow c₁ (1 / (p₂ - p₁)))
+    have hu₁_pos : 0 < u₁ := lt_min (by norm_num) (Real.rpow_pos_of_pos hc₁_pos _)
+    have hu₁_le_one : u₁ ≤ 1 := (min_le_left _ _).trans (by norm_num)
+    have hu₁_pow1 : Real.rpow (Real.rpow c₁ (1 / (p₂ - p₁))) (p₁ - p₂) ≤
+        Real.rpow u₁ (p₁ - p₂) := by
+      simpa only [Real.rpow_eq_pow] using
+        Real.rpow_le_rpow_of_nonpos hu₁_pos (min_le_right _ _) (by linarith [hp12] : p₁ - p₂ ≤ 0)
+    have hc₁_inv : Real.rpow (Real.rpow c₁ (1 / (p₂ - p₁))) (p₁ - p₂) =
+        (r₃ + r₄ + 1) / r₁ := by
+      have hne_p : p₂ - p₁ ≠ 0 := by linarith
+      have hmul : (1 / (p₂ - p₁)) * (p₁ - p₂) = -1 := by field_simp [hne_p]; ring
+      rw [Real.rpow_eq_pow, Real.rpow_eq_pow, ← Real.rpow_mul hc₁_pos.le, hmul, Real.rpow_neg_one]
+      simp [c₁]
+    have hu₁_pow3 : Real.rpow u₁ (p₃ - p₂) ≤ 1 := by
+      simpa using Real.rpow_le_one hu₁_pos.le hu₁_le_one (by linarith [hp23] : 0 ≤ p₃ - p₂)
+    have hu₁_pow4 : Real.rpow u₁ (p₄ - p₂) ≤ 1 := by
+      simpa using Real.rpow_le_one hu₁_pos.le hu₁_le_one (by linarith [hp23, hp34] : 0 ≤ p₄ - p₂)
+    have hhu₁_pos : 0 < h u₁ := by
+      have hr1_ge : r₃ + r₄ + 1 ≤ r₁ * Real.rpow u₁ (p₁ - p₂) := by
+        have hle : (r₃ + r₄ + 1) / r₁ ≤ Real.rpow u₁ (p₁ - p₂) := hc₁_inv ▸ hu₁_pow1
+        have := mul_le_mul_of_nonneg_left hle hr₁.le
+        simpa [mul_div_cancel₀ _ hr₁.ne'] using this
+      simp only [h, Real.rpow_eq_pow] at hr1_ge hu₁_pow3 hu₁_pow4 ⊢
+      nlinarith [hr₂, hr₃, hr₄]
+    let c₂ : ℝ := (r₁ + r₂ + 1) / r₄
+    have hc₂_pos : 0 < c₂ := div_pos (by linarith) hr₄
+    let u₂ : ℝ := max 1 (Real.rpow c₂ (1 / (p₄ - p₂)))
+    have hu₂_ge_one : 1 ≤ u₂ := le_max_left _ _
+    have hu₁_le_u₂ : u₁ ≤ u₂ := hu₁_le_one.trans hu₂_ge_one
+    have hu₂_pow1 : Real.rpow u₂ (p₁ - p₂) ≤ 1 :=
+      (Real.rpow_le_rpow_of_nonpos zero_lt_one hu₂_ge_one
+        (by linarith [hp12] : p₁ - p₂ ≤ 0)).trans_eq (Real.one_rpow _)
+    have hu₂_pow3 : 0 ≤ Real.rpow u₂ (p₃ - p₂) := Real.rpow_nonneg (by linarith) _
+    have hc₂_eq : Real.rpow (Real.rpow c₂ (1 / (p₄ - p₂))) (p₄ - p₂) =
+        (r₁ + r₂ + 1) / r₄ := by
+      have hne_p : p₄ - p₂ ≠ 0 := by linarith
+      have hmul : (1 / (p₄ - p₂)) * (p₄ - p₂) = 1 := by field_simp [hne_p]
+      rw [Real.rpow_eq_pow, Real.rpow_eq_pow, ← Real.rpow_mul hc₂_pos.le, hmul, Real.rpow_one]
+    have hu₂_pow4 : (r₁ + r₂ + 1) / r₄ ≤ Real.rpow u₂ (p₄ - p₂) := by
+      rw [← hc₂_eq]
+      exact Real.rpow_le_rpow (Real.rpow_nonneg hc₂_pos.le _) (le_max_right _ _)
+        (by linarith [hp23, hp34])
+    have hhu₂_neg : h u₂ < 0 := by
+      have hr4_ge : r₁ + r₂ + 1 ≤ r₄ * Real.rpow u₂ (p₄ - p₂) := by
+        have := mul_le_mul_of_nonneg_left hu₂_pow4 hr₄.le
+        simpa [mul_div_cancel₀ _ hr₄.ne'] using this
+      simp only [h, Real.rpow_eq_pow] at hr4_ge hu₂_pow1 hu₂_pow3 ⊢
+      nlinarith [hr₁, hr₃]
+    have hcont : ContinuousOn h (Set.Icc u₁ u₂) := by
+      have hne0 : ∀ u ∈ Set.Icc u₁ u₂, u ≠ 0 := fun u hu ↦
+        (lt_of_lt_of_le hu₁_pos hu.1).ne'
+      have hc1 : ContinuousOn (fun u ↦ Real.rpow u (p₁ - p₂)) (Set.Icc u₁ u₂) :=
+        fun u hu ↦
+          (Real.continuousAt_rpow_const u (p₁ - p₂) (Or.inl (hne0 u hu))).continuousWithinAt
+      have hc3 : ContinuousOn (fun u ↦ Real.rpow u (p₃ - p₂)) (Set.Icc u₁ u₂) :=
+        fun u hu ↦
+          (Real.continuousAt_rpow_const u (p₃ - p₂) (Or.inl (hne0 u hu))).continuousWithinAt
+      have hc4 : ContinuousOn (fun u ↦ Real.rpow u (p₄ - p₂)) (Set.Icc u₁ u₂) :=
+        fun u hu ↦
+          (Real.continuousAt_rpow_const u (p₄ - p₂) (Or.inl (hne0 u hu))).continuousWithinAt
+      exact (((continuousOn_const.mul hc1).add continuousOn_const).sub
+        (continuousOn_const.mul hc3)).sub (continuousOn_const.mul hc4)
+    obtain ⟨a, ha_mem, ha_root⟩ :=
+      intermediate_value_Icc' hu₁_le_u₂ hcont ⟨hhu₂_neg.le, hhu₁_pos.le⟩
+    have ha_pos : 0 < a := lt_of_lt_of_le hu₁_pos ha_mem.1
+    let x₀ : Bool → ℝ := fun b ↦ if b then 1 else a
+    have hx₀_pos : ∀ b : Bool, 0 < x₀ b := fun b ↦ by cases b <;> simp [x₀, ha_pos]
+    refine ⟨x₀, hx₀_pos, ?_⟩
+    obtain ⟨hf, ht⟩ := hrate x₀ hx₀_pos
+    have hsum0 : r₁ * Real.rpow a p₁ + r₂ * Real.rpow a p₂ -
+        r₃ * Real.rpow a p₃ - r₄ * Real.rpow a p₄ = 0 := by
+      have ha1 : Real.rpow a p₂ * Real.rpow a (p₁ - p₂) = Real.rpow a p₁ := by
+        simpa [Real.rpow_eq_pow] using (Real.rpow_add ha_pos p₂ (p₁ - p₂)).symm.trans
+          (by congr 1; ring)
+      have ha3 : Real.rpow a p₂ * Real.rpow a (p₃ - p₂) = Real.rpow a p₃ := by
+        simpa [Real.rpow_eq_pow] using (Real.rpow_add ha_pos p₂ (p₃ - p₂)).symm.trans
+          (by congr 1; ring)
+      have ha4 : Real.rpow a p₂ * Real.rpow a (p₄ - p₂) = Real.rpow a p₄ := by
+        simpa [Real.rpow_eq_pow] using (Real.rpow_add ha_pos p₂ (p₄ - p₂)).symm.trans
+          (by congr 1; ring)
+      have hmul : Real.rpow a p₂ * h a =
+          r₁ * Real.rpow a p₁ + r₂ * Real.rpow a p₂ -
+            r₃ * Real.rpow a p₃ - r₄ * Real.rpow a p₄ := by
+        dsimp [h]
+        calc Real.rpow a p₂ *
+              (r₁ * Real.rpow a (p₁ - p₂) + r₂ -
+                r₃ * Real.rpow a (p₃ - p₂) - r₄ * Real.rpow a (p₄ - p₂))
+            = r₁ * (Real.rpow a p₂ * Real.rpow a (p₁ - p₂)) + r₂ * Real.rpow a p₂ -
+                r₃ * (Real.rpow a p₂ * Real.rpow a (p₃ - p₂)) -
+                r₄ * (Real.rpow a p₂ * Real.rpow a (p₄ - p₂)) := by ring
+          _ = r₁ * Real.rpow a p₁ + r₂ * Real.rpow a p₂ -
+                r₃ * Real.rpow a p₃ - r₄ * Real.rpow a p₄ := by rw [ha1, ha3, ha4]
+      rw [← hmul, ha_root, mul_zero]
+    simp only [Real.rpow_eq_pow] at hsum0 hf
+    ext b
+    cases b
+    · rw [hf]; simp [x₀]; linarith
+    · rw [ht, hf]; simp [x₀]; linarith
   have hroot : ∀ x ∈ example321Network.posEquilibria K.rate, h (x false) = 0 := by
     intro x hx
     obtain ⟨hf, _⟩ := hrate x hx.1
@@ -477,23 +579,34 @@ end Example321
 
 section HomogeneousPLQuotients
 
-/-- **Definition 3.3.3**: Homogeneous power-law quotient of a mass-action kinetics `K` by an
+/-- **Definition 3.3.2**: Homogeneous power-law quotient of a mass-action kinetics `K` by an
 exponent shift `β : S → ℝ`, having the same rate constants and kinetic orders
 `F_{PLK, r, s} = F_{MAK, r, s} - β_s`. -/
-def homogeneousPLQuotient {S : Type*} {N : ReactionNetwork S}
+@[expose] def homogeneousPLQuotient {S : Type*} {N : ReactionNetwork S}
     (K : MassActionKinetics N) (β : S → ℝ) : PowerLawKinetics N where
   rateConst := K.rateConst
   rateConst_pos := K.rateConst_pos
   kineticOrder r s := (r.1.1 s : ℝ) - β s
 
 /-- Predicate stating that `K_plk` is a homogeneous PL-quotient of `K_mak` for some shift `β`. -/
-def IsHomogeneousPLQuotientOf {S : Type*} {N : ReactionNetwork S}
+@[expose] def IsHomogeneousPLQuotientOf {S : Type*} {N : ReactionNetwork S}
     (K_plk : PowerLawKinetics N) (K_mak : MassActionKinetics N) : Prop :=
   ∃ β : S → ℝ, K_plk = homogeneousPLQuotient K_mak β
 
+theorem isHomogeneousPLQuotientOf_iff {S : Type*} {N : ReactionNetwork S}
+    (K_plk : PowerLawKinetics N) (K_mak : MassActionKinetics N) :
+    IsHomogeneousPLQuotientOf K_plk K_mak ↔
+      ∃ β : S → ℝ, K_plk = homogeneousPLQuotient K_mak β :=
+  Iff.rfl
+
+theorem isHomogeneousPLQuotientOf_homogeneousPLQuotient {S : Type*} {N : ReactionNetwork S}
+    (K_mak : MassActionKinetics N) (β : S → ℝ) :
+    IsHomogeneousPLQuotientOf (homogeneousPLQuotient K_mak β) K_mak :=
+  ⟨β, rfl⟩
+
 /-- Every homogeneous PL-quotient `K_plk` of `K_mak` is PFF-equivalent (`Definition 3.3.1`) to
 `K_mak` with smooth positive factor `φ(x) = ∏_s x_s^{-β_s}` on `posOrthant S`, and shares the
-same positive equilibria (`Proposition 3.3.2`) and linear stability at every positive
+same positive equilibria (`Proposition 3.3.1`) and linear stability at every positive
 equilibrium. -/
 theorem arePffEquivalent_homogeneousPLQuotient {S : Type*} [Fintype S] {N : ReactionNetwork S}
     (K_mak : MassActionKinetics N) (β : S → ℝ) :
@@ -565,7 +678,7 @@ theorem hasACR_and_hasStableACR_iff_of_isHomogeneousPLQuotientOf
     · rintro ⟨⟨hne, hacr⟩, hstab⟩
       exact ⟨⟨hne, hacr⟩, fun x hx ↦ (hstab_iff x hx).mpr (hstab x hx)⟩
 
-/-- **Proposition 3.3.4**: The Meshkat–Shiu–Torres stable ACR criterion holds for homogeneous
+/-- **Proposition 3.3.2**: The Meshkat–Shiu–Torres stable ACR criterion holds for homogeneous
 power-law quotients of any rank-one chemical reaction network `N`: for any fixed exponent shift
 `β : S → ℝ`, the family `{K_mak.homogeneousPLQuotient β | K_mak : MassActionKinetics N}` admits a
 positively equilibrated member and has stable ACR in some species whenever a positive steady state
@@ -592,7 +705,7 @@ theorem exists_hasStableACR_iff_of_homogeneousPLQuotient
   simp only [heq_set, hstab_eq]
   exact N.exists_hasStableACR_iff_of_rank_one hrank
 
-/-- **Proposition 3.3.4 (member sufficiency form)**: if a rank-one network `N` satisfies the MST
+/-- **Proposition 3.3.2 (member sufficiency form)**: if a rank-one network `N` satisfies the MST
 conditions at species `i₀`, then *every* homogeneous power-law quotient `K_plk` of any mass-action
 kinetics `K_mak` that admits a positive steady state has stable ACR in `i₀`. -/
 theorem hasStableACR_of_isHomogeneousPLQuotientOf_of_hasMstPattern

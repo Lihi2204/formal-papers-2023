@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -32,7 +32,7 @@ import Mathlib.Topology.Order.Compact
 
 This module proves the discrete two-fold Abel summation / mixed-derivative Mercer-series
 quadratic form bounds (`termB_kernel_nonpos` and `termC_kernel_nonpos`) used in Proposition
-`\ref{concavity}` (`arXiv:2305.19338v1`, Section 3).
+`\ref{concavity}` (`arXiv:2305.19338v2`, Section 3).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ quadratic form bounds (`termB_kernel_nonpos` and `termC_kernel_nonpos`) used in 
 
 ## Source correspondence
 
-* Section 3 (`arXiv:2305.19338v1`, lines 465–548): Stieltjes integration by parts and Mercer
+* Section 3 (`arXiv:2305.19338v2`, lines 465–548): Stieltjes integration by parts and Mercer
   series negativity for `g_{k,m}`.
 
 ## Formalization Notes

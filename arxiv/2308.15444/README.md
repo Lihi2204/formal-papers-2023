@@ -1,20 +1,22 @@
-# On the Hardness of Inclusion-wise Minimal Separators Enumeration (`arXiv:2308.15444v1`)
+# On the Hardness of Inclusion-wise Minimal Separators Enumeration (`arXiv:2308.15444v2`)
 
-Lean 4 formalization of **Caroline Brosse, Oscar Defrain, Kazuhiro Kurita, Vincent Limouzy, Takeaki Uno, and Kunihiro Wasa**, *On the hardness of inclusion-wise minimal separators enumeration*, `arXiv:2308.15444v1` (2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Caroline Brosse, Oscar Defrain, Kazuhiro Kurita, Vincent Limouzy, Takeaki Uno, and Kunihiro Wasa**, *On the hardness of inclusion-wise minimal separators enumeration*, `arXiv:2308.15444v2` (2023).
 
 ## Source & Attribution
 
 - **Title**: *On the hardness of inclusion-wise minimal separators enumeration*
 - **Author(s)**: Caroline Brosse, Oscar Defrain, Kazuhiro Kurita, Vincent Limouzy, Takeaki Uno, Kunihiro Wasa
 - **Copyright**: Copyright © 2023 Caroline Brosse, Oscar Defrain, Kazuhiro Kurita, Vincent Limouzy, Takeaki Uno, Kunihiro Wasa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.15444 (`arXiv:2308.15444v1`); arXiv cs.DM (2023)
+- **Source**: https://arxiv.org/abs/2308.15444 (`arXiv:2308.15444v2`); arXiv cs.DM (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, graph constructions, figures, lemmas, corollaries, and theorems of `arXiv:2308.15444v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with all paper-specific declarations placed inside `namespace Papers.arxiv_2308_15444`:
+This formalization covers all definitions, graph constructions, figures, lemmas, corollaries, and theorems of `arXiv:2308.15444v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with all paper-specific declarations placed inside `namespace Papers.arxiv_2308_15444`:
 
 - **Section 2 — Preliminaries (`Preliminaries.lean`, `OutputPoly.lean`, `Hardness.lean`)**:
   - Vertex separators (`IsSeparator`), minimal separators (`SimpleGraph.IsMinimalSeparator`), inclusion-wise minimal separators (`IsInclMinimalSeparator`), and the inclusion `IsInclMinimalSeparator.isMinimalSeparator`.

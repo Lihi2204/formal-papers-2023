@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    "Disjointness graphs of segments in R^2 are almost all hamiltonian",
-   arXiv:2303.16700 (v1), https://arxiv.org/abs/2303.16700v1.
+   arXiv:2303.16700 (v2), https://arxiv.org/abs/2303.16700v2.
    Copyright (c) 2023 J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -21,7 +21,7 @@ planar order types on $5$ points in general position (`convexPentagon`, `quadInt
 $|P| \leq 5$, and computes the total count $1 + 1 + 2 + 3 = 7$ of planar order types of
 cardinality at most $5$, adapted from Section 1 of J. Leaños, Christophe Ndjatchi, and L. M.
 Ríos-Castro, *Disjointness graphs of segments in $\mathbb{R}^2$ are almost all hamiltonian*
-(`arXiv:2303.16700v1`).
+(`arXiv:2303.16700v2`).
 
 ## Main declarations
 

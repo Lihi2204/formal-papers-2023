@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akira Horiguchi, Li Ma, Botond T. Szabó,
    "Sampling depth trade-off in function estimation under a two-level design", arXiv:2310.02968
-   (v1), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Subject-Specific Minimax Lower Bound and Gaussian Prior Ellipsoid Concentration
 
 Frequentist minimax lower bound for estimating the first subject's function $f^{(1)}$ under
-the two-level Gaussian white noise model of `arXiv:2310.02968v1` (Theorem 6,
+the two-level Gaussian white noise model of `arXiv:2310.02968v3` (Theorem 6,
 `\label{thm:lbminimaxf}`), together with the formal refutation of display `(S.24)`
 (`\label{eq: UB:complement}`, `proofs_v5.tex:366-369`) and its finite-mode truncation repair,
 under standard Lean axioms.

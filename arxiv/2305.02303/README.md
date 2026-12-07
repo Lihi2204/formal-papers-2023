@@ -1,5 +1,7 @@
 # Groups with Finitely Many Busemann Points
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Liran Ron-George and Ariel Yadin
 - **Title**: *Groups with finitely many Busemann points*
 - **Publication**: *Groups, Geometry, and Dynamics* (2024), DOI `10.4171/ggd/824`

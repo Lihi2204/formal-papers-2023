@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vishnu Murali, Ashutosh Trivedi, Majid
    Zamani, "Co-Buchi Barrier Certificates for Discrete-time Dynamical Systems",
-   arXiv:2311.07695, https://arxiv.org/abs/2311.07695. Original paper copyright (c) 2023 the
+   arXiv:2311.07695v1, https://arxiv.org/abs/2311.07695. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Order.Filter.AtTopBot.Basic
 
 This module formalizes the automata-theoretic preliminaries of Section 2.1 of
 Murali, Trivedi, and Zamani, *Co-Büchi Barrier Certificates for Discrete-time Dynamical Systems*
-(`arXiv:2311.07695`, `main.tex:179-199`), building directly on `Cslib.Automata.NA`,
+(`arXiv:2311.07695v1`, `main.tex:179-199`), building directly on `Cslib.Automata.NA`,
 `Cslib.Automata.NA.Buchi`, `Cslib.Automata.ωAcceptor`, `Cslib.ωSequence`, and `Cslib.ωLanguage`.
 
 ## Main definitions
@@ -184,7 +184,7 @@ instance instOmegaAcceptorUCA : ωAcceptor (UCA State Symbol) Symbol where
 /-- Characterization of UCA acceptance (`main.tex:190`). -/
 theorem uca_accepts_iff (A : UCA State Symbol) (w : ωSequence Symbol) :
     Accepts A w ↔ ∀ ρ : ωSequence State, A.Run w ρ → ρ.infOcc ∩ A.accept = ∅ :=
-  Iff.rfl
+  by rfl
 
 /-- For a finite state space, UCA acceptance is equivalent to every run visiting `accept` only
 finitely often. -/
@@ -221,7 +221,7 @@ instance instOmegaAcceptorBoundedUCA : ωAcceptor (BoundedUCA State Symbol) Symb
 /-- Characterization of $k$-UCA acceptance (`main.tex:192`). -/
 theorem boundedUCA_accepts_iff (A : BoundedUCA State Symbol) (w : ωSequence Symbol) :
     Accepts A w ↔ ∀ ρ : ωSequence State, A.Run w ρ → VisitsAtMost ρ A.accept A.bound :=
-  Iff.rfl
+  by rfl
 
 /-- View a `Cslib.Automata.NA.Buchi` automaton as a UCA with the same underlying states, initial
 states, transition relation, and accepting set (`main.tex:196`). -/

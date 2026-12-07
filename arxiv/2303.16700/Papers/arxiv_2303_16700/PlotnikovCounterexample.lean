@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    "Disjointness graphs of segments in R^2 are almost all hamiltonian",
-   arXiv:2303.16700 (v1), https://arxiv.org/abs/2303.16700v1.
+   arXiv:2303.16700 (v2), https://arxiv.org/abs/2303.16700v2.
    Copyright (c) 2023 J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -22,7 +22,7 @@ public import Papers.arxiv_2303_16700.PlotnikovCriterion
 Complete formalization of Theorem 13, Figure 2, and the
 $D(C_6)$ contraction-minor construction in Section 3 (`\label{s:plotnikov}`, `Hamiltonicity.tex`,
 lines 474–497) of J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro, *Disjointness graphs of
-segments in $\mathbb{R}^2$ are almost all hamiltonian* (`arXiv:2303.16700v1`).
+segments in $\mathbb{R}^2$ are almost all hamiltonian* (`arXiv:2303.16700v2`).
 
 We construct the explicit $9$-vertex, $15$-edge counterexample graph $H$ from Figure 2
 (`plotnikovGraph`), prove that $H$ is $2$-vertex-connected, non-Hamiltonian, has independence

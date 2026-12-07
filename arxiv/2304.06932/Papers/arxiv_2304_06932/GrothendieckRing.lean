@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathaniel Gallup, "The Grothendieck Ring of
-   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v1),
+   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v2),
    https://arxiv.org/abs/2304.06932. Original paper copyright (c) 2023 Nathaniel Gallup, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ correspondence between the $Z^G$-adic and $Z$-adic topologies, Hausdorffness, `t
 Lemmas 28–29, Corollary 7 / BDF Serre's formula, the commutative ring structure on
 `G0BDF 𝒜`, ring isomorphisms `K0BDF 𝒜 ≃+* G0BDF 𝒜 ≃+* BDFSeries (imageMonoid 𝒜)`, and
 Definition 16) of Nathaniel Gallup, *The Grothendieck Ring of Certain Non-Noetherian Group-Graded
-Algebras via $K$-Series* (`arXiv:2304.06932v1`), proved under standard Lean axioms. It concludes
+Algebras via $K$-Series* (`arXiv:2304.06932v2`), proved under standard Lean axioms. It concludes
 with a joint-hypothesis verification on a non-trivial, non-free `2 × 2` determinantal quotient over
 the infinite-column Cox polynomial ring `CoxPolyRing k (fun j ↦ j + 1)`.
 

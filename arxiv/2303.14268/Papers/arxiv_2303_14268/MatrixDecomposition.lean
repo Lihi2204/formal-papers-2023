@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Hermite Matrix Decomposition for Two-Dimensional Monomial Polyhedra
 
 This module formalizes the integer matrix preliminaries from Section 2 of Rasha Almughrabi's
-*Bergman Kernels of Two Dimensional Monomial Polyhedra* (`arXiv:2303.14268v3`), proved under
+*Bergman Kernels of Two Dimensional Monomial Polyhedra* (`arXiv:2303.14268v1`), proved under
 standard Lean axioms:
 
 * `gcd_mulVec_of_det_eq_one`: unimodular `2 × 2` integer matrices preserve the greatest common

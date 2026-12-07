@@ -64,7 +64,7 @@ counterexamples and bounds for the Case II source discrepancies.
 
 ## Source correspondence
 
-* `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v1`):
+* `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v2`):
   - Section 3.2 analytical examples: Example 1 (lines 611–654) and Example 2 (lines 868–920).
   - Section 5 benchmark uncertain GP: `\label{eq.8}` (`benchmarkAlphaObj`,
     `benchmarkAlphaIneq`, `exists_benchmarkUncertainGP`).
@@ -73,7 +73,7 @@ counterexamples and bounds for the Case II source discrepancies.
 
 ## Formalization Notes
 
-* In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v1`, lines 1250 and 1274), the fifth
+* In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v2`, lines 1250 and 1274), the fifth
   branch ($\frac{3}{4} \le \gamma \le \frac{141}{160}$) of
   $\Phi_{\tilde{\beta}_{10}^1}^{-1}(\gamma)$
   and $\Phi_{\tilde{\beta}_{30}^1}^{-1}(\gamma)$ is written with $-\frac{200}{21}\gamma$ under the
@@ -83,7 +83,7 @@ counterexamples and bounds for the Case II source discrepancies.
   (`caseII_beta10_invUD_at_three_quarters_ne_printed`,
   `caseII_beta30_invUD_at_three_quarters_ne_printed`). The repaired formulas are proved in
   `caseII_beta10_Inv_eq` and `caseII_beta30_Inv_eq`.
-* In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v1`, line 1291), the Case II expected
+* In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v2`, line 1291), the Case II expected
   objective coefficients are reported as $\beta_{10} \approx 17.745$, $\beta_{20} \approx 44.779$,
   and $\beta_{30} \approx 21.775$ (with difference $21.775 - 17.745 = 4.03 \ne 5$). Exact
   integration yields $\beta_{10} = \frac{1669 + 4\sqrt{2}}{96} \in (17.4443, 17.4444)$,

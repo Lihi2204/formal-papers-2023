@@ -1,14 +1,16 @@
 # How Jellyfish Characterise Alternating Group Equivariant Neural Networks
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Edward Pearce-Crump, *How Jellyfish Characterise Alternating Group
-Equivariant Neural Networks* (`arXiv:2301.10152v1`), proved under standard Lean axioms.
+Equivariant Neural Networks* (`arXiv:2301.10152v2`), proved under standard Lean axioms.
 
 ## Source & Attribution
 
 - **Title**: *How Jellyfish Characterise Alternating Group Equivariant Neural Networks*
 - **Author(s)**: Edward Pearce-Crump
 - **Copyright**: Copyright © 2023 Edward Pearce-Crump (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.10152 (`arXiv:2301.10152v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2301.10152 (`arXiv:2301.10152v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Equivariant Neural Networks* (`arXiv:2301.10152v1`), proved under standard Lean 
 ## Scope & Mathematical Summary
 
 This formalization covers all mathematical definitions, constructions, lemmas, propositions, and
-theorems in Sections 2–7, Section 9, and Appendix A of `arXiv:2301.10152v1` under standard Lean
+theorems in Sections 2–7, Section 9, and Appendix A of `arXiv:2301.10152v2` under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Tensor power representations & equivariant networks (Sections 2–4)**: Action of $S_n$ and
@@ -73,7 +75,7 @@ theorems in [Formalization Notes](#formalization-notes).
 
 All references below are to the compiled source `jellyfish.tex` of
 Edward Pearce-Crump, *How Jellyfish Characterise Alternating Group Equivariant Neural Networks*,
-`arXiv:2301.10152v1`.
+`arXiv:2301.10152v2`.
 
 1. **Degenerate $n = 1$ boundary case in Section 6 and Section 6.1**
    - **Source location**: `jellyfish.tex`, Section 6 (Theorems 6.1, 6.3, and 6.4, lines 732–822)

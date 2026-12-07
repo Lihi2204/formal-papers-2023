@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melanija Mitrovic, Mahouton Norbert
    Hounkonnou, Paula Catarino, "Constructive semigroups with apartness -- a state of the art",
-   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v1. Original paper copyright (c) 2023 the
+   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -52,7 +52,7 @@ repaired source discrepancy documented in `Papers/arxiv_2304_07290/README.md`
   `ch-msa-cp12`, and the final theorem of Section 3.2.4).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07290
 
@@ -70,7 +70,7 @@ private theorem mem_ex1Order_iff (x y : Fin 5) :
     (x, y) ∈ ex1Order ↔ x = y ∨ (x = 0 ∧ y = 3) ∨ (x = 2 ∧ y = 4) := Iff.rfl
 
 /-- Equivalence relation `ε` from Example 1 partitioning `Fin 5` into `{0, 4}`, `{2, 3}`, `{1}`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def ex1Setoid : Setoid (Fin 5) where
   r x y := x = y ∨ (x = 0 ∧ y = 4) ∨ (x = 4 ∧ y = 0) ∨ (x = 2 ∧ y = 3) ∨ (x = 3 ∧ y = 2)
   iseqv :=
@@ -124,7 +124,7 @@ private theorem mem_ex2Apart_iff (x y : Fin 3) :
       (x = 0 ∧ y = 2) ∨ (x = 2 ∧ y = 0) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1) := Iff.rfl
 
 /-- Subset `Y = {0}` from Example 2. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def ex2Subset : Set (Fin 3) := {0}
 
 @[constructive_zf]
@@ -223,7 +223,7 @@ private theorem mem_ex4Apart_iff (x y : Fin 5) :
     (x, y) ∈ ex4Apart ↔ x ≠ y ∧ ¬ (x = 0 ∧ y = 1 ∨ x = 1 ∧ y = 0) := Iff.rfl
 
 /-- Multiplication on `Fin 5` from Example 4 matching the Cayley table in `ch-msa-321`. -/
-@[constructive_zf, instance_reducible]
+@[expose, constructive_zf, instance_reducible]
 def ex4Mul : Mul (Fin 5) where
   mul x y :=
     match x.1, y.1 with
@@ -267,7 +267,7 @@ private theorem mem_ex5Apart_iff (x y : Fin 3) :
     (x, y) ∈ ex5Apart ↔ x ≠ y ∧ ¬ (x = 1 ∧ y = 2 ∨ x = 2 ∧ y = 1) := Iff.rfl
 
 /-- Map `f` from Example 5 (`0 ↦ 1, 1 ↦ 1, 2 ↦ 2`). -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def ex5F (x : Fin 3) : Fin 3 :=
   match x.1 with
   | 0 => 1
@@ -275,7 +275,7 @@ def ex5F (x : Fin 3) : Fin 3 :=
   | _ => 2
 
 /-- Map `g` from Example 5 (`0 ↦ 2, 1 ↦ 1, 2 ↦ 2`). -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def ex5G (x : Fin 3) : Fin 3 :=
   match x.1 with
   | 0 => 2
@@ -351,7 +351,7 @@ end Examples
 section NonVacuity
 
 /-- Discrete tight apartness `x ≠ y` on `Fin n`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def finNeApart (n : ℕ) : SetRel (Fin n) (Fin n) :=
   {p | p.1 ≠ p.2}
 
@@ -374,7 +374,7 @@ theorem finNeApart_isTightApartness (n : ℕ) :
       exact Decidable.byContradiction h }
 
 /-- Multiplication `min` on `Fin 2` (choice-free via `Nat.le`). -/
-@[constructive_zf, instance_reducible]
+@[expose, constructive_zf, instance_reducible]
 def fin2MinMul : Mul (Fin 2) where
   mul x y := if x.1 ≤ y.1 then x else y
 
@@ -412,7 +412,7 @@ theorem fin2_isCoorderedSemigroup :
 
 /-- Non-tight semigroup multiplication on `Fin 3` making `2` an absorbing element and `min` on
 `{0, 1}`, compatible with the non-tight apartness `ex2Apart`. -/
-@[constructive_zf, instance_reducible]
+@[expose, constructive_zf, instance_reducible]
 def fin3ZeroMul : Mul (Fin 3) where
   mul x y := if x = 2 ∨ y = 2 then 2 else if x.1 ≤ y.1 then x else y
 
@@ -453,7 +453,7 @@ theorem fin3_isCoquasiorderedSemigroup :
 
 /-- Homomorphism `Fin 3 → Fin 2` collapsing `{0, 1} ↦ 1` and sending `2 ↦ 0`, respecting both
 multiplications `fin3ZeroMul` and `fin2MinMul` and pulling back `fin2LtRel` to `fin3ZeroRel`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def fin3ToFin2Hom (x : Fin 3) : Fin 2 :=
   if x = 2 then 0 else 1
 
@@ -478,7 +478,7 @@ theorem fin3ToFin2Hom_pullback_subset :
   revert x y h; decide
 
 /-- Birkhoff quotient setoid of `(Fin 3, ex2Apart, fin3ZeroRel)`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def fin3CblSetoid : Setoid (Fin 3) :=
   @cblSetoid (Fin 3) (eqSetoid (Fin 3)) ex2Apart
     fin3_isCoquasiorderedSemigroup.1.toIsApartness fin3ZeroRel fin3_isCoquasiorderedSemigroup.2.1
@@ -529,7 +529,7 @@ theorem intended_domain_birkhoff_and_factorization_nonvacuous :
     exact hr (Or.inr (by rw [mem_fin3ZeroRel_iff]; decide))
 
 /-- Non-discrete Bishop setoid on `Fin 4` identifying `{0, 1}` and separating `2` and `3`. -/
-@[constructive_zf, instance_reducible]
+@[expose, constructive_zf, instance_reducible]
 def fin4HalfSetoid : Setoid (Fin 4) where
   r x y := x = y ∨ (x.1 < 2 ∧ y.1 < 2)
   iseqv :=
@@ -552,7 +552,7 @@ private theorem mem_fin4HalfApart_iff (x y : Fin 4) :
 
 /-- Semigroup multiplication on `(Fin 4, fin4HalfSetoid)` sending pairs involving `3` to `3` and
 all other pairs to `0` (respecting `0 ≈ 1`). -/
-@[constructive_zf, instance_reducible]
+@[expose, constructive_zf, instance_reducible]
 def fin4HalfMul : Mul (Fin 4) where
   mul x y := if x.1 = 3 ∨ y.1 = 3 then 3 else 0
 
@@ -676,7 +676,7 @@ end NonVacuity
 
 section ErrataCounterexamples
 
-/-- Erratum 1 (`\ref{rel-structure}`, antisymmetry): demonstrated by `ex1_quotient_not_antisymm`
+/-- Erratum 1 (Lemma 3, antisymmetry): demonstrated by `ex1_quotient_not_antisymm`
 on a genuine `SetRelOrder`. -/
 theorem erratum_rel_structure_not_antisymm :
     SetRelOrder ex1Order ∧ ¬ SetRelAntisymm (quotientRelExist ex1Setoid ex1Order) :=
@@ -690,7 +690,7 @@ private theorem mem_errRelTransOrder_iff (x y : Fin 4) :
     (x, y) ∈ errRelTransOrder ↔ x = y ∨ (x = 0 ∧ y = 1) ∨ (x = 2 ∧ y = 3) := Iff.rfl
 
 /-- Equivalence identifying `{1, 2}` on `Fin 4`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def errRelTransSetoid : Setoid (Fin 4) where
   r x y := x = y ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1)
   iseqv :=
@@ -698,7 +698,7 @@ def errRelTransSetoid : Setoid (Fin 4) where
       symm := fun {_ _} h ↦ by revert h; decide +revert
       trans := fun {_ _ _} h₁ h₂ ↦ by revert h₁ h₂; decide +revert }
 
-/-- Erratum 1 (`\ref{rel-structure}`, transitivity):
+/-- Erratum 1 (Lemma 3, transitivity):
 `quotientRelExist errRelTransSetoid errRelTransOrder` is not transitive even though
 `errRelTransOrder` is a partial order. -/
 theorem erratum_rel_structure_not_trans :
@@ -728,23 +728,23 @@ theorem erratum_rel_structure_not_trans :
   revert a b ha' hb' hab; decide
 
 /-- Constant multiplication on `Fin 1`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def fin1ConstMul : Mul (Fin 1) where
   mul _ _ := 0
 
 /-- `Semigroup` instance on `Fin 2` with `min` multiplication. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def fin2MinSemigroup : Semigroup (Fin 2) where
   mul := fin2MinMul.mul
   mul_assoc a b c := by decide +revert
 
 /-- `Semigroup` instance on `Fin 1` with constant multiplication. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def fin1ConstSemigroup : Semigroup (Fin 1) where
   mul := fin1ConstMul.mul
   mul_assoc _ _ _ := rfl
 
-/-- Erratum 2 (`\ref{d-msart-112}` (ii) and `\ref{d-msart-3-111}` (ii)): for the ordered semigroups
+/-- Erratum 2 (Theorem 4 (ii) and Theorem 10 (ii)): for the ordered semigroups
 `(Fin 2, min, =)` and `(Fin 1, *, =)` and the surjective homomorphism `f _ = 0`, `ρ ⊆ etaRel σ f`
 holds yet the lifted map `S / ε_ρ → T` is not injective. -/
 theorem erratum_d_msart_112_and_3_111_not_inj :
@@ -800,8 +800,8 @@ theorem erratum_d_msart_112_and_3_111_not_inj :
     have h01 : (0 : Fin 2) = 1 := (Quotient.exact (hinj hq01)).1
     exact absurd h01 (by decide)
 
-/-- Erratum 3 (`\ref{ch-msa-313}` vs `\ref{ch-msa-pl2}`): the literal existential `coCompExists`
-refutes both `ch-msa-pl2` (i) and `ch-msa-pl2` (ii) on `(Fin 2, eqSetoid _, finNeApart 2)`. -/
+/-- Erratum 3 (Section 3.1.3 vs Lemma 10): the literal existential `coCompExists`
+refutes both Lemma 10 (i) and Lemma 10 (ii) on `(Fin 2, eqSetoid _, finNeApart 2)`. -/
 @[constructive_zf]
 theorem erratum_coCompExists_refutes_pl2 :
     let _ : Setoid (Fin 2) := eqSetoid (Fin 2)
@@ -834,7 +834,7 @@ theorem fin2_neApart_cotrans : IsCotrans (finNeApart 2) :=
     @IsApartness.cotrans (Fin 2) (eqSetoid (Fin 2)) (finNeApart 2)
       (finNeApart_isTightApartness 2).toIsApartness x z y h
 
-/-- Erratum 4 (`\ref{ch-msa-basicfactor}` (iii)): `basicfactorLiftEq id` fails `IsSEMap` even with
+/-- Erratum 4 (Theorem 16 (iii)): `basicfactorLiftEq id` fails `IsSEMap` even with
 tight apartness on both `S` and `T` when `κ = ∅`, and fails `IsAInjective` on a non-tight
 apartness target `(Fin 2, ∅)` when `κ = finNeApart 2`. -/
 @[constructive_zf]
@@ -864,7 +864,7 @@ theorem erratum_basicfactor_iii :
     exact h01
 
 /-- Additive `Mul` instance on `Fin n`. -/
-@[constructive_zf, instance_reducible]
+@[expose, constructive_zf, instance_reducible]
 def finAddMul (n : ℕ) : Mul (Fin n) where
   mul := (· + ·)
 
@@ -886,7 +886,7 @@ theorem fin_add_isApartSemigroup (n : ℕ) :
     exact congrArg₂ (· * ·) hab hxy
   · exact Or.inl hab
 
-/-- Erratum 5 (`\ref{ch-msa-cqo12}` and final theorem of §3.2.4): with `S = T = (Fin 2, +,
+/-- Erratum 5 (Theorem 18 and Theorem 26 of §3.2.4): with `S = T = (Fin 2, +,
 finNeApart 2)` and co-quasiorder `τ = σ = ∅`, `id` is an `se`-homomorphism with `μ_id ⊆ τ`, yet no
 map `φ : S / κ_τᶜ → T` can satisfy `φ ∘ π_τ = id`. -/
 @[constructive_zf]
@@ -924,7 +924,7 @@ theorem erratum_cqo12_and_semigroup_final_not_wellDefined :
     (congrFun hcomp 0).symm.trans ((congrArg φ hq).trans (congrFun hcomp 1))
   exact absurd h01 (by decide)
 
-/-- Erratum 6 (`\ref{ch-msa-basicfactor1}` (i)–(ii)):
+/-- Erratum 6 (Theorem 24 (i)–(ii)):
 `(i)` on `S = (Fin 3, +, finNeApart 3)` with co-congruence `κ = ∅` and se-mapping
 `f = ![0, 0, 1]`, `κ ∩ ker f = ∅` holds yet `setoidKer f` is not multiplicatively compatible;
 `(ii)` on `S = T = (Fin 2, +, finNeApart 2)` with `κ = ∅` and `f = id`, `f` is an se-homomorphism
@@ -976,8 +976,8 @@ theorem erratum_basicfactor1_i_and_ii :
       hse.1.2 (x := Quotient.mk _ 0) (y := Quotient.mk _ 1) (by rw [mem_finNeApart_iff]; decide)
     exact h01
 
-/-- Counterexample map `![1, 0, 0] : Fin 3 → Fin 2` for Erratum 7 (`\ref{ch-msa-cp12}`). -/
-@[constructive_zf]
+/-- Counterexample map `![1, 0, 0] : Fin 3 → Fin 2` for Erratum 7 (Theorem 25). -/
+@[expose, constructive_zf]
 def errCp12Map (x : Fin 3) : Fin 2 :=
   if x = 0 then 1 else 0
 
@@ -989,7 +989,7 @@ theorem errCp12Map_isSEMap :
   rw [mem_finNeApart_iff] at h ⊢
   revert x y h; decide
 
-/-- Erratum 7 (`\ref{ch-msa-cp12}`): with `S = (Fin 3, +, finNeApart 3)`, `T = (Fin 2, min,
+/-- Erratum 7 (Theorem 25): with `S = (Fin 3, +, finNeApart 3)`, `T = (Fin 2, min,
 finNeApart 2, fin2LtRel)`, and `f = ![1, 0, 0]`, `f` is an `IsSEMap` yet `pullbackRel fin2LtRel f`
 fails co-compatibility (`(i)`), its symmetrization fails co-congruence (`(ii)`), and `cp11Lift`
 fails multiplication preservation (`(v)`). -/

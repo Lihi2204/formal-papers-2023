@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Wang, Huishuai Zhang, Zhi-Ming Ma,
    Wei Chen, "Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed
-   Assumptions", arXiv:2305.18471 (v1), https://arxiv.org/abs/2305.18471. Original paper
+   Assumptions", arXiv:2305.18471 (v2), https://arxiv.org/abs/2305.18471. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Probability.Independence.InfinitePi
 # Refined Convergence Analysis of AdaGrad-Norm (Theorem 1, Lemma 1, Remark 2)
 
 Formalization of Section 3 (`Main_Results.tex:53–314`) of Wang, Zhang, Ma, and Chen
-(`arXiv:2305.18471v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2305.18471v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 1. **Expected Descent Lemma** (`adaGradNorm_condExp_descent`, `Main_Results.tex:70–110`).
 2. **Lemma 1 (`lem: auxiliary`)** (`adaGradNorm_error_le`, `Main_Results.tex:118–212`).
 3. **Stage I & II Bounds** (`adaGradNorm_stage1_sum_le`, `adaGradNorm_expected_sqrt_cond_le`,

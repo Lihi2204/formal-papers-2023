@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subham De, "Meromorphic Continuation Of
-   Global Zeta Function For Number Fields", arXiv:2307.12007 (v1),
-   https://arxiv.org/abs/2307.12007v1, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
+   Global Zeta Function For Number Fields", arXiv:2307.12007 (v3),
+   https://arxiv.org/abs/2307.12007v3, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.ZMod.Basic
 # Restricted Direct Products and Their Character Duals
 
 This module formalizes Sections 1.1 and 1.2 of Subham De, *Meromorphic Continuation Of Global
-Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean axioms.
+Zeta Function For Number Fields* (`arXiv:2307.12007v3`), in Lean with standard Lean axioms.
 
 Given an index type `I`, a finite subset `I_inf : Finset I` of distinguished places, a family of
 topological groups `G : I → Type*`, and subgroups `H : ∀ ν, Subgroup (G ν)` used at indices
@@ -65,13 +65,13 @@ relative to `refSubgroup I_inf H`, which equals `⊤` on `I_inf` and `H ν` outs
 
 ## Source correspondence
 
-* Section 1.1 (`arXiv:2307.12007v1`, lines 156–176): Definition 1.1.1 (eq. (1.1)) →
+* Section 1.1 (`arXiv:2307.12007v3`, lines 156–176): Definition 1.1.1 (eq. (1.1)) →
   `RestrictedDirectProduct`, `refSubgroup`, `stageSubgroup`, `stageSubgroupEquiv`; Remark 1.1.1 →
   `isTopologicalGroup_restrictedDirectProduct`, `hasBasis_nhds_one`,
   `not_isInducing_coe_restrictedDirectProduct`; Proposition 1.1.2 →
   `locallyCompactSpace_restrictedDirectProduct`, `isCompact_closure_iff_exists_compact_box`,
   `isCompact_closure_subgroup_iff_exists_compact_box`.
-* Section 1.2 (`arXiv:2307.12007v1`, lines 178–205): Definition 1.2.1 → `GroupCharacter`;
+* Section 1.2 (`arXiv:2307.12007v3`, lines 178–205): Definition 1.2.1 → `GroupCharacter`;
   Lemma 1.2.1 → `eventually_character_eq_one_on_subgroup`,
   `eventually_character_singleFactor_eq_one`, `character_eq_finprod_singleFactor`; Lemma 1.2.2 →
   `restrictedCharacter`, `restrictedCharacter_apply`, `restrictedCharacter_singleFactor`;
@@ -81,7 +81,7 @@ relative to `refSubgroup I_inf H`, which equals `⊤` on `I_inf` and `H ν` outs
 
 ## Formalization notes
 
-* In `arXiv:2307.12007v1`, Definition 1.1.1 (line 161), Remark 1.1.1 (line 166), Proposition 1.1.2
+* In `arXiv:2307.12007v3`, Definition 1.1.1 (line 161), Remark 1.1.1 (line 166), Proposition 1.1.2
   (line 173), Lemma 1.2.1 (line 185), and Lemma 1.2.2 (line 192) write `"for infinitely
   many \nu"` where standard restricted-product conditions require `"for all but finitely many \nu"`
   (`Filter.cofinite`; note that Lemma 1.2.1 line 185 itself states `"all but finitely many

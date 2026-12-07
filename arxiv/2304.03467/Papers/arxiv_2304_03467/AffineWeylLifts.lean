@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Higher-order
    generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlev\'e equations",
-   arXiv:2304.03467 (v1), https://arxiv.org/abs/2304.03467v1. Original paper copyright (c) 2023
+   arXiv:2304.03467 (v5), https://arxiv.org/abs/2304.03467v5. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -41,7 +41,7 @@ $\widetilde{W}((A_{n-1} \rtimes A_1)^{(1)})$ constructed in `AffineWeylGroup.lea
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.03467v1`, Section 2.1 & Section 3):
+- `main.tex` (`arXiv:2304.03467v5`, Section 2.1 & Section 3):
   - `\label{lemma:lattice_Weyl}` and `\label{lemma:lattice_Weyl_2}`: internal subgroup
     decompositions and universal lifts from both generating sets.
 

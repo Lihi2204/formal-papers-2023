@@ -1,5 +1,7 @@
 # Advantages of the Kirkwood-Dirac Distribution Among General Quasi-Probabilities (`arXiv:2309.06836v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Advantages of the Kirkwood-Dirac distribution among general quasi-probabilities for finite-state quantum systems*
@@ -31,8 +33,8 @@ This repository entry formalizes the mathematical definitions, constructions, pr
 | :--- | :--- | :--- |
 | [Defs.lean](Papers/arxiv_2309_06836/Defs.lean) | Subsecs. 2.1, 2.3 | `bornProb`, `bornDist`, `schwartzFunctionalCalculus`, `qjsd`, `qjpd`, `quantize`, `qjpd_apply_eq_trace_quantize`, `qjpd_eq_sum_delta_of_planeWave_sum` |
 | [QuasiClassicalization.lean](Papers/arxiv_2309_06836/QuasiClassicalization.lean) | Subsecs. 2.1–2.3 | `kirkwoodDiracHashedOp`, `wignerHashedOp`, `sAlphaHashedOp`, `margenauHillHashedOp`, `bornJordanHashedOp`, `HasStandardMarginals2`, `qjpd_isRealDist_forall_iff_isHermitianQJSD`, `isHermitianQJSD_qjsd_iff_conjTranspose_neg`, `IsPossibleValue`, `IsStateDistinguishable` |
-| [BlochSphere.lean](Papers/arxiv_2309_06836/BlochSphere.lean) | Subsec. 3.1, Eqs. 37–38, 74–75 | `pauliMat`, `spinHalf`, `blochVec`, `isDensityMatrix_iff_blochVec`, `rhoZPlus`, `rhoZMinus`, `rhoYPlus`, `unitaryExp_spinHalf_zero`, `unitaryExp_spinHalf_one` |
-| [SpinHalfExamples.lean](Papers/arxiv_2309_06836/SpinHalfExamples.lean) | Subsec. 3.2, Eqs. 39–54 | Closed-form `S_α`, `K`, `S_{1/2}`, `M_0`, `W`, and repaired `B` hashed operators (`bornJordanHashedOp_spinHalf_xy` + counterexample); `K_{z±}`, `S_{z±}`, `K_{y+}`, `S_{y+}`, and `W_{z+}=W_{z-}` |
+| [BlochSphere.lean](Papers/arxiv_2309_06836/BlochSphere.lean) | Subsec. 3.1, Eqs. 31–36, 78–79 | `pauliMat`, `spinHalf`, `blochVec`, `isDensityMatrix_iff_blochVec`, `rhoZPlus`, `rhoZMinus`, `rhoYPlus`, `unitaryExp_spinHalf_zero`, `unitaryExp_spinHalf_one` |
+| [SpinHalfExamples.lean](Papers/arxiv_2309_06836/SpinHalfExamples.lean) | Subsec. 3.2, Eqs. 37–48, 51–54 | Closed-form `S_α`, `K`, `S_{1/2}`, `M_0`, `W`, and repaired `B` hashed operators (`bornJordanHashedOp_spinHalf_xy` + counterexample); `K_{z±}`, `S_{z±}`, `K_{y+}`, `S_{y+}`, and `W_{z+}=W_{z-}` |
 | [SpinHalfKirkwoodDirac.lean](Papers/arxiv_2309_06836/SpinHalfKirkwoodDirac.lean) | Subsec. 3.3 | Prop. 3.1 (`dsupport_kirkwoodDiracDist2_spinHalf_xy_subset`), Prop. 3.2 (`isStateDistinguishable_kirkwoodDiracDist2_spinHalf_xy`), Lemma 3.1 (`exists_theta_phi_of_bloch_xy_plane`), Prop. 3.3 (`trace_spinHalf_two_eq_zero_iff_isRealDist`) |
 | [SpinHalfAlternating.lean](Papers/arxiv_2309_06836/SpinHalfAlternating.lean) | Subsec. 3.4 | Alternating `SU(2)` product hashed operators `spinHalfHashedOpT1`–`T4` (repaired Eqs. 75–77 pairings) and support uniqueness `kirkwoodDirac_unique_of_dsupport_subset_spinHalfPossibleValues` |
 | [SpinHalfNonHermitian.lean](Papers/arxiv_2309_06836/SpinHalfNonHermitian.lean) | Subsec. 3.4 | Lemma 3.2 (`isStateDistinguishable_qjpd_iff_qjsd_diag_ne`), Lemma 3.3 (`su2_diag_eq_iff_im_eq_zero`), Lemma 3.4 (`HasSpinHalfParity`), Prop. 3.4 (`isStateDistinguishable_qjpd_iff_not_isHermitianQJSD`, `isStateDistinguishable_qjpd_iff_exists_not_isRealDist`) |

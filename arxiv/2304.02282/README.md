@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2304.02282v1` — *About optimal loss function for training physics-informed neural networks under respecting causality*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies and convention clarifications identified during
@@ -47,7 +49,7 @@ a formally proved amended statement in `namespace Papers.arxiv_2304_02282`.
   (via $\chi(X_1 - x)$) and $\vec{f}_2(t)$ on $x > X_2$ (via $\chi(x - X_2)$), Eq. (28) adds the
   differential-operator forcing term
   $$\bigl\{\mathcal{N}[\vec{f}_1(t)]\,\chi(x - X_1) + \mathcal{N}[\vec{f}_2(t)]\,\chi(X_2 - x)\bigr\}\chi(t),$$
-  and Eq. (29) asserts that the resulting residual $\mathcal{R}^*[\vec{U}_{\bm{\theta}}, \vec{g}](t, x)$
+  and Eq. (29) asserts that the resulting residual $\mathcal{R}^*[\vec{U}_{\bm{\theta}}, \vec{g}]\,(t, x)$
   vanishes for $t < 0$ or $x \notin [X_1, X_2]$.
 - **Note**: The Heaviside arguments in the $\mathcal{N}[\vec{f}_1]$ and $\mathcal{N}[\vec{f}_2]$
   terms are reversed relative to the exterior supports $\{x < X_1\}$ and $\{x > X_2\}$ (which match
@@ -58,7 +60,7 @@ a formally proved amended statement in `namespace Papers.arxiv_2304_02282`.
 - **Lean counterexample** (`Papers/arxiv_2304_02282/Foundations.lean`):
   - `Papers.arxiv_2304_02282.eq28_printed_forcing_counterexample`: for the local operator
     $\mathcal{N}[u] = u$, $X_1 = 0 < X_2 = 1$, constant boundary data $f_1(t) = 2$, $f_2(t) = 0$,
-    $g \equiv 0$, $u \equiv 0$, at $t = 1 > 0$ and $x = -1 \notin [0, 1]$, the printed Eq. (28)
+    $u(t, x) = g(x) = 2(1 - x)$, at $t = 1 > 0$ and $x = -1 \notin [0, 1]$, the printed Eq. (28)
     residual evaluates to $2 \neq 0$.
 - **Amended statement** (`Papers/arxiv_2304_02282/Foundations.lean`):
   - Replacing the forcing term with `Papers.arxiv_2304_02282.repairedSpaceTimeForcing`
@@ -67,7 +69,7 @@ a formally proved amended statement in `namespace Papers.arxiv_2304_02282`.
     `Papers.arxiv_2304_02282.repairedSpaceTimeResidual_of_pos_lt_left`,
     `Papers.arxiv_2304_02282.repairedSpaceTimeResidual_of_pos_gt_right`, and
     `Papers.arxiv_2304_02282.repairedSpaceTimeResidual_of_pos_mem_Ioo` prove exact vanishing on
-    $t < 0$, $x < X_1$, and $x > X_2$, and reduction to $\mathcal{R}[u](t, x)$ on $t > 0$,
+    $t < 0$, $x < X_1$, and $x > X_2$, and reduction to $\mathcal{R}[u]\,(t, x)$ on $t > 0$,
     $x \in (X_1, X_2)$.
 
 ---
@@ -139,15 +141,45 @@ a formally proved amended statement in `namespace Papers.arxiv_2304_02282`.
   and `Papers.arxiv_2304_02282.minimal_period_fourierFeatureEmbedding` explicitly assume $m \ge 1$
   and $L > 0$.
 
+---
+
+### 6. Conservative Burgers Flux vs. Non-Conservative Product in the KdV Spatial Extension (Section 4.2.1, Eqs. (68) and (72))
+
+- **Source location**: `Eskin_PINN_2023.tex`, Section 4.2.1, Eq. (68) (lines 645–646) and Eq. (72)
+  (line 677).
+- **Printed statement**: Expanding $\eta U^* \partial_x U^*$ in Eq. (67) for the discontinuous
+  spatial extension $U^*(x) = v(x)[\chi(x - X_1) - \chi(x - X_2)] + f_1\chi(X_1 - x) + f_2\chi(x - X_2)$,
+  Eq. (68) prints the boundary-jump contribution
+  $$\eta f_1(t)\bigl[u_{\bm{\theta}}(t, x) - f_1(t)\bigr]\delta(x - X_1) + \eta f_2(t)\bigl[u_{\bm{\theta}}(t, x) - f_2(t)\bigr]\delta(x - X_2)$$
+  (and for periodic boundary data $f_1 = f_2 = u_{\bm{\theta}}(t, X_2)$, Eq. (72) prints
+  $2\eta u_{\bm{\theta}}(t, X_2)\bigl[u_{\bm{\theta}}(t, x) - u_{\bm{\theta}}(t, X_2)\bigr]\delta(x - X_1)$).
+- **Note**: Whenever $v(X_1) \neq f_1$ or $v(X_2) \neq f_2$, $U^*$ has jump discontinuities at
+  $X_1, X_2$ while $\partial_x U^*$ carries Dirac masses $(v(X_1) - f_1)\delta_{X_1} + (f_2 - v(X_2))\delta_{X_2}$
+  at the same points, so the non-conservative product $U^* \partial_x U^*$ is undefined in
+  $\mathcal{D}'(\mathbb{R})$. Instead, rewriting the Burgers advection term in conservative flux form
+  $\frac{1}{2}\partial_x\bigl((U^*)^2\bigr)$ is everywhere well-defined in $\mathcal{D}'(\mathbb{R})$
+  because $(U^*)^2 \in L^1_{\mathrm{loc}}(\mathbb{R})$, and yields the Rankine–Hugoniot jump weights
+  $$\frac{1}{2}\partial_x\bigl((U^*)^2\bigr) = v v'\,\mathbf{1}_{(X_1, X_2)} + \frac{v(X_1)^2 - f_1^2}{2}\,\delta_{X_1} + \frac{f_2^2 - v(X_2)^2}{2}\,\delta_{X_2},$$
+  matching the symmetric Heaviside midpoint $\frac{1}{2}(v(X_i) + f_i)$ rather than the exterior
+  multiplier $f_1$ at $X_1$ or the reversed-sign $+f_2(v - f_2)$ term at $X_2$.
+- **Lean theorems & counterexample** (`Papers/arxiv_2304_02282/KdVDistributional.lean`):
+  - `Papers.arxiv_2304_02282.lineDerivOp_half_sq_distUStar`: proves the exact distributional
+    identity for $\frac{1}{2}\partial_x\bigl((U^*)^2\bigr)$ in $\mathcal{D}'(\mathbb{R})$.
+  - `Papers.arxiv_2304_02282.lineDerivOp_half_sq_distUStar_sub_eq68`: proves the exact jump
+    discrepancy $\frac{(v(X_1) - f_1)^2}{2}\delta_{X_1} - \frac{(v(X_2) - f_2)(v(X_2) + 3f_2)}{2}\delta_{X_2}$
+    relative to Eq. (68)'s printed boundary terms.
+  - `Papers.arxiv_2304_02282.eq68_burgers_jump_ne_half_sq_kdvIC`: witnesses strict inequality on
+    the paper's KdV initial profile $v(x) = \cos(\pi x)$ (`X₁ = -1`, `X₂ = 1`, `f₁ = f₂ = 0`).
+
 ## Source & Attribution
 
 - **Title**: *About optimal loss function for training physics-informed neural networks under respecting causality*
 - **Authors**: Vasiliy A. Es'kin, Danil V. Davydov, Ekaterina D. Egorova, Alexey O. Malkhanov, Mikhail A. Akhukov, and Mikhail E. Smorkalov
-- **Copyright**: Copyright © 2023 Vasiliy A. Es'kin, Danil V. Davydov, Ekaterina D. Egorova, Alexey O. Malkhanov, Mikhail A. Akhukov, Mikhail E. Smorkalov (retained under CC BY 4.0).
+- **Copyright**: Copyright © 2023 Vasiliy A. Es'kin, Danil V. Davydov, Ekaterina D. Egorova, Alexey O. Malkhanov, Mikhail A. Akhukov, and Mikhail E. Smorkalov (retained under CC BY 4.0).
 - **Source**: [https://arxiv.org/abs/2304.02282v1](https://arxiv.org/abs/2304.02282v1) (`arXiv:2304.02282v1`; published in *Dokl. Math.*, 2024, DOI: `10.1134/S106456242460194X`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal text: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2304_02282.lean`, `Papers/arxiv_2304_02282/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2304_02282/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
@@ -165,11 +197,10 @@ This Lean 4 formalization (`Papers.arxiv_2304_02282`, all declarations in `names
 | [`Papers/arxiv_2304_02282/Foundations.lean`](Papers/arxiv_2304_02282/Foundations.lean) | Sec. 2.1–2.4, 4 (Eqs. (1)–(30), (52), (61), (63)) | Composite PINN loss; rigorous distributional time-domain IVP reformulation including nonlinear spatial operators (`timeExtended_distributional_sol_iff`); discrete MSE/MAE single-term losses; space–time extension and Note 2; relative $L^2$ error (`eq61_relL2Error_eq_relativeL2Error`) and log-loss optimality equivalence. |
 | [`Papers/arxiv_2304_02282/CausalLoss.lean`](Papers/arxiv_2304_02282/CausalLoss.lean) | Sec. 3.1–3.3 (Eqs. (31)–(51)) | Discrete temporal slice losses; Wang et al. cumulative weights and $N_t \to \infty$ continuous collapse via Dominated Convergence (`tendsto_vanillaContinuousLoss_zero`); modified mean-cumulative, Heaviside-logistic (including $\varepsilon \to \infty$ convergence), and Dirac-Gaussian causal weights with uniform bounds, AM–GM comparison, and strict continuous positivity. |
 | [`Papers/arxiv_2304_02282/SpatioTemporal.lean`](Papers/arxiv_2304_02282/SpatioTemporal.lean) | Sec. 3.4–3.5 (Eqs. (53)–(59), Algorithms 1–2) | Spatio-temporal forward/backward causal weights with exact reversal symmetry and zero-loss equivalence; Algorithms 1–2 adaptive $\varepsilon$-threshold characterization, fixed-point invariance, and strict gradient-descent separation witnesses. |
-| [`Papers/arxiv_2304_02282/KdVDistributional.lean`](Papers/arxiv_2304_02282/KdVDistributional.lean) | Sec. 4.1–4.2 (Eqs. (62), (64)–(74)) | 1D Allen–Cahn benchmark equilibria and initial-data boundary analysis; 1D Korteweg–de Vries residual, bridge to `TauCeti.IsKdVSolution` / `TauCeti.kdvSoliton`, and exact necessary-and-sufficient dispersion/amplitude characterization for $\mathrm{sech}^2$ solitons (`kdvResidual_solitonProfile_eq_zero_iff`); exact 1st/2nd/3rd distributional derivatives and conservative Burgers flux for the spatial extension $U^*$; Eq. (68) Leibniz equivalence and Formalization Notes 3–4. |
+| [`Papers/arxiv_2304_02282/KdVDistributional.lean`](Papers/arxiv_2304_02282/KdVDistributional.lean) | Sec. 4.1–4.2 (Eqs. (62), (64)–(74)) | 1D Allen–Cahn benchmark equilibria and initial-data boundary analysis; 1D Korteweg–de Vries residual, bridge to `TauCeti.IsKdVSolution` / `TauCeti.kdvSoliton`, and exact necessary-and-sufficient dispersion/amplitude characterization for $\mathrm{sech}^2$ solitons (`kdvResidual_solitonProfile_eq_zero_iff`); exact 1st/2nd/3rd distributional derivatives and conservative Burgers flux for the spatial extension $U^*$; Eq. (68) Leibniz equivalence and Formalization Notes 3–4 and 6. |
 | [`Papers/arxiv_2304_02282/PetrovKudrin.lean`](Papers/arxiv_2304_02282/PetrovKudrin.lean) | Sec. 4.3 (Eqs. (75)–(77)) | Petrov–Kudrin electromagnetic PDE system; existence, uniqueness, symmetry, monotonicity, and axis Taylor expansion ($E_\rho(0, 0) = 0$, $E_{\rho\rho}(0, 0) = -3e^\alpha$) of the implicit initial profile $E(0, \rho)$; exact axis solution $E(\tau, 0) = (1 - \tau^2)/(1 + \tau^2)^2$, full verification that the implicit complex solution Eq. (77) solves the nonlinear PDE Eq. (75) (`satisfiesPetrovKudrin_of_implicit`), and 2D Implicit Function Theorem local smooth solution existence. |
 | [`Papers/arxiv_2304_02282/PetrovKudrinAxis.lean`](Papers/arxiv_2304_02282/PetrovKudrinAxis.lean) | Sec. 4.3.1 (Eqs. (78)–(81)) | Near-axis reduction of the Petrov–Kudrin system to the nonlinear ODE Eq. (78), existence and uniqueness of the axis amplitude $E_{\mathrm{approx}}(\tau)$, exact halving-time derivation Eqs. (79)–(81), and Dirac-delta scale parameter. |
 | [`Papers/arxiv_2304_02282/Architectures.lean`](Papers/arxiv_2304_02282/Architectures.lean) | Sec. 3.6 (Eq. (60)), Sec. 4.2.2 (items 1–7), App. B (Tables 5–6) | $(2m+1)$-dimensional Fourier feature embedding, $C^\infty$ smoothness, exact $L$-periodicity of arbitrary network compositions and all iterated spatial derivatives, and minimal-period characterization; homogeneous PINN MLP architectures over `NeuralNetwork.ANN` with exact parameter counts (`55169`, `33537`, `21122`); heterogeneous-activation layers/chains, $\mathrm{sech}^2$ analysis, the 7-layer KdV PAF-MLP (`65513` parameters) with exact representability of single solitons and sums of up to 10 solitons; `ExponentialLR` and `StepLR` schedulers. |
-| [`Papers/arxiv_2304_02282.lean`](Papers/arxiv_2304_02282/) | Root umbrella | Re-exports all eight modules under `Papers.arxiv_2304_02282`. |
 
 ## Source Correspondence
 
@@ -188,6 +219,6 @@ This Lean 4 formalization (`Papers.arxiv_2304_02282`, all declarations in `names
 | Sec. 3.6, Eq. (60) | `Architectures.lean` | `fourierFeatureEmbedding`, `fourierFeatureEmbedding_periodic`, `periodic_iteratedDeriv_comp_fourierFeatureEmbedding`, `fourierFeatureEmbedding_eq_iff` |
 | Sec. 4, Eqs. (61), (63) | `Foundations.lean` | `eq61RelL2Error`, `eq61_relL2Error_eq_relativeL2Error`, `isMinOn_log_comp_iff` |
 | Sec. 4.1, Eq. (62) | `KdVDistributional.lean`, `Architectures.lean` | `allenCahnResidual`, `allenCahnIC`, `allenCahnResidual_const_eq_zero_iff`, `IsAllenCahnMLP`, `IsAllenCahnMLP.paramCount_eq_twenty` |
-| Sec. 4.2, Eqs. (64)–(74) | `KdVDistributional.lean`, `Architectures.lean` | `kdvResidual`, `kdvIC`, `kdvSolitonProfile`, `kdvResidual_solitonProfile_eq_zero_iff`, `distUStar`, `lineDerivOp_three_distUStar`, `lineDerivOp_three_distUStar_eq_eq68_leibniz`, `lineDerivOp_three_distUStar_eq_eq70_iff`, `eq68_ne_eq70_kdvIC_counterexample`, `eq73_unshifted_cauchy_limit_counterexample`, `KdVPAFMLP`, `exists_kdvPAFMLP_realize_sum_solitons` |
+| Sec. 4.2, Eqs. (64)–(74) | `KdVDistributional.lean`, `Architectures.lean` | `kdvResidual`, `kdvIC`, `kdvSolitonProfile`, `kdvResidual_solitonProfile_eq_zero_iff`, `distUStar`, `lineDerivOp_three_distUStar`, `lineDerivOp_three_distUStar_eq_eq68_leibniz`, `lineDerivOp_half_sq_distUStar`, `lineDerivOp_half_sq_distUStar_sub_eq68`, `eq68_burgers_jump_ne_half_sq_kdvIC`, `lineDerivOp_three_distUStar_eq_eq70_iff`, `eq68_ne_eq70_kdvIC_counterexample`, `eq73_unshifted_cauchy_limit_counterexample`, `KdVPAFMLP`, `exists_kdvPAFMLP_realize_sum_solitons` |
 | Sec. 4.3, Eqs. (75)–(81) | `PetrovKudrin.lean`, `PetrovKudrinAxis.lean`, `Architectures.lean` | `SatisfiesPetrovKudrin`, `existsUnique_petrovKudrinInitE`, `petrovKudrinInitE`, `SatisfiesPetrovKudrinImplicit`, `petrovKudrinAxisE`, `satisfiesPetrovKudrin_of_implicit`, `petrovKudrinApproxE`, `hasDerivAt_petrovKudrinApproxE_ode`, `petrovKudrinApproxE_decayTime`, `petrovKudrinDecayTime_unique`, `IsPetrovKudrinMLP` |
 | App. B, Tables 5–6 | `Architectures.lean` | `exponentialLRDecay`, `exponentialLR`, `stepLR`, `exponentialLR_zero`, `exponentialLR_end`, `exponentialLR_antitone`, `stepLR_zero`, `stepLR_antitone`, `stepLR_add_period` |

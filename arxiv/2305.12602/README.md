@@ -1,5 +1,7 @@
 # Rigorous Estimates for the QSSA of the Michaelis--Menten Mechanism at Low Enzyme Concentrations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, ODE trajectories, phase-plane invariance, crossing-time bounds, slow-phase and early-QSSA error estimates, asymptotic limits, and formalization notes counterexamples from Justin Eilertsen, Santiago Schnell, and Sebastian Walcher, *Rigorous estimates for the quasi-steady state approximation of the Michaelis--Menten reaction mechanism at low enzyme concentrations* (`arXiv:2305.12602`).
 
 ## Formalization Notes
@@ -73,7 +75,7 @@ The following minor slips affect only intermediate display lines or labels, whil
 - **Title**: *Rigorous estimates for the quasi-steady state approximation of the Michaelis--Menten reaction mechanism at low enzyme concentrations*
 - **Author(s)**: Justin Eilertsen, Santiago Schnell, Sebastian Walcher
 - **Copyright**: Copyright © 2023 Justin Eilertsen, Santiago Schnell, Sebastian Walcher (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.12602 (`arXiv:2305.12602`, staged `2023-05-21`); arXiv `math.DS` (`sm_6_-_preprint.tex`, compiled up to `\end{document}`)
+- **Source**: https://arxiv.org/abs/2305.12602 (`arXiv:2305.12602v2`, staged `2023-05-21`); arXiv `math.DS` (`sm_6_-_preprint.tex`, compiled up to `\end{document}`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. Repaired versions of several faulty preprint inequalities are proved in the main development, while the literal faulty statements are disproved in `Errata.lean` and `ErrataSlow.lean`. No endorsement by or affiliation with the original authors or copyright holders is implied.

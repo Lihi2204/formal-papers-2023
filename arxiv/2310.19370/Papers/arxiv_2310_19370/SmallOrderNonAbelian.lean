@@ -37,7 +37,7 @@ All declarations reside in `namespace Papers.«arxiv-2310.19370»`:
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 4 (order `4` exclusion and Cases 1–5, 7, lines 656–710, 806–815).
+`arXiv:2310.19370v2`, Section 4 (order `4` exclusion and Cases 1–5, 7, lines 656–710, 806–815).
 
 ## Formalization notes
 

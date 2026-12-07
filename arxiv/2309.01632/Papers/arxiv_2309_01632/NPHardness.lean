@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # NP-Hardness of Decision Cell Selection (Theorem 1)
 
-This module proves Theorem 1 (`\label{thm:nph}`, `main.tex:256-258`) of Josef Hoppe and
+This module proves Theorem 1 (`main.tex:315-317`) of Josef Hoppe and
 Michael T. Schaub, *Representing Edge Flows on Graphs via Sparse Cell Complexes*
 (`arXiv:2309.01632`): the Decision Cell Selection (`DCS`) problem is NP-hard, even when restricted
 to gradient-free (`B₁ f = 0`) single-flow instances with integer values and cell budget `n = 1`.
@@ -406,7 +406,9 @@ private theorem dirHamCycleToDCS_mem_of_dirHamCycle {D : Cslib.Complexity.Graph}
     intro r
     rw [hq_spec, hq_spec]
     rw [Cycle.chain_coe_iff_isChain_append_take_one, List.isChain_iff_getElem] at hchain
-    have htake : (p.take 1).length = 1 := by simp [hp_len]; omega
+    have htake : (p.take 1).length = 1 := by
+      simp only [List.length_take, hp_len]
+      omega
     have hlt : r.val + 1 < (p ++ p.take 1).length := by
       rw [List.length_append, hp_len, htake]; omega
     have hstep := hchain r.val hlt
@@ -581,7 +583,8 @@ private theorem dirHamCycleToDCS_mem_of_dirHamCycle {D : Cslib.Complexity.Graph}
     · change b e * 1 = b e
       ring
     · intro j _ hj
-      exact absurd (Fin.ext (by have := j.isLt; simp [C] at this; omega)) hj
+      exact absurd
+        (Fin.ext (by have := j.isLt; simp only [C, List.length_singleton] at this; omega)) hj
     · intro h; exact absurd (Finset.mem_univ _) h
   have hle : ‖C.harmProj f‖ ^ 2 ≤ ‖f - b‖ ^ 2 := by
     rw [← hB2]
@@ -872,7 +875,9 @@ private theorem dirHamCycle_of_dirHamCycleToDCS_mem {D : Cslib.Complexity.Graph}
       simp only [Fin.getElem_fin, hcget, PiLp.smul_apply, smul_eq_mul, mul_comm]
       rfl
     · intro j _ hj
-      exact absurd (Fin.ext (by have := j.isLt; simp [hc₀] at this; omega)) hj
+      exact absurd (Fin.ext (by
+        have := j.isLt; simp only [hc₀, List.length_singleton] at this
+        change j.val = 0; omega)) hj
     · intro h; exact absurd (Finset.mem_univ _) h
   rw [hξEq, hB2_eq] at hloss_sq
   have hdiff_sq : ∑ e : (redGraph D).induced.edgeSet,
@@ -1203,7 +1208,7 @@ private theorem dirHamCycle_of_dirHamCycleToDCS_mem {D : Cslib.Complexity.Graph}
   · rw [Cycle.chain_coe_iff_isChain_append_take_one, List.isChain_iff_getElem]
     intro r hr
     have hplen : p.length = m := by simp [p]
-    have htake : (p.take 1).length = 1 := by simp [hplen]; omega
+    have htake : (p.take 1).length = 1 := by simp only [List.length_take, hplen]; omega
     have hr_lt : r < m := by rw [List.length_append, hplen, htake] at hr; omega
     have hleft : (p ++ p.take 1)[r]'(by omega) =
         D.distinctVertices.getD (blk ⟨r, hr_lt⟩).val 0 := by
@@ -1264,7 +1269,7 @@ theorem polyTimeReducible_DirHamCycle_DCSGradientFree :
   ⟨dirHamCycleToDCS, computableInPolyTime_dirHamCycleToDCS,
     fun D ↦ (dirHamCycleToDCS_mem_gradientFree_iff D).symm⟩
 
-/-- **Theorem 1 (`\label{thm:nph}`, `main.tex:256-258`)**: Decision Cell Selection (`DCS`) is
+/-- **Theorem 1 (`main.tex:315-317`)**: Decision Cell Selection (`DCS`) is
 NP-hard under polynomial-time many-one reductions. -/
 theorem decisionCellSelection_npHard : NPHard encDCSInstance DCSLanguage :=
   DirHamCycle_npHard.trans polyTimeReducible_DirHamCycle_DCS

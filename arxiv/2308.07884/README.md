@@ -1,5 +1,7 @@
 # Grand Motzkin paths and $\{0,1,2\}$-trees -- a simple bijection
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Helmut Prodinger, *"Grand Motzkin paths and $\{0,1,2\}$-trees -- a simple
 bijection"* ([arXiv:2308.07884](https://arxiv.org/abs/2308.07884), version `arXiv:2308.07884v1`) in
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

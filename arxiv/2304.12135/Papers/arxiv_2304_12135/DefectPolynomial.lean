@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Porter,
-   "Strongly Reduced Lattice Bases", arXiv:2304.12135 (v1),
-   https://arxiv.org/abs/2304.12135v1 (2023). Original paper copyright (c) 2023
+   "Strongly Reduced Lattice Bases", arXiv:2304.12135 (v2),
+   https://arxiv.org/abs/2304.12135v2 (2023). Original paper copyright (c) 2023
    Christian Porter, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Topology.Algebra.Ring.Real
 # Orthogonality Defect Polynomial, Unimodal Maximization, and HKZ Comparison
 
 Algebraic and analytic theory of the orthogonality defect upper-bound factor for strongly reduced
-lattice bases from Christian Porter, *Strongly Reduced Lattice Bases* (`arXiv:2304.12135v1`),
+lattice bases from Christian Porter, *Strongly Reduced Lattice Bases* (`arXiv:2304.12135v2`),
 together with its comparison against the Korkine–Zolotarev (HKZ) orthogonality defect factor and
 certified rational and decimal evaluations for all ten benchmark ranks in the paper's numerical
 comparison table.
@@ -61,7 +61,7 @@ comparison table.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2304.12135v1`):
+Corresponds to `main.tex` (`arXiv:2304.12135v2`):
 - `\label{orthogonalitydefect}` and its proof (lines 91–97, 142–167):
   `strongDefectProd`, `strongDefectProd_succ_div_eq`,
   `strongDefectQuartic`, `existsUnique_pos_root_strongDefectQuartic`,
@@ -75,7 +75,7 @@ Corresponds to `main.tex` (`arXiv:2304.12135v1`):
 ## Formalization Notes
 
 - In the displayed formula of `\label{orthogonalitydefect}` (line 94) and the summary definition of
-  $f_S(n)$ (line 172) in `arXiv:2304.12135v1`, the product is written with an unbound index $i$ as
+  $f_S(n)$ (line 172) in `arXiv:2304.12135v2`, the product is written with an unbound index $i$ as
   $\prod_{j=\alpha_n}^n \bigl(\frac{n - \alpha_n + 1}{4} + \frac{i}{16}\bigr)$, mixing $k$ and
   $\alpha_n = \sigma = n - k$ from $f(n, k) = \prod_{i=0}^{k-1} \bigl(\frac{n - k + 1}{4} +
   \frac{i}{16}\bigr)$ (line 147). Reindexing $j = \alpha_n + 1 + i$ for $0 \le i < n - \alpha_n$

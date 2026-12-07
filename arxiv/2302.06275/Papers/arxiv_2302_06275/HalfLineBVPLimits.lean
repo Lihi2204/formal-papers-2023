@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Boundary conditions, initial conditions, explicit spatial derivatives, interface flux-matching
 Abel integral equation, and Dirac-delta box approximation for the half-line initial-boundary value
-problems (`\eqref{w+}`, `\eqref{w-}`) in Section 5.1 of Jaywan Chung, Yong-Jung Kim, and
+problems (`(5.5)`, `(5.6)`) in Section 5.1 of Jaywan Chung, Yong-Jung Kim, and
 Min-Gi Lee, *Random walk with heterogeneous sojourn time*
 (`SojournTime_arxiv.tex`, lines 663–729). Proved under standard
 Lean axioms.
@@ -203,7 +203,7 @@ private theorem tendsto_halfLineHeatSol_boundary {c : ℝ} {φ g g' : ℝ → �
     simpa using (tendsto_erfcKernel1D_zero (c := c) (s := t)).const_mul (g 0)
   simpa [halfLineHeatSol] using (hterm1.add hterm2).add hterm3
 
-/-- Dirichlet boundary condition as `y → 0⁺` for the positive half-line solution `\eqref{w+}`. -/
+/-- Dirichlet boundary condition as `y → 0⁺` for the positive half-line solution `(5.5)`. -/
 theorem tendsto_halfLineSolPos_boundary {f g g' : ℝ → ℝ} (hf_cont : Continuous f)
     (hf_supp : HasCompactSupport f) {t : ℝ} (ht : 0 < t)
     (hg_deriv : ∀ s ∈ Icc (0 : ℝ) t, HasDerivAt g (g' s) s) (hg'_cont : Continuous g') :
@@ -212,7 +212,7 @@ theorem tendsto_halfLineSolPos_boundary {f g g' : ℝ → ℝ} (hf_cont : Contin
   exact tendsto_halfLineHeatSol_boundary (by norm_num) (continuous_const.mul hf_cont)
     (hf_supp.comp_left (mul_zero _)) ht hg_deriv hg'_cont
 
-/-- Dirichlet boundary condition as `y → 0⁻` for the negative half-line solution `\eqref{w-}`. -/
+/-- Dirichlet boundary condition as `y → 0⁻` for the negative half-line solution `(5.6)`. -/
 theorem tendsto_halfLineSolNeg_boundary {f g g' : ℝ → ℝ} (hf_cont : Continuous f)
     (hf_supp : HasCompactSupport f) {t : ℝ} (ht : 0 < t)
     (hg_deriv : ∀ s ∈ Icc (0 : ℝ) t, HasDerivAt g (g' s) s) (hg'_cont : Continuous g') :
@@ -393,7 +393,7 @@ private theorem tendsto_halfLineHeatSol_initial {c : ℝ} {φ g g' : ℝ → ℝ
     simpa [erfcKernel1D_def] using (tendsto_erfc_atTop.comp hdiv).const_mul (g 0)
   simpa [halfLineHeatSol] using (hterm1.add hterm2).add hterm3
 
-/-- Initial condition as `t → 0⁺` for the positive half-line solution `\eqref{w+}`. -/
+/-- Initial condition as `t → 0⁺` for the positive half-line solution `(5.5)`. -/
 theorem tendsto_halfLineSolPos_initial {f g g' : ℝ → ℝ} (hf_cont : Continuous f)
     (hf_supp : HasCompactSupport f) (hg'_cont : Continuous g') {y : ℝ} (hy : 0 < y) :
     Tendsto (fun t ↦ halfLineSolPos f g g' t y) (𝓝[>] 0) (𝓝 ((1 / 2 : ℝ) * f y)) := by
@@ -401,7 +401,7 @@ theorem tendsto_halfLineSolPos_initial {f g g' : ℝ → ℝ} (hf_cont : Continu
   exact tendsto_halfLineHeatSol_initial (by norm_num) (continuous_const.mul hf_cont)
     (hf_supp.comp_left (mul_zero _)) hg'_cont hy
 
-/-- Initial condition as `t → 0⁺` for the negative half-line solution `\eqref{w-}`. -/
+/-- Initial condition as `t → 0⁺` for the negative half-line solution `(5.6)`. -/
 theorem tendsto_halfLineSolNeg_initial {f g g' : ℝ → ℝ} (hf_cont : Continuous f)
     (hf_supp : HasCompactSupport f) (hg'_cont : Continuous g') {y : ℝ} (hy : y < 0) :
     Tendsto (fun t ↦ halfLineSolNeg f g g' t y) (𝓝[>] 0) (𝓝 (f y)) := by
@@ -420,8 +420,8 @@ private theorem hasDerivAt_halfLineHeatSol_space {c : ℝ} {φ g g' : ℝ → �
       ((∫ ξ in Ioi (0 : ℝ),
           φ ξ * (heatKernel1D c t (z - ξ) * ((ξ - z) / (2 * c * t)) +
             heatKernel1D c t (z + ξ) * ((ξ + z) / (2 * c * t)))) +
-        (∫ η in (0 : ℝ)..t, g' η * erfcKernel1D_dz c (t - η) z) +
-        g 0 * erfcKernel1D_dz c t z) z := by
+        (∫ η in (0 : ℝ)..t, g' η * erfcKernel1DDz c (t - η) z) +
+        g 0 * erfcKernel1DDz c t z) z := by
   obtain ⟨R, _, hR⟩ := exists_pos_support_bound hφ_supp
   have hterm1 : HasDerivAt
       (fun w ↦ ∫ ξ in Ioi (0 : ℝ), φ ξ * (heatKernel1D c t (w - ξ) - heatKernel1D c t (w + ξ)))
@@ -453,13 +453,13 @@ private theorem hasDerivAt_halfLineHeatSol_space {c : ℝ} {φ g g' : ℝ → �
             ((hasDerivAt_id w).add_const ξ))).const_mul (φ ξ)).congr_deriv
           (by dsimp [F']; ring))).2
   have hterm2 : HasDerivAt (fun w ↦ ∫ η in (0 : ℝ)..t, g' η * erfcKernel1D c (t - η) w)
-      (∫ η in (0 : ℝ)..t, g' η * erfcKernel1D_dz c (t - η) z) z := by
+      (∫ η in (0 : ℝ)..t, g' η * erfcKernel1DDz c (t - η) z) z := by
     simp_rw [intervalIntegral.integral_of_le ht.le]
     obtain ⟨Mg, hMg⟩ := isCompact_Icc.exists_bound_of_continuousOn
       (hg'_cont.continuousOn (s := Icc (0 : ℝ) t))
     let C : ℝ := max Mg 0 / Real.sqrt (Real.pi * c)
     exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds z (half_pos hz))
-      (F' := fun w η ↦ g' η * erfcKernel1D_dz c (t - η) w)
+      (F' := fun w η ↦ g' η * erfcKernel1DDz c (t - η) w)
       (bound := fun η ↦ C * (1 / Real.sqrt (t - η)))
       (Filter.Eventually.of_forall fun w ↦
         (hg'_cont.measurable.mul measurable_erfcKernel1D_sub).aestronglyMeasurable)
@@ -468,7 +468,7 @@ private theorem hasDerivAt_halfLineHeatSol_space {c : ℝ} {φ g g' : ℝ → �
         measurable_erfcKernel1D_sub.aestronglyMeasurable
         (Filter.Eventually.of_forall fun _ ↦ norm_erfcKernel1D_le_two)).congr
         (Filter.Eventually.of_forall fun _ ↦ mul_comm _ _))
-      (by simp only [erfcKernel1D_dz_def]
+      (by simp only [erfcKernel1DDz_def]
           exact (hg'_cont.measurable.mul ((measurable_const.div
             (Real.continuous_sqrt.measurable.comp (measurable_const.mul
               (measurable_const.sub measurable_id)))).mul (Real.continuous_exp.measurable.comp
@@ -476,7 +476,7 @@ private theorem hasDerivAt_halfLineHeatSol_space {c : ℝ} {φ g g' : ℝ → �
                 (measurable_const.sub measurable_id)))))).aestronglyMeasurable)
       ((ae_mem_Ioo_of_Ioc (t := t)).mono fun η hη w _ ↦ by
         have hsub : 0 < t - η := sub_pos.mpr hη.2
-        rw [norm_mul, erfcKernel1D_dz_def, Real.norm_eq_abs (-1 / _ * _), abs_mul, abs_div,
+        rw [norm_mul, erfcKernel1DDz_def, Real.norm_eq_abs (-1 / _ * _), abs_mul, abs_div,
           abs_neg, abs_one, abs_of_pos (Real.exp_pos _),
             abs_of_pos (Real.sqrt_pos.mpr (by positivity))]
         have hexp := exp_neg_sq_div_le_one (x := w) (a := 4 * c * (t - η)) (by positivity)
@@ -492,7 +492,7 @@ private theorem hasDerivAt_halfLineHeatSol_space {c : ℝ} {φ g g' : ℝ → �
         (hasDerivAt_erfcKernel1D_space hc (sub_pos.mpr hη.2)).const_mul (g' η))).2
   exact (hterm1.add hterm2).add ((hasDerivAt_erfcKernel1D_space hc ht).const_mul (g 0))
 
-/-- Explicit spatial derivative `w_y(t, y)` of the positive half-line solution `\eqref{w+}`
+/-- Explicit spatial derivative `w_y(t, y)` of the positive half-line solution `(5.5)`
 for `t > 0` and `y > 0` (`SojournTime_arxiv.tex`, lines 696–697). -/
 theorem hasDerivAt_halfLineSolPos_space {f g g' : ℝ → ℝ} (hf_cont : Continuous f)
     (hf_supp : HasCompactSupport f) (hg'_cont : Continuous g') {t y : ℝ}
@@ -525,7 +525,7 @@ theorem hasDerivAt_halfLineSolPos_space {f g g' : ℝ → ℝ} (hf_cont : Contin
       show 4 * Real.pi * (1 / 2 : ℝ) * t = 2 * Real.pi * t by ring,
       show 2 * (1 / 2 : ℝ) * t = t by ring, show -((y - ξ) ^ 2) = -((ξ - y) ^ 2) by ring,
       show -((y + ξ) ^ 2) = -((ξ + y) ^ 2) by ring]; ring
-  have hI2 : (∫ η in (0 : ℝ)..t, g' η * erfcKernel1D_dz (1 / 2) (t - η) y) =
+  have hI2 : (∫ η in (0 : ℝ)..t, g' η * erfcKernel1DDz (1 / 2) (t - η) y) =
       -Real.sqrt (2 / Real.pi) * ∫ η in (0 : ℝ)..t,
         g' η * (Real.exp (-(y ^ 2) / (2 * (t - η))) / Real.sqrt (t - η)) := by
     rw [← intervalIntegral.integral_const_mul]
@@ -533,21 +533,21 @@ theorem hasDerivAt_halfLineSolPos_space {f g g' : ℝ → ℝ} (hf_cont : Contin
     filter_upwards [ae_iff.mpr (by simp : volume {η : ℝ | ¬η ≠ t} = 0)] with η hηt hηmem
     rw [uIoc_of_le ht.le] at hηmem
     have hsub : 0 < t - η := sub_pos.mpr (lt_of_le_of_ne hηmem.2 hηt)
-    rw [erfcKernel1D_dz_def, show 4 * (1 / 2 : ℝ) * (t - η) = 2 * (t - η) by ring,
+    rw [erfcKernel1DDz_def, show 4 * (1 / 2 : ℝ) * (t - η) = 2 * (t - η) by ring,
       show Real.pi * (1 / 2 : ℝ) * (t - η) = (Real.pi / 2) * (t - η) by ring,
       Real.sqrt_mul (by positivity),
       show Real.sqrt (2 / Real.pi) = (Real.sqrt (Real.pi / 2))⁻¹ by rw [← Real.sqrt_inv, inv_div]]
     field_simp [(Real.sqrt_pos.mpr (by positivity : 0 < Real.pi / 2)).ne',
       (Real.sqrt_pos.mpr hsub).ne']
-  have hI3 : g 0 * erfcKernel1D_dz (1 / 2) t y =
+  have hI3 : g 0 * erfcKernel1DDz (1 / 2) t y =
       -(Real.sqrt (2 / (Real.pi * t)) * g 0 * Real.exp (-(y ^ 2) / (2 * t))) := by
-    rw [erfcKernel1D_dz_def, show 4 * (1 / 2 : ℝ) * t = 2 * t by ring,
+    rw [erfcKernel1DDz_def, show 4 * (1 / 2 : ℝ) * t = 2 * t by ring,
       show Real.sqrt (2 / (Real.pi * t)) = (Real.sqrt (Real.pi * (1 / 2) * t))⁻¹ by
         rw [← Real.sqrt_inv]; congr 1; field_simp [Real.pi_pos.ne', ht.ne']]
     field_simp [(Real.sqrt_pos.mpr (by positivity : 0 < Real.pi * (1 / 2) * t)).ne']
   rw [hI1, hI2, hI3]; ring
 
-/-- Explicit spatial derivative `w_y(t, y)` of the negative half-line solution `\eqref{w-}`
+/-- Explicit spatial derivative `w_y(t, y)` of the negative half-line solution `(5.6)`
 for `t > 0` and `y < 0` (`SojournTime_arxiv.tex`, lines 701–702). -/
 theorem hasDerivAt_halfLineSolNeg_space {f g g' : ℝ → ℝ} (hf_cont : Continuous f)
     (hf_supp : HasCompactSupport f) (hg'_cont : Continuous g') {t y : ℝ}
@@ -582,18 +582,18 @@ theorem hasDerivAt_halfLineSolNeg_space {f g g' : ℝ → ℝ} (hf_cont : Contin
       Real.sqrt_sq (by norm_num), show 4 * (1 : ℝ) * t = 4 * t by ring,
       show -((-y - ξ) ^ 2) = -((ξ + y) ^ 2) by ring,
       show -((-y + ξ) ^ 2) = -((ξ - y) ^ 2) by ring]; ring
-  have hI2 : -(∫ η in (0 : ℝ)..t, g' η * erfcKernel1D_dz 1 (t - η) (-y)) =
+  have hI2 : -(∫ η in (0 : ℝ)..t, g' η * erfcKernel1DDz 1 (t - η) (-y)) =
       (1 / Real.sqrt Real.pi) * ∫ η in (0 : ℝ)..t,
         g' η * (Real.exp (-(y ^ 2) / (4 * (t - η))) / Real.sqrt (t - η)) := by
     rw [← intervalIntegral.integral_neg, ← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards [ae_iff.mpr (by simp : volume {η : ℝ | ¬η ≠ t} = 0)] with η _ _
-    rw [erfcKernel1D_dz_def, show Real.pi * (1 : ℝ) * (t - η) = Real.pi * (t - η) by ring,
+    rw [erfcKernel1DDz_def, show Real.pi * (1 : ℝ) * (t - η) = Real.pi * (t - η) by ring,
       Real.sqrt_mul Real.pi_pos.le, show 4 * (1 : ℝ) * (t - η) = 4 * (t - η) by ring,
       show -((-y) ^ 2) = -(y ^ 2) by ring]; ring
-  have hI3 : -(g 0 * erfcKernel1D_dz 1 t (-y)) =
+  have hI3 : -(g 0 * erfcKernel1DDz 1 t (-y)) =
       (1 / Real.sqrt (Real.pi * t)) * g 0 * Real.exp (-(y ^ 2) / (4 * t)) := by
-    rw [erfcKernel1D_dz_def, show Real.pi * (1 : ℝ) * t = Real.pi * t by ring,
+    rw [erfcKernel1DDz_def, show Real.pi * (1 : ℝ) * t = Real.pi * t by ring,
       show 4 * (1 : ℝ) * t = 4 * t by ring, show -((-y) ^ 2) = -(y ^ 2) by ring]; ring
   rw [mul_neg_one, neg_add, neg_add, hI1, hI2, hI3]
 
@@ -859,7 +859,7 @@ theorem tendsto_interfaceBoundaryApprox {t : ℝ} (ht : 0 < t) :
 /-! ### Section 4: Non-Vacuity Witness for Half-Line BVPs -/
 
 /-- Non-vacuity witness showing that the PDE, Dirichlet boundary conditions, and initial
-conditions for both half-line problems `\eqref{w+}` and `\eqref{w-}` are simultaneously
+conditions for both half-line problems `(5.5)` and `(5.6)` are simultaneously
 satisfied by a nontrivial compactly supported smooth bump `f` and affine boundary data `g`. -/
 theorem exists_nondegenerate_halfLineBVP :
     ∃ (f g g' : ℝ → ℝ),

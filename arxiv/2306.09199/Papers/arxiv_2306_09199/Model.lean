@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giacomo Albi, Federica Ferrarese, Claudia
-   Totzeck, "Kinetic based optimization enhanced by genetic dynamics", arXiv:2306.09199 (v1),
-   https://arxiv.org/abs/2306.09199v1. Original paper copyright (c) 2023 the author(s), licensed
+   Totzeck, "Kinetic based optimization enhanced by genetic dynamics", arXiv:2306.09199 (v2),
+   https://arxiv.org/abs/2306.09199v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import PaperLib.Optimization.ConsensusBased.LaplacePrinciple
 This module formalizes the Section 1–2.1 binary interaction rules, diffusion trace/basis
 identities, and Gibbs–Boltzmann partition and consensus bounds of Giacomo Albi, Federica
 Ferrarese, and Claudia Totzeck, *Kinetic based optimization enhanced by genetic dynamics*
-(`arXiv:2306.09199v1`), building on the shared carriers in `Papers.arxiv_2306_09199.Defs`
+(`arXiv:2306.09199v2`), building on the shared carriers in `Papers.arxiv_2306_09199.Defs`
 and `PaperLib.Optimization.ConsensusBased`.
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gokberk Yaylali, Dionysios S. Kalogerias,
-   "Stochastic Resource Allocation via Dual Tail Waterfilling", arXiv:2312.01251 (v1),
+   "Stochastic Resource Allocation via Dual Tail Waterfilling", arXiv:2312.01251 (v2),
    https://arxiv.org/abs/2312.01251. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 This module formalizes the core definitions, CV@R risk theory, and primal-dual formulation of
 Section II of Gokberk Yaylali and Dionysios S. Kalogerias, *Stochastic Resource Allocation via
-Dual Tail Waterfilling* (`arXiv:2312.01251v1`), together with the policy carriers needed by
+Dual Tail Waterfilling* (`arXiv:2312.01251v2`), together with the policy carriers needed by
 Section III:
 
 1. **Instantaneous link transmission rate** (`instRate`, `instRateVec`) for a parallel

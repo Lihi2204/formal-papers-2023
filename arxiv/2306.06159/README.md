@@ -1,13 +1,15 @@
-# Formalization of *New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v1`)
+# Formalization of *New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v2`)
 
-Lean 4 formalization of the mathematical definitions, theorems, conjectures, and explicit polytope examples from Per Berglund, Yang-Hui He, Elli Heyes, Edward Hirst, Vishnu Jejjala, and Andre Lukas, *New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v1`), built on canonical reflexive polytope, Batyrev stringy Hodge, and Hermite normal form libraries in `Mathlib`, `TauCeti`, and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, theorems, conjectures, and explicit polytope examples from Per Berglund, Yang-Hui He, Elli Heyes, Edward Hirst, Vishnu Jejjala, and Andre Lukas, *New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v2`), built on canonical reflexive polytope, Batyrev stringy Hodge, and Hermite normal form libraries in `Mathlib`, `TauCeti`, and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *New Calabi--Yau Manifolds from Genetic Algorithms*
 - **Author(s)**: Per Berglund, Yang-Hui He, Elli Heyes, Edward Hirst, Vishnu Jejjala, Andre Lukas
 - **Copyright**: Copyright © 2023 Per Berglund, Yang-Hui He, Elli Heyes, Edward Hirst, Vishnu Jejjala, Andre Lukas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.06159 (`arXiv:2306.06159v1`); DOI: https://doi.org/10.1016/j.physletb.2024.138504; arXiv hep-th (2023)
+- **Source**: https://arxiv.org/abs/2306.06159 (`arXiv:2306.06159v2`); DOI: https://doi.org/10.1016/j.physletb.2024.138504; arXiv hep-th (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,13 +22,13 @@ Lean 4 formalization of the mathematical definitions, theorems, conjectures, and
 
 - **Non-theorem Empirical Material**: Empirical genetic-algorithm run trajectories and run-time tables in Sections 3–4 (including empirical curves `Figures/4d_5v.png` and `Figures/5d_6v.png`), Monte Carlo random-sampling estimates $f_1, f_2, N$ in Table 3 (`appendices.tex:202-220`), and external database lookup comparisons against Kreuzer--Skarke / Schöller--Skarke datasets lie outside the scope of deductive mathematical claims, whereas every algebraic cardinality identity (`2^{nmν}`, Table 3 `N_{\mathrm{GL}}` formulas) and every mathematical property of the polytopes and examples is formally proved.
 - **Definitional Convention for Four-Fold $h^{2,2}$ and $\chi$ (Appendix D, Footnote 8)**: In `PaperLib.Geometry.Toric.ReflexivePolytope.BatyrevHodge`, `batyrevH11`, `batyrevHDual1`, and `batyrevH12Fourfold` are defined via Batyrev--Dais combinatorial face-sum lattice-point formulas, whereas `batyrevH22Fourfold` and `batyrevEulerFourfold` are defined directly by the Footnote 8 (`appendices.tex:234-237`) closed-form linear combinations `44 + 4 h^{1,1} - 2 h^{1,2} + 4 h^{3,1}` and `48 + 6 h^{1,1} - 6 h^{1,2} + 6 h^{3,1}` rather than from an independent smooth crepant toric resolution or stringy $E$-polynomial construction. Accordingly, conjuncts 1--2 of `Papers.arxiv_2306_06159.footnote8_fourfold_relations` (`FiveDimHodge.lean`) hold directly by definition (`batyrevH22Fourfold_def`, `batyrevEulerFourfold_def`) without using the reflexivity or rank-5 hypotheses, while conjuncts 3--5 (polar mirror symmetry exchanging `batyrevH11` and `batyrevHDual1` and preserving `batyrevH12Fourfold`) are genuine theorems proved from the combinatorial face-sum definitions and polar duality, with conjuncts 6--7 following from them.
-- **Source Discrepancies**: Six minor mathematical/typographical discrepancies identified in `arXiv:2306.06159v1` are documented with compiling counterexamples and repairs in [Formalization Notes](#formalization-notes).
+- **Source Discrepancies**: Six minor mathematical/typographical discrepancies identified in `arXiv:2306.06159v2` are documented with compiling counterexamples and repairs in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
 All declarations live in `namespace Papers.arxiv_2306_06159` and are re-exported by [`Papers/arxiv-2306.06159.lean`](Papers/arxiv_2306_06159/).
 
-| Module | Coverage in `arXiv:2306.06159v1` | Key Declarations |
+| Module | Coverage in `arXiv:2306.06159v2` | Key Declarations |
 | :--- | :--- | :--- |
 | `Defs.lean` | Sections 2.1–2.2, 4.4; Appendices A, C | `polytopeOfMatrix`, `IsVertexMatrix`, `MatrixEquiv`, `facetDistance`, `HasIP`, `basicFitness`, `modifiedFitness`, `fluxFitness`, `EnvMatrix`, `Genotype`, `rouletteProb`, `crossover`, `mutate`, `glCountFormula` |
 | `Reflexivity.lean` | Section 2.1, Appendix A | `affineDim_eq_of_zero_int`, `extremePoint_dualPolar_yields_facet`, `isValidPrimitiveHyperplane_unique`, `exists_validPrimitiveHyperplane_of_facet`, `isReflexivePolytope_iff_hasIP_and_facetDistance_one` |
@@ -55,7 +57,7 @@ lake exe axioms --module 'Papers.arxiv_2306_06159'
 
 ## Formalization Notes
 
-This document records the mathematical and typographical discrepancies identified between the compiled LaTeX source of Per Berglund, Yang-Hui He, Elli Heyes, Edward Hirst, Vishnu Jejjala, and Andre Lukas, *New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v1`), and the verified Lean 4 statements, together with explicit counterexamples and exact conditions under which the intended claims hold.
+This document records the mathematical and typographical discrepancies identified between the compiled LaTeX source of Per Berglund, Yang-Hui He, Elli Heyes, Edward Hirst, Vishnu Jejjala, and Andre Lukas, *New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v2`), and the verified Lean 4 statements, together with explicit counterexamples and exact conditions under which the intended claims hold.
 
 ### 1. Roulette Wheel Selection Probabilities Can Be Negative (`main.tex:223-229`, Eq. (2.5))
 

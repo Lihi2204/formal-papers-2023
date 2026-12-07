@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin B. Bruce, Malabika Pramanik,
-   "Two-point patterns determined by curves", arXiv:2304.02882 (2025-08-20),
+   "Two-point patterns determined by curves", arXiv:2304.02882v1 (2025-08-20),
    https://arxiv.org/abs/2304.02882, DOI: https://doi.org/10.1007/s00208-025-03254-y. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -76,7 +76,7 @@ All anchors refer to `main.tex`:
   `measureConvFn`, `configIntegralAt`, `configIntegral`,
   `exists_mem_support_inter_sub_of_configIntegral_pos`.
 - Section 2.2.1 and
-  Section 7.4 (`\label{spectral gap lemma proof}`, Plancherel estimate for $\mathbb{I}_2$):
+  Section 7.4 (Proof of Proposition 2.3, Plancherel estimate for $\mathbb{I}_2$):
   `gaussianSchwartz`, `gaussianSchwartz_zero`,
   `norm_gaussianSchwartz_le_one`, `gaussianSchwartz_re_nonneg`,
   `gaussianSchwartz_re_ge_half_of_norm_le`,
@@ -90,7 +90,7 @@ All anchors refer to `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter MeasureTheory Metric Set Topology
@@ -106,7 +106,7 @@ variable {d : ℕ}
 
 /-- The $L^1$-normalized dilation $\psi_\delta(x) = \delta^{-d} \psi(\delta^{-1} x)$ of a
 complex-valued Schwartz function `ψ` on `EuclideanSpace ℝ (Fin d)`. -/
-def schwartzRescale (ψ : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) (δ : ℝ)
+@[expose] def schwartzRescale (ψ : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) (δ : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℂ :=
   ((δ ^ d : ℝ) : ℂ)⁻¹ * ψ (δ⁻¹ • x)
 
@@ -149,7 +149,7 @@ variable {d : ℕ}
 
 /-- The convolution `(μ * f)(x) = ∫ y, f (x - y) ∂μ` of a Borel measure `μ` with a function
 `f : EuclideanSpace ℝ (Fin d) → ℂ`. -/
-def measureConvFn (μ : Measure (EuclideanSpace ℝ (Fin d)))
+@[expose] def measureConvFn (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → ℂ) (x : EuclideanSpace ℝ (Fin d)) : ℂ :=
   ∫ y, f (x - y) ∂μ
 
@@ -173,13 +173,8 @@ lemma norm_measureConvFn_le (μ : Measure (EuclideanSpace ℝ (Fin d))) [IsFinit
     {f : EuclideanSpace ℝ (Fin d) → ℂ} {C : ℝ} (hC : 0 ≤ C) (hf : ∀ z, ‖f z‖ ≤ C)
     (x : EuclideanSpace ℝ (Fin d)) : ‖measureConvFn μ f x‖ ≤ C * μ.real univ := by
   rw [measureConvFn_def]
-  calc ‖∫ y, f (x - y) ∂μ‖ ≤ ∫ y, ‖f (x - y)‖ ∂μ := norm_integral_le_integral_norm _
-    _ ≤ ∫ _y, C ∂μ := by
-        by_cases hint : Integrable (fun y ↦ ‖f (x - y)‖) μ
-        · exact integral_mono hint (integrable_const C) fun y ↦ hf (x - y)
-        · rw [integral_undef hint, integral_const, smul_eq_mul]
-          exact mul_nonneg ENNReal.toReal_nonneg hC
-    _ = C * μ.real univ := by rw [integral_const, smul_eq_mul, mul_comm]
+  exact (norm_integral_le_of_norm_le_const (ae_of_all μ fun y ↦ hf (x - y))).trans
+    (mul_le_mul_of_nonneg_left le_rfl hC)
 
 /-- A bounded continuous function composed with subtraction is integrable against any finite
 Borel measure. -/
@@ -239,7 +234,7 @@ variable {d : ℕ}
 
 /-- The configuration integral at scale `δ`:
 `∫ x, ((μ * ψ_δ) * π)(x) ∂μ = ∫ x, measureConvFn π (measureConvFn μ (schwartzRescale ψ δ)) x ∂μ`. -/
-def configIntegralAt (ψ : 𝓢(EuclideanSpace ℝ (Fin d), ℂ))
+@[expose] def configIntegralAt (ψ : 𝓢(EuclideanSpace ℝ (Fin d), ℂ))
     (μ π : Measure (EuclideanSpace ℝ (Fin d))) (δ : ℝ) : ℂ :=
   ∫ x, measureConvFn π (measureConvFn μ (schwartzRescale ψ δ)) x ∂μ
 
@@ -263,7 +258,7 @@ lemma configIntegralAt_zero_left (ψ : 𝓢(EuclideanSpace ℝ (Fin d), ℂ))
 
 /-- The configuration integral $\mathscr{I}[\mu, \pi] = \liminf_{\delta \searrow 0}
 \left|\int (\mu * \psi_\delta) * \pi \, \mathrm{d}\mu\right|$ valued in `ℝ≥0∞`. -/
-def configIntegral (ψ : 𝓢(EuclideanSpace ℝ (Fin d), ℂ))
+@[expose] def configIntegral (ψ : 𝓢(EuclideanSpace ℝ (Fin d), ℂ))
     (μ π : Measure (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
   Filter.liminf (fun δ ↦ ENNReal.ofReal ‖configIntegralAt ψ μ π δ‖) (𝓝[>] (0 : ℝ))
 
@@ -500,7 +495,7 @@ variable {d : ℕ}
 
 /-- The normalized Gaussian Schwartz function $\psi(x) = e^{-\pi \|x\|^2}$ on
 `EuclideanSpace ℝ (Fin d)`. -/
-def gaussianSchwartz (d : ℕ) : 𝓢(EuclideanSpace ℝ (Fin d), ℂ) :=
+@[expose] def gaussianSchwartz (d : ℕ) : 𝓢(EuclideanSpace ℝ (Fin d), ℂ) :=
   SchwartzMap.gaussian (V := EuclideanSpace ℝ (Fin d)) (b := (Real.pi : ℂ))
     (by simp [Real.pi_pos])
 
@@ -543,7 +538,7 @@ lemma norm_gaussianSchwartz_le_one (x : EuclideanSpace ℝ (Fin d)) :
 
 /-- The explicit threshold radius `√(log 2 / π)` on which the normalized Gaussian is at least
 `1 / 2`. -/
-def gaussianHalfRadius : ℝ := Real.sqrt (Real.log 2 / Real.pi)
+@[expose] def gaussianHalfRadius : ℝ := Real.sqrt (Real.log 2 / Real.pi)
 
 /-- Definitional expansion of `gaussianHalfRadius`. -/
 lemma gaussianHalfRadius_def : gaussianHalfRadius = Real.sqrt (Real.log 2 / Real.pi) := rfl

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yann Disser, Nils Mosis, "A unified worst
-   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v1),
+   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v2),
    https://arxiv.org/abs/2309.14034. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2309_14034.SimplexConnection
 /-!
 # Exponential Lower Bounds for Bland, Dantzig, Largest Increase, Combined Rules, and Simplex
 
-This module proves the main results of Disser and Mosis (`arXiv:2309.14034v1`, Sections 1 and 4)
+This module proves the main results of Disser and Mosis (`arXiv:2309.14034v2`, Sections 1 and 4)
 by verifying the repaired pivot-rule reduction (`SatisfiesRepairedPRConditions`) for Bland's rule,
 Dantzig's rule, the Largest Increase rule, and arbitrary combinations of them on `dantzigMDP`, and
 transferring the combined exponential lower bound to standard-form linear programming via

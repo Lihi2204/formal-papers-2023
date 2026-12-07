@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2305.16010v1`
+# Formalization of `arXiv:2305.16010v2`
 
-Lean 4 formalization of Olga S. Rozanova, *"On the solution of the Kolmogorov-Feller equation arising in the model of biological evolution"*, `arXiv:2305.16010v1` (`Vestnik_eng.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Olga S. Rozanova, *"On the solution of the Kolmogorov-Feller equation arising in the model of biological evolution"*, `arXiv:2305.16010v2` (`Vestnik_eng.tex`).
 
 ## Formalization Notes
 
-This document records four local mathematical discrepancies identified in Olga S. Rozanova, *"On the solution of the Kolmogorov-Feller equation arising in the model of biological evolution"*, `arXiv:2305.16010v1` (`Vestnik_eng.tex`), together with concrete counterexamples to the literal printed expressions and the amended statements proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This document records four local mathematical discrepancies identified in Olga S. Rozanova, *"On the solution of the Kolmogorov-Feller equation arising in the model of biological evolution"*, `arXiv:2305.16010v2` (`Vestnik_eng.tex`), together with concrete counterexamples to the literal printed expressions and the amended statements proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -56,7 +58,7 @@ This document records four local mathematical discrepancies identified in Olga S
 - **Title**: *On the solution of the Kolmogorov-Feller equation arising in the model of biological evolution*
 - **Author(s)**: Olga S. Rozanova
 - **Copyright**: Copyright © 2023 Olga S. Rozanova (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.16010 (`arXiv:2305.16010v1`); arXiv math-ph (2023)
+- **Source**: https://arxiv.org/abs/2305.16010 (`arXiv:2305.16010v2`); arXiv math-ph (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -67,7 +69,7 @@ The paper studies the Kolmogorov–Feller integro-differential equation Eq. `(1)
 $$\frac{\partial P}{\partial t}(t,x) = \frac{\partial}{\partial x}\bigl(\beta x P(t,x)\bigr) + \lambda\left(k \int_0^x P(t,z)e^{-k(x-z)}\,\mathrm{d}z - P(t,x)\right), \qquad \lim_{x \to 0^+} x P(t,x) = 0,$$
 with positive rates $\beta, \lambda, k > 0$ and shape ratio $\alpha = \lambda / \beta > 0$.
 
-Every compiled definition, identity, series representation, stationary limit, Cauchy representation, Section 3 closed-form example, and Section 4 generalization/hyperbolic reduction in `Vestnik_eng.tex` (`arXiv:2305.16010v1`) is formalized. Four local sign/prefactor/regime discrepancies in the source preprint are documented with concrete counterexamples and amended statements in [Formalization Notes](#formalization-notes):
+Every compiled definition, identity, series representation, stationary limit, Cauchy representation, Section 3 closed-form example, and Section 4 generalization/hyperbolic reduction in `Vestnik_eng.tex` (`arXiv:2305.16010v2`) is formalized. Four local sign/prefactor/regime discrepancies in the source preprint are documented with concrete counterexamples and amended statements in [Formalization Notes](#formalization-notes):
 
 1. **Laplace-transformed PDE (`\label{FPL}`, `Vestnik_eng.tex:169–173`)**: repaired zero-order term $+\frac{\lambda w}{w+k}\mathcal{L}\{P\}$ (paper writes $+\frac{\lambda k}{w+k}\mathcal{L}\{P\}$); counterexample `Papers.arxiv_2305_16010.paper_FPL_counterexample`.
 2. **Explicit Green's function $\mathcal{G}_1$ (`Vestnik_eng.tex:232`)**: repaired regular prefactor $k(1 - e^{-\beta t})e^{-k\bar{x}}$ (paper omits $k$, breaking unit probability mass for $k \ne 1$); counterexample `Papers.arxiv_2305_16010.paper_G1_formula_mass_ne_one`.

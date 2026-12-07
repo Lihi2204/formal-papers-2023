@@ -34,7 +34,7 @@ import Papers.arxiv_2310_08190.LavineOCarroll
 # Irreparable Disproof of Proposition 3
 
 This module proves standing-hypothesis non-vacuity and irreparably refutes Proposition 3
-(`\label{7}`, `JPCS_QTS12_Rouleux.tex`, lines 312–322) of Michel Rouleux, *Tunneling for a
+(Eq. (11), `JPCS_QTS12_Rouleux.tex`, lines 312–322) of Michel Rouleux, *Tunneling for a
 semi-classical magnetic Schrödinger operator with symmetries* (`arXiv:2310.08190v1`), verified
 under standard Lean axioms.
 
@@ -42,9 +42,9 @@ under standard Lean axioms.
   is the normalized non-degenerate Dirichlet ground state of $P_A = (-i\nabla - A)^2 + \|x\|^2$ on
   $B(0, 1) \subset \mathbb{R}^2$ for `prop3A`.
 * **Non-vacuity & refutations**: `prop3_standing_hypotheses_nonvacuous` witnesses all standing
-  hypotheses of Section 2.4 jointly (including Eq. `(8)` and matching boundary weights on
+  hypotheses of Section 2.4 jointly (including Eq. `(12)` and matching boundary weights on
   $\partial B(0, 1/2)$), while `proposition3_disproof`, `proposition3_disproof_even_under_eq8`,
-  and `proposition3_disproof_real_weight` refute Eq. `(7)` in general, when Eq. `(8)` holds
+  and `proposition3_disproof_real_weight` refute Eq. `(11)` in general, when Eq. `(12)` holds
   everywhere, and for purely real constant weights $\Phi_R = \Phi_I = 0$ at $\mu = 2$.
 -/
 
@@ -427,10 +427,10 @@ private lemma prop3_standing_witness_props :
     Complex.exp_two_pi_mul_I]
   simp
 
-/-- Non-vacuity of all standing hypotheses of Proposition 3 (`\label{7}`, `JPCS_QTS12_Rouleux.tex`,
+/-- Non-vacuity of all standing hypotheses of Proposition 3 (Eq. (11), `JPCS_QTS12_Rouleux.tex`,
 lines 312–322): $M = B(0, 1)$, $\Omega = B(0, 1/2)$, $V(x) = \|x\|^2$, $A(x) = 16\pi x$,
 $(6, u_0)$ and $(6, u_A)$ satisfy every geometric, well, Dirichlet ground-state, Lipschitz
-phase, current-phase orthogonality (Eq. `(8)`), and matching boundary-weight hypothesis
+phase, current-phase orthogonality (Eq. `(12)`), and matching boundary-weight hypothesis
 jointly. -/
 theorem prop3_standing_hypotheses_nonvacuous :
     ∃ (M Ω : Set (EuclideanSpace ℝ (Fin 2))) (D : GaussGreenBundle 2)
@@ -561,11 +561,11 @@ private lemma prop3_bdry_re_eq (Φ_I : R2 → ℝ)
   exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x _ ↦ by
     rw [Complex.re_ofReal_mul]
 
-/-- **Public irreparable disproof of Proposition 3 (`\label{7}`, `JPCS_QTS12_Rouleux.tex`,
-lines 312–322) even under Eq. `(8)`**: retaining all standing geometric, smoothness, well,
+/-- **Public irreparable disproof of Proposition 3 (Eq. (11), `JPCS_QTS12_Rouleux.tex`,
+lines 312–322) even under Eq. `(12)`**: retaining all standing geometric, smoothness, well,
 normalized Dirichlet ground-state, $u_0 > 0$, factorization $u_A = u_0 v$, Lipschitz-weight,
-global current-phase orthogonality (Eq. `(8)`), and matching boundary-weight hypotheses on
-$(M, \Omega)$ in $\mathbb{R}^2$, Eq. `(7)` fails (even at $h = \mu = 1$). -/
+global current-phase orthogonality (Eq. `(12)`), and matching boundary-weight hypotheses on
+$(M, \Omega)$ in $\mathbb{R}^2$, Eq. `(11)` fails (even at $h = \mu = 1$). -/
 theorem proposition3_disproof_even_under_eq8 :
     ¬ (∀ (M Ω : Set (EuclideanSpace ℝ (Fin 2))) (D : GaussGreenBundle 2)
         (V : EuclideanSpace ℝ (Fin 2) → ℝ)
@@ -627,10 +627,10 @@ theorem proposition3_disproof_even_under_eq8 :
     prop3_repaired_zero_rhs] at heq
   linarith [prop3_integral_pos]
 
-/-- **Public irreparable disproof of Proposition 3 (`\label{7}`, `JPCS_QTS12_Rouleux.tex`,
+/-- **Public irreparable disproof of Proposition 3 (Eq. (11), `JPCS_QTS12_Rouleux.tex`,
 lines 312–322)**: retaining all standing geometric, smoothness, well, normalized Dirichlet
 ground-state, $u_0 > 0$, factorization $u_A = u_0 v$, and Lipschitz-weight hypotheses on
-$(M, \Omega)$ in $\mathbb{R}^2$, Eq. `(7)` fails (even at $h = \mu = 1$). -/
+$(M, \Omega)$ in $\mathbb{R}^2$, Eq. `(11)` fails (even at $h = \mu = 1$). -/
 theorem proposition3_disproof :
     ¬ (∀ (M Ω : Set (EuclideanSpace ℝ (Fin 2))) (D : GaussGreenBundle 2)
         (V : EuclideanSpace ℝ (Fin 2) → ℝ)
@@ -671,9 +671,9 @@ theorem proposition3_disproof :
 
 private def prop3AHalf (x : R2) : R2 := (8 * Real.pi : ℝ) • x
 
-/-- **Real-weight disproof of Proposition 3 (`\label{7}`, `JPCS_QTS12_Rouleux.tex`,
+/-- **Real-weight disproof of Proposition 3 (Eq. (11), `JPCS_QTS12_Rouleux.tex`,
 lines 312–322)**: even for purely real constant weights $\Phi_R = \Phi_I = 0$ (where
-$e^{2\Phi/h} = e^{2\Phi_R/h} = 1$ everywhere), Eq. `(7)` fails at $\mu = 2$ because Eq. `(7)`
+$e^{2\Phi/h} = e^{2\Phi_R/h} = 1$ everywhere), Eq. `(11)` fails at $\mu = 2$ because Eq. `(11)`
 omits $\mu^2$ from $|A(x)|^2$ and $\mu$ from the current term $\langle J_v, A \rangle$. -/
 theorem proposition3_disproof_real_weight :
     ¬ (∀ (M Ω : Set (EuclideanSpace ℝ (Fin 2))) (D : GaussGreenBundle 2)

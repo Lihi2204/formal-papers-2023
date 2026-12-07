@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Defazio, Konstantin Mishchenko,
-   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v1),
+   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v5),
    https://arxiv.org/abs/2301.07733. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Formalization of the classical dual-averaging tightness identity, monotone bound
 tail-sum bounds, asymptotic `O(D G / √(n + 1))` convergence of Dual Averaging with D-Adaptation,
 the `D / (1 + √3)` asymptotic lower bound on the adapted distance sequence `d_n` under iterate
 convergence, and the hyper-gradient lower-bound variant (`\widetilde{d}_{n+1}`) in
-`opt2022.tex` (`arXiv:2301.07733v1`). All results in this module
+`opt2022.tex` (`arXiv:2301.07733v5`). All results in this module
 are proved under standard Lean axioms.
 
 ## Main declarations

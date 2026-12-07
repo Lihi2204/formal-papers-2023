@@ -37,9 +37,8 @@ All declarations reside in `namespace Papers.arxiv_2303_02122`:
 
 ## Source correspondence
 
-- `arXiv:2303.02122v1`, Section 2 (, `main.tex:440–443, 475–542`):
-  - Theorem 3 (, including equations
-     at `main.tex:490–493` and  at
+- `arXiv:2303.02122v1`, Section 2 (`main.tex:440–443, 475–542`):
+  - Theorem 3 (including equations (1) at `main.tex:490–493` and (2) at
     `main.tex:496–499`): `hasWeakStarConvexBlockCompactDualBall_of_hasPropertyEPrime`.
 
 ## Formalization Notes

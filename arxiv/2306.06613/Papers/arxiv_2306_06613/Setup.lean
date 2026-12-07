@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Deepak Gouda, Hassan Naveed, Salil Kamath, "Parameter-free version of Adaptive Gradient Methods
-for Strongly-Convex Functions", arXiv:2306.06613 (v1), https://arxiv.org/abs/2306.06613. Original
+for Strongly-Convex Functions", arXiv:2306.06613 (v2), https://arxiv.org/abs/2306.06613. Original
 paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ public import Papers.arxiv_2306_06613.Defs
 /-!
 # Problem Setup, Surrogate Loss, and Coupled Meta-Expert Rollout
 
-Formalizes Sections 3 and 4 of Gouda, Naveed, and Kamath (`arXiv:2306.06613v1`), establishing
+Formalizes Sections 3 and 4 of Gouda, Naveed, and Kamath (`arXiv:2306.06613v2`), establishing
 properties of the strongly convex online convex optimization problem setup, quadratic surrogate
 loss and gradient, dyadic learning-rate grid, telescoping expert prior weights, and the coupled
 two-level meta-expert rollout defined in `Papers.«arxiv-2306.06613».Defs`:

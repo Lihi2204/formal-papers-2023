@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jake Roth, Ying Cui, "On $O(n)$ Algorithms
-   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v1),
+   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v2),
    https://arxiv.org/abs/2310.07224, DOI: https://doi.org/10.1007/s12532-024-00273-9. Original
    paper Copyright (c) 2024 Jake Roth, Ying Cui, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2310_07224.ESGSKKT
 Early-stopping grid-search algorithm (`esgsProj`), trajectory invariants, $O(n)$ step count,
 necessary and sufficient KKT conditions, partial-sorting optimality certificates, and zero-budget
 threshold lower bounds from Section 3.2 of Jake Roth and Ying Cui, *On $O(n)$ Algorithms for
-Projection onto the Top-$k$-sum Constraint* (`arXiv:2310.07224v1`):
+Projection onto the Top-$k$-sum Constraint* (`arXiv:2310.07224v2`):
 
 1. **Algorithm 3 (ESGS), invariants, early stop, late start, and $O(n)$ termination**:
    `esgsTrajectory`, `esgsLoop`, `esgsSteps`, `esgsProj`, trajectory preservation of KKT 1, 3, 4,
@@ -51,7 +51,7 @@ Projection onto the Top-$k$-sum Constraint* (`arXiv:2310.07224v1`):
 
 ## Source correspondence
 
-Read against `topksum.tex` (`arXiv:2310.07224v1`):
+Read against `topksum.tex` (`arXiv:2310.07224v2`):
 - Section 3.2.2–3.2.3:
   `esgsTrajectory`, `esgsLoop`, `esgsSteps`, `esgsProj`, `esgsTrajectory_satisfies_kkt134`,
   `esgsEarlyStop_not_kkt3_of_lt`, `exists_esgsTrajectory_kkt2_and_lt_kkt2`,

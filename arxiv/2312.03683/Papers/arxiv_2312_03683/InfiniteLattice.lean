@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Georgios Fotopoulos, Nikos I. Karachalios,
    Vassilis Koukouloyannis, Paris Kyriazopoulos, Kostas Vetas, "The discrete nonlinear
    Schr\"odinger equation with linear gain and nonlinear loss: the infinite lattice with nonzero
-   boundary conditions and its finite dimensional approximations", arXiv:2312.03683 (v1),
+   boundary conditions and its finite dimensional approximations", arXiv:2312.03683 (v3),
    https://arxiv.org/abs/2312.03683. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Analysis.ODE.Gronwall
 
 Formalizes Section 2 (Theorem 2.1, Subsection 2.1 including counterexamples and the sharp
 `h`-dependent repair for the finite-lattice norm equivalence) and Subsection 5.5 (Corollary 5.1)
-of Fotopoulos–Karachalios–Koukouloyannis–Kyriazopoulos–Vetas (`arXiv:2312.03683v1`), under
+of Fotopoulos–Karachalios–Koukouloyannis–Kyriazopoulos–Vetas (`arXiv:2312.03683v3`), under
 standard Lean axioms.
 
 ## Main results

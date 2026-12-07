@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "On the regularization of
-   sequences and associated weight functions", arXiv:2307.07902 (v1),
+   sequences and associated weight functions", arXiv:2307.07902 (v3),
    https://arxiv.org/abs/2307.07902, DOI: https://doi.org/10.36045/j.bbms.230808. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2307_07902.ConvexMinorant
 # Extended Regularization, Line Functions, and Asymptotic Completion
 
 Completes the extended `EReal`-valued theory and geometric line-projection APIs of
-`arXiv:2307.07902v1` (Sections 4.2 Example 4.4, 5.5, 5.7, 5.8, and 5.9) under standard Lean axioms:
+`arXiv:2307.07902v3` (Sections 4.2 Example 4.4, 5.5, 5.7, 5.8, and 5.9) under standard Lean axioms:
 
 * **Regularizing line projection (`regularizedLineFun`)**: agreement with `regularizedSeq` at
   natural indices, equivalence with `regularizedLineSet`, last-principal-index linear tails
@@ -34,7 +34,7 @@ Completes the extended `EReal`-valued theory and geometric line-projection APIs 
 
 ## Source correspondence
 
-* `arXiv:2307.07902v1`, Example 4.4, Section 5.5
+* `arXiv:2307.07902v3`, Example 4.4, Section 5.5
   (`\label{defregsect}`, `(a.2)`, `(b.2)`, `(b.3)`), Section 5.7 (`(a)`, `(xxx)`), Section 5.8
   (`\label{Regulariz2new}`, `(iii.3)`), and Section 5.9
   (`Theorem 5.2`, items `(i)` and `(v)`).

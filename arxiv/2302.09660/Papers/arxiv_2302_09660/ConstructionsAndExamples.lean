@@ -38,13 +38,13 @@ $\delta_A(\mathfrak{g})$, and Examples 1(1), 1(2), and 2 from Section 2 of Ait B
 
 ## Source correspondence
 
-* Quadratic Lie algebra classes $(b)$ (`\eqref{br}`, `\eqref{met}`, `main.tex:321-330`) and $(c)$
-  (`main.tex:331-335`).
-* Example 1 (`main.tex:287-305`) and Example 2 (`\label{exem2}`, `main.tex:353-358`).
+* Quadratic Lie algebra classes $(b)$ (eqs. (2)--(3), `main.tex:348-355`) and $(c)$
+  (`main.tex:357-360`).
+* Example 1 (`main.tex:313-331`) and Example 2 (`main.tex:379-384`).
 
 ## Formalization Notes
 
-* In Example 2 (`main.tex:357`), the isotropic subalgebra is printed as $\mathrm{span}\{h, g\}$
+* In Example 2 (`main.tex:383`), the isotropic subalgebra is printed as $\mathrm{span}\{h, g\}$
   from an alternative basis naming; in the declared basis $(e_1, e_2, e_3)$ of
   $\mathfrak{sl}(2, \mathbb{R})$, the unique 2-dimensional subalgebra isotropic for
   $e_3^* \wedge e_2^* + b e_1^* \wedge e_2^*$ and $e_1^* \wedge e_2^*$ is
@@ -63,13 +63,12 @@ open LieAlgebra Module
 
 section Cotangent
 
-/-- The $T^*$-extension (cotangent Lie algebra) `T*L = L ⊕ L*` of a Lie algebra `L` over `K`. -/
-@[ext]
-structure CotangentLieAlgebra (K L : Type*) [CommRing K] [LieRing L] [LieAlgebra K L] where
-  /-- First projection `T*L → L`. -/
-  fst : L
-  /-- Second projection `T*L → L*`. -/
-  snd : Module.Dual K L
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- The $T^*$-extension (cotangent Lie algebra) `T*L = L ⊕ L*` of a Lie algebra `L` over `K`,
+realized via `PaperLib`'s `LieAlgebra.Cotangent K L`. -/
+abbrev CotangentLieAlgebra (K L : Type*) [CommRing K] [LieRing L] [LieAlgebra K L] : Type _ :=
+  LieAlgebra.Cotangent K L
 
 namespace CotangentLieAlgebra
 
@@ -77,139 +76,61 @@ section CommRing
 
 variable {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
 
-instance : Zero (CotangentLieAlgebra K L) := ⟨⟨0, 0⟩⟩
-instance : Add (CotangentLieAlgebra K L) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
-instance : Neg (CotangentLieAlgebra K L) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
-instance : Sub (CotangentLieAlgebra K L) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
-instance {S : Type*} [SMul S L] [SMul S (Module.Dual K L)] : SMul S (CotangentLieAlgebra K L) :=
-  ⟨fun c x ↦ ⟨c • x.fst, c • x.snd⟩⟩
+/-- Construct `(u, α) ∈ T*L` from `u : L` and `α : Dual K L`. -/
+@[expose] def mk (u : L) (α : Module.Dual K L) : CotangentLieAlgebra K L :=
+  ⟨α, PUnit.unit, u⟩
 
-@[simp] lemma fst_zero : (0 : CotangentLieAlgebra K L).fst = 0 := (rfl)
-@[simp] lemma snd_zero : (0 : CotangentLieAlgebra K L).snd = 0 := (rfl)
-@[simp] lemma fst_add (x y : CotangentLieAlgebra K L) : (x + y).fst = x.fst + y.fst := (rfl)
-@[simp] lemma snd_add (x y : CotangentLieAlgebra K L) : (x + y).snd = x.snd + y.snd := (rfl)
-@[simp] lemma fst_sub (x y : CotangentLieAlgebra K L) : (x - y).fst = x.fst - y.fst := (rfl)
-@[simp] lemma snd_sub (x y : CotangentLieAlgebra K L) : (x - y).snd = x.snd - y.snd := (rfl)
-@[simp] lemma fst_neg (x : CotangentLieAlgebra K L) : (-x).fst = -x.fst := (rfl)
-@[simp] lemma snd_neg (x : CotangentLieAlgebra K L) : (-x).snd = -x.snd := (rfl)
-@[simp] lemma fst_smul {S : Type*} [SMul S L] [SMul S (Module.Dual K L)]
-    (c : S) (x : CotangentLieAlgebra K L) : (c • x).fst = c • x.fst := (rfl)
-@[simp] lemma snd_smul {S : Type*} [SMul S L] [SMul S (Module.Dual K L)]
-    (c : S) (x : CotangentLieAlgebra K L) : (c • x).snd = c • x.snd := (rfl)
+@[simp] lemma act_mk (u : L) (α : Module.Dual K L) : (mk u α).act = u := rfl
+@[simp] lemma dual_mk (u : L) (α : Module.Dual K L) : (mk u α).dual = α := rfl
 
-instance : AddCommGroup (CotangentLieAlgebra K L) where
-  add_assoc a b c := CotangentLieAlgebra.ext (add_assoc a.fst b.fst c.fst)
-    (add_assoc a.snd b.snd c.snd)
-  zero_add a := CotangentLieAlgebra.ext (zero_add a.fst) (zero_add a.snd)
-  add_zero a := CotangentLieAlgebra.ext (add_zero a.fst) (add_zero a.snd)
-  nsmul := nsmulRec
-  zsmul := zsmulRec
-  neg_add_cancel a := CotangentLieAlgebra.ext (neg_add_cancel a.fst) (neg_add_cancel a.snd)
-  sub_eq_add_neg a b := CotangentLieAlgebra.ext (sub_eq_add_neg a.fst b.fst)
-    (sub_eq_add_neg a.snd b.snd)
-  add_comm a b := CotangentLieAlgebra.ext (add_comm a.fst b.fst) (add_comm a.snd b.snd)
-
-instance : Module K (CotangentLieAlgebra K L) where
-  one_smul a := CotangentLieAlgebra.ext (one_smul K a.fst) (one_smul K a.snd)
-  mul_smul r s a := CotangentLieAlgebra.ext (mul_smul r s a.fst) (mul_smul r s a.snd)
-  smul_zero r := CotangentLieAlgebra.ext (smul_zero r) (smul_zero r)
-  smul_add r a b := CotangentLieAlgebra.ext (smul_add r a.fst b.fst) (smul_add r a.snd b.snd)
-  add_smul r s a := CotangentLieAlgebra.ext (add_smul r s a.fst) (add_smul r s a.snd)
-  zero_smul a := CotangentLieAlgebra.ext (zero_smul K a.fst) (zero_smul K a.snd)
+lemma ext {x y : CotangentLieAlgebra K L} (h₁ : x.act = y.act) (h₂ : x.dual = y.dual) :
+    x = y :=
+  LieAlgebra.DoubleExtension.ext h₂ rfl h₁
 
 /-- Underlying linear equivalence `T*L ≃ₗ[K] L × L*`. -/
 def prodLinearEquiv : CotangentLieAlgebra K L ≃ₗ[K] L × Module.Dual K L where
-  toFun x := (x.fst, x.snd)
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-  invFun p := ⟨p.1, p.2⟩
-  left_inv _ := rfl
+  toFun x := (x.act, x.dual)
+  map_add' _ _ := by simp
+  map_smul' _ _ := by simp
+  invFun p := ⟨p.2, PUnit.unit, p.1⟩
+  left_inv _ := CotangentLieAlgebra.ext rfl rfl
   right_inv _ := rfl
 
-/-- Semidirect coadjoint Lie bracket on `T*L`: `[u + α, v + β] = [u, v] + ad*_u β - ad*_v α`. -/
-instance : Bracket (CotangentLieAlgebra K L) (CotangentLieAlgebra K L) where
-  bracket x y := ⟨⁅x.fst, y.fst⁆, ⁅x.fst, y.snd⁆ - ⁅y.fst, x.snd⁆⟩
-
-@[simp]
-lemma fst_lie (x y : CotangentLieAlgebra K L) : ⁅x, y⁆.fst = ⁅x.fst, y.fst⁆ := (rfl)
-
-@[simp]
-lemma snd_lie (x y : CotangentLieAlgebra K L) :
-    ⁅x, y⁆.snd = ⁅x.fst, y.snd⁆ - ⁅y.fst, x.snd⁆ := (rfl)
-
-lemma snd_lie_apply (x y : CotangentLieAlgebra K L) (w : L) :
-    ⁅x, y⁆.snd w = -y.snd ⁅x.fst, w⁆ + x.snd ⁅y.fst, w⁆ := by
+lemma dual_lie (x y : CotangentLieAlgebra K L) :
+    ⁅x, y⁆.dual = ⁅x.act, y.dual⁆ - ⁅y.act, x.dual⁆ := by
+  ext w
   simp [sub_eq_add_neg]
 
-instance : LieRing (CotangentLieAlgebra K L) where
-  add_lie x y z := by
-    refine CotangentLieAlgebra.ext (add_lie x.fst y.fst z.fst) ?_
-    ext w; simp [add_lie]; ring
-  lie_add x y z := by
-    refine CotangentLieAlgebra.ext (lie_add x.fst y.fst z.fst) ?_
-    ext w; simp [lie_add]; ring
-  lie_self x := by
-    refine CotangentLieAlgebra.ext (lie_self x.fst) ?_
-    ext w; simp
-  leibniz_lie x y z := by
-    refine CotangentLieAlgebra.ext (leibniz_lie x.fst y.fst z.fst) ?_
-    ext w
-    simp only [snd_lie, fst_lie, snd_add, LinearMap.add_apply, LinearMap.sub_apply,
-      Module.Dual.lie_apply]
-    have h1 : z.snd ⁅⁅x.fst, y.fst⁆, w⁆ =
-        z.snd ⁅x.fst, ⁅y.fst, w⁆⁆ - z.snd ⁅y.fst, ⁅x.fst, w⁆⁆ := by
-      have hl := congrArg z.snd (leibniz_lie x.fst y.fst w)
-      rw [map_add] at hl
-      linear_combination -hl
-    have h2 : y.snd ⁅⁅x.fst, z.fst⁆, w⁆ =
-        y.snd ⁅x.fst, ⁅z.fst, w⁆⁆ - y.snd ⁅z.fst, ⁅x.fst, w⁆⁆ := by
-      have hl := congrArg y.snd (leibniz_lie x.fst z.fst w)
-      rw [map_add] at hl
-      linear_combination -hl
-    have h3 : x.snd ⁅⁅y.fst, z.fst⁆, w⁆ =
-        x.snd ⁅y.fst, ⁅z.fst, w⁆⁆ - x.snd ⁅z.fst, ⁅y.fst, w⁆⁆ := by
-      have hl := congrArg x.snd (leibniz_lie y.fst z.fst w)
-      rw [map_add] at hl
-      linear_combination -hl
-    rw [h1, h2, h3]
-    ring
-
-instance : LieAlgebra K (CotangentLieAlgebra K L) where
-  lie_smul c x y := by
-    refine CotangentLieAlgebra.ext (lie_smul c x.fst y.fst) ?_
-    ext w; simp [lie_smul]; ring
+lemma dual_lie_apply (x y : CotangentLieAlgebra K L) (w : L) :
+    ⁅x, y⁆.dual w = -y.dual ⁅x.act, w⁆ + x.dual ⁅y.act, w⁆ := by
+  simp [sub_eq_add_neg]
 
 /-- Canonical Lie embedding `L →ₗ⁅K⁆ T*L`. -/
-def inl : L →ₗ⁅K⁆ CotangentLieAlgebra K L where
-  toFun u := ⟨u, 0⟩
-  map_add' _ _ := CotangentLieAlgebra.ext rfl (by simp)
-  map_smul' _ _ := CotangentLieAlgebra.ext rfl (by simp)
-  map_lie' {u v} := CotangentLieAlgebra.ext rfl (by ext w; simp)
+@[expose] def inl : L →ₗ⁅K⁆ CotangentLieAlgebra K L where
+  toFun u := ⟨0, PUnit.unit, u⟩
+  map_add' _ _ := CotangentLieAlgebra.ext (by simp) (by simp)
+  map_smul' _ _ := CotangentLieAlgebra.ext (by simp) (by simp)
+  map_lie' {u v} := CotangentLieAlgebra.ext (by simp) (by ext w; simp)
 
 /-- Linear embedding `L* →ₗ[K] T*L` onto the abelian coadjoint ideal. -/
-def inr : Module.Dual K L →ₗ[K] CotangentLieAlgebra K L where
-  toFun α := ⟨0, α⟩
-  map_add' _ _ := CotangentLieAlgebra.ext (by simp) rfl
-  map_smul' _ _ := CotangentLieAlgebra.ext (by simp) rfl
+@[expose] def inr : Module.Dual K L →ₗ[K] CotangentLieAlgebra K L where
+  toFun α := ⟨α, PUnit.unit, 0⟩
+  map_add' _ _ := CotangentLieAlgebra.ext (by simp) (by simp)
+  map_smul' _ _ := CotangentLieAlgebra.ext (by simp) (by simp)
 
-@[simp] lemma fst_inl (u : L) : (inl (K := K) u).fst = u := (rfl)
-@[simp] lemma snd_inl (u : L) : (inl (K := K) u).snd = 0 := (rfl)
-@[simp] lemma fst_inr (α : Module.Dual K L) : (inr α).fst = 0 := (rfl)
-@[simp] lemma snd_inr (α : Module.Dual K L) : (inr α).snd = α := (rfl)
+@[simp] lemma act_inl (u : L) : (inl (K := K) u).act = u := rfl
+@[simp] lemma dual_inl (u : L) : (inl (K := K) u).dual = 0 := rfl
+@[simp] lemma act_inr (α : Module.Dual K L) : (inr α).act = 0 := rfl
+@[simp] lemma dual_inr (α : Module.Dual K L) : (inr α).dual = α := rfl
 
 variable (K L) in
 /-- Canonical invariant symmetric pairing on `T*L`: `⟨u + α, v + β⟩ = α(v) + β(u)`. -/
-def metric : LinearMap.BilinForm K (CotangentLieAlgebra K L) where
-  toFun x :=
-    { toFun y := x.snd y.fst + y.snd x.fst
-      map_add' y₁ y₂ := by simp; ring
-      map_smul' c y := by simp [smul_eq_mul]; ring }
-  map_add' x₁ x₂ := by ext y; simp; ring
-  map_smul' c x := by ext y; simp [smul_eq_mul]; ring
+abbrev metric : LinearMap.BilinForm K (CotangentLieAlgebra K L) :=
+  LieAlgebra.Cotangent.bilinForm K L
 
-@[simp]
 lemma metric_apply (x y : CotangentLieAlgebra K L) :
-    metric K L x y = x.snd y.fst + y.snd x.fst := (rfl)
+    metric K L x y = x.dual y.act + y.dual x.act :=
+  LieAlgebra.Cotangent.bilinForm_apply x y
 
 end CommRing
 
@@ -229,22 +150,9 @@ lemma finrank_eq :
 with `metric F L` is a quadratic Lie algebra. -/
 instance instIsQuadraticLieFormMetric :
     IsQuadraticLieForm (metric F L) where
-  isSymm := ⟨fun x y ↦ add_comm _ _⟩
-  nondegenerate := by
-    have hsep : (metric F L).SeparatingLeft := by
-      intro x hx
-      have hfst : x.fst = 0 := by
-        rw [← Module.forall_dual_apply_eq_zero_iff F]
-        intro β
-        simpa using hx ⟨0, β⟩
-      have hsnd : x.snd = 0 := by
-        ext v
-        simpa [hfst] using hx ⟨v, 0⟩
-      exact CotangentLieAlgebra.ext hfst hsnd
-    exact ⟨hsep, fun y hy ↦ hsep y fun x ↦ by rw [metric_apply, add_comm]; exact hy x⟩
-  lieInvariant x y z := by
-    simp only [metric_apply, fst_lie, snd_lie_apply, ← lie_skew y.fst z.fst, map_neg]
-    ring
+  isSymm := LieAlgebra.DoubleExtension.isSymm_bilinForm _ _
+  nondegenerate := LieAlgebra.Cotangent.nondegenerate_bilinForm
+  lieInvariant := LieAlgebra.DoubleExtension.lieInvariant_bilinForm _ _
 
 end Field
 
@@ -256,10 +164,13 @@ end Cotangent
 
 section DoubleExtension
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 /-- On an abelian Lie algebra `(L, B)`, any `B`-skew-symmetric linear endomorphism `A : L →ₗ[K] L`
 is automatically a `B`-skew-symmetric Lie derivation. -/
-def skewDerivationOfAbelian {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L] [IsLieAbelian L]
-    (B : LinearMap.BilinForm K L) (A : L →ₗ[K] L) (hAskew : ∀ u v : L, B (A u) v + B u (A v) = 0) :
+@[expose] def skewDerivationOfAbelian {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
+    [IsLieAbelian L] (B : LinearMap.BilinForm K L) (A : L →ₗ[K] L)
+    (hAskew : ∀ u v : L, B (A u) v + B u (A v) = 0) :
     skewDerivations B :=
   ⟨⟨A, fun u v ↦ by simp [trivial_lie_zero]⟩, mem_skewDerivations_iff.mpr hAskew⟩
 
@@ -267,229 +178,210 @@ def skewDerivationOfAbelian {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
 lemma coe_skewDerivationOfAbelian_apply {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
     [IsLieAbelian L] (B : LinearMap.BilinForm K L) (A : L →ₗ[K] L)
     (hAskew : ∀ u v : L, B (A u) v + B u (A v) = 0) (u : L) :
-    (skewDerivationOfAbelian B A hAskew).1 u = A u := (rfl)
+    (skewDerivationOfAbelian B A hAskew).1 u = A u := rfl
+
+/-- Package a quadratic metric `B` as a `TauCeti.LieModule.invariantForms K L L`. -/
+@[expose] def doubleExtInvariantForm {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
+    (B : LinearMap.BilinForm K L) [hB : IsQuadraticLieForm B] :
+    TauCeti.LieModule.invariantForms K L L :=
+  ⟨B, TauCeti.LieModule.mem_invariantForms_iff.mpr ⟨hB.lieInvariant, hB.isSymm⟩⟩
+
+@[simp]
+lemma coe_doubleExtInvariantForm {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
+    (B : LinearMap.BilinForm K L) [IsQuadraticLieForm B] :
+    (doubleExtInvariantForm B).1 = B := rfl
+
+/-- Canonical 1-dimensional Lie action `K →ₗ⁅K⁆ Der_alt(L, B)` sending `r` to `r • A`. -/
+@[expose] def doubleExtAction {K L : Type*} [Field K] [NeZero (2 : K)] [LieRing L] [LieAlgebra K L]
+    (B : LinearMap.BilinForm K L) [hB : IsQuadraticLieForm B] (A : skewDerivations B) :
+    K →ₗ⁅K⁆ LieDerivation.altBilinSkewSubalgebra (doubleExtInvariantForm B).1
+      (TauCeti.LieModule.mem_invariantForms_iff.mp (doubleExtInvariantForm B).2).2 where
+  toLinearMap := LinearMap.toSpanSingleton K _
+    ⟨A.1, LieDerivation.mem_altBilinSkewSubalgebra.mpr
+      (LieDerivation.isAltBilinSkew_iff.mpr fun x ↦ by
+        rw [coe_doubleExtInvariantForm]
+        have hAlt : A.1.IsAltBilinSkew B :=
+          (LieDerivation.mem_bilinSkewSubalgebra.mp A.2).isAltBilinSkew hB.isSymm fun r hr ↦ by
+            have h2 : (2 : K) * r = 0 := by simpa [nsmul_eq_mul] using hr
+            exact (mul_eq_zero.mp h2).resolve_left (NeZero.ne (2 : K))
+        exact LieDerivation.isAltBilinSkew_iff.mp hAlt x)⟩
+  map_lie' {r s} := by
+    have hrs : (⁅r, s⁆ : K) = 0 := by simp [Ring.lie_def, mul_comm]
+    apply Subtype.ext
+    ext x
+    change (⁅r, s⁆ • A.1) x = r • A.1 (s • A.1 x) - s • A.1 (r • A.1 x)
+    simp [hrs, smul_smul, mul_comm, sub_self]
+
+lemma doubleExtAction_apply {K L : Type*} [Field K] [NeZero (2 : K)] [LieRing L] [LieAlgebra K L]
+    (B : LinearMap.BilinForm K L) [IsQuadraticLieForm B] (A : skewDerivations B)
+    (r : K) (u : L) :
+    ((doubleExtAction B A r : LieDerivation K L L) u) = r • A.1 u := rfl
 
 /-- The Medina--Revoy double extension `δ_A(L) = K e ⊕ L ⊕ K ē` of a quadratic Lie algebra `(L, B)`
-by a skew-symmetric derivation `A ∈ Der(L) ∩ 𝔰𝔬(L, B)`. -/
-@[ext]
-structure DoubleExt {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
-    (B : LinearMap.BilinForm K L) (_A : skewDerivations B) where
-  /-- Central coordinate `x` along `e`. -/
-  coordE : K
-  /-- Middle coordinate `u ∈ L`. -/
-  mid : L
-  /-- Coordinate `x̄` along `ē`. -/
-  coordBar : K
+by a skew-symmetric derivation `A ∈ Der(L) ∩ 𝔰𝔬(L, B)`, realized via `PaperLib`'s
+`LieAlgebra.DoubleExtension`. -/
+abbrev DoubleExt {K L : Type*} [Field K] [NeZero (2 : K)] [LieRing L] [LieAlgebra K L]
+    (B : LinearMap.BilinForm K L) [IsQuadraticLieForm B] (A : skewDerivations B) : Type _ :=
+  LieAlgebra.DoubleExtension (doubleExtInvariantForm B) (doubleExtAction B A)
 
 namespace DoubleExt
 
-variable {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
-  {B : LinearMap.BilinForm K L} {A : skewDerivations B}
+variable {K L : Type*} [Field K] [NeZero (2 : K)] [LieRing L] [LieAlgebra K L]
+  {B : LinearMap.BilinForm K L} [hB : IsQuadraticLieForm B] {A : skewDerivations B}
 
-instance : Zero (DoubleExt B A) := ⟨⟨0, 0, 0⟩⟩
-instance : Add (DoubleExt B A) :=
-  ⟨fun z w ↦ ⟨z.coordE + w.coordE, z.mid + w.mid, z.coordBar + w.coordBar⟩⟩
-instance : Neg (DoubleExt B A) := ⟨fun z ↦ ⟨-z.coordE, -z.mid, -z.coordBar⟩⟩
-instance : Sub (DoubleExt B A) :=
-  ⟨fun z w ↦ ⟨z.coordE - w.coordE, z.mid - w.mid, z.coordBar - w.coordBar⟩⟩
-instance {S : Type*} [SMul S K] [SMul S L] : SMul S (DoubleExt B A) :=
-  ⟨fun c z ↦ ⟨c • z.coordE, c • z.mid, c • z.coordBar⟩⟩
+/-- Central coordinate `x` along `e`. -/
+@[expose] def coordE (z : DoubleExt B A) : K := z.dual 1
+
+/-- Coordinate `x̄` along `ē`. -/
+@[expose] def coordBar (z : DoubleExt B A) : K := z.act
+
+/-- Construct `(x, u, x̄) ∈ DoubleExt B A`. -/
+@[expose] def mk (x : K) (u : L) (xb : K) : DoubleExt B A := ⟨x • LinearMap.id, u, xb⟩
+
+lemma ext {z w : DoubleExt B A} (he : coordE z = coordE w) (hm : z.mid = w.mid)
+    (hb : coordBar z = coordBar w) : z = w := by
+  refine LieAlgebra.DoubleExtension.ext ?_ hm hb
+  refine LinearMap.ext fun r ↦ ?_
+  calc
+    z.dual r = z.dual (r • (1 : K)) := by simp
+    _ = r • z.dual 1 := map_smul z.dual r 1
+    _ = r • w.dual 1 := by rw [show z.dual 1 = w.dual 1 from he]
+    _ = w.dual (r • (1 : K)) := (map_smul w.dual r 1).symm
+    _ = w.dual r := by simp
 
 /-- The canonical central basis element `e = (1, 0, 0)`. -/
-def eVec : DoubleExt B A := ⟨1, 0, 0⟩
+@[expose] def eVec : DoubleExt B A := ⟨LinearMap.id, 0, 0⟩
 
 /-- The canonical derivation basis element `ē = (0, 0, 1)`. -/
-def barVec : DoubleExt B A := ⟨0, 0, 1⟩
+@[expose] def barVec : DoubleExt B A := ⟨0, 0, 1⟩
 
-@[simp] lemma coordE_zero : (0 : DoubleExt B A).coordE = 0 := (rfl)
-@[simp] lemma mid_zero : (0 : DoubleExt B A).mid = 0 := (rfl)
-@[simp] lemma coordBar_zero : (0 : DoubleExt B A).coordBar = 0 := (rfl)
-@[simp] lemma coordE_add (z w : DoubleExt B A) : (z + w).coordE = z.coordE + w.coordE := (rfl)
-@[simp] lemma mid_add (z w : DoubleExt B A) : (z + w).mid = z.mid + w.mid := (rfl)
+@[simp] lemma coordE_mk (x : K) (u : L) (xb : K) : coordE (mk (B := B) (A := A) x u xb) = x := by
+  simp [coordE, mk]
+@[simp] lemma mid_mk (x : K) (u : L) (xb : K) : (mk (B := B) (A := A) x u xb).mid = u := rfl
+@[simp] lemma coordBar_mk (x : K) (u : L) (xb : K) :
+    coordBar (mk (B := B) (A := A) x u xb) = xb := rfl
+
+@[simp] lemma coordE_zero : coordE (0 : DoubleExt B A) = 0 := by simp [coordE]
+@[simp] lemma coordBar_zero : coordBar (0 : DoubleExt B A) = 0 := by simp [coordBar]
+@[simp] lemma coordE_add (z w : DoubleExt B A) : coordE (z + w) = coordE z + coordE w := by
+  simp [coordE]
 @[simp] lemma coordBar_add (z w : DoubleExt B A) :
-    (z + w).coordBar = z.coordBar + w.coordBar := (rfl)
-@[simp] lemma coordE_sub (z w : DoubleExt B A) : (z - w).coordE = z.coordE - w.coordE := (rfl)
-@[simp] lemma mid_sub (z w : DoubleExt B A) : (z - w).mid = z.mid - w.mid := (rfl)
+    coordBar (z + w) = coordBar z + coordBar w := by simp [coordBar]
+@[simp] lemma coordE_sub (z w : DoubleExt B A) : coordE (z - w) = coordE z - coordE w := by
+  simp [coordE]
 @[simp] lemma coordBar_sub (z w : DoubleExt B A) :
-    (z - w).coordBar = z.coordBar - w.coordBar := (rfl)
-@[simp] lemma coordE_neg (z : DoubleExt B A) : (-z).coordE = -z.coordE := (rfl)
-@[simp] lemma mid_neg (z : DoubleExt B A) : (-z).mid = -z.mid := (rfl)
-@[simp] lemma coordBar_neg (z : DoubleExt B A) : (-z).coordBar = -z.coordBar := (rfl)
-@[simp] lemma coordE_smul {S : Type*} [SMul S K] [SMul S L] (c : S) (z : DoubleExt B A) :
-    (c • z).coordE = c • z.coordE := (rfl)
-@[simp] lemma mid_smul {S : Type*} [SMul S K] [SMul S L] (c : S) (z : DoubleExt B A) :
-    (c • z).mid = c • z.mid := (rfl)
-@[simp] lemma coordBar_smul {S : Type*} [SMul S K] [SMul S L] (c : S) (z : DoubleExt B A) :
-    (c • z).coordBar = c • z.coordBar := (rfl)
-@[simp] lemma coordE_eVec : (eVec : DoubleExt B A).coordE = 1 := (rfl)
-@[simp] lemma mid_eVec : (eVec : DoubleExt B A).mid = 0 := (rfl)
-@[simp] lemma coordBar_eVec : (eVec : DoubleExt B A).coordBar = 0 := (rfl)
-@[simp] lemma coordE_barVec : (barVec : DoubleExt B A).coordE = 0 := (rfl)
-@[simp] lemma mid_barVec : (barVec : DoubleExt B A).mid = 0 := (rfl)
-@[simp] lemma coordBar_barVec : (barVec : DoubleExt B A).coordBar = 1 := (rfl)
+    coordBar (z - w) = coordBar z - coordBar w := by simp [coordBar]
+@[simp] lemma coordE_neg (z : DoubleExt B A) : coordE (-z) = -coordE z := by simp [coordE]
+@[simp] lemma coordBar_neg (z : DoubleExt B A) : coordBar (-z) = -coordBar z := by simp [coordBar]
+@[simp] lemma coordE_smul (c : K) (z : DoubleExt B A) : coordE (c • z) = c • coordE z := by
+  simp [coordE]
+@[simp] lemma coordBar_smul (c : K) (z : DoubleExt B A) :
+    coordBar (c • z) = c • coordBar z := by simp [coordBar]
 
-instance : AddCommGroup (DoubleExt B A) where
-  add_assoc a b c := DoubleExt.ext (add_assoc _ _ _) (add_assoc _ _ _) (add_assoc _ _ _)
-  zero_add a := DoubleExt.ext (zero_add _) (zero_add _) (zero_add _)
-  add_zero a := DoubleExt.ext (add_zero _) (add_zero _) (add_zero _)
-  nsmul := nsmulRec
-  zsmul := zsmulRec
-  neg_add_cancel a := DoubleExt.ext (neg_add_cancel _) (neg_add_cancel _) (neg_add_cancel _)
-  sub_eq_add_neg a b := DoubleExt.ext (sub_eq_add_neg _ _) (sub_eq_add_neg _ _) (sub_eq_add_neg _ _)
-  add_comm a b := DoubleExt.ext (add_comm _ _) (add_comm _ _) (add_comm _ _)
+lemma mid_zero : (0 : DoubleExt B A).mid = 0 := by simp
+lemma mid_add (z w : DoubleExt B A) : (z + w).mid = z.mid + w.mid := by simp
+lemma mid_sub (z w : DoubleExt B A) : (z - w).mid = z.mid - w.mid := by simp
+lemma mid_neg (z : DoubleExt B A) : (-z).mid = -z.mid := by simp
+lemma mid_smul (c : K) (z : DoubleExt B A) : (c • z).mid = c • z.mid := by simp
 
-instance : Module K (DoubleExt B A) where
-  one_smul _ := DoubleExt.ext (one_smul K _) (one_smul K _) (one_smul K _)
-  mul_smul r s _ := DoubleExt.ext (mul_smul r s _) (mul_smul r s _) (mul_smul r s _)
-  smul_zero r := DoubleExt.ext (smul_zero r) (smul_zero r) (smul_zero r)
-  smul_add r _ _ := DoubleExt.ext (smul_add r _ _) (smul_add r _ _) (smul_add r _ _)
-  add_smul r s _ := DoubleExt.ext (add_smul r s _) (add_smul r s _) (add_smul r s _)
-  zero_smul _ := DoubleExt.ext (zero_smul K _) (zero_smul K _) (zero_smul K _)
+@[simp] lemma coordE_eVec : coordE (eVec : DoubleExt B A) = 1 := rfl
+@[simp] lemma mid_eVec : (eVec : DoubleExt B A).mid = 0 := rfl
+@[simp] lemma coordBar_eVec : coordBar (eVec : DoubleExt B A) = 0 := rfl
+@[simp] lemma coordE_barVec : coordE (barVec : DoubleExt B A) = 0 := rfl
+@[simp] lemma mid_barVec : (barVec : DoubleExt B A).mid = 0 := rfl
+@[simp] lemma coordBar_barVec : coordBar (barVec : DoubleExt B A) = 1 := rfl
 
 /-- Linear embedding `u ↦ (0, u, 0)` of `L` into `DoubleExt B A`. -/
-def ofMid : L →ₗ[K] DoubleExt B A where
+@[expose] def ofMid : L →ₗ[K] DoubleExt B A where
   toFun u := ⟨0, u, 0⟩
-  map_add' _ _ := DoubleExt.ext (by simp) rfl (by simp)
-  map_smul' _ _ := DoubleExt.ext (by simp) rfl (by simp)
+  map_add' _ _ := LieAlgebra.DoubleExtension.ext (by simp) (by simp) (by simp)
+  map_smul' _ _ := LieAlgebra.DoubleExtension.ext (by simp) (by simp) (by simp)
 
-@[simp] lemma coordE_ofMid (u : L) : (ofMid (B := B) (A := A) u).coordE = 0 := (rfl)
-@[simp] lemma mid_ofMid (u : L) : (ofMid (B := B) (A := A) u).mid = u := (rfl)
-@[simp] lemma coordBar_ofMid (u : L) : (ofMid (B := B) (A := A) u).coordBar = 0 := (rfl)
+@[simp] lemma coordE_ofMid (u : L) : coordE (ofMid (B := B) (A := A) u) = 0 := rfl
+@[simp] lemma mid_ofMid (u : L) : (ofMid (B := B) (A := A) u).mid = u := rfl
+@[simp] lemma coordBar_ofMid (u : L) : coordBar (ofMid (B := B) (A := A) u) = 0 := rfl
 
 lemma decomp (z : DoubleExt B A) :
-    z = z.coordE • eVec + ofMid z.mid + z.coordBar • barVec :=
+    z = coordE z • eVec + ofMid z.mid + coordBar z • barVec :=
   DoubleExt.ext (by simp) (by simp) (by simp)
 
 /-- Underlying linear equivalence `DoubleExt B A ≃ₗ[K] K × L × K`. -/
 def linearEquivProd : DoubleExt B A ≃ₗ[K] K × L × K where
-  toFun z := (z.coordE, z.mid, z.coordBar)
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-  invFun p := ⟨p.1, p.2.1, p.2.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
+  toFun z := (coordE z, z.mid, coordBar z)
+  map_add' _ _ := by simp
+  map_smul' _ _ := by simp
+  invFun p := mk p.1 p.2.1 p.2.2
+  left_inv z := DoubleExt.ext (by simp) (by simp) (by simp)
+  right_inv p := by ext <;> simp
 
 instance [FiniteDimensional K L] : FiniteDimensional K (DoubleExt B A) :=
   Module.Finite.equiv (linearEquivProd (B := B) (A := A)).symm
 
-lemma finrank_eq [FiniteDimensional K L] (B : LinearMap.BilinForm K L) (A : skewDerivations B) :
+lemma finrank_eq [FiniteDimensional K L] :
     Module.finrank K (DoubleExt B A) = Module.finrank K L + 2 := by
   rw [(linearEquivProd (B := B) (A := A)).finrank_eq, Module.finrank_prod, Module.finrank_prod,
     Module.finrank_self]
   omega
 
-/-- Bracket on `δ_A(L)`: `[ē, u] = A u`, `[u, v] = B (A u) v • e + ⁅u, v⁆_L`, and `e` central. -/
-instance : Bracket (DoubleExt B A) (DoubleExt B A) where
-  bracket z w :=
-    ⟨B (A.1 z.mid) w.mid, ⁅z.mid, w.mid⁆ + z.coordBar • A.1 w.mid - w.coordBar • A.1 z.mid, 0⟩
-
 @[simp]
 lemma coordE_lie (z w : DoubleExt B A) :
-    ⁅z, w⁆.coordE = B (A.1 z.mid) w.mid := (rfl)
+    coordE ⁅z, w⁆ = B (A.1 z.mid) w.mid := by
+  have h1 : (⁅z.act, w.dual⁆ : Module.Dual K K) 1 = 0 := by
+    rw [Module.Dual.lie_apply]
+    have hbr : (⁅z.act, (1 : K)⁆ : K) = 0 := by simp [Ring.lie_def]
+    simp [hbr]
+  have h2 : (⁅w.act, z.dual⁆ : Module.Dual K K) 1 = 0 := by
+    rw [Module.Dual.lie_apply]
+    have hbr : (⁅w.act, (1 : K)⁆ : K) = 0 := by simp [Ring.lie_def]
+    simp [hbr]
+  simp only [coordE, LieAlgebra.DoubleExtension.lie_dual, LinearMap.add_apply,
+    LinearMap.sub_apply, h1, h2, sub_self, zero_add, LieAlgebra.DoubleExtension.derivCocycle_apply]
+  rw [doubleExtAction_apply, one_smul, coe_doubleExtInvariantForm]
 
-@[simp]
 lemma mid_lie (z w : DoubleExt B A) :
-    ⁅z, w⁆.mid = ⁅z.mid, w.mid⁆ + z.coordBar • A.1 w.mid - w.coordBar • A.1 z.mid := (rfl)
+    ⁅z, w⁆.mid = ⁅z.mid, w.mid⁆ + coordBar z • A.1 w.mid - coordBar w • A.1 z.mid := by
+  rw [LieAlgebra.DoubleExtension.lie_mid]
+  have h1 : ((doubleExtAction B A z.act : LieDerivation K L L) w.mid) = coordBar z • A.1 w.mid :=
+    doubleExtAction_apply B A z.act w.mid
+  have h2 : ((doubleExtAction B A w.act : LieDerivation K L L) z.mid) = coordBar w • A.1 z.mid :=
+    doubleExtAction_apply B A w.act z.mid
+  rw [h1, h2]
 
 @[simp]
-lemma coordBar_lie (z w : DoubleExt B A) : ⁅z, w⁆.coordBar = 0 := (rfl)
+lemma coordBar_lie (z w : DoubleExt B A) : coordBar ⁅z, w⁆ = 0 := by
+  simp [coordBar, Ring.lie_def, mul_comm]
 
-instance [NeZero (2 : K)] [hB : IsQuadraticLieForm B] : LieRing (DoubleExt B A) where
-  add_lie x y z := by
-    refine DoubleExt.ext (by simp) ?_ (by simp)
-    simp only [mid_lie, mid_add, coordBar_add, add_lie, add_smul, smul_add, map_add]
-    abel
-  lie_add x y z := by
-    refine DoubleExt.ext (by simp) ?_ (by simp)
-    simp only [mid_lie, mid_add, coordBar_add, lie_add, smul_add, add_smul, map_add]
-    abel
-  lie_self x := by
-    refine DoubleExt.ext ?_ (by simp) (by simp)
-    rw [coordE_lie, coordE_zero, ← bilinFormOfSkewDerivation_apply]
-    exact (isLieTwoCocycle_bilinFormOfSkewDerivation B A).apply_self x.mid
-  leibniz_lie x y z := by
-    have hcoc := isLieTwoCocycle_bilinFormOfSkewDerivation B A
-    refine DoubleExt.ext ?_ ?_ (by simp)
-    · simp only [coordE_lie, mid_lie, coordE_add, map_sub, map_add, map_smul,
-        LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
-      have hcyc := hcoc.cocycle_cyclic x.mid y.mid z.mid
-      simp only [bilinFormOfSkewDerivation_apply] at hcyc
-      have hb1 : B (A.1 x.mid) ⁅y.mid, z.mid⁆ = -B (A.1 ⁅y.mid, z.mid⁆) x.mid := by
-        simpa using hcoc.skew x.mid ⁅y.mid, z.mid⁆
-      have hb2 : B (A.1 y.mid) ⁅x.mid, z.mid⁆ = B (A.1 ⁅z.mid, x.mid⁆) y.mid := by
-        have hs := hcoc.skew y.mid ⁅x.mid, z.mid⁆
-        simp only [bilinFormOfSkewDerivation_apply] at hs
-        rw [hs, ← lie_skew x.mid z.mid, map_neg, map_neg, LinearMap.neg_apply, neg_neg]
-      have hx_term : B (A.1 (A.1 y.mid)) z.mid + B (A.1 y.mid) (A.1 z.mid) = 0 :=
-        mem_skewDerivations_iff.mp A.2 (A.1 y.mid) z.mid
-      have hy_term : B (A.1 (A.1 x.mid)) z.mid + B (A.1 x.mid) (A.1 z.mid) = 0 :=
-        mem_skewDerivations_iff.mp A.2 (A.1 x.mid) z.mid
-      have hz_term : B (A.1 x.mid) (A.1 y.mid) = B (A.1 y.mid) (A.1 x.mid) :=
-        hB.isSymm.eq (A.1 x.mid) (A.1 y.mid)
-      rw [hb1, hb2, hz_term]
-      linear_combination -hcyc - x.coordBar * hx_term + y.coordBar * hy_term
-    · have hleib : ∀ u v : L, A.1 ⁅u, v⁆ = ⁅u, A.1 v⁆ - ⁅v, A.1 u⁆ := fun u v ↦ A.1.leibniz' u v
-      simp only [mid_lie, coordBar_lie, mid_add, zero_smul, sub_zero, add_zero,
-        lie_add, lie_sub, add_lie, sub_lie, lie_smul, smul_lie, map_add, map_sub, map_smul,
-        hleib, smul_add, smul_sub]
-      rw [leibniz_lie x.mid y.mid z.mid, ← lie_skew (A.1 x.mid) z.mid,
-        ← lie_skew (A.1 y.mid) z.mid]
-      module
-
-instance [NeZero (2 : K)] [IsQuadraticLieForm B] : LieAlgebra K (DoubleExt B A) where
-  lie_smul c z w := by
-    refine DoubleExt.ext (by simp [smul_eq_mul]) ?_ (by simp)
-    simp only [mid_lie, mid_smul, coordBar_smul, lie_smul, map_smul, smul_add, smul_sub,
-      smul_eq_mul, mul_smul]
-    rw [smul_comm z.coordBar c (A.1 w.mid)]
-
+variable (B A) in
 /-- Quadratic metric on `δ_A(L)` polarized from `⟨x e + u + x̄ ē, x e + u + x̄ ē⟩ = 2 x x̄ + B u u`:
 `metric (x, u, x̄) (y, v, ȳ) = x * ȳ + x̄ * y + B u v`. -/
-def metric (B : LinearMap.BilinForm K L) (A : skewDerivations B) :
-    LinearMap.BilinForm K (DoubleExt B A) where
-  toFun z :=
-    { toFun w := z.coordE * w.coordBar + z.coordBar * w.coordE + B z.mid w.mid
-      map_add' w₁ w₂ := by simp; ring
-      map_smul' c w := by simp [smul_eq_mul]; ring }
-  map_add' z₁ z₂ := by ext w; simp; ring
-  map_smul' c z := by ext w; simp [smul_eq_mul]; ring
+abbrev metric : LinearMap.BilinForm K (DoubleExt B A) :=
+  LieAlgebra.DoubleExtension.bilinForm (doubleExtInvariantForm B) (doubleExtAction B A)
 
-@[simp]
 lemma metric_apply (z w : DoubleExt B A) :
-    metric B A z w = z.coordE * w.coordBar + z.coordBar * w.coordE + B z.mid w.mid := (rfl)
+    metric B A z w = coordE z * coordBar w + coordBar z * coordE w + B z.mid w.mid := by
+  have h1 : z.dual w.act = coordE z * coordBar w := by
+    calc
+      z.dual w.act = z.dual (w.act • (1 : K)) := by simp
+      _ = w.act • z.dual 1 := map_smul z.dual w.act 1
+      _ = coordE z * coordBar w := by rw [smul_eq_mul, mul_comm]; rfl
+  have h2 : w.dual z.act = coordBar z * coordE w := by
+    calc
+      w.dual z.act = w.dual (z.act • (1 : K)) := by simp
+      _ = z.act • w.dual 1 := map_smul w.dual z.act 1
+      _ = coordBar z * coordE w := by rw [smul_eq_mul]; rfl
+  simp [LieAlgebra.DoubleExtension.bilinForm_apply, h1, h2]
 
 lemma metric_self (z : DoubleExt B A) :
-    metric B A z z = 2 * z.coordE * z.coordBar + B z.mid z.mid := by
-  simp only [metric_apply]; ring
+    metric B A z z = 2 * coordE z * coordBar z + B z.mid z.mid := by
+  rw [metric_apply]
+  ring
 
 /-- The double extension `(DoubleExt B A, metric B A)` is a quadratic Lie algebra. -/
-instance instIsQuadraticLieFormMetric [NeZero (2 : K)] [hB : IsQuadraticLieForm B] :
+instance instIsQuadraticLieFormMetric :
     IsQuadraticLieForm (metric B A) where
-  isSymm := ⟨fun z w ↦ by simp [hB.isSymm.eq z.mid w.mid]; ring⟩
-  nondegenerate := by
-    have hsep : (metric B A).SeparatingLeft := by
-      intro z hz
-      have hbar : z.coordBar = 0 := by simpa using hz eVec
-      have he : z.coordE = 0 := by simpa using hz barVec
-      have hmid : z.mid = 0 := by
-        apply hB.separatingLeft
-        intro v
-        simpa [he, hbar] using hz (ofMid v)
-      exact DoubleExt.ext he hmid hbar
-    exact ⟨hsep, fun w hw ↦ hsep w fun z ↦ by
-      have hwz := hw z
-      rw [metric_apply] at hwz ⊢
-      rw [hB.isSymm.eq w.mid z.mid]
-      linear_combination hwz⟩
-  lieInvariant x y z := by
-    simp only [metric_apply, coordE_lie, mid_lie, coordBar_lie, mul_zero, zero_mul, zero_add,
-      map_sub, map_add, map_smul, LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply,
-      smul_eq_mul]
-    have h1 := hB.lieInvariant x.mid y.mid z.mid
-    have h2 := mem_skewDerivations_iff.mp A.2 y.mid z.mid
-    have h3 := hB.isSymm.eq (A.1 x.mid) y.mid
-    rw [h1, h3]
-    linear_combination x.coordBar * h2
+  isSymm := LieAlgebra.DoubleExtension.isSymm_bilinForm _ _
+  nondegenerate := LieAlgebra.DoubleExtension.nondegenerate_bilinForm _ _ hB.separatingLeft
+  lieInvariant := LieAlgebra.DoubleExtension.lieInvariant_bilinForm _ _
 
 end DoubleExt
 
@@ -560,7 +452,8 @@ def abelianKSymplecticStructure {k n : ℕ} (hk : 0 < k) (hn : 0 < n)
       forms := fun α ↦ ∑ i : Fin n, wedgeDual (ωpi α i) (ωi i)
       isCocycle := fun α ↦
         { isAlt u := by simp [LinearMap.sum_apply, isAlt_wedgeDual _ _ u]
-          cocycle_cyclic u v w := by simp [trivial_lie_zero] }
+          cocycle_cyclic := LinearMap.BilinForm.isLieTwoCocycle_iff.mpr fun u v w ↦ by
+            simp [trivial_lie_zero] }
       iInf_ker_eq_bot := by
         rw [eq_bot_iff]
         intro x hx
@@ -719,11 +612,13 @@ def exampleSixDimKSymplectic (a b c : ℝ) :
       forms := ![θ₁, θ₂]
       isCocycle := fun i ↦ by
         fin_cases i
-        · refine ⟨fun u ↦ by simp [θ₁], fun u v w ↦ ?_⟩
+        · refine ⟨fun u ↦ by simp [θ₁],
+            LinearMap.BilinForm.isLieTwoCocycle_iff.mpr fun u v w ↦ ?_⟩
           simp only [Fin.zero_eta, Matrix.cons_val_zero, θ₁, LinearMap.add_apply, wedgeDual_apply,
             ExampleSixLie.coord_apply, Bracket.bracket, Matrix.cons_val]
           ring
-        · refine ⟨fun u ↦ by simp [θ₂], fun u v w ↦ ?_⟩
+        · refine ⟨fun u ↦ by simp [θ₂],
+            LinearMap.BilinForm.isLieTwoCocycle_iff.mpr fun u v w ↦ ?_⟩
           simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, θ₂,
             LinearMap.add_apply, wedgeDual_apply, ExampleSixLie.coord_apply, Bracket.bracket,
             Matrix.cons_val]

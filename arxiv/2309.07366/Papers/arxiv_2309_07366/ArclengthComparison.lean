@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Douglas T. Pfeffer, J. Darby Smith, William
-   Severa, "Induced Distributions from Generalized Unfair Dice", arXiv:2309.07366 (v1),
+   Severa, "Induced Distributions from Generalized Unfair Dice", arXiv:2309.07366 (v2),
    https://arxiv.org/abs/2309.07366. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Papers.arxiv_2309_07366.TwoDiceAndCoins
 /-!
 # Arclength Comparisons for Generalized Unfair Dice
 
-This module formalizes the arclength comparison results of `arXiv:2309.07366v1` (*Induced
+This module formalizes the arclength comparison results of `arXiv:2309.07366v2` (*Induced
 Distributions from Generalized Unfair Dice* by Douglas T. Pfeffer, J. Darby Smith, and William
 Severa), proved under standard Lean axioms.
 

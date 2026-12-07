@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Fabien Le Floc'h,
 "Instabilities of explicit finite difference schemes with ghost points on the diffusion equation",
-arXiv:2308.04629 (v1), https://arxiv.org/abs/2308.04629v1. Original paper copyright (c) 2023 the
+arXiv:2308.04629 (v2), https://arxiv.org/abs/2308.04629v2. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 
 This module formalizes Section 1 and the spatial/stencil foundations of Section 2 of
 Fabien Le Floc'h, *"Instabilities of explicit finite difference schemes with ghost points on the
-diffusion equation"*, `arXiv:2308.04629v1`.
+diffusion equation"*, `arXiv:2308.04629v2`.
 
 It develops three tightly connected components:
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yueqi Sheng, Qiang Wu, "Central limit
-   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v1),
+   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v2),
    https://arxiv.org/abs/2312.15774, DOI: https://doi.org/10.1063/5.0213436. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 # Cavity Induction and Peeling Off `T_{k, l}` Factors
 
 This module formalizes Section 4.1 (`\label{ssec:induct-Tkl}`) and Appendix A.1
-(`\label{derivative T_kl}`) of Sheng–Wu (`arXiv:2312.15774v1`), proving that the off-diagonal
+(`\label{derivative T_kl}`) of Sheng–Wu (`arXiv:2312.15774v2`), proving that the off-diagonal
 Talagrand basis components $T_{k, l}$ ($k < l$) decouple asymptotically from all remaining basis
 factors as independent centered Gaussian random variables with variance $A_2^2 = A / (N M_3)$.
 
@@ -39,7 +39,7 @@ factors as independent centered Gaussian random variables with variance $A_2^2 =
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2312.15774v1`):
+- `main.tex` (`arXiv:2312.15774v2`):
   - Section 4.1 (`\label{ssec:induct-Tkl}`, `\label{thm: general T12}`,
     `\label{eq: constant T12}`, `\label{eq: recursive T12}`, lines 1331–1384):
     `nu0_basisLastSpinFactor_tkl_mul`, `tkl_one_step_recursion`, `thm_general_T12`,

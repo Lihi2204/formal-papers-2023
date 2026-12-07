@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. Areshidze, L. -E. Persson, G. Tephnadze,
    "On the divergence of F\'ejer means with respect to Vilenkin systems on the set of measure
-   zero", arXiv:2311.13780 (v1), https://arxiv.org/abs/2311.13780. Original paper copyright (c)
+   zero", arXiv:2311.13780 (v2), https://arxiv.org/abs/2311.13780. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Fejér Mean Decomposition and Everywhere Divergence on a Measure-Zero Set
 
-This module proves the main theorem (`Theorem_11`) of `arXiv:2311.13780v1`: for every Vilenkin
+This module proves the main theorem (`Theorem_11`) of `arXiv:2311.13780v2`: for every Vilenkin
 system satisfying `∀ k, 2 ≤ m k`, every exponent `1 ≤ p < ∞`, and every
 `Vilenkin.haarMeasure m hm`-null set `E ⊆ Vilenkin.Group m`, the explicitly constructed function
 `divergentFun hm hE hp` belongs to `L^p(G_m, μ)` and both its canonical Vilenkin–Fejér means
@@ -49,7 +49,7 @@ diverge at every point `x ∈ E`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2311.13780v1`):
+Corresponds to `main.tex` (`arXiv:2311.13780v2`):
 - Fejér decomposition `\eqref{363}` (L363–367): `Papers.arxiv_2311_13780.fejerLowIdx`,
   `Papers.arxiv_2311_13780.fejerHighIdx`, `Papers.arxiv_2311_13780.fejerTermI`,
   `Papers.arxiv_2311_13780.fejerTermII`, `Papers.arxiv_2311_13780.fejerTermIII`,

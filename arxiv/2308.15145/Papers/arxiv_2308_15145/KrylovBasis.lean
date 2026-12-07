@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giulia Ferrandi, Michiel E. Hochstenbach,
-   "Limited memory gradient methods for unconstrained optimization", arXiv:2308.15145v1,
-   https://arxiv.org/abs/2308.15145v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Limited memory gradient methods for unconstrained optimization", arXiv:2308.15145v2,
+   https://arxiv.org/abs/2308.15145v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -47,7 +47,7 @@ and Proposition 2 for the stored step and gradient-difference bases.
 
 ## Formalization Notes
 
-- Bottom-right diagonal sign in `\eqref{eq:li}` (`lmsd2.tex:300`, `arXiv:2308.15145v1`):
+- Bottom-right diagonal sign in `\eqref{eq:li}` (`lmsd2.tex:300`, `arXiv:2308.15145v2`):
   the proof of Proposition 1 displays the `(m, m)` diagonal entry of the
   transition matrix between `[g₁  g₂  …  gₘ]` and `[g₁  A g₁  …  A^{m-1} g₁]` as
   `(-1)^m ∏_{i=1}^{m-1} β_i`. Since the `(k, k)` diagonal entry (in 1-based indexing

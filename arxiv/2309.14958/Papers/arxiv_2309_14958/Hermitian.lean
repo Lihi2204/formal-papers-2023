@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mostafa Einollahzadeh,
    "Minimum trace norm of real symmetric and Hermitian matrices with zero diagonal",
-   arXiv:2309.14958 (v1), https://arxiv.org/abs/2309.14958v1. Original paper copyright (c) 2023
+   arXiv:2309.14958 (v2), https://arxiv.org/abs/2309.14958v2. Original paper copyright (c) 2023
    Mostafa Einollahzadeh, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module formalizes the complex positive-semidefinite entrywise difference in
 trace-norm lower bound for zero-diagonal Hermitian matrices, the extremal roots-of-unity rank-two
 construction attaining equality, and the dimension-independent $\pi / 2$ constant of Mostafa
 Einollahzadeh, *Minimum trace norm of real symmetric and Hermitian matrices with zero diagonal*
-(`arXiv:2309.14958v1`), Section 1 and Section 4:
+(`arXiv:2309.14958v2`), Section 1 and Section 4:
 
 - **Positive-semidefinite entrywise difference bound**: for positive semidefinite complex matrices
   $A, B \in M_n(\mathbb{C})$ with equal diagonals $d_i = \mathrm{Re}(A_{ii})$,
@@ -65,7 +65,7 @@ Einollahzadeh, *Minimum trace norm of real symmetric and Hermitian matrices with
 ## Source correspondence
 
 Source: Mostafa Einollahzadeh, *Minimum trace norm of real symmetric and Hermitian matrices with
-zero diagonal*, `arXiv:2309.14958v1`. All declarations below
+zero diagonal*, `arXiv:2309.14958v2`. All declarations below
 reside in `namespace Papers.arxiv_2309_14958`.
 
 - `\label{cprop}` (Section 4, Proposition 2, including equations `\label{ineq1}`,

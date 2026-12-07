@@ -42,9 +42,10 @@ heuristic via random matrix approach*, `arXiv:2308.02232`).
 * **Canonical vectors and pairings**: `delta`, `piVec`, `dotOne`, `inner_piVec_eq_dotOne`,
   `piScale`, `piScale_memℓp`.
 * **Reversible Markov matrices and operators**: `IsMarkovMatrix`, `IsReversible`,
-  `IsAperiodicDiag`, `markovPow`, `IsIrreducible`, `markovOp`, `markovOp_apply`,
-  `norm_markovOp_le_one`, `isSymmetric_markovOp`, `isSelfAdjoint_markovOp`, `markovOp_pow_apply`,
-  `markovOp_pow_delta`, `markovOp_piVec`, `phiEquiv_markovOp`.
+  `IsAperiodicDiag`, `markovPow`, `IsIrreducible`, `IsAperiodic`, `IsAperiodicDiag.isAperiodic`,
+  `markovOp`, `markovOp_apply`, `norm_markovOp_le_one`, `isSymmetric_markovOp`,
+  `isSelfAdjoint_markovOp`, `markovOp_pow_apply`, `markovOp_pow_delta`, `markovOp_piVec`,
+  `phiEquiv_markovOp`.
 * **Non-vacuity witness**: `geomWeight`, `lazyReflectedWalk`, and joint verification on `ℕ`.
 
 ## Source correspondence
@@ -60,7 +61,7 @@ heuristic via random matrix approach*, `arXiv:2308.02232`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_02232
 
@@ -301,7 +302,7 @@ instance instModuleComplex : Module ℂ (WeightedL2 hπ) :=
 @[simp, grind =] theorem toLp_smul (c : ℂ) (μ : WeightedL2 hπ) : (c • μ).toLp = c • μ.toLp := rfl
 
 /-- Linear equivalence identifying `WeightedL2 hπ` with `ℓ²(I, ℂ)`. -/
-def toLpLinearEquiv : WeightedL2 hπ ≃ₗ[ℂ] lp (fun _ : I ↦ ℂ) 2 where
+@[expose] def toLpLinearEquiv : WeightedL2 hπ ≃ₗ[ℂ] lp (fun _ : I ↦ ℂ) 2 where
   toFun := WeightedL2.toLp
   invFun x := ⟨x⟩
   map_add' _ _ := rfl
@@ -320,7 +321,7 @@ instance instInnerProductSpace : InnerProductSpace ℂ (WeightedL2 hπ) :=
   InnerProductSpace.induced (toLpLinearEquiv : WeightedL2 hπ ≃ₗ[ℂ] _)
 
 /-- Canonical linear isometric equivalence `WeightedL2 hπ ≃ₗᵢ[ℂ] ℓ²(I, ℂ)`. -/
-def toLpEquiv : WeightedL2 hπ ≃ₗᵢ[ℂ] lp (fun _ : I ↦ ℂ) 2 :=
+@[expose] def toLpEquiv : WeightedL2 hπ ≃ₗᵢ[ℂ] lp (fun _ : I ↦ ℂ) 2 :=
   { toLpLinearEquiv with norm_map' := fun _ ↦ rfl }
 
 @[simp, grind =] theorem toLpEquiv_apply (μ : WeightedL2 hπ) : toLpEquiv μ = μ.toLp := rfl
@@ -390,7 +391,7 @@ theorem summable_mul_conj_div (μ ν : WeightedL2 hπ) :
 /-- The paper's convention
 $\langle \mu, \nu \rangle_\pi = \sum_{i \in I} \mu(i)\overline{\nu(i)} / \pi(i)$
 is linear in the first argument and conjugate-linear in the second (matching `inner ℂ ν μ`). -/
-def paperInner (μ ν : WeightedL2 hπ) : ℂ :=
+@[expose] def paperInner (μ ν : WeightedL2 hπ) : ℂ :=
   ∑' i, μ i * conj (ν i) / (π i : ℂ)
 
 theorem paperInner_def (μ ν : WeightedL2 hπ) :
@@ -439,7 +440,7 @@ theorem norm_sq_eq_tsum (μ : WeightedL2 hπ) :
 
 /-- Construct an element of `WeightedL2 hπ` from a sequence `f : I → ℂ` with
 `Summable fun i ↦ ‖f i‖ ^ 2 / π i`. -/
-def ofSeq (f : I → ℂ) (hf : Summable fun i ↦ ‖f i‖ ^ 2 / π i) : WeightedL2 hπ :=
+@[expose] def ofSeq (f : I → ℂ) (hf : Summable fun i ↦ ‖f i‖ ^ 2 / π i) : WeightedL2 hπ :=
   ⟨⟨fun i ↦ f i / (Real.sqrt (π i) : ℂ), by
     refine memℓp_gen ?_
     refine hf.congr fun i ↦ ?_
@@ -522,7 +523,7 @@ instance instModuleComplex : Module ℂ (WeightedL2Old hπ) :=
   toLp_injective.module ℂ ⟨⟨WeightedL2Old.toLp, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
 
 /-- Linear equivalence identifying `WeightedL2Old hπ` with `ℓ²(I, ℂ)`. -/
-def toLpLinearEquiv : WeightedL2Old hπ ≃ₗ[ℂ] lp (fun _ : I ↦ ℂ) 2 where
+@[expose] def toLpLinearEquiv : WeightedL2Old hπ ≃ₗ[ℂ] lp (fun _ : I ↦ ℂ) 2 where
   toFun := WeightedL2Old.toLp
   invFun x := ⟨x⟩
   map_add' _ _ := rfl
@@ -541,7 +542,7 @@ instance instInnerProductSpace : InnerProductSpace ℂ (WeightedL2Old hπ) :=
   InnerProductSpace.induced (toLpLinearEquiv : WeightedL2Old hπ ≃ₗ[ℂ] _)
 
 /-- Canonical linear isometric equivalence `WeightedL2Old hπ ≃ₗᵢ[ℂ] ℓ²(I, ℂ)`. -/
-def toLpEquiv : WeightedL2Old hπ ≃ₗᵢ[ℂ] lp (fun _ : I ↦ ℂ) 2 :=
+@[expose] def toLpEquiv : WeightedL2Old hπ ≃ₗᵢ[ℂ] lp (fun _ : I ↦ ℂ) 2 :=
   { toLpLinearEquiv with norm_map' := fun _ ↦ rfl }
 
 instance instCompleteSpace : CompleteSpace (WeightedL2Old hπ) :=
@@ -597,7 +598,7 @@ end WeightedL2Old
 
 /-- The unitary equivalence $\phi : \ell^2(\pi) \to \ell^2_{\mathrm{old}}(\pi)$ sending
 `μ ↦ (i ↦ μ i / π i)`. -/
-def phiEquiv {I : Type*} {π : I → ℝ} (hπ : ∀ i, 0 < π i) :
+@[expose] def phiEquiv {I : Type*} {π : I → ℝ} (hπ : ∀ i, 0 < π i) :
     WeightedL2 hπ ≃ₗᵢ[ℂ] WeightedL2Old hπ :=
   (WeightedL2.toLpEquiv (hπ := hπ)).trans (WeightedL2Old.toLpEquiv (hπ := hπ)).symm
 
@@ -631,7 +632,7 @@ section TotalVariation
 
 /-- Modified total variation norm `‖μ‖_{tv} := ∑' i, ‖μ i‖` (without the factor `1 / 2`) for any
 sequence `μ : I → ℂ`. -/
-def tvNorm {I : Type*} (μ : I → ℂ) : ℝ := ∑' i, ‖μ i‖
+@[expose] def tvNorm {I : Type*} (μ : I → ℂ) : ℝ := ∑' i, ‖μ i‖
 
 theorem tvNorm_def {I : Type*} (μ : I → ℂ) : tvNorm μ = ∑' i, ‖μ i‖ := rfl
 theorem tvNorm_nonneg {I : Type*} (μ : I → ℂ) : 0 ≤ tvNorm μ := tsum_nonneg fun _ ↦ norm_nonneg _
@@ -724,7 +725,7 @@ section CanonicalVectors
 variable {I : Type*} {π : I → ℝ} (hπ : ∀ i, 0 < π i)
 
 /-- The point-mass vector `δ_i ∈ WeightedL2 hπ` with `(delta hπ i) j = if j = i then 1 else 0`. -/
-def delta [DecidableEq I] (i : I) : WeightedL2 hπ :=
+@[expose] def delta [DecidableEq I] (i : I) : WeightedL2 hπ :=
   ⟨lp.single 2 i ((Real.sqrt (π i) : ℂ)⁻¹)⟩
 
 @[simp, grind =]
@@ -750,7 +751,7 @@ theorem delta_norm [DecidableEq I] (i : I) : ‖delta hπ i‖ = (Real.sqrt (π 
     Real.norm_of_nonneg (Real.sqrt_nonneg _)]
 
 /-- The stationary distribution vector `π ∈ WeightedL2 hπ` when `Summable π`. -/
-def piVec (hπ_sum : Summable π) : WeightedL2 hπ :=
+@[expose] def piVec (hπ_sum : Summable π) : WeightedL2 hπ :=
   WeightedL2.ofSeq (fun i ↦ (π i : ℂ)) (by
     refine hπ_sum.congr fun i ↦ ?_
     rw [Complex.norm_real, Real.norm_of_nonneg (hπ i).le, sq, mul_div_cancel_right₀ _ (hπ i).ne'])
@@ -770,7 +771,7 @@ theorem piVec_norm_eq_one (hπ_one : HasSum π 1) : ‖piVec hπ hπ_one.summabl
   exact (pow_left_inj₀ (norm_nonneg _) zero_le_one two_ne_zero).1 hsq
 
 /-- Pairing `μ · 1 := ∑' i, μ i` for `μ : WeightedL2 hπ`. -/
-def dotOne (μ : WeightedL2 hπ) : ℂ := ∑' i, μ i
+@[expose] def dotOne (μ : WeightedL2 hπ) : ℂ := ∑' i, μ i
 theorem dotOne_def (μ : WeightedL2 hπ) : dotOne hπ μ = ∑' i, μ i := rfl
 theorem dotOne_zero : dotOne hπ 0 = 0 := by simp [dotOne_def]
 
@@ -827,7 +828,7 @@ theorem piScale_memℓp {I : Type*} {π : I → ℝ} (hπ : ∀ i, 0 < π i)
 
 /-- Construct `μ = (π(i) * g(i))_{i ∈ I}` in `WeightedL2 hπ` from `g : I → ℂ` satisfying
 `Summable fun i ↦ ‖g i‖ ^ 2 * π i`. -/
-def piScale (g : I → ℂ) (hg : Summable fun i ↦ ‖g i‖ ^ 2 * π i) : WeightedL2 hπ :=
+@[expose] def piScale (g : I → ℂ) (hg : Summable fun i ↦ ‖g i‖ ^ 2 * π i) : WeightedL2 hπ :=
   WeightedL2.ofSeq (fun i ↦ (π i : ℂ) * g i) (piScale_memℓp hπ g hg)
 
 @[simp, grind =]
@@ -857,7 +858,7 @@ theorem IsMarkovMatrix.le_one {P : I → I → ℝ} (hP : IsMarkovMatrix P) (i j
   rwa [hP.row_tsum i] at hle
 
 /-- Detailed balance (reversibility) of `P` with respect to `π`: `π i * P i j = π j * P j i`. -/
-def IsReversible (P : I → I → ℝ) (π : I → ℝ) : Prop :=
+@[expose] def IsReversible (P : I → I → ℝ) (π : I → ℝ) : Prop :=
   ∀ i j, π i * P i j = π j * P j i
 
 theorem isReversible_def (P : I → I → ℝ) (π : I → ℝ) :
@@ -868,7 +869,7 @@ theorem isReversible_iff {P : I → I → ℝ} {π : I → ℝ} :
     IsReversible P π ↔ ∀ i j, π i * P i j = π j * P j i := Iff.rfl
 
 /-- A sufficient aperiodicity predicate: positive diagonal entries `0 < P i i` for all `i`. -/
-def IsAperiodicDiag (P : I → I → ℝ) : Prop := ∀ i, 0 < P i i
+@[expose] def IsAperiodicDiag (P : I → I → ℝ) : Prop := ∀ i, 0 < P i i
 
 /-- Column sums of a reversible Markov matrix give `π` as a stationary measure. -/
 theorem IsReversible.stationary_hasSum {P : I → I → ℝ} {π : I → ℝ}
@@ -882,7 +883,7 @@ theorem IsReversible.stationary_tsum {P : I → I → ℝ} {π : I → ℝ}
     ∑' i, π i * P i j = π j := (hrev.stationary_hasSum hP j).tsum_eq
 
 /-- The `n`-step transition kernel `P^n(i, j)` of a stochastic matrix `P : I → I → ℝ`. -/
-def markovPow (P : I → I → ℝ) : ℕ → I → I → ℝ
+@[expose] def markovPow (P : I → I → ℝ) : ℕ → I → I → ℝ
   | 0, i, j => by classical exact if i = j then 1 else 0
   | n + 1, i, j => ∑' k, markovPow P n i k * P k j
 
@@ -899,9 +900,10 @@ theorem markovPow_one (P : I → I → ℝ) (i j : I) : markovPow P 1 i j = P i 
   exact tsum_ite_eq' i (fun k ↦ P k j)
 
 theorem markovPow_nonneg {P : I → I → ℝ} (hP : IsMarkovMatrix P) :
-    ∀ n i j, 0 ≤ markovPow P n i j
-  | 0, i, j => by classical simp [markovPow_zero]; split_ifs <;> norm_num
-  | n + 1, i, j => tsum_nonneg fun k ↦ mul_nonneg (markovPow_nonneg hP n i k) (hP.nonneg k j)
+    ∀ n i j, 0 ≤ markovPow P n i j := by
+  intro n; induction n with
+  | zero => intro i j; classical simp [markovPow_zero]; split_ifs <;> norm_num
+  | succ n ih => exact fun i j ↦ tsum_nonneg fun k ↦ mul_nonneg (ih i k) (hP.nonneg k j)
 
 theorem markovPow_isMarkovMatrix {P : I → I → ℝ} (hP : IsMarkovMatrix P) :
     ∀ n, IsMarkovMatrix (markovPow P n)
@@ -1030,8 +1032,20 @@ theorem markovPow_isReversible {P : I → I → ℝ} {π : I → ℝ} (hP : IsMa
       _ = π j * (P j k * markovPow P n k i) := by ring
 
 /-- Irreducibility of `P`: every state `j` is reachable from `i` in `n ≥ 1` steps. -/
-def IsIrreducible (P : I → I → ℝ) : Prop :=
+@[expose] def IsIrreducible (P : I → I → ℝ) : Prop :=
   ∀ i j : I, ∃ n : ℕ, 0 < n ∧ 0 < markovPow P n i j
+
+/-- Aperiodicity of `P`: every state `i` has period `1`, i.e., `gcd {n ≥ 1 | P^n(i, i) > 0} = 1`
+(every common divisor `d` of all return times `n ≥ 1` with `0 < markovPow P n i i` equals `1`). -/
+@[expose] def IsAperiodic (P : I → I → ℝ) : Prop :=
+  ∀ i : I, ∀ d : ℕ, (∀ n : ℕ, 0 < n → 0 < markovPow P n i i → d ∣ n) → d = 1
+
+theorem isAperiodic_def (P : I → I → ℝ) : IsAperiodic P =
+    (∀ i : I, ∀ d : ℕ, (∀ n : ℕ, 0 < n → 0 < markovPow P n i i → d ∣ n) → d = 1) := rfl
+
+/-- Positive diagonal entries (`IsAperiodicDiag P`) imply general aperiodicity (`IsAperiodic P`). -/
+theorem IsAperiodicDiag.isAperiodic {P : I → I → ℝ} (h : IsAperiodicDiag P) : IsAperiodic P :=
+  fun i _ hd ↦ Nat.dvd_one.mp (hd 1 one_pos (by rw [markovPow_one]; exact h i))
 
 section Operator
 
@@ -1113,7 +1127,7 @@ theorem markovOp_apply (hP : IsMarkovMatrix P) (hrev : IsReversible P π)
 /-- `markovOp` is a contraction on `WeightedL2 hπ`: `‖markovOp hπ hP hrev‖ ≤ 1`. -/
 theorem norm_markovOp_le_one (hP : IsMarkovMatrix P) (hrev : IsReversible P π) :
     ‖markovOp hπ hP hrev‖ ≤ 1 :=
-  LinearMap.mkContinuous_norm_le _ zero_le_one _
+  (LinearMap.mkContinuous_norm_le _ zero_le_one _ : ‖markovOp hπ hP hrev‖ ≤ 1)
 
 /-- **Symmetry of `markovOp`**: detailed balance implies `⟪markovOp μ, ν⟫_ℂ = ⟪μ, markovOp ν⟫_ℂ`. -/
 theorem isSymmetric_markovOp (hP : IsMarkovMatrix P) (hrev : IsReversible P π) :
@@ -1366,7 +1380,7 @@ theorem markovOp_pow_apply (hP : IsMarkovMatrix P) (hrev : IsReversible P π) :
 theorem markovOp_pow_delta [DecidableEq I] (hP : IsMarkovMatrix P) (hrev : IsReversible P π)
     (n : ℕ) (i j : I) :
     ((markovOp hπ hP hrev ^ n) (delta hπ i)) j = (markovPow P n i j : ℂ) := by
-  rw [markovOp_pow_apply, tsum_eq_single i]
+  rw [markovOp_pow_apply hπ hP hrev, tsum_eq_single i]
   · simp
   · intro k hk; simp [hk]
 
@@ -1384,7 +1398,7 @@ theorem phiEquiv_markovOp (hP : IsMarkovMatrix P) (hrev : IsReversible P π)
     (μ : WeightedL2 hπ) (i : I) :
     phiEquiv hπ (markovOp hπ hP hrev μ) i =
       ∑' j, (P i j : ℂ) * (phiEquiv hπ μ j) := by
-  rw [phiEquiv_apply, markovOp_apply, ← tsum_div_const]
+  rw [phiEquiv_apply, markovOp_apply hπ hP hrev, ← tsum_div_const]
   refine tsum_congr fun j ↦ ?_
   rw [phiEquiv_apply]
   have hpi_i : (π i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hπ i).ne'
@@ -1405,7 +1419,7 @@ end MarkovOperators
 section NonVacuityWitness
 
 /-- Geometric distribution `n ↦ (1 - r) * r ^ n` on `ℕ` for `0 < r < 1`. -/
-def geomWeight (r : ℝ) (n : ℕ) : ℝ := (1 - r) * r ^ n
+@[expose] def geomWeight (r : ℝ) (n : ℕ) : ℝ := (1 - r) * r ^ n
 
 theorem geomWeight_pos {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (n : ℕ) :
     0 < geomWeight r n := mul_pos (sub_pos.mpr hr1) (pow_pos hr0 n)
@@ -1418,7 +1432,7 @@ theorem geomWeight_hasSum {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
 
 /-- A lazy reflected nearest-neighbor random walk on `ℕ` reversible with respect to
 `geomWeight (1 / 2)` (`2⁻¹ * (1 / 2)^n`). -/
-def lazyReflectedWalk (i j : ℕ) : ℝ :=
+@[expose] def lazyReflectedWalk (i j : ℕ) : ℝ :=
   if j = i + 1 then 1 / 4
   else if i = j + 1 then 1 / 2
   else if j = i then (if i = 0 then 3 / 4 else 1 / 4)
@@ -1465,22 +1479,18 @@ theorem lazyReflectedWalk_isReversible :
     IsReversible lazyReflectedWalk (geomWeight (1 / 2)) := by
   intro i j; dsimp [geomWeight, lazyReflectedWalk]
   by_cases h1 : j = i + 1
-  · subst h1
-    have ha : ¬ i = i + 1 + 1 := by omega
-    simp only [↓reduceIte, ha, pow_succ]; ring
+  · subst h1; simp only [↓reduceIte, show ¬ i = i + 1 + 1 by omega, pow_succ]; ring
   · by_cases h2 : i = j + 1
-    · subst h2
-      simp only [h1, ↓reduceIte, pow_succ]; ring
+    · subst h2; simp only [h1, ↓reduceIte, pow_succ]; ring
     · by_cases h3 : j = i
       · subst h3; rfl
-      · have h4 : ¬ i = j := Ne.symm h3
-        simp only [h1, h2, h3, h4, ↓reduceIte, mul_zero]
+      · simp only [h1, h2, h3, Ne.symm h3, ↓reduceIte, mul_zero]
 
-theorem lazyReflectedWalk_isAperiodicDiag : IsAperiodicDiag lazyReflectedWalk := by
-  intro i; dsimp [lazyReflectedWalk]
-  have h1 : ¬ i = i + 1 := by omega
-  simp only [h1, ↓reduceIte]
-  split_ifs <;> norm_num
+theorem lazyReflectedWalk_isAperiodicDiag : IsAperiodicDiag lazyReflectedWalk := fun i ↦ by
+  dsimp [lazyReflectedWalk]; split_ifs <;> first | omega | norm_num
+
+theorem lazyReflectedWalk_isAperiodic : IsAperiodic lazyReflectedWalk :=
+  lazyReflectedWalk_isAperiodicDiag.isAperiodic
 
 end NonVacuityWitness
 end

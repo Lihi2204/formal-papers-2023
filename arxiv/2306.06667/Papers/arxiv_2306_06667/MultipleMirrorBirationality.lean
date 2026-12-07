@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Doron Gepner,
    "Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of
-   the same weighted projective space", arXiv:2306.06667 (v1), https://arxiv.org/abs/2306.06667v1,
+   the same weighted projective space", arXiv:2306.06667 (v2), https://arxiv.org/abs/2306.06667v2,
    DOI: https://doi.org/10.1016/j.nuclphysb.2023.116313. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -38,7 +38,7 @@ import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Integral
 /-!
 # Birationality of Berglund--Hübsch--Krawitz Multiple Mirrors
 
-Formalization of Section 3 of Belavin and Gepner (`arXiv:2306.06667v1`, `main.tex:333-401`),
+Formalization of Section 3 of Belavin and Gepner (`arXiv:2306.06667v2`, `main.tex:333-401`),
 together with explicit Section 3 errata counterexamples evaluated on Section 5's Chain--Loop pair:
 
 1. **Rational mirror monomial matrix**: $Q = (M_2^{\mathsf{T}})^{-1} M_1^{\mathsf{T}} =
@@ -57,7 +57,7 @@ together with explicit Section 3 errata counterexamples evaluated on Section 5's
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.06667v1`, Section 3, lines 333--401, and
+- `main.tex` (`arXiv:2306.06667v2`, Section 3, lines 333--401, and
   Section 5, lines 459--467).
 
 ## Formalization Notes

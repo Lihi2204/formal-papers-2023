@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import Papers.arxiv_2312_17095.SwapAlgebra
 # Complemented Subsets
 
 Formalization of Section 4 ("Complemented subsets") of Iosif Petrakis,
-"Topologies of open complemented subsets" (`arXiv:2312.17095v1`), covering overlapping and
+"Topologies of open complemented subsets" (`arXiv:2312.17095v2`), covering overlapping and
 positively disjoint extensional subsets (`ExtSubset.Overlaps`, `ExtSubset.Disj`), complemented
 subsets (`CompSubset`) with their partial order, equivalence, domain, characteristic function, and
 tightness/totality notions, empty-disjointness criteria, first-algebra operations,

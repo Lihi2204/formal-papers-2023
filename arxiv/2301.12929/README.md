@@ -1,16 +1,18 @@
 # Can Persistent Homology Provide an Efficient Alternative for Evaluation of Knowledge Graph Completion Methods?
 
-Lean 4 formalization of Anson Bastos, Kuldeep Singh, Abhishek Nadgeri, Johannes Hoffart, Toyotaro Suzumura, and Manish Singh, *"Can Persistent Homology provide an efficient alternative for Evaluation of Knowledge Graph Completion Methods?"*, `arXiv:2301.12929v1` (2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Anson Bastos, Kuldeep Singh, Abhishek Nadgeri, Johannes Hoffart, Toyotaro Suzumura, and Manish Singh, *"Can Persistent Homology provide an efficient alternative for Evaluation of Knowledge Graph Completion Methods?"*, `arXiv:2301.12929v2` (2023).
 
 ## Formalization Notes
 
-The notes below record two mathematical statement clarifications identified during the formalization of Anson Bastos, Kuldeep Singh, Abhishek Nadgeri, Johannes Hoffart, Toyotaro Suzumura, and Manish Singh, *"Can Persistent Homology provide an efficient alternative for Evaluation of Knowledge Graph Completion Methods?"*, `arXiv:2301.12929v1`.
+The notes below record two mathematical statement clarifications identified during the formalization of Anson Bastos, Kuldeep Singh, Abhishek Nadgeri, Johannes Hoffart, Toyotaro Suzumura, and Manish Singh, *"Can Persistent Homology provide an efficient alternative for Evaluation of Knowledge Graph Completion Methods?"*, `arXiv:2301.12929v2`.
 
 ---
 
 ### 1. Half-Line Orientation, Derivative Signs, Fixed-Variance Condition, and Cutoff Bounds in Lemma 4.1 / Theorem 4.3
 
-- **Source location**: `main.tex` (`arXiv:2301.12929v1`), Section 4.2.4 (lines 443–465, Lemma 4.1 and Theorem 4.3) and Section 8.2 (lines 888–932 and 1065–1067, Lemma 8.1 and Theorem 8.1).
+- **Source location**: `main.tex` (`arXiv:2301.12929v2`), Section 4.2.4 (lines 443–465, Lemma 4.1 and Theorem 4.3) and Section 8.2 (lines 888–932 and 1065–1067, Lemma 8.1 and Theorem 8.1).
 - **Statement notes**:
   1. **Half-line orientation and notation**: At lines 444–450 and 896, $D^+$ ($\mu$) denotes the positive-triple score distribution and $D^-$ ($\nu$) denotes the negative-triple score distribution, with $\mathrm{ER}(a) = \int_a^\infty D^-(x)\,dx$ and $\mathrm{PERM} = \int_{-\infty}^\infty D^+(x)\,\mathrm{ER}(x)\,dx$ (lines 455 and 891 inadvertently swap the labels $m_\nu$ and $m_\mu$). On the upper half-line $m_\mu \le m_\nu$, deviating $m_\nu$ above $m_\mu$ strictly increases both $\mathcal{KP}$ and $\mathrm{PERM}$ (and $\mathbb{E}[\mathrm{MR}]$), while strictly decreasing $\mathbb{E}[\mathrm{MRR}]$ and $\mathbb{E}[\mathrm{Hits@}N]$ (for $1 \le N \le M$). Conversely, on the lower half-line $m_\nu \le m_\mu$ (where positive triple scores exceed negative triple scores in expectation), deviating $m_\nu$ further below $m_\mu$ strictly *increases* $\mathcal{KP}$ while strictly *decreasing* $\mathrm{PERM}$ and $\mathbb{E}[\mathrm{MR}]$ (and strictly *increasing* $1 - \mathrm{PERM}$, $\mathbb{E}[\mathrm{MRR}]$, and $\mathbb{E}[\mathrm{Hits@}N]$).
   2. **Partial derivative signs**: Line 911 asserts $\partial \mathrm{PERM}/\partial \Sigma_\nu \le 0$ unconditionally, whereas for Gaussian laws with $v_\mu + v_\nu > 0$ the exact derivative is
@@ -28,7 +30,7 @@ The notes below record two mathematical statement clarifications identified duri
 
 ### 2. Isotropic vs. Unequal Noise Variances and Density Substitution in Theorem 4.4 / Theorem 8.2
 
-- **Source location**: `main.tex` (`arXiv:2301.12929v1`), Section 4.2.4 (lines 466–470, Theorem 4.4) and Section 8.2 (lines 1073–1113 and 1171, Theorem 8.2).
+- **Source location**: `main.tex` (`arXiv:2301.12929v2`), Section 4.2.4 (lines 466–470, Theorem 4.4) and Section 8.2 (lines 1073–1113 and 1171, Theorem 8.2).
 - **Statement notes**:
   1. **Unequal additive noise counterexamples ($W_2$ and $W_1$)**: Under *isotropic* additive zero-mean Gaussian noise ($\Sigma_{\mu_2} = \Sigma_{\mu_1} + \varepsilon I$, $\Sigma_{\nu_2} = \Sigma_{\nu_1} + \varepsilon I$ with common $\varepsilon \ge 0$) on positive diagonal covariances, the relative contraction bound holds with the sharper exponent $1/2$ (`stability_kp_univariate_isotropic_sqrt`, `stability_kp_multivariate_diagonal_isotropic_sqrt`), which implies the stated exponent $3/2$ in 1D (`thm_stability_kp_univariate_isotropic`) and $d/2 + 1$ in $d$ dimensions (`thm_stability_kp_multivariate_diagonal_isotropic`). However, when positive and negative score distributions receive *unequal* additive zero-mean noise ($\varepsilon_\mu \ne \varepsilon_\nu$), the relative bound $\Delta \mathcal{KP}/\mathcal{KP} \le \max(1 - |\Sigma_{\mu_1}\Sigma_{\mu_2}^{-1}|^{3/2}, 1 - |\Sigma_{\nu_1}\Sigma_{\nu_2}^{-1}|^{3/2})$ can fail for both $W_2$ and $W_1$ (and for both signed $\mathcal{KP}_1 - \mathcal{KP}_2$ and $|\mathcal{KP}_1 - \mathcal{KP}_2|$).
   2. **Proof-sketch determinant factor**: At line 1104 of `main.tex`, the compiled sketch substitutes $d\mu_1(x) = \det(\mathrm{diag}(-\mu_1 \Sigma_{\mu_1}^{-1}(x - m_{\mu_1})))\,dx$. In 1D, this factor equals the derivative $\mu_1'(x)$ of the Gaussian density rather than $\mu_1(x)$ itself, vanishing at $x = m_{\mu_1}$ and becoming strictly negative for $x > m_{\mu_1}$.
@@ -43,7 +45,7 @@ The notes below record two mathematical statement clarifications identified duri
 - **Title**: *Can Persistent Homology provide an efficient alternative for Evaluation of Knowledge Graph Completion Methods?*
 - **Author(s)**: Anson Bastos, Kuldeep Singh, Abhishek Nadgeri, Johannes Hoffart, Toyotaro Suzumura, Manish Singh
 - **Copyright**: Copyright © 2023 the author(s) (`\copyrightyear{2023}` in source TeX)
-- **Source**: https://arxiv.org/abs/2301.12929 (`arXiv:2301.12929v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2301.12929 (`arXiv:2301.12929v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -53,7 +55,7 @@ The notes below record two mathematical statement clarifications identified duri
 - **Axioms**: Every definition, theorem, lemma, counterexample, and witness in this formalization is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Namespace**: All declarations are isolated inside `namespace Papers.arxiv_2301_12929` and re-exported from `Papers.arxiv_2301_12929` (`Papers/arxiv_2301_12929.lean`).
 - **Canonical carriers**: Definitions and theorems use canonical `SimpleGraph`, `PreAbstractSimplicialComplex`, `SimpleGraph.cliqueComplex`, `MeasureTheory.sphericalSlicedWassersteinEDist`, `TauCeti.wassersteinEDist`, `ProbabilityTheory.gaussianReal`, `ProbabilityTheory.multivariateGaussian`, `TauCeti.Probability.empiricalMeasureOfFintype`, and `PaperLib` Gaussian Bures–Wasserstein results.
-- **Mathematical scope**: All mathematical definitions, lemmas, and theorems in Sections 3, 4.1–4.2.4, and Section 8.2 of `arXiv:2301.12929v1` are formalized. Empirical benchmark evaluation tables, GPU timing runs, and carbon-footprint experiments (Sections 5–6 and Section 8.1) are outside the mathematical theorem scope. Where the source text leaves half-line orientations, fixed-variance hypotheses, `Hits@N` cutoff bounds, or isotropic-noise conditions implicit, the formalization states the sharp amended hypotheses and provides compiling counterexamples in `## Formalization Notes`.
+- **Mathematical scope**: All mathematical definitions, lemmas, and theorems in Sections 3, 4.1–4.2.4, and Section 8.2 of `arXiv:2301.12929v2` are formalized. Empirical benchmark evaluation tables, GPU timing runs, and carbon-footprint experiments (Sections 5–6 and Section 8.1) are outside the mathematical theorem scope. Where the source text leaves half-line orientations, fixed-variance hypotheses, `Hits@N` cutoff bounds, or isotropic-noise conditions implicit, the formalization states the sharp amended hypotheses and provides compiling counterexamples in `## Formalization Notes`.
 
 ## Module Structure
 

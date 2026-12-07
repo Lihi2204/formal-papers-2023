@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James H. Davenport, Matthew England, Scott
    McCallum, Ali K. Uncu, "Iterated Resultants and Rational Functions in Real Quantifier
-   Elimination", arXiv:2312.16210 (v1), https://arxiv.org/abs/2312.16210, DOI:
+   Elimination", arXiv:2312.16210 (v2), https://arxiv.org/abs/2312.16210, DOI:
    https://doi.org/10.1007/s11786-025-00606-4. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,6 +18,7 @@ public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 public import Papers.arxiv_2312_16210.EquationalConstraints
 public import TauCeti.Algebra.MvPolynomial.Equiv
 
+import Papers.arxiv_2312_16210.BezoutNonvanishing
 import Mathlib.Algebra.MvPolynomial.Degrees
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 import Mathlib.Algebra.Polynomial.Degree.Domain
@@ -31,17 +32,16 @@ import TauCeti.RingTheory.Polynomial.Resultant.Basic
 /-!
 # Equational Projection Complexity, Worked System, and Bézout Detection
 
-Formalization of Subsections 4.2, 4.4,
-4.5, and 4.6 of Davenport, England,
+Formalization of Subsections 4.2, 4.4, 4.6, and 4.7 of Davenport, England,
 McCallum, and Uncu, *Iterated Resultants and Rational Functions in Real Quantifier Elimination*
-(`arXiv:2312.16210v1`), strictly under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2312.16210v2`), strictly under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
-## Formalization Notes (`arXiv:2312.16210v1`)
+## Formalization Notes (`arXiv:2312.16210v2`)
 
-* Equation (4.4) (`\label{eq:setting3}`, line 346) writes `8(d^4 - d^2)` instead of `8d^4 - 4d^2`
+* Equation (4.4) (line 346) writes `8(d^4 - d^2)` instead of `8d^4 - 4d^2`
   (counterexample `eqSetting3_discr_counterexample`, repair `eqSetting3_stage2_bounds`).
-* Equations (4.5) and (4.6) (`\label{eq:setting4}` line 350, `\label{eq:setting5}` line 462) write
+* Equations (4.5) and (4.6) (lines 350 and 462) write
   `128(d^8 - d^4)` instead of `128d^8 - 16d^4` (counterexamples `eqSetting4_discr_counterexample`
   and `eqSetting_stage3_and_iter_gap`, repair `eqSetting4_and_5_stage3_bounds`).
 * Lines 352 and 458 write `\mathcal{O}((2d) d^{2^k})` for `2^{2^k - 1} d^{2^k}`
@@ -108,7 +108,7 @@ private lemma natDegree_cubic_eq_three {A : Type*} [CommRing A] {c₃ c₂ c₁ 
       Polynomial.C c₁ * Polynomial.X + Polynomial.C c₀).natDegree = 3 :=
   Polynomial.natDegree_eq_of_le_of_coeff_ne_zero (by compute_degree!) (by simp [hc₃])
 
-/-! ### 1. Degree-Growth Recurrences and Stage Bounds (Subsections 4.2 & 4.5) -/
+/-! ### 1. Degree-Growth Recurrences and Stage Bounds (Subsections 4.2 & 4.6) -/
 
 /-- One equational CAD projection step (`m` polynomials `↦ 2 * m - 1` polynomials). -/
 noncomputable def eqProjStep {S : Type*} [CommRing S] {n m : ℕ} (hm : 1 ≤ m)
@@ -336,7 +336,7 @@ theorem degreeOf_eqProjIter_le {S : Type*} [CommRing S] :
     exact degreeOf_eqProjIter_le (n := n) (m := 2 * m - 1) (d := 2 * d ^ 2)
       (by omega) k (eqProjStep hm P) hQ _ v
 
-/-- **Asymptotic comparison (Subsection 4.5, line 458)**: for `k ≥ 2` and `d ≥ 1`, both the
+/-- **Asymptotic comparison (Subsection 4.6, line 458)**: for `k ≥ 2` and `d ≥ 1`, both the
 Bézout bound `d^k` and Dixon bound `k! * d^k` are strictly below `degIter d k`. -/
 theorem bezout_and_dixon_lt_degIter {d k : ℕ} (hd : 1 ≤ d) (hk : 2 ≤ k) :
     d ^ k ≤ k.factorial * d ^ k ∧ k.factorial * d ^ k < degIter d k := by
@@ -655,7 +655,7 @@ noncomputable def sec4G3 : MvPolynomial (Fin 3) ℤ := mvResLast sec4Poly1 sec4P
 noncomputable def sec4H1 : MvPolynomial (Fin 2) ℤ := mvResLast sec4G1 sec4G2
 /-- Multivariate-resultant Stage-2 pivot `ĥ₁ = res_{w, z}(f₁, f₂, f₃) ∈ ℤ[x, y]`. -/
 noncomputable def sec4H1Hat : MvPolynomial (Fin 2) ℤ :=
-  mvMultiResLast (s := 2) (r := 2) ![3, 3, 3] (by decide) ![sec4Poly1, sec4Poly2, sec4Poly3]
+  mvMultiResLast (s := 2) (r := 2) ![3, 1, 3] (by decide) ![sec4Poly1, sec4Poly2, sec4Poly3]
 
 private lemma resultant_cubic_linear {R : Type*} [CommRing R] (c₃ c₂ c₁ c₀ a b : R) :
     (Polynomial.C c₃ * Polynomial.X ^ 3 + Polynomial.C c₂ * Polynomial.X ^ 2 +
@@ -858,28 +858,47 @@ theorem sec4_equationalConstraints :
       degreeOf_last_pos_of_eval_ne ![0, 0] (t₁ := 0) (t₂ := 1)
         (by simp only [mapR, eval_map]; rw [sec4G1_eq]; simp))
   have hh1hat_ec : IsEquationalConstraint Φ₂ (mapR sec4H1Hat) := by
-    have hmap_multi : mapR sec4H1Hat = mvMultiResLast (s := 2) (r := 2) ![3, 3, 3] (by decide)
+    have hmap_multi : mapR sec4H1Hat = mvMultiResLast (s := 2) (r := 2) ![3, 1, 3] (by decide)
         ![mapR sec4Poly1, mapR sec4Poly2, mapR sec4Poly3] := by
       rw [sec4H1Hat, mvMultiResLast_def, mvMultiResLast_def]
       change MvPolynomial.map (Int.castRingHom ℝ)
         (MvPolynomial.affineMultivariateResultant _ _ _) = _
       rw [MvPolynomial.map_affineMultivariateResultant]
       congr 1; funext k; fin_cases k <;> exact (splitLastEquiv_map _ 2 2 _).symm
-    have ⟨h1, h2, h3, _⟩ := sec4Polys_totalDegree
-    have hm := isEquationalConstraint_mvMultiResLast (s := 2) (r := 2) (Φ := Φ₄) (d := ![3, 3, 3])
+    have ⟨h1, _, h3, _⟩ := sec4Polys_totalDegree
+    have h2_split : (splitLastEquiv ℝ 2 2 (mapR sec4Poly2)).totalDegree ≤ 1 := by
+      have hx0 : (0 : Fin 4) = Fin.castAdd 2 (0 : Fin 2) := by decide
+      have hx1 : (1 : Fin 4) = Fin.castAdd 2 (1 : Fin 2) := by decide
+      have hx2 : (2 : Fin 4) = Fin.natAdd 2 (0 : Fin 2) := by decide
+      have hx3 : (3 : Fin 4) = Fin.natAdd 2 (1 : Fin 2) := by decide
+      have hsplit : splitLastEquiv ℝ 2 2 (mapR sec4Poly2) =
+          C (X 0 ^ 3 + X 1 ^ 3) + X 0 * C (X 1 - 1) + X 1 * C (X 0) := by
+        simp only [mapR, sec4Poly2, map_add, map_sub, map_mul, map_pow, map_one,
+          MvPolynomial.map_X, hx0, hx1, hx2, hx3, splitLastEquiv_X_castAdd,
+          splitLastEquiv_X_natAdd]
+      have hx' : ∀ i : Fin 2,
+          (X i : MvPolynomial (Fin 2) (MvPolynomial (Fin 2) ℝ)).totalDegree ≤ 1 :=
+        fun _ ↦ by simp
+      have hc' : ∀ p : MvPolynomial (Fin 2) ℝ,
+          (C p : MvPolynomial (Fin 2) (MvPolynomial (Fin 2) ℝ)).totalDegree ≤ 0 :=
+        fun _ ↦ by simp
+      rw [hsplit]
+      exact (td_add (td_add (hc' _) (td_mul (hx' 0) (hc' _)))
+        (td_mul (hx' 1) (hc' _))).trans (by decide)
+    have hm := isEquationalConstraint_mvMultiResLast (s := 2) (r := 2) (Φ := Φ₄) (d := ![3, 1, 3])
       (by decide) (f := ![mapR sec4Poly1, mapR sec4Poly2, mapR sec4Poly3])
       (fun k ↦ by fin_cases k <;> [exact hf1; exact hf2; exact hf3])
       (fun k ↦ by
         fin_cases k
         · exact (totalDegree_splitLastEquiv_le _).trans ((totalDegree_map_le' _ _).trans h1.le)
-        · exact (totalDegree_splitLastEquiv_le _).trans ((totalDegree_map_le' _ _).trans h2.le)
+        · exact h2_split
         · exact (totalDegree_splitLastEquiv_le _).trans ((totalDegree_map_le' _ _).trans h3.le))
     rw [hmap_multi, isEquationalConstraint_iff]; intro x'' ⟨z, w, hw⟩
     refine (isEquationalConstraint_iff _ _).1 hm x'' ⟨![z, w], ?_⟩
     rwa [show Fin.append x'' ![z, w] = Fin.snoc (Fin.snoc x'' z) w by ext i; fin_cases i <;> rfl]
   exact ⟨hg1_ec, hg2_ec, hh1_ec, hh1hat_ec⟩
 
-/-! ### 3. Subsection 4.6: Detecting Spurious Factors via Bézout -/
+/-! ### 3. Subsection 4.7: Detecting Spurious Factors via Bézout -/
 
 /-- **Bézout criterion (line 477)**: if `B ≠ 0` (`B.natDegree ≤ D`), no `p` with `D < p.natDegree`
 divides `B`. -/
@@ -908,24 +927,50 @@ theorem not_dvd_of_bezout_bound_tightened {K ι : Type*} [Field K] {s : Finset �
     Polynomial.natDegree_prod s g (fun i hi ↦ ne_zero_of_dvd_ne_zero hB0 (hgB i hi))] at hdeg
   omega
 
-/-- First Subsection 4.6 degree-5 polynomial `f` (line 482). -/
+/-- First Subsection 4.7 degree-5 polynomial `f` (line 482). -/
 noncomputable def sec4DetectF : MvPolynomial (Fin 3) ℤ := -34 * X 0 ^ 2 * X 2 ^ 3 - 20 * X 1 ^ 5 +
   7 * X 0 ^ 2 * X 1 ^ 2 - 43 * X 1 ^ 3 * X 2 + 63 * X 0 + 16 * X 2
-/-- Second Subsection 4.6 degree-5 polynomial `g` (line 483). -/
+/-- Second Subsection 4.7 degree-5 polynomial `g` (line 483). -/
 noncomputable def sec4DetectG : MvPolynomial (Fin 3) ℤ :=
   13 * X 0 * X 2 ^ 4 - 27 * X 2 ^ 4 - 21 * X 0 * X 1 ^ 2 + 30 * X 1 * X 2 - 42 * X 0 - 81
-/-- Third Subsection 4.6 degree-5 polynomial `h` (line 484). -/
+/-- Third Subsection 4.7 degree-5 polynomial `h` (line 484). -/
 noncomputable def sec4DetectH : MvPolynomial (Fin 3) ℤ := -65 * X 0 * X 2 ^ 4 + 13 * X 2 ^ 5 +
   30 * X 0 ^ 3 * X 2 + 17 * X 0 * X 1 ^ 3 + 25 * X 1 * X 2 + 78
 
-/-- `sec4DetectF`, `sec4DetectG`, `sec4DetectH` each have total degree `5` (Bézout bound `125`),
-marking a degree-`378` factor of `A` spurious (`¬ p ∣ B`) while degree `89 ≤ 125`. -/
-theorem sec4Detect_example :
-    sec4DetectF.totalDegree = 5 ∧ sec4DetectG.totalDegree = 5 ∧ sec4DetectH.totalDegree = 5 ∧
-      sec4DetectF.totalDegree * sec4DetectG.totalDegree * sec4DetectH.totalDegree = 125 ∧
-      ∀ {K : Type*} [Field K] {A B p q : Polynomial K},
-        B ≠ 0 → B.natDegree ≤ 125 → p ∣ A → q ∣ A → p.natDegree = 378 → q.natDegree = 89 →
-        (p ∣ A ∧ ¬ p ∣ B) ∧ (q ∣ A ∧ q.natDegree ≤ 125) := by
+/-- Iterated resultant `res_y(res_z(f, g), res_z(f, h)) ∈ ℤ[x]` for the Subsection 4.7 example. -/
+noncomputable def sec4DetectIterRes : MvPolynomial (Fin 1) ℤ :=
+  mvResLast (mvResLast sec4DetectF sec4DetectG) (mvResLast sec4DetectF sec4DetectH)
+
+/-- Multivariate resultant `res_{y, z}(f, g, h) ∈ ℤ[x]` for the Subsection 4.7 example. -/
+noncomputable def sec4DetectMultiRes : MvPolynomial (Fin 1) ℤ :=
+  mvMultiResLast (s := 1) (r := 2) ![5, 4, 5] (by decide)
+    ![sec4DetectF, sec4DetectG, sec4DetectH]
+
+theorem sec4DetectF_def : sec4DetectF = -34 * X 0 ^ 2 * X 2 ^ 3 - 20 * X 1 ^ 5 +
+    7 * X 0 ^ 2 * X 1 ^ 2 - 43 * X 1 ^ 3 * X 2 + 63 * X 0 + 16 * X 2 := by rfl
+theorem sec4DetectG_def : sec4DetectG = 13 * X 0 * X 2 ^ 4 - 27 * X 2 ^ 4 -
+    21 * X 0 * X 1 ^ 2 + 30 * X 1 * X 2 - 42 * X 0 - 81 := by rfl
+theorem sec4DetectH_def : sec4DetectH = -65 * X 0 * X 2 ^ 4 + 13 * X 2 ^ 5 +
+    30 * X 0 ^ 3 * X 2 + 17 * X 0 * X 1 ^ 3 + 25 * X 1 * X 2 + 78 := by rfl
+theorem sec4DetectIterRes_def : sec4DetectIterRes =
+    mvResLast (mvResLast sec4DetectF sec4DetectG) (mvResLast sec4DetectF sec4DetectH) := by rfl
+theorem sec4DetectMultiRes_def : sec4DetectMultiRes =
+    mvMultiResLast (s := 1) (r := 2) ![5, 4, 5] (by decide)
+      ![sec4DetectF, sec4DetectG, sec4DetectH] := by rfl
+
+private lemma sec4Detect_nonvanishing_aux :
+    sec4DetectIterRes ≠ 0 ∧ sec4DetectMultiRes ≠ 0 ∧
+      (elimLast (mvResLast sec4DetectF sec4DetectG)).natDegree = 20 :=
+  sec4Detect_nonvanishing_of_eq sec4DetectF sec4DetectG sec4DetectH rfl rfl rfl
+
+/-- Both the iterated resultant `sec4DetectIterRes` and the multivariate resultant
+`sec4DetectMultiRes` of `(sec4DetectF, sec4DetectG, sec4DetectH)` are unconditionally nonzero in
+`ℤ[x]`. -/
+theorem sec4Detect_nonvanishing : sec4DetectIterRes ≠ 0 ∧ sec4DetectMultiRes ≠ 0 :=
+  ⟨sec4Detect_nonvanishing_aux.1, sec4Detect_nonvanishing_aux.2.1⟩
+
+private lemma sec4Detect_totalDegrees :
+    sec4DetectF.totalDegree = 5 ∧ sec4DetectG.totalDegree = 5 ∧ sec4DetectH.totalDegree = 5 := by
   have hx : ∀ i : Fin 3, (X i : MvPolynomial (Fin 3) ℤ).totalDegree ≤ 1 := fun _ ↦ by simp
   have hF_le : sec4DetectF.totalDegree ≤ 5 := (td_add (td_add (td_sub (td_add (td_sub
     (td_mul (td_mul (td_neg (td_ofNat 34)) (td_pow (hx 0))) (td_pow (hx 2)))
@@ -962,9 +1007,158 @@ theorem sec4Detect_example :
           13 * Polynomial.X ^ 5 + 78 by simp [sec4DetectH],
         ← map_ofNat Polynomial.C 13, ← map_ofNat Polynomial.C 78]
       simp [Polynomial.coeff_X_pow])
-  exact ⟨le_antisymm hF_le hF_ge, le_antisymm hG_le hG_ge, le_antisymm hH_le hH_ge,
-    by rw [le_antisymm hF_le hF_ge, le_antisymm hG_le hG_ge, le_antisymm hH_le hH_ge],
-    fun hB0 hBdeg hpA hqA _ _ ↦
-      ⟨⟨hpA, not_dvd_of_bezout_bound hB0 hBdeg (by omega)⟩, ⟨hqA, by omega⟩⟩⟩
+  exact ⟨le_antisymm hF_le hF_ge, le_antisymm hG_le hG_ge, le_antisymm hH_le hH_ge⟩
+
+/-- Both the iterated resultant `sec4DetectIterRes` and the multivariate resultant
+`sec4DetectMultiRes` of `(sec4DetectF, sec4DetectG, sec4DetectH)` are implicit equational
+constraints of `{f = 0 ∧ g = 0 ∧ h = 0}` after eliminating `z` and `y`. -/
+theorem sec4Detect_equationalConstraints :
+    let mapR {m : ℕ} (p : MvPolynomial (Fin m) ℤ) : MvPolynomial (Fin m) ℝ :=
+      MvPolynomial.map (Int.castRingHom ℝ) p
+    let Φ₃ : (Fin 3 → ℝ) → Prop := fun v ↦
+      eval v (mapR sec4DetectF) = 0 ∧ eval v (mapR sec4DetectG) = 0 ∧
+        eval v (mapR sec4DetectH) = 0
+    let Φ₁ : (Fin 1 → ℝ) → Prop := fun x ↦ ∃ y z : ℝ, Φ₃ ![x 0, y, z]
+    IsEquationalConstraint Φ₁ (mapR sec4DetectIterRes) ∧
+      IsEquationalConstraint Φ₁ (mapR sec4DetectMultiRes) := by
+  intro mapR Φ₃ Φ₁
+  have hf : IsEquationalConstraint Φ₃ (mapR sec4DetectF) :=
+    (isEquationalConstraint_iff _ _).2 fun _ h ↦ h.1
+  have hg : IsEquationalConstraint Φ₃ (mapR sec4DetectG) :=
+    (isEquationalConstraint_iff _ _).2 fun _ h ↦ h.2.1
+  have hh : IsEquationalConstraint Φ₃ (mapR sec4DetectH) :=
+    (isEquationalConstraint_iff _ _).2 fun _ h ↦ h.2.2
+  have hmap_res : ∀ {m : ℕ} (p q : MvPolynomial (Fin (m + 1)) ℤ),
+      mapR (mvResLast p q) = mvResLast (mapR p) (mapR q) := fun {m} p q ↦ by
+    let φ : MvPolynomial (Fin m) ℤ →+* MvPolynomial (Fin m) ℝ :=
+      MvPolynomial.map (Int.castRingHom ℝ)
+    have hinj : Function.Injective φ := MvPolynomial.map_injective _ Int.cast_injective
+    have he : ∀ r : MvPolynomial (Fin (m + 1)) ℤ, elimLast (mapR r) = (elimLast r).map φ :=
+      fun r ↦ by
+        rw [elimLast_def, elimLast_def]
+        exact MvPolynomial.finSuccEquiv'_map (Int.castRingHom ℝ) (Fin.last _) r
+    rw [mvResLast_def, mvResLast_def, he p, he q, Polynomial.natDegree_map_eq_of_injective hinj,
+      Polynomial.natDegree_map_eq_of_injective hinj, Polynomial.resultant_map_map]
+  have hd_f : 0 < (mapR sec4DetectF).degreeOf (Fin.last 2) :=
+    degreeOf_last_pos_of_eval_ne ![0, 0] (t₁ := 0) (t₂ := 1) (by simp [mapR, sec4DetectF])
+  let Φ₂ : (Fin 2 → ℝ) → Prop := fun v' ↦ ∃ z : ℝ, Φ₃ (Fin.snoc v' z)
+  have hfg_ec : IsEquationalConstraint Φ₂ (mapR (mvResLast sec4DetectF sec4DetectG)) :=
+    (hmap_res sec4DetectF sec4DetectG) ▸ isEquationalConstraint_mvResLast hf hg (Or.inl hd_f)
+  have hfh_ec : IsEquationalConstraint Φ₂ (mapR (mvResLast sec4DetectF sec4DetectH)) :=
+    (hmap_res sec4DetectF sec4DetectH) ▸ isEquationalConstraint_mvResLast hf hh (Or.inl hd_f)
+  have hfg_deg : 0 < (mapR (mvResLast sec4DetectF sec4DetectG)).degreeOf (Fin.last 1) := by
+    rw [← natDegree_elimLast, elimLast_def, MvPolynomial.finSuccEquiv'_map,
+      Polynomial.natDegree_map_eq_of_injective (MvPolynomial.map_injective _ Int.cast_injective),
+      ← elimLast_def, sec4Detect_nonvanishing_aux.2.2]
+    decide
+  have hiter_ec : IsEquationalConstraint Φ₁ (mapR sec4DetectIterRes) := by
+    have hm := (hmap_res (mvResLast sec4DetectF sec4DetectG) (mvResLast sec4DetectF sec4DetectH)) ▸
+      isEquationalConstraint_mvResLast hfg_ec hfh_ec (Or.inl hfg_deg)
+    rw [isEquationalConstraint_iff]; intro x ⟨y, z, hyz⟩
+    refine (isEquationalConstraint_iff _ _).1 hm x ⟨y, z, ?_⟩
+    rwa [show Fin.snoc (Fin.snoc x y) z = ![x 0, y, z] by ext i; fin_cases i <;> rfl]
+  have hmulti_ec : IsEquationalConstraint Φ₁ (mapR sec4DetectMultiRes) := by
+    have hmap_multi : mapR sec4DetectMultiRes =
+        mvMultiResLast (s := 1) (r := 2) ![5, 4, 5] (by decide)
+          ![mapR sec4DetectF, mapR sec4DetectG, mapR sec4DetectH] := by
+      rw [sec4DetectMultiRes, mvMultiResLast_def, mvMultiResLast_def]
+      change MvPolynomial.map (Int.castRingHom ℝ)
+        (MvPolynomial.affineMultivariateResultant _ _ _) = _
+      rw [MvPolynomial.map_affineMultivariateResultant]
+      congr 1; funext k; fin_cases k <;> exact (splitLastEquiv_map _ 1 2 _).symm
+    obtain ⟨hF_eq, _, hH_eq⟩ := sec4Detect_totalDegrees
+    have hG_split : (splitLastEquiv ℝ 1 2 (mapR sec4DetectG)).totalDegree ≤ 4 := by
+      have hx0 : (0 : Fin 3) = Fin.castAdd 2 (0 : Fin 1) := by decide
+      have hx1 : (1 : Fin 3) = Fin.natAdd 1 (0 : Fin 2) := by decide
+      have hx2 : (2 : Fin 3) = Fin.natAdd 1 (1 : Fin 2) := by decide
+      have hsplit : splitLastEquiv ℝ 1 2 (mapR sec4DetectG) =
+          C (13 * X 0 - 27) * X 1 ^ 4 - C (21 * X 0) * X 0 ^ 2 +
+            C 30 * X 0 * X 1 - C (42 * X 0 + 81) := by
+        simp only [mapR, sec4DetectG, map_add, map_sub, map_mul, map_pow, map_ofNat,
+          MvPolynomial.map_X, hx0, hx1, hx2, splitLastEquiv_X_castAdd, splitLastEquiv_X_natAdd]
+        ring
+      have hx' : ∀ i : Fin 2,
+          (X i : MvPolynomial (Fin 2) (MvPolynomial (Fin 1) ℝ)).totalDegree ≤ 1 := fun _ ↦ by simp
+      have hc' : ∀ p : MvPolynomial (Fin 1) ℝ,
+          (C p : MvPolynomial (Fin 2) (MvPolynomial (Fin 1) ℝ)).totalDegree ≤ 0 := fun _ ↦ by simp
+      rw [hsplit]
+      exact (td_sub (td_add (td_sub (td_mul (hc' _) (td_pow (hx' 1)))
+        (td_mul (hc' _) (td_pow (hx' 0)))) (td_mul (td_mul (hc' _) (hx' 0)) (hx' 1)))
+        (hc' _)).trans (by decide)
+    have hm := isEquationalConstraint_mvMultiResLast (s := 1) (r := 2) (Φ := Φ₃) (d := ![5, 4, 5])
+      (by decide) (f := ![mapR sec4DetectF, mapR sec4DetectG, mapR sec4DetectH])
+      (fun k ↦ by fin_cases k <;> [exact hf; exact hg; exact hh])
+      (fun k ↦ by
+        fin_cases k
+        · exact (totalDegree_splitLastEquiv_le _).trans ((totalDegree_map_le' _ _).trans hF_eq.le)
+        · exact hG_split
+        · exact (totalDegree_splitLastEquiv_le _).trans ((totalDegree_map_le' _ _).trans hH_eq.le))
+    rw [hmap_multi, isEquationalConstraint_iff]; intro x ⟨y, z, hyz⟩
+    refine (isEquationalConstraint_iff _ _).1 hm x ⟨![y, z], ?_⟩
+    rwa [show Fin.append x ![y, z] = ![x 0, y, z] by ext i; fin_cases i <;> rfl]
+  exact ⟨hiter_ec, hmulti_ec⟩
+
+/-- `sec4DetectF`, `sec4DetectG`, `sec4DetectH` each have total degree `5` (Bézout bound `125`),
+so for any polynomial `A` and nonzero genuine resultant `B` (`B.natDegree ≤ 125`), a degree-`378`
+factor `p` of `A` is certified spurious (`¬ p ∣ B`) while a degree-`89` factor `q` falls below
+`125`. (The Maple CAS factorization of `sec4DetectIterRes` into degree-`378` and degree-`89`
+irreducible factors is taken as input hypotheses `(p ∣ A, q ∣ A, p.natDegree = 378,
+q.natDegree = 89)`.) -/
+theorem sec4Detect_example :
+    sec4DetectF.totalDegree = 5 ∧ sec4DetectG.totalDegree = 5 ∧ sec4DetectH.totalDegree = 5 ∧
+      sec4DetectF.totalDegree * sec4DetectG.totalDegree * sec4DetectH.totalDegree = 125 ∧
+      ∀ {K : Type*} [Field K] {A B p q : Polynomial K},
+        B ≠ 0 → B.natDegree ≤ 125 → p ∣ A → q ∣ A → p.natDegree = 378 → q.natDegree = 89 →
+        (p ∣ A ∧ ¬ p ∣ B) ∧ (q ∣ A ∧ q.natDegree ≤ 125) := by
+  obtain ⟨hF, hG, hH⟩ := sec4Detect_totalDegrees
+  exact ⟨hF, hG, hH, by rw [hF, hG, hH], fun hB0 hBdeg hpA hqA _ _ ↦
+    ⟨⟨hpA, not_dvd_of_bezout_bound hB0 hBdeg (by omega)⟩, ⟨hqA, by omega⟩⟩⟩
+
+/-- Specialization of `sec4Detect_example` directly to the actual Subsection 4.7 iterated
+resultant `A = sec4DetectIterRes` and multivariate resultant `B = sec4DetectMultiRes` embedded in
+`K[x]` (`[Field K] [CharZero K]`): `A ≠ 0` and `B ≠ 0` are proved unconditionally from
+`sec4Detect_nonvanishing`, and together with `hBdeg : B.natDegree ≤ 125` and the Maple CAS
+factorization hypotheses `(hpA, hqA, hpdeg, hqdeg)` this certifies `¬ p ∣ B` and
+`q.natDegree ≤ 125`. -/
+theorem sec4Detect_example_iterRes {K : Type*} [Field K] [CharZero K] {p q : Polynomial K}
+    (hBdeg : (MvPolynomial.eval₂Hom (Polynomial.C.comp (Int.castRingHom K))
+      (fun _ ↦ Polynomial.X) sec4DetectMultiRes).natDegree ≤ 125)
+    (hpA : p ∣ MvPolynomial.eval₂Hom (Polynomial.C.comp (Int.castRingHom K))
+      (fun _ ↦ Polynomial.X) sec4DetectIterRes)
+    (hqA : q ∣ MvPolynomial.eval₂Hom (Polynomial.C.comp (Int.castRingHom K))
+      (fun _ ↦ Polynomial.X) sec4DetectIterRes)
+    (hpdeg : p.natDegree = 378) (hqdeg : q.natDegree = 89) :
+    let toPoly : MvPolynomial (Fin 1) ℤ →+* Polynomial K :=
+      MvPolynomial.eval₂Hom (Polynomial.C.comp (Int.castRingHom K)) (fun _ ↦ Polynomial.X)
+    let A : Polynomial K := toPoly sec4DetectIterRes
+    let B : Polynomial K := toPoly sec4DetectMultiRes
+    A ≠ 0 ∧ B ≠ 0 ∧ (p ∣ A ∧ ¬ p ∣ B) ∧ (q ∣ A ∧ q.natDegree ≤ 125) := by
+  intro toPoly A B
+  have hinj : Function.Injective toPoly := by
+    let e : MvPolynomial (Fin 1) ℤ →+* Polynomial ℤ :=
+      MvPolynomial.eval₂Hom Polynomial.C (fun _ ↦ Polynomial.X)
+    have hcomp : ∀ r : MvPolynomial (Fin 1) ℤ, toPoly r = (e r).map (Int.castRingHom K) := by
+      intro r; induction r using MvPolynomial.induction_on with
+      | C z => simp [toPoly, e]
+      | add r₁ r₂ ih₁ ih₂ => rw [map_add, map_add, Polynomial.map_add, ih₁, ih₂]
+      | mul_X r₁ i ih => rw [map_mul, map_mul, Polynomial.map_mul, ih]; simp [toPoly, e]
+    intro r₁ r₂ h
+    have h1 : (e r₁).map (Int.castRingHom K) = (e r₂).map (Int.castRingHom K) := by
+      simpa [← hcomp] using h
+    have h2 : e r₁ = e r₂ := Polynomial.map_injective (Int.castRingHom K) Int.cast_injective h1
+    let back : Polynomial ℤ →+* MvPolynomial (Fin 1) ℤ :=
+      Polynomial.eval₂RingHom (MvPolynomial.C : ℤ →+* MvPolynomial (Fin 1) ℤ) (X 0)
+    have hid : ∀ r : MvPolynomial (Fin 1) ℤ, back (e r) = r := by
+      intro r; induction r using MvPolynomial.induction_on with
+      | C z => simp [e, back]
+      | add r₁ r₂ ih₁ ih₂ => rw [map_add, map_add, ih₁, ih₂]
+      | mul_X r₁ i ih => rw [map_mul, map_mul, ih]; simp [e, back, Fin.eq_zero i]
+    calc r₁ = back (e r₁) := (hid r₁).symm
+      _ = back (e r₂) := congrArg back h2
+      _ = r₂ := hid r₂
+  have hA0 : A ≠ 0 := fun h ↦ sec4Detect_nonvanishing.1 (hinj (h.trans (map_zero toPoly).symm))
+  have hB0 : B ≠ 0 := fun h ↦ sec4Detect_nonvanishing.2 (hinj (h.trans (map_zero toPoly).symm))
+  exact ⟨hA0, hB0, (sec4Detect_example.2.2.2.2 hB0 hBdeg hpA hqA hpdeg hqdeg).1,
+    (sec4Detect_example.2.2.2.2 hB0 hBdeg hpA hqA hpdeg hqdeg).2⟩
 
 end Papers.arxiv_2312_16210

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.07406v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Antesh Upadhyay and Abolfazl Hashemi, *"Improved Convergence Analysis and SNR Control Strategies for Federated Learning in the Presence of Noise"*, `arXiv:2307.07406v1` (IEEE Access, vol. 11, pp. 63398–63416, 2023, DOI: `10.1109/ACCESS.2023.3288613`).

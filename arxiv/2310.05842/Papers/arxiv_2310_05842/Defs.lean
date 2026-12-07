@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Gesine Reinert, David Wipf,
    Mihai Cucuringu, "Robust Angular Synchronization via Directed Graph Neural Networks",
-   arXiv:2310.05842 (v1), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
+   arXiv:2310.05842 (v2), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,13 +14,13 @@ public import Mathlib.Algebra.Order.ToIntervalMod
 public import Mathlib.Analysis.Matrix.Normed
 
 /-!
-# Loss and Evaluation Definitions for Angular Synchronization (`arXiv:2310.05842v1`)
+# Loss and Evaluation Definitions for Angular Synchronization (`arXiv:2310.05842v2`)
 
 This module defines the angular arithmetic, offset graph predicates, upset and cycle-inconsistency
 loss functions, confidence reweighting operators, edge-to-group assignments, and phase- and
 permutation-invariant Mean Square Error objectives from Sections 3, 4.1–4.3, and Appendix A.1 of
 Yixuan He, Gesine Reinert, David Wipf, and Mihai Cucuringu,
-*Robust Angular Synchronization via Directed Graph Neural Networks* (`arXiv:2310.05842v1`),
+*Robust Angular Synchronization via Directed Graph Neural Networks* (`arXiv:2310.05842v2`),
 under standard Lean axioms:
 
 1. **Angular arithmetic and offset graphs (Section 3)**:
@@ -50,7 +50,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`):
+Anchored to `ICLR2024.tex` (`arXiv:2310.05842v2`):
 
 - Section 3 (`ICLR2024.tex:192-201`): `modTwoPi`, `modTwoPi_def`, `modTwoPi_mem_Ico`,
   `modTwoPi_nonneg`, `modTwoPi_lt_two_pi`, `noiselessOffset`, `noiselessOffset_def`,

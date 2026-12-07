@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omar Al Ghattas, Jiajun Bao, Daniel
-   Sanz-Alonso, "Ensemble Kalman Filters with Resampling", arXiv:2308.08751 (v1),
+   Sanz-Alonso, "Ensemble Kalman Filters with Resampling", arXiv:2308.08751 (v2),
    https://arxiv.org/abs/2308.08751, DOI: https://doi.org/10.1137/23M1594935. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ Constructs the one-step resampling transition kernel `renkfStepKernel` and the m
 $\mathsf{REnKF}$ stochastic process predicate `IsREnKFProcess`, proves existence of a canonical
 $\mathsf{REnKF}$ process on infinite trajectory space via Ionescu–Tulcea
 (`exists_isREnKFProcess`), and proves the fiberwise $L^q$ disintegration transfer lemma
-`eLpNorm_step_le_of_fiber` for *Ensemble Kalman Filters with Resampling* (`arXiv:2308.08751v1`),
+`eLpNorm_step_le_of_fiber` for *Ensemble Kalman Filters with Resampling* (`arXiv:2308.08751v2`),
 using standard Lean axioms only.
 
 ## Main declarations

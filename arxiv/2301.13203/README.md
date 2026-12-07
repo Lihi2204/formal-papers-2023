@@ -1,7 +1,9 @@
 # The Moment Map for the Variety of Leibniz Algebras
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhiqi Chen, Saiyu Wang, and Hui Zhang,
-*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v1`, *Communications in
+*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v3`, *Communications in
 Contemporary Mathematics*, DOI `10.1142/s0219199723500438`).
 
 ## Source & Attribution
@@ -17,14 +19,14 @@ Contemporary Mathematics*, DOI `10.1142/s0219199723500438`).
 ## Scope
 
 Every definition, lemma, proposition, theorem, corollary, remark, example, and open-problem
-statement in the compiled source `main.tex` (`arXiv:2301.13203v1`)
+statement in the compiled source `main.tex` (`arXiv:2301.13203v3`)
 is formalized in `namespace Papers.arxiv_2301_13203` and proved entirely under **standard Lean
 axioms** (`propext`, `Classical.choice`, `Quot.sound`), including the cited literature results
 used in the paper (Barnes's Levi decomposition, Feldvoss's nilpotency theorem, Towers's
 nilradical proposition, Ness's minimization theorem, Lauret's compact-real-form and
 degeneration-level-1 theorems, and the Khudoyberdiyev–Omirov level-1 Leibniz classification).
 
-Two local source discrepancies in `arXiv:2301.13203v1` — Theorem 4.10(iv) in the abelian
+Two local source discrepancies in `arXiv:2301.13203v3` — Theorem 4.10(iv) in the abelian
 nilradical case, and four right-Leibniz entries ($\mathrm{S}_4, \mathrm{S}_5(\alpha),
 \mathrm{S}_7(\alpha), \mathrm{S}_8$) listed as symmetric Leibniz in Section 5.2 Table I — are
 documented with formal counterexamples/disproofs and sharp repairs in
@@ -61,7 +63,7 @@ Exported via `Papers/arxiv_2301_13203.lean`:
 ## Formalization Notes
 
 This document records two mathematical discrepancies identified in the compiled LaTeX source
-`main.tex` (`arXiv:2301.13203v1`) during formalization in Lean 4.
+`main.tex` (`arXiv:2301.13203v3`) during formalization in Lean 4.
 Both are formalized under standard Lean axioms with explicit counterexamples/disproofs and sharp
 repairs.
 
@@ -69,7 +71,7 @@ repairs.
 
 ### Erratum 1: Theorem 4.10(iv) when the nilradical $\mathfrak{l}_+$ is abelian
 
-- **Location**: `main.tex`, line 556 (Theorem 4.10(iv)), `arXiv:2301.13203v1`.
+- **Location**: `main.tex`, line 556 (Theorem 4.10(iv)), `arXiv:2301.13203v3`.
 - **Compiled statement**: For a critical point $[\mu] \in S_n$ of type
   $(0 < k_2 < \dots < k_r; d_1, d_2, \dots, d_r)$ with $\mathfrak{l} = \mathfrak{l}_0 \oplus
   \mathfrak{l}_+$, item (iv) asserts unconditionally that $\mathfrak{l}_+$ is the nilradical of
@@ -111,7 +113,7 @@ repairs.
 - **Location**: `main.tex`, lines 778–845 (Section 5.2, Table I:
   $\mathrm{S}_4$ at lines 822–826, $\mathrm{S}_5(\alpha)$ for $\alpha \neq 0$ at lines 827–831,
   $\mathrm{S}_7(\alpha)$ for $\alpha \neq 0$ at lines 836–839, and $\mathrm{S}_8$ at lines
-  840–843), `arXiv:2301.13203v1`.
+  840–843), `arXiv:2301.13203v3`.
 - **Compiled statement**: Table I lists $\mathrm{L}_1, \dots, \mathrm{L}_5$ and
   $\mathrm{S}_1, \dots, \mathrm{S}_8$ as the non-zero 3-dimensional complex **symmetric
   Leibniz algebras** (classified via `[AO1998, CIL2012]`), and classifies critical points of

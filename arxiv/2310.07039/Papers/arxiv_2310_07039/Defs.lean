@@ -69,29 +69,29 @@ concrete distribution examples for Lipschitz interpolation under bounded stochas
 
 ## Source correspondence
 
-- `\label{def:KILsimplified}` (`autosam.tex`): `lipschitzCeiling`, `lipschitzFloor`,
+- Definition 2.1 (`autosam.tex:192-203`): `lipschitzCeiling`, `lipschitzFloor`,
   `lipschitzInterp`.
-- `\label{rem:alt}` (`autosam.tex`): `altLipschitzCeiling`, `altLipschitzFloor`,
+- Remark 2.2 (`autosam.tex:206-212`): `altLipschitzCeiling`, `altLipschitzFloor`,
   `asymLipschitzCeiling`, `asymLipschitzFloor`.
-- `\label{ass:noise lip simple}` (`autosam.tex`): `IsGeneralNoise`.
-- `\label{ass:noise lip}` (`autosam.tex`): `IsBoundaryNoise`.
-- `\label{example:noise}` (`autosam.tex`): `isBoundaryNoise_of_uniform`,
+- Assumption 1 (`autosam.tex:149`): `IsGeneralNoise`.
+- Assumption 2 (`autosam.tex:162`): `IsBoundaryNoise`.
+- Example 1 (`autosam.tex:186-187`): `isBoundaryNoise_of_uniform`,
   `isBoundaryNoise_of_truncatedGaussian`, `isBoundaryNoise_of_density_bounded_below`.
-- `\label{def: unif dense}` (`autosam.tex`): `IsUniformlyDense`.
-- `\label{ass: input space2}` (`autosam.tex`): `HasRegularBallGeom`,
+- Definition 3.1 (`autosam.tex:233-235`): `IsUniformlyDense`.
+- Assumption 4 (`autosam.tex:378`): `HasRegularBallGeom`,
   `hasRegularBallGeom_unitCube`.
-- `\label{ass:sampling}` (`autosam.tex`): `HasBoundedBelowDensity`.
-- `\label{def:LACKI rule}` (`autosam.tex`): `lackiLipConst`.
-- `\label{def:KILmulti}` (`autosam.tex`): `multiLipschitzCeiling`, `multiLipschitzFloor`,
+- Assumption 5 (`autosam.tex:384`): `HasBoundedBelowDensity`.
+- Definition 5.1 (`autosam.tex:565-573`): `lackiLipConst`.
+- Definition 6.1 (`autosam.tex:715-725`): `multiLipschitzCeiling`, `multiLipschitzFloor`,
   `multiLipschitzInterp`.
-- `\label{ass:noise lip2}` (`autosam.tex`): `IsMultiNoise`.
+- Assumption 7 (`autosam.tex:734`): `IsMultiNoise`.
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -111,7 +111,7 @@ noncomputable def bestLipschitzOn (f : X → ℝ) (𝓧 : Set X) : ℝ :=
 /-- Definitional unfolding of `bestLipschitzOn`. -/
 theorem bestLipschitzOn_def (f : X → ℝ) (𝓧 : Set X) :
     bestLipschitzOn f 𝓧 =
-      sInf {L : ℝ | 0 ≤ L ∧ ∀ x ∈ 𝓧, ∀ y ∈ 𝓧, |f x - f y| ≤ L * dist x y} := rfl
+      sInf {L : ℝ | 0 ≤ L ∧ ∀ x ∈ 𝓧, ∀ y ∈ 𝓧, |f x - f y| ≤ L * dist x y} := by rfl
 
 /-- `bestLipschitzOn f 𝓧` is always nonnegative. -/
 theorem bestLipschitzOn_nonneg (f : X → ℝ) (𝓧 : Set X) : 0 ≤ bestLipschitzOn f 𝓧 := by
@@ -210,18 +210,18 @@ noncomputable def lipschitzInterp (I : Finset ι) (hI : I.Nonempty) (s : ι → 
 /-- Definitional unfolding of `lipschitzCeiling`. -/
 theorem lipschitzCeiling_def (I : Finset ι) (hI : I.Nonempty) (s : ι → X) (y : ι → ℝ)
     (L : ℝ) (x : X) :
-    lipschitzCeiling I hI s y L x = I.inf' hI fun i ↦ y i + L * dist x (s i) := rfl
+    lipschitzCeiling I hI s y L x = I.inf' hI fun i ↦ y i + L * dist x (s i) := by rfl
 
 /-- Definitional unfolding of `lipschitzFloor`. -/
 theorem lipschitzFloor_def (I : Finset ι) (hI : I.Nonempty) (s : ι → X) (y : ι → ℝ)
     (L : ℝ) (x : X) :
-    lipschitzFloor I hI s y L x = I.sup' hI fun i ↦ y i - L * dist x (s i) := rfl
+    lipschitzFloor I hI s y L x = I.sup' hI fun i ↦ y i - L * dist x (s i) := by rfl
 
 /-- Definitional unfolding of `lipschitzInterp`. -/
 theorem lipschitzInterp_def (I : Finset ι) (hI : I.Nonempty) (s : ι → X) (y : ι → ℝ)
     (L : ℝ) (x : X) :
     lipschitzInterp I hI s y L x =
-      (lipschitzCeiling I hI s y L x + lipschitzFloor I hI s y L x) / 2 := rfl
+      (lipschitzCeiling I hI s y L x + lipschitzFloor I hI s y L x) / 2 := by rfl
 
 /-- Alternative (feasible systems set) upper envelope
 `ũ_I(x) = min_{i ∈ I} (y_i + L * d(x, s_i) + ebar)`. -/
@@ -273,12 +273,12 @@ def asymLipschitzFloor (I : Finset ι) (hI : I.Nonempty) (s : ι → X) (y : ι 
 @[simp, grind =]
 theorem asymLipschitzCeiling_eq (I : Finset ι) (hI : I.Nonempty) (s : ι → X) (y : ι → ℝ)
     (L e₁ : ℝ) (x : X) :
-    asymLipschitzCeiling I hI s y L e₁ x = lipschitzCeiling I hI s y L x - e₁ := rfl
+    asymLipschitzCeiling I hI s y L e₁ x = lipschitzCeiling I hI s y L x - e₁ := by rfl
 
 @[simp, grind =]
 theorem asymLipschitzFloor_eq (I : Finset ι) (hI : I.Nonempty) (s : ι → X) (y : ι → ℝ)
     (L e₂ : ℝ) (x : X) :
-    asymLipschitzFloor I hI s y L e₂ x = lipschitzFloor I hI s y L x - e₂ := rfl
+    asymLipschitzFloor I hI s y L e₂ x = lipschitzFloor I hI s y L x - e₂ := by rfl
 
 /-- The data-driven LACKI Lipschitz constant estimator
 `L_I(λ) = max 0 (max_{(i, j) ∈ I × I, d(s_i, s_j) > 0} (|y_i - y_j| - λ) / d(s_i, s_j))`. -/
@@ -294,7 +294,7 @@ theorem lackiLipConst_def (I : Finset ι) (s : ι → X) (y : ι → ℝ) (lam :
       let U := (I ×ˢ I).filter fun p ↦ 0 < dist (s p.1) (s p.2)
       if hU : U.Nonempty then
         max 0 (U.sup' hU fun p ↦ (|y p.1 - y p.2| - lam) / dist (s p.1) (s p.2))
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Any sample pair `(i, j) ∈ I × I` with `0 < dist (s i) (s j)` lower-bounds
 `lackiLipConst I s y lam`. -/
@@ -336,17 +336,17 @@ noncomputable def multiLipschitzInterp {l : ℕ} (I : Finset ι) (hI : I.Nonempt
 @[simp, grind =]
 theorem multiLipschitzCeiling_apply {l : ℕ} (I : Finset ι) (hI : I.Nonempty) (s : ι → X)
     (y : ι → Fin l → ℝ) (L : ℝ) (x : X) (j : Fin l) :
-    multiLipschitzCeiling I hI s y L x j = lipschitzCeiling I hI s (fun i ↦ y i j) L x := rfl
+    multiLipschitzCeiling I hI s y L x j = lipschitzCeiling I hI s (fun i ↦ y i j) L x := by rfl
 
 @[simp, grind =]
 theorem multiLipschitzFloor_apply {l : ℕ} (I : Finset ι) (hI : I.Nonempty) (s : ι → X)
     (y : ι → Fin l → ℝ) (L : ℝ) (x : X) (j : Fin l) :
-    multiLipschitzFloor I hI s y L x j = lipschitzFloor I hI s (fun i ↦ y i j) L x := rfl
+    multiLipschitzFloor I hI s y L x j = lipschitzFloor I hI s (fun i ↦ y i j) L x := by rfl
 
 @[simp, grind =]
 theorem multiLipschitzInterp_apply {l : ℕ} (I : Finset ι) (hI : I.Nonempty) (s : ι → X)
     (y : ι → Fin l → ℝ) (L : ℝ) (x : X) (j : Fin l) :
-    multiLipschitzInterp I hI s y L x j = lipschitzInterp I hI s (fun i ↦ y i j) L x := rfl
+    multiLipschitzInterp I hI s y L x j = lipschitzInterp I hI s (fun i ↦ y i j) L x := by rfl
 
 end Predictors
 
@@ -860,7 +860,7 @@ section Assumptions
 `(e_k)` are independent and identically distributed random variables bounded a.s. in
 `[-ebar, ebar]` (`ebar > 0`), with positive probability of visiting every nondegenerate boundary
 neighborhood `(ebar - ε, ebar]` and `[-ebar, -ebar + ε)`. -/
-def IsGeneralNoise {Ω ι : Type*} [MeasurableSpace Ω] (e : ι → Ω → ℝ) (P : Measure Ω)
+@[expose] def IsGeneralNoise {Ω ι : Type*} [MeasurableSpace Ω] (e : ι → Ω → ℝ) (P : Measure Ω)
     (ebar : ℝ) : Prop :=
   0 < ebar ∧ iIndepFun e P ∧ (∀ k₁ k₂, IdentDistrib (e k₁) (e k₂) P P) ∧
     (∀ k, ∀ᵐ ω ∂P, e k ω ∈ Set.Icc (-ebar) ebar) ∧
@@ -874,18 +874,18 @@ theorem isGeneralNoise_def {Ω ι : Type*} [MeasurableSpace Ω] (e : ι → Ω �
       (0 < ebar ∧ iIndepFun e P ∧ (∀ k₁ k₂, IdentDistrib (e k₁) (e k₂) P P) ∧
         (∀ k, ∀ᵐ ω ∂P, e k ω ∈ Set.Icc (-ebar) ebar) ∧
         ∃ epsbar > 0, ∀ k, ∀ ε ∈ Set.Ioo 0 epsbar,
-          0 < P.real {ω | ebar - ε < e k ω} ∧ 0 < P.real {ω | e k ω < -ebar + ε}) := rfl
+          0 < P.real {ω | ebar - ε < e k ω} ∧ 0 < P.real {ω | e k ω < -ebar + ε}) := by rfl
 
 /-- Logical equivalence for `IsGeneralNoise`. -/
-@[simp, grind =]
+@[grind =]
 theorem isGeneralNoise_iff {Ω ι : Type*} [MeasurableSpace Ω] (e : ι → Ω → ℝ) (P : Measure Ω)
     (ebar : ℝ) :
     IsGeneralNoise e P ebar ↔
       (0 < ebar ∧ iIndepFun e P ∧ (∀ k₁ k₂, IdentDistrib (e k₁) (e k₂) P P) ∧
         (∀ k, ∀ᵐ ω ∂P, e k ω ∈ Set.Icc (-ebar) ebar) ∧
         ∃ epsbar > 0, ∀ k, ∀ ε ∈ Set.Ioo 0 epsbar,
-          0 < P.real {ω | ebar - ε < e k ω} ∧ 0 < P.real {ω | e k ω < -ebar + ε}) :=
-  Iff.rfl
+          0 < P.real {ω | ebar - ε < e k ω} ∧ 0 < P.real {ω | e k ω < -ebar + ε}) := by
+  rfl
 
 /-- Every `IsGeneralNoise` process sits on a probability space. -/
 theorem IsGeneralNoise.isProbabilityMeasure {Ω ι : Type*} [MeasurableSpace Ω] {e : ι → Ω → ℝ}
@@ -895,7 +895,7 @@ theorem IsGeneralNoise.isProbabilityMeasure {Ω ι : Type*} [MeasurableSpace Ω]
 /-- Boundary tail noise assumption: `IsGeneralNoise` together with an
 $\eta$-power-law lower bound `γ * ε ^ η < P(e_k > ebar - ε)` and
 `γ * ε ^ η < P(e_k < -ebar + ε)` near the support endpoints (`η > 0`). -/
-def IsBoundaryNoise {Ω ι : Type*} [MeasurableSpace Ω] (e : ι → Ω → ℝ) (P : Measure Ω)
+@[expose] def IsBoundaryNoise {Ω ι : Type*} [MeasurableSpace Ω] (e : ι → Ω → ℝ) (P : Measure Ω)
     (ebar η : ℝ) : Prop :=
   IsGeneralNoise e P ebar ∧ 0 < η ∧
     ∃ epsbar > 0, ∃ γ > 0, ∀ k, ∀ ε ∈ Set.Ioo 0 epsbar,
@@ -909,18 +909,18 @@ theorem isBoundaryNoise_def {Ω ι : Type*} [MeasurableSpace Ω] (e : ι → Ω 
       (IsGeneralNoise e P ebar ∧ 0 < η ∧
         ∃ epsbar > 0, ∃ γ > 0, ∀ k, ∀ ε ∈ Set.Ioo 0 epsbar,
           γ * ε ^ η < P.real {ω | ebar - ε < e k ω} ∧
-          γ * ε ^ η < P.real {ω | e k ω < -ebar + ε}) := rfl
+          γ * ε ^ η < P.real {ω | e k ω < -ebar + ε}) := by rfl
 
 /-- Logical equivalence for `IsBoundaryNoise`. -/
-@[simp, grind =]
+@[grind =]
 theorem isBoundaryNoise_iff {Ω ι : Type*} [MeasurableSpace Ω] (e : ι → Ω → ℝ) (P : Measure Ω)
     (ebar η : ℝ) :
     IsBoundaryNoise e P ebar η ↔
       (IsGeneralNoise e P ebar ∧ 0 < η ∧
         ∃ epsbar > 0, ∃ γ > 0, ∀ k, ∀ ε ∈ Set.Ioo 0 epsbar,
           γ * ε ^ η < P.real {ω | ebar - ε < e k ω} ∧
-          γ * ε ^ η < P.real {ω | e k ω < -ebar + ε}) :=
-  Iff.rfl
+          γ * ε ^ η < P.real {ω | e k ω < -ebar + ε}) := by
+  rfl
 
 /-- `IsBoundaryNoise` implies `IsGeneralNoise`. -/
 theorem IsBoundaryNoise.isGeneralNoise {Ω ι : Type*} [MeasurableSpace Ω] {e : ι → Ω → ℝ}
@@ -930,7 +930,7 @@ theorem IsBoundaryNoise.isGeneralNoise {Ω ι : Type*} [MeasurableSpace Ω] {e :
 /-- Multi-dimensional noise assumption: a sequence of vector-valued noise random
 variables `e : ι → Ω → Fin l → ℝ` is bounded and tight componentwise, with i.i.d. vector laws
 across `k`. -/
-def IsMultiNoise {Ω ι : Type*} [MeasurableSpace Ω] {l : ℕ} (e : ι → Ω → Fin l → ℝ)
+@[expose] def IsMultiNoise {Ω ι : Type*} [MeasurableSpace Ω] {l : ℕ} (e : ι → Ω → Fin l → ℝ)
     (P : Measure Ω) (ebar : Fin l → ℝ) : Prop :=
   (∀ j, 0 < ebar j) ∧ iIndepFun e P ∧ (∀ k₁ k₂, IdentDistrib (e k₁) (e k₂) P P) ∧
     (∀ k j, ∀ᵐ ω ∂P, e k ω j ∈ Set.Icc (-ebar j) (ebar j)) ∧
@@ -944,19 +944,19 @@ theorem isMultiNoise_def {Ω ι : Type*} [MeasurableSpace Ω] {l : ℕ} (e : ι 
       ((∀ j, 0 < ebar j) ∧ iIndepFun e P ∧ (∀ k₁ k₂, IdentDistrib (e k₁) (e k₂) P P) ∧
         (∀ k j, ∀ᵐ ω ∂P, e k ω j ∈ Set.Icc (-ebar j) (ebar j)) ∧
         ∀ j, ∃ epsbar > 0, ∀ k, ∀ ε ∈ Set.Ioo 0 epsbar,
-          0 < P.real {ω | ebar j - ε < e k ω j} ∧ 0 < P.real {ω | e k ω j < -ebar j + ε}) :=
+          0 < P.real {ω | ebar j - ε < e k ω j} ∧ 0 < P.real {ω | e k ω j < -ebar j + ε}) := by
   rfl
 
 /-- Logical equivalence for `IsMultiNoise`. -/
-@[simp, grind =]
+@[grind =]
 theorem isMultiNoise_iff {Ω ι : Type*} [MeasurableSpace Ω] {l : ℕ} (e : ι → Ω → Fin l → ℝ)
     (P : Measure Ω) (ebar : Fin l → ℝ) :
     IsMultiNoise e P ebar ↔
       ((∀ j, 0 < ebar j) ∧ iIndepFun e P ∧ (∀ k₁ k₂, IdentDistrib (e k₁) (e k₂) P P) ∧
         (∀ k j, ∀ᵐ ω ∂P, e k ω j ∈ Set.Icc (-ebar j) (ebar j)) ∧
         ∀ j, ∃ epsbar > 0, ∀ k, ∀ ε ∈ Set.Ioo 0 epsbar,
-          0 < P.real {ω | ebar j - ε < e k ω j} ∧ 0 < P.real {ω | e k ω j < -ebar j + ε}) :=
-  Iff.rfl
+          0 < P.real {ω | ebar j - ε < e k ω j} ∧ 0 < P.real {ω | e k ω j < -ebar j + ε}) := by
+  rfl
 
 /-- Each coordinate process `k ↦ fun ω ↦ e k ω j` of `IsMultiNoise` satisfies
 `IsGeneralNoise`. -/
@@ -971,7 +971,7 @@ theorem IsMultiNoise.coord {Ω ι : Type*} [MeasurableSpace Ω] {l : ℕ} {e : �
 /-- A sequence of sets `(G n)` becomes uniformly dense in `𝓧` at rate `r : ℕ → ℝ`:
 each `G n` is nonempty, `0 ≤ r n`, `r n → 0`, and `inf_{s ∈ G n} dist s x ≤ r n` for every
 `x ∈ 𝓧`. -/
-def IsUniformlyDenseAtRate {X : Type*} [PseudoMetricSpace X] (G : ℕ → Set X) (𝓧 : Set X)
+@[expose] def IsUniformlyDenseAtRate {X : Type*} [PseudoMetricSpace X] (G : ℕ → Set X) (𝓧 : Set X)
     (r : ℕ → ℝ) : Prop :=
   (∀ n, (G n).Nonempty) ∧ (∀ n, 0 ≤ r n) ∧ Tendsto r atTop (𝓝 0) ∧
     ∀ n, ∀ x ∈ 𝓧, sInf ((fun s ↦ dist s x) '' G n) ≤ r n
@@ -981,29 +981,30 @@ theorem isUniformlyDenseAtRate_def {X : Type*} [PseudoMetricSpace X] (G : ℕ �
     (r : ℕ → ℝ) :
     IsUniformlyDenseAtRate G 𝓧 r =
       ((∀ n, (G n).Nonempty) ∧ (∀ n, 0 ≤ r n) ∧ Tendsto r atTop (𝓝 0) ∧
-        ∀ n, ∀ x ∈ 𝓧, sInf ((fun s ↦ dist s x) '' G n) ≤ r n) := rfl
+        ∀ n, ∀ x ∈ 𝓧, sInf ((fun s ↦ dist s x) '' G n) ≤ r n) := by rfl
 
 /-- Logical equivalence for `IsUniformlyDenseAtRate`. -/
-@[simp, grind =]
+@[grind =]
 theorem isUniformlyDenseAtRate_iff {X : Type*} [PseudoMetricSpace X] (G : ℕ → Set X) (𝓧 : Set X)
     (r : ℕ → ℝ) :
     IsUniformlyDenseAtRate G 𝓧 r ↔
       ((∀ n, (G n).Nonempty) ∧ (∀ n, 0 ≤ r n) ∧ Tendsto r atTop (𝓝 0) ∧
-        ∀ n, ∀ x ∈ 𝓧, sInf ((fun s ↦ dist s x) '' G n) ≤ r n) := Iff.rfl
+        ∀ n, ∀ x ∈ 𝓧, sInf ((fun s ↦ dist s x) '' G n) ≤ r n) := by rfl
 
 /-- Existential uniform-density predicate: there exists a vanishing rate `r` witnessing
 `IsUniformlyDenseAtRate G 𝓧 r`. -/
-def IsUniformlyDense {X : Type*} [PseudoMetricSpace X] (G : ℕ → Set X) (𝓧 : Set X) : Prop :=
+@[expose] def IsUniformlyDense {X : Type*} [PseudoMetricSpace X] (G : ℕ → Set X) (𝓧 : Set X) :
+    Prop :=
   ∃ r : ℕ → ℝ, IsUniformlyDenseAtRate G 𝓧 r
 
 /-- Definitional unfolding of `IsUniformlyDense`. -/
 theorem isUniformlyDense_def {X : Type*} [PseudoMetricSpace X] (G : ℕ → Set X) (𝓧 : Set X) :
-    IsUniformlyDense G 𝓧 = ∃ r : ℕ → ℝ, IsUniformlyDenseAtRate G 𝓧 r := rfl
+    IsUniformlyDense G 𝓧 = ∃ r : ℕ → ℝ, IsUniformlyDenseAtRate G 𝓧 r := by rfl
 
 /-- Logical equivalence for `IsUniformlyDense`. -/
-@[simp, grind =]
+@[grind =]
 theorem isUniformlyDense_iff {X : Type*} [PseudoMetricSpace X] (G : ℕ → Set X) (𝓧 : Set X) :
-    IsUniformlyDense G 𝓧 ↔ ∃ r : ℕ → ℝ, IsUniformlyDenseAtRate G 𝓧 r := Iff.rfl
+    IsUniformlyDense G 𝓧 ↔ ∃ r : ℕ → ℝ, IsUniformlyDenseAtRate G 𝓧 r := by rfl
 
 /-- Given `IsUniformlyDenseAtRate G 𝓧 r` and any `δ > 0`, every `x ∈ 𝓧` lies within distance
 `< r n + δ` of some point in `G n`. -/
@@ -1027,7 +1028,7 @@ noncomputable def haarPiLp (p : ℝ≥0∞) (d : ℕ) :
 
 /-- Definitional unfolding of `haarPiLp`. -/
 theorem haarPiLp_def (p : ℝ≥0∞) (d : ℕ) :
-    haarPiLp p d = Measure.map (WithLp.toLp p) (volume : Measure (Fin d → ℝ)) := rfl
+    haarPiLp p d = Measure.map (WithLp.toLp p) (volume : Measure (Fin d → ℝ)) := by rfl
 
 /-- `haarPiLp p d` is an additive Haar measure on `PiLp p (fun _ : Fin d ↦ ℝ)`. -/
 theorem isAddHaarMeasure_haarPiLp (p : ℝ≥0∞) (d : ℕ) [Fact (1 ≤ p)] :
@@ -1058,7 +1059,7 @@ theorem haarPiLp_ball_zero_pos_and_ne_top (p : ℝ≥0∞) (d : ℕ) [Fact (1 �
 /-- Geometric regularity assumption: `𝓧` is compact and convex in
 `PiLp p (fun _ : Fin d ↦ ℝ)`, and there exist `r₀ > 0` and `θ ∈ (0, 1]` such that for all
 `x ∈ 𝓧` and `r ∈ (0, r₀)`, `θ * vol(B_r(x)) ≤ vol(B_r(x) ∩ 𝓧)`. -/
-def HasRegularBallGeom {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
+@[expose] def HasRegularBallGeom {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (𝓧 : Set (PiLp p (fun _ : Fin d ↦ ℝ))) : Prop :=
   IsCompact 𝓧 ∧ Convex ℝ 𝓧 ∧
     ∃ r₀ > 0, ∃ θ ∈ Set.Ioc (0 : ℝ) 1, ∀ x ∈ 𝓧, ∀ r ∈ Set.Ioo 0 r₀,
@@ -1072,17 +1073,17 @@ theorem hasRegularBallGeom_def {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
       (IsCompact 𝓧 ∧ Convex ℝ 𝓧 ∧
         ∃ r₀ > 0, ∃ θ ∈ Set.Ioc (0 : ℝ) 1, ∀ x ∈ 𝓧, ∀ r ∈ Set.Ioo 0 r₀,
           θ * (haarPiLp p d (Metric.ball x r)).toReal ≤
-            (haarPiLp p d (Metric.ball x r ∩ 𝓧)).toReal) := rfl
+            (haarPiLp p d (Metric.ball x r ∩ 𝓧)).toReal) := by rfl
 
 /-- Logical equivalence for `HasRegularBallGeom`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasRegularBallGeom_iff {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (𝓧 : Set (PiLp p (fun _ : Fin d ↦ ℝ))) :
     HasRegularBallGeom 𝓧 ↔
       (IsCompact 𝓧 ∧ Convex ℝ 𝓧 ∧
         ∃ r₀ > 0, ∃ θ ∈ Set.Ioc (0 : ℝ) 1, ∀ x ∈ 𝓧, ∀ r ∈ Set.Ioo 0 r₀,
           θ * (haarPiLp p d (Metric.ball x r)).toReal ≤
-            (haarPiLp p d (Metric.ball x r ∩ 𝓧)).toReal) := Iff.rfl
+            (haarPiLp p d (Metric.ball x r ∩ 𝓧)).toReal) := by rfl
 
 private lemma volume_pi_map_signFlip (d : ℕ) (ε : Fin d → Bool) :
     Measure.map (fun (x : Fin d → ℝ) i ↦ if ε i then x i else -x i)
@@ -1263,7 +1264,7 @@ theorem hasRegularBallGeom_unitCube (d : ℕ) (p : ℝ≥0∞) [Fact (1 ≤ p)] 
 /-- Bounded-below density sampling assumption: `(s_k)` are i.i.d. random points
 a.s. inside `𝓧`, whose common law has a measurable Radon-Nikodym density `ρ` with respect to
 `haarPiLp p d` bounded below by `c > 0` on `𝓧`. -/
-def HasBoundedBelowDensity {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} {p : ℝ≥0∞}
+@[expose] def HasBoundedBelowDensity {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} {p : ℝ≥0∞}
     (s : ℕ → Ω → PiLp p (fun _ : Fin d ↦ ℝ)) (P : Measure Ω)
     (𝓧 : Set (PiLp p (fun _ : Fin d ↦ ℝ))) : Prop :=
   IsProbabilityMeasure P ∧ iIndepFun s P ∧ (∀ k₁ k₂, IdentDistrib (s k₁) (s k₂) P P) ∧
@@ -1281,10 +1282,10 @@ theorem hasBoundedBelowDensity_def {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} {
         (∀ k, ∀ᵐ ω ∂P, s k ω ∈ 𝓧) ∧
         ∃ c > 0, ∃ ρ : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ≥0∞,
           Measurable ρ ∧ (∀ x ∈ 𝓧, ENNReal.ofReal c ≤ ρ x) ∧
-          ∀ k, Measure.map (s k) P = (haarPiLp p d).withDensity ρ) := rfl
+          ∀ k, Measure.map (s k) P = (haarPiLp p d).withDensity ρ) := by rfl
 
 /-- Logical equivalence for `HasBoundedBelowDensity`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasBoundedBelowDensity_iff {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} {p : ℝ≥0∞}
     (s : ℕ → Ω → PiLp p (fun _ : Fin d ↦ ℝ)) (P : Measure Ω)
     (𝓧 : Set (PiLp p (fun _ : Fin d ↦ ℝ))) :
@@ -1293,7 +1294,7 @@ theorem hasBoundedBelowDensity_iff {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} {
         (∀ k, ∀ᵐ ω ∂P, s k ω ∈ 𝓧) ∧
         ∃ c > 0, ∃ ρ : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ≥0∞,
           Measurable ρ ∧ (∀ x ∈ 𝓧, ENNReal.ofReal c ≤ ρ x) ∧
-          ∀ k, Measure.map (s k) P = (haarPiLp p d).withDensity ρ) := Iff.rfl
+          ∀ k, Measure.map (s k) P = (haarPiLp p d).withDensity ρ) := by rfl
 
 /-- Lower bound on ball hit probability `P.real {ω | s k ω ∈ Metric.ball x r}` under
 `HasBoundedBelowDensity` and `HasRegularBallGeom` (`0 < r < r₀`). -/
@@ -1348,7 +1349,7 @@ theorem HasBoundedBelowDensity.measureReal_ball_ge {Ω : Type*} [MeasurableSpace
 
 end Assumptions
 
-/-! ### Concrete Noise Distribution Examples (`Example \ref{example:noise}`) -/
+/-! ### Concrete Noise Distribution Examples (Example 1) -/
 
 section NoiseExamples
 
@@ -1455,7 +1456,7 @@ theorem isBoundaryNoise_of_uniform {Ω ι : Type*} [MeasurableSpace Ω]
 /-- Any truncated Gaussian density on `[-ebar, ebar]` satisfies `IsBoundaryNoise` with `η = 1`. -/
 theorem isBoundaryNoise_of_truncatedGaussian {Ω ι : Type*} [MeasurableSpace Ω]
     {e : ι → Ω → ℝ} {P : Measure Ω} {ebar normConst mean std : ℝ}
-    (hebar : 0 < ebar) (hC : 0 < normConst)
+    (hebar : 0 < ebar) (hC : 0 < normConst) (_hstd : std ≠ 0)
     (hindep : iIndepFun e P) (hmeas : ∀ k, Measurable (e k))
     (hmap : ∀ k, Measure.map (e k) P =
       volume.withDensity ((Set.Icc (-ebar) ebar).indicator fun x ↦

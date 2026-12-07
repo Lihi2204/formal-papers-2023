@@ -1,10 +1,12 @@
-# Model-Free Selective Inference Under Covariate Shift via Weighted Conformal P-Values (`arXiv:2307.09291v1`)
+# Model-Free Selective Inference Under Covariate Shift via Weighted Conformal P-Values (`arXiv:2307.09291v2`)
 
-Lean 4 formalization of Ying Jin and Emmanuel J. Candès, *"Model-free selective inference under covariate shift via weighted conformal p-values"*, `arXiv:2307.09291v1` (the source archive), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2307_09291`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Ying Jin and Emmanuel J. Candès, *"Model-free selective inference under covariate shift via weighted conformal p-values"*, `arXiv:2307.09291v2` (the source archive), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2307_09291`.
 
 ## Formalization Notes
 
-All references below refer to the compiled LaTeX source of Jin and Candès, *"Model-free selective inference under covariate shift via weighted conformal p-values"*, `arXiv:2307.09291v1` (the source archive).
+All references below refer to the compiled LaTeX source of Jin and Candès, *"Model-free selective inference under covariate shift via weighted conformal p-values"*, `arXiv:2307.09291v2` (the source archive).
 
 ### 1. Strict-Inequality Conformal P-Values Under Score Ties (Algorithm 1, Theorems 3.1 & 3.5, Corollary 5.1, Theorem 6.5)
 
@@ -60,20 +62,20 @@ All references below refer to the compiled LaTeX source of Jin and Candès, *"Mo
 - **Title**: *Model-free selective inference under covariate shift via weighted conformal p-values*
 - **Author(s)**: Ying Jin, Emmanuel J. Candès
 - **Copyright**: Copyright © 2023 Ying Jin, Emmanuel J. Candès (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.09291 (`arXiv:2307.09291v1`); arXiv stat.ME (2023)
+- **Source**: https://arxiv.org/abs/2307.09291 (`arXiv:2307.09291v2`); arXiv stat.ME (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical coverage**: Formalizes the mathematical definitions, assumptions, lemmas, propositions, theorems, corollaries, examples, and proofs in Sections 1–3, Sections 5–6, and Appendices A–D of `arXiv:2307.09291v1`:
+- **Mathematical coverage**: Formalizes the mathematical definitions, assumptions, lemmas, propositions, theorems, corollaries, examples, and proofs in Sections 1–3, Sections 5–6, and Appendices A–D of `arXiv:2307.09291v2`:
   - Section 1–2 & Appendix A–B: Covariate shift (`IsCovariateShift`), monotone nonconformity scores (Definition 2.1), randomized/deterministic/unweighted conformal p-values, finite-sample super-uniformity (Lemma 2.2), quantile-inversion connection to weighted conformal prediction (Remark A.1), weighted FDR control for unweighted conformal p-values (Theorem A.2), the `n = 2` non-PRDS counterexample with exact 4D Lebesgue integrals (Definition 2.3, Proposition 2.4, Appendix B.3), and fixed-`m` and joint `(m, n) → (∞, ∞)` asymptotic BH FDR and power analysis (Theorems 2.5 and A.3, Lemma B.2).
   - Section 3 & Appendix C–D: Weighted Conformalized Selection (Algorithm 1, `wcsAlg{FirstStep,Hete,Homo,Dtm}Set` and tie-inclusive `wcsAlgTie*`), eBH equivalence (Remark 3.3), PRDS ray-scaling and pruning FDR reductions (Lemmas C.1, C.2, C.5, C.6), finite-sample FDR control with known and estimated weights (Theorems 3.1 and 3.5), weighted uniform strong law of large numbers (Lemma D.1), uniform p-value convergence (Lemmas B.1, C.3), and fixed-`m` and joint `(m, n) → (∞, ∞)` asymptotic equivalence between Algorithm 1 and BH (Proposition 3.4, Lemma C.4).
   - Section 5 (Individual Treatment Effects): Super-population formulation, randomized-experiment unweighted BH (Corollary 5.1), strong ignorability covariate shift (`ProbabilityTheory.IsUnconfounded`, Assumption 5.2), known-propensity WCS (Corollary 5.3), and estimated-propensity WCS (Corollary 5.4).
   - Section 6 (Outlier Detection & Conditional Shift): Hypothesis-conditional covariate shift (Assumption 6.1), binary classification, outlier detection, and concept-shift detection (Examples 6.2–6.4), Hypothesis-conditional WCS (Algorithm 2), conditional FDR control (Theorem 6.5), and binary power/p-value comparison with Algorithm 1 (Section 6.1.3).
 - **Non-theorem prose and empirical scope**: Section 4 (`drug.tex`) and the empirical simulation and real-data subsections (`ite.tex:186-474`, `outlier.tex:274-461`, `appendix.tex:136-156`) report computational experiments and empirical figures (`figs/*.pdf`) rather than mathematical theorems and are outside the scope of formalization. Motivational FDR displays in Section 1 and the unweighted recap in Appendix A.1 are background context subsumed by `unweightedConformalPVal`, `bhWeightedFDR`, and `ite_randomized_bh_fdr_le`.
-- **Statement refinements (`## Formalization Notes`)**: Five compiled discrepancies in `arXiv:2307.09291v1` have explicit compiling counterexamples and adjusted formulations in the formalization:
+- **Statement refinements (`## Formalization Notes`)**: Five compiled discrepancies in `arXiv:2307.09291v2` have explicit compiling counterexamples and adjusted formulations in the formalization:
   1. Strict-`<` conformal p-values in Section 3.1 / Algorithm 1, Theorem 3.1, Theorem 3.5, Corollary 5.1, and Theorem 6.5 fail under score ties; proved unconditionally for tie-inclusive `≤` p-values (`wcsAlgTie*`, `condWcsAlgTie*`, `ite_randomized_bh_tieInclusive_fdr_le`) and under a.s. no score ties or atomless score distributions for strict-`<` p-values (`*_of_ae_ne`, `*_of_atomless`).
   2. Appendix B.4 Lemma B.2 requires `[NullSingletonClass (asympPValLaw Q Q_XYC V)]` (while Theorems 2.5 and A.3 hold without adding any global atomlessness hypothesis).
   3. Appendix C.3 Lemma C.4 requires `[NullSingletonClass (asympNoTiePValLaw Q Q_XC V)]` (while Proposition 3.4 holds under the paper's score-atomlessness and crossing assumptions).
@@ -116,7 +118,7 @@ Root entry point: `Papers/arxiv_2307_09291.lean` (publicly exports all 27 module
 
 ## Paper-to-Lean Correspondence
 
-| Paper Reference (`arXiv:2307.09291v1`) | Primary Lean Declaration(s) |
+| Paper Reference (`arXiv:2307.09291v2`) | Primary Lean Declaration(s) |
 |:--- |:--- |
 | Section 1, covariate shift & FDR definitions | `IsCovariateShift`, `selectiveFDP`, `selectiveFDR` |
 | Section 2.1, Definition 2.1, randomized weighted conformal p-values | `IsMonotoneScore`, `randWeightedConformalPVal`, `oracleRandWeightedConformalPVal` |

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Rossafi, Fakhr-dine Nhari, Abdeslam
    Touri, "Continuous generalized atomic subspaces for operators in Hilbert spaces",
-   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v1. Original paper copyright (c) 2023 the
+   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import PaperLib.Analysis.InnerProductSpace.DouglasFactorization
 # Pair Frame Operators and Direct Sums of Continuous $g$-Fusion Frames
 
 This module formalizes Section 4 of Mohamed Rossafi, Fakhr-dine Nhari, and Abdeslam Touri,
-*"Continuous generalized atomic subspaces for operators in Hilbert spaces"* (`arXiv:2306.03108v1`)
+*"Continuous generalized atomic subspaces for operators in Hilbert spaces"* (`arXiv:2306.03108v2`)
 under standard Lean axioms, together with a non-degenerate infinite-dimensional witness on
 `ℓ²(ℕ, ℂ)` over `(ℕ, Measure.count)`.
 
@@ -950,7 +950,7 @@ end DirectSum
 section Witness
 
 /-- Coordinate subspace `ℂ · e_n` in `U := lp (fun _ : ℕ ↦ ℂ) 2`. -/
-noncomputable def lpCoordSubspace (n : ℕ) : ClosedSubmodule ℂ (lp (fun _ : ℕ ↦ ℂ) 2) where
+@[expose] noncomputable def lpCoordSubspace (n : ℕ) : ClosedSubmodule ℂ (lp (fun _ : ℕ ↦ ℂ) 2) where
   toSubmodule := Submodule.span ℂ {lp.single (E := fun _ : ℕ ↦ ℂ) 2 n (1 : ℂ)}
   isClosed' := by
     have : FiniteDimensional ℂ
@@ -960,7 +960,7 @@ noncomputable def lpCoordSubspace (n : ℕ) : ClosedSubmodule ℂ (lp (fun _ : �
       {lp.single (E := fun _ : ℕ ↦ ℂ) 2 n (1 : ℂ)}).isClosed_of_finiteDimensional
 
 /-- Coordinate evaluation functional `f ↦ ⟪e_n, f⟫_ℂ = f n` on `lp (fun _ : ℕ ↦ ℂ) 2`. -/
-noncomputable def lpCoordOp (n : ℕ) : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] ℂ :=
+@[expose] noncomputable def lpCoordOp (n : ℕ) : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] ℂ :=
   innerSL ℂ (lp.single (E := fun _ : ℕ ↦ ℂ) 2 n (1 : ℂ))
 
 private lemma lp_inner_single_one_left (n : ℕ) (f : lp (fun _ : ℕ ↦ ℂ) 2) :

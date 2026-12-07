@@ -85,8 +85,8 @@ Formalization of Section 3.1 and Appendix A of Rongrong Lin, Yingjia Yao, and Yu
 
 ## Formalization Notes
 
-* In `arXiv:2306.13991v1`, Section 3.1 (`\label{varphiDef}` and Lemma 3.5(ii)
-  `\label{subdiff-Cgz}`) states `g` as a differentiable mapping. Bare Fréchet differentiability
+* In `arXiv:2306.13991v1`, Section 3.1 (Eq. (3.1) and Lemma 3.5(ii), `L01KSVM_IEEE.tex`,
+  lines 896–923) states `g` as a differentiable mapping. Bare Fréchet differentiability
   at $\overline{\boldsymbol{z}}$ is insufficient for the limiting normal-cone preimage chain
   rule when $g'$ is discontinuous at $\overline{\boldsymbol{z}}$ (as shown by
   `not_subdiff_l01CompositeObj_eq_of_not_contDiffAt` via an oscillating $z^2 \sin(1/z)$ map);

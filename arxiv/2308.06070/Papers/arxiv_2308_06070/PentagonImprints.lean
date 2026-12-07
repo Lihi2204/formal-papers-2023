@@ -188,7 +188,7 @@ private theorem exists_subset_sdiff_verts_of_matching {V : Type*} [Fintype V] [D
   have hvU := Finset.mem_filter.mp (hB₆_sub_U hv)
   exact ⟨hvU.1, hvU.2⟩
 
-/-- Single-pair wrapper for Fact 2.5: if `K(X, BX) ⊆ E(G)` with `|X| = s` and `|BX| = 3s - n`,
+/-- Single-pair wrapper for Fact 2.6: if `K(X, BX) ⊆ E(G)` with `|X| = s` and `|BX| = 3s - n`,
 then for any independent set `Y` of size `s`, `BX ⊆ Y ↔ Disjoint X Y`. -/
 private theorem pair_subset_iff_disjoint {V : Type*} [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {s : ℕ}
@@ -197,6 +197,7 @@ private theorem pair_subset_iff_disjoint {V : Type*} [Fintype V]
     (hBX : G.IsNIndepSet (3 * s - Fintype.card V) BX)
     (hadj : ∀ a ∈ X, ∀ b ∈ BX, G.Adj a b) (hY : G.IsNIndepSet s Y) :
     BX ⊆ Y ↔ Disjoint X Y := by
+  obtain ⟨hcf, hind, -⟩ := SimpleGraph.isRamseyTuranExtremal_iff.mp hG
   let M : Mould G s (⊥ : SimpleGraph (Fin 1)) :=
     { φ :=
         { toFun := fun _ ↦ ⟨X, hX⟩
@@ -208,9 +209,9 @@ private theorem pair_subset_iff_disjoint {V : Type*} [Fintype V]
       ψ := fun _ ↦ BX
       ψ_isNIndepSet := fun _ ↦ hBX
       adj_φ_ψ := fun _ ↦ hadj }
-  exact M.ψ_subset_iff_disjoint_φ hG h3s ⟨Y, hY⟩ 0
+  exact M.ψ_subset_iff_disjoint_φ hcf hind h3s ⟨Y, hY⟩ 0
 
-/-- Single-pair corollary of Fact 2.5: if `¬ Disjoint X Y`, then `Disjoint Y BX`. -/
+/-- Single-pair corollary of Fact 2.6: if `¬ Disjoint X Y`, then `Disjoint Y BX`. -/
 private theorem pair_disjoint_of_not_disjoint {V : Type*} [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {s : ℕ}
     (hG : G.IsRamseyTuranExtremal 3 s) (h3s : Fintype.card V < 3 * s)
@@ -219,6 +220,7 @@ private theorem pair_disjoint_of_not_disjoint {V : Type*} [Fintype V]
     (hadj : ∀ a ∈ X, ∀ b ∈ BX, G.Adj a b) (hY : G.IsNIndepSet s Y)
     (hnot : ¬ Disjoint X Y) : Disjoint Y BX := by
   classical
+  obtain ⟨hcf, hind, -⟩ := SimpleGraph.isRamseyTuranExtremal_iff.mp hG
   let M : Mould G s (⊥ : SimpleGraph (Fin 1)) :=
     { φ :=
         { toFun := fun _ ↦ ⟨X, hX⟩
@@ -231,7 +233,7 @@ private theorem pair_disjoint_of_not_disjoint {V : Type*} [Fintype V]
       ψ_isNIndepSet := fun _ ↦ hBX
       adj_φ_ψ := fun _ ↦ hadj }
   have hnot_ne : ¬ (BX ∩ Y).Nonempty := by
-    rwa [M.inter_ψ_nonempty_iff_disjoint_φ hG h3s ⟨Y, hY⟩ 0]
+    rwa [M.inter_ψ_nonempty_iff_disjoint_φ hcf hind h3s ⟨Y, hY⟩ 0]
   rw [Finset.not_nonempty_iff_eq_empty, Finset.inter_comm, ← Finset.disjoint_iff_inter_eq_empty]
     at hnot_ne
   exact hnot_ne

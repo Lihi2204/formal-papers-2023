@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufei Bo, Yiheng Duan, Shuo Shao, Meixia
    Tao, "Joint Coding-Modulation for Digital Semantic Communications via Variational
-   Autoencoder", arXiv:2310.06690 (v1), https://arxiv.org/abs/2310.06690. Original paper
+   Autoencoder", arXiv:2310.06690 (v2), https://arxiv.org/abs/2310.06690. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 This module formalizes Section III-A (`Loss Function Design Based on Variational Inference Lower
 Bound`, Theorem 1 `\label{th1}`, Eq. (4) `\label{elbo}`, and the posterior-matching equality
 condition on line 370) together with Appendix A (`Proof of Theorem 1`, Lemma 1 `\label{lemmaVILB}`,
-Eq. (20) `\label{lemma}`, and Eqs. (23)–(24) `\label{pz}`) of `arXiv:2310.06690v1`, under standard
+Eq. (20) `\label{lemma}`, and Eqs. (23)–(24) `\label{pz}`) of `arXiv:2310.06690v2`, under standard
 Lean axioms.
 
 ## Main declarations

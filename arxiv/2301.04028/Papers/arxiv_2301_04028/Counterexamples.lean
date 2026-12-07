@@ -18,11 +18,11 @@ import Mathlib.Analysis.RCLike.Sqrt
 import Mathlib.NumberTheory.ModularForms.Discriminant
 
 /-!
-# Formal Disproofs of Source Boundary and Typographical Discrepancies (`arXiv:2301.04028v1`)
+# Formal Disproofs of Source Boundary and Typographical Discrepancies (`arXiv:2301.04028v2`)
 
 Proves formal counterexamples strictly under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) to the repairable typographical discrepancies in
-`main.tex` (`arXiv:2301.04028v1`), together with explicit joint
+`main.tex` (`arXiv:2301.04028v2`), together with explicit joint
 non-vacuity witnesses (with the series-bound disproofs of Proposition 5.1 `2)(iv)` and
 Proposition 8.2 `2)(i)` in `CounterexamplesProp51.lean` and `CounterexamplesProp82.lean`):
 
@@ -42,7 +42,7 @@ Proposition 8.2 `2)(i)` in `CounterexamplesProp51.lean` and `CounterexamplesProp
    Eq. (9.2a) (`+i ...`) by $\overset{N=4}{R}{}^{(+)\mathrm{tw}}$ (`-i ...`), refuted at $M = 1,
    j = 0, (\tau, z) = (i, -i/4) \in \mathcal{S}_{N=4}$. Wakimoto used the true `-` sign when
    proving Theorem 9.2 (`main.tex:3886–3890`).
-4. **Lemma 3.3 (`\label{lemma:2022-1120a}`, `main.tex:894–912`)**: Stated for
+4. **Lemma 3.3 (`main.tex:894–912`)**: Stated for
    $m, m_2 \in \mathbb{Z}_{\ge 0}$ with $0 \le m_2 \le m$, permitting the critical level
    $m = m_2 = 0$ ($\Lambda = 0$, $K(0) = 0$). Comparing the double pole of
    `a11Denom false τ z₁ z₂` and $\Phi^{(A(1|1))[0, 1]}(\tau, z_1, z_2, 0)$ as $z_1 = ir \to 0^+$
@@ -104,7 +104,7 @@ theorem erratum_note_4_1_witness :
   refine ⟨1, 0, fun h ↦ ?_⟩
   have h2 := congrArg Cartan.alpha2 h; simp at h2
 
-/-- **Disproof of verbatim Note 4.1 `(II)` (`main.tex:1028`, `arXiv:2301.04028v1`)**:
+/-- **Disproof of verbatim Note 4.1 `(II)` (`main.tex:1028`, `arXiv:2301.04028v2`)**:
 for $\Pi^{(M)(\mathrm{II})}_{k_1, k_2}$ ($\overline{y} = r_\theta r_{\alpha_2}$), the claim
 $\overline{y}^{-1}(z_1, z_2) = (z_2, z_1)$ is false at $(z_1, z_2) = (1, 0)$. -/
 theorem not_note_4_1_II_verbatim :
@@ -113,7 +113,7 @@ theorem not_note_4_1_II_verbatim :
   have h10 := congrArg Cartan.alpha2 (h 1 0)
   rw [AdmissibleType.weylElem_symm_finiteCoord] at h10; simp at h10; norm_num at h10
 
-/-- **Disproof of verbatim Note 4.1 `(IV)` (`main.tex:1046`, `arXiv:2301.04028v1`)**:
+/-- **Disproof of verbatim Note 4.1 `(IV)` (`main.tex:1046`, `arXiv:2301.04028v2`)**:
 for $\Pi^{(M)(\mathrm{IV})}_{k_1, k_2}$ ($\overline{y} = r_\theta$), the claim
 $\overline{y}^{-1}(z_1, z_2) = (-z_1, -z_2)$ is false at $(z_1, z_2) = (1, 0)$. -/
 theorem not_note_4_1_IV_verbatim :
@@ -231,7 +231,7 @@ theorem appellA11Phi_one_trivial_eq_neg_smallN4Denom {τ z : ℂ} (hz : InSmallN
       appellPhi 1 0 τ (z + τ / 2) (z - τ / 2) 0 by simpa using hint,
     hpsi, appellPsi_one_trivial_eq_neg_smallN4Denom hz]
 
-/-- **Disproof of verbatim Proposition 5.1 `2)(i)` (`main.tex:1879–1887`, `arXiv:2301.04028v1`)**:
+/-- **Disproof of verbatim Proposition 5.1 `2)(i)` (`main.tex:1879–1887`, `arXiv:2301.04028v2`)**:
 at the valid admissible parameters $(M, m, m_2, k_1, k_2) = (1, 1, 0, 0, 0)$ (where
 $H(\Lambda^{(1)[K(1), 0](\mathrm{I})}_{0, 0}) \cong L^{\mathrm{NS}}(0, 0, 0; \bar{0})$ has
 supercharacter $1$) and $(\tau, z) = (i, -i/4) \in \mathcal{S}_{N=4}$, omitting the leading minus
@@ -257,7 +257,7 @@ theorem not_prop_5_1_2_i_verbatim :
   exact mul_ne_zero two_ne_zero hden_ne h2
 
 /-- **Disproof of verbatim Proposition 8.2 `2)(i)` / Lemma 7.1 `2)(i)` (`main.tex:2798, 3361`,
-`arXiv:2301.04028v1`) at $m = 1$**: at $(M, m, m_2, k_1, k_2) = (1, 1, 0, 0, 0)$ (where
+`arXiv:2301.04028v2`) at $m = 1$**: at $(M, m, m_2, k_1, k_2) = (1, 1, 0, 0, 0)$ (where
 $H(\Lambda^{(1)[K(1), 0](\mathrm{I})}_{0, 0})$ is the trivial Neveu--Schwarz module
 $L^{\mathrm{NS}}(0, 0, 0; \bar{0})$ with supercharacter $1$), omitting the leading minus sign
 falsifies the supercharacter numerator identity on $\mathcal{S}_{N=4}$. -/
@@ -283,7 +283,7 @@ theorem erratum_lemma_9_2_2_i_witness :
     0 < (1 : ℕ) ∧ InSmallN4Strip I (-I / 4) :=
   ⟨Nat.one_pos, erratum_prop_5_1_2_witness.2.2.2.2⟩
 
-/-- **Disproof of verbatim Lemma 9.2 2)(i) (`main.tex:3570–3582`, `arXiv:2301.04028v1`)**:
+/-- **Disproof of verbatim Lemma 9.2 2)(i) (`main.tex:3570–3582`, `arXiv:2301.04028v2`)**:
 at $M = 1$, $j = 0$, and $(\tau, z) = (i, -i/4) \in \mathcal{S}_{N=4}$, the left-hand side
 $\Psi^{[1, 1; 0; 1/2]}_{0, 0; 0}(\tau, z, z, 0) / \overset{N=4}{R}{}^{(+)\mathrm{tw}}(\tau, z)$
 equals $-1$, whereas the printed right-hand side without the leading `-` sign equals $+1$. -/
@@ -526,8 +526,8 @@ private lemma tendsto_mul_appellA11Phi_zero {τ : ℂ} (hτ : 0 < τ.im) (z₂ :
   rw [appellA11Phi_def, appellA11Phi1_def, appellA11Phi2_def, hsplit, hphi2]
   simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, one_mul]; ring
 
-/-- **Disproof of verbatim Lemma 3.3 (`\label{lemma:2022-1120a}`, `main.tex:896`,
-`arXiv:2301.04028v1`)**: allowing the critical level $m = m_2 = 0$ in `Lemma 3.3` forces
+/-- **Disproof of verbatim Lemma 3.3 (`main.tex:896`,
+`arXiv:2301.04028v2`)**: allowing the critical level $m = m_2 = 0$ in `Lemma 3.3` forces
 $\widehat{R}^{(-)}(\tau, z_1, z_2) = \Phi^{(A(1|1))[0, 1]}(\tau, z_1, z_2, 0)$ throughout
 $\mathcal{C}_{\mathrm{WK}}$ (since $L(0; 0)$ is $1$-dimensional with character $1$). Extracting the
 double-pole coefficient as $z_1 = ir \to 0^+$ yields $\eta(\tau)^2 = e^{\pi i \tau / 6}$ for all

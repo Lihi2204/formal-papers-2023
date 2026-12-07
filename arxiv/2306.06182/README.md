@@ -1,11 +1,13 @@
 # The Effect of Approximate Coarsest-Level Solves on the Convergence of Multigrid V-Cycle Methods
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The Effect of Approximate Coarsest-Level Solves on the Convergence of Multigrid V-Cycle Methods*
 - **Author(s)**: Petr Vacek, Erin Carson, Kirk M. Soodhalter
 - **Copyright**: Copyright © 2024 Petr Vacek, Erin Carson, Kirk M. Soodhalter (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.06182 (`arXiv:2306.06182`, formalized version `arXiv:2306.06182v2`); DOI: https://doi.org/10.1137/23m1578255; *SIAM Journal on Scientific Computing* (2024)
+- **Source**: https://arxiv.org/abs/2306.06182 (`arXiv:2306.06182`, formalized version `arXiv:2306.06182v3`); DOI: https://doi.org/10.1137/23m1578255; *SIAM Journal on Scientific Computing* (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Scope
 
 This directory formalizes the mathematical analysis of approximate coarsest-level solvers in
-multigrid V-cycle methods for symmetric positive definite linear systems from `arXiv:2306.06182v2`
+multigrid V-cycle methods for symmetric positive definite linear systems from `arXiv:2306.06182v3`
 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external
 megatheorems or conditional conjecture assumptions.
 
@@ -45,7 +47,7 @@ norms and multigrid carriers from `PaperLib.NumericalAnalysis.LinearAlgebra.Ener
 `PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.ConjugateGradient`, and
 `PaperLib.NumericalAnalysis.LinearAlgebra.LocalMultigrid`.
 
-| Module | Source Section(s) (`arXiv:2306.06182v2`) | Principal Formalized Results |
+| Module | Source Section(s) (`arXiv:2306.06182v3`) | Principal Formalized Results |
 | :--- | :--- | :--- |
 | `Hierarchy.lean` | Section 2 (Galerkin condition, smoother contraction, Algorithm 1) | `IsGalerkinHierarchy`, `IsContractiveSmoother`, `IsAdmissibleSmoother`, standalone smoother convergence (`energyNorm_sub_affineSmoother_le`, `energyNorm_sub_affineSmoother_lt`), recursive `vCycleStep`, `exVCycleStep`, `exVCycleIterate`, `inVCycleIterate`, `vCycleCoarseRhs`, `inVCycleCoarseRhs` |
 | `Perturbation.lean` | Section 3 opening (Footnote 1, error decomposition and coarse-error perturbation bounds) | `exVCycleErrorMatrix` ($\mathbf{E}$), `exVCycleStep_error_eq`, `coarseErrorPropMatrix` ($\mathbf{S}$), `exVCycleStep_sub_vCycleStep`, variational characterization `isGreatest_energyNorm_coarseErrorPropMatrix_div`, product and contraction bounds (`energyOpNorm_coarseErrorPropMatrix_le_prod`, `energyOpNorm_coarseErrorPropMatrix_lt_one`, `energyOpNorm_coarseErrorPropMatrix_eq_one_of_zero`, `energyOpNorm_coarseErrorPropMatrix_le_one`), single-step perturbation estimates |
@@ -58,7 +60,7 @@ norms and multigrid carriers from `PaperLib.NumericalAnalysis.LinearAlgebra.Ener
 
 This file records two mathematical statement discrepancies encountered while formalizing
 Petr Vacek, Erin Carson, and Kirk M. Soodhalter, *The Effect of Approximate Coarsest-Level Solves
-on the Convergence of Multigrid V-Cycle Methods* (`arXiv:2306.06182v2`, *SIAM Journal on Scientific
+on the Convergence of Multigrid V-Cycle Methods* (`arXiv:2306.06182v3`, *SIAM Journal on Scientific
 Computing*, 2024, `doi:10.1137/23m1578255`), together with their Lean counterexamples on canonical
 multigrid carriers and the corresponding repaired statements.
 
@@ -67,7 +69,7 @@ multigrid carriers and the corresponding repaired statements.
 ### 1. Exponent Sign on $\|\mathbf{A}_0^{-1}\|$ in the Residual-Based Estimator (Section 5)
 
 - **Compiled source location**: `ex_article_current.tex`, Section 5, residual-based estimator
-  display, lines 638–641 (`arXiv:2306.06182v2`).
+  display, lines 638–641 (`arXiv:2306.06182v3`).
 - **Statement discrepancy**: To obtain a computable coarsest-level error upper bound
   $\|\vec{v}_0 - \vec{v}_{0,\mathrm{in}}\|_{\mathbf{A}_0} \le \eta(\vec{v}_{0,\mathrm{in}})$
   from the coarsest-level residual-to-energy inequality
@@ -111,7 +113,7 @@ multigrid carriers and the corresponding repaired statements.
 ### 2. $\mathbf{A}$-Self-Adjointness and Spectral Radius vs. Euclidean Norm in Appendix A
 
 - **Compiled source location**: `ex_article_current.tex`, Appendix A, lines 983–992
-  (`arXiv:2306.06182v2`).
+  (`arXiv:2306.06182v3`).
 - **Statement discrepancy**: For an exact V-cycle using one iteration of symmetric Gauss–Seidel for
   both pre- and post-smoothing, Appendix A states that $\mathbf{E} = \mathbf{I} - \mathbf{B}^{-1}
   \mathbf{A}$ is symmetric ($\mathbf{E}^{\top} = \mathbf{E}$) for a symmetric matrix $\mathbf{B}$,

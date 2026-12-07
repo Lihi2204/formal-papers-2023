@@ -1,19 +1,21 @@
 # Balanced Allocations in Batches: The Tower of Two Choices
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dimitrios Los and Thomas Sauerwald, *Balanced Allocations in Batches:
-The Tower of Two Choices* (`arXiv:2302.04399v1`, SPAA 2023).
+The Tower of Two Choices* (`arXiv:2302.04399v2`, SPAA 2023).
 
 ## Formalization Notes
 
 This file records minor compiled mathematical discrepancies encountered in Dimitrios Los and
 Thomas Sauerwald, *Balanced Allocations in Batches: The Tower of Two Choices*
-(`arXiv:2302.04399v1`, `main.tex`), together with Lean 4
+(`arXiv:2302.04399v2`, `main.tex`), together with Lean 4
 counterexample theorems and adjusted formulations proved under standard Lean axioms. All main theorems
 and downstream results of the paper remain valid and are formalized in full.
 
 ### 1. Chernoff Bound for Unrestricted $\delta \ge 0$ (Lemma A.4, `main.tex:1458–1463`)
 
-* **Source claim (`arXiv:2302.04399v1`, `main.tex:1458–1463`, Lemma A.4)**: For
+* **Source claim (`arXiv:2302.04399v2`, `main.tex:1458–1463`, Lemma A.4)**: For
   independent $\{0, 1\}$-valued random variables $X^1, \ldots, X^n$ with $X = \sum_{i=1}^n X^i$,
   $\mu = \mathbf{E}[X]$, any $\mu_H \ge \mu$, and arbitrary $\delta \ge 0$,
   $$\mathbf{Pr}[X \ge (1 + \delta)\mu_H] \le e^{-\delta^2 \mu_H / 3}.$$
@@ -34,7 +36,7 @@ and downstream results of the paper remain valid and are formalized in full.
 
 ### 2. Intermediate Lower Bound $p_i \ge 1 / n^2$ in Proof of Lemma 3.4 (`main.tex:515`, `556`)
 
-* **Source claim (`arXiv:2302.04399v1`, `main.tex:515` and `main.tex:556`, proof of
+* **Source claim (`arXiv:2302.04399v2`, `main.tex:515` and `main.tex:556`, proof of
   Lemma 3.4)**: In step $(d)$ of bounding the single-batch overload
   and underload factors, the proof justifies $(1 - p_i)/n^2 \le p_i$ by asserting that
   $p_i \ge 1/n^2$ follows from Condition $\mathcal{C}_3$ with $C \in (1, 1.9)$.
@@ -53,7 +55,7 @@ and downstream results of the paper remain valid and are formalized in full.
 
 ### 3. Small-$n$ Threshold in Observation 5.1 (`main.tex:1150–1155`)
 
-* **Source claim (`arXiv:2302.04399v1`, `main.tex:1150–1155`, Observation 5.1)**: For
+* **Source claim (`arXiv:2302.04399v2`, `main.tex:1150–1155`, Observation 5.1)**: For
   unit weights, any $b \ge n \log n$, and any process using a fixed probability allocation vector
   within each batch with random tie-breaking,
   $$\mathbf{Pr}\!\left[\mathrm{Gap}(b) \ge \tfrac{1}{10}\sqrt{(b/n)\cdot \log n}\right] \ge 1 - n^{-2}.$$
@@ -71,7 +73,7 @@ and downstream results of the paper remain valid and are formalized in full.
 
 ### 4. Small-$n$ Threshold in Binomial Anti-Concentration (Lemma A.3, `main.tex:1392–1397`)
 
-* **Source claim (`arXiv:2302.04399v1`, `main.tex:1392–1397`, Lemma A.3)**: For
+* **Source claim (`arXiv:2302.04399v2`, `main.tex:1392–1397`, Lemma A.3)**: For
   integers $m, n$ with $m \ge n \log n$, $p \in [1/(2n), 1/2]$, $X \sim \mathrm{Bin}(m, p)$, and
   any constant $\xi \in (0, 1)$, there exists $\kappa \ge 0$ such that
   $$\mathbf{Pr}\!\left[X \ge m p + \kappa \sqrt{m p \log n}\right] \ge n^{-\xi/2}.$$
@@ -94,7 +96,7 @@ and downstream results of the paper remain valid and are formalized in full.
 
 ### 5. Missing Filtration / Markov-Nesting Hypothesis in Lemma A.1 (`main.tex:1356–1379`)
 
-* **Source claim (`arXiv:2302.04399v1`, `main.tex:1356–1366`, Lemma A.1)**:
+* **Source claim (`arXiv:2302.04399v2`, `main.tex:1356–1366`, Lemma A.1)**:
   For a sequence of random variables $(X^i)_{i \in \mathbb{N}}$ and constants $a \in (0, 1)$,
   $b > 0$ satisfying $\mathbf{E}[X^i \mid X^{i-1}] \le X^{i-1} \cdot a + b$ for every $i \ge 1$,
   $$\mathbf{E}[X^i \mid X^0] \le X^0 \cdot a^i + \frac{b}{1 - a}.$$
@@ -125,7 +127,7 @@ and downstream results of the paper remain valid and are formalized in full.
 - **Title**: *Balanced Allocations in Batches: The Tower of Two Choices*
 - **Author(s)**: Dimitrios Los, Thomas Sauerwald
 - **Copyright**: Copyright © 2023 Dimitrios Los, Thomas Sauerwald (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.04399 (`arXiv:2302.04399v1`); DOI:
+- **Source**: https://arxiv.org/abs/2302.04399 (`arXiv:2302.04399v2`); DOI:
   https://doi.org/10.1145/3558481.3591088; Proceedings of the 35th ACM Symposium on Parallelism
   in Algorithms and Architectures (SPAA 2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -142,7 +144,7 @@ and downstream results of the paper remain valid and are formalized in full.
 
 All declarations live in `namespace Papers.arxiv_2302_04399`, exported through the umbrella
 module `Papers/arxiv-2302.04399.lean`. Every definition, lemma, proposition, observation,
-remark, theorem, and corollary in Sections 2–5 and Appendix A of `arXiv:2302.04399v1` is
+remark, theorem, and corollary in Sections 2–5 and Appendix A of `arXiv:2302.04399v2` is
 formalized and proved directly under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 

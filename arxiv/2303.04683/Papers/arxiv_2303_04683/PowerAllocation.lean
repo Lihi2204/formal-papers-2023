@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Zhao, Xinyu Zhou, Yang Li, Liangxin
    Qian, "Optimizing Utility-Energy Efficiency for the Metaverse over Wireless Networks under
-   Physical Layer Security", arXiv:2303.04683 (v1), https://arxiv.org/abs/2303.04683. Original
+   Physical Layer Security", arXiv:2303.04683 (v2), https://arxiv.org/abs/2303.04683. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Formalizes the single-user power-allocation baseline subproblem ("Optimizing $\bm{p}$ only",
 Appendix C.1 `\label{algo:p_n_only}`), its utility-specific stationarity characterizations and
 proofs (Appendix D.2–D.4, Lemmas 10–12), single-user bandwidth-slice rate inversion
-(`minBandwidthGivenP`), and uniform objective upper bounds of `arXiv:2303.04683v1`.
+(`minBandwidthGivenP`), and uniform objective upper bounds of `arXiv:2303.04683v2`.
 
 ## Main declarations
 

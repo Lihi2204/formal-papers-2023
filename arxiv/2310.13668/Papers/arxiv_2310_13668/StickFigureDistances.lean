@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christof Schötz, "Variance Inequalities for
-   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v1),
+   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v4),
    https://arxiv.org/abs/2310.13668. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2310_13668.StickFigureBijection
 Formalization of the landmarks, region parametrizations, geodesic property of the torso segment,
 and exact intrinsic distance formulas on the stick-figure Hadamard space `StickPoint` from
 Figure `fig:stickfig` (`sec_varineq_hadamard_median.tex:362-506`) of Christof Schötz,
-*Variance Inequalities for Transformed Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v1`.
+*Variance Inequalities for Transformed Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v4`.
 -/
 
 @[expose] public section

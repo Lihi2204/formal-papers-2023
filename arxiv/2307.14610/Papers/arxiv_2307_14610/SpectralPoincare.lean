@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2307_14610.GraphSignals
+public import PaperLib.Analysis.SeipSamplingInterpolation.HilbertFrame
 public import TauCeti.Analysis.InnerProductSpace.CourantFischer
-public import TauCeti.Analysis.InnerProductSpace.Frame
 
 /-!
 # Spectral Poincaré Inequalities on Finite Graphs and Hilbert Frames
@@ -21,34 +21,38 @@ This module formalizes Section 3 and Section 7 of Isaac
 Pesenson's paper *Exact positive cubature formulas via generalized sampling on combinatorial
 graphs* (`arXiv:2307.14610`):
 
-1. **Abstract Hilbert-space spectral Poincaré lemma** (Lemma 3.3, proved in
-   Section 7.1 `\label{Appendix}`): for a self-adjoint operator `T` with orthonormal eigenbasis
-   `{φ_k}` and eigenvalues `0 = λ_0 < λ_1 ≤ λ_k` (`k ≠ 0`), any `f ⊥ ψ` satisfies
-   `λ_1 * (‖⟪φ_0, ψ⟫‖^2 / ‖ψ‖^2) * ‖f‖^2 ≤ ‖T f‖^2`.
+1. **Abstract Hilbert-space spectral Poincaré lemma** (Lemma 3.2, proved in
+   Section 7.1): for a bounded linear operator `T : H →L[ℂ] H` with an
+   orthonormal Hilbert basis `{φ_k}` (`b : HilbertBasis ι ℂ H`, no finiteness restriction on `ι`)
+   and real eigenvalues `μ` satisfying `μ i₀ = 0` and `0 ≤ λ₁ ≤ μ i` for all `i ≠ i₀`, any
+   `f ⊥ ψ` (`ψ ≠ 0`) satisfies `λ₁^2 * (‖⟪ψ, φ_{i₀}⟫‖^2 / ‖ψ‖^2) * ‖f‖^2 ≤ ‖T f‖^2`.
 2. **Graph spectral gap and Poincaré inequalities**: the first nonzero Laplacian eigenvalue
    `WeightedGraph.firstNonzeroEigenvalue` ($\lambda_1 > 0$ for connected graphs with $|V| > 1$),
-   the Poincaré ratio `poincareRatio G ψ` ($\theta$), Theorem 3.1 (`\label{fund-Th-0}`,
-   `WeightedGraph.norm_sq_le_of_inner_eq_zero`), Corollary 3.2 (`\label{col}`,
-   `WeightedGraph.norm_sub_proj_sq_le`), the elementary quadratic inequality (`\label{algebra}`,
-   `norm_sq_le_one_add_mul_sub_sq`), and Theorem 3.4 (`\label{Fund-1}`,
+   the Poincaré ratio `poincareRatio G ψ` ($\theta$), Theorem 3.1 (Eq. (3.1),
+   `WeightedGraph.norm_sq_le_of_inner_eq_zero`), Corollary 3.1
+   (`WeightedGraph.norm_sub_proj_sq_le`), the elementary quadratic inequality (Eq. (3.6),
+   `norm_sq_le_one_add_mul_sub_sq`), and Theorem 3.3 (Eq. (3.5),
    `WeightedGraph.norm_sq_le_gradNorm_sq_add_inner_sq`).
 3. **Hilbert frames and Parseval frames** (Section 7.2): `IsHilbertFrame`, `IsParsevalFrame`
-   (built directly on `TauCeti.frameOperator`), reconstruction identity
-   `IsParsevalFrame.sum_inner_smul_eq`, and the canonical three-vector Parseval frame in
-   `EuclideanSpace ℝ (Fin 2)` with angles `2π / 3` and lengths `√(2 / 3)`.
+   (reusing `InnerProductSpace.IsHilbertFrame` and `InnerProductSpace.IsParsevalFrame` for
+   arbitrary index types `ι`), dual-frame and Parseval reconstruction formulas
+   (`IsHilbertFrame.hasSum_dual_inner_smul_eq`, `IsParsevalFrame.hasSum_inner_smul_eq`,
+   `IsParsevalFrame.tsum_inner_smul_eq`, `IsParsevalFrame.sum_inner_smul_eq`), and the canonical
+   three-vector Parseval frame in `EuclideanSpace ℝ (Fin 2)` with angles `2π / 3` and lengths
+   `√(2 / 3)`.
 
 ## Main declarations
 
-- `Papers.arxiv_2307_14610.spectral_poincare_orth_of_eigenbasis`: Lemma 3.3,
-  spectral Poincaré inequality in an inner product space with an orthonormal eigenbasis.
+- `Papers.arxiv_2307_14610.spectral_poincare_orth_of_eigenbasis`: Lemma 3.2,
+  spectral Poincaré inequality in a Hilbert space with an orthonormal Hilbert basis.
 - `Papers.arxiv_2307_14610.WeightedGraph.firstNonzeroEigenvalue`,
   `Papers.arxiv_2307_14610.WeightedGraph.firstNonzeroEigenvalue_pos`: first nonzero eigenvalue
   $\lambda_1(G)$ of the weighted Laplacian and its positivity on connected graphs with $|V| > 1$.
 - `Papers.arxiv_2307_14610.poincareRatio`: the Poincaré constant
   $\theta = \|\psi\|^2 / |\langle \varphi_0, \psi \rangle|^2$.
 - `Papers.arxiv_2307_14610.WeightedGraph.norm_sq_le_of_inner_eq_zero`: Theorem 3.1.
-- `Papers.arxiv_2307_14610.WeightedGraph.norm_sub_proj_sq_le`: Corollary 3.2.
-- `Papers.arxiv_2307_14610.WeightedGraph.norm_sq_le_gradNorm_sq_add_inner_sq`: Theorem 3.4.
+- `Papers.arxiv_2307_14610.WeightedGraph.norm_sub_proj_sq_le`: Corollary 3.1.
+- `Papers.arxiv_2307_14610.WeightedGraph.norm_sq_le_gradNorm_sq_add_inner_sq`: Theorem 3.3.
 - `Papers.arxiv_2307_14610.IsHilbertFrame`, `Papers.arxiv_2307_14610.IsParsevalFrame`,
   `Papers.arxiv_2307_14610.mercedesBenzFrame`,
   `Papers.arxiv_2307_14610.isParsevalFrame_mercedesBenzFrame`: Hilbert frames, Parseval frames,
@@ -57,14 +61,15 @@ graphs* (`arXiv:2307.14610`):
 ## Source correspondence
 
 - Section 3 and Section 7.1:
-  - Lemma 3.3: `spectral_poincare_orth_of_eigenbasis`.
+  - Lemma 3.2: `spectral_poincare_orth_of_eigenbasis`.
   - Theorem 3.1: `WeightedGraph.norm_sq_le_of_inner_eq_zero`.
-  - Corollary 3.2: `WeightedGraph.norm_sub_proj_sq_le`.
-  - Eq.: `norm_sq_le_one_add_mul_sub_sq`.
-  - Theorem 3.4: `WeightedGraph.norm_sq_le_gradNorm_sq_add_inner_sq`.
+  - Corollary 3.1: `WeightedGraph.norm_sub_proj_sq_le`.
+  - Eq. (3.6): `norm_sq_le_one_add_mul_sub_sq`.
+  - Theorem 3.3: `WeightedGraph.norm_sq_le_gradNorm_sq_add_inner_sq`.
 - Section 7.2:
   - Hilbert frame definition and Parseval frame: `IsHilbertFrame`, `IsParsevalFrame`,
-    `IsParsevalFrame.sum_inner_smul_eq`.
+    `IsHilbertFrame.hasSum_dual_inner_smul_eq`, `IsParsevalFrame.hasSum_inner_smul_eq`,
+    `IsParsevalFrame.tsum_inner_smul_eq`, `IsParsevalFrame.sum_inner_smul_eq`.
   - Three-vector Parseval frame in $\mathbb{R}^2$: `mercedesBenzFrame`,
     `isParsevalFrame_mercedesBenzFrame`.
 
@@ -72,33 +77,76 @@ graphs* (`arXiv:2307.14610`):
 
 - In Section 3 (`main.tex` line 166), the paper writes $\Psi(f) = \langle \psi, f \rangle$ with
   $\langle f, g \rangle = \sum_v f(v) \overline{g(v)}$, while simultaneously treating $\Psi$ as a
-  $\mathbb{C}$-linear functional in Corollary 3.2, Section 6 (`f_j = \langle f,
+  $\mathbb{C}$-linear functional in Corollary 3.1, Section 6 (`f_j = \langle f,
   \zeta_j \rangle`), and Section 7.1 (`0 = \Psi(f) = c_0(f) \Psi(\varphi_0) + \sum_{k \ge 1}
   c_k(f) \Psi(\varphi_k)`). Under Mathlib's convention where `⟪f, ψ⟫_ℂ = ∑ v, ψ v * star (f v)` is
   conjugate-linear in `f` and linear in `ψ`, `⟪ψ, f⟫_ℂ = ∑ v, f v * star (ψ v)` is the
   $\mathbb{C}$-linear functional in `f` (matching `TauCeti.analysisMap`). All results are
   formalized with the $\mathbb{C}$-linear functional `f ↦ ⟪ψ, f⟫_ℂ`.
+- In Lemma 3.2 (`main.tex` line 211), Eq. (3.4) prints $\lambda_1$ instead of $\lambda_1^2$,
+  whereas the Appendix proof (`main.tex` line 725) derives $\lambda_1^2$ and `main.tex` line 221
+  applies the lemma to $L^{1/2}$ with eigenvalues $\lambda_k^{1/2}$. Formalized with `lam1 ^ 2`.
 -/
 
-@[expose] public section
+public section
 
-open scoped InnerProductSpace Real
+open scoped InnerProductSpace Real lp ComplexConjugate
+open ContinuousLinearMap
 
 namespace Papers.arxiv_2307_14610
 
-/-! ### Abstract Spectral Poincaré Inequality (Lemma 3.3 / Appendix 7.1) -/
+/-! ### Abstract Spectral Poincaré Inequality (Lemma 3.2 / Appendix 7.1) -/
 
 section AbstractSpectralPoincare
 
-variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Fintype ι]
+variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-/-- **Lemma 3.3 (`\label{Lemma}`, proved in Section 7.1 `\label{Appendix}`)**:
-Let `T : H →ₗ[ℂ] H` be a linear operator with an orthonormal eigenbasis `b : OrthonormalBasis ι ℂ H`
-and real eigenvalues `μ : ι → ℝ` satisfying `μ i₀ = 0` and `0 < λ₁ ≤ μ i` for all `i ≠ i₀`. If
-`ψ ∈ H` is nonzero and `f ∈ H` satisfies `⟪ψ, f⟫_ℂ = 0`, then
+private lemma hilbertBasis_repr_apply_of_eigenbasis (T : H →L[ℂ] H) (b : HilbertBasis ι ℂ H)
+    {μ : ι → ℝ} (hT : ∀ i : ι, T (b i) = (μ i : ℂ) • b i) (f : H) (i : ι) :
+    b.repr (T f) i = (μ i : ℂ) * b.repr f i := by
+  classical
+  rw [b.repr_apply_apply]
+  have hTf : HasSum (fun j : ι ↦ T (b.repr f j • b j)) (T f) :=
+    (b.hasSum_repr f).map T T.continuous
+  have hinner : HasSum (fun j : ι ↦ ⟪b i, T (b.repr f j • b j)⟫_ℂ) ⟪b i, T f⟫_ℂ :=
+    hTf.map (innerSL ℂ (b i)) (innerSL ℂ (b i)).continuous
+  have hterm : (fun j : ι ↦ ⟪b i, T (b.repr f j • b j)⟫_ℂ) =
+      fun j : ι ↦ if j = i then (μ i : ℂ) * b.repr f i else 0 := by
+    ext j
+    rw [T.map_smul, hT j, inner_smul_right, inner_smul_right]
+    by_cases hij : j = i
+    · subst hij
+      simp [b.orthonormal.1 j, mul_comm]
+    · simp [hij, b.orthonormal.2 (Ne.symm hij)]
+  rw [hterm] at hinner
+  exact hinner.unique (hasSum_ite_eq i ((μ i : ℂ) * b.repr f i))
+
+private lemma tsum_norm_sq_repr (b : HilbertBasis ι ℂ H) (x : H) :
+    Summable (fun i : ι ↦ ‖b.repr x i‖ ^ 2) ∧ ∑' i : ι, ‖b.repr x i‖ ^ 2 = ‖x‖ ^ 2 := by
+  have hs_c : Summable (fun i : ι ↦ ⟪b.repr x i, b.repr x i⟫_ℂ) :=
+    lp.summable_inner (𝕜 := ℂ) (b.repr x) (b.repr x)
+  have hterm_re : ∀ i : ι, RCLike.reCLM ⟪b.repr x i, b.repr x i⟫_ℂ = ‖b.repr x i‖ ^ 2 := fun i ↦
+    (norm_sq_eq_re_inner (𝕜 := ℂ) (b.repr x i)).symm
+  have hs : Summable (fun i : ι ↦ ‖b.repr x i‖ ^ 2) :=
+    (hs_c.hasSum.map RCLike.reCLM RCLike.reCLM.continuous).summable.congr hterm_re
+  have hsum : ∑' i : ι, ‖b.repr x i‖ ^ 2 = ‖x‖ ^ 2 := by
+    have hinner := lp.inner_eq_tsum (𝕜 := ℂ) (b.repr x) (b.repr x)
+    have hre := congrArg RCLike.reCLM hinner
+    rw [b.repr.inner_map_map, RCLike.reCLM.map_tsum hs_c] at hre
+    have hlhs : RCLike.reCLM ⟪x, x⟫_ℂ = ‖x‖ ^ 2 := (norm_sq_eq_re_inner (𝕜 := ℂ) x).symm
+    rw [hlhs] at hre
+    rw [hre]
+    exact tsum_congr fun i ↦ (hterm_re i).symm
+  exact ⟨hs, hsum⟩
+
+/-- **Lemma 3.2 (Eq. (3.4), proved in Section 7.1)**:
+Let `T : H →L[ℂ] H` be a bounded linear operator on a Hilbert space `H` with an orthonormal
+Hilbert basis `b : HilbertBasis ι ℂ H` (for an arbitrary, possibly countably infinite index type
+`ι`) and real eigenvalues `μ : ι → ℝ` satisfying `μ i₀ = 0` and `0 ≤ λ₁ ≤ μ i` for all `i ≠ i₀`.
+If `ψ ∈ H` is nonzero and `f ∈ H` satisfies `⟪ψ, f⟫_ℂ = 0`, then
 `λ₁ ^ 2 * (‖⟪ψ, b i₀⟫_ℂ‖ ^ 2 / ‖ψ‖ ^ 2) * ‖f‖ ^ 2 ≤ ‖T f‖ ^ 2`.
 (Applying this to `T = L^{1/2}` with eigenvalues `√λ_k` yields Theorem 3.1.) -/
-theorem spectral_poincare_orth_of_eigenbasis (T : H →ₗ[ℂ] H) (b : OrthonormalBasis ι ℂ H)
+theorem spectral_poincare_orth_of_eigenbasis (T : H →L[ℂ] H) (b : HilbertBasis ι ℂ H)
     {μ : ι → ℝ} (hT : ∀ i : ι, T (b i) = (μ i : ℂ) • b i)
     {i₀ : ι} (hμ₀ : μ i₀ = 0) {lam1 : ℝ} (hlam1_nonneg : 0 ≤ lam1)
     (hlam1 : ∀ i : ι, i ≠ i₀ → lam1 ≤ μ i)
@@ -106,77 +154,115 @@ theorem spectral_poincare_orth_of_eigenbasis (T : H →ₗ[ℂ] H) (b : Orthonor
     lam1 ^ 2 * (‖⟪ψ, b i₀⟫_ℂ‖ ^ 2 / ‖ψ‖ ^ 2) * ‖f‖ ^ 2 ≤ ‖T f‖ ^ 2 := by
   classical
   have hψ_sq_pos : 0 < ‖ψ‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hψ)
-  -- Orthogonal decomposition of `f` and `ψ` into the `i₀` mode and the `i ≠ i₀` tail.
-  let S : Finset ι := Finset.univ.erase i₀
-  have hS_norm_f : ‖f‖ ^ 2 = ‖b.repr f i₀‖ ^ 2 + ∑ i ∈ S, ‖b.repr f i‖ ^ 2 := by
-    rw [← b.repr.norm_map, EuclideanSpace.norm_sq_eq]
-    simp [S]
-  have hS_norm_ψ : ‖ψ‖ ^ 2 = ‖b.repr ψ i₀‖ ^ 2 + ∑ i ∈ S, ‖b.repr ψ i‖ ^ 2 := by
-    rw [← b.repr.norm_map, EuclideanSpace.norm_sq_eq]
-    simp [S]
+  obtain ⟨hs_f, hnorm_f⟩ := tsum_norm_sq_repr b f
+  obtain ⟨hs_ψ, hnorm_ψ⟩ := tsum_norm_sq_repr b ψ
+  obtain ⟨hs_Tf, hnorm_Tf⟩ := tsum_norm_sq_repr b (T f)
+  have hs_inner : Summable (fun i : ι ↦ star (b.repr ψ i) * b.repr f i) := by
+    simpa [RCLike.inner_apply, mul_comm] using lp.summable_inner (𝕜 := ℂ) (b.repr ψ) (b.repr f)
+  let tail : Type _ := {i : ι // i ≠ i₀}
+  have hs_f_tail : Summable (fun i : tail ↦ ‖b.repr f i.1‖ ^ 2) :=
+    hs_f.subtype _
+  have hs_ψ_tail : Summable (fun i : tail ↦ ‖b.repr ψ i.1‖ ^ 2) :=
+    hs_ψ.subtype _
+  have hs_inner_tail : Summable (fun i : tail ↦ star (b.repr ψ i.1) * b.repr f i.1) :=
+    hs_inner.subtype _
+  have hsplit_f : ‖f‖ ^ 2 = ‖b.repr f i₀‖ ^ 2 + ∑' i : tail, ‖b.repr f i.1‖ ^ 2 := by
+    rw [← hnorm_f, ← hs_f.tsum_subtype_add_tsum_subtype_compl ({i₀} : Set ι)]
+    have h0 : ∑' i : ({i₀} : Set ι), ‖b.repr f i.1‖ ^ 2 = ‖b.repr f i₀‖ ^ 2 := by
+      rw [tsum_fintype]
+      simp
+    rw [h0]
+    rfl
+  have hsplit_ψ : ‖ψ‖ ^ 2 = ‖b.repr ψ i₀‖ ^ 2 + ∑' i : tail, ‖b.repr ψ i.1‖ ^ 2 := by
+    rw [← hnorm_ψ, ← hs_ψ.tsum_subtype_add_tsum_subtype_compl ({i₀} : Set ι)]
+    have h0 : ∑' i : ({i₀} : Set ι), ‖b.repr ψ i.1‖ ^ 2 = ‖b.repr ψ i₀‖ ^ 2 := by
+      rw [tsum_fintype]
+      simp
+    rw [h0]
+    rfl
   have hinner_expand : ⟪ψ, f⟫_ℂ =
-      star (b.repr ψ i₀) * b.repr f i₀ + ∑ i ∈ S, star (b.repr ψ i) * b.repr f i := by
-    rw [← b.repr.inner_map_map ψ f, PiLp.inner_apply]
-    simp [S, RCLike.inner_apply, mul_comm]
+      star (b.repr ψ i₀) * b.repr f i₀ + ∑' i : tail, star (b.repr ψ i.1) * b.repr f i.1 := by
+    rw [← b.repr.inner_map_map ψ f, lp.inner_eq_tsum]
+    have heq : (fun i : ι ↦ ⟪b.repr ψ i, b.repr f i⟫_ℂ) =
+        fun i : ι ↦ star (b.repr ψ i) * b.repr f i := by
+      ext i
+      simp [RCLike.inner_apply, mul_comm]
+    rw [heq, ← hs_inner.tsum_subtype_add_tsum_subtype_compl ({i₀} : Set ι)]
+    have h0 : ∑' i : ({i₀} : Set ι), star (b.repr ψ i.1) * b.repr f i.1 =
+        star (b.repr ψ i₀) * b.repr f i₀ := by
+      rw [tsum_fintype]
+      simp
+    rw [h0]
+    rfl
   have h0_eq : star (b.repr ψ i₀) * b.repr f i₀ =
-      -(∑ i ∈ S, star (b.repr ψ i) * b.repr f i) := by
+      -(∑' i : tail, star (b.repr ψ i.1) * b.repr f i.1) := by
     have h0 := hfψ
     rw [hinner_expand] at h0
     exact eq_neg_of_add_eq_zero_left h0
-  -- Parseval + Cauchy–Schwarz bound: `‖⟪ψ, b i₀⟫‖^2 * ‖f‖^2 ≤ ‖ψ‖^2 * ∑_{i ≠ i₀} ‖c_i(f)‖^2`.
-  have hcs : ‖∑ i ∈ S, star (b.repr ψ i) * b.repr f i‖ ^ 2 ≤
-      (∑ i ∈ S, ‖b.repr ψ i‖ ^ 2) * ∑ i ∈ S, ‖b.repr f i‖ ^ 2 := by
-    calc ‖∑ i ∈ S, star (b.repr ψ i) * b.repr f i‖ ^ 2
-        ≤ (∑ i ∈ S, ‖star (b.repr ψ i) * b.repr f i‖) ^ 2 :=
-            pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2
-      _ = (∑ i ∈ S, ‖b.repr ψ i‖ * ‖b.repr f i‖) ^ 2 := by
-            simp only [norm_mul, norm_star]
-      _ ≤ (∑ i ∈ S, ‖b.repr ψ i‖ ^ 2) * ∑ i ∈ S, ‖b.repr f i‖ ^ 2 :=
-            Finset.sum_mul_sq_le_sq_mul_sq S (fun i ↦ ‖b.repr ψ i‖) (fun i ↦ ‖b.repr f i‖)
+  -- Parseval + Cauchy–Schwarz bound on the `i ≠ i₀` tail via `Finset` approximations.
+  have hcs : ‖∑' i : tail, star (b.repr ψ i.1) * b.repr f i.1‖ ^ 2 ≤
+      (∑' i : tail, ‖b.repr ψ i.1‖ ^ 2) * ∑' i : tail, ‖b.repr f i.1‖ ^ 2 := by
+    have hfin : ∀ s : Finset tail,
+        ‖∑ i ∈ s, star (b.repr ψ i.1) * b.repr f i.1‖ ^ 2 ≤
+          (∑' i : tail, ‖b.repr ψ i.1‖ ^ 2) * ∑' i : tail, ‖b.repr f i.1‖ ^ 2 := fun s ↦ by
+      calc ‖∑ i ∈ s, star (b.repr ψ i.1) * b.repr f i.1‖ ^ 2
+          ≤ (∑ i ∈ s, ‖star (b.repr ψ i.1) * b.repr f i.1‖) ^ 2 :=
+              pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2
+        _ = (∑ i ∈ s, ‖b.repr ψ i.1‖ * ‖b.repr f i.1‖) ^ 2 := by
+              simp only [norm_mul, norm_star]
+        _ ≤ (∑ i ∈ s, ‖b.repr ψ i.1‖ ^ 2) * ∑ i ∈ s, ‖b.repr f i.1‖ ^ 2 :=
+              Finset.sum_mul_sq_le_sq_mul_sq s (fun i ↦ ‖b.repr ψ i.1‖) (fun i ↦ ‖b.repr f i.1‖)
+        _ ≤ (∑' i : tail, ‖b.repr ψ i.1‖ ^ 2) * ∑' i : tail, ‖b.repr f i.1‖ ^ 2 := by
+              gcongr
+              · exact hs_ψ_tail.sum_le_tsum s (fun _ _ ↦ sq_nonneg _)
+              · exact hs_f_tail.sum_le_tsum s (fun _ _ ↦ sq_nonneg _)
+    exact le_of_tendsto (hs_inner_tail.hasSum.norm.pow 2) (Filter.Eventually.of_forall hfin)
   have hparseval_step : ‖⟪ψ, b i₀⟫_ℂ‖ ^ 2 * ‖f‖ ^ 2 ≤
-      ‖ψ‖ ^ 2 * ∑ i ∈ S, ‖b.repr f i‖ ^ 2 := by
+      ‖ψ‖ ^ 2 * ∑' i : tail, ‖b.repr f i.1‖ ^ 2 := by
     have hψi₀ : ‖⟪ψ, b i₀⟫_ℂ‖ = ‖b.repr ψ i₀‖ := by
       rw [← inner_conj_symm, ← b.repr_apply_apply, RCLike.norm_conj]
-    rw [hψi₀, hS_norm_f, mul_add]
+    rw [hψi₀, hsplit_f, mul_add]
     have hterm0 : ‖b.repr ψ i₀‖ ^ 2 * ‖b.repr f i₀‖ ^ 2 ≤
-        (∑ i ∈ S, ‖b.repr ψ i‖ ^ 2) * ∑ i ∈ S, ‖b.repr f i‖ ^ 2 := by
+        (∑' i : tail, ‖b.repr ψ i.1‖ ^ 2) * ∑' i : tail, ‖b.repr f i.1‖ ^ 2 := by
       calc ‖b.repr ψ i₀‖ ^ 2 * ‖b.repr f i₀‖ ^ 2
           = ‖star (b.repr ψ i₀) * b.repr f i₀‖ ^ 2 := by simp [mul_pow]
-        _ = ‖∑ i ∈ S, star (b.repr ψ i) * b.repr f i‖ ^ 2 := by rw [h0_eq, norm_neg]
-        _ ≤ (∑ i ∈ S, ‖b.repr ψ i‖ ^ 2) * ∑ i ∈ S, ‖b.repr f i‖ ^ 2 := hcs
+        _ = ‖∑' i : tail, star (b.repr ψ i.1) * b.repr f i.1‖ ^ 2 := by rw [h0_eq, norm_neg]
+        _ ≤ (∑' i : tail, ‖b.repr ψ i.1‖ ^ 2) * ∑' i : tail, ‖b.repr f i.1‖ ^ 2 := hcs
     calc ‖b.repr ψ i₀‖ ^ 2 * ‖b.repr f i₀‖ ^ 2 +
-          ‖b.repr ψ i₀‖ ^ 2 * ∑ i ∈ S, ‖b.repr f i‖ ^ 2
-        ≤ (∑ i ∈ S, ‖b.repr ψ i‖ ^ 2) * ∑ i ∈ S, ‖b.repr f i‖ ^ 2 +
-            ‖b.repr ψ i₀‖ ^ 2 * ∑ i ∈ S, ‖b.repr f i‖ ^ 2 := by gcongr
-      _ = ‖ψ‖ ^ 2 * ∑ i ∈ S, ‖b.repr f i‖ ^ 2 := by
-            rw [hS_norm_ψ]
+          ‖b.repr ψ i₀‖ ^ 2 * ∑' i : tail, ‖b.repr f i.1‖ ^ 2
+        ≤ (∑' i : tail, ‖b.repr ψ i.1‖ ^ 2) * ∑' i : tail, ‖b.repr f i.1‖ ^ 2 +
+            ‖b.repr ψ i₀‖ ^ 2 * ∑' i : tail, ‖b.repr f i.1‖ ^ 2 := by gcongr
+      _ = ‖ψ‖ ^ 2 * ∑' i : tail, ‖b.repr f i.1‖ ^ 2 := by
+            rw [hsplit_ψ]
             ring
-  -- Eigenvalue lower bound on the `i ≠ i₀` tail: `lam1^2 * ∑_{i ≠ i₀} ‖c_i(f)‖^2 ≤ ‖T f‖^2`.
-  have hTf_sq : ‖T f‖ ^ 2 = ∑ i ∈ S, μ i ^ 2 * ‖b.repr f i‖ ^ 2 := by
-    rw [← b.repr.norm_map, EuclideanSpace.norm_sq_eq]
-    have hsum := (Finset.add_sum_erase Finset.univ (fun i ↦ ‖b.repr (T f) i‖ ^ 2)
-      (Finset.mem_univ i₀)).symm
-    have h0 : ‖b.repr (T f) i₀‖ ^ 2 = 0 := by
-      rw [b.repr_apply_of_eigenbasis T hT f i₀, hμ₀]
-      simp
-    rw [hsum, h0, zero_add]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [b.repr_apply_of_eigenbasis T hT f i, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-      mul_pow, sq_abs]
-  have htail_bound : lam1 ^ 2 * ∑ i ∈ S, ‖b.repr f i‖ ^ 2 ≤ ‖T f‖ ^ 2 := by
-    rw [hTf_sq, Finset.mul_sum]
-    refine Finset.sum_le_sum fun i hi ↦ ?_
-    have hne : i ≠ i₀ := Finset.ne_of_mem_erase hi
-    have hle : lam1 ^ 2 ≤ μ i ^ 2 :=
-      (sq_le_sq₀ hlam1_nonneg (hlam1_nonneg.trans (hlam1 i hne))).mpr (hlam1 i hne)
+  -- Eigenvalue lower bound on the `i ≠ i₀` tail: `lam1^2 * ∑' (i : tail), ‖c_i(f)‖^2 ≤ ‖T f‖^2`.
+  have hTf_terms : (fun i : ι ↦ ‖b.repr (T f) i‖ ^ 2) =
+      fun i : ι ↦ μ i ^ 2 * ‖b.repr f i‖ ^ 2 := by
+    ext i
+    rw [hilbertBasis_repr_apply_of_eigenbasis T b hT f i, norm_mul, Complex.norm_real,
+      Real.norm_eq_abs, mul_pow, sq_abs]
+  have hs_Tf_tail : Summable (fun i : tail ↦ μ i.1 ^ 2 * ‖b.repr f i.1‖ ^ 2) :=
+    (hs_Tf.subtype _).congr fun i ↦ congrFun hTf_terms i.1
+  have hTf_sq : ‖T f‖ ^ 2 = ∑' i : tail, μ i.1 ^ 2 * ‖b.repr f i.1‖ ^ 2 := by
+    rw [← hnorm_Tf, ← hs_Tf.tsum_subtype_add_tsum_subtype_compl ({i₀} : Set ι)]
+    have h0 : ∑' i : ({i₀} : Set ι), ‖b.repr (T f) i.1‖ ^ 2 = 0 := by
+      rw [tsum_fintype]
+      simp [hilbertBasis_repr_apply_of_eigenbasis T b hT f i₀, hμ₀]
+    rw [h0, zero_add]
+    exact tsum_congr fun i ↦ congrFun hTf_terms i.1
+  have htail_bound : lam1 ^ 2 * ∑' i : tail, ‖b.repr f i.1‖ ^ 2 ≤ ‖T f‖ ^ 2 := by
+    rw [hTf_sq, ← tsum_mul_left]
+    refine Summable.tsum_le_tsum (fun i ↦ ?_) (hs_f_tail.mul_left _) hs_Tf_tail
+    have hle : lam1 ^ 2 ≤ μ i.1 ^ 2 :=
+      (sq_le_sq₀ hlam1_nonneg (hlam1_nonneg.trans (hlam1 i.1 i.2))).mpr (hlam1 i.1 i.2)
     exact mul_le_mul_of_nonneg_right hle (sq_nonneg _)
   -- Combine the two bounds.
   rw [mul_div_assoc', div_mul_eq_mul_div, div_le_iff₀ hψ_sq_pos]
   calc lam1 ^ 2 * ‖⟪ψ, b i₀⟫_ℂ‖ ^ 2 * ‖f‖ ^ 2
       = lam1 ^ 2 * (‖⟪ψ, b i₀⟫_ℂ‖ ^ 2 * ‖f‖ ^ 2) := by ring
-    _ ≤ lam1 ^ 2 * (‖ψ‖ ^ 2 * ∑ i ∈ S, ‖b.repr f i‖ ^ 2) :=
+    _ ≤ lam1 ^ 2 * (‖ψ‖ ^ 2 * ∑' i : tail, ‖b.repr f i.1‖ ^ 2) :=
           mul_le_mul_of_nonneg_left hparseval_step (sq_nonneg _)
-    _ = ‖ψ‖ ^ 2 * (lam1 ^ 2 * ∑ i ∈ S, ‖b.repr f i‖ ^ 2) := by ring
+    _ = ‖ψ‖ ^ 2 * (lam1 ^ 2 * ∑' i : tail, ‖b.repr f i.1‖ ^ 2) := by ring
     _ ≤ ‖ψ‖ ^ 2 * ‖T f‖ ^ 2 := mul_le_mul_of_nonneg_left htail_bound hψ_sq_pos.le
     _ = ‖T f‖ ^ 2 * ‖ψ‖ ^ 2 := by ring
 
@@ -191,6 +277,7 @@ variable {V : Type*} [Fintype V] (G : WeightedGraph V)
 /-- The first nonzero eigenvalue $\lambda_1(G)$ of the weighted Laplacian `G.laplacian` when
 `2 ≤ Fintype.card V` (and `0` otherwise). Since `LinearMap.IsSymmetric.eigenvalues` is sorted
 non-increasingly, `λ₁(G)` is at index `Fintype.card V - 2`. -/
+@[expose]
 noncomputable def firstNonzeroEigenvalue : ℝ :=
   if h : 2 ≤ Fintype.card V then
     G.isSymmetric_laplacian.eigenvalues finrank_euclideanSpace ⟨Fintype.card V - 2, by omega⟩
@@ -356,7 +443,7 @@ theorem firstNonzeroEigenvalue_mul_norm_sq_le_gradNorm_sq (hG : G.Connected)
 
 end WeightedGraph
 
-/-! ### Graph Poincaré Inequalities (Theorems 3.1, 3.4, and Corollary 3.2) -/
+/-! ### Graph Poincaré Inequalities (Theorems 3.1, 3.3, and Corollary 3.1) -/
 
 section GraphPoincare
 
@@ -364,6 +451,7 @@ variable {V : Type*} [Fintype V]
 
 /-- The Poincaré ratio $\theta = \|\psi\|_{\ell^2(G)}^2 / |\langle \psi, \varphi_0 \rangle|^2$
 for a functional vector `ψ : EuclideanSpace ℂ V`. -/
+@[expose]
 noncomputable def poincareRatio (ψ : EuclideanSpace ℂ V) : ℝ :=
   ‖ψ‖ ^ 2 / ‖⟪ψ, zeroEigenfunction V⟫_ℂ‖ ^ 2
 
@@ -461,7 +549,7 @@ theorem WeightedGraph.norm_sq_le_of_inner_eq_zero (G : WeightedGraph V) (hG : G.
     _ = ‖ψ‖ ^ 2 * (G.firstNonzeroEigenvalue * ‖f_orth‖ ^ 2) := by ring
     _ ≤ ‖ψ‖ ^ 2 * G.gradNorm f ^ 2 := mul_le_mul_of_nonneg_left hgap (sq_nonneg _)
 
-/-- **Corollary 3.2**:
+/-- **Corollary 3.1**:
 If `G` is connected, `2 ≤ Fintype.card V`, and `⟪ψ, zeroEigenfunction V⟫_ℂ ≠ 0`, then for every
 `f : EuclideanSpace ℂ V`,
 `‖f - (⟪ψ, f⟫_ℂ / ⟪ψ, zeroEigenfunction V⟫_ℂ) • zeroEigenfunction V‖^2 ≤
@@ -517,7 +605,7 @@ theorem norm_sq_le_one_add_mul_sub_sq {E : Type*} [NormedAddCommGroup E] (X Y : 
     _ = (1 + ε) * ‖X - Y‖ ^ 2 + (1 + 1 / ε) * ‖Y‖ ^ 2 := by ring
     _ = (1 + ε) * ‖X - Y‖ ^ 2 + ((1 + ε) / ε) * ‖Y‖ ^ 2 := by rw [hcoeff]
 
-/-- **Theorem 3.4**:
+/-- **Theorem 3.3**:
 If `G` is connected, `2 ≤ Fintype.card V`, and `⟪ψ, zeroEigenfunction V⟫_ℂ ≠ 0`, then for every
 `f : EuclideanSpace ℂ V` and every `0 < ε`,
 `‖f‖^2 ≤ (1 + ε) * (‖ψ‖^2 / (λ₁ * ‖⟪ψ, zeroEigenfunction V⟫_ℂ‖^2)) * ‖∇ f‖^2 +
@@ -554,48 +642,135 @@ end GraphPoincare
 section HilbertFrames
 
 variable (𝕜 : Type*) {E ι : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-  [Fintype ι]
 
-/-- **Hilbert frame (Section 7.2, Definition 4)**: a finite family `v : ι → E` in an inner product
-space `E` is a *frame* with lower and upper frame bounds `A, B > 0` if
-`A * ‖x‖^2 ≤ ∑ i, ‖⟪v i, x⟫_𝕜‖^2 ≤ B * ‖x‖^2` for all `x ∈ E`. -/
-def IsHilbertFrame (v : ι → E) (A B : ℝ) : Prop :=
-  0 < A ∧ 0 < B ∧ ∀ x : E,
-    A * ‖x‖ ^ 2 ≤ ∑ i : ι, ‖⟪v i, x⟫_𝕜‖ ^ 2 ∧
-    ∑ i : ι, ‖⟪v i, x⟫_𝕜‖ ^ 2 ≤ B * ‖x‖ ^ 2
+/-- **Hilbert frame (Section 7.2, Definition 4)**: a family `v : ι → E` (over an arbitrary,
+possibly countably infinite index type `ι`) in an inner product space `E` is a *frame* with
+lower and upper frame bounds `0 < A ≤ B` if `i ↦ ‖⟪v i, x⟫_𝕜‖^2` is summable and
+`A * ‖x‖^2 ≤ ∑' i, ‖⟪v i, x⟫_𝕜‖^2 ≤ B * ‖x‖^2` for all `x ∈ E`. Reuses
+`InnerProductSpace.IsHilbertFrame`. -/
+abbrev IsHilbertFrame (v : ι → E) (A B : ℝ) : Prop :=
+  InnerProductSpace.IsHilbertFrame 𝕜 v A B
 
 theorem isHilbertFrame_def (v : ι → E) (A B : ℝ) :
     IsHilbertFrame 𝕜 v A B ↔
-      0 < A ∧ 0 < B ∧ ∀ x : E,
-        A * ‖x‖ ^ 2 ≤ ∑ i : ι, ‖⟪v i, x⟫_𝕜‖ ^ 2 ∧
-        ∑ i : ι, ‖⟪v i, x⟫_𝕜‖ ^ 2 ≤ B * ‖x‖ ^ 2 :=
-  Iff.rfl
+      0 < A ∧ A ≤ B ∧ ∀ x : E, Summable (fun i : ι ↦ ‖⟪v i, x⟫_𝕜‖ ^ 2) ∧
+        A * ‖x‖ ^ 2 ≤ (∑' i : ι, ‖⟪v i, x⟫_𝕜‖ ^ 2) ∧
+        (∑' i : ι, ‖⟪v i, x⟫_𝕜‖ ^ 2) ≤ B * ‖x‖ ^ 2 :=
+  InnerProductSpace.isHilbertFrame_iff
 
-/-- **Parseval (tight) frame (Section 7.2)**: a finite family `v : ι → E` whose frame operator
-`TauCeti.frameOperator 𝕜 v` is the identity `LinearMap.id`. -/
-def IsParsevalFrame (v : ι → E) : Prop :=
-  TauCeti.frameOperator 𝕜 v = LinearMap.id
+/-- **Parseval (tight) frame (Section 7.2)**: a family `v : ι → E` with frame bounds `A = B = 1`.
+Reuses `InnerProductSpace.IsParsevalFrame`. -/
+abbrev IsParsevalFrame (v : ι → E) : Prop :=
+  InnerProductSpace.IsParsevalFrame 𝕜 v
 
 theorem isParsevalFrame_def (v : ι → E) :
-    IsParsevalFrame 𝕜 v ↔ TauCeti.frameOperator 𝕜 v = LinearMap.id :=
-  Iff.rfl
+    IsParsevalFrame 𝕜 v ↔ IsHilbertFrame 𝕜 v 1 1 :=
+  InnerProductSpace.isParsevalFrame_iff
 
-/-- A Parseval frame satisfies the reconstruction formula `∑ i, ⟪v i, x⟫_𝕜 • v i = x` for every
-`x ∈ E`. -/
-theorem IsParsevalFrame.sum_inner_smul_eq {v : ι → E} (hv : IsParsevalFrame 𝕜 v) (x : E) :
-    ∑ i : ι, ⟪v i, x⟫_𝕜 • v i = x := by
-  have h := LinearMap.congr_fun hv x
+private lemma linearMap_eq_id_of_re_inner_self {T : E →ₗ[𝕜] E}
+    (hTsym : T.IsSymmetric) (hnorm : ∀ x : E, RCLike.re ⟪T x, x⟫_𝕜 = ‖x‖ ^ 2) :
+    T = LinearMap.id := by
+  let S : E →ₗ[𝕜] E := T - LinearMap.id
+  have hSsym : S.IsSymmetric := fun x y ↦ by
+    simp only [S, LinearMap.sub_apply, LinearMap.id_apply, inner_sub_left, inner_sub_right]
+    rw [hTsym x y]
+  have hSself : ∀ x : E, RCLike.re ⟪S x, x⟫_𝕜 = 0 := fun x ↦ by
+    simp [S, inner_sub_left, hnorm x]
+  have hSxy : ∀ x y : E, RCLike.re ⟪S x, y⟫_𝕜 = 0 := fun x y ↦ by
+    have h1 := hSself (x + y)
+    have h2 : ⟪S (x + y), x + y⟫_𝕜 =
+        ⟪S x, x⟫_𝕜 + ⟪S x, y⟫_𝕜 + ⟪S y, x⟫_𝕜 + ⟪S y, y⟫_𝕜 := by
+      simp only [map_add, inner_add_left, inner_add_right]
+      ring
+    have hsym_re : RCLike.re ⟪S y, x⟫_𝕜 = RCLike.re ⟪S x, y⟫_𝕜 := by
+      rw [hSsym y x, ← inner_conj_symm, RCLike.conj_re]
+    have hre := congrArg RCLike.re h2
+    rw [h1] at hre
+    simp only [map_add] at hre
+    linarith [hSself x, hSself y]
+  ext x
+  have hzero : ‖S x‖ ^ 2 = 0 := by
+    rw [← inner_self_eq_norm_sq (𝕜 := 𝕜), hSxy x (S x)]
+  have hSx : S x = 0 := norm_eq_zero.mp (sq_eq_zero_iff.mp hzero)
+  exact sub_eq_zero.mp hSx
+
+/-- A Hilbert frame in a complete Hilbert space `E` satisfies the canonical dual reconstruction
+formula `HasSum (fun i ↦ ⟪v i, x⟫_𝕜 • hv.dualFamily i) x` (Eq. (7.3), `main.tex` line 741).
+-/
+theorem IsHilbertFrame.hasSum_dual_inner_smul_eq [CompleteSpace E] {v : ι → E} {A B : ℝ}
+    (hv : IsHilbertFrame 𝕜 v A B) (x : E) :
+    HasSum (fun i : ι ↦ ⟪v i, x⟫_𝕜 • hv.dualFamily i) x := by
+  have hsum := hv.isHilbertFrame_dualFamily.isBesselFamily.hasSum_synthesisCLM
+    (hv.isBesselFamily.analysisCLM x)
+  rw [hv.dualFamily_synthesisCLM_analysisCLM x] at hsum
+  simpa [InnerProductSpace.IsBesselFamily.analysisCLM_apply] using hsum
+
+/-- A Parseval frame in a complete Hilbert space `E` satisfies the unconditional reconstruction
+formula `HasSum (fun i ↦ ⟪v i, x⟫_𝕜 • v i) x` (`main.tex` line 746). -/
+theorem IsParsevalFrame.hasSum_inner_smul_eq [CompleteSpace E] {v : ι → E}
+    (hv : IsParsevalFrame 𝕜 v) (x : E) :
+    HasSum (fun i : ι ↦ ⟪v i, x⟫_𝕜 • v i) x := by
+  have hv' : InnerProductSpace.IsHilbertFrame 𝕜 v 1 1 :=
+    InnerProductSpace.isParsevalFrame_iff.mp hv
+  have hclm : (hv'.isBesselFamily.frameCLM : E →ₗ[𝕜] E) = LinearMap.id := by
+    refine linearMap_eq_id_of_re_inner_self 𝕜 ?_ ?_
+    · exact hv'.isBesselFamily.isSelfAdjoint_frameCLM.isSymmetric
+    · intro y
+      change RCLike.re ⟪hv'.isBesselFamily.frameCLM y, y⟫_𝕜 = ‖y‖ ^ 2
+      rw [hv'.isBesselFamily.re_inner_frameCLM_self]
+      have hy := (InnerProductSpace.isHilbertFrame_iff.mp hv').2.2 y
+      have hlo := hy.2.1
+      have hhi := hy.2.2
+      rw [one_mul] at hlo hhi
+      exact le_antisymm hhi hlo
+  have hdual : ∀ i : ι, hv'.dualFamily i = v i := fun i ↦ by
+    rw [hv'.dualFamily_apply]
+    apply hv'.frameEquiv.injective
+    rw [hv'.frameEquiv.apply_symm_apply, hv'.frameEquiv_apply]
+    exact (LinearMap.congr_fun hclm (v i)).symm
+  have hsum := IsHilbertFrame.hasSum_dual_inner_smul_eq 𝕜 hv' x
+  simp_rw [hdual] at hsum
+  exact hsum
+
+/-- A Parseval frame in a complete Hilbert space `E` satisfies `∑' i, ⟪v i, x⟫_𝕜 • v i = x`. -/
+theorem IsParsevalFrame.tsum_inner_smul_eq [CompleteSpace E] {v : ι → E}
+    (hv : IsParsevalFrame 𝕜 v) (x : E) :
+    ∑' i : ι, ⟪v i, x⟫_𝕜 • v i = x :=
+  (hv.hasSum_inner_smul_eq 𝕜 x).tsum_eq
+
+/-- For a finite index type `ι`, `IsParsevalFrame 𝕜 v` is equivalent to `TauCeti.frameOperator 𝕜 v
+= LinearMap.id`. -/
+theorem isParsevalFrame_iff_frameOperator_eq_id [Fintype ι] (v : ι → E) :
+    IsParsevalFrame 𝕜 v ↔ TauCeti.frameOperator 𝕜 v = LinearMap.id := by
+  constructor
+  · intro hv
+    have hv' : InnerProductSpace.IsHilbertFrame 𝕜 v 1 1 :=
+      InnerProductSpace.isParsevalFrame_iff.mp hv
+    refine linearMap_eq_id_of_re_inner_self 𝕜 (TauCeti.isSymmetric_frameOperator v) fun x ↦ ?_
+    rw [TauCeti.re_inner_frameOperator_apply_self]
+    have hx := (InnerProductSpace.isHilbertFrame_iff.mp hv').2.2 x
+    have hlo := hx.2.1
+    have hhi := hx.2.2
+    rw [tsum_fintype, one_mul] at hlo hhi
+    exact le_antisymm hhi hlo
+  · intro hv
+    rw [isParsevalFrame_def, isHilbertFrame_def]
+    refine ⟨zero_lt_one, le_rfl, fun x ↦ ⟨(hasSum_fintype _).summable, ?_, ?_⟩⟩
+    · rw [tsum_fintype, one_mul, ← TauCeti.norm_analysisMap_sq (𝕜 := 𝕜) v x,
+        TauCeti.norm_analysisMap_of_frameOperator_eq_id hv x]
+    · rw [tsum_fintype, one_mul, ← TauCeti.norm_analysisMap_sq (𝕜 := 𝕜) v x,
+        TauCeti.norm_analysisMap_of_frameOperator_eq_id hv x]
+
+/-- A finite Parseval frame satisfies `∑ i, ⟪v i, x⟫_𝕜 • v i = x` for every `x ∈ E`. -/
+theorem IsParsevalFrame.sum_inner_smul_eq [Fintype ι] {v : ι → E} (hv : IsParsevalFrame 𝕜 v)
+    (x : E) : ∑ i : ι, ⟪v i, x⟫_𝕜 • v i = x := by
+  have h := LinearMap.congr_fun ((isParsevalFrame_iff_frameOperator_eq_id 𝕜 v).mp hv) x
   simpa [TauCeti.frameOperator_apply] using h
 
 /-- Every Parseval frame is a Hilbert frame with optimal frame bounds `A = 1` and `B = 1`. -/
 theorem IsParsevalFrame.isHilbertFrame {v : ι → E} (hv : IsParsevalFrame 𝕜 v) :
-    IsHilbertFrame 𝕜 v 1 1 := by
-  refine ⟨zero_lt_one, zero_lt_one, fun x ↦ ?_⟩
-  have hnorm : ∑ i : ι, ‖⟪v i, x⟫_𝕜‖ ^ 2 = ‖x‖ ^ 2 := by
-    rw [← TauCeti.norm_analysisMap_sq (𝕜 := 𝕜) v x,
-      TauCeti.norm_analysisMap_of_frameOperator_eq_id hv x]
-  rw [hnorm, one_mul]
-  exact ⟨le_rfl, le_rfl⟩
+    IsHilbertFrame 𝕜 v 1 1 :=
+  (isParsevalFrame_def 𝕜 v).mp hv
 
 /-- **Three-vector Parseval frame in $\mathbb{R}^2$ (Section 7.2, line 750)**:
 three vectors in `EuclideanSpace ℝ (Fin 2)` of length `√(2 / 3)` separated by angles `2π / 3`:
@@ -619,7 +794,7 @@ theorem norm_mercedesBenzFrame (k : Fin 3) :
 
 /-- `mercedesBenzFrame` is a Parseval frame in `EuclideanSpace ℝ (Fin 2)`. -/
 theorem isParsevalFrame_mercedesBenzFrame : IsParsevalFrame ℝ mercedesBenzFrame := by
-  rw [isParsevalFrame_def]
+  rw [isParsevalFrame_iff_frameOperator_eq_id]
   ext x j
   have h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)

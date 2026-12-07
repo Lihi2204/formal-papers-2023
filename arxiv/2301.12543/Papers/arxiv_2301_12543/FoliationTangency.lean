@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ This module proves that any foliation on an invariant open domain `U` whose leav
 `F`-trajectories is everywhere tangent to `restrictVectorField U F`, and that any foliation
 distribution containing `restrictVectorField U F` is invariant under the linearized flow of
 `restrictVectorField U F`, for Section 7 Proposition 7.2 of Massimo Marino and Doriano Brogioli,
-`arXiv:2301.12543v2` (`lyapunov.tex`), under standard Lean axioms.
+`arXiv:2301.12543v3` (`lyapunov.tex`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ distribution containing `restrictVectorField U F` is invariant under the lineari
 
 ## Source correspondence
 
-* Section 7 (`\label{prop:geo:foliation:CLF}`, lines 1334–1356 of `arXiv:2301.12543v2`).
+* Section 7, Proposition 7.2 (lines 1460–1486 of `arXiv:2301.12543v3`).
 
 ## Formalization notes
 

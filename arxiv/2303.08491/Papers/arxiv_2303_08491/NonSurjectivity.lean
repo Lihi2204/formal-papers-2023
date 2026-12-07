@@ -82,7 +82,7 @@ Hart, *Many subalgebras of $\mathcal{P}(\omega)/\mathit{fin}$* (`arXiv:2303.0849
     `exists_continuous_surjective_familySpace_iff`, and witnesses.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_08491
 
@@ -97,7 +97,7 @@ noncomputable def familySupport (X : Set Cardinal.continuum.{0}.ord.ToType) : Se
 
 /-- Definitional formula for `familySupport`. -/
 theorem familySupport_def (X : Set Cardinal.continuum.{0}.ord.ToType) :
-    familySupport X = ratIooUnitInterval ∪ ⋃ α ∈ X, bernsteinFamilyA α := rfl
+    familySupport X = ratIooUnitInterval ∪ ⋃ α ∈ X, bernsteinFamilyA α := by rfl
 
 /-- Membership characterization for `familySupport`. -/
 @[simp, grind =]
@@ -196,13 +196,13 @@ noncomputable def familyQuotientMap {X Y : Set Cardinal.continuum.{0}.ord.ToType
 
 /-- Definitional formula for `familyQuotientMap`. -/
 theorem familyQuotientMap_def {X Y : Set Cardinal.continuum.{0}.ord.ToType} (hXY : X ⊆ Y) :
-    familyQuotientMap hXY = SplitDoubleArrow.mapOfSubset (familySupport_mono hXY) := rfl
+    familyQuotientMap hXY = SplitDoubleArrow.mapOfSubset (familySupport_mono hXY) := by rfl
 
 /-- Pointwise evaluation of `familyQuotientMap`. -/
 @[simp, grind =]
 theorem familyQuotientMap_apply {X Y : Set Cardinal.continuum.{0}.ord.ToType} (hXY : X ⊆ Y)
     (p : FamilySpace X) :
-    familyQuotientMap hXY p = SplitDoubleArrow.mapOfSubset (familySupport_mono hXY) p := rfl
+    familyQuotientMap hXY p = SplitDoubleArrow.mapOfSubset (familySupport_mono hXY) p := by rfl
 
 /-- `familyQuotientMap hXY` is surjective whenever `X ⊆ Y`. -/
 theorem familyQuotientMap_surjective {X Y : Set Cardinal.continuum.{0}.ord.ToType} (hXY : X ⊆ Y) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffry L. Hirst, Carl Mummert, "Banach's
-   theorem in higher order reverse mathematics", arXiv:2303.05355 (v1),
+   theorem in higher order reverse mathematics", arXiv:2303.05355 (v2),
    https://arxiv.org/abs/2303.05355, DOI: https://doi.org/10.3233/COM-230453. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Tauto
 This module formalizes the Skolemized higher-order Banach principles on $\mathbb{N}$ and their
 equivalence with Kleene's $(\exists^2)$ over Kohlenbach's base system $\mathsf{RCA}_0^\omega$,
 following Section 5 of Jeffry L. Hirst and Carl Mummert, *Banach's theorem in higher order
-reverse mathematics* (`main.tex`, `arXiv:2303.05355v1`), proved
+reverse mathematics* (`main.tex`, `arXiv:2303.05355v2`), proved
 under standard Lean axioms:
 
 1. **Bounded Banach functional on $\mathbb{N}$**: `IsBoundedBanachNatFunctional`,
@@ -65,7 +65,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.05355v1`, Section 5):
+- `main.tex` (`arXiv:2303.05355v2`, Section 5):
   - Bounded Banach definition (lines 711–714): `IsBoundedBanachNatFunctional`,
     `ModelsBoundedBanachNat`.
   - `Proposition \ref{WKLbBN}` (lines 716–762): `modelsBoundedBanachNat_of_modelsWKL`.

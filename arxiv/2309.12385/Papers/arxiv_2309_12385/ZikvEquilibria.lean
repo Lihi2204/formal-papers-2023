@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,18 +31,18 @@ existence and uniqueness inside `zikvOmega` for `1 < R_z*`, and formal refutatio
 
 ## Source correspondence
 
-* Paper: `arXiv:2309.12385v1` (`Template3.tex`).
-* ZIKV submodel `\label{sec-zikv-only}`: `\label{equilibrium_zikv}`, `\label{endemic-zikv}`
+* Paper: `arXiv:2309.12385v2` (`Template3.tex`).
+* ZIKV submodel (Section 2.2): Eq. (2.17), Eq. (2.24)
   (`Template3.tex:567-636, 680-686`).
-* Appendix `\label{appendix:A4}` (`Template3.tex:1387-1409`).
+* Appendix A.4 (`Template3.tex:1387-1409`).
 
 ## Formalization Notes
 
-* Case P4 of `\label{R-zikv}` (`Template3.tex:628`, assuming `R_z* = 1` and `b < 0`) is vacuous
+* Case P4 of Eq. (2.20) (`Template3.tex:628`, assuming `R_z* = 1` and `b < 0`) is vacuous
   on the biological parameter domain (`0 ≤ Λ, β_m, β_z, μ_z, Λ_m, α_m`, `0 < μ, δ_z, μ_m`),
   which enforces `2 * R_{z_1} ≤ 1` and strictly `0 < zikvQuadB` (`zikvQuadB_pos_of_RzStar_eq_one`,
   `not_zikvRzStar_eq_one_and_quadB_neg`).
-* In `\label{endemic-zikv}` (`Template3.tex:600, 683`), the printed fifth coordinate omits `μ_m`
+* In Eq. (2.24) (`Template3.tex:600, 683`), the printed fifth coordinate omits `μ_m`
   in the denominator; repaired in `zikvEndemic` (`zikvField_zikvEndemic`) and refuted on
   `zikvEndemicPrinted` in `exists_zikvEndemicPrinted_not_equilibrium`.
 -/
@@ -66,7 +66,7 @@ private lemma zikvQuadA_pos {Λ β_z μ μ_z δ_z α_m : ℝ}
   rw [zikvQuadA_def]
   exact div_pos (by positivity) (mul_pos hδ_z (zikvRmax_pos hΛ hμ hμ_z hδ_z))
 
-/-- Quadratic regime P1 (`\label{R-zikv}`, `Template3.tex:621`): when `R_z* < 1`, the endemic
+/-- Quadratic regime P1 (Eq. (2.20), `Template3.tex:621`): when `R_z* < 1`, the endemic
 quadratic `a R^2 + b R + c` is strictly positive for all `R > 0` (hence has no positive roots). -/
 theorem zikvQuad_pos_of_RzStar_lt_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 ≤ Λ) (hβ_m : 0 ≤ β_m) (hβ_z : 0 ≤ β_z) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z)
@@ -95,7 +95,7 @@ theorem zikvQuad_pos_of_RzStar_lt_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m 
     exact mul_pos (mul_pos (mul_pos hκ hμ) hμ_m) (by linarith)
   nlinarith [sq_nonneg R]
 
-/-- Quadratic regime P2 (`\label{R*}`, `Template3.tex:623-626`): when `0 < β_z` and `1 < R_z*`,
+/-- Quadratic regime P2 (Eq. (2.22), `Template3.tex:623-626`): when `0 < β_z` and `1 < R_z*`,
 `zikvRStar` is strictly positive and is the unique positive root of `a R^2 + b R + c = 0`. -/
 theorem zikvQuad_unique_pos_root_of_one_lt_RzStar {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 < Λ) (hβ_z : 0 < β_z) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z) (hδ_z : 0 < δ_z)
@@ -137,7 +137,7 @@ theorem zikvQuad_unique_pos_root_of_one_lt_RzStar {Λ β_m β_z μ μ_z δ_z Λ_
   · exact sub_eq_zero.mp h1
   · exfalso; linarith [sub_eq_zero.mp h2]
 
-/-- Quadratic regime P3 (`\label{R-zikv}`, `Template3.tex:627`): when `R_z* = 1` and
+/-- Quadratic regime P3 (Eq. (2.20), `Template3.tex:627`): when `R_z* = 1` and
 `2 R_{z_1} < 1` (with `0 < β_z`), `c = 0` and `b > 0`, so `a R^2 + b R + c > 0` for all `R > 0`. -/
 theorem zikvQuad_pos_of_RzStar_eq_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 < Λ) (hβ_m : 0 ≤ β_m) (hβ_z : 0 < β_z) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z)
@@ -165,7 +165,7 @@ theorem zikvQuad_pos_of_RzStar_eq_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m 
 
 /-- Under nonnegative biological parameters (`0 < μ, δ_z, μ_m`), `zikvRzStar = 1` enforces
 `2 * zikvRz1 ≤ 1`, `c = 0`, strictly positive `b > 0`, and strict positivity of
-`a * R^2 + b * R + c` for all `R > 0` (`\label{R-zikv}` case P3 boundary). -/
+`a * R^2 + b * R + c` for all `R > 0` (Eq. (2.20) case P3 boundary). -/
 theorem zikvQuadB_pos_of_RzStar_eq_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 ≤ Λ) (hβ_m : 0 ≤ β_m) (hβ_z : 0 ≤ β_z) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z)
     (hδ_z : 0 < δ_z) (hΛ_m : 0 ≤ Λ_m) (hα_m : 0 ≤ α_m) (hμ_m : 0 < μ_m)
@@ -214,7 +214,7 @@ theorem zikvQuadB_pos_of_RzStar_eq_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m
     exact mul_pos (div_pos (mul_pos hμ hκ) hδ_z) hterm
   exact ⟨h2r1, hc, hb, fun R hR ↦ by rw [hc]; nlinarith⟩
 
-/-- Formal refutation of quadratic case P4 (`\label{R-zikv}`, `Template3.tex:628`) on the
+/-- Formal refutation of quadratic case P4 (Eq. (2.20), `Template3.tex:628`) on the
 biological parameter domain: under `0 ≤ Λ, β_m, β_z, μ_z, Λ_m, α_m` and `0 < μ, δ_z, μ_m`,
 `zikvRzStar = 1` and `zikvQuadB < 0` cannot hold simultaneously. -/
 theorem not_zikvRzStar_eq_one_and_quadB_neg {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
@@ -227,7 +227,7 @@ theorem not_zikvRzStar_eq_one_and_quadB_neg {Λ β_m β_z μ μ_z δ_z Λ_m α_m
     (zikvQuadB_pos_of_RzStar_eq_one hΛ hβ_m hβ_z hμ hμ_z hδ_z hΛ_m hα_m hμ_m hStar).2.2.1.le
 
 /-- Exact evaluation of the endemic quadratic `a R^2 + b R + c` at `R = R_max`
-(Appendix `\label{appendix:A4}`, `Template3.tex:1392-1401`). -/
+(Appendix A.4, `Template3.tex:1392-1401`). -/
 theorem zikvQuad_eval_zikvRmax {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 < Λ) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z) (hδ_z : 0 < δ_z) (hμ_m : 0 < μ_m) :
     zikvQuadA Λ β_z μ μ_z δ_z α_m * (zikvRmax Λ μ μ_z δ_z) ^ 2 +
@@ -242,7 +242,7 @@ theorem zikvQuad_eval_zikvRmax {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
   ring
 
 /-- Whenever `0 < β_z` and `1 < R_z*`, the endemic recovered coordinate `zikvRStar` satisfies
-`0 < R* < R_max` (Appendix `\label{appendix:A4}`). -/
+`0 < R* < R_max` (Appendix A.4). -/
 theorem zikvRStar_pos_and_lt_zikvRmax {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 < Λ) (hβ_z : 0 < β_z) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z) (hδ_z : 0 < δ_z)
     (hα_m : 0 < α_m) (hμ_m : 0 < μ_m)
@@ -508,7 +508,7 @@ theorem zikvField_eq_zero_iff {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
   · exact h.elim (fun h0 ↦ h0 ▸ zikvField_zikvDFE hμ.ne' hμ_m.ne') (fun he ↦ he ▸ hend_eq)
 
 /-- Strictly positive parameter counterexample (`μ_m = 2`) with `1 < R_z*` showing that the printed
-tuple `zikvEndemicPrinted` in `\label{endemic-zikv}` (`Template3.tex:600, 683`) is neither an
+tuple `zikvEndemicPrinted` in Eq. (2.24) (`Template3.tex:600, 683`) is neither an
 equilibrium of `zikvField` nor a member of `zikvOmega`. -/
 theorem exists_zikvEndemicPrinted_not_equilibrium :
     ∃ Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ,

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Wong, "Edge modes, extended TQFT,
-   and measurement based quantum computation", arXiv:2312.00605 (v1),
-   https://arxiv.org/abs/2312.00605v1, DOI: https://doi.org/10.1007/JHEP06(2025)205. Original
+   and measurement based quantum computation", arXiv:2312.00605 (v4),
+   https://arxiv.org/abs/2312.00605v4, DOI: https://doi.org/10.1007/JHEP06(2025)205. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,12 +24,12 @@ public import Papers.arxiv_2312_00605.TuraevAlgebra
 import PaperLib.LinearAlgebra.QuantumInformation.Basic
 
 /-!
-# Source Discrepancy Witnesses for `arXiv:2312.00605v1`
+# Source Discrepancy Witnesses for `arXiv:2312.00605v4`
 
 Formal counterexamples on genuine mathematical carriers documenting six minor typographical or
 normalization slips recorded under `## Formalization Notes` in `Papers/arxiv_2312_00605/README.md`
 relative to the compiled LaTeX source of Gabriel Wong's *"Edge modes, extended TQFT, and
-measurement based quantum computation"* (`arXiv:2312.00605v1`):
+measurement based quantum computation"* (`arXiv:2312.00605v4`):
 1. **Note 1 (`main.tex:612`)**: `naiveMatterComul 3` (`|q⟩ ↦ ∑ r, |q + r⟩ ⊗ |r⟩`) violates both
    the counit axiom and the Frobenius relation on `AddMonoidAlgebra ℂ (ZMod 3)`.
 2. **Note 2 (`main.tex:672`, Eq. 672)**: Repeating the first subscript in

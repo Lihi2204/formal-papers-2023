@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Srivathsan Amruth, Xin Yee Lam, "A Foray
    into Parallel Optimisation Algorithms for High Dimension Low Sample Space Generalized
-   Distance Weighted Discrimination problems", arXiv:2305.12019,
+   Distance Weighted Discrimination problems", arXiv:2305.12019v1,
    https://arxiv.org/abs/2305.12019. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,17 +26,17 @@ import Mathlib.Tactic.Ring
 /-!
 # Generalized Distance Weighted Discrimination: Primal, Dual, KKT, and Dual Lower Bounds
 
-This module formalizes Section 2 of Amruth and Lam (`arXiv:2305.12019`):
+This module formalizes Section 2 of Amruth and Lam (`arXiv:2305.12019v1`):
 
 1. **Data, Separating Hyperplanes, and Models**: binary classification data `(X, y)` with
    `yᵢ ∈ {-1, +1}`, signed data matrix `Z = X diag(y)`, separating hyperplane
-   `H = {x | ⟪w, x⟫ + β = 0}`, Support Vector Machine (`\eqref{eq-svm}`), standard DWD
-   (`\eqref{eq-dwd}`), and Generalized DWD (`\eqref{eq-primal}`) with barrier `θ_q` and weights `e`.
+   `H = {x | ⟪w, x⟫ + β = 0}`, Support Vector Machine (Eq. (2)), standard DWD
+   (Eq. (3)), and Generalized DWD (Eq. (4)) with barrier `θ_q` and weights `e`.
 2. **Lagrangian, Dual Derivation (`Proposition 1`), Weak Duality, and KKT Conditions**: exact
    Lagrangian splitting, conjugate constant `κ = ((q + 1) / q) q^(1 / (q + 1))`, dual problem
-   (`\eqref{eq-dual}`, Proposition 1), Fenchel–Young equality characterization, weak duality,
+   (Eq. (5), Proposition 1), Fenchel–Young equality characterization, weak duality,
    strict interior feasibility (Slater's condition), KKT optimality conditions
-   (`\eqref{eq-optimality}`), zero duality gap, and KKT characterization from zero gap. (The full
+   (Eq. (6)), zero duality gap, and KKT characterization from zero gap. (The full
    coordinatewise minimax derivation, optimal existence, Slater KKT necessity, and `Proposition 2`
    are formalized in `GeneralizedDwdDuality.lean`.)
 
@@ -53,10 +53,10 @@ This module formalizes Section 2 of Amruth and Lam (`arXiv:2305.12019`):
 
 ## Source correspondence
 
-Read against `HDLSS_DWD.tex` (`arXiv:2305.12019`, Section 2):
-* `\label{eq-r}`, `\label{eq-primal}`: `signedDataMatrix`,
+Read against `HDLSS_DWD.tex` (`arXiv:2305.12019v1`, Section 2):
+* Eq. (1), Eq. (4) (lines 282–376): `signedDataMatrix`,
   `IsSvmFeasible`, `svmObj`, `dwdBarrier`, `IsPrimalFeasible`, `primalObj`.
-* Proposition 1 & `\label{eq-optimality}`: `dwdLagrangian`, `dualKappa`,
+* Proposition 1 & Eq. (6) (lines 398–500): `dwdLagrangian`, `dualKappa`,
   `IsDualFeasible`, `dualPsi`, `dualObj`, `IsDwdKKT`, `weak_duality`, `IsDwdKKT.duality_gap_zero`,
   `IsDwdKKT.primal_optimal`, `IsDwdKKT.dual_optimal`,
   `IsPrimalFeasible.isDwdKKT_of_duality_gap_zero`.
@@ -240,7 +240,7 @@ theorem dualKappa_pos {q : ℝ} (hq : 0 < q) : 0 < dualKappa q := by
   rw [dualKappa_def]
   exact mul_pos (div_pos (by linarith) hq) (Real.rpow_pos_of_pos hq _)
 
-/-- Lagrangian `L(r, w, β, ξ; α, η, λ)` associated with `\eqref{eq-primal}` (lines 401–405). -/
+/-- Lagrangian `L(r, w, β, ξ; α, η, λ)` associated with Eq. (4) (lines 401–405). -/
 @[expose] def dwdLagrangian {d n : ℕ} (q C : ℝ) (e : Fin n → ℝ) (Z : Matrix (Fin d) (Fin n) ℝ)
     (y r : Fin n → ℝ) (w : EuclideanSpace ℝ (Fin d)) (β : ℝ) (ξ α η : Fin n → ℝ)
     (lam : ℝ) : ℝ :=
@@ -669,7 +669,7 @@ theorem IsDwdKKT.dualFeasible {d n : ℕ} {q C : ℝ} {e : Fin n → ℝ}
     IsDualFeasible C e y α :=
   ⟨fun i ↦ (hkkt.2.2.2.1 i).le, hkkt.2.2.2.2.1, hkkt.2.1⟩
 
-/-- **Strong Duality from KKT**: any solution of `\eqref{eq-optimality}` achieves zero duality gap
+/-- **Strong Duality from KKT**: any solution of Eq. (6) achieves zero duality gap
 `Φ(r, ξ) = -Ψ(α)`. -/
 theorem IsDwdKKT.duality_gap_zero {d n : ℕ} {q C : ℝ} (hq : 0 < q) {e : Fin n → ℝ}
     {Z : Matrix (Fin d) (Fin n) ℝ} {y r : Fin n → ℝ} {w : EuclideanSpace ℝ (Fin d)} {β : ℝ}
@@ -699,7 +699,7 @@ theorem IsDwdKKT.duality_gap_zero {d n : ℕ} {q C : ℝ} (hq : 0 < q) {e : Fin 
   linarith [h7, hce_split]
 
 /-- Any KKT tuple yields a global minimizer of the primal Generalized DWD problem
-`\eqref{eq-primal}`. -/
+Eq. (4). -/
 theorem IsDwdKKT.primal_optimal {d n : ℕ} {q C : ℝ} (hq : 0 < q) {e : Fin n → ℝ}
     {Z : Matrix (Fin d) (Fin n) ℝ} {y r : Fin n → ℝ} {w : EuclideanSpace ℝ (Fin d)} {β : ℝ}
     {ξ α : Fin n → ℝ} (hkkt : IsDwdKKT q C e Z y r w β ξ α)
@@ -710,7 +710,7 @@ theorem IsDwdKKT.primal_optimal {d n : ℕ} {q C : ℝ} (hq : 0 < q) {e : Fin n 
   exact weak_duality hq hp' hkkt.dualFeasible
 
 /-- Any KKT tuple yields a global minimizer of the dual Generalized DWD problem
-`\eqref{eq-dual}`. -/
+Eq. (5). -/
 theorem IsDwdKKT.dual_optimal {d n : ℕ} {q C : ℝ} (hq : 0 < q) {e : Fin n → ℝ}
     {Z : Matrix (Fin d) (Fin n) ℝ} {y r : Fin n → ℝ} {w : EuclideanSpace ℝ (Fin d)} {β : ℝ}
     {ξ α : Fin n → ℝ} (hkkt : IsDwdKKT q C e Z y r w β ξ α)
@@ -729,7 +729,7 @@ theorem IsDwdKKT.dualObj_optimal {d n : ℕ} {q C : ℝ} (hq : 0 < q) {e : Fin n
   simp only [dualObj_def, neg_le_neg_iff]
   exact hkkt.dual_optimal hq hd'
 
-/-- **Zero Duality Gap Implies KKT (`\eqref{eq-optimality}`)**: any primal–dual feasible pair
+/-- **Zero Duality Gap Implies KKT (Eq. (6))**: any primal–dual feasible pair
 `((r, ξ, w, β), α)` attaining zero duality gap `Φ(r, ξ) = -Ψ(α)` satisfies `IsDwdKKT`. -/
 theorem IsPrimalFeasible.isDwdKKT_of_duality_gap_zero {d n : ℕ} {q C : ℝ} (hq : 0 < q)
     {e : Fin n → ℝ} {Z : Matrix (Fin d) (Fin n) ℝ} {y r ξ : Fin n → ℝ}

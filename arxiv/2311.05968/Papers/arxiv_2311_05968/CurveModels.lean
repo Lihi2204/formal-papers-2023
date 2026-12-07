@@ -407,6 +407,11 @@ noncomputable def euclideanCurveSystem : CurveSystem where
     have hηeq : η₁' = η₂' := Subtype.ext (hη₁'.trans hη₂'.symm)
     exact euclideanChord_image_eq_of_endpoints_eq (he₁.trans (hηeq ▸ he₂.symm))
 
+theorem mem_euclideanCurveSystem_curves_iff (c : ProperDiskCurve) :
+    c ∈ euclideanCurveSystem.curves ↔
+      ∃ (ξ η : CirclePt) (h : ξ ≠ η), c = euclideanChord ξ η h := by
+  exact (Iff.rfl : c ∈ euclideanCurveSystem.curves ↔ _)
+
 theorem euclideanCurveSystem_projPt_formula (x : DiskPt) (θ : CirclePt) :
     (euclideanCurveSystem.projPt x θ).1 =
       θ.1 + (-2 * (θ.1 * star (x.1 - θ.1)).re / ‖x.1 - θ.1‖ ^ 2) • (x.1 - θ.1) := by
@@ -467,8 +472,7 @@ def ProperDiskCurve.mapHomeomorph (φ : ClosedDiskPt ≃ₜ ClosedDiskPt)
 theorem ProperDiskCurve.mapHomeomorph_apply (φ : ClosedDiskPt ≃ₜ ClosedDiskPt)
     (hbd : ∀ z : ClosedDiskPt, z.1 ∈ Circle2D ↔ (φ z).1 ∈ Circle2D)
     (c : ProperDiskCurve) (t : I) :
-    (c.mapHomeomorph φ hbd).toFun t = (φ ⟨c.toFun t, c.toFun_mem_closedDisk t⟩).1 := by
-  rfl
+    (c.mapHomeomorph φ hbd).toFun t = (φ ⟨c.toFun t, c.toFun_mem_closedDisk t⟩).1 := by rfl
 
 theorem ProperDiskCurve.mapHomeomorph_image (φ : ClosedDiskPt ≃ₜ ClosedDiskPt)
     (hbd : ∀ z : ClosedDiskPt, z.1 ∈ Circle2D ↔ (φ z).1 ∈ Circle2D)

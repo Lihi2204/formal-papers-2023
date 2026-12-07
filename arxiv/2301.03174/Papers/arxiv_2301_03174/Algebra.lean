@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Liqun Qi, Xiangke Wang, Chunfeng Cui, "Augmented Quaternion and Augmented Unit Quaternion
-   Optimization", arXiv:2301.03174 (v1), https://arxiv.org/abs/2301.03174. Original paper
+   Optimization", arXiv:2301.03174 (v2), https://arxiv.org/abs/2301.03174. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Algebraic, real-analytic, and rigid-motion foundations of quaternions, unit dual quaternions,
 augmented quaternions (`𝔸`), augmented unit quaternions (`𝔸𝕌`), and augmented vector quaternions
-(`𝔸𝕍`) from `main.tex` (`arXiv:2301.03174v1`, Sections 2 and 3),
+(`𝔸𝕍`) from `main.tex` (`arXiv:2301.03174v2`, Sections 2 and 3),
 proved under standard Lean axioms:
 
 * **Main declarations**: `quat_mul_comm_iff_cross_eq_zero`, `quat_mul_comm_iff_collinear`,
@@ -41,7 +41,7 @@ proved under standard Lean axioms:
   `AugmentedUnitQuaternion.rigidMove`, `AugmentedUnitQuaternion.pureRot`,
   `AugmentedUnitQuaternion.pureTrans`, `AugmentedUnitQuaternion.log`,
   `AugmentedVectorQuaternion.conj_mem`.
-* **Source correspondence** (`main.tex`, `arXiv:2301.03174v1`):
+* **Source correspondence** (`main.tex`, `arXiv:2301.03174v2`):
   Section 2 (`\label{eq:Qinverse}`, `\label{eq:orthogonality}`) and Section 3 (`\label{PropR}`,
   `\label{equ:R}`, `\label{P3.2}`, `\label{asso}`, `\label{t3.1}`, `\label{eq:Ainverse}`,
   `\label{c3.2}`, `\label{eq:AUinverse}`, `\label{thm:xoy3Dmeaning}`, `\label{ee13}`).

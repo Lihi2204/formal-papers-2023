@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.CircleAverage
 # Log-Cosine Integral, Phase-Shift Closed Form, and Gain Monotonicity
 
 This module formalizes the definite log-cosine integral and the closed-form expectation and
-monotonicity lemmas from Appendix A of Miretti, Caire, and Stańczak (`arXiv:2308.02324v1`):
+monotonicity lemmas from Appendix A of Miretti, Caire, and Stańczak (`arXiv:2308.02324v3`):
 
 * `integral_zero_two_pi_log_one_add_mul_cos`, `integral_zero_pi_log_one_add_mul_cos`, and
   `integral_neg_pi_pi_log_one_add_mul_cos`: evaluation of `∫ log (1 + c * cos θ) dθ` over

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Gramlich, Carsten W. Scherer, Hannah
    Häring, Christian Ebenbauer, "Synthesis of constrained robust feedback policies and model
-   predictive control", arXiv:2310.11404v1, https://arxiv.org/abs/2310.11404. Original paper
+   predictive control", arXiv:2310.11404v2, https://arxiv.org/abs/2310.11404. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2310_11404.InfiniteHorizonAndMPC
 
 /-!
-# Concrete Counterexamples for Compiled Source Discrepancies (`arXiv:2310.11404v1`)
+# Concrete Counterexamples for Compiled Source Discrepancies (`arXiv:2310.11404v2`)
 
 This module formalizes compiling counterexamples on genuine `UncertainStepData` instances
-satisfying all standing hypotheses of `arXiv:2310.11404v1` for the three compiled-TeX discrepancies
+satisfying all standing hypotheses of `arXiv:2310.11404v2` for the three compiled-TeX discrepancies
 documented in `README.md#formalization-notes`:
 
 1. **Eq. (15) (`main.tex:536-556`)**: in the right outer factor

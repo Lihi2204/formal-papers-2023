@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruizhong Wei, "Combinatorial Analysis of
-   Coded Caching Schemes", arXiv:2311.15178 (v1), https://arxiv.org/abs/2311.15178. Original
+   Coded Caching Schemes", arXiv:2311.15178 (v2), https://arxiv.org/abs/2311.15178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ delivery arrays when $F = 5$ and $Z \in \{2, 3\}$.
 
 ## Source correspondence
 
-Corresponds to `optimal-4.tex` (`arXiv:2311.15178v1`), Section 4.1:
+Corresponds to `optimal-4.tex` (`arXiv:2311.15178v2`), Section 4.1:
 * Lemma `\label{l.small5-3}`, Figure `\label{f.small5-3}`: `minPackets_five_three_le_ten`.
 * Theorem `\label{t.s(5,k,3)}`: `minPackets_five_three`, `minPackets_five_three_eq_ceil`.
 * Lemma `\label{l.s(5,K,2)}`, Figure `\label{f.5K2}`: `minPackets_five_seven_two`,
@@ -53,7 +53,7 @@ Corresponds to `optimal-4.tex` (`arXiv:2311.15178v1`), Section 4.1:
 
 ## Formalization Notes
 
-Two compiled-source discrepancies appear in lines 1112–1304 of `arXiv:2311.15178v1`:
+Two compiled-source discrepancies appear in lines 1112–1304 of `arXiv:2311.15178v2`:
 1. In Figure `\label{f.small5-3}` ($5 \times 3$ and $5 \times 4$ grids), symbol `1` at $(0, 0)$ and
    $(4, 2)$ forces $(0, 2)$ to be empty under Definition `\label{def-PDA}`, contradicting entry `3`;
    `small53Grid3` and `small53Grid4` establish $s(5, 3, 3) = 3$ and $s(5, 4, 3) = 3$.

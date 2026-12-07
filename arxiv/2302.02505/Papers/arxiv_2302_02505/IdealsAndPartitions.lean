@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Seth Ireland, "A Bijection Between Strongly Stable and Totally Symmetric Partitions",
-arXiv:2302.02505 (v1), https://arxiv.org/abs/2302.02505v1. Original paper copyright (c) 2023
+arXiv:2302.02505 (v2), https://arxiv.org/abs/2302.02505v2. Original paper copyright (c) 2023
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -14,7 +14,7 @@ public import Papers.arxiv_2302_02505.Defs
 # Sections 3–4: Artinian Monomial Ideals and the Complement Correspondence
 
 Formalization of Sections 3 and 4 of Seth Ireland's paper
-*A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v1`),
+*A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v2`),
 covering characterizations of descending strongly stable, Borel-fixed, and symmetric monomial
 ideals, pure-power degree bounds for $\mathcal{B}_d(n)$ and $\mathcal{T}_d(n)$, the complement
 bijection $\varphi : \mathcal{A}_d(n) \simeq \mathcal{P}_d(n)$ and its restrictions to
@@ -57,7 +57,7 @@ claim in the proof of Proposition 4.5.
 ## Source correspondence
 
 Corresponds to Sections 3 and 4 (lines 239–434) of `main.tex`
-(`arXiv:2302.02505v1`):
+(`arXiv:2302.02505v2`):
 - **Section 3 (lines 239–357)**:
   - Prop 3.2 (lines 256–258): `isDescStronglyStable_iff_isBorelFixed`.
   - Prop 3.3 (lines 262–264): `isDescStronglyStable_of_minimalGenerators`.
@@ -103,7 +103,7 @@ section Section3Ideals
 
 open PaperLib MvPolynomial PaperLib.MvPolynomial
 
-/-- **Proposition 3.2** (`arXiv:2302.02505v1`, Section 3): over a field $K$ of characteristic zero,
+/-- **Proposition 3.2** (`arXiv:2302.02505v2`, Section 3): over a field $K$ of characteristic zero,
 a monomial ideal $I \subset K[x_0, \dots, x_{d-1}]$ is descending strongly stable if and only if
 it is Borel-fixed. -/
 theorem isDescStronglyStable_iff_isBorelFixed {d : ℕ} {K : Type*} [Field K] [CharZero K]
@@ -111,7 +111,7 @@ theorem isDescStronglyStable_iff_isBorelFixed {d : ℕ} {K : Type*} [Field K] [C
     IsDescStronglyStable I ↔ IsBorelFixed I :=
   isDescStronglyStable_iff_isBorelFixed_of_isMonomialIdeal hM
 
-/-- **Proposition 3.3** (`arXiv:2302.02505v1`, Section 3): a monomial ideal $I$ is descending
+/-- **Proposition 3.3** (`arXiv:2302.02505v2`, Section 3): a monomial ideal $I$ is descending
 strongly stable if every minimal monomial generator $\mathbf{x}^\alpha \in G(I)$ satisfies
 $\mathbf{x}^\alpha x_i / x_j \in I$ for all $i < j$ with $x_j \mid \mathbf{x}^\alpha$. -/
 theorem isDescStronglyStable_of_minimalGenerators {d : ℕ} {R : Type*} [CommSemiring R]
@@ -121,7 +121,7 @@ theorem isDescStronglyStable_of_minimalGenerators {d : ℕ} {R : Type*} [CommSem
     IsDescStronglyStable I :=
   isDescStronglyStable_of_minimalMonomialExponents hI hgen
 
-/-- **Definitions 3.5–3.6** (`arXiv:2302.02505v1`, Section 3, line 294): a monomial ideal $I$ is
+/-- **Definitions 3.5–3.6** (`arXiv:2302.02505v2`, Section 3, line 294): a monomial ideal $I$ is
 descending strongly stable if and only if it is closed under Borel moves. -/
 theorem isDescStronglyStable_iff_closed_under_borelMove {d : ℕ} {R : Type*} [CommSemiring R]
     {I : Ideal (MvPolynomial (Fin d) R)} :
@@ -132,7 +132,7 @@ theorem isDescStronglyStable_iff_closed_under_borelMove {d : ℕ} {R : Type*} [C
     fun ⟨hM, hmove⟩ ↦ ⟨hM, fun α i j hij hαj hα ↦ ?_⟩⟩
   exact hmove α _ (BorelMove.step (borelStep_iff.mpr ⟨i, j, hij, hαj, rfl⟩)) hα
 
-/-- **Proposition 3.8** (`arXiv:2302.02505v1`, Section 3): every descending strongly stable ideal
+/-- **Proposition 3.8** (`arXiv:2302.02505v2`, Section 3): every descending strongly stable ideal
 $I$ has a unique minimal set of Borel generators `minimalBorelExponents I`. -/
 theorem existsUnique_minimal_borelGenerators {d : ℕ} {R : Type*} [CommSemiring R] [Nontrivial R]
     {I : Ideal (MvPolynomial (Fin d) R)} (hI : IsDescStronglyStable I) :
@@ -144,7 +144,7 @@ theorem existsUnique_minimal_borelGenerators {d : ℕ} {R : Type*} [CommSemiring
     (hBmin (minimalBorelExponents I) hI.borelClosure_minimalBorelExponents)
     (hI.minimalBorelExponents_subset_of_borelClosure_eq hB)
 
-/-- **Proposition 3.9** (`arXiv:2302.02505v1`, Section 3): for a descending strongly stable ideal
+/-- **Proposition 3.9** (`arXiv:2302.02505v2`, Section 3): for a descending strongly stable ideal
 $I$ and $\mathbf{x}^\alpha \in I$, $\alpha$ is a minimal Borel generator of $I$ if and only if
 for every $q$ with $\alpha_q > 0$, neither $\mathbf{x}^\alpha / x_q$ nor (when $q + 1 < d$)
 $\mathbf{x}^\alpha x_{q+1} / x_q$ lies in $I$. -/
@@ -159,7 +159,7 @@ theorem mem_minimalBorelExponents_iff_not_div_and_not_shift {d : ℕ} {R : Type*
   simpa only [mem_monomialUpperSet_iff] using
     hI.mem_minimalBorelExponents_iff (mem_monomialUpperSet_iff.mpr hα)
 
-/-- **Proposition 3.12** (`arXiv:2302.02505v1`, Section 3): a monomial ideal $I$ is symmetric if
+/-- **Proposition 3.12** (`arXiv:2302.02505v2`, Section 3): a monomial ideal $I$ is symmetric if
 and only if its minimal monomial generating set `minimalMonomialExponents I` is closed under
 permutations of the variables. -/
 theorem isSymmetricIdeal_iff_minimalGenerators_closed {d : ℕ} {R : Type*} [CommSemiring R]
@@ -193,7 +193,7 @@ theorem single_last_mem_of_mem_stronglyStableIdealSet {K : Type*} [Field K] {d n
   have hkeq : k = n := le_antisymm hkn hnk
   rwa [← hkeq]
 
-/-- **Proposition 3.15 (degree bound)** (`arXiv:2302.02505v1`, Section 3): for `0 < d`, `0 < n`,
+/-- **Proposition 3.15 (degree bound)** (`arXiv:2302.02505v2`, Section 3): for `0 < d`, `0 < n`,
 and `I ∈ stronglyStableIdealSet K d n`, every minimal monomial exponent of `I` has total degree
 at most `n`. -/
 theorem degree_le_of_mem_stronglyStableIdealSet {K : Type*} [Field K] {d n : ℕ}
@@ -204,7 +204,7 @@ theorem degree_le_of_mem_stronglyStableIdealSet {K : Type*} [Field K] {d n : ℕ
   obtain ⟨_, hpow, _⟩ := (mem_artinianMonomialIdealSet_iff hn).mp hArt
   exact hss.degree_le_of_mem_minimalMonomialExponents hd (hpow _) hα
 
-/-- **Proposition 3.15** (`arXiv:2302.02505v1`, Section 3): for `0 < d`, `0 < n`, and
+/-- **Proposition 3.15** (`arXiv:2302.02505v2`, Section 3): for `0 < d`, `0 < n`, and
 `I ∈ stronglyStableIdealSet K d n`, every pure-power minimal generator
 `Finsupp.single j k ∈ minimalMonomialExponents I` satisfies `k ≤ n`. -/
 theorem le_of_single_mem_stronglyStableIdealSet {K : Type*} [Field K] {d n : ℕ}
@@ -226,7 +226,7 @@ theorem single_last_mem_of_mem_symmetricIdealSet {K : Type*} [Field K] {d n : �
   have hswap := hcl (Finsupp.single j₀ n) hj₀ (Equiv.swap j₀ last)
   simpa [Finsupp.mapDomain_single] using hswap
 
-/-- **Proposition 3.16** (`arXiv:2302.02505v1`, Section 3): for `0 < d`, `0 < n`, and
+/-- **Proposition 3.16** (`arXiv:2302.02505v2`, Section 3): for `0 < d`, `0 < n`, and
 `I ∈ symmetricIdealSet K d n`, every pure-power minimal generator
 `Finsupp.single j k ∈ minimalMonomialExponents I` has degree `k = n`. -/
 theorem eq_of_single_mem_symmetricIdealSet {K : Type*} [Field K] {d n : ℕ}
@@ -278,7 +278,7 @@ private lemma equivFunOnFinite_symm_update_exchange {d : ℕ} (β : Fin d → �
       rw [Function.update_self, Finsupp.single_eq_same]
     · rw [Function.update_of_ne hkj, Finsupp.single_eq_of_ne hkj, Nat.sub_zero]
 
-/-- **Proposition 4.1** (`arXiv:2302.02505v1`, Section 4): the partition
+/-- **Proposition 4.1** (`arXiv:2302.02505v2`, Section 4): the partition
 $\varphi(I) = \{\alpha \in \mathbb{N}^d \mid \mathbf{x}^\alpha \notin I\} \in \mathcal{P}_d(n)$
 associated to an Artinian monomial ideal $I \in \mathcal{A}_d(n)$. -/
 noncomputable def idealToPartition {d n : ℕ} (hn : 0 < n) {K : Type*} [Field K]
@@ -345,7 +345,7 @@ theorem mem_idealToPartition_iff {d n : ℕ} (hn : 0 < n) {K : Type*} [Field K]
     exact hpow j
   exact hnot (monomial_one_mem_of_le hle hmem)
 
-/-- **Proposition 4.2** (`arXiv:2302.02505v1`, Section 4): the Artinian monomial ideal
+/-- **Proposition 4.2** (`arXiv:2302.02505v2`, Section 4): the Artinian monomial ideal
 $\varphi^{-1}(P) = \langle \mathbf{x}^\alpha \mid \alpha \notin P \rangle \in \mathcal{A}_d(n)$
 associated to a partition $P \in \mathcal{P}_d(n)$. -/
 noncomputable def partitionToIdeal {d n : ℕ} (hn : 0 < n) (K : Type*) [Field K]
@@ -399,7 +399,7 @@ theorem mem_partitionToIdeal_iff {d n : ℕ} (hn : 0 < n) (K : Type*) [Field K]
   rfl
 
 /-- The canonical complement bijection $\varphi : \mathcal{A}_d(n) \simeq \mathcal{P}_d(n)$
-(`arXiv:2302.02505v1`, Section 4) between Artinian monomial ideals of pure-power degree $n$ and
+(`arXiv:2302.02505v2`, Section 4) between Artinian monomial ideals of pure-power degree $n$ and
 $d$-dimensional partitions of minimal bounding-box side length $n$. -/
 noncomputable def artinianIdealEquivPartition (K : Type*) [Field K] {d n : ℕ} (hn : 0 < n) :
     artinianMonomialIdealSet K d n ≃ PartitionBox d n where
@@ -436,7 +436,7 @@ theorem artinianIdealEquivPartition_symm_apply (K : Type*) [Field K] {d n : ℕ}
     (artinianIdealEquivPartition K hn).symm P = partitionToIdeal hn K P := by
   rfl
 
-/-- **Proposition 4.5** (`arXiv:2302.02505v1`, Section 4): an Artinian monomial ideal
+/-- **Proposition 4.5** (`arXiv:2302.02505v2`, Section 4): an Artinian monomial ideal
 $I \in \mathcal{A}_d(n)$ is descending strongly stable if and only if its complement partition
 $\varphi(I)$ is strongly stable. -/
 theorem isDescStronglyStable_iff_idealToPartition {d n : ℕ} (hn : 0 < n) {K : Type*} [Field K]
@@ -460,7 +460,7 @@ theorem isDescStronglyStable_iff_idealToPartition {d n : ℕ} (hn : 0 < n) {K : 
     rwa [hsymm] at hres
 
 /-- Restricted bijection $\varphi|_{\mathcal{B}_d(n)} : \mathcal{B}_d(n) \simeq
-\tilde{\mathcal{B}}_d(n)$ (`arXiv:2302.02505v1`, Section 4) between Artinian descending strongly
+\tilde{\mathcal{B}}_d(n)$ (`arXiv:2302.02505v2`, Section 4) between Artinian descending strongly
 stable ideals and strongly stable partitions with minimal bounding-box side length $n$. -/
 noncomputable def stronglyStableIdealEquivPartition (K : Type*) [Field K] {d n : ℕ}
     (hn : 0 < n) :
@@ -501,7 +501,7 @@ theorem stronglyStableIdealEquivPartition_coe_symm_apply (K : Type*) [Field K] {
       (partitionToIdeal hn K ⟨P.1, P.2.1⟩).1 := by
   rfl
 
-/-- Arm-length boundary witness for the proof of Proposition 4.5 (`arXiv:2302.02505v1`,
+/-- Arm-length boundary witness for the proof of Proposition 4.5 (`arXiv:2302.02505v2`,
 line 420): for $I = (X_0, X_1) \in \mathcal{B}_2(1)$ and the minimal generator
 $\alpha = e_1 \in G(I)$, the cell $\tilde{\alpha} = \alpha - e_1 = 0 \in \varphi(I)$ has
 $1$-st arm length `armLength 0 1 = 0` rather than `1`. -/
@@ -570,7 +570,7 @@ theorem prop4_5_proof_armLength_counterexample :
     rw [mem_idealToPartition_iff, Classical.not_not, hmem_iff]
     simp
 
-/-- **Proposition 4.6** (`arXiv:2302.02505v1`, Section 4): an Artinian monomial ideal
+/-- **Proposition 4.6** (`arXiv:2302.02505v2`, Section 4): an Artinian monomial ideal
 $I \in \mathcal{A}_d(n)$ is symmetric if and only if its complement partition $\varphi(I)$ is
 totally symmetric. -/
 theorem isSymmetricIdeal_iff_idealToPartition {d n : ℕ} (hn : 0 < n) {K : Type*} [Field K]
@@ -617,7 +617,7 @@ theorem isSymmetricIdeal_iff_idealToPartition {d n : ℕ} (hn : 0 < n) {K : Type
       rwa [hid] at hfwd
 
 /-- Restricted bijection $\varphi|_{\mathcal{T}_d(n)} : \mathcal{T}_d(n) \simeq
-\tilde{\mathcal{T}}_d(n)$ (`arXiv:2302.02505v1`, Section 4) between Artinian symmetric monomial
+\tilde{\mathcal{T}}_d(n)$ (`arXiv:2302.02505v2`, Section 4) between Artinian symmetric monomial
 ideals and totally symmetric partitions with minimal bounding-box side length $n$. -/
 noncomputable def symmetricIdealEquivPartition (K : Type*) [Field K] {d n : ℕ} (hn : 0 < n) :
     symmetricIdealSet K d n ≃ TotallySymmetricPartitionBox d n where

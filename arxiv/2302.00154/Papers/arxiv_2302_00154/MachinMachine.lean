@@ -39,14 +39,14 @@ Section 3.4 examples.
 
 In `arXiv:2302.00154v2`, Section 3.1, page 10 (line 790 of `Machin-three-issues-final.tex`), the
 displayed list prints `R_1(3, x) = (-x^3 - 3x^2 + 3x + 1) / (x^3 - 3x^2 + 3x + 1)`. From
-`\label{eq:R1}` with `denom_3(x) = 1 - 3x^2` and `numer_3(x) = 3x - x^3`, the denominator linear
+Equation (21) with `denom_3(x) = 1 - 3x^2` and `numer_3(x) = 3x - x^3`, the denominator linear
 coefficient is `-3`: `R_1(3, x) = (-x^3 - 3x^2 + 3x + 1) / (x^3 - 3x^2 - 3x + 1)`
 (`machinR_one_three`). At `x = 2`, the true and printed denominators are `-9` and `3`,
 `R_1(3, 2) = 13 / 9`, and the printed ratio gives `-13 / 3`
 (`machinRat_one_three_at_two_ne_printed`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_00154
 
@@ -141,12 +141,12 @@ theorem arctan_rat_eq_rat_mul_pi_iff {x : ℚ} :
 /-! ### Section 3.1: Polynomials $\mathrm{numer}_n, \mathrm{denom}_n$ and $R_j(n, x)$ -/
 
 /-- Odd-degree integer binomial polynomial $\mathrm{numer}_n(X) \in \mathbb{Z}[X]$. -/
-noncomputable def machinNumerPoly (n : ℕ) : ℤ[X] :=
+@[expose] noncomputable def machinNumerPoly (n : ℕ) : ℤ[X] :=
   ∑ r ∈ Finset.range ((n + 1) / 2), ((-1 : ℤ) ^ r * (n.choose (2 * r + 1) : ℤ)) • X ^ (2 * r + 1)
 theorem machinNumerPoly_def (n : ℕ) : machinNumerPoly n = ∑ r ∈ Finset.range ((n + 1) / 2),
     ((-1 : ℤ) ^ r * (n.choose (2 * r + 1) : ℤ)) • X ^ (2 * r + 1) := rfl
 /-- Even-degree integer binomial polynomial $\mathrm{denom}_n(X) \in \mathbb{Z}[X]$. -/
-noncomputable def machinDenomPoly (n : ℕ) : ℤ[X] :=
+@[expose] noncomputable def machinDenomPoly (n : ℕ) : ℤ[X] :=
   ∑ r ∈ Finset.range (n / 2 + 1), ((-1 : ℤ) ^ r * (n.choose (2 * r) : ℤ)) • X ^ (2 * r)
 theorem machinDenomPoly_def (n : ℕ) : machinDenomPoly n =
     ∑ r ∈ Finset.range (n / 2 + 1), ((-1 : ℤ) ^ r * (n.choose (2 * r) : ℤ)) • X ^ (2 * r) := rfl
@@ -156,14 +156,14 @@ theorem machinDenomPoly_def (n : ℕ) : machinDenomPoly n =
 @[simp, grind =] theorem machinDenomPoly_one : machinDenomPoly 1 = 1 := by simp [machinDenomPoly]
 
 /-- Numerator polynomial in `ℤ[X]` of $R_j(n, X)$ for `j : Fin 4`. -/
-noncomputable def machinRNumPoly (j : Fin 4) (n : ℕ) : ℤ[X] := match j with
+@[expose] noncomputable def machinRNumPoly (j : Fin 4) (n : ℕ) : ℤ[X] := match j with
   | ⟨0, _⟩ => machinNumerPoly n | ⟨1, _⟩ => machinDenomPoly n + machinNumerPoly n
   | ⟨2, _⟩ => -machinDenomPoly n | ⟨3, _⟩ => machinNumerPoly n - machinDenomPoly n
 theorem machinRNumPoly_def (j : Fin 4) (n : ℕ) : machinRNumPoly j n = match j with
   | ⟨0, _⟩ => machinNumerPoly n | ⟨1, _⟩ => machinDenomPoly n + machinNumerPoly n
   | ⟨2, _⟩ => -machinDenomPoly n | ⟨3, _⟩ => machinNumerPoly n - machinDenomPoly n := rfl
 /-- Denominator polynomial in `ℤ[X]` of $R_j(n, X)$ for `j : Fin 4`. -/
-noncomputable def machinRDenPoly (j : Fin 4) (n : ℕ) : ℤ[X] := match j with
+@[expose] noncomputable def machinRDenPoly (j : Fin 4) (n : ℕ) : ℤ[X] := match j with
   | ⟨0, _⟩ => machinDenomPoly n | ⟨1, _⟩ => machinDenomPoly n - machinNumerPoly n
   | ⟨2, _⟩ => machinNumerPoly n | ⟨3, _⟩ => machinNumerPoly n + machinDenomPoly n
 theorem machinRDenPoly_def (j : Fin 4) (n : ℕ) : machinRDenPoly j n = match j with
@@ -183,19 +183,19 @@ theorem machinRDenPoly_def (j : Fin 4) (n : ℕ) : machinRDenPoly j n = match j 
     machinRDenPoly 3 n = machinNumerPoly n + machinDenomPoly n := rfl
 
 /-- Canonical rational function $R_j(n) \in \mathbb{Q}(X)$ associated to `(j, n)`. -/
-noncomputable def machinRatFunc (j : Fin 4) (n : ℕ) : RatFunc ℚ :=
+@[expose] noncomputable def machinRatFunc (j : Fin 4) (n : ℕ) : RatFunc ℚ :=
   algebraMap ℚ[X] (RatFunc ℚ) ((machinRNumPoly j n).map (algebraMap ℤ ℚ)) /
     algebraMap ℚ[X] (RatFunc ℚ) ((machinRDenPoly j n).map (algebraMap ℤ ℚ))
 theorem machinRatFunc_def (j : Fin 4) (n : ℕ) : machinRatFunc j n =
     algebraMap ℚ[X] (RatFunc ℚ) ((machinRNumPoly j n).map (algebraMap ℤ ℚ)) /
       algebraMap ℚ[X] (RatFunc ℚ) ((machinRDenPoly j n).map (algebraMap ℤ ℚ)) := rfl
 /-- Rational evaluation $R_j(n, x) \in \mathbb{Q}$ for `x : ℚ`. -/
-noncomputable def machinRat (j : Fin 4) (n : ℕ) (x : ℚ) : ℚ :=
+@[expose] noncomputable def machinRat (j : Fin 4) (n : ℕ) (x : ℚ) : ℚ :=
   aeval x (machinRNumPoly j n) / aeval x (machinRDenPoly j n)
 theorem machinRat_def (j : Fin 4) (n : ℕ) (x : ℚ) :
     machinRat j n x = aeval x (machinRNumPoly j n) / aeval x (machinRDenPoly j n) := rfl
 /-- Real evaluation $R_j(n, x) \in \mathbb{R}$ for `x : ℝ`. -/
-noncomputable def machinR (j : Fin 4) (n : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def machinR (j : Fin 4) (n : ℕ) (x : ℝ) : ℝ :=
   aeval x (machinRNumPoly j n) / aeval x (machinRDenPoly j n)
 theorem machinR_def (j : Fin 4) (n : ℕ) (x : ℝ) :
     machinR j n x = aeval x (machinRNumPoly j n) / aeval x (machinRDenPoly j n) := rfl
@@ -848,8 +848,9 @@ private lemma exists_int_arctan_tan {α : ℝ} (hcos : cos α ≠ 0) :
 
 /-- Weighted arctangent linear combination
 $F(x) = \sum_k (r_k / n_k) \arctan(R_{j_k}(n_k, x))$. -/
-noncomputable def machinLinearComb {N : ℕ} (r : Fin N → ℤ) (n : Fin N → ℕ) (j : Fin N → Fin 4)
-    (x : ℝ) : ℝ := ∑ k : Fin N, ((r k : ℝ) / (n k : ℝ)) * arctan (machinR (j k) (n k) x)
+@[expose] noncomputable def machinLinearComb {N : ℕ} (r : Fin N → ℤ) (n : Fin N → ℕ)
+    (j : Fin N → Fin 4) (x : ℝ) : ℝ :=
+  ∑ k : Fin N, ((r k : ℝ) / (n k : ℝ)) * arctan (machinR (j k) (n k) x)
 theorem machinLinearComb_def {N : ℕ} (r : Fin N → ℤ) (n : Fin N → ℕ) (j : Fin N → Fin 4)
     (x : ℝ) : machinLinearComb r n j x =
       ∑ k : Fin N, ((r k : ℝ) / (n k : ℝ)) * arctan (machinR (j k) (n k) x) := rfl
@@ -877,7 +878,7 @@ theorem machinLinearComb_eq_on_Ioo {N : ℕ} {r : Fin N → ℤ} (hr : ∑ k, r 
       (hden t ht)).differentiableAt.differentiableWithinAt)
     (fun t ht ↦ (hasDerivAt_machinLinearComb hr hn (hden t ht)).deriv) hx hy
 
-/-- Zero-sum Machin-formula machine (`\label{theo:machinRj}`): for `∑ k, r k = 0`, `1 ≤ n k`, and
+/-- Zero-sum Machin-formula machine (Theorem 2): for `∑ k, r k = 0`, `1 ≤ n k`, and
 `x : ℚ` avoiding denominator zeros, `∑ k, (r k / n k) * arctan (R_{j k}(n k, x)) ∈ ℚ * π`. -/
 theorem machin_machine_rat_mul_pi {N : ℕ} (r : Fin N → ℤ) (hr : ∑ k, r k = 0) (n : Fin N → ℕ)
     (hn : ∀ k, 1 ≤ n k) (j : Fin N → Fin 4) (x : ℚ)
@@ -903,7 +904,7 @@ theorem machin_machine_rat_mul_pi {N : ℕ} (r : Fin N → ℤ) (hr : ∑ k, r k
     hr, Int.cast_zero, zero_mul, zero_add]; push_cast; rfl
 
 /-- Involution `j ↦ (j + 2) mod 4` (`0 ↔ 2`, `1 ↔ 3`) exchanging $R_j$ with $-1 / R_j$. -/
-def machinFlip (j : Fin 4) : Fin 4 := ⟨(j.val + 2) % 4, by omega⟩
+@[expose] def machinFlip (j : Fin 4) : Fin 4 := ⟨(j.val + 2) % 4, by omega⟩
 theorem machinFlip_def (j : Fin 4) : machinFlip j = ⟨(j.val + 2) % 4, by omega⟩ := rfl
 @[simp, grind =] theorem machinFlip_machinFlip (j : Fin 4) : machinFlip (machinFlip j) = j := by
   fin_cases j <;> rfl

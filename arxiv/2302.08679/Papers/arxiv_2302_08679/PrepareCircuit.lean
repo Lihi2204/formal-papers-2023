@@ -12,8 +12,8 @@ module
    authors is implied. See README.md.
 -/
 
+public import CslibFrontier.Computability.Circuit.Quantum.Basic
 public import Papers.arxiv_2302_08679.PauliNorms
-public import Papers.arxiv_2302_08679.PrepareGates
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Tactic.FieldSimp
@@ -22,12 +22,13 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2302_08679.PrepareGates
 
 /-!
 # Hierarchical `Prepare` Rotation Angles and Repaired Square-Root LCU Pair (Section 3.1)
 
 This module instantiates the Table 1–3 hierarchical circuit (`PrepareGates.lean`) with both:
-1. the paper's literal rotation angles Eqs. (22)–(27) (`main.tex:224–227, 240–241`), proving they
+1. the paper's literal rotation angles Eqs. (26)–(31) (`main.tex:224–227, 240–241`), proving they
    prepare `∑_x α_x |x⟩` (linear in `α_x`) and disproving symmetric LCU compatibility; and
 2. the repaired square-root LCU pair `(lcuPrepareCircuitL, lcuPrepareCircuitR)` on the exact same
    Table 2–3 circuit architecture, proving `conj((B_L |0⟩)_x) * (B_R |0⟩)_x = α_x / s_Pauli(n, θ)`
@@ -36,14 +37,14 @@ This module instantiates the Table 1–3 hierarchical circuit (`PrepareGates.lea
 ## Main definitions
 
 * `Papers.arxiv_2302_08679.paperPrepareTheta1`, `paperPrepareThetaK`, `paperPrepareCircuit`:
-  the paper's literal rotation angles Eqs. (22)–(27) and `2n`-qubit circuit.
+  the paper's literal rotation angles Eqs. (26)–(31) and `2n`-qubit circuit.
 * `Papers.arxiv_2302_08679.lcuPrepareTheta1`, `lcuPrepareThetaK`, `lcuPrepareCircuitL`,
   `lcuPrepareCircuitR`: the repaired square-root LCU state-preparation pair `(B_L, B_R)`.
 
 ## Main results
 
-* `Papers.arxiv_2302_08679.paperPrepareAngles_double_eq`: exact match of Eqs. (26)–(27) with
-  the doubles formulas Eqs. (22)–(25) at `n = 2`.
+* `Papers.arxiv_2302_08679.paperPrepareAngles_double_eq`: exact match of Eqs. (30)–(31) with
+  the doubles formulas Eqs. (26)–(29) at `n = 2`.
 * `Papers.arxiv_2302_08679.paperPrepareCircuit_run_zero`: proves `paperPrepareCircuit` prepares
   `∑_x α_x |x⟩` for every `n ≥ 1` and `θ : ℝ`.
 * `Papers.arxiv_2302_08679.paperPrepare_symmetric_lcu_ne_ucc`: concrete counterexample showing
@@ -65,26 +66,26 @@ private theorem sqrt_two_inv_pow (k : ℕ) :
   | succ k ih =>
     rw [pow_succ, ih, pow_succ, Real.sqrt_mul (by positivity), mul_inv]
 
-/-! ### 1. Paper's literal Table 1–3 angles (Eqs. 22–27) and linear-amplitude preparation -/
+/-! ### 1. Paper's literal Table 1–3 angles (Eqs. 26–31) and linear-amplitude preparation -/
 
-/-- First rotation angle `Θ₁ = arcsin(-sin θ / √(2^(2n-1)))` (Eq. (26), `main.tex:240`). -/
+/-- First rotation angle `Θ₁ = arcsin(-sin θ / √(2^(2n-1)))` (Eq. (30), `main.tex:240`). -/
 noncomputable def paperPrepareTheta1 (n : ℕ) (θ : ℝ) : ℝ :=
   Real.arcsin (-(1 / Real.sqrt ((2 : ℝ) ^ (2 * n - 1))) * Real.sin θ)
 
-/-- `k`-th rotation angle `Θ_k` (`2 ≤ k ≤ 2n`) from Eq. (27) (`main.tex:241`):
+/-- `k`-th rotation angle `Θ_k` (`2 ≤ k ≤ 2n`) from Eq. (31) (`main.tex:241`):
 `Θ_k = arcsin((cos θ - 1) / √(2^(2n-2+k) - 2^k + 2 + 2 cos^2 θ + (2^k - 4) cos θ))`. -/
 noncomputable def paperPrepareThetaK (n k : ℕ) (θ : ℝ) : ℝ :=
   Real.arcsin ((Real.cos θ - 1) /
     Real.sqrt ((2 : ℝ) ^ (2 * n - 2 + k) - (2 : ℝ) ^ k + 2 +
       2 * Real.cos θ ^ 2 + ((2 : ℝ) ^ k - 4) * Real.cos θ))
 
-/-- The paper's literal `2n`-qubit `Prepare` circuit (Tables 1 and 3, Eqs. (22)–(27)). -/
+/-- The paper's literal `2n`-qubit `Prepare` circuit (Tables 1 and 3, Eqs. (26)–(31)). -/
 noncomputable def paperPrepareCircuit (n : ℕ) (hn : 1 ≤ n) (θ : ℝ) : Circuit (2 * n) :=
   hierarchicalPrepareCircuit (2 * n) (by omega) true
     (paperPrepareTheta1 n θ)
     (fun j ↦ paperPrepareThetaK n (j.val + 2) θ)
 
-/-- **Exact match of Eqs. (26)–(27) with the rank-2 doubles formulas Eqs. (22)–(25)**
+/-- **Exact match of Eqs. (30)–(31) with the rank-2 doubles formulas Eqs. (26)–(29)**
 (`main.tex:224–227, 240–241`). -/
 theorem paperPrepareAngles_double_eq (θ : ℝ) :
     paperPrepareTheta1 2 θ = Real.arcsin (-(Real.sqrt 2 / 4) * Real.sin θ) ∧
@@ -205,7 +206,7 @@ private theorem paperTailMass_one (n : ℕ) (θ : ℝ) :
   linear_combination (2 : ℝ) ^ (2 * n - 1) * hsc
 
 /-- **Exact amplitude theorem for the paper's literal Table 1–3 `Prepare` circuit**
-(`\label{table:preparedouble}`, Eqs. (22)–(27)):
+(Table 1, Eqs. (26)–(31)):
 for every rank `n ≥ 1`, angle `θ : ℝ`, and `y : Fin (2 * n) → Bool`,
 `paperPrepareCircuit n hn θ` prepares the exact linear-amplitude state `∑_y α_y |y⟩`. -/
 theorem paperPrepareCircuit_run_zero (n : ℕ) (hn : 1 ≤ n) (θ : ℝ) (y : Fin (2 * n) → Bool) :
@@ -611,7 +612,7 @@ private theorem lcuPrepare_trig (n : ℕ) (hn : 1 ≤ n) (θ : ℝ) :
     rw [hsub, Real.sqrt_div hm_next_nn]
   exact ⟨hsinK, hcosK⟩
 
-/-- **Exact square-root LCU amplitude preparation theorem** (repaired Section 3.1 / Eq. (18)):
+/-- **Exact square-root LCU amplitude preparation theorem** (repaired Section 3.1 / Eq. (22)):
 for every rank `n ≥ 1`, angle `θ : ℝ`, and ancilla index `y : Fin (2 * n) → Bool`, the repaired
 Table 2–3 circuit pair `(lcuPrepareCircuitL, lcuPrepareCircuitR)` satisfies
 `conj((B_L |0⟩)_y) * (B_R |0⟩)_y = α_y / s_Pauli(n, θ)`. -/

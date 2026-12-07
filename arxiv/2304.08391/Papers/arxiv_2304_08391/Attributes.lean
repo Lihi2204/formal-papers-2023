@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Reimplementing Mizar in
-   Rust", arXiv:2304.08391, https://arxiv.org/abs/2304.08391. Original paper copyright (c) 2023
+   Rust", arXiv:2304.08391v1, https://arxiv.org/abs/2304.08391. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 This module formalizes Mizar's attribute inference ("rounding-up") mechanism as a Mathlib
 `ClosureOperator` on attribute sets, together with the lower/upper cluster equality criterion
 and equalizer supercluster inconsistency refutation described in Sections 3.2 and 4 of
-Mario Carneiro, *Reimplementing Mizar in Rust* (`arXiv:2304.08391`, `main.tex:341`,
+Mario Carneiro, *Reimplementing Mizar in Rust* (`arXiv:2304.08391v1`, `main.tex:341`,
 `main.tex:345`, `main.tex:411-416`).
 
 ## Main definitions
@@ -314,5 +314,218 @@ public theorem intCluster_nonvacuity :
       subst hp
       exact RoundUpMem.base (Or.inl (Set.mem_singleton pos))
   exact ⟨hcl_eq, hneg_in, hnot_neg_in⟩
+
+/-! ### Type-guarded conditional clusters with term-parameterized attributes
+(`main.tex:288-290`, `main.tex:341`, `main.tex:415`) -/
+
+/-- A signed parameterized attribute `±V(t₁, ..., tₙ)` carrying an attribute identifier `V`
+and term arguments `args` (`main.tex:290`). -/
+@[ext]
+public structure ParamAttr (ι arg : Type*) where
+  /-- Polarity: `true` for `+V(t⃗)`, `false` for `-V(t⃗)`. -/
+  positive : Bool
+  /-- Attribute symbol identifier `V`. -/
+  attrId : ι
+  /-- Term arguments `t₁, ..., tₙ`. -/
+  args : List arg
+  deriving DecidableEq, Repr
+
+/-- Flip the polarity of a parameterized signed attribute. -/
+@[expose]
+public def ParamAttr.negate {ι arg : Type*} (a : ParamAttr ι arg) : ParamAttr ι arg :=
+  ⟨!a.positive, a.attrId, a.args⟩
+
+/-- Polarity negation on `ParamAttr` is involutive. -/
+@[simp]
+public theorem ParamAttr.negate_negate {ι arg : Type*} (a : ParamAttr ι arg) :
+    a.negate.negate = a := by
+  cases a
+  simp [ParamAttr.negate]
+
+/-- Interpret a parameterized signed attribute `±V(t⃗)` over a carrier `U`. -/
+@[expose]
+public def ParamAttr.denote {ι arg U : Type*} (interp : ι → List arg → U → Prop)
+    (a : ParamAttr ι arg) (x : U) : Prop :=
+  if a.positive then interp a.attrId a.args x else ¬ interp a.attrId a.args x
+
+/-- A type-guarded conditional cluster registration `cluster χ⃗ → χ⃗' for τ` (`main.tex:415`,
+`main.tex:341`), guarded by a base type `baseType : τ` and inferring a cluster of conclusions
+`conclusion : Set α` from antecedent cluster `premise : Set α`. -/
+@[ext]
+public structure GuardedConditionalCluster (τ α : Type*) where
+  /-- Base type guard `τ` on which this registration applies (`main.tex:311`, `main.tex:415`). -/
+  baseType : τ
+  /-- Antecedent attribute cluster `χ⃗`. -/
+  premise : Set α
+  /-- Consequent attribute cluster `χ⃗'`. -/
+  conclusion : Set α
+
+/-- Inductive membership in the type-guarded deductive closure of attribute cluster `S` under
+conditional cluster registrations `rules` whose base-type guard holds under `tySat`. -/
+public inductive GuardedRoundUpMem {τ α : Type*}
+    (rules : Set (GuardedConditionalCluster τ α)) (tySat : Set τ) (S : Set α) : α → Prop
+  | base {a : α} : a ∈ S → GuardedRoundUpMem rules tySat S a
+  | step {r : GuardedConditionalCluster τ α} {c : α} :
+      r ∈ rules → r.baseType ∈ tySat →
+      (∀ p ∈ r.premise, GuardedRoundUpMem rules tySat S p) →
+      c ∈ r.conclusion → GuardedRoundUpMem rules tySat S c
+
+/-- Monotonicity of `GuardedRoundUpMem` in the initial lower cluster. -/
+public theorem guardedRoundUpMem_mono {τ α : Type*}
+    {rules : Set (GuardedConditionalCluster τ α)} {tySat : Set τ}
+    {S T : Set α} (hST : S ⊆ T) {a : α} (ha : GuardedRoundUpMem rules tySat S a) :
+    GuardedRoundUpMem rules tySat T a := by
+  induction ha with
+  | base h => exact .base (hST h)
+  | step hr hty _ hc ih => exact .step hr hty ih hc
+
+/-- Idempotence of `GuardedRoundUpMem`. -/
+public theorem guardedRoundUpMem_idem {τ α : Type*}
+    {rules : Set (GuardedConditionalCluster τ α)} {tySat : Set τ}
+    {S : Set α} {a : α}
+    (ha : GuardedRoundUpMem rules tySat {b | GuardedRoundUpMem rules tySat S b} a) :
+    GuardedRoundUpMem rules tySat S a := by
+  induction ha with
+  | base h => exact h
+  | step hr hty _ hc ih => exact .step hr hty ih hc
+
+/-- Type-guarded attribute inference ("rounding-up") as a Mathlib `ClosureOperator (Set α)`
+for any active set of satisfied base types `tySat : Set τ` (`main.tex:341`, `main.tex:415`). -/
+public def guardedRoundUpClosure {τ α : Type*}
+    (rules : Set (GuardedConditionalCluster τ α)) (tySat : Set τ) :
+    ClosureOperator (Set α) :=
+  ClosureOperator.mk'
+    (fun S ↦ {a | GuardedRoundUpMem rules tySat S a})
+    (fun _ _ hST _ ha ↦ guardedRoundUpMem_mono hST ha)
+    (fun _ _ ha ↦ .base ha)
+    (fun _ _ ha ↦ guardedRoundUpMem_idem ha)
+
+/-- Membership characterization for `guardedRoundUpClosure`. -/
+public theorem mem_guardedRoundUpClosure_iff {τ α : Type*}
+    {rules : Set (GuardedConditionalCluster τ α)} {tySat : Set τ}
+    {S : Set α} {a : α} :
+    a ∈ guardedRoundUpClosure rules tySat S ↔ GuardedRoundUpMem rules tySat S a := Iff.rfl
+
+/-- Semantic soundness of type-guarded conditional cluster registrations (`main.tex:415`). -/
+public def GuardedClustersSound {τ ι arg U : Type*} (tyInterp : τ → U → Prop)
+    (attrInterp : ι → List arg → U → Prop)
+    (rules : Set (GuardedConditionalCluster τ (ParamAttr ι arg))) : Prop :=
+  ∀ r ∈ rules, ∀ x : U, tyInterp r.baseType x →
+    (∀ p ∈ r.premise, p.denote attrInterp x) →
+    ∀ c ∈ r.conclusion, c.denote attrInterp x
+
+/-- Unfolding lemma for `GuardedClustersSound`. -/
+public theorem guardedClustersSound_iff {τ ι arg U : Type*} (tyInterp : τ → U → Prop)
+    (attrInterp : ι → List arg → U → Prop)
+    (rules : Set (GuardedConditionalCluster τ (ParamAttr ι arg))) :
+    GuardedClustersSound tyInterp attrInterp rules ↔
+      ∀ r ∈ rules, ∀ x : U, tyInterp r.baseType x →
+        (∀ p ∈ r.premise, p.denote attrInterp x) →
+        ∀ c ∈ r.conclusion, c.denote attrInterp x := Iff.rfl
+
+/-- Soundness of type-guarded attribute rounding-up (`main.tex:341`, `main.tex:415`):
+whenever all registered guarded conditional clusters are sound and every base type in `tySat`
+holds for `x`, any element satisfying lower cluster `L` satisfies its upper cluster
+`guardedRoundUpClosure rules tySat L`. -/
+public theorem guardedRoundUp_sound {τ ι arg U : Type*}
+    {tyInterp : τ → U → Prop} {attrInterp : ι → List arg → U → Prop}
+    {rules : Set (GuardedConditionalCluster τ (ParamAttr ι arg))}
+    (hsound : GuardedClustersSound tyInterp attrInterp rules)
+    {tySat : Set τ} {x : U} (hty : ∀ t ∈ tySat, tyInterp t x)
+    {L : Set (ParamAttr ι arg)} (hx : ∀ a ∈ L, a.denote attrInterp x) :
+    ∀ a ∈ guardedRoundUpClosure rules tySat L, a.denote attrInterp x := by
+  intro a ha
+  induction ha with
+  | base h => exact hx _ h
+  | step hr hguard _ hc ih =>
+    exact hsound _ hr x (hty _ hguard) ih _ hc
+
+/-- Concrete base types for the parameterized `x-ordered` witness: `nat` (`0 ≤ n`) vs. `int`. -/
+public inductive NumBaseType : Type
+  | nat
+  | int
+  deriving DecidableEq, Repr
+
+/-- Parameterized attribute identifiers including `k-ordered` (`k < a`, `main.tex:453`). -/
+public inductive ParamNumAttrId : Type
+  | ordered
+  | positive
+  | nonzero
+  deriving DecidableEq, Repr
+
+/-- Base-type interpretation on `ℤ`. -/
+@[expose]
+public def numBaseTypeInterp : NumBaseType → ℤ → Prop
+  | .nat, x => 0 ≤ x
+  | .int, _ => True
+
+/-- Parameterized attribute interpretation on `ℤ`, supporting term arguments (`[k]` for
+`k-ordered`, `main.tex:453`). -/
+@[expose]
+public def paramNumAttrInterp : ParamNumAttrId → List ℤ → ℤ → Prop
+  | .ordered, [k], x => k < x
+  | .positive, [], x => 0 < x
+  | .nonzero, [], x => x ≠ 0
+  | _, _, _ => False
+
+/-- Guarded conditional cluster registrations: on `NumBaseType.nat`, `{ordered [k]}` implies
+`{positive [], nonzero []}` (`0 ≤ k → k < x → 0 < x ∧ x ≠ 0`), which is sound only under the
+`nat` base-type guard when `k = 0` (or `0 ≤ k`). -/
+public def guardedOrderedRules :
+    Set (GuardedConditionalCluster NumBaseType (ParamAttr ParamNumAttrId ℤ)) :=
+  { ⟨.nat, {⟨true, .ordered, [0]⟩}, {⟨true, .positive, []⟩, ⟨true, .nonzero, []⟩}⟩,
+    ⟨.nat, {⟨true, .ordered, [1]⟩}, {⟨true, .positive, []⟩, ⟨true, .nonzero, []⟩}⟩ }
+
+/-- `guardedOrderedRules` is semantically sound on `ℤ` with respect to `numBaseTypeInterp`. -/
+public theorem guardedOrderedRules_sound :
+    GuardedClustersSound numBaseTypeInterp paramNumAttrInterp guardedOrderedRules := by
+  intro r hr x _ hx c hc
+  simp only [guardedOrderedRules, Set.mem_insert_iff, Set.mem_singleton_iff] at hr
+  rcases hr with rfl | rfl
+  · have hord : (0 : ℤ) < x := hx ⟨true, .ordered, [0]⟩ (Set.mem_singleton _)
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hc
+    rcases hc with rfl | rfl <;> change _ < _ at hord <;>
+      simp [ParamAttr.denote, paramNumAttrInterp] <;> omega
+  · have hord : (1 : ℤ) < x := hx ⟨true, .ordered, [1]⟩ (Set.mem_singleton _)
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hc
+    rcases hc with rfl | rfl <;> change _ < _ at hord <;>
+      simp [ParamAttr.denote, paramNumAttrInterp] <;> omega
+
+/-- Non-vacuity witness for type-guarded conditional clusters with term arguments:
+1. Under base type `NumBaseType.nat`, `{1-ordered}` rounds up to include `positive` and `nonzero`.
+2. Without the `nat` base-type guard (`tySat = {.int}`), `{1-ordered}` does NOT infer `positive`. -/
+public theorem guardedOrderedCluster_nonvacuity :
+    let ord1 : ParamAttr ParamNumAttrId ℤ := ⟨true, .ordered, [1]⟩
+    let pos : ParamAttr ParamNumAttrId ℤ := ⟨true, .positive, []⟩
+    let nz : ParamAttr ParamNumAttrId ℤ := ⟨true, .nonzero, []⟩
+    pos ∈ guardedRoundUpClosure guardedOrderedRules {.nat} {ord1} ∧
+      nz ∈ guardedRoundUpClosure guardedOrderedRules {.nat} {ord1} ∧
+      pos ∉ guardedRoundUpClosure guardedOrderedRules {.int} {ord1} := by
+  intro ord1 pos nz
+  refine ⟨?_, ?_, ?_⟩
+  · apply GuardedRoundUpMem.step (r := ⟨.nat, {ord1}, {pos, nz}⟩)
+    · simp [guardedOrderedRules, ord1, pos, nz]
+    · exact Set.mem_singleton _
+    · intro p hp
+      rw [Set.mem_singleton_iff] at hp
+      subst hp
+      exact GuardedRoundUpMem.base (Set.mem_singleton _)
+    · exact Set.mem_insert _ _
+  · apply GuardedRoundUpMem.step (r := ⟨.nat, {ord1}, {pos, nz}⟩)
+    · simp [guardedOrderedRules, ord1, pos, nz]
+    · exact Set.mem_singleton _
+    · intro p hp
+      rw [Set.mem_singleton_iff] at hp
+      subst hp
+      exact GuardedRoundUpMem.base (Set.mem_singleton _)
+    · exact Set.mem_insert_of_mem _ (Set.mem_singleton _)
+  · intro hmem
+    change GuardedRoundUpMem guardedOrderedRules {.int} {ord1} pos at hmem
+    cases hmem with
+    | base h =>
+      simp [ord1, pos] at h
+    | step hr hty =>
+      simp only [guardedOrderedRules, Set.mem_insert_iff, Set.mem_singleton_iff] at hr
+      rcases hr with rfl | rfl <;> simp at hty
 
 end Papers.arxiv_2304_08391

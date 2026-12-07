@@ -1,18 +1,20 @@
-# Casimir Effect of a Rough Membrane in 2+1 Hořava–Lifshitz Theory (`arXiv:2312.01997v1`)
+# Casimir Effect of a Rough Membrane in 2+1 Hořava–Lifshitz Theory (`arXiv:2312.01997v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Casimir effect of a rough membrane in 2+1 Horava-Lifshitz theory*
 - **Author(s)**: Claudio Bórquez, Byron Droguett
 - **Copyright**: Copyright © 2023 Claudio Bórquez, Byron Droguett (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.01997 (`arXiv:2312.01997v1`); DOI: https://doi.org/10.1140/epjc/s10052-024-12420-6; Eur.Phys.J.C 84, 62 (2024)
+- **Source**: https://arxiv.org/abs/2312.01997 (`arXiv:2312.01997v2`); DOI: https://doi.org/10.1140/epjc/s10052-024-12420-6; Eur.Phys.J.C 84, 62 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This folder contains a formalization in Lean 4 of the mathematical definitions, identities, asymptotic limits, and inequalities from Bórquez and Droguett (*Casimir effect of a rough membrane in 2+1 Horava-Lifshitz theory*, `arXiv:2312.01997v1`), organized across Sections 2–4 of `main.tex`.
+This folder contains a formalization in Lean 4 of the mathematical definitions, identities, asymptotic limits, and inequalities from Bórquez and Droguett (*Casimir effect of a rough membrane in 2+1 Horava-Lifshitz theory*, `arXiv:2312.01997v2`), organized across Sections 2–4 of `main.tex`.
 
 Notes on mathematical scope relative to the preprint:
 - **Fourier-orthogonality statement refinement (`main.tex:334`)**: At finite length `L`, periodicity of the boundary profile `h` does not imply vanishing of all cosine Fourier moments `∫₀¹ cos(2mπ u) M(u) du`. We prove an explicit counterexample (`periodic_cosine_fourier_counterexample`), refute the universal claim (`not_forall_periodic_cosine_fourier_zero`), prove the exact reduced eigenvalue formula under the sharp orthogonality condition (`pertEigenvalue_eq_roughParams_of_cosine_orth`), and establish asymptotic `L → ∞` decay (`tendsto_cosine_fourier_periodicRoughness`) for the cosine profile `h(x) = ε cos(α x + θ)` with `α ≠ 0`. See `## Formalization Notes` below.
@@ -21,7 +23,7 @@ Notes on mathematical scope relative to the preprint:
 
 ## Formalization Notes
 
-- **Finite-`L` cosine Fourier integral of periodic roughness (`main.tex:334`, `arXiv:2312.01997v1`)**: After deriving Eq. (2.20) (`main.tex:320–333`) with potential `M(u) = a⁻² (2 h̃(u)/a - 3 (h̃(u)/a)²)` and `h̃(u) = h(uL)`, `main.tex:334` states that considering only periodic functions `h` causes the last term `(nπ)² ∫₀¹ cos(2mπ u) M(u) du` to vanish. At finite membrane length `L`, periodicity (even `C^∞` `L`-periodicity with `|h(x)| < a`) does not force these cosine Fourier modes to vanish:
+- **Finite-`L` cosine Fourier integral of periodic roughness (`main.tex:334`, `arXiv:2312.01997v2`)**: After deriving Eq. (2.20) (`main.tex:320–333`) with potential `M(u) = a⁻² (2 h̃(u)/a - 3 (h̃(u)/a)²)` and `h̃(u) = h(uL)`, `main.tex:334` states that considering only periodic functions `h` causes the last term `(nπ)² ∫₀¹ cos(2mπ u) M(u) du` to vanish. At finite membrane length `L`, periodicity (even `C^∞` `L`-periodicity with `|h(x)| < a`) does not force these cosine Fourier modes to vanish:
   - **Counterexample & refutation** (`Papers.arxiv_2312_01997.periodic_cosine_fourier_counterexample`, `Papers.arxiv_2312_01997.not_forall_periodic_cosine_fourier_zero` in `Geometry.lean`, under standard Lean axioms): for `a = 1`, `L = 1`, and `h(x) = (1/10) cos(2π x)`, `h` is `L`-periodic and `C^∞` with `|h(x)| < a` and `0 < a + h(x)` everywhere, yet at `m = 1` we have `∫₀¹ cos(2π u) M(u) du = 1/10 ≠ 0`.
   - **Sharp repair & asymptotic justification**: under the sharp orthogonality condition `∀ m ≥ 1, ∫₀¹ cos(2mπ u) M(u) du = 0`, `Papers.arxiv_2312_01997.pertEigenvalue_eq_roughParams_of_cosine_orth` proves the exact diagonal eigenvalue formula `roughParamR1 a L h * n² + roughParamR2 L * m²`. Furthermore, for the paper's periodic cosine profile `h(x) = ε cos(α x + θ)` with `α ≠ 0` (Eq. (3.10), `main.tex:468–471`), `Papers.arxiv_2312_01997.tendsto_cosine_fourier_periodicRoughness` proves `lim_{L → ∞} ∫₀¹ cos(2mπ u) M(u) du = 0` for every fixed `m ≥ 1`, justifying the omission of the cosine mode in the infinite-length limit of Section 3.2. Downstream Sections 3 and 4 formalize the paper's explicit spectral zeta functions `zetaPSeries` and `zetaOSeries` (`r₁ n² + r₂ m²`).
 

@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Anson Bastos, Kuldeep Singh, Abhishek
    Nadgeri, Johannes Hoffart, Toyotaro Suzumura, Manish Singh, "Can Persistent Homology provide
    an efficient alternative for Evaluation of Knowledge Graph Completion Methods?",
-   arXiv:2301.12929 (v1), https://arxiv.org/abs/2301.12929. Original paper copyright (c) 2023
+   arXiv:2301.12929 (v2), https://arxiv.org/abs/2301.12929. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Pushforward
 Core carriers, discrete ranking metrics, sublevel and superlevel graph filtrations, 0-dimensional
 persistent-homology component death counts, clique-complex filtration functors, and Knowledge
 Persistence (`KP`) via Sliced Wasserstein and 2-Wasserstein distances for Bastos et al.,
-`arXiv:2301.12929v1`.
+`arXiv:2301.12929v2`.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ Persistence (`KP`) via Sliced Wasserstein and 2-Wasserstein distances for Bastos
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.12929v1`):
+- `main.tex` (`arXiv:2301.12929v2`):
   - `\label{sec:preliminaries}` (line 347): discrete ranking metrics (`MR`, `MRR`, `Hits@N`).
   - `\label{ref:problem}` (lines 365–369): knowledge graph multigraph `KG = (E, R, T⁺)`.
   - `\label{sec:method}` (lines 384–431, eq. (1)): positive/negative triple graphs, sublevel and

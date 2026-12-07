@@ -1,18 +1,20 @@
 # Parametric "Non-nested" Discriminants for Multiplicities of Univariate Polynomials
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Parametric "Non-nested" Discriminants for Multiplicities of Univariate Polynomials*
 - **Author(s)**: Hoon Hong, Jing Yang
 - **Copyright**: Copyright © 2022 Hoon Hong, Jing Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.00315 (`arXiv:2301.00315v1`); DOI: https://doi.org/10.1007/s11425-023-2143-3; Science China Mathematics 67 (2024) 1911-1932
+- **Source**: https://arxiv.org/abs/2301.00315 (`arXiv:2301.00315v3`); DOI: https://doi.org/10.1007/s11425-023-2143-3; Science China Mathematics 67 (2024) 1911-1932
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all definitions, constructions, lemmas, theorems, remarks, and explicit examples from Hoon Hong and Jing Yang, *Parametric "Non-nested" Discriminants for Multiplicities of Univariate Polynomials* (`arXiv:2301.00315v1`, `SCM-2023-0009.tex`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+This formalization covers all definitions, constructions, lemmas, theorems, remarks, and explicit examples from Hoon Hong and Jing Yang, *Parametric "Non-nested" Discriminants for Multiplicities of Univariate Polynomials* (`arXiv:2301.00315v3`, `SCM-2023-0009.tex`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 All project declarations live in `namespace Papers.arxiv_2301_00315` and are re-exported from [`Papers/arxiv-2301.00315.lean`](Papers/arxiv_2301_00315/) on standard `Mathlib` polynomial, partition, divided-difference, and matrix carriers (bridging conjugate multiplicity vectors to Young-diagram transposition via `PaperLib.Combinatorics.Young.RowLens`).
 

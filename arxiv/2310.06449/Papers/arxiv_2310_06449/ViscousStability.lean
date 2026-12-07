@@ -15,9 +15,9 @@ public import Papers.arxiv_2310_06449.ViscousErrorBounds
 /-!
 # Nonlinear Viscous Stability and Vanishing-Viscosity Limit (Theorem 1.3)
 
-Complete proof of Theorem 1.3 (`\label{voices}`, `PaperStabGMP.tex:358-389`) and Section 4.2
+Complete proof of Theorem 1.3 (`PaperStabGMP.tex:358-389`) and Section 4.2
 (`PaperStabGMP.tex:1322-1390`) for the Generalized Hughes Mean-Field Games system under standard
-Lean axioms (`arXiv:2310.06449v1`):
+Lean axioms (`arXiv:2310.06449v2`):
 
 * Quantitative $O(\sigma)$ vanishing-viscosity convergence rate (`viscous_vanishing_rate_gen`),
   uniform-on-$[0, T]$ $(L^2 \cap L^\infty)(\mathbb{R}^2)$ convergence as $\sigma \to 0^+$
@@ -1149,12 +1149,11 @@ theorem viscous_vanishing_rate_gen {ρm ρbar : ℝ} (hρ₀ : 0 < ρbar) (hρ :
 
 /-! ### Theorem 1.3 and Generalized Hughes PDE corollary -/
 
-/-- **Theorem 1.3** (`\label{voices}`, `\eqref{viscoNL2}`, `\eqref{viscoNLinf}`,
-`PaperStabGMP.tex:358-389`):
+/-- **Theorem 1.3** (Eqs. (1.30)–(1.31), `PaperStabGMP.tex:358-389`):
 Nonlinear viscous stability and uniform-on-$[0, T]$ $(L^2 \cap L^\infty)(\mathbb{R}^2)$
 vanishing-viscosity convergence as $\sigma \to 0^+$ when $0 < \bar{\rho} < \rho_m / 2$:
 1. Uniformly in $\sigma > 0$ and $T > 0$, small data in the viscous Fourier norm admit a unique
-   solution $(\psi_\sigma, \varphi_\sigma)$ satisfying `\eqref{viscoNL2}` and `\eqref{viscoNLinf}`
+   solution $(\psi_\sigma, \varphi_\sigma)$ satisfying Eqs. (1.30)–(1.31)
    and spatial real-analyticity on $(0, T)$.
 2. If additionally $(1 + \|\xi\|)^5 \hat{\psi}_0 \in L^\infty(\mathbb{R}^2)$ and
    $(1 + \|\xi\|)^7 \hat{\varphi}_T \in L^\infty(\mathbb{R}^2)$, then

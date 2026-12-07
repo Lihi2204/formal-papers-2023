@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Du, Philip B. Zhang, "Enumerations of
    some pattern-avoiding Fishburn permutations", arXiv:2302.13767,
-   https://arxiv.org/abs/2302.13767v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.13767v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2302_13767.InsertionHelpers
 
 Shared Fibonacci prefix helpers and the Subsection 3.5 enumeration of `F_n(321, 1423, 3124)` from
 Yujie Du and Philip B. Zhang, *On enumeration of pattern-avoiding Fishburn permutations*
-(`arXiv:2302.13767v1`, staged in `Fishburn.tex`), proved under
+(`arXiv:2302.13767v3`, staged in `Fishburn.tex`), proved under
 standard Lean axioms:
 
 - The shifted Fibonacci indexing `paperFib n = Nat.fib (n + 1)` (`F_0 = F_1 = 1`,
@@ -46,7 +46,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `Fishburn.tex` (`arXiv:2302.13767v1`, Subsection 3.5,
+- `Fishburn.tex` (`arXiv:2302.13767v3`, Subsection 3.5,
   lines 658–715):
   - Shifted Fibonacci convention `F_0 = F_1 = 1`, `F_n = F_{n-1} + F_{n-2}` (line 659):
     `Papers.arxiv_2302_13767.paperFib`.

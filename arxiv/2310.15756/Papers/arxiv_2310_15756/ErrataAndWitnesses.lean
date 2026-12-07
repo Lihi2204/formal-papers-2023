@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Longguang Li, "On the Low-SNR Asymptotic
    Capacity of Two Types of Optical Wireless Channels under Average-Intensity Constraints",
-   arXiv:2310.15756 (v1), https://arxiv.org/abs/2310.15756v1. Public domain dedication under CC0
+   arXiv:2310.15756 (v5), https://arxiv.org/abs/2310.15756v5. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Basic
 
 Formalizes counterexamples to four intermediate inequality claims in Section 3.2 of Longguang Li,
 *On the Low-SNR Asymptotic Capacity of Two Types of Optical Wireless Channels under
-Average-Intensity Constraints* (`arXiv:2310.15756v1`), together with repaired lower-tail bounds,
+Average-Intensity Constraints* (`arXiv:2310.15756v5`), together with repaired lower-tail bounds,
 domain-authentic non-vacuity witnesses for both channel models, and an explicit additive Gaussian
 channel coupling under standard Lean axioms.
 
@@ -60,7 +60,7 @@ channel coupling under standard Lean axioms.
 
 ## Source correspondence
 
-- `TwoOpticalChannels.tex` (`arXiv:2310.15756v1`):
+- `TwoOpticalChannels.tex` (`arXiv:2310.15756v5`):
   - Section 3.2.1, eqs. `eq:addm1245` and `eq:supachi1`–`eq:supachi2` (lines 971 & 990–994):
     `exists_lt_poissonOpticalKernel_real_div`, `not_paper_poisson_slope_claim`.
   - Section 3.2.1, eq. `eq:firref2` (lines 1073 & 1083–1088):

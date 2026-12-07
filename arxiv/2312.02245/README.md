@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2312.02245v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete formalization in Lean 4 of Alain Lasjaunias and Jean-Paul Tran, *A note on the equality $\pi^2/6 = \sum_{n=1}^{\infty} 1/n^2$* (`arXiv:2312.02245v1`).
 
 ## Source & Attribution

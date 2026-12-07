@@ -62,14 +62,14 @@ profile for the circle-method analysis of $k$-colored partition $k$-cranks
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - `\label{def-I}`, `\label{b-I}`, `\label{ditui}`, `\label{def-I-12}`:
+  - Eq. (4.1), Eq. (5.2), Eq. (5.8), Eq. (5.9):
     `Papers.«arxiv-2304.06316».besselI_five_halves`,
     `Papers.«arxiv-2304.06316».besselI_three_halves_le`,
     `Papers.«arxiv-2304.06316».strictMonoOn_besselI`.
-  - `\label{hatS11-1}`:
+  - Eq. (3.13):
     `Papers.«arxiv-2304.06316».integral_cexp_add_inv_div_one_add_mul_I_cpow`,
     `Papers.«arxiv-2304.06316».integral_cexp_add_div_one_add_mul_I_cpow_of_nonpos`.
-  - `\label{asym-pk}`, `\label{ineq-concave}`:
+  - Eq. (3.16), Theorem 1.5:
     `Papers.«arxiv-2304.06316».rademacherMainProfile`,
     `Papers.«arxiv-2304.06316».exists_log_rademacherMainProfile_second_diff_le`,
     `Papers.«arxiv-2304.06316».isEquivalent_rademacherMainProfile`.

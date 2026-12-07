@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aekta Aggarwal, Veerappa Gowda G. D., Sudarshan Kumar K, "A well-balanced second-order finite
-volume approximation for a coupled system of granular flow", arXiv:2310.13971 (v1),
+volume approximation for a coupled system of granular flow", arXiv:2310.13971 (v2),
 https://arxiv.org/abs/2310.13971. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,21 +18,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Well-Balanced Property of Second-Order and Adaptive 1D Schemes
 
-Formalizes Sections 4 and 5 (Theorems 2 and 3) of Aggarwal, Gowda, and Kumar (`arXiv:2310.13971v1`):
+Formalizes Sections 4 and 5 (Theorems 2 and 3) of Aggarwal, Gowda, and Kumar (`arXiv:2310.13971v2`):
 
-1. **Exact discrete steady states (`\eqref{A}`–`\eqref{eqd}`)**:
+1. **Exact discrete steady states (Section 4, lines 786–799)**:
    - `steadyStateU`, `steadyStateAlpha`, `steadyStateV`: the open-table discrete steady-state
      profile $(\overline{u}_{i+1/2}, \overline{\alpha}_i, \overline{v}_i)$ for an arbitrary
      nondecreasing integrated source $B : \mathbb{Z} \to \mathbb{R}$ centered at crest index
      $K \in \mathbb{Z}$ with crest flux value $B_* = \tfrac{1}{2}(B_K + B_{K+1})$.
    - `unitSourceB`, `unitSourceSteadyV`: specialization to $f \equiv 1$ on $[0, 1]$ with
      $x_{i+1/2} = i \Delta x$, $x_i = (i - \tfrac{1}{2})\Delta x$, $x_{K+1/2} = \tfrac{1}{2}$,
-     recovering `\eqref{eqd}` verbatim ($\overline{v}_i = \tfrac{1}{2} - x_i$ for $i \le K$ and
-     $x_i - \tfrac{1}{2}$ for $i > K$).
+     recovering the discrete unit-source steady state verbatim
+     ($\overline{v}_i = \tfrac{1}{2} - x_i$ for $i \le K$ and $x_i - \tfrac{1}{2}$ for $i > K$).
 2. **Theorem 2 — Second-order scheme is well-balanced in $u$ but not in $v$**:
    - `secondOrder_wellBalanced_u`: for every crest $K$, nondecreasing $B$, $\Delta x > 0$,
      $\Delta t \ge 0$ satisfying `dt / dx ≤ 1 / 2`, and $\theta \in [0, 1]$, the second-order
-     scheme `\eqref{rkfalpha}` preserves $\overline{u}$ identically:
+     scheme (Section 2.2) preserves $\overline{u}$ identically:
      $u_{i+1/2}^1 = \overline{u}_{i+1/2}$ for all $i \in \mathbb{Z}$.
    - `secondOrder_not_wellBalanced_v_exact`, `secondOrder_not_wellBalanced_v`, and
      `secondOrder_wellBalanced_u_not_v`: for $f \equiv 1$ ($B_i = x_i$), $\theta \in (0, 1]$,
@@ -45,17 +45,17 @@ Formalizes Sections 4 and 5 (Theorems 2 and 3) of Aggarwal, Gowda, and Kumar (`a
    second-order accurate away from steady state**:
    - `firstOrder_wellBalanced`: proves from first principles that the first-order fluxes satisfy
      $G_{i+1/2}^0 = 0$ and $H_{i+1/2}^0 = -B_*$ (constant across all interfaces) for every
-     nondecreasing $B$, hence the first-order scheme `\eqref{first}` is exactly well-balanced.
+     nondecreasing $B$, hence the first-order scheme (Section 2.1) is exactly well-balanced.
    - `cellIndicator_steadyState_eq_zero`: deduces $\mathcal{E}_{i+1/2}^0 = 0$,
      $\mathcal{E}_i^0 = 0$, and $\Theta_i^0 = 0$ identically at any discrete steady state.
    - `adaptive_wellBalanced`: proves $(u_{i+1/2}^1, v_i^1) = (\overline{u}_{i+1/2},
-     \overline{v}_i)$ for all $i \in \mathbb{Z}$ under `\eqref{eq:adapt1d}` for every nondecreasing
-     $B$ (including the $f \equiv 1$ case `\eqref{eqd}`).
+     \overline{v}_i)$ for all $i \in \mathbb{Z}$ under the adaptive scheme (Section 5) for every
+     nondecreasing $B$ (including the $f \equiv 1$ steady-state case).
    - `smoothIndicator_tendsto_one` and `adaptiveLeft_sub_musclLeft_abs_le` /
      `adaptiveRight_sub_musclRight_abs_le`: proves rigorously that whenever the residual
      $\mathcal{E}_i^n \ne 0$, $\Theta_i^n = (\mathcal{E}_i^n)^2 / ((\mathcal{E}_i^n)^2 + \Delta x^2)
      = 1 - O(\Delta x^2) \to 1$ as $\Delta x \to 0$, so the adaptive scheme approaches the
-     second-order MUSCL scheme `\eqref{rkfalpha}` at order $O(\Delta x^2)$ away from steady state.
+     second-order MUSCL scheme (Section 2.2) at order $O(\Delta x^2)$ away from steady state.
 
 ## Main declarations
 
@@ -71,11 +71,10 @@ Formalizes Sections 4 and 5 (Theorems 2 and 3) of Aggarwal, Gowda, and Kumar (`a
 
 ## Source correspondence
 
-- `arxive.tex` (`arXiv:2310.13971v1`):
-  - Section 4, Theorem 2, `\eqref{A}`–`\eqref{eqd}`,
-    `\eqref{v*}`.
-  - Section 5, Theorem 3 (unlabelled `\begin{theorem}` at line 1487),
-    `\eqref{eq:thetaindicator}`–`\eqref{eq:adapt1d}`.
+- `arxive.tex` (`arXiv:2310.13971v2`):
+  - Section 4, Theorem 2 (lines 780–1416): steady-state profiles and stage-1/stage-2 perturbation.
+  - Section 5, Theorem 3 (unlabelled theorem at line 1487; indicator and adaptive scheme at
+    lines 1426–1464).
 
 ## Formalization Notes
 
@@ -87,7 +86,7 @@ Formalizes Sections 4 and 5 (Theorems 2 and 3) of Aggarwal, Gowda, and Kumar (`a
   and document the intermediate-step slips in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_13971
 
@@ -104,7 +103,7 @@ noncomputable def steadyStateU (dx : ℝ) (K i : ℤ) : ℝ :=
 
 /-- Definitional unfolding of `steadyStateU`. -/
 theorem steadyStateU_def (dx : ℝ) (K i : ℤ) :
-    steadyStateU dx K i = if i ≤ K then (i : ℝ) * dx else (2 * (K : ℝ) - (i : ℝ)) * dx := rfl
+    steadyStateU dx K i = if i ≤ K then (i : ℝ) * dx else (2 * (K : ℝ) - (i : ℝ)) * dx := by rfl
 
 /-- Discrete steady-state slope $\overline{\alpha}_i = 1$ for $i \le K$ and $-1$ for $i > K$. -/
 def steadyStateAlpha (K i : ℤ) : ℝ :=
@@ -112,7 +111,7 @@ def steadyStateAlpha (K i : ℤ) : ℝ :=
 
 /-- Definitional unfolding of `steadyStateAlpha`. -/
 theorem steadyStateAlpha_def (K i : ℤ) :
-    steadyStateAlpha K i = if i ≤ K then 1 else -1 := rfl
+    steadyStateAlpha K i = if i ≤ K then 1 else -1 := by rfl
 
 /-- The discrete finite-difference slope of `steadyStateU dx K` equals `steadyStateAlpha K` for
 every $\Delta x \ne 0$. -/
@@ -146,7 +145,7 @@ noncomputable def steadyStateV (B : ℤ → ℝ) (K i : ℤ) : ℝ :=
 /-- Definitional unfolding of `steadyStateV`. -/
 theorem steadyStateV_def (B : ℤ → ℝ) (K i : ℤ) :
     steadyStateV B K i =
-      if i ≤ K then (B K + B (K + 1)) / 2 - B i else B i - (B K + B (K + 1)) / 2 := rfl
+      if i ≤ K then (B K + B (K + 1)) / 2 - B i else B i - (B K + B (K + 1)) / 2 := by rfl
 
 /-- Nonnegativity of `steadyStateV B K` for any nondecreasing integrated source $B$. -/
 theorem steadyStateV_nonneg {B : ℤ → ℝ} (hB : Monotone B) (K i : ℤ) :
@@ -167,7 +166,7 @@ noncomputable def unitSourceB (dx : ℝ) (i : ℤ) : ℝ :=
 
 /-- Definitional unfolding of `unitSourceB`. -/
 theorem unitSourceB_def (dx : ℝ) (i : ℤ) :
-    unitSourceB dx i = ((i : ℝ) - 1 / 2) * dx := rfl
+    unitSourceB dx i = ((i : ℝ) - 1 / 2) * dx := by rw [unitSourceB, cellCenter1D_def]
 
 /-- `unitSourceB dx` is monotone nondecreasing when $\Delta x \ge 0$. -/
 theorem monotone_unitSourceB {dx : ℝ} (hdx : 0 ≤ dx) : Monotone (unitSourceB dx) := by
@@ -184,7 +183,7 @@ noncomputable def unitSourceSteadyV (dx : ℝ) (K i : ℤ) : ℝ :=
 /-- Definitional unfolding of `unitSourceSteadyV`. -/
 theorem unitSourceSteadyV_def (dx : ℝ) (K i : ℤ) :
     unitSourceSteadyV dx K i =
-      if i ≤ K then 1 / 2 - cellCenter1D dx i else cellCenter1D dx i - 1 / 2 := rfl
+      if i ≤ K then 1 / 2 - cellCenter1D dx i else cellCenter1D dx i - 1 / 2 := by rfl
 
 /-- When $x_{K+1/2} = K \Delta x = \tfrac{1}{2}$, the general steady state
 `steadyStateV (unitSourceB dx) K` coincides identically with `unitSourceSteadyV dx K`. -/
@@ -914,6 +913,7 @@ theorem adaptive_wellBalanced {dx : ℝ} (hdx : dx ≠ 0) (dt θ : ℝ) {B : ℤ
       adaptiveLeft_of_indicator_zero _ _ (hΘ j),
       adaptiveRight_of_indicator_zero _ _ (hΘ (j + 1)),
       adaptiveRight_of_indicator_zero _ _ (hΘ (j + 1))]
+    rw [← firstOrderStepU_def]
     exact (firstOrder_wellBalanced hdx dt hB K j).1
   have hstageV : adaptiveStageV dx dt θ Θ B (steadyStateU dx K) (steadyStateV B K) =
       steadyStateV B K := by
@@ -930,6 +930,7 @@ theorem adaptive_wellBalanced {dx : ℝ} (hdx : dx ≠ 0) (dt θ : ℝ) {B : ℤ
       adaptiveRight_of_indicator_zero _ _ (hΘ j),
       adaptiveRight_of_indicator_zero _ _ (hΘ j),
       adaptiveRight_of_indicator_zero _ _ (hΘ j)]
+    rw [← firstOrderStepV_def]
     exact (firstOrder_wellBalanced hdx dt hB K j).2
   constructor
   · rw [adaptiveStepU_def]

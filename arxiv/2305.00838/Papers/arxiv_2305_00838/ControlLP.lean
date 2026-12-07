@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Stefanny Ramirez, Maaike Odijk, and Dario Bauso,
-   "Cascading failures: dynamics, stability and control", arXiv:2305.00838 (v1),
+   "Cascading failures: dynamics, stability and control", arXiv:2305.00838 (v2),
    https://arxiv.org/abs/2305.00838. Copyright (c) 2023 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -18,7 +18,7 @@ public import Papers.arxiv_2305_00838.Control
 # Cascading Failures in Financial Networks: Linear-Programming Control Synthesis
 
 This module formalizes Subsections 4.3 and 4.4 of Stefanny Ramirez, Maaike Odijk, and Dario Bauso,
-*Cascading failures: dynamics, stability and control* (`arXiv:2305.00838v1`), covering
+*Cascading failures: dynamics, stability and control* (`arXiv:2305.00838v2`), covering
 linear-programming synthesis of state-feedback gains `(LP1)` for closed-loop positivity and Schur
 stability, and linear-programming / bipartite network-flow allocation of external-asset investments
 `(LP2)`:
@@ -80,7 +80,7 @@ stability, and linear-programming / bipartite network-flow allocation of externa
 
 ## Source correspondence
 
-- `templateArxiv.tex` (`arXiv:2305.00838v1`), Section 4:
+- `templateArxiv.tex` (`arXiv:2305.00838v2`), Section 4:
   - Subsection 4.3 (`\label{sec5.2.2}`, `\label{lp:LPk}`–`\label{LP4}`, Theorem 6
     `\label{trm:LPk}`,
     lines 742–815): `printedLP1Delta`, `printedLP1ColVec`, `lp1Gamma`, `lp1Mu`, `lp1Objective`,

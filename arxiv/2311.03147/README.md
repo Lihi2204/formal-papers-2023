@@ -1,5 +1,7 @@
 # Local Fractional Metric Dimension for Toeplitz and Zero-Divisor Graphs (`arXiv:2311.03147v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On Sharp Bounds of Local Fractional Metric Dimension for Certain Symmetrical Algebraic Structure Graphs* (Section 1 definitions, Lemma 1, amended Theorem 1, worked examples, Sections 3–5 Theorems 2–8 with repairs where needed, and Section 6 asymptotic boundedness summaries). All theorems are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using the canonical graph-theoretic and zero-divisor carriers in `Mathlib` and `PaperLib` (`SimpleGraph.localFracMetricDim`, `SimpleGraph.zeroDivisorGraph`).
 
 ## Formalization Notes

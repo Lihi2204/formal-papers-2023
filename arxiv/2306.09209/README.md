@@ -1,16 +1,18 @@
 # Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap Channel with Incomplete CSI
 
-Lean 4 formalization of `arXiv:2306.09209v1` inside `namespace Papers.arxiv_2306_09209`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-> **Important mathematical finding (refuted key lemma)**: **Lemma 1** (Section III-A, `arXiv:2306.09209v1`) — which asserts that the weighted average utility is diagonally strictly concave for $\boldsymbol{\lambda} = c^+ \mathbf{1}$ ($c^+ > 0$) by inferring negative definiteness of $J + J^T$ from entrywise negativity of $J$ — is **not valid as stated** in general, even under all standing assumptions of the paper and even when restricted to the tight budget simplex. See [`## Refuted Key Results`](#refuted-key-results) below and `## Formalization Notes`. All sound definitions, upstream calculus, existence results, box-domain Theorem 1 uniqueness, Section IV KKT characterization, exact-potential Algorithm 1 convergence, Section IV-A Price of Anarchy / DC reformulation, and tight-simplex uniqueness on Section V ($\overline{P} = 1/10$) are formalized unconditionally under standard Lean axioms.
+Lean 4 formalization of `arXiv:2306.09209v2` inside `namespace Papers.arxiv_2306_09209`.
+
+> **Important mathematical finding**: **Lemma 1** (Section III-A, `arXiv:2306.09209v2`) — which asserts that the weighted average utility is diagonally strictly concave for $\boldsymbol{\lambda} = c^+ \mathbf{1}$ ($c^+ > 0$) by inferring negative definiteness of $J + J^T$ from entrywise negativity of $J$ — is **not valid as stated** in general, even under all standing assumptions of the paper and even when restricted to the tight budget simplex. See [`## Formalization Notes`](#formalization-notes) below. All sound definitions, upstream calculus, existence results, box-domain Theorem 1 uniqueness, Section IV KKT characterization, exact-potential Algorithm 1 convergence, Section IV-A Price of Anarchy / DC reformulation, and tight-simplex uniqueness on Section V ($\overline{P} = 1/10$) are formalized unconditionally under standard Lean axioms.
 
 ## Formalization Notes
 
-The notes below record mathematical statement and derivation discrepancies identified in the compiled preprint Basharat Rashid, Majed Haddad, and Shahid Mehraj Shah, *"Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap Channel with Incomplete CSI"*, `arXiv:2306.09209v1`, together with the corresponding Lean 4 counterexamples and amended formulations in `namespace Papers.arxiv_2306_09209`.
+The notes below record mathematical statement and derivation discrepancies identified in the compiled preprint Basharat Rashid, Majed Haddad, and Shahid Mehraj Shah, *"Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap Channel with Incomplete CSI"*, `arXiv:2306.09209v2`, together with the corresponding Lean 4 counterexamples and amended formulations in `namespace Papers.arxiv_2306_09209`.
 
 ### 1. Section III-A, Lemma 1 and Eq. (21): Common-Denominator Typo, Mixed-Sign Indefiniteness of $J + J^T$, and Refutation of Lemma 1
 
-- **Compiled locations in `arXiv:2306.09209v1` (`main.tex`)**:
+- **Compiled locations in `arXiv:2306.09209v2` (`main.tex`)**:
   1. Eq. (21) (`main.tex:227`–`232`) in Section III-A expanding Eq. (18) (`main.tex:201`–`204`).
   2. Lemma 1 (`main.tex:140`–`141`, Section III-A) and its proof following Eq. (21) (`main.tex:233`–`235`): *"all the non-zero terms in $J(\mathbf{P}, \lambda)$ are negative, which proves that the symmetric matrix is negative definite, i.e., $\mathbf{P}^T [J(\mathbf{P}, \lambda) + J^T(\mathbf{P}, \lambda)] \mathbf{P} < 0$. Therefore, from definition (2), $f^u(\mathbf{P}, \lambda)$ is diagonally strictly concave, which proves lemma (1)."*
 - **Mathematical analysis**:
@@ -18,18 +20,19 @@ The notes below record mathematical statement and derivation discrepancies ident
   2. Entrywise negativity of $J(\mathbf{P}, \lambda)$ implies $v^T (J + J^T) v < 0$ for nonzero **nonnegative** vectors $v \ge 0$ (`twoUserSecrecyJacMatrix_quadForm_neg_of_nonneg` in `PseudogradientJacobian.lean`), but Rosen's differential criterion (Definition 2, Eq. (11)) evaluates the quadratic form on difference vectors $v = \mathbf{P}^{(1)} - \mathbf{P}^{(0)}$, which necessarily have mixed signs on the tight budget simplex and can have opposite signs across players on box or inequality-budget sets. By the exact rank-difference identity (`twoUserSecrecyJacMatrix_quadForm`), for uniform weights $\lambda = c^+ \mathbf{1}$ ($c^+ > 0$), choosing $v_{0, i_0} = H_{1, i_0}$ and $v_{1, i_0} = -H_{0, i_0}$ annihilates the Bob negative-semidefinite square while leaving the Eve positive-semidefinite square nonnegative (and strictly positive whenever $G_{1, i_0} H_{0, i_0} \neq G_{0, i_0} H_{1, i_0}$). Consequently, $J + J^T$ is never negative definite on $\mathbb{R}^{2M}$, and Lemma 1's diagonal strict concavity fails for every $c^+ > 0$ on box strategy sets, on inequality-constrained average-power strategy sets, and even on the **tight** budget simplex $\sum_i \gamma_i P_{ki} = \overline{P}$ (verified on a 3-state globally strictly degraded channel satisfying all standing hypotheses in `avgPowerExample_standing_hypotheses`).
 - **Lean counterexamples and non-vacuity (`ChannelModel.lean`, `JacobianCounterexamples.lean`)**:
   - `not_eq_literalSecondDerivExpansion`
-  - `twoUserSecrecyJacMatrix_quadForm_antiDiag_pos` and `not_negDef_twoUserSecrecyJacMatrix`
-  - `not_isDiagonallyStrictlyConcaveOn_box_degraded` and `not_isDiagonallyStrictlyConcaveOn_box_avg`
-  - `avgPowerExample_standing_hypotheses` (standing-hypothesis non-vacuity witness)
-  - `not_isDiagonallyStrictlyConcaveOn_avgPower_degraded`, `not_isDiagonallyStrictlyConcaveOn_avgPower_avg`, and `not_isDiagonallyStrictlyConcaveOn_secV_avgPower`
-  - `not_isDiagonallyStrictlyConcaveOn_budgetSimplex_degraded` and `not_isDiagonallyStrictlyConcaveOn_budgetSimplex_avg`
-- **Valid scope and regime-specific theorems (`EquilibriumExistence.lean`, `SimplexUniqueness.lean`)**:
-  - On the Section III box strategy space $\mathcal{P}_k = [0, P_k^{\max}]^{T_k}$ (Eq. (8)), Theorem 1's unique Bayesian equilibrium holds unconditionally for $2$ and arbitrary $K$ users by strict coordinatewise monotonicity (`existsUnique_isBayesianEquilibriumOn_box`, `existsUnique_isBayesianEquilibriumOn_multiUser_box_log2`).
-  - Under average-power constraints (Eq. (5), Eq. (23)), every Bayesian equilibrium saturates the power budget (Eq. (26), `isBayesianEquilibriumOn_avgPowerStrategySet_iff_budgetSimplexSet`), so uniqueness follows in parameter regimes where diagonal strict concavity holds along the zero-sum tangent hyperplane of `budgetSimplexSet` (`existsUnique_isBayesianEquilibriumOn_avgPower_of_tight_dsc`). Although Lemma 1 fails in general even on `budgetSimplexSet`, this tangent-hyperplane condition holds unconditionally on the Section V two-user, $L = 2$ channel at $\overline{P} = 1/10$, yielding unique Bayesian equilibrium (`isDiagonallyStrictlyConcaveOn_secV_budget`, `existsUnique_isBayesianEquilibriumOn_secV_product`).
+  - `twoUserSecrecyJacMatrix_quadForm_antiDiag_pos` and `Papers.arxiv_2306_09209.not_negDef_twoUserSecrecyJacMatrix`
+  - `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_box_degraded` and `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_box_avg`
+  - `Papers.arxiv_2306_09209.avgPowerExample_standing_hypotheses` (standing-hypothesis non-vacuity witness)
+  - `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_avgPower_degraded`, `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_avgPower_avg`, and `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_secV_avgPower`
+  - `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_budgetSimplex_degraded` and `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_budgetSimplex_avg`
+- **Valid scope, downstream results not formalized, and regime-specific theorems (`EquilibriumExistence.lean`, `SimplexUniqueness.lean`)**:
+  - **Downstream results not formalized (depend on Lemma 1)**: Unconditional general-$K$ / general-parameter uniqueness of Bayesian equilibrium on average-power strategy sets (Eq. (5), Eq. (23)) deduced from Lemma 1 via Rosen's diagonal strict concavity criterion (Theorem 1, Section III-A, in the average-power interpretation).
+  - Instead, we prove unconditional existence for arbitrary $K$ on both box and average-power sets (`Papers.arxiv_2306_09209.exists_isBayesianEquilibriumOn_multiUser`), and on the Section III box strategy space $\mathcal{P}_k = [0, P_k^{\max}]^{T_k}$ (Eq. (8)), Theorem 1's unique Bayesian equilibrium holds unconditionally for $2$ and arbitrary $K$ users by strict coordinatewise monotonicity (`existsUnique_isBayesianEquilibriumOn_box`, `Papers.arxiv_2306_09209.existsUnique_isBayesianEquilibriumOn_multiUser_box_log2`).
+  - Under average-power constraints (Eq. (5), Eq. (23)), every Bayesian equilibrium saturates the power budget (Eq. (26), `isBayesianEquilibriumOn_avgPowerStrategySet_iff_budgetSimplexSet`), so uniqueness follows in parameter regimes where diagonal strict concavity holds along the zero-sum tangent hyperplane of `budgetSimplexSet` (`Papers.arxiv_2306_09209.existsUnique_isBayesianEquilibriumOn_avgPower_of_tight_dsc`). Although Lemma 1 fails in general even on `budgetSimplexSet`, this tangent-hyperplane condition holds unconditionally on the Section V two-user, $L = 2$ channel at $\overline{P} = 1/10$, yielding unique Bayesian equilibrium (`isDiagonallyStrictlyConcaveOn_secV_budget`, `Papers.arxiv_2306_09209.existsUnique_isBayesianEquilibriumOn_secV_product`).
 
 ### 2. Section IV, Eq. (24)–Eq. (25): KKT Multiplier Signs, Nonnegativity of $\nu_{ij}^k$, and Eve Channel Subscripts
 
-- **Compiled locations in `arXiv:2306.09209v1`**:
+- **Compiled locations in `arXiv:2306.09209v2`**:
   1. Unnumbered Lagrangian $\mathcal{L}$ following Eq. (23) and KKT stationarity Eq. (24), which print $+\lambda^k (\sum_{i,j} \beta_j \alpha_i P_{ij}^k - \overline{P}^k) - \sum_{i,j} \nu_{ij}^k P_{ij}^k$ with $\lambda^k > 0$ and $\nu_{ij}^k > 0, \forall k, i, j$, leading to $+\lambda^k \beta_j \alpha_i - \nu_{ij}^k = 0$ in Eq. (24).
   2. The Eve partial-derivative term in Eq. (24), which prints $\frac{g_i}{\sigma^2 + g_n P_{nm}^l + g_i P_{ij}^k}$ instead of $\frac{g_j}{\sigma^2 + g_m P_{nm}^l + g_j P_{ij}^k}$.
 - **Mathematical analysis**:
@@ -43,7 +46,7 @@ The notes below record mathematical statement and derivation discrepancies ident
 
 ### 3. Section IV, Paragraph Following Eq. (26) and Algorithm 1 (Line 9): Eve Aggregate Interference Subscript
 
-- **Compiled location in `arXiv:2306.09209v1`**: Section IV (in the paragraph following Eq. (26)) and Algorithm 1 (line 9) define $\psi_{nm}^{e, k} = \sigma^2 + g_n P_{nm}^l$ instead of $\sigma^2 + g_m P_{nm}^l$.
+- **Compiled location in `arXiv:2306.09209v2`**: Section IV (in the paragraph following Eq. (26)) and Algorithm 1 (line 9) define $\psi_{nm}^{e, k} = \sigma^2 + g_n P_{nm}^l$ instead of $\sigma^2 + g_m P_{nm}^l$.
 - **Mathematical analysis**: In Eq. (22), the eavesdropper interference denominator in opponent state $(n, m)$ is $\sigma^2 + g_m P_{nm}^l$. Using $g_n$ in place of $g_m$ alters the interference whenever $g_n \neq g_m$ and $P_{nm}^l \neq 0$.
 - **Lean counterexamples (`DistributedAlgorithm.lean`)**:
   - `not_eq_literalAlgLoopEveInterference` and `secV_algLoop_eveInterference_ne`
@@ -52,7 +55,7 @@ The notes below record mathematical statement and derivation discrepancies ident
 
 ### 4. Section IV-A, Eq. (32)–Eq. (34): Log-Power Domain Sign, Eve Subscripts, and DC Minorization Sign
 
-- **Compiled locations in `arXiv:2306.09209v1`**:
+- **Compiled locations in `arXiv:2306.09209v2`**:
   1. Problem Eq. (32) imposes $\tilde{P}_{ij}^k \ge 0$ alongside $\mathbb{E}[2^{\tilde{P}_{ij}^k}] \le \overline{P}^k$ under the transformation $P_{ij}^k = 2^{\tilde{P}_{ij}^k}$.
   2. Eq. (34) prints $\log(g_i) + \tilde{P}_{ij}^k - \log(\sigma^2 + g_n 2^{\tilde{P}_{nm}^l})$ inside $\mathcal{H}_k(\tilde{\mathbf{P}})$ using the same lower-bound template Eq. (30) applied to $-\log(1 + z^e)$.
 - **Mathematical analysis**:
@@ -67,16 +70,10 @@ The notes below record mathematical statement and derivation discrepancies ident
 - **Title**: *Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap Channel with Incomplete CSI*
 - **Author(s)**: Basharat Rashid, Majed Haddad, Shahid Mehraj Shah
 - **Copyright**: Copyright © 2023 Basharat Rashid, Majed Haddad, Shahid Mehraj Shah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.09209 (`arXiv:2306.09209v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2306.09209 (`arXiv:2306.09209v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Lemma 1 (Section III-A, `arXiv:2306.09209v1`, `main.tex:140`–`141`, proof at `main.tex:233`–`235`)**: Claims that for every $c^+ > 0$, the uniform weighted sum $f^u(\mathbf{P}, c^+ \mathbf{1}) = \sum_k c^+ \overline{U}_k(\mathbf{P})$ is diagonally strictly concave, deduced in Section III-A from entrywise negativity of $J(\mathbf{P}, \lambda)$. Under all standing hypotheses (strictly positive noise variance, strictly positive probabilities summing to $1$, strictly positive channel gains, and global strict degradedness $\zeta^b > \zeta^e \ge 0$ everywhere on the strategy set; non-vacuity verified by `Papers.arxiv_2306_09209.avgPowerExample_standing_hypotheses`), this claim is refuted under standard Lean axioms by `Papers.arxiv_2306_09209.not_negDef_twoUserSecrecyJacMatrix` (universal failure of negative definiteness of $J + J^T$ at every nonnegative profile), `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_box_degraded` and `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_box_avg` (box strategy sets Eq. (8) for all $c^+ > 0$), `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_avgPower_degraded`, `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_avgPower_avg`, and `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_secV_avgPower` (inequality-constrained average-power sets Eq. (5)/Eq. (23), including the Section V channel), and `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_budgetSimplex_degraded` and `Papers.arxiv_2306_09209.not_isDiagonallyStrictlyConcaveOn_budgetSimplex_avg` (even on the **tight** budget simplex Eq. (26) for all $c^+ > 0$). Full details (along with repairable typographical/sign discrepancies in Eq. (21), Section IV KKT Eq. (24)–Eq. (25), Algorithm 1, and Section IV-A DC relaxation Eq. (32)–Eq. (34)) are documented in `## Formalization Notes`.
-
-Downstream results not formalized (depend on refuted Lemma 1): Unconditional general-$K$ / general-parameter uniqueness of Bayesian equilibrium on average-power strategy sets (Eq. (5), Eq. (23)) deduced from Lemma 1 via Rosen's diagonal strict concavity criterion (Theorem 1, Section III-A, in the average-power interpretation). Instead, we prove unconditional existence for arbitrary $K$ on both box and average-power sets (`Papers.arxiv_2306_09209.exists_isBayesianEquilibriumOn_multiUser`), unconditional Theorem 1 uniqueness for arbitrary $K$ on the Section III box strategy space Eq. (8) via strict monotonicity (`Papers.arxiv_2306_09209.existsUnique_isBayesianEquilibriumOn_multiUser_box_log2`), and average-power uniqueness whenever tight-simplex diagonal strict concavity holds (`Papers.arxiv_2306_09209.existsUnique_isBayesianEquilibriumOn_avgPower_of_tight_dsc`), verified unconditionally on the Section V analytical channel at $\overline{P} = 1/10$ (`Papers.arxiv_2306_09209.existsUnique_isBayesianEquilibriumOn_secV_product`).
 
 ## Scope
 
@@ -85,11 +82,11 @@ Downstream results not formalized (depend on refuted Lemma 1): Unconditional gen
   - `PaperLib.Optimization.Convex.FenchelRockafellar`: `TauCeti.HasSlaterCondition`, `TauCeti.IsKKTPairOn`, and `TauCeti.feasible_and_isMinOn_iff_exists_isKKTPairOn`.
   - `PaperLib.Analysis.GibbsMeasuresAs.LogSumExp`: `Finset.logSumExp` and `Finset.convexOn_univ_logSumExp`.
 - **Empirical Simulation Plots**: The numerical `.eps` curves in Section V (`convergence1.eps`, `convergence2.eps`, `sumrate1.eps`, `sumrate2.eps`, `poa.eps`, including Figure 2b's simulation parameters $H_k = \{5, 7\}$, $G_k = \{0.5, 0.7\}$) are empirical plots; the underlying Section V two-user, $L = 2$ analytical channel model ($\alpha_i = \beta_j = 1/2$, $H_k = \{2, 3.5\}$, $G_k = \{0.2, 0.3\}$, $\sigma^2 = 1$) is formalized and analyzed rigorously (strict degradedness, KKT optimality, tight-simplex diagonal strict concavity, Bayesian equilibrium uniqueness, unconditional Algorithm 1 convergence, Price of Anarchy bounds, and DC reformulation non-vacuity).
-- **Formalization notes**: Mathematical discrepancies found in `arXiv:2306.09209v1` (the refutation of Lemma 1 on box, inequality-budget, and tight-simplex sets, sign and Eve state-index discrepancies in Section IV's KKT conditions and Algorithm 1, and sign/domain details in the Section IV-A DC relaxation) are documented with compiling counterexamples and sharp theorems in `## Formalization Notes`.
+- **Formalization notes**: Mathematical discrepancies found in `arXiv:2306.09209v2` (the refutation of Lemma 1 on box, inequality-budget, and tight-simplex sets, sign and Eve state-index discrepancies in Section IV's KKT conditions and Algorithm 1, and sign/domain details in the Section IV-A DC relaxation) are documented with compiling counterexamples and sharp theorems in `## Formalization Notes`.
 
 ## Module Map
 
-| Module | Sections in `arXiv:2306.09209v1` | Key Formalized Content |
+| Module | Sections in `arXiv:2306.09209v2` | Key Formalized Content |
 |:--- |:--- |:--- |
 | `ChannelModel.lean` | Sec. II, III-A (Eq. (1)–Eq. (7), Eq. (15)–Eq. (18), Eq. (21)) | Uplink Gaussian wiretap channel, interference denominators, effective SINR gains, natural-log and base-2 Shannon/secrecy capacities, single-state derivatives, strict monotonicity, and concavity (`concaveOn_singleStateSecrecy`, `strictConcaveOn_degradedStateSecrecy`). |
 | `BayesianGame.lean` | Sec. III (Eq. (8)–Eq. (12)) | Box and average-power strategy spaces, `IsBayesianEquilibriumOn` (Definition 1), $K$-user and two-user ergodic secrecy utilities (nats and bits/s/Hz), unilateral concavity, and coordinate partial derivatives. |

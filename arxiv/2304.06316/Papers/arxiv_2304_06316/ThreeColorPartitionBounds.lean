@@ -10,7 +10,8 @@ module
 -/
 
 public import Papers.arxiv_2304_06316.CircleMethodDecomposition
-public import Papers.arxiv_2304_06316.ColoredPartitionAsymptotics
+
+import Papers.arxiv_2304_06316.ColoredPartitionAsymptotics
 
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.OrderDeriv
 import PaperLib.Combinatorics.Enumerative.WeightedPartition
@@ -23,11 +24,11 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 /-!
 # Explicit $3$-Colored Partition Bounds and $k = 3$ Main Bessel Sums
 
-This module establishes the explicit $p_3(n)$ upper and lower bounds (Lemma `\ref{lem-bound-p3}`),
-the $n = 1$ counterexample to the paper's literal $(8n - 1)^{-9/8}$ exponent (`\eqref{bound-p3}`),
+This module establishes the explicit $p_3(n)$ upper and lower bounds (Lemma 5.3),
+the $n = 1$ counterexample to the paper's literal $(8n - 1)^{-9/8}$ exponent (Eq. (5.7)),
 the GCD-reduced $k = 3$ main Bessel sums `crankThreeG1`, `crankThreeG2`, and
 `crankThreeG1Coprime`, and the composite-modulus disproof `not_lem_bound_G1_composite` of literal
-Lemma `\ref{lem-bound-G}` from Section 5 of `main.tex`
+Lemma 5.1 from Section 5 of `main.tex`
 (`arXiv:2304.06316`) under standard Lean axioms.
 
 ## Main declarations
@@ -45,10 +46,10 @@ Lemma `\ref{lem-bound-G}` from Section 5 of `main.tex`
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316`):
-  - `\label{lem-bound-p3}` (`\eqref{bound-p3}`, `L1331–1420`):
+  - Lemma 5.3 (Eq. (5.7), `L1331–1420`):
     `Papers.«arxiv-2304.06316».not_lem_bound_p3_literal`,
     `Papers.«arxiv-2304.06316».coloredPartitionCount_three_gt_and_lt`.
-  - `\eqref{M3-formula}` (`L1218–1228`) and `\label{lem-bound-G}` (`L1230–1239`):
+  - Eq. (5.1) (`L1218–1228`) and Lemma 5.1 (`L1230–1239`):
     `Papers.«arxiv-2304.06316».crankThreeG1`, `Papers.«arxiv-2304.06316».crankThreeG2`,
     `Papers.«arxiv-2304.06316».crankThreeG1_eq_paper`,
     `Papers.«arxiv-2304.06316».crankThreeG2_eq_paper`,
@@ -56,10 +57,10 @@ Lemma `\ref{lem-bound-G}` from Section 5 of `main.tex`
 
 ## Formalization notes
 
-- In `main.tex` (`\eqref{bound-p3}`, `L1334`, `L1353`), the prefactor exponent for $p_3(n)$ is
+- In `main.tex` (Eq. (5.7), `L1334`, `L1353`), the prefactor exponent for $p_3(n)$ is
   printed as $(8n - 1)^{-9/8}$; the true exponent is $(8n - 1)^{-3/2}$, and the literal $9/8$
   lower bound fails at $n = 1$ (`not_lem_bound_p3_literal`, since $p_3(1) = 3 < 3.88$).
-- In `main.tex` (`\eqref{M3-formula}`, `L1220`, and Lemma `\ref{lem-bound-G}`, `L1233`),
+- In `main.tex` (Eq. (5.1), `L1220`, and Lemma 5.1, `L1233`),
   composite odd moduli $c$ require GCD reduction $\beta_1 = \beta / \gcd(\beta, c)$,
   $c_1 = c / \gcd(\beta, c)$ (`crankThreeG1`, `crankThreeG2`), and the literal `|G_1|` bound
   fails at `c = 9, a = 1, n = 75` (`not_lem_bound_G1_composite`).
@@ -91,7 +92,7 @@ private lemma muThree_one_gt : 4.15 < muThree 1 := by
     Real.sqrt_sq (by norm_num)]
   nlinarith
 
-/-- Erratum disproof for `\eqref{bound-p3}` (`main.tex:1334`): the literal $(8n - 1)^{-9/8}$
+/-- Erratum disproof for Eq. (5.7) (`main.tex:1334`): the literal $(8n - 1)^{-9/8}$
 lower bound already fails at $n = 1$, where $p_3(1) = 3 < 3.88 < \mathrm{LHS}$. -/
 theorem not_lem_bound_p3_literal :
     ¬ ((2 : ℝ) / (8 * (1 : ℝ) - 1) ^ (9 / 8 : ℝ) * (1 - 3 / muThree 1) *
@@ -568,7 +569,7 @@ private lemma p3_one_lower_bound :
       Real.exp (muThree 1) < (2 / 18.5) * (1 - 3 / 4.16) * 64.5 := by gcongr
   norm_num at hprod ⊢; linarith
 
-/-- Repaired Lemma `\ref{lem-bound-p3}` (`\eqref{bound-p3}`, `main.tex:1334`, corrected exponent
+/-- Repaired Lemma 5.3 (Eq. (5.7), `main.tex:1334`, corrected exponent
 `3 / 2`): for all $n \ge 1$,
 $\frac{2}{(8n - 1)^{3/2}}\left(1 - \frac{3}{\mu(n)}\right)e^{\mu(n)} < p_3(n) <
 \frac{2}{(8n - 1)^{3/2}}\left(\frac{9}{7} + \frac{3}{\mu(n)}\right)e^{\mu(n)}$. -/
@@ -667,7 +668,7 @@ theorem coloredPartitionCount_three_gt_and_lt {n : ℕ} (hn : 1 ≤ n) :
 
 /-! ### 2. GCD-Reduced $k = 3$ Main Bessel Sums `crankThreeG1`, `crankThreeG2`, and Paper Forms -/
 
-/-- GCD-reduced $k = 3$ first main Bessel sum $G_1(a, c; n)$ from `\eqref{M3-formula}`
+/-- GCD-reduced $k = 3$ first main Bessel sum $G_1(a, c; n)$ from Eq. (5.1)
 (`L1220`). -/
 noncomputable def crankThreeG1 (a c n : ℕ) : ℂ :=
   (1 / (c : ℂ)) * ∑ β ∈ Finset.Ico 1 c,
@@ -681,7 +682,7 @@ theorem crankThreeG1_def (a c n : ℕ) :
         Complex.exp (-2 * Real.pi * Complex.I * (a : ℂ) * (β : ℂ) / (c : ℂ)) *
           rootSigmaOneMain 3 (β / Nat.gcd β c) (c / Nat.gcd β c) n := by rfl
 
-/-- GCD-reduced $k = 3$ second main Bessel sum $G_2(a, c; n)$ from `\eqref{M3-formula}`
+/-- GCD-reduced $k = 3$ second main Bessel sum $G_2(a, c; n)$ from Eq. (5.1)
 (`L1222`). -/
 noncomputable def crankThreeG2 (a c n : ℕ) : ℂ :=
   (1 / (c : ℂ)) * ∑ β ∈ Finset.Ico 1 c,
@@ -708,7 +709,7 @@ theorem crankThreeG1Coprime_def (a c n : ℕ) :
         Complex.exp (-2 * Real.pi * Complex.I * (a : ℂ) * (β : ℂ) / (c : ℂ)) *
           rootSigmaOneMain 3 β c n := by rfl
 
-/-- Exact paper expansion (`\eqref{M3-formula}`, `L1220`) of `crankThreeG1` in terms of
+/-- Exact paper expansion (Eq. (5.1), `L1220`) of `crankThreeG1` in terms of
 $I_{3/2}(\mu(n) / p)$ and $B_{\beta_1, c_1, p, 3}(-n, 0)$. -/
 theorem crankThreeG1_eq_paper (a c : ℕ) {n : ℕ} (hn : 1 ≤ n) :
     crankThreeG1 a c n =
@@ -751,7 +752,7 @@ theorem crankThreeG1_eq_paper (a c : ℕ) {n : ℕ} (hn : 1 ≤ n) :
       rw [harg, show ((3 : ℝ) / 2) = (3 / 2 : ℝ) by norm_num]
   rw [hsum]; push_cast; ring
 
-/-- Exact paper expansion (`\eqref{M3-formula}`, `L1222–1225`) of `crankThreeG2` in terms of
+/-- Exact paper expansion (Eq. (5.1), `L1222–1225`) of `crankThreeG2` in terms of
 $I_{3/2}(2\sqrt{2\delta}\mu(n) / p)$ and $D_{\beta_1, c_1, p, 3}(-n, m)$. -/
 theorem crankThreeG2_eq_paper (a c : ℕ) {n : ℕ} (hn : 1 ≤ n) :
     crankThreeG2 a c n =
@@ -868,7 +869,7 @@ theorem crankThreeG2_eq_paper (a c : ℕ) {n : ℕ} (hn : 1 ≤ n) :
         show ((3 : ℝ) / 2) = (3 / 2 : ℝ) by norm_num]
   rw [hpre_eq, hsum_eq]
 
-/-! ### 3. Composite-Modulus Disproof of Literal Lemma `\ref{lem-bound-G}` (`G_1`) -/
+/-! ### 3. Composite-Modulus Disproof of Literal Lemma 5.1 (`G_1`) -/
 
 private lemma modNegInv_one_three_pb : modNegInv 1 3 = 2 := by
   have h1 := mul_modNegInv_modEq_neg_one (h := 1) (p := 3) (by decide)
@@ -1056,7 +1057,7 @@ private lemma norm_sumB_three_six_le (β₁ : ℕ) (hβ : β₁ = 1 ∨ β₁ = 
   have hcard : ({1, 5} : Finset ℕ).card = 2 := by decide
   rw [hcard]; field_simp [(by positivity : Real.sqrt 3 / 2 ≠ 0)]; norm_num
 
-/-- **Source erratum counterexample**: the literal `|G_1|` bound of Lemma `\ref{lem-bound-G}`
+/-- **Source erratum counterexample**: the literal `|G_1|` bound of Lemma 5.1
 (`main.tex:1233`) fails for composite odd modulus `c = 9` at `a = 1, n = 75` (`Odd 9`, `0 < 1 < 9`,
 `Nat.Coprime 1 9`, `1 ≤ 75`): the `β = 3, 6` summands reduce to modulus `c_1 = 3` and contribute
 at exponential scale `e^{\mu(n)/3} \gg e^{\mu(n)/9}`. -/

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "On the regularization of
-   sequences and associated weight functions", arXiv:2307.07902 (v1),
+   sequences and associated weight functions", arXiv:2307.07902 (v3),
    https://arxiv.org/abs/2307.07902, DOI: https://doi.org/10.36045/j.bbms.230808. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.LiminfLimsup
 # Associated Weight Functions, Young Conjugate, and Komatsu's Setting
 
 Formalization of Sections 2.4 and 2.5 (including Remark 2.3) of Gerhard Schindl, *"On the
-regularization of sequences and associated weight functions"* (`arXiv:2307.07902v1`), under
+regularization of sequences and associated weight functions"* (`arXiv:2307.07902v3`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -40,9 +40,9 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2307.07902v1`, Section 2.4: basic properties of `ω_M` and convexity of the Young
+* `arXiv:2307.07902v3`, Section 2.4: basic properties of `ω_M` and convexity of the Young
   conjugate `φ*_ω`.
-* `arXiv:2307.07902v1`, Section 2.5: `M_ι` invariance, Lemma 2.2, finiteness equivalence, and the
+* `arXiv:2307.07902v3`, Section 2.5: `M_ι` invariance, Lemma 2.2, finiteness equivalence, and the
   examples `M_p = d^p` and `t ↦ log (1 + t)`.
 -/
 

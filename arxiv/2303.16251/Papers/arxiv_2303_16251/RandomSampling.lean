@@ -43,19 +43,17 @@ observable in `arXiv:2303.16251v1`.
 
 ## Source correspondence
 
-* `\label{sec:apx:random}` (`random.tex:40–99`): `paramDensityMeasure`, `IsValidParamDensity`,
-  `densityMin`, `paramNormMax`, `optRandomCoeff` (`\label{eq:appApx:cjOpt}`), `importanceNeuron`
-  (`\label{eq:apx:intRep2}`), and `\label{lem:apx:exp}` (`\label{eq:apx:expL}`,
-  `\label{app:apx:exp}`, `appendix.tex:522–576`).
-* `\label{app:apx:mainProof}` (`appendix.tex:730–933`): `abs_optRandomCoeff_le`
-  (`\label{eq:appApx:cMax}`), `randomMollifiedDev` (`\label{eq:apx:hB}`, `\label{eq:appApx:expHB1}`,
-  `\label{eq:appApx:McDB}`, `\label{eq:appApx:tVal}`),
+* Section V (`random.tex:40–99`): `paramDensityMeasure`, `IsValidParamDensity`,
+  `densityMin`, `paramNormMax`, `optRandomCoeff` (Eq. (36)), `importanceNeuron`
+  (Eq. (35)), and Lemma 1 (Eq. (20), Appendix C, `appendix.tex:522–576`).
+* Appendix D (`appendix.tex:730–933`): `abs_optRandomCoeff_le` (Eq. (37)),
+  `randomMollifiedDev` (Eq. (22), Eq. (38), Eq. (39), Eq. (40)),
   `one_sub_lt_prob_randomMollifiedDev_le_of_isBoundedOscOn`, and
   `one_sub_lt_prob_randomMollifiedDev_le_of_isLipschitzActOn`.
 
 ## Formalization notes
 
-* In `\label{app:apx:mainProof}` (`appendix.tex:770–794, 854–871`), bounding
+* In Appendix D (`appendix.tex:770–794, 854–871`), bounding
   $|\check{\sigma}(u) - \check{\sigma}(v)|$ on $\Upsilon_\lambda$ and
   $|\check{\sigma}(u) - \check{\sigma}(0)| = |\check{\sigma}(u)|$ requires activation growth on
   `insert 0 (feasibleInputSet Υlam B)` rather than `feasibleInputSet Υ B` or
@@ -439,7 +437,7 @@ private lemma one_sub_lt_prob_mem_and_randomMollifiedDev_le {M_act S_diff S_0 : 
     rw [show neuronBasis σ φ = fun x ↦ shiftedAct σ ⟪φ, augInput x⟫_ℝ + σ 0 from
       funext fun x ↦ by rw [neuronBasis_apply, shiftedAct_def, sub_add_cancel]]
     exact (l2UnifNorm_add_le hshift_lp (memLp_const (σ 0))).trans (add_le_add (hshift_le φ hφ)
-      (l2UnifNorm_le_of_abs_le hB (abs_nonneg (σ 0)) fun _ _ ↦ le_rfl))
+      (l2UnifNorm_le_of_abs_le hB (abs_nonneg (σ 0)) aestronglyMeasurable_const fun _ _ ↦ le_rfl))
   set A_raw := S_diff + 2 * S_0 + 2 * |σ 0|; set B_raw := S_0 + |σ 0|
   set k_const := (Cgl / (pmin * R)) * A_raw
   have hFc_eq : ∀ φ, F_c φ = fun x ↦ (mollifiedCoeff lam θ γ (c φ) / Plam (c φ)) *
@@ -550,14 +548,21 @@ theorem one_sub_lt_prob_randomMollifiedDev_le_of_isBoundedOscOn {Dσ : ℝ}
       have h := abs_shiftedAct_le_of_isBoundedOscOn hOsc (Set.mem_insert 0 _)
         (Set.mem_insert_of_mem 0 (inner_augInput_mem_feasibleInputSet hφ hx))
       rw [shiftedAct_def] at h; linarith [abs_sub_abs_le_abs_sub (σ ⟪φ, augInput x⟫_ℝ) (σ 0)])
-    (fun φ₁ hφ₁ φ₂ hφ₂ ↦ l2UnifNorm_le_of_abs_le hB hDσ.le fun x hx ↦ by
-      rw [shiftedAct_sub_shiftedAct]
-      exact (isBoundedOscOn_iff.mp hOsc).2 _
-        (Set.mem_insert_of_mem 0 (inner_augInput_mem_feasibleInputSet hφ₁ hx)) _
-        (Set.mem_insert_of_mem 0 (inner_augInput_mem_feasibleInputSet hφ₂ hx)))
-    (fun φ hφ ↦ l2UnifNorm_le_of_abs_le hB hDσ.le fun x hx ↦
-      abs_shiftedAct_le_of_isBoundedOscOn hOsc (Set.mem_insert 0 _)
-        (Set.mem_insert_of_mem 0 (inner_augInput_mem_feasibleInputSet hφ hx))) hν
+    (fun φ₁ hφ₁ φ₂ hφ₂ ↦ l2UnifNorm_le_of_abs_le hB hDσ.le
+      (((measurable_shiftedAct hσ).comp (continuous_const.inner continuous_augInput).measurable).sub
+        ((measurable_shiftedAct hσ).comp
+          (continuous_const.inner continuous_augInput).measurable)).aestronglyMeasurable
+      fun x hx ↦ by
+        rw [shiftedAct_sub_shiftedAct]
+        exact (isBoundedOscOn_iff.mp hOsc).2 _
+          (Set.mem_insert_of_mem 0 (inner_augInput_mem_feasibleInputSet hφ₁ hx)) _
+          (Set.mem_insert_of_mem 0 (inner_augInput_mem_feasibleInputSet hφ₂ hx)))
+    (fun φ hφ ↦ l2UnifNorm_le_of_abs_le hB hDσ.le
+      ((measurable_shiftedAct hσ).comp
+        (continuous_const.inner continuous_augInput).measurable).aestronglyMeasurable
+      fun x hx ↦
+        abs_shiftedAct_le_of_isBoundedOscOn hOsc (Set.mem_insert 0 _)
+          (Set.mem_insert_of_mem 0 (inner_augInput_mem_feasibleInputSet hφ hx))) hν
   refine hcore.trans_le (measureReal_mono fun ω ⟨hω_in, hdev⟩ ↦
     ⟨fun j ↦ abs_optRandomCoeff_le hlam hR hpmin hP.2.2.1 (hω_in j), hdev.trans_eq ?_⟩)
   field_simp [hDσ.ne', hpmin.ne', (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hR)).ne']; ring
@@ -599,7 +604,12 @@ theorem one_sub_lt_prob_randomMollifiedDev_le_of_isLipschitzActOn {Lσ : ℝ}
         abs_sub_abs_le_abs_sub (σ ⟪φ, augInput x⟫_ℝ) (σ 0)])
     (fun φ₁ hφ₁ φ₂ hφ₂ ↦ by
       rw [augInputL2Norm_def]
-      refine l2UnifNorm_le_mul_of_abs_le hB (by positivity) haug_lp fun x hx ↦ ?_
+      refine l2UnifNorm_le_mul_of_abs_le hB (by positivity)
+        (((measurable_shiftedAct hσ).comp
+            (continuous_const.inner continuous_augInput).measurable).sub
+          ((measurable_shiftedAct hσ).comp
+            (continuous_const.inner continuous_augInput).measurable)).aestronglyMeasurable
+        haug_lp fun x hx ↦ ?_
       rw [shiftedAct_sub_shiftedAct, augInputNorm_apply, abs_of_nonneg (norm_nonneg (augInput x))]
       have h1 := (isLipschitzActOn_iff.mp hLip).2 _
         (Set.mem_insert_of_mem 0 (inner_augInput_mem_feasibleInputSet hφ₁ hx)) _
@@ -612,7 +622,10 @@ theorem one_sub_lt_prob_randomMollifiedDev_le_of_isLipschitzActOn {Lσ : ℝ}
       exact (h1.trans (mul_le_mul_of_nonneg_left h2 hLσ.le)).trans_eq (by ring))
     (fun φ hφ ↦ by
       rw [augInputL2Norm_def]
-      refine l2UnifNorm_le_mul_of_abs_le hB (by positivity) haug_lp fun x hx ↦ ?_
+      refine l2UnifNorm_le_mul_of_abs_le hB (by positivity)
+        ((measurable_shiftedAct hσ).comp
+          (continuous_const.inner continuous_augInput).measurable).aestronglyMeasurable
+        haug_lp fun x hx ↦ ?_
       rw [augInputNorm_apply, abs_of_nonneg (norm_nonneg (augInput x))]
       have h1 := abs_shiftedAct_le_of_isLipschitzActOn hLip (Set.mem_insert 0 _)
         (Set.mem_insert_of_mem 0 (inner_augInput_mem_feasibleInputSet hφ hx))

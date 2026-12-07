@@ -104,7 +104,7 @@ Sections 1–3), proved unconditionally under standard Lean axioms:
     `mkQ_image_exceptional_subset_fin`, `mkQ_image_exceptional_lt_subset_fin`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_05127
 

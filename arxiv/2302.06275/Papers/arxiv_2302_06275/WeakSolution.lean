@@ -20,20 +20,20 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Distributional Weak Solutions and Convergence (`Theorem \ref{thm2.1}`)
+# Distributional Weak Solutions and Convergence (`Theorem 4.1`)
 
-Distributional weak-solution definitions for `\tau(y) w_t = \frac{1}{2} w_{yy}` (`\eqref{eqnw}`)
-and `v_t = \frac{1}{2} (v / \tau)_{xx}` (`\eqref{eqnv}`), equivalence under `v = \tau w`, and
-convergence of the random-walk subsequence to a weak solution (`Theorem \ref{thm2.1}`) for
+Distributional weak-solution definitions for `\tau(y) w_t = \frac{1}{2} w_{yy}` (`(4.1)`)
+and `v_t = \frac{1}{2} (v / \tau)_{xx}` (`(4.3)`), equivalence under `v = \tau w`, and
+convergence of the random-walk subsequence to a weak solution (`Theorem 4.1`) for
 Section 4 of Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee, *Random walk with heterogeneous
 sojourn time* (`SojournTime_arxiv.tex`).
 
 ## Main declarations
 
-- **Weak solutions (`Definition \ref{DefWeak}`, `\eqref{eqnw}`, `\eqref{eqnv}`)**:
+- **Weak solutions (`Definition 4.1`, `(4.1)`, `(4.3)`)**:
   `IsWeakSolutionW`, `isWeakSolutionW_def`, `IsWeakSolutionV`, `isWeakSolutionV_def`,
   `isWeakSolutionV_iff`.
-- **Convergence to weak solution (`Theorem \ref{thm2.1}`)**:
+- **Convergence to weak solution (`Theorem 4.1`)**:
   `exists_subseq_weakSolutionW`, `exists_subseq_weakSolutionV`,
   `exists_subseq_weakSolutionW_of_contDiff`, `exists_subseq_weakSolutionV_of_contDiff`.
 - **Non-vacuity witness**:
@@ -51,12 +51,12 @@ open scoped NNReal
 
 namespace Papers.arxiv_2302_06275
 
-/-! ### Section 4.1: Weak Solution Definitions (`Definition \ref{DefWeak}`) -/
+/-! ### Section 4.1: Weak Solution Definitions (`Definition 4.1`) -/
 
 section WeakSolutionDefinitions
 
-/-- Weak solution of `\tau(y) w_t = \frac{1}{2} w_{yy}`, `w(0, y) = w_0(y)` (`\eqref{eqnw}`,
-`Definition \ref{DefWeak}`), with distributional spatial derivative `w_y = \partial_y w`. -/
+/-- Weak solution of `\tau(y) w_t = \frac{1}{2} w_{yy}`, `w(0, y) = w_0(y)` (`(4.1)`,
+`Definition 4.1`), with distributional spatial derivative `w_y = \partial_y w`. -/
 def IsWeakSolutionW (w₀ : ℝ → ℝ) (w : ℝ → ℝ → ℝ) (w_y : ℝ × ℝ → ℝ) : Prop :=
   LocallyIntegrable w₀ volume ∧
   AEStronglyMeasurable (Function.uncurry w)
@@ -98,8 +98,8 @@ theorem isWeakSolutionW_def (w₀ : ℝ → ℝ) (w : ℝ → ℝ → ℝ) (w_y 
           (1 / 2 : ℝ) * ∫ p in Ioi (0 : ℝ) ×ˢ (univ : Set ℝ), w_y p * deriv (ϕ p.1) p.2) :=
   Iff.rfl
 
-/-- Weak solution of `v_t = \frac{1}{2} (v / \tau)_{xx}`, `v(0, x) = v_0(x)` (`\eqref{eqnv}`,
-`Definition \ref{DefWeak}`), with distributional spatial flux derivative
+/-- Weak solution of `v_t = \frac{1}{2} (v / \tau)_{xx}`, `v(0, x) = v_0(x)` (`(4.3)`,
+`Definition 4.1`), with distributional spatial flux derivative
 `w_y = \partial_x (v / \tau)`. -/
 def IsWeakSolutionV (v₀ : ℝ → ℝ) (v : ℝ → ℝ → ℝ) (w_y : ℝ × ℝ → ℝ) : Prop :=
   LocallyIntegrable v₀ volume ∧
@@ -164,7 +164,7 @@ private lemma locallyIntegrable_tau_mul_iff (f : ℝ → ℝ) :
       (ae_of_all _ hτ_norm)⟩
 
 /-- Equivalence of weak solutions under the transformation `v(t, x) = \tau(x) w(t, x)`
-(`\eqref{eqnw}` and `\eqref{eqnv}`). -/
+(`(4.1)` and `(4.3)`). -/
 theorem isWeakSolutionV_iff (w₀ : ℝ → ℝ) (w : ℝ → ℝ → ℝ) (w_y : ℝ × ℝ → ℝ) :
     IsWeakSolutionV (fun x ↦ tauSojourn x * w₀ x) (fun t x ↦ tauSojourn x * w t x) w_y ↔
       IsWeakSolutionW w₀ w w_y := by
@@ -203,11 +203,11 @@ theorem isWeakSolutionV_iff (w₀ : ℝ → ℝ) (w : ℝ → ℝ → ℝ) (w_y 
 
 end WeakSolutionDefinitions
 
-/-! ### Section 4.2: Convergence to Weak Solution (`Theorem \ref{thm2.1}`) -/
+/-! ### Section 4.2: Convergence to Weak Solution (`Theorem 4.1`) -/
 
 section ConvergenceToWeakSolution
 
-/-- **Convergence to weak solution (`Theorem \ref{thm2.1}` for `w`)**: given
+/-- **Convergence to weak solution (`Theorem 4.1` for `w`)**: given
 `w_0 \in W^{2,\infty}(\mathbb{R})` and `\varepsilon_k \to 0^+`, there exist a subsequence
 `\varphi`, a bounded globally Lipschitz limit `w \in C^{0,1}([0,\infty) \times \mathbb{R})`,
 and `w_y \in L^\infty((0, \infty) \times \mathbb{R})` satisfying all compactness conclusions of
@@ -363,7 +363,9 @@ theorem exists_subseq_weakSolutionW {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ :
           exact mul_le_mul_of_nonneg_right
             (mul_le_mul (tauSojourn_le_two p.2)
               (abs_interpW2_le (hε_pos (φ k))
-                (abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k))) hp.1.le p.2)
+                (fun j ↦ by
+                  rw [discreteW_zero]; exact abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k)) j)
+                hp.1.le p.2)
               (abs_nonneg _) (by positivity))
             (abs_nonneg _)
         · filter_upwards [ae_restrict_mem hS_meas] with p hp
@@ -385,7 +387,9 @@ theorem exists_subseq_weakSolutionW {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ :
           exact mul_le_mul_of_nonneg_right
             (mul_le_mul (tauSojourn_le_two y)
               (abs_interpW2_le (hε_pos (φ k))
-                (abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k))) le_rfl y)
+                (fun j ↦ by
+                  rw [discreteW_zero]; exact abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k)) j)
+                le_rfl y)
               (abs_nonneg _) (by positivity))
             (abs_nonneg _)
         · refine Eventually.of_forall fun y ↦ ?_
@@ -447,7 +451,9 @@ theorem exists_subseq_weakSolutionW {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ :
           rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (tauSojourn_pos p.2), Real.norm_eq_abs]
           exact mul_le_mul_of_nonneg_right
             (mul_le_mul (tauSojourn_le_two p.2)
-              (abs_interpW2_le hεk (abs_discreteInitW_le_of_bdd hC₀ hεk) hp.1.le p.2)
+              (abs_interpW2_le hεk
+                (fun j ↦ by rw [discreteW_zero]; exact abs_discreteInitW_le_of_bdd hC₀ hεk j)
+                hp.1.le p.2)
               (abs_nonneg _) (by positivity))
             (abs_nonneg _)
       have hF2_int :
@@ -499,7 +505,9 @@ theorem exists_subseq_weakSolutionW {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ :
           (fun y ↦ by
             rw [abs_mul, abs_mul, abs_of_pos (tauSojourn_pos y)]
             exact mul_le_mul (mul_le_mul (tauSojourn_le_two y)
-                (abs_interpW2_le hεk (abs_discreteInitW_le_of_bdd hC₀ hεk) le_rfl y)
+                (abs_interpW2_le hεk
+                  (fun j ↦ by rw [discreteW_zero]; exact abs_discreteInitW_le_of_bdd hC₀ hεk j)
+                  le_rfl y)
                 (abs_nonneg _) (by positivity))
               (hMϕ 0 y) (abs_nonneg _) (by positivity))
           (fun y hyR ↦ by rw [hϕ_supp_y 0 y hyR, mul_zero])
@@ -775,8 +783,8 @@ theorem exists_subseq_weakSolutionW {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ :
       exact h_rhs_lim
     exact tendsto_nhds_unique h_lhs_lim h_rhs_lim'
 
-/-- **Convergence to weak solution (`Theorem \ref{thm2.1}` for `v = \tau w`)**: under the same
-assumptions, `v(t, x) = \tau(x) w(t, x)` is a weak solution of `\eqref{eqnv}` with initial data
+/-- **Convergence to weak solution (`Theorem 4.1` for `v = \tau w`)**: under the same
+assumptions, `v(t, x) = \tau(x) w(t, x)` is a weak solution of `(4.3)` with initial data
 `v_0(x) = \tau(x) w_0(x)` and weak flux derivative `w_y = \partial_x (v / \tau)`, with
 `\partial_y w^{\varepsilon_{\varphi(k)}} \rightharpoonup w_y` weak-$*$ in
 `L^\infty((0, \infty) \times \mathbb{R})`. -/
@@ -831,7 +839,7 @@ private lemma w2inf_bounds_of_contDiff_hasCompactSupport {w₀ : ℝ → ℝ}
     (fun z _ ↦ hC₂ z) convex_univ (mem_univ y) (mem_univ x)
   simpa [Real.norm_eq_abs] using hlip
 
-/-- **Convergence to weak solution (`Theorem \ref{thm2.1}` for `w`, `C_c^\infty(\mathbb{R})`
+/-- **Convergence to weak solution (`Theorem 4.1` for `w`, `C_c^\infty(\mathbb{R})`
 form)**: given `w_0 \in C_c^\infty(\mathbb{R})` and `\varepsilon_k \to 0^+`, there exist a
 subsequence `\varphi`, a globally Lipschitz limit `w \in C^{0,1}([0,\infty) \times \mathbb{R})`,
 and `w_y` such that `w^{\varepsilon_{\varphi(k)}} \to w` uniformly on compact subsets of
@@ -864,10 +872,10 @@ theorem exists_subseq_weakSolutionW_of_contDiff {w₀ : ℝ → ℝ}
   exact ⟨φ, w, w_y, Real.toNNReal ((3 / 2 : ℝ) * C₂ + C₁), hφ, hw_lip, hwy_meas, hw_unif,
     hwy_weakStar, hw_init, hweakW⟩
 
-/-- **Convergence to weak solution (`Theorem \ref{thm2.1}` for `v`, `C_c^\infty(\mathbb{R})`
+/-- **Convergence to weak solution (`Theorem 4.1` for `v`, `C_c^\infty(\mathbb{R})`
 form)**: given `v_0` with `v_0 / \tau \in C_c^\infty(\mathbb{R})` and `\varepsilon_k \to 0^+`,
 there exist a subsequence `\varphi`, a globally Lipschitz limit `w`, and `w_y` such that
-`v(t, x) = \tau(x) w(t, x)` is a weak solution of `\eqref{eqnv}` with initial data `v_0`. -/
+`v(t, x) = \tau(x) w(t, x)` is a weak solution of `(4.3)` with initial data `v_0`. -/
 theorem exists_subseq_weakSolutionV_of_contDiff {v₀ : ℝ → ℝ}
     (hw₀ : ContDiff ℝ (⊤ : ℕ∞) (fun x ↦ v₀ x / tauSojourn x))
     (hw₀_supp : HasCompactSupport (fun x ↦ v₀ x / tauSojourn x))
@@ -896,9 +904,9 @@ theorem exists_subseq_weakSolutionV_of_contDiff {v₀ : ℝ → ℝ}
   rw [hv₀_eq] at hweakV
   exact ⟨φ, w, w_y, K, hφ, hw_lip, hwy_meas, hw_unif, hwy_weakStar, hw_init, hweakV⟩
 
-/-- Unconditional non-degenerate non-vacuity witness for `Theorem \ref{thm2.1}`: using the smooth
+/-- Unconditional non-degenerate non-vacuity witness for `Theorem 4.1`: using the smooth
 compactly supported probability datum `bumpCounterexampleW0` (which has `w_0'(0) \neq 0`), there
-exist weak solutions `w` of `\eqref{eqnw}` and `v = \tau w` of `\eqref{eqnv}` with `w(0, 0) > 0`
+exist weak solutions `w` of `(4.1)` and `v = \tau w` of `(4.3)` with `w(0, 0) > 0`
 and `w(0, 3) = 0`. -/
 theorem exists_nondegenerate_weakSolution :
     ∃ (w₀ : ℝ → ℝ) (w : ℝ → ℝ → ℝ) (w_y : ℝ × ℝ → ℝ),

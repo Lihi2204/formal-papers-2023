@@ -43,22 +43,23 @@ and Invariant Energy Functionalization (IEF).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2306.06586v1`):
-  * `\eqref{eq:IEC_scheme}`, `\eqref{eq:IEC_scheme_implementation}`, Remark 2.2:
+  * Section 2.2, eqs. (2.4a)–(2.4c), (2.5), Remark 2.1 (`main.tex:258–296`):
     `IsDiscreteIECStep`, `iecBlockMatrix`, `iecBlockRHS`, `iecBlockMatrix_mulVec_eq_iff`,
     `iecSchurMatrix`, `iecSchurRHS`, `isDiscreteIECStep_iff_schur`, `isUnit_iecBlockMatrix`,
     `existsUnique_iecBlockMatrix_mulVec`.
-  * `\eqref{eq:IEF_scheme}`, `\eqref{eq:IEF_scheme_implementation}`: `IsDiscreteIEFStep`,
+  * Section 3.2, eqs. (3.3a)–(3.3d), (3.5) (`main.tex:439–484`): `IsDiscreteIEFStep`,
     `iefBlockMatrix`, `iefBlockRHS`, `iefBlockMatrix_mulVec_eq_iff`, `iefSchurMatrix`,
     `iefSchurRHS`, `isDiscreteIEFStep_iff_schur`, `isUnit_iefBlockMatrix`,
     `existsUnique_iefBlockMatrix_mulVec`.
-  * `\eqref{eq:Allen-Cahn}`, `\eqref{eq:Cahn-Hilliard}`: `allenCahnGridOp`, `cahnHilliardGridOp`.
+  * Section 4, eqs. (4.2a)–(4.2b), (4.3a)–(4.3b) (`main.tex:614–636`): `allenCahnGridOp`,
+    `cahnHilliardGridOp`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,6 +76,7 @@ section GridOperators
 abbrev Grid2D (N : ℕ) := ZMod N × ZMod N
 
 /-- Uniform mesh spacing $h = 2\pi / N$ for $[0, 2\pi]^2$. -/
+@[expose]
 def gridSpacing2Pi (N : ℕ) : ℝ := 2 * Real.pi / N
 
 theorem gridSpacing2Pi_def (N : ℕ) : gridSpacing2Pi N = 2 * Real.pi / N := rfl
@@ -85,6 +87,7 @@ theorem gridSpacing2Pi_pos (N : ℕ) [NeZero N] : 0 < gridSpacing2Pi N :=
 
 /-- Negative-semidefinite scaled 2D periodic discrete Laplacian
 $\Delta_h = -h^{-2} L_{2\mathrm{D}}$. -/
+@[expose]
 def scaledPeriodicLaplacian2D (N : ℕ) [NeZero N] (h : ℝ) : Matrix (Grid2D N) (Grid2D N) ℝ :=
   -(1 / h ^ 2) • Matrix.periodicLaplacian2D N
 
@@ -124,6 +127,7 @@ theorem sum_scaledPeriodicLaplacian2D_mulVec (N : ℕ) [NeZero N] (h : ℝ) (u :
     Matrix.periodicLaplacian2D_mulVec_const, smul_zero, neg_zero]
 
 /-- Weighted discrete $L^2$ inner product $\langle u, v \rangle_h = h^2 (u \cdot v)$. -/
+@[expose]
 def gridInner {N : ℕ} [NeZero N] (h : ℝ) (u v : Grid2D N → ℝ) : ℝ := h ^ 2 * (u ⬝ᵥ v)
 
 theorem gridInner_def {N : ℕ} [NeZero N] (h : ℝ) (u v : Grid2D N → ℝ) :
@@ -149,6 +153,7 @@ theorem gridInner_neg_scaledPeriodicLaplacian2D {N : ℕ} [NeZero N] {h : ℝ} (
   field_simp [hh2]
 
 /-- Discrete Allen–Cahn mobility operator $\mathcal{G}_h = -M I$. -/
+@[expose]
 def allenCahnGridOp (N : ℕ) (M : ℝ) : Matrix (Grid2D N) (Grid2D N) ℝ :=
   (-M) • (1 : Matrix (Grid2D N) (Grid2D N) ℝ)
 
@@ -168,6 +173,7 @@ theorem posSemidef_neg_allenCahnGridOp (N : ℕ) {M : ℝ} (hM : 0 ≤ M) :
   rw [allenCahnGridOp_def, neg_smul, neg_neg]; exact PosDef.one.posSemidef.smul hM
 
 /-- Discrete Cahn–Hilliard mobility operator $\mathcal{G}_h = M \Delta_h$. -/
+@[expose]
 def cahnHilliardGridOp (N : ℕ) [NeZero N] (h M : ℝ) : Matrix (Grid2D N) (Grid2D N) ℝ :=
   M • scaledPeriodicLaplacian2D N h
 
@@ -197,6 +203,7 @@ theorem sum_cahnHilliardGridOp_mulVec (N : ℕ) [NeZero N] (h M : ℝ) (u : Grid
     mul_zero]
 
 /-- Pointwise multiplication diagonal matrix $\tilde{P} = \mathrm{diag}(P)$ on `Grid2D N`. -/
+@[expose]
 def pointwiseMulMat {N : ℕ} (P : Grid2D N → ℝ) : Matrix (Grid2D N) (Grid2D N) ℝ :=
   Matrix.diagonal P
 
@@ -228,6 +235,7 @@ end GridOperators
 section BlockSystemsAndSolvability
 
 /-- Coupled $3 \times 3$ block matrix for the discrete IEC step on `Fin 3 × Grid2D N`. -/
+@[expose]
 def iecBlockMatrix {N : ℕ} [NeZero N] (Δt h ε α L : ℝ)
     (G : Matrix (Grid2D N) (Grid2D N) ℝ) (P_old : Grid2D N → ℝ) :
     Matrix (Fin 3 × Grid2D N) (Fin 3 × Grid2D N) ℝ :=
@@ -251,6 +259,7 @@ theorem iecBlockMatrix_def {N : ℕ} [NeZero N] (Δt h ε α L : ℝ)
       | 2, 2 => (1 : Matrix (Grid2D N) (Grid2D N) ℝ) p q := rfl
 
 /-- Right-hand side vector for `iecBlockMatrix` on `Fin 3 × Grid2D N`. -/
+@[expose]
 def iecBlockRHS {N : ℕ} (Δt α L : ℝ) (c_deriv : ℝ → ℝ)
     (φ_old r_old P_old : Grid2D N → ℝ) : Fin 3 × Grid2D N → ℝ
   | (0, p) => (1 / Δt) * φ_old p
@@ -276,6 +285,7 @@ theorem iecBlockRHS_def {N : ℕ} (Δt α L : ℝ) (c_deriv : ℝ → ℝ)
     iecBlockRHS Δt α L c_deriv φ_old r_old P_old (2, p) = r_old p - P_old p * φ_old p := rfl
 
 /-- Three-equation discrete IEC step predicate on `Grid2D N`. -/
+@[expose]
 def IsDiscreteIECStep {N : ℕ} [NeZero N] (Δt h ε α L : ℝ)
     (G : Matrix (Grid2D N) (Grid2D N) ℝ) (c_deriv : ℝ → ℝ)
     (φ_old r_old P_old φ_new μ_new r_new : Grid2D N → ℝ) : Prop :=
@@ -364,6 +374,7 @@ theorem iecBlockMatrix_mulVec_eq_iff {N : ℕ} [NeZero N] {Δt : ℝ} (hΔt : Δ
       rw [iecBlockMatrix_mulVec_two, iecBlockRHS_two]; linarith [h2 p]
 
 /-- Schur-complement scalar matrix for the discrete IEC step on `Grid2D N`. -/
+@[expose]
 def iecSchurMatrix {N : ℕ} [NeZero N] (Δt h ε α L : ℝ)
     (G : Matrix (Grid2D N) (Grid2D N) ℝ) (P_old : Grid2D N → ℝ) : Matrix (Grid2D N) (Grid2D N) ℝ :=
   (1 + Δt • (G * (ε ^ 2 • scaledPeriodicLaplacian2D N h))) -
@@ -376,6 +387,7 @@ theorem iecSchurMatrix_def {N : ℕ} [NeZero N] (Δt h ε α L : ℝ)
         (α * L * Δt) • (G * pointwiseMulMat (fun p ↦ P_old p ^ 2)) := rfl
 
 /-- Schur-complement right-hand side vector for the discrete IEC step on `Grid2D N`. -/
+@[expose]
 def iecSchurRHS {N : ℕ} [NeZero N] (Δt α L : ℝ) (G : Matrix (Grid2D N) (Grid2D N) ℝ)
     (c_deriv : ℝ → ℝ) (φ_old r_old P_old : Grid2D N → ℝ) : Grid2D N → ℝ :=
   φ_old + Δt • (G *ᵥ fun p ↦ (c_deriv (r_old p) - α * L * P_old p * φ_old p) * P_old p)
@@ -425,6 +437,7 @@ theorem isDiscreteIECStep_iff_schur {N : ℕ} [NeZero N] {Δt : ℝ} (hΔt : Δt
     simp only [Pi.add_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul]; linarith
 
 /-- Coupled $4 \times 4$ block matrix for the discrete IEF step on `Fin 4 × Grid2D N`. -/
+@[expose]
 def iefBlockMatrix {N : ℕ} [NeZero N] (Δt h ε : ℝ)
     (G : Matrix (Grid2D N) (Grid2D N) ℝ) (g_deriv : ℝ → ℝ) (r_old P_old : Grid2D N → ℝ) :
     Matrix (Fin 4 × Grid2D N) (Fin 4 × Grid2D N) ℝ :=
@@ -455,6 +468,7 @@ theorem iefBlockMatrix_def {N : ℕ} [NeZero N] (Δt h ε : ℝ)
       | 3, 3 => (1 : Matrix (Grid2D N) (Grid2D N) ℝ) p q := rfl
 
 /-- Right-hand side vector for `iefBlockMatrix` on `Fin 4 × Grid2D N`. -/
+@[expose]
 def iefBlockRHS {N : ℕ} (Δt : ℝ) (g_deriv : ℝ → ℝ)
     (φ_old r_old g_old P_old : Grid2D N → ℝ) : Fin 4 × Grid2D N → ℝ
   | (0, p) => (1 / Δt) * φ_old p | (1, _) => 0
@@ -482,6 +496,7 @@ theorem iefBlockRHS_def {N : ℕ} (Δt : ℝ) (g_deriv : ℝ → ℝ)
       g_old p - g_deriv (r_old p) * r_old p := rfl
 
 /-- Four-equation discrete IEF step predicate on `Grid2D N`. -/
+@[expose]
 def IsDiscreteIEFStep {N : ℕ} [NeZero N] (Δt h ε : ℝ)
     (G : Matrix (Grid2D N) (Grid2D N) ℝ) (g_deriv : ℝ → ℝ)
     (φ_old r_old g_old P_old φ_new μ_new r_new g_new : Grid2D N → ℝ) : Prop :=
@@ -589,6 +604,7 @@ theorem iefBlockMatrix_mulVec_eq_iff {N : ℕ} [NeZero N] {Δt : ℝ} (hΔt : Δ
       rw [iefBlockMatrix_mulVec_three, iefBlockRHS_three]; linarith [h3 p]
 
 /-- Schur-complement scalar matrix for the discrete IEF step on `Grid2D N`. -/
+@[expose]
 def iefSchurMatrix {N : ℕ} [NeZero N] (Δt h ε : ℝ)
     (G : Matrix (Grid2D N) (Grid2D N) ℝ) (g_deriv : ℝ → ℝ) (r_old P_old : Grid2D N → ℝ) :
     Matrix (Grid2D N) (Grid2D N) ℝ :=
@@ -602,6 +618,7 @@ theorem iefSchurMatrix_def {N : ℕ} [NeZero N] (Δt h ε : ℝ)
         (2 * Δt) • (G * pointwiseMulMat (fun p ↦ g_deriv (r_old p) * P_old p ^ 2)) := rfl
 
 /-- Schur-complement right-hand side vector for the discrete IEF step on `Grid2D N`. -/
+@[expose]
 def iefSchurRHS {N : ℕ} [NeZero N] (Δt : ℝ) (G : Matrix (Grid2D N) (Grid2D N) ℝ)
     (g_deriv : ℝ → ℝ) (φ_old r_old g_old P_old : Grid2D N → ℝ) : Grid2D N → ℝ :=
   φ_old + Δt • (G *ᵥ fun p ↦

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chikara Nakayama, Tsuyoshi Yoneda,
    "Universality of almost periodic orbits in certain composite functions", arXiv:2310.00290
-   (v1), https://arxiv.org/abs/2310.00290. Original paper copyright (c) 2025 the author(s),
+   (v7), https://arxiv.org/abs/2310.00290. Original paper copyright (c) 2025 the author(s),
    licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ unit-circle roots simple), the explicit representation
 $z(t) = \sum_{j=1}^d a_j t^{k_j} \mu_j^t$, the decomposition $z(t) = ap(t) + R(t)$, and
 asymptotic convergence to a unique almost periodic orbit from Chikara Nakayama and Tsuyoshi
 Yoneda, *Universality of almost periodic orbits in certain composite functions*
-(`arXiv:2310.00290v1`, `main.tex`).
+(`arXiv:2310.00290v7`, `main.tex`).
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ Yoneda, *Universality of almost periodic orbits in certain composite functions*
 
 ## Source correspondence
 
-`arXiv:2310.00290v1` (`main.tex`):
+`arXiv:2310.00290v7` (`main.tex`):
 
 - Lines 241–250: `Papers.arxiv_2310_00290.IsDelayCoordinateMap`,
   `Papers.arxiv_2310_00290.isDelayCoordinateMap_arMap`,

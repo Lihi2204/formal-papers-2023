@@ -54,7 +54,7 @@ Kim, and Min-Gi Lee, *Random walk with heterogeneous sojourn time* (`arXiv:2302.
 - Line 691 (`w_y(t, 0+) = w_y(t, 0-)`): `tendsto_deriv_greensW_nhdsGT_zero`,
   `tendsto_deriv_greensW_nhdsLT_zero`, `tendsto_deriv_greensW_nhdsGT_eq_nhdsLT`,
   `hasDerivAt_greensW_zero`.
-- `\eqref{GV}`, `\eqref{5.2}`: `integral_tau_mul_deriv_time_greensW`,
+- `(5.1)`, `(5.3)`: `integral_tau_mul_deriv_time_greensW`,
   `integral_deriv_time_greensG_eq_neg_deriv_flux`, `integral_deriv_time_greensG_eq_second_deriv`.
 
 ## Formalization Notes
@@ -914,7 +914,7 @@ private lemma exists_radius_vanish_test {φ : ℝ → ℝ} (hφ_supp : HasCompac
     exact hzero z hz_abs
   rw [hnhds.deriv_eq, deriv_const]
 
-/-- Global spatial weak PDE across the interface `y = 0` for `W(t, y; a)` (`\eqref{5.2}`):
+/-- Global spatial weak PDE across the interface `y = 0` for `W(t, y; a)` (`(5.3)`):
 because `W(t, ·; a) ∈ C^1(ℝ)`, the left and right boundary flux terms at `y = 0` cancel
 identically, giving `∫ τ(y) ∂_t W(t, y; a) φ(y) dy = - ∫ ∂_y W(t, y; a) φ'(y) dy` for every
 `φ ∈ C_c^1(ℝ)` and `t > 0`. -/
@@ -1103,7 +1103,7 @@ theorem integral_tau_mul_deriv_time_greensW {t a : ℝ} (ht : 0 < t) {φ : ℝ �
   linarith
 
 /-- Global first-order spatial weak PDE across the interface `x = 0` for `G(t, x; a)`
-(`\eqref{GV}`): `∫ ∂_t G(t, x; a) φ(x) dx = - ∫ ∂_x (γ(x) G(t, x; a)) φ'(x) dx` for every
+(`(5.1)`): `∫ ∂_t G(t, x; a) φ(x) dx = - ∫ ∂_x (γ(x) G(t, x; a)) φ'(x) dx` for every
 `φ ∈ C_c^1(ℝ)` and `t > 0`. -/
 theorem integral_deriv_time_greensG_eq_neg_deriv_flux {t a : ℝ} (ht : 0 < t) {φ : ℝ → ℝ}
     (hφ_diff : ContDiff ℝ 1 φ) (hφ_supp : HasCompactSupport φ) :
@@ -1121,7 +1121,7 @@ theorem integral_deriv_time_greensG_eq_neg_deriv_flux {t a : ℝ} (ht : 0 < t) {
   rw [integral_congr_ae hae_lhs, gammaDiff_mul_greensG_eq_greensW]
   exact integral_tau_mul_deriv_time_greensW ht hφ_diff hφ_supp
 
-/-- Global second-order distributional PDE across `x = 0` for `G(t, x; a)` (`\eqref{GV}`):
+/-- Global second-order distributional PDE across `x = 0` for `G(t, x; a)` (`(5.1)`):
 `∫ ∂_t G(t, x; a) φ(x) dx = ∫ γ(x) G(t, x; a) φ''(x) dx` for every `φ ∈ C_c^2(ℝ)` and `t > 0`. -/
 theorem integral_deriv_time_greensG_eq_second_deriv {t a : ℝ} (ht : 0 < t) {φ : ℝ → ℝ}
     (hφ_diff : ContDiff ℝ 2 φ) (hφ_supp : HasCompactSupport φ) :

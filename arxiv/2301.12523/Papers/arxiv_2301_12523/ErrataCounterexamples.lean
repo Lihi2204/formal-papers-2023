@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ousmane Ndiaye, Peter Arnaud Kidoudou, and Hervé Tale Kalachi, "Generalized Subspace Subcodes in
-the Rank Metric", arXiv:2301.12523 (v1), https://arxiv.org/abs/2301.12523. Original paper
+the Rank Metric", arXiv:2301.12523 (v2), https://arxiv.org/abs/2301.12523. Original paper
 copyright (c) 2023 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.GroupTheory.PGroup
 
 This module provides compiling Lean 4 counterexamples over genuine Galois field extensions under
 standard Lean axioms for four compiled statements in Ndiaye--Kidoudou--Kalachi (*Generalized
-Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v1`) whose literal compiled forms omit a
+Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v2`) whose literal compiled forms omit a
 common ambient-subspace hypothesis or contain a reversed inequality or basis-dependent matrix power
 formula (an additional discrepancy, on the puncturing minimum-distance bound in Section 2.2, lines
 195–199, is proved in `Preliminaries.exists_hammingMinDist_lt_hammingMinDist_puncture_compl`):

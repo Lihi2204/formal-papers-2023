@@ -51,7 +51,7 @@ explicit sum-of-product-measures realizations.
 
 ## Source correspondence
 
-Formalizes `arXiv:2311.02037v1` (`main.tex`), Sections 2.3, 2.4,
+Formalizes `arXiv:2311.02037v2` (`main.tex`), Sections 2.3, 2.4,
 3.1, and Appendix A.1:
 * Theorem 2 (`\label{thm:equivalence}`, Section 2.3 and Appendix A.1):
   `sInf_reformulationObj_eq_sInf_algebraicSubcube`, `isMinOn_reformulationObj_pointMomentLift`,

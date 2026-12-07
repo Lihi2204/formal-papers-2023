@@ -1,5 +1,7 @@
 # Formalization of *"Fibonacci-like property of partition function"* (`arXiv:2308.06289`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two minor statement discrepancies observed while formalizing Qi-Yang Zheng, *"Fibonacci-like property of partition function"* (`arXiv:2308.06289`, staged source `main.tex` dated `2023-08-10`). Both items come strictly from compiled TeX before `\end{document}` and are accompanied by compiling Lean 4 counterexamples in [`ExamplesAndErrata.lean`](Papers/arxiv_2308_06289/ExamplesAndErrata.lean) and exact amended theorems in [`MainTheorems.lean`](Papers/arxiv_2308_06289/MainTheorems.lean).
@@ -45,7 +47,7 @@ The notes below record two minor statement discrepancies observed while formaliz
 - **Title**: *Fibonacci-like property of partition function*
 - **Author**: Qi-Yang Zheng (Department of Mathematics, Sun Yat-sen University, Zhuhai Campus)
 - **Copyright**: Copyright © 2023 Qi-Yang Zheng (retained under CC BY 4.0; no separate copyright line appears in `main.tex`).
-- **Source**: [https://arxiv.org/abs/2308.06289](https://arxiv.org/abs/2308.06289) (`arXiv:2308.06289`, `arXiv math.NT`, staged source dated `2023-08-10`).
+- **Source**: [https://arxiv.org/abs/2308.06289](https://arxiv.org/abs/2308.06289) (`arXiv:2308.06289v1`, `arXiv math.NT`, staged source dated `2023-08-10`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The original preprint and this adapted formalization are provided on an "as-is" basis without warranties or conditions of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2308_06289.lean` and `Papers/arxiv_2308_06289/*.lean`) and companion documents (`README.md`) are an AI-generated formalization adapted from the source preprint. The mathematical definitions, statements, and proofs have been translated and formalized in Lean 4, with explicit documentation and formal repairs for the two statement discrepancies catalogued in `## Formalization Notes`. No endorsement by or affiliation with the original author or copyright holder is implied.

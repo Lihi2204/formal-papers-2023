@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ineke van der Berg, Andrea De Domenico,
    Giuseppe Greco, Krishna B. Manoorkar, Alessandra Palmigiano, Mattia Panettiere,
-   "Non-distributive description logic", arXiv:2307.09561 (v1), https://arxiv.org/abs/2307.09561v1.
+   "Non-distributive description logic", arXiv:2307.09561 (v3), https://arxiv.org/abs/2307.09561v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,15 +34,14 @@ saturation, and saturation-closure lemmas for $\mathrm{LE}$-$\mathcal{ALC}$ ABox
 
 ## Source correspondence
 
-- `samplepaper.tex` (`arXiv:2307.09561v1`), Section 4
-  (`\label{Sec: tableau}`, lines 353–548).
+- `samplepaper.tex` (`arXiv:2307.09561v3`), Section 4 (lines 353–548).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_09561
 
@@ -73,20 +72,21 @@ namespace TableauObj
 variable {OBJ RBox RDia ConceptName : Type*}
 
 /-- Embed an initial object name `a : OBJ` into `TableauObj`. -/
-def orig (a : OBJ) : TableauObj OBJ RBox RDia ConceptName := .inr (.orig a)
+@[expose] def orig (a : OBJ) : TableauObj OBJ RBox RDia ConceptName := .inr (.orig a)
 
 /-- Classifying object `a_C` associated with an $\mathrm{LE}$-$\mathcal{ALC}$ concept `C`. -/
-def classObj (C : LEConcept RBox RDia ConceptName) : TableauObj OBJ RBox RDia ConceptName := .inl C
+@[expose] def classObj (C : LEConcept RBox RDia ConceptName) :
+    TableauObj OBJ RBox RDia ConceptName := .inl C
 
 /-- Adjoint object constructor `♦_r b` for `r : RBox`. -/
-def diaBlack (r : RBox) :
+@[expose] def diaBlack (r : RBox) :
     TableauObj OBJ RBox RDia ConceptName → TableauObj OBJ RBox RDia ConceptName
   | .inl C => .inr (.diaBlackClass r C)
   | .inr b => .inr (.diaBlack r b)
 
 /-- Adjoint object constructor `◇_r b` for `r : RDia`, identifying `◇_r a_C` with `a_{⟨r⟩ C}`.
 -/
-def dia (r : RDia) :
+@[expose] def dia (r : RDia) :
     TableauObj OBJ RBox RDia ConceptName → TableauObj OBJ RBox RDia ConceptName
   | .inl C => .inl (.dia r C)
   | .inr b => .inr (.dia r b)
@@ -152,7 +152,7 @@ def dia (r : RDia) :
   rcases b₁ with C₁ | b₁ <;> rcases b₂ with C₂ | b₂ <;> rintro ⟨⟩
 
 /-- Extract the underlying concept if `b` is a classifying object `a_C`, or `none` otherwise. -/
-def asClassObj? :
+@[expose] def asClassObj? :
     TableauObj OBJ RBox RDia ConceptName → Option (LEConcept RBox RDia ConceptName)
   | .inl C => some C
   | .inr _ => none
@@ -162,7 +162,7 @@ def asClassObj? :
   rcases b with C' | b <;> simp [asClassObj?, classObj]
 
 /-- Decompose `b` as `◇_r b₀` if possible, or `none` otherwise. -/
-def unDia? :
+@[expose] def unDia? :
     TableauObj OBJ RBox RDia ConceptName →
       Option (RDia × TableauObj OBJ RBox RDia ConceptName)
   | .inl (.dia r C) => some (r, .inl C)
@@ -197,7 +197,7 @@ def unDia? :
   cases b with | inl _ => rfl | inr _ => rfl
 
 /-- Decompose `b` as `♦_r b₀` if possible, or `none` otherwise. -/
-def unDiaBlack? :
+@[expose] def unDiaBlack? :
     TableauObj OBJ RBox RDia ConceptName →
       Option (RBox × TableauObj OBJ RBox RDia ConceptName)
   | .inr (.diaBlackClass r C) => some (r, .inl C)
@@ -237,21 +237,21 @@ namespace TableauFeat
 variable {FEAT RBox RDia ConceptName : Type*}
 
 /-- Embed an initial feature name `y : FEAT` into `TableauFeat`. -/
-def orig (y : FEAT) : TableauFeat FEAT RBox RDia ConceptName := .inr (.orig y)
+@[expose] def orig (y : FEAT) : TableauFeat FEAT RBox RDia ConceptName := .inr (.orig y)
 
 /-- Classifying feature `x_C` associated with an $\mathrm{LE}$-$\mathcal{ALC}$ concept `C`. -/
-def classFeat (C : LEConcept RBox RDia ConceptName) : TableauFeat FEAT RBox RDia ConceptName :=
-  .inl C
+@[expose] def classFeat (C : LEConcept RBox RDia ConceptName) :
+    TableauFeat FEAT RBox RDia ConceptName := .inl C
 
 /-- Adjoint feature constructor `■_r y` for `r : RDia`. -/
-def boxBlack (r : RDia) :
+@[expose] def boxBlack (r : RDia) :
     TableauFeat FEAT RBox RDia ConceptName → TableauFeat FEAT RBox RDia ConceptName
   | .inl C => .inr (.boxBlackClass r C)
   | .inr y => .inr (.boxBlack r y)
 
 /-- Adjoint feature constructor `□_r y` for `r : RBox`, identifying `□_r x_C` with `x_{[r] C}`.
 -/
-def box (r : RBox) :
+@[expose] def box (r : RBox) :
     TableauFeat FEAT RBox RDia ConceptName → TableauFeat FEAT RBox RDia ConceptName
   | .inl C => .inl (.box r C)
   | .inr y => .inr (.box r y)
@@ -319,7 +319,7 @@ def box (r : RBox) :
   rcases y₁ with C₁ | y₁ <;> rcases y₂ with C₂ | y₂ <;> rintro ⟨⟩
 
 /-- Extract the underlying concept if `y` is a classifying feature `x_C`, or `none` otherwise. -/
-def asClassFeat? :
+@[expose] def asClassFeat? :
     TableauFeat FEAT RBox RDia ConceptName → Option (LEConcept RBox RDia ConceptName)
   | .inl C => some C
   | .inr _ => none
@@ -329,7 +329,7 @@ def asClassFeat? :
   rcases y with C' | y <;> simp [asClassFeat?, classFeat]
 
 /-- Decompose `y` as `□_r y₀` if possible, or `none` otherwise. -/
-def unBox? :
+@[expose] def unBox? :
     TableauFeat FEAT RBox RDia ConceptName →
       Option (RBox × TableauFeat FEAT RBox RDia ConceptName)
   | .inl (.box r C) => some (r, .inl C)
@@ -365,7 +365,7 @@ def unBox? :
   cases y with | inl _ => rfl | inr _ => rfl
 
 /-- Decompose `y` as `■_r y₀` if possible, or `none` otherwise. -/
-def unBoxBlack? :
+@[expose] def unBoxBlack? :
     TableauFeat FEAT RBox RDia ConceptName →
       Option (RDia × TableauFeat FEAT RBox RDia ConceptName)
   | .inr (.boxBlackClass r C) => some (r, .inl C)
@@ -397,7 +397,7 @@ abbrev TableauABox (OBJ FEAT RBox RDia ConceptName : Type*) :=
     RBox RDia ConceptName
 
 /-- Embed a relational term over `OBJ, FEAT` into a relational term over tableau constants. -/
-def embedRelTerm : LERelTerm OBJ FEAT RBox RDia →
+@[expose] def embedRelTerm : LERelTerm OBJ FEAT RBox RDia →
     LERelTerm (TableauObj OBJ RBox RDia ConceptName) (TableauFeat FEAT RBox RDia ConceptName)
       RBox RDia
   | .boxRel a r x => .boxRel (.orig a) r (.orig x)
@@ -421,7 +421,7 @@ def embedRelTerm : LERelTerm OBJ FEAT RBox RDia →
 
 /-- Embed a positive assertion over `OBJ, FEAT` into a positive assertion over tableau constants.
 -/
-def embedPosAssertion : LEPosAssertion OBJ FEAT RBox RDia ConceptName →
+@[expose] def embedPosAssertion : LEPosAssertion OBJ FEAT RBox RDia ConceptName →
     LEPosAssertion (TableauObj OBJ RBox RDia ConceptName)
       (TableauFeat FEAT RBox RDia ConceptName) RBox RDia ConceptName
   | .rel β => .rel (embedRelTerm β)
@@ -447,7 +447,7 @@ def embedPosAssertion : LEPosAssertion OBJ FEAT RBox RDia ConceptName →
       .featMem (.orig x) C := rfl
 
 /-- Embed an assertion over `OBJ, FEAT` into an assertion over tableau constants. -/
-def embedAssertion : LEAssertion OBJ FEAT RBox RDia ConceptName →
+@[expose] def embedAssertion : LEAssertion OBJ FEAT RBox RDia ConceptName →
     LEAssertion (TableauObj OBJ RBox RDia ConceptName)
       (TableauFeat FEAT RBox RDia ConceptName) RBox RDia ConceptName
   | .pos α => .pos (embedPosAssertion α)
@@ -466,7 +466,7 @@ def embedAssertion : LEAssertion OBJ FEAT RBox RDia ConceptName →
       .neg (embedPosAssertion α) := rfl
 
 /-- Embed an initial ABox `A` over `OBJ, FEAT` into `TableauABox`. -/
-def embedABox [DecidableEq OBJ] [DecidableEq FEAT] [DecidableEq RBox] [DecidableEq RDia]
+@[expose] def embedABox [DecidableEq OBJ] [DecidableEq FEAT] [DecidableEq RBox] [DecidableEq RDia]
     [DecidableEq ConceptName] (A : LEABox OBJ FEAT RBox RDia ConceptName) :
     TableauABox OBJ FEAT RBox RDia ConceptName :=
   A.image embedAssertion
@@ -521,7 +521,7 @@ theorem embedABox_singleton [DecidableEq OBJ] [DecidableEq FEAT] [DecidableEq RB
 
 /-- An ABox contains a *clash* iff it contains both `β` and `¬ β` for some relational term `β`.
 -/
-def HasClash (A : LEABox OBJ FEAT RBox RDia ConceptName) : Prop :=
+@[expose] def HasClash (A : LEABox OBJ FEAT RBox RDia ConceptName) : Prop :=
   ∃ β : LERelTerm OBJ FEAT RBox RDia,
     LEAssertion.pos (.rel β) ∈ A ∧ LEAssertion.neg (.rel β) ∈ A
 
@@ -531,7 +531,7 @@ def HasClash (A : LEABox OBJ FEAT RBox RDia ConceptName) : Prop :=
 
 /-- Auxiliary predicate checking whether a positive relational assertion in `A` is contradicted
 by its negation in `A`. -/
-def hasClashPred (A : LEABox OBJ FEAT RBox RDia ConceptName) :
+@[expose] def hasClashPred (A : LEABox OBJ FEAT RBox RDia ConceptName) :
     LEAssertion OBJ FEAT RBox RDia ConceptName → Prop
   | .pos (.rel β) => LEAssertion.neg (.rel β) ∈ A
   | _ => False
@@ -770,7 +770,7 @@ inductive TableauRuleApplies (A : TableauABox OBJ FEAT RBox RDia ConceptName) :
 
 /-- Single expansion step `A ⟶ A'`: `A'` is obtained by adjoining `added` for an applicable rule.
 -/
-def TableauStep (A A' : TableauABox OBJ FEAT RBox RDia ConceptName) : Prop :=
+@[expose] def TableauStep (A A' : TableauABox OBJ FEAT RBox RDia ConceptName) : Prop :=
   ∃ added, TableauRuleApplies A added ∧ A' = A ∪ added
 
 /-- Multi-step tableau expansion `A ⟶* A'`. -/
@@ -818,7 +818,7 @@ theorem TableauRuleApplies.mono {A A' added : TableauABox OBJ FEAT RBox RDia Con
   | appendObj C y h => exact .appendObj C y (hsub h)
 
 /-- A `TableauABox` `A` is *saturated* iff no expansion rule adds any new assertion to `A`. -/
-def IsSaturated (A : TableauABox OBJ FEAT RBox RDia ConceptName) : Prop :=
+@[expose] def IsSaturated (A : TableauABox OBJ FEAT RBox RDia ConceptName) : Prop :=
   ∀ added, TableauRuleApplies A added → added ⊆ A
 
 /-- Characterization of `IsSaturated`. -/
@@ -836,7 +836,7 @@ theorem tableauExpansion_subset_of_isSaturated
     exact Finset.union_subset ih (hsat added (hrule.mono ih))
 
 /-- A `TableauABox` `A` is *complete* iff it is saturated and clash-free. -/
-def IsCompleteTableau (A : TableauABox OBJ FEAT RBox RDia ConceptName) : Prop :=
+@[expose] def IsCompleteTableau (A : TableauABox OBJ FEAT RBox RDia ConceptName) : Prop :=
   IsSaturated A ∧ ¬ HasClash A
 
 /-- Characterization of `IsCompleteTableau`. -/

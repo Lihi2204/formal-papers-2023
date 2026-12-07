@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marie Dorchain, Riccardo Muolo, Timoteo
    Carletti, "Pattern reconstruction through generalized eigenvectors on defective networks",
-   arXiv:2305.12930 (v1), https://arxiv.org/abs/2305.12930, DOI:
+   arXiv:2305.12930 (v2), https://arxiv.org/abs/2305.12930, DOI:
    https://doi.org/10.1209/0295-5075/acfbad. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

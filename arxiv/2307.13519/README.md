@@ -1,5 +1,7 @@
 # Higher-Order LCTRSs and Their Termination
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Liye Guo and Cynthia Kop, *Higher-Order LCTRSs and Their Termination*
 (`arXiv:2307.13519`, presented at HOR 2023). All definitions, termination criteria, the four HORPO
 soundness properties (left as future work in Section 4 of the preprint), the resulting HORPO
@@ -14,7 +16,7 @@ constraint `[⊤]` vs. `[n = n]` on the first CPS factorial rule under clause (U
 - **Title**: *Higher-Order LCTRSs and Their Termination*
 - **Author(s)**: Liye Guo, Cynthia Kop
 - **Copyright**: Copyright © 2023 Liye Guo and Cynthia Kop
-- **Source**: https://arxiv.org/abs/2307.13519 (`arXiv:2307.13519`)
+- **Source**: https://arxiv.org/abs/2307.13519 (`arXiv:2307.13519v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

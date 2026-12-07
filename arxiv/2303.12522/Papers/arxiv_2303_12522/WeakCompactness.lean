@@ -48,7 +48,7 @@ bounded sequence of half-Galerkin approximations (`IsApproxSolution1D`).
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.2, proof of Theorem 4.4 (`\label{weakex}`, `\label{strcon}`).
+  * Section 4.2, proof of Theorem 4.4 (Eqs. (26), (32)).
 
 -/
 

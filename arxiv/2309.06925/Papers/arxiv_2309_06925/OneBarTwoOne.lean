@@ -10,10 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.NumberTheory.MultipleZeta.AlternatingEvenBlock
 public import Papers.arxiv_2309_06925.BarTwoOne
 public import Papers.arxiv_2309_06925.ThreeOneThree
 public import Papers.arxiv_2309_06925.TwoBarThree
 
+import Papers.arxiv_2309_06925.BarTwoOneBase
+import Papers.arxiv_2309_06925.ZhaoLift
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -23,11 +26,11 @@ import Mathlib.Tactic.Ring
 
 
 /-!
-# Section 6: Proof of `(1.7)`, Theorem 1.6, Conjecture 1.4, and Errata (`arXiv:2309.06925v1`)
+# Section 6: Proof of `(1.7)`, Theorem 1.6, Conjecture 1.4, and Errata (`arXiv:2309.06925v3`)
 
 This module completes the formalization of Ce Xu and Jianqiang Zhao, *On some unramified families
-of motivic Euler sums* (`arXiv:2309.06925v1`), proving `(1.7)` (`equ:12bar1Motivic`), assembling
-the four-part Theorem 1.6 (`thm:bar21bar2Motivic`), verifying the constant-tuple cases of
+of motivic Euler sums* (`arXiv:2309.06925v3`), proving `(1.7)`, assembling
+the four-part Theorem 1.6, verifying the constant-tuple cases of
 Conjecture 1.4, and recording the Subsubsection 6.2.3 and Proposition 2.3 errata witnesses.
 
 ## Main declarations
@@ -56,19 +59,18 @@ Conjecture 1.4, and recording the Subsubsection 6.2.3 and Proposition 2.3 errata
 ## Source correspondence
 
 Corresponds to Section 1 and Section 6 of `main.tex`
-(`arXiv:2309.06925v1`):
+(`arXiv:2309.06925v3`):
 - Conjecture 1.4 (`main.tex:368–379`): `hiroseSatoUnramified_const_negTwo_three`,
   `hiroseSatoUnramified_const_three_negTwo`, `hiroseSatoUnramified_const_negTwo_one`,
   `hiroseSatoUnramified_const_one_negTwo`, `hiroseSatoUnramified_const_hypotheses`
-- Theorem 1.6 (`\label{thm:bar21bar2Motivic}`), `(1.4)`--`(1.7)` (`\label{equ:1bar2Motivic}`,
-  `\label{equ:bar21bar2Motivic}`, `\label{equ:bar21Motivic}`, `\label{equ:12bar1Motivic}`):
+- Theorem 1.6, `(1.4)`--`(1.7)`:
   `thm_bar21bar2Motivic`, `bar21bar2_motivic`, `bar21_motivic`, `oneBar2One_motivic`
-- Subsection 6.2 (`\label{equ:D_r1bar2k1}`): `oneBar2One_motivic_step`,
+- Subsection 6.2: `oneBar2One_motivic_step`,
   `deriv_mod_three_idxOneBar2One`, `deriv_mod_five_idxOneBar2One`, `deriv_mod_one_idxOneBar2One`
 
 ## Formalization notes
 
-- Subsubsection 6.2.3 (`\label{sec:D_6n+7-1bar2k1}`, `main.tex:2218–2279`) states that
+- Subsubsection 6.2.3 (`main.tex:2218–2279`) states that
   $D_{6n+7} \zeta^{\mathfrak{m}}(\{1, \overline{2}\}_k, 1) = 0$ and that both sides of `(6.3)`
   vanish for $r = 6n + 7$. At $n = 0, r = 7, k = 3$, the right-endpoint $p = 3$ cut has distinct
   endpoints $a_3 = 0 \ne 1 = a_{11}$ (`sec623_cut_endpoints_ne`, proved under standard Lean
@@ -76,13 +78,13 @@ Corresponds to Section 1 and Section 6 of `main.tex`
   `sec623_rhs_deriv_seven_three`) with unconditionally nonzero right factor
   (`sec522_idxOneBar2_one_ne_zero`), and are nonzero whenever the left Lie factor is nonzero
   (`sec623_deriv_seven_oneBar2One_three_ne_zero`).
-- In Proposition 2.3 (`\label{equ:2sd}`, `main.tex:535–538`), literal parenthesization of the
+- In Proposition 2.3, `(2.4)` (`main.tex:535–538`), literal parenthesization of the
   exponential factor inside $\prod_{j=1}^s$ yields $(-13 + 15i)/8 \notin \mathbb{Q}$ at
   $(s, d) = (2, 1)$ (`prop23_literalParenthesized_two_one_not_rat`, proved under standard Lean
   axioms).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 
@@ -603,7 +605,7 @@ theorem sec623_rhs_deriv_seven_three :
 
 /-- Literal parenthesization of the Shen--He coefficient formula with the exponential factor placed
 inside the product $\prod_{j=1}^s (\cdots)$. -/
-noncomputable def prop23LiteralParenthesized (s d : ℕ) : ℂ :=
+@[expose] noncomputable def prop23LiteralParenthesized (s d : ℕ) : ℂ :=
   let α : ℂ := Complex.exp (Real.pi * Complex.I / (2 * (s : ℂ)))
   (-2 * ((2 * s * d)! : ℂ)) / ((16 : ℂ) ^ (s * d) * (bernoulli (2 * s * d) : ℂ)) *
     ∑ n ∈ compFinset s (s * d),

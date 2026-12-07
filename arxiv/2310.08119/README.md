@@ -1,5 +1,7 @@
 # The Existence of Ground State Solutions for Nonlinear $p$-Laplacian Equations on Lattice Graphs (`arXiv:2310.08119v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Bobo Hua and Wendi Xu, *"The Existence of ground state solutions for nonlinear $p$-Laplacian equations on lattice graphs"* (`arXiv:2310.08119v1`, `arXiv:2310.08119v1`, single compiled source `p-laplacian.tex`).
 
 ## Formalization Notes

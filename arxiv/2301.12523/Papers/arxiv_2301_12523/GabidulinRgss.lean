@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ousmane Ndiaye, Peter Arnaud Kidoudou, and Hervé Tale Kalachi, "Generalized Subspace Subcodes in
-the Rank Metric", arXiv:2301.12523 (v1), https://arxiv.org/abs/2301.12523. Original paper
+the Rank Metric", arXiv:2301.12523 (v2), https://arxiv.org/abs/2301.12523. Original paper
 copyright (c) 2023 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ public import TauCeti.InformationTheory.Coding.GeneratorParityCheck
 
 This module formalizes Section 4.2 (`\label{unique}`, Gabidulin--Loidreau
 Corollary) and Section 5 of Ndiaye--Kidoudou--Kalachi (*Generalized
-Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v1`):
+Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v2`):
 
 1. **Parent Gabidulin codes**:
    - `parentParityCheckMat` and `parentGabidulinCode`: the $[s, s - d + 1, d]$-MRD Gabidulin code
@@ -68,7 +68,7 @@ Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v1`):
 
 ## Source correspondence
 
-* `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v1`),
+* `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v2`),
   Section 4.2 (`\label{unique}`, lines 547–619) and Section 5
   (`\label{sec:parent}`, lines 644–674).
 

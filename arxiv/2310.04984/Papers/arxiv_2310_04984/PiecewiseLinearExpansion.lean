@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Berk, Simone Brugiapaglia, Yaniv
    Plan, Matthew Scott, Xia Sheng, Ozgur Yilmaz, "Model-adapted Fourier sampling for generative
-   compressed sensing", arXiv:2310.04984 (v1), https://arxiv.org/abs/2310.04984. Original paper
+   compressed sensing", arXiv:2310.04984 (v2), https://arxiv.org/abs/2310.04984. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,8 +49,8 @@ sandwiching inclusions, and strict containment properties.
 
 ## Source correspondence
 
-- `ms.tex`: Definition `\label{piecewise_linear_expansion}`.
-- `supp.tex`: Remark `\label{rmk:Delta-properties}`.
+- `ms.tex`: Definition 1.3 (`ms.tex:72-79`).
+- `supp.tex`: Remark 4 (`supp.tex:269-289`).
 
 ## Formalization Notes
 
@@ -208,7 +208,7 @@ theorem piecewiseLinearExpansion_eq_iUnion_sub {ι : Type*} [Finite ι] {C : Set
   rw [piecewiseLinearExpansion_eq_iUnion_span K hK hne hC]
   exact Set.iUnion_congr fun i ↦ (hK i).span_eq_sub (hne i)
 
-/-- **Decomposition independence of the piecewise linear expansion** (Remark A.1(1)): any two
+/-- **Decomposition independence of the piecewise linear expansion** (Remark 4(1)): any two
 finite decompositions of `C` into nonempty convex cones yield the same union of spans. -/
 theorem piecewiseLinearExpansion_eq_of_cone_cover {ι₁ ι₂ : Type*} [Finite ι₁] [Finite ι₂]
     {C : Set E} (K₁ : ι₁ → Set E) (hK₁ : ∀ i, IsConvexCone (K₁ i)) (hne₁ : ∀ i, (K₁ i).Nonempty)
@@ -218,7 +218,7 @@ theorem piecewiseLinearExpansion_eq_of_cone_cover {ι₁ ι₂ : Type*} [Finite 
   rw [← piecewiseLinearExpansion_eq_iUnion_span K₁ hK₁ hne₁ hC₁,
     piecewiseLinearExpansion_eq_iUnion_span K₂ hK₂ hne₂ hC₂]
 
-/-- **Subspace covering of the piecewise linear expansion** (Remark A.1(2)): if `C` is covered by a
+/-- **Subspace covering of the piecewise linear expansion** (Remark 4(2)): if `C` is covered by a
 finset `s` of nonempty convex cones whose spans have dimension at most `k`, then
 `piecewiseLinearExpansion C` is covered by at most `s.card` subspaces of dimension at most `k`. -/
 theorem exists_finset_subspaces_piecewiseLinearExpansion {ι : Type*} {C : Set E}
@@ -243,7 +243,7 @@ theorem exists_finset_subspaces_piecewiseLinearExpansion {ι : Type*} {C : Set E
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hV
     exact hdim i hi
 
-/-- **Lower sandwiching inclusion** (Remark A.1(3)): any union of cones `C` is contained in
+/-- **Lower sandwiching inclusion** (Remark 4(3)): any union of cones `C` is contained in
 `piecewiseLinearExpansion C`. -/
 theorem subset_piecewiseLinearExpansion {C : Set E}
     (hcone : ∀ x ∈ C, ∀ c : ℝ, 0 ≤ c → c • x ∈ C) :
@@ -253,7 +253,7 @@ theorem subset_piecewiseLinearExpansion {C : Set E}
     rw [heq]
     exact hcone x hx (1 + s) (by linarith [hs.1])⟩
 
-/-- **Upper sandwiching inclusion** (Remark A.1(3)): for any cone `C`,
+/-- **Upper sandwiching inclusion** (Remark 4(3)): for any cone `C`,
 `piecewiseLinearExpansion C ⊆ C - C`. -/
 theorem piecewiseLinearExpansion_subset_sub {C : Set E}
     (hcone : ∀ x ∈ C, ∀ c : ℝ, 0 ≤ c → c • x ∈ C) :
@@ -268,7 +268,7 @@ theorem piecewiseLinearExpansion_subset_sub {C : Set E}
   rw [smul_add, smul_smul, show (2 / δ) * (δ / 2) = 1 by field_simp [hδ.ne'], one_smul,
     add_sub_cancel_left]
 
-/-- **Strict containment witness** (Remark A.1(4)): in $\mathbb{R}^2$, the nonnegative quadrant
+/-- **Strict containment witness** (Remark 4(4)): in $\mathbb{R}^2$, the nonnegative quadrant
 is a single convex cone strictly contained in its piecewise linear expansion. -/
 theorem exists_ssubset_piecewiseLinearExpansion :
     ∃ C : Set (EuclideanSpace ℝ (Fin 2)),

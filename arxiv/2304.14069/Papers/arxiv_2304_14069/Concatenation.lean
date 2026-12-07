@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aniruddha Biswas, Palash Sarkar, "Counting
-   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v1),
+   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v3),
    https://arxiv.org/abs/2304.14069. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2304_14069.Defs
 
 This module formalizes the concatenation characterizations, negation and input-reversal dualities,
 weight-symmetry identities, and Section 3.1 balanced-monotone enumeration results from Biswas and
-Sarkar (`arXiv:2304.14069v1`).
+Sarkar (`arXiv:2304.14069v3`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Sarkar (`arXiv:2304.14069v1`).
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2304.14069v1`):
+`main.tex` (`arXiv:2304.14069v3`):
 
 - Proposition 3 (`main.tex:356-358`): `monotone_concatFun_iff`.
 - Proposition 4 (`main.tex:359-361`): `negFun_revInput_monotone`,

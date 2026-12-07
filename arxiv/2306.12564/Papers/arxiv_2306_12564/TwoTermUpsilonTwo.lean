@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hùng Việt Chu, "A Threshold for the Best Two-term Underapproximation by Egyptian Fractions",
-arXiv:2306.12564 (v3), https://arxiv.org/abs/2306.12564v3. Original paper copyright (c) 2023 the
+arXiv:2306.12564 (v2), https://arxiv.org/abs/2306.12564v2. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,11 +17,11 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
 
 /-!
-# Best Two-Term Egyptian Underapproximations for $\Upsilon(p, q) \le 2$ (`arXiv:2306.12564v3`)
+# Best Two-Term Egyptian Underapproximations for $\Upsilon(p, q) \le 2$ (`arXiv:2306.12564v2`)
 
 This module formalizes Remark 1.4 and Sections 2.1–2.2 of Hùng Việt Chu,
 *"A Threshold for the Best Two-term Underapproximation by Egyptian Fractions"*
-(`arXiv:2306.12564v3`), establishing the general two-term greedy reduction lemmas and proving
+(`arXiv:2306.12564v2`), establishing the general two-term greedy reduction lemmas and proving
 that for every rational number $p / q \in (0, 1)$ with $\Upsilon(p, q) = 2$, the greedy algorithm
 $\mathcal{G}$ produces the unique best two-term Egyptian underapproximation.
 Every declaration in this module is proved under standard Lean axioms.
@@ -39,7 +39,7 @@ Every declaration in this module is proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `Egyptian_v3.tex` (`arXiv:2306.12564v3`):
+- `Egyptian_v3.tex` (`arXiv:2306.12564v2`):
   - Section 1, Remark following Theorem `\ref{mk0}` ($\Upsilon(p, q) = 1$):
     `Papers.arxiv_2306_12564.isUniqueBest_of_upsilon_eq_one`.
   - Section 2.1, Lemma `\ref{lp2}`: `Papers.arxiv_2306_12564.lp2`.

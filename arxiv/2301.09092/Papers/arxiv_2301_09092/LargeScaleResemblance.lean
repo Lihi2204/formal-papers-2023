@@ -17,7 +17,7 @@ public import Papers.arxiv_2301_09092.AsymptoticResemblance
 /-!
 # Large Scale Resemblance Structures, Examples, and Morphisms
 
-This module formalizes Section 3 (`\label{s2}`) of Shahab Kalantari, *"A concept for
+This module formalizes Section 3 of Shahab Kalantari, *"A concept for
 resemblance in large scale geometry"* (`arXiv:2301.09092v1`), under standard Lean axioms.
 
 ## Main declarations
@@ -45,21 +45,21 @@ resemblance in large scale geometry"* (`arXiv:2301.09092v1`), under standard Lea
 
 ## Source correspondence
 
-- `main.tex`, `\label{s2}` (§3, lines 144–260):
-  - `\label{defasl}` (146–153): `IsLargeScaleResemblance`, `LargeScaleResemblance`.
-  - `\label{counter}` (154–158): `finThreeCounterLSR`, `empty_notMem_literal_finThreeCounterSet`.
-  - Metric, coarse (`\label{c1}`), tilde-coarse, and AS.R LS.R structures (159–178): `metricLSR`,
+- `main.tex`, Section 3 (§3, lines 144–260):
+  - Definition 3.1 (146–153): `IsLargeScaleResemblance`, `LargeScaleResemblance`.
+  - Example 3.2 (154–158): `finThreeCounterLSR`, `empty_notMem_literal_finThreeCounterSet`.
+  - Metric, coarse (Example 3.4), tilde-coarse, and AS.R LS.R structures (159–178): `metricLSR`,
     `coarseLSR`, `metricLSR_eq_coarseLSR`, `tildeCoarseLSR`, `asrLSR`.
   - First corollary (180–187): `coarseLSR_le_tildeCoarseLSR`,
     `tildeCoarseLSR_eq_coarseLSR_iff_isBounded_univ`, `mem_coarseLSR_of_isSmall_univ_iff`,
     `not_mem_coarseLSR_pair_singleton_empty`, `coarseLSR_Icc_ne_top`, `tildeCoarseLSR_eq_asrLSR`.
-  - `\label{unifb}` (188–195), `\tilde{\mathfrak{C}}_{\lambda}` (196–200), and second corollary
+  - Lemma 3.8 (188–195), Example 3.9 (196–200), and Corollary 3.10
     (201–209): `interUnionFamily`, `IsASRUniformlyBounded.interUnionFamily`, `tildeAsrLSR`,
     `tildeAsrLSR_le_asrLSR`, `tildeAsrLSR_asrOfMetric_eq_metricLSR`,
     `coarseLSR_le_tildeAsrLSR_asrOfCoarse`, `tildeAsrLSR_asrOfCoarse_le_tildeCoarseLSR`.
-  - Boundedness, connectedness, `\label{bound}`, and `\label{unb}` (210–224): `IsLSRBounded`,
+  - Boundedness, connectedness, Lemma 3.12, and Lemma 3.13 (210–224): `IsLSRBounded`,
     `IsLSRConnected`, `IsLSRBounded.union`, `not_isLSRBounded_of_mem_of_not_isLSRBounded`.
-  - LS.R mappings, equivalences, `\label{equi}`, and propositions (225–260): `imageFamily`,
+  - LS.R mappings, equivalences, Lemma 3.15, and propositions (225–260): `imageFamily`,
     `IsLSRMap`, `IsLSRInverse`, `IsLSREquiv`, `AreLSREquivalent`,
     `IsLSRInverse.mem_of_imageFamily_comp_right`, `IsLSRInverse.mem_of_imageFamily_comp_left`,
     `IsLSRInverse.imageFamily_comp_union_mem_right`,
@@ -71,7 +71,7 @@ resemblance in large scale geometry"* (`arXiv:2301.09092v1`), under standard Lea
     `isLSRMap_asrLSR_iff_isASRMap`, `isLSREquiv_asrLSR_iff_isAsymptoticEquiv`.
 -/
 
-@[expose] public section
+public section
 
 open Set Function
 open scoped SetRel ENNReal
@@ -158,7 +158,7 @@ instance instSetLike : SetLike (LargeScaleResemblance X) (Set (Set X)) where
 
 /-- Construct a bundled `LargeScaleResemblance X` from a carrier satisfying
 `IsLargeScaleResemblance`. -/
-def ofIsLargeScaleResemblance (ℭ : Set (Set (Set X))) (hℭ : IsLargeScaleResemblance ℭ) :
+@[expose] def ofIsLargeScaleResemblance (ℭ : Set (Set (Set X))) (hℭ : IsLargeScaleResemblance ℭ) :
     LargeScaleResemblance X := ⟨ℭ, hℭ⟩
 theorem ofIsLargeScaleResemblance_def (ℭ : Set (Set (Set X))) (hℭ : IsLargeScaleResemblance ℭ) :
     ofIsLargeScaleResemblance ℭ hℭ = ⟨ℭ, hℭ⟩ := rfl
@@ -302,9 +302,9 @@ private lemma familyJoin_pair_singleton {α : Type*} (A₁ A₂ B : Set α) :
     · exact ⟨A₁, Or.inl rfl, B, rfl, rfl⟩
     · exact ⟨A₂, Or.inr rfl, B, rfl, rfl⟩
 
-/-- The literal printed union of subset families on `Fin 3` from `\label{counter}`, which omits
+/-- The literal printed union of subset families on `Fin 3` from Example 3.2, which omits
 the empty family $\emptyset$. -/
-def literalFinThreeCounterSet : Set (Set (Set (Fin 3))) :=
+@[expose] def literalFinThreeCounterSet : Set (Set (Set (Fin 3))) :=
   (range fun A : Set (Fin 3) ↦ ({A} : Set (Set (Fin 3)))) ∪ {{{0}, {0, 1}}, {{0, 2}, {0, 1, 2}}}
 theorem literalFinThreeCounterSet_def :
     literalFinThreeCounterSet =
@@ -326,7 +326,7 @@ theorem empty_notMem_literal_finThreeCounterSet :
 
 /-- The three-point counterexample large scale resemblance `finThreeCounterLSR` on `Fin 3`,
 extending `literalFinThreeCounterSet` with $\emptyset$ as required by downward closure. -/
-def finThreeCounterLSR : LargeScaleResemblance (Fin 3) where
+@[expose] def finThreeCounterLSR : LargeScaleResemblance (Fin 3) where
   carrier := {∅} ∪ literalFinThreeCounterSet
   isLargeScaleResemblance := by
     classical
@@ -468,7 +468,7 @@ section CanonicalLSR
 /-- The canonical large scale resemblance `coarseLSR X` ($\mathfrak{C}_{\mathcal{E}}$) induced by
 a coarse structure on $X$: $\mathcal{A} \in \mathfrak{C}_{\mathcal{E}}$ iff some controlled
 entourage $E$ satisfies $A \subseteq E(B)$ for all $A, B \in \mathcal{A}$. -/
-def coarseLSR (X : Type u) [CoarseSpace X] : LargeScaleResemblance X where
+@[expose] def coarseLSR (X : Type u) [CoarseSpace X] : LargeScaleResemblance X where
   carrier := {𝒜 : Set (Set X) |
     ∃ E : SetRel X X, CoarseSpace.IsControlled E ∧ ∀ A ∈ 𝒜, ∀ B ∈ 𝒜, A ⊆ E.image B}
   isLargeScaleResemblance :=
@@ -535,7 +535,7 @@ private lemma mem_metricLSR_set_iff_mem_coarseLSR {X : Type*} [PseudoMetricSpace
 /-- The canonical large scale resemblance `metricLSR X` ($\mathfrak{C}_d$) induced by a
 pseudometric space $(X, d)$: $\mathcal{A} \in \mathfrak{C}_d$ iff the extended Hausdorff distances
 between members of $\mathcal{A}$ are uniformly bounded. -/
-def metricLSR (X : Type u) [PseudoMetricSpace X] : LargeScaleResemblance X where
+@[expose] def metricLSR (X : Type u) [PseudoMetricSpace X] : LargeScaleResemblance X where
   carrier := {𝒜 : Set (Set X) |
     ∃ k > (0 : ℝ), ∀ A ∈ 𝒜, ∀ B ∈ 𝒜, Metric.hausdorffEDist A B ≤ ENNReal.ofReal k}
   isLargeScaleResemblance := by
@@ -561,7 +561,7 @@ theorem metricLSR_eq_coarseLSR (X : Type u) [PseudoMetricSpace X] :
 /-- The large scale resemblance `asrLSR Λ` ($\mathfrak{C}_\lambda$) induced by an asymptotic
 resemblance $\Lambda$: $\mathcal{A} \in \mathfrak{C}_\lambda$ iff all pairs in $\mathcal{A}$ are
 asymptotically alike. -/
-def asrLSR {X : Type u} (Λ : AsymptoticResemblance X) : LargeScaleResemblance X where
+@[expose] def asrLSR {X : Type u} (Λ : AsymptoticResemblance X) : LargeScaleResemblance X where
   carrier := {𝒜 : Set (Set X) | ∀ A ∈ 𝒜, ∀ B ∈ 𝒜, Λ.Rel A B}
   isLargeScaleResemblance :=
     { singleton_mem := fun A _ h₁ _ h₂ ↦ by
@@ -585,7 +585,7 @@ theorem asrLSR_def {X : Type u} (Λ : AsymptoticResemblance X) :
 /-- The pairwise-entourage large scale resemblance `tildeCoarseLSR X`
 ($\tilde{\mathfrak{C}}_{\mathcal{E}}$) on a coarse space $X$: for each pair $A, B \in
 \mathcal{A}$, some controlled entourage $E$ satisfies $A \subseteq E(B)$ and $B \subseteq E(A)$. -/
-def tildeCoarseLSR (X : Type u) [CoarseSpace X] : LargeScaleResemblance X where
+@[expose] def tildeCoarseLSR (X : Type u) [CoarseSpace X] : LargeScaleResemblance X where
   carrier := {𝒜 : Set (Set X) | ∀ A ∈ 𝒜, ∀ B ∈ 𝒜,
     ∃ E : SetRel X X, CoarseSpace.IsControlled E ∧ A ⊆ E.image B ∧ B ⊆ E.image A}
   isLargeScaleResemblance := by
@@ -702,7 +702,7 @@ theorem tildeCoarseLSR_eq_coarseLSR_iff_isSmall_univ {X : Type u} [Nonempty X] [
 
 /-- Pairwise unions of intersecting members from two subset families $\mathcal{U}$ and
 $\mathcal{V}$. -/
-def interUnionFamily {X : Type*} (𝒰 𝒱 : Set (Set X)) : Set (Set X) :=
+@[expose] def interUnionFamily {X : Type*} (𝒰 𝒱 : Set (Set X)) : Set (Set X) :=
   {W : Set X | ∃ U ∈ 𝒰, ∃ V ∈ 𝒱, (U ∩ V).Nonempty ∧ W = U ∪ V}
 theorem interUnionFamily_def {X : Type*} (𝒰 𝒱 : Set (Set X)) :
     interUnionFamily 𝒰 𝒱 = {W : Set X | ∃ U ∈ 𝒰, ∃ V ∈ 𝒱, (U ∩ V).Nonempty ∧ W = U ∪ V} := rfl
@@ -754,7 +754,7 @@ theorem IsASRUniformlyBounded.interUnionFamily {X : Type*} {Λ : AsymptoticResem
 
 /-- The large scale resemblance `tildeAsrLSR Λ` ($\tilde{\mathfrak{C}}_\lambda$) induced by
 uniformly bounded families of an AS.R space $(X, \Lambda)$. -/
-def tildeAsrLSR {X : Type u} (Λ : AsymptoticResemblance X) : LargeScaleResemblance X where
+@[expose] def tildeAsrLSR {X : Type u} (Λ : AsymptoticResemblance X) : LargeScaleResemblance X where
   carrier := {𝒜 : Set (Set X) | ∃ 𝒰 : Set (Set X),
     IsASRUniformlyBounded Λ 𝒰 ∧ ∀ A ∈ 𝒜, ∀ B ∈ 𝒜, A ⊆ (tensorRel 𝒰).image B}
   isLargeScaleResemblance :=
@@ -864,7 +864,7 @@ variable {X : Type*}
 
 /-- A subset $B \subseteq X$ is **bounded** in $(X, \mathfrak{C})$ if $B = \emptyset$ or
 $\{B, \{x\}\} \in \mathfrak{C}$ for some $x \in X$. -/
-def IsLSRBounded (ℭ : LargeScaleResemblance X) (B : Set X) : Prop :=
+@[expose] def IsLSRBounded (ℭ : LargeScaleResemblance X) (B : Set X) : Prop :=
   B = ∅ ∨ ∃ x : X, ({B, {x}} : Set (Set X)) ∈ ℭ
 theorem isLSRBounded_def (ℭ : LargeScaleResemblance X) (B : Set X) :
     IsLSRBounded ℭ B ↔ B = ∅ ∨ ∃ x : X, ({B, {x}} : Set (Set X)) ∈ ℭ := Iff.rfl
@@ -942,7 +942,7 @@ theorem isLSRBounded_asrLSR_iff {Λ : AsymptoticResemblance X} {B : Set X} :
 
 /-- An LS.R space $(X, \mathfrak{C})$ is **connected** if $\{\{x\}, \{y\}\} \in \mathfrak{C}$ for
 all $x, y \in X$. -/
-def IsLSRConnected (ℭ : LargeScaleResemblance X) : Prop :=
+@[expose] def IsLSRConnected (ℭ : LargeScaleResemblance X) : Prop :=
   ∀ x y : X, ({{x}, {y}} : Set (Set X)) ∈ ℭ
 theorem isLSRConnected_def (ℭ : LargeScaleResemblance X) :
     IsLSRConnected ℭ ↔ ∀ x y : X, ({{x}, {y}} : Set (Set X)) ∈ ℭ := Iff.rfl
@@ -995,7 +995,7 @@ theorem isLSRConnected_asrLSR_iff {Λ : AsymptoticResemblance X} :
   · rw [mem_singleton_iff.mp hS]; exact Λ.symm h
   · rw [mem_singleton_iff.mp hS, mem_singleton_iff.mp hT]
 
-/-- In a connected LS.R space, the union of two bounded subsets is bounded (`\label{bound}`). -/
+/-- In a connected LS.R space, the union of two bounded subsets is bounded (Lemma 3.12). -/
 theorem IsLSRBounded.union {ℭ : LargeScaleResemblance X} (hconn : IsLSRConnected ℭ)
     {B₁ B₂ : Set X} (hB₁ : IsLSRBounded ℭ B₁) (hB₂ : IsLSRBounded ℭ B₂) :
     IsLSRBounded ℭ (B₁ ∪ B₂) := by
@@ -1018,7 +1018,7 @@ theorem IsLSRBounded.union {ℭ : LargeScaleResemblance X} (hconn : IsLSRConnect
         exact ⟨{x}, Or.inr (Or.inl rfl), {x}, Or.inr (Or.inl rfl), (union_self {x}).symm⟩
 
 /-- If $L \subseteq X$ is unbounded and $L, L' \in \mathcal{A}$ for some $\mathcal{A} \in
-\mathfrak{C}$, then $L'$ is also unbounded (`\label{unb}`). -/
+\mathfrak{C}$, then $L'$ is also unbounded (Lemma 3.13). -/
 theorem not_isLSRBounded_of_mem_of_not_isLSRBounded {ℭ : LargeScaleResemblance X}
     {𝒜 : Set (Set X)} {L L' : Set X} (hL : ¬ IsLSRBounded ℭ L) (h𝒜 : 𝒜 ∈ ℭ) (hL𝒜 : L ∈ 𝒜)
     (hL'𝒜 : L' ∈ 𝒜) : ¬ IsLSRBounded ℭ L' := by
@@ -1048,7 +1048,7 @@ variable {X Y Z : Type*}
 
 /-- Pushforward family $f(\mathcal{A}) = \{f(A) \mid A \in \mathcal{A}\}$ of a subset family
 $\mathcal{A} \subseteq \mathcal{P}(X)$ along $f : X \to Y$. -/
-def imageFamily (f : X → Y) (𝒜 : Set (Set X)) : Set (Set Y) := (Set.image f) '' 𝒜
+@[expose] def imageFamily (f : X → Y) (𝒜 : Set (Set X)) : Set (Set Y) := (Set.image f) '' 𝒜
 theorem imageFamily_def (f : X → Y) (𝒜 : Set (Set X)) :
     imageFamily f 𝒜 = (Set.image f) '' 𝒜 := rfl
 @[simp, grind =] theorem mem_imageFamily_iff {f : X → Y} {𝒜 : Set (Set X)} {B : Set Y} :
@@ -1068,7 +1068,8 @@ theorem imageFamily_union (f : X → Y) (𝒜 ℬ : Set (Set X)) :
 /-- A map $f : X \to Y$ is a **large scale resemblance mapping** (LS.R mapping) from `ℭ₁` to
 `ℭ₂` if preimages of `ℭ₂`-bounded sets are `ℭ₁`-bounded and `imageFamily f` maps `ℭ₁` into
 `ℭ₂`. -/
-def IsLSRMap (ℭ₁ : LargeScaleResemblance X) (ℭ₂ : LargeScaleResemblance Y) (f : X → Y) : Prop :=
+@[expose] def IsLSRMap (ℭ₁ : LargeScaleResemblance X) (ℭ₂ : LargeScaleResemblance Y)
+    (f : X → Y) : Prop :=
   (∀ ⦃B : Set Y⦄, IsLSRBounded ℭ₂ B → IsLSRBounded ℭ₁ (f ⁻¹' B)) ∧
     ∀ ⦃𝒜 : Set (Set X)⦄, 𝒜 ∈ ℭ₁ → imageFamily f 𝒜 ∈ ℭ₂
 theorem isLSRMap_def (ℭ₁ : LargeScaleResemblance X) (ℭ₂ : LargeScaleResemblance Y) (f : X → Y) :
@@ -1091,7 +1092,7 @@ protected theorem IsLSRMap.comp {ℭ₁ : LargeScaleResemblance X} {ℭ₂ : Lar
 
 /-- Predicate asserting that $g : Y \to X$ is a **large scale inverse** of $f : X \to Y$ between
 `ℭ₁` and `ℭ₂`. -/
-def IsLSRInverse (ℭ₁ : LargeScaleResemblance X) (ℭ₂ : LargeScaleResemblance Y) (f : X → Y)
+@[expose] def IsLSRInverse (ℭ₁ : LargeScaleResemblance X) (ℭ₂ : LargeScaleResemblance Y) (f : X → Y)
     (g : Y → X) : Prop :=
   IsLSRMap ℭ₂ ℭ₁ g ∧
     (∀ 𝒜 : Set (Set X), imageFamily (g ∘ f) 𝒜 ∈ ℭ₁ → imageFamily (g ∘ f) 𝒜 ∪ 𝒜 ∈ ℭ₁) ∧
@@ -1114,26 +1115,26 @@ theorem IsLSRInverse.symm {ℭ₁ : LargeScaleResemblance X} {ℭ₂ : LargeScal
     IsLSRInverse ℭ₂ ℭ₁ g f := ⟨hf, hg.2.2, hg.2.1⟩
 
 /-- If `g` is an LS.R inverse of `f` and `imageFamily (f ∘ g) ℬ ∈ ℭ₂`, then `ℬ ∈ ℭ₂`
-(`\label{equi}` i). -/
+(Lemma 3.15(i)). -/
 theorem IsLSRInverse.mem_of_imageFamily_comp_right {ℭ₁ : LargeScaleResemblance X}
     {ℭ₂ : LargeScaleResemblance Y} {f : X → Y} {g : Y → X} (hg : IsLSRInverse ℭ₁ ℭ₂ f g)
     {ℬ : Set (Set Y)} (h : imageFamily (f ∘ g) ℬ ∈ ℭ₂) : ℬ ∈ ℭ₂ :=
   ℭ₂.subset_mem (hg.2.2 ℬ h) subset_union_right
 /-- If `g` is an LS.R inverse of `f` and `imageFamily (g ∘ f) 𝒜 ∈ ℭ₁`, then `𝒜 ∈ ℭ₁`
-(`\label{equi}` i). -/
+(Lemma 3.15(i)). -/
 theorem IsLSRInverse.mem_of_imageFamily_comp_left {ℭ₁ : LargeScaleResemblance X}
     {ℭ₂ : LargeScaleResemblance Y} {f : X → Y} {g : Y → X} (hg : IsLSRInverse ℭ₁ ℭ₂ f g)
     {𝒜 : Set (Set X)} (h : imageFamily (g ∘ f) 𝒜 ∈ ℭ₁) : 𝒜 ∈ ℭ₁ :=
   ℭ₁.subset_mem (hg.2.1 𝒜 h) subset_union_right
 /-- If `f` is an LS.R mapping with LS.R inverse `g` and `ℬ ∈ ℭ₂`, then
-`imageFamily (f ∘ g) ℬ ∪ ℬ ∈ ℭ₂` (`\label{equi}` ii). -/
+`imageFamily (f ∘ g) ℬ ∪ ℬ ∈ ℭ₂` (Lemma 3.15(ii)). -/
 theorem IsLSRInverse.imageFamily_comp_union_mem_right {ℭ₁ : LargeScaleResemblance X}
     {ℭ₂ : LargeScaleResemblance Y} {f : X → Y} {g : Y → X} (hf : IsLSRMap ℭ₁ ℭ₂ f)
     (hg : IsLSRInverse ℭ₁ ℭ₂ f g) {ℬ : Set (Set Y)} (hℬ : ℬ ∈ ℭ₂) :
     imageFamily (f ∘ g) ℬ ∪ ℬ ∈ ℭ₂ :=
   hg.2.2 ℬ (by rw [imageFamily_comp]; exact hf.2 (hg.1.2 hℬ))
 /-- If `f` is an LS.R mapping with LS.R inverse `g` and `𝒜 ∈ ℭ₁`, then
-`imageFamily (g ∘ f) 𝒜 ∪ 𝒜 ∈ ℭ₁` (`\label{equi}` ii). -/
+`imageFamily (g ∘ f) 𝒜 ∪ 𝒜 ∈ ℭ₁` (Lemma 3.15(ii)). -/
 theorem IsLSRInverse.imageFamily_comp_union_mem_left {ℭ₁ : LargeScaleResemblance X}
     {ℭ₂ : LargeScaleResemblance Y} {f : X → Y} {g : Y → X} (hf : IsLSRMap ℭ₁ ℭ₂ f)
     (hg : IsLSRInverse ℭ₁ ℭ₂ f g) {𝒜 : Set (Set X)} (h𝒜 : 𝒜 ∈ ℭ₁) :
@@ -1142,7 +1143,8 @@ theorem IsLSRInverse.imageFamily_comp_union_mem_left {ℭ₁ : LargeScaleResembl
 
 /-- A map $f : X \to Y$ is a **large scale equivalence** between `ℭ₁` and `ℭ₂` if it is an LS.R
 mapping admitting a large scale inverse. -/
-def IsLSREquiv (ℭ₁ : LargeScaleResemblance X) (ℭ₂ : LargeScaleResemblance Y) (f : X → Y) : Prop :=
+@[expose] def IsLSREquiv (ℭ₁ : LargeScaleResemblance X) (ℭ₂ : LargeScaleResemblance Y)
+    (f : X → Y) : Prop :=
   IsLSRMap ℭ₁ ℭ₂ f ∧ ∃ g : Y → X, IsLSRInverse ℭ₁ ℭ₂ f g
 theorem isLSREquiv_def (ℭ₁ : LargeScaleResemblance X) (ℭ₂ : LargeScaleResemblance Y) (f : X → Y) :
     IsLSREquiv ℭ₁ ℭ₂ f ↔ IsLSRMap ℭ₁ ℭ₂ f ∧ ∃ g : Y → X, IsLSRInverse ℭ₁ ℭ₂ f g := Iff.rfl
@@ -1203,7 +1205,8 @@ protected theorem IsLSREquiv.comp {ℭ₁ : LargeScaleResemblance X} {ℭ₂ : L
 
 /-- Two LS.R spaces `(X, ℭ₁)` and `(Y, ℭ₂)` are **large scale equivalent** if there exists a large
 scale equivalence $f : X \to Y$. -/
-def AreLSREquivalent (ℭ₁ : LargeScaleResemblance X) (ℭ₂ : LargeScaleResemblance Y) : Prop :=
+@[expose] def AreLSREquivalent (ℭ₁ : LargeScaleResemblance X)
+    (ℭ₂ : LargeScaleResemblance Y) : Prop :=
   ∃ f : X → Y, IsLSREquiv ℭ₁ ℭ₂ f
 theorem areLSREquivalent_def (ℭ₁ : LargeScaleResemblance X) (ℭ₂ : LargeScaleResemblance Y) :
     AreLSREquivalent ℭ₁ ℭ₂ ↔ ∃ f : X → Y, IsLSREquiv ℭ₁ ℭ₂ f := Iff.rfl

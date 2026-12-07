@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Deepak Gouda, Hassan Naveed, Salil Kamath, "Parameter-free version of Adaptive Gradient Methods
-for Strongly-Convex Functions", arXiv:2306.06613 (v1), https://arxiv.org/abs/2306.06613. Original
+for Strongly-Convex Functions", arXiv:2306.06613 (v2), https://arxiv.org/abs/2306.06613. Original
 paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ public import Papers.arxiv_2306_06613.MatrixBounds
 /-!
 # SC-AdaGrad Expert Regret Analysis
 
-Formalizes Section 5.3 (Lemmas 4 and 5) of Gouda, Naveed, and Kamath (`arXiv:2306.06613v1`) in
+Formalizes Section 5.3 (Lemmas 4 and 5) of Gouda, Naveed, and Kamath (`arXiv:2306.06613v2`) in
 `namespace Papers.«arxiv-2306.06613»`, proving the one-step preconditioned projection inequality,
 the data-dependent and uniform SC-AdaGrad expert surrogate regret bounds, and a grid-faithful
 counterexample to the unscaled strong-convexity step:

@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahdi Esmaily, Dongjie Jia,
    "Stabilized finite element methods for the time-spectral convection-diffusion equation",
-   arXiv:2305.12038 (v1), https://arxiv.org/abs/2305.12038v1. Original paper copyright (c) 2023
+   arXiv:2305.12038 (v4), https://arxiv.org/abs/2305.12038v4. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 # Appendix D: Composite Algebraic Fit and Exponential Series of $\hat{\omega}$
 
 This module completes the formalization of Appendix D of Esmaily and Jia
-(`arXiv:2305.12038v1`), building on `Papers.arxiv_2305_12038.Asymptotics1DConvective`
+(`arXiv:2305.12038v4`), building on `Papers.arxiv_2305_12038.Asymptotics1DConvective`
 (–) and `Papers.arxiv_2305_12038.Asymptotics1DDiffusive`
 (–): the composite algebraic fit (–), its
 identification with the 1D stabilization parameter `tauMD`, and the exponential power series.
@@ -42,7 +42,7 @@ identification with the 1D stabilization parameter `tauMD`, and the exponential 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.12038v1`, Appendix D):
+* `main.tex` (`arXiv:2305.12038v4`, Appendix D):
   * –: `asympOmegaHatFitC7`, `asympOmegaHatQuadC8`, `asympOmegaHatQuadC9`,
     `asymp_three_mul_beta_a_div_alpha_h`, `asympOmegaHatQuadC8_eq_asympOmegaHatQuadC9`,
     `asympOmegaHatFitC7_linear_term_eq_tauMD`, `asympOmegaHat_series_eq_omegaHat`.

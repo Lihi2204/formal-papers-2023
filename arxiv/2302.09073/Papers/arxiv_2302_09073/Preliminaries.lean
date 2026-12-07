@@ -37,17 +37,18 @@ Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`).
 
 ## Source correspondence
 
-Formalizes Section 2 (`main.tex:490-737`) and `Lemma \ref{lempx}` / `Remark \ref{rempx}`
+Formalizes Section 2 (`main.tex:490-737`) and `Lemma 7.2` / `Remark 7.3`
 (`main.tex:1244-1251`) on canonical `MeasureTheory` / `FractionalMusielakSobolev` carriers.
 
 ## Formalization Notes
 
-* `Remark \ref{rem1}` and `Lemma \ref{lem1}(3),(5)` swap `\widetilde{g}^-` and `\widetilde{g}^+`
+* `Remark 2.4` and `Lemma 2.5(3),(5)` swap `\widetilde{g}^-` and `\widetilde{g}^+`
   and reuse `(g^-, g^+)` instead of `(\widetilde{g}^+, \widetilde{g}^-)` in `(5)`.
-* `Lemma \ref{lem55}` requires monotone radial density `a(x, y, ·)` on `(0, ∞)` when `g^- < 2`.
-* `Proposition \ref{s+}` on `ℝ^d` requires the joint modular derivative or strong
+* `Lemma 2.8` (`(g_{x,y}(\tau) - g_{x,y}(\sigma))(\tau - \sigma) \ge 4 G_{x,y}((\tau - \sigma)/2)`)
+  requires radial density monotonicity `MonotoneOn (a x y) (Ioi 0)` when `g^- < 2`.
+* `Proposition 2.16` on `ℝ^d` requires the joint modular derivative or strong
   `L^{\widehat{G}_x}` convergence.
-* `Lemma \ref{lempx}` omits `(max 1 h_1^+)^{1/h_2^-}` under the `1/h_2(x)`-normalized modular.
+* `Lemma 7.2` omits `(max 1 h_1^+)^{1/h_2^-}` under the `1/h_2(x)`-normalized modular.
 -/
 
 namespace Papers.arxiv_2302_09073
@@ -60,7 +61,7 @@ public section
 
 /-! ### 1. Remark 1, Young's inequality, Lemma 1, Lemma 3, Hölder, and repaired Lemma 2.9 -/
 
-/-- `Remark \ref{rem1}` (first half): diagonal Simonenko ratio bounds for `\widehat{G}_x`. -/
+/-- `Remark 2.4` (first half): diagonal Simonenko ratio bounds for `\widehat{G}_x`. -/
 theorem rem1_diag_simonenko {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus : ℝ} (h : AssumesG14 d s Ω a gMinus gPlus)
@@ -72,7 +73,7 @@ theorem rem1_diag_simonenko {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (F
   have hsim := (hasSimonenkoBounds_iff.1 (h.diagTrace_bounds hx).2.2) t ht
   exact ⟨hlo, by nlinarith [hsim.1], hhi⟩
 
-/-- `Remark \ref{rem1}` (second half, repaired): the complementary function
+/-- `Remark 2.4` (second half, repaired): the complementary function
 `\widetilde{\widehat{G}}_x` satisfies scaling bounds with swapped exponents
 `(g^+ / (g^+ - 1), g^- / (g^- - 1))`. -/
 theorem rem1_complement_repaired {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -96,7 +97,7 @@ theorem rem1_complement_repaired {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace �
   rw [hdiag]
   exact hsc x (mem_univ x)
 
-/-- `Remark \ref{rem1}` (`\Delta_2`-condition): `G_{x,y}`, `\widehat{G}_x`, and
+/-- `Remark 2.4` (`\Delta_2`-condition): `G_{x,y}`, `\widehat{G}_x`, and
 `\widetilde{\widehat{G}}_x` satisfy the `\Delta_2`-condition uniformly on `Ω`. -/
 theorem rem1_delta2 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsOpen Ω)
@@ -148,7 +149,7 @@ theorem rem1_delta2 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
       exact hNx.nComplement
     exact ⟨hsc_x.satisfiesDelta2 hNx h.hg_le, (hcomp_sc x hx).satisfiesDelta2 hNc hcomp_le⟩
 
-/-- Young's inequality `\eqref{2eq95}` for `G_{x,y}` and its complementary function. -/
+/-- Young's inequality `(2.3)` for `G_{x,y}` and its complementary function. -/
 theorem young_ineq {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsOpen Ω)
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -166,7 +167,7 @@ theorem young_ineq {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     rwa [hxy_eq] at this
   exact abs_mul_le_add_nComplement hN τ σ
 
-/-- `Lemma \ref{lem1}(1)`: Simonenko scaling bounds for `G_{x,y}(τ t)` on `Ω ×ˢ Ω`. -/
+/-- `Lemma 2.5(1)`: Simonenko scaling bounds for `G_{x,y}(τ t)` on `Ω ×ˢ Ω`. -/
 theorem lem1_1 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsOpen Ω)
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -186,7 +187,7 @@ theorem lem1_1 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
   rw [hxy_eq] at hsc
   simpa only [mul_comm t τ] using hasScalingBounds_iff.1 hsc t ht τ hτ
 
-/-- `Lemma \ref{lem1}(2)`: Simonenko scaling bounds for `\widehat{G}_x(τ t)` on `Ω`. -/
+/-- `Lemma 2.5(2)`: Simonenko scaling bounds for `\widehat{G}_x(τ t)` on `Ω`. -/
 theorem lem1_2 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsOpen Ω)
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -198,7 +199,7 @@ theorem lem1_2 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
       simonenkoUpper gMinus gPlus τ * diagTrace (twoPointNFunctionOfDensity a) x t :=
   lem1_1 hΩ h hx hx hτ ht
 
-/-- `Lemma \ref{lem1}(3)` (repaired): scaling bounds for `\widetilde{\widehat{G}}_x(τ t)` using
+/-- `Lemma 2.5(3)` (repaired): scaling bounds for `\widetilde{\widehat{G}}_x(τ t)` using
 swapped exponents `(\widetilde{g}^+, \widetilde{g}^-) = (g^+ / (g^+ - 1), g^- / (g^- - 1))`. -/
 theorem lem1_3_repaired {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsOpen Ω)
@@ -214,7 +215,7 @@ theorem lem1_3_repaired {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d
   have hsc := rem1_complement_repaired hΩ h x hx
   simpa only [mul_comm t τ] using hasScalingBounds_iff.1 hsc t ht τ hτ
 
-/-- `Lemma \ref{lem1}(4)`: modular vs Luxemburg norm bounds in `L^{\widehat{G}_x}(Ω)`. -/
+/-- `Lemma 2.5(4)`: modular vs Luxemburg norm bounds in `L^{\widehat{G}_x}(Ω)`. -/
 theorem lem1_4 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus : ℝ} (h : AssumesG14 d s Set.univ a gMinus gPlus)
@@ -229,7 +230,7 @@ theorem lem1_4 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
    MusielakOrliczSpace.musielakIntegral_le_simonenkoUpper_norm h.hg_pos h.hg_le
       h.hasUniformScalingBounds_univ.diagTrace_univ u⟩
 
-/-- `Lemma \ref{lem1}(5)` (repaired): modular vs Luxemburg norm bounds in
+/-- `Lemma 2.5(5)` (repaired): modular vs Luxemburg norm bounds in
 `L^{\widetilde{\widehat{G}}_x}(Ω)` with swapped exponents `(g^+ / (g^+ - 1), g^- / (g^- - 1))`. -/
 theorem lem1_5_repaired {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -254,21 +255,21 @@ theorem lem1_5_repaired {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d
   exact ⟨MusielakOrliczSpace.simonenkoLower_norm_le_musielakIntegral hℓ hℓm hsc u,
     MusielakOrliczSpace.musielakIntegral_le_simonenkoUpper_norm hℓ hℓm hsc u⟩
 
-/-- `Lemma \ref{lem3}`: `‖u‖_{L^Φ(Ω)} ≤ J_Φ(u) + 1` for `u ∈ L^Φ(Ω)`. -/
+/-- `Lemma 2.6`: `‖u‖_{L^Φ(Ω)} ≤ J_Φ(u) + 1` for `u ∈ L^Φ(Ω)`. -/
 theorem lem3 {X : Type*} [MeasurableSpace X] {Φ : X → ℝ → ℝ} [Fact (IsGenNFunction Φ)]
     {μ : Measure X} (u : MusielakOrliczSpace ℝ Φ μ)
     (hu : Integrable (fun x ↦ Φ x ‖u x‖) μ) :
     ‖u‖ ≤ musielakIntegral Φ u μ + 1 :=
   MusielakOrliczSpace.norm_le_musielakIntegral_add_one u hu
 
-/-- `Lemma \ref{lemhol}` (`\eqref{2eq96}`): Hölder's inequality on Musielak--Orlicz spaces. -/
+/-- `Lemma 2.7` (`(2.6)`): Hölder's inequality on Musielak--Orlicz spaces. -/
 theorem lemhol {X : Type*} [MeasurableSpace X] {Φ : X → ℝ → ℝ} [Fact (IsGenNFunction Φ)]
     {μ : Measure X} (u : MusielakOrliczSpace ℝ Φ μ)
     (v : MusielakOrliczSpace ℝ (genComplement Φ) μ) :
     |∫ x, u x * v x ∂μ| ≤ 2 * ‖u‖ * ‖v‖ :=
   MusielakOrliczSpace.abs_integral_mul_le u v
 
-/-- Elementary core for repaired `Lemma \ref{lem55}` when the radial density `a` is nondecreasing
+/-- Elementary core for repaired `Lemma 2.8` when the radial density `a` is nondecreasing
 on `(0, ∞)`. -/
 private lemma four_nFunctionOfDensity_half_sub_le {a : ℝ → ℝ} (ha : IsNFunctionDensity a)
     (hmono : MonotoneOn a (Ioi 0)) (τ σ : ℝ) :
@@ -413,7 +414,7 @@ private lemma four_nFunctionOfDensity_half_sub_le {a : ℝ → ℝ} (ha : IsNFun
         rw [genFlux_neg, genFlux_neg]; ring
       rwa [h_lhs, h_rhs] at h_res
 
-/-- `Lemma \ref{lem55}` (repaired): monotonicity of the radial density `a(x, y, ·)` on `(0, ∞)`
+/-- `Lemma 2.8` (repaired): monotonicity of the radial density `a(x, y, ·)` on `(0, ∞)`
 ensures `4 G_{x,y}((τ - σ)/2) ≤ (g_{x,y}(τ) - g_{x,y}(σ)) (τ - σ)` for all `τ, σ ∈ ℝ`. -/
 theorem lem55_repaired {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -437,7 +438,7 @@ theorem lem55_repaired {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d)
 
 /-! ### 2. Remark 2, Lemma 2, Lemma Aux, weak derivative, `(S_+)` property, and joint norm -/
 
-/-- `Remark \ref{rem2}` (and Section 2.2): under `(g_1)-(g_4)`, both `L^{\widehat{G}_x}(Ω)` and
+/-- `Remark 2.9` (and Section 2.2): under `(g_1)-(g_4)`, both `L^{\widehat{G}_x}(Ω)` and
 `W^{s, G_{x,y}}(Ω)` are separable and reflexive Banach spaces. -/
 theorem rem2_banach_separable_reflexive {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -462,7 +463,7 @@ theorem rem2_banach_separable_reflexive {d : ℕ} {s : ℝ} {Ω : Set (Euclidean
   · exact FractionalMusielakSobolev.separableSpace h.hg_pos h.hg_le hsc
   · exact FractionalMusielakSobolev.surjective_inclusionInDoubleDual h.hg_lo h.hg_le hsc
 
-/-- `Lemma \ref{lem2}(1)`: Gagliardo modular vs Gagliardo seminorm bounds in `W^{s, G}(Ω)`. -/
+/-- `Lemma 2.10(1)`: Gagliardo modular vs Gagliardo seminorm bounds in `W^{s, G}(Ω)`. -/
 theorem lem2_1 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus : ℝ} (h : AssumesG14 d s Set.univ a gMinus gPlus)
@@ -479,7 +480,7 @@ theorem lem2_1 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
    FractionalMusielakSobolev.fracGagliardoIntegral_le_simonenkoUpper_seminorm h.hg_pos h.hg_le
       h.hasUniformScalingBounds_univ u⟩
 
-/-- `Lemma \ref{lem2}(2)`: Simonenko scaling bounds `(g^-_*, g^+_*)` for `\widehat{G}_x^*`. -/
+/-- `Lemma 2.10(2)`: Simonenko scaling bounds `(g^-_*, g^+_*)` for `\widehat{G}_x^*`. -/
 theorem lem2_2 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsOpen Ω)
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus : ℝ} (h : AssumesG14 d s Ω a gMinus gPlus) (hs_hi : s * gPlus < (d : ℝ))
@@ -501,7 +502,7 @@ theorem lem2_2 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ 
   rw [hdiag] at hsc
   simpa only [mul_comm t τ] using hasScalingBounds_iff.1 hsc t ht τ hτ
 
-/-- `Lemma \ref{lem2}(3)`: modular vs Luxemburg norm bounds in `L^{\widehat{G}_x^*}(Ω)`. -/
+/-- `Lemma 2.10(3)`: modular vs Luxemburg norm bounds in `L^{\widehat{G}_x^*}(Ω)`. -/
 theorem lem2_3 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus : ℝ} (h : AssumesG14 d s Set.univ a gMinus gPlus) (hs_hi : s * gPlus < (d : ℝ))
@@ -529,7 +530,7 @@ theorem lem2_3 {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
   exact ⟨MusielakOrliczSpace.simonenkoLower_norm_le_musielakIntegral hℓ hℓm hsc u,
     MusielakOrliczSpace.musielakIntegral_le_simonenkoUpper_norm hℓ hℓm hsc u⟩
 
-/-- `Lemma \ref{Aux}`: existence of an auxiliary generalized $N$-function `\widehat{R}_x` with
+/-- `Lemma 2.14`: existence of an auxiliary generalized $N$-function `\widehat{R}_x` with
 exponents `1 < r^- ≤ r^+ < g^-_* / g^+`, condition `(\mathcal{B}_f)`, and
 `\lim_{t → ∞} \widehat{R}_x(\widehat{G}_x(k t)) / \widehat{G}_x^*(t) = 0` for each `x ∈ Ω`. -/
 theorem lemAux {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsOpen Ω)
@@ -619,7 +620,7 @@ theorem lemAux {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ 
       _ = (r⁻¹ * (Φx k) ^ r * M₀ ^ gStar) * t ^ (gPlus * r - gStar) := by
           rw [← Real.rpow_sub ht_pos]
 
-/-- Uniform version of `Lemma \ref{Aux}` under `(\mathcal{B}_f)` and `s * g^+ < d`, giving
+/-- Uniform version of `Lemma 2.14` under `(\mathcal{B}_f)` and `s * g^+ < d`, giving
 `EssentialSlowGrowthOn Ω (fun x t ↦ R x (\widehat{G}_x t)) \widehat{G}_x^*` as needed in Sec 4. -/
 theorem lemAux_uniform {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsOpen Ω)
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -669,7 +670,7 @@ theorem lemAux_uniform {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d)
   rw [hdiag] at hle
   exact hle
 
-/-- Weak derivative `\eqref{2eq85}` of `J_{s, G_{x,y}}`: `HasFDerivAt` and equality with the
+/-- Weak derivative `(2.13)` of `J_{s, G_{x,y}}`: `HasFDerivAt` and equality with the
 two-point fractional Laplacian pairing. -/
 theorem weak_diff_gagliardo {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -692,7 +693,7 @@ theorem weak_diff_gagliardo {d : ℕ} {s : ℝ}
         h.hasUniformSimonenkoBounds_univ u
   · simp only [fracGagliardoFDeriv_apply, twoPointFlux_def]
 
-/-- `Proposition \ref{s+}` (repaired — joint modular form): weak convergence plus nonpositive
+/-- `Proposition 2.16` (repaired — joint modular form): weak convergence plus nonpositive
 `limsup` of `⟨J'_{joint}(u_n), u_n - u⟩` implies strong convergence in `W^{s, G}(Ω)`. -/
 theorem prop_s_plus_repaired_joint {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -712,7 +713,7 @@ theorem prop_s_plus_repaired_joint {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace
     h.hg_lo h.hg_le h.hasUniformSimonenkoBounds_univ hw
     fun ε hε ↦ (hlim (ε / 2) (half_pos hε)).mono fun _ hn ↦ hn.trans_lt (half_lt_self hε)
 
-/-- `Proposition \ref{s+}` (repaired — Gagliardo + strong `L^{\widehat{G}_x}` form): weak
+/-- `Proposition 2.16` (repaired — Gagliardo + strong `L^{\widehat{G}_x}` form): weak
 convergence in `W^{s,G}(Ω)` plus strong convergence in `L^{\widehat{G}_x}(Ω)` and nonpositive
 `limsup` of `⟨J'_{s,G}(u_n), u_n - u⟩` implies strong convergence in `W^{s, G}(Ω)`. -/
 theorem prop_s_plus_repaired_of_strong {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -734,8 +735,8 @@ theorem prop_s_plus_repaired_of_strong {d : ℕ} {s : ℝ} {Ω : Set (EuclideanS
     h.isGenNFunctionDensity_univ h.hg_lo h.hg_le h.hasUniformSimonenkoBounds_univ hw hstrong
     fun ε hε ↦ (hlim (ε / 2) (half_pos hε)).mono fun _ hn ↦ hn.trans_lt (half_lt_self hε)
 
-/-- Joint modular `\eqref{2eq7}`, joint Luxemburg norm `\eqref{2eq6}`, `Remark \ref{norm}`,
-`Lemma \ref{3.5}` `\eqref{equivalence}`, and `Lemma \ref{rho}`. -/
+/-- Joint modular `(3.1)`, joint Luxemburg norm `(3.2)`, `Remark 3.1`,
+`Lemma 3.2` `(3.3)`, and `Lemma 3.3`. -/
 theorem joint_norm_properties {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus : ℝ} (h : AssumesG14 d s Set.univ a gMinus gPlus)
@@ -754,7 +755,7 @@ theorem joint_norm_properties {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ 
     u.jointModular_le_simonenkoUpper_jointLuxemburgNorm h.hg_pos h.hg_le
       h.hasUniformScalingBounds_univ⟩
 
-/-- `Lemma \ref{lempx}` (`\cite[Lemma A.1]{M61}`, repaired): under the `1 / h₂(x)`-normalized
+/-- `Lemma 7.2` (`\cite[Lemma A.1]{M61}`, repaired): under the `1 / h₂(x)`-normalized
 modular `\widehat{B}_x(t) = (h₂(x))^{-1} |t|^{h₂(x)}` from `main.tex:1247`, variable-exponent
 power composition satisfies
 `‖|u|^{h₁}‖_{L^{h₂}} ≤ (max 1 h₁^+)^{1 / h₂^-} (‖u‖^{h₁^-}_{L^{h₁ h₂}} + ‖u‖^{h₁^+}_{L^{h₁ h₂}})`.
@@ -773,7 +774,7 @@ theorem lempx_repaired {X : Type*} [MeasurableSpace X] {μ : Measure X}
   norm_rpow_le_add hh₁_meas hh₂_meas hh₁_lo hh₁_bd hh₂_lo hh₂_bd hh₁₂
     (MusielakOrliczSpace.memGenMusielakOrlicz u)
 
-/-- `Remark \ref{rempx}`: `B_x(t) = (h₂(x))^{-1} |t|^{h₂(x)}` is a generalized $N$-function
+/-- `Remark 7.3`: `B_x(t) = (h₂(x))^{-1} |t|^{h₂(x)}` is a generalized $N$-function
 satisfying `(\mathcal{B}_f)` and scaling bounds (hence `\Delta_2`). -/
 theorem rempx {X : Type*} [MeasurableSpace X] {h₂ : X → ℝ} {r_lo r_hi : ℝ}
     (hr_lo : 1 < r_lo) (hlo_hi : r_lo ≤ r_hi) (hp_meas : Measurable h₂)

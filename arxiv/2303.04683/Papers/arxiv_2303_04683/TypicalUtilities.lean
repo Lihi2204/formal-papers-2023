@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Zhao, Xinyu Zhou, Yang Li, Liangxin
    Qian, "Optimizing Utility-Energy Efficiency for the Metaverse over Wireless Networks under
-   Physical Layer Security", arXiv:2303.04683 (v1), https://arxiv.org/abs/2303.04683. Original
+   Physical Layer Security", arXiv:2303.04683 (v2), https://arxiv.org/abs/2303.04683. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import Mathlib.Topology.Order.DenselyOrdered
 
 This module formalizes Section 7.1, Appendix E.2, Footnote 7, and Lemma 9
 (`\label{lemma-quasiconvex}` in Appendix C.1 and its proof in Appendix D.1) of
-`arXiv:2303.04683v1`:
+`arXiv:2303.04683v2`:
 1. **Typical Metaverse Utilities and Heterogeneous Mixes (§7.1, App. E.2)**: Type 1 (`type1Utility`,
    `type1UtilityShifted`, Eq. 29), Type 2 (`type2Utility`, `type2UtilityShifted`, Eq. 30), and
    Type 3 (`type3Utility`, `type3UtilityShifted`, Eq. 31) utilities, strict concavity on

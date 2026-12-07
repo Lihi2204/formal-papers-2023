@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Yuchen Ding, Wenguang Zhai, and Lilu Zhao,
    "On a conjecture of Ramírez Alfonsín and Skałba II",
-   arXiv:2309.09796 (v1), https://arxiv.org/abs/2309.09796v1.
+   arXiv:2309.09796 (v2), https://arxiv.org/abs/2309.09796v2.
    Copyright (c) 2023 Yuchen Ding, Wenguang Zhai, and Lilu Zhao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -22,12 +22,12 @@ import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-!
-# Minor-Arc Estimates and Mean Value of the Pair Exponential Sum (`arXiv:2309.09796v1`)
+# Minor-Arc Estimates and Mean Value of the Pair Exponential Sum (`arXiv:2309.09796v2`)
 
 Pointwise minor-arc cancellation for the prime exponential sum $f(\alpha)$, the $L^1$ mean-value
 estimate for $h(-\alpha)$, and the resulting minor-arc integral bound from Section 3 of Yuchen Ding,
 Wenguang Zhai, and Lilu Zhao, *On a conjecture of Ramírez Alfonsín and Skałba II*
-(`arXiv:2309.09796v1`, `main.tex`).
+(`arXiv:2309.09796v2`, `main.tex`).
 
 ## Main declarations
 

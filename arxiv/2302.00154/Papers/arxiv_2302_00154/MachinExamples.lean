@@ -58,13 +58,13 @@ $x = 1 / 42$, and $x = 9 / 550$.
 
 `Machin-three-issues-final.tex` (`arXiv:2302.00154v2`,
 Sections 3.3–3.4, lines 956–1131):
-* Section 3.3 unit-ball reflection (`\label{eq:jj'}`, `\label{eq:atant}`, lines 956–971):
+* Section 3.3 unit-ball reflection (Equations (29) and (30), lines 956–971):
   `machinUnitJ`, `abs_machinRat_machinUnitJ_lt_one`, `arctan_machinRat_machinUnitJ`,
   `machin_machine_unit_ball_reduction`, `machin_unit_ball_reduction_can_vanish`,
   `machinFlip_negated_coeff_not_rat_mul_pi`.
 * Section 3.4 sporadic powers-of-two list (lines 996–1022, items 3–7, 9–10):
   `machin_example_sporadic_three` through `machin_example_sporadic_ten`.
-* `\label{eq:GI2}` and Gaussian-integer identities (lines 1042–1063):
+* Equation (32) and Gaussian-integer identities (lines 1042–1063):
   `gaussianInt_check_gi`, `gaussianInt_check_gi2`, `two_term_machin_of_gaussianInt`,
   `machin_example_gi2`, `isRationalMachinFormula_gi2`.
 * Higher-order small-measure examples at $x = 1 / 28$, $x = 1 / 42$, $x = 9 / 550$

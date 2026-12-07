@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes the final part of Section 9.4 (`\label{t9.14}`, equations `(9.130)`–`(9.160)`,
 compiled `DKSTP-2.tex` lines 2697–2738) of Daizhan Cheng, *From DK-STP to Non-square General
-Linear Algebras and General Linear Groups*, `arXiv:2305.19794v1`, under standard Lean axioms.
+Linear Algebras and General Linear Groups*, `arXiv:2305.19794v2`, under standard Lean axioms.
 
 ## Main declarations
 

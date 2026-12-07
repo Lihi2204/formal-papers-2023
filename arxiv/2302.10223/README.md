@@ -1,5 +1,7 @@
 # The Theory of Functional Connections on Vector Spaces (`arXiv:2302.10223`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All statements, support matrices, matrix inverses, finite-field arithmetic tables, and constrained-expression verifications in the compiled source `main.tex` (`arXiv:2302.10223`, submitted 2023-02-20) hold as stated when read with standard mathematical conventions:
@@ -13,7 +15,7 @@ All statements, support matrices, matrix inverses, finite-field arithmetic table
 - **Title**: *The Theory of Functional Connections on Vector Spaces*
 - **Author**: Carl Leake
 - **Copyright**: Copyright © 2023 Carl Leake (retained under the Creative Commons license; no separate copyright notice is supplied in the source LaTeX manuscript)
-- **Source**: <https://arxiv.org/abs/2302.10223> (`arXiv:2302.10223`, submitted 2023-02-20; staged LaTeX source `main.tex`)
+- **Source**: <https://arxiv.org/abs/2302.10223> (`arXiv:2302.10223v3`, submitted 2023-02-20; staged LaTeX source `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The source work is provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2302_10223.lean`, all submodules under `Papers/arxiv_2302_10223/`, and `README.md`) is an AI-generated formalization adapted from the source preprint, translating and formalizing its mathematical definitions, general theorems, and worked examples in Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.

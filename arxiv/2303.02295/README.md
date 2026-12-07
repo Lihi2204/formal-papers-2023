@@ -1,5 +1,7 @@
 # Some identities on degenerate hyperbolic functions arising from $p$-adic integrals on $\mathbb{Z}_p$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Taekyun Kim, Dae San Kim, and Hye Kyung Kim, *"Some identities on degenerate hyperbolic functions arising from $p$-adic integrals on $\mathbb{Z}_p$"*, `arXiv:2303.02295v1` (`main.tex`).
 
 All definitions, propositions, and theorems in Sections 1–2 of the paper are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with two domain repairs in Sections 1 and 2 documented below under `## Formalization Notes`; Section 3 (`main.tex`, lines 509–513) is a prose-only conclusion containing no mathematical claims.

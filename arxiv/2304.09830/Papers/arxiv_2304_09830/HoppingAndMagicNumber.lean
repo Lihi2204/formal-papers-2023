@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksander J. Cianciara, Zachary Coleman,
    S. James Gates, Youngik Tom Lee, Ziyang Zhang, "$\cal N$=2 SUSY and the
-   Hexipentisteriruncicantitruncated 7-Simplex", arXiv:2304.09830 (v1),
-   https://arxiv.org/abs/2304.09830v1. Original paper copyright (c) 2023 the author(s), licensed
+   Hexipentisteriruncicantitruncated 7-Simplex", arXiv:2304.09830 (v2),
+   https://arxiv.org/abs/2304.09830v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import all Papers.arxiv_2304_09830.SupermultipletDefs
 /-!
 # Hopping Operators, Coset Partitions, the $\mathcal{R}_{16}$ No-Go Theorem, and the Magic Number
 
-Formalizes Section 3 and Table 6 of `arXiv:2304.09830v1` under standard Lean axioms:
+Formalizes Section 3 and Table 6 of `arXiv:2304.09830v2` under standard Lean axioms:
 - Coxeter $BC(d)$ cardinality, `bkWeight_injective`, unique lightest weights, hopper/jumper
   identities, universal holoraumy commutators (repaired factor `4`), and `ℤ`/`ℂ` counterexamples.
 - `ranaSubgroupMulEquiv`, 3-fold Kronecker matrices in $S_8$, coset realizations and Garden algebras

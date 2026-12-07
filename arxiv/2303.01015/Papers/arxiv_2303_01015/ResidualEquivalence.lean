@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Pradovera, "Toward a certified
-   greedy Loewner framework with minimal sampling", arXiv:2303.01015v2,
-   https://arxiv.org/abs/2303.01015v2, DOI: https://doi.org/10.1007/s10444-023-10091-7. Original
+   greedy Loewner framework with minimal sampling", arXiv:2303.01015v3,
+   https://arxiv.org/abs/2303.01015v3, DOI: https://doi.org/10.1007/s10444-023-10091-7. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -77,7 +77,7 @@ All local declarations live in `namespace Papers.arxiv_2303_01015`:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2303.01015v2` (`paper.tex`),
+Corresponds to `arXiv:2303.01015v3` (`paper.tex`),
 Section 3:
 
 * `\label{eq:statesurr}`: `barycentricStateSurrogate`, `barycentricStateSurrogate_support`,

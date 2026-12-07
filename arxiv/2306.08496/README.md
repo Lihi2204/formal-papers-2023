@@ -1,5 +1,7 @@
 # Positive Fixed Points of Hammerstein Operators with Degenerate Kernel and Gibbs Measures (`arXiv:2306.08496v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of I. M. Mavlonov, Kh. N. Khushvaktov, G. P. Arzikulov, and F. H. Haydarov,
 *On positive fixed points of operator of Hammerstein type with degenerate kernel and Gibbs
 Measures* (`arXiv:2306.08496v1`).
@@ -7,8 +9,7 @@ Measures* (`arXiv:2306.08496v1`).
 > **Refutation notice:** Section 5, Theorem 1 `(ii)` (`main.tex:512`,
 > `arXiv:2306.08496v1`), which asserts that $H_3$ has *two* positive fixed points at the critical
 > threshold $a = \frac{35(44+15\pi)}{318}b$, is false ($N_{\mathrm{fix}}^+(H_3) = 1 \ne 2$). See
-> `## Refuted Key Results` and `## Formalization Notes` below for the formal disproofs and sharp
-> boundary characterization.
+> `## Formalization Notes` below for the formal disproofs and sharp boundary characterization.
 
 ## Source & Attribution
 
@@ -19,64 +20,6 @@ Measures* (`arXiv:2306.08496v1`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Section 5, Theorem 1 `(ii)` (`main.tex:512`, `arXiv:2306.08496v1`)**:
-  Claims that for $a > 0$, $b > 0$, and $a = \frac{35(44+15\pi)}{318}b$, there exist two positive
-  fixed points of $H_3$. Disproved under standard Lean axioms by
-  `Papers.arxiv_2306_08496.hammerstein3_trigKernel_ncard_ne_two_of_eq` (with standing-hypothesis
-  non-vacuity witness `Papers.arxiv_2306_08496.exists_trigKernel_critical_params`), and
-  sharpened to a unique positive fixed point ($N_{\mathrm{fix}}^+(H_3) = 1$) in
-  `Papers.arxiv_2306_08496.hammerstein3_trigKernel_unique_of_eq` and
-  `Papers.arxiv_2306_08496.hammerstein3_trigKernel_ncard_eq_one_of_eq`. See
-  `### Formalization Notes` below.
-  No subsequent theorem in `main.tex` depends on Section 5, Theorem 1 `(ii)`,
-  so every other theorem, proposition, and lemma in the paper is formalized in full.
-
-### Formalization Notes
-
-Two statement discrepancies in Section 5 of the compiled LaTeX source
-(`main.tex`, `arXiv:2306.08496v1`) are resolved and accompanied by
-formal counterexamples under standard Lean axioms:
-
-1. **Variable ordering in the trigonometric degenerate kernel (`main.tex:503`, `arXiv:2306.08496v1`)**:
-   In Section 3 (`main.tex:347–358`), the rank-two Hammerstein operator is defined as
-   $$(H_3 f)(t) = \int_0^1 (\varphi_1(t)\psi_1(u) + \varphi_2(t)\psi_2(u)) f^3(u)\,du,$$
-   with cubic coefficients $\alpha_{11} = \int_0^1 \psi_1(u)\varphi_1^3(u)\,du$, etc., so that any
-   fixed point takes the form $f(t) = c_1 \varphi_1(t) + c_2 \varphi_2(t)$ (equation `(3.3)`,
-   `main.tex:392`). In Section 5, `main.tex:503` displays
-   $$\tilde{K}(t, u; a, b) = \zeta_1(u) F_1(t; a, b) + \zeta_2(u) F_2(t; a, b),$$
-   whereas the subsequent integral evaluations (`main.tex:517–525`) compute
-   $a_{11} = \int_0^1 F_1(u; a, b)\zeta_1^3(u)\,du$, etc., and the explicit fixed point in Section 5,
-   Theorem 1 `(i)` (`main.tex:509`) is a linear combination of $\zeta_1(t)$ and $\zeta_2(t)$,
-   matching the transposed kernel
-   $$K^*(t, u; a, b) = \zeta_1(t) F_1(u; a, b) + \zeta_2(t) F_2(u; a, b).$$
-   In `Papers/arxiv_2306_08496/TrigonometricKernel.lean`, both kernels are defined (`tildeKernel`
-   and `trigKernel`, related by `tildeKernel_apply_swap`),
-   `Papers.arxiv_2306_08496.hammerstein3_tildeKernel_symmetricFixedPoint_ne` proves that for all
-   $a > 0, b > 0$ the displayed function `symmetricFixedPoint a b` is not a fixed point of $H_3$
-   for the literal `tildeKernel a b`, and all Section 5 fixed-point and Gibbs-measure theorems are
-   proved for `trigKernel` ($K^*(t, u; a, b)$).
-
-2. **Critical-threshold fixed-point count in Section 5, Theorem 1 `(ii)` (`main.tex:512, 539–540`, `arXiv:2306.08496v1`)**:
-   For $a > 0$, $b > 0$, and $a = \frac{35(44 + 15\pi)}{318} b$, Section 5, Theorem 1 `(ii)`
-   states that there exist *exactly two* positive fixed points of $H_3$. In the proof
-   (`main.tex:539`), the discriminant of the quadratic factor
-   $a_{22}\xi^2 + (3a_{21} - a_{11})\xi + a_{22}$ is written as
-   $(3a_{21} - a_{11} - 2a_{22})(3a_{21} - a_{11} + a_{22})$ instead of
-   $(3a_{21} - a_{11} - 2a_{22})(3a_{21} - a_{11} + 2a_{22})$. At the critical threshold
-   $a = \frac{35(44 + 15\pi)}{318} b$, the vanishing factor is $3a_{21} - a_{11} + 2a_{22} = 0$
-   (`Papers.arxiv_2306_08496.trig_linear_add_two_a22_eq`), giving $3a_{21} - a_{11} = -2a_{22}$,
-   so the quadratic factor becomes $a_{22}(\xi - 1)^2$ and its double root $\xi = 1$ coincides with
-   the root $\xi_2 = 1$ of $P_4(\xi) = (\xi - 1)(\xi + 1)(a_{22}\xi^2 + (3a_{21} - a_{11})\xi + a_{22})$.
-   Thus $P_4(\xi) = a_{22}(\xi + 1)(\xi - 1)^3$ has only **one** positive root ($\xi = 1$, of
-   multiplicity $3$), and $H_3$ has a **unique** nontrivial positive fixed point ($N_{\mathrm{fix}}^+(H_3) = 1 \ne 2$).
-   This is formally established under standard Lean axioms by
-   `Papers.arxiv_2306_08496.exists_trigKernel_critical_params`,
-   `Papers.arxiv_2306_08496.hammerstein3_trigKernel_unique_of_eq`,
-   `Papers.arxiv_2306_08496.hammerstein3_trigKernel_ncard_eq_one_of_eq`, and
-   `Papers.arxiv_2306_08496.hammerstein3_trigKernel_ncard_ne_two_of_eq`.
 
 ## Scope & Verification Status
 
@@ -189,3 +132,5 @@ Measures* (`arXiv:2306.08496v1`, 2023-06-14).
   - `Papers.arxiv_2306_08496.hammerstein3_trigKernel_ncard_ne_two_of_eq` establishes
     $N_{\mathrm{fix}}^+(H_3) \ne 2$ for every $(a, b)$ satisfying the hypotheses of Section 5,
     Theorem 1 `(ii)`.
+  - No subsequent theorem in `main.tex` depends on Section 5, Theorem 1 `(ii)`,
+    so every other theorem, proposition, and lemma in the paper is formalized in full.

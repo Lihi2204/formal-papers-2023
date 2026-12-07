@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 
 Repaired inner-loop client drift bounds (with consensus reference point `x̄^t` under `σ_g^2` as well
 as direct client-point bounds under gradient homogeneity `β`) and full-round client update energy
-bounds for `DFedSAM-MGS` in `arXiv:2302.04083v1` (*Improving the Model Consistency of Decentralized
+bounds for `DFedSAM-MGS` in `arXiv:2302.04083v2` (*Improving the Model Consistency of Decentralized
 Federated Learning*).
 
 ## Main declarations
@@ -35,7 +35,7 @@ Federated Learning*).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2302.04083v1`):
+From `main.tex` (`arXiv:2302.04083v2`):
 
 * Repaired Lemma `\label{y_x_delta}` (`main.tex:799-853`) and full-round drift input to Lemmas
   `\label{bounded_e_x}` and `\label{bounded_e_x_MG}` (`main.tex:893-895, 965-967`):
@@ -44,7 +44,7 @@ From `main.tex` (`arXiv:2302.04083v1`):
 
 ## Formalization notes
 
-In `arXiv:2302.04083v1`, the proof of Lemma `\label{y_x_delta}` (`main.tex:799-853`) invokes a
+In `arXiv:2302.04083v2`, the proof of Lemma `\label{y_x_delta}` (`main.tex:799-853`) invokes a
 two-point bounded-variance inequality, applies `σ_g^2` across distinct client points `x^t(i)`
 instead of a common consensus point `x̄^t`, and invokes Lemma `\label{lemma:deltadrift}` on
 unit-normalized SAM perturbations. Here `localIterMSE_le`, `perturbedLocalIterMSE_le_expanded`, and

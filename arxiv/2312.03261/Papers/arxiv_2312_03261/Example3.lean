@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2312_03261.IncompleteGamma.BoundsAndMellin
 
 This module formalizes the rational cosecant Kuznetsov kernel family, Example 3, Corollary 1,
 and the associated sharpness counterexamples of Alexey Kuznetsov, *Series expansions for the
-Riemann zeta function* (`arXiv:2312.03261v1`), working under standard Lean axioms.
+Riemann zeta function* (`arXiv:2312.03261v2`), working under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,14 +42,14 @@ Riemann zeta function* (`arXiv:2312.03261v1`), working under standard Lean axiom
 ## Source correspondence
 
 * Section 2, Example 3, Corollary 1, and the rational cosecant kernel setup of Example 4
-  (lines 460–505) of `arXiv:2312.03261v1`.
+  (lines 460–505) of `arXiv:2312.03261v2`.
 
 ## Formalization notes
 
-* In `arXiv:2312.03261v1`, Section 2, Theorem 1(ii), uniform convergence holds on compact subsets
+* In `arXiv:2312.03261v2`, Section 2, Theorem 1(ii), uniform convergence holds on compact subsets
   of `1 - a < Re s < a`, not uniformly on the whole open strip
   (`not_tendstoUniformlyOn_cosecHalf_openStrip`).
-* In `arXiv:2312.03261v1`, Section 2, Example 4, the kernel `g(z) = π r / sin(π r z)` satisfies
+* In `arXiv:2312.03261v2`, Section 2, Example 4, the kernel `g(z) = π r / sin(π r z)` satisfies
   Theorem 1's condition `a = 1 / r > 1 / 2` only for `0 < r < 2`, and fails at `r = 2`
   (`not_isKuznetsovKernel_ratCosec_two`).
 -/
@@ -418,7 +418,7 @@ private lemma im_log_pi_add_u_add_two_log (u : ℂ) (n : ℕ) :
   simp only [Complex.add_im, Complex.mul_im, Complex.re_ofNat, Complex.im_ofNat, hpi, hn,
     mul_zero, zero_mul, add_zero, zero_add]
 
-/-- **Corollary 1** of `arXiv:2312.03261v1` on the universal logarithmic sheet (`|Im u| < 3π / 2`)
+/-- **Corollary 1** of `arXiv:2312.03261v2` on the universal logarithmic sheet (`|Im u| < 3π / 2`)
 for `completedRiemannZeta s` and `-1 < Re s < 2`, `s ≠ 0, 1`. -/
 theorem corollary_1_log {u s : ℂ} (hu : |u.im| < 3 * Real.pi / 2)
     (hs_lo : -1 < s.re) (hs_hi : s.re < 2) (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
@@ -481,7 +481,7 @@ theorem corollary_1_log {u s : ℂ} (hu : |u.im| < 3 * Real.pi / 2)
   push_cast
   ring
 
-/-- **Corollary 1** of `arXiv:2312.03261v1` in explicit `π^{-s/2} Γ(s/2) ζ(s)` form on the
+/-- **Corollary 1** of `arXiv:2312.03261v2` in explicit `π^{-s/2} Γ(s/2) ζ(s)` form on the
 universal logarithmic sheet (`|Im u| < 3π / 2`), for `-1 < Re s < 2` and `s ≠ 0, 1`. -/
 theorem corollary_1_zeta_log {u s : ℂ} (hu : |u.im| < 3 * Real.pi / 2)
     (hs_lo : -1 < s.re) (hs_hi : s.re < 2) (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
@@ -514,7 +514,7 @@ theorem corollary_1_zeta_log {u s : ℂ} (hu : |u.im| < 3 * Real.pi / 2)
   rw [h1, ← h2]
   exact corollary_1_log hu hs_lo hs_hi hs0 hs1
 
-/-- Principal-branch **Corollary 1** of `arXiv:2312.03261v1` for `τ ∈ Complex.slitPlane` and
+/-- Principal-branch **Corollary 1** of `arXiv:2312.03261v2` for `τ ∈ Complex.slitPlane` and
 `-1 < Re s < 2`, `s ≠ 0, 1`, with `completedRiemannZeta s` on the left-hand side. -/
 theorem corollary_1 {τ s : ℂ} (hτ : τ ∈ Complex.slitPlane)
     (hs_lo : -1 < s.re) (hs_hi : s.re < 2) (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
@@ -560,7 +560,7 @@ theorem corollary_1 {τ s : ℂ} (hτ : τ ∈ Complex.slitPlane)
         Complex.log (Real.pi : ℂ) - Complex.log τ by ring]
   simpa only [hpow1, hpow2, hexp1, hexp2, hq1, hq2] using hlog
 
-/-- Principal-branch **Corollary 1** of `arXiv:2312.03261v1` in explicit
+/-- Principal-branch **Corollary 1** of `arXiv:2312.03261v2` in explicit
 `π^{-s/2} Γ(s/2) ζ(s)` form for `τ ∈ Complex.slitPlane` and `-1 < Re s < 2`, `s ≠ 0, 1`. -/
 theorem corollary_1_zeta {τ s : ℂ} (hτ : τ ∈ Complex.slitPlane)
     (hs_lo : -1 < s.re) (hs_hi : s.re < 2) (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
@@ -582,7 +582,7 @@ theorem corollary_1_zeta {τ s : ℂ} (hτ : τ ∈ Complex.slitPlane)
   exact corollary_1 hτ hs_lo hs_hi hs0 hs1
 
 /-- Counterexample refuting the open-strip uniform convergence claim of Theorem 1(ii) in
-`arXiv:2312.03261v1`: for Example 3 (`g(z) = (π / 2) / sin(π z / 2)`, `a = 2`, `u = 0`), the
+`arXiv:2312.03261v2`: for Example 3 (`g(z) = (π / 2) / sin(π z / 2)`, `a = 2`, `u = 0`), the
 series `∑' n, h(1 - s, π (n + 1)^2)` does not converge uniformly on the open strip
 `{s : ℂ | -1 < Re s ∧ Re s < 2}`, since its partial sums blow up like the harmonic series as
 `s → 2⁻` along the real axis. -/

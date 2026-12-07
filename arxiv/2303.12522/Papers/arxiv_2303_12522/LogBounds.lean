@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
 # Uniform Logarithmic Temperature Bounds for Approximations (`arXiv:2303.12522`)
 
-This module formalizes Lemma 4.7 (`\label{logarytmy}`) of Bies and Cieślak (`arXiv:2303.12522`),
+This module formalizes Lemma 4.7 of Bies and Cieślak (`arXiv:2303.12522`),
 proving uniform `n`-independent bounds on the logarithmic approximate temperatures
 `τ_n = log θ_n ∈ L^∞(0, T; H¹(a, b))` and their dual time derivatives
 `τ_{n,t} ∈ L^∞(0, T; (H¹(a, b))^*)` via the `W^{2,2}` Neumann cubic cancellation
@@ -43,7 +43,7 @@ proving uniform `n`-independent bounds on the logarithmic approximate temperatur
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.3, Lemma 4.7 (`\label{logarytmy}`): uniform estimates on `log θ_n` and
+  * Section 4.3, Lemma 4.7: uniform estimates on `log θ_n` and
     `(log θ_n)_t`.
 
 -/
@@ -527,7 +527,7 @@ private lemma w1p_norm_le_of_l1_and_grad_lbd {a b M₁ M₂ : ℝ} (hab : a < b)
     exact le_of_sq_le_sq hsq (mul_nonneg (Real.sqrt_nonneg _) hMinf_nn)
   exact (W1p.norm_le_norm_value_add_norm_gradient u).trans (add_le_add hval_le hgrad)
 
-/-- **Lemma 4.7 (`\label{logarytmy}`), data-parameterized form:**
+/-- **Lemma 4.7, data-parameterized form:**
 Given uniform bounds `E₀` on `∫_a^b θ_n(t)` and `C_unif` on `‖u_{n,t}(t)‖_{H¹₀}`, any
 logarithmic heat data `(τ_n, τ_nt)` satisfies uniform bounds `‖τ_n t‖ ≤ C_log` for all
 `t ∈ [0, T]` and `‖W1p.valueL.gelfandDual (τ_nt s)‖ ≤ C_log` for a.e. `s ∈ (0, T)`. -/
@@ -678,7 +678,7 @@ theorem log_approx_bounds_of_data {a b T μ θ_hat E₀ C_unif : ℝ} (hab : a <
       (mul_le_mul_of_nonneg_right (le_max_right C_h1 C_dual) (norm_nonneg _)))
   exact ⟨τ_n, τ_nt, hτ_cont, hτnt_mem, hτ_ftc, hτ_rep, hClog_nn, hh1_bd, hdual_bd⟩
 
-/-- **Lemma 4.7 (`\label{logarytmy}`): Uniform `n`-independent logarithmic temperature bounds.**
+/-- **Lemma 4.7: Uniform `n`-independent logarithmic temperature bounds.**
 For fixed regular positive initial data `(u₀, v₀, θ₀)`, there exists a constant `C_log ≥ 0`
 independent of `n` such that every `IsApproxSolution1D` admits logarithmic trajectory
 `(τ_n, τ_nt)` with `τ_n(t, x) = log θ_n(t, x)`, `‖τ_n t‖_{H¹} ≤ C_log` for all `t ∈ [0, T]`,

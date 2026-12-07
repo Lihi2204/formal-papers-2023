@@ -19,8 +19,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 
 Propagation of the separated `(ε₁, ε₂)` forward-backward split weight `fbSplitWeight` through
 the nonlinear Duhamel contraction map and existence of the conjugate-symmetric fixed point
-`inviscidFixedPointPair` satisfying `\eqref{NL2}` / `\eqref{NLinf}` (`arXiv:2310.06449v1`,
-Section 3.3).
+`inviscidFixedPointPair` satisfying Eqs. (1.28)–(1.29) (`arXiv:2310.06449v2`, Section 3.3).
 -/
 
 public section
@@ -485,7 +484,7 @@ theorem duhamel_to_inhomog_fbSplit_le {ρm ρbar T ε₁ ε₂ : ℝ} (hρ₀ : 
 
 /-- Existence of a fixed point in `WeightedFourierPair (nonlinearDecayRate ρm ρbar) T` satisfying
 both `IsConjSymm` and the sharp separated `(ε₁, ε₂)` split-weight estimate
-(`PaperStabGMP.tex:1070-1102`, `\eqref{NL2}` / `\eqref{NLinf}` Fourier prerequisite). -/
+(`PaperStabGMP.tex:1070-1102`, Eqs. (1.28)–(1.29) Fourier prerequisite). -/
 theorem exists_inviscidFixedPointPair_fbSplitWeight {ρm ρbar : ℝ} (hρ₀ : 0 < ρbar)
     (hρ : ρbar < ρm / 2) (cPsiSq : ℝ) :
     ∃ K_sp > 0, ∃ M_sp > 0, ∀ {T : ℝ}, 0 < T → ∀ (ψ0Hat φTHat : Plane → ℂ),

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.Real.Irrational
 
 Formalization of genuine polynomial and regular SEM counterexamples for the Section 4.2 statement
 discrepancies in Kennerberg and Wit (2023), *Optimal worst-risk minimization in structural equation
-models with random coefficients* (`arXiv:2307.15350v1`):
+models with random coefficients* (`arXiv:2307.15350v3`):
 
 1. **Section 4.2 grid-mesh formula `m_n = 2 * ⌈R_n / (Δ̂ + ε)⌉` failure**:
    - `mesh_formula_misses_roots_counterexample`: explicit quadratic
@@ -35,7 +35,7 @@ models with random coefficients* (`arXiv:2307.15350v1`):
 
 ## Source correspondence
 
-From `arXiv_version.tex` (`arXiv:2307.15350v1`):
+From `arXiv_version.tex` (`arXiv:2307.15350v3`):
 - Section 4.2 (`m_n = 2 ⌈R_n / (Δ̂ + ε)⌉` and `Theorem 2` `(p - 1)(n₁ ∧ n₂)`, lines 568–577):
   `mesh_formula_misses_roots_counterexample`, `sem_bisection_bound_p_one_counterexample`.
 -/

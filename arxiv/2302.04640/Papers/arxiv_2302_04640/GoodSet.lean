@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "Prefixes of the Fibonacci
-   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023
+   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,8 +12,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit,
-"Prefixes of the Fibonacci word", arXiv:2302.04640 (v1),
-https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023 the
+"Prefixes of the Fibonacci word", arXiv:2302.04640 (v2),
+https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023 the
 author(s), licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -35,7 +35,7 @@ import Mathlib.Tactic.NormNum
 This module establishes the necessity half and complete characterization of the good set
 `G = M_{φ^2}` (`goodSet`) as the complement of `B_1 ∪ B_2` (`badSet1 ∪ badSet2`) in
 `{n : ℕ | 2 ≤ n}` from Section 2 (*Prefixes*) of Jeffrey Shallit, *Prefixes of the Fibonacci word*
-(`arXiv:2302.04640v1`), together with the first-order Walnut equivalence and initial-element
+(`arXiv:2302.04640v2`), together with the first-order Walnut equivalence and initial-element
 tables, all proved under standard Lean axioms.
 
 ## Main declarations
@@ -59,7 +59,7 @@ tables, all proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 2 of `arXiv:2302.04640v1` (`mprop6.tex`,
+Corresponds to Section 2 of `arXiv:2302.04640v2` (`mprop6.tex`,
 lines 153–245):
 - Line 158 — `Papers.arxiv_2302_04640.initial_elements_goodSet`.
 - Lines 215–220, 239–240 — `Papers.arxiv_2302_04640.not_mem_goodSet_of_mem_badSet1`,

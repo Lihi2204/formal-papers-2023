@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yushen Huang, Ertai Luo, Stanley Bak, Yifan
    Sun, "On the Difficulty of Intersection Checking with Polynomial Zonotopes", arXiv:2305.09901
-   (v1), https://arxiv.org/abs/2305.09901. Public domain dedication under CC0 1.0
+   (v2), https://arxiv.org/abs/2305.09901. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Linear Optimization, Halfspace Disjointness, Multi-Affine Corner Attainment, and Bipartization
 
-Formalizes Section 3 of `arXiv:2305.09901v1` prior to the Turing-machine reduction:
+Formalizes Section 3 of `arXiv:2305.09901v2` prior to the Turing-machine reduction:
 - **Linear optimization over polynomial zonotopes**: decomposition of
   $\inf_{x \in \mathcal{PZ}} x^T d$ into the closed-form zonotope minimum
   $c^T d - \sum_j |G_I(\cdot, j)^T d|$ and the dependent polynomial objective, together with
@@ -57,7 +57,7 @@ Formalizes Section 3 of `arXiv:2305.09901v1` prior to the Turing-machine reducti
 
 ## Source correspondence
 
-- `problem_formulation.tex` (Section 3, `arXiv:2305.09901v1`):
+- `problem_formulation.tex` (Section 3, `arXiv:2305.09901v2`):
   - Linear optimization `\eqref{Polynomial_Optimization}` (lines 6–10) and halfspace check
     (lines 15–16): `PolynomialZonotope.sInf_dotProduct_eq_add`,
     `PolynomialZonotope.disjoint_halfspace_iff_lt_sInf`.

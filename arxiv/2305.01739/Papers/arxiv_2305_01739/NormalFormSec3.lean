@@ -42,7 +42,7 @@ explicit counterexample showing why forward coordinate substitution doubles nonr
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.01739v1`, Section 3.3): parametric
+- `main.tex` (`arXiv:2305.01739v2`, Section 3.3): parametric
   differential systems (`paramSystemVectorField`), resonance and level normal form
   (`IsParamResonant`, `lem2`, `IsLevelNormalFormUpTo`), homological operator and solutions
   (`poundsA`, `homolStepGen`, `homolStepRes`), and level-`s` Lie normalization (`th_nf`).

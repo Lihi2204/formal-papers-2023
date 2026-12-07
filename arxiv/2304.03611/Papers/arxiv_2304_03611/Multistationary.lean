@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduardo R. Mendoza, Dylan Antonio SJ.
    Talabis, Editha C. Jose, Lauro L. Fontanil, "Absolute Concentration Robustness in Rank-One
-   Kinetic Systems", arXiv:2304.03611, https://arxiv.org/abs/2304.03611. Original paper
+   Kinetic Systems", arXiv:2304.03611v1, https://arxiv.org/abs/2304.03611v1. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Eduardo R. Mendoza, Dylan Antonio SJ.
 Talabis, Editha C. Jose, Lauro L. Fontanil, "Absolute Concentration Robustness in Rank-One
-Kinetic Systems", arXiv:2304.03611, https://arxiv.org/abs/2304.03611. Original paper
+Kinetic Systems", arXiv:2304.03611v1, https://arxiv.org/abs/2304.03611v1. Original paper
 copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,16 +35,16 @@ authors is implied. See README.md.
 
 Formalization of Section 4 of Eduardo R. Mendoza, Dylan Antonio SJ. Talabis, Editha C. Jose, and
 Lauro L. Fontanil, *Absolute Concentration Robustness in Rank-One Kinetic Systems*
-(`arXiv:2304.03611`):
+(`arXiv:2304.03611v1`):
 
 1. **Theorem 4.1.1 (`stoichSubspace_le_speciesHyperplane_of_isMultistationary`,
    `basis_apply_eq_zero_of_isMultistationary`)**: If a chemical reaction network `N` has
    stoichiometric rank one and `(N, K)` is multistationary, then the stoichiometric line `S` lies
    inside the species hyperplane `H_X` of every ACR species `X`, i.e., `v X = 0` for every
    `v ∈ S` (in particular, every basis vector `v` of `S`).
-2. **Corollary 4.1.2 (`numACRSpecies_le_sub_card_support`)**: For any nonzero `v ∈ S` (in
+2. **Corollary 4.1.1 (`numACRSpecies_le_sub_card_support`)**: For any nonzero `v ∈ S` (in
    particular any basis vector of `S`), `m_ACR ≤ m - |supp v|`.
-3. **Definition 4.1.3 & Corollary 4.1.4 (`not_hasACR_of_isCoConservative_of_isMultistationary`,
+3. **Definition 4.1.1 & Corollary 4.1.2 (`not_hasACR_of_isCoConservative_of_isMultistationary`,
    `numACRSpecies_eq_zero_of_isCoConservative_of_isMultistationary`)**: If `N` is rank-one and
    co-conservative (`S` contains a strictly positive vector) and `(N, K)` is multistationary,
    then `(N, K)` has no ACR species (`m_ACR = 0`).
@@ -55,7 +55,7 @@ Lauro L. Fontanil, *Absolute Concentration Robustness in Rank-One Kinetic System
    multistationarity witnesses.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Dynamics
 
@@ -99,7 +99,7 @@ theorem basis_apply_eq_zero_of_isMultistationary
     v X = 0 :=
   stoichSubspace_le_speciesHyperplane_of_isMultistationary hrank hmulti hacr hv
 
-/-- **Corollary 4.1.2**: Let `m_ACR` be the number of ACR species of a rank-one multistationary
+/-- **Corollary 4.1.1**: Let `m_ACR` be the number of ACR species of a rank-one multistationary
 kinetic system `(N, K)`, and let `v ∈ N.stoichSubspace` (for instance, any basis vector of
 `N.stoichSubspace`). Then `m_ACR ≤ m - |supp v|`. -/
 theorem numACRSpecies_le_sub_card_support
@@ -134,8 +134,8 @@ theorem numACRSpecies_le_sub_card_support
           (@Finset.filter S (fun s : S ↦ v s ≠ 0) (Classical.decPred _) Finset.univ).card := by
         rw [hsupp_eq]
 
-/-- **Corollary 4.1.4 (species form)**: If a rank-one and co-conservative network
-(`Definition 4.1.3`) is multistationary, then it has no ACR species. -/
+/-- **Corollary 4.1.2 (species form)**: If a rank-one and co-conservative network
+(`Definition 4.1.1`) is multistationary, then it has no ACR species. -/
 theorem not_hasACR_of_isCoConservative_of_isMultistationary
     {S : Type*} [Finite S] {N : ReactionNetwork S} (hrank : N.rank = 1)
     (hcocon : N.IsCoConservative) {K : (S → ℝ) → ↥N.reactions → ℝ}
@@ -146,7 +146,7 @@ theorem not_hasACR_of_isCoConservative_of_isMultistationary
   have hv0 : v X = 0 := basis_apply_eq_zero_of_isMultistationary hrank hmulti hacr hv_mem
   linarith [hv_pos X]
 
-/-- **Corollary 4.1.4 (count form)**: A multistationary rank-one co-conservative kinetic system
+/-- **Corollary 4.1.2 (count form)**: A multistationary rank-one co-conservative kinetic system
 satisfies `m_ACR = 0`. -/
 theorem numACRSpecies_eq_zero_of_isCoConservative_of_isMultistationary
     {S : Type*} [Fintype S] {N : ReactionNetwork S} (hrank : N.rank = 1)
@@ -167,7 +167,7 @@ section Examples
 /-! #### Example 4.2.1: Class 1-alt^c (`{A, B, C, D, E}`, `v = (1, 1, 1, 0, -1)`) -/
 
 /-- Helper stoichiometric vector in `Fin 5 → ℕ` for Example 4.2.1. -/
-def vec5 (a b c d e : ℕ) : Fin 5 → ℕ
+@[expose] def vec5 (a b c d e : ℕ) : Fin 5 → ℕ
   | 0 => a
   | 1 => b
   | 2 => c
@@ -175,17 +175,17 @@ def vec5 (a b c d e : ℕ) : Fin 5 → ℕ
   | 4 => e
 
 /-- Reaction 1 of Example 4.2.1: `B + 2C + 2E → A + 2B + 3C + E`. -/
-def c1AltR1 : (Fin 5 → ℕ) × (Fin 5 → ℕ) := (vec5 0 1 2 0 2, vec5 1 2 3 0 1)
+@[expose] def c1AltR1 : (Fin 5 → ℕ) × (Fin 5 → ℕ) := (vec5 0 1 2 0 2, vec5 1 2 3 0 1)
 /-- Reaction 2 of Example 4.2.1: `2A + 2B + C + 2D + E → A + B + 2D + 2E`. -/
-def c1AltR2 : (Fin 5 → ℕ) × (Fin 5 → ℕ) := (vec5 2 2 1 2 1, vec5 1 1 0 2 2)
+@[expose] def c1AltR2 : (Fin 5 → ℕ) × (Fin 5 → ℕ) := (vec5 2 2 1 2 1, vec5 1 1 0 2 2)
 /-- Reaction 3 of Example 4.2.1: `A + 3C + D + 2E → 2A + B + 4C + D + E`. -/
-def c1AltR3 : (Fin 5 → ℕ) × (Fin 5 → ℕ) := (vec5 1 0 3 1 2, vec5 2 1 4 1 1)
+@[expose] def c1AltR3 : (Fin 5 → ℕ) × (Fin 5 → ℕ) := (vec5 1 0 3 1 2, vec5 2 1 4 1 1)
 /-- Reaction 4 of Example 4.2.1: `3A + 3B + C + E → 2A + 2B + 2E`. -/
-def c1AltR4 : (Fin 5 → ℕ) × (Fin 5 → ℕ) := (vec5 3 3 1 0 1, vec5 2 2 0 0 2)
+@[expose] def c1AltR4 : (Fin 5 → ℕ) × (Fin 5 → ℕ) := (vec5 3 3 1 0 1, vec5 2 2 0 0 2)
 
 /-- Reaction network of **Example 4.2.1** (Pantea–Voitiuk Class `1-alt^c`) over the five species
 `A = 0, B = 1, C = 2, D = 3, E = 4`. -/
-def exampleClass1AltC : ReactionNetwork (Fin 5) where
+@[expose] def exampleClass1AltC : ReactionNetwork (Fin 5) where
   complexes := {c1AltR1.1, c1AltR1.2, c1AltR2.1, c1AltR2.2,
     c1AltR3.1, c1AltR3.2, c1AltR4.1, c1AltR4.2}
   reactions := {c1AltR1, c1AltR2, c1AltR3, c1AltR4}
@@ -211,7 +211,7 @@ def exampleClass1AltC : ReactionNetwork (Fin 5) where
     · exact ⟨c1AltR4.1, by simp, Or.inr (by simp)⟩
 
 /-- Basis vector `v = (1, 1, 1, 0, -1)` of the stoichiometric subspace of `exampleClass1AltC`. -/
-def exampleClass1AltCBasis : Fin 5 → ℝ
+@[expose] def exampleClass1AltCBasis : Fin 5 → ℝ
   | 0 => 1
   | 1 => 1
   | 2 => 1
@@ -381,23 +381,23 @@ theorem exampleClass1AltC_properties :
 /-! #### Example 4.2.2: Class 2-alt (`{X, Y, Z}`, `v = (2, 1, 0)`) -/
 
 /-- Helper stoichiometric vector in `Fin 3 → ℕ` for Example 4.2.2. -/
-def vec3 (a b c : ℕ) : Fin 3 → ℕ
+@[expose] def vec3 (a b c : ℕ) : Fin 3 → ℕ
   | 0 => a
   | 1 => b
   | 2 => c
 
 /-- Reaction 1 of Example 4.2.2: `2X + 2Y → Y`. -/
-def c2AltR1 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (vec3 2 2 0, vec3 0 1 0)
+@[expose] def c2AltR1 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (vec3 2 2 0, vec3 0 1 0)
 /-- Reaction 2 of Example 4.2.2: `3X + Y → 5X + 2Y`. -/
-def c2AltR2 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (vec3 3 1 0, vec3 5 2 0)
+@[expose] def c2AltR2 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (vec3 3 1 0, vec3 5 2 0)
 /-- Reaction 3 of Example 4.2.2: `4X + 2Y + Z → Z`. -/
-def c2AltR3 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (vec3 4 2 1, vec3 0 0 1)
+@[expose] def c2AltR3 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (vec3 4 2 1, vec3 0 0 1)
 /-- Reaction 4 of Example 4.2.2: `4X + 2Y + 2Z → 2X + Y + 2Z`. -/
-def c2AltR4 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (vec3 4 2 2, vec3 2 1 2)
+@[expose] def c2AltR4 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (vec3 4 2 2, vec3 2 1 2)
 
 /-- Reaction network of **Example 4.2.2** (Pantea–Voitiuk Class `2-alt`) over the three species
 `X = 0, Y = 1, Z = 2`. -/
-def exampleClass2Alt : ReactionNetwork (Fin 3) where
+@[expose] def exampleClass2Alt : ReactionNetwork (Fin 3) where
   complexes := {c2AltR1.1, c2AltR1.2, c2AltR2.1, c2AltR2.2,
     c2AltR3.1, c2AltR3.2, c2AltR4.1, c2AltR4.2}
   reactions := {c2AltR1, c2AltR2, c2AltR3, c2AltR4}
@@ -423,7 +423,7 @@ def exampleClass2Alt : ReactionNetwork (Fin 3) where
     · exact ⟨c2AltR4.1, by simp, Or.inr (by simp)⟩
 
 /-- Basis vector `v = (2, 1, 0)` of the stoichiometric subspace of `exampleClass2Alt`. -/
-def exampleClass2AltBasis : Fin 3 → ℝ
+@[expose] def exampleClass2AltBasis : Fin 3 → ℝ
   | 0 => 2
   | 1 => 1
   | 2 => 0
@@ -570,7 +570,7 @@ theorem exampleClass2Alt_properties :
     exact exampleClass2Alt.stoichSubspace.neg_mem
       (exampleClass2Alt.stoichSubspace.smul_mem 1 hv_mem)
 
-/-- **Errata witness for Examples 4.2.1 & 4.2.2 (`PYMRS_preprint.tex`, line 635)**:
+/-- **Counterexample witness for Examples 4.2.1 & 4.2.2 (`PYMRS_preprint.tex`, line 635)**:
 While the stoichiometric basis vectors of `exampleClass1AltC` and `exampleClass2Alt` vanish at
 species `D` (`i = 3`) and `Z` (`i = 2`), respectively (satisfying the necessary condition of
 Theorem 4.1.1), neither network has ACR in `D` or `Z` across all mass-action rate constants:

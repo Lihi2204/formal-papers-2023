@@ -1,5 +1,7 @@
 # The Bivariate Normal Integral via Owen's $T$ Function as a Modified Euler's Arctangent Series
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Janez Komelj**, *"The Bivariate Normal Integral via Owen's $T$ Function as a Modified Euler's Arctangent Series"*, `arXiv:2312.00011v2` (*American Journal of Computational Mathematics*, 2023, Vol. 13, No. 4, pp. 476–504).
 
 ## Formalization Notes

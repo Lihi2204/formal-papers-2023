@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2302_06275.HalfLineBVP
+public import Papers.arxiv_2302_06275.SojournGrid
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -24,8 +24,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Explicit Interface Green's Function `W(t, y; a)` and `G(t, x; a)`
 
-Formalization of the explicit Green's function formulas (`\eqref{W0}`, `\eqref{W+}`,
-`\eqref{W-}`, `\eqref{G}`), improper boundary-integral integrability, strict positivity,
+Formalization of the explicit Green's function formulas (`(5.7)`, `(5.8)`,
+`(5.9)`, `(5.10)`), improper boundary-integral integrability, strict positivity,
 Duhamel change-of-variables identity, and interface continuity at `y = 0` from Section 5.1 of
 Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee, *Random walk with heterogeneous sojourn time*
 (`SojournTime_arxiv.tex`).
@@ -43,14 +43,13 @@ Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee, *Random walk with heterogeneous soj
 ## Source correspondence
 
 - `SojournTime_arxiv.tex` (Section 5.1, lines 728–774).
-- `\eqref{W0}`, `\eqref{W+}`, `\eqref{W-}`, `\eqref{G}`: `interfaceBoundaryG`, `greensW`, `greensG`.
+- `(5.7)`, `(5.8)`, `(5.9)`, `(5.10)`: `interfaceBoundaryG`, `greensW`, `greensG`.
 -/
 
 public noncomputable section
 
 open MeasureTheory Set Filter Topology
 open scoped Interval
-open TauCeti.Real
 
 namespace Papers.arxiv_2302_06275
 
@@ -89,7 +88,7 @@ theorem interfaceBoundaryG_of_neg {a : ℝ} (ha : a < 0) (t : ℝ) :
   rw [interfaceBoundaryG_def, gammaDiff_of_neg ha]
   ring_nf
 
-/-- Integrand of the improper boundary integral in `\eqref{W0}`, `\eqref{W+}`, and `\eqref{W-}`. -/
+/-- Integrand of the improper boundary integral in `(5.7)`, `(5.8)`, and `(5.9)`. -/
 def greensIntegrand (t y a η : ℝ) : ℝ :=
   Real.exp (-a ^ 2 / (4 * gammaDiff a * (t - y ^ 2 / (4 * gammaDiff y * η ^ 2)))) *
     (Real.exp (-η ^ 2) / Real.sqrt (t - y ^ 2 / (4 * gammaDiff y * η ^ 2)))
@@ -101,8 +100,8 @@ theorem greensIntegrand_def (t y a η : ℝ) :
         (Real.exp (-η ^ 2) / Real.sqrt (t - y ^ 2 / (4 * gammaDiff y * η ^ 2))) := by
   unfold greensIntegrand; rfl
 
-/-- Boundary-contribution integral term in `W(t, y; a)` (`\eqref{W0}`, `\eqref{W+}`,
-`\eqref{W-}`). -/
+/-- Boundary-contribution integral term in `W(t, y; a)` (`(5.7)`, `(5.8)`,
+`(5.9)`). -/
 def greensBoundaryTerm (t y a : ℝ) : ℝ :=
   (2 * (Real.sqrt 2 - 1) / Real.pi) *
     ∫ η in Ioi (|y| / Real.sqrt (4 * gammaDiff y * t)), greensIntegrand t y a η
@@ -115,7 +114,7 @@ theorem greensBoundaryTerm_def (t y a : ℝ) :
   unfold greensBoundaryTerm; rfl
 
 /-- Reflected Gaussian difference term in `W(t, y; a)` when `y` and `a` lie on the same side of
-the interface (`\eqref{W+}` for `a > 0, y > 0` and `\eqref{W-}` for `a < 0, y < 0`). -/
+the interface (`(5.8)` for `a > 0, y > 0` and `(5.9)` for `a < 0, y < 0`). -/
 def greensReflectedTerm (t y a : ℝ) : ℝ :=
   if (0 < a ∧ 0 < y) ∨ (a < 0 ∧ y < 0) then
     (gammaDiff y / Real.sqrt (4 * Real.pi * gammaDiff y * t)) *
@@ -134,7 +133,7 @@ theorem greensReflectedTerm_def (t y a : ℝ) :
   unfold greensReflectedTerm; rfl
 
 /-- Explicit Green's function `W(t, y; a)` solving `w_t = γ(y) w_{yy}` with
-`w(0, y) = γ(y) δ(y - a)` (`\eqref{W0}`, `\eqref{W+}`, `\eqref{W-}`). -/
+`w(0, y) = γ(y) δ(y - a)` (`(5.7)`, `(5.8)`, `(5.9)`). -/
 def greensW (t y a : ℝ) : ℝ :=
   if y = 0 then interfaceBoundaryG a t
   else greensBoundaryTerm t y a + greensReflectedTerm t y a
@@ -147,7 +146,7 @@ theorem greensW_def (t y a : ℝ) :
   unfold greensW; rfl
 
 /-- Explicit Green's function `G(t, x; a) = (1 / γ(x)) W(t, x; a) = τ(x) W(t, x; a)` solving
-`v_t = ((1 / τ) v)_{xx}` with `v(0, x) = δ(x - a)` (`\eqref{G}`). -/
+`v_t = ((1 / τ) v)_{xx}` with `v(0, x) = δ(x - a)` (`(5.10)`). -/
 def greensG (t x a : ℝ) : ℝ :=
   tauSojourn x * greensW t x a
 
@@ -161,7 +160,7 @@ theorem greensW_at_zero (t a : ℝ) :
     greensW t 0 a = interfaceBoundaryG a t := by
   simp [greensW_def]
 
-/-- Exact formula `\eqref{W0}` for `a = 0` and `y ≠ 0`. -/
+/-- Exact formula `(5.7)` for `a = 0` and `y ≠ 0`. -/
 theorem greensW_of_a_eq_zero {t y : ℝ} (hy : y ≠ 0) :
     greensW t y 0 =
       (2 * (Real.sqrt 2 - 1) / Real.pi) *
@@ -177,7 +176,7 @@ theorem greensW_of_a_eq_zero {t y : ℝ} (hy : y ≠ 0) :
     rw [greensIntegrand_def]
     simp
 
-/-- Exact formula `\eqref{W+}` on `{y > 0}` when `a > 0`. -/
+/-- Exact formula `(5.8)` on `{y > 0}` when `a > 0`. -/
 theorem greensW_of_pos_pos {t y a : ℝ} (ha : 0 < a) (hy : 0 < y) :
     greensW t y a =
       (2 * (Real.sqrt 2 - 1) / Real.pi) *
@@ -209,7 +208,7 @@ theorem greensW_of_pos_pos {t y a : ℝ} (ha : 0 < a) (hy : 0 < y) :
     · congr 2; ring
   · exact absurd (Or.inl ⟨ha, hy⟩) h2
 
-/-- Exact formula `\eqref{W+}` on `{y < 0}` when `a > 0`. -/
+/-- Exact formula `(5.8)` on `{y < 0}` when `a > 0`. -/
 theorem greensW_of_pos_neg {t y a : ℝ} (ha : 0 < a) (hy : y < 0) :
     greensW t y a =
       (2 * (Real.sqrt 2 - 1) / Real.pi) *
@@ -235,7 +234,7 @@ theorem greensW_of_pos_neg {t y a : ℝ} (ha : 0 < a) (hy : y < 0) :
       ring
     · congr 2; ring
 
-/-- Exact formula `\eqref{W-}` on `{y > 0}` when `a < 0`. -/
+/-- Exact formula `(5.9)` on `{y > 0}` when `a < 0`. -/
 theorem greensW_of_neg_pos {t y a : ℝ} (ha : a < 0) (hy : 0 < y) :
     greensW t y a =
       (2 * (Real.sqrt 2 - 1) / Real.pi) *
@@ -257,7 +256,7 @@ theorem greensW_of_neg_pos {t y a : ℝ} (ha : a < 0) (hy : 0 < y) :
       ring
     · congr 2; ring
 
-/-- Exact formula `\eqref{W-}` on `{y < 0}` when `a < 0`. -/
+/-- Exact formula `(5.9)` on `{y < 0}` when `a < 0`. -/
 theorem greensW_of_neg_neg {t y a : ℝ} (ha : a < 0) (hy : y < 0) :
     greensW t y a =
       (2 * (Real.sqrt 2 - 1) / Real.pi) *
@@ -574,7 +573,7 @@ theorem greensG_pos {t x a : ℝ} (ht : 0 < t) : 0 < greensG t x a :=
   mul_pos (tauSojourn_pos x) (greensW_pos ht)
 
 /-- Exact Duhamel change-of-variables identity (`s = t - y² / (4 γ(y) η²)`) connecting the
-improper `η`-integral in `\eqref{W0}`/`\eqref{W+}`/`\eqref{W-}` to the time-convolution integral
+improper `η`-integral in `(5.7)`/`(5.8)`/`(5.9)` to the time-convolution integral
 on `(0, t)` (Section 5.1, line 731). -/
 theorem duhamel_change_of_variables {t y a : ℝ} (ht : 0 < t) (hy : y ≠ 0) :
     (∫ η in Ioi (|y| / Real.sqrt (4 * gammaDiff y * t)), greensIntegrand t y a η) =

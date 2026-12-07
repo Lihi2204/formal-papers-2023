@@ -24,7 +24,7 @@ Formalizes the outer contraction and global convergence theorems for SketchySVRG
 Option II) from Section 4 (`theory.tex` lines 588–645, 840–889) of Zachary Frangella, Pratik
 Rathore, Shipu Zhao, and Madeleine Udell, *PROMISE: Preconditioned Stochastic Optimization Methods
 by Incorporating Scalable Curvature Estimates*, `arXiv:2309.02014` (compiled `\preprintfalse`
-JMLR revision, dated `2023-09-05`; distinct from the longer preprint `arXiv:2309.02014v2` cited
+JMLR revision, dated `2023-09-05`; distinct from the longer preprint `arXiv:2309.02014v3` cited
 in `main.tex:131`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 * **Outer iteration contraction (`lem:sksvrg_out_contract`)**: `svrg_out_contract`.

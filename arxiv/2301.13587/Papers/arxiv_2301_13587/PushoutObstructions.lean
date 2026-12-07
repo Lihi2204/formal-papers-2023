@@ -16,7 +16,7 @@ public import Papers.arxiv_2301_13587.CycleHubInvariants
 # Cobase-Change Obstructions for Non-Injective and Non-Induced Weak Equivalences
 
 Formalizes Proposition 3.2 and Corollary 3.3 of Goyal and Santhanam,
-*Cofibration category structures on the category of graphs* (`arXiv:2301.13587v1`).
+*Cofibration category structures on the category of graphs* (`arXiv:2301.13587v2`).
 
 ## Main Results
 
@@ -28,7 +28,7 @@ Formalizes Proposition 3.2 and Corollary 3.3 of Goyal and Santhanam,
   cofibration category structure on `(FinSymGraph, W_×)` must be induced embeddings.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_13587
 

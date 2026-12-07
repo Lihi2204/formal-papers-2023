@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon J. A. Malham, "Coagulation,
-   non-associative algebras and binary trees", arXiv:2307.00029 (v1),
+   non-associative algebras and binary trees", arXiv:2307.00029 (v2),
    https://arxiv.org/abs/2307.00029. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ public import Papers.arxiv_2307_00029.TreeAlgebra
 Formalizes the Smoluchowski integral transform identity, the Banach-space convergent exponential
 tree series and local analytic Cauchy problem, and the weak Bernstein transform and separable
 moment expansion from Sections 1, 3, and 4 of Simon J. A. Malham, *"Coagulation, non-associative
-algebras and binary trees"*, `arXiv:2307.00029v1`, under standard Lean axioms.
+algebras and binary trees"*, `arXiv:2307.00029v2`, under standard Lean axioms.
 
 * `smoluchowskiGain`, `smoluchowskiLoss`, `smoluchowskiRHS`, `generalTransform`,
   `transformedKernel`, `generalTransform_smoluchowskiRHS`: Smoluchowski operators, general

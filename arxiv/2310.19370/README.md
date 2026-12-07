@@ -1,12 +1,14 @@
-# Some Properties of Generalized Cayley Graphs (`arXiv:2310.19370v1`)
+# Some Properties of Generalized Cayley Graphs (`arXiv:2310.19370v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *"Some properties of generalized Cayley graphs"* by **Qianfen Liao,
-Weijun Liu, and Peng-Li Zhang** (`arXiv:2310.19370v1`, 2023).
+Weijun Liu, and Peng-Li Zhang** (`arXiv:2310.19370v2`, 2023).
 
 ## Scope & Verification
 
 All definitions, propositions, lemmas, theorems, corollaries, and concrete examples in Sections 1–4
-of `arXiv:2310.19370v1` are formalized in `Papers/arxiv-2310.19370/` (`namespace
+of `arXiv:2310.19370v2` are formalized in `Papers/arxiv-2310.19370/` (`namespace
 Papers.arxiv_2310_19370`) and exported via `Papers/arxiv-2310.19370.lean`, verified under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external
 megatheorems and zero open-conjecture hypotheses.
@@ -27,10 +29,10 @@ megatheorems and zero open-conjecture hypotheses.
 ## Formalization Notes
 
 Three compiled-source boundary and proof-step discrepancies were encountered in Section 4 of
-`some-properties-of-generalized-cayley-graphs.tex` (`arXiv:2310.19370v1`). Neither headline
+`some-properties-of-generalized-cayley-graphs.tex` (`arXiv:2310.19370v2`). Neither headline
 classification theorem (Theorem 4.6 or Theorem 4.10) is affected in its conclusion.
 
-1. **Section 4, Lemma 4.3 (`some-properties-of-generalized-cayley-graphs.tex:524-527`, `arXiv:2310.19370v1`)**:
+1. **Section 4, Lemma 4.3 (`some-properties-of-generalized-cayley-graphs.tex:524-527`, `arXiv:2310.19370v2`)**:
    Citing Amooshahi and Taeri (2016, Theorem 1.2), Lemma 4.3 states that for an abelian group $G$
    admitting a square-free subset, $Cay^+(G, S)$ is connected and integral for every size-$3$
    square-free subset $S \subseteq G$ if and only if $G \cong \mathbb{Z}_2^2$, $\mathbb{Z}_2^3$,
@@ -60,7 +62,7 @@ classification theorem (Theorem 4.6 or Theorem 4.10) is affected in its conclusi
      groups without size-$3$ square-free subsets ($\mathbb{Z}_4$) in Case 2, its Case 3 reduction to
      $\mathbb{Z}_6$ and $\mathbb{Z}_8$ and its main conclusion hold unchanged.
 
-2. **Section 4, Lemma 4.7 (`some-properties-of-generalized-cayley-graphs.tex:594-602`, `arXiv:2310.19370v1`)**:
+2. **Section 4, Lemma 4.7 (`some-properties-of-generalized-cayley-graphs.tex:594-602`, `arXiv:2310.19370v2`)**:
    Lemma 4.7 states that for any integer $n \ge 2$, the dicyclic group $T_{4n}$ admits a
    disconnected cubic generalized Cayley graph, taking $S = \{b, a^2 b, a^4 b\}$ under
    $\alpha : a \mapsto a,\, b \mapsto a^n b$.
@@ -78,7 +80,7 @@ classification theorem (Theorem 4.6 or Theorem 4.10) is affected in its conclusi
      (`Papers.arxiv_2310_19370.exists_disconnected_cubic_genCayleyGraph_quaternionGroup`,
      `Set` form `Papers.arxiv_2310_19370.exists_disconnected_cubic_genCayleyGraph_set_quaternionGroup`).
 
-3. **Section 4, Proof of Theorem 4.10, Case 7 (`some-properties-of-generalized-cayley-graphs.tex:813-814`, `arXiv:2310.19370v1`)**:
+3. **Section 4, Proof of Theorem 4.10, Case 7 (`some-properties-of-generalized-cayley-graphs.tex:813-814`, `arXiv:2310.19370v2`)**:
    For $D_{10} \times \mathbb{Z}_3$, Case 7 defines the involutory automorphism
    $\alpha_{11} : (e, 1) \mapsto (e, 1),\, (a, 0) \mapsto (a^{-1}, 0),\, (b, 0) \mapsto (a^2 b, 0)$
    and takes $S_{11} = \{(a, 0), (a, 1), (a, 2)\}$.
@@ -106,14 +108,14 @@ classification theorem (Theorem 4.6 or Theorem 4.10) is affected in its conclusi
 - **Title**: *Some properties of generalized Cayley graphs*
 - **Author(s)**: Qianfen Liao, Weijun Liu, Peng-Li Zhang
 - **Copyright**: Copyright © 2023 Qianfen Liao, Weijun Liu, Peng-Li Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.19370 (`arXiv:2310.19370v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2310.19370 (`arXiv:2310.19370v2`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Map
 
-| Module | Source Coverage (`arXiv:2310.19370v1`) | Key Declarations (`namespace Papers.arxiv_2310_19370`) |
+| Module | Source Coverage (`arXiv:2310.19370v2`) | Key Declarations (`namespace Papers.arxiv_2310_19370`) |
 | :--- | :--- | :--- |
 | `Defs.lean` | Section 1: involutory automorphisms, square-free sets, $\omega_\alpha / \Omega_\alpha / \mho_\alpha$ partition | `IsInvolutory`, `invAut`, `IsSquareFreeSet`, `omegaElem`, `genCayleyOmega`, `genCayleyBigOmega`, `genCayleyMho`, `genCayleyOmega_union_bigOmega_union_mho` |
 | `GenCayleyGraph.lean` | Section 1, Definition 1.1, odd-degree parity remark, Cayley sum graphs $Cay^+(G, S)$ | `IsGenCayleySet`, `genCayleyGraph`, `genCayleyGraph_one`, `IsGenCayleySet.inter_genCayleyBigOmega_nonempty_of_odd`, `cayleySumGraph`, `cayleySumGraph_eq_genCayleyGraph_invAut` |

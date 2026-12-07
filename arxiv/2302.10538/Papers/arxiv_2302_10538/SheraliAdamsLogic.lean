@@ -30,24 +30,24 @@ import Mathlib.Tactic.TFAE
 /-!
 # Sherali--Adams Hierarchy, Counting Logic $\mathsf{C}^t$, and $(t - 1)$-WL Equivalence
 
-Formalizes Theorem `thm:sa` parts `(1) ↔ (2) ↔ (4)` of
-`lasserre-arxiv.tex` (`arXiv:2302.10538`) under standard Lean
+Formalizes Theorem 2.8 (`thm:sa`) parts `(1) ↔ (2) ↔ (4)` of Section 2.4 of
+`final-theoretics.tex` (`arXiv:2302.10538v3`) under standard Lean
 axioms: for all `t ≥ 1` and finite graphs `G` and `H`,
 $$G \simeq_t^{\textup{SA}} H \iff G \equiv_{\mathsf{C}^t} H \iff G \equiv_{(t-1)\text{-WL}} H.$$
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».CountingFormula`, `CountingFormula.Eval`, `CountingEquiv`:
+* `Papers.arxiv_2302_10538.CountingFormula`, `CountingFormula.Eval`, `CountingEquiv`:
   $t$-variable first-order logic with counting quantifiers $\mathsf{C}^t$.
-* `Papers.«arxiv-2302.10538».WLColor`, `wlColor`, `WLEquivAt`, `WLEquiv`, `wlTupleColor`:
+* `Papers.arxiv_2302_10538.WLColor`, `wlColor`, `WLEquivAt`, `WLEquiv`, `wlTupleColor`:
   the folklore $(t - 1)$-dimensional Weisfeiler--Leman refinement and stabilization.
-* `Papers.«arxiv-2302.10538».sheraliAdamsEquiv_implies_wlEquiv`: doubly stochastic
+* `Papers.arxiv_2302_10538.sheraliAdamsEquiv_implies_wlEquiv`: doubly stochastic
   marginalization from level-`t` Sherali--Adams feasibility to $(t - 1)$-WL indistinguishability.
-* `Papers.«arxiv-2302.10538».wlEquiv_iff_countingEquiv`: Cai--Fürer--Immerman equivalence
+* `Papers.arxiv_2302_10538.wlEquiv_iff_countingEquiv`: Cai--Fürer--Immerman equivalence
   between $(t - 1)$-WL and $\mathsf{C}^t$-sentence equivalence.
-* `Papers.«arxiv-2302.10538».wlEquiv_implies_sheraliAdamsEquiv`: explicit level-`t`
+* `Papers.arxiv_2302_10538.wlEquiv_implies_sheraliAdamsEquiv`: explicit level-`t`
   Sherali--Adams solution from uniform weights on stabilized $\mathsf{C}^t$-types.
-* `Papers.«arxiv-2302.10538».sheraliAdamsEquiv_wl_counting_tfae`:
+* `Papers.arxiv_2302_10538.sheraliAdamsEquiv_wl_counting_tfae`:
   `List.TFAE [SheraliAdamsEquiv t G H, CountingEquiv t G H, WLEquiv t G H]`.
 
 ## Formalization notes
@@ -55,7 +55,7 @@ $$G \simeq_t^{\textup{SA}} H \iff G \equiv_{\mathsf{C}^t} H \iff G \equiv_{(t-1)
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -75,7 +75,7 @@ inductive CountingFormula (t : ℕ) : Type
 namespace CountingFormula
 
 /-- Free variables appearing in a $\mathsf{C}^t$-formula. -/
-def freeVars {t : ℕ} : CountingFormula t → Finset (Fin t)
+@[expose] def freeVars {t : ℕ} : CountingFormula t → Finset (Fin t)
   | .eq i j => {i, j} | .adj i j => {i, j} | .not φ => φ.freeVars
   | .and φ ψ => φ.freeVars ∪ ψ.freeVars | .count _ i φ => φ.freeVars.erase i
 
@@ -88,7 +88,7 @@ def freeVars {t : ℕ} : CountingFormula t → Finset (Fin t)
     (count n i φ).freeVars = φ.freeVars.erase i := rfl
 
 /-- Quantifier depth of a $\mathsf{C}^t$-formula. -/
-def depth {t : ℕ} : CountingFormula t → ℕ
+@[expose] def depth {t : ℕ} : CountingFormula t → ℕ
   | .eq _ _ => 0 | .adj _ _ => 0 | .not φ => φ.depth
   | .and φ ψ => max φ.depth ψ.depth | .count _ _ φ => φ.depth + 1
 
@@ -101,13 +101,13 @@ def depth {t : ℕ} : CountingFormula t → ℕ
     (count n i φ).depth = φ.depth + 1 := rfl
 
 /-- A $\mathsf{C}^t$-formula is a sentence if it has no free variables. -/
-def IsSentence {t : ℕ} (φ : CountingFormula t) : Prop := φ.freeVars = ∅
+@[expose] def IsSentence {t : ℕ} (φ : CountingFormula t) : Prop := φ.freeVars = ∅
 lemma isSentence_def {t : ℕ} (φ : CountingFormula t) : φ.IsSentence = (φ.freeVars = ∅) := rfl
 @[simp, grind =] lemma isSentence_iff {t : ℕ} {φ : CountingFormula t} :
     φ.IsSentence ↔ φ.freeVars = ∅ := Iff.rfl
 
 /-- Satisfaction of a $\mathsf{C}^t$-formula in a graph `G` under variable assignment `a`. -/
-def Eval {t : ℕ} {V : Type*} (G : SimpleGraph V) : CountingFormula t → (Fin t → V) → Prop
+@[expose] def Eval {t : ℕ} {V : Type*} (G : SimpleGraph V) : CountingFormula t → (Fin t → V) → Prop
   | .eq i j, a => a i = a j | .adj i j, a => G.Adj (a i) (a j)
   | .not φ, a => ¬ φ.Eval G a | .and φ ψ, a => φ.Eval G a ∧ ψ.Eval G a
   | .count n i φ, a => ∃ s : Finset V, s.card = n ∧ ∀ v ∈ s, φ.Eval G (Function.update a i v)
@@ -146,7 +146,7 @@ lemma IsSentence.eval_const {t : ℕ} {V : Type*} {G : SimpleGraph V}
   eval_eq_of_eq_on_freeVars fun i hi ↦ by rw [isSentence_iff] at hφ; simp [hφ] at hi
 
 /-- Capture-avoiding variable permutation of a $\mathsf{C}^t$-formula. -/
-def rename {t : ℕ} (σ : Equiv.Perm (Fin t)) : CountingFormula t → CountingFormula t
+@[expose] def rename {t : ℕ} (σ : Equiv.Perm (Fin t)) : CountingFormula t → CountingFormula t
   | .eq i j => .eq (σ i) (σ j) | .adj i j => .adj (σ i) (σ j)
   | .not φ => .not (φ.rename σ) | .and φ ψ => .and (φ.rename σ) (ψ.rename σ)
   | .count n i φ => .count n (σ i) (φ.rename σ)
@@ -187,7 +187,7 @@ private lemma eval_count_iff_card_filter {t : ℕ} {V : Type*} [Fintype V]
 
 /-- Two finite graphs `G` and `H` are $\mathsf{C}^t$-equivalent if they satisfy the same
 sentences of $t$-variable first-order logic with counting quantifiers. -/
-def CountingEquiv (t : ℕ) {V W : Type*}
+@[expose] def CountingEquiv (t : ℕ) {V W : Type*}
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   ∀ φ : CountingFormula t, φ.IsSentence →
     ((∃ a : Fin t → V, φ.Eval G a) ↔ (∃ b : Fin t → W, φ.Eval H b))
@@ -217,7 +217,7 @@ private lemma count_map_univ {α β : Type*} [Fintype α] [DecidableEq β] (f : 
   exact congrArg Multiset.card (Multiset.filter_congr fun _ _ ↦ eq_comm)
 
 /-- Atomic equality and adjacency matrix of an `m`-tuple in a graph `G`. -/
-def relMat {m : ℕ} {V : Type*} [DecidableEq V] (G : SimpleGraph V)
+@[expose] def relMat {m : ℕ} {V : Type*} [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (v : Fin m → V) : Matrix (Fin m) (Fin m) (Bool × Bool) :=
   Matrix.of fun i j ↦ (decide (v i = v j), decide (G.Adj (v i) (v j)))
 lemma relMat_eq_relMat_iff {m : ℕ} {V W : Type*} [DecidableEq V] [DecidableEq W]
@@ -228,20 +228,20 @@ lemma relMat_eq_relMat_iff {m : ℕ} {V W : Type*} [DecidableEq V] [DecidableEq 
   · ext i j <;> simp [relMat, (hs i j).1, (hs i j).2]
 
 /-- Stratified `k`-tuple color space after `r` rounds of folklore `k`-WL refinement. -/
-def WLColor (k : ℕ) : ℕ → Type
+@[expose] def WLColor (k : ℕ) : ℕ → Type
   | 0 => Matrix (Fin k) (Fin k) (Bool × Bool)
   | r + 1 => WLColor k r ×
       Multiset (Matrix (Fin (k + 1)) (Fin (k + 1)) (Bool × Bool) × (Fin k → WLColor k r))
 
 /-- One multiset entry produced by extending `k`-tuple `v` with vertex `w` at round `r`. -/
-def wlStepItem {V : Type*} [DecidableEq V] (G : SimpleGraph V)
+@[expose] def wlStepItem {V : Type*} [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (k r : ℕ) (wl : (Fin k → V) → WLColor k r)
     (v : Fin k → V) (w : V) :
     Matrix (Fin (k + 1)) (Fin (k + 1)) (Bool × Bool) × (Fin k → WLColor k r) :=
   (relMat G (Fin.snoc v w), fun j ↦ wl (Function.update v j w))
 
 /-- Color assigned by `r` rounds of folklore `k`-WL to a `k`-tuple `v : Fin k → V`. -/
-def wlColor {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+@[expose] def wlColor {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (k : ℕ) : (r : ℕ) → (Fin k → V) → WLColor k r
   | 0, v => relMat G v
   | r + 1, v => (wlColor G k r v, Finset.univ.val.map (wlStepItem G k r (wlColor G k r) v))
@@ -253,7 +253,7 @@ def wlColor {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
       (wlColor G k r v, Finset.univ.val.map (wlStepItem G k r (wlColor G k r) v)) := rfl
 
 /-- Round-`r` `(t - 1)`-WL equivalence between graphs `G` and `H`. -/
-def WLEquivAt (t r : ℕ) {V W : Type*} [Finite V] [Finite W]
+@[expose] def WLEquivAt (t r : ℕ) {V W : Type*} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   let _ : Fintype V := Fintype.ofFinite V; let _ : Fintype W := Fintype.ofFinite W
   let _ : DecidableEq V := Classical.decEq V; let _ : DecidableEq W := Classical.decEq W
@@ -261,7 +261,7 @@ def WLEquivAt (t r : ℕ) {V W : Type*} [Finite V] [Finite W]
   Finset.univ.val.map (wlColor G (t - 1) r) = Finset.univ.val.map (wlColor H (t - 1) r)
 
 /-- `(t - 1)`-dimensional Weisfeiler--Leman indistinguishability `G ≡_{(t-1)-WL} H`. -/
-def WLEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
+@[expose] def WLEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop := ∀ r : ℕ, WLEquivAt t r G H
 lemma wlEquivAt_def (t r : ℕ) {V W : Type*} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) :
@@ -297,7 +297,7 @@ lemma WLEquiv.nonempty_iff {t : ℕ} (ht : 1 ≤ t) {V W : Type*} [Finite V] [Fi
   simp only [← Fintype.card_pos_iff, h.card_eq ht]
 
 /-- Forget the last `s` refinement rounds of a `WLColor k (r + s)` value. -/
-def wlColorProj {k r : ℕ} : (s : ℕ) → WLColor k (r + s) → WLColor k r
+@[expose] def wlColorProj {k r : ℕ} : (s : ℕ) → WLColor k (r + s) → WLColor k r
   | 0, c => c | s + 1, c => wlColorProj s c.1
 @[simp] lemma wlColorProj_wlColor {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k r s : ℕ) (v : Fin k → V) :
@@ -371,7 +371,7 @@ theorem wlColor_stabilizes {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGr
   rwa [show i + (r - i + s) = r + s by omega] at hres
 
 /-- Extend a permutation of `Fin k` to `Fin (k + 1)` fixing `Fin.last k`. -/
-def extendPerm {k : ℕ} (τ : Equiv.Perm (Fin k)) : Equiv.Perm (Fin (k + 1)) where
+@[expose] def extendPerm {k : ℕ} (τ : Equiv.Perm (Fin k)) : Equiv.Perm (Fin (k + 1)) where
   toFun := Fin.lastCases (Fin.last k) fun j ↦ (τ j).castSucc
   invFun := Fin.lastCases (Fin.last k) fun j ↦ (τ.symm j).castSucc
   left_inv := Fin.lastCases (by simp) fun j ↦ by simp
@@ -382,7 +382,7 @@ def extendPerm {k : ℕ} (τ : Equiv.Perm (Fin k)) : Equiv.Perm (Fin (k + 1)) wh
     extendPerm τ j.castSucc = (τ j).castSucc := by simp [extendPerm]
 
 /-- Action of `Equiv.Perm (Fin k)` on `WLColor k r`. -/
-def wlColorPerm {k : ℕ} (τ : Equiv.Perm (Fin k)) : ∀ {r : ℕ}, WLColor k r → WLColor k r
+@[expose] def wlColorPerm {k : ℕ} (τ : Equiv.Perm (Fin k)) : ∀ {r : ℕ}, WLColor k r → WLColor k r
   | 0, M => Matrix.of fun i j ↦ M (τ i) (τ j)
   | _ + 1, (prev, bag) =>
     (wlColorPerm τ prev, bag.map fun p ↦
@@ -407,7 +407,7 @@ lemma wlColor_comp_perm {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph
       simp only [Function.comp_apply, wlStepItem, hupd]; exact ih (Function.update v (τ j) w)
 
 /-- `(k + 1)`-tuple color combining the atomic relation matrix and all `k`-tuple subcolors. -/
-def wlTupleColor {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+@[expose] def wlTupleColor {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (k r : ℕ) (g : Fin (k + 1) → V) :
     Matrix (Fin (k + 1)) (Fin (k + 1)) (Bool × Bool) × (Fin (k + 1) → WLColor k r) :=
   (relMat G g, fun i ↦ wlColor G k r (Fin.removeNth i g))

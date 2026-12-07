@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2310_10162.InversionAndErrata
+public import Papers.arxiv_2310_10162.PartialSpread
 
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.Algebra.Polynomial.Eval.Defs
@@ -24,25 +25,27 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 Concrete finite-field witnesses, parameter checks, Example 3 ANF match, and Theorem 1.2
 joint-satisfiability verification from Sections 1.2, 3, and 4 of `arXiv:2310.10162v1`,
-inside `namespace Papers.«arxiv-2310.10162»` under standard Lean axioms.
+inside `namespace Papers.arxiv_2310_10162` under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.10162».example34_gf16_repaired`,
-  `Papers.«arxiv-2310.10162».example34_gf16_printed_fails_dualBent`:
+- `Papers.arxiv_2310_10162.example34_gf16_repaired`,
+  `Papers.arxiv_2310_10162.example34_gf16_printed_fails_dualBent`:
   Example 2 ($\mathbb{F}_{2^4}$).
-- `Papers.«arxiv-2310.10162».example45_gf8`,
-  `Papers.«arxiv-2310.10162».example45_gf8_printed_coeffs_fail_dualBent`:
-  Example 3 ($\mathbb{F}_{2^3}$).
-- `Papers.«arxiv-2310.10162».ex45PrintedANF`, `Papers.«arxiv-2310.10162».ex45PrintedANF_def`,
-  `Papers.«arxiv-2310.10162».example45_gf8_anf_matches_printed`: Example 3 ANF match.
-- `Papers.«arxiv-2310.10162».theorem14_joint_satisfiability_example45_gf8`: Theorem 1.2 witness.
+- `Papers.arxiv_2310_10162.example45_gf8`,
+  `Papers.arxiv_2310_10162.example45_gf8_printed_coeffs_fail_dualBent`:
+  Example 3 ($\mathbb{F}_{2^3}$), including $f \notin \mathcal{M}^{\#}$ and
+  $f \notin \mathcal{PS}^{\#}$.
+- `Papers.arxiv_2310_10162.ex45PrintedANF`, `Papers.arxiv_2310_10162.ex45PrintedANF_def`,
+  `Papers.arxiv_2310_10162.example45_gf8_anf_matches_printed`: Example 3 ANF match
+  (and $\notin \mathcal{M}^{\#}, \notin \mathcal{PS}^{\#}$).
+- `Papers.arxiv_2310_10162.theorem14_joint_satisfiability_example45_gf8`: Theorem 1.2 witness.
 
 ## Source correspondence
 
 `final_v3_dual-bent_CCDS-BFA_submission.tex` (`arXiv:2310.10162v1`):
 - Section 3, Example 2: `example34_gf16_repaired`, `example34_gf16_printed_fails_dualBent`.
-- Section 4.2, Example 3 and Eq. (4.3): `example45_gf8`,
+- Section 4.2, Example 3 and Eq. (4.7): `example45_gf8`,
   `example45_gf8_printed_coeffs_fail_dualBent`, `ex45PrintedANF`,
   `example45_gf8_anf_matches_printed` (see `README.md` `## Formalization Notes`).
 - Section 1.2, Theorem 1.2: `theorem14_joint_satisfiability_example45_gf8`.
@@ -417,49 +420,6 @@ private lemma gf8_example45_setup {F : Type*} [Field F] [Fintype F] [Algebra (ZM
   simpa only [Equiv.refl_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
     hβ₁, hβ₂, hβ₃, hβ₄] using hmain
 
-/-- Intended-domain witness on $\mathbb{F}_{2^3}$ ($a^3 + a + 1 = 0$, $d = 6$,
-$\alpha_1 = a, \alpha_2 = a^4, \alpha_3 = a^6, \alpha_4 = 1$, $k = 3$, $\sigma = \mathrm{id}$):
-the resulting 8-variable function $f = f_1 \mathbin{\|} f_2 \mathbin{\|} f_3 \mathbin{\|} f_4
-\in \mathcal{B}_8$ is bent and outside $\mathcal{M}^{\#}$ (with the exact coefficients
-$\beta_1 = \alpha_2 / \alpha_1^3 = a$, $\beta_2 = \alpha_3 / \alpha_2^3 = a$,
-$\beta_3 = \alpha_4 / \alpha_3^3 = a^3$, $\beta_4 = \alpha_1 / \alpha_4^3 = a$). -/
-theorem example45_gf8 :
-    ∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : Algebra (ZMod 2) F)
-      (B : Module.Basis (Fin 3) (ZMod 2) F)
-      (a : F) (_ : a ^ 3 + a + 1 = 0)
-      (π₁ π₂ π₃ π₄ : Equiv.Perm F),
-      Fintype.card F = 2 ^ 3 ∧
-      (∀ y, π₁ y = a * y ^ 6) ∧ (∀ y, π₂ y = a ^ 4 * y ^ 6) ∧
-      (∀ y, π₃ y = a ^ 6 * y ^ 6) ∧ (∀ y, π₄ y = 1 * y ^ 6) ∧
-      let h₁ : F → ZMod 2 := fun y ↦ Algebra.trace (ZMod 2) F (a * y ^ 3)
-      let h₂ : F → ZMod 2 := fun y ↦ Algebra.trace (ZMod 2) F (a * y ^ 3)
-      let h₃ : F → ZMod 2 := fun y ↦ Algebra.trace (ZMod 2) F (a ^ 3 * y ^ 3)
-      let h₄ : F → ZMod 2 := fun y ↦ Algebra.trace (ZMod 2) F (a * y ^ 3) + 1
-      let f := concat4 (maioranaMcFarlandField B π₁ h₁) (maioranaMcFarlandField B π₂ h₂)
-        (maioranaMcFarlandField B π₃ h₃) (maioranaMcFarlandField B π₄ h₄)
-      IsBentZMod2 (n := 2 * 4) f ∧ f ∉ mmCompletedClass 4 := by
-  have hfin : Fintype (GaloisField 2 3) := Fintype.ofFinite (GaloisField 2 3)
-  let B : Module.Basis (Fin 3) (ZMod 2) (GaloisField 2 3) :=
-    Module.finBasisOfFinrankEq (ZMod 2) (GaloisField 2 3) (GaloisField.finrank 2 (by decide))
-  obtain ⟨a, ha_eq, ha0, ha1, _⟩ := exists_prim_gf8
-  have hsum_α := (gf8_setup_ne gf8_card ha_eq ha0 ha1).1
-  have hdsq : (6 : ℕ) ^ 2 % (2 ^ 3 - 1) = 1 := by decide
-  have hpow7 : ∀ c : GaloisField 2 3, c ≠ 0 → c ^ (6 + 1) = 1 := fun c hc ↦ by
-    have := FiniteField.pow_card_sub_one_eq_one c hc; rwa [gf8_card] at this
-  have hα₂ : a ^ 4 ≠ 0 := pow_ne_zero 4 ha0
-  have hα₃ : a ^ 6 ≠ 0 := pow_ne_zero 6 ha0
-  have hα₄ : a + a ^ 4 + a ^ 6 ≠ 0 := by rw [hsum_α]; exact one_ne_zero
-  refine ⟨GaloisField 2 3, inferInstance, hfin, inferInstance, B, a, ha_eq,
-    monomialInvolution gf8_card hdsq ha0 (hpow7 _ ha0),
-    monomialInvolution gf8_card hdsq hα₂ (hpow7 _ hα₂),
-    monomialInvolution gf8_card hdsq hα₃ (hpow7 _ hα₃),
-    monomialInvolution gf8_card hdsq hα₄ (hpow7 _ hα₄), gf8_card,
-    fun y ↦ monomialInvolution_apply gf8_card hdsq ha0 (hpow7 _ ha0) y,
-    fun y ↦ monomialInvolution_apply gf8_card hdsq hα₂ (hpow7 _ hα₂) y,
-    fun y ↦ monomialInvolution_apply gf8_card hdsq hα₃ (hpow7 _ hα₃) y,
-    fun y ↦ by rw [monomialInvolution_apply, hsum_α],
-    gf8_example45_setup ha_eq ha0 ha1 gf8_card B⟩
-
 /-- Verification that the printed display coefficients $(\beta_1, \beta_2, \beta_3, \beta_4) =
 (a^3, a^2, a, 1)$ over $\mathbb{F}_{2^3}$ ($a^3 + a + 1 = 0$) fail the dual bent condition at
 $y = a^5$. -/
@@ -613,19 +573,15 @@ private lemma gf8_y_pow3_pow6 {a : GaloisField 2 3} (ha_eq : a ^ 3 + a + 1 = 0) 
   simp only [map_add, map_mul]
   linear_combination (c₀ * c₁ * a ^ 2) * h2F
 
-/-- Over $\mathbb{F}_{2^3}$ ($a^3 + a + 1 = 0$) with polynomial basis $B_y = (1, a, a^2)$ and
-trace-dual basis $B_x = (1, a^2, a)$, the 4-concatenation of Example 3 (with Proposition 4's
-repaired coefficients $(a, a, a^3, a)$) equals `ex45PrintedANF` pointwise, and `ex45PrintedANF`
-is bent and outside $\mathcal{M}^{\#}$. -/
-theorem example45_gf8_anf_matches_printed :
-    (∃ (a : GaloisField 2 3) (Bx By : Module.Basis (Fin 3) (ZMod 2) (GaloisField 2 3)),
-      a ^ 3 + a + 1 = 0 ∧
+private lemma gf8_example45_by_ea {a : GaloisField 2 3}
+    (ha_eq : a ^ 3 + a + 1 = 0) (ha0 : a ≠ 0) (ha1 : a ≠ 1) :
+    ∃ (Bx By : Module.Basis (Fin 3) (ZMod 2) (GaloisField 2 3)),
       By 0 = 1 ∧ By 1 = a ∧ By 2 = a ^ 2 ∧
       Bx 0 = 1 ∧ Bx 1 = a ^ 2 ∧ Bx 2 = a ∧
       (∀ i j : Fin 3,
         Algebra.trace (ZMod 2) (GaloisField 2 3) (Bx i * By j) =
           if i = j then 1 else 0) ∧
-      let f₁' : (Fin 6 → ZMod 2) → ZMod 2 := fun z ↦
+      (let f₁' : (Fin 6 → ZMod 2) → ZMod 2 := fun z ↦
         Algebra.trace (ZMod 2) (GaloisField 2 3)
           (Bx.equivFun.symm ((equalBlockEquiv 3).symm z).1 *
             (a * (By.equivFun.symm ((equalBlockEquiv 3).symm z).2) ^ 6)) +
@@ -650,12 +606,25 @@ theorem example45_gf8_anf_matches_printed :
           (Algebra.trace (ZMod 2) (GaloisField 2 3)
             (a * (By.equivFun.symm ((equalBlockEquiv 3).symm z).2) ^ 3) + 1)
       ∀ z : Fin 8 → ZMod 2, concat4 f₁' f₂' f₃' f₄' z = ex45PrintedANF z) ∧
-    IsBentZMod2 (n := 2 * 4) ex45PrintedANF ∧ ex45PrintedANF ∉ mmCompletedClass 4 := by
+      ∃ (π₁ π₂ π₃ π₄ : Equiv.Perm (GaloisField 2 3)),
+        (∀ y, π₁ y = a * y ^ 6) ∧ (∀ y, π₂ y = a ^ 4 * y ^ 6) ∧
+        (∀ y, π₃ y = a ^ 6 * y ^ 6) ∧ (∀ y, π₄ y = 1 * y ^ 6) ∧
+        let h₁ : GaloisField 2 3 → ZMod 2 :=
+          fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a * y ^ 3)
+        let h₂ : GaloisField 2 3 → ZMod 2 :=
+          fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a * y ^ 3)
+        let h₃ : GaloisField 2 3 → ZMod 2 :=
+          fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a ^ 3 * y ^ 3)
+        let h₄ : GaloisField 2 3 → ZMod 2 :=
+          fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a * y ^ 3) + 1
+        let fBy := concat4 (maioranaMcFarlandField By π₁ h₁) (maioranaMcFarlandField By π₂ h₂)
+          (maioranaMcFarlandField By π₃ h₃) (maioranaMcFarlandField By π₄ h₄)
+        IsEAEquivalent fBy ex45PrintedANF ∧
+          IsBentZMod2 (n := 2 * 4) fBy ∧ fBy ∉ mmCompletedClass 4 := by
   have : Fintype (GaloisField 2 3) := Fintype.ofFinite (GaloisField 2 3)
   have hchar2 : CharP (GaloisField 2 3) 2 := gf8_char2
   have h2F : (2 : GaloisField 2 3) = 0 := CharP.cast_eq_zero _ 2
   have h2z : (2 : ZMod 2) = 0 := rfl
-  obtain ⟨a, ha_eq, ha0, ha1, _⟩ := exists_prim_gf8
   obtain ⟨ha3, ha4, ha5, ha6, _⟩ := gf8_powers gf8_card ha_eq ha0
   let vBy : Fin 3 → GaloisField 2 3 := ![1, a, a ^ 2]
   let vBx : Fin 3 → GaloisField 2 3 := ![1, a ^ 2, a]
@@ -824,8 +793,8 @@ theorem example45_gf8_anf_matches_printed :
     have hp6 : p.2.1 = z 6 := rfl
     have hp7 : p.2.2 = z 7 := rfl
     rw [hfsum_eq, hf13_eq, hf12_eq, hf1_eq, hp6, hp7]; ring
-  refine ⟨⟨a, Bx, By, ha_eq, ?_, ?_, ?_, ?_, ?_, ?_,
-    fun i j ↦ by rw [hBx_eq, hBy_eq]; exact hv_dual i j, hmatch⟩, ?_⟩
+  refine ⟨Bx, By, ?_, ?_, ?_, ?_, ?_, ?_,
+    fun i j ↦ by rw [hBx_eq, hBy_eq]; exact hv_dual i j, hmatch, ?_⟩
   · rw [hBy_eq]; rfl
   · rw [hBy_eq]; rfl
   · rw [hBy_eq]; rfl
@@ -839,14 +808,18 @@ theorem example45_gf8_anf_matches_printed :
     have hα₃ : a ^ 6 ≠ 0 := pow_ne_zero 6 ha0
     have hα₄ : a + a ^ 4 + a ^ 6 ≠ 0 := by
       rw [(gf8_setup_ne gf8_card ha_eq ha0 ha1).1]; exact one_ne_zero
+    let π₁ := monomialInvolution gf8_card hdsq ha0 (hpow7 _ ha0)
+    let π₂ := monomialInvolution gf8_card hdsq hα₂ (hpow7 _ hα₂)
+    let π₃ := monomialInvolution gf8_card hdsq hα₃ (hpow7 _ hα₃)
+    let π₄ := monomialInvolution gf8_card hdsq hα₄ (hpow7 _ hα₄)
     let fBy : (Fin 8 → ZMod 2) → ZMod 2 := concat4
-      (maioranaMcFarlandField By (monomialInvolution gf8_card hdsq ha0 (hpow7 _ ha0))
+      (maioranaMcFarlandField By π₁
         fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a * y ^ 3))
-      (maioranaMcFarlandField By (monomialInvolution gf8_card hdsq hα₂ (hpow7 _ hα₂))
+      (maioranaMcFarlandField By π₂
         fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a * y ^ 3))
-      (maioranaMcFarlandField By (monomialInvolution gf8_card hdsq hα₃ (hpow7 _ hα₃))
+      (maioranaMcFarlandField By π₃
         fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a ^ 3 * y ^ 3))
-      (maioranaMcFarlandField By (monomialInvolution gf8_card hdsq hα₄ (hpow7 _ hα₄))
+      (maioranaMcFarlandField By π₄
         fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a * y ^ 3) + 1)
     have hBy_res : IsBentZMod2 (n := 2 * 4) fBy ∧ fBy ∉ mmCompletedClass 4 :=
       gf8_example45_setup ha_eq ha0 ha1 gf8_card By
@@ -910,19 +883,19 @@ theorem example45_gf8_anf_matches_printed :
       have hL8 : splitLastTwo 6 (L₈ z) = (L₆ (splitLastTwo 6 z).1, (splitLastTwo 6 z).2) :=
         (splitLastTwo 6).apply_symm_apply _
       rw [hL8]
-      have h1 := hf_pull (monomialInvolution gf8_card hdsq ha0 (hpow7 _ ha0))
+      have h1 := hf_pull π₁
         (fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a * y ^ 3))
         (splitLastTwo 6 z).1
-      have h2 := hf_pull (monomialInvolution gf8_card hdsq hα₂ (hpow7 _ hα₂))
+      have h2 := hf_pull π₂
         (fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a * y ^ 3))
         (splitLastTwo 6 z).1
-      have h3 := hf_pull (monomialInvolution gf8_card hdsq hα₃ (hpow7 _ hα₃))
+      have h3 := hf_pull π₃
         (fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a ^ 3 * y ^ 3))
         (splitLastTwo 6 z).1
-      have h4 := hf_pull (monomialInvolution gf8_card hdsq hα₄ (hpow7 _ hα₄))
+      have h4 := hf_pull π₄
         (fun y ↦ Algebra.trace (ZMod 2) (GaloisField 2 3) (a * y ^ 3) + 1)
         (splitLastTwo 6 z).1
-      simp only [monomialInvolution_apply] at h1 h2 h3 h4
+      simp only [π₁, π₂, π₃, π₄, monomialInvolution_apply] at h1 h2 h3 h4
       conv_lhs at h4 => rw [(gf8_setup_ne gf8_card ha_eq ha0 ha1).1]
       change f₁' (splitLastTwo 6 z).1 + (splitLastTwo 6 z).2.1 *
           (f₁' (splitLastTwo 6 z).1 + f₃' (splitLastTwo 6 z).1) +
@@ -931,10 +904,103 @@ theorem example45_gf8_anf_matches_printed :
           (f₁' (splitLastTwo 6 z).1 + f₂' (splitLastTwo 6 z).1 +
             f₃' (splitLastTwo 6 z).1 + f₄' (splitLastTwo 6 z).1) = _
       dsimp only [f₁', f₂', f₃', f₄']; rw [h1, h2, h3, h4]
-    refine ⟨hEA.isBentZMod2_iff.mp hBy_res.1, fun hMM ↦ hBy_res.2 ?_⟩
-    rw [mmCompletedClass_def] at hMM ⊢
-    rw [← eaClosure_idem (mmClass 4)]
-    exact mem_eaClosure_iff.mpr ⟨ex45PrintedANF, hMM, hEA.symm⟩
+    exact ⟨π₁, π₂, π₃, π₄,
+      fun y ↦ monomialInvolution_apply gf8_card hdsq ha0 (hpow7 _ ha0) y,
+      fun y ↦ monomialInvolution_apply gf8_card hdsq hα₂ (hpow7 _ hα₂) y,
+      fun y ↦ monomialInvolution_apply gf8_card hdsq hα₃ (hpow7 _ hα₃) y,
+      fun y ↦ by rw [monomialInvolution_apply, (gf8_setup_ne gf8_card ha_eq ha0 ha1).1],
+      hEA, hBy_res.1, hBy_res.2⟩
+
+/-- Over $\mathbb{F}_{2^3}$ ($a^3 + a + 1 = 0$) with polynomial basis $B_y = (1, a, a^2)$ and
+trace-dual basis $B_x = (1, a^2, a)$, the 4-concatenation of Example 3 (with Proposition 4's
+repaired coefficients $(a, a, a^3, a)$) equals `ex45PrintedANF` pointwise, and `ex45PrintedANF`
+is bent and outside both $\mathcal{M}^{\#}$ and $\mathcal{PS}^{\#}$. -/
+theorem example45_gf8_anf_matches_printed :
+    (∃ (a : GaloisField 2 3) (Bx By : Module.Basis (Fin 3) (ZMod 2) (GaloisField 2 3)),
+      a ^ 3 + a + 1 = 0 ∧
+      By 0 = 1 ∧ By 1 = a ∧ By 2 = a ^ 2 ∧
+      Bx 0 = 1 ∧ Bx 1 = a ^ 2 ∧ Bx 2 = a ∧
+      (∀ i j : Fin 3,
+        Algebra.trace (ZMod 2) (GaloisField 2 3) (Bx i * By j) =
+          if i = j then 1 else 0) ∧
+      let f₁' : (Fin 6 → ZMod 2) → ZMod 2 := fun z ↦
+        Algebra.trace (ZMod 2) (GaloisField 2 3)
+          (Bx.equivFun.symm ((equalBlockEquiv 3).symm z).1 *
+            (a * (By.equivFun.symm ((equalBlockEquiv 3).symm z).2) ^ 6)) +
+          Algebra.trace (ZMod 2) (GaloisField 2 3)
+            (a * (By.equivFun.symm ((equalBlockEquiv 3).symm z).2) ^ 3)
+      let f₂' : (Fin 6 → ZMod 2) → ZMod 2 := fun z ↦
+        Algebra.trace (ZMod 2) (GaloisField 2 3)
+          (Bx.equivFun.symm ((equalBlockEquiv 3).symm z).1 *
+            (a ^ 4 * (By.equivFun.symm ((equalBlockEquiv 3).symm z).2) ^ 6)) +
+          Algebra.trace (ZMod 2) (GaloisField 2 3)
+            (a * (By.equivFun.symm ((equalBlockEquiv 3).symm z).2) ^ 3)
+      let f₃' : (Fin 6 → ZMod 2) → ZMod 2 := fun z ↦
+        Algebra.trace (ZMod 2) (GaloisField 2 3)
+          (Bx.equivFun.symm ((equalBlockEquiv 3).symm z).1 *
+            (a ^ 6 * (By.equivFun.symm ((equalBlockEquiv 3).symm z).2) ^ 6)) +
+          Algebra.trace (ZMod 2) (GaloisField 2 3)
+            (a ^ 3 * (By.equivFun.symm ((equalBlockEquiv 3).symm z).2) ^ 3)
+      let f₄' : (Fin 6 → ZMod 2) → ZMod 2 := fun z ↦
+        Algebra.trace (ZMod 2) (GaloisField 2 3)
+          (Bx.equivFun.symm ((equalBlockEquiv 3).symm z).1 *
+            (1 * (By.equivFun.symm ((equalBlockEquiv 3).symm z).2) ^ 6)) +
+          (Algebra.trace (ZMod 2) (GaloisField 2 3)
+            (a * (By.equivFun.symm ((equalBlockEquiv 3).symm z).2) ^ 3) + 1)
+      ∀ z : Fin 8 → ZMod 2, concat4 f₁' f₂' f₃' f₄' z = ex45PrintedANF z) ∧
+    IsBentZMod2 (n := 2 * 4) ex45PrintedANF ∧
+    ex45PrintedANF ∉ mmCompletedClass 4 ∧
+    ex45PrintedANF ∉ psCompletedClass 4 := by
+  obtain ⟨a, ha_eq, ha0, ha1, _⟩ := exists_prim_gf8
+  obtain ⟨Bx, By, hBy0, hBy1, hBy2, hBx0, hBx1, hBx2, hdual, hmatch,
+    _, _, _, _, _, _, _, _, hEA, hbent, hnotMM⟩ := gf8_example45_by_ea ha_eq ha0 ha1
+  have hEA_anf : IsEAEquivalent ex45PrintedANF ex45ANF := by
+    rw [isEAEquivalent_iff]
+    refine ⟨LinearEquiv.refl _ _, 0, 0, 0, fun z ↦ ?_⟩
+    rw [ex45PrintedANF_def, ex45ANF_def]
+    simp only [LinearEquiv.refl_apply, add_zero, zero_dotProduct]
+  refine ⟨⟨a, Bx, By, ha_eq, hBy0, hBy1, hBy2, hBx0, hBx1, hBx2, hdual, hmatch⟩,
+    hEA.isBentZMod2_iff.mp hbent, ?_, not_mem_psCompletedClass_of_eq_ex45ANF hEA_anf⟩
+  intro hMM
+  apply hnotMM
+  rw [mmCompletedClass_def] at hMM ⊢
+  rw [← eaClosure_idem (mmClass 4)]
+  exact mem_eaClosure_iff.mpr ⟨ex45PrintedANF, hMM, hEA.symm⟩
+
+/-- Intended-domain witness on $\mathbb{F}_{2^3}$ ($a^3 + a + 1 = 0$, $d = 6$,
+$\alpha_1 = a, \alpha_2 = a^4, \alpha_3 = a^6, \alpha_4 = 1$, $k = 3$, $\sigma = \mathrm{id}$):
+the resulting 8-variable function $f = f_1 \mathbin{\|} f_2 \mathbin{\|} f_3 \mathbin{\|} f_4
+\in \mathcal{B}_8$ is bent and outside both $\mathcal{M}^{\#}$ and $\mathcal{PS}^{\#}$ (with the
+exact coefficients $\beta_1 = \alpha_2 / \alpha_1^3 = a$, $\beta_2 = \alpha_3 / \alpha_2^3 = a$,
+$\beta_3 = \alpha_4 / \alpha_3^3 = a^3$, $\beta_4 = \alpha_1 / \alpha_4^3 = a$). -/
+theorem example45_gf8 :
+    ∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : Algebra (ZMod 2) F)
+      (B : Module.Basis (Fin 3) (ZMod 2) F)
+      (a : F) (_ : a ^ 3 + a + 1 = 0)
+      (π₁ π₂ π₃ π₄ : Equiv.Perm F),
+      Fintype.card F = 2 ^ 3 ∧
+      (∀ y, π₁ y = a * y ^ 6) ∧ (∀ y, π₂ y = a ^ 4 * y ^ 6) ∧
+      (∀ y, π₃ y = a ^ 6 * y ^ 6) ∧ (∀ y, π₄ y = 1 * y ^ 6) ∧
+      let h₁ : F → ZMod 2 := fun y ↦ Algebra.trace (ZMod 2) F (a * y ^ 3)
+      let h₂ : F → ZMod 2 := fun y ↦ Algebra.trace (ZMod 2) F (a * y ^ 3)
+      let h₃ : F → ZMod 2 := fun y ↦ Algebra.trace (ZMod 2) F (a ^ 3 * y ^ 3)
+      let h₄ : F → ZMod 2 := fun y ↦ Algebra.trace (ZMod 2) F (a * y ^ 3) + 1
+      let f := concat4 (maioranaMcFarlandField B π₁ h₁) (maioranaMcFarlandField B π₂ h₂)
+        (maioranaMcFarlandField B π₃ h₃) (maioranaMcFarlandField B π₄ h₄)
+      IsBentZMod2 (n := 2 * 4) f ∧ f ∉ mmCompletedClass 4 ∧ f ∉ psCompletedClass 4 := by
+  have hfin : Fintype (GaloisField 2 3) := Fintype.ofFinite (GaloisField 2 3)
+  obtain ⟨a, ha_eq, ha0, ha1, _⟩ := exists_prim_gf8
+  obtain ⟨_, By, _, _, _, _, _, _, _, _,
+    π₁, π₂, π₃, π₄, hpi1, hpi2, hpi3, hpi4, hEA, hbent, hnotMM⟩ :=
+    gf8_example45_by_ea ha_eq ha0 ha1
+  have hEA_anf : IsEAEquivalent ex45PrintedANF ex45ANF := by
+    rw [isEAEquivalent_iff]
+    refine ⟨LinearEquiv.refl _ _, 0, 0, 0, fun z ↦ ?_⟩
+    rw [ex45PrintedANF_def, ex45ANF_def]
+    simp only [LinearEquiv.refl_apply, add_zero, zero_dotProduct]
+  exact ⟨GaloisField 2 3, inferInstance, hfin, inferInstance, By, a, ha_eq,
+    π₁, π₂, π₃, π₄, gf8_card, hpi1, hpi2, hpi3, hpi4,
+    hbent, hnotMM, not_mem_psCompletedClass_of_eq_ex45ANF (hEA.trans hEA_anf)⟩
 
 /-! ### 4. Joint Satisfiability of Theorem 1.2 on Example 3 -/
 

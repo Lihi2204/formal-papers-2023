@@ -266,7 +266,7 @@ theorem mem_activeChildren {T : RootedTree V} {K : Finset V} {u c : V} :
 /-- `activeChildren` is a subset of `children`. -/
 theorem activeChildren_subset (T : RootedTree V) (K : Finset V) (u : V) :
     T.activeChildren K u ⊆ T.children u :=
-  Finset.filter_subset _ _
+  Finset.filter_subset _ (T.children u)
 
 /-- The number of child subtrees of `u` containing at least one vertex of `K`. -/
 def activeBranchCount (T : RootedTree V) (K : Finset V) (u : V) : ℕ :=
@@ -283,7 +283,8 @@ subtree of `u` contains a vertex of `K` (cf. `main.tex:548-549`). -/
 
 /-- Characterization of `IsPruned`. -/
 theorem isPruned_iff (T : RootedTree V) {K : Finset V} {u : V} :
-    T.IsPruned K u ↔ u ∈ T.verts ∧ u ∉ K ∧ T.activeBranchCount K u = 1 := Iff.rfl
+    T.IsPruned K u ↔ u ∈ T.verts ∧ u ∉ K ∧ T.activeBranchCount K u = 1 :=
+  Iff.refl (u ∈ T.verts ∧ u ∉ K ∧ T.activeBranchCount K u = 1)
 
 instance instDecidableIsPruned (T : RootedTree V) (K : Finset V) (u : V) :
     Decidable (T.IsPruned K u) := by
@@ -774,7 +775,7 @@ theorem contract_validSubset_iff (T : EdgeMergeTree V) (c : V) (hc : T.CanContra
 
 /-- When `K ⊆ (T.contract c hc).verts`, the induced rooted tree on `K` is isomorphic (by `id`)
 before and after contraction. -/
-noncomputable def contract_restrictTreeIso (T : EdgeMergeTree V) (c : V) (hc : T.CanContract c)
+noncomputable def contractRestrictTreeIso (T : EdgeMergeTree V) (c : V) (hc : T.CanContract c)
     {K : Finset V} (hKsub : K ⊆ (T.contract c hc).verts) (hK' : (T.contract c hc).ValidSubset K)
     (hK : T.ValidSubset K) :
     TreeIso ((T.contract c hc).restrict K hK').toRootedTree (T.restrict K hK).toRootedTree where
@@ -789,12 +790,12 @@ noncomputable def contract_restrictTreeIso (T : EdgeMergeTree V) (c : V) (hc : T
     parentIn_eq_of_isAncestor_iff hKsub hK.subset (T.contract_root c hc) hK'.root_mem
       (fun _ hu _ hw ↦ T.contract_isAncestor_iff c hc (hKsub hu) (hKsub hw)) hv
 
-/-- The forward map of `contract_restrictTreeIso` is `id`. -/
+/-- The forward map of `contractRestrictTreeIso` is `id`. -/
 @[simp]
 theorem contract_restrictTreeIso_toFun (T : EdgeMergeTree V) (c : V) (hc : T.CanContract c)
     {K : Finset V} (hKsub : K ⊆ (T.contract c hc).verts) (hK' : (T.contract c hc).ValidSubset K)
     (hK : T.ValidSubset K) (v : V) :
-    (T.contract_restrictTreeIso c hc hKsub hK' hK).toFun v = v := by rfl
+    (T.contractRestrictTreeIso c hc hKsub hK' hK).toFun v = v := by rfl
 
 /-- Helper: under a contraction `T' = T.contract c hc` with `K ⊆ T'.verts`, `activeBranchCount`
 is preserved on all surviving vertices except possibly `p = T.parent c` during an inner
@@ -1485,11 +1486,11 @@ theorem delCost_eq_sub (T : EdgeMergeTree V) (K : Finset V) :
 @[simp] theorem restrict_toRootedTree (T : EdgeMergeTree V) (K : Finset V) (hK : T.ValidSubset K) :
     (T.restrict K hK).toRootedTree = T.restrictRooted K hK.subset hK.root_mem := by rfl
 
-/-- `invFun` of `contract_restrictTreeIso` is the identity. -/
+/-- `invFun` of `contractRestrictTreeIso` is the identity. -/
 theorem contract_restrictTreeIso_invFun (T : EdgeMergeTree V) (c : V) (hc : T.CanContract c)
     {K : Finset V} (hKsub : K ⊆ (T.contract c hc).verts)
     (hK' : (T.contract c hc).ValidSubset K) (hK : T.ValidSubset K) :
-    (T.contract_restrictTreeIso c hc hKsub hK' hK).invFun = id := by rfl
+    (T.contractRestrictTreeIso c hc hKsub hK' hK).invFun = id := by rfl
 
 end EdgeMergeTree
 

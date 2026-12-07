@@ -1,12 +1,14 @@
 # Sensor Fault Detection and Isolation in Autonomous Nonlinear Systems Using Neural Network-Based Observers
 
-Lean 4 formalization of the analytical theory in `arXiv:2304.08837v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the analytical theory in `arXiv:2304.08837v2`.
 
 ## Formalization Notes
 
 The analytical results of John Cao, Muhammad Umar B. Niazi, Matthieu Barreau, and Karl Henrik
 Johansson, *"Sensor Fault Detection and Isolation in Autonomous Nonlinear Systems Using Neural
-Network-Based Observers"* (`arXiv:2304.08837v1`, <https://arxiv.org/abs/2304.08837>), formalize
+Network-Based Observers"* (`arXiv:2304.08837v2`, <https://arxiv.org/abs/2304.08837>), formalize
 cleanly in Lean 4 using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with
 two minor algebraic adjustments recorded below (retention of $\ell_\eta$ on the forced
 observer-error term and $\psi(\bar{w})$ under noisy KKL tracking in Proposition 2 / Eq. (8) /
@@ -17,7 +19,7 @@ and sharp amended theorems.
 
 ### 1. Inverse-Network Lipschitz Factor $\ell_\eta$ and Noisy State Deviation in Proposition 2 and Threshold $\tau_i$
 
-- **Source location (`arXiv:2304.08837v1`)**: Section III-A, Proposition 2 (Eq. (8)) and
+- **Source location (`arXiv:2304.08837v2`)**: Section III-A, Proposition 2 (Eq. (8)) and
   Section III-B, asymptotic `limsup` inequality and detection threshold $\tau_i$ (Eq. (9)).
 - **Note**:
   1. *Factor $\ell_\eta$ on the forced observer-error term*: In the proof of Proposition 2,
@@ -75,9 +77,9 @@ and sharp amended theorems.
 
 ---
 
-### 2. Origin-Shift Normalization in Remark 2 (`arXiv:2304.08837v1`)
+### 2. Origin-Shift Normalization in Remark 2 (`arXiv:2304.08837v2`)
 
-- **Source location (`arXiv:2304.08837v1`)**: Section II, Remark 2.
+- **Source location (`arXiv:2304.08837v2`)**: Section II, Remark 2.
 - **Note**: To illustrate why the approximation error
   $\|\mathcal{T}(x) - \hat{\mathcal{T}}_\theta(x)\|$ is bounded on a compact state set
   $\mathcal{X}$, Remark 2 writes
@@ -105,10 +107,10 @@ and sharp amended theorems.
 - **Title**: Sensor Fault Detection and Isolation in Autonomous Nonlinear Systems Using Neural Network-Based Observers
 - **Authors**: John Cao, Muhammad Umar B. Niazi (M. Umar B. Niazi), Matthieu Barreau, and Karl Henrik Johansson
 - **Copyright**: Copyright © 2023 John Cao, Muhammad Umar B. Niazi, Matthieu Barreau, and Karl Henrik Johansson (retained under the source license)
-- **Source**: [https://arxiv.org/abs/2304.08837](https://arxiv.org/abs/2304.08837) (formalized version: `arXiv:2304.08837v1`, submitted 2023-04-18)
+- **Source**: [https://arxiv.org/abs/2304.08837](https://arxiv.org/abs/2304.08837) (formalized version: `arXiv:2304.08837v2`, submitted 2023-04-18)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical summary [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), full legal code [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Pursuant to Section 5 of the CC BY 4.0 license ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)), the original work is provided "as-is" and "as-available", without warranties or representations of any kind, express, implied, statutory, or otherwise.
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2304_08837.lean` and `Papers/arxiv_2304_08837/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from the source preprint `arXiv:2304.08837v1`, translating its mathematical definitions, propositions, lemmas, and analytical remarks into machine-checked Lean 4 statements and proofs (including two minor algebraic refinements documented in [Formalization Notes](#formalization-notes)). No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2304_08837.lean` and `Papers/arxiv_2304_08837/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from the source preprint `arXiv:2304.08837v2`, translating its mathematical definitions, propositions, lemmas, and analytical remarks into machine-checked Lean 4 statements and proofs (including two minor algebraic refinements documented in [Formalization Notes](#formalization-notes)). No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -121,7 +123,7 @@ and sharp amended theorems.
 
 ## Section-to-Module Mapping
 
-| Paper Section / Result (`arXiv:2304.08837v1`) | Lean Module | Key Declarations (`Papers.arxiv_2304_08837.*`) |
+| Paper Section / Result (`arXiv:2304.08837v2`) | Lean Module | Key Declarations (`Papers.arxiv_2304_08837.*`) |
 |:--- |:--- |:--- |
 | Sec. II, System & Fault Model (Eqs. (1), (1a)–(1b)) | [`Defs.lean`](Papers/arxiv_2304_08837/Defs.lean) | `IsSystemTrajectory`, `IsFaultIndicator`, `IsFaultFreeAt`, `IsFaultFree`, `measuredOutput`, `measuredOutput_of_isFaultFreeAt` |
 | Sec. II, Assumption 1 | [`Defs.lean`](Papers/arxiv_2304_08837/Defs.lean) | `IsEssBounded`, `IsCoordEssBounded`, `HasBoundedNoiseEffect`, `IsCoordEssBounded.ae_norm_le_sqrt_mul` |

@@ -23,7 +23,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2309.00628v1"
     source_category: "arxiv"
-    arxiv: "2309.00628v1"
+    arxiv: "2309.00628"
+    arxiv_version: "v1"
     language: "pt"
     note: "arXiv open-access under CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)."
 

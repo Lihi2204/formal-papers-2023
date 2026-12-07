@@ -22,7 +22,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2307.06256v1"
     source_category: "arxiv"
-    arxiv: "2307.06256v1"
+    arxiv: "2307.06256"
+    arxiv_version: "v1"
     submitted_date: "2023-07-12"
     doi: "10.1016/j.topol.2015.12.024"
     venue: "Topology and its Applications, 201(2016), 18-28"

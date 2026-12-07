@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of the first half of Section 7 ("Pointwise and uniformly continuous functions between
 metric spaces", lines 3244–3323) of Iosif Petrakis, "Topologies of open complemented subsets"
-(`arXiv:2312.17095v1`), covering:
+(`arXiv:2312.17095v2`), covering:
 
 * Positive-real moduli of pointwise continuity (`IsPointwiseContAtMod`, `IsPointwiseContMod`,
   `PointwiseContFun`) and uniform continuity (`IsUniformContMod`, `UniformContFun`) from

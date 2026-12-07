@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Porter,
-   "Strongly Reduced Lattice Bases", arXiv:2304.12135 (v1),
-   https://arxiv.org/abs/2304.12135v1 (2023). Original paper copyright (c) 2023
+   "Strongly Reduced Lattice Bases", arXiv:2304.12135 (v2),
+   https://arxiv.org/abs/2304.12135v2 (2023). Original paper copyright (c) 2023
    Christian Porter, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Algebra.Module.ZLattice.Covolume
 Main orthogonality defect theorem, explicit Blichfeldt upper bound, Korkine–Zolotarev (HKZ)
 comparison, general rank-`n` sublattice reduction in ambient finite-dimensional real inner product
 spaces (in particular `ℝ^m` with `n ≤ m`), critical-lattice optimality, and statement-clarification
-counterexamples from Christian Porter, *Strongly Reduced Lattice Bases* (`arXiv:2304.12135v1`),
+counterexamples from Christian Porter, *Strongly Reduced Lattice Bases* (`arXiv:2304.12135v2`),
 inside `namespace Papers.arxiv_2304_12135`.
 
 ## Main declarations
@@ -56,7 +56,7 @@ inside `namespace Papers.arxiv_2304_12135`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2304.12135v1`):
+Corresponds to `main.tex` (`arXiv:2304.12135v2`):
 - General rank-`n` lattices in `ℝ^m` and reduction to full rank (lines 58–62, 99):
   `ambientSpan`, `restrictToAmbientSpan`, `sublatticeSuccessiveMin`,
   `sublatticeSuccessiveMin_le_iff`, `IsStronglyReducedRank`, `exists_isStronglyReducedRank`,
@@ -76,14 +76,14 @@ Corresponds to `main.tex` (`arXiv:2304.12135v1`):
 ## Formalization Notes
 
 - In the displayed formula of `\label{orthogonalitydefect}` (line 94) and the summary definition of
-  $f_S(n)$ (line 172) of `arXiv:2304.12135v1`, the product $\prod_{j=\alpha_n}^n
+  $f_S(n)$ (line 172) of `arXiv:2304.12135v2`, the product $\prod_{j=\alpha_n}^n
   (\frac{n - \alpha_n + 1}{4} + \frac{i}{16})$ contains an unbound index $i$, starts at
   $j = \alpha_n$ rather than $j = \alpha_n + 1$, and writes $n - \alpha_n + 1$ rather than
   $\alpha_n + 1$. `errata_literal_theorem2_counterexample_d4` shows on a strongly reduced basis of
   the root lattice $D_4 \subseteq \mathbb{R}^4$ (where $\Delta(B) \ge 4$ and $\gamma_4^4 < 6$) that
   both literal readings ($i = j - \alpha_4$ and $i = j$) fail at $n = 4$, whereas the corrected
   product `strongDefectFactor 4 = 1` holds with equality.
-- In lines 139 and 143 of `arXiv:2304.12135v1`, applying $\max(1, (i - k_i) / 4 + k_i / 16)$ across
+- In lines 139 and 143 of `arXiv:2304.12135v2`, applying $\max(1, (i - k_i) / 4 + k_i / 16)$ across
   all indices $1 \le i \le n$ rather than restricting to the strict-excess subset
   $\{i : \|\mathbf{b}_i\| > \lambda_i\}$ yields $15 / 8 > 105 / 64 = f_S(6)$ on a strongly reduced
   basis of $\mathbb{Z} \oplus D_5^* \subseteq \mathbb{R}^6$

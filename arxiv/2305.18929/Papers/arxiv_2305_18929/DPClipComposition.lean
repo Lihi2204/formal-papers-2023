@@ -52,7 +52,7 @@ composition (`arXiv:2305.18929v1`), formalized under standard Lean axioms.
 ## Source correspondence
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`), Appendix L
-(`alg:DP-Clip21-GD`, `thm:DPclipEF21_privacy`) and Appendix O (lines 2178–2216, adaptive
+(Algorithm 3, Theorem L.1) and Appendix O (lines 2178–2216, adaptive
 composition over `K` rounds).
 
 ## Formalization Notes

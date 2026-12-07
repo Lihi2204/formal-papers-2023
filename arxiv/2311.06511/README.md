@@ -1,5 +1,7 @@
 # Chebyshev Admissible Meshes and Lebesgue Constants of Complex Polynomial Projections (`arXiv:2311.06511v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Leokadia Bialas-Ciez, Dimitri Jordan Kenne, Alvise Sommariva, and Marco Vianello, *"Chebyshev admissible meshes and Lebesgue constants of complex polynomial projections"*, `arXiv:2311.06511v1` (https://arxiv.org/abs/2311.06511).
 
 ## Formalization Notes

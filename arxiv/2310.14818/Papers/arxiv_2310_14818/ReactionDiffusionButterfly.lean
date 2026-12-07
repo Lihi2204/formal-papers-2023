@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mike R Jeffrey, "Elementary catastrophes
    underlying bifurcations of vector fields and PDEs", arXiv:2310.14818,
-   https://arxiv.org/abs/2310.14818v1, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
+   https://arxiv.org/abs/2310.14818v2, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.Block
 
 This module formalizes the second half of Section `\label{sec:pde}` of Mike R. Jeffrey,
 *Elementary catastrophes underlying bifurcations of vector fields and PDEs*
-(`arXiv:2310.14818v1`), under standard Lean axioms: the steady-state, fold, cusp, swallowtail,
+(`arXiv:2310.14818v2`), under standard Lean axioms: the steady-state, fold, cusp, swallowtail,
 and butterfly cascade (`\label{ss}`–`\label{b4}` and lines 394–402), the closed-form butterfly
 extended determinants (eq. 440), full subrank and full underlying catastrophe verification,
 counterexamples to the unguarded `k₁, k₂ ≠ 0` butterfly and `\mathcal{G}_{4,ijk}` formulas,
@@ -55,7 +55,7 @@ with sharpness of the nonvanishing-diffusion / full-subrank hypotheses, zero-dif
 
 ## Source correspondence
 
-* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v1`): line 287 shift;
+* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v2`): line 287 shift;
   `\label{ss}`–`\label{b4}` and lines 394–402; lines 437–445 and eq. (440); lines 447 and 449.
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose Escorcia, Erwin Suazo, "On explicit
    soliton solutions and blow-up for coupled variable coefficient nonlinear Schr\"{o}dinger
-   equations", arXiv:2310.14440 (v1), https://arxiv.org/abs/2310.14440. Original paper copyright
+   equations", arXiv:2310.14440 (v2), https://arxiv.org/abs/2310.14440. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ dispersion and arbitrary nonlinearity management under standard Lean axioms.
 
 ## Source correspondence
 
-- `main2.tex` (`arXiv:2310.14440v1`):
+- `main2.tex` (`arXiv:2310.14440v2`):
   `\ref{Theo2}`, `\ref{vcNLS3}`–`\ref{vcNLS4}`, `\ref{SolExp1}`–`\ref{SolExp2}`,
   `\ref{Rica1}`–`\ref{Rica6}`, `\ref{Sus1}`, `\ref{carac1}`, `\ref{example9a}`–`\ref{example9b}`.
 -/

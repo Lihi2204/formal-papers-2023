@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Jun Gao, Hong Liu, "Many
    Hamiltonian subsets in large graphs with given density", arXiv:2301.07467
-   (arXiv:2301.07467v2), https://arxiv.org/abs/2301.07467,
+   (arXiv:2301.07467v1), https://arxiv.org/abs/2301.07467,
    DOI: https://doi.org/10.1017/s0963548323000317. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,10 +18,10 @@ public import Papers.arxiv_2301_07467.SublinearExpander
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Many Vertex-Disjoint Polylogarithmic Cycles in Sublinear Expanders (`arXiv:2301.07467v2`)
+# Many Vertex-Disjoint Polylogarithmic Cycles in Sublinear Expanders (`arXiv:2301.07467v1`)
 
 This module formalizes under standard Lean axioms Step 1 of the wheel construction from
-`arXiv:2301.07467v2`: every `(ε₁, 15)`-sublinear expander `H` with `0 < ε₁ < 1` on `n ≥ N₀(ε₁)`
+`arXiv:2301.07467v1`: every `(ε₁, 15)`-sublinear expander `H` with `0 < ε₁ < 1` on `n ≥ N₀(ε₁)`
 vertices contains at least `t = n / p ^ 10` pairwise vertex-disjoint simple cycles whose lengths
 all lie in `[p ^ 5, p ^ 6]`, where `p = (20 / ε₁) * log n`.
 
@@ -48,7 +48,7 @@ The proof proceeds in four modular stages:
 
 ## Source correspondence
 
-- Section 3, Step 1 (`main.tex`, `arXiv:2301.07467v2`, lines 342–549, Proposition 3.1
+- Section 3, Step 1 (`main.tex`, `arXiv:2301.07467v1`, lines 342–549, Proposition 3.1
   `\label{prop:manydisjcycles}` and Figure 2): `exists_disjoint_cycles_ceil`,
   `exists_many_disjoint_cycles`.
 -/

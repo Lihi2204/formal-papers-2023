@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,26 +20,26 @@ Formalization under standard Lean axioms of the sublevel smoothness estimate, Ty
 cubic subproblem coercivity and backtracking line-search termination guarantees, and deterministic
 nonconvex and star-convex global convergence rates for Damien Scieur, *Adaptive Quasi-Newton and
 Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates*
-(`arXiv:2305.19179v1`).
+(`arXiv:2305.19179v2`).
 
 ## Main declarations
 
 * `norm_gradient_sub_le_of_ball`, `apply_le_smoothness_of_sublevel`,
   `norm_hessianMatrix_sublevel_le`: sublevel Lipschitz-gradient and smoothness estimates
-  (`\eqref{eq:estimation_smoothness}`, `comparison_rates.tex:6-14`).
+  (Eq. (13), `comparison_rates.tex:6-14`).
 * `inner_type1Matrix_self`, `type1Model_mono_M`, `exists_isMinOn_type1Model`, `BacktrackAccept`,
   `minimal_decrease_of_accept`, `Type1BacktrackStep`, `exists_type1BacktrackStep`,
   `type1BacktrackStep_bound`, `IsType1Steps`, `IsType1BacktrackTrajectory`,
   `exists_isType1BacktrackTrajectory`, `minimal_decrease_M_bound`, `minimal_decrease_eval_count`:
-  Type I subproblem attainment and backtracking line-search guarantees (`\label{alg:type1}`,
-  `\label{alg:type1_iterative}`, `\label{thm:minimal_decrease}`).
+  Type I subproblem attainment and backtracking line-search guarantees (Algorithm 4,
+  Algorithm 3, Theorem 4).
 * `type2Model_mono_M`, `exists_isMinOn_type2Model`, `Type2BacktrackAccept`,
   `Type2BacktrackStep`, `exists_type2BacktrackStep`, `type2BacktrackStep_bound`:
-  Type II subproblem attainment and backtracking line-search termination (`\label{alg:type2}`).
+  Type II subproblem attainment and backtracking line-search termination (Algorithm 5).
 * `nonconvexRateConst`, `rate_nonconvex`, `rate_nonconvex_of_backtrack`: global nonconvex
-  stationarity rate (`\label{thm:rate_nonconvex}`).
+  stationarity rate (Theorem 5).
 * `starConvexRateConst`, `rate_starconvex`, `rate_starconvex_of_backtrack`: global star-convex
-  objective convergence rate (`\label{thm:rate_starconvex}`).
+  objective convergence rate (Theorem 6).
 
 ## Source notes
 
@@ -51,7 +51,7 @@ Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence R
   `M (i + 1) ≤ 2 * L` explicit and `*_of_backtrack` deduce it from `M 0 ≤ 2 * L`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,7 +86,7 @@ theorem norm_gradient_sub_le_of_ball {L R : ℝ} {f : EuclideanSpace ℝ (Fin d)
       (TauCeti.hessianOperator f x (y - x))
   linarith only [htri, h1, h2, hhalf]
 
-/-- Sublevel quadratic upper bound (`\eqref{eq:estimation_smoothness}`,
+/-- Sublevel quadratic upper bound (Eq. (13),
 `comparison_rates.tex:6-14`) on `{z | f z ≤ f x₀}` when `f` has `L`-Lipschitz Hessian and
 sublevel radius `R` around `xStar`. -/
 theorem apply_le_smoothness_of_sublevel {L R : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -97,7 +97,9 @@ theorem apply_le_smoothness_of_sublevel {L R : ℝ} {f : EuclideanSpace ℝ (Fin
   have hxy : ‖y - x‖ ≤ 2 * R := by
     calc ‖y - x‖ = ‖(y - xStar) - (x - xStar)‖ := by abel_nf
       _ ≤ ‖y - xStar‖ + ‖x - xStar‖ := norm_sub_le _ _
-      _ ≤ 2 * R := by linarith only [hsub.2 x hx, hsub.2 y hy]
+      _ ≤ 2 * R := by
+        linarith only
+          [(hasBoundedSublevel_iff.mp hsub).2 x hx, (hasBoundedSublevel_iff.mp hsub).2 y hy]
   have hcub := hf.apply_le_add_inner_add_half_hessian_add_cubic x y
   have hhess : ⟪TauCeti.hessianOperator f x (y - x), y - x⟫_ℝ ≤
       ‖hessianMatrix f x‖ * ‖y - x‖ ^ 2 := by
@@ -106,7 +108,7 @@ theorem apply_le_smoothness_of_sublevel {L R : ℝ} {f : EuclideanSpace ℝ (Fin
       ((mul_le_mul_of_nonneg_right ((TauCeti.hessianOperator f x).le_opNorm _)
         (norm_nonneg _)).trans_eq (by ring)))
   have hrem : (L / 6) * ‖y - x‖ ^ 3 ≤ ((L * R) / 2) * ‖y - x‖ ^ 2 := by
-    have hnn : 0 ≤ L * R := mul_nonneg hf.nonneg hsub.1
+    have hnn : 0 ≤ L * R := mul_nonneg hf.nonneg (hasBoundedSublevel_iff.mp hsub).1
     have h1 : (L / 6) * ‖y - x‖ ≤ (L * R) / 2 := by
       have hm := mul_le_mul_of_nonneg_left hxy (div_nonneg hf.nonneg (by norm_num : (0 : ℝ) ≤ 6))
       linarith only [hm, hnn]
@@ -123,7 +125,7 @@ theorem norm_hessianMatrix_sublevel_le {L R : ℝ} {f : EuclideanSpace ℝ (Fin 
     simpa only [sub_add_cancel] using
       norm_add_le (hessianMatrix f x - hessianMatrix f xStar) (hessianMatrix f xStar)
   linarith only [htri, hessianMatrix_sub_norm_le hf x xStar,
-    mul_le_mul_of_nonneg_left (hsub.2 x hx) hf.nonneg]
+    mul_le_mul_of_nonneg_left ((hasBoundedSublevel_iff.mp hsub).2 x hx) hf.nonneg]
 
 end SublevelSmoothness
 
@@ -229,6 +231,7 @@ theorem exists_isMinOn_type1Model {f : EuclideanSpace ℝ (Fin d) → ℝ}
 
 /-- Acceptance condition for a Type I backtracking step at smoothness `M`: `x_plus = x + D α`,
 `α` globally minimizes `type1Model f D G ε M x`, and `f x_plus ≤ type1Model f D G ε M x α`. -/
+@[expose]
 def BacktrackAccept (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : Fin N → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d))
     (M : ℝ) (α : EuclideanSpace ℝ (Fin N)) (x_plus : EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -245,7 +248,8 @@ theorem backtrackAccept_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
         IsMinOn (type1Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x)
           Set.univ α ∧
         f x_plus ≤
-          type1Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x α) := rfl
+          type1Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x α) := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem backtrackAccept_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -256,9 +260,10 @@ theorem backtrackAccept_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
         IsMinOn (type1Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x)
           Set.univ α ∧
         f x_plus ≤
-          type1Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x α := Iff.rfl
+          type1Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x α := by
+  with_unfolding_all exact Iff.rfl
 
-/-- Sufficient decrease (`\label{thm:minimal_decrease}`, `missingproofs.tex:832-853`): any
+/-- Sufficient decrease (Theorem 4, `missingproofs.tex:832-853`): any
 accepted Type I step with `0 ≤ M` satisfies `f x_plus ≤ f x - (M / 12) * ‖x_plus - x‖ ^ 3`. -/
 theorem minimal_decrease_of_accept {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {y z : Fin N → EuclideanSpace ℝ (Fin d)} {x x_plus : EuclideanSpace ℝ (Fin d)}
@@ -292,9 +297,10 @@ theorem apply_le_of_backtrackAccept {f : EuclideanSpace ℝ (Fin d) → ℝ}
   have hdec := minimal_decrease_of_accept hM hacc
   linarith only [hdec, show 0 ≤ (M / 12) * ‖x_plus - x‖ ^ 3 by positivity]
 
-/-- Strict backtracking doubling step (`\label{alg:type1}`, `ms.tex:347-359`): performs `k ≥ 1`
+/-- Strict backtracking doubling step (Algorithm 4, `ms.tex:347-359`): performs `k ≥ 1`
 evaluations `2^0 * M_in, ..., 2^(k-1) * M_in = M_out`, stopping at the least index where
 `BacktrackAccept` holds. -/
+@[expose]
 def Type1BacktrackStep (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : Fin N → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d))
     (M_in : ℝ) (k : ℕ) (M_out : ℝ) (α : EuclideanSpace ℝ (Fin N))
@@ -308,7 +314,8 @@ theorem type1BacktrackStep_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x_plus : EuclideanSpace ℝ (Fin d)) :
     Type1BacktrackStep f y z x M_in k M_out α x_plus =
       (1 ≤ k ∧ M_out = (2 : ℝ) ^ (k - 1) * M_in ∧ BacktrackAccept f y z x M_out α x_plus ∧
-        ∀ j : ℕ, j < k - 1 → ¬ ∃ β x', BacktrackAccept f y z x ((2 : ℝ) ^ j * M_in) β x') := rfl
+        ∀ j : ℕ, j < k - 1 → ¬ ∃ β x', BacktrackAccept f y z x ((2 : ℝ) ^ j * M_in) β x') := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem type1BacktrackStep_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -317,8 +324,8 @@ theorem type1BacktrackStep_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {x_plus : EuclideanSpace ℝ (Fin d)} :
     Type1BacktrackStep f y z x M_in k M_out α x_plus ↔
       1 ≤ k ∧ M_out = (2 : ℝ) ^ (k - 1) * M_in ∧ BacktrackAccept f y z x M_out α x_plus ∧
-        ∀ j : ℕ, j < k - 1 → ¬ ∃ β x', BacktrackAccept f y z x ((2 : ℝ) ^ j * M_in) β x' :=
-  Iff.rfl
+        ∀ j : ℕ, j < k - 1 → ¬ ∃ β x', BacktrackAccept f y z x ((2 : ℝ) ^ j * M_in) β x' := by
+  with_unfolding_all exact Iff.rfl
 
 private lemma exists_backtrackAccept_of_le {L M : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
@@ -378,6 +385,7 @@ theorem type1BacktrackStep_bound {L M_in : ℝ} {f : EuclideanSpace ℝ (Fin d) 
       (le_max_left _ _)
 
 /-- Accepted Type I trajectory predicate: `t` outer iterations satisfying `BacktrackAccept`. -/
+@[expose]
 def IsType1Steps (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d)) (y z : ℕ → Fin N → EuclideanSpace ℝ (Fin d))
     (M : ℕ → ℝ) (α : ℕ → EuclideanSpace ℝ (Fin N)) (t : ℕ) : Prop :=
@@ -387,19 +395,20 @@ theorem isType1Steps_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d)) (y z : ℕ → Fin N → EuclideanSpace ℝ (Fin d))
     (M : ℕ → ℝ) (α : ℕ → EuclideanSpace ℝ (Fin N)) (t : ℕ) :
     IsType1Steps f x y z M α t =
-      (∀ i : ℕ, i < t → BacktrackAccept f (y i) (z i) (x i) (M (i + 1)) (α i) (x (i + 1))) :=
-  rfl
+      (∀ i : ℕ, i < t → BacktrackAccept f (y i) (z i) (x i) (M (i + 1)) (α i) (x (i + 1))) := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem isType1Steps_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {x : ℕ → EuclideanSpace ℝ (Fin d)} {y z : ℕ → Fin N → EuclideanSpace ℝ (Fin d)}
     {M : ℕ → ℝ} {α : ℕ → EuclideanSpace ℝ (Fin N)} {t : ℕ} :
     IsType1Steps f x y z M α t ↔
-      ∀ i : ℕ, i < t → BacktrackAccept f (y i) (z i) (x i) (M (i + 1)) (α i) (x (i + 1)) :=
-  Iff.rfl
+      ∀ i : ℕ, i < t → BacktrackAccept f (y i) (z i) (x i) (M (i + 1)) (α i) (x (i + 1)) := by
+  with_unfolding_all exact Iff.rfl
 
-/-- Backtracking Type I trajectory (`\label{alg:type1_iterative}`, `ms.tex:335-345`) with initial
+/-- Backtracking Type I trajectory (Algorithm 3, `ms.tex:335-345`) with initial
 trial smoothness `M i / 2` at outer step `i`. -/
+@[expose]
 def IsType1BacktrackTrajectory (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d)) (y z : ℕ → Fin N → EuclideanSpace ℝ (Fin d))
     (M : ℕ → ℝ) (k : ℕ → ℕ) (α : ℕ → EuclideanSpace ℝ (Fin N)) (t : ℕ) : Prop :=
@@ -411,8 +420,8 @@ theorem isType1BacktrackTrajectory_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (M : ℕ → ℝ) (k : ℕ → ℕ) (α : ℕ → EuclideanSpace ℝ (Fin N)) (t : ℕ) :
     IsType1BacktrackTrajectory f x y z M k α t =
       (∀ i : ℕ, i < t →
-        Type1BacktrackStep f (y i) (z i) (x i) (M i / 2) (k i) (M (i + 1)) (α i) (x (i + 1))) :=
-  rfl
+        Type1BacktrackStep f (y i) (z i) (x i) (M i / 2) (k i) (M (i + 1)) (α i) (x (i + 1))) := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem isType1BacktrackTrajectory_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -420,8 +429,8 @@ theorem isType1BacktrackTrajectory_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {M : ℕ → ℝ} {k : ℕ → ℕ} {α : ℕ → EuclideanSpace ℝ (Fin N)} {t : ℕ} :
     IsType1BacktrackTrajectory f x y z M k α t ↔
       ∀ i : ℕ, i < t →
-        Type1BacktrackStep f (y i) (z i) (x i) (M i / 2) (k i) (M (i + 1)) (α i) (x (i + 1)) :=
-  Iff.rfl
+        Type1BacktrackStep f (y i) (z i) (x i) (M i / 2) (k i) (M (i + 1)) (α i) (x (i + 1)) := by
+  with_unfolding_all exact Iff.rfl
 
 theorem IsType1BacktrackTrajectory.isType1Steps {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {x : ℕ → EuclideanSpace ℝ (Fin d)} {y z : ℕ → Fin N → EuclideanSpace ℝ (Fin d)}
@@ -457,7 +466,7 @@ private noncomputable def type1LoopState {L : ℝ} {f : EuclideanSpace ℝ (Fin 
       rw [hspec.2.1]
       exact mul_pos (pow_pos (by norm_num) _) (half_pos st.2.2)⟩
 
-/-- Existence of a full Type I backtracking trajectory (`\label{alg:type1_iterative}`,
+/-- Existence of a full Type I backtracking trajectory (Algorithm 3,
 `ms.tex:335-345`) for any direction update oracle keeping `D_tᵀ * D_t` invertible. -/
 theorem exists_isType1BacktrackTrajectory {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f)
@@ -496,7 +505,7 @@ theorem apply_le_init_of_isType1Steps {f : EuclideanSpace ℝ (Fin d) → ℝ}
     have hlt := Nat.lt_of_succ_le hi
     exact (apply_le_of_backtrackAccept (hM i hlt) (hsteps i hlt)).trans (ih (Nat.le_of_succ_le hi))
 
-/-- Dichotomy along a backtracking Type I trajectory (`\label{thm:minimal_decrease}`,
+/-- Dichotomy along a backtracking Type I trajectory (Theorem 4,
 `ms.tex:404`): for each `i < t`, either `M (i + 1) < 2 * L` or `M (i + 1) = M 0 / 2 ^ (i + 1)`. -/
 theorem backtrack_M_dichotomy {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f)
@@ -526,7 +535,7 @@ theorem backtrack_M_dichotomy {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
       exact Or.inl
         (type1BacktrackStep_lt_two_mul_of_two_le hf (hD (i + 1) hi) (by positivity) hk2 hstep)
 
-/-- Smoothness parameter bound (`\label{thm:minimal_decrease}`, `ms.tex:404`): along a
+/-- Smoothness parameter bound (Theorem 4, `ms.tex:404`): along a
 backtracking trajectory of length `t + 1` with `0 < M 0`, `M (t + 1) < max (2 * L) (M 0 / 2 ^ t)`.
 -/
 theorem minimal_decrease_M_bound {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -589,7 +598,7 @@ theorem sum_backtrack_steps_eq {f : EuclideanSpace ℝ (Fin d) → ℝ}
     nsmul_eq_mul, Finset.sum_range_sub (fun i ↦ Real.logb 2 (M i)),
     Real.logb_div (htraj.pos_M hM0 t le_rfl).ne' hM0.ne']; ring
 
-/-- Repaired cumulative backtracking evaluation bound (`\label{thm:minimal_decrease}`,
+/-- Repaired cumulative backtracking evaluation bound (Theorem 4,
 `ms.tex:406`): `∑ i ∈ Finset.range t, (k i : ℝ) ≤ 2 * t + Real.logb 2 (max (2 * L) (M 0) / M 0)`.
 -/
 theorem minimal_decrease_eval_count {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -690,9 +699,10 @@ theorem exists_isMinOn_type2Model {f : EuclideanSpace ℝ (Fin d) → ℝ}
     · have hgt : R₀ < ‖β‖ := by simpa [Metric.mem_closedBall, dist_zero_right] using hmem
       exact (hmin (Metric.mem_closedBall_self hR₀_nn)).trans (houtside β hgt).le
 
-/-- Acceptance condition for a Type II backtracking step (`\label{alg:type2}`, `ms.tex:360-365`)
+/-- Acceptance condition for a Type II backtracking step (Algorithm 5, `ms.tex:360-365`)
 at smoothness `M`: `x_plus = x + D α`, `α` globally minimizes `type2Model f D G ε M x`, and
 `‖∇f x_plus‖ ≤ type2Model f D G ε M x α`. -/
+@[expose]
 def Type2BacktrackAccept (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : Fin N → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d))
     (M : ℝ) (α : EuclideanSpace ℝ (Fin N)) (x_plus : EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -710,7 +720,8 @@ theorem type2BacktrackAccept_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
         IsMinOn (type2Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x)
           Set.univ α ∧
         ‖gradient f x_plus‖ ≤
-          type2Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x α) := rfl
+          type2Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x α) := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem type2BacktrackAccept_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -721,11 +732,13 @@ theorem type2BacktrackAccept_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
         IsMinOn (type2Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x)
           Set.univ α ∧
         ‖gradient f x_plus‖ ≤
-          type2Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x α := Iff.rfl
+          type2Model f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x) M x α := by
+  with_unfolding_all exact Iff.rfl
 
-/-- Strict backtracking doubling step for the Type II subroutine (`\label{alg:type2}`,
+/-- Strict backtracking doubling step for the Type II subroutine (Algorithm 5,
 `ms.tex:360-365`): performs `k ≥ 1` evaluations `2^0 * M_in, ..., 2^(k-1) * M_in = M_out`,
 stopping at the least index where `Type2BacktrackAccept` holds. -/
+@[expose]
 def Type2BacktrackStep (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : Fin N → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d))
     (M_in : ℝ) (k : ℕ) (M_out : ℝ) (α : EuclideanSpace ℝ (Fin N))
@@ -741,7 +754,8 @@ theorem type2BacktrackStep_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
       (1 ≤ k ∧ M_out = (2 : ℝ) ^ (k - 1) * M_in ∧
         Type2BacktrackAccept f y z x M_out α x_plus ∧
         ∀ j : ℕ, j < k - 1 →
-          ¬ ∃ β x', Type2BacktrackAccept f y z x ((2 : ℝ) ^ j * M_in) β x') := rfl
+          ¬ ∃ β x', Type2BacktrackAccept f y z x ((2 : ℝ) ^ j * M_in) β x') := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem type2BacktrackStep_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -752,7 +766,8 @@ theorem type2BacktrackStep_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
       1 ≤ k ∧ M_out = (2 : ℝ) ^ (k - 1) * M_in ∧
         Type2BacktrackAccept f y z x M_out α x_plus ∧
         ∀ j : ℕ, j < k - 1 →
-          ¬ ∃ β x', Type2BacktrackAccept f y z x ((2 : ℝ) ^ j * M_in) β x' := Iff.rfl
+          ¬ ∃ β x', Type2BacktrackAccept f y z x ((2 : ℝ) ^ j * M_in) β x' := by
+  with_unfolding_all exact Iff.rfl
 
 private lemma exists_type2BacktrackAccept_of_le {L M : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
@@ -764,7 +779,7 @@ private lemma exists_type2BacktrackAccept_of_le {L M : ℝ} {f : EuclideanSpace 
     (type2Model_mono_M f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector_nonneg y z x) hLM x β)
   exact ⟨β, x + (dirMatrix y z).toEuclideanLin β, rfl, hmin, hup⟩
 
-/-- Termination of `Type2BacktrackStep` (`\label{alg:type2}`) whenever `f` has `L`-Lipschitz
+/-- Termination of `Type2BacktrackStep` (Algorithm 5) whenever `f` has `L`-Lipschitz
 Hessian, `Dᵀ * D` is invertible, and `0 < M_in`. -/
 theorem exists_type2BacktrackStep {L M_in : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
@@ -818,7 +833,7 @@ section NonconvexConvergenceRate
 
 variable {d N : ℕ}
 
-/-- Constant `C₁` in `\label{thm:rate_nonconvex}` (`ms.tex:417`). -/
+/-- Constant `C₁` in Theorem 5 (`ms.tex:417`). -/
 def nonconvexRateConst (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (x : ℕ → EuclideanSpace ℝ (Fin d))
     (L δ κ : ℝ) (t : ℕ) : ℝ :=
@@ -834,7 +849,7 @@ theorem nonconvexRateConst_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
       δ * L * ((κ + 2 * κ ^ 2) / 2) +
         Finset.sup' (Finset.range (t + 1)) ⟨0, Finset.mem_range.mpr (Nat.succ_pos t)⟩
           fun i ↦ ‖(1 - gramProj (dirMatrix (y i) (z i))) * hessianMatrix f (x i) *
-            gramProj (dirMatrix (y i) (z i))‖ := rfl
+            gramProj (dirMatrix (y i) (z i))‖ := by with_unfolding_all rfl
 
 theorem nonconvexRateConst_nonneg (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (x : ℕ → EuclideanSpace ℝ (Fin d))
@@ -846,7 +861,7 @@ theorem nonconvexRateConst_nonneg (f : EuclideanSpace ℝ (Fin d) → ℝ)
       gramProj (dirMatrix (y i) (z i))‖) (Finset.mem_range.mpr (Nat.succ_pos t)))
   exact add_nonneg (by positivity) hsup
 
-/-- **Nonconvex convergence rate** (`\label{thm:rate_nonconvex}`, `ms.tex:411-418`,
+/-- **Nonconvex convergence rate** (Theorem 5, `ms.tex:411-418`,
 `missingproofs.tex:858-910`), with `2 * C₁` from `a + b ≤ max (2a) (2b)` and `M (i + 1) ≤ 2 * L`.
 -/
 theorem rate_nonconvex {L M_min δ κ f_star : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -872,8 +887,8 @@ theorem rate_nonconvex {L M_min δ κ f_star : ℝ} {f : EuclideanSpace ℝ (Fin
     (fun i ↦ ‖gradient f (x i)‖)
   have ht_pos : (0 : ℝ) < t := Nat.cast_pos.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one ht)
   have h0_lt : 0 < t := Nat.lt_of_lt_of_le Nat.zero_lt_one ht
-  have hδ : 0 ≤ δ := (hε 0 h0_lt).1
-  have hκ_nn : 0 ≤ κ := (condNumber_nonneg _).trans (hκ 0 h0_lt).2
+  have hδ : 0 ≤ δ := (reqBoundedEpsilon_iff.mp (hε 0 h0_lt)).1
+  have hκ_nn : 0 ≤ κ := (condNumber_nonneg _).trans (reqBoundedCond_iff.mp (hκ 0 h0_lt)).2
   have hC₁_nn : 0 ≤ C₁ := nonconvexRateConst_nonneg f y z x hL.le hδ hκ_nn t
   have hdec_all : ∀ i < t, 0 ≤ M (i + 1) := fun i hi ↦ hM_min.le.trans (hM_low i hi)
   have hΔ_nn : 0 ≤ f (x 0) - f_star :=
@@ -886,7 +901,7 @@ theorem rate_nonconvex {L M_min δ κ f_star : ℝ} {f : EuclideanSpace ℝ (Fin
         g_min ≤ ((3 * L) / 2) * ‖x (i + 1) - x i‖ ^ 2 + C₁ * ‖x (i + 1) - x i‖ := fun i hi ↦ by
       have hacc := hsteps i hi
       have hMi1 : 0 ≤ M (i + 1) := hdec_all i hi
-      have hD_unit := (hκ i hi).1
+      have hD_unit := (reqBoundedCond_iff.mp (hκ i hi)).1
       have hgrad := cor_bound_depend_gamma_grad_next hf hN hD_unit hMi1 (hP i hi)
         (type1Model_first_order hacc.2.1)
       dsimp only at hgrad
@@ -901,7 +916,8 @@ theorem rate_nonconvex {L M_min δ κ f_star : ℝ} {f : EuclideanSpace ℝ (Fin
             ((L + M (i + 1) * condNumber (dirMatrix (y i) (z i))) / 2) *
             condNumber (dirMatrix (y i) (z i)) ≤ δ * L * ((κ + 2 * κ ^ 2) / 2) := by
         have hmk : M (i + 1) * condNumber (dirMatrix (y i) (z i)) ≤ (2 * L) * κ :=
-          mul_le_mul (hM_upp i hi) (hκ i hi).2 (condNumber_nonneg _) (by linarith only [hL])
+          mul_le_mul (hM_upp i hi) (reqBoundedCond_iff.mp (hκ i hi)).2
+            (condNumber_nonneg _) (by linarith only [hL])
         have hinner : (L + M (i + 1) * condNumber (dirMatrix (y i) (z i))) / 2 ≤
             (L + (2 * L) * κ) / 2 := by linarith only [hmk]
         have hinner_nn : 0 ≤ (L + M (i + 1) * condNumber (dirMatrix (y i) (z i))) / 2 :=
@@ -909,8 +925,11 @@ theorem rate_nonconvex {L M_min δ κ f_star : ℝ} {f : EuclideanSpace ℝ (Fin
         have hκ_prod_nn : 0 ≤ (‖errorVector (y i) (z i) (x i)‖ / ‖dirMatrix (y i) (z i)‖) *
             ((L + M (i + 1) * condNumber (dirMatrix (y i) (z i))) / 2) :=
           mul_nonneg (div_nonneg (norm_nonneg _) hD_pos.le) hinner_nn
-        have h1 := mul_le_mul ((div_le_iff₀ hD_pos).mpr (hε i hi).2) hinner hinner_nn hδ
-        have h2 := mul_le_mul h1 (hκ i hi).2 (condNumber_nonneg _) (by positivity)
+        have h1 := mul_le_mul
+          ((div_le_iff₀ hD_pos).mpr (reqBoundedEpsilon_iff.mp (hε i hi)).2)
+          hinner hinner_nn hδ
+        have h2 := mul_le_mul h1 (reqBoundedCond_iff.mp (hκ i hi)).2
+          (condNumber_nonneg _) (by positivity)
         exact h2.trans_eq (by ring)
       have hC_term2 := Finset.le_sup' (fun j ↦ ‖(1 - gramProj (dirMatrix (y j) (z j))) *
           hessianMatrix f (x j) * gramProj (dirMatrix (y j) (z j))‖)
@@ -1023,7 +1042,8 @@ theorem rate_nonconvex_of_backtrack {L M_min δ κ f_star : ℝ} {f : EuclideanS
         (((2 * C₁) / (t : ℝ) ^ ((1 : ℝ) / 3)) *
           (12 * (f (x 0) - f_star) / M_min) ^ ((1 : ℝ) / 3)) :=
   rate_nonconvex hf hL ht hN hM_min hM_low
-    (fun i hi ↦ (htraj.M_lt_two_mul_of_init_le hf hM0 hM0_le (fun j hj ↦ (hκ j hj).1) i hi).le)
+    (fun i hi ↦ (htraj.M_lt_two_mul_of_init_le hf hM0 hM0_le
+      (fun j hj ↦ (reqBoundedCond_iff.mp (hκ j hj)).1) i hi).le)
     htraj.isType1Steps hP hε hκ hlow
 
 end NonconvexConvergenceRate
@@ -1038,7 +1058,7 @@ private lemma sum_range_add_one (t : ℕ) :
   | zero => simp
   | succ n ih => rw [Finset.sum_range_succ, ih]; push_cast; ring
 
-/-- Constant `C₂` in `\label{thm:rate_starconvex}` (`ms.tex:425`). -/
+/-- Constant `C₂` in Theorem 6 (`ms.tex:425`). -/
 def starConvexRateConst (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (x : ℕ → EuclideanSpace ℝ (Fin d))
     (L δ κ : ℝ) (t : ℕ) : ℝ :=
@@ -1056,7 +1076,7 @@ theorem starConvexRateConst_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
         Finset.sup' (Finset.range (t + 1)) ⟨0, Finset.mem_range.mpr (Nat.succ_pos t)⟩
           fun i ↦ ‖hessianMatrix f (x i) -
             gramProj (dirMatrix (y i) (z i)) * hessianMatrix f (x i) *
-              gramProj (dirMatrix (y i) (z i))‖ := rfl
+              gramProj (dirMatrix (y i) (z i))‖ := by with_unfolding_all rfl
 
 theorem starConvexRateConst_nonneg (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (x : ℕ → EuclideanSpace ℝ (Fin d))
@@ -1093,7 +1113,7 @@ private lemma starconvex_b_ratio_bounds (i : ℕ) :
     rw [hfrac]
     simpa using mul_le_mul_of_nonneg_left ((div_le_one hi3).mpr (by linarith only)) (by positivity)
 
-/-- **Star-convex convergence rate** (`\label{thm:rate_starconvex}`, `ms.tex:419-426`,
+/-- **Star-convex convergence rate** (Theorem 6, `ms.tex:419-426`,
 `missingproofs.tex:912-979`), with explicit bound `M (i + 1) ≤ 2 * L`. -/
 theorem rate_starconvex {L R δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {xStar : EuclideanSpace ℝ (Fin d)} (hf : TauCeti.HasLipschitzHessian L f)
@@ -1114,9 +1134,9 @@ theorem rate_starconvex {L R δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → �
   have ht_pos : (0 : ℝ) < t := Nat.cast_pos.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one ht)
   have h0_lt : 0 < t := Nat.lt_of_lt_of_le Nat.zero_lt_one ht
   have hL : 0 ≤ L := hf.nonneg
-  have hR : 0 ≤ R := hsub.1
-  have hδ : 0 ≤ δ := (hε 0 h0_lt).1
-  have hκ_nn : 0 ≤ κ := (condNumber_nonneg _).trans (hκ 0 h0_lt).2
+  have hR : 0 ≤ R := (hasBoundedSublevel_iff.mp hsub).1
+  have hδ : 0 ≤ δ := (reqBoundedEpsilon_iff.mp (hε 0 h0_lt)).1
+  have hκ_nn : 0 ≤ κ := (condNumber_nonneg _).trans (reqBoundedCond_iff.mp (hκ 0 h0_lt)).2
   have hC₂_nn : 0 ≤ C₂ := starConvexRateConst_nonneg f y z x hL hδ hκ_nn t
   have hmono : ∀ i ≤ t, f (x i) ≤ f (x 0) := apply_le_init_of_isType1Steps hM_nn hsteps
   by_cases hf0 : f (x 0) < f xStar
@@ -1163,12 +1183,13 @@ theorem rate_starconvex {L R δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → �
       have hnorm_w : ‖w - x i‖ ≤ β * R := by
         rw [show w - x i = β • (xStar - x i) by dsimp [w]; module, norm_smul,
           Real.norm_of_nonneg hβ_nn, norm_sub_rev]
-        exact mul_le_mul_of_nonneg_left (hsub.2 (x i) (hmono i hi'.le)) hβ_nn
+        exact mul_le_mul_of_nonneg_left
+          ((hasBoundedSublevel_iff.mp hsub).2 (x i) (hmono i hi'.le)) hβ_nn
       have hglb := global_lower_bound_xplus hf (hP i hi') (hε i hi') (hκ i hi') hMi1
         hacc.2.2 hacc.2.1 w
       dsimp only at hglb
       have hf_w : f w - f xStar ≤ (1 - β) * (f (x i) - f xStar) := by
-        linarith only [hstar (x i) β ⟨hβ_nn, hβ_le⟩]
+        linarith only [isStarConvexAt_iff.mp hstar (x i) β ⟨hβ_nn, hβ_le⟩]
       have hC_step : ‖hessianMatrix f (x i) - gramProj (dirMatrix (y i) (z i)) *
             hessianMatrix f (x i) * gramProj (dirMatrix (y i) (z i))‖ +
           δ * ((L * κ + M (i + 1) * κ ^ 2) / 2) ≤ C₂ := by
@@ -1262,7 +1283,8 @@ theorem rate_starconvex_of_backtrack {L R δ κ : ℝ} {f : EuclideanSpace ℝ (
         (1 / (((t : ℝ) + 1) * ((t : ℝ) + 2))) * (L * (3 * R) ^ 3 / 2) +
         (1 / ((t : ℝ) + 2)) * (C₂ * (3 * R) ^ 2 / 4) :=
   rate_starconvex hf ht hsub hstar (fun i hi ↦ (htraj.pos_M hM0 (i + 1) hi).le)
-    (fun i hi ↦ (htraj.M_lt_two_mul_of_init_le hf hM0 hM0_le (fun j hj ↦ (hκ j hj).1) i hi).le)
+    (fun i hi ↦ (htraj.M_lt_two_mul_of_init_le hf hM0 hM0_le
+      (fun j hj ↦ (reqBoundedCond_iff.mp (hκ j hj)).1) i hi).le)
     htraj.isType1Steps hP hε hκ
 
 end StarConvexConvergenceRate

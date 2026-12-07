@@ -1,6 +1,8 @@
 # Convergence Rate of Entropy-Regularized Multi-Marginal Optimal Transport Costs
 
-Formalization of **Luca Nenna & Paul Pegon**, *"Convergence rate of entropy-regularized multi-marginal optimal transport costs"*, Canadian Journal of Mathematics (2024), [`arXiv:2307.03023v1`](https://arxiv.org/abs/2307.03023), in Lean 4 (`namespace Papers.arxiv_2307_03023`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization of **Luca Nenna & Paul Pegon**, *"Convergence rate of entropy-regularized multi-marginal optimal transport costs"*, Canadian Journal of Mathematics (2024), [`arXiv:2307.03023v3`](https://arxiv.org/abs/2307.03023), in Lean 4 (`namespace Papers.arxiv_2307_03023`).
 
 All definitions, intermediate constructions, theorems, lemmas, propositions, corollaries, remarks, examples, and counterexamples are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or `sorry`s.
 
@@ -9,16 +11,16 @@ All definitions, intermediate constructions, theorems, lemmas, propositions, cor
 - **Title**: *Convergence rate of entropy-regularized multi-marginal optimal transport costs*
 - **Author(s)**: Luca Nenna, Paul Pegon
 - **Copyright**: Copyright © 2024 Luca Nenna, Paul Pegon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.03023 (`arXiv:2307.03023`, version `arXiv:2307.03023v1`); DOI: https://doi.org/10.4153/s0008414x24000257; Canadian Journal of Mathematics
+- **Source**: https://arxiv.org/abs/2307.03023 (`arXiv:2307.03023`, version `arXiv:2307.03023v3`); DOI: https://doi.org/10.4153/s0008414x24000257; Canadian Journal of Mathematics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Compiled TeX source**: `convergence_rate_emot_accepted.tex` (`arXiv:2307.03023v1`, 796 lines).
+- **Compiled TeX source**: `convergence_rate_emot_accepted.tex` (`arXiv:2307.03023v3`, 796 lines).
 - **Completeness**: Covers 100% of the compiled mathematical statements and proofs in Sections 2–5: primal/dual optimal transport, strong Kantorovich duality, existence and uniqueness of optimal entropic plans, strong entropic duality, continuous Schrödinger potentials and their a.e.-uniqueness (Section 2); the locally Lipschitz upper bound and Rényi dimension estimate (Section 3.1); the refined semiconcave upper bound via an integral Alexandrov Taylor estimate and submanifold chart regularity (Section 3.2); Pass's support-dimension theorem and the quadratic-gap lower bound under the positive signature condition `(PS(κ))` (Sections 2 & 4); and all Section 5 cost-signature, matching-rate, support-dimension, and Agueh–Carlier $W_2$ barycenter equivalences (Section 5).
-- **Errata**: Two mathematical inaccuracies in `arXiv:2307.03023v1`—the omitted boundedness hypothesis on $\Omega$ in Lemma 3.6 and the omitted outer marginal weights $\lambda_i$ in the Wasserstein barycenter cost in Example 5.4—are documented in [Formalization Notes](#formalization-notes), together with machine-checked counterexamples and sharp repairs.
+- **Errata**: Two mathematical inaccuracies in `arXiv:2307.03023v3`—the omitted boundedness hypothesis on $\Omega$ in Lemma 3.6 and the omitted outer marginal weights $\lambda_i$ in the Wasserstein barycenter cost in Example 5.4—are documented in [Formalization Notes](#formalization-notes), together with machine-checked counterexamples and sharp repairs.
 
 ## Module Map & Result Correspondence
 
@@ -52,11 +54,11 @@ All definitions, intermediate constructions, theorems, lemmas, propositions, cor
 
 ## Formalization Notes
 
-This document records mathematical inaccuracies identified in the compiled LaTeX source `convergence_rate_emot_accepted.tex` (`arXiv:2307.03023v1`, Luca Nenna & Paul Pegon, *Convergence rate of entropy-regularized multi-marginal optimal transport costs*) during formalization, together with machine-checked counterexamples and sharp repairs.
+This document records mathematical inaccuracies identified in the compiled LaTeX source `convergence_rate_emot_accepted.tex` (`arXiv:2307.03023v3`, Luca Nenna & Paul Pegon, *Convergence rate of entropy-regularized multi-marginal optimal transport costs*) during formalization, together with machine-checked counterexamples and sharp repairs.
 
 ### 1. Missing Boundedness Hypothesis in Lemma 3.6
 
-- **Compiled location**: Section 3.2, Lemma 3.6 (integral Taylor inequality for $\lambda$-concave functions), `convergence_rate_emot_accepted.tex`, lines 512–517 (`arXiv:2307.03023v1`).
+- **Compiled location**: Section 3.2, Lemma 3.6 (integral Taylor inequality for $\lambda$-concave functions), `convergence_rate_emot_accepted.tex`, lines 512–517 (`arXiv:2307.03023v3`).
 - **Stated claim**: For any $\lambda$-concave function $f : \Omega \to \mathbb{R}$ on a convex open set $\Omega \subseteq \mathbb{R}^d$ ($\lambda \ge 0$),
   $$\int_\Omega \sup_{y \in B_r(x) \cap \Omega} |f(y) - (f(x) + \nabla f(x) \cdot (y - x))| \, \mathrm{d}x \le C r^2 \mathscr{H}^{d-1}(\partial \Omega)\bigl([f]_{\mathscr{C}^{0,1}(\Omega)} + \lambda\,\mathrm{diam}(\Omega)\bigr).$$
 - **Mathematical issue**: Boundedness of $\Omega$ is omitted from the hypotheses. When $\Omega$ is unbounded with empty boundary $\partial \Omega = \emptyset$, one has $\mathscr{H}^{d-1}(\partial \Omega) = 0$ (and $\mathrm{diam}(\Omega)$ is infinite/ill-defined in $\mathbb{R}$), making the right-hand side vanish ($0$ when multiplied by $0$), whereas the left-hand side can be strictly positive.
@@ -65,7 +67,7 @@ This document records mathematical inaccuracies identified in the compiled LaTeX
 
 ### 2. Missing Outer Marginal Weights in Example 5.4 (Wasserstein Barycenter Cost)
 
-- **Compiled location**: Section 5 (*Examples*), Example 5.4 (*Gangbo–Święch cost and Wasserstein barycenter*), `convergence_rate_emot_accepted.tex`, lines 772–779 (`arXiv:2307.03023v1`).
+- **Compiled location**: Section 5 (*Examples*), Example 5.4 (*Gangbo–Święch cost and Wasserstein barycenter*), `convergence_rate_emot_accepted.tex`, lines 772–779 (`arXiv:2307.03023v3`).
 - **Stated claim**: The text writes the barycenter cost as
   $$c(x_1,\dots,x_m) = \sum_{i=1}^m |x_i - T(x_1,\dots,x_m)|^2, \qquad T(x_1,\dots,x_m) = \sum_{j=1}^m \lambda_j x_j,$$
   and states that the resulting $\mathrm{MOT}_0$ problem is equivalent to $\mathrm{MOT}_0$ with the Gangbo–Święch cost and to the Agueh–Carlier Wasserstein barycenter problem.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiacai Liu, Wenye Li, Dachao Lin, Ke Wei,
    Zhihua Zhang, "On the Convergence of Projected Policy Gradient for Any Constant Step Sizes",
-   arXiv:2311.01104 (v1), https://arxiv.org/abs/2311.01104v1. Original paper copyright (c) 2023
+   arXiv:2311.01104 (v6), https://arxiv.org/abs/2311.01104v6. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Dimension-Free Finite-Iteration Convergence of Policy Iteration and Value Iteration
 
 Dimension-free finite-iteration optimality bounds for policy iteration (PI) and value iteration
-(VI) in terms of the optimal advantage gap `Δ` from Section 4.2 of `arXiv:2311.01104v1`, proved
+(VI) in terms of the optimal advantage gap `Δ` from Section 4.2 of `arXiv:2311.01104v6`, proved
 under standard Lean axioms on canonical `ProbabilityTheory` MDP carriers.
 
 ## Main declarations

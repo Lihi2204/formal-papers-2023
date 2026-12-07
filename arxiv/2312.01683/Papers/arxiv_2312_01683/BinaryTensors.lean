@@ -22,7 +22,7 @@ copositivity and strict copositivity criteria, including the boundary counterexa
 characterization without positive-diagonal restriction) and Section 2 Lemma 2.1 (`\label{lem:21}`,
 analytic necessary and sufficient conditions for copositivity of unit-diagonal 4th-order
 2-dimensional symmetric tensors and univariate quartic polynomials on `[0, ∞)`) of
-`arXiv:2312.01683v1`. Lemma 2.2, Corollaries 2.1–2.2, and Theorem 1.3 Part 2 are formalized in
+`arXiv:2312.01683v3`. Lemma 2.2, Corollaries 2.1–2.2, and Theorem 1.3 Part 2 are formalized in
 `Papers.arxiv_2312_01683.BinaryQuarticCorollaries`.
 -/
 

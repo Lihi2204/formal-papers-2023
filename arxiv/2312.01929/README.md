@@ -1,5 +1,7 @@
 # Adjoint-Based Enforcement of State Constraints in PDE Optimization Problems (`arXiv:2312.01929v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, governing PDE and adjoint systems, Riesz gradient representations, tangent-subspace projections, homogeneous retractions, error decompositions, and analytic witnesses from Pritpal Matharu and Bartosz Protas, *Adjoint-Based Enforcement of State Constraints in PDE Optimization Problems* (`arXiv:2312.01929v2`, July 25, 2024; *Journal of Computational Physics* 517, 113298, 2024).
 
 ## Source & Attribution

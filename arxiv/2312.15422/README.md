@@ -1,5 +1,7 @@
 # Closest Targets in Russell Graph Measure of Strongly Monotonic Efficiency
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kazuyuki Sekitani and Yu Zhao, *"Closest targets in Russell graph measure of strongly monotonic efficiency for an extended facet production possibility set"* (`arXiv:2312.15422v1`, `https://arxiv.org/abs/2312.15422`).
 
 ## Formalization Notes

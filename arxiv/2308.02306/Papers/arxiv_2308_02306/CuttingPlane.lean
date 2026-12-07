@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Braden L. Crimmins, J. Alex Halderman,
    Bradley Sturt, "Improving the Security of United States Elections with Robust Optimization",
-   arXiv:2308.02306 (v1), https://arxiv.org/abs/2308.02306v1. Original paper copyright (c) 2023
+   arXiv:2308.02306 (v2), https://arxiv.org/abs/2308.02306v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2308_02306.SwapCharacterization
 
 Formalizes the exact cutting-plane algorithm for `(RO-Σ)` (Section 4.1) and the fixed-length
 incremental search procedure `(RO-Σ̂-B)` (Section 4.2.1, including Remarks 3 and 4) from Crimmins,
-Halderman, and Sturt (`arXiv:2308.02306v1`) under standard Lean axioms.
+Halderman, and Sturt (`arXiv:2308.02306v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Halderman, and Sturt (`arXiv:2308.02306v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2308.02306v1`), lines 563–638
+- `main.tex` (`arXiv:2308.02306v2`), lines 563–638
   (`appx:cutting`, `prob:robust-subset`, `prob:oracle`, `prob:robust-subset-B`, and the two
   remarks at lines 632–637).
 

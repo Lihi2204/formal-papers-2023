@@ -1,30 +1,32 @@
-# Formalization of `arXiv:2308.15959v1`: Bäcklund Transformations as Integrable Discretization
+# Formalization of `arXiv:2308.15959v3`: Bäcklund Transformations as Integrable Discretization
 
-Lean 4 formalization of Adam Doliwa, *"Bäcklund transformations as integrable discretization. The geometric approach"*, `arXiv:2308.15959v1` (`OCNMP_Special_1_Doliwa.tex`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Adam Doliwa, *"Bäcklund transformations as integrable discretization. The geometric approach"*, `arXiv:2308.15959v3` (`OCNMP_Special_1_Doliwa.tex`).
 
 ## Scope
 
 - **Axiom profile**: Formalized strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external `megatheorem` axioms, and zero conditional conjecture axioms.
-- **Coverage**: All mathematical definitions, constructions, lemmas, propositions, theorems, corollaries, equations, and figure-based geometric claims in Sections 2–5 of `arXiv:2308.15959v1` are formalized inside `namespace Papers.arxiv_2308_15959`, together with concrete non-degenerate geometric witnesses across all major sections. (Section 1 and the concluding dispersionless-systems remark at the end of Section 5 are narrative/literature exposition without theorem claims; the Desargues linear system and Hirota discrete KP system in Section 5 are formalized in [`DiscreteBKPAndHirota.lean`](Papers/arxiv_2308_15959/DiscreteBKPAndHirota.lean).)
-- **Statement discrepancies**: Two minor typographical discrepancies in `arXiv:2308.15959v1`—the sign of $b_1 a_2$ in Eq. (2.6) (`OCNMP_Special_1_Doliwa.tex:337`) and the repeated first triplet in the Section 4 Miquel display (`OCNMP_Special_1_Doliwa.tex:927-929`)—have explicit formalized counterexamples on genuine geometric carriers together with the sharp repaired statements and all downstream results. See [Formalization Notes](#formalization-notes) below.
+- **Coverage**: All mathematical definitions, constructions, lemmas, propositions, theorems, corollaries, equations, and figure-based geometric claims in Sections 2–5 of `arXiv:2308.15959v3` are formalized inside `namespace Papers.arxiv_2308_15959`, together with concrete non-degenerate geometric witnesses across all major sections. (Section 1 and the concluding dispersionless-systems remark at the end of Section 5 are narrative/literature exposition without theorem claims; the Desargues linear system and Hirota discrete KP system in Section 5 are formalized in [`DiscreteBKPAndHirota.lean`](Papers/arxiv_2308_15959/DiscreteBKPAndHirota.lean).)
+- **Statement discrepancies**: Two minor typographical discrepancies in `arXiv:2308.15959v3`—the sign of $b_1 a_2$ in Eq. (2.6) (`OCNMP_Special_1_Doliwa.tex:337`) and the repeated first triplet in the Section 4 Miquel display (`OCNMP_Special_1_Doliwa.tex:927-929`)—have explicit formalized counterexamples on genuine geometric carriers together with the sharp repaired statements and all downstream results. See [Formalization Notes](#formalization-notes) below.
 
 ## Source & Attribution
 
 - **Title**: *Bäcklund transformations as integrable discretization. The geometric approach*
 - **Author(s)**: Adam Doliwa
 - **Copyright**: Copyright © 2023 Adam Doliwa (the author(s)). Distributed under a Creative Commons Attribution 4.0 International License.
-- **Source**: https://arxiv.org/abs/2308.15959 (`arXiv:2308.15959v1`); DOI: https://doi.org/10.46298/ocnmp.12215; *Open Communications in Nonlinear Mathematical Physics*, Special Issue 1 in Memory of Decio Levi (February 15, 2024), `ocnmp:12215`
+- **Source**: https://arxiv.org/abs/2308.15959 (`arXiv:2308.15959v3`); DOI: https://doi.org/10.46298/ocnmp.12215; *Open Communications in Nonlinear Mathematical Physics*, Special Issue 1 in Memory of Decio Levi (February 15, 2024), `ocnmp:12215`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [`README.md`](README.md) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-Both discrepancies recorded below are minor typographical statement discrepancies (Case 1) in Adam Doliwa, *"Bäcklund transformations as integrable discretization. The geometric approach"*, `arXiv:2308.15959v1` (`OCNMP_Special_1_Doliwa.tex`), for which the Lean 4 formalization proves explicit counterexamples on genuine geometric carriers under standard Lean axioms together with the sharp repaired statements and all downstream claims.
+Both discrepancies recorded below are minor typographical statement discrepancies (Case 1) in Adam Doliwa, *"Bäcklund transformations as integrable discretization. The geometric approach"*, `arXiv:2308.15959v3` (`OCNMP_Special_1_Doliwa.tex`), for which the Lean 4 formalization proves explicit counterexamples on genuine geometric carriers under standard Lean axioms together with the sharp repaired statements and all downstream claims.
 
 ### 1. Sign of $b_1 a_2$ in Eq. (2.6) (`OCNMP_Special_1_Doliwa.tex:337`)
 
-* **Location**: Section 2.1, Eq. (2.6), `OCNMP_Special_1_Doliwa.tex:337` (`arXiv:2308.15959v1`).
+* **Location**: Section 2.1, Eq. (2.6), `OCNMP_Special_1_Doliwa.tex:337` (`arXiv:2308.15959v3`).
 * **Printed statement**:
   $$f = \phi_{,uv} - b_1 a_2.$$
 * **Mathematical derivation and repair**:
@@ -36,7 +38,7 @@ Both discrepancies recorded below are minor typographical statement discrepancie
 
 ### 2. Repeated Triplet in Section 4 Miquel Consistency Display (`OCNMP_Special_1_Doliwa.tex:927-929`)
 
-* **Location**: Section 4, unnumbered display following line 925, `OCNMP_Special_1_Doliwa.tex:927-929` (`arXiv:2308.15959v1`).
+* **Location**: Section 4, unnumbered display following line 925, `OCNMP_Special_1_Doliwa.tex:927-929` (`arXiv:2308.15959v3`).
 * **Printed statement**:
   The display prints the first triplet three times:
   $$\{ \mathbf{r}^{\{a\}}, \mathbf{r}^{\{a,b\}}, \mathbf{r}^{\{a,c\}} \}, \qquad \{ \mathbf{r}^{\{a\}}, \mathbf{r}^{\{a,b\}}, \mathbf{r}^{\{a,c\}} \}, \qquad \{ \mathbf{r}^{\{a\}}, \mathbf{r}^{\{a,b\}}, \mathbf{r}^{\{a,c\}} \}.$$

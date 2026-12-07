@@ -25,41 +25,41 @@ under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.09092».SmirnovCompactification`, `Papers.«arxiv-2301.09092».smirnovRel`,
-  `Papers.«arxiv-2301.09092».smirnovEfremovicProximity`,
-  `Papers.«arxiv-2301.09092».smirnovUnit`: the Smirnov compactification $(\mathfrak{X}, \delta^*)$
+- `Papers.arxiv_2301_09092.SmirnovCompactification`, `Papers.arxiv_2301_09092.smirnovRel`,
+  `Papers.arxiv_2301_09092.smirnovEfremovicProximity`,
+  `Papers.arxiv_2301_09092.smirnovUnit`: the Smirnov compactification $(\mathfrak{X}, \delta^*)$
   of an Efremovič proximity space $(X, \delta)$, its compact Hausdorff topology, point-cluster
   embedding, absorption law `mem_closure_image_smirnovUnit_iff`, Hausdorff compactification
   theorem `isHausdorffCompactification_smirnovUnit`, and open-range characterization
   `isOpen_range_smirnovUnit_iff_locallyCompactSpace` with counterexample
   `not_isOpen_range_smirnovUnit_ratUnitInterval`.
-- `Papers.«arxiv-2301.09092».asrProximityRel`, `Papers.«arxiv-2301.09092».asrProximity`,
-  `Papers.«arxiv-2301.09092».isSeparatedProximity_asrProximity`,
-  `Papers.«arxiv-2301.09092».toTopologicalSpace_asrProximity_eq`,
-  `Papers.«arxiv-2301.09092».le_topologicalCoarseSpace_smirnovUnit_asrProximity`,
-  `Papers.«arxiv-2301.09092».finFourTwoCompCoarse`,
-  `Papers.«arxiv-2301.09092».not_union_iff_asrProximityRel_finFourTwoCompCoarse`,
-  `Papers.«arxiv-2301.09092».not_isSeparatedProximity_asrProximity_indiscreteBool`: the separated
+- `Papers.arxiv_2301_09092.asrProximityRel`, `Papers.arxiv_2301_09092.asrProximity`,
+  `Papers.arxiv_2301_09092.isSeparatedProximity_asrProximity`,
+  `Papers.arxiv_2301_09092.toTopologicalSpace_asrProximity_eq`,
+  `Papers.arxiv_2301_09092.le_topologicalCoarseSpace_smirnovUnit_asrProximity`,
+  `Papers.arxiv_2301_09092.finFourTwoCompCoarse`,
+  `Papers.arxiv_2301_09092.not_union_iff_asrProximityRel_finFourTwoCompCoarse`,
+  `Papers.arxiv_2301_09092.not_isSeparatedProximity_asrProximity_indiscreteBool`: the separated
   topology-compatible Efremovič proximity $\delta$ on an asymptotically normal, connected, proper,
   compatible Hausdorff normal coarse space, whose topological coarse structure dominates the
   ambient coarse structure, together with sharpness counterexamples without coarse connectedness or
   Hausdorff separation.
-- `Papers.«arxiv-2301.09092».higson_closure_inter_nonempty_iff_asrProximity`,
-  `Papers.«arxiv-2301.09092».higsonHomeomorphSmirnov`,
-  `Papers.«arxiv-2301.09092».smirnovHomeomorphHigson`: homeomorphism between the Higson
+- `Papers.arxiv_2301_09092.higson_closure_inter_nonempty_iff_asrProximity`,
+  `Papers.arxiv_2301_09092.higsonHomeomorphSmirnov`,
+  `Papers.arxiv_2301_09092.smirnovHomeomorphHigson`: homeomorphism between the Higson
   compactification of $X$ and the Smirnov compactification of $(X, \delta)$, together with corona
   and closure characterizations for downstream examples.
 
 ## Source correspondence
 
-- `main.tex`, `\label{s1}` (§2.1, line 87):
+- `main.tex`, Section 2.1 (§2.1, line 87):
   `SmirnovCompactification`, `smirnovRel`, `smirnovEfremovicProximity`,
   `isSeparatedProximity_smirnovEfremovicProximity`, `instT2SpaceSmirnovCompactification`,
   `instCompactSpaceSmirnovCompactification`, `smirnovUnit`,
   `mem_closure_image_smirnovUnit_iff`, `isHausdorffCompactification_smirnovUnit`,
   `isOpen_range_smirnovUnit`, `isOpen_range_smirnovUnit_iff_locallyCompactSpace`,
   `not_isOpen_range_smirnovUnit_ratUnitInterval`.
-- `main.tex`, `\label{pad}` (§2.2, lines 128–132) and
+- `main.tex`, Definition 2.10 (§2.2, lines 128–132) and
   Kalantari–Honari `[me]` §5: `asrProximityRel`, `asrProximity`,
   `isSeparatedProximity_asrProximity`, `toTopologicalSpace_asrProximity_eq`,
   `le_topologicalCoarseSpace_smirnovUnit_asrProximity`, `finFourTwoCompCoarse`,
@@ -69,7 +69,7 @@ under standard Lean axioms.
   `smirnovHomeomorphHigson`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_09092
 
@@ -84,7 +84,7 @@ section SmirnovCompactification
 
 /-- The **Smirnov compactification** $\mathfrak{X}$ of an Efremovič proximity space $(X, \delta)$,
 consisting of all proximity clusters in $(X, \delta)$. -/
-def SmirnovCompactification {X : Type u} (δ : EfremovicProximity X) : Type u :=
+@[expose] def SmirnovCompactification {X : Type u} (δ : EfremovicProximity X) : Type u :=
   {𝒞 : Set (Set X) // IsProximityCluster δ 𝒞}
 
 theorem smirnovCompactification_def {X : Type u} (δ : EfremovicProximity X) :
@@ -95,7 +95,7 @@ namespace SmirnovCompactification
 variable {X : Type u} {δ : EfremovicProximity X}
 
 /-- Underlying subset family of a cluster in `SmirnovCompactification δ`. -/
-def val (𝒞 : SmirnovCompactification δ) : Set (Set X) := Subtype.val 𝒞
+@[expose] def val (𝒞 : SmirnovCompactification δ) : Set (Set X) := Subtype.val 𝒞
 
 /-- Coercion viewing a point of `SmirnovCompactification δ` as its underlying subset family. -/
 instance instCoeOut : CoeOut (SmirnovCompactification δ) (Set (Set X)) := ⟨val⟩
@@ -115,7 +115,7 @@ end SmirnovCompactification
 /-- The Smirnov proximity relation $\mathfrak{A} \delta^* \mathfrak{B}$ on subsets of
 `SmirnovCompactification δ`, holding when any subsets $A$ common to all clusters in $\mathfrak{A}$
 and $B$ common to all clusters in $\mathfrak{B}$ satisfy $A \delta B$. -/
-def smirnovRel {X : Type u} (δ : EfremovicProximity X)
+@[expose] def smirnovRel {X : Type u} (δ : EfremovicProximity X)
     (𝔄 𝔅 : Set (SmirnovCompactification δ)) : Prop :=
   ∀ ⦃A B : Set X⦄, (∀ 𝒞 ∈ 𝔄, A ∈ 𝒞.1) → (∀ 𝒞 ∈ 𝔅, B ∈ 𝒞.1) → δ.Rel A B
 
@@ -145,7 +145,7 @@ private lemma compl_sdiff_mem_of_not_rel {X : Type u} {δ : EfremovicProximity X
   exact ((𝒞.2.union_iff (E₁ᶜ \ E₂) E₂).mp hun).resolve_right hE₂
 
 /-- The canonical **Smirnov Efremovič proximity** $\delta^*$ on `SmirnovCompactification δ`. -/
-def smirnovEfremovicProximity {X : Type u} (δ : EfremovicProximity X) :
+@[expose] def smirnovEfremovicProximity {X : Type u} (δ : EfremovicProximity X) :
     EfremovicProximity (SmirnovCompactification δ) where
   Rel := smirnovRel δ
   symm' := fun _ _ h _ _ hA hB ↦ δ.symm (h hB hA)
@@ -192,8 +192,8 @@ theorem rel_smirnovEfremovicProximity_iff {X : Type u} {δ : EfremovicProximity 
     (smirnovEfremovicProximity δ).Rel 𝔄 𝔅 ↔ smirnovRel δ 𝔄 𝔅 := Iff.rfl
 
 /-- Canonical topology on `SmirnovCompactification δ` induced by `smirnovEfremovicProximity δ`. -/
-instance instTopologicalSpaceSmirnovCompactification {X : Type u} (δ : EfremovicProximity X) :
-    TopologicalSpace (SmirnovCompactification δ) :=
+instance instTopologicalSpaceSmirnovCompactification {X : Type u}
+    (δ : EfremovicProximity X) : TopologicalSpace (SmirnovCompactification δ) :=
   (smirnovEfremovicProximity δ).toTopologicalSpace
 
 /-- The Smirnov proximity `smirnovEfremovicProximity δ` is always separated. -/
@@ -278,7 +278,8 @@ instance instCompactSpaceSmirnovCompactification {X : Type u} (δ : EfremovicPro
 
 /-- The canonical map $\sigma : X \to \mathfrak{X}$ sending each point $x \in X$ to its point
 cluster $\sigma_x = \{A \subseteq X \mid \{x\} \delta A\}$. -/
-def smirnovUnit {X : Type u} (δ : EfremovicProximity X) (x : X) : SmirnovCompactification δ :=
+@[expose] def smirnovUnit {X : Type u} (δ : EfremovicProximity X) (x : X) :
+    SmirnovCompactification δ :=
   ⟨pointCluster δ x, isProximityCluster_pointCluster δ x⟩
 
 theorem smirnovUnit_def {X : Type u} (δ : EfremovicProximity X) (x : X) :
@@ -461,7 +462,8 @@ section ASRProximity
 /-- The asymptotic-resemblance proximity relation on a topological coarse space $X$, declaring
 $A \delta B$ iff $\overline{A} \cap \overline{B} \neq \emptyset$ or $A$ and $B$ are not
 asymptotically disjoint in `asrOfCoarse X`. -/
-def asrProximityRel (X : Type u) [TopologicalSpace X] [CoarseSpace X] (A B : Set X) : Prop :=
+@[expose] def asrProximityRel (X : Type u) [TopologicalSpace X] [CoarseSpace X]
+    (A B : Set X) : Prop :=
   (closure A ∩ closure B).Nonempty ∨ ¬ AreAsymptoticallyDisjoint (asrOfCoarse X) A B
 
 theorem asrProximityRel_def (X : Type u) [TopologicalSpace X] [CoarseSpace X] (A B : Set X) :
@@ -534,7 +536,7 @@ private lemma isBounded_closure_of_isBounded {X : Type*} [TopologicalSpace X] [C
 
 /-- The **Efremovič proximity induced by an asymptotically normal proper connected coarse space**
 $(X, \mathcal{E})$. -/
-def asrProximity (X : Type u) [TopologicalSpace X] [NormalSpace X] [CoarseSpace X]
+@[expose] def asrProximity (X : Type u) [TopologicalSpace X] [NormalSpace X] [CoarseSpace X]
     [CoarseSpace.IsProperCoarseSpace X] [CoarseSpace.IsConnected X]
     (hnorm : IsAsymptoticallyNormal (asrOfCoarse X)) : EfremovicProximity X where
   Rel := asrProximityRel X
@@ -877,7 +879,7 @@ end ASRProximityHausdorff
 section ASRProximitySharpness
 
 /-- Two-component coarse structure on `Fin 4` separating `{0, 1}` from `{2, 3}`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def finFourTwoCompCoarse : CoarseSpace (Fin 4) :=
   CoarseSpace.ofIsControlled
     {E : SetRel (Fin 4) (Fin 4) | ∀ p ∈ E, (p.1.val < 2 ↔ p.2.val < 2)}
@@ -921,7 +923,7 @@ private lemma isASRBounded_finFourTwoCompCoarse_iff {S : Set (Fin 4)} :
       · exact iff_of_true (hlt s₀ hs₀) (hlt s hs)
       · exact iff_of_false (Nat.not_lt.mpr (hge s₀ hs₀)) (Nat.not_lt.mpr (hge s hs))
 
-/-- **Counterexample to Definition 2.10 (`\label{pad}`) without coarse connectedness**: on `Fin 4`
+/-- **Counterexample to Definition 2.10 without coarse connectedness**: on `Fin 4`
 with the discrete topology (`T2Space`, `NormalSpace`) and `finFourTwoCompCoarse`, the coarse
 structure is proper and compatible and its induced AS.R is asymptotically normal, yet
 `asrProximityRel` violates `A δ (B ∪ C) ↔ A δ B ∨ A δ C` on `A = {0, 2}`, `B = {1}`, `C = {3}`. -/
@@ -1233,7 +1235,7 @@ noncomputable def higsonHomeomorphSmirnov :
 
 /-- Inverse homeomorphism `SmirnovCompactification (asrProximity X hnorm) ≃ₜ
 CoarseSpace.HigsonCompactification X` of `higsonHomeomorphSmirnov`. -/
-noncomputable def smirnovHomeomorphHigson :
+@[expose] noncomputable def smirnovHomeomorphHigson :
     SmirnovCompactification (asrProximity X hnorm) ≃ₜ CoarseSpace.HigsonCompactification X :=
   (higsonHomeomorphSmirnov X hnorm).symm
 

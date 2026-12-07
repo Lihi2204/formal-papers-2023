@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Farhodjon Arzikulov, Utkirbek Khakimov,
-   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v1,
+   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v4,
    https://arxiv.org/abs/2310.11519. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -27,7 +27,7 @@ open scoped NonUnitalAlgEquiv
 /-!
 # Decomposable vs. Indecomposable Four-Dimensional Almost Inner Rickart Algebras
 
-Formalization of the decomposition Remark from `arXiv:2310.11519v1` ("On some counterparts of
+Formalization of the decomposition Remark from `arXiv:2310.11519v4` ("On some counterparts of
 Rickart $*$-algebras", by F. N. Arzikulov and U. I. Khakimov, `main.tex` L463–491), proved
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -49,7 +49,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2310.11519v1`, L463–491): Decomposition Remark
+- `main.tex` (`arXiv:2310.11519v4`, L463–491): Decomposition Remark
   (`𝒜₁`, `ℬ₁`, `ℬ₂`, `𝒜₂`, `𝒞₁`, `𝒞₂`).
 - See `README.md#formalization-notes` (§4) for the `ℬ₂` multiplication typo (`main.tex` L475
   vs. L470), `N^2 = 0`, and universal Condition (B) failure on `𝒜₁, ℬ₁, ℬ₂, 𝒜₂, 𝒞₁, 𝒞₂`.

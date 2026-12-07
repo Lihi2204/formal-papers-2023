@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masato Kobayashi, "Applications of
-   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v1),
+   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v2),
    https://arxiv.org/abs/2304.13978. Original paper copyright (c) 2023 Masato Kobayashi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import TauCeti.NumberTheory.TsumDivisorsAntidiagonal
 
 This module formalizes the divisor-sum functions and elementary/analytic identities from
 Masato Kobayashi, *Applications of Ramanujan's work on Eisenstein series*
-(`main.tex`, `arXiv:2304.13978v1`), strictly within
+(`main.tex`, `arXiv:2304.13978v2`), strictly within
 `namespace Papers.«arxiv-2304.13978»`:
 
 1. **Real-weight divisor sums**: `realSigma` ($\sigma_s(n)$ for $s \in \mathbb{R}$),
@@ -87,7 +87,7 @@ Masato Kobayashi, *Applications of Ramanujan's work on Eisenstein series*
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2304.13978v1`):
+Corresponds to `main.tex` (`arXiv:2304.13978v2`):
 
 * Section 1.1 (lines 1159–1162): `realSigma`, `realSigma_def`, `realSigma_natCast`.
 * Section 2.2 Definition (lines 1442–1456): `altSigma`, `oddSignSigma`, `realAltSigma`,

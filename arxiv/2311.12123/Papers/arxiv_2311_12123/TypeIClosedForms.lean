@@ -25,9 +25,9 @@ import Mathlib.Tactic.Ring
 Formalization of closed-form Type I UV/IR rank and central charge formulas, the $\widetilde{Y}$
 gauging partition construction (`eq:Ytilde`, `eq:typeIwEMD`), vector/hypermultiplet contributions,
 and the $\alpha = 1$ Type I IR flavour central charge formula from Section 3.3 of
-Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`).
+Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v2`).
 
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 
 - `subsec:typeIEMCgen` (`eq:Ytilde`, `eq:typeIwEMD`, L2045--2115):
   `adRank_typeI_ones`, `cCentralChargeUV_typeI_eq`, `c_sub_a_UV_typeI`, `c_sub_a_IR_typeI`,

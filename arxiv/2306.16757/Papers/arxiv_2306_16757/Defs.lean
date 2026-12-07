@@ -244,7 +244,7 @@ def Holds {n : ℕ} (c : Constraint n) (s : Fin n → ℝ) : Prop :=
 
 /-- Satisfaction of a constraint `p ∼ 0` reduces to `c.rel.Holds (evalRat s c.poly)`. -/
 theorem holds_iff {n : ℕ} (c : Constraint n) (s : Fin n → ℝ) :
-    c.Holds s ↔ c.rel.Holds (evalRat s c.poly) := Iff.rfl
+    c.Holds s ↔ c.rel.Holds (evalRat s c.poly) := by rfl
 
 /-- A constraint `p ∼ 0` is strict iff `∼ ∈ {<, >, ≠}` (`main.tex:360`). -/
 def IsStrict {n : ℕ} (c : Constraint n) : Prop :=
@@ -252,7 +252,7 @@ def IsStrict {n : ℕ} (c : Constraint n) : Prop :=
 
 /-- A constraint is strict iff its comparison relation is strict. -/
 theorem isStrict_iff {n : ℕ} (c : Constraint n) :
-    c.IsStrict ↔ c.rel.IsStrict := Iff.rfl
+    c.IsStrict ↔ c.rel.IsStrict := by rfl
 
 /-- The solution set `{s ∈ ℝⁿ | c.Holds s}` of a constraint. -/
 def solutionSet {n : ℕ} (c : Constraint n) : Set (Fin n → ℝ) :=
@@ -332,7 +332,7 @@ def Holds {n : ℕ} : Formula n → (Fin n → ℝ) → Prop
   | .or φ ψ, s => φ.Holds s ∨ ψ.Holds s
 
 @[simp] theorem holds_atom {n : ℕ} (c : Constraint n) (s : Fin n → ℝ) :
-    (Formula.atom c).Holds s ↔ c.Holds s := Iff.rfl
+    (Formula.atom c).Holds s ↔ c.Holds s := by rfl
 @[simp] theorem holds_top {n : ℕ} (s : Fin n → ℝ) : (Formula.top : Formula n).Holds s ↔ True :=
   Iff.rfl
 @[simp] theorem holds_bot {n : ℕ} (s : Fin n → ℝ) : (Formula.bot : Formula n).Holds s ↔ False :=
@@ -432,11 +432,202 @@ end Formula
 def IsQSemialgebraic {i : ℕ} (S : Set (Fin i → ℝ)) : Prop :=
   ∃ φ : Formula i, S = φ.solutionSet
 
+/-- Characterization of `IsQSemialgebraic` (`main.tex:373`). -/
+theorem isQSemialgebraic_iff {i : ℕ} {S : Set (Fin i → ℝ)} :
+    IsQSemialgebraic S ↔ ∃ φ : Formula i, S = φ.solutionSet := Iff.rfl
+
 /-- Every `ℚ`-semialgebraic set is semialgebraic in the sense of `TauCeti.IsSemialgebraic`. -/
 theorem IsQSemialgebraic.isSemialgebraic {i : ℕ} {S : Set (Fin i → ℝ)}
     (hS : IsQSemialgebraic S) : TauCeti.IsSemialgebraic S := by
   rcases hS with ⟨φ, rfl⟩
   exact φ.isSemialgebraic_solutionSet
+
+/-- The empty set is `ℚ`-semialgebraic. -/
+@[simp]
+theorem isQSemialgebraic_empty (i : ℕ) : IsQSemialgebraic (∅ : Set (Fin i → ℝ)) :=
+  ⟨.bot, by ext s; simp⟩
+
+/-- The whole space `ℝⁱ` is `ℚ`-semialgebraic. -/
+@[simp]
+theorem isQSemialgebraic_univ (i : ℕ) : IsQSemialgebraic (univ : Set (Fin i → ℝ)) :=
+  ⟨.top, by ext s; simp⟩
+
+/-- The complement of a `ℚ`-semialgebraic set is `ℚ`-semialgebraic. -/
+theorem IsQSemialgebraic.compl {i : ℕ} {S : Set (Fin i → ℝ)} (hS : IsQSemialgebraic S) :
+    IsQSemialgebraic Sᶜ := by
+  rcases hS with ⟨φ, rfl⟩
+  exact ⟨.not φ, by ext s; simp⟩
+
+/-- The union of two `ℚ`-semialgebraic sets is `ℚ`-semialgebraic. -/
+theorem IsQSemialgebraic.union {i : ℕ} {S T : Set (Fin i → ℝ)} (hS : IsQSemialgebraic S)
+    (hT : IsQSemialgebraic T) : IsQSemialgebraic (S ∪ T) := by
+  rcases hS with ⟨φ, rfl⟩
+  rcases hT with ⟨ψ, rfl⟩
+  exact ⟨.or φ ψ, by ext s; simp⟩
+
+/-- The intersection of two `ℚ`-semialgebraic sets is `ℚ`-semialgebraic. -/
+theorem IsQSemialgebraic.inter {i : ℕ} {S T : Set (Fin i → ℝ)} (hS : IsQSemialgebraic S)
+    (hT : IsQSemialgebraic T) : IsQSemialgebraic (S ∩ T) := by
+  rcases hS with ⟨φ, rfl⟩
+  rcases hT with ⟨ψ, rfl⟩
+  exact ⟨.and φ ψ, by ext s; simp⟩
+
+/-- The difference of two `ℚ`-semialgebraic sets is `ℚ`-semialgebraic. -/
+theorem IsQSemialgebraic.sdiff {i : ℕ} {S T : Set (Fin i → ℝ)} (hS : IsQSemialgebraic S)
+    (hT : IsQSemialgebraic T) : IsQSemialgebraic (S \ T) :=
+  hS.inter hT.compl
+
+/-- A finite union of `ℚ`-semialgebraic sets is `ℚ`-semialgebraic. -/
+theorem IsQSemialgebraic.biUnion {i : ℕ} {ι : Type*} {A : Set ι} (hA : A.Finite)
+    {S : ι → Set (Fin i → ℝ)} (hS : ∀ a ∈ A, IsQSemialgebraic (S a)) :
+    IsQSemialgebraic (⋃ a ∈ A, S a) := by
+  classical
+  have hmem : ∀ B : Finset ι, (∀ a ∈ B, IsQSemialgebraic (S a)) →
+      IsQSemialgebraic (⋃ a ∈ B, S a) := by
+    intro B hB
+    induction B using Finset.induction with
+    | empty =>
+      simp only [Finset.notMem_empty, iUnion_of_empty, iUnion_empty, isQSemialgebraic_empty]
+    | @insert a B ha ih =>
+      rw [Finset.set_biUnion_insert]
+      exact (hB a (Finset.mem_insert_self a B)).union
+        (ih fun b hb ↦ hB b (Finset.mem_insert_of_mem hb))
+  simpa only [Finset.mem_coe, Set.Finite.mem_toFinset] using
+    hmem hA.toFinset fun a ha ↦ hS a (hA.mem_toFinset.1 ha)
+
+/-- A finite intersection of `ℚ`-semialgebraic sets is `ℚ`-semialgebraic. -/
+theorem IsQSemialgebraic.biInter {i : ℕ} {ι : Type*} {A : Set ι} (hA : A.Finite)
+    {S : ι → Set (Fin i → ℝ)} (hS : ∀ a ∈ A, IsQSemialgebraic (S a)) :
+    IsQSemialgebraic (⋂ a ∈ A, S a) := by
+  have hcomp : (⋂ a ∈ A, S a) = (⋃ a ∈ A, (S a)ᶜ)ᶜ := by
+    ext x
+    simp only [mem_iInter, mem_compl_iff, mem_iUnion, not_exists, not_not]
+  rw [hcomp]
+  exact (IsQSemialgebraic.biUnion hA fun a ha ↦ (hS a ha).compl).compl
+
+/-- A union of finitely many `ℚ`-semialgebraic sets is `ℚ`-semialgebraic. -/
+theorem IsQSemialgebraic.iUnion {i : ℕ} {ι : Type*} [Finite ι] {S : ι → Set (Fin i → ℝ)}
+    (hS : ∀ a, IsQSemialgebraic (S a)) : IsQSemialgebraic (⋃ a, S a) := by
+  simpa only [mem_univ, iUnion_true] using IsQSemialgebraic.biUnion finite_univ fun a _ ↦ hS a
+
+/-- An intersection of finitely many `ℚ`-semialgebraic sets is `ℚ`-semialgebraic. -/
+theorem IsQSemialgebraic.iInter {i : ℕ} {ι : Type*} [Finite ι] {S : ι → Set (Fin i → ℝ)}
+    (hS : ∀ a, IsQSemialgebraic (S a)) : IsQSemialgebraic (⋂ a, S a) := by
+  simpa only [mem_univ, iInter_true] using IsQSemialgebraic.biInter finite_univ fun a _ ↦ hS a
+
+/-- The zero set of a rational polynomial is `ℚ`-semialgebraic. -/
+theorem isQSemialgebraic_evalRat_eq_zero {i : ℕ} (p : MvPolynomial (Fin i) ℚ) :
+    IsQSemialgebraic {x : Fin i → ℝ | evalRat x p = 0} :=
+  ⟨.atom ⟨p, .eq⟩, by ext x; simp [Constraint.Holds]⟩
+
+/-- The non-zero set of a rational polynomial is `ℚ`-semialgebraic. -/
+theorem isQSemialgebraic_evalRat_ne_zero {i : ℕ} (p : MvPolynomial (Fin i) ℚ) :
+    IsQSemialgebraic {x : Fin i → ℝ | evalRat x p ≠ 0} :=
+  ⟨.atom ⟨p, .ne⟩, by ext x; simp [Constraint.Holds]⟩
+
+/-- The positivity set of a rational polynomial is `ℚ`-semialgebraic. -/
+theorem isQSemialgebraic_evalRat_pos {i : ℕ} (p : MvPolynomial (Fin i) ℚ) :
+    IsQSemialgebraic {x : Fin i → ℝ | 0 < evalRat x p} :=
+  ⟨.atom ⟨p, .gt⟩, by ext x; simp [Constraint.Holds]⟩
+
+/-- The set where a rational polynomial has a prescribed sign is `ℚ`-semialgebraic. -/
+theorem isQSemialgebraic_sign_evalRat_eq {i : ℕ} (p : MvPolynomial (Fin i) ℚ) (ε : SignType) :
+    IsQSemialgebraic {x : Fin i → ℝ | SignType.sign (evalRat x p) = ε} := by
+  cases ε with
+  | zero =>
+    have heq : {x : Fin i → ℝ | SignType.sign (evalRat x p) = SignType.zero} =
+        {x : Fin i → ℝ | evalRat x p = 0} := by
+      ext x
+      exact sign_eq_zero_iff
+    rw [heq]
+    exact isQSemialgebraic_evalRat_eq_zero p
+  | neg =>
+    have heq : {x : Fin i → ℝ | SignType.sign (evalRat x p) = SignType.neg} =
+        {x : Fin i → ℝ | evalRat x p < 0} := by
+      ext x
+      exact sign_eq_neg_one_iff
+    rw [heq]
+    exact ⟨.atom ⟨p, .lt⟩, by ext x; simp [Constraint.Holds]⟩
+  | pos =>
+    have heq : {x : Fin i → ℝ | SignType.sign (evalRat x p) = SignType.pos} =
+        {x : Fin i → ℝ | 0 < evalRat x p} := by
+      ext x
+      exact sign_eq_one_iff
+    rw [heq]
+    exact isQSemialgebraic_evalRat_pos p
+
+/-- A sign condition on finitely many rational polynomials defines a `ℚ`-semialgebraic set. -/
+theorem isQSemialgebraic_setOf_sign_evalRat {i : ℕ} {ι : Type*} [Finite ι]
+    (p : ι → MvPolynomial (Fin i) ℚ) (Φ : (ι → SignType) → Prop) :
+    IsQSemialgebraic {x : Fin i → ℝ | Φ fun j ↦ SignType.sign (evalRat x (p j))} := by
+  classical
+  have heq : {x : Fin i → ℝ | Φ fun j ↦ SignType.sign (evalRat x (p j))} =
+      ⋃ ε ∈ {ε : ι → SignType | Φ ε}, ⋂ j,
+        {x : Fin i → ℝ | SignType.sign (evalRat x (p j)) = ε j} := by
+    ext x
+    simp only [mem_ofPred_eq, mem_iUnion, mem_iInter, exists_prop]
+    exact ⟨fun hx ↦ ⟨_, hx, fun _ ↦ rfl⟩,
+      fun ⟨ε, hε, h⟩ ↦ by rwa [show (fun j ↦ SignType.sign (evalRat x (p j))) = ε from funext h]⟩
+  rw [heq]
+  exact IsQSemialgebraic.biUnion (toFinite _) fun _ _ ↦
+    IsQSemialgebraic.iInter fun j ↦ isQSemialgebraic_sign_evalRat_eq (p j) _
+
+private theorem evalRat_bind₁ {m n : ℕ} (x : Fin m → ℝ)
+    (f : Fin n → MvPolynomial (Fin m) ℚ) (p : MvPolynomial (Fin n) ℚ) :
+    evalRat x (MvPolynomial.bind₁ f p) = evalRat (fun i ↦ evalRat x (f i)) p := by
+  induction p using MvPolynomial.induction_on with
+  | C a =>
+    simp only [MvPolynomial.bind₁_C_right, evalRat_C]
+  | add p q hp hq =>
+    simp only [map_add, evalRat_add, hp, hq]
+  | mul_X p i hp =>
+    simp only [map_mul, MvPolynomial.bind₁_X_right, evalRat_mul, evalRat_X, hp]
+
+/-- Substitute rational polynomials into a QFNRA formula. -/
+private noncomputable def substFormula {m n : ℕ}
+    (f : Fin n → MvPolynomial (Fin m) ℚ) : Formula n → Formula m
+  | .atom c => .atom ⟨MvPolynomial.bind₁ f c.poly, c.rel⟩
+  | .top => .top
+  | .bot => .bot
+  | .not φ => .not (substFormula f φ)
+  | .and φ ψ => .and (substFormula f φ) (substFormula f ψ)
+  | .or φ ψ => .or (substFormula f φ) (substFormula f ψ)
+
+private theorem holds_substFormula {m n : ℕ} (f : Fin n → MvPolynomial (Fin m) ℚ)
+    (φ : Formula n) (x : Fin m → ℝ) :
+    (substFormula f φ).Holds x ↔ φ.Holds (fun i ↦ evalRat x (f i)) := by
+  induction φ with
+  | atom c =>
+    simp only [substFormula, Formula.holds_atom, Constraint.holds_iff, evalRat_bind₁]
+  | top => rfl
+  | bot => rfl
+  | not φ ih => exact ih.not
+  | and φ ψ ihφ ihψ => exact and_congr ihφ ihψ
+  | or φ ψ ihφ ihψ => exact or_congr ihφ ihψ
+
+/-- The inverse image of a `ℚ`-semialgebraic set under a rational polynomial map is
+`ℚ`-semialgebraic. -/
+theorem IsQSemialgebraic.preimage_eval {m n : ℕ} {S : Set (Fin n → ℝ)}
+    (hS : IsQSemialgebraic S) (f : Fin n → MvPolynomial (Fin m) ℚ) :
+    IsQSemialgebraic ((fun x i ↦ evalRat x (f i)) ⁻¹' S) := by
+  rcases hS with ⟨φ, rfl⟩
+  refine ⟨substFormula f φ, ?_⟩
+  ext x
+  simp only [mem_preimage, Formula.mem_solutionSet, holds_substFormula]
+
+/-- The inverse image of a `ℚ`-semialgebraic set under a coordinate reindexing `x ↦ x ∘ f` is
+`ℚ`-semialgebraic. -/
+theorem IsQSemialgebraic.preimage_comp {m n : ℕ} {S : Set (Fin n → ℝ)}
+    (hS : IsQSemialgebraic S) (f : Fin n → Fin m) :
+    IsQSemialgebraic ((fun x : Fin m → ℝ ↦ x ∘ f) ⁻¹' S) := by
+  simpa only [Function.comp_def, evalRat_X] using hS.preimage_eval fun i ↦ X (f i)
+
+/-- The cylinder `Fin.tail ⁻¹' S` over a `ℚ`-semialgebraic subset `S` of `ℝⁿ` is
+`ℚ`-semialgebraic. -/
+theorem IsQSemialgebraic.preimage_tail {n : ℕ} {S : Set (Fin n → ℝ)}
+    (hS : IsQSemialgebraic S) :
+    IsQSemialgebraic (Fin.tail ⁻¹' S : Set (Fin (n + 1) → ℝ)) :=
+  hS.preimage_comp Fin.succ
 
 /-! ### Coordinate projections, cylinders, and Euclidean topology -/
 
@@ -537,6 +728,11 @@ theorem Formula.holds_lift {i n : ℕ} (hi : i ≤ n) (φ : Formula i) (x : Fin 
 `main.tex:374`). -/
 def projectSet {i j : ℕ} (hji : j ≤ i) (S : Set (Fin i → ℝ)) : Set (Fin j → ℝ) :=
   projCoords hji '' S
+
+theorem projectSet_eq_image {i j : ℕ} (hji : j ≤ i) (S : Set (Fin i → ℝ)) :
+    projectSet hji S = projCoords hji '' S := by
+  unfold projectSet
+  rfl
 
 /-- One-step projection `S ↓ₘ` from `ℝᵐ⁺¹` to `ℝᵐ`, forgetting the last coordinate
 (`main.tex:398, 454`). -/

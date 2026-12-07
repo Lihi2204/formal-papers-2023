@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    "Disjointness graphs of segments in R^2 are almost all hamiltonian",
-   arXiv:2303.16700 (v1), https://arxiv.org/abs/2303.16700v1.
+   arXiv:2303.16700 (v2), https://arxiv.org/abs/2303.16700v2.
    Copyright (c) 2023 J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -20,7 +20,7 @@ public import TauCeti.Combinatorics.SimpleGraph.Connectivity.VertexConnectivity
 Formalization of the graph-theoretic definitions, separator-cardinality criterion, and $2$-connected
 sufficiency theorem from Section 3 (`\label{s:plotnikov}`, `Hamiltonicity.tex`, lines 464–484) of
 J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro, *Disjointness graphs of segments in
-$\mathbb{R}^2$ are almost all hamiltonian* (`arXiv:2303.16700v1`).
+$\mathbb{R}^2$ are almost all hamiltonian* (`arXiv:2303.16700v2`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ $\mathbb{R}^2$ are almost all hamiltonian* (`arXiv:2303.16700v1`).
 ## Formalization Notes
 
 - **Singleton independent sets ($|X| = 1$) in Section 3 (`Hamiltonicity.tex`, lines 465–471,
-  `arXiv:2303.16700v1`)**: Lines 465–467 introduce separators for any nonempty independent set
+  `arXiv:2303.16700v2`)**: Lines 465–467 introduce separators for any nonempty independent set
   $X \neq \emptyset$ and state that every separator of $X$ is a vertex cut of $H$, while
   Statement 12 (`\label{th:wrong}`, reproduced from Plotnikov (1998)) quantifies over arbitrary
   independent sets $X \subset V(H)$. When $|X| = 1$ (for instance $X = \{0\}$ in the connected

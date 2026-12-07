@@ -59,12 +59,12 @@ derivative formulas for the moments `growthMoment x y p`.
 
 ## Source correspondence
 
-* Section 4.1 (`\label{prop_Pk}`, lines 452–504): `growthDirSet`, `growthSetProb`,
+* Section 4.1 (Proposition 4.1, lines 452–504): `growthDirSet`, `growthSetProb`,
   `card_paramBoundary_growthDirSet_eq`, `growthSetProb_eq`.
 * Section 4.3, distribution of $X$ (lines 566–594): `numGrowthDirs`, `numGrowthDirsProb`,
   `numGrowthDirsProb_eq_sum_growthSetProb`, `growthSetProb_eq_boxPieceVol`,
   `numGrowthDirsProb_eq_boxSliceSum`, `numGrowthDirsProb_eq_elemSymm`.
-* Section 4.3, moments of $X$ (`\label{moments}`, lines 596–652):
+* Section 4.3, moments of $X$ (Proposition 4.3, lines 596–652):
   `growthMoment`, `momentGenFunc`, `momentGenFunc_two_eq_totalAttachments`,
   `growthMoment_eq_eulerDerivOp`, `growthMoment_one_eq_two_mul_deriv_log`.
 

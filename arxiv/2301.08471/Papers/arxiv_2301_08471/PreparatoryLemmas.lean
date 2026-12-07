@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dimosthenis Drivaliaris, Nikos Yannakakis,
    "A geometric characterization of range-kernel complementarity", arXiv:2301.08471,
-   https://arxiv.org/abs/2301.08471v1, DOI: https://doi.org/10.1016/j.laa.2023.03.014.. Original
+   https://arxiv.org/abs/2301.08471v2, DOI: https://doi.org/10.1016/j.laa.2023.03.014.. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2301_08471.AmplitudeCalculus
 import Mathlib.Analysis.PSeries
 
 /-!
-# Preparatory Lemmas for Range-Kernel Complementarity (`arXiv:2301.08471v1`, Section 2)
+# Preparatory Lemmas for Range-Kernel Complementarity (`arXiv:2301.08471v2`, Section 2)
 
 1. **Preparatory lemmas (`main.tex`, Section 2)**:
    - Lemma  (`exists_pos_mul_norm_le_norm_add_of_operatorAngle_lt_pi`),

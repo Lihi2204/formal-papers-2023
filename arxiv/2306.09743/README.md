@@ -1,5 +1,7 @@
 # Uncountably Many Cases of Filippov's Sewed Focus
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Paul Glendinning, S. John Hogan, Martin Homer, Mike R. Jeffrey, and Robert Szalai, *"Uncountably many cases of Filippov's sewed focus"*, *Journal of Nonlinear Science* **33** (2023), Article 52 (`arXiv:2306.09743v1`, `sewedfocusv6.tex`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Formalization Notes

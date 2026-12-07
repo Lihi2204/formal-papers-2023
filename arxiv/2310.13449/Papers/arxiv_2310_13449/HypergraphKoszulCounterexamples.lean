@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiquan Ren, "Differential Calculus on
    Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology",
-   arXiv:2310.13449 (v1, arXiv:2310.13449v1), https://arxiv.org/abs/2310.13449. Original paper
+   arXiv:2310.13449 (v1, arXiv:2310.13449v2), https://arxiv.org/abs/2310.13449. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import Papers.arxiv_2310_13449.HypergraphKoszul
 
 Formalization of general exterior-power vanishing/nontriviality bounds and Section 3 Examples 3.9
 and 3.10 (`lines 894–1001`) of Shiquan Ren, *Differential Calculus on Hypergraphs and Mayer-Vietoris
-Sequences for the Constrained Persistent Homology* (`arXiv:2310.13449v1`), including compiling
+Sequences for the Constrained Persistent Homology* (`arXiv:2310.13449v2`), including compiling
 counterexamples and sharp evaluations under standard Lean axioms.
 -/
 

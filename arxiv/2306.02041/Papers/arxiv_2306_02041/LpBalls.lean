@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abel Douzal and Ferdinand Jacobé de
-   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v1),
+   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v2),
    https://arxiv.org/abs/2306.02041. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 # Study of $\ell^p(\mathbb{R}^2)$ Unit Balls: Geometry, Area, and `cihi`/`env`/`maxdist`/`ce`
 
 This module formalizes Section 4.2 and Table 1 (monotonicity row) of Abel Douzal and Ferdinand
-Jacobé de Naurois, *Continuous Convexity Measures* (arXiv:2306.02041v1) for the $\ell^p$ unit
+Jacobé de Naurois, *Continuous Convexity Measures* (arXiv:2306.02041v2) for the $\ell^p$ unit
 balls $L_p = \{(x, y) \in \mathbb{R}^2 : |x|^p + |y|^p \le 1\}$, covering the carrier, basic
 planar geometry, exact Beta/Gamma area, and the four measures $m_{\mathrm{cihi}}$,
 $m_{\mathrm{env}}$, $m_{\mathrm{maxdist}}$, and $m_{\mathrm{CE}}$ (with $m_{\mathrm{CI}}$
@@ -49,7 +49,7 @@ treated in `Papers.arxiv-2306.02041.LpBallsExtremal` and $m_{\mathrm{prob}}$ tre
 
 ## Source correspondence
 
-References to arXiv:2306.02041v1 (`main_eng.tex`):
+References to arXiv:2306.02041v2 (`main_eng.tex`):
 - Section 4.2 (lines 316–368): $\ell^p(\mathbb{R}^2)$ balls, convexity for $p \ge 1$, area,
   monotonicity, $p \to 0^+$ behavior, and explicit formulas.
 - Table 1 (line 426): monotonicity on the $\ell^p$-balls for $m_{\mathrm{cihi}}$,

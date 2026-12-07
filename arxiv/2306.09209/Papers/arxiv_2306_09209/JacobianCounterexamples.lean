@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basharat Rashid, Majed Haddad, Shahid
    Mehraj Shah, "Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap
-   Channel with Incomplete CSI", arXiv:2306.09209 (v1), https://arxiv.org/abs/2306.09209.
+   Channel with Incomplete CSI", arXiv:2306.09209 (v2), https://arxiv.org/abs/2306.09209.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ This module formalizes the mixed-sign quadratic-form analysis and concrete count
 that entrywise negativity of the pseudogradient Jacobian $J(\mathbf{P})$ does not imply negative
 definiteness of $J(\mathbf{P}) + J(\mathbf{P})^T$ or Rosen's diagonal strict concavity under any
 positive uniform weight vector $\boldsymbol{\lambda} = c^+ \mathbf{1}$ ($c^+ > 0$) in Rashid,
-Haddad, and Shah (`arXiv:2306.09209v1`), under standard Lean axioms.
+Haddad, and Shah (`arXiv:2306.09209v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ Haddad, and Shah (`arXiv:2306.09209v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.09209v1`):
+Anchored to `main.tex` (`arXiv:2306.09209v2`):
 - Lemma 1 (lines 141–150) and `\label{eq:20}`–line 235: `not_negDef_twoUserSecrecyJacMatrix`,
   `not_isDiagonallyStrictlyConcaveOn_box_degraded`, `not_isDiagonallyStrictlyConcaveOn_box_avg`,
   `avgPowerExample_standing_hypotheses`,

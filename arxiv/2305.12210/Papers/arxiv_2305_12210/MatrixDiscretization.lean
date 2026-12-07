@@ -21,8 +21,10 @@ public import Papers.arxiv_2305_12210.BoundaryIntegral
 public import Papers.arxiv_2305_12210.ModelEquations
 
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic.FieldSimp
@@ -84,21 +86,21 @@ elements method for one-dimensional nonlinear parabolic partial differential equ
 
 ## Source correspondence
 
-* Section 2, Equations (15)–(16) (`\label{313}`, lines 204–311): `boundaryPair`,
+* Section 2, Equations (15)–(16) (lines 204–311): `boundaryPair`,
   `greenSingleLayerMatrix`, `greenDoubleLayerMatrix`, `particularDerivBoundaryMatrix`,
   `particularBoundaryMatrix`, `particularJumpMatrix`, `drbemMatrixD`, `weightedNodalVec`,
   `assembleNodal`, `drbemLHS_apply`, `drbemMatrixSystem_iff_boundaryIntegralEq`,
   `IsClassicalParabolicSolutionOn.drbemMatrixEq`.
 * Section 2, Equation (17) (lines 312–316): `rbfMatrix`, `rbfInterpCoeffs`,
   `rbfMatrix_mulVec_eq_zero_iff`, `isUnit_rbfMatrix_of_strictMono`.
-* Section 2, Equations (18)–(21) (`\label{m2}`, lines 318–358):
+* Section 2, Equations (18)–(21) (lines 318–358):
   `discreteSourceVec`, `IsPredictorCorrectorLinearStep`, `IsDRBEMTimeStepSolution`.
-* Section 2, Equations (22)–(24) (`\label{uap}`, lines 359–370):
+* Section 2, Equations (22)–(24) (lines 359–370):
   `rbfDerivMatrix`, `collocationDiffMatrix`, `collocationDiffMatrix_mulVec_rbfMatrix_mulVec`.
 * Section 2.1, Equations (25)–(29) (lines 374–400): `supVecNorm`, `SatisfiesStoppingCriterion`,
   `existsUnique_fixedPoint_of_supVecNorm_contraction`, `supVecNorm_iterate_sub_fixedPoint_le`,
   `exists_stoppingCriterion_of_supVecNorm_contraction`.
-* Section 3, Equation (30) (`\label{errors}`, lines 408–422): `linfError`, `rmsError`,
+* Section 3, Equation (30) (lines 408–422): `linfError`, `rmsError`,
   `rmsError_le_linfError`, `linfError_le_sqrt_mul_rmsError`, `linfError_eq_interior_of_boundary_eq`,
   `rmsError_eq_interior_sum_of_boundary_eq`.
 
@@ -110,7 +112,7 @@ elements method for one-dimensional nonlinear parabolic partial differential equ
   to Equation (6) (line 152). On the logistic Fisher solution $u(x, t) = (1 + e^{-t})^{-1}$ at
   $t = 0$, $u_{xx}(x, 0) = 0$ agrees with `inhomogeneousSource`, whereas `literalPaperNodalSource`
   evaluates to $1 / 8 \neq 0$ (`literalPaperNodalSource_logisticFisher_ne_spaceLaplacian`).
-* In `arXiv:2305.12210v1`, Section 2, Equation (21) (`\label{bfinal}`, line 356) prints the split
+* In `arXiv:2305.12210v1`, Section 2, Equation (21) (line 356) prints the split
   reaction term as $F_l(\mathbf{u}^n) + F_l(\widetilde{\mathbf{u}})$ instead of
   $F_l(\mathbf{u}^n) + F_n(\widetilde{\mathbf{u}})$. On the Allen–Cahn steady state $u \equiv 1$
   ($F_l(u) = u$, $F_n(u) = -u^3$) over `uniformGrid (-1) 1 m`, `discreteSourceVec` vanishes
@@ -723,12 +725,13 @@ theorem weightedNodalVec_assembleNodal_eq {m : ℕ} {a b : ℝ} {x : Fin (m + 2)
   congr 1; ext k; exact weightedNodalVec_assembleNodal_interior hx ua ub uIn k
 
 /-- Continuous-to-matrix DRBEM bridge: any classical parabolic solution whose Poisson source
-$y \mapsto b(y, t)$ lies in the linear radial basis interpolant span on $[a, b]$ satisfies the
-exact matrix boundary element system with $\mathbf{D}\boldsymbol{\Phi}^{-1}\mathbf{b}(t)$. -/
+$y \mapsto b(y, t)$ lies in the linear radial basis interpolant span on $[a, b]$ at interior time
+$t \in (0, T)$ satisfies the exact matrix boundary element system with
+$\mathbf{D}\boldsymbol{\Phi}^{-1}\mathbf{b}(t)$. -/
 theorem IsClassicalParabolicSolutionOn.drbemMatrixEq {m : ℕ} {a b T t : ℝ}
     {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ} {x : Fin (m + 2) → ℝ}
     (hsol : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u)
-    (hx : IsInteriorBoundaryGrid a b x) (ht : t ∈ Set.Icc 0 T) (hμ : μ t ≠ 0)
+    (hx : IsInteriorBoundaryGrid a b x) (ht : t ∈ Set.Ioo 0 T) (hμ : μ t ≠ 0)
     (hb : ∀ y ∈ Set.Icc a b,
       inhomogeneousSource ν μ η F u y t =
         rbfExpansion x (rbfInterpCoeffs x (fun j ↦ inhomogeneousSource ν μ η F u (x j) t)) y) :
@@ -737,54 +740,66 @@ theorem IsClassicalParabolicSolutionOn.drbemMatrixEq {m : ℕ} {a b T t : ℝ}
         weightedNodalVec a b x (fun i ↦ u (x i) t) =
       (drbemMatrixD a b x * (rbfMatrix x)⁻¹).mulVec
         (fun j ↦ inhomogeneousSource ν μ η F u (x j) t) := by
+  have ht_icc : t ∈ Set.Icc 0 T := Set.Ioo_subset_Icc_self ht
   rw [← Matrix.mulVec_mulVec, ← rbfInterpCoeffs_def,
-    ← hsol.left_bc_eq ht, ← hsol.right_bc_eq ht]
-  change (greenSingleLayerMatrix a b x).mulVec
-      (boundaryPair (deriv (fun z ↦ u z t) a) (deriv (fun z ↦ u z t) b)) -
-      (greenDoubleLayerMatrix a b x).mulVec
-        (boundaryPair ((fun z ↦ u z t) a) ((fun z ↦ u z t) b)) +
-      weightedNodalVec a b x (fun i ↦ (fun z ↦ u z t) (x i)) =
-    (drbemMatrixD a b x).mulVec
-      (rbfInterpCoeffs x (fun j ↦ inhomogeneousSource ν μ η F u (x j) t))
-  rw [drbemMatrixSystem_iff_boundaryIntegralEq]
+    ← hsol.left_bc_eq ht_icc, ← hsol.right_bc_eq ht_icc, spaceDeriv_apply, spaceDeriv_apply,
+    drbemMatrixSystem_iff_boundaryIntegralEq (u := fun z ↦ u z t)]
   intro i
+  have hIoo : Set.EqOn (deriv (deriv fun z ↦ u z t))
+      (rbfExpansion x (rbfInterpCoeffs x (fun j ↦ inhomogeneousSource ν μ η F u (x j) t)))
+      (Set.Ioo a b) := fun y hy ↦ by
+    rw [← spaceLaplacian_apply, hsol.spaceLaplacian_eq_inhomogeneousSource hy ht hμ,
+      hb y (Set.Ioo_subset_Icc_self hy)]
+  have hIcc : Set.EqOn (deriv (deriv fun z ↦ u z t))
+      (rbfExpansion x (rbfInterpCoeffs x (fun j ↦ inhomogeneousSource ν μ η F u (x j) t)))
+      (Set.Icc a b) :=
+    hIoo.of_subset_closure (hsol.continuousOn_spaceLaplacian ht)
+      (continuous_rbfExpansion _ _).continuousOn Set.Ioo_subset_Icc_self
+      (by rw [closure_Ioo hx.lt.ne])
   refine drbemBoundaryIntegralEq hx.lt (hx.mem_Icc i)
-    (hsol.continuousOn_space ht) (hsol.continuousOn_spaceDeriv ht)
+    (hsol.continuousOn_space ht_icc) (hsol.continuousOn_spaceDeriv ht)
     (hsol.continuousOn_spaceLaplacian ht)
-    (fun y hy ↦ ⟨hsol.differentiableAt_space (Set.Ioo_subset_Icc_self hy) ht,
-      hsol.differentiableAt_spaceDeriv (Set.Ioo_subset_Icc_self hy) ht⟩)
-    (fun y hy ↦ ?_)
-  rw [← spaceLaplacian_apply, hsol.spaceLaplacian_eq_inhomogeneousSource hy ht hμ, hb y hy]
+    (fun y hy ↦ ⟨hsol.differentiableAt_space hy ht,
+      hsol.differentiableAt_spaceDeriv hy ht⟩)
+    (fun y hy ↦ hIcc hy)
 
 /-- Unconditional spatial exactness of DRBEM for quadratic diffusion: because constant sources lie
 in the exact span of linear radial basis functions on $[a, b]$, the evolving quadratic heat
 solution $u(y, t) = y^2 + 2\kappa t$ ($\kappa \neq 0$) satisfies the discrete matrix DRBEM equation
 with zero spatial discretization error on every `IsInteriorBoundaryGrid a b x`. -/
 theorem drbemMatrixEq_quadratic_exact {m : ℕ} {a b T t κ : ℝ} {x : Fin (m + 2) → ℝ}
-    (hx : IsInteriorBoundaryGrid a b x) (ht : t ∈ Set.Icc 0 T) (hκ : κ ≠ 0) (F : ℝ → ℝ) :
+    (hx : IsInteriorBoundaryGrid a b x) (_ht : t ∈ Set.Icc 0 T) (_hκ : κ ≠ 0) (_F : ℝ → ℝ) :
     (greenSingleLayerMatrix a b x).mulVec (boundaryPair (2 * a) (2 * b)) -
         (greenDoubleLayerMatrix a b x).mulVec
           (boundaryPair (a ^ 2 + 2 * κ * t) (b ^ 2 + 2 * κ * t)) +
         weightedNodalVec a b x (fun i ↦ (x i) ^ 2 + 2 * κ * t) =
       (drbemMatrixD a b x * (rbfMatrix x)⁻¹).mulVec (fun _ ↦ 2) := by
-  have hsol := isClassicalParabolicSolutionOn_quadraticHeat a b T κ F
-  have hsrc : ∀ y,
-      inhomogeneousSource (fun _ ↦ 0) (fun _ ↦ κ) (fun _ ↦ 0) F
-        (fun y s ↦ y ^ 2 + 2 * κ * s) y t = 2 := fun y ↦ by
-    have hdt : HasDerivAt (fun s ↦ y ^ 2 + 2 * κ * s) (2 * κ) t := by
-      simpa using (hasDerivAt_const t (y ^ 2)).fun_add ((hasDerivAt_id' t).const_mul (2 * κ))
-    rw [inhomogeneousSource_apply, HasDerivAt.timeDeriv_eq hdt]; field_simp [hκ]; ring
-  have hda : spaceDeriv (fun y s ↦ y ^ 2 + 2 * κ * s) a t = 2 * a :=
-    HasDerivAt.spaceDeriv_eq (by
-      simpa using (hasDerivAt_pow 2 a).fun_add (hasDerivAt_const a (2 * κ * t)))
-  have hdb : spaceDeriv (fun y s ↦ y ^ 2 + 2 * κ * s) b t = 2 * b :=
-    HasDerivAt.spaceDeriv_eq (by
-      simpa using (hasDerivAt_pow 2 b).fun_add (hasDerivAt_const b (2 * κ * t)))
-  have hvec : (fun j ↦ inhomogeneousSource (fun _ ↦ 0) (fun _ ↦ κ) (fun _ ↦ 0) F
-      (fun y s ↦ y ^ 2 + 2 * κ * s) (x j) t) = fun _ ↦ 2 := funext fun j ↦ hsrc (x j)
-  have heq := hsol.drbemMatrixEq hx ht hκ (fun y hy ↦ by
-    rw [hsrc y, hvec]; exact (rbfExpansion_rbfInterpCoeffs_const hx 2 hy).symm)
-  rw [hda, hdb, hvec] at heq; exact heq
+  rw [← Matrix.mulVec_mulVec, ← rbfInterpCoeffs_def]
+  let g : ℝ → ℝ := fun y ↦ y ^ 2 + 2 * κ * t
+  have hg_diff : ∀ y, HasDerivAt g (2 * y) y := fun y ↦ by
+    simpa [g] using (hasDerivAt_pow 2 y).fun_add (hasDerivAt_const y (2 * κ * t))
+  have hdg : deriv g = fun y ↦ 2 * y := funext fun y ↦ (hg_diff y).deriv
+  have hdg_diff : ∀ y, HasDerivAt (deriv g) 2 y := fun y ↦ by
+    rw [hdg]; simpa using (hasDerivAt_id' y).const_mul (2 : ℝ)
+  have hddg : deriv (deriv g) = fun _ ↦ 2 := funext fun y ↦ (hdg_diff y).deriv
+  have hlhs_eq :
+      (greenSingleLayerMatrix a b x).mulVec (boundaryPair (2 * a) (2 * b)) -
+          (greenDoubleLayerMatrix a b x).mulVec
+            (boundaryPair (a ^ 2 + 2 * κ * t) (b ^ 2 + 2 * κ * t)) +
+          weightedNodalVec a b x (fun i ↦ (x i) ^ 2 + 2 * κ * t) =
+        (greenSingleLayerMatrix a b x).mulVec (boundaryPair (deriv g a) (deriv g b)) -
+          (greenDoubleLayerMatrix a b x).mulVec (boundaryPair (g a) (g b)) +
+          weightedNodalVec a b x (fun i ↦ g (x i)) := by rw [hdg]
+  rw [hlhs_eq, drbemMatrixSystem_iff_boundaryIntegralEq]
+  intro i
+  have hg_cont : ContinuousOn g (Set.Icc a b) := by
+    change ContinuousOn (fun y : ℝ ↦ y ^ 2 + 2 * κ * t) (Set.Icc a b); fun_prop
+  have hdg_cont : ContinuousOn (deriv g) (Set.Icc a b) := by rw [hdg]; fun_prop
+  have hddg_cont : ContinuousOn (deriv (deriv g)) (Set.Icc a b) := by
+    rw [hddg]; exact continuousOn_const
+  refine drbemBoundaryIntegralEq hx.lt (hx.mem_Icc i) hg_cont hdg_cont hddg_cont
+    (fun y _ ↦ ⟨(hg_diff y).differentiableAt, (hdg_diff y).differentiableAt⟩) (fun y hy ↦ ?_)
+  rw [hddg]; exact (rbfExpansion_rbfInterpCoeffs_const hx 2 hy).symm
 
 /-! ## 4. Semi-Implicit Time-Stepping, Predictor-Corrector Scheme, and Source Discrepancies -/
 
@@ -839,13 +854,19 @@ theorem literalPaperNodalSource_logisticFisher_ne_spaceLaplacian (x : ℝ) :
       literalPaperNodalSource (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 1) fisherReaction u x 0 ≠
         spaceLaplacian u x 0 := by
   let u : ℝ → ℝ → ℝ := fun _ t ↦ (1 + Real.exp (-t))⁻¹
-  have hsol := isClassicalParabolicSolutionOn_logisticFisher (x - 1) (x + 1) 1
+  have hpos : (1 : ℝ) + Real.exp (-0) ≠ 0 := by positivity
+  have hdt : HasDerivAt (fun s ↦ u x s) (1 / 4) 0 := by
+    have hexp : HasDerivAt (fun s ↦ 1 + Real.exp (-s)) (-Real.exp (-0)) 0 := by
+      simpa using (hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_add
+        (((hasDerivAt_id' (0 : ℝ)).fun_neg).exp)
+    convert hexp.fun_inv hpos using 1
+    norm_num
   have hlap0 : spaceLaplacian u x 0 = 0 :=
     spaceLaplacian_const (fun t ↦ (1 + Real.exp (-t))⁻¹) x 0
-  have hsrc : inhomogeneousSource (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 1) fisherReaction u x 0 = 0 := by
-    rw [← hsol.spaceLaplacian_eq_inhomogeneousSource ⟨by linarith, by linarith⟩
-      ⟨le_rfl, zero_le_one⟩ one_ne_zero, hlap0]
   have hu0 : u x 0 = 1 / 2 := by change (1 + Real.exp (-0))⁻¹ = 1 / 2; norm_num
+  have hsrc : inhomogeneousSource (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 1) fisherReaction u x 0 = 0 := by
+    rw [inhomogeneousSource_apply, HasDerivAt.timeDeriv_eq hdt, hu0, fisherReaction_apply]
+    norm_num
   have hlit :
       literalPaperNodalSource (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 1) fisherReaction u x 0 = 1 / 8 := by
     have hdiff :

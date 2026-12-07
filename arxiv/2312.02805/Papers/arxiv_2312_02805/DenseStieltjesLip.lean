@@ -26,8 +26,8 @@ import TauCeti.Analysis.Complex.Conformal.Vitali
 Constructs the large-`λ` limit `denseStieltjesKernelLip` of `sparseStieltjesKernel` on the open
 upper half-plane `ℂ⁺ = {z : ℂ | 0 < z.im}` for coordinate-Lipschitz kernels
 `IsLipschitzIERKernel f`, proves its Herglotz positivity, continuity, integral equation
-(`\label{eq:hzx}`), and Stieltjes transform identification for `denseLSD` (`arXiv:2312.02805v1`,
-Proposition 2.2(b) and Corollary 2.9 in the Lipschitz case), under standard Lean axioms.
+(Eq. `(2.5)`), and Stieltjes transform identification for `denseLSD` (`arXiv:2312.02805v1`,
+Proposition 1.2(b) and Corollary 2.11 in the Lipschitz case), under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,9 +45,9 @@ Proposition 2.2(b) and Corollary 2.9 in the Lipschitz case), under standard Lean
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`):
-* Section 2.1, Proposition 2.2(b) (`\label{eq:hzx}`, Eqs. `(2.4)`–`(2.5)`): Lipschitz kernel
+* Section 2.1, Proposition 1.2(b) (`main.tex:319`, Eq. `(2.5)`): Lipschitz kernel
   existence, uniqueness, and Stieltjes representation.
-* Section 2.2, Corollary 2.11 (`\label{pap1-Stieltjeslargelambda}`): kernel convergence as
+* Section 2.2, Corollary 2.11: kernel convergence as
   `λ → ∞` on `ℂ⁺` via Vitali's theorem and fixed-point stability in `DenseStieltjesSpace`.
 -/
 
@@ -158,17 +158,16 @@ theorem isLocallyBoundedOn_im_inv {ι : Type*} {F : ι → ℂ → ℂ}
 /-- Imaginary-part lower bound for the denominator `z + ∫ f(x, y) H(y) dμ_w(y)`. -/
 theorem dense_denom_im_ge {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}
     (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) (hf_nn : ∀ ⦃x y : ℝ⦄, 0 ≤ x → 0 ≤ y → 0 ≤ f x y)
-    {H : ℝ → ℂ} (hH_im : ∀ y : ℝ, 0 ≤ y → 0 ≤ (H y).im) (z : ℂ) {x : ℝ} (hx : 0 ≤ x) :
+    {H : ℝ → ℂ} (hH_im : ∀ y : ℝ, 0 ≤ y → 0 ≤ (H y).im) (z : ℂ) {x : ℝ} (hx : 0 ≤ x)
+    (hint : Integrable (fun y ↦ (f x y : ℂ) * H y) (μ_w : Measure ℝ)) :
     z.im ≤ (z + ∫ y, (f x y : ℂ) * H y ∂(μ_w : Measure ℝ)).im := by
-  rw [Complex.add_im, le_add_iff_nonneg_right]
-  by_cases hint : Integrable (fun y ↦ (f x y : ℂ) * H y) (μ_w : Measure ℝ)
-  · rw [← Complex.imCLM_apply, ← Complex.imCLM.integral_comp_comm hint]
-    refine integral_nonneg_of_ae ?_
-    filter_upwards [ae_nonneg_of_Iio_zero hμ] with y hy
-    simp only [Complex.imCLM_apply, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-      add_zero]
-    exact mul_nonneg (hf_nn hx hy) (hH_im y hy)
-  · rw [integral_undef hint, Complex.zero_im]
+  rw [Complex.add_im, le_add_iff_nonneg_right, ← Complex.imCLM_apply,
+    ← Complex.imCLM.integral_comp_comm hint]
+  refine integral_nonneg_of_ae ?_
+  filter_upwards [ae_nonneg_of_Iio_zero hμ] with y hy
+  simp only [Complex.imCLM_apply, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
+    add_zero]
+  exact mul_nonneg (hf_nn hx hy) (hH_im y hy)
 
 /-- Difference bound `‖-d₁⁻¹ - (-d₂⁻¹)‖ ≤ ‖d₁ - d₂‖ / η²` when `η ≤ Im d₁, Im d₂`. -/
 theorem dense_inv_sub_le {η : ℝ} (hη : 0 < η) {d₁ d₂ : ℂ}
@@ -190,6 +189,23 @@ theorem aestronglyMeasurable_kernel_right {f : ℝ → ℝ → ℝ} {μ_w : Prob
   (hf_cont.comp_continuous (continuous_const.prodMk (continuous_const.max continuous_id))
     fun y ↦ ⟨hx, le_max_left 0 y⟩).aestronglyMeasurable.congr
     (by filter_upwards [ae_nonneg_of_Iio_zero hμ] with y hy; dsimp; rw [max_eq_right hy])
+
+/-- Integrability of `(f x y : ℂ) * H y` under kernel bounds, measurability, and uniform bound
+on `H`. -/
+theorem integrable_kernel_mul_of_norm_le {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}
+    {C_f B : ℝ} (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0)
+    (hf_cont : ContinuousOn (Function.uncurry f) (Set.Ici 0 ×ˢ Set.Ici 0))
+    (hf_bdd : ∀ ⦃x y : ℝ⦄, 0 ≤ x → 0 ≤ y → 0 ≤ f x y ∧ f x y ≤ C_f)
+    {H : ℝ → ℂ} (hH_meas : AEStronglyMeasurable H (μ_w : Measure ℝ))
+    (hH_bnd : ∀ y : ℝ, 0 ≤ y → ‖H y‖ ≤ B) {x : ℝ} (hx : 0 ≤ x) :
+    Integrable (fun y ↦ (f x y : ℂ) * H y) (μ_w : Measure ℝ) :=
+  Integrable.mono' (integrable_const (C_f * B))
+    ((Complex.continuous_ofReal.comp_aestronglyMeasurable
+      (aestronglyMeasurable_kernel_right hμ hf_cont hx)).mul hH_meas)
+    (by filter_upwards [ae_nonneg_of_Iio_zero hμ] with y hy
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hf_bdd hx hy).1]
+        exact mul_le_mul (hf_bdd hx hy).2 (hH_bnd y hy) (norm_nonneg _)
+          (le_trans (hf_bdd hx hy).1 (hf_bdd hx hy).2))
 
 /-- Holomorphy on `{z : ℂ | 0 < z.im}` of `z ↦ ∫ f(max 0 x, y) H(z, y) dμ_w(y)` for any
 uniformly Herglotz-bounded holomorphic family `H`. -/
@@ -411,8 +427,15 @@ private lemma norm_sparseStieltjesKernel_sub_inv_le {f : ℝ → ℝ → ℝ} {�
   let H := sparseStieltjesKernel f μ_w lam z
   let S : ℂ := ∫ y, (f x y : ℂ) * H y ∂(μ_w : Measure ℝ)
   have hS_im : 0 ≤ S.im := by
+    have hH_meas : AEStronglyMeasurable H (μ_w : Measure ℝ) :=
+      ((continuousOn_sparseStieltjesKernel hf hμ hlam hz).comp_continuous
+        (continuous_const.max continuous_id) (fun _ ↦ le_max_left 0 _)).aestronglyMeasurable.congr
+        (by filter_upwards [ae_nonneg_of_Iio_zero hμ] with y hy; simp [H, max_eq_right hy])
+    have hint := integrable_kernel_mul_of_norm_le hμ hf.isIERKernel.continuousOn
+      (fun _ _ hx' hy' ↦ ⟨hf.isIERKernel.nonneg hx' hy', hf_bdd hx' hy'⟩) hH_meas
+      (fun y _ ↦ norm_sparseStieltjesKernel_le hf hμ hlam hz y) hx
     have h1 := dense_denom_im_ge hμ (fun _ _ hx' hy' ↦ hf.isIERKernel.nonneg hx' hy')
-      (fun y hy ↦ im_sparseStieltjesKernel_nonneg hf hμ hlam hz hy) z hx
+      (fun y hy ↦ im_sparseStieltjesKernel_nonneg hf hμ hlam hz hy) z hx hint
     simpa [S, Complex.add_im] using h1
   have hd_im : z.im ≤ (z + S).im := by rw [Complex.add_im]; linarith
   have hinv_eq : -(z + S)⁻¹ =
@@ -641,8 +664,14 @@ private lemma tendsto_sparseStieltjesKernel_highIm {f : ℝ → ℝ → ℝ} {μ
     rw [denseStieltjesOp_apply hz_pos hμ hf.isIERKernel.continuousOn hCf
       (fun _ _ hx hy ↦ ⟨hf.isIERKernel.nonneg hx hy, hf_bdd hx hy⟩) hs x]
     set d : ℂ := z + ∫ y, (f (x : ℝ) y : ℂ) * h (Real.toNNReal y) ∂(μ_w : Measure ℝ)
+    have hint : Integrable (fun y ↦ (f (x : ℝ) y : ℂ) * h (Real.toNNReal y)) (μ_w : Measure ℝ) :=
+      integrable_kernel_mul_of_norm_le hμ hf.isIERKernel.continuousOn
+        (fun _ _ hx' hy' ↦ ⟨hf.isIERKernel.nonneg hx' hy', hf_bdd hx' hy'⟩)
+        (h.continuous.comp continuous_real_toNNReal).aestronglyMeasurable
+        (fun y _ ↦ h.norm_coe_le_norm (Real.toNNReal y)) x.coe_nonneg
     have hd_im : 0 < d.im := hz_pos.trans_le (dense_denom_im_ge hμ
-      (fun _ _ hx hy ↦ hf.isIERKernel.nonneg hx hy) (fun y _ ↦ (hh_im _).le) z x.coe_nonneg)
+      (fun _ _ hx hy ↦ hf.isIERKernel.nonneg hx hy) (fun y _ ↦ (hh_im _).le) z x.coe_nonneg
+      hint)
     have hd_ne : d ≠ 0 := fun h0 ↦ by rw [h0, Complex.zero_im] at hd_im; linarith
     have hmul : d * h x = -1 := by linear_combination hh_eq x
     rw [← inv_mul_cancel_left₀ hd_ne (h x), hmul, mul_neg_one]
@@ -832,7 +861,7 @@ theorem tendsto_sparseStieltjesKernel_atTop_lip {f : ℝ → ℝ → ℝ} {μ_w 
   rw [dist_eq_norm] at hn
   exact hn.not_ge (hlams_eps n)
 
-/-- Integral equation `(2.4)` (`\label{eq:hzx}`) on `ℂ⁺ × [0, ∞)` for `denseStieltjesKernelLip`. -/
+/-- Integral equation `(2.5)` (`main.tex:322`) on `ℂ⁺ × [0, ∞)` for `denseStieltjesKernelLip`. -/
 theorem denseStieltjesKernelLip_eq {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}
     (hf : IsLipschitzIERKernel f) (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0)
     {z : ℂ} (hz : 0 < z.im) {x : ℝ} (hx : 0 ≤ x) :
@@ -887,10 +916,20 @@ theorem im_denseStieltjesKernelLip_pos {f : ℝ → ℝ → ℝ} {μ_w : Probabi
     (hf : IsLipschitzIERKernel f) (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0)
     {z : ℂ} (hz : 0 < z.im) {x : ℝ} (hx : 0 ≤ x) :
     0 < (denseStieltjesKernelLip f μ_w z x).im := by
+  obtain ⟨C_f, _, hf_bdd⟩ := hf.isIERKernel.exists_pos_bound
+  have hH_meas : AEStronglyMeasurable (denseStieltjesKernelLip f μ_w z) (μ_w : Measure ℝ) := by
+    refine aestronglyMeasurable_of_tendsto_ae atTop (fun n : ℕ ↦
+      ((continuousOn_sparseStieltjesKernel hf hμ (by positivity : 0 < (n : ℝ) + 1)
+        hz).comp_continuous (continuous_const.max continuous_id)
+        (fun _ ↦ le_max_left 0 _)).aestronglyMeasurable) ?_
+    exact Eventually.of_forall fun y ↦ (tendsto_nat_sparseStieltjesKernel_lip hf hμ y).2 hz
+  have hint := integrable_kernel_mul_of_norm_le hμ hf.isIERKernel.continuousOn
+    (fun _ _ hx' hy' ↦ ⟨hf.isIERKernel.nonneg hx' hy', hf_bdd hx' hy'⟩) hH_meas
+    (fun y _ ↦ norm_denseStieltjesKernelLip_le hz y) hx
   set d : ℂ := z + ∫ y, (f x y : ℂ) * denseStieltjesKernelLip f μ_w z y ∂(μ_w : Measure ℝ)
   have hd_im : z.im ≤ d.im := dense_denom_im_ge hμ
     (fun _ _ hx' hy' ↦ hf.isIERKernel.nonneg hx' hy')
-    (fun y _ ↦ im_denseStieltjesKernelLip_nonneg hf hμ hz y) z hx
+    (fun y _ ↦ im_denseStieltjesKernelLip_nonneg hf hμ hz y) z hx hint
   have hd_pos : 0 < d.im := hz.trans_le hd_im
   have hd_ne : d ≠ 0 := fun h0 ↦ by rw [h0, Complex.zero_im] at hd_pos; linarith
   have hmul : d * denseStieltjesKernelLip f μ_w z x = -1 := by
@@ -930,8 +969,11 @@ theorem continuousOn_denseStieltjesKernelLip {f : ℝ → ℝ → ℝ} {μ_w : P
         ((continuous_const.max continuous_id).prodMk continuous_const)
         fun x ↦ ⟨le_max_left 0 x, hy⟩)).mul continuous_const
   have hd_ne : ∀ x ∈ Set.Ici (0 : ℝ), d x ≠ 0 := fun x hx h0 ↦ by
+    have hint := integrable_kernel_mul_of_norm_le hμ hf.isIERKernel.continuousOn
+      (fun _ _ hx' hy' ↦ ⟨hf.isIERKernel.nonneg hx' hy', hf_bdd hx' hy'⟩) hH_meas
+      (fun y _ ↦ norm_denseStieltjesKernelLip_le hz y) (le_max_left 0 x)
     have him := dense_denom_im_ge hμ (fun _ _ hx' hy' ↦ hf.isIERKernel.nonneg hx' hy')
-      (fun y _ ↦ im_denseStieltjesKernelLip_nonneg hf hμ hz y) z (le_max_left 0 x)
+      (fun y _ ↦ im_denseStieltjesKernelLip_nonneg hf hμ hz y) z (le_max_left 0 x) hint
     change z.im ≤ (d x).im at him
     rw [h0, Complex.zero_im] at him
     linarith

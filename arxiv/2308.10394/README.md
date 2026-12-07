@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2308.10394v1` in Lean 4
+# Formalization of `arXiv:2308.10394v3` in Lean 4
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Small Representations of Permutation Groups by Embedding the Domain in an Ordered Set*
 - **Author(s)**: Bernd Schröder
 - **Copyright**: Copyright © 2023 Bernd Schröder (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.10394 (`arXiv:2308.10394v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2308.10394 (`arXiv:2308.10394v3`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the mathematical definitions, constructions, main theorem (Theorem `repwithblocks`), cardinality formulas (Proposition `size`), and Section 3 discussion results of Bernd S. W. Schröder, *Small Representations of Permutation Groups by Embedding the Domain in an Ordered Set* (`arXiv:2308.10394v1`, `main.tex`).
+This directory formalizes the mathematical definitions, constructions, main theorem (Theorem `repwithblocks`), cardinality formulas (Proposition `size`), and Section 3 discussion results of Bernd S. W. Schröder, *Small Representations of Permutation Groups by Embedding the Domain in an Ordered Set* (`arXiv:2308.10394v3`, `main.tex`).
 
 - **Domain and notation conventions**: Statements that refer to a nonempty domain $\{1, \dots, n\}$, a distinguished block $B_1 \in \mathcal{B}$, or $3|G| < (n + 1)|G| + 3n$ carry the standard non-degeneracy hypothesis `hn : 0 < n`. The action kernel $N$ in Proposition `size` (`main.tex:1008`) is formalized as `partitionKernel G ℬ.toInvariantBlockSystem = {σ ∈ G | ∀ B ∈ ℬ.blocks, σ • B = B}` (matching the proof at `main.tex:1120-1122`, clarifying the index typo `i = 1, ..., m`). While `BlockPartition G` enforces `B ⊆ O_j` for each block as in Definition `blockpart`, `RepElem G p` and Theorem `repwithblocks` are formalized in full generality for arbitrary `Setoid.Partitions (Fin n)` and `InvariantBlockSystem G`.
 
@@ -50,18 +52,18 @@ This directory formalizes the mathematical definitions, constructions, main theo
 
 ## Formalization Notes
 
-All main results of Section 2 (Definitions `blockpart` and `nontrivblockrep`, Theorem `repwithblocks`, and Proposition `size`) and the asymptotic compactness construction of Section 3 hold as stated and are proved in full under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Three isolated remarks in `main.tex` (`arXiv:2308.10394v1`) require minor qualifications or admit concrete counterexamples, each formalized with standard-Lean-axioms disproofs and sharp repairs:
+All main results of Section 2 (Definitions `blockpart` and `nontrivblockrep`, Theorem `repwithblocks`, and Proposition `size`) and the asymptotic compactness construction of Section 3 hold as stated and are proved in full under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Three isolated remarks in `main.tex` (`arXiv:2308.10394v3`) require minor qualifications or admit concrete counterexamples, each formalized with standard-Lean-axioms disproofs and sharp repairs:
 
-1. **Three-element extension $L$ (`main.tex:1386-1409`, `arXiv:2308.10394v1`)**:
+1. **Three-element extension $L$ (`main.tex:1386-1409`, `arXiv:2308.10394v3`)**:
    - At the end of Section 3 (`Discussion`), the paper states that $U_{G \looparrowright \{\{1,\dots,n\}\}}$ can be turned into a lattice $L$ with $(n + 1)|G| + 3n + 3$ elements and the same automorphism property as in Theorem `repwithblocks` by adjoining a top element $\mathbf{1}$, a bottom element $\mathbf{0}$, and a center element $c$ satisfying $F < c < T$ and $\theta < c < T$ for all $\theta \in G$.
    - The resulting bounded ordered set `Papers.arxiv_2308_10394.ExtendedRepElem` (whose order is proved equal to the reflexive-transitive closure of these generating relations in `Papers.arxiv_2308_10394.extendedRepElem_le_iff_reflTransGen`) has cardinality $(n + 1)|G| + 3n + 3$ (`Papers.arxiv_2308_10394.card_extendedRepElem`), but it is **never** a lattice for any $n \ge 1$ and any $G \le S_n$: for $u_0 \in F$ and $1 \in G$, both $c$ and $(0, 1|_{\{0,\dots,n-1\}})$ are distinct incomparable minimal upper bounds of $\{u_0, 1\}$, so $\{u_0, 1\}$ has no least upper bound. Formalized disproofs: `Papers.arxiv_2308_10394.extendedRepElem_not_isLUB` and `Papers.arxiv_2308_10394.extendedRepElem_no_lattice` (with concrete non-vacuity witness `Papers.arxiv_2308_10394.witness_extendedRepElem_s3` at $n = 3$, $G = S_3$).
    - The automorphism property $\mathrm{Aut}(L) \cong G$ via restriction $\Psi \mapsto \Psi|_T$ holds sharply whenever $n \ge 2$ (`Papers.arxiv_2308_10394.extendedRepElemAutEquiv`), since then $c$ lies above all $n \ge 2$ upper fence elements whereas each $(j, \mu)$ lies above only $u_j$. At $n = 1$ and $G = S_1$, however, $c$ and $(0, \mathrm{id})$ have identical lower and upper covers and can be swapped, giving $|\mathrm{Aut}(L)| = 2 \neq 1 = |S_1|$ (`Papers.arxiv_2308_10394.swapCenterRestrict`, `Papers.arxiv_2308_10394.card_aut_n_one`, and `Papers.arxiv_2308_10394.no_mulEquiv_aut_n_one`). No downstream result depends on the lattice property.
 
-2. **Prose inequality $|G \circlearrowleft B_1| / |N| \le 1$ (`main.tex:1238-1250`, `arXiv:2308.10394v1`)**:
+2. **Prose inequality $|G \circlearrowleft B_1| / |N| \le 1$ (`main.tex:1238-1250`, `arXiv:2308.10394v3`)**:
    - In Section 3 (`Discussion`), the prose states that $|G \circlearrowleft B_1| / |N| \le 1$. Even for a transitive imprimitive group $G \le S_n$ with a nontrivial block partition $\mathcal{B}$ ($1 < |B_1| < n$), this quotient can exceed $1$: taking $G = S_3$ acting regularly on itself by left multiplication ($n = 6$) and the block partition into left cosets of $K = \{1, (0\ 1)\}$ (three blocks of size $2$) gives $|G \circlearrowleft B_1| = 2$ and trivial normal core $|N| = 1$, so $|G \circlearrowleft B_1| / |N| = 2 > 1$.
    - Formalized counterexamples: `Papers.arxiv_2308_10394.exists_transitive_blockPartition_blockInduced_gt_kernel` and `Papers.arxiv_2308_10394.exists_transitive_blockPartition_blockInduced_div_kernel_gt_one`. Proposition `size` does not use this inequality, and the compactness criteria (`Papers.arxiv_2308_10394.card_lt_two_mul_of_sum_lt_one`, `Papers.arxiv_2308_10394.card_lt_two_mul_of_isPretransitive`) hold under their explicit $< 1$ hypotheses (witnessed unconditionally at $k = 4$, $n = 16$ by `Papers.arxiv_2308_10394.witness_compactness_and_pow_four`).
 
-3. **Subgroup deletion remark (`main.tex:499-505`, `arXiv:2308.10394v1`)**:
+3. **Subgroup deletion remark (`main.tex:499-505`, `arXiv:2308.10394v3`)**:
    - In the Example of Section 2, the paper remarks that for $G \le S_n$, $U_{G \looparrowright \{\{1,\dots,n\}\}}$ is obtained by deleting $\theta$ and $D^\theta$ for all $\theta \notin G$ from $U_{S_n \looparrowright \{\{1,\dots,n\}\}}$.
    - As an **induced subposet**, this fails when $G$ has strictly smaller orbits than $S_n$: for $G = \bot \le S_2$, $u_0 \le t_1$ holds in $U_{S_2}$ (via $(0\ 1)$) but not in $U_\bot$ (`Papers.arxiv_2308_10394.not_orderEmbedding_repElemSubgroupFun_bot_top`).
    - Sharp characterization and repair: deleting $\theta \notin G$ and $D^\theta$ from the **generating relations** (`Papers.arxiv_2308_10394.RepElem.GenRel`) and taking the reflexive-transitive closure yields $U_{G \looparrowright p}$ for every $G \le H$ (`Papers.arxiv_2308_10394.repElemSubgroupGenRelEmb`); as an induced subposet (`OrderEmbedding`), the inclusion reflects $\le$ if and only if $G$ and $H$ have identical orbits on `Fin n` (`Papers.arxiv_2308_10394.repElemSubgroupFun_reflects_le_iff`, `Papers.arxiv_2308_10394.repElemSubgroupEmb`, and `Papers.arxiv_2308_10394.repElemSubgroupEmbOfPretransitive`).

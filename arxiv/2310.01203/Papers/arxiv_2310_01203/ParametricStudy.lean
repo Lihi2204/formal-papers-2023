@@ -71,7 +71,7 @@ in `arXiv:2310.01203v1`, proved in Lean with standard axioms on `EuclideanSpace 
 ## Source correspondence
 
 * `ContainmentRingMoraACC24.tex`
-  (`\label{sec:worst_case_capture_for_one_pursuer}`, lines 391–406):
+  (Section III-B, lines 391–406):
   `worstCaseInitialAngle_eq_aimAngle_sub`, `excRange_le_worstCaseRange`,
   `tacRange_le_worstCaseRange`, `strict_tgc_of_excTerminalDistRate_pos`,
   `benchmark_tac_lt_exc_lt_worstCase`, `worstCaseRange_eq_excRange_of_radial_exit`,
@@ -79,7 +79,7 @@ in `arXiv:2310.01203v1`, proved in Lean with standard axioms on `EuclideanSpace 
   `worstCaseRange_evaderAxisInit_pi_eq_excRange`, `eventually_worstCaseRange_eq_excRange_nhds`,
   `exists_nhds_zero_and_pi_pure_exc`, `benchmark_heading_regime_exc_and_tgc`.
 * `ContainmentRingMoraACC24.tex`
-  (`\label{sec:parametric_study}`, lines 407–431): `worstCaseRange_mono_pursuerSpeed`,
+  (Section IV, lines 407–431): `worstCaseRange_mono_pursuerSpeed`,
   `norm_evaderPos_mem_Icc_of_mem_captureConfigSet`, `optimal_captureTime_and_norm_mono_vP`,
   `worstCaseRange_tendsto_pcRange_as_rho_zero`, `exists_pos_rho_pure_exc_of_norm_lt`,
   `worstCaseRange_zero_eq_excRange_iff`, `exists_pos_radius_pure_exc_all_headings`.
@@ -142,7 +142,8 @@ theorem tacRange_le_worstCaseRange {r R ρ vP vE a ψE : ℝ} (hr0 : 0 ≤ r) (h
   have hp : ‖evaderAxisInit r‖ < R := by linarith
   have hdisc : 0 ≤ tacDiscriminant r R ρ a ψE :=
     (tacDiscriminant_pos_of_add_lt hr0 hρ hrR ha ψE).le
-  have hcap_at := capturesAt_tacInitialAngle (vP := vP) hr0 hρ hrR hvE ha hle
+  have hcap_at :=
+    capturesAt_iff.mp (capturesAt_tacInitialAngle (vP := vP) hr0 hρ hrR hvE ha hle)
   have hlos : losDist (tacPursuerPoint r R ρ a ψE)
       (evaderPos (evaderAxisInit r) vE ψE (tacDist r R ρ a ψE / vE)) ≤ ρ := by
     rw [← pursuerPos_tacInitialAngle hr_abs hρ hvE ha hdisc]; exact hcap_at.2
@@ -159,8 +160,10 @@ theorem tacRange_le_worstCaseRange {r R ρ vP vE a ψE : ℝ} (hr0 : 0 ≤ r) (h
         Real.cos (tacOffsetAngle r R ρ a ψE) := by
       rcases sq_eq_one_iff.mp ha with rfl | rfl <;> simp
     rw [hcos_a] at hinner_pos; nlinarith [mul_pos hR hR]
-  have hφ_pi : tacOffsetAngle r R ρ a ψE ≤ Real.pi :=
-    chordOffsetAngle_le_pi hR (tacChordLen_le_two_mul hr_abs ha hdisc)
+  have hφ_pi : tacOffsetAngle r R ρ a ψE ≤ Real.pi := by
+    rw [tacOffsetAngle_def]
+    exact chordOffsetAngle_le_pi hR (tacChordLen_nonneg _ _ _ _ _)
+      (tacChordLen_le_two_mul hr_abs ha hdisc)
   have hφ_lt : tacOffsetAngle r R ρ a ψE < Real.pi / 2 := by
     by_contra hge; push Not at hge
     have hle_cos := Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) hφ_pi hge
@@ -363,7 +366,8 @@ private lemma radial_chord_strict_anti {R ρ γ φ : ℝ} (hR : 0 < R) (hρ0 : 0
     φ + (γ / R) * (R * Real.cos φ + Real.sqrt (ρ ^ 2 - R ^ 2 * Real.sin φ ^ 2)) <
       chordOffsetAngle R ρ + γ := by
   set φ₀ := chordOffsetAngle R ρ
-  have hφ₀_eq : φ₀ = 2 * Real.arcsin (ρ / (2 * R)) := rfl
+  have hφ₀_eq : φ₀ = 2 * Real.arcsin (ρ / (2 * R)) := by
+    dsimp only [φ₀]; rw [chordOffsetAngle_def]
   generalize hu_def : ρ / (2 * R) = u at hφ₀_eq
   have h2R : 0 < 2 * R := by positivity
   have hu_pos : 0 < u := by rw [← hu_def]; exact div_pos hρ0 h2R
@@ -474,7 +478,9 @@ theorem worstCaseRange_eq_excRange_of_radial_exit {pE0 : EuclideanSpace ℝ (Fin
   have hstrict : ∀ q ∈ captureConfigSet pE0 R ρ vE a ψE,
       q ≠ (exitTime pE0 R vE ψE, chordOffsetAngle R ρ) →
         captureConfigObjective R vP q < excRange pE0 R ρ vP vE ψE := by
-    rintro ⟨t, φ⟩ ⟨ht, hφ, hlos⟩ hne
+    rintro ⟨t, φ⟩ hq hne
+    rw [mem_captureConfigSet_iff] at hq
+    rcases hq with ⟨ht, hφ, hlos⟩
     dsimp only at ht hφ hlos
     let q_rad := R - vE * (exitTime pE0 R vE ψE - t)
     have hq_le_R : q_rad ≤ R := by
@@ -734,18 +740,26 @@ private lemma limit_contradiction_of_tgc_seq {pE0₀ : EuclideanSpace ℝ (Fin 2
     simpa only [← losDist_eq_sqrt] using
       (((hev0_sub.sub hrot0_sub).pow 2).add ((hev1_sub.sub hrot1_sub).pow 2)).sqrt
   have hq₀_mem : q₀ ∈ captureConfigSet pE0₀ R ρ vE a ψE₀ := by
+    have hqm : ∀ m, (qSeq m).1 ∈ Set.Icc 0 (exitTime (pSeq m) R vE (ψSeq m)) ∧
+        (qSeq m).2 ∈ Set.Icc (-Real.pi / 2) (Real.pi / 2) ∧
+        losDist (R • EuclideanGeometry.unitDir
+          (Real.arctan2 (exitPoint (pSeq m) R (ψSeq m) 1)
+            (exitPoint (pSeq m) R (ψSeq m) 0) - a * (qSeq m).2))
+          (evaderPos (pSeq m) vE (ψSeq m) (qSeq m).1) ≤ ρ :=
+      fun m ↦ mem_captureConfigSet_iff.mp (hq_mem m)
+    rw [mem_captureConfigSet_iff]
     refine ⟨⟨le_of_tendsto_of_tendsto tendsto_const_nhds ht_sub
-        (Eventually.of_forall fun k ↦ (hq_mem (ns k)).1.1),
+        (Eventually.of_forall fun k ↦ (hqm (ns k)).1.1),
       le_of_tendsto_of_tendsto ht_sub hexitTime_sub
-        (Eventually.of_forall fun k ↦ (hq_mem (ns k)).1.2)⟩,
+        (Eventually.of_forall fun k ↦ (hqm (ns k)).1.2)⟩,
       ⟨le_of_tendsto_of_tendsto tendsto_const_nhds hφ_sub
-        (Eventually.of_forall fun k ↦ (hq_mem (ns k)).2.1.1),
+        (Eventually.of_forall fun k ↦ (hqm (ns k)).2.1.1),
       le_of_tendsto_of_tendsto hφ_sub tendsto_const_nhds
-        (Eventually.of_forall fun k ↦ (hq_mem (ns k)).2.1.2)⟩, ?_⟩
+        (Eventually.of_forall fun k ↦ (hqm (ns k)).2.1.2)⟩, ?_⟩
     rw [← rotVec_exitPoint_eq hp₀]
     exact le_of_tendsto_of_tendsto hlos_sub tendsto_const_nhds
       (Eventually.of_forall fun k ↦ by
-        have h := (hq_mem (ns k)).2.2; rwa [← rotVec_exitPoint_eq (hp_lt_R (ns k))] at h)
+        have h := (hqm (ns k)).2.2; rwa [← rotVec_exitPoint_eq (hp_lt_R (ns k))] at h)
   have hobj_ge : excRange pE0₀ R ρ vP vE ψE₀ ≤ captureConfigObjective R vP q₀ := by
     have hobj_sub : Tendsto (fun k ↦ captureConfigObjective R vP (qSeq (ns k)))
         atTop (𝓝 (captureConfigObjective R vP q₀)) :=
@@ -850,9 +864,10 @@ theorem eventually_worstCaseRange_eq_excRange_nhds {pE0₀ : EuclideanSpace ℝ 
       rw [excRange_def, excOffsetAngle_def, speedRatio_def] at hlt_exc
       linarith [show vP / vE * exitDist (pΨ n).1 R (pΨ n).2 / R =
         (vP / vE) * (exitDist (pΨ n).1 R (pΨ n).2 / R) by ring]
-    · refine ⟨⟨⟨(hqSeq n).1.1.1, ?_⟩, (hqSeq n).1.2.1⟩, htgc⟩
+    · have hqn1 := mem_captureConfigSet_iff.mp (hqSeq n).1
+      refine ⟨⟨⟨hqn1.1.1, ?_⟩, hqn1.2.1⟩, htgc⟩
       calc
-        (qSeq n).1 ≤ exitTime (pΨ n).1 R vE (pΨ n).2 := (hqSeq n).1.1.2
+        (qSeq n).1 ≤ exitTime (pΨ n).1 R vE (pΨ n).2 := hqn1.1.2
         _ = exitDist (pΨ n).1 R (pΨ n).2 / vE := exitTime_def _ _ _ _
         _ ≤ (2 * R) / vE := div_le_div_of_nonneg_right
           (by linarith [exitDist_le_add_norm (hp_lt_R n) (pΨ n).2, hp_lt_R n]) hvE.le
@@ -866,7 +881,7 @@ theorem eventually_worstCaseRange_eq_excRange_nhds {pE0₀ : EuclideanSpace ℝ 
     have hd0 : HasDerivAt
         (fun s ↦ losDist (pursuerPos R vP a θn s) (evaderPos (pΨ n).1 vE (pΨ n).2 s) ^ 2)
         0 (qSeq n).1 := by
-      convert (htgc_seq n).2.2.2.1.pow 2 using 1; ring
+      convert (isTouchAndGoCapture_iff.mp (htgc_seq n).2).2.2.1.pow 2 using 1; ring
     have hd_perp := hasDerivAt_losDist_sq_perpVec (pE0 := (pΨ n).1) (vE := vE) (ψE := (pΨ n).2)
       (vP := vP) (θP0 := θn) (t := (qSeq n).1) hR.ne' ha
     have hP_eq : pursuerPos R vP a θn (qSeq n).1 =
@@ -953,6 +968,7 @@ theorem norm_evaderPos_mem_Icc_of_mem_captureConfigSet {pE0 : EuclideanSpace ℝ
     (hq : q ∈ captureConfigSet pE0 R ρ vE a ψE) :
     ‖evaderPos pE0 vE ψE q.1‖ ∈ Set.Icc (R - ρ) R ∧
       0 < vE * q.1 + ⟪pE0, EuclideanGeometry.unitDir ψE⟫_ℝ := by
+  rw [mem_captureConfigSet_iff] at hq
   have hp : ‖pE0‖ < R := by linarith
   have hR : 0 < R := lt_of_le_of_lt (norm_nonneg pE0) hp
   let P := R • EuclideanGeometry.unitDir
@@ -1028,6 +1044,7 @@ private lemma exit_chord_time_gap_bounds {pE0 : EuclideanSpace ℝ (Fin 2)}
     (hvE : 0 < vE) (ha : a ^ 2 = 1) (hq : q ∈ captureConfigSet pE0 R ρ vE a ψE) :
     vE * (exitTime pE0 R vE ψE - q.1) ≤ (4 * R ^ 2 / (R ^ 2 - ‖pE0‖ ^ 2)) * ρ ∧
       2 * R * |Real.sin (q.2 / 2)| ≤ (1 + 4 * R ^ 2 / (R ^ 2 - ‖pE0‖ ^ 2)) * ρ := by
+  have hq_orig := hq; rw [mem_captureConfigSet_iff] at hq
   have hp : ‖pE0‖ < R := by linarith
   have hR : 0 < R := lt_of_le_of_lt (norm_nonneg pE0) hp
   have hgap_pos : 0 < R ^ 2 - ‖pE0‖ ^ 2 :=
@@ -1051,7 +1068,7 @@ private lemma exit_chord_time_gap_bounds {pE0 : EuclideanSpace ℝ (Fin 2)}
   have hev_sq : ‖evaderPos pE0 vE ψE q.1‖ ^ 2 = R ^ 2 - 2 * s * ⟪F, u⟫_ℝ + s ^ 2 := by
     rw [hev_eq, norm_sub_sq_real, hF_norm, inner_smul_right, norm_smul, Real.norm_of_nonneg hs_nn,
       EuclideanGeometry.norm_unitDir, mul_one]; ring
-  have hlo := (norm_evaderPos_mem_Icc_of_mem_captureConfigSet h_init hρ hvE hq).1.1
+  have hlo := (norm_evaderPos_mem_Icc_of_mem_captureConfigSet h_init hρ hvE hq_orig).1.1
   have hev_gap : R ^ 2 - ‖evaderPos pE0 vE ψE q.1‖ ^ 2 ≤ 2 * R * ρ := by
     have := pow_le_pow_left₀ (by linarith [norm_nonneg pE0]) hlo 2; nlinarith [sq_nonneg ρ]
   have hid : s * (R ^ 2 - ‖pE0‖ ^ 2) + s * d * (d - s) =
@@ -1098,7 +1115,8 @@ theorem worstCaseRange_tendsto_pcRange_as_rho_zero {pE0 : EuclideanSpace ℝ (Fi
     change pcRange pE0 R vP vE ψE ≤ worstCaseRange pE0 R ρ vP vE a ψE
     have h_init : ‖pE0‖ + ρ < R := by linarith [hρ.2.trans_le (min_le_left _ _)]
     have hge := excRange_le_worstCaseRange (vP := vP) (a := a) (ψE := ψE) h_init hρ.1 hvE ha
-    have hchord_nn : 0 ≤ chordOffsetAngle R ρ := chordOffsetAngle_nonneg hR hρ.1
+    have hchord_nn : 0 ≤ chordOffsetAngle R ρ :=
+      chordOffsetAngle_nonneg hR hρ.1 (by linarith [norm_nonneg pE0])
     rw [excRange_def, excOffsetAngle_def] at hge; rw [pcRange_def]; linarith
   have hhi_ev : ∀ᶠ ρ in 𝓝[≥] (0 : ℝ),
       worstCaseRange pE0 R ρ vP vE a ψE ≤
@@ -1110,6 +1128,7 @@ theorem worstCaseRange_tendsto_pcRange_as_rho_zero {pE0 : EuclideanSpace ℝ (Fi
     obtain ⟨q, hq, hmax, _⟩ :=
       exists_maximizer_captureConfigSet (vP := vP) (ψE := ψE) h_init hρ.1 hvE ha
     have hw_le := (exit_chord_time_gap_bounds h_init hρ.1 hvE ha hq).2
+    rw [mem_captureConfigSet_iff] at hq
     have hsin_le : Real.sin (q.2 / 2) ≤ (M * ρ) / (2 * R) := by
       have h2R : 0 < 2 * R := by positivity
       rw [le_div_iff₀ h2R, mul_comm]
@@ -1182,15 +1201,15 @@ private lemma half_angle_sub_le_div_cos {α β : ℝ} (h0 : 0 ≤ α) (hlt : α 
   exact mul_le_mul_of_nonneg_right hcos_le hdiff_pos.le
 
 private lemma small_rho_chord_strict_algebra {R ρ γ r_bar ε s φ : ℝ}
-    (hR : 0 < R) (hρ : 0 < ρ) (hγ_pos : 0 < γ) (hγ_lt1 : γ < 1) (hr_nn : 0 ≤ r_bar)
-    (hr_add_lt : r_bar + ε < γ) (hs_nn : 0 ≤ s) (hφ₀_lt : chordOffsetAngle R ρ < φ)
-    (hφ_hi : φ ≤ Real.pi / 2)
+    (hR : 0 < R) (hρ : 0 < ρ) (hρ2 : ρ ≤ 2 * R) (hγ_pos : 0 < γ) (hγ_lt1 : γ < 1)
+    (hr_nn : 0 ≤ r_bar) (hr_add_lt : r_bar + ε < γ) (hs_nn : 0 ≤ s)
+    (hφ₀_lt : chordOffsetAngle R ρ < φ) (hφ_hi : φ ≤ Real.pi / 2)
     (hsin₀ : 2 * R * Real.sin (chordOffsetAngle R ρ / 2) = ρ)
     (hx₁_lt_eps : Real.sin (φ / 2) < ε) (hx₁_lt_gap : Real.sin (φ / 2) < 1 - (r_bar + ε) / γ)
     (hquad : (2 * R * Real.sin (φ / 2)) ^ 2 -
       2 * s * ((2 * R * Real.sin (φ / 2)) * (r_bar + Real.sin (φ / 2))) + s ^ 2 ≤ ρ ^ 2) :
     φ - chordOffsetAngle R ρ - γ * (s / R) < 0 := by
-  have hφ₀_nn : 0 ≤ chordOffsetAngle R ρ := chordOffsetAngle_nonneg hR hρ.le
+  have hφ₀_nn : 0 ≤ chordOffsetAngle R ρ := chordOffsetAngle_nonneg hR hρ.le hρ2
   have hsin_pos : 0 < Real.sin (φ / 2) :=
     Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [Real.pi_pos])
   have hcos_pos : 0 < Real.cos (φ / 2) :=
@@ -1272,8 +1291,11 @@ theorem exists_pos_rho_pure_exc_of_norm_lt {pE0 : EuclideanSpace ℝ (Fin 2)}
   let ρ₀ := min (R - ‖pE0‖) (2 * R * δ_u / M)
   refine ⟨ρ₀, lt_min (sub_pos.mpr hp) (div_pos (by positivity) hM_pos), fun ρ hρ ψE ↦ ?_⟩
   have h_init : ‖pE0‖ + ρ < R := by linarith [hρ.2.trans_le (min_le_left _ _)]
+  have hρ_le_2R : ρ ≤ 2 * R := by linarith [norm_nonneg pE0]
   refine worstCaseRange_eq_excRange_of_strict h_init hρ.1.le hvE ha ?_
   rintro ⟨t, φ⟩ hq hne
+  have hq_orig := hq
+  rw [mem_captureConfigSet_iff] at hq
   set s := vE * (exitTime pE0 R vE ψE - t)
   have hs_nn : 0 ≤ s := mul_nonneg hvE.le (sub_nonneg.mpr hq.1.2)
   have hobj_diff : captureConfigObjective R vP (t, φ) - excRange pE0 R ρ vP vE ψE =
@@ -1286,20 +1308,19 @@ theorem exists_pos_rho_pure_exc_of_norm_lt {pE0 : EuclideanSpace ℝ (Fin 2)}
   · have hs_pos : 0 < s :=
       mul_pos hvE (sub_pos.mpr (lt_of_le_of_ne hq.1.2 (fun ht_eq ↦ hne (Prod.ext ht_eq rfl))))
     linarith [mul_pos hγ_pos (div_pos hs_pos hR)]
-  · have hφ₀_nn : 0 ≤ chordOffsetAngle R ρ := chordOffsetAngle_nonneg hR hρ.1.le
+  · have hφ₀_nn : 0 ≤ chordOffsetAngle R ρ := chordOffsetAngle_nonneg hR hρ.1.le hρ_le_2R
     have hsin_half_pos : 0 < Real.sin (φ / 2) :=
       Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [hq.2.1.2, Real.pi_pos])
     set w := 2 * R * Real.sin (φ / 2)
     have hw_abs : 2 * R * |Real.sin (φ / 2)| = w := by rw [abs_of_pos hsin_half_pos]
     have hw_le_Mρ : w ≤ M * ρ := by
-      rw [← hw_abs]; exact (exit_chord_time_gap_bounds h_init hρ.1.le hvE ha hq).2
+      rw [← hw_abs]; exact (exit_chord_time_gap_bounds h_init hρ.1.le hvE ha hq_orig).2
     have hw_div_lt : Real.sin (φ / 2) < δ_u := by
       have hMρ_lt : M * ρ < 2 * R * δ_u := by
         linarith [(lt_div_iff₀ hM_pos).mp (hρ.2.trans_le (min_le_right _ _))]
       have hlt : 2 * R * Real.sin (φ / 2) < 2 * R * δ_u := hw_le_Mρ.trans_lt hMρ_lt
       exact lt_of_mul_lt_mul_left hlt (by positivity)
     have hsin₀ : 2 * R * Real.sin (chordOffsetAngle R ρ / 2) = ρ := by
-      have hρ_le_2R : ρ ≤ 2 * R := by linarith [norm_nonneg pE0]
       rw [chordOffsetAngle_def, mul_div_cancel_left₀ _ two_ne_zero,
         Real.sin_arcsin (by linarith [div_nonneg hρ.1.le (by positivity : (0 : ℝ) ≤ 2 * R)])
           ((div_le_one (by positivity)).mpr hρ_le_2R)]
@@ -1359,9 +1380,9 @@ theorem exists_pos_rho_pure_exc_of_norm_lt {pE0 : EuclideanSpace ℝ (Fin 2)}
     have hquad_A : w ^ 2 - 2 * s * (w * (r_bar + Real.sin (φ / 2))) + s ^ 2 ≤ ρ ^ 2 := by
       have := mul_le_mul_of_nonneg_left hinner_FP (by positivity : 0 ≤ 2 * s)
       linarith
-    exact small_rho_chord_strict_algebra hR hρ.1 hγ_pos hγ_lt1 (div_nonneg (norm_nonneg pE0) hR.le)
-      hr_add_lt hs_nn hgt hq.2.1.2 hsin₀ (hw_div_lt.trans_le (min_le_left _ _))
-      (hw_div_lt.trans_le (min_le_right _ _)) hquad_A
+    exact small_rho_chord_strict_algebra hR hρ.1 hρ_le_2R hγ_pos hγ_lt1
+      (div_nonneg (norm_nonneg pE0) hR.le) hr_add_lt hs_nn hgt hq.2.1.2 hsin₀
+      (hw_div_lt.trans_le (min_le_left _ _)) (hw_div_lt.trans_le (min_le_right _ _)) hquad_A
 
 /-! ### Section 5: Parametric Study — Initial Evader Location Sensitivity -/
 

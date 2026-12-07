@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahdi Esmaily, Dongjie Jia,
    "Stabilized finite element methods for the time-spectral convection-diffusion equation",
-   arXiv:2305.12038 (v1), https://arxiv.org/abs/2305.12038v1. Original paper copyright (c) 2023
+   arXiv:2305.12038 (v4), https://arxiv.org/abs/2305.12038v4. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # ASU Angle Bounds, 3D Cylindrical Reduction, and Temporal SUPG Equivalence
 
 This module formalizes the multidimensional analytical properties from Sections 3.1, 3.3, and 3.5
-of Esmaily and Jia (`arXiv:2305.12038v1`):
+of Esmaily and Jia (`arXiv:2305.12038v4`):
 
 1. **Section 3.1**: sign properties of
    $\mathrm{Im}(\hat{\omega})$ and $\mathrm{Re}(\kappa_{\mathrm{ASU}})$, the frequency lower bound
@@ -57,7 +57,7 @@ of Esmaily and Jia (`arXiv:2305.12038v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.12038v1`):
+* `main.tex` (`arXiv:2305.12038v4`):
   * Section 3.1 (, , lines 693–716):
     `asuLimiter_omegaHat_im_pos`, `asuLimiter_kappaASUMD_re_neg`, `asuLimiter_omegaHat_im_neg`,
     `asuLimiter_instability_freq_bound`, `asuLimiter_omegaHatLim_im_abs_le`.

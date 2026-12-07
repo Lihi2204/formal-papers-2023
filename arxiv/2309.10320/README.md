@@ -1,5 +1,7 @@
 # Inverse Formulae for $q$-analogues of Bipartite Distance Matrix (`arXiv:2309.10320`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Rakesh Jana, *"Inverse Formulae for $q$-analogues of Bipartite Distance Matrix"* (`arXiv:2309.10320`). All paper declarations reside in `namespace Papers.arxiv_2309_10320` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Two minor sign/factor discrepancies in the source TeX (`inverse-q-bd-matrix.tex:351` and `835-836`) are repaired to sharp identities, paired with explicit `pathGraph 4` counterexamples, and recorded in [Formalization Notes](#formalization-notes); all downstream theorems are proved in full from the repaired identities.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Rakesh Jana, *"Inverse Formulae for $q$-analogues of Bip
 - **Title**: *Inverse Formulae for $q$-analogues of Bipartite Distance Matrix*
 - **Author(s)**: Rakesh Jana
 - **Copyright**: Copyright © 2023 Rakesh Jana (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.10320 (`arXiv:2309.10320`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2309.10320 (`arXiv:2309.10320v1`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

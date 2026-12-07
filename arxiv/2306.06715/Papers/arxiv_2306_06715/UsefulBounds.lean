@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 # Useful Bounds, Spectral Contraction, and Convergence Recurrence for FedDec
 
 Formalizes the auxiliary inequalities from Appendix A.1 (`versions/arxiv/7_A1_useful_bounds.tex`),
-the diminishing-stepsize convergence recurrence Lemma (`\label{lem:technical_lemma_Li}` in
+the diminishing-stepsize convergence recurrence Lemma (Lemma 4 in
 `versions/arxiv/4_analysis.tex`), and the smoothness / strong-convexity calculus for averaged
 objectives (`versions/arxiv/3_model_and_algorithm.tex`) of `arXiv:2306.06715v1`.
 
@@ -61,9 +61,8 @@ objectives (`versions/arxiv/3_model_and_algorithm.tex`) of `arXiv:2306.06715v1`.
 ## Source correspondence
 
 - `versions/arxiv/7_A1_useful_bounds.tex`.
-- `versions/arxiv/4_analysis.tex` (`\label{lem:technical_lemma_Li}`, line 20 remark).
-- `versions/arxiv/3_model_and_algorithm.tex` (equations `\eqref{eq:smoothness}`,
-  `\eqref{eq:smooth_dFxdFx_leq_Lxy}`, `\eqref{eq:smooth_df2_leq_ffs}`, and strong convexity
+- `versions/arxiv/4_analysis.tex` (Lemma 4, line 20 remark).
+- `versions/arxiv/3_model_and_algorithm.tex` (eqs. (1), (4), (5), and strong convexity
   gradient lower bound).
 
 ## Formalization Notes
@@ -679,8 +678,8 @@ section ConvexAverage
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Equivalence of quadratic smoothness (`\eqref{eq:smoothness}`) and `L`-Lipschitz gradient
-(`\eqref{eq:smooth_dFxdFx_leq_Lxy}`) on convex differentiable functions (`0 < L`). -/
+/-- Equivalence of quadratic smoothness (eq. (1)) and `L`-Lipschitz gradient
+(eq. (4)) on convex differentiable functions (`0 < L`). -/
 theorem hasLipschitzGrad_iff_quad_upper_bound_of_convexOn {L : ℝ} (hL : 0 < L)
     {f : E → ℝ} {g : E → E} (hconv : ConvexOn ℝ Set.univ f)
     (hd : ∀ x : E, HasFDerivAt f (innerSL ℝ (g x)) x) :
@@ -793,7 +792,7 @@ section OptimizationHelpers
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-/-- Self-bounding gradient inequality (`\eqref{eq:smooth_df2_leq_ffs}`):
+/-- Self-bounding gradient inequality (eq. (5)):
 `‖gradient f z‖ ^ 2 ≤ 2 * L * (f z - f zStar)`. -/
 theorem norm_gradient_sq_le_two_mul_sub {L : ℝ} {f : E → ℝ}
     (hf : TauCeti.HasLipschitzGrad L f (gradient f)) {zStar : E} (hmin : IsMinOn f Set.univ zStar)

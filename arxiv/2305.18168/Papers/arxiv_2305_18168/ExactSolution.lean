@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umpon Jairuk, Sikarin Yoo-Kong,
-   "One-parameter discrete-time Calogero-Moser system", arXiv:2305.18168 (v1),
-   https://arxiv.org/abs/2305.18168v1. Original paper copyright (c) 2023 the author(s), licensed
+   "One-parameter discrete-time Calogero-Moser system", arXiv:2305.18168 (v2),
+   https://arxiv.org/abs/2305.18168v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Exact solution construction and spectral analysis for the discrete Calogero–Moser system
 
 This module formalizes Section 5 of Umpon Jairuk and Sikarin Yoo-Kong,
-*One-parameter discrete-time Calogero-Moser system* (`arXiv:2305.18168v1`), including the
+*One-parameter discrete-time Calogero-Moser system* (`arXiv:2305.18168v2`), including the
 exact algebraic commutator identities `\label{OCM82}` and `\label{OCM84}`, the repaired
 `p`-shifted matrix equations for `\label{OCM85}`–`\label{OCM86}`, the conjugation recursion
 `\label{OCM11}`–`\label{OCM13}`, the `λ → 0` Nijhoff–Pang limit `\label{OCM1311}`, rigid

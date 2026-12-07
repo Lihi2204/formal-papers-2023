@@ -51,6 +51,10 @@ Saddle-Point Problems"*, `arXiv:2310.20156v1` (2023).
 
 ## Formalization Notes
 
+- **Extended-real domain hypotheses on `ergodic_saddleFun_sub_le` (`Fact 2.1`,
+  `ccspp_proximity_stronglyconvex.tex:833-861`)**: adds `hdom : g (weightedErgodicAvg t x k) ≠ ⊤
+  ∨ h (weightedErgodicAvg t y k) ≠ ⊤` so that `saddleFun K g h xHat yHat` avoids indeterminate
+  `(+∞) - (+∞)` in `EReal`.
 - **Extended-real domain hypotheses on `apmm_cross_term_eq_saddleFun_bar_diff`**: in
   extended-real arithmetic (`EReal`), `(+∞) - (+∞) = ⊥` and `(-∞) - (-∞) = ⊥`. When
   $g(\bar{x}^k) = +\infty$ or $h(\bar{y}^{k+1}) = +\infty$, the difference
@@ -60,7 +64,7 @@ Saddle-Point Problems"*, `arXiv:2310.20156v1` (2023).
   \mathcal{H}_2$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped NNReal InnerProductSpace
@@ -81,6 +85,7 @@ private lemma ereal_coe_add_le_of_toReal {r : ℝ} {a b : EReal}
 
 /-- The structured saddle-point objective
 $f(x, y) = \langle K x, y \rangle + g(x) - h(y)$ on $\mathcal{H}_1 \times \mathcal{H}_2$. -/
+@[expose]
 noncomputable def saddleFun {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
     (K : H₁ →L[ℝ] H₂) (g : H₁ → EReal) (h : H₂ → EReal) (x : H₁) (y : H₂) : EReal :=
@@ -353,6 +358,7 @@ section WeightedErgodicAverages
 
 /-- Weighted ergodic average
 $\hat{z}_k = \bigl(\sum_{j=0}^k t_j\bigr)^{-1} \sum_{i=0}^k t_i z_{i+1}$. -/
+@[expose]
 noncomputable def weightedErgodicAvg {H : Type*} [AddCommMonoid H] [Module ℝ H]
     (t : ℕ → ℝ) (z : ℤ → H) (k : ℕ) : H :=
   (∑ j ∈ Finset.range (k + 1), t j)⁻¹ • ∑ i ∈ Finset.range (k + 1), t i • z (i + 1)
@@ -799,7 +805,7 @@ section APMMSequence
 
 /-- Auxiliary state tuple $(x^k, y^k, \bar{x}^k, \bar{y}^k)$ for the alternating proximity
 mapping method iteration. -/
-noncomputable def apmmState {H₁ H₂ : Type*}
+@[expose] noncomputable def apmmState {H₁ H₂ : Type*}
     [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [CompleteSpace H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (K : H₁ →L[ℝ] H₂) (g : H₁ → EReal) (h : H₂ → EReal)
@@ -815,7 +821,7 @@ noncomputable def apmmState {H₁ H₂ : Type*}
 
 /-- Primal iterate sequence $\{x^k\}_{k \ge -1}$ of the alternating proximity mapping method
 (with $x^{-1} = x^0 = x_0$). -/
-noncomputable def apmmX {H₁ H₂ : Type*}
+@[expose] noncomputable def apmmX {H₁ H₂ : Type*}
     [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [CompleteSpace H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (K : H₁ →L[ℝ] H₂) (g : H₁ → EReal) (h : H₂ → EReal)
@@ -825,7 +831,7 @@ noncomputable def apmmX {H₁ H₂ : Type*}
 
 /-- Dual iterate sequence $\{y^k\}_{k \ge -1}$ of the alternating proximity mapping method
 (with $y^{-1} = y^0 = y_0$). -/
-noncomputable def apmmY {H₁ H₂ : Type*}
+@[expose] noncomputable def apmmY {H₁ H₂ : Type*}
     [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [CompleteSpace H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (K : H₁ →L[ℝ] H₂) (g : H₁ → EReal) (h : H₂ → EReal)
@@ -835,7 +841,7 @@ noncomputable def apmmY {H₁ H₂ : Type*}
 
 /-- Extrapolated primal iterate sequence $\{\bar{x}^k\}_{k \ge 0}$ of the alternating proximity
 mapping method. -/
-noncomputable def apmmXBar {H₁ H₂ : Type*}
+@[expose] noncomputable def apmmXBar {H₁ H₂ : Type*}
     [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [CompleteSpace H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (K : H₁ →L[ℝ] H₂) (g : H₁ → EReal) (h : H₂ → EReal)
@@ -844,7 +850,7 @@ noncomputable def apmmXBar {H₁ H₂ : Type*}
 
 /-- Extrapolated dual iterate sequence $\{\bar{y}^k\}_{k \ge 0}$ of the alternating proximity
 mapping method. -/
-noncomputable def apmmYBar {H₁ H₂ : Type*}
+@[expose] noncomputable def apmmYBar {H₁ H₂ : Type*}
     [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [CompleteSpace H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (K : H₁ →L[ℝ] H₂) (g : H₁ → EReal) (h : H₂ → EReal)

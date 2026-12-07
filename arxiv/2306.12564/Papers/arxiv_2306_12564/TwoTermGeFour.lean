@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hùng Việt Chu, "A Threshold for the Best Two-term Underapproximation by Egyptian Fractions",
-arXiv:2306.12564 (v3), https://arxiv.org/abs/2306.12564v3. Original paper copyright (c) 2023 the
+arXiv:2306.12564 (v2), https://arxiv.org/abs/2306.12564v2. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,11 +18,11 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
 
 /-!
-# Counterexamples for $\Upsilon(p, q) \ge 4$ and Main Threshold Theorem (`arXiv:2306.12564v3`)
+# Counterexamples for $\Upsilon(p, q) \ge 4$ and Main Threshold Theorem (`arXiv:2306.12564v2`)
 
 This module formalizes Section 3 and Appendix 6.2 of Hùng Việt Chu,
 *"A Threshold for the Best Two-term Underapproximation by Egyptian Fractions"*
-(`arXiv:2306.12564v3`), proving that for every integer $k \ge 4$ there exists $v \ge 1$
+(`arXiv:2306.12564v2`), proving that for every integer $k \ge 4$ there exists $v \ge 1$
 satisfying the threshold inequality `\eqref{s5}` (`fthm`), constructing explicit rational
 numbers $(k + 1) / ((k + 1) k v - k)$ with $\Upsilon(p, q) = k$ for which the greedy algorithm
 fails to give the best two-term underapproximation, and assembling all three parts of
@@ -44,7 +44,7 @@ Every declaration in this module is proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `Egyptian_v3.tex` (`arXiv:2306.12564v3`):
+- `Egyptian_v3.tex` (`arXiv:2306.12564v2`):
   - Section 3, Inequality `\eqref{s5}` and Theorem `\ref{fthm}`:
     `Papers.arxiv_2306_12564.fthmIneq`, `Papers.arxiv_2306_12564.fthmIneq_iff`,
     `Papers.arxiv_2306_12564.fthm`.

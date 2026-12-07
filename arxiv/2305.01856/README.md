@@ -1,5 +1,7 @@
 # Prime Power Residue and Linear Coverings of Vector Space over $\mathbb{F}_{q}$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - **Kernel-vector domain in Section 2, Lemma 2, item B**: Line 245 of `elsarticle-template-num.tex` writes $(f_j)_{j=1}^l \in (\mathbb{F}_q \setminus \{0\})^l$ rather than $(f_j)_{j=1}^l \in \mathbb{F}_q^l$. Quantifying over $\mathbb{F}_q^l$ matches the duality argument on lines 254–257 and gives the three-way equivalence `Papers.arxiv_2305_01856.skalbaSeqCondition_scaledExponentMatrix_tfae`, whereas requiring every coordinate of $f$ to be nonzero is refuted under all standing assumptions by `Papers.arxiv_2305_01856.counterexample_literal_nonzero_kernel_witness`; see Section 1 below.

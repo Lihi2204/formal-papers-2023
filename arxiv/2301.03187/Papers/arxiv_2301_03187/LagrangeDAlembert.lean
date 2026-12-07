@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Oussama Sifour, Soulaimane Berkane, and Abdelhamid Tayebi, "Modeling of Four-Winged Micro
-Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187.
+Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -27,7 +27,7 @@ import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 # Lagrange–d'Alembert Principle and Proposition 3
 
 Formalizes Section 5.2 (`\label{alembert}`, `\label{eq17}`–`\label{eq19}`) and
-Appendix C of `arXiv:2301.03187v1` under standard Lean axioms, building on the
+Appendix C of `arXiv:2301.03187v2` under standard Lean axioms, building on the
 Euler–Lagrange operators and $\mathrm{SO}(3)$ variation family in `VariationalCalculus`:
 
 - **First variation & Proposition 3**: `firstVariation_action`,
@@ -678,7 +678,7 @@ theorem totalVirtualWork_def (aero : WingAeroLaw) (w : Fin 4 → WingPolynomialC
       jointTorqueVirtualWork cfg τ η ηw +
         ∑ i : Fin 4, wingAeroVirtualWork aero (w i) geom cfg vel δp η (ηw i) i := by rfl
 
-/-- Total virtual work expression stated in Appendix C of `arXiv:2301.03187v1`, yielding the
+/-- Total virtual work expression stated in Appendix C of `arXiv:2301.03187v2`, yielding the
 displayed right-hand sides of Proposition 3. -/
 noncomputable def paperTotalVirtualWork (aero : WingAeroLaw) (w : Fin 4 → WingPolynomialContour)
     (geom : OrnithopterGeometry) (cfg : MultibodyConfig) (vel : MultibodyVelocity)

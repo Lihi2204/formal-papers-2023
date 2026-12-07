@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.03540`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Francesco Catino, Marzia Mazzotta, and Paola Stefanelli, *"Solutions of the Yang-Baxter equation and strong semilattices of skew braces"* (`arXiv:2307.03540`, published in *Mediterr. J. Math.* 2024, DOI `10.1007/s00009-024-02611-6`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Francesco Catino, Marzia Mazzotta, and Paola Stefanelli,
 - **Title**: *Solutions of the Yang-Baxter equation and strong semilattices of skew braces*
 - **Author(s)**: Francesco Catino, Marzia Mazzotta, Paola Stefanelli
 - **Copyright**: Copyright © 2023 Francesco Catino, Marzia Mazzotta, Paola Stefanelli (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.03540 (`arXiv:2307.03540`); DOI: https://doi.org/10.1007/s00009-024-02611-6; Mediterr. J. Math. 2024
+- **Source**: https://arxiv.org/abs/2307.03540 (`arXiv:2307.03540v1`); DOI: https://doi.org/10.1007/s00009-024-02611-6; Mediterr. J. Math. 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

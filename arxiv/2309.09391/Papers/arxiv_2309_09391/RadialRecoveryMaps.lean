@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Praveen Dennis Xavier, "Towards a dual
-   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v1),
-   https://arxiv.org/abs/2309.09391v1. Original paper copyright (c) 2023 the author(s), licensed
+   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v2),
+   https://arxiv.org/abs/2309.09391v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Constructions.UnitInterval
 # Radial Recovery Maps for Curvature, Spin Connections, and Vielbeins
 
 Formalizes the curvature map `\eqref{c}` and the radial reconstruction maps `\eqref{rm}`,
-`\eqref{ewc}`, and `\eqref{lrm}` from Sections 4.1–4.3 of `arXiv:2309.09391v1`, together with
+`\eqref{ewc}`, and `\eqref{lrm}` from Sections 4.1–4.3 of `arXiv:2309.09391v2`, together with
 their smoothness, skew-adjointness,
 Fock–Schwinger gauge, radial Lie derivative, and algebraic gauge identities `\eqref{one}`–
 `\eqref{two}`.
@@ -39,7 +39,7 @@ Fock–Schwinger gauge, radial Lie derivative, and algebraic gauge identities `\
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2309.09391v1`), Sections 4.1–4.3
+* `main.tex` (`arXiv:2309.09391v2`), Sections 4.1–4.3
   (eqs. `\eqref{c}`, `\eqref{rm}`, `\eqref{ewc}`, `\eqref{lrm}`, `\eqref{one}`, `\eqref{two}`,
   `\eqref{cs}`).
 

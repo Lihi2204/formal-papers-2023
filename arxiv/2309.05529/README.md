@@ -1,5 +1,7 @@
 # On the Meaning of Uncertainty for Ethical AI: Philosophy and Practice
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, statistical foundations, and derivations in
 Cassandra Bird, Daniel Williamson, and Sabina Leonelli, *"On the meaning of uncertainty for
 ethical AI: philosophy and practice"* (`arXiv:2309.05529v1`).

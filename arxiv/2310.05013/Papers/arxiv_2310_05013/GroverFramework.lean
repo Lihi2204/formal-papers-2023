@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang Li, Hanxiang Shen, Weiguo Gao,
    Yingzhou Li, "Resource Efficient Boolean Function Solver on Quantum Computer",
-   arXiv:2310.05013 (v1), https://arxiv.org/abs/2310.05013, DOI:
+   arXiv:2310.05013 (v3), https://arxiv.org/abs/2310.05013, DOI:
    https://doi.org/10.22331/q-2024-10-10-1500. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Boolean Equation Systems and Grover's Algorithm Framework
 
 Formalization of multilinear Boolean equation systems (Section 1, Eq. (1)) and the Grover
-search framework (Section 2.2, Eqs. (2)–(7)) from `arXiv:2310.05013v1`, built on canonical
+search framework (Section 2.2, Eqs. (2)–(7)) from `arXiv:2310.05013v3`, built on canonical
 `MvPolynomial (Fin n) (ZMod 2)` (`BooleanFunction.IsMultilinearPoly`, `BooleanFunction.anfPoly`),
 `QuantumInformation.QubitSpace`, `QuantumInformation.bornProb`, and `QuantumQuery` primitives
 (`QuantumQuery.phaseFlip`, `QuantumQuery.reflectUnitVec`, `QuantumQuery.grover_iterate_pow`).
@@ -46,7 +46,7 @@ search framework (Section 2.2, Eqs. (2)–(7)) from `arXiv:2310.05013v1`, built 
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2310.05013v1`):
+From `main.tex` (`arXiv:2310.05013v3`):
 - Section 1 (`\label{eq:original-problem}`): `evalBoolPoly`,
   `isMultilinearPoly_eval_eq_sum_subsets`, `existsUnique_isMultilinearPoly_eval_eq`,
   `isSystemSolution`, `solutionSet`, `solutionCount`.

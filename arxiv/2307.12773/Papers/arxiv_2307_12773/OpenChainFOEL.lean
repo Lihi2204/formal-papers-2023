@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Heson, Shannon Starr, Jacob Thornton,
    "Violation of Ferromagnetic Ordering of Energy Levels in Spin Rings for the Singlet",
-   arXiv:2307.12773 (v1), https://arxiv.org/abs/2307.12773. Original paper copyright (c) 2023
+   arXiv:2307.12773 (v5), https://arxiv.org/abs/2307.12773. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Data.Finset.Sort
 
 This module proves the ferromagnetic ordering of energy levels (FOEL) theorem for the open-chain
 ferromagnetic Heisenberg Hamiltonian $H^{\mathrm{FM}}(C_L)$ (Section 2, Proposition [NSSfoel],
-lines 361–369 and lines 384–390 of Heson, Starr, and Thornton, `arXiv:2307.12773v1`; originally
+lines 361–369 and lines 384–390 of Heson, Starr, and Thornton, `arXiv:2307.12773v5`; originally
 Nachtergaele–Spitzer–Starr 2004).
 
 The proof combines the Perron–Frobenius irreducibility of `openChainShiftMatrix L m` with Hulthén
@@ -48,7 +48,7 @@ half-diagram branching on $L + 1$ sites (`TauCeti.HalfDiagram.lastDefectEquiv`,
 
 ## Formalization Notes
 
-In `arXiv:2307.12773v1`, Section 2 (lines 367 and 386–387), the inequalities are printed with `<`
+In `arXiv:2307.12773v5`, Section 2 (lines 367 and 386–387), the inequalities are printed with `<`
 in the antiferromagnetic direction instead of the ferromagnetic ordering
 $E_{\min}^{\mathrm{FM}}(S + 1; C_L) < E_{\min}^{\mathrm{FM}}(S; C_L)$; this module proves the
 ferromagnetic direction matching $E_{\min}^{\mathrm{FM}}(L/2; C_L) = 0$.

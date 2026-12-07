@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abel Douzal and Ferdinand Jacobé de
-   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v1),
+   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v2),
    https://arxiv.org/abs/2306.02041. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 Geometric invariance properties, remoteness stability/instability, positive-volume evaluations,
 and measure-zero domain degeneracy contrasts for `prob`, `env`, `maxdist`, `ce`, `ci`, and `cihi`
 from Abel Douzal and Ferdinand Jacobé de Naurois, *Continuous Convexity Measures*
-(arXiv:2306.02041v1).
+(arXiv:2306.02041v2).
 
 ## Main declarations
 
@@ -816,7 +816,7 @@ private lemma ci_unionFin_vadd_eq_of_pairwise_disjoint {k : ℕ}
   rw [himg_eq, volumeReal_unionFin_vadd_eq_sum C v hdisj]
 
 /-- `ci` is remotely stable on `NonemptyCompacts E`.
-(Note: Table 1 in Section 4.3, line 424 of arXiv:2306.02041v1 marks $m_{\mathrm{CI}}$ as
+(Note: Table 1 in Section 4.3, line 424 of arXiv:2306.02041v2 marks $m_{\mathrm{CI}}$ as
 remotely stable, consistent with Section 4.3 line 396, whereas prose item 6 on line 413 contains
 a slip calling it unstable by remoteness.) -/
 theorem isRemotelyStable_ci : IsRemotelyStable (ci (E := E)) :=
@@ -826,7 +826,7 @@ theorem isRemotelyStable_ci : IsRemotelyStable (ci (E := E)) :=
       fun v hdisj ↦ ci_unionFin_vadd_eq_of_pairwise_disjoint C v hdisj⟩
 
 /-- `ci` is remotely stable on `NontrivialCompacts E`.
-(Note: consistent with Section 4.3 line 396 and Table 1 line 424 of arXiv:2306.02041v1; prose
+(Note: consistent with Section 4.3 line 396 and Table 1 line 424 of arXiv:2306.02041v2; prose
 item 6 on line 413 contains a slip calling $m_{\mathrm{CI}}$ unstable by remoteness.) -/
 theorem isRemotelyStableNontrivial_ci :
     IsRemotelyStableNontrivial (fun A : NontrivialCompacts E ↦ ci A.1) :=

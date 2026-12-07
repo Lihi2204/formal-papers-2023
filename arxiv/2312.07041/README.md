@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2312.07041v1`: Probabilistic Lookahead Strong Branching via a Stochastic Abstract Branching Model
+# Formalization of `arXiv:2312.07041v4`: Probabilistic Lookahead Strong Branching via a Stochastic Abstract Branching Model
 
-Formalization in Lean 4 of *Probabilistic Lookahead Strong Branching via a Stochastic Abstract Branching Model* by Gioni Mexi, Somayeh Shamsi, Mathieu Besançon, and Pierre Le Bodic (`arXiv:2312.07041v1`, `dynamiclookahead.tex`). All definitions and theorems live strictly inside `namespace Papers.arxiv_2312_07041` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical upstream `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of *Probabilistic Lookahead Strong Branching via a Stochastic Abstract Branching Model* by Gioni Mexi, Somayeh Shamsi, Mathieu Besançon, and Pierre Le Bodic (`arXiv:2312.07041v4`, `dynamiclookahead.tex`). All definitions and theorems live strictly inside `namespace Papers.arxiv_2312_07041` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical upstream `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Formalization Notes
 
-Source paper: Gioni Mexi, Somayeh Shamsi, Mathieu Besançon, Pierre Le Bodic, *Probabilistic Lookahead Strong Branching via a Stochastic Abstract Branching Model*, `arXiv:2312.07041v1` (`dynamiclookahead.tex`).
+Source paper: Gioni Mexi, Somayeh Shamsi, Mathieu Besançon, Pierre Le Bodic, *Probabilistic Lookahead Strong Branching via a Stochastic Abstract Branching Model*, `arXiv:2312.07041v4` (`dynamiclookahead.tex`).
 
 None.
 
@@ -13,14 +15,14 @@ None.
 - **Title**: *Probabilistic Lookahead Strong Branching via a Stochastic Abstract Branching Model*
 - **Author(s)**: Gioni Mexi, Somayeh Shamsi, Mathieu Besançon, Pierre Le Bodic
 - **Copyright**: Copyright © 2023 Gioni Mexi, Somayeh Shamsi, Mathieu Besançon, Pierre Le Bodic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.07041 (`arXiv:2312.07041v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2312.07041 (`arXiv:2312.07041v4`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every mathematical definition, proposition, theorem, assumption, and algorithm specification in `arXiv:2312.07041v1` is formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms:
+Every mathematical definition, proposition, theorem, assumption, and algorithm specification in `arXiv:2312.07041v4` is formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms:
 
 - **Formalized mathematical content**:
   - **MIP & strong branching foundations** (Sections 1, 2, 7): LP relaxations on `Matrix.halfspacePolyhedron` and `mixedIntPoints` (`PaperLib.Optimization.IntegerProgramming.Basic`), fractional candidate sets, child polyhedron partition, down/upgains, bound pruning, SCIP working limits (`L = 9`, `K = 10^6`, `L^max`, `γ^max`), and shifted geometric mean metrics (`s = 1`, `s = 100`).

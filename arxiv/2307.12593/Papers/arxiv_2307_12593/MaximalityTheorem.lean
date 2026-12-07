@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lidija Stanovnik, Miha Moškon, Miha Mraz,
-   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v1),
+   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v2),
    https://arxiv.org/abs/2307.12593, DOI: https://doi.org/10.1007/s10623-023-01344-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2307_12593.MaximalityEven
 # Sufficiency and Characterization Theorem for Maximal Codes in $\mathcal{M}_{q,n}$
 
 This module completes the proof of Theorem 3 (`\label{theorem:characterization}`, lines 433–493)
-of Stanovnik, Moškon, and Mraz (`arXiv:2307.12593v1`) by proving Step 2 (sufficiency of
+of Stanovnik, Moškon, and Mraz (`arXiv:2307.12593v2`) by proving Step 2 (sufficiency of
 the prefix/suffix extension conditions (i)–(iv) via termination of the `lr`-reduction sequence
 `decompIter`) and assembling the full equivalence `isMaximalNonOverlappingCode_fimmelCode_iff`.
 

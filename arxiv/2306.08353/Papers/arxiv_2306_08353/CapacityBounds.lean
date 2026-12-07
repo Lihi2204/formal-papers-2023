@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yen-Chi Lee, Yun-Feng Lo, Jen-Ming Wu,
    Min-Hsiu Hsieh, "Characterizing First Arrival Position Channels: Noise Distribution and
-   Capacity Analysis", arXiv:2306.08353 (v1), https://arxiv.org/abs/2306.08353. Original paper
+   Capacity Analysis", arXiv:2306.08353 (v3), https://arxiv.org/abs/2306.08353. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,12 +16,12 @@ public import Papers.arxiv_2306_08353.ChannelMutualInfo
 import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
 
 /-!
-# VDFAP Channel Capacity Upper and Lower Bounds (`arXiv:2306.08353v1`, Section V & VI-B)
+# VDFAP Channel Capacity Upper and Lower Bounds (`arXiv:2306.08353v3`, Section V & VI-B)
 
 This module formalizes the Gaussian maximum-entropy upper bounds, weak-stability lower bounds,
 strict positivity, zero-drift divergence, power/distance monotonicity, and operating-point capacity
 sandwich of Section V (`section5.tex`) and Section VI-B (`section6.tex`, lines 85–108) of Lee, Lo,
-Wu, and Hsieh (`arXiv:2306.08353v1`) under standard Lean axioms:
+Wu, and Hsieh (`arXiv:2306.08353v3`) under standard Lean axioms:
 
 - Output-density constraint set `vdfapOutputConstraintSet`, Euclidean Gaussian maximum-entropy
   attainment `sSup_shannonDiffEntropy_vdfapOutputConstraintSet`, relaxed output-constrained

@@ -1,5 +1,7 @@
 # Automorphisms of Valued Hahn Groups (`arXiv:2302.06290v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Salma Kuhlmann and Michele Serra, *Automorphisms of valued Hahn groups* (`arXiv:2302.06290v4`), formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiom pillars and zero open-conjecture hypotheses.
 
 ## Source & Attribution

@@ -1,5 +1,7 @@
 # Generalized Hausdorff Metric on $S_b$-Metric Space and Some Fixed Point Results
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Jayanta Sarkar, Megha Pandey, Tanmoy Som, and B. S. Choudhury, *Generalized Hausdorff metric on $S_{b}$-metric space and some fixed point results* (`arXiv:2303.02619v1`).
 
 ## Formalization Notes

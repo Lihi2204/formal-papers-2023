@@ -49,7 +49,7 @@ subsets of `[-1, 1]^D`.
 
 ## Source correspondence
 
-Formalizes `arXiv:2311.02037v1` (`main.tex`), Appendix A:
+Formalizes `arXiv:2311.02037v2` (`main.tex`), Appendix A:
 * Lemma 4 (`\label{lemma:set_convergence}`, Eq. `(eqn:An)`): `invSqLevelSet`,
   `invSqLevelSetOne`, `iUnion_invSqLevelSetOne_inter`, `liminf_invSqLevelSet_inter`,
   `limsup_invSqLevelSet_inter`, `tendsto_measure_invSqLevelSet_inter`, and

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yan Sun, Li Shen, Tiansheng Huang, Liang
    Ding, Dacheng Tao, "FedSpeed: Larger Local Interval, Less Communication Round, and Higher
-   Generalization Accuracy", arXiv:2302.10429 (v1), https://arxiv.org/abs/2302.10429v1. Original
+   Generalization Accuracy", arXiv:2302.10429 (v2), https://arxiv.org/abs/2302.10429v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# Local-Drift and Unrepaired Convergence Counterexamples for `arXiv:2302.10429v1`
+# Local-Drift and Unrepaired Convergence Counterexamples for `arXiv:2302.10429v2`
 
 Self-contained counterexample witnesses on `EuclideanSpace ℝ (Fin 1)` for Discrepancies 3 and 4
-of `arXiv:2302.10429v1`, building on `Papers.arxiv_2302_10429.CounterexampleCarriers`:
+of `arXiv:2302.10429v2`, building on `Papers.arxiv_2302_10429.CounterexampleCarriers`:
 
 3. **Local-drift step contraction (`a = 1`) and local-offset bound**:
    - Setting `a = 1` in `(1 + a)(1 - η_l / λ)^2 + (1 + 1 / a) 16 η_l^2 L^2 ≤ 1 - η_l / λ` fails
@@ -53,7 +53,7 @@ of `arXiv:2302.10429v1`, building on `Papers.arxiv_2302_10429.CounterexampleCarr
 ## Formalization notes
 
 Verifies concrete counterexamples on `EuclideanSpace ℝ (Fin 1)` for Discrepancies 3 and 4 in
-`arXiv:2302.10429v1`: (3) Young parameter `a = 1` in the local-drift recursion, and (4) omitted
+`arXiv:2302.10429v2`: (3) Young parameter `a = 1` in the local-drift recursion, and (4) omitted
 `O(L λ^2 σ_l^2)` mini-batch variance term in Theorem 4.4.
 -/
 

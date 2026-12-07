@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "Prefixes of the Fibonacci
-   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023
+   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,8 +12,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit,
-"Prefixes of the Fibonacci word", arXiv:2302.04640 (v1),
-https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023 the
+"Prefixes of the Fibonacci word", arXiv:2302.04640 (v2),
+https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023 the
 author(s), licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -38,7 +38,7 @@ This module formalizes the Binet formulas and negative-index reflection laws on 
 Fibonacci and Lucas sequences (`Nat.fib`, `Nat.lucas`, `Int.fib`, `Int.lucas`), bilateral
 product-to-sum and determinant identities, golden-ratio Fibonacci quotient bounds, and polynomial
 Fibonacci inequalities from Sections 2 and 3 of Jeffrey Shallit, *Prefixes of the Fibonacci word*
-(`arXiv:2302.04640v1`), all proved under standard Lean axioms.
+(`arXiv:2302.04640v2`), all proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -77,7 +77,7 @@ Fibonacci inequalities from Sections 2 and 3 of Jeffrey Shallit, *Prefixes of th
 
 ## Source correspondence
 
-Corresponds to Section 2 (lines 135–142) and Section 3 (lines 295–345) of `arXiv:2302.04640v1`
+Corresponds to Section 2 (lines 135–142) and Section 3 (lines 295–345) of `arXiv:2302.04640v2`
 (`mprop6.tex`):
 - Section 2, lines 135–142 — `Papers.arxiv_2302_04640.coe_natLucas_eq_binet`,
   `Papers.arxiv_2302_04640.coe_intFib_eq_binet`,

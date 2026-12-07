@@ -45,15 +45,15 @@ This module formalizes the general structural theorems of Section 2 of Ait Brik 
 
 ## Source correspondence
 
-* Proposition `\ref{nosym}` (`main.tex:380-383`), Proposition `\ref{center}` (`main.tex:384-398`),
-  Remark `\ref{rem}` (`main.tex:401-405`), Proposition `\ref{nilpotent}` (`main.tex:407-412`),
-  Theorem `\ref{main}` (`main.tex:416-428`), Corollary `\ref{co1}` (`main.tex:433-434`),
-  algebraic part of Corollary `\ref{co2}` (`main.tex:436-438`), and Theorem `\ref{h2}`
-  (`main.tex:443-454`).
+* Proposition 2.1 (`main.tex:370-374`), Proposition 2.2 (`main.tex:408-424`),
+  Remark 1 (`main.tex:427-431`), Proposition 2.3 (`main.tex:433-438`),
+  Theorem 2.1 (`main.tex:442-454`), Corollary 2.1 (`main.tex:459-460`),
+  algebraic part of Corollary 2.2 (`main.tex:462-464`), and Theorem 2.2
+  (`main.tex:469-480`).
 
 ## Formalization Notes
 
-* In the proof of Theorem `\ref{h2}` (`main.tex:453`), the authors assert without qualification
+* In the proof of Theorem 2.2 (`main.tex:479`), the authors assert without qualification
   that the complexification $\mathfrak{g}^{\mathbb{C}}$ of a real simple Lie algebra $\mathfrak{g}$
   is simple (which fails when $\mathfrak{g}$ is already a complex simple Lie algebra viewed over
   $\mathbb{R}$, such as $\mathfrak{so}(3, 1) \cong \mathfrak{sl}(2, \mathbb{C})_{\mathbb{R}}$).
@@ -82,82 +82,22 @@ section SymplecticNilpotent
 theorem isNilpotent_of_injective_derivation {K L : Type*} [Field K] [CharZero K]
     [LieRing L] [LieAlgebra K L] [FiniteDimensional K L]
     (D : LieDerivation K L L) (hD : Function.Injective D) :
-    LieRing.IsNilpotent L := by
-  let R := LieAlgebra.radical K L
-  let N := TauCeti.LieAlgebra.nilradical K L
-  have hNR : N ≤ R := TauCeti.LieAlgebra.nilradical_le_radical K L
-  have hDR : ∀ x ∈ R.toSubmodule, D.toLinearMap x ∈ R.toSubmodule := fun x hx ↦
-    hNR (D.apply_mem_nilradical_of_mem_radical hx)
-  let DR : R.toSubmodule →ₗ[K] R.toSubmodule := D.toLinearMap.restrict hDR
-  have hDR_inj : Function.Injective DR := fun x y hxy ↦
-    Subtype.ext (hD (congrArg Subtype.val hxy))
-  have hDR_surj : Function.Surjective DR := LinearMap.injective_iff_surjective.mp hDR_inj
-  have hRN : R = N := by
-    refine le_antisymm (fun x hx ↦ ?_) hNR
-    obtain ⟨y, hy⟩ := hDR_surj ⟨x, hx⟩
-    have hx_eq : x = D y.1 := (congrArg Subtype.val hy).symm
-    rw [hx_eq]
-    exact D.apply_mem_nilradical_of_mem_radical y.2
-  let Q := L ⧸ R
-  let DQ_lin : Q →ₗ[K] Q := R.toSubmodule.mapQ R.toSubmodule D.toLinearMap
-    fun x hx ↦ hDR x hx
-  have hDQ_mk : ∀ x : L, DQ_lin (R.mkQ x) = R.mkQ (D x) := fun _ ↦ rfl
-  let DQ : LieDerivation K Q Q :=
-    { DQ_lin with
-      leibniz' x y := by
-        obtain ⟨u, rfl⟩ := R.surjective_mkQ x
-        obtain ⟨v, rfl⟩ := R.surjective_mkQ y
-        have hl := D.leibniz' u v
-        change D ⁅u, v⁆ = ⁅u, D v⁆ - ⁅v, D u⁆ at hl
-        change DQ_lin (R.mkQ ⁅u, v⁆) = ⁅R.mkQ u, DQ_lin (R.mkQ v)⁆ - ⁅R.mkQ v, DQ_lin (R.mkQ u)⁆
-        rw [hDQ_mk, hDQ_mk, hDQ_mk, hl, map_sub, R.mkQ.map_lie, R.mkQ.map_lie] }
-  have hDQ_inj : Function.Injective DQ := by
-    intro q₁ q₂ hq12
-    have hq : DQ (q₁ - q₂) = 0 := by rw [map_sub, hq12, sub_self]
-    obtain ⟨x, hx_mk⟩ := R.surjective_mkQ (q₁ - q₂)
-    have hDx : D x ∈ R := by
-      rw [← R.mkQ_ker, LieHom.mem_ker, ← hDQ_mk]
-      change DQ (R.mkQ x) = 0
-      rwa [hx_mk]
-    obtain ⟨r, hr⟩ := hDR_surj ⟨D x, hDx⟩
-    have hxr : x = r.1 := hD (congrArg Subtype.val hr).symm
-    have hmk0 : R.mkQ x = 0 := by
-      rw [← LieHom.mem_ker, R.mkQ_ker, hxr]
-      exact r.2
-    exact sub_eq_zero.mp (hx_mk ▸ hmk0)
-  obtain ⟨z, hz⟩ := LieDerivation.IsKilling.exists_eq_inner DQ
-  have hz0 : z = 0 := by
-    apply hDQ_inj
-    have hzz : DQ z = 0 := by
-      rw [← hz, LieDerivation.inner_apply_apply, lie_self]
-    rw [hzz, map_zero]
-  have hR_top : R = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [← R.mkQ_ker, LieHom.mem_ker]
-    apply hDQ_inj
-    rw [map_zero, ← hz, hz0, LieDerivation.inner_apply_apply, lie_zero]
-  have hN_top : N = ⊤ := hRN.symm.trans hR_top
-  exact (TauCeti.LieAlgebra.nilradical_eq_top_iff K L).mp hN_top
+    LieRing.IsNilpotent L :=
+  LieAlgebra.isNilpotent_of_injective_lieDerivation D hD
 
 /-- Any finite-dimensional quadratic real Lie algebra admitting a symplectic structure is
 nilpotent. -/
 theorem isNilpotent_of_symplecticStructure {L : Type*} [LieRing L] [LieAlgebra ℝ L]
-    [FiniteDimensional ℝ L] (B : LinearMap.BilinForm ℝ L) [IsQuadraticLieForm B]
+    [FiniteDimensional ℝ L] (B : LinearMap.BilinForm ℝ L) [hB : IsQuadraticLieForm B]
     (S : SymplecticStructure L) :
     LieRing.IsNilpotent L := by
-  let D := skewDerivationOfCocycle B S.form S.isCocycle
-  refine isNilpotent_of_injective_derivation D.1 ?_
-  intro u v huv
-  have hdiff : D.1 (u - v) = 0 := by rw [map_sub, huv, sub_self]
-  have hker : u - v ∈ LinearMap.ker S.form := by
-    rw [LinearMap.mem_ker]
-    ext w
-    rw [LinearMap.zero_apply, ← bilinForm_skewDerivationOfCocycle_apply B S.form S.isCocycle]
-    change B (D.1 (u - v)) w = 0
-    rw [hdiff, map_zero, LinearMap.zero_apply]
-  rw [S.ker_eq_bot, Submodule.mem_bot] at hker
-  exact sub_eq_zero.mp hker
+  have hsep : S.form.SeparatingLeft := fun x hx ↦ by
+    have hx' : x ∈ LinearMap.ker S.form := LinearMap.mem_ker.mpr (LinearMap.ext hx)
+    rwa [S.ker_eq_bot, Submodule.mem_bot] at hx'
+  have hnd : S.form.Nondegenerate := ⟨hsep, fun y hy ↦ hsep y fun x ↦ by
+    rw [S.isCocycle.skew y x, hy x, neg_zero]⟩
+  exact LieAlgebra.isNilpotent_of_symplecticQuadratic B hB.isSymm hB.nondegenerate
+    hB.lieInvariant S.form S.isCocycle.isAlt hnd S.isCocycle.cocycle_cyclic
 
 /-- In particular, no nontrivial finite-dimensional semisimple real Lie algebra carries a
 symplectic structure. -/
@@ -286,30 +226,9 @@ center `Z(L)`. -/
 theorem orthogonal_derivedSeries_one_eq_center {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
     (B : LinearMap.BilinForm K L) [hB : IsQuadraticLieForm B] :
     B.orthogonal (derivedSeries K L 1).toSubmodule = (LieAlgebra.center K L).toSubmodule := by
-  ext z
-  rw [B.mem_orthogonal_iff]
-  change (∀ u ∈ (derivedSeries K L 1).toSubmodule, B u z = 0) ↔ z ∈ LieAlgebra.center K L
-  rw [LieModule.mem_maxTrivSubmodule]
-  constructor
-  · intro hz x
-    refine hB.separatingLeft _ fun y ↦ ?_
-    have hxy : ⁅x, y⁆ ∈ (derivedSeries K L 1).toSubmodule :=
-      LieSubmodule.lie_mem_lie (LieSubmodule.mem_top x) (LieSubmodule.mem_top y)
-    rw [hB.lieInvariant x z y, hB.isSymm.eq z ⁅x, y⁆, hz ⁅x, y⁆ hxy, neg_zero]
-  · intro hz u hu
-    have hspan : (derivedSeries K L 1).toSubmodule =
-        Submodule.span K {b | ∃ x y : L, ⁅x, y⁆ = b} := by
-      rw [← LieIdeal.toLieSubalgebra_toSubmodule]
-      exact LieAlgebra.coe_derivedSeries_one_eq K L
-    rw [hspan] at hu
-    refine Submodule.span_induction (p := fun w _ ↦ B w z = 0) ?_ (by simp)
-      (fun a b _ _ ha hb ↦ by rw [map_add, LinearMap.add_apply, ha, hb, add_zero])
-      (fun c a _ ha ↦ by rw [map_smul, LinearMap.smul_apply, ha, smul_zero]) hu
-    rintro _ ⟨x, y, rfl⟩
-    have hi := hB.lieInvariant x z y
-    rw [hz x, map_zero, LinearMap.zero_apply] at hi
-    rw [hB.isSymm.eq ⁅x, y⁆ z]
-    exact neg_eq_zero.mp hi.symm
+  rw [← LieAlgebra.InvariantForm.orthogonal_toSubmodule B hB.lieInvariant,
+    LinearMap.BilinForm.orthogonal_derivedSeries_one_eq_center B hB.separatingRight
+      hB.lieInvariant]
 
 /-- Every nontrivial finite-dimensional solvable quadratic Lie algebra has a nonzero center. -/
 theorem center_ne_bot_of_isSolvable_of_nontrivial {K L : Type*} [Field K] [LieRing L]
@@ -704,38 +623,45 @@ end MainTheorem
 
 section CotangentCohomology
 
-/-- For any Lie algebra `L` with nondegenerate Killing form over a field `K` of characteristic
-zero, the cotangent Lie algebra `T*L` has trivial second scalar cohomology $H^2(T^*L) = 0$. -/
-instance subsingleton_secondCohomology_cotangent_of_isKilling {K L : Type*} [Field K] [CharZero K]
-    [LieRing L] [LieAlgebra K L] [IsKilling K L] :
-    Subsingleton (SecondCohomology K (CotangentLieAlgebra K L)) := by
-  have _ : FiniteDimensional K L := TauCeti.finite_of_isKilling (R := K) (L := L)
-  let G := CotangentLieAlgebra K L
-  let M := CotangentLieAlgebra.metric K L
-  rw [(secondCohomologyEquivSkewDerivationsQuot M).subsingleton_congr,
-    Submodule.Quotient.subsingleton_iff]
-  ext D
-  simp only [Submodule.mem_top, iff_true, mem_innerSkewDerivations_iff]
+private local instance instLieRingPUnit : LieRing PUnit.{1} := LieRing.ofAssociativeRing
+
+private lemma cotangent_exists_exact_of_isKilling {K L : Type*} [Field K] [CharZero K]
+    [LieRing L] [LieAlgebra K L] [IsKilling K L]
+    (ω : LinearMap.BilinForm K L) (hω : IsLieTwoCocycle ω) :
+    ∃ ξ : Module.Dual K L, ω = exactBilinForm ξ := by
+  have h0 : hω.cohomologyClass = 0 := Subsingleton.elim _ _
+  exact hω.cohomologyClass_eq_zero_iff.mp h0
+
+private lemma cotangentSkewDeriv_act_inr_eq_zero {K L : Type*} [Field K] [CharZero K]
+    [LieRing L] [LieAlgebra K L] [FiniteDimensional K L] [IsKilling K L]
+    (D : skewDerivations (CotangentLieAlgebra.metric K L)) (α : Module.Dual K L) :
+    (D.1 (CotangentLieAlgebra.inr α)).act = 0 := by
   let fSharp : Module.Dual K L →ₗ[K] L :=
-    { toFun α := (D.1 (CotangentLieAlgebra.inr α)).fst
-      map_add' α β := by simp
-      map_smul' c α := by simp }
-  have hfSharp_alt : ∀ α β : Module.Dual K L, β (fSharp α) + α (fSharp β) = 0 := by
-    intro α β
-    have h := mem_skewDerivations_iff.mp D.2 (CotangentLieAlgebra.inr α)
-      (CotangentLieAlgebra.inr β)
-    simpa [M, fSharp] using h
-  have hfSharp_equiv : ∀ (x : L) (α : Module.Dual K L), fSharp ⁅x, α⁆ = ⁅x, fSharp α⁆ := by
-    intro x α
-    have hbr : ⁅CotangentLieAlgebra.inl (K := K) x, CotangentLieAlgebra.inr α⁆ =
-        CotangentLieAlgebra.inr ⁅x, α⁆ := by
+    { toFun β := (D.1 (CotangentLieAlgebra.inr β)).act
+      map_add' β₁ β₂ := by simp
+      map_smul' c β := by simp }
+  have hfSharp_alt : ∀ β₁ β₂ : Module.Dual K L, β₂ (fSharp β₁) + β₁ (fSharp β₂) = 0 := by
+    intro β₁ β₂
+    have h := mem_skewDerivations_iff.mp D.2 (CotangentLieAlgebra.inr β₁)
+      (CotangentLieAlgebra.inr β₂)
+    simpa [CotangentLieAlgebra.metric_apply, fSharp] using h
+  have hfSharp_equiv : ∀ (x : L) (β : Module.Dual K L), fSharp ⁅x, β⁆ = ⁅x, fSharp β⁆ := by
+    intro x β
+    have hbr : ⁅CotangentLieAlgebra.inl (K := K) x, CotangentLieAlgebra.inr β⁆ =
+        CotangentLieAlgebra.inr ⁅x, β⁆ := by
       refine CotangentLieAlgebra.ext ?_ ?_
       · simp
       · ext w; simp
-    have hl := congrArg CotangentLieAlgebra.fst
-      (D.1.leibniz' (CotangentLieAlgebra.inl (K := K) x) (CotangentLieAlgebra.inr α))
-    rw [hbr] at hl
-    simpa [fSharp] using hl
+    change (D.1 (CotangentLieAlgebra.inr ⁅x, β⁆)).act =
+      ⁅x, (D.1 (CotangentLieAlgebra.inr β)).act⁆
+    calc (D.1 (CotangentLieAlgebra.inr ⁅x, β⁆)).act
+        = (D.1 ⁅CotangentLieAlgebra.inl (K := K) x, CotangentLieAlgebra.inr β⁆).act :=
+          congrArg (fun z : CotangentLieAlgebra K L ↦ (D.1 z).act) hbr.symm
+      _ = (⁅CotangentLieAlgebra.inl (K := K) x, D.1 (CotangentLieAlgebra.inr β)⁆ -
+            ⁅CotangentLieAlgebra.inr β, D.1 (CotangentLieAlgebra.inl (K := K) x)⁆).act :=
+          congrArg (fun z : CotangentLieAlgebra K L ↦ z.act)
+            (D.1.leibniz' (CotangentLieAlgebra.inl (K := K) x) (CotangentLieAlgebra.inr β))
+      _ = ⁅x, (D.1 (CotangentLieAlgebra.inr β)).act⁆ := by simp
   let κ := killingForm K L
   let Φ := quadraticDualEquiv κ
   have hΦ_equiv : ∀ x u : L, ⁅x, Φ u⁆ = Φ ⁅x, u⁆ := by
@@ -775,19 +701,30 @@ instance subsingleton_secondCohomology_cotangent_of_isKilling {K L : Type*} [Fie
     rw [← hsymm_κ] at hskew_κ
     have h2 : (2 : K) * κ (A u) v = 0 := by linear_combination hskew_κ
     exact (mul_eq_zero.mp h2).resolve_left (NeZero.ne (2 : K))
-  have hfSharp_zero : ∀ α : Module.Dual K L, (D.1 (CotangentLieAlgebra.inr α)).fst = 0 := by
-    intro α
-    have h := LinearMap.congr_fun hA_zero (Φ.symm α)
-    simpa [A, fSharp] using h
+  have h := LinearMap.congr_fun hA_zero (Φ.symm α)
+  simpa [A, fSharp] using h
+
+/-- For any Lie algebra `L` with nondegenerate Killing form over a field `K` of characteristic
+zero, the cotangent Lie algebra `T*L` has trivial second scalar cohomology $H^2(T^*L) = 0$. -/
+instance subsingleton_secondCohomology_cotangent_of_isKilling {K L : Type*} [Field K] [CharZero K]
+    [LieRing L] [LieAlgebra K L] [IsKilling K L] :
+    Subsingleton (SecondCohomology K (CotangentLieAlgebra K L)) := by
+  have _ : FiniteDimensional K L := TauCeti.finite_of_isKilling (R := K) (L := L)
+  rw [(secondCohomologyEquivSkewDerivationsQuot
+      (CotangentLieAlgebra.metric K L)).subsingleton_congr,
+    Submodule.Quotient.subsingleton_iff]
+  ext D
+  simp only [Submodule.mem_top, iff_true, mem_innerSkewDerivations_iff]
+  have hfSharp_zero : ∀ α : Module.Dual K L, (D.1 (CotangentLieAlgebra.inr α)).act = 0 :=
+    cotangentSkewDeriv_act_inr_eq_zero D
   let D₁ : LieDerivation K L L :=
-    { toFun u := (D.1 (CotangentLieAlgebra.inl u)).fst
-      map_add' u v := by simp
-      map_smul' c u := by simp
-      leibniz' u v := by
-        simp }
-  obtain ⟨m, hm⟩ := LieDerivation.IsKilling.exists_eq_inner D₁
+    { toFun u := (D.1 (CotangentLieAlgebra.inl u)).act
+      map_add' _ _ := by simp
+      map_smul' _ _ := by simp
+      leibniz' _ _ := by simp }
+  refine (LieDerivation.IsKilling.exists_eq_inner D₁).elim fun m hm ↦ ?_
   let x₀ : L := -m
-  have hD₁_eq : ∀ u : L, (D.1 (CotangentLieAlgebra.inl u)).fst = ⁅x₀, u⁆ := by
+  have hD₁_eq : ∀ u : L, (D.1 (CotangentLieAlgebra.inl u)).act = ⁅x₀, u⁆ := by
     intro u
     change D₁ u = ⁅-m, u⁆
     rw [← hm, LieDerivation.inner_apply_apply, neg_lie]
@@ -800,29 +737,30 @@ instance subsingleton_secondCohomology_cotangent_of_isKilling {K L : Type*} [Fie
     ext v
     have hskew := mem_skewDerivations_iff.mp D.2 (CotangentLieAlgebra.inr (K := K) α)
       (CotangentLieAlgebra.inl (K := K) v)
-    simp only [M, CotangentLieAlgebra.metric_apply, CotangentLieAlgebra.fst_inl,
-      CotangentLieAlgebra.snd_inl, CotangentLieAlgebra.fst_inr, CotangentLieAlgebra.snd_inr,
+    simp only [CotangentLieAlgebra.metric_apply, CotangentLieAlgebra.act_inl,
+      CotangentLieAlgebra.dual_inl, CotangentLieAlgebra.act_inr, CotangentLieAlgebra.dual_inr,
       hfSharp_zero α, map_zero, add_zero, hD₁_eq v] at hskew
-    simp only [CotangentLieAlgebra.snd_lie_apply, CotangentLieAlgebra.fst_inl,
-      CotangentLieAlgebra.snd_inl, CotangentLieAlgebra.fst_inr, CotangentLieAlgebra.snd_inr,
+    simp only [CotangentLieAlgebra.dual_lie_apply, CotangentLieAlgebra.act_inl,
+      CotangentLieAlgebra.dual_inl, CotangentLieAlgebra.act_inr, CotangentLieAlgebra.dual_inr,
       LinearMap.zero_apply, add_zero]
     linear_combination hskew
-  let E : skewDerivations M := D - adSkewDerivationMap M (CotangentLieAlgebra.inl (K := K) x₀)
+  let E : skewDerivations (CotangentLieAlgebra.metric K L) :=
+    D - adSkewDerivationMap (CotangentLieAlgebra.metric K L) (CotangentLieAlgebra.inl (K := K) x₀)
   have hE_inr : ∀ α : Module.Dual K L, E.1 (CotangentLieAlgebra.inr (K := K) α) = 0 := by
     intro α
     simp [E, hD_inr α]
-  have hE_inl_fst : ∀ u : L, (E.1 (CotangentLieAlgebra.inl (K := K) u)).fst = 0 := by
+  have hE_inl_act : ∀ u : L, (E.1 (CotangentLieAlgebra.inl (K := K) u)).act = 0 := by
     intro u
     simp [E, hD₁_eq u]
   let ω : LinearMap.BilinForm K L :=
-    { toFun u := (E.1 (CotangentLieAlgebra.inl (K := K) u)).snd
-      map_add' u v := by ext w; simp
-      map_smul' c u := by ext w; simp }
+    { toFun u := (E.1 (CotangentLieAlgebra.inl (K := K) u)).dual
+      map_add' _ _ := by ext w; simp
+      map_smul' _ _ := by ext w; simp }
   have hω_skew : ∀ u v : L, ω u v + ω v u = 0 := by
     intro u v
     have h := mem_skewDerivations_iff.mp E.2 (CotangentLieAlgebra.inl (K := K) u)
       (CotangentLieAlgebra.inl (K := K) v)
-    simpa [M, ω] using h
+    simpa [CotangentLieAlgebra.metric_apply, ω] using h
   have hω_leib : ∀ u v w : L, ω ⁅u, v⁆ w = -ω v ⁅u, w⁆ + ω u ⁅v, w⁆ := by
     intro u v w
     simp [ω]
@@ -831,7 +769,7 @@ instance subsingleton_secondCohomology_cotangent_of_isKilling {K L : Type*} [Fie
         have h := hω_skew u u
         have h2 : (2 : K) * ω u u = 0 := by linear_combination h
         exact (mul_eq_zero.mp h2).resolve_left (NeZero.ne (2 : K))
-      cocycle_cyclic u v w := by
+      cocycle_cyclic := LinearMap.BilinForm.isLieTwoCocycle_iff.mpr fun u v w ↦ by
         rw [hω_leib u v w]
         have hs1 := hω_skew ⁅v, w⁆ u
         have hs2 := hω_skew ⁅w, u⁆ v
@@ -840,35 +778,47 @@ instance subsingleton_secondCohomology_cotangent_of_isKilling {K L : Type*} [Fie
           linear_combination -hs2
         rw [hw]
         linear_combination hs1 }
-  have hω_zero : hω_coc.cohomologyClass = 0 := Subsingleton.elim _ _
-  obtain ⟨ξ₀, hξ₀⟩ := hω_coc.cohomologyClass_eq_zero_iff.mp hω_zero
-  refine ⟨CotangentLieAlgebra.inl (K := K) x₀ + CotangentLieAlgebra.inr (K := K) (-ξ₀), ?_⟩
+  refine (cotangent_exists_exact_of_isKilling ω hω_coc).elim fun ξ₀ hξ₀ ↦ ?_
+  let c₀ := CotangentLieAlgebra.inl (K := K) x₀ + CotangentLieAlgebra.inr (K := K) (-ξ₀)
+  refine ⟨c₀, ?_⟩
   apply Subtype.ext
   refine LieDerivation.ext fun z ↦ ?_
-  have hz : z = CotangentLieAlgebra.inl (K := K) z.fst +
-      CotangentLieAlgebra.inr (K := K) z.snd :=
+  have hz : z = CotangentLieAlgebra.inl (K := K) z.act +
+      CotangentLieAlgebra.inr (K := K) z.dual :=
     CotangentLieAlgebra.ext (by simp) (by simp)
-  let c₀ := CotangentLieAlgebra.inl (K := K) x₀ + CotangentLieAlgebra.inr (K := K) (-ξ₀)
-  have hinl : (adSkewDerivationMap M c₀).1 (CotangentLieAlgebra.inl (K := K) z.fst) =
-      D.1 (CotangentLieAlgebra.inl (K := K) z.fst) := by
+  have hinl : (adSkewDerivationMap (CotangentLieAlgebra.metric K L) c₀).1
+      (CotangentLieAlgebra.inl (K := K) z.act) =
+      D.1 (CotangentLieAlgebra.inl (K := K) z.act) := by
     refine CotangentLieAlgebra.ext ?_ ?_
-    · simp [c₀, hD₁_eq z.fst]
+    · simp [c₀, hD₁_eq z.act]
     · ext v
-      have hE_snd : (D.1 (CotangentLieAlgebra.inl (K := K) z.fst)).snd v = -ξ₀ ⁅z.fst, v⁆ := by
-        have hv := LinearMap.congr_fun (congrFun (congrArg DFunLike.coe hξ₀) z.fst) v
+      have hE_dual : (D.1 (CotangentLieAlgebra.inl (K := K) z.act)).dual v = -ξ₀ ⁅z.act, v⁆ := by
+        have hv := LinearMap.congr_fun (congrFun (congrArg DFunLike.coe hξ₀) z.act) v
         simpa [ω, E] using hv
-      simp only [c₀, coe_adSkewDerivationMap_apply, add_lie, CotangentLieAlgebra.snd_add,
-        LinearMap.add_apply, CotangentLieAlgebra.snd_lie_apply, CotangentLieAlgebra.fst_inl,
-        CotangentLieAlgebra.snd_inl, CotangentLieAlgebra.fst_inr, CotangentLieAlgebra.snd_inr,
-        LinearMap.zero_apply, neg_zero, zero_add, LinearMap.neg_apply, hE_snd]
-  have hinr : (adSkewDerivationMap M c₀).1 (CotangentLieAlgebra.inr (K := K) z.snd) =
-      D.1 (CotangentLieAlgebra.inr (K := K) z.snd) := by
+      simp only [c₀, coe_adSkewDerivationMap_apply, add_lie, LieAlgebra.DoubleExtension.add_dual,
+        LinearMap.add_apply, CotangentLieAlgebra.dual_lie_apply, CotangentLieAlgebra.act_inl,
+        CotangentLieAlgebra.dual_inl, CotangentLieAlgebra.act_inr, CotangentLieAlgebra.dual_inr,
+        LinearMap.zero_apply, neg_zero, zero_add, LinearMap.neg_apply, hE_dual]
+  have hinr : (adSkewDerivationMap (CotangentLieAlgebra.metric K L) c₀).1
+      (CotangentLieAlgebra.inr (K := K) z.dual) =
+      D.1 (CotangentLieAlgebra.inr (K := K) z.dual) := by
     have h0 : ⁅CotangentLieAlgebra.inr (K := K) (-ξ₀),
-        CotangentLieAlgebra.inr (K := K) z.snd⁆ = 0 :=
+        CotangentLieAlgebra.inr (K := K) z.dual⁆ = 0 :=
       CotangentLieAlgebra.ext (by simp) (by ext v; simp)
-    simp only [c₀, coe_adSkewDerivationMap_apply, add_lie, h0, add_zero, hD_inr z.snd]
-  conv_lhs => rw [hz, map_add, hinl, hinr]
-  conv_rhs => rw [hz, map_add]
+    simp only [c₀, coe_adSkewDerivationMap_apply, add_lie, h0, add_zero, hD_inr z.dual]
+  calc (adSkewDerivationMap (CotangentLieAlgebra.metric K L) c₀).1 z
+      = (adSkewDerivationMap (CotangentLieAlgebra.metric K L) c₀).1
+          (CotangentLieAlgebra.inl (K := K) z.act + CotangentLieAlgebra.inr (K := K) z.dual) :=
+        congrArg _ hz
+    _ = (adSkewDerivationMap (CotangentLieAlgebra.metric K L) c₀).1
+          (CotangentLieAlgebra.inl (K := K) z.act) +
+        (adSkewDerivationMap (CotangentLieAlgebra.metric K L) c₀).1
+          (CotangentLieAlgebra.inr (K := K) z.dual) := map_add _ _ _
+    _ = D.1 (CotangentLieAlgebra.inl (K := K) z.act) +
+        D.1 (CotangentLieAlgebra.inr (K := K) z.dual) := congrArg₂ (· + ·) hinl hinr
+    _ = D.1 (CotangentLieAlgebra.inl (K := K) z.act + CotangentLieAlgebra.inr (K := K) z.dual) :=
+        (map_add _ _ _).symm
+    _ = D.1 z := congrArg _ hz.symm
 
 /-- For any finite-dimensional simple Lie algebra `L` over a field `K` of characteristic zero
 (in particular over `ℝ`), $H^2(T^*L) = 0$. -/

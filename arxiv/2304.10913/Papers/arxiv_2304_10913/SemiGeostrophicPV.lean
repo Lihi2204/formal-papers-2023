@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elizabeth L. Mansfield, "On discrete
    analogues of potential vorticity for variational shallow water systems", arXiv:2304.10913,
-   https://arxiv.org/abs/2304.10913v2. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2304.10913v1. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 Formalization of the extended reduced Lagrangian variational identities and conservation of
 semi-geostrophic potential vorticity from Subsection 2.2 (Example 2) of Elizabeth L. Mansfield,
 *On discrete analogues of potential vorticity for variational shallow water systems*
-(`arXiv:2304.10913v2`, `PotVortPrePr-FEMv2.tex` lines 438–448):
+(`arXiv:2304.10913v1`, `PotVortPrePr-FEMv2.tex` lines 438–448):
 
 1. **Extended reduced Lagrangians `L_ext(x, y, Δ, x_t, y_t, u, v, u_t, v_t)`**:
    Jet lift `extRedLagrangianLift`, 9-variable partial accessors, and chain-rule decomposition

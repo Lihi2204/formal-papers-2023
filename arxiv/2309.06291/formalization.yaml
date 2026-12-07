@@ -22,7 +22,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2309.06291v1"
     source_category: "arxiv"
-    arxiv: "2309.06291v1"
+    arxiv: "2309.06291"
+    arxiv_version: "v1"
     submitted_date: "2023-09-12"
     doi: "10.1098/rspa.2023.0670"
     venue: "arXiv:2309.06291v1 (2023); published in Proc. R. Soc. A., vol. 480, paper 20230670 (2024)"

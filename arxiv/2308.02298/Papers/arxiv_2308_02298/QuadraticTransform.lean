@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia Zhu, Yifeng Xiong, Junsheng Mu, Ronghui
    Zhang, Xiaojun Jing, "Efficient Spectrum Sharing Between Coexisting OFDM Radar and Downlink
-   Multiuser Communication Systems", arXiv:2308.02298 (v1), https://arxiv.org/abs/2308.02298.
+   Multiuser Communication Systems", arXiv:2308.02298 (v2), https://arxiv.org/abs/2308.02298.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,16 +70,16 @@ sum-rate saturation properties analyzed in Sections IV and V.
 ## Source correspondence
 
 - `quadTransformObj`: `\label{OP2}` (Problem (21) and Equation (22)) in `Main-Sharing_V1.2.tex`
-  (`arXiv:2308.02298v1`).
-- `optimalAuxY`: `\label{y}` (Equation (23)) in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
+  (`arXiv:2308.02298v2`).
+- `optimalAuxY`: `\label{y}` (Equation (23)) in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
 - `algorithm1_monotone_improvement`, `algorithm1_tendsto`, `convex_setOf_isMatrixFeasible`,
   `convex_setOf_isMatrixSubcarrierSumFeasible`, `quadTransformInner_concave`,
   `concaveOn_quadTransformObj`, and `concaveOn_quadTransformObj_subcarrierSum`: Algorithm 1
-  (Joint Design Algorithm, lines 300–329) in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
+  (Joint Design Algorithm, lines 300–329) in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
 - `origSumRate_le_zero_radarInterf`, `isOrigFeasible_mono_mu`,
   `radarSINRPowerThreshold_anti_mu`, `total_commPower_le_radarSINRPowerThreshold`, and
   `isOrigFeasible_iff_of_pcMax_ge_threshold`: Section IV (lines 372–384) and Section V
-  (lines 405–406) in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
+  (lines 405–406) in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
 -/
 
 @[expose] public section

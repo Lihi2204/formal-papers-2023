@@ -70,23 +70,23 @@ harmonic-analysis and projection-constant declarations in
 ## Source correspondence
 
 Corresponds to `main.tex` (Sections 1.1 & 2, lines 418–1129):
-- `\label{kadets1}` (L435–437): `NormedSpace.projectionConstant_le_sqrt_finrank`,
+- Eq. (2) (L435–437): `NormedSpace.projectionConstant_le_sqrt_finrank`,
   `Submodule.relativeProjectionConstant_le_sqrt_finrank` (`PaperLib.Analysis.BanachLocalTheory`).
-- `\label{grunbuschC-B}` (L451–454), `\label{koenigschuetttomczak}` (L477–480, $p = 1$):
+- Eq. (4) (L451–454), Eq. (8) (L477–480, $p = 1$):
   `projectionConstant_complex_l1_eq_torus_and_bessel`,
   `tendsto_projectionConstant_complex_l1_div_sqrt`.
-- `\label{C(G)proj}` (L588–597), `\label{rudy}` (L631–652):
+- Theorem 2.1 (L588–597), Theorem 2.2 (L631–652):
   `trigPoly_fourierProjection_unique_and_minimal`, `rudin_averaging_projection`.
-- `\label{corB2}` (L788–794), `\label{B2}` (L813–825):
+- Corollary 2.3 (L788–794), Remark 2.4 (L813–825):
   `projectionConstant_trigPoly_of_lambdaTwo`, `lambdaTwo_of_card_mul_fiber_le`,
   `lambdaTwo_of_isMulSidon`, `projectionConstant_trigPoly_of_card_mul_fiber_le`,
   `projectionConstant_trigPoly_of_isMulSidon`.
-- `\label{weis}` (L831–838), `\label{manydimensionsB}` (L847–856), `\label{cardi}` (L859–863):
+- Eq. (16) (L831–838), Corollary 2.5 (L847–856), Eq. (17) (L859–863):
   `weissler_polytorus_inequality`, `projectionConstant_polytorus_formula`,
   `projectionConstant_polytorus_analytic_bounds`, `card_torusAnalyticL1Sphere_eq_and_le`.
-- `\label{LoKa}` (L875–877), `\label{product}` (L884–895), `\label{product corollary}` (L918–927),
-  `\label{Lebconst}` (L940–943), `\label{Lozinski-Kharshiladze}` (L948–954), `\label{LoKha}`
-  (L976–987), `\label{limit formula}` (L1016–1025):
+- Eq. (18) (L875–877), Proposition 2.6 (L884–895), Proposition 2.7 (L918–927),
+  Eq. (19) (L940–943), Corollary 2.8 (L948–954), Corollary 2.9 (L976–987),
+  Corollary 2.10 (L1016–1025):
   `analyticCircle_sub_log_bounded_and_not_tendsto_zero`, `prop_product_noninjective_counterexample`,
   `projectionConstant_product_zpow_box`, `projectionConstant_product_zpow_rect`,
   `lebesgueConst_standard_bounds`, `projectionConstant_torusSymBox_eq_prod`,
@@ -96,26 +96,28 @@ Corresponds to `main.tex` (Sections 1.1 & 2, lines 418–1129):
   `projectionConstant_torusAnalyticLInfBall_equiv`,
   `tendsto_projectionConstant_torusSymLInfBall_div_log_pow`,
   `tendsto_projectionConstant_torusAnalyticLInfBall_div_log_pow`.
-- `\label{s-set}` (L1067–1078) & unlabelled spherical corollary (L1104–1109):
+- Eq. (21) (L1067–1078) & Corollary 2.11 (L1104–1109):
   `projectionConstant_spherical_le_sqrt_card`, `cor_spherical_dim_one_counterexample`,
   `projectionConstant_spherical_bounds`.
 
 ## Formalization Notes
 
-1. **Missing power-injectivity (`\label{product}`, L884–895; `\label{product corollary}`,
-   L918–927)**: Forming $E = \{\gamma^\alpha : \alpha \in \prod_j I_j\} \subseteq \widehat{G}$
-   collapses duplicate powers unless $k \mapsto \gamma_j^k$ is injective on $I_j$. On
-   $G = \mathbb{T}^1$ with $\gamma_1 = 1$, $I_1 = \{-1, 0, 1\}$, $\lambda_{\mathbb{C}}(C_E(G)) = 1
-   \ne 3$ (`prop_product_noninjective_counterexample`). Repaired under factorwise
-   `Set.InjOn (fun k : ℤ ↦ γ j ^ k) (I j : Set ℤ)` in `projectionConstant_product_zpow_box` and
-   `projectionConstant_product_zpow_rect`.
-2. **Missing dimension guard $n \ge 2$ in the spherical corollary (L1104–1109)**: At $n = 1$,
-   $m^{(n-1)/2} = 1$, whereas $\lambda_{\mathbb{C}}(C_{J_2(\le m, 1)}(\mathbb{T})) = L_m \to \infty$
+1. **Missing power-injectivity (Proposition 2.6, L884–895; Proposition 2.7, L918–927; Note 1 in
+   `README.md#formalization-notes`)**: Forming $E = \{\gamma^\alpha : \alpha \in \prod_j I_j\}
+   \subseteq \widehat{G}$ collapses duplicate powers unless $k \mapsto \gamma_j^k$ is injective on
+   $I_j$. On $G = \mathbb{T}^1$ with $\gamma_1 = 1$, $I_1 = \{-1, 0, 1\}$,
+   $\lambda_{\mathbb{C}}(C_E(G)) = 1 \ne 3$ (`prop_product_noninjective_counterexample`). Repaired
+   under factorwise `Set.InjOn (fun k : ℤ ↦ γ j ^ k) (I j : Set ℤ)` in
+   `projectionConstant_product_zpow_box` and `projectionConstant_product_zpow_rect`.
+2. **Missing dimension guard $n \ge 2$ in Corollary 2.11 (L1104–1109; Note 2 in
+   `README.md#formalization-notes`)**: At $n = 1$, $m^{(n-1)/2} = 1$, whereas
+   $\lambda_{\mathbb{C}}(C_{J_2(\le m, 1)}(\mathbb{T})) = L_m \to \infty$
    (`cor_spherical_dim_one_counterexample`). Repaired for $n \ge 2$ in
    `projectionConstant_spherical_bounds`.
-3. **Univariate analytic remainder (`\label{LoKa}`, L875–877)**: For analytic degree-$\le m$
-   polynomials on $\mathbb{T}$, $L_m^+ - \frac{4}{\pi^2}\log(m + 1)$ is bounded by $4$ rather than
-   $o(1)$ (`analyticCircle_sub_log_bounded_and_not_tendsto_zero`).
+3. **Univariate analytic remainder (Eq. (18), L875–877; Note 3 in
+   `README.md#formalization-notes`)**: For analytic degree-$\le m$ polynomials on $\mathbb{T}$,
+   $L_m^+ - \frac{4}{\pi^2}\log(m + 1)$ is bounded by $4$ rather than $o(1)$
+   (`analyticCircle_sub_log_bounded_and_not_tendsto_zero`).
 -/
 
 public section

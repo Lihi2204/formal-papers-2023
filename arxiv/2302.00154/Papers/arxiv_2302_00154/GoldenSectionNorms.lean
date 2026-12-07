@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 /-!
 # Biquadratic Golden-Section Norms, Prime Ideals, and Single-Term Irrationality
 
-This module formalizes the algebraic number-theoretic reduction in Section 4 (`\label{sec:phi}`)
+This module formalizes the algebraic number-theoretic reduction in Section 4
 of Gasull, Luca, and Varona, *Three essays on Machin's type formulas* (`arXiv:2302.00154v2`),
 under standard Lean axioms. Working in $\mathbb{Z}[i][\phi]$ (`BiquadInt`) inside
 $\mathbb{K} = \mathbb{Q}(i, \sqrt{5})$, where $\phi = (1 + \sqrt{5}) / 2$ (`Real.goldenRatio`),
@@ -48,11 +48,10 @@ $1 \le \ell < \kappa$ occur exclusively at $(3, 1)$, $(5, 1)$, $(5, 3)$, and $(6
 
 ## Source correspondence
 
-`Machin-three-issues-final.tex` (`arXiv:2302.00154v2`, Section 4
-`\label{sec:phi}`):
+`Machin-three-issues-final.tex` (`arXiv:2302.00154v2`, Section 4):
 * Reciprocal identity $\arctan(x) + \arctan(1/x) = \pi / 2$ at $\phi^k$:
   `arctan_goldenRatio_zpow_add_neg`.
-* Multiplicative formula `\label{eq:phiuv}`: `one_add_I_mul_goldenRatio_zpow_four_mul_eq`,
+* Multiplicative formula Equation (38): `one_add_I_mul_goldenRatio_zpow_four_mul_eq`,
   `exists_biquadInt_pow_eq_of_rat_arctan_combo`.
 * Biquadratic norm, non-power-of-$2$ property, and prime-ideal separation: `fibBiquadNorm`,
   `biquadNorm_one_add_biquadI_mul_pow`, `fibBiquadNorm_ne_two_pow`,
@@ -66,7 +65,7 @@ $1 \le \ell < \kappa$ occur exclusively at $(3, 1)$, $(5, 1)$, $(5, 3)$, and $(6
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_00154
 
@@ -78,7 +77,7 @@ open scoped goldenRatio
 /-- The norm sequence $M(m) = N_{\mathbb{Q}(i, \sqrt{5})/\mathbb{Q}}(1 + i \phi^m)$, equal to
 $5 F_m^2$ when $m$ is odd and $L_m^2$ when $m$ is even, where $F_m = \mathrm{Nat.fib}\, m$ and
 $L_m = \mathrm{Nat.lucas}\, m$. -/
-def fibBiquadNorm (m : ℕ) : ℕ :=
+@[expose] def fibBiquadNorm (m : ℕ) : ℕ :=
   if Odd m then 5 * (Nat.fib m) ^ 2 else (Nat.lucas m) ^ 2
 
 /-- Definitional unfolding of `fibBiquadNorm`. -/
@@ -255,19 +254,19 @@ realized as `QuadraticAlgebra GaussInt 1 1` where $\omega^2 = 1 + \omega$. -/
 abbrev BiquadInt : Type := QuadraticAlgebra GaussInt 1 1
 
 /-- The imaginary unit $i \in \mathbb{Z}[i][\phi]$. -/
-def biquadI : BiquadInt := algebraMap GaussInt BiquadInt QuadraticAlgebra.omega
+@[expose] def biquadI : BiquadInt := algebraMap GaussInt BiquadInt QuadraticAlgebra.omega
 
 /-- Definitional unfolding of `biquadI`. -/
 theorem biquadI_def : biquadI = algebraMap GaussInt BiquadInt QuadraticAlgebra.omega := rfl
 
 /-- The golden-section generator $\phi \in \mathbb{Z}[i][\phi]$ satisfying $\phi^2 = \phi + 1$. -/
-def biquadPhi : BiquadInt := QuadraticAlgebra.omega
+@[expose] def biquadPhi : BiquadInt := QuadraticAlgebra.omega
 
 /-- Definitional unfolding of `biquadPhi`. -/
 theorem biquadPhi_def : biquadPhi = QuadraticAlgebra.omega := rfl
 
 /-- The Galois conjugate $\psi = 1 - \phi \in \mathbb{Z}[i][\phi]$ over $\mathbb{Z}[i]$. -/
-def biquadPsi : BiquadInt := star biquadPhi
+@[expose] def biquadPsi : BiquadInt := star biquadPhi
 
 /-- Definitional unfolding of `biquadPsi`. -/
 theorem biquadPsi_def : biquadPsi = star biquadPhi := rfl
@@ -275,7 +274,7 @@ theorem biquadPsi_def : biquadPsi = star biquadPhi := rfl
 /-- The absolute norm
 $N_{\mathbb{Q}(i, \sqrt{5})/\mathbb{Q}} : \mathbb{Z}[i][\phi] \to \mathbb{Z}$ obtained by
 composing the relative norms over $\mathbb{Z}[i]$ and $\mathbb{Z}$. -/
-def biquadNorm (z : BiquadInt) : ℤ := (QuadraticAlgebra.norm z).norm
+@[expose] def biquadNorm (z : BiquadInt) : ℤ := (QuadraticAlgebra.norm z).norm
 
 /-- Definitional unfolding of `biquadNorm`. -/
 theorem biquadNorm_def (z : BiquadInt) : biquadNorm z = (QuadraticAlgebra.norm z).norm := rfl
@@ -467,7 +466,7 @@ theorem prime_dvd_fibBiquadNorm_of_biquadInt_pow_eq {k l e₁ e₂ : ℕ} (he₁
   exact hPmax.ne_top ((Ideal.eq_top_iff_one P).mpr
     (h1 ▸ P.add_mem (P.mul_mem_left _ hpP) (P.mul_mem_left _ hM_mem)))
 
-/-! ### Complex embedding, equation `\eqref{eq:phiuv}`, and single-term irrationality -/
+/-! ### Complex embedding, Equation (38), and single-term irrationality -/
 
 private def gaussToComplex : GaussInt →+* ℂ where
   toFun r := (r.re : ℂ) + (r.im : ℂ) * Complex.I

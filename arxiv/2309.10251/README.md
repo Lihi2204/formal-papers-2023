@@ -1,15 +1,17 @@
 # Safe Control Design through Risk-Tunable Control Barrier Functions (`arXiv:2309.10251v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vipul K. Sharma and S. Sivaranjani, *Safe Control Design through
 Risk-Tunable Control Barrier Functions* (`arXiv:2309.10251v1`).
 
-> **Important notice (Refuted Key Result):** The literal statement of **Theorem III.8**
+> **Important notice:** The literal statement of **Theorem III.8**
 > (`Draft-Safe-RL-Scenario.tex:491–498`) is false as stated under all
 > standing and local hypotheses of the paper (missing the lower bound `1 - m / M ≤ η ≤ 1` on the
 > CBF decay parameter `η` and missing strict convexity / uniqueness for the objective `C`). We
 > commit verified disproof theorems under standard Lean axioms together with a standing-hypothesis
 > non-vacuity witness and a proved repaired solvability theorem; see
-> [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes).
+> [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
@@ -21,51 +23,16 @@ Risk-Tunable Control Barrier Functions* (`arXiv:2309.10251v1`).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-- **Theorem III.8 (`Draft-Safe-RL-Scenario.tex:491–498`, `arXiv:2309.10251v1`)**:
-  disproved under all standing and local hypotheses by
-  `Papers.arxiv_2309_10251.thm_solvability_disproof` (with standing-hypothesis non-vacuity
-  witness `Papers.arxiv_2309_10251.thm_solvability_standing_nonvacuous`), constructing a genuine
-  `EuclideanSpace ℝ (Fin 2)` control-affine system satisfying forward completeness
-  (Assumption II.1), smooth affine CBF, compact convex actuator box, strictly convex cost
-  `C(u) = ‖u‖²`, Assumption III.1 (`IsConvexControlDesign`), both literal Assumption III.7
-  (`HasBoundedCbf`) and uniform bounds (`HasUniformBoundedCbf` with `m = 1, M = 4`),
-  `η = 1/4 ∈ (0, 1]`, `ε = β = 1/2`, and `N = 40` exceeding both the literal and repaired
-  sample-complexity bounds, yet `RCP^t_N` has empty feasible set and no optimal solution. A
-  companion disproof `Papers.arxiv_2309_10251.thm_solvability_nonuniqueness_disproof` shows that
-  even when `1 - m / M ≤ η ≤ 1`, `HasUniformBoundedCbf`, and all standing/local hypotheses hold, a
-  convex (non-strictly convex) cost `C = 0` on a compact convex box admits distinct optimal
-  solutions `u₁ ≠ u₂`.
-
-Conversely, `Papers.arxiv_2309_10251.HasBoundedCbf.hasUniformBoundedCbf_of_isForwardComplete`
-shows that under standing Assumption II.1 (`IsForwardComplete`) and nonempty disturbance support
-`D`, literal Assumption III.7 (`HasBoundedCbf`) provably implies `HasUniformBoundedCbf`. A repaired
-solvability and uniqueness theorem is proved as
-`Papers.arxiv_2309_10251.thm_solvability_repaired` and
-`Papers.arxiv_2309_10251.thm_solvability_repaired_euclidean` under uniform CBF bounds
-(`HasUniformBoundedCbf`), `1 - m / M ≤ η ≤ 1`, strict convexity of `C`, and the repaired
-Calafiore–Campi sample-complexity bound. See [Formalization Notes](#formalization-notes) for full details of this
-refutation and all repairable discrepancies in Remark II.5 (Example E2), Theorem III.6, Eq. (10),
-Proposition IV.1, and Table I.
-
-Downstream results not formalized (depend on refuted Theorem III.8):
-none — the paper contains no subsequent numbered theorems, propositions, lemmas, or corollaries
-that depend logically on the refuted literal statement (Section IV's quadrotor simulation setup
-invokes Theorem III.8 informally for sample extraction, while Proposition IV.1 and Table I are
-independently formalized).
-
 ## Module Map
 
 | Module | Paper Coverage |
 | --- | --- |
-| `Papers/arxiv_2309_10251.lean` | Root re-export of all six submodules. |
 | `Papers/arxiv_2309_10251/ControlBarrier.lean` | Section II: control-affine discrete dynamics (Eq. (1)), Assumption II.1 (`IsForwardComplete`), safe set (Eq. (2)), Theorem II.3, Theorem II.4, Remark II.5 Examples E1 & E2 (missing-parentheses counterexample, repaired formula, concavity / non-convexity), and Section II.D robust / chance-constrained control definitions (`RCP^t`, `CCP^t(ε)`, Definitions II.6–II.8). |
 | `Papers/arxiv_2309_10251/ScenarioDesign.lean` | Section III: Assumption III.1, Remark III.2 on non-convexity of `CCP^t(ε)`, Definition III.3 scenario program `RCP^t_N` (Eq. (7)), convexity and compactness of the scenario feasible set, Proposition III.4, and literal/repaired sample-complexity bounds (Eq. (8)). |
 | `Papers/arxiv_2309_10251/SampleComplexityDiscrepancies.lean` | Four genuine-carrier counterexamples for discrepancies in literal Theorem III.6: sample-bound `ln(1/β)` typo, non-uniqueness without strict convexity, unconditional vs. conditional probability phrasing, and `ε`-safe optimality (Definition II.8) vs. `ε`-level feasibility. |
 | `Papers/arxiv_2309_10251/CalafioreCampi.lean` | Self-contained proof of the repaired finite-sample scenario theorem (Theorem III.6) via Radon's theorem (`card_supportSet_le_finrank`), greedy support-constraint compression, Carathéodory joint measurability, product-measure conditioning, and the binomial tail inequality. |
-| `Papers/arxiv_2309_10251/Solvability.lean` | Assumption III.7, uniform CBF bound predicate (`HasUniformBoundedCbf`), positive implication `HasBoundedCbf.hasUniformBoundedCbf_of_isForwardComplete`, repaired solvability theorem (`thm_solvability_repaired`, `thm_solvability_repaired_euclidean`), standing non-vacuity witness (`thm_solvability_standing_nonvacuous`), and disproofs of literal Theorem III.8 (`thm_solvability_disproof`, `thm_solvability_nonuniqueness_disproof`). |
-| `Papers/arxiv_2309_10251/QuadrotorCaseStudy.lean` | Section IV: `SO(3)` rotation matrix (Eq. (9)), repaired vs. literal quadrotor dynamics (Eq. (10)), small-angle attitude inversion (Eq. (11)), super-ellipsoidal CBF (Eq. (12)), Proposition IV.1 sign counterexample, `HasDerivAt` second-derivative proof, repaired equivalence and convexity, `(RCP^t_N)_q` objective convexity (Eq. (14)), and exact verification of Table I sample counts. |
+| `Papers/arxiv_2309_10251/Solvability.lean` | Assumption III.7, uniform CBF bound predicate (`HasUniformBoundedCbf`), positive implication `HasBoundedCbf.hasUniformBoundedCbf_of_isForwardComplete`, repaired solvability theorems (`thm_solvability_repaired`, `thm_solvability_repaired_euclidean`, `thm_solvability_repaired_of_hasBoundedCbf`), standing non-vacuity witness (`thm_solvability_standing_nonvacuous`), and disproofs of literal Theorem III.8 (`thm_solvability_disproof`, `thm_solvability_nonuniqueness_disproof`). |
+| `Papers/arxiv_2309_10251/QuadrotorCaseStudy.lean` | Section IV: `SO(3)` rotation matrix (Eq. (9)), repaired vs. literal quadrotor dynamics (Eq. (10)), small-angle attitude inversion (Eq. (11)), super-ellipsoidal CBF (Eq. (12)), Proposition IV.1 sign counterexample, `HasDerivAt` second-derivative proof, repaired equivalences (`prop_ecbf_repaired_iff`, `prop_ecbf_repaired_traj_iff`) and convexity, `(RCP^t_N)_q` objective convexity (Eq. (14)), and exact verification of Table I sample counts. |
 
 ## Scope
 
@@ -83,7 +50,7 @@ disproofs, and repairs below are verified in Lean 4 under standard Lean axioms (
 
 ---
 
-### 1. Theorem III.8 (`Draft-Safe-RL-Scenario.tex:491–498`) — Refuted as Stated
+### 1. Theorem III.8 (`Draft-Safe-RL-Scenario.tex:491–498`) — Counterexamples and Repair
 
 **Paper statement (`Draft-Safe-RL-Scenario.tex:491–498`, `arXiv:2309.10251v1`):**
 Under Assumptions III.1 and III.7, for any
@@ -100,7 +67,13 @@ system `ε`-safe.
    Theorem III.8's hypotheses. Whenever `0 < η < 1 - m / M`, the scenario feasible set can be empty
    even under all standing hypotheses (including forward completeness, Assumption II.1), uniform
    CBF bounds, strict convexity of `C`, and `N` exceeding both the literal and repaired
-   sample-complexity bounds.
+   sample-complexity bounds. Specifically, `Papers.arxiv_2309_10251.thm_solvability_disproof`
+   constructs a genuine `EuclideanSpace ℝ (Fin 2)` control-affine system satisfying forward
+   completeness (Assumption II.1), smooth affine CBF, compact convex actuator box, strictly convex
+   cost `C(u) = ‖u‖²`, Assumption III.1 (`IsConvexControlDesign`), both literal Assumption III.7
+   (`HasBoundedCbf`) and uniform bounds (`HasUniformBoundedCbf` with `m = 1, M = 4`),
+   `η = 1/4 ∈ (0, 1]`, `ε = β = 1/2`, and `N = 40` exceeding both the literal and repaired
+   sample-complexity bounds, yet `RCP^t_N` has empty feasible set and no optimal solution.
    - **Disproof**: `Papers.arxiv_2309_10251.thm_solvability_disproof`
      (`Papers/arxiv_2309_10251/Solvability.lean`).
    - **Standing-hypothesis non-vacuity witness**:
@@ -109,10 +82,10 @@ system `ε`-safe.
 
 2. **Uniqueness of `u_t^*` does not follow from convexity of `C` alone:**
    Assumption III.1 requires `C` to be convex (not strictly convex). Even when
-   `η = 1 ∈ [1 - m / M, 1]`, uniform CBF bounds hold, and all standing and local hypotheses of
+   `η = 1 ∈ [1 - m / M, 1]`, `HasUniformBoundedCbf` holds, and all standing and local hypotheses of
    Theorem III.8 hold (including forward completeness, compact convex box `U`, probability measure
-   `P`, and `N` exceeding both sample-complexity bounds), a constant convex cost `C = 0` admits
-   distinct optimal solutions `u₁ ≠ u₂`.
+   `P`, and `N` exceeding both sample-complexity bounds), a constant convex cost `C = 0` on a
+   compact convex box admits distinct optimal solutions `u₁ ≠ u₂`.
    - **Disproof**: `Papers.arxiv_2309_10251.thm_solvability_nonuniqueness_disproof`
      (`Papers/arxiv_2309_10251/Solvability.lean`).
 
@@ -128,9 +101,16 @@ continuity and strict convexity of `C` on `U`, measurability of `d ↦ L(u, d)`,
 Calafiore–Campi sample-complexity bound, `RCP^t_N` admits a unique optimal solution for every
 sample tuple `ω` in `D^N`, and with product probability at least `1 - β` that unique minimizer has
 violation probability `< ε`.
-- **Verified repairs**: `Papers.arxiv_2309_10251.thm_solvability_repaired` and
-  `Papers.arxiv_2309_10251.thm_solvability_repaired_euclidean`
+- **Verified repairs**: `Papers.arxiv_2309_10251.thm_solvability_repaired`,
+  `Papers.arxiv_2309_10251.thm_solvability_repaired_euclidean`, and
+  `Papers.arxiv_2309_10251.thm_solvability_repaired_of_hasBoundedCbf`
   (`Papers/arxiv_2309_10251/Solvability.lean`).
+
+**Downstream results not formalized:**
+None — the paper contains no subsequent numbered theorems, propositions, lemmas, or corollaries
+that depend logically on the literal statement of Theorem III.8 (Section IV's quadrotor simulation
+setup invokes Theorem III.8 informally for sample extraction, while Proposition IV.1 and Table I
+are independently formalized).
 
 ---
 
@@ -243,6 +223,7 @@ with `+K_1 h̄(r)`, the literal formula disagrees with Eq. (13) whenever `K_1 h�
 - **Repaired derivation, equivalence & convexity**:
   `Papers.arxiv_2309_10251.hasDerivAt_quadSuperEllipsoidCbf`,
   `Papers.arxiv_2309_10251.hasDerivAt_deriv_quadSuperEllipsoidCbf`,
-  `Papers.arxiv_2309_10251.prop_ecbf_repaired_iff`, and
+  `Papers.arxiv_2309_10251.prop_ecbf_repaired_iff`,
+  `Papers.arxiv_2309_10251.prop_ecbf_repaired_traj_iff`, and
   `Papers.arxiv_2309_10251.convexOn_quadEcbfLossRepaired`
   (`Papers/arxiv_2309_10251/QuadrotorCaseStudy.lean`).

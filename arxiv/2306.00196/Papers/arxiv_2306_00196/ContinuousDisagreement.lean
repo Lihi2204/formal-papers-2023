@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2306_00196.ContinuousDisagreementPeriods
 This module formalizes the rate-independent continuous-time disagreement definitions, Little's Law
 identity, synchronization-based period-length bound, and expected state-disagreement bounds for
 Algorithm 2 (`FTVA-CT`) from Section 5 and
-Appendix F.2–F.4 (`CT-proof-neurips23f.tex`) of `arXiv:2306.00196v1`:
+Appendix F.2–F.4 (`CT-proof-neurips23f.tex`) of `arXiv:2306.00196v3`:
 
 1. **Continuous-time disagreement events & periods (`CT-proof-neurips23f.tex`, Defs. 3–4):**
    `ctBadArmsCount`, `ctExpectedStateDisagree`, `ctExpectedActionDisagree`,
@@ -38,7 +38,7 @@ Appendix F.2–F.4 (`CT-proof-neurips23f.tex`) of `arXiv:2306.00196v1`:
    rate-independent expected state-disagreement bounds.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_00196
 
@@ -49,6 +49,7 @@ variable {S : Type*}
 
 /-- Number of arms whose real state disagrees with their virtual state at joint configuration
 `(s, sHat)`. -/
+@[expose]
 def ctBadArmsCount {N : ℕ} [DecidableEq S] (s sHat : Fin N → S) : ℕ :=
   (Finset.univ.filter fun i : Fin N ↦ s i ≠ sHat i).card
 
@@ -62,6 +63,7 @@ lemma ctBadArmsCount_apply {N : ℕ} [DecidableEq S] (s sHat : Fin N → S) :
 /-- Stationary expected number of state-disagreeing arms
 $\mathbb{E}[\sum_{i=1}^N \mathbf{1}_{\{\widehat{S}_i(\infty) \ne S_i(\infty)\}}]$ under joint state
 distribution `μ`. -/
+@[expose]
 def ctExpectedStateDisagree {N : ℕ} [Fintype S] [DecidableEq S]
     (μ : (Fin N → S) × (Fin N → S) → ℝ) : ℝ :=
   ∑ ssHat : (Fin N → S) × (Fin N → S),
@@ -95,6 +97,7 @@ theorem ctExpectedStateDisagree_nonneg {N : ℕ} [Fintype S] [DecidableEq S]
 /-- Stationary expected number of action-disagreeing arms
 $\mathbb{E}[\sum_{i=1}^N \mathbf{1}_{\{\widehat{A}_i(\infty) \ne A_i(\infty)\}}]$ under `FTVA-CT`
 with selector `sel` and joint state distribution `μ`. -/
+@[expose]
 def ctExpectedActionDisagree {N : ℕ} [Fintype S] (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (μ : (Fin N → S) × (Fin N → S) → ℝ) : ℝ :=
@@ -116,7 +119,7 @@ lemma ctExpectedActionDisagree_def {N : ℕ} [Fintype S] (π : Matrix S (Fin 2) 
               (((Finset.univ.filter fun i : Fin N ↦
                 sel ssHat.1 ssHat.2 aHat i ≠ aHat i).card : ℕ) : ℝ) := rfl
 
-/-- **Lemma 7(2) (`\label{lem:sa-indicator-bounds-cont}`, `\eqref{eq:a-disagree-bound-cont}`):**
+/-- **Lemma 7(2) (Eq. (33)):**
 under any `FTVA-CT` budget-matching selector `sel` and any stationary distribution `μ` with virtual
 state marginal `prodStateDist N ν`, the expected number of action-disagreeing arms equals
 $\mathbb{E}[|\sum_{i=1}^N \widehat{A}_i(\infty) - \alpha N|] = \mathrm{avgDisagreeRate}$. -/
@@ -186,6 +189,7 @@ given a sample path `(sPath t, sHatPath t)` and a disagreement event indicator p
 disagreement event occurs at `tBegin`, no disagreement event occurs on `(tBegin, tEnd)` while
 `sPath t ≠ sHatPath t` throughout `(tBegin, tEnd)`, and either a disagreement event occurs at
 `tEnd` or `sPath tEnd = sHatPath tEnd`. (Fixes the paper's typographical $S_i(t) \ne S_i(t)$.) -/
+@[expose]
 def IsCTDisagreementPeriod (sPath sHatPath : ℝ → S) (disEvent : ℝ → Prop)
     (tBegin tEnd : ℝ) : Prop :=
   tBegin < tEnd ∧
@@ -206,6 +210,7 @@ $d(\mathbf{s}, \widehat{\mathbf{s}}) = \mathbb{E}[\sum_{i : A_i \ne \widehat{A}_
 (G(s_i, A_i) + G(s_i, \widehat{A}_i)) \mid \mathbf{S}=\mathbf{s},
 \widehat{\mathbf{S}}=\widehat{\mathbf{s}}]$
 (`CT-proof-neurips23f.tex:215, 236-240`). -/
+@[expose]
 def ctInstDisagreeRate {N : ℕ} [Fintype S] [DecidableEq S]
     (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
@@ -232,6 +237,7 @@ lemma ctInstDisagreeRate_def {N : ℕ} [Fintype S] [DecidableEq S]
 /-- Long-run average disagreement event rate
 $\bar{D}_{\mathrm{rate}} = \mathbb{E}[d(\mathbf{S}(\infty), \widehat{\mathbf{S}}(\infty))]$
 (`CT-proof-neurips23f.tex:223`). -/
+@[expose]
 def ctAvgDisagreeRate {N : ℕ} [Fintype S] [DecidableEq S]
     (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
@@ -263,7 +269,7 @@ theorem ctAvgDisagreeRate_nonneg {N : ℕ} [Fintype S] [DecidableEq S]
   · exact add_nonneg (hG.ctExitRate_nonneg _ _) (hG.ctExitRate_nonneg _ _)
   · exact le_rfl
 
-/-- **Lemma 9 (`\label{lem:disagree-rate-bd-cont}`, instantaneous disagreement rate bound):**
+/-- **Lemma 9 (instantaneous disagreement rate bound):**
 $d(\mathbf{s}, \widehat{\mathbf{s}}) \le 2 g_{\max} \mathbb{E}[|\sum_{i=1}^N \widehat{A}_i - B|
 \mid \widehat{\mathbf{S}} = \widehat{\mathbf{s}}]$. -/
 theorem ctInstDisagreeRate_le {N B : ℕ} [Fintype S] [DecidableEq S]
@@ -295,7 +301,7 @@ theorem ctInstDisagreeRate_le {N B : ℕ} [Fintype S] [DecidableEq S]
       ctExitRate_le_maxExitRate G (s i) (aHat i)]
   · exact le_rfl
 
-/-- **Lemma 9 (`\label{lem:disagree-rate-bd-cont}`, stationary disagreement rate bound):**
+/-- **Lemma 9 (stationary disagreement rate bound):**
 $\bar{D}_{\mathrm{rate}} \le 2 g_{\max} \mathbb{E}[|\sum_{i=1}^N \widehat{A}_i(\infty) - \alpha
 N|]$.
 -/
@@ -350,6 +356,7 @@ for each disagreement arrival `x → y` (occurring at rate `Γ * μ x * ctDisMat
 mean real-time duration of the resulting disagreement period is
 `(1 / Γ) * ∑' k, ctArmDisagreeSurv G π sel i k y`, so the uniformization rate `Γ` cancels
 identically. -/
+@[expose]
 noncomputable def ctTotalDisagreePeriodWork {N : ℕ} [Fintype S] [DecidableEq S]
     (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
@@ -384,7 +391,8 @@ theorem ctTotalDisagreePeriodWork_nonneg {N : ℕ} [Fintype S] [DecidableEq S]
 /-- Genuine average length $\bar{L}$ of a continuous-time disagreement period defined via the
 uniformized exponential-timer total disagreement-period work `ctTotalDisagreePeriodWork` divided
 by the disagreement event rate `ctAvgDisagreeRate` (when nonzero, and `0` when
-`ctAvgDisagreeRate = 0`; Definitions 3–4 and Lemma 8 `\label{lem:littles-law-cont}`). -/
+`ctAvgDisagreeRate = 0`; Definitions 3–4 and Lemma 8). -/
+@[expose]
 noncomputable def ctAvgDisagreePeriodLen {N : ℕ} [Fintype S] [DecidableEq S]
     (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
@@ -818,7 +826,7 @@ theorem ctTotalDisagreePeriodWork_le_ctAvgDisagreeRate_mul_ctMaxMeanSyncTime {N 
           congr 1
           refine Finset.sum_congr rfl fun aHat _ ↦ (Finset.mul_sum _ _ _).symm
 
-/-- **Lemma 8 (`\label{lem:littles-law-cont}`, Little's Law for continuous-time disagreement
+/-- **Lemma 8 (Little's Law for continuous-time disagreement
 periods):** under any stationary `FTVA-CT` distribution `μ` and `HasCTFiniteSyncTime hG hπ`,
 $\mathbb{E}[N - |\mathcal{G}(\infty)|] = \bar{D}_{\mathrm{rate}} \cdot \bar{L}$. -/
 theorem ctExpectedStateDisagree_eq_ctAvgDisagreeRate_mul_ctAvgDisagreePeriodLen {N : ℕ}
@@ -839,7 +847,7 @@ theorem ctExpectedStateDisagree_eq_ctAvgDisagreeRate_mul_ctAvgDisagreePeriodLen 
   · simp only [hD, ↓reduceIte]
     exact (mul_div_cancel₀ _ hD).symm
 
-/-- **Lemma 10 (`\label{lem:disagree-period-length-cont}`, $\bar{L} \le
+/-- **Lemma 10 ($\bar{L} \le
 \overline{\tau}^{\mathrm{sync}}_{\max}$):** under any stationary `FTVA-CT` distribution `μ` and
 `HasCTFiniteSyncTime hG hπ`, the average disagreement period length `ctAvgDisagreePeriodLen` is at
 most `ctMaxMeanSyncTime hG hπ`. -/
@@ -875,7 +883,7 @@ theorem ctExpectedStateDisagree_le_ctAvgDisagreeRate_mul_ctMaxMeanSyncTime {N : 
     (ctAvgDisagreePeriodLen_le_ctMaxMeanSyncTime hG hπ hSync sel hμ)
     (ctAvgDisagreeRate_nonneg hG hπ sel hμ.isProbDist)
 
-/-- **Lemma 7(1) (`\label{lem:sa-indicator-bounds-cont}`, `\eqref{eq:s-disagree-bound-cont}`):**
+/-- **Lemma 7(1) (Eq. (32)):**
 $\mathbb{E}[\sum_{i=1}^N \mathbf{1}_{\{\widehat{S}_i(\infty) \ne S_i(\infty)\}}] \le 2 g_{\max}
 \overline{\tau}^{\mathrm{sync}}_{\max} \mathbb{E}[|\sum_{i=1}^N \widehat{A}_i(\infty) - \alpha N|]$.
 -/

@@ -37,7 +37,7 @@ Supports the numerical logarithm enclosures and Diophantine reduction bounds in
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_03919
 
@@ -306,7 +306,7 @@ private lemma mem_logScaleTable :
 /-- Computable rational interval `[lo, hi]` enclosing $\log r$ for $r > 0$ via dyadic scaling,
 table reduction over `logScaleTable`, $2^{-288}$ grid clamping, and Horner evaluation of
 `logOneAddLower 12` and `logOneAddUpper 12`. -/
-def logRatInterval (r : ℚ) : ℚ × ℚ :=
+@[expose] def logRatInterval (r : ℚ) : ℚ × ℚ :=
   if r ≤ 0 then (0, 0)
   else
     let k0 : ℤ := (bitLog2 r.num.natAbs r.num.natAbs : ℤ) - (bitLog2 r.den r.den : ℤ)
@@ -566,7 +566,7 @@ theorem mem_logRatInterval {r : ℚ} (hr : 0 < r) :
   push_cast; exact ⟨by linarith [hfinal.2.1], by linarith [hfinal.2.2]⟩
 
 /-- Certified rational interval for $\log x$ from positive rational bounds $lo \le x \le hi$. -/
-def logIntervalOfRatBounds (lo hi : ℚ) : ℚ × ℚ :=
+@[expose] def logIntervalOfRatBounds (lo hi : ℚ) : ℚ × ℚ :=
   ((logRatInterval lo).1, (logRatInterval hi).2)
 
 /-- Definitional formula for `logIntervalOfRatBounds`. -/

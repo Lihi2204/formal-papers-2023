@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yann Disser, Nils Mosis, "A unified worst
-   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v1),
+   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v2),
    https://arxiv.org/abs/2309.14034. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2309_14034.ErrataGadgets
 This module formalizes general `dantzigMDP` projection and value-modification helpers, split lemmas
 along `blandFullSwitches`, weak-unichain value nonnegativity along `dantzigMDP` PolicyIteration
 runs starting at `twinPolicy π₀`, and Lemma 24 (`xv_before_succeeding`) from Disser and Mosis
-(`arXiv:2309.14034v1`, Section 4), under standard Lean axioms.
+(`arXiv:2309.14034v2`, Section 4), under standard Lean axioms.
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ runs starting at `twinPolicy π₀`, and Lemma 24 (`xv_before_succeeding`) from 
 ## Source correspondence
 
 * `main_arXiv.tex`: Lemma 24 (`\label{xv before succeeding}`,
-  lines 1693–1743 of `arXiv:2309.14034v1`).
+  lines 1693–1743 of `arXiv:2309.14034v2`).
 
 ## Formalization Notes
 

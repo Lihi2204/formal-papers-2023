@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv-2305.15532"
-  description: "Lean 4 formalization of Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz, *On the boundary stabilization of the KdV-KdV system with time-dependent delay* (arXiv:2305.15532v1), covering Kato nonautonomous linear well-posedness, a priori and Kato smoothing estimates, local nonlinear Banach fixed-point well-posedness, global linear exponential stabilization, and decay-rate optimization."
+  description: "Lean 4 formalization of Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz, *On the boundary stabilization of the KdV-KdV system with time-dependent delay* (arXiv:2305.15532v3), covering Kato nonautonomous linear well-posedness, a priori and Kato smoothing estimates, local nonlinear Banach fixed-point well-posedness, global linear exponential stabilization, and decay-rate optimization."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2305.15532"
     source_category: "arxiv"
     arxiv: "2305.15532"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     language: "en"
 
 automation:

@@ -16,11 +16,11 @@ public import Papers.arxiv_2301_04763.LargeIndep
 public import Papers.arxiv_2301_04763.Realizability
 
 /-!
-# Main Theorems of `arXiv:2301.04763v1` (Sections 1, 3, and 4)
+# Main Theorems of `arXiv:2301.04763v2` (Sections 1, 3, and 4)
 
 This module assembles the headline theorems, corollaries, and remarks of Akihiro Higashitani,
 Akane Kanno, and Ryota Ueji, *Behaviors of pairs of dimensions and depths of edge ideals*
-(`arXiv:2301.04763v1`):
+(`arXiv:2301.04763v2`):
 
 1. **Theorem 1.1 (`cStar_subset_graphDepthDim`)**:
    For every field `k` and vertex count `n`,
@@ -51,7 +51,7 @@ Akane Kanno, and Ryota Ueji, *Behaviors of pairs of dimensions and depths of edg
 
 ## Source correspondence
 
-- Source document: `main.tex` (`arXiv:2301.04763v1`).
+- Source document: `main.tex` (`arXiv:2301.04763v2`).
 - Theorem 1.1 (`\label{thm:inc}`, lines 158–160, citing `\cite[Theorem 2.8]{HKKMV}`):
   `cStar_subset_graphDepthDim`.
 - Theorem 1.3 (`\label{main1}`, lines 172–174):
@@ -76,7 +76,7 @@ open SimpleGraph
 
 /-! ### 1. Inclusion $C^*(n) \subseteq \mathrm{Graph}_{\mathrm{depth},\dim}(n)$ (Theorem 1.1) -/
 
-/-- **Theorem 1.1 (`arXiv:2301.04763v1`)**: for every field `k` and vertex
+/-- **Theorem 1.1 (`arXiv:2301.04763v2`)**: for every field `k` and vertex
 count `n`, `cStar n ⊆ graphDepthDim k n`. -/
 theorem cStar_subset_graphDepthDim (k : Type*) [Field k] (n : ℕ) :
     cStar n ⊆ graphDepthDim k n :=
@@ -84,7 +84,7 @@ theorem cStar_subset_graphDepthDim (k : Type*) [Field k] (n : ℕ) :
 
 /-! ### 2. Small Vertex Counts $n \le 12$ and $n = 13$ (Corollary 1.4 and Remark 3.4) -/
 
-/-- **Corollary 1.4 (`arXiv:2301.04763v1`)**: for every field `k` and vertex
+/-- **Corollary 1.4 (`arXiv:2301.04763v2`)**: for every field `k` and vertex
 count `2 ≤ n ≤ 12`, `cStar n = graphDepthDim k n`. -/
 theorem cStar_eq_graphDepthDim_of_two_le_of_le_twelve (k : Type*) [Field k] {n : ℕ}
     (hn2 : 2 ≤ n) (hn12 : n ≤ 12) :
@@ -118,7 +118,7 @@ theorem not_cStar_eq_graphDepthDim_one (k : Type*) [Field k] :
   intro heq
   exact Set.notMem_empty ((1 : ℤ), (1 : ℤ)) (heq ▸ Set.mem_singleton ((1 : ℤ), (1 : ℤ)))
 
-/-- **Remark 3.4 (`arXiv:2301.04763v1`)**: at `n = 13`, `graphDepthDim k 13` is equal either to
+/-- **Remark 3.4 (`arXiv:2301.04763v2`)**: at `n = 13`, `graphDepthDim k 13` is equal either to
 `cStar 13` or to `cStar 13 ∪ {(8, 9)}`. -/
 theorem graphDepthDim_thirteen_eq_cases (k : Type*) [Field k] :
     graphDepthDim k 13 = cStar 13 ∨ graphDepthDim k 13 = cStar 13 ∪ {((8 : ℤ), (9 : ℤ))} := by
@@ -155,7 +155,7 @@ theorem graphDepthDim_thirteen_eq_cases (k : Type*) [Field k] :
 
 /-! ### 3. Characterization for Connected Chordal Graphs (Theorem 1.5) -/
 
-/-- **Theorem 1.5 (`arXiv:2301.04763v1`)**: for every field `k` and vertex
+/-- **Theorem 1.5 (`arXiv:2301.04763v2`)**: for every field `k` and vertex
 count `2 ≤ n`, `cStar n = chordalGraphDepthDim k n`. -/
 theorem cStar_eq_chordalGraphDepthDim (k : Type*) [Field k] {n : ℕ} (hn : 2 ≤ n) :
     cStar n = chordalGraphDepthDim k n :=

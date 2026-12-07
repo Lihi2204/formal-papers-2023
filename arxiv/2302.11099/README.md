@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2302.11099`: Harmonic-Arithmetic Index of (Molecular) Trees
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Abeer M. Albalahi, Akbar Ali,
 Abdulaziz M. Alanazi, Akhlaq A. Bhatti, and Amjad E. Hamza, *Harmonic-Arithmetic Index of
 (Molecular) Trees* (`arXiv:2302.11099`, staged source
@@ -119,7 +121,7 @@ compiling Lean 4 counterexamples under standard Lean axioms, and sharp amended t
 - **Title**: *Harmonic-Arithmetic Index of (Molecular) Trees*
 - **Author(s)**: Abeer M. Albalahi, Akbar Ali, Abdulaziz M. Alanazi, Akhlaq A. Bhatti, Amjad E. Hamza
 - **Copyright**: Copyright © 2023 Abeer M. Albalahi, Akbar Ali, Abdulaziz M. Alanazi, Akhlaq A. Bhatti, Amjad E. Hamza (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.11099 (`arXiv:2302.11099`, submitted 2023-02-21; `arXiv math.CO (2023)`; staged `SOURCE_LICENSE.txt` records `arXiv ID: 2302.11099` and `Publication Date: 2023-02-21` without a separate `vN` version suffix or `arxiv_metadata.json`)
+- **Source**: https://arxiv.org/abs/2302.11099 (`arXiv:2302.11099v2`, submitted 2023-02-21; `arXiv math.CO (2023)`; staged `SOURCE_LICENSE.txt` records `arXiv ID: 2302.11099` and `Publication Date: 2023-02-21` without a separate `vN` version suffix or `arxiv_metadata.json`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules ([`Papers/arxiv_2302_11099.lean`](Papers/arxiv_2302_11099/) and `Papers/arxiv_2302_11099/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

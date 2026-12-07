@@ -1,5 +1,7 @@
 # Free Group of Hamel Functions (`arXiv:2306.12445`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of the paper *"Free group of Hamel functions"* by Mateusz Lichman,
 Michał Pawlikowski, Szymon Smolarek, and Jarosław Swaczyna (`arXiv:2306.12445`).
 
@@ -8,7 +10,7 @@ Michał Pawlikowski, Szymon Smolarek, and Jarosław Swaczyna (`arXiv:2306.12445`
 - **Title**: *Free group of Hamel functions*
 - **Author(s)**: Mateusz Lichman, Michał Pawlikowski, Szymon Smolarek, Jarosław Swaczyna
 - **Copyright**: Copyright © 2023 Mateusz Lichman, Michał Pawlikowski, Szymon Smolarek, Jarosław Swaczyna (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.12445 (`arXiv:2306.12445`); arXiv math.GR (2023)
+- **Source**: https://arxiv.org/abs/2306.12445 (`arXiv:2306.12445v1`); arXiv math.GR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

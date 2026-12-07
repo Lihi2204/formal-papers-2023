@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2311.18085`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Shubham Gandhi, Om Khare, Mihika Dravid, Mihika Sanghvi,
 Sunil Mane, Aadesh Gajaralwar, and Saloni Gandhi, *Leveraging a Randomized Key Matrix to Enhance
 the Security of Symmetric Substitution Ciphers* (`arXiv:2311.18085`).
@@ -19,7 +21,7 @@ numerical verification (§4.6), and Shannon entropy analysis (§4.7, Eq. 2).
 - **Title**: *Leveraging a Randomized Key Matrix to Enhance the Security of Symmetric Substitution Ciphers*
 - **Author(s)**: Shubham Gandhi, Om Khare, Mihika Dravid, Mihika Sanghvi, Sunil Mane, Aadesh Gajaralwar, Saloni Gandhi
 - **Copyright**: Copyright © 2023 the authors (source TeX footer also carries `978-1-6654-5305-9/22/$31.00 © 2023 IEEE`; arXiv distribution licensed under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2311.18085 (`arXiv:2311.18085`)
+- **Source**: https://arxiv.org/abs/2311.18085 (`arXiv:2311.18085v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akira Horiguchi, Li Ma, Botond T. Szabó,
    "Sampling depth trade-off in function estimation under a two-level design", arXiv:2310.02968
-   (v1), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 Explicit standard-Lean-axioms counterexamples showing that the literal $\alpha > 0$,
 $\tilde\alpha > 0$ adaptive minimax upper bounds of Theorem 4 (`bodytext.tex:183-190`) and
-Theorem 8 (`bodytext.tex:288-295`) in `arXiv:2310.02968v1` fail whenever $\alpha < 1/2$ (for both
+Theorem 8 (`bodytext.tex:288-295`) in `arXiv:2310.02968v3` fail whenever $\alpha < 1/2$ (for both
 Theorems 4 and 8) or $\tilde\alpha < 1/2$ (for Theorem 8), because the search grids
 $\hat k, \hat k_2 \le \lfloor \sqrt{nm} \rfloor$ and $\hat k_1^{(1)} \le \lfloor \sqrt{n} \rfloor$
 truncate strictly below the oracle thresholds $k_2^* \asymp (nm)^{1/(1+2\alpha)}$ and

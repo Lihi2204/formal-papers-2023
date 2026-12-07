@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "Prefixes of the Fibonacci
-   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023
+   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,8 +12,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit,
-"Prefixes of the Fibonacci word", arXiv:2302.04640 (v1),
-https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023 the
+"Prefixes of the Fibonacci word", arXiv:2302.04640 (v2),
+https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023 the
 author(s), licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -38,7 +38,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the foundational definitions, finite Fibonacci word recurrences, prefix
 decompositions, suffix exponent functions, and index sets from Sections 1 and 2 of Jeffrey Shallit,
-*Prefixes of the Fibonacci word* (`arXiv:2302.04640v1`).
+*Prefixes of the Fibonacci word* (`arXiv:2302.04640v2`).
 
 ## Main declarations
 
@@ -74,7 +74,7 @@ decompositions, suffix exponent functions, and index sets from Sections 1 and 2 
 
 ## Source correspondence
 
-Corresponds to Sections 1 and 2 of `arXiv:2302.04640v1`
+Corresponds to Sections 1 and 2 of `arXiv:2302.04640v2`
 (`mprop6.tex`):
 - Section 1, lines 84–90 — `Papers.arxiv_2302_04640.fibWordSeq`,
   `Papers.arxiv_2302_04640.fibPrefix`, `Papers.arxiv_2302_04640.fibPrefix_eight`,

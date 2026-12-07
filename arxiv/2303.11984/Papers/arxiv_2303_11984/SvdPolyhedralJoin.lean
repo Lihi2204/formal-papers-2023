@@ -18,7 +18,7 @@ import TauCeti.AlgebraicTopology.UniversalCover.Circle.NotSimplyConnected
 /-!
 # Polyhedral Join Splitting for S-Vertex-Decomposable Complexes (Theorem 1.1)
 
-Formalization of Theorem 1.1 (`\label{s-vertex-decomposable splitting}`, `L98-105`, `L768-828`)
+Formalization of Theorem 1.1 (`L98-105`, `L768-828`)
 and its empty-factor counterexample from Kengo Okura, *On the Homotopy Type of the Polyhedral Join
 over the Independence Complex of a Forest* (`arXiv:2303.11984v1`).
 
@@ -152,10 +152,10 @@ private theorem theorem_1_1_disjoint_link_step {ι : Type w} [Fintype ι]
   let _ := Fintype.ofFinite α₁; have _ (i : ι) := compactSpace_of_cw11 (A := X i)
   let eLkDisj := ((Homeomorph.setCongr (congrArg SetLike.coe (congrArg
     (IndexedTopJoin.polyhedralJoinEmptySubcomplex · X) hLeq))).trans
-    (polyhedralJoinEmptySubcomplex_sup_homeomorph (by
+    (polyhedralJoinEmptySubcomplexSupHomeomorph (by
       rw [vertices_simplex, Finset.coe_singleton]; exact hdis))).trans
     (Homeomorph.sumCongr (Homeomorph.refl _)
-      (polyhedralJoinEmptySubcomplex_simplex_singleton_homeomorph u' X))
+      (polyhedralJoinEmptySubcomplexSimplexSingletonHomeomorph u' X))
   have _ := nonempty_polyhedralJoinEmptySubcomplex_of_ne_bot (X := X) hL₁
   let _ := Topology.CWComplex.univOfSubtype
     (IndexedTopJoin.polyhedralJoinEmptySubcomplex L₁ X : Set (IndexedTopJoin X))
@@ -177,9 +177,9 @@ private theorem theorem_1_1_disjoint_link_step {ι : Type w} [Fintype ι]
   let k_u' : ι → ℕ := Function.update (0 : ι → ℕ) u' 1
   have hsum_u' : ∑ i : ι, k_u' i = 1 := by simpa [k_u'] using sum_update_add_svd (0 : ι → ℕ) u'
   obtain ⟨pt_su', hpt_su', ⟨e_su'⟩⟩ := splittingTerm_wedge_unit X 1 k_u' (by omega)
-    (splittingTerm_single_one_homeomorph X u').unreducedSuspensionCongr
+    (splittingTermSingleOneHomeomorph X u').unreducedSuspensionCongr
   obtain ⟨pt_s2, hpt_s2, ⟨e_s2⟩⟩ := splittingTerm_wedge_unit X 2 0 (by simp)
-    (splittingTerm_sphere_homeomorph X 2).symm
+    (splittingTermSphereHomeomorph X 2).symm
   let rS := Sum.elim (Sum.elim (fun a ↦ r₁ a + 1) (fun _ : PUnit ↦ 1)) (fun _ : PUnit ↦ 2)
   let kS := Sum.elim (Sum.elim k₁ (fun _ : PUnit ↦ k_u')) (fun _ : PUnit ↦ (0 : ι → ℕ))
   let ptS := sumThreePt (F := fun p ↦ splittingTerm X (rS p) (kS p))
@@ -204,12 +204,12 @@ private theorem theorem_1_1_disjoint_link_step {ι : Type w} [Fintype ι]
   have hsum_u'v : ∑ i : ι, k_u'v i = 2 := by
     have := sum_update_add_svd k_u' v; dsimp only [k_u'v]; omega
   obtain ⟨pt_ju'v, hpt_ju'v, ⟨e_ju'v⟩⟩ := splittingTerm_wedge_unit X 0 k_u'v (by omega) <|
-    (TopJoin.congrHomeomorph (splittingTerm_single_one_homeomorph X u') (Homeomorph.refl _)).trans
-      (splittingTerm_join_homeomorph X 0 k_u' v)
+    (TopJoin.congrHomeomorph (splittingTermSingleOneHomeomorph X u') (Homeomorph.refl _)).trans
+      (splittingTermJoinHomeomorph X 0 k_u' v)
   let k_v : ι → ℕ := Function.update (0 : ι → ℕ) v 1
   have hsum_v : ∑ i : ι, k_v i = 1 := by simpa [k_v] using sum_update_add_svd (0 : ι → ℕ) v
   obtain ⟨pt_sv, hpt_sv, ⟨e_sv⟩⟩ := splittingTerm_wedge_unit X 1 k_v (by omega)
-    (splittingTerm_single_one_homeomorph X v).unreducedSuspensionCongr
+    (splittingTermSingleOneHomeomorph X v).unreducedSuspensionCongr
   let rJ := Sum.elim (Sum.elim r₁ (fun _ : PUnit ↦ 0)) (fun _ : PUnit ↦ 1)
   let kJ := Sum.elim (Sum.elim (fun a ↦ Function.update (k₁ a) v (k₁ a v + 1))
     (fun _ : PUnit ↦ k_u'v)) (fun _ : PUnit ↦ k_v)
@@ -319,7 +319,7 @@ private theorem theorem_1_1_aux {ι : Type w} [Fintype ι] [DecidableEq ι] (X :
       obtain ⟨pt₀, hpt₀⟩ := splittingTerm_exists_zeroCell (X := X) (r := 0) (k := k₀) hkPos
       refine ⟨PUnit, inferInstance, inferInstance, fun _ ↦ 0, fun _ ↦ k₀, fun _ ↦ pt₀,
         fun _ ↦ hpt₀, fun _ ↦ hkPos, fun htwo _ ↦ ?_,
-        ⟨((splittingTerm_simplex_homeomorph V X).trans
+        ⟨((splittingTermSimplexHomeomorph V X).trans
           (TauCeti.WedgeSum.uniqueHomeomorph (fun _ ↦ pt₀)).symm).toHomotopyEquiv⟩⟩
       rw [zero_add, hkSum]; rw [vertices_simplex, Set.ncard_coe_finset] at htwo; exact htwo
     | @shed _ v w hv hw hdl hlk heq =>
@@ -409,7 +409,7 @@ scoped instance instT2SpaceEx11Family : ∀ i, T2Space (ex11Family i)
 /-- Local CW complex structure on `ex11Family i`. -/
 @[instance_reducible]
 def instCWComplexUnivEx11Family : ∀ i, CWComplex (univ : Set (ex11Family i))
-  | ⟨0, _⟩ | ⟨2, _⟩ => circleCWComplex_pj
+  | ⟨0, _⟩ | ⟨2, _⟩ => circleCWComplexPj
   | ⟨1, _⟩ => CWComplex.ofDiscreteTopology (X := PEmpty)
 
 attribute [local instance] instCWComplexUnivEx11Family
@@ -540,11 +540,11 @@ theorem theorem_1_1_empty_counterexample :
     generalize z.support = σ at hnot1 ⊢
     simp only [ex11Complex, mem_sup, mem_simplex]; decide +revert
   let eSum := (Homeomorph.setCongr (congrArg SetLike.coe hEqSub)).trans
-    ((polyhedralJoinEmptySubcomplex_sup_homeomorph (by
+    ((polyhedralJoinEmptySubcomplexSupHomeomorph (by
       rw [vertices_simplex, vertices_simplex]; simp)).trans (Homeomorph.sumCongr
-      ((polyhedralJoinEmptySubcomplex_simplex_singleton_homeomorph 0 ex11Family).trans
+      ((polyhedralJoinEmptySubcomplexSimplexSingletonHomeomorph 0 ex11Family).trans
         Homeomorph.ulift)
-      ((polyhedralJoinEmptySubcomplex_simplex_singleton_homeomorph 2 ex11Family).trans
+      ((polyhedralJoinEmptySubcomplexSimplexSingletonHomeomorph 2 ex11Family).trans
         Homeomorph.ulift)))
   refine ⟨hconn, hne, hsvd, ⟨eSum⟩, ⟨fun eP ↦ ?_⟩, fun α _ _ r k pt ↦ ⟨fun e ↦ ?_⟩⟩
   · have _ : ContractibleSpace (Circle ⊕ Circle) :=
@@ -585,7 +585,7 @@ theorem theorem_1_1_empty_counterexample :
 /-- Non-vacuity witness instantiating `theorem_1_1_s_vertex_decomposable_splitting` on
 `ex11Complex` and `fun _ : Fin 3 ↦ Circle`, witnessing Remark `L825-828` (`2 ≤ r a + ∑ k a`). -/
 theorem theorem_1_1_circle_witness :
-    let _ := circleCWComplex_pj; have _ := circleFinite_pj
+    let _ := circleCWComplexPj; have _ := circleFinite_pj
     2 ≤ ex11Complex.vertices.ncard ∧
     ∃ (α : Type) (_ : Fintype α) (_ : Nonempty α) (r : α → ℕ) (k : α → Fin 3 → ℕ)
       (pt : ∀ a : α, splittingTerm (fun _ : Fin 3 ↦ Circle) (r a) (k a)),
@@ -593,7 +593,7 @@ theorem theorem_1_1_circle_witness :
       (∀ a, 2 ≤ r a + ∑ i : Fin 3, k a i) ∧
       Nonempty (↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex ex11Complex
         (fun _ : Fin 3 ↦ Circle)) ≃ₕ TauCeti.WedgeSum pt) := by
-  let _ := circleCWComplex_pj; have _ := circleFinite_pj
+  let _ := circleCWComplexPj; have _ := circleFinite_pj
   obtain ⟨hconn, hne, hsvd⟩ := ex11Complex_props
   have hv : ex11Complex.vertices = {0, 1, 2} := by
     ext x; simp only [ex11Complex, vertices_sup, vertices_simplex, Set.mem_union, Finset.mem_coe]

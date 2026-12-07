@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2310.20313v1` — *Perturbing Masses: A Study of Centered Co-Circular Configurations in Power-Law n-Body Problems*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All numbered lemmas (Lemmas 1–6) and all main theorems (Theorems 1–3) of Zhengyang Tang and

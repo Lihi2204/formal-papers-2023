@@ -17,7 +17,7 @@ public import PaperLib.NumberTheory.ModularForms.JacobiTheta.AppellLerch
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Formal Disproof of Verbatim Proposition 8.2 `2)(i)` (`arXiv:2301.04028v1`)
+# Formal Disproof of Verbatim Proposition 8.2 `2)(i)` (`arXiv:2301.04028v2`)
 
 Proves the rigorous series-bound counterexample strictly under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) to verbatim Proposition 8.2 `2)(i)`
@@ -564,7 +564,7 @@ theorem appellPsi_one_two_two_ne_pm_one_one_zero :
     linarith only [hr, h_psiTrue_gt, h_lo]
   · intro heq; have hr := congrArg Complex.re heq; linarith only [hr, h_psiTrue_gt, h_hi]
 
-/-- **Disproof of verbatim Proposition 8.2 `2)(i)` (`main.tex:3361–3365`, `arXiv:2301.04028v1`)**:
+/-- **Disproof of verbatim Proposition 8.2 `2)(i)` (`main.tex:3361–3365`, `arXiv:2301.04028v2`)**:
 at the valid parameters $(M, m, m_2, k_1, k_2) = (1, 2, 1, 0, 0)$ ($\heartsuit = \mathrm{I}$,
 $2k_1 + k_2 = M - 1$, $m_2 = m - 1 = 1$) and $(\tau, z) = (i/2, -i/8) \in \mathcal{S}_{N=4}$,
 the printed superscript $[M, 1, 0; 0]$ yields $-\Psi^{[1, 2, 2; 0]}_{1/2, -1/2; 1/2}(i/2, -i/8,

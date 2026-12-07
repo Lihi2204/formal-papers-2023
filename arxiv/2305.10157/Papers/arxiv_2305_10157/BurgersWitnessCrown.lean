@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Eiras, Adel Bibi, Rudy Bunel,
    Krishnamurthy Dj Dvijotham, Philip Torr, M. Pawan Kumar, "Efficient Error Certification for
-   Physics-Informed Neural Networks", arXiv:2305.10157 (v1), https://arxiv.org/abs/2305.10157.
+   Physics-Informed Neural Networks", arXiv:2305.10157 (v2), https://arxiv.org/abs/2305.10157.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 /-!
-# Burgers Certification Witness: 0th- and 1st-Order Bounds (`arXiv:2305.10157v1`)
+# Burgers Certification Witness: 0th- and 1st-Order Bounds (`arXiv:2305.10157v2`)
 
 Defines the concrete `2 → 2 → 1` `Real.tanh` witness network (`burgersWitnessANN`) and establishes
 its 0th-order CROWN output bounds (`crownTanh_witness_bounds`) and `∂`-CROWN first-derivative

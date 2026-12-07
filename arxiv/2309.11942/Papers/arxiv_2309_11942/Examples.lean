@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose M. Peña, "On the Probability of
-   Immunity", arXiv:2309.11942 (v1), https://arxiv.org/abs/2309.11942v1. Original paper copyright
+   Immunity", arXiv:2309.11942 (v2), https://arxiv.org/abs/2309.11942v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,6 +14,8 @@ public import Papers.arxiv_2309_11942.NonImmunity
 public import Papers.arxiv_2309_11942.IndirectImmunity
 public import Papers.arxiv_2309_11942.Sensitivity
 
+import Mathlib.MeasureTheory.Function.AEEqOfIntegral
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -21,10 +23,10 @@ import TauCeti.MeasureTheory.Function.ConditionalExpectation
 import TauCeti.Probability.Independence.Conditional
 
 /-!
-# Worked Examples and Figure 1 Bounds (`arXiv:2309.11942v1`)
+# Worked Examples and Figure 1 Bounds (`arXiv:2309.11942v2`)
 
 Formalizes all worked examples and Figure 1 characterizations of Jose M. Peña, *On the Probability
-of Immunity* (`arXiv:2309.11942v1`, `main.tex`), under standard Lean
+of Immunity* (`arXiv:2309.11942v2`, `main.tex`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -35,23 +37,25 @@ axioms.
 - `Papers.arxiv_2309_11942.exSa_dgm`,
   `Papers.arxiv_2309_11942.exSa_rough_sensitivity_bounds`,
   `Papers.arxiv_2309_11942.exSa_figBounds_lower`,
-  `Papers.arxiv_2309_11942.exSa_figBounds_upper`
+  `Papers.arxiv_2309_11942.exSa_figBounds_upper`,
+  `Papers.arxiv_2309_11942.sensitivity_continuous_confounder_witness`
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2309.11942v1`).
+Source: `main.tex` (`arXiv:2309.11942v2`).
 
 - Section 2.3, Example 1 (`main.tex:192-212`): `ex1_dgm`, `ex1_rounded_observational`.
 - Section 2.3, Example 2 (`main.tex:213-236`): `ex2_dgm`, `ex2_rounded_observational`.
 - Section 3.1 (`main.tex:318-341`, Pearl 2012): `ex3_pearl2012` (existing drug `YG` and planned
   drug `YH` via `frontdoorProb` and `q_interventional_eq_frontdoorProb`).
-- Section 4.1 (`\label{ex:sa}`, `main.tex:446-458`) and Figure 1 (`\label{fig:bounds}`,
-  `main.tex:439-444`, `LB.png`, `UB.png`): `exSa_dgm`, `exSa_rough_sensitivity_bounds`,
-  `exSa_figBounds_lower`, `exSa_figBounds_upper`.
+- Section 4, footnote 2 (`main.tex:357`): `sensitivity_continuous_confounder_witness` (atomless
+  continuous confounder on `ℝ × Bool × Bool`).
+- Section 4.1 (`main.tex:446-458`) and Figure 1 (`main.tex:439-444`, `LB.png`, `UB.png`):
+  `exSa_dgm`, `exSa_rough_sensitivity_bounds`, `exSa_figBounds_lower`, `exSa_figBounds_upper`.
 
 ## Formalization Notes
 
-Precision and rounding notes (Case 1):
+Precision and rounding notes:
 - Example 1 (`main.tex:208-211`): 1-decimal table `0.5, 0.2, 0.2, 0.1` approximates
   `0.495, 0.195, 0.199, 0.111`; `0.61` rounds `0.606`, vs. `0.60` from the rounded table.
 - Example 2 (`main.tex:224-225, 235`): 2-decimal table `0.08, 0.2, 0.25, 0.47` approximates
@@ -968,6 +972,494 @@ theorem exSa_figBounds_upper {Ω : Type*} [MeasurableSpace Ω] {X Yobs : Ω → 
   · rw [saImmunityUpper_def, hXt, hXf, hj11, hj01, hyT]; simp only [min_def]; split_ifs <;> linarith
 
 end Section4Example
+
+section ContinuousConfounderWitness
+
+open scoped NNReal
+
+private noncomputable def μContHalf (hi : Bool) : Measure ℝ :=
+  if hi then volume.restrict (Set.Ico (1 / 2 : ℝ) 1) else volume.restrict (Set.Ico (0 : ℝ) (1 / 2))
+private lemma μContHalf_univ (hi : Bool) : μContHalf hi Set.univ = ENNReal.ofReal (1 / 2) := by
+  cases hi
+  · simp [μContHalf, Real.volume_Ico]
+  · simp only [μContHalf, ↓reduceIte, Measure.restrict_apply .univ, Set.univ_inter, Real.volume_Ico]
+    rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num]
+private instance instIsFiniteμContHalf (hi : Bool) : IsFiniteMeasure (μContHalf hi) :=
+  ⟨by rw [μContHalf_univ]; exact ENNReal.ofReal_lt_top⟩
+private lemma μContHalf_real_univ (hi : Bool) : (μContHalf hi).real Set.univ = 1 / 2 := by
+  rw [Measure.real, μContHalf_univ, ENNReal.toReal_ofReal (by norm_num)]
+private lemma μContHalf_ne_zero (hi : Bool) : μContHalf hi ≠ 0 := fun h0 ↦ by
+  have h := μContHalf_real_univ hi; rw [h0] at h; norm_num at h
+private lemma μContHalf_singleton (hi : Bool) (u : ℝ) : μContHalf hi {u} = 0 := by
+  cases hi <;> exact le_antisymm ((Measure.restrict_apply_le _ _).trans_eq Real.volume_singleton)
+    zero_le
+private lemma μContHalf_null_side (hi : Bool) :
+    μContHalf hi (if hi then Set.Iio (1 / 2 : ℝ) else Set.Ici (1 / 2 : ℝ)) = 0 := by
+  cases hi <;> simp only [μContHalf, Bool.false_eq_true, ↓reduceIte]
+  · rw [Measure.restrict_apply measurableSet_Ici,
+      show Set.Ici (1 / 2 : ℝ) ∩ Set.Ico 0 (1 / 2) = ∅ by
+        ext u; simp only [Set.mem_inter_iff, Set.mem_Ici, Set.mem_Ico, Set.mem_empty_iff_false,
+          iff_false, not_and]; exact fun _ _ ↦ by linarith, measure_empty]
+  · rw [Measure.restrict_apply measurableSet_Iio,
+      show Set.Iio (1 / 2 : ℝ) ∩ Set.Ico (1 / 2) 1 = ∅ by
+        ext u; simp only [Set.mem_inter_iff, Set.mem_Iio, Set.mem_Ico, Set.mem_empty_iff_false,
+          iff_false, not_and]; exact fun _ _ ↦ by linarith, measure_empty]
+private lemma μContHalf_real_eq_zero (hi : Bool) {S : Set ℝ}
+    (hS : S ⊆ if hi then Set.Iio (1 / 2 : ℝ) else Set.Ici (1 / 2 : ℝ)) :
+    (μContHalf hi).real S = 0 := by
+  rw [Measure.real, measure_mono_null hS (μContHalf_null_side hi), ENNReal.toReal_zero]
+private lemma μContHalf_real_eq_of_subset (hi : Bool) {A B : Set ℝ} (hAB : A ⊆ B)
+    (hdiff : B \ A ⊆ if hi then Set.Iio (1 / 2 : ℝ) else Set.Ici (1 / 2 : ℝ)) :
+    (μContHalf hi).real A = (μContHalf hi).real B := by
+  classical
+  rw [Measure.real, Measure.real]; congr 1
+  refine le_antisymm (measure_mono hAB) ?_
+  have hm0 : μContHalf hi (B \ A) = 0 := measure_mono_null hdiff (μContHalf_null_side hi)
+  exact le_trans (measure_mono (s := B) (t := A ∪ B \ A)
+    fun x hx ↦ if h : x ∈ A then Or.inl h else Or.inr ⟨hx, h⟩)
+    ((measure_union_le _ _).trans (by rw [hm0, add_zero]))
+private noncomputable def wXCont : Bool → Bool → ℝ≥0 := fun hi x ↦
+  if hi then (if x then 3 / 4 else 1 / 4) else (if x then 1 / 4 else 3 / 4)
+private noncomputable def wBCont : Bool → Bool → ℝ≥0 := fun hi b ↦
+  if hi then 1 / 2 else (if b then 3 / 4 else 1 / 4)
+private lemma wXCont_sum (hi : Bool) : ∑ x : Bool, (wXCont hi x : ℝ) = 1 := by
+  cases hi <;> simp [wXCont] <;> norm_num
+private lemma wBCont_sum (hi : Bool) : ∑ b : Bool, (wBCont hi b : ℝ) = 1 := by
+  cases hi <;> simp [wBCont]; norm_num
+private lemma wXCont_pos (hi x : Bool) : (wXCont hi x : ℝ≥0∞) ≠ 0 := by
+  cases hi <;> cases x <;> simp [wXCont]
+private noncomputable def μContTerm (hi x b : Bool) : Measure (ℝ × Bool × Bool) :=
+  ((wXCont hi x * wBCont hi b : ℝ≥0) : ℝ≥0∞) •
+    (μContHalf hi).prod ((Measure.dirac x).prod (Measure.dirac b))
+private noncomputable def μCont : Measure (ℝ × Bool × Bool) :=
+  ∑ hi : Bool, ∑ x : Bool, ∑ b : Bool, μContTerm hi x b
+private lemma μContTerm_apply (hi x b : Bool) {S : Set (ℝ × Bool × Bool)} (hS : MeasurableSet S) :
+    μContTerm hi x b S =
+      ((wXCont hi x * wBCont hi b : ℝ≥0) : ℝ≥0∞) * μContHalf hi {u | (u, x, b) ∈ S} := by
+  rw [μContTerm, smul_apply, smul_eq_mul, Measure.prod_apply hS]; congr 1
+  have hinner (u : ℝ) : ((Measure.dirac x).prod (Measure.dirac b)) (Prod.mk u ⁻¹' S) =
+      {u' | (u', x, b) ∈ S}.indicator (fun _ ↦ (1 : ℝ≥0∞)) u := by
+    classical
+    rw [Measure.prod_apply (measurable_prodMk_left hS), lintegral_dirac,
+      Measure.dirac_apply' _ MeasurableSet.of_discrete, Set.indicator_apply]
+    by_cases hu : (u, x, b) ∈ S <;> simp [hu]
+  simp_rw [hinner]; exact lintegral_indicator_one ((measurable_id.prodMk measurable_const) hS)
+private lemma μCont_apply {S : Set (ℝ × Bool × Bool)} (hS : MeasurableSet S) :
+    μCont S = ∑ hi : Bool, ∑ x : Bool, ∑ b : Bool,
+      ((wXCont hi x * wBCont hi b : ℝ≥0) : ℝ≥0∞) * μContHalf hi {u | (u, x, b) ∈ S} := by
+  simp only [μCont, measure_finset_sum_apply]
+  exact Finset.sum_congr rfl fun hi _ ↦ Finset.sum_congr rfl fun x _ ↦
+    Finset.sum_congr rfl fun b _ ↦ μContTerm_apply hi x b hS
+private lemma μCont_real {S : Set (ℝ × Bool × Bool)} (hS : MeasurableSet S) :
+    μCont.real S = ∑ hi : Bool, ∑ x : Bool, ∑ b : Bool,
+      (wXCont hi x : ℝ) * (wBCont hi b : ℝ) * (μContHalf hi).real {u | (u, x, b) ∈ S} := by
+  have hnt (hi x b : Bool) : ((wXCont hi x * wBCont hi b : ℝ≥0) : ℝ≥0∞) *
+      μContHalf hi {u | (u, x, b) ∈ S} ≠ ⊤ :=
+    ENNReal.mul_ne_top ENNReal.coe_ne_top (measure_ne_top _ _)
+  rw [Measure.real, μCont_apply hS]
+  simp_rw [ENNReal.toReal_sum fun _ _ ↦ ENNReal.sum_ne_top.mpr fun _ _ ↦
+      ENNReal.sum_ne_top.mpr fun _ _ ↦ hnt _ _ _,
+    ENNReal.toReal_sum fun _ _ ↦ ENNReal.sum_ne_top.mpr fun _ _ ↦ hnt _ _ _,
+    ENNReal.toReal_sum fun _ _ ↦ hnt _ _ _, ENNReal.toReal_mul, ENNReal.coe_toReal,
+    NNReal.coe_mul, Measure.real]
+private instance instIsProbμCont : IsProbabilityMeasure μCont := by
+  have hnt : μCont Set.univ ≠ ⊤ := by
+    rw [μCont_apply .univ]; exact ENNReal.sum_ne_top.mpr fun _ _ ↦ ENNReal.sum_ne_top.mpr fun _ _ ↦
+      ENNReal.sum_ne_top.mpr fun _ _ ↦ ENNReal.mul_ne_top ENNReal.coe_ne_top (measure_ne_top _ _)
+  have hreal : μCont.real Set.univ = 1 := by
+    rw [μCont_real .univ]
+    simp only [Set.mem_univ, Set.ofPred_true, μContHalf_real_univ, Fintype.sum_bool, wXCont,
+      wBCont]; norm_num
+  exact ⟨by rw [← ENNReal.ofReal_toReal hnt, ← Measure.real, hreal, ENNReal.ofReal_one]⟩
+
+private def UCont : ℝ × Bool × Bool → ℝ := Prod.fst
+private def XCont : ℝ × Bool × Bool → Bool := fun p ↦ p.2.1
+private def UBCont : ℝ × Bool × Bool → ℝ × Bool := fun p ↦ (p.1, p.2.2)
+private noncomputable def YCont : Bool → ℝ × Bool × Bool → Bool :=
+  fun a p ↦ if p.1 < 1 / 2 then p.2.2 else (if a then true else p.2.2)
+private lemma mUCont : Measurable UCont := measurable_fst
+private lemma mXCont : Measurable XCont := measurable_fst.comp measurable_snd
+private lemma mUBCont : Measurable UBCont :=
+  measurable_fst.prodMk (measurable_snd.comp measurable_snd)
+private lemma mYCont (a : Bool) : Measurable (YCont a) :=
+  Measurable.ite (measurableSet_lt measurable_fst measurable_const)
+    (measurable_snd.comp measurable_snd)
+    (by cases a <;> [exact measurable_snd.comp measurable_snd; exact measurable_const])
+
+private lemma μCont_real_ub_side (hi : Bool) {T : Set (ℝ × Bool)} (hT : MeasurableSet T) :
+    μCont.real (UBCont ⁻¹' T ∩ (if hi then {p : ℝ × Bool × Bool | 1 / 2 ≤ p.1}
+        else {p : ℝ × Bool × Bool | p.1 < 1 / 2})) =
+      ∑ b : Bool, (wBCont hi b : ℝ) * (μContHalf hi).real {u | (u, b) ∈ T} := by
+  have hS : MeasurableSet (UBCont ⁻¹' T ∩ (if hi then {p : ℝ × Bool × Bool | 1 / 2 ≤ p.1}
+      else {p : ℝ × Bool × Bool | p.1 < 1 / 2})) :=
+    (mUBCont hT).inter (by cases hi <;> [exact measurableSet_lt measurable_fst measurable_const;
+      exact measurableSet_le measurable_const measurable_fst])
+  rw [μCont_real hS, Fintype.sum_bool]; cases hi
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    have hz x b : (μContHalf true).real {u | (u, x, b) ∈ UBCont ⁻¹' T ∩
+        {p : ℝ × Bool × Bool | p.1 < 1 / 2}} = 0 := μContHalf_real_eq_zero true fun _ h ↦ h.2
+    have he x b : (μContHalf false).real {u | (u, x, b) ∈ UBCont ⁻¹' T ∩
+        {p : ℝ × Bool × Bool | p.1 < 1 / 2}} = (μContHalf false).real {u | (u, b) ∈ T} :=
+      μContHalf_real_eq_of_subset false (fun _ h ↦ h.1)
+        fun _ ⟨h1, h2⟩ ↦ not_lt.mp fun hlt ↦ h2 ⟨h1, hlt⟩
+    simp_rw [hz, he, mul_zero, Finset.sum_const_zero, zero_add]; rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ ↦ ?_
+    have hxb := wXCont_sum false; simp only [Fintype.sum_bool] at hxb ⊢
+    rw [mul_assoc, mul_assoc, ← add_mul, hxb, one_mul]
+  · simp only [↓reduceIte]
+    have hz x b : (μContHalf false).real {u | (u, x, b) ∈ UBCont ⁻¹' T ∩
+        {p : ℝ × Bool × Bool | 1 / 2 ≤ p.1}} = 0 := μContHalf_real_eq_zero false fun _ h ↦ h.2
+    have he x b : (μContHalf true).real {u | (u, x, b) ∈ UBCont ⁻¹' T ∩
+        {p : ℝ × Bool × Bool | 1 / 2 ≤ p.1}} = (μContHalf true).real {u | (u, b) ∈ T} :=
+      μContHalf_real_eq_of_subset true (fun _ h ↦ h.1)
+        fun _ ⟨h1, h2⟩ ↦ not_le.mp fun hge ↦ h2 ⟨h1, hge⟩
+    simp_rw [hz, he, mul_zero, Finset.sum_const_zero, add_zero]; rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ ↦ ?_
+    have hxb := wXCont_sum true; simp only [Fintype.sum_bool] at hxb ⊢
+    rw [mul_assoc, mul_assoc, ← add_mul, hxb, one_mul]
+
+private lemma μCont_condIndepFun (a : Bool) : XCont ⟂ᵢ[UCont, mUCont; μCont] YCont a := by
+  classical
+  have hmU_UB : MeasurableSpace.comap UCont inferInstance ≤
+      MeasurableSpace.comap UBCont inferInstance := by
+    rw [show UCont = Prod.fst ∘ UBCont from rfl, ← MeasurableSpace.comap_comp]
+    exact MeasurableSpace.comap_mono measurable_fst.comap_le
+  have hmY_UB : MeasurableSpace.comap (YCont a) inferInstance ≤
+      MeasurableSpace.comap UBCont inferInstance := by
+    rw [show YCont a = (fun q : ℝ × Bool ↦
+        if q.1 < 1 / 2 then q.2 else (if a then true else q.2)) ∘ UBCont from rfl,
+      ← MeasurableSpace.comap_comp]
+    exact MeasurableSpace.comap_mono (Measurable.ite (measurableSet_lt measurable_fst
+      measurable_const) measurable_snd (by cases a <;> [exact measurable_snd;
+        exact measurable_const])).comap_le
+  rw [condIndepFun_iff_condIndep]
+  refine condIndep_of_condIndep_of_le_right (CondIndep.symm ?_) hmY_UB
+  refine TauCeti.Probability.condIndep_of_indicator_condExp_eq (μ := μCont)
+    mUBCont.comap_le mUCont.comap_le mXCont.comap_le ?_
+  rintro H ⟨A, _, rfl⟩
+  let cF : ℝ := ∑ x : Bool, (wXCont false x : ℝ) * if x ∈ A then 1 else 0
+  let cT : ℝ := ∑ x : Bool, (wXCont true x : ℝ) * if x ∈ A then 1 else 0
+  let g : ℝ × Bool × Bool → ℝ := fun p ↦ if p.1 < 1 / 2 then cF else cT
+  have hg_m : Measurable[MeasurableSpace.comap UCont inferInstance] g :=
+    (Measurable.ite (measurableSet_lt measurable_id measurable_const) measurable_const
+      measurable_const).comp (comap_measurable UCont)
+  have hg_int : Integrable g μCont := Integrable.mono' (integrable_const (max |cF| |cT|))
+    (hg_m.mono mUCont.comap_le le_rfl).stronglyMeasurable.aestronglyMeasurable
+    (.of_forall fun p ↦ by
+      dsimp only [g]; split_ifs <;> [exact le_max_left _ _; exact le_max_right _ _])
+  have hind_m : MeasurableSet (XCont ⁻¹' A) := mXCont MeasurableSet.of_discrete
+  have h1 : g =ᵐ[μCont] μCont[(XCont ⁻¹' A).indicator (fun _ ↦ (1 : ℝ)) |
+      MeasurableSpace.comap UBCont inferInstance] := by
+    refine ae_eq_condExp_of_forall_setIntegral_eq mUBCont.comap_le
+      (Integrable.indicator (integrable_const 1) hind_m) (fun _ _ _ ↦ hg_int.integrableOn)
+      ?_ (hg_m.mono hmU_UB le_rfl).stronglyMeasurable.aestronglyMeasurable
+    rintro S ⟨T, hT, rfl⟩ _
+    let S' := UBCont ⁻¹' T; have hS' : MeasurableSet S' := mUBCont hT
+    have hlt_m : MeasurableSet {p : ℝ × Bool × Bool | p.1 < 1 / 2} :=
+      measurableSet_lt measurable_fst measurable_const
+    have hge_m : MeasurableSet {p : ℝ × Bool × Bool | 1 / 2 ≤ p.1} :=
+      measurableSet_le measurable_const measurable_fst
+    have hLHS : ∫ p in S', g p ∂μCont = cF * μCont.real (S' ∩ {p | p.1 < 1 / 2}) +
+        cT * μCont.real (S' ∩ {p | 1 / 2 ≤ p.1}) := by
+      have hpart : S' = (S' ∩ {p | p.1 < 1 / 2}) ∪ (S' ∩ {p | 1 / 2 ≤ p.1}) := by
+        ext p; simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_ofPred_eq]
+        exact ⟨fun hp ↦ if h : p.1 < 1 / 2 then .inl ⟨hp, h⟩ else .inr ⟨hp, not_lt.mp h⟩,
+          fun h ↦ h.elim And.left And.left⟩
+      have hdisj : Disjoint (S' ∩ {p | p.1 < 1 / 2}) (S' ∩ {p | 1 / 2 ≤ p.1}) :=
+        Set.disjoint_left.mpr fun _ ⟨_, (h1 : _ < _)⟩ ⟨_, (h2 : _ ≤ _)⟩ ↦ not_lt.mpr h2 h1
+      conv_lhs => rw [hpart]
+      rw [setIntegral_union hdisj (hS'.inter hge_m) hg_int.integrableOn hg_int.integrableOn,
+        setIntegral_congr_fun (hS'.inter hlt_m)
+          (fun _ ⟨_, (hp : _ < _)⟩ ↦ show g _ = cF from ite_eq_left_of_eq_true _ _ (eq_true hp)),
+        setIntegral_congr_fun (hS'.inter hge_m) (fun _ ⟨_, (hp : _ ≤ _)⟩ ↦
+          show g _ = cT from ite_eq_right_of_eq_false _ _ (eq_false (not_lt.mpr hp))),
+        setIntegral_const, setIntegral_const, smul_eq_mul, smul_eq_mul, mul_comm _ cF,
+        mul_comm _ cT]
+    have hRHS : ∫ p in S', (XCont ⁻¹' A).indicator (fun _ ↦ (1 : ℝ)) p ∂μCont =
+        μCont.real (S' ∩ XCont ⁻¹' A) := by
+      rw [setIntegral_indicator hind_m, setIntegral_const, smul_eq_mul, mul_one, Set.inter_comm]
+    have hSA : μCont.real (S' ∩ XCont ⁻¹' A) =
+        cF * ∑ b : Bool, (wBCont false b : ℝ) * (μContHalf false).real {u | (u, b) ∈ T} +
+        cT * ∑ b : Bool, (wBCont true b : ℝ) * (μContHalf true).real {u | (u, b) ∈ T} := by
+      rw [μCont_real (hS'.inter hind_m)]
+      have hm (hi x b : Bool) : (μContHalf hi).real {u | (u, x, b) ∈ S' ∩ XCont ⁻¹' A} =
+          (if x ∈ A then 1 else 0) * (μContHalf hi).real {u | (u, b) ∈ T} := by
+        by_cases hx : x ∈ A <;> simp [S', UBCont, XCont, hx]
+      simp_rw [hm]; dsimp only [cF, cT]; simp_rw [Fintype.sum_bool]; ring
+    rw [hLHS, hRHS, hSA]; simpa using congrArg₂ (· + ·)
+      (congrArg (cF * ·) (μCont_real_ub_side false hT))
+      (congrArg (cT * ·) (μCont_real_ub_side true hT))
+  have h2 : μCont[(XCont ⁻¹' A).indicator (fun _ ↦ (1 : ℝ)) |
+      MeasurableSpace.comap UCont inferInstance] =ᵐ[μCont] g :=
+    (condExp_condExp_of_le (μ := μCont) hmU_UB mUBCont.comap_le).symm.trans <| by
+      have hc := condExp_congr_ae (m := MeasurableSpace.comap UCont inferInstance) h1.symm
+      rwa [condExp_of_stronglyMeasurable mUCont.comap_le hg_m.stronglyMeasurable hg_int] at hc
+  rw [sup_of_le_left hmU_UB]; exact h1.symm.trans h2.symm
+
+private lemma νCont_arm_apply (a : Bool) {S : Set ℝ} (hS : MeasurableSet S) :
+    ((μCont.restrict {ω | XCont ω = a}).map UCont) S =
+      (wXCont false a : ℝ≥0∞) * μContHalf false S +
+        (wXCont true a : ℝ≥0∞) * μContHalf true S := by
+  have hmX : MeasurableSet {ω | XCont ω = a} := mXCont (.singleton a)
+  rw [Measure.map_apply mUCont hS, Measure.restrict_apply (mUCont hS),
+    μCont_apply ((mUCont hS).inter hmX), Fintype.sum_bool]
+  have hrow (hi : Bool) : ∑ x : Bool, ∑ b : Bool,
+      ((wXCont hi x * wBCont hi b : ℝ≥0) : ℝ≥0∞) *
+        μContHalf hi {u | (u, x, b) ∈ UCont ⁻¹' S ∩ {ω | XCont ω = a}} =
+      (wXCont hi a : ℝ≥0∞) * μContHalf hi S := by
+    have hsplit x b : {u | (u, x, b) ∈ UCont ⁻¹' S ∩ {ω | XCont ω = a}} =
+        if x = a then S else ∅ := by
+      by_cases hx : x = a <;> ext u <;> simp [UCont, XCont, hx]
+    simp_rw [hsplit, Fintype.sum_bool]
+    have hsum : (wBCont hi true : ℝ≥0∞) + (wBCont hi false : ℝ≥0∞) = 1 := by
+      have h1 := wBCont_sum hi; simp only [Fintype.sum_bool] at h1
+      rw [← ENNReal.coe_add, ← ENNReal.coe_one]; congr 1
+      exact NNReal.coe_injective (by simpa using h1)
+    cases a <;> simp [ENNReal.coe_mul, mul_assoc, ← mul_add, ← add_mul, hsum]
+  rw [hrow false, hrow true, add_comm]
+
+private lemma νCont_outcome_real (a : Bool) {S : Set ℝ} (hS : MeasurableSet S) :
+    ((μCont.restrict {ω | XCont ω = a ∧ realizedOutcome XCont YCont ω = true}).map UCont).real S =
+      (wXCont false a : ℝ) * (3 / 4 : ℝ) * (μContHalf false).real S +
+        (wXCont true a : ℝ) * (if a then (1 : ℝ) else 1 / 2) * (μContHalf true).real S := by
+  have hmR : MeasurableSet ((realizedOutcome XCont YCont) ⁻¹' {true}) :=
+    (mXCont.realizedOutcome (mYCont false) (mYCont true)) (.singleton true)
+  have hmS : MeasurableSet {ω | XCont ω = a ∧ realizedOutcome XCont YCont ω = true} :=
+    (mXCont (.singleton a)).inter hmR
+  rw [Measure.real, Measure.map_apply mUCont hS, Measure.restrict_apply (mUCont hS),
+    ← Measure.real, μCont_real ((mUCont hS).inter hmS), Fintype.sum_bool]
+  have hrowF : ∑ x : Bool, ∑ b : Bool, (wXCont false x : ℝ) * (wBCont false b : ℝ) *
+      (μContHalf false).real {u | (u, x, b) ∈ UCont ⁻¹' S ∩
+        {ω | XCont ω = a ∧ realizedOutcome XCont YCont ω = true}} =
+      (wXCont false a : ℝ) * (3 / 4 : ℝ) * (μContHalf false).real S := by
+    have hm (x b : Bool) : (μContHalf false).real {u | (u, x, b) ∈ UCont ⁻¹' S ∩
+        {ω | XCont ω = a ∧ realizedOutcome XCont YCont ω = true}} =
+        if x = a ∧ b = true then (μContHalf false).real S else 0 := by
+      by_cases h : x = a ∧ b = true
+      · rw [ite_eq_left_of_eq_true _ _ (eq_true h)]
+        refine μContHalf_real_eq_of_subset false (fun _ p ↦ p.1) fun u ⟨h1, h2⟩ ↦ ?_
+        by_contra hlt; simp only [Bool.false_eq_true, ↓reduceIte, Set.mem_Ici, not_le] at hlt
+        exact h2 ⟨h1, h.1, by
+          simp only [realizedOutcome_apply, XCont, YCont, h.1, h.2]
+          split_ifs <;> rfl⟩
+      · rw [ite_eq_right_of_eq_false _ _ (eq_false h)]
+        by_cases hx : x = a
+        · have hb : b = false := by cases b <;> simp_all
+          refine μContHalf_real_eq_zero false fun u ⟨_, _, hr⟩ ↦ ?_
+          by_contra hlt; simp only [Bool.false_eq_true, ↓reduceIte, Set.mem_Ici, not_le] at hlt
+          simp only [realizedOutcome_apply, XCont, YCont, hx, hb] at hr
+          split_ifs at hr
+        · simp [hx, UCont, XCont]
+    simp_rw [hm, Fintype.sum_bool]; cases a <;> simp [wBCont]
+  have hrowT : ∑ x : Bool, ∑ b : Bool, (wXCont true x : ℝ) * (wBCont true b : ℝ) *
+      (μContHalf true).real {u | (u, x, b) ∈ UCont ⁻¹' S ∩
+        {ω | XCont ω = a ∧ realizedOutcome XCont YCont ω = true}} =
+      (wXCont true a : ℝ) * (if a then (1 : ℝ) else 1 / 2) * (μContHalf true).real S := by
+    have hm (x b : Bool) : (μContHalf true).real {u | (u, x, b) ∈ UCont ⁻¹' S ∩
+        {ω | XCont ω = a ∧ realizedOutcome XCont YCont ω = true}} =
+        if x = a ∧ (a = true ∨ b = true) then (μContHalf true).real S else 0 := by
+      by_cases h : x = a ∧ (a = true ∨ b = true)
+      · rw [ite_eq_left_of_eq_true _ _ (eq_true h)]
+        refine μContHalf_real_eq_of_subset true (fun _ p ↦ p.1) fun u ⟨h1, h2⟩ ↦ ?_
+        by_contra hge; simp only [↓reduceIte, Set.mem_Iio, not_lt] at hge
+        apply h2; refine ⟨h1, h.1, ?_⟩
+        simp only [realizedOutcome_apply, XCont, YCont, h.1]; split_ifs <;> simp_all; linarith
+      · rw [ite_eq_right_of_eq_false _ _ (eq_false h)]
+        by_cases hx : x = a
+        · have ha : a = false := by cases a <;> simp_all
+          have hb : b = false := by cases b <;> simp_all
+          refine μContHalf_real_eq_zero true fun u ⟨_, _, hr⟩ ↦ ?_
+          exfalso; revert hr; simp [hx, ha, hb, realizedOutcome_apply, XCont, YCont]
+        · simp [hx, UCont, XCont]
+    simp_rw [hm, Fintype.sum_bool]; cases a <;> simp [wBCont]; ring
+  rw [hrowF, hrowT, add_comm]
+
+private lemma μCont_essBounds (a : Bool) :
+    saEssMinY XCont (realizedOutcome XCont YCont) UCont a μCont =
+        (if a then 3 / 4 else 1 / 2) ∧
+      saEssMaxY XCont (realizedOutcome XCont YCont) UCont a μCont =
+        (if a then 1 else 3 / 4) := by
+  let νa := (μCont.restrict {ω | XCont ω = a}).map UCont
+  let qF : ℝ := 3 / 4; let qT : ℝ := if a then 1 else 1 / 2
+  let q : ℝ → ℝ := fun u ↦ if u < 1 / 2 then qF else qT
+  have ha_pos : probObsX XCont a μCont ≠ 0 := by
+    rw [probObsX_def, μCont_real (show MeasurableSet {ω | XCont ω = a} from mXCont (.singleton a))]
+    cases a <;> simp [XCont, μContHalf_real_univ, wXCont, wBCont] <;> norm_num
+  have : NeZero (μContHalf false) := ⟨μContHalf_ne_zero false⟩
+  have : NeZero (μContHalf true) := ⟨μContHalf_ne_zero true⟩
+  have : NeZero νa := ⟨fun h0 ↦ ha_pos <| by
+    rw [probObsX_def, Measure.real, show μCont {ω | XCont ω = a} = νa Set.univ by
+      rw [Measure.map_apply mUCont .univ, Set.preimage_univ, Measure.restrict_apply .univ,
+        Set.univ_inter], h0]; simp⟩
+  have hAC (hi : Bool) : μContHalf hi ≪ νa := by
+    intro S hS0; have hTm : νa (toMeasurable νa S) = 0 := by rwa [measure_toMeasurable]
+    rw [νCont_arm_apply a (measurableSet_toMeasurable νa S), add_eq_zero] at hTm
+    exact measure_mono_null (subset_toMeasurable νa S) <| by
+      cases hi
+      · exact (mul_eq_zero.mp hTm.1).resolve_left (wXCont_pos false a)
+      · exact (mul_eq_zero.mp hTm.2).resolve_left (wXCont_pos true a)
+  have hInt_f : Integrable (saCondProbU XCont (realizedOutcome XCont YCont) UCont a μCont) νa := by
+    rw [show saCondProbU XCont (realizedOutcome XCont YCont) UCont a μCont = fun u ↦
+        (((μCont.restrict {ω | XCont ω = a ∧ realizedOutcome XCont YCont ω = true}).map
+          UCont).rnDeriv νa u).toReal from funext fun u ↦ saCondProbU_def _ _ _ _ _ u]
+    exact integrableOn_univ.mp (Measure.integrableOn_toReal_rnDeriv (measure_ne_top _ _))
+  have hq_m : Measurable q := Measurable.ite
+    (measurableSet_lt measurable_id measurable_const) measurable_const measurable_const
+  have hq_01 : ∀ u, 0 ≤ q u ∧ q u ≤ 1 := fun u ↦ by
+    dsimp only [q, qF, qT]; split_ifs <;> cases a <;> norm_num
+  have hInt_q : Integrable q νa := Integrable.mono' (integrable_const (1 : ℝ))
+    hq_m.aestronglyMeasurable (.of_forall fun u ↦ by
+      rw [Real.norm_eq_abs, abs_le]; exact ⟨by linarith [(hq_01 u).1], (hq_01 u).2⟩)
+  have hle : (μCont.restrict {ω | XCont ω = a ∧ realizedOutcome XCont YCont ω = true}).map UCont ≤
+      νa := Measure.map_mono (Measure.restrict_mono
+    (s := {ω | XCont ω = a ∧ realizedOutcome XCont YCont ω = true})
+    (s' := {ω | XCont ω = a}) (fun _ h ↦ h.1) le_rfl) mUCont
+  have hf_eq_q : saCondProbU XCont (realizedOutcome XCont YCont) UCont a μCont =ᵐ[νa] q := by
+    refine Integrable.ae_eq_of_forall_setIntegral_eq _ q hInt_f hInt_q fun S hS _ ↦ ?_
+    have h1 : ∫ u in S, saCondProbU XCont (realizedOutcome XCont YCont) UCont a μCont u ∂νa =
+        ((μCont.restrict {ω | XCont ω = a ∧ realizedOutcome XCont YCont ω = true}).map
+          UCont).real S := by
+      simpa [saCondProbU_def] using
+        Measure.setIntegral_toReal_rnDeriv (Measure.absolutelyContinuous_of_le hle) S
+    have hF_split : νa.real (S ∩ Set.Iio (1 / 2)) =
+        (wXCont false a : ℝ) * (μContHalf false).real S := by
+      have h0 : μContHalf true (S ∩ Set.Iio (1 / 2)) = 0 :=
+        measure_mono_null Set.inter_subset_right (by simpa using μContHalf_null_side true)
+      rw [Measure.real, νCont_arm_apply a (hS.inter measurableSet_Iio), h0, mul_zero, add_zero,
+        ENNReal.toReal_mul, ENNReal.coe_toReal, ← Measure.real]
+      congr 1; exact μContHalf_real_eq_of_subset false Set.inter_subset_left
+        fun _ h ↦ not_lt.mp fun hlt ↦ h.2 ⟨h.1, hlt⟩
+    have hT_split : νa.real (S ∩ Set.Ici (1 / 2)) =
+        (wXCont true a : ℝ) * (μContHalf true).real S := by
+      have h0 : μContHalf false (S ∩ Set.Ici (1 / 2)) = 0 :=
+        measure_mono_null Set.inter_subset_right (by simpa using μContHalf_null_side false)
+      rw [Measure.real, νCont_arm_apply a (hS.inter measurableSet_Ici), h0, mul_zero, zero_add,
+        ENNReal.toReal_mul, ENNReal.coe_toReal, ← Measure.real]
+      congr 1; exact μContHalf_real_eq_of_subset true Set.inter_subset_left
+        fun _ h ↦ not_le.mp fun hge ↦ h.2 ⟨h.1, hge⟩
+    have h2 : ∫ u in S, q u ∂νa = qF * νa.real (S ∩ Set.Iio (1 / 2)) +
+        qT * νa.real (S ∩ Set.Ici (1 / 2)) := by
+      have hpart : S = (S ∩ Set.Iio (1 / 2)) ∪ (S ∩ Set.Ici (1 / 2)) := by
+        ext u; simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_Iio, Set.mem_Ici]
+        exact ⟨fun hu ↦ if h : u < 1 / 2 then .inl ⟨hu, h⟩ else .inr ⟨hu, not_lt.mp h⟩,
+          fun h ↦ h.elim And.left And.left⟩
+      have hdisj : Disjoint (S ∩ Set.Iio (1 / 2)) (S ∩ Set.Ici (1 / 2)) :=
+        Set.disjoint_left.mpr fun _ ⟨_, h1⟩ ⟨_, h2⟩ ↦ not_lt.mpr h2 h1
+      conv_lhs => rw [hpart]
+      rw [setIntegral_union hdisj (hS.inter measurableSet_Ici) hInt_q.integrableOn
+          hInt_q.integrableOn,
+        setIntegral_congr_fun (hS.inter measurableSet_Iio)
+          (fun _ ⟨_, hu⟩ ↦ show q _ = qF from ite_eq_left_of_eq_true _ _ (eq_true hu)),
+        setIntegral_congr_fun (hS.inter measurableSet_Ici) (fun _ ⟨_, hu⟩ ↦
+          show q _ = qT from ite_eq_right_of_eq_false _ _ (eq_false (not_lt.mpr hu))),
+        setIntegral_const, setIntegral_const, smul_eq_mul, smul_eq_mul, mul_comm _ qF,
+        mul_comm _ qT]
+    rw [h1, h2, hF_split, hT_split, νCont_outcome_real a hS]; ring
+  have hqF_ae : q =ᵐ[μContHalf false] fun _ ↦ qF := by
+    rw [Filter.EventuallyEq, ae_iff]
+    exact measure_mono_null (s := {u | ¬q u = qF}) (t := Set.Ici (1 / 2))
+      (fun u hu ↦ by by_contra hlt; exact hu (ite_eq_left_of_eq_true _ _ (eq_true (not_le.mp hlt))))
+      (by simpa using μContHalf_null_side false)
+  have hqT_ae : q =ᵐ[μContHalf true] fun _ ↦ qT := by
+    rw [Filter.EventuallyEq, ae_iff]
+    exact measure_mono_null (s := {u | ¬q u = qT}) (t := Set.Iio (1 / 2))
+      (fun u hu ↦ by by_contra hge; exact hu (ite_eq_right_of_eq_false _ _ (eq_false hge)))
+      (by simpa using μContHalf_null_side true)
+  have hmin : essInf q νa = min qF qT := by
+    have hcob (μ' : Measure ℝ) [NeZero μ'] : Filter.IsCoboundedUnder (· ≥ ·) (ae μ') q :=
+      Filter.isCoboundedUnder_ge_of_eventually_le _ (.of_forall fun u ↦ (hq_01 u).2)
+    have hbdd :=
+      Filter.isBoundedUnder_of_eventually_ge (.of_forall fun u ↦ (hq_01 u).1) (f := ae νa)
+    refine le_antisymm (le_min
+      ((essInf_antitone_measure (hAC false) hbdd (hcob _)).trans_eq
+        ((essInf_congr_ae hqF_ae).trans (essInf_const qF (μContHalf_ne_zero false))))
+      ((essInf_antitone_measure (hAC true) hbdd (hcob _)).trans_eq
+        ((essInf_congr_ae hqT_ae).trans (essInf_const qT (μContHalf_ne_zero true)))))
+      (le_essInf_of_ae_le (min qF qT) (.of_forall fun u ↦ by
+        dsimp only [q]; split_ifs <;> [exact min_le_left _ _; exact min_le_right _ _]) (hcob _))
+  have hmax : essSup q νa = max qF qT := by
+    have hcob (μ' : Measure ℝ) [NeZero μ'] : Filter.IsCoboundedUnder (· ≤ ·) (ae μ') q :=
+      Filter.isCoboundedUnder_le_of_le _ fun u ↦ (hq_01 u).1
+    have hbdd :=
+      Filter.isBoundedUnder_of_eventually_le (.of_forall fun u ↦ (hq_01 u).2) (f := ae νa)
+    refine le_antisymm (essSup_le_of_ae_le (max qF qT) (.of_forall fun u ↦ by
+        dsimp only [q]; split_ifs <;> [exact le_max_left _ _; exact le_max_right _ _]) (hcob _))
+      (max_le (((essSup_const qF (μContHalf_ne_zero false)).symm.trans
+          (essSup_congr_ae hqF_ae.symm)).trans_le (essSup_mono_measure (hAC false) (hcob _) hbdd))
+        (((essSup_const qT (μContHalf_ne_zero true)).symm.trans
+          (essSup_congr_ae hqT_ae.symm)).trans_le (essSup_mono_measure (hAC true) (hcob _) hbdd)))
+  simp only [saEssMinY_def, saEssMaxY_def, ha_pos, ↓reduceIte]
+  change essInf (saCondProbU XCont (realizedOutcome XCont YCont) UCont a μCont) νa = _ ∧
+    essSup (saCondProbU XCont (realizedOutcome XCont YCont) UCont a μCont) νa = _
+  rw [essInf_congr_ae hf_eq_q, essSup_congr_ae hf_eq_q, hmin, hmax]
+  cases a <;> norm_num [qF, qT]
+
+/-- **Continuous-confounder non-vacuity witness** on `ℝ × Bool × Bool` (`main.tex:357` footnote 2):
+exhibits an atomless probability measure `μ` with `U : Ω → ℝ` satisfying
+`∀ u : ℝ, μ {ω | U ω = u} = 0`, marginal conditional unconfoundedness `∀ a, X ⟂ᵢ[U, hU; μ] Y a`,
+mutual confounder-law overlap
+`(μ.restrict {ω | X ω = !a}).map U ≪ (μ.restrict {ω | X ω = a}).map U`,
+exact essential sensitivity parameters `(saEssMinY, saEssMaxY)`, and strict informative bounds
+`0 < saImmunityLower ≤ probImmunity Y μ ≤ saImmunityUpper < probObsY Yobs true μ`. -/
+theorem sensitivity_continuous_confounder_witness :
+    ∃ (μ : Measure (ℝ × Bool × Bool)) (_ : IsProbabilityMeasure μ)
+      (X : ℝ × Bool × Bool → Bool) (U : ℝ × Bool × Bool → ℝ)
+      (Y : Bool → ℝ × Bool × Bool → Bool) (Yobs : ℝ × Bool × Bool → Bool)
+      (hU : Measurable U), Measurable X ∧ Measurable (Y false) ∧ Measurable (Y true) ∧
+      Yobs = realizedOutcome X Y ∧ (∀ u : ℝ, μ {ω | U ω = u} = 0) ∧
+      0 < probObsX X true μ ∧ 0 < probObsX X false μ ∧ (∀ a, X ⟂ᵢ[U, hU; μ] Y a) ∧
+      (∀ a, (μ.restrict {ω | X ω = !a}).map U ≪ (μ.restrict {ω | X ω = a}).map U) ∧
+      0 < saImmunityLower X Yobs (saEssMinY X Yobs U true μ) (saEssMinY X Yobs U false μ) μ ∧
+      saImmunityLower X Yobs (saEssMinY X Yobs U true μ) (saEssMinY X Yobs U false μ) μ ≤
+        probImmunity Y μ ∧ probImmunity Y μ ≤
+        saImmunityUpper X Yobs (saEssMaxY X Yobs U true μ) (saEssMaxY X Yobs U false μ) μ ∧
+      saImmunityUpper X Yobs (saEssMaxY X Yobs U true μ) (saEssMaxY X Yobs U false μ) μ <
+        probObsY Yobs true μ := by
+  let R := realizedOutcome XCont YCont
+  have hmR : Measurable R := mXCont.realizedOutcome (mYCont false) (mYCont true)
+  have hAt : ∀ u : ℝ, μCont {ω | UCont ω = u} = 0 := by
+    intro u; rw [μCont_apply (show MeasurableSet {ω | UCont ω = u} from mUCont (.singleton u))]
+    refine Finset.sum_eq_zero fun hi _ ↦ Finset.sum_eq_zero fun x _ ↦
+      Finset.sum_eq_zero fun b _ ↦ ?_
+    rw [show {v | (v, x, b) ∈ {ω | UCont ω = u}} = {u} by ext v; simp [UCont],
+      μContHalf_singleton, mul_zero]
+  have hOv : ∀ a, (μCont.restrict {ω | XCont ω = !a}).map UCont ≪
+      (μCont.restrict {ω | XCont ω = a}).map UCont := by
+    intro a S hS0
+    let T := toMeasurable ((μCont.restrict {ω | XCont ω = a}).map UCont) S
+    have hTm : ((μCont.restrict {ω | XCont ω = a}).map UCont) T = 0 := by rwa [measure_toMeasurable]
+    rw [νCont_arm_apply a (measurableSet_toMeasurable _ S), add_eq_zero] at hTm
+    have hna : ((μCont.restrict {ω | XCont ω = !a}).map UCont) T = 0 := by
+      rw [νCont_arm_apply (!a) (measurableSet_toMeasurable _ S),
+        (mul_eq_zero.mp hTm.1).resolve_left (wXCont_pos false a),
+        (mul_eq_zero.mp hTm.2).resolve_left (wXCont_pos true a), mul_zero, mul_zero, add_zero]
+    exact measure_mono_null (subset_toMeasurable _ S) hna
+  have hval_X (a : Bool) : probObsX XCont a μCont = 1 / 2 := by
+    rw [probObsX_def, μCont_real (show MeasurableSet {ω | XCont ω = a} from mXCont (.singleton a))]
+    cases a <;> simp [XCont, μContHalf_real_univ, wXCont, wBCont] <;> norm_num
+  have hval_jT (a : Bool) : probJoint XCont R a true μCont = if a then 15 / 32 else 11 / 32 := by
+    rw [probJoint_def, Measure.real, ← Set.univ_inter {ω | XCont ω = a ∧ R ω = true},
+      ← Measure.restrict_apply .univ, ← Set.preimage_univ (f := UCont),
+      ← Measure.map_apply mUCont .univ, ← Measure.real, νCont_outcome_real a .univ]
+    cases a <;> simp [μContHalf_real_univ, wXCont] <;> norm_num
+  have hval_jF (a : Bool) : probJoint XCont R a false μCont = if a then 1 / 32 else 5 / 32 := by
+    have hsum := probObsX_eq_probJoint_add a mXCont hmR (μ := μCont)
+    rw [hval_X a, hval_jT a] at hsum; cases a <;> simp at hsum ⊢ <;> linarith
+  have hval_yT : probObsY R true μCont = 13 / 16 := by
+    rw [probObsY_eq_probJoint_add true mXCont hmR, hval_jT true, hval_jT false]; norm_num
+  have hval_yF : probObsY R false μCont = 3 / 16 := by
+    rw [probObsY_eq_probJoint_add false mXCont hmR, hval_jF true, hval_jF false]; norm_num
+  have hbd := saImmunity_ess_bounds_of_condIndepFun mXCont (mYCont false) (mYCont true) mUCont rfl
+    μCont_condIndepFun (by rw [hval_X true]; norm_num) (by rw [hval_X false]; norm_num) hOv
+  refine ⟨μCont, instIsProbμCont, XCont, UCont, YCont, R, mUCont, mXCont, mYCont false,
+    mYCont true, rfl, hAt, by rw [hval_X true]; norm_num, by rw [hval_X false]; norm_num,
+    μCont_condIndepFun, hOv, ?_, hbd.1, hbd.2, ?_⟩
+  · rw [(μCont_essBounds true).1, (μCont_essBounds false).1, saImmunityLower_def, hval_X true,
+      hval_X false, hval_jF true, hval_jF false, hval_yF]; norm_num
+  · rw [(μCont_essBounds true).2, (μCont_essBounds false).2, saImmunityUpper_def, hval_X true,
+      hval_X false, hval_jT true, hval_jT false, hval_yT]; norm_num
+
+end ContinuousConfounderWitness
 
 end
 

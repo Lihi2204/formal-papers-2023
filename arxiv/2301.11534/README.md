@@ -1,5 +1,7 @@
 # Variations of Star Selection Principles on Hyperspaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Javier Casas-de la Rosa, *Variations of star selection principles on
 Hyperspaces* (`arXiv:2301.11534v1`).
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manabendra Sharma, Gustavo S. Vicente,
    Leila L. Graef, Rudnei O. Ramos, Anzhong Wang, "Quantum geometric formulation of Brans-Dicke
-   theory for Bianchi I spacetime", arXiv:2309.01080 (v1), https://arxiv.org/abs/2309.01080v1,
+   theory for Bianchi I spacetime", arXiv:2309.01080 (v3), https://arxiv.org/abs/2309.01080v3,
    DOI: https://doi.org/10.1103/PhysRevD.111.043501. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -35,7 +35,7 @@ import Mathlib.Tactic.Ring
 # ADM and Ashtekar-Barbero Hamiltonian Formulation of Brans-Dicke Theory
 
 This module formalizes Section 2 of Sharma, Vicente, Graef, Ramos, and Wang,
-`arXiv:2309.01080v1`:
+`arXiv:2309.01080v3`:
 
 * The 4D Brans-Dicke Lagrangian density (`bdtCovariantLagrangian`) and its 3+1
   Arnowitt-Deser-Misner (ADM) decomposition (`admBDTLagrangian`, in reduced Planck mass units
@@ -68,7 +68,7 @@ This module formalizes Section 2 of Sharma, Vicente, Graef, Ramos, and Wang,
 
 ## Source correspondence
 
-* `BDT_v4.tex` (`arXiv:2309.01080v1`):
+* `BDT_v4.tex` (`arXiv:2309.01080v3`):
   - `Eq. 2.1`: `bdtCovariantLagrangian`.
   - `Eqs. 2.2–2.6`: `admBDTLagrangian`,
     `admMetricMomentum`, `admScalarMomentum`, and the four `hasDerivAt_admBDTLagrangian_*`

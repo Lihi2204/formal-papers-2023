@@ -47,7 +47,7 @@ parameter estimates in `arXiv:2307.03919` (`Sections 2 and 3`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_03919
 
@@ -448,7 +448,7 @@ $[\tau_{\mathrm{lo}}, \tau_{\mathrm{hi}}]$ and $[\mu_{\mathrm{lo}}, \mu_{\mathrm
 bound $M \ge 0$, convergent denominator $q \ge 1$, and threshold $T \ge 0$, verifies that no
 integers $0 \le r \le M$, $s \in \mathbb{Z}$, and $t \ge T$ satisfy
 $|r\tau - s + \mu| < A C^{-t}$. -/
-def verifyDujellaPetho (A_hi C_lo tau_lo tau_hi mu_lo mu_hi M : ℚ)
+@[expose] def verifyDujellaPetho (A_hi C_lo tau_lo tau_hi mu_lo mu_hi M : ℚ)
     (q : ℕ) (T : ℚ) : Bool :=
   let aQP := qpOfRat A_hi
   let cQP := qpOfRat C_lo

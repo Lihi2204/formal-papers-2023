@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shelby Cox, Mark Curiel, "The tropical
-   polytope is the set of all weighted tropical Fermat-Weber points", arXiv:2310.07732v1,
+   polytope is the set of all weighted tropical Fermat-Weber points", arXiv:2310.07732v2,
    https://arxiv.org/abs/2310.07732. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,11 @@ public import Papers.arxiv_2310_07732.Defs
 public import TauCeti.Analysis.Convex.StdSimplex
 
 /-!
-# Formalization Notes on Statement Formulas in `arXiv:2310.07732v1`
+# Formalization Notes on Statement Formulas in `arXiv:2310.07732v2`
 
 Genuine-carrier counterexamples (under standard Lean axioms) for three compiled-formula
 discrepancies in Shelby Cox and Mark Curiel, *The tropical polytope is the set of all weighted
-tropical Fermat–Weber points* (`arXiv:2310.07732v1`):
+tropical Fermat–Weber points* (`arXiv:2310.07732v2`):
 
 1. **`defn:f-V-w` vs. `prop:trop-sig`**: `defn:f-V-w` displays $\bigoplus_i f_{v_i}^{\odot w_i}$
    (`literalOplusFWSignomialFun`) instead of $\bigodot_i f_{v_i}^{\odot w_i}$

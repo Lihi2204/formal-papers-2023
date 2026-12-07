@@ -1,5 +1,7 @@
 # On the Stability of a Double Porous Elastic System with Visco-Porous Dampings (`arXiv:2307.12690`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ahmed Keddi, Aicha Nemsi, and Abdelfeteh Fareh, *On the stability of a
 double porous elastic system with visco-porous dampings* (`arXiv:2307.12690v1`), verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no extra axioms.

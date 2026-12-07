@@ -16,7 +16,7 @@ public import Papers.arxiv_2301_00228.Defs
 
 Formalization of the Chopard–Luthi–Marconi D2Q5 Lattice Boltzmann Method (LBM) and coupled
 two-wave-speed parameterization for plane strain elastodynamics from Section 3
-(`\label{sec:planeStrainlbm}`, lines 212–276) and Section 4 (line 518) of Schlüter, Müller, Yan,
+(`templateArxiv.tex:201-276`) and Section 4 (`templateArxiv.tex:518`) of Schlüter, Müller, Yan,
 Faust, and Müller (`arXiv:2301.00228v1`), bridging core D2Q5 lattice, equilibrium, BGK collision,
 and discrete wave-equation identities from `NumericalAnalysis.LatticeBoltzmann` (`D2Q5Wave`) and
 proving the coupled wave-speed, admissibility, CFL stability, and benchmark parameter theorems.
@@ -405,6 +405,23 @@ theorem conditions_parameters_cfl_and_admissible (cDil cShear dh aPhi : ℝ)
     rw [hcfl]
     exact Real.sqrt_le_one.mpr (by linarith)
 
+/-- Time-step non-degeneracy characterization for Eq. (24) (`templateArxiv.tex:265-267`):
+for `0 < c_d`, `0 < Δh`, and `0 ≤ a_φ`, the shared time step `Δt = (Δh / c_d) √(2 a_φ)` is
+strictly positive iff `0 < a_φ` (and equals `0` when `a_φ = 0`). -/
+theorem conditions_parameters_dt_pos_iff {cDil dh aPhi : ℝ}
+    (hcDil : 0 < cDil) (hdh : 0 < dh) (haPhi0 : 0 ≤ aPhi) :
+    0 < (dh / cDil) * Real.sqrt (2 * aPhi) ↔ 0 < aPhi := by
+  have hfac : 0 < dh / cDil := div_pos hdh hcDil
+  constructor
+  · intro hdt
+    have hsqrt : 0 < Real.sqrt (2 * aPhi) :=
+      pos_of_mul_pos_right hdt hfac.le
+    exact lt_of_le_of_ne haPhi0 fun h0 ↦ by
+      rw [← h0, mul_zero, Real.sqrt_zero] at hsqrt
+      exact lt_irrefl 0 hsqrt
+  · intro haPos
+    exact mul_pos hfac (Real.sqrt_pos.mpr (by linarith))
+
 namespace PlaneStrainLBMParams
 
 /-- Positive dilatational wave speed $c_d > 0$. -/
@@ -525,8 +542,8 @@ theorem cfl_rotation_lt_one (P : PlaneStrainLBMParams) :
 
 /-- Concrete plane-strain benchmark parameter instance with Poisson ratio $\nu = 1/4$
 ($c_s / c_d = 1/\sqrt{3}$) and $a_{0,\phi} = 9999 / 10000$ ($a_\phi = 1 / 40000$). -/
-noncomputable def paperBenchmarkParams (cShear dh : ℝ) (hcShear : 0 < cShear) (hdh : 0 < dh) :
-    PlaneStrainLBMParams where
+@[expose] noncomputable def paperBenchmarkParams (cShear dh : ℝ)
+    (hcShear : 0 < cShear) (hdh : 0 < dh) : PlaneStrainLBMParams where
   cDil := Real.sqrt 3 * cShear
   cShear := cShear
   dh := dh
@@ -539,6 +556,26 @@ noncomputable def paperBenchmarkParams (cShear dh : ℝ) (hcShear : 0 < cShear) 
   dh_pos := hdh
   aPhi_pos := by norm_num
   aPhi_le_quarter := by norm_num
+
+/-- Dilatational wave speed of `paperBenchmarkParams`. -/
+@[simp]
+theorem paperBenchmarkParams_cDil (cShear dh : ℝ) (hcShear : 0 < cShear) (hdh : 0 < dh) :
+    (paperBenchmarkParams cShear dh hcShear hdh).cDil = Real.sqrt 3 * cShear := rfl
+
+/-- Shear wave speed of `paperBenchmarkParams`. -/
+@[simp]
+theorem paperBenchmarkParams_cShear (cShear dh : ℝ) (hcShear : 0 < cShear) (hdh : 0 < dh) :
+    (paperBenchmarkParams cShear dh hcShear hdh).cShear = cShear := rfl
+
+/-- Lattice spacing of `paperBenchmarkParams`. -/
+@[simp]
+theorem paperBenchmarkParams_dh (cShear dh : ℝ) (hcShear : 0 < cShear) (hdh : 0 < dh) :
+    (paperBenchmarkParams cShear dh hcShear hdh).dh = dh := rfl
+
+/-- Dilatational equilibrium weight $a_\phi$ of `paperBenchmarkParams`. -/
+@[simp]
+theorem paperBenchmarkParams_aPhi (cShear dh : ℝ) (hcShear : 0 < cShear) (hdh : 0 < dh) :
+    (paperBenchmarkParams cShear dh hcShear hdh).aPhi = (1 : ℝ) / 40000 := rfl
 
 /-- Equilibrium weights of `paperBenchmarkParams`: $a_{0,\phi} = 9999 / 10000$,
 $a_\psi = 1 / 120000$, and $a_{0,\psi} = 29999 / 30000$. -/

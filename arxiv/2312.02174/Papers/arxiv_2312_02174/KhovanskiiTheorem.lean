@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kanel-Belov, Rodion Zaytsev,
-   "Insolvability of $x^x = a$ in elementary functions", arXiv:2312.02174 (v1),
+   "Insolvability of $x^x = a$ in elementary functions", arXiv:2312.02174 (v2),
    https://arxiv.org/abs/2312.02174. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import Mathlib.Analysis.Complex.Convex
 # Khovanskii Topological Galois Perturbation and Fixation Theorem
 
 This module proves Khovanskii's topological Galois iterated-commutator fixation theorem for
-multivalued elementary analytic germs (`arXiv:2312.02174v1`, Section 1) under standard Lean axioms:
+multivalued elementary analytic germs (`arXiv:2312.02174v2`, Section 1) under standard Lean axioms:
 
 1. **Inductive Monotonicity of Iterated Commutators**:
    `continuesTo_subIterCommWord_of_le`: if `g` is fixed by every depth-`d` substituted iterated

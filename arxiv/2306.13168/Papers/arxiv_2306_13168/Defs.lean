@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Chehade, Shuzhou Wang, Zhenhua Wang,
    "Suzuki Type Estimates for Exponentiated Sums and Generalized Lie-Trotter Formulas in
-   JB-Algebras", arXiv:2306.13168 (v1), https://arxiv.org/abs/2306.13168v1, DOI:
+   JB-Algebras", arXiv:2306.13168 (v3), https://arxiv.org/abs/2306.13168v3, DOI:
    https://doi.org/10.1016/j.laa.2023.10.004. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -68,22 +68,22 @@ canonical `PaperLib` Jordan–Banach and JB-algebra hierarchy
 ## Source correspondence
 
 * `main.tex`:
-  - `\label{DefJa}` (commutative Jordan algebra) — canonical `PaperLib` class `IsCommJordan`
-    (`PaperLib.Analysis.JordanBanach.Basic`)
-  - `\label{DefwJB}` (real or complex Jordan–Banach algebra) — canonical `PaperLib` classes
+  - Definition 2.1 (commutative Jordan algebra) — canonical `PaperLib` class `IsCommJordan`
+    (`Mathlib.Algebra.Jordan.Basic`, via `PaperLib.Algebra.Jordan.JBAlgebra`)
+  - Definition 2.2 (real or complex Jordan–Banach algebra) — canonical `PaperLib` classes
     `NonUnitalJordanBanachAlgebra` and `JordanBanachAlgebra`
-    (`PaperLib.Analysis.JordanBanach.Basic`)
-  - `\label{DefJB}` (real JB-algebra) — canonical `PaperLib` classes `NonUnitalJBAlgebra` and
-    `JBAlgebra` (`PaperLib.Analysis.JordanBanach.Basic`)
-  - `\label{JI}` (Jordan triple product $\{A, B, C\}$ and quadratic operator $U_A(B)$) —
-    canonical `PaperLib` operations `CommJordan.jordanTriple` and `CommJordan.quadOp`
-    (`PaperLib.Analysis.JordanBanach.Basic`, `PaperLib.Algebra.NonAssociative.Jordan.Basic`)
+    (`PaperLib.Algebra.Jordan.JBAlgebra`)
+  - Definition 2.3 (real JB-algebra) — canonical `PaperLib` classes `NonUnitalJBAlgebra` and
+    `JBAlgebra` (`PaperLib.Algebra.Jordan.JBAlgebra`)
+  - Definition 2.4 (Eq. (2.1), Jordan triple product $\{A, B, C\}$ and quadratic operator
+    $U_A(B)$) — canonical `PaperLib` operations `CommJordan.jordanTriple` and `CommJordan.quadOp`
+    (`PaperLib.Algebra.Jordan.JBAlgebra`, `PaperLib.Algebra.NonAssociative.Jordan.Basic`)
   - Exponential map $\exp(A)$ — canonical `PaperLib` definition `JordanBanach.exp`
     (`PaperLib.Analysis.JordanBanach.Exponential`)
-  - `\label{section: error}` ($g_n(\{A_j\})$, $f_n(\{A_j\})$, and $H_k$) —
+  - Section 3 ($g_n(\{A_j\})$, $f_n(\{A_j\})$, and $H_k$) —
     `Papers.arxiv_2306_13168.trotterProduct`, `Papers.arxiv_2306_13168.symmTrotterCurve`,
     `Papers.arxiv_2306_13168.symmTrotterStep`, `Papers.arxiv_2306_13168.symmTrotterProduct`
-  - `\label{section: general}` ($h_k(z)$, $h_n(\{A_j\})$, and odd-to-symmetrized reduction) —
+  - Section 4 ($h_k(z)$, $h_n(\{A_j\})$, and odd-to-symmetrized reduction) —
     `Papers.arxiv_2306_13168.oddTripleCurve`,
     `Papers.arxiv_2306_13168.oddTripleTrotterStep`,
     `Papers.arxiv_2306_13168.oddTripleTrotterProduct`,
@@ -94,7 +94,7 @@ canonical `PaperLib` Jordan–Banach and JB-algebra hierarchy
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -116,7 +116,7 @@ private lemma unitalMulPow_one_left (n : ℕ) : unitalMulPow (1 : A) n = 1 := by
 /-- Left-nested $n$-step Lie–Trotter product
 `unitalMulPow (leftJordanProd (fun j ↦ exp 𝕜 ((n : 𝕜)⁻¹ • x j))) n` in a unital Jordan–Banach
 `𝕜`-algebra. -/
-def trotterProduct {m : ℕ} (x : Fin m → A) (n : ℕ) : A :=
+@[expose] def trotterProduct {m : ℕ} (x : Fin m → A) (n : ℕ) : A :=
   unitalMulPow (leftJordanProd (fun j ↦ exp 𝕜 ((n : 𝕜)⁻¹ • x j))) n
 
 /-- Definitional formula for `Papers.arxiv_2306_13168.trotterProduct`. -/
@@ -163,7 +163,7 @@ theorem trotterProduct_two (x : Fin 2 → A) (n : ℕ) :
 by `1` at `m = 0`, `exp 𝕜 (t • x 0)` at `m = 1`, and the normalized Jordan triple sandwich of
 `exp 𝕜 (((2 : 𝕜)⁻¹ * t) • x (Fin.last (m + 1)))` around the `(m + 1)`-factor curve at
 `m + 2`. -/
-def symmTrotterCurve : {m : ℕ} → (Fin m → A) → 𝕜 → A
+@[expose] def symmTrotterCurve : {m : ℕ} → (Fin m → A) → 𝕜 → A
   | 0, _, _ => 1
   | 1, x, t => exp 𝕜 (t • x 0)
   | m + 2, x, t =>
@@ -253,7 +253,7 @@ theorem hasDerivAt_symmTrotterCurve_at_zero {m : ℕ} (x : Fin m → A) :
       exact htri
 
 /-- Single step `symmTrotterCurve 𝕜 x (n : 𝕜)⁻¹` of the symmetrized Trotter approximation. -/
-def symmTrotterStep {m : ℕ} (x : Fin m → A) (n : ℕ) : A :=
+@[expose] def symmTrotterStep {m : ℕ} (x : Fin m → A) (n : ℕ) : A :=
   symmTrotterCurve 𝕜 x (n : 𝕜)⁻¹
 
 /-- Definitional formula for `Papers.arxiv_2306_13168.symmTrotterStep`. -/
@@ -291,7 +291,7 @@ theorem symmTrotterStep_succ_succ_eq_quadOp {m : ℕ} (x : Fin (m + 2) → A) (n
   rw [symmTrotterStep_succ_succ, CommJordan.jordanTriple_self 𝕜]
 
 /-- Symmetrized $n$-step Lie–Trotter product `unitalMulPow (symmTrotterStep 𝕜 x n) n`. -/
-def symmTrotterProduct {m : ℕ} (x : Fin m → A) (n : ℕ) : A :=
+@[expose] def symmTrotterProduct {m : ℕ} (x : Fin m → A) (n : ℕ) : A :=
   unitalMulPow (symmTrotterStep 𝕜 x n) n
 
 /-- Definitional formula for `Papers.arxiv_2306_13168.symmTrotterProduct`. -/
@@ -347,7 +347,7 @@ theorem symmTrotterProduct_two_eq_jordanTriple (x : Fin 2 → A) (n : ℕ) :
 /-- Recursively nested normalized Jordan triple curve of `(2 * m + 1)` elements at `t : 𝕜`,
 defined by `exp 𝕜 (t • x 0)` at `m = 0` and wrapping the `(2 * m + 1)`-factor curve between
 `exp 𝕜 (t • x ⟨2 * m + 1, _⟩)` and `exp 𝕜 (t • x ⟨2 * m + 2, _⟩)` at `m + 1`. -/
-def oddTripleCurve : {m : ℕ} → (Fin (2 * m + 1) → A) → 𝕜 → A
+@[expose] def oddTripleCurve : {m : ℕ} → (Fin (2 * m + 1) → A) → 𝕜 → A
   | 0, x, t => exp 𝕜 (t • x 0)
   | m + 1, x, t =>
     CommJordan.jordanTriple (exp 𝕜 (t • x ⟨2 * m + 1, by omega⟩))
@@ -425,7 +425,7 @@ theorem hasDerivAt_oddTripleCurve_at_zero {m : ℕ} (x : Fin (2 * m + 1) → A) 
     exact htri
 
 /-- Single step `oddTripleCurve 𝕜 x (n : 𝕜)⁻¹` of the odd-length triple Trotter product. -/
-def oddTripleTrotterStep {m : ℕ} (x : Fin (2 * m + 1) → A) (n : ℕ) : A :=
+@[expose] def oddTripleTrotterStep {m : ℕ} (x : Fin (2 * m + 1) → A) (n : ℕ) : A :=
   oddTripleCurve 𝕜 x (n : 𝕜)⁻¹
 
 /-- Definitional formula for `Papers.arxiv_2306_13168.oddTripleTrotterStep`. -/
@@ -451,7 +451,7 @@ theorem oddTripleTrotterStep_succ {m : ℕ} (x : Fin (2 * (m + 1) + 1) → A) (n
         (exp 𝕜 ((n : 𝕜)⁻¹ • x ⟨2 * m + 2, by omega⟩)) := rfl
 
 /-- Odd-length $n$-step triple Trotter product `unitalMulPow (oddTripleTrotterStep 𝕜 x n) n`. -/
-def oddTripleTrotterProduct {m : ℕ} (x : Fin (2 * m + 1) → A) (n : ℕ) : A :=
+@[expose] def oddTripleTrotterProduct {m : ℕ} (x : Fin (2 * m + 1) → A) (n : ℕ) : A :=
   unitalMulPow (oddTripleTrotterStep 𝕜 x n) n
 
 /-- Definitional formula for `Papers.arxiv_2306_13168.oddTripleTrotterProduct`. -/
@@ -495,7 +495,7 @@ variable (𝕜 : Type*) {A : Type*} [RCLike 𝕜] [AddCommGroup A] [Module 𝕜 
 
 /-- Expand an `(m + 1)`-tuple `x` into a `(2 * m + 1)`-tuple sending `0 ↦ x 0` and duplicating
 each subsequent entry as `(2 : 𝕜)⁻¹ • x ⟨k + 1, _⟩` at positions `2 * k + 1` and `2 * k + 2`. -/
-def symmToOddPair {m : ℕ} (x : Fin (m + 1) → A) : Fin (2 * m + 1) → A :=
+@[expose] def symmToOddPair {m : ℕ} (x : Fin (m + 1) → A) : Fin (2 * m + 1) → A :=
   fun j ↦ if j.1 = 0 then x 0 else (2 : 𝕜)⁻¹ • x ⟨(j.1 + 1) / 2, by omega⟩
 
 /-- Definitional formula for `Papers.arxiv_2306_13168.symmToOddPair`. -/

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. S. C. Prentice, "Enhancing the accuracy
-   of the Taylor polynomial by determining the remainder term", arXiv:2302.09216 (v1),
-   https://arxiv.org/abs/2302.09216v1. Original paper copyright (c) 2023 the author(s), licensed
+   of the Taylor polynomial by determining the remainder term", arXiv:2302.09216 (v4),
+   https://arxiv.org/abs/2302.09216v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.LeftRight
 /-!
 # Section 4.2 Benchmark: `y₂(x) = log(1 + x)` on `[0, 10]`
 
-Formalizes Section 4.2 of `arXiv:2302.09216v1` (`prentice_jsc_arxiv.tex:232-250`):
+Formalizes Section 4.2 of `arXiv:2302.09216v4` (`prentice_jsc_arxiv.tex:232-250`):
 derivatives of `y₂(x) = log(1 + x)` on `(-1, ∞)`, the explicit closed-form Lagrange function
 `exampleTwoLagrangeFn x = x / √(2 (x - log(1 + x))) - 1`, strict Mean Value Theorem bounds
 `0 < ξ₂(x) < x`, continuity on `[0, ∞)`, exact remainder identity on `[0, 10]`, satisfaction of

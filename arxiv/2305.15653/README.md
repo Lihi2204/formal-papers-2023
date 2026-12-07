@@ -1,5 +1,7 @@
 # Alternating Subgradient Methods for Convex-Concave Saddle-Point Problems (`arXiv:2305.15653v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of all theoretical definitions, examples, lemmas, and convergence theorems in Hui Ouyang, *Alternating Subgradient Methods for Convex-Concave Saddle-Point Problems* (`ccspp_subgradient.tex`, `arXiv:2305.15653v1`).
 
 ## Formalization Notes

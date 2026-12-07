@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2303.06409v1`
+# Formalization of `arXiv:2303.06409v2`
 
-Lean 4 formalization of *"An Implementation of the Optimal Scheme for Energy Efficient Bus Encoding"* (`arXiv:2303.06409v1`, Sections II–III and Figures 1–4), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *"An Implementation of the Optimal Scheme for Energy Efficient Bus Encoding"* (`arXiv:2303.06409v2`, Sections II–III and Figures 1–4), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes
 
-1. **Perfection hypothesis omitted in syndrome-code optimality claim** (`arxiv2024.tex:309`, Section III.C, `arXiv:2303.06409v1`):
+1. **Perfection hypothesis omitted in syndrome-code optimality claim** (`arxiv2024.tex:309`, Section III.C, `arXiv:2303.06409v2`):
    - **Source claim**: *"If we use a linear code with maximum correction capability $t$ the resulting scheme is therefore an implementation of the optimal bus encoder with codewords of maximum weight $t$."*
    - **Note**: Requiring only that a binary $(N, K)$ linear code have maximum error-correction capability $t = \lfloor (d_{\min} - 1)/2 \rfloor$ does not guarantee that every syndrome coset leader has weight at most $t$, nor that the induced $(N - K, N)$ syndrome-based bus encoder achieves the optimal average Hamming distance $D_\mathrm{opt}(N - K, K)$. These conclusions hold when the code is $t$-perfect (`TauCeti.IsPerfectCode`), which is satisfied by all three code families discussed in the paper (`arxiv2024.tex:310`: odd repetition codes, binary Hamming codes, and the punctured binary Golay $(23, 12)$ code).
    - **Formal counterexample (`Papers.arxiv_2303_06409.nonPerfectExampleCode_syndrome_counterexample`)**: Proved under standard Lean axioms using the $[8, 3, 3]$ binary linear code `nonPerfectExampleCode` (`N = 8`, `K = 3`, `k = 5`, `b = 3`, $d_{\min} = 3$, exact error-correction capability $t = 1$, non-perfect since $8 \cdot (1 + 8) = 72 \ne 256$). For every $5 \times 8$ parity-check matrix checking `nonPerfectExampleCode` and every complete coset-leader syndrome decoder `dec`, some syndrome maps to a coset leader of weight at least $3 > t$, and the resulting $(5, 8)$ bus encoder satisfies $D_\mathrm{opt}(5, 3) = 27/16 < \mathrm{avgHammingDist}(\mathrm{syndromeBusEncoder}\, \mathrm{dec}, x_{\mathrm{prev}})$ for all previous bus words $x_{\mathrm{prev}}$.
@@ -15,7 +17,7 @@ Lean 4 formalization of *"An Implementation of the Optimal Scheme for Energy Eff
 - **Title**: *An Implementation of the Optimal Scheme for Energy Efficient Bus Encoding*
 - **Author(s)**: Lorenzo Valentini, Marco Chiani
 - **Copyright**: Copyright © 2023 Lorenzo Valentini, Marco Chiani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.06409 (`arXiv:2303.06409v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2303.06409 (`arXiv:2303.06409v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

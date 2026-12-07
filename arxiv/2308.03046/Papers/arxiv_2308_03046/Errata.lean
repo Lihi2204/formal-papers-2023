@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Sanjeev Kumar, Jitender Singh, "On a factorization result of Stefanescu--II", arXiv:2308.03046
-(v1), https://arxiv.org/abs/2308.03046v1. Original paper copyright (c) 2023 the author(s), licensed
+(v2), https://arxiv.org/abs/2308.03046v1. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ import Mathlib.Tactic.NormNum
 
 Formal counterexamples on discrete valuation rings $\mathbb{Z}_{(p)}$ satisfying every standing
 and local assumption of S. Kumar and J. Singh, *On a factorization result of \c{S}tef\u{a}nescu--II*
-(`arXiv:2308.03046v1`), isolating three statements whose literal compiled formulations require
+(`arXiv:2308.03046v2`), isolating three statements whose literal compiled formulations require
 refinement.
 
 ## Main declarations

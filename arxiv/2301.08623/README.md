@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2301.08623v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Karma Dajani and Slade Sanderson, *"Ergodic properties of a parameterised family of symmetric golden maps: the matching phenomenon revisited"* (`arXiv:2301.08623v1`, 2023-01-20). Every declaration lives inside `namespace Papers.arxiv_2301_08623` and compiles with zero `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

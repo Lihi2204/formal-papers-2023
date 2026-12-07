@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kyriakos Destounis, Valentin Boyanov,
-   Rodrigo Panosso Macedo, "Pseudospectrum of de Sitter black holes", arXiv:2312.11630 (v1),
-   https://arxiv.org/abs/2312.11630v1, DOI: https://doi.org/10.1103/PhysRevD.109.044023. Original
+   Rodrigo Panosso Macedo, "Pseudospectrum of de Sitter black holes", arXiv:2312.11630 (v2),
+   https://arxiv.org/abs/2312.11630v2, DOI: https://doi.org/10.1103/PhysRevD.109.044023. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ import TauCeti.Analysis.Calculus.ParametricFDeriv
 # Scalar `ℓ = 0` Zero Mode, Picone Energy Degeneracy, and Conservative `L₂ = 0` Analysis
 
 Formalizes Sections 3.1.1 and 3.1.2 of Destounis, Boyanov, and Panosso Macedo, "Pseudospectrum
-of de Sitter black holes" (`arXiv:2312.11630v1`), under standard Lean axioms (`propext`,
+of de Sitter black holes" (`arXiv:2312.11630v2`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -70,7 +70,7 @@ of de Sitter black holes" (`arXiv:2312.11630v1`), under standard Lean axioms (`p
 ## Source correspondence
 
 Formalizes Sections 3.1.1–3.1.2 (`sec:zero mode`, `zero_mode equation`, `eq:zero mode`,
-`eq:deterministic pertubations`, `sec:l0_selfadjoint`) of `arXiv:2312.11630v1`
+`eq:deterministic pertubations`, `sec:l0_selfadjoint`) of `arXiv:2312.11630v2`
 (`dS_pseudospectrum.tex:275-399`).
 
 ## Formalization Notes

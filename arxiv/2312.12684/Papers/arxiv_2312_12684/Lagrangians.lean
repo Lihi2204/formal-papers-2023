@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. W. Nijhoff, D. J. Zhang, "On the
    Lagrangian multiform structure of the extended lattice Boussinesq system", arXiv:2312.12684
-   (v1), https://arxiv.org/abs/2312.12684v1, DOI: https://doi.org/10.46298/ocnmp.12759. Original
+   (v3), https://arxiv.org/abs/2312.12684v3, DOI: https://doi.org/10.46298/ocnmp.12759. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Extended Lattice Boussinesq Equations and Component Lagrangians
 
 This module formalizes Sections 1 and 2 (together with the Section 4 hierarchy sum) of
-Nijhoff and Zhang (`arXiv:2312.12684v1`) on the extended lattice Boussinesq (lBSQ) system under
+Nijhoff and Zhang (`arXiv:2312.12684v3`) on the extended lattice Boussinesq (lBSQ) system under
 standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.12684v1`):
+Corresponds to `main.tex` (`arXiv:2312.12684v3`):
 - Section 1 (`\label{eq:extBSQ}`, `\label{eq:extBSQa}`--`\label{eq:extBSQc}`): three-component
   extended lBSQ system and parameter specializations.
 - Section 2 (`\label{eq:LBSQLagr}`--`\label{eq:fullBSQ}`): component Lagrangians for the first

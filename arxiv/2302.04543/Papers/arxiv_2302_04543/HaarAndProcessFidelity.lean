@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Denis Janković, Jean-Gabriel Hartmann,
    Mario Ruben, Paul-Antoine Hervieux, "Noisy Qudit vs Multiple Qubits : Conditions on Gate
-   Efficiency for Enhancing Fidelity", arXiv:2302.04543 (v1), https://arxiv.org/abs/2302.04543,
+   Efficiency for Enhancing Fidelity", arXiv:2302.04543 (v4), https://arxiv.org/abs/2302.04543,
    DOI: https://doi.org/10.1038/s41534-024-00829-6. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # Haar Averaging, Averaged Fluctuation-Dissipation, and Process Infidelity
 
-Formalization of Section 2.4 (`L401–L432`) and Appendix A.4 (`L871–L906`) of `arXiv:2302.04543v1`
+Formalization of Section 2.4 (`L401–L432`) and Appendix A.4 (`L871–L906`) of `arXiv:2302.04543v4`
 (Janković, Hartmann, Ruben, Hervieux, *Noisy Qudit vs Multiple Qubits : Conditions on Gate
 Efficiency for Enhancing Fidelity*) inside `Papers.arxiv_2302_04543` under standard Lean axioms.
 

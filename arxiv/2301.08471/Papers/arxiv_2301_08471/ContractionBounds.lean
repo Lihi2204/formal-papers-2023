@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dimosthenis Drivaliaris, Nikos Yannakakis,
    "A geometric characterization of range-kernel complementarity", arXiv:2301.08471,
-   https://arxiv.org/abs/2301.08471v1, DOI: https://doi.org/10.1016/j.laa.2023.03.014.. Original
+   https://arxiv.org/abs/2301.08471v2, DOI: https://doi.org/10.1016/j.laa.2023.03.014.. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2301_08471.AmplitudeCalculus
 Operator angle, Krein amplitude, and generalized amplitude bounds for contractions, primitive
 contractions (`Corollary `), and convex combinations of contraction products,
 norm-one projections, and Hilbert-space orthogonal projections (Section 3, `Remark (a)--(b)`) for
-`arXiv:2301.08471v1` (`main.tex`).
+`arXiv:2301.08471v2` (`main.tex`).
 -/
 
 public section

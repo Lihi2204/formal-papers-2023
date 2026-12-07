@@ -25,11 +25,11 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Radial Poincaré Potential and Monotone Operator Preliminaries (`arXiv:2309.13502v1`)
+# Radial Poincaré Potential and Monotone Operator Preliminaries (`arXiv:2309.13502v3`)
 
 Matrix-vector and extended-bound helpers together with symmetric-Jacobian and strict-monotonicity
 operators and the repaired radial Poincaré line-integral potential for Section 2 of Goyal and
-Richard (`arXiv:2309.13502v1`).
+Richard (`arXiv:2309.13502v3`).
 
 ## Main declarations
 

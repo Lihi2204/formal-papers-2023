@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Chopin, Francesca R. Crucinio, Anna
-   Korba, "A connection between Tempering and Entropic Mirror Descent", arXiv:2310.11914 (v1),
+   Korba, "A connection between Tempering and Entropic Mirror Descent", arXiv:2310.11914 (v3),
    https://arxiv.org/abs/2310.11914. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import PaperLib.Probability.Filtering.EnsembleFilter
 # Core Definitions for Tempering and Entropic Mirror Descent
 
 Core mathematical definitions and API lemmas for *A connection between Tempering and Entropic
-Mirror Descent* (`arXiv:2310.11914v1`), stated on canonical `Mathlib` and `PaperLib`
+Mirror Descent* (`arXiv:2310.11914v3`), stated on canonical `Mathlib` and `PaperLib`
 carriers (`MeasureTheory.Measure`, `InformationTheory.klDiv`, `ProbabilityTheory.variance`, and
 `ProbabilityTheory.effectiveSampleSize`).
 

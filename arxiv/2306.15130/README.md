@@ -1,5 +1,7 @@
 # New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular Partitions with Designated Summands (`arXiv:2306.15130v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Every theorem, lemma, and corollary statement in James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2--Regular Partitions with Designated Summands* (`main.tex`, `arXiv:2306.15130v1`, dated 2023-06-26; published in *INTEGERS* **24** (2024), Article A16), holds as stated and is proved unconditionally in `Papers.arxiv_2306_15130`.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -51,7 +51,7 @@ deviations principle (`TauCeti.Probability.HasLDP`) with a good rate function
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - `thm:limiting points large deviations` (`main.tex:1056-1094`):
   `zeroSet`, `isCompact_zeroSet`, `nonempty_zeroSet_of_hasLDP`,

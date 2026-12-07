@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Piotr Bialas, Zdzislaw Burda, Desmond A.
-   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v1),
+   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v3),
    https://arxiv.org/abs/2307.14472, DOI: https://doi.org/10.1103/PhysRevE.108.064108. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -34,7 +34,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Formalizes primary and secondary critical singularities of the asymptotic R\'enyi entropy density
 `renyiDensity` (`h_λ(β, r)`) and R\'enyi divergence density `renyiDivDensity` (`δ_λ(β₁ | β₂, r)`),
 radial derivative formulas, Case-1 repair of `Eq. (hphi11)`, and Case-2 refutation of `Eq. (470)`
-from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v1`):
+from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v3`):
 
 * `secondaryCritR` and `Fig. 2` (`Eq. (rcl)`): `r_{c,λ}(β) = critR (λ β)` and `u = λ⁻¹` curve.
 * Radial derivatives of `h_λ` and `h_1`: `Eqs. (hphi1), (hphi2)`,
@@ -49,7 +49,7 @@ from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v1`):
 
 ## Source correspondence & errata
 
-* `main.tex` (`arXiv:2307.14472v1`), `L338-L555`, `Figs. 1-2`.
+* `main.tex` (`arXiv:2307.14472v3`), `L338-L555`, `Figs. 1-2`.
 * Case-1 repair: `main.tex:549` (`Eq. (hphi11)`) omits `β` in `∂_r h_1 = ∂_r φ - β ∂_{β r}^2 φ`
   (`eq_hphi11_paper_counterexample`); `main.tex:556` relies on `β ≤ 3` as in `Fig. 1`.
 * Case-2 refutation: `main.tex:469-473` (`Eq. (470)`) claims `(r - r_c)^x log(r - r_c)` scaling

@@ -1,4 +1,6 @@
-# Multiplicative Topological Indices: Analytical Properties and Application to Random Networks (`arXiv:2306.02511v5`)
+# Multiplicative Topological Indices: Analytical Properties and Application to Random Networks (`arXiv:2306.02511v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), `sorry`-free, with zero `megatheorem` axioms and zero open-conjecture hypotheses.
 
@@ -22,13 +24,13 @@ Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, 
 
 - **Title**: *Multiplicative topological indices: Analytical properties and application to random networks*
 - **Authors**: R. Aguilar-Sanchez, J. A. Mendez-Bermudez, Jose M. Rodriguez, Jose M. Sigarreta
-- **arXiv**: [`arXiv:2306.02511`](https://arxiv.org/abs/2306.02511) (formalized version: `arXiv:2306.02511v5`, `multiplicative_v5.tex`)
+- **arXiv**: [`arXiv:2306.02511`](https://arxiv.org/abs/2306.02511) (formalized version: `arXiv:2306.02511v1`, `multiplicative_v5.tex`)
 - **Copyright & License**: Original paper copyright (c) 2023 the author(s), distributed under the Creative Commons Attribution 4.0 International License ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal text at https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties.
 - **Adaptation Notice**: This formalization is an AI-generated Lean 4 adaptation translating and proving the mathematical definitions, lemmas, propositions, and theorems of the source article. No endorsement by the original authors is implied.
 
 ## Scope
 
-- **Formalized**: All mathematical definitions, auxiliary convex inequalities, graph-theoretic inequalities, and analytical random-network scaling laws in Sections 1–4 of `arXiv:2306.02511v5` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Formalized**: All mathematical definitions, auxiliary convex inequalities, graph-theoretic inequalities, and analytical random-network scaling laws in Sections 1–4 of `arXiv:2306.02511v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Out of formal scope**: The numerical Monte Carlo ensemble simulations plotted in Figures 1–7 (Sections 3–4) are empirical visualizations rather than deductive theorem claims and lie outside the formal scope.
 - **Note**: Theorem 3 (`multiplicative_v5.tex` lines 388–408) omits $\ln$ in its hypothesis and Theorem 7 (`multiplicative_v5.tex` lines 515–547) requires $1 \le F$; see `## Formalization Notes` for details, the $K_2$ counterexample, and the sharp amended statements.
 

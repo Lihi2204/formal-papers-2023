@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia Zhu, Yifeng Xiong, Junsheng Mu, Ronghui
    Zhang, Xiaojun Jing, "Efficient Spectrum Sharing Between Coexisting OFDM Radar and Downlink
-   Multiuser Communication Systems", arXiv:2308.02298 (v1), https://arxiv.org/abs/2308.02298.
+   Multiuser Communication Systems", arXiv:2308.02298 (v2), https://arxiv.org/abs/2308.02298.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,14 +57,14 @@ optimization problem and its continuous penalty reformulation when $\eta \ge 1/2
 ## Source correspondence
 
 - `threeUser_logb_rate_le`: `\label{20}` (Equation (15)) in `Main-Sharing_V1.2.tex`
-  (`arXiv:2308.02298v1`).
+  (`arXiv:2308.02298v2`).
 - `threeUser_twoUserShareFn_le`: `\label{21}` (Equation (16)) in `Main-Sharing_V1.2.tex`
-  (`arXiv:2308.02298v1`).
+  (`arXiv:2308.02298v2`).
 - `threeUser_eta_bound_le_half`: `\label{eta2}` (Equation (17)) in `Main-Sharing_V1.2.tex`
-  (`arXiv:2308.02298v1`).
+  (`arXiv:2308.02298v2`).
 - `proposition_equivalence`, `proposition_equivalence_of_pcMax_le_pc`, and
   `sSup_relaxedSumRate_eq_sSup_origSumRate`: `\label{Proposition:equicvalence}` (Proposition 1) in
-  `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
+  `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
 -/
 
 @[expose] public section

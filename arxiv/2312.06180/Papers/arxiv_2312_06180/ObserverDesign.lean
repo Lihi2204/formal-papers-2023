@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2312_06180.AuxiliaryODEStability
 
+import Papers.arxiv_2312_06180.MatrixMeasure
+
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -26,9 +28,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Observer Design for Time-Varying ODE Systems (Corollary IV.4 and Example IV.5)
 
-Formalizes Section IV-C (`\label{tvs}`, Corollary IV.4
-`\label{corollary0}`, and Example IV.5 `\label{ex10}` / `\label{oex1}`, lines 1109–1215) of Yin,
-Jayawardhana, and Trenn (*Contraction analysis of time-varying DAE systems via auxiliary ODE
+Formalizes Section IV-C (Eq. (51), Corollary IV.4, and Example IV.5 / Eq. (54), lines 1109–1215)
+of Yin, Jayawardhana, and Trenn (*Contraction analysis of time-varying DAE systems via auxiliary ODE
 systems*, arXiv:2312.06180v1).
 -/
 
@@ -94,7 +95,7 @@ section ObserverDAE
 variable {n m : Type*}
 
 /-- **Plant trajectory embedding into the observer DAE**: every solution $(w, z)$ of the plant
-`\label{tvs}` on $[t_0, \infty)$ is also a solution of the observer DAE `obs.toDAE z` on
+(Eq. (51)) on $[t_0, \infty)$ is also a solution of the observer DAE `obs.toDAE z` on
 $[t_0, \infty)$. -/
 theorem TimeVaryingObserver.isSolution_plant_toDAE {obs : TimeVaryingObserver n m} {t₀ : ℝ}
     {w : ℝ → n → ℝ} {z : ℝ → m → ℝ}
@@ -174,7 +175,7 @@ variable {n m : Type*}
 $C(t) = \gamma \frac{\partial h}{\partial \hat{w}} +
 \frac{\mathrm{d}}{\mathrm{d}t}\left(\frac{\partial h}{\partial \hat{w}}\right) +
 \frac{\partial h}{\partial \hat{w}} \frac{\partial k}{\partial \hat{w}}$
-(`\label{corollary0}`, line 1136). -/
+(Corollary IV.4, line 1136). -/
 def observerAuxBlockC [Fintype n] (H dH : ℝ → Matrix m n ℝ) (A : ℝ → Matrix n n ℝ)
     (γ t : ℝ) : Matrix m n ℝ :=
   γ • H t + dH t + H t * A t
@@ -191,7 +192,7 @@ theorem observerAuxBlockC_apply [Fintype n] (H dH : ℝ → Matrix m n ℝ)
 
 /-- The observer auxiliary block matrix
 $D(t) = -\gamma I + \frac{\partial h}{\partial \hat{w}} \frac{\partial l}{\partial \hat{z}}$
-(`\label{corollary0}`, line 1136) corresponding to $F(t) = -I$. -/
+(Corollary IV.4, line 1136) corresponding to $F(t) = -I$. -/
 def observerAuxBlockD [Fintype n] [DecidableEq m] (H : ℝ → Matrix m n ℝ)
     (B : ℝ → Matrix n m ℝ) (γ t : ℝ) : Matrix m m ℝ :=
   -(γ • (1 : Matrix m m ℝ)) + H t * B t
@@ -209,7 +210,7 @@ theorem observerAuxBlockD_apply [Fintype n] [DecidableEq m] (H : ℝ → Matrix 
 /-- Specialization of `auxiliaryBlockC`, `auxiliaryBlockD`, and `auxiliaryODEMatrix`
 to the observer constraint $g(t, \hat{w}, \hat{z}) = h(t, \hat{w}) - \hat{z}$ where
 $E(t) = \frac{\partial h}{\partial \hat{w}}$ and $F(t) = -I$, $\dot{F}(t) = 0$
-(`\label{corollary0}`, line 1136). -/
+(Corollary IV.4, line 1136). -/
 theorem auxiliaryODEMatrix_observer_eq [Fintype n] [Fintype m] [DecidableEq m]
     (A : ℝ → Matrix n n ℝ) (B : ℝ → Matrix n m ℝ)
     (H dH : ℝ → Matrix m n ℝ) (γ t : ℝ) :
@@ -230,7 +231,7 @@ theorem auxiliaryODEMatrix_observer_eq [Fintype n] [Fintype m] [DecidableEq m]
   refine ⟨hC, hD, ?_⟩
   rw [auxiliaryODEMatrix_apply, hC, hD, hinv, neg_neg, Matrix.one_mul, Matrix.one_mul]
 
-/-- **Observer variational DAE exponential decay** (`\label{corollary0}`, lines 1135–1137): if
+/-- **Observer variational DAE exponential decay** (Corollary IV.4, lines 1135–1137): if
 $(\xi, \nu)$ solves the observer variational DAE system
 $\dot{\xi} = A(t)\xi + B(t)\nu$, $0 = H(t)\xi - \nu$ on $[t_0, \infty)$ with differentiable output
 Jacobian $H(t)$ and differentiable algebraic component $\nu(t)$, and there exist $\gamma \in
@@ -305,7 +306,7 @@ theorem TimeVaryingObserver.isIndexOne_toDAE [Fintype m] [DecidableEq m]
   have h1 : (-(1 : Matrix m m ℝ)) * (-(1 : Matrix m m ℝ)) = 1 := by simp
   exact isUnit_iff_exists_inv.mpr ⟨(-(1 : Matrix m m ℝ)).det, by rw [← det_mul, h1, det_one]⟩
 
-/-- **Nonlinear observer DAE contraction (`\label{corollary0}`, lines 1135–1137)**: if the observer
+/-- **Nonlinear observer DAE contraction (Corollary IV.4, lines 1135–1137)**: if the observer
 DAE `obs.toDAE z_out` has $C^1$ vector field $f$, differentiable constraint $g$, a $C^1$ global
 flow $(\varphi, \psi)$ with bounded initial output Jacobian $\|H(t_0, w_0)\|_q \le K_0$, and a
 differentiable invertible matrix $M(t)$ whose two-time condition number is bounded and whose
@@ -419,18 +420,16 @@ theorem TimeVaryingObserver.isContracting_toDAE_of_lpLogNorm_le
 
 /-- **Exponential observer tracking under Corollary IV.4**:
 under the weighted auxiliary Jacobian hypotheses of
-`TimeVaryingObserver.isContracting_toDAE_of_lpLogNorm_le` for a plant solution $(w, z)$, together
-with Lipschitz continuity of $w_0 \mapsto h(t_0, w_0)$ at $w(t_0)$, every observer trajectory
-$(\hat{w}, \hat{z})$ exponentially tracks $w(t)$ as
-$\|\hat{w}(t) - w(t)\|_q \le c e^{-\alpha t} \|\hat{w}(t_0) - w(t_0)\|_q$. -/
+`TimeVaryingObserver.isContracting_toDAE_of_lpLogNorm_le` for a plant solution $(w, z)$, every
+observer trajectory $(\hat{w}, \hat{z})$ exponentially tracks $w(t)$ as
+$\|\hat{w}(t) - w(t)\|_q \le c e^{-\alpha t} \|\hat{w}(t_0) - w(t_0)\|_q$, where Lipschitz
+continuity of $w_0 \mapsto h(t_0, w_0)$ with constant $K_0$ follows from the initial output
+Jacobian bound `hH_bound`. -/
 theorem TimeVaryingObserver.isObserver_of_lpLogNorm_le
     [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
-    (obs : TimeVaryingObserver n m) (q : ℝ≥0∞) [Fact (1 ≤ q)] {t₀ K₀ L_h : ℝ} (hLh : 0 ≤ L_h)
+    (obs : TimeVaryingObserver n m) (q : ℝ≥0∞) [Fact (1 ≤ q)] {t₀ K₀ : ℝ}
     {w : ℝ → n → ℝ} {z : ℝ → m → ℝ}
     (hplant : obs.toTimeVaryingPlant.IsSolution t₀ w z)
-    (hh_lip : ∀ w_hat₀,
-      ‖WithLp.toLp q (obs.h t₀ w_hat₀ - obs.h t₀ (w t₀))‖ ≤
-        L_h * ‖WithLp.toLp q (w_hat₀ - w t₀)‖)
     (hf_smooth : ContDiff ℝ 1
       (fun p : ℝ × (n → ℝ) × (m → ℝ) ↦ (obs.toDAE z).f p.1 p.2.1 p.2.2))
     (hg_diff : ∀ t ≥ t₀,
@@ -473,8 +472,78 @@ theorem TimeVaryingObserver.isObserver_of_lpLogNorm_le
       ‖Matrix.toLpCLM q (M w' z' t)⁻¹‖ * ‖Matrix.toLpCLM q (M w' z' t₀)‖ ≤ C_M) :
     ∃ c > 0, ∃ α > 0, ∀ w_hat z_hat, (obs.toDAE z).IsSolution t₀ w_hat z_hat → ∀ t ≥ t₀,
       ‖WithLp.toLp q (w_hat t - w t)‖ ≤
-        c * Real.exp (-α * t) * ‖WithLp.toLp q (w_hat t₀ - w t₀)‖ :=
-  obs.exp_tracking_state_of_isContracting q hLh hplant
+        c * Real.exp (-α * t) * ‖WithLp.toLp q (w_hat t₀ - w t₀)‖ := by
+  have hF_inv : (-(1 : Matrix m m ℝ))⁻¹ = -(1 : Matrix m m ℝ) := Matrix.inv_eq_left_inv (by simp)
+  have hF_unit : ∀ w₀, IsUnit ((obs.toDAE z).jacGz t₀ w₀ (ψ t₀ w₀)).det := fun w₀ ↦ by
+    rw [obs.jacGz_toDAE z]
+    have h1 : (-(1 : Matrix m m ℝ)) * (-(1 : Matrix m m ℝ)) = 1 := by simp
+    exact isUnit_iff_exists_inv.mpr ⟨(-(1 : Matrix m m ℝ)).det, by rw [← det_mul, h1, det_one]⟩
+  have hψ_eq_h : ∀ w₀, ψ t₀ w₀ = obs.h t₀ w₀ := fun w₀ ↦ by
+    have h0 := ((TimeVaryingDAE.isSolution_iff _ _ _ _).mp (hφ_sol w₀) t₀ le_rfl).2
+    simp only [TimeVaryingObserver.toDAE_g, hφ_init w₀, sub_eq_zero] at h0
+    exact h0.symm
+  have hψ_diff : Differentiable ℝ (ψ t₀) :=
+    (hψ_smooth.differentiable one_ne_zero).comp
+      ((differentiable_const t₀).prodMk differentiable_id)
+  have hh_lip : ∀ w_hat₀,
+      ‖WithLp.toLp q (obs.h t₀ w_hat₀ - obs.h t₀ (w t₀))‖ ≤
+        K₀ * ‖WithLp.toLp q (w_hat₀ - w t₀)‖ := by
+    intro w_hat₀
+    let d : n → ℝ := w_hat₀ - w t₀
+    let e_m := (PiLp.continuousLinearEquiv q ℝ (fun _ : m ↦ ℝ)).symm
+    let Γ : ℝ → WithLp q (m → ℝ) := fun θ ↦ e_m (ψ t₀ (w t₀ + θ • d))
+    let Γ' : ℝ → WithLp q (m → ℝ) :=
+      fun θ ↦ e_m (fderiv ℝ (ψ t₀) (w t₀ + θ • d) d)
+    have hmv := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+      (f := Γ) (f' := Γ') (s := Icc (0 : ℝ) 1) (x := 0) (y := 1)
+      (C := K₀ * ‖WithLp.toLp q d‖)
+      (fun θ _ ↦ by
+        have hline : HasDerivAt (fun s : ℝ ↦ w t₀ + s • d) d θ :=
+          (((hasDerivAt_id θ).smul_const d).const_add (w t₀)).congr_deriv (by simp)
+        exact (e_m.hasFDerivAt.comp_hasDerivAt θ
+          ((hψ_diff _).hasFDerivAt.comp_hasDerivAt θ hline)).hasDerivWithinAt)
+      (fun θ _ ↦ by
+        let u := w t₀ + θ • d
+        have hadm : ∀ᶠ w' in 𝓝 u, (obs.toDAE z).g t₀ w' (ψ t₀ w') = 0 :=
+          Filter.Eventually.of_forall fun w' ↦ by
+            simpa [hφ_init w'] using
+              ((TimeVaryingDAE.isSolution_iff _ _ _ _).mp (hφ_sol w') t₀ le_rfl).2
+        have hsens : ‖LinearMap.toContinuousLinearMap
+            (Matrix.toLpLin q q (((obs.toDAE z).jacGz t₀ u (ψ t₀ u))⁻¹ *
+              (obs.toDAE z).jacGw t₀ u (ψ t₀ u)))‖ ≤ K₀ := by
+          rw [obs.jacGz_toDAE z, hF_inv, Matrix.neg_mul, Matrix.one_mul]
+          have hneg : LinearMap.toContinuousLinearMap
+              (Matrix.toLpLin q q (-((obs.toDAE z).jacGw t₀ u (ψ t₀ u)))) =
+              -(LinearMap.toContinuousLinearMap
+                (Matrix.toLpLin q q ((obs.toDAE z).jacGw t₀ u (ψ t₀ u)))) := by
+            ext x i; simp
+          rw [hneg, norm_neg]
+          exact hH_bound u
+        have hvar := ((obs.toDAE z).norm_initial_algebraic_variation_le q
+          (hψ_diff u) hadm (hg_diff t₀ le_rfl (u, ψ t₀ u)) (hF_unit u) hsens d).1
+        let H_clm := LinearMap.toContinuousLinearMap
+          (Matrix.toLpLin q q ((obs.toDAE z).jacGw t₀ u (ψ t₀ u)))
+        have heq : Γ' θ = H_clm (WithLp.toLp q d) := by
+          have hvar' : fderiv ℝ (ψ t₀) (w t₀ + θ • d) d =
+              (obs.toDAE z).jacGw t₀ u (ψ t₀ u) *ᵥ d := by
+            rw [hvar, obs.jacGz_toDAE z, hF_inv, Matrix.neg_mul, Matrix.one_mul, neg_neg]
+          ext j
+          change (e_m (fderiv ℝ (ψ t₀) (w t₀ + θ • d) d)) j = (H_clm (WithLp.toLp q d)) j
+          rw [hvar']
+          simp [e_m, H_clm, Matrix.toLpLin_apply]
+        rw [heq]
+        exact (H_clm.le_opNorm _).trans (mul_le_mul_of_nonneg_right (hH_bound u) (norm_nonneg _)))
+      (convex_Icc 0 1) (left_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one)
+    simp only [sub_zero, norm_one, mul_one] at hmv
+    have hdiff_eq : Γ 1 - Γ 0 = WithLp.toLp q (obs.h t₀ w_hat₀ - obs.h t₀ (w t₀)) := by
+      have h1 : w t₀ + (1 : ℝ) • d = w_hat₀ := by simp [d]
+      have h0 : w t₀ + (0 : ℝ) • d = w t₀ := by simp
+      ext j
+      change ψ t₀ (w t₀ + (1 : ℝ) • d) j - ψ t₀ (w t₀ + (0 : ℝ) • d) j =
+        obs.h t₀ w_hat₀ j - obs.h t₀ (w t₀) j
+      rw [h1, h0, hψ_eq_h, hψ_eq_h]
+    rwa [hdiff_eq] at hmv
+  exact obs.exp_tracking_state_of_isContracting q hK₀ hplant
     (obs.isContracting_toDAE_of_lpLogNorm_le z q hf_smooth hg_diff hφ_init hφ_sol hφ_uniq
       hφ_smooth hψ_smooth hK₀ hH_bound hdH hγ hβ hCM hM_unit hM_deriv hJ_cont hJ_log hM_cond)
     hh_lip
@@ -483,7 +552,7 @@ end ObserverCriterion
 
 /-! ### Example IV.5: Khalil's unstable time-varying ODE system and Luenberger observer -/
 
-/-- Khalil's unstable time-varying state matrix (`\label{oex1}`, eq. (47)). -/
+/-- Khalil's unstable time-varying state matrix (Eq. (54)). -/
 noncomputable def khalilPlantMatrix (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then
@@ -513,7 +582,7 @@ theorem khalilPlantMatrix_apply (t : ℝ) (i j : Fin 2) :
 
 /-- The explicit exponentially growing trajectory
 $w(t) = \begin{bmatrix} e^{t/2}\cos t \\ -e^{t/2}\sin t \end{bmatrix}$
-witnessing the instability of Khalil's time-varying plant `\label{oex1}`. -/
+witnessing the instability of Khalil's time-varying plant (Eq. (54)). -/
 noncomputable def khalilUnstableTrajectory (t : ℝ) : Fin 2 → ℝ :=
   fun i ↦ if i = 0 then Real.exp (t / 2) * Real.cos t else -Real.exp (t / 2) * Real.sin t
 
@@ -529,7 +598,7 @@ theorem khalilUnstableTrajectory_apply (t : ℝ) (i : Fin 2) :
       if i = 0 then Real.exp (t / 2) * Real.cos t else -Real.exp (t / 2) * Real.sin t := by rfl
 
 /-- The trajectory `khalilUnstableTrajectory` is an exact solution of Khalil's time-varying
-linear ODE system $\dot{w}(t) = A(t) w(t)$ (`\label{oex1}`, eq. (47)) for all $t \in \mathbb{R}$. -/
+linear ODE system $\dot{w}(t) = A(t) w(t)$ (Eq. (54)) for all $t \in \mathbb{R}$. -/
 theorem hasDerivAt_khalilPlant_unstable_trajectory (t : ℝ) :
     HasDerivAt khalilUnstableTrajectory
       (khalilPlantMatrix t *ᵥ khalilUnstableTrajectory t) t := by
@@ -568,14 +637,14 @@ theorem norm_khalilPlant_unstable_trajectory_eq_exp (t : ℝ) :
       _ = Real.exp (t / 2) ^ 2 := by rw [Real.sin_sq_add_cos_sq, mul_one]
   rw [← Real.sqrt_sq (norm_nonneg _), hsq, Real.sqrt_sq (Real.exp_nonneg _)]
 
-/-- First Luenberger observer gain $k_1(t) = -\frac{3}{2}\cos^2 t$ (`\label{ex10}`, line 1188). -/
+/-- First Luenberger observer gain $k_1(t) = -\frac{3}{2}\cos^2 t$ (Example IV.5, line 1188). -/
 noncomputable def khalilGainK1 (t : ℝ) : ℝ := -(3 / 2 : ℝ) * Real.cos t ^ 2
 
 /-- Definitional unfolding of `khalilGainK1`. -/
 theorem khalilGainK1_def (t : ℝ) : khalilGainK1 t = -(3 / 2 : ℝ) * Real.cos t ^ 2 := by rfl
 
 /-- Second Luenberger observer gain $k_2(t) = -1 + \frac{3}{2}\sin t\cos t$
-(`\label{ex10}`, line 1188). -/
+(Example IV.5, line 1188). -/
 noncomputable def khalilGainK2 (t : ℝ) : ℝ := -1 + (3 / 2 : ℝ) * Real.sin t * Real.cos t
 
 /-- Definitional unfolding of `khalilGainK2`. -/
@@ -583,7 +652,7 @@ theorem khalilGainK2_def (t : ℝ) :
     khalilGainK2 t = -1 + (3 / 2 : ℝ) * Real.sin t * Real.cos t := by rfl
 
 /-- The $3 \times 3$ auxiliary ODE matrix of Khalil's Luenberger observer at $\gamma = 1$
-(`\label{ex10}`, lines 1180–1185). -/
+(Example IV.5, lines 1180–1185). -/
 noncomputable def khalilObserverAuxMatrix (t : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then
@@ -642,7 +711,7 @@ theorem khalilObserverAuxMatrix_block_eq (t : ℝ) :
     by simp [observerAuxBlockC_apply, Matrix.mul_apply, Fin.sum_univ_two],
     by simp [observerAuxBlockD_apply, Matrix.mul_apply, Fin.sum_univ_two]; ring⟩
 
-/-- The symmetric Riccati matrix factor (`\label{ex10}`, line 1196). -/
+/-- The symmetric Riccati matrix factor (Example IV.5, line 1196). -/
 noncomputable def khalilRiccatiMatrix (t : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then
@@ -702,7 +771,7 @@ theorem lpLogNorm_two_khalilRiccatiMatrix_le_neg_one (t : ℝ) :
   refine (lpLogNorm_two_le_iff_inner_le (khalilRiccatiMatrix t) (-1)).mpr fun x ↦ ?_
   linarith [inner_khalilRiccatiMatrix_le_neg_norm_sq t x]
 
-/-- The unstable time-varying ODE plant (`\label{oex1}`, lines 1140–1154; `\label{ex10}`) with
+/-- The unstable time-varying ODE plant (Eq. (54), lines 1140–1154; Example IV.5) with
 output $z = w_1$. -/
 noncomputable def ex3Plant : TimeVaryingPlant (Fin 2) (Fin 1) where
   k t w i :=
@@ -737,7 +806,7 @@ theorem ex3Plant_k (t : ℝ) (w : Fin 2 → ℝ) (i : Fin 2) :
 @[simp, grind =]
 theorem ex3Plant_h (t : ℝ) (w : Fin 2 → ℝ) (i : Fin 1) : ex3Plant.h t w i = w 0 := by rfl
 
-/-- The Luenberger observer (`\label{ex10}`, lines 1158–1188) with gains
+/-- The Luenberger observer (Example IV.5, lines 1158–1188) with gains
 $k_1(t) = -\frac{3}{2}\cos^2 t$ and $k_2(t) = -1 + \frac{3}{2}\sin t \cos t$. -/
 noncomputable def ex3Observer : TimeVaryingObserver (Fin 2) (Fin 1) where
   toTimeVaryingPlant := ex3Plant
@@ -848,7 +917,7 @@ private lemma ex3UnitTestVec_quad (t : ℝ) :
   simp only [ex3UnitTestVec, Sum.elim_inl, Sum.elim_inr, ↓reduceIte, h10]; ring
 
 /-- Refutation of the displayed matrix inequality $K(t) e^{-2t} \le -I_3$
-(`\label{ex10}`, lines 1196–1200): for every $t > 0$, the unit Euclidean vector
+(Example IV.5, lines 1196–1200): for every $t > 0$, the unit Euclidean vector
 $x(t) = [\cos t, -\sin t, 0]^\top$ satisfies $\|x(t)\|_2 = 1$ and
 $\langle x(t), (e^{-2t} K(t)) x(t) \rangle = -e^{-2t} > -\|x(t)\|_2^2$, while the Riccati bound
 $\langle y, (e^{-2t} K(t)) y \rangle \le -e^{-2t} \|y\|_2^2$ holds for all $y$. -/

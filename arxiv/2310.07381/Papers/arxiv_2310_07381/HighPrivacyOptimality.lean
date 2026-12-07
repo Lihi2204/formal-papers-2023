@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonhard Grosse, Sara Saeidian, Tobias
-   Oechtering, "Extremal Mechanisms for Pointwise Maximal Leakage", arXiv:2310.07381 (v1),
-   https://arxiv.org/abs/2310.07381v1, DOI: https://doi.org/10.1109/TIFS.2024.3449556. Original
+   Oechtering, "Extremal Mechanisms for Pointwise Maximal Leakage", arXiv:2310.07381 (v3),
+   https://arxiv.org/abs/2310.07381v3, DOI: https://doi.org/10.1109/TIFS.2024.3449556. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2310_07381.HighPrivacyVertices
 Extremal mechanism structures with full and reduced output support, column-merging preservation
 of extremality, single-column split decomposition, zero-column domination via the data-processing
 inequality (Lemmas 3–7), and optimality of `highPrivacyOptimalMechanism pX ε` across
-$\varepsilon \in [0, \varepsilon_1(P_X))$ (Theorem 3) for `arXiv:2310.07381v1` ("Extremal Mechanisms
+$\varepsilon \in [0, \varepsilon_1(P_X))$ (Theorem 3) for `arXiv:2310.07381v3` ("Extremal Mechanisms
 for Pointwise Maximal Leakage", Leonhard Grosse, Sara Saeidian, Tobias Oechtering, 2023; IEEE
 TIFS 2024, DOI `10.1109/TIFS.2024.3449556`).
 
@@ -49,7 +49,7 @@ TIFS 2024, DOI `10.1109/TIFS.2024.3449556`).
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2310.07381v1`):
+From `conference_101719.tex` (`arXiv:2310.07381v3`):
 
 - `sections/high_privacy.tex`: `\label{thrm:highprivacymechanism}`.
 - `sections/appendix.tex`: `\label{lem:optimalstructure}`, and `\label{lem:nooptimalzerocolumns}`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: André Luís Peixoto Considera, Simon
    Thalabard, "Spontaneous stochasticity in the presence of intermittency", arXiv:2305.09839
-   (v1), https://arxiv.org/abs/2305.09839. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2305.09839. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -62,7 +62,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- Source: `main.tex` (`arXiv:2305.09839v1`), Eqs. (5), (9), (10),
+- Source: `main.tex` (`arXiv:2305.09839v2`), Eqs. (5), (9), (10),
   (11), (12), (13), (14) (labels `eq:MarkovGMC`, `eq:randompotentials`, `eq:pb2`, `eq:op2`,
   `eq:meanfield`, `eq:op3`, `eq:xigamma`) and surrounding text (lines 140–280, 310).
 - `Source discrepancies`: None. (Note that $Z_\eta = \exp(\gamma^2 \mathbb{E}[Y^2])$ is the

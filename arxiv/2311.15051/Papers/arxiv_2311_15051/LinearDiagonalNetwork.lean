@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prin Phunyaphibarn, Junghyun Lee, Bohan
    Wang, Huishuai Zhang, Chulhee Yun, "Gradient Descent with Polyak's Momentum Finds Flatter
-   Minima via Large Catapults", arXiv:2311.15051 (v1), https://arxiv.org/abs/2311.15051v1.
+   Minima via Large Catapults", arXiv:2311.15051 (v3), https://arxiv.org/abs/2311.15051v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ first and second Fréchet derivatives, rank-1 Hessian decomposition and sharpnes
 continuous-time gradient-flow hyperbolic conservation law and asymptotic limit, and generalized
 catapult summary quantities `τ_u`, `C_u`, `C_v` from Prin Phunyaphibarn, Junghyun Lee, Bohan Wang,
 Huishuai Zhang, and Chulhee Yun, *Gradient Descent with Polyak's Momentum Finds Flatter Minima via
-Large Catapults* (`arXiv:2311.15051v1`).
+Large Catapults* (`arXiv:2311.15051v3`).
 
 ## Main declarations
 

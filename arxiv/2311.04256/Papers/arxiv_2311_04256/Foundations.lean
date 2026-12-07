@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 - Title: Foundational theories of hesitant fuzzy sets and families of hesitant fuzzy sets
 - Authors: Shizhan Lu, Zeshui Xu, Zhu Fu, Longsheng Cheng, Tongbin Yang
-- Source: arXiv:2311.04256 (v1), https://arxiv.org/abs/2311.04256
+- Source: arXiv:2311.04256 (v4), https://arxiv.org/abs/2311.04256
 - Copyright: Copyright © 2023–2025 Shizhan Lu, Zeshui Xu, Zhu Fu, Longsheng Cheng, Tongbin Yang
 - License: Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Foundations of Hesitant Fuzzy Sets
 
-This module formalizes the results of Sections 2.1 and 2.2 of `arXiv:2311.04256v1` on the core
+This module formalizes the results of Sections 2.1 and 2.2 of `arXiv:2311.04256v4` on the core
 carriers defined in `Papers.arxiv_2311_04256.Defs`, using only standard Lean axioms:
 
 - Fuzzy-set inclusion characterization (`FuzzySet.subset_iff_union_eq_right`,

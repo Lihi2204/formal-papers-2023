@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2307_16224.BaerType
 # Characterizations of ISI-Groups and Strongly ISI-Groups
 
 This module formalizes the structural characterizations of ISI-groups and strongly ISI-groups
-proved in Subsections 2.1 and 2.2 of Chekhlov and Danchev (`arXiv:2307.16224`):
+proved in Subsections 2.1 and 2.2 of Chekhlov and Danchev (`arXiv:2307.16224v1`):
 
 - Uniqueness of the proper non-zero strongly invariant subgroup in any non-si-simple ISI-group
   (`isISI_iff_unique_proper_isStronglyInvariant`).
@@ -33,20 +33,21 @@ proved in Subsections 2.1 and 2.2 of Chekhlov and Danchev (`arXiv:2307.16224`):
 
 ## Main declarations
 
-- `isISI_iff_unique_proper_isStronglyInvariant`: Proposition.
+- `isISI_iff_unique_proper_isStronglyInvariant`: Proposition 2.10 (`main.tex:334-335`).
 - `isSISimple_of_prime_nsmul_eq_zero`, `isSISimple_of_isDivisible_of_isAddTorsionFree`:
   elementary $p$-groups and torsion-free divisible groups are si-simple.
 - `isStronglyISI_iff_of_isAddTorsion`: classification of torsion strongly ISI-groups.
-- `isISI_iff_of_isAddTorsion`: Theorem.
+- `isISI_iff_of_isAddTorsion`: Theorem 2.11 (`main.tex:344-346`).
 - `isStronglyISI_iff_forall_homSubgroup_eq_top`, `isStronglyISI_iff_isSISimple`,
-  `isSISimple_iff_forall_homSubgroup_eq_top`: Lemma.
+  `isSISimple_iff_forall_homSubgroup_eq_top`: Lemma 2.32 (`main.tex:633-640`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Subsection 2.1, Proposition: `isISI_iff_unique_proper_isStronglyInvariant`
-  - Subsection 2.1, Theorem: `isISI_iff_of_isAddTorsion`
-  - Subsection 2.2, Lemma: `isStronglyISI_iff_forall_homSubgroup_eq_top`,
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Subsection 2.1, Proposition 2.10 (`main.tex:334-335`):
+    `isISI_iff_unique_proper_isStronglyInvariant`
+  - Subsection 2.1, Theorem 2.11 (`main.tex:344-346`): `isISI_iff_of_isAddTorsion`
+  - Subsection 2.2, Lemma 2.32 (`main.tex:633-640`): `isStronglyISI_iff_forall_homSubgroup_eq_top`,
     `isStronglyISI_iff_isSISimple`, `isSISimple_iff_forall_homSubgroup_eq_top`
   - Subsection 2.2 (torsion strongly ISI-groups): `isStronglyISI_iff_of_isAddTorsion`
 
@@ -57,7 +58,7 @@ None.
 
 open scoped DirectSum Pointwise TensorProduct
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_16224
 
@@ -67,7 +68,7 @@ section BasicCharacterizations
 
 variable {G : Type*} [AddCommGroup G]
 
-/-- Proposition 2.9: Let $G$ be a non-si-simple group (`Nontrivial G` and
+/-- Proposition 2.10 (`main.tex:334-335`): Let $G$ be a non-si-simple group (`Nontrivial G` and
 `¬ IsSISimple G`). Then $G$ is an ISI-group if and only if $G$ has a unique proper non-zero
 strongly invariant subgroup $H$. -/
 theorem isISI_iff_unique_proper_isStronglyInvariant [Nontrivial G] (hnot : ¬ IsSISimple G) :
@@ -94,8 +95,8 @@ theorem isISI_iff_unique_proper_isStronglyInvariant [Nontrivial G] (hnot : ¬ Is
     subst h1 h2
     exact ⟨AddEquiv.refl _⟩
 
-/-- Lemma 2.24 (`\label{01}`, equivalence `(a) ↔ (b)`): A group $G$ is a strongly ISI-group if
-and only if $G$ is non-trivial and $\mathrm{Hom}(F, G)F = G$ holds for every non-zero subgroup
+/-- Lemma 2.32 (`main.tex:633-640`, equivalence `(a) ↔ (b)`): A group $G$ is a strongly ISI-group
+if and only if $G$ is non-trivial and $\mathrm{Hom}(F, G)F = G$ holds for every non-zero subgroup
 $F \le G$. -/
 theorem isStronglyISI_iff_forall_homSubgroup_eq_top :
     IsStronglyISI G ↔ Nontrivial G ∧ ∀ F : AddSubgroup G, F ≠ ⊥ → homSubgroup F = ⊤ := by
@@ -119,8 +120,8 @@ theorem isStronglyISI_iff_forall_homSubgroup_eq_top :
     subst h1 h2
     exact ⟨AddEquiv.refl _⟩
 
-/-- Lemma 2.24 (`\label{01}`, equivalence `(a) ↔ (c)`): A group $G$ is a strongly ISI-group if
-and only if $G$ is si-simple. -/
+/-- Lemma 2.32 (`main.tex:633-640`, equivalence `(a) ↔ (c)`): A group $G$ is a strongly ISI-group
+if and only if $G$ is si-simple. -/
 theorem isStronglyISI_iff_isSISimple :
     IsStronglyISI G ↔ IsSISimple G := by
   refine ⟨fun hSISI ↦ ⟨hSISI.1, fun S hS ↦ ?_⟩, IsSISimple.isStronglyISI⟩
@@ -130,8 +131,8 @@ theorem isStronglyISI_iff_isSISimple :
     have hhom := ((isStronglyISI_iff_forall_homSubgroup_eq_top).mp hSISI).2 S hSb
     rwa [(isStronglyInvariant_iff_homSubgroup_eq S).mp hS] at hhom
 
-/-- Lemma 2.24 (`\label{01}`, equivalence `(b) ↔ (c)`): A group $G$ is si-simple if and only if
-$G$ is non-trivial and $\mathrm{Hom}(F, G)F = G$ for every non-zero subgroup $F \le G$. -/
+/-- Lemma 2.32 (`main.tex:633-640`, equivalence `(b) ↔ (c)`): A group $G$ is si-simple if and only
+if $G$ is non-trivial and $\mathrm{Hom}(F, G)F = G$ for every non-zero subgroup $F \le G$. -/
 theorem isSISimple_iff_forall_homSubgroup_eq_top :
     IsSISimple G ↔ Nontrivial G ∧ ∀ F : AddSubgroup G, F ≠ ⊥ → homSubgroup F = ⊤ :=
   isStronglyISI_iff_isSISimple.symm.trans isStronglyISI_iff_forall_homSubgroup_eq_top
@@ -391,7 +392,7 @@ private lemma exists_retract_of_nsmul_ne_zero_of_sq_eq_zero {G : Type*} [AddComm
   have hflin1 : flin.toAddMonoidHom 1 = u := AddCommGroup.zmodEvalHom_one hp2G u
   rwa [hflin1] at h1
 
-/-- Theorem 2.10: A non-zero torsion group $G$ is an ISI-group if and only
+/-- Theorem 2.11 (`main.tex:344-346`): A non-zero torsion group $G$ is an ISI-group if and only
 if for some prime $p$, either $pG = \{0\}$ or $p^2G = \{0\}$. -/
 theorem isISI_iff_of_isAddTorsion {G : Type*} [AddCommGroup G] (htor : IsAddTorsion G) :
     IsISI G ↔ ∃ p : ℕ, p.Prime ∧ Nontrivial G ∧

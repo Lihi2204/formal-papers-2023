@@ -39,7 +39,7 @@ import TauCeti.RingTheory.Polynomial.Subresultant.Signed
 # Uniform Quantifier Elimination and Completeness for Real Closed Fields
 
 This module formalizes Section 3 and Subsection 3.1 of
-`arXiv:2309.12399`: the first-order language of ordered rings `L_or`, the first-order theory
+`arXiv:2309.12399`: the first-order language of ordered rings `LOr`, the first-order theory
 `rcfTheory` of Real Closed Fields, Tarski's uniform quantifier elimination across all ordered
 real closed fields, Tarski's completeness theorem (elementary equivalence of any two ordered real
 closed fields), and the paper's concrete first-order examples (`eqn:exampleintro` and
@@ -47,20 +47,20 @@ closed fields), and the paper's concrete first-order examples (`eqn:exampleintro
 
 ## Main definitions
 
-- `Papers.arxiv_2309_12399.L_or`: the first-order language `Language.ring.sum Language.order`
+- `Papers.arxiv_2309_12399.LOr`: the first-order language `Language.ring.sum Language.order`
   of ordered rings.
 - `Papers.arxiv_2309_12399.rcfTheory`: first-order axiomatization of Real Closed Ordered Fields
-  in `L_or`.
+  in `LOr`.
 
 ## Main results
 
 - `Papers.arxiv_2309_12399.exists_isQF_realize_iff_of_isRealClosed`: **uniform quantifier
-  elimination for RCF** — every `L_or`-formula is equivalent, uniformly across all ordered real
-  closed fields `R`, to a quantifier-free `L_or`-formula.
+  elimination for RCF** — every `LOr`-formula is equivalent, uniformly across all ordered real
+  closed fields `R`, to a quantifier-free `LOr`-formula.
 - `Papers.arxiv_2309_12399.isRealClosed_elementarilyEquivalent`: **elementary equivalence** of
   any two ordered real closed fields `R` and `S` (across arbitrary universes).
 - `Papers.arxiv_2309_12399.rcfTheory_isComplete`: **Tarski's completeness theorem** —
-  `rcfTheory` is a complete theory, so `rcfTheory ⊨ φ ↔ ℝ ⊨ φ` for every `L_or`-sentence `φ`.
+  `rcfTheory` is a complete theory, so `rcfTheory ⊨ φ ↔ ℝ ⊨ φ` for every `LOr`-sentence `φ`.
 - `Papers.arxiv_2309_12399.exampleIntro_semantics` and
   `Papers.arxiv_2309_12399.exampleQuadratic_qe_iff`: verification of `eqn:exampleintro` and
   `eqn:example`.
@@ -76,7 +76,7 @@ open scoped Matrix BigOperators
 universe u v
 
 /-- The first-order language of ordered rings `Language.ring.sum Language.order`. -/
-abbrev L_or : Language := Language.ring.sum Language.order
+abbrev LOr : Language := Language.ring.sum Language.order
 
 section PseudoRemainder
 
@@ -684,13 +684,13 @@ end UniformSignDetermination
 
 section UniformQE
 
-/-- Eliminating a single existential quantifier from a quantifier-free `L_or`-formula, uniformly
+/-- Eliminating a single existential quantifier from a quantifier-free `LOr`-formula, uniformly
 across all ordered real closed fields in universe `u`. -/
 private theorem exists_isQF_realize_ex_iff_of_isRealClosed {α : Type*} {n : ℕ}
-    {φ : L_or.BoundedFormula α (n + 1)} (hφ : φ.IsQF) :
-    ∃ ψ : L_or.BoundedFormula α n, ψ.IsQF ∧
+    {φ : LOr.BoundedFormula α (n + 1)} (hφ : φ.IsQF) :
+    ∃ ψ : LOr.BoundedFormula α n, ψ.IsQF ∧
       ∀ (R : Type u) [Field R] [Ring.CompatibleRing R] [Language.order.Structure R]
-        [LinearOrder R] [IsStrictOrderedRing R] [L_or.OrderedStructure R] [IsRealClosed R]
+        [LinearOrder R] [IsStrictOrderedRing R] [LOr.OrderedStructure R] [IsRealClosed R]
         (v : α → R) (xs : Fin n → R),
         φ.ex.Realize v xs ↔ ψ.Realize v xs := by
   classical
@@ -767,14 +767,14 @@ private theorem exists_isQF_realize_ex_iff_of_isRealClosed {α : Type*} {n : ℕ
     rwa [hfun]
 
 /-- **Tarski's Uniform Quantifier Elimination for Real Closed Fields** (`main.tex:141-152`):
-every first-order formula `φ` in the language of ordered rings `L_or` is equivalent, uniformly
-across all ordered real closed fields `R` in universe `u`, to a quantifier-free `L_or`-formula
+every first-order formula `φ` in the language of ordered rings `LOr` is equivalent, uniformly
+across all ordered real closed fields `R` in universe `u`, to a quantifier-free `LOr`-formula
 `ψ`. -/
 theorem exists_isQF_realize_iff_of_isRealClosed {α : Type*} {n : ℕ}
-    (φ : L_or.BoundedFormula α n) :
-    ∃ ψ : L_or.BoundedFormula α n, ψ.IsQF ∧
+    (φ : LOr.BoundedFormula α n) :
+    ∃ ψ : LOr.BoundedFormula α n, ψ.IsQF ∧
       ∀ (R : Type u) [Field R] [Ring.CompatibleRing R] [Language.order.Structure R]
-        [LinearOrder R] [IsStrictOrderedRing R] [L_or.OrderedStructure R] [IsRealClosed R]
+        [LinearOrder R] [IsStrictOrderedRing R] [LOr.OrderedStructure R] [IsRealClosed R]
         (v : α → R) (xs : Fin n → R),
         φ.Realize v xs ↔ ψ.Realize v xs := by
   induction φ with
@@ -798,17 +798,17 @@ theorem exists_isQF_realize_iff_of_isRealClosed {α : Type*} {n : ℕ}
       BoundedFormula.realize_all]
     simp only [BoundedFormula.realize_not, not_exists, not_not, h R v]
 
-/-- Quantifier-free sentences of `L_or` have the same truth value in every ordered field (since
+/-- Quantifier-free sentences of `LOr` have the same truth value in every ordered field (since
 constant integer polynomials evaluate to integer casts with field-independent signs). -/
 private theorem qf_sentence_realize_iff_of_orderedField
     (R : Type u) (S : Type v)
     [Field R] [Ring.CompatibleRing R] [Language.order.Structure R]
-    [LinearOrder R] [IsStrictOrderedRing R] [L_or.OrderedStructure R]
+    [LinearOrder R] [IsStrictOrderedRing R] [LOr.OrderedStructure R]
     [Field S] [Ring.CompatibleRing S] [Language.order.Structure S]
-    [LinearOrder S] [IsStrictOrderedRing S] [L_or.OrderedStructure S]
-    {ψ : L_or.Sentence} (hψ : ψ.IsQF) :
+    [LinearOrder S] [IsStrictOrderedRing S] [LOr.OrderedStructure S]
+    {ψ : LOr.Sentence} (hψ : ψ.IsQF) :
     R ⊨ ψ ↔ S ⊨ ψ := by
-  suffices h : ∀ {n : ℕ} (χ : L_or.BoundedFormula Empty n) (_ : χ.IsQF) (z : Fin n → ℤ),
+  suffices h : ∀ {n : ℕ} (χ : LOr.BoundedFormula Empty n) (_ : χ.IsQF) (z : Fin n → ℤ),
       χ.Realize Empty.elim (fun i => (z i : R)) ↔ χ.Realize Empty.elim (fun i => (z i : S)) by
     let z0 : Fin 0 → ℤ := finZeroElim
     have h0 := h ψ hψ z0
@@ -818,7 +818,7 @@ private theorem qf_sentence_realize_iff_of_orderedField
     have hES0 : (Empty.elim : Empty → S) = default := Subsingleton.elim _ _
     simpa only [Sentence.Realize, Formula.Realize, hR0, hS0, hE0, hES0] using h0
   intro n χ hχ
-  have hterm : ∀ (t : L_or.Term (Empty ⊕ Fin n)) (z : Fin n → ℤ),
+  have hterm : ∀ (t : LOr.Term (Empty ⊕ Fin n)) (z : Fin n → ℤ),
       t.realize (Sum.elim Empty.elim fun i => (z i : R)) =
         ((MvPolynomial.eval (Sum.elim Empty.elim z) t.toMvPolynomial : ℤ) : R) := by
     intro t z
@@ -830,7 +830,7 @@ private theorem qf_sentence_realize_iff_of_orderedField
       rcases a with a | i
       · exact Empty.elim a
       · simp [map_mul, ih]
-  have htermS : ∀ (t : L_or.Term (Empty ⊕ Fin n)) (z : Fin n → ℤ),
+  have htermS : ∀ (t : LOr.Term (Empty ⊕ Fin n)) (z : Fin n → ℤ),
       t.realize (Sum.elim Empty.elim fun i => (z i : S)) =
         ((MvPolynomial.eval (Sum.elim Empty.elim z) t.toMvPolynomial : ℤ) : S) := by
     intro t z
@@ -855,11 +855,11 @@ private theorem qf_sentence_realize_iff_of_orderedField
       · exact nomatch r
       · rename_i k
         cases r
-        change Structure.RelMap (IsOrdered.leSymb : L_or.Relations 2)
+        change Structure.RelMap (IsOrdered.leSymb : LOr.Relations 2)
             (fun i => (ts i).realize (Sum.elim Empty.elim fun i => (z i : R))) ↔
-          Structure.RelMap (IsOrdered.leSymb : L_or.Relations 2)
+          Structure.RelMap (IsOrdered.leSymb : LOr.Relations 2)
             (fun i => (ts i).realize (Sum.elim Empty.elim fun i => (z i : S)))
-        rw [relMap_leSymb (L := L_or), relMap_leSymb (L := L_or)]
+        rw [relMap_leSymb (L := LOr), relMap_leSymb (L := LOr)]
         simp only [hterm, htermS, Int.cast_le]
   | imp _ _ ih₁ ih₂ =>
     intro z
@@ -905,15 +905,15 @@ private theorem uliftIsRealClosed (R : Type u) [Field R] [LinearOrder R] [IsStri
 
 private theorem ulift_elementarilyEquivalent
     (R : Type u) [Field R] [Ring.CompatibleRing R] [Language.order.Structure R]
-    [LinearOrder R] [L_or.OrderedStructure R] :
+    [LinearOrder R] [LOr.OrderedStructure R] :
     let _ := uliftLinearOrder.{u, v} R
     let _ := Ring.compatibleRingOfRing (ULift.{v} R)
     let _ := Language.orderStructure (ULift.{v} R)
-    R ≅[L_or] ULift.{v} R := by
+    R ≅[LOr] ULift.{v} R := by
   let _ := uliftLinearOrder.{u, v} R
   let _ := Ring.compatibleRingOfRing (ULift.{v} R)
   let _ := Language.orderStructure (ULift.{v} R)
-  let e : R ≃[L_or] ULift.{v} R :=
+  let e : R ≃[LOr] ULift.{v} R :=
     { toEquiv := Equiv.ulift.symm
       map_fun' := fun {k} f x => by
         rcases f with f | f
@@ -944,20 +944,20 @@ private theorem ulift_elementarilyEquivalent
         rcases r with r | r
         · exact nomatch r
         · cases r
-          exact (relMap_leSymb (L := L_or) (ULift.up ∘ x)).trans
-            (relMap_leSymb (L := L_or) x).symm }
+          exact (relMap_leSymb (L := LOr) (ULift.up ∘ x)).trans
+            (relMap_leSymb (L := LOr) x).symm }
   exact StrongHomClass.elementarilyEquivalent e
 
 /-- **Tarski's Completeness / Elementary Equivalence of Real Closed Fields** (`main.tex:134,257`):
 any two ordered real closed fields (even in different universes) satisfy the exact same
-first-order sentences in the language of ordered rings `L_or`. -/
+first-order sentences in the language of ordered rings `LOr`. -/
 theorem isRealClosed_elementarilyEquivalent
     (R : Type u) (S : Type v)
     [Field R] [Ring.CompatibleRing R] [Language.order.Structure R]
-    [LinearOrder R] [IsStrictOrderedRing R] [L_or.OrderedStructure R] [IsRealClosed R]
+    [LinearOrder R] [IsStrictOrderedRing R] [LOr.OrderedStructure R] [IsRealClosed R]
     [Field S] [Ring.CompatibleRing S] [Language.order.Structure S]
-    [LinearOrder S] [IsStrictOrderedRing S] [L_or.OrderedStructure S] [IsRealClosed S] :
-    R ≅[L_or] S := by
+    [LinearOrder S] [IsStrictOrderedRing S] [LOr.OrderedStructure S] [IsRealClosed S] :
+    R ≅[LOr] S := by
   rw [FirstOrder.Language.elementarilyEquivalent_iff]
   intro φ
   obtain ⟨ψ, hψ_qf, hψ⟩ := exists_isQF_realize_iff_of_isRealClosed.{max u v, _} φ
@@ -981,11 +981,11 @@ theorem isRealClosed_elementarilyEquivalent
   rw [hRφ, hSφ]
   exact qf_sentence_realize_iff_of_orderedField (ULift.{v} R) (ULift.{u} S) hψ_qf
 
-/-- Every ordered real closed field satisfies the exact same `L_or`-sentences as `ℝ`. -/
+/-- Every ordered real closed field satisfies the exact same `LOr`-sentences as `ℝ`. -/
 theorem realize_sentence_iff_real (R : Type u)
     [Field R] [Ring.CompatibleRing R] [Language.order.Structure R]
-    [LinearOrder R] [IsStrictOrderedRing R] [L_or.OrderedStructure R] [IsRealClosed R]
-    (φ : L_or.Sentence) :
+    [LinearOrder R] [IsStrictOrderedRing R] [LOr.OrderedStructure R] [IsRealClosed R]
+    (φ : LOr.Sentence) :
     (R ⊨ φ) ↔
       let _ := Ring.compatibleRingOfRing ℝ
       let _ := Language.orderStructure ℝ
@@ -999,13 +999,13 @@ end UniformQE
 
 section RCFTheory
 
-/-- The `L_or`-term representing `x ^ k` for `t : L_or.Term α`. -/
-private def lorPow {α : Type*} (t : L_or.Term α) : ℕ → L_or.Term α
+/-- The `LOr`-term representing `x ^ k` for `t : LOr.Term α`. -/
+private def lorPow {α : Type*} (t : LOr.Term α) : ℕ → LOr.Term α
   | 0 => Term.func (Sum.inl Ring.oneFunc) ![]
   | k + 1 => Term.func (Sum.inl Ring.mulFunc) ![lorPow t k, t]
 
 private theorem realize_lorPow {R α : Type*} [CommRing R] [Ring.CompatibleRing R]
-    [Language.order.Structure R] (t : L_or.Term α) (k : ℕ) (v : α → R) :
+    [Language.order.Structure R] (t : LOr.Term α) (k : ℕ) (v : α → R) :
     (lorPow t k).realize v = (t.realize v) ^ k := by
   induction k with
   | zero =>
@@ -1016,17 +1016,17 @@ private theorem realize_lorPow {R α : Type*} [CommRing R] [Ring.CompatibleRing 
       ← Term.realize_eq_aeval_toMvPolynomial, ← Term.realize_eq_aeval_toMvPolynomial, ih, pow_succ]
 
 /-- Auxiliary builder for `x^(2n+1) + ∑_{r < k} a_r x^r` in `2n + 2` bound variables. -/
-private def oddMonicPolyGo (n : ℕ) : (k : ℕ) → k ≤ 2 * n + 1 → L_or.Term (Empty ⊕ Fin (2 * n + 2))
+private def oddMonicPolyGo (n : ℕ) : (k : ℕ) → k ≤ 2 * n + 1 → LOr.Term (Empty ⊕ Fin (2 * n + 2))
   | 0, _ => lorPow (Term.var (Sum.inr ⟨2 * n + 1, by omega⟩)) (2 * n + 1)
   | k + 1, hk =>
-    let x : L_or.Term (Empty ⊕ Fin (2 * n + 2)) := Term.var (Sum.inr ⟨2 * n + 1, by omega⟩)
-    let coeffVar : L_or.Term (Empty ⊕ Fin (2 * n + 2)) := Term.var (Sum.inr ⟨k, by omega⟩)
+    let x : LOr.Term (Empty ⊕ Fin (2 * n + 2)) := Term.var (Sum.inr ⟨2 * n + 1, by omega⟩)
+    let coeffVar : LOr.Term (Empty ⊕ Fin (2 * n + 2)) := Term.var (Sum.inr ⟨k, by omega⟩)
     Term.func (Sum.inl Ring.addFunc)
       ![oddMonicPolyGo n k (by omega), Term.func (Sum.inl Ring.mulFunc) ![coeffVar, lorPow x k] ]
 
-/-- The `L_or`-term `x^(2n+1) + a_{2n} x^(2n) + ... + a_0` in `2n + 2` bound variables, where
+/-- The `LOr`-term `x^(2n+1) + a_{2n} x^(2n) + ... + a_0` in `2n + 2` bound variables, where
 variable `2n + 1` is `x` and variables `0, ..., 2n` are the coefficients `a_0, ..., a_{2n}`. -/
-private def oddMonicPolyTerm (n : ℕ) : L_or.Term (Empty ⊕ Fin (2 * n + 2)) :=
+private def oddMonicPolyTerm (n : ℕ) : LOr.Term (Empty ⊕ Fin (2 * n + 2)) :=
   oddMonicPolyGo n (2 * n + 1) le_rfl
 
 private theorem realize_oddMonicPolyTerm {R : Type*} [CommRing R] [Ring.CompatibleRing R]
@@ -1061,8 +1061,8 @@ private theorem realize_oddMonicPolyTerm {R : Type*} [CommRing R] [Ring.Compatib
     simp only [hlt, ↓reduceDIte, Term.realize_var, Sum.elim_inr]
     ring
 
-/-- The `L_or`-sentence asserting that every monic polynomial of degree `2n + 1` has a root. -/
-def oddDegreeRootSentence (n : ℕ) : L_or.Sentence :=
+/-- The `LOr`-sentence asserting that every monic polynomial of degree `2n + 1` has a root. -/
+def oddDegreeRootSentence (n : ℕ) : LOr.Sentence :=
   BoundedFormula.alls
     ((oddMonicPolyTerm n).bdEqual (Term.func (Sum.inl Ring.zeroFunc) ![])).ex
 
@@ -1077,7 +1077,7 @@ private theorem realize_oddDegreeRootSentence_iff {R : Type*} [CommRing R] [Ring
   refine exists_congr fun r => ?_
   rw [BoundedFormula.realize_bdEqual, realize_oddMonicPolyTerm]
   have h0 : (Term.func (Sum.inl Ring.zeroFunc) ![] :
-      L_or.Term (Empty ⊕ Fin (2 * n + 2))).realize (Sum.elim default (Fin.snoc cs r)) = 0 := by
+      LOr.Term (Empty ⊕ Fin (2 * n + 2))).realize (Sum.elim default (Fin.snoc cs r)) = 0 := by
     simp [Term.realize_eq_aeval_toMvPolynomial]
   have hsnoc_last :
       Fin.snoc (α := fun _ => R) cs r ⟨2 * n + 1, by omega⟩ = r :=
@@ -1087,36 +1087,36 @@ private theorem realize_oddDegreeRootSentence_iff {R : Type*} [CommRing R] [Ring
     Fin.snoc_castSucc (α := fun _ => R) r cs k
   simp only [h0, hsnoc_last, hsnoc_lt]
 
-/-- The `L_or`-sentence asserting `∀ x y z, x ≤ y → x + z ≤ y + z`. -/
-@[expose] def addLeAddSentence : L_or.Sentence :=
+/-- The `LOr`-sentence asserting `∀ x y z, x ≤ y → x + z ≤ y + z`. -/
+@[expose] def addLeAddSentence : LOr.Sentence :=
   ∀' ∀' ∀' (Term.le (&0) (&1) ⟹
     Term.le (Term.func (Sum.inl Ring.addFunc) ![&0, &2])
             (Term.func (Sum.inl Ring.addFunc) ![&1, &2]))
 
-/-- The `L_or`-sentence asserting `∀ x y, 0 ≤ x → 0 ≤ y → 0 ≤ x * y`. -/
-@[expose] def mulNonnegSentence : L_or.Sentence :=
+/-- The `LOr`-sentence asserting `∀ x y, 0 ≤ x → 0 ≤ y → 0 ≤ x * y`. -/
+@[expose] def mulNonnegSentence : LOr.Sentence :=
   ∀' ∀' (Term.le (Term.func (Sum.inl Ring.zeroFunc) ![]) (&0) ⟹
     Term.le (Term.func (Sum.inl Ring.zeroFunc) ![]) (&1) ⟹
     Term.le (Term.func (Sum.inl Ring.zeroFunc) ![])
       (Term.func (Sum.inl Ring.mulFunc) ![&0, &1]))
 
-/-- The `L_or`-sentence asserting `∀ x, 0 ≤ x → ∃ y, y * y = x`. -/
-@[expose] def nonnegIsSquareSentence : L_or.Sentence :=
+/-- The `LOr`-sentence asserting `∀ x, 0 ≤ x → ∃ y, y * y = x`. -/
+@[expose] def nonnegIsSquareSentence : LOr.Sentence :=
   ∀' (Term.le (Term.func (Sum.inl Ring.zeroFunc) ![]) (&0) ⟹
     ∃' ((Term.func (Sum.inl Ring.mulFunc) ![&1, &1]).bdEqual (&0)))
 
-/-- **The first-order theory `RCF` of Real Closed Ordered Fields** in `L_or` (`main.tex:133-134`):
+/-- **The first-order theory `RCF` of Real Closed Ordered Fields** in `LOr` (`main.tex:133-134`):
 field axioms, linear order axioms, ordered-ring axioms (`add_le_add_right`, `mul_nonneg`),
 existence of square roots for nonnegative elements, and existence of roots for all monic
 odd-degree polynomials. -/
-@[expose] def rcfTheory : L_or.Theory :=
-  (LHom.sumInl : Language.ring →ᴸ L_or).onSentence '' Language.Theory.field ∪
-  L_or.linearOrderTheory ∪
+@[expose] def rcfTheory : LOr.Theory :=
+  (LHom.sumInl : Language.ring →ᴸ LOr).onSentence '' Language.Theory.field ∪
+  LOr.linearOrderTheory ∪
   {addLeAddSentence, mulNonnegSentence, nonnegIsSquareSentence} ∪
   Set.range oddDegreeRootSentence
 
 private theorem realize_addLeAddSentence_iff {R : Type*} [CommRing R] [Ring.CompatibleRing R]
-    [Language.order.Structure R] [LinearOrder R] [L_or.OrderedStructure R] :
+    [Language.order.Structure R] [LinearOrder R] [LOr.OrderedStructure R] :
     (R ⊨ addLeAddSentence) ↔ ∀ x y z : R, x ≤ y → x + z ≤ y + z := by
   simp only [addLeAddSentence, Sentence.Realize, Formula.Realize, BoundedFormula.realize_all,
     BoundedFormula.realize_imp, Term.realize_le, Term.realize_eq_aeval_toMvPolynomial,
@@ -1138,7 +1138,7 @@ private theorem realize_addLeAddSentence_iff {R : Type*} [CommRing R] [Ring.Comp
   rw [h0, h1, h2]
 
 private theorem realize_mulNonnegSentence_iff {R : Type*} [CommRing R] [Ring.CompatibleRing R]
-    [Language.order.Structure R] [LinearOrder R] [L_or.OrderedStructure R] :
+    [Language.order.Structure R] [LinearOrder R] [LOr.OrderedStructure R] :
     (R ⊨ mulNonnegSentence) ↔ ∀ x y : R, 0 ≤ x → 0 ≤ y → 0 ≤ x * y := by
   simp only [mulNonnegSentence, Sentence.Realize, Formula.Realize, BoundedFormula.realize_all,
     BoundedFormula.realize_imp, Term.realize_le, Term.realize_eq_aeval_toMvPolynomial,
@@ -1155,7 +1155,7 @@ private theorem realize_mulNonnegSentence_iff {R : Type*} [CommRing R] [Ring.Com
   rw [h0, h1]
 
 private theorem realize_nonnegIsSquareSentence_iff {R : Type*} [CommRing R] [Ring.CompatibleRing R]
-    [Language.order.Structure R] [LinearOrder R] [L_or.OrderedStructure R] :
+    [Language.order.Structure R] [LinearOrder R] [LOr.OrderedStructure R] :
     (R ⊨ nonnegIsSquareSentence) ↔ ∀ x : R, 0 ≤ x → ∃ y : R, y * y = x := by
   simp only [nonnegIsSquareSentence, Sentence.Realize, Formula.Realize, BoundedFormula.realize_all,
     BoundedFormula.realize_imp, BoundedFormula.realize_ex, Term.realize_le,
@@ -1178,14 +1178,14 @@ private theorem realize_nonnegIsSquareSentence_iff {R : Type*} [CommRing R] [Rin
 /-- Every ordered real closed field models `rcfTheory`. -/
 theorem model_rcfTheory_of_isRealClosed (R : Type u)
     [Field R] [Ring.CompatibleRing R] [Language.order.Structure R]
-    [LinearOrder R] [IsStrictOrderedRing R] [L_or.OrderedStructure R] [IsRealClosed R] :
+    [LinearOrder R] [IsStrictOrderedRing R] [LOr.OrderedStructure R] [IsRealClosed R] :
     R ⊨ rcfTheory := by
   rw [Theory.model_iff]
   intro φ hφ
   rcases hφ with ((⟨ψ, hψ, rfl⟩ | hψ) | (rfl | rfl | rfl)) | ⟨n, rfl⟩
   · rw [LHom.realize_onSentence]
     exact Theory.realize_sentence_of_mem Language.Theory.field hψ
-  · exact @Theory.realize_sentence_of_mem L_or R _ L_or.linearOrderTheory _ _ hψ
+  · exact @Theory.realize_sentence_of_mem LOr R _ LOr.linearOrderTheory _ _ hψ
   · exact realize_addLeAddSentence_iff.mpr fun x y z hxy => add_le_add_left hxy z
   · exact realize_mulNonnegSentence_iff.mpr fun x y hx hy => mul_nonneg hx hy
   · refine realize_nonnegIsSquareSentence_iff.mpr fun x hx => ?_
@@ -1214,16 +1214,16 @@ theorem model_rcfTheory_of_isRealClosed (R : Type u)
       simp
     simpa [p, Polynomial.IsRoot, hsum] using hr
 
-/-- Every `L_or`-model of `rcfTheory` is elementarily equivalent to `ℝ`. -/
-theorem model_rcfTheory_elementarilyEquivalent_real (M : Type u) [instM : L_or.Structure M]
+/-- Every `LOr`-model of `rcfTheory` is elementarily equivalent to `ℝ`. -/
+theorem model_rcfTheory_elementarilyEquivalent_real (M : Type u) [instM : LOr.Structure M]
     [hM : M ⊨ rcfTheory] :
     let _ := Ring.compatibleRingOfRing ℝ
     let _ := Language.orderStructure ℝ
-    M ≅[L_or] ℝ := by
+    M ≅[LOr] ℝ := by
   classical
-  -- Extract the ring and order reduct structures from `L_or.Structure M`.
-  let instRing : Language.ring.Structure M := (LHom.sumInl : Language.ring →ᴸ L_or).reduct M
-  let instOrd : Language.order.Structure M := (LHom.sumInr : Language.order →ᴸ L_or).reduct M
+  -- Extract the ring and order reduct structures from `LOr.Structure M`.
+  let instRing : Language.ring.Structure M := (LHom.sumInl : Language.ring →ᴸ LOr).reduct M
+  let instOrd : Language.order.Structure M := (LHom.sumInr : Language.order →ᴸ LOr).reduct M
   have hsum : instM = Language.ring.sumStructure Language.order M := by
     cases instM with
     | mk f r =>
@@ -1234,33 +1234,33 @@ theorem model_rcfTheory_elementarilyEquivalent_real (M : Type u) [instM : L_or.S
   have hM_field : M ⊨ Language.Theory.field := by
     rw [Theory.model_iff]
     intro φ hφ
-    have hmem : (LHom.sumInl : Language.ring →ᴸ L_or).onSentence φ ∈ rcfTheory :=
+    have hmem : (LHom.sumInl : Language.ring →ᴸ LOr).onSentence φ ∈ rcfTheory :=
       Or.inl (Or.inl (Or.inl ⟨φ, hφ, rfl⟩))
-    exact (LHom.realize_onSentence M (LHom.sumInl : Language.ring →ᴸ L_or) φ).mp
+    exact (LHom.realize_onSentence M (LHom.sumInl : Language.ring →ᴸ LOr) φ).mp
       (Theory.realize_sentence_of_mem rcfTheory hmem)
-  have hM_ord : M ⊨ L_or.linearOrderTheory := by
+  have hM_ord : M ⊨ LOr.linearOrderTheory := by
     rw [Theory.model_iff]
     intro φ hφ
     exact Theory.realize_sentence_of_mem rcfTheory (Or.inl (Or.inl (Or.inr hφ)))
   let _ : Field M := FirstOrder.Field.fieldOfModelField M
   let _ : Ring.CompatibleRing M := FirstOrder.Field.compatibleRingOfModelField M
-  let _ : LinearOrder M := L_or.linearOrderOfModels M
-  have hOrdM : L_or.OrderedStructure M :=
+  let _ : LinearOrder M := LOr.linearOrderOfModels M
+  have hOrdM : LOr.OrderedStructure M :=
     ⟨fun x => by
       have hx : x = ![x 0, x 1] := funext fun i => by fin_cases i <;> rfl
       rw [hx]; exact Iff.rfl⟩
   have hadd : ∀ x y z : M, x ≤ y → x + z ≤ y + z := by
-    have h := Theory.realize_sentence_of_mem (L := L_or) (M := M) rcfTheory
+    have h := Theory.realize_sentence_of_mem (L := LOr) (M := M) rcfTheory
       (show addLeAddSentence ∈ rcfTheory from Or.inl (Or.inr (Or.inl rfl)))
     rw [hsum] at h hOrdM
     exact realize_addLeAddSentence_iff.mp h
   have hmul : ∀ x y : M, 0 ≤ x → 0 ≤ y → 0 ≤ x * y := by
-    have h := Theory.realize_sentence_of_mem (L := L_or) (M := M) rcfTheory
+    have h := Theory.realize_sentence_of_mem (L := LOr) (M := M) rcfTheory
       (show mulNonnegSentence ∈ rcfTheory from Or.inl (Or.inr (Or.inr (Or.inl rfl))))
     rw [hsum] at h hOrdM
     exact realize_mulNonnegSentence_iff.mp h
   have hsq : ∀ x : M, 0 ≤ x → IsSquare x := by
-    have h := Theory.realize_sentence_of_mem (L := L_or) (M := M) rcfTheory
+    have h := Theory.realize_sentence_of_mem (L := LOr) (M := M) rcfTheory
       (show nonnegIsSquareSentence ∈ rcfTheory from Or.inl (Or.inr (Or.inr (Or.inr rfl))))
     rw [hsum] at h hOrdM
     intro x hx
@@ -1291,7 +1291,7 @@ theorem model_rcfTheory_elementarilyEquivalent_real (M : Type u) [instM : L_or.S
         inv_mul_cancel₀ hlc]
     have hq_deg : q.natDegree = 2 * n + 1 := by
       rw [Polynomial.natDegree_C_mul (inv_ne_zero hlc), hn]
-    have hax := @Theory.realize_sentence_of_mem L_or M instM rcfTheory _ _
+    have hax := @Theory.realize_sentence_of_mem LOr M instM rcfTheory _ _
       (show oddDegreeRootSentence n ∈ rcfTheory from Or.inr ⟨n, rfl⟩)
     rw [hsum] at hax
     obtain ⟨r, hr⟩ :=
@@ -1311,16 +1311,16 @@ theorem model_rcfTheory_elementarilyEquivalent_real (M : Type u) [instM : L_or.S
     (fun {p} hp => hodd p hp)
   let _ := Ring.compatibleRingOfRing ℝ
   let _ := Language.orderStructure ℝ
-  have hOrdSum : @L_or.OrderedStructure M _ _ (Language.ring.sumStructure Language.order M) := by
+  have hOrdSum : @LOr.OrderedStructure M _ _ (Language.ring.sumStructure Language.order M) := by
     rwa [← hsum]
   rw [FirstOrder.Language.elementarilyEquivalent_iff]
   intro φ
-  have heq : @Sentence.Realize L_or M (Language.ring.sumStructure Language.order M) φ ↔
+  have heq : @Sentence.Realize LOr M (Language.ring.sumStructure Language.order M) φ ↔
       (ℝ ⊨ φ) :=
-    (@FirstOrder.Language.elementarilyEquivalent_iff L_or M ℝ
+    (@FirstOrder.Language.elementarilyEquivalent_iff LOr M ℝ
       (Language.ring.sumStructure Language.order M) _).mp
       (@isRealClosed_elementarilyEquivalent M ℝ _ _ _ _ _ hOrdSum _ _ _ _ _ _ _ _) φ
-  change @Sentence.Realize L_or M instM φ ↔ _
+  change @Sentence.Realize LOr M instM φ ↔ _
   rw [hsum]
   exact heq
 
@@ -1345,9 +1345,9 @@ theorem rcfTheory_isComplete : rcfTheory.IsComplete := by
     exact hφ (((FirstOrder.Language.elementarilyEquivalent_iff.mp
       (model_rcfTheory_elementarilyEquivalent_real M)) φ).mp hMφ)
 
-/-- An `L_or`-sentence is a logical consequence of `rcfTheory` iff it holds in `ℝ`
+/-- An `LOr`-sentence is a logical consequence of `rcfTheory` iff it holds in `ℝ`
 (`main.tex:134`). -/
-theorem rcfTheory_models_iff_real (φ : L_or.Sentence) :
+theorem rcfTheory_models_iff_real (φ : LOr.Sentence) :
     (rcfTheory ⊨ᵇ φ) ↔
       let _ := Ring.compatibleRingOfRing ℝ
       let _ := Language.orderStructure ℝ

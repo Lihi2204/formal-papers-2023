@@ -228,33 +228,48 @@ theorem longitudinalWaveWitness_satisfiesNavierCauchyAt {lam mu rho : ℝ}
 
 /-- Counterexample showing that replacing the shear wave speed $c_s = \sqrt{\mu / \rho}$ by
 $\sqrt{\lambda / \rho}$ violates the wave-speed Navier–Cauchy equation even in the
-positive-Lamé, energy-coercive regime: there exist $\lambda > 0$, $\rho > 0$, planar
-energy-coercive Lamé parameters $\lambda, \mu$ with $c_s < c_d$, a displacement field `u`
-satisfying both Cauchy's equation of motion and the Navier–Cauchy equation everywhere in
-space–time, and a point `(x, t)` where
-`SatisfiesWaveNavierAt (pWaveSpeed lam mu rho) (Real.sqrt (lam / rho)) u x t` fails. -/
+positive-Lamé, energy-coercive regime: for $\lambda = 2$, $\mu = 1$, $\rho = 1$
+(`IsPlanarEnergyCoercive 2 1` with $c_s < c_d$), the $C^2$ transverse plane wave
+`transverseWaveWitness (sWaveSpeed 1 1)` satisfies both Cauchy's equation of motion and the
+Navier–Cauchy equation everywhere in space–time, while failing
+`SatisfiesWaveNavierAt (pWaveSpeed 2 1 1) (Real.sqrt (2 / 1))` at `x = (π/2, 0)`, `t = 0`. -/
 theorem errata_shearSpeed_formula_counterexample :
-    ∃ (lam mu rho : ℝ) (u : EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2))
-      (x : EuclideanSpace ℝ (Fin 2)) (t : ℝ),
-      0 < lam ∧ 0 < rho ∧ IsPlanarEnergyCoercive lam mu ∧
-        sWaveSpeed mu rho < pWaveSpeed lam mu rho ∧
-        (∀ y s, SatisfiesCauchyMotionAt lam mu rho u y s) ∧
-        (∀ y s, SatisfiesNavierCauchyAt lam mu rho u y s) ∧
-        ¬ SatisfiesWaveNavierAt (pWaveSpeed lam mu rho) (Real.sqrt (lam / rho)) u x t := by
-  have hnc : ∀ y s,
-      SatisfiesNavierCauchyAt 2 1 1 (transverseWaveWitness (sWaveSpeed 1 1)) y s :=
+    let lam : ℝ := 2
+    let mu : ℝ := 1
+    let rho : ℝ := 1
+    let u := transverseWaveWitness (sWaveSpeed mu rho)
+    let x := planarRealVecMk (Real.pi / 2) 0
+    let t : ℝ := 0
+    0 < lam ∧ 0 < rho ∧ IsPlanarEnergyCoercive lam mu ∧
+      sWaveSpeed mu rho < pWaveSpeed lam mu rho ∧
+      ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin 2) × ℝ ↦ u p.1 p.2) ∧
+      (∀ y s, SatisfiesCauchyMotionAt lam mu rho u y s) ∧
+      (∀ y s, SatisfiesNavierCauchyAt lam mu rho u y s) ∧
+      ¬ SatisfiesWaveNavierAt (pWaveSpeed lam mu rho) (Real.sqrt (lam / rho)) u x t := by
+  intro lam mu rho u x t
+  have hu_cd : ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin 2) × ℝ ↦ u p.1 p.2) := by
+    have heq : (fun p : EuclideanSpace ℝ (Fin 2) × ℝ ↦ u p.1 p.2) =
+        fun p ↦ Real.sin (p.1 0 - sWaveSpeed 1 1 * p.2) • planarRealVecMk 0 1 := by
+      ext p i; fin_cases i <;> simp [u, mu, rho, transverseWaveWitness_def]
+    rw [heq]
+    have hcoord0 : ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin 2) × ℝ ↦ p.1 0) :=
+      (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 2 ↦ ℝ) 0).contDiff.comp contDiff_fst
+    have harg : ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin 2) × ℝ ↦
+        p.1 0 - sWaveSpeed 1 1 * p.2) :=
+      hcoord0.sub (contDiff_const.mul contDiff_snd)
+    exact (Real.contDiff_sin.comp harg).smul contDiff_const
+  have hnc : ∀ y s, SatisfiesNavierCauchyAt lam mu rho u y s :=
     fun y s ↦ transverseWaveWitness_satisfiesNavierCauchyAt (by norm_num) (by norm_num) y s
-  refine ⟨2, 1, 1, transverseWaveWitness (sWaveSpeed 1 1), planarRealVecMk (Real.pi / 2) 0, 0,
-    by norm_num, by norm_num, ⟨by norm_num, by norm_num⟩,
-    sWaveSpeed_lt_pWaveSpeed (by norm_num) ⟨by norm_num, by norm_num⟩,
+  refine ⟨by norm_num [lam], by norm_num [rho], ⟨by norm_num [lam], by norm_num [mu]⟩,
+    sWaveSpeed_lt_pWaveSpeed (by norm_num) ⟨by norm_num, by norm_num⟩, hu_cd,
     fun y s ↦ (satisfiesCauchyMotionAt_iff_satisfiesNavierCauchyAt 2 1 1
       (contDiff_transverseWaveWitness_spatial (sWaveSpeed 1 1) s).contDiffAt).mpr (hnc y s),
     hnc, ?_⟩
   intro hbad
   have hgood := (satisfiesNavierCauchyAt_iff_satisfiesWaveNavierAt
       (lam := 2) (mu := 1) (rho := 1) (by norm_num) (by norm_num) (by norm_num)
-      (x := planarRealVecMk (Real.pi / 2) 0) (t := 0)
-      (contDiff_transverseWaveWitness_spatial (sWaveSpeed 1 1) 0).contDiffAt).mp (hnc _ 0)
+      (x := x) (t := t)
+      (contDiff_transverseWaveWitness_spatial (sWaveSpeed 1 1) 0).contDiffAt).mp (hnc x t)
   have hdiff := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1)
     (((satisfiesWaveNavierAt_iff ..).mp hbad).trans ((satisfiesWaveNavierAt_iff ..).mp hgood).symm)
   have hrot : realRotGrad (realCurl (fun y ↦ transverseWaveWitness (sWaveSpeed 1 1) y 0))
@@ -272,7 +287,7 @@ theorem errata_shearSpeed_formula_counterexample :
       simp
     rw [realRotGrad_one_apply, hcurl, realPartial_cos_sub]
     simp [Real.sin_pi_div_two]
-  simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, hrot, mul_one] at hdiff
+  simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, u, x, t, hrot, mul_one] at hdiff
   have hsq1 : Real.sqrt (2 / 1) ^ 2 = 2 := by norm_num
   have hsq2 : (sWaveSpeed 1 1) ^ 2 = 1 := by
     rw [sWaveSpeed_sq (by norm_num) (by norm_num)]; norm_num

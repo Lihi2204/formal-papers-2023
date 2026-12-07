@@ -1,5 +1,7 @@
 # Hinged-rulers fold in $2 - \Theta(\frac{1}{2^{n/4}})$
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 ### 1. Section 1 (`stepcover.tex`, line 81): Polyhedral Decomposition of $D_{e'_1, \dots, e'_n, i, j}$
@@ -13,14 +15,14 @@
 - **Title**: *Hinged-rulers fold in $2-\Theta(\frac{1}{2^{n/4}})$*
 - **Author(s)**: Colin Tang
 - **Copyright**: Copyright © 2023 Colin Tang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.08465 (`arXiv:2301.08465v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2301.08465 (`arXiv:2301.08465v2`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the mathematical definitions, intermediate claims, and theorems of Colin Tang, *"Hinged-rulers fold in $2-\Theta(\frac{1}{2^{n/4}})$"* (`arXiv:2301.08465v1`). Every declaration is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom or external axioms.
+This directory formalizes the mathematical definitions, intermediate claims, and theorems of Colin Tang, *"Hinged-rulers fold in $2-\Theta(\frac{1}{2^{n/4}})$"* (`arXiv:2301.08465v2`). Every declaration is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom or external axioms.
 
 Historical background remarks in Section 1 discussing NP-completeness of the decision problem `Ruler-Folding` (Hopcroft, Joseph, and Whitesides, 1985) and the two-dimensional carpenter's ruler problem (Călinescu and Dumitrescu, 2005) are surveyed only as context in the paper and are outside its proved results; all of the paper's own Section 1 observations (compactness attainment of the worst-case fit $p_n$, monotonicity $p_n \le p_{n+1}$, piecewise-linearity of $f$ on $D_{e', i, j}$, refinement into rational half-space pieces and rationality $p_n \in \mathbb{Q}$, the greedy bound $p_n \le 2$, and the Figure 1 folding example) are formalized alongside Theorem 1, Theorem 2, the Section 2 density-concentration Claim, and the asymptotic relation $2 - p_n = \Theta(1 / 2^{n/4})$. See `## Formalization Notes` for a statement note on the polyhedral decomposition of $D_{e', i, j}$ in Section 1.
 

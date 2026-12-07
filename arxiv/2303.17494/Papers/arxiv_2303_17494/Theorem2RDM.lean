@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Theorem 2: Determinant Formula for `ρ_S^{cumul}` (§4.3 & §4.4.1)
 
 Formalizes Section 4.3 (Theorem 2, `Eq. 682`) and Section 4.4.1 (`L701`) of
-Etienne Granet, *"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v1`, under standard
+Etienne Granet, *"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v2`, under standard
 Lean axioms (counterexamples to the transposed argument order in `Eq. 633` and the unsigned
 sorted-basis formula in `Eq. 587` are formalized in `Theorem2Errata.lean`).
 
@@ -34,7 +34,7 @@ sorted-basis formula in `Eq. 587` are formalized in `Theorem2Errata.lean`).
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`):
+In `main.tex` (`arXiv:2303.17494v2`):
 * §4.3, Theorem 2 (`\label{theocumul}`, Eqs. 633, 643–682): `cumulativeRDM_eq_det`,
   `theorem2_evolvedCumulativeRDM`.
 * §4.4.1 (`L701`): `evolvedCumulativeRDM_pair_eq_det`.

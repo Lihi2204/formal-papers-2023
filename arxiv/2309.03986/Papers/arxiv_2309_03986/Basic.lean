@@ -12,7 +12,6 @@ module
 public import PaperLib.InformationTheory.KullbackLeibler.DivergenceBounds
 public import PaperLib.Statistics.Sequential.InformationBound
 public import Mathlib.Probability.Distributions.Binomial
-public import Papers.arxiv_2309_03986.Defs
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -44,8 +43,7 @@ Functions"* (`arXiv:2309.03986v1`), under standard Lean axioms.
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Appendix A (`\label{app:lemma}`, `\label{lem:lecam}`, `\label{lem:bh}`, `\label{lem:div}`,
-    `\label{lemma:chernoff}`): `leCam_two_point_pmf`, `bretagnolle_huber_pmf`,
+  - Appendix A: `leCam_two_point_pmf`, `bretagnolle_huber_pmf`,
     `QueryTree.transcriptKL_eq_sum_expectedQueryCount_mul`, `chernoff_binom_multiplicative`,
     `chernoff_binom_additive_kl`.
 
@@ -223,8 +221,8 @@ theorem prob_nonneg (T : QueryTree Q α) {ν : Q → ℝ} (hν : ∀ q, ν q ∈
   | leaf _ => exact zero_le_one
   | node q onFalse onTrue ihF ihT =>
     rcases ω with ωF | ωT
-    · exact mul_nonneg (sub_nonneg.mpr (hν q).2) (ihF ωF)
-    · exact mul_nonneg (hν q).1 (ihT ωT)
+    · exact mul_nonneg (sub_nonneg.mpr (hν q).right) (ihF ωF)
+    · exact mul_nonneg (hν q).left (ihT ωT)
 
 /-- If $\nu(q) \in (0, 1)$ for all $q \in Q$, every transcript probability is strictly positive. -/
 theorem prob_pos (T : QueryTree Q α) {ν : Q → ℝ} (hν : ∀ q, ν q ∈ Set.Ioo 0 1)
@@ -233,8 +231,8 @@ theorem prob_pos (T : QueryTree Q α) {ν : Q → ℝ} (hν : ∀ q, ν q ∈ Se
   | leaf _ => exact zero_lt_one
   | node q onFalse onTrue ihF ihT =>
     rcases ω with ωF | ωT
-    · exact mul_pos (sub_pos.mpr (hν q).2) (ihF ωF)
-    · exact mul_pos (hν q).1 (ihT ωT)
+    · exact mul_pos (sub_pos.mpr (hν q).right) (ihF ωF)
+    · exact mul_pos (hν q).left (ihT ωT)
 
 /-- Pointwise decomposition $\sum_{q \in Q} M_q(\omega) = M(\omega)$ along every transcript
 $\omega$. -/
@@ -477,10 +475,10 @@ theorem transcriptKL_node (q₀ : Q) (onFalse onTrue : QueryTree Q α) {ν μ : 
         (1 - ν q₀) * onFalse.transcriptKL ν μ + ν q₀ * onTrue.transcriptKL ν μ := by
   unfold transcriptKL
   rw [sum_transcript_node]
-  have h1ν : 0 < 1 - ν q₀ := sub_pos.mpr (hν q₀).2
-  have h1μ : 0 < 1 - μ q₀ := sub_pos.mpr (hμ q₀).2
-  have hν0 : 0 < ν q₀ := (hν q₀).1
-  have hμ0 : 0 < μ q₀ := (hμ q₀).1
+  have h1ν : 0 < 1 - ν q₀ := sub_pos.mpr (hν q₀).right
+  have h1μ : 0 < 1 - μ q₀ := sub_pos.mpr (hμ q₀).right
+  have hν0 : 0 < ν q₀ := (hν q₀).left
+  have hμ0 : 0 < μ q₀ := (hμ q₀).left
   have hL :
       ∑ ω : onFalse.Transcript,
           (node q₀ onFalse onTrue).prob ν (Sum.inl ω) *
@@ -521,7 +519,7 @@ theorem transcriptKL_node (q₀ : Q) (onFalse onTrue : QueryTree Q α) {ν μ : 
     simp_rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum, sum_prob_eq_one, mul_one]
   rw [hL, hR, InformationTheory.binaryKLDiv_def]; ring
 
-/-- **Lemma A.3 (Divergence Decomposition, `\label{lem:div}`)**: for any adaptive binary query tree
+/-- **Lemma A.3 (Divergence Decomposition)**: for any adaptive binary query tree
 `T` over a finite query alphabet `Q` and any query environments $\nu, \mu : Q \to (0, 1)$,
 $$D_{\mathsf{KL}}(\mathbb{P}_\nu^T \| \mathbb{P}_\mu^T) =
   \sum_{q \in Q} \mathbb{E}_\nu[M_q] \, D_{\mathsf{KL}}(\nu(q) \| \mu(q)).$$ -/
@@ -554,7 +552,7 @@ theorem transcriptKL_eq_sum_expectedQueryCount_mul [Fintype Q] [DecidableEq Q]
 
 end QueryTree
 
-/-- **Lemma A.1 (Le Cam's Two-Point Lemma for finite distributions, `\label{lem:lecam}`)**:
+/-- **Lemma A.1 (Le Cam's Two-Point Lemma for finite distributions)**:
 if $\theta_0, \theta_1 \in \Theta$ satisfy $\forall \hat{\theta} \in \hat{\Theta},
 L(\theta_0, \hat{\theta}) + L(\theta_1, \hat{\theta}) \ge \Delta$ with nonnegative losses under
 sample distributions $P_0, P_1 \ge 0$ summing to $1$ on a finite sample space $\Omega$, then for
@@ -601,7 +599,7 @@ theorem leCam_two_point_pmf {Ω Θ Θ_hat : Type*} [Fintype Ω]
   · linarith [le_max_left (∑ ω : Ω, P₀ ω * L θ₀ (est ω)) (∑ ω : Ω, P₁ ω * L θ₁ (est ω)),
       le_max_right (∑ ω : Ω, P₀ ω * L θ₀ (est ω)) (∑ ω : Ω, P₁ ω * L θ₁ (est ω))]
 
-/-- **Lemma A.2 (Bretagnolle–Huber Inequality for finite distributions, `\label{lem:bh}`)**:
+/-- **Lemma A.2 (Bretagnolle–Huber Inequality for finite distributions)**:
 for any two positive probability mass functions $P, Q > 0$ summing to $1$ on a finite sample space
 $\Omega$,
 $$\mathsf{TV}(P, Q) = \frac{1}{2} \sum_{\omega \in \Omega} |P(\omega) - Q(\omega)|
@@ -709,7 +707,7 @@ namespace QueryTree
 
 variable {Q α : Type*}
 
-/-- **Lemma A.1 (Le Cam's Two-Point Lemma for `QueryTree`, `\label{lem:lecam}`)**:
+/-- **Lemma A.1 (Le Cam's Two-Point Lemma for `QueryTree`)**:
 for any adaptive binary query tree `T : QueryTree Q α`, parameters $\theta_0, \theta_1 \in \Theta$
 with query environments $\nu_0, \nu_1 : Q \to [0, 1]$, and loss
 $L : \Theta \to \alpha \to \mathbb{R}$ satisfying $L(\theta_0, y) \ge 0$, $L(\theta_1, y) \ge 0$,
@@ -730,7 +728,7 @@ theorem leCam_two_point (T : QueryTree Q α) {Θ : Type*} (L : Θ → α → ℝ
     (T.prob_nonneg hν₀) (T.prob_nonneg hν₁) (T.sum_prob_eq_one ν₀) (T.sum_prob_eq_one ν₁)
     (fun ω ↦ hL₀ (T.output ω)) (fun ω ↦ hL₁ (T.output ω)) hsep
 
-/-- Specialization of Le Cam's two-point lemma (`\label{lem:lecam}`) to $0$-$1$ estimation error
+/-- Specialization of Le Cam's two-point lemma to $0$-$1$ estimation error
 probability (`QueryTree.errorProb`) when two instances have distinct target values
 $y_0 \neq y_1$. -/
 theorem leCam_two_point_errorProb [DecidableEq α] (T : QueryTree Q α)
@@ -746,13 +744,14 @@ theorem leCam_two_point_errorProb [DecidableEq α] (T : QueryTree Q α)
     dsimp only [L]
     by_cases hy0 : y = y₀
     · subst hy0; simp [hne]
-    · simp [hy0]; split_ifs <;> norm_num
+    · simp only [hy0, ne_eq, Bool.false_eq_true, ↓reduceIte, not_false_eq_true]
+      split_ifs <;> norm_num
   have h := T.leCam_two_point L false true 1 hν₀ hν₁
     (fun y ↦ by dsimp only [L]; split_ifs <;> norm_num)
     (fun y ↦ by dsimp only [L]; split_ifs <;> norm_num) hsep
   simpa [L] using h
 
-/-- **Lemma A.2 (Bretagnolle–Huber Inequality for `QueryTree`, `\label{lem:bh}`)**:
+/-- **Lemma A.2 (Bretagnolle–Huber Inequality for `QueryTree`)**:
 for any adaptive binary query tree `T : QueryTree Q α` and query environments
 $\nu, \mu : Q \to (0, 1)$,
 $$T.\mathrm{transcriptTV}\ \nu\ \mu \le
@@ -771,11 +770,11 @@ theorem leCam_bretagnolle_huber_errorProb [DecidableEq α] (T : QueryTree Q α)
       (1 / 2) * (T.errorProb ν₀ y₀ + T.errorProb ν₁ y₁) ∧
     (1 / 2) * (T.errorProb ν₀ y₀ + T.errorProb ν₁ y₁) ≤
       max (T.errorProb ν₀ y₀) (T.errorProb ν₁ y₁) := by
-  have hν₀_icc : ∀ q, ν₀ q ∈ Set.Icc 0 1 := fun q ↦ ⟨(hν₀ q).1.le, (hν₀ q).2.le⟩
-  have hν₁_icc : ∀ q, ν₁ q ∈ Set.Icc 0 1 := fun q ↦ ⟨(hν₁ q).1.le, (hν₁ q).2.le⟩
+  have hν₀_icc : ∀ q, ν₀ q ∈ Set.Icc 0 1 := fun q ↦ ⟨(hν₀ q).left.le, (hν₀ q).right.le⟩
+  have hν₁_icc : ∀ q, ν₁ q ∈ Set.Icc 0 1 := fun q ↦ ⟨(hν₁ q).left.le, (hν₁ q).right.le⟩
   have hlecam := T.leCam_two_point_errorProb hν₀_icc hν₁_icc hne
   have hbh := T.transcriptTV_le_one_sub_half_exp_neg_transcriptKL hν₀ hν₁
-  exact ⟨by linarith [hlecam.1], hlecam.2⟩
+  exact ⟨by linarith [hlecam.left], hlecam.right⟩
 
 /-- If two query environments $\nu, \mu : Q \to \mathbb{R}$ agree on all queries $q' \neq q$, then
 on any transcript $\omega$ of `T : QueryTree Q α` that queries $q$ zero times
@@ -791,10 +790,10 @@ theorem prob_eq_of_queryCount_eq_zero [DecidableEq Q]
     rcases ω with ωF | ωT
     · simp only [queryCount, Nat.add_eq_zero_iff, ite_eq_right_iff, one_ne_zero,
         imp_false] at hzero
-      simp only [prob, h_other q₀ hzero.1, ihF hzero.2]
+      simp only [prob, h_other q₀ hzero.left, ihF hzero.right]
     · simp only [queryCount, Nat.add_eq_zero_iff, ite_eq_right_iff, one_ne_zero,
         imp_false] at hzero
-      simp only [prob, h_other q₀ hzero.1, ihT hzero.2]
+      simp only [prob, h_other q₀ hzero.left, ihT hzero.right]
 
 private lemma transcriptTV_le_one (T : QueryTree Q α)
     {ν μ : Q → ℝ} (hν : ∀ q, ν q ∈ Set.Icc 0 1) (hμ : ∀ q, μ q ∈ Set.Icc 0 1) :
@@ -828,14 +827,14 @@ theorem transcriptTV_le_expectedQueryCount [DecidableEq Q]
       simp only [↓reduceIte]
       have htv1 := (node q₀ onFalse onTrue).transcriptTV_le_one hν hμ
       have hF_nn : 0 ≤ (1 - ν q₀) * onFalse.expectedQueryCount ν q₀ :=
-        mul_nonneg (sub_nonneg.mpr (hν q₀).2) (onFalse.expectedQueryCount_nonneg hν q₀)
+        mul_nonneg (sub_nonneg.mpr (hν q₀).right) (onFalse.expectedQueryCount_nonneg hν q₀)
       have hT_nn : 0 ≤ ν q₀ * onTrue.expectedQueryCount ν q₀ :=
-        mul_nonneg (hν q₀).1 (onTrue.expectedQueryCount_nonneg hν q₀)
+        mul_nonneg (hν q₀).left (onTrue.expectedQueryCount_nonneg hν q₀)
       linarith
     · simp only [hq, ↓reduceIte, zero_add]
       have hq₀_eq : ν q₀ = μ q₀ := h_other q₀ hq
-      have h1_nn : 0 ≤ 1 - ν q₀ := sub_nonneg.mpr (hν q₀).2
-      have h0_nn : 0 ≤ ν q₀ := (hν q₀).1
+      have h1_nn : 0 ≤ 1 - ν q₀ := sub_nonneg.mpr (hν q₀).right
+      have h0_nn : 0 ≤ ν q₀ := (hν q₀).left
       have htv_eq :
           (node q₀ onFalse onTrue).transcriptTV ν μ =
             (1 - ν q₀) * onFalse.transcriptTV ν μ + ν q₀ * onTrue.transcriptTV ν μ := by
@@ -866,7 +865,7 @@ theorem transcriptTV_le_expectedQueryCount [DecidableEq Q]
 
 end QueryTree
 
-/-- Measure-theoretic Bretagnolle–Huber inequality (`\label{lem:bh}`), connecting total variation
+/-- Measure-theoretic Bretagnolle–Huber inequality, connecting total variation
 distance `MeasureTheory.tvDist μ ν` to `InformationTheory.klDiv μ ν` for general probability
 measures. -/
 theorem bretagnolle_huber_measure {Ω : Type*} [MeasurableSpace Ω] (μ ν : Measure Ω)
@@ -1007,13 +1006,13 @@ private lemma sq_div_three_le_bennett_one_add {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1
     δ ^ 2 / 3 ≤ (1 + δ) * Real.log (1 + δ) - δ := by
   let f : ℝ → ℝ := fun y ↦ (1 + y) * Real.log (1 + y) - y - y ^ 2 / 3
   have hcont : ContinuousOn f (Set.Icc 0 1) := fun y hy ↦ by
-    have h1y : (1 + y : ℝ) ≠ 0 := by linarith [hy.1]
+    have h1y : (1 + y : ℝ) ≠ 0 := by linarith [hy.left]
     exact ((((continuousAt_const.add continuousAt_id).mul
       ((continuousAt_const.add continuousAt_id).log h1y)).sub continuousAt_id).sub
         ((continuousAt_id.pow 2).div_const 3)).continuousWithinAt
   have hderiv : ∀ y ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt f (Real.log (1 + y) - 2 * y / 3) y := by
     intro y hy
-    have h1y : 0 < 1 + y := by linarith [hy.1]
+    have h1y : 0 < 1 + y := by linarith [hy.left]
     have hd1 : HasDerivAt (fun z : ℝ ↦ 1 + z) 1 y := (hasDerivAt_id y).const_add 1
     have hdlog : HasDerivAt (fun z : ℝ ↦ Real.log (1 + z)) (1 / (1 + y)) y := by
       simpa [one_div] using hd1.log h1y.ne'
@@ -1036,9 +1035,10 @@ private lemma sq_div_three_le_bennett_one_add {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1
     · rw [interior_Icc]
       intro y hy
       rw [(hderiv y hy).deriv]
-      have hlog := two_mul_div_add_le_log_one_add hy.1.le
+      have hlog := two_mul_div_add_le_log_one_add hy.left.le
       have hdiv : 2 * y / 3 ≤ 2 * y / (2 + y) :=
-        div_le_div_of_nonneg_left (by linarith [hy.1]) (by linarith [hy.1]) (by linarith [hy.2])
+        div_le_div_of_nonneg_left (by linarith [hy.left]) (by linarith [hy.left])
+          (by linarith [hy.right])
       linarith
   have h0 : f 0 = 0 := by simp [f]
   have hge := hmono ⟨le_rfl, zero_le_one⟩ ⟨hδ0, hδ1⟩ hδ0
@@ -1046,8 +1046,8 @@ private lemma sq_div_three_le_bennett_one_add {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1
   dsimp only [f] at hge
   linarith
 
-/-- **Lemma A.4, Clause 1 (Multiplicative Chernoff Bound for $\mathrm{Binom}(n, p)$,
-`\label{lemma:chernoff}`)**: for $Z \sim \mathrm{Binom}(n, p)$ and $\delta \in [0, 1]$,
+/-- **Lemma A.4, Clause 1 (Multiplicative Chernoff Bound for $\mathrm{Binom}(n, p)$)**: for $Z \sim
+\mathrm{Binom}(n, p)$ and $\delta \in [0, 1]$,
 $$\mathbb{P}\left(Z \ge (1 + \delta) n p\right) \le \exp\left(-\frac{\delta^2 n p}{3}\right).$$ -/
 theorem chernoff_binom_multiplicative (n : ℕ) (p : unitInterval) {δ : ℝ}
     (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) :
@@ -1165,8 +1165,8 @@ theorem chernoff_binom_kl_threshold (n : ℕ) (p : unitInterval) {q : ℝ}
             rw [ht_eq, hinv_log, InformationTheory.binaryKLDiv_def]
             ring
 
-/-- **Lemma A.4, Clause 2 (Additive KL Chernoff Bound for $\mathrm{Binom}(n, p)$,
-`\label{lemma:chernoff}`)**: for $Z \sim \mathrm{Binom}(n, p)$ with $p \in (0, 1)$ and
+/-- **Lemma A.4, Clause 2 (Additive KL Chernoff Bound for $\mathrm{Binom}(n, p)$)**: for $Z \sim
+\mathrm{Binom}(n, p)$ with $p \in (0, 1)$ and
 $\epsilon \ge 0$ such that $p + \epsilon \le 1$,
 $$\mathbb{P}\left(Z \ge n (p + \epsilon)\right) \le
   \exp\left(-n D_{\mathsf{KL}}(p + \epsilon \| p)\right).$$ -/

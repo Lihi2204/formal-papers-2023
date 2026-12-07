@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Tim Stokes, "Ehresmann-Schein-Nambooripad theorems for classes of biunary
-   semigroups", arXiv:2305.08064 (v1), https://arxiv.org/abs/2305.08064.
+   semigroups", arXiv:2305.08064 (v2), https://arxiv.org/abs/2305.08064.
    Copyright (c) 2023 Tim Stokes, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -20,7 +20,7 @@ Symmetric pseudoproducts $\otimes$ on `(TC4)` categories with biaction, characte
 associativity of $\otimes$ via `(TC7)` and `(TC7')`, and Ehresmann–Schein–Nambooripad category
 isomorphisms for cat-semigroups satisfying the match-up conditions, DRC-semigroups, and
 cat-semigroups satisfying the strong match-up conditions via `(SMU)`, following Tim Stokes
-(`arXiv:2305.08064v1`, Subsections 4.3 and 4.4).
+(`arXiv:2305.08064v2`, Subsections 4.3 and 4.4).
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ cat-semigroups satisfying the strong match-up conditions via `(SMU)`, following 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.08064v1`):
+- `main.tex` (`arXiv:2305.08064v2`):
   - Subsection 4.3 (`\label{lrequal}`, `(TC7')`, and DRC specialization, lines 812–908):
     `Papers.arxiv_2305_08064.BiactionCategory.leftPseudoproduct_eq_rightPseudoproduct_of_isTC4`,
     `Papers.arxiv_2305_08064.BiactionCategory.pseudoproduct`,

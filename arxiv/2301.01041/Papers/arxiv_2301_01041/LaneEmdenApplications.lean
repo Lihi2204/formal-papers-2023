@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes under standard Lean axioms the chemical-engineering and physiological
 applications of scalar generalised Lane–Emden initial and boundary value problems from Section
-3.2.1 of Seiler and Seiss (`arXiv:2301.01041v1`):
+3.2.1 of Seiler and Seiss (`arXiv:2301.01041v2`):
 
 1. **Flockerzi–Sundmacher power-law catalyst model**: global existence, uniqueness among
    $[0, 1]$-valued solutions, strict positivity, and monotonicity on $[0, 1]$ for

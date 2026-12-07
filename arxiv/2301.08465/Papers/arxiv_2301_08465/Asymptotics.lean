@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Colin Tang, "Hinged-rulers fold in
-   $2-\Theta(\frac{1}{2^{n/4}})$", arXiv:2301.08465 (v1), https://arxiv.org/abs/2301.08465v1.
+   $2-\Theta(\frac{1}{2^{n/4}})$", arXiv:2301.08465 (v2), https://arxiv.org/abs/2301.08465v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ bound (`le_fit_of_ge_three`) to establish the two-sided quantitative estimates
 ## Source correspondence
 
 Formalizes the headline asymptotic bound `p_n = 2 - Θ(1 / 2^(n / 4))` stated in the title,
-abstract, and Section 1 (`stepcover.tex:22, 29, 87-95`) of Colin Tang (`arXiv:2301.08465v1`).
+abstract, and Section 1 (`stepcover.tex:22, 29, 87-95`) of Colin Tang (`arXiv:2301.08465v2`).
 
 ## Formalization Notes
 

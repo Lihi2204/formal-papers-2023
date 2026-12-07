@@ -19,8 +19,8 @@ import Mathlib.Analysis.MeanInequalitiesPow
 # Whole-Space Compact Embeddings of the Weighted Space $\mathbb{E}$
 
 Uniform exterior tail control (`Claim` in Section 4.1, `main.tex:911-973`) and whole-space compact
-embeddings `Theorem \ref{comp1}` (`\mathbb{E} \hookrightarrow L^{\widehat{G}_x}(\mathbb{R}^d)`) and
-`Theorem \ref{compact}` (`\mathbb{E} \hookrightarrow L^{\widehat{A}_x}(\mathbb{R}^d)` under `(G_1)`
+embeddings `Theorem 1.2` (`\mathbb{E} \hookrightarrow L^{\widehat{G}_x}(\mathbb{R}^d)`) and
+`Theorem 1.3` (`\mathbb{E} \hookrightarrow L^{\widehat{A}_x}(\mathbb{R}^d)` under `(G_1)`
 or `(G_2)`) from Section 4 of Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`).
 
 ## Main declarations
@@ -32,12 +32,12 @@ or `(G_2)`) from Section 4 of Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`)
 
 ## Source correspondence
 
-Formalizes `Theorem \ref{comp1}` and `Theorem \ref{compact}` (`main.tex:339-364`, `897-1059`).
+Formalizes `Theorem 1.2` and `Theorem 1.3` (`main.tex:339-364`, `897-1059`).
 
 ## Formalization Notes
 
-* `Theorem \ref{comp1}` and `Theorem \ref{compact}` inherit `(A_1)`, `(\mathcal{B}_f)`, and
-  `s * g^+ < d` from `Theorem \ref{thm2}` and `Theorem \ref{thm1}`.
+* `Theorem 1.2` and `Theorem 1.3` inherit `(A_1)`, `(\mathcal{B}_f)`, and
+  `s * g^+ < d` from `Theorem 2.13` and `Theorem 1.1`.
 -/
 
 namespace Papers.arxiv_2302_09073
@@ -48,7 +48,7 @@ open scoped ENNReal NNReal Real RealInnerProductSpace
 noncomputable section
 public section
 
-/-! ### 1. `Theorem \ref{comp1}`: compact embedding into $L^{\widehat{G}_x}(\mathbb{R}^d)$ -/
+/-! ### 1. `Theorem 1.2`: compact embedding into $L^{\widehat{G}_x}(\mathbb{R}^d)$ -/
 
 private lemma isCompactOperator_of_seq_precompact {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -205,7 +205,7 @@ theorem coeFn_weightedDiagEmbeddingCLM {d : ℕ} {s : ℝ}
   MusielakOrliczSpace.coeFn_toMusielakOrliczSpace
     (memGenMusielakOrlicz_diagTrace_volume_of_weighted hV₁ u).1
 
-/-- `Claim` in the proof of `Theorem \ref{comp1}` (`main.tex:911-973`): for any norm-bounded
+/-- `Claim` in the proof of `Theorem 1.2` (`main.tex:911-973`): for any norm-bounded
 sequence `u_n` in `\mathbb{E}` and any `ε > 0`, there exists a ball radius `r > 0` such that
 `∫_{B_r(0)^c} \widehat{G}_x(u_n(x)) dx < ε` uniformly for all `n`. -/
 theorem thm_comp1_claim {d : ℕ} {s : ℝ}
@@ -235,7 +235,7 @@ theorem thm_comp1_claim {d : ℕ} {s : ℝ}
   let M_pos : ℝ := max 1 M
   have hM_pos : 0 < M_pos := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
   have hu_le : ∀ n, ‖u n‖ ≤ M_pos := fun n ↦ (hM n).trans (le_max_right _ _)
-  -- Uniform weighted modular bound from Lemma \ref{lem33}
+  -- Uniform weighted modular bound from Lemma 4.1
   let K_V : ℝ := max 1 (simonenkoUpper gMinus gPlus M_pos)
   have hKV_pos : 0 < K_V := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
   have hV_mod : ∀ n, Integrable (fun x ↦ V x * diagTrace G x ‖u n x‖) volume ∧
@@ -250,7 +250,7 @@ theorem thm_comp1_claim {d : ℕ} {s : ℝ}
     refine ⟨hi, ((lem33 h hV.1 (u n)).2.trans ?_).trans (le_max_right _ _)⟩
     exact simonenkoUpper_mono_nonneg h.hg_pos h.hg_le (u n).weightedSubspaceNorm_nonneg
       ((u n).weightedSubspaceNorm_le_norm.trans (hu_le n))
-  -- Uniform critical conjugate modular bound from Theorem \ref{thm1}(1) and Lemma \ref{lem2}(3)
+  -- Uniform critical conjugate modular bound from Theorem 1.1(1) and Lemma 2.10(3)
   let T_sob := toFractionalMusielakSobolevCLM (d := d) (s := s) (G := G) hV.1
   let T_crit := criticalWholeSpaceEmbeddingCLM h hs_hi hbf ha1
   have hsc_star := h.hasUniformScalingBounds_univ.diagTrace_univ.fracSobolevConjugate
@@ -447,7 +447,7 @@ theorem thm_comp1_claim {d : ℕ} {s : ℝ}
     linarith
   exact (hset_le.trans hset_maj).trans_lt hmaj_eval
 
-/-- Weak-to-strong convergence in `Theorem \ref{comp1}` (`main.tex:899-980`): every norm-bounded
+/-- Weak-to-strong convergence in `Theorem 1.2` (`main.tex:899-980`): every norm-bounded
 sequence `u_n ⇀ u₀` in `\mathbb{E}` converges strongly to `u₀` in `L^{\widehat{G}_x}(\mathbb{R}^d)`.
 -/
 theorem tendsto_weightedDiagEmbeddingCLM_of_weak_tendsto_of_bdd {d : ℕ} {s : ℝ}
@@ -599,7 +599,7 @@ theorem tendsto_weightedDiagEmbeddingCLM_of_weak_tendsto_of_bdd {d : ℕ} {s : �
   rw [Real.dist_eq, sub_zero, abs_of_nonneg hnn, ← hsplit]
   linarith [htail n]
 
-/-- `Theorem \ref{comp1}` (`main.tex:339-341`, proved at `main.tex:898-980`): under `(g_1)-(g_5)`,
+/-- `Theorem 1.2` (`main.tex:339-341`, proved at `main.tex:898-980`): under `(g_1)-(g_5)`,
 `(\mathcal{B}_f)`, `(A_1)`, `s * g^+ < d`, and `(V_1)-(V_2)`, the embedding
 `\mathbb{E} ↪ L^{\widehat{G}_x}(\mathbb{R}^d)` is injective and compact. -/
 theorem thm_comp1 {d : ℕ} {s : ℝ}
@@ -640,9 +640,9 @@ theorem thm_comp1 {d : ℕ} {s : ℝ}
     exact h1.symm.trans (h3.trans h2)
   simpa [Measure.restrict_univ] using hae_vol
 
-/-! ### 2. `Theorem \ref{compact}`: compact embedding into $L^{\widehat{A}_x}(\mathbb{R}^d)$ -/
+/-! ### 2. `Theorem 1.3`: compact embedding into $L^{\widehat{A}_x}(\mathbb{R}^d)$ -/
 
-/-- Unified pointwise ε-interpolation under `(G_1)` (`\eqref{mla1}`) or `(G_2)` (`\eqref{mla2}`):
+/-- Unified pointwise ε-interpolation under `(G_1)` or `(G_2)` (`main.tex:349-355`):
 for every `η > 0`, there exists `M_η > 0` such that
 `\widehat{A}_x(t) ≤ M_η * \widehat{G}_x(t) + η * \widehat{G}_x^*(t)` for all `x ∈ ℝ^d` and `t ∈ ℝ`.
 -/
@@ -914,7 +914,7 @@ theorem coeFn_weightedSubcriticalEmbeddingCLM {d : ℕ} {s : ℝ}
     simpa [Measure.restrict_univ] using coeFn_toFractionalMusielakSobolevCLM hV₁ u
   exact h1.trans h2
 
-/-- Weak-to-strong convergence in `Theorem \ref{compact}` (`main.tex:987-1058`): every norm-bounded
+/-- Weak-to-strong convergence in `Theorem 1.3` (`main.tex:987-1058`): every norm-bounded
 sequence `u_n ⇀ u₀` in `\mathbb{E}` converges strongly to `u₀` in `L^{\widehat{A}_x}(\mathbb{R}^d)`
 under `(G_1)` or `(G_2)`. -/
 theorem tendsto_weightedSubcriticalEmbeddingCLM_of_weak_tendsto_of_bdd {d : ℕ} {s : ℝ}
@@ -960,7 +960,7 @@ theorem tendsto_weightedSubcriticalEmbeddingCLM_of_weak_tendsto_of_bdd {d : ℕ}
   have hM'_pos : 0 < M' := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
   have hw_le : ∀ n, ‖w n‖ ≤ M' := fun n ↦
     ((norm_sub_le (u n) u₀).trans (add_le_add (hM n) le_rfl)).trans (le_max_right _ _)
-  -- Strong convergence in L^{\widehat{G}_x}(ℝ^d) from Theorem \ref{comp1}
+  -- Strong convergence in L^{\widehat{G}_x}(ℝ^d) from Theorem 1.2
   have hG_lim := tendsto_weightedDiagEmbeddingCLM_of_weak_tendsto_of_bdd h hs_hi hbf ha1 hV
     ⟨M, hM⟩ hw
   have hG_mod0 : Tendsto (fun n ↦ ∫ x, diagTrace G x ‖w n x‖ ∂volume) atTop (𝓝 0) := by
@@ -1057,10 +1057,10 @@ theorem tendsto_weightedSubcriticalEmbeddingCLM_of_weak_tendsto_of_bdd {d : ℕ}
   rw [Real.dist_eq, sub_zero, abs_of_nonneg hnn]
   linarith
 
-/-- `Theorem \ref{compact}` (`main.tex:344-364`, proved at `main.tex:981-1059`): under
+/-- `Theorem 1.3` (`main.tex:344-364`, proved at `main.tex:981-1059`): under
 `(g_1)-(g_5)`, `(\mathcal{B}_f)`, `(A_1)`, `s * g^+ < d`, `(V_1)-(V_2)`, and `\widehat{A}_x`
-satisfying `(\mathcal{B}_f)`, `\eqref{cA}`, `\eqref{2eq60}` (`\widehat{A}_x ≺≺ \widehat{G}_x^*`),
-and `(G_1)` (`\eqref{mla1}`) or `(G_2)` (`\eqref{mla2}`), the embedding
+satisfying `(\mathcal{B}_f)`, `(1.1)`, `(1.2)` (`\widehat{A}_x ≺≺ \widehat{G}_x^*`),
+and `(G_1)` or `(G_2)` (`main.tex:349-355`), the embedding
 `\mathbb{E} ↪ L^{\widehat{A}_x}(\mathbb{R}^d)` is injective and compact. -/
 theorem thm_compact {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}

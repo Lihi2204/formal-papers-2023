@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Orozco López, "Deformed Newton's
    $(s,t)$-Binomial Series and Generating Functions of Generalized Central Binomial Coefficients
-   and Generalized Catalan Numbers", arXiv:2306.07431 (v1), https://arxiv.org/abs/2306.07431.
+   and Generalized Catalan Numbers", arXiv:2306.07431 (v3), https://arxiv.org/abs/2306.07431.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module formalizes Section 2.3 (Examples 2–3 and Proposition 3, lines 270–307) of Ronald
 Orozco López, *Deformed Newton's $(s,t)$-Binomial Series and Generating Functions of Generalized
-Central Binomial Coefficients and Generalized Catalan Numbers* (`arXiv:2306.07431v1`).
+Central Binomial Coefficients and Generalized Catalan Numbers* (`arXiv:2306.07431v3`).
 
 ## Main declarations
 

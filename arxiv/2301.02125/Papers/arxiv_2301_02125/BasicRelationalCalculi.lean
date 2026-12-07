@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander V. Gheorghiu, David J. Pym,
-   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v1,
-   https://arxiv.org/abs/2301.02125v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v3,
+   https://arxiv.org/abs/2301.02125v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ Formalizes the simplified modal relational calculus $\mathrm{RK}$, the Section 5
 condition and Example 5.14 (both for modal logic $K$ with its generated relational calculus and for
 $\mathrm{RK}$), and faithfulness/adequacy of propositional encodings for basic relational calculi
 from Section 5 of Alexander V. Gheorghiu and David J. Pym, *Defining Logical Systems via Algebraic
-Constraints on Proofs* (`arXiv:2301.02125v1`). Companion boundary counterexamples are proved in
+Constraints on Proofs* (`arXiv:2301.02125v3`). Companion boundary counterexamples are proved in
 `RelationalCalculusCounterexamples.lean`.
 
 ## Main declarations
@@ -70,12 +70,12 @@ Constraints on Proofs* (`arXiv:2301.02125v1`). Companion boundary counterexample
 
 ## Formalization Notes
 
-- **Premise of $\bot_{\mathrm{R}}$ in Figure 7 (`arXiv:2301.02125v1`, Section 5.2, Figure 7
+- **Premise of $\bot_{\mathrm{R}}$ in Figure 7 (`arXiv:2301.02125v3`, Section 5.2, Figure 7
   )**: Rule $\bot_{\mathrm{R}}$ prints premise
   $\bot, \Pi \triangleright \Sigma, \bot$ for conclusion $\Pi \triangleright \Sigma, (x : \bot)$,
   which together with $\bot_{\mathrm{L}}$ derives $\emptyset \triangleright (x : \bot)$
   (`rkLitBotR_unsound` in `RelationalCalculusCounterexamples.lean`).
-- **Right-comma and left-semicolon rules in Figure 7 for Example 5.14 (`arXiv:2301.02125v1`,
+- **Right-comma and left-semicolon rules in Figure 7 for Example 5.14 (`arXiv:2301.02125v3`,
   Section 5.2, Figure 7 , and Section 5.3, Example 5.14, lines 1294–1296)**:
   Figure 7 omits right-comma $,_{\mathrm{R}}$ and left-semicolon $;_{\mathrm{L}}$ rules while
   permitting arbitrary meta-formulas $\Phi$ in $\mathrm{ax}$, so in `RKProves` the sequents
@@ -87,7 +87,7 @@ Constraints on Proofs* (`arXiv:2301.02125v1`). Companion boundary counterexample
   calculus `RelationalCalculusProves (modalKTheoryFull A V)` and `G3cProves` satisfy the
   data-constructor condition unconditionally (`modalKR_satisfiesMultisetDataConstructorCondition`,
   `modalKG3c_satisfiesDataConstructorCondition`).
-- **World-invariance in propositional encoding adequacy (`arXiv:2301.02125v1`, Section 5.3,
+- **World-invariance in propositional encoding adequacy (`arXiv:2301.02125v3`, Section 5.3,
   Definitions 5.16–5.17 and Theorem 5.18 )**: Adequacy of
   `BasicRelationalCalculus.encode` requires `BasicRelationalCalculus.IsWorldInvariant`
   (`nonWorldInvBasicCalc_not_adequate` in `RelationalCalculusCounterexamples.lean`).

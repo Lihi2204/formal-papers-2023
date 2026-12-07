@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Piotr Bialas, Zdzislaw Burda, Desmond A.
-   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v1),
+   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v3),
    https://arxiv.org/abs/2307.14472, DOI: https://doi.org/10.1103/PhysRevE.108.064108. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Convex.Deriv
 # Thermodynamic Limit of Zeta-Urn Partition Function, R\'enyi Entropy, and Divergence
 
 Formalizes the rigorous thermodynamic limits as `S → ∞` and `N S / S → r ∈ (0, 1)` from
-*R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v1`):
+*R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v3`):
 
 * `tendsto_log_zetaUrnZ_div`: exact saddle-point/condensed thermodynamic potential limit
   `(1 / S) log Z_{S, N S}(β) → φ(β, r)` (`Eq. (phi)`) for all `β : ℝ` and `r ∈ (0, 1)` via a
@@ -49,7 +49,7 @@ Formalizes the rigorous thermodynamic limits as `S → ∞` and `N S / S → r �
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.14472v1`):
+* `main.tex` (`arXiv:2307.14472v3`):
   - Eqs. `(\ref{dlimit})`, `(\ref{phi})` (`L199-L228`): `tendsto_log_zetaUrnZ_div`.
   - Eqs. `(\ref{hphi})`--`(\ref{h1})` (`L232-L256`): `tendsto_zetaUrnRenyi_zero_div`,
     `tendsto_zetaUrnRenyi_ofReal_div`, `tendsto_zetaUrnRenyi_one_div`,

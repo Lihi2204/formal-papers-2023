@@ -21,12 +21,12 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the rate-independent processes application in Section 4 of Marius Buliga,
 *Dissipation and the information content of the deviation from hamiltonian dynamics*
-(`arXiv:2304.14158v1`, Version: 27.04.2023), over general locally convex topological dual pairs
+(`arXiv:2304.14158v2`, Version: 27.04.2023), over general locally convex topological dual pairs
 with convex lower semicontinuous positively 1-homogeneous dissipation potentials `f`:
 
 * Support set `C = {z'' | ∀ z, ω(z, z'') ≤ f(z)}`, polar `f^{*R}_ω = χ_C`, and separable
-  bipotential `b_ω(z, z', z'') = f(z') + χ_C(z'')` (`\label{supportset}`, `main.tex:585-598`).
-* Rate-independent gap set and dynamical inclusion (`\label{dynhom}`,
+  bipotential `b_ω(z, z', z'') = f(z') + χ_C(z'')` (Eq. (20), `main.tex:585-598`).
+* Rate-independent gap set and dynamical inclusion (Eqs. (21)–(22),
   `main.tex:600-607`) on locally convex dual pairs.
 * Temperedness for `f ≥ 0`, rate-independent dissipation functional (`main.tex:609`), and
   Theorem 3.4 specializations (`main.tex:610`).
@@ -393,7 +393,7 @@ theorem energy_balance_real_rateIndependent
     simp only [hmem τ hτ, ↓reduceIte, add_zero, EReal.toReal_coe]
   rwa [hdiss] at he
 
-/-- **General minimal dissipation principle (Theorem 3.4 (b), `\ref{mindiss}`, `main.tex:610`)**
+/-- **General minimal dissipation principle (Theorem 3.4 (b), Eq. (16), `main.tex:610`)**
 for a rate-independent dissipative solution, including the time-derivative term
 `-\int_0^t ∂H/∂t(c(τ), τ) dτ`. -/
 theorem minimal_dissipation_principle_rateIndependent

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Oshin, Hassan Almubarak, Evangelos A.
-   Theodorou, "Differentiable Robust Model Predictive Control", arXiv:2308.08426v2,
-   https://arxiv.org/abs/2308.08426v2. Original paper copyright (c) 2023 the author(s), licensed
+   Theodorou, "Differentiable Robust Model Predictive Control", arXiv:2308.08426v3,
+   https://arxiv.org/abs/2308.08426v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Normed.Operator.Basic
 Banach- and Hilbert-space operator perturbation bounds, implicit Jacobian estimate error bounds,
 stagewise sensitivity recursion, and stagewise causal Jacobian estimate error bounds from Section
 3.3 and Appendix H of Oshin, Almubarak, and Theodorou, *Differentiable Robust Model Predictive
-Control* (`arXiv:2308.08426v2`), verified under standard Lean axioms.
+Control* (`arXiv:2308.08426v3`), verified under standard Lean axioms.
 
 ## Main declarations
 

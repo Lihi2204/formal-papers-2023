@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takayuki Ishizaki, Taichi Ichimura,
    Takahiro Kawaguchi, Yuichiro Yano, Yuko Hanado, "Higher-Order Allan Variance for Atomic
-   Clocks of Arbitrary Order: Mathematical Foundation", arXiv:2302.05556 (v1),
+   Clocks of Arbitrary Order: Mathematical Foundation", arXiv:2302.05556 (v3),
    https://arxiv.org/abs/2302.05556, DOI: https://doi.org/10.1088/1681-7575/ad02fe. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Polynomial.Basic
 /-!
 # Higher-Order Allan Variance, Analytical Expression, and Time-Independence Criterion
 
-Formalization of Section IV (`\label{sec:highallan}`) of `arXiv:2302.05556v1`
+Formalization of Section IV (`\label{sec:highallan}`) of `arXiv:2302.05556v3`
 (`manuscript4.0.tex`, lines 669–1249) under standard Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ Formalization of Section IV (`\label{sec:highallan}`) of `arXiv:2302.05556v1`
 
 ## Source correspondence
 
-Corresponds to `arXiv:2302.05556v1` (`manuscript4.0.tex`,
+Corresponds to `arXiv:2302.05556v3` (`manuscript4.0.tex`,
 Section IV, lines 669–1249):
 - Section IV.A (`\label{def:hoaver}`, `\eqref{eq:hoallan}`, lines 697–745):
   `higherOrderAllanVar`, `higherOrderAllanVar_two`, `higherOrderAllanVar_three`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott Pesme, Nicolas Flammarion,
-   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v1),
+   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v2),
    https://arxiv.org/abs/2304.00488. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 
 This module develops the convex-analytic and linear-algebraic foundations for Algorithm 1
 (`Sections/intuition.tex` and `Appendix/appendix.tex` Section D.1) of Scott Pesme and Nicolas
-Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks* (`arXiv:2304.00488v1`):
+Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks* (`arXiv:2304.00488v2`):
 
 - Sign-constrained cone `algConstraintSet`, equicorrelation set `equicorrSet`, KKT optimality
   characterization `isMinOn_algConstraintSet_iff_kkt`, support-minimization consequence

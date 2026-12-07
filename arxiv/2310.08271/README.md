@@ -1,8 +1,10 @@
-# Variant Codes Based on A Special Polynomial Ring and Their Fast Computations (`arXiv:2310.08271v1`)
+# Variant Codes Based on A Special Polynomial Ring and Their Fast Computations (`arXiv:2310.08271v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Reference source: Leilei Yu, Yunghsiang S. Han, Jiasheng Yuan, Zhongpei Zhang, *"Variant Codes Based on A Special Polynomial Ring and Their Fast Computations"*, `arXiv:2310.08271v1` (`main_arxiv.tex`).
+Reference source: Leilei Yu, Yunghsiang S. Han, Jiasheng Yuan, Zhongpei Zhang, *"Variant Codes Based on A Special Polynomial Ring and Their Fast Computations"*, `arXiv:2310.08271v2` (`main_arxiv.tex`).
 
 Both items below are proof-step discrepancies in Section V-A; neither affects the corresponding theorem statements (`\label{cons:2}` and `\label{cons:3}`), both of which are proved faithfully under all stated hypotheses in `Papers/arxiv_2310_08271/Constructions.lean`.
 
@@ -33,14 +35,14 @@ Both items below are proof-step discrepancies in Section V-A; neither affects th
 - **Title**: *Variant Codes Based on A Special Polynomial Ring and Their Fast Computations*
 - **Author(s)**: Leilei Yu, Yunghsiang S. Han, Jiasheng Yuan, Zhongpei Zhang
 - **Copyright**: Copyright © 2023 Leilei Yu, Yunghsiang S. Han, Jiasheng Yuan, Zhongpei Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.08271 (`arXiv:2310.08271v1`); DOI: https://doi.org/10.1109/TCOMM.2024.3383849; arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2310.08271 (`arXiv:2310.08271v2`); DOI: https://doi.org/10.1109/TCOMM.2024.3383849; arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Summary & Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical definitions, lemmas, theorems, constructions, fast syndrome algorithms, and asymptotic XOR complexity proofs in `main_arxiv.tex` (`arXiv:2310.08271v1`).
+This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical definitions, lemmas, theorems, constructions, fast syndrome algorithms, and asymptotic XOR complexity proofs in `main_arxiv.tex` (`arXiv:2310.08271v2`).
 
 All declarations live in `namespace Papers.arxiv_2310_08271`, build upon shared upstream carriers (`TauCeti.LinearArrayCode`, `TauCeti.IsMDSArrayCode`, `TauCeti.BinaryCyclicRing`, `TauCeti.circLift`, `Nat.popcount`, `Finset.equivBitIndices`, `Matrix.vandermonde`), and depend **only on standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems.
 
@@ -48,7 +50,7 @@ All declarations live in `namespace Papers.arxiv_2310_08271`, build upon shared 
 
 - **Mathematical results**: Every compiled definition (Definitions 1–4), lemma (Lemmas 1–5), theorem (Theorems 1–4), explicit construction (Constructions 1–3 and the `r = 3` V-ESIP case), Remarks 1–4, fast syndrome correctness (`vetbrFastSyndrome_eq_vetbrSyndrome`, `vesip4FastSyndrome_eq_vesip4Syndrome`), and asymptotic XOR complexity limits (`vetbr_asymptotic_xor_tendsto`, `vesip4_asymptotic_xor_tendsto`) is formalized and proved under standard Lean axioms.
 - **Figures & empirical evaluations**: Figures 1–2 (`fig:0`, `fig:1`, files `BR.eps`, `gRDP.eps`) are illustrative schematic diagrams of the classical Blaum–Roth and generalized RDP layouts, while Figures 3–4 (`fig:3`, `fig:4`, files `127.eps`, `251.eps`) and Section V-C plot/tabulate empirical XOR counts for concrete code parameters alongside asymptotic comparisons; these empirical figures are outside the deductive theorem inventory.
-- **Proof-step formalization notes**: Two localized proof-step claims in `arXiv:2310.08271v1` (`main_arxiv.tex:933` in Construction 2's proof and `main_arxiv.tex:989-1000` in Construction 3's proof) fail at boundary columns (`j = 0`, respectively `j = n - 1` or `k = n - 1`), while both theorem statements remain mathematically true and are proved via the amended case analyses. See `## Formalization Notes`.
+- **Proof-step formalization notes**: Two localized proof-step claims in `arXiv:2310.08271v2` (`main_arxiv.tex:933` in Construction 2's proof and `main_arxiv.tex:989-1000` in Construction 3's proof) fail at boundary columns (`j = 0`, respectively `j = n - 1` or `k = n - 1`), while both theorem statements remain mathematically true and are proved via the amended case analyses. See `## Formalization Notes`.
 
 ## Module Map
 

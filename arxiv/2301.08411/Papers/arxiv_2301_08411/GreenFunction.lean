@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongzhichao Wan, Jieao Zhu, Linglong Dai,
    "Can Continuous Aperture MIMO Achieve Much Better Performance than Discrete MIMO?",
-   arXiv:2301.08411 (v1), https://arxiv.org/abs/2301.08411. Public domain dedication under CC0
+   arXiv:2301.08411 (v3), https://arxiv.org/abs/2301.08411. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Section 2.1: Free-Space Dyadic and Scalar Green's Functions
 
-This module formalizes Section 2.1 (eqs. (3) and (5)) of Wan–Zhu–Dai (`arXiv:2301.08411v1`) under
+This module formalizes Section 2.1 (eqs. (3) and (5)) of Wan–Zhu–Dai (`arXiv:2301.08411v3`) under
 standard Lean axioms:
 
 - **Dyadic Green's matrix** (`helmholtzPotential`, `dyadicGreen`): differential consistency

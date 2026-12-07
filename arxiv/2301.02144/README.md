@@ -1,14 +1,16 @@
 # `arxiv-2301.02144` — A Direct and New Construction of Near-Optimal Multiple ZCZ Sequence Sets
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of:
 
-> Nishant Kumar, Sudhan Majhi, and Ashish K. Upadhyay, *A Direct and New Construction of Near-Optimal Multiple ZCZ Sequence Sets*, `arXiv:2301.02144v1` (`main.tex`).
+> Nishant Kumar, Sudhan Majhi, and Ashish K. Upadhyay, *A Direct and New Construction of Near-Optimal Multiple ZCZ Sequence Sets*, `arXiv:2301.02144v2` (`main.tex`).
 
 ## Formalization Notes
 
 The notes below record two minor statement discrepancies identified while formalizing
 Nishant Kumar, Sudhan Majhi, and Ashish K. Upadhyay, *A Direct and New Construction of Near-Optimal
-Multiple ZCZ Sequence Sets*, `arXiv:2301.02144v1` (`main.tex`),
+Multiple ZCZ Sequence Sets*, `arXiv:2301.02144v2` (`main.tex`),
 together with their formal counterexamples on genuine carriers satisfying all standing paper
 assumptions and their amended formulations in `Papers.arxiv_2301_02144.Errata` and
 `Papers.arxiv_2301_02144.ProposedConstruction`.
@@ -17,7 +19,7 @@ assumptions and their amended formulations in `Papers.arxiv_2301_02144.Errata` a
 
 ### 1. Section III, Theorem 1 (`\label{th1}`, Equation (12) `\label{eq:13}`, lines 275–289): Half-Period Scaling of $h$ for Even Moduli $q > 2$
 
-- **Source location (`arXiv:2301.02144v1`)**:
+- **Source location (`arXiv:2301.02144v2`)**:
   Section II-B (`main.tex` line 190) states the standing assumption that $q$ is an even integer not
   less than $2$, with primitive root $\omega = \exp(2\pi\sqrt{-1}/q)$. In Section III, Theorem 1
   (`main.tex` lines 277–287), $h(x_m, \dots, x_{m+k+1})$ is defined in Equation (11) with binary
@@ -66,7 +68,7 @@ assumptions and their amended formulations in `Papers.arxiv_2301_02144.Errata` a
 
 ### 2. Section III, Theorem 1 (`\label{th1}`, Equation (11), lines 277–281): Summation Index Bounds in $h$
 
-- **Source location (`arXiv:2301.02144v1`)**:
+- **Source location (`arXiv:2301.02144v2`)**:
   In Section II-D, Lemma 3 (`\label{l3}`, Equation (9), `main.tex` lines 261–263), the Boolean
   function $h$ on $k + 2$ variables is defined as
   $$h = \sum_{\beta=1}^{k+1} c_\beta x_\beta x_0 + \sum_{1 \le \mu < \nu \le k} d_{\mu\nu} x_\mu x_\nu + \sum_{\alpha=0}^{k+1} e_\alpha x_\alpha + e',$$
@@ -111,14 +113,14 @@ assumptions and their amended formulations in `Papers.arxiv_2301_02144.Errata` a
 - **Title**: *A Direct and New Construction of Near-Optimal Multiple ZCZ Sequence Sets*
 - **Authors**: Nishant Kumar, Sudhan Majhi, and Ashish K. Upadhyay
 - **Copyright**: Copyright © 2023 Nishant Kumar, Sudhan Majhi, and Ashish K. Upadhyay (retained under the source license)
-- **Source**: [https://arxiv.org/abs/2301.02144](https://arxiv.org/abs/2301.02144), formalized version `arXiv:2301.02144v1` (`main.tex`)
+- **Source**: [https://arxiv.org/abs/2301.02144](https://arxiv.org/abs/2301.02144), formalized version `arXiv:2301.02144v2` (`main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided without warranties of any kind, as described in Section 5 of the `CC BY 4.0` legal code ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2301_02144.lean` and `Papers/arxiv_2301_02144/`, together with `Papers/arxiv_2301_02144/README.md`, are an AI-generated Lean 4 formalization and mathematical documentation adapted from the `arXiv:2301.02144v1` preprint. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2301_02144.lean` and `Papers/arxiv_2301_02144/`, together with `Papers/arxiv_2301_02144/README.md`, are an AI-generated Lean 4 formalization and mathematical documentation adapted from the `arXiv:2301.02144v2` preprint. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-- **Unconditional verification under standard Lean axioms**: Every mathematical definition, lemma, theorem, corollary, remark, graphical construction, and concrete example in `arXiv:2301.02144v1` (Sections I–IV) is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2301_02144`, built directly on canonical `Mathlib` and `PaperLib` carriers (`InformationTheory.GolayComplementary.{aperiodicCrossCorr, aperiodicAutoCorr, phaseRoot, pAryDigits, ofPAryDigits, ebfZModSeq, ebfComplexSeq, IsGolayComplementaryFamily}`, `Matrix.aperiodicCrossCorrSum`, `InformationTheory.{IsCCC, IsMultipleCCC}`, `Fin.cyclicShift`, `Matrix.periodicCrossCorr2D`, and `ZMod.periodicCrossCorr`). No `megatheorem`s or open-conjecture hypotheses are used.
+- **Unconditional verification under standard Lean axioms**: Every mathematical definition, lemma, theorem, corollary, remark, graphical construction, and concrete example in `arXiv:2301.02144v2` (Sections I–IV) is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2301_02144`, built directly on canonical `Mathlib` and `PaperLib` carriers (`InformationTheory.GolayComplementary.{aperiodicCrossCorr, aperiodicAutoCorr, phaseRoot, pAryDigits, ofPAryDigits, ebfZModSeq, ebfComplexSeq, IsGolayComplementaryFamily}`, `Matrix.aperiodicCrossCorrSum`, `InformationTheory.{IsCCC, IsMultipleCCC}`, `Fin.cyclicShift`, `Matrix.periodicCrossCorr2D`, and `ZMod.periodicCrossCorr`). No `megatheorem`s or open-conjecture hypotheses are used.
 - **Empirical simulation section (Section V)**: Section V (`main.tex` lines 455–469) describes Monte-Carlo bit-error-rate (BER) simulations over an additive white Gaussian noise (AWGN) channel and contains no formal mathematical theorems.
 - **Statement discrepancies and repairs**: Two minor statement discrepancies in Section III (`\label{th1}`, Equations (11) and (12) `\label{eq:13}`) — namely the $\frac{q}{2}$ half-period scaling of the binary Boolean function $h$ for even moduli $q > 2$ and the summation index bounds in Equation (11) — are documented in `## Formalization Notes` and formalized with genuine-carrier counterexamples (including non-vacuity witnesses for all standing hypotheses) and adjusted formulations in `Papers.arxiv_2301_02144.Errata`.
 

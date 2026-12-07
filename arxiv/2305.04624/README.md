@@ -1,5 +1,7 @@
 # Spectral Properties of the Rhaly Operator on Weighted Null Sequence Spaces and Operator Ideals (`arXiv:2305.04624v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing Arnab Patra, Jyoti Rani, and Sanjay Kumar Mahto, *Spectral properties of the Rhaly operator on weighted null sequence spaces and associated operator ideals* (`arXiv:2305.04624v1`, compiled source `Manuscript.tex`), together with compiling counterexamples satisfying all standing assumptions of the manuscript and the repaired Lean 4 statements.

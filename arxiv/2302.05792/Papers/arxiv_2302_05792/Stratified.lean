@@ -63,7 +63,7 @@ abbrev succTotalSequent : RHLSequent succSig where
 /-- A 1-element finite structure over `succSig` with empty successor relation. -/
 abbrev succInitStruct : RHLStructure.{0, 0, 0} succSig where
   carrier _ := Unit
-  interp _ _ := False
+  interp _ := ∅
 
 /-- Every weakly free model of the non-surjective successor-totality theory over the 1-element
 structure `succInitStruct` has an infinite carrier (`main.tex:370`). -/
@@ -75,7 +75,7 @@ theorem nonSurjective_no_finite_weaklyFree_model (F : RHLStructure.{0, 0, 0} suc
   have hF_ext := ((isWeaklyFree_iff _ _ _ _).mp hF).2
   let N : RHLStructure.{0, 0, 0} succSig :=
     { carrier := fun _ ↦ ℕ
-      interp := fun () t ↦ t ⟨1, by decide⟩ = t ⟨0, by decide⟩ + 1 }
+      interp := fun () ↦ { t | t ⟨1, by decide⟩ = t ⟨0, by decide⟩ + 1 } }
   have hN_sat : SatisfiesTheory N [succTotalSequent] := by
     rw [satisfiesTheory_iff]
     intro seq hseq
@@ -91,7 +91,7 @@ theorem nonSurjective_no_finite_weaklyFree_model (F : RHLStructure.{0, 0, 0} suc
       map_rel := fun _ _ h ↦ False.elim h }
   obtain ⟨h, hh⟩ := hF_ext N hN_sat f
   have hstep : ∀ x : F.carrier (), ∃ y : F.carrier (),
-      F.interp () (fun i : Fin 2 ↦ if i.1 = 0 then x else y) := by
+      ((fun i : Fin 2 ↦ if i.1 = 0 then x else y) : Tuple succSig F.carrier ()) ∈ F.interp () := by
     intro x
     have hseq := (satisfiesTheory_iff _ _).mp hF_sat succTotalSequent List.mem_cons_self
     have hprem : SatisfiesFormula F (fun _ : Fin 1 ↦ x) succTotalSequent.premise := by
@@ -116,10 +116,12 @@ theorem nonSurjective_no_finite_weaklyFree_model (F : RHLStructure.{0, 0, 0} suc
     induction n with
     | zero => exact congrFun (congrFun (congrArg RHLHom.toFun hh) ()) ()
     | succ n ih =>
-      have hrel : F.interp () (fun i : Fin 2 ↦ if i.1 = 0 then chain n else chain (n + 1)) :=
+      have hrel :
+          ((fun i : Fin 2 ↦ if i.1 = 0 then chain n else chain (n + 1)) :
+            Tuple succSig F.carrier ()) ∈ F.interp () :=
         (hstep (chain n)).choose_spec
       have hmap := h.map_rel () _ hrel
-      dsimp only [N] at hmap
+      change h.toFun () (chain (n + 1)) = h.toFun () (chain n) + 1 at hmap
       simpa [ih] using hmap
   have hinj : Function.Injective chain := by
     intro m n hmn
@@ -788,7 +790,8 @@ theorem mem_retractTheory_iff (seq : RHLSequent retractSig) :
     seq ∈ retractTheory ↔
       seq = retractFTotal ∨ seq = retractGTotal ∨ seq = retractAx ∨
       seq = retractFFunc ∨ seq = retractGFunc := by
-  simp only [retractTheory, List.mem_cons, List.not_mem_nil, or_false]
+  change seq ∈ [retractFTotal, retractGTotal, retractAx, retractFFunc, retractGFunc] ↔ _
+  simp only [List.mem_cons, List.not_mem_nil, or_false]
 
 /-- Mapping over `retractTheory` produces the five mapped sequents in order. -/
 theorem retractTheory_map {β : Type*} (f : RHLSequent retractSig → β) :

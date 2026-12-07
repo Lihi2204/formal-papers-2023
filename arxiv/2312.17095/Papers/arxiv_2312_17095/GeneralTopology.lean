@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import Papers.arxiv_2312_17095.Distributivity
 # General cs-Topologies
 
 Formalization of Section 8 ("General $\mathrm{cs}$-topologies") of Iosif Petrakis,
-"Topologies of open complemented subsets" (`arXiv:2312.17095v1`, lines 3607–3793):
+"Topologies of open complemented subsets" (`arXiv:2312.17095v2`, lines 3607–3793):
 `CSTopology` and $(\mathrm{csTop}_3')$, bundled `CSSpace`, indiscrete/discrete/Sierpiński and
 standard-topology bridges, closed/clopen/total-clopen algebras (`CompField`, Type (I)
 `SwapAlgebra`, `BooleanAlgebra`), $\mathrm{cs}$-continuity and $(\mathbf{csTop}, \mathbf{csCont})$,

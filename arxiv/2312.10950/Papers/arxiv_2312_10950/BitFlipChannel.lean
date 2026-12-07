@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanwen Yao, Waleed Abu Laban, Christian
    Häger, Alexandre Graell i Amat, Henry D. Pfister, "Belief Propagation Decoding of Quantum
-   LDPC Codes with Guided Decimation", arXiv:2312.10950 (v1), https://arxiv.org/abs/2312.10950v1.
+   LDPC Codes with Guided Decimation", arXiv:2312.10950 (v2), https://arxiv.org/abs/2312.10950v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes Section 2.4 and Section 4.2 of Yao, Abu Laban, Häger, Graell i Amat,
 and Pfister, *Belief Propagation Decoding of Quantum LDPC Codes with Guided Decimation*
-(`arXiv:2312.10950v1`), under standard Lean axioms on top of the CSS syndrome API of
+(`arXiv:2312.10950v2`), under standard Lean axioms on top of the CSS syndrome API of
 `Papers.arxiv_2312_10950.StabilizerCodes` (`classicalSyndrome`, `syndromeCoset`, `hammingNorm`).
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import Papers.arxiv_2305_19338.Minimization
 # Two-Point Reduction and Three-Type Classification of Minimizers
 
 This module proves that for `k ≥ 3`, `F_{k,m}` attains its minimum on `M_φ` at a measure
-supported on at most two points, formalizes Lemma `\ref{measuretypes}` of `arXiv:2305.19338v1`
+supported on at most two points, formalizes Lemma `\ref{measuretypes}` of `arXiv:2305.19338v2`
 (Section 3, lines 549–614) under standard Lean axioms, and deduces the three-type reduction
 used in Sections 4–6.
 
@@ -54,9 +54,9 @@ used in Sections 4–6.
 
 ## Source correspondence
 
-* Section 3 (`arXiv:2305.19338v1`, lines 549–551): `exists_twoPointProb_isMinOn_F_km`.
-* Section 3 (`arXiv:2305.19338v1`, lines 550–608): `measuretypes`, `measuretypes_symm`.
-* Section 3 (`arXiv:2305.19338v1`, lines 609–615): `twoPointProb_min_dichotomy`,
+* Section 3 (`arXiv:2305.19338v2`, lines 549–551): `exists_twoPointProb_isMinOn_F_km`.
+* Section 3 (`arXiv:2305.19338v2`, lines 550–608): `measuretypes`, `measuretypes_symm`.
+* Section 3 (`arXiv:2305.19338v2`, lines 609–615): `twoPointProb_min_dichotomy`,
   `forall_F_km_pos_of_three_types`.
 
 ## Formalization Notes

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Francisca Vasconcelos, Emmanouil-Vasileios
    Vlatakis-Gkaragkounis, Panayotis Mertikopoulos, Georgios Piliouras, Michael I. Jordan, "A
    Quadratic Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games", arXiv:2311.10859
-   (v1), https://arxiv.org/abs/2311.10859, DOI: https://doi.org/10.22331/q-2025-05-06-1737.
+   (v2), https://arxiv.org/abs/2311.10859, DOI: https://doi.org/10.22331/q-2025-05-06-1737.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,11 +26,11 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Analysis.Matrix.GramFactorization
 
 /-!
-# Structural Properties of Quantum Zero-Sum Games (`arXiv:2311.10859v1`)
+# Structural Properties of Quantum Zero-Sum Games (`arXiv:2311.10859v2`)
 
 This module establishes the core structural and variational properties of finite-valued quantum
 zero-sum games from Vasconcelos–Vlatakis-Gkaragkounis–Mertikopoulos–Piliouras–Jordan (*A Quadratic
-Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games*, `arXiv:2311.10859v1`, Section 2,
+Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games*, `arXiv:2311.10859v2`, Section 2,
 Section 4, Appendix A, and Appendix C), proved under standard Lean axioms:
 
 - **Complex matrix differentiation (Appendix A)**: trace orthogonality of symmetric and

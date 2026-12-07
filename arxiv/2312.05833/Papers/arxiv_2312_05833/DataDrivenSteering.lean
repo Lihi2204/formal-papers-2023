@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Pilipovsky, Panagiotis Tsiotras,
-   "Data-Driven Robust Covariance Control for Uncertain Linear Systems", arXiv:2312.05833 (v1),
+   "Data-Driven Robust Covariance Control for Uncertain Linear Systems", arXiv:2312.05833 (v2),
    https://arxiv.org/abs/2312.05833. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 # Data-Driven Mean and Covariance Steering for Uncertain Linear Systems
 
 This module formalizes Section 3 and Appendix A of Joshua Pilipovsky and Panagiotis Tsiotras,
-*Data-Driven Robust Covariance Control for Uncertain Linear Systems* (`arXiv:2312.05833v1`), in
+*Data-Driven Robust Covariance Control for Uncertain Linear Systems* (`arXiv:2312.05833v2`), in
 standard Lean axioms:
 
 1. **Behavioral Data Matrices, Persistence of Excitation, and Gain Parameterization**:

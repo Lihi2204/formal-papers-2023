@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mads J. Damgaard, "Self-adjointness of a
-   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v1),
+   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v4),
    https://arxiv.org/abs/2311.12870. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes support absorption for cutoff annihilation operators
 $\hat A^{R'-}_n$, $L^2$ vanishing of the infrared creation strip as $a \to \infty$, and smooth
 compact-support $L^2$ density in each sector Hilbert space from Sections 6 and 8 of Mads J.
 Damgaard, *Self-adjointness of a simplified Dirac interaction operator without any cutoffs*
-(`arXiv:2311.12870v1`), proved under standard Lean axioms.
+(`arXiv:2311.12870v4`), proved under standard Lean axioms.
 
 ## Main declarations and source correspondence
 

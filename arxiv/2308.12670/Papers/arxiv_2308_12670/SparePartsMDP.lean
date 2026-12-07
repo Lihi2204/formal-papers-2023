@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Collin Drent, Melvin Drent, Geert-Jan van
    Houtum, "Optimal data pooling for shared learning in maintenance operations",
-   arXiv:2308.12670 (v1), https://arxiv.org/abs/2308.12670v1. Original paper copyright (c) 2023
+   arXiv:2308.12670 (v2), https://arxiv.org/abs/2308.12670v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,13 +12,13 @@ public import Papers.arxiv_2308_12670.BayesianModel
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
-# Bayesian Spare Parts Inventory MDP, Value Convexity, and Decomposition (`arXiv:2308.12670v1`)
+# Bayesian Spare Parts Inventory MDP, Value Convexity, and Decomposition (`arXiv:2308.12670v2`)
 
 Formalization of the multi-warehouse Bayesian spare parts inventory MDP of Section 6, Theorem 2,
 and Proposition 4
 (`\label{valueConvex}`, Appendix A.5 `\label{proofConvex}` and A.6 `\label{optPolicyProof}`) of
 Collin Drent, Melvin Drent, and Geert-Jan van Houtum, *Optimal data pooling for shared learning in
-maintenance operations* (`arXiv:2308.12670v1`, `paper.tex`) under
+maintenance operations* (`arXiv:2308.12670v2`, `paper.tex`) under
 standard Lean axioms.
 
 ## Formalization Notes

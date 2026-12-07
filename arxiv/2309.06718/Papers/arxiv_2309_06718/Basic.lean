@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Wang, Xiangru Xu, "Immersion and
    Invariance-based Disturbance Observer and Its Application to Safe Control", arXiv:2309.06718
-   (v1), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import PaperLib.Analysis.ODE.LyapunovComparison
 
 Foundational Euclidean vector–matrix calculus, global uniform ultimate boundedness bridges,
 control-affine safe-set and disturbance-observer dynamics, nonlinear input/disturbance vector
-relative degrees, and disturbance-regularity assumptions for `arXiv:2309.06718v1`, proved under
+relative degrees, and disturbance-regularity assumptions for `arXiv:2309.06718v2`, proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -74,7 +74,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2309.06718v1`):
+From `main.tex` (`arXiv:2309.06718v2`):
 * Section I, Notation (lines 120–122): Euclidean $2$-norm on `EuclideanSpace ℝ (Fin n)`, Frobenius
   norm on `Matrix (Fin n) (Fin m) ℝ` (`Matrix.Norms.Frobenius`), column extraction `matCol`,
   matrix–vector action `matMulVec`, Jacobian matrix `jacobianMat`, and canonical `gradient`.

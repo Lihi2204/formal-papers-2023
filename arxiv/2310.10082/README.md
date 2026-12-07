@@ -1,5 +1,7 @@
 # A Simple Uniformly Optimal Method without Line Search for Convex Optimization
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Auto-Conditioned Fast Gradient Method (AC-FGM) by Tianjiao Li and
 Guanghui Lan (`arXiv:2310.10082` v2, compiled TeX source `arxiv_20240816.tex`).
 
@@ -8,7 +10,7 @@ Guanghui Lan (`arXiv:2310.10082` v2, compiled TeX source `arxiv_20240816.tex`).
 - **Title**: *A simple uniformly optimal method without line search for convex optimization*
 - **Author(s)**: Tianjiao Li, Guanghui Lan
 - **Copyright**: Copyright © 2025 Tianjiao Li, Guanghui Lan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.10082 (`arXiv:2310.10082` v2, compiled source `arxiv_20240816.tex`); DOI: https://doi.org/10.1007/s10107-025-02250-z; *Mathematical Programming* (2025)
+- **Source**: https://arxiv.org/abs/2310.10082 (`arXiv:2310.10082v3` v2, compiled source `arxiv_20240816.tex`); DOI: https://doi.org/10.1007/s10107-025-02250-z; *Mathematical Programming* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

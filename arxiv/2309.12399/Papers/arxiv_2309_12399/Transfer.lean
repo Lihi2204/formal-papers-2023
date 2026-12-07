@@ -30,7 +30,7 @@ import TauCeti.ModelTheory.Algebra.OrderedRing.SignCondition
 /-!
 # Transfer of Mutually Unbiased Bases Across Real Closed Fields
 
-This module formalizes Section 6 (`\label{sec:other}`, `main.tex:240-269`), Section 7
+This module formalizes Section 6 (`main.tex:240-269`), Section 7
 (`main.tex:276`), and the Abstract (`main.tex:61`) of `arXiv:2309.12399`:
 
 - **Universal RCF transfer**: for every ordered real closed field `R`, `ExistsMUBOver R d k ↔
@@ -52,7 +52,7 @@ This module formalizes Section 6 (`\label{sec:other}`, `main.tex:240-269`), Sect
 
 - `Papers.arxiv_2309_12399.realAlgebraicSubfield`: the subfield of real algebraic numbers in
   `ℝ`.
-- `Papers.arxiv_2309_12399.IsDefinableReal`: parameter-free `L_or`-definability of a real
+- `Papers.arxiv_2309_12399.IsDefinableReal`: parameter-free `LOr`-definability of a real
   number in `ℝ`.
 - `Papers.arxiv_2309_12399.IsComputableReal`: existence of a computable rational approximation
   algorithm achieving precision `1 / (n + 1)` for every `n : ℕ`.
@@ -322,14 +322,14 @@ end RealAlgebraicNumbers
 
 section DefinableReals
 
-/-- A real number `r` is first-order definable (without parameters) in the ordered ring `(ℝ, L_or)`
-if `{![r]}` is `∅`-definable in `L_or` (`main.tex:61`). -/
+/-- A real number `r` is first-order definable (without parameters) in the ordered ring `(ℝ, LOr)`
+if `{![r]}` is `∅`-definable in `LOr` (`main.tex:61`). -/
 @[expose] def IsDefinableReal (r : ℝ) : Prop :=
   let _ := Ring.compatibleRingOfRing ℝ
   let _ := Language.orderStructure ℝ
-  (∅ : Set ℝ).Definable L_or ({fun _ : Fin 1 => r} : Set (Fin 1 → ℝ))
+  (∅ : Set ℝ).Definable LOr ({fun _ : Fin 1 => r} : Set (Fin 1 → ℝ))
 
-/-- Every real algebraic number is first-order definable in `(ℝ, L_or)` without parameters. -/
+/-- Every real algebraic number is first-order definable in `(ℝ, LOr)` without parameters. -/
 theorem isDefinableReal_of_isAlgebraic {r : ℝ} (hr : IsAlgebraic ℚ r) : IsDefinableReal r := by
   let _ := Ring.compatibleRingOfRing ℝ
   let _ := Language.orderStructure ℝ
@@ -434,7 +434,7 @@ theorem isDefinableReal_of_isAlgebraic {r : ℝ} (hr : IsAlgebraic ℚ r) : IsDe
   rw [hcomp, Formula.Realize, hreal_iff v]
   exact ⟨fun h => congrFun h 0, fun h => funext fun i => by rw [Fin.eq_zero i, h]⟩
 
-/-- Every parameter-free `L_or`-definable real number is algebraic over `ℚ` (via uniform RCF
+/-- Every parameter-free `LOr`-definable real number is algebraic over `ℚ` (via uniform RCF
 quantifier elimination and polynomial continuity). -/
 theorem isAlgebraic_of_isDefinableReal {r : ℝ} (hr : IsDefinableReal r) : IsAlgebraic ℚ r := by
   let _ := Ring.compatibleRingOfRing ℝ
@@ -442,7 +442,7 @@ theorem isAlgebraic_of_isDefinableReal {r : ℝ} (hr : IsDefinableReal r) : IsAl
   rw [IsDefinableReal, Set.definable_iff_exists_formula_sum] at hr
   obtain ⟨φ₀, hφ₀⟩ := hr
   let proj : (∅ : Set ℝ) ⊕ Fin 1 → Fin 1 := Sum.elim (fun y => False.elim y.2) id
-  let φ : L_or.Formula (Fin 1) := Formula.relabel proj φ₀
+  let φ : LOr.Formula (Fin 1) := Formula.relabel proj φ₀
   obtain ⟨ψ, hψ_qf, hψ⟩ := exists_isQF_realize_iff_of_isRealClosed.{0, 0} φ
   obtain ⟨m, p, Φ, hp⟩ := BoundedFormula.IsQF.exists_realize_iff_sign.{0, 0} hψ_qf
   have hsing : ∀ x : ℝ, Φ (fun i => SignType.sign
@@ -542,7 +542,7 @@ theorem isAlgebraic_of_isDefinableReal {r : ℝ} (hr : IsDefinableReal r) : IsAl
     rwa [heq]
   linarith
 
-/-- A real number is parameter-free `L_or`-definable in `ℝ` iff it is real algebraic. -/
+/-- A real number is parameter-free `LOr`-definable in `ℝ` iff it is real algebraic. -/
 theorem isDefinableReal_iff_isAlgebraic {r : ℝ} : IsDefinableReal r ↔ IsAlgebraic ℚ r :=
   ⟨isAlgebraic_of_isDefinableReal, isDefinableReal_of_isAlgebraic⟩
 

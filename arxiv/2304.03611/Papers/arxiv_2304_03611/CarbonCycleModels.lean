@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduardo R. Mendoza, Dylan Antonio SJ.
    Talabis, Editha C. Jose, Lauro L. Fontanil, "Absolute Concentration Robustness in Rank-One
-   Kinetic Systems", arXiv:2304.03611, https://arxiv.org/abs/2304.03611. Original paper
+   Kinetic Systems", arXiv:2304.03611v1, https://arxiv.org/abs/2304.03611v1. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Eduardo R. Mendoza, Dylan Antonio SJ.
 Talabis, Editha C. Jose, Lauro L. Fontanil, "Absolute Concentration Robustness in Rank-One
-Kinetic Systems", arXiv:2304.03611, https://arxiv.org/abs/2304.03611. Original paper
+Kinetic Systems", arXiv:2304.03611v1, https://arxiv.org/abs/2304.03611v1. Original paper
 copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,18 +33,18 @@ authors is implied. See README.md.
 -/
 
 /-!
-# Worked Pre-Industrial Carbon-Cycle Models (Examples 5.1.4 and 5.2.1)
+# Worked Pre-Industrial Carbon-Cycle Models (Examples 5.1.1 and 5.2.1)
 
 Formalization of the two pre-industrial carbon-cycle kinetic models in Section 5 of Eduardo R.
 Mendoza, Dylan Antonio SJ. Talabis, Editha C. Jose, and Lauro L. Fontanil, *Absolute Concentration
-Robustness in Rank-One Kinetic Systems* (`arXiv:2304.03611`):
+Robustness in Rank-One Kinetic Systems* (`arXiv:2304.03611v1`):
 
-1. **Example 5.1.4 (`schmitzNetwork`, `schmitzKinetics`, `schmitz_structural_properties`,
+1. **Example 5.1.1 (`schmitzNetwork`, `schmitzKinetics`, `schmitz_structural_properties`,
    `schmitz_equilibriaVariation_and_monostationary`)**:
    Schmitz's 6-species (`M₁, …, M₆`), 6-complex, 13-reaction pre-industrial carbon cycle
    PL-NDK model (`rank = 5 < 6` closed network, `deficiency = 0`, weakly reversible,
-   conservative): has no ACR species (`m_ACR = 0`), attains `v_+(N, K) = 1 > 1/6`, and is
-   monostationary.
+   conservative): for arbitrary positive rate constants `k : ↥schmitzNetwork.reactions → ℝ`,
+   has no ACR species (`m_ACR = 0`), attains `v_+(N, K) = 1 > 1/6`, and is monostationary.
 2. **Example 5.2.1 (`anderiesNetwork`, `anderies_structural_numbers`, `anderies_regime_analysis`)**:
    Anderies et al.'s 3-species (`A₁, A₂, A₃`), 6-complex, 4-reaction pre-industrial carbon cycle
    model (`rank = 2`, `deficiency = 1`), dynamically equivalent to a weakly reversible
@@ -53,31 +53,31 @@ Robustness in Rank-One Kinetic Systems* (`arXiv:2304.03611`):
    `m_ACR = 2`, `v_+ = 1/3`), and `R < 0` (`AND_<`, `v_+ = 1`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Dynamics
 
 namespace Papers.arxiv_2304_03611
 
-/-! ### 1. Example 5.1.4: Schmitz's Pre-Industrial Carbon Cycle Model -/
+/-! ### 1. Example 5.1.1: Schmitz's Pre-Industrial Carbon Cycle Model -/
 
 section SchmitzModel
 
 /-- Standard unit complex vector `e_i : Fin 6 → ℕ` for Schmitz's carbon cycle model. -/
-def unit6 (i : Fin 6) : Fin 6 → ℕ := fun j ↦ if j = i then 1 else 0
+@[expose] def unit6 (i : Fin 6) : Fin 6 → ℕ := fun j ↦ if j = i then 1 else 0
 
 /-- Directed reaction pair `e_i → e_j` in `Fin 6 → ℕ`. -/
-def schmitzEdge (i j : Fin 6) : (Fin 6 → ℕ) × (Fin 6 → ℕ) := (unit6 i, unit6 j)
+@[expose] def schmitzEdge (i j : Fin 6) : (Fin 6 → ℕ) × (Fin 6 → ℕ) := (unit6 i, unit6 j)
 
 /-- The 13 directed reactions of Schmitz's pre-industrial carbon cycle model. -/
-def schmitzReactions : Finset ((Fin 6 → ℕ) × (Fin 6 → ℕ)) :=
+@[expose] def schmitzReactions : Finset ((Fin 6 → ℕ) × (Fin 6 → ℕ)) :=
   {schmitzEdge 4 5, schmitzEdge 4 0, schmitzEdge 0 4, schmitzEdge 5 0,
    schmitzEdge 1 0, schmitzEdge 0 1, schmitzEdge 2 0, schmitzEdge 0 2,
    schmitzEdge 1 2, schmitzEdge 3 1, schmitzEdge 1 3, schmitzEdge 3 2,
    schmitzEdge 2 3}
 
 /-- Kinetic order entry `F_{r, j}` for Schmitz's PL-NDK carbon cycle model (Figure 1(b)). -/
-noncomputable def schmitzOrder (r : (Fin 6 → ℕ) × (Fin 6 → ℕ)) (j : Fin 6) : ℝ :=
+@[expose] noncomputable def schmitzOrder (r : (Fin 6 → ℕ) × (Fin 6 → ℕ)) (j : Fin 6) : ℝ :=
   if r = schmitzEdge 0 4 then (if j = 0 then (36 / 100 : ℝ) else 0)
   else if r = schmitzEdge 1 0 then (if j = 1 then (94 / 10 : ℝ) else 0)
   else if r = schmitzEdge 2 0 then (if j = 2 then (102 / 10 : ℝ) else 0)
@@ -91,8 +91,8 @@ private lemma unit6_injective : Function.Injective unit6 := by
   exact hji
 
 /-- Schmitz's 6-species, 6-complex, 13-reaction pre-industrial carbon cycle network
-(**Example 5.1.4**), with `M₁ = 0, M₂ = 1, M₃ = 2, M₄ = 3, M₅ = 4, M₆ = 5`. -/
-def schmitzNetwork : ReactionNetwork (Fin 6) where
+(**Example 5.1.1**), with `M₁ = 0, M₂ = 1, M₃ = 2, M₄ = 3, M₅ = 4, M₆ = 5`. -/
+@[expose] def schmitzNetwork : ReactionNetwork (Fin 6) where
   complexes := Finset.univ.image unit6
   reactions := schmitzReactions
   complexes_nonempty := ⟨unit6 0, Finset.mem_image.mpr ⟨0, Finset.mem_univ _, rfl⟩⟩
@@ -125,10 +125,14 @@ def schmitzNetwork : ReactionNetwork (Fin 6) where
     · exact ⟨unit6 0, Finset.mem_image.mpr ⟨0, Finset.mem_univ _, rfl⟩,
         Or.inl (by simp [schmitzReactions, schmitzEdge])⟩
 
-/-- Unit-rate power-law kinetics on `schmitzNetwork` with Schmitz's kinetic order matrix. -/
-noncomputable def schmitzKinetics : PowerLawKinetics schmitzNetwork where
-  rateConst := fun _ ↦ 1
-  rateConst_pos := fun _ ↦ one_pos
+theorem schmitzNetwork_reactions : schmitzNetwork.reactions = schmitzReactions := rfl
+
+/-- Power-law kinetics on `schmitzNetwork` with general positive rate constants `k` and
+Schmitz's kinetic order matrix (`schmitzOrder`). -/
+@[expose] noncomputable def schmitzKinetics (k : ↥schmitzNetwork.reactions → ℝ)
+    (hk : ∀ r, 0 < k r) : PowerLawKinetics schmitzNetwork where
+  rateConst := k
+  rateConst_pos := hk
   kineticOrder := fun r j ↦ schmitzOrder r.1 j
 
 private lemma schmitz_reachable_to_zero (i : Fin 6) :
@@ -172,8 +176,10 @@ private lemma schmitz_reachable_from_zero (i : Fin 6) :
       (.single (by simp [schmitzNetwork, schmitzReactions, schmitzEdge]))
 
 /-- Structural invariants of `schmitzNetwork`: `m = 6`, `n = 6`, `r = 13`, `l = 1`,
-weak reversibility, `rank = 5` (closed network), `deficiency = 0`, and non-RDK kinetics. -/
-theorem schmitz_structural_properties :
+weak reversibility, `rank = 5` (closed network), `deficiency = 0`, and non-RDK kinetics
+for any positive rate-constant assignment `k`. -/
+theorem schmitz_structural_properties (k : ↥schmitzNetwork.reactions → ℝ)
+    (hk : ∀ r, 0 < k r) :
     schmitzNetwork.numSpecies = 6 ∧
     schmitzNetwork.numComplexes = 6 ∧
     schmitzNetwork.numReactions = 13 ∧
@@ -181,7 +187,7 @@ theorem schmitz_structural_properties :
     schmitzNetwork.numLinkageClasses = 1 ∧
     schmitzNetwork.rank = 5 ∧
     schmitzNetwork.deficiency = 0 ∧
-    ¬ schmitzKinetics.IsReactantDetermined := by
+    ¬ (schmitzKinetics k hk).IsReactantDetermined := by
   have hm : schmitzNetwork.numSpecies = 6 := by simp [schmitzNetwork]
   have hn : schmitzNetwork.numComplexes = 6 := by
     rw [ReactionNetwork.numComplexes_def]
@@ -335,7 +341,7 @@ theorem schmitz_structural_properties :
     rw [e.finrank_eq, Module.finrank_pi, Fintype.card_fin]
   have hδ : schmitzNetwork.deficiency = 0 := by
     rw [ReactionNetwork.deficiency_def, hn, hl, hrank]
-  have hnot_rdk : ¬ schmitzKinetics.IsReactantDetermined := by
+  have hnot_rdk : ¬ (schmitzKinetics k hk).IsReactantDetermined := by
     intro hrdk
     have hr1 : schmitzEdge 0 4 ∈ schmitzNetwork.reactions := by
       simp [schmitzNetwork, schmitzReactions]
@@ -356,76 +362,90 @@ theorem schmitz_structural_properties :
     norm_num at heq
   exact ⟨hm, hn, hr, hwr, hl, hrank, hδ, hnot_rdk⟩
 
-private noncomputable def schmitzG (y : ℝ) : ℝ :=
-  Real.rpow y (94 / 10 : ℝ) + (3 / 2 : ℝ) * y
-private noncomputable def schmitzH (z : ℝ) : ℝ :=
-  Real.rpow z (102 / 10 : ℝ) + (1 / 2 : ℝ) * z
+private def schmitzRIdx : Fin 13 → ↥schmitzNetwork.reactions
+  | 0 => ⟨schmitzEdge 4 5, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 1 => ⟨schmitzEdge 4 0, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 2 => ⟨schmitzEdge 0 4, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 3 => ⟨schmitzEdge 5 0, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 4 => ⟨schmitzEdge 1 0, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 5 => ⟨schmitzEdge 0 1, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 6 => ⟨schmitzEdge 2 0, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 7 => ⟨schmitzEdge 0 2, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 8 => ⟨schmitzEdge 1 2, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 9 => ⟨schmitzEdge 3 1, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 10 => ⟨schmitzEdge 1 3, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 11 => ⟨schmitzEdge 3 2, by simp [schmitzNetwork, schmitzReactions]⟩
+  | 12 => ⟨schmitzEdge 2 3, by simp [schmitzNetwork, schmitzReactions]⟩
 
-private lemma schmitzG_strictMono : StrictMonoOn schmitzG (Set.Ici 0) := by
+private noncomputable def schmitzG (k₄ c₁ y : ℝ) : ℝ :=
+  k₄ * Real.rpow y (94 / 10 : ℝ) + c₁ * y
+
+private noncomputable def schmitzH (k₆ α z : ℝ) : ℝ :=
+  k₆ * Real.rpow z (102 / 10 : ℝ) + α * z
+
+private lemma schmitzG_strictMono {k₄ c₁ : ℝ} (hk₄ : 0 < k₄) (hc₁ : 0 < c₁) :
+    StrictMonoOn (schmitzG k₄ c₁) (Set.Ici 0) := by
   intro a ha b hb hab
   unfold schmitzG
   have h1 : Real.rpow a (94 / 10 : ℝ) < Real.rpow b (94 / 10 : ℝ) :=
     Real.rpow_lt_rpow ha hab (by norm_num)
-  linarith
+  nlinarith
 
-private lemma schmitzH_strictMono : StrictMonoOn schmitzH (Set.Ici 0) := by
+private lemma schmitzH_strictMono {k₆ α : ℝ} (hk₆ : 0 < k₆) (hα : 0 < α) :
+    StrictMonoOn (schmitzH k₆ α) (Set.Ici 0) := by
   intro a ha b hb hab
   unfold schmitzH
   have h1 : Real.rpow a (102 / 10 : ℝ) < Real.rpow b (102 / 10 : ℝ) :=
     Real.rpow_lt_rpow ha hab (by norm_num)
-  linarith
+  nlinarith
 
-private lemma schmitz_rate_of_edge {i j : Fin 6} (hmem : schmitzEdge i j ∈ schmitzReactions)
+private lemma schmitz_rate_of_edge (k : ↥schmitzNetwork.reactions → ℝ) (hk : ∀ r, 0 < k r)
+    {i j : Fin 6} (hmem : schmitzEdge i j ∈ schmitzReactions)
     (x : Fin 6 → ℝ) (hne04 : schmitzEdge i j ≠ schmitzEdge 0 4)
     (hne10 : schmitzEdge i j ≠ schmitzEdge 1 0)
     (hne20 : schmitzEdge i j ≠ schmitzEdge 2 0) :
-    schmitzKinetics.rate x ⟨schmitzEdge i j, hmem⟩ = x i := by
+    (schmitzKinetics k hk).rate x ⟨schmitzEdge i j, hmem⟩ = k ⟨schmitzEdge i j, hmem⟩ * x i := by
   rw [PowerLawKinetics.rate_apply]
-  simp only [schmitzKinetics, schmitzOrder, hne04, hne10, hne20, ↓reduceIte, one_mul]
+  simp only [schmitzKinetics, schmitzOrder, hne04, hne10, hne20, ↓reduceIte]
+  congr 1
   rw [Finset.prod_eq_single i
-    (fun k _ hk ↦ by simp [schmitzEdge, unit6, hk])
+    (fun m _ hm ↦ by simp [schmitzEdge, unit6, hm])
     (fun h ↦ absurd (Finset.mem_univ i) h)]
   simp [schmitzEdge, unit6]
 
-private lemma schmitz_speciesRate_coords (x : Fin 6 → ℝ) :
-    schmitzNetwork.speciesRate schmitzKinetics.rate x 0 =
-      x 4 + x 5 + Real.rpow (x 1) (94 / 10 : ℝ) + Real.rpow (x 2) (102 / 10 : ℝ) -
-        (Real.rpow (x 0) (36 / 100 : ℝ) + 2 * x 0) ∧
-    schmitzNetwork.speciesRate schmitzKinetics.rate x 1 =
-      x 0 + x 3 - (Real.rpow (x 1) (94 / 10 : ℝ) + 2 * x 1) ∧
-    schmitzNetwork.speciesRate schmitzKinetics.rate x 2 =
-      x 0 + x 1 + x 3 - (Real.rpow (x 2) (102 / 10 : ℝ) + x 2) ∧
-    schmitzNetwork.speciesRate schmitzKinetics.rate x 3 =
-      x 1 + x 2 - 2 * x 3 ∧
-    schmitzNetwork.speciesRate schmitzKinetics.rate x 4 =
-      Real.rpow (x 0) (36 / 100 : ℝ) - 2 * x 4 ∧
-    schmitzNetwork.speciesRate schmitzKinetics.rate x 5 =
-      x 4 - x 5 := by
-  let rOfIdx : Fin 13 → ↥schmitzNetwork.reactions
-    | 0 => ⟨schmitzEdge 4 5, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 1 => ⟨schmitzEdge 4 0, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 2 => ⟨schmitzEdge 0 4, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 3 => ⟨schmitzEdge 5 0, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 4 => ⟨schmitzEdge 1 0, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 5 => ⟨schmitzEdge 0 1, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 6 => ⟨schmitzEdge 2 0, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 7 => ⟨schmitzEdge 0 2, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 8 => ⟨schmitzEdge 1 2, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 9 => ⟨schmitzEdge 3 1, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 10 => ⟨schmitzEdge 1 3, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 11 => ⟨schmitzEdge 3 2, by simp [schmitzNetwork, schmitzReactions]⟩
-    | 12 => ⟨schmitzEdge 2 3, by simp [schmitzNetwork, schmitzReactions]⟩
-  have hrOfIdx_inj : Function.Injective rOfIdx := fun i j h ↦ by
-    have hv := congrArg Subtype.val h
-    fin_cases i <;> fin_cases j <;> first
-      | rfl
-      | exact False.elim (by
-          have h1 := unit6_injective (congrArg Prod.fst hv)
-          contradiction)
-      | exact False.elim (by
-          have h2 := unit6_injective (congrArg Prod.snd hv)
-          contradiction)
-  have huniv : (Finset.univ : Finset ↥schmitzNetwork.reactions) = Finset.univ.image rOfIdx := by
+private lemma schmitz_speciesRate_coords (k : ↥schmitzNetwork.reactions → ℝ) (hk : ∀ r, 0 < k r)
+    (x : Fin 6 → ℝ) :
+    let K := schmitzKinetics k hk
+    let k0 := k (schmitzRIdx 0); let k1 := k (schmitzRIdx 1); let k2 := k (schmitzRIdx 2)
+    let k3 := k (schmitzRIdx 3); let k4 := k (schmitzRIdx 4); let k5 := k (schmitzRIdx 5)
+    let k6 := k (schmitzRIdx 6); let k7 := k (schmitzRIdx 7); let k8 := k (schmitzRIdx 8)
+    let k9 := k (schmitzRIdx 9); let k10 := k (schmitzRIdx 10); let k11 := k (schmitzRIdx 11)
+    let k12 := k (schmitzRIdx 12)
+    schmitzNetwork.speciesRate K.rate x 0 =
+      k1 * x 4 + k3 * x 5 + k4 * Real.rpow (x 1) (94 / 10 : ℝ) +
+        k6 * Real.rpow (x 2) (102 / 10 : ℝ) -
+        (k2 * Real.rpow (x 0) (36 / 100 : ℝ) + (k5 + k7) * x 0) ∧
+    schmitzNetwork.speciesRate K.rate x 1 =
+      k5 * x 0 + k9 * x 3 - (k4 * Real.rpow (x 1) (94 / 10 : ℝ) + (k8 + k10) * x 1) ∧
+    schmitzNetwork.speciesRate K.rate x 2 =
+      k7 * x 0 + k8 * x 1 + k11 * x 3 -
+        (k6 * Real.rpow (x 2) (102 / 10 : ℝ) + k12 * x 2) ∧
+    schmitzNetwork.speciesRate K.rate x 3 =
+      k10 * x 1 + k12 * x 2 - (k9 + k11) * x 3 ∧
+    schmitzNetwork.speciesRate K.rate x 4 =
+      k2 * Real.rpow (x 0) (36 / 100 : ℝ) - (k0 + k1) * x 4 ∧
+    schmitzNetwork.speciesRate K.rate x 5 =
+      k0 * x 4 - k3 * x 5 := by
+  intro K k0 k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 k11 k12
+  have hrOfIdx_inj : Function.Injective schmitzRIdx := fun i j h ↦ by
+    have hv : (schmitzRIdx i).1 = (schmitzRIdx j).1 := congrArg Subtype.val h
+    have hf : ∀ a b : Fin 13,
+        (∀ k : Fin 6, (schmitzRIdx a).1.1 k = (schmitzRIdx b).1.1 k ∧
+          (schmitzRIdx a).1.2 k = (schmitzRIdx b).1.2 k) → a = b := by decide
+    exact hf i j fun k ↦
+      ⟨congrFun (congrArg Prod.fst hv) k, congrFun (congrArg Prod.snd hv) k⟩
+  have huniv :
+      (Finset.univ : Finset ↥schmitzNetwork.reactions) = Finset.univ.image schmitzRIdx := by
     ext ⟨r, hr⟩
     simp only [schmitzNetwork, schmitzReactions, mem_insert, mem_singleton] at hr
     simp only [Finset.mem_univ, Finset.mem_image, true_and, Subtype.ext_iff, true_iff]
@@ -444,93 +464,98 @@ private lemma schmitz_speciesRate_coords (x : Fin 6 → ℝ) :
     · exact ⟨10, rfl⟩
     · exact ⟨11, rfl⟩
     · exact ⟨12, rfl⟩
-  have hr2 : schmitzKinetics.rate x (rOfIdx 2) = Real.rpow (x 0) (36 / 100 : ℝ) := by
+  have hr2 : K.rate x (schmitzRIdx 2) = k2 * Real.rpow (x 0) (36 / 100 : ℝ) := by
     rw [PowerLawKinetics.rate_apply]
-    simp only [rOfIdx, schmitzKinetics, schmitzOrder, ↓reduceIte, one_mul]
+    simp only [K, schmitzRIdx, schmitzKinetics, schmitzOrder, ↓reduceIte, k2]
+    congr 1
     rw [Finset.prod_eq_single 0
       (fun j _ hj ↦ by simp [hj])
       (fun h ↦ absurd (Finset.mem_univ 0) h)]
     simp
-  have hr4 : schmitzKinetics.rate x (rOfIdx 4) = Real.rpow (x 1) (94 / 10 : ℝ) := by
+  have hr4 : K.rate x (schmitzRIdx 4) = k4 * Real.rpow (x 1) (94 / 10 : ℝ) := by
     have hne : schmitzEdge 1 0 ≠ schmitzEdge 0 4 := fun h ↦ by
       have := unit6_injective (congrArg Prod.fst h); contradiction
     rw [PowerLawKinetics.rate_apply]
-    simp only [rOfIdx, schmitzKinetics, schmitzOrder, hne, ↓reduceIte, one_mul]
+    simp only [K, schmitzRIdx, schmitzKinetics, schmitzOrder, hne, ↓reduceIte, k4]
+    congr 1
     rw [Finset.prod_eq_single 1
       (fun j _ hj ↦ by simp [hj])
       (fun h ↦ absurd (Finset.mem_univ 1) h)]
     simp
-  have hr6 : schmitzKinetics.rate x (rOfIdx 6) = Real.rpow (x 2) (102 / 10 : ℝ) := by
+  have hr6 : K.rate x (schmitzRIdx 6) = k6 * Real.rpow (x 2) (102 / 10 : ℝ) := by
     have hne1 : schmitzEdge 2 0 ≠ schmitzEdge 0 4 := fun h ↦ by
       have := unit6_injective (congrArg Prod.fst h); contradiction
     have hne2 : schmitzEdge 2 0 ≠ schmitzEdge 1 0 := fun h ↦ by
       have := unit6_injective (congrArg Prod.fst h); contradiction
     rw [PowerLawKinetics.rate_apply]
-    simp only [rOfIdx, schmitzKinetics, schmitzOrder, hne1, hne2, ↓reduceIte, one_mul]
+    simp only [K, schmitzRIdx, schmitzKinetics, schmitzOrder, hne1, hne2, ↓reduceIte, k6]
+    congr 1
     rw [Finset.prod_eq_single 2
       (fun j _ hj ↦ by simp [hj])
       (fun h ↦ absurd (Finset.mem_univ 2) h)]
     simp
-  have hr0 : schmitzKinetics.rate x (rOfIdx 0) = x 4 :=
-    schmitz_rate_of_edge _ x
+  have hr0 : K.rate x (schmitzRIdx 0) = k0 * x 4 :=
+    schmitz_rate_of_edge k hk _ x
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
-  have hr1 : schmitzKinetics.rate x (rOfIdx 1) = x 4 :=
-    schmitz_rate_of_edge _ x
+  have hr1 : K.rate x (schmitzRIdx 1) = k1 * x 4 :=
+    schmitz_rate_of_edge k hk _ x
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
-  have hr3 : schmitzKinetics.rate x (rOfIdx 3) = x 5 :=
-    schmitz_rate_of_edge _ x
+  have hr3 : K.rate x (schmitzRIdx 3) = k3 * x 5 :=
+    schmitz_rate_of_edge k hk _ x
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
-  have hr5 : schmitzKinetics.rate x (rOfIdx 5) = x 0 :=
-    schmitz_rate_of_edge _ x
+  have hr5 : K.rate x (schmitzRIdx 5) = k5 * x 0 :=
+    schmitz_rate_of_edge k hk _ x
       (fun h ↦ by have := unit6_injective (congrArg Prod.snd h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
-  have hr7 : schmitzKinetics.rate x (rOfIdx 7) = x 0 :=
-    schmitz_rate_of_edge _ x
+  have hr7 : K.rate x (schmitzRIdx 7) = k7 * x 0 :=
+    schmitz_rate_of_edge k hk _ x
       (fun h ↦ by have := unit6_injective (congrArg Prod.snd h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
-  have hr8 : schmitzKinetics.rate x (rOfIdx 8) = x 1 :=
-    schmitz_rate_of_edge _ x
+  have hr8 : K.rate x (schmitzRIdx 8) = k8 * x 1 :=
+    schmitz_rate_of_edge k hk _ x
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.snd h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
-  have hr9 : schmitzKinetics.rate x (rOfIdx 9) = x 3 :=
-    schmitz_rate_of_edge _ x
+  have hr9 : K.rate x (schmitzRIdx 9) = k9 * x 3 :=
+    schmitz_rate_of_edge k hk _ x
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
-  have hr10 : schmitzKinetics.rate x (rOfIdx 10) = x 1 :=
-    schmitz_rate_of_edge _ x
+  have hr10 : K.rate x (schmitzRIdx 10) = k10 * x 1 :=
+    schmitz_rate_of_edge k hk _ x
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.snd h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
-  have hr11 : schmitzKinetics.rate x (rOfIdx 11) = x 3 :=
-    schmitz_rate_of_edge _ x
+  have hr11 : K.rate x (schmitzRIdx 11) = k11 * x 3 :=
+    schmitz_rate_of_edge k hk _ x
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
-  have hr12 : schmitzKinetics.rate x (rOfIdx 12) = x 2 :=
-    schmitz_rate_of_edge _ x
+  have hr12 : K.rate x (schmitzRIdx 12) = k12 * x 2 :=
+    schmitz_rate_of_edge k hk _ x
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.fst h); contradiction)
       (fun h ↦ by have := unit6_injective (congrArg Prod.snd h); contradiction)
   have hcalc : ∀ s : Fin 6,
-      schmitzNetwork.speciesRate schmitzKinetics.rate x s =
+      schmitzNetwork.speciesRate K.rate x s =
         (fun j : Fin 6 ↦ match j with
-          | 0 => x 4 + x 5 + Real.rpow (x 1) (94 / 10 : ℝ) + Real.rpow (x 2) (102 / 10 : ℝ) -
-              (Real.rpow (x 0) (36 / 100 : ℝ) + 2 * x 0)
-          | 1 => x 0 + x 3 - (Real.rpow (x 1) (94 / 10 : ℝ) + 2 * x 1)
-          | 2 => x 0 + x 1 + x 3 - (Real.rpow (x 2) (102 / 10 : ℝ) + x 2)
-          | 3 => x 1 + x 2 - 2 * x 3
-          | 4 => Real.rpow (x 0) (36 / 100 : ℝ) - 2 * x 4
-          | 5 => x 4 - x 5) s := by
+          | 0 => k1 * x 4 + k3 * x 5 + k4 * Real.rpow (x 1) (94 / 10 : ℝ) +
+              k6 * Real.rpow (x 2) (102 / 10 : ℝ) -
+              (k2 * Real.rpow (x 0) (36 / 100 : ℝ) + (k5 + k7) * x 0)
+          | 1 => k5 * x 0 + k9 * x 3 - (k4 * Real.rpow (x 1) (94 / 10 : ℝ) + (k8 + k10) * x 1)
+          | 2 => k7 * x 0 + k8 * x 1 + k11 * x 3 -
+              (k6 * Real.rpow (x 2) (102 / 10 : ℝ) + k12 * x 2)
+          | 3 => k10 * x 1 + k12 * x 2 - (k9 + k11) * x 3
+          | 4 => k2 * Real.rpow (x 0) (36 / 100 : ℝ) - (k0 + k1) * x 4
+          | 5 => k0 * x 4 - k3 * x 5) s := by
     intro s
     have hsum13 : ∀ f : Fin 13 → ℝ, (∑ i : Fin 13, f i) =
         f 0 + f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 + f 8 + f 9 + f 10 + f 11 + f 12 := by
@@ -541,193 +566,299 @@ private lemma schmitz_speciesRate_coords (x : Fin 6 → ℝ) :
       Finset.sum_image (fun a _ b _ h ↦ hrOfIdx_inj h), hsum13,
       hr0, hr1, hr2, hr3, hr4, hr5, hr6, hr7, hr8, hr9, hr10, hr11, hr12]
     fin_cases s <;>
-      simp [rOfIdx, ReactionNetwork.reactionVector_apply, schmitzEdge, unit6] <;>
+      simp [schmitzRIdx, ReactionNetwork.reactionVector_apply, schmitzEdge, unit6] <;>
       ring
   exact ⟨hcalc 0, hcalc 1, hcalc 2, hcalc 3, hcalc 4, hcalc 5⟩
 
-private lemma schmitz_exists_equilibrium_at (u : ℝ) (hu : 0 < u) :
-    ∃ x ∈ schmitzNetwork.posEquilibria schmitzKinetics.rate, x 0 = u := by
-  have hG_cont : Continuous schmitzG := by
+private lemma schmitz_exists_equilibrium_at (k : ↥schmitzNetwork.reactions → ℝ) (hk : ∀ r, 0 < k r)
+    (u : ℝ) (hu : 0 < u) :
+    ∃ x ∈ schmitzNetwork.posEquilibria (schmitzKinetics k hk).rate, x 0 = u := by
+  let r : Fin 13 → ℝ := k ∘ schmitzRIdx
+  have hr : ∀ i, 0 < r i := fun i ↦ hk _
+  have hk911 : 0 < r 9 + r 11 := add_pos (hr 9) (hr 11)
+  let c₁ : ℝ := r 8 + r 10 * r 11 / (r 9 + r 11)
+  let α : ℝ := r 9 * r 12 / (r 9 + r 11)
+  have hc₁_pos : 0 < c₁ := add_pos (hr 8) (div_pos (mul_pos (hr 10) (hr 11)) hk911)
+  have hα_pos : 0 < α := div_pos (mul_pos (hr 9) (hr 12)) hk911
+  have hG_cont : Continuous (schmitzG (r 4) c₁) := by
     unfold schmitzG
-    exact (Real.continuous_rpow_const (by norm_num)).add (continuous_const.mul continuous_id)
-  have hH_cont : Continuous schmitzH := by
+    exact (continuous_const.mul (Real.continuous_rpow_const (by norm_num))).add
+      (continuous_const.mul continuous_id)
+  have hH_cont : Continuous (schmitzH (r 6) α) := by
     unfold schmitzH
-    exact (Real.continuous_rpow_const (by norm_num)).add (continuous_const.mul continuous_id)
-  have hG0 : schmitzG 0 = 0 := by
+    exact (continuous_const.mul (Real.continuous_rpow_const (by norm_num))).add
+      (continuous_const.mul continuous_id)
+  have hG0 : schmitzG (r 4) c₁ 0 = 0 := by
     simp [schmitzG, Real.zero_rpow (by norm_num : (94 / 10 : ℝ) ≠ 0)]
-  let R : ℝ := 2 * u + 2
-  have hR_pos : 0 < R := by linarith
-  have hGR : u < schmitzG R := by
+  let R₀ : ℝ := (r 5 * u + 1) / c₁
+  have hR₀_pos : 0 < R₀ := div_pos (add_pos (mul_pos (hr 5) hu) one_pos) hc₁_pos
+  have hGR₀ : r 5 * u < schmitzG (r 4) c₁ R₀ := by
     unfold schmitzG
-    have hpow : 0 ≤ Real.rpow R (94 / 10 : ℝ) := Real.rpow_nonneg hR_pos.le (94 / 10 : ℝ)
+    have hpow : 0 ≤ r 4 * Real.rpow R₀ (94 / 10 : ℝ) :=
+      mul_nonneg (hr 4).le (Real.rpow_nonneg hR₀_pos.le (94 / 10 : ℝ))
+    have hcR : c₁ * R₀ = r 5 * u + 1 := by
+      dsimp [R₀]; field_simp [hc₁_pos.ne']
     linarith
-  obtain ⟨y₀, hy₀Icc, hy₀⟩ :=
-    intermediate_value_Icc hR_pos.le hG_cont.continuousOn ⟨by linarith, hGR.le⟩
+  obtain ⟨y₀, hy₀Icc, hy₀⟩ := intermediate_value_Icc hR₀_pos.le
+    hG_cont.continuousOn ⟨by linarith [mul_pos (hr 5) hu], hGR₀.le⟩
   have hy₀_pos : 0 < y₀ := by
     refine lt_of_le_of_ne hy₀Icc.1 fun h0 ↦ ?_
     rw [← h0, hG0] at hy₀
-    linarith
-  have hy₀_lt_R : y₀ < R := by
-    refine lt_of_le_of_ne hy₀Icc.2 fun hR_eq ↦ ?_
-    rw [hR_eq] at hy₀
-    linarith
-  let F : ℝ → ℝ := fun y ↦ schmitzH (2 * schmitzG y - 2 * u) - (3 / 2 : ℝ) * y - u
+    linarith [mul_pos (hr 5) hu]
+  let F : ℝ → ℝ := fun y ↦ schmitzH (r 6) α ((schmitzG (r 4) c₁ y - r 5 * u) / α) - c₁ * y - r 7 * u
   have hF_cont : Continuous F := by
-    change Continuous fun y ↦ schmitzH (2 * schmitzG y - 2 * u) - 3 / 2 * y - u
-    exact ((hH_cont.comp ((continuous_const.mul hG_cont).sub continuous_const)).sub
+    change Continuous fun y ↦
+      schmitzH (r 6) α ((schmitzG (r 4) c₁ y - r 5 * u) / α) - c₁ * y - r 7 * u
+    exact ((hH_cont.comp (((hG_cont.sub continuous_const).div_const α))).sub
       (continuous_const.mul continuous_id)).sub continuous_const
   have hFy₀ : F y₀ < 0 := by
-    have hH0 : schmitzH 0 = 0 := by
+    have hH0 : schmitzH (r 6) α 0 = 0 := by
       simp [schmitzH, Real.zero_rpow (by norm_num : (102 / 10 : ℝ) ≠ 0)]
     dsimp [F]
-    rw [hy₀, show 2 * u - 2 * u = 0 by ring, hH0]
-    linarith
+    rw [hy₀, sub_self, zero_div, hH0]
+    nlinarith [mul_pos hc₁_pos hy₀_pos, mul_pos (hr 7) hu]
+  let R : ℝ := max (y₀ + 1) (max 1 (((r 5 + r 7) * u + 1) / r 4))
+  have hy₀_lt_R : y₀ < R := lt_of_lt_of_le (by linarith) (le_max_left _ _)
+  have hR_ge_one : 1 ≤ R := (le_max_left _ _).trans (le_max_right _ _)
+  have hR_ge_bound : ((r 5 + r 7) * u + 1) / r 4 ≤ R :=
+    (le_max_right _ _).trans (le_max_right _ _)
   have hFR : 0 < F R := by
-    have hG_ge : (3 / 2 : ℝ) * R ≤ schmitzG R := by
-      unfold schmitzG
-      have hpow : 0 ≤ Real.rpow R (94 / 10 : ℝ) := Real.rpow_nonneg hR_pos.le (94 / 10 : ℝ)
-      linarith
-    have hz_ge : 2 * R ≤ 2 * schmitzG R - 2 * u := by dsimp [R] at *; linarith
-    have hz_one : 1 ≤ 2 * schmitzG R - 2 * u := by dsimp [R] at *; linarith
-    have hH_ge : (3 / 2 : ℝ) * (2 * schmitzG R - 2 * u) ≤ schmitzH (2 * schmitzG R - 2 * u) := by
-      unfold schmitzH
-      have hpow : 2 * schmitzG R - 2 * u ≤ Real.rpow (2 * schmitzG R - 2 * u) (102 / 10 : ℝ) := by
-        simpa using Real.rpow_le_rpow_of_exponent_le hz_one (by norm_num : (1 : ℝ) ≤ 102 / 10)
-      linarith
-    dsimp [F, R] at *
+    have hG_ge : r 5 * u < schmitzG (r 4) c₁ R := by
+      rw [← hy₀]
+      exact schmitzG_strictMono (hr 4) hc₁_pos hy₀Icc.1 (hy₀Icc.1.trans hy₀_lt_R.le) hy₀_lt_R
+    have hzR_pos : 0 ≤ (schmitzG (r 4) c₁ R - r 5 * u) / α := div_nonneg (by linarith) hα_pos.le
+    have hpowH : 0 ≤ r 6 * Real.rpow ((schmitzG (r 4) c₁ R - r 5 * u) / α) (102 / 10 : ℝ) :=
+      mul_nonneg (hr 6).le (Real.rpow_nonneg hzR_pos _)
+    have hpowG : R ≤ Real.rpow R (94 / 10 : ℝ) := by
+      simpa using Real.rpow_le_rpow_of_exponent_le hR_ge_one (by norm_num : (1 : ℝ) ≤ 94 / 10)
+    have hk4_ge : (r 5 + r 7) * u + 1 ≤ r 4 * Real.rpow R (94 / 10 : ℝ) := by
+      have h1 : (r 5 + r 7) * u + 1 ≤ r 4 * R := by
+        have := mul_le_mul_of_nonneg_left hR_ge_bound (hr 4).le
+        simpa [mul_div_cancel₀ _ (hr 4).ne'] using this
+      nlinarith [hr 4]
+    have hα_cancel : α * ((schmitzG (r 4) c₁ R - r 5 * u) / α) = schmitzG (r 4) c₁ R - r 5 * u :=
+      mul_div_cancel₀ _ hα_pos.ne'
+    dsimp [F]
+    unfold schmitzH
+    rw [hα_cancel]
+    unfold schmitzG at hpowH ⊢
+    simp only [Real.rpow_eq_pow] at hpowH hk4_ge ⊢
     linarith
   obtain ⟨y, hyIcc, hyF⟩ :=
     intermediate_value_Icc hy₀_lt_R.le hF_cont.continuousOn ⟨hFy₀.le, hFR.le⟩
   have hy_pos : 0 < y := lt_of_lt_of_le hy₀_pos hyIcc.1
-  let z : ℝ := 2 * schmitzG y - 2 * u
+  let z : ℝ := (schmitzG (r 4) c₁ y - r 5 * u) / α
   have hz_pos : 0 < z := by
     refine lt_of_le_of_ne ?_ fun hz0 ↦ ?_
-    · have hG_le : schmitzG y₀ ≤ schmitzG y :=
-        schmitzG_strictMono.monotoneOn hy₀Icc.1 (hy_pos.le) hyIcc.1
-      dsimp [z]; linarith
-    · have hH0 : schmitzH z = 0 := by
+    · have hG_le : schmitzG (r 4) c₁ y₀ ≤ schmitzG (r 4) c₁ y :=
+        (schmitzG_strictMono (hr 4) hc₁_pos).monotoneOn hy₀Icc.1 hy_pos.le hyIcc.1
+      dsimp [z]
+      exact div_nonneg (by linarith) hα_pos.le
+    · have hH0 : schmitzH (r 6) α z = 0 := by
         rw [← hz0]
         simp [schmitzH, Real.zero_rpow (by norm_num : (102 / 10 : ℝ) ≠ 0)]
       dsimp [F] at hyF
+      change schmitzH (r 6) α z - c₁ * y - r 7 * u = 0 at hyF
       rw [hH0] at hyF
+      have hcy : 0 < c₁ * y := mul_pos hc₁_pos hy_pos
+      have hku : 0 < r 7 * u := mul_pos (hr 7) hu
       linarith
   let x : Fin 6 → ℝ := fun i ↦ match i with
     | 0 => u
     | 1 => y
     | 2 => z
-    | 3 => (y + z) / 2
-    | 4 => Real.rpow u (36 / 100 : ℝ) / 2
-    | 5 => Real.rpow u (36 / 100 : ℝ) / 2
+    | 3 => (r 10 * y + r 12 * z) / (r 9 + r 11)
+    | 4 => r 2 * Real.rpow u (36 / 100 : ℝ) / (r 0 + r 1)
+    | 5 => r 0 * (r 2 * Real.rpow u (36 / 100 : ℝ) / (r 0 + r 1)) / r 3
   have hx_pos : ∀ i : Fin 6, 0 < x i := fun i ↦ by
     fin_cases i <;> simp only [x]
     · exact hu
     · exact hy_pos
     · exact hz_pos
-    · linarith
-    · exact half_pos (Real.rpow_pos_of_pos hu _)
-    · exact half_pos (Real.rpow_pos_of_pos hu _)
-  obtain ⟨hf0, hf1, hf2, hf3, hf4, hf5⟩ := schmitz_speciesRate_coords x
-  have hz_def : Real.rpow y (94 / 10 : ℝ) + (3 / 2 : ℝ) * y = u + z / 2 := by
-    have : schmitzG y = u + z / 2 := by dsimp [z]; linarith
+    · exact div_pos (add_pos (mul_pos (hr 10) hy_pos) (mul_pos (hr 12) hz_pos)) hk911
+    · exact div_pos (mul_pos (hr 2) (Real.rpow_pos_of_pos hu _)) (add_pos (hr 0) (hr 1))
+    · exact div_pos (mul_pos (hr 0) (div_pos (mul_pos (hr 2) (Real.rpow_pos_of_pos hu _))
+        (add_pos (hr 0) (hr 1)))) (hr 3)
+  obtain ⟨hf0, hf1, hf2, hf3, hf4, hf5⟩ := schmitz_speciesRate_coords k hk x
+  have hz_def : r 4 * Real.rpow y (94 / 10 : ℝ) + c₁ * y = r 5 * u + α * z := by
+    have : schmitzG (r 4) c₁ y = r 5 * u + α * z := by
+      dsimp [z]; rw [mul_div_cancel₀ _ hα_pos.ne']; ring
     simpa [schmitzG] using this
-  have hh_def : Real.rpow z (102 / 10 : ℝ) + (1 / 2 : ℝ) * z = u + (3 / 2 : ℝ) * y := by
-    have : schmitzH z = u + (3 / 2 : ℝ) * y := by dsimp [F, z] at hyF; linarith
+  have hh_def : r 6 * Real.rpow z (102 / 10 : ℝ) + α * z = r 7 * u + c₁ * y := by
+    have : schmitzH (r 6) α z = r 7 * u + c₁ * y := by
+      dsimp [F] at hyF; change schmitzH (r 6) α z - c₁ * y - r 7 * u = 0 at hyF; linarith
     simpa [schmitzH] using this
+  have hsum_pow : r 4 * Real.rpow y (94 / 10 : ℝ) + r 6 * Real.rpow z (102 / 10 : ℝ) =
+      (r 5 + r 7) * u := by linarith
+  have hx3_mul : (r 9 + r 11) * x 3 = r 10 * y + r 12 * z := by
+    dsimp [x]; exact mul_div_cancel₀ _ hk911.ne'
+  have hx4_mul : (r 0 + r 1) * x 4 = r 2 * Real.rpow u (36 / 100 : ℝ) := by
+    dsimp [x]; exact mul_div_cancel₀ _ (add_pos (hr 0) (hr 1)).ne'
+  have hx5_mul : r 3 * x 5 = r 0 * x 4 := by
+    dsimp [x]; exact mul_div_cancel₀ _ (hr 3).ne'
+  have hc1_eq :
+      c₁ * y = (r 8 + r 10) * y - r 9 * ((r 10 * y + r 12 * z) / (r 9 + r 11)) + α * z := by
+    dsimp [c₁, α]; field_simp [hk911.ne']; ring
+  have hα_eq : α * z = r 12 * z - r 11 * ((r 10 * y + r 12 * z) / (r 9 + r 11)) +
+      (c₁ - r 8) * y := by
+    dsimp [c₁, α]; field_simp [hk911.ne']; ring
   refine ⟨x, ⟨hx_pos, ?_⟩, rfl⟩
   ext i
   fin_cases i
-  · change schmitzNetwork.speciesRate schmitzKinetics.rate x 0 = 0
-    rw [hf0]; simp only [x]
-    linarith [add_halves (Real.rpow u (36 / 100 : ℝ))]
-  · change schmitzNetwork.speciesRate schmitzKinetics.rate x 1 = 0
+  · change schmitzNetwork.speciesRate (schmitzKinetics k hk).rate x 0 = 0
+    rw [hf0]
+    change r 1 * x 4 + r 3 * x 5 + r 4 * Real.rpow y (94 / 10 : ℝ) +
+      r 6 * Real.rpow z (102 / 10 : ℝ) -
+      (r 2 * Real.rpow u (36 / 100 : ℝ) + (r 5 + r 7) * u) = 0
+    linarith
+  · change schmitzNetwork.speciesRate (schmitzKinetics k hk).rate x 1 = 0
     rw [hf1]
-    change u + (y + z) / 2 - (Real.rpow y (94 / 10 : ℝ) + 2 * y) = 0
+    change r 5 * u + r 9 * x 3 - (r 4 * Real.rpow y (94 / 10 : ℝ) + (r 8 + r 10) * y) = 0
+    have hx3_val : x 3 = (r 10 * y + r 12 * z) / (r 9 + r 11) := rfl
+    rw [hx3_val] at *
     linarith
-  · change schmitzNetwork.speciesRate schmitzKinetics.rate x 2 = 0
+  · change schmitzNetwork.speciesRate (schmitzKinetics k hk).rate x 2 = 0
     rw [hf2]
-    change u + y + (y + z) / 2 - (Real.rpow z (102 / 10 : ℝ) + z) = 0
+    change r 7 * u + r 8 * y + r 11 * x 3 - (r 6 * Real.rpow z (102 / 10 : ℝ) + r 12 * z) = 0
+    have hx3_val : x 3 = (r 10 * y + r 12 * z) / (r 9 + r 11) := rfl
+    rw [hx3_val] at *
     linarith
-  · change schmitzNetwork.speciesRate schmitzKinetics.rate x 3 = 0
-    rw [hf3]; dsimp [x]; linarith
-  · change schmitzNetwork.speciesRate schmitzKinetics.rate x 4 = 0
-    rw [hf4]; dsimp [x]; ring
-  · change schmitzNetwork.speciesRate schmitzKinetics.rate x 5 = 0
-    rw [hf5]; dsimp [x]; ring
+  · change schmitzNetwork.speciesRate (schmitzKinetics k hk).rate x 3 = 0
+    rw [hf3]
+    change r 10 * y + r 12 * z - (r 9 + r 11) * x 3 = 0
+    linarith [hx3_mul]
+  · change schmitzNetwork.speciesRate (schmitzKinetics k hk).rate x 4 = 0
+    rw [hf4]
+    change r 2 * Real.rpow u (36 / 100 : ℝ) - (r 0 + r 1) * x 4 = 0
+    linarith [hx4_mul]
+  · change schmitzNetwork.speciesRate (schmitzKinetics k hk).rate x 5 = 0
+    rw [hf5]
+    change r 0 * x 4 - r 3 * x 5 = 0
+    linarith [hx5_mul]
 
-/-- **Example 5.1.4**: Schmitz's pre-industrial carbon cycle system
-`(schmitzNetwork, schmitzKinetics)` has no ACR species (`m_ACR = 0`), attains
-`v_+(N, K) = 1 > 1/6`, and is monostationary. -/
-theorem schmitz_equilibriaVariation_and_monostationary :
-    (∀ X : Fin 6, ¬ schmitzNetwork.HasACR schmitzKinetics.rate X) ∧
-    schmitzNetwork.numACRSpecies schmitzKinetics.rate = 0 ∧
-    equilibriaVariation schmitzNetwork schmitzKinetics.rate = 1 ∧
-    (1 / 6 : ℝ) < equilibriaVariation schmitzNetwork schmitzKinetics.rate ∧
-    schmitzNetwork.IsMonostationary schmitzKinetics.rate := by
-  have hmono_coord : ∀ {x x' : Fin 6 → ℝ},
-      x ∈ schmitzNetwork.posEquilibria schmitzKinetics.rate →
-      x' ∈ schmitzNetwork.posEquilibria schmitzKinetics.rate →
-      x 0 < x' 0 → ∀ i : Fin 6, x i < x' i := by
-    intro x x' hx hx' h0
-    obtain ⟨_, hf1, hf2, hf3, hf4, hf5⟩ := schmitz_speciesRate_coords x
-    obtain ⟨_, hf1', hf2', hf3', hf4', hf5'⟩ := schmitz_speciesRate_coords x'
-    have h10 : schmitzNetwork.speciesRate schmitzKinetics.rate x 1 = 0 := congrFun hx.2 1
-    have h20 : schmitzNetwork.speciesRate schmitzKinetics.rate x 2 = 0 := congrFun hx.2 2
-    have h30 : schmitzNetwork.speciesRate schmitzKinetics.rate x 3 = 0 := congrFun hx.2 3
-    have h40 : schmitzNetwork.speciesRate schmitzKinetics.rate x 4 = 0 := congrFun hx.2 4
-    have h50 : schmitzNetwork.speciesRate schmitzKinetics.rate x 5 = 0 := congrFun hx.2 5
-    have h10' : schmitzNetwork.speciesRate schmitzKinetics.rate x' 1 = 0 := congrFun hx'.2 1
-    have h20' : schmitzNetwork.speciesRate schmitzKinetics.rate x' 2 = 0 := congrFun hx'.2 2
-    have h30' : schmitzNetwork.speciesRate schmitzKinetics.rate x' 3 = 0 := congrFun hx'.2 3
-    have h40' : schmitzNetwork.speciesRate schmitzKinetics.rate x' 4 = 0 := congrFun hx'.2 4
-    have h50' : schmitzNetwork.speciesRate schmitzKinetics.rate x' 5 = 0 := congrFun hx'.2 5
-    have hx3 : x 3 = (x 1 + x 2) / 2 := by linarith
-    have hx3' : x' 3 = (x' 1 + x' 2) / 2 := by linarith
-    have hg_eq : schmitzG (x 1) = x 0 + (1 / 2 : ℝ) * x 2 := by
-      unfold schmitzG; linarith
-    have hh_eq : schmitzH (x 2) = x 0 + (3 / 2 : ℝ) * x 1 := by
-      unfold schmitzH; linarith
-    have hg_eq' : schmitzG (x' 1) = x' 0 + (1 / 2 : ℝ) * x' 2 := by
-      unfold schmitzG; linarith
-    have hh_eq' : schmitzH (x' 2) = x' 0 + (3 / 2 : ℝ) * x' 1 := by
-      unfold schmitzH; linarith
-    have hinv : Real.rpow (x 1) (94 / 10 : ℝ) + Real.rpow (x 2) (102 / 10 : ℝ) =
-        2 * x 0 := by
+/-- **Example 5.1.1**: For any positive rate constants `k : ↥schmitzNetwork.reactions → ℝ`,
+Schmitz's pre-industrial carbon cycle system `(schmitzNetwork, schmitzKinetics k hk)` has no
+ACR species (`m_ACR = 0`), attains `v_+(N, K) = 1 > 1/6`, and is monostationary. -/
+theorem schmitz_equilibriaVariation_and_monostationary (k : ↥schmitzNetwork.reactions → ℝ)
+    (hk : ∀ r, 0 < k r) :
+    (∀ X : Fin 6, ¬ schmitzNetwork.HasACR (schmitzKinetics k hk).rate X) ∧
+    schmitzNetwork.numACRSpecies (schmitzKinetics k hk).rate = 0 ∧
+    equilibriaVariation schmitzNetwork (schmitzKinetics k hk).rate = 1 ∧
+    (1 / 6 : ℝ) < equilibriaVariation schmitzNetwork (schmitzKinetics k hk).rate ∧
+    schmitzNetwork.IsMonostationary (schmitzKinetics k hk).rate := by
+  let K := schmitzKinetics k hk
+  let k0 := k (schmitzRIdx 0); let k1 := k (schmitzRIdx 1); let k2 := k (schmitzRIdx 2)
+  let k3 := k (schmitzRIdx 3); let k4 := k (schmitzRIdx 4); let k5 := k (schmitzRIdx 5)
+  let k6 := k (schmitzRIdx 6); let k7 := k (schmitzRIdx 7); let k8 := k (schmitzRIdx 8)
+  let k9 := k (schmitzRIdx 9); let k10 := k (schmitzRIdx 10); let k11 := k (schmitzRIdx 11)
+  let k12 := k (schmitzRIdx 12)
+  have hk0 : 0 < k0 := hk _; have hk1 : 0 < k1 := hk _; have hk2 : 0 < k2 := hk _
+  have hk3 : 0 < k3 := hk _; have hk4 : 0 < k4 := hk _; have hk5 : 0 < k5 := hk _
+  have hk6 : 0 < k6 := hk _; have hk7 : 0 < k7 := hk _; have hk8 : 0 < k8 := hk _
+  have hk9 : 0 < k9 := hk _; have hk10 : 0 < k10 := hk _; have hk11 : 0 < k11 := hk _
+  have hk12 : 0 < k12 := hk _
+  have hk911 : 0 < k9 + k11 := add_pos hk9 hk11
+  let c₁ : ℝ := k8 + k10 * k11 / (k9 + k11)
+  let α : ℝ := k9 * k12 / (k9 + k11)
+  have hc₁_pos : 0 < c₁ := add_pos hk8 (div_pos (mul_pos hk10 hk11) hk911)
+  have hα_pos : 0 < α := div_pos (mul_pos hk9 hk12) hk911
+  have h_eq_rel : ∀ {x : Fin 6 → ℝ}, x ∈ schmitzNetwork.posEquilibria K.rate →
+      x 3 = (k10 * x 1 + k12 * x 2) / (k9 + k11) ∧
+      schmitzG k4 c₁ (x 1) = k5 * x 0 + α * x 2 ∧
+      schmitzH k6 α (x 2) = k7 * x 0 + c₁ * x 1 ∧
+      k4 * Real.rpow (x 1) (94 / 10 : ℝ) + k6 * Real.rpow (x 2) (102 / 10 : ℝ) =
+        (k5 + k7) * x 0 ∧
+      x 4 = k2 * Real.rpow (x 0) (36 / 100 : ℝ) / (k0 + k1) ∧
+      x 5 = k0 * x 4 / k3 := by
+    intro x hx
+    obtain ⟨_, hf1, hf2, hf3, hf4, hf5⟩ := schmitz_speciesRate_coords k hk x
+    have h10 : schmitzNetwork.speciesRate K.rate x 1 = 0 := congrFun hx.2 1
+    have h20 : schmitzNetwork.speciesRate K.rate x 2 = 0 := congrFun hx.2 2
+    have h30 : schmitzNetwork.speciesRate K.rate x 3 = 0 := congrFun hx.2 3
+    have h40 : schmitzNetwork.speciesRate K.rate x 4 = 0 := congrFun hx.2 4
+    have h50 : schmitzNetwork.speciesRate K.rate x 5 = 0 := congrFun hx.2 5
+    have hx3 : x 3 = (k10 * x 1 + k12 * x 2) / (k9 + k11) := by
+      have hmul : (k9 + k11) * x 3 = k10 * x 1 + k12 * x 2 := by linarith
+      exact (eq_div_iff hk911.ne').mpr (by linarith)
+    have hg_eq : schmitzG k4 c₁ (x 1) = k5 * x 0 + α * x 2 := by
+      have hc_id : c₁ * x 1 = (k8 + k10) * x 1 - k9 * (k10 * x 1 / (k9 + k11)) := by
+        dsimp [c₁]; field_simp [hk911.ne']; ring
+      have hα_id : α * x 2 = k9 * (k12 * x 2 / (k9 + k11)) := by
+        dsimp [α]; ring
+      have hdiv : (k10 * x 1 + k12 * x 2) / (k9 + k11) =
+          k10 * x 1 / (k9 + k11) + k12 * x 2 / (k9 + k11) := by ring
+      unfold schmitzG
+      rw [hx3, hdiv] at hf1
+      linarith
+    have hh_eq : schmitzH k6 α (x 2) = k7 * x 0 + c₁ * x 1 := by
+      have hc_id : c₁ * x 1 = k8 * x 1 + k11 * (k10 * x 1 / (k9 + k11)) := by
+        dsimp [c₁]; ring
+      have hα_id : α * x 2 = k12 * x 2 - k11 * (k12 * x 2 / (k9 + k11)) := by
+        dsimp [α]; field_simp [hk911.ne']; ring
+      have hdiv : (k10 * x 1 + k12 * x 2) / (k9 + k11) =
+          k10 * x 1 / (k9 + k11) + k12 * x 2 / (k9 + k11) := by ring
+      unfold schmitzH
+      rw [hx3, hdiv] at hf2
+      linarith
+    have hinv : k4 * Real.rpow (x 1) (94 / 10 : ℝ) + k6 * Real.rpow (x 2) (102 / 10 : ℝ) =
+        (k5 + k7) * x 0 := by
       unfold schmitzG at hg_eq
       unfold schmitzH at hh_eq
       linarith
-    have hinv' : Real.rpow (x' 1) (94 / 10 : ℝ) + Real.rpow (x' 2) (102 / 10 : ℝ) =
-        2 * x' 0 := by
-      unfold schmitzG at hg_eq'
-      unfold schmitzH at hh_eq'
-      linarith
+    have hx4 : x 4 = k2 * Real.rpow (x 0) (36 / 100 : ℝ) / (k0 + k1) := by
+      have hne : k0 + k1 ≠ 0 := (add_pos hk0 hk1).ne'
+      exact (eq_div_iff hne).mpr (by linarith)
+    have hx5 : x 5 = k0 * x 4 / k3 := (eq_div_iff hk3.ne').mpr (by linarith)
+    exact ⟨hx3, hg_eq, hh_eq, hinv, hx4, hx5⟩
+  have hmono_coord : ∀ {x x' : Fin 6 → ℝ},
+      x ∈ schmitzNetwork.posEquilibria K.rate →
+      x' ∈ schmitzNetwork.posEquilibria K.rate →
+      x 0 < x' 0 → ∀ i : Fin 6, x i < x' i := by
+    intro x x' hx hx' h0
+    obtain ⟨hx3, hg_eq, hh_eq, hinv, hx4, hx5⟩ := h_eq_rel hx
+    obtain ⟨hx3', hg_eq', hh_eq', hinv', hx4', hx5'⟩ := h_eq_rel hx'
     have hy_lt : x 1 < x' 1 := by
       by_contra hle
       push Not at hle
-      have hg_le : schmitzG (x' 1) ≤ schmitzG (x 1) :=
-        schmitzG_strictMono.monotoneOn (hx'.1 1).le (hx.1 1).le hle
-      have hz_lt : x' 2 < x 2 := by linarith
-      have hp1 : Real.rpow (x' 1) (94 / 10 : ℝ) ≤ Real.rpow (x 1) (94 / 10 : ℝ) :=
-        Real.rpow_le_rpow (hx'.1 1).le hle (by norm_num)
-      have hp2 : Real.rpow (x' 2) (102 / 10 : ℝ) ≤ Real.rpow (x 2) (102 / 10 : ℝ) :=
-        Real.rpow_le_rpow (hx'.1 2).le hz_lt.le (by norm_num)
+      have hg_le : schmitzG k4 c₁ (x' 1) ≤ schmitzG k4 c₁ (x 1) :=
+        (schmitzG_strictMono hk4 hc₁_pos).monotoneOn (hx'.1 1).le (hx.1 1).le hle
+      have hk5_lt : k5 * x 0 < k5 * x' 0 := mul_lt_mul_of_pos_left h0 hk5
+      have hz_lt : x' 2 < x 2 := lt_of_mul_lt_mul_left (by linarith : α * x' 2 < α * x 2) hα_pos.le
+      have hp1 : k4 * Real.rpow (x' 1) (94 / 10 : ℝ) ≤ k4 * Real.rpow (x 1) (94 / 10 : ℝ) :=
+        mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (hx'.1 1).le hle (by norm_num)) hk4.le
+      have hp2 : k6 * Real.rpow (x' 2) (102 / 10 : ℝ) ≤ k6 * Real.rpow (x 2) (102 / 10 : ℝ) :=
+        mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (hx'.1 2).le hz_lt.le (by norm_num)) hk6.le
+      have hk57_lt : (k5 + k7) * x 0 < (k5 + k7) * x' 0 :=
+        mul_lt_mul_of_pos_left h0 (add_pos hk5 hk7)
       linarith
     have hz_lt : x 2 < x' 2 := by
       by_contra hle
       push Not at hle
-      have hh_le : schmitzH (x' 2) ≤ schmitzH (x 2) :=
-        schmitzH_strictMono.monotoneOn (hx'.1 2).le (hx.1 2).le hle
-      have hy_lt' : x' 1 < x 1 := by linarith
-      have hp1 : Real.rpow (x' 1) (94 / 10 : ℝ) ≤ Real.rpow (x 1) (94 / 10 : ℝ) :=
-        Real.rpow_le_rpow (hx'.1 1).le hy_lt'.le (by norm_num)
-      have hp2 : Real.rpow (x' 2) (102 / 10 : ℝ) ≤ Real.rpow (x 2) (102 / 10 : ℝ) :=
-        Real.rpow_le_rpow (hx'.1 2).le hle (by norm_num)
+      have hh_le : schmitzH k6 α (x' 2) ≤ schmitzH k6 α (x 2) :=
+        (schmitzH_strictMono hk6 hα_pos).monotoneOn (hx'.1 2).le (hx.1 2).le hle
+      have hk7_lt : k7 * x 0 < k7 * x' 0 := mul_lt_mul_of_pos_left h0 hk7
+      have hy_lt' : x' 1 < x 1 :=
+        lt_of_mul_lt_mul_left (by linarith : c₁ * x' 1 < c₁ * x 1) hc₁_pos.le
+      have hp1 : k4 * Real.rpow (x' 1) (94 / 10 : ℝ) ≤ k4 * Real.rpow (x 1) (94 / 10 : ℝ) :=
+        mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (hx'.1 1).le hy_lt'.le (by norm_num)) hk4.le
+      have hp2 : k6 * Real.rpow (x' 2) (102 / 10 : ℝ) ≤ k6 * Real.rpow (x 2) (102 / 10 : ℝ) :=
+        mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (hx'.1 2).le hle (by norm_num)) hk6.le
+      have hk57_lt : (k5 + k7) * x 0 < (k5 + k7) * x' 0 :=
+        mul_lt_mul_of_pos_left h0 (add_pos hk5 hk7)
       linarith
-    have hx3_lt : x 3 < x' 3 := by linarith
+    have hx3_lt : x 3 < x' 3 := by
+      rw [hx3, hx3']
+      have h10_lt : k10 * x 1 < k10 * x' 1 := mul_lt_mul_of_pos_left hy_lt hk10
+      have h12_lt : k12 * x 2 < k12 * x' 2 := mul_lt_mul_of_pos_left hz_lt hk12
+      exact div_lt_div_of_pos_right (add_lt_add h10_lt h12_lt) hk911
     have hx4_lt : x 4 < x' 4 := by
       have hp : Real.rpow (x 0) (36 / 100 : ℝ) < Real.rpow (x' 0) (36 / 100 : ℝ) :=
         Real.rpow_lt_rpow (hx.1 0).le h0 (by norm_num)
-      linarith
-    have hx5_lt : x 5 < x' 5 := by linarith
+      rw [hx4, hx4']
+      exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hp hk2) (add_pos hk0 hk1)
+    have hx5_lt : x 5 < x' 5 := by
+      rw [hx5, hx5']
+      exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hx4_lt hk0) hk3
     intro i
     fin_cases i
     · exact h0
@@ -736,21 +867,21 @@ theorem schmitz_equilibriaVariation_and_monostationary :
     · exact hx3_lt
     · exact hx4_lt
     · exact hx5_lt
-  obtain ⟨x₁, hx₁, hx₁0⟩ := schmitz_exists_equilibrium_at 1 one_pos
-  obtain ⟨x₂, hx₂, hx₂0⟩ := schmitz_exists_equilibrium_at 2 two_pos
+  obtain ⟨x₁, hx₁, hx₁0⟩ := schmitz_exists_equilibrium_at k hk 1 one_pos
+  obtain ⟨x₂, hx₂, hx₂0⟩ := schmitz_exists_equilibrium_at k hk 2 two_pos
   have hlt_all : ∀ i : Fin 6, x₁ i < x₂ i :=
     hmono_coord hx₁ hx₂ (by rw [hx₁0, hx₂0]; exact one_lt_two)
-  have hno_acr : ∀ X : Fin 6, ¬ schmitzNetwork.HasACR schmitzKinetics.rate X := by
+  have hno_acr : ∀ X : Fin 6, ¬ schmitzNetwork.HasACR K.rate X := by
     intro X hacr
     linarith [hlt_all X, hacr.2 x₁ hx₁ x₂ hx₂]
-  have hv1 : equilibriaVariation schmitzNetwork schmitzKinetics.rate = 1 :=
-    (equilibriaVariation_eq_one_iff schmitzNetwork schmitzKinetics.rate).mpr hno_acr
-  have hm0 : schmitzNetwork.numACRSpecies schmitzKinetics.rate = 0 := by
+  have hv1 : equilibriaVariation schmitzNetwork K.rate = 1 :=
+    (equilibriaVariation_eq_one_iff schmitzNetwork K.rate).mpr hno_acr
+  have hm0 : schmitzNetwork.numACRSpecies K.rate = 0 := by
     classical
     rw [ReactionNetwork.numACRSpecies_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro X _
     exact hno_acr X
-  have hmono : schmitzNetwork.IsMonostationary schmitzKinetics.rate := by
+  have hmono : schmitzNetwork.IsMonostationary K.rate := by
     rintro ⟨y₁, hy₁, y₂, hy₂, hyne, hydiff⟩
     have hsum_eq : ∑ i : Fin 6, y₁ i = ∑ i : Fin 6, y₂ i := by
       rw [schmitzNetwork.stoichSubspace_def] at hydiff
@@ -778,64 +909,40 @@ theorem schmitz_equilibriaVariation_and_monostationary :
           ⟨0, Finset.mem_univ 0, hlt⟩
       linarith
     · apply hyne
-      obtain ⟨_, hf1, hf2, hf3, hf4, hf5⟩ := schmitz_speciesRate_coords y₁
-      obtain ⟨_, hf1', hf2', hf3', hf4', hf5'⟩ := schmitz_speciesRate_coords y₂
-      have h10 : schmitzNetwork.speciesRate schmitzKinetics.rate y₁ 1 = 0 := congrFun hy₁.2 1
-      have h20 : schmitzNetwork.speciesRate schmitzKinetics.rate y₁ 2 = 0 := congrFun hy₁.2 2
-      have h30 : schmitzNetwork.speciesRate schmitzKinetics.rate y₁ 3 = 0 := congrFun hy₁.2 3
-      have h40 : schmitzNetwork.speciesRate schmitzKinetics.rate y₁ 4 = 0 := congrFun hy₁.2 4
-      have h50 : schmitzNetwork.speciesRate schmitzKinetics.rate y₁ 5 = 0 := congrFun hy₁.2 5
-      have h10' : schmitzNetwork.speciesRate schmitzKinetics.rate y₂ 1 = 0 := congrFun hy₂.2 1
-      have h20' : schmitzNetwork.speciesRate schmitzKinetics.rate y₂ 2 = 0 := congrFun hy₂.2 2
-      have h30' : schmitzNetwork.speciesRate schmitzKinetics.rate y₂ 3 = 0 := congrFun hy₂.2 3
-      have h40' : schmitzNetwork.speciesRate schmitzKinetics.rate y₂ 4 = 0 := congrFun hy₂.2 4
-      have h50' : schmitzNetwork.speciesRate schmitzKinetics.rate y₂ 5 = 0 := congrFun hy₂.2 5
-      have hy3 : y₁ 3 = (y₁ 1 + y₁ 2) / 2 := by linarith
-      have hy3' : y₂ 3 = (y₂ 1 + y₂ 2) / 2 := by linarith
-      have hg_eq : schmitzG (y₁ 1) = y₁ 0 + (1 / 2 : ℝ) * y₁ 2 := by unfold schmitzG; linarith
-      have hg_eq' : schmitzG (y₂ 1) = y₂ 0 + (1 / 2 : ℝ) * y₂ 2 := by unfold schmitzG; linarith
-      have hh_eq : schmitzH (y₁ 2) = y₁ 0 + (3 / 2 : ℝ) * y₁ 1 := by unfold schmitzH; linarith
-      have hh_eq' : schmitzH (y₂ 2) = y₂ 0 + (3 / 2 : ℝ) * y₂ 1 := by unfold schmitzH; linarith
-      have hinv1 : Real.rpow (y₁ 1) (94 / 10 : ℝ) + Real.rpow (y₁ 2) (102 / 10 : ℝ) =
-          2 * y₁ 0 := by
-        unfold schmitzG at hg_eq
-        unfold schmitzH at hh_eq
-        linarith
-      have hinv2 : Real.rpow (y₂ 1) (94 / 10 : ℝ) + Real.rpow (y₂ 2) (102 / 10 : ℝ) =
-          2 * y₂ 0 := by
-        unfold schmitzG at hg_eq'
-        unfold schmitzH at hh_eq'
-        linarith
+      obtain ⟨hy3, hg_eq, hh_eq, hinv1, hy4, hy5⟩ := h_eq_rel hy₁
+      obtain ⟨hy3', hg_eq', hh_eq', hinv2, hy4', hy5'⟩ := h_eq_rel hy₂
       rw [heq0] at hg_eq hh_eq hinv1
       have heq1 : y₁ 1 = y₂ 1 := by
         rcases lt_trichotomy (y₁ 1) (y₂ 1) with h1 | h1 | h1
-        · have hg_lt : schmitzG (y₁ 1) < schmitzG (y₂ 1) :=
-            schmitzG_strictMono (hy₁.1 1).le (hy₂.1 1).le h1
-          have hz_lt : y₁ 2 < y₂ 2 := by linarith
-          have hp1 : Real.rpow (y₁ 1) (94 / 10 : ℝ) < Real.rpow (y₂ 1) (94 / 10 : ℝ) :=
-            Real.rpow_lt_rpow (hy₁.1 1).le h1 (by norm_num)
-          have hp2 : Real.rpow (y₁ 2) (102 / 10 : ℝ) ≤ Real.rpow (y₂ 2) (102 / 10 : ℝ) :=
-            Real.rpow_le_rpow (hy₁.1 2).le hz_lt.le (by norm_num)
+        · have hg_lt : schmitzG k4 c₁ (y₁ 1) < schmitzG k4 c₁ (y₂ 1) :=
+            schmitzG_strictMono hk4 hc₁_pos (hy₁.1 1).le (hy₂.1 1).le h1
+          have hz_lt : y₁ 2 < y₂ 2 :=
+            lt_of_mul_lt_mul_left (by linarith : α * y₁ 2 < α * y₂ 2) hα_pos.le
+          have hp1 : k4 * Real.rpow (y₁ 1) (94 / 10 : ℝ) <
+              k4 * Real.rpow (y₂ 1) (94 / 10 : ℝ) :=
+            mul_lt_mul_of_pos_left (Real.rpow_lt_rpow (hy₁.1 1).le h1 (by norm_num)) hk4
+          have hp2 : k6 * Real.rpow (y₁ 2) (102 / 10 : ℝ) ≤
+              k6 * Real.rpow (y₂ 2) (102 / 10 : ℝ) :=
+            mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (hy₁.1 2).le hz_lt.le (by norm_num)) hk6.le
           linarith
         · exact h1
-        · have hg_lt : schmitzG (y₂ 1) < schmitzG (y₁ 1) :=
-            schmitzG_strictMono (hy₂.1 1).le (hy₁.1 1).le h1
-          have hz_lt : y₂ 2 < y₁ 2 := by linarith
-          have hp1 : Real.rpow (y₂ 1) (94 / 10 : ℝ) < Real.rpow (y₁ 1) (94 / 10 : ℝ) :=
-            Real.rpow_lt_rpow (hy₂.1 1).le h1 (by norm_num)
-          have hp2 : Real.rpow (y₂ 2) (102 / 10 : ℝ) ≤ Real.rpow (y₁ 2) (102 / 10 : ℝ) :=
-            Real.rpow_le_rpow (hy₂.1 2).le hz_lt.le (by norm_num)
+        · have hg_lt : schmitzG k4 c₁ (y₂ 1) < schmitzG k4 c₁ (y₁ 1) :=
+            schmitzG_strictMono hk4 hc₁_pos (hy₂.1 1).le (hy₁.1 1).le h1
+          have hz_lt : y₂ 2 < y₁ 2 :=
+            lt_of_mul_lt_mul_left (by linarith : α * y₂ 2 < α * y₁ 2) hα_pos.le
+          have hp1 : k4 * Real.rpow (y₂ 1) (94 / 10 : ℝ) <
+              k4 * Real.rpow (y₁ 1) (94 / 10 : ℝ) :=
+            mul_lt_mul_of_pos_left (Real.rpow_lt_rpow (hy₂.1 1).le h1 (by norm_num)) hk4
+          have hp2 : k6 * Real.rpow (y₂ 2) (102 / 10 : ℝ) ≤
+              k6 * Real.rpow (y₁ 2) (102 / 10 : ℝ) :=
+            mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (hy₂.1 2).le hz_lt.le (by norm_num)) hk6.le
           linarith
       have heq2 : y₁ 2 = y₂ 2 := by
-        have : schmitzG (y₁ 1) = schmitzG (y₂ 1) := by rw [heq1]
-        linarith
-      have heq3 : y₁ 3 = y₂ 3 := by linarith
-      have heq4 : y₁ 4 = y₂ 4 := by
-        have h4a : Real.rpow (y₁ 0) (36 / 100 : ℝ) - 2 * y₁ 4 = 0 := by linarith
-        have h4b : Real.rpow (y₂ 0) (36 / 100 : ℝ) - 2 * y₂ 4 = 0 := by linarith
-        rw [heq0] at h4a
-        linarith
-      have heq5 : y₁ 5 = y₂ 5 := by linarith
+        have : schmitzG k4 c₁ (y₁ 1) = schmitzG k4 c₁ (y₂ 1) := by rw [heq1]
+        exact mul_left_cancel₀ hα_pos.ne' (by linarith)
+      have heq3 : y₁ 3 = y₂ 3 := by rw [hy3, hy3', heq1, heq2]
+      have heq4 : y₁ 4 = y₂ 4 := by rw [hy4, hy4', heq0]
+      have heq5 : y₁ 5 = y₂ 5 := by rw [hy5, hy5', heq4]
       ext i
       fin_cases i
       · exact heq0
@@ -857,23 +964,23 @@ end SchmitzModel
 section AnderiesModel
 
 /-- Helper stoichiometric vector in `Fin 3 → ℕ` for Example 5.2.1. -/
-def andVec (a b c : ℕ) : Fin 3 → ℕ
+@[expose] def andVec (a b c : ℕ) : Fin 3 → ℕ
   | 0 => a
   | 1 => b
   | 2 => c
 
 /-- Reaction 1 of Example 5.2.1: `A₁ + 2A₂ → 2A₁ + A₂`. -/
-def andR1 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (andVec 1 2 0, andVec 2 1 0)
+@[expose] def andR1 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (andVec 1 2 0, andVec 2 1 0)
 /-- Reaction 2 of Example 5.2.1: `A₁ + A₂ → 2A₂`. -/
-def andR2 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (andVec 1 1 0, andVec 0 2 0)
+@[expose] def andR2 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (andVec 1 1 0, andVec 0 2 0)
 /-- Reaction 3 of Example 5.2.1: `A₂ → A₃`. -/
-def andR3 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (andVec 0 1 0, andVec 0 0 1)
+@[expose] def andR3 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (andVec 0 1 0, andVec 0 0 1)
 /-- Reaction 4 of Example 5.2.1: `A₃ → A₂`. -/
-def andR4 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (andVec 0 0 1, andVec 0 1 0)
+@[expose] def andR4 : (Fin 3 → ℕ) × (Fin 3 → ℕ) := (andVec 0 0 1, andVec 0 1 0)
 
 /-- Anderies et al.'s 3-species (`A₁, A₂, A₃`), 6-complex, 4-reaction pre-industrial carbon
 cycle network (**Example 5.2.1**). -/
-def anderiesNetwork : ReactionNetwork (Fin 3) where
+@[expose] def anderiesNetwork : ReactionNetwork (Fin 3) where
   complexes := {andR1.1, andR1.2, andR2.1, andR2.2, andR3.1, andR3.2}
   reactions := {andR1, andR2, andR3, andR4}
   complexes_nonempty := ⟨andR1.1, by simp⟩
@@ -896,6 +1003,8 @@ def anderiesNetwork : ReactionNetwork (Fin 3) where
     · exact ⟨andR2.1, by simp, Or.inr (by simp)⟩
     · exact ⟨andR3.2, by simp, Or.inl (by simp)⟩
     · exact ⟨andR3.1, by simp, Or.inr (by simp)⟩
+
+theorem anderiesNetwork_reactions : anderiesNetwork.reactions = {andR1, andR2, andR3, andR4} := rfl
 
 private lemma anderies_stoichSubspace_iff_sum_eq_zero (v : Fin 3 → ℝ) :
     v ∈ anderiesNetwork.stoichSubspace ↔ ∑ i : Fin 3, v i = 0 := by

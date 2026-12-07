@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Holger Frahm, Sascha Gehrmann, Rafael I.
    Nepomechie, Ana L. Retore, "The $D^{(2)}_{3}$ spin chain and its finite-size spectrum",
-   arXiv:2307.11511 (v1), https://arxiv.org/abs/2307.11511v1, DOI:
+   arXiv:2307.11511 (v2), https://arxiv.org/abs/2307.11511v2, DOI:
    https://doi.org/10.1007/JHEP11(2023)095. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,11 +33,11 @@ Formalizes the large-`u` asymptotics of Bethe factors and transfer-matrix eigenv
 Vandermonde uniqueness of twist coefficients (`(1262)`), regularity at `u = 0` (`(464)`–`(473)`),
 the Bethe energy formula `\eqref{Energy}` (for `2 ≤ L`, with the physical `L = 1` pseudo-vacuum
 counterexample bridge), and the $Z_2$ type-2 root-shift eigenvector relation
-`\eqref{shiftconjecture}` of `arXiv:2307.11511v1` under standard Lean axioms.
+`\eqref{shiftconjecture}` of `arXiv:2307.11511v2` under standard Lean axioms.
 
 ## Source correspondence
 
-* `Paper.tex` (`arXiv:2307.11511v1`, Section 2.3
+* `Paper.tex` (`arXiv:2307.11511v2`, Section 2.3
   `\eqref{shiftconjecture}`, Section 2.4 `(473)`–`\eqref{Energy}`, and Appendix B
   `\eqref{TQ}`–`(1262)`).
 -/

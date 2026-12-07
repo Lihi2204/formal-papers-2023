@@ -35,11 +35,11 @@ population of agents with i.i.d incoming opinions* (`arXiv:2311.11774`).
 ## Main declarations
 
 * `Papers.arxiv_2311_11774.population`: total agent count
-  $N(s) = N_0 + \sum_{j=0}^\infty j \chi_{[t_j, t_{j+1})}(s)$ (`\eqref{eq:population}`).
+  $N(s) = N_0 + \sum_{j=0}^\infty j \chi_{[t_j, t_{j+1})}(s)$ (Eq. (1)).
 * `Papers.arxiv_2311_11774.IsLipschitzBoundedWeight`: standing hypothesis on the symmetric
   interaction weight $\psi : [0, \infty) \to [\psi_*, \psi_M]$ with $0 < \psi_*$.
 * `Papers.arxiv_2311_11774.IsClassicalSolution`: pathwise classical solution of the all-to-all
-  opinion system (`\eqref{eq:main}`) with initial and arrival conditions (`\eqref{eq:IC}`) and
+  opinion system (Eq. (2)) with initial and arrival conditions (Eq. (3)) and
   continuity of pre-existing opinions across arrival times.
 * `Papers.arxiv_2311_11774.IsMeasurableOpinionProcess`: measurability of the opinion trajectories
   $x_j(\cdot, s)$ for active agents $1 \le j \le N(s)$.
@@ -47,15 +47,15 @@ population of agents with i.i.d incoming opinions* (`arXiv:2311.11774`).
   $\{X_k\}_{k \ge 1}$ in $\mathbb{R}^d$ with mean $m$ and scalar variance
   $\mathrm{Var}(X_k) = \mathrm{tr}(\mathrm{Cov}(X_k)) = \sigma^2 > 0$.
 * `Papers.arxiv_2311_11774.moment0`, `Papers.arxiv_2311_11774.moment1`,
-  `Papers.arxiv_2311_11774.moment2`: macroscopic population moments (`\eqref{eq:moments}`).
+  `Papers.arxiv_2311_11774.moment2`: macroscopic population moments (Eq. (5)).
 * `Papers.arxiv_2311_11774.dissipation`, `Papers.arxiv_2311_11774.varianceFunctional`:
   energy dissipation $D(s)$ and empirical opinion variance $\mathcal{V}(\{x(s)\})$
-  (`\eqref{eq:Variance}`).
+  (Eq. (8)).
 * `Papers.arxiv_2311_11774.meanSquareErrorToMean`,
   `Papers.arxiv_2311_11774.ConvergesInMeanVariance`: mean-variance convergence to $m$
   (Definition 1).
 * `Papers.arxiv_2311_11774.ConditionC1`, `Papers.arxiv_2311_11774.ConditionC2`: sharp asymptotic
-  growth conditions `\eqref{eq:condition1}` (`(C1)`) and `\eqref{eq:condition2}` (`(C2)`).
+  growth conditions `(C1)` and `(C2)`.
 * `Papers.arxiv_2311_11774.varianceFunctional_eq_moment2_sub_norm_sq`,
   `Papers.arxiv_2311_11774.meanSquareErrorToMean_eq_varianceFunctional_add`,
   `Papers.arxiv_2311_11774.dissipation_le_neg_two_mul_variance`,
@@ -66,13 +66,13 @@ population of agents with i.i.d incoming opinions* (`arXiv:2311.11774`).
 
 Compiled source:
 `A_discrete_Opinion_model_for_increasing_population.tex`
-(`arXiv:2311.11774`, Section 2  and Section 3 ):
-- : `population`, `population_eq_add_stepIndex`, `population_eq_of_mem_Ico`.
-- , : `IsLipschitzBoundedWeight`, `IsClassicalSolution`.
+(`arXiv:2311.11774`, Section 2 and Section 3):
+- Eq. (1) (line 86): `population`, `population_eq_add_stepIndex`, `population_eq_of_mem_Ico`.
+- Eqs. (2)–(3) (lines 89–92): `IsLipschitzBoundedWeight`, `IsClassicalSolution`.
 - Section 2, Definition 1 (line 99): `meanSquareErrorToMean`, `ConvergesInMeanVariance`.
-- , : `ConditionC1`, `ConditionC2`.
-- : `moment0`, `moment1`, `moment2`, `dissipation`.
-- : `varianceFunctional`, `varianceFunctional_eq_moment2_sub_norm_sq`,
+- Eqs. (C1)–(C2) (lines 104–105): `ConditionC1`, `ConditionC2`.
+- Eq. (5) and line 121: `moment0`, `moment1`, `moment2`, `dissipation`.
+- Eq. (8) (line 153): `varianceFunctional`, `varianceFunctional_eq_moment2_sub_norm_sq`,
   `meanSquareErrorToMean_eq_varianceFunctional_add`.
 
 ## Formalization Notes
@@ -80,7 +80,7 @@ Compiled source:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped BigOperators ENNReal InnerProductSpace
@@ -95,8 +95,8 @@ variable {d : ℕ}
 
 /-- Total interacting population at time $s$, defined by
 $$N(s) := N_0 + \sum_{j=0}^\infty j \chi_{[t_j, t_{j+1})}(s)$$
-(`\eqref{eq:population}`). -/
-noncomputable def population (N₀ : ℕ) (t : ℕ → ℝ) (s : ℝ) : ℕ :=
+(Eq. (1)). -/
+@[expose] noncomputable def population (N₀ : ℕ) (t : ℕ → ℝ) (s : ℝ) : ℕ :=
   N₀ + ∑' j : ℕ, (Set.Ico (t j) (t (j + 1))).indicator (fun _ ↦ j) s
 
 /-- Definitional expansion of `population`. -/
@@ -128,7 +128,7 @@ theorem population_pos {N₀ : ℕ} (hN₀ : 1 ≤ N₀) (t : ℕ → ℝ) (s : 
 
 /-- The interaction weight $\psi : [0, \infty) \to [\psi_*, \psi_M]$ is Lipschitz on $[0, \infty)$
 and bounded below and above by positive constants $0 < \psi_* \le \psi(r) \le \psi_M$. -/
-def IsLipschitzBoundedWeight (ψ : ℝ → ℝ) (ψ_min ψ_max : ℝ) : Prop :=
+@[expose] def IsLipschitzBoundedWeight (ψ : ℝ → ℝ) (ψ_min ψ_max : ℝ) : Prop :=
   0 < ψ_min ∧ (∀ (r : ℝ), 0 ≤ r → ψ_min ≤ ψ r ∧ ψ r ≤ ψ_max) ∧
     ∃ (K : NNReal), LipschitzOnWith K ψ (Set.Ici (0 : ℝ))
 
@@ -139,12 +139,12 @@ theorem isLipschitzBoundedWeight_def (ψ : ℝ → ℝ) (ψ_min ψ_max : ℝ) :
         ∃ (K : NNReal), LipschitzOnWith K ψ (Set.Ici (0 : ℝ))) :=
   rfl
 
-/-- Pathwise classical solution of the all-to-all opinion dynamics system (`\eqref{eq:main}`) with
-initial and arrival conditions (`\eqref{eq:IC}`): on each closed interval $[t_k, t_{k+1}]$, existing
+/-- Pathwise classical solution of the all-to-all opinion dynamics system (Eq. (2)) with
+initial and arrival conditions (Eq. (3)): on each closed interval $[t_k, t_{k+1}]$, existing
 agents $1 \le j \le N_0 + k$ evolve continuously (so $x_j(t_{k+1}) = x_j(t_{k+1}^-)$) and
-differentiably on $(t_k, t_{k+1})$ according to `\eqref{eq:main}`, while agent $N(t_k) = N_0 + k$
+differentiably on $(t_k, t_{k+1})$ according to Eq. (2), while agent $N(t_k) = N_0 + k$
 enters at time $t_k$ ($k \ge 1$) with opinion $X_k$. -/
-def IsClassicalSolution {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ) (ψ : ℝ → ℝ)
+@[expose] def IsClassicalSolution {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ) (ψ : ℝ → ℝ)
     (x₀ : ℕ → EuclideanSpace ℝ (Fin d)) (X : ℕ → Ω → EuclideanSpace ℝ (Fin d))
     (x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)) : Prop :=
   ∀ ω : Ω,
@@ -175,7 +175,7 @@ theorem isClassicalSolution_def {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ) (ψ 
 
 /-- Measurability of the opinion stochastic process $x_j(\cdot, s)$ for every active agent
 $1 \le j \le N(s)$ at every time $s \ge 0$. -/
-def IsMeasurableOpinionProcess {Ω : Type*} [MeasurableSpace Ω] (N₀ : ℕ) (t : ℕ → ℝ)
+@[expose] def IsMeasurableOpinionProcess {Ω : Type*} [MeasurableSpace Ω] (N₀ : ℕ) (t : ℕ → ℝ)
     (x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)) : Prop :=
   ∀ s : ℝ, 0 ≤ s → ∀ j ∈ Finset.Icc 1 (population N₀ t s), Measurable (fun ω ↦ x j ω s)
 
@@ -190,7 +190,7 @@ theorem isMeasurableOpinionProcess_def {Ω : Type*} [MeasurableSpace Ω] (N₀ :
 the random vectors $X_k : \Omega \to \mathbb{R}^d$ ($k \ge 1$) are measurable, square-integrable,
 mutually independent, identically distributed, with common mean $\mathbb{E}[X_k] = m$ and scalar
 variance $\mathrm{Var}(X_k) = \mathrm{tr}(\mathrm{Cov}(X_k)) = \sigma^2 > 0$. -/
-def HasIIDIncomingOpinions {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] def HasIIDIncomingOpinions {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (m : EuclideanSpace ℝ (Fin d)) (σ : ℝ) : Prop :=
   0 < σ ∧
   (∀ k : ℕ, 1 ≤ k → Measurable (X k)) ∧
@@ -216,19 +216,19 @@ theorem hasIIDIncomingOpinions_def {Ω : Type*} [MeasurableSpace Ω] (P : Measur
 /-! ### 2. Macroscopic Moments, Dissipation, Variance Functional, and Convergence -/
 
 /-- Zeroth empirical moment $m_0(s) := \frac{1}{N(s)} \sum_{j=1}^{N(s)} 1$
-(`\eqref{eq:moments}`). -/
-noncomputable def moment0 (N₀ : ℕ) (t : ℕ → ℝ) (s : ℝ) : ℝ :=
+(Eq. (5)). -/
+@[expose] noncomputable def moment0 (N₀ : ℕ) (t : ℕ → ℝ) (s : ℝ) : ℝ :=
   (1 / (population N₀ t s : ℝ)) * ∑ _j ∈ Finset.Icc 1 (population N₀ t s), (1 : ℝ)
 
 /-- First empirical moment $m_1(s) := \frac{1}{N(s)} \sum_{j=1}^{N(s)} x_j(s)$
-(`\eqref{eq:moments}`). -/
-noncomputable def moment1 {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ)
+(Eq. (5)). -/
+@[expose] noncomputable def moment1 {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ)
     (x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)) (ω : Ω) (s : ℝ) : EuclideanSpace ℝ (Fin d) :=
   (1 / (population N₀ t s : ℝ)) • ∑ j ∈ Finset.Icc 1 (population N₀ t s), x j ω s
 
 /-- Second empirical moment $m_2(s) := \frac{1}{N(s)} \sum_{j=1}^{N(s)} \|x_j(s)\|^2$
-(`\eqref{eq:moments}`). -/
-noncomputable def moment2 {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ)
+(Eq. (5)). -/
+@[expose] noncomputable def moment2 {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ)
     (x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)) (ω : Ω) (s : ℝ) : ℝ :=
   (1 / (population N₀ t s : ℝ)) * ∑ j ∈ Finset.Icc 1 (population N₀ t s), ‖x j ω s‖ ^ 2
 
@@ -236,7 +236,7 @@ noncomputable def moment2 {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ)
 $$D(s) := -\frac{1}{N(s)^2} \sum_{i=1}^{N(s)} \sum_{j=1}^{N(s)}
   \psi(\|x_j(s) - x_i(s)\|) \|x_j(s) - x_i(s)\|^2$$
 (Section 3.1, line 121). -/
-noncomputable def dissipation {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ) (ψ : ℝ → ℝ)
+@[expose] noncomputable def dissipation {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ) (ψ : ℝ → ℝ)
     (x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)) (ω : Ω) (s : ℝ) : ℝ :=
   -(1 / ((population N₀ t s : ℝ) ^ 2)) *
     ∑ i ∈ Finset.Icc 1 (population N₀ t s), ∑ j ∈ Finset.Icc 1 (population N₀ t s),
@@ -244,8 +244,8 @@ noncomputable def dissipation {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ) (ψ : 
 
 /-- Empirical opinion variance functional
 $$\mathcal{V}(\{x(s)\}) := \frac{1}{N(s)} \sum_{j=1}^{N(s)} \|x_j(s) - m_1(s)\|^2$$
-(`\eqref{eq:Variance}`). -/
-noncomputable def varianceFunctional {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ)
+(Eq. (8)). -/
+@[expose] noncomputable def varianceFunctional {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ)
     (x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)) (ω : Ω) (s : ℝ) : ℝ :=
   (1 / (population N₀ t s : ℝ)) *
     ∑ j ∈ Finset.Icc 1 (population N₀ t s), ‖x j ω s - moment1 N₀ t x ω s‖ ^ 2
@@ -253,7 +253,7 @@ noncomputable def varianceFunctional {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ)
 /-- Empirical mean-square distance to the target average $m$,
 $$\frac{1}{N(s)} \sum_{j=1}^{N(s)} \|x_j(s) - m\|^2$$
 (Definition 1, line 99). -/
-noncomputable def meanSquareErrorToMean {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ)
+@[expose] noncomputable def meanSquareErrorToMean {Ω : Type*} (N₀ : ℕ) (t : ℕ → ℝ)
     (x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)) (m : EuclideanSpace ℝ (Fin d))
     (ω : Ω) (s : ℝ) : ℝ :=
   (1 / (population N₀ t s : ℝ)) *
@@ -262,20 +262,20 @@ noncomputable def meanSquareErrorToMean {Ω : Type*} (N₀ : ℕ) (t : ℕ → �
 /-- Definition 1 (line 99): convergence in the mean-variance sense to $m$, meaning
 $$\lim_{s \to +\infty} \mathbb{E}\!\left[\frac{1}{N(s)} \sum_{j=1}^{N(s)} \|x_j(s) - m\|^2\right]
   = 0.$$ -/
-def ConvergesInMeanVariance {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] def ConvergesInMeanVariance {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (N₀ : ℕ) (t : ℕ → ℝ) (x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d))
     (m : EuclideanSpace ℝ (Fin d)) : Prop :=
   Tendsto (fun s : ℝ ↦ ∫ ω, meanSquareErrorToMean N₀ t x m ω s ∂P) atTop (𝓝 0)
 
-/-- Sufficient growth condition `\eqref{eq:condition1}` (`(C1)`):
+/-- Sufficient growth condition `(C1)` (line 104):
 $$\lim_{n \to \infty} \sum_{k=1}^n \frac{1}{k} e^{-\psi_*(t_n - t_k)} = 0.$$ -/
-def ConditionC1 (ψ_min : ℝ) (t : ℕ → ℝ) : Prop :=
+@[expose] def ConditionC1 (ψ_min : ℝ) (t : ℕ → ℝ) : Prop :=
   Tendsto (fun n : ℕ ↦ ODE.harmonicExpSum ψ_min t n) atTop (𝓝 0)
 
-/-- Necessary-failure growth condition `\eqref{eq:condition2}` (`(C2)`):
+/-- Necessary-failure growth condition `(C2)` (line 105):
 $$\limsup_{n \to \infty} \sum_{k=1}^n \frac{1}{k} e^{-\psi_M(t_n - t_k)} > 0$$
 in the extended reals $[-\infty, \infty]$. -/
-def ConditionC2 (ψ_max : ℝ) (t : ℕ → ℝ) : Prop :=
+@[expose] def ConditionC2 (ψ_max : ℝ) (t : ℕ → ℝ) : Prop :=
   (0 : EReal) < Filter.limsup (fun n : ℕ ↦ (ODE.harmonicExpSum ψ_max t n : EReal)) atTop
 
 end Definitions
@@ -472,7 +472,7 @@ theorem sum_sum_norm_sub_sq_eq_two_mul_population_mul_variance {N₀ : ℕ} (hN�
         ring
 
 /-- Upper dissipation bound $D(s) \le -2\psi_* \mathcal{V}(\{x(s)\}) \le
--\psi_* \mathcal{V}(\{x(s)\})$ for `0 < ψ_* ≤ ψ(r)` (`\eqref{eq:Variance_dissipation}`). -/
+-\psi_* \mathcal{V}(\{x(s)\})$ for `0 < ψ_* ≤ ψ(r)` (Proposition 2, line 155). -/
 theorem dissipation_le_neg_two_mul_variance {N₀ : ℕ} (hN₀ : 1 ≤ N₀) (t : ℕ → ℝ)
     {ψ : ℝ → ℝ} {ψ_min ψ_max : ℝ} (hψ : IsLipschitzBoundedWeight ψ ψ_min ψ_max)
     (x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)) (ω : Ω) (s : ℝ) :
@@ -505,7 +505,7 @@ theorem dissipation_le_neg_two_mul_variance {N₀ : ℕ} (hN₀ : 1 ≤ N₀) (t
   linarith
 
 /-- One-factor upper dissipation bound $D(s) \le -\psi_* \mathcal{V}(\{x(s)\})$ used in
-Proposition 2 (`\eqref{eq:Variance_dissipation}`). -/
+Proposition 2 (line 155). -/
 theorem dissipation_le_neg_mul_variance {N₀ : ℕ} (hN₀ : 1 ≤ N₀) (t : ℕ → ℝ)
     {ψ : ℝ → ℝ} {ψ_min ψ_max : ℝ} (hψ : IsLipschitzBoundedWeight ψ ψ_min ψ_max)
     (x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)) (ω : Ω) (s : ℝ) :

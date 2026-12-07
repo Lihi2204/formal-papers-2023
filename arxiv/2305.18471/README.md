@@ -1,29 +1,31 @@
-# Formalization of `arXiv:2305.18471v1`
+# Formalization of `arXiv:2305.18471v2`
 
-Complete Lean 4 formalization of Bohan Wang, Huishuai Zhang, Zhi-Ming Ma, and Wei Chen, *"Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed Assumptions"* (`arXiv:2305.18471v1`, CC BY 4.0).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Bohan Wang, Huishuai Zhang, Zhi-Ming Ma, and Wei Chen, *"Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed Assumptions"* (`arXiv:2305.18471v2`, CC BY 4.0).
 
 All definitions, algorithms, assumptions, lemmas, theorems, remarks, Example 1, non-vacuity witnesses, and repaired formalization notes counterexamples are formalized in `namespace Papers.arxiv_2305_18471` with zero `sorry`s and rely strictly on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`; zero megatheorems and zero conjecture axioms).
 
 ## Formalization Notes
 
-This document records three verified discrepancies in Bohan Wang, Huishuai Zhang, Zhi-Ming Ma, and Wei Chen, *"Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed Assumptions"* (`arXiv:2305.18471v1`, CC BY 4.0). All three are localized, repairable issues whose intended theorems hold once corrected, and all three counterexamples and repairs are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [Errata.lean](Papers/arxiv_2305_18471/Errata.lean).
+This document records three verified discrepancies in Bohan Wang, Huishuai Zhang, Zhi-Ming Ma, and Wei Chen, *"Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed Assumptions"* (`arXiv:2305.18471v2`, CC BY 4.0). All three are localized, repairable issues whose intended theorems hold once corrected, and all three counterexamples and repairs are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [Errata.lean](Papers/arxiv_2305_18471/Errata.lean).
 
 ### 1. Radius `1 / L₀` vs. `1 / L₁` in Assumption 6 and Lemma 11
 
-- **Location**: `Tex_files/Main_Results.tex:406` (Assumption 6) and `Tex_files/Appendix.tex:453, 462` (Lemma 11), `arXiv:2305.18471v1`.
+- **Location**: `Tex_files/Main_Results.tex:406` (Assumption 6) and `Tex_files/Appendix.tex:453, 462` (Lemma 11), `arXiv:2305.18471v2`.
 - **Note**: Assumption 6 in `Tex_files/Main_Results.tex:406` states the local `(L₀, L₁)`-smoothness gradient-Lipschitz bound on pairs satisfying `‖w₁ - w₂‖ ≤ 1 / L₀`. However, the quadratic descent bound of Lemma 11 (`Tex_files/Appendix.tex:453, 462`) and the proof of Theorem 8 require this inequality on `‖w₁ - w₂‖ ≤ 1 / L₁` (matching Zhang et al., 2020).
 - **Lean Counterexample**: `Papers.arxiv_2305_18471.erratum_literal_L0_radius_refutes_lemma4` in [Errata.lean](Papers/arxiv_2305_18471/Errata.lean) proves that `f(w) = 1250 exp(4 w₀ / 5)` satisfies the literal `1 / L₀` condition (`IsL0L1SmoothLiteralRadius 10 1 f`) at `L₀ = 10, L₁ = 1`, while violating Lemma 11's bound at `w₁ = 1, w₂ = 0` (`‖w₁ - w₂‖ = 1 ≤ 1 / L₁`).
 - **Formalization**: Using the intended `1 / L₁` radius (`IsL0L1Smooth` in [Defs.lean](Papers/arxiv_2305_18471/Defs.lean)), Lemma 11 (`IsL0L1Smooth.apply_le_add_inner_add_div_norm_sq` in [NonUniformSmoothGeom.lean](Papers/arxiv_2305_18471/NonUniformSmoothGeom.lean)) and Theorem 8 (`adaGradNorm_nonsmooth_convergence` in [NonUniformSmooth.lean](Papers/arxiv_2305_18471/NonUniformSmooth.lean)) hold in full.
 
 ### 2. Example 1 Second Moment and Coordinate-Noise Ratio
 
-- **Location**: `Tex_files/Main_Results.tex:344–346`, `arXiv:2305.18471v1`.
+- **Location**: `Tex_files/Main_Results.tex:344–346`, `arXiv:2305.18471v2`.
 - **Note**: For `f(w) = 𝔼_{x ∼ D}[⟨w, x⟩²]` where coordinates of `x` are i.i.d. standard Gaussians truncated to `[-1, 1]`, the source writes `f(w) = ‖w‖²` and states that `|∂₁ f(w)|² / 𝔼[g(w)₁²] → ∞` as `w_i → ∞` (`i > 1`). In fact, the truncated second moment satisfies `c = ∫_{-1}^1 x² dν(x) ∈ (0, 1)`, so `f(w) = c ‖w‖² < ‖w‖²` for `w ≠ 0`; furthermore, along `w(M) = (1, M, 0, …)` as `M → ∞`, `∂₁ f(w(M)) = 2c` is constant while `𝔼[g(w(M))₁²] = 4 𝔼[X₁⁴] + 4 c² M² → ∞`, so `|∂₁ f(w)|² / 𝔼[g(w)₁²] → 0` (its reciprocal `𝔼[g(w)₁²] / |∂₁ f(w)|² → +∞`).
 - **Lean Counterexample**: `Papers.arxiv_2305_18471.erratum_example1_second_moment_lt_one` and `Papers.arxiv_2305_18471.erratum_example1_ratio_tends_to_zero` in [Errata.lean](Papers/arxiv_2305_18471/Errata.lean) prove `0 < c < 1`, `f(w) = c ‖w‖²`, both asymptotic limits, and that the mathematical separation intended by Example 1 nevertheless holds: this problem satisfies Assumption 2 (`IsAffineNoiseVariance` with `D₀ = 0`, `D₁ = d / c`) while failing Assumption 3 (`IsCoordAffineNoiseVariance`).
 
 ### 3. Theorem 9 Proof Construction Details
 
-- **Location**: `Tex_files/Appendix.tex:639–659`, `arXiv:2305.18471v1`.
+- **Location**: `Tex_files/Appendix.tex:639–659`, `arXiv:2305.18471v2`.
 - **Note**: In the proof of Theorem 9, three proof details in the appendix do not hold literally as written:
   1. The step-length sequence `a_t = η · 2^t / √((4^(t+1) - 1) / 3)` (`Tex_files/Appendix.tex:639–640`) is strictly decreasing rather than increasing (`a₂ < a₁`, and for `η = 101 / (10 L₁)` satisfies `a_t < 9 / L₁` for all `t ≥ 2`).
   2. The literal piecewise gradient on `C₁` (`Tex_files/Appendix.tex:647–652`) gives `∇f(0, 0) = (2, 0)` (opposite sign in the first coordinate, driving the AdaGrad-Norm iterate `w₂` to `(-a₁, 0) ∉ C₁`).
@@ -36,7 +38,7 @@ This document records three verified discrepancies in Bohan Wang, Huishuai Zhang
 - **Title**: *Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed Assumptions*
 - **Author(s)**: Bohan Wang, Huishuai Zhang, Zhi-Ming Ma, Wei Chen
 - **Copyright**: Copyright © 2023 Bohan Wang, Huishuai Zhang, Zhi-Ming Ma, Wei Chen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.18471 (`arXiv:2305.18471v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2305.18471 (`arXiv:2305.18471v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -45,7 +47,7 @@ This document records three verified discrepancies in Bohan Wang, Huishuai Zhang
 
 - **Canonical Carriers & Upstream Reuse**: Objective domains and iterates live on `EuclideanSpace ℝ (Fin d)` with Mathlib `gradient`, `WithLp.toLp 2`, `MeasureTheory.Filtration`, `MeasureTheory.condExp`, `intervalIntegral`, `Measure.infinitePi`, `bernoulliMeasure`, and `Equiv.Perm (Fin n)`. Global smoothness `IsLSmooth` bridges directly to `TauCeti.HasLipschitzGrad` (`PaperLib.Optimization.FirstOrder.Smoothness`), and the logarithmic series inequality reuses `Optimization.sum_range_div_add_partialSum_le_log` (`PaperLib.Optimization.FirstOrder.AdaptiveStepsize`).
 - **Theorem 7 Probabilistic Modes**: `rrAdaGrad_convergence_pathwise` proves the deterministic per-realization rate for any permutation sequence satisfying `IsRRAffineVariance`, while `rrAdaGrad_convergence` proves the full stochastic version under `∀ᵐ ω ∂μ, IsRRAffineVariance ...`, deriving almost-sure, probability-1, high-probability (`∀ δ > 0, 1 - δ ≤ ...`), integrability, and expectation (`∫ ω, minGradNormSq ... ∂μ ≤ rate`) convergence bounds simultaneously.
-- **Verified Source Discrepancies (`## Formalization Notes`)**: Three localized, repairable discrepancies in `arXiv:2305.18471v1` are verified by counterexamples in [Errata.lean](Papers/arxiv_2305_18471/Errata.lean) and resolved in the main formalization:
+- **Verified Source Discrepancies (`## Formalization Notes`)**: Three localized, repairable discrepancies in `arXiv:2305.18471v2` are verified by counterexamples in [Errata.lean](Papers/arxiv_2305_18471/Errata.lean) and resolved in the main formalization:
   1. Assumption 6 (`Main_Results.tex:406`) writes the local gradient-Lipschitz radius as `1 / L₀` rather than `1 / L₁` (which Lemma 11 and Theorem 8 require); see `erratum_literal_L0_radius_refutes_lemma4`.
   2. Example 1 (`Main_Results.tex:344–346`) asserts `f(w) = ‖w‖²` and `|∂₁ f(w)|² / 𝔼[g(w)₁²] → ∞`; the actual truncated-Gaussian second moment `c ∈ (0, 1)` satisfies `f(w) = c ‖w‖²` and `|∂₁ f(w)|² / 𝔼[g(w)₁²] → 0` (its reciprocal diverges to `+∞`, still separating Assumption 2 from Assumption 3); see `erratum_example1_second_moment_lt_one` and `erratum_example1_ratio_tends_to_zero`.
   3. The appendix construction for Theorem 9 (`Appendix.tex:639–659`) specifies a decreasing step sequence, sign-reversed initial gradient on `C₁`, and a jump discontinuity at `8 / L₁`; see `erratum_thm5_seq_decreasing` and `erratum_thm5_appendix_grad_wrong_direction_and_discontinuous`. Theorem 9 itself holds as stated and is proved using smooth spline/polynomial constructions in [DivergenceCoord.lean](Papers/arxiv_2305_18471/DivergenceCoord.lean), [DivergenceNorm.lean](Papers/arxiv_2305_18471/DivergenceNorm.lean), and [Divergence.lean](Papers/arxiv_2305_18471/Divergence.lean).

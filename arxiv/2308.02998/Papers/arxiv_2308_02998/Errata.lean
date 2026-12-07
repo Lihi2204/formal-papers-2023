@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paolo Dolce, "A note on some Diophantine
-   inequalities over adelic curves", arXiv:2308.02998, https://arxiv.org/abs/2308.02998.
+   inequalities over adelic curves", arXiv:2308.02998v1, https://arxiv.org/abs/2308.02998.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ Paolo Dolce, *A note on some Diophantine inequalities over adelic curves*
 
 * `Papers.arxiv_2308_02998.prop_gap1_literal_counterexample`: counterexample on
   `NumberField.adelicCurve ℚ` showing that the height lower bound in Proposition 3.1
-  (`\label{prop:gap1}`, `\label{eq: cond_h_1}`) and Theorem 1.2 (`\label{thm:main_th}`), together
+  (Eq. (4)) and Theorem 1.2, together
   with Remark 3.2, has inverted signs and allows distinct solutions with
   `X.logHeight β₂ / X.logHeight β₁ < 1 + ε / 2`.
 * `Papers.arxiv_2308_02998.thm_main_th_ratFunc_infinite_counterexample`: counterexample on
@@ -44,22 +44,21 @@ Paolo Dolce, *A note on some Diophantine inequalities over adelic curves*
   `Papers.arxiv_2308_02998.prop_gap2_and_thm_main_literal_counterexample`: counterexample on
   `NumberField.adelicCurve ℚ` with `A = 1` and `4 * Real.log 2 ≤ X.logHeight β` showing that the
   reversed parameter inequality `A ≤ 4^(2N!) ∏ H(α_i)^(2N!/n)` invalidates both Proposition 3.9
-  (`\label{prop:gap2}`) and the quantitative cardinality bound in Theorem 1.2
-  (`\label{thm:main_th}`).
+  and the quantitative cardinality bound in Theorem 1.2.
 * `Papers.arxiv_2308_02998.interval_logLength_bound_counterexample`: counterexample to the
   interval-scale inequality `1 / Γ ≤ Real.log x₁ / Real.log x_r` in the proof of Theorem 1.2.
 
 ## Source correspondence
 
 * `Dioph_Inequalities.tex`:
-  * `\label{prop:gap1}`, `\label{eq: cond_h_1}` (line 250), Remark 3.2 (line 294), and
-    `\label{thm:main_th}` (lines 158, 166–170):
+  * Proposition 3.1, Eq. (4) (line 250), Remark 3.2 (line 294), and
+    Theorem 1.2 (lines 158, 166–170):
     `Papers.arxiv_2308_02998.prop_gap1_literal_counterexample`,
     `Papers.arxiv_2308_02998.thm_main_th_ratFunc_infinite_counterexample`.
-  * `\label{thm:main_th}` (line 156) and `\label{prop:gap2}` (line 389):
+  * Theorem 1.2 (line 156) and Proposition 3.9 (line 389):
     `Papers.arxiv_2308_02998.paperN`, `Papers.arxiv_2308_02998.paperGamma`,
     `Papers.arxiv_2308_02998.prop_gap2_and_thm_main_literal_counterexample`.
-  * Proof of `\label{thm:main_th}` (lines 422–425):
+  * Proof of Theorem 1.2 (lines 422–425):
     `Papers.arxiv_2308_02998.interval_logLength_bound_counterexample`.
 
 ## Formalization notes
@@ -67,7 +66,7 @@ Paolo Dolce, *A note on some Diophantine inequalities over adelic curves*
 * **Erratum 1 (inverted signs in the height threshold)**: the proof of Proposition 3.1 derives
   `h(β₂) / h(β₁) ≥ 1 + ε + ((2 + ε) log A - h(2) - log 2) / h(β₁)`, which requires
   `h(β₁) ≥ sharpGap1Threshold X A ε = -2 log A + (2 h(2) + log 4 - 4 log A) / ε` when
-  `0 < h(β₁)`. Both `\label{eq: cond_h_1}` and `\label{thm:main_th}` negate the threshold into
+  `0 < h(β₁)`. Both Eq. (4) and Theorem 1.2 negate the threshold into
   `mainThreshold X A ε`, and Remark 3.2 reverses the inequality on `log A`.
 * **Erratum 2 (reversed direction of the parameter bound)**: the proof of Proposition 3.9 (lines
   408 and 412) requires `log ρ_j ≤ h(β_j) + log A`, i.e. `4^(2N!) ∏ H(α_i)^(2N!/n) ≤ A`, whereas
@@ -78,7 +77,7 @@ Paolo Dolce, *A note on some Diophantine inequalities over adelic curves*
   `0` as `a → 1⁺` and can be strictly smaller than `1 / Γ`, invalidating `1 / Γ ≤ log x₁ / log x_r`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped ENNReal
@@ -126,7 +125,7 @@ private lemma inv_220_le_rpow {x : ℝ} (hx0 : 0 < x) (hx : x ^ 21 ≤ 220 ^ 10)
 `1 + ε / 2 ≤ X.logHeight β₂ / X.logHeight β₁` for distinct solutions `β₁, β₂` with
 `0 < X.logHeight β₁ ≤ X.logHeight β₂`. -/
 theorem prop_gap1_literal_counterexample :
-    let X := NumberField.adelicCurve ℚ
+    (let X := NumberField.adelicCurve ℚ
     let α : Fin 1 → ℚ := ![241 / 220]
     let A : ℝ := 1
     let ε : ℝ := 1 / 10
@@ -145,7 +144,7 @@ theorem prop_gap1_literal_counterexample :
         X.logHeight β₁ ∧
       mainThreshold X A ε ≤ X.logHeight β₁ ∧
       Real.log A ≤ (2 * X.logHeight (2 : ℚ) + Real.log 4) / (2 * ε + 4) ∧
-      X.logHeight β₂ / X.logHeight β₁ < 1 + ε / 2 := by
+      X.logHeight β₂ / X.logHeight β₁ < 1 + ε / 2) := by
   dsimp only
   set X := NumberField.adelicCurve ℚ
   set α : Fin 1 → ℚ := ![241 / 220]
@@ -236,7 +235,7 @@ private lemma ratFunc_place_absVal_C {k : Type*} [Field k] (P : TauCeti.Place k 
 showing that `bigApproxSolSet X α 1 S θ (mainThreshold X 1 1)` can be infinite because
 `mainThreshold X 1 1 ≤ 0`, admitting every nonzero constant `RatFunc.C q` with `q : ℚ`. -/
 theorem thm_main_th_ratFunc_infinite_counterexample :
-    let X := RatFunc.adelicCurve ℚ
+    (let X := RatFunc.adelicCurve ℚ
     let α : Fin 1 → RatFunc ℚ := ![1]
     let A : ℝ := 1
     let ε : ℝ := 1
@@ -251,7 +250,7 @@ theorem thm_main_th_ratFunc_infinite_counterexample :
       2 + ε ≤ ∫ ω in S, θ ω ∂X.measure ∧
       Measurable θ ∧ (∀ ω ∈ S, 0 ≤ θ ω) ∧
       (∀ N : ℕ, A ≤ (4 : ℝ) ^ (2 * N.factorial) * X.mulHeight (α 0) ^ (2 * N.factorial)) ∧
-      {β : RatFunc ℚ | β ∈ bigApproxSolSet X α A S θ (mainThreshold X A ε)}.Infinite := by
+      {β : RatFunc ℚ | β ∈ bigApproxSolSet X α A S θ (mainThreshold X A ε)}.Infinite) := by
   dsimp only
   classical
   set X := RatFunc.adelicCurve ℚ
@@ -334,7 +333,7 @@ section Erratum2
 
 /-- The parameter `N(n, ε) = max ⌈21² log(2n)⌉ ⌈49 log(2n) / ε²⌉` used in the paper's second gap
 principle and quantitative main theorem. -/
-noncomputable def paperN (n : ℕ) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def paperN (n : ℕ) (ε : ℝ) : ℕ :=
   max (Nat.ceil (21 ^ 2 * Real.log (2 * (n : ℝ))))
     (Nat.ceil (49 * Real.log (2 * (n : ℝ)) / ε ^ 2))
 
@@ -347,7 +346,7 @@ theorem paperN_def (n : ℕ) (ε : ℝ) :
 
 /-- The logarithmic-length scale parameter `Γ(n, N) = 8 n N² N!` used in the paper's second gap
 principle. -/
-noncomputable def paperGamma (n N : ℕ) : ℝ :=
+@[expose] noncomputable def paperGamma (n N : ℕ) : ℝ :=
   8 * (n : ℝ) * (N : ℝ) ^ 2 * (N.factorial : ℝ)
 
 /-- Defining equation of `Papers.arxiv_2308_02998.paperGamma`. -/
@@ -800,7 +799,7 @@ neither `{X.mulHeight (β k) | k ∈ Finset.Icc 1 N}` nor
 `{X.logHeight (β k) | k ∈ Finset.Icc 1 N}` can be covered by at most `N - 1` intervals of
 logarithmic length (or ratio) at most `Γ`. -/
 theorem prop_gap2_and_thm_main_literal_counterexample :
-    let X := NumberField.adelicCurve ℚ
+    (let X := NumberField.adelicCurve ℚ
     let A : ℝ := 1
     let ε : ℝ := 1
     let S : Set (NumberField.InfinitePlace ℚ ⊕ NumberField.FinitePlace ℚ) :=
@@ -834,7 +833,7 @@ theorem prop_gap2_and_thm_main_literal_counterexample :
         ¬ ({X.mulHeight (β k) | k ∈ Finset.Icc 1 N} ⊆ ⋃ j, Set.Icc (a j) (b j))) ∧
       (∀ (M_cov : ℕ), M_cov ≤ N - 1 → ∀ a b : Fin M_cov → ℝ,
         (∀ j, 0 < a j ∧ a j < b j ∧ b j / a j ≤ Γ) →
-        ¬ ({X.logHeight (β k) | k ∈ Finset.Icc 1 N} ⊆ ⋃ j, Set.Icc (a j) (b j))) := by
+        ¬ ({X.logHeight (β k) | k ∈ Finset.Icc 1 N} ⊆ ⋃ j, Set.Icc (a j) (b j)))) := by
   dsimp only
   set X := NumberField.adelicCurve ℚ
   set N := paperN 1 1

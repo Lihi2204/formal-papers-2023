@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. Areshidze, L. -E. Persson, G. Tephnadze,
    "On the divergence of F\'ejer means with respect to Vilenkin systems on the set of measure
-   zero", arXiv:2311.13780 (v1), https://arxiv.org/abs/2311.13780. Original paper copyright (c)
+   zero", arXiv:2311.13780 (v2), https://arxiv.org/abs/2311.13780. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Function.LpSpace.Complete
 
 This module constructs the inductive block polynomials `(P_j)`, rapidly separated shift indices
 `(β_j)`, and `L^p(Vilenkin.Group m, μ)` series `f = ∑' j, ψ_{M_{β_{j+1}}} P_j` (`1 ≤ p < ∞`)
-associated to a `Vilenkin.haarMeasure m hm`-null set `E` (`∀ k, 2 ≤ m k`) in `arXiv:2311.13780v1`:
+associated to a `Vilenkin.haarMeasure m hm`-null set `E` (`∀ k, 2 ≤ m k`) in `arXiv:2311.13780v2`:
 
 1. Inductively building Vilenkin polynomials `P_j` supported spectrally on `[M_{α_j}, M_{α_{j+1}})`
    with `‖c_k^j‖ ≤ μ(A_j).toReal ≤ 1`, `‖P_j‖ = 1_{A_j}`, and `∫ ‖P_j‖^p dμ = μ(A_j).toReal`.
@@ -52,7 +52,7 @@ associated to a `Vilenkin.haarMeasure m hm`-null set `E` (`∀ k, 2 ≤ m k`) in
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2311.13780v1`):
+Corresponds to `main.tex` (`arXiv:2311.13780v2`):
 - Block polynomials `(P_j)` (Eqs. (3)–(4), Section 3, L327–338) and `g = ∑ P_j`:
   `Papers.arxiv_2311_13780.alphaSeq`, `Papers.arxiv_2311_13780.blockPolyCoeff`,
   `Papers.arxiv_2311_13780.blockPoly`, `Papers.arxiv_2311_13780.unshiftedSeriesLp`.

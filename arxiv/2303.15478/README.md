@@ -1,5 +1,7 @@
 # Series and Sums Involving the Floor Function (`arXiv:2303.15478v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Kunle Adegoke, Robert Frontczak, and Taras Goy**, *"Series and sums
 involving the floor function"*, `arXiv:2303.15478v1` (`math.CO`, 2023).
 
@@ -13,8 +15,8 @@ compiled LaTeX source of Kunle Adegoke, Robert Frontczak, and Taras Goy, *"Serie
 the floor function"*, `arXiv:2303.15478v1` (`main.tex`). For each repairable domain-boundary,
 index-offset, sign-exponent, or typographical discrepancy (Notes 1–14), the formalization proves
 both a concrete counterexample to the literal printed statement under the paper's standing
-hypotheses and the sharp amended theorem under standard Lean axioms; Notes 15–16 document domain
-adjustments made for real-analytic branch conventions and boundary non-degeneracy.
+hypotheses and the sharp amended theorem under standard Lean axioms; Notes 15–17 document domain,
+boundary non-degeneracy, and explicit summability adjustments.
 
 ---
 
@@ -343,16 +345,18 @@ adjustments made for real-analytic branch conventions and boundary non-degenerac
 
 ---
 
-### 15. Real domain restriction $z \in (0, 1)$ in Lemma 7 (`main.tex:503–511`)
+### 15. Real domain restriction $z \in (0, 1)$ in Lemma 7 (`main.tex:501–509`)
 
-- **Location**: Section 2, Lemma 7 (Equation (18), `main.tex:503–511`).
+- **Location**: Section 2, Lemma 7 (Equation (18), `main.tex:501–509`).
 - **Printed statement**: States the harmonic-polylogarithm floor-series identity for $|z| < 1$.
-- **Analysis**: The right-hand side involves the real logarithm $\log z$ (singular at $z = 0$ and
-  branch-dependent off $(0, \infty)$) as well as $\operatorname{Li}_2(1 - z^k)$ and
-  $\operatorname{Li}_3(1 - z^k)$, whose power-series definition requires $|1 - z^k| < 1$. Restricting
-  to real $z \in (0, 1)$ ensures both $\log z$ and the power-series evaluations
-  $\operatorname{Li}_m(1 - z^k)$ are well-defined and real-valued, and directly covers the Remark 5
-  evaluation at $z = 1/\sqrt{2}$.
+- **Analysis**: The right-hand side involves $\log z$ (singular at $z = 0$ and branch-dependent off
+  $(0, \infty)$) as well as $\operatorname{Li}_2(1 - z^k)$ and $\operatorname{Li}_3(1 - z^k)$,
+  whose power-series definition `main.tex:470` requires $|1 - z^k| < 1$ (e.g., at $z = -1/2$,
+  $k = 1$, we have $|z| < 1$ while $1 - z^k = 3/2 > 1$ lies outside the disc of convergence and on
+  the branch cut $[1, \infty)$). Restricting to real $z \in (0, 1)$ ensures $z > 0$ and
+  $1 - z^k \in (0, 1)$, so $\log z$, $\log(1 - z^k)$, and the power-series evaluations
+  $\operatorname{Li}_m(1 - z^k)$ are all well-defined and real-valued, and directly covers the
+  Remark 5 evaluation at $z = 1/\sqrt{2}$ (`main.tex:517–527`).
 - **Formalized statements**:
   - `Papers.arxiv_2303_15478.hasSum_harmonic_div_mul_pow_div_succ_sq`
   - `Papers.arxiv_2303_15478.tsum_harmonic_div_mul_pow_div_succ_sq`
@@ -361,18 +365,56 @@ adjustments made for real-analytic branch conventions and boundary non-degenerac
 
 ---
 
-### 16. Boundary non-degeneracy guard in Corollary 21 (`main.tex:833–842`)
+### 16. Boundary non-degeneracy guard in Corollary 21 (`main.tex:847–855`)
 
-- **Location**: Section 3, Corollary 21 (Equation (28), `main.tex:833–842`).
+- **Location**: Section 3, Corollary 21 (Equation (28), `main.tex:847–855`).
 - **Printed statement**: States Equation (28) for non-negative integers $n \ge r + s$ and nonzero
   numbers $b, c$, with right-hand side containing $(b + c)^{n - r - s - 1}$.
 - **Analysis**: At the boundary $n = r + s$ with $b = -c \ne 0$, the term $(b + c)^{n - r - s - 1}$
-  becomes $0^{-1}$, so the general formula requires the non-degeneracy guard
-  $b + c \ne 0 \lor r + s < n$. The formalization adds this explicit guard to the general theorem
-  and supplies a separate unconditional evaluation for the $n = r + s$ boundary case.
+  becomes $0^{-1}$ (undefined / totalized to $0$, making the printed right-hand side $0 \ne 1$
+  at $n = 2, r = 0, s = 2, b = 1, c = -1$), so the general formula requires the non-degeneracy
+  guard $b + c \ne 0 \lor r + s < n$. The formalization adds this explicit guard to the general
+  theorem, supplies a separate unconditional evaluation for the $n = r + s$ boundary case, and
+  records a counterexample at the unguarded boundary.
+- **Counterexample**:
+  `Papers.arxiv_2303_15478.sum_Icc_intChoose_mul_div_two_mul_zpow_boundary_ne`.
 - **Formalized statements**:
   - `Papers.arxiv_2303_15478.sum_Icc_intChoose_mul_div_two_mul_zpow`
   - `Papers.arxiv_2303_15478.sum_Icc_intChoose_mul_div_two_mul_zpow_of_eq`
+
+---
+
+### 17. Explicit summability hypotheses for $(a_n)_{n \ge 0}$ in Theorems 10–12 and Example 5 (`main.tex:553–609`)
+
+- **Location**: Section 2, Theorem 10 (`main.tex:553–562`), Example 5 (`main.tex:577–587`),
+  Theorem 11 (`main.tex:588–594`), and Theorem 12 (`main.tex:598–606`).
+- **Printed statement**: Each result states that $(a_n)_{n \ge 0}$ is an "arbitrary sequence"
+  (whereas Lemma 8 (`main.tex:528–538`) presupposes convergence of $\sum_{n=0}^\infty a_n z^{kn}$
+  on $|z| < 1$ when invoking Equation (19)).
+- **Analysis**: Because the proofs substitute $z = \alpha/p, \beta/p$ (Theorem 10, Example 5),
+  $z = \alpha^m/L_m, \beta^m/L_m$ (Theorem 11), and $z = \alpha^m/(\sqrt{5} F_m),
+  \beta^m/(\sqrt{5} F_m)$ (Theorem 12) into Equation (19), convergence requires summability of
+  $\sum_{n=0}^\infty a_n (z^k)^n$ at those two Binet points (without which fast-growing sequences
+  such as $a_n = 4^n$ at $k = 2, p = 2, m = 0$ diverge). The formalization makes both summability
+  hypotheses (`haφ`, `haψ`) explicit in all `ParityFibonacciSeries` theorems.
+- **Divergence witness**:
+  `Papers.arxiv_2303_15478.not_summable_div_mul_lucas_sub_four_pow`.
+- **Formalized statements**:
+  - `Papers.arxiv_2303_15478.hasSum_div_mul_sub_add_lucas_div_pow`,
+    `Papers.arxiv_2303_15478.tsum_div_mul_lucas_sub_eq`,
+    `Papers.arxiv_2303_15478.hasSum_div_mul_sub_add_fib_div_pow`,
+    `Papers.arxiv_2303_15478.tsum_div_mul_fib_sub_eq` (Theorem 10)
+  - `Papers.arxiv_2303_15478.hasSum_div_two_pow_lucas_sub_five_mul_fib`,
+    `Papers.arxiv_2303_15478.hasSum_div_two_pow_fib_sub_lucas`,
+    `Papers.arxiv_2303_15478.hasSum_div_three_pow_lucas_sub_fib_add_lucas`,
+    `Papers.arxiv_2303_15478.hasSum_div_three_pow_five_mul_fib_sub_lucas_add_five_mul_fib`
+    (Example 5)
+  - `Papers.arxiv_2303_15478.hasSum_div_lucas_pow_lucas_sub_zero`,
+    `Papers.arxiv_2303_15478.hasSum_div_lucas_pow_fib_sub_zero`,
+    `Papers.arxiv_2303_15478.hasSum_succ_div_lucas_pow_lucas_sub`,
+    `Papers.arxiv_2303_15478.hasSum_succ_div_lucas_pow_fib_sub` (Theorem 11)
+  - `Papers.arxiv_2303_15478.hasSum_odd_fib_parity_fib`,
+    `Papers.arxiv_2303_15478.hasSum_odd_fib_parity_lucas` (Theorem 12)
 
 ## Source & Attribution
 
@@ -393,11 +435,12 @@ ordinary generating functions and differential-operator representations:
 1. **Section 1 (Introduction and Preliminaries)**:
    - Generalized Fibonacci ("gibonacci") recurrence $G_n = G_{n-1} + G_{n-2}$ unifying Fibonacci
      (`Nat.fib`, `Int.fib`) and Lucas (`Nat.lucas`, `Int.lucas`) numbers, bilateral Binet formulas,
-     and the motivating identities $\sum_{n=0}^\infty \lfloor (n+2)/2 \rfloor G_n / 2^n = 3 G_3 + G_0$.
+     and the motivating identities $\sum_{n=0}^\infty (\lfloor n/2 \rfloor + 1) G_n / 2^n =
+     8(3a + 4b)/5$ (specializing to $32/5$ for $F_n$ and $16$ for $L_n$).
 2. **Section 2 (Infinite Series Involving $\lfloor n/k \rfloor$)**:
    - Block-reindexing generating function $\sum_{n=0}^\infty a_{\lfloor n/k \rfloor} z^n =
      \frac{1 - z^k}{1 - z}\sum_{n=0}^\infty a_n z^{kn}$ over `[RCLike 𝕜]`, rational OGFs for
-     $\lfloor n/k \rfloor$ and $(-1)^{n-1}\lfloor n/k \rfloor$, and negative-divisor / ceiling
+     $\lfloor n/k \rfloor$ and $(-1)^n\lfloor n/k \rfloor$, and negative-divisor / ceiling
      conversions.
    - Weighted and alternating Fibonacci/Lucas power series (Theorems 1–2) under
      the sharp convergence condition $\varphi^{|s|} < p$, with specializations at bases $2, 3, 4$,
@@ -436,24 +479,25 @@ ordinary generating functions and differential-operator representations:
 
 Where the preprint contains domain-boundary, index-offset, sign-exponent, or coefficient misprints
 (`14` items in total), both a concrete counterexample to the literal printed claim and the sharp
-amended theorem are proved, and two additional notes (`Notes 15–16`) document real-analytic and
-boundary non-degeneracy domain adjustments; see `## Formalization Notes` for a complete catalog.
+amended theorem are proved, and three additional notes (`Notes 15–17`) document real-analytic,
+boundary non-degeneracy, and explicit summability adjustments; see `## Formalization Notes` for a
+complete catalog.
 
 ## Module Structure
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers.arxiv_2303_15478` | Top-level umbrella re-exporting all twelve paper modules |
 | `Papers.arxiv_2303_15478.FloorGenerating` | Section 1 gibonacci infrastructure, `[RCLike 𝕜]` floor OGFs, `intChoose`, and binomial moments |
 | `Papers.arxiv_2303_15478.LogarithmicAndBinomialFloorSeries` | Section 2 logarithmic floor series, golden-ratio logs, repaired Prudnikov–Brychkov–Marichev sum, and $5^{-(n+2)}$ binomial series |
 | `Papers.arxiv_2303_15478.FibonacciSeries` | Section 2 weighted and alternating Fibonacci/Lucas floor power series (Theorems 1–2, Examples 1–2) |
 | `Papers.arxiv_2303_15478.FibonacciLogBinomialSeries` | Section 2 logarithmic, $(5/9)^n$, $2^{1-n}$ binomial, and $L_m$ / $\sqrt{5} F_m$ telescoping logarithmic series |
 | `Papers.arxiv_2303_15478.PolylogAndParitySeries` | Section 2 polylogarithm, Riemann zeta, harmonic-polylogarithm ($\zeta(3)$), and Lemma 8 / Example 4 parity series |
-| `Papers.arxiv_2303_15478.ParityFibonacciSeries` | Section 2 Theorems 10–12 and $p = 2, 3$ parity Fibonacci/Lucas floor series |
+| `Papers.arxiv_2303_15478.ParityFibonacciSeries` | Section 2 Theorems 10–12 and Example 5 $p = 2, 3$ parity Fibonacci/Lucas floor series |
 | `Papers.arxiv_2303_15478.LinearBinomialSums` | Section 3 binomial OGFs, Theorem 13, scalar corollaries, and Fibonacci/Lucas linear floor sums |
 | `Papers.arxiv_2303_15478.ShiftedLinearBinomialSums` | Section 3 shifted linear floor sums (Corollary 21), Lemma 9, and Theorem 24 |
 | `Papers.arxiv_2303_15478.QuadraticBinomialSums` | Section 4 squared-floor Fibonacci/Lucas series, Theorem 27, polynomials $h_1, h_2$, and Fibonacci/Lucas quadratic sums |
 | `Papers.arxiv_2303_15478.ShiftedQuadraticBinomialSums` | Section 4 unweighted/alternating/shifted $\lfloor j/2 \rfloor^2$ sums (Corollary 30), parity-split $j^2$ sums, and $5^j j^2$ evaluations |
 | `Papers.arxiv_2303_15478.SignBlockSeriesAndSums` | Section 5 $(-1)^{\lfloor n/k \rfloor}$ series (Theorem 33), Theorem 34, Corollary 36, and parity-split shifted sums |
 | `Papers.arxiv_2303_15478.FibonacciLucasFloorSeries` | Section 6 Fibonacci/Lucas floor OGFs, $D_k(p)$, and double-Fibonacci/Lucas infinite series (Theorem 39) |
-| `PaperLib.NumberTheory.MultipleZeta.HarmonicPolylog` | Reusable polylogarithm leaf: $\sum_{n=1}^\infty H_n z^n = (1-z)^{-1}\operatorname{Li}_1(z)$ (`s = 1` generalized to $\operatorname{Li}_s$), $\sum_{n=1}^\infty H_n z^{n+1}/(n+1)^2$, and $\sum_{n=1}^\infty H_n/(n+1)^2 = \zeta(3)$ |
+
+The harmonic-polylogarithm generating identities ($\sum_{n=1}^\infty H_n z^n = (1-z)^{-1}\operatorname{Li}_1(z)$, $\sum_{n=1}^\infty H_n z^{n+1}/(n+1)^2$, and $\sum_{n=1}^\infty H_n/(n+1)^2 = \zeta(3)$) are imported from the upstream `PaperLib` module `PaperLib.NumberTheory.MultipleZeta.HarmonicPolylog`.

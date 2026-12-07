@@ -1,5 +1,7 @@
 # A Tight Threshold Bound for Search Trees with 2-way Comparisons (`arXiv:2312.03896v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Sunny Atalig, Marek Chrobak
 - **Reference**: *Theoretical Computer Science*, 2025 (DOI: `10.1016/j.tcs.2025.115589`); `arXiv:2312.03896v1`
 - **Lean Entrypoint**: `Papers.arxiv_2312_03896` ([`Papers/arxiv_2312_03896.lean`](Papers/arxiv_2312_03896/))

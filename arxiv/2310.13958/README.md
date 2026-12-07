@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2310.13958v1` (*Joseph Carter Corbin: Arkansas's "Profound Mathematician''*)
+# Formalization of `arXiv:2310.13958v2` (*Joseph Carter Corbin: Arkansas's "Profound Mathematician''*)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All citations below refer to the compiled LaTeX source `CorbinToArxiv.tex` of Jesse Leo Kass, *Joseph Carter Corbin: Arkansas's "Profound Mathematician''*, `arXiv:2310.13958v1`.
+All citations below refer to the compiled LaTeX source `CorbinToArxiv.tex` of Jesse Leo Kass, *Joseph Carter Corbin: Arkansas's "Profound Mathematician''*, `arXiv:2310.13958v2`.
 
 ### 1. Parametric Family of Fraction Separations (Section *Corbin's mathematical work*, Footnote 14, line 110)
 
@@ -40,20 +42,20 @@ All citations below refer to the compiled LaTeX source `CorbinToArxiv.tex` of Je
 - **Title**: *Joseph Carter Corbin: Arkansas's "Profound Mathematician''*
 - **Author(s)**: Jesse Leo Kass
 - **Copyright**: Copyright © 2023 Jesse Leo Kass (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.13958 (`arXiv:2310.13958v1`); DOI: https://doi.org/10.1090/noti2612; Notices Amer. Math. Soc. 70 (2023), no. 2, 293-300
+- **Source**: https://arxiv.org/abs/2310.13958 (`arXiv:2310.13958v2`); DOI: https://doi.org/10.1090/noti2612; Notices Amer. Math. Soc. 70 (2023), no. 2, 293-300
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a complete Lean 4 formalization, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), of every mathematical problem, identity, differential equation, geometric configuration, determinant reduction, and algebraic system in Jesse Leo Kass's article *Joseph Carter Corbin: Arkansas's "Profound Mathematician''* (`arXiv:2310.13958v1`, compiled source `CorbinToArxiv.tex`).
+This directory contains a complete Lean 4 formalization, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), of every mathematical problem, identity, differential equation, geometric configuration, determinant reduction, and algebraic system in Jesse Leo Kass's article *Joseph Carter Corbin: Arkansas's "Profound Mathematician''* (`arXiv:2310.13958v2`, compiled source `CorbinToArxiv.tex`).
 
 All paper-specific definitions, lemmas, and theorems live inside `namespace Papers.arxiv_2310_13958`. The biographical and historical sections of the article (*Early Life*, *Education*, *Career*, *Corbin's Legacy*, and the historical notes on Ouachita Academy and Corbin's university degrees) consist of historical narrative without formal mathematical assertions and are not modeled by artificial algebraic proxies.
 
 ## Module & Section Correspondence
 
-| Source Section & Problem (`CorbinToArxiv.tex`, `arXiv:2310.13958v1`) | Lean Module | Main Declarations (`Papers.arxiv_2310_13958`) |
+| Source Section & Problem (`CorbinToArxiv.tex`, `arXiv:2310.13958v2`) | Lean Module | Main Declarations (`Papers.arxiv_2310_13958`) |
 |:--- |:--- |:--- |
 | Section *Corbin's mathematical work* (lines 105–110): 1882 Fraction Separation Problem (`corbin82`, `corbin82b`, Footnotes 14–15) | `Papers/arxiv_2310_13958/Algebra.lean` | `fractionSeparation_num_den_sum`, `fractionSeparation_add_eq`, `fractionSeparation_iff_of_den_mul`, `fractionSeparation_difference_method`, `footnote15_difference_counterexample`, `fractionSeparation_family_scaled_sum`, `fractionSeparation_family_scaled_eq`, `fractionSeparation_multiplier_family`, `footnote14_unscaled_family_counterexample` |
 | Section *Corbin's mathematical work* (lines 112–118): 1898 Third-Order Linear ODE (`corbin98a`, `corbin98b`, `corbin98c`) | `Papers/arxiv_2310_13958/CalculusAndGeometry.lean` | `corbinOdePoly_eq_prod`, `realPolyDiffOp_corbinOdePoly`, `corbinOde_primitive_solves`, `corbinOde_complete_primitive_iff`, `corbinOde_primitive_unique` |

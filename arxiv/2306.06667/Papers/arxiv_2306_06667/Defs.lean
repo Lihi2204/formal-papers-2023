@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Doron Gepner,
    "Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of
-   the same weighted projective space", arXiv:2306.06667 (v1), https://arxiv.org/abs/2306.06667v1,
+   the same weighted projective space", arXiv:2306.06667 (v2), https://arxiv.org/abs/2306.06667v2,
    DOI: https://doi.org/10.1016/j.nuclphysb.2023.116313. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ public import PaperLib.AlgebraicGeometry.Threefold.WeightedHypersurface
 /-!
 # Calabi--Yau Weights, Resonance Transformations, and the Key Equation
 
-Core algebraic definitions and foundational API for Belavin and Gepner (`arXiv:2306.06667v1`,
+Core algebraic definitions and foundational API for Belavin and Gepner (`arXiv:2306.06667v2`,
 Sections 1, 2, and 4): Calabi--Yau weight tuples and their equivalence with strict Calabi--Yau
 Berglund--Hübsch exponent matrices, quasi-homogeneous resonance exponent sets and polynomial
 transformations, weight-one resonance multiplicity, graded polynomial invertibility for
@@ -43,7 +43,7 @@ pairwise-distinct weights, and the weak Key equation in the Milnor (chiral) alge
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.06667v1`):
+- `main.tex` (`arXiv:2306.06667v2`):
   - Lines 98--108: quasi-homogeneous weights and Calabi--Yau condition $\sum_i k_i = d$.
   - Lines 173--190 and 410--451: resonance monomials $J_{n,i}(y)$, parameter
     count $N = \sum_i n_i$, Jacobian generators $J_{n,i}(y)\partial_i W_2^0(y)$, weight-one

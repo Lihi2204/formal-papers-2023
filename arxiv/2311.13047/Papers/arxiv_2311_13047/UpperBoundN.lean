@@ -25,7 +25,7 @@ import TauCeti.NumberTheory.NumberField.Minpoly
 /-!
 # Linear Forms in Logarithms Upper Bound on $n$
 
-This module formalizes the Matveev upper bound `\eqref{eq3.5}` and `\label{lem3.1}` on $n$ in
+This module formalizes the Matveev upper bound Eq. (3.6) and Lemma 3.1 on $n$ in
 terms of $s$ and $k$ for $s \ge 2$ (Section 3.1 of Batte and Luca, `arXiv:2311.13047v1`), together
 with the prime-factorization bridge to consecutive primes.
 
@@ -39,12 +39,12 @@ with the prime-factorization bridge to consecutive primes.
 - `Papers.arxiv_2311_13047.prime_factorization_eq_prod_nth_prime`: equivalence between
   $P(m) \le p_s$ and $m = \prod_{i=1}^s p_i^{\beta_i}$.
 - `Papers.arxiv_2311_13047.add_one_lt_matveev_bound_of_prime_prod`: explicit Matveev bound
-  `\eqref{eq3.5}` on $n + 1$ for $s \ge 2$.
-- `Papers.arxiv_2311_13047.lemma3_1_of_two_le`: Lemma `\label{lem3.1}` for $s \ge 2$.
+  Eq. (3.6) on $n + 1$ for $s \ge 2$.
+- `Papers.arxiv_2311_13047.lemma3_1_of_two_le`: Lemma 3.1 for $s \ge 2$.
 
 ## Source correspondence
 
-- Section 3.1, `\eqref{eq3.2}`, `\eqref{eq3.3}`, `\eqref{eq3.4}`, `\eqref{eq3.5}`, `\label{lem3.1}`:
+- Section 3.1, Eq. (3.2), Eq. (3.4), Eq. (3.5), Eq. (3.6), Lemma 3.1:
   `binet_mulLinearFormSubOne_ne_zero`, `add_one_lt_matveev_bound_of_prime_prod`,
   `lemma3_1_of_two_le`.
 
@@ -54,7 +54,7 @@ with the prime-factorization bridge to consecutive primes.
   see `three_div_four_lt_absLogHeight₁_two_mul_dominantRoot_sub_one`). Applying Matveev's theorem
   with $t = s + 2$ to the combined coefficient $(2\alpha(k) - 1) f_k(\alpha(k))$ via
   `mul_absLogHeight₁_two_mul_sub_one_mul_binetCoeff_lt` yields a smaller prefactor
-  ($2 \cdot 10^{10} < 1.21 \cdot 10^{13}$) and establishes `\eqref{eq3.5}` and `\label{lem3.1}`
+  ($2 \cdot 10^{10} < 1.21 \cdot 10^{13}$) and establishes Eq. (3.6) and Lemma 3.1
   intact.
 -/
 
@@ -477,7 +477,7 @@ private lemma matveev_rhs_add_one_lt {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 �
           nlinarith
   rwa [← hn_eq] at hcalc
 
-/-- Core Matveev inequality (analog of `\eqref{eq3.4}` and `\eqref{eq3.5}`): for $s \ge 1$,
+/-- Core Matveev inequality (analog of Eq. (3.5) and Eq. (3.6)): for $s \ge 1$,
 $k \ge 2$, $n \ge k + 1$, and $L_n^{(k)} = \prod_{i=1}^s p_i^{\beta_i}$ where
 $p_i = \mathrm{nth}\,\mathrm{Prime}\,(i - 1)$, we have
 $$n + 1 < 2.2 \cdot 10^{10} \cdot 30^s s^{4.5} k^{3+s} (\log k)^2 (\log p_s)^s \log(n + 1)$$
@@ -647,7 +647,7 @@ theorem add_one_lt_matveev_general {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ 
   rw [hrhs_eq] at hmat
   exact matveev_rhs_add_one_lt hk hn hs hmat
 
-/-- Explicit Matveev inequality `\eqref{eq3.5}` for $s \ge 2$:
+/-- Explicit Matveev inequality Eq. (3.6) for $s \ge 2$:
 $n + 1 < 2.2 \cdot 10^{10} \cdot 30^s s^{4.5} k^{3+s} (\log k)^2 (\log p_s)^s \log(n + 1)$. -/
 theorem add_one_lt_matveev_bound_of_prime_prod {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n)
     (hs : 2 ≤ s) (β : Fin s → ℕ)
@@ -838,7 +838,7 @@ private lemma lemma3_1_logn_of_bound {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 �
     nlinarith
   linarith
 
-/-- Lemma `\label{lem3.1}` for $s \ge 2$: if $n \ge k + 1$ and $L_n^{(k)} = \prod_{i=1}^s
+/-- Lemma 3.1 for $s \ge 2$: if $n \ge k + 1$ and $L_n^{(k)} = \prod_{i=1}^s
 p_i^{\beta_i}$, then $\log n < 35 s \log s + 3 s \log k + 3 \log(12 s + k)$. -/
 theorem lemma3_1_of_two_le {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) (hs : 2 ≤ s)
     (β : Fin s → ℕ) (hfact : genLucasNat k n = ∏ i : Fin s, Nat.nth Nat.Prime i.1 ^ β i) :

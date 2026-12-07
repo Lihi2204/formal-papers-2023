@@ -19,7 +19,7 @@ import Mathlib.Data.Set.Finite.Basic
 # Bunched Implications Logic BI: Path Labels, Subtree Substitutions, and `BTOL`
 
 This module formalizes the tree-addressed label machinery and the bunch-to-labeled translation
-`BTOL` from Section 3.6 (`\label{def:btol}`, `main.tex:3775-3863`) of Lyon et al.
+`BTOL` from Section 3.6 (`def:btol`, `main_BSL.tex:4064-4149`) of Lyon et al.
 (`arXiv:2312.03426`):
 
 - Path-indexed label letters `PathLabel R := R × List Bool` encoding tree addresses $xs$ with
@@ -28,7 +28,7 @@ This module formalizes the tree-addressed label machinery and the bunch-to-label
   `substShiftLeft`, `substShiftRight`, `substUnitLeft`, `substPushChild`, `substImpR`,
   `substAssocToPremise₁`, `substAssocToPremise₂`).
 - The translation `BTOL` from bunches and `LBI` sequents to `GBI` sequents (`btolBunch`,
-  `btolSeq`), together with the two worked examples from `main.tex:3803-3863`
+  `btolSeq`), together with the two worked examples from `main_BSL.tex:4088-4149`
   (`btol_example_one`, `btol_example_two`).
 - One-hole bunch context decomposition (`BunchCtx.pathOf`, `BunchCtx.btolCtx`,
   `btolBunch_plug`), prefix disjointness (`btolCtx_snd_and_ant_not_isPrefix`,
@@ -49,9 +49,9 @@ This module formalizes the tree-addressed label machinery and the bunch-to-label
 
 ## Source correspondence
 
-- `main.tex` (`\label{def:btol}`, lines 3775–3863): `PathLabel`, `btolBunch`, `btolSeq`,
+- `main_BSL.tex` (§3.6, lines 4064–4149): `PathLabel`, `btolBunch`, `btolSeq`,
   `btol_example_one`, `btol_example_two`.
-- `main.tex` (`\label{thm:BI-TranslationThm-BTOL}`, lines 3866–3876): `BunchCtx.pathOf`,
+- `main_BSL.tex` (§3.6, lines 4152–4158): `BunchCtx.pathOf`,
   `BunchCtx.btolCtx`, `btolBunch_plug`, `btolCtx_bot`.
 
 ## Formalization Notes
@@ -466,8 +466,8 @@ variable {P : Type u} {R : Type v}
 
 /-- `BTOL` translation $\mathrm{BT}(\Gamma, \delta)$ of a bunch $\Gamma$ at path label $\delta$
 into a pair `(cons, ant)` of label constraints and labeled antecedent formulas
-(`\label{def:btol}`, `main.tex:3778-3793`). -/
-def btolBunch : Bunch P → PathLabel R →
+(`def:btol`, `main_BSL.tex:4064-4083`). -/
+@[expose] def btolBunch : Bunch P → PathLabel R →
     Multiset (BILabel (PathLabel R) × BILabel (PathLabel R)) ×
       Multiset (BIFormula P × BILabel (PathLabel R))
   | .form A, δ => (0, {(A, .letter δ)})
@@ -529,7 +529,7 @@ def btolBunch : Bunch P → PathLabel R →
   cases op <;> rfl
 
 /-- `BTOL` translation $\mathrm{BTOL}(\Gamma \Rightarrow A, \delta)$ of an `LBI` sequent at path
-label $\delta$ (`\label{def:btol}`, `main.tex:3794-3797`). -/
+label $\delta$ (`def:btol`, `main_BSL.tex:4080-4083`). -/
 def btolSeq (Γ : Bunch P) (A : BIFormula P) (δ : PathLabel R) : GBISeq P (PathLabel R) :=
   let r := btolBunch Γ δ; ⟨r.1, r.2, {(A, .letter δ)}⟩
 
@@ -537,7 +537,7 @@ def btolSeq (Γ : Bunch P) (A : BIFormula P) (δ : PathLabel R) : GBISeq P (Path
 theorem btolSeq_eq (Γ : Bunch P) (A : BIFormula P) (δ : PathLabel R) :
     btolSeq Γ A δ = ⟨(btolBunch Γ δ).1, (btolBunch Γ δ).2, {(A, .letter δ)}⟩ := by rfl
 
-/-- First worked `BTOL` illustration from `main.tex:3803-3850`: translating
+/-- First worked `BTOL` illustration from `main_BSL.tex:4088-4136`: translating
 $((\varnothing_{\mathfrak{m}} , p) ; q) \Rightarrow r$ at $\delta$. -/
 theorem btol_example_one (p q r : P) (δ : PathLabel R) :
     btolSeq (.aComb (.mComb .mEmpty (.form (.atom p))) (.form (.atom q))) (.atom r) δ =
@@ -551,7 +551,7 @@ theorem btol_example_one (p q r : P) (δ : PathLabel R) :
   refine GBISeq.ext ?_ rfl rfl
   simp only [← Multiset.singleton_add]
 
-/-- Second worked `BTOL` illustration from `main.tex:3851-3863`: translating
+/-- Second worked `BTOL` illustration from `main_BSL.tex:4137-4149`: translating
 $((p -\!\ast (q \supset r) ; p -\!\ast q) , p) \Rightarrow r$ at $\delta$. -/
 theorem btol_example_two (p q r : P) (δ : PathLabel R) :
     btolSeq (.mComb (.aComb (.form (.mImp (.atom p) (.aImp (.atom q) (.atom r))))

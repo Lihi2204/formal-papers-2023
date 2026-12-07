@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,6 +18,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Combinatorics.SimpleGraph.VertexCover
 public import PaperLib.Combinatorics.SimpleGraph.Degeneracy
 public import PaperLib.Combinatorics.SimpleGraph.FeedbackVertexSet
+public import PaperLib.Combinatorics.SimpleGraph.TwoCoreExt
+public import PaperLib.Combinatorics.StructuralDecomposition.Treedepth
 
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Basic
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
@@ -26,6 +28,7 @@ import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Linarith
+import PaperLib.Combinatorics.LabeledTree.RootedForest
 
 /-!
 # Core Definitions for Structural Parameterizations of Biclique-Free Vertex Deletion
@@ -33,7 +36,7 @@ import Mathlib.Tactic.Linarith
 This module defines the combinatorial objects, reduction-rule primitives, structural graph
 parameters, and Turing-machine problem encodings for Lito Goldmann, Leon Kellerhals, and Tomohiro
 Koana, *"Structural Parameterizations of the Biclique-Free Vertex Deletion Problem"*
-(`arXiv:2308.00501`).
+(`arXiv:2308.00501v1`).
 
 ## Main definitions
 
@@ -47,12 +50,11 @@ Koana, *"Structural Parameterizations of the Biclique-Free Vertex Deletion Probl
   Bounded-Degree Deletion** (\textsc{WBDD}).
 * `Papers.«arxiv-2308.00501».smallerSides`, `smallerSideUnion`, `sside`, `bicliqueCore`:
   smaller-side families $\mathcal{S}_G$, union $\bigcup_{S \in \mathcal{S}_G} S$, cardinality
-  $\mathsf{ss}(G)$, and the subgraph obtained by exhaustive application of Rule 1
-  (`\label{rr:part_of_a_biclique}`).
-* `Papers.«arxiv-2308.00501».IsFeedbackEdgeSet`, `feedbackEdgeNum`, `HasTreedepthLe`,
-  `treedepth`: feedback edge number $\mathrm{fen}(G)$ and treedepth $\mathrm{td}(G)$.
-* `Papers.«arxiv-2308.00501».BFVDInstance`, `BFVD`, `BFVDFixed`, `BFVDGe2`, `BDDInstance`,
-  `BDD`, `WBDDInstance`, `WBDD`, `WBDDFixed`: encoded decision problems on
+  $\mathsf{ss}(G)$, and the subgraph obtained by exhaustive application of Rule 1 (`main.tex:411`).
+* `Papers.«arxiv-2308.00501».IsOptionForestAncestor`, `ReachesRootIn`:
+  `Option`-parent treedepth helpers bridging to `PaperLib`'s `SimpleGraph.treedepth`.
+* `Papers.«arxiv-2308.00501».BFVDInstance`, `BFVD`, `BFVDPosK`, `BFVDFixed`, `BFVDGe2`,
+  `BDDInstance`, `BDD`, `WBDDInstance`, `WBDD`, `WBDDFixed`: encoded decision problems on
   `Cslib.Complexity.Graph` together with structural graph parameters (`graphVC`,
   `graphDegeneracy`, `graphFVN`, `graphFEN`, `graphTD`).
 
@@ -69,9 +71,8 @@ Koana, *"Structural Parameterizations of the Biclique-Free Vertex Deletion Probl
 * `Papers.«arxiv-2308.00501».degeneracy_le_vertexCoverNum`,
   `degeneracy_le_feedbackVertexNum_add_one`: parameter inequalities $d(G) \le \mathrm{vc}(G)$ and
   $d(G) \le \mathrm{fvn}(G) + 1$.
-* `Papers.«arxiv-2308.00501».rule1_hasBFVDSolution_iff`: correctness of Rule 1
-  (`\label{rr:part_of_a_biclique}`).
-* `Papers.«arxiv-2308.00501».lemma_s_is_vc`: Lemma 2 (`\label{lemma:s-is-vc}`): after exhaustive
+* `Papers.«arxiv-2308.00501».rule1_hasBFVDSolution_iff`: correctness of Rule 1 (`main.tex:411`).
+* `Papers.«arxiv-2308.00501».lemma_s_is_vc`: Lemma 1 (`main.tex:427–431`): after exhaustive
   application of Rule 1, $\bigcup_{S \in \mathcal{S}_G} S$ is a vertex cover of $G$.
 -/
 
@@ -170,18 +171,23 @@ def bicliqueCoreInduced (G : SimpleGraph V) (i j : ℕ) :
 
 /-- Feedback edge set of `G`: an edge subset `F ⊆ G.edgeSet` whose deletion leaves `G` acyclic
 (Section 2, line 348). -/
-def IsFeedbackEdgeSet (G : SimpleGraph V) (F : Set (Sym2 V)) : Prop :=
-  F ⊆ G.edgeSet ∧ (G.deleteEdges F).IsAcyclic
+abbrev IsFeedbackEdgeSet (G : SimpleGraph V) (F : Set (Sym2 V)) : Prop :=
+  SimpleGraph.IsFeedbackEdgeSet G F
 
 /-- The **feedback edge number** $\mathrm{fen}(G)$ of a graph `G`: the minimum cardinality of a
 finite feedback edge set of `G` (Section 2, line 349). -/
-noncomputable def feedbackEdgeNum (G : SimpleGraph V) : ℕ :=
-  sInf { k : ℕ | ∃ F : Finset (Sym2 V), IsFeedbackEdgeSet G (F : Set (Sym2 V)) ∧ F.card = k }
+noncomputable abbrev feedbackEdgeNum (G : SimpleGraph V) : ℕ :=
+  SimpleGraph.fesNum G
+
+/-- Ancestor relation in a rooted forest specified by a parent map `parent : V → Option V`:
+`IsOptionForestAncestor parent u v` holds if `u` lies on the path from `v` up to a root. -/
+def IsOptionForestAncestor (parent : V → Option V) (u v : V) : Prop :=
+  Relation.ReflTransGen (fun x y => parent y = some x) u v
 
 /-- Ancestor relation in a rooted forest specified by a parent map `parent : V → Option V`:
 `IsForestAncestor parent u v` holds if `u` lies on the path from `v` up to a root. -/
-def IsForestAncestor (parent : V → Option V) (u v : V) : Prop :=
-  Relation.ReflTransGen (fun x y => parent y = some x) u v
+abbrev IsForestAncestor (parent : V → Option V) (u v : V) : Prop :=
+  IsOptionForestAncestor parent u v
 
 /-- Every vertex reaches a root (`parent r = none`) in at most `d` vertices along `parent`
 (a rooted forest of depth at most `d`, Section 2, lines 360–364). -/
@@ -194,12 +200,14 @@ forest on `V` of depth at most `d` (Section 2, lines 360–364). -/
 def HasTreedepthLe (G : SimpleGraph V) (d : ℕ) : Prop :=
   ∃ parent : V → Option V,
     (∀ v : V, ReachesRootIn parent d v) ∧
-    (∀ u v : V, G.Adj u v → IsForestAncestor parent u v ∨ IsForestAncestor parent v u)
+    (∀ u v : V, G.Adj u v →
+      Papers.arxiv_2308_00501.IsForestAncestor parent u v ∨
+      Papers.arxiv_2308_00501.IsForestAncestor parent v u)
 
 /-- The **treedepth** $\mathrm{td}(G)$ of a graph `G`: the minimum `d` such that `G` embeds in a
 rooted forest of depth `d` (Section 2, line 364). -/
 noncomputable def treedepth (G : SimpleGraph V) : ℕ :=
-  sInf { d : ℕ | HasTreedepthLe G d }
+  sInf { d : ℕ | Papers.arxiv_2308_00501.HasTreedepthLe G d }
 
 /-! ### Basic API for bicliques and deletion solutions -/
 
@@ -306,18 +314,27 @@ theorem bicliqueCore_adj_iff {G : SimpleGraph V} {i j : ℕ} {u v : V} :
 
 /-- Characterization of `IsFeedbackEdgeSet`. -/
 theorem isFeedbackEdgeSet_iff {G : SimpleGraph V} {F : Set (Sym2 V)} :
-    IsFeedbackEdgeSet G F ↔ F ⊆ G.edgeSet ∧ (G.deleteEdges F).IsAcyclic :=
-  Iff.rfl
+    Papers.arxiv_2308_00501.IsFeedbackEdgeSet G F ↔
+      F ⊆ G.edgeSet ∧ (G.deleteEdges F).IsAcyclic :=
+  SimpleGraph.isFeedbackEdgeSet_iff
 
 /-- Characterization of `feedbackEdgeNum` via `sInf`. -/
 theorem feedbackEdgeNum_eq (G : SimpleGraph V) :
     feedbackEdgeNum G = sInf { k : ℕ |
-      ∃ F : Finset (Sym2 V), IsFeedbackEdgeSet G (F : Set (Sym2 V)) ∧ F.card = k } := by
-  exact (rfl : _ = feedbackEdgeNum G).symm
+      ∃ F : Finset (Sym2 V),
+        Papers.arxiv_2308_00501.IsFeedbackEdgeSet G (F : Set (Sym2 V)) ∧ F.card = k } :=
+  SimpleGraph.fesNum_def G
+
+/-- Characterization of `IsOptionForestAncestor`. -/
+theorem isOptionForestAncestor_iff {parent : V → Option V} {u v : V} :
+    IsOptionForestAncestor parent u v ↔
+      Relation.ReflTransGen (fun x y => parent y = some x) u v :=
+  Iff.rfl
 
 /-- Characterization of `IsForestAncestor`. -/
 theorem isForestAncestor_iff {parent : V → Option V} {u v : V} :
-    IsForestAncestor parent u v ↔ Relation.ReflTransGen (fun x y => parent y = some x) u v :=
+    Papers.arxiv_2308_00501.IsForestAncestor parent u v ↔
+      Relation.ReflTransGen (fun x y => parent y = some x) u v :=
   Iff.rfl
 
 /-- Zero-depth base case for `ReachesRootIn`. -/
@@ -334,16 +351,285 @@ theorem reachesRootIn_succ_iff {parent : V → Option V} {d : ℕ} {v : V} :
 
 /-- Characterization of `HasTreedepthLe`. -/
 theorem hasTreedepthLe_iff {G : SimpleGraph V} {d : ℕ} :
-    HasTreedepthLe G d ↔
+    Papers.arxiv_2308_00501.HasTreedepthLe G d ↔
       ∃ parent : V → Option V,
         (∀ v : V, ReachesRootIn parent d v) ∧
-        (∀ u v : V, G.Adj u v → IsForestAncestor parent u v ∨ IsForestAncestor parent v u) :=
+        (∀ u v : V, G.Adj u v →
+          Papers.arxiv_2308_00501.IsForestAncestor parent u v ∨
+          Papers.arxiv_2308_00501.IsForestAncestor parent v u) :=
   Iff.rfl
 
 /-- Characterization of `treedepth` via `sInf`. -/
 theorem treedepth_eq (G : SimpleGraph V) :
-    treedepth G = sInf { d : ℕ | HasTreedepthLe G d } := by
-  exact (rfl : _ = treedepth G).symm
+    Papers.arxiv_2308_00501.treedepth G =
+      sInf { d : ℕ | Papers.arxiv_2308_00501.HasTreedepthLe G d } := by
+  exact (rfl : _ = Papers.arxiv_2308_00501.treedepth G).symm
+
+private lemma reachesRootIn_mono_defs {parent : V → Option V} {d₁ d₂ : ℕ} {v : V}
+    (h : ReachesRootIn parent d₁ v) (hle : d₁ ≤ d₂) : ReachesRootIn parent d₂ v := by
+  induction d₁ generalizing d₂ v with
+  | zero => exact h.elim
+  | succ k ih =>
+    cases d₂ with
+    | zero => omega
+    | succ d₂' =>
+      rcases h with hnone | ⟨p, hp, hrec⟩
+      · exact Or.inl hnone
+      · exact Or.inr ⟨p, hp, ih hrec (by omega)⟩
+
+/-- Equivalence between `PaperLib`'s `SimpleGraph.HasTreedepthLe` and `Option`-parent treedepth
+decompositions. -/
+theorem hasTreedepthLe_iff_option [Finite V] {G : SimpleGraph V} {d : ℕ} :
+    G.HasTreedepthLe d ↔
+      ∃ parent : V → Option V,
+        (∀ v : V, ReachesRootIn parent d v) ∧
+        (∀ u v : V, G.Adj u v →
+          IsOptionForestAncestor parent u v ∨ IsOptionForestAncestor parent v u) := by
+  classical
+  constructor
+  · intro h
+    rw [SimpleGraph.hasTreedepthLe_iff] at h
+    rcases h with ⟨F, roots, hF, hle, hdepth⟩
+    let parent : V → Option V := fun v => if v ∈ roots then none else some (hF.forestParent v)
+    have hreaches_dist : ∀ (m : ℕ) (v : V),
+        F.dist v (hF.rootOf v) = m → ReachesRootIn parent (m + 1) v := by
+      intro m
+      induction m with
+      | zero =>
+        intro v hm
+        rw [reachesRootIn_succ_iff]
+        by_cases hv : v ∈ roots
+        · exact Or.inl (by simp [parent, hv])
+        · exfalso
+          have h1 := hF.dist_forestParent_add_one hv
+          rw [hm] at h1
+          omega
+      | succ m ih =>
+        intro v hm
+        have hv : v ∉ roots := by
+          intro hmem
+          have h0 := hF.rootOf_eq_of_mem_roots hmem
+          rw [h0, SimpleGraph.dist_self] at hm
+          omega
+        rw [reachesRootIn_succ_iff]
+        refine Or.inr ⟨hF.forestParent v, by simp [parent, hv], ih (hF.forestParent v) ?_⟩
+        have hroot : hF.rootOf (hF.forestParent v) = hF.rootOf v :=
+          (hF.rootOf_eq_of_adj (hF.adj_forestParent_of_notMem_roots hv)).symm
+        have hstep := hF.dist_forestParent_add_one hv
+        rw [hroot]
+        omega
+    have hanc_conv : ∀ (k : ℕ) (u v : V),
+        (hF.forestParent)^[k] v = u → IsOptionForestAncestor parent u v := by
+      intro k
+      induction k with
+      | zero =>
+        intro u v hk
+        change v = u at hk
+        subst hk
+        exact Relation.ReflTransGen.refl
+      | succ k ih =>
+        intro u v hk
+        rw [Function.iterate_succ_apply] at hk
+        by_cases hv : v ∈ roots
+        · rw [hF.forestParent_of_mem_roots hv] at hk
+          exact ih u v hk
+        · have hsub := ih u (hF.forestParent v) hk
+          exact Relation.ReflTransGen.tail hsub (by simp [parent, hv])
+    refine ⟨parent, fun v => ?_, fun u v hadj => ?_⟩
+    · have hle_d : F.dist v (hF.rootOf v) + 1 ≤ d :=
+        (SimpleGraph.dist_rootOf_add_one_le_rootedForestDepth hF v).trans hdepth
+      exact reachesRootIn_mono_defs (hreaches_dist _ v rfl) hle_d
+    · have hcl := (SimpleGraph.rootedForestClosure_adj hF).mp (hle hadj)
+      rcases hcl.2 with h1 | h2
+      · obtain ⟨k, hk⟩ := SimpleGraph.isForestAncestor_iff.mp h1
+        exact Or.inl (hanc_conv k u v hk)
+      · obtain ⟨k, hk⟩ := SimpleGraph.isForestAncestor_iff.mp h2
+        exact Or.inr (hanc_conv k v u hk)
+  · rintro ⟨parent, hreach, hadj_anc⟩
+    let p : Option V → Option V
+      | none => none
+      | some v => parent v
+    have hp_none : ∀ (m : ℕ) (v : V),
+        ReachesRootIn parent m v → ∃ k ≤ m, 1 ≤ k ∧ p^[k] (some v) = none := by
+      intro m
+      induction m with
+      | zero => intro v hv; exact hv.elim
+      | succ m ih =>
+        intro v hv
+        rcases hv with hnone | ⟨q, hq, hrec⟩
+        · refine ⟨1, by omega, le_rfl, ?_⟩
+          simp [p, hnone]
+        · obtain ⟨k, hkm, hk1, hpk⟩ := ih q hrec
+          refine ⟨k + 1, by omega, by omega, ?_⟩
+          rw [Function.iterate_succ_apply]
+          simpa [p, hq] using hpk
+    have hp_all : ∀ x : Option V, ∃ k, p^[k] x = none := by
+      rintro (_ | v)
+      · exact ⟨0, rfl⟩
+      · obtain ⟨k, _, _, hk⟩ := hp_none d v (hreach v)
+        exact ⟨k, hk⟩
+    let T := SimpleGraph.graphOfParentMap p
+    have hT : T.IsTree := SimpleGraph.isTree_graphOfParentMap (r := none) rfl hp_all
+    let F : SimpleGraph V := T.comap Option.some
+    let roots : Set V := { r : V | T.Adj none (some r) }
+    have hF : F.IsRootedForest roots := SimpleGraph.isRootedForest_of_optionTree hT
+    have hmem_roots : ∀ r : V, r ∈ roots ↔ parent r = none := fun r => by
+      simp only [roots, Set.mem_ofPred_eq, T, SimpleGraph.graphOfParentMap_adj]
+      constructor
+      · rintro ⟨_, h | h⟩
+        · simp [p] at h
+        · simpa [p] using h
+      · intro hr
+        exact ⟨by simp, Or.inr (by simpa [p] using hr)⟩
+    have hF_adj : ∀ u v : V, F.Adj u v ↔ u ≠ v ∧ (parent u = some v ∨ parent v = some u) :=
+      fun u v => by
+        simp only [F, SimpleGraph.comap_adj, T, SimpleGraph.graphOfParentMap_adj, p]
+        exact ⟨fun ⟨hne, h⟩ => ⟨fun huv => hne (congrArg some huv), h⟩,
+          fun ⟨hne, h⟩ => ⟨by simpa using hne, h⟩⟩
+    let k0 : V → ℕ := fun v => Nat.find (hp_all (some v))
+    have hk0_spec : ∀ v : V, p^[k0 v] (some v) = none := fun v => Nat.find_spec (hp_all (some v))
+    have hk0_pos : ∀ v : V, 1 ≤ k0 v := fun v => by
+      by_contra hlt
+      have hk : k0 v = 0 := by omega
+      have hspec := hk0_spec v
+      rw [hk] at hspec
+      simp at hspec
+    have hk0_le : ∀ v : V, k0 v ≤ d := fun v => by
+      obtain ⟨k, hkd, _, hk⟩ := hp_none d v (hreach v)
+      exact (Nat.find_min' (hp_all (some v)) hk).trans hkd
+    have hk0_eq_one_iff : ∀ v : V, k0 v = 1 ↔ parent v = none := fun v => by
+      constructor
+      · intro hk
+        have hspec := hk0_spec v
+        rw [hk] at hspec
+        simpa [p] using hspec
+      · intro hpar
+        have h1 : p^[1] (some v) = none := by simpa [p] using hpar
+        have hle1 : k0 v ≤ 1 := Nat.find_min' (hp_all (some v)) h1
+        have hge1 := hk0_pos v
+        omega
+    have hk0_step : ∀ {v q : V}, parent v = some q → k0 v = k0 q + 1 := by
+      intro v q hpv
+      have hne1 : k0 v ≠ 1 := by
+        intro h1
+        have := (hk0_eq_one_iff v).mp h1
+        rw [hpv] at this
+        cases this
+      have hge2 : 2 ≤ k0 v := by have := hk0_pos v; omega
+      have h_upper : k0 v ≤ k0 q + 1 := by
+        refine Nat.find_min' (hp_all (some v)) ?_
+        rw [Function.iterate_succ_apply]
+        simpa [p, hpv] using hk0_spec q
+      have h_lower : k0 q ≤ k0 v - 1 := by
+        refine Nat.find_min' (hp_all (some q)) ?_
+        have hspec := hk0_spec v
+        rw [show k0 v = (k0 v - 1) + 1 by omega, Function.iterate_succ_apply] at hspec
+        simpa [p, hpv] using hspec
+      omega
+    let stepDepth : V → ℕ := fun v => k0 v - 1
+    have hsd_none : ∀ v : V, parent v = none → stepDepth v = 0 := fun v hv => by
+      dsimp only [stepDepth]
+      rw [(hk0_eq_one_iff v).mpr hv]
+    have hsd_step : ∀ {v q : V}, parent v = some q → stepDepth v = stepDepth q + 1 := by
+      intro v q hpv
+      have hq := hk0_pos q
+      have hkv := hk0_step hpv
+      dsimp only [stepDepth]
+      omega
+    have hwalk_le : ∀ {a b : V} (w : F.Walk a b), stepDepth a ≤ w.length + stepDepth b := by
+      intro a b w
+      induction w with
+      | nil => simp
+      | @cons a c b hac w ih =>
+        have hstep_adj : stepDepth a ≤ stepDepth c + 1 := by
+          rcases (hF_adj a c).mp hac with ⟨_, hpa | hpc⟩
+          · rw [hsd_step hpa]
+          · rw [hsd_step hpc]; omega
+        rw [SimpleGraph.Walk.length_cons]
+        omega
+    have exists_root_walk : ∀ (m : ℕ) (x : V),
+        stepDepth x = m → ∃ r : V, parent r = none ∧ ∃ w : F.Walk x r, w.length = m := by
+      intro m
+      induction m with
+      | zero =>
+        intro x hx
+        have hkv : k0 x = 1 := by have := hk0_pos x; dsimp only [stepDepth] at hx; omega
+        exact ⟨x, (hk0_eq_one_iff x).mp hkv, SimpleGraph.Walk.nil, rfl⟩
+      | succ m ih =>
+        intro x hx
+        cases hpx : parent x with
+        | none =>
+          have h0 := hsd_none x hpx
+          omega
+        | some q =>
+          have hxq_sd := hsd_step hpx
+          have hm : stepDepth q = m := by omega
+          have hne : x ≠ q := by
+            intro heq
+            subst heq
+            omega
+          have hadj : F.Adj x q := (hF_adj x q).mpr ⟨hne, Or.inl hpx⟩
+          obtain ⟨r, hr, w, hw⟩ := ih q hm
+          exact ⟨r, hr, SimpleGraph.Walk.cons hadj w, by simp [hw]⟩
+    have hdist_eq : ∀ x : V, F.dist x (hF.rootOf x) = stepDepth x := by
+      intro x
+      obtain ⟨r', hr', w', hw'⟩ := exists_root_walk (stepDepth x) x rfl
+      have hr'_root : r' ∈ roots := (hmem_roots r').mpr hr'
+      have hreach' : F.Reachable x r' := ⟨w'⟩
+      have hcc : F.connectedComponentMk r' = F.connectedComponentMk x :=
+        SimpleGraph.ConnectedComponent.sound hreach'.symm
+      have hr'_eq : r' = hF.rootOf x := by
+        exact (hF.existsUnique_root (F.connectedComponentMk x)).choose_spec.2 r' ⟨hr'_root, hcc⟩
+      have hle_dist : F.dist x (hF.rootOf x) ≤ stepDepth x := by
+        rw [← hr'_eq, ← hw']
+        exact SimpleGraph.dist_le w'
+      obtain ⟨w0, hw0⟩ := (hF.reachable_rootOf x).exists_walk_length_eq_dist
+      have hge_dist := hwalk_le w0
+      have hr0_none : parent (hF.rootOf x) = none := (hmem_roots _).mp (hF.rootOf_mem_roots x)
+      rw [hw0, hsd_none _ hr0_none, add_zero] at hge_dist
+      omega
+    have hdepth_le : SimpleGraph.rootedForestDepth hF ≤ d := by
+      by_cases hV : IsEmpty V
+      · simp [SimpleGraph.rootedForestDepth_of_isEmpty]
+      · have hneV : Nonempty V := not_isEmpty_iff.mp hV
+        rw [SimpleGraph.rootedForestDepth_def]
+        refine ciSup_le fun v => ?_
+        rw [hdist_eq v]
+        have hv1 := hk0_pos v
+        have hvd := hk0_le v
+        dsimp only [stepDepth]
+        omega
+    have hparent_forest : ∀ {x y : V}, parent x = some y → hF.forestParent x = y := by
+      intro x y hpx
+      have hx_sd := hsd_step hpx
+      have hne : x ≠ y := by intro heq; subst heq; omega
+      have hadj : F.Adj x y := (hF_adj x y).mpr ⟨hne, Or.inl hpx⟩
+      have hroot : hF.rootOf y = hF.rootOf x := (hF.rootOf_eq_of_adj hadj).symm
+      have hne_root : x ≠ hF.rootOf x := by
+        intro heq
+        have hr : parent (hF.rootOf x) = none := (hmem_roots _).mp (hF.rootOf_mem_roots x)
+        rw [← heq, hpx] at hr
+        cases hr
+      refine (hF.forestParent_eq_iff x y).mpr (Or.inr ⟨hne_root, hadj, ?_⟩)
+      rw [← hroot, hdist_eq y, hroot, hdist_eq x]
+      omega
+    have hanc_to_forest : ∀ {u v : V},
+        IsOptionForestAncestor parent u v → hF.IsForestAncestor u v := by
+      intro u v huv
+      induction huv with
+      | refl => exact SimpleGraph.isForestAncestor_self hF u
+      | @tail b c _ hbc ih =>
+        have hstep : hF.IsForestAncestor b c :=
+          SimpleGraph.isForestAncestor_iff.mpr ⟨1, by simpa using hparent_forest hbc⟩
+        exact ih.trans hstep
+    rw [SimpleGraph.hasTreedepthLe_iff]
+    refine ⟨F, roots, hF, ?_, hdepth_le⟩
+    intro u v huv
+    rw [SimpleGraph.rootedForestClosure_adj]
+    refine ⟨G.ne_of_adj huv, ?_⟩
+    rcases hadj_anc u v huv with h1 | h2
+    · exact Or.inl (hanc_to_forest h1)
+    · exact Or.inr (hanc_to_forest h2)
 
 /-- Symmetry of biclique sides. -/
 theorem IsBiclique.symm {G : SimpleGraph V} {i j : ℕ} {S T : Finset V}
@@ -764,7 +1050,7 @@ theorem degeneracy_le_feedbackVertexNum_add_one [Finite V] (G : SimpleGraph V) :
     (by simpa [Set.Finite.coe_toFinset] using hDfvs)
 
 /-- If `1 ≤ i`, `1 ≤ j`, and `G.vertexCoverNum.toNat ≤ k`, then `(G, i, j, k)` is a yes-instance
-of \textsc{BFVD} (Proposition 3 base case). -/
+of \textsc{BFVD} (Proposition 2 base case). -/
 theorem hasBFVDSolution_of_vertexCoverNum_le [Finite V] {G : SimpleGraph V} {i j k : ℕ}
     (hi : 1 ≤ i) (hj : 1 ≤ j) (hk : G.vertexCoverNum.toNat ≤ k) :
     HasBFVDSolution G i j k := by
@@ -783,7 +1069,7 @@ theorem hasBFVDSolution_of_vertexCoverNum_le [Finite V] {G : SimpleGraph V} {i j
   exact hmem.elim (fun h => hu (hfin.mem_toFinset.mpr h)) (fun h => hv (hfin.mem_toFinset.mpr h))
 
 /-- If `2 ≤ i ≤ j` and `G.feedbackVertexNum.toNat ≤ k`, then `(G, i, j, k)` is a yes-instance of
-\textsc{BFVD} (Section 4, Corollary). -/
+\textsc{BFVD} (Corollary 9, `main.tex:553–555`). -/
 theorem hasBFVDSolution_of_feedbackVertexNum_le [Finite V] {G : SimpleGraph V} {i j k : ℕ}
     (hi : 2 ≤ i) (hij : i ≤ j) (hk : G.feedbackVertexNum.toNat ≤ k) :
     HasBFVDSolution G i j k := by
@@ -799,7 +1085,7 @@ theorem hasBFVDSolution_of_feedbackVertexNum_le [Finite V] {G : SimpleGraph V} {
   rw [heq]
   exact SimpleGraph.isFeedbackVertexSet_iff.mp hDfvs
 
-/-! ### Rule 1 (`\label{rr:part_of_a_biclique}`) and Lemma 2 (`\label{lemma:s-is-vc}`) -/
+/-! ### Rule 1 (`main.tex:411–414`) and Lemma 1 (`main.tex:427–431`) -/
 
 /-- Every edge of `bicliqueCore G i j` is an edge of `G`. -/
 theorem bicliqueCore_le (G : SimpleGraph V) (i j : ℕ) : bicliqueCore G i j ≤ G := by
@@ -815,13 +1101,13 @@ theorem isBiclique_bicliqueCore_iff {G : SimpleGraph V} {i j : ℕ} {S T : Finse
   intro s hs t ht
   exact ⟨S, T, h, Or.inl ⟨hs, ht⟩⟩
 
-/-- **Rule 1 (`\label{rr:part_of_a_biclique}`), edge form**: deleting edges not part of any
+/-- **Rule 1 (`main.tex:411–414`), edge form**: deleting edges not part of any
 `K_{i, j}` preserves \textsc{BFVD} solutions identically. -/
 theorem rule1_edge_isBFVDSolution_iff {G : SimpleGraph V} {i j k : ℕ} {D : Finset V} :
     IsBFVDSolution G i j k D ↔ IsBFVDSolution (bicliqueCore G i j) i j k D := by
   simp only [isBFVDSolution_iff_hits, isBiclique_bicliqueCore_iff]
 
-/-- **Rule 1 (`\label{rr:part_of_a_biclique}`), full form**: deleting all vertices and edges not
+/-- **Rule 1 (`main.tex:411–414`), full form**: deleting all vertices and edges not
 part of any `K_{i, j}` preserves existence of a \textsc{BFVD} solution of size at most `k`. -/
 theorem rule1_hasBFVDSolution_iff {G : SimpleGraph V} {i j k : ℕ} :
     HasBFVDSolution G i j k ↔ HasBFVDSolution (bicliqueCoreInduced G i j) i j k := by
@@ -880,7 +1166,7 @@ theorem rule1_hasBFVDSolution_iff {G : SimpleGraph V} {i j k : ℕ} :
       exact Finset.disjoint_left.mp hDT (Finset.mem_map.mpr ⟨x, hxD', rfl⟩)
         (mem_liftFinset.mp hxT')
 
-/-- **Rule 1 (`\label{rr:part_of_a_biclique}`), single-step vertex deletion**: deleting a vertex
+/-- **Rule 1 (`main.tex:411–414`), single-step vertex deletion**: deleting a vertex
 `v` that belongs to no biclique `K_{i, j}` preserves \textsc{BFVD} solutions. -/
 theorem rule1_delete_vert_iff {G : SimpleGraph V} {i j k : ℕ} {v : V}
     (hv : ¬ PartOfBicliqueVert G i j v) :
@@ -941,7 +1227,7 @@ theorem rule1_delete_vert_iff {G : SimpleGraph V} {i j k : ℕ} {v : V}
       exact Finset.disjoint_left.mp hDT (Finset.mem_map.mpr ⟨x, hxD', rfl⟩)
         (mem_liftFinset.mp hxT')
 
-/-- **Lemma 2 (`\label{lemma:s-is-vc}`)**: If Rule 1 has been applied exhaustively (so every edge
+/-- **Lemma 1 (`main.tex:427–431`)**: If Rule 1 has been applied exhaustively (so every edge
 of `G` is part of some biclique `K_{i, j}`), then $\bigcup_{S \in \mathcal{S}_G} S$ is a vertex
 cover of `G`. -/
 theorem lemma_s_is_vc {G : SimpleGraph V} {i j : ℕ}
@@ -952,7 +1238,7 @@ theorem lemma_s_is_vc {G : SimpleGraph V} {i j : ℕ}
   · exact Or.inl (Set.mem_biUnion ⟨T, hST⟩ hu)
   · exact Or.inr (Set.mem_biUnion ⟨T, hST⟩ hv)
 
-/-- Corollary of Lemma 2: `smallerSideUnion (bicliqueCore G i j) i j` is always a vertex cover of
+/-- Corollary of Lemma 1: `smallerSideUnion (bicliqueCore G i j) i j` is always a vertex cover of
 `bicliqueCore G i j`. -/
 theorem bicliqueCore_isVertexCover_smallerSideUnion (G : SimpleGraph V) (i j : ℕ) :
     (bicliqueCore G i j).IsVertexCover (smallerSideUnion (bicliqueCore G i j) i j) := by
@@ -991,6 +1277,11 @@ enc_structure encBFVD : BFVDInstance where
 subgraphs of `x.graph.induced`. -/
 def BFVD : Set BFVDInstance :=
   { x | 1 ≤ x.i ∧ x.i ≤ x.j ∧ HasBFVDSolution x.graph.induced x.i x.j x.k }
+
+/-- \textsc{BFVD} restricted to positive deletion budgets `1 ≤ x.k`, matching the paper's
+positive-integer convention ($\mathbb{N} = \mathbb{Z}_{\ge 1}$, `main.tex:328`). -/
+def BFVDPosK : Set BFVDInstance :=
+  { x | 1 ≤ x.k ∧ x ∈ BFVD }
 
 /-- \textsc{BFVD} restricted to a fixed value of `i` (used for Section 5 hardness and Section 6
 kernelization). -/
@@ -1066,17 +1357,24 @@ noncomputable def graphDegeneracy (G : Graph) : ℕ :=
 noncomputable def graphFVN (G : Graph) : ℕ :=
   G.induced.feedbackVertexNum.toNat
 
-/-- Feedback edge number $\mathrm{fen}(G)$ of an encoded graph `G` on `G.induced`. -/
+/-- Feedback edge number $\mathrm{fen}(G)$ of an encoded graph `G`, defined via `PaperLib`'s
+`SimpleGraph.fesNum` on `G.induced`. -/
 noncomputable def graphFEN (G : Graph) : ℕ :=
-  feedbackEdgeNum G.induced
+  SimpleGraph.fesNum G.induced
 
-/-- Treedepth $\mathrm{td}(G)$ of an encoded graph `G` on `G.induced`. -/
+/-- Treedepth $\mathrm{td}(G)$ of an encoded graph `G`, defined via `PaperLib`'s
+`SimpleGraph.treedepth` on `G.induced`. -/
 noncomputable def graphTD (G : Graph) : ℕ :=
-  treedepth G.induced
+  SimpleGraph.treedepth G.induced
 
 /-- Membership characterization for `BFVD`. -/
 theorem mem_BFVD_iff {x : BFVDInstance} :
     x ∈ BFVD ↔ 1 ≤ x.i ∧ x.i ≤ x.j ∧ HasBFVDSolution x.graph.induced x.i x.j x.k :=
+  Iff.rfl
+
+/-- Membership characterization for `BFVDPosK`. -/
+theorem mem_BFVDPosK_iff {x : BFVDInstance} :
+    x ∈ BFVDPosK ↔ 1 ≤ x.k ∧ x ∈ BFVD :=
   Iff.rfl
 
 /-- Membership characterization for `BDD`. -/
@@ -1117,11 +1415,11 @@ theorem graphFVN_eq (G : Graph) : graphFVN G = G.induced.feedbackVertexNum.toNat
   exact (rfl : _ = graphFVN G).symm
 
 /-- Value of `graphFEN`. -/
-theorem graphFEN_eq (G : Graph) : graphFEN G = feedbackEdgeNum G.induced := by
+theorem graphFEN_eq (G : Graph) : graphFEN G = SimpleGraph.fesNum G.induced := by
   exact (rfl : _ = graphFEN G).symm
 
 /-- Value of `graphTD`. -/
-theorem graphTD_eq (G : Graph) : graphTD G = treedepth G.induced := by
+theorem graphTD_eq (G : Graph) : graphTD G = SimpleGraph.treedepth G.induced := by
   exact (rfl : _ = graphTD G).symm
 
 /-- `BDD` embeds directly into `BFVDFixed 1` via `(G, k, r) ↦ (G, k, 1, r + 1)`. -/

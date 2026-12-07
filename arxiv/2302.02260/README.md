@@ -1,5 +1,7 @@
 # Decompositions of $q$-Matroids Using Cyclic Flats
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Heide Gluesing-Luerssen and Benjamin Jany, *Decompositions of $q$-Matroids Using Cyclic Flats* (`arXiv:2302.02260v2`, compiled LaTeX source `DirectSumCyclicFlats1.tex`, dated February 21, 2023).
 
 ## Formalization Notes

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,6 +17,7 @@ public import Papers.arxiv_2305_10083.GeneralRepresentation
 
 import TauCeti.MeasureTheory.Measure.Measurability
 import TauCeti.Probability.DeFinetti.Theorem
+import TauCeti.Probability.Distributions.Dirichlet.Aggregation
 import TauCeti.Probability.Exchangeability.ConditionallyIID.Map
 import TauCeti.Probability.Exchangeability.Map
 
@@ -24,14 +25,17 @@ import TauCeti.Probability.Exchangeability.Map
 # Directing Cluster Mixtures, Dirichlet Marginal Laws, and DP Mixture Representation
 
 This module formalizes the directing-measure limit theory and hierarchical Dirichlet process
-mixture representation in Sariev and Savov (`arXiv:2305.10083v1`) for exchangeable measure-valued
+mixture representation in Sariev and Savov (`arXiv:2305.10083v4`) for exchangeable measure-valued
 Pólya urn sequences (MVPS) under $\nu$-almost-everywhere absolute continuity of the replacement
 kernel:
 1. Almost-sure cluster-mixture representation $\tilde{P} = \sum_{k=0}^\infty \tilde{P}(D_k)\,
    \nu(\cdot \mid D_k)$ when `normalizeKernel R` agrees $\nu$-a.e. with `partitionCondMeasure ν D`.
 2. Dirichlet-process law $\tilde{P}^* \sim \mathrm{DP}(\frac{\theta}{m}, \nu^*)$ and
    finite-dimensional Dirichlet marginals under balanced mass $R_x(\mathbb{X}) = m > 0$
-   ($\nu$-a.e.).
+   ($\nu$-a.e.), both for strictly positive cell parameters via
+   `TauCeti.Probability.dirichletMeasure` and unconditionally for arbitrary distinct cell indices
+   via `degenerateDirichletMeasure` (and positive-mass-cell `dirichletMeasure` restriction plus
+   almost-sure vanishing on null cells).
 3. Hierarchical Dirichlet process cluster-label mixture model for $(X_n, \xi_n, \tilde{P}^*)$
    and diffuse continuous-space non-vacuity witness on $(\mathbb{R}, \mathcal{N}(0, 1))$.
 
@@ -41,11 +45,15 @@ kernel:
   almost-sure cluster-mixture decomposition $\tilde{P} = \sum_{k=0}^\infty \tilde{P}(D_k)\,
   \nu(\cdot \mid D_k)$.
 - `Papers.arxiv_2305_10083.directingLabelMeasure`,
+  `Papers.arxiv_2305_10083.degenerateDirichletMeasure`,
   `Papers.arxiv_2305_10083.IsMVPS.isDirichletProcess_map_partitionLabel_directing`,
+  `Papers.arxiv_2305_10083.IsMVPS.hasLaw_directing_partition_fin_snoc_pos_dirichletMeasure`,
+  `Papers.arxiv_2305_10083.IsMVPS.hasLaw_directing_partition_fin_snoc_degenerateDirichletMeasure`,
   `Papers.arxiv_2305_10083.IsMVPS.hasLaw_directing_partition_fin_snoc_dirichletMeasure`,
   `Papers.arxiv_2305_10083.IsMVPS.hasLaw_directing_partition_fin_dirichletMeasure_of_compl_null`:
   cluster-label Dirichlet process and finite-dimensional Dirichlet marginals.
 - `IsMVPS.exists_partition_directing_eq_and_tv_and_dirichlet_of_ae_absolutelyContinuous`,
+  `IsMVPS.exists_partition_directing_and_degenerateDirichlet_of_ae_ac`,
   `Papers.arxiv_2305_10083.IsMVPS.exists_dirichletProcessMixture_of_ae_absolutelyContinuous`,
   `Papers.arxiv_2305_10083.exists_gaussian_twoCluster_mvps_dirichletProcessMixture`:
   combined partition limit theorem, three-level hierarchical Dirichlet process mixture
@@ -53,12 +61,18 @@ kernel:
 
 ## Source correspondence
 
-- `\label{result:abs_cont:equation:a.s.limit}`, and lines 307–335
-  in `manuscript_submit_arxiv.tex`.
+- Equation (3.4), Theorem 3.13, and lines 329–357 in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`).
 
 ## Formalization Notes
 
-None.
+- Distinctness of the chosen cell indices $k : \mathrm{Fin}\,j \to \mathbb{N}$
+  (`Function.Injective k`) is explicit so that the cells $(D_{k_1}, \dots, D_{k_j},
+  \bigcap_{i=1}^j D_{k_i}^c)$ form a disjoint partition of $\mathbb{X}$.
+- `TauCeti.Probability.dirichletMeasure` is totalized to `0` when any concentration parameter is
+  nonpositive; `degenerateDirichletMeasure` extends it to nonnegative parameter vectors with at
+  least one positive entry by concentrating zero-parameter coordinates at `0`, yielding an unsplit
+  Theorem 3.13 marginal law without positivity restrictions on cell masses.
 -/
 
 public section
@@ -356,28 +370,104 @@ theorem IsMVPS.isDirichletProcess_map_partitionLabel_directing [StandardBorelSpa
       ((h.identDistrib_directing_normalizeKernel_stickBreaking_of_exchangeable
         hexch hm_pos hm hdir).symm.comp hm_map)
 
-/-- **$(j + 1)$-dimensional Dirichlet marginal law of $\tilde{P}$ on partition cells**:
-for injective $k : \mathrm{Fin}\,j \to \mathbb{N}$ with $\nu(D_{k_i}) > 0$ and
-$\nu(\bigcap_{i=1}^j D_{k_i}^c) > 0$,
-$(\tilde{P}(D_{k_1}), \dots, \tilde{P}(D_{k_j}), \tilde{P}(\bigcap_{i=1}^j D_{k_i}^c))$ follows
-the corresponding $(j + 1)$-dimensional Dirichlet distribution. -/
-theorem IsMVPS.hasLaw_directing_partition_fin_snoc_dirichletMeasure [StandardBorelSpace 𝕏]
+section DegenerateDirichlet
+
+/-- Zero-extension map from the positive-parameter subtype `{i : ι // 0 < a i}` to `ι` in
+`EuclideanSpace ℝ`. -/
+def dirichletZeroExtend {ι : Type*} (a : ι → ℝ) :
+    EuclideanSpace ℝ {i : ι // 0 < a i} → EuclideanSpace ℝ ι := by
+  classical
+  exact fun y ↦ (EuclideanSpace.equiv ι ℝ).symm fun i ↦ if hi : 0 < a i then y ⟨i, hi⟩ else 0
+
+lemma measurable_dirichletZeroExtend {ι : Type*} [Countable ι] (a : ι → ℝ) :
+    Measurable (dirichletZeroExtend a) := by
+  classical
+  refine (EuclideanSpace.equiv ι ℝ).symm.continuous.measurable.comp ?_
+  refine Measurable.of_eval fun i ↦ ?_
+  by_cases hi : 0 < a i
+  · simp only [dite_eq_left hi]
+    exact (PiLp.continuous_apply 2 (fun _ : {i : ι // 0 < a i} ↦ ℝ) ⟨i, hi⟩).measurable
+  · simp only [dite_eq_right hi]
+    exact measurable_const
+
+/-- **Extended (possibly degenerate) Dirichlet distribution** on `EuclideanSpace ℝ ι` for a
+nonnegative concentration vector `a : ι → ℝ` with at least one strictly positive coordinate:
+coordinates with `a i = 0` are concentrated at `0` almost surely, while the strictly positive
+coordinates `{i : ι // 0 < a i}` follow `TauCeti.Probability.dirichletMeasure`. When
+`∀ i, 0 < a i`, this equals `TauCeti.Probability.dirichletMeasure a`. -/
+def degenerateDirichletMeasure {ι : Type*} [Fintype ι] (a : ι → ℝ) :
+    Measure (EuclideanSpace ℝ ι) := by
+  classical
+  exact if (∀ i, 0 ≤ a i) ∧ (∃ i, 0 < a i) then
+    (dirichletMeasure fun i : {i : ι // 0 < a i} ↦ a i).map (dirichletZeroExtend a)
+  else 0
+
+theorem degenerateDirichletMeasure_eq_dirichletMeasure {ι : Type*} [Fintype ι] [Nonempty ι]
+    {a : ι → ℝ} (ha : ∀ i, 0 < a i) :
+    degenerateDirichletMeasure a = dirichletMeasure a := by
+  classical
+  have hvalid : (∀ i, 0 ≤ a i) ∧ (∃ i, 0 < a i) :=
+    ⟨fun i ↦ (ha i).le, ⟨Classical.arbitrary ι, ha _⟩⟩
+  rw [degenerateDirichletMeasure, ite_eq_left hvalid]
+  let e : {i : ι // 0 < a i} ≃ ι :=
+    ⟨Subtype.val, fun i ↦ ⟨i, ha i⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+  have hfn : dirichletZeroExtend a = LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ e := by
+    ext y i
+    simp [dirichletZeroExtend, e, dite_eq_left (ha i),
+      LinearIsometryEquiv.piLpCongrLeft_apply]
+  have hparam : (fun i : {i : ι // 0 < a i} ↦ a i) ∘ e.symm = a := by
+    ext i; rfl
+  rw [hfn, map_reindex_dirichletMeasure, hparam]
+
+theorem isProbabilityMeasure_degenerateDirichletMeasure {ι : Type*} [Fintype ι]
+    {a : ι → ℝ} (h0 : ∀ i, 0 ≤ a i) (hpos : ∃ i, 0 < a i) :
+    IsProbabilityMeasure (degenerateDirichletMeasure a) := by
+  classical
+  rw [degenerateDirichletMeasure, ite_eq_left ⟨h0, hpos⟩]
+  obtain ⟨i₀, hi₀⟩ := hpos
+  have : Nonempty {i : ι // 0 < a i} := ⟨⟨i₀, hi₀⟩⟩
+  have : IsProbabilityMeasure (dirichletMeasure fun i : {i : ι // 0 < a i} ↦ a i) :=
+    isProbabilityMeasure_dirichletMeasure fun i ↦ i.2
+  exact ⟨by rw [Measure.map_apply (measurable_dirichletZeroExtend a) .univ,
+    Set.preimage_univ, measure_univ]⟩
+
+theorem ae_apply_eq_zero_of_eq_zero_degenerateDirichletMeasure {ι : Type*} [Fintype ι]
+    {a : ι → ℝ} (h0 : ∀ i, 0 ≤ a i) (hpos : ∃ i, 0 < a i) {i : ι} (hi : a i = 0) :
+    ∀ᵐ x ∂degenerateDirichletMeasure a, x i = 0 := by
+  classical
+  rw [degenerateDirichletMeasure, ite_eq_left ⟨h0, hpos⟩]
+  refine ae_map_iff (measurable_dirichletZeroExtend a).aemeasurable
+    (MeasurableSet.singleton (0 : ℝ) |>.preimage
+      (PiLp.continuous_apply 2 (fun _ : ι ↦ ℝ) i).measurable) |>.mpr ?_
+  filter_upwards with y
+  simp [dirichletZeroExtend, hi]
+
+end DegenerateDirichlet
+
+/-- **Unsplit finite-dimensional Dirichlet marginal law of $\tilde{P}$ via positive-mass cells**:
+for every injective $k : \mathrm{Fin}\,j \to \mathbb{N}$ (without assuming positivity of
+$\nu(D_{k_i})$ or $\nu(\bigcap_{i=1}^j D_{k_i}^c)$), every $\nu$-null cell in
+$(D_{k_0}, \dots, D_{k_{j-1}}, \bigcap_{i=1}^j D_{k_i}^c)$ has $\tilde{P}$-mass $0$ almost
+surely, and the vector of strictly positive cells follows `TauCeti.Probability.dirichletMeasure`. -/
+theorem IsMVPS.hasLaw_directing_partition_fin_snoc_pos_dirichletMeasure [StandardBorelSpace 𝕏]
     {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ m : ℝ} {ν : Measure 𝕏} {R : Kernel 𝕏 𝕏}
     (h : IsMVPS P X θ ν R) (hexch : Exchangeable P X)
     (hm_pos : 0 < m) (hm : ∀ᵐ x ∂ν, (R x).real Set.univ = m)
     {P_tilde : Ω → ProbabilityMeasure 𝕏} (hdir : ConditionallyIIDWith P X P_tilde)
     {D : ℕ → Set 𝕏} (hD : IsCountableMeasurablePartition D)
     (hRD : ∀ᵐ x ∂ν, normalizeKernel R x = partitionCondMeasure ν D x)
-    {j : ℕ} {k : Fin j → ℕ} (hk : Function.Injective k)
-    (hpos : ∀ i : Fin j, 0 < ν.real (D (k i)))
-    (hpos_compl : 0 < ν.real (⋂ i : Fin j, (D (k i))ᶜ)) :
-    HasLaw
-      (fun ω ↦ (EuclideanSpace.equiv (Fin (j + 1)) ℝ).symm
-        (Fin.snoc (fun i : Fin j ↦ (P_tilde ω : Measure 𝕏).real (D (k i)))
-          ((P_tilde ω : Measure 𝕏).real (⋂ i : Fin j, (D (k i))ᶜ))))
-      (dirichletMeasure
-        (Fin.snoc (fun i : Fin j ↦ (θ / m) * ν.real (D (k i)))
-          ((θ / m) * ν.real (⋂ i : Fin j, (D (k i))ᶜ)))) P := by
+    {j : ℕ} {k : Fin j → ℕ} (hk : Function.Injective k) :
+    let w : Fin (j + 1) → ℝ :=
+      Fin.snoc (fun i : Fin j ↦ (θ / m) * ν.real (D (k i)))
+        ((θ / m) * ν.real (⋂ i : Fin j, (D (k i))ᶜ))
+    let f : Ω → Fin (j + 1) → ℝ := fun ω ↦
+      Fin.snoc (fun i : Fin j ↦ (P_tilde ω : Measure 𝕏).real (D (k i)))
+        ((P_tilde ω : Measure 𝕏).real (⋂ i : Fin j, (D (k i))ᶜ))
+    (∀ idx : Fin (j + 1), w idx = 0 → ∀ᵐ ω ∂P, f ω idx = 0) ∧
+      HasLaw (fun ω ↦ (EuclideanSpace.equiv {idx : Fin (j + 1) // 0 < w idx} ℝ).symm
+          fun p ↦ f ω p.1)
+        (dirichletMeasure fun p : {idx : Fin (j + 1) // 0 < w idx} ↦ w p.1) P := by
+  classical
   have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
   have hα_pos : 0 < θ / m := div_pos h.theta_pos hm_pos
   have hDP := h.isDirichletProcess_map_partitionLabel_directing hexch hm_pos hm hdir hD hRD
@@ -411,18 +501,261 @@ theorem IsMVPS.hasLaw_directing_partition_fin_snoc_dirichletMeasure [StandardBor
     refine Fin.lastCases ?_ (fun i ↦ ?_) idx <;>
       simp [A, map_measureReal_apply hLm .of_discrete, hpre_C]
   let α_ℕ : Measure ℕ := ENNReal.ofReal (θ / m) • ν.map (partitionLabel D hD)
-  have hα_eval (idx : Fin (j + 1)) :
-      α_ℕ.real (A idx) = Fin.snoc (α := fun _ ↦ ℝ) (fun i : Fin j ↦ (θ / m) * ν.real (D (k i)))
-        ((θ / m) * ν.real (⋂ i : Fin j, (D (k i))ᶜ)) idx := by
+  have : IsFiniteMeasure α_ℕ := hDP.isFiniteMeasure_base
+  let w : Fin (j + 1) → ℝ :=
+    Fin.snoc (fun i : Fin j ↦ (θ / m) * ν.real (D (k i)))
+      ((θ / m) * ν.real (⋂ i : Fin j, (D (k i))ᶜ))
+  have hα_eval (idx : Fin (j + 1)) : α_ℕ.real (A idx) = w idx := by
     rw [measureReal_def, smul_apply, smul_eq_mul, ENNReal.toReal_mul,
       ENNReal.toReal_ofReal hα_pos.le, ← measureReal_def, hmap_eval ν idx]
-    refine Fin.lastCases ?_ (fun i ↦ ?_) idx <;> simp
-  have hlaw := hDP.hasLaw_partition_fin (fun _ ↦ .of_discrete) hA_disj hA_univ fun idx ↦ by
-    rw [hα_eval idx]
-    exact Fin.lastCases (by simpa using mul_pos hα_pos hpos_compl)
-      (fun i ↦ by simpa using mul_pos hα_pos (hpos i)) idx
-  have hvec_eq (ω : Ω) := funext (hmap_eval (P_tilde ω : Measure 𝕏))
-  dsimp only [α_ℕ] at hα_eval; simpa only [hvec_eq, funext hα_eval] using hlaw
+    refine Fin.lastCases ?_ (fun i ↦ ?_) idx <;> simp [w]
+  have hw_nonneg : ∀ idx, 0 ≤ w idx := fun idx ↦ by
+    rw [← hα_eval idx]; exact measureReal_nonneg
+  have hsum_w : ∑ idx : Fin (j + 1), w idx = θ / m := by
+    have hsum_A : ∑ idx : Fin (j + 1), α_ℕ (A idx) = α_ℕ Set.univ := by
+      rw [← hA_univ, measure_iUnion hA_disj fun _ ↦ .of_discrete, tsum_fintype]
+    have hsum_real : ∑ idx : Fin (j + 1), α_ℕ.real (A idx) = α_ℕ.real Set.univ := by
+      simp_rw [measureReal_def]
+      rw [← ENNReal.toReal_sum (fun _ _ ↦ measure_ne_top _ _), hsum_A]
+    simp_rw [hα_eval] at hsum_real
+    rw [hsum_real]
+    simp [α_ℕ, measureReal_def, ENNReal.toReal_ofReal hα_pos.le]
+  have hex_pos : ∃ idx : Fin (j + 1), 0 < w idx := by
+    by_contra hnone
+    push Not at hnone
+    have hle : ∑ idx : Fin (j + 1), w idx ≤ 0 := Finset.sum_nonpos fun idx _ ↦ hnone idx
+    linarith
+  obtain ⟨idx₀_val, hidx₀_pos⟩ := hex_pos
+  let I_pos := {idx : Fin (j + 1) // 0 < w idx}
+  let idx₀ : I_pos := ⟨idx₀_val, hidx₀_pos⟩
+  have : Nonempty I_pos := ⟨idx₀⟩
+  have hnull_A : ∀ q : Fin (j + 1), w q = 0 → α_ℕ (A q) = 0 := fun q hq ↦ by
+    rw [← hα_eval q, measureReal_def] at hq
+    by_contra hne
+    exact (ENNReal.toReal_pos hne (measure_ne_top α_ℕ (A q))).ne' hq
+  have hae_zero : ∀ q : Fin (j + 1), w q = 0 →
+      ∀ᵐ ω ∂P, Fin.snoc (α := fun _ ↦ ℝ)
+        (fun i : Fin j ↦ (P_tilde ω : Measure 𝕏).real (D (k i)))
+        ((P_tilde ω : Measure 𝕏).real (⋂ i : Fin j, (D (k i))ᶜ)) q = 0 := by
+    intro q hq
+    have hae_Aq := hDP.ae_apply_eq_zero .of_discrete (hnull_A q hq)
+    filter_upwards [hae_Aq] with ω hω
+    rw [← hmap_eval (P_tilde ω : Measure 𝕏) q, measureReal_def, hω, ENNReal.toReal_zero]
+  refine ⟨hae_zero, ?_⟩
+  let nullUnion : Set ℕ := ⋃ (q : Fin (j + 1)) (_ : w q = 0), A q
+  have hα_nullUnion : α_ℕ nullUnion = 0 :=
+    (measure_iUnion_null_iff).mpr fun q ↦ (measure_iUnion_null_iff).mpr fun hq ↦ hnull_A q hq
+  let B : I_pos → Set ℕ := fun p ↦ if p = idx₀ then A p.1 ∪ nullUnion else A p.1
+  have hB_disj : Pairwise (Disjoint on B) := fun p₁ p₂ hpne ↦ by
+    dsimp only [Function.onFun, B]
+    have hp12 : p₁.1 ≠ p₂.1 := fun heq ↦ hpne (Subtype.ext heq)
+    have hdisj_null : ∀ p : I_pos, Disjoint (A p.1) nullUnion := fun p ↦
+      Set.disjoint_iUnion₂_right.mpr fun q hq ↦ hA_disj (fun heq ↦ p.2.ne' (heq ▸ hq))
+    split_ifs with h1 h2
+    · exact (hpne (h1.trans h2.symm)).elim
+    · exact Disjoint.union_left (hA_disj hp12) (hdisj_null p₂).symm
+    · exact Disjoint.union_right (hA_disj hp12) (hdisj_null p₁)
+    · exact hA_disj hp12
+  have hB_univ : (⋃ p : I_pos, B p) = Set.univ := by
+    ext n; simp only [mem_iUnion, mem_univ, iff_true]
+    have hn : n ∈ ⋃ q : Fin (j + 1), A q := hA_univ.symm ▸ mem_univ n
+    obtain ⟨q, hnq⟩ := mem_iUnion.mp hn
+    by_cases hq : 0 < w q
+    · refine ⟨⟨q, hq⟩, ?_⟩
+      dsimp only [B]; split_ifs <;> simp [hnq]
+    · have hq0 : w q = 0 := le_antisymm (not_lt.mp hq) (hw_nonneg q)
+      refine ⟨idx₀, ?_⟩
+      dsimp only [B]; rw [ite_eq_left rfl]
+      exact Or.inr (mem_iUnion₂.mpr ⟨q, hq0, hnq⟩)
+  have hB_eq (μ : Measure ℕ) (hnull : μ nullUnion = 0) (p : I_pos) : μ (B p) = μ (A p.1) := by
+    dsimp only [B]; split_ifs
+    · exact le_antisymm ((measure_union_le _ _).trans (by simp [hnull]))
+        (measure_mono subset_union_left)
+    · rfl
+  have hα_B_real (p : I_pos) : α_ℕ.real (B p) = w p.1 := by
+    rw [measureReal_def, hB_eq α_ℕ hα_nullUnion p, ← measureReal_def, hα_eval p.1]
+  have hlaw_B := hDP.hasLaw_partition (fun _ ↦ .of_discrete) hB_disj hB_univ fun p ↦ by
+    rw [hα_B_real p]; exact p.2
+  have hae_nullUnion : ∀ᵐ ω ∂P,
+      ((P_tilde ω : Measure 𝕏).map (partitionLabel D hD)) nullUnion = 0 :=
+    hDP.ae_apply_eq_zero .of_discrete hα_nullUnion
+  have hm_target : Measurable fun ω ↦ (EuclideanSpace.equiv I_pos ℝ).symm
+      fun p : I_pos ↦ Fin.snoc (α := fun _ ↦ ℝ)
+        (fun i : Fin j ↦ (P_tilde ω : Measure 𝕏).real (D (k i)))
+        ((P_tilde ω : Measure 𝕏).real (⋂ i : Fin j, (D (k i))ᶜ)) p.1 := by
+    refine (EuclideanSpace.equiv I_pos ℝ).symm.continuous.measurable.comp ?_
+    refine Measurable.of_eval fun p ↦ ?_
+    refine Fin.lastCases ?_ (fun i ↦ ?_) p.1
+    · simp only [Fin.snoc_last]
+      exact ENNReal.measurable_toReal.comp <|
+        (Measure.measurable_coe (.iInter fun i ↦ (hD.measurableSet (k i)).compl)).comp
+          (measurable_subtype_coe.comp hdir.measurable_directing)
+    · simp only [Fin.snoc_castSucc]
+      exact ENNReal.measurable_toReal.comp <|
+        (Measure.measurable_coe (hD.measurableSet (k i))).comp
+          (measurable_subtype_coe.comp hdir.measurable_directing)
+  have hae_vec :
+      (fun ω ↦ (EuclideanSpace.equiv I_pos ℝ).symm fun p : I_pos ↦
+        ((P_tilde ω : Measure 𝕏).map (partitionLabel D hD)).real (B p)) =ᵐ[P]
+      fun ω ↦ (EuclideanSpace.equiv I_pos ℝ).symm fun p : I_pos ↦
+        Fin.snoc (α := fun _ ↦ ℝ)
+          (fun i : Fin j ↦ (P_tilde ω : Measure 𝕏).real (D (k i)))
+          ((P_tilde ω : Measure 𝕏).real (⋂ i : Fin j, (D (k i))ᶜ)) p.1 := by
+    filter_upwards [hae_nullUnion] with ω hω
+    congr 1; ext p
+    rw [measureReal_def, hB_eq _ hω p, ← measureReal_def, hmap_eval (P_tilde ω : Measure 𝕏) p.1]
+  refine ⟨hm_target.aemeasurable, ?_⟩
+  have hmap_eq := (Measure.map_congr hae_vec).symm.trans hlaw_B.map_eq
+  rwa [funext hα_B_real] at hmap_eq
+
+/-- **Theorem 3.13 (unsplit Dirichlet marginal law on arbitrary distinct cell indices)**:
+for any injective $k : \mathrm{Fin}\,j \to \mathbb{N}$ (with no positivity hypotheses on
+$\nu(D_{k_i})$ or $\nu(\bigcap_{i=1}^j D_{k_i}^c)$), the $(j + 1)$-tuple
+$(\tilde{P}(D_{k_1}), \dots, \tilde{P}(D_{k_j}), \tilde{P}(\bigcap_{i=1}^j D_{k_i}^c))$ follows
+`degenerateDirichletMeasure` with parameters
+$(\frac{\theta}{m}\nu(D_{k_1}), \dots, \frac{\theta}{m}\nu(D_{k_j}),
+\frac{\theta}{m}\nu(\bigcap_{i=1}^j D_{k_i}^c))$. -/
+theorem IsMVPS.hasLaw_directing_partition_fin_snoc_degenerateDirichletMeasure
+    [StandardBorelSpace 𝕏] {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ m : ℝ} {ν : Measure 𝕏}
+    {R : Kernel 𝕏 𝕏} (h : IsMVPS P X θ ν R) (hexch : Exchangeable P X)
+    (hm_pos : 0 < m) (hm : ∀ᵐ x ∂ν, (R x).real Set.univ = m)
+    {P_tilde : Ω → ProbabilityMeasure 𝕏} (hdir : ConditionallyIIDWith P X P_tilde)
+    {D : ℕ → Set 𝕏} (hD : IsCountableMeasurablePartition D)
+    (hRD : ∀ᵐ x ∂ν, normalizeKernel R x = partitionCondMeasure ν D x)
+    {j : ℕ} {k : Fin j → ℕ} (hk : Function.Injective k) :
+    HasLaw
+      (fun ω ↦ (EuclideanSpace.equiv (Fin (j + 1)) ℝ).symm
+        (Fin.snoc (fun i : Fin j ↦ (P_tilde ω : Measure 𝕏).real (D (k i)))
+          ((P_tilde ω : Measure 𝕏).real (⋂ i : Fin j, (D (k i))ᶜ))))
+      (degenerateDirichletMeasure
+        (Fin.snoc (fun i : Fin j ↦ (θ / m) * ν.real (D (k i)))
+          ((θ / m) * ν.real (⋂ i : Fin j, (D (k i))ᶜ)))) P := by
+  classical
+  have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
+  have hα_pos : 0 < θ / m := div_pos h.theta_pos hm_pos
+  let w : Fin (j + 1) → ℝ :=
+    Fin.snoc (fun i : Fin j ↦ (θ / m) * ν.real (D (k i)))
+      ((θ / m) * ν.real (⋂ i : Fin j, (D (k i))ᶜ))
+  let f : Ω → Fin (j + 1) → ℝ := fun ω ↦
+    Fin.snoc (fun i : Fin j ↦ (P_tilde ω : Measure 𝕏).real (D (k i)))
+      ((P_tilde ω : Measure 𝕏).real (⋂ i : Fin j, (D (k i))ᶜ))
+  obtain ⟨hzero, hlaw_pos⟩ :=
+    h.hasLaw_directing_partition_fin_snoc_pos_dirichletMeasure hexch hm_pos hm hdir hD hRD hk
+  have hw0 : ∀ idx : Fin (j + 1), 0 ≤ w idx := fun idx ↦ by
+    refine Fin.lastCases ?_ (fun i ↦ ?_) idx
+    · simpa [w] using mul_nonneg hα_pos.le measureReal_nonneg
+    · simpa [w] using mul_nonneg hα_pos.le measureReal_nonneg
+  have hex_pos : ∃ idx : Fin (j + 1), 0 < w idx := by
+    by_contra hnone
+    push Not at hnone
+    have hD_null : ∀ i : Fin j, ν (D (k i)) = 0 := fun i ↦ by
+      have hwi : w i.castSucc ≤ 0 := hnone i.castSucc
+      have hwi' : (θ / m) * ν.real (D (k i)) ≤ 0 := by simpa [w] using hwi
+      have hreal0 : ν.real (D (k i)) = 0 :=
+        le_antisymm (nonpos_of_mul_nonpos_right hwi' hα_pos) measureReal_nonneg
+      rw [measureReal_def] at hreal0
+      by_contra hne
+      exact (ENNReal.toReal_pos hne (measure_ne_top ν _)).ne' hreal0
+    have hC_null : ν (⋂ i : Fin j, (D (k i))ᶜ) = 0 := by
+      have hwc : w (Fin.last j) ≤ 0 := hnone (Fin.last j)
+      have hwc' : (θ / m) * ν.real (⋂ i : Fin j, (D (k i))ᶜ) ≤ 0 := by simpa [w] using hwc
+      have hreal0 : ν.real (⋂ i : Fin j, (D (k i))ᶜ) = 0 :=
+        le_antisymm (nonpos_of_mul_nonpos_right hwc' hα_pos) measureReal_nonneg
+      rw [measureReal_def] at hreal0
+      by_contra hne
+      exact (ENNReal.toReal_pos hne (measure_ne_top ν _)).ne' hreal0
+    have huniv : (⋃ i : Fin j, D (k i)) ∪ (⋂ i : Fin j, (D (k i))ᶜ) = Set.univ := by
+      ext x; simp [or_iff_not_imp_left]
+    have h0_univ : ν Set.univ = 0 := by
+      rw [← huniv]
+      exact measure_mono_null Set.Subset.rfl
+        (measure_union_null ((measure_iUnion_null_iff).mpr hD_null) hC_null)
+    exact absurd h0_univ (by simp)
+  have hae_null_all : ∀ᵐ ω ∂P, ∀ idx : Fin (j + 1), ¬ 0 < w idx → f ω idx = 0 := by
+    rw [ae_all_iff]
+    intro idx
+    by_cases hpos_idx : 0 < w idx
+    · exact Eventually.of_forall fun _ hnot ↦ (hnot hpos_idx).elim
+    · have h0_idx : w idx = 0 := le_antisymm (not_lt.mp hpos_idx) (hw0 idx)
+      filter_upwards [hzero idx h0_idx] with ω hω _
+      exact hω
+  have hae_eq :
+      (fun ω ↦ dirichletZeroExtend w ((EuclideanSpace.equiv {idx : Fin (j + 1) // 0 < w idx} ℝ).symm
+        fun p ↦ f ω p.1)) =ᵐ[P]
+      fun ω ↦ (EuclideanSpace.equiv (Fin (j + 1)) ℝ).symm (f ω) := by
+    filter_upwards [hae_null_all] with ω hω
+    ext idx
+    simp only [dirichletZeroExtend]
+    change (if hi : 0 < w idx then _ else 0) = f ω idx
+    split_ifs with hpos_idx
+    · rfl
+    · exact (hω idx hpos_idx).symm
+  have hm_full : Measurable fun ω ↦ (EuclideanSpace.equiv (Fin (j + 1)) ℝ).symm (f ω) := by
+    refine (EuclideanSpace.equiv (Fin (j + 1)) ℝ).symm.continuous.measurable.comp ?_
+    refine Measurable.of_eval fun idx ↦ ?_
+    refine Fin.lastCases ?_ (fun i ↦ ?_) idx
+    · simp only [f, Fin.snoc_last]
+      exact ENNReal.measurable_toReal.comp <|
+        (Measure.measurable_coe (.iInter fun i ↦ (hD.measurableSet (k i)).compl)).comp
+          (measurable_subtype_coe.comp hdir.measurable_directing)
+    · simp only [f, Fin.snoc_castSucc]
+      exact ENNReal.measurable_toReal.comp <|
+        (Measure.measurable_coe (hD.measurableSet (k i))).comp
+          (measurable_subtype_coe.comp hdir.measurable_directing)
+  have hm_pos_vec : Measurable fun ω ↦
+      (EuclideanSpace.equiv {idx : Fin (j + 1) // 0 < w idx} ℝ).symm fun p ↦ f ω p.1 := by
+    refine (EuclideanSpace.equiv {idx : Fin (j + 1) // 0 < w idx} ℝ).symm.continuous.measurable.comp
+      ?_
+    refine Measurable.of_eval fun p ↦ ?_
+    refine Fin.lastCases ?_ (fun i ↦ ?_) p.1
+    · simp only [f, Fin.snoc_last]
+      exact ENNReal.measurable_toReal.comp <|
+        (Measure.measurable_coe (.iInter fun i ↦ (hD.measurableSet (k i)).compl)).comp
+          (measurable_subtype_coe.comp hdir.measurable_directing)
+    · simp only [f, Fin.snoc_castSucc]
+      exact ENNReal.measurable_toReal.comp <|
+        (Measure.measurable_coe (hD.measurableSet (k i))).comp
+          (measurable_subtype_coe.comp hdir.measurable_directing)
+  have hmap_ext : P.map (fun ω ↦ dirichletZeroExtend w
+      ((EuclideanSpace.equiv {idx : Fin (j + 1) // 0 < w idx} ℝ).symm fun p ↦ f ω p.1)) =
+      (dirichletMeasure fun p : {idx : Fin (j + 1) // 0 < w idx} ↦ w p.1).map
+        (dirichletZeroExtend w) := by
+    change P.map (dirichletZeroExtend w ∘ fun ω ↦
+      (EuclideanSpace.equiv {idx : Fin (j + 1) // 0 < w idx} ℝ).symm fun p ↦ f ω p.1) = _
+    rw [← Measure.map_map (measurable_dirichletZeroExtend w) hm_pos_vec, hlaw_pos.map_eq]
+  refine ⟨hm_full.aemeasurable, ?_⟩
+  have hmap := (Measure.map_congr hae_eq).symm.trans hmap_ext
+  rw [degenerateDirichletMeasure, ite_eq_left ⟨hw0, hex_pos⟩]
+  exact hmap
+
+/-- **$(j + 1)$-dimensional Dirichlet marginal law of $\tilde{P}$ on partition cells**:
+for injective $k : \mathrm{Fin}\,j \to \mathbb{N}$ with $\nu(D_{k_i}) > 0$ and
+$\nu(\bigcap_{i=1}^j D_{k_i}^c) > 0$,
+$(\tilde{P}(D_{k_1}), \dots, \tilde{P}(D_{k_j}), \tilde{P}(\bigcap_{i=1}^j D_{k_i}^c))$ follows
+the corresponding $(j + 1)$-dimensional Dirichlet distribution. -/
+theorem IsMVPS.hasLaw_directing_partition_fin_snoc_dirichletMeasure [StandardBorelSpace 𝕏]
+    {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ m : ℝ} {ν : Measure 𝕏} {R : Kernel 𝕏 𝕏}
+    (h : IsMVPS P X θ ν R) (hexch : Exchangeable P X)
+    (hm_pos : 0 < m) (hm : ∀ᵐ x ∂ν, (R x).real Set.univ = m)
+    {P_tilde : Ω → ProbabilityMeasure 𝕏} (hdir : ConditionallyIIDWith P X P_tilde)
+    {D : ℕ → Set 𝕏} (hD : IsCountableMeasurablePartition D)
+    (hRD : ∀ᵐ x ∂ν, normalizeKernel R x = partitionCondMeasure ν D x)
+    {j : ℕ} {k : Fin j → ℕ} (hk : Function.Injective k)
+    (hpos : ∀ i : Fin j, 0 < ν.real (D (k i)))
+    (hpos_compl : 0 < ν.real (⋂ i : Fin j, (D (k i))ᶜ)) :
+    HasLaw
+      (fun ω ↦ (EuclideanSpace.equiv (Fin (j + 1)) ℝ).symm
+        (Fin.snoc (fun i : Fin j ↦ (P_tilde ω : Measure 𝕏).real (D (k i)))
+          ((P_tilde ω : Measure 𝕏).real (⋂ i : Fin j, (D (k i))ᶜ))))
+      (dirichletMeasure
+        (Fin.snoc (fun i : Fin j ↦ (θ / m) * ν.real (D (k i)))
+          ((θ / m) * ν.real (⋂ i : Fin j, (D (k i))ᶜ)))) P := by
+  have hα_pos : 0 < θ / m := div_pos h.theta_pos hm_pos
+  have hlaw := h.hasLaw_directing_partition_fin_snoc_degenerateDirichletMeasure
+    hexch hm_pos hm hdir hD hRD hk
+  rwa [degenerateDirichletMeasure_eq_dirichletMeasure (Fin.lastCases
+    (by simpa using mul_pos hα_pos hpos_compl)
+    (fun i ↦ by simpa using mul_pos hα_pos (hpos i)))] at hlaw
 
 /-- **Exhaustive $j$-cell Dirichlet marginal companion** when $\nu(\bigcap_{i=1}^j D_{k_i}^c) = 0$:
 $\tilde{P}(\bigcap_{i=1}^j D_{k_i}^c) = 0$ almost surely and
@@ -536,6 +869,41 @@ theorem IsMVPS.exists_partition_directing_eq_and_tv_and_dirichlet_of_ae_absolute
       ⟨h.isDirichletProcess_map_partitionLabel_directing hexch hm_pos hm hdir hD hRD,
         fun _ _ hk hp hpc ↦ h.hasLaw_directing_partition_fin_snoc_dirichletMeasure
           hexch hm_pos hm hdir hD hRD hk hp hpc⟩⟩
+
+/-- **Unsplit limit theorem for exchangeable MVPSs under $\nu$-almost-everywhere absolute
+continuity (Theorem 3.13)**: removes the positive-cell-mass hypotheses using
+`degenerateDirichletMeasure`. -/
+theorem IsMVPS.exists_partition_directing_and_degenerateDirichlet_of_ae_ac
+    [StandardBorelSpace 𝕏] {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ : ℝ} {ν : Measure 𝕏}
+    {R : Kernel 𝕏 𝕏} (h : IsMVPS P X θ ν R) (hexch : Exchangeable P X)
+    {P_tilde : Ω → ProbabilityMeasure 𝕏} (hdir : ConditionallyIIDWith P X P_tilde)
+    (hac : ∀ᵐ x ∂ν, R x ≪ ν) :
+    ∃ (D : ℕ → Set 𝕏) (hD : IsCountableMeasurablePartition D),
+      (∀ᵐ x ∂ν, normalizeKernel R x = partitionCondMeasure ν D x) ∧
+      (∀ᵐ ω ∂P, (P_tilde ω : Measure 𝕏) =
+        Measure.sum fun k ↦ (P_tilde ω : Measure 𝕏) (D k) • ProbabilityTheory.cond ν (D k)) ∧
+      (∀ᵐ ω ∂P, Tendsto
+        (fun n ↦ tvSupDist (mvpsPredictiveKernel θ ν R n (prefixTuple X n ω))
+          (P_tilde ω : Measure 𝕏)) atTop (nhds 0)) ∧
+      (∀ m : ℝ, 0 < m → (∀ᵐ x ∂ν, (R x).real Set.univ = m) →
+        IsDirichletProcess P (fun ω ↦ (P_tilde ω : Measure 𝕏).map (partitionLabel D hD))
+          (ENNReal.ofReal (θ / m) • ν.map (partitionLabel D hD)) ∧
+        ∀ (j : ℕ) (k : Fin j → ℕ), Function.Injective k →
+          HasLaw
+            (fun ω ↦ (EuclideanSpace.equiv (Fin (j + 1)) ℝ).symm
+              (Fin.snoc (fun i : Fin j ↦ (P_tilde ω : Measure 𝕏).real (D (k i)))
+                ((P_tilde ω : Measure 𝕏).real (⋂ i : Fin j, (D (k i))ᶜ))))
+            (degenerateDirichletMeasure
+              (Fin.snoc (fun i : Fin j ↦ (θ / m) * ν.real (D (k i)))
+                ((θ / m) * ν.real (⋂ i : Fin j, (D (k i))ᶜ)))) P) := by
+  obtain ⟨D, hD, hRD, _⟩ :=
+    h.exists_partition_of_exchangeable_of_ae_absolutelyContinuous hexch hac
+  exact ⟨D, hD, hRD, h.ae_directing_eq_sum_cond_of_partition hexch hdir hD hRD,
+    h.ae_tendsto_tvSupDist_mvpsPredictiveKernel_of_exchangeable hexch hdir, fun m hm_pos hm ↦
+      ⟨h.isDirichletProcess_map_partitionLabel_directing hexch hm_pos hm hdir hD hRD,
+        fun _ _ hk ↦ h.hasLaw_directing_partition_fin_snoc_degenerateDirichletMeasure
+          hexch hm_pos hm hdir hD hRD hk⟩⟩
+
 
 /-! ### 3. Hierarchical Dirichlet Process Cluster-Label Mixture Model -/
 
@@ -838,8 +1206,10 @@ theorem IsMVPS.hasCondDistrib_prefixTuple_given_partitionLabel_and_directing
     HasCondDistrib (prefixTuple X N)
       (fun ω ↦ (prefixTuple (fun n ω' ↦ partitionLabel D hD (X n ω')) N ω,
         directingLabelMeasure D hD (P_tilde ω)))
-      ((clusterTupleKernel ν hD N).prodMkRight (ProbabilityMeasure ℕ)) P :=
-  hasCondDistrib_block_given_partitionLabel_and_directing h hexch hdir hD hRD Fin.val_injective
+      ((clusterTupleKernel ν hD N).prodMkRight (ProbabilityMeasure ℕ)) P := by
+  simp_rw [prefixTuple_def]
+  exact hasCondDistrib_block_given_partitionLabel_and_directing
+    h hexch hdir hD hRD Fin.val_injective
 
 /-- **Single-coordinate emission conditional distribution in the DP cluster mixture model**:
 $X_n \mid (\xi_n, \tilde{P}^*) \sim \nu(\cdot \mid D_{\xi_n})$ for every $n \in \mathbb{N}$. -/
@@ -912,9 +1282,20 @@ theorem IsMVPS.exists_dirichletProcessMixture_of_ae_absolutelyContinuous [Standa
 def realHalfLinePartition : ℕ → Set ℝ
   | 0 => Set.Iio 0 | 1 => Set.Ici 0 | _ + 2 => ∅
 
+/-- Zero-th cell of `realHalfLinePartition`. -/
+@[simp] lemma realHalfLinePartition_zero : realHalfLinePartition 0 = Set.Iio 0 := by rfl
+
+/-- First cell of `realHalfLinePartition`. -/
+@[simp] lemma realHalfLinePartition_one : realHalfLinePartition 1 = Set.Ici 0 := by rfl
+
+/-- Tail cells of `realHalfLinePartition`. -/
+@[simp] lemma realHalfLinePartition_add_two (k : ℕ) :
+    realHalfLinePartition (k + 2) = ∅ := by rfl
+
 /-- `realHalfLinePartition` is a countable measurable partition of $\mathbb{R}$. -/
 theorem isCountableMeasurablePartition_realHalfLinePartition :
     IsCountableMeasurablePartition realHalfLinePartition := by
+  rw [isCountableMeasurablePartition_iff]
   refine ⟨fun | 0 => measurableSet_Iio | 1 => measurableSet_Ici | _ + 2 => .empty, ?_, ?_⟩
   · intro i j hij; match i, j with
     | 0, 0 | 1, 1 => exact (hij rfl).elim
@@ -1002,7 +1383,8 @@ theorem exists_gaussian_twoCluster_mvps_dirichletProcessMixture :
     Eventually.of_forall fun x ↦ by rw [normalizeKernel_eq_self, (hR_eval x).1]
   have hm_one : ∀ᵐ x ∂ν, (R x).real Set.univ = 1 := Eventually.of_forall fun _ ↦ probReal_univ
   have hexch : Exchangeable P X :=
-    hMVPS.exchangeable_of_isBalanced_of_partition ⟨1, one_pos, hm_one⟩ hD hRD
+    hMVPS.exchangeable_of_isBalanced_of_partition
+      (isBalancedKernel_iff.mpr ⟨1, one_pos, hm_one⟩) hD hRD
   have hnot_iid : ¬ iIndepFun X P := fun hind ↦ by
     have hae_nu : ∀ᵐ x ∂ν, normalizeKernel R x = ν := hMVPS.iIndepFun_and_identDistrib_iff.mp
       ⟨hind, fun i j ↦ ⟨(hMVPS.measurable_coord i).aemeasurable,

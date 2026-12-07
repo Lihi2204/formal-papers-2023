@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.Analysis.PSeries
 # Off-Diagonal Local Relaxation `P_w^{hydro}(ᾱ; δ)` (§5.4.2)
 
 Formalizes §5.4.2 (`\label{palphadelta}`, `Eqs. 1007–1044`) of Etienne Granet,
-*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v1`, under standard Lean axioms:
+*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v2`, under standard Lean axioms:
 
 1. Off-diagonal hydrodynamic content `hydroOffDiagContent` (`Eq. 1007`) and summability for
    bounded test functions `w`.
@@ -27,7 +27,7 @@ Formalizes §5.4.2 (`\label{palphadelta}`, `Eqs. 1007–1044`) of Etienne Granet
 3. Repaired hydrodynamic limit `tendsto_hydroOffDiagContent_sub_limit` to `hydroOffDiagLimit`
    (`Eq. 1044` with `O(1)` tail cancellation).
 
-## Source correspondence (`main.tex`, `arXiv:2303.17494v1`)
+## Source correspondence (`main.tex`, `arXiv:2303.17494v2`)
 * `\label{palphadelta}` (`Eqs. 1007–1044`): `hydroOffDiagContent`, `offDiagTailSum`,
   `offDiagTailSum_eq`, `offDiagTailSum_one_pi_div_two`, `hydroOffDiagLimit`,
   `tendsto_hydroOffDiagContent_sub_limit`.

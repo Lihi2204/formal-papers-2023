@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2311.16719"
     source_category: "arxiv"
     arxiv: "2311.16719"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-11-28"
     updated_date: "2024-11-11"
     venue: "Studia Logica 2024"

@@ -1,5 +1,7 @@
 # Two-Layered Logics for Paraconsistent Probabilities
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions and theorems in **Marta Bílková, Sabine Frittella, Daniil Kozhemiachenko, and Ondrej Majer**, *Two-layered logics for paraconsistent probabilities* (`arXiv:2303.04565`, DOI `10.1007/978-3-031-39784-4_7`).
 
 ## Formalization Notes
@@ -44,7 +46,7 @@ The following minor statement discrepancies were noted in the compiled LaTeX sou
 - **Title**: *Two-layered logics for paraconsistent probabilities*
 - **Author(s)**: Marta Bílková, Sabine Frittella, Daniil Kozhemiachenko, Ondrej Majer
 - **Copyright**: Copyright © 2023 Marta Bílková, Sabine Frittella, Daniil Kozhemiachenko, Ondrej Majer (retained under CC BY 4.0).
-- **Source**: [https://arxiv.org/abs/2303.04565](https://arxiv.org/abs/2303.04565) (`arXiv:2303.04565`, submitted 2023-03-08); DOI: [https://doi.org/10.1007/978-3-031-39784-4_7](https://doi.org/10.1007/978-3-031-39784-4_7)
+- **Source**: [https://arxiv.org/abs/2303.04565](https://arxiv.org/abs/2303.04565) (`arXiv:2303.04565v1`, submitted 2023-03-08); DOI: [https://doi.org/10.1007/978-3-031-39784-4_7](https://doi.org/10.1007/978-3-031-39784-4_7)
 - **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2303.04565.lean` and `Papers/arxiv-2303.04565/*.lean`, together with this `README.md`, are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

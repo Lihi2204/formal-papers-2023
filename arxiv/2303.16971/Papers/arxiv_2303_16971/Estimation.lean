@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk Tasche, "Sparse joint shift in
-   multinomial classification", arXiv:2303.16971 (v1), https://arxiv.org/abs/2303.16971, DOI:
+   multinomial classification", arXiv:2303.16971 (v3), https://arxiv.org/abs/2303.16971, DOI:
    https://doi.org/10.3934/fods.2024012. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import PaperLib.InformationTheory.KullbackLeibler.SubSigma
 # Density Families and KL-Divergence Estimation of Sparse Joint Shift
 
 Formalizes the Section 5 estimation theory for sparse joint shift (SJS) from Dirk Tasche,
-*Sparse joint shift in multinomial classification* (`arXiv:2303.16971v1`): the marginal feature
+*Sparse joint shift in multinomial classification* (`arXiv:2303.16971v3`): the marginal feature
 density families `S(F)` and `S(F, H')`, conditional-expectation marginalization of trimmed
 densities, the common-dominating-measure Kullback–Leibler divergence formulas, the constrained
 log-likelihood maximization objective (SEES-c), exact recovery on `H` and coarse feature
@@ -61,13 +61,13 @@ under `H' = Φ(F)` when `hhat ∉ S(F)` (Remark 5.2).
 
 ## Source correspondence
 
-* `SparseJointShift.tex` (`arXiv:2303.16971v1`): Section 5
+* `SparseJointShift.tex` (`arXiv:2303.16971v3`): Section 5
   (`\label{se:how}`, Remark 5.2,
   lines 1037–1283).
 
 ## Typographical and notation notes
 
-Equations `\label{eq:SF}` (line 1061) and `\label{eq:SFH}` (line 1211) of `arXiv:2303.16971v1`
+Equations `\label{eq:SF}` (line 1061) and `\label{eq:SFH}` (line 1211) of `arXiv:2303.16971v3`
 print `d P|H / d Q|H` and `d P|H' / d Q|H'` respectively, whereas Eq. `\label{eq:Hdens}`, Eq.
 `\label{eq:hprime}`, and the rest of Section 5 use `d Q|H / d P|H` and `d Q|H' / d P|H'`;
 `sjsDensityFamily` and `sjsSubalgebraDensityFamily` formalize the intended target-over-source

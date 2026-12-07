@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Burgarth, Paolo Facchi, Robin
-   Hillier, Marilena Ligabò, "Taming the Rotating Wave Approximation", arXiv:2301.02269 (v1),
-   https://arxiv.org/abs/2301.02269v1, DOI: https://doi.org/10.22331/q-2024-02-21-1262. Original
+   Hillier, Marilena Ligabò, "Taming the Rotating Wave Approximation", arXiv:2301.02269 (v2),
+   https://arxiv.org/abs/2301.02269v2, DOI: https://doi.org/10.22331/q-2024-02-21-1262. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,7 +58,7 @@ two-level Pauli matrix and qubit phase calculus from `TauCeti.pauli`, under stan
 ## Source correspondence
 
 Formalizes the state space, Fock basis, and Pauli operator setup of
-`RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v1`):
+`RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v2`):
 - Appendix, `lines 351–360`: Pauli matrices `σ_x, σ_y, σ_z, σ_+, σ_-`, common Schwartz core
   `ℂ² ⊗ 𝓢(ℝ, ℂ)`, and Hilbert space `ℂ² ⊗ L²(ℝ, ℂ)`.
 - Appendix, `lines 386, 412–418, 716`: qubit rotation `e^{i t ω σ_z / 2} σ_x e^{-i t ω σ_z / 2}`,

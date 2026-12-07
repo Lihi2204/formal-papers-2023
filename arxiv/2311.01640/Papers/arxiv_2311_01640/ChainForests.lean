@@ -23,7 +23,7 @@ Formalization of ordered chain forests, block leaders and trailers, natural orde
 forest weights, the trailer-count statistic $\gamma(\mathcal{F}, \ell)$, and the finite families
 $\mathsf{CF}(q, s, k)$ and $\mathsf{CF}(q, s, k, \ell, m)$ from Section 2 of Danai Deligeorgaki,
 Daniel McGinnis, and Andrés R. Vindas-Meléndez, *"Ehrhart Bounds for Panhandle and Paving Matroids
-through Enumeration of Chain Forests"* (`arXiv:2311.01640v2`), proved under standard Lean axioms.
+through Enumeration of Chain Forests"* (`arXiv:2311.01640v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ through Enumeration of Chain Forests"* (`arXiv:2311.01640v2`), proved under stan
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - Lines 595–622: `IsOrderedChainForest`, `leader`, `trailer`,
   `IsNaturallyOrdered`, `blockWeight`, `forestWeight`, `example_chainForests`.

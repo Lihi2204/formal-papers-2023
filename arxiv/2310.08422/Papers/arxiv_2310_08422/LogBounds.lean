@@ -19,7 +19,8 @@ import TauCeti.NumberTheory.Height.NumberField
 # Explicit Logarithm Enclosures and Continued-Fraction Bounds (`arXiv:2310.08422`)
 
 This module provides the computational and analytic infrastructure used in the reduction and
-elimination proofs of Sections 3–4 of `arXiv:2310.08422v1`:
+elimination proofs of Section 3 and the unnumbered section "Proof of Theorem 2" of
+`arXiv:2310.08422v1`:
 
 * **Linear-time Pell and Pell-Lucas evaluation**: private evaluators compute
   `(P_k, P_{k+1})` and `(Q_k, Q_{k+1})` in `O(k)` integer additions so `decide` verifies all
@@ -66,8 +67,8 @@ elimination proofs of Sections 3–4 of `arXiv:2310.08422v1`:
 ## Source correspondence
 
 * Supports computational verifications (`k ≤ 65`), Matveev elimination (`k < 1.5 · 10^30`,
-  `k < 3 · 10^16`), and Baker–Davenport reductions in Sections 3–4 of
-  `main.tex`.
+  `k < 3 · 10^16`), and Baker–Davenport reductions in Section 3 and the unnumbered section
+  "Proof of Theorem 2" of `main.tex`.
 
 ## Formalization Notes
 

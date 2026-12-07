@@ -35,7 +35,7 @@ theory, single-step and full-algorithm well-definedness, the multiobjective Zout
 the Byrd–Nocedal good-angle fraction specialization, the regularized curvature and secant bounds,
 and the global convergence theorems (both without convexity and under strict convexity) from
 Section 3 of L. F. Prudente and D. R. Souza, *Global convergence of a BFGS-type algorithm for
-nonconvex multiobjective optimization problems* (`arXiv:2307.08429v1`).
+nonconvex multiobjective optimization problems* (`arXiv:2307.08429v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ All declarations in this module live in `namespace Papers.arxiv_2307_08429`:
 
 ## Source correspondence
 
-Anchored to `BFGS-Global.tex` (`arXiv:2307.08429v1`):
+Anchored to `BFGS-Global.tex` (`arXiv:2307.08429v2`):
 
 - `\label{assumption1}`,
   `\label{teo:well}`: `exists_open_interval_isMultiobjectiveWolfeStep`,

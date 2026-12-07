@@ -12,8 +12,9 @@ module
 -/
 
 public import PaperLib.LinearAlgebra.Matrix.PerronReducible
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import TauCeti.LinearAlgebra.Matrix.SpecialOrthogonalGroup.FinTwo
+
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-!
 # Synthetic Dynamical Systems, Perron–Frobenius Pandemic Model, and ILI Forecast Metrics
@@ -21,7 +22,7 @@ public import TauCeti.LinearAlgebra.Matrix.SpecialOrthogonalGroup.FinTwo
 Formalization of the synthetic dynamical models and real-world Influenza-like Illness (ILI)
 evaluation metrics from `dave_template.tex` (`arXiv:2301.05504v1`):
 
-1. **Time-varying 2D rotation system** (Section 3.1, `\eqref{eqn:xk+1=rotx}` and lines
+1. **Time-varying 2D rotation system** (Section 3.1, Eq. (3.1) and lines
    478–525): the planar rotation operator `Papers.arxiv_2301_05504.rotMat2`, its `SO(2)`
    orthogonality and unit-determinant properties, the 500-step linear angle schedule
    `Papers.arxiv_2301_05504.rotAngleSchedule` (0-indexed `0..499` corresponding to 1-indexed
@@ -102,7 +103,7 @@ evaluation metrics from `dave_template.tex` (`arXiv:2301.05504v1`):
 ## Source correspondence
 
 * `dave_template.tex`:
-  * Section 3.1 (`\eqref{eqn:xk+1=rotx}`, lines 478–495, 518–525):
+  * Section 3.1 (Eq. (3.1), lines 478–495, 518–525):
     `Papers.arxiv_2301_05504.rotMat2`, `Papers.arxiv_2301_05504.rotAngleSchedule`,
     `Papers.arxiv_2301_05504.rotStateSeq`, `Papers.arxiv_2301_05504.rotEigVecPlus`,
     `Papers.arxiv_2301_05504.rotEigVecMinus`, `Papers.arxiv_2301_05504.rotModeMatrix`,
@@ -127,7 +128,7 @@ evaluation metrics from `dave_template.tex` (`arXiv:2301.05504v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_05504
 
@@ -149,13 +150,13 @@ noncomputable def rotMat2 (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 lemma rotMat2_def (θ : ℝ) :
     rotMat2 θ = Matrix.of fun i j ↦
       if i = 0 then (if j = 0 then Real.cos θ else -Real.sin θ)
-      else (if j = 0 then Real.sin θ else Real.cos θ) := rfl
+      else (if j = 0 then Real.sin θ else Real.cos θ) := by rfl
 
 /-- Entrywise evaluation of `rotMat2 θ`. -/
 @[simp, grind =] lemma rotMat2_apply (θ : ℝ) (i j : Fin 2) :
     rotMat2 θ i j =
       if i = 0 then (if j = 0 then Real.cos θ else -Real.sin θ)
-      else (if j = 0 then Real.sin θ else Real.cos θ) := rfl
+      else (if j = 0 then Real.sin θ else Real.cos θ) := by rfl
 
 /-- Orthogonality of `rotMat2 θ`: $R(\theta)^\top R(\theta) = I_2$. -/
 theorem rotMat2_transpose_mul_self (θ : ℝ) : (rotMat2 θ)ᵀ * rotMat2 θ = 1 := by
@@ -196,7 +197,7 @@ noncomputable def rotAngleSchedule (k : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `rotAngleSchedule`. -/
 lemma rotAngleSchedule_def (k : ℕ) :
-    rotAngleSchedule k = Real.pi / 64 + (k : ℝ) * (7 * Real.pi / 64) / 499 := rfl
+    rotAngleSchedule k = Real.pi / 64 + (k : ℝ) * (7 * Real.pi / 64) / 499 := by rfl
 
 /-- Initial rotation angle $\theta_0 = \pi / 64$. -/
 @[simp] theorem rotAngleSchedule_zero : rotAngleSchedule 0 = Real.pi / 64 := by
@@ -231,11 +232,11 @@ noncomputable def rotStateSeq : ℕ → Fin 2 → ℝ
   | k + 1 => rotMat2 (rotAngleSchedule k) *ᵥ rotStateSeq k
 
 /-- Initial state of `rotStateSeq`. -/
-@[simp, grind =] theorem rotStateSeq_zero : rotStateSeq 0 = ![1, 0] := rfl
+@[simp, grind =] theorem rotStateSeq_zero : rotStateSeq 0 = ![1, 0] := by rfl
 
 /-- One-step update of `rotStateSeq`. -/
 @[simp, grind =] theorem rotStateSeq_succ (k : ℕ) :
-    rotStateSeq (k + 1) = rotMat2 (rotAngleSchedule k) *ᵥ rotStateSeq k := rfl
+    rotStateSeq (k + 1) = rotMat2 (rotAngleSchedule k) *ᵥ rotStateSeq k := by rfl
 
 /-- Every state of `rotStateSeq` lies on the Euclidean unit circle in $\mathbb{R}^2$. -/
 theorem rotStateSeq_norm_sq (k : ℕ) :
@@ -249,21 +250,21 @@ theorem rotStateSeq_norm_sq (k : ℕ) :
 def rotEigVecPlus : Fin 2 → ℂ := ![1, -Complex.I]
 
 /-- Definitional unfolding of `rotEigVecPlus`. -/
-lemma rotEigVecPlus_def : rotEigVecPlus = ![1, -Complex.I] := rfl
+lemma rotEigVecPlus_def : rotEigVecPlus = ![1, -Complex.I] := by rfl
 
 /-- Pointwise evaluation of `rotEigVecPlus`. -/
 @[simp, grind =] lemma rotEigVecPlus_apply (i : Fin 2) :
-    rotEigVecPlus i = ![1, -Complex.I] i := rfl
+    rotEigVecPlus i = ![1, -Complex.I] i := by rfl
 
 /-- Complex eigenvector $v_- = [1, i]^T$ of `rotMat2 θ` associated to $e^{-i\theta}$. -/
 def rotEigVecMinus : Fin 2 → ℂ := ![1, Complex.I]
 
 /-- Definitional unfolding of `rotEigVecMinus`. -/
-lemma rotEigVecMinus_def : rotEigVecMinus = ![1, Complex.I] := rfl
+lemma rotEigVecMinus_def : rotEigVecMinus = ![1, Complex.I] := by rfl
 
 /-- Pointwise evaluation of `rotEigVecMinus`. -/
 @[simp, grind =] lemma rotEigVecMinus_apply (i : Fin 2) :
-    rotEigVecMinus i = ![1, Complex.I] i := rfl
+    rotEigVecMinus i = ![1, Complex.I] i := by rfl
 
 /-- Complex modal matrix $\Phi = [v_+, v_-]$ diagonalizing `rotMat2 θ`. -/
 def rotModeMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -271,12 +272,12 @@ def rotModeMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
 
 /-- Definitional unfolding of `rotModeMatrix`. -/
 lemma rotModeMatrix_def :
-    rotModeMatrix = Matrix.of fun i j ↦ if j = 0 then rotEigVecPlus i else rotEigVecMinus i :=
+    rotModeMatrix = Matrix.of fun i j ↦ if j = 0 then rotEigVecPlus i else rotEigVecMinus i := by
   rfl
 
 /-- Entrywise evaluation of `rotModeMatrix`. -/
 @[simp, grind =] lemma rotModeMatrix_apply (i j : Fin 2) :
-    rotModeMatrix i j = if j = 0 then rotEigVecPlus i else rotEigVecMinus i := rfl
+    rotModeMatrix i j = if j = 0 then rotEigVecPlus i else rotEigVecMinus i := by rfl
 
 /-- `rotEigVecPlus` is an eigenvector of `(rotMat2 θ).map Complex.ofReal` with eigenvalue
 `Complex.exp (θ * Complex.I)`. -/
@@ -426,7 +427,7 @@ noncomputable def pandemicGammaSchedule (k : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `pandemicGammaSchedule`. -/
 lemma pandemicGammaSchedule_def (k : ℕ) :
-    pandemicGammaSchedule k = 1.01 - 0.02 * (k : ℝ) / 999 := rfl
+    pandemicGammaSchedule k = 1.01 - 0.02 * (k : ℝ) / 999 := by rfl
 
 /-- Initial growth multiplier $\gamma_0 = 1.01$. -/
 @[simp] theorem pandemicGammaSchedule_zero : pandemicGammaSchedule 0 = (1.01 : ℝ) := by
@@ -479,12 +480,12 @@ noncomputable def pandemicNormMatrix {n : Type*} [Fintype n] (A : Matrix n n ℝ
 
 /-- Definitional unfolding of `pandemicNormMatrix`. -/
 lemma pandemicNormMatrix_def {n : Type*} [Fintype n] (A : Matrix n n ℝ) :
-    pandemicNormMatrix A = (Matrix.perronRoot A)⁻¹ • A := rfl
+    pandemicNormMatrix A = (Matrix.perronRoot A)⁻¹ • A := by rfl
 
 /-- Entrywise evaluation of `pandemicNormMatrix A`. -/
 @[simp, grind =] lemma pandemicNormMatrix_apply {n : Type*} [Fintype n] (A : Matrix n n ℝ)
     (i j : n) :
-    pandemicNormMatrix A i j = (Matrix.perronRoot A)⁻¹ * A i j := rfl
+    pandemicNormMatrix A i j = (Matrix.perronRoot A)⁻¹ * A i j := by rfl
 
 /-- Pandemic state sequence `x_k` in $\mathbb{R}^3$ with initial state `[1, 1, 1]^T` and
 update `x_{k+1} = (pandemicGammaSchedule k • pandemicNormMatrix A) *ᵥ x_k`. -/
@@ -494,12 +495,12 @@ noncomputable def pandemicStateSeq (A : Matrix (Fin 3) (Fin 3) ℝ) : ℕ → Fi
 
 /-- Initial state of `pandemicStateSeq`. -/
 @[simp, grind =] theorem pandemicStateSeq_zero (A : Matrix (Fin 3) (Fin 3) ℝ) :
-    pandemicStateSeq A 0 = fun _ ↦ 1 := rfl
+    pandemicStateSeq A 0 = fun _ ↦ 1 := by rfl
 
 /-- One-step update of `pandemicStateSeq`. -/
 @[simp, grind =] theorem pandemicStateSeq_succ (A : Matrix (Fin 3) (Fin 3) ℝ) (k : ℕ) :
     pandemicStateSeq A (k + 1) =
-      (pandemicGammaSchedule k • pandemicNormMatrix A) *ᵥ pandemicStateSeq A k := rfl
+      (pandemicGammaSchedule k • pandemicNormMatrix A) *ᵥ pandemicStateSeq A k := by rfl
 
 /-- Every entrywise strictly positive square matrix on a nonempty finite index type has strictly
 positive `perronRoot`. -/
@@ -663,7 +664,7 @@ lemma pandemicWitnessMatrix_def :
     pandemicWitnessMatrix = Matrix.of fun i j ↦ match i, j with
       | 0, 0 => 1 / 2 | 0, 1 => 1 / 6 | 0, 2 => 1 / 8
       | 1, 0 => 1 / 3 | 1, 1 => 1 / 4 | 1, 2 => 1 / 6
-      | 2, 0 => 1 / 5 | 2, 1 => 2 / 5 | 2, 2 => 1 / 4 := rfl
+      | 2, 0 => 1 / 5 | 2, 1 => 2 / 5 | 2, 2 => 1 / 4 := by rfl
 
 private lemma pandemicWitnessMatrix_pos (i j : Fin 3) : 0 < pandemicWitnessMatrix i j := by
   fin_cases i <;> fin_cases j <;> norm_num [pandemicWitnessMatrix]
@@ -721,11 +722,11 @@ noncomputable def iliLogShift {d : ℕ} (x : Fin d → ℝ) (i : Fin d) : ℝ :=
 
 /-- Definitional unfolding of `iliLogShift`. -/
 lemma iliLogShift_def {d : ℕ} (x : Fin d → ℝ) :
-    iliLogShift x = fun i ↦ Real.log (x i + 1) := rfl
+    iliLogShift x = fun i ↦ Real.log (x i + 1) := by rfl
 
 /-- Pointwise evaluation of `iliLogShift x i`. -/
 @[simp, grind =] lemma iliLogShift_apply {d : ℕ} (x : Fin d → ℝ) (i : Fin d) :
-    iliLogShift x i = Real.log (x i + 1) := rfl
+    iliLogShift x i = Real.log (x i + 1) := by rfl
 
 /-- Inverse log-shift transformation $x_i = \exp(y_i) - 1$. -/
 noncomputable def iliLogUnshift {d : ℕ} (y : Fin d → ℝ) (i : Fin d) : ℝ :=
@@ -733,11 +734,11 @@ noncomputable def iliLogUnshift {d : ℕ} (y : Fin d → ℝ) (i : Fin d) : ℝ 
 
 /-- Definitional unfolding of `iliLogUnshift`. -/
 lemma iliLogUnshift_def {d : ℕ} (y : Fin d → ℝ) :
-    iliLogUnshift y = fun i ↦ Real.exp (y i) - 1 := rfl
+    iliLogUnshift y = fun i ↦ Real.exp (y i) - 1 := by rfl
 
 /-- Pointwise evaluation of `iliLogUnshift y i`. -/
 @[simp, grind =] lemma iliLogUnshift_apply {d : ℕ} (y : Fin d → ℝ) (i : Fin d) :
-    iliLogUnshift y i = Real.exp (y i) - 1 := rfl
+    iliLogUnshift y i = Real.exp (y i) - 1 := by rfl
 
 /-- If `x` is entrywise nonnegative, then `iliLogShift x` is entrywise nonnegative. -/
 theorem iliLogShift_nonneg {d : ℕ} {x : Fin d → ℝ} (hx : ∀ i, 0 ≤ x i) (i : Fin d) :
@@ -783,7 +784,7 @@ noncomputable def iliMSE {T : ℕ} (yTrue yPred : Fin T → ℝ) : ℝ :=
 
 /-- Definitional unfolding of `iliMSE`. -/
 lemma iliMSE_def {T : ℕ} (yTrue yPred : Fin T → ℝ) :
-    iliMSE yTrue yPred = (T : ℝ)⁻¹ * ∑ t : Fin T, (yTrue t - yPred t) ^ 2 := rfl
+    iliMSE yTrue yPred = (T : ℝ)⁻¹ * ∑ t : Fin T, (yTrue t - yPred t) ^ 2 := by rfl
 
 /-- Division form of `iliMSE`. -/
 lemma iliMSE_eq_sum_div {T : ℕ} (yTrue yPred : Fin T → ℝ) :
@@ -840,7 +841,7 @@ noncomputable def fluSightLogScore {T : ℕ} (probAccurate : Fin T → ℝ) : �
 /-- Definitional unfolding of `fluSightLogScore`. -/
 lemma fluSightLogScore_def {T : ℕ} (probAccurate : Fin T → ℝ) :
     fluSightLogScore probAccurate =
-      Real.exp ((T : ℝ)⁻¹ * ∑ t : Fin T, Real.log (probAccurate t)) := rfl
+      Real.exp ((T : ℝ)⁻¹ * ∑ t : Fin T, Real.log (probAccurate t)) := by rfl
 
 /-- Division-exponent form of `fluSightLogScore`. -/
 lemma fluSightLogScore_eq_exp_sum_div {T : ℕ} (probAccurate : Fin T → ℝ) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea I. Luppi, Eckehard Olbrich, Conor
    Finn, Laura E. Suárez, Fernando E. Rosas, Pedro A. M. Mediano, Jürgen Jost, "Quantifying
-   synergy and redundancy in multiplex networks", arXiv:2306.01645 (v1),
+   synergy and redundancy in multiplex networks", arXiv:2306.01645 (v2),
    https://arxiv.org/abs/2306.01645. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2306_01645.TwoLayer
 # General Partial Network Decomposition, Möbius Atoms, and Non-Negativity
 
 This module formalizes the general Partial Network Decomposition (PND) of Luppi et al.,
-*Quantifying synergy and redundancy in multiplex networks* (`arXiv:2306.01645v1`):
+*Quantifying synergy and redundancy in multiplex networks* (`arXiv:2306.01645v2`):
 
 - **Unrestricted source collections and axioms**: pairwise and global efficiency redundancy on
   nonempty collections of nonempty layer subsets (`collectionPairRedundancy`,
@@ -58,7 +58,7 @@ This module formalizes the general Partial Network Decomposition (PND) of Luppi 
 
 ## Source correspondence
 
-- `arXiv_version_UPDATED.tex` (`arXiv:2306.01645v1`):
+- `arXiv_version_UPDATED.tex` (`arXiv:2306.01645v2`):
   - Materials and Methods, General framework of Partial Network Decomposition (lines 385–452),
     Eq. (7), Eqs. (8)–(9), Eq. (10):
     `collectionPairRedundancy`, `collectionGlobalRedundancy`, `pairRedundancy`,

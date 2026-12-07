@@ -32,11 +32,11 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Papers.arxiv_2310_07039.TechnicalLemmas
 
 /-!
-# Online Learning: Asymptotic Pointwise Convergence (`Section \ref{sec:online}`)
+# Online Learning: Asymptotic Pointwise Convergence (Section 4)
 
 Asymptotic convergence in probability and in $p$-th moment ($p \ge 1$) for Lipschitz interpolation
 predictors and worst-case feasible systems set envelopes in the causal online / non-linear
-autoregressive exogenous (NARX) setting of Section 4 (`Corollary \ref{cor:online}` and its
+autoregressive exogenous (NARX) setting of Section 4 (Corollary 4.1 and its
 worst-case bound remark).
 
 ## Main declarations
@@ -55,22 +55,23 @@ worst-case bound remark).
 - `Papers.arxiv_2310_07039.cor_online_narx`,
   `Papers.arxiv_2310_07039.cor_online_narx_altCeiling`,
   `Papers.arxiv_2310_07039.cor_online_narx_altFloor`: explicit NARX specialization
-  (`Corollary \ref{cor:online}`).
+  (Corollary 4.1).
 
 ## Source correspondence
 
-- `\label{cor:online}` (`autosam.tex:479-512`): `online_prob_convergence`,
+- Corollary 4.1 (`autosam.tex:479-512`): `online_prob_convergence`,
   `online_moment_convergence`, `altLipschitzCeiling_online_convergence`,
   `altLipschitzFloor_online_convergence`, `cor_online_narx`.
 
 ## Formalization Notes
 
-Because `lim_{n → ∞} sup_{f ∈ \overline{Lip}(L*, d, M*)} E[...]` fails when the horizon `n`
-precedes `f` inside `sup_f` (`Errata.lean`, `cor_online_uniform_sup_counterexample`), theorems here
-quantify over each fixed `f ∈ \overline{Lip}(L*, d, M*)` outside the `n → ∞` limit.
+Because $\lim_{n \to \infty} \sup_{f \in \overline{\mathrm{Lip}}(L^*, \mathfrak{d}, M^*)}$
+$\mathbb{E}[\dots]$ fails when the horizon `n` precedes `f` inside `sup_f` (`Errata.lean`,
+`cor_online_uniform_sup_counterexample`), theorems here quantify over each fixed
+$f \in \overline{\mathrm{Lip}}(L^*, \mathfrak{d}, M^*)$ outside the `n → ∞` limit.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -374,7 +375,7 @@ lemma prob_online_goodHit_badNoise_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 end OnlineSupermartingale
 
-/-! ### Pointwise Online Convergence (`Corollary \ref{cor:online}`) -/
+/-! ### Pointwise Online Convergence (Corollary 4.1) -/
 
 section OnlineConvergence
 
@@ -710,8 +711,9 @@ private lemma aestronglyMeasurable_lipschitzCeiling_at {Ω X : Type*} [PseudoMet
   have hae_I : ∀ᵐ ω ∂P, ∀ i ∈ insert (n + 1) I, x i ω ∈ 𝓧_bnd :=
     (Filter.eventually_all_finset (insert (n + 1) I)).mpr fun i _ ↦ hx_ae i
   have haem_ceil : AEMeasurable (fun ω ↦
-      lipschitzCeiling I hI (fun i ↦ x i ω) (fun i ↦ f_ext (x i ω) + e i ω) L (x (n + 1) ω)) P :=
-    aemeasurable_finset_inf' I hI _ fun i _ ↦
+      lipschitzCeiling I hI (fun i ↦ x i ω) (fun i ↦ f_ext (x i ω) + e i ω) L (x (n + 1) ω)) P := by
+    simp only [lipschitzCeiling_def]
+    exact aemeasurable_finset_inf' I hI _ fun i _ ↦
       ((hf_ext_meas.comp (hx_meas i)).add (he_meas i)).aemeasurable.add
         ((aemeasurable_const (b := L)).mul
           ((hx_meas (n + 1)).aemeasurable.dist (hx_meas i).aemeasurable))
@@ -746,8 +748,9 @@ private lemma aestronglyMeasurable_lipschitzFloor_at {Ω X : Type*} [PseudoMetri
   have hae_I : ∀ᵐ ω ∂P, ∀ i ∈ insert (n + 1) I, x i ω ∈ 𝓧_bnd :=
     (Filter.eventually_all_finset (insert (n + 1) I)).mpr fun i _ ↦ hx_ae i
   have haem_floor : AEMeasurable (fun ω ↦
-      lipschitzFloor I hI (fun i ↦ x i ω) (fun i ↦ f_ext (x i ω) + e i ω) L (x (n + 1) ω)) P :=
-    aemeasurable_finset_sup' I hI _ fun i _ ↦
+      lipschitzFloor I hI (fun i ↦ x i ω) (fun i ↦ f_ext (x i ω) + e i ω) L (x (n + 1) ω)) P := by
+    simp only [lipschitzFloor_def]
+    exact aemeasurable_finset_sup' I hI _ fun i _ ↦
       ((hf_ext_meas.comp (hx_meas i)).add (he_meas i)).aemeasurable.sub
         ((aemeasurable_const (b := L)).mul
           ((hx_meas (n + 1)).aemeasurable.dist (hx_meas i).aemeasurable))
@@ -1076,7 +1079,7 @@ theorem altLipschitzFloor_online_convergence {Ω X : Type*} [PseudoMetricSpace X
 
 end OnlineConvergence
 
-/-! ### Non-Linear Autoregressive Exogenous (NARX) Instantiation (`Corollary \ref{cor:online}`) -/
+/-! ### Non-Linear Autoregressive Exogenous (NARX) Instantiation (Corollary 4.1) -/
 
 section NarxOnline
 
@@ -1115,7 +1118,7 @@ theorem narxState_def {Ω : Type*} {d_y d_u s : ℕ}
       (fun j : Fin d_y ↦
           let i : ℤ := (k : ℤ) - d_y + j
           if 0 ≤ i then narxOutput f y_init u e i.toNat ω else y_init i ω,
-        fun j : Fin (d_u + 1) ↦ u ((k : ℤ) - d_u + j) ω) := rfl
+        fun j : Fin (d_u + 1) ↦ u ((k : ℤ) - d_u + j) ω) := by rfl
 
 /-- Definitional recurrence identity `narxOutput k ω = f (narxState k ω) + e k ω`. -/
 theorem narxOutput_eq {Ω : Type*} {d_y d_u s : ℕ}

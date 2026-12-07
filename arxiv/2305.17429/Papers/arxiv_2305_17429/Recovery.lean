@@ -9,8 +9,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richeek Das, Aaron Jerry Ninan, Adithya
    Bhaskar, Ajit Rajwade, "Performance Bounds for LASSO under Multiplicative Noise: Applications
-   to Pooled RT-PCR Testing", arXiv:2305.17429v1 (staged May 27, 2023 source),
-   https://arxiv.org/abs/2305.17429v1, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
+   to Pooled RT-PCR Testing", arXiv:2305.17429v2 (staged May 27, 2023 source),
+   https://arxiv.org/abs/2305.17429v2, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Deterministic oracle recovery bounds (Proposition 3), positive scaling invariance (Comment 4), and
 end-to-end high-probability recovery guarantees for unweighted and weighted surrogate RT-PCR Lasso
-from Das–Ninan–Bhaskar–Rajwade (`arXiv:2305.17429v1`), *Performance Bounds for LASSO under
+from Das–Ninan–Bhaskar–Rajwade (`arXiv:2305.17429v2`), *Performance Bounds for LASSO under
 Multiplicative LogNormal Noise: Applications to Pooled RT-PCR Testing*, `main_paper.tex` Sec. 2.4:
 
 1. **Deterministic recovery bounds (Proposition 3)**:
@@ -43,7 +43,7 @@ Multiplicative LogNormal Noise: Applications to Pooled RT-PCR Testing*, `main_pa
    `Papers.arxiv_2305_17429.rtPcr_prop3_deterministic_smul`.
 3. **End-to-end high-probability recovery guarantees**:
    `Papers.arxiv_2305_17429.rtPcr_surrogate_lasso_recovery_tail` and
-   `Papers.arxiv_2305_17429.rtPcr_surrogate_wlasso_recovery_tail`, combining Lemma 1,
+   `Papers.arxiv_2305_17429.rtPcr_surrogate_wlasso_recovery_tail`, combining Lemma 2.1,
    Propositions 1–2, and Proposition 3 on a single measurable high-probability event.
 
 ## Main declarations
@@ -63,7 +63,7 @@ Multiplicative LogNormal Noise: Applications to Pooled RT-PCR Testing*, `main_pa
 
 Corresponds to `main_paper.tex` (Sec. 2.4):
 
-* `\label{prop3}`: `Papers.arxiv_2305_17429.rtPcr_prop3_deterministic`,
+* `Proposition 3`: `Papers.arxiv_2305_17429.rtPcr_prop3_deterministic`,
   `Papers.arxiv_2305_17429.exists_rtPcr_prop3_deterministic`.
 * Comment 4 (`main_paper.tex:451-452`):
   `Papers.arxiv_2305_17429.unnormalizedWeightedLassoObj_smul`,
@@ -77,7 +77,7 @@ Corresponds to `main_paper.tex` (Sec. 2.4):
 
 ## Formalization notes
 
-* `\label{prop3}` (`main_paper.tex:422-439`, `arXiv:2305.17429v1`): omits the support condition
+* `Proposition 3` (`main_paper.tex:422-439`, `arXiv:2305.17429v2`): omits the support condition
   `∀ k ∉ S, xStar k = 0` (`supp(x*) ⊆ S`), required for both the weighted and unweighted oracle
   bounds (see `Papers.arxiv_2305_17429.not_prop3_without_support_hypothesis` in
   `Counterexamples.lean` and `README.md`); repaired here and combined with `xStar ≠ 0` (to ensure

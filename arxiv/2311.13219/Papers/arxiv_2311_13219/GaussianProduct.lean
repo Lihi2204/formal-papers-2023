@@ -38,14 +38,15 @@ sub-exponential $\psi_1$ Orlicz bounds under standard Lean axioms.
 
 * `Papers.arxiv_2311_13219.corrProdRV`, `Papers.arxiv_2311_13219.absCorrProdRV`,
   `Papers.arxiv_2311_13219.corrGaussianProdPDF`,
-  `Papers.arxiv_2311_13219.absCorrGaussianProdPDF`:
-  product random variables $Z_\rho = X Y$, $|Z_\rho| = |X Y|$ and their full three-branch
-  Bessel-$K_0$ / $\chi^2(1)$ densities.
+  `Papers.arxiv_2311_13219.absCorrGaussianProdPDF`,
+  `Papers.arxiv_2311_13219.besselK_zero_eq`:
+  product random variables $Z_\rho = X Y$, $|Z_\rho| = |X Y|$, their full three-branch
+  Bessel-$K_0$ / $\chi^2(1)$ densities, and the $K_0$ integral specialization.
 * `Papers.arxiv_2311_13219.map_corrProdRV_bivariateStdGaussian`,
   `Papers.arxiv_2311_13219.map_absCorrProdRV_bivariateStdGaussian`,
   `Papers.arxiv_2311_13219.nullSingletonClass_map_absCorrProdRV`:
-  exact pushforward density theorems (Lemma 1 `\label{pdf_xy}` and Lemma 2 `\label{pdf_xy_abs}`)
-  and atomless law of $|Z_\rho|$ for all $\rho \in [-1, 1]$.
+  exact pushforward density theorems (Lemma 1, `Adversarial_PhaseLift.tex:359` and Lemma 2,
+  `Adversarial_PhaseLift.tex:398`) and atomless law of $|Z_\rho|$ for all $\rho \in [-1, 1]$.
 * `Papers.arxiv_2311_13219.integral_absCorrGaussianProdPDF_Ioi`,
   `Papers.arxiv_2311_13219.integral_mul_absCorrGaussianProdPDF_Ioi`,
   `Papers.arxiv_2311_13219.integral_mul_absCorrGaussianProdPDF_Ioi_of_nonneg`,
@@ -99,7 +100,7 @@ theorem measurable_corrProdRV : Measurable corrProdRV := measurable_fst.mul meas
 @[fun_prop] theorem measurable_absCorrProdRV : Measurable absCorrProdRV :=
   continuous_abs.measurable.comp measurable_corrProdRV
 
-/-- Full three-branch probability density function of $Z_\rho = X Y$ (Eq. (5)):
+/-- Full three-branch probability density function of $Z_\rho = X Y$ (Eq. (8)):
 $\chi^2(1)$ on $(0, \infty)$ for $\rho = 1$, reflected $\chi^2(1)$ on $(-\infty, 0)$ for
 $\rho = -1$, and Bessel-$K_0$ density for $|\rho| < 1$. -/
 def corrGaussianProdPDF (ρ z : ℝ) : ℝ :=
@@ -113,7 +114,7 @@ def corrGaussianProdPDF (ρ z : ℝ) : ℝ :=
     if z < 0 then (1 / sqrt (-2 * π * z)) * exp (z / 2) else 0
 local notation "cPDF" => corrGaussianProdPDF
 
-theorem corrGaussianProdPDF_def (ρ z : ℝ) : cPDF ρ z =
+theorem corrGaussianProdPDF_def (ρ z : ℝ) : corrGaussianProdPDF ρ z =
     if |ρ| < 1 then
       if z = 0 then 0
       else (1 / (π * sqrt (1 - ρ ^ 2))) * exp (ρ * z / (1 - ρ ^ 2)) *
@@ -127,7 +128,7 @@ theorem corrGaussianProdPDF_def (ρ z : ℝ) : cPDF ρ z =
   simp [corrGaussianProdPDF_def]
 
 theorem corrGaussianProdPDF_of_abs_lt_one_of_ne_zero {ρ z : ℝ} (hρ : |ρ| < 1) (hz : z ≠ 0) :
-    cPDF ρ z = (1 / (π * sqrt (1 - ρ ^ 2))) * exp (ρ * z / (1 - ρ ^ 2)) *
+    corrGaussianProdPDF ρ z = (1 / (π * sqrt (1 - ρ ^ 2))) * exp (ρ * z / (1 - ρ ^ 2)) *
       besselK 0 (|z| / (1 - ρ ^ 2)) := by
   simp [corrGaussianProdPDF_def, hρ, hz]
 
@@ -140,7 +141,7 @@ theorem corrGaussianProdPDF_neg_one (z : ℝ) :
   simp [corrGaussianProdPDF_def]
 
 /-- Probability density function of $|Z_\rho| = |X Y|$ on $(0, \infty)$
-(Eq. (6)). -/
+(Eq. (9)). -/
 def absCorrGaussianProdPDF (ρ z : ℝ) : ℝ :=
   if z ≤ 0 then 0
   else if |ρ| < 1 then (2 / (π * sqrt (1 - ρ ^ 2))) * cosh (ρ * z / (1 - ρ ^ 2)) *
@@ -148,7 +149,7 @@ def absCorrGaussianProdPDF (ρ z : ℝ) : ℝ :=
   else (1 / sqrt (2 * π * z)) * exp (-z / 2)
 local notation "aPDF" => absCorrGaussianProdPDF
 
-theorem absCorrGaussianProdPDF_def (ρ z : ℝ) : aPDF ρ z =
+theorem absCorrGaussianProdPDF_def (ρ z : ℝ) : absCorrGaussianProdPDF ρ z =
     if z ≤ 0 then 0
     else if |ρ| < 1 then
       (2 / (π * sqrt (1 - ρ ^ 2))) * cosh (ρ * z / (1 - ρ ^ 2)) *
@@ -557,8 +558,9 @@ private lemma measure_eq_of_lintegral_eq {μ ν : Measure ℝ}
   ext s hs
   simpa [lintegral_indicator_one hs] using h (s.indicator 1) (measurable_const.indicator hs)
 
-/-- **Lemma 1 (`\label{pdf_xy}`, Eq. (5))**: for every $\rho \in [-1, 1]$, the pushforward law of
-$Z_\rho = X Y$ under `bivariateStdGaussian ρ` has Lebesgue density `corrGaussianProdPDF ρ`. -/
+/-- **Lemma 1** (`Adversarial_PhaseLift.tex:359`, Eq. (8)): for every $\rho \in [-1, 1]$, the
+pushforward law of $Z_\rho = X Y$ under `bivariateStdGaussian ρ` has Lebesgue density
+`corrGaussianProdPDF ρ`. -/
 theorem map_corrProdRV_bivariateStdGaussian {ρ : ℝ} (hρ : ρ ∈ Icc (-1 : ℝ) 1) :
     (μBiv ρ).map corrProdRV = volume.withDensity (fun z ↦ ENNReal.ofReal (cPDF ρ z)) := by
   by_cases hlt : |ρ| < 1
@@ -631,8 +633,8 @@ theorem map_corrProdRV_bivariateStdGaussian {ρ : ℝ} (hρ : ρ ∈ Icc (-1 : �
           ite_eq_left_iff.mpr fun h ↦ (h (neg_lt_zero.mpr hpos)).elim,
           show -2 * π * -x = 2 * π * x by ring, show -x / 2 = -(x / 2) by ring]
 
-/-- **Lemma 2 (`\label{pdf_xy_abs}`, Eq. (6))**: for every $\rho \in [-1, 1]$, the pushforward law
-of $|Z_\rho| = |X Y|$ under `bivariateStdGaussian ρ` has Lebesgue density
+/-- **Lemma 2** (`Adversarial_PhaseLift.tex:398`, Eq. (9)): for every $\rho \in [-1, 1]$, the
+pushforward law of $|Z_\rho| = |X Y|$ under `bivariateStdGaussian ρ` has Lebesgue density
 `absCorrGaussianProdPDF ρ`. -/
 theorem map_absCorrProdRV_bivariateStdGaussian {ρ : ℝ} (hρ : ρ ∈ Icc (-1 : ℝ) 1) :
     (μBiv ρ).map absCorrProdRV = volume.withDensity (fun z ↦ ENNReal.ofReal (aPDF ρ z)) := by
@@ -1071,30 +1073,30 @@ private lemma p_int_cosh_sq {ρ : ℝ} (hρ : |ρ| < 1) :
 /-- **Normalization of the folded density**: $\int_0^\infty f_\rho(z)\,dz = 1$. -/
 theorem integral_absCorrGaussianProdPDF_Ioi {ρ : ℝ} (_hρ : ρ ∈ Icc (-1 : ℝ) 1) :
     (∫ z in Ioi (0 : ℝ), aPDF ρ z) = 1 ∧ IntegrableOn (aPDF ρ) (Ioi 0) := by
-  have heval : (∫ z in Ioi (0 : ℝ), aPDF ρ z) = 1 := by
-    by_cases hlt : |ρ| < 1
-    · have hs : 0 < 1 - ρ ^ 2 := p_one_sub_sq hlt
-      have hσ : 0 < sqrt (1 - ρ ^ 2) := sqrt_pos.mpr hs
-      let μ := volume.restrict (Ioi (0 : ℝ))
-      let G : ℝ × ℝ → ℝ := fun p ↦
-        cosh (ρ * p.1 / (1 - ρ ^ 2)) * exp (-(p.1 / (1 - ρ ^ 2)) * cosh p.2)
-      have hG_meas : AEStronglyMeasurable G (μ.prod μ) :=
-        (by fun_prop : Continuous G).aestronglyMeasurable
-      obtain ⟨houter_eval, houter_int⟩ := p_int_cosh_div hlt
-      have hG_prod : Integrable G (μ.prod μ) := by
-        rw [integrable_prod_iff' hG_meas]
-        refine ⟨Eventually.of_forall fun t ↦ (p_int_cosh_exp hlt hs t).2, ?_⟩
-        have hcongr : (fun t : ℝ ↦ ∫ z, ‖G (z, t)‖ ∂μ) =
-            fun t ↦ (1 - ρ ^ 2) * (cosh t / (cosh t ^ 2 - ρ ^ 2)) := by
-          ext t
-          have hnorm : (fun z : ℝ ↦ ‖G (z, t)‖) = fun z ↦ G (z, t) := by
-            ext z; exact Real.norm_of_nonneg (mul_nonneg (cosh_pos _).le (exp_nonneg _))
-          rw [hnorm, (p_int_cosh_exp hlt hs t).1, mul_div_assoc]
-        rw [hcongr]; exact houter_int.const_mul (1 - ρ ^ 2)
-      have hf_eq : ∀ z ∈ Ioi (0 : ℝ),
-          aPDF ρ z = (2 / (π * sqrt (1 - ρ ^ 2))) * ∫ t, G (z, t) ∂μ := by
-        intro z hz; rw [aPDF_lt hlt hz, besselK_zero_eq, mul_assoc, ← integral_const_mul]
-      rw [setIntegral_congr_fun measurableSet_Ioi hf_eq, integral_const_mul,
+  by_cases hlt : |ρ| < 1
+  · have hs : 0 < 1 - ρ ^ 2 := p_one_sub_sq hlt
+    have hσ : 0 < sqrt (1 - ρ ^ 2) := sqrt_pos.mpr hs
+    let μ := volume.restrict (Ioi (0 : ℝ))
+    let G : ℝ × ℝ → ℝ := fun p ↦
+      cosh (ρ * p.1 / (1 - ρ ^ 2)) * exp (-(p.1 / (1 - ρ ^ 2)) * cosh p.2)
+    have hG_meas : AEStronglyMeasurable G (μ.prod μ) :=
+      (by fun_prop : Continuous G).aestronglyMeasurable
+    obtain ⟨houter_eval, houter_int⟩ := p_int_cosh_div hlt
+    have hG_prod : Integrable G (μ.prod μ) := by
+      rw [integrable_prod_iff' hG_meas]
+      refine ⟨Eventually.of_forall fun t ↦ (p_int_cosh_exp hlt hs t).2, ?_⟩
+      have hcongr : (fun t : ℝ ↦ ∫ z, ‖G (z, t)‖ ∂μ) =
+          fun t ↦ (1 - ρ ^ 2) * (cosh t / (cosh t ^ 2 - ρ ^ 2)) := by
+        ext t
+        have hnorm : (fun z : ℝ ↦ ‖G (z, t)‖) = fun z ↦ G (z, t) := by
+          ext z; exact Real.norm_of_nonneg (mul_nonneg (cosh_pos _).le (exp_nonneg _))
+        rw [hnorm, (p_int_cosh_exp hlt hs t).1, mul_div_assoc]
+      rw [hcongr]; exact houter_int.const_mul (1 - ρ ^ 2)
+    have hf_eq : ∀ z ∈ Ioi (0 : ℝ),
+        aPDF ρ z = (2 / (π * sqrt (1 - ρ ^ 2))) * ∫ t, G (z, t) ∂μ := by
+      intro z hz; rw [aPDF_lt hlt hz, besselK_zero_eq, mul_assoc, ← integral_const_mul]
+    refine ⟨?_, ?_⟩
+    · rw [setIntegral_congr_fun measurableSet_Ioi hf_eq, integral_const_mul,
         ← integral_prod _ hG_prod, integral_prod_symm _ hG_prod]
       have dinner : (fun t : ℝ ↦ ∫ z, G (z, t) ∂μ) =
           fun t ↦ (1 - ρ ^ 2) * (cosh t / (cosh t ^ 2 - ρ ^ 2)) := by
@@ -1102,16 +1104,20 @@ theorem integral_absCorrGaussianProdPDF_Ioi {ρ : ℝ} (_hρ : ρ ∈ Icc (-1 : 
       rw [dinner, integral_const_mul, houter_eval]
       have hpi : π ≠ 0 := pi_pos.ne'; have hσ0 : sqrt (1 - ρ ^ 2) ≠ 0 := hσ.ne'
       field_simp [hpi, hσ0]; rw [sq_sqrt hs.le]
-    · push Not at hlt
-      have hcongr : ∀ z ∈ Ioi (0 : ℝ), aPDF ρ z =
-          (sqrt (2 * π))⁻¹ * (z ^ (-(1 / 2) : ℝ) * exp (-(1 / 2 : ℝ) * z ^ (1 : ℝ))) := by
-        intro z (hz : 0 < z)
-        rw [aPDF_ge hlt hz, Real.rpow_one, Real.rpow_neg hz.le, ← sqrt_eq_rpow,
-          sqrt_mul (by positivity)]
-        have hsz : sqrt z ≠ 0 := (sqrt_pos.mpr hz).ne'
-        have hsp : sqrt (2 * π) ≠ 0 := (sqrt_pos.mpr (by positivity)).ne'
-        field_simp [hsz, hsp]
-      rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul,
+    · exact IntegrableOn.congr_fun
+        ((hG_prod.integral_prod_left).const_mul (2 / (π * sqrt (1 - ρ ^ 2))))
+        (fun z hz ↦ (hf_eq z hz).symm) measurableSet_Ioi
+  · push Not at hlt
+    have hcongr : ∀ z ∈ Ioi (0 : ℝ), aPDF ρ z =
+        (sqrt (2 * π))⁻¹ * (z ^ (-(1 / 2) : ℝ) * exp (-(1 / 2 : ℝ) * z ^ (1 : ℝ))) := by
+      intro z (hz : 0 < z)
+      rw [aPDF_ge hlt hz, Real.rpow_one, Real.rpow_neg hz.le, ← sqrt_eq_rpow,
+        sqrt_mul (by positivity)]
+      have hsz : sqrt z ≠ 0 := (sqrt_pos.mpr hz).ne'
+      have hsp : sqrt (2 * π) ≠ 0 := (sqrt_pos.mpr (by positivity)).ne'
+      field_simp [hsz, hsp]
+    refine ⟨?_, ?_⟩
+    · rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul,
         integral_rpow_mul_exp_neg_mul_rpow zero_lt_one (by norm_num : (-1 : ℝ) < -(1 / 2))
           (by norm_num : (0 : ℝ) < 1 / 2)]
       simp only [div_one, one_div, mul_one]
@@ -1120,43 +1126,42 @@ theorem integral_absCorrGaussianProdPDF_Ioi {ρ : ℝ} (_hρ : ρ ∈ Icc (-1 : 
         show (2⁻¹ : ℝ) = 1 / 2 by norm_num, Gamma_one_half_eq, ← sqrt_eq_rpow,
         sqrt_mul two_pos.le,
         inv_mul_cancel₀ (mul_pos (sqrt_pos.mpr two_pos) (sqrt_pos.mpr pi_pos)).ne']
-  refine ⟨heval, ?_⟩
-  by_contra hnot
-  have h0 : ∫ z in Ioi (0 : ℝ), aPDF ρ z = 0 := integral_undef hnot
-  linarith
+    · exact IntegrableOn.congr_fun
+        ((integrableOn_rpow_mul_exp_neg_mul_rpow (by norm_num : (-1 : ℝ) < -(1 / 2))
+          zero_lt_one (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (sqrt (2 * π))⁻¹)
+        (fun z hz ↦ (hcongr z hz).symm) measurableSet_Ioi
 
 /-- **First-moment formula for the folded density**:
 $\int_0^\infty z f_\rho(z)\,dz = \frac{2}{\pi}(\sqrt{1 - \rho^2} + |\rho|\arcsin|\rho|)$. -/
 theorem integral_mul_absCorrGaussianProdPDF_Ioi {ρ : ℝ} (hρ : ρ ∈ Icc (-1 : ℝ) 1) :
     (∫ z in Ioi (0 : ℝ), z * aPDF ρ z) = (2 / π) * (sqrt (1 - ρ ^ 2) + |ρ| * arcsin |ρ|) ∧
       IntegrableOn (fun z : ℝ ↦ z * aPDF ρ z) (Ioi 0) := by
-  have heval : (∫ z in Ioi (0 : ℝ), z * aPDF ρ z) =
-      (2 / π) * (sqrt (1 - ρ ^ 2) + |ρ| * arcsin |ρ|) := by
-    by_cases hlt : |ρ| < 1
-    · have hs : 0 < 1 - ρ ^ 2 := p_one_sub_sq hlt
-      have hσ : 0 < sqrt (1 - ρ ^ 2) := sqrt_pos.mpr hs
-      let μ := volume.restrict (Ioi (0 : ℝ))
-      let G : ℝ × ℝ → ℝ := fun p ↦
-        p.1 * (cosh (ρ * p.1 / (1 - ρ ^ 2)) * exp (-(p.1 / (1 - ρ ^ 2)) * cosh p.2))
-      have hG_meas : AEStronglyMeasurable G (μ.prod μ) :=
-        (by fun_prop : Continuous G).aestronglyMeasurable
-      obtain ⟨houter_eval, houter_int⟩ := p_int_cosh_sq hlt
-      have hG_prod : Integrable G (μ.prod μ) := by
-        rw [integrable_prod_iff' hG_meas]
-        refine ⟨Eventually.of_forall fun t ↦ (p_int_mul_cosh_exp hlt hs t).2, ?_⟩
-        have hcongr : (fun t : ℝ ↦ ∫ z, ‖G (z, t)‖ ∂μ) =
-            fun t ↦ (1 - ρ ^ 2) ^ 2 * ((cosh t ^ 2 + ρ ^ 2) / (cosh t ^ 2 - ρ ^ 2) ^ 2) := by
-          ext t
-          have hnorm : ∫ z, ‖G (z, t)‖ ∂μ = ∫ z, G (z, t) ∂μ :=
-            setIntegral_congr_fun measurableSet_Ioi fun z (hz : 0 < z) ↦
-              Real.norm_of_nonneg (mul_nonneg hz.le (mul_nonneg (cosh_pos _).le (exp_nonneg _)))
-          rw [hnorm, (p_int_mul_cosh_exp hlt hs t).1, mul_div_assoc]
-        rw [hcongr]; exact houter_int.const_mul ((1 - ρ ^ 2) ^ 2)
-      have hf_eq : ∀ z ∈ Ioi (0 : ℝ),
-          z * aPDF ρ z = (2 / (π * sqrt (1 - ρ ^ 2))) * ∫ t, G (z, t) ∂μ := by
-        intro z hz; dsimp [G]
-        rw [aPDF_lt hlt hz, besselK_zero_eq, integral_const_mul, integral_const_mul]; ring
-      rw [setIntegral_congr_fun measurableSet_Ioi hf_eq, integral_const_mul,
+  by_cases hlt : |ρ| < 1
+  · have hs : 0 < 1 - ρ ^ 2 := p_one_sub_sq hlt
+    have hσ : 0 < sqrt (1 - ρ ^ 2) := sqrt_pos.mpr hs
+    let μ := volume.restrict (Ioi (0 : ℝ))
+    let G : ℝ × ℝ → ℝ := fun p ↦
+      p.1 * (cosh (ρ * p.1 / (1 - ρ ^ 2)) * exp (-(p.1 / (1 - ρ ^ 2)) * cosh p.2))
+    have hG_meas : AEStronglyMeasurable G (μ.prod μ) :=
+      (by fun_prop : Continuous G).aestronglyMeasurable
+    obtain ⟨houter_eval, houter_int⟩ := p_int_cosh_sq hlt
+    have hG_prod : Integrable G (μ.prod μ) := by
+      rw [integrable_prod_iff' hG_meas]
+      refine ⟨Eventually.of_forall fun t ↦ (p_int_mul_cosh_exp hlt hs t).2, ?_⟩
+      have hcongr : (fun t : ℝ ↦ ∫ z, ‖G (z, t)‖ ∂μ) =
+          fun t ↦ (1 - ρ ^ 2) ^ 2 * ((cosh t ^ 2 + ρ ^ 2) / (cosh t ^ 2 - ρ ^ 2) ^ 2) := by
+        ext t
+        have hnorm : ∫ z, ‖G (z, t)‖ ∂μ = ∫ z, G (z, t) ∂μ :=
+          setIntegral_congr_fun measurableSet_Ioi fun z (hz : 0 < z) ↦
+            Real.norm_of_nonneg (mul_nonneg hz.le (mul_nonneg (cosh_pos _).le (exp_nonneg _)))
+        rw [hnorm, (p_int_mul_cosh_exp hlt hs t).1, mul_div_assoc]
+      rw [hcongr]; exact houter_int.const_mul ((1 - ρ ^ 2) ^ 2)
+    have hf_eq : ∀ z ∈ Ioi (0 : ℝ),
+        z * aPDF ρ z = (2 / (π * sqrt (1 - ρ ^ 2))) * ∫ t, G (z, t) ∂μ := by
+      intro z hz; dsimp [G]
+      rw [aPDF_lt hlt hz, besselK_zero_eq, integral_const_mul, integral_const_mul]; ring
+    refine ⟨?_, ?_⟩
+    · rw [setIntegral_congr_fun measurableSet_Ioi hf_eq, integral_const_mul,
         ← integral_prod _ hG_prod, integral_prod_symm _ hG_prod]
       have dinner : (fun t : ℝ ↦ ∫ z, G (z, t) ∂μ) =
           fun t ↦ (1 - ρ ^ 2) ^ 2 * ((cosh t ^ 2 + ρ ^ 2) / (cosh t ^ 2 - ρ ^ 2) ^ 2) := by
@@ -1165,19 +1170,23 @@ theorem integral_mul_absCorrGaussianProdPDF_Ioi {ρ : ℝ} (hρ : ρ ∈ Icc (-1
       have hpi : π ≠ 0 := pi_pos.ne'; have hσ0 : sqrt (1 - ρ ^ 2) ≠ 0 := hσ.ne'
       have hs0 : 1 - ρ ^ 2 ≠ 0 := hs.ne'
       field_simp [hpi, hσ0, hs0]; rw [sq_sqrt hs.le]
-    · push Not at hlt
-      have habs1 : |ρ| = 1 := le_antisymm (abs_le.mpr ⟨hρ.1, hρ.2⟩) hlt
-      have hsq1 : ρ ^ 2 = 1 := by rw [← sq_abs, habs1, one_pow]
-      have hcongr : ∀ z ∈ Ioi (0 : ℝ), z * aPDF ρ z =
-          (sqrt (2 * π))⁻¹ * (z ^ (1 / 2 : ℝ) * exp (-(1 / 2 : ℝ) * z ^ (1 : ℝ))) := by
-        intro z (hz : 0 < z)
-        rw [aPDF_ge hlt hz, Real.rpow_one, ← sqrt_eq_rpow, sqrt_mul (by positivity)]
-        have hsz : z = sqrt z * sqrt z := (mul_self_sqrt hz.le).symm
-        conv_lhs => enter [1]; rw [hsz]
-        have hsz0 : sqrt z ≠ 0 := (sqrt_pos.mpr hz).ne'
-        have hsp : sqrt (2 * π) ≠ 0 := (sqrt_pos.mpr (by positivity)).ne'
-        field_simp [hsz0, hsp]
-      rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul,
+    · exact IntegrableOn.congr_fun
+        ((hG_prod.integral_prod_left).const_mul (2 / (π * sqrt (1 - ρ ^ 2))))
+        (fun z hz ↦ (hf_eq z hz).symm) measurableSet_Ioi
+  · push Not at hlt
+    have habs1 : |ρ| = 1 := le_antisymm (abs_le.mpr ⟨hρ.1, hρ.2⟩) hlt
+    have hsq1 : ρ ^ 2 = 1 := by rw [← sq_abs, habs1, one_pow]
+    have hcongr : ∀ z ∈ Ioi (0 : ℝ), z * aPDF ρ z =
+        (sqrt (2 * π))⁻¹ * (z ^ (1 / 2 : ℝ) * exp (-(1 / 2 : ℝ) * z ^ (1 : ℝ))) := by
+      intro z (hz : 0 < z)
+      rw [aPDF_ge hlt hz, Real.rpow_one, ← sqrt_eq_rpow, sqrt_mul (by positivity)]
+      have hsz : z = sqrt z * sqrt z := (mul_self_sqrt hz.le).symm
+      conv_lhs => enter [1]; rw [hsz]
+      have hsz0 : sqrt z ≠ 0 := (sqrt_pos.mpr hz).ne'
+      have hsp : sqrt (2 * π) ≠ 0 := (sqrt_pos.mpr (by positivity)).ne'
+      field_simp [hsz0, hsp]
+    refine ⟨?_, ?_⟩
+    · rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul,
         integral_rpow_mul_exp_neg_mul_rpow zero_lt_one (by norm_num : (-1 : ℝ) < 1 / 2)
           (by norm_num : (0 : ℝ) < 1 / 2)]
       simp only [div_one, one_div, mul_one]
@@ -1190,19 +1199,10 @@ theorem integral_mul_absCorrGaussianProdPDF_Ioi {ρ : ℝ} (hρ : ρ ∈ Icc (-1
       have h2 : sqrt π ≠ 0 := (sqrt_pos.mpr pi_pos).ne'
       have h3 : π ≠ 0 := pi_pos.ne'
       field_simp [h1, h2, h3]
-  have hpos_rhs : 0 < (2 / π) * (sqrt (1 - ρ ^ 2) + |ρ| * arcsin |ρ|) := by
-    refine mul_pos (div_pos two_pos pi_pos) ?_
-    by_cases hlt : |ρ| < 1
-    · have h1 : 0 < sqrt (1 - ρ ^ 2) := sqrt_pos.mpr (p_one_sub_sq hlt)
-      have h2 : 0 ≤ |ρ| * arcsin |ρ| := mul_nonneg (abs_nonneg ρ) (arcsin_nonneg.mpr (abs_nonneg ρ))
-      linarith
-    · push Not at hlt
-      rw [le_antisymm (abs_le.mpr ⟨hρ.1, hρ.2⟩) hlt, one_mul, arcsin_one]
-      linarith [sqrt_nonneg (1 - ρ ^ 2), pi_pos]
-  refine ⟨heval, ?_⟩
-  by_contra hnot
-  have h0 : ∫ z in Ioi (0 : ℝ), z * aPDF ρ z = 0 := integral_undef hnot
-  linarith
+    · exact IntegrableOn.congr_fun
+        ((integrableOn_rpow_mul_exp_neg_mul_rpow (by norm_num : (-1 : ℝ) < 1 / 2)
+          zero_lt_one (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (sqrt (2 * π))⁻¹)
+        (fun z hz ↦ (hcongr z hz).symm) measurableSet_Ioi
 
 theorem integral_mul_absCorrGaussianProdPDF_Ioi_of_nonneg {ρ : ℝ} (hρ : ρ ∈ Icc (0 : ℝ) 1) :
     (∫ z in Ioi (0 : ℝ), z * aPDF ρ z) = (2 / π) * (sqrt (1 - ρ ^ 2) + ρ * arcsin ρ) := by
@@ -1399,7 +1399,7 @@ theorem memOrliczPsi_one_absCorrProdRV {ρ : ℝ} (hρ : ρ ∈ Icc (-1 : ℝ) 1
   rw [eOrliczPsiNorm_abs]; exact memOrliczPsi_one_corrProdRV hρ
 
 /-- **Sub-exponential Orlicz norm inequality** ($\||Z_\rho|\|_{\psi_1} \le \|X\|_{\psi_2}^2$,
-Eq. (13) `\label{Z}`, Appendix A.3 `\label{ZP}`). -/
+Eq. (16) at `Adversarial_PhaseLift.tex:513`, Appendix A.3 at `Adversarial_PhaseLift.tex:1386`). -/
 theorem psiOrliczNorm_one_absCorrProdRV_le_sq_psiOrliczNorm_two {ρ : ℝ} (hρ : ρ ∈ Icc (-1 : ℝ) 1) :
     nPsi 1 absCorrProdRV (μBiv ρ) ≤ nPsi 2 (fun x : ℝ ↦ x) (gaussianReal 0 1) ^ 2 := by
   change nPsi 1 (fun p ↦ |corrProdRV p|) (μBiv ρ) ≤ _

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ public import Papers.arxiv_2306_06159.EnvironmentAnd1D
 
 Formalizes Section 2.2, Section 3.2, Section 4.4, and the `Eq. (2.3)` / `Eq. (2.5)` fitness and
 selection phenomena of Berglund–He–Heyes–Hirst–Jejjala–Lukas,
-*New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v1`), under standard Lean
+*New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v2`), under standard Lean
 axioms:
 
 * `basicFitness_nonpos`, `basicFitness_eq_zero_iff_reflexive`: basic GA fitness (`Eq. (2.2)`).

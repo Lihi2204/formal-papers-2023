@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Physics Claire Kluber, "Trotterization in
-   Quantum Theory", arXiv:2310.13296 (v1), https://arxiv.org/abs/2310.13296. Original paper
+   Quantum Theory", arXiv:2310.13296 (v3), https://arxiv.org/abs/2310.13296. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,16 +26,16 @@ $\ell^2(\mathbb{N}, \mathbb{C})$ (`lp (fun _ : ℕ => ℂ) 2`) showing that the 
 two self-adjoint operators is self-adjoint" in the proof (`main.tex:198`) are false for unbounded
 self-adjoint operators:
 
-1. `Papers.«arxiv-2310.13296».exists_selfAdjoint_add_not_isClosed_not_isSelfAdjoint`: taking
+1. `Papers.arxiv_2310_13296.exists_selfAdjoint_add_not_isClosed_not_isSelfAdjoint`: taking
    $S$ to be the unbounded number operator $(Sx)_n = n x_n$ and $T = -S$, both $S$ and $T$ are
    self-adjoint and $D(S + T) = D(S)$ is dense, yet $S + T$ is neither closed nor self-adjoint
    (so no Stone unitary group has generator $-i(S + T)$).
-2. `Papers.«arxiv-2310.13296».exists_selfAdjoint_add_not_dense_not_isEssentiallySelfAdjoint`:
+2. `Papers.arxiv_2310_13296.exists_selfAdjoint_add_not_dense_not_isEssentiallySelfAdjoint`:
    taking $T = R_v S R_v$ for the Householder reflection $R_v$ across $v^\perp$ with
    $v_n = (n + 1)^{-1} \in \ell^2(\mathbb{N}) \setminus D(S)$, both $S$ and $T$ are self-adjoint,
    yet $D(S + T) = D(S) \cap D(T) \subseteq \{v\}^\perp$ is not even dense, so $S + T$ is neither
    self-adjoint nor essentially self-adjoint.
-3. `Papers.«arxiv-2310.13296».exists_unbounded_noncommuting_trotter_witness`: intended-domain
+3. `Papers.arxiv_2310_13296.exists_unbounded_noncommuting_trotter_witness`: intended-domain
    non-vacuity witness showing that the repaired Trotter Product Formula hypotheses are jointly
    inhabited by two genuinely unbounded, noncommuting self-adjoint operators on
    $\ell^2(\mathbb{N}, \mathbb{C})$.

@@ -26,7 +26,7 @@ import Mathlib.Topology.MetricSpace.Basic
 # Local Optimization Landscape: Strong Convexity, Smoothness, and Global Minimum
 
 This module establishes the repaired local optimization landscape (Theorem 4.7,
-`\label{thm: landscape}` of `arXiv:2303.08431v1`) under standard Lean axioms: the smoothness
+`\label{thm: landscape}` of `arXiv:2303.08431v5`) under standard Lean axioms: the smoothness
 constant `smoothConst`, the upper bound `mu_le_smoothConst`, convex-analysis criteria for strong
 convexity and localized Baillon--Haddad gradient Lipschitz continuity, and `thm_landscape_repaired`.
 
@@ -44,7 +44,7 @@ convexity and localized Baillon--Haddad gradient Lipschitz continuity, and `thm_
 ## Source correspondence
 
 * `arxiv.tex`, Section 4.2 (`\label{thm: landscape}`, lines
-  489--502 and 510--673), `arXiv:2303.08431v1`.
+  489--502 and 510--673), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

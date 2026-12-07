@@ -10,113 +10,41 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2312_15096.LowHighComponents
+public import Papers.arxiv_2312_15096.OperationH
 
 import Mathlib.Tactic
 
 /-!
-# Case-1 Repair of Operation (h) and Case-2 Refutation of Lemma 11
+# Sharp Repair of Operation (h) and Refutation of Lemma 11 (`lem:pillar_surrounded`)
 
-This module formalizes:
-1. Operation (h) (`enum:pillar_i`, `main.tex:517-519`): a 7-cube counterexample to the literal
-   disjunctive choice rule $e_x < x \lor e_y < y$
-   (`counterexample_operationH_literal_increases_potential`) together with a sharp repair
-   restricting $e$ to the rectangle $[0, x] \times [0, y] \setminus \{(x, y)\}$
-   (`operationH_repaired_move`).
-2. Height-1 clearing pillar obstruction (`height_one_clearing_pillar_neighborhood_nonempty`,
-   `main.tex:548`) and the Case-2 disproof of **Lemma 11** (`lem:pillar_surrounded`,
-   `main.tex:506-514`) via the 12-cube configuration `counterexample12`
-   (`disproof_lemma_pillar_surrounded`).
+This module re-exports `Papers.arxiv_2312_15096.OperationH` (the 83-cube strict counterexample
+to literal Operation (h), `enum:pillar_i`) and formalizes:
+1. The sharp repair of Operation (h) (`operationH_repaired_move`, `main.tex:517-519`) restricting
+   the empty target $e$ to $[0, x] \times [0, y] \setminus \{(x, y)\}$ under $(0, 0, 0) \in \C$,
+   together with automatic non-cutness of $(x, y, 0)$ from $N \subseteq \C$
+   (`isConnected_erase_of_clearingNeighborhood`).
+2. The height-1 clearing pillar obstruction (`height_one_clearing_pillar_neighborhood_nonempty`,
+   `main.tex:548`) and the disproof of **Lemma 11** (`lem:pillar_surrounded`, `main.tex:506-514`)
+   via the 12-cube configuration `counterexample12` (`disproof_lemma_pillar_surrounded`).
 
 ## Main definitions
 
-* `opHCounterexample`: 7-cube valid configuration witnessing that literal Operation (h) can increase
-  both $\Pi_\C$ and $\widetilde{\Pi}_\C$.
 * `counterexample12`: 12-cube valid configuration refuting Lemma 11 (`lem:pillar_surrounded`).
 
 ## Main results
 
-* `not_isConnected_of_rank_gap`: rank-gap disconnection criterion for induced paths.
-* `counterexample_operationH_literal_increases_potential`: literal $e_x < x \lor e_y < y$ choice in
-  Operation (h) increases both `configPotential` and `repairedConfigPotential`.
-* `operationH_repaired_move`: sharp repair of Operation (h) on $[0, x] \times [0, y] \setminus
-  \{(x, y)\}$, moving $(x, y, 0)$ to $e$ via $z = -1$ (or a single slide) in
-  $m = (x - e_x) + (y - e_y)$ valid moves with $m \le \Pi_\C - \Pi_{\C'}$ and
-  $m \le \widetilde{\Pi}_\C - \widetilde{\Pi}_{\C'}$.
+* `clearingSubpillar_zb_eq_one`, `isConnected_erase_of_clearingNeighborhood`,
+  `operationH_repaired_move`: sharp repair of Operation (h) on
+  $[0, x] \times [0, y] \setminus \{(x, y)\}$.
 * `height_one_clearing_pillar_neighborhood_nonempty`: any height-1 clearing pillar has at least one
   occupied cell in its clearing neighborhood $N$.
-* `disproof_lemma_pillar_surrounded`: Case-2 disproof of Lemma 11 under all standing and local
+* `disproof_lemma_pillar_surrounded`: refutation of Lemma 11 under all standing and local
   hypotheses (under both $\Pi_\C$ and $\widetilde{\Pi}_\C$).
 -/
 
 namespace Papers.arxiv_2312_15096
 
 public section
-
-/-! ### Reusable path-cut and horizontal-slide helpers -/
-
-/-- Decidable connectivity check for a concrete nonempty path list of grid-adjacent cubes. -/
-theorem isConnected_of_list_decide {L : List Coord} (hne : L ≠ [])
-    (hadj : (List.finRange (L.length - 1)).all fun i ↦
-      let a := L[i.1]'(by omega)
-      let b := L[i.1 + 1]'(by omega)
-      decide (|a.1 - b.1| + |a.2.1 - b.2.1| + |a.2.2 - b.2.2| = 1)) :
-    IsConnected L.toFinset := by
-  refine isConnected_of_list_adj hne fun i hi ↦ ?_
-  rw [gridAdj_iff]
-  exact of_decide_eq_true (List.all_eq_true.mp hadj ⟨i, by omega⟩ (List.mem_finRange _))
-
-/-- Distinct vertices in a connected `SimpleGraph` have positive shortest-path distance. -/
-theorem simpleGraph_dist_pos_of_ne {V : Type*} {G : SimpleGraph V} (hG : G.Connected)
-    {u v : V} (hne : u ≠ v) : 0 < G.dist u v := by
-  obtain ⟨w, hw⟩ := hG.exists_walk_length_eq_dist u v
-  cases w with
-  | nil => exact (hne rfl).elim
-  | cons _ _ => simp only [SimpleGraph.Walk.length_cons] at hw; omega
-
-/-- Non-adjacent vertices in a connected `SimpleGraph` cannot have distance `1`. -/
-theorem simpleGraph_dist_ne_one_of_not_adj {V : Type*} {G : SimpleGraph V} (hG : G.Connected)
-    {u v : V} (hnadj : ¬ G.Adj u v) : G.dist u v ≠ 1 := by
-  intro h1
-  obtain ⟨w, hw⟩ := hG.exists_walk_length_eq_dist u v
-  rw [h1] at hw
-  cases w with
-  | nil => simp at hw
-  | cons hadj w' =>
-    cases w' with
-    | nil => exact hnadj hadj
-    | cons _ _ => simp at hw
-
-/-- If `idx : Coord → ℕ` changes by at most `1` along every grid edge in `S`, and `k` separates
-`idx a < k < idx b` with no element of `S` having `idx = k`, then `S` is disconnected. -/
-theorem not_isConnected_of_rank_gap {S : Finset Coord} (idx : Coord → ℕ) {k : ℕ}
-    {a b : Coord} (ha : a ∈ S) (hb : b ∈ S) (hak : idx a < k) (hkb : k < idx b)
-    (hgap : ∀ c ∈ S, idx c ≠ k)
-    (hstep : ∀ u ∈ S, ∀ v ∈ S, gridAdj u v → idx u ≤ idx v + 1 ∧ idx v ≤ idx u + 1) :
-    ¬ IsConnected S := by
-  let A := S.filter fun c ↦ idx c < k
-  let B := S.filter fun c ↦ k < idx c
-  refine not_isConnected_of_partition (A := A) (B := B) ?_ ⟨a, Finset.mem_filter.mpr ⟨ha, hak⟩⟩
-    ⟨b, Finset.mem_filter.mpr ⟨hb, hkb⟩⟩ ?_ ?_
-  · ext c
-    simp only [A, B, Finset.mem_union, Finset.mem_filter]
-    constructor
-    · intro hc
-      rcases lt_or_gt_of_ne (hgap c hc) with hlt | hgt
-      · exact Or.inl ⟨hc, hlt⟩
-      · exact Or.inr ⟨hc, hgt⟩
-    · rintro (⟨hc, _⟩ | ⟨hc, _⟩) <;> exact hc
-  · rw [Finset.disjoint_left]
-    intro c hcA hcB
-    have h1 := (Finset.mem_filter.mp hcA).2
-    have h2 := (Finset.mem_filter.mp hcB).2
-    omega
-  · rw [setsAdj_iff]
-    rintro ⟨u, huA, v, hvB, huv⟩
-    obtain ⟨huS, huLt⟩ := Finset.mem_filter.mp huA
-    obtain ⟨hvS, hvGt⟩ := Finset.mem_filter.mp hvB
-    have hs := hstep u huS v hvS huv
-    omega
 
 /-- Horizontal slide of a moving cube along `z = -1` in decreasing `x` underneath `z = 0`. -/
 private theorem slide_neg_z_x_down {E : Finset Coord} (hE : IsConnected E)
@@ -227,174 +155,154 @@ private theorem convex_neg_one_to_zero {E : Finset Coord} (hE : IsConnected E)
       gridAdj_horiz (isSide_symm hside)⟩,
     Finset.mem_insert_of_mem hpiv, hnot_b⟩), by rwa [Finset.erase_insert hnot_src]⟩
 
-/-! ### Section 1: Operation (h) (`enum:pillar_i`, `main.tex:517-519`) — Case-1 Witness & Repair -/
+/-! ### Sharp repair of Operation (h) (`enum:pillar_i`, `main.tex:517-519`) -/
 
-/-- A 7-cube valid configuration where the literal disjunctive condition $e_x < x \lor e_y < y$
-in Operation (h) (`enum:pillar_i`, `main.tex:517-519`) selects $e = (1, 1, 0)$ for $(x, y, 0) =
-(2, 0, 0)$, strictly increasing both `configPotential` and `repairedConfigPotential`. -/
-def opHCounterexample : Finset Coord :=
-  {(0, 0, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (2, 1, 1), (2, 0, 1), (2, 0, 0)}
+private theorem walk_last_before_target {S : Finset Coord} {u₀ : Coord}
+    {a b : (S : Set Coord)} (w : (configGraph S).Walk a b) (ha : a.1 ≠ u₀) (hb : b.1 = u₀) :
+    ∃ (u : Coord) (hu : u ∈ S.erase u₀), gridAdj u u₀ ∧
+      (configGraph (S.erase u₀)).Reachable ⟨a.1, Finset.mem_erase.mpr ⟨ha, a.2⟩⟩ ⟨u, hu⟩ := by
+  induction w with
+  | nil => exact (ha hb).elim
+  | @cons x y z hxy w' ih =>
+    by_cases hy : y.1 = u₀
+    · refine ⟨x.1, Finset.mem_erase.mpr ⟨ha, x.2⟩, hy ▸ (configGraph_adj _ _).mp hxy,
+        SimpleGraph.Reachable.refl _⟩
+    · obtain ⟨u, hu, hadj, hreach⟩ := ih hy hb
+      have hx' : x.1 ∈ S.erase u₀ := Finset.mem_erase.mpr ⟨ha, x.2⟩
+      have hy' : y.1 ∈ S.erase u₀ := Finset.mem_erase.mpr ⟨hy, y.2⟩
+      have hstep : (configGraph (S.erase u₀)).Adj ⟨x.1, hx'⟩ ⟨y.1, hy'⟩ :=
+        (configGraph_adj ⟨x.1, hx'⟩ ⟨y.1, hy'⟩).mpr ((configGraph_adj x y).mp hxy)
+      exact ⟨u, hu, hadj, hstep.reachable.trans hreach⟩
 
-/-- Cardinality, origin membership, and non-cutness of `(2, 0, 0)` in `opHCounterexample`. -/
-theorem opHCounterexample_card_origin_erase :
-    opHCounterexample.card = 7 ∧ (0, 0, 0) ∈ opHCounterexample ∧
-    IsConnected (opHCounterexample.erase (2, 0, 0)) := by
-  refine ⟨by decide, by decide, ?_⟩
-  have heq : opHCounterexample.erase (2, 0, 0) =
-      ([(0, 0, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (2, 1, 1), (2, 0, 1)] : List Coord).toFinset
-    := by decide
-  rw [heq]
-  exact isConnected_of_list_decide (by decide) (by decide)
+/-- Any clearing pillar `P` of a low component `L` in a nonnegative configuration `C` starts at
+`P.zb = 1` and sits directly above `(P.x, P.y, 0) ∈ lowCompCubes C L`. -/
+theorem clearingSubpillar_zb_eq_one {C : Finset Coord} (hnn : IsNonneg C)
+    {L : LowComp C} {P : Subpillar} (hP : IsClearingSubpillar C L P) :
+    P.zb = 1 ∧ (P.x, P.y, 0) ∈ lowCompCubes C L := by
+  obtain ⟨hPmax, _, hL_adj_P⟩ := isClearingPillar_iff.mp hP
+  obtain ⟨u, huL, p, hpP, hup⟩ := setsAdj_iff.mp hL_adj_P
+  have huC : u ∈ C := lowCompCubes_subset_C L huL
+  have huz : u.2.2 = 0 := (mem_lowCubes.mp (mem_lowCompCubes_iff.mp huL).1).2
+  have hp_sdiff := hPmax.subset hpP
+  obtain ⟨hpC, hp_notL⟩ := Finset.mem_sdiff.mp hp_sdiff
+  have hp_nn := hnn.mem hpC
+  have hp_pos : 1 ≤ p.2.2 := by
+    by_contra hle
+    have hpz : p.2.2 = 0 := by omega
+    exact hp_notL (mem_lowCompCubes_of_adj huL hpC hpz hup)
+  have hp_coord := (Subpillar.mem_cubes_iff P p).mp hpP
+  have hp_eq : p.1 = P.x ∧ p.2.1 = P.y ∧ p.2.2 = 1 ∧ u = (P.x, P.y, 0) := by
+    have hga := (gridAdj_iff u p).mp hup
+    rcases u with ⟨ux, uy, uz⟩
+    rcases p with ⟨px, py, pz⟩
+    dsimp only at huz hp_pos hga hp_coord ⊢
+    rcases abs_cases (ux - px) with ⟨_, _⟩ | ⟨_, _⟩ <;>
+      rcases abs_cases (uy - py) with ⟨_, _⟩ | ⟨_, _⟩ <;>
+      rcases abs_cases (uz - pz) with ⟨_, _⟩ | ⟨_, _⟩
+    all_goals
+      have hpz1 : pz = 1 := by omega
+      have hux : ux = P.x := by omega
+      have huy : uy = P.y := by omega
+      refine ⟨hp_coord.1, hp_coord.2.1, hpz1, ?_⟩
+      ext <;> dsimp only <;> assumption
+  have hxyL : (P.x, P.y, 0) ∈ lowCompCubes C L := hp_eq.2.2.2 ▸ huL
+  have hzb_le : P.zb ≤ 1 := by
+    have h1 := hp_coord.2.2.1
+    have h2 := hp_eq.2.2.1
+    omega
+  have hzb_ge : 1 ≤ P.zb := by
+    by_contra hlt
+    have h0_nn := (hnn.mem (Finset.mem_sdiff.mp (hPmax.subset P.bottom_mem_cubes)).1).2.2
+    have hzb0 : P.zb = 0 := by dsimp only at h0_nn; omega
+    have h0P : (P.x, P.y, 0) ∈ P.cubes := hzb0 ▸ P.bottom_mem_cubes
+    exact (Finset.mem_sdiff.mp (hPmax.subset h0P)).2 hxyL
+  exact ⟨by omega, hxyL⟩
 
-/-- Case-1 witness for Operation (h) (`enum:pillar_i`, `main.tex:517-519`): on
-`opHCounterexample`, all cells of $N$ around the clearing pillar $P = \pillar{2}{0}{1}{1}$ are
-present, and the unique empty cell $e = (e_x, e_y, 0)$ in the bounding box with
-$e_x < 2 \lor e_y < 0$ maximizing $(e_y, e_x)$ is $e = (1, 1, 0)$, which strictly increases both
-`configPotential` and `repairedConfigPotential` when replacing $(2, 0, 0)$. -/
-theorem counterexample_operationH_literal_increases_potential :
-    let C := opHCounterexample
-    let P : Subpillar := ⟨2, 0, 1, 1, le_rfl⟩
-    IsValidConfig C ∧
-    (∃ (R L : LowComp C), IsRoot C R ∧ IsClearLow C R L ∧ IsClearingSubpillar C L P ∧
-      (2, 0, 0) ∈ lowCompCubes C L ∧
-      (∀ q : Coord, InClearingNeighborhood C P q → q ∈ C)) ∧
-    let e : Coord := (1, 1, 0)
-    e ∉ C ∧ InBoundingBox C e ∧ (e.1 < P.x ∨ e.2.1 < P.y) ∧
-    (∀ e' : Coord, e'.2.2 = 0 → e' ∉ C → InBoundingBox C e' → (e'.1 < P.x ∨ e'.2.1 < P.y) →
-      e'.2.1 < e.2.1 ∨ (e'.2.1 = e.2.1 ∧ e'.1 ≤ e.1)) ∧
-    configPotential C < configPotential (applyMove C (2, 0, 0) e) ∧
-    repairedConfigPotential C < repairedConfigPotential (applyMove C (2, 0, 0) e) := by
-  dsimp only
-  let C := opHCounterexample
-  let P : Subpillar := ⟨2, 0, 1, 1, le_rfl⟩
-  have hC_list : C = ([(0, 0, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (2, 1, 1), (2, 0, 1),
-      (2, 0, 0)] : List Coord).toFinset := by decide
-  have hconn : IsConnected C := by
-    rw [hC_list]; exact isConnected_of_list_decide (by decide) (by decide)
-  have hnn : IsNonneg C := isNonneg_iff.mpr (by decide)
-  have hval : IsValidConfig C := isValidConfig_iff.mpr ⟨hconn, by decide, hnn⟩
-  have hlow_eq : lowCubes C = {(0, 0, 0), (2, 0, 0)} := by
-    ext c; rw [mem_lowCubes]; constructor
-    · rintro ⟨hc, hz⟩
-      exact (by decide : ∀ x ∈ C, x.2.2 = 0 → x ∈ ({(0, 0, 0), (2, 0, 0)} : Finset Coord)) c hc hz
-    · intro hc
-      exact (by decide : ∀ x ∈ ({(0, 0, 0), (2, 0, 0)} : Finset Coord), x ∈ C ∧ x.2.2 = 0) c hc
-  have h000_low : (0, 0, 0) ∈ lowCubes C := by rw [hlow_eq]; decide
-  have h200_low : (2, 0, 0) ∈ lowCubes C := by rw [hlow_eq]; decide
-  let R : LowComp C := (configGraph (lowCubes C)).connectedComponentMk ⟨(0, 0, 0), h000_low⟩
-  let L : LowComp C := (configGraph (lowCubes C)).connectedComponentMk ⟨(2, 0, 0), h200_low⟩
-  have hR_ne_L : L ≠ R := by
-    intro heq
-    obtain ⟨w⟩ := SimpleGraph.ConnectedComponent.exact heq
-    cases w with
-    | @cons _ v _ hadj _ =>
-      have hv : v.1 ∈ ({(0, 0, 0), (2, 0, 0)} : Finset Coord) := hlow_eq ▸ v.2
-      have hga := (gridAdj_iff _ _).mp ((configGraph_adj _ _).mp hadj)
-      exact (by decide : ∀ x ∈ ({(0, 0, 0), (2, 0, 0)} : Finset Coord),
-        |(2 : ℤ) - x.1| + |(0 : ℤ) - x.2.1| + |(0 : ℤ) - x.2.2| ≠ 1) v.1 hv hga
-  have hL_cubes : lowCompCubes C L = {(2, 0, 0)} := by
-    ext c
-    rw [mem_lowCompCubes_iff, Finset.mem_singleton]
-    constructor
-    · rintro ⟨hc, hcomp⟩
-      have hc' : c ∈ ({(0, 0, 0), (2, 0, 0)} : Finset Coord) := hlow_eq ▸ hc
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hc'
-      rcases hc' with rfl | rfl
-      · exfalso; exact hR_ne_L hcomp.symm
-      · rfl
-    · rintro rfl; exact ⟨h200_low, rfl⟩
-  have hCL_eq : C \ lowCompCubes C L =
-      ([(0, 0, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (2, 1, 1), (2, 0, 1)] : List Coord).toFinset :=
-    by rw [hL_cubes]; decide
-  have hCL_conn : IsConnected (C \ lowCompCubes C L) := by
-    rw [hCL_eq]; exact isConnected_of_list_decide (by decide) (by decide)
-  have hP_cubes : P.cubes = {(2, 0, 1)} := by
-    ext ⟨cx, cy, cz⟩
-    rw [Subpillar.mem_cubes_iff, Finset.mem_singleton]
-    simp only [Prod.mk.injEq]
-    change cx = 2 ∧ cy = 0 ∧ 1 ≤ cz ∧ cz ≤ 1 ↔ _
-    exact ⟨fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, by omega⟩,
-      fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, by omega, by omega⟩⟩
-  have hCLP_eq : (C \ lowCompCubes C L) \ P.cubes =
-      ([(0, 0, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (2, 1, 1)] : List Coord).toFinset := by
-    rw [hCL_eq, hP_cubes]; decide
-  have hCLP_conn : IsConnected ((C \ lowCompCubes C L) \ P.cubes) := by
-    rw [hCLP_eq]; exact isConnected_of_list_decide (by decide) (by decide)
-  have hP_clear : IsClearingSubpillar C L P := by
-    refine isClearingPillar_iff.mpr ⟨isPillar_iff.mpr ⟨?_, ?_, ?_⟩,
-      isNonCutSet_iff.mpr (Or.inr hCLP_conn), setsAdj_iff.mpr ⟨(2, 0, 0),
-        by rw [hL_cubes]; simp, (2, 0, 1), by rw [hP_cubes]; simp,
-        by rw [gridAdj_iff]; dsimp; norm_num⟩⟩
-    · rw [hP_cubes, hCL_eq]; decide
-    · rw [hCL_eq]; dsimp [P]; decide
-    · rw [hCL_eq]; dsimp [P]; decide
-  have hC_box : ∀ a ∈ C, 0 ≤ a.1 ∧ a.1 ≤ 2 ∧ 0 ≤ a.2.1 ∧ a.2.1 ≤ 1 ∧ 0 ≤ a.2.2 ∧ a.2.2 ≤ 1 := by
-    decide
-  have hbb_le : ∀ q : Coord, InBoundingBox C q →
-      0 ≤ q.1 ∧ q.1 ≤ 2 ∧ 0 ≤ q.2.1 ∧ q.2.1 ≤ 1 ∧ 0 ≤ q.2.2 ∧ q.2.2 ≤ 1 := by
-    intro q hbb
-    obtain ⟨⟨a₁, ha₁, h1⟩, ⟨a₂, ha₂, h2⟩, ⟨a₃, ha₃, h3⟩, ⟨a₄, ha₄, h4⟩,
-      ⟨a₅, ha₅, h5⟩, ⟨a₆, ha₆, h6⟩⟩ := inBoundingBox_iff.mp hbb
-    have b₁ := hC_box a₁ ha₁; have b₂ := hC_box a₂ ha₂; have b₃ := hC_box a₃ ha₃
-    have b₄ := hC_box a₄ ha₄; have b₅ := hC_box a₅ ha₅; have b₆ := hC_box a₆ ha₆
-    omega
-  have hallN : ∀ q : Coord, InClearingNeighborhood C P q → q ∈ C := by
-    intro ⟨qx, qy, qz⟩ hN
-    obtain ⟨hqz, _, ⟨p, hpP, hqp⟩, hbb⟩ := inClearingNeighborhood_iff.mp hN
-    rw [hP_cubes, Finset.mem_singleton] at hpP; subst hpP
-    have hbounds := hbb_le (qx, qy, qz) hbb
-    dsimp only at hqz hbounds
-    rcases gridAdj_cases (gridAdj_symm hqp) with h | h | h | h | h | h <;>
-      simp only [Prod.mk.injEq] at h
-    · omega
-    · have : (qx, qy, qz) = (1, 0, 1) := by ext <;> dsimp <;> omega
-      rw [this]; decide
-    · have : (qx, qy, qz) = (2, 1, 1) := by ext <;> dsimp <;> omega
-      rw [this]; decide
-    · omega
-    · omega
-    · omega
-  refine ⟨hval, ⟨R, L, isRoot_iff.mpr (fun _ ↦ mem_lowCompCubes_iff.mpr ⟨h000_low, rfl⟩),
-    isClearLow_iff.mpr ⟨hCL_conn, hR_ne_L, P, hP_clear⟩, hP_clear,
-    by rw [hL_cubes]; simp, hallN⟩, by decide, ?_, Or.inl (by omega), ?_, ?_, ?_⟩
-  · rw [inBoundingBox_iff]
-    exact ⟨⟨(0, 0, 0), by decide, by norm_num⟩, ⟨(2, 0, 0), by decide, by norm_num⟩,
-      ⟨(0, 0, 0), by decide, by norm_num⟩, ⟨(1, 1, 1), by decide, by norm_num⟩,
-      ⟨(0, 0, 0), by decide, by norm_num⟩, ⟨(0, 0, 1), by decide, by norm_num⟩⟩
-  · intro e' _ _ hbb hor
-    have hb := hbb_le e' hbb
-    omega
-  · have hdiff := configPotential_applyMove (C := opHCounterexample) (c := (2, 0, 0))
-      (c' := (1, 1, 0)) (by decide) (by decide)
-    have hp1 : cubePotential (2, 0, 0) = 2 := by
-      rw [cubePotential_eq, cubeWeight_eval]; norm_num
-    have hp2 : cubePotential (1, 1, 0) = 6 := by
-      rw [cubePotential_eq, cubeWeight_eval]; norm_num
-    omega
-  · have hdiff := repairedConfigPotential_applyMove (C := opHCounterexample) (c := (2, 0, 0))
-      (c' := (1, 1, 0)) (by decide) (by decide)
-    have hp1 : repairedCubePotential (2, 0, 0) = 2 := by
-      rw [repairedCubePotential_eq, cubeWeight_eval]; norm_num
-    have hp2 : repairedCubePotential (1, 1, 0) = 8 := by
-      rw [repairedCubePotential_eq, cubeWeight_eval]; norm_num
-    omega
+/-- Non-cutness of `(P.x, P.y, 0)` in `C` follows automatically from `IsNonneg C`,
+`IsClearLow C R L`, `IsClearingSubpillar C L P`, and `N ⊆ C`. -/
+theorem isConnected_erase_of_clearingNeighborhood {C : Finset Coord} (hnn : IsNonneg C)
+    {R L : LowComp C} (hclear : IsClearLow C R L)
+    {P : Subpillar} (hP : IsClearingSubpillar C L P)
+    (hallN : ∀ q : Coord, InClearingNeighborhood C P q → q ∈ C) :
+    IsConnected (C.erase (P.x, P.y, 0)) := by
+  obtain ⟨hPzb, hxyL⟩ := clearingSubpillar_zb_eq_one hnn hP
+  let u₀ : Coord := (P.x, P.y, 0)
+  let p₁ : Coord := (P.x, P.y, 1)
+  let B : Finset Coord := C \ lowCompCubes C L
+  let E : Finset Coord := C.erase u₀
+  have hB_conn : IsConnected B := (isClearLow_iff.mp hclear).1
+  have hp₁P : p₁ ∈ P.cubes :=
+    (Subpillar.mem_cubes_iff P p₁).mpr ⟨rfl, rfl, by dsimp [p₁]; omega,
+      by have := P.hle; dsimp [p₁]; omega⟩
+  have hp₁B : p₁ ∈ B := (isClearingPillar_iff.mp hP).1.subset hp₁P
+  have hB_sub : B ⊆ E := fun b hb ↦ by
+    obtain ⟨hbC, hbL⟩ := Finset.mem_sdiff.mp hb
+    exact Finset.mem_erase.mpr ⟨fun h ↦ hbL (h ▸ hxyL), hbC⟩
+  have hp₁E : p₁ ∈ E := hB_sub hp₁B
+  have hL_sub : (lowCompCubes C L).erase u₀ ⊆ E := fun w hw ↦
+    Finset.mem_erase.mpr
+      ⟨(Finset.mem_erase.mp hw).1, lowCompCubes_subset_C L (Finset.mem_erase.mp hw).2⟩
+  have : Nonempty ↥E := ⟨⟨p₁, hp₁E⟩⟩
+  rw [isConnected_iff]
+  refine ⟨fun u v ↦ ?_⟩
+  have hto_p₁ : ∀ w : ↥E, (configGraph E).Reachable w ⟨p₁, hp₁E⟩ := by
+    rintro ⟨w, hwE⟩
+    by_cases hwB : w ∈ B
+    · exact configGraph_reachable_of_subset hB_sub hwB hp₁B
+        (hB_conn.preconnected ⟨w, hwB⟩ ⟨p₁, hp₁B⟩)
+    · have hwL : w ∈ lowCompCubes C L := by
+        by_contra hnot; exact hwB (Finset.mem_sdiff.mpr ⟨(Finset.mem_erase.mp hwE).2, hnot⟩)
+      have hw_ne : w ≠ u₀ := (Finset.mem_erase.mp hwE).1
+      have hL_conn := isConnected_lhCubes (.inl L)
+      rw [lhCubes_inl] at hL_conn
+      obtain ⟨walk⟩ := hL_conn.preconnected ⟨w, hwL⟩ ⟨u₀, hxyL⟩
+      obtain ⟨u, hu_er, hadj_u0, hreach_wu⟩ := walk_last_before_target walk hw_ne rfl
+      have hreach_wuE := configGraph_reachable_of_subset hL_sub
+        (Finset.mem_erase.mpr ⟨hw_ne, hwL⟩) hu_er hreach_wu
+      have huL : u ∈ lowCompCubes C L := (Finset.mem_erase.mp hu_er).2
+      have huC : u ∈ C := lowCompCubes_subset_C L huL
+      have huz : u.2.2 = 0 := (mem_lowCubes.mp (mem_lowCompCubes_iff.mp huL).1).2
+      have hside : IsSide u.1 u.2.1 P.x P.y := by
+        rw [isSide_iff]
+        have := (gridAdj_iff u u₀).mp hadj_u0
+        dsimp [u₀] at this
+        rw [huz] at this
+        simpa using this
+      let q : Coord := (u.1, u.2.1, 1)
+      have hqN : InClearingNeighborhood C P q := by
+        refine inClearingNeighborhood_iff.mpr ⟨rfl, fun hqP ↦ ?_,
+          ⟨p₁, hp₁P, gridAdj_horiz hside⟩,
+          inBoundingBox_iff.mpr ⟨⟨u, huC, le_rfl⟩, ⟨u, huC, le_rfl⟩, ⟨u, huC, le_rfl⟩,
+            ⟨u, huC, le_rfl⟩, ⟨p₁, hB_sub hp₁B |> Finset.mem_of_mem_erase, le_rfl⟩,
+            ⟨p₁, hB_sub hp₁B |> Finset.mem_of_mem_erase, le_rfl⟩⟩⟩
+        rw [Subpillar.mem_cubes_iff] at hqP
+        exact isSide_ne hside (Prod.ext hqP.1 hqP.2.1)
+      have hqC : q ∈ C := hallN q hqN
+      have hqNotL : q ∉ lowCompCubes C L := fun hqL ↦ by
+        have := (mem_lowCubes.mp (mem_lowCompCubes_iff.mp hqL).1).2; dsimp [q] at this; omega
+      have hqB : q ∈ B := Finset.mem_sdiff.mpr ⟨hqC, hqNotL⟩
+      have hadj_uq : (configGraph E).Adj ⟨u, hL_sub hu_er⟩ ⟨q, hB_sub hqB⟩ := by
+        rw [configGraph_adj, gridAdj_iff]; dsimp [q]; rw [huz]; norm_num
+      have hreach_qp : (configGraph E).Reachable ⟨q, hB_sub hqB⟩ ⟨p₁, hp₁E⟩ :=
+        configGraph_reachable_of_subset hB_sub hqB hp₁B
+          (hB_conn.preconnected ⟨q, hqB⟩ ⟨p₁, hp₁B⟩)
+      exact (hreach_wuE.trans hadj_uq.reachable).trans hreach_qp
+  exact (hto_p₁ u).trans (hto_p₁ v).symm
 
 /-- **Sharp repair of Operation (h)** (`enum:pillar_i`, `main.tex:517-519`): under the standing
-hypotheses of Operation (h) with $(0, 0, 0) \in \C$, a non-cut cube $(x, y, 0) \in L$ (automatic
-when $L = \{(x, y, 0)\}$), and all cells of $N$ around the clearing pillar
-$P = \pillar{x}{y}{1}{z_t}$ present in $\C$, restricting the empty target $e = (e_x, e_y, 0) \notin
-\C$ to the rectangle $[0, x] \times [0, y] \setminus \{(x, y)\}$ guarantees existence of a
-lexicographically maximal empty cell $e$ and a valid move sequence via $z = -1$ (or a single slide)
-from $\C$ to $\mathrm{applyMove}(\C, (x, y, 0), e)$ of length $m = (x - e_x) + (y - e_y) \ge 1$
-that preserves nonnegativity and strictly reduces both $\Pi_\C$ and $\widetilde{\Pi}_\C$ by at
-least $m$. -/
+hypotheses of Operation (h) with $(0, 0, 0) \in \C$ and all cells of $N$ around the clearing pillar
+$P = \pillar{x}{y}{1}{z_t}$ present in $\C$ (which automatically implies $z_b = 1$,
+$(x, y, 0) \in L$, and non-cutness of $(x, y, 0)$ in $\C$), restricting the empty target
+$e = (e_x, e_y, 0) \notin \C$ to $[0, x] \times [0, y] \setminus \{(x, y)\}$ guarantees existence of
+a lexicographically maximal empty cell $e$ and a valid move sequence via $z = -1$ (or a single
+slide) from $\C$ to $\mathrm{applyMove}(\C, (x, y, 0), e)$ of length
+$m = (x - e_x) + (y - e_y) \ge 1$ that preserves nonnegativity and strictly reduces both $\Pi_\C$
+and $\widetilde{\Pi}_\C$ by at least $m$. -/
 theorem operationH_repaired_move {C : Finset Coord} (hval : IsValidConfig C)
     (h000 : (0, 0, 0) ∈ C)
     {R L : LowComp C} (hR : IsRoot C R) (hclear : IsClearLow C R L)
-    {P : Subpillar} (hP : IsClearingSubpillar C L P) (hPzb : P.zb = 1)
-    (hallN : ∀ q : Coord, InClearingNeighborhood C P q → q ∈ C)
-    (hxyL : (P.x, P.y, 0) ∈ lowCompCubes C L)
-    (hnc : IsConnected (C.erase (P.x, P.y, 0))) :
+    {P : Subpillar} (hP : IsClearingSubpillar C L P)
+    (hallN : ∀ q : Coord, InClearingNeighborhood C P q → q ∈ C) :
     ∃ (ex ey : ℤ) (m : ℕ),
       0 ≤ ex ∧ ex ≤ P.x ∧ 0 ≤ ey ∧ ey ≤ P.y ∧ (ex, ey) ≠ (P.x, P.y) ∧
       (ex, ey, 0) ∉ C ∧
@@ -404,6 +312,9 @@ theorem operationH_repaired_move {C : Finset Coord} (hval : IsValidConfig C)
       (m : ℤ) ≤ configPotential C - configPotential (applyMove C (P.x, P.y, 0) (ex, ey, 0)) ∧
       (m : ℤ) ≤ repairedConfigPotential C -
         repairedConfigPotential (applyMove C (P.x, P.y, 0) (ex, ey, 0)) := by
+  obtain ⟨hPzb, hxyL⟩ := clearingSubpillar_zb_eq_one hval.nonneg hP
+  have hnc : IsConnected (C.erase (P.x, P.y, 0)) :=
+    isConnected_erase_of_clearingNeighborhood hval.nonneg hclear hP hallN
   have hxyC : (P.x, P.y, 0) ∈ C := lowCompCubes_subset_C L hxyL
   have hxy_nn := hval.nonneg.mem hxyC
   dsimp only at hxy_nn
@@ -649,7 +560,7 @@ theorem operationH_repaired_move {C : Finset Coord} (hval : IsValidConfig C)
     nlinarith
   exact ⟨ex, ey, m, hex0, hexle, hey0, heyle, hne_xy, he_notC, hseq, hnn', hm_eq, hpot1, hpot2⟩
 
-/-! ### Section 2: Height-1 Obstruction and Case-2 Disproof of Lemma 11 (`lem:pillar_surrounded`) -/
+/-! ### Section 2: Height-1 Obstruction and Disproof of Lemma 11 (`lem:pillar_surrounded`) -/
 
 /-- Any height-1 clearing pillar $P = \pillar{x}{y}{1}{1}$ of a clear low component $L$ must have
 at least one occupied cell in its clearing neighborhood $N$ (`main.tex:548`, Fig. 7 right). -/
@@ -761,7 +672,7 @@ private theorem counterexample12_adj_200 :
     ∀ x ∈ counterexample12, x ≠ (3, 0, 0) →
       |x.1 - 2| + |x.2.1 - 0| + |x.2.2 - 0| = 1 → x = (2, 1, 0) := by decide
 
-/-- **Case-2 Disproof of Lemma 11** (`lem:pillar_surrounded`, `main.tex:506-514`):
+/-- **Disproof of Lemma 11** (`lem:pillar_surrounded`, `main.tex:506-514`):
 The 12-cube configuration `counterexample12` satisfies every standing and local hypothesis of
 Lemma 11 — it is valid, unfinished, admits none of operations (a)–(e), admits no operation (f)
 under any potential function, has root $R \ni (0, 0, 0)$ and clear low component $L \in \mathcal{U}$

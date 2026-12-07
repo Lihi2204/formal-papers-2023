@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Jun Gao, Hong Liu, "Many
    Hamiltonian subsets in large graphs with given density", arXiv:2301.07467
-   (arXiv:2301.07467v2), https://arxiv.org/abs/2301.07467,
+   (arXiv:2301.07467v1), https://arxiv.org/abs/2301.07467,
    DOI: https://doi.org/10.1017/s0963548323000317. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,10 +22,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Cycles and Hamiltonian Subsets in $\beta$-Graphs (`arXiv:2301.07467v2`)
+# Cycles and Hamiltonian Subsets in $\beta$-Graphs (`arXiv:2301.07467v1`)
 
 This module formalizes under standard Lean axioms the local-expansion cycle theorem of Krivelevich
-and the Hamiltonian-subset enumeration results for $\beta$-graphs from `arXiv:2301.07467v2`
+and the Hamiltonian-subset enumeration results for $\beta$-graphs from `arXiv:2301.07467v1`
 (Section 5).
 
 An $n$-vertex simple graph $G$ is a $\beta$-graph if every pair of disjoint vertex sets $A, B$ each
@@ -69,13 +69,13 @@ number $h(G)$ (`hamiltonianSubsetCount G`) of Hamiltonian subsets.
 
 ## Source correspondence
 
-* `\label{lem:find long cycle}` (`main.tex`, `arXiv:2301.07467v2`, Section 5; Krivelevich [17]):
+* `\label{lem:find long cycle}` (`main.tex`, `arXiv:2301.07467v1`, Section 5; Krivelevich [17]):
   `exists_cycle_length_ge_of_neighborhood_expansion`,
   `exists_cycle_length_ge_of_finset_expansion`.
-* `\label{Cycle in beta graph}` (`main.tex`, `arXiv:2301.07467v2`, Section 5):
+* `\label{Cycle in beta graph}` (`main.tex`, `arXiv:2301.07467v1`, Section 5):
   `IsBetaGraph.exists_cycle_induce_of_three_mul_floor_add_three_le`,
   `exists_cycle_in_betaGraph_induce`.
-* `\label{main:3}` (`main.tex`, `arXiv:2301.07467v2`, Section 5):
+* `\label{main:3}` (`main.tex`, `arXiv:2301.07467v1`, Section 5):
   `betaGraph_choose_ratio_le_hamiltonianSubsetCount`,
   `two_rpow_le_betaGraph_choose_ratio`,
   `two_rpow_le_hamiltonianSubsetCount_of_isBetaGraph`.

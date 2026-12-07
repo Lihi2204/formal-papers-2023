@@ -39,7 +39,7 @@ problems* (`arXiv:2312.10403v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-* **Eq. (4.6) (`\label{gkb2}`, line 469)**: The paper writes
+* **Eq. (4.6) (line 469)**: The paper writes
   `M⁻¹ Aᵀ P_{k+1} = Q_k B_kᵀ + α_{k+1} q_k e_{k+1}ᵀ`, using `q_k` instead of `q_{k+1}`
   (`wgkbQ A M b k` in 0-based indexing). Witnessed by `exists_wgkb_gkb2_index_counterexample`.
 * **Proposition 4.1 (lines 486, 502, 507)**: The second residual relation omits the last entry
@@ -77,7 +77,7 @@ private lemma weightedInner_sub_right {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
   rw [sub_eq_add_neg, weightedInner_add_right, ← neg_one_smul ℝ y₂, weightedInner_smul_right]
   ring
 
-/-! ### 1. Weighted Operator Adjoint (`\label{sec4}`, lines 433–437) -/
+/-! ### 1. Weighted Operator Adjoint (Section 4, lines 433–437) -/
 
 /-- Weighted adjoint identity `⟨A x, y⟩₂ = ⟨x, M⁻¹ Aᵀ y⟩_M` for symmetric positive definite `M`
 (Section 4, lines 435–437). -/
@@ -112,7 +112,7 @@ Algorithm 1. -/
   /-- Current right `M`-normalized Lanczos vector `q_i ∈ ℝⁿ`. -/
   q : Fin n → ℝ
 
-/-- Totalized 0-indexed recursion for Algorithm 1 (`\label{alg1}`, lines 444–452). -/
+/-- Totalized 0-indexed recursion for Algorithm 1 (lines 444–452). -/
 @[expose] noncomputable def wgkbRec {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (M : Matrix (Fin n) (Fin n) ℝ) (b : Fin m → ℝ) : ℕ → WGKBStepData m n
   | 0 =>
@@ -293,7 +293,7 @@ theorem wgkbBeta_zero_smul_wgkbP_zero {m n : ℕ} (A : Matrix (Fin m) (Fin n) �
   · rw [h0, zero_smul, (euclidNorm_eq_zero_iff b).mp h0]
   · rw [smul_smul, mul_inv_cancel₀ h0, one_smul]
 
-/-- Step-`0` adjoint relation `α_0 q_0 = M⁻¹ Aᵀ p_0` (Eq. 4.2, `\label{GKB2}` at `i = 1`). -/
+/-- Step-`0` adjoint relation `α_0 q_0 = M⁻¹ Aᵀ p_0` (Eq. (4.2) at `i = 1`). -/
 theorem wgkbAlpha_zero_smul_wgkbQ_zero {m n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     (hM : M.PosDef) (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) :
     wgkbAlpha A M b 0 • wgkbQ A M b 0 = (M⁻¹ * Aᵀ) *ᵥ wgkbP A M b 0 := by
@@ -532,7 +532,7 @@ private lemma inv_mul_transpose_mul_wgkbPMat_apply {m n : ℕ} (A : Matrix (Fin 
     ((M⁻¹ * Aᵀ) * wgkbPMat A M b (k + 1)) r j = ((M⁻¹ * Aᵀ) *ᵥ wgkbP A M b j.1) r := by
   simp [Matrix.mul_apply, Matrix.mulVec, dotProduct, wgkbPMat_apply]
 
-/-- **Equation (4.6) (`\label{gkb2}`, repaired)**:
+/-- **Equation (4.6) (repaired)**:
 `M⁻¹ * Aᵀ * P_{k+1} = Q_k * B_kᵀ + (α_k q_k) e_kᵀ`
 (in 1-based notation, `α_{k+1} q_{k+1} e_{k+1}ᵀ`). -/
 theorem inv_mul_transpose_mul_wgkbPMat_eq {m n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
@@ -709,7 +709,7 @@ theorem exists_wgkb_gkb2_index_counterexample :
     mul_pos (mul_pos (inv_pos.mpr hβ1_pos) (inv_pos.mpr hα0_pos)) (inv_pos.mpr hβ0_pos)
   nlinarith
 
-/-! ### Krylov Subspace Identity and Cholesky Invariance (`\label{sec4}`, lines 509–514, 571–574) -/
+/-! ### Krylov Subspace Identity and Cholesky Invariance (Section 4, lines 509–514, 571–574) -/
 
 private lemma wgkb_krylov_ind {m n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosDef)
     (A : Matrix (Fin m) (Fin n) ℝ) {b : Fin m → ℝ} (hb : b ≠ 0) :
@@ -1011,7 +1011,7 @@ theorem wgkb_approx_triplet_residuals {m n : ℕ} {M : Matrix (Fin n) (Fin n) �
 
 /-- Concrete `2 × 2` counterexample showing that the paper's un-repaired Proposition 4.1 RHS
 disagrees with `Aᵀ *ᵥ ū - θ • (M *ᵥ v̄)` (both without the `y (Fin.last k)` factor as in
-Eq. (4.8), and with `q_{k-1}` instead of `q_k` as in lines 502 and 507). -/
+Eq. (4.9), and with `q_{k-1}` instead of `q_k` as in lines 502 and 507). -/
 theorem exists_wgkb_prop4_1_counterexample :
     ∃ (A : Matrix (Fin 2) (Fin 2) ℝ) (M : Matrix (Fin 2) (Fin 2) ℝ) (b : Fin 2 → ℝ)
       (θ : ℝ) (y : Fin 2 → ℝ) (h : Fin 1 → ℝ),

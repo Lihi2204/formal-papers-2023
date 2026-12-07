@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshimasa Matsuno, "Multiphase solutions
    and their reductions for a nonlocal nonlinear Schr\"odinger equation with focusing
-   nonlinearity", arXiv:2302.05108 (v1), https://arxiv.org/abs/2302.05108v1. Original paper
+   nonlinearity", arXiv:2302.05108 (v2), https://arxiv.org/abs/2302.05108v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 /-!
 # Soliton Profiles, Galilean Invariance, and Multi-Soliton Asymptotics
 
-Formalizes Section 4.3 and Remark 4.4 of Matsuno (`arXiv:2302.05108v1`):
+Formalizes Section 4.3 and Remark 4.4 of Matsuno (`arXiv:2302.05108v2`):
 - **Section 4.3.1 (`(4.15a)`–`(4.16b)`)**: explicit one-soliton profiles for the focusing and
   defocusing nonlocal NLS equations (using the repaired numerator for `(4.16a)` from `(4.13c)`),
   and Galilean invariance of `(1.1a)` (using the repaired Galilean phase sign).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fan Tian, Misha E. Kilmer, Eric Miller,
    Abani Patra, "Tensor BM-Decomposition for Compression and Analysis of Video Data",
-   arXiv:2306.09201 (v1), https://arxiv.org/abs/2306.09201v1. Original paper copyright (c) 2023 the
+   arXiv:2306.09201 (v3), https://arxiv.org/abs/2306.09201v3. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ This module formalizes Supplement Section 2 (the nonlinear least-squares residua
 Bhattacharya–Mesner decomposition, its analytical Fréchet Jacobian matrix, the `3ℓ` row-sparsity
 bound, Jacobian rank deficiency from diagonal scaling gauge symmetry, and Gauss–Newton and
 Levenberg–Marquardt updates) of Fan Tian, Misha E. Kilmer, Eric Miller, and Abani Patra,
-*Tensor BM-Decomposition for Compression and Analysis of Video Data* (`arXiv:2306.09201v1`),
+*Tensor BM-Decomposition for Compression and Analysis of Video Data* (`arXiv:2306.09201v3`),
 together with a joint `2 × 2 × 2` (`ℓ = 1`) non-vacuity witness connecting BMD-ALS KL convergence,
 Jacobian gauge singularity, and positive-definite Levenberg–Marquardt damping. All results are
 proved under standard Lean axioms.

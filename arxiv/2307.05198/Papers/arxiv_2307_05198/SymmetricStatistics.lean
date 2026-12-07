@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hasan Arslan, Alnour Altoum, and Hilal Karakus
-Arslan, "An Inversion Statistic on the Hyperoctahedral Group", arXiv:2307.05198 (v1),
+Arslan, "An Inversion Statistic on the Hyperoctahedral Group", arXiv:2307.05198 (v2),
 https://arxiv.org/abs/2307.05198. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ import TauCeti.GroupTheory.Perm.Poincare
 
 This module formalizes the symmetric group ($S_n$) permutation-statistic identities cited in
 Hasan Arslan, Alnour Altoum, and Hilal Karakus Arslan, *"An Inversion Statistic on the
-Hyperoctahedral Group"*, `arXiv:2307.05198v1` (`main.tex`),
+Hyperoctahedral Group"*, `arXiv:2307.05198v2` (`main.tex`),
 establishing MacMahon's equidistribution of inversions and the major index together with the
 Haglund–Remmel–Wilson refined generating-function identity on `Equiv.Perm (Fin n)`.
 
@@ -57,7 +57,7 @@ Haglund–Remmel–Wilson refined generating-function identity on `Equiv.Perm (F
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.05198v1`):
+- `main.tex` (`arXiv:2307.05198v2`):
   - Section 2, lines 116–127: permutation inversion count `inv(σ)`, descent set `Des(σ)`, major
     index `maj(σ)`, and MacMahon's equidistribution theorem
     (`sum_pow_card_inversions_eq_sum_pow_majorIndex`).

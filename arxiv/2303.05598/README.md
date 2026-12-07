@@ -1,5 +1,7 @@
 # Boundary Feedback Control for Hyperbolic Systems
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (under standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`)
 of Michael Herty and Ferdinand Thein, *Boundary feedback control for hyperbolic systems*
 (`arXiv:2303.05598`).
@@ -51,7 +53,7 @@ published article in *ESAIM: COCV* 30 (2024) 71, DOI `10.1051/cocv/2024062`).
 - **Authors**: Michael Herty, Ferdinand Thein
 - **Copyright**: Copyright © 2023 Michael Herty and Ferdinand Thein (retained under the Creative
   Commons Attribution 4.0 International license)
-- **Source**: <https://arxiv.org/abs/2303.05598> (`arXiv:2303.05598`; published in *ESAIM: COCV*
+- **Source**: <https://arxiv.org/abs/2303.05598> (`arXiv:2303.05598v3`; published in *ESAIM: COCV*
   30 (2024) 71, DOI: `10.1051/cocv/2024062`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:

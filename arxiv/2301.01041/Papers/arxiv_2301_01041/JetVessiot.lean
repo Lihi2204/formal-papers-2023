@@ -47,7 +47,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes under standard Lean axioms the jet-bundle, contact, and Vessiot
 distribution foundations for second-order ordinary differential equations developed in
-Section 2 of Seiler and Seiss (`arXiv:2301.01041v1`).
+Section 2 of Seiler and Seiss (`arXiv:2301.01041v2`).
 
 ## Main declarations
 

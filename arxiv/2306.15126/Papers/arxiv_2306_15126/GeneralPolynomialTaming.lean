@@ -19,7 +19,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 # Polynomial Taming of `Σ^l` (`l ≥ 2`) and Planar Super-Linearization (Theorem 1, `n ≥ 2`)
 
 Formalizes the core proof of Theorem 1 (`\label{claim}`, `bridge.tex` lines 284–303) of
-Arathoon–Kvalheim (`arXiv:2306.15126v1`) for arbitrary finite numbers `l ≥ 2` of isolated
+Arathoon–Kvalheim (`arXiv:2306.15126v2`) for arbitrary finite numbers `l ≥ 2` of isolated
 equilibria:
 
 1. **General taming polynomial tuple `polyTameGeneral l M`**: defines `q(x, y, z) = y` and

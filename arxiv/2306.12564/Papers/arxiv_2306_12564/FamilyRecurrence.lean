@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hùng Việt Chu, "A Threshold for the Best Two-term Underapproximation by Egyptian Fractions",
-arXiv:2306.12564 (v3), https://arxiv.org/abs/2306.12564v3. Original paper copyright (c) 2023 the
+arXiv:2306.12564 (v2), https://arxiv.org/abs/2306.12564v2. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -14,11 +14,11 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.IntervalCases
 
 /-!
-# Family Recurrences and All-Length Best Underapproximations (`arXiv:2306.12564v3`)
+# Family Recurrences and All-Length Best Underapproximations (`arXiv:2306.12564v2`)
 
 This module formalizes Section 5 of Hùng Việt Chu,
 *"A Threshold for the Best Two-term Underapproximation by Egyptian Fractions"*
-(`arXiv:2306.12564v3`), establishing explicit product-plus-one recurrences for the greedy
+(`arXiv:2306.12564v2`), establishing explicit product-plus-one recurrences for the greedy
 Egyptian fraction expansion of rational numbers `p / q` in two arithmetic families and deriving
 all-length unique best underapproximation optimality for odd denominators with `upsilon p q = 2`.
 Every declaration in this module is proved under standard Lean axioms.
@@ -42,7 +42,7 @@ Every declaration in this module is proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `Egyptian_v3.tex` (`arXiv:2306.12564v3`):
+- `Egyptian_v3.tex` (`arXiv:2306.12564v2`):
   - Section 1 & Section 5, Theorem `\ref{mk4}` (`\eqref{ef1}`):
     `Papers.arxiv_2306_12564.mk4`, `Papers.arxiv_2306_12564.mk4_succ`,
     `Papers.arxiv_2306_12564.mk4_dvd_sub_one`.

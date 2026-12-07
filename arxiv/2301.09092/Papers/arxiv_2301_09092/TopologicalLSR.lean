@@ -55,17 +55,17 @@ Section 4 of Shahab Kalantari, *"A concept for resemblance in large scale geomet
 
 ## Source correspondence
 
-- `main.tex`, `\label{s3}` (§4, lines 263–287):
+- `main.tex`, Section 4 (§4, lines 263–287):
   - Topological LS.R example (263–267): `topologicalLSR`,
     `isLSRConnected_topologicalLSR_of_t1Space`, `isLSRBounded_topologicalLSR_iff`,
     `topologicalLSR_comp_homeomorph`.
-  - `\label{subset}` (268–273): `higsonCorona_closure_eq_of_asrOfCoarse_rel`,
+  - Proposition 4.2 (268–273): `higsonCorona_closure_eq_of_asrOfCoarse_rel`,
     `tildeCoarseLSR_le_topologicalLSR_higsonUnit`, `coarseLSR_le_topologicalLSR_higsonUnit`.
   - Metric Higson proposition (274–279): `metricHigsonUnit`, `metricHigsonLSR`,
     `mem_metricHigsonLSR_iff_mem_asrLSR_of_empty_notMem`, `mem_metricHigsonLSR_iff`,
     `not_metricHigsonLSR_eq_asrLSR_openUnitInterval`,
     `pair_singleton_empty_mem_metricHigsonLSR_and_notMem_asrLSR_real`.
-  - `\label{count1}` (280–282): `mem_topologicalLSR_onePoint_discrete_iff`,
+  - Example 4.4 (280–282): `mem_topologicalLSR_onePoint_discrete_iff`,
     `isLSRBounded_topologicalLSR_onePoint_discrete_iff`, `DiscreteReal`,
     `topologicalLSR_onePoint_discreteReal_ne_coarseLSR`,
     `topologicalLSR_onePoint_discreteReal_ne_tildeCoarseLSR`.
@@ -80,7 +80,7 @@ Section 4 of Shahab Kalantari, *"A concept for resemblance in large scale geomet
     `tildeCoarseLSR_locallyFiniteCoarseSpace_lt_topologicalLSR_higsonUnit`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_09092
 
@@ -97,7 +97,7 @@ section TopologicalLSR
 $\iota : X \to Y$ into a topological space $Y$: a family $\mathcal{A} \subseteq \mathcal{P}(X)$
 belongs to `topologicalLSR ι` iff $\overline{\iota(A)} \cap (Y \setminus \iota(X)) =
 \overline{\iota(B)} \cap (Y \setminus \iota(X))$ for all $A, B \in \mathcal{A}$. -/
-def topologicalLSR {X : Type u} {Y : Type v} [TopologicalSpace Y] (ι : X → Y) :
+@[expose] def topologicalLSR {X : Type u} {Y : Type v} [TopologicalSpace Y] (ι : X → Y) :
     LargeScaleResemblance X where
   carrier := {𝒜 : Set (Set X) | ∀ A ∈ 𝒜, ∀ B ∈ 𝒜,
     closure (ι '' A) ∩ TopologicalSpace.compactificationRemainder ι =
@@ -729,7 +729,7 @@ private lemma finite_image_of_forall_finite_singleton {X : Type u} {E : SetRel X
 /-- The **symmetric locally finite coarse structure** on a type $X$: an entourage
 $E \subseteq X \times X$ is controlled iff both slices $E(\{x\})$ and $E^{-1}(\{x\})$ are finite
 for every $x \in X$. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def locallyFiniteCoarseSpace (X : Type u) : CoarseSpace X :=
   CoarseSpace.ofIsControlled
     {E : SetRel X X | ∀ x : X, (E.image {x}).Finite ∧ (E.inv.image {x}).Finite}

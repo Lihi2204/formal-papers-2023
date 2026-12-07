@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Porter,
-   "Strongly Reduced Lattice Bases", arXiv:2304.12135 (v1),
-   https://arxiv.org/abs/2304.12135v1 (2023). Original paper copyright (c) 2023
+   "Strongly Reduced Lattice Bases", arXiv:2304.12135 (v2),
+   https://arxiv.org/abs/2304.12135v2 (2023). Original paper copyright (c) 2023
    Christian Porter, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Topology.MetricSpace.DiscreteAddSubgroup
 
 Definition, unconditional existence, unimodular basis transformation, successive-minima norm bounds,
 and four-vector exactness for strongly reduced lattice bases from Christian Porter, *Strongly
-Reduced Lattice Bases* (`arXiv:2304.12135v1`), inside `namespace Papers.arxiv_2304_12135`.
+Reduced Lattice Bases* (`arXiv:2304.12135v2`), inside `namespace Papers.arxiv_2304_12135`.
 
 Given a full discrete `ℤ`-lattice `L` in a finite-dimensional real inner product space `E` of
 dimension `n = finrank ℝ E`, a `ℤ`-basis `b` of `L` is *strongly reduced* (`IsStronglyReduced`) if:
@@ -50,7 +50,7 @@ dimension `n = finrank ℝ E`, a `ℤ`-basis `b` of `L` is *strongly reduced* (`
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2304.12135v1`):
+Corresponds to `main.tex` (`arXiv:2304.12135v2`):
 - Definition of strongly reduced lattice bases and full-rank reduction (lines 58–62, 99–103):
   `IsStronglyReduced`, `isStronglyReduced_iff_repr`,
   `isStronglyReduced_mapLinearIsometryEquiv_iff`.

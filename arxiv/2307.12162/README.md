@@ -1,5 +1,7 @@
 # Formalization of arXiv:2307.12162 — *A Refinement of Expurgation*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Giuseppe Cocco, Albert Guillén i Fàbregas, and Josep Font-Segura, *A Refinement of Expurgation* ([arXiv:2307.12162](https://arxiv.org/abs/2307.12162))
 - **Source**: `TIT_Expu_ArXiv.tex`
 - **Root umbrella**: `Papers/arxiv_2307_12162.lean` (`Papers.arxiv_2307_12162`)
@@ -76,7 +78,7 @@ all remaining original hypotheses, and (4) sharp amended theorem(s).
 - **Title**: *A Refinement of Expurgation*
 - **Author(s)**: Giuseppe Cocco, Albert Guillén i Fàbregas, Josep Font-Segura
 - **Copyright**: Copyright © 2023 Giuseppe Cocco, Albert Guillén i Fàbregas, Josep Font-Segura (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.12162 (`arXiv:2307.12162`); DOI: https://doi.org/10.1109/TIT.2024.3388563
+- **Source**: https://arxiv.org/abs/2307.12162 (`arXiv:2307.12162v3`); DOI: https://doi.org/10.1109/TIT.2024.3388563
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abhishek Roy, Sudhan Majhi, "Direct
    Constructions of Multiple Shift Complementary Sets of Flexible Lengths", arXiv:2305.04698
-   (v1), https://arxiv.org/abs/2305.04698. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2305.04698. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2305_04698.SinglePrimeMscs
 # Multi-Prime Multiple Shift Complementary Sets
 
 Formalization of the multi-prime constructions from Section III (`Construction`) of
-`arXiv:2305.04698v1` ("Direct Constructions of Multiple Shift Complementary Sets of Flexible
+`arXiv:2305.04698v2` ("Direct Constructions of Multiple Shift Complementary Sets of Flexible
 Lengths" by Abhishek Roy and Sudhan Majhi):
 
 1. **Multi-prime parameter equivalence and phase-coded families**: defines
@@ -83,26 +83,28 @@ Lengths" by Abhishek Roy and Sudhan Majhi):
 ## Source correspondence
 
 Corresponds to `Abhishek_MSCS_v7.tex` (Section III):
-* `\label{thm_gen}`: `Papers.arxiv_2305_04698.thm_gen` and
+* Theorem 2 (`Abhishek_MSCS_v7.tex:447-464`): `Papers.arxiv_2305_04698.thm_gen` and
   `Papers.arxiv_2305_04698.thm_gen_pairwise_ne`.
-* `\label{remark_1}`: `Papers.arxiv_2305_04698.remark_1`.
-* `\label{thm_gen_2}`: `Papers.arxiv_2305_04698.thm_gen_2` and
+* Remark 2 (`Abhishek_MSCS_v7.tex:560-562`): `Papers.arxiv_2305_04698.remark_1`.
+* Theorem 3 (`Abhishek_MSCS_v7.tex:566-568`): `Papers.arxiv_2305_04698.thm_gen_2` and
   `Papers.arxiv_2305_04698.thm_gen_2_of_pairwise_ne`.
 
 ## Formalization Notes
 
-* In `\label{thm_gen}`, the Kronecker induction step requires coprimality between
-  $p_{n+1}^{s_{n+1}-1}$ and $\prod_{\alpha=1}^n p_\alpha^{m_\alpha - s_\alpha + 1}$ (without
-  which the claim fails for $(p_1, p_2) = (2, 2)$, $(m_1, m_2) = (1, 2)$, $(s_1, s_2) = (1, 2)$,
-  $\lambda = 2$, as shown in `Papers.arxiv_2305_04698.not_isMscs_thmGenCounterSeq`).
-  `Papers.arxiv_2305_04698.thm_gen` makes this coprimality condition explicit, covering both
-  pairwise distinct primes (`Papers.arxiv_2305_04698.thm_gen_pairwise_ne`) and the $s_\alpha = 1$
-  Golay case (`Papers.arxiv_2305_04698.remark_1`).
-* In `\label{thm_gen_2}`, the construction holds for $m_{k+1} = 1$ and $\omega_\lambda$-phase
-  coding (whereas $m_{k+1} = 2$ and unexponentiated sequences fail, as shown in
-  `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqM2` and
-  `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqUnexp`). See
-  `README.md#formalization-notes`.
+* In Theorem 2 (`Abhishek_MSCS_v7.tex:447-464`), the Kronecker induction step requires coprimality
+  between $p_{n+1}^{s_{n+1}-1}$ and $\prod_{\alpha=1}^n p_\alpha^{m_\alpha - s_\alpha + 1}$
+  (without which the claim fails for $(p_1, p_2) = (2, 2)$, $(m_1, m_2) = (1, 2)$,
+  $(s_1, s_2) = (1, 2)$, $\lambda = 2$, as shown in
+  `Papers.arxiv_2305_04698.not_isMscs_thmGenCounterSeq`). `Papers.arxiv_2305_04698.thm_gen` makes
+  this coprimality condition explicit, covering both pairwise distinct primes
+  (`Papers.arxiv_2305_04698.thm_gen_pairwise_ne`) and the $s_\alpha = 1$ Golay case
+  (`Papers.arxiv_2305_04698.remark_1`).
+* In Theorem 3 (`Abhishek_MSCS_v7.tex:566-568`), the formula, stated sequence length
+  $p_{k+1} \prod_{\alpha=1}^k p_\alpha^{m_\alpha}$, Table I (`Abhishek_MSCS_v7.tex:482`), and
+  proof (`Abhishek_MSCS_v7.tex:572`) specify $m_{k+1} = 1$ with $\omega_\lambda$-phase coding
+  (while `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqM2` and
+  `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqUnexp` record that $m_{k+1} = 2$ and
+  unexponentiated sequences do not form MSCSs). See `README.md#formalization-notes`.
 -/
 
 public section

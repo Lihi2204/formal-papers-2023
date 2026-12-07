@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Tao Liu, Ruida Zhou, P. R.
    Kumar, Shahin Shahrampour, "Provably Fast Convergence of Independent Natural Policy Gradient
-   for Markov Potential Games", arXiv:2310.09727 (v1), https://arxiv.org/abs/2310.09727v1.
+   for Markov Potential Games", arXiv:2310.09727 (v2), https://arxiv.org/abs/2310.09727v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Independent Natural Policy Gradient for Static Potential Games
 
 This module formalizes the convergence theory and structural characterizations for static
-potential games in `arXiv:2310.09727v1`:
+potential games in `arXiv:2310.09727v2`:
 
 * Static product policy profiles (`StaticPolicy`), multilinear expected rewards
   (`staticExpectedReward`), expected potentials (`staticExpectedPotential`), marginalized

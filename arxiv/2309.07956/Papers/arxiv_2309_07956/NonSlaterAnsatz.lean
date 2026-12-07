@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mykola Semenyakin, Yevheniia Cheipesh, and
    Yaroslav Herasymenko, "Classifying fermionic states via many-body correlation measures",
-   arXiv:2309.07956v1, https://arxiv.org/abs/2309.07956v1, DOI:
+   arXiv:2309.07956v3, https://arxiv.org/abs/2309.07956v3, DOI:
    https://doi.org/10.22331/q-2025-04-15-1705, Quantum 9, 1705 (2025). Original paper copyright
    (c) 2025 Mykola Semenyakin, Yevheniia Cheipesh, and Yaroslav Herasymenko, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the nilpotent functional-calculus non-Slater ansatz for $\mathcal{G}_k$,
 converse parameter recovery and higher-cumulant vanishing, the Fig. 1(d) ansatz $\Leftrightarrow$
 Wick equivalences, and the Fig. 1(c) separation witness from *Classifying fermionic states via
-many-body correlation measures* (`arXiv:2309.07956v1`, Fig. 1(c)–(d), Eqs. (19)–(21), Appendix I
+many-body correlation measures* (`arXiv:2309.07956v3`, Fig. 1(c)–(d), Eqs. (19)–(21), Appendix I
 Theorem 3, Eqs. (81)–(91)). All results are proved under standard Lean axioms.
 
 ## Main declarations
@@ -497,7 +497,7 @@ theorem non_slater_ansatz_series {l k n : ℕ} {v : FockSpace l} {G : Finset (Fi
     hG_ord hvG fun _ hPG _ hQG hPQ ↦
       wick_cumulant_decomposition hv hG hPG (fun g hg q hq ↦ hG_ord g hg q (hQG hq)) hPQ hvG
 
-/-- **Theorem 3 (Non-Slater Ansatz, functional-calculus form)** (`arXiv:2309.07956v1`, Eq. (19),
+/-- **Theorem 3 (Non-Slater Ansatz, functional-calculus form)** (`arXiv:2309.07956v3`, Eq. (19),
 Theorem 3): $\ket{v} = v(G)\,F(T_1, \dots, T_k)\ket{G}$ for $\ket{v} \in \mathcal{G}_k$. -/
 theorem non_slater_ansatz {l k n : ℕ} {v : FockSpace l} {G : Finset (Fin l)}
     (hv : InCorrelatedClass k n v) (hG : G.card = n)

@@ -37,24 +37,22 @@ Santhanam (`arXiv:2301.13587`).
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2, Definition 2.4 (`\label{def:cof cat}`): `CofibrationCategoryStructure`.
-  - Section 3, Lemma 3.1 (`\label{2 out of 6 ppty proof}`):
-    `FinSymGraph.xHomotopyEquivProperty_hasTwoOutOfSix`.
-  - Section 3, Proposition 3.2 & Corollary 3.3 (`\label{lem:cofib be inclusions}`,
-    `\label{thm:general-we=x-htpy}`): `FinSymGraph.attachTwoCycles` and
-    `FinSymGraph.isPushout_attachTwoCycles`.
+  - Section 2, Definition 2.4 (`main.tex:189–199`): `CofibrationCategoryStructure`.
+  - Section 3, Lemma 3.1 (`main.tex:208–210`): `FinSymGraph.xHomotopyEquivProperty_hasTwoOutOfSix`.
+  - Section 3, Proposition 3.2 & Corollary 3.3 (`main.tex:237–257`):
+    `FinSymGraph.attachTwoCycles` and `FinSymGraph.isPushout_attachTwoCycles`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_13587
 
 open CategoryTheory CategoryTheory.Limits
 
-/-- A cofibration category structure on a category `C` (Definition 2.4,
-`\cite{cofibration-category-defn}`, Szumiło 2016 Definition 1.1): distinguished wide subcategories
-of weak equivalences and cofibrations satisfying the cofibration category axioms (including closure
-of cofibrations under composition). -/
+/-- A cofibration category structure on a category `C` (Definition 2.4, `main.tex:189–199`;
+Szumiło 2016, Definition 1.1): distinguished wide subcategories of weak equivalences and
+cofibrations satisfying the cofibration category axioms (including closure of cofibrations under
+composition). -/
 structure CofibrationCategoryStructure (C : Type*) [Category C] where
   /-- The class of weak equivalences. -/
   weakEquivalences : MorphismProperty C
@@ -62,8 +60,8 @@ structure CofibrationCategoryStructure (C : Type*) [Category C] where
   cofibrations : MorphismProperty C
   /-- Axiom (1): weak equivalences satisfy the 2-out-of-6 property. -/
   twoOutOfSix : weakEquivalences.HasTwoOutOfSix
-  /-- Cofibrations are closed under composition (subcategory axiom of
-  `\cite{cofibration-category-defn}`). -/
+  /-- Cofibrations are closed under composition (subcategory axiom of Szumiło 2016, Definition 1.1;
+  omitted from the printed list at `main.tex:191–198`). -/
   cofibrations_comp : cofibrations.IsStableUnderComposition
   /-- Axiom (2): every isomorphism is an acyclic cofibration. -/
   iso_mem : ∀ {X Y : C} (f : X ⟶ Y) [IsIso f],
@@ -92,7 +90,7 @@ theorem exists_cofibrationCategoryStructure_finSymGraph :
     ∃ S : CofibrationCategoryStructure FinSymGraph,
       S.weakEquivalences = MorphismProperty.isomorphisms FinSymGraph := by
   have hInit : HasInitial FinSymGraph :=
-    FinSymGraph.isInitial_emptyGraph.hasInitial
+    FinSymGraph.isInitialEmptyGraph.hasInitial
   refine ⟨{
     weakEquivalences := MorphismProperty.isomorphisms FinSymGraph
     cofibrations := ⊤
@@ -152,7 +150,7 @@ theorem exists_cofibrationCategoryStructure_finSymGraph :
 
 namespace FinSymGraph
 
-/-- Lemma 3.1 (`\label{2 out of 6 ppty proof}`): the class `\mathcal{W}_\times` of
+/-- Lemma 3.1 (`main.tex:208–210`): the class `\mathcal{W}_\times` of
 `\times`-homotopy equivalences satisfies the 2-out-of-6 property. -/
 theorem xHomotopyEquivProperty_hasTwoOutOfSix :
     xHomotopyEquivProperty.HasTwoOutOfSix := by
@@ -202,7 +200,7 @@ theorem xHomotopyEquivProperty_hasTwoOutOfSix :
   exact ⟨hf, hg, hh, hfgh⟩
 
 /-- Graph obtained by adding an undirected edge between `a₁` and `a₂` to `A`. -/
-def addEdgeGraph (A : FinSymGraph) (a₁ a₂ : A.V) : FinSymGraph where
+@[expose] def addEdgeGraph (A : FinSymGraph) (a₁ a₂ : A.V) : FinSymGraph where
   V := A.V
   graph := ⟨fun x y ↦ A.Adj x y ∨ (x = a₁ ∧ y = a₂) ∨ (x = a₂ ∧ y = a₁)⟩
   symm _ _ h := by
@@ -212,7 +210,7 @@ def addEdgeGraph (A : FinSymGraph) (a₁ a₂ : A.V) : FinSymGraph where
     · exact Or.inr (Or.inl ⟨h2, h1⟩)
 
 /-- Canonical inclusion `A ⟶ addEdgeGraph A a₁ a₂`. -/
-def addEdgeHom (A : FinSymGraph) (a₁ a₂ : A.V) : A ⟶ addEdgeGraph A a₁ a₂ where
+@[expose] def addEdgeHom (A : FinSymGraph) (a₁ a₂ : A.V) : A ⟶ addEdgeGraph A a₁ a₂ where
   toFun x := x
   map_rel' h := Or.inl h
 
@@ -227,7 +225,7 @@ theorem isSimple_addEdgeGraph {A : FinSymGraph} (hA : A.IsSimple) {a₁ a₂ : A
 
 /-- Adjacency relation on `H.V ⊕ Fin (2 * N) ⊕ Fin (2 * N + 2)` attaching `C_{2N+1}` at `u₁`
 and `C_{2N+3}` at `u₂`. -/
-def attachTwoCyclesRel (H : FinSymGraph) (u₁ u₂ : H.V) (N : ℕ) :
+@[expose] def attachTwoCyclesRel (H : FinSymGraph) (u₁ u₂ : H.V) (N : ℕ) :
     (H.V ⊕ Fin (2 * N) ⊕ Fin (2 * N + 2)) →
       (H.V ⊕ Fin (2 * N) ⊕ Fin (2 * N + 2)) → Prop
   | .inl h₁, .inl h₂ => H.Adj h₁ h₂
@@ -241,7 +239,7 @@ def attachTwoCyclesRel (H : FinSymGraph) (u₁ u₂ : H.V) (N : ℕ) :
 
 /-- Graph obtained from `H` by attaching a cycle `C_{2N+1}` at `u₁` and a cycle `C_{2N+3}`
 at `u₂`. -/
-def attachTwoCycles (H : FinSymGraph) (u₁ u₂ : H.V) (N : ℕ) : FinSymGraph :=
+@[expose] def attachTwoCycles (H : FinSymGraph) (u₁ u₂ : H.V) (N : ℕ) : FinSymGraph :=
   FinSymGraph.ofRel (attachTwoCyclesRel H u₁ u₂ N) fun x y h ↦ by
     cases x with
     | inl h₁ =>
@@ -268,18 +266,17 @@ def attachTwoCycles (H : FinSymGraph) (u₁ u₂ : H.V) (N : ℕ) : FinSymGraph 
 /-- Adjacency in `attachTwoCycles H u₁ u₂ N` unfolds to `attachTwoCyclesRel`. -/
 @[simp] theorem attachTwoCycles_adj (H : FinSymGraph) (u₁ u₂ : H.V) (N : ℕ)
     (x y : (attachTwoCycles H u₁ u₂ N).V) :
-    (attachTwoCycles H u₁ u₂ N).Adj x y ↔ attachTwoCyclesRel H u₁ u₂ N x y :=
-  Iff.rfl
+    (attachTwoCycles H u₁ u₂ N).Adj x y ↔ attachTwoCyclesRel H u₁ u₂ N x y := by rfl
 
 /-- Canonical inclusion `H ⟶ attachTwoCycles H u₁ u₂ N`. -/
-def attachTwoCyclesInl (H : FinSymGraph) (u₁ u₂ : H.V) (N : ℕ) :
+@[expose] def attachTwoCyclesInl (H : FinSymGraph) (u₁ u₂ : H.V) (N : ℕ) :
     H ⟶ attachTwoCycles H u₁ u₂ N where
   toFun := Sum.inl
   map_rel' h := h
 
 /-- Functorial map `attachTwoCycles A a₁ a₂ N ⟶ attachTwoCycles B (f a₁) (f a₂) N` induced by
 `f : A ⟶ B`. -/
-def attachTwoCyclesMap {A B : FinSymGraph} (f : A ⟶ B) (a₁ a₂ : A.V) (N : ℕ) :
+@[expose] def attachTwoCyclesMap {A B : FinSymGraph} (f : A ⟶ B) (a₁ a₂ : A.V) (N : ℕ) :
     attachTwoCycles A a₁ a₂ N ⟶ attachTwoCycles B (f a₁) (f a₂) N where
   toFun x := match x with
     | .inl a => .inl (f a)
@@ -372,7 +369,7 @@ theorem isPushout_attachTwoCycles {A B : FinSymGraph} (f : A ⟶ B) (a₁ a₂ :
 
 /-- A vertex `v` in `G` is loopless of degree 2 if it has no self-loop and has exactly two
 distinct neighbors. -/
-def IsDeg2Loopless (G : FinSymGraph) (v : G.V) : Prop :=
+@[expose] def IsDeg2Loopless (G : FinSymGraph) (v : G.V) : Prop :=
   ¬ G.Adj v v ∧ ∃ x y : G.V, x ≠ y ∧ ∀ z : G.V, G.Adj v z ↔ z = x ∨ z = y
 
 /-- Isomorphisms preserve and reflect `IsDeg2Loopless`. -/
@@ -401,7 +398,7 @@ theorem isDeg2Loopless_iff_of_iso {G H : FinSymGraph} (e : G ≅ H) (v : G.V) :
 
 /-- `HasCycleChain G k v` means `v` starts a path of `k + 1` distinct loopless degree-2
 vertices in `G`. -/
-def HasCycleChain (G : FinSymGraph) (k : ℕ) (v : G.V) : Prop :=
+@[expose] def HasCycleChain (G : FinSymGraph) (k : ℕ) (v : G.V) : Prop :=
   ∃ f : Fin (k + 1) → G.V, Function.Injective f ∧ f 0 = v ∧
     (∀ i : Fin (k + 1), IsDeg2Loopless G (f i)) ∧
     (∀ i : Fin k, G.Adj (f i.castSucc) (f i.succ))
@@ -651,7 +648,7 @@ private theorem no_common_nbr_right (H : FinSymGraph) (u₁ u₂ : H.V) {N : ℕ
 
 /-- Predicate stating that `S` contains the rigid two-cycle core
 `{Sum.inl u₁, Sum.inl u₂} ∪ range Sum.inr`. -/
-def IsRigidCoreSet (H : FinSymGraph) (u₁ u₂ : H.V) (N : ℕ)
+@[expose] def IsRigidCoreSet (H : FinSymGraph) (u₁ u₂ : H.V) (N : ℕ)
     (S : Set (attachTwoCycles H u₁ u₂ N).V) : Prop :=
   (.inl u₁ ∈ S) ∧ (.inl u₂ ∈ S) ∧ (∀ y, .inr y ∈ S)
 

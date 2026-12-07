@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaojie Tang, Jing Yuan, Twumasi
    Mensah-Boateng, "Achieving Long-term Fairness in Submodular Maximization through
-   Randomization", arXiv:2304.04700, https://arxiv.org/abs/2304.04700. Original paper copyright
+   Randomization", arXiv:2304.04700v1, https://arxiv.org/abs/2304.04700. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,12 +25,12 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Multilinear Extension, Correlation Gap, and Lemma 1 (`arXiv:2304.04700`)
+# Multilinear Extension, Correlation Gap, and Lemma 2 (`arXiv:2304.04700v1`)
 
 This module develops the multilinear extension `F(y)` of a monotone submodular function `f`
 (`main.tex:149-150`), proves the `(1 - 1/e)` correlation gap of monotone submodular functions
-from scratch under standard Lean axioms, and proves **Lemma 1** (`\label{lem:1}`,
-`main.tex:173-192`), relating the optimal values of **P.0** and **P.1**.
+from scratch under standard Lean axioms, and proves **Lemma 2** (`main.tex:173-192`), relating
+the optimal values of **P.0** and **P.1**.
 
 It also provides the convexity/pipage-step, submodular upper-bound, chain-rule derivative, and
 discrete-step progress inequalities used in Sections 3 and 4.
@@ -49,7 +49,7 @@ discrete-step progress inequalities used in Sections 3 and 4.
   (or `F + L` for any linear `L`).
 - `multilinearExt_step_lower_bound`: discrete additive step lower bound for continuous greedy.
 - `correlation_gap`: `(1 - 1/e) \sum_S x_S f(S) ≤ F(\hat{y})`.
-- `lemma_1`: `(1 - 1/e) \sum_{S \in \mathcal{F}} x^*_S f(S) ≤ F(y^*)` (`\label{lem:1}`,
+- `lemma_1`: `(1 - 1/e) \sum_{S \in \mathcal{F}} x^*_S f(S) ≤ F(y^*)` (**Lemma 2**,
   `main.tex:173-192`).
 -/
 
@@ -895,7 +895,7 @@ theorem multilinearExt_step_lower_bound {f : Finset V → ℝ} (hmono : Monotone
 
 end SubmodularProperties
 
-/-! ## Chain Rule, Correlation Gap, and Lemma 1 -/
+/-! ## Chain Rule, Correlation Gap, and Lemma 2 -/
 
 section CorrelationGapAndLemma1
 
@@ -1149,7 +1149,7 @@ theorem sum_marginalVec_group (grp : Finset V) (b : ℕ) (x : Finset V → ℝ) 
     rw [heq]
   rw [hcard, mul_comm]
 
-/-- Equation (11) (`\label{eq:11}`, `main.tex:186-192`): when the groups are pairwise disjoint and
+/-- Eq. (3) (`main.tex:186-192`): when the groups are pairwise disjoint and
 `x` is feasible for **P.0**, its marginal vector `\hat{y}` lies in `polytopeB`. -/
 theorem marginalVec_mem_polytopeB [Fintype ι] {groups : ι → Finset V} {α β : ι → ℝ} {b : ℕ}
     (hdisj : Pairwise fun t₁ t₂ ↦ Disjoint (groups t₁) (groups t₂)) {x : Finset V → ℝ}
@@ -1177,7 +1177,7 @@ theorem marginalVec_mem_polytopeB [Fintype ι] {groups : ι → Finset V} {α β
       _ ≤ 1 * (b : ℝ) := mul_le_mul_of_nonneg_right hx.sum_le_one (Nat.cast_nonneg b)
       _ = (b : ℝ) := one_mul _
 
-/-- **Lemma 1 (`\label{lem:1}`, `main.tex:173-192`)**: for non-overlapping groups, if `x*` is an
+/-- **Lemma 2 (`main.tex:173-192`)**: for non-overlapping groups, if `x*` is an
 optimal solution of **P.0** and `y*` is an optimal solution of **P.1**, then
 `(1 - 1/e) \sum_{S \in \mathcal{F}} x^*_S f(S) ≤ F(y^*)`. -/
 theorem lemma_1 [Fintype ι] {f : Finset V → ℝ} (hf : IsSubmodular f) (hmono : Monotone f)

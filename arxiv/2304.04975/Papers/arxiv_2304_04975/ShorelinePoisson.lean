@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexei Rybkin, Efim Pelinovsky, Noah
    Palmer, "Inverse problem for the nonlinear long wave runup on a plane sloping beach",
-   arXiv:2304.04975 (v1), https://arxiv.org/abs/2304.04975v1. Original paper copyright (c) 2023
+   arXiv:2304.04975 (v2), https://arxiv.org/abs/2304.04975v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Signed-Time Poisson Shoreline Formula and Abel Representation
 
 This module formalizes the signed-time shoreline Poisson formula (`\label{shoreline eq}`, lines
-253–290) from Section 3 of Rybkin, Pelinovsky, and Palmer (`arXiv:2304.04975v1`):
+253–290) from Section 3 of Rybkin, Pelinovsky, and Palmer (`arXiv:2304.04975v2`):
 
 1. **Signed-time Poisson shoreline operator** (`poissonShorelineFormula`):
    $$\mathrm{poissonShorelineFormula}(\varphi_0, \psi_0, \tau) = \frac{d}{d\tau}\left(
@@ -64,7 +64,7 @@ All declarations reside in `namespace Papers.arxiv_2304_04975` and use standard 
 
 ## Source correspondence
 
-* `RybkinetalAML2023.tex` (`arXiv:2304.04975v1`, Section 3):
+* `RybkinetalAML2023.tex` (`arXiv:2304.04975v2`, Section 3):
   * `\label{shoreline eq}` (lines 253–290): `poissonShorelineFormula`,
     `poissonShorelineFormula_pos`, `poissonShorelineFormula_neg`,
     `poissonShorelineFormula_zero`, `poissonShorelineFormula_eq_abel`,

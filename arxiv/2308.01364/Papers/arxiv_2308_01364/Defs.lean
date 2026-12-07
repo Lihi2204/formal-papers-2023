@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga,
    Josep Sardanyés, Daniel Pérez-Palau, "Dispersal-enhanced resilience in two-patch
-   metapopulations: origin's instability type matters", arXiv:2308.01364 (v1),
+   metapopulations: origin's instability type matters", arXiv:2308.01364 (v2),
    https://arxiv.org/abs/2308.01364, DOI: https://doi.org/10.1007/s12064-023-00411-2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,13 +24,13 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 
 /-!
-# Core Definitions for Two-Patch Logistic Metapopulation Dynamics (`arXiv:2308.01364v1`)
+# Core Definitions for Two-Patch Logistic Metapopulation Dynamics (`arXiv:2308.01364v2`)
 
 This module defines the autonomous planar ODE models, phase-space regions, nullclines,
 linearization matrices, equilibrium quartic polynomials, normal-form coordinates, and ellipse /
 optimal-dispersal quantities studied in Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga, Josep Sardanyés,
 and Daniel Pérez-Palau, *Optimal dispersal and diffusion-enhanced robustness in two-patch
-metapopulations: origin's saddle-source nature matters* (`arXiv:2308.01364v1`). All results are
+metapopulations: origin's saddle-source nature matters* (`arXiv:2308.01364v2`). All results are
 proved under standard Lean axioms.
 
 ## Main declarations

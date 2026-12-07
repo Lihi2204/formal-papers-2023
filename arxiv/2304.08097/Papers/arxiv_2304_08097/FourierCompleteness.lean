@@ -42,10 +42,10 @@ Time reversal in Clifford Algebra $Cl_3(\mathbb{R})$ and Pseudo-Supersymmetry*
   norm preservation.
 - `fourier2DSym`, `fourierInv2DSym`, `fourier2DSym_eq_fourier`, `fourierInv2DSym_fourier2DSym_eq`,
   `fourier2DSym_fourierInv2DSym_eq`: the symmetric $(2\pi)^{-1}$ 2D Fourier and inverse Fourier
-  transforms (equations `\ref{fourier}`(a)–(b)) and pointwise inversion on Schwartz space
+  transforms (`main.tex`, lines 519–522) and pointwise inversion on Schwartz space
   $\mathcal{S}(\mathbb{R}^2, \mathbb{C})$.
 - `translate2D_spectral_fourier`, `translate2D_spectral_double_integral`: infinite-dimensional
-  spectral translation formula (equation `\ref{spectral}`).
+  spectral translation formula (`main.tex`, lines 525–528).
 - `plancherel_fourier2DSym`, `fourier2DPlancherelEquiv`, `gelfandTriple_schwartz_dense_in_L2`,
   `gelfandTriple_L2_to_tempered_fourier`: Plancherel theorem
   $\int |g(\mathbf{x})|^2 d\mathbf{x} = \int |\bar{g}(\mathbf{p})|^2 d\mathbf{p}$, $L^2$ unitary
@@ -135,13 +135,13 @@ theorem translate2D_norm_sq_integral (h : EuclideanPlane) (g : EuclideanPlane �
 /-! ### Symmetric `(2π)⁻¹` 2D Fourier transform, inversion, and spectral formula -/
 
 /-- Symmetric 2D Fourier transform `ḡ(p) = (1/(2π)) ∫ g(x) exp(-i ⟨p, x⟩) dx`
-(equation `\ref{fourier}`(b), line 521). -/
+(`main.tex`, line 521). -/
 noncomputable def fourier2DSym (g : EuclideanPlane → ℂ) (p : EuclideanPlane) : ℂ :=
   ((1 / (2 * Real.pi) : ℝ) : ℂ) *
     ∫ x : EuclideanPlane, g x * Complex.exp (-I * (inner ℝ p x : ℂ))
 
 /-- Symmetric 2D inverse Fourier transform `(1/(2π)) ∫ ḡ(p) exp(i ⟨p, x⟩) dp`
-(equation `\ref{fourier}`(a), line 520). -/
+(`main.tex`, line 520). -/
 noncomputable def fourierInv2DSym (gbar : EuclideanPlane → ℂ) (x : EuclideanPlane) : ℂ :=
   ((1 / (2 * Real.pi) : ℝ) : ℂ) *
     ∫ p : EuclideanPlane, gbar p * Complex.exp (I * (inner ℝ p x : ℂ))
@@ -196,7 +196,7 @@ theorem fourierInv2DSym_eq_fourierInv (h : EuclideanPlane → ℂ) (x : Euclidea
   field_simp [hpi_ne]
 
 /-- Pointwise Fourier inversion `fourierInv2DSym (fourier2DSym g) x = g x` for every Schwartz
-function `g ∈ 𝓢(ℝ², ℂ)` (equation `\ref{fourier}`(a)–(b), lines 520–522). -/
+function `g ∈ 𝓢(ℝ², ℂ)` (`main.tex`, lines 520–522). -/
 theorem fourierInv2DSym_fourier2DSym_eq (g : 𝓢(EuclideanPlane, ℂ)) (x : EuclideanPlane) :
     fourierInv2DSym (fourier2DSym g) x = g x := by
   have hpi_ne : (2 * Real.pi : ℝ) ≠ 0 := by positivity
@@ -272,7 +272,7 @@ theorem fourier2DSym_translate2D (h : EuclideanPlane) (g : EuclideanPlane → �
     Complex.exp_add]
   ring
 
-/-- Spectral action of the translation operator `U_h` (equation `\ref{spectral}`, line 526):
+/-- Spectral action of the translation operator `U_h` (`main.tex`, line 526):
 `(U_h g)(x) = (1/(2π)) ∫ exp(i ⟨p, h⟩) ḡ(p) exp(i ⟨p, x⟩) dp` for all `g ∈ 𝓢(ℝ², ℂ)`. -/
 theorem translate2D_spectral_fourier (h : EuclideanPlane) (g : 𝓢(EuclideanPlane, ℂ))
     (x : EuclideanPlane) :
@@ -292,8 +292,7 @@ theorem translate2D_spectral_fourier (h : EuclideanPlane) (g : 𝓢(EuclideanPla
       I * (inner ℝ p h : ℂ) + I * (inner ℝ p x : ℂ) by ring, Complex.exp_add]
   ring
 
-/-- Iterated double-integral spectral representation of `U_h` (equation `\ref{spectral}`,
-line 527). -/
+/-- Iterated double-integral spectral representation of `U_h` (`main.tex`, line 527). -/
 theorem translate2D_spectral_double_integral (h : EuclideanPlane) (g : 𝓢(EuclideanPlane, ℂ))
     (x : EuclideanPlane) :
     translate2D h g x =

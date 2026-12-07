@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joannes Vermant, Klara Stokes, "Structural
-   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v1),
-   https://arxiv.org/abs/2305.07588v1. Original paper copyright (c) 2023 the author(s), licensed
+   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v3),
+   https://arxiv.org/abs/2305.07588v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # The Groupoid of Realisations, Functoriality, Duality, and Isotropy
 
 This module formalizes the categorical and group-theoretic structure of graph-of-groups
-realisations and their motions from Section 3.1 of Vermant and Stokes (`arXiv:2305.07588v1`):
+realisations and their motions from Section 3.1 of Vermant and Stokes (`arXiv:2305.07588v3`):
 
 * **Groupoid of realisations** (Proposition, L319–339): `RealisationHom` and the
   `CategoryTheory.Groupoid (Realisation Γ G)` instance whose objects are graph-of-groups
@@ -83,7 +83,7 @@ realisations and their motions from Section 3.1 of Vermant and Stokes (`arXiv:23
 
 ## Source correspondence
 
-Corresponds to Section 3.1 of `arXiv:2305.07588v1`
+Corresponds to Section 3.1 of `arXiv:2305.07588v3`
 (`First_revision27August2024.tex`, lines 319–430):
 
 * Proposition (L319–339): `RealisationHom`, `instGroupoidRealisation`.
@@ -101,7 +101,7 @@ Corresponds to Section 3.1 of `arXiv:2305.07588v1`
 
 ## Formalization Notes
 
-* Lemma `\label{normalizer-lemma}` (`arXiv:2305.07588v1`, L391–410): the proof deduces
+* Lemma `\label{normalizer-lemma}` (`arXiv:2305.07588v3`, L391–410): the proof deduces
   $g \in N_G(\mathrm{Stab}(y))$ from $g\,\mathrm{Stab}(y)\,g^{-1} \subseteq \mathrm{Stab}(y)$,
   which requires equality of subgroups rather than one-sided inclusion. The reverse implication
   holds unconditionally (`normalizer_stabilizer_eq_of_fixedPoints_eq_singleton`), the
@@ -1166,7 +1166,7 @@ private theorem one_third_ne_zpow_two (m : ℤ) : (1 / 3 : ℚ) ≠ (2 : ℚ) ^ 
     rw [hnat] at heven
     omega
 
-/-- Counterexample to the forward implication of Lemma `normalizer-lemma` (`arXiv:2305.07588v1`,
+/-- Counterexample to the forward implication of Lemma `normalizer-lemma` (`arXiv:2305.07588v3`,
 L391–410): for the transitive left action of `PosRatAffine` ($\mathbb{Q} \rtimes \mathbb{Q}_{>0}$)
 on `PosRatAffine ⧸ dyadicAffineSubgroup`, the stabiliser of the base coset
 `y = ((1 : PosRatAffine) : PosRatAffine ⧸ dyadicAffineSubgroup)` is self-normalising, yet its

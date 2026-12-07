@@ -29,7 +29,7 @@ import Mathlib.Tactic.Zify
 
 This module formalizes Section 3.2 (`main.tex:204-259`) together with the character-value
 consequence in Section 4 (`main.tex:277`) of Davis, Huczynska, Johnson, and Polhill
-(`arXiv:2311.00512v1`), proved entirely under standard Lean axioms:
+(`arXiv:2311.00512v3`), proved entirely under standard Lean axioms:
 
 1. **Norm of a primitive element and Theorem `cycPDS` (`main.tex:204-216`, `\label{cycPDS}`)**:
    if `α` is primitive in `E` (`|E| = |F|^2`), then `ω := Algebra.norm F α` is primitive in `F`

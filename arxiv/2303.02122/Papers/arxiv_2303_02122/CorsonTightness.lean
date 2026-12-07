@@ -11,8 +11,9 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Topology.Cardinal.BaloghMooreMrowka
+public import PaperLib.SetTheory.IteratedProperForcing.ProperForcingAxiom
 public import Papers.arxiv_2303_02122.Defs
+import PaperLib.Topology.Cardinal.BaloghMooreMrowka
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Topology.Compactness.CountablyCompact
@@ -32,23 +33,22 @@ countably tight dual unit ball, and hence weak-star sequential dual ball and pro
 
 All declarations reside in `namespace Papers.arxiv_2303_02122`:
 
-- `balogh_exists_increasingOmegaOneSeq`: Zoltán Balogh's increasing `ω₁`-sequence theorem on a
-  noncompact countably compact regular Hausdorff space carrying a free closed filter under
-  `Forcing.ProperForcingAxiom`.
 - `hasCountablyTightDualBall_of_hasCorsonProperty_of_pfa`: under `Forcing.ProperForcingAxiom`,
   every real Banach space `X` with Corson's property `(C)` has weak-star countably tight dual unit
   ball (`HasCountablyTightDualBall X`), proved via Hahn–Banach weak-star half-space separation,
   the convex-neighborhood closed filter on a non-closed countably closed subset `S ⊆ B_{X*}`,
-  Balogh's increasing `ω₁`-sequence theorem, and Pol's characterization applied to the increasing
-  union `⋃ β < ω₁, closure (convexHull ℝ {x_α : α < β})`.
+  `PaperLib`'s regular-Hausdorff restriction of Balogh's increasing `ω₁`-sequence theorem
+  (`TopologicalSpace.balogh_exists_increasingOmegaOneSeq_of_pfa`), and Pol's characterization
+  applied to the increasing union `⋃ β < ω₁, closure (convexHull ℝ {x_α : α < β})`.
 - `hasWeakStarSequentialDualBall_of_hasCountablyTightDualBall_of_pfa`: under
   `Forcing.ProperForcingAxiom`, countable tightness of `(B_{X*}, w*)` implies weak-star
   sequentiality (`HasWeakStarSequentialDualBall X`) by Balogh's resolution of the Moore–Mrówka
-  problem.
+  problem (`TopologicalSpace.balogh_sequentialSpace_of_isCountablyTight_of_pfa`).
 - `hasCorsonProperty_iff_hasCountablyTightDualBall_of_pfa`,
   `hasWeakStarSequentialDualBall_iff_hasCountablyTightDualBall_of_pfa`,
   `hasWeakStarSequentialDualBall_iff_hasCorsonProperty_of_pfa`,
-  `hasPropertyEPrime_of_hasCorsonProperty_of_pfa`, and
+  `hasPropertyEPrime_of_hasCorsonProperty_of_pfa`,
+  `tfae_propertyEPrime_sequential_corson_countablyTight_of_pfa`, and
   `hasCountablyTightDualBall_of_lindelofSpace_weakSpace_of_pfa`: equivalences and consequences
   among Corson's property `(C)`, weak-star countable tightness, weak-star sequentiality, property
   `ℰ'`, and weak-Lindelöf Banach spaces under `Forcing.ProperForcingAxiom`.
@@ -65,13 +65,14 @@ All declarations reside in `namespace Papers.arxiv_2303_02122`:
   `TopologicalSpace.IsIncreasingOmegaOneSeq`, `TopologicalSpace.IsClosedFilter`,
   `TopologicalSpace.IsFreeClosedFilter`, `TopologicalSpace.IsFilterSmall`, and
   `TopologicalSpace.IsFilterSmallValued` from `PaperLib.Topology.Cardinal.ClosedFilter`.
-- `arXiv:2303.02122v1`, Theorem 9 (, `main.tex:580–586`):
-  `balogh_exists_increasingOmegaOneSeq` (specializing
-  `TopologicalSpace.balogh_exists_increasingOmegaOneSeq_of_pfa`).
-- `arXiv:2303.02122v1`, Lemma 6 (, `main.tex:552–555, 589–608`, including
-  equation (3)  at `main.tex:601–604`):
-  `hasCountablyTightDualBall_of_hasCorsonProperty_of_pfa`.
+- `arXiv:2303.02122v1`, Theorem 9 (`main.tex:580–586`, recalled without proof from Balogh 1988/1989,
+  Theorem 1.1 for `T₁`-spaces): invoked directly inside Lemma 6 on subspaces of the compact
+  Hausdorff (hence regular Hausdorff) dual unit ball via `PaperLib`'s regular-Hausdorff restriction
+  `TopologicalSpace.balogh_exists_increasingOmegaOneSeq_of_pfa` (see `README.md`).
+- `arXiv:2303.02122v1`, Lemma 6 (`main.tex:552–555, 589–608`, including equation (3) at
+  `main.tex:601–604`): `hasCountablyTightDualBall_of_hasCorsonProperty_of_pfa`.
 - `arXiv:2303.02122v1`, Section 1 (`main.tex:389–406`) and Section 3 (`main.tex:610–619`):
+  `tfae_propertyEPrime_sequential_corson_countablyTight_of_pfa`,
   `hasWeakStarSequentialDualBall_of_hasCountablyTightDualBall_of_pfa`,
   `hasCorsonProperty_iff_hasCountablyTightDualBall_of_pfa`,
   `hasWeakStarSequentialDualBall_iff_hasCorsonProperty_of_pfa`,
@@ -92,28 +93,6 @@ open Filter Set
 open scoped Topology
 
 universe u
-
-/-! ### Balogh's increasing `ω₁`-sequence theorem -/
-
-/-- Let `T` be a noncompact countably compact regular Hausdorff topological space carrying a free
-closed filter `ℱ`, and let `L, R ⊆ T × T` be reflexive binary relations such that `L` is
-`ℱ`-small-valued and for every `x : T` the slice `L(x)` is closed and the slice `R(x)` is open.
-Under `Forcing.ProperForcingAxiom.{u}`, there exists an increasing `ω₁`-sequence in `T` for the
-pair `(L, R)` (Zoltán Balogh, 1988, *Proc. Amer. Math. Soc.* 105, 755–764). -/
-theorem balogh_exists_increasingOmegaOneSeq
-    (hpfa : Forcing.ProperForcingAxiom.{u})
-    (T : Type u) [TopologicalSpace T] [CountablyCompactSpace T] [RegularSpace T] [T2Space T]
-    (hnc : ¬ CompactSpace T)
-    {ℱ : Set (Set T)} (hℱ : TopologicalSpace.IsFreeClosedFilter ℱ)
-    {L R : Set (T × T)}
-    (hL_refl : ∀ x : T, (x, x) ∈ L) (hR_refl : ∀ x : T, (x, x) ∈ R)
-    (hL_small : TopologicalSpace.IsFilterSmallValued ℱ L)
-    (hL_closed : ∀ x : T, IsClosed (TopologicalSpace.relSlice L x))
-    (hR_open : ∀ x : T, IsOpen (TopologicalSpace.relSlice R x)) :
-    ∃ x : Set.Iio (Ordinal.omega 1 : Ordinal.{u}) → T,
-      TopologicalSpace.IsIncreasingOmegaOneSeq L R x :=
-  TopologicalSpace.balogh_exists_increasingOmegaOneSeq_of_pfa
-    hpfa T hnc hℱ hL_refl hR_refl hL_small hL_closed hR_open
 
 /-! ### Weak-star half-space separation and closed-filter base on `S ⊆ B_{X*}` -/
 
@@ -370,7 +349,7 @@ theorem hasCountablyTightDualBall_of_hasCorsonProperty_of_pfa
   have hR_open : ∀ y : ↥S, IsOpen (TopologicalSpace.relSlice R_rel y) := fun y ↦ by
     rw [hR_slice y]
     exact (hU_open y).preimage continuous_subtype_val
-  obtain ⟨x, hx⟩ := balogh_exists_increasingOmegaOneSeq hpfa ↥S hnc hℱ
+  obtain ⟨x, hx⟩ := TopologicalSpace.balogh_exists_increasingOmegaOneSeq_of_pfa hpfa ↥S hnc hℱ
     hL_refl hR_refl hL_small hL_closed hR_open
   have hrel := omegaOneSeq_closure_and_convexHull_relations hU_conv hG_conv hclU_sub_G hx
   let C_init : Set.Iio (Ordinal.omega 1 : Ordinal.{u}) → Set (WeakDual ℝ X) :=

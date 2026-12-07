@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2312_06180.VariationalEquivalence
 
+import Papers.arxiv_2312_06180.MatrixMeasure
+
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Prod
@@ -23,8 +25,8 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
 # Reduced-System Contraction and Local Stability of Time-Invariant DAEs
 
-Formalizes Section IV-B (`\label{dae}`, Corollary IV.2 `\label{corollary1}`, and
-equation `\label{j2}`) of Yin, Jayawardhana, and Trenn (*Contraction analysis of time-varying DAE
+Formalizes Section IV-B (Eq. (47), Corollary IV.2, and
+Eq. (49)) of Yin, Jayawardhana, and Trenn (*Contraction analysis of time-varying DAE
 systems via auxiliary ODE systems*, arXiv:2312.06180v1) under standard Lean axioms:
 
 1. **Equilibria and exponential convergence of contracting time-invariant DAEs**:
@@ -59,15 +61,15 @@ systems via auxiliary ODE systems*, arXiv:2312.06180v1) under standard Lean axio
 ## Source correspondence
 
 * `ieeecolor.tex` (`arXiv:2312.06180v1`):
-  - Time-invariant DAE `\label{dae}` and equilibrium convergence (lines 981–988, 1008–1010) ↔
+  - Time-invariant DAE (Eq. (47)) and equilibrium convergence (lines 981–988, 1008–1010) ↔
     `TimeInvariantDAE.isSolution_const_of_isEquilibrium`,
     `TimeInvariantDAE.exp_convergence_to_equilibrium_of_isContracting`,
     `TimeInvariantDAE.exp_convergence_to_equilibrium_of_isContractingOn`.
-  - Variational system `\label{variti}`, and variational decay (lines 989–1009) ↔
+  - Variational system (Eq. (48)) and variational decay (lines 989–1009) ↔
     `weightedReducedJacobian`, `TimeInvariantDAE.stateWeightedReducedJacobian`,
     `hasDerivAt_transformed_reducedVariational`,
     `reduced_and_variational_exp_decay_of_weightedReducedJacobian_lpLogNorm_le`.
-  - Corollary IV.2 (`\label{corollary1}`, lines 999–1010) ↔
+  - Corollary IV.2 (Eq. (49), lines 999–1010) ↔
     `TimeInvariantDAE.isContractingOn_of_weightedReducedJacobian_lpLogNorm_le`,
     `TimeInvariantDAE.exp_convergence_of_weightedReducedJacobian_lpLogNorm_le`,
     `TimeInvariantDAE.isContractingOn_of_const_weightedReducedJacobian_lpLogNorm_le`,
@@ -76,8 +78,10 @@ systems via auxiliary ODE systems*, arXiv:2312.06180v1) under standard Lean axio
 ## Formalization Notes
 
 * In Corollary IV.2 and `reduced_and_variational_exp_decay_of_weightedReducedJacobian_lpLogNorm_le`,
-  the uniform condition bound $\|M^{-1}\|_q \|M\|_q \le C_M$ on $W \times Z$ is stated explicitly
-  (matching Theorem III.4), and $\nu(t) = -F(t)^{-1} E(t) \xi(t)$ (line 1008 omits the minus sign).
+  the uniform two-point condition bound $\|M(w_1, z_1)^{-1}\|_q \|M(w_2, z_2)\|_q \le C_M$ on
+  $W \times Z$ (and two-time $\|M(t)^{-1}\|_q \|M(t_0)\|_q \le C_M$ on $[t_0, \infty)$) is stated
+  explicitly (matching Theorem III.4), and $\nu(t) = -F(t)^{-1} E(t) \xi(t)$ (line 1008 omits the
+  minus sign).
 * General state-dependent $M(w, z)$ contraction via Proposition III.1 uses forward invariance of
   $W \times Z$ under the local $C^1$ DAE flow $(\varphi, \psi)$; for direct nonlinear local
   contraction without assuming forward invariance of homotopy trajectories, $M$ is taken constant

@@ -1,15 +1,17 @@
 # Violation of Ferromagnetic Ordering of Energy Levels in Spin Rings for the Singlet
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Authors**: David Heson, Shannon Starr, Jacob Thornton
 - **Title**: *Violation of Ferromagnetic Ordering of Energy Levels in Spin Rings for the Singlet*
-- **Source version**: `arXiv:2307.12773v1` (submitted 2023-07-24; LaTeX source `SingletStabilityY25M01D07.tex` updated 2025-01-07)
+- **Source version**: `arXiv:2307.12773v5` (submitted 2023-07-24; LaTeX source `SingletStabilityY25M01D07.tex` updated 2025-01-07)
 - **URL**: https://arxiv.org/abs/2307.12773
 
 ## Scope
 
-This formalization covers all rigorous mathematical definitions, propositions, lemmas, corollaries, algebraic commutator identities, and proofs in the compiled source `SingletStabilityY25M01D07.tex` of `arXiv:2307.12773v1`, including:
+This formalization covers all rigorous mathematical definitions, propositions, lemmas, corollaries, algebraic commutator identities, and proofs in the compiled source `SingletStabilityY25M01D07.tex` of `arXiv:2307.12773v5`, including:
 
 - the spin-$1/2$ ferromagnetic Heisenberg Hamiltonians on spin rings $T_L$, open chains $C_L$, finite simple graphs $\mathcal{G}$, and the anisotropic XXZ spin ring $H^{(q)}_{[1,L]}$;
 - $\mathrm{SU}(2)$ and lattice symmetries ($\mathcal{T}$, $\mathcal{R}$, $\mathcal{F} = \exp(i\pi S^{(1)}_{\mathrm{tot}})$, and $U = \mathcal{T}\mathcal{R}\mathcal{F}$), Rayleigh–Ritz variational characterization of $E_{\min}^{\mathrm{FM}}(S; \cdot)$, and highest-weight reduction;
@@ -42,10 +44,10 @@ Every theorem is proved under **standard Lean axioms** (`propext`, `Classical.ch
 
 ## Formalization Notes
 
-Five mathematical discrepancies found in the compiled source of `arXiv:2307.12773v1` (with compiling counterexamples on the genuine spin-chain carriers and proved amended statements) are detailed below.
+Five mathematical discrepancies found in the compiled source of `arXiv:2307.12773v5` (with compiling counterexamples on the genuine spin-chain carriers and proved amended statements) are detailed below.
 
 All line references below refer to the compiled LaTeX source
-`SingletStabilityY25M01D07.tex` of `arXiv:2307.12773v1`
+`SingletStabilityY25M01D07.tex` of `arXiv:2307.12773v5`
 (David Heson, Shannon Starr, Jacob Thornton, *Violation of Ferromagnetic Ordering of Energy Levels
 in Spin Rings for the Singlet*, submitted 2023-07-24; source updated 2025-01-07).
 
@@ -58,7 +60,7 @@ spin-$1/2$ Heisenberg Hilbert space and Hamiltonian operators in
 ### 1. Reversed inequality direction in Proposition 2.2 and FOEL-$n$
 
 - **Source location**: Section 2, Proposition 2.2 (line 367) and the FOEL-$n$ definition
-  (lines 386–387) of `arXiv:2307.12773v1`.
+  (lines 386–387) of `arXiv:2307.12773v5`.
 - **Note**: Line 367 prints
   $E_{\min}^{\mathrm{FM}}(S; C_L) < E_{\min}^{\mathrm{FM}}(S+1; C_L)$ for $S = 0, \dots, (L/2)-1$,
   and lines 386–387 print
@@ -83,7 +85,7 @@ spin-$1/2$ Heisenberg Hilbert space and Hamiltonian operators in
 ### 2. Vanishing of the SMA denominator $Z_L(\ell)$ at $L = 4, \ell = 2$
 
 - **Source location**: Section 2, line 556 (following Corollary 2.4, lines 511–555) of
-  `arXiv:2307.12773v1`.
+  `arXiv:2307.12773v5`.
 - **Note**: Line 556 asserts *"From its definition, $Z_L(\ell) > 0$"* for even $L$ and
   $\ell \in \{1, \dots, L - 1\}$, where $Z_L(\ell) = \|\widehat{S}^+_\ell \Theta_L\|^2$.
   At $L = 4$, the unique unit-norm singlet ground state is
@@ -107,7 +109,7 @@ spin-$1/2$ Heisenberg Hilbert space and Hamiltonian operators in
 
 ### 3. Phase factor in $\mathcal{R}\mathcal{F}$ conjugation of $\widehat{S}^+_\ell$
 
-- **Source location**: Section 2, lines 708–709 and line 774 of `arXiv:2307.12773v1`.
+- **Source location**: Section 2, lines 708–709 and line 774 of `arXiv:2307.12773v5`.
 - **Note**: Lines 708–709 state
   $\widehat{S}^-_{-\ell} = \mathcal{R}\mathcal{F}\widehat{S}^+_\ell \mathcal{F}\mathcal{R}$
   (and line 774 applies Corollary 2.5 with $U = \mathcal{R}\mathcal{F}$).
@@ -131,7 +133,7 @@ spin-$1/2$ Heisenberg Hilbert space and Hamiltonian operators in
 
 ### 4. Missing $1/L$ factor and imaginary unit $i$ in the Fourier double raising commutator
 
-- **Source location**: Section 4, lines 1341–1342 of `arXiv:2307.12773v1`.
+- **Source location**: Section 4, lines 1341–1342 of `arXiv:2307.12773v5`.
 - **Note**: Lines 1341–1342 print
   $$[\widehat{S}^+_\ell, [\widehat{S}^+_k, H_L^{\mathrm{FM}}]]
   = (1 - e^{2\pi i k/L})(1 - e^{2\pi i \ell/L}) \sum_{m=0}^{L-1} e^{-2\pi m/L} \widehat{S}^+_m \widehat{S}^+_{k+\ell-m},$$
@@ -152,7 +154,7 @@ spin-$1/2$ Heisenberg Hilbert space and Hamiltonian operators in
 
 ### 5. Peak momentum index in the Bloch-wall structure-factor calculation
 
-- **Source location**: Section 3, line 863 of `arXiv:2307.12773v1`.
+- **Source location**: Section 3, line 863 of `arXiv:2307.12773v5`.
 - **Note**: Line 863 states that substituting $\Xi_L^{\mathrm{Bloch}}(0) =
   (\widehat{S}^-_1)^{L/2}|\uparrow\cdots\uparrow\rangle$ (line 820) for $\Theta_L$ gives
   $Z_L(1) = (L/2)((L/2)+1)$ and $Z_L(\ell) = (L/2)((L/2)-1)/(L-1)$ for $\ell \ne 1$.
@@ -176,7 +178,7 @@ spin-$1/2$ Heisenberg Hilbert space and Hamiltonian operators in
 - **Title**: *Violation of Ferromagnetic Ordering of Energy Levels in Spin Rings for the Singlet*
 - **Author(s)**: David Heson, Shannon Starr, Jacob Thornton
 - **Copyright**: Copyright © 2023 David Heson, Shannon Starr, Jacob Thornton (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.12773 (`arXiv:2307.12773v1`); arXiv math-ph (2023)
+- **Source**: https://arxiv.org/abs/2307.12773 (`arXiv:2307.12773v5`); arXiv math-ph (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the [Formalization Notes](#formalization-notes) section above are an AI-generated mathematical formalization adapted from the source preprint, with five documented repairs recorded in [Formalization Notes](#formalization-notes). No endorsement by or affiliation with the original authors or copyright holders is implied.

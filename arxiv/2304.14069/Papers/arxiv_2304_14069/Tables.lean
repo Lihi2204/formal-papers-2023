@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aniruddha Biswas, Palash Sarkar, "Counting
-   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v1),
+   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v3),
    https://arxiv.org/abs/2304.14069. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.NormNum
 Formalizes exact small-arity counts ($n \le 4$ for function counts and monotone/balanced-monotone
 equivalence classes; $n \le 3$ for unate/balanced-unate equivalence classes) via a verified
 bitmask enumeration bridge, together with the exact reduction derivations of the remaining entries
-in Tables 1–7 of Biswas and Sarkar (`arXiv:2304.14069v1`).
+in Tables 1–7 of Biswas and Sarkar (`arXiv:2304.14069v3`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ in Tables 1–7 of Biswas and Sarkar (`arXiv:2304.14069v1`).
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2304.14069v1`):
+`main.tex` (`arXiv:2304.14069v3`):
 
 - Table 1 (`main.tex:519-536`): `table1_bm_small`, `table1_ndCountBM_of_countBM`.
 - Table 2 (`main.tex:538-566`): `table2_unate_small`, `table2_unate_of_dedekind`.

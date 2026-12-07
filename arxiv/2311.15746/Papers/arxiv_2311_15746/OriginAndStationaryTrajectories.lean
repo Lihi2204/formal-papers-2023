@@ -55,13 +55,12 @@ the Heisenberg Kepler equations of motion:
 
 ## Source correspondence
 
-From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3
-`\label{SecKepler}`):
+From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3):
 - Quadratic first-integral conservation: `firstIntegral_const_on_trajectory`.
 - Unlabelled origin-passing theorem (lines 928–945): `trajectory_approaching_origin`,
   `trajectory_approaching_origin_cartLine`, `trajectory_approaching_origin_deriv_sq`,
   `trajectory_approaching_origin_of_tendsto`, `radialZeroEnergyTrajectory_solves`.
-- `\label{ThStationary}` (lines 951–972): `cylKeplerField_ne_zero`,
+- Theorem 3.8 (lines 951–972): `cylKeplerField_ne_zero`,
   `not_hasDerivWithinAt_const_cylKeplerField`, `not_hasDerivAt_const_cylKeplerField`,
   `cartKeplerField_eq_zero_iff`, `hasDerivAt_const_cartKeplerField_iff`,
   `stationary_zAxis_invariants`.
@@ -71,7 +70,7 @@ From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
@@ -240,7 +239,7 @@ end FirstIntegralConservation
 
 section OriginTrajectories
 
-/-- Trajectories of `\eqref{EqCylindrical}` approaching the origin $(r, z) = (0, 0)$ satisfy
+/-- Trajectories of Eq. (3.1) approaching the origin $(r, z) = (0, 0)$ satisfy
 $F_3 = 0$, $z \equiv 0$, $p_S \equiv 0$, constant azimuth $\theta$, and the radial energy law
 $\dot{r}^2 / 2 = H + k / r^2$. -/
 theorem trajectory_approaching_origin {k : ℝ} (hk : 0 < k) {γ : ℝ → Fin 5 → ℝ} {s : Set ℝ}
@@ -395,21 +394,21 @@ noncomputable def radialZeroEnergyTrajectory (k θ₀ t : ℝ) : Fin 5 → ℝ :
 
 lemma radialZeroEnergyTrajectory_def (k θ₀ t : ℝ) :
     radialZeroEnergyTrajectory k θ₀ t =
-      ![√(2 * √(2 * k) * t), θ₀, 0, √(2 * k) / √(2 * √(2 * k) * t), 0] := rfl
+      ![√(2 * √(2 * k) * t), θ₀, 0, √(2 * k) / √(2 * √(2 * k) * t), 0] := by rfl
 
 @[simp, grind =] lemma radialZeroEnergyTrajectory_zero (k θ₀ t : ℝ) :
-    radialZeroEnergyTrajectory k θ₀ t 0 = √(2 * √(2 * k) * t) := rfl
+    radialZeroEnergyTrajectory k θ₀ t 0 = √(2 * √(2 * k) * t) := by rfl
 @[simp, grind =] lemma radialZeroEnergyTrajectory_one (k θ₀ t : ℝ) :
-    radialZeroEnergyTrajectory k θ₀ t 1 = θ₀ := rfl
+    radialZeroEnergyTrajectory k θ₀ t 1 = θ₀ := by rfl
 @[simp, grind =] lemma radialZeroEnergyTrajectory_two (k θ₀ t : ℝ) :
-    radialZeroEnergyTrajectory k θ₀ t 2 = 0 := rfl
+    radialZeroEnergyTrajectory k θ₀ t 2 = 0 := by rfl
 @[simp, grind =] lemma radialZeroEnergyTrajectory_three (k θ₀ t : ℝ) :
-    radialZeroEnergyTrajectory k θ₀ t 3 = √(2 * k) / √(2 * √(2 * k) * t) := rfl
+    radialZeroEnergyTrajectory k θ₀ t 3 = √(2 * k) / √(2 * √(2 * k) * t) := by rfl
 @[simp, grind =] lemma radialZeroEnergyTrajectory_four (k θ₀ t : ℝ) :
-    radialZeroEnergyTrajectory k θ₀ t 4 = 0 := rfl
+    radialZeroEnergyTrajectory k θ₀ t 4 = 0 := by rfl
 
 /-- For `0 < k` and `θ₀ : ℝ`, `radialZeroEnergyTrajectory k θ₀` is a non-degenerate solution of
-`\eqref{EqCylindrical}` on `Ioi 0` with `F₃ = 0`, `H = 0`, `z = 0`, `θ = θ₀`, and
+Eq. (3.1) on `Ioi 0` with `F₃ = 0`, `H = 0`, `z = 0`, `θ = θ₀`, and
 `(r(t), z(t)) → (0, 0)` as `t → 0⁺`. -/
 theorem radialZeroEnergyTrajectory_solves {k : ℝ} (hk : 0 < k) (θ₀ : ℝ) :
     (∀ t ∈ Ioi (0 : ℝ),
@@ -456,7 +455,8 @@ theorem radialZeroEnergyTrajectory_solves {k : ℝ} (hk : 0 < k) (θ₀ : ℝ) :
     have hc3 : HasDerivAt (fun τ ↦ radialZeroEnergyTrajectory k θ₀ τ 3)
         (cylKeplerField k (radialZeroEnergyTrajectory k θ₀ t) 3) t := by
       have hc0' : HasDerivAt (fun τ ↦ radialZeroEnergyTrajectory k θ₀ τ 0)
-          (√(2 * k) / √(2 * √(2 * k) * t)) t := hc0
+          (√(2 * k) / √(2 * √(2 * k) * t)) t := by
+        simpa only [cylKeplerField_zero, radialZeroEnergyTrajectory_three] using hc0
       rw [cylKeplerField_three, radialZeroEnergyTrajectory_zero, radialZeroEnergyTrajectory_two,
         radialZeroEnergyTrajectory_four, hsqrt4]
       refine ((hasDerivAt_const t (√(2 * k))).fun_div hc0' hr_ne).congr_deriv ?_

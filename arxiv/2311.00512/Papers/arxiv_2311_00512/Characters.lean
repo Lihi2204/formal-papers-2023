@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Additive Characters, Ma's Characterization, and Cyclotomic Character Sums
 
-This module formalizes Section 4 of Davis, Huczynska, Johnson, and Polhill (`arXiv:2311.00512v1`)
+This module formalizes Section 4 of Davis, Huczynska, Johnson, and Polhill (`arXiv:2311.00512v3`)
 together with the cyclotomic trace-character sum evaluations required in Section 5, proved under
 standard Lean axioms:
 

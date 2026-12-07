@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaojie Tang, Jing Yuan, Twumasi
    Mensah-Boateng, "Achieving Long-term Fairness in Submodular Maximization through
-   Randomization", arXiv:2304.04700, https://arxiv.org/abs/2304.04700. Original paper copyright
+   Randomization", arXiv:2304.04700v1, https://arxiv.org/abs/2304.04700. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import Mathlib.Combinatorics.Matroid.IndepAxioms
 import Mathlib.Tactic.Linarith
 
 /-!
-# Fast Greedy Algorithm, Matroid Relaxation P.3, and Lemma 2 (`arXiv:2304.04700`)
+# Fast Greedy Algorithm, Matroid Relaxation P.3, and Lemma 3 (`arXiv:2304.04700v1`)
 
 This module formalizes Section 3.3 ("A Fast Greedy Algorithm", `main.tex:285-343`):
-- **Lemma 2** (`\label{lem:2}`, `main.tex:305-309`): the optimal solution `A^{P2}` of **P.2**
+- **Lemma 3** (`main.tex:305-309`): the optimal solution `A^{P2}` of **P.2**
   satisfies `f(A^{P2}) ≥ (1 - 1/e)^2 OPT`.
 - **Matroid structure of P.3** (`main.tex:317-331`): under a partition `V = \bigsqcup_t V_t`
   and `\sum_t ⌊α_t⌋ ≤ b`, the constraint system **P.3** defines a `Matroid V`.
@@ -40,11 +40,11 @@ This module formalizes Section 3.3 ("A Fast Greedy Algorithm", `main.tex:285-343
 
 ## Main results
 
-- `lemma_2`: `(1 - 1/e)^2 OPT ≤ f(A^{P2})` (`\label{lem:2}`, `main.tex:305-309`).
+- `lemma_2`: `(1 - 1/e)^2 OPT ≤ f(A^{P2})` (**Lemma 3**, `main.tex:305-309`).
 - `isFeasibleP3_of_isFeasibleP2`: every **P.2**-feasible set is **P.3**-feasible.
 - `fastGreedy_isFeasibleP2`: the output `A^g` of `fastGreedy` is **P.2**-feasible (`main.tex:337`).
 - `theorem_fastGreedy`: `f(A^g) ≥ (1 - 1/e)^2 / 2 * OPT` and `A^g` is **P.2**-feasible
-  (`main.tex:339-342`).
+  (**Theorem 2**, `main.tex:339-342`).
 -/
 
 public section
@@ -58,7 +58,7 @@ section FastGreedySection
 
 variable {V ι : Type*} [Fintype V] [DecidableEq V] [Fintype ι]
 
-/-- **Lemma 2 (`\label{lem:2}`, `main.tex:305-309`)**: for non-overlapping groups partitioning `V`,
+/-- **Lemma 3 (`main.tex:305-309`)**: for non-overlapping groups partitioning `V`,
 the optimal solution `A^{P2}` of **P.2** satisfies `f(A^{P2}) ≥ (1 - 1/e)^2 OPT`. -/
 theorem lemma_2 {f : Finset V → ℝ} (hf : IsSubmodular f) (hmono : Monotone f) (hf0 : 0 ≤ f ∅)
     {groups : ι → Finset V}
@@ -67,7 +67,7 @@ theorem lemma_2 {f : Finset V → ℝ} (hf : IsSubmodular f) (hmono : Monotone f
     {α β : ι → ℝ} {b : ℕ} {xStar : Finset V → ℝ} {A_P2 : Finset V}
     (hx : IsOptimalP0 f groups α β b xStar) (hA : IsOptimalP2 f groups α β b A_P2) :
     (1 - Real.exp (-1)) ^ 2 * p0Objective f b xStar ≤ f A_P2 := by
-  obtain ⟨y', _, hval, hfeas⟩ := theorem_1 hf hmono hf0 hdisj hcover hx
+  obtain ⟨y', _, _, _, _, hval, hfeas⟩ := theorem_1 hf hmono hf0 hdisj hcover hx
   exact hval.trans (hA.ge_of_feasible _ hfeas)
 
 /-- Whenever **P.0** is feasible under a partition of `V`, **P.2** is feasible and admits an
@@ -80,7 +80,7 @@ theorem exists_optimal_p2 {f : Finset V → ℝ} (hf : IsSubmodular f) (hmono : 
     ∃ A_P2, IsOptimalP2 f groups α β b A_P2 := by
   classical
   obtain ⟨xStar, hxStar⟩ := exists_optimal_p0 f groups α β b hfeas
-  obtain ⟨y', _, _, hA0⟩ := theorem_1 hf hmono hf0 hdisj hcover hxStar
+  obtain ⟨y', _, _, _, _, _, hA0⟩ := theorem_1 hf hmono hf0 hdisj hcover hxStar
   let S2 : Finset (Finset V) := Finset.univ.filter fun S ↦ IsFeasibleP2 groups α β b S
   have hne : S2.Nonempty :=
     ⟨pipageRound f groups y', Finset.mem_filter.mpr ⟨Finset.mem_univ _, hA0⟩⟩
@@ -129,7 +129,7 @@ theorem p0_feasible_quota_bounds
     (hdisj : Pairwise fun t₁ t₂ ↦ Disjoint (groups t₁) (groups t₂))
     {α β : ι → ℝ} {b : ℕ} {x : Finset V → ℝ} (hx : IsFeasibleP0 groups α β b x) :
     (∀ t, ⌊α t⌋₊ ≤ (groups t).card) ∧
-      (∀ t, ⌊α t⌋₊ ≤ ⌈β t⌉₊) ∧
+      (∀ t, (⌊α t⌋₊ : ℤ) ≤ ⌈β t⌉) ∧
       ∑ t : ι, ⌊α t⌋₊ ≤ b := by
   have hyB := mem_polytopeB_iff.mp (marginalVec_mem_polytopeB hdisj hx)
   refine ⟨fun t ↦ ?_, fun t ↦ ?_, ?_⟩
@@ -139,10 +139,11 @@ theorem p0_feasible_quota_bounds
         _ = ((groups t).card : ℝ) := by simp
     exact Nat.floor_le_of_le hle
   · have hle : α t ≤ β t := (hyB.2.1 t).1.trans (hyB.2.1 t).2
-    have h1 : (⌊α t⌋₊ : ℝ) ≤ (⌈β t⌉₊ : ℝ) := by
+    have h1 : ((⌊α t⌋₊ : ℤ) : ℝ) ≤ (⌈β t⌉ : ℝ) := by
       by_cases hα : 0 ≤ α t
-      · exact (Nat.floor_le hα).trans (hle.trans (Nat.le_ceil (β t)))
-      · simp [Nat.floor_of_nonpos (le_of_not_ge hα)]
+      · exact (Nat.floor_le hα).trans (hle.trans (Int.le_ceil (β t)))
+      · have hβ0 : 0 ≤ β t := (Finset.sum_nonneg fun i _ ↦ (hyB.1 i).1).trans (hyB.2.1 t).2
+        simpa [Nat.floor_of_nonpos (le_of_not_ge hα)] using hβ0.trans (Int.le_ceil (β t))
     exact_mod_cast h1
   · have hsum_real : ((∑ t : ι, ⌊α t⌋₊ : ℕ) : ℝ) ≤ (b : ℝ) := by
       rw [Nat.cast_sum]
@@ -160,17 +161,17 @@ theorem p0_feasible_quota_bounds
 
 omit [Fintype V] in
 private theorem isFeasibleP3_empty {groups : ι → Finset V} {α β : ι → ℝ} {b : ℕ}
-    (hsum_lo : ∑ t : ι, ⌊α t⌋₊ ≤ b) :
+    (hβ : ∀ t, (0 : ℤ) ≤ ⌈β t⌉) (hsum_lo : ∑ t : ι, ⌊α t⌋₊ ≤ b) :
     IsFeasibleP3 groups α β b ∅ := by
-  refine ⟨fun t ↦ by simp, ?_⟩
+  refine ⟨fun t ↦ by simpa using hβ t, ?_⟩
   simpa using hsum_lo
 
 omit [Fintype V] in
 private theorem isFeasibleP3_subset {groups : ι → Finset V} {α β : ι → ℝ} {b : ℕ}
     {A B : Finset V} (hB : IsFeasibleP3 groups α β b B) (hAB : A ⊆ B) :
     IsFeasibleP3 groups α β b A := by
-  refine ⟨fun t ↦ (Finset.card_le_card (Finset.inter_subset_inter_right hAB)).trans
-      (hB.group_upper t), ?_⟩
+  refine ⟨fun t ↦ (Int.ofNat_le.mpr
+      (Finset.card_le_card (Finset.inter_subset_inter_right hAB))).trans (hB.group_upper t), ?_⟩
   refine (Finset.sum_le_sum fun t _ ↦ ?_).trans hB.sum_max_le
   exact max_le_max_left _ (Finset.card_le_card (Finset.inter_subset_inter_right hAB))
 
@@ -273,13 +274,15 @@ private theorem isFeasibleP3_augment {groups : ι → Finset V}
       omega
 
 /-- **The P.3 Matroid (`main.tex:331`)**: under a partition `V = \bigsqcup_t V_t` with
-`\sum_t ⌊α_t⌋ ≤ b`, the **P.3** feasibility predicate forms a Mathlib `Matroid V`. -/
+`0 ≤ β_t` and `\sum_t ⌊α_t⌋ ≤ b`, the **P.3** feasibility predicate forms a Mathlib
+`Matroid V`. -/
 noncomputable def p3Matroid (groups : ι → Finset V)
     (hdisj : Pairwise fun t₁ t₂ ↦ Disjoint (groups t₁) (groups t₂))
     (hcover : Finset.univ.biUnion groups = Finset.univ)
-    (α β : ι → ℝ) (b : ℕ) (hsum_lo : ∑ t : ι, ⌊α t⌋₊ ≤ b) : Matroid V :=
+    (α β : ι → ℝ) (b : ℕ) (hβ : ∀ t, 0 ≤ β t) (hsum_lo : ∑ t : ι, ⌊α t⌋₊ ≤ b) :
+    Matroid V :=
   (IndepMatroid.ofFinset Set.univ (IsFeasibleP3 groups α β b)
-    (isFeasibleP3_empty hsum_lo)
+    (isFeasibleP3_empty (fun t ↦ Int.ceil_nonneg (hβ t)) hsum_lo)
     (fun _ _ hB hAB ↦ isFeasibleP3_subset hB hAB)
     (fun _ _ hI hJ hcard ↦ isFeasibleP3_augment hdisj hcover hI hJ hcard)
     (fun _ _ ↦ Set.subset_univ _)).matroid
@@ -287,8 +290,9 @@ noncomputable def p3Matroid (groups : ι → Finset V)
 theorem p3Matroid_indep_iff (groups : ι → Finset V)
     (hdisj : Pairwise fun t₁ t₂ ↦ Disjoint (groups t₁) (groups t₂))
     (hcover : Finset.univ.biUnion groups = Finset.univ)
-    (α β : ι → ℝ) (b : ℕ) (hsum_lo : ∑ t : ι, ⌊α t⌋₊ ≤ b) (S : Finset V) :
-    (p3Matroid groups hdisj hcover α β b hsum_lo).Indep (S : Set V) ↔
+    (α β : ι → ℝ) (b : ℕ) (hβ : ∀ t, 0 ≤ β t)
+    (hsum_lo : ∑ t : ι, ⌊α t⌋₊ ≤ b) (S : Finset V) :
+    (p3Matroid groups hdisj hcover α β b hβ hsum_lo).Indep (S : Set V) ↔
       IsFeasibleP3 groups α β b S := by
   simp [p3Matroid]
 
@@ -316,15 +320,16 @@ theorem fastGreedy_isFeasibleP2 (f : Finset V → ℝ) {groups : ι → Finset V
     (hcover : Finset.univ.biUnion groups = Finset.univ)
     {α β : ι → ℝ} {b : ℕ} {xs : List V} (hxs : ∀ v : V, v ∈ xs)
     (hcap : ∀ t, ⌊α t⌋₊ ≤ (groups t).card)
-    (hlohi : ∀ t, ⌊α t⌋₊ ≤ ⌈β t⌉₊)
+    (hlohi : ∀ t, (⌊α t⌋₊ : ℤ) ≤ ⌈β t⌉)
     (hsum_lo : ∑ t : ι, ⌊α t⌋₊ ≤ b) :
     IsFeasibleP2 groups α β b (fastGreedy f groups α β b xs) := by
   classical
   set Ag := fastGreedy f groups α β b xs
+  have hβ_ceil : ∀ t, (0 : ℤ) ≤ ⌈β t⌉ := fun t ↦ by have := hlohi t; omega
   have hP3 : IsFeasibleP3 groups α β b Ag :=
     (p3IndepBool_eq_true_iff groups α β b Ag).mp
       (indep_submodularMatroidGreedy (f := f)
-        ((p3IndepBool_eq_true_iff groups α β b ∅).mpr (isFeasibleP3_empty hsum_lo)) xs)
+        ((p3IndepBool_eq_true_iff groups α β b ∅).mpr (isFeasibleP3_empty hβ_ceil hsum_lo)) xs)
   have hcard : Ag.card ≤ b := by
     rw [card_eq_sum_inter_groups hdisj hcover Ag]
     exact (Finset.sum_le_sum fun t _ ↦ le_max_right ⌊α t⌋₊ (Ag ∩ groups t).card).trans
@@ -397,11 +402,17 @@ theorem theorem_fastGreedy {f : Finset V → ℝ} (hf : IsSubmodular f) (hmono :
     fastGreedy_isFeasibleP2 f hdisj hcover hxs hcap hlohi hsum_lo
   obtain ⟨A_P2, hA_P2⟩ := exists_optimal_p2 hf hmono hf0 hdisj hcover ⟨xStar, hx.feasible⟩
   have hlem2 := lemma_2 hf hmono hf0 hdisj hcover hx hA_P2
-  let M := p3Matroid groups hdisj hcover α β b hsum_lo
+  have hβ : ∀ t, 0 ≤ β t := fun t ↦ by
+    have h0 : 0 ≤ expectedGroupCount (groups t) b xStar := by
+      rw [expectedGroupCount_eq_sum]
+      exact Finset.sum_nonneg fun S hS ↦
+        mul_nonneg (hx.feasible.nonneg S hS) (Nat.cast_nonneg _)
+    exact h0.trans (hx.feasible.group_upper t)
+  let M := p3Matroid groups hdisj hcover α β b hβ hsum_lo
   have hM : ∀ S : Finset V, p3IndepBool groups α β b S = true ↔ M.Indep (S : Set V) := fun S ↦ by
     rw [p3IndepBool_eq_true_iff, p3Matroid_indep_iff]
   have hA_P2_indep : M.Indep (A_P2 : Set V) :=
-    (p3Matroid_indep_iff groups hdisj hcover α β b hsum_lo A_P2).mpr
+    (p3Matroid_indep_iff groups hdisj hcover α β b hβ hsum_lo A_P2).mpr
       (isFeasibleP3_of_isFeasibleP2 hdisj hcover hA_P2.feasible)
   have hsub : A_P2 ⊆ xs.toFinset := fun v _ ↦ List.mem_toFinset.mpr (hxs v)
   have hhalf : f A_P2 / 2 ≤ f Ag :=

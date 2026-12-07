@@ -32,7 +32,7 @@ Classification of finite groups `G` of cardinality `24` having `Nat.card (Sylow 
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 4, non-normal Sylow `3`-subgroup branch of Case 6 (`|G| = 24`).
+`arXiv:2310.19370v2`, Section 4, non-normal Sylow `3`-subgroup branch of Case 6 (`|G| = 24`).
 -/
 
 public section

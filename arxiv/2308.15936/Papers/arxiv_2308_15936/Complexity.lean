@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Propositions 2 and 3 (`prop:soft1`, `prop:soft2`): Grouped Priority Queues and Running Time
 
 This module formalizes the grouped priority-queue data structure and running-time analyses in
-Section 3 (`main.tex:883-944`) of Chamalee Wickrama Arachchi and Nikolaj Tatti,
+Section 4 (`sec:algorithm`, `main.tex:883-944`) of Chamalee Wickrama Arachchi and Nikolaj Tatti,
 *"Jaccard-constrained dense subgraph discovery"* (`arXiv:2308.15936`):
 
 - `GroupedPQState`: concrete grouped-queue state backed by
@@ -61,6 +61,17 @@ open Filter
 /-- Computable deduplicated list of active membership-signature groups in snapshot `i`. -/
 def activeGroupList {k n : ℕ} (S : Fin k → Finset (Fin n)) (i : Fin k) : List (Fin k → Bool) :=
   (((List.finRange n).filter (· ∈ S i)).map (membershipSig S)).dedup
+
+/-- Explicit formula for `activeGroupList`. -/
+theorem activeGroupList_eq {k n : ℕ} (S : Fin k → Finset (Fin n)) (i : Fin k) :
+    activeGroupList S i = (((List.finRange n).filter (· ∈ S i)).map (membershipSig S)).dedup := by
+  rfl
+
+/-- `activeGroupList S i` has no duplicate signatures. -/
+theorem activeGroupList_nodup {k n : ℕ} (S : Fin k → Finset (Fin n)) (i : Fin k) :
+    (activeGroupList S i).Nodup := by
+  rw [activeGroupList_eq]
+  exact List.nodup_dedup _
 
 /-- Membership in `activeGroupList S i` matches `snapshotGroups S i`. -/
 theorem mem_activeGroupList_iff {k n : ℕ} (S : Fin k → Finset (Fin n)) (i : Fin k)
@@ -117,6 +128,19 @@ def GroupedPQState.init {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
   edgeCnt := fun i => inducedEdgeCount (G i) (S i)
   grpGain := fun i σ => groupJaccardGain S i σ
 
+/-- Initial subsets of `GroupedPQState.init`. -/
+theorem GroupedPQState.init_subsets {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] (S : Fin k → Finset (Fin n)) :
+    (GroupedPQState.init G S).subsets = S := by
+  rfl
+
+/-- Initial queues of `GroupedPQState.init`. -/
+theorem GroupedPQState.init_queues {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] (S : Fin k → Finset (Fin n)) :
+    (GroupedPQState.init G S).queues = fun i σ v =>
+      if v ∈ groupMembers S i σ then some (inducedDeg (G i) (S i) v) else none := by
+  rfl
+
 /-- `GroupedPQState.init` satisfies `GroupedPQState.Inv`. -/
 theorem GroupedPQState.init_inv {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
     [∀ i, DecidableRel (G i).Adj] (S : Fin k → Finset (Fin n)) :
@@ -144,6 +168,16 @@ def GroupedPQState.groupBest {k n : ℕ} (st : GroupedPQState k n) (lam : ℚ)
   | some (u, deg) =>
     some (u, candidateDelta (st.edgeCnt i) (st.subsets i).card deg lam (st.grpGain i σ))
 
+/-- Explicit formula for `GroupedPQState.groupBest`. -/
+theorem GroupedPQState.groupBest_eq {k n : ℕ} (st : GroupedPQState k n) (lam : ℚ)
+    (i : Fin k) (σ : Fin k → Bool) :
+    st.groupBest lam i σ =
+      match IndexedMinPQ.findMin (st.queues i σ) with
+      | none => none
+      | some (u, deg) =>
+        some (u, candidateDelta (st.edgeCnt i) (st.subsets i).card deg lam (st.grpGain i σ)) :=
+  by rfl
+
 /-- Select the optimal vertex to delete from snapshot `i` by querying `IndexedMinPQ.findMin`
 once per active group `σ ∈ activeGroupList st.subsets i` (`main.tex:894, 932`). -/
 def GroupedPQState.selectInSnapshot {k n : ℕ} (st : GroupedPQState k n) (lam : ℚ)
@@ -156,6 +190,18 @@ def GroupedPQState.selectInSnapshot {k n : ℕ} (st : GroupedPQState k n) (lam :
       | none => some (u, δ)
       | some (ub, δb) => if δb < δ then some (u, δ) else some (ub, δb)) none
 
+/-- Explicit formula for `GroupedPQState.selectInSnapshot`. -/
+theorem GroupedPQState.selectInSnapshot_eq {k n : ℕ} (st : GroupedPQState k n) (lam : ℚ)
+    (i : Fin k) :
+    st.selectInSnapshot lam i =
+      (activeGroupList st.subsets i).foldl (fun acc σ =>
+        match st.groupBest lam i σ with
+        | none => acc
+        | some (u, δ) =>
+          match acc with
+          | none => some (u, δ)
+          | some (ub, δb) => if δb < δ then some (u, δ) else some (ub, δb)) none := by rfl
+
 /-- Select the globally optimal `(i, u)` pair across all snapshots and active groups
 (`main.tex:894, 910`). -/
 def GroupedPQState.selectGlobal {k n : ℕ} (st : GroupedPQState k n) (lam : ℚ) :
@@ -167,6 +213,18 @@ def GroupedPQState.selectGlobal {k n : ℕ} (st : GroupedPQState k n) (lam : ℚ
       match acc with
       | none => some ((i, u), δ)
       | some (pb, δb) => if δb < δ then some ((i, u), δ) else some (pb, δb)) none
+
+/-- Explicit formula for `GroupedPQState.selectGlobal`. -/
+theorem GroupedPQState.selectGlobal_eq {k n : ℕ} (st : GroupedPQState k n) (lam : ℚ) :
+    st.selectGlobal lam =
+      (List.finRange k).foldl (fun acc i =>
+        match st.selectInSnapshot lam i with
+        | none => acc
+        | some (u, δ) =>
+          match acc with
+          | none => some ((i, u), δ)
+          | some (pb, δb) => if δb < δ then some ((i, u), δ) else some (pb, δb)) none :=
+  by rfl
 
 private theorem groupBest_spec {k n : ℕ} {G : Fin k → SimpleGraph (Fin n)}
     [∀ i, DecidableRel (G i).Adj] {st : GroupedPQState k n} (hinv : st.Inv G) (lam : ℚ)
@@ -497,6 +555,33 @@ def GroupedPQState.deleteVertex {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
             Cslib.Probability.jaccard (st.subsets j) (st.subsets i))
       else groupJaccardGain S' j σ }
 
+/-- Subsets updated by `GroupedPQState.deleteVertex`. -/
+theorem GroupedPQState.deleteVertex_subsets {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] (st : GroupedPQState k n) (i : Fin k) (u : Fin n) :
+    (st.deleteVertex G i u).subsets = Function.update st.subsets i ((st.subsets i).erase u) :=
+  by rfl
+
+/-- Queues updated by `GroupedPQState.deleteVertex`. -/
+theorem GroupedPQState.deleteVertex_queues {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] (st : GroupedPQState k n) (i : Fin k) (u : Fin n) :
+    (st.deleteVertex G i u).queues = fun j σ v =>
+      let S' := Function.update st.subsets i ((st.subsets i).erase u)
+      let σOld := membershipSig st.subsets u
+      let σNew := membershipSig S' u
+      if j = i then
+        if v = u then none
+        else
+          match st.queues i σ v with
+          | none => none
+          | some d => some (if (G i).Adj v u then d - 1 else d)
+      else
+        if v = u then
+          if u ∈ st.subsets j then
+            if σ = σNew then st.queues j σOld u else none
+          else none
+        else st.queues j σ v := by
+  rfl
+
 /-- `GroupedPQState.deleteVertex` preserves the full `GroupedPQState.Inv` invariant. -/
 theorem GroupedPQState.deleteVertex_inv {k n : ℕ} {G : Fin k → SimpleGraph (Fin n)}
     [∀ i, DecidableRel (G i).Adj] {st : GroupedPQState k n} (hinv : st.Inv G)
@@ -683,9 +768,29 @@ def deletionStepCost {k n : ℕ} (G : Fin k → SimpleGraph (Fin n)) [∀ i, Dec
     (k - 1) * (snapshotGroups S i).card +
     ((Finset.univ.erase i).filter fun j => u ∈ S j).card * (k + 2 * pqCost)
 
+/-- Explicit formula for `deletionStepCost`. -/
+theorem deletionStepCost_eq {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] (pqCost : ℕ) (S : Fin k → Finset (Fin n)) (i : Fin k)
+    (u : Fin n) :
+    deletionStepCost G pqCost S i u =
+      (∑ j : Fin k, (snapshotGroups S j).card) +
+        pqCost +
+        inducedDeg (G i) (S i) u * pqCost +
+        k +
+        (∑ j ∈ Finset.univ.erase i, (snapshotGroups S j).card) +
+        (k - 1) * (snapshotGroups S i).card +
+        ((Finset.univ.erase i).filter fun j => u ∈ S j).card * (k + 2 * pqCost) := by
+  rfl
+
 /-- Total edge count `m = ∑_i |E(G_i)|` of a graph sequence `G`. -/
 def totalEdges {k n : ℕ} (G : Fin k → SimpleGraph (Fin n)) [∀ i, DecidableRel (G i).Adj] : ℕ :=
   ∑ i : Fin k, (G i).edgeFinset.card
+
+/-- Explicit sum formula for `totalEdges`. -/
+theorem totalEdges_eq {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] :
+    totalEdges G = ∑ i : Fin k, (G i).edgeFinset.card := by
+  rfl
 
 /-- Record of `(state, snapshot, deletedVertex)` steps performed by Algorithm 2 (`Grd`). -/
 def grdDeletionStepsAux {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
@@ -709,11 +814,28 @@ def grdMaxGroupCount {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
   (grdDeletionSteps G lam).foldl
     (fun acc step => max acc (Finset.univ.sup fun j : Fin k => (snapshotGroups step.1 j).card)) 0
 
+/-- Explicit fold formula for `grdMaxGroupCount`. -/
+theorem grdMaxGroupCount_eq {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] (lam : ℚ) :
+    grdMaxGroupCount G lam =
+      (grdDeletionSteps G lam).foldl
+        (fun acc step =>
+          max acc (Finset.univ.sup fun j : Fin k => (snapshotGroups step.1 j).card)) 0 := by
+  rfl
+
 /-- Total running-time cost of `Grd` over all `k * n` deletions with queue operation cost
 `pqCost`. -/
 def grdTotalCost {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
     [∀ i, DecidableRel (G i).Adj] (lam : ℚ) (pqCost : ℕ) : ℕ :=
   ((grdDeletionSteps G lam).map fun step => deletionStepCost G pqCost step.1 step.2.1 step.2.2).sum
+
+/-- Explicit sum formula for `grdTotalCost`. -/
+theorem grdTotalCost_eq {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] (lam : ℚ) (pqCost : ℕ) :
+    grdTotalCost G lam pqCost =
+      ((grdDeletionSteps G lam).map fun step =>
+        deletionStepCost G pqCost step.1 step.2.1 step.2.2).sum := by
+  rfl
 
 private theorem foldl_max_ge_init {α : Type*} (l : List α) (f : α → ℕ) (init : ℕ) :
     init ≤ l.foldl (fun acc x => max acc (f x)) init := by
@@ -936,6 +1058,82 @@ theorem grd_runningTime_le_worstCase {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
     runtime_bound_le_worstCase (k := k) (m := totalEdges G) hn (grdMaxGroupCount_le_n G lam)
   omega
 
+/-- Initial heap and cache setup cost for `Grd` starting from `S_i = V`: inserting all `k * n`
+vertices into the `k` initial queues (`k * n * pqCost`), initializing pairwise intersection/union
+cardinalities (`k ^ 2`), and computing initial vertex degrees and edge counts (`k * n + 2 * m`). -/
+def grdInitCost {k n : ℕ} (G : Fin k → SimpleGraph (Fin n)) [∀ i, DecidableRel (G i).Adj]
+    (pqCost : ℕ) : ℕ :=
+  k * n * pqCost + k ^ 2 + k * n + 2 * totalEdges G
+
+/-- Explicit formula for `grdInitCost`. -/
+theorem grdInitCost_eq {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] (pqCost : ℕ) :
+    grdInitCost G pqCost = k * n * pqCost + k ^ 2 + k * n + 2 * totalEdges G := by
+  rfl
+
+/-- Total running-time cost of `Grd` including initial heap and cache setup. -/
+def grdFullTotalCost {k n : ℕ} (G : Fin k → SimpleGraph (Fin n)) [∀ i, DecidableRel (G i).Adj]
+    (lam : ℚ) (pqCost : ℕ) : ℕ :=
+  grdInitCost G pqCost + grdTotalCost G lam pqCost
+
+/-- Explicit formula for `grdFullTotalCost`. -/
+theorem grdFullTotalCost_eq {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] (lam : ℚ) (pqCost : ℕ) :
+    grdFullTotalCost G lam pqCost = grdInitCost G pqCost + grdTotalCost G lam pqCost := by
+  rfl
+
+/-- **Proposition 2 (`prop:soft1`, with initial setup)**: `grdFullTotalCost` using
+`BinaryHeap.Memory.opCost n` satisfies the same `O(n k² Δ + m (log₂ n + 1) + k² n (k + log₂ n + 1))`
+non-asymptotic bound. -/
+theorem grdFull_runningTime_le {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
+    (G : Fin k → SimpleGraph (Fin n)) [∀ i, DecidableRel (G i).Adj] (lam : ℚ) :
+    grdFullTotalCost G lam (BinaryHeap.Memory.opCost n) ≤
+      59 * (n * k ^ 2 * grdMaxGroupCount G lam +
+        totalEdges G * (Nat.log 2 n + 1) +
+        k ^ 2 * n * (k + (Nat.log 2 n + 1))) := by
+  have hpeel := grd_runningTime_le hk G lam
+  have hop : BinaryHeap.Memory.opCost n ≤ 14 * (Nat.log 2 n + 1) := BinaryHeap.Memory.opCost_le n
+  have hkn_op : k * n * BinaryHeap.Memory.opCost n ≤ 14 * (k ^ 2 * n * (Nat.log 2 n + 1)) := by
+    have hk_le : k ≤ k ^ 2 := by nlinarith
+    calc k * n * BinaryHeap.Memory.opCost n
+        ≤ k * n * (14 * (Nat.log 2 n + 1)) := Nat.mul_le_mul_left _ hop
+      _ = 14 * (k * n * (Nat.log 2 n + 1)) := by ring
+      _ ≤ 14 * (k ^ 2 * n * (Nat.log 2 n + 1)) := by
+          exact Nat.mul_le_mul_left 14 (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right n hk_le))
+  have hk2_le : k ^ 2 ≤ k ^ 2 * n * k := by
+    have h1 : k ^ 2 * 1 * 1 ≤ k ^ 2 * n * k :=
+      Nat.mul_le_mul (Nat.mul_le_mul_left (k ^ 2) hn) hk
+    simpa using h1
+  have hkn_le : k * n ≤ k ^ 2 * n * k := by
+    have h1 : 1 * (k * n) ≤ k * (k * n) := Nat.mul_le_mul_right (k * n) hk
+    calc k * n = 1 * (k * n) := by ring
+      _ ≤ k * (k * n) := h1
+      _ ≤ k * (k * n) * k := Nat.le_mul_of_pos_right _ hk
+      _ = k ^ 2 * n * k := by ring
+  have hm_le : 2 * totalEdges G ≤ 2 * (totalEdges G * (Nat.log 2 n + 1)) := by
+    have h1 : 1 ≤ Nat.log 2 n + 1 := Nat.succ_pos _
+    exact Nat.mul_le_mul_left 2 (Nat.le_mul_of_pos_right _ h1)
+  have hinit : grdInitCost G (BinaryHeap.Memory.opCost n) ≤
+      16 * (totalEdges G * (Nat.log 2 n + 1) + k ^ 2 * n * (k + (Nat.log 2 n + 1))) := by
+    unfold grdInitCost
+    have hadd : k ^ 2 * n * (k + (Nat.log 2 n + 1)) =
+        k ^ 2 * n * k + k ^ 2 * n * (Nat.log 2 n + 1) := by ring
+    rw [hadd]
+    omega
+  unfold grdFullTotalCost
+  omega
+
+/-- **Proposition 2 (`prop:soft1`, with initial setup, worst-case bound)**:
+`grdFullTotalCost ≤ 177 * (n² k² + m (log₂ n + 1) + k³ n)`. -/
+theorem grdFull_runningTime_le_worstCase {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
+    (G : Fin k → SimpleGraph (Fin n)) [∀ i, DecidableRel (G i).Adj] (lam : ℚ) :
+    grdFullTotalCost G lam (BinaryHeap.Memory.opCost n) ≤
+      177 * (n ^ 2 * k ^ 2 + totalEdges G * (Nat.log 2 n + 1) + k ^ 3 * n) := by
+  have h1 := grdFull_runningTime_le hk hn G lam
+  have h2 :=
+    runtime_bound_le_worstCase (k := k) (m := totalEdges G) hn (grdMaxGroupCount_le_n G lam)
+  omega
+
 /-! ### Proposition 3 (`prop:soft2`): Single Iteration of `Itr` (`main.tex:931-944`) -/
 
 /-- Deletion steps executed during the inner peeling of snapshot `i` in `Itr`
@@ -977,6 +1175,15 @@ def itrPassMaxGroupCount {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
   (itrPassSteps G lam S₀).foldl
     (fun acc step => max acc (Finset.univ.sup fun j : Fin k => (snapshotGroups step.1 j).card)) 0
 
+/-- Explicit fold formula for `itrPassMaxGroupCount`. -/
+theorem itrPassMaxGroupCount_eq {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] (lam : ℚ) (S₀ : Fin k → Finset (Fin n)) :
+    itrPassMaxGroupCount G lam S₀ =
+      (itrPassSteps G lam S₀).foldl
+        (fun acc step =>
+          max acc (Finset.univ.sup fun j : Fin k => (snapshotGroups step.1 j).card)) 0 := by
+  rfl
+
 /-- Total running-time cost of a single outer iteration of `Itr` with queue operation cost `pqCost`:
 the sum of `deletionStepCost` over all inner peeling steps plus `k * n * (k + 2 * pqCost)` for
 resetting/restoring `S_i` between consecutive snapshots. -/
@@ -984,6 +1191,15 @@ def itrPassTotalCost {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
     [∀ i, DecidableRel (G i).Adj] (lam : ℚ) (S₀ : Fin k → Finset (Fin n)) (pqCost : ℕ) : ℕ :=
   ((itrPassSteps G lam S₀).map fun step => deletionStepCost G pqCost step.1 step.2.1 step.2.2).sum +
     k * n * (k + 2 * pqCost)
+
+/-- Explicit sum formula for `itrPassTotalCost`. -/
+theorem itrPassTotalCost_eq {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
+    [∀ i, DecidableRel (G i).Adj] (lam : ℚ) (S₀ : Fin k → Finset (Fin n)) (pqCost : ℕ) :
+    itrPassTotalCost G lam S₀ pqCost =
+      ((itrPassSteps G lam S₀).map fun step =>
+        deletionStepCost G pqCost step.1 step.2.1 step.2.2).sum +
+        k * n * (k + 2 * pqCost) := by
+  rfl
 
 /-- `itrPassMaxGroupCount G lam S₀ ≤ n`. -/
 theorem itrPassMaxGroupCount_le_n {k n : ℕ} (G : Fin k → SimpleGraph (Fin n))
@@ -1194,6 +1410,35 @@ theorem grd_runningTime_isBigO_worstCase :
   refine ⟨129, Filter.eventually_top.mpr fun x => ?_⟩
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
   exact_mod_cast grd_runningTime_le_worstCase x.hk x.hn x.graphs x.lam
+
+/-- **Proposition 2 (`prop:soft1`, with initial setup, `IsBigO` form)**: `Grd` including initial
+heap setup runs in `O(n k² Δ + m (log₂ n + 1) + k² n (k + log₂ n + 1))` uniformly over all
+nonempty instances. -/
+theorem grdFull_runningTime_isBigO :
+    (fun x : JWDSRuntimeInput =>
+      (grdFullTotalCost x.graphs x.lam (BinaryHeap.Memory.opCost x.n) : ℝ)) =O[⊤]
+    (fun x : JWDSRuntimeInput =>
+      ((x.n * x.k ^ 2 * grdMaxGroupCount x.graphs x.lam +
+        totalEdges x.graphs * (Nat.log 2 x.n + 1) +
+        x.k ^ 2 * x.n * (x.k + (Nat.log 2 x.n + 1)) : ℕ) : ℝ)) := by
+  rw [Asymptotics.isBigO_iff]
+  refine ⟨59, Filter.eventually_top.mpr fun x => ?_⟩
+  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
+  exact_mod_cast grdFull_runningTime_le x.hk x.hn x.graphs x.lam
+
+/-- **Proposition 2 (`prop:soft1`, with initial setup, worst-case `IsBigO` form)**: `Grd`
+including initial heap setup runs in `O(n² k² + m (log₂ n + 1) + k³ n)` uniformly over all
+nonempty instances. -/
+theorem grdFull_runningTime_isBigO_worstCase :
+    (fun x : JWDSRuntimeInput =>
+      (grdFullTotalCost x.graphs x.lam (BinaryHeap.Memory.opCost x.n) : ℝ)) =O[⊤]
+    (fun x : JWDSRuntimeInput =>
+      ((x.n ^ 2 * x.k ^ 2 + totalEdges x.graphs * (Nat.log 2 x.n + 1) +
+        x.k ^ 3 * x.n : ℕ) : ℝ)) := by
+  rw [Asymptotics.isBigO_iff]
+  refine ⟨177, Filter.eventually_top.mpr fun x => ?_⟩
+  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
+  exact_mod_cast grdFull_runningTime_le_worstCase x.hk x.hn x.graphs x.lam
 
 /-- **Proposition 3 (`prop:soft2`, `IsBigO` form)**: a single outer iteration of `Itr` runs in
 `O(n k² Δ + m (log₂ n + 1) + k² n (k + log₂ n + 1))` uniformly over all nonempty instances. -/

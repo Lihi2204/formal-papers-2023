@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Greg Bodwin, Lily Wang, "Improved Shortest Path Restoration Lemmas for Multiple Edge
-   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v1),
-   https://arxiv.org/abs/2309.07964v1. Original paper copyright (c) 2023 the author(s), licensed
+   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v2),
+   https://arxiv.org/abs/2309.07964v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,7 +14,7 @@ public import Papers.arxiv_2309_07964.UnweightedAlg
 public import Papers.arxiv_2309_07964.WeightedUpperBound
 
 /-!
-# Weighted Algorithmic Path Decomposition & Combined Main Results (`arXiv:2309.07964v1`, §1, §6)
+# Weighted Algorithmic Path Decomposition & Combined Main Results (`arXiv:2309.07964v2`, §1, §6)
 
 Weighted polynomial-time path decomposition algorithm and the
 combined main-theorem synthesis:
@@ -45,7 +45,7 @@ combined main-theorem synthesis:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2309.07964v1`, Section 1 & 6):
+Corresponds to `main.tex` (`arXiv:2309.07964v2`, Section 1 & 6):
 - Section 1 `\label{thm:intromain}`: `main_result`, `main_result_nat`.
 - Section 1.3 `\label{thm:intromainalgwtd}` & Section 6.2 (lines 871–872):
   `weightedFaultReduce`, `weightedFaultReduce_spec`, `weightedComputeSubpaths`,

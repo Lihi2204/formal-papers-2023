@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,31 +18,35 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Topology.Compactness.Compact
 
 /-!
-# Local Characterization, Taylor Theorem (`th:main_loc`), Galilean Sharpness, and Erratum 2
+# Local Characterization, Taylor Theorem (`th:main_loc`), Homogeneous Sharpness, and Erratum 2
 
-Formalizes the completion of Section 5 of Manfredini–Pagliarani–Polidoro (`arXiv:2309.16350v1`)
+Formalizes the completion of Section 5 of Manfredini–Pagliarani–Polidoro (`arXiv:2309.16350v2`)
 under standard Lean axioms:
 1. Local Part-1 mixed-derivative induction (`localPart1Qual_of_inLocalIntrinsicHolder`) and the
    non-homogeneous Hörmander commutator identity (`localXBiDeriv_eq_commutator`).
-2. Theorem `5.3` (`th:main_loc`): inhomogeneous-norm characterization
+2. Theorem `16` (`th:main_loc`): inhomogeneous-norm characterization
    `localIntrinsicHolder_characterization` (`eq:maintheorem_part1_loc`) and local intrinsic Taylor
    approximation `localTaylor_bound` (`eq:estim_tay_n_loc`).
-3. Galilean (`B = galileanBlockDrift d`) homogeneous-seminorm specialization
-   (`localIntrinsicHolder_galilean_characterization`, `localTaylor_galilean_bound`).
+3. Homogeneous (`B₁₁ = B₂₁ = B₂₂ = 0`, arbitrary invertible `B₁₂`) and Galilean
+   (`B = galileanBlockDrift d`) homogeneous-seminorm characterizations and Taylor bounds
+   (`localIntrinsicHolder_homogeneous_characterization`, `localTaylor_homogeneous_bound`,
+   `localIntrinsicHolder_galilean_characterization`, `localTaylor_galilean_bound`).
 4. Explicit Langevin counterexamples (`erratum_th_main_loc_part1_counterexample`,
    `erratum_th_main_loc_taylor_counterexample`) showing that the literal homogeneous seminorm in
-   Theorem `5.3` fails when $B_{22} \neq 0$, plus non-trivial witness
-   `exists_nontrivial_inLocalIntrinsicHolder_langevin`.
+   Theorem `16` fails when $B_{22} \neq 0$, plus `erratum_th_main_loc_const_one_B12_counterexample`
+   showing that constant $1$ fails when $B_{12} \neq I_d$ even with $B_{11}=B_{21}=B_{22}=0$,
+   and the non-trivial witness `exists_nontrivial_inLocalIntrinsicHolder_langevin`.
 
 ## Source correspondence
 
-* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v1`):
-  - Section 5, Theorem `th:main_loc` (`\eqref{eq:maintheorem_part1_global}` /
-    `eq:maintheorem_part1_loc`, `eq:estim_tay_n_loc`, with inhomogeneous local norm repair for
+* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v2`):
+  - Section 5, Theorem `th:main_loc` (Eqs. (87)–(88),
+    with inhomogeneous local norm repair for
     general $B_{22}$): `localIntrinsicHolder_characterization`, `localTaylor_bound`,
+    `localIntrinsicHolder_homogeneous_characterization`, `localTaylor_homogeneous_bound`,
     `localIntrinsicHolder_galilean_characterization`, `localTaylor_galilean_bound`.
   - Section 5 (`th:main_loc`, Erratum 2): `erratum_th_main_loc_part1_counterexample`,
-    `erratum_th_main_loc_taylor_counterexample`.
+    `erratum_th_main_loc_taylor_counterexample`, `erratum_th_main_loc_const_one_B12_counterexample`.
 -/
 
 public section
@@ -197,9 +201,9 @@ theorem localXBiDeriv_eq_commutator {B : BlockDrift d} (hB : B.NonDegenerate)
       ⟨C_γ, hCγ, fun hf ↦ (hs hf).2.2 K hK hKne hKΩ⟩⟩
   exact (hstep hu).1 j z hz
 
-/-! ### 2. Main Results: Theorem 5.3 (`th:main_loc`) and Galilean Sharp Specialization -/
+/-! ### 2. Main Results: Theorem 16 (`th:main_loc`) and Galilean Sharp Specialization -/
 
-/-- Theorem `5.3` (`th:main_loc`, Part 1, repaired with inhomogeneous local norm for general
+/-- Theorem `16` (`th:main_loc`, Part 1, repaired with inhomogeneous local norm for general
 $B_{22}$): for $\vartheta, \alpha > 0$ and rank-$d$ non-degenerate drift $B$, there exists
 $C \ge 1$ depending only on $B, \Omega, \vartheta, \alpha, d$ such that for every
 $u \in C^\alpha(\Omega)$, every mixed derivative $Y_B^k \partial_v^\beta \partial_x^\gamma u$
@@ -271,7 +275,7 @@ theorem localIntrinsicHolder_characterization {B : BlockDrift d} (hB : B.NonDege
   exact ((hY_norm K).trans (hV_norm K)).trans ((hX_norm K hK hKne hKΩ).trans
     (mul_le_mul_of_nonneg_right hCX_le (localInhomogeneousNorm_nonneg B Ω K θ α u)))
 
-/-- Theorem `5.3` (`th:main_loc`, Part 2, `eq:estim_tay_n_loc`, repaired with inhomogeneous
+/-- Theorem `16` (`th:main_loc`, Part 2, `eq:estim_tay_n_loc`, repaired with inhomogeneous
 local norm for general $B_{22}$): around every basepoint $\zeta_0 \in \Omega$, there exist bounded
 connected open sets $U, \Omega_0$ with $\zeta_0 \in U$, $\overline{U} \subseteq \Omega_0$,
 $\overline{\Omega_0} \subseteq \Omega$, and $c > 0$ independent of $u$ such that
@@ -391,6 +395,252 @@ theorem localTaylor_galilean_bound
       have hdeg0_eq : homDeg θ 0 γ 0 = (1 + θ) * (multiNorm γ : ℝ) := by
         simp [homDeg_apply, multiNorm_apply]
       rwa [hmd, hdeg0_eq] at hchar
+  exact ⟨U, Ω₀, hUo, hΩ₀o, hUc, hΩ₀c, hζ₀U, hUΩ₀, hclK, hclΩ, c, hc,
+    fun {u} hu z₀ hz₀ z hz ↦
+      hbd hu (localPart1Qual_of_inLocalIntrinsicHolder hB hΩ hθ hα hu) z₀ hz₀ z hz⟩
+
+private lemma localIntrinsicHolderSeminorm_lincomb_finset {ι : Type*} {B : BlockDrift d}
+    {Ω : Set (KolmogorovGroup B.toCLM)} (hΩ : IsOpen Ω) {θ a : ℝ} (hθ : 0 < θ) (ha : 0 < a)
+    (s : Finset ι) (c : ι → ℝ) (f : ι → KolmogorovGroup B.toCLM → ℝ)
+    (hf : ∀ i ∈ s, InLocalIntrinsicHolder B Ω θ a (f i)) :
+    InLocalIntrinsicHolder B Ω θ a (∑ i ∈ s, c i • f i) ∧
+      ∀ K, IsCompact K → K.Nonempty → K ⊆ Ω →
+        localIntrinsicHolderSeminorm B Ω K θ a (∑ i ∈ s, c i • f i) ≤
+          ∑ i ∈ s, |c i| * localIntrinsicHolderSeminorm B Ω K θ a (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    have h0 := inLocalIntrinsicHolder_zero B Ω hθ ha
+    exact ⟨h0.1, fun K _ _ _ ↦ (h0.2 K).1.le⟩
+  | insert i s hi ih =>
+    simp only [Finset.sum_insert hi]
+    have hfi := hf i (Finset.mem_insert_self i s)
+    obtain ⟨hs_reg, hs_sem⟩ := ih fun m hm ↦ hf m (Finset.mem_insert_of_mem hm)
+    have hci := inLocalIntrinsicHolder_smul hΩ (c i) hfi
+    refine ⟨inLocalIntrinsicHolder_add hΩ hci hs_reg, fun K hK hKne hKΩ ↦ ?_⟩
+    have hadd := localIntrinsicHolderSeminorm_add_le hΩ hK hKne hKΩ hci hs_reg
+    rw [localIntrinsicHolderSeminorm_smul hΩ hK hKne hKΩ (c i) hfi] at hadd
+    exact hadd.trans (add_le_add le_rfl (hs_sem K hK hKne hKΩ))
+
+/-- Homogeneous single-step spatial derivative identity and seminorm bound for arbitrary
+rank-$d$ non-degenerate drift $B$ with $B_{22} = 0$: for $\delta > 1 + \vartheta$,
+$\|X_{B, j} u\|_{C^{\delta - (1 + \vartheta)}(K)} \le C_B \|u\|_{C^\delta(K)}$ with
+$C_B = 1 + 2 \sum_{j, i} |(B_{12}^{-1} e_j)_i|$ independent of $u, K, \Omega, \vartheta, \delta$. -/
+theorem step_XBi_homogeneous_of_IH_loc {B : BlockDrift d} (hB : B.NonDegenerate)
+    (h22 : B.B₂₂ = 0) {Ω : Set (KolmogorovGroup B.toCLM)} (hΩ : IsOpen Ω)
+    {θ δ : ℝ} (hθ : 0 < θ) (hδ : 1 + θ < δ)
+    (hIH : ∀ {a : ℝ}, 0 < a → a ≤ δ - (1 + θ) →
+      (∀ {f : KolmogorovGroup B.toCLM → ℝ},
+        InLocalIntrinsicHolder B Ω θ a f → LocalPart1Qual B Ω θ a f) ∧
+      (∀ (K : Set (KolmogorovGroup B.toCLM)), IsCompact K → K.Nonempty → K ⊆ Ω →
+        ∀ γ : Fin d → ℕ, (1 + θ) * (multiNorm γ : ℝ) < a → ∃ C_γ ≥ (1 : ℝ),
+          ∀ {f : KolmogorovGroup B.toCLM → ℝ}, InLocalIntrinsicHolder B Ω θ a f →
+            localInhomogeneousNorm B Ω K θ (a - (1 + θ) * (multiNorm γ : ℝ)) (partialXB B γ f) ≤
+              C_γ * localInhomogeneousNorm B Ω K θ a f))
+    {u : KolmogorovGroup B.toCLM → ℝ} (hu : InLocalIntrinsicHolder B Ω θ δ u) :
+    (∀ (j : Fin d), ∀ z ∈ Ω, XBiDifferentiableAt B j u z ∧
+      XBiDeriv B j u z = ∑ i : Fin d, (B.invB₁₂ hB (coordBasis j)).ofLp i *
+        (ZBiDeriv B i (YBDeriv B u) z - YBDeriv B (ZBiDeriv B i u) z)) ∧
+    (∀ j : Fin d, InLocalIntrinsicHolder B Ω θ (δ - (1 + θ)) (XBiDeriv B j u)) ∧
+    ∀ j : Fin d, ∀ K, IsCompact K → K.Nonempty → K ⊆ Ω →
+      localIntrinsicHolderSeminorm B Ω K θ (δ - (1 + θ)) (XBiDeriv B j u) ≤
+        (1 + 2 * ∑ j' : Fin d, ∑ i : Fin d, |(B.invB₁₂ hB (coordBasis j')).ofLp i|) *
+          localIntrinsicHolderSeminorm B Ω K θ δ u := by
+  obtain ⟨_, _, hstep⟩ := step_XBi_of_IH_loc hB hΩ hθ hδ hIH
+  obtain ⟨hdiff_g, hX_reg, _⟩ := hstep hu
+  have hB22_zero : ∀ i : Fin d, ∀ z : KolmogorovGroup B.toCLM,
+      ZBDeriv B (B.B₂₂ (coordBasis i)) u z = 0 := fun i z ↦ by
+    have h0 : B.B₂₂ (coordBasis i) = 0 := by simp [h22]
+    rw [h0, ZBDeriv_def]
+    have hconst : (fun τ : ℝ ↦ u (expZB B (0 : VecSpace d) τ z)) = fun _ ↦ u z :=
+      funext fun τ ↦ by congr 1; ext <;> simp
+    rw [hconst]; simp
+  have hdiff : ∀ (j : Fin d), ∀ z ∈ Ω, XBiDifferentiableAt B j u z ∧
+      XBiDeriv B j u z = ∑ i : Fin d, (B.invB₁₂ hB (coordBasis j)).ofLp i *
+        (ZBiDeriv B i (YBDeriv B u) z - YBDeriv B (ZBiDeriv B i u) z) := fun j z hz ↦ by
+    obtain ⟨hd, heq⟩ := hdiff_g j z hz
+    refine ⟨hd, heq.trans ?_⟩
+    simp_rw [hB22_zero, sub_zero]
+  have hY_step := localStepYB_of_theta_lt hθ (by linarith : θ < δ) hu
+  have hZ_step := localStepZBi_of_one_lt hθ (by linarith : 1 < δ) hu
+  have hZY := localStepZBi_of_one_lt hθ (by linarith : 1 < δ - θ) hY_step.2.1
+  have hYZ := fun i ↦ localStepYB_of_theta_lt hθ (by linarith : θ < δ - 1) (hZ_step.2.1 i)
+  have hrem_pos : 0 < δ - (1 + θ) := sub_pos.mpr hδ
+  refine ⟨hdiff, hX_reg, fun j K hK hKne hKΩ ↦ ?_⟩
+  let term_i : Fin d → KolmogorovGroup B.toCLM → ℝ := fun i ↦
+    ZBiDeriv B i (YBDeriv B u) + (-1 : ℝ) • YBDeriv B (ZBiDeriv B i u)
+  have hZY_reg : ∀ i : Fin d, InLocalIntrinsicHolder B Ω θ (δ - (1 + θ))
+      (ZBiDeriv B i (YBDeriv B u)) := fun i ↦ by
+    simpa only [show δ - θ - 1 = δ - (1 + θ) by ring] using hZY.2.1 i
+  have hYZ_reg : ∀ i : Fin d, InLocalIntrinsicHolder B Ω θ (δ - (1 + θ))
+      (YBDeriv B (ZBiDeriv B i u)) := fun i ↦ by
+    simpa only [show δ - 1 - θ = δ - (1 + θ) by ring] using (hYZ i).2.1
+  have hterm_reg : ∀ i ∈ Finset.univ, InLocalIntrinsicHolder B Ω θ (δ - (1 + θ)) (term_i i) :=
+    fun i _ ↦ inLocalIntrinsicHolder_add hΩ (hZY_reg i)
+      (inLocalIntrinsicHolder_smul hΩ (-1) (hYZ_reg i))
+  have hX_congr : Set.EqOn (XBiDeriv B j u)
+      (∑ i : Fin d, (B.invB₁₂ hB (coordBasis j)).ofLp i • term_i i) Ω := fun z hz ↦ by
+    rw [(hdiff j z hz).2]
+    simp only [Finset.sum_apply, Pi.smul_apply, Pi.add_apply, smul_eq_mul, term_i]
+    refine Finset.sum_congr rfl fun i _ ↦ by ring
+  rw [localIntrinsicHolderSeminorm_congrOn hΩ hKΩ hθ hrem_pos hX_congr]
+  have hlin := (localIntrinsicHolderSeminorm_lincomb_finset hΩ hθ hrem_pos Finset.univ
+    (fun i ↦ (B.invB₁₂ hB (coordBasis j)).ofLp i) term_i hterm_reg).2 K hK hKne hKΩ
+  have hterm_le : ∀ i : Fin d, localIntrinsicHolderSeminorm B Ω K θ (δ - (1 + θ)) (term_i i) ≤
+      2 * localIntrinsicHolderSeminorm B Ω K θ δ u := fun i ↦ by
+    have hadd := localIntrinsicHolderSeminorm_add_le hΩ hK hKne hKΩ (hZY_reg i)
+      (inLocalIntrinsicHolder_smul hΩ (-1) (hYZ_reg i))
+    rw [localIntrinsicHolderSeminorm_smul hΩ hK hKne hKΩ (-1) (hYZ_reg i), abs_neg, abs_one,
+      one_mul] at hadd
+    have hzy_le : localIntrinsicHolderSeminorm B Ω K θ (δ - (1 + θ))
+        (ZBiDeriv B i (YBDeriv B u)) ≤ localIntrinsicHolderSeminorm B Ω K θ δ u := by
+      have h1 := (Finset.single_le_sum (fun m _ ↦ localIntrinsicHolderSeminorm_nonneg B Ω K θ
+        (δ - θ - 1) (ZBiDeriv B m (YBDeriv B u))) (Finset.mem_univ i)).trans (hZY.2.2.1 K)
+      rw [show δ - θ - 1 = δ - (1 + θ) by ring] at h1
+      exact h1.trans (hY_step.2.2.1 K)
+    have hyz_le : localIntrinsicHolderSeminorm B Ω K θ (δ - (1 + θ))
+        (YBDeriv B (ZBiDeriv B i u)) ≤ localIntrinsicHolderSeminorm B Ω K θ δ u := by
+      have h1 : localIntrinsicHolderSeminorm B Ω K θ (δ - (1 + θ))
+          (YBDeriv B (ZBiDeriv B i u)) ≤
+          localIntrinsicHolderSeminorm B Ω K θ (δ - 1) (ZBiDeriv B i u) := by
+        simpa only [show δ - 1 - θ = δ - (1 + θ) by ring] using (hYZ i).2.2.1 K
+      have h2 := (Finset.single_le_sum (fun m _ ↦ localIntrinsicHolderSeminorm_nonneg B Ω K θ
+        (δ - 1) (ZBiDeriv B m u)) (Finset.mem_univ i)).trans (hZ_step.2.2.1 K)
+      exact h1.trans h2
+    exact hadd.trans (by linarith)
+  have hsum_le : ∑ i : Fin d, |(B.invB₁₂ hB (coordBasis j)).ofLp i| *
+        localIntrinsicHolderSeminorm B Ω K θ (δ - (1 + θ)) (term_i i) ≤
+      (2 * ∑ i : Fin d, |(B.invB₁₂ hB (coordBasis j)).ofLp i|) *
+        localIntrinsicHolderSeminorm B Ω K θ δ u := by
+    calc ∑ i : Fin d, |(B.invB₁₂ hB (coordBasis j)).ofLp i| *
+          localIntrinsicHolderSeminorm B Ω K θ (δ - (1 + θ)) (term_i i)
+      _ ≤ ∑ i : Fin d, |(B.invB₁₂ hB (coordBasis j)).ofLp i| *
+            (2 * localIntrinsicHolderSeminorm B Ω K θ δ u) :=
+          Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (hterm_le i) (abs_nonneg _)
+      _ = (2 * ∑ i : Fin d, |(B.invB₁₂ hB (coordBasis j)).ofLp i|) *
+            localIntrinsicHolderSeminorm B Ω K θ δ u := by
+          rw [← Finset.sum_mul]; ring
+  have hsingle : 2 * ∑ i : Fin d, |(B.invB₁₂ hB (coordBasis j)).ofLp i| ≤
+      1 + 2 * ∑ j' : Fin d, ∑ i : Fin d, |(B.invB₁₂ hB (coordBasis j')).ofLp i| := by
+    have hle := Finset.single_le_sum
+      (f := fun j' : Fin d ↦ ∑ i : Fin d, |(B.invB₁₂ hB (coordBasis j')).ofLp i|)
+      (fun j' _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ j)
+    linarith
+  exact hlin.trans (hsum_le.trans (mul_le_mul_of_nonneg_right hsingle
+    (localIntrinsicHolderSeminorm_nonneg _ _ _ _ _ _)))
+
+/-- Homogeneous Part-1 characterization for arbitrary invertible $B_{12}$ with
+$B_{11} = B_{21} = B_{22} = 0$: there exists $C \ge 1$ depending only on $B_{12}, d, \vartheta,
+\alpha$ such that every $u \in C^\alpha(\Omega)$ satisfies the homogeneous-seminorm bound
+$\|Y_B^k \partial_v^\beta \partial_x^\gamma u\|_{C^{\alpha - \deg}(K)} \le C \|u\|_{C^\alpha(K)}$
+on every compact nonempty $K \subseteq \Omega$. -/
+theorem localIntrinsicHolder_homogeneous_characterization {B : BlockDrift d}
+    (hB : B.NonDegenerate) (_h11 : B.B₁₁ = 0) (_h21 : B.B₂₁ = 0) (h22 : B.B₂₂ = 0)
+    {Ω : Set (KolmogorovGroup B.toCLM)} (hΩ : IsOpen Ω) {θ α : ℝ} (hθ : 0 < θ) (hα : 0 < α) :
+    ∃ C ≥ (1 : ℝ), ∀ {u : KolmogorovGroup B.toCLM → ℝ}, InLocalIntrinsicHolder B Ω θ α u →
+      ∀ (k : ℕ) (γ β : Fin d → ℕ), homDeg θ k γ β < α →
+        localMixedDerivExists B Ω k γ β u ∧
+          InLocalIntrinsicHolder B Ω θ (α - homDeg θ k γ β) (mixedDerivB B k γ β u) ∧
+          ∀ K, IsCompact K → K.Nonempty → K ⊆ Ω →
+            localIntrinsicHolderSeminorm B Ω K θ (α - homDeg θ k γ β) (mixedDerivB B k γ β u) ≤
+              C * localIntrinsicHolderSeminorm B Ω K θ α u := by
+  let C_step : ℝ := 1 + 2 * ∑ j' : Fin d, ∑ i : Fin d, |(B.invB₁₂ hB (coordBasis j')).ofLp i|
+  have hC1 : 1 ≤ C_step := by
+    dsimp [C_step]
+    have hnn : 0 ≤ ∑ j' : Fin d, ∑ i : Fin d, |(B.invB₁₂ hB (coordBasis j')).ofLp i| :=
+      Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+    linarith
+  let C : ℝ := C_step ^ (Nat.floor (α / (1 + θ)))
+  have hC_ge1 : 1 ≤ C := one_le_pow₀ hC1
+  refine ⟨C, hC_ge1, fun {u} hu k γ β hdeg ↦ ?_⟩
+  obtain ⟨hex, hreg⟩ :=
+    (localPart1Qual_iff B Ω θ α u).mp (localPart1Qual_of_inLocalIntrinsicHolder hB hΩ hθ hα hu)
+      k γ β hdeg
+  refine ⟨hex, hreg, fun K hK hKne hKΩ ↦ ?_⟩
+  have hγ_lt : (1 + θ) * (multiNorm γ : ℝ) < α := by
+    have : 0 ≤ θ * (k : ℝ) := by positivity
+    have : 0 ≤ (multiNorm β : ℝ) := Nat.cast_nonneg _
+    rw [homDeg_apply] at hdeg; linarith
+  have hX_reg : InLocalIntrinsicHolder B Ω θ (α - (1 + θ) * (multiNorm γ : ℝ))
+      (partialXB B γ u) :=
+    ((localSpatialPart1Qual_iff B Ω θ α u).mp
+      (localPart1Qual_of_inLocalIntrinsicHolder hB hΩ hθ hα hu).spatialPart1 γ hγ_lt).2
+  have hX_sem : localIntrinsicHolderSeminorm B Ω K θ (α - (1 + θ) * (multiNorm γ : ℝ))
+      (partialXB B γ u) ≤ C * localIntrinsicHolderSeminorm B Ω K θ α u := by
+    have hstep_bd := partialXB_homogeneous_seminorm_le_of_step_on hθ hC1
+      (fun {f δ} h1 _ hf ↦ by
+        have hIH : ∀ {b : ℝ}, 0 < b → b ≤ δ - (1 + θ) →
+            (∀ {g : KolmogorovGroup B.toCLM → ℝ},
+              InLocalIntrinsicHolder B Ω θ b g → LocalPart1Qual B Ω θ b g) ∧
+            (∀ (K' : Set (KolmogorovGroup B.toCLM)), IsCompact K' → K'.Nonempty → K' ⊆ Ω →
+              ∀ γ' : Fin d → ℕ, (1 + θ) * (multiNorm γ' : ℝ) < b → ∃ C_γ ≥ (1 : ℝ),
+                ∀ {g : KolmogorovGroup B.toCLM → ℝ}, InLocalIntrinsicHolder B Ω θ b g →
+                  localInhomogeneousNorm B Ω K' θ (b - (1 + θ) * (multiNorm γ' : ℝ))
+                    (partialXB B γ' g) ≤
+                  C_γ * localInhomogeneousNorm B Ω K' θ b g) := by
+          intro b hb _
+          obtain ⟨hp_b, hx_b⟩ :=
+            localPart1_induction_aux_loc hB hΩ hθ (Nat.ceil (b / (1 + θ))) b hb le_rfl
+          exact ⟨hp_b, fun K' hK' hK'ne hK'Ω γ' hγ' ↦
+            let ⟨C_γ, hCγ, hs⟩ := hx_b γ' hγ'
+            ⟨C_γ, hCγ, fun hg ↦ (hs hg).2.2 K' hK' hK'ne hK'Ω⟩⟩
+        obtain ⟨_, hXg_reg, hXg_sem⟩ := step_XBi_homogeneous_of_IH_loc hB h22 hΩ hθ h1 hIH hf
+        exact ⟨hXg_reg, hXg_sem⟩)
+      hu hγ_lt K hK hKne hKΩ
+    have hmn_le : multiNorm γ ≤ Nat.floor (α / (1 + θ)) := by
+      refine Nat.le_floor ?_
+      exact ((lt_div_iff₀' (by linarith : 0 < 1 + θ)).mpr hγ_lt).le
+    have hpow_le : C_step ^ (multiNorm γ) ≤ C :=
+      pow_right_mono₀ hC1 hmn_le
+    exact hstep_bd.trans (mul_le_mul_of_nonneg_right hpow_le
+      (localIntrinsicHolderSeminorm_nonneg _ _ _ _ _ _))
+  have hβ_lt : (multiNorm β : ℝ) < α - (1 + θ) * (multiNorm γ : ℝ) := by
+    have : 0 ≤ θ * (k : ℝ) := by positivity
+    rw [homDeg_apply] at hdeg; linarith
+  obtain ⟨_, hV_reg, hV_sem, _⟩ := localPartialVExists_of_inLocalIntrinsicHolder hθ hX_reg hβ_lt
+  have hk_lt : θ * (k : ℝ) < α - (1 + θ) * (multiNorm γ : ℝ) - (multiNorm β : ℝ) := by
+    rw [homDeg_apply] at hdeg; linarith
+  obtain ⟨_, _, hY_sem, _⟩ := localIterYExists_of_inLocalIntrinsicHolder hθ hV_reg hk_lt
+  have heq_exp : α - (1 + θ) * (multiNorm γ : ℝ) - (multiNorm β : ℝ) - θ * (k : ℝ) =
+      α - homDeg θ k γ β := by rw [homDeg_apply]; ring
+  rw [heq_exp] at hY_sem
+  rw [show mixedDerivB B k γ β u = iterYBDeriv B k (partialVB B β (partialXB B γ u)) from
+    funext fun z ↦ mixedDerivB_apply B k γ β u z]
+  exact ((hY_sem K).trans (hV_sem K)).trans hX_sem
+
+/-- Homogeneous Part-2 Taylor approximation for arbitrary invertible $B_{12}$ with
+$B_{11} = B_{21} = B_{22} = 0$: around every $\zeta_0 \in \Omega$, there exist bounded domains
+$U, \Omega_0$ and $c > 0$ independent of $u$ with
+$|u(z) - T_\alpha u(z_0; z)| \le c \|u\|_{C^\alpha(\overline{\Omega_0})}
+\|z_0^{-1} \circ z\|_\vartheta^\alpha$ using only the homogeneous seminorm. -/
+theorem localTaylor_homogeneous_bound {B : BlockDrift d}
+    (hB : B.NonDegenerate) (h11 : B.B₁₁ = 0) (h21 : B.B₂₁ = 0) (h22 : B.B₂₂ = 0)
+    {Ω : Set (KolmogorovGroup B.toCLM)} (hΩ : IsOpen Ω)
+    (ζ₀ : KolmogorovGroup B.toCLM) (hζ₀ : ζ₀ ∈ Ω)
+    {θ α : ℝ} (hθ : 0 < θ) (hα : 0 < α) :
+    ∃ (U Ω₀ : Set (KolmogorovGroup B.toCLM)),
+      IsOpen U ∧ IsOpen Ω₀ ∧ IsConnected U ∧ IsConnected Ω₀ ∧
+      ζ₀ ∈ U ∧ closure U ⊆ Ω₀ ∧ IsCompact (closure Ω₀) ∧ closure Ω₀ ⊆ Ω ∧
+      ∃ c > 0, ∀ {u : KolmogorovGroup B.toCLM → ℝ}, InLocalIntrinsicHolder B Ω θ α u →
+        ∀ z₀ ∈ U, ∀ z ∈ U,
+          |u z - intrinsicTaylorPolyB B θ α u z₀ z| ≤
+            c * localIntrinsicHolderSeminorm B Ω (closure Ω₀) θ α u *
+              quasiDistB θ B z z₀ ^ α := by
+  obtain ⟨C, hC1, hchar⟩ :=
+    localIntrinsicHolder_homogeneous_characterization hB h11 h21 h22 hΩ hθ hα
+  have hC0 : 0 ≤ C := zero_le_one.trans hC1
+  obtain ⟨U, Ω₀, hUo, hΩ₀o, hUc, hΩ₀c, hζ₀U, hUΩ₀, hclK, hclΩ, c, hc, hbd⟩ :=
+    localTaylor_homogeneous_of_part1_nbhd hB h11 h21 h22 hΩ ζ₀ hζ₀ hθ hα
+      fun K hK hKne hKΩ γ hγ ↦ by
+        refine ⟨C, hC0, fun {u} hu ↦ ?_⟩
+        have hdeg0 : homDeg θ 0 γ 0 < α := by simpa [homDeg_apply, multiNorm_apply] using hγ
+        have hch := (hchar hu 0 γ 0 hdeg0).2.2 K hK hKne hKΩ
+        have hmd : mixedDerivB B 0 γ 0 u = partialXB B γ u := by
+          ext z; rw [mixedDerivB_apply, iterYBDeriv_zero, partialVB_zero_idx]
+        have hdeg0_eq : homDeg θ 0 γ 0 = (1 + θ) * (multiNorm γ : ℝ) := by
+          simp [homDeg_apply, multiNorm_apply]
+        rwa [hmd, hdeg0_eq] at hch
   exact ⟨U, Ω₀, hUo, hΩ₀o, hUc, hΩ₀c, hζ₀U, hUΩ₀, hclK, hclΩ, c, hc,
     fun {u} hu z₀ hz₀ z hz ↦
       hbd hu (localPart1Qual_of_inLocalIntrinsicHolder hB hΩ hθ hα hu) z₀ hz₀ z hz⟩
@@ -583,7 +833,7 @@ $B = \mathrm{langevinBlockDrift}(1, 1)$ ($B_{22} = I_1 \ne 0$), connected open $
 connected open $\Omega_0$, $K = \overline{\Omega_0} \subseteq \Omega$, and
 $u(t, x, v) = (x_0 - v_0)^2 \in C^{5/2}(\Omega)$, $\|u\|_{C^{5/2}(K)} = 0$ while
 $\|X_{B, 0} u\|_{C^{1/2}(K)} > 0$, refuting the literal homogeneous-seminorm estimate in
-Theorem `5.3` (`th:main_loc`). -/
+Theorem `16` (`th:main_loc`). -/
 theorem erratum_th_main_loc_part1_counterexample :
     ∃ (B : BlockDrift 1) (_hB : B.NonDegenerate)
       (Ω Ω₀ K : Set (KolmogorovGroup B.toCLM)) (_hΩ : IsOpen Ω) (_hΩc : IsConnected Ω)
@@ -665,7 +915,7 @@ $B = \mathrm{langevinBlockDrift}(1, 1)$, connected open $\Omega$, and
 $u(t, x, v) = (x_0 - v_0)^2$, on every open neighborhood $U$ of $1$ and every $\Omega_0$,
 $T_{5/2} u(1; z) = 0$ along spatial perturbations $z = (0, (\varepsilon e_0, 0)) \in U$ while
 $u(z) = \varepsilon^2 > 0$ and $\|u\|_{C^{5/2}(\overline{\Omega_0})} = 0$, refuting the literal
-homogeneous-seminorm Taylor bound in Theorem `5.3` (`th:main_loc`). -/
+homogeneous-seminorm Taylor bound in Theorem `16` (`th:main_loc`). -/
 theorem erratum_th_main_loc_taylor_counterexample :
     ∃ (B : BlockDrift 1) (_hB : B.NonDegenerate)
       (Ω : Set (KolmogorovGroup B.toCLM)) (_hΩ : IsOpen Ω) (_hΩc : IsConnected Ω)
@@ -778,5 +1028,363 @@ theorem exists_nontrivial_inLocalIntrinsicHolder_langevin :
     rwa [hval] at hpt
   exact ⟨langevinBlockDrift_nonDegenerate 1 1, hB22, isCompact_singleton,
     Set.singleton_nonempty z₀, langevinCounterU, hu_reg, by linarith⟩
+
+private def homCounterB : BlockDrift 1 where
+  B₁₁ := 0
+  B₁₂ := ((1 / 10 : ℝ) • ContinuousLinearMap.id ℝ (VecSpace 1))
+  B₂₁ := 0
+  B₂₂ := 0
+
+private lemma homCounterB_nonDegenerate : homCounterB.NonDegenerate := by
+  rw [BlockDrift.nonDegenerate_def]
+  have htop : LinearMap.range homCounterB.B₁₂.toLinearMap = ⊤ := by
+    rw [eq_top_iff]; intro v _
+    refine ⟨(10 : ℝ) • v, ?_⟩
+    change ((1 / 10 : ℝ) • ContinuousLinearMap.id ℝ (VecSpace 1)) ((10 : ℝ) • v) = v
+    simp [smul_smul]
+  rw [htop, finrank_top, finrank_euclideanSpace_fin]
+
+private lemma homCounterB_expYB (τ : ℝ) (z : KolmogorovGroup homCounterB.toCLM) :
+    expYB homCounterB τ z = ⟨z.t + τ, (z.ξ.1 + ((1 / 10 : ℝ) * τ) • z.ξ.2, z.ξ.2)⟩ := by
+  have hsq : homCounterB.toCLM ^ 2 = 0 :=
+    ContinuousLinearMap.ext fun p ↦ by simp [pow_two, BlockDrift.toCLM_apply, homCounterB]
+  have hexp : NormedSpace.exp (τ • homCounterB.toCLM) = 1 + τ • homCounterB.toCLM := by
+    have hsum : Summable (fun n : ℕ ↦ (n.factorial : ℝ)⁻¹ • ((τ • homCounterB.toCLM) ^ n)) := by
+      refine Summable.of_norm_bounded_eventually_nat
+        (Real.summable_pow_div_factorial ‖τ • homCounterB.toCLM‖)
+        (Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩)
+      rw [norm_smul, Real.norm_eq_abs, abs_inv, Nat.abs_cast, div_eq_inv_mul]
+      exact mul_le_mul_of_nonneg_left (norm_pow_le' _ hn) (by positivity)
+    rw [congrFun (NormedSpace.exp_eq_tsum ℝ) (τ • homCounterB.toCLM)]
+    have hsplit := hsum.sum_add_tsum_nat_add 2
+    have hterm : ∀ n : ℕ, ((n + 2).factorial : ℝ)⁻¹ • ((τ • homCounterB.toCLM) ^ (n + 2)) =
+        0 := fun n ↦ by
+      have hpow : homCounterB.toCLM ^ (n + 2) = 0 := by
+        rw [add_comm, pow_add, hsq, zero_mul]
+      rw [smul_pow, hpow, smul_zero, smul_zero]
+    have hrest : (∑' n : ℕ, ((n + 2).factorial : ℝ)⁻¹ • ((τ • homCounterB.toCLM) ^ (n + 2))) =
+        0 := (tsum_congr hterm).trans tsum_zero
+    rw [← hsplit, hrest, add_zero, Finset.sum_range_succ, Finset.sum_range_one]
+    simp
+  rw [expYB_def, hexp]
+  congr 1
+  ext <;> simp [BlockDrift.toCLM_apply, homCounterB, smul_smul, mul_comm]
+
+private def homCounterU (z : KolmogorovGroup homCounterB.toCLM) : ℝ :=
+  (z.ξ.1.ofLp 0) ^ 2
+
+/-- For arbitrary invertible $B_{12}$ with $B_{11} = B_{21} = B_{22} = 0$, the literal constant-$1$
+homogeneous seminorm inequality of `th:main_loc` (`eq:maintheorem_part1_loc`) fails when
+$B_{12} \neq I_d$: for $d = 1$, $B_{12} = \frac{1}{10} I_1$, $\vartheta = 1$, $\alpha = 5/2$,
+$K = \{\langle 0, (0, e_0) \rangle\}$, and $u(t, x, v) = x_0^2$, we have
+$\|u\|_{C^{5/2}(K)} \le \frac{8}{100} < \frac{10}{100} \le \|X_{B, 0} u\|_{C^{1/2}(K)}$,
+confirming that the drift-dependent constant $C \ge 1$ in
+`localIntrinsicHolder_homogeneous_characterization` is strictly needed whenever $B_{12} \neq I_d$.
+-/
+theorem erratum_th_main_loc_const_one_B12_counterexample :
+    ∃ (B : BlockDrift 1) (_hB : B.NonDegenerate)
+      (_h11 : B.B₁₁ = 0) (_h21 : B.B₂₁ = 0) (_h22 : B.B₂₂ = 0)
+      (Ω K : Set (KolmogorovGroup B.toCLM)) (_hΩ : IsOpen Ω)
+      (_hK : IsCompact K) (_hKne : K.Nonempty) (_hKΩ : K ⊆ Ω)
+      (θ α : ℝ) (_hθ : 0 < θ) (_hα : 0 < α)
+      (u : KolmogorovGroup B.toCLM → ℝ) (_hu : InLocalIntrinsicHolder B Ω θ α u)
+      (k : ℕ) (γ β : Fin 1 → ℕ) (_hdeg : homDeg θ k γ β < α),
+      localIntrinsicHolderSeminorm B Ω K θ α u <
+        localIntrinsicHolderSeminorm B Ω K θ (α - homDeg θ k γ β) (mixedDerivB B k γ β u) := by
+  let B := homCounterB
+  let z₀ : KolmogorovGroup B.toCLM := ⟨0, (0, EuclideanSpace.single 0 1)⟩
+  let K : Set (KolmogorovGroup B.toCLM) := {z₀}
+  let c : ℝ := 1 / 10
+  let u1 : KolmogorovGroup B.toCLM → ℝ := fun z ↦ 2 * c * z.ξ.1.ofLp 0 * z.ξ.2.ofLp 0
+  let u2 : KolmogorovGroup B.toCLM → ℝ := fun z ↦ 2 * c ^ 2 * (z.ξ.2.ofLp 0) ^ 2
+  let u3 : KolmogorovGroup B.toCLM → ℝ := fun z ↦ 2 * c * z.ξ.1.ofLp 0
+  have hYu : ∀ z, YBDifferentiableAt B homCounterU z ∧ YBDeriv B homCounterU z = u1 z := fun z ↦ by
+    have hfun : (fun τ : ℝ ↦ homCounterU (expYB B τ z)) =
+        fun τ ↦ (z.ξ.1.ofLp 0 + c * τ * z.ξ.2.ofLp 0) ^ 2 := funext fun τ ↦ by
+      dsimp only [B, homCounterU]
+      rw [homCounterB_expYB]
+      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, c]
+    have hd : HasDerivAt (fun τ : ℝ ↦ (z.ξ.1.ofLp 0 + c * τ * z.ξ.2.ofLp 0) ^ 2) (u1 z) 0 := by
+      have hlin : HasDerivAt (fun τ : ℝ ↦ z.ξ.1.ofLp 0 + (c * z.ξ.2.ofLp 0) * τ)
+          (c * z.ξ.2.ofLp 0) 0 := by
+        simpa using ((hasDerivAt_id (0 : ℝ)).const_mul (c * z.ξ.2.ofLp 0)).const_add
+          (z.ξ.1.ofLp 0)
+      have hpow := hlin.fun_pow 2
+      have heq_f : (fun τ : ℝ ↦ (z.ξ.1.ofLp 0 + c * τ * z.ξ.2.ofLp 0) ^ 2) =
+          (fun τ ↦ (z.ξ.1.ofLp 0 + (c * z.ξ.2.ofLp 0) * τ) ^ 2) := funext fun τ ↦ by ring
+      rw [heq_f]
+      convert hpow using 1
+      simp only [mul_zero, add_zero, u1]; ring
+    refine ⟨(yBDifferentiableAt_def B homCounterU z).mpr (hfun ▸ hd.differentiableAt), ?_⟩
+    rw [YBDeriv_def, hfun, hd.deriv]
+  have hZu : ∀ z, ZBiDifferentiableAt B 0 homCounterU z ∧ ZBiDeriv B 0 homCounterU z = 0 :=
+    fun z ↦ by
+      have hfun : (fun τ : ℝ ↦ homCounterU (expZB B (coordBasis 0) τ z)) = fun _ ↦ homCounterU z :=
+        funext fun τ ↦ by simp [homCounterU, expZB_ξ]
+      refine ⟨(zBiDifferentiableAt_def B 0 homCounterU z).mpr
+        (hfun ▸ differentiableAt_const (homCounterU z)), ?_⟩
+      rw [ZBiDeriv_apply, ZBDeriv_def, hfun, deriv_const]
+  have hYu1 : ∀ z, YBDifferentiableAt B u1 z ∧ YBDeriv B u1 z = u2 z := fun z ↦ by
+    have hfun : (fun τ : ℝ ↦ u1 (expYB B τ z)) =
+        fun τ ↦ 2 * c * z.ξ.1.ofLp 0 * z.ξ.2.ofLp 0 + 2 * c ^ 2 * (z.ξ.2.ofLp 0) ^ 2 * τ :=
+      funext fun τ ↦ by
+        dsimp only [B, u1]
+        rw [homCounterB_expYB]
+        simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, c]; ring
+    have hd : HasDerivAt
+        (fun τ : ℝ ↦ 2 * c * z.ξ.1.ofLp 0 * z.ξ.2.ofLp 0 + 2 * c ^ 2 * (z.ξ.2.ofLp 0) ^ 2 * τ)
+        (u2 z) 0 := by
+      simpa [u2] using
+        ((hasDerivAt_id (0 : ℝ)).const_mul (2 * c ^ 2 * (z.ξ.2.ofLp 0) ^ 2)).const_add
+          (2 * c * z.ξ.1.ofLp 0 * z.ξ.2.ofLp 0)
+    refine ⟨(yBDifferentiableAt_def B u1 z).mpr (hfun ▸ hd.differentiableAt), ?_⟩
+    rw [YBDeriv_def, hfun, hd.deriv]
+  have hZu1 : ∀ z, ZBiDifferentiableAt B 0 u1 z ∧ ZBiDeriv B 0 u1 z = u3 z := fun z ↦ by
+    have hfun : (fun τ : ℝ ↦ u1 (expZB B (coordBasis 0) τ z)) =
+        fun τ ↦ 2 * c * z.ξ.1.ofLp 0 * z.ξ.2.ofLp 0 + 2 * c * z.ξ.1.ofLp 0 * τ :=
+      funext fun τ ↦ by
+        simp only [u1, expZB_ξ, PiLp.add_apply, PiLp.smul_apply, coordBasis_apply, ↓reduceIte,
+          smul_eq_mul, mul_one]; ring
+    have hd : HasDerivAt
+        (fun τ : ℝ ↦ 2 * c * z.ξ.1.ofLp 0 * z.ξ.2.ofLp 0 + 2 * c * z.ξ.1.ofLp 0 * τ)
+        (u3 z) 0 := by
+      simpa [u3] using
+        ((hasDerivAt_id (0 : ℝ)).const_mul (2 * c * z.ξ.1.ofLp 0)).const_add
+          (2 * c * z.ξ.1.ofLp 0 * z.ξ.2.ofLp 0)
+    refine ⟨(zBiDifferentiableAt_def B 0 u1 z).mpr (hfun ▸ hd.differentiableAt), ?_⟩
+    rw [ZBiDeriv_apply, ZBDeriv_def, hfun, hd.deriv]
+  have hYu_eq : YBDeriv B homCounterU = u1 := funext fun z ↦ (hYu z).2
+  have hZu_eq : ZBiDeriv B 0 homCounterU = 0 := funext fun z ↦ (hZu z).2
+  have hYu1_eq : YBDeriv B u1 = u2 := funext fun z ↦ (hYu1 z).2
+  have hZu1_eq : ZBiDeriv B 0 u1 = u3 := funext fun z ↦ (hZu1 z).2
+  have hExit : domainExitRadius B Set.univ K = 1 :=
+    domainExitRadius_univ B (Set.singleton_nonempty z₀)
+  have hbdd_u2Y : InLocalYHolder B Set.univ 1 (1 / 2) u2 ∧
+      localYHolderSeminorm B Set.univ K 1 (1 / 2) u2 = 0 := by
+    have hfl : ∀ K' : Set (KolmogorovGroup B.toCLM),
+        {r : ℝ | ∃ z ∈ K', ∃ τ : ℝ, 0 < |τ| ∧ |τ| < domainExitRadius B Set.univ K' ∧
+          r = |u2 (expYB B τ z) - u2 z| / |τ| ^ ((1 / 2 : ℝ) / 1)} ⊆ {0} := by
+      rintro K' _ ⟨z, _, τ, _, _, rfl⟩
+      dsimp only [B, u2]; rw [homCounterB_expYB]; simp
+    refine ⟨(inLocalYHolder_def B Set.univ 1 (1 / 2) u2).mpr fun K' _ _ _ ↦
+        ⟨0, fun r hr ↦ by rw [Set.mem_singleton_iff.mp (hfl K' hr)]⟩, ?_⟩
+    rw [localYHolderSeminorm_def]
+    exact le_antisymm (Real.sSup_le (fun r hr ↦ by rw [Set.mem_singleton_iff.mp (hfl K hr)]) le_rfl)
+      (Real.sSup_nonneg (by rintro _ ⟨_, _, _, _, _, rfl⟩; positivity))
+  have hbdd_u2Z : InLocalZHolder B Set.univ 0 (1 / 2) u2 ∧
+      localZHolderSeminorm B Set.univ K 0 (1 / 2) u2 ≤ 6 * c ^ 2 := by
+    have hdiff : ∀ z : KolmogorovGroup B.toCLM, ∀ τ : ℝ,
+        |u2 (expZB B (coordBasis 0) τ z) - u2 z| =
+          2 * c ^ 2 * |τ| * |2 * z.ξ.2.ofLp 0 + τ| := fun z τ ↦ by
+      have heq : u2 (expZB B (coordBasis 0) τ z) - u2 z =
+          2 * c ^ 2 * τ * (2 * z.ξ.2.ofLp 0 + τ) := by
+        simp only [u2, expZB_ξ, PiLp.add_apply, PiLp.smul_apply, coordBasis_apply, ↓reduceIte,
+          smul_eq_mul, mul_one]; ring
+      rw [heq, abs_mul, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * c ^ 2)]
+    have hbdd : InLocalZHolder B Set.univ 0 (1 / 2) u2 := by
+      rw [inLocalZHolder_def]
+      intro K' hK' hK'ne _
+      have hξ := hK'.bddAbove_image (continuous_kolmogorovGroup_ξ B.toCLM).continuousOn.norm
+      let M : ℝ := sSup ((fun z : KolmogorovGroup B.toCLM ↦ ‖z.ξ‖) '' K')
+      refine ⟨2 * c ^ 2 * (2 * M + 1), ?_⟩
+      rintro r ⟨z, hz, τ, hτ0, hτlt, rfl⟩
+      have hτ1 : |τ| ≤ 1 := hτlt.le.trans (domainExitRadius_univ B hK'ne).le
+      have hv_le : |z.ξ.2.ofLp 0| ≤ M :=
+        ((PiLp.norm_apply_le z.ξ.2 0).trans (norm_snd_le z.ξ)).trans (le_csSup hξ ⟨z, hz, rfl⟩)
+      have hfac1 : |2 * z.ξ.2.ofLp 0 + τ| ≤ 2 * M + 1 :=
+        (abs_add_le _ _).trans (by rw [abs_mul, abs_of_pos two_pos]; linarith)
+      have htau_half : |τ| / |τ| ^ (1 / 2 : ℝ) ≤ 1 := by
+        rw [div_le_one (Real.rpow_pos_of_pos hτ0 _)]
+        calc |τ| = |τ| ^ (1 : ℝ) := (Real.rpow_one _).symm
+          _ ≤ |τ| ^ (1 / 2 : ℝ) := Real.rpow_le_rpow_of_exponent_ge hτ0 hτ1 (by norm_num)
+      rw [hdiff z τ]
+      calc 2 * c ^ 2 * |τ| * |2 * z.ξ.2.ofLp 0 + τ| / |τ| ^ (1 / 2 : ℝ)
+          = 2 * c ^ 2 * ((|τ| / |τ| ^ (1 / 2 : ℝ)) * |2 * z.ξ.2.ofLp 0 + τ|) := by ring
+        _ ≤ 2 * c ^ 2 * (1 * (2 * M + 1)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul htau_half hfac1 (abs_nonneg _) zero_le_one)
+            (by positivity)
+        _ = 2 * c ^ 2 * (2 * M + 1) := by ring
+    refine ⟨hbdd, ?_⟩
+    rw [localZHolderSeminorm_def]
+    refine Real.sSup_le ?_ (by positivity)
+    rintro r ⟨z, hz, τ, hτ0, hτlt, rfl⟩
+    rw [Set.mem_singleton_iff.mp hz]
+    have hz0v : z₀.ξ.2.ofLp 0 = 1 := by simp [z₀]
+    have hτ1 : |τ| ≤ 1 := hτlt.le.trans hExit.le
+    have hfac1 : |2 * z₀.ξ.2.ofLp 0 + τ| ≤ 3 :=
+      (abs_add_le _ _).trans (by rw [hz0v]; norm_num; linarith)
+    have htau_half : |τ| / |τ| ^ (1 / 2 : ℝ) ≤ 1 := by
+      rw [div_le_one (Real.rpow_pos_of_pos hτ0 _)]
+      calc |τ| = |τ| ^ (1 : ℝ) := (Real.rpow_one _).symm
+        _ ≤ |τ| ^ (1 / 2 : ℝ) := Real.rpow_le_rpow_of_exponent_ge hτ0 hτ1 (by norm_num)
+    rw [hdiff z₀ τ]
+    calc 2 * c ^ 2 * |τ| * |2 * z₀.ξ.2.ofLp 0 + τ| / |τ| ^ (1 / 2 : ℝ)
+        = 2 * c ^ 2 * ((|τ| / |τ| ^ (1 / 2 : ℝ)) * |2 * z₀.ξ.2.ofLp 0 + τ|) := by ring
+      _ ≤ 2 * c ^ 2 * (1 * 3) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul htau_half hfac1 (abs_nonneg _) zero_le_one)
+          (by positivity)
+      _ = 6 * c ^ 2 := by ring
+  have hbdd_u3Y : InLocalYHolder B Set.univ 1 (1 / 2) u3 ∧
+      localYHolderSeminorm B Set.univ K 1 (1 / 2) u3 ≤ 2 * c ^ 2 := by
+    have hdiff : ∀ z : KolmogorovGroup B.toCLM, ∀ τ : ℝ,
+        |u3 (expYB B τ z) - u3 z| = 2 * c ^ 2 * |τ| * |z.ξ.2.ofLp 0| := fun z τ ↦ by
+      have heq : u3 (expYB B τ z) - u3 z = 2 * c ^ 2 * τ * z.ξ.2.ofLp 0 := by
+        dsimp only [B, u3]; rw [homCounterB_expYB]
+        simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, c]; ring
+      rw [heq, abs_mul, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * c ^ 2)]
+    have hbdd : InLocalYHolder B Set.univ 1 (1 / 2) u3 := by
+      rw [inLocalYHolder_def]
+      intro K' hK' hK'ne _
+      have hξ := hK'.bddAbove_image (continuous_kolmogorovGroup_ξ B.toCLM).continuousOn.norm
+      let M : ℝ := sSup ((fun z : KolmogorovGroup B.toCLM ↦ ‖z.ξ‖) '' K')
+      refine ⟨2 * c ^ 2 * M, ?_⟩
+      rintro r ⟨z, hz, τ, hτ0, hτlt, rfl⟩
+      have hτ1 : |τ| ≤ 1 := hτlt.le.trans (domainExitRadius_univ B hK'ne).le
+      have hv_le : |z.ξ.2.ofLp 0| ≤ M :=
+        ((PiLp.norm_apply_le z.ξ.2 0).trans (norm_snd_le z.ξ)).trans (le_csSup hξ ⟨z, hz, rfl⟩)
+      have htau_half : |τ| / |τ| ^ ((1 / 2 : ℝ) / 1) ≤ 1 := by
+        rw [div_one, div_le_one (Real.rpow_pos_of_pos hτ0 _)]
+        calc |τ| = |τ| ^ (1 : ℝ) := (Real.rpow_one _).symm
+          _ ≤ |τ| ^ (1 / 2 : ℝ) := Real.rpow_le_rpow_of_exponent_ge hτ0 hτ1 (by norm_num)
+      rw [hdiff z τ]
+      calc 2 * c ^ 2 * |τ| * |z.ξ.2.ofLp 0| / |τ| ^ ((1 / 2 : ℝ) / 1)
+          = 2 * c ^ 2 * ((|τ| / |τ| ^ ((1 / 2 : ℝ) / 1)) * |z.ξ.2.ofLp 0|) := by ring
+        _ ≤ 2 * c ^ 2 * (1 * M) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul htau_half hv_le (abs_nonneg _) zero_le_one)
+            (by positivity)
+        _ = 2 * c ^ 2 * M := by ring
+    refine ⟨hbdd, ?_⟩
+    rw [localYHolderSeminorm_def]
+    refine Real.sSup_le ?_ (by positivity)
+    rintro r ⟨z, hz, τ, hτ0, hτlt, rfl⟩
+    rw [Set.mem_singleton_iff.mp hz]
+    have hz0v : z₀.ξ.2.ofLp 0 = 1 := by simp [z₀]
+    have hτ1 : |τ| ≤ 1 := hτlt.le.trans hExit.le
+    have htau_half : |τ| / |τ| ^ ((1 / 2 : ℝ) / 1) ≤ 1 := by
+      rw [div_one, div_le_one (Real.rpow_pos_of_pos hτ0 _)]
+      calc |τ| = |τ| ^ (1 : ℝ) := (Real.rpow_one _).symm
+        _ ≤ |τ| ^ (1 / 2 : ℝ) := Real.rpow_le_rpow_of_exponent_ge hτ0 hτ1 (by norm_num)
+    rw [hdiff z₀ τ, hz0v, abs_one, mul_one]
+    calc 2 * c ^ 2 * |τ| / |τ| ^ ((1 / 2 : ℝ) / 1)
+        = 2 * c ^ 2 * (|τ| / |τ| ^ ((1 / 2 : ℝ) / 1)) := by ring
+      _ ≤ 2 * c ^ 2 * 1 := mul_le_mul_of_nonneg_left htau_half (by positivity)
+      _ = 2 * c ^ 2 := mul_one _
+  have hbdd_u3Z : InLocalZHolder B Set.univ 0 (1 / 2) u3 ∧
+      localZHolderSeminorm B Set.univ K 0 (1 / 2) u3 = 0 := by
+    have hfl : ∀ K' : Set (KolmogorovGroup B.toCLM),
+        {r : ℝ | ∃ z ∈ K', ∃ τ : ℝ, 0 < |τ| ∧ |τ| < domainExitRadius B Set.univ K' ∧
+          r = |u3 (expZB B (coordBasis 0) τ z) - u3 z| / |τ| ^ (1 / 2 : ℝ)} ⊆ {0} := by
+      rintro K' _ ⟨z, _, τ, _, _, rfl⟩
+      simp [u3, expZB_ξ]
+    refine ⟨(inLocalZHolder_def B Set.univ 0 (1 / 2) u3).mpr fun K' _ _ _ ↦
+        ⟨0, fun r hr ↦ by rw [Set.mem_singleton_iff.mp (hfl K' hr)]⟩, ?_⟩
+    rw [localZHolderSeminorm_def]
+    exact le_antisymm (Real.sSup_le (fun r hr ↦ by rw [Set.mem_singleton_iff.mp (hfl K hr)]) le_rfl)
+      (Real.sSup_nonneg (by rintro _ ⟨_, _, _, _, _, rfl⟩; positivity))
+  have hu2_reg : InLocalIntrinsicHolder B Set.univ 1 (1 / 2) u2 :=
+    (inLocalIntrinsicHolder_iff_le_min B Set.univ zero_lt_one (by norm_num)
+      (by norm_num : (1 / 2 : ℝ) ≤ min 1 1) u2).mpr
+      ⟨hbdd_u2Y.1, fun i ↦ Fin.eq_zero i ▸ hbdd_u2Z.1⟩
+  have hu3_reg : InLocalIntrinsicHolder B Set.univ 1 (1 / 2) u3 :=
+    (inLocalIntrinsicHolder_iff_le_min B Set.univ zero_lt_one (by norm_num)
+      (by norm_num : (1 / 2 : ℝ) ≤ min 1 1) u3).mpr
+      ⟨hbdd_u3Y.1, fun i ↦ Fin.eq_zero i ▸ hbdd_u3Z.1⟩
+  have hu1_reg : InLocalIntrinsicHolder B Set.univ 1 (3 / 2) u1 := by
+    rw [inLocalIntrinsicHolder_iff_gt_max B Set.univ zero_lt_one
+      (by norm_num : max (1 : ℝ) 1 < 3 / 2)]
+    refine ⟨fun z _ ↦ (yBDifferentiableAt_def B u1 z).mp (hYu1 z).1, ?_,
+      fun i z _ ↦ (zBiDifferentiableAt_def B i u1 z).mp (Fin.eq_zero i ▸ (hZu1 z).1), fun i ↦ ?_⟩
+    · rw [show (3 / 2 - 1 : ℝ) = 1 / 2 by norm_num, hYu1_eq]; exact hu2_reg
+    · obtain rfl := Fin.eq_zero i
+      rw [show (3 / 2 - 1 : ℝ) = 1 / 2 by norm_num, hZu1_eq]; exact hu3_reg
+  have hu_reg : InLocalIntrinsicHolder B Set.univ 1 (5 / 2) homCounterU := by
+    rw [inLocalIntrinsicHolder_iff_gt_max B Set.univ zero_lt_one
+      (by norm_num : max (1 : ℝ) 1 < 5 / 2)]
+    refine ⟨fun z _ ↦ (yBDifferentiableAt_def B homCounterU z).mp (hYu z).1, ?_,
+      fun i z _ ↦ (zBiDifferentiableAt_def B i homCounterU z).mp (Fin.eq_zero i ▸ (hZu z).1),
+      fun i ↦ ?_⟩
+    · rw [show (5 / 2 - 1 : ℝ) = 3 / 2 by norm_num, hYu_eq]; exact hu1_reg
+    · obtain rfl := Fin.eq_zero i
+      rw [show (5 / 2 - 1 : ℝ) = 3 / 2 by norm_num, hZu_eq]
+      exact (inLocalIntrinsicHolder_zero B Set.univ zero_lt_one (by norm_num)).1
+  have hsem_u : localIntrinsicHolderSeminorm B Set.univ K 1 (5 / 2) homCounterU ≤ 8 * c ^ 2 := by
+    rw [localIntrinsicHolderSeminorm_eq_gt_max B Set.univ K zero_lt_one
+        (by norm_num : max (1 : ℝ) 1 < 5 / 2),
+      show (5 / 2 - 1 : ℝ) = 3 / 2 by norm_num, hYu_eq,
+      Finset.univ_unique, Finset.sum_singleton, Fin.default_eq_zero, hZu_eq,
+      ((inLocalIntrinsicHolder_zero B Set.univ zero_lt_one (by norm_num)).2 K).1, add_zero,
+      localIntrinsicHolderSeminorm_eq_gt_max B Set.univ K zero_lt_one
+        (by norm_num : max (1 : ℝ) 1 < 3 / 2),
+      show (3 / 2 - 1 : ℝ) = 1 / 2 by norm_num, hYu1_eq,
+      Finset.univ_unique, Finset.sum_singleton, Fin.default_eq_zero, hZu1_eq,
+      localIntrinsicHolderSeminorm_eq_le_min B Set.univ K zero_lt_one (by norm_num)
+        (by norm_num : (1 / 2 : ℝ) ≤ min 1 1),
+      localIntrinsicHolderSeminorm_eq_le_min B Set.univ K zero_lt_one (by norm_num)
+        (by norm_num : (1 / 2 : ℝ) ≤ min 1 1)]
+    simp only [Finset.univ_unique, Finset.sum_singleton, Fin.default_eq_zero, hbdd_u2Y.2,
+      hbdd_u3Z.2, zero_add, add_zero]
+    linarith [hbdd_u2Z.2, hbdd_u3Y.2]
+  let γ : Fin 1 → ℕ := fun _ ↦ 1
+  have hdeg : homDeg (1 : ℝ) 0 γ 0 < 5 / 2 := by
+    simp [homDeg_apply, multiNorm_apply, γ]; norm_num
+  have hdeg_eq : (5 / 2 : ℝ) - homDeg 1 0 γ 0 = 1 / 2 := by
+    simp [homDeg_apply, multiNorm_apply, γ]; norm_num
+  have hX_eq : ∀ z : KolmogorovGroup B.toCLM,
+      XBiDeriv B 0 homCounterU z = 2 * z.ξ.1.ofLp 0 := fun z ↦ by
+    have hfun : (fun τ : ℝ ↦ homCounterU (expXB B (coordBasis 0) τ z)) =
+        fun τ ↦ (z.ξ.1.ofLp 0 + τ) ^ 2 := funext fun τ ↦ by
+      simp only [homCounterU, expXB_ξ, PiLp.add_apply, PiLp.smul_apply, coordBasis_apply,
+        ↓reduceIte, smul_eq_mul, mul_one]
+    have hd : HasDerivAt (fun τ : ℝ ↦ (z.ξ.1.ofLp 0 + τ) ^ 2) (2 * z.ξ.1.ofLp 0) 0 := by
+      have h1 : HasDerivAt (fun τ : ℝ ↦ z.ξ.1.ofLp 0 + τ) 1 0 := by
+        simpa using (hasDerivAt_id (0 : ℝ)).const_add (z.ξ.1.ofLp 0)
+      simpa using h1.fun_pow 2
+    rw [XBiDeriv_apply, XBDeriv_def, hfun, hd.deriv]
+  have hmd_eq : mixedDerivB B 0 γ 0 homCounterU = XBiDeriv B 0 homCounterU := by
+    ext z; rw [mixedDerivB_apply, iterYBDeriv_zero, partialVB_zero_idx, partialXB_single0_d1]
+  have hchar := (localIntrinsicHolder_homogeneous_characterization homCounterB_nonDegenerate rfl rfl
+    rfl isOpen_univ zero_lt_one (by norm_num : (0 : ℝ) < 5 / 2))
+  obtain ⟨_, _, hcs⟩ := hchar
+  obtain ⟨_, hmd_reg, _⟩ := hcs hu_reg 0 γ 0 hdeg
+  rw [hmd_eq, hdeg_eq] at hmd_reg
+  have hy_reg := ((inLocalIntrinsicHolder_iff_le_min B Set.univ zero_lt_one
+    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) ≤ min 1 1)
+    (XBiDeriv B 0 homCounterU)).mp hmd_reg).1
+  rw [inLocalYHolder_def] at hy_reg
+  have hbdd_X := hy_reg K isCompact_singleton (Set.singleton_nonempty z₀) (Set.subset_univ _)
+  have hq_mem : |XBiDeriv B 0 homCounterU (expYB B (1 / 4) z₀) -
+        XBiDeriv B 0 homCounterU z₀| / |(1 / 4 : ℝ)| ^ ((1 / 2 : ℝ) / 1) ∈
+      {r : ℝ | ∃ z ∈ K, ∃ τ : ℝ, 0 < |τ| ∧
+        |τ| < domainExitRadius B Set.univ K ∧
+        r = |XBiDeriv B 0 homCounterU (expYB B τ z) -
+          XBiDeriv B 0 homCounterU z| / |τ| ^ ((1 / 2 : ℝ) / 1)} :=
+    ⟨z₀, Set.mem_singleton z₀, 1 / 4, by norm_num, by rw [hExit]; norm_num, rfl⟩
+  have hq_val : |XBiDeriv B 0 homCounterU (expYB B (1 / 4) z₀) -
+        XBiDeriv B 0 homCounterU z₀| / |(1 / 4 : ℝ)| ^ ((1 / 2 : ℝ) / 1) = c := by
+    rw [hX_eq, hX_eq]
+    dsimp only [B]; rw [homCounterB_expYB]
+    have hnum : |2 * (z₀.ξ.1 + ((1 / 10 : ℝ) * (1 / 4)) • z₀.ξ.2).ofLp 0 -
+        2 * z₀.ξ.1.ofLp 0| = c / 2 := by
+      simp [z₀, c]; norm_num
+    have hden : |(1 / 4 : ℝ)| ^ ((1 / 2 : ℝ) / 1) = 1 / 2 := by
+      rw [div_one, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
+      have hsq : (1 / 4 : ℝ) = (1 / 2 : ℝ) ^ (2 : ℕ) := by norm_num
+      rw [hsq, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+    rw [hnum, hden]; ring
+  have hY_ge : c ≤ localYHolderSeminorm B Set.univ K 1 (1 / 2) (XBiDeriv B 0 homCounterU) := by
+    rw [localYHolderSeminorm_def, ← hq_val]; exact le_csSup hbdd_X hq_mem
+  have hX_ge :
+      c ≤ localIntrinsicHolderSeminorm B Set.univ K 1 (1 / 2) (XBiDeriv B 0 homCounterU) := by
+    rw [localIntrinsicHolderSeminorm_eq_le_min B Set.univ K zero_lt_one (by norm_num)
+      (by norm_num : (1 / 2 : ℝ) ≤ min 1 1)]
+    have hZ0 := localZHolderSeminorm_nonneg B Set.univ K 0 (1 / 2) (XBiDeriv B 0 homCounterU)
+    rw [Finset.univ_unique, Finset.sum_singleton, Fin.default_eq_zero]
+    linarith
+  refine ⟨B, homCounterB_nonDegenerate, rfl, rfl, rfl, Set.univ, K, isOpen_univ,
+    isCompact_singleton, Set.singleton_nonempty z₀, Set.subset_univ _, 1, 5 / 2, zero_lt_one,
+    by norm_num, homCounterU, hu_reg, 0, γ, 0, hdeg, ?_⟩
+  rw [hmd_eq, hdeg_eq]
+  have hnum_lt : 8 * c ^ 2 < c := by dsimp [c]; norm_num
+  exact hsem_u.trans_lt (hnum_lt.trans_le hX_ge)
 
 end Papers.arxiv_2309_16350

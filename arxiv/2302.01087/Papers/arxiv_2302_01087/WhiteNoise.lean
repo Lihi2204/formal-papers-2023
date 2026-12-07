@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven D Miller, "A Cluster Expansion Proof
-   That The Stochastic Exponential Of A Brownian Motion Is A Martingale", arXiv:2302.01087 (v1),
-   https://arxiv.org/abs/2302.01087v1. Original paper copyright (c) 2023 the author(s), licensed
+   That The Stochastic Exponential Of A Brownian Motion Is A Martingale", arXiv:2302.01087 (v2),
+   https://arxiv.org/abs/2302.01087v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -31,7 +31,7 @@ import TauCeti.Probability.Finance.SimpleStrategy.Approximation
 
 This module formalizes under standard Lean axioms the Gaussian white-noise calculus, weighted
 white-noise pairing, finite-horizon quadratic energy, and deterministic Itô–Wiener stochastic
-exponential bridge for `arXiv:2302.01087v1`:
+exponential bridge for `arXiv:2302.01087v2`:
 
 1. **Global half-line Gaussian white-noise linear isometry (`whiteNoiseL2`)**: extends
    `IsPreBrownianReal.wienerIntegralL2` across cofinal horizons to a global linear isometry
@@ -84,31 +84,31 @@ exponential bridge for `arXiv:2302.01087v1`:
 
 ## Source correspondence
 
-* `arXiv:2302.01087v1`, Section 1, Eqs. (1.1)–(1.6):
+* `arXiv:2302.01087v2`, Section 1, Eqs. (1.1)–(1.6):
   `detStochasticExp_ae_eq_exp_horizonWhiteNoiseL2`, `detStochasticExp_zero_ae_eq_one`,
   `detStochasticExp_eq_one_add_localItoIntegral_indist`,
   `isLocallyL2_iff_forall_lintegral_sq_lt_top`, `errata_eq_1_2_stochasticExp_zero_ne_zero`,
   `errata_eq_1_4_stochasticExp_ne_localItoIntegral`.
-* `arXiv:2302.01087v1`, Section 2.1, Definition 2.1, Eqs. (2.1)–(2.3): `whiteNoiseL2`,
+* `arXiv:2302.01087v2`, Section 2.1, Definition 2.1, Eqs. (2.1)–(2.3): `whiteNoiseL2`,
   `inner_whiteNoiseL2`, `norm_whiteNoiseL2_sq`, `covariance_whiteNoiseL2`, `variance_whiteNoiseL2`,
   `whiteNoiseL2_indicatorConstLp_Ioc_zero`.
-* `arXiv:2302.01087v1`, Section 2.1, Proposition 2.5 & Lemma 2.6, Eqs. (2.19)–(2.22):
+* `arXiv:2302.01087v2`, Section 2.1, Proposition 2.5 & Lemma 2.6, Eqs. (2.19)–(2.22):
   `weightedWhiteNoiseL2`, `covariance_weightedWhiteNoiseL2`, `horizonWhiteNoiseL2`,
   `variance_horizonWhiteNoiseL2_eq_energyPhi`, `integral_sq_horizonWhiteNoiseL2_eq_energyPhi`,
   `errata_lemma_2_6_missing_sq_counterexample`.
-* `arXiv:2302.01087v1`, Section 2.1, Proposition 2.7, Eq. (2.23):
+* `arXiv:2302.01087v2`, Section 2.1, Proposition 2.7, Eq. (2.23):
   `itoIntegral_detProcess_ae_eq_horizonWhiteNoiseL2`,
   `localItoIntegral_detProcess_ae_eq_horizonWhiteNoiseL2`,
   `detStochasticExp_ae_eq_exp_horizonWhiteNoiseL2`.
 
 ## Formalization Notes
 
-* `arXiv:2302.01087v1`, Section 1, Eq. (1.2) (`Z(0) = 0`) and Eq. (1.4)
+* `arXiv:2302.01087v2`, Section 1, Eq. (1.2) (`Z(0) = 0`) and Eq. (1.4)
   (`Z(t) = ∫_0^t ψ(u) Z(u) dB(u)`): for the exponential defined in Eq. (1.1), `Z(0) = exp(0) = 1`
   almost surely rather than `0`, and the integral equation is `Z(t) = 1 + ∫_0^t ψ(u) Z(u) dB(u)`;
   witnessed on `stdWienerInfinitePi` by `errata_eq_1_2_stochasticExp_zero_ne_zero` and
   `errata_eq_1_4_stochasticExp_ne_localItoIntegral`.
-* `arXiv:2302.01087v1`, Section 2.1, Lemma 2.6, Eqs. (2.21)–(2.22): the time-ordered integral over
+* `arXiv:2302.01087v2`, Section 2.1, Lemma 2.6, Eqs. (2.21)–(2.22): the time-ordered integral over
   `0 < t_2 < t_1 < t` of a symmetric Dirac kernel yields `(1 / 2) ∫_0^t |ψ(t_1)|^2 dt_1` (while the
   full square `[0, t]^2` yields `∫_0^t |ψ(t_1)|^2 dt_1`), and the final equality writes
   `‖ψ‖_{L^2(ℝ)}` (and `‖ψ‖_{L^2(ℝ^+)}` in Eq. (2.22)) without squaring the norm and over the global

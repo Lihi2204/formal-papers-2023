@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Fabio V. Difonzo, "Set-Valued Analysis of
-Generalized Barycentric Coordinates and Their Geometric Properties", arXiv:2306.00710 (v1),
+Generalized Barycentric Coordinates and Their Geometric Properties", arXiv:2306.00710 (v2),
 https://arxiv.org/abs/2306.00710. Original paper copyright (c) 2023 Fabio V. Difonzo, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Optimization.IntegerProgramming.MixedIntegerQuadratic.Constraint
 Formalizes Section 4 (`Analytical Properties of Λ(p) and Γ(p)`), the
 continuity-equivalence bridge in Section 3 (line 311), and the reduced-map semidifferentiability
 remark in Section 5 (line 407) of Fabio V. Difonzo, *Set-Valued Analysis of Generalized Barycentric
-Coordinates and Their Geometric Properties* (`arXiv:2306.00710v1`).
+Coordinates and Their Geometric Properties* (`arXiv:2306.00710v2`).
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ Coordinates and Their Geometric Properties* (`arXiv:2306.00710v1`).
 
 ## Source correspondence & errata
 
-Source: `setValuedAnalysisBC_3.tex` (`arXiv:2306.00710v1`,
+Source: `setValuedAnalysisBC_3.tex` (`arXiv:2306.00710v2`,
 Section 3 line 311, Section 4 lines 313–399, and Section 5 line 407).
 
 - Proposition 4.1: `isClosed_graph_gbcSet`, `isClosed_graph_gbcSet_on`,

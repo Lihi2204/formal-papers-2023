@@ -1,5 +1,7 @@
 # Formalization of *Large Deviations for Empirical Measures of Self-Interacting Markov Chains* (`arXiv:2304.01384v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the large deviation principle for empirical measures of finite-state self-interacting Markov chains (SIMCs), covering the main theorem (**Theorem 2.6**), both Laplace bounds (**Theorems 4.1 & 5.1**), rate-function goodness (**Proposition 7.1**), and all worked examples (**Example 2.9** and **Section 8, Examples 1–5**).
 
 ## Source & Attribution

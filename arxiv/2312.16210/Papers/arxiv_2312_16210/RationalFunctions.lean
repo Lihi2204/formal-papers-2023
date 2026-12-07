@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James H. Davenport, Matthew England, Scott
    McCallum, Ali K. Uncu, "Iterated Resultants and Rational Functions in Real Quantifier
-   Elimination", arXiv:2312.16210 (v1), https://arxiv.org/abs/2312.16210, DOI:
+   Elimination", arXiv:2312.16210 (v2), https://arxiv.org/abs/2312.16210, DOI:
    https://doi.org/10.1007/s11786-025-00606-4. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 6 of Davenport, England, McCallum, and
 Uncu, *Iterated Resultants and Rational Functions in Real Quantifier Elimination*
-(`arXiv:2312.16210v1`).
+(`arXiv:2312.16210v2`).
 
 Real Quantifier Elimination (QE) and Cylindrical Algebraic Decomposition (CAD) operate on
 polynomial constraints, whereas applications frequently supply rational-function constraints
@@ -69,13 +69,13 @@ polynomial constraints, whereas applications frequently supply rational-function
 
 ## Source correspondence
 
-* `arXiv:2312.16210v1`, Section 6.1:
+* `arXiv:2312.16210v2`, Section 6.1:
   `sec6Example_restricted_forall`–`sec6Example_naive_procedure_inconsistent`.
-* `arXiv:2312.16210v1`, Sections 6.2–6.3:
+* `arXiv:2312.16210v2`, Sections 6.2–6.3:
   `existsRationalConstraint_iff_conj`–`existsRationalConstraint_iff_sign_split`.
-* `arXiv:2312.16210v1`, Sections 6.4–6.5 (Equations 6.3–6.4):
+* `arXiv:2312.16210v2`, Sections 6.4–6.5 (Equations 6.3–6.4):
   `forallRationalConstraint_iff_imp`–`sec6Example_resolved_summary`.
-* `arXiv:2312.16210v1`, Section 6 (lines 670, 703, general quantifier structure):
+* `arXiv:2312.16210v2`, Section 6 (lines 670, 703, general quantifier structure):
   `RationalFormula`–`RationalFormula.exists_isQF_realize_iff`.
 
 ## Formalization Notes

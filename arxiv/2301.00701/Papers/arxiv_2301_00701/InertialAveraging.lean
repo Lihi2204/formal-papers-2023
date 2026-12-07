@@ -72,7 +72,7 @@ witnesses are provided in `Papers/arxiv_2301_00701/InertialOpenLoop.lean`.
 ## Source correspondence
 
 Anchored to `ABN-closed-loop-january-2-2023.tex`
-(`arXiv:2301.00701v1`):
+(`arXiv:2301.00701v2`):
 
 - `\label{change var2540v}`, `\label{change var254}`: `IsInertialTimeScaled`.
 - `\label{SD_rescale_basic_001}`, `\label{change var251-derivative}`:

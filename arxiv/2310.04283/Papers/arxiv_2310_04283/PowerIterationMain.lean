@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fangshuo Liao, Junhyung Lyle Kim, Cruz
    Barnum, Anastasios Kyrillidis, "On the Error-Propagation of Inexact Hotelling's Deflation for
-   Principal Component Analysis", arXiv:2310.04283 (v1), https://arxiv.org/abs/2310.04283.
+   Principal Component Analysis", arXiv:2310.04283 (v2), https://arxiv.org/abs/2310.04283.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2310_04283.PowerIterationGrowth
 # Main Power-Iteration Deflation Error-Propagation Theorem (Theorem 4.1)
 
 This module proves Theorem 4.1 (`example_paper.tex:411-434`, Appendix B.3
-`example_paper.tex:1116-1178`) of `arXiv:2310.04283v1` under standard Lean axioms, establishing
+`example_paper.tex:1116-1178`) of `arXiv:2310.04283v2` under standard Lean axioms, establishing
 constant-base (`8^{k - k'}`) error propagation across Hotelling's deflation when the top
 eigenvector sub-routine is power iteration.
 

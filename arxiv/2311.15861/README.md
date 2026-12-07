@@ -1,5 +1,7 @@
 # Multi-representation associated to the numbering of a subbasis and formal inclusion relations (`arXiv:2311.15861`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Emmanuel Rauzy, *Multi-representation associated to the numbering of a subbasis and formal inclusion relations* (`arXiv:2311.15861`, Logical Methods in Computer Science 21(3):29, 2025). All definitions, theorems, propositions, lemmas, corollaries, examples, counterexamples, and repaired claims in the compiled source (`NoteRPZ.tex`) are formalized in namespace `Papers.arxiv_2311_15861` with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Complete Lean 4 formalization of Emmanuel Rauzy, *Multi-representation associate
 - **Title**: *Multi-representation associated to the numbering of a subbasis and formal inclusion relations*
 - **Author(s)**: Emmanuel Rauzy
 - **Copyright**: Copyright © 2025 Emmanuel Rauzy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.15861 (`arXiv:2311.15861`); DOI: https://doi.org/10.46298/lmcs-21(3:29)2025; Logical Methods in Computer Science (Rank #139)
+- **Source**: https://arxiv.org/abs/2311.15861 (`arXiv:2311.15861v4`); DOI: https://doi.org/10.46298/lmcs-21(3:29)2025; Logical Methods in Computer Science (Rank #139)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

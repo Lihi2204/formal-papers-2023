@@ -52,12 +52,12 @@ Formalization (under standard Lean axioms) of M. V. Kukushkin, *Schatten-von Neu
 more subtle asymptotics than one of the power type* (`arXiv:2303.11627v1`):
 Section 3.3 series–contour equivalence and normal restriction (lines 495–526, 628–652),
 Section 3.4 Dirichlet Sturm–Liouville operator on $(0, \pi)$ (lines 660–671), Example 2
-(`\label{E2}`, lines 1111–1120) with a non-normal sectorial operator and polar criterion, and
+(lines 1111–1120) with a non-normal sectorial operator and polar criterion, and
 verified errata counterexamples (lines 289, 329, 353, 565, 600–605, 902).
 
 Main declarations: `contourEvalApprox`, `contourRes_circleCycle`,
 `tendsto_contourRes_circleCycle`, `tendsto_contourEvalApprox`, `tendsto_diagRegOp_apply`,
-`subtle_normal_restriction_order`, `H_SL`, `dirichletSin`, `dirichletSin_boundary_and_ode`,
+`subtle_normal_restriction_order`, `HSL`, `dirichletSin`, `dirichletSin_boundary_and_ode`,
 `dirichletSinLp`, `orthonormal_dirichletSinLp`, `orthogonal_dirichletSinLp_eq_zero`,
 `dirichletSinBasis`, `sturmLiouvilleEig`, `sturmLiouville_domain_and_asymptotics`, `example2SV`,
 `example2SV_pos`, `example2SV_antitone`, `example2SV_isLittleO`, `example2SV_not_summable_rpow`,
@@ -352,7 +352,7 @@ end SeriesContourAndRestriction
 section SturmLiouville
 
 /-- The ambient Hilbert space $L^2(0, \pi)$ for the Dirichlet Sturm–Liouville problem. -/
-abbrev H_SL : Type :=
+abbrev HSL : Type :=
   MeasureTheory.Lp ℂ 2 (MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) Real.pi))
 
 /-- Normalized Dirichlet sine eigenfunction
@@ -402,8 +402,8 @@ private theorem memLp_dirichletSin (n : ℕ) :
     abs_of_nonneg (Real.sqrt_nonneg _)]
   exact mul_le_of_le_one_right (Real.sqrt_nonneg _) (Real.abs_sin_le_one _)
 
-/-- The Dirichlet sine eigenfunction $e_n$ regarded as an element of `H_SL`. -/
-noncomputable def dirichletSinLp (n : ℕ) : H_SL :=
+/-- The Dirichlet sine eigenfunction $e_n$ regarded as an element of `HSL`. -/
+noncomputable def dirichletSinLp (n : ℕ) : HSL :=
   (memLp_dirichletSin n).toLp (dirichletSin n)
 
 /-- A.e. equality of `dirichletSinLp n` with `dirichletSin n` on $(0, \pi)$. -/
@@ -466,7 +466,7 @@ theorem orthonormal_dirichletSinLp : Orthonormal ℂ dirichletSinLp := by
 
 /-- Completeness of `{dirichletSinLp n}` in $L^2(0, \pi)$ via odd extension to $(-\pi, \pi]$ and
 Parseval's identity `tsum_sq_fourierCoeffOn` (`main.tex` line 669). -/
-theorem orthogonal_dirichletSinLp_eq_zero {f : H_SL}
+theorem orthogonal_dirichletSinLp_eq_zero {f : HSL}
     (hf : ∀ n : ℕ, ⟪dirichletSinLp n, f⟫_ℂ = 0) : f = 0 := by
   let f₀ : ℝ → ℂ := (f : ℝ → ℂ)
   let F : ℝ → ℂ := indicator (Ioo 0 Real.pi) f₀ + indicator (Ioo (-Real.pi) 0) (fun x ↦ -f₀ (-x))
@@ -599,14 +599,14 @@ theorem orthogonal_dirichletSinLp_eq_zero {f : H_SL}
 
 /-- The complete orthonormal `HilbertBasis` $\{e_n\}_{n=0}^\infty$ of $L^2(0, \pi)$ formed by
 the Dirichlet sine eigenfunctions (`main.tex` line 669). -/
-noncomputable def dirichletSinBasis : HilbertBasis ℕ ℂ H_SL :=
+noncomputable def dirichletSinBasis : HilbertBasis ℕ ℂ HSL :=
   HilbertBasis.mkOfOrthogonalEqBot orthonormal_dirichletSinLp <|
     (Submodule.eq_bot_iff _).mpr fun _ hf ↦ orthogonal_dirichletSinLp_eq_zero fun n ↦
       (Submodule.mem_orthogonal _ _).mp hf _ (Submodule.subset_span ⟨n, rfl⟩)
 
-/-- Coercion of `dirichletSinBasis` to `ℕ → H_SL` agrees with `dirichletSinLp`. -/
+/-- Coercion of `dirichletSinBasis` to `ℕ → HSL` agrees with `dirichletSinLp`. -/
 @[simp]
-theorem coe_dirichletSinBasis : (dirichletSinBasis : ℕ → H_SL) = dirichletSinLp :=
+theorem coe_dirichletSinBasis : (dirichletSinBasis : ℕ → HSL) = dirichletSinLp :=
   HilbertBasis.coe_mkOfOrthogonalEqBot _ _
 
 /-- The eigenvalues $\lambda_n = (n + 1)^2$ of the Dirichlet Sturm–Liouville operator
@@ -625,7 +625,7 @@ theorem sturmLiouville_domain_and_asymptotics {κ : ℝ} (hκ0 : 0 < κ) (hκ1 :
     (∀ n : ℕ, dirichletSin n 0 = 0 ∧ dirichletSin n Real.pi = 0 ∧
       ∀ x : ℝ, -deriv (deriv (dirichletSin n)) x =
         (sturmLiouvilleEig n : ℂ) * dirichletSin n x) ∧
-    ((dirichletSinBasis : ℕ → H_SL) = dirichletSinLp) ∧
+    ((dirichletSinBasis : ℕ → HSL) = dirichletSinLp) ∧
     (∀ n : ℕ, (sturmLiouvilleEig n)⁻¹ = (n + 1 : ℝ) ^ (-2 : ℝ)) ∧
     (∀ f : lp (fun _ : ℕ ↦ ℂ) 2,
       Summable (fun n : ℕ ↦ ‖(sturmLiouvilleEig n : ℂ) * f n‖ ^ 2) →
@@ -663,7 +663,7 @@ private theorem example2_base_mono {m n : ℕ} (hmn : m ≤ n) :
   exact mul_le_mul hle (Real.log_le_log (by linarith) hle) (Real.log_pos hm1).le (by linarith)
 
 /-- Singular-value sequence $s_n = ((n + 2)\ln(n + 2))^{-1/\rho}$ (zero-indexed) from
-Example 2 (`\label{E2}`, `main.tex` lines 1111–1120). -/
+Example 2 (`main.tex` lines 1111–1120). -/
 noncomputable def example2SV (ρ : ℝ) (n : ℕ) : ℝ≥0 :=
   Real.toNNReal (((n + 2 : ℝ) * Real.log (n + 2 : ℝ)) ^ (-1 / ρ))
 
@@ -803,7 +803,7 @@ theorem example2Op_singularValue {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) :
     (example2Op ρ).singularValue n = example2SV ρ n := by
   rw [example2Op_of_pos hρ, lp.singularValue_diagonalCLM_ofAntitone]
 
-/-- Verification that `example2Op ρ` satisfies all conditions of Theorem 2 (`\label{E2}`,
+/-- Verification that `example2Op ρ` satisfies all conditions of Theorem 2 (Example 2,
 `main.tex` lines 1111–1120): compactness, sectoriality ($\theta = 0$), membership in
 $\mathfrak{S}^\star_\rho$, and $s_n(B) = o((n + 1)^{-1/\rho})$. -/
 theorem example2Op_theorem2_cond {ρ : ℝ} (hρ : 0 < ρ) :
@@ -866,7 +866,7 @@ theorem mem_closedSector_mul_conj_of_abs_arg_sub_le {θ : ℝ} (hθ0 : 0 ≤ θ)
   exact ⟨by positivity, (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right htan_le
     hcos_pos.le) (by positivity)).trans_eq (by ring)⟩
 
-/-- Polar-series sectoriality criterion (`\label{eq6}`, Example 2, `main.tex` lines 1111–1118):
+/-- Polar-series sectoriality criterion (Eq. (13), Example 2, `main.tex` lines 1111–1118):
 if $B f = \sum_{n=0}^\infty s_n \langle e_n, f \rangle g_n$ and every summand
 $s_n \langle f, g_n \rangle \langle e_n, f \rangle$ lies in $\mathfrak{L}_0(\theta)$, then
 $B$ is sectorial with semi-angle $\theta$. -/
@@ -1252,7 +1252,7 @@ theorem erratum_L289_no_index_doubling :
     rw [(hIm x).1, (hIm x).2, norm_mul, norm_mul, Complex.norm_two]; ring_nf; exact le_rfl
   exact ⟨B, hcomp, hsec, by rw [Real.tan_pi_div_four, one_mul]; linarith⟩
 
-/-- Counterexample to `\label{eq1}` at `main.tex` line 329 (missing factor of $2$ and $H^{1/2}$
+/-- Counterexample to Eq. (5) at `main.tex` line 329 (missing factor of $2$ and $H^{1/2}$
 in place of $H$): for $H = 4I$, $G = I$, $W = H + i H^{1/2} G H^{1/2} = 4(1 + i)I$, and unit
 vector $f \in \mathbb{C}$, $\mathrm{Im}\,\langle f, W^2 f \rangle = 32 \ne 8 =
 \mathrm{Re}\,\langle H^{1/2} G H^{1/2} f, H^{1/2} f \rangle$. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Vacek, Erin Carson, Kirk M.
    Soodhalter, "The Effect of Approximate Coarsest-Level Solves on the Convergence of Multigrid
-   V-Cycle Methods", arXiv:2306.06182 (v2, arXiv:2306.06182v2), https://arxiv.org/abs/2306.06182,
+   V-Cycle Methods", arXiv:2306.06182 (v2, arXiv:2306.06182v3), https://arxiv.org/abs/2306.06182,
    DOI: https://doi.org/10.1137/23m1578255, SIAM Journal on Scientific Computing (2024).
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ Formalization of Sections 3.1 and 3.2 (relative and absolute coarsest-level accu
 inexact V-cycle multigrid methods, uniform convergence across parameter families, multi-step
 perturbation recurrences, and geometric-series error bounds) of Petr Vacek, Erin Carson, and
 Kirk M. Soodhalter, *The Effect of Approximate Coarsest-Level Solves on the Convergence of
-Multigrid V-Cycle Methods* (`arXiv:2306.06182v2`, *SIAM Journal on Scientific Computing*, 2024,
+Multigrid V-Cycle Methods* (`arXiv:2306.06182v3`, *SIAM Journal on Scientific Computing*, 2024,
 `doi:10.1137/23m1578255`), proved under standard Lean axioms on canonical `Mathlib` and
 `PaperLib` matrix and Euclidean-space carriers.
 

@@ -11,6 +11,7 @@ module
 
 public import Papers.arxiv_2304_06316.ThreeColorBounds
 
+import Papers.arxiv_2304_06316.AnalyticSeries
 import PaperLib.Combinatorics.Enumerative.WeightedPartition
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.PSeries
@@ -22,7 +23,7 @@ import Mathlib.NumberTheory.ZetaValues
 
 This module completes Section 5 of `main.tex` (`arXiv:2304.06316v1`)
 under standard Lean axioms, establishing the elementary upper bound on $p(m)$, the $c = 3$ strict
-log-subadditivity inequality for all $n_1, n_2 \ge 4$, and the combined Theorem `\ref{ineq-sum}`:
+log-subadditivity inequality for all $n_1, n_2 \ge 4$, and the combined Theorem 1.7:
 
 - `Papers.«arxiv-2304.06316».coloredPartitionCount_one_le_exp`
 - `Papers.«arxiv-2304.06316».kCrankModCount_three_log_subadd_three`
@@ -31,7 +32,7 @@ log-subadditivity inequality for all $n_1, n_2 \ge 4$, and the combined Theorem 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - Theorem `\ref{ineq-sum}` (`L286–294`, `L1506–1576`):
+  - Theorem 1.7 (`L286–294`, `L1506–1576`):
     `Papers.«arxiv-2304.06316».kCrankModCount_three_log_subadd_three`,
     `Papers.«arxiv-2304.06316».kCrankModCount_three_log_subadd`.
 
@@ -641,7 +642,7 @@ private lemma kCrankModCount_three_log_subadd_three_finite (a : ℤ) {m₁ m₂ 
       9 * kCrankModCount 3 a 3 (m₁ + m₂) by ring] at h2
   omega
 
-/-- Theorem `\ref{ineq-sum}` (`main.tex:286–294, 1549–1576`), `c = 3` case: for any `a : ℤ` and
+/-- Theorem 1.7 (`main.tex:286–294, 1549–1576`), `c = 3` case: for any `a : ℤ` and
 all `n₁, n₂ ≥ 4`, $M_3(a, 3; n_1) M_3(a, 3; n_2) > M_3(a, 3; n_1 + n_2)$. -/
 theorem kCrankModCount_three_log_subadd_three (a : ℤ) {n₁ n₂ : ℕ} (hn1 : 4 ≤ n₁) (hn2 : 4 ≤ n₂) :
     kCrankModCount 3 a 3 n₁ * kCrankModCount 3 a 3 n₂ > kCrankModCount 3 a 3 (n₁ + n₂) := by
@@ -657,7 +658,7 @@ theorem kCrankModCount_three_log_subadd_three (a : ℤ) {n₁ n₂ : ℕ} (hn1 :
     · exact kCrankModCount_three_log_subadd_three_mixed a hm1_22 hm2 (by omega)
     · exact kCrankModCount_three_log_subadd_three_finite a hm2 hm12 (by omega)
 
-/-- Theorem `\ref{ineq-sum}` (`main.tex:286–294`): for odd `c ≥ 4` with `n₁, n₂ ≥ thresholdMc c`,
+/-- Theorem 1.7 (`main.tex:286–294`): for odd `c ≥ 4` with `n₁, n₂ ≥ thresholdMc c`,
 or for `c = 3` with `n₁, n₂ ≥ 4`, $M_3(a, c; n_1) M_3(a, c; n_2) > M_3(a, c; n_1 + n_2)$. -/
 theorem kCrankModCount_three_log_subadd {c n₁ n₂ : ℕ} (a : ℤ)
     (h : (Odd c ∧ 4 ≤ c ∧ thresholdMc c ≤ (n₁ : ℝ) ∧ thresholdMc c ≤ (n₂ : ℝ)) ∨

@@ -24,9 +24,9 @@ import Mathlib.Tactic.Ring
 # Fermat-Type Functional Equations, Linear Forms, and Algebraic Factorizations
 
 This module defines the five Fermat-type difference, partial differential-difference, and
-quadratic trinomial functional equations on $\mathbb{C}^n$ studied in `arXiv:2307.05549`, together
-with homogeneous linear multivariate polynomial forms, shift-difference decomposition helpers, and
-quadratic/trinomial algebraic factorization and inversion identities.
+quadratic trinomial functional equations on $\mathbb{C}^n$ studied in `arXiv:2307.05549v1`,
+together with homogeneous linear multivariate polynomial forms, shift-difference decomposition
+helpers, and quadratic/trinomial algebraic factorization and inversion identities.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ quadratic/trinomial algebraic factorization and inversion identities.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2307.05549`):
+In `main.tex` (`arXiv:2307.05549v1`):
 
 * Equation (2.2): `SatisfiesEq31`.
 * Equation (2.3): `SatisfiesEq32`.

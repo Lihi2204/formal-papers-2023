@@ -30,14 +30,14 @@ of the Heisenberg Kepler problem: for `0 < k`, `0 < F₃`, and `0 ≤ H`, the in
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3):
-- `\label{ThSurfaceGeometry}` (1b): `nonempty_homeomorph_cylinder_invariantSurfaceCart`.
+- Corollary 3.6 (1b): `nonempty_homeomorph_cylinder_invariantSurfaceCart`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 

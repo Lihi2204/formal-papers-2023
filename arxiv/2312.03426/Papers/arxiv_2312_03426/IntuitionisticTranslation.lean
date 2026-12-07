@@ -27,7 +27,7 @@ Formalizes the remaining proof-theoretic translations of Section 3.4 of Lyon et 
   $\emptyset \Rightarrow w : A$ is a labeled tree derivation with fixed root $w$.
 - The translation $\mathsf{N}_{\mathsf{Int}}$ (`lnint`, Definition `def:lab-nested-trans`) from
   labeled tree sequents to nested sequents, together with the worked example
-  (`lnint_worked_example`, `main.tex:2591-2595`).
+  (`lnint_worked_example`, `main_BSL.tex:2719-2723`).
 - Lemma `lem:lab-to-nest-int` (`LILPrimeDeriv.toNILDeriv`, `lem_lab_to_nest_int`): translating
   $\mathsf{L(IL)}$ derivations of a formula into $\mathsf{N(IL)}$.
 - Lemma `lem:nest-to-seq-int` (`NILDeriv.toSILDeriv_nilFormula`, `lem_nest_to_seq_int`):
@@ -41,7 +41,7 @@ Formalizes the remaining proof-theoretic translations of Section 3.4 of Lyon et 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -57,7 +57,7 @@ section LabeledTrees
 variable {P : Type u} {L : Type v}
 
 /-- Active vertices of a relational multiset `R` together with a designated `root` label
-(`main.tex:2575`). -/
+(`main_BSL.tex:2701-2702`). -/
 def activeVerts [DecidableEq L] (R : Multiset (L × L)) (root : L) : Finset L :=
   insert root (R.toFinset.image Prod.fst ∪ R.toFinset.image Prod.snd)
 
@@ -68,9 +68,9 @@ def relGraph [DecidableEq L] (R : Multiset (L × L)) (root : L) :
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
-/-- Definition of a labeled tree sequent (`main.tex:2575`): the underlying active graph is a tree,
-`rels` has no duplicates or self-loops, `root` has in-degree `0`, every other active label has a
-unique parent and is reachable from `root`, and all formula labels are active. -/
+/-- Definition of a labeled tree sequent (`main_BSL.tex:2701-2702`): the underlying active graph is
+a tree, `rels` has no duplicates or self-loops, `root` has in-degree `0`, every other active label
+has a unique parent and is reachable from `root`, and all formula labels are active. -/
 structure IsLabeledTree [DecidableEq L] (Λ : LILSeq P L) (root : L) : Prop where
   isTree : (relGraph Λ.rels root).IsTree
   nodup : Λ.rels.Nodup
@@ -181,7 +181,7 @@ private lemma walkRestrict_edges {V V' : Type*} {G : SimpleGraph V} {G' : Simple
       walkRestrict_edges emb hemb hadj p (fun z hz ↦ hsup z (by simp [hz])) _ y₀ _ hy₀]
 
 /-- Bottom-up application of $(\supset_r)$ adds a new leaf `u` attached to `w`, preserving
-`IsLabeledTree` (`main.tex:2798`). -/
+`IsLabeledTree` (`main_BSL.tex:2887-2889`). -/
 theorem IsLabeledTree.add_leaf [DecidableEq L] {R : Multiset (L × L)}
     {Γ Δ : Multiset (L × IntFormula P)} {w u root : L} {A B : IntFormula P}
     (hT : IsLabeledTree ⟨R, Γ, Δ + {(w, A.imp B)}⟩ root)
@@ -401,7 +401,7 @@ lemma tree_disjoint_child_subtrees [DecidableEq L] {Λ : LILSeq P L} {root p a b
         subst hyy'; exact ih ha_y' hm'
 
 /-- Derivation predicate asserting that a `LILPrimeDeriv` tree is a labeled tree derivation with
-fixed `root` (`main.tex:2575`). -/
+fixed `root` (`main_BSL.tex:2701-2702`). -/
 inductive IsLabeledTreeDeriv [DecidableEq L] (root : L) :
     ∀ {Λ : LILSeq P L}, LILPrimeDeriv Λ → Prop where
   | id {p w u R Γ Δ} :
@@ -504,7 +504,7 @@ theorem LILPrimeDeriv.isLabeledTreeDeriv [DecidableEq L] {root : L} {Λ : LILSeq
         hT.ant_active fun q hq ↦ (Multiset.mem_add.mp hq).elim (hT.suc_active q)
           (fun h ↦ by obtain rfl := Multiset.mem_singleton.mp h; exact hu)))
 
-/-- Lemma `lem:refined-labeled-int-is-treelike` (`main.tex:2794-2799`): every derivation of a
+/-- Lemma `lem:refined-labeled-int-is-treelike` (`main_BSL.tex:2887-2889`): every derivation of a
 formula $w : A$ in $\mathsf{L'(IL)}$ is a labeled tree derivation with fixed root $w$. -/
 theorem lem_refined_labeled_int_is_treelike [DecidableEq L] {w : L} {A : IntFormula P}
     (d : LILPrimeDeriv ⟨0, 0, {(w, A)}⟩) :
@@ -532,7 +532,7 @@ noncomputable def lnintFuel [DecidableEq L] : ℕ → LILSeq P L → L → IntNe
   | fuel + 1, Λ, v =>
     .node (antAt Λ v) (sucAt Λ v) ((childrenOf Λ.rels v).map (lnintFuel fuel Λ))
 
-/-- Definition `def:lab-nested-trans` (`main.tex:2578-2587`): translation
+/-- Definition `def:lab-nested-trans` (`main_BSL.tex:2706-2715`): translation
 $\mathsf{N}_{\mathsf{Int}}(\Lambda)$ of a labeled tree sequent `Λ` rooted at `v` into an
 intuitionistic nested sequent. -/
 noncomputable def lnint (Λ : LILSeq P L) (v : L) : IntNestedSeq P := by
@@ -601,7 +601,7 @@ lemma lnintFuel_congr [DecidableEq L] {Λ : LILSeq P L} {root : L} (hT : IsLabel
       exact ih (by omega) (by omega)
 
 /-- Recursive unfolding equation for `lnint` on any labeled tree sequent
-(Definition `def:lab-nested-trans`, `main.tex:2580-2586`). -/
+(Definition `def:lab-nested-trans`, `main_BSL.tex:2706-2715`). -/
 theorem lnint_eq [DecidableEq L] {Λ : LILSeq P L} {root : L} (hT : IsLabeledTree Λ root) (v : L) :
     lnint Λ v = .node (antAt Λ v) (sucAt Λ v) ((childrenOf Λ.rels v).map (lnint Λ)) := by
   have hdec : ∀ (d₁ d₂ : DecidableEq L) (k : ℕ) (x : L),
@@ -613,7 +613,7 @@ theorem lnint_eq [DecidableEq L] {Λ : LILSeq P L} {root : L} (hT : IsLabeledTre
   rw [lnintFuel_congr hT hk (Nat.le_succ_of_le hk)]
   simp only [lnintFuel]
 
-/-- Worked example (`main.tex:2591-2595`): translating
+/-- Worked example (`main_BSL.tex:2719-2723`): translating
 $\Lambda := w \leq v, v \leq u, v : p, u : p \Rightarrow w : p \supset q, v : r, u : q$
 via $\mathsf{N}_{\mathsf{Int}}$ yields
 $\emptyset \Rightarrow p \supset q, [p \Rightarrow r, [p \Rightarrow q]]$. -/
@@ -930,8 +930,8 @@ private lemma lnint_children_congr [DecidableEq L] {Λ₁ Λ₂ : LILSeq P L} {r
   exact lnint_congr_subtree hT₁ hT₂ (fun _ _ _ ↦ by simp [hR])
     (fun x hx ↦ hant x (hno x hx)) (fun x hx ↦ hsuc x (hno x hx))
 
-/-- Lemma `lem:lab-to-nest-int` (`main.tex:2803-2808`): every derivation in $\mathsf{L'(IL)}$ of a
-labeled tree sequent $\Lambda$ rooted at `root` translates step-wise into an $\mathsf{N(IL)}$
+/-- Lemma `lem:lab-to-nest-int` (`main_BSL.tex:2896-2898`): every derivation in $\mathsf{L'(IL)}$
+of a labeled tree sequent $\Lambda$ rooted at `root` translates step-wise into an $\mathsf{N(IL)}$
 derivation of $\mathsf{N}_{\mathsf{Int}}(\Lambda)$. -/
 theorem LILPrimeDeriv.toNILDeriv [DecidableEq L] {root : L} {Λ : LILSeq P L}
     (d : LILPrimeDeriv Λ) (hT : IsLabeledTree Λ root) :
@@ -1151,8 +1151,9 @@ theorem LILPrimeDeriv.toNILDeriv [DecidableEq L] {root : L} {Λ : LILSeq P L}
       rw [hpair _ _ hT (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)]; dsimp only; rw [antAt_self]
       exact .impLReach C₁ C₂ e₁ e₂
 
-/-- Lemma `lem:lab-to-nest-int` (`main.tex:2803-2808`): every derivation of a formula $w : A$ in
-$\mathsf{L(IL)}$ translates into a derivation of $\emptyset \Rightarrow A$ in $\mathsf{N(IL)}$. -/
+/-- Lemma `lem:lab-to-nest-int` (`main_BSL.tex:2896-2898`): every derivation of a formula $w : A$
+in $\mathsf{L(IL)}$ translates into a derivation of $\emptyset \Rightarrow A$ in
+$\mathsf{N(IL)}$. -/
 theorem lem_lab_to_nest_int {w : L} {A : IntFormula P} (d : LILDeriv ⟨0, 0, {(w, A)}⟩) :
     NILDeriv (.node 0 {A} 0) := by
   classical
@@ -1374,9 +1375,9 @@ private lemma sil_hole_step₂ {C : IntNestedCtx P} {S₁ S₂ : IntNestedSeq P}
       Δ + cs.map nilFormula)) : SILDeriv (0, {nilFormula (C.fill (.node Γ Δ cs))}) :=
   sil_cut₂_zero_singleton ih₁ ih₂ (sil_ctx_mono₂ C (sil_nilFormula_intro_ctx hstep))
 
-/-- Lemma `lem:nest-to-seq-int` (general form, `main.tex:2813-2815`): every derivation of a nested
-sequent $S$ in $\mathsf{N(IL)}$ translates constructively into an $\mathsf{S(IL)}$ derivation of its
-Section 4.1 formula translation $\tau(S)$ (`nilFormula S`). -/
+/-- Lemma `lem:nest-to-seq-int` (general form, `main_BSL.tex:2906-2908`): every derivation of a
+nested sequent $S$ in $\mathsf{N(IL)}$ translates constructively into an $\mathsf{S(IL)}$ derivation
+of its Section 4.1 formula translation $\tau(S)$ (`nilFormula S`). -/
 theorem NILDeriv.toSILDeriv_nilFormula {S : IntNestedSeq P} (d : NILDeriv S) :
     SILDeriv (0, {nilFormula S}) := by
   induction d with
@@ -1469,14 +1470,14 @@ theorem NILDeriv.toSILDeriv_nilFormula {S : IntNestedSeq P} (d : NILDeriv S) :
     exact sil_castR (by ac_rfl) (sil_castL (by ac_rfl) (SILDeriv.cut
       (nilFormula (.node {A} {B} 0)) (sil_castR (by ac_rfl) (sil_castL (by ac_rfl) he)) hchild'))
 
-/-- Lemma `lem:nest-to-seq-int` (`main.tex:2813-2815`): every derivation of
+/-- Lemma `lem:nest-to-seq-int` (`main_BSL.tex:2906-2908`): every derivation of
 $\emptyset \Rightarrow A$ in $\mathsf{N(IL)}$ translates constructively into a derivation of
 $\emptyset \Rightarrow A$ in $\mathsf{S(IL)}$. -/
 theorem lem_nest_to_seq_int {A : IntFormula P} (d : NILDeriv (.node 0 {A} 0)) :
     SILDeriv (0, {A}) :=
   sil_cut_zero_singleton d.toSILDeriv_nilFormula (by simpa using sil_nilFormula_elim 0 {A} 0)
 
-/-- Theorem `thm:lab-to-seq-int` (`main.tex:2569-2571`): every proof of a formula $w : A$ in
+/-- Theorem `thm:lab-to-seq-int` (`main_BSL.tex:2695-2697`): every proof of a formula $w : A$ in
 $\mathsf{L(IL)}$ translates constructively into a proof of $\emptyset \Rightarrow A$ in
 $\mathsf{S(IL)}$. -/
 theorem thm_lab_to_seq_int {L : Type v} {w : L} {A : IntFormula P}

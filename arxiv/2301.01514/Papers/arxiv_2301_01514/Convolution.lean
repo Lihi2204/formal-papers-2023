@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Zheng, Emilie Chouzenoux, Laurent
    Duval, "PENDANTSS: PEnalized Norm-ratios Disentangling Additive Noise, Trend and Sparse
-   Spikes", arXiv:2301.01514 (v1), https://arxiv.org/abs/2301.01514v1, DOI:
+   Spikes", arXiv:2301.01514 (v2), https://arxiv.org/abs/2301.01514v2, DOI:
    https://doi.org/10.1109/LSP.2023.3251891. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ $\rho(\mathbf{s}, \boldsymbol{\pi})$, partial gradients $\nabla_1 \rho, \nabla_2
 safeguarded Lipschitz constants $\Lambda_1(\boldsymbol{\pi}), \Lambda_2(\mathbf{s})$, polynomial
 definability, and SNR/TSNR evaluation metrics from Paul Zheng, Emilie Chouzenoux, and Laurent
 Duval, *PENDANTSS: PEnalized Norm-ratios Disentangling Additive Noise, Trend and Sparse Spikes*
-(`arXiv:2301.01514v1`).
+(`arXiv:2301.01514v2`).
 
 ## Main declarations
 
@@ -72,7 +72,7 @@ Duval, *PENDANTSS: PEnalized Norm-ratios Disentangling Additive Noise, Trend and
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2301.01514v1`) and
+From `main.tex` (`arXiv:2301.01514v2`) and
 `supplementary_final.tex`:
 
 * `main.tex`, Section I & Section IV-A, Eq. (1) (`main.tex:136–141`): `zeroPadSignal`,

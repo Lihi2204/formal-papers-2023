@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joonhun Lee, Myeongho Jeon, Myungjoo Kang,
-   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v1),
+   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v3),
    https://arxiv.org/abs/2305.15196. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Convex.StdSimplex
 This module constructs two explicit genuine-carrier counterexamples on Euclidean Borel joint
 probability measures `Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β))` certifying the
 necessity of both statement repairs in Section 2 of Joonhun Lee, Myeongho Jeon, Myungjoo Kang, and
-Kyunghyun Park, *Feature-aligned N-BEATS with Sinkhorn divergence* (`arXiv:2305.15196v1`):
+Kyunghyun Park, *Feature-aligned N-BEATS with Sinkhorn divergence* (`arXiv:2305.15196v3`):
 
 1. Replacing `d_{H̃}(ℙ^T_𝒳, ℙ^*_𝒳)` with `d_H(ℙ^T_𝒳, ℙ^*_𝒳)` in the target-to-mixture term fails
    strictly (`0 < 1`) even when `H = {h₁, h₂}` consists of Borel-measurable `{0, 1}`-valued
@@ -39,7 +39,7 @@ Kyunghyun Park, *Feature-aligned N-BEATS with Sinkhorn divergence* (`arXiv:2305.
 
 ## Source correspondence
 
-From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
+From `iclr2024_final.tex` (`arXiv:2305.15196v3`):
 * Proposition 2.1 (lines 154–161): `exists_counterexample_domainRisk_hDivergence`,
   `exists_counterexample_domainRisk_unrealizable`.
 

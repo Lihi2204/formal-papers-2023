@@ -26,10 +26,10 @@ import TauCeti.Probability.Distributions.TruncatedNormal.Moments
 /-!
 # Linear Minimum Mean Dispersion (LMMD) Receiver Design and Appendix C Derivations
 
-Formalizes Section IV (`\label{sec:Beam}`, Eqs. `\eqref{eq:V design (1)}`,
-`\eqref{eq:V design (2)}`, `\eqref{eq:WLMMD}`, `\eqref{eq:e(x)}`, `\eqref{eq:G(x)}`) and Appendix C
-(`\label{sec:App C}`, Eqs. `\eqref{eq:Cyr|x (1) (App)}`, `\eqref{eq:Cyr|x (2) (App)}`,
-`\eqref{eq:Ey_n sgn(y_m) (App)}`, `\eqref{eq:Cr|x (2) (App)}`, `\eqref{eq:E[rr^H] (App)}`) of Amin
+Formalizes Section IV (Eqs. (29),
+(30), (31), (33), (34)) and Appendix C
+(Eqs. (78), (79),
+(80), (81), (82)) of Amin
 Radbord, Italo Atzeni, and Antti Tölli, *"Enhanced Uplink Data Detection for Massive MIMO with 1-Bit
 ADCs: Analysis and Joint Detection"* (`arXiv:2312.04183v3`).
 
@@ -50,7 +50,7 @@ ADCs: Analysis and Joint Detection"* (`arXiv:2312.04183v3`).
   `lmmdStochasticDispersion_strict_min_of_posDef`,
   `lmmdExactCrossMoment_sub_lmmdCrossMoment_eq_distortion`.
 * Non-vacuity ($K = M = \tau = 2$): `posDef_avgQuantizedDataCov_fin_two`, `lmmd_nonvacuity_witness`.
-* Formalization notes (`arXiv:2312.04183v3`, Eq. (31) and v1 regression check):
+* Formalization notes (`arXiv:2312.04183v3`, Eq. (31) and earlier-draft regression check):
   `literalPaperCondCrossDiag`, `exists_condCrossDataQuantizedCov_diag_ne_literal_paper`,
   `exists_bussgang_condDataMean_ne`, `exists_lmmdCrossMoment_ne_exact_qam16`.
 -/
@@ -127,7 +127,7 @@ theorem integral_mul_sign_add_gaussianReal_half (μ : ℝ) :
     -(-μ) ^ 2 / (2 * (1 / 2 : ℝ)) = -μ ^ 2 by ring, Real.sqrt_div zero_le_one, Real.sqrt_one,
     one_div]; ring
 /-- Diagonal expectation $\mathbb{E}[(\mu + z)\,\mathrm{sgn}(\mu + z)] =
-\sqrt{\frac{1}{\pi}}\,\exp(-\mu^2) + \mu\,\Phi(\mu)$ (Eq. `\eqref{eq:Ey_n sgn(y_m) (App)}`). -/
+\sqrt{\frac{1}{\pi}}\,\exp(-\mu^2) + \mu\,\Phi(\mu)$ (Eq. (80)). -/
 theorem integral_add_mul_sign_add_gaussianReal_half (μ : ℝ) :
     ∫ z, (μ + z) * Real.sign (μ + z) ∂(gaussianReal 0 ⟨1 / 2, by norm_num⟩) =
       √(1 / π) * Real.exp (-μ ^ 2) + μ * phiErf μ := by
@@ -145,7 +145,7 @@ theorem integral_add_mul_sign_add_gaussianReal_half (μ : ℝ) :
     integral_mul_sign_add_gaussianReal_half]; ring
 /-- Off-diagonal expectation $\mathbb{E}[(\mu_n + z_n)\,\mathrm{sgn}(\mu_m + z_m)] =
 \mu_n\,\Phi(\mu_m)$ for independent $z_n, z_m \sim \mathcal{N}(0, 1/2)$
-(Eq. `\eqref{eq:Ey_n sgn(y_m) (App)}`). -/
+(Eq. (80)). -/
 theorem integral_add_mul_sign_add_prod_gaussianReal_half (μ_n μ_m : ℝ) :
     ∫ z : ℝ × ℝ, (μ_n + z.1) * Real.sign (μ_m + z.2)
       ∂((gaussianReal 0 ⟨1 / 2, by norm_num⟩).prod (gaussianReal 0 ⟨1 / 2, by norm_num⟩)) =
@@ -344,7 +344,7 @@ theorem isHermitian_condUnquantizedDataCov : (condUnquantizedDataCov ρ H x).IsH
 end CondUnquantizedCov
 
 /-- For $\rho \ge 0$, $\mathbf{C}_{\mathbf{y}\mid\mathbf{x}}$ is positive definite. -/
-theorem posDef_condUnquantizedDataCov {ρ : ℝ} (hρ : 0 ≤ ρ) {M_idx K_idx : Type*} [Finite M_idx]
+theorem posDef_condUnquantizedDataCov {ρ : ℝ} (hρ : 0 ≤ ρ) {M_idx K_idx : Type*}
     [Fintype K_idx] [DecidableEq M_idx] (H : Matrix M_idx K_idx ℂ) (x : K_idx → ℂ) :
     (condUnquantizedDataCov ρ H x).PosDef := by
   rw [show condUnquantizedDataCov ρ H x = ρ • vecMulVec (H *ᵥ x) (star (H *ᵥ x)) + 1 from by
@@ -408,7 +408,7 @@ variable (ρ : ℝ) (K : ℕ) {M_idx K_idx : Type*} [Fintype K_idx] [DecidableEq
   (H : Matrix M_idx K_idx ℂ) (x : K_idx → ℂ)
 /-- Closed-form conditional cross-covariance matrix
 $\mathbf{C}_{\mathbf{y}\mathbf{r}\mid\mathbf{x}} = \mathbb{E}_{\mathbf{z}}[\mathbf{y}
-\mathbf{r}^{\mathrm{H}}\mid\mathbf{x}]$ (Appendix C, Eq. `\eqref{eq:Cyr|x (2) (App)}`, with the
+\mathbf{r}^{\mathrm{H}}\mid\mathbf{x}]$ (Appendix C, Eq. (79), with the
 diagonal real-part typo corrected to $\Phi(\zeta_m^*)$). -/
 def condCrossDataQuantizedCov : Matrix M_idx M_idx ℂ :=
   Matrix.of fun n m ↦ let ζ_n := dataSignalMean ρ H x n; let ζ_m := dataSignalMean ρ H x m
@@ -447,7 +447,7 @@ private lemma integrable_receivedDataVec_mul_star_quantizedDataVec (ρ : ℝ) (K
       exact mul_le_mul_of_nonneg_right (norm_oneBitQuantizeScalar_le ρ K _) (norm_nonneg _))
 /-- Exact conditional cross-covariance $\mathbb{E}_{\mathbf{z}}[y_n r_m^* \mid \mathbf{x}] =
 [\mathbf{C}_{\mathbf{y}\mathbf{r}\mid\mathbf{x}}]_{n,m}$ under `dataNoiseLaw` (Appendix C,
-Eqs. `\eqref{eq:Cyr|x (1) (App)}` and corrected `\eqref{eq:Cyr|x (2) (App)}`). -/
+Eqs. (78) and corrected (79)). -/
 theorem integral_receivedDataVec_mul_star_quantizedDataVec_dataNoiseLaw (ρ : ℝ) (K : ℕ)
     {M_idx K_idx : Type*} [Fintype M_idx] [Fintype K_idx] [DecidableEq M_idx]
     (H : Matrix M_idx K_idx ℂ) (x : K_idx → ℂ) (n m : M_idx) :
@@ -483,7 +483,7 @@ variable (ρ : ℝ) (K : ℕ) {M_idx K_idx : Type*} [Fintype K_idx] [DecidableEq
   (H : Matrix M_idx K_idx ℂ) (x : K_idx → ℂ)
 /-- Closed-form conditional covariance matrix
 $\mathbf{C}_{\mathbf{r}\mid\mathbf{x}} = \mathbb{E}_{\mathbf{z}}[\mathbf{r}
-\mathbf{r}^{\mathrm{H}}\mid\mathbf{x}]$ (Appendix C, Eq. `\eqref{eq:Cr|x (2) (App)}`). -/
+\mathbf{r}^{\mathrm{H}}\mid\mathbf{x}]$ (Appendix C, Eq. (81)). -/
 def condQuantizedDataCov : Matrix M_idx M_idx ℂ :=
   Matrix.of fun n m ↦ if m = n then ((ρ * (K : ℝ) + 1 : ℝ) : ℂ) else
     (((ρ * (K : ℝ) + 1) / 2 : ℝ) : ℂ) *
@@ -523,7 +523,7 @@ theorem integrable_quantizedDataVec_mul_star_dataNoiseLaw (ρ : ℝ) (K : ℕ) {
         (norm_nonneg _) (by positivity [oneBitScale_nonneg ρ K]))
 /-- Exact conditional covariance $\mathbb{E}_{\mathbf{z}}[r_n r_m^* \mid \mathbf{x}] =
 [\mathbf{C}_{\mathbf{r}\mid\mathbf{x}}]_{n,m}$ under `dataNoiseLaw` for $\rho \ge 0$
-(Appendix C, Eq. `\eqref{eq:Cr|x (2) (App)}`). -/
+(Appendix C, Eq. (81)). -/
 theorem integral_quantizedDataVec_mul_star_dataNoiseLaw {ρ : ℝ} (hρ : 0 ≤ ρ) (K : ℕ)
     {M_idx K_idx : Type*} [Fintype M_idx] [Fintype K_idx] [DecidableEq M_idx]
     (H : Matrix M_idx K_idx ℂ) (x : K_idx → ℂ) (n m : M_idx) :
@@ -608,7 +608,7 @@ variable (ρ : ℝ) (K : ℕ) {M_idx K_idx : Type*} [Fintype K_idx] [DecidableEq
   [DecidableEq M_idx] (S : Finset ℂ) (H : Matrix M_idx K_idx ℂ)
 /-- Average quantized data covariance $\mathbf{C}_{\mathbf{r}} = \frac{1}{L^K}
 \sum_{\mathbf{x} \in \mathcal{S}^K} \mathbf{C}_{\mathbf{r}\mid\mathbf{x}}$
-(Eq. `\eqref{eq:E[rr^H] (App)}`). -/
+(Eq. (82)). -/
 def avgQuantizedDataCov : Matrix M_idx M_idx ℂ :=
   ((1 / ((S.card : ℝ) ^ Fintype.card K_idx) : ℝ) : ℂ) •
     ∑ x ∈ Fintype.piFinset (fun _ : K_idx ↦ S), condQuantizedDataCov ρ K H x
@@ -625,7 +625,7 @@ end AvgQuantCov
 
 /-- Under `dataNoiseLaw`, $\mathbf{C}_{\mathbf{r}} =
 \mathbb{E}_{\mathbf{x},\mathbf{z}}[\mathbf{r}\mathbf{r}^{\mathrm{H}}]$ for $\rho \ge 0$
-(Appendix C, Eq. `\eqref{eq:E[rr^H] (App)}`). -/
+(Appendix C, Eq. (82)). -/
 theorem avgQuantizedDataCov_eq_expectation {ρ : ℝ} (hρ : 0 ≤ ρ) (K : ℕ) {M_idx K_idx : Type*}
     [Fintype M_idx] [Fintype K_idx] [DecidableEq K_idx] [DecidableEq M_idx]
     (S : Finset ℂ) (H : Matrix M_idx K_idx ℂ) :
@@ -652,7 +652,7 @@ variable (ρ : ℝ) (K : ℕ) {M_idx K_idx : Type*} [Fintype M_idx] [Fintype K_i
   (H : Matrix M_idx K_idx ℂ) (x : K_idx → ℂ)
 /-- Data Bussgang gain $\mathbf{G}(\mathbf{x}) =
 \mathbf{C}_{\mathbf{y}\mathbf{r}\mid\mathbf{x}}^{\mathrm{H}}
-\mathbf{C}_{\mathbf{y}\mid\mathbf{x}}^{-1}$ (Section IV, Eq. `\eqref{eq:G(x)}`). -/
+\mathbf{C}_{\mathbf{y}\mid\mathbf{x}}^{-1}$ (Section IV, Eq. (34)). -/
 def dataBussgangGain : Matrix M_idx M_idx ℂ :=
   (condCrossDataQuantizedCov ρ K H x)ᴴ * (condUnquantizedDataCov ρ H x)⁻¹
 /-- Unfolding lemma for `dataBussgangGain`. -/
@@ -747,7 +747,7 @@ variable (ρ : ℝ) (K : ℕ) {M_idx K_idx : Type*} [Fintype M_idx] [Fintype K_i
 /-- Unconstrained dispersion objective
 $\mathbb{E}_{\mathbf{x}, \mathbf{z}}\big[\|\mathbf{V}^{\mathrm{H}}\mathbf{r} -
 \mathbb{E}_{\mathbf{H}, \mathbf{z}, \mathbf{z}_{\mathrm{p}}}[\mathbf{V}^{\mathrm{H}}\mathbf{r}
-\mid \mathbf{x}]\|^2\big]$ (Section IV, Eq. `\eqref{eq:V design (1)}`). -/
+\mid \mathbf{x}]\|^2\big]$ (Section IV, Eq. (29)). -/
 def lmmdUnconstrainedObj (V : Matrix M_idx K_idx ℂ) : ℝ :=
   (1 / ((S.card : ℝ) ^ Fintype.card K_idx)) *
     ∑ x ∈ Fintype.piFinset (fun _ : K_idx ↦ S), ∫ z : M_idx → ℂ,
@@ -763,15 +763,15 @@ theorem lmmdUnconstrainedObj_def (V : Matrix M_idx K_idx ℂ) :
           ∫ ω : (K_idx × M_idx → ℂ) × (M_idx → ℂ),
             softEstimatedUE V (quantizedDataVec ρ K (receivedDataVec ρ (vecInv ω.1) x ω.2)) k
             ∂((channelLaw C_h).prod dataNoiseLaw)‖ ^ 2 ∂dataNoiseLaw := (rfl)
-/-- The unconstrained objective `\eqref{eq:V design (1)}` is nonnegative. -/
+/-- The unconstrained objective Eq. (29) is nonnegative. -/
 theorem lmmdUnconstrainedObj_nonneg (V : Matrix M_idx K_idx ℂ) :
     0 ≤ lmmdUnconstrainedObj ρ K S C_h H V := by
   rw [lmmdUnconstrainedObj_def]; exact mul_nonneg (by positivity)
     (Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-/-- The unconstrained objective `\eqref{eq:V design (1)}` vanishes at $\mathbf{V} = \mathbf{0}$. -/
+/-- The unconstrained objective Eq. (29) vanishes at $\mathbf{V} = \mathbf{0}$. -/
 theorem lmmdUnconstrainedObj_zero : lmmdUnconstrainedObj ρ K S C_h H 0 = 0 := by
   rw [lmmdUnconstrainedObj_def]; simp [softEstimatedUE_eq_dotProduct, Pi.star_apply, dotProduct]
-/-- $\mathbf{V} = \mathbf{0}$ globally minimizes Eq. `\eqref{eq:V design (1)}`. -/
+/-- $\mathbf{V} = \mathbf{0}$ globally minimizes Eq. (29). -/
 theorem lmmdUnconstrainedObj_zero_le (V : Matrix M_idx K_idx ℂ) :
     lmmdUnconstrainedObj ρ K S C_h H 0 ≤ lmmdUnconstrainedObj ρ K S C_h H V := by
   rw [lmmdUnconstrainedObj_zero]; exact lmmdUnconstrainedObj_nonneg ρ K S C_h H V
@@ -784,7 +784,7 @@ variable (ρ : ℝ) (K : ℕ) {M_idx K_idx τ_idx : Type*} [Fintype K_idx] [Fint
   (A_p C_rp : Matrix (τ_idx × M_idx) (τ_idx × M_idx) ℂ) (x : K_idx → ℂ)
 /-- LMMD target vector $\mathbf{e}(\mathbf{x}) =
 [\mathsf{E}_1^{(\mathrm{MRC})}, \ldots, \mathsf{E}_K^{(\mathrm{MRC})}]^{\mathrm{T}} \in
-\mathbb{C}^K$ (Section IV, Eq. `\eqref{eq:e(x)}`). -/
+\mathbb{C}^K$ (Section IV, Eq. (33)). -/
 def mrcTargetVec : K_idx → ℂ := fun k ↦ expectedSoftSymbolMRC ρ K C_h P A_p C_rp x k
 /-- Unfolding lemma for `mrcTargetVec`. -/
 theorem mrcTargetVec_def :
@@ -794,7 +794,7 @@ theorem mrcTargetVec_def :
     mrcTargetVec ρ K C_h P A_p C_rp x k = expectedSoftSymbolMRC ρ K C_h P A_p C_rp x k := (rfl)
 end MrcTarget
 
-/-- Closed-form Theorem 1 formula for `mrcTargetVec` (Eqs. `\eqref{eq:Ex MRC}`, `\eqref{eq:e(x)}`).
+/-- Closed-form Theorem 1 formula for `mrcTargetVec` (Eqs. (18), (33)).
 -/
 theorem mrcTargetVec_canonical_eq_formula {ρ : ℝ} (hρ : 0 ≤ ρ) (K : ℕ) {M_idx K_idx τ_idx : Type*}
     [Fintype K_idx] [Fintype M_idx] [Fintype τ_idx] [DecidableEq K_idx] [DecidableEq M_idx]
@@ -842,7 +842,7 @@ variable (ρ : ℝ) (K : ℕ) {M_idx K_idx : Type*} [Fintype M_idx] [Fintype K_i
   [DecidableEq K_idx] [DecidableEq M_idx] (S : Finset ℂ)
 /-- Stochastic mean dispersion objective
 $\mathbb{E}_{\mathbf{x},\mathbf{z}}[\|\mathbf{V}^{\mathrm{H}}\mathbf{r}(\mathbf{x},\mathbf{z}) -
-\mathbf{e}(\mathbf{x})\|_2^2]$ (Section IV, Eq. `\eqref{eq:V design (2)}`). -/
+\mathbf{e}(\mathbf{x})\|_2^2]$ (Section IV, Eq. (30)). -/
 def lmmdStochasticDispersion (H : Matrix M_idx K_idx ℂ) (e : (K_idx → ℂ) → K_idx → ℂ)
     (V : Matrix M_idx K_idx ℂ) : ℝ :=
   (1 / ((S.card : ℝ) ^ Fintype.card K_idx)) *
@@ -869,7 +869,7 @@ theorem lmmdExactCrossMoment_eq_expectation (H : Matrix M_idx K_idx ℂ)
 /-- Paper's closed-form cross-moment matrix
 $\mathbf{M}_{\mathbf{r}\mathbf{e}} = \frac{\sqrt{\rho}}{L^K} \sum_{\mathbf{x} \in \mathcal{S}^K}
 \mathbf{G}(\mathbf{x})\,\hat{\mathbf{H}}\mathbf{x}\mathbf{e}(\mathbf{x})^{\mathrm{H}}$
-(Section IV, Eq. `\eqref{eq:WLMMD}`). -/
+(Section IV, Eq. (31)). -/
 def lmmdCrossMoment (H_hat : Matrix M_idx K_idx ℂ) (e : (K_idx → ℂ) → K_idx → ℂ) :
     Matrix M_idx K_idx ℂ :=
   ((√ρ / ((S.card : ℝ) ^ Fintype.card K_idx) : ℝ) : ℂ) •
@@ -882,7 +882,7 @@ theorem lmmdCrossMoment_def (H_hat : Matrix M_idx K_idx ℂ) (e : (K_idx → ℂ
         dataBussgangGain ρ K H_hat x * Matrix.of (fun m k ↦ (H_hat *ᵥ x) m * star (e x k)) := (rfl)
 /-- Paper's closed-form LMMD receiver $\mathbf{V}^{(\mathrm{LMMD})} =
 \mathbf{C}_{\mathbf{r}}^{\dagger}\,\mathbf{M}_{\mathbf{r}\mathbf{e}}$ using `Matrix.pinv`
-(Section IV, Eq. `\eqref{eq:WLMMD}`). -/
+(Section IV, Eq. (31)). -/
 def lmmdReceiver (H_hat : Matrix M_idx K_idx ℂ) (e : (K_idx → ℂ) → K_idx → ℂ) :
     Matrix M_idx K_idx ℂ :=
   (avgQuantizedDataCov ρ K S H_hat).pinv * lmmdCrossMoment ρ K S H_hat e
@@ -932,7 +932,7 @@ variable {M_idx K_idx : Type*} [Fintype M_idx] [Fintype K_idx]
 $\Re\,\mathrm{tr}(\mathbf{V}^{\mathrm{H}}\mathbf{C}_{\mathbf{r}}\mathbf{V} -
 \mathbf{V}^{\mathrm{H}}\mathbf{M}_{\mathbf{r}\mathbf{e}} -
 \mathbf{M}_{\mathbf{r}\mathbf{e}}^{\mathrm{H}}\mathbf{V}) + c_{\mathbf{e}}$ (Section IV,
-Eq. `\eqref{eq:V design (2)}`). -/
+Eq. (30)). -/
 def lmmdDispersionObjective (C_r : Matrix M_idx M_idx ℂ) (M_re : Matrix M_idx K_idx ℂ)
     (c_e : ℝ) (V : Matrix M_idx K_idx ℂ) : ℝ :=
   (Vᴴ * C_r * V - Vᴴ * M_re - M_reᴴ * V).trace.re + c_e
@@ -954,7 +954,7 @@ theorem lmmdDispersionObjective_sub_eq_trace {C_r : Matrix M_idx M_idx ℂ} (hCr
     conjTranspose_sub, Matrix.sub_mul, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub]
   simp only [Matrix.mul_assoc]; abel
 /-- Global optimality of any normal-equation solution when $\mathbf{C}_{\mathbf{r}}$ is PSD
-(Section IV, Eq. `\eqref{eq:V design (2)}` & Appendix C, Eq. (72)). -/
+(Section IV, Eq. (30) & Appendix C, Eq. (72)). -/
 theorem lmmdDispersionObjective_min_of_normalEq {C_r : Matrix M_idx M_idx ℂ} (hCr : C_r.PosSemidef)
     {M_re V_star : Matrix M_idx K_idx ℂ} (hV_star : C_r * V_star = M_re) (c_e : ℝ)
     (V : Matrix M_idx K_idx ℂ) :
@@ -1050,7 +1050,7 @@ variable {ρ : ℝ} (hρ : 0 ≤ ρ) (K : ℕ) {M_idx K_idx : Type*} [Fintype M_
   [DecidableEq K_idx] [DecidableEq M_idx] (S : Finset ℂ) (H : Matrix M_idx K_idx ℂ)
   (e : (K_idx → ℂ) → K_idx → ℂ)
 include hρ
-/-- **Exact stochastic-to-quadratic reduction (Eq. `\eqref{eq:V design (2)}`)**: for $\rho \ge 0$,
+/-- **Exact stochastic-to-quadratic reduction (Eq. (30))**: for $\rho \ge 0$,
 `lmmdStochasticDispersion` equals `lmmdDispersionObjective` with $\mathbf{C}_{\mathbf{r}}$,
 `lmmdExactCrossMoment`, and `lmmdTargetEnergy`. -/
 theorem lmmdStochasticDispersion_eq_lmmdDispersionObjective (V : Matrix M_idx K_idx ℂ) :
@@ -1093,9 +1093,9 @@ end LmmdStochasticOpt
 section LiteralErratum
 variable (ρ : ℝ) (K : ℕ) {M_idx K_idx : Type*} [Fintype K_idx] (H : Matrix M_idx K_idx ℂ)
   (x : K_idx → ℂ) (m : M_idx)
-/-- Literal diagonal entry formula printed in Appendix C, Eq. `\eqref{eq:Cyr|x (2) (App)}`
-(`arXiv:2312.04183v1`, line 796), printing $\Re[\zeta_n \Phi(\zeta_m)]$ instead of
-$\Re[\zeta_n \Phi(\zeta_m^*)]$. -/
+/-- Literal diagonal entry formula printed in Appendix C, Eq. (79)
+of an earlier version of `arXiv:2312.04183`, printing $\Re[\zeta_n \Phi(\zeta_m)]$ instead of
+$\Re[\zeta_n \Phi(\zeta_m^*)]$ (corrected in `arXiv:2312.04183v3`). -/
 def literalPaperCondCrossDiag : ℂ :=
   let ζ_m := dataSignalMean ρ H x m
   (oneBitScale ρ K : ℂ) * (((√(1 / π) * (Real.exp (-ζ_m.re ^ 2) +
@@ -1108,10 +1108,10 @@ theorem literalPaperCondCrossDiag_def : literalPaperCondCrossDiag ρ K H x m =
       ⟨(ζ_m * complexPhiErf ζ_m).re, (ζ_m * complexPhiErf (star ζ_m)).im⟩) := (rfl)
 end LiteralErratum
 
-/-- **Erratum 4 (`\eqref{eq:Cyr|x (2) (App)}`, `arXiv:2312.04183v1`, line 796)**: for $M = K = 1$,
-$\rho = 1$, $\mathbf{H} = \mathbf{I}_1$, and $\mathbf{x} = [\frac{1+j}{\sqrt{10}}] \in \mathcal{S}$,
-`literalPaperCondCrossDiag` differs strictly from the true expectation and
-`condCrossDataQuantizedCov`. -/
+/-- **Regression check (Appendix C, Eq. (79), earlier draft)**: for
+$M = K = 1$, $\rho = 1$, $\mathbf{H} = \mathbf{I}_1$, and
+$\mathbf{x} = [\frac{1+j}{\sqrt{10}}] \in \mathcal{S}$, `literalPaperCondCrossDiag` differs
+strictly from the true expectation and `condCrossDataQuantizedCov`. -/
 theorem exists_condCrossDataQuantizedCov_diag_ne_literal_paper :
     ∃ (H : Matrix (Fin 1) (Fin 1) ℂ) (x : Fin 1 → ℂ),
       H.PosDef ∧ (∀ k, x k ∈ qam16Constellation) ∧
@@ -1183,8 +1183,8 @@ private lemma qam16_1x1_distortion_eq (s : ℂ) : (∫ z : Fin 1 → ℂ, dataDi
     show star s * s = (Complex.normSq s : ℂ) by rw [Complex.star_def, mul_comm, Complex.mul_conj]]
   ring
 
-/-- **Erratum 5, Part 1 (`\eqref{eq:WLMMD}`, `arXiv:2312.04183v1`, line 363)**: for $M = K = 1$,
-$\rho = 1$, $\mathbf{H} = \mathbf{I}_1$, and $\mathbf{x} = [1]$,
+/-- **Formalization Note (Section IV, Eq. (31), `arXiv:2312.04183v3`)**: for
+$M = K = 1$, $\rho = 1$, $\mathbf{H} = \mathbf{I}_1$, and $\mathbf{x} = [1]$,
 $\mathbb{E}_{\mathbf{z}}[r \mid x] \neq \sqrt{\rho}\,\mathbf{G}(x)\mathbf{H}\mathbf{x}$ and
 $\mathbb{E}_{\mathbf{z}}[d \mid x] \neq 0$. -/
 theorem exists_bussgang_condDataMean_ne :
@@ -1297,7 +1297,7 @@ private lemma qam16_1x1_mrcTarget (s : ℂ) :
     Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
     add_zero]; simp_rw [one_div, inv_mul_eq_div]; norm_num; ring
 
-/-- **Erratum 5, Part 2 (`\eqref{eq:WLMMD}`, `arXiv:2312.04183v1`, line 363)**: for
+/-- **Formalization Note (Section IV, Eq. (31), `arXiv:2312.04183v3`)**: for
 $M = K = \tau = 1$, $\rho = 1$, $\mathbf{C}_{\mathbf{h}} = \mathbf{I}_1$,
 $\mathbf{P} = \mathbf{I}_1$, $\hat{\mathbf{H}} = \mathbf{H} = \mathbf{I}_1$, and 16-QAM
 $\mathcal{S}$ with $\mathbf{e}(\mathbf{x}) = \mathbf{e}^{(\mathrm{MRC})}(\mathbf{x})$,

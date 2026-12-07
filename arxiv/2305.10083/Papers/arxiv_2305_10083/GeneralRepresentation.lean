@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.DeFinetti
 
 This module formalizes the general necessity, characterization, predictive total-variation
 convergence, and directing-measure stick-breaking representation theorems of Section 3.1 of Sariev
-and Savov (`arXiv:2305.10083v1`) on standard Borel spaces:
+and Savov (`arXiv:2305.10083v4`) on standard Borel spaces:
 
 1. **Countably generated sub-$\sigma$-algebras under $\nu$ and properness**: we define
    `IsCountablyGeneratedUnder 𝒢 ν` (existence of $C \in \mathcal{G}$ with $\nu(C^{\mathrm{c}}) = 0$
@@ -39,7 +39,9 @@ and Savov (`arXiv:2305.10083v1`) on standard Borel spaces:
    that `normalizeKernel R x = κ x` (`IsMVPS.exists_isRegularCondDist_of_exchangeable`,
    `IsMVPS.exists_isRegularCondDist_and_isCountablyGeneratedUnder_of_exchangeable`), yielding full
    two-way characterizations of exchangeability (`IsMVPS.exchangeable_iff_exists_isRegularCondDist`,
-   `IsBalancedMVPS.exchangeable_iff_exists_isRegularCondDist`).
+   `IsBalancedMVPS.exchangeable_iff_exists_isRegularCondDist`) and the countably-generated
+   reduction of Remark 3.8
+   (`IsMVPS.exists_isCountablyGeneratedUnder_and_ae_eq_of_isRegularCondDist`).
 3. **Universal predictive convergence and normalized stick-breaking directing law**: for every
    exchangeable $\mathrm{MVPS}(\theta, \nu, R)$ (without assuming balance), the predictive kernels
    converge almost surely in `tvSupDist` to any directing random probability measure $\tilde{P}$
@@ -50,8 +52,8 @@ and Savov (`arXiv:2305.10083v1`) on standard Borel spaces:
    (`IsMVPS.hasLaw_directing_normalizeKernel_stickBreaking_of_exchangeable`,
    `IsMVPS.hasLaw_directing_smul_stickBreaking_of_exchangeable`, specialized to $m = 1$ in
    `IsMVPS.hasLaw_directing_stickBreaking_of_exchangeable_of_unit_mass`), accompanied by an
-   explicit $m = 2$ counterexample refuting the unnormalized formula
-   (`exists_exchangeable_mvps_directing_law_ne_unnormalized_stickBreaking`).
+   explicit $m = 2$ counterexample confirming necessity of the $R_{Z_j}(\mathbb{X})$ normalization
+   when $m \ne 1$ (`exists_exchangeable_mvps_directing_law_ne_unnormalized_stickBreaking`).
 
 ## Main declarations
 
@@ -63,8 +65,10 @@ and Savov (`arXiv:2305.10083v1`) on standard Borel spaces:
 - `IsMVPS.exists_isRegularCondDist_and_isCountablyGeneratedUnder_of_exchangeable`,
   `Papers.arxiv_2305_10083.IsMVPS.exists_isRegularCondDist_of_exchangeable`,
   `Papers.arxiv_2305_10083.IsMVPS.exchangeable_iff_exists_isRegularCondDist`,
-  `Papers.arxiv_2305_10083.IsBalancedMVPS.exchangeable_iff_exists_isRegularCondDist`:
-  regular conditional distribution representation and exchangeability characterizations.
+  `Papers.arxiv_2305_10083.IsBalancedMVPS.exchangeable_iff_exists_isRegularCondDist`,
+  `IsMVPS.exists_isCountablyGeneratedUnder_and_ae_eq_of_isRegularCondDist`,
+  `IsMVPS.exists_isCountablyGeneratedUnder_and_ae_eq_of_eq_isRegularCondDist`:
+  RCD representation, exchangeability characterizations, and Remark 3.8.
 - `Papers.arxiv_2305_10083.IsMVPS.ae_tendsto_tvSupDist_mvpsPredictiveKernel_of_exchangeable`,
   `Papers.arxiv_2305_10083.IsMVPS.hasLaw_directing_normalizeKernel_stickBreaking_of_exchangeable`,
   `IsMVPS.identDistrib_directing_normalizeKernel_stickBreaking_of_exchangeable`,
@@ -72,21 +76,22 @@ and Savov (`arXiv:2305.10083v1`) on standard Borel spaces:
   `Papers.arxiv_2305_10083.IsMVPS.hasLaw_directing_stickBreaking_of_exchangeable_of_unit_mass`,
   `Papers.arxiv_2305_10083.exists_exchangeable_mvps_directing_law_ne_unnormalized_stickBreaking`:
   almost-sure total-variation predictive convergence, normalized stick-breaking directing laws, and
-  unnormalized $m = 2$ counterexample.
+  unnormalized $m = 2$ non-normalization witness.
 
 ## Source correspondence
 
-- Section 3.1 lines 210–212 in `manuscript_submit_arxiv.tex`:
+- Section 3.1 lines 232–233 in `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `IsCountablyGeneratedUnder`, `isCountablyGeneratedUnder_iff_exists_proper_mem`,
   `exists_proper_measurable_not_isCountablyGeneratedUnder`.
-- `\label{result:general:main}` and `\label{result:general:equation:form}` in
-  `manuscript_submit_arxiv.tex`:
+- Theorem 3.7 (lines 235–241, Equation (3.2)) and
+  Remark 3.8 (lines 243–245) in `manuscript_submit_arxiv.tex`:
   `IsMVPS.exists_isRegularCondDist_and_isCountablyGeneratedUnder_of_exchangeable`,
   `IsMVPS.exists_isRegularCondDist_of_exchangeable`,
   `IsMVPS.exchangeable_iff_exists_isRegularCondDist`,
-  `IsBalancedMVPS.exchangeable_iff_exists_isRegularCondDist`.
-- `\label{result:general:limit}` and `\label{result:general:limit:prior}` in
-  `manuscript_submit_arxiv.tex`:
+  `IsBalancedMVPS.exchangeable_iff_exists_isRegularCondDist`,
+  `IsMVPS.exists_isCountablyGeneratedUnder_and_ae_eq_of_isRegularCondDist`,
+  `IsMVPS.exists_isCountablyGeneratedUnder_and_ae_eq_of_eq_isRegularCondDist`.
+- Theorem 3.9 (lines 249–255) in `manuscript_submit_arxiv.tex`:
   `IsMVPS.ae_tendsto_tvSupDist_mvpsPredictiveKernel_of_exchangeable`,
   `IsMVPS.hasLaw_directing_normalizeKernel_stickBreaking_of_exchangeable`,
   `IsMVPS.identDistrib_directing_normalizeKernel_stickBreaking_of_exchangeable`,
@@ -96,28 +101,22 @@ and Savov (`arXiv:2305.10083v1`) on standard Borel spaces:
 
 ## Formalization Notes
 
-1. **Section 3.1, lines 210–212 (`arXiv:2305.10083v1`)**: The prose states that $\mathcal{G}$ is
-   countably generated under $\nu$ if and only if $\nu(A \mid \mathcal{G})(x) = \delta_x(A)$ for all
-   $A \in \mathcal{G}$ and $x \in F$, where $F \in \mathcal{X}$ satisfies $\nu(F) = 1$. Following
-   Berti and Rigo (2007, p. 650) and Blackwell and Dubins (1975), the equivalence requires
-   $F \in \mathcal{G}$ (`isCountablyGeneratedUnder_iff_exists_proper_mem`); when $F$ is only
-   assumed $\mathcal{X}$-measurable, `exists_proper_measurable_not_isCountablyGeneratedUnder`
+1. **Section 3.1, lines 232–233 (`arXiv:2305.10083v4`)**: Following Berti and Rigo (2007, p. 650)
+   and Blackwell and Dubins (1975), the equivalence between countable generation under $\nu$ and
+   properness holds for $F \in \mathcal{G}$ (`isCountablyGeneratedUnder_iff_exists_proper_mem`).
+   As a supplementary sharpness witness, `exists_proper_measurable_not_isCountablyGeneratedUnder`
    exhibits a standard-Borel example on $\mathbb{R} \times \mathrm{Bool}$ where properness holds on
-   a Borel $\nu$-conull set $F$ while $\mathcal{G}$ is not countably generated under $\nu$.
-2. **`\label{result:general:limit}`, display `\label{result:general:limit:prior}`
-   (`arXiv:2305.10083v1`)**: The stick-breaking representation writes
-   $\tilde{P}(\cdot) \stackrel{w}{=} \sum_{j=1}^\infty V_j R_{Z_j}(\cdot)$ with Sethuraman weights
-   $(V_j)$ summing to $1$ and $R_x(\mathbb{X}) = m > 0$ for $\nu$-a.e. $x$. For $m \ne 1$, the
-   right-hand side has total mass $m$ almost surely rather than $1$, as certified for $m = 2$ by
-   `exists_exchangeable_mvps_directing_law_ne_unnormalized_stickBreaking`. Normalizing the kernel
-   atoms to `normalizeKernel R (Z_j)` (equivalently $m^{-1} R_{Z_j}$) yields the true directing law
-   (`IsMVPS.hasLaw_directing_normalizeKernel_stickBreaking_of_exchangeable`,
-   `IsMVPS.hasLaw_directing_smul_stickBreaking_of_exchangeable`), which specializes verbatim to the
-   unnormalized formula when $m = 1$
-   (`IsMVPS.hasLaw_directing_stickBreaking_of_exchangeable_of_unit_mass`).
+   a Borel $\nu$-conull set $F \in \mathcal{X} \setminus \mathcal{G}$ while $\mathcal{G}$ is not
+   countably generated under $\nu$.
+2. **Theorem 3.9, lines 249–255 (`arXiv:2305.10083v4`)**: The stick-breaking representation
+   expresses $\tilde{P}(\cdot) \stackrel{w}{=} \sum_{j=1}^\infty V_j R_{Z_j}(\cdot) /
+   R_{Z_j}(\mathbb{X})$ with Sethuraman weights $(V_j)$ of parameter $(\theta / m, \nu)$ where
+   $R_x(\mathbb{X}) = m > 0$ for $\nu$-a.e. $x$. For $m \ne 1$, the unnormalized sum
+   $\sum_{j=1}^\infty V_j R_{Z_j}(\cdot)$ has total mass $m$ almost surely rather than $1$, as
+   certified for $m = 2$ by `exists_exchangeable_mvps_directing_law_ne_unnormalized_stickBreaking`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -143,17 +142,17 @@ lemma isCountablyGeneratedUnder_def {𝕏 : Type*} {m𝕏 : MeasurableSpace 𝕏
     (ν : @Measure 𝕏 m𝕏) :
     IsCountablyGeneratedUnder 𝒢 ν =
       ∃ C : Set 𝕏, MeasurableSet[𝒢] C ∧ ν Cᶜ = 0 ∧
-        @MeasurableSpace.CountablyGenerated C (@Subtype.instMeasurableSpace 𝕏 (· ∈ C) 𝒢) :=
+        @MeasurableSpace.CountablyGenerated C (@Subtype.instMeasurableSpace 𝕏 (· ∈ C) 𝒢) := by
   rfl
 
 /-- Characterization of `IsCountablyGeneratedUnder`. -/
-@[simp, grind =]
+@[grind =]
 lemma isCountablyGeneratedUnder_iff {𝕏 : Type*} {m𝕏 : MeasurableSpace 𝕏} {𝒢 : MeasurableSpace 𝕏}
     {ν : @Measure 𝕏 m𝕏} :
     IsCountablyGeneratedUnder 𝒢 ν ↔
       ∃ C : Set 𝕏, MeasurableSet[𝒢] C ∧ ν Cᶜ = 0 ∧
-        @MeasurableSpace.CountablyGenerated C (@Subtype.instMeasurableSpace 𝕏 (· ∈ C) 𝒢) :=
-  Iff.rfl
+        @MeasurableSpace.CountablyGenerated C (@Subtype.instMeasurableSpace 𝕏 (· ∈ C) 𝒢) := by
+  rfl
 
 /-- Any countably generated $\sigma$-algebra $\mathcal{G}$ on $\mathbb{X}$ is countably generated
 under every measure $\nu$ on $\mathbb{X}$, witnessed by $C = \mathbb{X}$. -/
@@ -800,8 +799,9 @@ theorem IsMVPS.exists_isRegularCondDist_and_isCountablyGeneratedUnder_of_exchang
   have hκ_eq : ∀ x : 𝕏, normalizeKernel R x = κ x := fun _ ↦ rfl
   have hκ_mk : @IsMarkovKernel 𝕏 𝕏 (kernelGenSigma (fun x ↦ normalizeKernel R x)) m𝕏 κ :=
     ⟨fun x ↦ by rw [← hκ_eq x]; infer_instance⟩
-  rcases h.isBalancedKernel_or_iIndepFun_of_exchangeable hexch with ⟨m, hm_pos, hm_ae⟩ | hiid
-  · have h' : IsMVPS P X (θ / m) ν (normalizeKernel R) :=
+  rcases h.isBalancedKernel_or_iIndepFun_of_exchangeable hexch with hbal | hiid
+  · rcases isBalancedKernel_iff.mp hbal with ⟨m, hm_pos, hm_ae⟩
+    have h' : IsMVPS P X (θ / m) ν (normalizeKernel R) :=
       h.normalize_of_exchangeable_of_ae_measureReal_univ_eq hexch hm_pos hm_ae
     have hsymm := h'.compProd_symm_of_exchangeable hexch
     obtain ⟨C, _, hνC, hC_fib⟩ := h'.exists_ae_univ_kernel_eq_on_fiber_of_exchangeable hexch
@@ -939,10 +939,69 @@ theorem IsBalancedMVPS.exchangeable_iff_exists_isRegularCondDist [StandardBorelS
         ProbabilityTheory.IsRegularCondDist (mΩ := m𝕏) (mS := m𝕏) 𝒢 id κ ν ∧
         IsCountablyGeneratedUnder 𝒢 ν ∧
         ∀ᵐ x ∂ν, @normalizeKernel 𝕏 m𝕏 R x = κ x :=
-  ⟨h.1.exists_isRegularCondDist_of_exchangeable,
+  ⟨(isBalancedMVPS_iff.mp h).1.exists_isRegularCondDist_of_exchangeable,
     fun ⟨_, h𝒢, _, hκ, _, hRκ⟩ ↦ h.exchangeable_of_isRegularCondDist (m𝕏 := m𝕏) h𝒢 hκ hRκ⟩
 
 end MainRepresentation
+
+section Remark38
+
+variable {Ω 𝕏 : Type*} {𝒢 : MeasurableSpace 𝕏} [MeasurableSpace Ω] [m𝕏 : MeasurableSpace 𝕏]
+
+/-- **Countably generated reduction for regular conditional distribution kernels (Remark 3.8)**:
+if a balanced $\mathrm{MVPS}(\theta, \nu, R)$ on a standard Borel space $\mathbb{X}$ has
+normalized replacement kernel agreeing $\nu$-almost everywhere with a regular conditional
+distribution $\kappa$ of $\mathrm{id}$ given a sub-$\sigma$-algebra $\mathcal{G} \le \mathcal{X}$,
+then $(X_n)$ is exchangeable and there exist a sub-$\sigma$-algebra $\mathcal{G}' \le \mathcal{X}$
+countably generated under $\nu$ and a regular conditional distribution $\kappa'$ of $\mathrm{id}$
+given $\mathcal{G}'$ under $\nu$ such that $\kappa_x = \kappa'_x$ for $\nu$-almost every
+$x \in \mathbb{X}$. -/
+theorem IsMVPS.exists_isCountablyGeneratedUnder_and_ae_eq_of_isRegularCondDist
+    [StandardBorelSpace 𝕏]
+    {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ : ℝ} {ν : Measure 𝕏} {R : Kernel 𝕏 𝕏}
+    (h : IsMVPS P X θ ν R) (hbal : IsBalancedKernel ν R)
+    (h𝒢 : 𝒢 ≤ m𝕏) {κ : Kernel[𝒢, m𝕏] 𝕏 𝕏}
+    (hκ : ProbabilityTheory.IsRegularCondDist (mΩ := m𝕏) (mS := m𝕏) 𝒢 id κ ν)
+    (hRκ : ∀ᵐ x ∂ν, @normalizeKernel 𝕏 m𝕏 R x = κ x) :
+    TauCeti.Probability.Exchangeable P X ∧
+      ∃ (𝒢' : MeasurableSpace 𝕏) (_ : 𝒢' ≤ m𝕏) (κ' : Kernel[𝒢', m𝕏] 𝕏 𝕏),
+        ProbabilityTheory.IsRegularCondDist (mΩ := m𝕏) (mS := m𝕏) 𝒢' id κ' ν ∧
+        IsCountablyGeneratedUnder 𝒢' ν ∧
+        ∀ᵐ x ∂ν, κ x = κ' x := by
+  have hexch := h.exchangeable_of_isBalanced_of_isRegularCondDist (m𝕏 := m𝕏) hbal h𝒢 hκ hRκ
+  obtain ⟨𝒢', h𝒢', κ', hκ', hcg', hRκ'⟩ := h.exists_isRegularCondDist_of_exchangeable hexch
+  refine ⟨hexch, 𝒢', h𝒢', κ', hκ', hcg', ?_⟩
+  filter_upwards [hRκ, hRκ'] with x hx1 hx2
+  exact hx1.symm.trans hx2
+
+/-- **Direct (unnormalized) version of Remark 3.8**: if $R_x = \kappa_x$ for $\nu$-almost every
+$x \in \mathbb{X}$ where $\kappa$ is a regular conditional distribution of $\nu$ given
+$\mathcal{G} \le \mathcal{X}$, then $R$ is automatically balanced with mass $1$, $(X_n)$ is
+exchangeable, and there exist $\mathcal{G}' \le \mathcal{X}$ countably generated under $\nu$ and
+a regular conditional distribution $\kappa'$ of $\nu$ given $\mathcal{G}'$ with
+$\kappa_x = \kappa'_x$ for $\nu$-almost every $x$. -/
+theorem IsMVPS.exists_isCountablyGeneratedUnder_and_ae_eq_of_eq_isRegularCondDist
+    [StandardBorelSpace 𝕏]
+    {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ : ℝ} {ν : Measure 𝕏} {R : Kernel 𝕏 𝕏}
+    (h : IsMVPS P X θ ν R) (h𝒢 : 𝒢 ≤ m𝕏) {κ : Kernel[𝒢, m𝕏] 𝕏 𝕏}
+    (hκ : ProbabilityTheory.IsRegularCondDist (mΩ := m𝕏) (mS := m𝕏) 𝒢 id κ ν)
+    (hRκ : ∀ᵐ x ∂ν, R x = κ x) :
+    TauCeti.Probability.Exchangeable P X ∧
+      ∃ (𝒢' : MeasurableSpace 𝕏) (_ : 𝒢' ≤ m𝕏) (κ' : Kernel[𝒢', m𝕏] 𝕏 𝕏),
+        ProbabilityTheory.IsRegularCondDist (mΩ := m𝕏) (mS := m𝕏) 𝒢' id κ' ν ∧
+        IsCountablyGeneratedUnder 𝒢' ν ∧
+        ∀ᵐ x ∂ν, κ x = κ' x := by
+  have : IsMarkovKernel κ := hκ.1
+  have hbal : IsBalancedKernel ν R := isBalancedKernel_iff.mpr ⟨1, one_pos, by
+    filter_upwards [hRκ] with x hx
+    rw [hx, measureReal_def, measure_univ, ENNReal.toReal_one]⟩
+  have hnorm : ∀ᵐ x ∂ν, @normalizeKernel 𝕏 m𝕏 R x = κ x := by
+    filter_upwards [hRκ] with x hx
+    refine Measure.ext fun s _ ↦ ?_
+    rw [normalizeKernel_apply', hx, measure_univ, inv_one, one_mul]
+  exact h.exists_isCountablyGeneratedUnder_and_ae_eq_of_isRegularCondDist hbal h𝒢 hκ hnorm
+
+end Remark38
 
 /-! ### 3. Predictive Total-Variation Convergence, Stick-Breaking Prior Laws & Counterexample -/
 
@@ -1165,6 +1224,7 @@ theorem exists_exchangeable_mvps_directing_law_ne_unnormalized_stickBreaking :
     rw [measureReal_def, hR_univ x]
     norm_num
   have hR : IsReplacementKernel R := by
+    rw [isReplacementKernel_iff]
     refine ⟨fun x ↦ ⟨by rw [hR_univ x]; exact ENNReal.ofNat_lt_top⟩, fun x ↦ ⟨fun h0 ↦ ?_⟩⟩
     have h2 := hR_univ x
     rw [h0] at h2

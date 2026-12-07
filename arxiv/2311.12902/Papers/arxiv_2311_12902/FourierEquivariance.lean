@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuanle Zhao, Yue Sun, Tielin Zhang, Bo Xu,
    "Enhancing Solutions for Complex PDEs: Introducing Complementary Convolution and Equivariant
-   Attention in Fourier Neural Operators", arXiv:2311.12902 (v1),
-   https://arxiv.org/abs/2311.12902v1. Original paper copyright (c) 2023 the author(s), licensed
+   Attention in Fourier Neural Operators", arXiv:2311.12902 (v2),
+   https://arxiv.org/abs/2311.12902v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,11 +15,11 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import TauCeti.Analysis.Fourier.ChangeOfVariables
 
 /-!
-# Orthogonal Group Equivariance of Fourier Transforms and FNO Layers (`arXiv:2311.12902v1`)
+# Orthogonal Group Equivariance of Fourier Transforms and FNO Layers (`arXiv:2311.12902v2`)
 
 Formalizes the orthogonal group $O(d)$ equivariance properties of Fourier transforms, Fourier
 Neural Operator (FNO) layers, and affine coordinate transformations from Zhao, Sun, Zhang, and Xu
-(`arXiv:2311.12902v1`), using standard Lean axioms:
+(`arXiv:2311.12902v2`), using standard Lean axioms:
 
 1. **Orthogonal group action identities** (`orthEquiv_one`, `orthEquiv_mul_apply`,
    `orthEquiv_inv_apply`, `norm_orthEquiv`, `orthAct_one`, `orthAct_mul`, `orthAct_inv_orthAct`,

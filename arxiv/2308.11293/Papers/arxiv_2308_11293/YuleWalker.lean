@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Prashant Giri, Aleksandra Grzesiek,
    Wojciech Żuławiński, S. Sundar, Agnieszka Wyłomańska, "The modified Yule-Walker method for
    multidimensional infinite-variance periodic autoregressive model of order 1",
-   arXiv:2308.11293 (v1), https://arxiv.org/abs/2308.11293, DOI:
+   arXiv:2308.11293 (v2), https://arxiv.org/abs/2308.11293, DOI:
    https://doi.org/10.1007/s42952-022-00191-3. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Probability.Independence.Integration
 # Modified Yule-Walker Equations and Covariation Estimators for Multivariate $S\alpha S$ PAR(1)
 
 This module formalizes Section 2.2, Section 4, and Appendix B of Giri, Grzesiek, Żuławiński,
-Sundar, and Wyłomańska (`arXiv:2308.11293v1`) in Lean with standard Lean axioms. It defines the
+Sundar, and Wyłomańska (`arXiv:2308.11293v2`) in Lean with standard Lean axioms. It defines the
 stationary empirical normalized auto- and cross-covariation estimators, the discrete spectral
 covariation estimator and its identity with spectral covariation for symmetric Dirac spectral
 measures, the population normalized covariation matrix and modified Yule-Walker system for causal
@@ -65,7 +65,7 @@ non-degenerate 2D period-2 $S\alpha S$ `PAR(1)` witness.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2308.11293v1`): Section 2.2 (lines 198–215,
+- `main.tex` (`arXiv:2308.11293v2`): Section 2.2 (lines 198–215,
   Eqs. `(NCV1)`, `(NCV_par)`, `(theo_est_CV)`), Section 4 (lines 327–436, Eqs. `(PAR_eq)`–
   `(system_est1)`), and Appendix B (lines 711–724, Algorithm `SOLUTION_1`).
 

@@ -1,5 +1,7 @@
 # Formalization of *Liminf approximation sets for abstract rationals*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `liminf_approximation.tex` of Mumtaz Hussain and Benjamin Ward, *"Liminf approximation sets for abstract rationals"* (`arXiv:2309.13338v1`, DOI `10.1007/s00209-025-03841-4`). Every discrepancy listed below is witnessed by a compiling Lean 4 counterexample in [`Errata.lean`](Papers/arxiv_2309_13338/Errata.lean) on canonical carriers satisfying the stated standing assumptions, paired with the amended theorem in the main development.

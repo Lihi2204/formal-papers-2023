@@ -52,7 +52,7 @@ equalities, and full three-way trajectory equivalences between explicit ODE solu
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`,
-Section `\label{SecKepler}`):
+Section 3):
 - Cartesian Kepler formulation: `cartKeplerLagrangian`, `cartLegendreInv`,
   `posDef_velHessianRestricted_cartKeplerLagrangian`, `legendreHamiltonian_cartKeplerLagrangian`,
   `noncanonicalHamiltonianVec_cartHamiltonian`, `cartKepler_trajectory_equiv`.
@@ -67,13 +67,13 @@ $\partial L / \partial \dot{q}^2 = 0$, verified in `partialDeriv_natAdd_cartKepl
 `partialDeriv_natAdd_cylKeplerLagrangian`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
 namespace HeisenbergKepler
 
-open Nonholonomic
+open PaperLib Nonholonomic
 open scoped Topology
 
 private lemma diffCoord {n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
@@ -190,20 +190,20 @@ noncomputable def cartKeplerLagrangian (k : ℝ) (q v : Fin (2 + 1) → ℝ) (_t
 
 theorem cartKeplerLagrangian_def (k : ℝ) (q v : Fin (2 + 1) → ℝ) (t : ℝ) :
     cartKeplerLagrangian k q v t =
-      ((v 0) ^ 2 + (v 1) ^ 2) / 2 - keplerPotential k (q 0, q 1, q 2) := rfl
+      ((v 0) ^ 2 + (v 1) ^ 2) / 2 - keplerPotential k (q 0, q 1, q 2) := by rfl
 
 @[simp, grind =] theorem cartKeplerLagrangian_apply (k : ℝ) (q v : Fin (2 + 1) → ℝ) (t : ℝ) :
     cartKeplerLagrangian k q v t =
-      ((v 0) ^ 2 + (v 1) ^ 2) / 2 - keplerPotential k (q 0, q 1, q 2) := rfl
+      ((v 0) ^ 2 + (v 1) ^ 2) / 2 - keplerPotential k (q 0, q 1, q 2) := by rfl
 
 /-- Cartesian Legendre velocity inversion $(q, p, t) \mapsto p$ for `cartKeplerLagrangian`. -/
 def cartLegendreInv (_q : Fin (2 + 1) → ℝ) (p : Fin 2 → ℝ) (_t : ℝ) : Fin 2 → ℝ := p
 
 theorem cartLegendreInv_def (q : Fin (2 + 1) → ℝ) (p : Fin 2 → ℝ) (t : ℝ) :
-    cartLegendreInv q p t = p := rfl
+    cartLegendreInv q p t = p := by rfl
 
 @[simp, grind =] theorem cartLegendreInv_apply (q : Fin (2 + 1) → ℝ) (p : Fin 2 → ℝ) (t : ℝ) :
-    cartLegendreInv q p t = p := rfl
+    cartLegendreInv q p t = p := by rfl
 
 private lemma partialDeriv_cartKeplerLagrangian_vel (k : ℝ) (q v : Fin (2 + 1) → ℝ) (t : ℝ)
     (r : Fin 3) : Dynamics.partialDeriv r (fun u ↦ cartKeplerLagrangian k q u t) v =
@@ -277,9 +277,11 @@ private lemma differentiableAt_cartHamiltonian' (k : ℝ) {qp : Fin 5 → ℝ} (
     DifferentiableAt ℝ (cartHamiltonian k) qp := by
   rw [show cartHamiltonian k = fun w : Fin 5 → ℝ ↦ ((w 3) ^ 2 + (w 4) ^ 2) / 2 +
     keplerPotential k (cartPos w) from funext fun w ↦ cartHamiltonian_def k w]
+  have hcp_diff : DifferentiableAt ℝ cartPos qp := by
+    rw [show cartPos = fun w : Fin 5 → ℝ ↦ (w 0, w 1, w 2) from funext fun w ↦ cartPos_apply w]
+    exact (diffCoord qp 0).prodMk ((diffCoord qp 1).prodMk (diffCoord qp 2))
   exact ((((diffCoord qp 3).fun_pow 2).fun_add ((diffCoord qp 4).fun_pow 2)).mul_const
-    (2⁻¹ : ℝ)).fun_add ((differentiableAt_keplerPotential_of_ne_zero k hqp).comp qp
-    ((diffCoord qp 0).prodMk ((diffCoord qp 1).prodMk (diffCoord qp 2))))
+    (2⁻¹ : ℝ)).fun_add ((differentiableAt_keplerPotential_of_ne_zero k hqp).comp qp hcp_diff)
 
 /-- Away from the origin `cartPos qp = 0`, the non-canonical Hamiltonian vector field of
 `cartHamiltonian k` for `nonholonomicOperatorField heisenbergCartConstraint` equals
@@ -297,9 +299,15 @@ theorem noncanonicalHamiltonianVec_cartHamiltonian (k : ℝ) {qp : Fin 5 → ℝ
       fun x ↦ cartHamiltonian k ![x 0, x 1, x 2, qp 3, qp 4] := funext fun x ↦ by
     obtain ⟨j0, j1, j2, j3, j4⟩ := joinQP_3_2_eval x (pPart (m := 2) (k := 1) qp)
     exact congrArg (cartHamiltonian k) (by
-      ext r; fin_cases r <;> [exact j0; exact j1; exact j2; exact j3.trans rfl; exact j4.trans rfl])
+      ext r; fin_cases r <;> dsimp
+      · exact j0
+      · exact j1
+      · exact j2
+      · simpa [pPart_apply] using j3
+      · simpa [pPart_apply] using j4)
   have hcp : cartPos qp = (qPart (m := 2) (k := 1) qp 0,
-      qPart (m := 2) (k := 1) qp 1, qPart (m := 2) (k := 1) qp 2) := rfl
+      qPart (m := 2) (k := 1) qp 1, qPart (m := 2) (k := 1) qp 2) := by
+    simp [cartPos_apply, qPart_apply]
   ext r; fin_cases r
   · change Dynamics.noncanonicalHamiltonianVec _ _ _ 0 = cartKeplerField k qp 0; rw [v0, h0]
   · change Dynamics.noncanonicalHamiltonianVec _ _ _ 1 = cartKeplerField k qp 1; rw [v1, h1]
@@ -342,9 +350,14 @@ theorem isNonholonomicHamiltonAutoOn_cartHamiltonian_iff_lagrangeDalembert
       (legendreHamiltonian_cartKeplerLagrangian k q p t).symm]
   have hf_diff : ∀ t ∈ s, ∀ (j : Fin 1) (r : Fin 2), DifferentiableAt ℝ
       (fun x ↦ heisenbergCartConstraint x j r) (qPart (m := 2) (k := 1) (qp t)) :=
-    fun t _ _ r ↦ by
-      fin_cases r <;> [exact ((diffCoord (qPart (m := 2) (k := 1) (qp t)) 1).neg).mul_const
-        (2⁻¹ : ℝ); exact (diffCoord (qPart (m := 2) (k := 1) (qp t)) 0).mul_const (2⁻¹ : ℝ)]
+    fun t _ j r ↦ by
+      fin_cases r <;> dsimp
+      · rw [show (fun x ↦ heisenbergCartConstraint x j 0) = fun x ↦ -x 1 / 2 from
+          funext fun x ↦ heisenbergCartConstraint_zero x j]
+        exact ((diffCoord (qPart (m := 2) (k := 1) (qp t)) 1).neg).mul_const (2⁻¹ : ℝ)
+      · rw [show (fun x ↦ heisenbergCartConstraint x j 1) = fun x ↦ x 0 / 2 from
+          funext fun x ↦ heisenbergCartConstraint_one x j]
+        exact (diffCoord (qPart (m := 2) (k := 1) (qp t)) 0).mul_const (2⁻¹ : ℝ)
   have hL_diff : ∀ t ∈ s, DifferentiableAt ℝ (fun z : (Fin 3 → ℝ) × (Fin 3 → ℝ) ↦
       cartKeplerLagrangian k z.1 z.2 t) (qPart (m := 2) (k := 1) (qp t), distVelocity
         heisenbergCartConstraint (qPart (m := 2) (k := 1) (qp t)) (cartLegendreInv
@@ -415,24 +428,24 @@ noncomputable def cylKeplerLagrangian (k : ℝ) (q v : Fin (2 + 1) → ℝ) (_t 
 
 theorem cylKeplerLagrangian_def (k : ℝ) (q v : Fin (2 + 1) → ℝ) (t : ℝ) :
     cylKeplerLagrangian k q v t =
-      ((v 0) ^ 2 + (q 0) ^ 2 * (v 1) ^ 2) / 2 + k / √((q 0) ^ 4 + 16 * (q 2) ^ 2) := rfl
+      ((v 0) ^ 2 + (q 0) ^ 2 * (v 1) ^ 2) / 2 + k / √((q 0) ^ 4 + 16 * (q 2) ^ 2) := by rfl
 
 @[simp, grind =] theorem cylKeplerLagrangian_apply (k : ℝ) (q v : Fin (2 + 1) → ℝ) (t : ℝ) :
     cylKeplerLagrangian k q v t =
-      ((v 0) ^ 2 + (q 0) ^ 2 * (v 1) ^ 2) / 2 + k / √((q 0) ^ 4 + 16 * (q 2) ^ 2) := rfl
+      ((v 0) ^ 2 + (q 0) ^ 2 * (v 1) ^ 2) / 2 + k / √((q 0) ^ 4 + 16 * (q 2) ^ 2) := by rfl
 
 /-- Cylindrical Legendre velocity inversion $(q, p, t) \mapsto (p_R, p_S / r^2)$ for `q 0 ≠ 0`. -/
 noncomputable def cylLegendreInv (q : Fin (2 + 1) → ℝ) (p : Fin 2 → ℝ) (_t : ℝ) : Fin 2 → ℝ :=
   ![p 0, p 1 / (q 0) ^ 2]
 
 theorem cylLegendreInv_def (q : Fin (2 + 1) → ℝ) (p : Fin 2 → ℝ) (t : ℝ) :
-    cylLegendreInv q p t = ![p 0, p 1 / (q 0) ^ 2] := rfl
+    cylLegendreInv q p t = ![p 0, p 1 / (q 0) ^ 2] := by rfl
 
 @[simp, grind =] theorem cylLegendreInv_zero (q : Fin (2 + 1) → ℝ) (p : Fin 2 → ℝ) (t : ℝ) :
-    cylLegendreInv q p t 0 = p 0 := rfl
+    cylLegendreInv q p t 0 = p 0 := by rfl
 
 @[simp, grind =] theorem cylLegendreInv_one (q : Fin (2 + 1) → ℝ) (p : Fin 2 → ℝ) (t : ℝ) :
-    cylLegendreInv q p t 1 = p 1 / (q 0) ^ 2 := rfl
+    cylLegendreInv q p t 1 = p 1 / (q 0) ^ 2 := by rfl
 
 private lemma partialDeriv_cylKeplerLagrangian_vel (k : ℝ) (q v : Fin (2 + 1) → ℝ) (t : ℝ)
     (r : Fin 3) : Dynamics.partialDeriv r (fun u ↦ cylKeplerLagrangian k q u t) v =
@@ -510,7 +523,7 @@ theorem noncanonicalHamiltonianVec_cylHamiltonian
   obtain ⟨h0, h1, h2, h3, _, h5⟩ := cylKeplerField_eq_hamiltonian k hu
   obtain ⟨v0, v1, v2, v3, v4⟩ :=
     noncanonicalHamiltonianVec_5_eval heisenbergCylConstraint (cylHamiltonian k) u
-  have hq0 : qPart (m := 2) (k := 1) u 0 = u 0 := rfl
+  have hq0 : qPart (m := 2) (k := 1) u 0 = u 0 := by simp [qPart_apply]
   ext r; fin_cases r
   · change Dynamics.noncanonicalHamiltonianVec _ _ _ 0 = cylKeplerField k u 0; rw [v0, h0]
   · change Dynamics.noncanonicalHamiltonianVec _ _ _ 1 = cylKeplerField k u 1; rw [v1, h1]
@@ -538,7 +551,8 @@ private lemma isNonholonomicHamiltonOn_cylLegendre_iff {k : ℝ} {u : ℝ → Fi
         (fun τ ↦ qPart (m := 2) (k := 1) (u τ)) (fun τ ↦ pPart (m := 2) (k := 1) (u τ)) s ↔
       IsNonholonomicHamiltonAutoOn heisenbergCylConstraint (cylHamiltonian k) u s := by
   rw [isNonholonomicHamiltonAutoOn_iff, isNonholonomicHamiltonOn_iff, isNonholonomicHamiltonOn_iff]
-  refine forall₂_congr fun t ht ↦ ?_; have hq0 : qPart (m := 2) (k := 1) (u t) 0 ≠ 0 := hr t ht
+  refine forall₂_congr fun t ht ↦ ?_
+  have hq0 : qPart (m := 2) (k := 1) (u t) 0 ≠ 0 := by simpa [qPart_apply] using hr t ht
   simp_rw [show ∀ r : Fin 2, Dynamics.partialDeriv r (fun v ↦ legendreHamiltonian
       (cylKeplerLagrangian k) heisenbergCylConstraint cylLegendreInv (qPart (m := 2) (k := 1) (u t))
       v t) (pPart (m := 2) (k := 1) (u t)) = Dynamics.partialDeriv r (fun v ↦ cylHamiltonian k
@@ -573,14 +587,20 @@ theorem isNonholonomicHamiltonAutoOn_cylHamiltonian_iff_lagrangeDalembert
         (frameVector heisenbergCylConstraint i (qPart (m := 2) (k := 1) (u t)))) := by
   rw [← isNonholonomicHamiltonOn_cylLegendre_iff hr]
   have hf_diff : ∀ t ∈ s, ∀ (j : Fin 1) (r : Fin 2), DifferentiableAt ℝ
-      (fun x ↦ heisenbergCylConstraint x j r) (qPart (m := 2) (k := 1) (u t)) := fun t _ _ r ↦ by
-    fin_cases r <;> [exact differentiableAt_const 0;
-      exact ((diffCoord (qPart (m := 2) (k := 1) (u t)) 0).fun_pow 2).mul_const (2⁻¹ : ℝ)]
+      (fun x ↦ heisenbergCylConstraint x j r) (qPart (m := 2) (k := 1) (u t)) := fun t _ j r ↦ by
+    fin_cases r <;> dsimp
+    · rw [show (fun x ↦ heisenbergCylConstraint x j 0) = fun _ ↦ (0 : ℝ) from
+        funext fun x ↦ heisenbergCylConstraint_zero x j]
+      exact differentiableAt_const 0
+    · rw [show (fun x ↦ heisenbergCylConstraint x j 1) = fun x ↦ (x 0) ^ 2 / 2 from
+        funext fun x ↦ heisenbergCylConstraint_one x j]
+      exact ((diffCoord (qPart (m := 2) (k := 1) (u t)) 0).fun_pow 2).mul_const (2⁻¹ : ℝ)
   have hL_diff : ∀ t ∈ s, DifferentiableAt ℝ (fun z : (Fin 3 → ℝ) × (Fin 3 → ℝ) ↦
       cylKeplerLagrangian k z.1 z.2 t) (qPart (m := 2) (k := 1) (u t), distVelocity
         heisenbergCylConstraint (qPart (m := 2) (k := 1) (u t)) (cylLegendreInv
           (qPart (m := 2) (k := 1) (u t)) (pPart (m := 2) (k := 1) (u t)) t)) := by
-    intro t ht; have hq0 : qPart (m := 2) (k := 1) (u t) 0 ≠ 0 := hr t ht
+    intro t ht
+    have hq0 : qPart (m := 2) (k := 1) (u t) 0 ≠ 0 := by simpa [qPart_apply] using hr t ht
     have hden_pos : 0 < (qPart (m := 2) (k := 1) (u t) 0) ^ 4 +
         16 * (qPart (m := 2) (k := 1) (u t) 2) ^ 2 := by positivity
     rw [show (fun z : (Fin 3 → ℝ) × (Fin 3 → ℝ) ↦ cylKeplerLagrangian k z.1 z.2 t) = fun z ↦
@@ -594,14 +614,15 @@ theorem isNonholonomicHamiltonAutoOn_cylHamiltonian_iff_lagrangeDalembert
       (pPart (m := 2) (k := 1) (u t)) t) (qPart (m := 2) (k := 1) (u t)) := fun t ht ↦
     differentiableAt_pi.mpr fun r ↦ by
       fin_cases r <;> [exact differentiableAt_const _; exact diffDiv (differentiableAt_const _)
-        ((diffCoord _ 0).fun_pow 2) (pow_ne_zero 2 (hr t ht))]
+        ((diffCoord _ 0).fun_pow 2) (pow_ne_zero 2 (by simpa [qPart_apply] using hr t ht))]
   have hvD_p : ∀ t ∈ s, DifferentiableAt ℝ (fun v ↦ cylLegendreInv (qPart (m := 2) (k := 1) (u t))
       v t) (pPart (m := 2) (k := 1) (u t)) := fun t _ ↦ differentiableAt_pi.mpr fun r ↦ by
     fin_cases r <;> [exact diffCoord _ 0; exact (diffCoord _ 1).mul_const _]
   exact (isLagrangeDalembertSolvedOn_iff_isNonholonomicHamiltonOn (f := heisenbergCylConstraint) hs
     (fun x v t j ↦ partialDeriv_natAdd_cylKeplerLagrangian k x v t j) hf_diff hL_diff hvD_q hvD_p
-    (fun t ht r ↦ by rw [momentumForm_distVelocity_cylKeplerLagrangian]; fin_cases r <;>
-      [simp; simp [mul_div_cancel₀ _ (pow_ne_zero 2 (hr t ht))]])
+    (fun t ht r ↦ by
+      rw [momentumForm_distVelocity_cylKeplerLagrangian]
+      fin_cases r <;> [simp; simp [mul_div_cancel₀ _ (pow_ne_zero 2 (hr t ht))]])
     (fun t ht w ↦ funext fun r ↦ by
       simp only [momentumForm_distVelocity_cylKeplerLagrangian]
       fin_cases r <;> [simp [cylLegendreInv_zero];

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xi Chen, Cassandra Marcussen, "Uniformity
-   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v1),
+   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v2),
    https://arxiv.org/abs/2302.09013. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.MeanInequalities
 
 Harmonic analysis over the finite hypergrid $\mathbb{Z}_M = \prod_{i \in \iota} \mathbb{Z}_{m_i}$
 for Xi Chen and Cassandra Marcussen, *"Uniformity Testing over Hypergrids with Subcube
-Conditioning"* (`arXiv:2302.09013v1`), Section 1.1 (`main.tex:153-161`) and Section 3–3.1
+Conditioning"* (`arXiv:2302.09013v2`), Section 1.1 (`main.tex:153-161`) and Section 3–3.1
 (`main.tex:548-617, 690-699, 726-728`):
 
 - **Uniform complex expectations, inner product, and $L^s$ norms**: `expectPMFC`,

@@ -33,7 +33,7 @@ import TauCeti.Geometry.Euclidean.Volume.Sphere
 # Counterexample Construction for Proposition 3
 
 This module constructs the unit-disk counterexample data and establishes the Dirichlet ground
-state `prop3U0` used to witness all standing hypotheses and refute Proposition 3 (`\label{7}`,
+state `prop3U0` used to witness all standing hypotheses and refute Proposition 3 (Eq. (11),
 `JPCS_QTS12_Rouleux.tex`, lines 312–322) of Michel Rouleux, *Tunneling for a semi-classical
 magnetic Schrödinger operator with symmetries* (`arXiv:2310.08190v1`), verified under standard
 Lean axioms.
@@ -127,7 +127,7 @@ theorem prop3UA_def :
 @[simp] theorem prop3UA_apply (x : EuclideanSpace ℝ (Fin 2)) :
     prop3UA x = (prop3U0 x : ℂ) * prop3WavePhase x := by rfl
 
-/-- Imaginary Lipschitz phase $\Phi_I(x) = 4\pi \|x\|^2$ solving Eq. `(8)` everywhere for
+/-- Imaginary Lipschitz phase $\Phi_I(x) = 4\pi \|x\|^2$ solving Eq. `(12)` everywhere for
 `prop3A` and `prop3WavePhase`, with $e^{2 i \Phi_I(x)} = 1$ on $\partial B(0, 1/2)$. -/
 def prop3PhaseI (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (4 * Real.pi : ℝ) * ‖x‖ ^ 2
 

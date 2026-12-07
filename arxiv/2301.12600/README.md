@@ -1,19 +1,21 @@
-# Bagging Provides Assumption-free Stability (`arXiv:2301.12600v1`)
+# Bagging Provides Assumption-free Stability (`arXiv:2301.12600v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, algorithms, resampling distributions,
 theorems, corollaries, and proofs in Jake A. Soloff, Rina Foygel Barber, and Rebecca Willett,
-*"Bagging Provides Assumption-free Stability"* (`arXiv:2301.12600v1`).
+*"Bagging Provides Assumption-free Stability"* (`arXiv:2301.12600v3`).
 
 ## Formalization Notes
 
 All numbered theorems, corollaries, definitions, and proofs in Jake A. Soloff, Rina Foygel Barber,
-and Rebecca Willett, *"Bagging Provides Assumption-free Stability"* (`arXiv:2301.12600v1`) hold as
+and Rebecca Willett, *"Bagging Provides Assumption-free Stability"* (`arXiv:2301.12600v3`) hold as
 stated under their standing conventions. Two minor prose display discrepancies in `src/body.tex` are
 recorded below together with their compiling counterexamples and exact formalized statements.
 
 ### 1. Section 2 (`src/body.tex`, lines 101–105): Lipschitz Loss Stability Scaling
 
-- **Source statement (`arXiv:2301.12600v1`, `src/body.tex`, lines 101–105)**: After defining
+- **Source statement (`arXiv:2301.12600v3`, `src/body.tex`, lines 101–105)**: After defining
   average-case $(\varepsilon, \delta)$-stability with respect to a loss $\ell(\hat{f}(x), y)$ via
   $$\frac{1}{n}\sum_{i=1}^n \mathbb{P}_\xi\bigl\{\lvert \ell(\hat{f}(x), y) - \ell(\hat{f}^{\setminus i}(x), y)\rvert > \varepsilon\bigr\} \le \delta,$$
   the prose remarks that if $\mathcal{A}$ is $(\varepsilon, \delta)$-stable in the sense of
@@ -36,7 +38,7 @@ recorded below together with their compiling counterexamples and exact formalize
 
 ### 2. Section 5.2 (`src/body.tex`, lines 460–466): Boundary Case $\varepsilon = p$ for In-Sample Perturbations of $\mathcal{A}^\dagger$
 
-- **Source statement (`arXiv:2301.12600v1`, `src/body.tex`, lines 460–466)**: For a dataset with
+- **Source statement (`arXiv:2301.12600v3`, `src/body.tex`, lines 460–466)**: For a dataset with
   pairwise distinct covariates $x_1, \dots, x_n$ and the covariate-memorizing base algorithm
   $\mathcal{A}^\dagger(\mathcal{D})(x) = \mathbf{1}\{\exists (\tilde{x}, \tilde{y}) \in \mathcal{D} : \tilde{x} = x\}$,
   the prose display writes
@@ -64,7 +66,7 @@ recorded below together with their compiling counterexamples and exact formalize
 - **Title**: *Bagging Provides Assumption-free Stability*
 - **Author(s)**: Jake A. Soloff, Rina Foygel Barber, Rebecca Willett
 - **Copyright**: Copyright © 2023 Jake A. Soloff, Rina Foygel Barber, Rebecca Willett (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.12600 (`arXiv:2301.12600v1`); arXiv stat.ML (2023)
+- **Source**: https://arxiv.org/abs/2301.12600 (`arXiv:2301.12600v3`); arXiv stat.ML (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -72,7 +74,7 @@ recorded below together with their compiling counterexamples and exact formalize
 ## Scope
 
 - **Mathematical coverage**: All definitions, algorithms, resampling schemes in Table 1, main and
-  appendix theorems, and corollaries in `arXiv:2301.12600v1` are formalized inside
+  appendix theorems, and corollaries in `arXiv:2301.12600v3` are formalized inside
   `namespace Papers.arxiv_2301_12600`. Empirical simulation plots in Section 6 and literature
   discussion in Section 7 contain no formal theorem statements and are outside formalization scope.
 - **Source notes**: Two minor prose formula discrepancies in `src/body.tex` (the Lipschitz scaling
@@ -95,7 +97,7 @@ recorded below together with their compiling counterexamples and exact formalize
 
 ## Source-to-Lean Correspondence
 
-| Source item (`arXiv:2301.12600v1`) | Lean declaration(s) |
+| Source item (`arXiv:2301.12600v3`) | Lean declaration(s) |
 |:--- |:--- |
 | Definition 1 (Section 1.1) | `IsDetAverageCaseStable`, `isAverageCaseStable_det_iff` |
 | Theorem 2 (Section 1.1) | `subbagging_derand_averageCaseStable`, `subbagging_generic_averageCaseStable`, `subbagging_generic_averageCaseStable_of_bags_ge` |

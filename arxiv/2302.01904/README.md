@@ -1,5 +1,7 @@
 # Amazing Behavior of $\sqrt{2}$ Collatz-Like Sequences and Cubic-Quintic Duffing Dynamics
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Zeraoulia Rafik, *"Amazing behavior and transition to chaos of some
 sequences using Collatz like problems and Quibic duffing"* (`arXiv:2302.01904v1`).
 

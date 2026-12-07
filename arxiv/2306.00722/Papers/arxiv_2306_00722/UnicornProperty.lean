@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sjors Heefer, Christian Pfeifer, Antonio
    Reggio, Andrea Fuster, "A Cosmological Unicorn Solution to Finsler Gravity", arXiv:2306.00722
-   (v1), https://arxiv.org/abs/2306.00722v1, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
+   (v2), https://arxiv.org/abs/2306.00722v2, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,12 +23,12 @@ import Papers.arxiv_2306_00722.Cosmology
 Third velocity derivatives of the geodesic spray, vanishing of the Landsberg curvature tensor,
 non-Berwaldness when $f'(x^0) \neq 0$, and the unicorn property for both the modified unicorn
 metrics and Elgendi's original $(\alpha, \beta)$-unicorn metrics from Heefer, Pfeifer, Reggio,
-and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v1`), Sec. 4.1
+and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v2`), Sec. 4.1
 (Eq. (16)) and Sec. 4.3 (Eqs. (27)--(30)), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v1`):
+- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v2`):
   - Sec. 4.1, Eqs. (14)--(17) (lines 278--303): `elgendiSmoothDomain`,
     `geodesicSpray_elgendiAlphaBetaMetric_zero`, `geodesicSpray_elgendiAlphaBetaMetric_succ`,
     `isLandsbergAt_elgendiAlphaBetaMetric`, `isUnicornAt_elgendiAlphaBetaMetric`,
@@ -42,7 +42,7 @@ and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00
 
 ## Formalization Notes
 
-- In `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v1`), Sec. 4.3, Eq. (27)
+- In `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v2`), Sec. 4.3, Eq. (27)
   (line 431), $\bar\partial_\mu\bar\partial_\nu\bar\partial_\sigma G^i$ omits the overall
   $y$-locally constant prefactor
   $2\,\mathrm{sgn}(y^0)\,\mathrm{sgn}(\phi(\hat{y}))\,\frac{f'(x^0)}{f(x^0)}$ inherited from
@@ -704,7 +704,7 @@ theorem sprayThirdVelDeriv_modifiedUnicornMetric_succ_of_zero {f : ℝ → ℝ}
   rw [sprayThirdVelDeriv_modifiedUnicornMetric_succ hf_diff hf hϕ hy i μ ν σ,
     thirdVelDerivSqrtAbs_of_zero hϕy h0, unicornSymmDeltaHessian_of_zero hϕy i h0]; ring
 
-/-- Counterexample witnessing the omitted prefactor in Eq. (27) of `arXiv:2306.00722v1`: for
+/-- Counterexample witnessing the omitted prefactor in Eq. (27) of `arXiv:2306.00722v2`: for
 `ϕ = cosmologicalSpatialForm`, `f = exp`, `x = 0`, `y = (2, 1, 1, 0)`, `i = 1`, `μ = ν = σ = 1`,
 `∂̄_1³ G^2` differs from `(∂̄_1³ √|ϕ|) y^2 + 3 δ^2_1 ∂̄_1² √|ϕ|` by a factor of `-2`. -/
 theorem sprayThirdVelDeriv_eq27_prefactor_counterexample :

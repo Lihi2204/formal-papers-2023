@@ -1,8 +1,10 @@
 # Analytic Ecological Network Robustness (`arxiv-2306.15428`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The items below document minor algebraic, indexing, and discretization adjustments made while formalizing `main.tex` (`arXiv:2306.15428v1`), each accompanied by a verified counterexample or witness and a repaired formalization in `Papers/arxiv_2306_15428/`.
+The items below document minor algebraic, indexing, and discretization adjustments made while formalizing `main.tex` (`arXiv:2306.15428v2`), each accompanied by a verified counterexample or witness and a repaired formalization in `Papers/arxiv_2306_15428/`.
 
 1. **Normalization of robustness sum in Eq. (1) (`main.tex:67`) vs. complement identity in Eq. (5) (`main.tex:97`)**:
    - **Note**: Eq. (1) defines $R = \frac{1}{N_p} \sum_{\varphi=0}^{N_p} \Pr(\text{survive} \mid \varphi)$, dividing an $(N_p + 1)$-term sum by $N_p$ rather than $N_p + 1$, whereas Eq. (5) (`main.tex:97`) writes $R = 1 - \frac{1}{N_p} \sum_{\varphi=0}^{N_p} \Pr(\text{extinct} \mid \varphi)$. Because $\sum_{\varphi=0}^{N_p} 1 = N_p + 1$, the two expressions differ by $1 / N_p$ whenever $N_p > 0$ (for instance, on $K_{1,1}$ at $N_p = 1$, `robustnessPaper` equals $1$ whereas $1 - \frac{1}{N_p}\sum_{\varphi=0}^{N_p} \Pr(\text{extinct} \mid \varphi) = 0$).
@@ -37,14 +39,14 @@ The items below document minor algebraic, indexing, and discretization adjustmen
 - **Title**: *Evaluating The Impact Of Species Specialisation On Ecological Network Robustness Using Analytic Methods*
 - **Author(s)**: Chris Jones, Damaris Zurell, Karoline Wiesner
 - **Copyright**: Copyright © 2023 Chris Jones, Damaris Zurell, Karoline Wiesner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.15428 (`arXiv:2306.15428v1`); arXiv q-bio.PE (2023)
+- **Source**: https://arxiv.org/abs/2306.15428 (`arXiv:2306.15428v2`); arXiv q-bio.PE (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Module Structure
 
-This package formalizes all analytic definitions, exact combinatorial formulas, degree-variance optimality theorems, targeted-removal models, three-layer network reduction, data-error recursions, weighted interaction-strength specialization/generalization theorems, interaction-unit loss equivalences, and worked network examples from `main.tex` (`arXiv:2306.15428v1`), built on `PaperLib.Combinatorics.HereditaryGraph.BipartitePart`, `TauCeti.Probability.Distributions.Hypergeometric.Basic`, and `PaperLib.Statistics.Nonparametric.HigherMoments`.
+This package formalizes all analytic definitions, exact combinatorial formulas, degree-variance optimality theorems, targeted-removal models, three-layer network reduction, data-error recursions, weighted interaction-strength specialization/generalization theorems, interaction-unit loss equivalences, and worked network examples from `main.tex` (`arXiv:2306.15428v2`), built on `PaperLib.Combinatorics.HereditaryGraph.BipartitePart`, `TauCeti.Probability.Distributions.Hypergeometric.Basic`, and `PaperLib.Statistics.Nonparametric.HigherMoments`.
 
 | Module | Paper Coverage | Main Declarations |
 | --- | --- | --- |
@@ -60,6 +62,6 @@ This package formalizes all analytic definitions, exact combinatorial formulas, 
 
 ## Scope & Coverage
 
-- **Compiled source fidelity**: All analytic claims, formulas, monotonicity results, worked diagrams (Figures 1, 3, 5, 7, 10, 11), and qualitative counterexamples in `main.tex` (`arXiv:2306.15428v1`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Uncompiled `supp.tex` (not `\input` in `main.tex`) is omitted.
+- **Compiled source fidelity**: All analytic claims, formulas, monotonicity results, worked diagrams (Figures 1, 3, 5, 7, 10, 11), and qualitative counterexamples in `main.tex` (`arXiv:2306.15428v2`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Uncompiled `supp.tex` (not `\input` in `main.tex`) is omitted.
 - **Minor repairable source discrepancies**: Seven algebraic, indexing, and discretization adjustments in `main.tex` have explicit genuine-carrier counterexamples or witnesses and amended theorems formalized and logged in `## Formalization Notes` (`robustnessPaper_complement_counterexample` / `robustnessPaper_complement_repaired`, `avgExtinctProb_rewireEdge_sub` missing $1/N_s$, `secDegVariance_line149_sign_counterexample` / `secDegVariance_rewireEdge_sub`, `targetedDesc_literal_counterexample` / `targetedAsc_literal_counterexample` tail sum vs. point mass in Eqs. (11)–(12), `weightedExtinctProb_zero_thresh_mismatch` $j=0$ index in Eq. (16), `expected_remainingDeg_line373_counterexample` / `specialist_robustnessPaper_ne_half` in Section 7 Eq. (17), and `generalist_specialist_tie_witness` for the odd-$N_p$ ceiling-discretization tie at $T = 0.5$ in Section 7 Eq. (18)).
 - **Empirical / numerical simulation curves**: Figures 2, 4, 6, 8, and 9 report Monte Carlo / deterministic-sampling benchmark runs and numerical plots on empirical ecological datasets (Kato 2000; Bello et al. 2017) rather than standalone analytic theorems; the underlying analytic curve formulas, divergence metric (`curveDivergence`), degree-distribution recursions, and exact binary-coding threshold theorem (`binCode_threshold_partition`) are formalized in full.

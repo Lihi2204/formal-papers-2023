@@ -22,21 +22,21 @@ This module formalizes Section 6 of Calomino, Pelaitay, and Zuluaga Botero,
   `PaperLib.Logic.NonClassical.ResiduatedLattice` with compatibility under `G, H, F, P`).
 - `TenseDRLCon A`: congruences of a tense DRL-algebra `A` (compatibility with `⊔, ⊓, *, ~, G, H`),
   canonically equivalent to `TenseICRDLCon A` via `inv x = x ⇨ ⊥`.
-- Lemma 29 (`\label{iso gamma}`, lines 705–710) and Lemma 30 (`\label{iso theta}`, lines 712–717):
+- Lemma 29 (lines 705–710) and Lemma 30 (lines 712–717):
   mutually inverse congruence maps `gammaOfTheta` (`γ_θ`) and `thetaOfGamma` (`θ^γ`) between `L`
   and `KalmanAlgebra L`.
-- Theorem 31 (`\label{iso congruencias via funtor K}`, lines 722–724): order isomorphism
+- Theorem 31 (lines 722–724): order isomorphism
   `conKalmanOrderIso : TenseICRDLCon L ≃o TenseDRLCon (KalmanAlgebra L)`.
-- Definition 32 (lines 727–729) and Remark 33 (`\label{vale}`, lines 731–733): `TenseFilter L` and
+- Definition 32 (lines 727–729) and Remark 33 (lines 731–733): `TenseFilter L` and
   automatic closure under `F` and `P` (`TenseFilter.F_mem`, `TenseFilter.P_mem`).
-- Theorem 34 (`\label{congruences tICRDL}`, lines 738–748) and Corollary 35
-  (`\label{congruencias tDRL}`, lines 754–756): mutually-inverse poset isomorphisms
+- Theorem 34 (lines 738–748) and Corollary 35
+  (lines 754–756): mutually-inverse poset isomorphisms
   `tenseICRDLConFilterIso : TenseICRDLCon L ≃o TenseFilter L` and
   `tenseDRLConFilterIso : TenseDRLCon A ≃o TenseFilter A`.
 - Cone congruence isomorphism `w : Con(A) → Con(C(A))` (lines 694, 759–766, 777):
   `coneConOfDRL`, `drlConOfCone`, `conConeOrderIso`, and `conConeOrderIso_r_iff`.
-- Lemma 36 (`\label{Fil(A) to Fil(C(A))}`, lines 769–782), Lemma 37
-  (`\label{Fil(C(A)) to Fil(A)}`, lines 798–824), and Theorem 38 (lines 826–831): mutually-inverse
+- Lemma 36 (lines 769–782), Lemma 37
+  (lines 798–824), and Theorem 38 (lines 826–831): mutually-inverse
   poset isomorphism `tenseFilterConeOrderIso : TenseFilter A ≃o TenseFilter (ConeAlgebra A)`.
 - Theorem 39 (lines 843–845): mutually-inverse poset isomorphism
   `tenseFilterKalmanOrderIso : TenseFilter L ≃o TenseFilter (KalmanAlgebra L)`.
@@ -56,24 +56,24 @@ This module formalizes Section 6 of Calomino, Pelaitay, and Zuluaga Botero,
 Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 6
 (lines 692–845):
 
-- Lemma 29 (`\label{iso gamma}`, lines 705–710): `gammaOfTheta`.
-- Lemma 30 (`\label{iso theta}`, lines 712–717): `thetaOfGamma`.
-- Theorem 31 (`\label{iso congruencias via funtor K}`, lines 722–724): `conKalmanOrderIso`.
+- Lemma 29 (lines 705–710): `gammaOfTheta`.
+- Lemma 30 (lines 712–717): `thetaOfGamma`.
+- Theorem 31 (lines 722–724): `conKalmanOrderIso`.
 - Definition 32 (lines 727–729): `TenseFilter`.
-- Remark 33 (`\label{vale}`, lines 731–733): `TenseFilter.F_mem`, `TenseFilter.P_mem`.
-- Theorem 34 (`\label{congruences tICRDL}`, lines 738–748): `filterOfCon`, `conOfFilter`,
+- Remark 33 (lines 731–733): `TenseFilter.F_mem`, `TenseFilter.P_mem`.
+- Theorem 34 (lines 738–748): `filterOfCon`, `conOfFilter`,
   `tenseICRDLConFilterIso`.
-- Corollary 35 (`\label{congruencias tDRL}`, lines 754–756): `tenseDRLConFilterIso`.
+- Corollary 35 (lines 754–756): `tenseDRLConFilterIso`.
 - Cone congruence isomorphism `w` (lines 694, 759–766, 777): `coneConOfDRL`, `drlConOfCone`,
   `conConeOrderIso`, `conConeOrderIso_r_iff`, `filterOfCon_coneConOfDRL`.
-- Lemma 36 (`\label{Fil(A) to Fil(C(A))}`, lines 769–782): `coneFilterOfDRL`.
-- Lemma 37 (`\label{Fil(C(A)) to Fil(A)}`, lines 798–824): `drlFilterOfCone`.
+- Lemma 36 (lines 769–782): `coneFilterOfDRL`.
+- Lemma 37 (lines 798–824): `drlFilterOfCone`.
 - Theorem 38 (lines 826–831): `tenseFilterConeOrderIso`.
 - Theorem 39 (lines 843–845): `kalmanFilterOfICRDL`, `icrdlFilterOfKalman`,
   `tenseFilterKalmanOrderIso`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10876
 
@@ -158,6 +158,7 @@ end TenseDRLCon
 
 /-- Canonical order isomorphism identifying `TenseDRLCon A` with `TenseICRDLCon A` (where `A`
 carries `TenseDRLAlgebra.toStrongTenseICRDLAlgebra A`). -/
+@[expose]
 def tenseDRLConEquivICRDLCon (A : Type*) [TenseDRLAlgebra A] :
     let _ := TenseDRLAlgebra.toStrongTenseICRDLAlgebra A
     TenseDRLCon A ≃o TenseICRDLCon A :=
@@ -187,6 +188,7 @@ variable {L : Type*} [StrongTenseICRDLAlgebra L]
 
 /-- For a congruence `θ` of a meet-compatible tense ICRDL-algebra `L`, the coordinatewise relation
 `(a, b) γ_θ (x, y) ↔ (a, x) ∈ θ ∧ (b, y) ∈ θ` is a congruence of the Kalman algebra `K(L)`. -/
+@[expose]
 def gammaOfTheta (θ : TenseICRDLCon L) : TenseDRLCon (KalmanAlgebra L) where
   r u v := θ.r u.fst v.fst ∧ θ.r u.snd v.snd
   iseqv :=
@@ -209,9 +211,11 @@ def gammaOfTheta (θ : TenseICRDLCon L) : TenseDRLCon (KalmanAlgebra L) where
     (gammaOfTheta θ).r u v ↔ θ.r u.fst v.fst ∧ θ.r u.snd v.snd := Iff.rfl
 
 /-- Positive embedding `a ↦ (a, 0)` into `KalmanAlgebra L`. -/
+@[expose]
 def posElem (a : L) : KalmanAlgebra L := ⟨a, ⊥, mul_bot a⟩
 
 /-- Negative embedding `b ↦ (0, b)` into `KalmanAlgebra L`. -/
+@[expose]
 def negElem (b : L) : KalmanAlgebra L := ⟨⊥, b, bot_mul b⟩
 
 @[simp] lemma posElem_fst (a : L) : (posElem a).fst = a := rfl
@@ -504,7 +508,7 @@ def toNormalDeductiveFilter (S : TenseFilter L) : NormalDeductiveFilter L where
     exact S.mem_of_le hx (CommResiduatedLattice.le_himp_mul a _)
 
 @[simp] lemma mem_toNormalDeductiveFilter_iff (S : TenseFilter L) {x : L} :
-    x ∈ S.toNormalDeductiveFilter ↔ x ∈ S := Iff.rfl
+    x ∈ S.toNormalDeductiveFilter ↔ x ∈ S := by rfl
 
 end Basic
 
@@ -515,6 +519,7 @@ section FilterConIso
 variable {L : Type*} [TenseICRDLAlgebra L]
 
 /-- Tense filter `S_θ := 1 / θ = {x ∈ L | θ.r x ⊤}` associated to a congruence `θ` of `L`. -/
+@[expose]
 def filterOfCon (θ : TenseICRDLCon L) : TenseFilter L where
   carrier := {x : L | θ.r x ⊤}
   top_mem' := θ.refl ⊤
@@ -587,11 +592,12 @@ def conOfFilter (S : TenseFilter L) : TenseICRDLCon L where
       S.mem_of_le (S.H_mem h.2) (TenseICRDLAlgebra.H_himp_le_P_himp y x)⟩
 
 @[simp] lemma conOfFilter_r_iff (S : TenseFilter L) {x y : L} :
-    (conOfFilter S).r x y ↔ TenseFilter.symmMulHimp x y ∈ S := Iff.rfl
+    (conOfFilter S).r x y ↔ TenseFilter.symmMulHimp x y ∈ S := by rfl
 
 variable (L) in
 /-- Mutually-inverse poset isomorphism between `Con(L)` and `tFi(L)` given by `θ ↦ S_θ` and
 `S ↦ θ_S`. -/
+@[expose]
 def tenseICRDLConFilterIso :
     TenseICRDLCon L ≃o TenseFilter L where
   toFun := filterOfCon
@@ -625,6 +631,7 @@ def tenseICRDLConFilterIso :
 
 /-- For every tense DRL-algebra `A`, `θ ↦ D_θ` and `D ↦ θ_D` establish a mutually-inverse poset
 isomorphism between `Con(A)` and `tFi(A)`. -/
+@[expose]
 def tenseDRLConFilterIso (A : Type*) [TenseDRLAlgebra A] :
     let _ := TenseDRLAlgebra.toStrongTenseICRDLAlgebra A
     TenseDRLCon A ≃o TenseFilter A :=
@@ -641,6 +648,7 @@ variable {A : Type*} [TenseDRLAlgebra A]
 
 /-- Restriction of a congruence `θ` of a tense DRL-algebra `A` to its upper cone `C(A)`:
 `(x, y) ∈ w(θ) ↔ (x, y) ∈ θ ∩ C(A)²`. -/
+@[expose]
 def coneConOfDRL (θ : TenseDRLCon A) : TenseICRDLCon (ConeAlgebra A) where
   r x y := θ.r x.val y.val
   iseqv := ⟨fun x ↦ θ.refl x.val, fun h ↦ θ.symm h, fun h1 h2 ↦ θ.trans h1 h2⟩
@@ -666,6 +674,7 @@ theorem coneConOfDRL_r_iff (θ : TenseDRLCon A) {x y : ConeAlgebra A} :
 
 /-- For every tense filter `D` of a tense DRL-algebra `A`, the intersection `S_D := D ∩ C(A)` is a
 tense filter of the upper cone `C(A)`. -/
+@[expose]
 def coneFilterOfDRL
     (D : @TenseFilter A (TenseDRLAlgebra.toStrongTenseICRDLAlgebra A).toTenseICRDLAlgebra) :
     TenseFilter (ConeAlgebra A) :=
@@ -684,9 +693,11 @@ theorem filterOfCon_coneConOfDRL (θ : TenseDRLCon A) :
   TenseFilter.ext fun _ ↦ Iff.rfl
 
 /-- Upper-cone projection `u ↦ u ⊔ c` into `ConeAlgebra A`. -/
+@[expose]
 def toConeSupCenter (u : A) : ConeAlgebra A := ⟨u ⊔ DRLAlgebra.center, le_sup_right⟩
 
 /-- Upper-cone residual `u ↦ c ⇨ u` into `ConeAlgebra A`. -/
+@[expose]
 def toConeCenterHimp (u : A) : ConeAlgebra A :=
   ⟨DRLAlgebra.center ⇨ u, by
     rw [DRLAlgebra.himp_eq_inv_mul_inv]
@@ -697,6 +708,7 @@ def toConeCenterHimp (u : A) : ConeAlgebra A :=
 
 /-- For every tense filter `S` of `C(A)`, the subset `D_S := {u ∈ A | u ⊔ c ∈ S ∧ c ⇨ u ∈ S}` is
 a tense filter of `A`. -/
+@[expose]
 def drlFilterOfCone (S : TenseFilter (ConeAlgebra A)) :
     @TenseFilter A (TenseDRLAlgebra.toStrongTenseICRDLAlgebra A).toTenseICRDLAlgebra :=
   let _ := TenseDRLAlgebra.toStrongTenseICRDLAlgebra A

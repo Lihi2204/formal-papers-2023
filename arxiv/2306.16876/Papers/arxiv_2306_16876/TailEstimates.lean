@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shivani Aeri, Rakesh Kumar,
 Dumitru Baleanu, and Kottakkaran Sooppy Nisar, "Vieta-Lucas Wavelet based schemes
-for the numerical solution of the singular models", arXiv:2306.16876 (v1),
+for the numerical solution of the singular models", arXiv:2306.16876 (v2),
 https://arxiv.org/abs/2306.16876v1. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -33,7 +33,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 This module formalizes the analytic tail-remainder machinery and trigonometric decay bounds from
 Section 7 of Shivani Aeri, Rakesh Kumar, Dumitru Baleanu, and Kottakkaran Sooppy Nisar,
 *"Vieta-Lucas Wavelet based schemes for the numerical solution of the singular models"*,
-`arXiv:2306.16876v1`:
+`arXiv:2306.16876v2`:
 
 1. **Integral test remainder bounds**: automatic `IntegrableOn (Set.Ioi (s : ℝ))` from
    continuity, nonnegativity, antitonicity, and series summability, together with both the weak
@@ -68,7 +68,7 @@ Section 7 of Shivani Aeri, Rakesh Kumar, Dumitru Baleanu, and Kottakkaran Sooppy
 
 ## Source correspondence
 
-* `arXiv:2306.16876v1` (`main.tex`, Section 7 `\label{sec7}`):
+* `arXiv:2306.16876v2` (`main.tex`, Section 7 `\label{sec7}`):
   - Proof of `\label{8b}`, cosine change of variables and integration-by-parts decay estimates
     `\eqref{8c1}`–`\eqref{8c4}` (lines 673–723): `dyadicCosPoint`, `dyadicCosPoint_mem_Icc`,
     `integral_dyadicCosPoint_mul_cos_eq`, `abs_integral_dyadicCosPoint_mul_cos_one_le`,
@@ -83,7 +83,7 @@ Section 7 of Shivani Aeri, Rakesh Kumar, Dumitru Baleanu, and Kottakkaran Sooppy
 
 ## Formalization Notes
 
-* `arXiv:2306.16876v1` (`main.tex` lines 739 and 759, Theorem 7.4): the closed-form
+* `arXiv:2306.16876v2` (`main.tex` lines 739 and 759, Theorem 7.4): the closed-form
   evaluation of `\int_{M-1}^{\infty} (z^2 - 1)^{-2}\,dz` reverses the sign of its numerator, writing
   `((M^2 - 2M)\ln M - M^2\ln(M - 2) + (2\ln(M - 2) - 2)M + 2) / (4M(M - 2))`. For all `M > 2`,
   that literal numerator equals `-4 M (M - 2)` times the positive integral value

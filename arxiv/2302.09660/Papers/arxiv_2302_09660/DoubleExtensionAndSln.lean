@@ -33,31 +33,33 @@ This module formalizes the remaining theorems of Section 2 of Ait Brik and Bouce
    $k$-symplectic structures** (`OscGroup`, `OscLieAlgebra`, `oscLieEquivDoubleExt`,
    `skewDerivation_osc_prod_eZero_eq_zero`, `isEmpty_kSymplecticStructure_osc_prod`,
    `isEmpty_kSymplecticStructure_osc`).
-3. **Explicit $n$-symplectic structure on $\mathfrak{sl}(n, \mathbb{R})$ for $n \ge 2$**
-   (`slnKSymplecticStructure`).
+3. **Explicit $n$-symplectic structure on $\mathfrak{sl}(n, \mathbb{R})$ for $n \ge 2$ and
+   necessity of $n \ge 2$** (`slnKSymplecticStructure`,
+   `isEmpty_kSymplecticStructure_sl_of_lt_two`).
 
 ## Source correspondence
 
-* Theorem `\ref{de}` (`main.tex:457-479`).
-* Oscillator group $\mathrm{Osc}_\lambda$ (`main.tex:489-491`), oscillator Lie algebra
-  $\mathrm{osc}(\lambda)$ and Lorentzian quadratic metric (`main.tex:492-504`), and
-  Corollary `\ref{osc}` (`main.tex:507-509`).
-* Theorem `\ref{sl}` (`main.tex:520-540`).
+* Theorem 2.3 (`main.tex:483-505`).
+* Oscillator group $\mathrm{Osc}_\lambda$ (`main.tex:515-517`), oscillator Lie algebra
+  $\mathrm{osc}(\lambda)$ and Lorentzian quadratic metric (`main.tex:518-530`), and
+  Corollary 2.3 (`main.tex:533-535`).
+* Theorem 2.4 (`main.tex:548-565`).
 
 ## Formalization Notes
 
-* In the proof of Theorem `\ref{de}` (`main.tex:462`), the authors drop the $\bar{e}$-component
+* In the proof of Theorem 2.3 (`main.tex:487-488`), the authors drop the $\bar{e}$-component
   $\langle D u, e \rangle \bar{e} = -\langle u, z_1 \rangle_{\mathfrak{g}} \bar{e}$ of $D u$ for
   $D(e) = \alpha e + z_1 + z_2$ ($z_1 \in \ker A$, $z_2 \in \mathfrak{h}$). Retaining it yields
   $\langle A u, v \rangle z_2 = 0$ (hence $z_2 = 0$) and
   $\langle A u, v \rangle z_1 = \langle z_1, v \rangle A u - \langle z_1, u \rangle A v$; if
   $z_1 \neq 0$, this forces $A^3 = 0$, contradicting non-nilpotency of $A$, so $z_1 = 0$ holds
   after all.
-* In Theorem `\ref{sl}` (`main.tex:522`), positivity of the multiplicity $n - 1$ in
+* In Theorem 2.4 (`main.tex:548-550`), positivity of the multiplicity $n - 1$ in
   $\dim \mathfrak{sl}(n, \mathbb{R}) = (n - 1)(n + 1)$ requires $n \ge 2$ (for $n = 1$,
-  $\mathfrak{sl}(1, \mathbb{R}) = \{0\}$). Moreover, `main.tex:530` tests against $E_{i, j} \notin
-  \mathfrak{sl}(n, \mathbb{R})$ when $i = j$; `slnKSymplecticStructure` tests only against
-  traceless generators $E_{i, n}$ ($i < n$) and $E_{\alpha, \alpha} - E_{n, n}$ ($\alpha < n$).
+  $\mathfrak{sl}(1, \mathbb{R}) = \{0\}$; proved in `isEmpty_kSymplecticStructure_sl_of_lt_two`).
+  Moreover, `main.tex:556` tests against $E_{i, j} \notin \mathfrak{sl}(n, \mathbb{R})$ when
+  $i = j$; `slnKSymplecticStructure` tests only against traceless generators $E_{i, n}$ ($i < n$)
+  and $E_{\alpha, \alpha} - E_{n, n}$ ($\alpha < n$).
 -/
 
 public section
@@ -114,18 +116,19 @@ instance instIsQuadraticLieFormProd {K L₁ L₂ : Type*} [Field K]
     simp only [prodQuadraticForm_apply, fst_lie_prod, snd_lie_prod,
       h₁.lieInvariant x.1 y.1 z.1, h₂.lieInvariant x.2 y.2 z.2, neg_add]
 
-/-- Let `(L, B_L)` and `(H, B_H)` be finite-dimensional abelian quadratic Lie algebras over a field
-`K` of characteristic zero, and let `A` be a non-nilpotent skew-symmetric derivation of `(L, B_L)`.
-Every skew-symmetric derivation `D` of the product quadratic Lie algebra `δ_A(L) × H` satisfies
-`D (e, 0) = 0`. -/
+/-- Let `(L, B_L)` be a finite-dimensional abelian quadratic Lie algebra over a field `K` of
+characteristic zero, let `(H, B_H)` be any quadratic Lie algebra (in particular abelian), and let
+`A` be a non-nilpotent skew-symmetric derivation of `(L, B_L)`. Every skew-symmetric derivation `D`
+of the product quadratic Lie algebra `δ_A(L) × H` satisfies `D (e, 0) = 0`. -/
 theorem skewDerivation_doubleExt_prod_eVec_eq_zero {K L H : Type*} [Field K] [CharZero K]
     [LieRing L] [LieAlgebra K L] [IsLieAbelian L] [FiniteDimensional K L]
-    [LieRing H] [LieAlgebra K H] [IsLieAbelian H]
+    [LieRing H] [LieAlgebra K H]
     (BL : LinearMap.BilinForm K L) [hBL : IsQuadraticLieForm BL]
     (A : skewDerivations BL) (hAnil : ¬ IsNilpotent A.1.toLinearMap)
     (BH : LinearMap.BilinForm K H) [IsQuadraticLieForm BH]
     (D : skewDerivations (prodQuadraticForm (DoubleExt.metric BL A) BH)) :
     D.1 (DoubleExt.eVec, 0) = 0 := by
+  let _ : LieRing K := LieRing.ofAssociativeRing
   let M := prodQuadraticForm (DoubleExt.metric BL A) BH
   let eP : DoubleExt BL A × H := (DoubleExt.eVec, 0)
   let barP : DoubleExt BL A × H := (DoubleExt.barVec, 0)
@@ -139,30 +142,34 @@ theorem skewDerivation_doubleExt_prod_eVec_eq_zero {K L H : Type*} [Field K] [Ch
     refine Prod.ext ?_ (by simp [eP])
     refine DoubleExt.ext ?_ ?_ (by simp [eP])
     · simp [eP]
-    · simp [eP, trivial_lie_zero]
+    · rw [fst_lie_prod, DoubleExt.mid_lie]
+      simp [eP, trivial_lie_zero]
   have hDeP_center : D.1 eP ∈ LieAlgebra.center K (DoubleExt BL A × H) :=
     derivation_mem_center D.1 heP_center
-  let α : K := (D.1 eP).1.coordE
+  let α : K := DoubleExt.coordE (D.1 eP).1
   let z₁ : L := (D.1 eP).1.mid
   let z₂ : H := (D.1 eP).2
-  have hγ : (D.1 eP).1.coordBar = 0 := by
+  have hγ : DoubleExt.coordBar (D.1 eP).1 = 0 := by
     have h0 : M (D.1 eP) eP = 0 := by
       rw [← bilinFormOfSkewDerivation_apply]
       exact (isLieTwoCocycle_bilinFormOfSkewDerivation M D).apply_self eP
-    simpa [M, eP] using h0
-  have hDeP_eq : D.1 eP = (⟨α, z₁, 0⟩, z₂) :=
-    Prod.ext (DoubleExt.ext rfl rfl hγ) rfl
+    rw [prodQuadraticForm_apply, DoubleExt.metric_apply] at h0
+    simpa [eP] using h0
+  have hDeP_eq : D.1 eP = (DoubleExt.mk α z₁ 0, z₂) :=
+    Prod.ext (DoubleExt.ext (by simp [α]) rfl hγ) rfl
   have hAz₁ : A.1 z₁ = 0 := by
     have hc := (LieModule.mem_maxTrivSubmodule K (DoubleExt BL A × H)
       (DoubleExt BL A × H) (D.1 eP)).mp hDeP_center barP
     have hmid := congrArg (fun p : DoubleExt BL A × H ↦ p.1.mid) hc
+    rw [fst_lie_prod, DoubleExt.mid_lie] at hmid
     simpa [barP, hDeP_eq, trivial_lie_zero] using hmid
-  have hDu_bar : ∀ u : L, (D.1 (inL u)).1.coordBar = -BL z₁ u := by
+  have hDu_bar : ∀ u : L, DoubleExt.coordBar (D.1 (inL u)).1 = -BL z₁ u := by
     intro u
     have h := mem_skewDerivations_iff.mp D.2 (inL u) eP
     simp only [prodQuadraticForm_apply, DoubleExt.metric_apply, inL, LinearMap.coe_mk,
       AddHom.coe_mk, eP, DoubleExt.coordE_eVec, DoubleExt.mid_eVec, DoubleExt.coordBar_eVec,
       DoubleExt.coordE_ofMid, DoubleExt.mid_ofMid, DoubleExt.coordBar_ofMid, hDeP_eq,
+      DoubleExt.coordE_mk, DoubleExt.mid_mk, DoubleExt.coordBar_mk,
       mul_zero, mul_one, zero_mul, add_zero, zero_add, map_zero, LinearMap.zero_apply] at h
     rw [hBL.isSymm.eq u z₁] at h
     exact eq_neg_of_add_eq_zero_left h
@@ -181,7 +188,8 @@ theorem skewDerivation_doubleExt_prod_eVec_eq_zero {K L H : Type*} [Field K] [Ch
     refine Prod.ext ?_ (by simp [eP, inL])
     refine DoubleExt.ext ?_ ?_ (by simp [eP, inL])
     · simp [eP, inL]
-    · simp [eP, inL, trivial_lie_zero]
+    · rw [fst_lie_prod, DoubleExt.mid_lie]
+      simp [eP, inL, trivial_lie_zero]
   have hleib_uv : ∀ u v : L, D.1 (BL (A.1 u) v • eP) =
       ⁅inL u, D.1 (inL v)⁆ - ⁅inL v, D.1 (inL u)⁆ := by
     intro u v
@@ -195,7 +203,8 @@ theorem skewDerivation_doubleExt_prod_eVec_eq_zero {K L H : Type*} [Field K] [Ch
     exact (smul_eq_zero.mp h).resolve_left huv₀
   have hz₁_rel : ∀ u v : L, BL (A.1 u) v • z₁ = BL z₁ v • A.1 u - BL z₁ u • A.1 v := by
     intro u v
-    have hDu_bar' : ∀ w : L, (D.1 (DoubleExt.ofMid w, 0)).1.coordBar = -BL z₁ w := hDu_bar
+    have hDu_bar' : ∀ w : L, DoubleExt.coordBar (D.1 (DoubleExt.ofMid w, 0)).1 = -BL z₁ w :=
+      hDu_bar
     have h := congrArg (fun p : DoubleExt BL A × H ↦ p.1.mid) (hleib_uv u v)
     simp only [map_smul, hDeP_eq, Prod.smul_fst, DoubleExt.mid_smul, Prod.fst_sub,
       DoubleExt.mid_sub, fst_lie_prod, DoubleExt.mid_lie, inL, LinearMap.coe_mk, AddHom.coe_mk,
@@ -245,7 +254,7 @@ theorem skewDerivation_doubleExt_prod_eVec_eq_zero {K L H : Type*} [Field K] [Ch
   have hDeP_smul : D.1 eP = α • eP := by
     rw [hDeP_eq, hz₁_zero, hz₂_zero]
     refine Prod.ext (DoubleExt.ext (by simp [eP]) (by simp [eP]) (by simp [eP])) (by simp [eP])
-  have hDbar_bar : (D.1 barP).1.coordBar = -α := by
+  have hDbar_bar : DoubleExt.coordBar (D.1 barP).1 = -α := by
     have h := mem_skewDerivations_iff.mp D.2 barP eP
     rw [hDeP_smul, map_smul, smul_eq_mul] at h
     simp only [prodQuadraticForm_apply, DoubleExt.metric_apply, barP, eP,
@@ -263,11 +272,14 @@ theorem skewDerivation_doubleExt_prod_eVec_eq_zero {K L H : Type*} [Field K] [Ch
     have hbr_bar : ⁅barP, inL u⁆ = inL (A.1 u) := by
       refine Prod.ext ?_ (by simp [barP, inL])
       refine DoubleExt.ext (by simp [barP, inL]) ?_ (by simp [barP, inL])
+      rw [fst_lie_prod, DoubleExt.mid_lie]
       simp [barP, inL, trivial_lie_zero]
     have hl1 : (D.1 ⁅barP, inL u⁆).1.mid = D₁ (A.1 u) := by rw [hbr_bar]; rfl
     have hl2 : (⁅barP, D.1 (inL u)⁆).1.mid = A.1 (D₁ u) := by
+      rw [fst_lie_prod, DoubleExt.mid_lie]
       simp [barP, inL, D₁, trivial_lie_zero]
     have hl3 : (⁅inL u, D.1 barP⁆).1.mid = α • A.1 u := by
+      rw [fst_lie_prod, DoubleExt.mid_lie]
       simp [inL, hDbar_bar, trivial_lie_zero]
     have hl := congrArg (fun p : DoubleExt BL A × H ↦ p.1.mid) (D.1.leibniz' barP (inL u))
     simp only [Prod.fst_sub, DoubleExt.mid_sub] at hl
@@ -319,12 +331,12 @@ theorem skewDerivation_doubleExt_prod_eVec_eq_zero {K L H : Type*} [Field K] [Ch
     omega
   rw [hDeP_smul, hα_zero, zero_smul]
 
-/-- For a finite-dimensional abelian real quadratic Lie algebra `(L, B_L)`, any abelian real
-quadratic Lie algebra `(H, B_H)`, and any non-nilpotent skew-symmetric derivation `A` of `(L, B_L)`,
-`δ_A(L) × H` admits no $k$-symplectic structure for any `k`. -/
+/-- For a finite-dimensional abelian real quadratic Lie algebra `(L, B_L)`, any real quadratic
+Lie algebra `(H, B_H)` (in particular abelian), and any non-nilpotent skew-symmetric derivation `A`
+of `(L, B_L)`, `δ_A(L) × H` admits no $k$-symplectic structure for any `k`. -/
 theorem isEmpty_kSymplecticStructure_doubleExt_prod {L H : Type*}
     [LieRing L] [LieAlgebra ℝ L] [IsLieAbelian L] [FiniteDimensional ℝ L]
-    [LieRing H] [LieAlgebra ℝ H] [IsLieAbelian H]
+    [LieRing H] [LieAlgebra ℝ H]
     (BL : LinearMap.BilinForm ℝ L) [IsQuadraticLieForm BL]
     (A : skewDerivations BL) (hAnil : ¬ IsNilpotent A.1.toLinearMap)
     (BH : LinearMap.BilinForm ℝ H) [IsQuadraticLieForm BH] (k : ℕ) :
@@ -334,8 +346,9 @@ theorem isEmpty_kSymplecticStructure_doubleExt_prod {L H : Type*}
   let eP : DoubleExt BL A × H := (DoubleExt.eVec, 0)
   have heP_ne : eP ≠ 0 := by
     intro h
-    have h1 : (DoubleExt.eVec : DoubleExt BL A).coordE = (0 : DoubleExt BL A).coordE :=
-      congrArg (fun p : DoubleExt BL A × H ↦ p.1.coordE) h
+    have h1 : DoubleExt.coordE (DoubleExt.eVec : DoubleExt BL A) =
+        DoubleExt.coordE (0 : DoubleExt BL A) :=
+      congrArg (fun p : DoubleExt BL A × H ↦ DoubleExt.coordE p.1) h
     simp at h1
   have hmem : eP ∈ ⨅ α, LinearMap.ker (S.skewDerivation M α).1.toLinearMap := by
     rw [Submodule.mem_iInf]
@@ -379,6 +392,8 @@ end DoubleExtProduct
 
 section Oscillator
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 /-- Underlying carrier `ℝ × ℝ × ℂ^n` of Streater's `(2n + 2)`-dimensional $\lambda$-oscillator
 group $\mathrm{Osc}_\lambda$. -/
 @[ext]
@@ -411,19 +426,19 @@ instance : One (OscGroup n lam) where
 instance : Inv (OscGroup n lam) where
   inv g := ⟨-g.t, -g.s, fun j ↦ -Complex.exp (-Complex.I * ↑(g.t * lam j)) * g.z j⟩
 
-@[simp] lemma mul_t (g g' : OscGroup n lam) : (g * g').t = g.t + g'.t := (rfl)
+@[simp] lemma mul_t (g g' : OscGroup n lam) : (g * g').t = g.t + g'.t := by rfl
 @[simp] lemma mul_s (g g' : OscGroup n lam) :
     (g * g').s = g.s + g'.s + (1 / 2 : ℝ) * ∑ j : Fin n,
-      (starRingEnd ℂ (g.z j) * Complex.exp (Complex.I * ↑(g.t * lam j)) * g'.z j).im := (rfl)
+      (starRingEnd ℂ (g.z j) * Complex.exp (Complex.I * ↑(g.t * lam j)) * g'.z j).im := by rfl
 @[simp] lemma mul_z (g g' : OscGroup n lam) (j : Fin n) :
-    (g * g').z j = g.z j + Complex.exp (Complex.I * ↑(g.t * lam j)) * g'.z j := (rfl)
-@[simp] lemma one_t : (1 : OscGroup n lam).t = 0 := (rfl)
-@[simp] lemma one_s : (1 : OscGroup n lam).s = 0 := (rfl)
-@[simp] lemma one_z (j : Fin n) : (1 : OscGroup n lam).z j = 0 := (rfl)
-@[simp] lemma inv_t (g : OscGroup n lam) : g⁻¹.t = -g.t := (rfl)
-@[simp] lemma inv_s (g : OscGroup n lam) : g⁻¹.s = -g.s := (rfl)
+    (g * g').z j = g.z j + Complex.exp (Complex.I * ↑(g.t * lam j)) * g'.z j := by rfl
+@[simp] lemma one_t : (1 : OscGroup n lam).t = 0 := by rfl
+@[simp] lemma one_s : (1 : OscGroup n lam).s = 0 := by rfl
+@[simp] lemma one_z (j : Fin n) : (1 : OscGroup n lam).z j = 0 := by rfl
+@[simp] lemma inv_t (g : OscGroup n lam) : g⁻¹.t = -g.t := by rfl
+@[simp] lemma inv_s (g : OscGroup n lam) : g⁻¹.s = -g.s := by rfl
 @[simp] lemma inv_z (g : OscGroup n lam) (j : Fin n) :
-    g⁻¹.z j = -Complex.exp (-Complex.I * ↑(g.t * lam j)) * g.z j := (rfl)
+    g⁻¹.z j = -Complex.exp (-Complex.I * ↑(g.t * lam j)) * g.z j := by rfl
 
 /-- `OscGroup n lam` is a group under the oscillator group law. -/
 instance : Group (OscGroup n lam) where
@@ -577,38 +592,39 @@ instance : Sub (OscLieAlgebra n lam) :=
 instance {S : Type*} [SMul S ℝ] : SMul S (OscLieAlgebra n lam) :=
   ⟨fun c x ↦ ⟨c • x.coordNegOne, c • x.coordZero, c • x.coordE, c • x.coordCheck⟩⟩
 
-@[simp] lemma coordNegOne_zero : (0 : OscLieAlgebra n lam).coordNegOne = 0 := (rfl)
-@[simp] lemma coordZero_zero : (0 : OscLieAlgebra n lam).coordZero = 0 := (rfl)
-@[simp] lemma coordE_zero : (0 : OscLieAlgebra n lam).coordE = 0 := (rfl)
-@[simp] lemma coordCheck_zero : (0 : OscLieAlgebra n lam).coordCheck = 0 := (rfl)
+@[simp] lemma coordNegOne_zero : (0 : OscLieAlgebra n lam).coordNegOne = 0 := by rfl
+@[simp] lemma coordZero_zero : (0 : OscLieAlgebra n lam).coordZero = 0 := by rfl
+@[simp] lemma coordE_zero : (0 : OscLieAlgebra n lam).coordE = 0 := by rfl
+@[simp] lemma coordCheck_zero : (0 : OscLieAlgebra n lam).coordCheck = 0 := by rfl
 @[simp] lemma coordNegOne_add (x y : OscLieAlgebra n lam) :
-    (x + y).coordNegOne = x.coordNegOne + y.coordNegOne := (rfl)
+    (x + y).coordNegOne = x.coordNegOne + y.coordNegOne := by rfl
 @[simp] lemma coordZero_add (x y : OscLieAlgebra n lam) :
-    (x + y).coordZero = x.coordZero + y.coordZero := (rfl)
+    (x + y).coordZero = x.coordZero + y.coordZero := by rfl
 @[simp] lemma coordE_add (x y : OscLieAlgebra n lam) :
-    (x + y).coordE = x.coordE + y.coordE := (rfl)
+    (x + y).coordE = x.coordE + y.coordE := by rfl
 @[simp] lemma coordCheck_add (x y : OscLieAlgebra n lam) :
-    (x + y).coordCheck = x.coordCheck + y.coordCheck := (rfl)
-@[simp] lemma coordNegOne_neg (x : OscLieAlgebra n lam) : (-x).coordNegOne = -x.coordNegOne := (rfl)
-@[simp] lemma coordZero_neg (x : OscLieAlgebra n lam) : (-x).coordZero = -x.coordZero := (rfl)
-@[simp] lemma coordE_neg (x : OscLieAlgebra n lam) : (-x).coordE = -x.coordE := (rfl)
-@[simp] lemma coordCheck_neg (x : OscLieAlgebra n lam) : (-x).coordCheck = -x.coordCheck := (rfl)
+    (x + y).coordCheck = x.coordCheck + y.coordCheck := by rfl
+@[simp] lemma coordNegOne_neg (x : OscLieAlgebra n lam) :
+    (-x).coordNegOne = -x.coordNegOne := by rfl
+@[simp] lemma coordZero_neg (x : OscLieAlgebra n lam) : (-x).coordZero = -x.coordZero := by rfl
+@[simp] lemma coordE_neg (x : OscLieAlgebra n lam) : (-x).coordE = -x.coordE := by rfl
+@[simp] lemma coordCheck_neg (x : OscLieAlgebra n lam) : (-x).coordCheck = -x.coordCheck := by rfl
 @[simp] lemma coordNegOne_sub (x y : OscLieAlgebra n lam) :
-    (x - y).coordNegOne = x.coordNegOne - y.coordNegOne := (rfl)
+    (x - y).coordNegOne = x.coordNegOne - y.coordNegOne := by rfl
 @[simp] lemma coordZero_sub (x y : OscLieAlgebra n lam) :
-    (x - y).coordZero = x.coordZero - y.coordZero := (rfl)
+    (x - y).coordZero = x.coordZero - y.coordZero := by rfl
 @[simp] lemma coordE_sub (x y : OscLieAlgebra n lam) :
-    (x - y).coordE = x.coordE - y.coordE := (rfl)
+    (x - y).coordE = x.coordE - y.coordE := by rfl
 @[simp] lemma coordCheck_sub (x y : OscLieAlgebra n lam) :
-    (x - y).coordCheck = x.coordCheck - y.coordCheck := (rfl)
+    (x - y).coordCheck = x.coordCheck - y.coordCheck := by rfl
 @[simp] lemma coordNegOne_smul {S : Type*} [SMul S ℝ] (c : S) (x : OscLieAlgebra n lam) :
-    (c • x).coordNegOne = c • x.coordNegOne := (rfl)
+    (c • x).coordNegOne = c • x.coordNegOne := by rfl
 @[simp] lemma coordZero_smul {S : Type*} [SMul S ℝ] (c : S) (x : OscLieAlgebra n lam) :
-    (c • x).coordZero = c • x.coordZero := (rfl)
+    (c • x).coordZero = c • x.coordZero := by rfl
 @[simp] lemma coordE_smul {S : Type*} [SMul S ℝ] (c : S) (x : OscLieAlgebra n lam) :
-    (c • x).coordE = c • x.coordE := (rfl)
+    (c • x).coordE = c • x.coordE := by rfl
 @[simp] lemma coordCheck_smul {S : Type*} [SMul S ℝ] (c : S) (x : OscLieAlgebra n lam) :
-    (c • x).coordCheck = c • x.coordCheck := (rfl)
+    (c • x).coordCheck = c • x.coordCheck := by rfl
 
 /-- Central basis vector `e_0` of `OscLieAlgebra n lam`. -/
 @[expose] def eZero : OscLieAlgebra n lam := ⟨0, 1, 0, 0⟩
@@ -784,18 +800,18 @@ instance : Sub (OscBase n) := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩�
 instance {S : Type*} [SMul S ℝ] : SMul S (OscBase n) :=
   ⟨fun c u ↦ ⟨c • u.fst, c • u.snd⟩⟩
 
-@[simp] lemma fst_zero : (0 : OscBase n).fst = 0 := (rfl)
-@[simp] lemma snd_zero : (0 : OscBase n).snd = 0 := (rfl)
-@[simp] lemma fst_add (u v : OscBase n) : (u + v).fst = u.fst + v.fst := (rfl)
-@[simp] lemma snd_add (u v : OscBase n) : (u + v).snd = u.snd + v.snd := (rfl)
-@[simp] lemma fst_neg (u : OscBase n) : (-u).fst = -u.fst := (rfl)
-@[simp] lemma snd_neg (u : OscBase n) : (-u).snd = -u.snd := (rfl)
-@[simp] lemma fst_sub (u v : OscBase n) : (u - v).fst = u.fst - v.fst := (rfl)
-@[simp] lemma snd_sub (u v : OscBase n) : (u - v).snd = u.snd - v.snd := (rfl)
+@[simp] lemma fst_zero : (0 : OscBase n).fst = 0 := by rfl
+@[simp] lemma snd_zero : (0 : OscBase n).snd = 0 := by rfl
+@[simp] lemma fst_add (u v : OscBase n) : (u + v).fst = u.fst + v.fst := by rfl
+@[simp] lemma snd_add (u v : OscBase n) : (u + v).snd = u.snd + v.snd := by rfl
+@[simp] lemma fst_neg (u : OscBase n) : (-u).fst = -u.fst := by rfl
+@[simp] lemma snd_neg (u : OscBase n) : (-u).snd = -u.snd := by rfl
+@[simp] lemma fst_sub (u v : OscBase n) : (u - v).fst = u.fst - v.fst := by rfl
+@[simp] lemma snd_sub (u v : OscBase n) : (u - v).snd = u.snd - v.snd := by rfl
 @[simp] lemma fst_smul {S : Type*} [SMul S ℝ] (c : S) (u : OscBase n) :
-    (c • u).fst = c • u.fst := (rfl)
+    (c • u).fst = c • u.fst := by rfl
 @[simp] lemma snd_smul {S : Type*} [SMul S ℝ] (c : S) (u : OscBase n) :
-    (c • u).snd = c • u.snd := (rfl)
+    (c • u).snd = c • u.snd := by rfl
 
 instance : AddCommGroup (OscBase n) where
   add_assoc _ _ _ := OscBase.ext (add_assoc _ _ _) (add_assoc _ _ _)
@@ -905,13 +921,11 @@ abbrev isQuadraticLieFormMetric {lam : Fin n → ℝ} (hlam : ∀ i, lam i ≠ 0
 
 @[simp]
 lemma fst_skewDeriv (lam : Fin n → ℝ) (u : OscBase n) (i : Fin n) :
-    ((skewDeriv lam).1 u).fst i = -lam i * u.snd i := by
-  simp [skewDeriv]
+    ((skewDeriv lam).1 u).fst i = -lam i * u.snd i := by rfl
 
 @[simp]
 lemma snd_skewDeriv (lam : Fin n → ℝ) (u : OscBase n) (i : Fin n) :
-    ((skewDeriv lam).1 u).snd i = lam i * u.fst i := by
-  simp [skewDeriv]
+    ((skewDeriv lam).1 u).snd i = lam i * u.fst i := by rfl
 
 /-- When `0 < n` and all `λ_i ≠ 0`, `OscBase.skewDeriv lam` is not nilpotent. -/
 theorem not_isNilpotent_skewDeriv {n : ℕ} (hn : 0 < n) {lam : Fin n → ℝ}
@@ -956,47 +970,55 @@ double extension of `OscBase n` by `OscBase.skewDeriv lam`. -/
 def oscLieEquivDoubleExt {n : ℕ} {lam : Fin n → ℝ} [IsQuadraticLieForm (OscBase.metric lam)]
     (hlam : ∀ i, lam i ≠ 0) :
     OscLieAlgebra n lam ≃ₗ⁅ℝ⁆ DoubleExt (OscBase.metric lam) (OscBase.skewDeriv lam) where
-  toFun x := ⟨x.coordZero, ⟨x.coordE, x.coordCheck⟩, x.coordNegOne⟩
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+  toFun x := DoubleExt.mk x.coordZero ⟨x.coordE, x.coordCheck⟩ x.coordNegOne
+  map_add' _ _ := DoubleExt.ext (by simp) (OscBase.ext (by simp) (by simp)) (by simp)
+  map_smul' _ _ := DoubleExt.ext (by simp) (OscBase.ext (by simp) (by simp)) (by simp)
   map_lie' {x y} := by
-    refine DoubleExt.ext ?_ ?_ rfl
-    · simp only [OscLieAlgebra.coordZero_lie, DoubleExt.coordE_lie, OscBase.metric_apply,
-        OscBase.fst_skewDeriv, OscBase.snd_skewDeriv]
+    refine DoubleExt.ext ?_ ?_ (by simp)
+    · simp only [DoubleExt.coordE_mk, OscLieAlgebra.coordZero_lie, DoubleExt.coordE_lie,
+        DoubleExt.mid_mk, OscBase.metric_apply, OscBase.fst_skewDeriv, OscBase.snd_skewDeriv]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       have hli := hlam i
       field_simp [hli]
       ring
     · refine OscBase.ext (funext fun i ↦ ?_) (funext fun i ↦ ?_)
-      · simp [trivial_lie_zero]; ring
-      · simp [trivial_lie_zero]; ring
-  invFun z := ⟨z.coordBar, z.coordE, z.mid.fst, z.mid.snd⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
+      · rw [DoubleExt.mid_lie]; simp [trivial_lie_zero]; ring
+      · rw [DoubleExt.mid_lie]; simp [trivial_lie_zero]; ring
+  invFun z := ⟨DoubleExt.coordBar z, DoubleExt.coordE z, z.mid.fst, z.mid.snd⟩
+  left_inv _ := by ext <;> simp
+  right_inv z := DoubleExt.ext (by simp) (OscBase.ext (by simp) (by simp)) (by simp)
 
 @[simp]
 lemma coordE_oscLieEquivDoubleExt {n : ℕ} {lam : Fin n → ℝ}
     [IsQuadraticLieForm (OscBase.metric lam)] (hlam : ∀ i, lam i ≠ 0)
     (x : OscLieAlgebra n lam) :
-    (oscLieEquivDoubleExt hlam x).coordE = x.coordZero := (rfl)
+    DoubleExt.coordE (oscLieEquivDoubleExt hlam x) = x.coordZero := by
+  cases x
+  simp [oscLieEquivDoubleExt]
 
 @[simp]
 lemma mid_oscLieEquivDoubleExt {n : ℕ} {lam : Fin n → ℝ}
     [IsQuadraticLieForm (OscBase.metric lam)] (hlam : ∀ i, lam i ≠ 0)
     (x : OscLieAlgebra n lam) :
-    (oscLieEquivDoubleExt hlam x).mid = ⟨x.coordE, x.coordCheck⟩ := (rfl)
+    (oscLieEquivDoubleExt hlam x).mid = ⟨x.coordE, x.coordCheck⟩ := by
+  cases x
+  simp [oscLieEquivDoubleExt]
 
 @[simp]
 lemma coordBar_oscLieEquivDoubleExt {n : ℕ} {lam : Fin n → ℝ}
     [IsQuadraticLieForm (OscBase.metric lam)] (hlam : ∀ i, lam i ≠ 0)
     (x : OscLieAlgebra n lam) :
-    (oscLieEquivDoubleExt hlam x).coordBar = x.coordNegOne := (rfl)
+    DoubleExt.coordBar (oscLieEquivDoubleExt hlam x) = x.coordNegOne := by
+  cases x
+  simp [oscLieEquivDoubleExt]
 
 @[simp]
 lemma symm_oscLieEquivDoubleExt {n : ℕ} {lam : Fin n → ℝ}
     [IsQuadraticLieForm (OscBase.metric lam)] (hlam : ∀ i, lam i ≠ 0)
     (z : DoubleExt (OscBase.metric lam) (OscBase.skewDeriv lam)) :
-    (oscLieEquivDoubleExt hlam).symm z = ⟨z.coordBar, z.coordE, z.mid.fst, z.mid.snd⟩ := (rfl)
+    (oscLieEquivDoubleExt hlam).symm z =
+      ⟨DoubleExt.coordBar z, DoubleExt.coordE z, z.mid.fst, z.mid.snd⟩ := by
+  rfl
 
 /-- `oscLieEquivDoubleExt` is an isometry between `OscLieAlgebra.metric lam` and
 `DoubleExt.metric (OscBase.metric lam) (OscBase.skewDeriv lam)`. -/
@@ -1040,11 +1062,11 @@ abbrev isQuadraticLieFormOscMetric {n : ℕ} {lam : Fin n → ℝ} (hlam : ∀ i
           e.map_lie, e.map_lie]
         exact hM.lieInvariant (e x) (e y) (e z) }
 
-/-- Let `(H, B_H)` be an abelian quadratic real Lie algebra, `0 < n`, and `∀ i, 0 < lam i`
-(or more generally `lam i ≠ 0`). Every skew-symmetric derivation `D` of `osc(λ) × H` satisfies
-`D (e_0, 0) = 0`. -/
+/-- Let `(H, B_H)` be a real quadratic Lie algebra (in particular abelian), `0 < n`, and
+`∀ i, 0 < lam i` (or more generally `lam i ≠ 0`). Every skew-symmetric derivation `D` of
+`osc(λ) × H` satisfies `D (e_0, 0) = 0`. -/
 theorem skewDerivation_osc_prod_eZero_eq_zero {n : ℕ} (hn : 0 < n) {lam : Fin n → ℝ}
-    (hlam : ∀ i, lam i ≠ 0) {H : Type*} [LieRing H] [LieAlgebra ℝ H] [IsLieAbelian H]
+    (hlam : ∀ i, lam i ≠ 0) {H : Type*} [LieRing H] [LieAlgebra ℝ H]
     (BH : LinearMap.BilinForm ℝ H) [IsQuadraticLieForm BH]
     (D : skewDerivations (prodQuadraticForm (OscLieAlgebra.metric lam) BH)) :
     D.1 (OscLieAlgebra.eZero, 0) = 0 := by
@@ -1053,8 +1075,8 @@ theorem skewDerivation_osc_prod_eZero_eq_zero {n : ℕ} (hn : 0 < n) {lam : Fin 
   let eProd : (OscLieAlgebra n lam × H) ≃ₗ⁅ℝ⁆
       (DoubleExt (OscBase.metric lam) (OscBase.skewDeriv lam) × H) :=
     { toFun p := (e p.1, p.2)
-      map_add' _ _ := rfl
-      map_smul' _ _ := rfl
+      map_add' p₁ p₂ := Prod.ext (e.map_add p₁.1 p₂.1) rfl
+      map_smul' c p := Prod.ext (e.map_smul c p.1) rfl
       map_lie' := Prod.ext (e.map_lie _ _) rfl
       invFun q := (e.symm q.1, q.2)
       left_inv p := Prod.ext (e.symm_apply_apply p.1) rfl
@@ -1118,9 +1140,10 @@ theorem skewDerivation_osc_prod_eZero_eq_zero {n : ℕ} (hn : 0 < n) {lam : Fin 
   exact eProd.injective (h1.trans (map_zero eProd).symm)
 
 /-- There is no $k$-symplectic structure on `osc(λ) × H` for any `0 < n`, `∀ i, lam i ≠ 0`
-(in particular `0 < lam i`), and any abelian quadratic Lie algebra `(H, B_H)`. -/
+(in particular `0 < lam i`), and any real quadratic Lie algebra `(H, B_H)` (in particular
+abelian). -/
 theorem isEmpty_kSymplecticStructure_osc_prod {n : ℕ} (hn : 0 < n) {lam : Fin n → ℝ}
-    (hlam : ∀ i, lam i ≠ 0) {H : Type*} [LieRing H] [LieAlgebra ℝ H] [IsLieAbelian H]
+    (hlam : ∀ i, lam i ≠ 0) {H : Type*} [LieRing H] [LieAlgebra ℝ H]
     (BH : LinearMap.BilinForm ℝ H) [IsQuadraticLieForm BH] (k : ℕ) :
     IsEmpty (KSymplecticStructure k (OscLieAlgebra n lam × H)) := by
   refine ⟨fun S ↦ ?_⟩
@@ -1411,6 +1434,19 @@ theorem mem_slnKSymplecticStructure_subalg_iff {n : ℕ} (hn : 2 ≤ n)
       have : i.1 = n - 1 := congrArg Fin.val heq
       omega
     simpa [Pi.single_eq_of_ne hne] using hi
+
+/-- For `n < 2`, `𝔰𝔩(n, ℝ)` is zero-dimensional and therefore admits no $k$-symplectic structure
+for any `k`, showing that the boundary condition `2 ≤ n` in `slnKSymplecticStructure` is sharp
+(`main.tex:548-550`). -/
+theorem isEmpty_kSymplecticStructure_sl_of_lt_two {n : ℕ} (hn : n < 2) (k : ℕ) :
+    IsEmpty (KSymplecticStructure k (LieAlgebra.SpecialLinear.sl (Fin n) ℝ)) := by
+  refine ⟨fun S ↦ ?_⟩
+  have hdim : Module.finrank ℝ (LieAlgebra.SpecialLinear.sl (Fin n) ℝ) = 0 := by
+    rw [TauCeti.finrank_sl, Fintype.card_fin]
+    interval_cases n <;> norm_num
+  have hpos : 0 < S.rankFactor * (k + 1) := Nat.mul_pos S.hrankFactor (Nat.succ_pos k)
+  have heq := S.finrank_eq
+  omega
 
 end SlnKSymplectic
 

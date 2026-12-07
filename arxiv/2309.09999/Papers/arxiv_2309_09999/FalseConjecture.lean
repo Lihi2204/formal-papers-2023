@@ -29,35 +29,42 @@ Formalizes Section 13 (*"Type A is just a syndrome"*, `RGB2_nolineno.tex:825-859
    `|\mathcal{BT}_{4b}(M₁ - {e})| = 1` (`m1_bt4b_eq_singleton`) and `hasTypeASyndrome_m1PlanarMap`,
    and disproves `TypeASyndromeConjecture ω` for all `ω ≥ 6` (`not_typeASyndromeConjecture`,
    `not_typeASyndromeConjecture_of_ep`).
-4. **Unconditional `1 : 2` Switching and Erratum 3 Witnesses on `M₁`**: exhibits an explicit
+4. **Explicit `8`-Vertex Counterexample `M₂` (`M2Graph`, `m2PlanarMap`, Figure 33)**: constructs the
+   `8`-vertex maximal planar graph `M₂` (`18` edges, `12` triangular faces, from
+   `EP_e_diamond_TypeA3.pdf` and `EP_e_diamond_TypeA4.pdf`), proves `isMPG_m2PlanarMap` and
+   `colorable_four_m2Graph`, shows `|\mathcal{BT}_{4b}(M₂ - {e})| = 1` (`m2_bt4b_eq_singleton`)
+   and `hasTypeASyndrome_m2PlanarMap`, giving the second counterexample of Example 13.2.
+5. **Unconditional `1 : 2` Switching and `L165` Witnesses on `M₁`**: exhibits an explicit
    inhabited Type A tiling on `Q₁ = M₁ - {01}` that switches to two distinct Type B tilings
    (`m1_exists_two_distinct_typeB_switches`) and satisfies `#Type A ≠ #Type B`
    (`m1_ncard_typeA_ne_ncard_typeB`), plus a concrete unconditional witness on `M₁` for the
-   Erratum 3 L165 refutation (`m1_not_reachable_green_v2_v3_after_vcs_v2`).
+   `L165` index refutation (`m1_not_reachable_green_v2_v3_after_vcs_v2`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2309.09999».IsBT4b`, `Papers.«arxiv-2309.09999».HasTypeASyndrome`,
-  `Papers.«arxiv-2309.09999».hasTypeASyndrome_of_ep`
-* `Papers.«arxiv-2309.09999».TypeASyndromeConjecture`
-* `Papers.«arxiv-2309.09999».M1Graph`, `Papers.«arxiv-2309.09999».m1PlanarMap`,
-  `Papers.«arxiv-2309.09999».isMPG_m1PlanarMap`, `Papers.«arxiv-2309.09999».colorable_four_m1Graph`
-* `Papers.«arxiv-2309.09999».m1_bt4b_eq_singleton`,
-  `Papers.«arxiv-2309.09999».hasTypeASyndrome_m1PlanarMap`,
-  `Papers.«arxiv-2309.09999».not_typeASyndromeConjecture`,
-  `Papers.«arxiv-2309.09999».not_typeASyndromeConjecture_of_ep`
-* `Papers.«arxiv-2309.09999».m1_exists_two_distinct_typeB_switches`,
-  `Papers.«arxiv-2309.09999».m1_ncard_typeA_ne_ncard_typeB`,
-  `Papers.«arxiv-2309.09999».m1_not_reachable_green_v2_v3_after_vcs_v2`
+* `Papers.arxiv_2309_09999.IsBT4b`, `Papers.arxiv_2309_09999.HasTypeASyndrome`,
+  `Papers.arxiv_2309_09999.hasTypeASyndrome_of_ep`
+* `Papers.arxiv_2309_09999.TypeASyndromeConjecture`
+* `Papers.arxiv_2309_09999.M1Graph`, `Papers.arxiv_2309_09999.m1PlanarMap`,
+  `Papers.arxiv_2309_09999.isMPG_m1PlanarMap`, `Papers.arxiv_2309_09999.colorable_four_m1Graph`
+* `Papers.arxiv_2309_09999.m1_bt4b_eq_singleton`,
+  `Papers.arxiv_2309_09999.hasTypeASyndrome_m1PlanarMap`,
+  `Papers.arxiv_2309_09999.not_typeASyndromeConjecture`,
+  `Papers.arxiv_2309_09999.not_typeASyndromeConjecture_of_ep`
+* `Papers.arxiv_2309_09999.M2Graph`, `Papers.arxiv_2309_09999.m2PlanarMap`,
+  `Papers.arxiv_2309_09999.isMPG_m2PlanarMap`, `Papers.arxiv_2309_09999.colorable_four_m2Graph`,
+  `Papers.arxiv_2309_09999.m2_bt4b_eq_singleton`,
+  `Papers.arxiv_2309_09999.hasTypeASyndrome_m2PlanarMap`
+* `Papers.arxiv_2309_09999.m1_exists_two_distinct_typeB_switches`,
+  `Papers.arxiv_2309_09999.m1_ncard_typeA_ne_ncard_typeB`,
+  `Papers.arxiv_2309_09999.m1_not_reachable_green_v2_v3_after_vcs_v2`
 
 ## Formalization notes
 
 * Note on `RGB2_nolineno.tex:844`: the prose writes `$M_1, M_2 \in e\mathcal{MPGN}4$` in the first
   sentence of Example 13.2 before concluding two sentences later that `$M_1, M_2$ are 4-colorable
-  if we color edge $e$ by red`; `M1Graph` is indeed a `4`-colorable MPG (`isMPG_m1PlanarMap`,
-  `colorable_four_m1Graph`), hence not in $e\mathcal{MPGN}4$. (Example 13.2 `M₂` is omitted
-  because its defining figure PDFs `EP_e_diamond_TypeA3.pdf` and `EP_e_diamond_TypeA4.pdf` are
-  absent from `arXiv:2309.09999`.)
+  if we color edge $e$ by red`; both `M1Graph` and `M2Graph` are indeed `4`-colorable MPGs
+  (`colorable_four_m1Graph`, `colorable_four_m2Graph`), hence not in $e\mathcal{MPGN}4$.
 * `m1_exists_two_distinct_typeB_switches` and `m1_ncard_typeA_ne_ncard_typeB` provide an
   unconditional concrete `6`-vertex `4`-semi-MPG witness for the `1 : 2` Type A-to-Type B switching
   law documented in `EDiamond.lean`, and `m1_not_reachable_green_v2_v3_after_vcs_v2` provides an
@@ -84,7 +91,6 @@ def IsBT4b {G : SimpleGraph V} (M_Q : PlanarMap G) (d_out : G.Dart) (T_b : Set (
   outerEdge M_Q d_out 0 ∈ T_b ∧ outerEdge M_Q d_out 1 ∈ T_b ∧
   outerEdge M_Q d_out 2 ∈ T_b ∧ outerEdge M_Q d_out 3 ∈ T_b
 
-@[simp]
 theorem isBT4b_iff {G : SimpleGraph V} (M_Q : PlanarMap G) (d_out : G.Dart) (T_b : Set (Sym2 V)) :
     IsBT4b M_Q d_out T_b ↔
       IsRTilingStar M_Q d_out T_b ∧
@@ -974,29 +980,29 @@ private def m1Deleted0ColorFun : ({(0 : Fin 6)}ᶜ : Set (Fin 6)) → Fin 4
   | ⟨3, _⟩ => kleinColor2
   | ⟨0, h⟩ => (h rfl).elim
 
+private lemma kleinColor_pairwise_ne :
+    kleinColor1 ≠ kleinColor2 ∧ kleinColor1 ≠ kleinColor3 ∧ kleinColor1 ≠ kleinColor4 ∧
+    kleinColor2 ≠ kleinColor3 ∧ kleinColor2 ≠ kleinColor4 ∧ kleinColor3 ≠ kleinColor4 := by
+  have hk_ne : ∀ (a b : Fin 4), fin4EquivKlein a ≠ fin4EquivKlein b → a ≠ b :=
+    fun _ _ h hab ↦ h (congrArg fin4EquivKlein hab)
+  refine ⟨hk_ne _ _ ?_, hk_ne _ _ ?_, hk_ne _ _ ?_, hk_ne _ _ ?_, hk_ne _ _ ?_, hk_ne _ _ ?_⟩
+  · rw [fin4EquivKlein_kleinColor1, fin4EquivKlein_kleinColor2]
+    exact (EdgeColor.toKlein_ne_zero .blue).symm
+  · rw [fin4EquivKlein_kleinColor1, fin4EquivKlein_kleinColor3]
+    exact (EdgeColor.toKlein_ne_zero .red).symm
+  · rw [fin4EquivKlein_kleinColor1, fin4EquivKlein_kleinColor4]
+    exact (EdgeColor.toKlein_ne_zero .green).symm
+  · rw [fin4EquivKlein_kleinColor2, fin4EquivKlein_kleinColor3]
+    exact fun h ↦ absurd (EdgeColor.toKlein_injective h) (by decide)
+  · rw [fin4EquivKlein_kleinColor2, fin4EquivKlein_kleinColor4]
+    exact fun h ↦ absurd (EdgeColor.toKlein_injective h) (by decide)
+  · rw [fin4EquivKlein_kleinColor3, fin4EquivKlein_kleinColor4]
+    exact fun h ↦ absurd (EdgeColor.toKlein_injective h) (by decide)
+
 /-- Standard `4`-coloring `(1, 2, 3, 4, 2)` on `M₁ - {0}` around degree-`5` vertex `0`. -/
 def m1Deleted0Coloring :
     (M1Graph.induce ({m1Dart.fst}ᶜ : Set (Fin 6))).Coloring (Fin 4) := by
-  have hk_ne : ∀ (a b : Fin 4), fin4EquivKlein a ≠ fin4EquivKlein b → a ≠ b :=
-    fun _ _ h hab ↦ h (congrArg fin4EquivKlein hab)
-  have hk12 : kleinColor1 ≠ kleinColor2 := hk_ne _ _ <| by
-    rw [fin4EquivKlein_kleinColor1, fin4EquivKlein_kleinColor2]
-    exact (EdgeColor.toKlein_ne_zero .blue).symm
-  have hk13 : kleinColor1 ≠ kleinColor3 := hk_ne _ _ <| by
-    rw [fin4EquivKlein_kleinColor1, fin4EquivKlein_kleinColor3]
-    exact (EdgeColor.toKlein_ne_zero .red).symm
-  have hk14 : kleinColor1 ≠ kleinColor4 := hk_ne _ _ <| by
-    rw [fin4EquivKlein_kleinColor1, fin4EquivKlein_kleinColor4]
-    exact (EdgeColor.toKlein_ne_zero .green).symm
-  have hk23 : kleinColor2 ≠ kleinColor3 := hk_ne _ _ <| by
-    rw [fin4EquivKlein_kleinColor2, fin4EquivKlein_kleinColor3]
-    exact fun h ↦ absurd (EdgeColor.toKlein_injective h) (by decide)
-  have hk24 : kleinColor2 ≠ kleinColor4 := hk_ne _ _ <| by
-    rw [fin4EquivKlein_kleinColor2, fin4EquivKlein_kleinColor4]
-    exact fun h ↦ absurd (EdgeColor.toKlein_injective h) (by decide)
-  have hk34 : kleinColor3 ≠ kleinColor4 := hk_ne _ _ <| by
-    rw [fin4EquivKlein_kleinColor3, fin4EquivKlein_kleinColor4]
-    exact fun h ↦ absurd (EdgeColor.toKlein_injective h) (by decide)
+  obtain ⟨hk12, hk13, hk14, hk23, hk24, hk34⟩ := kleinColor_pairwise_ne
   refine Coloring.mk m1Deleted0ColorFun fun {x y} hxy ↦ ?_
   rcases x with ⟨x, hx⟩; rcases y with ⟨y, hy⟩
   have hx' : x ≠ 0 := hx; have hy' : y ≠ 0 := hy
@@ -1045,5 +1051,446 @@ theorem m1_not_reachable_green_v2_v3_after_vcs_v2 :
     (by rw [Nat.card_fin]; decide) m1Dart (by decide) m1Deleted0Coloring_isStandard
 
 end CounterexampleM1
+
+/-! ### 4. Explicit `8`-Vertex Counterexample `M₂` (Figure 33, `RGB2_nolineno.tex:843-853`) -/
+
+section CounterexampleM2
+
+/-- The `8`-vertex maximal planar graph `M₂` of Figure 33 (`RGB2_nolineno.tex:843-853`,
+`EP_e_diamond_TypeA3.pdf` / `EP_e_diamond_TypeA4.pdf`: `0 = a`, `1 = b`, `2 = N`, `3 = S`,
+`4 = w`, `5 = x`, `6 = y`, `7 = z`), with `18` edges and `12` triangular faces. -/
+def M2Graph : SimpleGraph (Fin 8) where
+  Adj x y := x ≠ y ∧
+    s(x, y) ≠ s(2, 3) ∧ s(x, y) ≠ s(2, 7) ∧ s(x, y) ≠ s(3, 4) ∧ s(x, y) ≠ s(3, 5) ∧
+    s(x, y) ≠ s(3, 6) ∧ s(x, y) ≠ s(0, 5) ∧ s(x, y) ≠ s(1, 4) ∧ s(x, y) ≠ s(4, 5) ∧
+    s(x, y) ≠ s(4, 7) ∧ s(x, y) ≠ s(5, 7)
+  symm := ⟨fun _ _ ⟨hne, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ ↦
+    ⟨hne.symm, fun h ↦ h1 (Sym2.eq_swap.trans h), fun h ↦ h2 (Sym2.eq_swap.trans h),
+     fun h ↦ h3 (Sym2.eq_swap.trans h), fun h ↦ h4 (Sym2.eq_swap.trans h),
+     fun h ↦ h5 (Sym2.eq_swap.trans h), fun h ↦ h6 (Sym2.eq_swap.trans h),
+     fun h ↦ h7 (Sym2.eq_swap.trans h), fun h ↦ h8 (Sym2.eq_swap.trans h),
+     fun h ↦ h9 (Sym2.eq_swap.trans h), fun h ↦ h10 (Sym2.eq_swap.trans h)⟩⟩
+  loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
+instance instDecidableRelM2GraphAdj : DecidableRel M2Graph.Adj := fun x y ↦
+  inferInstanceAs (Decidable (x ≠ y ∧
+    s(x, y) ≠ s(2, 3) ∧ s(x, y) ≠ s(2, 7) ∧ s(x, y) ≠ s(3, 4) ∧ s(x, y) ≠ s(3, 5) ∧
+    s(x, y) ≠ s(3, 6) ∧ s(x, y) ≠ s(0, 5) ∧ s(x, y) ≠ s(1, 4) ∧ s(x, y) ≠ s(4, 5) ∧
+    s(x, y) ≠ s(4, 7) ∧ s(x, y) ≠ s(5, 7)))
+
+private def m2RotFun (u v : Fin 8) : Fin 8 :=
+  match u.val, v.val with
+  | 0, 1 => 3 | 0, 3 => 7 | 0, 7 => 6 | 0, 6 => 4 | 0, 4 => 2 | 0, 2 => 1
+  | 1, 0 => 2 | 1, 2 => 5 | 1, 5 => 6 | 1, 6 => 7 | 1, 7 => 3 | 1, 3 => 0
+  | 2, 0 => 4 | 2, 4 => 6 | 2, 6 => 5 | 2, 5 => 1 | 2, 1 => 0
+  | 3, 0 => 1 | 3, 1 => 7 | 3, 7 => 0
+  | 4, 0 => 6 | 4, 6 => 2 | 4, 2 => 0
+  | 5, 2 => 6 | 5, 6 => 1 | 5, 1 => 2
+  | 6, 2 => 4 | 6, 4 => 0 | 6, 0 => 7 | 6, 7 => 1 | 6, 1 => 5 | 6, 5 => 2
+  | 7, 6 => 0 | 7, 0 => 3 | 7, 3 => 1 | 7, 1 => 6
+  | _, _ => v
+
+private def m2RotInvFun (u v : Fin 8) : Fin 8 :=
+  match u.val, v.val with
+  | 0, 3 => 1 | 0, 7 => 3 | 0, 6 => 7 | 0, 4 => 6 | 0, 2 => 4 | 0, 1 => 2
+  | 1, 2 => 0 | 1, 5 => 2 | 1, 6 => 5 | 1, 7 => 6 | 1, 3 => 7 | 1, 0 => 3
+  | 2, 4 => 0 | 2, 6 => 4 | 2, 5 => 6 | 2, 1 => 5 | 2, 0 => 1
+  | 3, 1 => 0 | 3, 7 => 1 | 3, 0 => 7
+  | 4, 6 => 0 | 4, 2 => 6 | 4, 0 => 2
+  | 5, 6 => 2 | 5, 1 => 6 | 5, 2 => 1
+  | 6, 4 => 2 | 6, 0 => 4 | 6, 7 => 0 | 6, 1 => 7 | 6, 5 => 1 | 6, 2 => 5
+  | 7, 0 => 6 | 7, 3 => 0 | 7, 1 => 3 | 7, 6 => 1
+  | _, _ => v
+
+private def m2FaceId (u v : Fin 8) : Fin 12 :=
+  match u.val, v.val with
+  | 0, 1 | 1, 2 | 2, 0 => 0 | 1, 0 | 0, 3 | 3, 1 => 1
+  | 0, 2 | 2, 4 | 4, 0 => 2 | 4, 2 | 2, 6 | 6, 4 => 3
+  | 6, 2 | 2, 5 | 5, 6 => 4 | 5, 2 | 2, 1 | 1, 5 => 5
+  | 0, 4 | 4, 6 | 6, 0 => 6 | 5, 1 | 1, 6 | 6, 5 => 7
+  | 0, 6 | 6, 7 | 7, 0 => 8 | 6, 1 | 1, 7 | 7, 6 => 9
+  | 0, 7 | 7, 3 | 3, 0 => 10 | 7, 1 | 1, 3 | 3, 7 => 11
+  | _, _ => 0
+
+private def m2RotPerm : Perm M2Graph.Dart where
+  toFun d := ⟨(d.fst, m2RotFun d.fst d.snd), by
+    rcases d with ⟨⟨u, v⟩, h⟩; revert h; fin_cases u <;> fin_cases v <;> decide⟩
+  invFun d := ⟨(d.fst, m2RotInvFun d.fst d.snd), by
+    rcases d with ⟨⟨u, v⟩, h⟩; revert h; fin_cases u <;> fin_cases v <;> decide⟩
+  left_inv d := by
+    rcases d with ⟨⟨u, v⟩, h⟩; apply Dart.ext; revert h; fin_cases u <;> fin_cases v <;> decide
+  right_inv d := by
+    rcases d with ⟨⟨u, v⟩, h⟩; apply Dart.ext; revert h; fin_cases u <;> fin_cases v <;> decide
+
+private def m2VertRep (u : Fin 8) : M2Graph.Dart :=
+  match u.val with
+  | 0 => ⟨(0, 1), by decide⟩ | 1 => ⟨(1, 0), by decide⟩ | 2 => ⟨(2, 0), by decide⟩
+  | 3 => ⟨(3, 0), by decide⟩ | 4 => ⟨(4, 0), by decide⟩ | 5 => ⟨(5, 1), by decide⟩
+  | 6 => ⟨(6, 0), by decide⟩ | _ => ⟨(7, 0), by decide⟩
+
+private lemma m2VertRep_fst (u : Fin 8) : (m2VertRep u).fst = u := by
+  fin_cases u <;> rfl
+
+private lemma m2RotPerm_sameCycle_rep (d : M2Graph.Dart) :
+    m2RotPerm.SameCycle (m2VertRep d.fst) d := by
+  have h6 : ∀ d : M2Graph.Dart, d = m2VertRep d.fst ∨ d = m2RotPerm (m2VertRep d.fst) ∨
+      d = (m2RotPerm ^ 2) (m2VertRep d.fst) ∨ d = (m2RotPerm ^ 3) (m2VertRep d.fst) ∨
+      d = (m2RotPerm ^ 4) (m2VertRep d.fst) ∨ d = (m2RotPerm ^ 5) (m2VertRep d.fst) := by decide
+  rcases h6 d with h | h | h | h | h | h
+  exacts [⟨0, h.symm⟩, ⟨1, by rw [zpow_one]; exact h.symm⟩,
+    ⟨(2 : ℕ), by rw [zpow_natCast]; exact h.symm⟩, ⟨(3 : ℕ), by rw [zpow_natCast]; exact h.symm⟩,
+    ⟨(4 : ℕ), by rw [zpow_natCast]; exact h.symm⟩, ⟨(5 : ℕ), by rw [zpow_natCast]; exact h.symm⟩]
+
+private lemma m2RotPerm_sameCycle (d₁ d₂ : M2Graph.Dart) (hfst : d₁.fst = d₂.fst) :
+    m2RotPerm.SameCycle d₁ d₂ :=
+  (m2RotPerm_sameCycle_rep d₁).symm.trans (hfst ▸ m2RotPerm_sameCycle_rep d₂)
+
+private def m2FaceRep (f : Fin 12) : M2Graph.Dart :=
+  match f.val with
+  | 0 => ⟨(0, 1), by decide⟩ | 1 => ⟨(1, 0), by decide⟩ | 2 => ⟨(0, 2), by decide⟩
+  | 3 => ⟨(4, 2), by decide⟩ | 4 => ⟨(6, 2), by decide⟩ | 5 => ⟨(5, 2), by decide⟩
+  | 6 => ⟨(0, 4), by decide⟩ | 7 => ⟨(5, 1), by decide⟩ | 8 => ⟨(0, 6), by decide⟩
+  | 9 => ⟨(6, 1), by decide⟩ | 10 => ⟨(0, 7), by decide⟩ | _ => ⟨(7, 1), by decide⟩
+
+/-- Combinatorial planar map structure on `M2Graph` with `12` triangular faces. -/
+def m2PlanarMap : PlanarMap M2Graph where
+  rot := m2RotPerm
+  rot_fst _ := rfl
+  sameCycle_of_fst_eq := m2RotPerm_sameCycle
+  euler_eq_two := by
+    have hcard : Fintype.card M2Graph.Dart = 36 := by decide
+    have hD : Nat.card M2Graph.Dart = 36 := by rw [Nat.card_eq_fintype_card, hcard]
+    have hE : TauCeti.orbitCount M2Graph.dartSymmPerm = 18 := by
+      have hpm := (M2Graph.isPerfectMatching_dartSymmPerm).two_mul_orbitCount
+      rw [hD] at hpm; omega
+    have hV : TauCeti.orbitCount m2RotPerm = 8 := by
+      have hz : ∀ (m : ℤ) (d : M2Graph.Dart), ((m2RotPerm ^ m) d).fst = d.fst := fun m ↦
+        Int.induction_on m (fun _ ↦ rfl)
+          (fun n ih d ↦ by rw [zpow_add_one, Perm.mul_apply, ih]; rfl)
+          (fun n ih d ↦ by
+            rw [zpow_sub_one, Perm.mul_apply, ih]; change (m2RotPerm⁻¹ d).fst = d.fst; rfl)
+      let φV : Quotient (SameCycle.setoid m2RotPerm) → Fin 8 :=
+        Quotient.lift (fun d : M2Graph.Dart ↦ d.fst) fun _ _ ⟨k, hk⟩ ↦ by rw [← hk, hz]
+      have hinj : Function.Injective φV := fun q₁ q₂ h ↦ by
+        induction q₁ using Quotient.inductionOn with | _ a =>
+        induction q₂ using Quotient.inductionOn with | _ b =>
+        exact Quotient.sound (m2RotPerm_sameCycle a b h)
+      have hsurj : Function.Surjective φV := fun u ↦ ⟨Quotient.mk _ (m2VertRep u), m2VertRep_fst u⟩
+      rw [TauCeti.orbitCount_def, Nat.card_congr (Equiv.ofBijective φV ⟨hinj, hsurj⟩), Nat.card_fin]
+    have hF : TauCeti.orbitCount (M2Graph.dartSymmPerm * m2RotPerm) = 12 := by
+      rw [TauCeti.orbitCount_mul_comm]
+      let fp := m2RotPerm * M2Graph.dartSymmPerm
+      have hid_step : ∀ d : M2Graph.Dart,
+          m2FaceId (fp d).fst (fp d).snd = m2FaceId d.fst d.snd := by decide
+      have hid_inv : ∀ d : M2Graph.Dart,
+          m2FaceId (fp⁻¹ d).fst (fp⁻¹ d).snd = m2FaceId d.fst d.snd := fun d ↦ by
+        have h := hid_step (fp⁻¹ d); simpa [fp] using h.symm
+      have hid_zpow : ∀ (m : ℤ) (d : M2Graph.Dart),
+          m2FaceId ((fp ^ m) d).fst ((fp ^ m) d).snd = m2FaceId d.fst d.snd := fun m ↦
+        Int.induction_on m (fun _ ↦ rfl)
+          (fun n ih d ↦ by rw [zpow_add_one, Perm.mul_apply, ih, hid_step])
+          (fun n ih d ↦ by rw [zpow_sub_one, Perm.mul_apply, ih, hid_inv])
+      let φF : Quotient (SameCycle.setoid fp) → Fin 12 :=
+        Quotient.lift (fun d : M2Graph.Dart ↦ m2FaceId d.fst d.snd)
+          fun _ _ ⟨k, hk⟩ ↦ by rw [← hk, hid_zpow]
+      have hd_rep : ∀ d : M2Graph.Dart, let r := m2FaceRep (m2FaceId d.fst d.snd)
+          d = r ∨ d = fp r ∨ d = (fp ^ 2) r := by decide
+      have hfp3 : ∀ f : Fin 12, (fp ^ 3) (m2FaceRep f) = m2FaceRep f := fun f ↦ by
+        fin_cases f <;> rfl
+      have hcyc3 : ∀ a b : M2Graph.Dart, m2FaceId a.fst a.snd = m2FaceId b.fst b.snd →
+          b = a ∨ b = fp a ∨ b = (fp ^ 2) a := fun a b hid ↦ by
+        have ha := hd_rep a; have hb := hd_rep b
+        dsimp only at ha hb; rw [← hid] at hb
+        have hr3 := hfp3 (m2FaceId a.fst a.snd)
+        generalize m2FaceId a.fst a.snd = f at ha hb hr3
+        simp only [pow_succ, pow_zero, one_mul, Perm.mul_apply] at ha hb hr3 ⊢
+        rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;> (
+          first | exact Or.inl rfl | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl)
+                | exact Or.inr (Or.inl hr3.symm) | exact Or.inr (Or.inr hr3.symm)
+                | exact Or.inr (Or.inr (congrArg fp hr3.symm)))
+      have hinj : Function.Injective φF := fun q₁ q₂ h ↦ by
+        induction q₁ using Quotient.inductionOn with | _ a =>
+        induction q₂ using Quotient.inductionOn with | _ b =>
+        apply Quotient.sound
+        rcases hcyc3 a b h with rfl | rfl | rfl
+        exacts [⟨0, rfl⟩, ⟨1, by rw [zpow_one]⟩, ⟨(2 : ℕ), by rw [zpow_natCast]⟩]
+      have hsurj : Function.Surjective φF := fun f ↦
+        ⟨Quotient.mk _ (m2FaceRep f), by fin_cases f <;> rfl⟩
+      rw [TauCeti.orbitCount_def, Nat.card_congr (Equiv.ofBijective φF ⟨hinj, hsurj⟩), Nat.card_fin]
+    rw [hV, hE, hF, hD]; rfl
+
+/-- `m2PlanarMap` is a maximal planar graph (`IsMPG`). -/
+theorem isMPG_m2PlanarMap : IsMPG m2PlanarMap := by
+  have hcard : 3 ≤ Nat.card (Fin 8) := by rw [Nat.card_fin]; decide
+  have h2 : M2Graph.IsVertexConnected 2 := by
+    rw [isVertexConnected_two_iff_card]
+    refine ⟨by decide, fun w ↦ ?_⟩
+    by_cases hw0 : w = 0
+    · subst hw0; let r₀ : ({(0 : Fin 8)}ᶜ : Set (Fin 8)) := ⟨1, by decide⟩
+      have h1 : ∀ x : ({(0 : Fin 8)}ᶜ : Set (Fin 8)),
+          (M2Graph.induce ({(0 : Fin 8)}ᶜ : Set (Fin 8))).Reachable r₀ x := by
+        rintro ⟨x, hx⟩
+        by_cases hx1 : x = 1
+        · subst hx1; exact .refl _
+        · by_cases hx4 : x = 4
+          · subst hx4
+            exact (SimpleGraph.Adj.reachable
+              (show (M2Graph.induce ({(0 : Fin 8)}ᶜ : Set (Fin 8))).Adj r₀ ⟨2, by decide⟩ from
+                show M2Graph.Adj 1 2 by decide)).trans
+              (SimpleGraph.Adj.reachable (show M2Graph.Adj 2 4 by decide))
+          · have hx0 : x ≠ 0 := hx
+            exact SimpleGraph.Adj.reachable (show M2Graph.Adj 1 x by
+              clear hx; fin_cases x <;>
+                first | exact absurd rfl hx0 | exact absurd rfl hx1 | exact absurd rfl hx4 | decide)
+      exact (connected_iff _).mpr ⟨fun x y ↦ (h1 x).symm.trans (h1 y), ⟨r₀⟩⟩
+    · let r₀ : ({w}ᶜ : Set (Fin 8)) := ⟨0, Ne.symm hw0⟩
+      have h0 : ∀ x : ({w}ᶜ : Set (Fin 8)),
+          (M2Graph.induce ({w}ᶜ : Set (Fin 8))).Reachable r₀ x := by
+        rintro ⟨x, hx⟩
+        by_cases hx0 : x = 0
+        · subst hx0; exact .refl _
+        · by_cases hx5 : x = 5
+          · subst hx5; by_cases hw1 : w = 1
+            · exact (SimpleGraph.Adj.reachable (show (M2Graph.induce ({w}ᶜ : Set (Fin 8))).Adj r₀
+                  ⟨2, by intro h; exact absurd h (by subst hw1; decide)⟩ from
+                show M2Graph.Adj 0 2 by decide)).trans
+                (SimpleGraph.Adj.reachable (show M2Graph.Adj 2 5 by decide))
+            · exact (SimpleGraph.Adj.reachable (show (M2Graph.induce ({w}ᶜ : Set (Fin 8))).Adj r₀
+                  ⟨1, Ne.symm hw1⟩ from show M2Graph.Adj 0 1 by decide)).trans
+                (SimpleGraph.Adj.reachable (show M2Graph.Adj 1 5 by decide))
+          · have hadj : M2Graph.Adj 0 x := by
+              clear hx; fin_cases x <;> first | exact absurd rfl hx0 | exact absurd rfl hx5 | decide
+            exact SimpleGraph.Adj.reachable hadj
+      exact (connected_iff _).mpr ⟨fun x y ↦ (h0 x).symm.trans (h0 y), ⟨r₀⟩⟩
+  have hpow3 : ∀ d : M2Graph.Dart, (m2PlanarMap.facePerm ^ 3) d = d := by decide
+  refine ⟨hcard, h2, fun d ↦ ?_⟩
+  have hge3 := three_le_minimalPeriod_facePerm h2 m2PlanarMap d
+  have hp3 : Function.IsPeriodicPt m2PlanarMap.facePerm 3 d := by
+    rw [Function.IsPeriodicPt, Function.IsFixedPt, ← Perm.coe_pow]; exact hpow3 d
+  have hle3 := hp3.minimalPeriod_le (by decide)
+  omega
+
+/-- `M2Graph` is `4`-colorable (`RGB2_nolineno.tex:845`, `EP_e_diamond_TypeA4.pdf`, coloring edge
+`01` red: `{0, 5} ↦ 0`, `{1, 4} ↦ 1`, `{2, 7} ↦ 2`, `{3, 6} ↦ 3`). -/
+theorem colorable_four_m2Graph : M2Graph.Colorable 4 := by
+  let f : Fin 8 → Fin 4
+    | 0 | 5 => 0 | 1 | 4 => 1 | 2 | 7 => 2 | 3 | 6 => 3
+  refine ⟨Coloring.mk f fun {x y} hxy ↦ ?_⟩
+  revert hxy; fin_cases x <;> fin_cases y <;> decide
+
+/-- Selected edge `e = (0 → 1)` of `M2Graph` (`a = 0, b = 1, N = 2, S = 3`). -/
+def m2Dart : M2Graph.Dart := ⟨(0, 1), by decide⟩
+
+private def m2TypeAColorFun : Fin 8 → Fin 4
+  | 0 | 1 => kleinColor1
+  | 2 | 3 => kleinColor2
+  | 4 | 5 | 7 => kleinColor4
+  | 6 => kleinColor3
+
+private lemma m2_del_adj {x y : Fin 8} (h1 : M2Graph.Adj x y) (h2 : s(x, y) ≠ s((0 : Fin 8), 1)) :
+    (M2Graph.deleteEdges {s(m2Dart.fst, m2Dart.snd)}).Adj x y :=
+  deleteEdges_adj.mpr ⟨h1, Set.mem_singleton_iff.not.mpr h2⟩
+
+/-- Explicit Type A `RGBTiling` on `Q₂ = M₂ - {01}` (`EP_e_diamond_TypeA3.pdf`) with all four
+outer edges colored `.blue`. -/
+noncomputable def m2TypeABlueTiling :
+    RGBTiling (mpgDeleteEdge isMPG_m2PlanarMap (by rw [Nat.card_fin]; decide) m2Dart)
+      (deleteEdgeOuterDart isMPG_m2PlanarMap m2Dart) :=
+  let hsemi := isSemiMPG_mpgDeleteEdge isMPG_m2PlanarMap (by rw [Nat.card_fin]; decide) m2Dart
+  hsemi.rgbTilingOfColoringFour <| Coloring.mk m2TypeAColorFun fun {x y} hxy ↦ by
+    obtain ⟨hk12, hk13, hk14, hk23, hk24, hk34⟩ := kleinColor_pairwise_ne
+    obtain ⟨hadj, hne01⟩ := deleteEdges_adj.mp hxy
+    have hne01' : s(x, y) ≠ s((0 : Fin 8), 1) := Set.mem_singleton_iff.not.mp hne01
+    revert hadj hne01'; fin_cases x <;> fin_cases y <;>
+      first
+      | exact fun h _ ↦ absurd h (by decide)
+      | exact fun _ h ↦ absurd rfl h
+      | exact fun _ h ↦ absurd Sym2.eq_swap h
+      | (intro _ _; simp only [m2TypeAColorFun, ne_eq, hk12, hk12.symm, hk13, hk13.symm,
+          hk14, hk14.symm, hk23, hk23.symm, hk24, hk24.symm, hk34, hk34.symm, not_false_eq_true])
+
+private lemma m2TypeABlueTiling_isBT4b :
+    let Q₂ := mpgDeleteEdge isMPG_m2PlanarMap (by rw [Nat.card_fin]; decide) m2Dart
+    let d_out₂ := deleteEdgeOuterDart isMPG_m2PlanarMap m2Dart
+    IsBT4b Q₂ d_out₂ (m2TypeABlueTiling.colorSet .blue) := by
+  intro Q₂ d_out₂
+  let hsemi := isSemiMPG_mpgDeleteEdge isMPG_m2PlanarMap (by rw [Nat.card_fin]; decide) m2Dart
+  obtain ⟨he0, he1, he2, he3⟩ :=
+    outerEdges_mpgDeleteEdge isMPG_m2PlanarMap (by rw [Nat.card_fin]; decide) m2Dart
+  have hN : (m2PlanarMap.facePerm m2Dart).snd = 2 := by decide
+  have hS : (m2PlanarMap.facePerm m2Dart.symm).snd = 3 := by decide
+  rw [hS] at he0 he1; rw [hN] at he2 he3
+  have h0sub : ∀ z : ZMod 2 × ZMod 2, 0 - z = z := by decide
+  have hblue : ∀ {x y : Fin 8}, (M2Graph.deleteEdges {s(m2Dart.fst, m2Dart.snd)}).Adj x y →
+      m2TypeAColorFun x = kleinColor1 ∧ m2TypeAColorFun y = kleinColor2 ∨
+      m2TypeAColorFun x = kleinColor2 ∧ m2TypeAColorFun y = kleinColor1 →
+      m2TypeABlueTiling.color s(x, y) = .blue := fun {x y} hxy hpat ↦
+    EdgeColor.toKlein_injective <| by
+      dsimp only [m2TypeABlueTiling]
+      rw [IsSemiMPG.rgbTilingOfColoringFour_toKlein _ _ hxy]
+      rcases hpat with ⟨hx, hy⟩ | ⟨hx, hy⟩ <;>
+        change fin4EquivKlein (m2TypeAColorFun y) - fin4EquivKlein (m2TypeAColorFun x) = _
+      · rw [hx, hy, fin4EquivKlein_kleinColor1, fin4EquivKlein_kleinColor2, sub_zero]
+      · rw [hx, hy, fin4EquivKlein_kleinColor1, fin4EquivKlein_kleinColor2, h0sub]
+  refine ⟨hsemi.isRTilingStar_colorSet m2TypeABlueTiling .blue, ?_, ?_, ?_, ?_⟩
+  · exact (m2TypeABlueTiling.mem_colorSet .blue _).mpr ⟨outerEdge_mem_edgeSet Q₂ d_out₂ _, by
+      rw [he0]; exact hblue (m2_del_adj (by decide) (by decide)) (Or.inl ⟨rfl, rfl⟩)⟩
+  · exact (m2TypeABlueTiling.mem_colorSet .blue _).mpr ⟨outerEdge_mem_edgeSet Q₂ d_out₂ _, by
+      rw [he1]; exact hblue (m2_del_adj (by decide) (by decide)) (Or.inr ⟨rfl, rfl⟩)⟩
+  · exact (m2TypeABlueTiling.mem_colorSet .blue _).mpr ⟨outerEdge_mem_edgeSet Q₂ d_out₂ _, by
+      rw [he2]; exact hblue (m2_del_adj (by decide) (by decide)) (Or.inl ⟨rfl, rfl⟩)⟩
+  · exact (m2TypeABlueTiling.mem_colorSet .blue _).mpr ⟨outerEdge_mem_edgeSet Q₂ d_out₂ _, by
+      rw [he3]; exact hblue (m2_del_adj (by decide) (by decide)) (Or.inr ⟨rfl, rfl⟩)⟩
+
+/-- **Uniqueness of `\mathcal{BT}_{4b}(M₂ - {e})` (`|\mathcal{BT}_{4b}(Q₂)| = 1`,
+`RGB2_nolineno.tex:845`)**: the only all-blue boundary `R`-tiling without odd cycles on
+`Q₂ = M₂ - {01}` is `{{0, 2}, {1, 2}, {0, 3}, {1, 3}, {4, 6}, {5, 6}, {6, 7}}`. -/
+theorem m2_bt4b_eq_singleton :
+    let Q₂ := mpgDeleteEdge isMPG_m2PlanarMap (by rw [Nat.card_fin]; decide) m2Dart
+    let d_out₂ := deleteEdgeOuterDart isMPG_m2PlanarMap m2Dart
+    {T_b : Set (Sym2 (Fin 8)) | IsBT4b Q₂ d_out₂ T_b} =
+      {({s(0, 2), s(1, 2), s(0, 3), s(1, 3), s(4, 6), s(5, 6), s(6, 7)} : Set (Sym2 (Fin 8)))} := by
+  intro Q₂ d_out₂
+  let H := M2Graph.deleteEdges {s(m2Dart.fst, m2Dart.snd)}
+  let hsemi := isSemiMPG_mpgDeleteEdge isMPG_m2PlanarMap (by rw [Nat.card_fin]; decide) m2Dart
+  obtain ⟨he0, he1, he2, he3⟩ :=
+    outerEdges_mpgDeleteEdge isMPG_m2PlanarMap (by rw [Nat.card_fin]; decide) m2Dart
+  have hN : (m2PlanarMap.facePerm m2Dart).snd = 2 := by decide
+  have hS : (m2PlanarMap.facePerm m2Dart.symm).snd = 3 := by decide
+  rw [hS] at he0 he1; rw [hN] at he2 he3
+  have huniq : ∀ T_b : Set (Sym2 (Fin 8)), IsBT4b Q₂ d_out₂ T_b →
+      T_b = {s(0, 2), s(1, 2), s(0, 3), s(1, 3), s(4, 6), s(5, 6), s(6, 7)} := by
+    rintro T_b ⟨hrts, hm0, hm1, hm2, hm3⟩
+    obtain ⟨hrt, hbip⟩ := (isRTilingStar_iff Q₂ d_out₂ T_b).mp hrts
+    rw [he0, show s(m2Dart.toProd.1, (3 : Fin 8)) = s(0, 3) from rfl] at hm0
+    rw [he1, show s((3 : Fin 8), m2Dart.toProd.2) = s(3, 1) from rfl] at hm1
+    rw [he2, show s(m2Dart.toProd.2, (2 : Fin 8)) = s(1, 2) from rfl] at hm2
+    rw [he3, show s((2 : Fin 8), m2Dart.toProd.1) = s(2, 0) from rfl] at hm3
+    obtain ⟨hsub, g, hg⟩ := (isGrandRTiling_iff H T_b).mp (hsemi.isGrandRTiling hrt)
+    have hg3 : g 3 = g 0 := ((hg (m2_del_adj (by decide) (by decide))).mp hm0).symm
+    have hg1 : g 1 = g 0 := ((hg (m2_del_adj (by decide) (by decide))).mp hm1).symm.trans hg3
+    have hg2 : g 2 = g 0 := ((hg (m2_del_adj (by decide) (by decide))).mp hm2).symm.trans hg1
+    have hno3 : ∀ {u v w : Fin 8}, H.Adj u v → H.Adj v w →
+        s(w, u) ∈ T_b → g v = g u → g v = g w → False := fun {u v w} huv hvw hwu hvu hvw_eq ↦ by
+      have hm1' : (edgeSubgraph H T_b).Adj u v := edgeSubgraph_adj.mpr ⟨huv, (hg huv).mpr hvu.symm⟩
+      have hm2' : (edgeSubgraph H T_b).Adj v w := edgeSubgraph_adj.mpr ⟨hvw, (hg hvw).mpr hvw_eq⟩
+      have hm3' : (edgeSubgraph H T_b).Adj w u :=
+        edgeSubgraph_adj.mpr ⟨(hsub hwu : H.Adj w u), hwu⟩
+      have hev := even_length_of_colorable_two hbip (.cons hm1' (.cons hm2' (.cons hm3' .nil)))
+      rw [Walk.length_cons, Walk.length_cons, Walk.length_cons, Walk.length_nil] at hev
+      exact absurd hev (by decide)
+    have hg4_ne : g 4 ≠ g 0 := fun h ↦ hno3 (m2_del_adj (by decide) (by decide) : H.Adj 0 4)
+      (m2_del_adj (by decide) (by decide) : H.Adj 4 2) hm3 h (h.trans hg2.symm)
+    have hg5_ne : g 5 ≠ g 0 := fun h ↦ hno3 (m2_del_adj (by decide) (by decide) : H.Adj 2 5)
+      (m2_del_adj (by decide) (by decide) : H.Adj 5 1) hm2 (h.trans hg2.symm) (h.trans hg1.symm)
+    have hg6_ne : g 6 ≠ g 0 := fun h ↦ hno3 (m2_del_adj (by decide) (by decide) : H.Adj 0 6)
+      (m2_del_adj (by decide) (by decide) : H.Adj 6 2) hm3 h (h.trans hg2.symm)
+    have hg7_ne : g 7 ≠ g 0 := fun h ↦ hno3 (m2_del_adj (by decide) (by decide) : H.Adj 3 7)
+      (m2_del_adj (by decide) (by decide) : H.Adj 7 0) hm0 (h.trans hg3.symm) h
+    have hz2 : ∀ z0 z x : ZMod 2, z ≠ z0 → x ≠ z0 → x = z := by decide
+    have hg_eq : ∀ i : Fin 8, g i = if (4 : Fin 8) ≤ i then g 4 else g 0 := fun i ↦ by
+      fin_cases i <;>
+        first
+        | exact (ite_eq_right (by decide)).symm
+        | exact hg1.trans (ite_eq_right (by decide)).symm
+        | exact hg2.trans (ite_eq_right (by decide)).symm
+        | exact hg3.trans (ite_eq_right (by decide)).symm
+        | exact (ite_eq_left (by decide)).symm
+        | exact (hz2 _ _ _ hg4_ne hg5_ne).trans (ite_eq_left (by decide)).symm
+        | exact (hz2 _ _ _ hg4_ne hg6_ne).trans (ite_eq_left (by decide)).symm
+        | exact (hz2 _ _ _ hg4_ne hg7_ne).trans (ite_eq_left (by decide)).symm
+    have hiff_part : ∀ x y : Fin 8, M2Graph.Adj x y → s(x, y) ≠ s((0 : Fin 8), 1) →
+        (((4 : Fin 8) ≤ x ↔ (4 : Fin 8) ≤ y) ↔
+          (s(x, y) = s(0, 2) ∨ s(x, y) = s(1, 2) ∨ s(x, y) = s(0, 3) ∨ s(x, y) = s(1, 3) ∨
+            s(x, y) = s(4, 6) ∨ s(x, y) = s(5, 6) ∨ s(x, y) = s(6, 7))) := by decide
+    ext e; induction e using Sym2.ind with | _ x y =>
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    by_cases hxy : H.Adj x y
+    · rw [hg hxy, hg_eq x, hg_eq y]
+      have hite_iff : ((if (4 : Fin 8) ≤ x then g 4 else g 0) =
+          (if (4 : Fin 8) ≤ y then g 4 else g 0)) ↔ ((4 : Fin 8) ≤ x ↔ (4 : Fin 8) ≤ y) := by
+        by_cases hx : (4 : Fin 8) ≤ x <;> by_cases hy : (4 : Fin 8) ≤ y <;>
+          simp [hx, hy, hg4_ne, hg4_ne.symm]
+      rw [hite_iff]
+      obtain ⟨hM, hne01⟩ := deleteEdges_adj.mp hxy
+      exact hiff_part x y hM (Set.mem_singleton_iff.not.mp hne01)
+    · refine ⟨fun hm ↦ (hxy (hsub hm)).elim, fun hmem ↦ False.elim (hxy ?_)⟩
+      rcases hmem with h | h | h | h | h | h | h <;>
+        (rcases Sym2.eq_iff.mp h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;>
+        exact m2_del_adj (by decide) (by decide)
+  ext T_b; simp only [Set.mem_singleton_iff]
+  exact ⟨huniq T_b, fun h ↦ by
+    rw [h, ← huniq _ m2TypeABlueTiling_isBT4b]; exact m2TypeABlueTiling_isBT4b⟩
+
+/-- **`M₂` Satisfies `HasTypeASyndrome` Along `m2Dart` (`RGB2_nolineno.tex:844-846`)**:
+`\mathcal{BT}_{4b}(M₂ - {e})` is nonempty, and every `RGBTiling` extending its unique member has
+both a `.red` simple path and a `.green` simple path of length `2` between `0` and `1` (via `6 = y`
+and `7 = z`). -/
+theorem hasTypeASyndrome_m2PlanarMap :
+    HasTypeASyndrome isMPG_m2PlanarMap (by rw [Nat.card_fin]; decide) m2Dart := by
+  let Q₂ := mpgDeleteEdge isMPG_m2PlanarMap (by rw [Nat.card_fin]; decide) m2Dart
+  let d_out₂ := deleteEdgeOuterDart isMPG_m2PlanarMap m2Dart
+  let H := M2Graph.deleteEdges {s(m2Dart.fst, m2Dart.snd)}
+  let hsemi := isSemiMPG_mpgDeleteEdge isMPG_m2PlanarMap (by rw [Nat.card_fin]; decide) m2Dart
+  refine ⟨⟨m2TypeABlueTiling.colorSet .blue, m2TypeABlueTiling_isBT4b⟩, fun T_b hTb T_rgb hset ↦ ?_⟩
+  have hTb_eq : T_b = {s(0, 2), s(1, 2), s(0, 3), s(1, 3), s(4, 6), s(5, 6), s(6, 7)} := by
+    have hm : T_b ∈ ({S | IsBT4b Q₂ d_out₂ S} : Set (Set (Sym2 (Fin 8)))) := hTb
+    rwa [m2_bt4b_eq_singleton, Set.mem_singleton_iff] at hm
+  rw [← hset] at hTb_eq
+  obtain ⟨φ, hφ⟩ := hsemi.exists_klein_coloring_of_rgbTiling T_rgb
+  have h06 : H.Adj 0 6 := m2_del_adj (by decide) (by decide)
+  have h16 : H.Adj 1 6 := m2_del_adj (by decide) (by decide)
+  have h07 : H.Adj 0 7 := m2_del_adj (by decide) (by decide)
+  have h17 : H.Adj 1 7 := m2_del_adj (by decide) (by decide)
+  have hc_mem : ∀ e, e ∈ ({s((0 : Fin 8), 2), s(1, 2), s(0, 3), s(1, 3), s(4, 6), s(5, 6),
+      s(6, 7)} : Set (Sym2 (Fin 8))) → T_rgb.color e = .blue := fun e he ↦
+    ((T_rgb.mem_colorSet .blue _).mp (by rw [hTb_eq]; exact he)).2
+  have hc06_nb : T_rgb.color s(0, 6) ≠ .blue := fun hb ↦ by
+    have hm : s((0 : Fin 8), 6) ∈ T_rgb.colorSet .blue :=
+      (T_rgb.mem_colorSet .blue _).mpr ⟨h06, hb⟩
+    rw [hTb_eq] at hm; simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hm
+    exact absurd hm (by decide)
+  have hφ01 : φ 0 = φ 1 := by
+    have hd0 := hφ (m2_del_adj (by decide) (by decide) : H.Adj 0 3)
+    have hd1 := hφ (m2_del_adj (by decide) (by decide) : H.Adj 1 3)
+    rw [hc_mem _ (by simp)] at hd0; rw [hc_mem _ (by simp)] at hd1
+    rw [klein_sub_eq_add_fc] at hd0 hd1
+    exact add_left_cancel (hd0.trans hd1.symm)
+  have hc16 : T_rgb.color s(1, 6) = T_rgb.color s(0, 6) :=
+    EdgeColor.toKlein_injective <| by rw [← hφ h16, ← hφ h06, hφ01]
+  have hc17 : T_rgb.color s(1, 7) = T_rgb.color s(0, 7) :=
+    EdgeColor.toKlein_injective <| by rw [← hφ h17, ← hφ h07, hφ01]
+  have hklein_mid : ∀ x y z : ZMod 2 × ZMod 2, z + x = y + x + (z + y) := by decide
+  have hc07 : T_rgb.color s(0, 7) = EdgeColor.blue.swapOther (T_rgb.color s(0, 6)) :=
+    EdgeColor.toKlein_injective <| by
+      rw [EdgeColor.swapOther_toKlein hc06_nb, ← hφ h07, ← hφ h06,
+        ← hc_mem s(6, 7) (by simp), ← hφ (m2_del_adj (by decide) (by decide) : H.Adj 6 7),
+        klein_sub_eq_add_fc, klein_sub_eq_add_fc, klein_sub_eq_add_fc]
+      exact hklein_mid (φ 0) (φ 6) (φ 7)
+  have hpath2 : ∀ (w : Fin 8) (c : EdgeColor), w ≠ 0 → w ≠ 1 →
+      H.Adj 0 w → H.Adj 1 w → T_rgb.color s(0, w) = c → T_rgb.color s(1, w) = c →
+      ∃ P : (T_rgb.colorGraph c).Walk m2Dart.fst m2Dart.snd,
+        P.IsPath ∧ Even P.length ∧ 2 ≤ P.length := fun w c hw0 hw1 h0w h1w hc0w hc1w ↦ by
+    let P : (T_rgb.colorGraph c).Walk 0 1 :=
+      .cons ((T_rgb.colorGraph_adj c 0 w).mpr ⟨h0w, hc0w⟩)
+        (.cons ((T_rgb.colorGraph_adj c w 1).mpr
+          ⟨h1w.symm, by simpa [Sym2.eq_swap] using hc1w⟩) .nil)
+    have hnd : P.support.Nodup := by
+      rw [Walk.support_cons, Walk.support_cons, Walk.support_nil, List.nodup_cons, List.nodup_cons]
+      exact ⟨by rw [List.mem_cons, List.mem_singleton, not_or]; exact ⟨hw0.symm, by decide⟩,
+        by rw [List.mem_singleton]; exact hw1, List.nodup_singleton _⟩
+    exact ⟨P, Walk.isPath_def P |>.mpr hnd, ⟨1, rfl⟩, le_rfl⟩
+  rcases hcol6 : T_rgb.color s(0, 6) with _ | _ | _
+  · have hc07' : T_rgb.color s(0, 7) = .green := by
+      rw [hc07, hcol6]; exact EdgeColor.swapOther_eq_of_ne (by decide) (by decide) (by decide)
+    exact ⟨hpath2 6 .red (by decide) (by decide) h06 h16 hcol6 (hc16.trans hcol6),
+      hpath2 7 .green (by decide) (by decide) h07 h17 hc07' (hc17.trans hc07')⟩
+  · have hc07' : T_rgb.color s(0, 7) = .red := by
+      rw [hc07, hcol6]; exact EdgeColor.swapOther_eq_of_ne (by decide) (by decide) (by decide)
+    exact ⟨hpath2 7 .red (by decide) (by decide) h07 h17 hc07' (hc17.trans hc07'),
+      hpath2 6 .green (by decide) (by decide) h06 h16 hcol6 (hc16.trans hcol6)⟩
+  · exact (hc06_nb hcol6).elim
+
+end CounterexampleM2
 
 end Papers.arxiv_2309_09999

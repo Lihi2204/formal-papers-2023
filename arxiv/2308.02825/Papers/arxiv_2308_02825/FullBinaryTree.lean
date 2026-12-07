@@ -18,7 +18,7 @@ public import Papers.arxiv_2308_02825.Defs
 Formalizes the introductory structural results, Theorem 4 (`main.tex:181-183`), Proposition 1
 (`main.tex:333-335`), and the diametral-path subtree and sector-pruning infrastructure
 from Section 5 (`main.tex:313-820`) of Sandip Das, Sk Samim Islam, Ritam M Mitra, and
-Sanchita Paul, *Burning a binary tree and its generalization* (`arXiv:2308.02825v1`), under
+Sanchita Paul, *Burning a binary tree and its generalization* (`arXiv:2308.02825v2`), under
 standard Lean axioms.
 
 ## Main declarations

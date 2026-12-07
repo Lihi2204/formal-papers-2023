@@ -62,7 +62,9 @@ pilot sample cones and `WeightedSeqSpace` lives in
 
 ## Formalization notes
 
-None.
+* `cor_cost_on_cone` and `cor_cost_on_cone_hilbert` (`cor:cost-on-cone`, `L1321-1347`) explicitly
+  require `I₀.Nonempty` so that `‖T‖, ‖Q‖, ‖S₀⁻¹‖ > 0` (avoiding division by zero in `ε₀` and `c`,
+  and ensuring `‖T‖ = ‖Q‖ = 1` and existence of `σ_min` in the Hilbert specialization).
 -/
 
 public section
@@ -376,7 +378,7 @@ private lemma exists_varAlg_solvable_complete {𝕂 ℱ 𝒢 ℋ : Type*} [RCLik
     [NormedAddCommGroup 𝒢] [NormedSpace 𝕂 𝒢] [CompleteSpace 𝒢]
     [NormedAddCommGroup ℋ] [NormedSpace 𝕂 ℋ] [CompleteSpace ℋ]
     {S : ℱ → 𝒢} {T : ℱ → ℋ} {Λ : Set (ℱ → 𝕂)} {t : ℝ}
-    (hAss : GeneralConeAss 𝕂 S T Λ t) (hΛ_ne : Λ.Nonempty)
+    (hAss : GeneralConeAss 𝕂 S T Λ t)
     (hS : IsUniformlySolvable S (Metric.closedBall (0 : ℱ) 1) Λ)
     (hT : IsUniformlySolvable T (Metric.closedBall (0 : ℱ) 1) Λ)
     {ε : ℝ} (hε : 0 < ε) :
@@ -434,7 +436,7 @@ private lemma exists_varAlg_solvable_complete {𝕂 ℱ 𝒢 ℋ : Type*} [RCLik
         ENNReal.ofReal (ε / (2 * t * ‖q‖)) :=
     fun q hq ↦ ((hstep2 q).choose_spec.choose_spec hq).2.2
   obtain ⟨A, hA_eps, hA_cost0, hA_cost_ne, _, _⟩ := varAlg_of_explicit_hom_algs
-    hAss hΛ_ne hε Q_m hQ_hom.2.isPosHomogeneous hQ_err' kFn AFn hAFn_hom hAFn_err
+    hAss hε Q_m hQ_hom.2.isPosHomogeneous hQ_err' kFn AFn hAFn_hom hAFn_err
   refine ⟨A, hA_eps, ?_, ?_⟩
   · have hQ0 : Q_m.eval 0 = 0 := hQ_hom.2.map_zero
     have h0_mem : (0 : ℱ) ∈ inflationCone T t := by
@@ -486,7 +488,7 @@ theorem cor_cost_on_cone {𝕂 : Type*} [RCLike 𝕂] {I ℱ 𝒢 : Type*}
     [NormedAddCommGroup 𝒢] [NormedSpace 𝕂 𝒢] [CompleteSpace 𝒢]
     (d : DiagonalOperatorData 𝕂 (I := I) (ℱ := ℱ) (𝒢 := 𝒢))
     (I₀ : Finset I) (hI₀ : I₀.Nonempty)
-    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L) (hΛ_ne : Λ.Nonempty)
+    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L)
     {t : ℝ} (ht : 0 < t)
     (hS : IsUniformlySolvable d.S (Metric.closedBall (0 : ℱ) 1) Λ) :
     let T := d.basisProj I₀
@@ -570,9 +572,9 @@ theorem cor_cost_on_cone {𝕂 : Type*} [RCLike 𝕂] {I ℱ 𝒢 : Type*}
     congr 1
     simp only [ε₀, S₀, Q, div_eq_mul_inv, one_mul, mul_inv, mul_assoc]
   refine ⟨hε₀_pos, hc_pos, fun ε hε ↦ ?_, fun ε hε ↦ ?_⟩
-  · obtain ⟨A, hA_eps, _, _⟩ := exists_varAlg_solvable_complete hAss hΛ_ne hS hT_solv hε
+  · obtain ⟨A, hA_eps, _, _⟩ := exists_varAlg_solvable_complete hAss hS hT_solv hε
     exact ⟨A, hA_eps⟩
-  · obtain ⟨A, hA_eps, hA0, hAf⟩ := exists_varAlg_solvable_complete hAss hΛ_ne hS hT_solv hε
+  · obtain ⟨A, hA_eps, hA0, hAf⟩ := exists_varAlg_solvable_complete hAss hS hT_solv hε
     refine ⟨A, hA_eps, ?_, fun f hf hf0 ↦ ?_⟩
     · calc (A.cost 0 : ℕ∞)
           ≤ infoComp (1 / (5 * t)) T (Metric.closedBall (0 : ℱ) 1) Λ := hA0
@@ -886,7 +888,7 @@ theorem cor_cost_on_cone_hilbert {𝕂 : Type*} [RCLike 𝕂] {I ℱ 𝒢 : Type
     (σ : I → ℝ) (hσ : ∀ k, 0 < σ k)
     (S : ℱ →L[𝕂] 𝒢) (hdiag : ∀ k : I, S (u k) = (σ k : 𝕂) • v k)
     {I₀ : Finset I} (hI₀ : I₀.Nonempty)
-    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L) (hΛ_ne : Λ.Nonempty)
+    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L)
     {t : ℝ} (ht : 0 < t)
     (hS : IsUniformlySolvable S (Metric.closedBall (0 : ℱ) 1) Λ) :
     let T := u.toUnconditionalSchauderBasis.proj I₀
@@ -913,7 +915,7 @@ theorem cor_cost_on_cone_hilbert {𝕂 : Type*} [RCLike 𝕂] {I ℱ 𝒢 : Type
     exact hilbertBasis_proj_norm_eq_one v hI₀
   have hSinv_norm : ‖(d.restrictEquiv I₀).symm.toContinuousLinearMap‖ = σ_min⁻¹ :=
     hilbert_restrictEquiv_symm_norm u v σ hσ S hdiag hI₀
-  have hcor := cor_cost_on_cone d I₀ hI₀ hΛ hΛ_ne ht hS
+  have hcor := cor_cost_on_cone d I₀ hI₀ hΛ ht hS
   have hε₀ : (5 * t * ‖(d.restrictEquiv I₀).symm.toContinuousLinearMap‖ *
       ‖d.targetProj I₀‖)⁻¹ = σ_min / (5 * t) := by
     rw [hSinv_norm, hQ_norm, mul_one, mul_inv, inv_inv]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Todd Bichoupan, "Independence of Essential
-   Sets in Finite Implication Bases", arXiv:2304.06837, https://arxiv.org/abs/2304.06837v1.
+   Sets in Finite Implication Bases", arXiv:2304.06837, https://arxiv.org/abs/2304.06837v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 # Optimal Implication Bases and Right-Side Invariance
 
 This module formalizes the optimal-basis corollary `\label{OptRight}` of Todd Bichoupan,
-*Independence of Essential Sets in Finite Implication Bases* (`arXiv:2304.06837v1`), resolving
+*Independence of Essential Sets in Finite Implication Bases* (`arXiv:2304.06837v2`), resolving
 Conjecture 67 of Adaricheva–Nation (2014) under standard Lean axioms.
 
 Given a finite closure system `⟨X, ϕ⟩`, an essential set `E ∈ essentialSets ϕ`, and any two

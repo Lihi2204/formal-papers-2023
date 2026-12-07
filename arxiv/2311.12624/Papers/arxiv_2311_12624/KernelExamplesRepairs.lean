@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boumediene Hamzi, Marcus Hutter, Houman
    Owhadi, "Bridging Algorithmic Information Theory and Machine Learning: A New Approach to
-   Kernel Learning", arXiv:2311.12624 (v1), https://arxiv.org/abs/2311.12624, DOI:
+   Kernel Learning", arXiv:2311.12624 (v3), https://arxiv.org/abs/2311.12624, DOI:
    https://doi.org/10.13140/RG.2.2.36344.01285 10.1016/j.physd.2024.134153. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,12 +22,12 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Appendix A Kernel Counterexamples and Repairs (`arXiv:2311.12624v1`, Examples 6–7)
+# Appendix A Kernel Counterexamples and Repairs (`arXiv:2311.12624v3`, Examples 6–7)
 
 This module formalizes under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 the counterexamples and repaired positive-definite kernels for Examples (6) and (7) of Appendix A
 in Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *"Bridging Algorithmic Information Theory
-and Machine Learning: A New Approach to Kernel Learning"* (`arXiv:2311.12624v1`, lines 480–481):
+and Machine Learning: A New Approach to Kernel Learning"* (`arXiv:2311.12624v3`, lines 480–481):
 
 1. **Example (6) — Squared-distance triangular kernel discrepancy and repairs**:
    - *Disproof*: The paper's formula $K(x, y) = \max\{0, 1 - \|x - y\|_2^2 / \sigma^2\}$ fails

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Achim Ilchmann, Jonas Kirchhoff, Manuel
    Schaller, "Port-Hamiltonian descriptor systems are relative generically controllable and
-   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v1, DOI:
+   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v2, DOI:
    https://doi.org/10.1007/s00498-024-00392-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import TauCeti.Analysis.Polynomial.ContinuityOfRoots.Basic
 /-!
 # Relative Genericity of Port-Hamiltonian Descriptor Stabilizability
 
-Theorem 5.1 (`thm:stab`) and Corollary 5.2 (`Cor:stab-DAE-pH`) of `arXiv:2302.05156v1`
+Theorem 5.1 (`thm:stab`) and Corollary 5.2 (`Cor:stab-DAE-pH`) of `arXiv:2302.05156v2`
 (Ilchmann, Kirchhoff, and Schaller, *Port-Hamiltonian descriptor systems are relative generically
 controllable and stabilizable*): dimension criteria for relative generic stabilizability across
 the three stabilizability notions in `sigmaH`, `sigmaSDH`, and `sigmaDH` (including the open
@@ -49,7 +49,7 @@ repaired Corollary 5.2 equivalences, literal Corollary 5.2 disproofs, and explic
 
 ## Formalization Notes
 
-* In Corollary 5.2 (`Cor:stab-DAE-pH`, lines 1946–1948 of `arXiv:2302.05156v1`), the prose swaps
+* In Corollary 5.2 (`Cor:stab-DAE-pH`, lines 1946–1948 of `arXiv:2302.05156v2`), the prose swaps
   "generically" and "relative generically in `Σ_{ℓ,n,m}^H`" between port-Hamiltonian systems (which
   lie in the proper algebraic subset `{J = -J^*, E^* Q = Q^* E}` whenever `ℓ > 0` and are never
   Wonham-generic in ambient parameter space) and unconstrained systems `Σ_{ℓ,n,m}`. The repaired

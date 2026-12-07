@@ -708,39 +708,139 @@ public theorem decisionLWEHiding_of_decisionLWE {n m q : ℕ → ℕ}
   rw [hreal_eq, hunif_eq] at hbind
   exact hbind
 
+private theorem decode_primeLWE_encMatrix_length {m k q : ℕ}
+    (M : Matrix (Fin m) (Fin k) (ZMod q)) :
+    ((Decoder.list (Decoder.list Decoder.intBin)).decode
+      (PrimeLWE.encMatrix m k q M)).length = m := by
+  rw [primeLWE_encMatrix_eq_encList_intBin, (Decoder.list (Decoder.list Decoder.intBin)).decode_enc]
+  simp
+
 /-- **Theorem 1 (Uniform Binary Seed Corollary, `main.tex:165-168, 192`)**: When the seed
-`r ← U({0, 1}^{m κ})` is drawn uniformly at random and `m, q` are computable in polynomial time,
+`r ← U({0, 1}^{m κ})` is drawn uniformly at random and `q` is computable in polynomial time,
 Decision-LWE implies Decision-LWE-Hiding for every secret distribution `secretLaw` and every
-error distribution `χ`. -/
+error distribution `χ` (without requiring `m` to be separately computable, since the row count
+is read directly from the encoded sample). -/
 public theorem decisionLWEHiding_uniformSeed_of_decisionLWE {n m q : ℕ → ℕ}
     [∀ κ, Fact (Nat.Prime (q κ))]
-    (hm : ComputableInPolyTime m encUnary encUnary)
     (hq : ComputableInPolyTime q encUnary encNat)
     (secretLaw : (κ : ℕ) → PMF (Fin (n κ) → ZMod (q κ)))
     (χ : ℕ → PMF ℤ)
     (hLWE : DecisionLWEWithSecret n m q secretLaw χ) :
     DecisionLWEHiding n m q secretLaw χ (fun κ ↦ PMF.uniformOfFintype (BitString (m κ))) := by
-  have h := decisionLWEHiding_of_decisionLWE hq secretLaw χ
-    (fun κ ↦ BitString.sampleList (m κ))
-    (ComputableInPolyTime.sampleList hm) hLWE
-  have hunif :
-      (fun κ ↦ (ProbComp.eval (BitString.sampleList (m κ))).map (BitString.ofList (m κ))) =
-        fun κ ↦ PMF.uniformOfFintype (BitString (m κ)) := by
-    funext κ
+  let count : ℕ × List Bool → ℕ :=
+    fun p ↦ ((Decoder.list (Decoder.list Decoder.intBin)).decode p.2).length
+  let process : ℕ → List Bool → ProbComp (List Bool) := fun κ word ↦ do
+    let r ← BitString.sampleList (count (κ, word))
+    pure (shiftWordBySeed true (q κ) r word)
+  have hproc : IsPPT encBits process := by
+    have hword : ComputableInPolyTime (fun p : ℕ × List Bool ↦ p.2)
+        (encPair encUnary encBits) encBits := by fun_prop
+    have hrows : ComputableInPolyTime
+        (fun p : ℕ × List Bool ↦ (Decoder.list (Decoder.list Decoder.intBin)).decode p.2)
+        (encPair encUnary encBits) (encList (encList encIntBin)) :=
+      (Decoder.list (Decoder.list Decoder.intBin)).computableInPolyTime.comp hword
+    have hcount : ComputableInPolyTime count (encPair encUnary encBits) encUnary :=
+      (ComputableInPolyTime.length_list (encList encIntBin)).comp hrows
+    have hsample : IsPPTOn (encPair encUnary encBits) encBits
+        (fun p ↦ BitString.sampleList (count p)) :=
+      ComputableInPolyTime.sampleList hcount
+    have hshift : ComputableInPolyTime
+        (fun p : (ℕ × List Bool) × List Bool ↦ shiftWordBySeed true (q p.1.1) p.2 p.1.2)
+        (encPair (encPair encUnary encBits) encBits) encBits := by
+      have harg : ComputableInPolyTime
+          (fun p : (ℕ × List Bool) × List Bool ↦ ((q p.1.1, p.2), p.1.2))
+          (encPair (encPair encUnary encBits) encBits)
+          (encPair (encPair encNat encBits) encBits) := by
+        have h1 : ComputableInPolyTime (fun p : (ℕ × List Bool) × List Bool ↦ q p.1.1)
+            (encPair (encPair encUnary encBits) encBits) encNat :=
+          hq.comp ((ComputableInPolyTime.fst encUnary encBits).comp
+            (ComputableInPolyTime.fst (encPair encUnary encBits) encBits))
+        have h2 : ComputableInPolyTime (fun p : (ℕ × List Bool) × List Bool ↦ p.2)
+            (encPair (encPair encUnary encBits) encBits) encBits := by fun_prop
+        have h3 : ComputableInPolyTime (fun p : (ℕ × List Bool) × List Bool ↦ p.1.2)
+            (encPair (encPair encUnary encBits) encBits) encBits := by fun_prop
+        exact (h1.prod h2).prod h3
+      exact (computableInPolyTime_shiftWordBySeed true).comp harg
+    have hpair : IsPPTOn (encPair encUnary encBits)
+        (encPair (encPair encUnary encBits) encBits)
+        (fun p : ℕ × List Bool ↦ (fun r ↦ (p, r)) <$> BitString.sampleList (count p)) := by
+      ppt
+    have hmap : IsPPTOn (encPair encUnary encBits) encBits
+        (fun input ↦ process input.1 input.2) := by
+      refine (hpair.map hshift).congr fun ⟨κ, word⟩ ↦ ?_
+      simp [process, ProbComp.eval_map, PMF.map]
+    exact hmap.isPPT
+  have hbind := hLWE.bind hproc
+  have hunif_m : ∀ κ,
+      (ProbComp.eval (BitString.sampleList (m κ))).map (BitString.ofList (m κ)) =
+        PMF.uniformOfFintype (BitString (m κ)) := fun κ ↦ by
     rw [BitString.eval_sampleList, BitString.uniformList, PMF.map_comp]
     have hid : BitString.ofList (m κ) ∘ List.ofFn = id := by
       funext r
       exact BitString.ofList_ofFn r
     rw [hid, PMF.map_id]
-  rw [hunif] at h
-  exact h
+  have hreal_eq :
+      (fun κ ↦ (primeLWERealEnsembleWithSecret n m q secretLaw χ κ).bind
+          (fun word ↦ ProbComp.eval (process κ word))) =
+        primeLWEHidingEnsemble n m q secretLaw χ
+          (fun κ ↦ PMF.uniformOfFintype (BitString (m κ))) := by
+    funext κ
+    simp only [primeLWERealEnsembleWithSecret, primeLWEHidingEnsemble, process, ProbComp.eval_bind,
+      ProbComp.eval_pure, PMF.monad_bind_eq_bind, PMF.monad_pure_eq_pure, PMF.bind_bind,
+      PMF.pure_bind]
+    refine congrArg (PMF.bind (secretLaw κ)) (funext fun s ↦ ?_)
+    refine congrArg (PMF.bind _) (funext fun A ↦ ?_)
+    refine congrArg (PMF.bind _) (funext fun e ↦ ?_)
+    have hcnt :
+        count (κ, PrimeLWE.encMatrix (m κ) (n κ + 1) (q κ) (LWE.publicMatrix A s e)) = m κ :=
+      decode_primeLWE_encMatrix_length (LWE.publicMatrix A s e)
+    rw [hcnt, ← hunif_m κ, PMF.map, PMF.bind_bind]
+    refine congrArg (PMF.bind (ProbComp.eval (BitString.sampleList (m κ)))) (funext fun r ↦ ?_)
+    simp only [PMF.pure_bind, Function.comp_def, shiftWordBySeed_encMatrix true r, ↓reduceIte,
+      shiftFirstCol_publicMatrix]
+  have hunif_eq :
+      (fun κ ↦ (PrimeLWE.uniformEnsemble n m q κ).bind
+          (fun word ↦ ProbComp.eval (process κ word))) =
+        PrimeLWE.uniformEnsemble n m q := by
+    funext κ
+    simp only [PrimeLWE.uniformEnsemble, process, ProbComp.eval_bind, ProbComp.eval_pure,
+      PMF.bind_map, Function.comp_def]
+    have hinner :
+        (PMF.uniformOfFintype (Matrix (Fin (m κ)) (Fin (n κ + 1)) (ZMod (q κ)))).bind
+            (fun M ↦ (ProbComp.eval (BitString.sampleList
+              (count (κ, PrimeLWE.encMatrix (m κ) (n κ + 1) (q κ) M)))).bind
+                (fun r ↦ PMF.pure (shiftWordBySeed true (q κ) r
+                  (PrimeLWE.encMatrix (m κ) (n κ + 1) (q κ) M)))) =
+          (PMF.uniformOfFintype (Matrix (Fin (m κ)) (Fin (n κ + 1)) (ZMod (q κ)))).bind
+            (fun M ↦ (ProbComp.eval (BitString.sampleList (m κ))).bind
+              (fun r ↦ PMF.pure (shiftWordBySeed true (q κ) r
+                (PrimeLWE.encMatrix (m κ) (n κ + 1) (q κ) M)))) := by
+      refine congrArg (PMF.bind _) (funext fun M ↦ ?_)
+      dsimp only [count]
+      rw [decode_primeLWE_encMatrix_length M]
+    rw [hinner, PMF.bind_comm]
+    refine Eq.trans ?_ (PMF.bind_const (ProbComp.eval (BitString.sampleList (m κ))) _)
+    refine congrArg (PMF.bind (ProbComp.eval (BitString.sampleList (m κ)))) (funext fun r ↦ ?_)
+    have hshift' :
+        (PMF.uniformOfFintype
+            (Matrix (Fin (m κ)) (Fin (n κ + 1)) (ZMod (q κ)))).bind
+            (fun M ↦ PMF.pure (shiftWordBySeed true (q κ) r (PrimeLWE.encMatrix _ _ _ M))) =
+          ((PMF.uniformOfFintype
+              (Matrix (Fin (m κ)) (Fin (n κ + 1)) (ZMod (q κ)))).map
+              (shiftFirstCol (seedShiftVec (halfMod (q κ)) (BitString.ofList (m κ) r)))).map
+              (PrimeLWE.encMatrix (m κ) (n κ + 1) (q κ)) := by
+      simp only [PMF.map, PMF.bind_bind, PMF.pure_bind, Function.comp_def]
+      refine congrArg (PMF.bind _) (funext fun M ↦ ?_)
+      simp only [shiftWordBySeed_encMatrix true r M, ↓reduceIte]
+    rw [hshift', uniform_map_shiftFirstCol]
+  rw [hreal_eq, hunif_eq] at hbind
+  exact hbind
 
 /-- **Theorem 1 (`PrimeLWE` Real/Uniform Ensemble Specialization, `main.tex:165-168`)**: Direct
 implication from computational indistinguishability of `PrimeLWE.realEnsemble` and
 `PrimeLWE.uniformEnsemble` to uniform-secret, uniform-seed `DecisionLWEHiding`. -/
 public theorem decisionLWEHiding_of_primeLWE_ensembles {n m q : ℕ → ℕ}
     [∀ κ, Fact (Nat.Prime (q κ))]
-    (hm : ComputableInPolyTime m encUnary encUnary)
     (hq : ComputableInPolyTime q encUnary encNat)
     (χ : ℕ → PMF ℤ)
     (hLWE : ComputationallyIndistinguishable
@@ -748,7 +848,7 @@ public theorem decisionLWEHiding_of_primeLWE_ensembles {n m q : ℕ → ℕ}
       (PrimeLWE.uniformEnsemble n m q)) :
     DecisionLWEHiding n m q (fun _ ↦ PMF.uniformOfFintype _) χ
       (fun κ ↦ PMF.uniformOfFintype (BitString (m κ))) := by
-  refine decisionLWEHiding_uniformSeed_of_decisionLWE hm hq _ χ ?_
+  refine decisionLWEHiding_uniformSeed_of_decisionLWE hq _ χ ?_
   rw [DecisionLWEWithSecret, primeLWERealEnsembleWithSecret_uniform_eq]
   exact hLWE
 

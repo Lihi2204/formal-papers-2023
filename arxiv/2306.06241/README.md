@@ -1,11 +1,13 @@
-# Formalization of *Almost paratopological groups* (`arXiv:2306.06241v1`)
+# Formalization of *Almost paratopological groups* (`arXiv:2306.06241v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Almost paratopological groups*
 - **Author(s)**: Evgenii Reznichenko
 - **Copyright**: Copyright © 2023 Evgenii Reznichenko (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.06241 (`arXiv:2306.06241v1`, submitted 2023-06-09); arXiv math.GN (2023)
+- **Source**: https://arxiv.org/abs/2306.06241 (`arXiv:2306.06241v2`, submitted 2023-06-09); arXiv math.GN (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -66,27 +68,27 @@
 
 ## Formalization Notes
 
-### Implicit $T_1$ Separation in Russian General Topology Conventions (`arXiv:2306.06241v1`)
+### Implicit $T_1$ Separation in Russian General Topology Conventions (`arXiv:2306.06241v2`)
 
 In Russian general topology (following Arkhangel'skiĭ and Engelking), a *regular* space is assumed to be $T_1$ (i.e., $T_3$), whereas Mathlib's `RegularSpace` does not imply `T1Space`. Statement 1 (`defs.tex:39-48`) does not assume regularity in the source text, yet its proof selects points from a $\sigma$-locally finite (referred to in `defs.tex:45` as $\sigma$-discrete) family to form a closed discrete subset, which likewise requires $T_1$.
 
 - **Statements requiring `[T1Space]`**:
-  - Statement 1 (`defs.tex:39-48`, `arXiv:2306.06241v1`) — forward direction of `Papers.arxiv_2306_06241.isSigmaSpace_and_hasCountableExtent_iff_countable_network` (the converse `isSigmaSpace_and_hasCountableExtent_of_countable_network` holds without `[T1Space]`);
-  - Proposition 8 (`maltcev.tex:16-18`, `arXiv:2306.06241v1`) — `Papers.arxiv_2306_06241.IsSigmaSpace.hasPropertyUs`;
-  - Theorem 7 (`maltcev.tex:186-189`, `arXiv:2306.06241v1`) — `Papers.arxiv_2306_06241.IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_isSigmaSpace`;
-  - Theorem 8 (`ccc.tex:3-6`, `arXiv:2306.06241v1`) — `Papers.arxiv_2306_06241.IsOmegaCellular.of_quasitopologicalGroup_isSigmaSpace`;
-  - Theorem 9 (`ccc.tex:23-29`, `arXiv:2306.06241v1`) — `Papers.arxiv_2306_06241.IsOmegaCellular.of_isAlmostParatopologicalGroup_prod`.
+  - Statement 1 (`defs.tex:39-48`, `arXiv:2306.06241v2`) — forward direction of `Papers.arxiv_2306_06241.isSigmaSpace_and_hasCountableExtent_iff_countable_network` (the converse `isSigmaSpace_and_hasCountableExtent_of_countable_network` holds without `[T1Space]`);
+  - Proposition 8 (`maltcev.tex:16-18`, `arXiv:2306.06241v2`) — `Papers.arxiv_2306_06241.IsSigmaSpace.hasPropertyUs`;
+  - Theorem 7 (`maltcev.tex:186-189`, `arXiv:2306.06241v2`) — `Papers.arxiv_2306_06241.IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_isSigmaSpace`;
+  - Theorem 8 (`ccc.tex:3-6`, `arXiv:2306.06241v2`) — `Papers.arxiv_2306_06241.IsOmegaCellular.of_quasitopologicalGroup_isSigmaSpace`;
+  - Theorem 9 (`ccc.tex:23-29`, `arXiv:2306.06241v2`) — `Papers.arxiv_2306_06241.IsOmegaCellular.of_isAlmostParatopologicalGroup_prod`.
 - **Machine-checked counterexample without $T_1$**: `Papers.arxiv_2306_06241.counterexample_without_t1` (`Examples.lean`, proved under standard Lean axioms) constructs the product topological group `CounterexampleRealPerm2Group` = $(\mathbb{R}, +, \bot) \times (S_2, \top)$ of the uncountable discrete real group with the two-element indiscrete group. It is a regular non-$T_1$ topological group (hence quasitopological, almost paratopological, and equipped with a separately continuous Mal'tsev operation) such that both $G$ and $G \times G$ are $\Sigma$-spaces with countable extent (its only closed discrete subset is $\emptyset$), yet $G$ admits no countable network modulo closed countably compact sets, fails property $\mathrm{(U_s)}$, and is not $\omega$-cellular.
 - **Statements holding for all `RegularSpace` without `[T1Space]`**: by working directly from a countable network modulo closed countably compact sets (`hasPropertyUs_of_countable_network`) and passing to the $T_1$ quotient $G / H$ via topology-preserving homomorphisms (`quotient_indiscreteKernel_properties`, `IsTopologyPreserving.isOmegaCellular_iff`), the formalization proves Corollary 2, Corollary 3, Theorem 10, and Corollary 4 (as well as Proposition 9) for arbitrary `RegularSpace` without requiring `[T1Space]`.
 
-### Basis-Generated Symmetrized Topology (`apt.tex:101-106`, `arXiv:2306.06241v1`)
+### Basis-Generated Symmetrized Topology (`apt.tex:101-106`, `arXiv:2306.06241v2`)
 
 The source text (`apt.tex:103`) defines $\tau_{\mathrm{Sym}} = \{U \cap V^{-1} : U, V \in \tau\}$ and observes (`apt.tex:105`) that $\tau_{\mathrm{Sym}}$ is a topology stronger than $\tau$. Literally, the family $\mathcal{B} = \{U \cap V^{-1} : U, V \in \tau\}$ contains $\varnothing$ and $G$ and is closed under finite intersections, so it forms a topological basis, but it need not be closed under unions—even for a $T_0$ paratopological group.
 
 - **Machine-checked counterexample**: `Papers.arxiv_2306_06241.symBasis_not_closed_under_union` (`Examples.lean`, proved under standard Lean axioms) equips the additive group $\mathbb{Z}$ with the upper-set topology $\tau_{\mathrm{upper}}$ generated by $\{x \in \mathbb{Z} : k \le x\}$ (`UpperIntGroup`), verifies that it is a $T_0$ paratopological group (`upperIntGroup_paratopological_t0_not_topological`), and shows that $\{0\}, \{2\} \in \mathcal{B}$ while $\{0\} \cup \{2\} \notin \mathcal{B}$.
 - **Formalization**: `Papers.arxiv_2306_06241.symTopology` (`AptCompact.lean`) defines $\tau_{\mathrm{Sym}}$ as `TopologicalSpace.generateFrom` of the basis $\mathcal{B}$, which is finer than $\tau$ (`symTopology_le`, `continuous_symGroupMulEquiv`) and validates Proposition 6, Theorem 6, Theorem 9, and Corollary 4 in full generality.
 
-### $\sigma$-Countably Compact vs. Closely $\sigma$-Countably Compact Spaces (`defs.tex:36, 51-54`, `arXiv:2306.06241v1`)
+### $\sigma$-Countably Compact vs. Closely $\sigma$-Countably Compact Spaces (`defs.tex:36, 51-54`, `arXiv:2306.06241v2`)
 
 In Section 2, the unnumbered prose remark at `defs.tex:36` states that "$\sigma$-countably compact spaces are $\Sigma$-spaces." Without requiring the countably compact pieces to be closed, this claim does not hold in general: $\mathbb{N}$ equipped with the initial-segment topology generated by $\{\{k \in \mathbb{N} \mid k < n\} : n \in \mathbb{N}\}$ is a $T_0$ $\sigma$-countably compact space (as the countable union of the finite, hence countably compact, initial segments $\{k \in \mathbb{N} \mid k < n\}$), yet every nonempty closed subset is a cofinite tail $\{k \in \mathbb{N} \mid k \ge m\}$, which fails countable compactness, so no cover by closed countably compact sets exists and the space is not a $\Sigma$-space.
 

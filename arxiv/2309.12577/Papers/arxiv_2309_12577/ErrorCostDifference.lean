@@ -22,7 +22,7 @@ import Mathlib.Analysis.Matrix.Order
 Formalizes the observer gain LMI operator-norm and spectral-radius bounds and Theorem 2
 (infinite-horizon distributed error-feedback cost formula, cost difference relative to centralized
 optimal control, geometric convergence bound, and asymptotic optimality) from
-`Optimal-Consensus0922.tex` (`arXiv:2309.12577v1`) under standard Lean axioms.
+`Optimal-Consensus0922.tex` (`arXiv:2309.12577v2`) under standard Lean axioms.
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Allen, Edward Bryden, "Exploring a
-   modification of dp convergence", arXiv:2311.13450 (v4), https://arxiv.org/abs/2311.13450, DOI:
+   modification of dp convergence", arXiv:2311.13450 (v3), https://arxiv.org/abs/2311.13450, DOI:
    https://doi.org/10.1016/j.na.2024.113598. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import PaperLib.Geometry.Riemannian.ManifoldMorreyCompactness
 # Core Definitions, Modified `d_p` Distance, and Technical Lemmas
 
 This module formalizes the foundational objects and technical lemmas from Brian Allen and Edward
-Bryden, *Exploring a modification of `d_p` convergence* (`arXiv:2311.13450v4`,
+Bryden, *Exploring a modification of `d_p` convergence* (`arXiv:2311.13450v3`,
 `d_pFinal_v4.tex`):
 
 * Section 1: the `ℝ≥0∞`-valued Hölder seminorm `holderSeminorm` (`\mathcal{H}_{p,g_0}`), weak

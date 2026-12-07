@@ -28,8 +28,8 @@ Foundational definitions and basic properties for the arrival-sequence reformula
 Collatz conjecture:
 
 1. **Departure sequences & Collatz conjecture**: the $i$-th iterate $d_{k,i} = \mathrm{Col}^i(k)$ of
-   the Collatz map `PNat.collatzStep`, the equivalence between `NumberTheory.CollatzConjecture` and
-   `Nat.CollatzConjecture`, and the generalized map $T_{h,\pm}$.
+   the Collatz map `PaperLib.PNat.collatzStep`, the equivalence between the positive-integer
+   Collatz formulation and `PaperLib.Nat.CollatzConjecture`, and the generalized map $T_{h,\pm}$.
 2. **Preimage decomposition & $\mathrm{Col}$-invariant sequences**: exact partition of
    $\mathrm{Col}^{-1}(\{n\})$ into $\{2n\}$ and (when $3 \mid (n - 1)$ and $(n - 1) / 3$ is odd)
    $\{(n - 1) / 3\}$, the invariance recurrence $a_n = a_{2n} + \mathbbm{1}_{\dots} a_{(n-1)/3}$,
@@ -37,7 +37,7 @@ Collatz conjecture:
 3. **Unweighted and weighted arrival sequences**: the extended-real trajectory-hitting count
    $a_{k,n}^{\infty} = \mathrm{encard}\{i \ge 0 : d_{k,i} = n\}$ (`ArrivalConjecture`) and the
    weighted orbit sum $a_{k,n}(w_b, w_f) = \sum_{i : d_{k,i} = n} W_{k,i}(w_b, w_f)$ for
-   $\|w_b\| + \|w_f\| < 1$, including summability, recurrence, and support equivalence.
+   $\max(\|w_b\|, \|w_f\|) < 1$, including summability, recurrence, and support equivalence.
 
 ## Main declarations
 
@@ -56,14 +56,12 @@ Collatz conjecture:
 
 In `main.tex` (`arXiv:2305.10117v1`):
 
-- Eq. (1): `PNat.collatzStep` (`PaperLib.NumberTheory.Diophantine.Collatz`).
+- Eq. (1): `PaperLib.PNat.collatzStep` (`PaperLib.NumberTheory.Collatz.Basic`).
 - Eq. (2): `departureSeq`.
-- Conjecture 1: `NumberTheory.CollatzConjecture`,
-  `collatzConjecture_iff_nat`.
+- Conjecture 1: `PaperLib.Nat.CollatzConjecture`, `collatzConjecture_iff_nat`.
 - Eq. (3): `weightedArrival_ne_zero_iff`.
 - Eq. (4): `genCollatzStep`.
-- Fig. 1 and Eq. (5): `collatzStep_eq_iff`,
-  `IsColInvariantSeq`.
+- Fig. 1 and Eq. (5): `collatzStep_eq_iff`, `IsColInvariantSeq`.
 - Conjecture 2: `ArrivalMeasureConjecture`.
 - Eq. (6) and Conjecture 3:
   `unweightedArrival`, `ArrivalConjecture`, `weightedArrival_eq_recurrence`.
@@ -72,110 +70,47 @@ In `main.tex` (`arXiv:2305.10117v1`):
 
 - In Eq. (6), the unweighted recurrence $w_b = w_f = 1$ admits no finite
   nonnegative solution because $1 \to 4 \to 2 \to 1$ is a cycle; `unweightedArrival` takes values
-  in `ℝ≥0∞` where $\infty = 1 + \infty$, while `weightedArrival` takes finite complex values for
-  `‖wb‖ + ‖wf‖ < 1`.
+  in `ℝ≥0∞` where $\infty = 1 + \infty$, while `weightedArrival` takes finite complex values
+  whenever `max ‖wb‖ ‖wf‖ < 1` (i.e., `‖wb‖ < 1` and `‖wf‖ < 1`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped ENNReal NNReal Topology
-
-namespace NumberTheory
-
-/-- The Collatz conjecture on positive integers `ℕ+`. -/
-abbrev CollatzConjecture : Prop :=
-  ∀ k : ℕ+, ∃ m : ℕ, (PaperLib.PNat.collatzStep^[m]) k = 1
-
-theorem collatzConjecture_iff :
-    CollatzConjecture ↔ ∀ k : ℕ+, ∃ m : ℕ, (PaperLib.PNat.collatzStep^[m]) k = 1 :=
-  Iff.rfl
-
-end NumberTheory
-
-namespace Nat
-
-/-- Alias for `PaperLib.Nat.CollatzConjecture`. -/
-abbrev CollatzConjecture : Prop := PaperLib.Nat.CollatzConjecture
-
-theorem collatzConjecture_iff :
-    CollatzConjecture ↔
-      ∀ n₀ : ℕ, 1 ≤ n₀ → ∃ k : ℕ, 1 ≤ k ∧ PaperLib.Nat.collatzStep^[k] n₀ = 1 :=
-  PaperLib.Nat.collatzConjecture_iff
-
-/-- Alias for `PaperLib.Nat.collatzStep`. -/
-abbrev collatzStep : ℕ → ℕ := PaperLib.Nat.collatzStep
-
-theorem collatzStep_of_even {n : ℕ} (hn : Even n) : collatzStep n = n / 2 :=
-  PaperLib.Nat.collatzStep_of_even hn
-
-theorem collatzStep_of_odd {n : ℕ} (hn : Odd n) : collatzStep n = (3 * n + 1) / 2 :=
-  PaperLib.Nat.collatzStep_of_odd hn
-
-theorem collatzStep_iterate_two_mul_one (k : ℕ) : collatzStep^[2 * k] 1 = 1 :=
-  PaperLib.Nat.collatzStep_iterate_two_mul_one k
-
-theorem collatzStep_iterate_pos {n : ℕ} (hn : 0 < n) (k : ℕ) : 0 < collatzStep^[k] n :=
-  PaperLib.Nat.collatzStep_iterate_pos hn k
-
-end Nat
-
-namespace PNat
-
-/-- Alias for `PaperLib.PNat.collatzStep`. -/
-abbrev collatzStep : ℕ+ → ℕ+ := PaperLib.PNat.collatzStep
-
-theorem collatzStep_of_even {n : ℕ+} (hn : Even (n : ℕ)) :
-    ((collatzStep n : ℕ+) : ℕ) = (n : ℕ) / 2 :=
-  PaperLib.PNat.collatzStep_of_even hn
-
-theorem collatzStep_of_odd {n : ℕ+} (hn : ¬ Even (n : ℕ)) :
-    ((collatzStep n : ℕ+) : ℕ) = 3 * (n : ℕ) + 1 :=
-  PaperLib.PNat.collatzStep_of_odd hn
-
-theorem collatzStep_one : collatzStep 1 = 4 :=
-  PaperLib.PNat.collatzStep_one
-
-theorem collatzStep_two : collatzStep 2 = 1 :=
-  PaperLib.PNat.collatzStep_two
-
-theorem collatzStep_iterate_three_one : (collatzStep^[3]) 1 = 1 :=
-  PaperLib.PNat.collatzStep_iterate_three_one
-
-end PNat
 
 namespace Papers.arxiv_2305_10117
 
 /-! ### 1. Departure Sequences and the Collatz Conjecture -/
 
 /-- The departure sequence $d_{k,i} := \mathrm{Col}^i(k)$ starting from $k \in \mathbb{N}^+$
-under the Collatz map `PNat.collatzStep`. -/
-def departureSeq (k : ℕ+) (i : ℕ) : ℕ+ :=
-  (PNat.collatzStep^[i]) k
+under the Collatz map `PaperLib.PNat.collatzStep`. -/
+@[expose] def departureSeq (k : ℕ+) (i : ℕ) : ℕ+ :=
+  (PaperLib.PNat.collatzStep^[i]) k
 
 /-- Definitional unfolding of `departureSeq`. -/
 lemma departureSeq_def (k : ℕ+) (i : ℕ) :
-    departureSeq k i = (PNat.collatzStep^[i]) k := rfl
+    departureSeq k i = (PaperLib.PNat.collatzStep^[i]) k := rfl
 
 @[simp]
 theorem departureSeq_zero (k : ℕ+) : departureSeq k 0 = k := rfl
 
 @[simp]
 theorem departureSeq_succ (k : ℕ+) (i : ℕ) :
-    departureSeq k (i + 1) = PNat.collatzStep (departureSeq k i) :=
-  Function.iterate_succ_apply' PNat.collatzStep i k
+    departureSeq k (i + 1) = PaperLib.PNat.collatzStep (departureSeq k i) :=
+  Function.iterate_succ_apply' PaperLib.PNat.collatzStep i k
 
 theorem departureSeq_add (k : ℕ+) (i j : ℕ) :
     departureSeq k (i + j) = departureSeq (departureSeq k j) i :=
-  Function.iterate_add_apply PNat.collatzStep i j k
+  Function.iterate_add_apply PaperLib.PNat.collatzStep i j k
 
 /-- Trajectory verification for $k = 1$: $d_{1,3} = 1$. -/
 theorem departureSeq_one_three : departureSeq 1 3 = 1 :=
-  PNat.collatzStep_iterate_three_one
+  PaperLib.PNat.collatzStep_iterate_three_one
 
 /-- Trajectory verification for $k = 2$: $d_{2,1} = 1$. -/
 theorem departureSeq_two_one : departureSeq 2 1 = 1 :=
-  PNat.collatzStep_two
+  PaperLib.PNat.collatzStep_two
 
 /-- Trajectory verification for $k = 3$: $d_{3,7} = 1$. -/
 theorem departureSeq_three_seven : departureSeq 3 7 = 1 := by
@@ -189,137 +124,17 @@ theorem departureSeq_four_two : departureSeq 4 2 = 1 := by
 theorem departureSeq_five_five : departureSeq 5 5 = 1 := by
   decide
 
-private lemma pnat_to_nat_collatzStep (n : ℕ+) :
-    ∃ s : ℕ, 1 ≤ s ∧ s ≤ 2 ∧
-      (Nat.collatzStep (n : ℕ)) = ((PNat.collatzStep^[s] n : ℕ+) : ℕ) := by
-  rcases Nat.even_or_odd (n : ℕ) with hev | hodd
-  · refine ⟨1, le_rfl, by omega, ?_⟩
-    simp [Nat.collatzStep_of_even hev, PNat.collatzStep_of_even hev]
-  · refine ⟨2, by omega, le_rfl, ?_⟩
-    have hnot : ¬ Even (n : ℕ) := Nat.not_even_iff_odd.mpr hodd
-    have hev3 : Even (3 * (n : ℕ) + 1) := by
-      obtain ⟨m, hm⟩ := hodd
-      refine ⟨3 * m + 2, ?_⟩
-      omega
-    simp only [Function.iterate_succ_apply', Function.iterate_zero_apply,
-      Nat.collatzStep_of_odd hodd]
-    rw [PNat.collatzStep_of_even (n := PNat.collatzStep n) (by
-      rw [PNat.collatzStep_of_odd hnot]
-      exact hev3), PNat.collatzStep_of_odd hnot]
-
-private lemma nat_to_pnat_collatzStep (n : ℕ+) :
-    ∃ s : ℕ, 1 ≤ s ∧ s ≤ 2 ∧
-      ((PNat.collatzStep^[s] n : ℕ+) : ℕ) = Nat.collatzStep (n : ℕ) := by
-  rcases Nat.even_or_odd (n : ℕ) with hev | hodd
-  · refine ⟨1, le_rfl, by omega, ?_⟩
-    simp [Nat.collatzStep_of_even hev, PNat.collatzStep_of_even hev]
-  · refine ⟨2, by omega, le_rfl, ?_⟩
-    have hnot : ¬ Even (n : ℕ) := Nat.not_even_iff_odd.mpr hodd
-    have hev3 : Even (3 * (n : ℕ) + 1) := by
-      obtain ⟨m, hm⟩ := hodd
-      refine ⟨3 * m + 2, ?_⟩
-      omega
-    simp only [Function.iterate_succ_apply', Function.iterate_zero_apply,
-      Nat.collatzStep_of_odd hodd]
-    rw [PNat.collatzStep_of_even (n := PNat.collatzStep n) (by
-      rw [PNat.collatzStep_of_odd hnot]
-      exact hev3), PNat.collatzStep_of_odd hnot]
-
-/-- Equivalence between `NumberTheory.CollatzConjecture` (for the uncompressed map
-`PNat.collatzStep` on `ℕ+`) and `Nat.CollatzConjecture` (for the compressed map `Nat.collatzStep`
-on `ℕ`). -/
+/-- Equivalence between the positive-integer Collatz formulation (for `departureSeq` under
+`PaperLib.PNat.collatzStep` on `ℕ+`) and `PaperLib.Nat.CollatzConjecture` (for the compressed map
+`PaperLib.Nat.collatzStep` on `ℕ`). -/
 theorem collatzConjecture_iff_nat :
-    NumberTheory.CollatzConjecture ↔ Nat.CollatzConjecture := by
-  rw [NumberTheory.collatzConjecture_iff, Nat.collatzConjecture_iff]
-  constructor
-  · intro h n₀ hn₀
-    let k : ℕ+ := ⟨n₀, by omega⟩
-    obtain ⟨m, hm⟩ := h k
-    have hind : ∀ i : ℕ, ∃ t : ℕ, i ≤ t ∧
-        (Nat.collatzStep^[i] (k : ℕ)) = ((PNat.collatzStep^[t] k : ℕ+) : ℕ) := by
-      intro i
-      induction i with
-      | zero => exact ⟨0, le_rfl, rfl⟩
-      | succ i ih =>
-        obtain ⟨t₁, ht₁, h1⟩ := ih
-        obtain ⟨s₂, hs₂, _, h2⟩ := pnat_to_nat_collatzStep (PNat.collatzStep^[t₁] k)
-        refine ⟨s₂ + t₁, by omega, ?_⟩
-        rw [Function.iterate_succ_apply', h1, h2, Function.iterate_add_apply]
-    obtain ⟨t, ht, hval⟩ := hind m
-    have h1_reach : ∃ j : ℕ, 1 ≤ j ∧ Nat.collatzStep^[j] (k : ℕ) = 1 := by
-      rcases le_or_gt t m with htm | hmt
-      · have htm_eq : t = m := le_antisymm htm ht
-        subst htm_eq
-        rw [hm, PNat.val_ofNat] at hval
-        rcases Nat.eq_zero_or_pos t with rfl | htpos
-        · have hk1 : n₀ = 1 := hval
-          subst hk1
-          exact ⟨2, by omega, Nat.collatzStep_iterate_two_mul_one 1⟩
-        · exact ⟨t, htpos, hval⟩
-      · have hsplit : t = (t - m) + m := by omega
-        have h1_orb : ((PNat.collatzStep^[t] k : ℕ+) : ℕ) = 1 ∨
-            ((PNat.collatzStep^[t] k : ℕ+) : ℕ) = 4 ∨
-            ((PNat.collatzStep^[t] k : ℕ+) : ℕ) = 2 := by
-          rw [hsplit, Function.iterate_add_apply, hm]
-          have hmod : (t - m) % 3 = 0 ∨ (t - m) % 3 = 1 ∨ (t - m) % 3 = 2 := by omega
-          have hdiv : t - m = 3 * ((t - m) / 3) + (t - m) % 3 := (Nat.div_add_mod _ _).symm
-          rcases hmod with h0 | h1m | h2m
-          · rw [hdiv, h0, add_zero, Function.iterate_mul]
-            have hper : ∀ q : ℕ, (PNat.collatzStep^[3])^[q] 1 = 1 := fun q ↦
-              Function.iterate_fixed PNat.collatzStep_iterate_three_one q
-            rw [hper]; left; rfl
-          · rw [hdiv, h1m, add_comm _ 1, Function.iterate_add_apply, Function.iterate_mul]
-            have hper : ∀ q : ℕ, (PNat.collatzStep^[3])^[q] 1 = 1 := fun q ↦
-              Function.iterate_fixed PNat.collatzStep_iterate_three_one q
-            rw [hper, Function.iterate_one, PNat.collatzStep_one]
-            right; left; rfl
-          · rw [hdiv, h2m, add_comm _ 2, Function.iterate_add_apply, Function.iterate_mul]
-            have hper : ∀ q : ℕ, (PNat.collatzStep^[3])^[q] 1 = 1 := fun q ↦
-              Function.iterate_fixed PNat.collatzStep_iterate_three_one q
-            rw [hper]
-            have h21 : (PNat.collatzStep^[2]) 1 = 2 := by decide
-            rw [h21]; right; right; rfl
-        rcases h1_orb with h1eq | h4eq | h2eq
-        · rw [h1eq] at hval
-          rcases Nat.eq_zero_or_pos m with rfl | hmpos
-          · have hk1 : n₀ = 1 := hval
-            subst hk1
-            exact ⟨2, by omega, Nat.collatzStep_iterate_two_mul_one 1⟩
-          · exact ⟨m, hmpos, hval⟩
-        · rw [h4eq] at hval
-          refine ⟨2 + m, by omega, ?_⟩
-          rw [Function.iterate_add_apply, hval]
-          decide
-        · rw [h2eq] at hval
-          refine ⟨1 + m, by omega, ?_⟩
-          rw [Function.iterate_add_apply, hval]
-          decide
-    exact h1_reach
-  · intro h k
-    obtain ⟨m, hm1, hm⟩ := h (k : ℕ) k.pos
-    have hind : ∀ i : ℕ, ∃ s : ℕ, i ≤ s ∧
-        ((PNat.collatzStep^[s] k : ℕ+) : ℕ) = Nat.collatzStep^[i] (k : ℕ) := by
-      intro i
-      induction i with
-      | zero => exact ⟨0, le_rfl, rfl⟩
-      | succ i ih =>
-        obtain ⟨s₁, hs₁, h1⟩ := ih
-        have hpos : 0 < Nat.collatzStep^[i] (k : ℕ) := Nat.collatzStep_iterate_pos k.pos i
-        let y : ℕ+ := ⟨Nat.collatzStep^[i] (k : ℕ), hpos⟩
-        have hy : PNat.collatzStep^[s₁] k = y := PNat.eq h1
-        obtain ⟨s₂, hs₂, _, h2⟩ := nat_to_pnat_collatzStep y
-        have hyval : ((y : ℕ+) : ℕ) = Nat.collatzStep^[i] (k : ℕ) := rfl
-        rw [hyval] at h2
-        refine ⟨s₂ + s₁, by omega, ?_⟩
-        rw [Function.iterate_add_apply, hy, Function.iterate_succ_apply', h2]
-    obtain ⟨s, _, hs⟩ := hind m
-    rw [hm] at hs
-    exact ⟨s, PNat.eq hs⟩
+    (∀ k : ℕ+, ∃ m : ℕ, departureSeq k m = 1) ↔ PaperLib.Nat.CollatzConjecture :=
+  PaperLib.Nat.collatzConjecture_iff_pnat.symm
 
 /-- The generalized Collatz map $T_{h,\pm}(n) = h \cdot n \pm 1$ for odd $n$ and $n / 2$ for even
 $n$, where $h \ge 1$ is odd (`plus = true` gives $h \cdot n + 1$, `plus = false` gives
 $h \cdot n - 1$). -/
-def genCollatzStep (h : ℕ) (plus : Bool) (n : ℕ+) : ℕ+ :=
+@[expose] def genCollatzStep (h : ℕ) (plus : Bool) (n : ℕ+) : ℕ+ :=
   if h_ev : Even (n : ℕ) then
     ⟨(n : ℕ) / 2, Nat.div_pos (Nat.le_of_dvd n.pos (even_iff_two_dvd.mp h_ev)) two_pos⟩
   else if plus then
@@ -338,19 +153,19 @@ lemma genCollatzStep_def (h : ℕ) (plus : Bool) (n : ℕ+) :
         ⟨max 1 (h * (n : ℕ) - 1), by omega⟩ := rfl
 
 @[simp]
-theorem genCollatzStep_three_true : genCollatzStep 3 true = PNat.collatzStep := by
+theorem genCollatzStep_three_true : genCollatzStep 3 true = PaperLib.PNat.collatzStep := by
   ext n
   apply PNat.eq
   by_cases he : Even (n : ℕ)
-  · simp [genCollatzStep_def, PNat.collatzStep_of_even he, he]
-  · simp [genCollatzStep_def, PNat.collatzStep_of_odd he, he]
+  · simp [genCollatzStep_def, PaperLib.PNat.collatzStep_of_even he, he]
+  · simp [genCollatzStep_def, PaperLib.PNat.collatzStep_of_odd he, he]
 
 /-! ### 2. Preimage Decomposition and Collatz-Invariant Sequences -/
 
-/-- Condition that `n : ℕ+` has an odd forward-preimage `(n - 1) / 3` under `PNat.collatzStep`,
-i.e., `3 ∣ (n - 1)` and `(n - 1) / 3` is odd (note `(n - 1) / 3 ≥ 1` automatically since
-`0` is even). -/
-def HasOddThirdPred (n : ℕ+) : Prop :=
+/-- Condition that `n : ℕ+` has an odd forward-preimage `(n - 1) / 3` under
+`PaperLib.PNat.collatzStep`, i.e., `3 ∣ (n - 1)` and `(n - 1) / 3` is odd (note
+`(n - 1) / 3 ≥ 1` automatically since `0` is even). -/
+@[expose] def HasOddThirdPred (n : ℕ+) : Prop :=
   3 ∣ ((n : ℕ) - 1) ∧ Odd (((n : ℕ) - 1) / 3)
 
 /-- Definitional unfolding of `HasOddThirdPred`. -/
@@ -361,7 +176,7 @@ instance (n : ℕ+) : Decidable (HasOddThirdPred n) :=
   inferInstanceAs (Decidable (3 ∣ ((n : ℕ) - 1) ∧ Odd (((n : ℕ) - 1) / 3)))
 
 /-- The positive integer `(n - 1) / 3` when `HasOddThirdPred n` holds (and `1` otherwise). -/
-def oddThirdPred (n : ℕ+) : ℕ+ :=
+@[expose] def oddThirdPred (n : ℕ+) : ℕ+ :=
   if h : HasOddThirdPred n then
     ⟨((n : ℕ) - 1) / 3, by obtain ⟨m, hm⟩ := h.2; omega⟩
   else 1
@@ -384,20 +199,20 @@ theorem oddThirdPred_odd {n : ℕ+} (h : HasOddThirdPred n) :
   exact h.2
 
 theorem collatzStep_oddThirdPred {n : ℕ+} (h : HasOddThirdPred n) :
-    PNat.collatzStep (oddThirdPred n) = n := by
+    PaperLib.PNat.collatzStep (oddThirdPred n) = n := by
   have hodd : ¬ Even ((oddThirdPred n : ℕ+) : ℕ) :=
     Nat.not_even_iff_odd.mpr (oddThirdPred_odd h)
   apply PNat.eq
-  rw [PNat.collatzStep_of_odd hodd, val_oddThirdPred_of_hasOddThirdPred h]
+  rw [PaperLib.PNat.collatzStep_of_odd hodd, val_oddThirdPred_of_hasOddThirdPred h]
   obtain ⟨q, hq⟩ := h.1
   have hn1 : 1 ≤ (n : ℕ) := n.pos
   omega
 
 @[simp]
-theorem collatzStep_two_mul (n : ℕ+) : PNat.collatzStep (2 * n) = n := by
+theorem collatzStep_two_mul (n : ℕ+) : PaperLib.PNat.collatzStep (2 * n) = n := by
   have hev : Even ((2 * n : ℕ+) : ℕ) := ⟨(n : ℕ), by simp [two_mul]⟩
   apply PNat.eq
-  rw [PNat.collatzStep_of_even hev]
+  rw [PaperLib.PNat.collatzStep_of_even hev]
   simp
 
 theorem hasOddThirdPred_three_mul_add_one {m : ℕ+} (hm : Odd (m : ℕ)) :
@@ -415,24 +230,25 @@ theorem oddThirdPred_three_mul_add_one {m : ℕ+} (hm : Odd (m : ℕ)) :
   rw [val_oddThirdPred_of_hasOddThirdPred h]
   simp
 
-/-- Exact preimage characterization of `PNat.collatzStep`: `Col(m) = n` if and only if either
-`m = 2 * n` or `HasOddThirdPred n` holds and `m = oddThirdPred n`. -/
+/-- Exact preimage characterization of `PaperLib.PNat.collatzStep`: `Col(m) = n` if and only if
+either `m = 2 * n` or `HasOddThirdPred n` holds and `m = oddThirdPred n`. -/
 theorem collatzStep_eq_iff (m n : ℕ+) :
-    PNat.collatzStep m = n ↔ m = 2 * n ∨ (HasOddThirdPred n ∧ m = oddThirdPred n) := by
+    PaperLib.PNat.collatzStep m = n ↔
+      m = 2 * n ∨ (HasOddThirdPred n ∧ m = oddThirdPred n) := by
   constructor
   · intro h
     by_cases hev : Even (m : ℕ)
     · left
-      have hval : ((PNat.collatzStep m : ℕ+) : ℕ) = (n : ℕ) := congrArg PNat.val h
-      rw [PNat.collatzStep_of_even hev] at hval
+      have hval : ((PaperLib.PNat.collatzStep m : ℕ+) : ℕ) = (n : ℕ) := congrArg PNat.val h
+      rw [PaperLib.PNat.collatzStep_of_even hev] at hval
       obtain ⟨q, hq⟩ := hev
       apply PNat.eq
       simp only [PNat.mul_coe, PNat.val_ofNat]
       omega
     · right
       have hodd : Odd (m : ℕ) := Nat.not_even_iff_odd.mp hev
-      have hval : ((PNat.collatzStep m : ℕ+) : ℕ) = (n : ℕ) := congrArg PNat.val h
-      rw [PNat.collatzStep_of_odd hev] at hval
+      have hval : ((PaperLib.PNat.collatzStep m : ℕ+) : ℕ) = (n : ℕ) := congrArg PNat.val h
+      rw [PaperLib.PNat.collatzStep_of_odd hev] at hval
       have hn : n = 3 * m + 1 := PNat.eq hval.symm
       subst hn
       exact ⟨hasOddThirdPred_three_mul_add_one hodd, (oddThirdPred_three_mul_add_one hodd).symm⟩
@@ -481,7 +297,8 @@ noncomputable def unweightedArrival (k n : ℕ+) : ℝ≥0∞ :=
 
 /-- Definitional unfolding of `unweightedArrival`. -/
 lemma unweightedArrival_def (k n : ℕ+) :
-    unweightedArrival k n = {i : ℕ | departureSeq k i = n}.encard := rfl
+    unweightedArrival k n = {i : ℕ | departureSeq k i = n}.encard := by
+  unfold unweightedArrival; rfl
 
 /-- **Conjecture 3 (Arrival conjecture)**: for every $k \in \mathbb{N}^+$,
 $a_{k,1}^{\infty} \ne 0$. -/
@@ -490,7 +307,8 @@ def ArrivalConjecture : Prop :=
 
 /-- Definitional unfolding of `ArrivalConjecture`. -/
 lemma arrivalConjecture_def :
-    ArrivalConjecture ↔ ∀ k : ℕ+, unweightedArrival k 1 ≠ 0 := Iff.rfl
+    ArrivalConjecture ↔ ∀ k : ℕ+, unweightedArrival k 1 ≠ 0 := by
+  unfold ArrivalConjecture; rfl
 
 /-- Trajectory step weight $W_{k,i}(w_b, w_f)$: starts at $W_{k,0} = 1$, multiplies by $w_b$ at
 even states $d_{k,i}$ and by $w_f$ at odd states $d_{k,i}$. -/
@@ -509,84 +327,87 @@ lemma orbitWeight_def (wb wf : ℂ) (k : ℕ+) :
   cases i <;> rfl
 
 @[simp]
-theorem orbitWeight_zero (wb wf : ℂ) (k : ℕ+) : orbitWeight wb wf k 0 = 1 := rfl
+theorem orbitWeight_zero (wb wf : ℂ) (k : ℕ+) : orbitWeight wb wf k 0 = 1 := by
+  unfold orbitWeight; rfl
 
 @[simp]
 theorem orbitWeight_succ (wb wf : ℂ) (k : ℕ+) (i : ℕ) :
     orbitWeight wb wf k (i + 1) =
-      (if Even ((departureSeq k i : ℕ+) : ℕ) then wb else wf) * orbitWeight wb wf k i := rfl
+      (if Even ((departureSeq k i : ℕ+) : ℕ) then wb else wf) * orbitWeight wb wf k i := by
+  conv_lhs => unfold orbitWeight
 
 theorem norm_orbitWeight_le (wb wf : ℂ) (k : ℕ+) (i : ℕ) :
-    ‖orbitWeight wb wf k i‖ ≤ (‖wb‖ + ‖wf‖) ^ i := by
+    ‖orbitWeight wb wf k i‖ ≤ (max ‖wb‖ ‖wf‖) ^ i := by
   induction i with
   | zero => simp
   | succ i ih =>
     rw [orbitWeight_succ, norm_mul, pow_succ']
-    have hstep : ‖if Even ((departureSeq k i : ℕ+) : ℕ) then wb else wf‖ ≤ ‖wb‖ + ‖wf‖ := by
-      split_ifs <;> linarith [norm_nonneg wb, norm_nonneg wf]
-    exact mul_le_mul hstep ih (norm_nonneg _) (add_nonneg (norm_nonneg wb) (norm_nonneg wf))
+    have hstep : ‖if Even ((departureSeq k i : ℕ+) : ℕ) then wb else wf‖ ≤ max ‖wb‖ ‖wf‖ := by
+      split_ifs
+      · exact le_max_left _ _
+      · exact le_max_right _ _
+    exact mul_le_mul hstep ih (norm_nonneg _) (le_max_of_le_left (norm_nonneg wb))
 
-theorem summable_orbitWeight {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+) :
+theorem summable_orbitWeight {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+) :
     Summable (orbitWeight wb wf k) := by
-  refine Summable.of_norm_bounded (g := fun i : ℕ ↦ (‖wb‖ + ‖wf‖) ^ i) ?_ ?_
-  · exact summable_geometric_of_lt_one (add_nonneg (norm_nonneg wb) (norm_nonneg wf)) hw
+  refine Summable.of_norm_bounded (g := fun i : ℕ ↦ (max ‖wb‖ ‖wf‖) ^ i) ?_ ?_
+  · exact summable_geometric_of_lt_one (le_max_of_le_left (norm_nonneg wb)) hw
   · exact norm_orbitWeight_le wb wf k
 
 /-- The weighted arrival sequence
 $$a_{k,n}(w_b, w_f) := \sum_{\substack{i \ge 0 \\ d_{k,i} = n}} W_{k,i}(w_b, w_f)$$
-for $\|w_b\| + \|w_f\| < 1$. -/
+for $\max(\|w_b\|, \|w_f\|) < 1$. -/
 noncomputable def weightedArrival (wb wf : ℂ) (k n : ℕ+) : ℂ :=
   ∑' i : ℕ, if departureSeq k i = n then orbitWeight wb wf k i else 0
 
 /-- Definitional unfolding of `weightedArrival`. -/
 lemma weightedArrival_def (wb wf : ℂ) (k n : ℕ+) :
     weightedArrival wb wf k n =
-      ∑' i : ℕ, if departureSeq k i = n then orbitWeight wb wf k i else 0 := rfl
+      ∑' i : ℕ, if departureSeq k i = n then orbitWeight wb wf k i else 0 := by
+  unfold weightedArrival; rfl
 
-theorem summable_weightedArrival_term {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k n : ℕ+) :
+theorem summable_weightedArrival_term {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k n : ℕ+) :
     Summable (fun i : ℕ ↦ if departureSeq k i = n then orbitWeight wb wf k i else 0) := by
-  refine Summable.of_norm_bounded (g := fun i : ℕ ↦ (‖wb‖ + ‖wf‖) ^ i) ?_ ?_
-  · exact summable_geometric_of_lt_one (add_nonneg (norm_nonneg wb) (norm_nonneg wf)) hw
+  refine Summable.of_norm_bounded (g := fun i : ℕ ↦ (max ‖wb‖ ‖wf‖) ^ i) ?_ ?_
+  · exact summable_geometric_of_lt_one (le_max_of_le_left (norm_nonneg wb)) hw
   · intro i
     split_ifs
     · exact norm_orbitWeight_le wb wf k i
     · rw [norm_zero]
-      exact pow_nonneg (add_nonneg (norm_nonneg wb) (norm_nonneg wf)) i
+      exact pow_nonneg (le_max_of_le_left (norm_nonneg wb)) i
 
-theorem summable_norm_weightedArrival_term {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k n : ℕ+) :
+theorem summable_norm_weightedArrival_term {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k n : ℕ+) :
     Summable
       (fun i : ℕ ↦ ‖if departureSeq k i = n then orbitWeight wb wf k i else 0‖) := by
   refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun i ↦ ?_)
-    (summable_geometric_of_lt_one (add_nonneg (norm_nonneg wb) (norm_nonneg wf)) hw)
+    (summable_geometric_of_lt_one (le_max_of_le_left (norm_nonneg wb)) hw)
   split_ifs
   · exact norm_orbitWeight_le wb wf k i
   · rw [norm_zero]
-    exact pow_nonneg (add_nonneg (norm_nonneg wb) (norm_nonneg wf)) i
+    exact pow_nonneg (le_max_of_le_left (norm_nonneg wb)) i
 
-theorem norm_weightedArrival_le {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k n : ℕ+) :
-    ‖weightedArrival wb wf k n‖ ≤ (1 - (‖wb‖ + ‖wf‖))⁻¹ := by
+theorem norm_weightedArrival_le {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k n : ℕ+) :
+    ‖weightedArrival wb wf k n‖ ≤ (1 - max ‖wb‖ ‖wf‖)⁻¹ := by
   rw [weightedArrival_def]
   have hgeom :
-      HasSum (fun i : ℕ ↦ (‖wb‖ + ‖wf‖) ^ i) (1 - (‖wb‖ + ‖wf‖))⁻¹ :=
-    hasSum_geometric_of_lt_one (add_nonneg (norm_nonneg wb) (norm_nonneg wf)) hw
+      HasSum (fun i : ℕ ↦ (max ‖wb‖ ‖wf‖) ^ i) (1 - max ‖wb‖ ‖wf‖)⁻¹ :=
+    hasSum_geometric_of_lt_one (le_max_of_le_left (norm_nonneg wb)) hw
   calc ‖∑' i : ℕ, if departureSeq k i = n then orbitWeight wb wf k i else 0‖
       ≤ ∑' i : ℕ, ‖if departureSeq k i = n then orbitWeight wb wf k i else 0‖ :=
         norm_tsum_le_tsum_norm (summable_norm_weightedArrival_term hw k n)
-    _ ≤ ∑' i : ℕ, (‖wb‖ + ‖wf‖) ^ i := by
+    _ ≤ ∑' i : ℕ, (max ‖wb‖ ‖wf‖) ^ i := by
         refine Summable.tsum_le_tsum (fun i ↦ ?_)
           (summable_norm_weightedArrival_term hw k n) hgeom.summable
         split_ifs
         · exact norm_orbitWeight_le wb wf k i
         · rw [norm_zero]
-          have hnonneg : 0 ≤ ‖wb‖ + ‖wf‖ :=
-            add_nonneg (norm_nonneg wb) (norm_nonneg wf)
-          exact pow_nonneg hnonneg i
-    _ = (1 - (‖wb‖ + ‖wf‖))⁻¹ := hgeom.tsum_eq
+          exact pow_nonneg (le_max_of_le_left (norm_nonneg wb)) i
+    _ = (1 - max ‖wb‖ ‖wf‖)⁻¹ := hgeom.tsum_eq
 
 /-- The weighted arrival sequence satisfies the weighted recurrence relation
 $$a_{k,n} = \delta_{n,k} + w_b a_{k,2n} +
   w_f \mathbbm{1}_{3 \mid (n-1) \wedge \mathrm{Odd}((n-1)/3)} a_{k,(n-1)/3}.$$ -/
-theorem weightedArrival_eq_recurrence {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k n : ℕ+) :
+theorem weightedArrival_eq_recurrence {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k n : ℕ+) :
     weightedArrival wb wf k n =
       (if n = k then 1 else 0) + wb * weightedArrival wb wf k (2 * n) +
         if HasOddThirdPred n then wf * weightedArrival wb wf k (oddThirdPred n) else 0 := by
@@ -651,10 +472,10 @@ theorem weightedArrival_eq_recurrence {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 
   · simp only [hpred, ↓reduceIte, tsum_mul_left, weightedArrival_def, add_assoc]
   · simp only [hpred, ↓reduceIte, tsum_zero, add_assoc]
 
-/-- Support implication (Eq. 3): if `weightedArrival wb wf k n ≠ 0` (for `‖wb‖ + ‖wf‖ < 1`),
-then there exists `i : ℕ` such that `departureSeq k i = n`. -/
+/-- Support implication (Eq. 3): if `weightedArrival wb wf k n ≠ 0` (for
+`max ‖wb‖ ‖wf‖ < 1`), then there exists `i : ℕ` such that `departureSeq k i = n`. -/
 theorem exists_departureSeq_eq_of_weightedArrival_ne_zero {wb wf : ℂ}
-    (_hw : ‖wb‖ + ‖wf‖ < 1) {k n : ℕ+} (hne : weightedArrival wb wf k n ≠ 0) :
+    (_hw : max ‖wb‖ ‖wf‖ < 1) {k n : ℕ+} (hne : weightedArrival wb wf k n ≠ 0) :
     ∃ i : ℕ, departureSeq k i = n := by
   by_contra hnone
   push Not at hnone
@@ -666,13 +487,13 @@ theorem exists_departureSeq_eq_of_weightedArrival_ne_zero {wb wf : ℂ}
     simp [hnone i]
   rw [hzero, tsum_zero]
 
-/-- For strictly positive real weights `wb, wf : ℝ` with `wb + wf < 1`, `weightedArrival` is
-nonnegative real-valued and strictly positive if and only if `n` lies in the departure orbit of
-`k`. -/
+/-- For strictly positive real weights `wb, wf : ℝ` with `max wb wf < 1` (i.e. `wb < 1` and
+`wf < 1`), `weightedArrival` is nonnegative real-valued and strictly positive if and only if `n`
+lies in the departure orbit of `k`. -/
 theorem weightedArrival_ne_zero_iff {wb wf : ℝ} (hwb : 0 < wb) (hwf : 0 < wf)
-    (hw : wb + wf < 1) (k n : ℕ+) :
+    (hw : max wb wf < 1) (k n : ℕ+) :
     weightedArrival (wb : ℂ) (wf : ℂ) k n ≠ 0 ↔ ∃ i : ℕ, departureSeq k i = n := by
-  have hnorm : ‖(wb : ℂ)‖ + ‖(wf : ℂ)‖ < 1 := by
+  have hnorm : max ‖(wb : ℂ)‖ ‖(wf : ℂ)‖ < 1 := by
     simpa [Complex.norm_real, Real.norm_of_nonneg hwb.le, Real.norm_of_nonneg hwf.le] using hw
   constructor
   · exact exists_departureSeq_eq_of_weightedArrival_ne_zero hnorm
@@ -717,5 +538,72 @@ theorem weightedArrival_ne_zero_iff {wb wf : ℝ} (hwb : 0 < wb) (hwf : 0 < wf)
     simp_rw [hg_cast]
     rw [← Complex.ofReal_tsum]
     exact Complex.ofReal_ne_zero.mpr htsum_pos.ne'
+
+namespace Nat
+
+/-- Local alias for `PaperLib.Nat.collatzStep`. -/
+abbrev collatzStep : ℕ → ℕ := PaperLib.Nat.collatzStep
+
+/-- Characterization of `PaperLib.Nat.CollatzConjecture` in terms of `collatzStep`. -/
+theorem collatzConjecture_iff :
+    PaperLib.Nat.CollatzConjecture ↔
+      ∀ n₀ : ℕ, 1 ≤ n₀ → ∃ k : ℕ, 1 ≤ k ∧ collatzStep^[k] n₀ = 1 :=
+  PaperLib.Nat.collatzConjecture_iff
+
+/-- Evaluation of `collatzStep` on an even natural number. -/
+theorem collatzStep_of_even {n : ℕ} (hn : Even n) : collatzStep n = n / 2 :=
+  PaperLib.Nat.collatzStep_of_even hn
+
+/-- Evaluation of `collatzStep` on an odd natural number. -/
+theorem collatzStep_of_odd {n : ℕ} (hn : Odd n) : collatzStep n = (3 * n + 1) / 2 :=
+  PaperLib.Nat.collatzStep_of_odd hn
+
+/-- Even iterates of `collatzStep` starting at `1` return to `1`. -/
+theorem collatzStep_iterate_two_mul_one (k : ℕ) : collatzStep^[2 * k] 1 = 1 :=
+  PaperLib.Nat.collatzStep_iterate_two_mul_one k
+
+/-- Iterates of `collatzStep` preserve strict positivity. -/
+theorem collatzStep_iterate_pos {n : ℕ} (hn : 0 < n) (k : ℕ) : 0 < collatzStep^[k] n :=
+  PaperLib.Nat.collatzStep_iterate_pos hn k
+
+end Nat
+
+namespace PNat
+
+/-- Local alias for `PaperLib.PNat.collatzStep`. -/
+abbrev collatzStep : ℕ+ → ℕ+ := PaperLib.PNat.collatzStep
+
+/-- Evaluation of `PNat.collatzStep` on an even positive integer. -/
+theorem collatzStep_of_even {n : ℕ+} (hn : Even (n : ℕ)) :
+    ((collatzStep n : ℕ+) : ℕ) = (n : ℕ) / 2 :=
+  PaperLib.PNat.collatzStep_of_even hn
+
+/-- Evaluation of `PNat.collatzStep` on an odd positive integer. -/
+theorem collatzStep_of_odd {n : ℕ+} (hn : ¬ Even (n : ℕ)) :
+    ((collatzStep n : ℕ+) : ℕ) = 3 * (n : ℕ) + 1 :=
+  PaperLib.PNat.collatzStep_of_odd hn
+
+/-- Value of `PNat.collatzStep` at `1`. -/
+theorem collatzStep_one : collatzStep 1 = 4 :=
+  PaperLib.PNat.collatzStep_one
+
+/-- Value of `PNat.collatzStep` at `2`. -/
+theorem collatzStep_two : collatzStep 2 = 1 :=
+  PaperLib.PNat.collatzStep_two
+
+/-- Three-step cycle `1 ↦ 4 ↦ 2 ↦ 1` under `PNat.collatzStep`. -/
+theorem collatzStep_iterate_three_one : (collatzStep^[3]) 1 = 1 :=
+  PaperLib.PNat.collatzStep_iterate_three_one
+
+end PNat
+
+namespace NumberTheory
+
+/-- Equivalence between `PaperLib.Nat.CollatzConjecture` and the uncompressed `ℕ+` formulation. -/
+theorem collatzConjecture_iff :
+    PaperLib.Nat.CollatzConjecture ↔ ∀ k : ℕ+, ∃ m : ℕ, (PNat.collatzStep^[m]) k = 1 :=
+  PaperLib.Nat.collatzConjecture_iff_pnat
+
+end NumberTheory
 
 end Papers.arxiv_2305_10117

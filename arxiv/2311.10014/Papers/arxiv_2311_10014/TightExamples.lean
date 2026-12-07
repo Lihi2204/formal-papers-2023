@@ -16,7 +16,7 @@ module
 public import Papers.arxiv_2311_10014.Defs
 
 /-!
-# Tight Examples and Conjecture 1 for Shortest-Path Counting
+# Tight Examples and Conjecture 2 for Shortest-Path Counting
 
 This module constructs the alternating multigraph cycle `altCycleGraph t Δ` (`C_{2t, Δ}`) from
 the comments section of `arXiv:2311.10014`, verifies that it is `Δ`-regular and loopless with
@@ -35,9 +35,9 @@ when `Δ` is even or `t` is odd, exhibits the strict gap when `Δ` is odd and `t
   `shortestPathCount_altCycleGraph_odd_t`: exact counts of antipodal shortest walks.
 * `Papers.arxiv_2311_10014.theorem1Bound_attained_of_even_delta_or_odd_dist`,
   `altCycleGraph_odd_delta_even_t_count`: attainment and strict gap relative to `theorem1Bound`.
-* `Papers.arxiv_2311_10014.OddDeltaEvenTConjecture`: Conjecture 1 for odd `Δ` and even `t`.
+* `Papers.arxiv_2311_10014.OddDeltaEvenTConjecture`: Conjecture 2 for odd `Δ` and even `t`.
 * `Papers.arxiv_2311_10014.counting_shortest_paths_odd_delta_dist_two`: unconditional proof of
-  Conjecture 1 at distance `t = 2`.
+  Conjecture 2 at distance `t = 2`.
 -/
 
 public section
@@ -1045,7 +1045,7 @@ end AltCycleCounting
 
 section ConjectureOne
 
-/-- Conjecture 1 of Benjamini–Tzalik (`arXiv:2311.10014`): when `Δ` is odd and `t` is even,
+/-- Conjecture 2 of Benjamini–Tzalik (`arXiv:2311.10014`): when `Δ` is odd and `t` is even,
 any multigraph of maximum degree `≤ Δ` has at most `2 * (⌊Δ/2⌋ * ⌈Δ/2⌉)^(t/2)` shortest walks
 between any two reachable vertices at distance `t`. -/
 def OddDeltaEvenTConjecture.{w, z} : Prop :=
@@ -1211,7 +1211,7 @@ private theorem walk_cons_cons_length {α : Type u} {β : Type v} {G : Graph α 
     (Graph.Walk.cons e₁ h₁ (Graph.Walk.cons e₂ h₂ .nil)).length = 2 := by
   simp
 
-/-- Unconditional proof of Conjecture 1 at distance `t = 2`: for any multigraph `G` with all
+/-- Unconditional proof of Conjecture 2 at distance `t = 2`: for any multigraph `G` with all
 degrees bounded by odd `Δ`, two reachable vertices at distance `2` have at most
 `2 * floorCeilProd Δ` shortest walks between them. -/
 theorem counting_shortest_paths_odd_delta_dist_two {α : Type u} {β : Type v}

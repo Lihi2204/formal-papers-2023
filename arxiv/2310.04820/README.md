@@ -1,5 +1,7 @@
 # The BCH Family of Storage Codes on Triangle-Free Graphs is of Unit Rate (`arXiv:2310.04820v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Haihua Deng, Hexiang Huang, Guobiao Weng, Qing Xiang, *"The BCH Family of Storage Codes on Triangle-Free Graphs is of Unit Rate"*, `arXiv:2310.04820v1` (`main.tex`).

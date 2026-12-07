@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Narad Rampersad, Jeffrey Shallit,
-   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v1),
+   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v3),
    https://arxiv.org/abs/2302.00405. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Subsection 9.1 (*The $\alpha$ function*) and Section 10 (*Plane-filling
 curves*) of Narad Rampersad and Jeffrey Shallit, *Rudin-Shapiro Sums Via Automata Theory and Logic*
-(`arXiv:2302.00405v1`), under standard Lean axioms:
+(`arXiv:2302.00405v3`), under standard Lean axioms:
 
 1. **First-occurrence functions `α` and `α'`** (`rssums3.tex:1220-1278`, Figure 11, Theorems 25
    and 26): `IsLeast` characterizations, the exact $3$-live-state $(2, 4)$-synchronized automaton

@@ -31,7 +31,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 Formalization of the operator $\mathrm{M}_\mu \in \mathrm{i}\mathfrak{u}(n)$, the moment map
 $m : \mathbb{P}V_n \to \mathrm{i}\mathfrak{u}(n)$, Lemma 3.4, and Corollary 3.5 from Section 3 of
 Zhiqi Chen, Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
-(`arXiv:2301.13203v1`), proved in Lean with standard axioms.
+(`arXiv:2301.13203v3`), proved in Lean with standard axioms.
 
 ## Main declarations
 

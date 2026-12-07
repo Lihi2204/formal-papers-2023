@@ -22,7 +22,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.Basic
 
 Formalization of the foundational carrier spaces and group/Lie-algebra actions from Section 3 of
 Zhiqi Chen, Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
-(`arXiv:2301.13203v1`), proved in Lean with standard axioms.
+(`arXiv:2301.13203v3`), proved in Lean with standard axioms.
 
 ## Main declarations
 

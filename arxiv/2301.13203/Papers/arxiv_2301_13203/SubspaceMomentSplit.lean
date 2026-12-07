@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Trace
 Formalization of subspace restriction for algebra multiplications and invariant endomorphisms,
 together with the moment-operator splitting formula (`\label{n}`, `main.tex:632--633`) from
 Section 4.3 of Zhiqi Chen, Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz
-algebras* (`arXiv:2301.13203v1`), proved in Lean with standard axioms.
+algebras* (`arXiv:2301.13203v3`), proved in Lean with standard axioms.
 
 ## Main declarations
 

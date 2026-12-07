@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,7 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2306_00196.LeaderFollower
+public import Papers.arxiv_2306_00196.SingleArmRelaxation
+public import Papers.arxiv_2306_00196.VirtualAdvice
+
+import Papers.arxiv_2306_00196.LeaderFollower
 
 /-!
 # Joint `FTVA` Markov Chain, Stationary Distributions, and Conversion Loss Bounds
@@ -19,8 +22,8 @@ This module formalizes the joint real-and-virtual $N$-arm Markov chain under Alg
 (`FTVA`), unconditional stationary distribution existence via Krylov–Bogoliubov
 Cesàro compactness (including from any prescribed initial real state vector $\mathbf{s}_0$),
 induced real stationary $N$-arm state-action distributions, LP-induced state marginals, and the
-bad-arm conversion-loss inequality (`\eqref{eq:bound-by-disagreement-number}`) from Section 4 and
-Appendices D–E of `arXiv:2306.00196v1`:
+bad-arm conversion-loss inequality (Eq. (13)) from Section 4 and
+Appendices D–E of `arXiv:2306.00196v3`:
 
 1. **Joint `FTVA` transition matrix and virtual marginal preservation**: `ftvaJointMatrix`,
    `sum_real_ftvaJointMatrix_eq`, `sum_virtual_ftvaJointMatrix_eq`,
@@ -32,7 +35,7 @@ Appendices D–E of `arXiv:2306.00196v1`:
    `ftvaAverageReward`, `nArmAverageReward_ftvaRealJointDist`, and
    `isNArmStationaryJointDist_ftvaRealJointDist`.
 4. **Conversion loss bad-arm bound and LP-induced state marginals
-   (`\eqref{eq:bound-by-disagreement-number}`)**:
+   (Eq. (13))**:
    `singleArmRewardWithInit`, `expectedBadArms`,
    `singleArmRewardWithInit_sub_ftvaAverageReward_le`,
    `singleArmAverageReward_sub_ftvaAverageReward_le_badArms`,
@@ -60,17 +63,17 @@ Appendices D–E of `arXiv:2306.00196v1`:
 
 ## Source correspondence
 
-* `RB-Break-UGAP-neurips23f.tex`: `\label{alg:main-alg}`.
+* `RB-Break-UGAP-neurips23f.tex`: Algorithm 1.
 * `DT-proof-neurips23f.tex`:
-  `\label{lem:virtual-process-distributions}`, `\eqref{eq:bound-by-disagreement-number}`.
-* `unichain-neurips23f.tex`: `\label{sec:relax-unichain}`.
+  Lemma 1, Eq. (13).
+* `unichain-neurips23f.tex`: Appendix D.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -84,6 +87,7 @@ variable {S : Type*} [DecidableEq S]
 
 /-- One-step transition matrix of the joint real-and-virtual state Markov chain
 $(\mathbf{S}(t), \widehat{\mathbf{S}}(t))$ on `(Fin N → S) × (Fin N → S)` under `FTVA`. -/
+@[expose]
 def ftvaJointMatrix {N : ℕ} (P : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2)) :
     Matrix ((Fin N → S) × (Fin N → S)) ((Fin N → S) × (Fin N → S)) ℝ :=
@@ -172,6 +176,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Predicate characterizing a stationary joint state distribution `μ` of `ftvaJointMatrix P π sel`
 whose virtual state marginal is the product distribution `prodStateDist N ν`. -/
+@[expose]
 def IsFTVAStationaryDist {N : ℕ} (P : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ) (ν : S → ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (μ : (Fin N → S) × (Fin N → S) → ℝ) : Prop :=
@@ -419,6 +424,7 @@ variable {S : Type*} [Fintype S]
 /-- Induced stationary joint distribution of real states and real actions
 $(\mathbf{S}(\infty), \mathbf{A}(\infty))$ on `(Fin N → S) × (Fin N → Fin 2)` under `FTVA(π)` with
 joint real-and-virtual state distribution `μ`. -/
+@[expose]
 def ftvaRealJointDist {N : ℕ} (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (μ : (Fin N → S) × (Fin N → S) → ℝ) (sa : (Fin N → S) × (Fin N → Fin 2)) : ℝ :=
@@ -470,6 +476,7 @@ theorem sum_ftvaRealJointDist_mul {N : ℕ} (π : Matrix S (Fin 2) ℝ)
 
 /-- Long-run average reward per arm $V_N^{\mathrm{FTVA}(\bar{\pi})}$ under joint real-and-virtual
 state distribution `μ`. -/
+@[expose]
 noncomputable def ftvaAverageReward {N : ℕ} (r : S → Fin 2 → ℝ) (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (μ : (Fin N → S) × (Fin N → S) → ℝ) : ℝ :=
@@ -620,6 +627,7 @@ variable {S : Type*} [Fintype S]
 /-- Single-armed average reward $V_1^{\bar{\pi}, \nu} = \sum_{s \in \mathbb{S}} \nu(s)
 \sum_{a \in \{0, 1\}} \bar{\pi}(a \mid s) r(s, a)$ under policy `π` and stationary state
 distribution `ν`. -/
+@[expose]
 def singleArmRewardWithInit (r : S → Fin 2 → ℝ) (π : Matrix S (Fin 2) ℝ) (ν : S → ℝ) : ℝ :=
   ∑ s : S, ν s * ∑ a : Fin 2, π s a * r s a
 
@@ -708,6 +716,7 @@ theorem singleArmAverageReward_eq_singleArmRewardWithInit (r : S → Fin 2 → �
 $\mathbb{E}[\sum_{i=1}^N \mathbf{1}\{(\widehat{S}_i(\infty), \widehat{A}_i(\infty)) \neq
 (S_i(\infty), A_i(\infty))\}]$ in steady state under joint real-and-virtual state distribution
 `μ`. -/
+@[expose]
 def expectedBadArms {N : ℕ} (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (μ : (Fin N → S) × (Fin N → S) → ℝ) : ℝ :=
@@ -812,6 +821,7 @@ variable {S : Type*}
 
 /-- State marginal distribution $\mu^*(s) = y(s, 0) + y(s, 1)$ induced by a state-action occupancy
 vector `y : S × Fin 2 → ℝ`. -/
+@[expose]
 def inducedStateDist (y : S × Fin 2 → ℝ) (s : S) : ℝ :=
   y (s, 0) + y (s, 1)
 

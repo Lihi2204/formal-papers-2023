@@ -1,5 +1,7 @@
 # Uniform Stability of Recovering the Sturm–Liouville Operators with Frozen Argument
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Maria Kuznetsova, *Uniform stability of recovering the
 Sturm-Liouville operators with frozen argument* (`arXiv:2304.02090v1`, *Results in Mathematics* 78
 (2023), Article 169). Every definition, representation identity, auxiliary lemma, spectral

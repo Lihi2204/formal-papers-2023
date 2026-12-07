@@ -1,5 +1,7 @@
 # Matrix Discrepancy and the Log-Rank Conjecture (`arXiv:2311.18524`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Benny Sudakov and István Tomon, *"Matrix discrepancy and the
 log-rank conjecture"*, covering all definitions, claims, lemmas, corollaries, and theorems from
 Sections 1–4 together with the deterministic communication complexity bound from the Abstract and
@@ -13,7 +15,7 @@ All results are proved unconditionally under **standard Lean axioms** (`propext`
 - **Title**: *Matrix discrepancy and the log-rank conjecture*
 - **Author(s)**: Benny Sudakov, István Tomon
 - **Copyright**: Copyright © 2023 Benny Sudakov, István Tomon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.18524 (`arXiv:2311.18524`);
+- **Source**: https://arxiv.org/abs/2311.18524 (`arXiv:2311.18524v1`);
   DOI: https://doi.org/10.1007/s10107-024-02117-9
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

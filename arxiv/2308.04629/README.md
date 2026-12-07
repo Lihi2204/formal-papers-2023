@@ -1,7 +1,9 @@
 # Instabilities of Explicit Finite Difference Schemes with Ghost Points on the Diffusion Equation
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Fabien Le Floc'h, *"Instabilities of explicit finite difference schemes
-with ghost points on the diffusion equation"*, `arXiv:2308.04629v1` (2023), verified under
+with ghost points on the diffusion equation"*, `arXiv:2308.04629v2` (2023), verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -9,7 +11,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 The notes below record discrepancies between literally printed expressions in the compiled LaTeX
 source (`explicit_ghost.tex`) of Fabien Le Floc'h, *"Instabilities
 of explicit finite difference schemes with ghost points on the diffusion equation"*,
-`arXiv:2308.04629v1` (2023), and the mathematical statements satisfied by the numerical scheme. All
+`arXiv:2308.04629v2` (2023), and the mathematical statements satisfied by the numerical scheme. All
 counterexamples below compile in Lean 4 under standard Lean axioms.
 
 ### 1. Missing spot factor $S$ in the drift term of Equation (1)
@@ -73,7 +75,7 @@ counterexamples below compile in Lean 4 under standard Lean axioms.
 - **Title**: *Instabilities of explicit finite difference schemes with ghost points on the diffusion equation*
 - **Author(s)**: Fabien Le Floc'h
 - **Copyright**: Copyright © 2023 Fabien Le Floc'h
-- **Source**: https://arxiv.org/abs/2308.04629 (`arXiv:2308.04629v1`); arXiv math.NA (2023)
+- **Source**: https://arxiv.org/abs/2308.04629 (`arXiv:2308.04629v2`); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

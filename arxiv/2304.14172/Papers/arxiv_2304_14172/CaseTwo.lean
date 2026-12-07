@@ -221,7 +221,7 @@ private lemma claim1_empty_B2_absurd [Finite V] [DecidableEq V] {G : SimpleGraph
     have : A₂.card ≤ k * A₂.card := Nat.le_mul_of_pos_left _ (by omega)
     omega
 
-/-- Claim 3.4 (`\label{claim1}` of `arXiv:2304.14172v3`): upper bound on `k * |S_1|`. -/
+/-- Claim 3.4 (`arxiv.tex:698-699` of `arXiv:2304.14172v3`): upper bound on `k * |S_1|`. -/
 theorem claim1 [Finite V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {X Y : Set V} [DecidablePred (· ∈ X)] [DecidablePred (· ∈ Y)]
     (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) (hno : NoIsolatedX G X)
@@ -826,7 +826,7 @@ section ClaimTwo
 
 variable {V : Type*}
 
-/-- Claim 3.5 (`\label{claim2}` of `arXiv:2304.14172v3`, stated for `i ∈ [2, k]` and proved for
+/-- Claim 3.5 (`arxiv.tex:806-807` of `arXiv:2304.14172v3`, stated for `i ∈ [2, k]` and proved for
 all `i : Fin k`): upper bound on `k * |S_i|`. -/
 theorem claim2 [Finite V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {X Y : Set V} [DecidablePred (· ∈ X)] [DecidablePred (· ∈ Y)]
@@ -841,7 +841,7 @@ theorem claim2 [Finite V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Ad
     (sp : CaseTwoSplit G A₁₂ B₂ k) (i : Fin k) :
     (k : ℤ) * ((sp.S i).card : ℤ) ≤
       (B₁.card : ℤ) + (A₂.card : ℤ) + ((C G A₁₂ B₂ sp.S i).card : ℤ) +
-        ((sp.T (i.1 + 1)).card : ℤ) + ((A₁_star_i G A₁₂ B₂ sp.S i).card : ℤ) +
+        ((sp.T (i.1 + 1)).card : ℤ) + ((A₁StarI G A₁₂ B₂ sp.S i).card : ℤ) +
         (G.crossEdgeCount (sp.S i) (remNonSingletonVerts G X k A B) : ℤ) := by
   classical
   let Si := sp.S i
@@ -849,7 +849,7 @@ theorem claim2 [Finite V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Ad
   · dsimp only [Si] at hSi_emp; rw [hSi_emp, Finset.card_empty, Nat.cast_zero, mul_zero]; positivity
   · let Ci := C G A₁₂ B₂ sp.S i
     let Ti := sp.T (i.1 + 1)
-    let Ai_star := A₁_star_i G A₁₂ B₂ sp.S i
+    let Ai_star := A₁StarI G A₁₂ B₂ sp.S i
     let A₁ := A.filter (· ∈ X)
     have hBY : (B : Set V) ⊆ Y := hB.subset_Y hcov
     have hB₂B : B₂ ⊆ B := by rw [hB₂]; exact Finset.sdiff_subset
@@ -1046,7 +1046,7 @@ theorem claim2 [Finite V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Ad
       rw [Set.ncard_coe_finset] at hle
       have hZ1 : (k : ℤ) * (Si.card : ℤ) ≤ (WFin.card : ℤ) := by exact_mod_cast hle
       have hZ2 : (WFin.card : ℤ) ≤ (B₁.card : ℤ) + (A₂.card : ℤ) + ((C G A₁₂ B₂ sp.S i).card : ℤ) +
-          ((sp.T (i.1 + 1)).card : ℤ) + ((A₁_star_i G A₁₂ B₂ sp.S i).card : ℤ) +
+          ((sp.T (i.1 + 1)).card : ℤ) + ((A₁StarI G A₁₂ B₂ sp.S i).card : ℤ) +
           (G.crossEdgeCount (sp.S i) (remNonSingletonVerts G X k A B) : ℤ) := by
         exact_mod_cast hW_card
       dsimp only [Si] at hZ1; omega
@@ -1058,7 +1058,7 @@ theorem claim2 [Finite V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Ad
       have hW_lt_k : WFin.card ≤ k - 1 := by
         have h1 : (WFin.card : ℤ) ≤ (B₁.card : ℤ) + (A₂.card : ℤ) +
             ((C G A₁₂ B₂ sp.S i).card : ℤ) + ((sp.T (i.1 + 1)).card : ℤ) +
-            ((A₁_star_i G A₁₂ B₂ sp.S i).card : ℤ) +
+            ((A₁StarI G A₁₂ B₂ sp.S i).card : ℤ) +
             (G.crossEdgeCount (sp.S i) (remNonSingletonVerts G X k A B) : ℤ) := by
           exact_mod_cast hW_card
         have hSiZ : ((sp.S i).card : ℤ) = 1 := by exact_mod_cast hSi_card1
@@ -1114,7 +1114,7 @@ theorem case_two_contradiction [Finite V] {G : SimpleGraph V} {X Y : Set V}
   have hclaim2 : ∀ i ∈ tailIdx,
       (k : ℤ) * ((sp.S i).card : ℤ) ≤
         (B₁.card : ℤ) + (A₂.card : ℤ) + ((C G A₁₂ B₂ sp.S i).card : ℤ) +
-          ((sp.T (i.1 + 1)).card : ℤ) + ((A₁_star_i G A₁₂ B₂ sp.S i).card : ℤ) +
+          ((sp.T (i.1 + 1)).card : ℤ) + ((A₁StarI G A₁₂ B₂ sp.S i).card : ℤ) +
           (G.crossEdgeCount (sp.S i) (remNonSingletonVerts G X k A B) : ℤ) :=
     fun i _ ↦ claim2 hXY hcov hno hk htough hcut heven hB hB₁ rfl rfl rfl rfl hdeg sp i
   have hsum_tail := Finset.sum_le_sum hclaim2
@@ -1195,10 +1195,10 @@ theorem case_two_contradiction [Finite V] {G : SimpleGraph V} {X Y : Set V}
       Fin.ext rfl⟩
     · intro _ _; rfl
   have hAi_sum :
-      ∑ i ∈ tailIdx, ((A₁_star_i G A₁₂ B₂ sp.S i).card : ℤ) ≤
-        ((A₁_star G A₁₂ B₂ sp.S).card : ℤ) := by
-    have hsub : ∑ i ∈ tailIdx, (A₁_star_i G A₁₂ B₂ sp.S i).card ≤
-        ∑ i : Fin k, (A₁_star_i G A₁₂ B₂ sp.S i).card :=
+      ∑ i ∈ tailIdx, ((A₁StarI G A₁₂ B₂ sp.S i).card : ℤ) ≤
+        ((A₁Star G A₁₂ B₂ sp.S).card : ℤ) := by
+    have hsub : ∑ i ∈ tailIdx, (A₁StarI G A₁₂ B₂ sp.S i).card ≤
+        ∑ i : Fin k, (A₁StarI G A₁₂ B₂ sp.S i).card :=
       Finset.sum_le_sum_of_subset (Finset.subset_univ _)
     have hle := hsub.trans (sum_card_A₁_star_i_le G A₁₂ B₂ sp.S_subset_B₂ sp.S_pairwiseDisjoint)
     exact_mod_cast hle
@@ -1230,13 +1230,13 @@ theorem case_two_contradiction [Finite V] {G : SimpleGraph V} {X Y : Set V}
   have hRHS_expand :
       (∑ i ∈ tailIdx,
         ((B₁.card : ℤ) + (A₂.card : ℤ) + ((C G A₁₂ B₂ sp.S i).card : ℤ) +
-          ((sp.T (i.1 + 1)).card : ℤ) + ((A₁_star_i G A₁₂ B₂ sp.S i).card : ℤ) +
+          ((sp.T (i.1 + 1)).card : ℤ) + ((A₁StarI G A₁₂ B₂ sp.S i).card : ℤ) +
           (G.crossEdgeCount (sp.S i) (remNonSingletonVerts G X k A B) : ℤ))) =
       (∑ _ ∈ tailIdx, (B₁.card : ℤ)) +
       (∑ _ ∈ tailIdx, (A₂.card : ℤ)) +
       (∑ i ∈ tailIdx, ((C G A₁₂ B₂ sp.S i).card : ℤ)) +
       (∑ i ∈ tailIdx, ((sp.T (i.1 + 1)).card : ℤ)) +
-      (∑ i ∈ tailIdx, ((A₁_star_i G A₁₂ B₂ sp.S i).card : ℤ)) +
+      (∑ i ∈ tailIdx, ((A₁StarI G A₁₂ B₂ sp.S i).card : ℤ)) +
       (∑ i ∈ tailIdx, (G.crossEdgeCount (sp.S i) (remNonSingletonVerts G X k A B) : ℤ)) := by
     simp only [Finset.sum_add_distrib]
   have hcomb :
@@ -1246,7 +1246,7 @@ theorem case_two_contradiction [Finite V] {G : SimpleGraph V} {X Y : Set V}
           ((C G A₁₂ B₂ sp.S i₀).card : ℤ) +
           (∑ i : Fin k, ((C G A₁₂ B₂ sp.S i).card : ℤ)) +
           2 * ((Z G A₁₂ B₂).card : ℤ) +
-          ((A₁_star G A₁₂ B₂ sp.S).card : ℤ) +
+          ((A₁Star G A₁₂ B₂ sp.S).card : ℤ) +
           (G.crossEdgeCount B (remNonSingletonVerts G X k A B) : ℤ) -
           ((nonSingletonOddComps G X k A B).ncard : ℤ) := by
     rw [hRHS_expand] at hsum_tail
@@ -1263,11 +1263,11 @@ theorem case_two_contradiction [Finite V] {G : SimpleGraph V} {X Y : Set V}
       (A₁₂.card : ℤ) =
         ((Z G A₁₂ B₂).card : ℤ) +
           (∑ i : Fin k, ((C G A₁₂ B₂ sp.S i).card : ℤ)) +
-          ((A₁_star G A₁₂ B₂ sp.S).card : ℤ) := by
+          ((A₁Star G A₁₂ B₂ sp.S).card : ℤ) := by
     have h := card_A₁₂_eq G A₁₂ B₂ sp.S_pairwiseDisjoint; exact_mod_cast h
   have hkB₁Z : (k : ℤ) * (B₁.card : ℤ) ≤ (A₁₁.card : ℤ) := by exact_mod_cast hkB₁
   have hT_le_Astar :
-      ∑ j : Fin (k - 1), ((sp.T (j.1 + 1)).card : ℤ) ≤ ((A₁_star G A₁₂ B₂ sp.S).card : ℤ) := by
+      ∑ j : Fin (k - 1), ((sp.T (j.1 + 1)).card : ℤ) ≤ ((A₁Star G A₁₂ B₂ sp.S).card : ℤ) := by
     have h := sum_card_T_succ_le hk sp; exact_mod_cast h
   rw [hAX_card, hAY_card, hA₁_split, hA₁₂_decomp] at heq6
   have hC₀_nonneg : (0 : ℤ) ≤ ((C G A₁₂ B₂ sp.S i₀).card : ℤ) := Nat.cast_nonneg _

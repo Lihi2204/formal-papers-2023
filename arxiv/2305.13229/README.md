@@ -1,12 +1,14 @@
 # On a Central Limit Theorem in Renewal Theory (`arXiv:2305.13229`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Svante Janson, *On a central limit theorem in renewal theory* (`arXiv:2305.13229`, dated 22 May 2023).
 
 ## Source & Attribution
 
 - **Title**: *On a central limit theorem in renewal theory*
 - **Author**: Svante Janson (Department of Mathematics, Uppsala University)
-- **Source**: `arXiv:2305.13229` ([https://arxiv.org/abs/2305.13229](https://arxiv.org/abs/2305.13229)), `arXiv math.PR (2023)`, submitted 2023-05-22
+- **Source**: `arXiv:2305.13229v1` ([https://arxiv.org/abs/2305.13229](https://arxiv.org/abs/2305.13229)), `arXiv math.PR (2023)`, submitted 2023-05-22
 - **Copyright**: Copyright © 2023 Svante Janson (retained by the author under the license)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work and this adaptation are provided as-is and without warranties of any kind (see Section 5 of CC BY 4.0; [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).

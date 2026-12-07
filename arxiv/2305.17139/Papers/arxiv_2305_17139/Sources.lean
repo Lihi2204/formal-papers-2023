@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.MeasurableSpace.Sup
 
 This module formalizes Appendix D (`\label{Ssource}`, lines 667–718) and the proof of
 Theorem D.2 in Appendix F (`\label{Sproofs}`, lines 895–944) of Park, Buchholz, Schölkopf, and
-Muandet, *A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v1`), on top of
+Muandet, *A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v3`), on top of
 `ProbabilityTheory.CausalSpace` (`PaperLib.Statistics.Causal.CausalSpace`, which supplies
 `CausalSpace.IsLocalSource`, `CausalSpace.IsSourceOn`, `CausalSpace.IsGlobalSource`, and
 `CausalSpace.isGlobalSource_intervene`), under standard Lean axioms. (Appendix E is formalized in
@@ -48,7 +48,7 @@ Muandet, *A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v1`
 
 ## Formalization notes
 
-- In `arXiv:2305.17139v1`, the discussion preceding Lemma D.3 (line 685) and Corollary D.5(a)
+- In `arXiv:2305.17139v3`, the discussion preceding Lemma D.3 (line 685) and Corollary D.5(a)
   (`\label{Cvalidadjustment}`, lines 705–713) state that if $\mathscr{H}_U$ is a local source of
   $A$ (respectively of $\mathscr{H}_V$), then $\mathbb{P}^{\mathrm{do}(U, \mathbb{Q})}(A)$ can be
   written in terms of $\mathbb{P}$ and $\mathbb{Q}$. Because Definition D.1 defines a local source

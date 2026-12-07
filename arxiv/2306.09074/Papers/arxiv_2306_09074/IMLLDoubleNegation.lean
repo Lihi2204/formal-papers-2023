@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonas Bayer, Aleksey Gonus, Christoph
    Benzmüller, Dana S. Scott, "Category Theory in Isabelle/HOL as a Basis for Meta-logical
-   Investigation", arXiv:2306.09074 (v1), https://arxiv.org/abs/2306.09074, DOI:
+   Investigation", arXiv:2306.09074 (v2), https://arxiv.org/abs/2306.09074, DOI:
    https://doi.org/10.1007/978-3-031-42753-4_5. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2306_09074.MonoidalClosed
 
 Formalizes Definition 11, Figure 3 (`fig:smcc`), the right closed structure theorem, and
 Propositions 1 and 2 (`prop:double_neg_in_smcc`, `prop:double_neg_as_nat_is`) of Bayer, Gonus,
-Benzmüller, and Scott (`arXiv:2306.09074v1`):
+Benzmüller, and Scott (`arXiv:2306.09074v2`):
 - **Definition 11 (`def:smcc`, `paper.tex:346-349`) & Figure 3 (`fig:smcc`, `paper.tex:354-359`)**:
   Symmetric Monoidal Closed Categories (`FreeSMCC` and `SymmetricMonClosedCat` with distinguished
   falsehood identity morphism `FalseM` / `⊥_m`).

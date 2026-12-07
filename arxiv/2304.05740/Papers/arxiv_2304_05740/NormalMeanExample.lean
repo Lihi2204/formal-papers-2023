@@ -15,17 +15,19 @@ public import Papers.arxiv_2304_05740.MayoSeverityComparison
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import PaperLib.Probability.Cdf.QuantileConvergence
 
+import Papers.arxiv_2304_05740.PerformanceAndProbativeness
 import TauCeti.Probability.Distributions.Gaussian.Cdf
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# Normal Mean Illustration and Appendix A.1 Nestedness Erratum
+# Normal Mean Illustration and Formalization Notes
 
-Formalization of Section 5.1 (`\label{SS:mean}`, normal mean example) and the Appendix A.1
-nestedness erratum (`extended3.tex` lines 937–939) of Cella and Martin (`arXiv:2304.05740`):
+Formalization of Section 5.1 (lines 638–715), Appendix A.1 nestedness note (lines 937–939), and
+the Section 4.3 probing-uniqueness counterexample (lines 580–586) of Cella and Martin
+(`arXiv:2304.05740`):
 
-1. **Test-based IM (`\label{SS:mean}`, lines 638–679)**: `normalMeanModel`
+1. **Test-based IM (Section 5.1, lines 638–679)**: `normalMeanModel`
    ($\mathsf{N}(\theta, 1)$), `normalMeanStat`, `normalTestContour`, bridges
    `pvalLeft_normalMeanModel`, `pvalRight_normalMeanModel`,
    `testContour_normalMean_eq_normalTestContour` (using `ProbabilityTheory.stdNormalQuantile`),
@@ -37,10 +39,15 @@ nestedness erratum (`extended3.tex` lines 937–939) of Cella and Martin (`arXiv
 2. **Likelihood-based IM (lines 681–689)**: `normalMeanLikelihood`, `isMLE_normalMeanLikelihood`,
    `likelihoodContour_normalMean_eq_normalLikContour` linking `likelihoodContour` to
    `normalLikContour`, consonance, strong calibration, and strictly positive Case 2 support.
-3. **Appendix A.1 erratum (lines 937–939)**: concrete z-test `normalZTest`
+3. **Appendix A.1 nestedness discrepancy (lines 937–939)**: concrete z-test `normalZTest`
    (`normalZTest_iff_tailProb`) using `ProbabilityTheory.stdNormalQuantile`,
    `appendixCandidateCurve`, counterexample at $c = 1/2, \alpha = 3/4$, and sharp repairs
    (`appendix_normal_nestedness_repair`, `appendix_normal_nestedness_repair_shift`).
+4. **Section 4.3 probing-uniqueness counterexample (lines 580–586)**: `hybridNormalContour` and
+   `probing_uniqueness_counterexample`, showing that rejecting $H_0 = (-\infty, \theta_0]$ iff
+   $\pval_y^\le(\theta_0) \le \alpha$ together with full Corollary 2 uniform probing error control
+   does not force zero support on all supersets $H \supseteq H_0$ when $\pval_y^\le(\theta_0)$ is
+   not small.
 
 ## Main declarations
 
@@ -55,16 +62,23 @@ nestedness erratum (`extended3.tex` lines 937–939) of Cella and Martin (`arXiv
 - `normalZTest`, `appendixCandidateCurve`, `normalZTest_iff_tailProb`,
   `appendix_normal_nestedness_counterexample`, `appendix_normal_nestedness_repair`,
   `appendix_normal_nestedness_repair_shift`
+- `hybridNormalContour`, `isPossibilityContour_hybridNormalContour`,
+  `isStronglyCalibratedContour_hybridNormalContour`, `probing_uniqueness_counterexample`
 
-## Source correspondence & errata
+## Source correspondence & Formalization Notes
 
-- `extended3.tex` Section 5.1 (`\label{SS:mean}`, lines 638–715)
-  and Appendix A.1 (`\label{app:test.im1}`, lines 937–939).
-- **Erratum (`extended3.tex` lines 937–939)**: The text claims
+- `extended3.tex` Section 5.1 (lines 638–715), Section 4.3 (lines 580–586), and Appendix A.1
+  (lines 937–939).
+- **Appendix A.1 (`extended3.tex:937–939`)**: The text claims
   $\theta_y(\alpha) = \bar{y} - c \, z_{1-\alpha} \, \sigma \, n^{-1/2}$ avoids z-test rejection
   for all $\alpha \in [0, 1]$ and $c \in (0, 1]$. For $\alpha \in (1/2, 1)$, $z_{1-\alpha} < 0$,
   so any $c \in (0, 1)$ gives $c z_{1-\alpha} > z_{1-\alpha}$ and rejects $H_{\theta_y(\alpha)}$.
   Disproved at $c = 1/2, \alpha = 3/4$ and sharply repaired.
+- **Section 4.3 (`extended3.tex:580–586`)**: `probing_uniqueness_counterexample` constructs a
+  strongly calibrated possibility contour `hybridNormalContour` that agrees with $\pval_y^\le$ on
+  $H_0 = (-\infty, \theta_0]$ and controls arbitrary data-dependent probing error at every
+  $\alpha \in [0, 1]$, yet assigns support $> 9 / 10$ to $(-\infty, \theta_0 + 2] \supseteq H_0$
+  when $y = \theta_0$ ($\pval_y^\le(\theta_0) = 1/2$).
 -/
 
 public section
@@ -787,5 +801,139 @@ theorem appendix_normal_nestedness_repair_shift (ybar σ n η α : ℝ) (hη : 0
   rw [normalZTest_iff, not_lt]; linarith
 
 end AppendixNormalNestednessErratum
+
+section ProbingUniquenessCounterexample
+
+/-- Hybrid possibility contour anchored at $\theta_0$ for the normal mean model: coincides with
+the one-sided test contour $\pval_y^{\le}(\theta)$ for $\theta \le \theta_0$, peaks at $1$ at
+$\theta_0 + 1$ when $y \le \theta_0$, and uses the two-sided likelihood contour elsewhere on
+$(\theta_0, \infty)$. -/
+noncomputable def hybridNormalContour (θ₀ y θ : ℝ) : ℝ :=
+  if θ ≤ θ₀ then normalTestContour y θ
+  else if y ≤ θ₀ ∧ θ = θ₀ + 1 then 1
+  else normalLikContour y θ
+
+lemma hybridNormalContour_def (θ₀ y θ : ℝ) :
+    hybridNormalContour θ₀ y θ =
+      if θ ≤ θ₀ then normalTestContour y θ
+      else if y ≤ θ₀ ∧ θ = θ₀ + 1 then 1
+      else normalLikContour y θ := by rfl
+
+/-- `hybridNormalContour θ₀ y` is bounded in $[0, 1]$. -/
+theorem isBoundedContour_hybridNormalContour (θ₀ y : ℝ) :
+    IsBoundedContour (hybridNormalContour θ₀ y) := by
+  refine isBoundedContour_iff.mpr fun θ ↦ ?_
+  rw [hybridNormalContour_def]
+  split_ifs
+  · exact (isBoundedContour_normalTestContour y).mem_Icc θ
+  · exact ⟨zero_le_one, le_rfl⟩
+  · exact (isBoundedContour_normalLikContour y).mem_Icc θ
+
+/-- `hybridNormalContour θ₀ y` is a genuine `ProbabilityTheory.IsPossibilityContour` for every
+observation $y \in \mathbb{R}$. -/
+theorem isPossibilityContour_hybridNormalContour (θ₀ y : ℝ) :
+    IsPossibilityContour (hybridNormalContour θ₀ y) := by
+  by_cases hy : y ≤ θ₀
+  · refine (isBoundedContour_hybridNormalContour θ₀ y).isPossibilityContour_of_eq_one
+      (θ₀ := θ₀ + 1) ?_
+    rw [hybridNormalContour_def, ite_eq_right (by linarith),
+      ite_eq_left ⟨hy, rfl⟩]
+  · refine (isBoundedContour_hybridNormalContour θ₀ y).isPossibilityContour_of_eq_one (θ₀ := y) ?_
+    have hgt : θ₀ < y := lt_of_not_ge hy
+    rw [hybridNormalContour_def, ite_eq_right (not_le_of_gt hgt),
+      ite_eq_right (fun h ↦ hy h.1), normalLikContour_self]
+
+/-- `hybridNormalContour θ₀` is strongly calibrated under `normalMeanModel`. -/
+theorem isStronglyCalibratedContour_hybridNormalContour (θ₀ : ℝ) :
+    IsStronglyCalibratedContour normalMeanModel (hybridNormalContour θ₀) := by
+  refine isStronglyCalibratedContour_iff.mpr
+    ⟨fun y ↦ isBoundedContour_hybridNormalContour θ₀ y, fun α hα θ ↦ ?_⟩
+  by_cases hθ : θ ≤ θ₀
+  · have hsub : {Y : ℝ | hybridNormalContour θ₀ Y θ ≤ α} =
+        {Y : ℝ | normalTestContour Y θ ≤ α} := by
+      ext Y; simp [hybridNormalContour_def, hθ]
+    rw [hsub]
+    exact isStronglyCalibratedContour_normalTestContour.measureReal_le hα θ
+  · have hle : ∀ Y : ℝ, normalLikContour Y θ ≤ hybridNormalContour θ₀ Y θ := fun Y ↦ by
+      rw [hybridNormalContour_def, ite_eq_right hθ]
+      split_ifs
+      · exact normalLikContour_le_one Y θ
+      · exact le_rfl
+    have hsub : {Y : ℝ | hybridNormalContour θ₀ Y θ ≤ α} ⊆
+        {Y : ℝ | normalLikContour Y θ ≤ α} :=
+      fun Y hY ↦ (hle Y).trans hY
+    exact (measureReal_mono hsub).trans
+      (isStronglyCalibratedContour_normalLikContour.measureReal_le hα θ)
+
+/-- On $H_0 = (-\infty, \theta_0]$, the upper possibility of `hybridNormalContour θ₀ y` agrees
+identically with $\pval_y^{\le}(\theta_0)$. -/
+theorem imUpperPossibility_hybridNormalContour_Iic (θ₀ y : ℝ) :
+    imUpperPossibility (hybridNormalContour θ₀ y) (Iic θ₀) =
+      pvalLeft normalMeanModel normalMeanStat y θ₀ := by
+  have hcongr : ∀ θ ∈ Iic θ₀, hybridNormalContour θ₀ y θ = normalTestContour y θ := by
+    intro θ hθ; rw [hybridNormalContour_def, ite_eq_left (mem_Iic.mp hθ)]
+  have hmem : θ₀ ∈ Iic θ₀ := mem_Iic.mpr le_rfl
+  rw [imUpperPossibility_apply, pvalLeft_normalMeanModel]
+  refine le_antisymm ?_ ?_
+  · refine ((isBoundedContour_hybridNormalContour θ₀ y).possibilityMeasure_le_iff (Iic θ₀)
+      (normalTestContour_pos y θ₀).le).mpr fun θ (hθ : θ ≤ θ₀) ↦ ?_
+    rw [hcongr θ hθ]
+    exact (strictMono_normalTestContour y).monotone hθ
+  · calc normalTestContour y θ₀ = hybridNormalContour θ₀ y θ₀ := (hcongr θ₀ hmem).symm
+      _ ≤ possibilityMeasure (hybridNormalContour θ₀ y) (Iic θ₀) :=
+          (isBoundedContour_hybridNormalContour θ₀ y).le_possibilityMeasure hmem
+
+/-- **Counterexample to Literal Probing Uniqueness Prose (Section 4.3, lines 580–586)**: in the
+normal mean model with $H_0 = (-\infty, \theta_0]$, `hybridNormalContour θ₀` produces a genuine
+strongly calibrated possibility-theoretic IM that:
+1. rejects $H_0$ iff $\pval_y^{\le}(\theta_0) \le \alpha$ for every $y \in \mathbb{R}$ and
+   $\alpha \in \mathbb{R}$,
+2. controls the overall probing error rate at $\alpha$ for every $\alpha \in [0, 1]$ and every
+   data-dependent probing rule `sel : ℝ → Set ℝ` (and simultaneously over all true/false
+   hypotheses),
+3. yet at $y = \theta_0$ (where $\pval_{\theta_0}^{\le}(\theta_0) = 1 / 2$ is not small)
+   assigns strictly positive support $> 9 / 10$ to the superset
+   $(-\infty, \theta_0 + 2] \supseteq H_0$. -/
+theorem probing_uniqueness_counterexample (θ₀ : ℝ) :
+    (∀ y : ℝ, IsPossibilityContour (hybridNormalContour θ₀ y)) ∧
+    (∀ y α : ℝ, imUpperPossibility (hybridNormalContour θ₀ y) (Iic θ₀) ≤ α ↔
+      pvalLeft normalMeanModel normalMeanStat y θ₀ ≤ α) ∧
+    (∀ α ∈ Icc (0 : ℝ) 1, ∀ sel : ℝ → Set ℝ, ∀ ϑ : ℝ,
+      (normalMeanModel ϑ).real {Y : ℝ |
+        (ϑ ∈ sel Y ∧ imUpperPossibility (hybridNormalContour θ₀ Y) (sel Y) ≤ α) ∨
+        (ϑ ∉ sel Y ∧ 1 - α ≤ imLowerPossibility (hybridNormalContour θ₀ Y) (sel Y))} ≤ α) ∧
+    (pvalLeft normalMeanModel normalMeanStat θ₀ θ₀ = 1 / 2) ∧
+    (Iic θ₀ ⊆ Iic (θ₀ + 2) ∧
+      9 / 10 < imLowerPossibility (hybridNormalContour θ₀ θ₀) (Iic (θ₀ + 2))) := by
+  have hcal := isStronglyCalibratedContour_hybridNormalContour θ₀
+  refine ⟨fun y ↦ isPossibilityContour_hybridNormalContour θ₀ y,
+    fun y α ↦ by rw [imUpperPossibility_hybridNormalContour_Iic],
+    fun α hα sel ϑ ↦ (cor2_data_dependent_probing normalMeanModel hcal sel hα).1 ϑ,
+    ?_, fun _ hx ↦ mem_Iic.mpr (by linarith [mem_Iic.mp hx]), ?_⟩
+  · rw [pvalLeft_normalMeanModel, normalTestContour_apply, sub_self,
+      TauCeti.Probability.cdf_gaussianReal_self 0 one_ne_zero]
+    norm_num
+  · have hcdf2 : 1 - cdf (gaussianReal 0 1) 2 < 1 / 20 := by
+      have hnt := normalTestContour_152_lt_005
+      rw [normalTestContour_apply, show (152 : ℝ) - 150 = 2 by norm_num] at hnt
+      exact hnt
+    have hnonneg : 0 ≤ 2 * (1 - cdf (gaussianReal 0 1) 2) := by
+      linarith [TauCeti.Probability.cdf_gaussianReal_lt_one 0 one_ne_zero 2]
+    have hup : imUpperPossibility (hybridNormalContour θ₀ θ₀) (Ioi (θ₀ + 2)) ≤
+        2 * (1 - cdf (gaussianReal 0 1) 2) := by
+      rw [imUpperPossibility_apply]
+      refine ((isBoundedContour_hybridNormalContour θ₀ θ₀).possibilityMeasure_le_iff
+        (Ioi (θ₀ + 2)) hnonneg).mpr fun θ (hθ : θ₀ + 2 < θ) ↦ ?_
+      rw [hybridNormalContour_def, ite_eq_right (by linarith),
+        ite_eq_right (fun h ↦ by linarith [h.2]),
+        normalLikContour_eq_two_mul_one_sub_cdf,
+        abs_of_nonpos (by linarith : θ₀ - θ ≤ 0)]
+      have hmono := (TauCeti.Probability.strictMono_cdf_gaussianReal 0 one_ne_zero).monotone
+        (by linarith : (2 : ℝ) ≤ -(θ₀ - θ))
+      linarith
+    rw [imLowerPossibility_eq_one_sub, compl_Iic]
+    linarith
+
+end ProbingUniquenessCounterexample
 
 end Papers.arxiv_2304_05740

@@ -9,7 +9,7 @@ public import TauCeti.Analysis.Convex.StdSimplex
 Lean 4 formalization of the block-vector formulation, support/argmax sets, and CPD-to-QSAP
 matrix equivalence in Sections 2–4 of Yukai Zheng, Weikun Chen, and Qingna Li,
 *An Efficient Algorithm for Computational Protein Design Problem*
-(`arXiv:2308.00360v1`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
+(`arXiv:2308.00360v2`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
 
 Positions on the protein backbone are indexed by a finite type `ι` and rotamers at position `i` by
 a finite type `κ i`, using block-indexed assignment vectors `x : (Σ i : ι, κ i) → ℝ`.
@@ -40,7 +40,7 @@ a finite type `κ i`, using block-indexed assignment vectors `x : (Σ i : ι, κ
 
 ## Source correspondence
 
-Source file: `interactnlmsample.tex` (`arXiv:2308.00360v1`):
+Source file: `interactnlmsample.tex` (`arXiv:2308.00360v2`):
 
 - Section 2, eqs. `\label{vectorx}`–`\label{objective}`:
   - Block decomposition and updates: `blockVec`, `blockUpdate`,

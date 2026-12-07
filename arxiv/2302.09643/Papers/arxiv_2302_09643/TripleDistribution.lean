@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2302_09643.Defs
-public import Papers.arxiv_2302_09643.TripleBonferroni
+import Papers.arxiv_2302_09643.TripleBonferroni
 import Mathlib.Data.Fintype.CardEmbedding
 import TauCeti.Probability.Distributions.Uniform.Finite
 
@@ -56,7 +56,7 @@ under standard Lean axioms on `uniformOn (Set.univ : Set (Fin n → Fin M))` and
 ## Source correspondence
 
 - `SenateBD.tex` (`arXiv:2302.09643v1`, Section 2.3, lines 305–371):
-  - Equation `\eqref{McKf}` (lines 307–316): `prob_occupancyProfile_eq_mckinney`.
+  - Equation (6) (lines 307–316): `prob_occupancyProfile_eq_mckinney`.
   - Display formulas for `P(G_r^c)` and `P(G_r)` (lines 319–331): `extendMultiplicityProfile`,
     `boundedMultiplicityProfiles`, `prob_no_r_match_eq_sum_mckinney`,
     `prob_exists_r_match_eq_one_sub_sum_mckinney`.
@@ -176,7 +176,7 @@ private theorem card_fiberwiseEquiv {ι α β : Type*} [Fintype ι] [DecidableEq
 
 end Helpers
 
-/-! ### McKinney's Occupancy-Profile Formula (Equation (7)) -/
+/-! ### McKinney's Occupancy-Profile Formula (Equation (6)) -/
 
 section McKinney
 
@@ -328,7 +328,7 @@ private def mckinneyFiberEquiv {n M K : ℕ} (slot : Fin n → Fin K)
     dsimp only
     rw [hb_eq]
 
-/-- McKinney's (1966) exact occupancy-profile formula (Equation `(7)` in `SenateBD.tex`):
+/-- McKinney's (1966) exact occupancy-profile formula (Equation `(6)` in `SenateBD.tex`):
 for `1 ≤ r`, `0 < M`, and a multiplicity profile `c : ℕ → ℕ` with `∑_{i=1}^{r-1} i c_i = n`,
 the probability under `uniformOn Set.univ` on `Fin n → Fin M` that every multiplicity
 `1 ≤ i < r` occurs `c i` times and no value occurs `r` or more times equals
@@ -916,7 +916,10 @@ theorem exactTripleProb_eq_zero_iff {n d k : ℕ} :
     exactTripleProb n d k = 0 ↔
       ¬ ((n = 3 * k ∧ d = k) ∨ (3 * k ≤ n ∧ k < d ∧ ¬ (n = 3 * k + 3 ∧ d = k + 1))) := by
   rw [← exactTripleProb_pos_iff, not_lt]
-  exact ⟨fun h ↦ h.le, fun h ↦ le_antisymm h measureReal_nonneg⟩
+  have hnn : 0 ≤ exactTripleProb n d k := by
+    rw [exactTripleProb_def]
+    exact measureReal_nonneg
+  exact ⟨fun h ↦ h.le, fun h ↦ le_antisymm h hnn⟩
 
 private def disjointTripleFamilies (n k : ℕ) : Finset (Finset (Finset (Fin n))) :=
   Finset.univ.filter fun 𝒜 : Finset (Finset (Fin n)) ↦

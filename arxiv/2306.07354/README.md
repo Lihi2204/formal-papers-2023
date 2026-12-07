@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2306.07354v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *Vertex decomposability, shellability and Cohen-Macaulayness of graphs upon graph operations*
 - **Author**: Fahimeh Khosh-Ahang Ghasr
 - **Source**: https://arxiv.org/abs/2306.07354 (`arXiv:2306.07354v1`; *Collectanea Mathematica* 75 (2024), no. 3, 703–714)

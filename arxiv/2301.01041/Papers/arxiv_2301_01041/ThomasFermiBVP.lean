@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Mambriani Global Thomas–Fermi Neutral-Atom Solution and Boundary-Value Trichotomy
 
 This module completes the Thomas–Fermi theory under standard Lean axioms (Section 1 and
-Sections 4.1–4.2 of Seiler and Seiss, `arXiv:2301.01041v1`):
+Sections 4.1–4.2 of Seiler and Seiss, `arXiv:2301.01041v2`):
 
 1. **Mambriani neutral-atom global solution $u_\infty$ and critical slope $\omega$**:
    lifting the global smooth unstable Majorana separatrix `majoranaUnstableSol` on $[0, 1]$ via
@@ -75,7 +75,7 @@ Sections 4.1–4.2 of Seiler and Seiss, `arXiv:2301.01041v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.01041v1`), Section 1 (`(eq:tf)`,
+- `main.tex` (`arXiv:2301.01041v2`), Section 1 (`(eq:tf)`,
   `(eq:tfbc)`, lines 89–113) and Section 4.1–4.2 (Mambriani existence/uniqueness,
   `(eq:slopeseries)`, neutral atom vs. ion vs. crystal shooting monotonicity, lines 926–943,
   995–1000, 1290–1328).

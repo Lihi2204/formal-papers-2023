@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "On the regularization of
-   sequences and associated weight functions", arXiv:2307.07902 (v1),
+   sequences and associated weight functions", arXiv:2307.07902 (v3),
    https://arxiv.org/abs/2307.07902, DOI: https://doi.org/10.36045/j.bbms.230808. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -61,14 +61,14 @@ exponential maps (`ENNReal.log`, `EReal.exp`) from `Mathlib` are reused directly
 
 ## Source correspondence
 
-* `arXiv:2307.07902v1`, Section 2: weight sequences, `𝓛𝒞`,
+* `arXiv:2307.07902v3`, Section 2: weight sequences, `𝓛𝒞`,
   `logConvexMinorant`, `associatedFun`, `youngConjugate`, `associatedWeightSeq`.
-* `arXiv:2307.07902v1`, Section 3: `IsConvexSeq`, `convexMinorant`, `traceFun`,
+* `arXiv:2307.07902v3`, Section 3: `IsConvexSeq`, `convexMinorant`, `traceFun`,
   `traceAssociatedFun`, `mandelbrojtAssociatedFun`, `mandelbrojtWeightSeq`,
   `StrongWeightSeqEquiv`.
-* `arXiv:2307.07902v1`, Section 4:
+* `arXiv:2307.07902v3`, Section 4:
   `slopeLiminf`, `extendedConvexMinorant`, `weightRootLimsup`.
-* `arXiv:2307.07902v1`, Section 5: `IsRegularizingFun`, `stripeSet`,
+* `arXiv:2307.07902v3`, Section 5: `IsRegularizingFun`, `stripeSet`,
   `supportingSegment`, `IsPrincipalIndex`, `IsDiscontinuityIndex`, `regularizedLineSet`,
   `regularizedSeq`, `regularizingCount`, `regularizingTrace`.
 

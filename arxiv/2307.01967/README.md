@@ -1,5 +1,7 @@
 # Linear-Time Computation of Generalized Minimal Absent Words for Multiple Strings (`arXiv:2307.01967`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Kouta Okabe, Takuya Mieno, Yuto Nakashima, Shunsuke Inenaga,
 and Hideo Bannai, *"Linear-time computation of generalized minimal absent words for multiple
 strings"* (`arXiv:2307.01967`).
@@ -28,29 +30,6 @@ the Word-RAM Orthogonal Vectors Hypothesis (`theorem3_general_refutes_WordRAMOVH
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Section 6 united-skip-link algorithm (`main.tex:826-856`, `arXiv:2307.01967`)**:
-  Unconditionally disproved by `Papers.arxiv_2307_01967.section6_algorithm_not_linear` (with
-  concrete non-vacuity witness `Papers.arxiv_2307_01967.witness_section6_disproof`). For every
-  constant `C : ℕ`, there exists a valid 3-string family with unique end-markers, total length
-  `n = 12 m + 3`, and bit vector `B = 100` such that `MAW(𝒮_{100}) = ∅` while the Section 6
-  united-skip-link scan performs at least `m² > 3 C n` discarded `b̂ ≻ b` comparisons.
-- **Theorem 3 (`main.tex:858-863`, `arXiv:2307.01967`) for general nonzero `B` with `z ≥ 2` zero
-  bits**: While both regimes with `z ≤ 1` zero bits hold unconditionally
-  (`Papers.arxiv_2307_01967.theorem3_allOnes` for `B = 1^k` and
-  `Papers.arxiv_2307_01967.theorem3_oneZero` for `z = 1`), the general-`B` claim
-  (`Papers.arxiv_2307_01967.ClaimedTheorem3General`) is conditionally refuted under
-  `Papers.arxiv_2307_01967.WordRAMOVH` by
-  `Papers.arxiv_2307_01967.theorem3_general_refutes_WordRAMOVH`, built from the combinatorial
-  reduction `Papers.arxiv_2307_01967.ov_reduction_mem_maw_iff` /
-  `Papers.arxiv_2307_01967.ov_reduction_nonempty_iff` (concrete YES/NO witness
-  `Papers.arxiv_2307_01967.witness_ov_reduction_yes_no`) and the `O(N d)` Word-RAM preprocessor
-  `Papers.arxiv_2307_01967.ovPrepProg_spec`.
-
-Downstream results not formalized (depend on refuted Theorem 3 for `z ≥ 2`): None (Section 7
-contains only concluding discussion).
 
 ## Formalization Notes
 
@@ -88,28 +67,35 @@ compiled source were identified and verified by compiling Lean theorems under st
      for all `i` with `B[i] = 1`) with `b ∉ Char(au)` can simultaneously satisfy
      `Label(au)[j] = Label(ub)[j] = 1` for some `j` with `B[j] = 0`. In that case `aub` is in
      `MAW(S_j)` and is **not** output (Case (C') fails), so the `b̂ ≻ b` comparison cannot be
-     charged to an output MAW or an outgoing edge of `au`. `section6_algorithm_not_linear`
-     (`GeneralKTheory.lean`) constructs an explicit 3-string family with unique end-markers, total
-     length `n = 12 m + 3`, `MAW(𝒮_{100}) = ∅`, and `m² = Θ(n²)` discarded `b̂ ≻ b` inspections
-     (with non-vacuity witness `Papers.arxiv_2307_01967.witness_section6_disproof`).
+     charged to an output MAW or an outgoing edge of `au`. `Papers.arxiv_2307_01967.section6_algorithm_not_linear`
+     (`GeneralKTheory.lean`, with concrete non-vacuity witness `Papers.arxiv_2307_01967.witness_section6_disproof`)
+     unconditionally disproves the Section 6 united-skip-link algorithm (`main.tex:826-856`): for
+     every constant `C : ℕ`, it constructs a valid 3-string family with unique end-markers, total
+     length `n = 12 m + 3`, and bit vector `B = 100` such that `MAW(𝒮_{100}) = ∅` while the
+     Section 6 united-skip-link scan performs at least `m² > 3 C n` (`m² = Θ(n²)`) discarded
+     `b̂ ≻ b` comparisons.
    - **Why no Word-RAM algorithm can achieve Theorem 3's bound for general `B` under `WordRAMOVH`**:
      Given an Orthogonal Vectors instance `(A, B)` of `N` Boolean vectors in `{0, 1}^d`
      (`Cslib.Complexity.OV`), `ovStrings A B` constructs `k = d + 4` strings of total length
      `n = O(N d)` over an alphabet of size `O(N)` with `B = 1 0^{d+3}` (`z = d + 3 ≥ 2`) such that
      `MAW(𝒮_B)` is nonempty if and only if `(A, B) ∈ Cslib.Complexity.OV`
-     (`ov_reduction_mem_maw_iff`, `ov_reduction_nonempty_iff` in `OVReduction.lean`, with concrete
+     (`Papers.arxiv_2307_01967.ov_reduction_mem_maw_iff`,
+     `Papers.arxiv_2307_01967.ov_reduction_nonempty_iff` in `OVReduction.lean`, with concrete
      YES/NO witness `Papers.arxiv_2307_01967.witness_ov_reduction_yes_no`). Composing
-     the `O(N d)`-time Word-RAM preprocessor `ovPrepProg` (`WordRAM/OVPrepProg.lean`) with a
-     step-budgeted simulation of any program satisfying `ClaimedTheorem3General` decides
-     `Cslib.Complexity.OV` in `O(N d²)` time, refuting `WordRAMOVH`
-     (`Papers.arxiv_2307_01967.theorem3_general_refutes_WordRAMOVH` in
-     `WordRAM/OVBarrierProg.lean`).
+     the `O(N d)`-time Word-RAM preprocessor `ovPrepProg` (`Papers.arxiv_2307_01967.ovPrepProg_spec`,
+     `WordRAM/OVPrepProg.lean`) with a step-budgeted simulation of any program satisfying
+     `Papers.arxiv_2307_01967.ClaimedTheorem3General` decides `Cslib.Complexity.OV` in `O(N d²)`
+     time, conditionally refuting `Papers.arxiv_2307_01967.WordRAMOVH` via
+     `Papers.arxiv_2307_01967.theorem3_general_refutes_WordRAMOVH` in
+     `WordRAM/OVBarrierProg.lean`.
    - **Valid regimes (`z = 0` and `z = 1`)**: When `B` has zero `0`-bits (`B = 1^k`,
-     `theorem3_allOnes`) or exactly one `0`-bit (`z = 1`, `theorem3_oneZero`), the bit-mask DAWG
+     `Papers.arxiv_2307_01967.theorem3_allOnes`) or exactly one `0`-bit (`z = 1`,
+     `Papers.arxiv_2307_01967.theorem3_oneZero`), the bit-mask DAWG
      characterization eliminates discarded `b̂ ≻ b` comparisons completely, and the uniform
      Word-RAM program `generalKMawProg` (`WordRAM/GeneralKMawProg.lean`) achieves the full claimed
      `O((c + 1)(n + k) + (n + k) ⌈k / log₂(n + k + 2)⌉ + |MAW(𝒮_B)|)` time and
      `O((n + k) ⌈k / log₂(n + k + 2)⌉)` word-space bounds.
+   - **Downstream results not formalized**: None (Section 7 contains only concluding discussion).
 
 4. **Word-RAM model conventions**:
    All algorithmic theorems are stated for uniform, deterministic, width-blind Word-RAM programs

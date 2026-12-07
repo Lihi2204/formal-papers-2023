@@ -71,14 +71,14 @@ Anchored to `main.tex` (Section 4, lines 223–249):
   `sec4_combo_two_val_one`, `sec4_combo_two_val_two`, `sec4_combo_two_val_three`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_11990
 
 /-! ### Section 4 step parameters -/
 
 /-- Multiplier tuple $p = (-5, 2, 7, -1)$ on `ZMod 4` for the worked $q = 3$, $n = 4$ example. -/
-def sec4P : ZMod 4 → ℤ :=
+@[expose] def sec4P : ZMod 4 → ℤ :=
   fun j ↦ if j = 0 then -5 else if j = 1 then 2 else if j = 2 then 7 else -1
 
 /-- Definitional unfolding of `sec4P`. -/
@@ -100,7 +100,7 @@ theorem sec4P_three : sec4P 3 = -1 := rfl
 
 /-- Repaired shift tuple $k = (-2, 1, 6, -3)$ on `ZMod 4` generating the rational cycle
 $(-69/11, 37/11, 50/11, 12/11)$ for $q = 3$ and multipliers `sec4P`. -/
-def sec4K : ZMod 4 → ℤ :=
+@[expose] def sec4K : ZMod 4 → ℤ :=
   fun j ↦ if j = 0 then -2 else if j = 1 then 1 else if j = 2 then 6 else -3
 
 /-- Definitional unfolding of `sec4K`. -/
@@ -121,7 +121,7 @@ theorem sec4K_two : sec4K 2 = 6 := rfl
 theorem sec4K_three : sec4K 3 = -3 := rfl
 
 /-- Literal shift tuple $k_{\mathrm{source}} = (-2, 1, 6, 3)$ on `ZMod 4` with $k_3 = 3$. -/
-def sec4KSource : ZMod 4 → ℤ :=
+@[expose] def sec4KSource : ZMod 4 → ℤ :=
   fun j ↦ if j = 0 then -2 else if j = 1 then 1 else if j = 2 then 6 else 3
 
 /-- Definitional unfolding of `sec4KSource`. -/

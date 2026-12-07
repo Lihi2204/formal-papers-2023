@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge Paulin Fuente, Carlos Manuel López
    Arellano, Jaime Manuel Cabrera, "Singular Lagrangians and the Faddeev-Jackiw Formalism in
-   Classical Mechanics", arXiv:2311.09407 (v1), https://arxiv.org/abs/2311.09407, DOI:
+   Classical Mechanics", arXiv:2311.09407 (v2), https://arxiv.org/abs/2311.09407, DOI:
    https://doi.org/10.1007/s10773-024-05626-7. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 Formalization under standard Lean axioms of the first half of Section 2.2 (*Pendulum and two
 springs*, equations `\label{21}` through `\label{27}`) of Jorge Paulin Fuente, Carlos Manuel
 López Arellano, and Jaime Manuel Cabrera, *Singular Lagrangians and the Faddeev-Jackiw Formalism
-in Classical Mechanics* (`Main.tex`, `arXiv:2311.09407v1`).
+in Classical Mechanics* (`Main.tex`, `arXiv:2311.09407v2`).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ in Classical Mechanics* (`Main.tex`, `arXiv:2311.09407v1`).
 
 ## Source correspondence
 
-From `Main.tex` (`arXiv:2311.09407v1`, Section 2.2, lines 283–344):
+From `Main.tex` (`arXiv:2311.09407v2`, Section 2.2, lines 283–344):
 - `\label{21}`: `pendulumSpringsLagrangian`, `isSingularLagrangian_pendulumSpringsLagrangian`.
 - `\label{22}`–`\label{23}`: `pendulumSpringsOneForm0`, `pendulumSpringsPotential0`,
   `faddeevJackiwLagrangian_pendulumSprings0`, `faddeevJackiwLagrangian_pendulumSprings0_recover`

@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2301.11056"
-  description: "Lean 4 formalization of \"A New Lower Bound in the $abc$ Conjecture\" (arXiv:2301.11056v1)."
+  description: "Lean 4 formalization of \"A New Lower Bound in the $abc$ Conjecture\" (arXiv:2301.11056v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2301.11056"
     source_category: "arxiv"
     arxiv: "2301.11056"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-01-26"
     updated_date: "2023-09-25"
     doi: "10.4153/S0008439523000784"

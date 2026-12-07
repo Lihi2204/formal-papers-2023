@@ -16,6 +16,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.Probability.Moments.Basic
 public import Papers.arxiv_2302_10573.Multiobjective
+public import Mathlib.MeasureTheory.Measure.Count
 
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -199,7 +200,7 @@ end PortfolioDomains
 
 section MomentsAndTensors
 
-/-- Vector of expected returns `M := E[Rtilde] = (E[Rtilde_i])_{i ∈ [n]}` (`\label{mean}`,
+/-- Vector of expected returns `M := E[Rtilde] = (E[Rtilde_i])_{i ∈ [n]}` (Eq. (12),
 `MVSK.tex:390`). -/
 @[expose] noncomputable def expectedReturn {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (μ : Measure Ω) (Rtilde : Ω → EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -265,7 +266,7 @@ theorem memLp_centralizedReturn {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ 
     (hR : MemLp Rtilde p μ) : MemLp (centralizedReturn μ Rtilde) p μ :=
   hR.sub (memLp_const _)
 
-/-- Mean portfolio return objective `f_1(w) = ⟨M, w⟩` (`\label{mean_fun}`, `MVSK.tex:401`). -/
+/-- Mean portfolio return objective `f_1(w) = ⟨M, w⟩` (Eq. (13), `MVSK.tex:401`). -/
 @[expose] noncomputable def meanObj {n : ℕ} (M w : EuclideanSpace ℝ (Fin n)) : ℝ := ⟪M, w⟫
 
 /-- Definitional equality for `meanObj`. -/
@@ -285,7 +286,7 @@ theorem meanObj_eq_sum {n : ℕ} (M w : EuclideanSpace ℝ (Fin n)) :
 theorem meanObj_eq_dotProduct {n : ℕ} (M w : EuclideanSpace ℝ (Fin n)) :
     meanObj M w = M.ofLp ⬝ᵥ w.ofLp := meanObj_eq_sum M w
 
-/-- `k`-th central portfolio moment objective `f_k(w) = E[⟨R, w⟩^k]` (`\label{mom_funs_k}`,
+/-- `k`-th central portfolio moment objective `f_k(w) = E[⟨R, w⟩^k]` (Eq. (14),
 `MVSK.tex:405`), using `ProbabilityTheory.moment`. -/
 @[expose] noncomputable def momentObj {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω) (k : ℕ)
@@ -477,7 +478,7 @@ private lemma inner_eq_sum_coords {n : ℕ} (r w : EuclideanSpace ℝ (Fin n)) :
   simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
   exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
 
-/-- Quadratic form identity `f_2(w) = w^T V w` (`\label{mom_funs}`, `MVSK.tex:410`). -/
+/-- Quadratic form identity `f_2(w) = w^T V w` (Eq. (15), `MVSK.tex:410`). -/
 theorem momentObj_two_eq_quad {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ : Measure Ω}
     {R : Ω → EuclideanSpace ℝ (Fin n)} (hR : MemLp R 2 μ) (w : EuclideanSpace ℝ (Fin n)) :
     momentObj R μ 2 w = w.ofLp ⬝ᵥ (covMatrix R μ *ᵥ w.ofLp) := by
@@ -497,7 +498,7 @@ theorem momentObj_two_eq_quad {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ : 
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- Tensor identity `f_3(w) = (w ⊗ w)^T S w` (`\label{mom_funs}`, `MVSK.tex:411`). -/
+/-- Tensor identity `f_3(w) = (w ⊗ w)^T S w` (Eq. (15), `MVSK.tex:411`). -/
 theorem momentObj_three_eq_tensor {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ : Measure Ω}
     {R : Ω → EuclideanSpace ℝ (Fin n)} (hR : MemLp R 3 μ) (w : EuclideanSpace ℝ (Fin n)) :
     momentObj R μ 3 w = (kronVec w w) ⬝ᵥ (skewMatrix R μ *ᵥ w.ofLp) := by
@@ -518,7 +519,7 @@ theorem momentObj_three_eq_tensor {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {�
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ ↦ by ring
 
-/-- Tensor identity `f_4(w) = (w ⊗ w)^T K (w ⊗ w)` (`\label{mom_funs}`, `MVSK.tex:412`). -/
+/-- Tensor identity `f_4(w) = (w ⊗ w)^T K (w ⊗ w)` (Eq. (15), `MVSK.tex:412`). -/
 theorem momentObj_four_eq_tensor {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ : Measure Ω}
     {R : Ω → EuclideanSpace ℝ (Fin n)} (hR : MemLp R 4 μ) (w : EuclideanSpace ℝ (Fin n)) :
     momentObj R μ 4 w = (kronVec w w) ⬝ᵥ (kurtMatrix R μ *ᵥ kronVec w w) := by
@@ -659,12 +660,12 @@ theorem convexOn_momentObj_four {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ 
     integrable_inner_pow_of_memLp (by decide) hR w
 
 /-- Skewness `-f_3` can fail to be convex even on `portfolioSimplex 2` (`MVSK.tex:195`):
-with deterministic `R = (1, -1)`, `-f_3(w) = -(w_0 - w_1)^3` violates convexity between `(0, 1)`
-and `(1, 0)`. -/
+with deterministic `R = (1, -1)` over `(Fin 2, (1/2) • Measure.count)`,
+`-f_3(w) = -(w_0 - w_1)^3` violates convexity between `(0, 1)` and `(1, 0)`. -/
 theorem skewness_nonconvex_witness :
     let r : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, -1]
-    let R : Unit → EuclideanSpace ℝ (Fin 2) := fun _ ↦ r
-    let μ : Measure Unit := Measure.dirac ()
+    let R : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ r
+    let μ : Measure (Fin 2) := (1 / 2 : ENNReal) • Measure.count
     ¬ ConvexOn ℝ (portfolioSimplex 2) (fun w ↦ -momentObj R μ 3 w) := by
   intro r R μ hconv
   let w₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
@@ -676,11 +677,13 @@ theorem skewness_nonconvex_witness :
   have hineq := hconv.2 hw₀ hw₁ (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num : (0 : ℝ) ≤ 3 / 4)
     (by norm_num)
   have heval : ∀ w : EuclideanSpace ℝ (Fin 2), -momentObj R μ 3 w = -(w 0 - w 1) ^ 3 := fun w ↦ by
-    rw [momentObj_eq_integral, integral_dirac]
+    rw [momentObj_eq_integral, integral_smul_measure, integral_count]
     have hin : ⟪r, w⟫ = w 0 - w 1 := by
       rw [inner_eq_sum_coords, Fin.sum_univ_two]
       simp [r]; ring
-    rw [hin]
+    simp only [R, hin, Fin.sum_univ_two, smul_eq_mul, ENNReal.toReal_div, ENNReal.toReal_one,
+      ENNReal.toReal_ofNat]
+    ring
   simp only [heval, smul_eq_mul, PiLp.add_apply, PiLp.smul_apply, w₀, w₁] at hineq
   norm_num at hineq
 
@@ -691,7 +694,7 @@ end MomentsAndTensors
 section MvskProblemAndScalarization
 
 /-- Oriented minimization objective vector `(-f_1, f_2, -f_3, f_4) : Fin 4 → ℝ` for the MVSK
-problem (`\label{MVSK}`, `MVSK.tex:423-431`). -/
+problem (Eq. (16), `MVSK.tex:423-431`). -/
 @[expose] noncomputable def mvskMinObj {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
     (w : EuclideanSpace ℝ (Fin n)) : Fin 4 → ℝ :=
@@ -740,7 +743,7 @@ theorem mvskParetoOptimal_iff {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     MvskParetoOptimal S M R μ w ↔ Multiobjective.IsEfficient S (mvskMinObj M R μ) w := Iff.rfl
 
 /-- Linear scalarization `F_λ(w) = -λ_1 f_1(w) + λ_2 f_2(w) - λ_3 f_3(w) + λ_4 f_4(w)`
-(`\label{LMVSK}`, `MVSK.tex:476`), where 0-indexed `lam 0, lam 1, lam 2, lam 3` correspond to
+(Eq. (18), `MVSK.tex:476`), where 0-indexed `lam 0, lam 1, lam 2, lam 3` correspond to
 `λ_1, λ_2, λ_3, λ_4` in `MVSK.tex`. -/
 @[expose] noncomputable def scalarizedMvsk {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)

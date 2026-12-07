@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Derek Egolf, Stavros Tripakis, "Synthesis
-   of Distributed Protocols by Enumeration Modulo Isomorphisms", arXiv:2306.02967v1,
+   of Distributed Protocols by Enumeration Modulo Isomorphisms", arXiv:2306.02967v2,
    https://arxiv.org/abs/2306.02967. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

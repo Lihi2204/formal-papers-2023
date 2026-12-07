@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v1),
-https://arxiv.org/abs/2302.01003v1. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
+Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v2),
+https://arxiv.org/abs/2302.01003v2. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -32,7 +32,7 @@ import TauCeti.Computability.RE
 
 This module formalizes Section 3 Proposition 4 and Section 6
 (, Lemmas 6–9 and Proposition 10) of Ruiwen Dong, *Termination of linear loops
-under commutative updates* (`arXiv:2302.01003v1`), reusing the canonical `PaperLib` carriers
+under commutative updates* (`arXiv:2302.01003v2`), reusing the canonical `PaperLib` carriers
 `MvPolynomial.IsPosCoeff`, `AddMonoidAlgebra.IsPosLaurent`, `AddMonoidAlgebra.ExistPosOnBox`,
 `MvPolynomial.restrictedSubmodule`, `MvPolynomial.computeRestrictedBasisLists`,
 `FirstOrder.OrderedRing.computablePred_existPosOnBox_laurentSpanRealOfLists`, and the
@@ -80,7 +80,7 @@ and `exists_computable_findPositivePolyTupleLists`) depend on the allowlisted ex
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2302.01003v1`):
+Read against `main.tex` (`arXiv:2302.01003v2`):
 * Section 3, Proposition 4 (, lines 328–331 & 663–667):
   `exists_rat_isNontrivialNonnegPolyTuple_mem_polySpan_iff`, `partFindPositivePolyTupleLists`,
   `partrec_partFindPositivePolyTupleLists`, `partFindPositivePolyTupleLists_dom_iff`,

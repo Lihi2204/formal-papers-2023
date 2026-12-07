@@ -24,7 +24,7 @@ Stawiski, *A note on the 1-2-3 Theorem for infinite graphs* (`arXiv:2304.10208`,
 
 ## Main declarations
 
-- **Erratum 1 (vertex splitting in `\label{thm:general}`)**:
+- **Note 1 (vertex splitting in Theorem 5)**:
   - `Papers.arxiv_2304_10208.splitCounterexampleGraph`,
     `Papers.arxiv_2304_10208.splitCounterexampleLV`,
     `Papers.arxiv_2304_10208.splitCounterexampleLE`: infinite graph on `Fin 3 ⊕ ℕ` (a triangle
@@ -42,7 +42,7 @@ Stawiski, *A note on the 1-2-3 Theorem for infinite graphs* (`arXiv:2304.10208`,
     `Papers.arxiv_2304_10208.not_hasTotalListWeighting_splitComponentP4`: the non-$K_2$ path
     component $P_4$ produced by splitting `v` along its incident edges fails to admit a total list
     weighting from the inherited lists.
-- **Erratum 2 (Section 3 deduction of `\ref{thm}` and `\ref{thm:list}`)**:
+- **Note 2 (Section 3 deductions of Theorems 2 and 3)**:
   - `Papers.arxiv_2304_10208.hasNoIsolatedEdge_pathGraph_four`,
     `Papers.arxiv_2304_10208.not_nonempty_induce_pathGraph_four_iso_k2`,
     `Papers.arxiv_2304_10208.not_hasNoIsolatedEdge_induce_pathGraph_four`,
@@ -51,40 +51,40 @@ Stawiski, *A note on the 1-2-3 Theorem for infinite graphs* (`arXiv:2304.10208`,
     `SimpleGraph.pathGraph 4` has no isolated edge, yet its induced subgraph on `{0, 1, 3}` is
     not isomorphic to $K_2$ while containing an isolated edge and failing both `3`-edge-weighting
     and `(1, 5)`-list-weighting.
-- **Erratum 3 (Section 3 deduction of `\ref{thm:list1}`)**:
+- **Note 3 (Section 3 deduction of Theorem 4)**:
   - `Papers.arxiv_2304_10208.erratum_k2_satisfies_list1_hypotheses_not_general`: $K_2$ satisfies
-    the `(2, 3)` list-size hypotheses of `\ref{thm:list1}` while failing `HasNoIsolatedEdge`.
+    the `(2, 3)` list-size hypotheses of Theorem 4 while failing `HasNoIsolatedEdge`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2304.10208v1`):
-- Lines 103–108 (splitting construction in the proof of `\label{thm:general}`):
+- Lines 103–108 (splitting construction in the proof of Theorem 5):
   `splitCounterexampleGraph`, `splitCounterexampleGraph_forall_induce_ne_k2`, `splitComponentP4`,
   and `not_hasTotalListWeighting_splitComponentP4`.
-- Lines 114 and 124 (Section 3 deductions of `\ref{thm}` and `\ref{thm:list}` from
-  `\ref{thm:general}`): `hasNoIsolatedEdge_pathGraph_four` through
+- Lines 114 and 124 (Section 3 deductions of Theorems 2 and 3 from
+  Theorem 5): `hasNoIsolatedEdge_pathGraph_four` through
   `not_hasTotalListWeighting_induce_pathGraph_four_one_five`.
-- Line 130 (Section 3 deduction of `\ref{thm:list1}` from `\ref{thm:general}`):
+- Line 130 (Section 3 deduction of Theorem 4 from Theorem 5):
   `erratum_k2_satisfies_list1_hypotheses_not_general`.
 
 ## Formalization Notes
 
-1. **Proof of `\label{thm:general}` (`main.tex` lines 103–108)**: splitting every vertex of
+1. **Proof of Theorem 5 (`main.tex` lines 103–108)**: splitting every vertex of
    infinite degree into degree-$1$ copies along its incident edges can create non-$K_2$ components
    whose inherited lists admit no total list weighting, even when the original graph satisfies all
-   hypotheses of `\label{thm:general}`. The theorem itself remains valid and is proved in
+   hypotheses of Theorem 5. The theorem itself remains valid and is proved in
    `General.lean` via compactness over finite induced subgraphs without isolated edges.
-2. **Section 3 deductions of `\ref{thm}` and `\ref{thm:list}` (`main.tex` lines 114, 124)**:
+2. **Section 3 deductions of Theorems 2 and 3 (`main.tex` lines 114, 124)**:
    a finite induced subgraph $H$ of $G$ not isomorphic to $K_2$ can still contain an isolated edge
    (e.g. $K_2 \sqcup K_1$ inside $P_4$), so finite theorems requiring no isolated edge cannot be
    applied to every finite induced subgraph not isomorphic to $K_2$; restricting to finite induced
    subgraphs without isolated edges resolves this (`thm_general_of_hasNoIsolatedEdge`).
-3. **Section 3 deduction of `\ref{thm:list1}` (`main.tex` line 130)**: `\ref{thm:list1}` allows
-   isolated edges (such as $K_2$), whereas `\ref{thm:general}` assumes `HasNoIsolatedEdge`, so
-   `K_2` components must be separated and weighted directly before applying `\ref{thm:general}`.
+3. **Section 3 deduction of Theorem 4 (`main.tex` line 130)**: Theorem 4 allows
+   isolated edges (such as $K_2$), whereas Theorem 5 assumes `HasNoIsolatedEdge`, so
+   `K_2` components must be separated and weighted directly before applying Theorem 5.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_10208
 
@@ -123,6 +123,7 @@ lemma splitCounterexampleGraph_adj (x y : Fin 3 ⊕ ℕ) :
 
 /-- Vertex list assignment for `splitCounterexampleGraph`: `Sum.inl 0 ↦ {3}`, `Sum.inl 1 ↦ {2}`,
 `Sum.inl 2 ↦ {1, 2}`, and `Sum.inr n ↦ {1}`. -/
+@[expose]
 def splitCounterexampleLV : Fin 3 ⊕ ℕ → Finset ℕ
   | Sum.inl 0 => {3}
   | Sum.inl 1 => {2}
@@ -142,6 +143,7 @@ lemma splitCounterexampleLV_inl_two : splitCounterexampleLV (Sum.inl 2) = {1, 2}
 lemma splitCounterexampleLV_inr (n : ℕ) : splitCounterexampleLV (Sum.inr n) = {1} := rfl
 
 /-- Edge list assignment for `splitCounterexampleGraph`: every edge has singleton list `{1}`. -/
+@[expose]
 def splitCounterexampleLE : splitCounterexampleGraph.edgeSet → Finset ℕ := fun _ ↦ {1}
 
 @[simp, grind =]
@@ -412,6 +414,7 @@ theorem hasInfTotalListWeighting_splitCounterexampleGraph :
 
 /-- The four-vertex path component $P_4$ (`0 — 1 — 2 — 3`) obtained by splitting `Sum.inl 0`
 in `splitCounterexampleGraph` along its incident edges to `Sum.inl 1` and `Sum.inl 2`. -/
+@[expose]
 def splitComponentP4 : SimpleGraph (Fin 4) := SimpleGraph.pathGraph 4
 
 /-- Definitional unfolding of `splitComponentP4`. -/
@@ -425,6 +428,7 @@ lemma splitComponentP4_adj (u v : Fin 4) :
 
 /-- Vertex list assignment inherited by `splitComponentP4` from `splitCounterexampleLV`:
 `0 ↦ {3}`, `1 ↦ {2}`, `2 ↦ {1, 2}`, and `3 ↦ {3}`. -/
+@[expose]
 def splitComponentLV : Fin 4 → Finset ℕ
   | 0 => {3}
   | 1 => {2}
@@ -445,6 +449,7 @@ lemma splitComponentLV_three : splitComponentLV 3 = {3} := rfl
 
 /-- Edge list assignment inherited by `splitComponentP4` from `splitCounterexampleLE`: every
 edge has singleton list `{1}`. -/
+@[expose]
 def splitComponentLE : splitComponentP4.edgeSet → Finset ℕ := fun _ ↦ {1}
 
 @[simp, grind =]

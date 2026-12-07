@@ -23,7 +23,7 @@ import Mathlib.Geometry.Euclidean.Triangle
 /-!
 # Tangent Limit and Reflective Property of the Parabola via Local Isosceles Paths
 
-Formalizes the parabola section of Raizada (`arXiv:2301.03695v1`):
+Formalizes the parabola section of Raizada (`arXiv:2301.03695v2`):
 1. **Directrix signed distance bridge**: identifies `EuclideanGeometry.signedDist n d₀ x` (and
    `Metric.infDist x {y | ⟪y - d₀, n⟫ = 0}` on the positive half-space `0 ≤ ⟪x - d₀, n⟫`) with
    `⟪x - d₀, n⟫` when `‖n‖ = 1`.
@@ -456,7 +456,7 @@ theorem parabola_exact_return_exists {F d₀ n P₁ : V} (hn : ‖n‖ = 1)
           rw [abs_of_nonneg (sq_nonneg δ)]
           ring
 
-/-- **Reflective property of the parabola** (Raizada `arXiv:2301.03695v1`): at any point `P₁` on
+/-- **Reflective property of the parabola** (Raizada `arXiv:2301.03695v2`): at any point `P₁` on
 a parabola with focus `F` and directrix inward unit normal `n` (`‖n‖ = 1`, `P₁ ≠ F`), let
 `v = -n - unitDir F P₁` be the limiting secant/tangent direction `(P₂(δ) - P₁) / δ`, and let
 `T₁ = P₁ - v` and `T₂ = P₁ + v` lie on opposite sides of `P₁` along the tangent line. Then:

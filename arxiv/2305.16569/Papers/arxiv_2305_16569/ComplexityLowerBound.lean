@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jongmin Lee, Ernest K. Ryu, "Accelerating
-   Value Iteration with Anchoring", arXiv:2305.16569 (v1), https://arxiv.org/abs/2305.16569v1.
+   Value Iteration with Anchoring", arXiv:2305.16569 (v2), https://arxiv.org/abs/2305.16569v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 
 Worst-case single-action finite MDP construction, Krylov/span-condition support lemma, and
 Bellman residual complexity lower bounds for $0 < \gamma \le 1$ (including exact $\gamma = 1$
-matching) and $V$- and $Q$-space value iterations in Lee and Ryu (arXiv:2305.16569v1).
+matching) and $V$- and $Q$-space value iterations in Lee and Ryu (arXiv:2305.16569v2).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ matching) and $V$- and $Q$-space value iterations in Lee and Ryu (arXiv:2305.165
 
 ## Source correspondence
 
-- `AnchoredVI.tex` (`arXiv:2305.16569v1`), Section 4
+- `AnchoredVI.tex` (`arXiv:2305.16569v2`), Section 4
   (`sec::complexity`, `L551–L596`) and Appendix D (`s::omitted-complexity-proofs`, `L1453–L1502`):
   - Span condition for standard VI and `Anc-VI` (`L595`): `iterate_satisfiesSpanCondition`,
     `ancVI_satisfiesSpanCondition`.

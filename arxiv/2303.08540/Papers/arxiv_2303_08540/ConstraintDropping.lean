@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marta Zagorowska, Paola Falugi, Edward
    O'Dwyer, Eric C. Kerrigan, "Automatic scenario generation for efficient solution of robust
-   optimal control problems", arXiv:2303.08540 (v1), https://arxiv.org/abs/2303.08540, DOI:
+   optimal control problems", arXiv:2303.08540 (v3), https://arxiv.org/abs/2303.08540, DOI:
    https://doi.org/10.1002/rnc.7038. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 This module formalizes Section 3.4.2 (`\label{thm:CstrDropping}`, equations
 `\eqref{eq:Pnew}`–`\eqref{eq:ModifiedDropping}`) of Marta Zagorowska, Paola Falugi, Edward
 O'Dwyer, and Eric C. Kerrigan, *Automatic scenario generation for efficient solution of robust
-optimal control problems* (`arXiv:2303.08540v1`, DOI `10.1002/rnc.7038`), together with joint
+optimal control problems* (`arXiv:2303.08540v3`, DOI `10.1002/rnc.7038`), together with joint
 non-vacuity and sharpness witnesses under standard Lean axioms:
 
 - Uncertainty-independent cost formulation (`aggStageConstraint`, `gMaxNew`, `toCostIndepSIP`)

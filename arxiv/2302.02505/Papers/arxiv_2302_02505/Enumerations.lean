@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Seth Ireland, "A Bijection Between Strongly Stable and Totally Symmetric Partitions",
-arXiv:2302.02505 (v1), https://arxiv.org/abs/2302.02505v1. Original paper copyright (c) 2023
+arXiv:2302.02505 (v2), https://arxiv.org/abs/2302.02505v2. Original paper copyright (c) 2023
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -15,7 +15,7 @@ public import Papers.arxiv_2302_02505.Bijection
 # Section 6: Enumerations, Hawkes' Duality, Stembridge Formulas, and $q$-TSPP / $q$-SSPP Identities
 
 Formalization of Section 6 of Seth Ireland's paper
-*A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v1`),
+*A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v2`),
 covering box counts $B_d(n)$ and $T_d(n)$, the identity $B_d(n) = T_d(n)$, Hawkes' duality
 $T_d(n) = T_{n-1}(d+1)$ and $B_d(n) = B_{n-1}(d+1)$, the low-dimensional formulas for
 $d = 1, 2$, the orbit-to-volume generating-function bridge, Stembridge's $d = 3$ product formulas,
@@ -66,7 +66,7 @@ index set printed in line 681 of Section 6.
 ## Source correspondence
 
 Corresponds to Section 6 (lines 641–685) of `main.tex`
-(`arXiv:2302.02505v1`):
+(`arXiv:2302.02505v2`):
 - Lines 642–654 ($B_d(0) = T_d(0) = 1$, $B_d(n) = T_d(n)$):
   `stronglyStableCount_zero`, `totallySymmetricCount_zero`,
   `stronglyStableCount_box_one`, `totallySymmetricCount_box_one`,
@@ -94,7 +94,7 @@ Corresponds to Section 6 (lines 641–685) of `main.tex`
 
 ## Formalization Notes
 
-One index-set discrepancy in Section 6 of `arXiv:2302.02505v1` is witnessed explicitly:
+One index-set discrepancy in Section 6 of `arXiv:2302.02505v2` is witnessed explicitly:
 - **Line 681 ($q$-TSPP display)**: the sum is indexed over $\tilde{\mathcal{T}}_3(n)$ (totally
   symmetric plane partitions of *minimal* bounding-box side length $n$), whereas the product on the
   right is the $q$-TSPP generating function for all totally symmetric plane partitions fitting
@@ -115,38 +115,38 @@ section BoxCountsAndDuality
 open PaperLib MultidimYoungDiagram PaperLib.MultidimYoungDiagram
 
 /-- In positive dimension `0 < d`, there is a unique strongly stable partition fitting inside the
-`0`-box: `stronglyStableCount d 0 = 1` (`arXiv:2302.02505v1`, Section 6). -/
+`0`-box: `stronglyStableCount d 0 = 1` (`arXiv:2302.02505v2`, Section 6). -/
 theorem stronglyStableCount_zero {d : ℕ} (hd : 0 < d) :
     stronglyStableCount d 0 = 1 := by
   rw [stronglyStableCount_eq_card_box, card_boxStronglyStable_zero hd]
 
 /-- In positive dimension `0 < d`, there is a unique totally symmetric partition fitting inside
-the `0`-box: `totallySymmetricCount d 0 = 1` (`arXiv:2302.02505v1`, Section 6). -/
+the `0`-box: `totallySymmetricCount d 0 = 1` (`arXiv:2302.02505v2`, Section 6). -/
 theorem totallySymmetricCount_zero {d : ℕ} (hd : 0 < d) :
     totallySymmetricCount d 0 = 1 := by
   rw [totallySymmetricCount_eq_card_box, card_boxTotallySymmetric_zero hd]
 
 /-- In every dimension `d : ℕ`, there are exactly `2` strongly stable partitions inside the
-`1`-box: `stronglyStableCount d 1 = 2` (`arXiv:2302.02505v1`, Section 6). -/
+`1`-box: `stronglyStableCount d 1 = 2` (`arXiv:2302.02505v2`, Section 6). -/
 theorem stronglyStableCount_box_one (d : ℕ) :
     stronglyStableCount d 1 = 2 := by
   rw [stronglyStableCount_eq_card_box, card_boxStronglyStable_box_one d]
 
 /-- In every dimension `d : ℕ`, there are exactly `2` totally symmetric partitions inside the
-`1`-box: `totallySymmetricCount d 1 = 2` (`arXiv:2302.02505v1`, Section 6). -/
+`1`-box: `totallySymmetricCount d 1 = 2` (`arXiv:2302.02505v2`, Section 6). -/
 theorem totallySymmetricCount_box_one (d : ℕ) :
     totallySymmetricCount d 1 = 2 := by
   rw [totallySymmetricCount_eq_card_box, card_boxTotallySymmetric_box_one d]
 
 /-- Equality of box-partition counts $B_d(n) = T_d(n)$ for all positive dimensions `0 < d` and
-box side lengths `n : ℕ` (`arXiv:2302.02505v1`, Section 6). -/
+box side lengths `n : ℕ` (`arXiv:2302.02505v2`, Section 6). -/
 theorem stronglyStableCount_eq_totallySymmetricCount {d : ℕ} (hd : 0 < d) (n : ℕ) :
     stronglyStableCount d n = totallySymmetricCount d n := by
   rw [stronglyStableCount_eq_card_box, totallySymmetricCount_eq_card_box]
   exact Fintype.card_congr (boxStronglyStableEquivBoxTotallySymmetric hd)
 
 /-- Hawkes' duality for totally symmetric box-partition counts: $T_d(n) = T_{n-1}(d+1)$ for all
-`d : ℕ` and `2 ≤ n` (`arXiv:2302.02505v1`, Section 6). -/
+`d : ℕ` and `2 ≤ n` (`arXiv:2302.02505v2`, Section 6). -/
 theorem totallySymmetricCount_eq_swap (d : ℕ) {n : ℕ} (hn : 2 ≤ n) :
     totallySymmetricCount d n = totallySymmetricCount (n - 1) (d + 1) := by
   rw [totallySymmetricCount_eq_card_box, totallySymmetricCount_eq_card_box]
@@ -178,7 +178,7 @@ private lemma stronglyStableCount_zero_dim (m : ℕ) : stronglyStableCount 0 m =
   rw [Fintype.card_congr heqv, Fintype.card_bool]
 
 /-- Hawkes' duality for strongly stable box-partition counts: $B_d(n) = B_{n-1}(d+1)$ for all
-`0 < d` and `0 < n` (`arXiv:2302.02505v1`, Section 6). -/
+`0 < d` and `0 < n` (`arXiv:2302.02505v2`, Section 6). -/
 theorem stronglyStableCount_eq_swap {d n : ℕ} (hd : 0 < d) (hn : 0 < n) :
     stronglyStableCount d n = stronglyStableCount (n - 1) (d + 1) := by
   rcases Nat.eq_or_lt_of_le hn with rfl | hn2
@@ -196,22 +196,22 @@ section FixedDimension
 open PaperLib MultidimYoungDiagram PaperLib.MultidimYoungDiagram
 
 /-- Exact $1$-dimensional totally symmetric box count: `totallySymmetricCount 1 n = n + 1`
-(`arXiv:2302.02505v1`, Section 6). -/
+(`arXiv:2302.02505v2`, Section 6). -/
 theorem totallySymmetricCount_one (n : ℕ) : totallySymmetricCount 1 n = n + 1 := by
   rw [totallySymmetricCount_eq_card_box, card_boxTotallySymmetric_one n]
 
 /-- Exact $1$-dimensional strongly stable box count: `stronglyStableCount 1 n = n + 1`
-(`arXiv:2302.02505v1`, Section 6). -/
+(`arXiv:2302.02505v2`, Section 6). -/
 theorem stronglyStableCount_one (n : ℕ) : stronglyStableCount 1 n = n + 1 := by
   rw [stronglyStableCount_eq_card_box, card_boxStronglyStable_one n]
 
 /-- Exact $2$-dimensional totally symmetric box count: `totallySymmetricCount 2 n = 2 ^ n`
-(`arXiv:2302.02505v1`, Section 6). -/
+(`arXiv:2302.02505v2`, Section 6). -/
 theorem totallySymmetricCount_two (n : ℕ) : totallySymmetricCount 2 n = 2 ^ n := by
   rw [totallySymmetricCount_eq_card_box, card_boxTotallySymmetric_two n]
 
 /-- Exact $2$-dimensional strongly stable box count: `stronglyStableCount 2 n = 2 ^ n`
-(`arXiv:2302.02505v1`, Section 6). -/
+(`arXiv:2302.02505v2`, Section 6). -/
 theorem stronglyStableCount_two (n : ℕ) : stronglyStableCount 2 n = 2 ^ n := by
   rw [stronglyStableCount_eq_card_box, card_boxStronglyStable_two n]
 
@@ -277,7 +277,7 @@ theorem sum_boxStronglyStable_eq_sum_range {M : Type*} [AddCommMonoid M]
 
 /-- Orbit-to-volume generating-function identity (for `0 < d`): summing `q ^ D.1.1.volume` over
 strongly stable partitions in the $n$-box equals summing `q ^ D.1.1.orbitCount` over totally
-symmetric partitions in the $n$-box (`arXiv:2302.02505v1`, Section 6). -/
+symmetric partitions in the $n$-box (`arXiv:2302.02505v2`, Section 6). -/
 theorem sum_pow_volume_boxStronglyStable_eq_sum_pow_orbitCount
     {R : Type*} [AddCommMonoid R] [Monoid R] (d n : ℕ) (hd : 0 < d) (q : R) :
     (∑ D : {D : BoxMultidimDiagram d n // D.1.IsStronglyStable}, q ^ D.1.1.volume) =
@@ -366,7 +366,7 @@ private lemma sum_totallySymmetricPartitionBox_three_one {M : Type*} [AddCommMon
 
 /-- Counterexample in $\mathbb{Z}[X]$ showing that indexing the $q$-TSPP sum solely over
 `TotallySymmetricPartitionBox 3 1` (minimal bounding-box side length equal to `1`) fails the
-$n = 1$ polynomial identity, yielding $X \cdot 1 \ne 1 + X$ (`arXiv:2302.02505v1`, Section 6,
+$n = 1$ polynomial identity, yielding $X \cdot 1 \ne 1 + X$ (`arXiv:2302.02505v2`, Section 6,
 line 681). -/
 theorem sec6_qTSPP_minSide_counterexample_poly :
     (∑ P : TotallySymmetricPartitionBox 3 1, (Polynomial.X : Polynomial ℤ) ^ P.1.orbitCount) *
@@ -384,7 +384,7 @@ theorem sec6_qTSPP_minSide_counterexample_poly :
 /-- Rational counterexample at $q = 2 \in \mathbb{Q}$ showing that indexing the $q$-TSPP sum
 solely over `TotallySymmetricPartitionBox 3 1` (minimal bounding-box side length equal to `1`)
 satisfies the denominator non-vanishing condition yet evaluates to $2 \ne 3$
-(`arXiv:2302.02505v1`, Section 6, line 681). -/
+(`arXiv:2302.02505v2`, Section 6, line 681). -/
 theorem sec6_qTSPP_minSide_counterexample_rat :
     (∀ t ∈ tsppTriples 1, (2 : ℚ) ^ (t.1 + t.2.1 + t.2.2 - 2) ≠ 1) ∧
       (∑ P : TotallySymmetricPartitionBox 3 1, (2 : ℚ) ^ P.1.orbitCount) ≠
@@ -419,7 +419,7 @@ section GeneralFormulas
 open PaperLib MultidimYoungDiagram PaperLib.MultidimYoungDiagram
 
 /-- Stembridge's enumeration formula for `totallySymmetricCount 3 n` in denominator-cleared
-natural-number form (`arXiv:2302.02505v1`, Section 6). -/
+natural-number form (`arXiv:2302.02505v2`, Section 6). -/
 theorem stembridge_totallySymmetricCount_nat (n : ℕ) :
     totallySymmetricCount 3 n * (∏ t ∈ tsppTriples n, (t.1 + t.2.1 + t.2.2 - 2)) =
       ∏ t ∈ tsppTriples n, (t.1 + t.2.1 + t.2.2 - 1) := by
@@ -427,7 +427,7 @@ theorem stembridge_totallySymmetricCount_nat (n : ℕ) :
   exact stembridge_tspp_nat n
 
 /-- Stembridge's enumeration formula for `totallySymmetricCount 3 n` as a rational product over
-$\mathbb{Q}$ (`arXiv:2302.02505v1`, Section 6). -/
+$\mathbb{Q}$ (`arXiv:2302.02505v2`, Section 6). -/
 theorem stembridge_totallySymmetricCount_rat (n : ℕ) :
     (totallySymmetricCount 3 n : ℚ) =
       ∏ t ∈ tsppTriples n,
@@ -436,7 +436,7 @@ theorem stembridge_totallySymmetricCount_rat (n : ℕ) :
   exact stembridge_tspp_rat n
 
 /-- Stembridge's enumeration formula for `stronglyStableCount 3 n` in denominator-cleared
-natural-number form (`arXiv:2302.02505v1`, Section 6). -/
+natural-number form (`arXiv:2302.02505v2`, Section 6). -/
 theorem stembridge_stronglyStableCount_nat (n : ℕ) :
     stronglyStableCount 3 n * (∏ t ∈ tsppTriples n, (t.1 + t.2.1 + t.2.2 - 2)) =
       ∏ t ∈ tsppTriples n, (t.1 + t.2.1 + t.2.2 - 1) := by
@@ -444,7 +444,7 @@ theorem stembridge_stronglyStableCount_nat (n : ℕ) :
   exact stembridge_totallySymmetricCount_nat n
 
 /-- Stembridge's enumeration formula for `stronglyStableCount 3 n` as a rational product over
-$\mathbb{Q}$ (`arXiv:2302.02505v1`, Section 6). -/
+$\mathbb{Q}$ (`arXiv:2302.02505v2`, Section 6). -/
 theorem stembridge_stronglyStableCount_rat (n : ℕ) :
     (stronglyStableCount 3 n : ℚ) =
       ∏ t ∈ tsppTriples n,
@@ -454,7 +454,7 @@ theorem stembridge_stronglyStableCount_rat (n : ℕ) :
 
 /-- Graded $(1 - q^m)$-product form of the $3$-dimensional $q$-TSPP orbit-counting identity over
 any commutative ring `R`, summed over minimal bounding-box side lengths `0 ≤ k ≤ n`
-(`arXiv:2302.02505v1`, Section 6). -/
+(`arXiv:2302.02505v2`, Section 6). -/
 theorem qTSPP_totallySymmetric_graded_one_sub {R : Type*} [CommRing R] (n : ℕ) (q : R) :
     (∑ k ∈ Finset.range (n + 1),
         ∑ P : TotallySymmetricPartitionBox 3 k, q ^ P.1.orbitCount) *
@@ -465,7 +465,7 @@ theorem qTSPP_totallySymmetric_graded_one_sub {R : Type*} [CommRing R] (n : ℕ)
 
 /-- Graded rational-function form of the $3$-dimensional $q$-TSPP orbit-counting identity over a
 field `F` whenever $q^{t_1 + t_2 + t_3 - 2} \ne 1$ for every $t \in \mathrm{tsppTriples}(n)$,
-summed over minimal bounding-box side lengths `0 ≤ k ≤ n` (`arXiv:2302.02505v1`, Section 6). -/
+summed over minimal bounding-box side lengths `0 ≤ k ≤ n` (`arXiv:2302.02505v2`, Section 6). -/
 theorem qTSPP_totallySymmetric_graded_div {F : Type*} [Field F] {n : ℕ} {q : F}
     (hq : ∀ t ∈ tsppTriples n, q ^ (t.1 + t.2.1 + t.2.2 - 2) ≠ 1) :
     (∑ k ∈ Finset.range (n + 1),
@@ -476,7 +476,7 @@ theorem qTSPP_totallySymmetric_graded_div {F : Type*} [Field F] {n : ℕ} {q : F
   exact koutschanKauersZeilberger_qTSPP_div hq
 
 /-- Polynomial cell-counting $q$-SSPP identity in $\mathbb{Z}[X]$ for strongly stable plane
-partitions inside the $n \times n \times n$ box (`arXiv:2302.02505v1`, Section 6). -/
+partitions inside the $n \times n \times n$ box (`arXiv:2302.02505v2`, Section 6). -/
 theorem qSSPP_stronglyStable_poly (n : ℕ) :
     (∑ D : {D : BoxMultidimDiagram 3 n // D.1.IsStronglyStable},
         (Polynomial.X : Polynomial ℤ) ^ D.1.1.volume) *
@@ -488,7 +488,7 @@ theorem qSSPP_stronglyStable_poly (n : ℕ) :
 
 /-- Cyclotomic $(1 - q^m)$-product form of the cell-counting $q$-SSPP identity for strongly stable
 plane partitions in the $n \times n \times n$ box over any commutative ring `R`
-(`arXiv:2302.02505v1`, Section 6). -/
+(`arXiv:2302.02505v2`, Section 6). -/
 theorem qSSPP_stronglyStable_one_sub {R : Type*} [CommRing R] (n : ℕ) (q : R) :
     (∑ D : {D : BoxMultidimDiagram 3 n // D.1.IsStronglyStable}, q ^ D.1.1.volume) *
       (∏ t ∈ tsppTriples n, (1 - q ^ (t.1 + t.2.1 + t.2.2 - 2))) =
@@ -499,7 +499,7 @@ theorem qSSPP_stronglyStable_one_sub {R : Type*} [CommRing R] (n : ℕ) (q : R) 
 /-- Divided rational-function form of the cell-counting $q$-SSPP identity for strongly stable
 plane partitions in the $n \times n \times n$ box over a field `F` whenever
 $q^{t_1 + t_2 + t_3 - 2} \ne 1$ for every $t \in \mathrm{tsppTriples}(n)$
-(`arXiv:2302.02505v1`, Section 6). -/
+(`arXiv:2302.02505v2`, Section 6). -/
 theorem qSSPP_stronglyStable_div {F : Type*} [Field F] {n : ℕ} {q : F}
     (hq : ∀ t ∈ tsppTriples n, q ^ (t.1 + t.2.1 + t.2.2 - 2) ≠ 1) :
     (∑ D : {D : BoxMultidimDiagram 3 n // D.1.IsStronglyStable}, q ^ D.1.1.volume) =
@@ -510,7 +510,7 @@ theorem qSSPP_stronglyStable_div {F : Type*} [Field F] {n : ℕ} {q : F}
 
 /-- Graded rational-function form of the cell-counting $q$-SSPP identity over a field `F` whenever
 $q^{t_1 + t_2 + t_3 - 2} \ne 1$ for every $t \in \mathrm{tsppTriples}(n)$, summed over minimal
-bounding-box side lengths `0 ≤ k ≤ n` (`arXiv:2302.02505v1`, Section 6). -/
+bounding-box side lengths `0 ≤ k ≤ n` (`arXiv:2302.02505v2`, Section 6). -/
 theorem qSSPP_stronglyStable_graded_div {F : Type*} [Field F] {n : ℕ} {q : F}
     (hq : ∀ t ∈ tsppTriples n, q ^ (t.1 + t.2.1 + t.2.2 - 2) ≠ 1) :
     (∑ k ∈ Finset.range (n + 1),

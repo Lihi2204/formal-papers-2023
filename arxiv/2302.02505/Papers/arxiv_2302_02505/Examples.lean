@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Seth Ireland, "A Bijection Between Strongly Stable and Totally Symmetric Partitions",
-arXiv:2302.02505 (v1), https://arxiv.org/abs/2302.02505v1. Original paper copyright (c) 2023
+arXiv:2302.02505 (v2), https://arxiv.org/abs/2302.02505v2. Original paper copyright (c) 2023
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 
 Formalization of all concrete monomial-ideal and bijection examples in Sections 3–5 of Seth
 Ireland's paper *A Bijection Between Strongly Stable and Totally Symmetric Partitions*
-(`arXiv:2302.02505v1`), complementing the partition examples in
+(`arXiv:2302.02505v2`), complementing the partition examples in
 `Papers.arxiv_2302_02505.Partitions`.
 
 ## Main declarations
@@ -52,7 +52,7 @@ Ireland's paper *A Bijection Between Strongly Stable and Totally Symmetric Parti
 ## Source correspondence
 
 Corresponds to the worked ideal and bijection examples in `main.tex`
-(`arXiv:2302.02505v1`):
+(`arXiv:2302.02505v2`):
 - **Examples 3.4 & 3.10 (lines 268–270, 296–301)**: `borelSevenWitnessIdeal`,
   `borelSevenWitnessIdeal_mem`, `minimalBorelExponents_borelSevenWitnessIdeal`.
 - **Example 4.3 (lines 388–398)**: `ferrersSevenIdeal`, `ferrersSevenIdeal_mem`,
@@ -93,7 +93,7 @@ private lemma fin2_pair_le_iff (a b : ℕ) (α : Fin 2 →₀ ℕ) :
   refine ⟨fun h ↦ ⟨by simpa using h 0, by simpa using h 1⟩, fun ⟨h0, h1⟩ k ↦ ?_⟩
   fin_cases k <;> simpa
 
-/-- **Example 3.4** (`arXiv:2302.02505v1`, Section 3): the strongly stable ideal
+/-- **Example 3.4** (`arXiv:2302.02505v2`, Section 3): the strongly stable ideal
 `(X 0 ^ 4, X 0 ^ 3 * X 1, X 0 ^ 2 * X 1 ^ 3, X 0 * X 1 ^ 4, X 1 ^ 7)` in `ℚ[X 0, X 1]`,
 coinciding with `MvPolynomial.borelGenWitnessIdeal`. -/
 noncomputable abbrev borelSevenWitnessIdeal : Ideal (MvPolynomial (Fin 2) ℚ) :=
@@ -130,7 +130,7 @@ private lemma monomial_mem_borelSevenWitnessIdeal_iff {α : Fin 2 →₀ ℕ} :
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff, exists_eq_or_imp, exists_eq_left,
     Finsupp.single_le_iff, fin2_pair_le_iff]
 
-/-- **Example 3.4** (`arXiv:2302.02505v1`, Section 3): `borelSevenWitnessIdeal` belongs to
+/-- **Example 3.4** (`arXiv:2302.02505v2`, Section 3): `borelSevenWitnessIdeal` belongs to
 $\mathcal{B}_2(7)$. -/
 theorem borelSevenWitnessIdeal_mem : borelSevenWitnessIdeal ∈ stronglyStableIdealSet ℚ 2 7 := by
   rw [mem_stronglyStableIdealSet_iff, mem_artinianMonomialIdealSet_iff (by decide : 0 < 7)]
@@ -151,7 +151,7 @@ theorem borelSevenWitnessIdeal_mem : borelSevenWitnessIdeal ∈ stronglyStableId
       · simp
       · simpa using h1
 
-/-- **Example 3.10** (`arXiv:2302.02505v1`, Section 3): the minimal Borel exponents of
+/-- **Example 3.10** (`arXiv:2302.02505v2`, Section 3): the minimal Borel exponents of
 `borelSevenWitnessIdeal` are `{(3, 1), (1, 4), (0, 7)}`. -/
 theorem minimalBorelExponents_borelSevenWitnessIdeal :
     minimalBorelExponents borelSevenWitnessIdeal =
@@ -160,7 +160,7 @@ theorem minimalBorelExponents_borelSevenWitnessIdeal :
        Finsupp.single (1 : Fin 2) 7} :=
   minimalBorelExponents_borelGenWitnessIdeal
 
-/-- **Example 4.3** (`arXiv:2302.02505v1`, Section 4): the ideal
+/-- **Example 4.3** (`arXiv:2302.02505v2`, Section 4): the ideal
 `(X 0 ^ 4, X 0 ^ 2 * X 1, X 0 * X 1 ^ 2, X 1 ^ 3)` in `ℚ[X 0, X 1]` corresponding to
 `ferrersSevenPartition`. -/
 noncomputable def ferrersSevenIdeal : Ideal (MvPolynomial (Fin 2) ℚ) :=
@@ -192,7 +192,7 @@ private lemma monomial_mem_ferrersSevenIdeal_iff {α : Fin 2 →₀ ℕ} :
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff, exists_eq_or_imp, exists_eq_left,
     Finsupp.single_le_iff, fin2_pair_le_iff]
 
-/-- **Example 4.3** (`arXiv:2302.02505v1`, Section 4): `ferrersSevenIdeal` belongs to
+/-- **Example 4.3** (`arXiv:2302.02505v2`, Section 4): `ferrersSevenIdeal` belongs to
 $\mathcal{A}_2(4)$. -/
 theorem ferrersSevenIdeal_mem : ferrersSevenIdeal ∈ artinianMonomialIdealSet ℚ 2 4 := by
   rw [mem_artinianMonomialIdealSet_iff (by decide : 0 < 4)]
@@ -213,7 +213,7 @@ theorem ferrersSevenIdeal_mem : ferrersSevenIdeal ∈ artinianMonomialIdealSet �
       · simpa using h0
       · simp
 
-/-- **Example 4.3** (`arXiv:2302.02505v1`, Section 4): under `artinianIdealEquivPartition`,
+/-- **Example 4.3** (`arXiv:2302.02505v2`, Section 4): under `artinianIdealEquivPartition`,
 `ferrersSevenIdeal` maps to `ferrersSevenPartition`. -/
 theorem artinianIdealEquivPartition_ferrersSevenIdeal :
     (artinianIdealEquivPartition ℚ (by decide : 0 < 4)
@@ -234,7 +234,7 @@ theorem artinianIdealEquivPartition_ferrersSevenIdeal :
     interval_cases h0' : α 0 <;> interval_cases h1' : α 1 <;> simp_all
   · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> decide
 
-/-- **Example 4.4** (`arXiv:2302.02505v1`, Section 4): the ideal
+/-- **Example 4.4** (`arXiv:2302.02505v2`, Section 4): the ideal
 `(X 0 ^ 3, X 0 ^ 2 * X 1, X 1 ^ 3, X 0 ^ 2 * X 2, X 0 * X 1 * X 2, X 1 ^ 2 * X 2, X 2 ^ 2)` in
 `ℚ[X 0, X 1, X 2]` corresponding to `planeTenRepairedPartition`. -/
 noncomputable def planeTenIdeal : Ideal (MvPolynomial (Fin 3) ℚ) :=
@@ -297,7 +297,7 @@ private lemma monomial_mem_planeTenIdeal_iff {α : Fin 3 →₀ ℕ} :
     fin3_pair_le_iff (by decide : (1 : Fin 3) ≠ 2),
     fin3_pair_le_iff (by decide : (0 : Fin 3) ≠ 2)]
 
-/-- **Example 4.4** (`arXiv:2302.02505v1`, Section 4): `planeTenIdeal` belongs to
+/-- **Example 4.4** (`arXiv:2302.02505v2`, Section 4): `planeTenIdeal` belongs to
 $\mathcal{A}_3(3)$. -/
 theorem planeTenIdeal_mem : planeTenIdeal ∈ artinianMonomialIdealSet ℚ 3 3 := by
   rw [mem_artinianMonomialIdealSet_iff (by decide : 0 < 3)]
@@ -320,7 +320,7 @@ theorem planeTenIdeal_mem : planeTenIdeal ∈ artinianMonomialIdealSet ℚ 3 3 :
       · simp
       · simp
 
-/-- **Example 4.4** (`arXiv:2302.02505v1`, Section 4): under `artinianIdealEquivPartition`,
+/-- **Example 4.4** (`arXiv:2302.02505v2`, Section 4): under `artinianIdealEquivPartition`,
 `planeTenIdeal` maps to `planeTenRepairedPartition`. -/
 theorem artinianIdealEquivPartition_planeTenIdeal :
     (artinianIdealEquivPartition ℚ (by decide : 0 < 3)
@@ -344,7 +344,7 @@ theorem artinianIdealEquivPartition_planeTenIdeal :
       simp_all
   · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> decide
 
-/-- **Example 5.7** (`arXiv:2302.02505v1`, Section 5): evaluation of `lambdaMap` on
+/-- **Example 5.7** (`arXiv:2302.02505v2`, Section 5): evaluation of `lambdaMap` on
 `borelSevenWitnessIdeal`, giving `Λ(borelSevenWitnessIdeal) = {(3, 4), (1, 5), (0, 7)}`. -/
 theorem lambdaMap_borelSevenWitnessIdeal :
     (lambdaMap (by decide : 0 < 2) (by decide : 0 < 7)
@@ -366,7 +366,7 @@ theorem lambdaMap_borelSevenWitnessIdeal :
     prefixSum_single_last (by decide : 0 < 2) 7
   rw [h1, h2, h3]
 
-/-- **Example 5.7** (`arXiv:2302.02505v1`, Section 5): under `artinianIdealEquivPartition`,
+/-- **Example 5.7** (`arXiv:2302.02505v2`, Section 5): under `artinianIdealEquivPartition`,
 `borelSevenWitnessIdeal` corresponds to `strictFifteenPartition`. -/
 theorem artinianIdealEquivPartition_borelSevenWitnessIdeal :
     (artinianIdealEquivPartition ℚ (by decide : 0 < 7)
@@ -380,7 +380,7 @@ theorem artinianIdealEquivPartition_borelSevenWitnessIdeal :
   simp only [hsymm]
   omega
 
-/-- **Example 5.9** (`arXiv:2302.02505v1`, Section 5; also realizing **Example 2.7**): the
+/-- **Example 5.9** (`arXiv:2302.02505v2`, Section 5; also realizing **Example 2.7**): the
 strongly stable Artinian ideal
 `(X 0 ^ 2, X 0 * X 1 ^ 2, X 1 ^ 3, X 0 * X 1 * X 2, X 1 ^ 2 * X 2, X 0 * X 2 ^ 2, X 1 * X 2 ^ 3,
 X 2 ^ 4)` in `ℚ[X 0, X 1, X 2]`. -/
@@ -434,7 +434,7 @@ private lemma fin3_lt_cases {i j : Fin 3} (hij : i < j) :
     (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 2) := by
   fin_cases i <;> fin_cases j <;> simp_all
 
-/-- **Example 5.9** (`arXiv:2302.02505v1`, Section 5): `threeDimFourIdeal` belongs to
+/-- **Example 5.9** (`arXiv:2302.02505v2`, Section 5): `threeDimFourIdeal` belongs to
 $\mathcal{B}_3(4)$. -/
 theorem threeDimFourIdeal_mem : threeDimFourIdeal ∈ stronglyStableIdealSet ℚ 3 4 := by
   have hM : IsMonomialIdeal threeDimFourIdeal :=
@@ -472,7 +472,7 @@ private lemma monomial_mem_borelClosure_of_borelMove {d : ℕ} {R : Type*} [Comm
   (borelMove_iff_degree_eq_and_prefixSum_le.mpr ⟨hdeg, hle⟩).monomial_mem
     (isDescStronglyStable_borelClosure R B) (monomial_mem_borelClosure_of_mem hα)
 
-/-- **Example 5.9** (`arXiv:2302.02505v1`, Section 5): exact minimal Borel exponents of
+/-- **Example 5.9** (`arXiv:2302.02505v2`, Section 5): exact minimal Borel exponents of
 `threeDimFourIdeal`, `{(2, 0, 0), (1, 0, 2), (0, 2, 1), (0, 0, 4)}`. -/
 theorem minimalBorelExponents_threeDimFourIdeal :
     minimalBorelExponents threeDimFourIdeal =
@@ -547,7 +547,7 @@ theorem minimalBorelExponents_threeDimFourIdeal :
       rw [mem_monomialUpperSet_iff, monomial_mem_threeDimFourIdeal_iff]
       simp
 
-/-- **Example 5.9** (`arXiv:2302.02505v1`, Section 5): evaluation of `lambdaMap` on
+/-- **Example 5.9** (`arXiv:2302.02505v2`, Section 5): evaluation of `lambdaMap` on
 `threeDimFourIdeal`, giving `Λ(threeDimFourIdeal) = {(2, 2, 2), (1, 1, 3), (0, 2, 3), (0, 0, 4)}`.
 -/
 theorem lambdaMap_threeDimFourIdeal :
@@ -599,7 +599,7 @@ private lemma mem_iff_sort_of_isTotallySymmetric {d : ℕ} {D : MultidimYoungDia
   · have hid : (β ∘ ⇑(Tuple.sort β)) ∘ ⇑(Tuple.sort β)⁻¹ = β := funext fun k ↦ by simp
     exact hid ▸ hts (Tuple.sort β) (β ∘ ⇑(Tuple.sort β)) hmem
 
-/-- **Example 5.7** (`arXiv:2302.02505v1`, Section 5): under `stronglyStablePartitionBoxEquiv`,
+/-- **Example 5.7** (`arXiv:2302.02505v2`, Section 5): under `stronglyStablePartitionBoxEquiv`,
 `strictFifteenPartition` maps to `selfConjTwentySixPartition`. -/
 theorem stronglyStablePartitionBoxEquiv_strictFifteenPartition :
     stronglyStablePartitionBoxEquiv (by decide : 0 < 2)
@@ -626,7 +626,7 @@ theorem stronglyStablePartitionBoxEquiv_strictFifteenPartition :
   rw [hα0, hα1]
   omega
 
-/-- **Example 5.7** (`arXiv:2302.02505v1`, Section 5): the $S_2$-orbit count of
+/-- **Example 5.7** (`arXiv:2302.02505v2`, Section 5): the $S_2$-orbit count of
 `selfConjTwentySixPartition` equals `15` (the volume of `strictFifteenPartition`). -/
 theorem orbitCount_selfConjTwentySixPartition :
     selfConjTwentySixPartition.orbitCount = 15 := by
@@ -635,13 +635,13 @@ theorem orbitCount_selfConjTwentySixPartition :
   dsimp only at heq
   rw [← heq, orbitCount_stronglyStablePartitionBoxEquiv, volume_strictFifteenPartition]
 
-/-- **Example 5.9** (`arXiv:2302.02505v1`, Section 5; also realizing **Example 2.7**): the
+/-- **Example 5.9** (`arXiv:2302.02505v2`, Section 5; also realizing **Example 2.7**): the
 strongly stable partition `φ(threeDimFourIdeal)` in `StronglyStablePartitionBox 3 4`. -/
 noncomputable def threeDimFourPartition : StronglyStablePartitionBox 3 4 :=
   stronglyStableIdealEquivPartition ℚ (by decide : 0 < 4)
     ⟨threeDimFourIdeal, threeDimFourIdeal_mem⟩
 
-/-- **Example 5.9** (`arXiv:2302.02505v1`, Section 5; also realizing **Example 2.10**): under
+/-- **Example 5.9** (`arXiv:2302.02505v2`, Section 5; also realizing **Example 2.10**): under
 `stronglyStablePartitionBoxEquiv`, `threeDimFourPartition` maps to
 `φ(Ω(Λ(threeDimFourIdeal)))` in `TotallySymmetricPartitionBox 3 4`. -/
 theorem stronglyStablePartitionBoxEquiv_threeDimFour :
@@ -655,7 +655,7 @@ theorem stronglyStablePartitionBoxEquiv_threeDimFour :
   dsimp only [Equiv.trans_apply, threeDimFourPartition]
   rw [Equiv.symm_apply_apply, stronglyStableIdealEquivSymmetricIdeal_apply]
 
-/-- **Example 5.9** (`arXiv:2302.02505v1`, Section 5; also realizing **Example 2.7**): the volume
+/-- **Example 5.9** (`arXiv:2302.02505v2`, Section 5; also realizing **Example 2.7**): the volume
 of `threeDimFourPartition` is `11`. -/
 theorem volume_threeDimFourPartition : threeDimFourPartition.1.volume = 11 := by
   classical
@@ -694,7 +694,7 @@ theorem volume_threeDimFourPartition : threeDimFourPartition.1.volume = 11 := by
   rw [volume_def, hcells]
   decide
 
-/-- **Example 5.9** (`arXiv:2302.02505v1`, Section 5; also realizing **Example 2.10**): the
+/-- **Example 5.9** (`arXiv:2302.02505v2`, Section 5; also realizing **Example 2.10**): the
 $S_3$-orbit count of `stronglyStablePartitionBoxEquiv (by decide : 0 < 3) threeDimFourPartition`
 equals the volume `11` of `threeDimFourPartition`. -/
 theorem orbitCount_threeDimFourTSPartition :

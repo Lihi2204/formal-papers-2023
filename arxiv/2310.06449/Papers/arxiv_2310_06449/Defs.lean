@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Function.Lp.Dilation
 This module sets up the canonical spatial, differential, and Fourier-analytic carriers on
 $\mathbb{R}^2$ together with the Generalized Hughes (GH) non-separable Mean-Field Games (MFG)
 partial differential equation systems and weighted forward-backward Fourier norms studied in
-Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06449v1`).
+Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06449v2`).
 
 ## Main declarations
 
@@ -60,17 +60,17 @@ Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06449v1`).
 
 ## Source correspondence
 
-Corresponds to `PaperStabGMP.tex` (`arXiv:2310.06449v1`):
+Corresponds to `PaperStabGMP.tex` (`arXiv:2310.06449v2`):
 * Section 1.1 — `saturation`, `ghHamiltonian`, `IsGHSystemSol`, `IsGHBetaZeroSol`, `nl1`,
   `nl2`, `IsPerturbationSol`.
 * Section 1.2.1 & Section 2 — `IsLinearInviscidSol`.
 * Section 1.4 (`PaperStabGMP.tex:441-447`) — `IsLinearBetaZeroSol`.
-* Section 3.2 & Section 4.2 (`\label{lane8}`, `PaperStabGMP.tex:886, 1369`) — `fbDecayWeight`,
+* Section 3.2 & Section 4.2 (`PaperStabGMP.tex:886, 1369`) — `fbDecayWeight`,
   `weightedFourierENorm`, `weightedFourierNorm`.
 
-## Formalization notes
+## Formalization Notes
 
-See `Papers/arxiv_2310_06449/README.md` (`## Formalization Notes`) for downstream statement notes.
+See `README.md` (`## Formalization Notes`) for downstream statement notes.
 -/
 
 public section
@@ -589,6 +589,12 @@ structure IsGHSystemSol (ρm σ T : ℝ) (ρ₀ φT : Plane → ℝ) (ρ φ : Pl
   contDiff_ρ : ∀ t ∈ Ioo 0 T, ContDiff ℝ 2 (fun x ↦ ρ x t)
   /-- Spatial $C^2$ regularity of the potential $\phi(\cdot, t)$ on $(0, T)$. -/
   contDiff_φ : ∀ t ∈ Ioo 0 T, ContDiff ℝ 2 (fun x ↦ φ x t)
+  /-- Spatial differentiability of $\phi(\cdot, t)$ on the closed interval $[0, T]$. -/
+  diff_φ : ∀ t ∈ Icc 0 T, Differentiable ℝ (fun x ↦ φ x t)
+  /-- Continuity of $\rho(x, \cdot)$ on $[0, T]$. -/
+  cont_t_ρ : ∀ x : Plane, ContinuousOn (ρ x) (Icc 0 T)
+  /-- Continuity of $\phi(x, \cdot)$ on $[0, T]$. -/
+  cont_t_φ : ∀ x : Plane, ContinuousOn (φ x) (Icc 0 T)
   /-- Time differentiability of $\rho(x, \cdot)$ on $(0, T)$. -/
   diff_t_ρ : ∀ x : Plane, ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ (ρ x) t
   /-- Time differentiability of $\phi(x, \cdot)$ on $(0, T)$. -/
@@ -615,6 +621,12 @@ structure IsGHBetaZeroSol (ρm σ T : ℝ) (ρ₀ φT : Plane → ℝ) (ρ φ : 
   contDiff_ρ : ∀ t ∈ Ioo 0 T, ContDiff ℝ 2 (fun x ↦ ρ x t)
   /-- Spatial $C^2$ regularity of the potential $\phi(\cdot, t)$ on $(0, T)$. -/
   contDiff_φ : ∀ t ∈ Ioo 0 T, ContDiff ℝ 2 (fun x ↦ φ x t)
+  /-- Spatial differentiability of $\phi(\cdot, t)$ on the closed interval $[0, T]$. -/
+  diff_φ : ∀ t ∈ Icc 0 T, Differentiable ℝ (fun x ↦ φ x t)
+  /-- Continuity of $\rho(x, \cdot)$ on $[0, T]$. -/
+  cont_t_ρ : ∀ x : Plane, ContinuousOn (ρ x) (Icc 0 T)
+  /-- Continuity of $\phi(x, \cdot)$ on $[0, T]$. -/
+  cont_t_φ : ∀ x : Plane, ContinuousOn (φ x) (Icc 0 T)
   /-- Time differentiability of $\rho(x, \cdot)$ on $(0, T)$. -/
   diff_t_ρ : ∀ x : Plane, ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ (ρ x) t
   /-- Time differentiability of $\phi(x, \cdot)$ on $(0, T)$. -/
@@ -755,6 +767,12 @@ structure IsLinearBetaZeroSol (ρm ρbar T : ℝ) (ψ₀ φT : Plane → ℝ) (�
   contDiff_ψ : ∀ t ∈ Ioo 0 T, ContDiff ℝ 2 (fun x ↦ ψ x t)
   /-- Spatial $C^2$ regularity of $\varphi(\cdot, t)$ on $(0, T)$. -/
   contDiff_φ : ∀ t ∈ Ioo 0 T, ContDiff ℝ 2 (fun x ↦ φ x t)
+  /-- Spatial differentiability of $\varphi(\cdot, t)$ on $[0, T]$. -/
+  diff_φ : ∀ t ∈ Icc 0 T, Differentiable ℝ (fun x ↦ φ x t)
+  /-- Continuity of $\psi(x, \cdot)$ on $[0, T]$. -/
+  cont_t_ψ : ∀ x : Plane, ContinuousOn (ψ x) (Icc 0 T)
+  /-- Continuity of $\varphi(x, \cdot)$ on $[0, T]$. -/
+  cont_t_φ : ∀ x : Plane, ContinuousOn (φ x) (Icc 0 T)
   /-- Time differentiability of $\psi(x, \cdot)$ on $(0, T)$. -/
   diff_t_ψ : ∀ x : Plane, ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ (ψ x) t
   /-- Time differentiability of $\varphi(x, \cdot)$ on $(0, T)$. -/

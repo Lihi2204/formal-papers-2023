@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Papers.arxiv_2301_12405.QuotientsAndWTypes
 
 Chapter 6, Sections 6.3.2 and 6.4 (`mainmatter/predicativity-in-order-theory.tex`, lines 994–1450)
 of Tom de Jong, *Domain Theory in Constructive and Predicative Univalent Foundations*
-(`arXiv:2301.12405v1`), plus the `IsVCompact` positivity bridges (Section 6.1) and ordinal
+(`arXiv:2301.12405v8`), plus the `IsVCompact` positivity bridges (Section 6.2.2) and ordinal
 counterexamples (Section 6.3), formalized under standard Lean axioms. Source discrepancies: None.
 -/
 
@@ -613,11 +613,9 @@ theorem covered_small_resizing.{u, v}
        ⟨fun w₁ w₂ ↦ eY.symm.injective (d (eY.symm w₁) (eY.symm w₂)).down⟩, fun hp ↦
      ⟨fun a b ↦ ⟨eY.injective (((hold_iff_subsingleton_coveredResizingSubset PΩ).mp hp).elim
        (eY a) (eY b))⟩⟩⟩
-  refine nonempty_smallTypeData_iff_small.mp ⟨⟨IsSubsingletonData Y, ?_⟩⟩; by_cases hp : Nonempty P
-  · exact ⟨fun _ ↦ Classical.choice hp, fun _ ↦ Classical.choice (hiff.mpr hp),
-      fun _ ↦ Subsingleton.elim _ _, fun _ ↦ hP.elim _ _⟩
-  · exact ⟨fun d ↦ (hp (hiff.mp ⟨d⟩)).elim, fun p ↦ (hp ⟨p⟩).elim,
-      fun d ↦ (hp (hiff.mp ⟨d⟩)).elim, fun p ↦ (hp ⟨p⟩).elim⟩
+  refine nonempty_smallTypeData_iff_small.mp ⟨⟨IsSubsingletonData Y,
+    ⟨fun d ↦ Classical.choice (hiff.mp ⟨d⟩), fun p ↦ Classical.choice (hiff.mpr ⟨p⟩),
+     fun _ ↦ Subsingleton.elim _ _, fun _ ↦ hP.elim _ _⟩⟩⟩
 section CoveredSetReplacement
 universe v u w
 private def localImageSubset {I : Type v} {X : Type u} (ls : LocallySmallData.{v, u} X)

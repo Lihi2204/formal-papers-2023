@@ -1,14 +1,16 @@
 # You Shall Pass: Dealing with the Zero-Gradient Problem in Predict and Optimize for Convex Optimization
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record three statement discrepancies identified while formalizing Grigorii Veviurko, Wendelin Böhmer, and Mathijs de Weerdt, *"You Shall Pass: Dealing with the Zero-Gradient Problem in Predict and Optimize for Convex Optimization"*, `arXiv:2307.16304v1`, together with compiling Lean 4 counterexamples under standard Lean axioms and the corresponding amended statements.
+The notes below record three statement discrepancies identified while formalizing Grigorii Veviurko, Wendelin Böhmer, and Mathijs de Weerdt, *"You Shall Pass: Dealing with the Zero-Gradient Problem in Predict and Optimize for Convex Optimization"*, `arXiv:2307.16304v2`, together with compiling Lean 4 counterexamples under standard Lean axioms and the corresponding amended statements.
 
 ---
 
 ### 1. Omission of Second-Order Sufficiency in Lemma 3.6
 
-- **Source location**: Section 3.1, Lemma 3.6 (`main.tex`, lines 230–239) in `arXiv:2307.16304v1`.
+- **Source location**: Section 3.1, Lemma 3.6 (`main.tex`, lines 230–239) in `arXiv:2307.16304v2`.
 - **Note**: Lemma 3.6 restates Theorem 2.1 of Fiacco (1976) (*"Sensitivity analysis for nonlinear programming using penalty methods"*, Mathematical Programming 10(1), 287–311) by asserting that under Assumptions 3.1–3.3 and strict complementary slackness ($\alpha_i(\hat{w}) > 0$ for all $i \in I(\hat{x})$), the Jacobian $\nabla_{\hat{w}} x^\ast(\hat{w})$ exists at $\hat{w}$ and each active multiplier $\alpha_i(\cdot)$ is continuous around $\hat{w}$. However, Theorem 2.1 of Fiacco (1976) additionally requires the **Second-Order Sufficient Condition (SOSC)** — that the Hessian of the Lagrangian $\nabla^2_{xx} L(\hat{x}, \hat{w}, \alpha)$ is strictly definite on the tangent space $\mathcal{N}(\hat{x})^\perp$ of the active constraints — as well as joint $C^2$ regularity of $f$ in $(x, w)$ and $C^2$ regularity of the active constraints $g_i$. Assumption 3.1 assumes only concavity of $x \mapsto f(x, w)$ ($\nabla^2_{xx} f \preceq 0$), which permits flat fourth-order behavior along $\mathcal{N}(\hat{x})^\perp$ even when $f(\cdot, w)$ is strictly concave and has a unique global maximizer for every $w$.
 - **Counterexample under standing assumptions**: Consider $n = 2$, $u = 1$, $l = 1$ (`EuclideanSpace ℝ (Fin 2)` and `EuclideanSpace ℝ (Fin 1)`), with objective
   $$f((x_0, x_1), w) = x_0 + w_0 x_1 - x_1^4$$
@@ -27,7 +29,7 @@ The notes below record three statement discrepancies identified while formalizin
 
 ### 2. Boundary Curvature in the Tangential Eigenvalues of Lemma 3.9 and Property 3.11
 
-- **Source location**: Section 3.2, Lemma 3.9 (`main.tex`, lines 288–295), Appendix A ("Proof of Lemma 6", referring to compiled Lemma 3.9; `main.tex`, lines 528–575), and Section 3.3, Property 3.11 (`main.tex`, lines 333–339) in `arXiv:2307.16304v1`.
+- **Source location**: Section 3.2, Lemma 3.9 (`main.tex`, lines 288–295), Appendix A ("Proof of Lemma 6", referring to compiled Lemma 3.9; `main.tex`, lines 528–575), and Section 3.3, Property 3.11 (`main.tex`, lines 333–339) in `arXiv:2307.16304v2`.
 - **Note**:
   - Lemma 3.9 states that under Assumptions 3.1–3.3 and strict complementary slackness for the quadratic programming problem $x^\ast_{\mathrm{QP}}(\hat{w}) = \arg\max_{x \in \mathcal{C}} -\|x - \hat{w}\|_2^2$, the Jacobian $\nabla_{\hat{w}} x^\ast_{\mathrm{QP}}(\hat{w})$ in a basis $\{n_i\}_{i \in I(\hat{x})} \cup \{e_j\}$ (where $\{e_j\}$ spans $\mathcal{N}(\hat{x})^\perp$) is diagonal with $|I(\hat{x})|$ zeros followed by $n - |I(\hat{x})|$ ones (i.e. $\nabla_{\hat{w}} x^\ast_{\mathrm{QP}}(\hat{w}) \Delta\hat{w} = \Delta\hat{w}$ for all $\Delta\hat{w} \perp \mathcal{N}(\hat{x})$). While the vanishing of $\nabla_{\hat{w}} x^\ast_{\mathrm{QP}}(\hat{w})$ on $\mathcal{N}(\hat{x})$ holds for all convex differentiable constraints (`qpSolution_eventually_const_along_gradientConeSpan`), the tangential action on $\mathcal{N}(\hat{x})^\perp$ equals the identity only when the active constraint boundary has zero second-order curvature on $\mathcal{N}(\hat{x})^\perp$ (for instance, when the active constraints are affine, as in all polyhedral feasible sets). When an active constraint $g_i$ has positive curvature on $\mathcal{N}(\hat{x})^\perp$, the tangential eigenvalues lie strictly in $(0, 1)$.
   - Consequently, in Property 3.11, where the locally smoothed feasible set $\mathcal{C}_r(\hat{x}, \hat{w}) = \{y \in \mathbb{R}^n \mid \|y - c\|_2 \le r\}$ is a Euclidean ball of finite radius $r > 0$, the exact Jacobian $\nabla_{\hat{w}} x^\ast_r(\hat{w})$ at $\hat{w} \neq \hat{x}$ in an orthogonal basis $\{e_1, e_2, \dots, e_n\}$ (with $e_1 = \nabla_x f_{\mathrm{QP}}(\hat{x}, \hat{w}) = 2(\hat{w} - \hat{x}) \neq 0$) is diagonal with first entry $0$ and remaining diagonal entries equal to
@@ -50,7 +52,7 @@ The notes below record three statement discrepancies identified while formalizin
 
 ### 3. Missing Square in the Orthogonal Projection Denominator in Algorithm 1
 
-- **Source location**: Section 3.4, Algorithm 1 (`main.tex`, line 369) in `arXiv:2307.16304v1`.
+- **Source location**: Section 3.4, Algorithm 1 (`main.tex`, line 369) in `arXiv:2307.16304v2`.
 - **Note**: Line 4 of Algorithm 1 defines the projection of the true gradient $f_x$ onto the smoothed null space $\mathbb{R} \cdot \hat{f}_x$ as
   $$f^0 \gets \hat{f}_x \frac{f_x^\top \hat{f}_x}{\|\hat{f}_x\|_2},$$
   with an unsquared Euclidean norm $\|\hat{f}_x\|_2$ in the denominator. When $\|\hat{f}_x\|_2 \neq 1$ and $\langle f_x, \hat{f}_x \rangle \neq 0$, the resulting residual $f_x - f^0$ is not orthogonal to $\hat{f}_x$: its inner product with $\hat{f}_x$ is $\langle f_x, \hat{f}_x \rangle (1 - \|\hat{f}_x\|_2) \neq 0$ (`Papers.arxiv_2307_16304.not_inner_unsquared_proj_eq_zero` in `Papers/arxiv_2307_16304/LocalSmoothing.lean`).
@@ -61,14 +63,14 @@ The notes below record three statement discrepancies identified while formalizin
 - **Title**: *You Shall Pass: Dealing with the Zero-Gradient Problem in Predict and Optimize for Convex Optimization*
 - **Author(s)**: Grigorii Veviurko, Wendelin Böhmer, Mathijs de Weerdt
 - **Copyright**: Copyright © 2023 Grigorii Veviurko, Wendelin Böhmer, Mathijs de Weerdt (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.16304 (`arXiv:2307.16304v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2307.16304 (`arXiv:2307.16304v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Mathematical Scope
 
-This directory contains a Lean 4 formalization of `arXiv:2307.16304v1`, which investigates the **zero-gradient phenomenon** in differentiable convex optimization within the Predict-and-Optimize (P&O) paradigm and introduces **quadratic programming (QP) approximation with local feasible-set smoothing** and **projection distance regularization**.
+This directory contains a Lean 4 formalization of `arXiv:2307.16304v2`, which investigates the **zero-gradient phenomenon** in differentiable convex optimization within the Predict-and-Optimize (P&O) paradigm and introduces **quadratic programming (QP) approximation with local feasible-set smoothing** and **projection distance regularization**.
 
 All mathematical definitions, standing assumptions, properties, lemmas, theorems, proofs (including Appendices A and B), and benchmark problem formulations (Section 4 and Appendix C) are formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorem axioms. The empirical neural-network training curves and runtime tables in Section 4 are numerical experiments rather than formal theorems; their mathematical objective functions, feasible sets, and regret metric are formalized in `Benchmarks.lean`.
 

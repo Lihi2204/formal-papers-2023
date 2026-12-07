@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Imre Fekete, Lajos Lóczi, "Linear multistep
-   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v1),
+   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v2),
    https://arxiv.org/abs/2307.01345. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Topology.MetricSpace.Bounded
 /-!
 # Linear Stability Analysis of LMM-RGRE Methods
 
-Formalization of Section 3 (`\label{seclinstab}`) of `arXiv:2307.01345v1`:
+Formalization of Section 3 (`\label{seclinstab}`) of `arXiv:2307.01345v2`:
 the regions of absolute stability $\mathcal{S}_{\mathrm{LMM}}$ and
 $\mathcal{S}_{\mathrm{RGRE}}^{[\ell]}$ on the scalar linear test equation $y'(t) = \lambda y(t)$,
 the two-sided stability-region sandwich inclusion (Lemma `\label{stabregionlemma}`),
@@ -69,7 +69,7 @@ $\mathcal{S}_{\mathrm{LMM}}$ is convex and contains $0$ (Lemma `\label{convexlem
 
 ## Source correspondence
 
-- `FL_ArXiv.tex` (`arXiv:2307.01345v1`,
+- `FL_ArXiv.tex` (`arXiv:2307.01345v2`,
   Section `\label{seclinstab}`):
   - Definition of $\mathcal{S}_{\mathrm{RGRE}}^{[\ell]}$ (`FL_ArXiv.tex:284-288`):
     `IsTestEqSeq`, `lmmStabilityRegion`, `rgreStabilityRegion`.

@@ -1,5 +1,7 @@
 # A New Inexact Gradient Descent Method with Applications to Nonsmooth Convex Optimization
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pham Duy Khanh, Boris S. Mordukhovich, and Dat Ba Tran,
 *A New Inexact Gradient Descent Method with Applications to Nonsmooth Convex Optimization*
 (`arXiv:2303.08785`), placed entirely inside `namespace Papers.arxiv_2303_08785`.
@@ -9,7 +11,7 @@ Lean 4 formalization of Pham Duy Khanh, Boris S. Mordukhovich, and Dat Ba Tran,
 - **Title**: *A New Inexact Gradient Descent Method with Applications to Nonsmooth Convex Optimization*
 - **Author(s)**: Pham Duy Khanh, Boris S. Mordukhovich, Dat Ba Tran
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2303.08785 (`arXiv:2303.08785`); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2303.08785 (`arXiv:2303.08785v2`); arXiv math.OC
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jake Roth, Ying Cui, "On $O(n)$ Algorithms
-   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v1),
+   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v2),
    https://arxiv.org/abs/2310.07224, DOI: https://doi.org/10.1007/s12532-024-00273-9. Original
    paper Copyright (c) 2024 Jake Roth, Ying Cui, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Order.Prod.Lex.Basic
 Equivalent primal, Rockafellar–Uryasev lifted, unsorted polyhedral, and sorted isotonic LCP
 formulations of Euclidean projection onto the top-$k$-sum sublevel set from Section 2 of Jake Roth
 and Ying Cui, *On $O(n)$ Algorithms for Projection onto the Top-$k$-sum Constraint*
-(`arXiv:2310.07224v1`):
+(`arXiv:2310.07224v2`):
 
 1. **Euclidean rearrangement inequality and order preservation**: inner-product rearrangement bound
    `inner_le_inner_sortedVec` with exact simultaneous-sorting equality characterization
@@ -64,7 +64,7 @@ and Ying Cui, *On $O(n)$ Algorithms for Projection onto the Top-$k$-sum Constrai
 
 ## Source correspondence
 
-Read against `topksum.tex` (`arXiv:2310.07224v1`):
+Read against `topksum.tex` (`arXiv:2310.07224v2`):
 
 - Section 2.1, Rockafellar–Uryasev formulation:
   `IsRUFeasible`, `mem_topKSumBall_iff_exists_isRUFeasible`, `isMinOn_ruFeasible_iff`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoav Kolumbus, Menahem Levy, Noam Nisan,
    "Asynchronous Proportional Response Dynamics in Markets with Adversarial Scheduling",
-   arXiv:2307.04108 (v1), https://arxiv.org/abs/2307.04108. Original paper copyright (c) 2023
+   arXiv:2307.04108 (v2), https://arxiv.org/abs/2307.04108. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Topology.Compactness.Compact
 # The Associated Game: Exact Potential, Concavity, and Variational Optimality
 
 This module formalizes the exact-potential, concavity, and first-order variational foundations of
-Section 3 and Appendix A of Kolumbus, Levy, and Nisan (`arXiv:2307.04108v1`) under standard Lean
+Section 3 and Appendix A of Kolumbus, Levy, and Nisan (`arXiv:2307.04108v2`) under standard Lean
 axioms:
 
 - **Exact potential, continuity, and compactness**: `potentialPhi` is an exact potential for

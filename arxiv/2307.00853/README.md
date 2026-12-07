@@ -1,5 +1,7 @@
 # Short Flip Sequences to Untangle Segments in the Plane (`arXiv:2307.00853`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of all **8 lemmas and 9 theorems**
 (17 results total) from Guilherme D. da Fonseca, Yan Gerard, and Bastien Rivier,
 *Short Flip Sequences to Untangle Segments in the Plane* (`arXiv:2307.00853`),
@@ -11,7 +13,7 @@ in `namespace Papers.arxiv_2307_00853`.
 - **Title**: *Short Flip Sequences to Untangle Segments in the Plane*
 - **Author(s)**: Guilherme D. da Fonseca, Yan Gerard, Bastien Rivier
 - **Copyright**: \Copyright{Guilherme D. da Fonseca, Yan Gerard, and Bastien Rivier}
-- **Source**: https://arxiv.org/abs/2307.00853 (`arXiv:2307.00853`)
+- **Source**: https://arxiv.org/abs/2307.00853 (`arXiv:2307.00853v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

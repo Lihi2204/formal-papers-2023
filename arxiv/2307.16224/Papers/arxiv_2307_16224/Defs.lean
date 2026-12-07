@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.GroupTheory.PGroup
 
 This module formalizes the foundational subgroup invariance predicates, socle/hull operators,
 simplicity classes, and isomorphism-class group properties introduced in Section 1 and
-Subsection 2.3 of Chekhlov and Danchev (`arXiv:2307.16224`):
+Subsection 2.3 of Chekhlov and Danchev (`arXiv:2307.16224v1`):
 
 - Fully invariant (`IsFullyInvariant`) and strongly invariant (`IsStronglyInvariant`) additive
   subgroups, together with their relationship to Mathlib's `AddSubgroup.Characteristic`.
@@ -51,7 +51,7 @@ Subsection 2.3 of Chekhlov and Danchev (`arXiv:2307.16224`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
+- `main.tex` (`arXiv:2307.16224v1`):
   - Section 1 (pp. 1–3): `IsFullyInvariant`, `IsStronglyInvariant`, `homSubgroup`, `aSocle`,
     `IsPureSubgroup`, `IsPrimePure`, `IsFISimple`, `IsCSimple`, `IsSISimple`
   - Section 1, Definition 1: `IsIFI`
@@ -71,7 +71,7 @@ None.
 
 open scoped DirectSum Pointwise
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_16224
 
@@ -83,7 +83,7 @@ variable {G : Type*} [AddCommGroup G]
 
 /-- An additive subgroup $F \le G$ is *fully invariant* (an fi-subgroup) if $\phi(F) \subseteq F$
 for every additive endomorphism $\phi : G \to^+ G$. -/
-def IsFullyInvariant (F : AddSubgroup G) : Prop :=
+@[expose] def IsFullyInvariant (F : AddSubgroup G) : Prop :=
   ∀ φ : G →+ G, F.map φ ≤ F
 
 /-- Definitional characterization of `IsFullyInvariant`. -/
@@ -100,7 +100,7 @@ theorem isFullyInvariant_iff (F : AddSubgroup G) :
 
 /-- An additive subgroup $S \le G$ is *strongly invariant* (an si-subgroup) if
 $\psi(S) \subseteq S$ for every additive homomorphism $\psi : S \to^+ G$. -/
-def IsStronglyInvariant (S : AddSubgroup G) : Prop :=
+@[expose] def IsStronglyInvariant (S : AddSubgroup G) : Prop :=
   ∀ ψ : S →+ G, ψ.range ≤ S
 
 /-- Definitional characterization of `IsStronglyInvariant`. -/
@@ -155,7 +155,7 @@ theorem isFullyInvariant_top : IsFullyInvariant (⊤ : AddSubgroup G) :=
 
 /-- The subgroup $\mathrm{Hom}(F, G)F = \sum_{\varphi \in \mathrm{Hom}(F, G)} \varphi(F)$ generated
 by all homomorphic images of $F$ in $G$. -/
-def homSubgroup (F : AddSubgroup G) : AddSubgroup G :=
+@[expose] def homSubgroup (F : AddSubgroup G) : AddSubgroup G :=
   ⨆ φ : F →+ G, φ.range
 
 /-- Definitional formula for `homSubgroup`. -/
@@ -214,7 +214,7 @@ theorem homSubgroup_ne_bot {F : AddSubgroup G} (hF : F ≠ ⊥) : homSubgroup F 
   fun h ↦ hF (eq_bot_iff.mpr (h ▸ le_homSubgroup F))
 
 /-- The $A$-socle $S_A(B) = \sum_{f \in \mathrm{Hom}(A, B)} \mathrm{im}(f)$ of $B$. -/
-def aSocle (A B : Type*) [AddCommGroup A] [AddCommGroup B] : AddSubgroup B :=
+@[expose] def aSocle (A B : Type*) [AddCommGroup A] [AddCommGroup B] : AddSubgroup B :=
   ⨆ f : A →+ B, f.range
 
 /-- Definitional formula for `aSocle`. -/
@@ -275,7 +275,7 @@ theorem IsFullyInvariant.map_addEquiv {H : Type*} [AddCommGroup H] (e : G ≃+ H
 /-- An additive subgroup $H \le G$ is *pure* if $nG \cap H = nH$ for every positive integer $n$,
 i.e., whenever $n \cdot g \in H$ for $n \ge 1$ and $g \in G$, there exists $h \in H$ with
 $n \cdot h = n \cdot g$. -/
-def IsPureSubgroup (H : AddSubgroup G) : Prop :=
+@[expose] def IsPureSubgroup (H : AddSubgroup G) : Prop :=
   ∀ (n : ℕ), 0 < n → ∀ g : G, n • g ∈ H → ∃ h ∈ H, n • h = n • g
 
 /-- For a torsion-free group $G$, $H \le G$ is pure if and only if its division closure
@@ -298,7 +298,7 @@ theorem isPureSubgroup_iff_divisionSubgroup_eq [hG : IsAddTorsionFree G] (H : Ad
 
 /-- For a prime $p$, an additive subgroup $H \le G$ is *$p$-pure* if whenever $p \cdot g \in H$,
 there exists $h \in H$ with $p \cdot h = p \cdot g$. -/
-def IsPrimePure (p : ℕ) (H : AddSubgroup G) : Prop :=
+@[expose] def IsPrimePure (p : ℕ) (H : AddSubgroup G) : Prop :=
   ∀ g : G, p • g ∈ H → ∃ h ∈ H, p • h = p • g
 
 /-- In a torsion-free group $G$, $H$ is $p$-pure iff $p \cdot g \in H \implies g \in H$. -/
@@ -346,7 +346,7 @@ section ClassicalFullyInvariantSubgroups
 variable (G : Type*) [AddCommGroup G]
 
 /-- The $n$-th multiple subgroup $nG = \{n \cdot g \mid g \in G\}$ of $G$. -/
-def nsmulSubgroup (n : ℕ) : AddSubgroup G :=
+@[expose] def nsmulSubgroup (n : ℕ) : AddSubgroup G :=
   (nsmulAddMonoidHom n : G →+ G).range
 
 /-- Membership in `nsmulSubgroup G n`. -/
@@ -362,7 +362,7 @@ theorem isFullyInvariant_nsmulSubgroup (n : ℕ) : IsFullyInvariant (nsmulSubgro
   exact ⟨φ g, by simp [map_nsmul]⟩
 
 /-- The $n$-torsion socle $G[n] = \{g \in G \mid n \cdot g = 0\}$ of $G$. -/
-def nsmulKerSubgroup (n : ℕ) : AddSubgroup G :=
+@[expose] def nsmulKerSubgroup (n : ℕ) : AddSubgroup G :=
   (nsmulAddMonoidHom n : G →+ G).ker
 
 /-- Membership in `nsmulKerSubgroup G n`. -/
@@ -406,33 +406,33 @@ variable (G : Type*) [AddCommGroup G]
 
 /-- A non-zero group $G$ has *only trivial fully invariant subgroups* (is *fi-simple*) if
 `⊥` and `⊤` are its only fully invariant subgroups. -/
-def IsFISimple : Prop :=
+@[expose] def IsFISimple : Prop :=
   Nontrivial G ∧ ∀ F : AddSubgroup G, IsFullyInvariant F → F = ⊥ ∨ F = ⊤
 
 /-- A non-zero group $G$ has *only trivial characteristic subgroups* (is *c-simple*) if
 `⊥` and `⊤` are its only characteristic subgroups. -/
-def IsCSimple : Prop :=
+@[expose] def IsCSimple : Prop :=
   Nontrivial G ∧ ∀ F : AddSubgroup G, F.Characteristic → F = ⊥ ∨ F = ⊤
 
 /-- A non-zero group $G$ has *only trivial strongly invariant subgroups* (is *si-simple*) if
 `⊥` and `⊤` are its only strongly invariant subgroups. -/
-def IsSISimple : Prop :=
+@[expose] def IsSISimple : Prop :=
   Nontrivial G ∧ ∀ S : AddSubgroup G, IsStronglyInvariant S → S = ⊥ ∨ S = ⊤
 
 /-- A non-zero torsion-free group $G$ is *strongly irreducible* (or *s-irreducible*) if it has no
 proper non-zero pure strongly invariant subgroups. -/
-def IsStronglyIrreducible : Prop :=
+@[expose] def IsStronglyIrreducible : Prop :=
   Nontrivial G ∧ IsAddTorsionFree G ∧
     ∀ S : AddSubgroup G, IsPureSubgroup S → IsStronglyInvariant S → S = ⊥ ∨ S = ⊤
 
 /-- A group $G$ is *mixed* if it is neither a torsion group nor a torsion-free group. -/
-def IsMixed : Prop :=
+@[expose] def IsMixed : Prop :=
   ¬ IsAddTorsion G ∧ ¬ IsAddTorsionFree G
 
 /-- Definition 1: A non-zero group $G$ is an *IFI-group* if either it has only trivial fully
 invariant subgroups, or all its non-trivial (proper non-zero) fully invariant subgroups are
 isomorphic. -/
-def IsIFI : Prop :=
+@[expose] def IsIFI : Prop :=
   Nontrivial G ∧ ∀ F₁ F₂ : AddSubgroup G,
     IsFullyInvariant F₁ → F₁ ≠ ⊥ → F₁ ≠ ⊤ →
     IsFullyInvariant F₂ → F₂ ≠ ⊥ → F₂ ≠ ⊤ →
@@ -440,7 +440,7 @@ def IsIFI : Prop :=
 
 /-- Definition 2: A non-zero group $G$ is an *IC-group* if either it has only trivial
 characteristic subgroups, or all its non-trivial characteristic subgroups are isomorphic. -/
-def IsIC : Prop :=
+@[expose] def IsIC : Prop :=
   Nontrivial G ∧ ∀ F₁ F₂ : AddSubgroup G,
     F₁.Characteristic → F₁ ≠ ⊥ → F₁ ≠ ⊤ →
     F₂.Characteristic → F₂ ≠ ⊥ → F₂ ≠ ⊤ →
@@ -448,7 +448,7 @@ def IsIC : Prop :=
 
 /-- Definition 3: A non-zero group $G$ is a *strongly IFI-group* if either it has only trivial
 fully invariant subgroups, or all its non-zero fully invariant subgroups are isomorphic. -/
-def IsStronglyIFI : Prop :=
+@[expose] def IsStronglyIFI : Prop :=
   Nontrivial G ∧ ∀ F₁ F₂ : AddSubgroup G,
     IsFullyInvariant F₁ → F₁ ≠ ⊥ →
     IsFullyInvariant F₂ → F₂ ≠ ⊥ →
@@ -456,7 +456,7 @@ def IsStronglyIFI : Prop :=
 
 /-- Definition 4: A non-zero group $G$ is a *strongly IC-group* if either it has only trivial
 characteristic subgroups, or all its non-zero characteristic subgroups are isomorphic. -/
-def IsStronglyIC : Prop :=
+@[expose] def IsStronglyIC : Prop :=
   Nontrivial G ∧ ∀ F₁ F₂ : AddSubgroup G,
     F₁.Characteristic → F₁ ≠ ⊥ →
     F₂.Characteristic → F₂ ≠ ⊥ →
@@ -465,7 +465,7 @@ def IsStronglyIC : Prop :=
 /-- Definition 5: A non-zero group $G$ is an *ISI-group* if either it has only trivial strongly
 invariant subgroups, or all its non-trivial (proper non-zero) strongly invariant subgroups are
 isomorphic. -/
-def IsISI : Prop :=
+@[expose] def IsISI : Prop :=
   Nontrivial G ∧ ∀ S₁ S₂ : AddSubgroup G,
     IsStronglyInvariant S₁ → S₁ ≠ ⊥ → S₁ ≠ ⊤ →
     IsStronglyInvariant S₂ → S₂ ≠ ⊥ → S₂ ≠ ⊤ →
@@ -473,7 +473,7 @@ def IsISI : Prop :=
 
 /-- Definition 6: A non-zero group $G$ is a *strongly ISI-group* if either it has only trivial
 strongly invariant subgroups, or all its non-zero strongly invariant subgroups are isomorphic. -/
-def IsStronglyISI : Prop :=
+@[expose] def IsStronglyISI : Prop :=
   Nontrivial G ∧ ∀ S₁ S₂ : AddSubgroup G,
     IsStronglyInvariant S₁ → S₁ ≠ ⊥ →
     IsStronglyInvariant S₂ → S₂ ≠ ⊥ →
@@ -481,7 +481,7 @@ def IsStronglyISI : Prop :=
 
 /-- Subsection 2.3: A group $G$ is a *weakly ISI-group* if it has a proper strongly invariant
 subgroup $S \ne \top$ isomorphic to $G$. -/
-def IsWeaklyISI : Prop :=
+@[expose] def IsWeaklyISI : Prop :=
   ∃ S : AddSubgroup G, IsStronglyInvariant S ∧ S ≠ ⊤ ∧ Nonempty (S ≃+ G)
 
 variable {G}
@@ -636,6 +636,7 @@ variable {G : Type*} [AddCommGroup G]
 
 /-- Canonical additive equivalence $A \times B \simeq^+ G$ from a direct-sum decomposition
 `IsCompl A B` of additive subgroups of an additive commutative group. -/
+@[expose]
 noncomputable def addProdEquivOfIsCompl {A B : AddSubgroup G} (hAB : IsCompl A B) : A × B ≃+ G where
   toFun p := (p.1 : G) + (p.2 : G)
   invFun g :=

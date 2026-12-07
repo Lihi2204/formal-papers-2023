@@ -19,10 +19,10 @@ import Mathlib.Topology.Compactness.Compact
 /-!
 # Prescribed-Geodesic Metric on Convex Polygons in the Unit Disk
 
-Formalizes the directional cross-ratio pseudometrics $d_\theta$ (Eq. `\ref{starTHETA}`,
-Lemma `\ref{dTHETA}`), the weighted boundary set $\Theta$ (Definition `\ref{defd}`), the
-weighted metric $d(x, y) = \sum_i w_i d_{\theta_i}(x, y)$ (Proposition `\ref{6one}`), and
-topological equivalence with the Euclidean subspace topology on $P$ (Proposition `\ref{equivTOP}`)
+Formalizes the directional cross-ratio pseudometrics $d_\theta$ (Eq. (4),
+Lemma 4), the weighted boundary set $\Theta$ (Definition 5), the
+weighted metric $d(x, y) = \sum_i w_i d_{\theta_i}(x, y)$ (Proposition 6), and
+topological equivalence with the Euclidean subspace topology on $P$ (Proposition 7)
 from Section 3 of Charalampos Charitos, Ioannis Papadoperakis, and Georgios Tsapogas,
 *Geometries on Polygons in the unit disc* (`arXiv:2311.05968`), under standard Lean axioms.
 
@@ -217,7 +217,7 @@ private lemma tendsto_arcCrossRatioDist_atTop_of_tendsto_endpoint {ι : Type*} {
     rw [arcCrossRatioDist_symm, arcCrossRatioDist_eq_log_boundaryCrossRatio (hw n) hx hθ hxw,
       boundaryCrossRatio_def, hηx_ξ, hξx_η, (harc_end n).1, (harc_end n).2]
 
-/-! ### 2. Directional Pseudometric `d_θ` (Eq. `\ref{starTHETA}`, Lemma `\ref{dTHETA}`) -/
+/-! ### 2. Directional Pseudometric `d_θ` (Eq. (4), Lemma 4) -/
 
 namespace ConvexPolygonInDisk
 
@@ -234,38 +234,39 @@ private lemma projPt_mem_openCwArc_supports (P : ConvexPolygonInDisk 𝒞) (θ :
 
 /-- The directional pseudometric $d_\theta(x, y)$ on $P$ defined by the boundary logarithmic
 cross-ratio relative to the supporting points $(g_2(\theta), g_1(\theta)) = (\eta_\theta,
-\xi_\theta)$ (Eq. `\ref{starTHETA}` of `arXiv:2311.05968`). -/
+\xi_\theta)$ (Eq. (4) of `arXiv:2311.05968`). -/
 noncomputable def thetaPseudoDist (P : ConvexPolygonInDisk 𝒞) (θ : CirclePt)
     (x y : DiskPt) : ℝ :=
   arcCrossRatioDist θ (P.supportLeft θ) (P.supportRight θ) (𝒞.projPt x θ) (𝒞.projPt y θ)
 
 theorem thetaPseudoDist_def (P : ConvexPolygonInDisk 𝒞) (θ : CirclePt) (x y : DiskPt) :
     P.thetaPseudoDist θ x y =
-      arcCrossRatioDist θ (P.supportLeft θ) (P.supportRight θ) (𝒞.projPt x θ) (𝒞.projPt y θ) := by
-  rfl
+      arcCrossRatioDist θ (P.supportLeft θ) (P.supportRight θ)
+        (𝒞.projPt x θ) (𝒞.projPt y θ) := by rfl
 
 /-- Nonnegativity of the directional pseudometric $d_\theta$. -/
 theorem thetaPseudoDist_nonneg (P : ConvexPolygonInDisk 𝒞) (θ : CirclePt) (x y : DiskPt) :
     0 ≤ P.thetaPseudoDist θ x y :=
-  arcCrossRatioDist_nonneg _ _ _ _ _
+  arcCrossRatioDist_nonneg θ (P.supportLeft θ) (P.supportRight θ) (𝒞.projPt x θ) (𝒞.projPt y θ)
 
 /-- Vanishing on the diagonal of $d_\theta$. -/
 @[simp]
 theorem thetaPseudoDist_self (P : ConvexPolygonInDisk 𝒞) (θ : CirclePt) (x : DiskPt) :
     P.thetaPseudoDist θ x x = 0 :=
-  arcCrossRatioDist_self _ _ _ _
+  arcCrossRatioDist_self θ (P.supportLeft θ) (P.supportRight θ) (𝒞.projPt x θ)
 
-/-- Symmetry of $d_\theta$ (Lemma `\ref{dTHETA}`). -/
+/-- Symmetry of $d_\theta$ (Lemma 4). -/
 theorem thetaPseudoDist_symm (P : ConvexPolygonInDisk 𝒞) (θ : CirclePt) (x y : DiskPt) :
     P.thetaPseudoDist θ x y = P.thetaPseudoDist θ y x :=
-  arcCrossRatioDist_symm _ _ _ _ _
+  arcCrossRatioDist_symm θ (P.supportLeft θ) (P.supportRight θ) (𝒞.projPt x θ) (𝒞.projPt y θ)
 
-/-- Triangle inequality for $d_\theta$ (Lemma `\ref{dTHETA}`). -/
+/-- Triangle inequality for $d_\theta$ (Lemma 4). -/
 theorem thetaPseudoDist_triangle (P : ConvexPolygonInDisk 𝒞) (θ : CirclePt) (x y z : DiskPt) :
-    P.thetaPseudoDist θ x y ≤ P.thetaPseudoDist θ x z + P.thetaPseudoDist θ z y :=
-  arcCrossRatioDist_triangle _ _ _
+    P.thetaPseudoDist θ x y ≤ P.thetaPseudoDist θ x z + P.thetaPseudoDist θ z y := by
+  rw [P.thetaPseudoDist_def, P.thetaPseudoDist_def, P.thetaPseudoDist_def]
+  exact arcCrossRatioDist_triangle _ _ _
 
-/-- Explicit cross-ratio logarithm formula matching Eq. `\ref{starTHETA}` when $x_\theta$ lies
+/-- Explicit cross-ratio logarithm formula matching Eq. (4) when $x_\theta$ lies
 clockwise between $y_\theta$ and $\xi_\theta = g_1(\theta)$. -/
 theorem thetaPseudoDist_eq_log_boundaryCrossRatio (P : ConvexPolygonInDisk 𝒞) (θ : CirclePt)
     {x y : DiskPt} (hx : x.1 ∈ P.carrier) (hy : y.1 ∈ P.carrier)
@@ -316,7 +317,7 @@ theorem projPt_eq_iff_eq_or_mem_endpoints (𝒞 : CurveSystem) (θ : CirclePt) (
         exact hx'.trans hy'.symm
 
 /-- For $x, y \in P$, $d_\theta(x, y) = 0$ if and only if $x_\theta = y_\theta$ (equivalently
-$x = y$ or $\theta$ is an endpoint of $c_{xy}$, Eq. `\ref{xytheta}`). -/
+$x = y$ or $\theta$ is an endpoint of $c_{xy}$, Eq. (5)). -/
 theorem thetaPseudoDist_eq_zero_iff (P : ConvexPolygonInDisk 𝒞) (θ : CirclePt)
     {x y : DiskPt} (hx : x.1 ∈ P.carrier) (hy : y.1 ∈ P.carrier) :
     P.thetaPseudoDist θ x y = 0 ↔ 𝒞.projPt x θ = 𝒞.projPt y θ := by
@@ -324,7 +325,7 @@ theorem thetaPseudoDist_eq_zero_iff (P : ConvexPolygonInDisk 𝒞) (θ : CircleP
   obtain ⟨hy_arc, _⟩ := P.projPt_mem_openCwArc_supports θ hy
   exact arcCrossRatioDist_eq_zero_iff hx_arc hy_arc hθ_not
 
-/-- Equivalent form of Eq. `\ref{xytheta}`: $d_\theta(x, y) = 0$ iff $x = y$ or $\theta$ is an
+/-- Equivalent form of Eq. (5): $d_\theta(x, y) = 0$ iff $x = y$ or $\theta$ is an
 endpoint of $c_{xy}$. -/
 theorem thetaPseudoDist_eq_zero_iff_eq_or_mem_endpoints (P : ConvexPolygonInDisk 𝒞) (θ : CirclePt)
     {x y : DiskPt} (hx : x.1 ∈ P.carrier) (hy : y.1 ∈ P.carrier) :
@@ -344,7 +345,7 @@ theorem thetaPseudoDist_pos_of_ne_of_not_endpoint (P : ConvexPolygonInDisk 𝒞)
   · exact hθ hmem
 
 /-- Additivity of $d_\theta$ along $\mathcal{C}$-segments in $P$
-(Eqs. `\ref{triangleequality}` and `\ref{sumequality}`). -/
+(Eqs. (6) and (13)). -/
 theorem thetaPseudoDist_add_of_mem_seg (P : ConvexPolygonInDisk 𝒞) (θ : CirclePt)
     {x y z : DiskPt} (hx : x.1 ∈ P.carrier) (hy : y.1 ∈ P.carrier) (hz : z.1 ∈ 𝒞.seg x y) :
     P.thetaPseudoDist θ x z + P.thetaPseudoDist θ z y = P.thetaPseudoDist θ x y := by
@@ -524,11 +525,11 @@ theorem tendsto_thetaPseudoDist_atTop_of_tendsto_sideSeg {ι : Type*} {l : Filte
 
 end ConvexPolygonInDisk
 
-/-! ### 3. Weighted Boundary Sets (Definition `\ref{defd}`) -/
+/-! ### 3. Weighted Boundary Sets (Definition 5) -/
 
 /-- A countable dense subset $\Theta = \{\theta_i \mid i \in \mathbb{N}\} \subset
 \partial\mathbb{D}^2$ containing the endpoints of every side line of $P$, equipped with positive
-summable weights $w_i > 0$ (Definition `\ref{defd}` of `arXiv:2311.05968`). -/
+summable weights $w_i > 0$ (Definition 5 of `arXiv:2311.05968`). -/
 structure WeightedBoundarySet {𝒞 : CurveSystem} (P : ConvexPolygonInDisk 𝒞) where
   /-- Enumeration of the dense boundary subset $\Theta$. -/
   theta : ℕ → CirclePt
@@ -607,7 +608,7 @@ theorem toCarrier_val (x : PolyPoint P W) : x.toCarrier.1 = x.val := by rfl
 end PolyPoint
 
 /-- The weighted cross-ratio metric $d(x, y) = \sum_{i=0}^\infty w_i d_{\theta_i}(x, y)$ on $P$
-(Definition `\ref{defd}` of `arXiv:2311.05968`). -/
+(Definition 5 of `arXiv:2311.05968`). -/
 noncomputable def polyDist {𝒞 : CurveSystem} {P : ConvexPolygonInDisk 𝒞}
     {W : WeightedBoundarySet P} (x y : PolyPoint P W) : ℝ :=
   ∑' i : ℕ, W.weight i * P.thetaPseudoDist (W.theta i) x.toDiskPt y.toDiskPt
@@ -621,7 +622,7 @@ theorem polyDist_def {𝒞 : CurveSystem} {P : ConvexPolygonInDisk 𝒞}
 private lemma compactSpace_circlePt' : CompactSpace CirclePt :=
   isCompact_iff_compactSpace.mp (isCompact_sphere (0 : ℂ) 1)
 
-/-- Summability of the weighted series defining `polyDist` (Definition `\ref{defd}`). -/
+/-- Summability of the weighted series defining `polyDist` (Definition 5). -/
 theorem summable_polyDistTerm {𝒞 : CurveSystem} {P : ConvexPolygonInDisk 𝒞}
     {W : WeightedBoundarySet P} (x y : PolyPoint P W) :
     Summable (fun i : ℕ ↦ W.weight i * P.thetaPseudoDist (W.theta i) x.toDiskPt y.toDiskPt) := by
@@ -688,7 +689,7 @@ private lemma eq_of_polyDist_eq_zero {𝒞 : CurveSystem} {P : ConvexPolygonInDi
   have hle := weight_mul_thetaPseudoDist_le_polyDist k x y
   linarith [mul_pos (W.weight_pos k) hpos]
 
-/-- Proposition `\ref{6one}` of `arXiv:2311.05968`: $(P, d)$ is a metric space. -/
+/-- Proposition 6 of `arXiv:2311.05968`: $(P, d)$ is a metric space. -/
 noncomputable instance instMetricSpacePolyPoint {𝒞 : CurveSystem} {P : ConvexPolygonInDisk 𝒞}
     {W : WeightedBoundarySet P} : MetricSpace (PolyPoint P W) where
   dist := polyDist
@@ -858,7 +859,7 @@ private lemma continuous_polyPoint_val {𝒞 : CurveSystem} {P : ConvexPolygonIn
     obtain ⟨n, h1, h2⟩ := (hgt1.and hlt1).exists
     linarith
 
-/-- Proposition `\ref{equivTOP}` of `arXiv:2311.05968`: the metric topology on $(P, d)$ is
+/-- Proposition 7 of `arXiv:2311.05968`: the metric topology on $(P, d)$ is
 homeomorphic to the Euclidean subspace topology on $P \subset \mathbb{C}$. -/
 noncomputable def polyPointHomeomorph {𝒞 : CurveSystem} (P : ConvexPolygonInDisk 𝒞)
     (W : WeightedBoundarySet P) : PolyPoint P W ≃ₜ ↥P.carrier where

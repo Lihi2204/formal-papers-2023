@@ -65,7 +65,7 @@ $\hat{\boldsymbol{\rho}}(0) = (\Gamma + \mathrm{i}\hat{P}_L\hat{Q}_L^{-1})
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_00271
 
@@ -79,7 +79,7 @@ variable {n : Type*} [Fintype n]
 
 /-- Companion-form $2n \times 2n$ block generator matrix
 $B = \begin{pmatrix} O_n & I_n \\ -(U + \Gamma^2) & O_n \end{pmatrix}$ (`eq:ode2`). -/
-def companionGen [DecidableEq n] (U Γ : Matrix n n ℂ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
+@[expose] def companionGen [DecidableEq n] (U Γ : Matrix n n ℂ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
   Matrix.fromBlocks 0 1 (-(U + Γ ^ 2)) 0
 
 /-- Definitional expansion of `companionGen`. -/
@@ -88,7 +88,7 @@ lemma companionGen_def [DecidableEq n] (U Γ : Matrix n n ℂ) :
 
 /-- Companion-form state vector $\mathbf{y}(z) = \begin{pmatrix} \mathbf{c}(z) \\
 \frac{\mathrm{d}}{\mathrm{d}z}\mathbf{c}(z) \end{pmatrix} \in \mathbb{C}^{n \oplus n}$. -/
-noncomputable def companionState (c : ℝ → n → ℂ) (z : ℝ) : n ⊕ n → ℂ :=
+@[expose] noncomputable def companionState (c : ℝ → n → ℂ) (z : ℝ) : n ⊕ n → ℂ :=
   Sum.elim (c z) (deriv c z)
 
 omit [Fintype n] in
@@ -148,7 +148,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 $S = \begin{pmatrix} \Gamma & -\mathrm{i}I_n \\ \Gamma & \mathrm{i}I_n \end{pmatrix}$
 mapping companion coordinates $\mathbf{y}(z)$ to wave coordinates
 $(\boldsymbol{\tau}(z), \boldsymbol{\rho}(z))^\top$. -/
-def waveToCompanionTransform (Γ : Matrix n n ℂ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
+@[expose] def waveToCompanionTransform (Γ : Matrix n n ℂ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
   Matrix.fromBlocks Γ ((-I) • (1 : Matrix n n ℂ)) Γ (I • (1 : Matrix n n ℂ))
 
 omit [Fintype n] in
@@ -161,7 +161,8 @@ lemma waveToCompanionTransform_def (Γ : Matrix n n ℂ) :
 $S^{-1} = \begin{pmatrix} \frac{1}{2}\Gamma^{-1} & \frac{1}{2}\Gamma^{-1} \\
 \frac{\mathrm{i}}{2}I_n & -\frac{\mathrm{i}}{2}I_n \end{pmatrix}$ of `waveToCompanionTransform`
 when $\Gamma$ is invertible. -/
-noncomputable def waveToCompanionTransformInv (Γ : Matrix n n ℂ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
+@[expose] noncomputable def waveToCompanionTransformInv (Γ : Matrix n n ℂ) :
+    Matrix (n ⊕ n) (n ⊕ n) ℂ :=
   Matrix.fromBlocks ((1 / 2 : ℂ) • Γ⁻¹) ((1 / 2 : ℂ) • Γ⁻¹)
     ((I / 2) • (1 : Matrix n n ℂ)) (-(I / 2) • (1 : Matrix n n ℂ))
 
@@ -301,7 +302,7 @@ section EconomicalMatrixODE
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Rectangular $2n \times n$ upper-identity block $\begin{pmatrix} I_n \\ O_n \end{pmatrix}$. -/
-def topIdentityBlock : Matrix (n ⊕ n) n ℂ :=
+@[expose] def topIdentityBlock : Matrix (n ⊕ n) n ℂ :=
   Matrix.of fun i j ↦ match i with
     | Sum.inl r => (1 : Matrix n n ℂ) r j
     | Sum.inr _ => 0
@@ -326,7 +327,7 @@ lemma topIdentityBlock_inr (r j : n) :
 
 /-- Economical $2n \times n$ initial matrix $Z(z_e) = S^{-1}\begin{pmatrix} I_n \\ O_n
 \end{pmatrix}$ (`eq:mateq2`). -/
-noncomputable def economicalInitBasis (Γ : Matrix n n ℂ) : Matrix (n ⊕ n) n ℂ :=
+@[expose] noncomputable def economicalInitBasis (Γ : Matrix n n ℂ) : Matrix (n ⊕ n) n ℂ :=
   waveToCompanionTransformInv Γ * topIdentityBlock
 
 /-- Definitional expansion of `economicalInitBasis`. -/
@@ -356,7 +357,7 @@ theorem economical_reduce_from_fundamental (Γ : Matrix n n ℂ)
   rw [economicalInitBasis_def, Matrix.mul_assoc, Matrix.mul_assoc]
 
 /-- Upper $n \times n$ block $\hat{Q}$ of a $2n \times n$ matrix $\hat{Z}$. -/
-def economicalUpperBlock (ZHat : Matrix (n ⊕ n) n ℂ) : Matrix n n ℂ :=
+@[expose] def economicalUpperBlock (ZHat : Matrix (n ⊕ n) n ℂ) : Matrix n n ℂ :=
   ZHat.submatrix Sum.inl id
 
 omit [Fintype n] [DecidableEq n] in
@@ -370,7 +371,7 @@ lemma economicalUpperBlock_apply (ZHat : Matrix (n ⊕ n) n ℂ) (i j : n) :
     economicalUpperBlock ZHat i j = ZHat (Sum.inl i) j := rfl
 
 /-- Lower $n \times n$ block $\hat{P}$ of a $2n \times n$ matrix $\hat{Z}$. -/
-def economicalLowerBlock (ZHat : Matrix (n ⊕ n) n ℂ) : Matrix n n ℂ :=
+@[expose] def economicalLowerBlock (ZHat : Matrix (n ⊕ n) n ℂ) : Matrix n n ℂ :=
   ZHat.submatrix Sum.inr id
 
 omit [Fintype n] [DecidableEq n] in

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yogesh J. Bagul, "Stringent bounds for the
-   non-zero Bernoulli numbers", arXiv:2303.14532 (v1), https://arxiv.org/abs/2303.14532.
+   non-zero Bernoulli numbers", arXiv:2303.14532 (v7), https://arxiv.org/abs/2303.14532.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ for $x > 1$, the prime-sieved zeta function
 $\zeta_m(x) = \left(\prod_{n < m} (1 - p_n^{-x})\right) \zeta(x)$, its Dirichlet series expansion,
 asymptotics as $x \to \infty$, tail upper bounds, and logarithmic derivatives via the von Mangoldt
 function for Section 2 of Yogesh J. Bagul, "Stringent bounds for the non-zero Bernoulli numbers"
-(`arXiv:2303.14532v1`).
+(`arXiv:2303.14532v7`).
 
 ## Main declarations
 * `Papers.arxiv_2303_14532.zetaReal`: real restriction of $\zeta(x)$ for $x > 1$.

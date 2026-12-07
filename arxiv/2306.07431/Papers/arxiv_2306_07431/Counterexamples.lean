@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Orozco López, "Deformed Newton's
    $(s,t)$-Binomial Series and Generating Functions of Generalized Central Binomial Coefficients
-   and Generalized Catalan Numbers", arXiv:2306.07431 (v1), https://arxiv.org/abs/2306.07431.
+   and Generalized Catalan Numbers", arXiv:2306.07431 (v3), https://arxiv.org/abs/2306.07431.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ public import Papers.arxiv_2306_07431.SpecializationsAndInfProd
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Concrete Counterexamples for Section 1–3 Source Discrepancies (`arXiv:2306.07431v1`)
+# Concrete Counterexamples for Section 1–3 Source Discrepancies (`arXiv:2306.07431v3`)
 
 Concrete counterexamples on canonical carriers ($\mathbb{Z}$, $\mathbb{C}$) under all standing
-assumptions ($s, t, u, v \ne 0$) of Ronald Orozco López (`arXiv:2306.07431v1`) for Sections 1–3:
+assumptions ($s, t, u, v \ne 0$) of Ronald Orozco López (`arXiv:2306.07431v3`) for Sections 1–3:
 1. `erratum_q_binom_param_counterexample` (Sec. 1, lines 89–93): $(s,t,u,v) = (q,1,q,1)$ gives
    $7/9 \ne 14/9$.
 2. `erratum_jacobsthal_list_counterexample` (Sec. 2.1, line 122): $\{3\}_{1,2} = J_3 = 3 \ne 2$.

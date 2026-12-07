@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Defazio, Konstantin Mishchenko,
-   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v1),
+   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v5),
    https://arxiv.org/abs/2301.07733. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Formalization of the stochastic/momentum SGD and Adam variants with D-Adaptation
 coordinate-wise Adam EMA weight derivation (`sec:adam-derivation`), the 1D absolute-value toy
 problem verification (`fig:abs`), and a joint 2D nonsmooth convex Lipschitz intended-domain witness
 simultaneously instantiating all main convergence theorems in
-`opt2022.tex` (`arXiv:2301.07733v1`). All results in this module are
+`opt2022.tex` (`arXiv:2301.07733v5`). All results in this module are
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -88,7 +88,7 @@ proved under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `lem:ema-1` (`opt2022.tex:1777`, `arXiv:2301.07733v1`), the initial condition for the exact
+- In `lem:ema-1` (`opt2022.tex:1777`, `arXiv:2301.07733v5`), the initial condition for the exact
   identity `uHat (k + 1) = c ^ k * (1 - c) * u (k + 1)` is stated as `uHat 0 = (1 - c) * u 0`
   rather than `c * uHat 0 = (1 - c) * u 0`. For `u 0 ≠ 0` and `c ≠ 1`, `uHat 0 = (1 - c) * u 0`
   gives `uHat 1 = c * (1 - c) * u 0 + (1 - c) * g 0` rather than `(1 - c) * (u 0 + g 0)`
@@ -96,7 +96,7 @@ proved under standard Lean axioms.
   `c • uHat 0 = (1 - c) • u 0`, and `ema_eq_pow_mul_of_zero_init` confirms that zero initialization
   `u 0 = 0, uHat 0 = 0` (used in `alg:dlb-adam` and `sec:adam-derivation`) satisfies the identity
   without change.
-- In `sec:adam-derivation` (`opt2022.tex:1830, 1846, 1852`, `arXiv:2301.07733v1`), substituting
+- In `sec:adam-derivation` (`opt2022.tex:1830, 1846, 1852`, `arXiv:2301.07733v5`), substituting
   `s_k` via `uHat_{k+1} = β₂ ^ (k / 2) * (1 - √β₂) * s_{k+1}` at index `k` instead of `k + 1`
   omits one factor of `√β₂` (since `√β₂ * sHat_k = √β₂ ^ k * (1 - √β₂) * s_k`). Consequently,
   `√β₂ * rHat_{k+1} = √β₂ ^ k * (1 - √β₂) ^ 2 * r_{k+1}` (`adamEmaAccum_succ_eq`) and

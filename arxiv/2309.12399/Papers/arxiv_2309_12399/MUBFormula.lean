@@ -23,12 +23,12 @@ import TauCeti.ModelTheory.Algebra.Ring.MvPolynomial
 /-!
 # First-Order Existential Sentence and Polynomial System for Mutually Unbiased Bases
 
-This module formalizes Section 4 (`\label{sec:algo}`, `main.tex:170-183`) of `arXiv:2309.12399`:
+This module formalizes Section 4 (`main.tex:170-183`) of `arXiv:2309.12399`:
 decomposing `k` orthonormal bases of `ℂ^d` (or `R[i]^d` for any ordered ring `R`) into
 `2 * k * d ^ 2` real variables, constructing the exact multivariate integer polynomial system
 of `Nat.choose (k * d) 2 + k * d` equations (`36` for `k = 4, d = 2`), aggregating it into a
 single degree-`≤ 8` sum-of-squares polynomial `mubSumSqPoly d k`, constructing the explicit
-existential `L_or`-sentence `mubSentence d k` (`φ_{k,d}` in `main.tex:176`), and building the
+existential `LOr`-sentence `mubSentence d k` (`φ_{k,d}` in `main.tex:176`), and building the
 corresponding `Cslib.Logic.RealArithmetic.Formula` for `Cslib.Complexity.ETR`.
 
 ## Main definitions
@@ -39,7 +39,7 @@ corresponding `Cslib.Logic.RealArithmetic.Formula` for `Cslib.Complexity.ETR`.
 - `Papers.arxiv_2309_12399.mubEqPoly`, `Papers.arxiv_2309_12399.mubSystemPolys`,
   `Papers.arxiv_2309_12399.mubSumSqPoly`: exact multivariate integer polynomial equations for
   `k` MUBs in dimension `d`.
-- `Papers.arxiv_2309_12399.mubSentence`: the explicit existential `L_or`-sentence `φ_{k,d}`.
+- `Papers.arxiv_2309_12399.mubSentence`: the explicit existential `LOr`-sentence `φ_{k,d}`.
 - `Papers.arxiv_2309_12399.mubETRFormula`: the integer-polynomial real-arithmetic formula
   encoding `ExistsMUB d k` inside `Cslib.Complexity.ETR`.
 
@@ -68,7 +68,8 @@ section VariableIndexing
 
 /-- Index of the real (`part = 0`) or imaginary (`part = 1`) coordinate of entry `r` of vector `i`
 in basis `m`, inside `Fin (2 * k * d ^ 2)`. -/
-@[expose] def mubVarIdx (d k : ℕ) (m : Fin k) (i r : Fin d) (part : Fin 2) : Fin (2 * k * d ^ 2) :=
+@[expose]
+def mubVarIdx (d k : ℕ) (m : Fin k) (i r : Fin d) (part : Fin 2) : Fin (2 * k * d ^ 2) :=
   ⟨((m.1 * d + i.1) * d + r.1) * 2 + part.1, by
     have hm : m.1 + 1 ≤ k := m.2
     have hi : i.1 + 1 ≤ d := i.2
@@ -155,21 +156,24 @@ end VariableIndexing
 section PolynomialSystem
 
 /-- Integer multivariate polynomial computing `Re ⟨ψ m i | ψ n j⟩`. -/
-@[expose] noncomputable def innerRePoly (d k : ℕ) (m n : Fin k) (i j : Fin d) :
+@[expose]
+noncomputable def innerRePoly (d k : ℕ) (m n : Fin k) (i j : Fin d) :
     MvPolynomial (Fin (2 * k * d ^ 2)) ℤ :=
   ∑ r : Fin d,
     (X (mubReIdx d k m i r) * X (mubReIdx d k n j r) +
      X (mubImIdx d k m i r) * X (mubImIdx d k n j r))
 
 /-- Integer multivariate polynomial computing `Im ⟨ψ m i | ψ n j⟩`. -/
-@[expose] noncomputable def innerImPoly (d k : ℕ) (m n : Fin k) (i j : Fin d) :
+@[expose]
+noncomputable def innerImPoly (d k : ℕ) (m n : Fin k) (i j : Fin d) :
     MvPolynomial (Fin (2 * k * d ^ 2)) ℤ :=
   ∑ r : Fin d,
     (X (mubImIdx d k m i r) * X (mubReIdx d k n j r) -
      X (mubReIdx d k m i r) * X (mubImIdx d k n j r))
 
 /-- Integer multivariate polynomial computing `|⟨ψ m i | ψ n j⟩|^2`. -/
-@[expose] noncomputable def innerNormSqPoly (d k : ℕ) (m n : Fin k) (i j : Fin d) :
+@[expose]
+noncomputable def innerNormSqPoly (d k : ℕ) (m n : Fin k) (i j : Fin d) :
     MvPolynomial (Fin (2 * k * d ^ 2)) ℤ :=
   innerRePoly d k m n i j ^ 2 + innerImPoly d k m n i j ^ 2
 
@@ -200,7 +204,8 @@ theorem aeval_innerNormSqPoly {R : Type*} [CommRing R] {d k : ℕ}
 - `m ≠ n`: `d * |⟨ψ m i | ψ n j⟩|^2 - 1`
 - `m = n, i = j`: `|⟨ψ m i | ψ m i⟩|^2 - 1`
 - `m = n, i ≠ j`: `|⟨ψ m i | ψ m j⟩|^2`. -/
-@[expose] noncomputable def mubEqPoly (d k : ℕ) (m n : Fin k) (i j : Fin d) :
+@[expose]
+noncomputable def mubEqPoly (d k : ℕ) (m n : Fin k) (i j : Fin d) :
     MvPolynomial (Fin (2 * k * d ^ 2)) ℤ :=
   if m ≠ n then
     MvPolynomial.C (d : ℤ) * innerNormSqPoly d k m n i j - 1
@@ -358,7 +363,8 @@ noncomputable def mubSystemPolys (d k : ℕ) (hd : 0 < d) :
 
 /-- Single aggregated sum-of-squares integer polynomial whose zero set over any ordered ring `R`
 is precisely the set of MUB families in `R[i]^d`. -/
-@[expose] noncomputable def mubSumSqPoly (d k : ℕ) : MvPolynomial (Fin (2 * k * d ^ 2)) ℤ :=
+@[expose]
+noncomputable def mubSumSqPoly (d k : ℕ) : MvPolynomial (Fin (2 * k * d ^ 2)) ℤ :=
   ∑ m : Fin k, ∑ n : Fin k, ∑ i : Fin d, ∑ j : Fin d, mubEqPoly d k m n i j ^ 2
 
 /-- For `k = 0`, `mubSumSqPoly d 0` is identically zero. -/
@@ -497,92 +503,92 @@ end PolynomialSystem
 
 section FirstOrderSentence
 
-/-- Explicit `L_or`-term addition. -/
-private def lorAdd {α : Type*} (t₁ t₂ : L_or.Term α) : L_or.Term α :=
+/-- Explicit `LOr`-term addition. -/
+private def lorAdd {α : Type*} (t₁ t₂ : LOr.Term α) : LOr.Term α :=
   Term.func (Sum.inl Ring.addFunc) ![t₁, t₂]
 
-/-- Explicit `L_or`-term multiplication. -/
-private def lorMul {α : Type*} (t₁ t₂ : L_or.Term α) : L_or.Term α :=
+/-- Explicit `LOr`-term multiplication. -/
+private def lorMul {α : Type*} (t₁ t₂ : LOr.Term α) : LOr.Term α :=
   Term.func (Sum.inl Ring.mulFunc) ![t₁, t₂]
 
-/-- Explicit `L_or`-term negation. -/
-private def lorNeg {α : Type*} (t : L_or.Term α) : L_or.Term α :=
+/-- Explicit `LOr`-term negation. -/
+private def lorNeg {α : Type*} (t : LOr.Term α) : LOr.Term α :=
   Term.func (Sum.inl Ring.negFunc) ![t]
 
-/-- Explicit `L_or`-term subtraction. -/
-private def lorSub {α : Type*} (t₁ t₂ : L_or.Term α) : L_or.Term α :=
+/-- Explicit `LOr`-term subtraction. -/
+private def lorSub {α : Type*} (t₁ t₂ : LOr.Term α) : LOr.Term α :=
   lorAdd t₁ (lorNeg t₂)
 
-/-- Explicit `L_or`-term `0`. -/
-private def lorZero {α : Type*} : L_or.Term α :=
+/-- Explicit `LOr`-term `0`. -/
+private def lorZero {α : Type*} : LOr.Term α :=
   Term.func (Sum.inl Ring.zeroFunc) ![]
 
-/-- Explicit `L_or`-term `1`. -/
-private def lorOne {α : Type*} : L_or.Term α :=
+/-- Explicit `LOr`-term `1`. -/
+private def lorOne {α : Type*} : LOr.Term α :=
   Term.func (Sum.inl Ring.oneFunc) ![]
 
-/-- Explicit `L_or`-term representing a natural number `n` (`1 + ... + 1`, `main.tex:145`). -/
-private def lorNat {α : Type*} : ℕ → L_or.Term α
+/-- Explicit `LOr`-term representing a natural number `n` (`1 + ... + 1`, `main.tex:145`). -/
+private def lorNat {α : Type*} : ℕ → LOr.Term α
   | 0 => lorZero
   | n + 1 => lorAdd (lorNat n) lorOne
 
-/-- Explicit `L_or`-term representing a finite sum over `Fin n`. -/
-private def lorFinSum {α : Type*} : {n : ℕ} → (Fin n → L_or.Term α) → L_or.Term α
+/-- Explicit `LOr`-term representing a finite sum over `Fin n`. -/
+private def lorFinSum {α : Type*} : {n : ℕ} → (Fin n → LOr.Term α) → LOr.Term α
   | 0, _ => lorZero
   | _ + 1, f => lorAdd (lorFinSum (fun i => f i.castSucc)) (f (Fin.last _))
 
 private theorem realize_lorAdd {R α : Type*} [CommRing R] [Ring.CompatibleRing R]
-    [Language.order.Structure R] (t₁ t₂ : L_or.Term α) (v : α → R) :
+    [Language.order.Structure R] (t₁ t₂ : LOr.Term α) (v : α → R) :
     (lorAdd t₁ t₂).realize v = t₁.realize v + t₂.realize v := by
   rw [lorAdd, Term.realize_eq_aeval_toMvPolynomial, Term.toMvPolynomial_func_add, map_add,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_zero,
     ← Term.realize_eq_aeval_toMvPolynomial, ← Term.realize_eq_aeval_toMvPolynomial]
 
 private theorem realize_lorMul {R α : Type*} [CommRing R] [Ring.CompatibleRing R]
-    [Language.order.Structure R] (t₁ t₂ : L_or.Term α) (v : α → R) :
+    [Language.order.Structure R] (t₁ t₂ : LOr.Term α) (v : α → R) :
     (lorMul t₁ t₂).realize v = t₁.realize v * t₂.realize v := by
   rw [lorMul, Term.realize_eq_aeval_toMvPolynomial, Term.toMvPolynomial_func_mul, map_mul,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_zero,
     ← Term.realize_eq_aeval_toMvPolynomial, ← Term.realize_eq_aeval_toMvPolynomial]
 
 private theorem realize_lorSub {R α : Type*} [CommRing R] [Ring.CompatibleRing R]
-    [Language.order.Structure R] (t₁ t₂ : L_or.Term α) (v : α → R) :
+    [Language.order.Structure R] (t₁ t₂ : LOr.Term α) (v : α → R) :
     (lorSub t₁ t₂).realize v = t₁.realize v - t₂.realize v := by
   rw [lorSub, realize_lorAdd, lorNeg]
-  have hneg : (Term.func (L := L_or) (Sum.inl Ring.negFunc) ![t₂]).realize v = -t₂.realize v := by
+  have hneg : (Term.func (L := LOr) (Sum.inl Ring.negFunc) ![t₂]).realize v = -t₂.realize v := by
     rw [Term.realize_eq_aeval_toMvPolynomial, Term.toMvPolynomial_func_neg, map_neg,
       Matrix.cons_val_zero, ← Term.realize_eq_aeval_toMvPolynomial]
   rw [hneg, sub_eq_add_neg]
 
 private theorem realize_lorZero {R α : Type*} [CommRing R] [Ring.CompatibleRing R]
     [Language.order.Structure R] (v : α → R) :
-    (lorZero : L_or.Term α).realize v = 0 := by
+    (lorZero : LOr.Term α).realize v = 0 := by
   simp [lorZero, Term.realize_eq_aeval_toMvPolynomial]
 
 private theorem realize_lorOne {R α : Type*} [CommRing R] [Ring.CompatibleRing R]
     [Language.order.Structure R] (v : α → R) :
-    (lorOne : L_or.Term α).realize v = 1 := by
+    (lorOne : LOr.Term α).realize v = 1 := by
   simp [lorOne, Term.realize_eq_aeval_toMvPolynomial]
 
 private theorem realize_lorNat {R α : Type*} [CommRing R] [Ring.CompatibleRing R]
     [Language.order.Structure R] (n : ℕ) (v : α → R) :
-    (lorNat n : L_or.Term α).realize v = (n : R) := by
+    (lorNat n : LOr.Term α).realize v = (n : R) := by
   induction n with
   | zero => simp [lorNat, realize_lorZero]
   | succ n ih => simp [lorNat, realize_lorAdd, realize_lorOne, ih]
 
 private theorem realize_lorFinSum {R α : Type*} [CommRing R] [Ring.CompatibleRing R]
     [Language.order.Structure R] :
-    ∀ {n : ℕ} (f : Fin n → L_or.Term α) (v : α → R),
+    ∀ {n : ℕ} (f : Fin n → LOr.Term α) (v : α → R),
       (lorFinSum f).realize v = ∑ i : Fin n, (f i).realize v
   | 0, _, _ => by simp [lorFinSum, realize_lorZero]
   | n + 1, f, v => by
     simp only [lorFinSum, realize_lorAdd, realize_lorFinSum (fun i => f i.castSucc) v,
       Fin.sum_univ_castSucc]
 
-/-- Explicit computable `L_or`-term for `Re ⟨ψ m i | ψ n j⟩`. -/
+/-- Explicit computable `LOr`-term for `Re ⟨ψ m i | ψ n j⟩`. -/
 def innerReTerm (d k : ℕ) (m n : Fin k) (i j : Fin d) :
-    L_or.Term (Empty ⊕ Fin (2 * k * d ^ 2)) :=
+    LOr.Term (Empty ⊕ Fin (2 * k * d ^ 2)) :=
   lorFinSum fun r : Fin d =>
     lorAdd
       (lorMul (Term.var (Sum.inr (mubReIdx d k m i r)))
@@ -590,9 +596,9 @@ def innerReTerm (d k : ℕ) (m n : Fin k) (i j : Fin d) :
       (lorMul (Term.var (Sum.inr (mubImIdx d k m i r)))
               (Term.var (Sum.inr (mubImIdx d k n j r))))
 
-/-- Explicit computable `L_or`-term for `Im ⟨ψ m i | ψ n j⟩`. -/
+/-- Explicit computable `LOr`-term for `Im ⟨ψ m i | ψ n j⟩`. -/
 def innerImTerm (d k : ℕ) (m n : Fin k) (i j : Fin d) :
-    L_or.Term (Empty ⊕ Fin (2 * k * d ^ 2)) :=
+    LOr.Term (Empty ⊕ Fin (2 * k * d ^ 2)) :=
   lorFinSum fun r : Fin d =>
     lorSub
       (lorMul (Term.var (Sum.inr (mubImIdx d k m i r)))
@@ -600,16 +606,16 @@ def innerImTerm (d k : ℕ) (m n : Fin k) (i j : Fin d) :
       (lorMul (Term.var (Sum.inr (mubReIdx d k m i r)))
               (Term.var (Sum.inr (mubImIdx d k n j r))))
 
-/-- Explicit computable `L_or`-term for `|⟨ψ m i | ψ n j⟩|^2`. -/
+/-- Explicit computable `LOr`-term for `|⟨ψ m i | ψ n j⟩|^2`. -/
 def innerNormSqTerm (d k : ℕ) (m n : Fin k) (i j : Fin d) :
-    L_or.Term (Empty ⊕ Fin (2 * k * d ^ 2)) :=
+    LOr.Term (Empty ⊕ Fin (2 * k * d ^ 2)) :=
   let reT := innerReTerm d k m n i j
   let imT := innerImTerm d k m n i j
   lorAdd (lorMul reT reT) (lorMul imT imT)
 
-/-- Explicit computable `L_or`-term for the MUB equation `mubEqPoly d k m n i j`. -/
+/-- Explicit computable `LOr`-term for the MUB equation `mubEqPoly d k m n i j`. -/
 def mubEqTerm (d k : ℕ) (m n : Fin k) (i j : Fin d) :
-    L_or.Term (Empty ⊕ Fin (2 * k * d ^ 2)) :=
+    LOr.Term (Empty ⊕ Fin (2 * k * d ^ 2)) :=
   if m ≠ n then
     lorSub (lorMul (lorNat d) (innerNormSqTerm d k m n i j)) lorOne
   else if i = j then
@@ -617,8 +623,8 @@ def mubEqTerm (d k : ℕ) (m n : Fin k) (i j : Fin d) :
   else
     innerNormSqTerm d k m n i j
 
-/-- Explicit computable `L_or`-term for `mubSumSqPoly d k`. -/
-def mubSumSqTerm (d k : ℕ) : L_or.Term (Empty ⊕ Fin (2 * k * d ^ 2)) :=
+/-- Explicit computable `LOr`-term for `mubSumSqPoly d k`. -/
+def mubSumSqTerm (d k : ℕ) : LOr.Term (Empty ⊕ Fin (2 * k * d ^ 2)) :=
   lorFinSum fun m : Fin k =>
     lorFinSum fun n : Fin k =>
       lorFinSum fun i : Fin d =>
@@ -647,12 +653,12 @@ theorem realize_mubEqTerm (R : Type*) [CommRing R] [Ring.CompatibleRing R]
     simp [realize_lorSub, realize_lorMul, realize_lorNat, realize_lorOne, hnorm]
 
 /-- The quantifier-free body of `φ_{k,d}` asserting `mubSumSqTerm d k = 0`. -/
-def mubBodyFormula (d k : ℕ) : L_or.BoundedFormula Empty (2 * k * d ^ 2) :=
+def mubBodyFormula (d k : ℕ) : LOr.BoundedFormula Empty (2 * k * d ^ 2) :=
   (mubSumSqTerm d k).bdEqual lorZero
 
-/-- **The computable existential `L_or`-sentence `φ_{k,d}`** (`main.tex:176`) stating
+/-- **The computable existential `LOr`-sentence `φ_{k,d}`** (`main.tex:176`) stating
 "there exist `k` mutually unbiased bases in dimension `d`". -/
-def mubSentence (d k : ℕ) : L_or.Sentence :=
+def mubSentence (d k : ℕ) : LOr.Sentence :=
   (mubBodyFormula d k).exs
 
 /-- Helper: `BoundedFormula.exs` preserves `IsExistential`. -/
@@ -661,7 +667,7 @@ private theorem isExistential_exs {L : Language} {α : Type*} :
   | 0, _, h => h
   | n + 1, φ, h => isExistential_exs (n := n) (φ := φ.ex) h.ex
 
-/-- `mubSentence d k` is a purely existential `L_or`-sentence (`main.tex:177,272`). -/
+/-- `mubSentence d k` is a purely existential `LOr`-sentence (`main.tex:177,272`). -/
 theorem mubSentence_isExistential (d k : ℕ) : (mubSentence d k).IsExistential :=
   isExistential_exs (BoundedFormula.IsAtomic.equal _ _).isExistential
 
@@ -706,21 +712,24 @@ private theorem eval_raFinSum {m : ℕ} (x : Fin m → ℝ) :
       Fin.sum_univ_castSucc]
 
 /-- `Cslib.Logic.RealArithmetic.Term` representing `Re ⟨ψ m i | ψ n j⟩`. -/
-@[expose] def mubInnerReTerm (d k : ℕ) (m n : Fin k) (i j : Fin d) : Term (2 * k * d ^ 2) :=
+@[expose]
+def mubInnerReTerm (d k : ℕ) (m n : Fin k) (i j : Fin d) : Term (2 * k * d ^ 2) :=
   raFinSum fun r : Fin d =>
     .add
       (.mul (.var (mubReIdx d k m i r)) (.var (mubReIdx d k n j r)))
       (.mul (.var (mubImIdx d k m i r)) (.var (mubImIdx d k n j r)))
 
 /-- `Cslib.Logic.RealArithmetic.Term` representing `Im ⟨ψ m i | ψ n j⟩`. -/
-@[expose] def mubInnerImTerm (d k : ℕ) (m n : Fin k) (i j : Fin d) : Term (2 * k * d ^ 2) :=
+@[expose]
+def mubInnerImTerm (d k : ℕ) (m n : Fin k) (i j : Fin d) : Term (2 * k * d ^ 2) :=
   raFinSum fun r : Fin d =>
     .add
       (.mul (.var (mubImIdx d k m i r)) (.var (mubReIdx d k n j r)))
       (.mul (.const (-1)) (.mul (.var (mubReIdx d k m i r)) (.var (mubImIdx d k n j r))))
 
 /-- `Cslib.Logic.RealArithmetic.Term` representing `mubEqPoly d k m n i j`. -/
-@[expose] def mubEqRATerm (d k : ℕ) (m n : Fin k) (i j : Fin d) : Term (2 * k * d ^ 2) :=
+@[expose]
+def mubEqRATerm (d k : ℕ) (m n : Fin k) (i j : Fin d) : Term (2 * k * d ^ 2) :=
   let reT := mubInnerReTerm d k m n i j
   let imT := mubInnerImTerm d k m n i j
   let normT := Term.add (.mul reT reT) (.mul imT imT)

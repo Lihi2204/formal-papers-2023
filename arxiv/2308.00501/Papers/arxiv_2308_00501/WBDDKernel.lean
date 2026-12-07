@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,8 +16,10 @@ public import Papers.arxiv_2308_00501.WBDDKernelStep
 
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Basic
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Iteration
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Option
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -25,22 +27,27 @@ import Papers.arxiv_2308_00501.FeedbackEdgeStruct
 import Papers.arxiv_2308_00501.WBDDKernelStepPoly
 
 /-!
-# Section 6: Linear Kernel for Weighted Bounded-Degree Deletion (Proposition 21)
+# Section 6: Lemma 16 & Linear Kernel for Weighted Bounded-Degree Deletion (Proposition 21)
 
-Exhaustively iterates `wbddReduceStep` (Rules 2–6) and combines the resulting reduced instance with
-the degree-2 chain bound (`card_le_of_no_long_deg2_path`) and vertex relabeling (`relabelGraph`) to
-prove **Proposition 21 (`prop:wbdd_kernel`, `main.tex:966–980`)**: for constant `r`, **Weighted
+Exhaustively iterates `wbddDegReduceStep` (Rules 2–5, **Lemma 16**, `main.tex:808–811`) and
+`wbddReduceStep` (Rules 2–6), combining the resulting reduced instance with the degree-2 chain
+bound (`card_le_of_no_long_deg2_path`) and vertex relabeling (`relabelGraph`) to prove
+**Proposition 21 (`prop:wbdd_kernel`, `main.tex:966–980`)**: for constant `r`, **Weighted
 Bounded-Degree Deletion** (\textsc{WBDD}) parameterized by the feedback edge number $\mathrm{fen}$
 admits a linear-vertex/linear-edge kernel (`|V'| ≤ 30 · fen + 1`, `|E'| ≤ 30 · fen`) and hence a
 polynomial kernel (`Cslib.Complexity.HasPolyKernel`).
 
 ## Main definitions
 
+* `Papers.«arxiv-2308.00501».WBDDDegReduced`, `wbddDegReduceStep`, `wbddDegReduceExhaustive`:
+  standalone exhaustive application of Rules 2–5 (**Lemma 16**, `main.tex:808–811`).
 * `Papers.«arxiv-2308.00501».wbddReduceExhaustive`: exhaustive application of Rules 2–6.
 * `Papers.«arxiv-2308.00501».wbddKernel`: polynomial-time kernelization for `WBDDFixed r`.
 
 ## Main results
 
+* `Papers.«arxiv-2308.00501».lemma_wbdd_deg_rules`: **Lemma 16 (`main.tex:808–811`)** —
+  correctness, reducedness, and polynomial-time computability of exhaustive Rules 2–5.
 * `Papers.«arxiv-2308.00501».wbddReduceExhaustive_inv`,
   `Papers.«arxiv-2308.00501».wbddReduceExhaustive_reduced`,
   `Papers.«arxiv-2308.00501».wbddReduceExhaustive_card_le`,
@@ -57,6 +64,342 @@ namespace Papers.arxiv_2308_00501
 
 open Cslib Cslib.Complexity SimpleGraph Turing.MultiTapeTM ComputableInPolyTime
 
+/-! ### Standalone exhaustive iteration of Rules 2–5 (Lemma 16, `main.tex:808–811`) -/
+
+/-- A `WBDDState` is Rules 2–5 reduced when either `ok = false` or every surviving vertex
+satisfies `r ≤ deg(v) + w(v)`, `w(v) ≤ r`, and `2 ≤ deg(v)` (`main.tex:808–811`). -/
+def WBDDDegReduced (st : WBDDState) : Prop :=
+  st.ok = false ∨
+  ∀ v ∈ st.graph.vertices,
+    st.r ≤ vertDeg st.graph v + colorOf st.graph st.weights v ∧
+    colorOf st.graph st.weights v ≤ st.r ∧
+    2 ≤ vertDeg st.graph v
+
+/-- Characterization of `WBDDDegReduced`. -/
+theorem wbddDegReduced_iff {st : WBDDState} :
+    WBDDDegReduced st ↔
+      st.ok = false ∨
+      ∀ v ∈ st.graph.vertices,
+        st.r ≤ vertDeg st.graph v + colorOf st.graph st.weights v ∧
+        colorOf st.graph st.weights v ≤ st.r ∧
+        2 ≤ vertDeg st.graph v :=
+  Iff.rfl
+
+/-- Apply the highest-priority applicable rule among Rules 3–5 after Batch Rule 2. -/
+def wbddDegReduceStepAfter2 (st : WBDDState) : WBDDState :=
+  (st.graph.vertices.find? (fun v => decide (st.r < colorOf st.graph st.weights v))).elim
+    ((st.graph.vertices.find? (fun v => decide (vertDeg st.graph v = 0))).elim
+      ((st.graph.vertices.find? (fun v => decide (vertDeg st.graph v = 1))).elim
+        st
+        (fun v => wbddApplyRule5 st v))
+      (fun v => wbddApplyRule4 st v))
+    (fun v => wbddApplyRule3 st v)
+
+/-- Single Rules 2–5 kernelization step: apply Batch Rule 2 followed by the first applicable rule
+among Rules 3–5 (or leave the state unchanged when `ok = false`). -/
+def wbddDegReduceStep (st : WBDDState) : WBDDState :=
+  if st.ok then wbddDegReduceStepAfter2 (wbddBatchRule2 st) else st
+
+/-- Unfolding characterization of `wbddDegReduceStepAfter2`. -/
+theorem wbddDegReduceStepAfter2_eq (st : WBDDState) :
+    wbddDegReduceStepAfter2 st =
+      (st.graph.vertices.find? (fun v => decide (st.r < colorOf st.graph st.weights v))).elim
+        ((st.graph.vertices.find? (fun v => decide (vertDeg st.graph v = 0))).elim
+          ((st.graph.vertices.find? (fun v => decide (vertDeg st.graph v = 1))).elim
+            st
+            (fun v => wbddApplyRule5 st v))
+          (fun v => wbddApplyRule4 st v))
+        (fun v => wbddApplyRule3 st v) := by rfl
+
+/-- Unfolding characterization of `wbddDegReduceStep`. -/
+theorem wbddDegReduceStep_eq (st : WBDDState) :
+    wbddDegReduceStep st =
+      if st.ok then wbddDegReduceStepAfter2 (wbddBatchRule2 st) else st := by rfl
+
+/-- `wbddDegReduceStep` preserves `WBDDStateInv x`. -/
+theorem wbddDegReduceStep_inv {x : WBDDInstance} {st : WBDDState}
+    (hinv : WBDDStateInv x st) : WBDDStateInv x (wbddDegReduceStep st) := by
+  unfold wbddDegReduceStep
+  by_cases hok : st.ok = true
+  · simp only [hok, ↓reduceIte]
+    obtain ⟨hinv2, hok2, _, hlow2⟩ := wbddBatchRule2_inv hinv
+    set st2 := wbddBatchRule2 st
+    have hok2' : st2.ok = true := hok2.trans hok
+    unfold wbddDegReduceStepAfter2
+    cases hf3 : st2.graph.vertices.find? (fun v => decide (st2.r < colorOf st2.graph st2.weights v))
+    with
+    | some v =>
+      dsimp only [Option.elim]
+      exact (wbddApplyRule3_inv hinv2 hok2' (List.mem_of_find?_eq_some hf3)
+        (by simpa using List.find?_some hf3)).1
+    | none =>
+      dsimp only [Option.elim]
+      have hhigh2 : ∀ z ∈ st2.graph.vertices,
+          colorOf st2.graph st2.weights z ≤ st2.r := fun z hz => by
+        have := List.find?_eq_none.mp hf3 z hz
+        simp only [decide_eq_true_eq, not_lt] at this; exact this
+      cases hf4 : st2.graph.vertices.find? (fun v => decide (vertDeg st2.graph v = 0)) with
+      | some v =>
+        dsimp only [Option.elim]
+        have hmv := List.mem_of_find?_eq_some hf4
+        exact (wbddApplyRule4_inv hinv2 hok2' hmv (hhigh2 v hmv)
+          (by simpa using List.find?_some hf4)).1
+      | none =>
+        dsimp only [Option.elim]
+        cases hf5 : st2.graph.vertices.find? (fun v => decide (vertDeg st2.graph v = 1)) with
+        | some v =>
+          dsimp only [Option.elim]
+          exact (wbddApplyRule5_inv hinv2 hok2' hlow2 hhigh2 (List.mem_of_find?_eq_some hf5)
+            (by simpa using List.find?_some hf5)).1
+        | none =>
+          dsimp only [Option.elim]
+          exact hinv2
+  · simp only [hok]; exact hinv
+
+/-- Every step of `wbddDegReduceStep` either produces a `WBDDDegReduced` state or strictly
+decreases `wbddPotential`. -/
+theorem wbddDegReduceStep_progress {x : WBDDInstance} {st : WBDDState}
+    (hinv : WBDDStateInv x st) :
+    WBDDDegReduced (wbddDegReduceStep st) ∨
+      wbddPotential (wbddDegReduceStep st) < wbddPotential st := by
+  unfold wbddDegReduceStep
+  by_cases hok : st.ok = true
+  · simp only [hok, ↓reduceIte]
+    obtain ⟨hinv2, hok2, hg2, hlow2⟩ := wbddBatchRule2_inv hinv
+    set st2 := wbddBatchRule2 st
+    have hok2' : st2.ok = true := hok2.trans hok
+    have hpot2 : wbddPotential st2 = wbddPotential st := by simp [wbddPotential_eq, hok2, hg2]
+    unfold wbddDegReduceStepAfter2
+    cases hf3 : st2.graph.vertices.find? (fun v => decide (st2.r < colorOf st2.graph st2.weights v))
+    with
+    | some v =>
+      dsimp only [Option.elim]
+      right; rw [← hpot2]
+      exact (wbddApplyRule3_inv hinv2 hok2' (List.mem_of_find?_eq_some hf3)
+        (by simpa using List.find?_some hf3)).2
+    | none =>
+      dsimp only [Option.elim]
+      have hhigh2 : ∀ z ∈ st2.graph.vertices,
+          colorOf st2.graph st2.weights z ≤ st2.r := fun z hz => by
+        have := List.find?_eq_none.mp hf3 z hz
+        simp only [decide_eq_true_eq, not_lt] at this; exact this
+      cases hf4 : st2.graph.vertices.find? (fun v => decide (vertDeg st2.graph v = 0)) with
+      | some v =>
+        dsimp only [Option.elim]
+        right; rw [← hpot2]
+        have hmv := List.mem_of_find?_eq_some hf4
+        exact (wbddApplyRule4_inv hinv2 hok2' hmv (hhigh2 v hmv)
+          (by simpa using List.find?_some hf4)).2
+      | none =>
+        dsimp only [Option.elim]
+        have hne0 : ∀ z ∈ st2.graph.vertices, vertDeg st2.graph z ≠ 0 := fun z hz => by
+          have := List.find?_eq_none.mp hf4 z hz
+          simpa using this
+        cases hf5 : st2.graph.vertices.find? (fun v => decide (vertDeg st2.graph v = 1)) with
+        | some v =>
+          dsimp only [Option.elim]
+          right; rw [← hpot2]
+          exact (wbddApplyRule5_inv hinv2 hok2' hlow2 hhigh2 (List.mem_of_find?_eq_some hf5)
+            (by simpa using List.find?_some hf5)).2
+        | none =>
+          dsimp only [Option.elim]
+          have hne1 : ∀ z ∈ st2.graph.vertices, vertDeg st2.graph z ≠ 1 := fun z hz => by
+            have := List.find?_eq_none.mp hf5 z hz
+            simpa using this
+          left; right
+          intro v hv
+          have h0 := hne0 v hv
+          have h1 := hne1 v hv
+          exact ⟨hlow2 v hv, hhigh2 v hv, by omega⟩
+  · simp only [hok]
+    left; left; exact Bool.eq_false_iff.mpr hok
+
+/-- Once a state satisfies `WBDDDegReduced`, `wbddDegReduceStep` preserves `WBDDDegReduced`. -/
+theorem wbddDegReduceStep_preserves_reduced {st : WBDDState} (hred : WBDDDegReduced st) :
+    WBDDDegReduced (wbddDegReduceStep st) := by
+  unfold wbddDegReduceStep
+  rcases hred with hf | hall
+  · simp [hf, WBDDDegReduced]
+  · by_cases hok : st.ok = true
+    · simp only [hok, ↓reduceIte]
+      set st2 := wbddBatchRule2 st
+      have hst2_eq : st2 =
+          { st with weights := st.graph.vertices.map fun v =>
+              let d := vertDeg st.graph v
+              let w := colorOf st.graph st.weights v
+              if d + w < st.r then st.r - d else w } :=
+        wbddBatchRule2_eq st
+      have hst2_g : st2.graph = st.graph := by rw [hst2_eq]
+      have hst2_r : st2.r = st.r := by rw [hst2_eq]
+      have hw_eq : ∀ v ∈ st.graph.vertices,
+          colorOf st2.graph st2.weights v = colorOf st.graph st.weights v := fun v hv => by
+        rw [hst2_eq]
+        dsimp only
+        rw [colorOf_map (G := st.graph) hv]
+        have h1 := (hall v hv).1
+        rw [ite_eq_right_iff.mpr (fun h => by omega)]
+      have hf3 : st2.graph.vertices.find?
+          (fun v => decide (st2.r < colorOf st2.graph st2.weights v)) = none := by
+        rw [List.find?_eq_none]
+        intro v hv
+        rw [hst2_g] at hv
+        rw [hst2_r, hw_eq v hv]
+        have h2 := (hall v hv).2.1
+        change ¬ decide (st.r < colorOf st.graph st.weights v) = true
+        simp only [decide_eq_true_eq, not_lt]; exact h2
+      have hf4 : st2.graph.vertices.find? (fun v => decide (vertDeg st2.graph v = 0)) = none := by
+        rw [List.find?_eq_none]
+        intro v hv
+        rw [hst2_g] at hv ⊢
+        have h3 := (hall v hv).2.2
+        change ¬ decide (vertDeg st.graph v = 0) = true
+        simp only [decide_eq_true_eq]; omega
+      have hf5 : st2.graph.vertices.find? (fun v => decide (vertDeg st2.graph v = 1)) = none := by
+        rw [List.find?_eq_none]
+        intro v hv
+        rw [hst2_g] at hv ⊢
+        have h3 := (hall v hv).2.2
+        change ¬ decide (vertDeg st.graph v = 1) = true
+        simp only [decide_eq_true_eq]; omega
+      unfold wbddDegReduceStepAfter2
+      rw [hf3, hf4, hf5]
+      dsimp only [Option.elim]
+      right
+      intro v hv
+      rw [hst2_g] at hv
+      rw [hw_eq v hv, hst2_g, hst2_r]
+      exact hall v hv
+    · simp only [hok]
+      left; exact Bool.eq_false_iff.mpr hok
+
+/-- `wbddDegReduceStep` is computable in polynomial time. -/
+theorem computableInPolyTime_wbddDegReduceStep :
+    ComputableInPolyTime wbddDegReduceStep encWBDDState encWBDDState := by
+  have hG := encWBDDState_graph_polyTime id'
+  have hok := encWBDDState_ok_polyTime id'
+  have hf3 : ComputableInPolyTime
+      (fun st : WBDDState =>
+        st.graph.vertices.find? fun v => decide (st.r < colorOf st.graph st.weights v))
+      encWBDDState (encOption encNat) :=
+    findWithInput (encGraph_vertices_polyTime hG)
+      (binary_lt' (encWBDDState_r_polyTime (fst _ _))
+        (computableInPolyTime_colorOf_comp
+          (encWBDDState_graph_polyTime (fst _ _))
+          (encWBDDState_weights_polyTime (fst _ _)) (snd _ _)))
+  have hf4 : ComputableInPolyTime
+      (fun st : WBDDState => st.graph.vertices.find? fun v => decide (vertDeg st.graph v = 0))
+      encWBDDState (encOption encNat) :=
+    findWithInput (encGraph_vertices_polyTime hG)
+      ((unary_beq
+        ((computableInPolyTime_vertDeg.comp
+          ((encWBDDState_graph_polyTime (fst _ _)).prod (snd _ _))).of_enc_eq fun _ => rfl)
+        (const (encOut := encUnary) 0)).of_enc_eq fun _ =>
+          congrArg encBool (Bool.eq_iff_iff.mpr (by simp)))
+  have hf5 : ComputableInPolyTime
+      (fun st : WBDDState => st.graph.vertices.find? fun v => decide (vertDeg st.graph v = 1))
+      encWBDDState (encOption encNat) :=
+    findWithInput (encGraph_vertices_polyTime hG)
+      ((unary_beq
+        ((computableInPolyTime_vertDeg.comp
+          ((encWBDDState_graph_polyTime (fst _ _)).prod (snd _ _))).of_enc_eq fun _ => rfl)
+        (const (encOut := encUnary) 1)).of_enc_eq fun _ =>
+          congrArg encBool (Bool.eq_iff_iff.mpr (by simp)))
+  have ha5 := optionElimWithInput hf5 id' computableInPolyTime_wbddApplyRule5
+  have ha4 := optionElimWithInput hf4 ha5 computableInPolyTime_wbddApplyRule4
+  have ha3 : ComputableInPolyTime wbddDegReduceStepAfter2 encWBDDState encWBDDState :=
+    (optionElimWithInput hf3 ha4 computableInPolyTime_wbddApplyRule3).of_enc_eq fun st =>
+      congrArg encWBDDState (wbddDegReduceStepAfter2_eq st)
+  have hcomp : ComputableInPolyTime (fun st => wbddDegReduceStepAfter2 (wbddBatchRule2 st))
+      encWBDDState encWBDDState :=
+    (ha3.comp computableInPolyTime_wbddBatchRule2).of_enc_eq fun _ => rfl
+  exact (ComputableInPolyTime.ite hok hcomp id').of_enc_eq fun st =>
+    congrArg encWBDDState (wbddDegReduceStep_eq st)
+
+/-- Exhaustive application of Rules 2–5 (`main.tex:808–811`) to a \textsc{WBDD} instance `x`,
+running `|V(x)| + 2` iterations of `wbddDegReduceStep` from `wbddInit x`. -/
+def wbddDegReduceExhaustive (x : WBDDInstance) : WBDDState :=
+  wbddDegReduceStep^[x.graph.distinctVertices.length + 2] (wbddInit x)
+
+/-- Unfolding characterization of `wbddDegReduceExhaustive`. -/
+theorem wbddDegReduceExhaustive_eq (x : WBDDInstance) :
+    wbddDegReduceExhaustive x =
+      wbddDegReduceStep^[x.graph.distinctVertices.length + 2] (wbddInit x) := by
+  exact (rfl : _ = wbddDegReduceExhaustive x).symm
+
+/-- Every iterate of `wbddDegReduceStep` starting from `wbddInit x` preserves `WBDDStateInv x`. -/
+theorem wbddDegReduceStep_iterate_inv (x : WBDDInstance) :
+    ∀ t : ℕ, WBDDStateInv x (wbddDegReduceStep^[t] (wbddInit x)) := by
+  intro t
+  induction t with
+  | zero => exact wbddInit_inv x
+  | succ t ih =>
+    rw [Function.iterate_succ_apply']
+    exact wbddDegReduceStep_inv ih
+
+/-- `wbddDegReduceExhaustive x` preserves the invariant `WBDDStateInv x`. -/
+theorem wbddDegReduceExhaustive_inv (x : WBDDInstance) :
+    WBDDStateInv x (wbddDegReduceExhaustive x) :=
+  wbddDegReduceStep_iterate_inv x _
+
+private lemma wbddDegReduceStep_iterate_preserves_reduced :
+    ∀ (t : ℕ) {st : WBDDState}, WBDDDegReduced st →
+      WBDDDegReduced (wbddDegReduceStep^[t] st)
+  | 0, _, hred => hred
+  | t + 1, st, hred => by
+    rw [Function.iterate_succ_apply]
+    exact wbddDegReduceStep_iterate_preserves_reduced t (wbddDegReduceStep_preserves_reduced hred)
+
+private lemma wbddDegReduceStep_iterate_reduced {x : WBDDInstance} :
+    ∀ (n : ℕ) {st : WBDDState}, WBDDStateInv x st → wbddPotential st ≤ n →
+      WBDDDegReduced (wbddDegReduceStep^[n + 1] st)
+  | 0, st, hinv, hpot => by
+    rcases wbddDegReduceStep_progress hinv with hred | hlt
+    · exact hred
+    · omega
+  | n + 1, st, hinv, hpot => by
+    rw [Function.iterate_succ_apply]
+    rcases wbddDegReduceStep_progress hinv with hred | hlt
+    · exact wbddDegReduceStep_iterate_preserves_reduced (n + 1) hred
+    · exact wbddDegReduceStep_iterate_reduced n (wbddDegReduceStep_inv hinv) (by omega)
+
+/-- `wbddDegReduceExhaustive x` reaches a `WBDDDegReduced` state. -/
+theorem wbddDegReduceExhaustive_reduced (x : WBDDInstance) :
+    WBDDDegReduced (wbddDegReduceExhaustive x) := by
+  unfold wbddDegReduceExhaustive
+  refine wbddDegReduceStep_iterate_reduced (x.graph.distinctVertices.length + 1)
+    (wbddInit_inv x) ?_
+  rw [wbddPotential_eq, wbddInit_eq]
+  simp
+
+/-- `wbddDegReduceExhaustive` is computable in polynomial time. -/
+theorem computableInPolyTime_wbddDegReduceExhaustive :
+    ComputableInPolyTime wbddDegReduceExhaustive encWBDD encWBDDState := by
+  have hcount : ComputableInPolyTime
+      (fun x : WBDDInstance => x.graph.distinctVertices.length + 2) encWBDD encUnary :=
+    unary_add'
+      ((length_list encNat).comp
+        (Graph.computableInPolyTime_distinctVertices.comp (encWBDD_graph_polyTime id')))
+      (const (encOut := encUnary) 2)
+  have hbound : PolyBounded (fun x : WBDDInstance => (encWBDD x).length)
+      (fun x : WBDDInstance => 60 * ((encWBDD x).length + 1) ^ 2) :=
+    PolyBounded.of_forall_le 60 2 fun _ => le_rfl
+  have hit := ComputableInPolyTime.iterate hcount computableInPolyTime_wbddInit
+    computableInPolyTime_wbddDegReduceStep hbound
+    (fun x i _ => length_encWBDDState_le (wbddDegReduceStep_iterate_inv x i))
+  exact hit.of_enc_eq fun x => congrArg encWBDDState (wbddDegReduceExhaustive_eq x).symm
+
+/-- **Lemma 16 (`main.tex:808–811`)**: Rules 2–5 are correct (`WBDDStateInv x`, giving exact
+\textsc{WBDD} solution equivalence, weight/budget bounds, and feedback edge number monotonicity) and
+can be applied exhaustively in polynomial time (`ComputableInPolyTime` on multi-tape Turing
+machines) to produce a `WBDDDegReduced` state (`ok = false` or every vertex satisfies
+`r ≤ deg(v) + w(v)`, `w(v) ≤ r`, and `2 ≤ deg(v)`). -/
+theorem lemma_wbdd_deg_rules :
+    ComputableInPolyTime wbddDegReduceExhaustive encWBDD encWBDDState ∧
+    (∀ x, WBDDStateInv x (wbddDegReduceExhaustive x)) ∧
+    (∀ x, WBDDDegReduced (wbddDegReduceExhaustive x)) :=
+  ⟨computableInPolyTime_wbddDegReduceExhaustive, wbddDegReduceExhaustive_inv,
+    wbddDegReduceExhaustive_reduced⟩
+
 /-! ### Exhaustive iteration of Rules 2–6 -/
 
 /-- Exhaustive application of Rules 2–6 to a \textsc{WBDD} instance `x`, running
@@ -72,11 +415,13 @@ theorem wbddReduceExhaustive_eq (x : WBDDInstance) :
 
 /-- Every iterate of `wbddReduceStep` starting from `wbddInit x` preserves `WBDDStateInv x`. -/
 theorem wbddReduceStep_iterate_inv (x : WBDDInstance) :
-    ∀ t : ℕ, WBDDStateInv x (wbddReduceStep^[t] (wbddInit x))
-  | 0 => wbddInit_inv x
-  | t + 1 => by
+    ∀ t : ℕ, WBDDStateInv x (wbddReduceStep^[t] (wbddInit x)) := by
+  intro t
+  induction t with
+  | zero => exact wbddInit_inv x
+  | succ t ih =>
     rw [Function.iterate_succ_apply']
-    exact wbddReduceStep_inv (wbddReduceStep_iterate_inv x t)
+    exact wbddReduceStep_inv ih
 
 /-- `wbddReduceExhaustive x` preserves the invariant `WBDDStateInv x`. -/
 theorem wbddReduceExhaustive_inv (x : WBDDInstance) :
@@ -169,10 +514,10 @@ def wbddTrivialNo (r : ℕ) : WBDDInstance :=
   ⟨⟨[0], []⟩, 0, r, [r + 1]⟩
 
 private lemma graphFEN_empty_edges {vs : List ℕ} : graphFEN ⟨vs, []⟩ = 0 := by
-  rw [graphFEN_eq, feedbackEdgeNum_eq]
+  rw [graphFEN_eq, SimpleGraph.fesNum_def]
   apply Nat.eq_zero_of_le_zero
   refine Nat.sInf_le ?_
-  refine ⟨∅, isFeedbackEdgeSet_iff.mpr ⟨by simp, ?_⟩, by simp⟩
+  refine ⟨∅, SimpleGraph.isFeedbackEdgeSet_iff.mpr ⟨by simp, ?_⟩, by simp⟩
   intro v p hp
   cases p with
   | nil => exact hp.ne_nil rfl
@@ -261,7 +606,7 @@ theorem wbddKernel_mem_iff (r : ℕ) (x : WBDDInstance) :
           (x.r = r ∧ st.ok = true ∧ HasWBDDSolution st.graph.induced st.r st.k
             (fun v => colorOf st.graph st.weights v.1))
         simp only [hxr, hok, true_and, hstr]
-        exact hasWBDDSolution_iso_iff (relabelGraph_induced_iso hnd) fun v =>
+        exact hasWBDDSolution_iso_iff (relabelGraphInducedIso hnd) fun v =>
           (colorOf_relabelGraph hnd st.weights v).symm
     · simp only [hok, Bool.false_eq_true, ↓reduceIte]
       have hno_iff : x ∉ WBDDFixed r := by

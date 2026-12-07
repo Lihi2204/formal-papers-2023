@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukas Muttenthaler, Robert A. Vandermeulen,
    Qiuyi Zhang, Thomas Unterthiner, Klaus-Robert Müller, "Set Learning for Accurate and
-   Calibrated Models", arXiv:2307.02245 (v1), https://arxiv.org/abs/2307.02245v1. Original paper
+   Calibrated Models", arXiv:2307.02245 (v4), https://arxiv.org/abs/2307.02245v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Relative Cross-Entropy and Calibration
 
 Formalizes the relative cross-entropy scoring rule from Section 4 and Appendix D of Muttenthaler
-et al., *Set Learning for Accurate and Calibrated Models* (`arXiv:2307.02245v1`), together with:
+et al., *Set Learning for Accurate and Calibrated Models* (`arXiv:2307.02245v4`), together with:
 
 1. Nonnegativity of relative cross-entropy for underconfident hard labels.
 2. Vanishing expected relative cross-entropy for perfectly calibrated predictors.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qingwen Wang, Ying Jiang, Shiguang Feng,
    Lvzhou Li, "Universal approach to deterministic spatial search via alternating quantum
-   walks", arXiv:2307.16133, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
+   walks", arXiv:2307.16133v4, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,9 +23,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Laplacian Eigenbasis, Spectral Partition Tree, and Vertex-Transitive Weights
 
-Formalizes Lemma 2 (`\label{lemma2}`, `main.tex:116-124`), Definition 1 (`\label{de1}`,
-`main.tex:138-166`), Example 1 (`\label{fig1}`, `main.tex:169-219`), and Eqs. (10)–(15), (23)
-from Wang, Jiang, Feng, and Li (`arXiv:2307.16133`).
+Formalizes Lemma 2 (`main.tex:116-124`), Definition 1 (`main.tex:138-166`), Example 1 (Fig. 1,
+`main.tex:169-219`), and Eqs. (2)–(6) and unnumbered equations (`main.tex:336-343`)
+from Wang, Jiang, Feng, and Li (`arXiv:2307.16133v4`).
 
 ## Main definitions
 
@@ -39,7 +39,7 @@ from Wang, Jiang, Feng, and Li (`arXiv:2307.16133`).
 * `Papers.arxiv_2307_16133.wVec` / `Papers.arxiv_2307_16133.wBarVec`: recursive unit states
   `|w_k⟩` and `|\overline{w}_k⟩` from Definition 1(ii).
 * `Papers.arxiv_2307_16133.example1Lam`: the 6-eigenvalue spectrum `(0, 1, 3, 6, 64, 64)` from
-  Example 1 (`\label{fig1}`, `main.tex:169-219`).
+  Example 1 (Fig. 1, `main.tex:169-219`).
 
 ## Main results
 
@@ -50,13 +50,15 @@ from Wang, Jiang, Feng, and Li (`arXiv:2307.16133`).
   Definition 1(i)'s exponential condition and `2 * gcd(Λ_k) ∣ λ`.
 * `Papers.arxiv_2307_16133.spectralDepth_lt_card_image`: `d_M < #(distinct eigenvalues)`.
 * `Papers.arxiv_2307_16133.toEuclideanLin_walkOp_wVec_succ` /
-  `Papers.arxiv_2307_16133.toEuclideanLin_walkOp_wVec_reflect`: Eqs. (10)–(13) & (20).
+  `Papers.arxiv_2307_16133.toEuclideanLin_walkOp_wVec_reflect`: Eqs. (3)–(5) & unnumbered Eq.
+  (`main.tex:312`).
 * `Papers.arxiv_2307_16133.example1_spectralDepth`: Example 1 (`d_M = 3`, Fig. 1).
 * `Papers.arxiv_2307_16133.IsVertexTransitive.lapSpectralProj_diag_eq`: constant diagonal of
   spectral projections on vertex-transitive graphs.
 * `Papers.arxiv_2307_16133.vertexTransitive_subsetWeight_lambdaIdx` /
-  `Papers.arxiv_2307_16133.vertexTransitive_inner_wVec_succ`: Eqs. (14)–(15).
-* `Papers.arxiv_2307_16133.connected_wVec_spectralDepth_eq_uniformState`: Eq. (23).
+  `Papers.arxiv_2307_16133.vertexTransitive_inner_wVec_succ`: Eqs. (2) & (6).
+* `Papers.arxiv_2307_16133.connected_wVec_spectralDepth_eq_uniformState`: unnumbered Eq.
+  (`main.tex:336-343`).
 -/
 
 public section
@@ -342,7 +344,7 @@ private lemma exp_neg_I_mul_int_mul_pi (q : ℤ) :
     rw [hr, zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_mul,
       show ((-1 : ℂ) ^ (2 : ℤ)) = 1 by norm_num, one_zpow, one_mul, zpow_one]
 
-/-- **Equivalence with Eq. (4) (`main.tex:143`)**: for `i ∈ Λ_k`,
+/-- **Definition 1(i) (`main.tex:143`)**: for `i ∈ Λ_k`,
 `exp(-i λ_i π / gcd(Λ_k)) = 1 ↔ 2 * gcd(Λ_k) ∣ λ_i`. -/
 theorem exp_neg_I_mul_div_setGcd_eq_one_iff {ι : Type*} [Fintype ι] (lam : ι → ℤ) (k : ℕ) {i : ι}
     (hi : i ∈ lambdaIdx lam k) :
@@ -373,7 +375,7 @@ theorem exp_neg_I_mul_div_setGcd_eq_one_iff {ι : Type*} [Fintype ι] (lam : ι 
   · simp only [h, iff_false]
     norm_num
 
-/-- **Equivalence with Eq. (5) (`main.tex:147`)**: for `i ∈ Λ_k`,
+/-- **Definition 1(i) (`main.tex:147`)**: for `i ∈ Λ_k`,
 `exp(-i λ_i π / gcd(Λ_k)) = -1 ↔ ¬ (2 * gcd(Λ_k) ∣ λ_i)`. -/
 theorem exp_neg_I_mul_div_setGcd_eq_neg_one_iff {ι : Type*} [Fintype ι] (lam : ι → ℤ) (k : ℕ)
     {i : ι} (hi : i ∈ lambdaIdx lam k) :
@@ -680,7 +682,7 @@ theorem inner_subsetState_of_disjoint {ι V : Type*} [Fintype V]
     inner_sum_smul_orthonormal hnorm horth, Finset.disjoint_iff_inter_eq_empty.mp hdisj,
     subsetWeight, Finset.sum_empty, Complex.ofReal_zero, mul_zero]
 
-/-- **Eq. (15) general form (`main.tex:284`)**: for `T ⊆ S` with positive weights,
+/-- **Eq. (6) general form (`main.tex:283-285`)**: for `T ⊆ S` with positive weights,
 `⟪subsetState η α S, subsetState η α T⟫ = √(W(T) / W(S))`. -/
 theorem inner_subsetState_of_subset {ι V : Type*} [Fintype V]
     {η : ι → EuclideanSpace ℂ V} (hnorm : ∀ i, ‖η i‖ = 1)
@@ -704,8 +706,8 @@ theorem inner_subsetState_of_subset {ι V : Type*} [Fintype V]
   field_simp
   rw [← hmul]
 
-/-- **Eq. (12) general form (`main.tex:264`)**: decomposition of `subsetState η α (S₁ ∪ S₂)` in the
-orthonormal pair `{subsetState η α S₁, subsetState η α S₂}`. -/
+/-- **Unnumbered decomposition (`main.tex:264`)**: decomposition of `subsetState η α (S₁ ∪ S₂)`
+in the orthonormal pair `{subsetState η α S₁, subsetState η α S₂}`. -/
 theorem subsetState_union_decomp {ι V : Type*} [DecidableEq ι]
     (η : ι → EuclideanSpace ℂ V) {α : ι → ℝ} {S₁ S₂ : Finset ι}
     (hdisj : Disjoint S₁ S₂) (h1 : 0 < subsetWeight α S₁) (h2 : 0 < subsetWeight α S₂) :
@@ -731,7 +733,7 @@ theorem subsetState_union_decomp {ι V : Type*} [DecidableEq ι]
       Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr h12).ne'
     field_simp
 
-/-- **Eqs. (10)–(11) (`main.tex:259-273`)**: At `t_k = π / gcd(Λ_k)`, `walkOp M t_k` fixes
+/-- **Eqs. (3)–(4) (`main.tex:257-273`)**: At `t_k = π / gcd(Λ_k)`, `walkOp M t_k` fixes
 `|w_{k+1}⟩` and negates `|\overline{w}_{k+1}⟩`. -/
 theorem toEuclideanLin_walkOp_wVec_succ {ι V : Type*} [Fintype ι] [Fintype V] [DecidableEq V]
     {M : Matrix V V ℂ} {lam : ι → ℤ} {η : ι → EuclideanSpace ℂ V}
@@ -764,7 +766,7 @@ theorem toEuclideanLin_walkOp_wVec_succ {ι V : Type*} [Fintype ι] [Fintype V] 
       (exp_neg_I_mul_div_setGcd_eq_neg_one_iff lam k hmem).mpr hndvd
     rw [hexp, neg_one_smul]
 
-/-- **Eqs. (13) & (20) (`main.tex:278, 312`)**: Restricted to
+/-- **Eq. (5) & unnumbered Eq. (`main.tex:276-281, 312`)**: Restricted to
 `span{|w_{k+1}⟩, |\overline{w}_{k+1}⟩}`, `walkOp M (π / gcd(Λ_k))` acts as the Householder
 reflection `2|w_{k+1}⟩⟨w_{k+1}| - I` on `|w_k⟩`. -/
 theorem toEuclideanLin_walkOp_wVec_reflect {ι V : Type*} [Fintype ι] [Fintype V] [DecidableEq V]
@@ -806,7 +808,7 @@ theorem toEuclideanLin_walkOp_wVec_reflect {ι V : Type*} [Fintype ι] [Fintype 
 
 end SpectralPartitionDef
 
-/-! ### 3. Example 1 (`\label{fig1}`, `main.tex:169-219`) -/
+/-! ### 3. Example 1 (Fig. 1, `main.tex:169-219`) -/
 
 section Example1
 
@@ -866,7 +868,7 @@ theorem example1_leaf_states {V : Type*} (η : Fin 6 → EuclideanSpace ℂ V) (
 
 end Example1
 
-/-! ### 4. Vertex-Transitive Laplacian Spectral Weights (Eqs. (14), (15), (23)) -/
+/-! ### 4. Vertex-Transitive Laplacian Weights (`Eqs. (2), (6)`, unnumbered `main.tex:336`) -/
 
 section VertexTransitiveWeights
 
@@ -1034,13 +1036,13 @@ theorem trace_lapSpectralProj_eq_finrank {V : Type*} [Fintype V] [DecidableEq V]
 /-- On any vertex-transitive graph `G`, every diagonal entry of `G.lapSpectralProj μ` equals
 `finrank(E_μ) / |V|`. -/
 theorem IsVertexTransitive.lapSpectralProj_diag_eq {V : Type*} [Fintype V] [DecidableEq V]
-    [Nonempty V] {G : SimpleGraph V} [DecidableRel G.Adj] (hvt : IsVertexTransitive G)
+    [Nonempty V] {G : SimpleGraph V} [DecidableRel G.Adj] (hvt : G.IsVertexTransitive)
     (μ : ℝ) (u : V) :
     G.lapSpectralProj μ u u =
       (Module.finrank ℝ (G.lapEuclideanEigenspace μ) : ℝ) / (Fintype.card V : ℝ) := by
   have hconst : ∀ v : V, G.lapSpectralProj μ v v = G.lapSpectralProj μ u u := by
     intro v
-    obtain ⟨φ, hφ⟩ := hvt.exists_iso u v
+    obtain ⟨φ, hφ⟩ := hvt u v
     rw [← hφ, iso_lapSpectralProj_apply φ μ u u]
   have hsum : (Fintype.card V : ℝ) * G.lapSpectralProj μ u u =
       (Module.finrank ℝ (G.lapEuclideanEigenspace μ) : ℝ) := by
@@ -1094,11 +1096,11 @@ theorem lapSpectralProj_diag_eq_sum_sq {V : Type*} [Fintype V] [DecidableEq V]
     · simp [hμ]
   rw [Finset.sum_congr rfl (fun i _ ↦ hterm i), ← Finset.sum_filter]
 
-/-- **Eq. (14) (`main.tex:229-231`)**: For any eigenvalue-invariant index subset `S` on a
+/-- **Eq. (2) (`main.tex:227-232`)**: For any eigenvalue-invariant index subset `S` on a
 vertex-transitive graph with integer Laplacian eigenvalues `lam`, the squared-amplitude weight
 equals `|S| / N` (independent of the marked vertex `m`). -/
 theorem IsVertexTransitive.subsetWeight_eq_card_div {V : Type*} [Fintype V] [DecidableEq V]
-    [Nonempty V] {G : SimpleGraph V} [DecidableRel G.Adj] (hvt : IsVertexTransitive G)
+    [Nonempty V] {G : SimpleGraph V} [DecidableRel G.Adj] (hvt : G.IsVertexTransitive)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
     (m : V) {S : Finset V} (hS : ∀ i j, lam i = lam j → (i ∈ S ↔ j ∈ S)) :
     subsetWeight (fun i ↦ ((G.isHermitian_lapMatrix ℝ).eigenvectorBasis i).ofLp m) S =
@@ -1134,7 +1136,7 @@ theorem IsVertexTransitive.subsetWeight_eq_card_div {V : Type*} [Fintype V] [Dec
   calc ∑ z ∈ S.image lam, G.lapSpectralProj (z : ℝ) m m
       = ∑ z ∈ S.image lam,
           (Module.finrank ℝ (G.lapEuclideanEigenspace (z : ℝ)) : ℝ) / (Fintype.card V : ℝ) :=
-        Finset.sum_congr rfl fun z _ ↦ hvt.lapSpectralProj_diag_eq (z : ℝ) m
+        Finset.sum_congr rfl fun z _ ↦ IsVertexTransitive.lapSpectralProj_diag_eq hvt (z : ℝ) m
     _ = (∑ z ∈ S.image lam, ((S.filter fun i ↦ lam i = z).card : ℝ)) / (Fintype.card V : ℝ) := by
         rw [Finset.sum_div]
         refine Finset.sum_congr rfl fun z hz ↦ by rw [hcard_fiber z hz]
@@ -1144,31 +1146,32 @@ theorem IsVertexTransitive.subsetWeight_eq_card_div {V : Type*} [Fintype V] [Dec
         exact Finset.sum_card_fiberwise_eq_card_filter S (S.image lam) lam
           |>.trans (by rw [Finset.filter_true_of_mem fun i hi ↦ Finset.mem_image_of_mem lam hi])
 
-/-- **Eq. (14) for `Λ_k` (`main.tex:229`)**: `∑_{i ∈ Λ_k} α_i² = |Λ_k| / N`. -/
+/-- **Eq. (2) for `Λ_k` (`main.tex:229`)**: `∑_{i ∈ Λ_k} α_i² = |Λ_k| / N`. -/
 theorem vertexTransitive_subsetWeight_lambdaIdx {V : Type*} [Fintype V] [DecidableEq V]
-    [Nonempty V] {G : SimpleGraph V} [DecidableRel G.Adj] (hvt : IsVertexTransitive G)
+    [Nonempty V] {G : SimpleGraph V} [DecidableRel G.Adj] (hvt : G.IsVertexTransitive)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
     (m : V) (k : ℕ) :
     subsetWeight (fun i ↦ ((G.isHermitian_lapMatrix ℝ).eigenvectorBasis i).ofLp m)
         (lambdaIdx lam k) =
       ((lambdaIdx lam k).card : ℝ) / (Fintype.card V : ℝ) :=
-  hvt.subsetWeight_eq_card_div hlam m fun _ _ h ↦ mem_lambdaIdx_iff_of_eq lam h k
+  IsVertexTransitive.subsetWeight_eq_card_div hvt hlam m fun _ _ h ↦ mem_lambdaIdx_iff_of_eq lam h k
 
-/-- **Eq. (14) for `\overline{Λ}_k` (`main.tex:230`)**:
+/-- **Eq. (2) for `\overline{Λ}_k` (`main.tex:230`)**:
 `∑_{i ∈ \overline{Λ}_k} α_i² = |\overline{Λ}_k| / N`. -/
 theorem vertexTransitive_subsetWeight_lambdaBarIdx {V : Type*} [Fintype V] [DecidableEq V]
-    [Nonempty V] {G : SimpleGraph V} [DecidableRel G.Adj] (hvt : IsVertexTransitive G)
+    [Nonempty V] {G : SimpleGraph V} [DecidableRel G.Adj] (hvt : G.IsVertexTransitive)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
     (m : V) (k : ℕ) :
     subsetWeight (fun i ↦ ((G.isHermitian_lapMatrix ℝ).eigenvectorBasis i).ofLp m)
         (lambdaBarIdx lam k) =
       ((lambdaBarIdx lam k).card : ℝ) / (Fintype.card V : ℝ) :=
-  hvt.subsetWeight_eq_card_div hlam m fun _ _ h ↦ mem_lambdaBarIdx_iff_of_eq lam h k
+  IsVertexTransitive.subsetWeight_eq_card_div hvt hlam m
+    fun _ _ h ↦ mem_lambdaBarIdx_iff_of_eq lam h k
 
-/-- **Eq. (15) (`main.tex:284`)**: On a connected vertex-transitive graph with integer Laplacian
+/-- **Eq. (6) (`main.tex:283-285`)**: On a connected vertex-transitive graph with integer Laplacian
 eigenvalues, `⟪w_k, w_{k+1}⟫ = √(|Λ_{k+1}| / |Λ_k|)` (independent of `m`). -/
 theorem vertexTransitive_inner_wVec_succ {V : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : IsVertexTransitive G)
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : G.IsVertexTransitive)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
     (m : V) (k : ℕ) :
     let hL := G.isHermitian_lapMatrix ℝ
@@ -1204,8 +1207,8 @@ theorem vertexTransitive_inner_wVec_succ {V : Type*} [Fintype V] [DecidableEq V]
     vertexTransitive_subsetWeight_lambdaIdx hvt hlam m (k + 1),
     div_div_div_cancel_right₀ hN_pos.ne']
 
-/-- **Eq. (23) (`main.tex:336-343`)**: On a connected graph with integer Laplacian eigenvalues,
-`|w_{d_L}⟩ = ± |s⟩`. -/
+/-- **Unnumbered Eq. (`main.tex:336-343`)**: On a connected graph with integer Laplacian
+eigenvalues, `|w_{d_L}⟩ = ± |s⟩`. -/
 theorem connected_wVec_spectralDepth_eq_uniformState {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))

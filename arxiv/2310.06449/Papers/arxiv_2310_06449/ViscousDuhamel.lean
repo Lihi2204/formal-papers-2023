@@ -21,8 +21,8 @@ import Mathlib.Topology.MetricSpace.Contracting
 Uniform-in-$(\sigma, T)$ Banach contraction in `ViscousFourierPair`, disproof of the unguarded
 $(1 + \sigma \|\xi\|)$ boundary mismatch in Lemma 4.1 (`PaperStabGMP.tex:1109-1132`), proofs of
 both the sharper bare-$\hat{\psi}_0$ and $(1 + \sigma \|\xi\|)$-weighted forms of Lemma 4.1
-(including `\eqref{viscoNL2}` and `\eqref{viscoNLinf}`), and tame Moser $k = 5$ propagation for the
-vanishing-viscosity limit (`arXiv:2310.06449v1`, Sections 1.3 and 4).
+(including Eqs. (1.30)–(1.31)), and tame Moser $k = 5$ propagation for the
+vanishing-viscosity limit (`arXiv:2310.06449v2`, Sections 1.3 and 4).
 -/
 
 public section

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jop Briët, Davi Castro-Silva, "On the
-   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v2),
-   https://arxiv.org/abs/2304.03234v2, DOI: https://doi.org/10.37236/12415. Original paper
+   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v3),
+   https://arxiv.org/abs/2304.03234v3, DOI: https://doi.org/10.37236/12415. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Odd-Length Progression Preparation, Good Sequences, and Pair Matrices
 
-Formalizes Sections 3.3–3.4 of Briët–Castro-Silva (`arXiv:2304.03234v2`), preparing the odd
+Formalizes Sections 3.3–3.4 of Briët–Castro-Silva (`arXiv:2304.03234v3`), preparing the odd
 progression case `k = 2 * r + 1`:
 
 1. **Odd-progression sign lifts** (`oddProg`, `oddPairProg`, `oddLiftSign`): shifted `2r`-term
@@ -54,7 +54,7 @@ to deduce the odd-case threshold bound.)
 ## Source correspondence
 
 * Jop Briët and Davi Castro-Silva, *On the Threshold for Szemerédi's Theorem with Random
-  Differences*, `arXiv:2304.03234v2` (`random_szemeredi.tex`): Sections 3.3–3.4 (pp. 11–13,
+  Differences*, `arXiv:2304.03234v3` (`random_szemeredi.tex`): Sections 3.3–3.4 (pp. 11–13,
   lines 637–753).
 
 ## Formalization Notes

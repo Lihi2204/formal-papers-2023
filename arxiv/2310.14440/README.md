@@ -1,21 +1,23 @@
-# Coupled Variable-Coefficient Nonlinear Schrödinger Equations (`arXiv:2310.14440v1`)
+# Coupled Variable-Coefficient Nonlinear Schrödinger Equations (`arXiv:2310.14440v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the similarity transformations, Riccati ODE reductions, explicit dark-bright
 soliton and rogue wave solutions, finite-time $L^\infty$ blow-up solutions, and $n$-dimensional
 extensions for coupled variable-coefficient nonlinear Schrödinger (VCNLS) systems from
-`arXiv:2310.14440v1`. All theorems are proved under standard Lean axioms (`propext`,
+`arXiv:2310.14440v2`. All theorems are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes
 
 All entries below refer exclusively to the compiled source
-`main2.tex` (`arXiv:2310.14440v1`) of Jose Escorcia and Erwin Suazo,
+`main2.tex` (`arXiv:2310.14440v2`) of Jose Escorcia and Erwin Suazo,
 *"On explicit soliton solutions and blow-up for coupled variable coefficient nonlinear Schrödinger
 equations"*. Uncompiled `\begin{comment}...\end{comment}` draft blocks in `main2.tex` are excluded.
 
 ### 1. Dark-bright bright-component amplitude (Eq. (2.4), Section 2, `main2.tex:150`)
 
-- **Compiled statement (`arXiv:2310.14440v1`, `main2.tex:145–153`)**: The dark-bright soliton pair
+- **Compiled statement (`arXiv:2310.14440v2`, `main2.tex:145–153`)**: The dark-bright soliton pair
   for the focusing Manakov system (Eqs. (2.1)–(2.2)) is written with bright component
   $$\phi(\xi,\tau) = -4 C^2 (a_3 + i b_3)\operatorname{sech}\bigl[C(\xi - 2e\tau) + E\bigr]\exp\bigl[i(e\xi + (3C^2 - e^2)\tau)\bigr],$$
   where $E = \frac{1}{2}\ln\!\left(\frac{a_3^2 + b_3^2}{2C^2}\right)$ and $C, e, a_3, b_3$ are
@@ -39,7 +41,7 @@ equations"*. Uncompiled `\begin{comment}...\end{comment}` draft blocks in `main2
 
 ### 2. Amplitude prefactor `exp(arccos(cos t))` (Subsection 3.1.2, `main2.tex:383–386`)
 
-- **Compiled statement (`arXiv:2310.14440v1`, `main2.tex:373–387`)**: For the coupled VCNLS system
+- **Compiled statement (`arXiv:2310.14440v2`, `main2.tex:373–387`)**: For the coupled VCNLS system
   (Eqs. (3.21)–(3.22)) with $a(t) = -\frac{\cos t}{2}$, $d(t) = -1$, $h(t) = e^{-2t}\cos t$, and
   $\mu(t) = e^{-2t}$, the solution formulas (Eqs. (3.23)–(3.24), `main2.tex:383–386`) write the
   amplitude prefactor $\frac{1}{\sqrt{\mu(t)}}$ as $e^{\arccos(\cos t)}$.
@@ -59,7 +61,7 @@ equations"*. Uncompiled `\begin{comment}...\end{comment}` draft blocks in `main2
 
 ### 3. Sign of the nonlinearity coefficient `h(t)` (Subsection 3.1.4, Eqs. (3.29)–(3.30), `main2.tex:434, 437–440`)
 
-- **Compiled statement (`arXiv:2310.14440v1`, `main2.tex:434–464`)**: With
+- **Compiled statement (`arXiv:2310.14440v2`, `main2.tex:434–464`)**: With
   $a(t) = -\frac{1}{2}(1+t^2)\cos t$, $\mu(t) = \cosh\theta - \sqrt{2}\sinh\theta$, and
   $\beta(t) = 1/\mu(t)$, Subsection 3.1.4 sets $h(t) = \frac{2a(t)}{\cosh\theta - \sqrt{2}\sinh\theta}$
   (corresponding to $-\frac{(|\varphi|^2 + |\psi|^2)\psi}{\cosh\theta - \sqrt{2}\sinh\theta}$
@@ -83,7 +85,7 @@ equations"*. Uncompiled `\begin{comment}...\end{comment}` draft blocks in `main2
 
 ### 4. Blow-up time expression `T_b = γ₀'(-α(0))` (Section 4, Proof of Theorem 2, `main2.tex:718`)
 
-- **Compiled statement (`arXiv:2310.14440v1`, `main2.tex:713–721`)**: The proof of Theorem 2 states
+- **Compiled statement (`arXiv:2310.14440v2`, `main2.tex:713–721`)**: The proof of Theorem 2 states
   that the amplitude $\mu(t) = 2\mu(0)\mu_0(t)(\alpha(0) + \gamma_0(t))$ yields finite-time
   $L^\infty$ blow-up at $T_b = \gamma_0'(-\alpha(0)) \in I \cap I'$.
 - **Note**: The factor $\alpha(0) + \gamma_0(t)$ vanishes when $\gamma_0(T_b) = -\alpha(0)$,
@@ -102,7 +104,7 @@ equations"*. Uncompiled `\begin{comment}...\end{comment}` draft blocks in `main2
 
 ### 5. Purely time-dependent phase `κ(t)` in Subsection 4.0.1 (`main2.tex:769`)
 
-- **Compiled statement (`arXiv:2310.14440v1`, `main2.tex:756–771`)**: For the blow-up example
+- **Compiled statement (`arXiv:2310.14440v2`, `main2.tex:756–771`)**: For the blow-up example
   $a = 1/2$, $b = c = d = f = g = 0$, the phase function $\kappa(t)$ is written as
   $$\kappa(t) = \kappa(0) + \frac{\delta(0)^2 t}{4\alpha(0)(1 + 2\alpha(0)t)} - \frac{2}{\mu(0)^s}\int_0^t \frac{h(t')}{(1 + 2\alpha(0)t')^s}\,dt'.$$
 - **Note**: Differentiating $\frac{\delta(0)^2 t}{4\alpha(0)(1 + 2\alpha(0)t)}$ yields
@@ -130,7 +132,7 @@ equations"*. Uncompiled `\begin{comment}...\end{comment}` draft blocks in `main2
 - **Title**: *On explicit soliton solutions and blow-up for coupled variable coefficient nonlinear Schrödinger equations*
 - **Author(s)**: Jose Escorcia, Erwin Suazo
 - **Copyright**: Copyright © 2023 Jose Escorcia, Erwin Suazo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.14440 (`arXiv:2310.14440v1`); arXiv math-ph (2023)
+- **Source**: https://arxiv.org/abs/2310.14440 (`arXiv:2310.14440v2`); arXiv math-ph (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -138,7 +140,7 @@ equations"*. Uncompiled `\begin{comment}...\end{comment}` draft blocks in `main2
 ## Scope
 
 Every formalizable compiled theorem, explicit solution family, worked example, and appendix
-formula in `main2.tex` (`arXiv:2310.14440v1`) is formalized on
+formula in `main2.tex` (`arXiv:2310.14440v2`) is formalized on
 canonical mathematical carriers (`EuclideanSpace ℝ (Fin n)`, `Laplacian.laplacian`,
 `MeasureTheory.eLpNorm`, `Complex.hypergeometric0F1`, `Real.coth`, and `TauCeti.Real.erf`) under
 standard Lean axioms. Five localized formula discrepancies identified in the compiled preprint
@@ -150,7 +152,7 @@ numerical plot figures (Figs. 1–7) are not formalized.
 
 ## Section-to-Module Mapping
 
-| Paper section (`main2.tex`, `arXiv:2310.14440v1`) | Lean module | Key declarations (`namespace Papers.arxiv_2310_14440`) |
+| Paper section (`main2.tex`, `arXiv:2310.14440v2`) | Lean module | Key declarations (`namespace Papers.arxiv_2310_14440`) |
 |:--- |:--- |:--- |
 | Sections 1, 3, 4, 5 (PDE & Riccati system definitions) | `Papers/arxiv_2310_14440/Defs.lean` | `VCNLSCoefficients1D`, `SolvesVCNLS1D`, `SolvesConstNLS1D`, `SolvesManakov1D`, `SimilarityTransform1D`, `IsRiccatiSolution1D`, `IsModifiedRiccatiSolution1D`, `SimilarityTransformND`, `IsRiccatiSolutionND`, `SolvesVCNLSND`, `SolvesConstNLSND` |
 | Section 2 (Focusing Manakov dark-bright soliton & type I/II rogue waves) | `Papers/arxiv_2310_14440/ManakovSolutions.lean` | `manakovDark`, `manakovBright`, `solvesManakov1D_darkBright`, `solvesManakov1D_darkBrightPaper_iff`, `not_solvesManakov1D_darkBrightPaper_fig5`, `rogueWaveIChi`, `rogueWaveIPhi`, `solvesManakov1D_rogueWaveI`, `rogueWaveIIChi`, `rogueWaveIIPhi`, `solvesManakov1D_rogueWaveII` |

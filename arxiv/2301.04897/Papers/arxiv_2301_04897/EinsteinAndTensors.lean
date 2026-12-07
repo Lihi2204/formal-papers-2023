@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Faizuddin Ahmed, Biswa
    Ranjan Datta, "Geometrical Properties of a Point-like Global Monopole Spacetime",
-   arXiv:2301.04897 (v1), https://arxiv.org/abs/2301.04897v1. Original paper copyright (c) 2023
+   arXiv:2301.04897 (v2), https://arxiv.org/abs/2301.04897v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ Splitting bilinear forms `pgmBilin0` and `pgmBilin1`, covariant derivatives of `
 Einstein properties (`Ein(2)`, `2`-quasi-Einstein, orthogonal GQE, Roter type), Mantica–Molinari
 compatibility, Chaki pseudosymmetry, Tamássy–Binh weak symmetry, Venzi `R`-space, recurrent
 curvature `2`-forms, semisymmetry, and formal refutations with sharp repairs for compiled errata
-in `arXiv:2301.04897v1` under the Section 2 `I_R` convention (`main.tex` ll. 120, 128).
+in `arXiv:2301.04897v2` under the Section 2 `I_R` convention (`main.tex` ll. 120, 128).
 -/
 
 public section

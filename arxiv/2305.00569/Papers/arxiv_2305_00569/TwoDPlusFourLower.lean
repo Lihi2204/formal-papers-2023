@@ -3,8 +3,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Antal Joós,
-"Covering the Crosspolytope with Crosspolytopes", arXiv:2305.00569 (v1),
-https://arxiv.org/abs/2305.00569v1. Original paper copyright (c) 2023 Antal Joós,
+"Covering the Crosspolytope with Crosspolytopes", arXiv:2305.00569 (v2),
+https://arxiv.org/abs/2305.00569v2. Original paper copyright (c) 2023 Antal Joós,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -22,7 +22,7 @@ public import Papers.arxiv_2305_00569.TwoDPlusFourUpper
 
 Lean 4 formalization of the four-dimensional $64$-node-point lower-bound analysis and exact
 evaluation $\gamma_{12}^4(K^4) = 5/7$ from Antal Joós, *Covering the Crosspolytope with
-Crosspolytopes* (`arXiv:2305.00569v1`, lines 494–518).
+Crosspolytopes* (`arXiv:2305.00569v2`, lines 494–518).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ Crosspolytopes* (`arXiv:2305.00569v1`, lines 494–518).
 - **Exact covering functional $\gamma_{12}^4(K^4) = 5/7$**:
   `Papers.arxiv_2305_00569.coveringFunctional_unitCrossPolytope_twelve_four`.
 
-## Source correspondence (`arXiv:2305.00569v1`, `main.tex`)
+## Source correspondence (`arXiv:2305.00569v2`, `main.tex`)
 
 - Lines 494–518 ($d = 4$ lower bound $\gamma_{12}^4(K^4) = 5/7$):
   `Papers.arxiv_2305_00569.crossFacetNodePoint_four_not_mem_of_crossVertex_mem`,

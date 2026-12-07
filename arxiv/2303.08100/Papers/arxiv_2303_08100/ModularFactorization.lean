@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anuj Jakhar and Srinivas Kotyada,
    "A short note on number fields defined by exponential Taylor polynomials",
-   arXiv:2303.08100 (v1), https://arxiv.org/abs/2303.08100. Original paper copyright (c) 2023
+   arXiv:2303.08100 (v2), https://arxiv.org/abs/2303.08100. Original paper copyright (c) 2023
    Anuj Jakhar and Srinivas Kotyada, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -83,7 +83,7 @@ $\mathbb{Z}/p\mathbb{Z}$:
 
 ## Source correspondence
 
-* `arXiv:2303.08100v1`, Section 2 (least-index selection in the proof of `\label{main}`):
+* `arXiv:2303.08100v2`, Section 2 (least-index selection in the proof of `\label{main}`):
   `Papers.«arxiv-2303.08100».two_le_sub_mod_of_prime_dvd_factorial`,
   `Papers.«arxiv-2303.08100».mod_le_sub_two_of_prime_dvd_factorial`,
   `Papers.«arxiv-2303.08100».not_dvd_sub_of_lt_mod`,
@@ -98,7 +98,7 @@ $\mathbb{Z}/p\mathbb{Z}$:
   `Papers.«arxiv-2303.08100».not_prime_dvd_factorial_div_sub_mod`,
   `Papers.«arxiv-2303.08100».dvd_factorial_div_of_lt_sub_mod`, and
   `Papers.«arxiv-2303.08100».prime_dvd_factorial_div_iff`.
-* `arXiv:2303.08100v1`, Section 2 (modular factorization, separability of the upper factor, and
+* `arXiv:2303.08100v2`, Section 2 (modular factorization, separability of the upper factor, and
   Dedekind remainder in the proof of `\label{main}`):
   `Papers.«arxiv-2303.08100».scaledExpTaylorUpper`,
   `Papers.«arxiv-2303.08100».scaledExpTaylorDedekindM`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mads J. Damgaard, "Self-adjointness of a
-   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v1),
+   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v4),
    https://arxiv.org/abs/2311.12870. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ $F_{n-1} \times \mathbb{R}^3 \subseteq F_n^\complement$, the projection operator
 $\hat 1_{T^\complement}$, and the domain subsets $V$, $U$, and
 $\mathrm{Dom}(\hat H_\mathrm{I}) = V \cap U$ from Sections 2, 3, and 4 of Mads J. Damgaard,
 *Self-adjointness of a simplified Dirac interaction operator without any cutoffs*
-(`arXiv:2311.12870v1`).
+(`arXiv:2311.12870v4`).
 
 ## Main declarations
 

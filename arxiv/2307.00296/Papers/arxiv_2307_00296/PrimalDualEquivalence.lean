@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yongcun Song, Xiaoming Yuan, Hangrui Yue,
 "Accelerated primal-dual methods with enlarged step sizes and operator learning for nonsmooth
-optimal control problems", arXiv:2307.00296 (v1), https://arxiv.org/abs/2307.00296v1.
+optimal control problems", arXiv:2307.00296 (v2), https://arxiv.org/abs/2307.00296v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -43,13 +43,13 @@ variational inequalities under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `PDOL_final_1.tex` (`arXiv:2307.00296v1`, lines
+Anchored to `PDOL_final_1.tex` (`arXiv:2307.00296v2`, lines
 324–397): `\label{pdn1}`–`\label{b3}`, `\label{VIorg1}`–`\label{VIkplus1}`,
 `\label{defpk}`.
 
 ## Formalization Notes
 
-- In `arXiv:2307.00296v1` (`PDOL_final_1.tex`, line 377), the first subproblem
+- In `arXiv:2307.00296v2` (`PDOL_final_1.tex`, line 377), the first subproblem
   variational inequality writes $y^k - y_d - s(Su^k - y^{k+1}) - \lambda^k$ in the second slot.
   For $y^0 \neq y^1$ at $k = 0$ this equals $y^0 - y^1 \neq 0$, so the literal inequality fails
   (`exists_not_ladmmIter_vi_org1_literal`, and also on $L^2(\Omega)$ in `EllipticPDEControl`).

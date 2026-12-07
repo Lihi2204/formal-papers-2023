@@ -1,21 +1,23 @@
-# Higher-Order Allan Variance for Atomic Clocks of Arbitrary Order (`arXiv:2302.05556v1`)
+# Higher-Order Allan Variance for Atomic Clocks of Arbitrary Order (`arXiv:2302.05556v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical foundations, stationarizing aggregation characterization,
 and analytical higher-order Allan variance theory of arbitrary-order atomic clock models from
-`arXiv:2302.05556v1` (`manuscript4.0.tex`).
+`arXiv:2302.05556v3` (`manuscript4.0.tex`).
 
 ## Formalization Notes
 
 All definitions, intermediate lemmas (Lemma 1 and Lemma 2), main theorems
 (Theorem 1, Theorem 2, and Theorem 3), and closed-form third-order Allan
 and Hadamard variance identities (equations `(24a)`, `(24b)`, and `N = n`) in
-`arXiv:2302.05556v1` (`manuscript4.0.tex`) hold as stated under the
+`arXiv:2302.05556v3` (`manuscript4.0.tex`) hold as stated under the
 paper's standing hypotheses. One asymptotic remainder exponent in the proof of Theorem 3 requires a
 minor correction recorded below.
 
 ### 1. Subleading asymptotic remainder in the proof of Theorem 3 (`manuscript4.0.tex:1191`)
 
-- **Source location**: `arXiv:2302.05556v1`,
+- **Source location**: `arXiv:2302.05556v3`,
   `manuscript4.0.tex`, line 1191 (proof of Theorem 3, Section IV.C).
 - **Note**: For `N < n`, the proof writes the expansion of $\sigma_N^2(\tau; t)$ as
   $$\sigma_N^2(\tau; t) = \frac{\bigl(\gamma_{N+1}^{(N)}\bigr)^2}{r_0^{(N)}} \rho_{(N+1)(N+1)}^{(n)} q_n^2 t^{2n - 2N - 1} + o\bigl(t^{2n - 2N - 2}\bigr).$$
@@ -43,7 +45,7 @@ minor correction recorded below.
 - **Title**: *Higher-Order Allan Variance for Atomic Clocks of Arbitrary Order: Mathematical Foundation*
 - **Author(s)**: Takayuki Ishizaki, Taichi Ichimura, Takahiro Kawaguchi, Yuichiro Yano, Yuko Hanado
 - **Copyright**: Copyright © 2023 Takayuki Ishizaki, Taichi Ichimura, Takahiro Kawaguchi, Yuichiro Yano, Yuko Hanado (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.05556 (`arXiv:2302.05556`, version formalized: `arXiv:2302.05556v1`); DOI: https://doi.org/10.1088/1681-7575/ad02fe; Metrologia 2023
+- **Source**: https://arxiv.org/abs/2302.05556 (`arXiv:2302.05556`, version formalized: `arXiv:2302.05556v3`); DOI: https://doi.org/10.1088/1681-7575/ad02fe; Metrologia 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -51,7 +53,7 @@ minor correction recorded below.
 ## Scope
 
 All definitions, intermediate lemmas, main theorems, and closed-form Section IV.D examples in
-`arXiv:2302.05556v1` are formalized and verified under **standard Lean axioms**
+`arXiv:2302.05556v3` are formalized and verified under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`). No custom axioms or external `megatheorem`s are
 used.
 

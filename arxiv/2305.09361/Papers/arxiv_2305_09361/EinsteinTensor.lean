@@ -46,7 +46,7 @@ dynamical systems* (`arXiv:2305.09361`), inside `namespace Papers.arxiv_2305_093
 
 ## Source correspondence
 
-Corresponds to `ML_MOR_arxiv_ver.tex`, Section `\label{prelem}` and
+Corresponds to `ML_MOR_arxiv_ver.tex`, Section 1 and
 Section 5.2:
 * Definitions 1–2, diagonal/identity tensors & Proposition 1.1: `Tensor`, `ArrayTensor`,
   `arrayEinsteinProd`, `arrayIdentity`, `arrayEinsteinProd_one_left`, `arrayEinsteinProd_one_right`,
@@ -81,7 +81,7 @@ Section 5.2:
   cross-index inequalities `ivec(i, I) < ivec(j, J)` / `ivec(j, J) < ivec(i, I)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_09361
 
@@ -105,6 +105,7 @@ abbrev ArrayTensor {d : ℕ} (dims : Fin d → ℕ) (R : Type*) : Type _ := Mult
 
 /-- Canonical bijection splitting an `(N + M)`-mode multi-index into `N` row modes and `M` column
 modes. -/
+@[expose]
 def modeSplitEquiv {N M : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ) :
     MultiIdx (Fin.append J K) ≃ MultiIdx J × MultiIdx K where
   toFun idx :=
@@ -127,12 +128,12 @@ def modeSplitEquiv {N M : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ) :
 @[simp]
 theorem modeSplitEquiv_fst {N M : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ)
     (idx : MultiIdx (Fin.append J K)) (i : Fin N) :
-    (modeSplitEquiv J K idx).1 i = Fin.cast (by simp) (idx (Fin.castAdd M i)) := rfl
+    (modeSplitEquiv J K idx).1 i = Fin.cast (by simp) (idx (Fin.castAdd M i)) := by rfl
 
 @[simp]
 theorem modeSplitEquiv_snd {N M : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ)
     (idx : MultiIdx (Fin.append J K)) (k : Fin M) :
-    (modeSplitEquiv J K idx).2 k = Fin.cast (by simp) (idx (Fin.natAdd N k)) := rfl
+    (modeSplitEquiv J K idx).2 k = Fin.cast (by simp) (idx (Fin.natAdd N k)) := by rfl
 
 /-- Linear equivalence converting a flat `ArrayTensor (Fin.append J K) R` into a bipartite
 `Tensor J K R`. -/
@@ -148,12 +149,12 @@ def arrayToTensor {N M : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ) (R : Type*
 @[simp]
 theorem arrayToTensor_apply {N M : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {R : Type*} [Semiring R]
     (A : ArrayTensor (Fin.append J K) R) (i : MultiIdx J) (k : MultiIdx K) :
-    arrayToTensor J K R A i k = A ((modeSplitEquiv J K).symm (i, k)) := rfl
+    arrayToTensor J K R A i k = A ((modeSplitEquiv J K).symm (i, k)) := by rfl
 
 @[simp]
 theorem arrayToTensor_symm_apply {N M : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {R : Type*}
     [Semiring R] (A : Tensor J K R) (idx : MultiIdx (Fin.append J K)) :
-    (arrayToTensor J K R).symm A idx = A (modeSplitEquiv J K idx).1 (modeSplitEquiv J K idx).2 :=
+    (arrayToTensor J K R).symm A idx = A (modeSplitEquiv J K idx).1 (modeSplitEquiv J K idx).2 := by
   rfl
 
 /-- Contraction of `A : ArrayTensor (Fin.append J K) R` and `B : ArrayTensor (Fin.append K I) R`
@@ -232,7 +233,7 @@ def arrayIdentity {N : ℕ} (J : Fin N → ℕ) (R : Type*) [Semiring R] :
   (arrayToTensor J J R).symm 1
 
 theorem arrayIdentity_def {N : ℕ} (J : Fin N → ℕ) (R : Type*) [Semiring R] :
-    arrayIdentity J R = (arrayToTensor J J R).symm 1 := rfl
+    arrayIdentity J R = (arrayToTensor J J R).symm 1 := by rfl
 
 @[simp]
 theorem arrayToTensor_arrayIdentity {N : ℕ} (J : Fin N → ℕ) (R : Type*) [Semiring R] :
@@ -303,7 +304,7 @@ def tensorInner {N M : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {R : Type*} 
   (Xᵀ * Y).trace
 
 theorem tensorInner_def {N M : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {R : Type*} [CommSemiring R]
-    (X Y : Tensor J K R) : tensorInner X Y = (Xᵀ * Y).trace := rfl
+    (X Y : Tensor J K R) : tensorInner X Y = (Xᵀ * Y).trace := by rfl
 
 theorem tensorInner_eq_frobenius_inner {N M : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ}
     (X Y : Tensor J K ℝ) : tensorInner X Y = ⟪X, Y⟫_ℝ := by
@@ -412,19 +413,19 @@ def psiUnfold {N M : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ) (R : Type*) [S
 theorem psiUnfold_def {N M : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ) (R : Type*) [Semiring R]
     (A : Tensor J K R) :
     psiUnfold J K R A =
-      A.submatrix (Matrix.colMajorEquiv J).symm (Matrix.colMajorEquiv K).symm := rfl
+      A.submatrix (Matrix.colMajorEquiv J).symm (Matrix.colMajorEquiv K).symm := by rfl
 
 @[simp]
 theorem psiUnfold_apply {N M : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ) (R : Type*) [Semiring R]
     (A : Tensor J K R) (p : Fin (∏ i, J i)) (q : Fin (∏ k, K k)) :
     psiUnfold J K R A p q =
-      A ((Matrix.colMajorEquiv J).symm p) ((Matrix.colMajorEquiv K).symm q) := rfl
+      A ((Matrix.colMajorEquiv J).symm p) ((Matrix.colMajorEquiv K).symm q) := by rfl
 
 @[simp]
 theorem psiUnfold_symm_apply {N M : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ) (R : Type*) [Semiring R]
     (M : Matrix (Fin (∏ i, J i)) (Fin (∏ k, K k)) R) (i : MultiIdx J) (k : MultiIdx K) :
     (psiUnfold J K R).symm M i k =
-      M (Matrix.colMajorEquiv J i) (Matrix.colMajorEquiv K k) := rfl
+      M (Matrix.colMajorEquiv J i) (Matrix.colMajorEquiv K k) := by rfl
 
 /-- Tensor unfolding `psiUnfold` converts Einstein multiplication into matrix multiplication. -/
 theorem psiUnfold_mul {N M L : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ) (I : Fin L → ℕ)
@@ -442,7 +443,7 @@ theorem psiUnfold_one {N : ℕ} (J : Fin N → ℕ) (R : Type*) [Semiring R] :
 
 theorem psiUnfold_transpose {N M : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ) (R : Type*) [Semiring R]
     (A : Tensor J K R) :
-    psiUnfold K J R Aᵀ = (psiUnfold J K R A)ᵀ := rfl
+    psiUnfold K J R Aᵀ = (psiUnfold J K R A)ᵀ := by rfl
 
 theorem psiUnfold_mulVec {N M : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ) (R : Type*) [CommSemiring R]
     (A : Tensor J K R) (x : StateTensor K R) :
@@ -570,7 +571,7 @@ def tensor4ToTensor (J₁ J₂ K₁ K₂ : ℕ) (R : Type*) [Semiring R] :
 theorem tensor4ToTensor_apply {J₁ J₂ K₁ K₂ : ℕ} {R : Type*} [Semiring R]
     (A : Tensor4 J₁ J₂ K₁ K₂ R) (p : MultiIdx ![J₁, J₂]) (q : MultiIdx ![K₁, K₂]) :
     tensor4ToTensor J₁ J₂ K₁ K₂ R A p q =
-      A (finTwoProdEquiv J₁ J₂ p) (finTwoProdEquiv K₁ K₂ q) := rfl
+      A (finTwoProdEquiv J₁ J₂ p) (finTwoProdEquiv K₁ K₂ q) := by rfl
 
 /-- Column-major matricization `Ψ` on 4th-order tensors:
 `Tensor4 J₁ J₂ K₁ K₂ R ≃ₗ[R] Matrix (Fin (J₁ * J₂)) (Fin (K₁ * K₂)) R`. -/
@@ -585,20 +586,20 @@ def psiUnfold4 (J₁ J₂ K₁ K₂ : ℕ) (R : Type*) [Semiring R] :
 
 theorem psiUnfold4_def (J₁ J₂ K₁ K₂ : ℕ) (R : Type*) [Semiring R] (A : Tensor4 J₁ J₂ K₁ K₂ R) :
     psiUnfold4 J₁ J₂ K₁ K₂ R A =
-      A.submatrix (colMajorProdEquiv J₁ J₂).symm (colMajorProdEquiv K₁ K₂).symm := rfl
+      A.submatrix (colMajorProdEquiv J₁ J₂).symm (colMajorProdEquiv K₁ K₂).symm := by rfl
 
 @[simp]
 theorem psiUnfold4_apply (J₁ J₂ K₁ K₂ : ℕ) (R : Type*) [Semiring R] (A : Tensor4 J₁ J₂ K₁ K₂ R)
     (p : Fin (J₁ * J₂)) (q : Fin (K₁ * K₂)) :
     psiUnfold4 J₁ J₂ K₁ K₂ R A p q =
-      A ((colMajorProdEquiv J₁ J₂).symm p) ((colMajorProdEquiv K₁ K₂).symm q) := rfl
+      A ((colMajorProdEquiv J₁ J₂).symm p) ((colMajorProdEquiv K₁ K₂).symm q) := by rfl
 
 @[simp]
 theorem psiUnfold4_symm_apply (J₁ J₂ K₁ K₂ : ℕ) (R : Type*) [Semiring R]
     (M : Matrix (Fin (J₁ * J₂)) (Fin (K₁ * K₂)) R)
     (i : Fin J₁ × Fin J₂) (k : Fin K₁ × Fin K₂) :
     (psiUnfold4 J₁ J₂ K₁ K₂ R).symm M i k =
-      M (colMajorProdEquiv J₁ J₂ i) (colMajorProdEquiv K₁ K₂ k) := rfl
+      M (colMajorProdEquiv J₁ J₂ i) (colMajorProdEquiv K₁ K₂ k) := by rfl
 
 theorem psiUnfold4_mul {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ} {R : Type*} [CommSemiring R]
     (A : Tensor4 J₁ J₂ K₁ K₂ R) (B : Tensor4 K₁ K₂ I₁ I₂ R) :
@@ -616,7 +617,7 @@ theorem psiUnfold4_one (J₁ J₂ : ℕ) (R : Type*) [Semiring R] :
 
 theorem psiUnfold4_transpose {J₁ J₂ K₁ K₂ : ℕ} {R : Type*} [Semiring R]
     (A : Tensor4 J₁ J₂ K₁ K₂ R) :
-    psiUnfold4 K₁ K₂ J₁ J₂ R Aᵀ = (psiUnfold4 J₁ J₂ K₁ K₂ R A)ᵀ := rfl
+    psiUnfold4 K₁ K₂ J₁ J₂ R Aᵀ = (psiUnfold4 J₁ J₂ K₁ K₂ R A)ᵀ := by rfl
 
 theorem psiUnfold4_isUnit_iff {J₁ J₂ : ℕ} {R : Type*} [CommRing R]
     (A : Tensor4 J₁ J₂ J₁ J₂ R) :
@@ -660,7 +661,7 @@ def tensor4Inner {J₁ J₂ K₁ K₂ : ℕ} {R : Type*} [CommSemiring R]
   (Xᵀ * Y).trace
 
 theorem tensor4Inner_def {J₁ J₂ K₁ K₂ : ℕ} {R : Type*} [CommSemiring R]
-    (X Y : Tensor4 J₁ J₂ K₁ K₂ R) : tensor4Inner X Y = (Xᵀ * Y).trace := rfl
+    (X Y : Tensor4 J₁ J₂ K₁ K₂ R) : tensor4Inner X Y = (Xᵀ * Y).trace := by rfl
 
 theorem tensor4Inner_eq_frobenius_inner {J₁ J₂ K₁ K₂ : ℕ}
     (X Y : Tensor4 J₁ J₂ K₁ K₂ ℝ) : tensor4Inner X Y = ⟪X, Y⟫_ℝ := by
@@ -723,7 +724,7 @@ theorem norm_tensor4_one (J₁ J₂ : ℕ) :
     (Matrix.frobenius_nnNorm_one (n := Fin J₁ × Fin J₂) (α := ℝ))
   simpa [Fintype.card_prod, Fintype.card_fin] using h
 
-/-! ### 4. Block Tensors (`\label{blockten}`, Definitions 5–6, Propositions 2–3) -/
+/-! ### 4. Block Tensors (Section 1.2, Definitions 5–6, Propositions 2–3) -/
 
 /-- Successive 2-mode row block tensor `|V₀, …, V_{m-1}|₂ ∈ ℝ^{J₁ × J₂ × K₁ × m K₂}` formed from
 `m` tensors `V r : Tensor4 J₁ J₂ K₁ K₂ R`. -/
@@ -737,7 +738,7 @@ theorem rowBlockSeq_def {m J₁ J₂ K₁ K₂ : ℕ} {R : Type*}
     (V : Fin m → Tensor4 J₁ J₂ K₁ K₂ R) :
     rowBlockSeq V = Matrix.of fun j kp ↦
       let rc := finProdFinEquiv.symm kp.2
-      V rc.1 j (kp.1, rc.2) := rfl
+      V rc.1 j (kp.1, rc.2) := by rfl
 
 @[simp]
 theorem rowBlockSeq_apply {m J₁ J₂ K₁ K₂ : ℕ} {R : Type*}
@@ -755,7 +756,7 @@ def rowBlock1Seq {m J₁ J₂ K₁ K₂ : ℕ} {R : Type*}
 
 theorem rowBlock1Seq_def {m J₁ J₂ K₁ K₂ : ℕ} {R : Type*}
     (V : Fin m → Tensor4 J₁ J₂ K₁ K₂ R) :
-    rowBlock1Seq V = (rowBlockSeq fun r ↦ (V r)ᵀ)ᵀ := rfl
+    rowBlock1Seq V = (rowBlockSeq fun r ↦ (V r)ᵀ)ᵀ := by rfl
 
 @[simp]
 theorem rowBlock1Seq_apply {m J₁ J₂ K₁ K₂ : ℕ} {R : Type*}
@@ -774,7 +775,7 @@ def rowBlockSlice {m J₁ J₂ K₁ K₂ : ℕ} {R : Type*}
 theorem rowBlockSlice_apply {m J₁ J₂ K₁ K₂ : ℕ} {R : Type*}
     (W : Tensor4 J₁ J₂ K₁ (m * K₂) R) (r : Fin m)
     (j : Fin J₁ × Fin J₂) (k : Fin K₁ × Fin K₂) :
-    rowBlockSlice W r j k = W j (k.1, finProdFinEquiv (r, k.2)) := rfl
+    rowBlockSlice W r j k = W j (k.1, finProdFinEquiv (r, k.2)) := by rfl
 
 @[simp]
 theorem rowBlockSlice_rowBlockSeq {m J₁ J₂ K₁ K₂ : ℕ} {R : Type*}
@@ -811,7 +812,7 @@ def rowBlock2 {J₁ J₂ K₁ K₂ : ℕ} {R : Type*} (A B : Tensor4 J₁ J₂ K
   rowBlockSeq ![A, B]
 
 theorem rowBlock2_def {J₁ J₂ K₁ K₂ : ℕ} {R : Type*} (A B : Tensor4 J₁ J₂ K₁ K₂ R) :
-    rowBlock2 A B = rowBlockSeq ![A, B] := rfl
+    rowBlock2 A B = rowBlockSeq ![A, B] := by rfl
 
 theorem rowBlockSlice_rowBlock2_zero {J₁ J₂ K₁ K₂ : ℕ} {R : Type*}
     (X Y : Tensor4 J₁ J₂ K₁ K₂ R) :
@@ -833,7 +834,7 @@ def rowBlock1 {J₁ J₂ K₁ K₂ : ℕ} {R : Type*} (A B : Tensor4 J₁ J₂ K
   rowBlock1Seq ![A, B]
 
 theorem rowBlock1_def {J₁ J₂ K₁ K₂ : ℕ} {R : Type*} (A B : Tensor4 J₁ J₂ K₁ K₂ R) :
-    rowBlock1 A B = rowBlock1Seq ![A, B] := rfl
+    rowBlock1 A B = rowBlock1Seq ![A, B] := by rfl
 
 /-- Binary 1-mode column block tensor `|A; B|₁ ∈ ℝ^{2 J₁ × J₂ × K₁ × K₂}`. -/
 def colBlock1 {J₁ J₂ K₁ K₂ : ℕ} {R : Type*} (A B : Tensor4 J₁ J₂ K₁ K₂ R) :
@@ -890,7 +891,7 @@ theorem blockTensorMatrix_def {m n J₁ J₂ I₁ I₂ : ℕ} {R : Type*}
       let j₂ := (finProdFinEquiv.symm ip.2).2
       let s := (finProdFinEquiv.symm kp.2).1
       let i₂ := (finProdFinEquiv.symm kp.2).2
-      M r s (ip.1, j₂) (kp.1, i₂) := rfl
+      M r s (ip.1, j₂) (kp.1, i₂) := by rfl
 
 @[simp]
 theorem blockTensorMatrix_apply {m n J₁ J₂ I₁ I₂ : ℕ} {R : Type*}
@@ -915,7 +916,7 @@ theorem blockTensorEntry_apply {m n J₁ J₂ I₁ I₂ : ℕ} {R : Type*}
     (M : Tensor4 J₁ (m * J₂) I₁ (n * I₂) R) (r : Fin m) (s : Fin n)
     (j : Fin J₁ × Fin J₂) (i : Fin I₁ × Fin I₂) :
     blockTensorEntry M r s j i =
-      M (j.1, finProdFinEquiv (r, j.2)) (i.1, finProdFinEquiv (s, i.2)) := rfl
+      M (j.1, finProdFinEquiv (r, j.2)) (i.1, finProdFinEquiv (s, i.2)) := by rfl
 
 @[simp]
 theorem blockTensorEntry_blockTensorMatrix {m n J₁ J₂ I₁ I₂ : ℕ} {R : Type*}

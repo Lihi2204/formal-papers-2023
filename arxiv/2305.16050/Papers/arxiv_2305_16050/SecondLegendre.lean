@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian J. Eckhardt, Patrick Kappl, Anna
    Kauch, Karsten Held, "A functional-analysis derivation of the parquet equation",
-   arXiv:2305.16050 (v1), https://arxiv.org/abs/2305.16050, DOI:
+   arXiv:2305.16050 (v2), https://arxiv.org/abs/2305.16050, DOI:
    https://doi.org/10.21468/SciPostPhys.15.5.203. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Measure.SymmetricMatrix.PosDef
 # Second Legendre Transform, Luttinger-Ward Functional, and Bethe-Salpeter Equation
 
 Formalization of Section 4 (first part) and Appendix A of
-`Paper.tex` (arXiv:2305.16050v1): the pairing diffeomorphism on
+`Paper.tex` (arXiv:2305.16050v2): the pairing diffeomorphism on
 `ParamSpace p`, connected Green's functions on `(V₁, V₂)` with the second Schwinger identity, the
 substitution `(G₁, G₂) ↔ (G₁, \widetilde{G}₂)`, the second Legendre transform `Λ₂`, its substituted
 form `\hat{Λ}₂`, the Luttinger-Ward functional `Λ₂^{int}`, the repaired inverse second-derivative
@@ -65,7 +65,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 Corresponds to Section 4 (`eq:secondLegendreTransform` through `eq:mybeta-2-at-mya-1-is-0`,
 incorporating the repairs for `alphaOfBeta` at L510 and for
 `eq:second-inverse-derivative-11` and `eq:mybeta-2`) and Appendix A (`eq:inverseSecondDerivative4`
-through `eq:BSEfinalfinal`) of `Paper.tex` (arXiv:2305.16050v1).
+through `eq:BSEfinalfinal`) of `Paper.tex` (arXiv:2305.16050v2).
 
 ## Formalization Notes
 

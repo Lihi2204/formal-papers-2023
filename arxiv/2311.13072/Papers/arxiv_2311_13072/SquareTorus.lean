@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Kagey, William Keehn, "Counting
-   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v1),
-   https://arxiv.org/abs/2311.13072v1. Original paper copyright (c) 2023 the author(s), licensed
+   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v2),
+   https://arxiv.org/abs/2311.13072v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Counting Tilings of the $n \times n$ Square Torus and Axis-Swapping Descent
 
 This module formalizes Section 4.2 and Section 5.1 of Peter Kagey and William Keehn,
-*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v1`), under
+*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v2`), under
 standard Lean axioms:
 
 1. **Square-torus fixed-point sums** $\mathrm{fxpt}^{\mathrm{ST}}_g(n)$ (`fxptST`) for elements of
@@ -61,7 +61,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2311.13072v1`):
+- `main.tex` (`arXiv:2311.13072v2`):
   - Section 4.2 (`main.tex:1498-1508`): `fxptST`.
   - Section 4.2, Theorem 4.2.1 (`main.tex:1504-1544`):
     `fxptST_eq_fxptRT`, `fxptST_one`, `fxptST_rot180_odd`, `fxptST_rot180_even`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "On the regularization of
-   sequences and associated weight functions", arXiv:2307.07902 (v1),
+   sequences and associated weight functions", arXiv:2307.07902 (v3),
    https://arxiv.org/abs/2307.07902, DOI: https://doi.org/10.36045/j.bbms.230808. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Convex.Sequence.Vertex
 /-!
 # Convex Minorants, Trace Duality, and Non-Standard Slope Regimes
 
-Complete formalization of the additive convex-regularization theory of `arXiv:2307.07902v1`
+Complete formalization of the additive convex-regularization theory of `arXiv:2307.07902v3`
 (Section 3.1 and Section 4) under standard Lean axioms.
 
 ## Main results
@@ -43,8 +43,8 @@ Complete formalization of the additive convex-regularization theory of `arXiv:23
 
 ## Source correspondence
 
-* `arXiv:2307.07902v1`, Section 3.1.
-* `arXiv:2307.07902v1`, Section 4.1,
+* `arXiv:2307.07902v3`, Section 3.1.
+* `arXiv:2307.07902v3`, Section 4.1,
   Section 4.2, Example 4.3, and Example 4.4.
 -/
 

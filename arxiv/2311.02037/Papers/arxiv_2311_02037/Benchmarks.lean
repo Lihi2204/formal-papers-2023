@@ -50,7 +50,7 @@ unshifted polynomial space dimension upper bound.
 
 ## Source correspondence
 
-Formalizes `arXiv:2311.02037v1` (`main.tex`), Section 4 and
+Formalizes `arXiv:2311.02037v2` (`main.tex`), Section 4 and
 Section 2.1:
 * Section 4.1, Eqs. (25)–(26) (`\label{eqn:ellipticalannulus}`, `main.tex`, lines 395–410):
   `ellipticalAnnulusObj`, `ellipticalAnnulusConstraint`,

@@ -1,5 +1,7 @@
 # Initial Access Optimization for RIS-assisted Millimeter Wave Wireless Networks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical definitions, channel
 and beamforming models, matrix-lifting optimization reformulations, semidefinite relaxation
 properties, alternating-optimization convergence results, and multi-timeslot termination bounds

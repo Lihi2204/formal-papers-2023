@@ -22,7 +22,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2301.02988v1"
     source_category: "arxiv"
-    arxiv: "2301.02988v1"
+    arxiv: "2301.02988"
+    arxiv_version: "v1"
     doi: "10.1016/j.aop.2022.169215"
     language: "en"
     note: "arXiv:2301.02988v1 open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
@@ -51,9 +52,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

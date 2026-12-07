@@ -14,7 +14,8 @@ module
 public import PaperLib.Dynamics.LinearDynamics.Defs
 public import PaperLib.Topology.MetricSpace.Porosity
 public import Mathlib.Topology.MetricSpace.Basic
-public import Mathlib.Topology.MetricSpace.Cauchy
+
+import Mathlib.Topology.MetricSpace.Cauchy
 
 /-!
 # Metric $\lambda$-Porosity, $\sigma$-Porosity, and the Zajíček–Bayart Criterion
@@ -49,7 +50,7 @@ criterion for non-$\sigma$-$\lambda$-porosity from Section 2 of Ivković, Öztop
 * `main.tex`:
   * Definition 2.1 (lines 84–88): `IsLambdaPorousAt`, `IsLambdaPorous`, `IsSigmaLambdaPorous`,
     `IsSigmaPorous`.
-  * Lemma 2.2 (`\label{lem1}`, lines 92–96): `not_isSigmaLambdaPorous_of_family`,
+  * Lemma 2.2 (lines 92–96): `not_isSigmaLambdaPorous_of_family`,
     `not_isSigmaPorous_of_family_le_half`.
 
 ## Formalization Notes
@@ -57,7 +58,7 @@ criterion for non-$\sigma$-$\lambda$-porosity from Section 2 of Ivković, Öztop
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_02908
 
@@ -72,7 +73,7 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 /-- A subset `E` of a metric space `X` is *`λ`-porous at `x`* if for every `δ > 0` there exists
 `y ∈ Metric.ball x δ \ {x}` such that `Metric.ball y (λ * dist x y) ∩ E = ∅`. -/
-def IsLambdaPorousAt (lam : ℝ) (E : Set X) (x : X) : Prop :=
+@[expose] def IsLambdaPorousAt (lam : ℝ) (E : Set X) (x : X) : Prop :=
   ∀ δ > 0, ∃ y ∈ ball x δ \ ({x} : Set X), ball y (lam * dist x y) ∩ E = ∅
 
 /-- Defining formula for `IsLambdaPorousAt`. -/
@@ -127,7 +128,7 @@ theorem IsLambdaPorousAt.mono_left {lam₁ lam₂ : ℝ} {E : Set X} {x : X}
   exact mul_le_mul_of_nonneg_right hlam dist_nonneg
 
 /-- A subset `E` of a metric space `X` is *`λ`-porous* if it is `λ`-porous at every point of `E`. -/
-def IsLambdaPorous (lam : ℝ) (E : Set X) : Prop :=
+@[expose] def IsLambdaPorous (lam : ℝ) (E : Set X) : Prop :=
   ∀ x ∈ E, IsLambdaPorousAt lam E x
 
 /-- Defining formula for `IsLambdaPorous`. -/
@@ -160,7 +161,7 @@ theorem IsLambdaPorous.mono_left {lam₁ lam₂ : ℝ} {E : Set X}
 
 /-- A subset `E` of a metric space `X` is *`σ`-`λ`-porous* if it is a countable union of
 `λ`-porous subsets of `X`. -/
-def IsSigmaLambdaPorous (lam : ℝ) (E : Set X) : Prop :=
+@[expose] def IsSigmaLambdaPorous (lam : ℝ) (E : Set X) : Prop :=
   ∃ F : ℕ → Set X, (∀ n : ℕ, IsLambdaPorous lam (F n)) ∧ E = ⋃ n : ℕ, F n
 
 /-- Defining formula for `IsSigmaLambdaPorous`. -/
@@ -222,7 +223,7 @@ theorem IsSigmaLambdaPorous.mono_left {lam₁ lam₂ : ℝ} {E : Set X}
 /-- A subset `E` of a metric space `X` is *`σ`-porous* if it is a countable union
 `E = ⋃ n : ℕ, F n` of subsets `F n ⊆ X` such that each `F n` is `λ_n`-porous for some parameter
 `λ_n ∈ (0, 1)`. -/
-def IsSigmaPorous (E : Set X) : Prop :=
+@[expose] def IsSigmaPorous (E : Set X) : Prop :=
   ∃ F : ℕ → Set X, (∀ n : ℕ, ∃ lam ∈ Ioo (0 : ℝ) 1, IsLambdaPorous lam (F n)) ∧ E = ⋃ n, F n
 
 /-- Defining formula for `IsSigmaPorous`. -/
@@ -562,7 +563,7 @@ private theorem not_eq_iUnion_of_family_varying
   rw [hseq_succ, hnext_disj n (seq n)] at hlim_inter
   exact hlim_inter
 
-/-- **Lemma 2.2** (`\label{lem1}`, Zajíček–Bayart criterion): Let `ℱ` be a family of non-empty
+/-- **Lemma 2.2** (Zajíček–Bayart criterion): Let `ℱ` be a family of non-empty
 closed subsets of a complete metric space `X` such that for each `F ∈ ℱ`, `x : X`, and `r > 0`
 with `B(x; r) ∩ F ≠ ∅`, there exists `J ∈ ℱ` such that `∅ ≠ J ∩ B(x; r) ⊆ F ∩ B(x; r)` and
 `F ∩ B(x; r)` is not `λ`-porous at any point of `J ∩ B(x; r)` (where `0 < λ < 1`). Then every
@@ -620,7 +621,7 @@ variable {𝕜 X : Type*} [SeminormedRing 𝕜] [AddCommGroup X] [Module 𝕜 X]
 
 /-- **Definition 3.1**: An element `x : X` is a *hypercyclic vector* for a sequence of continuous
 linear operators `T : ℕ → X →L[𝕜] X` if its orbit `{T n x | n : ℕ}` is dense in `X`. -/
-def IsHypercyclicVectorSeq (T : ℕ → X →L[𝕜] X) (x : X) : Prop :=
+@[expose] def IsHypercyclicVectorSeq (T : ℕ → X →L[𝕜] X) (x : X) : Prop :=
   Dense (Set.range fun n : ℕ ↦ T n x)
 
 /-- Defining formula for `IsHypercyclicVectorSeq`. -/
@@ -636,7 +637,7 @@ theorem isHypercyclicVectorSeq_iff {T : ℕ → X →L[𝕜] X} {x : X} :
 
 /-- **Definition 3.1**: The set `HC((T_n)_{n ∈ ℕ₀})` of all hypercyclic vectors of an operator
 sequence `T : ℕ → X →L[𝕜] X`. -/
-def hypercyclicVectors (T : ℕ → X →L[𝕜] X) : Set X :=
+@[expose] def hypercyclicVectors (T : ℕ → X →L[𝕜] X) : Set X :=
   {x : X | IsHypercyclicVectorSeq T x}
 
 /-- Defining formula for `hypercyclicVectors`. -/
@@ -652,7 +653,7 @@ theorem mem_hypercyclicVectors_iff {T : ℕ → X →L[𝕜] X} {x : X} :
 
 /-- The set `[HC((T_n)_{n ∈ ℕ₀})]ᶜ` of all non-hypercyclic vectors of an operator sequence
 `T : ℕ → X →L[𝕜] X`. -/
-def nonHypercyclicVectors (T : ℕ → X →L[𝕜] X) : Set X :=
+@[expose] def nonHypercyclicVectors (T : ℕ → X →L[𝕜] X) : Set X :=
   (hypercyclicVectors T)ᶜ
 
 /-- Defining formula for `nonHypercyclicVectors`. -/
@@ -668,7 +669,7 @@ theorem mem_nonHypercyclicVectors_iff {T : ℕ → X →L[𝕜] X} {x : X} :
 
 /-- **Definition 3.1**: A sequence of continuous linear operators `T : ℕ → X →L[𝕜] X` is
 *hypercyclic* if it admits at least one hypercyclic vector. -/
-def IsHypercyclicSeq (T : ℕ → X →L[𝕜] X) : Prop :=
+@[expose] def IsHypercyclicSeq (T : ℕ → X →L[𝕜] X) : Prop :=
   ∃ x : X, IsHypercyclicVectorSeq T x
 
 /-- Defining formula for `IsHypercyclicSeq`. -/

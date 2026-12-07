@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alberto De Marchi, "Mixed-integer linearity in nonlinear optimization: a trust region approach",
-arXiv:2310.17285 (v1), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
+arXiv:2310.17285 (v3), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
 De Marchi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,11 +17,11 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
-# Successive Mixed-Integer Linearization Algorithm and Descent Properties (`arXiv:2310.17285v1`)
+# Successive Mixed-Integer Linearization Algorithm and Descent Properties (`arXiv:2310.17285v3`)
 
 This module formalizes Algorithm 1 (`\label{alg:SMIL}`) and its foundational well-definedness,
 nonmonotone descent, and asymptotic properties from Section 3 of Alberto De Marchi, *Mixed-integer
-linearity in nonlinear optimization: a trust region approach* (`arXiv:2310.17285v1`):
+linearity in nonlinear optimization: a trust region approach* (`arXiv:2310.17285v3`):
 
 - Trust-region radius update rules `IsThreeBranchRadiusUpdate` and `IsValidRadiusUpdate`
   (`\eqref{eq:TRupdate}`), single-step termination `IsTerminationStep`, backtracking trial steps
@@ -61,7 +61,7 @@ linearity in nonlinear optimization: a trust region approach* (`arXiv:2310.17285
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2310.17285v1`), Section 3:
+Corresponds to `manuscript.tex` (`arXiv:2310.17285v3`), Section 3:
 - Algorithm `\label{alg:SMIL}` and Equation `\eqref{eq:TRupdate}`:
   `IsThreeBranchRadiusUpdate`, `IsValidRadiusUpdate`, `IsTerminationStep`, `IsBacktrackStep`,
   `IsAcceptedStep`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 This module formalizes Sections 2–3 and Appendix A of Bravetti, Grillo, Marrero, and Padrón,
 *"Kirillov structures and reduction of Hamiltonian systems by scaling and standard symmetries"*
-(`arXiv:2307.04177v1`).
+(`arXiv:2307.04177v3`).
 
 ## Mathematical overview
 
@@ -97,19 +97,18 @@ This module formalizes Sections 2–3 and Appendix A of Bravetti, Grillo, Marrer
 
 ## Source correspondence
 
-- `arXiv:2307.04177v1`, Section 2 (`\label{v-h}`, `\label{jacobi}`, `\label{JK}`, `\label{fh}`,
-  `\label{KS}`), Section 3 (`\label{Pw}`, `\label{def:scalingPoisson}`, `\label{Ps}`, `\label{Ps2}`,
-  `\label{reductionPoisson}`, exactness `\omega = -d\lambda` from `\phi_s^*\omega = s\omega`),
-  and Appendix A (`\label{1-1}`, `\label{Hh}`, `\label{hH}`).
+- `arXiv:2307.04177v3`, Section 2 (Eqs. (1), (5), (6), (9), (10)), Section 3 (Eq. (11),
+  Definition 3.4, Eqs. (23), (24), Theorem 3.5, exactness `ω = -dλ` from `φ_s^* ω = s ω`),
+  and Appendix A (Proposition A.1, Eqs. (70), (71)).
 
 ## Formalization notes
 
-- **Sign convention in Section 3 (`\label{charac}`, `\label{D1}`, `\label{reductionPoisson}`)**:
-  Under the conventions `X_H^{\{·,·\}_P} = \{·, H\}_P` (`\label{JK}`) and
-  `[f h₁, h₂]_{L*} = f [h₁, h₂]_{L*} + X_{h₂}(f) h₁` (`\label{fh}`), defining
-  `H_{[h₁, h₂]_{L*}} = -\{H_{h₁}, H_{h₂}\}_P` (`\label{charac}`) yields symbol `-p_{P*}(X_H)`
+- **Sign convention in Section 3 (Eqs. (25), (26), Theorem 3.5)**:
+  Under the conventions `X_H^{\{·,·\}_P} = \{·, H\}_P` (Eq. (6)) and
+  `[f h₁, h₂]_{L*} = f [h₁, h₂]_{L*} + X_{h₂}(f) h₁` (Eq. (9)), defining
+  `H_{[h₁, h₂]_{L*}} = -\{H_{h₁}, H_{h₂}\}_P` (Eq. (25)) yields symbol `-p_{P*}(X_H)`
   rather than `+p_{P*}(X_H)`. Defining `H_{[h₁, h₂]_{L*}} = +\{H_{h₁}, H_{h₂}\}_P` (matching
-  Examples `ex:STQho` and `ex:2dho1`) yields symbol `+p_{P*}(X_H)`. Both brackets are formalized
+  Examples 3.2 and 4.4) yields symbol `+p_{P*}(X_H)`. Both brackets are formalized
   (`q.scalingKirillovBracket` and `paperKirillovBracket`); see `README.md#formalization-notes`.
 -/
 
@@ -791,13 +790,12 @@ def reducedSection (hScale : IsPoissonScalingAction q χ B_P H) :
 
 omit [LieGroup IS ∞ S_grp] in
 theorem reducedSection_def (hScale : IsPoissonScalingAction q χ B_P H) :
-    hScale.reducedSection = q.homogeneousToSectionFun χ ⟨H, hScale.hamiltonian_mem⟩ := by
-  rfl
+    hScale.reducedSection = q.homogeneousToSectionFun χ ⟨H, hScale.hamiltonian_mem⟩ := by rfl
 
 @[simp] theorem sectionToHomogeneousFun_reducedSection
     (hScale : IsPoissonScalingAction q χ B_P H) :
     (q.sectionToHomogeneousFun χ hScale.reducedSection).1 = H := by
-  rw [reducedSection_def, q.sectionToHomogeneousFun_homogeneousToSectionFun]
+  rw [reducedSection_def hScale, q.sectionToHomogeneousFun_homogeneousToSectionFun]
 
 /-- **Kirillov bracket `[·, ·]_{L*}` on `Γ(L*)`** compatible with the right-slot Hamiltonian
 convention `X_H^{\{·,·\}_P} = {·, H}_P`: `H_{[h₁, h₂]_{L*}} = {H_{h₁}, H_{h₂}}_P`, with symbol
@@ -810,8 +808,8 @@ def paperKirillovBracket (hScale : IsPoissonScalingAction q χ B_P H) :
 
 theorem paperKirillovBracket_def (hScale : IsPoissonScalingAction q χ B_P H) :
     hScale.paperKirillovBracket =
-      q.scalingKirillovBracket χ (isHomogeneousPoissonBracket_neg hScale.isHomogeneousBracket) := by
-  rfl
+      q.scalingKirillovBracket χ (isHomogeneousPoissonBracket_neg hScale.isHomogeneousBracket) :=
+  by rfl
 
 /-- Characteristic identity of `paperKirillovBracket`:
 `H_{[h₁, h₂]_{L*}} = B_P H_{h₁} H_{h₂}`. -/
@@ -820,7 +818,7 @@ theorem paperKirillovBracket_def (hScale : IsPoissonScalingAction q χ B_P H) :
     (h₁ h₂ : Cₛ^∞⟮IK; ℝ, q.AssociatedDualLine χ⟯) :
     (q.sectionToHomogeneousFun χ (hScale.paperKirillovBracket h₁ h₂)).1 =
       B_P (q.sectionToHomogeneousFun χ h₁).1 (q.sectionToHomogeneousFun χ h₂).1 := by
-  rw [paperKirillovBracket_def, q.sectionToHomogeneousFun_scalingKirillovBracket]
+  rw [paperKirillovBracket_def hScale, q.sectionToHomogeneousFun_scalingKirillovBracket]
   simp
 
 /-- Dual form of the characteristic identity on `χ`-homogeneous functions `H₁, H₂`:

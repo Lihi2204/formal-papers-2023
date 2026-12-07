@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -40,7 +40,7 @@ regime `j > |D| + 1`, where `D` is a feedback vertex set of `G`.
 ## Main results
 
 * `Papers.«arxiv-2308.00501».fvnFollow_spec`: soundness and completeness of `fvnFollow` using
-  Observation 11, Lemma 12 (`lem_large_r`), and Lemma 13 (`lem_large_q`).
+  Observation 10, Lemma 11 (`lem_large_r`), and Lemma 12 (`lem_large_q`).
 * `Papers.«arxiv-2308.00501».fvnStep_branches_iter` / `fvnStep_branch_mid_inv`: exact state
   tracking and polynomial size invariant for `fvnStep`.
 -/
@@ -411,7 +411,7 @@ theorem fvnFollow_spec {G : Graph} {D : List ℕ} {i j k : ℕ}
             change (deleteVerts G V').induced.Adj ⟨a.1.1, _⟩ ⟨b.1.1, _⟩ ↔ G₁.induced.Adj a.1 b.1
             simp only [G₁, deleteVerts_induced_adj_iff] }
       exact (isBicliqueFree_iso_iff hiso).mpr hV'free
-    -- By Lemma 12 (`lem_large_r`), `R.length ≤ 3 * k₁`!
+    -- By Lemma 11 (`lem_large_r`), `R.length ≤ 3 * k₁`!
     have hR_le : R.length ≤ 3 * k₁ := by
       by_contra hgt
       have hcard_eq : R.length = (fvnBranchSetR G₁.induced D₁f i j).card :=
@@ -558,7 +558,7 @@ theorem fvnFollow_spec {G : Graph} {D : List ℕ} {i j k : ℕ}
             change (deleteVerts G V').induced.Adj ⟨a.1.1, _⟩ ⟨b.1.1, _⟩ ↔ G₂.induced.Adj a.1 b.1
             simp only [G₂, G₁, deleteVerts_induced_adj_iff] }
       exact (isBicliqueFree_iso_iff hiso).mpr hV'free
-    -- By Lemma 13 (`lem_large_q`), `Q₂.length ≤ 2 * k₂`!
+    -- By Lemma 12 (`lem_large_q`), `Q₂.length ≤ 2 * k₂`!
     have hQ₂_le : Q₂.length ≤ 2 * k₂ := by
       by_contra hgt
       have hcard_eq : Q₂.length = (fvnSmallerSideF G₂.induced D₁f₂ i j).card := by

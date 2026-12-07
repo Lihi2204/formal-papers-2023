@@ -20,30 +20,30 @@ import Mathlib.Data.Fintype.OfMap
 # Series Minors and Bilabelled Minor Closure of $\mathcal{L}_t$ and $\mathcal{L}_t^+$
 
 This module completes the bilabelled minor theory from `BilabelledMinors` by establishing the
-minor series composition lemma (`lem:mpl`) and bilabelled minor closure of $\mathcal{L}_t$ and
-$\mathcal{L}_t^+$ (`cl:bilabelled-minor-closed`). Minor-closedness and union-closedness of the
-underlying unlabelled simple graph classes (`lem:minor-closed`) are proved in
-`Papers.«arxiv-2302.10538».UnderlyingMinors`.
+minor series composition lemma (Lemma 4.15 / `lem:mpl`) and bilabelled minor closure of
+$\mathcal{L}_t$ and $\mathcal{L}_t^+$ (Lemma 4.16 / `cl:bilabelled-minor-closed`).
+Minor-closedness and union-closedness of the underlying unlabelled simple graph classes (Lemma 4.9 /
+`lem:minor-closed`) are proved in `Papers.arxiv_2302_10538.UnderlyingMinors`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».not_isMinor_series_contract_selfLoop`,
-  `Papers.«arxiv-2302.10538».isMinor_series_of_isMinor`,
-  `Papers.«arxiv-2302.10538».exists_series_iso_of_isMinor_series`: `lem:mpl`.
-* `Papers.«arxiv-2302.10538».inLasserre_of_isMinor`,
-  `Papers.«arxiv-2302.10538».inLasserrePlus_of_isMinor`: `cl:bilabelled-minor-closed`.
+* `Papers.arxiv_2302_10538.not_isMinor_series_contract_selfLoop`,
+  `Papers.arxiv_2302_10538.isMinor_series_of_isMinor`,
+  `Papers.arxiv_2302_10538.exists_series_iso_of_isMinor_series`: Lemma 4.15 (`lem:mpl`).
+* `Papers.arxiv_2302_10538.inLasserre_of_isMinor`,
+  `Papers.arxiv_2302_10538.inLasserrePlus_of_isMinor`: Lemma 4.16 (`cl:bilabelled-minor-closed`).
 
 ## Source correspondence
 
-Corresponds to Section 4.3 (Lemmas 4.13, 4.14 / `lem:mpl`, `cl:bilabelled-minor-closed`) of
-`final-theoretics.tex` (`arXiv:2302.10538`).
+Corresponds to Section 4.2 (Lemmas 4.15, 4.16 / `lem:mpl`, `cl:bilabelled-minor-closed`) of
+`final-theoretics.tex` (`arXiv:2302.10538v3`).
 
-Note on Lemma 4.13 (1) (`lem:mpl`): gluing can merge parallel edges onto an edge of the other
+Note on Lemma 4.15 (1) (`lem:mpl`): gluing can merge parallel edges onto an edge of the other
 factor, creating a self-loop (`not_isMinor_series_contract_selfLoop`); the repaired statement holds
 assuming `(M₁.series M₂).IsSimple`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -459,7 +459,7 @@ section BilabelledClosure
 open BilabelledGraph (parallelSetoid seriesSetoid deleteUnlabelledSet)
 
 /-- Label vertex at index `k : Fin (2 * t)` combining in-labels and out-labels. -/
-noncomputable def labelAt {t : ℕ} (B : BilabelledGraph t t) (k : Fin (2 * t)) :
+@[expose] noncomputable def labelAt {t : ℕ} (B : BilabelledGraph t t) (k : Fin (2 * t)) :
     B.Vertex :=
   concatTuple B.inLabel B.outLabel k
 
@@ -828,7 +828,7 @@ private lemma glue_isolated_in_class {t : ℕ} (ht : 1 ≤ t)
       exact hIso eIso.symm (ih T'.ncard (hn ▸ hlt) _ (hI _ _ hM₁') T' hT' hT'iso rfl)
 
 /-- Identity permutation `permAct 1` is bilabelled-isomorphic to `F`. -/
-def permAct_one_iso {t : ℕ} (F : BilabelledGraph t t) : (F.permAct 1).Iso F :=
+@[expose] def permAct_one_iso {t : ℕ} (F : BilabelledGraph t t) : (F.permAct 1).Iso F :=
   ⟨Equiv.refl _, fun {_ _} ↦ Iff.rfl,
    fun i ↦ by
      change concatTuple F.inLabel F.outLabel

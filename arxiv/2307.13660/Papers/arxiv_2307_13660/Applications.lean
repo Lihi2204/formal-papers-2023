@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladyslav Oles, "Computing the
-   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v1),
+   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v4),
    https://arxiv.org/abs/2307.13660. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2307_13660.Relaxation
 This module formalizes the geometric counterexample of Figure 1 and
 the theoretical properties underlying the synthetic experiments and `dgh` solver in Sections 1, 4,
 and 4.1 of Vladyslav Oles, *Computing the Gromov--Hausdorff distance using gradient methods*
-(`arXiv:2307.13660v1`), using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2307.13660v4`), using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 

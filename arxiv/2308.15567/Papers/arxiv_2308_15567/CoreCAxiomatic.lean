@@ -175,16 +175,13 @@ theorem entails_emp_sep (P : Assert) : entails P (sep emp P) := by
   intro ρ m h
   exact ⟨Mem.empty, m, Mem.disjoint_empty_left m, (Mem.union_empty_left m).symm, rfl, h⟩
 
-theorem false_sep_elim (F : Assert) (ρ : Stack) (m : Mem) : ¬ sep Assert.false F ρ m := by
-  rintro ⟨_, _, _, _, h, _⟩
-  exact h
+theorem false_sep_elim (F : Assert) (ρ : Stack) (m : Mem) : ¬ sep Assert.false F ρ m :=
+  fun ⟨_, _, _, _, h, _⟩ => h
 
-theorem varPointsTo_entails_varAny (i : ℕ) (v : Val) : entails (varPointsTo i v) (varAny i) := by
-  rintro ρ m ⟨a, hρ, hm⟩
-  exact ⟨a, v, hρ, hm⟩
+theorem varPointsTo_entails_varAny (i : ℕ) (v : Val) : entails (varPointsTo i v) (varAny i) :=
+  fun _ _ ⟨a, hρ, hm⟩ => ⟨a, v, hρ, hm⟩
 
-theorem false_entails (P : Assert) : entails Assert.false P :=
-  fun _ _ h => False.elim h
+theorem false_entails (P : Assert) : entails Assert.false P := fun _ _ h => False.elim h
 
 theorem shift_mono {P Q : Assert} (h : entails P Q) : entails (shift P) (shift Q) := by
   intro ρ m hP
@@ -326,7 +323,7 @@ theorem assertStackAux_set {i k : ℕ} {σ : CH2OStore} {ρ : Stack} {m : Mem} (
     cases k with
     | zero =>
       subst hm hm1
-      have hm2a0 : m2.cells a0 = none := Mem.disjoint_singleton_left.mp hd
+      have hm2a0 : m2.trees a0 = none := Mem.disjoint_singleton_left.mp hd
       refine ⟨a0, optIntToVal o0, by simpa using hρ0,
         Mem.cells_union_of_left (Mem.cells_singleton_self a0 _), ?_⟩
       simp only [List.set_cons_zero, assertStackAux]
@@ -345,11 +342,12 @@ theorem assertStackAux_set {i k : ℕ} {σ : CH2OStore} {ρ : Stack} {m : Mem} (
       have hne : a ≠ a0 := by
         intro heq
         subst heq
-        have hm2a0 : m2.cells a = none := Mem.disjoint_singleton_left.mp hd
+        have hm2a0 : m2.cells a = none :=
+          Mem.cells_eq_none_of_trees_eq_none (Mem.disjoint_singleton_left.mp hd)
         rw [hm2a0] at hma
         cases hma
-      have hm1a : (Mem.singleton a0 (optIntToVal o0)).cells a = none :=
-        Mem.cells_singleton_of_ne hne (optIntToVal o0)
+      have hm1a : (Mem.singleton a0 (optIntToVal o0)).trees a = none :=
+        Mem.trees_singleton_of_ne hne (optIntToVal o0)
       have hda : Mem.Disjoint (Mem.singleton a0 (optIntToVal o0)) (m2.insert a (optIntToVal o)) :=
         Mem.disjoint_symm (Mem.disjoint_insert_left (Mem.disjoint_symm hd) hm1a)
       refine ⟨a, v, by simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hρa,
@@ -398,15 +396,15 @@ theorem exists_assertStack_of_heapStackInit {K : Arch} {n : ℕ} {ρ : Stack} {m
         exact hall b (List.mem_cons_of_mem a hb)
       obtain ⟨σ', mLoc', mFr', hlen', htyp', hd', hm0', hstk'⟩ :=
         ih (n := n') (m₀ := m₀.free a) hlen hnd.2 hall'
-      have hfreea : (m₀.free a).cells a = none := Mem.cells_free_self m₀ a
+      have hfreea : (m₀.free a).trees a = none := Mem.trees_free_self m₀ a
       rw [hm0'] at hfreea
-      have hmLocA : mLoc'.cells a = none := by
-        rw [Mem.cells_union] at hfreea
-        cases h1 : mLoc'.cells a with
+      have hmLocA : mLoc'.trees a = none := by
+        rw [Mem.trees_union] at hfreea
+        cases h1 : mLoc'.trees a with
         | none => rfl
-        | some v => simp [h1] at hfreea
-      have hmFrA : mFr'.cells a = none := by
-        rw [Mem.cells_union, hmLocA] at hfreea
+        | some t => simp [h1] at hfreea
+      have hmFrA : mFr'.trees a = none := by
+        rw [Mem.trees_union, hmLocA] at hfreea
         exact hfreea
       have hdSingLoc : Mem.Disjoint (Mem.singleton a (.vInt z)) mLoc' :=
         Mem.disjoint_singleton_left.mpr hmLocA
@@ -423,9 +421,10 @@ theorem exists_assertStack_of_heapStackInit {K : Arch} {n : ℕ} {ρ : Stack} {m
         funext b
         by_cases hba : b = a
         · subst hba
-          rw [hza, Mem.union_assoc, Mem.cells_union_of_left (Mem.cells_singleton_self b _)]
-        · have hmb : m₀.cells b = (m₀.free a).cells b := (Mem.cells_free_of_ne m₀ hba).symm
-          rw [Mem.union_assoc, Mem.cells_union, Mem.cells_singleton_of_ne hba]
+          rw [Mem.trees_eq_of_cells_eq_some hza, Mem.union_assoc,
+            Mem.trees_union_of_left (Mem.trees_singleton_self b _)]
+        · have hmb : m₀.trees b = (m₀.free a).trees b := (Mem.trees_free_of_ne m₀ hba).symm
+          rw [Mem.union_assoc, Mem.trees_union, Mem.trees_singleton_of_ne hba]
           rw [hmb, hm0']
       · rw [assertStack_cons_iff]
         exact ⟨Mem.singleton a (.vInt z), mLoc', hdSingLoc, rfl, ⟨a, rfl, rfl⟩, hstk'⟩
@@ -463,6 +462,16 @@ theorem SafeN.step {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {ρ : Stack} {Φ : CS
     SafeN K Γ δ ρ Φ (n + 1) S :=
   Or.inr ⟨⟨S₀, hstep⟩, hnext⟩
 
+/-- Inversion helper for `SafeN`: stepping from an `(n + 1)`-safe state whose `Φ`-states are
+terminal yields `n`-safety of the successor. -/
+theorem SafeN.step_inv {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {ρ : Stack} {Φ : CState → Prop}
+    (hterm : ∀ st st', Φ st → ¬ RCStep K Γ δ ρ st st')
+    {n : ℕ} {S S' : CState} (h : SafeN K Γ δ ρ Φ (n + 1) S) (hstep : RCStep K Γ δ ρ S S') :
+    SafeN K Γ δ ρ Φ n S' := by
+  rcases h with hΦ | ⟨_, hnext⟩
+  · exact False.elim (hterm S S' hΦ hstep)
+  · exact hnext S' hstep
+
 /-- Any multi-step reduction of length `d` from a `(d + 1)`-safe state lands in a state that
 either satisfies `Φ` or can take a further step (assuming `Φ`-states are terminal). -/
 theorem safeN_of_reflTransGen {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {ρ : Stack}
@@ -488,11 +497,11 @@ theorem safeN_of_reflTransGen {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {ρ : Stac
 def ContSafeN (K : Arch) (Γ : TypeEnv) (δ : FunEnv) (ρ : Stack) (Φ : CState → Prop) (n : ℕ)
     (k : StmtCtx) (Q : Assert) (R : Val → Assert) (J : String → Assert)
     (T : ℕ → Assert) (C : Option ℤ → Assert) (F : Assert) : Prop :=
-  (∀ j ≤ n, ∀ m, Assert.sep Q F (effStack k ρ) m → SafeN K Γ δ ρ Φ j ⟨k, .up, m⟩) ∧
-  (∀ j ≤ n, ∀ v m, Assert.sep (R v) F (effStack k ρ) m → SafeN K Γ δ ρ Φ j ⟨k, .ret v, m⟩) ∧
-  (∀ j ≤ n, ∀ l m, Assert.sep (J l) F (effStack k ρ) m → SafeN K Γ δ ρ Φ j ⟨k, .goto l, m⟩) ∧
-  (∀ j ≤ n, ∀ d m, Assert.sep (T d) F (effStack k ρ) m → SafeN K Γ δ ρ Φ j ⟨k, .throw d, m⟩) ∧
-  (∀ j ≤ n, ∀ c m, Assert.sep (C c) F (effStack k ρ) m → SafeN K Γ δ ρ Φ j ⟨k, .switch c, m⟩)
+  (∀ j ≤ n, ∀ m, Assert.sep Q F (effStack k ρ) m → SafeN K Γ δ ρ Φ j ⟨k, .up, m, ∅⟩) ∧
+  (∀ j ≤ n, ∀ v m, Assert.sep (R v) F (effStack k ρ) m → SafeN K Γ δ ρ Φ j ⟨k, .ret v, m, ∅⟩) ∧
+  (∀ j ≤ n, ∀ l m, Assert.sep (J l) F (effStack k ρ) m → SafeN K Γ δ ρ Φ j ⟨k, .goto l, m, ∅⟩) ∧
+  (∀ j ≤ n, ∀ d m, Assert.sep (T d) F (effStack k ρ) m → SafeN K Γ δ ρ Φ j ⟨k, .throw d, m, ∅⟩) ∧
+  (∀ j ≤ n, ∀ c m, Assert.sep (C c) F (effStack k ρ) m → SafeN K Γ δ ρ Φ j ⟨k, .switch c, m, ∅⟩)
 
 /-- Monotonicity of `ContSafeN` in the step budget. -/
 theorem ContSafeN.mono {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {ρ : Stack} {Φ : CState → Prop}
@@ -511,10 +520,13 @@ theorem ContSafeN.mono {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {ρ : Stack} {Φ 
 def AxStmtN (K : Arch) (Γ : TypeEnv) (δ : FunEnv) (n : ℕ)
     (R : Val → Assert) (J : String → Assert) (T : ℕ → Assert)
     (C : Option ℤ → Assert) (P : Assert) (s : CStmt) (Q : Assert) : Prop :=
-  ∀ (ρ : Stack) (k : StmtCtx) (Φ : CState → Prop) (F : Assert) (m : Mem),
-    ContSafeN K Γ δ ρ Φ n k Q R J T C F →
-    Assert.sep P F (effStack k ρ) m →
-    SafeN K Γ δ ρ Φ n ⟨k, .down s, m⟩
+  ∀ (m : ℕ), m ≤ n →
+    ∀ (ρ : Stack) (k : StmtCtx) (Φ : CState → Prop) (F : Assert) (mem : Mem),
+      (∀ st st', Φ st → ¬ RCStep K Γ δ ρ st st') →
+      ContSafeN K Γ δ ρ Φ m k Q R J T C F →
+      (Assert.sep P F (effStack k ρ) mem → SafeN K Γ δ ρ Φ m ⟨k, .down s, mem, ∅⟩) ∧
+      (∀ l, s.hasLabel l = true → Assert.sep (J l) F (effStack k ρ) mem →
+        SafeN K Γ δ ρ Φ m ⟨k, .findLabel l s, mem, ∅⟩)
 
 /-- Full shallowly embedded CH2O axiomatic semantics judgment
 `Γ \ δ ⊢ {P} s {Q; R, J, T, C}` (Krebbers Ch. 8; `main.tex:807, 820-829`). -/
@@ -528,75 +540,54 @@ theorem AxStmtN.mono {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {m n : ℕ}
     {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
     {P Q : Assert} {s : CStmt}
     (hmn : m ≤ n) (h : AxStmtN K Γ δ n R J T C P s Q) :
-    AxStmtN K Γ δ m R J T C P s Q := by
-  intro ρ k Φ F mem hcont hPF
-  have hcont' : ContSafeN K Γ δ ρ (fun S => SafeN K Γ δ ρ Φ m S) n k Q R J T C F := by
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · intro j _ mem' hQF
-      cases j with
-      | zero => trivial
-      | succ _ => exact Or.inl (hcont.1 m le_rfl mem' hQF)
-    · intro j _ v mem' hRF
-      cases j with
-      | zero => trivial
-      | succ _ => exact Or.inl (hcont.2.1 m le_rfl v mem' hRF)
-    · intro j _ l mem' hJF
-      cases j with
-      | zero => trivial
-      | succ _ => exact Or.inl (hcont.2.2.1 m le_rfl l mem' hJF)
-    · intro j _ d mem' hTF
-      cases j with
-      | zero => trivial
-      | succ _ => exact Or.inl (hcont.2.2.2.1 m le_rfl d mem' hTF)
-    · intro j _ c mem' hCF
-      cases j with
-      | zero => trivial
-      | succ _ => exact Or.inl (hcont.2.2.2.2 m le_rfl c mem' hCF)
-  have hsafe := h ρ k (fun S => SafeN K Γ δ ρ Φ m S) F mem hcont' hPF
-  clear hcont' h hcont hPF
-  revert mem
-  have aux : ∀ j (S : CState), j ≤ n → SafeN K Γ δ ρ (fun S' => SafeN K Γ δ ρ Φ m S') j S →
-      j ≤ m → SafeN K Γ δ ρ Φ j S := by
-    intro j
-    induction j with
-    | zero => intro _ _ _ _; trivial
-    | succ j' ih =>
-      intro S _ hs hjle
-      rcases hs with hΦ | ⟨hprog, hnext⟩
-      · exact SafeN.mono hjle hΦ
-      · exact Or.inr ⟨hprog, fun S' hstep => ih S' (by omega) (hnext S' hstep) (by omega)⟩
-  intro mem hsafe
-  exact aux m ⟨k, .down s, mem⟩ hmn (SafeN.mono hmn hsafe) le_rfl
+    AxStmtN K Γ δ m R J T C P s Q :=
+  fun m' hm' => h m' (le_trans hm' hmn)
 
 /-- Consequence / weakening rule for `AxStmtN`. -/
 theorem axN_weaken {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
-    {R R' : Val → Assert} {J J' : String → Assert} {T T' : ℕ → Assert}
+    {R R' : Val → Assert} {J : String → Assert} {T T' : ℕ → Assert}
     {C C' : Option ℤ → Assert} {P P' Q Q' : Assert} {s : CStmt}
     (hP : Assert.entails P' P) (hQ : Assert.entails Q Q')
-    (hR : ∀ v, Assert.entails (R v) (R' v)) (hJ : ∀ l, Assert.entails (J l) (J' l))
+    (hR : ∀ v, Assert.entails (R v) (R' v))
     (hT : ∀ d, Assert.entails (T d) (T' d)) (hC : ∀ c, Assert.entails (C c) (C' c))
     (hax : AxStmtN K Γ δ n R J T C P s Q) :
-    AxStmtN K Γ δ n R' J' T' C' P' s Q' := by
-  intro ρ k Φ F m hcont hPF
-  apply hax ρ k Φ F m ?_ (Assert.sep_mono hP (Assert.entails_refl F) _ m hPF)
-  exact ⟨fun j hj mem h => hcont.1 j hj mem (Assert.sep_mono hQ (Assert.entails_refl F) _ mem h),
-    fun j hj v mem h => hcont.2.1 j hj v mem (Assert.sep_mono (hR v) (Assert.entails_refl F) _ _ h),
-    fun j hj l mem h => hcont.2.2.1 j hj l mem
-      (Assert.sep_mono (hJ l) (Assert.entails_refl F) _ _ h),
-    fun j hj d mem h => hcont.2.2.2.1 j hj d mem
-      (Assert.sep_mono (hT d) (Assert.entails_refl F) _ _ h),
-    fun j hj c mem h => hcont.2.2.2.2 j hj c mem
-      (Assert.sep_mono (hC c) (Assert.entails_refl F) _ _ h)⟩
+    AxStmtN K Γ δ n R' J T' C' P' s Q' := by
+  intro m hm ρ k Φ F mem hterm hcont
+  have hcont' : ContSafeN K Γ δ ρ Φ m k Q R J T C F :=
+    ⟨fun j hj mem' h => hcont.1 j hj mem' (Assert.sep_mono hQ (Assert.entails_refl F) _ mem' h),
+     fun j hj v mem' h => hcont.2.1 j hj v mem'
+       (Assert.sep_mono (hR v) (Assert.entails_refl F) _ _ h),
+     hcont.2.2.1,
+     fun j hj d mem' h => hcont.2.2.2.1 j hj d mem'
+       (Assert.sep_mono (hT d) (Assert.entails_refl F) _ _ h),
+     fun j hj c mem' h => hcont.2.2.2.2 j hj c mem'
+       (Assert.sep_mono (hC c) (Assert.entails_refl F) _ _ h)⟩
+  have hres := hax m hm ρ k Φ F mem hterm hcont'
+  refine ⟨fun hPF => hres.1 (Assert.sep_mono hP (Assert.entails_refl F) _ mem hPF),
+    fun l hl hJF => hres.2 l hl hJF⟩
 
 /-! ### Statement Rules in CH2O Axiomatic Semantics -/
 
-/-- Ex-falso rule for `AxStmtN`: any statement is safe under precondition `Assert.false`. -/
+/-- Shifting a falsity assertion into a local scope remains unsatisfiable. -/
+theorem Assert.liftLocal_entails_false {P : Assert} (h : Assert.entails P Assert.false) :
+    Assert.entails (Assert.liftLocal P) Assert.false := by
+  intro ρ m ⟨_, m2, _, _, _, hP⟩
+  cases ρ with
+  | nil => exact hP
+  | cons _ ρ' => exact h ρ' m2 hP
+
+/-- Ex-falso rule for `AxStmtN`: any statement whose internal labels are unreachable (`J l ⊑ ⊥`)
+is safe under precondition `Assert.false`. -/
 theorem axN_false {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
     {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
-    {s : CStmt} {Q : Assert} :
+    {s : CStmt} {Q : Assert}
+    (hJ : ∀ l, s.hasLabel l = true → Assert.entails (J l) Assert.false) :
     AxStmtN K Γ δ n R J T C Assert.false s Q := by
-  intro _ _ _ _ _ _ hPF
-  exact False.elim (Assert.false_sep_elim _ _ _ hPF)
+  intro m _ ρ k Φ F mem _ _
+  refine ⟨fun hPF => False.elim (Assert.false_sep_elim _ _ _ hPF), ?_⟩
+  intro l hl hJF
+  rcases hJF with ⟨m1, _, _, _, hJl, _⟩
+  exact False.elim (hJ l hl (effStack k ρ) m1 hJl)
 
 /-- Construct full `AxStmt` from step-indexed `AxStmtN` for all budgets `n`. -/
 theorem AxStmt.of_forall {K : Arch} {Γ : TypeEnv} {δ : FunEnv}
@@ -610,36 +601,89 @@ theorem axN_zero {K : Arch} {Γ : TypeEnv} {δ : FunEnv}
     {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
     {P Q : Assert} {s : CStmt} :
     AxStmtN K Γ δ 0 R J T C P s Q := by
-  intro _ _ _ _ _ _ _
-  trivial
+  intro m hm _ _ _ _ _ _ _
+  have hm0 : m = 0 := Nat.eq_zero_of_le_zero hm
+  subst hm0
+  exact ⟨fun _ => trivial, fun _ _ _ => trivial⟩
 
 /-- Skip rule for `AxStmtN`. -/
 theorem axN_skip {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
     {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
     {P : Assert} :
     AxStmtN K Γ δ n R J T C P .sSkip P := by
-  intro ρ k Φ F m hcont hPF
-  cases n with
+  intro m hm ρ k Φ F mem _ hcont
+  refine ⟨fun hPF => ?_, fun _ hl => by simp at hl⟩
+  cases m with
   | zero => trivial
-  | succ n' =>
+  | succ m' =>
     refine SafeN.step RCStep.skip ?_
     intro S' hstep
-    cases hstep
-    exact hcont.1 n' (Nat.le_succ n') m hPF
+    cases hstep with
+    | skip => exact hcont.1 m' (Nat.le_succ m') mem hPF
+    | call0 heq _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sSkip _ _ heq.symm)
+    | call1 heq _ _ _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sSkip _ _ heq.symm)
 
 /-- Throw rule for `AxStmtN`. -/
 theorem axN_throw {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n d : ℕ}
     {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
     {Q : Assert} :
     AxStmtN K Γ δ n R J T C (T d) (.sThrow d) Q := by
-  intro ρ k Φ F m hcont hTF
-  cases n with
+  intro m hm ρ k Φ F mem _ hcont
+  refine ⟨fun hTF => ?_, fun _ hl => by simp at hl⟩
+  cases m with
   | zero => trivial
-  | succ n' =>
+  | succ m' =>
     refine SafeN.step RCStep.throwDown ?_
     intro S' hstep
-    cases hstep
-    exact hcont.2.2.2.1 n' (Nat.le_succ n') d m hTF
+    cases hstep with
+    | throwDown => exact hcont.2.2.2.1 m' (Nat.le_succ m') d mem hTF
+    | call0 heq _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sThrow _ _ _ heq.symm)
+    | call1 heq _ _ _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sThrow _ _ _ heq.symm)
+
+private theorem safeN_return_expr {K : Arch} {Γ : TypeEnv} {δ : FunEnv}
+    {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
+    {Q : Assert} {z : ℤ} (hz : K.inRange z) :
+    ∀ (m : ℕ) (ρ : Stack) (k : StmtCtx) (Φ : CState → Prop) (F : Assert)
+      (m1 m2 : Mem) (e : CExpr),
+      ContSafeN K Γ δ ρ Φ m k Q R J T C F →
+      Mem.Disjoint m1 m2 →
+      evalRVal K (effStack k ρ) m1 e = some z →
+      Assert.sep (R (.vInt z)) F (effStack k ρ) (Mem.union m1 m2) →
+      SafeN K Γ δ ρ Φ m ⟨k, .down (.sReturn (some e)), Mem.union m1 m2, ∅⟩ := by
+  intro m
+  induction m with
+  | zero => intro _ _ _ _ _ _ _ _ _ _ _; trivial
+  | succ m' ih =>
+    intro ρ k Φ F m1 m2 e hcont hd hr hRF
+    by_cases hval : ∃ v, e = .eVal v
+    · rcases hval with ⟨v, rfl⟩
+      cases v with
+      | vInt w =>
+        simp only [evalRVal_eVal_vInt] at hr
+        split_ifs at hr; cases hr
+        refine SafeN.step (RCStep.retVal hz) ?_
+        intro S' hstep
+        cases hstep with
+        | retExpr he => exact False.elim (not_eStep_eVal _ _ _ _ _ _ _ _ he)
+        | retVal _ => exact hcont.2.1 m' (Nat.le_succ m') (.vInt z) (Mem.union m1 m2) hRF
+        | call0 heq _ _ _ =>
+          exact False.elim (evalRVal_ret_ne_slot_call0
+            (evalRVal_eVal_vInt_of_inRange (ρ := []) (m := Mem.empty) hz) heq.symm)
+        | call1 heq _ _ _ _ _ =>
+          exact False.elim (evalRVal_ret_ne_slot_call1
+            (evalRVal_eVal_vInt_of_inRange (ρ := []) (m := Mem.empty) hz) heq.symm)
+      | vPtr _ | vIndet => simp at hr
+    · obtain ⟨e₀, he₀⟩ := evalRVal_progress_of_not_val hr (fun v h => hval ⟨v, h⟩)
+      refine SafeN.step (RCStep.retExpr he₀) ?_
+      intro S' hstep
+      cases hstep with
+      | retExpr he' =>
+        obtain ⟨hm', hΩ', hr'⟩ := evalRVal_preserves_eStep hr he'
+        rw [hm', hΩ']
+        exact ih ρ k Φ F m1 m2 _ (ContSafeN.mono (Nat.le_succ m') hcont) hd hr' hRF
+      | retVal => exact False.elim (hval ⟨_, rfl⟩)
+      | call0 heq _ _ _ => exact False.elim (evalRVal_ret_ne_slot_call0 hr heq.symm)
+      | call1 heq _ _ _ _ _ => exact False.elim (evalRVal_ret_ne_slot_call1 hr heq.symm)
 
 /-- Return rule for `AxStmtN`: if `P` guarantees `e` evaluates to `z` and entails `R (.vInt z)`,
 then `sReturn (some e)` is safe. -/
@@ -649,22 +693,132 @@ theorem axN_return {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
     (heval : ∀ ρ m, P ρ m → evalRVal K ρ m e = some z)
     (hR : Assert.entails P (R (.vInt z))) :
     AxStmtN K Γ δ n R J T C P (.sReturn (some e)) Q := by
-  intro ρ k Φ F m hcont hPF
-  cases n with
+  intro m _ ρ k Φ F mem _ hcont
+  refine ⟨fun hPF => ?_, fun _ hl => by simp at hl⟩
+  rcases hPF with ⟨m1, m2, hd, hm, hP1, hF2⟩
+  subst hm
+  have hr := heval _ m1 hP1
+  exact safeN_return_expr (evalRVal_inRange hr) m ρ k Φ F m1 m2 e hcont hd hr
+    ⟨m1, m2, hd, rfl, hR _ m1 hP1, hF2⟩
+
+private theorem safeN_do_val {K : Arch} {Γ : TypeEnv} {δ : FunEnv}
+    {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
+    {Q : Assert} {m : ℕ} {ρ : Stack} {k : StmtCtx} {Φ : CState → Prop} {F : Assert}
+    {v : Val} {mem : Mem} {Ω : Lockset}
+    (hcont : ContSafeN K Γ δ ρ Φ m k Q R J T C F)
+    (hQF : Assert.sep Q F (effStack k ρ) mem) :
+    SafeN K Γ δ ρ Φ m ⟨k, .down (.sDo (.eVal v)), mem, Ω⟩ := by
+  cases m with
   | zero => trivial
-  | succ n' =>
-    rcases hPF with ⟨m1, m2, hd, hm, hP1, hF2⟩
-    have he : evalRVal K (effStack k ρ) m e = some z := by
-      rw [hm]
-      exact evalRVal_union_left (heval _ m1 hP1)
-    refine SafeN.step (RCStep.retDown he) ?_
+  | succ m' =>
+    refine SafeN.step RCStep.doVal ?_
     intro S' hstep
     cases hstep with
-    | retDown he' =>
-      rw [he] at he'
-      cases he'
-      exact hcont.2.1 n' (Nat.le_succ n') (.vInt z) m
-        ⟨m1, m2, hd, hm, hR _ m1 hP1, hF2⟩
+    | doExpr he => exact False.elim (not_eStep_eVal _ _ _ _ _ _ _ _ he)
+    | doVal => exact hcont.1 m' (Nat.le_succ m') mem hQF
+    | call0 heq _ _ _ => exact False.elim (StmtExprSlot.fill_call0_ne_sDo_eVal _ _ _ heq.symm)
+    | call1 heq _ _ _ _ _ => exact False.elim (StmtExprSlot.fill_call1_ne_sDo_eVal _ _ _ _ heq.symm)
+
+private theorem safeN_do_assign_ptr {K : Arch} {Γ : TypeEnv} {δ : FunEnv}
+    {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
+    {Q : Assert} {a : ℕ} {v : Val} {z : ℤ} (hz : K.inRange z) :
+    ∀ (m : ℕ) (ρ : Stack) (k : StmtCtx) (Φ : CState → Prop) (F : Assert)
+      (m1 m2 : Mem) (rhs : CExpr),
+      ContSafeN K Γ δ ρ Φ m k Q R J T C F →
+      Mem.Disjoint m1 m2 →
+      m1.cells a = some v →
+      evalRVal K (effStack k ρ) m1 rhs = some z →
+      Assert.sep Q F (effStack k ρ) (Mem.union (m1.insert a (.vInt z)) m2) →
+      SafeN K Γ δ ρ Φ m
+        ⟨k, .down (.sDo (.eAssign (.eVal (.vPtr a)) rhs)), Mem.union m1 m2, ∅⟩ := by
+  intro m
+  induction m with
+  | zero => intros; trivial
+  | succ m' ih =>
+    intro ρ k Φ F m1 m2 rhs hcont hd hm1a hr hQF
+    have hma : (Mem.union m1 m2).cells a ≠ none := by
+      rw [Mem.cells_union_of_left hm1a]
+      simp
+    have hm2a : m2.trees a = none := hd.trees_eq_none_of_some (Mem.trees_eq_of_cells_eq_some hm1a)
+    by_cases hval : ∃ w, rhs = .eVal w
+    · rcases hval with ⟨w, rfl⟩
+      cases w with
+      | vInt z' =>
+        simp only [evalRVal_eVal_vInt] at hr
+        split_ifs at hr; cases hr
+        have he0 : EStep K (effStack k ρ)
+            (.eAssign (.eVal (.vPtr a)) (.eVal (.vInt z)), Mem.union m1 m2, ∅)
+            (.eVal (.vInt z), (Mem.union m1 m2).insert a (.vInt z), insert a ∅) :=
+          .assignVal (by simp) hma (Val.defined_vInt.mpr hz)
+        refine SafeN.step (RCStep.doExpr he0) ?_
+        intro S' hstep
+        cases hstep with
+        | doExpr he' =>
+          cases he' with
+          | assignL hl => exact False.elim (not_eStep_eVal _ _ _ _ _ _ _ _ hl)
+          | assignR hr' => exact False.elim (not_eStep_eVal _ _ _ _ _ _ _ _ hr')
+          | assignVal =>
+            rw [Mem.insert_union_left hm2a]
+            exact safeN_do_val (ContSafeN.mono (Nat.le_succ m') hcont) hQF
+        | call0 heq _ _ _ =>
+          exact False.elim (evalRVal_assign_ptr_ne_slot_call0
+            (evalRVal_eVal_vInt_of_inRange (ρ := []) (m := Mem.empty) hz) heq.symm)
+        | call1 heq _ _ _ _ _ =>
+          exact False.elim (evalRVal_assign_ptr_ne_slot_call1
+            (evalRVal_eVal_vInt_of_inRange (ρ := []) (m := Mem.empty) hz) heq.symm)
+      | vPtr _ | vIndet => simp at hr
+    · obtain ⟨rhs₀, hrhs₀⟩ := evalRVal_progress_of_not_val hr (fun w h => hval ⟨w, h⟩)
+      refine SafeN.step (RCStep.doExpr (.assignR hrhs₀)) ?_
+      intro S' hstep
+      cases hstep with
+      | doExpr he' =>
+        cases he' with
+        | assignL hl => exact False.elim (not_eStep_eVal _ _ _ _ _ _ _ _ hl)
+        | assignR hr' =>
+          obtain ⟨hm', hΩ', hrhs'⟩ := evalRVal_preserves_eStep hr hr'
+          rw [hm', hΩ']
+          exact ih ρ k Φ F m1 m2 _ (ContSafeN.mono (Nat.le_succ m') hcont) hd hm1a hrhs' hQF
+        | assignVal => exact False.elim (hval ⟨_, rfl⟩)
+      | call0 heq _ _ _ =>
+        exact False.elim (evalRVal_assign_ptr_ne_slot_call0 hr heq.symm)
+      | call1 heq _ _ _ _ _ =>
+        exact False.elim (evalRVal_assign_ptr_ne_slot_call1 hr heq.symm)
+
+private theorem safeN_do_assign_var {K : Arch} {Γ : TypeEnv} {δ : FunEnv}
+    {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
+    {Q : Assert} {idx a : ℕ} {v : Val} {z : ℤ} (hz : K.inRange z) :
+    ∀ (m : ℕ) (ρ : Stack) (k : StmtCtx) (Φ : CState → Prop) (F : Assert)
+      (m1 m2 : Mem) (rhs : CExpr),
+      ContSafeN K Γ δ ρ Φ m k Q R J T C F →
+      Mem.Disjoint m1 m2 →
+      (effStack k ρ)[idx]? = some a →
+      m1.cells a = some v →
+      evalRVal K (effStack k ρ) m1 rhs = some z →
+      Assert.sep Q F (effStack k ρ) (Mem.union (m1.insert a (.vInt z)) m2) →
+      SafeN K Γ δ ρ Φ m
+        ⟨k, .down (.sDo (.eAssign (.eVar idx) rhs)), Mem.union m1 m2, ∅⟩ := by
+  intro m
+  induction m with
+  | zero => intros; trivial
+  | succ m' ih =>
+    intro ρ k Φ F m1 m2 rhs hcont hd hρa hm1a hr hQF
+    refine SafeN.step (RCStep.doExpr (.assignL (.var hρa))) ?_
+    intro S' hstep
+    cases hstep with
+    | doExpr he' =>
+      cases he' with
+      | assignL hl =>
+        cases hl with
+        | var hρa' =>
+          rw [hρa] at hρa'; cases hρa'
+          exact safeN_do_assign_ptr hz m' ρ k Φ F m1 m2 rhs
+            (ContSafeN.mono (Nat.le_succ m') hcont) hd hm1a hr hQF
+      | assignR hr' =>
+        obtain ⟨hm', hΩ', hrhs'⟩ := evalRVal_preserves_eStep hr hr'
+        rw [hm', hΩ']
+        exact ih ρ k Φ F m1 m2 _ (ContSafeN.mono (Nat.le_succ m') hcont) hd hρa hm1a hrhs' hQF
+    | call0 heq _ _ _ => exact False.elim (evalRVal_assign_var_ne_slot_call0 hr heq.symm)
+    | call1 heq _ _ _ _ _ => exact False.elim (evalRVal_assign_var_ne_slot_call1 hr heq.symm)
 
 /-- Assignment statement rule for `AxStmtN` (`sDo (eAssign (eVar idx) rhs)`). -/
 theorem axN_do_assign {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n idx : ℕ}
@@ -674,25 +828,134 @@ theorem axN_do_assign {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n idx : ℕ}
       ∃ a v, ρ[idx]? = some a ∧ m.cells a = some v ∧
         evalRVal K ρ m rhs = some z ∧ Q ρ (m.insert a (.vInt z))) :
     AxStmtN K Γ δ n R J T C P (.sDo (.eAssign (.eVar idx) rhs)) Q := by
-  intro ρ k Φ F m hcont hPF
-  cases n with
-  | zero => trivial
-  | succ n' =>
-    rcases hPF with ⟨m1, m2, hd, hm, hP1, hF2⟩
-    obtain ⟨a, v, hρa, hm1a, hreval, hQ1⟩ := hupd _ m1 hP1
-    have hdo : evalDo K (effStack k ρ) m (.eAssign (.eVar idx) rhs) =
-        some (Mem.union (m1.insert a (.vInt z)) m2) := by
-      rw [hm]
-      exact evalDo_assign_union hd hρa hm1a hreval
-    have hm2a : m2.cells a = none := hd.cells_eq_none_of_some hm1a
-    refine SafeN.step (RCStep.doStep hdo) ?_
-    intro S' hstep
-    cases hstep with
-    | doStep hdo' =>
-      rw [hdo] at hdo'
-      cases hdo'
-      exact hcont.1 n' (Nat.le_succ n') _
-        ⟨m1.insert a (.vInt z), m2, Mem.disjoint_insert_left hd hm2a, rfl, hQ1, hF2⟩
+  intro m _ ρ k Φ F mem _ hcont
+  refine ⟨fun hPF => ?_, fun _ hl => by simp at hl⟩
+  rcases hPF with ⟨m1, m2, hd, hm, hP1, hF2⟩
+  subst hm
+  obtain ⟨a, v, hρa, hm1a, hreval, hQ1⟩ := hupd _ m1 hP1
+  have hm2a : m2.trees a = none := hd.trees_eq_none_of_some (Mem.trees_eq_of_cells_eq_some hm1a)
+  exact safeN_do_assign_var (evalRVal_inRange hreval) m ρ k Φ F m1 m2 rhs hcont hd hρa hm1a
+    hreval ⟨m1.insert a (.vInt z), m2, Mem.disjoint_insert_left hd hm2a, rfl, hQ1, hF2⟩
+
+private theorem contSafeN_comp_aux {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
+    {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
+    {P M Q : Assert} {s1 s2 : CStmt}
+    (h1 : AxStmtN K Γ δ n R J T C P s1 M)
+    (h2 : AxStmtN K Γ δ n R J T C M s2 Q) :
+    ∀ (m : ℕ), m ≤ n →
+      ∀ (ρ : Stack) (k : StmtCtx) (Φ : CState → Prop) (F : Assert),
+        (∀ st st', Φ st → ¬ RCStep K Γ δ ρ st st') →
+        ContSafeN K Γ δ ρ Φ m k Q R J T C F →
+        ContSafeN K Γ δ ρ Φ m (.kCompL s1 s2 :: k) M R J T C F ∧
+        ContSafeN K Γ δ ρ Φ m (.kCompR s1 s2 :: k) Q R J T C F := by
+  intro m
+  induction m with
+  | zero =>
+    intro _ ρ _ Φ F _ _
+    have hz : ∀ {A : Assert} {k' : StmtCtx}, ContSafeN K Γ δ ρ Φ 0 k' A R J T C F :=
+      ⟨fun _ hj _ _ => by cases Nat.eq_zero_of_le_zero hj; trivial,
+       fun _ hj _ _ _ => by cases Nat.eq_zero_of_le_zero hj; trivial,
+       fun _ hj _ _ _ => by cases Nat.eq_zero_of_le_zero hj; trivial,
+       fun _ hj _ _ _ => by cases Nat.eq_zero_of_le_zero hj; trivial,
+       fun _ hj _ _ _ => by cases Nat.eq_zero_of_le_zero hj; trivial⟩
+    exact ⟨hz, hz⟩
+  | succ m' ih =>
+    intro hm ρ k Φ F hterm hcont
+    have hih := ih (by omega) ρ k Φ F hterm (ContSafeN.mono (Nat.le_succ m') hcont)
+    refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_, ?_⟩⟩
+    · intro j hj mem hMF
+      cases j with
+      | zero => trivial
+      | succ j' =>
+        refine SafeN.step RCStep.compLUp ?_
+        intro S' hs; cases hs
+        exact (h2 j' (by omega) ρ (.kCompR s1 s2 :: k) Φ F mem hterm
+          (ContSafeN.mono (by omega) hih.2)).1 (by simpa using hMF)
+    · intro j hj v mem hRF
+      cases j with
+      | zero => trivial
+      | succ j' =>
+        refine SafeN.step RCStep.compLRet ?_
+        intro S' hs; cases hs
+        exact hcont.2.1 j' (by omega) v mem (by simpa using hRF)
+    · intro j hj l mem hJF
+      cases j with
+      | zero => trivial
+      | succ j' =>
+        by_cases hl : s2.hasLabel l = true
+        · refine SafeN.step (RCStep.compLGotoIn hl) ?_
+          intro S' hs
+          cases hs with
+          | compLGotoOut hf => simp [hl] at hf
+          | compLGotoIn =>
+            exact (h2 j' (by omega) ρ (.kCompR s1 s2 :: k) Φ F mem hterm
+              (ContSafeN.mono (by omega) hih.2)).2 l hl (by simpa using hJF)
+        · have hfalse : s2.hasLabel l = false := Bool.eq_false_iff.mpr hl
+          refine SafeN.step (RCStep.compLGotoOut hfalse) ?_
+          intro S' hs
+          cases hs with
+          | compLGotoOut => exact hcont.2.2.1 j' (by omega) l mem (by simpa using hJF)
+          | compLGotoIn ht => simp [hfalse] at ht
+    · intro j hj d mem hTF
+      cases j with
+      | zero => trivial
+      | succ j' =>
+        refine SafeN.step RCStep.compLThrow ?_
+        intro S' hs; cases hs
+        exact hcont.2.2.2.1 j' (by omega) d mem (by simpa using hTF)
+    · intro j hj c mem hCF
+      cases j with
+      | zero => trivial
+      | succ j' =>
+        refine SafeN.step RCStep.compLSwitch ?_
+        intro S' hs; cases hs
+        exact hcont.2.2.2.2 j' (by omega) c mem (by simpa using hCF)
+    · intro j hj mem hQF
+      cases j with
+      | zero => trivial
+      | succ j' =>
+        refine SafeN.step RCStep.compRUp ?_
+        intro S' hs; cases hs
+        exact hcont.1 j' (by omega) mem (by simpa using hQF)
+    · intro j hj v mem hRF
+      cases j with
+      | zero => trivial
+      | succ j' =>
+        refine SafeN.step RCStep.compRRet ?_
+        intro S' hs; cases hs
+        exact hcont.2.1 j' (by omega) v mem (by simpa using hRF)
+    · intro j hj l mem hJF
+      cases j with
+      | zero => trivial
+      | succ j' =>
+        by_cases hl : s1.hasLabel l = true
+        · refine SafeN.step (RCStep.compRGotoIn hl) ?_
+          intro S' hs
+          cases hs with
+          | compRGotoOut hf => simp [hl] at hf
+          | compRGotoIn =>
+            exact (h1 j' (by omega) ρ (.kCompL s1 s2 :: k) Φ F mem hterm
+              (ContSafeN.mono (by omega) hih.1)).2 l hl (by simpa using hJF)
+        · have hfalse : s1.hasLabel l = false := Bool.eq_false_iff.mpr hl
+          refine SafeN.step (RCStep.compRGotoOut hfalse) ?_
+          intro S' hs
+          cases hs with
+          | compRGotoOut => exact hcont.2.2.1 j' (by omega) l mem (by simpa using hJF)
+          | compRGotoIn ht => simp [hfalse] at ht
+    · intro j hj d mem hTF
+      cases j with
+      | zero => trivial
+      | succ j' =>
+        refine SafeN.step RCStep.compRThrow ?_
+        intro S' hs; cases hs
+        exact hcont.2.2.2.1 j' (by omega) d mem (by simpa using hTF)
+    · intro j hj c mem hCF
+      cases j with
+      | zero => trivial
+      | succ j' =>
+        refine SafeN.step RCStep.compRSwitch ?_
+        intro S' hs; cases hs
+        exact hcont.2.2.2.2 j' (by omega) c mem (by simpa using hCF)
 
 /-- Sequential composition rule for `AxStmtN`. -/
 theorem axN_comp {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
@@ -701,105 +964,275 @@ theorem axN_comp {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
     (h1 : AxStmtN K Γ δ n R J T C P s1 M)
     (h2 : AxStmtN K Γ δ n R J T C M s2 Q) :
     AxStmtN K Γ δ n R J T C P (.sComp s1 s2) Q := by
-  intro ρ k Φ F m hcont hPF
-  cases n with
-  | zero => trivial
-  | succ n' =>
-    refine SafeN.step RCStep.compDown ?_
-    intro S' hstep
-    cases hstep
-    have h1' := AxStmtN.mono (Nat.le_succ n') h1
-    apply h1' ρ (.kComp s2 :: k) Φ F m ?_ (by simpa using hPF)
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · intro j hj mem hMF
-      cases j with
-      | zero => trivial
-      | succ j' =>
-        refine SafeN.step RCStep.compUp ?_
-        intro S'' hs
-        cases hs
-        have h2' := AxStmtN.mono (by omega : j' ≤ n' + 1) h2
-        exact h2' ρ k Φ F mem (ContSafeN.mono (by omega) hcont) (by simpa using hMF)
-    · intro j hj v mem hRF
-      cases j with
-      | zero => trivial
-      | succ j' =>
-        refine SafeN.step RCStep.compRet ?_
-        intro S'' hs; cases hs
-        exact hcont.2.1 j' (by omega) v mem (by simpa using hRF)
-    · intro j hj l mem hJF
-      cases j with
-      | zero => trivial
-      | succ j' =>
-        refine SafeN.step RCStep.compGoto ?_
-        intro S'' hs; cases hs
-        exact hcont.2.2.1 j' (by omega) l mem (by simpa using hJF)
-    · intro j hj d mem hTF
-      cases j with
-      | zero => trivial
-      | succ j' =>
-        refine SafeN.step RCStep.compThrow ?_
-        intro S'' hs; cases hs
-        exact hcont.2.2.2.1 j' (by omega) d mem (by simpa using hTF)
-    · intro j hj c mem hCF
-      cases j with
-      | zero => trivial
-      | succ j' =>
-        refine SafeN.step RCStep.compSwitch ?_
-        intro S'' hs; cases hs
-        exact hcont.2.2.2.2 j' (by omega) c mem (by simpa using hCF)
+  intro m hm ρ k Φ F mem hterm hcont
+  cases m with
+  | zero => exact ⟨fun _ => trivial, fun _ _ _ => trivial⟩
+  | succ m' =>
+    have hc := contSafeN_comp_aux h1 h2 m' (by omega) ρ k Φ F hterm
+      (ContSafeN.mono (Nat.le_succ m') hcont)
+    refine ⟨fun hPF => ?_, fun l hl hJF => ?_⟩
+    · refine SafeN.step RCStep.compDown ?_
+      intro S' hstep
+      cases hstep with
+      | compDown =>
+        exact (h1 m' (by omega) ρ (.kCompL s1 s2 :: k) Φ F mem hterm hc.1).1 (by simpa using hPF)
+      | call0 heq _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sComp _ _ _ _ heq.symm)
+      | call1 heq _ _ _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sComp _ _ _ _ heq.symm)
+    · simp only [CStmt.hasLabel_sComp, Bool.or_eq_true] at hl
+      rcases hl with hl1 | hl2
+      · refine SafeN.step (RCStep.findLabelCompL hl1) ?_
+        intro S' hstep
+        cases hstep with
+        | findLabelCompL _ =>
+          exact (h1 m' (by omega) ρ (.kCompL s1 s2 :: k) Φ F mem hterm hc.1).2 l hl1
+            (by simpa using hJF)
+        | findLabelCompR hl2' =>
+          exact (h2 m' (by omega) ρ (.kCompR s1 s2 :: k) Φ F mem hterm hc.2).2 l hl2'
+            (by simpa using hJF)
+      · refine SafeN.step (RCStep.findLabelCompR hl2) ?_
+        intro S' hstep
+        cases hstep with
+        | findLabelCompL hl1' =>
+          exact (h1 m' (by omega) ρ (.kCompL s1 s2 :: k) Φ F mem hterm hc.1).2 l hl1'
+            (by simpa using hJF)
+        | findLabelCompR _ =>
+          exact (h2 m' (by omega) ρ (.kCompR s1 s2 :: k) Φ F mem hterm hc.2).2 l hl2
+            (by simpa using hJF)
+
+private theorem contSafeN_ifL {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {m : ℕ}
+    {e : CExpr} {s1 s2 : CStmt} {ρ : Stack} {k : StmtCtx} {Φ : CState → Prop}
+    {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
+    {Q F : Assert} (hcont : ContSafeN K Γ δ ρ Φ m k Q R J T C F)
+    (hJ2 : ∀ l, s2.hasLabel l = true → Assert.entails (J l) Assert.false) :
+    ContSafeN K Γ δ ρ Φ m (.kIfL e s1 s2 :: k) Q R J T C F := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro j hj mem' hQF; cases j with | zero => trivial | succ j' =>
+      exact SafeN.step RCStep.ifLUp fun _ hs => by
+        cases hs; exact hcont.1 j' (by omega) mem' (by simpa using hQF)
+  · intro j hj v mem' hRF; cases j with | zero => trivial | succ j' =>
+      exact SafeN.step RCStep.ifLRet fun _ hs => by
+        cases hs; exact hcont.2.1 j' (by omega) v mem' (by simpa using hRF)
+  · intro j hj l mem' hJF; cases j with | zero => trivial | succ j' =>
+      rw [effStack_kIfL] at hJF
+      by_cases hl2 : s2.hasLabel l = true
+      · rcases hJF with ⟨m1, _, _, _, hJl, _⟩
+        exact False.elim (hJ2 l hl2 (effStack k ρ) m1 hJl)
+      · refine SafeN.step (RCStep.ifLGotoOut (Bool.eq_false_iff.mpr hl2)) ?_
+        intro S'' hs''; cases hs'' with
+        | ifLGotoOut => exact hcont.2.2.1 j' (by omega) l mem' hJF
+        | ifLGotoIn hl2' =>
+          rcases hJF with ⟨m1, _, _, _, hJl, _⟩
+          exact False.elim (hJ2 l hl2' (effStack k ρ) m1 hJl)
+  · intro j hj d mem' hTF; cases j with | zero => trivial | succ j' =>
+      exact SafeN.step RCStep.ifLThrow fun _ hs => by
+        cases hs; exact hcont.2.2.2.1 j' (by omega) d mem' (by simpa using hTF)
+  · intro j hj c mem' hCF; cases j with | zero => trivial | succ j' =>
+      exact SafeN.step RCStep.ifLSwitch fun _ hs => by
+        cases hs; exact hcont.2.2.2.2 j' (by omega) c mem' (by simpa using hCF)
+
+private theorem contSafeN_ifR {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {m : ℕ}
+    {e : CExpr} {s1 s2 : CStmt} {ρ : Stack} {k : StmtCtx} {Φ : CState → Prop}
+    {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
+    {Q F : Assert} (hcont : ContSafeN K Γ δ ρ Φ m k Q R J T C F)
+    (hJ1 : ∀ l, s1.hasLabel l = true → Assert.entails (J l) Assert.false) :
+    ContSafeN K Γ δ ρ Φ m (.kIfR e s1 s2 :: k) Q R J T C F := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro j hj mem' hQF; cases j with | zero => trivial | succ j' =>
+      exact SafeN.step RCStep.ifRUp fun _ hs => by
+        cases hs; exact hcont.1 j' (by omega) mem' (by simpa using hQF)
+  · intro j hj v mem' hRF; cases j with | zero => trivial | succ j' =>
+      exact SafeN.step RCStep.ifRRet fun _ hs => by
+        cases hs; exact hcont.2.1 j' (by omega) v mem' (by simpa using hRF)
+  · intro j hj l mem' hJF; cases j with | zero => trivial | succ j' =>
+      rw [effStack_kIfR] at hJF
+      by_cases hl1 : s1.hasLabel l = true
+      · rcases hJF with ⟨m1, _, _, _, hJl, _⟩
+        exact False.elim (hJ1 l hl1 (effStack k ρ) m1 hJl)
+      · refine SafeN.step (RCStep.ifRGotoOut (Bool.eq_false_iff.mpr hl1)) ?_
+        intro S'' hs''; cases hs'' with
+        | ifRGotoOut => exact hcont.2.2.1 j' (by omega) l mem' hJF
+        | ifRGotoIn hl1' =>
+          rcases hJF with ⟨m1, _, _, _, hJl, _⟩
+          exact False.elim (hJ1 l hl1' (effStack k ρ) m1 hJl)
+  · intro j hj d mem' hTF; cases j with | zero => trivial | succ j' =>
+      exact SafeN.step RCStep.ifRThrow fun _ hs => by
+        cases hs; exact hcont.2.2.2.1 j' (by omega) d mem' (by simpa using hTF)
+  · intro j hj c mem' hCF; cases j with | zero => trivial | succ j' =>
+      exact SafeN.step RCStep.ifRSwitch fun _ hs => by
+        cases hs; exact hcont.2.2.2.2 j' (by omega) c mem' (by simpa using hCF)
+
+private theorem safeN_if_true_expr {K : Arch} {Γ : TypeEnv} {δ : FunEnv}
+    {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
+    {P Q : Assert} {s1 s2 : CStmt} {z : ℤ} (hz : z ≠ 0) :
+    ∀ (m : ℕ) (ρ : Stack) (k : StmtCtx) (Φ : CState → Prop) (F : Assert)
+      (m1 m2 : Mem) (e : CExpr),
+      (∀ st st', Φ st → ¬ RCStep K Γ δ ρ st st') →
+      ContSafeN K Γ δ ρ Φ m k Q R J T C F →
+      Mem.Disjoint m1 m2 →
+      evalRVal K (effStack k ρ) m1 e = some z →
+      AxStmtN K Γ δ m R J T C P s1 Q →
+      (∀ l, s2.hasLabel l = true → Assert.entails (J l) Assert.false) →
+      Assert.sep P F (effStack k ρ) (Mem.union m1 m2) →
+      SafeN K Γ δ ρ Φ m ⟨k, .down (.sIf e s1 s2), Mem.union m1 m2, ∅⟩ := by
+  intro m
+  induction m with
+  | zero => intros; trivial
+  | succ m' ih =>
+    intro ρ k Φ F m1 m2 e hterm hcont hd hr h1 hJ2 hPF
+    by_cases hval : ∃ v, e = .eVal v
+    · rcases hval with ⟨v, rfl⟩
+      cases v with
+      | vInt w =>
+        simp only [evalRVal_eVal_vInt] at hr
+        split_ifs at hr with hw
+        cases hr
+        refine SafeN.step (RCStep.ifTrue hw hz) ?_
+        intro S' hstep
+        cases hstep with
+        | ifExpr he => exact False.elim (not_eStep_eVal _ _ _ _ _ _ _ _ he)
+        | ifTrue _ _ =>
+          exact (h1 m' (Nat.le_succ m') ρ (.kIfL (.eVal (.vInt z)) s1 s2 :: k) Φ F
+            (Mem.union m1 m2) hterm
+            (contSafeN_ifL (ContSafeN.mono (Nat.le_succ m') hcont) hJ2)).1 (by simpa using hPF)
+        | ifFalse => exact False.elim (hz rfl)
+        | call0 heq _ _ _ =>
+          exact False.elim (evalRVal_if_ne_slot_call0
+            (evalRVal_eVal_vInt_of_inRange (ρ := []) (m := Mem.empty) hw) heq.symm)
+        | call1 heq _ _ _ _ _ =>
+          exact False.elim (evalRVal_if_ne_slot_call1
+            (evalRVal_eVal_vInt_of_inRange (ρ := []) (m := Mem.empty) hw) heq.symm)
+      | vPtr _ | vIndet => simp at hr
+    · obtain ⟨e₀, he₀⟩ := evalRVal_progress_of_not_val hr (fun v h => hval ⟨v, h⟩)
+      refine SafeN.step (RCStep.ifExpr he₀) ?_
+      intro S' hstep
+      cases hstep with
+      | ifExpr he' =>
+        obtain ⟨hm', hΩ', hr'⟩ := evalRVal_preserves_eStep hr he'
+        rw [hm', hΩ']
+        exact ih ρ k Φ F m1 m2 _ hterm (ContSafeN.mono (Nat.le_succ m') hcont) hd hr'
+          (AxStmtN.mono (Nat.le_succ m') h1) hJ2 hPF
+      | ifTrue => exact False.elim (hval ⟨_, rfl⟩)
+      | ifFalse => exact False.elim (hval ⟨_, rfl⟩)
+      | call0 heq _ _ _ => exact False.elim (evalRVal_if_ne_slot_call0 hr heq.symm)
+      | call1 heq _ _ _ _ _ => exact False.elim (evalRVal_if_ne_slot_call1 hr heq.symm)
 
 /-- Conditional true-branch rule for `AxStmtN`. -/
 theorem axN_if_true {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
     {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
     {P Q : Assert} {e : CExpr} {s1 s2 : CStmt} {z : ℤ}
     (heval : ∀ ρ m, P ρ m → evalRVal K ρ m e = some z) (hz : z ≠ 0)
-    (h1 : AxStmtN K Γ δ n R J T C P s1 Q) :
+    (h1 : AxStmtN K Γ δ n R J T C P s1 Q)
+    (hJ2 : ∀ l, s2.hasLabel l = true → Assert.entails (J l) Assert.false) :
     AxStmtN K Γ δ n R J T C P (.sIf e s1 s2) Q := by
-  intro ρ k Φ F m hcont hPF
-  cases n with
-  | zero => trivial
-  | succ n' =>
-    rcases hPF with ⟨m1, m2, hd, hm, hP1, hF2⟩
-    have he : evalRVal K (effStack k ρ) m e = some z := by
-      rw [hm]
-      exact evalRVal_union_left (heval _ m1 hP1)
-    refine SafeN.step (RCStep.ifTrue he hz) ?_
-    intro S' hstep
-    cases hstep with
-    | ifTrue he' _ =>
-      have h1' := AxStmtN.mono (Nat.le_succ n') h1
-      exact h1' ρ k Φ F m (ContSafeN.mono (Nat.le_succ n') hcont) ⟨m1, m2, hd, hm, hP1, hF2⟩
-    | ifFalse he' =>
-      rw [he] at he'
-      cases he'
-      exact False.elim (hz rfl)
+  intro m hm ρ k Φ F mem hterm hcont
+  refine ⟨fun hPF => ?_, fun l hl hJF => ?_⟩
+  · rcases hPF with ⟨m1, m2, hd, hmEq, hP1, hF2⟩
+    subst hmEq
+    exact safeN_if_true_expr hz m ρ k Φ F m1 m2 e hterm hcont hd (heval _ m1 hP1)
+      (AxStmtN.mono hm h1) hJ2 ⟨m1, m2, hd, rfl, hP1, hF2⟩
+  · cases m with
+    | zero => trivial
+    | succ m' =>
+      simp only [CStmt.hasLabel_sIf, Bool.or_eq_true] at hl
+      rcases hl with hl1 | hl2
+      · refine SafeN.step (RCStep.findLabelIfL hl1) ?_
+        intro S' hstep
+        cases hstep with
+        | findLabelIfL _ =>
+          exact (h1 m' (by omega) ρ (.kIfL e s1 s2 :: k) Φ F mem hterm
+            (contSafeN_ifL (ContSafeN.mono (Nat.le_succ m') hcont) hJ2)).2 l hl1
+            (by simpa using hJF)
+        | findLabelIfR hl2' =>
+          rcases hJF with ⟨m1, _, _, _, hJl, _⟩
+          exact False.elim (hJ2 l hl2' (effStack k ρ) m1 hJl)
+      · rcases hJF with ⟨m1, _, _, _, hJl, _⟩
+        exact False.elim (hJ2 l hl2 (effStack k ρ) m1 hJl)
+
+private theorem safeN_if_false_expr {K : Arch} {Γ : TypeEnv} {δ : FunEnv}
+    {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
+    {P Q : Assert} {s1 s2 : CStmt} :
+    ∀ (m : ℕ) (ρ : Stack) (k : StmtCtx) (Φ : CState → Prop) (F : Assert)
+      (m1 m2 : Mem) (e : CExpr),
+      (∀ st st', Φ st → ¬ RCStep K Γ δ ρ st st') →
+      ContSafeN K Γ δ ρ Φ m k Q R J T C F →
+      Mem.Disjoint m1 m2 →
+      evalRVal K (effStack k ρ) m1 e = some 0 →
+      AxStmtN K Γ δ m R J T C P s2 Q →
+      (∀ l, s1.hasLabel l = true → Assert.entails (J l) Assert.false) →
+      Assert.sep P F (effStack k ρ) (Mem.union m1 m2) →
+      SafeN K Γ δ ρ Φ m ⟨k, .down (.sIf e s1 s2), Mem.union m1 m2, ∅⟩ := by
+  intro m
+  induction m with
+  | zero => intros; trivial
+  | succ m' ih =>
+    intro ρ k Φ F m1 m2 e hterm hcont hd hr h2 hJ1 hPF
+    by_cases hval : ∃ v, e = .eVal v
+    · rcases hval with ⟨v, rfl⟩
+      cases v with
+      | vInt w =>
+        simp only [evalRVal_eVal_vInt] at hr
+        split_ifs at hr with hw; cases hr
+        refine SafeN.step RCStep.ifFalse ?_
+        intro S' hstep
+        cases hstep with
+        | ifExpr he => exact False.elim (not_eStep_eVal _ _ _ _ _ _ _ _ he)
+        | ifTrue _ hne => exact False.elim (hne rfl)
+        | ifFalse =>
+          exact (h2 m' (Nat.le_succ m') ρ (.kIfR (.eVal (.vInt 0)) s1 s2 :: k) Φ F
+            (Mem.union m1 m2) hterm
+            (contSafeN_ifR (ContSafeN.mono (Nat.le_succ m') hcont) hJ1)).1 (by simpa using hPF)
+        | call0 heq _ _ _ =>
+          exact False.elim (evalRVal_if_ne_slot_call0
+            (evalRVal_eVal_vInt_of_inRange (ρ := []) (m := Mem.empty) hw) heq.symm)
+        | call1 heq _ _ _ _ _ =>
+          exact False.elim (evalRVal_if_ne_slot_call1
+            (evalRVal_eVal_vInt_of_inRange (ρ := []) (m := Mem.empty) hw) heq.symm)
+      | vPtr _ | vIndet => simp at hr
+    · obtain ⟨e₀, he₀⟩ := evalRVal_progress_of_not_val hr (fun v h => hval ⟨v, h⟩)
+      refine SafeN.step (RCStep.ifExpr he₀) ?_
+      intro S' hstep
+      cases hstep with
+      | ifExpr he' =>
+        obtain ⟨hm', hΩ', hr'⟩ := evalRVal_preserves_eStep hr he'
+        rw [hm', hΩ']
+        exact ih ρ k Φ F m1 m2 _ hterm (ContSafeN.mono (Nat.le_succ m') hcont) hd hr'
+          (AxStmtN.mono (Nat.le_succ m') h2) hJ1 hPF
+      | ifTrue => exact False.elim (hval ⟨_, rfl⟩)
+      | ifFalse => exact False.elim (hval ⟨_, rfl⟩)
+      | call0 heq _ _ _ => exact False.elim (evalRVal_if_ne_slot_call0 hr heq.symm)
+      | call1 heq _ _ _ _ _ => exact False.elim (evalRVal_if_ne_slot_call1 hr heq.symm)
 
 /-- Conditional false-branch rule for `AxStmtN`. -/
 theorem axN_if_false {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
     {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
     {P Q : Assert} {e : CExpr} {s1 s2 : CStmt}
     (heval : ∀ ρ m, P ρ m → evalRVal K ρ m e = some 0)
-    (h2 : AxStmtN K Γ δ n R J T C P s2 Q) :
+    (h2 : AxStmtN K Γ δ n R J T C P s2 Q)
+    (hJ1 : ∀ l, s1.hasLabel l = true → Assert.entails (J l) Assert.false) :
     AxStmtN K Γ δ n R J T C P (.sIf e s1 s2) Q := by
-  intro ρ k Φ F m hcont hPF
-  cases n with
-  | zero => trivial
-  | succ n' =>
-    rcases hPF with ⟨m1, m2, hd, hm, hP1, hF2⟩
-    have he : evalRVal K (effStack k ρ) m e = some 0 := by
-      rw [hm]
-      exact evalRVal_union_left (heval _ m1 hP1)
-    refine SafeN.step (RCStep.ifFalse he) ?_
-    intro S' hstep
-    cases hstep with
-    | ifTrue he' hne =>
-      rw [he] at he'
-      cases he'
-      exact False.elim (hne rfl)
-    | ifFalse _ =>
-      have h2' := AxStmtN.mono (Nat.le_succ n') h2
-      exact h2' ρ k Φ F m (ContSafeN.mono (Nat.le_succ n') hcont) ⟨m1, m2, hd, hm, hP1, hF2⟩
+  intro m hm ρ k Φ F mem hterm hcont
+  refine ⟨fun hPF => ?_, fun l hl hJF => ?_⟩
+  · rcases hPF with ⟨m1, m2, hd, hmEq, hP1, hF2⟩
+    subst hmEq
+    exact safeN_if_false_expr m ρ k Φ F m1 m2 e hterm hcont hd (heval _ m1 hP1)
+      (AxStmtN.mono hm h2) hJ1 ⟨m1, m2, hd, rfl, hP1, hF2⟩
+  · cases m with
+    | zero => trivial
+    | succ m' =>
+      simp only [CStmt.hasLabel_sIf, Bool.or_eq_true] at hl
+      rcases hl with hl1 | hl2
+      · rcases hJF with ⟨m1, _, _, _, hJl, _⟩
+        exact False.elim (hJ1 l hl1 (effStack k ρ) m1 hJl)
+      · refine SafeN.step (RCStep.findLabelIfR hl2) ?_
+        intro S' hstep
+        cases hstep with
+        | findLabelIfL hl1' =>
+          rcases hJF with ⟨m1, _, _, _, hJl, _⟩
+          exact False.elim (hJ1 l hl1' (effStack k ρ) m1 hJl)
+        | findLabelIfR _ =>
+          exact (h2 m' (by omega) ρ (.kIfR e s1 s2 :: k) Φ F mem hterm
+            (contSafeN_ifR (ContSafeN.mono (Nat.le_succ m') hcont) hJ1)).2 l hl2
+            (by simpa using hJF)
 
 /-- Catch block rule for `AxStmtN`. -/
 theorem axN_catch {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
@@ -807,75 +1240,93 @@ theorem axN_catch {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
     {P Q : Assert} {s : CStmt}
     (hs : AxStmtN K Γ δ n R J (Assert.catchThrowEnv Q T) C P s Q) :
     AxStmtN K Γ δ n R J T C P (.sCatch s) Q := by
-  intro ρ k Φ F m hcont hPF
-  cases n with
-  | zero => trivial
-  | succ n' =>
-    refine SafeN.step RCStep.catchDown ?_
-    intro S' hstep
-    cases hstep
-    have hs' := AxStmtN.mono (Nat.le_succ n') hs
-    apply hs' ρ (.kCatch :: k) Φ F m ?_ (by simpa using hPF)
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · intro j hj mem hQF
-      cases j with
-      | zero => trivial
-      | succ j' =>
-        refine SafeN.step RCStep.catchUp ?_
-        intro S'' hs''; cases hs''
-        exact hcont.1 j' (by omega) mem (by simpa using hQF)
-    · intro j hj v mem hRF
-      cases j with
-      | zero => trivial
-      | succ j' =>
-        refine SafeN.step RCStep.catchRet ?_
-        intro S'' hs''; cases hs''
-        exact hcont.2.1 j' (by omega) v mem (by simpa using hRF)
-    · intro j hj l mem hJF
-      cases j with
-      | zero => trivial
-      | succ j' =>
-        refine SafeN.step RCStep.catchGoto ?_
-        intro S'' hs''; cases hs''
-        exact hcont.2.2.1 j' (by omega) l mem (by simpa using hJF)
-    · intro j hj d mem hTF
-      cases j with
-      | zero => trivial
-      | succ j' =>
-        cases d with
-        | zero =>
-          refine SafeN.step RCStep.catchThrowZero ?_
-          intro S'' hs''; cases hs''
-          exact hcont.1 j' (by omega) mem (by simpa using hTF)
-        | succ d' =>
-          refine SafeN.step RCStep.catchThrowSucc ?_
-          intro S'' hs''; cases hs''
-          exact hcont.2.2.2.1 j' (by omega) d' mem (by simpa using hTF)
-    · intro j hj c mem hCF
-      cases j with
-      | zero => trivial
-      | succ j' =>
-        refine SafeN.step RCStep.catchSwitch ?_
-        intro S'' hs''; cases hs''
-        exact hcont.2.2.2.2 j' (by omega) c mem (by simpa using hCF)
+  intro m hm ρ k Φ F mem hterm hcont
+  cases m with
+  | zero => exact ⟨fun _ => trivial, fun _ _ _ => trivial⟩
+  | succ m' =>
+    have hcont' : ContSafeN K Γ δ ρ Φ m' (.kCatch :: k) Q R J (Assert.catchThrowEnv Q T) C F := by
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      · intro j hj mem' hQF; cases j with | zero => trivial | succ j' =>
+          refine SafeN.step RCStep.catchUp ?_
+          intro S'' hs''; cases hs''; exact hcont.1 j' (by omega) mem' (by simpa using hQF)
+      · intro j hj v mem' hRF; cases j with | zero => trivial | succ j' =>
+          refine SafeN.step RCStep.catchRet ?_
+          intro S'' hs''; cases hs''; exact hcont.2.1 j' (by omega) v mem' (by simpa using hRF)
+      · intro j hj l mem' hJF; cases j with | zero => trivial | succ j' =>
+          refine SafeN.step RCStep.catchGoto ?_
+          intro S'' hs''; cases hs''; exact hcont.2.2.1 j' (by omega) l mem' (by simpa using hJF)
+      · intro j hj d mem' hTF; cases j with | zero => trivial | succ j' =>
+          cases d with
+          | zero =>
+            refine SafeN.step RCStep.catchThrowZero ?_
+            intro S'' hs''; cases hs''; exact hcont.1 j' (by omega) mem' (by simpa using hTF)
+          | succ d' =>
+            refine SafeN.step RCStep.catchThrowSucc ?_
+            intro S'' hs''; cases hs''
+            exact hcont.2.2.2.1 j' (by omega) d' mem' (by simpa using hTF)
+      · intro j hj c mem' hCF; cases j with | zero => trivial | succ j' =>
+          refine SafeN.step RCStep.catchSwitch ?_
+          intro S'' hs''; cases hs''; exact hcont.2.2.2.2 j' (by omega) c mem' (by simpa using hCF)
+    have hs' := hs m' (by omega) ρ (.kCatch :: k) Φ F mem hterm hcont'
+    refine ⟨fun hPF => ?_, fun l hl hJF => ?_⟩
+    · refine SafeN.step RCStep.catchDown ?_
+      intro S' hstep
+      cases hstep with
+      | catchDown => exact hs'.1 (by simpa using hPF)
+      | call0 heq _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sCatch _ _ _ heq.symm)
+      | call1 heq _ _ _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sCatch _ _ _ heq.symm)
+    · simp only [CStmt.hasLabel_sCatch] at hl
+      refine SafeN.step (RCStep.findLabelCatch hl) ?_
+      intro S' hstep; cases hstep
+      exact hs'.2 l hl (by simpa using hJF)
 
 /-- Helper unpacking `Assert.sep (Assert.liftLocal A) F (a :: ρ) m`: cell `a` is allocated and
 freeing `a` leaves a heap satisfying `Assert.sep A F ρ (m.free a)`. -/
 private theorem sep_liftLocal_free {A F : Assert} {a : ℕ} {ρ : Stack} {m : Mem}
     (h : Assert.sep (Assert.liftLocal A) (Assert.shift F) (a :: ρ) m) :
-    m.cells a ≠ none ∧ Assert.sep A F ρ (m.free a) := by
+    m.trees a ≠ none ∧ Assert.sep A F ρ (m.free a) := by
   rcases h with ⟨m1, m2, hd12, hm, ⟨m1a, m1b, hdab, hm1, ⟨a', v, hρa, hm1a⟩, hA⟩, hF⟩
   simp only [List.getElem?_cons_zero, Option.some.injEq] at hρa
   subst hρa hm1a hm1
   rw [Mem.disjoint_union_left] at hd12
-  have hm1ba : m1b.cells a = none := Mem.disjoint_singleton_left.mp hdab
-  have hm2a : m2.cells a = none := Mem.disjoint_singleton_left.mp hd12.1
-  have hma : m.cells a = some v := by
+  have hm1ba : m1b.trees a = none := Mem.disjoint_singleton_left.mp hdab
+  have hm2a : m2.trees a = none := Mem.disjoint_singleton_left.mp hd12.1
+  have hma : m.trees a = some (.mVal (encodeVal v)) := by
     rw [hm, Mem.union_assoc]
-    exact Mem.cells_union_of_left (Mem.cells_singleton_self a v)
+    exact Mem.trees_union_of_left (Mem.trees_singleton_self a v)
   refine ⟨by simp [hma], m1b, m2, hd12.2, ?_, hA, hF⟩
   rw [hm, Mem.union_assoc, Mem.free_union_singleton]
-  rw [Mem.cells_union, hm1ba, hm2a]
+  rw [Mem.trees_union, hm1ba, hm2a]
+
+private theorem contSafeN_liftLocal {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {m' a : ℕ} {τ : CType}
+    {ρ : Stack} {k : StmtCtx} {Φ : CState → Prop}
+    {R : Val → Assert} {J : String → Assert} {T : ℕ → Assert} {C : Option ℤ → Assert}
+    {Q F : Assert} (hcont : ContSafeN K Γ δ ρ Φ (m' + 1) k Q R J T C F) :
+    ContSafeN K Γ δ ρ Φ m' (.kLocal a τ :: k)
+      (Assert.liftLocal Q) (fun v => Assert.liftLocal (R v))
+      (fun l => Assert.liftLocal (J l)) (fun d => Assert.liftLocal (T d))
+      (fun c => Assert.liftLocal (C c)) (Assert.shift F) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro j hj mem' hQF; cases j with | zero => trivial | succ j' =>
+      obtain ⟨halloc, hfree⟩ := sep_liftLocal_free (by simpa using hQF)
+      exact SafeN.step (RCStep.localUp halloc) fun _ hs => by
+        cases hs; exact hcont.1 j' (by omega) (mem'.free a) hfree
+  · intro j hj v mem' hRF; cases j with | zero => trivial | succ j' =>
+      obtain ⟨halloc, hfree⟩ := sep_liftLocal_free (by simpa using hRF)
+      exact SafeN.step (RCStep.localRet halloc) fun _ hs => by
+        cases hs; exact hcont.2.1 j' (by omega) v (mem'.free a) hfree
+  · intro j hj l mem' hJF; cases j with | zero => trivial | succ j' =>
+      obtain ⟨halloc, hfree⟩ := sep_liftLocal_free (by simpa using hJF)
+      exact SafeN.step (RCStep.localGoto halloc) fun _ hs => by
+        cases hs; exact hcont.2.2.1 j' (by omega) l (mem'.free a) hfree
+  · intro j hj d mem' hTF; cases j with | zero => trivial | succ j' =>
+      obtain ⟨halloc, hfree⟩ := sep_liftLocal_free (by simpa using hTF)
+      exact SafeN.step (RCStep.localThrow halloc) fun _ hs => by
+        cases hs; exact hcont.2.2.2.1 j' (by omega) d (mem'.free a) hfree
+  · intro j hj c mem' hCF; cases j with | zero => trivial | succ j' =>
+      obtain ⟨halloc, hfree⟩ := sep_liftLocal_free (by simpa using hCF)
+      exact SafeN.step (RCStep.localSwitch halloc) fun _ hs => by
+        cases hs; exact hcont.2.2.2.2 j' (by omega) c (mem'.free a) hfree
 
 /-- Local variable declaration rule `sLocal τ s` for `AxStmtN`: allocates a fresh uninitialized
 cell `Val.vIndet` at de Bruijn index `0` and deallocates it on every exit path. -/
@@ -886,76 +1337,56 @@ theorem axN_local {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ} {τ : CType}
       (fun d => Assert.liftLocal (T d)) (fun c => Assert.liftLocal (C c))
       (Assert.sep (Assert.varPointsTo 0 .vIndet) (Assert.shift P)) s (Assert.liftLocal Q)) :
     AxStmtN K Γ δ n R J T C P (.sLocal τ s) Q := by
-  intro ρ k Φ F m hcont hPF
-  cases n with
-  | zero => trivial
-  | succ n' =>
-    obtain ⟨a₀, ha₀⟩ := Mem.exists_fresh m
-    refine SafeN.step (RCStep.localDown ha₀) ?_
-    intro S' hstep
-    cases hstep with
-    | @localDown _ _ _ _ a ha =>
-      rcases hPF with ⟨m1, m2, hd, hm, hP1, hF2⟩
-      have hm1a : m1.cells a = none := by
-        rw [hm, Mem.cells_union] at ha
-        cases h1 : m1.cells a with
-        | none => rfl
-        | some v => simp [h1] at ha
-      have hm2a : m2.cells a = none := by
-        rw [hm, Mem.cells_union, hm1a] at ha
-        exact ha
-      have hdSing1 : Mem.Disjoint (Mem.singleton a .vIndet) m1 :=
-        Mem.disjoint_singleton_left.mpr hm1a
-      have hdSing2 : Mem.Disjoint (Mem.singleton a .vIndet) m2 :=
-        Mem.disjoint_singleton_left.mpr hm2a
-      have hs' := AxStmtN.mono (Nat.le_succ n') hs
-      apply hs' ρ (.kLocal a τ :: k) Φ (Assert.shift F) (m.insert a .vIndet) ?_ ?_
-      · refine ⟨?_, ?_, ?_, ?_, ?_⟩
-        · intro j hj mem hQF
-          cases j with
-          | zero => trivial
-          | succ j' =>
-            obtain ⟨halloc, hfree⟩ := sep_liftLocal_free (by simpa using hQF)
-            refine SafeN.step (RCStep.localUp halloc) ?_
-            intro S'' hs''; cases hs''
-            exact hcont.1 j' (by omega) (mem.free a) hfree
-        · intro j hj v mem hRF
-          cases j with
-          | zero => trivial
-          | succ j' =>
-            obtain ⟨halloc, hfree⟩ := sep_liftLocal_free (by simpa using hRF)
-            refine SafeN.step (RCStep.localRet halloc) ?_
-            intro S'' hs''; cases hs''
-            exact hcont.2.1 j' (by omega) v (mem.free a) hfree
-        · intro j hj l mem hJF
-          cases j with
-          | zero => trivial
-          | succ j' =>
-            obtain ⟨halloc, hfree⟩ := sep_liftLocal_free (by simpa using hJF)
-            refine SafeN.step (RCStep.localGoto halloc) ?_
-            intro S'' hs''; cases hs''
-            exact hcont.2.2.1 j' (by omega) l (mem.free a) hfree
-        · intro j hj d mem hTF
-          cases j with
-          | zero => trivial
-          | succ j' =>
-            obtain ⟨halloc, hfree⟩ := sep_liftLocal_free (by simpa using hTF)
-            refine SafeN.step (RCStep.localThrow halloc) ?_
-            intro S'' hs''; cases hs''
-            exact hcont.2.2.2.1 j' (by omega) d (mem.free a) hfree
-        · intro j hj c mem hCF
-          cases j with
-          | zero => trivial
-          | succ j' =>
-            obtain ⟨halloc, hfree⟩ := sep_liftLocal_free (by simpa using hCF)
-            refine SafeN.step (RCStep.localSwitch halloc) ?_
-            intro S'' hs''; cases hs''
-            exact hcont.2.2.2.2 j' (by omega) c (mem.free a) hfree
-      · simp only [effStack_kLocal]
+  intro m hm ρ k Φ F mem hterm hcont
+  cases m with
+  | zero => exact ⟨fun _ => trivial, fun _ _ _ => trivial⟩
+  | succ m' =>
+    refine ⟨fun hPF => ?_, fun l hl hJF => ?_⟩
+    · obtain ⟨a₀, ha₀⟩ := Mem.exists_fresh mem
+      refine SafeN.step (RCStep.localDown ha₀) ?_
+      intro S' hstep
+      cases hstep with
+      | call0 heq _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sLocal _ _ _ _ heq.symm)
+      | call1 heq _ _ _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sLocal _ _ _ _ heq.symm)
+      | @localDown _ _ _ _ a _ ha =>
+        rcases hPF with ⟨m1, m2, hd, hmEq, hP1, hF2⟩
+        have hm1a : m1.trees a = none := by
+          rw [hmEq, Mem.trees_union] at ha
+          cases h1 : m1.trees a with | none => rfl | some t => simp [h1] at ha
+        have hm2a : m2.trees a = none := by rw [hmEq, Mem.trees_union, hm1a] at ha; exact ha
+        have hdSing1 : Mem.Disjoint (Mem.singleton a .vIndet) m1 :=
+          Mem.disjoint_singleton_left.mpr hm1a
+        have hdSing2 : Mem.Disjoint (Mem.singleton a .vIndet) m2 :=
+          Mem.disjoint_singleton_left.mpr hm2a
+        apply (hs m' (by omega) ρ (.kLocal a τ :: k) Φ (Assert.shift F)
+          (mem.insert a .vIndet) hterm (contSafeN_liftLocal hcont)).1
+        simp only [effStack_kLocal]
         refine ⟨Mem.union (Mem.singleton a .vIndet) m1, m2,
           Mem.disjoint_union_left.mpr ⟨hdSing2, hd⟩, ?_,
           ⟨Mem.singleton a .vIndet, m1, hdSing1, rfl, ⟨a, rfl, rfl⟩, hP1⟩, hF2⟩
-        rw [hm, Mem.union_assoc, Mem.union_singleton_eq_insert]
+        rw [hmEq, Mem.union_assoc, Mem.union_singleton_eq_insert]
+    · simp only [CStmt.hasLabel_sLocal] at hl
+      obtain ⟨a₀, ha₀⟩ := Mem.exists_fresh mem
+      refine SafeN.step (RCStep.findLabelLocal hl ha₀) ?_
+      intro S' hstep
+      cases hstep with
+      | @findLabelLocal _ _ _ _ _ a _ _ ha =>
+        rcases hJF with ⟨m1, m2, hd, hmEq, hJ1, hF2⟩
+        have hm1a : m1.trees a = none := by
+          rw [hmEq, Mem.trees_union] at ha
+          cases h1 : m1.trees a with | none => rfl | some t => simp [h1] at ha
+        have hm2a : m2.trees a = none := by rw [hmEq, Mem.trees_union, hm1a] at ha; exact ha
+        have hdSing1 : Mem.Disjoint (Mem.singleton a .vIndet) m1 :=
+          Mem.disjoint_singleton_left.mpr hm1a
+        have hdSing2 : Mem.Disjoint (Mem.singleton a .vIndet) m2 :=
+          Mem.disjoint_singleton_left.mpr hm2a
+        apply (hs m' (by omega) ρ (.kLocal a τ :: k) Φ (Assert.shift F)
+          (mem.insert a .vIndet) hterm (contSafeN_liftLocal hcont)).2 l hl
+        simp only [effStack_kLocal]
+        refine ⟨Mem.union (Mem.singleton a .vIndet) m1, m2,
+          Mem.disjoint_union_left.mpr ⟨hdSing2, hd⟩, ?_,
+          ⟨Mem.singleton a .vIndet, m1, hdSing1, rfl, ⟨a, .vIndet, rfl, rfl⟩, hJ1⟩, hF2⟩
+        rw [hmEq, Mem.union_assoc, Mem.union_singleton_eq_insert]
 
 /-! ### Loop Unrolling Lemma (`main.tex:820-829`) and Adequacy (`main.tex:807`) -/
 
@@ -968,48 +1399,52 @@ theorem ax_loop_unroll_step {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {n : ℕ}
     (hbody : AxStmtN K Γ δ n R J T C P s Q)
     (hrest : AxStmtN K Γ δ n R J T C Q (.sLoop s) Q') :
     AxStmtN K Γ δ (n + 1) R J T C P (.sLoop s) Q' := by
-  intro ρ k Φ F m hcont hPF
-  refine SafeN.step RCStep.loopDown ?_
-  intro S' hstep
-  cases hstep
-  apply hbody ρ (.kLoop s :: k) Φ F m ?_ (by simpa using hPF)
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro j hj mem hQF
-    cases j with
-    | zero => trivial
-    | succ j' =>
-      refine SafeN.step RCStep.loopUp ?_
-      intro S'' hs''; cases hs''
-      have hrest' := AxStmtN.mono (by omega : j' ≤ n) hrest
-      exact hrest' ρ k Φ F mem (ContSafeN.mono (by omega) hcont) (by simpa using hQF)
-  · intro j hj v mem hRF
-    cases j with
-    | zero => trivial
-    | succ j' =>
-      refine SafeN.step RCStep.loopRet ?_
-      intro S'' hs''; cases hs''
-      exact hcont.2.1 j' (by omega) v mem (by simpa using hRF)
-  · intro j hj l mem hJF
-    cases j with
-    | zero => trivial
-    | succ j' =>
-      refine SafeN.step RCStep.loopGoto ?_
-      intro S'' hs''; cases hs''
-      exact hcont.2.2.1 j' (by omega) l mem (by simpa using hJF)
-  · intro j hj d mem hTF
-    cases j with
-    | zero => trivial
-    | succ j' =>
-      refine SafeN.step RCStep.loopThrow ?_
-      intro S'' hs''; cases hs''
-      exact hcont.2.2.2.1 j' (by omega) d mem (by simpa using hTF)
-  · intro j hj c mem hCF
-    cases j with
-    | zero => trivial
-    | succ j' =>
-      refine SafeN.step RCStep.loopSwitch ?_
-      intro S'' hs''; cases hs''
-      exact hcont.2.2.2.2 j' (by omega) c mem (by simpa using hCF)
+  intro m hm ρ k Φ F mem hterm hcont
+  cases m with
+  | zero => exact ⟨fun _ => trivial, fun _ _ _ => trivial⟩
+  | succ m' =>
+    have hcontLoop : ContSafeN K Γ δ ρ Φ m' (.kLoop s :: k) Q R J T C F := by
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      · intro j hj mem' hQF; cases j with | zero => trivial | succ j' =>
+          refine SafeN.step RCStep.loopUp ?_
+          intro S'' hs''; cases hs''
+          exact (hrest j' (by omega) ρ k Φ F mem' hterm
+            (ContSafeN.mono (by omega) hcont)).1 (by simpa using hQF)
+      · intro j hj v mem' hRF; cases j with | zero => trivial | succ j' =>
+          refine SafeN.step RCStep.loopRet ?_
+          intro S'' hs''; cases hs''; exact hcont.2.1 j' (by omega) v mem' (by simpa using hRF)
+      · intro j hj l mem' hJF; cases j with | zero => trivial | succ j' =>
+          by_cases hl : s.hasLabel l = true
+          · refine SafeN.step (RCStep.loopGotoIn hl) ?_
+            intro S'' hs''; cases hs'' with
+            | loopGotoOut hf => simp [hl] at hf
+            | loopGotoIn =>
+              have hloop := (hrest (j' + 1) (by omega) ρ k Φ F mem' hterm
+                (ContSafeN.mono (by omega) hcont)).2 l (by simpa using hl) (by simpa using hJF)
+              exact SafeN.step_inv hterm hloop (RCStep.findLabelLoop hl)
+          · have hfalse : s.hasLabel l = false := Bool.eq_false_iff.mpr hl
+            refine SafeN.step (RCStep.loopGotoOut hfalse) ?_
+            intro S'' hs''; cases hs'' with
+            | loopGotoOut => exact hcont.2.2.1 j' (by omega) l mem' (by simpa using hJF)
+            | loopGotoIn ht => simp [hfalse] at ht
+      · intro j hj d mem' hTF; cases j with | zero => trivial | succ j' =>
+          refine SafeN.step RCStep.loopThrow ?_
+          intro S'' hs''; cases hs''; exact hcont.2.2.2.1 j' (by omega) d mem' (by simpa using hTF)
+      · intro j hj c mem' hCF; cases j with | zero => trivial | succ j' =>
+          refine SafeN.step RCStep.loopSwitch ?_
+          intro S'' hs''; cases hs''; exact hcont.2.2.2.2 j' (by omega) c mem' (by simpa using hCF)
+    have hb := hbody m' (by omega) ρ (.kLoop s :: k) Φ F mem hterm hcontLoop
+    refine ⟨fun hPF => ?_, fun l hl hJF => ?_⟩
+    · refine SafeN.step RCStep.loopDown ?_
+      intro S' hstep
+      cases hstep with
+      | loopDown => exact hb.1 (by simpa using hPF)
+      | call0 heq _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sLoop _ _ _ heq.symm)
+      | call1 heq _ _ _ _ _ => exact False.elim (StmtExprSlot.fill_ne_sLoop _ _ _ heq.symm)
+    · simp only [CStmt.hasLabel_sLoop] at hl
+      refine SafeN.step (RCStep.findLabelLoop hl) ?_
+      intro S' hstep; cases hstep
+      exact hb.2 l hl (by simpa using hJF)
 
 /-- Loop unrolling in CH2O Core C axiomatic semantics (Lemma at `main.tex:820-829`,
 `ch2o_extensions.v`): if one iteration of `s` takes `P` to `Q` and the remaining loop
@@ -1023,11 +1458,8 @@ theorem ax_loop_unroll {K : Arch} {Γ : TypeEnv} {δ : FunEnv}
     AxStmt K Γ δ R J T C P (.sLoop s) Q' := by
   intro n
   cases n with
-  | zero =>
-    intro _ _ _ _ _ _ _
-    trivial
-  | succ n' =>
-    exact ax_loop_unroll_step (hbody n') (hrest n')
+  | zero => exact axN_zero
+  | succ n' => exact ax_loop_unroll_step (hbody n') (hrest n')
 
 /-- Adequacy theorem for CH2O Core C axiomatic semantics (`ax_stmt_adequate`,
 Krebbers Theorem 8.6.12; `main.tex:807`): an `AxStmt` judgment with return postcondition
@@ -1047,26 +1479,20 @@ theorem ax_stmt_adequate {K : Arch} {Γ : TypeEnv} {δ : FunEnv} {ρ : Stack}
   have hsafe : ∀ n, SafeN K Γ δ ρ Φ n (CState.init s (Mem.union mLocals mFrame)) := by
     intro n
     rw [CState.init_eq]
-    apply hax n ρ [] Φ (fun _ m => m = mFrame) (Mem.union mLocals mFrame) ?_
+    refine (hax n n le_rfl ρ [] Φ (fun _ m => m = mFrame) (Mem.union mLocals mFrame) hterm ?_).1
       ⟨mLocals, mFrame, hd, rfl, by simpa [effStack_nil] using hP, rfl⟩
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · intro _ _ _ hQF
-      exact False.elim (Assert.false_sep_elim _ _ _ hQF)
-    · intro j _ v mem hRF
-      cases j with
-      | zero => trivial
-      | succ _ =>
-        rcases hRF with ⟨_, _, _, _, ⟨z, rfl, hz⟩, _⟩
-        exact Or.inl ⟨z, mem, hz, (CState.retVal_eq z mem).symm⟩
-    · intro _ _ _ _ hJF
-      exact False.elim (Assert.false_sep_elim _ _ _ hJF)
-    · intro _ _ _ _ hTF
-      exact False.elim (Assert.false_sep_elim _ _ _ hTF)
-    · intro _ _ _ _ hCF
-      exact False.elim (Assert.false_sep_elim _ _ _ hCF)
+    refine ⟨fun _ _ _ h => False.elim (Assert.false_sep_elim _ _ _ h), ?_,
+      fun _ _ _ _ h => False.elim (Assert.false_sep_elim _ _ _ h),
+      fun _ _ _ _ h => False.elim (Assert.false_sep_elim _ _ _ h),
+      fun _ _ _ _ h => False.elim (Assert.false_sep_elim _ _ _ h)⟩
+    intro j _ v mem hRF
+    cases j with
+    | zero => trivial
+    | succ _ =>
+      rcases hRF with ⟨_, _, _, _, ⟨z, rfl, hz⟩, _⟩
+      exact Or.inl ⟨z, mem, hz, (CState.retVal_eq z mem).symm⟩
   rcases safeN_of_reflTransGen hterm hstar hsafe with hΦ | hprog
   · exact Or.inr hΦ
   · exact Or.inl hprog
 
 end Papers.arxiv_2308_15567
-

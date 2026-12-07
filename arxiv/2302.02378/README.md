@@ -1,5 +1,7 @@
 # Formalization of *A note on Fermat's Last Theorem for $n=4$* (`arXiv:2302.02378v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 None. All recurrence relations, initial table values ($n = 0, 1, 2, 3$), algebraic closed forms, Laurent expansions, five coefficient identities, and the Diophantine identity $x_n^4 + y_n^4 - 8 = z_n^2$ in *A note on Fermat's Last Theorem for $n=4$* (`arXiv:2302.02378v1`) hold as stated.

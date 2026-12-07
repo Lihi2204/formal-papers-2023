@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Liqun Qi, Xiangke Wang, Chunfeng Cui, "Augmented Quaternion and Augmented Unit Quaternion
-   Optimization", arXiv:2301.03174 (v1), https://arxiv.org/abs/2301.03174. Original paper
+   Optimization", arXiv:2301.03174 (v2), https://arxiv.org/abs/2301.03174. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import TauCeti.Algebra.Quaternion.NormForm
 
 Six-dimensional rigid-body motions, the exponential/logarithmic bridge between rotation vectors
 and unit quaternions, the rotation operator `R(q)`, induced motion composition `r ⊕ s` and
-`x ⊙ y`, and exact discontinuity theorems (`arXiv:2301.03174v1`, Section 7 Appendix: Motion
+`x ⊙ y`, and exact discontinuity theorems (`arXiv:2301.03174v2`, Section 7 Appendix: Motion
 Optimization):
 
 1. **Motion vectors and motion-to-quaternion maps**: `Motion`, its canonical subspace topology
@@ -76,7 +76,7 @@ This module uses only standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2301.03174v1`, Section 7 (Appendix: Motion Optimization):
+* `arXiv:2301.03174v2`, Section 7 (Appendix: Motion Optimization):
   - Motion representation `x = [r, t]` with `r = θ l`, `‖l‖ = 1`, `0 ≤ θ < 2π` and relation to
     unit dual quaternions: `Motion`, `Motion.instTopologicalSpace`,
     `Motion.homeomorphBallProd`, `motionToQuat`, `motionToUnitQuat`, `motionToAUQ`,

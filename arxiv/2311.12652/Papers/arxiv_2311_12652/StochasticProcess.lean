@@ -21,19 +21,19 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Proves conditional unbiasedness, cross-client/minibatch $L^2$ orthogonality, per-client and
 client-averaged minibatch variance bounds, and the one-step inner-embedding tracking recursion for
-Algorithm 2 (`FedDRO`) under `StochLipAssump` and `BoundedVarAssump` (Sec. 4.2 and App. G of
+Algorithm 2 (`FedDRO`) under `StochLipAssump` and `BoundedVarAssump` (Sec. 4.2 and App. F of
 arXiv:2311.12652v1) under standard Lean axioms, re-exporting `StochasticIterates` and
 `StochasticRegularity`.
 
 ## Main declarations & source correspondence
 
-* Sec. 4.2, Alg. 2, Eqs. (6)–(7), & App. G, Lemmas G.3–G.5:
+* Sec. 4.2, Alg. 2, Eqs. (7)–(8), & App. F, Lemmas F.2–F.4:
   `integral_inner_grad_gradPhiStoch_eq_cond`, `integral_norm_gradPhiStoch_sub_cond_sq_le_one`,
   `integral_norm_avg_gradPhiStoch_sub_cond_sq_le`, `integral_y_tracking_succ_bound`.
 * Source discrepancies: None in this module.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators Gradient InnerProductSpace
@@ -298,7 +298,7 @@ section Section5Main
 variable (hSLip : StochLipAssump μ_g h f g gStoch L_f L_h L_g B_f B_g)
   (hVar : BoundedVarAssump μ_h μ_g h g gradHStoch gStoch adjJacGStoch σ_h σ_g)
 include hSLip hVar
-/-- Conditional unbiasedness of the averaged stochastic gradient in inner product (Lemma G.3). -/
+/-- Conditional unbiasedness of the averaged stochastic gradient in inner product (Lemma F.2). -/
 theorem integral_inner_grad_gradPhiStoch_eq_cond (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g)
     (t : ℕ) :
     (∫ ω', inner ℝ (gradient (fedCompositeObj h f g) (bX_ t ω'.1)) (clientAverage (gS_ t ω'))
@@ -405,7 +405,7 @@ theorem integral_norm_gradPhiStoch_sub_cond_sq_le_one (hb_h : 0 < b_h) (hb_g : 0
       linarith [integral_sq_one_client_le hb_h k hmH h2H h0H hHvar,
         integral_sq_one_client_le hb_g k hmG h2G h0G hGvar]
   rwa [integral_const, probReal_univ, one_smul] at hbound
-/-- Client-averaged minibatch variance bound (Term II in Lemma G.3). -/
+/-- Client-averaged minibatch variance bound (Term II in Lemma F.2). -/
 theorem integral_norm_avg_gradPhiStoch_sub_cond_sq_le (hK : 0 < K) (hb_h : 0 < b_h) (hb_g : 0 < b_g)
     (t : ℕ) :
     (∫ ω', ‖clientAverage (gS_ t ω') - clientAverage (gC_ t ω'.1)‖ ^ 2 ∂(μH_ (t + 1))) ≤
@@ -567,7 +567,7 @@ private lemma y_tracking_slice_bound (hK : 0 < K) (hb_g : 0 < b_g) (t : ℕ)
             ∑ k : Fin K, ‖XN_ t p k - X_ t p.1 k‖ ^ 2) +
           2 * (β (t + 1)) ^ 2 * (σ_g ^ 2 / ((b_g : ℝ) * (K : ℝ)))) := by linarith
     _ = _ := by ring
-/-- Embedding tracking error recursion (Steps (a)–(f) of Lemma G.5). -/
+/-- Embedding tracking error recursion (Steps (a)–(f) of Lemma F.4). -/
 theorem integral_y_tracking_succ_bound (hK : 0 < K) (hb_g : 0 < b_g) (t : ℕ) :
     (∫ ω', ‖bY_ (t + 1) ω' - clientAverage (fun k ↦ g k (X_ (t + 1) ω' k))‖ ^ 2 ∂(μH_ (t + 1))) ≤
       (1 - β (t + 1)) ^ 2 * (∫ ω, ‖bY_ t ω - clientAverage (fun k ↦ g k (X_ t ω k))‖ ^ 2 ∂(μH_ t)) +

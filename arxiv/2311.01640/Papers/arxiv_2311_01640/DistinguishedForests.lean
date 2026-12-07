@@ -21,7 +21,7 @@ Formalization of the signed-sum combinatorial interpretations of elementary symm
 summands via $DCF(q, s, k, \ell, m)$ and $DCF^1(q + 1, s + 1, k + 1, \ell, m + 1)$, together with
 the concrete product-to-forest example on $[9]$, from Sections 2 and 5 of Danai Deligeorgaki,
 Daniel McGinnis, and Andrés R. Vindas-Meléndez, *"Ehrhart Bounds for Panhandle and Paving Matroids
-through Enumeration of Chain Forests"* (`arXiv:2311.01640v2`), proved under standard Lean axioms.
+through Enumeration of Chain Forests"* (`arXiv:2311.01640v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ through Enumeration of Chain Forests"* (`arXiv:2311.01640v2`), proved under stan
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - Lines 759–766 and 838–856 (`\label{prop:i-interpretation}` and `\label{sum interpretation}`):
   `aDistinguished_refined_signed_sum_eq`, `dcfRefinedSet_signed_sum_eq`.

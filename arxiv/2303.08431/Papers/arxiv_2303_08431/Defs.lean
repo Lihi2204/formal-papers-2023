@@ -36,7 +36,7 @@ import Mathlib.Analysis.Normed.Operator.Basic
 This file defines the nearly linear-quadratic regulator (nearly LQR) dynamics, stationary
 kernel-linear policy parameterization, quadratic infinite-horizon cost, admissible stability domain
 `Omega`, Frobenius ball `Lambda`, Assumptions 4.1 and 4.3--4.5, and the Riccati initialization
-`linK` from `arXiv:2303.08431v1`.
+`linK` from `arXiv:2303.08431v5`.
 
 ## Main declarations
 

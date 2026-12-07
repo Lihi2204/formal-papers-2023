@@ -19,8 +19,8 @@ import TauCeti.Combinatorics.Graph.Incidence.Basic
 # Intended-Domain Non-Complete Witnesses and Sharpness Counterexamples
 
 Formalization under standard Lean axioms of non-vacuity and sharpness witnesses for Theorem 1.1
-(`\label{thm2}`, `({0,2}, k)`-factors in bipartite graphs), Corollary 1.2
-(`\label{thm2:k-factor-in-hypergraph}`, Berge-`k`-factors in tough hypergraphs), and the implied
+(`arxiv.tex:191-194`, `({0,2}, k)`-factors in bipartite graphs), Corollary 1.2
+(`arxiv.tex:198-200`, Berge-`k`-factors in tough hypergraphs), and the implied
 Enomoto–Jackson–Katerinis–Saito `k`-factor theorem of `arXiv:2304.14172v3` (*A sufficient
 condition for a hypergraph to have a Berge-$k$-factor* by Yuping Gao, Songling Shan, and Gexin Yu):
 
@@ -239,8 +239,83 @@ theorem exists_intended_domain_noncomplete_hypergraph :
   rw [show V(noncompleteHypergraph) = Set.univ from rfl, fin_univ_ncard]
   omega
 
+/-- Concrete `Fin 6` non-collapse evaluation witness for `hypergraphToughness` and `yToughness`
+in the non-complete cutset regime: `¬ IsCompleteHypergraph H`,
+`hypergraphToughness H = ((2 : ℝ) : EReal)`, and
+`yToughness H.leviGraph (leviY H) = ((2 : ℝ) : EReal)`. -/
+theorem noncompleteHypergraph_toughness_eq_two :
+    ∃ H : Hypergraph (Fin 6),
+      V(H) = Set.univ ∧
+      H.HasNonemptyEdges ∧
+      ¬ IsCompleteHypergraph H ∧
+      hypergraphToughness H = ((2 : ℝ) : EReal) ∧
+      yToughness H.leviGraph (leviY H) = ((2 : ℝ) : EReal) := by
+  have hcomp2 :
+      (hypergraphDelete noncompleteHypergraph ({2, 3, 4, 5} : Set (Fin 6))).componentCount = 2 := by
+    rw [noncompleteHypergraph_delete_four_eq, Hypergraph.trivialOn_componentCount,
+      Set.ncard_pair (by decide)]
+  have hS4 : ({2, 3, 4, 5} : Set (Fin 6)).ncard = 4 := by
+    rw [Set.ncard_insert_of_notMem (by decide) (Set.toFinite _),
+      Set.ncard_insert_of_notMem (by decide) (Set.toFinite _),
+      Set.ncard_pair (by decide)]
+  have hnot_gt : ∀ t : ℝ, 2 < t → ¬ IsHypergraphTough noncompleteHypergraph t := by
+    intro t ht hT
+    have hineq := (isHypergraphTough_iff.mp hT) {2, 3, 4, 5} (Set.subset_univ _) (by omega)
+    rw [hcomp2, hS4] at hineq
+    norm_num at hineq
+    linarith
+  have hH_le : hypergraphToughness noncompleteHypergraph ≤ ((2 : ℝ) : EReal) := by
+    by_contra hnot
+    have hlt : ((2 : ℝ) : EReal) < hypergraphToughness noncompleteHypergraph := lt_of_not_ge hnot
+    cases hval : hypergraphToughness noncompleteHypergraph with
+    | bot => rw [hval] at hlt; exact not_lt_bot hlt
+    | top =>
+      have ht : ((3 : ℝ) : EReal) ≤ hypergraphToughness noncompleteHypergraph := by
+        rw [hval]; exact le_top
+      rcases coe_le_hypergraphToughness_iff.mp ht with hc | ht3
+      · exact noncompleteHypergraph_not_complete hc
+      · exact hnot_gt 3 (by norm_num) ht3
+    | coe r =>
+      rw [hval, EReal.coe_lt_coe_iff] at hlt
+      have ht : ((r : ℝ) : EReal) ≤ hypergraphToughness noncompleteHypergraph := by rw [hval]
+      rcases coe_le_hypergraphToughness_iff.mp ht with hc | htr
+      · exact noncompleteHypergraph_not_complete hc
+      · exact hnot_gt r hlt htr
+  have hH_ge : ((2 : ℝ) : EReal) ≤ hypergraphToughness noncompleteHypergraph :=
+    coe_le_hypergraphToughness_iff.mpr (Or.inr noncompleteHypergraph_isTough)
+  have hY_le : yToughness noncompleteHypergraph.leviGraph (leviY noncompleteHypergraph) ≤
+      ((2 : ℝ) : EReal) := by
+    by_contra hnot
+    have hlt : ((2 : ℝ) : EReal) <
+        yToughness noncompleteHypergraph.leviGraph (leviY noncompleteHypergraph) :=
+      lt_of_not_ge hnot
+    cases hval : yToughness noncompleteHypergraph.leviGraph (leviY noncompleteHypergraph) with
+    | bot => rw [hval] at hlt; exact not_lt_bot hlt
+    | top =>
+      have ht : ((3 : ℝ) : EReal) ≤
+          yToughness noncompleteHypergraph.leviGraph (leviY noncompleteHypergraph) := by
+        rw [hval]; exact le_top
+      exact hnot_gt 3 (by norm_num)
+        ((isHypergraphTough_iff_leviGraph_isYTough noncompleteHypergraph
+          noncompleteHypergraph_hasNonemptyEdges 3).mpr (coe_le_yToughness_iff.mp ht))
+    | coe r =>
+      rw [hval, EReal.coe_lt_coe_iff] at hlt
+      have ht : ((r : ℝ) : EReal) ≤
+          yToughness noncompleteHypergraph.leviGraph (leviY noncompleteHypergraph) := by
+        rw [hval]
+      exact hnot_gt r hlt
+        ((isHypergraphTough_iff_leviGraph_isYTough noncompleteHypergraph
+          noncompleteHypergraph_hasNonemptyEdges r).mpr (coe_le_yToughness_iff.mp ht))
+  have hY_ge : ((2 : ℝ) : EReal) ≤
+      yToughness noncompleteHypergraph.leviGraph (leviY noncompleteHypergraph) :=
+    coe_le_yToughness_iff.mpr
+      ((isHypergraphTough_iff_leviGraph_isYTough noncompleteHypergraph
+        noncompleteHypergraph_hasNonemptyEdges 2).mp noncompleteHypergraph_isTough)
+  exact ⟨noncompleteHypergraph, rfl, noncompleteHypergraph_hasNonemptyEdges,
+    noncompleteHypergraph_not_complete, le_antisymm hH_le hH_ge, le_antisymm hY_le hY_ge⟩
+
 /-- Levi incidence bipartite graph of `exists_intended_domain_noncomplete_hypergraph`, jointly
-inhabiting all hypotheses of Theorem 1.1 (`\label{thm2}`, `({0,2}, k)`-factor theorem) in the
+inhabiting all hypotheses of Theorem 1.1 (`arxiv.tex:191-194`, `({0,2}, k)`-factor theorem) in the
 `Y`-cutset regime. -/
 theorem exists_intended_domain_noncomplete_bipartite :
     ∃ (V : Type) (_ : Finite V) (G : SimpleGraph V) (X Y : Set V),
@@ -558,6 +633,43 @@ theorem completeHypergraph_not_one_tough_fin_three :
   refine ⟨bergeK3Hypergraph, rfl, rfl, ?_, bergeK3Hypergraph_isComplete,
     bergeK3Hypergraph_isHalfTough, bergeK3Hypergraph_not_one_tough⟩
   rintro e (rfl | rfl | rfl) <;> exact ⟨0, by simp⟩
+
+/-- Concrete `Fin 3` witness (`arxiv.tex:160, 175-176, 185-186` of `arXiv:2304.14172v3`):
+the Berge-complete hypergraph `H` on `Fin 3` with `E(H) = {{0, 1}, {0, 2}, {0, 1, 2}}` has
+`hypergraphToughness H = ⊤` (`τ(H) = ∞`), whereas its incidence graph has finite `Y`-toughness
+`((1 / 2 : ℝ) : EReal) ≤ yToughness H.leviGraph (leviY H) < ((1 : ℝ) : EReal)` and
+`yToughness H.leviGraph (leviY H) ≠ hypergraphToughness H`. -/
+theorem completeHypergraph_toughness_ne_yToughness_fin_three :
+    ∃ H : Hypergraph (Fin 3),
+      V(H) = Set.univ ∧
+      E(H) = {{0, 1}, {0, 2}, {0, 1, 2}} ∧
+      H.HasNonemptyEdges ∧
+      IsCompleteHypergraph H ∧
+      hypergraphToughness H = ⊤ ∧
+      ((1 / 2 : ℝ) : EReal) ≤ yToughness H.leviGraph (leviY H) ∧
+      yToughness H.leviGraph (leviY H) < ((1 : ℝ) : EReal) ∧
+      yToughness H.leviGraph (leviY H) ≠ hypergraphToughness H := by
+  have hne : bergeK3Hypergraph.HasNonemptyEdges := by
+    rintro e (rfl | rfl | rfl) <;> exact ⟨0, by simp⟩
+  have hhalf : ((1 / 2 : ℝ) : EReal) ≤
+      yToughness bergeK3Hypergraph.leviGraph (leviY bergeK3Hypergraph) :=
+    coe_le_yToughness_iff.mpr
+      ((isHypergraphTough_iff_leviGraph_isYTough bergeK3Hypergraph hne (1 / 2)).mp
+        bergeK3Hypergraph_isHalfTough)
+  have hnot1 : ¬ ((1 : ℝ) : EReal) ≤
+      yToughness bergeK3Hypergraph.leviGraph (leviY bergeK3Hypergraph) := by
+    rw [coe_le_yToughness_iff, ← isHypergraphTough_iff_leviGraph_isYTough bergeK3Hypergraph hne 1]
+    exact bergeK3Hypergraph_not_one_tough
+  have hlt1 : yToughness bergeK3Hypergraph.leviGraph (leviY bergeK3Hypergraph) <
+      ((1 : ℝ) : EReal) := lt_of_not_ge hnot1
+  have htop : hypergraphToughness bergeK3Hypergraph = ⊤ :=
+    hypergraphToughness_eq_top_of_isComplete bergeK3Hypergraph_isComplete
+  have hne_top : yToughness bergeK3Hypergraph.leviGraph (leviY bergeK3Hypergraph) ≠
+      hypergraphToughness bergeK3Hypergraph := by
+    rw [htop]
+    exact ne_of_lt (hlt1.trans (EReal.coe_lt_top 1))
+  exact ⟨bergeK3Hypergraph, rfl, rfl, hne, bergeK3Hypergraph_isComplete,
+    htop, hhalf, hlt1, hne_top⟩
 
 end CompleteVsToughWitness
 

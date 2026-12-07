@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,7 +35,7 @@ This module constructs the compact connected three-dimensional smooth Anosov map
 `CatSuspension` over Arnold's hyperbolic cat automorphism on `UnitAddCircle × UnitAddCircle`,
 equipped with its smooth Sol-adapted Riemannian metric, global orthonormal eigenframe, rank-two
 weak-unstable and weak-stable smooth foliations, closed zero-orbit, and ergodic Haar suspension
-probability measure for Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
+probability measure for Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v3`
 (`lyapunov.tex`).
 
 ## Main declarations
@@ -56,9 +56,9 @@ probability measure for Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2
 
 ## Source correspondence
 
-* Section 3 (lines 365–375 of `arXiv:2301.12543v2`): `CatSuspension`, `catVectorField`,
+* Section 3 (lines 365–375 of `arXiv:2301.12543v3`): `CatSuspension`, `catVectorField`,
   `catUnstableField`, `catStableField`, `catMeasure`.
-* Section 7 (lines 1305–1310 of `arXiv:2301.12543v2`): `catWeakUnstableFoliation`,
+* Section 7 (lines 1305–1310 of `arXiv:2301.12543v3`): `catWeakUnstableFoliation`,
   `catWeakStableFoliation`.
 
 ## Formalization notes

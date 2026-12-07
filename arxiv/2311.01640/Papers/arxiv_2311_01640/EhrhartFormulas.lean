@@ -25,7 +25,7 @@ Explicit Ehrhart counting formulas and Ehrhart polynomials for panhandle matroid
 $\mathrm{Pan}_{r,s,n}$, stressed-hyperplane relaxations $\mathrm{Rel}_H(M)$, and the
 direct-sum / hypersimplex-product comparison identity from Danai Deligeorgaki, Daniel McGinnis,
 and Andrés R. Vindas-Meléndez, *"Ehrhart Bounds for Panhandle and Paving Matroids through
-Enumeration of Chain Forests"* (`arXiv:2311.01640v2`), proved under standard Lean axioms.
+Enumeration of Chain Forests"* (`arXiv:2311.01640v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Enumeration of Chain Forests"* (`arXiv:2311.01640v2`), proved under standard Lea
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - `\label{formula for positivity}` (lines 202–212): `panhandleEhrhartPoly`,
   `eval_panhandleEhrhartPoly`, `panhandle_ehrhartCount_eq`, `isEhrhartPoly_panhandle`.

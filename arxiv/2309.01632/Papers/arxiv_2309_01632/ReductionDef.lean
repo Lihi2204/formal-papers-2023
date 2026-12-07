@@ -466,8 +466,12 @@ theorem redFlow_apply {D : Cslib.Complexity.Graph} (hm : 2 ≤ D.distinctVertice
         exact hdisj _ (List.mem_append.mpr hPR) _ hmemC rfl
       have hgetF : (redFlow D).getD k 0 = 1 := by
         unfold redFlow
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp; omega),
-          Option.getD_some, List.getElem_append_left (by simp; omega), List.getElem_replicate]
+        rw [List.getD_eq_getElem?_getD,
+          List.getElem?_eq_getElem
+            (by simp only [List.length_append, List.length_replicate]; omega),
+          Option.getD_some,
+          List.getElem_append_left (by simp only [List.length_replicate]; omega),
+          List.getElem_replicate]
       rw [hgetF, Rat.cast_one]
     · simp only [hPR, ↓reduceIte]
       have hkge : D.distinctVertices.length * redPathLen D.distinctVertices.length +
@@ -485,8 +489,12 @@ theorem redFlow_apply {D : Cslib.Complexity.Graph} (hm : 2 ≤ D.distinctVertice
         exact hPR (List.mem_append.mp hmemPR)
       have hgetF : (redFlow D).getD k 0 = 0 := by
         unfold redFlow
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp; omega),
-          Option.getD_some, List.getElem_append_right (by simp; omega), List.getElem_replicate]
+        rw [List.getD_eq_getElem?_getD,
+          List.getElem?_eq_getElem
+            (by simp only [List.length_append, List.length_replicate]; omega),
+          Option.getD_some,
+          List.getElem_append_right (by simp only [List.length_replicate]; omega),
+          List.getElem_replicate]
       rw [hgetF, Rat.cast_zero]
   · intro i _ hi
     have hne1 : (redGraph D).edges[i.val] ≠ (d.fst.val, d.snd.val) := by
@@ -709,7 +717,8 @@ theorem redFlow_eq_sum_baseGadgetCycle {D : Cslib.Complexity.Graph}
     symm
     rw [Finset.sum_eq_single ⟨i₀, hi₀⟩]
     · have hklt : t₀ < (baseGadgetCycle hm ⟨i₀, hi₀⟩).verts.length := by
-        simp [baseGadgetCycle, redStride]; omega
+        simp only [baseGadgetCycle, List.length_map, List.length_finRange]
+        exact lt_trans ht₀ (redPathLen_lt_redStride _)
       have hdart : (baseGadgetCycle hm ⟨i₀, hi₀⟩).stepDart ⟨t₀, hklt⟩ = d := by
         have hst := hstep_val ⟨i₀, hi₀⟩ ⟨t₀, hklt⟩
         have hmod : (t₀ + 1) % redStride D.distinctVertices.length = t₀ + 1 :=

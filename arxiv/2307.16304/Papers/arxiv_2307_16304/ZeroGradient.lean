@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grigorii Veviurko, Wendelin Böhmer, Mathijs
    de Weerdt, "You Shall Pass: Dealing with the Zero-Gradient Problem in Predict and Optimize
-   for Convex Optimization", arXiv:2307.16304 (v1), https://arxiv.org/abs/2307.16304. Original
+   for Convex Optimization", arXiv:2307.16304 (v2), https://arxiv.org/abs/2307.16304. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ This module formalizes the chain-rule decomposition of the Predict-and-Optimize 
 the gradient-cone characterization of internal optimal solutions, the left-null-space property of
 the solution Jacobian, the Zero-Gradient Theorem, and the equality-constraint reduction from
 Grigorii Veviurko, Wendelin Böhmer, and Mathijs de Weerdt, *You Shall Pass: Dealing with the
-Zero-Gradient Problem in Predict and Optimize for Convex Optimization* (`arXiv:2307.16304v1`).
+Zero-Gradient Problem in Predict and Optimize for Convex Optimization* (`arXiv:2307.16304v2`).
 
 All results in this module are proved under standard Lean axioms.
 

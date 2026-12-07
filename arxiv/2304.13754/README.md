@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2304.13754v1`
+# Formalization of `arXiv:2304.13754v3`
 
-Formalization in Lean 4 of *Finding the effective dynamics to make rare events typical in chaotic maps* by Ricardo Gutiérrez, Adrián Canella-Ortiz, and Carlos Pérez-Espigares (`arXiv:2304.13754v1`; Phys. Rev. Lett. 131, 227201 (2023)), built under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, with all declarations confined to `namespace Papers.arxiv_2304_13754`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of *Finding the effective dynamics to make rare events typical in chaotic maps* by Ricardo Gutiérrez, Adrián Canella-Ortiz, and Carlos Pérez-Espigares (`arXiv:2304.13754v3`; Phys. Rev. Lett. 131, 227201 (2023)), built under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, with all declarations confined to `namespace Papers.arxiv_2304_13754`.
 
 ## Source & Attribution
 
 - **Title**: *Finding the effective dynamics to make rare events typical in chaotic maps*
 - **Author(s)**: Ricardo Gutiérrez, Adrián Canella-Ortiz, Carlos Pérez-Espigares
 - **Copyright**: Copyright © 2023 Ricardo Gutiérrez, Adrián Canella-Ortiz, Carlos Pérez-Espigares (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.13754 (`arXiv:2304.13754v1`); DOI: https://doi.org/10.1103/PhysRevLett.131.227201; Phys. Rev. Lett. 131, 227201 (2023)
+- **Source**: https://arxiv.org/abs/2304.13754 (`arXiv:2304.13754v3`); DOI: https://doi.org/10.1103/PhysRevLett.131.227201; Phys. Rev. Lett. 131, 227201 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -26,7 +28,6 @@ Formalization in Lean 4 of *Finding the effective dynamics to make rare events t
 
 | Module | Summary |
 | :--- | :--- |
-| [`Papers/arxiv_2304_13754.lean`](Papers/arxiv_2304_13754/) | Top-level entry module importing all nine paper components |
 | [`FrobeniusPerron.lean`](Papers/arxiv_2304_13754/FrobeniusPerron.lean) | Frobenius–Perron & Koopman operators, piecewise-$C^1$ branch sum, tilted operators |
 | [`LargeDeviationRate.lean`](Papers/arxiv_2304_13754/LargeDeviationRate.lean) | Joint state-observable Laplace recurrence, `partitionFn`, `scgf`, `rateFunction` |
 | [`DoobEffectiveMap.lean`](Papers/arxiv_2304_13754/DoobEffectiveMap.lean) | CDF conjugacy $\gamma = (F^D)^{-1} \circ F$, `doobEffectiveMap`, ergodicity, stability |
@@ -40,7 +41,7 @@ Formalization in Lean 4 of *Finding the effective dynamics to make rare events t
 ## Formalization Notes
 
 All line numbers and labels below refer to the compiled LaTeX source
-`LDs_chaotic_arXiv_vdef.tex` (`arXiv:2304.13754v1`, Ricardo
+`LDs_chaotic_arXiv_vdef.tex` (`arXiv:2304.13754v3`, Ricardo
 Gutiérrez, Adrián Canella-Ortiz, and Carlos Pérez-Espigares, *Finding the effective dynamics to make
 rare events typical in chaotic maps*). Each entry records a statement discrepancy under the paper's
 standing conventions together with its compiling Lean 4 counterexample witness and sharp repair.
@@ -85,7 +86,7 @@ standing conventions together with its compiling Lean 4 counterexample witness a
    - **Discrepancy**: For a deterministic map $f : X \to X$ and an everywhere strictly positive
      pointwise function $l_{s_0} > 0$, taking logarithms forces the transfer coboundary relation
      $-s_0 g(x) = \theta(s_0) + \ln l_{s_0}(x) - \ln l_{s_0}(f(x))$. This collapses
-     $(L_{s_0}^D)^\dagger[\beta](x) = \beta(f(x))$ back to the original Koopman operator
+     $(L_{s_0}^D)^\dagger[\beta]\,(x) = \beta(f(x))$ back to the original Koopman operator
      $L^\dagger$ and cannot hold for $s_0 \ne 0$ whenever two fixed points or periodic orbits carry
      distinct time averages of $g$, including the Fig. 1 tent-map window observable on $[0, 1]$ and
      even on $(0, 1)$. For coarse-grained finite-state Markov operators (as in SM §S2),

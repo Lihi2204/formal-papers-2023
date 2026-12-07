@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayak Datta, "Horizon fluxes of binary
-   black holes in eccentric orbits", arXiv:2305.03771 (v1), https://arxiv.org/abs/2305.03771v1.
+   black holes in eccentric orbits", arXiv:2305.03771 (v2), https://arxiv.org/abs/2305.03771v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 Formalizes Section 3 (`\langle \dot{\phi} \rangle` and `\xi(\xi_\phi)`) and Section 4
 (leading-order tidal heating fluxes for non-rotating and rotating black holes in eccentric
 orbits, enhancement factors, monotonicity, and high-eccentricity bounds) of
-`arXiv:2305.03771v1`, using standard Lean axioms.
+`arXiv:2305.03771v2`, using standard Lean axioms.
 
 ## Formalization Notes
 

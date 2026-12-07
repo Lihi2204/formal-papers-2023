@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -20,11 +20,11 @@ import Papers.arxiv_2303_06265.BodyApprox
 import Papers.arxiv_2303_06265.Extension
 
 /-!
-# Global $C^{1,1}$ Approximation of Convex Functions on Finite-Measure Sets (`arXiv:2303.06265v1`)
+# Global $C^{1,1}$ Approximation of Convex Functions on Finite-Measure Sets (`arXiv:2303.06265v2`)
 
 This module formalizes the proof of Theorem `\label{T2}` from Section 6 of Daniel Azagra,
 Anthony Cappello, and Piotr Hajłasz, *A geometric approach to second-order differentiability of
-convex functions* (`arXiv:2303.06265v1`). Every convex function `f : ℝⁿ → ℝ` can be approximated
+convex functions* (`arXiv:2303.06265v2`). Every convex function `f : ℝⁿ → ℝ` can be approximated
 in the Lusin sense on any measurable set `A ⊆ ℝⁿ` of finite Lebesgue measure by a globally convex
 $C^{1,1}(\mathbb{R}^n)$ function `g`, so that `volume {x ∈ A | f x ≠ g x} < ENNReal.ofReal ε`.
 
@@ -36,7 +36,7 @@ $C^{1,1}(\mathbb{R}^n)$ function `g`, so that `volume {x ∈ A | f x ≠ g x} < 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`):
+Corresponds to `main.tex` (`arXiv:2303.06265v2`):
 - Theorem `\label{T2}` (Section 1, lines 226–232; proof in Section 6, lines 817–828):
   `Papers.arxiv_2303_06265.exists_convex_isC11On_univ_volume_inter_lt`.
 

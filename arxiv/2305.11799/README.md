@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2305.11799v1`
+# Formalization of `arXiv:2305.11799v4`
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Corentin Léna and Jonathan Rohleder, *"Estimates for the lowest Neumann
-eigenvalues of parallelograms and domains of constant width"* (`arXiv:2305.11799v1`), proving every
+eigenvalues of parallelograms and domains of constant width"* (`arXiv:2305.11799v4`), proving every
 compiled definition, conjecture, proposition, lemma, theorem, corollary, example, and remark in
 `main.tex` **under standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -16,7 +18,7 @@ Sobolev spaces `TauCeti.W1p volume Ω 2`, and variational Neumann eigenvalues
 - **Title**: *Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant width*
 - **Author(s)**: Corentin Léna, Jonathan Rohleder
 - **Copyright**: Copyright © 2023 Corentin Léna, Jonathan Rohleder (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.11799 (`arXiv:2305.11799v1`); arXiv math.SP (2023)
+- **Source**: https://arxiv.org/abs/2305.11799 (`arXiv:2305.11799v4`); arXiv math.SP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -140,7 +142,7 @@ lake env .lake/build/bin/module-system Papers.arxiv_2305_11799
 ## Formalization Notes
 
 Source: Corentin Léna and Jonathan Rohleder, *"Estimates for the lowest Neumann eigenvalues of
-parallelograms and domains of constant width"*, `arXiv:2305.11799v1` (`2023-05-19`), compiled
+parallelograms and domains of constant width"*, `arXiv:2305.11799v4` (`2023-05-19`), compiled
 TeX file `main.tex`.
 
 ### 1. Convexity of Constant-Width Domains (`main.tex:796`, Remark 4.6 at `main.tex:929-930`)

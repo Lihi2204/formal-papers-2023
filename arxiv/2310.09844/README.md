@@ -1,5 +1,7 @@
 # Risk-Adaptive Local Decision Rules (`arXiv:2310.09844`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Johannes O. Royset and Miguel A. Lejeune, *Risk-Adaptive Local Decision
 Rules* (`arXiv:2310.09844v2`, source `RoysetLejeune_decisionrules_revision2a.tex`, submitted
 2023-10-15, updated 2024-04-22).

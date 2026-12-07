@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaMellinKernel
 
 This module defines the rational cosecant kernel $g(z) = \pi r / \sin(\pi r z)$ and proves the
 Pochhammer, contour-shift, and series reduction identities (in terms of canonical
-`Complex.hypergeometric1F2`) required for Examples 3 and 4 of `arXiv:2312.03261v1`:
+`Complex.hypergeometric1F2`) required for Examples 3 and 4 of `arXiv:2312.03261v2`:
 
 1. **Pochhammer and ${}_1F_2(1; b_1, b_2; z)$ series helpers**:
    the simplified series representation `hypergeometric1F2_one_eq_tsum` of canonical
@@ -51,7 +51,7 @@ Pochhammer, contour-shift, and series reduction identities (in terms of canonica
 
 ## Source correspondence
 
-* Examples 3 and 4 (lines 460–540) of `arXiv:2312.03261v1`: rational cosecant kernel
+* Examples 3 and 4 (lines 460–540) of `arXiv:2312.03261v2`: rational cosecant kernel
   $g(z) = \pi r / \sin(\pi r z)$, contour-shift lines $\gamma_k \to -\infty$ bounded away from
   poles, and the $r = 1/4$ series simplification in terms of $\cos x$, $\sin x$, and
   ${}_1F_2(1; 1/2 - s/4, 1 - s/4; -x^2/4)$.

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ public import Papers.arxiv_2310_04471.InitialHeuristics.TwoByTwo
 # Initial Construction Heuristics for the Colored Bin Packing Problem
 
 Umbrella module re-exporting Section 5 of da Silva, Borges, and Schouery, *Fast Neighborhood
-Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v1`):
+Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v2`):
 
 - `InitialHeuristics.BestFit`: selection helpers, `PackInv`, Best Fit, and BFD (`Section 5.1`).
 - `InitialHeuristics.BfdLowerBound`: `bfdBadInstance` (`OPT = 1`, `BFD = n / 2`) (`Section 5.2`).

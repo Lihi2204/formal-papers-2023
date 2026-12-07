@@ -1,10 +1,12 @@
-# Explorations in Subexponential Non-Associative Non-Commutative Linear Logic (`arXiv:2307.03059v1`)
+# Explorations in Subexponential Non-Associative Non-Commutative Linear Logic (`arXiv:2307.03059v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the structured classical and intuitionistic non-associative
 non-commutative subexponential linear logic calculi, designator theory, syntactic cut elimination,
 embedding soundness and completeness, and associativity and additive-zero incompleteness results of
 Eben Blaisdell, Max I. Kanovich, Stepan L. Kuznetsov, Elaine Pimentel, and Andre Scedrov
-(`arXiv:2307.03059v1`). All declarations live in `namespace Papers.arxiv_2307_03059` and are
+(`arXiv:2307.03059v2`). All declarations live in `namespace Papers.arxiv_2307_03059` and are
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero
 additional axioms, megatheorems, or open-conjecture hypotheses.
 
@@ -12,7 +14,7 @@ additional axioms, megatheorems, or open-conjecture hypotheses.
 
 Notes on two compiled statements in Eben Blaisdell, Max I. Kanovich, Stepan L. Kuznetsov, Elaine
 Pimentel, and Andre Scedrov, *"Explorations in Subexponential non-associative non-commutative
-Linear Logic (extended version)"* (`arXiv:2307.03059v1`), together with the corresponding Lean 4
+Linear Logic (extended version)"* (`arXiv:2307.03059v2`), together with the corresponding Lean 4
 counterexamples and amended formulations under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
@@ -21,7 +23,7 @@ counterexamples and amended formulations under standard Lean axioms (`propext`,
 - **Compiled location**: `classical-AMSLO23-arxiv.tex`, Section 3, Definition
   of $\natural(A)$ (lines 998–1016), Lemma 3.3 (lines 1030–1032), and Lemma 3.4 (*Intuitionistic
   Polarization*, lines 1040–1045).
-- **Statement in `arXiv:2307.03059v1`**:
+- **Statement in `arXiv:2307.03059v2`**:
   - The intuitionistic syntax (`classical-AMSLO23-arxiv.tex`, lines 664 and 677) includes the
     additive unit $\top$ with $\widehat{\top} :\equiv \top$ and $\widehat{\top}^\perp = 0$.
   - The recursive table for the integer counter $\natural(A)$ (lines 1001–1010) omits clauses for
@@ -63,7 +65,7 @@ counterexamples and amended formulations under standard Lean axioms (`propext`,
 
 - **Compiled location**: `classical-AMSLO23-arxiv.tex`, Section 3.1 (*Incompleteness with
   Associativity*, lines 1334–1352).
-- **Statement in `arXiv:2307.03059v1`**:
+- **Statement in `arXiv:2307.03059v2`**:
   Lines 1335–1338 display the formula
   $((a \otimes b) \otimes {!^a c}) \to (a \otimes (b \otimes {!^a c}))$, describing it as encoding
   the converse to rule $(\mathsf{A2})$ of $\mathsf{acLL}$ and asserting that it has no cut-free
@@ -105,7 +107,7 @@ counterexamples and amended formulations under standard Lean axioms (`propext`,
 - **Title**: *Explorations in Subexponential non-associative non-commutative Linear Logic (extended version)*
 - **Author(s)**: Eben Blaisdell, Max I. Kanovich, Stepan L. Kuznetsov, Elaine Pimentel, Andre Scedrov
 - **Copyright**: Copyright © 2023 Eben Blaisdell, Max I. Kanovich, Stepan L. Kuznetsov, Elaine Pimentel, Andre Scedrov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.03059 (`arXiv:2307.03059v1`); arXiv cs.LO (2023)
+- **Source**: https://arxiv.org/abs/2307.03059 (`arXiv:2307.03059v2`); arXiv cs.LO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -113,7 +115,7 @@ counterexamples and amended formulations under standard Lean axioms (`propext`,
 ## Module Structure
 
 - `Papers/arxiv_2307_03059.lean` — Top-level umbrella re-exporting all modules for
-  `arXiv:2307.03059v1`.
+  `arXiv:2307.03059v2`.
 - `Papers/arxiv_2307_03059/Syntax.lean` — Section 2 syntax: subexponential structural axioms
   `SubexpAxiom`, simply dependent multimodal linear logic signatures `SDML`, classical formulas
   `ClassForm` with tight involutive negation `ClassForm.neg`, non-empty binary tree structures

@@ -1,11 +1,13 @@
 # Divisibility Properties for Integer Sequences (`arXiv:2302.02243`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Divisibility Properties of Integer Sequences*
 - **Author(s)**: Daniel B. Shapiro
 - **Copyright**: Copyright © 2023 Daniel B. Shapiro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.02243 (`arXiv:2302.02243`); arXiv math.NT (2023)
+- **Source**: https://arxiv.org/abs/2302.02243 (`arXiv:2302.02243v1`); arXiv math.NT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,14 +20,9 @@ This directory contains a Lean 4 formalization of Daniel B. Shapiro's preprint (
 
 Every sound definition, construction, lemma, proposition, theorem, corollary, and separation example in `main.tex` is proved in full, with three statement discrepancies documented in [Formalization Notes](#formalization-notes):
 
-1. **Refuted result (Subsection 4.3 Theorem, `main.tex:1159-1161`)**: The claimed classification of degree $\le 2$ binomid polynomials with $f(1) = 1$ omits $f(x) = -2x^2 + 3x$. We prove a public disproof and non-vacuity witness under standard Lean axioms (see [Refuted Key Results](#refuted-key-results) below); no other claims in the paper depend on this theorem.
+1. **Refuted result (Subsection 4.3 Theorem, `main.tex:1159-1161`)**: The claimed classification of degree $\le 2$ binomid polynomials with $f(1) = 1$ omits $f(x) = -2x^2 + 3x$. We prove a public disproof and non-vacuity witness under standard Lean axioms (see [Formalization Notes](#formalization-notes) below); no other claims in the paper depend on this theorem.
 2. **Repaired result (Subsection 4.4 Proposition `degenerate`, `main.tex:1190-1193`)**: The literal statement is refuted by the geometric solution $f(n) = 2^n$ of $f(n+2) = 5 f(n+1) - 6 f(n)$, and the sharp repaired theorem is proved under the non-degeneracy hypothesis $f(1)^2 - P f(1) f(0) + Q f(0)^2 \ne 0$.
 3. **Coprime-parameter condition for Lucas GCD sequences (Subsections 4.1 & 4.4, `main.tex:1049, 1180`)**: We prove that never-zero Lucas sequences $U_{P,Q}$ are GCD sequences when $\gcd(P, Q) = 1$, and give the explicit counterexample $U_{4,2}$ when $\gcd(P, Q) > 1$.
-
-## Refuted Key Results
-
-- **Theorem 25 (main.tex:1159-1161, arXiv:2302.02243)**: Claims in Subsection 4.3 that every binomid integer-valued polynomial $f$ of degree $\le 2$ with $f(1) = 1$ belongs to $\{1, x, \binom{x+1}{2}, x^2, \binom{2x}{2}\}$. Refuted under standard Lean axioms by `Papers.arxiv_2302_02243.not_deg_le_two_binomid_classification` (over `Polynomial.intValued ℤ ℚ`) and `Papers.arxiv_2302_02243.not_deg_le_two_binomid_classification_complex` (literal `Polynomial ℂ` statement), witnessed by $f(x) = -2x^2 + 3x$ (`Papers.arxiv_2302_02243.isBinomid_binomidPolyCounterexample`, `Papers.arxiv_2302_02243.binomidCoeff_binomidPolyCounterexample`), with standing-hypothesis non-vacuity proved in `Papers.arxiv_2302_02243.nonvacuity_deg_le_two_binomid_poly`. See [Formalization Notes](#formalization-notes).
-  - **Downstream results not formalized (depend on refuted Theorem 25)**: None (no subsequent claims in `arXiv:2302.02243` depend on Theorem 25).
 
 ## Module Map
 
@@ -58,7 +55,7 @@ Source: Daniel B. Shapiro, *Divisibility Properties for Integer Sequences* (`arX
 
 The formalization surfaced three mathematical statement discrepancies in `main.tex`. Every counterexample, disproof, and repair below is proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-### 1. Subsection 4.3 Theorem: Degree $\le 2$ Binomid Polynomials (`main.tex:1159-1161`)
+### 1. Subsection 4.3 Theorem (Theorem 25): Degree $\le 2$ Binomid Polynomials (`main.tex:1159-1161`)
 
 - **Compiled statement**: For an integer-valued binomid polynomial $f$ with $f(1) = 1$ and $\deg(f) \le 2$, the theorem asserts that $f$ is one of $1$, $x$, $\binom{x+1}{2}$, $x^2$, or $\binom{2x}{2}$.
 - **Discrepancy**: The list omits the degree-$2$ integer-valued polynomial

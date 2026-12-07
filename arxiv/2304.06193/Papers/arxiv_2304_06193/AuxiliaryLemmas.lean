@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas H. Barbara, Ruigang Wang, Ian R.
    Manchester, "Learning Over Contracting and Lipschitz Closed-Loops for Partially-Observed
-   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v1),
+   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v2),
    https://arxiv.org/abs/2304.06193. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2304_06193.Defs
 
 /-!
-# Auxiliary Contraction Lemmas (`arXiv:2304.06193v1`, Appendix: `proof.tex`)
+# Auxiliary Contraction Lemmas (`arXiv:2304.06193v2`, Appendix: `proof.tex`)
 
 This module formalizes the first two auxiliary discrete-time contraction lemmas proved in the
-Appendix (`proof.tex`) of `arXiv:2304.06193v1`:
+Appendix (`proof.tex`) of `arXiv:2304.06193v2`:
 * **Lemma 3 (`lem:contracting-uniform`)**: Any two state trajectories of a contracting system
   under the same input sequence exponentially converge to each other with uniform rate
   `√α ∈ [0, 1)` and overshoot `β = √(c₂ / c₁)` (`lyapunov_decay_pow`,

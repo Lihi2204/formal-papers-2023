@@ -35,7 +35,7 @@ import Papers.arxiv_2309_08502.Example2Structure
 # Full Higher-Order Irreducibility for Example 2 (`example2Poly`)
 
 This module completes the formalization of Section 3, Example 2 (`JSSK2023v4.tex`, lines 301–314)
-of Jitender Singh and Sanjeev Kumar, *Irreducibility via location of zeros* (`arXiv:2309.08502v1`),
+of Jitender Singh and Sanjeev Kumar, *Irreducibility via location of zeros* (`arXiv:2309.08502v2`),
 proving `Papers.arxiv_2309_08502.irreducible_example2Poly`: unconditional irreducibility of
 `example2Poly p ℓ j m k d ε` in `ℤ[X]` for all `ℓ ≥ 2` and all `m ≥ j + 1` under the parameter
 hypotheses of Example 2 (without requiring `k.Coprime ℓ`).
@@ -806,7 +806,7 @@ private lemma three_mul_sq_le_two_pow_three : ∀ ℓ : ℕ, 3 ≤ ℓ → 3 * �
     omega
 
 /-- Unconditional irreducibility in `ℤ[X]` of Section 3, Example 2
-(`JSSK2023v4.tex`, lines 301–314, `arXiv:2309.08502v1`): for every prime `p ≥ 1 + d`,
+(`JSSK2023v4.tex`, lines 301–314, `arXiv:2309.08502v2`): for every prime `p ≥ 1 + d`,
 `2 ≤ ℓ`, `ℓ < j`, `j + 1 ≤ m`, `2 * (m + ℓ) + j ≤ k`, `1 ≤ d`, `p.Coprime (ℓ - 1)`,
 and `ε ∈ {1, -1}`, the polynomial `example2Poly p ℓ j m k d ε` is irreducible over `ℤ`
 (without needing `k.Coprime ℓ`). -/

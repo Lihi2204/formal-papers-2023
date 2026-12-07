@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pakanun Dokyeesun, "Maker-Breaker
-   domination game on Cartesian products of graphs", arXiv:2310.04103 (v1),
+   domination game on Cartesian products of graphs", arXiv:2310.04103 (v3),
    https://arxiv.org/abs/2310.04103. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ This module develops the auxiliary hypergraph transversal game machinery used to
 Forcan and Qi's Maker–Breaker domination number formulas on thin grids
 $P_2 \mathbin{\square} P_n$ in `ThinGridLowerBounds.lean` and `ThinGrids.lean` for
 Pakanun Dokyeesun, *Maker-Breaker domination game on Cartesian products of graphs*
-(`arXiv:2310.04103v1`), proved under standard Lean axioms.
+(`arXiv:2310.04103v3`), proved under standard Lean axioms.
 
 Viewing the closed neighborhoods $\{N_G[v] : v \in V(G)\}$ as hyperedges reduces the
 Maker–Breaker domination game on $G$ to the Maker–Breaker transversal game in which Dominator

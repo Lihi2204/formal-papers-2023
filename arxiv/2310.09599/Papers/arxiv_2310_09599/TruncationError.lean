@@ -22,21 +22,20 @@ import Mathlib.Tactic
 /-!
 # Cut-Off Nonlinearity, Regularity, and Local Truncation Error Bounds (`arXiv:2310.09599`)
 
-Formalization of the local $C^2$ nonlinearity condition (`\eqref{Regu:Bihar:e1}`), the globally
-Lipschitz cut-off nonlinearity `\bar{f}` (`\eqref{f_cut}`), the second-order Taylor remainder for
+Formalization of the local $C^2$ nonlinearity condition (Eq. (3.2)), the globally
+Lipschitz cut-off nonlinearity `\bar{f}` (Eq. (3.12)), the second-order Taylor remainder for
 Newton linearization (used in Theorem `thm:Conver_Fine`), the variable-step temporal mesh and
-exact PDE regularity assumptions (`\eqref{Model:Bihar}`–`\eqref{Bound:Bihar}`,
-`\eqref{Regu:Bihar}`), the fourth-order compact spatial truncation error, and the full residual
-identities and discrete $L^2$ truncation error bounds (`\eqref{Non_eq_1}`, `\eqref{Trun_err_t}`,
-`\eqref{Trun_err_s}`) for both Dirichlet and periodic compact difference schemes.
+exact PDE regularity assumptions (Eqs. (1.1)–(1.3),
+Eq. (3.1)), the fourth-order compact spatial truncation error, and the full residual
+identities and discrete $L^2$ truncation error bounds (Eq. (3.7), Eq. (3.8),
+Eq. (3.9)) for both Dirichlet and periodic compact difference schemes.
 
-Note on sign convention: the source display immediately following `\eqref{Non_eq_1}` writes
+Note on sign convention: the source display immediately following Eq. (3.7) writes
 `(R_t^n) = \mathcal{A}_h (u_t - \mathcal{D}_2 U^n)` and
 `(R_s^n) = -c \mathcal{A}_h \Delta u + c \Lambda_h U^n`, which is the negation of the residual
-appearing with a `+` sign in `\eqref{Non_eq_1}`, `\eqref{EE:non_e1}`, and `\eqref{EE:TG_e1}`.
+appearing with a `+` sign in Eq. (3.7), Eq. (3.24), and Eq. (4.7).
 We define `truncErrT` and `truncErrS` with the algebraically consistent sign so that
-`\eqref{Non_eq_1}` holds identically while leaving all norm bounds `\eqref{Trun_err_t}`–
-`\eqref{Trun_err_s}` unchanged.
+Eq. (3.7) holds identically while leaving all norm bounds Eqs. (3.8)–(3.9) unchanged.
 -/
 
 public section
@@ -50,7 +49,7 @@ open NumericalAnalysis.VariableBDF2
 
 section CutoffNonlinearity
 
-/-- Local $C^2$ regularity and derivative bound (`\eqref{Regu:Bihar:e1}`) on
+/-- Local $C^2$ regularity and derivative bound (Eq. (3.2)) on
 `B_\delta = [m - \delta, M + \delta]`: `f` is $C^2$ at every point of `B_\delta` and
 `|f(w)| + |f'(w)| + |f''(w)| \le K_f` for all `w \in B_\delta`. -/
 def HasLocalC2Bound (f : ℝ → ℝ) (m M δ Kf : ℝ) : Prop :=
@@ -95,7 +94,7 @@ theorem HasLocalC2Bound.nonneg {f : ℝ → ℝ} {m M δ Kf : ℝ}
     (hf : HasLocalC2Bound f m M δ Kf) (hab : m - δ ≤ M + δ) : 0 ≤ Kf :=
   (abs_nonneg (f (m - δ))).trans (hf.abs_le ⟨le_rfl, hab⟩)
 
-/-- Cut-off nonlinearity `\bar{f}` (`\eqref{f_cut}`), constant outside `[a, b]`. -/
+/-- Cut-off nonlinearity `\bar{f}` (Eq. (3.12)), constant outside `[a, b]`. -/
 noncomputable def cutoffFun (f : ℝ → ℝ) (a b : ℝ) (w : ℝ) : ℝ :=
   if w < a then f a else if b < w then f b else f w
 
@@ -161,7 +160,7 @@ private lemma abs_sub_le_of_contDiffOn_Icc {f : ℝ → ℝ} {a b Kf p q : ℝ}
     exact mul_le_mul_of_nonneg_right
       (hKf ξ ⟨hu.1.trans hξ_mem.1.le, hξ_mem.2.le.trans hv.2⟩) (abs_nonneg _)
 
-/-- Global Lipschitz bound for `\bar{f}` (`\eqref{f_cut}`) with Lipschitz constant `K_f`. -/
+/-- Global Lipschitz bound for `\bar{f}` (Eq. (3.12)) with Lipschitz constant `K_f`. -/
 theorem cutoffFun_lipschitz {f : ℝ → ℝ} {a b Kf : ℝ} (hab : a ≤ b)
     (hf : ContDiffOn ℝ 2 f (Set.Icc a b))
     (hKf : ∀ w ∈ Set.Icc a b, |deriv f w| ≤ Kf) (x y : ℝ) :
@@ -590,13 +589,13 @@ theorem compact1D_truncation_error_le {f : ℝ → ℝ} {a h M6 : ℝ}
 
 end Compact1DTruncation
 
-/-! ### 4. Exact PDE Solutions and Local Truncation Error Bounds (`\eqref{Non_eq_1}`) -/
+/-! ### 4. Exact PDE Solutions and Local Truncation Error Bounds (Eq. (3.7)) -/
 
 section PDETruncation
 
 variable {Nx Ny : ℕ}
 
-/-- Classical smooth PDE solution satisfying `\eqref{Model:Bihar}` on
+/-- Classical smooth PDE solution satisfying Eq. (1.1) on
 `[0, L_x] \times [0, L_y] \times [0, T]`, bounded in `[m, M]`, $C^3$ in time with bounds
 `M_{t,2}, M_{t,3}`, and $C^6$ along spatial coordinate slices with bound `M_{s,6}`. -/
 def IsRegularSolution (c : ℝ) (f : ℝ → ℝ) (g u : ℝ → ℝ → ℝ → ℝ)
@@ -847,7 +846,7 @@ private lemma grid_pde_eq {c Lx Ly T m M Mt2 Mt3 Ms6 : ℝ} {f : ℝ → ℝ} {g
   exact (hreg.1 _ (gridCoord_mem_Icc hLx hNx p.1) _ (gridCoord_mem_Icc hLy hNy p.2)
     _ (hmesh.mem_Icc hnN)).symm
 
-/-- Exact residual identity (`\eqref{Non_eq_1}`) for the Dirichlet compact difference scheme. -/
+/-- Exact residual identity (Eq. (3.7)) for the Dirichlet compact difference scheme. -/
 theorem exact_residual_eq {c Lx Ly T m M Mt2 Mt3 Ms6 : ℝ} {f : ℝ → ℝ} {g u : ℝ → ℝ → ℝ → ℝ}
     {t τ : ℕ → ℝ} {N n : ℕ} (hLx : 0 ≤ Lx) (hLy : 0 ≤ Ly) (hNx : 1 ≤ Nx) (hNy : 1 ≤ Ny)
     (hnN : n ≤ N) (hmesh : IsTimeMesh t τ N T)
@@ -862,7 +861,7 @@ theorem exact_residual_eq {c Lx Ly T m M Mt2 Mt3 Ms6 : ℝ} {f : ℝ → ℝ} {g
     compactOp_sub, compactOp_smul, compactOp_sub, smul_sub]
   abel
 
-/-- Exact residual identity (`\eqref{Non_eq_1}`) for the periodic compact difference scheme. -/
+/-- Exact residual identity (Eq. (3.7)) for the periodic compact difference scheme. -/
 theorem exact_residual_eq_per {c Lx Ly T m M Mt2 Mt3 Ms6 : ℝ} {f : ℝ → ℝ} {g u : ℝ → ℝ → ℝ → ℝ}
     {t τ : ℕ → ℝ} {N n : ℕ} (hLx : 0 ≤ Lx) (hLy : 0 ≤ Ly) (hNx : 1 ≤ Nx) (hNy : 1 ≤ Ny)
     (hnN : n ≤ N) (hmesh : IsTimeMesh t τ N T)
@@ -973,7 +972,7 @@ private lemma pointwise_time_err_ge_two {c Lx Ly T m M Mt2 Mt3 Ms6 : ℝ} {f : �
   simpa only [exactGrid_apply,
     show (1 / 3 : ℝ) * τ n * maxStep τ N * Mt3 = (Mt3 / 3) * τ n * maxStep τ N by ring] using h2
 
-/-- Dirichlet startup temporal truncation error bound `\eqref{Trun_err_t}` (`n = 1`):
+/-- Dirichlet startup temporal truncation error bound Eq. (3.8) (`n = 1`):
 `\|R_t^1\|_h \le C_5 \tau_1`. -/
 theorem truncErrT_normH_one_le {c Lx Ly T m M Mt2 Mt3 Ms6 : ℝ} {f : ℝ → ℝ} {g u : ℝ → ℝ → ℝ → ℝ}
     {t τ : ℕ → ℝ} {N : ℕ} (hLx : 0 < Lx) (hLy : 0 < Ly) (hNx : 1 ≤ Nx) (hNy : 1 ≤ Ny)
@@ -999,7 +998,7 @@ theorem truncErrT_normH_one_le {c Lx Ly T m M Mt2 Mt3 Ms6 : ℝ} {f : ℝ → �
           (Real.sqrt_nonneg _)
     _ = Real.sqrt (Lx * Ly) * (Mt2 / 2) * τ 1 := by ring
 
-/-- Dirichlet temporal truncation error bound `\eqref{Trun_err_t}` (`2 \le n \le N`):
+/-- Dirichlet temporal truncation error bound Eq. (3.8) (`2 \le n \le N`):
 `\|R_t^n\|_h \le C_6 \tau_n \tau`. -/
 theorem truncErrT_normH_le {c Lx Ly T m M Mt2 Mt3 Ms6 : ℝ} {f : ℝ → ℝ} {g u : ℝ → ℝ → ℝ → ℝ}
     {t τ : ℕ → ℝ} {N n : ℕ} (hLx : 0 < Lx) (hLy : 0 < Ly) (hNx : 1 ≤ Nx) (hNy : 1 ≤ Ny)
@@ -1090,7 +1089,7 @@ private lemma gridCoord_add_step (L : ℝ) (N i : ℕ) :
     gridCoord L N (i + 1) = gridCoord L N i + gridStep L N := by
   rw [gridCoord_def, gridCoord_def, Nat.cast_add, Nat.cast_one]; ring
 
-/-- Dirichlet spatial truncation error bound `\eqref{Trun_err_s}` (`n \le N`):
+/-- Dirichlet spatial truncation error bound Eq. (3.9) (`n \le N`):
 `\|R_s^n\|_h \le C_7 h^4` where `h = \max(h_x, h_y)`. -/
 theorem truncErrS_normH_le {c Lx Ly T m M Mt2 Mt3 Ms6 : ℝ} {f : ℝ → ℝ} {g u : ℝ → ℝ → ℝ → ℝ}
     {t τ : ℕ → ℝ} {N n : ℕ} (hLx : 0 < Lx) (hLy : 0 < Ly) (hNx : 1 ≤ Nx) (hNy : 1 ≤ Ny)

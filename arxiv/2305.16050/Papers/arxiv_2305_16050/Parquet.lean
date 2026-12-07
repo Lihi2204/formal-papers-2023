@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian J. Eckhardt, Patrick Kappl, Anna
    Kauch, Karsten Held, "A functional-analysis derivation of the parquet equation",
-   arXiv:2305.16050 (v1), https://arxiv.org/abs/2305.16050, DOI:
+   arXiv:2305.16050 (v2), https://arxiv.org/abs/2305.16050, DOI:
    https://doi.org/10.21468/SciPostPhys.15.5.203. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Measure.SymmetricMatrix.PosDef
 
 Formalization of Section 4 (`eq:first-derivative-mybeta-2`–`eq:parquet-equation`) and Appendix B
 (`sec:off-diagonal-equation`, Eqs. 42–46) of `Paper.tex`
-(`arXiv:2305.16050v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2305.16050v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 

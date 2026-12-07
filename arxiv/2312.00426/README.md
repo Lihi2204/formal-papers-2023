@@ -1,6 +1,8 @@
-# Integral Representations and Zeros of the Lommel Function and the Hypergeometric `₁F₂` Function (`arXiv:2312.00426v1`)
+# Integral Representations and Zeros of the Lommel Function and the Hypergeometric `₁F₂` Function (`arXiv:2312.00426v3`)
 
-Formalization in Lean 4 of Federico Zullo's paper *"Integral representations and zeros of the Lommel function and the hypergeometric $_1F_2$ function"* (`arXiv:2312.00426v1`, `math.CA`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Federico Zullo's paper *"Integral representations and zeros of the Lommel function and the hypergeometric $_1F_2$ function"* (`arXiv:2312.00426v3`, `math.CA`).
 
 ---
 
@@ -9,7 +11,7 @@ Formalization in Lean 4 of Federico Zullo's paper *"Integral representations and
 - **Title**: *Integral representations and zeros of the Lommel function and the hypergeometric $_1F_2$ function*
 - **Author(s)**: Federico Zullo
 - **Copyright**: Copyright © 2023 Federico Zullo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.00426 (`arXiv:2312.00426v1`)
+- **Source**: https://arxiv.org/abs/2312.00426 (`arXiv:2312.00426v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,34 +20,34 @@ Formalization in Lean 4 of Federico Zullo's paper *"Integral representations and
 
 ## Formalization Notes
 
-Every compiled definition, identity, proposition, theorem, and corollary in `Lommel.tex` (`arXiv:2312.00426v1`) is formalized. In six places where literal statements in `Lommel.tex` omit closed boundary cases, origin zeros, parameter constraints, or reverse real interval endpoints, both a formal counterexample to the literal text statement and a sharp repaired theorem covering the full mathematical domain (along with all downstream dependents) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Every compiled definition, identity, proposition, theorem, and corollary in `Lommel.tex` (`arXiv:2312.00426v3`) is formalized. In six places where literal statements in `Lommel.tex` omit closed boundary cases, origin zeros, parameter constraints, or reverse real interval endpoints, both a formal counterexample to the literal text statement and a sharp repaired theorem covering the full mathematical domain (along with all downstream dependents) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Proposition `\ref{prop1}` and Shifted Monotonicity (`Lommel.tex:371-379`, `456-463`, Figure `\ref{fig1}`, `arXiv:2312.00426v1`):**
+1. **Proposition `\ref{prop1}` and Shifted Monotonicity (`Lommel.tex:371-379`, `456-463`, Figure `\ref{fig1}`, `arXiv:2312.00426v3`):**
    - *Source text:* States that for $\mu > -1/2$, $f_{\mu,\nu}(t)$ is monotonic on $(0, 1)$ iff $(\mu > 1/2 \land |\nu| \in (0, \mu)) \lor (\mu < 1/2 \land |\nu| \in (|\mu|, \mu + 2))$ (and analogously for $f_{\mu+1,\nu}$ with $\mu > -3/2$).
    - *Observation:* Both equivalences omit the closed endpoints $|\nu| \in \{0, \mu, |\mu|, \mu+2\}$ and the entire vertical segment $\mu = 1/2$, $|\nu| \le 5/2$ (resp. $\mu = -1/2$, $|\nu| \le 5/2$), on which $f_{1/2,\nu}$ is strictly decreasing on $[0, 1)$ for $|\nu| < 1/2$, constant $1$ for $|\nu| = 1/2$, strictly increasing for $1/2 < |\nu| < 3/2$, and strictly decreasing for $3/2 < |\nu| \le 5/2$.
    - *Counterexamples & sharp repairs:* `Papers.arxiv_2312_00426.prop1_literal_disproof` refutes the literal open-interval equivalence at $(\mu, \nu) \in \{(1, 0), (1/2, 0), (1, 1), (0, 0)\}$, and `Papers.arxiv_2312_00426.shifted_prop_literal_disproof` refutes the shifted literal statement at $(\mu, \nu) = (0, 0)$. The sharp necessary-and-sufficient characterizations are proved in `Papers.arxiv_2312_00426.lommelKernel_monotonic_iff`, `Papers.arxiv_2312_00426.lommelKernel_strictMonotonic_iff`, and `Papers.arxiv_2312_00426.lommelKernel_add_one_monotonic_iff`.
 
-2. **Corollary `\ref{cor0}` (`Lommel.tex:254-256`, `arXiv:2312.00426v1`):**
+2. **Corollary `\ref{cor0}` (`Lommel.tex:254-256`, `arXiv:2312.00426v3`):**
    - *Source text:* States that for $|\nu| < 1$, the intervals $(k\pi, (k+1)\pi)$, $k = 0, 1, 2, \ldots$, contain the non-negative zeros of $s_{0,\nu}(z)$, each interval containing just one zero.
    - *Observation:* By eq. `(\ref{iper12})` (`Lommel.tex:188`), $s_{0,\nu}(0) = 0$, while for $|\nu| < 1$ the kernel $f_{0,\nu}(t)$ is strictly positive and increasing on $(0, 1)$, so $\mathrm{Re}(s_{0,\nu}(x)) = \int_0^1 f_{0,\nu}(t)\sin(xt)\,dt > 0$ on $(0, \pi)$. Thus the $k = 0$ open interval $(0, \pi)$ is zero-free and the first non-negative zero lies at $z = 0 \notin (0, \pi)$.
    - *Counterexample & sharp repair:* `Papers.arxiv_2312_00426.cor0_literal_disproof` proves for every $|\nu| < 1$ that $(0, \pi)$ is zero-free and $0$ is a zero outside $\bigcup_{k \in \mathbb{N}} (k\pi, (k+1)\pi)$. The sharp repair `Papers.arxiv_2312_00426.cor0_repaired` proves all zeros are real and simple, $s_{0,\nu}(0) = 0$, $(-\pi, 0)$ and $(0, \pi)$ are zero-free, and each interval $(k\pi, (k+1)\pi)$ and $(-(k+1)\pi, -k\pi)$ for $k \ge 1$ contains a unique simple zero.
 
-3. **Corollary `\ref{corfin}` (`Lommel.tex:504-506`, eq. `\ref{genint}` at `Lommel.tex:500-502`, `arXiv:2312.00426v1`):**
+3. **Corollary `\ref{corfin}` (`Lommel.tex:504-506`, eq. `\ref{genint}` at `Lommel.tex:500-502`, `arXiv:2312.00426v3`):**
    - *Source text:* States that for $\theta \in [0, \pi]$, $\mu \in (-1/2, 1/2)$, and $|\nu| \in (|\mu|, \mu + 1)$, each interval $I_k(\theta) = \bigl((k - \frac{1}{2})\pi + \theta, (k + \frac{1}{2})\pi + \theta\bigr)$ for $k \in \mathbb{Z}$ contains just one zero of $\Theta_{\theta,\mu,\nu}(z) = z^{-\mu}\bigl(a_{\mu,\nu}\cos(\theta)\,s_{\mu-1,\nu}(z) + \sin(\theta)\,s_{\mu,\nu}(z)\bigr)$.
    - *Observation:* The two adjacent central intervals $I_{-1}(\theta)$ and $I_0(\theta)$ together with their shared endpoint $\theta - \pi/2$ form the open interval $J(\theta) = (-\frac{3}{2}\pi + \theta, \frac{1}{2}\pi + \theta)$ of length $2\pi$, which contains exactly one zero in total (at $0$ when $\theta = \pi/2$, in $I_{-1}(0)$ when $\theta = 0$, and in $I_0(\pi)$ when $\theta = \pi$). Hence for every $\theta \in [0, \pi]$, at least one of $I_{-1}(\theta)$ or $I_0(\theta)$ is zero-free.
    - *Counterexample & sharp repair:* `Papers.arxiv_2312_00426.corfin_literal_disproof` refutes the literal claim for every $\theta \in [0, \pi]$, $\mu \in (-1/2, 1/2)$, $|\mu| < |\nu| < \mu + 1$. The sharp repair `Papers.arxiv_2312_00426.corfin_repaired` proves realness and simplicity of all nonzero complex zeros, a unique zero in each exterior interval $I_k(\theta)$ ($k \le -2$ or $k \ge 1$), and a unique zero in the merged center interval $J(\theta)$.
 
-4. **Corollaries `\ref{corhy1}` and `\ref{corhy4}` (`Lommel.tex:525-531`, `arXiv:2312.00426v1`):**
+4. **Corollaries `\ref{corhy1}` and `\ref{corhy4}` (`Lommel.tex:525-531`, `arXiv:2312.00426v3`):**
    - *Source text:* Writes the negative real zero intervals as $\bigl(-\frac{k^2\pi^2}{4}, -\frac{(k+1)^2\pi^2}{4}\bigr)$ ($k \ge 1$) and $\bigl(-\frac{(2k+1)^2\pi^2}{16}, -\frac{(2k+3)^2\pi^2}{16}\bigr)$ ($k \ge 0$).
    - *Observation:* Under $z = -y^2/4$ for $0 < a < b$, the lower endpoint is $-b^2/4 < -a^2/4$, so the printed endpoints are reversed (yielding empty open intervals `Set.Ioo`).
    - *Verification & sharp repairs:* `Papers.arxiv_2312_00426.corhy1_reversed_interval_empty` and `Papers.arxiv_2312_00426.corhy4_reversed_interval_empty` verify the endpoint ordering and emptiness of the reversed open intervals. The sharp results over properly ordered intervals $\bigl(-\frac{(k+1)^2\pi^2}{4}, -\frac{k^2\pi^2}{4}\bigr)$ and $\bigl(-\frac{(2k+3)^2\pi^2}{16}, -\frac{(2k+1)^2\pi^2}{16}\bigr)$ are proved in `Papers.arxiv_2312_00426.corhy1_hypergeometric1F2` and `Papers.arxiv_2312_00426.corhy4_hypergeometric1F2`.
 
-5. **Pólya--Hille Proposition (`Lommel.tex:518-520`, `arXiv:2312.00426v1`):**
+5. **Pólya--Hille Proposition (`Lommel.tex:518-520`, `arXiv:2312.00426v3`):**
    - *Source text:* States that for $\nu = 1/2$ and $\mu < 1/2$, $_1F_2\bigl(1; \frac{\mu-\nu+3}{2}, \frac{\mu+\nu+3}{2}; z\bigr)$ has infinitely many real zeros.
    - *Observation:* At $\mu = -5/2 - k$ ($k \in \mathbb{N}$), one of the lower parameters $\frac{\mu+5/2}{2}$ or $\frac{\mu+7/2}{2}$ is a nonpositive integer, where the $_1F_2$ series has a parameter pole.
    - *Formal statement:* `Papers.arxiv_2312_00426.polya_hille_infinitely_many_real_zeros` proves infinitely many (unbounded-below) negative real zeros for all $\mu < 1/2$ with $\forall k \in \mathbb{N},\, \mu \ne -5/2 - k$.
 
-6. **Proposition `\ref{reg}` and Figure `\ref{fig3}` (`Lommel.tex:533-543`, `arXiv:2312.00426v1`):**
+6. **Proposition `\ref{reg}` and Figure `\ref{fig3}` (`Lommel.tex:533-543`, `arXiv:2312.00426v3`):**
    - *Source text:* With $a_1 = 1$ fixed in the introducing sentence (`Lommel.tex:533`), the displayed proposition prints the diagonal boundary $b_1 + b_2 = \frac{5}{2} + \delta$ for $\delta \in \{0, \frac{1}{2}\}$.
    - *Observation:* Under $b_1 = \frac{\mu-\nu+3}{2}$, $b_2 = \frac{\mu+\nu+3}{2}$, the condition $\mu < 1/2$ of Corollary `\ref{corhy1}` transforms to $b_1 + b_2 < \frac{7}{2} = \frac{5}{2} + 2\delta$ (as drawn in Figure `\ref{fig3}`, `graphiper1.jpg`), rather than $b_1 + b_2 = \frac{5}{2} + \delta = 3$.
    - *Verification & sharp repairs:* `Papers.arxiv_2312_00426.prop_reg_text_formula_strict_subset` exhibits $(b_1, b_2) = (5/4, 2)$ inside Figure `\ref{fig3}` (with $_1F_2(1; 5/4, 2; \cdot) \in LP^+$) but outside the literal text inequality, and `Papers.arxiv_2312_00426.prop_reg_open` and `Papers.arxiv_2312_00426.prop_reg_repaired` prove $LP^+$ membership for $a_1 = 1$ on both the open and closed Figure `\ref{fig3}` trapezoids. Additionally, `Papers.arxiv_2312_00426.prop_reg_a1_eq_one_necessary` confirms that the standing specialization $a_1 = 1$ from `Lommel.tex:533` is essential: at $(a_1, b_1, b_2) = (1/2, 5/4, 13/8)$, $_1F_2(a_1; b_1, b_2; z)$ violates Laguerre's inequality at $z = 0$ ($(16/65)^2 = 256/4225 < 256/4095$).

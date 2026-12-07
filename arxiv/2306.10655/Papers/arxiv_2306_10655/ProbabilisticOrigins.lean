@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 N. S. Witte, "An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
-its Probabilistic Origins", arXiv:2306.10655v4, https://arxiv.org/abs/2306.10655. Original
+its Probabilistic Origins", arXiv:2306.10655v2, https://arxiv.org/abs/2306.10655. Original
 paper copyright (c) 2023 N. S. Witte, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -27,12 +27,12 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
 
 /-!
-# The $\alpha$-Sun Mellin Transform, Density, and Integral Equation (`arXiv:2306.10655v4`)
+# The $\alpha$-Sun Mellin Transform, Density, and Integral Equation (`arXiv:2306.10655v2`)
 
 Formalization of the probabilistic origins and Mellin--Barnes analysis of the $\alpha$-Sun density
 $h(x; \alpha, \gamma)$ from N. S. Witte, *An Infinite Product of the Incomplete Beta Function-type
 Hypergeometric Function and its Probabilistic Origins*
-(`2f1_products_v-4.tex`, `arXiv:2306.10655v4`, Section 1, lines
+(`2f1_products_v-4.tex`, `arXiv:2306.10655v2`, Section 1, lines
 137--226, and Eq. `\label{G_defn}`, lines 255--261):
 
 1. **The Mellin transform $H(s)$ (`alphaSunMellin`)**: definition via $\Gamma((1 + \gamma - s) /
@@ -66,7 +66,7 @@ All proofs rely solely on standard Lean axioms (`propext`, `Classical.choice`, `
 
 ## Source correspondence
 
-Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v4`):
+Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v2`):
 - `\label{integral_eqn}`: `ghOp`, `ghOp_eq_mellinMulConv`, `hasMellin_ghOp`,
   `alphaSunDensity_eq_ghOp`, `alphaSunDensity_eq_integral_eqn`.
 - `\label{MBdensity}`: `alphaSunDensityC`, `alphaSunDensityC_eq_mellinInv`, `alphaSunDensity`,

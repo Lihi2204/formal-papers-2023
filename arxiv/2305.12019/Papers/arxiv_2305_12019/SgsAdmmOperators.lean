@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Srivathsan Amruth, Xin Yee Lam, "A Foray
    into Parallel Optimisation Algorithms for High Dimension Low Sample Space Generalized
-   Distance Weighted Discrimination problems", arXiv:2305.12019,
+   Distance Weighted Discrimination problems", arXiv:2305.12019v1,
    https://arxiv.org/abs/2305.12019. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,8 +20,8 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 # Hilbert-Space Operator Realization and Monotonicity Estimates for Inexact sGS-ADMM
 
 This module bridges the finite-dimensional matrix–vector formulation of Algorithm 1 in
-`Papers.arxiv_2305_12019.SgsAdmmAlgorithm` (`\eqref{eq-gen}`, lines 686–853 of
-`arXiv:2305.12019`) with the Hilbert-space symmetric Gauss–Seidel (sGS) proximal operator
+`Papers.arxiv_2305_12019.SgsAdmmAlgorithm` (Eq. (7), lines 686–853 of
+`arXiv:2305.12019v1`) with the Hilbert-space symmetric Gauss–Seidel (sGS) proximal operator
 framework `Optimization.sgsProxOp` from `PaperLib.Optimization.ADMM.SgsAdmm`:
 
 1. **Block Linear Operators (`AlgoX₁`, `AlgoX₂`, `AlgoY`)**: continuous linear maps `algoOpA₁`,
@@ -42,7 +42,7 @@ framework `Optimization.sgsProxOp` from `PaperLib.Optimization.ADMM.SgsAdmm`:
 
 ## Source correspondence
 
-Read against `HDLSS_DWD.tex` (`arXiv:2305.12019`, Section 3.1,
+Read against `HDLSS_DWD.tex` (`arXiv:2305.12019v1`, Section 3.1,
 lines 808–853, and Chen–Sun–Toh `[CST]`).
 -/
 

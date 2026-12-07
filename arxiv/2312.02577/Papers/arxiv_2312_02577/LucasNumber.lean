@@ -23,15 +23,18 @@ and elementary Fibonacci–Lucas identities and inequalities used in
 * Recursive definition $L_0 = 2$, $L_1 = 1$, $L_{n+2} = L_n + L_{n+1}$, positivity, strict
   monotonicity on $n \ge 1$, global injectivity on $\mathbb{N}$, and the relation
   $L_{n+1} = F_n + F_{n+2}$.
-* Binet formulas $F_n = (\alpha^n - \beta^n) / (\alpha - \beta)$ and $L_n = \alpha^n + \beta^n$,
-  conjugate identities $|\beta| = \alpha^{-1}$ and $\log|\beta| = -\log\alpha$, and sharp
-  golden-ratio / conjugate power bounds for $F_n$ and $L_n$.
+* Binet formulas $F_n = (\alpha^n - \beta^n) / (\alpha - \beta)$ (`coe_fib_eq_div_sub`) and
+  $L_n = \alpha^n + \beta^n$ (`coe_lucas_eq`), conjugate identities
+  $|\beta| = \alpha^{-1}$ (`abs_goldenConj_eq_inv_goldenRatio`),
+  $|\beta|^{-k} = \alpha^k$ (`abs_goldenConj_zpow_neg`), and
+  $\log|\beta| = -\log\alpha$ (`log_abs_goldenConj`), and sharp golden-ratio / conjugate power
+  bounds for $F_n$ and $L_n$.
 * Product identities $L_m L_n = L_{m+n} + (-1)^m L_{n-m}$ and
   $5 F_m F_n = L_{m+n} - (-1)^m L_{n-m}$ ($m \le n$), yielding the consecutive Fibonacci–Lucas
   sandwich inequalities that classify all solutions to $F_k = L_m L_n$ and $L_k = F_m F_n$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_02577
 
@@ -39,7 +42,7 @@ namespace Papers.arxiv_2312_02577
 
 /-- The `n`-th Lucas number $L_n$, defined recursively by $L_0 = 2$, $L_1 = 1$, and
 $L_{n+2} = L_n + L_{n+1}$. -/
-def lucas : ℕ → ℕ
+@[expose] def lucas : ℕ → ℕ
   | 0 => 2
   | 1 => 1
   | n + 2 => lucas n + lucas (n + 1)

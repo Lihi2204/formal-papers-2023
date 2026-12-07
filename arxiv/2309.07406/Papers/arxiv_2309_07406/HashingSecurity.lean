@@ -25,6 +25,7 @@ import CslibFrontier.Probability.PMF.Event
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Data.Finset.Card
+import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -78,8 +79,8 @@ Construction, Security, and Complexity Analysis) of `arXiv:2309.07406`:
 * `Papers.arxiv_2309_07406.singleBin_overflow_prob_le`, `protocol_hashingFailure_prob_le`:
   Chernoff and union bounds (L819, L824–826).
 * `Papers.arxiv_2309_07406.paper_eq_l827_counterexample`, `paper_eq_l827_iff`,
-  `paper_eq_l827_of_le`, `failure_prob_lt_two_pow_neg_gamma`: Case-1 analysis and repair of L827
-  and L838–840.
+  `paper_eq_l827_of_le`, `failure_prob_lt_two_pow_neg_gamma`: counterexample and sharp repair
+  of L827 and L838–840.
 * `Papers.arxiv_2309_07406.hashingFailureBound_negligible`, `hashing_mscs_comparisons_isBigO`,
   `hashing_mscs_perBin_gate_bound`: Section 5.3 negligibility and complexity results.
 -/
@@ -347,7 +348,7 @@ theorem paper_eq_l825_l826 {m n β : ℝ} (hm : 0 < m) (hn : 0 < n) (hβ : 0 < �
 
 /-! ### Formalization Note on `main.tex:827`: Counterexample, Exact Iff, and Sharp Repair -/
 
-/-- **Counterexample to the unconditioned inequality at `main.tex:827`** (Case-1 source note):
+/-- **Counterexample to the unconditioned inequality at `main.tex:827`**:
 at `m = 4, n = 4, b = 1, δ = 1` (all positive, `δ ∈ (0, 1]`), the LHS of L827 strictly exceeds
 the RHS: `2 ^ (-δ² * b / 3 + log₂ n) < 2 ^ (log₂ (exp (-δ² * b / 3)) + log₂ (m * n / b))`. -/
 theorem paper_eq_l827_counterexample :
@@ -650,21 +651,44 @@ theorem hashing_mscs_comparisons_isBigO {m : ℕ} (hm : 1 ≤ m) :
   linarith
 
 /-- **Per-bin non-free gate bound after permutation-based hashing** (Section 5.3, L862 & L866):
-in each bin of capacity `B = 2 ^ q` storing items of shortened bit-length `l = σ - log₂ β` bits
-(`σ ≥ b + 1`, `β = 2 ^ b`, `m * B = 2 ^ p`), the per-bin `mSCS` circuit requires at most
-`(σ - log₂ β) * ((m * B / 2) * (log₂ (m * B)) ^ 2 + 8 * m * B / 3 + B)` non-free gates. -/
-theorem hashing_mscs_perBin_gate_bound {m p q b k σ : ℕ} (hm : 2 ≤ m) (hσ : b + 1 ≤ σ)
-    (hmn : m * 2 ^ q = 2 ^ p) :
-    let B : ℝ := (2 ^ q : ℕ)
-    let N_bin : ℝ := (m * 2 ^ q : ℕ)
+for arbitrary `m ≥ 2` and bin capacity `B ≥ 1` storing items of shortened bit-length
+`l = σ - log₂ β` bits (`σ ≥ b + 1`, `β = 2 ^ b`), with padded sizes `N_pad = 2 ^ p ≥ m * B`
+and `B_pad = 2 ^ q ≥ B` (`2 * B_pad ≤ N_pad`), the per-bin `mSCS` circuit requires at most
+`(σ - log₂ β) * ((N_pad / 2) * (log₂ N_pad) ^ 2 + 8 * N_pad / 3 + B_pad)` non-free gates. -/
+theorem hashing_mscs_perBin_gate_bound {m B p q b k σ : ℕ}
+    (hm : 2 ≤ m) (hB : 1 ≤ B) (hσ : b + 1 ≤ σ)
+    (hmn : m * B ≤ 2 ^ p) (hBq : B ≤ 2 ^ q) (hq_le : 2 * 2 ^ q ≤ 2 ^ p) :
+    let B_pad : ℝ := (2 ^ q : ℕ)
+    let N_pad : ℝ := (2 ^ p : ℕ)
     let β : ℝ := (2 ^ b : ℕ)
-    ((mscsCircuit m p q k (σ - b) hmn).program.cost andCost : ℝ) ≤
-      ((σ : ℝ) - Real.logb 2 β) * ((N_bin / 2) * (Real.logb 2 N_bin) ^ 2 + 8 * N_bin / 3 + B) := by
+    ((mscsCircuit m B p q k (σ - b) hmn hBq).program.cost andCost : ℝ) ≤
+      ((σ : ℝ) - Real.logb 2 β) *
+        ((N_pad / 2) * (Real.logb 2 N_pad) ^ 2 + 8 * N_pad / 3 + B_pad) := by
   dsimp only
   have hlogβ : Real.logb 2 ((2 ^ b : ℕ) : ℝ) = (b : ℝ) := by
     rw [Nat.cast_pow, Nat.cast_ofNat, Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
   rw [hlogβ, ← Nat.cast_sub (by omega : b ≤ σ)]
-  exact mscs_total_andCost_le_paper_bound hm (by omega : 1 ≤ σ - b) hmn
+  exact mscs_total_andCost_le_paper_bound hm hB (by omega : 1 ≤ σ - b) hmn hBq hq_le
+
+/-- **Unpadded per-bin non-free gate bound after permutation-based hashing** (Section 5.3, L862 &
+L866; Table 2): for arbitrary `m ≥ 2` (e.g. `m = 3`) and arbitrary bin capacity `B ≥ 1`, using
+`p = ⌈log₂ (m * B)⌉` and `q = ⌈log₂ B⌉`, the per-bin `mSCS` circuit of bit-length `σ - log₂ β`
+uses at most `(σ - log₂ β) * (m * B * (log₂ (2 * m * B)) ^ 2 + 16 * m * B / 3 + 2 * B)` gates. -/
+theorem hashing_mscs_perBin_gate_bound_unpadded {m B b k σ : ℕ}
+    (hm : 2 ≤ m) (hB : 1 ≤ B) (hσ : b + 1 ≤ σ) :
+    let p := Nat.clog 2 (m * B)
+    let q := Nat.clog 2 B
+    let N_bin : ℝ := (m * B : ℕ)
+    let β : ℝ := (2 ^ b : ℕ)
+    ((mscsCircuit m B p q k (σ - b) (Nat.le_pow_clog (by decide) _)
+        (Nat.le_pow_clog (by decide) _)).program.cost andCost : ℝ) ≤
+      ((σ : ℝ) - Real.logb 2 β) *
+        (N_bin * (Real.logb 2 (2 * N_bin)) ^ 2 + 16 * N_bin / 3 + 2 * (B : ℝ)) := by
+  dsimp only
+  have hlogβ : Real.logb 2 ((2 ^ b : ℕ) : ℝ) = (b : ℝ) := by
+    rw [Nat.cast_pow, Nat.cast_ofNat, Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
+  rw [hlogβ, ← Nat.cast_sub (by omega : b ≤ σ)]
+  exact mscs_total_andCost_le_unpadded_bound hm hB (by omega : 1 ≤ σ - b)
 
 /-- Non-degenerate concrete witness for Section 5.2 (`m = 3, n = 1024, b = 256, δ = 1, γ = 40`):
 verifies `m ≤ b`, `b > 3 * (log₂ n + γ) / δ²` (`256 > 150`), and

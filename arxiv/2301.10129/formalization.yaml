@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2301.10129"
     source_category: "arxiv"
     arxiv: "2301.10129"
+    arxiv_version: "v2"
     doi: "10.1002/rsa.21193"
     venue: "Random Structures & Algorithms"
 

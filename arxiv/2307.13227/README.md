@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.13227`: Regular Graphs to Induce Even Periodic Grover Walks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Sho Kubota, Hiroto Sekido, and Kiyoto Yoshino, *Regular graphs to induce even periodic Grover walks*, `arXiv:2307.13227` (`main.tex`).
 - **Umbrella target**: `Papers.arxiv_2307_13227` (`Papers/arxiv_2307_13227.lean`).
 - **Axiom status**: **standard Lean axioms** across all `PaperLib` and `Papers.arxiv_2307_13227` modules — every theorem depends exclusively on `[propext, Classical.choice, Quot.sound]`, with **zero** custom axioms and **zero** `sorry`s.
@@ -86,7 +88,7 @@ The notes below record side-condition omissions, implicit conventions, and proof
 - **Title**: *Regular graphs to induce even periodic Grover walks*
 - **Author(s)**: Sho Kubota, Hiroto Sekido, Kiyoto Yoshino
 - **Copyright**: Copyright © 2023 Sho Kubota, Hiroto Sekido, Kiyoto Yoshino (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.13227 (`arXiv:2307.13227`)
+- **Source**: https://arxiv.org/abs/2307.13227 (`arXiv:2307.13227v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

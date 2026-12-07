@@ -1,5 +1,7 @@
 # Formalization of *A short note on cospectral and integral chain graphs for Seidel matrix* (`arXiv:2308.00340v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *A short note on cospectral and integral chain graphs for Seidel matrix*
@@ -16,34 +18,14 @@ This formalization translates the definitions, constructions, sound lemmas, theo
 and tabulated spectra of `arXiv:2308.00340v1` (`main.tex`) inside
 `namespace Papers.arxiv_2308_00340` on canonical `SimpleGraph` and `Matrix` carriers under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms,
-zero external megatheorems, and zero unproved conjecture or preprint hypotheses — **while
-formally refuting the paper's negative switching-class claim in Corollary 3.7**
+zero external megatheorems, and zero unproved conjecture or preprint hypotheses — while
+formally disproving the negative switching-class claim in Corollary 3.7
 as well as documenting counterexamples or repairs to three additional statements (`Remark 2.3`,
-`Remark 3.2`, and `Corollary 3.3`). Both cited spectral results in Section 1 — the
-Mandal–Mehatari theorem that no finite threshold graph has precisely three distinct Seidel
-eigenvalues and the Mandal–Mehatari–Das `-1` multiplicity formula and quotient multiplicity bound
-for chain graphs — are proved directly from equitable-partition and eigenspace recurrences under
-standard Lean axioms.
-
-## Refuted Key Results
-
-- **Corollary 3.7 (`main.tex:336-339`, `arXiv:2308.00340v1`; referenced in Abstract `main.tex:55` and Subsection 1.2 `main.tex:77`)** — refuted under standard Lean axioms by `Papers.arxiv_2308_00340.disproof_cor4_no_regular_switching`, `Papers.arxiv_2308_00340.counterexample_cor4_hasRegularInSwitchingClass`, `Papers.arxiv_2308_00340.isRegularOfDegree_ten_switch_cor4`, and `Papers.arxiv_2308_00340.cor4_standing_hypotheses_and_refutation` (logged in [Formalization Notes](#formalization-notes)). While `G = 0 1^5 0^5 1^4` indeed has `15` vertices, Seidel spectrum `-1^{12}, -6, 9^2` with three distinct rational eigenvalues, and a `{7, 8}`-biregular `7`-vertex switching, switching `G` on the `6`-vertex union of its first two blocks produces a `10`-regular graph (an instance of `(2r)`-regular switching on `0 1^r 0^r 1^{r - 1}` for every `r ≥ 2`). Thus `G` does not provide a counterexample to Question 1 of Greaves.
-  - Downstream results not formalized (depend on refuted Corollary 3.7): None (Corollary 3.7 is the concluding corollary of Section 3; all valid spectral and `{7, 8}`-biregular switching claims of Corollary 3.7 itself and all preceding results in Sections 1–3 are formalized).
-
-Three additional statement discrepancies in `arXiv:2308.00340v1` are logged with explicit
-counterexamples and repaired theorems in [Formalization Notes](#formalization-notes):
-- **Remark 2.3 (`main.tex:173-175`)**: characterizes cospectral pairs within the
-  $0 1^m 0^m 1^{2m+r}$ / $0 1^{2m} 0^{2m} 1^r$ ansatz, whereas chain graphs outside that ansatz
-  (such as $0 1^3 0^3 1^{24}$ on $31$ vertices) can also have four distinct Seidel eigenvalues
-  (`Papers.arxiv_2308_00340.distinctSeidelEigenvalues_counterexample_one_three_three_twentyfour`,
-  `Papers.arxiv_2308_00340.not_iso_th1_counterexample_one_three_three_twentyfour`).
-- **Remark 3.2 (`main.tex:236-238`)**: holds in the forward direction ($0^s 1^{2s} 0^{2s} 1^s$ has
-  three distinct Seidel eigenvalues and a $(3s)$-regular switching), whereas $0 1^3 0^3 1^2$ ($9$
-  vertices) also has three distinct Seidel eigenvalues and a $6$-regular switching
-  (`Papers.arxiv_2308_00340.counterexample_remark_th2_classify`).
-- **Corollary 3.3 (`main.tex:239-241`)**: has minimum Seidel eigenvalue $\lambda_{\min} = -(2s + 1)$
-  of multiplicity $1$ (while $4s - 1$ has multiplicity $2$), disproved at $s = 1$ by
-  `Papers.arxiv_2308_00340.counterexample_cor_mult_two_s_one`.
+`Remark 3.2`, and `Corollary 3.3`) in [Formalization Notes](#formalization-notes). Both cited
+spectral results in Section 1 — the Mandal–Mehatari theorem that no finite threshold graph has
+precisely three distinct Seidel eigenvalues and the Mandal–Mehatari–Das `-1` multiplicity formula
+and quotient multiplicity bound for chain graphs — are proved directly from equitable-partition
+and eigenspace recurrences under standard Lean axioms.
 
 ## Module Map
 
@@ -131,8 +113,8 @@ $s_i, t_i \ge 1$).
    ($0 1^2 0^2 1$, spectrum $-1^3, -3, 3^2$) is given in
    `Papers.arxiv_2308_00340.counterexample_cor_mult_two_s_one`.
 
-4. **Section 3, Corollary 3.7 (`main.tex:336-339`; also referenced in `main.tex:55`
-   and `main.tex:77`) — existence of a $10$-regular graph in the switching class of
+4. **Section 3, Corollary 3.7 (`main.tex:336-339`; also referenced in Abstract `main.tex:55`
+   and Subsection 1.2 `main.tex:77`) — existence of a $10$-regular graph in the switching class of
    $0 1^5 0^5 1^4$.**
    Corollary 3.7 considers the $15$-vertex chain graph $G = 0 1^5 0^5 1^4$
    (`chainGraph ![1, 5] ![5, 4]`), states that its Seidel eigenvalues are $-1^{12}, -6, 9^2$ and
@@ -151,9 +133,12 @@ $s_i, t_i \ge 1$).
    (`Papers.arxiv_2308_00340.isRegularOfDegree_ten_switch_cor4`,
    `Papers.arxiv_2308_00340.counterexample_cor4_hasRegularInSwitchingClass`,
    `Papers.arxiv_2308_00340.disproof_cor4_no_regular_switching`, and the joint
-   standing-hypothesis refutation `Papers.arxiv_2308_00340.cor4_standing_hypotheses_and_refutation`),
-   corresponding to the simple Seidel eigenvalue $n - 1 - 2d = 14 - 20 = -6$. More generally, for
+   standing-hypothesis disproof `Papers.arxiv_2308_00340.cor4_standing_hypotheses_and_refutation`),
+   corresponding to the simple Seidel eigenvalue $n - 1 - 2d = 14 - 20 = -6$. Thus $G$ does not
+   provide a counterexample to Question 1 of Greaves. More generally, for
    every $r \ge 2$, switching $0 1^r 0^r 1^{r - 1}$ on the union of its first two blocks ($r + 1$
    vertices) yields a $(2r)$-regular graph
    (`Papers.arxiv_2308_00340.isRegularOfDegree_two_mul_switch_one_r_r_pred`). No downstream
-   theorems or corollaries in `arXiv:2308.00340v1` depend on Corollary 3.7.
+   theorems or corollaries in `arXiv:2308.00340v1` depend on Corollary 3.7 (Corollary 3.7 is the
+   concluding corollary of Section 3; all valid spectral and `{7, 8}`-biregular switching claims
+   of Corollary 3.7 itself and all preceding results in Sections 1–3 are formalized).

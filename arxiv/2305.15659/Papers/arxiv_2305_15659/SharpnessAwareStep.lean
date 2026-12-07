@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ali Jadbabaie, Suvrit Sra,
-   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v1),
-   https://arxiv.org/abs/2305.15659v1. Original paper copyright (c) 2023 the author(s), licensed
+   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v3),
+   https://arxiv.org/abs/2305.15659v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -63,13 +63,13 @@ and the expected projected perturbation estimate for the Sharpness-Aware Perturb
 ## Source correspondence
 
 - Sharpness-aware perturbation step and trajectory well-definedness: `main_ICML.tex`
-  (Section 4, lines 583--635, `arXiv:2305.15659v1`).
+  (Section 4, lines 583--635, `arXiv:2305.15659v3`).
 - Perturbation norm bound and iterate neighborhood invariance: `main_ICML.tex` (Appendix C,
   lines 1029--1051,
-  `arXiv:2305.15659v1`).
+  `arXiv:2305.15659v3`).
 - Empirical risk Hessian decomposition and expected projected perturbation:
   `main_ICML.tex` (Appendix C, lines 1055--1065, and Appendix D.6, lines 1327--1375,
-  `arXiv:2305.15659v1`).
+  `arXiv:2305.15659v3`).
 
 ## Formalization Notes
 
@@ -92,7 +92,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 /-- Sharpness-aware perturbation direction
 `Proj_{∇f(x)}^⊥ ∇fᵢ(x + ρ σ ∇fᵢ(x) / ‖∇fᵢ(x)‖)` used in each small-gradient step of
 `Algorithm 2`. -/
-@[expose] def samPerturbDir {n : ℕ} (f : E → ℝ) (fi : Fin n → E → ℝ) (ρ : ℝ) (x : E)
+@[expose]
+def samPerturbDir {n : ℕ} (f : E → ℝ) (fi : Fin n → E → ℝ) (ρ : ℝ) (x : E)
     (sample : Fin n × ℝ) : E :=
   projPerp (gradient f x)
     (gradient (fi sample.1)
@@ -854,7 +855,7 @@ theorem norm_unitGrad_p_sub_le
     {x : E} (hx : x ∈ Metric.thickening ζ XStar) (hx_dist : ‖x - Φ x‖ < ζ) (i : Fin n) :
     ‖(‖gradient (p i) x‖⁻¹) • gradient (p i) x -
         (‖gradient (p i) (Φ x)‖⁻¹) • gradient (p i) (Φ x)‖ ≤
-      ssb.bound_du * ‖x - Φ x‖ := by
+      ssb.boundDu * ‖x - Φ x‖ := by
   have hsub : Metric.ball (Φ x) ζ ⊆ Metric.thickening ζ XStar :=
     Metric.ball_subset_thickening (hnb.Phi_mem_xStar x hx) ζ
   exact (convex_ball (Φ x) ζ).norm_image_sub_le_of_norm_fderiv_le
@@ -883,13 +884,13 @@ theorem sam_trace_gradient_expectation
     (hwd : ∀ i : Fin n, gradient (fi i) x ≠ 0) :
     let hne : (Finset.univ : Finset (Fin n)).Nonempty := ⟨⟨0, her.n_pos⟩, Finset.mem_univ _⟩
     let L0 : ℝ := Finset.univ.sup' hne fun i ↦
-      sb.bound_d2Phi * (ssb.sampleBounds i).bound_d3f +
-        sb.bound_dPhi * (ssb.sampleBounds i).bound_d4f
-    let L2 : ℝ := Finset.univ.sup' hne fun i ↦ sb.bound_dPhi * (ssb.sampleBounds i).bound_d3f
+      sb.boundD2Phi * (ssb.sampleBounds i).boundD3f +
+        sb.boundDPhi * (ssb.sampleBounds i).boundD4f
+    let L2 : ℝ := Finset.univ.sup' hne fun i ↦ sb.boundDPhi * (ssb.sampleBounds i).boundD3f
     ‖∫ sample : Fin n × ℝ, fderiv ℝ Φ x (samPerturbDir f fi ρ x sample) ∂samStepMeasure n -
         ((1 / 2) * (Module.finrank ℝ E : ℝ) * ρ ^ 2) •
           fderiv ℝ Φ (Φ x) (gradient (normalizedHessianTrace f) (Φ x))‖ ≤
-      ssb.bound_du * L2 * (Module.finrank ℝ E : ℝ) * ρ ^ 2 * ‖x - Φ x‖ +
+      ssb.boundDu * L2 * (Module.finrank ℝ E : ℝ) * ρ ^ 2 * ‖x - Φ x‖ +
         (1 / 2) * L0 * ρ ^ 2 * ‖x - Φ x‖ + (1 / 6) * L0 * ρ ^ 3 := by
   intro hne L0 L2
   let U := Metric.thickening ζ XStar
@@ -916,12 +917,12 @@ theorem sam_trace_gradient_expectation
     rw [inner_gradient_left, hf_d.fderiv, smul_apply, sum_apply, one_div, smul_eq_mul,
       inner_smul_left, RCLike.conj_to_real, sum_inner]
     congr 1; exact Finset.sum_congr rfl fun i _ ↦ (inner_gradient_left).symm
-  have hL0_le : ∀ i : Fin n, sb.bound_d2Phi * (ssb.sampleBounds i).bound_d3f +
-      sb.bound_dPhi * (ssb.sampleBounds i).bound_d4f ≤ L0 := fun i ↦
-    Finset.le_sup' (f := fun j ↦ sb.bound_d2Phi * (ssb.sampleBounds j).bound_d3f +
-      sb.bound_dPhi * (ssb.sampleBounds j).bound_d4f) (Finset.mem_univ i)
-  have hL2_le : ∀ i : Fin n, sb.bound_dPhi * (ssb.sampleBounds i).bound_d3f ≤ L2 := fun i ↦
-    Finset.le_sup' (f := fun j ↦ sb.bound_dPhi * (ssb.sampleBounds j).bound_d3f)
+  have hL0_le : ∀ i : Fin n, sb.boundD2Phi * (ssb.sampleBounds i).boundD3f +
+      sb.boundDPhi * (ssb.sampleBounds i).boundD4f ≤ L0 := fun i ↦
+    Finset.le_sup' (f := fun j ↦ sb.boundD2Phi * (ssb.sampleBounds j).boundD3f +
+      sb.boundDPhi * (ssb.sampleBounds j).boundD4f) (Finset.mem_univ i)
+  have hL2_le : ∀ i : Fin n, sb.boundDPhi * (ssb.sampleBounds i).boundD3f ≤ L2 := fun i ↦
+    Finset.le_sup' (f := fun j ↦ sb.boundDPhi * (ssb.sampleBounds j).boundD3f)
       (Finset.mem_univ i)
   let term_x : E := ((1 / 2) * ρ ^ 2) • (n : ℝ)⁻¹ •
     ∑ i : Fin n, fderiv ℝ Φ x (fderiv ℝ (fderiv ℝ (gradient (fi i))) x (per i) (per i))
@@ -1005,13 +1006,13 @@ theorem sam_trace_gradient_expectation
       have htaylor :=
         gradient_taylor_second_order_bound (ssb.contDiffOn_fi i) (ssb.sampleBounds i) hseg_i
       rw [hnorm_step] at htaylor
-      have hL0_i : sb.bound_dPhi * (ssb.sampleBounds i).bound_d4f ≤ L0 := by
-        have hpos : 0 ≤ sb.bound_d2Phi * (ssb.sampleBounds i).bound_d3f :=
+      have hL0_i : sb.boundDPhi * (ssb.sampleBounds i).boundD4f ≤ L0 := by
+        have hpos : 0 ≤ sb.boundD2Phi * (ssb.sampleBounds i).boundD3f :=
           mul_nonneg sb.bound_d2Phi_pos.le (ssb.sampleBounds i).bound_d3f_pos.le
         linarith [hL0_le i]
       calc
         ‖fderiv ℝ Φ x (rem i σ)‖ ≤ ‖fderiv ℝ Φ x‖ * ‖rem i σ‖ := ContinuousLinearMap.le_opNorm _ _
-        _ ≤ sb.bound_dPhi * ((1 / 6) * (ssb.sampleBounds i).bound_d4f * ρ ^ 3) :=
+        _ ≤ sb.boundDPhi * ((1 / 6) * (ssb.sampleBounds i).boundD4f * ρ ^ 3) :=
           mul_le_mul (sb.norm_fderiv_Phi_le x hx_mem) htaylor (norm_nonneg _) sb.bound_dPhi_pos.le
         _ ≤ (1 / 6) * L0 * ρ ^ 3 := by
           have hρ3 : 0 ≤ ρ ^ 3 := pow_nonneg hρ_nn 3; nlinarith
@@ -1041,12 +1042,12 @@ theorem sam_trace_gradient_expectation
             fderiv ℝ Φ (Φ x) (fderiv ℝ (fderiv ℝ (gradient (fi i))) (Φ x) (per i) (per i))‖ ≤
           L0 * ‖x - Φ x‖ := fun i ↦ by
       have hMu : ‖fderiv ℝ (fderiv ℝ (gradient (fi i))) x (per i) (per i)‖ ≤
-          (ssb.sampleBounds i).bound_d3f :=
+          (ssb.sampleBounds i).boundD3f :=
         ((fderiv ℝ (fderiv ℝ (gradient (fi i))) x).le_opNorm₂ _ _).trans (by
           simpa [hper_norm i] using (ssb.sampleBounds i).norm_fderiv2_gradient_le x hx_mem)
       have hLu : ‖fderiv ℝ (fderiv ℝ (gradient (fi i))) x (per i) (per i) -
             fderiv ℝ (fderiv ℝ (gradient (fi i))) (Φ x) (per i) (per i)‖ ≤
-          (ssb.sampleBounds i).bound_d4f * ‖x - Φ x‖ := by
+          (ssb.sampleBounds i).boundD4f * ‖x - Φ x‖ := by
         let D := fderiv ℝ (fderiv ℝ (gradient (fi i))) x -
           fderiv ℝ (fderiv ℝ (gradient (fi i))) (Φ x)
         exact (D.le_opNorm₂ (per i) (per i)).trans (by
@@ -1068,7 +1069,7 @@ theorem sam_trace_gradient_expectation
           inv_mul_cancel_left₀ hn_ne]; ring
   have hstep3 :
       ‖term_Star_per - term_Star_u‖ ≤
-        ssb.bound_du * L2 * (Module.finrank ℝ E : ℝ) * ρ ^ 2 * ‖x - Φ x‖ := by
+        ssb.boundDu * L2 * (Module.finrank ℝ E : ℝ) * ρ ^ 2 * ‖x - Φ x‖ := by
     dsimp only [term_Star_per, term_Star_u]
     rw [← smul_sub, ← smul_sub, ← Finset.sum_sub_distrib, norm_smul, norm_smul,
       Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (inv_nonneg.mpr hn_pos_real.le)]
@@ -1076,7 +1077,7 @@ theorem sam_trace_gradient_expectation
         ‖fderiv ℝ Φ (Φ x) (fderiv ℝ (fderiv ℝ (gradient (fi i))) (Φ x) (per i) (per i)) -
             fderiv ℝ Φ (Φ x)
               (fderiv ℝ (fderiv ℝ (gradient (fi i))) (Φ x) (uStar i) (uStar i))‖ ≤
-          2 * ssb.bound_du * L2 * ‖x - Φ x‖ := fun i ↦ by
+          2 * ssb.boundDu * L2 * ‖x - Φ x‖ := fun i ↦ by
       let ci : ℝ := deriv (fun w ↦ ell w (y i)) (p i x)
       have hgfi : gradient (fi i) x = ci • gradient (p i) x :=
         gradient_fi_eq_deriv_smul her
@@ -1101,7 +1102,7 @@ theorem sam_trace_gradient_expectation
         rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg _)),
           inv_mul_cancel₀ (norm_ne_zero_iff.mpr (her.gradient_p_ne_zero (Φ x) hxStar i))]
       have hBi_norm : ‖Bi (ux i) (ux i) - Bi (uStar i) (uStar i)‖ ≤
-          2 * (ssb.sampleBounds i).bound_d3f * ‖ux i - uStar i‖ := by
+          2 * (ssb.sampleBounds i).boundD3f * ‖ux i - uStar i‖ := by
         have hdiff : Bi (ux i) (ux i) - Bi (uStar i) (uStar i) =
             Bi (ux i - uStar i) (ux i) + Bi (uStar i) (ux i - uStar i) := by
           simp [map_sub, sub_apply]
@@ -1109,35 +1110,35 @@ theorem sam_trace_gradient_expectation
           simpa [hux_norm] using Bi.le_opNorm₂ (ux i - uStar i) (ux i)
         have h2 : ‖Bi (uStar i) (ux i - uStar i)‖ ≤ ‖Bi‖ * ‖ux i - uStar i‖ := by
           simpa [huStar_norm] using Bi.le_opNorm₂ (uStar i) (ux i - uStar i)
-        have hBi_op : ‖Bi‖ ≤ (ssb.sampleBounds i).bound_d3f :=
+        have hBi_op : ‖Bi‖ ≤ (ssb.sampleBounds i).boundD3f :=
           (ssb.sampleBounds i).norm_fderiv2_gradient_le (Φ x) hxStar_mem
         rw [hdiff]
         exact (norm_add_le _ _).trans (by
           linarith [mul_le_mul_of_nonneg_right hBi_op (norm_nonneg (ux i - uStar i))])
-      have hL2_i : sb.bound_dPhi * (ssb.sampleBounds i).bound_d3f ≤ L2 := hL2_le i
+      have hL2_i : sb.boundDPhi * (ssb.sampleBounds i).boundD3f ≤ L2 := hL2_le i
       have hL2_nn : 0 ≤ L2 :=
         (mul_nonneg sb.bound_dPhi_pos.le (ssb.sampleBounds i).bound_d3f_pos.le).trans hL2_i
-      have hu_lip_i : ‖ux i - uStar i‖ ≤ ssb.bound_du * ‖x - Φ x‖ :=
+      have hu_lip_i : ‖ux i - uStar i‖ ≤ ssb.boundDu * ‖x - Φ x‖ :=
         norm_unitGrad_p_sub_le hnb ssb hx_mem hx_dist i
       rw [show fderiv ℝ (fderiv ℝ (gradient (fi i))) (Φ x) = Bi from rfl, hBi_eq, ← map_sub]
       calc
         ‖fderiv ℝ Φ (Φ x) (Bi (ux i) (ux i) - Bi (uStar i) (uStar i))‖
             ≤ ‖fderiv ℝ Φ (Φ x)‖ * ‖Bi (ux i) (ux i) - Bi (uStar i) (uStar i)‖ :=
           ContinuousLinearMap.le_opNorm _ _
-        _ ≤ sb.bound_dPhi * (2 * (ssb.sampleBounds i).bound_d3f * ‖ux i - uStar i‖) :=
+        _ ≤ sb.boundDPhi * (2 * (ssb.sampleBounds i).boundD3f * ‖ux i - uStar i‖) :=
           mul_le_mul (sb.norm_fderiv_Phi_le (Φ x) hxStar_mem) hBi_norm (norm_nonneg _)
             sb.bound_dPhi_pos.le
         _ ≤ 2 * L2 * ‖ux i - uStar i‖ := by
-          have : sb.bound_dPhi * (2 * (ssb.sampleBounds i).bound_d3f * ‖ux i - uStar i‖) =
-              2 * (sb.bound_dPhi * (ssb.sampleBounds i).bound_d3f) * ‖ux i - uStar i‖ := by ring
+          have : sb.boundDPhi * (2 * (ssb.sampleBounds i).boundD3f * ‖ux i - uStar i‖) =
+              2 * (sb.boundDPhi * (ssb.sampleBounds i).boundD3f) * ‖ux i - uStar i‖ := by ring
           rw [this]; gcongr
-        _ ≤ 2 * L2 * (ssb.bound_du * ‖x - Φ x‖) :=
+        _ ≤ 2 * L2 * (ssb.boundDu * ‖x - Φ x‖) :=
           mul_le_mul_of_nonneg_left hu_lip_i (by positivity)
-        _ = 2 * ssb.bound_du * L2 * ‖x - Φ x‖ := by ring
+        _ = 2 * ssb.boundDu * L2 * ‖x - Φ x‖ := by ring
     have hL2_nn : 0 ≤ L2 :=
       (mul_nonneg sb.bound_dPhi_pos.le (ssb.sampleBounds ⟨0, her.n_pos⟩).bound_d3f_pos.le).trans
         (hL2_le ⟨0, her.n_pos⟩)
-    have hdu_nn : 0 ≤ ssb.bound_du := ssb.bound_du_pos.le
+    have hdu_nn : 0 ≤ ssb.boundDu := ssb.bound_du_pos.le
     have hd_ge_one : (1 : ℝ) ≤ Module.finrank ℝ E :=
       Nat.one_le_cast.mpr (Module.finrank_pos (R := ℝ) (M := E))
     calc
@@ -1146,12 +1147,12 @@ theorem sam_trace_gradient_expectation
               (fderiv ℝ (fderiv ℝ (gradient (fi i))) (Φ x) (per i) (per i)) -
             fderiv ℝ Φ (Φ x)
               (fderiv ℝ (fderiv ℝ (gradient (fi i))) (Φ x) (uStar i) (uStar i)))‖)
-          ≤ (1 / 2) * ρ ^ 2 * ((n : ℝ)⁻¹ * ∑ _i : Fin n, (2 * ssb.bound_du * L2 * ‖x - Φ x‖)) := by
+          ≤ (1 / 2) * ρ ^ 2 * ((n : ℝ)⁻¹ * ∑ _i : Fin n, (2 * ssb.boundDu * L2 * ‖x - Φ x‖)) := by
         gcongr; exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ hdir_le i)
-      _ = ssb.bound_du * L2 * 1 * ρ ^ 2 * ‖x - Φ x‖ := by
+      _ = ssb.boundDu * L2 * 1 * ρ ^ 2 * ‖x - Φ x‖ := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
           inv_mul_cancel_left₀ hn_ne]; ring
-      _ ≤ ssb.bound_du * L2 * (Module.finrank ℝ E : ℝ) * ρ ^ 2 * ‖x - Φ x‖ := by gcongr
+      _ ≤ ssb.boundDu * L2 * (Module.finrank ℝ E : ℝ) * ρ ^ 2 * ‖x - Φ x‖ := by gcongr
   have hstep4 : term_Star_u =
       ((1 / 2) * (Module.finrank ℝ E : ℝ) * ρ ^ 2) •
         fderiv ℝ Φ (Φ x) (gradient (normalizedHessianTrace f) (Φ x)) := by

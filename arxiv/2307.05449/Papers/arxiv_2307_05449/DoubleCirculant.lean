@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zohreh Aliabadi, Cem Güneri, Tekgül
    Kalaycı, "On the hull and complementarity of one generator quasi-cyclic codes and
-   four-circulant codes", arXiv:2307.05449 (v1), https://arxiv.org/abs/2307.05449. Original
+   four-circulant codes", arXiv:2307.05449 (v2), https://arxiv.org/abs/2307.05449. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,14 +12,15 @@ module
 -/
 
 public import Papers.arxiv_2307_05449.OneGeneratorLCP
+import Papers.arxiv_2307_05449.Example3_8MinDist
 import Mathlib.FieldTheory.Finite.Basic
 
 /-!
-# Section 3 (Part 2): Double-Circulant Codes (`arXiv:2307.05449v1`)
+# Section 3 (Part 2): Double-Circulant Codes (`arXiv:2307.05449v2`)
 
 This module formalizes the second part of Section 3 of Zohreh Aliabadi,
 Cem Güneri, and Tekgül Kalaycı, *"On the hull and complementarity of one generator quasi-cyclic
-codes and four-circulant codes"* (`arXiv:2307.05449v1`):
+codes and four-circulant codes"* (`arXiv:2307.05449v2`):
 
 1. **Double-circulant (DC) codes (`C = ⟨(1, a(x))⟩ ⊆ R_m^2`)**:
    - `doubleCirculantCode`, `isQCCode_doubleCirculantCode`
@@ -46,17 +47,17 @@ codes and four-circulant codes"* (`arXiv:2307.05449v1`):
      `Even (Fintype.card F) ∨ Fintype.card F % 4 = 1`.
 3. **Example 3.8 and Tables 3–5 (`Section 3, pp. 6–8`)**:
    - **Example 3.8 (Part 1, `q = 4, m = 9`)** (`example3_8_q4_m9`): factorization of `x^9 - 1`,
-     reciprocal pairs `(x + α, x + α²)` and `(x³ + α, x³ + α²)`, and even hull dimensions `2` and
-     `6` for the two `[18, 9]_4` double-circulant codes of Example 3.8.
+     reciprocal pairs `(x + α, x + α²)` and `(x³ + α, x³ + α²)`, even hull dimensions `2` and
+     `6`, and minimum Hamming distances `7` and `7` for the two `[18, 9, 7]_4` DC codes.
    - **Example 3.8 (Part 2, `q = 5, m = 8`)** (`example3_8_q5_m8`): factorization of `x^8 - 1`,
-     self-reciprocal and reciprocal-pair factors, and even hull dimensions `2` and `4` for the two
-     `[16, 8]_5` double-circulant codes of Example 3.8.
+     self-reciprocal and reciprocal-pair factors, even hull dimensions `2` and `4`, and minimum
+     Hamming distances `7` and `6` for the `[16, 8, 7]_5` and `[16, 8, 6]_5` DC codes.
    - Verified witnesses from Tables 3, 4, and 5 (`table3_m4_ternary_isLCP`,
      `table4_m3_binary_hullDim_one`, `table5_m4_quinary_hullDim_one`) and even hull dimension over
      `𝔽₃` (`even_hullDim_doubleCirculantCode_zmod3`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_05449
 
@@ -110,7 +111,7 @@ theorem isMaximalOneGenQC_doubleCirculant (m : ℕ) [NeZero m] (a : F[X]) :
 @[simp]
 theorem finrank_doubleCirculantCode (m : ℕ) [NeZero m] (a : F[X]) :
     Module.finrank F (doubleCirculantCode m a) = m :=
-  isMaximalOneGenQC_doubleCirculant m a
+  (isMaximalOneGenQC_def m (![1, a] : Fin 2 → F[X])).mp (isMaximalOneGenQC_doubleCirculant m a)
 
 /-- The hull polynomial of `doubleCirculantCode m a` is `1 + a(x) a(x^{m-1})`. -/
 @[simp]
@@ -208,7 +209,7 @@ theorem isSelfReciprocal_dcHullGcd (m : ℕ) [NeZero m] (a : F[X]) :
     exact hlc.symm
   have hq1 : q = 1 := Polynomial.eq_one_of_monic_natDegree_zero hq_mon hdeg_q
   rw [hq1, mul_one] at hq
-  exact hq.symm
+  exact (isSelfReciprocal_def u).mpr hq.symm
 
 end DoubleCirculantBasic
 
@@ -580,7 +581,7 @@ theorem exists_sq_eq_neg_one_iff_even_card_or_mod_four_eq_one :
         obtain ⟨r, hr⟩ := hev_k
         rw [hr, ← two_mul, pow_mul, neg_one_sq, one_pow]
 
-/-- **Theorem 3.7(ii) (`\label{1dIMHULLDC}`, `arXiv:2307.05449v1`, Section 3, p. 5)**:
+/-- **Theorem 3.7(ii) (`arXiv:2307.05449v2`, Section 3, p. 5)**:
 Let `C = ⟨(1, a(x))⟩ ⊆ R_m^2` be a double-circulant code of length `2m` over a finite field `F` of
 cardinality `q`. If `h(C)` is odd, then `q` is even or `q ≡ 1 (mod 4)`. -/
 theorem odd_hullDim_doubleCirculantCode_imp (m : ℕ) [NeZero m] (a : F[X])
@@ -591,7 +592,7 @@ theorem odd_hullDim_doubleCirculantCode_imp (m : ℕ) [NeZero m] (a : F[X])
   · exact ⟨a.eval 1, h1⟩
   · exact ⟨a.eval (-1), hm1⟩
 
-/-- **Theorem 3.7(i) (`\label{1dIMHULLDC}`, `arXiv:2307.05449v1`, Section 3, p. 5)**:
+/-- **Theorem 3.7(i) (`arXiv:2307.05449v2`, Section 3, p. 5)**:
 Under the standing assumption `(m : F) ≠ 0` (`gcd(m, q) = 1`), there exists a double-circulant
 code `C = ⟨(1, a(x))⟩ ⊆ R_m^2` of length `2m` over `F` with `h(C) = 1` if and only if
 `Even (Fintype.card F) ∨ Fintype.card F % 4 = 1`. -/
@@ -613,15 +614,17 @@ end Theorem3_7
 
 section Example3_8
 
-/-- **Example 3.8 (Part 1 — `q = 4, m = 9`, `arXiv:2307.05449v1`, Section 3, p. 8)**:
+/-- **Example 3.8 (Part 1 — `q = 4, m = 9`, `arXiv:2307.05449v2`, Section 3, p. 8)**:
 Over any field `F` of characteristic `2` (`(2 : F) = 0`) containing a primitive element `α` of `𝔽₄`
 (`α ^ 2 + α + 1 = 0`), for `m = 9`:
 1. `X ^ 9 - 1 = (X + 1) (X + C α) (X + C (α ^ 2)) (X ^ 3 + C α) (X ^ 3 + C (α ^ 2))`.
-2. For `a₁(X) = C (α ^ 2) X^8 + C (α ^ 2) X^7 + C (α ^ 2) X^6 + X^3 + X + 1`, the `[18, 9]`
-   double-circulant code `doubleCirculantCode 9 a₁` has even hull dimension `2`.
+2. For `a₁(X) = C (α ^ 2) X^8 + C (α ^ 2) X^7 + C (α ^ 2) X^6 + X^3 + X + 1`, the `[18, 9, 7]_4`
+   double-circulant code `doubleCirculantCode 9 a₁` has even hull dimension `2` and minimum
+   Hamming distance `7`.
 3. For `a₂(X) = X^7 + X^6 + X^5 + C α X^4 + C (α ^ 2) X^3 + C (α ^ 2) X^2 + C α X + C (α ^ 2)`,
-   the `[18, 9]` double-circulant code `doubleCirculantCode 9 a₂` has even hull dimension `6`. -/
-theorem example3_8_q4_m9 {F : Type*} [Field F] (h2F : (2 : F) = 0) {α : F}
+   the `[18, 9, 7]_4` double-circulant code `doubleCirculantCode 9 a₂` has even hull dimension `6`
+   and minimum Hamming distance `7`. -/
+theorem example3_8_q4_m9 {F : Type*} [Field F] [DecidableEq F] (h2F : (2 : F) = 0) {α : F}
     (hαF : α ^ 2 + α + 1 = 0) :
     let a₁ : F[X] := C (α ^ 2) * X ^ 8 + C (α ^ 2) * X ^ 7 + C (α ^ 2) * X ^ 6 + X ^ 3 + X + 1
     let a₂ : F[X] := X ^ 7 + X ^ 6 + X ^ 5 + C α * X ^ 4 + C (α ^ 2) * X ^ 3 +
@@ -629,7 +632,9 @@ theorem example3_8_q4_m9 {F : Type*} [Field F] (h2F : (2 : F) = 0) {α : F}
     (X ^ 9 - 1 : F[X]) =
       (X + 1) * (X + C α) * (X + C (α ^ 2)) * (X ^ 3 + C α) * (X ^ 3 + C (α ^ 2)) ∧
       (doubleCirculantCode 9 a₁).hullDim = 2 ∧
-      (doubleCirculantCode 9 a₂).hullDim = 6 := by
+      (doubleCirculantCode 9 a₂).hullDim = 6 ∧
+      (doubleCirculantCode 9 a₁ : Set (Fin 9 × Fin 2 → F)).hammingMinDist = 7 ∧
+      (doubleCirculantCode 9 a₂ : Set (Fin 9 × Fin 2 → F)).hammingMinDist = 7 := by
   intro a₁ a₂
   have h2 : (2 : F[X]) = 0 := by
     rw [← C_ofNat, h2F, map_zero]
@@ -792,24 +797,26 @@ theorem example3_8_q4_m9 {F : Type*} [Field F] (h2F : (2 : F) = 0) {α : F}
       ⟨X ^ 3 - 1, by ring⟩ hbez₂
   have hhull₂ : (doubleCirculantCode 9 a₂).hullDim = 6 := by
     rw [hullDim_doubleCirculantCode, hu₂, hdeg_g2]
-  exact ⟨hxm, hhull₁, hhull₂⟩
+  exact ⟨hxm, hhull₁, hhull₂, example3_8_q4_a1_minDist h2F hαF, example3_8_q4_a2_minDist h2F hαF⟩
 
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
 
-/-- **Example 3.8 (Part 2 — `q = 5, m = 8`, `arXiv:2307.05449v1`, Section 3, p. 8)**:
+/-- **Example 3.8 (Part 2 — `q = 5, m = 8`, `arXiv:2307.05449v2`, Section 3, p. 8)**:
 Over `𝔽₅` (`ZMod 5`), for `m = 8`:
 1. `X ^ 8 - 1 = (X + 1) (X + 2) (X + 3) (X + 4) (X ^ 2 + 2) (X ^ 2 + 3)`.
-2. For `a₁(X) = 4 X^7 + 4 X^6 + X^3 + 4 X^2 + 3 X + 2`, the `[16, 8]_5` double-circulant code
-   `doubleCirculantCode 8 a₁` has even hull dimension `2`.
-3. For `a₂(X) = 4 X^7 + 4 X^6 + 4 X^5 + 2 X^3 + 4`, the `[16, 8]_5` double-circulant code
-   `doubleCirculantCode 8 a₂` has even hull dimension `4`. -/
+2. For `a₁(X) = 4 X^7 + 4 X^6 + X^3 + 4 X^2 + 3 X + 2`, the `[16, 8, 7]_5` double-circulant code
+   `doubleCirculantCode 8 a₁` has even hull dimension `2` and minimum Hamming distance `7`.
+3. For `a₂(X) = 4 X^7 + 4 X^6 + 4 X^5 + 2 X^3 + 4`, the `[16, 8, 6]_5` double-circulant code
+   `doubleCirculantCode 8 a₂` has even hull dimension `4` and minimum Hamming distance `6`. -/
 theorem example3_8_q5_m8 :
     let a₁ : (ZMod 5)[X] := 4 * X ^ 7 + 4 * X ^ 6 + X ^ 3 + 4 * X ^ 2 + 3 * X + 2
     let a₂ : (ZMod 5)[X] := 4 * X ^ 7 + 4 * X ^ 6 + 4 * X ^ 5 + 2 * X ^ 3 + 4
     (X ^ 8 - 1 : (ZMod 5)[X]) =
       (X + 1) * (X + 2) * (X + 3) * (X + 4) * (X ^ 2 + 2) * (X ^ 2 + 3) ∧
       (doubleCirculantCode 8 a₁).hullDim = 2 ∧
-      (doubleCirculantCode 8 a₂).hullDim = 4 := by
+      (doubleCirculantCode 8 a₂).hullDim = 4 ∧
+      (doubleCirculantCode 8 a₁ : Set (Fin 8 × Fin 2 → ZMod 5)).hammingMinDist = 7 ∧
+      (doubleCirculantCode 8 a₂ : Set (Fin 8 × Fin 2 → ZMod 5)).hammingMinDist = 6 := by
   intro a₁ a₂
   have h5 : (5 : (ZMod 5)[X]) = 0 := by
     simpa using (CharP.cast_eq_zero (ZMod 5)[X] 5)
@@ -897,9 +904,9 @@ theorem example3_8_q5_m8 :
       ⟨X ^ 4 + 1, by linear_combination -(X ^ 4 + 1) * h5⟩ hbez₂
   have hhull₂ : (doubleCirculantCode 8 a₂).hullDim = 4 := by
     rw [hullDim_doubleCirculantCode, hu₂, hdeg_g2]
-  exact ⟨hxm, hhull₁, hhull₂⟩
+  exact ⟨hxm, hhull₁, hhull₂, example3_8_q5_a1_minDist, example3_8_q5_a2_minDist⟩
 
-/-- **Table 3 Witness (`\label{tab:table-8}`, `arXiv:2307.05449v1`, Section 3, p. 6)**:
+/-- **Table 3 Witness (`arXiv:2307.05449v2`, Section 3, p. 6)**:
 Over `𝔽₃` (`ZMod 3`), for `m = 4`, `a(X) = X^3 + 2 X + 1`, and
 `b(X) = -a(X^3) mod (X^4 - 1) = X^3 + 2 X + 2`, the double-circulant codes
 `doubleCirculantCode 4 a` and `doubleCirculantCode 4 b` form an LCP. -/
@@ -915,7 +922,7 @@ theorem table3_m4_ternary_isLCP :
   exact Polynomial.eq_one_of_monic_natDegree_zero (monic_gcdWithXMPowSubOne 1)
     (Polynomial.natDegree_eq_zero_of_isUnit (isUnit_iff_dvd_one.mpr hd))
 
-/-- **Table 4 Witness (`\label{BIN1HULLDC}`, `arXiv:2307.05449v1`, Section 3, p. 7)**:
+/-- **Table 4 Witness (`arXiv:2307.05449v2`, Section 3, p. 7)**:
 Over `𝔽₂` (`ZMod 2`), for `m = 3` and `a(X) = X^2 + X + 1`, the binary double-circulant code
 `doubleCirculantCode 3 a` of length `6` has hull dimension `1`. -/
 theorem table4_m3_binary_hullDim_one :
@@ -946,7 +953,7 @@ theorem table4_m3_binary_hullDim_one :
       ⟨X ^ 2 + X + 1, by ring⟩ hbez
   rw [hullDim_doubleCirculantCode, hu, hdeg_x1]
 
-/-- **Table 5 Witness (`\label{QUI1HULLDC}`, `arXiv:2307.05449v1`, Section 3, p. 7)**:
+/-- **Table 5 Witness (`arXiv:2307.05449v2`, Section 3, p. 7)**:
 Over `𝔽₅` (`ZMod 5`), for `m = 4` and `a(X) = X^3 + X^2 + 3 X + 3`, the quinary double-circulant
 code `doubleCirculantCode 4 a` of length `8` has hull dimension `1`. -/
 theorem table5_m4_quinary_hullDim_one :

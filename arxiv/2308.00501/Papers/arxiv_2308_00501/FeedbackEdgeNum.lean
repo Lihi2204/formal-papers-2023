@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,19 +21,18 @@ import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Linarith
 
 /-!
-# Section 6: Feedback Edge Number Cyclomatic Formula & Surgery Invariance
+# Section 6: Feedback Edge Number Surgery Invariance
 
-Establishes the cyclomatic identity `feedbackEdgeNum G + |V| = |E| + ω(G)` on finite simple graphs
-together with isomorphism invariance, induced-subgraph monotonicity, and exact invariance under
-path replacement (`pathReplaceGraph`) and leaf attachment (`leafGadgetGraph`).
+Establishes induced-subgraph monotonicity (`fesNum_induce_le`), leaf-gadget invariance
+(`fesNum_leafGadgetGraph_eq`), and path-replacement invariance (`fesNum_pathReplaceGraph_eq`) for
+`PaperLib`'s `SimpleGraph.fesNum` (reusing `SimpleGraph.fesNum_add_card_verts` and
+`SimpleGraph.Iso.fesNum_eq` from `PaperLib.Combinatorics.SimpleGraph.TwoCoreExt`).
 
 ## Main results
 
-* `Papers.«arxiv-2308.00501».feedbackEdgeNum_add_card_verts`: `fen(G) + |V| = |E| + ω(G)`.
-* `Papers.«arxiv-2308.00501».Iso.feedbackEdgeNum_eq`: isomorphism invariance.
-* `Papers.«arxiv-2308.00501».feedbackEdgeNum_induce_le`: induced-subgraph monotonicity.
-* `Papers.«arxiv-2308.00501».feedbackEdgeNum_leafGadgetGraph_eq`: leaf-gadget invariance.
-* `Papers.«arxiv-2308.00501».feedbackEdgeNum_pathReplaceGraph_eq`: path-replacement invariance.
+* `Papers.«arxiv-2308.00501».fesNum_induce_le`: induced-subgraph monotonicity.
+* `Papers.«arxiv-2308.00501».fesNum_leafGadgetGraph_eq`: leaf-gadget invariance.
+* `Papers.«arxiv-2308.00501».fesNum_pathReplaceGraph_eq`: path-replacement invariance.
 -/
 
 public section
@@ -44,183 +43,16 @@ open SimpleGraph
 
 variable {V W : Type*}
 
-/-! ### Exact identification `feedbackEdgeNum G = G.cyclomaticNumber` -/
+/-! ### Induced-subgraph, leaf-gadget, and path-replacement invariance of `SimpleGraph.fesNum` -/
 
-/-- Every finite simple graph has a finite feedback edge set (namely `G.edgeFinset`). -/
-private lemma feedbackEdgeNum_nonempty [Finite V] (G : SimpleGraph V) :
-    ({ k : ℕ | ∃ F : Finset (Sym2 V),
-      IsFeedbackEdgeSet G (F : Set (Sym2 V)) ∧ F.card = k }).Nonempty := by
-  classical
-  let _ : Fintype V := Fintype.ofFinite V
-  refine ⟨G.edgeFinset.card, G.edgeFinset, isFeedbackEdgeSet_iff.mpr ⟨by simp [G.coe_edgeFinset],
-    ?_⟩, rfl⟩
-  have hbot : G.deleteEdges (G.edgeFinset : Set (Sym2 V)) = ⊥ := by
-    ext u v
-    simp only [deleteEdges_adj, bot_adj, iff_false, not_and, not_not, Finset.mem_coe,
-      mem_edgeFinset, mem_edgeSet]
-    exact fun h => h
-  rw [hbot]; exact isAcyclic_bot
-
-/-- `feedbackEdgeNum G` is attained by a finite feedback edge set `F`. -/
-theorem feedbackEdgeNum_attained [Finite V] (G : SimpleGraph V) :
-    ∃ F : Finset (Sym2 V), IsFeedbackEdgeSet G (F : Set (Sym2 V)) ∧ F.card = feedbackEdgeNum G := by
-  rw [feedbackEdgeNum_eq]
-  exact Nat.sInf_mem (feedbackEdgeNum_nonempty G)
-
-/-- Every finite feedback edge set has cardinality at least `feedbackEdgeNum G`. -/
-theorem feedbackEdgeNum_le_card {G : SimpleGraph V} {F : Finset (Sym2 V)}
-    (hF : IsFeedbackEdgeSet G (F : Set (Sym2 V))) : feedbackEdgeNum G ≤ F.card := by
-  rw [feedbackEdgeNum_eq]
-  exact Nat.sInf_le ⟨F, hF, rfl⟩
-
-/-- Fundamental cyclomatic identity: `feedbackEdgeNum G + |V| = |E| + ω(G)`. -/
-theorem feedbackEdgeNum_add_card_verts [Fintype V] (G : SimpleGraph V) [Fintype G.edgeSet] :
-    feedbackEdgeNum G + Fintype.card V = G.edgeFinset.card + Nat.card G.ConnectedComponent := by
-  classical
-  apply le_antisymm
-  · -- Upper bound by strong induction on `n = G.edgeFinset.card`.
-    suffices ∀ n : ℕ, ∀ (H : SimpleGraph V) [Fintype H.edgeSet],
-        H.edgeFinset.card = n →
-        feedbackEdgeNum H + Fintype.card V ≤ H.edgeFinset.card + Nat.card H.ConnectedComponent from
-      this _ G rfl
-    intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      intro H _ hn
-      by_cases hAcyc : H.IsAcyclic
-      · have hF : IsFeedbackEdgeSet H ((∅ : Finset (Sym2 V)) : Set (Sym2 V)) := by
-          refine isFeedbackEdgeSet_iff.mpr ⟨by simp, ?_⟩
-          simpa using hAcyc
-        have hfen0 : feedbackEdgeNum H ≤ 0 := (feedbackEdgeNum_le_card hF).trans (by simp)
-        have h1 := hAcyc.ncard_edgeSet_add_card_connectedComponent
-        rw [← H.coe_edgeFinset, Set.ncard_coe_finset, Nat.card_eq_fintype_card (α := V)] at h1
-        omega
-      · unfold SimpleGraph.IsAcyclic at hAcyc
-        push Not at hAcyc
-        obtain ⟨v, c, hc⟩ := hAcyc
-        have henil : c.edges ≠ [] := by simp [hc.not_nil]
-        obtain ⟨e, hemem⟩ := List.exists_mem_of_ne_nil c.edges henil
-        have heH : e ∈ H.edgeSet := c.edges_subset_edgeSet hemem
-        have hnb : ¬ H.IsBridge e := fun hbr => hbr.notMem_edges_of_isCycle hc hemem
-        -- Deleting a non-bridge edge `e = s(a, b)` preserves reachability & connected components!
-        obtain ⟨a, b, rfl⟩ : ∃ a b : V, e = s(a, b) := by
-          induction e using Sym2.ind with | _ a b => exact ⟨a, b, rfl⟩
-        have hreach_ab : (H.deleteEdges {s(a, b)}).Reachable a b := by
-          rw [isBridge_iff] at hnb
-          push Not at hnb
-          exact hnb
-        have hreach_eq : ∀ x y : V, (H.deleteEdges {s(a, b)}).Reachable x y ↔ H.Reachable x y := by
-          intro x y
-          constructor
-          · exact fun h => h.mono (deleteEdges_le _)
-          · rintro ⟨w⟩
-            induction w with
-            | nil => rfl
-            | @cons u v' z huv _ ihw =>
-              have hstep : (H.deleteEdges {s(a, b)}).Reachable u v' := by
-                by_cases heq : s(u, v') = s(a, b)
-                · rw [Sym2.eq_iff] at heq
-                  rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-                  · exact hreach_ab
-                  · exact hreach_ab.symm
-                · exact (deleteEdges_adj.mpr ⟨huv, heq⟩).reachable
-              exact hstep.trans ihw
-        have hcc_eq : Nat.card (H.deleteEdges {s(a, b)}).ConnectedComponent =
-            Nat.card H.ConnectedComponent := by
-          refine Nat.card_congr
-            { toFun := ConnectedComponent.map (Hom.ofLE (deleteEdges_le _))
-              invFun := Quot.lift (fun x => (H.deleteEdges {s(a, b)}).connectedComponentMk x)
-                (fun x y hxy => ConnectedComponent.sound ((hreach_eq x y).mpr hxy))
-              left_inv := fun c => c.ind fun x => rfl
-              right_inv := fun c => c.ind fun x => rfl }
-        have hedge_del : (H.deleteEdges {s(a, b)}).edgeFinset = H.edgeFinset.erase s(a, b) := by
-          ext x; simp [edgeSet_deleteEdges, and_comm]
-        have he_mem_fin : s(a, b) ∈ H.edgeFinset := mem_edgeFinset.mpr heH
-        have hedge_card : (H.deleteEdges {s(a, b)}).edgeFinset.card + 1 = H.edgeFinset.card := by
-          rw [hedge_del]; exact Finset.card_erase_add_one he_mem_fin
-        have hlt : (H.deleteEdges {s(a, b)}).edgeFinset.card < n := by omega
-        have hih := ih _ hlt (H.deleteEdges {s(a, b)}) rfl
-        obtain ⟨F', hF', hF'card⟩ := feedbackEdgeNum_attained (H.deleteEdges {s(a, b)})
-        rw [isFeedbackEdgeSet_iff] at hF'
-        have hF : IsFeedbackEdgeSet H
-            ((insert s(a, b) F' : Finset (Sym2 V)) : Set (Sym2 V)) := by
-          refine isFeedbackEdgeSet_iff.mpr ⟨?_, ?_⟩
-          · intro x hx
-            simp only [Finset.coe_insert, Set.mem_insert_iff] at hx
-            rcases hx with rfl | hx'
-            · exact heH
-            · exact edgeSet_mono (deleteEdges_le {s(a, b)}) (hF'.1 hx')
-          · have hEq : H.deleteEdges ((insert s(a, b) F' : Finset (Sym2 V)) : Set (Sym2 V)) =
-                (H.deleteEdges {s(a, b)}).deleteEdges (F' : Set (Sym2 V)) := by
-              ext x y
-              simp only [deleteEdges_adj, Finset.coe_insert, Set.mem_insert_iff,
-                Set.mem_singleton_iff, not_or]
-              tauto
-            rw [hEq]; exact hF'.2
-        have hle := feedbackEdgeNum_le_card hF
-        have hcard_ins : (insert s(a, b) F').card ≤ F'.card + 1 := Finset.card_insert_le _ _
-        omega
-  · -- Lower bound: any feedback edge set `F` gives `(G - F)` acyclic, so `|E|-|F|+ω(G-F) = |V|`.
-    obtain ⟨F, hF, hFcard⟩ := feedbackEdgeNum_attained G
-    rw [isFeedbackEdgeSet_iff] at hF
-    have hAcyc := hF.2
-    have h1 := hAcyc.ncard_edgeSet_add_card_connectedComponent
-    rw [← (G.deleteEdges (F : Set (Sym2 V))).coe_edgeFinset, Set.ncard_coe_finset,
-      Nat.card_eq_fintype_card (α := V)] at h1
-    have hFsub : F ⊆ G.edgeFinset := fun e he => mem_edgeFinset.mpr (hF.1 he)
-    have hedge_del : (G.deleteEdges (F : Set (Sym2 V))).edgeFinset = G.edgeFinset \ F := by
-      ext e; simp
-    have hedge_card : (G.deleteEdges (F : Set (Sym2 V))).edgeFinset.card + F.card =
-        G.edgeFinset.card := by
-      rw [hedge_del]; exact Finset.card_sdiff_add_card_eq_card hFsub
-    have hcc_le : Nat.card G.ConnectedComponent ≤
-        Nat.card (G.deleteEdges (F : Set (Sym2 V))).ConnectedComponent := by
-      have hsurj := ConnectedComponent.surjective_map_ofLE
-        (deleteEdges_le (G := G) (F : Set (Sym2 V)))
-      have : Finite (G.deleteEdges (F : Set (Sym2 V))).ConnectedComponent :=
-        Finite.of_surjective _ (fun c => c.ind fun v => ⟨v, rfl⟩)
-      exact Nat.card_le_card_of_surjective _ hsurj
-    omega
-
-/-- Graph isomorphisms preserve `feedbackEdgeNum`. -/
-theorem Iso.feedbackEdgeNum_eq [Finite V] [Finite W] {G : SimpleGraph V} {H : SimpleGraph W}
-    (e : G ≃g H) :
-    feedbackEdgeNum G = feedbackEdgeNum H := by
-  classical
-  let _ : Fintype V := Fintype.ofFinite V
-  let _ : Fintype W := Fintype.ofFinite W
-  have h1 := feedbackEdgeNum_add_card_verts G
-  have h2 := feedbackEdgeNum_add_card_verts H
-  have hV : Fintype.card V = Fintype.card W := Fintype.card_congr e.toEquiv
-  have hE : G.edgeFinset.card = H.edgeFinset.card := by
-    rw [← Fintype.card_coe, ← Fintype.card_coe]
-    refine Fintype.card_congr
-      { toFun := fun ⟨x, hx⟩ => ⟨Sym2.map e x, mem_edgeFinset.mpr ?_⟩
-        invFun := fun ⟨y, hy⟩ => ⟨Sym2.map e.symm y, mem_edgeFinset.mpr ?_⟩
-        left_inv := fun ⟨x, _⟩ => Subtype.ext (by simp [Sym2.map_map])
-        right_inv := fun ⟨y, _⟩ => Subtype.ext (by simp [Sym2.map_map]) }
-    · induction x using Sym2.ind with
-      | _ u v =>
-        simpa [Sym2.map_mk, mem_edgeSet] using e.map_rel_iff.mpr (mem_edgeFinset.mp hx)
-    · induction y using Sym2.ind with
-      | _ u v =>
-        simpa [Sym2.map_mk, mem_edgeSet] using e.symm.map_rel_iff.mpr (mem_edgeFinset.mp hy)
-  have hCC : Nat.card G.ConnectedComponent = Nat.card H.ConnectedComponent := by
-    refine Nat.card_congr
-      { toFun := ConnectedComponent.map e.toHom
-        invFun := ConnectedComponent.map e.symm.toHom
-        left_inv := fun c => c.ind fun x => by simp
-        right_inv := fun c => c.ind fun y => by simp }
-  omega
-
-/-- Induced subgraphs never increase `feedbackEdgeNum`. -/
-theorem feedbackEdgeNum_induce_le [Finite V] (G : SimpleGraph V)
+/-- Induced subgraphs never increase `SimpleGraph.fesNum`. -/
+theorem fesNum_induce_le [Finite V] (G : SimpleGraph V)
     (S : Set V) :
-    feedbackEdgeNum (G.induce S) ≤ feedbackEdgeNum G := by
+    SimpleGraph.fesNum (G.induce S) ≤ SimpleGraph.fesNum G := by
   classical
   let _ : Fintype V := Fintype.ofFinite V
-  obtain ⟨F, hF, hFcard⟩ := feedbackEdgeNum_attained G
-  rw [isFeedbackEdgeSet_iff] at hF
+  obtain ⟨F, hF, hFcard⟩ := SimpleGraph.exists_finset_isFeedbackEdgeSet_card_eq_fesNum G
+  rw [SimpleGraph.isFeedbackEdgeSet_iff] at hF
   let emb : Sym2 S ↪ Sym2 V := ⟨Sym2.map Subtype.val, Sym2.map.injective Subtype.val_injective⟩
   let F' : Finset (Sym2 S) := (F.preimage emb (fun _ _ _ _ h => emb.injective h)).filter
     fun e => e ∈ (G.induce S).edgeSet
@@ -228,8 +60,8 @@ theorem feedbackEdgeNum_induce_le [Finite V] (G : SimpleGraph V)
     (Finset.card_filter_le _ _).trans
       (Finset.card_le_card_of_injOn emb (fun _ hx => Finset.mem_preimage.mp hx)
         (fun _ _ _ _ h => emb.injective h))
-  have hF' : IsFeedbackEdgeSet (G.induce S) (F' : Set (Sym2 S)) := by
-    refine isFeedbackEdgeSet_iff.mpr ⟨fun e he => (Finset.mem_filter.mp he).2, ?_⟩
+  have hF' : SimpleGraph.IsFeedbackEdgeSet (G.induce S) (F' : Set (Sym2 S)) := by
+    refine SimpleGraph.isFeedbackEdgeSet_iff.mpr ⟨fun e he => (Finset.mem_filter.mp he).2, ?_⟩
     -- Embedding `(G.induce S).deleteEdges F'` into `G.deleteEdges F` via `Subtype.val`.
     let hom : ((G.induce S).deleteEdges (F' : Set (Sym2 S))) →g (G.deleteEdges (F : Set (Sym2 V)))
       :=
@@ -241,11 +73,12 @@ theorem feedbackEdgeNum_induce_le [Finite V] (G : SimpleGraph V)
     intro v c hc
     have hmap := hc.map (f := hom) Subtype.val_injective
     exact hF.2 _ hmap
-  exact (feedbackEdgeNum_le_card hF').trans (hcard.trans hFcard.le)
+  exact (SimpleGraph.fesNum_le_card_of_isFeedbackEdgeSet hF').trans (hcard.trans hFcard.le)
 
-/-- Attaching `w v` degree-1 leaves to each vertex `v` preserves `feedbackEdgeNum` identically. -/
-theorem feedbackEdgeNum_leafGadgetGraph_eq [Finite V] (G : SimpleGraph V) (w : V → ℕ) :
-    feedbackEdgeNum (leafGadgetGraph G w) = feedbackEdgeNum G := by
+/-- Attaching `w v` degree-1 leaves to each vertex `v` preserves `SimpleGraph.fesNum`
+identically. -/
+theorem fesNum_leafGadgetGraph_eq [Finite V] (G : SimpleGraph V) (w : V → ℕ) :
+    SimpleGraph.fesNum (leafGadgetGraph G w) = SimpleGraph.fesNum G := by
   classical
   let _ : Fintype V := Fintype.ofFinite V
   set G' := leafGadgetGraph G w
@@ -375,16 +208,16 @@ theorem feedbackEdgeNum_leafGadgetGraph_eq [Finite V] (G : SimpleGraph V) (w : V
           | inr lt =>
             exact ConnectedComponent.sound (leafGadgetGraph_adj_inl_inr.mpr rfl).reachable
         right_inv := fun c => c.ind fun v => rfl }
-  have h1 := feedbackEdgeNum_add_card_verts G'
-  have h2 := feedbackEdgeNum_add_card_verts G
+  have h1 := SimpleGraph.fesNum_add_card_verts G'
+  have h2 := SimpleGraph.fesNum_add_card_verts G
   omega
 
 /-- Replacing an inner-degree-2 path `p` (`5 ≤ ℓ`) by a path of length `ℓ'` (`5 ≤ ℓ'`) preserves
-`feedbackEdgeNum` (`feedbackEdgeNum G' = feedbackEdgeNum G`). -/
-theorem feedbackEdgeNum_pathReplaceGraph_eq [Finite V] {G : SimpleGraph V}
+`SimpleGraph.fesNum` (`SimpleGraph.fesNum G' = SimpleGraph.fesNum G`). -/
+theorem fesNum_pathReplaceGraph_eq [Finite V] {G : SimpleGraph V}
     {ℓ ℓ' : ℕ} {p : Fin ℓ ↪ V}
     (hp : IsInnerDegTwoPath G ℓ p) (hℓ' : 5 ≤ ℓ') :
-    feedbackEdgeNum (pathReplaceGraph G ℓ ℓ' hp.five_le hℓ' p) = feedbackEdgeNum G := by
+    SimpleGraph.fesNum (pathReplaceGraph G ℓ ℓ' hp.five_le hℓ' p) = SimpleGraph.fesNum G := by
   classical
   let _ : Fintype V := Fintype.ofFinite V
   obtain ⟨hℓ, hadj, hnbr⟩ := isInnerDegTwoPath_iff.mp hp
@@ -817,8 +650,58 @@ theorem feedbackEdgeNum_pathReplaceGraph_eq [Finite V] {G : SimpleGraph V}
           simp [ccToG, hv] }
   have hcc_eq : Nat.card G'.ConnectedComponent = Nat.card G.ConnectedComponent :=
     Nat.card_congr hccEquiv
-  have h1 := feedbackEdgeNum_add_card_verts G'
-  have h2 := feedbackEdgeNum_add_card_verts G
+  have h1 := SimpleGraph.fesNum_add_card_verts G'
+  have h2 := SimpleGraph.fesNum_add_card_verts G
   omega
+
+/-- `feedbackEdgeNum G` is attained by a finite feedback edge set `F`. -/
+theorem feedbackEdgeNum_attained [Finite V] (G : SimpleGraph V) :
+    ∃ F : Finset (Sym2 V),
+      Papers.arxiv_2308_00501.IsFeedbackEdgeSet G (F : Set (Sym2 V)) ∧
+        F.card = feedbackEdgeNum G :=
+  SimpleGraph.exists_finset_isFeedbackEdgeSet_card_eq_fesNum G
+
+/-- Every finite feedback edge set has cardinality at least `feedbackEdgeNum G`. -/
+theorem feedbackEdgeNum_le_card {G : SimpleGraph V} {F : Finset (Sym2 V)}
+    (hF : Papers.arxiv_2308_00501.IsFeedbackEdgeSet G (F : Set (Sym2 V))) :
+    feedbackEdgeNum G ≤ F.card :=
+  SimpleGraph.fesNum_le_card_of_isFeedbackEdgeSet hF
+
+/-- Fundamental cyclomatic identity: `feedbackEdgeNum G + |V| = |E| + ω(G)`. -/
+theorem feedbackEdgeNum_add_card_verts [Fintype V] (G : SimpleGraph V) [inst : Fintype G.edgeSet] :
+    feedbackEdgeNum G + Fintype.card V =
+      G.edgeFinset.card + Nat.card G.ConnectedComponent := by
+  classical
+  have h := SimpleGraph.fesNum_add_card_verts G
+  have hcard : (@SimpleGraph.edgeFinset V G inst).card =
+      (@SimpleGraph.edgeFinset V G G.fintypeEdgeSet).card := by
+    congr 2
+    exact Subsingleton.elim _ _
+  rw [hcard]
+  exact h
+
+/-- Graph isomorphisms preserve `feedbackEdgeNum`. -/
+theorem Iso.feedbackEdgeNum_eq {G : SimpleGraph V} {H : SimpleGraph W}
+    (e : G ≃g H) :
+    feedbackEdgeNum G = feedbackEdgeNum H :=
+  SimpleGraph.Iso.fesNum_eq e
+
+/-- Induced subgraphs never increase `feedbackEdgeNum`. -/
+theorem feedbackEdgeNum_induce_le [Finite V] (G : SimpleGraph V) (S : Set V) :
+    feedbackEdgeNum (G.induce S) ≤ feedbackEdgeNum G :=
+  fesNum_induce_le G S
+
+/-- Attaching `w v` degree-1 leaves to each vertex `v` preserves `feedbackEdgeNum` identically. -/
+theorem feedbackEdgeNum_leafGadgetGraph_eq [Finite V] (G : SimpleGraph V) (w : V → ℕ) :
+    feedbackEdgeNum (leafGadgetGraph G w) = feedbackEdgeNum G :=
+  fesNum_leafGadgetGraph_eq G w
+
+/-- Replacing an inner-degree-2 path `p` (`5 ≤ ℓ`) by a path of length `ℓ'` (`5 ≤ ℓ'`) preserves
+`feedbackEdgeNum` (`feedbackEdgeNum G' = feedbackEdgeNum G`). -/
+theorem feedbackEdgeNum_pathReplaceGraph_eq [Finite V] {G : SimpleGraph V}
+    {ℓ ℓ' : ℕ} {p : Fin ℓ ↪ V}
+    (hp : IsInnerDegTwoPath G ℓ p) (hℓ' : 5 ≤ ℓ') :
+    feedbackEdgeNum (pathReplaceGraph G ℓ ℓ' hp.five_le hℓ' p) = feedbackEdgeNum G :=
+  fesNum_pathReplaceGraph_eq hp hℓ'
 
 end Papers.arxiv_2308_00501

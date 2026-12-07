@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose Escorcia, Erwin Suazo, "On explicit
    soliton solutions and blow-up for coupled variable coefficient nonlinear Schr\"{o}dinger
-   equations", arXiv:2310.14440 (v1), https://arxiv.org/abs/2310.14440. Original paper copyright
+   equations", arXiv:2310.14440 (v2), https://arxiv.org/abs/2310.14440. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,19 +32,19 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 Formalizes the four explicit 1D variable-coefficient nonlinear Schrödinger (VCNLS) rogue wave
 examples via similarity reduction to Manakov rogue waves, under standard Lean axioms.
 ## Source correspondence
-- `main2.tex` (`arXiv:2310.14440v1`), Section 3.1: Subsections
+- `main2.tex` (`arXiv:2310.14440v2`), Section 3.1: Subsections
   3.1.1 (`\ref{Ex1a}`–`\ref{Ex1b}`, Figure `\ref{Fig1}`), 3.1.2 (`\ref{Ex2a}`–`\ref{Ex2b}`,
   Figure `\ref{Fig2}`), 3.1.3 (`\ref{Ex3a}`–`\ref{Ex3b}`, Figure `\ref{Fig3}`), and
   3.1.4 (`\ref{Ex4a}`–`\ref{Ex4b}`, Figure `\ref{Fig4}`).
 ## Formalization Notes
-1. Subsection 3.1.2 (`main2.tex`, lines 383–386, `arXiv:2310.14440v1`) writes
+1. Subsection 3.1.2 (`main2.tex`, lines 383–386, `arXiv:2310.14440v2`) writes
    `e^{\arccos(\cos t)}` instead of `(μ(t))^{-1/2} = e^t` (`μ(t) = e^{-2t}`): they agree on
    `[0, π]` (`ex2WavePaper_eq_apply_of_mem_Icc`), but the literal formula fails
    `\ref{Ex2a}`–`\ref{Ex2b}` at `x = 0, t = -1` for `d₂ = 1, q = -1`
    (`not_solvesVCNLS1D_ex2Paper_neg_one`), while `ex2Transform` solves it on `ℝ × ℝ`
    (`solvesVCNLS1D_ex2`).
 2. Subsection 3.1.4 (`\ref{Ex4a}`–`\ref{Ex4b}`, `main2.tex`, lines 434 and 437–440,
-   `arXiv:2310.14440v1`) states `h = 2 a / (\cosh θ - √2 \sinh θ)` (`λ = 2`, defocusing;
+   `arXiv:2310.14440v2`) states `h = 2 a / (\cosh θ - √2 \sinh θ)` (`λ = 2`, defocusing;
    `solvesVCNLS1D_ex4Paper_of_defocusing`) while substituting focusing `\ref{RWIIa}`–`\ref{RWIIb}`
    (`λ = -2`), which solves `h = -2 a / (\cosh θ - √2 \sinh θ)` (`solvesVCNLS1D_ex4`) and fails
    for the literal `h` (`not_solvesVCNLS1D_ex4Paper`). -/

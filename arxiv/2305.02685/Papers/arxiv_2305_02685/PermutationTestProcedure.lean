@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Ciszewski, Jakob Söhl, Ton Leenen,
    Bart van Trigt, Geurt Jongbloed, "Testing for no effect in regression problems: a permutation
-   approach", arXiv:2305.02685 (v1), https://arxiv.org/abs/2305.02685v1. Original paper copyright
+   approach", arXiv:2305.02685 (v3), https://arxiv.org/abs/2305.02685v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 
 Formalizes the permutation test algorithm, quantile rejection rule, finite-sample Type-I error
 bounds, and small-sample permutation exceedance phenomenon of Section 2.1–2.2 (`lines 160–167`
-and `350–386`) of Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2305.02685v1`):
+and `350–386`) of Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2305.02685v3`):
 
 - **Response-permutation action**: `permResponse` reindexes the response vector `y : Fin n → ℝ`
   by `τ : Equiv.Perm (Fin n)` while keeping predictors `x : Fin n → 𝒳` fixed, inducing a scoped
@@ -53,7 +53,7 @@ and `350–386`) of Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.02685v1`):
+- `main.tex` (`arXiv:2305.02685v3`):
   - Section 2.2, Steps 1–3 (`lines 350–355`): `permResponse`, `permRSquaredStat`,
     `exactPermRSquaredMeasure`, `mcPermRSquaredMeasure`, `exactPermQuantile`, `mcPermQuantile`,
     `exactPermQuantile_le_iff_strictTail_le`, `mcPermQuantile_le_iff_strictTail_le`,

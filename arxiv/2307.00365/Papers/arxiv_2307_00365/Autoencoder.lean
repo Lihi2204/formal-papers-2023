@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Zhang, Christof Schütte, "Understanding
    recent deep-learning techniques for identifying collective variables of molecular dynamics",
-   arXiv:2307.00365 (v1), https://arxiv.org/abs/2307.00365v1. Original paper copyright (c) 2023
+   arXiv:2307.00365 (v2), https://arxiv.org/abs/2307.00365v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,7 +36,7 @@ import TauCeti.Probability.Density
 
 Formalization under standard Lean axioms of the autoencoder and time-lagged autoencoder
 framework from Section 3 and the concrete two-dimensional molecular dynamics examples from Section 4
-of Zhang and Schütte (`arXiv:2307.00365v1`):
+of Zhang and Schütte (`arXiv:2307.00365v2`):
 
 1. **Standard empirical autoencoder loss and PCA orthogonal-projection connection**: empirical
    reconstruction error `aeLoss`, nonnegativity `aeLoss_nonneg`, orthogonal linear encoder
@@ -99,7 +99,7 @@ of Zhang and Schütte (`arXiv:2307.00365v1`):
 
 ## Source correspondence
 
-`draft.tex` (`arXiv:2307.00365v1`):
+`draft.tex` (`arXiv:2307.00365v2`):
 * Section 3:
   * Eqs. (19)–(20):
     `aeLoss`, `aeLoss_nonneg`, `linearEncoder`, `linearDecoder`, `aeLoss_linear_eq_proj`,

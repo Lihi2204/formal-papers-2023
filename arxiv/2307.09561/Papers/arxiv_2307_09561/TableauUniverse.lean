@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ineke van der Berg, Andrea De Domenico,
    Giuseppe Greco, Krishna B. Manoorkar, Alessandra Palmigiano, Mattia Panettiere,
-   "Non-distributive description logic", arXiv:2307.09561 (v1), https://arxiv.org/abs/2307.09561v1.
+   "Non-distributive description logic", arXiv:2307.09561 (v3), https://arxiv.org/abs/2307.09561v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,13 +37,13 @@ expansion inside the finite `tableauUniverse A` built in `Papers.arxiv_2307_0956
 
 ## Source correspondence
 
-- `samplepaper.tex` (`arXiv:2307.09561v1`), Section 4.1: Lemma 1
-  (`\label{lem:depth}`, `\eqref{eq:IH 1}`–`\eqref{eq:IH 3}`, lines 815–886).
+- `samplepaper.tex` (`arXiv:2307.09561v3`), Section 4.1: Lemma 1
+  (Eq. (2)–Eq. (4), lines 815–886).
 
 ## Formalization Notes
 
-- Proof-level note (no statement change): in the proof of Lemma 1 (`\label{lem:depth}`,
-  `samplepaper.tex` lines 882–884), line 882 writes $\Diamond_{\mathcal{D}}(x_C) =
+- Proof-level note (no statement change): in the proof of Lemma 1 (`samplepaper.tex`,
+  lines 882–884), line 882 writes $\Diamond_{\mathcal{D}}(x_C) =
   -\Diamond_{\mathcal{D}}(C)$ (whereas Definition 2 at line 701 defines
   $\Diamond_{\mathcal{D}}(x_C) = 0$) and line 883 writes a sign slip on $\Box_{\mathcal{D}}(x_C)$.
   Tracking exact option-valued depth debts (`boxDebt?`, `diaDebt?`) on constants rooted at

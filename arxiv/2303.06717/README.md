@@ -1,16 +1,18 @@
-# Tilings of Finite Subsets of $\mathbb{Z}^{d}$ With Tiles of Fixed Size (`arXiv:2303.06717v1`)
+# Tilings of Finite Subsets of $\mathbb{Z}^{d}$ With Tiles of Fixed Size (`arXiv:2303.06717v2`)
 
-Lean 4 formalization of Jesse Stern, *"On the Number of Distinct Tilings of Finite Subsets of $\mathbb{Z}^{d}$ With Tiles of Fixed Size"* (`arXiv:2303.06717v1`, 2023-03-12).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jesse Stern, *"On the Number of Distinct Tilings of Finite Subsets of $\mathbb{Z}^{d}$ With Tiles of Fixed Size"* (`arXiv:2303.06717v2`, 2023-03-12).
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `main.tex` of Jesse Stern, *"On the Number of Distinct Tilings of Finite Subsets of $\mathbb{Z}^{d}$ With Tiles of Fixed Size"*, `arXiv:2303.06717v1` (2023-03-12). Every discrepancy below is accompanied by a compiling Lean 4 counterexample on canonical carriers in `Papers/arxiv_2303_06717/Errata.lean` and a repaired formalization in `namespace Papers.arxiv_2303_06717`.
+All references below are to the compiled LaTeX source `main.tex` of Jesse Stern, *"On the Number of Distinct Tilings of Finite Subsets of $\mathbb{Z}^{d}$ With Tiles of Fixed Size"*, `arXiv:2303.06717v2` (2023-03-12). Every discrepancy below is accompanied by a compiling Lean 4 counterexample on canonical carriers in `Papers/arxiv_2303_06717/Errata.lean` and a repaired formalization in `namespace Papers.arxiv_2303_06717`.
 
 ---
 
 ### 1. Recursive Rift Definition Index (`main.tex:178`, Section 2)
 
-- **Compiled statement (`arXiv:2303.06717v1`, `main.tex:178`)**: For $i > 1$, the $i$-th rift is defined as
+- **Compiled statement (`arXiv:2303.06717v2`, `main.tex:178`)**: For $i > 1$, the $i$-th rift is defined as
   $$r_{(i,j)} \triangleq \left\{x \in C \setminus A : \max[r_{i-1}] < x < \min\left[A \setminus \left(\bigcup_{k=1}^{i-1} s_k\right)\right]\right\}.$$
 - **Note**: Taking the union only up to $k = i - 1$ leaves $s_i$ inside $A \setminus \bigcup_{k=1}^{i-1} s_k$. Since $s_i$ lies immediately after $r_{i-1}$ with $\min[s_i] = \max[r_{i-1}] + 1$, the strict inequality $\max[r_{i-1}] < x < \min[s_i]$ has no integer solutions, making the printed set empty whenever $s_i$ is nonempty. The intended definition—matching the prose and running example at `main.tex:183`—removes $\bigcup_{k=1}^{i} s_k$ (equivalently, filters elements of $C \setminus A$ strictly between $\max[s_i]$ and $\min(A \setminus \bigcup_{k=1}^i s_k)$).
 - **Lean counterexample (`Papers/arxiv_2303_06717/Errata.lean`)**: `erratum_rift_index_counterexample` evaluates both expressions at $i = 2$ on the paper's own running example $A = \{1, 2, 5, 6, 9, 10\}$, $B = \{0, 2\}$, $C = [12]$ (`main.tex:183`), showing that the literal upper bound $\min(A \setminus s_1) = 5$ produces $\emptyset$, while replacing $i - 1$ by $i$ gives the intended second rift $r_2 = \{7, 8\}$.
@@ -20,7 +22,7 @@ All references below are to the compiled LaTeX source `main.tex` of Jesse Stern,
 
 ### 2. Boundary Case $n = 1$ in Lemma  (`main.tex:302–305`, Section 3)
 
-- **Compiled statement (`arXiv:2303.06717v1`, `main.tex:302–305`)**:
+- **Compiled statement (`arXiv:2303.06717v2`, `main.tex:302–305`)**:
   $$|\mathcal{T}(\alpha, [n])| = \sum_{k \in [n]} \sum_{v \in \mathcal{P}_{(n,k)}} (-1)^{k+1}\left(|\mathcal{T}(\alpha, [n/v])| + |\mathcal{T}(\alpha/v, [n/v])|\right),$$
   where $\mathcal{P}_{(n,k)}$ is the set of products of $k$ distinct prime divisors of $n$.
 - **Note**: When $n = 1$ and $\alpha = 1$, $1$ has no prime divisors, so $\mathcal{P}_{(1, 1)} = \emptyset$ and the right-hand sum equals $0$, whereas $|\mathcal{T}(1, [1])| = 1$ (witnessed by $(\{1\}, \{0\})$). In addition, when $v \nmid \alpha$, the term $|\mathcal{T}(\alpha/v, [n/v])|$ is only meaningful as $0$ (in Lean, natural-number division truncates $\alpha / v$ rather than yielding a non-integer, so an explicit $v \mid \alpha$ guard is included).
@@ -31,7 +33,7 @@ All references below are to the compiled LaTeX source `main.tex` of Jesse Stern,
 
 ### 3. Small-$n$ and $\varepsilon'$ Quantifier Issues in Corollary  (`main.tex:413–416`, Section 4)
 
-- **Compiled statement (`arXiv:2303.06717v1`, `main.tex:413–416`)**:
+- **Compiled statement (`arXiv:2303.06717v2`, `main.tex:413–416`)**:
   > For $C = [n]$, all $n$, and any $\epsilon > 0$ we have that
   > $$\max_{\alpha}[|\mathcal{T}(\alpha, C)|] \le \left(2^{\frac{(1+\epsilon)\log n}{\log\log\sqrt{n}}} - 2^{\frac{\log \sqrt{n}}{\log\log\sqrt{n}}+1} + 2\right)^{\log n} < n^{\frac{(1+\epsilon')\log n}{\log\log n}}.$$
 - **Note**:
@@ -49,7 +51,7 @@ All references below are to the compiled LaTeX source `main.tex` of Jesse Stern,
 
 ### 4. Target Interval Typo in Lemma  (`main.tex:489–491`, Section 4)
 
-- **Compiled statement (`arXiv:2303.06717v1`, `main.tex:489–491`)**:
+- **Compiled statement (`arXiv:2303.06717v2`, `main.tex:489–491`)**:
   > For $k \in \mathbb{Z}^{+}$, for $\alpha = 2^{\lfloor k/2 \rfloor} \cdot 3$, we have that $|\mathcal{T}(\alpha, [2^k])| = \omega(2^{0.79 k})$.
 - **Note**: The target interval is printed as $[2^k]$ rather than $[2^k \cdot 3^2]$ (which appears in the immediately preceding paragraph at `main.tex:487` and throughout the proof at `main.tex:495`). Because $3 \mid 2^{\lfloor k/2 \rfloor} \cdot 3$ while $3 \nmid 2^k$, no valid tiling exists and $|\mathcal{T}(2^{\lfloor k/2 \rfloor} \cdot 3, [2^k])| = 0$ for every $k \in \mathbb{N}$.
 - **Lean counterexamples (`Papers/arxiv_2303_06717/Errata.lean`)**: `erratum_2k9case_literal_zero` proves `(tilings (2 ^ (k / 2) * 3) (interval (2 ^ k))).card = 0` for all $k \in \mathbb{N}$, and `erratum_2k9case_literal_not_isLittleO` provides a counterexample to the literal $\omega(2^{0.79 k})$ claim.
@@ -59,7 +61,7 @@ All references below are to the compiled LaTeX source `main.tex` of Jesse Stern,
 
 ### 5. Sharp Exponent Ceiling $c \le 1$ in Lemma  (`main.tex:553–556`, Section 4)
 
-- **Compiled statement (`arXiv:2303.06717v1`, `main.tex:553–556`)**:
+- **Compiled statement (`arXiv:2303.06717v2`, `main.tex:553–556`)**:
   > For all $c \in \mathbb{R}$ there exists an $m \in \mathbb{Z}^{+}$ such that, for $k \in \mathbb{Z}^{+}$ and $\alpha = 2^{\lfloor k/2 \rfloor} \prod_{i=2}^{m} p_i$, we have that
   > $$\left|\mathcal{T}\left(\alpha, \left[2^k \prod_{i=2}^{m} p_i^2\right]\right)\right| = \omega(2^{ck}).$$
 - **Note**: For every fixed $m \in \mathbb{Z}^{+}$, writing $P_m = \prod_{i=2}^m p_i$, the tiling count satisfies
@@ -79,7 +81,7 @@ All references below are to the compiled LaTeX source `main.tex` of Jesse Stern,
 - **Title**: *On the Number of Distinct Tilings of Finite Subsets of $\mathbb{Z}^{d}$ With Tiles of Fixed Size*
 - **Author(s)**: Jesse Stern
 - **Copyright**: Copyright © 2023 Jesse Stern (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.06717 (`arXiv:2303.06717v1`, 2023-03-12); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2303.06717 (`arXiv:2303.06717v2`, 2023-03-12); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -87,8 +89,8 @@ All references below are to the compiled LaTeX source `main.tex` of Jesse Stern,
 ## Mathematical Scope & Verification Status
 
 - **Axioms**: Every theorem in `Papers.arxiv_2303_06717` and in the supporting library module `PaperLib.NumberTheory.ArithmeticFunction.WigertBound` is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorems.
-- **Coverage**: All compiled definitions, lemmas, and corollaries of `arXiv:2303.06717v1` (`main.tex`, Sections 2–5) are formalized inside `namespace Papers.arxiv_2303_06717`, and the open conjecture  is formalized as the `Prop` predicate `intervalMaxTilingsConjecture` (without assuming it as an axiom).
-- **Documented Statement Discrepancies**: Five statements in `arXiv:2303.06717v1` fail literally as printed and are formalized in sharp amended form, accompanied by compiling Lean counterexamples in `Papers/arxiv_2303_06717/Errata.lean` and detailed notes in `## Formalization Notes`:
+- **Coverage**: All compiled definitions, lemmas, and corollaries of `arXiv:2303.06717v2` (`main.tex`, Sections 2–5) are formalized inside `namespace Papers.arxiv_2303_06717`, and the open conjecture  is formalized as the `Prop` predicate `intervalMaxTilingsConjecture` (without assuming it as an axiom).
+- **Documented Statement Discrepancies**: Five statements in `arXiv:2303.06717v2` fail literally as printed and are formalized in sharp amended form, accompanied by compiling Lean counterexamples in `Papers/arxiv_2303_06717/Errata.lean` and detailed notes in `## Formalization Notes`:
   1. Recursive rift index (`main.tex:178`): $\bigcup_{k=1}^{i-1} s_k$ corrected to $\bigcup_{k=1}^{i} s_k$.
   2. Inclusion-exclusion formula  (`main.tex:302–305`): repaired with $n \ge 2$ and an explicit divisibility guard $v \mid \alpha$ on the $\alpha / v$ term.
   3. Asymptotic upper bound  (`main.tex:413–416`): repaired to hold for all sufficiently large $n$ (`∀ᶠ n in Filter.atTop`) for every $\varepsilon > 0$.

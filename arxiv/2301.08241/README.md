@@ -1,20 +1,22 @@
-# A Generic Quantum Wielandt's Inequality (`arXiv:2301.08241v1`)
+# A Generic Quantum Wielandt's Inequality (`arXiv:2301.08241v3`)
 
-Lean 4 formalization of Yifan Jia and Ángela Capel, *A generic quantum Wielandt's inequality*, `arXiv:2301.08241v1` (*Quantum* 8, 1331 (2024), DOI `10.22331/q-2024-05-02-1331`), including Appendix A (*About the Primitivity Index of a Generic Quantum Channel*, by Guillaume Aubrun and Jing Bai). All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2301_08241`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yifan Jia and Ángela Capel, *A generic quantum Wielandt's inequality*, `arXiv:2301.08241v3` (*Quantum* 8, 1331 (2024), DOI `10.22331/q-2024-05-02-1331`), including Appendix A (*About the Primitivity Index of a Generic Quantum Channel*, by Guillaume Aubrun and Jing Bai). All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2301_08241`.
 
 ## Source & Attribution
 
 - **Title**: *A generic quantum Wielandt's inequality*
 - **Author(s)**: Yifan Jia, Angela Capel
 - **Copyright**: Copyright © 2023 Yifan Jia, Angela Capel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.08241 (`arXiv:2301.08241v1`); DOI: https://doi.org/10.22331/q-2024-05-02-1331; Quantum 8, 1331 (2024)
+- **Source**: https://arxiv.org/abs/2301.08241 (`arXiv:2301.08241v3`); DOI: https://doi.org/10.22331/q-2024-05-02-1331; Quantum 8, 1331 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Main Results
 
-Every formalizable definition, lemma, proposition, theorem, corollary, remark, and open conjecture in `ReviewVersionQuantumfinal.tex` (`arXiv:2301.08241v1`) is formalized under standard Lean axioms:
+Every formalizable definition, lemma, proposition, theorem, corollary, remark, and open conjecture in `ReviewVersionQuantumfinal.tex` (`arXiv:2301.08241v3`) is formalized under standard Lean axioms:
 
 - **Matrix Algebra Length & Wie-Length (`Papers.arxiv_2301_08241.Basic`, `Papers.arxiv_2301_08241.WordSpanBounds`, `Papers.arxiv_2301_08241.Errata`)**:
   - Generating systems, length `genLength` (`ℓ(S)`), and algebra length `algebraLength` (`ℓ(M_n(ℂ))`), together with the general bound `genLength_le_sq : genLength A ≤ n ^ 2` (Definition 1).
@@ -47,7 +49,7 @@ Every formalizable definition, lemma, proposition, theorem, corollary, remark, a
 
 ## Formalization Notes
 
-All references below refer to the compiled LaTeX source `ReviewVersionQuantumfinal.tex` (`arXiv:2301.08241v1`, *Quantum* 8, 1331 (2024), DOI `10.22331/q-2024-05-02-1331`).
+All references below refer to the compiled LaTeX source `ReviewVersionQuantumfinal.tex` (`arXiv:2301.08241v3`, *Quantum* 8, 1331 (2024), DOI `10.22331/q-2024-05-02-1331`).
 
 1. **Wie-Generating Hypothesis in Lemma 2 and Section 3.2 (`ReviewVersionQuantumfinal.tex:308–326`)**:
    - Lemma 2 states that for any finite generating subset $S \subseteq M_n(\mathbb{C})$ (meaning words of length $\le \ell$ in $S \cup \{\mathds{1}\}$ span $M_n(\mathbb{C})$), $\ell(S) \le \mathtt{Wie}\ell(S) \le (n^2 + n)\,\ell(S) < \infty$.

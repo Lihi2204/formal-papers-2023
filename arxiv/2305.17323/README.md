@@ -1,6 +1,8 @@
-# Some Primal-Dual Theory for Subgradient Methods for Strongly Convex Optimization (`arXiv:2305.17323v2`)
+# Some Primal-Dual Theory for Subgradient Methods for Strongly Convex Optimization (`arXiv:2305.17323v5`)
 
-Lean 4 formalization of **Benjamin Grimmer** and **Danlin Li**, *"Some Primal-Dual Theory for Subgradient Methods for Strongly Convex Optimization"*, `arXiv:2305.17323v2` (<https://arxiv.org/abs/2305.17323>; *Mathematical Programming*, DOI: <https://doi.org/10.1007/s10107-025-02201-8>).
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Benjamin Grimmer** and **Danlin Li**, *"Some Primal-Dual Theory for Subgradient Methods for Strongly Convex Optimization"*, `arXiv:2305.17323v5` (<https://arxiv.org/abs/2305.17323>; *Mathematical Programming*, DOI: <https://doi.org/10.1007/s10107-025-02201-8>).
 
 ## Scope & Mathematical Coverage
 
@@ -11,13 +13,13 @@ All mathematical definitions, intermediate lemmas, propositions, theorems, remar
 
 ## Formalization Notes
 
-1. **Appendix A minorant inequality (`appendix.tex:4, 7, 18–22, 33`, `arXiv:2305.17323v2`)**:
+1. **Appendix A minorant inequality (`appendix.tex:4, 7, 18–22, 33`, `arXiv:2305.17323v5`)**:
    - Lemma 2.4 (`lem:AssumptionC-verification`, `super-results.tex:181–183`) states that if each $f_s = f_s^{(1)} + f_s^{(2)}$ ($s = 0, \dots, m$) decomposes into a uniformly $M$-Lipschitz function $f_s^{(1)}$ and a function $f_s^{(2)}$ with uniformly $L$-Lipschitz gradient, and the stochastic subgradient estimator has variance at most $\sigma^2$, then Assumption C holds. In Appendix A, the proof applies the convex subdifferential sum rule (`appendix.tex:4, 19`) to place $g_y - \nabla f_s^{(2)}(y)$ (with $-n_y$ subtracted for $s = 0$) in $\partial f_s^{(1)}(y)$ and writes $h_y \ge \hat{h}_y$ (respectively $f_{s(x_k)} \ge \hat{f}_{s(x_k)}$, `appendix.tex:7, 22`). Although `appendix.tex:7` invokes convexity of $f_0^{(1)}$ in the feasible case, convexity of $f_s^{(1)}$ is omitted from the statement of Lemma 2.4 (`super-results.tex:181–183`) and from the infeasible-step argument (`appendix.tex:18–22`). In addition, `appendix.tex:33` writes $\max_{s = 1 \dots m}\{h_y(y) - \inf \hat{h}_y, f_s(y) - \inf \hat{f}_s\}$ where the $s = 0$ term $h_y(y) - \inf \hat{h}_y$ remains present even when $m = 0$.
    - We formalize the explicit counterexample `Papers.arxiv_2305_17323.nonconvex_f1_appendix_ineq_counterexample` (`AssumptionC.lean`) on $H = \mathbb{R}$ ($m = 0$, $r = 0$, $\sigma = 0$) with $f_1(x) = \cos x$ ($1$-Lipschitz, nonconvex) and $f_2(x) = 2x^2$ ($4$-Lipschitz gradient $\nabla f_2(x) = 4x$): $f_0 = f_1 + f_2$ is $3$-strongly convex with $0 \in \partial f_0(0)$ at $y = 0$, yet $0 - \nabla f_2(0) = 0 \notin \partial f_1(0)$ and $f_0(\pi) = -1 + 2\pi^2 < 1 + 2\pi^2 = \hat{h}_0(\pi)$.
    - We provide both the repaired convex-component proofs (`assumptionC_of_lipschitz_add_hasLipschitzGrad_convex`, `exists_assumptionC_of_lipschitz_add_hasLipschitzGrad_convex`, and `exists_assumptionC_of_lipschitz_add_hasLipschitzGrad_convex_pair`, with exact constants $L_0^2 = 6M^2 + \sigma^2 + 6 L M_{\mathrm{gap}}$ and $L_1 = 6L$) and the general nonconvex-component theorems (`assumptionC_of_lipschitz_add_hasLipschitzGrad` and `exists_assumptionC_of_lipschitz_add_hasLipschitzGrad_pair`), proved directly from $M$-Lipschitzness and $\mu$-strong convexity without assuming convexity of $f_s^{(1)}$.
-2. **Proposition 3.4 (`prop:exp-bound`) denominator positivity guard (`super-results.tex:497–502`, `arXiv:2305.17323v2`)**:
+2. **Proposition 3.4 (`prop:exp-bound`) denominator positivity guard (`super-results.tex:497–502`, `arXiv:2305.17323v5`)**:
    - Proposition 3.4 (`prop:exp-bound`) divides by $L_1$ and $L_1^2$ and uses $b > 1$. We formalize `expect_norm_sub_sq_le_pow` (together with `switchGap_abs_le`) with explicit `0 < L₁`, complement it with sharp linear-in-$T$ bounds at $L_1 = 0$ (`expect_norm_sub_sq_le_linear_of_L1_zero_of_opt` and `expect_norm_sub_sq_le_linear_of_L1_zero`), and prove boundary sharpness at $L_1 = 0$ via `prop_exp_bound_L1_zero_sharpness`.
-3. **Section 4 empirical experiments vs. formal optimization model (`super-numerics.tex:4–93`, `arXiv:2305.17323v2`)**:
+3. **Section 4 empirical experiments vs. formal optimization model (`super-numerics.tex:4–93`, `arXiv:2305.17323v5`)**:
    - The numerical plots and tables (`super-numerics.tex`, Figures 1–3 and Tables 1–2, generated in Julia 1.8.5) are empirical experiments outside the formal theorem scope, while the Section 4 optimization model `(eq:numerical-example)` ($f_0(x) = \|Ax - b\|_1 + \frac{1}{2}\|Cx - d\|_2^2$ on $\mathbb{R}^n$), its subdifferential (`numericalExampleSubgrad`, `mem_subdifferential_numericalExampleObj`), Footnote 6 dual-norm Lipschitz bound (`l1ResidualDualNorm`, `l1ResidualDualNorm_le_l1ResidualLipConst`, `lipschitzWith_l1Residual_dualNorm`), $\sigma = 0$ conditioning constants (`numericalExample_sigma_zero_constants`), Assumption C verification (`numericalExample_assumptionC`, `numericalExample_assumptionC_zero_residual`, `numericalExample_assumptionC_sharp`), and $O(1/T)$ convergence witness (`exists_numericalExample_witness`) are formalized in `Papers.arxiv_2305_17323.Numerics`.
 
 ## Module Map
@@ -60,7 +62,7 @@ Reusable paper-independent quadratic completing-the-square, two-quadratic aggreg
 - **Title**: *Some primal-dual theory for subgradient methods for strongly convex optimization*
 - **Author(s)**: Benjamin Grimmer, Danlin Li
 - **Copyright**: Copyright © 2025 Benjamin Grimmer, Danlin Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.17323 (`arXiv:2305.17323v2`); DOI: https://doi.org/10.1007/s10107-025-02201-8; Mathematical Programming
+- **Source**: https://arxiv.org/abs/2305.17323 (`arXiv:2305.17323v5`); DOI: https://doi.org/10.1007/s10107-025-02201-8; Mathematical Programming
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshimasa Matsuno, "Multiphase solutions
    and their reductions for a nonlocal nonlinear Schr\"odinger equation with focusing
-   nonlinearity", arXiv:2302.05108 (v1), https://arxiv.org/abs/2302.05108v1. Original paper
+   nonlinearity", arXiv:2302.05108 (v2), https://arxiv.org/abs/2302.05108v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 # Theorem 2.1: Principal Value Hilbert Transform and Focusing Nonlocal NLS Solution
 
 Completes Theorem 2.1 (`(2.1)`, `(2.5)`) and Proposition 2.4 (`(2.35)`) of Matsuno
-(`arXiv:2302.05108v1`) unconditionally under standard Lean axioms by evaluating the real-line
+(`arXiv:2302.05108v2`) unconditionally under standard Lean axioms by evaluating the real-line
 principal value Hilbert transform `(1.1b)` on `(f_x / f)_x` and `(f^*_x / f^*)_x` via
 Cauchy's theorem on upper-half-plane rectangular contours.
 
@@ -46,7 +46,7 @@ Cauchy's theorem on upper-half-plane rectangular contours.
 
 ## Source correspondence
 
-- `preprintR.tex` (`arXiv:2302.05108v1`):
+- `preprintR.tex` (`arXiv:2302.05108v2`):
   Section 1.1 (`(1.1a)`–`(1.1b)`), Theorem 2.1 (`(2.1)`, `(2.5)`),
   Proposition 2.1 (`(2.6)`–`(2.7)`), and Proposition 2.4 (`(2.32)`–`(2.35)`).
 
@@ -1317,7 +1317,7 @@ private lemma hPlus_matsunoHilbertPV_eq {N : ℕ} [NeZero N] {P : NPhaseParams N
     exact ((differentiable_tauFLogDeriv_real hP t x).hasDerivAt.star).deriv
   rw [deriv_normSq_nPhaseSol_eq hP x t, matsunoHilbertPV_normSq_deriv_eq hP x t, hstar_x]; ring
 
-/-- Theorem 2.1 of Matsuno (`arXiv:2302.05108v1`): under the admissibility conditions `(2.4)`,
+/-- Theorem 2.1 of Matsuno (`arXiv:2302.05108v2`): under the admissibility conditions `(2.4)`,
 the `N`-phase solution `u = g / f` `(2.1)` solves the focusing nonlocal NLS equation `(1.1a)`
 with the real-line principal value Hilbert transform `(1.1b)` everywhere on `\mathbb{R}^2`. -/
 theorem nPhaseSol_solves_fNNLS {N : ℕ} [NeZero N] {P : NPhaseParams N}

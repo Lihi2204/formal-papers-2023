@@ -29,7 +29,7 @@ Potential hypotheses `(V_1)-(V_2)`, the weighted fractional Musielak--Sobolev Ba
 `WeightedFractionalMusielakSobolev` ($\mathbb{E}$), reflexivity and separability via closed graph
 embedding, continuous linear injection `toFractionalMusielakSobolevCLM` with finite-modular
 range characterization, and Section 4 auxiliary scaling and indicator norm lemmas
-(`Lemma \ref{lem33}`, `Lemma \ref{Aux1}`, `Lemma \ref{lem4}`) of Bahrouni--Missaoui--Ounaies
+(`Lemma 4.1`, `Lemma 4.2`, `Lemma 4.3`) of Bahrouni--Missaoui--Ounaies
 (`arXiv:2302.09073v1`).
 
 ## Main declarations
@@ -45,7 +45,7 @@ Formalizes `main.tex:332-338`, `806-896`.
 
 ## Formalization Notes
 
-* `Lemma \ref{Aux1}(2)` reverses the complementary Simonenko exponents `(\widetilde{\ell}^+,
+* `Lemma 4.2(2)` reverses the complementary Simonenko exponents `(\widetilde{\ell}^+,
   \widetilde{\ell}^-)` (repaired in `lemAux1_repaired`; counterexample in `Counterexamples.lean`).
 -/
 
@@ -248,7 +248,7 @@ theorem norm_diffQuotOrlicz (u : WeightedFractionalMusielakSobolev d s G V) :
   rw [MusielakOrliczSpace.norm_def, fracGagliardoSeminorm_def, musielakLuxemburgNorm_def,
     musielakLuxemburgNorm_def, eMusielakLuxemburgNorm_congr_ae (coeFn_diffQuotOrlicz u)]
 
-/-- The weighted Luxemburg subspace norm `‖u‖_{(\mathbb{E})}` (`\eqref{2eq19}`, `main.tex:814`). -/
+/-- The weighted Luxemburg subspace norm `‖u‖_{(\mathbb{E})}` (`(4.1)`, `main.tex:814`). -/
 @[expose]
 def weightedSubspaceNorm (u : WeightedFractionalMusielakSobolev d s G V) : ℝ :=
   ‖u.toWeightedOrlicz‖
@@ -310,8 +310,9 @@ instance instAddCommGroup : AddCommGroup (WeightedFractionalMusielakSobolev d s 
   zsmul := zsmulRec
 
 theorem coeFn_zero :
-    ⇑(0 : WeightedFractionalMusielakSobolev d s G V) =ᵐ[volume.restrict Set.univ] 0 :=
-  MusielakOrliczSpace.coeFn_zero
+    ⇑(0 : WeightedFractionalMusielakSobolev d s G V) =ᵐ[volume.restrict Set.univ] 0 := by
+  rw [coeFn_def 0, toWeightedOrlicz_zero]
+  exact MusielakOrliczSpace.coeFn_zero
 
 theorem coeFn_add (u v : WeightedFractionalMusielakSobolev d s G V) :
     ⇑(u + v) =ᵐ[volume.restrict Set.univ] ⇑u + ⇑v :=
@@ -363,7 +364,7 @@ theorem norm_def (u : WeightedFractionalMusielakSobolev d s G V) :
 /-- Exact match with `main.tex:812`: `‖u‖_{\mathbb{E}} = [u]_{s, G_{x,y}} + ‖u‖_{(\mathbb{E})}`. -/
 theorem norm_eq_seminorm_add_weightedSubspaceNorm (u : WeightedFractionalMusielakSobolev d s G V) :
     ‖u‖ = fracGagliardoSeminorm d s G Set.univ u + u.weightedSubspaceNorm := by
-  rw [norm_def, norm_diffQuotOrlicz, weightedSubspaceNorm_def]
+  rw [norm_def u, norm_diffQuotOrlicz u, weightedSubspaceNorm_def u]
 
 theorem weightedSubspaceNorm_le_norm (u : WeightedFractionalMusielakSobolev d s G V) :
     u.weightedSubspaceNorm ≤ ‖u‖ := by
@@ -905,9 +906,9 @@ theorem mem_range_toFractionalMusielakSobolevCLM_iff {d : ℕ} {s : ℝ}
     refine ⟨u, FractionalMusielakSobolev.ext ?_⟩
     exact (coeFn_toFractionalMusielakSobolevCLM hV₁ u).trans hu_coe
 
-/-! ### 3. Auxiliary lemmas: `Lemma \ref{lem33}`, `Lemma \ref{Aux1}`, `Lemma \ref{lem4}` -/
+/-! ### 3. Auxiliary lemmas: `Lemma 4.1`, `Lemma 4.2`, `Lemma 4.3` -/
 
-/-- `Lemma \ref{lem33}` (`main.tex:816-823`): Simonenko bounds between `‖u‖_{(\mathbb{E})}`
+/-- `Lemma 4.1` (`main.tex:816-823`): Simonenko bounds between `‖u‖_{(\mathbb{E})}`
 and the weighted modular integral `∫_{\mathbb{R}^d} V(x) \widehat{G}_x(u(x)) dx`. -/
 theorem lem33 {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -931,7 +932,7 @@ theorem lem33 {d : ℕ} {s : ℝ}
     MusielakOrliczSpace.musielakIntegral_le_simonenkoUpper_norm h.hg_pos h.hg_le hscV
       u.toWeightedOrlicz⟩
 
-/-- `Lemma \ref{Aux1}` (repaired, `main.tex:847-855`): if `\Phi_{x,y}` satisfies `(\mathcal{B}_f)`
+/-- `Lemma 4.2` (repaired, `main.tex:847-855`): if `\Phi_{x,y}` satisfies `(\mathcal{B}_f)`
 on an open set `Ω ⊆ ℝ^d` and its diagonal density satisfies `AssumesCA Ω (diagTrace a_Φ) ℓ^- ℓ^+`,
 then `\widetilde{\widehat{\Phi}}_x` satisfies `(1)` uniform unit bounds `C₅ ≤ · ≤ C₆` on `Ω` and
 `(2)` uniform scaling bounds with swapped conjugate exponents
@@ -1013,7 +1014,7 @@ theorem lemAux1_repaired {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ 
   · rw [← hcomp_eq x hx]; exact hcomp_unit.2.2 x hx
   · rw [← hcomp_eq x hx]; exact hcomp_sc x hx
 
-/-- `Lemma \ref{lem4}` (`main.tex:877-883, 894`): two-sided Luxemburg norm bounds for the
+/-- `Lemma 4.3` (`main.tex:877-883, 894`): two-sided Luxemburg norm bounds for the
 characteristic function `\chi_B` of a finite-measure subset `B ⊆ Ω`. -/
 theorem lem4 {d : ℕ} {Ω B : Set (EuclideanSpace ℝ (Fin d))}
     (hB_sub : B ⊆ Ω) (hB_meas : MeasurableSet B)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Yashvanth, Chandra R. Murthy, "Does an
-   IRS Degrade Out-of-Band Performance?", arXiv:2302.12616 (v1),
+   IRS Degrade Out-of-Band Performance?", arXiv:2302.12616 (v2),
    https://arxiv.org/abs/2302.12616, DOI: https://doi.org/10.1109/SPAWC53906.2023.10304535.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import TauCeti.Probability.StochasticOrder
 This module formalizes Theorem 2 (`\label{thm:exact_ccdf}`), its consequences on lines 195–200,
 and Proposition 1 (`\label{prop:stochastic_dominance_sub_6}`) — together with verified errata
 counterexamples and sharp repairs — of L. Yashvanth and C. R. Murthy, *"Does an IRS Degrade
-Out-of-Band Performance?"* (`arXiv:2302.12616v1`):
+Out-of-Band Performance?"* (`arXiv:2302.12616v2`):
 
 1. **Closed-Form Asymptotic CCDF of $Z_N^{(Y)}$ (`\label{thm:exact_ccdf}`)**:
    - `oobGainOffsetCCDF`, `asymptoticMeanCCDF_eq_oobGainOffsetCCDF`, `oobGainOffsetLaw`
@@ -72,7 +72,7 @@ Out-of-Band Performance?"* (`arXiv:2302.12616v1`):
 
 ## Source correspondence
 
-- `IRS_arxiv_june.tex` (`arXiv:2302.12616v1`):
+- `IRS_arxiv_june.tex` (`arXiv:2302.12616v2`):
   - Section III (`\label{sec:OOB_perf_analysis}`), Theorem 2 (`\label{thm:exact_ccdf}`) and lines
     195–198: `oobGainOffsetCCDF`, `oobGainOffsetLaw`,
     `measureCCDF_oobGainOffsetLaw_eq_oobGainOffsetCCDF`, `ccdf_eq_oobGainOffsetCCDF`,

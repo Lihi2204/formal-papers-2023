@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dingding Li, Chao Zhang, "On the solutions
-   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218,
+   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218v1,
    https://arxiv.org/abs/2311.00218, DOI: https://doi.org/10.3934/dcds.2023148. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2311_00218.Defs
+public import PaperLib.Analysis.Sobolev.GagliardoWsp
 
+import Papers.arxiv_2311_00218.Defs
 import PaperLib.Analysis.Sobolev.FractionalEmbedding
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.MeasureTheory.Integral.Dilation
@@ -23,22 +24,22 @@ import TauCeti.MeasureTheory.Integral.NormRpow
 
 Fractional Sobolev embeddings and reversed-inclusion counterexamples for Dingding Li and Chao
 Zhang, *On the solutions of nonlocal 1-Laplacian equation with `L¹`-data* (`arXiv:2311.00218v1`,
-Section 3 Lemma 3.1 and Remark 3.1), formalized under standard Lean axioms.
+Section 3 Lemma 3.1 and Remark 3.2), formalized under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2311.00218».lem_3_1_memWspZero_one_Icc`, `lem_3_1_memWspZero_one`: uniform
+* `Papers.arxiv_2311_00218.lem_3_1_memWspZero_one_Icc`, `lem_3_1_memWspZero_one`: uniform
   embedding `W_0^{s,p}(Ω) ↪ W_0^{s',1}(Ω)` for `0 < s' < s < 1` and `p ∈ [1, 2]` (resp.
   `1 < p < 2`).
-* `Papers.«arxiv-2311.00218».rem_3_1_not_continuous_wsp`: scaling disproof of continuous embedding
+* `Papers.arxiv_2311_00218.rem_3_1_not_continuous_wsp`: scaling disproof of continuous embedding
   `W_0^{s',1}(B₁(0)) ↪ W_0^{s,p}(B₁(0))` for `1 < p` and `0 < s' < s < 1`.
-* `Papers.«arxiv-2311.00218».rem_3_1_not_subset_wsp`: witness in
+* `Papers.arxiv_2311_00218.rem_3_1_not_subset_wsp`: witness in
   `W_0^{s',1}(B₁(0)) \ W_0^{s,p}(B₁(0))` for `1 < p` and `0 < s' < s < 1`.
 
-## Source correspondence & errata
+## Source correspondence & notes
 
-* `main.tex`: Section 3, `\label{lem3.1}` (lines 344–413) and
-  Remark 3.1 (lines 415–421), whose reversed inclusion claim fails on `B₁(0)`.
+* `main.tex`: Section 3, Lemma 3.1 (lines 344–413) and
+  Remark 3.2 (lines 415–421), whose reversed inclusion claim fails on `B₁(0)`.
 -/
 
 public section

@@ -1,20 +1,22 @@
 # Rainbow Stars and Rota's Basis Conjecture for Graphic Matroids
 
-Lean 4 formalization of Anant Asthana and Shreev Goyal, *"Rainbow Stars and Rota's Basis Conjecture for Graphic Matroids"* (`arXiv:2310.19242v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Anant Asthana and Shreev Goyal, *"Rainbow Stars and Rota's Basis Conjecture for Graphic Matroids"* (`arXiv:2310.19242v2`).
 
 ## Source & Attribution
 
 - **Title**: *Rainbow Stars and Rota's Basis Conjecture for Graphic Matroids*
 - **Author(s)**: Anant Asthana, Shreev Goyal
 - **Copyright**: Copyright © 2023 Anant Asthana, Shreev Goyal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.19242 (`arXiv:2310.19242v1`, submitted 2023-10-29); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2310.19242 (`arXiv:2310.19242v2`, submitted 2023-10-29); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every theorem, proposition, definition, enumerative formula, and concrete multigraph example in `arXiv:2310.19242v1` is formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems.
+Every theorem, proposition, definition, enumerative formula, and concrete multigraph example in `arXiv:2310.19242v2` is formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems.
 
 - **Canonical carriers**: Multigraphs with parallel edges are modeled on `Graph α β` (`TauCeti.Combinatorics.Graph.Basic`, `PaperLib.Combinatorics.Graph.Tree`, `PaperLib.Combinatorics.Graph.RainbowSpanningTree`), matroids and transversal bases on `Matroid` (`PaperLib.Combinatorics.Matroid.RotaBasis`), and Latin squares and Shao–Wei `{0,1}`-matrix permanent sums on `LatinSquare` (`PaperLib.Combinatorics.LatinSquare.Basic`, `PaperLib.Combinatorics.LatinSquare.ShaoWei`).
 - **Open conjectures**: Rota's Basis Conjecture for graphic matroids and general matroids remain open problems in combinatorics; accordingly, they are formalized as `Prop` predicates (`Papers.arxiv_2310_19242.RotaBasisConjectureGraphic`, `Matroid.RotaBasisConjecture`, and `Matroid.RotaBasisConjectureFor`), accompanied by proved equivalence and specialization theorems (`treesToTrees_iff_cycleMatroid_hasDisjointTransversalBases`, `rotaBasisConjecture_graphic`, and `rotaBasisConjectureFor_iff_exists_isMatrixBasisArrangement`).
@@ -41,4 +43,4 @@ In addition, the reusable Latin-square row-set quotient and Shao–Wei (1992) `{
 
 ## Formalization Notes
 
-Authors: Anant Asthana, Shreev Goyal (`arXiv:2310.19242v1`).
+Authors: Anant Asthana, Shreev Goyal (`arXiv:2310.19242v2`).

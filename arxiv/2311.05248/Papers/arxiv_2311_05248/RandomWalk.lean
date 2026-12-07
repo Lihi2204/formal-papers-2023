@@ -15,27 +15,27 @@ public import Papers.arxiv_2311_05248.RandomWalkMerge
 /-!
 # Random Walk Step 2(b): Module Splitting and Unified Well-Definedness
 
-This module formalizes Definition 6 Step 2(b) (`\label{randomwalk}`, `main.tex:376-385`) and the
-split half (together with the combined statement) of Proposition `\label{decisionwelldefined}`
+This module formalizes Definition 6 Step 2(b) (`main.tex:376-385`) and the
+split half (together with the combined statement) of Proposition 5
 (`main.tex:399-401, 417-418`) of Tianjin Li, *A General Space of Belief Updates for Model
 Misspecification in Bayesian Networks* (`arXiv:2311.05248v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».splitPartition`, `Papers.«arxiv-2311.05248».splitMap`,
-  `Papers.«arxiv-2311.05248».splitDigraph`,
-  `Papers.«arxiv-2311.05248».isDirectedModuleGraph_splitDigraph`:
+- `Papers.arxiv_2311_05248.splitPartition`, `Papers.arxiv_2311_05248.splitMap`,
+  `Papers.arxiv_2311_05248.splitDigraph`,
+  `Papers.arxiv_2311_05248.isDirectedModuleGraph_splitDigraph`:
   splitting a module `K` into two nonempty disjoint sub-blocks `K₁, K₂` and orienting the
   split module graph `G_M'`.
-- `Papers.«arxiv-2311.05248».split_ranks_adjacent_of_both_mem`,
-  `Papers.«arxiv-2311.05248».split_ranks_preserved_of_one_mem`:
+- `Papers.arxiv_2311_05248.split_ranks_adjacent_of_both_mem`,
+  `Papers.arxiv_2311_05248.split_ranks_preserved_of_one_mem`:
   adjacency (`r, r+1`) when `θ` lies in both split modules and rank preservation otherwise.
-- `Papers.«arxiv-2311.05248».splitParamDecision`,
-  `Papers.«arxiv-2311.05248».splitCutWalkPoint`,
-  `Papers.«arxiv-2311.05248».decisionwelldefined_split`,
-  `Papers.«arxiv-2311.05248».decisionwelldefined`.
-- `Papers.«arxiv-2311.05248».step2b_literal_counterexample_zero`,
-  `Papers.«arxiv-2311.05248».step2b_literal_counterexample_neighbor`:
+- `Papers.arxiv_2311_05248.splitParamDecision`,
+  `Papers.arxiv_2311_05248.splitCutWalkPoint`,
+  `Papers.arxiv_2311_05248.decisionwelldefined_split`,
+  `Papers.arxiv_2311_05248.decisionwelldefined`.
+- `Papers.arxiv_2311_05248.step2b_literal_counterexample_zero`,
+  `Papers.arxiv_2311_05248.step2b_literal_counterexample_neighbor`:
   counterexamples for literal Step 2(b)(1)(b) (`main.tex:381`).
 
 ## Source correspondence
@@ -43,7 +43,7 @@ Misspecification in Bayesian Networks* (`arXiv:2311.05248v1`).
 - `main.tex` (`arXiv:2311.05248v1`):
   - Definition 6 Step 2(b) (`main.tex:376-385`): `splitPartition`, `splitDigraph`,
     `splitParamDecision`
-  - Proposition (`\label{decisionwelldefined}`, `main.tex:399-401, 417-418`):
+  - Proposition 5 (`main.tex:399-401, 417-418`):
     `decisionwelldefined_split`, `decisionwelldefined`
 
 ## Formalization notes
@@ -973,7 +973,7 @@ noncomputable def splitCutWalkPoint {D : Digraph V} {X : Finset V} (s : CutWalkP
       keepSecond firstKeepsOld parent1b parent2).partition =
       splitPartition s.partition K hK₁ hK₂ hdisj hunion := by rfl
 
-/-- **Proposition (`\label{decisionwelldefined}`, Step 2(b) part)** (`main.tex:399-401, 418`):
+/-- **Proposition 5 (Step 2(b) part)** (`main.tex:399-401, 418`):
 splitting a module with a compatible topological ordering `S'` yields a valid posterior in
 `CutPosteriorSpace D X (splitPartition ...) (splitDigraph ...)`. -/
 theorem decisionwelldefined_split {D : Digraph V} {X : Finset V} (s : CutWalkPoint D X)
@@ -999,7 +999,7 @@ theorem decisionwelldefined_split {D : Digraph V} {X : Finset V} (s : CutWalkPoi
       mode1a wireSecond keepSecond firstKeepsOld parent1b parent2).posterior_mem,
     mem_cutPosteriorSpace_iff.mpr ⟨S', _, hS', rfl⟩⟩
 
-/-- **Combined Proposition (`\label{decisionwelldefined}`, `main.tex:399-401`)**:
+/-- **Combined Proposition 5 (`main.tex:399-401`)**:
 both Step 2(a) merging (`decisionwelldefined_merge`) and Step 2(b) splitting
 (`decisionwelldefined_split`) produce valid walk points `(G_M', S', \mathcal{D}')` giving a
 posterior in the corresponding `CutPosteriorSpace`. -/

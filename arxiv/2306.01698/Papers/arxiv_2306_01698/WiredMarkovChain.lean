@@ -17,19 +17,18 @@ public import Papers.arxiv_2306_01698.StationaryErgodic
 /-!
 # The Wired Markov Chain for Activated Random Walk
 
-Formalization of Section 5 (`\label{s:wiredchain}`, lines 379–533) of Lionel Levine and Vittoria
-Silvestri, *Universality Conjectures for Activated Random Walk* (`arXiv:2306.01698v1`,
+Formalization of Section 5 (lines 379–533) of Lionel Levine and Vittoria
+Silvestri, *Universality Conjectures for Activated Random Walk* (`arXiv:2306.01698v2`,
 `universality-conjectures-ARW_arxiv_v1.tex`), on canonical `Mathlib`, `TauCeti`, and `PaperLib`
-carriers. Commutation of single-site driving operators, the Exact Sampling Proposition (stationarity
-and Doeblin uniqueness), Følner box exhaustions, uniqueness and `[0, 1]`-bounds for stationary
-densities, Kolmogorov projective extension for the infinite-volume wired limit, the full Markov
-contradiction proof of Proposition `\label{p:hockey}`, mixing-time cut-off asymptotics, and the
-`d = 2` non-vacuity witness are proved under standard Lean axioms together with the registered
-`PaperLib` pillars cited below (`rolla_tournier_wiredThreshold_ge_critical`,
-`wiredThresholdDensity_eq_arwCriticalDensity_of_hockeyStick`, and
-`exists_d2_wiredMarkovChain_witness` use `rolla_tournier_criticalDensity_le_wiredThresholdDensity`,
-and `exists_d2_wiredMarkovChain_witness` also uses `rolla_sidoravicius_zindy_criticalDensity_bounds`
-through positivity/threshold bounds; all other results depend solely on standard Lean axioms).
+carriers. Commutation of single-site driving operators, the Exact Sampling Proposition (Proposition
+10: stationarity and Doeblin uniqueness), Følner box exhaustions, uniqueness and `[0, 1]`-bounds
+for stationary densities, Kolmogorov projective extension for the infinite-volume wired limit, the
+Rolla–Tournier inequality (`rolla_tournier_criticalDensity_le_wiredThresholdDensity` is proved in
+`PaperLib`), the full Markov contradiction proof of Proposition 18, and mixing-time cut-off
+asymptotics are proved under standard Lean axioms; `exists_d2_wiredMarkovChain_witness` additionally
+depends on the single external `PaperLib` megatheorem axiom
+`PaperLib.ProbabilityTheory.rolla_sidoravicius_zindy_criticalDensity_bounds` through the
+critical-density bounds `0 < ζ_c ≤ 1`.
 
 ## Main declarations
 
@@ -48,7 +47,7 @@ through positivity/threshold bounds; all other results depend solely on standard
   `map_restrict₂_wiredMarginal`, `WiredInfiniteVolumeLimitProp`, `IsWiredInfiniteVolumeLimit`,
   `IsWiredInfiniteVolumeLimit.unique`, `existsUnique_wiredInfiniteVolumeLimit`,
   `LimitingMeasuresCoincideProp`, `WiredBulkDensityProp`.
-- **Section 5.3 (Hockey stick conjecture & Proposition `\label{p:hockey}`)**:
+- **Section 5.3 (Hockey stick conjecture & Proposition 18)**:
   `rolla_tournier_wiredThreshold_ge_critical`, `WiredHockeyStickProp`,
   `wiredHockeyStickProp_iff_piecewise`,
   `wiredThresholdDensity_eq_arwCriticalDensity_of_hockeyStick`.
@@ -60,18 +59,14 @@ through positivity/threshold bounds; all other results depend solely on standard
 ## Source correspondence
 
 - **Section 5**:
-  - Section 5.1 (lines 386–423): commutation (line 387), Exact sampling Proposition (lines
-    392–395), `\label{c.stationary}` (Conjecture 10, lines 415–419), and `\label{c.densities}`
-    (Conjecture 11, lines 420–423).
-  - Section 5.2 (`\label{s:defpi}`, lines 425–452): `\label{c.infinitevolume}` (Conjecture 12,
-    lines 429–431), Kolmogorov extension `\label{eq:infinitevolume}` (lines 435–439),
-    `\label{q.measures}` (Question 13, lines 441–444), and `\label{c.bulkdensity}` (Conjecture 14,
-    lines 449–452).
-  - Section 5.3 (lines 454–506): `\label{th:RT}` (Theorem 15, lines 463–465), `\label{c:hockey}`
-    (Conjecture 16, lines 469–474), and Proposition `\label{p:hockey}` (lines 485–506).
-  - Section 5.4 (`\label{s.mixing}`, lines 509–521): `\label{c.cutoff}` (Conjecture 18, lines
-    514–517).
-  - Section 5.5 (lines 522–532): `\label{c.compress}` (Conjecture 19, lines 527–530).
+  - Section 5.1 (lines 386–423): commutation (line 387), Exact Sampling Proposition (Proposition 10,
+    lines 392–395), Conjecture 11 (lines 415–419), and Conjecture 12 (lines 420–423).
+  - Section 5.2 (lines 425–452): Conjecture 13 (lines 429–431), Kolmogorov extension (lines
+    435–439), Question 14 (lines 441–444), and Conjecture 15 (lines 449–452).
+  - Section 5.3 (lines 454–506): Theorem 16 (Rolla–Tournier, lines 463–465), Conjecture 17
+    (Hockey stick conjecture, lines 469–474), and Proposition 18 (lines 485–506).
+  - Section 5.4 (lines 509–521): Conjecture 19 (lines 514–517).
+  - Section 5.5 (lines 522–532): Conjecture 20 (lines 527–530).
 
 ## Formalization Notes
 
@@ -177,7 +172,7 @@ theorem wiredLatticeSingleSite_comm (d : ℕ) [NeZero d] (V : Finset (Fin d → 
   wiredSingleSiteMatrix_mul_comm (latticeNeighbors_nonempty d)
     (hasEscapePaths_finset_latticeNeighbors d V) lam hu hv
 
-/-- **Exact Sampling Proposition — stationarity** (Proposition 9, lines 392–395): on any finite
+/-- **Exact Sampling Proposition — stationarity** (Proposition 10, lines 392–395): on any finite
 `V ⊂ ℤ^d` (`d ≥ 1`), the exact-sampling distribution
 `wiredExactSampleVec V (latticeNeighbors d) lam` is stationary for every single-site wired chain
 `P_v` (`v ∈ V`) and for the uniformly driven wired chain `wiredUniformMatrix`. -/
@@ -192,7 +187,7 @@ theorem wiredLattice_exactSampling_stationary (d : ℕ) [NeZero d] (V : Finset (
     isStationaryMeasure_wiredUniform (latticeNeighbors_nonempty d)
       (hasEscapePaths_finset_latticeNeighbors d V) lam⟩
 
-/-- **Exact Sampling Proposition — single-site uniqueness** (Proposition 9, lines 392–395): if
+/-- **Exact Sampling Proposition — single-site uniqueness** (Proposition 10, lines 392–395): if
 `v ∈ V` can reach every site of `V` within `V`, then `wiredExactSampleVec` is the unique stationary
 probability distribution of `wiredSingleSiteMatrix V (latticeNeighbors d) lam v`. -/
 theorem wiredLattice_exactSampling_unique_singleSite (d : ℕ) [NeZero d]
@@ -217,7 +212,7 @@ theorem existsUnique_wiredLattice_stationary_singleSite (d : ℕ) [NeZero d]
     fun _ ⟨hπ, hstat⟩ ↦
       wiredLattice_exactSampling_unique_singleSite d V lam hv hreach hπ hstat⟩
 
-/-- **Exact Sampling Proposition — uniform uniqueness** (Proposition 9, lines 392–395): for any
+/-- **Exact Sampling Proposition — uniform uniqueness** (Proposition 10, lines 392–395): for any
 nonempty finite `V ⊂ ℤ^d` (`d ≥ 1`), `wiredExactSampleVec` is the unique stationary probability
 distribution of `wiredUniformMatrix V (latticeNeighbors d) lam`. -/
 theorem wiredLattice_exactSampling_unique_uniform (d : ℕ) [NeZero d] {V : Finset (Fin d → ℤ)}
@@ -378,7 +373,7 @@ theorem isWiredStationaryDensity_def (d : ℕ) (lam ζ_s : ℝ) :
           atTop (𝓝 0)) := by rfl
 
 /-- Equivalent `totalSleepingCount` formulation of `IsWiredStationaryDensity` matching
-`\label{c.stationary}` directly in terms of `Stab_{V_n}(1_{V_n})`. -/
+Conjecture 11 directly in terms of `Stab_{V_n}(1_{V_n})`. -/
 theorem isWiredStationaryDensity_iff_totalSleepingCount (d : ℕ) [NeZero d] (lam ζ_s : ℝ) :
     IsWiredStationaryDensity d lam ζ_s ↔
       ∀ V : ℕ → Finset (Fin d → ℤ), IsFolnerExhaustion d V → ∀ ε : ℝ, 0 < ε →
@@ -470,7 +465,7 @@ theorem IsWiredStationaryDensity.unique {d : ℕ} [NeZero d] {lam ζ₁ ζ₂ : 
     (wiredExactSampleLaw (latticeBox d n) (latticeNeighbors d) lam) hcov
   linarith
 
-/-- Existence of a wired stationary density `ζ_s` (`\label{c.stationary}`, Conjecture 10). -/
+/-- Existence of a wired stationary density `ζ_s` (Section 5.1, Conjecture 11). -/
 def WiredStationaryDensityProp (d : ℕ) (lam : ℝ) : Prop :=
   ∃ ζ_s : ℝ, IsWiredStationaryDensity d lam ζ_s
 
@@ -483,7 +478,7 @@ theorem wiredStationaryDensityProp_def (d : ℕ) (lam : ℝ) :
 theorem wiredStationaryDensityProp_iff (d : ℕ) (lam : ℝ) :
     WiredStationaryDensityProp d lam ↔ ∃ ζ_s : ℝ, IsWiredStationaryDensity d lam ζ_s := Iff.rfl
 
-/-- Coincidence of the three ARW critical densities `\label{c.densities}` (Conjecture 11, lines
+/-- Coincidence of the three ARW critical densities (Section 5.1, Conjecture 12, lines
 420–423): `ζ_a = ζ_c = ζ_s`. -/
 def CriticalDensitiesCoincideProp (d : ℕ) (lam : ℝ) : Prop :=
   ∃ ζ_a ζ_s : ℝ, IsAggregateDensity d lam ζ_a ∧ IsWiredStationaryDensity d lam ζ_s ∧
@@ -504,7 +499,7 @@ theorem criticalDensitiesCoincideProp_iff (d : ℕ) (lam : ℝ) :
 
 end Section5_1
 
-/-! ### 2. Section 5.2: Infinite-volume limit `\label{c.infinitevolume}` and Kolmogorov extension -/
+/-! ### 2. Section 5.2: Infinite-volume limit (Conjecture 13) and Kolmogorov extension -/
 
 section Section5_2
 
@@ -544,7 +539,7 @@ theorem map_restrict₂_wiredMarginal (d : ℕ) (lam : ℝ) (V : Finset (Fin d �
       Measurable.of_discrete]
   rfl
 
-/-- Exhaustion-independent cylinderwise convergence `\label{c.infinitevolume}` (Conjecture 12,
+/-- Exhaustion-independent cylinderwise convergence (Section 5.2, Conjecture 13,
 lines 429–431): for every finite `W ⊂ ℤ^d`, `π_{V_n} |_W` has a limit independent of the
 exhaustion `V_n ↑ ℤ^d`. -/
 def WiredInfiniteVolumeLimitProp (d : ℕ) (lam : ℝ) : Prop :=
@@ -568,7 +563,7 @@ theorem wiredInfiniteVolumeLimitProp_iff (d : ℕ) (lam : ℝ) :
           Tendsto (fun n : ℕ ↦ (wiredMarginal d lam (V n) W).real {ξ}) atTop (𝓝 p) := Iff.rfl
 
 /-- Predicate stating that `π` is the infinite-volume wired limiting probability measure
-`\label{eq:infinitevolume}` on `(Fin d → ℤ) → Bool`. -/
+(Section 5.2) on `(Fin d → ℤ) → Bool`. -/
 def IsWiredInfiniteVolumeLimit (d : ℕ) (lam : ℝ)
     (π : Measure ((Fin d → ℤ) → Bool)) : Prop :=
   IsProbabilityMeasure π ∧
@@ -611,7 +606,7 @@ theorem IsWiredInfiniteVolumeLimit.unique {d : ℕ} {lam : ℝ}
   exact hP_lim₁.unique hP_lim₂
 
 /-- **Kolmogorov extension theorem for the infinite-volume wired limit**
-(`\label{eq:infinitevolume}`, lines 435–439): in dimension `d ≥ 1`,
+(Section 5.2, lines 435–439): in dimension `d ≥ 1`,
 `WiredInfiniteVolumeLimitProp d lam` holds if and only if there exists a unique probability
 measure `π` on `(Fin d → ℤ) → Bool` satisfying `IsWiredInfiniteVolumeLimit d lam π`. -/
 theorem existsUnique_wiredInfiniteVolumeLimit (d : ℕ) [NeZero d] (lam : ℝ) :
@@ -710,8 +705,8 @@ theorem existsUnique_wiredInfiniteVolumeLimit (d : ℕ) [NeZero d] (lam : ℝ) :
   · rintro ⟨π, hπ, _⟩ W ξ
     exact ⟨(configMarginal π W).real {ξ}, fun V hV ↦ hπ.2 W V hV ξ⟩
 
-/-- Coincidence of the three infinite-volume ARW limiting measures `\label{q.measures}` (Question
-13, lines 441–444): `π = μ = α`. -/
+/-- Coincidence of the three infinite-volume ARW limiting measures (Section 5.2, Question
+14, lines 441–444): `π = μ = α`. -/
 def LimitingMeasuresCoincideProp (d : ℕ) (lam : ℝ) : Prop :=
   ∃ π μ α : Measure ((Fin d → ℤ) → Bool),
     IsWiredInfiniteVolumeLimit d lam π ∧
@@ -728,7 +723,7 @@ theorem limitingMeasuresCoincideProp_def (d : ℕ) (lam : ℝ) :
         IsPointSourceMicroscopicLimit d lam α ∧
         π = μ ∧ μ = α := by rfl
 
-/-- Bulk site density of the infinite-volume wired limit `\label{c.bulkdensity}` (Conjecture 14,
+/-- Bulk site density of the infinite-volume wired limit (Section 5.2, Conjecture 15,
 lines 449–452): `π {w | w 0 = s} = ζ_s`. -/
 def WiredBulkDensityProp (d : ℕ) (lam : ℝ) : Prop :=
   ∃ (π : Measure ((Fin d → ℤ) → Bool)) (ζ_s : ℝ),
@@ -744,17 +739,17 @@ theorem wiredBulkDensityProp_def (d : ℕ) (lam : ℝ) :
 
 end Section5_2
 
-/-! ### 3. Section 5.3: Hockey stick conjecture and Proposition `\label{p:hockey}` -/
+/-! ### 3. Section 5.3: Hockey stick conjecture and Proposition 18 -/
 
 section Section5_3
 
-/-- **Theorem 15** (`\label{th:RT}`, Rolla–Tournier): `ζ_c ≤ ζ_w` for `d ≥ 1` and `lam > 0`. -/
+/-- **Theorem 16** (Section 5.3, Rolla–Tournier): `ζ_c ≤ ζ_w` for `d ≥ 1` and `lam > 0`. -/
 theorem rolla_tournier_wiredThreshold_ge_critical (d : ℕ) [NeZero d] {lam : ℝ}
     (hlam : 0 < lam) :
     arwCriticalDensity d lam ≤ wiredThresholdDensity d lam :=
   rolla_tournier_criticalDensity_le_wiredThresholdDensity d hlam
 
-/-- **Hockey stick conjecture** (`\label{c:hockey}`, Conjecture 16, lines 469–474). -/
+/-- **Hockey stick conjecture** (Section 5.3, Conjecture 17, lines 469–474). -/
 def WiredHockeyStickProp (d : ℕ) (lam : ℝ) : Prop :=
   ARWHockeyStickConjecture d lam
 
@@ -849,7 +844,7 @@ private lemma wiredUniformChain_markov_bound (d : ℕ) [NeZero d] (lam : ℝ) {�
     exact hmarkov
   exact hmeas_le.trans hS_le
 
-/-- **Proposition `\label{p:hockey}`** (lines 485–506): if the Hockey Stick Conjecture
+/-- **Proposition 18** (Section 5.3, lines 485–506): if the Hockey Stick Conjecture
 (`WiredHockeyStickProp d lam`) holds for `d ≥ 1` and `lam > 0`, then
 `wiredThresholdDensity d lam = arwCriticalDensity d lam` (`ζ_w = ζ_c`).
 
@@ -1003,7 +998,7 @@ theorem zero_mem_discreteEuclideanBall {d L : ℕ} (hL : 1 ≤ L) :
   exact pow_pos (by omega : (0 : ℤ) < (L : ℤ)) 2
 
 /-- **Cut-off for the uniformly driven wired chain on discrete Euclidean balls**
-(`\label{c.cutoff}`, Conjecture 18, lines 514–517): total-variation cut-off at
+(Section 5.4, Conjecture 19, lines 514–517): total-variation cut-off at
 `t_mix(L) = ζ_s * #B_L`. -/
 def WiredBallCutoffProp (d : ℕ) (lam : ℝ) : Prop :=
   ∃ ζ_s : ℝ, IsWiredStationaryDensity d lam ζ_s ∧
@@ -1064,7 +1059,7 @@ theorem cubeParticleCount_le (d L : ℕ) (w : (Fin d → ℤ) → Bool) :
     cubeParticleCount d L w ≤ L ^ d :=
   (Finset.card_filter_le _ _).trans_eq (card_posLatticeBox d L)
 
-/-- **Incompressibility conjecture** (`\label{c.compress}`, Conjecture 19, lines 527–530): in the
+/-- **Incompressibility conjecture** (Section 5.5, Conjecture 20, lines 527–530): in the
 infinite-volume wired stationary state `π`, upward density deviations `|w|_L ≥ ζ L^d` for
 `ζ > ζ_s` have exponentially small probability `≤ exp (-c L^d)`. -/
 def WiredIncompressibilityProp (d : ℕ) (lam : ℝ) : Prop :=

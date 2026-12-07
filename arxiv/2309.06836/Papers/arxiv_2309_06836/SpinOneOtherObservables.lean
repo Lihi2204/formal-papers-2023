@@ -31,7 +31,7 @@ matrices.
 ## Source correspondence
 
 Corresponds to `umekawa-lee-hatano.tex` (`arXiv:2309.06836v1`),
-Subsection 4.3 (`\label{Other Observables in 3D}`, lines 1377–1508): Proposition 4.4 and
+Subsection 4.3 (lines 1377–1508): Proposition 4.4 and
 Equations (145)–(159).
 
 ## Formalization notes

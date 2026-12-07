@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathaniel Gallup, "The Grothendieck Ring of
-   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v1),
+   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v2),
    https://arxiv.org/abs/2304.06932. Original paper copyright (c) 2023 Nathaniel Gallup, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Abel
 This file formalizes Section 11.2 (Lemmas 24–26 and free closure of `Γ`-finite direct sums) and
 Section 12.1 (the `Z^G`-adic filtration and topology on `G^BDF_{Γ, 0}(R)` together with Lemmas
 28–29) of Nathaniel Gallup, *The Grothendieck Ring of Certain Non-Noetherian Group-Graded Algebras
-via $K$-Series* (`arXiv:2304.06932v1`), proved under standard Lean axioms.
+via $K$-Series* (`arXiv:2304.06932v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

@@ -45,7 +45,7 @@ lemmas for `Matrix.upperJordanBlock 2` and the eigenvalue-squaring lemma.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.13873v1`):
+- `main.tex` (`arXiv:2307.13873v7`):
   - Definition 1 (`\label{ESL}`, lines 256–293): `extendedSpecialLinearGroup`, `slSubgroup`,
     `reflectionMat`, `extendedSL2EquivSemidirectProduct`, `slSubgroup_index_eq_two`.
   - Preliminaries (lines 453–460): `IsSimpleMatrix`, `IsScalarMatrix`.

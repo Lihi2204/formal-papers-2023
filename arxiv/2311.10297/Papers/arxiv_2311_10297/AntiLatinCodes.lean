@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahito Hayashi, "Secure network coding
-   with adaptive and active attack", arXiv:2311.10297 (v1), https://arxiv.org/abs/2311.10297v1.
+   with adaptive and active attack", arXiv:2311.10297 (v2), https://arxiv.org/abs/2311.10297v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes the theory of anti-Latin squares and non-linear anti-Latin network codes
 over $\mathbb{Z}_d$ from Masahito Hayashi, *"Secure network coding with adaptive and active
-attack"* (`arXiv:2311.10297v1`):
+attack"* (`arXiv:2311.10297v2`):
 
 1. **Anti-Latin squares and concrete $3 \times 3$ and $4 \times 4$ constructions**:
    - `IsAntiLatinSquare`: duplicate elements in every row and every column, characterization by

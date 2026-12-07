@@ -32,22 +32,26 @@ Formalizes Subsection 12.1 (`thm:R0suf`, Remark `RGB2_nolineno.tex:691`, and Rem
 
 ## Main declarations
 
-* `Papers.«arxiv-2309.09999».even_length_of_typeB_walk`
-* `Papers.«arxiv-2309.09999».isExtremumNon4ColorableMPG_iff_necsuf_i_dart`,
-  `Papers.«arxiv-2309.09999».isExtremumNon4ColorableMPG_iff_necsuf_i_exists`,
-  `Papers.«arxiv-2309.09999».isExtremumNon4ColorableMPG_iff_necsuf_i_forall`
-* `Papers.«arxiv-2309.09999».isExtremumNon4ColorableMPG_iff_necsuf_ii_dart`,
-  `Papers.«arxiv-2309.09999».isExtremumNon4ColorableMPG_iff_necsuf_ii_exists`,
-  `Papers.«arxiv-2309.09999».isExtremumNon4ColorableMPG_iff_necsuf_ii_forall`
-* `Papers.«arxiv-2309.09999».isExtremumNon4ColorableMPG_iff_necsuf_ii'_dart`,
-  `Papers.«arxiv-2309.09999».isExtremumNon4ColorableMPG_iff_necsuf_ii'_exists`,
-  `Papers.«arxiv-2309.09999».isExtremumNon4ColorableMPG_iff_necsuf_ii'_forall`
-* `Papers.«arxiv-2309.09999».empty_east_slash_implies_not_reachable_NS_and_reachable_ab`
+* `Papers.arxiv_2309_09999.even_length_of_typeB_walk`
+* `Papers.arxiv_2309_09999.isExtremumNon4ColorableMPG_iff_necsuf_i_dart`,
+  `Papers.arxiv_2309_09999.isExtremumNon4ColorableMPG_iff_necsuf_i_exists`,
+  `Papers.arxiv_2309_09999.isExtremumNon4ColorableMPG_iff_necsuf_i_forall`
+* `Papers.arxiv_2309_09999.isExtremumNon4ColorableMPG_iff_necsuf_ii_dart`,
+  `Papers.arxiv_2309_09999.isExtremumNon4ColorableMPG_iff_necsuf_ii_exists`,
+  `Papers.arxiv_2309_09999.isExtremumNon4ColorableMPG_iff_necsuf_ii_forall`
+* `Papers.arxiv_2309_09999.isExtremumNon4ColorableMPG_iff_necsuf_ii'_dart`,
+  `Papers.arxiv_2309_09999.isExtremumNon4ColorableMPG_iff_necsuf_ii'_exists`,
+  `Papers.arxiv_2309_09999.isExtremumNon4ColorableMPG_iff_necsuf_ii'_forall`
+* `Papers.arxiv_2309_09999.empty_east_slash_implies_not_reachable_NS_and_reachable_ab`
 
 ## Formalization notes
 
-None in `RGB2_nolineno.tex:677-732` (for Erratum 2 on `thm:R0_OneOddCycle`(b), see
-`Papers/arxiv-2309.09999/OddCycleR0Thm.lean`).
+* The `thm:R0suf` characterizations (`isExtremumNon4ColorableMPG_iff_necsuf_*`) take
+  `4 ≤ Nat.card V` (implicitly assumed in `RGB2_nolineno.tex:681-688` so `Q = M - {e}` is a
+  `4`-semi-MPG, excluding `K₃`) and an explicit witness `M₀ : PlanarMap G₀` with
+  `IsExtremumNon4ColorableMPG M₀` to parameterize `ω = Nat.card V₀` (matching
+  `RGB2_nolineno.tex:721-722` without assuming the Four Color Theorem fails).
+* For `thm:R0_OneOddCycle`(b), see `Papers/arxiv_2309_09999/OddCycleR0Thm.lean`.
 -/
 
 public section

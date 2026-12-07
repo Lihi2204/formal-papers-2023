@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifei Duan, Yongqiang Cai, "A Minimal
-   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v1),
+   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v2),
    https://arxiv.org/abs/2312.12903. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2312_12903.LieBracketApprox
 # Slimmed Finite Control Families, Affine Control Systems, and Continuous UAP Corollaries
 
 Formalization of Sections 4.2–4.5 (Corollaries 2–5) from Yifei Duan and Yongqiang Cai,
-*A Minimal Control Family of Dynamical Systems for Universal Approximation* (`arXiv:2312.12903v1`,
+*A Minimal Control Family of Dynamical Systems for Universal Approximation* (`arXiv:2312.12903v2`,
 `root.tex`, lines 895–959):
 
 1. **Slimmed finite control families** (`root.tex:899-909`, Corollary 2
@@ -68,7 +68,7 @@ Formalization of Sections 4.2–4.5 (Corollaries 2–5) from Yifei Duan and Yong
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2312.12903v1`):
+* `root.tex` (`arXiv:2312.12903v2`):
   - Eq. (17) & Corollary 2 (`root.tex:900-909`):
     `unsignedFiniteLinearFamily`, `signedFiniteLinearFamily`, `signedFiniteReluFamily`,
     `signedFiniteSymmReluFamily`, `not_hasCUAP_flowHypothesisSpace_unsignedFiniteSymmReluFamily`,

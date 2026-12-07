@@ -65,21 +65,21 @@ formulas.
 
 ## Source correspondence
 
-* Section 3.2 (Definitions 3.1–3.2, Example 3.1 `\label{13+12}`, Tables `\label{table:1}` and
-  `\label{table:2}`): `placedBoxSet`, `IsBoxAttachment`, `inscribedBoxLengths`, `BoxAggregatesTo`,
+* Section 3.2 (Definitions 3.1–3.2, Example 3.1, Tables 1 and 2):
+  `placedBoxSet`, `IsBoxAttachment`, `inscribedBoxLengths`, `BoxAggregatesTo`,
   `boxProb`, and two-dimensional benchmark evaluations for $(1, 3) + (1, 2)$ and $(1, 3) + (2, 1)$.
-* Section 3.3 (Table `\label{table:3}`): `attachmentCount_two_add_add`,
+* Section 3.3 (Table 3): `attachmentCount_two_add_add`,
   `attachmentCount_two_sub_first`, `attachmentCount_two_sub_second`,
   `attachmentCount_two_add_max`, `attachmentCount_two_max_add`, and their `boxProb` counterparts.
 * Section 3.4: `hasSum_boxProb`, `tsum_boxProb`, `boxProb_comm`,
   `boxProb_swap_coord`, `boxProb_ne_zero_imp_bounds`, `boxProb_ne_zero_iff`.
-* Section 3.5 (`\label{prop_parameter}`, Examples 3.2–3.3):
+* Section 3.5 (Proposition 3.2, Examples 3.2–3.3):
   `attachmentEquivParamBoundary`, `totalAttachments_eq`, `inscribedBoxLengths_eq_paramResult`,
   `totalAttachments_box3_one_one_four`, `totalAttachments_two`, `totalAttachments_three`.
 
 ## Formalization Notes
 
-* In `arXiv:2312.03168v1`, Section 3.4, item (4) of `\label{basic_prop}` states as an equivalence
+* In `arXiv:2312.03168v1`, Section 3.4, Proposition 3.1(4) states as an equivalence
   that $P^z_{x,y} \ne 0$ if and only if $\max(x_i, y_i) \le z_i \le x_i + y_i$ for all
   $i \in \{1, \dots, l\}$. The forward implication holds (`boxProb_ne_zero_imp_bounds`), whereas
   the converse requires in addition that $z_j = x_j + y_j$ for at least one coordinate $j$,

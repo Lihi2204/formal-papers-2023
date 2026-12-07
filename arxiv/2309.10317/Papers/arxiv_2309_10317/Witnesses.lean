@@ -13,13 +13,13 @@ module
 public import Papers.arxiv_2309_10317.Examples
 
 /-!
-# Joint Non-Vacuity Witnesses (`thm:3`, `thm:4`, `cor:3`) and Literal Counterexamples
+# Joint Non-Vacuity Witnesses (`lem:8`, `thm:3`, `thm:4`, `cor:3`) and Literal Counterexamples
 
 This module constructs concrete intended-domain witnesses over arbitrary `[Field k]` showing that
-the hypotheses of `thm_3_isAttachedUnicyclic`, `thm_3_cycle_union_rootedTrees`,
-`thm_4_isOrientedUnicyclic`, and `cor_3_depth_isOrientedUnicyclic` are jointly satisfiable, and
-formalizes a literal counterexample and disproofs showing why `IsOrientedUnicyclic` is necessary in
-`thm:4`, Introduction Theorem 2, and `cor:3`:
+the hypotheses of `lem_8_weightedRootedForest`, `thm_3_isAttachedUnicyclic`,
+`thm_3_cycle_union_rootedTrees`, `thm_4_isOrientedUnicyclic`, and `cor_3_depth_isOrientedUnicyclic`
+are jointly satisfiable, and formalizes literal counterexamples and necessity proofs for the
+repaired hypotheses:
 
 1. `witness_thm_3_connected_unicyclic`: 6-vertex connected attached unicyclic graph
    (`C_5` + pendant arc `0 → 5`) with weights `(2, 2, 2, 2, 2, 1)`.
@@ -32,6 +32,12 @@ formalizes a literal counterexample and disproofs showing why `IsOrientedUnicycl
    4-vertex connected oriented unicyclic graph `ce4Digraph` (`0 → 1, 1 → 2, 0 → 2, 3 → 0`) with
    weights `(2, 2, 2, 1)`, satisfying all standing and explicit hypotheses of `thm:4` and `cor:3`
    while having `reg = 5 ≠ 4`, `pd = 2 ≠ 3`, and `depth = 2 ≠ 1`.
+5. `lem_4_literal_counterexample`, `lem_4_literal_disproof`: `I₁ = ⊤`, `I₂ = (x₀²)` on `Fin 1`
+   refutes Lemma 2.6 (`lem:4`) when properness (`I₁ ≠ ⊤, I₂ ≠ ⊤`) is omitted.
+6. `lem_8_witness_star_forest` and necessity theorems (`lem_8_empty_counterexample`,
+   `lem_8_isolated_counterexample`, `lem_8_source_weight_counterexample`,
+   `lem_8_source_exemption_vacuity`): joint witness with a degree-2 source (`0 → 1, 0 → 2`,
+   `3 → 4`) and necessity of `hne`, `hact`, `hw_src`, and `¬ D.IsSource v` in Lemma 3.2 (`lem:8`).
 -/
 
 public section
@@ -781,5 +787,486 @@ theorem cor_3_literal_disproof {k : Type} [Field k] :
   exact hdepth_ne (h (Fin 4) ce4Digraph ce4Weight hor hunic hact hw_pos hw_src hw_deg)
 
 end LiteralCounterexamples
+
+/-! ### 3. Counterexamples and Witnesses for Lemma 2.6 (`lem:4`) and Lemma 3.2 (`lem:8`) -/
+
+section Lemma4AndLemma8Witnesses
+
+attribute [local instance] TauCeti.mvPolynomialGradedAlgebra
+
+private lemma top_eq_squarefree_empty {V k : Type} [Field k] :
+    (⊤ : Ideal (MvPolynomial V k)) =
+      TauCeti.squarefreeFamilyIdeal (k := k) (fun _ : Fin 1 ↦ (∅ : Finset V)) := by
+  have h1 : TauCeti.squarefreeFamilyIdeal (k := k) (fun _ : Fin 1 ↦ (∅ : Finset V)) =
+      Ideal.span {(1 : MvPolynomial V k)} := by
+    change Ideal.span (Set.range fun _ : Fin 1 ↦
+        MvPolynomial.squarefreeMonomial k (∅ : Finset V)) = _
+    congr 1
+    ext f
+    simp [MvPolynomial.squarefreeMonomial_def]
+  rw [h1, Ideal.span_singleton_one]
+
+private lemma polyReg_top_eq_zero {V k : Type} [Field k] [Finite V]
+    (h : (⊤ : Ideal (MvPolynomial V k)).IsHomogeneous (TauCeti.mvPolynomialGrade V k)) :
+    TauCeti.polyReg (TauCeti.ofIdealObj V k ⊤ h) = 0 := by
+  have heq : (⊤ : Ideal (MvPolynomial V k)) =
+      TauCeti.squarefreeFamilyIdeal (k := k) (fun _ : Fin 1 ↦ (∅ : Finset V)) :=
+    top_eq_squarefree_empty
+  have hsq := TauCeti.isHomogeneous_ideal_of_isMonomialIdeal V k
+    (TauCeti.isMonomialIdeal_squarefreeFamilyIdeal (fun _ : Fin 1 ↦ (∅ : Finset V)))
+  rw [polyReg_of_ideal_eq_ex h hsq heq]
+  simpa using (squarefreeFamilyIdeal_one_reg_pd (k := k) (fun _ : Fin 1 ↦ (∅ : Finset V))).1
+
+private lemma polyPd_top_eq_zero {V k : Type} [Field k] [Finite V]
+    (h : (⊤ : Ideal (MvPolynomial V k)).IsHomogeneous (TauCeti.mvPolynomialGrade V k)) :
+    TauCeti.polyPd (TauCeti.ofIdealObj V k ⊤ h) = 0 := by
+  have heq : (⊤ : Ideal (MvPolynomial V k)) =
+      TauCeti.squarefreeFamilyIdeal (k := k) (fun _ : Fin 1 ↦ (∅ : Finset V)) :=
+    top_eq_squarefree_empty
+  have hsq := TauCeti.isHomogeneous_ideal_of_isMonomialIdeal V k
+    (TauCeti.isMonomialIdeal_squarefreeFamilyIdeal (fun _ : Fin 1 ↦ (∅ : Finset V)))
+  rw [polyPd_of_ideal_eq_ex h hsq heq]
+  exact (squarefreeFamilyIdeal_one_reg_pd (k := k) (fun _ : Fin 1 ↦ (∅ : Finset V))).2
+
+/-- Literal counterexample to Lemma 2.6 (`lem:4`, `main.tex:812-820`) without the properness
+hypotheses `I₁ ≠ ⊤, I₂ ≠ ⊤` inherited from Lemmas 2.4–2.5: taking `I₁ = ⊤` and `I₂ = (x₀²)` on
+`Fin 1` yields `I₁ + I₂ = ⊤`, failing both `pd` (`0 ≠ 1`) and `reg` (`1 ≠ 2`). -/
+theorem lem_4_literal_counterexample {k : Type} [Field k] :
+    let I₁ : Ideal (MvPolynomial (Fin 1) k) := ⊤
+    let I₂ : Ideal (MvPolynomial (Fin 1) k) :=
+      Ideal.span {MvPolynomial.monomial (Finsupp.single (0 : Fin 1) 2) (1 : k)}
+    let hI₁ : I₁.IsHomogeneous (TauCeti.mvPolynomialGrade (Fin 1) k) := fun _ _ _ ↦
+      Submodule.mem_top
+    let hI₂ : I₂.IsHomogeneous (TauCeti.mvPolynomialGrade (Fin 1) k) :=
+      TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 1) k
+        (TauCeti.isMonomialIdeal_span_singleton_monomial _)
+    let I_sum := Ideal.map (MvPolynomial.rename Sum.inl).toRingHom I₁ ⊔
+      Ideal.map (MvPolynomial.rename Sum.inr).toRingHom I₂
+    let h_sum := (TauCeti.isHomogeneous_map_rename Sum.inl hI₁).sup
+      (TauCeti.isHomogeneous_map_rename Sum.inr hI₂)
+    I₁ ≠ ⊥ ∧ I₂ ≠ ⊥ ∧
+      TauCeti.polyPd (TauCeti.ofIdealObj (Fin 1 ⊕ Fin 1) k I_sum h_sum) ≠
+        TauCeti.polyPd (TauCeti.ofIdealObj (Fin 1) k I₁ hI₁) +
+          TauCeti.polyPd (TauCeti.ofIdealObj (Fin 1) k I₂ hI₂) + 1 ∧
+      TauCeti.polyReg (TauCeti.ofIdealObj (Fin 1 ⊕ Fin 1) k I_sum h_sum) + 1 ≠
+        TauCeti.polyReg (TauCeti.ofIdealObj (Fin 1) k I₁ hI₁) +
+          TauCeti.polyReg (TauCeti.ofIdealObj (Fin 1) k I₂ hI₂) := by
+  intro I₁ I₂ hI₁ hI₂ I_sum h_sum
+  have hI₁_ne : I₁ ≠ ⊥ := top_ne_bot
+  have hI₂_ne : I₂ ≠ ⊥ := fun hbot ↦ by
+    have hm : MvPolynomial.monomial (Finsupp.single (0 : Fin 1) 2) (1 : k) ∈ I₂ :=
+      Ideal.subset_span rfl
+    rw [hbot, Submodule.mem_bot] at hm
+    exact one_ne_zero (MvPolynomial.monomial_eq_zero.mp hm)
+  have hsum_top : I_sum = ⊤ := (Ideal.eq_top_iff_one I_sum).mpr <|
+    Ideal.mem_sup_left <| by
+      simpa using Ideal.mem_map_of_mem (MvPolynomial.rename Sum.inl).toRingHom
+        (Submodule.mem_top : (1 : MvPolynomial (Fin 1) k) ∈ I₁)
+  have hreg_sum : TauCeti.polyReg (TauCeti.ofIdealObj (Fin 1 ⊕ Fin 1) k I_sum h_sum) = 0 := by
+    have htop : (⊤ : Ideal (MvPolynomial (Fin 1 ⊕ Fin 1) k)).IsHomogeneous
+        (TauCeti.mvPolynomialGrade (Fin 1 ⊕ Fin 1) k) := fun _ _ _ ↦ Submodule.mem_top
+    rw [polyReg_of_ideal_eq_ex h_sum htop hsum_top, polyReg_top_eq_zero]
+  have hpd_sum : TauCeti.polyPd (TauCeti.ofIdealObj (Fin 1 ⊕ Fin 1) k I_sum h_sum) = 0 := by
+    have htop : (⊤ : Ideal (MvPolynomial (Fin 1 ⊕ Fin 1) k)).IsHomogeneous
+        (TauCeti.mvPolynomialGrade (Fin 1 ⊕ Fin 1) k) := fun _ _ _ ↦ Submodule.mem_top
+    rw [polyPd_of_ideal_eq_ex h_sum htop hsum_top, polyPd_top_eq_zero]
+  have hreg₁ : TauCeti.polyReg (TauCeti.ofIdealObj (Fin 1) k I₁ hI₁) = 0 :=
+    polyReg_top_eq_zero hI₁
+  have hpd₁ : TauCeti.polyPd (TauCeti.ofIdealObj (Fin 1) k I₁ hI₁) = 0 :=
+    polyPd_top_eq_zero hI₁
+  have hmul : I₂ * I₁ = I₂ := Ideal.mul_top I₂
+  have hJI : (I₂ * I₁).IsHomogeneous (TauCeti.mvPolynomialGrade (Fin 1) k) := by
+    rw [hmul]; exact hI₂
+  have h_mul := lem_5_mul_monomial (k := k) (Finsupp.single (0 : Fin 1) 2) hI₁ hI₂ hJI
+  have hdeg : (Finsupp.single (0 : Fin 1) 2).degree = 2 := by simp
+  have hreg₂ : TauCeti.polyReg (TauCeti.ofIdealObj (Fin 1) k I₂ hI₂) = (2 : WithBot ℤ) := by
+    rw [h_mul.1, hdeg]; rfl
+  have hpd₂ : TauCeti.polyPd (TauCeti.ofIdealObj (Fin 1) k I₂ hI₂) = 0 := by
+    rw [← polyPd_of_ideal_eq_ex hJI hI₂ hmul, h_mul.2.2, hpd₁]
+  refine ⟨hI₁_ne, hI₂_ne, ?_, ?_⟩
+  · rw [hpd_sum, hpd₁, hpd₂]; decide
+  · rw [hreg_sum, hreg₁, hreg₂]; decide
+
+/-- Literal statement of Lemma 2.6 (`lem:4`, `main.tex:812-820`) without `I₁ ≠ ⊤, I₂ ≠ ⊤` is
+false over every field `k`. -/
+theorem lem_4_literal_disproof {k : Type} [Field k] :
+    ¬ (∀ (V₁ V₂ : Type) [Finite V₁] [Finite V₂]
+        (I₁ : Ideal (MvPolynomial V₁ k)) (hI₁ : I₁.IsHomogeneous (TauCeti.mvPolynomialGrade V₁ k))
+        (I₂ : Ideal (MvPolynomial V₂ k)) (hI₂ : I₂.IsHomogeneous (TauCeti.mvPolynomialGrade V₂ k)),
+      I₁ ≠ ⊥ → I₂ ≠ ⊥ →
+      TauCeti.polyPd (TauCeti.ofIdealObj (V₁ ⊕ V₂) k
+        (Ideal.map (MvPolynomial.rename Sum.inl).toRingHom I₁ ⊔
+          Ideal.map (MvPolynomial.rename Sum.inr).toRingHom I₂)
+        ((TauCeti.isHomogeneous_map_rename Sum.inl hI₁).sup
+          (TauCeti.isHomogeneous_map_rename Sum.inr hI₂))) =
+        TauCeti.polyPd (TauCeti.ofIdealObj V₁ k I₁ hI₁) +
+          TauCeti.polyPd (TauCeti.ofIdealObj V₂ k I₂ hI₂) + 1) := by
+  intro h
+  obtain ⟨hI₁, hI₂, hpd_ne, _⟩ := lem_4_literal_counterexample (k := k)
+  exact hpd_ne (h (Fin 1) (Fin 1) _ _ _ _ hI₁ hI₂)
+
+private def starForestArcs : Fin 3 → Fin 5 × Fin 5 :=
+  ![(0, 1), (0, 2), (3, 4)]
+
+/-- 5-vertex 2-component rooted forest (`0 → 1, 0 → 2` and `3 → 4`), where source `0` has
+out-degree `2 ≠ 1` and weight `1`. -/
+def starForestDigraph : Digraph (Fin 5) where
+  Adj u v := arcsAdjBool starForestArcs u v = true
+
+/-- Weights `(1, 1, 1, 1, 1)` on `starForestDigraph`, satisfying `w(s) = 1` at sources
+(including `0` with `d(0) = 2`) and `2 ≤ w(v)` for non-sources with `d(v) ≠ 1`. -/
+def starForestWeight : Fin 5 → ℕ := ![1, 1, 1, 1, 1]
+
+/-- Joint non-vacuity witness for `lem_8_weightedRootedForest`: 2-component rooted forest with an
+out-star source `0` of degree `2`, satisfying all hypotheses of `lem_8_weightedRootedForest` and
+yielding `reg = 3` and `pd = 2`. -/
+theorem lem_8_witness_star_forest {k : Type} [Field k] :
+    starForestDigraph.IsRootedForest ∧
+    (∃ u v : Fin 5, starForestDigraph.Adj u v) ∧
+    (∀ v : Fin 5, v ∈ starForestDigraph.activeVertices) ∧
+    TauCeti.polyReg (TauCeti.ofIdealObj (Fin 5) k
+      (MvPolynomial.weightedEdgeIdeal k starForestDigraph starForestWeight)
+      (TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 5) k
+        (MvPolynomial.isMonomialIdeal_weightedEdgeIdeal k starForestDigraph starForestWeight))) =
+      3 ∧
+    TauCeti.polyPd (TauCeti.ofIdealObj (Fin 5) k
+      (MvPolynomial.weightedEdgeIdeal k starForestDigraph starForestWeight)
+      (TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 5) k
+        (MvPolynomial.isMonomialIdeal_weightedEdgeIdeal k starForestDigraph starForestWeight))) =
+      2 := by
+  have hor : starForestDigraph.IsOriented := by
+    intro u v huv hvu
+    simp only [starForestDigraph] at huv hvu
+    revert u v huv hvu; decide
+  have hacyc : starForestDigraph.toSimpleGraphInclusive.IsAcyclic := by
+    intro v c hc
+    have hstep : ∀ x y z : Fin 5,
+        starForestDigraph.toSimpleGraphInclusive.Adj x y →
+        starForestDigraph.toSimpleGraphInclusive.Adj y z →
+        x ≠ z → y = 0 ∧ (x = 1 ∨ x = 2) := by
+      intro x y z hxy hyz hxz
+      simp only [Digraph.toSimpleGraphInclusive, SimpleGraph.fromRel_adj,
+        starForestDigraph] at hxy hyz
+      revert x y z hxy hyz hxz; decide
+    have hlen := hc.three_le_length
+    match c, hc, hlen with
+    | .cons (v := u) hvu (.cons (v := w) huw (.cons (v := z) hwz _)), hc, _ =>
+        have hed := hc.edges_nodup
+        simp only [SimpleGraph.Walk.edges_cons, List.nodup_cons, List.mem_cons] at hed
+        have hne_vw : v ≠ w := fun heq ↦ hed.1 (Or.inl (by rw [heq, Sym2.eq_swap]))
+        have hne_uz : u ≠ z := fun heq ↦ hed.2.1 (Or.inl (by rw [heq, Sym2.eq_swap]))
+        have h0 := hstep v u w hvu huw hne_vw
+        have h1 := hstep u w z huw hwz hne_uz
+        rcases h1.2 with h12 | h12 <;> simp_all
+    | .nil, _, hlen => simp at hlen
+    | .cons _ .nil, _, hlen => simp at hlen
+    | .cons _ (.cons _ .nil), _, hlen => simp at hlen
+  have hin : ∀ v : Fin 5, (starForestDigraph.inNeighborSet v).Subsingleton := by
+    intro v x hx y hy
+    rw [Digraph.mem_inNeighborSet_iff] at hx hy
+    simp only [starForestDigraph] at hx hy
+    revert v x y hx hy; decide
+  have hF : starForestDigraph.IsRootedForest := ⟨⟨hor, hacyc⟩, hin⟩
+  have hne : ∃ u v : Fin 5, starForestDigraph.Adj u v :=
+    ⟨0, 1, by simp only [starForestDigraph]; decide⟩
+  have hact : ∀ v : Fin 5, v ∈ starForestDigraph.activeVertices := fun v ↦ by
+    rw [Digraph.mem_activeVertices_iff]
+    fin_cases v
+    · exact ⟨1, Or.inl (by simp only [starForestDigraph]; decide)⟩
+    · exact ⟨0, Or.inr (by simp only [starForestDigraph]; decide)⟩
+    · exact ⟨0, Or.inr (by simp only [starForestDigraph]; decide)⟩
+    · exact ⟨4, Or.inl (by simp only [starForestDigraph]; decide)⟩
+    · exact ⟨3, Or.inr (by simp only [starForestDigraph]; decide)⟩
+  have hw_pos : ∀ v : Fin 5, 1 ≤ starForestWeight v := fun v ↦ by fin_cases v <;> decide
+  have hw_src : ∀ v : Fin 5, starForestDigraph.IsSource v → starForestWeight v = 1 :=
+    fun v _ ↦ by fin_cases v <;> rfl
+  have hw_deg : ∀ v : Fin 5, ¬ starForestDigraph.IsSource v →
+      starForestDigraph.outDegree v + starForestDigraph.inDegree v ≠ 1 →
+      2 ≤ starForestWeight v := fun v hns hdeg ↦ by
+    exfalso; apply hdeg
+    fin_cases v
+    · exact absurd (fun x hx ↦ by
+        simp only [starForestDigraph] at hx; revert x hx; decide) hns
+    · have ho : starForestDigraph.outNeighborSet 1 = ∅ := by
+        ext y; simp only [Digraph.mem_outNeighborSet_iff, Set.mem_empty_iff_false, iff_false,
+          starForestDigraph]; fin_cases y <;> decide
+      have hi : starForestDigraph.inNeighborSet 1 = {0} := by
+        ext x; simp only [Digraph.mem_inNeighborSet_iff, Set.mem_singleton_iff,
+          starForestDigraph]; fin_cases x <;> decide
+      change starForestDigraph.outDegree 1 + starForestDigraph.inDegree 1 = 1
+      rw [Digraph.outDegree_def, ho, Set.ncard_empty,
+        Digraph.inDegree_def, hi, Set.ncard_singleton]
+    · have ho : starForestDigraph.outNeighborSet 2 = ∅ := by
+        ext y; simp only [Digraph.mem_outNeighborSet_iff, Set.mem_empty_iff_false, iff_false,
+          starForestDigraph]; fin_cases y <;> decide
+      have hi : starForestDigraph.inNeighborSet 2 = {0} := by
+        ext x; simp only [Digraph.mem_inNeighborSet_iff, Set.mem_singleton_iff,
+          starForestDigraph]; fin_cases x <;> decide
+      change starForestDigraph.outDegree 2 + starForestDigraph.inDegree 2 = 1
+      rw [Digraph.outDegree_def, ho, Set.ncard_empty,
+        Digraph.inDegree_def, hi, Set.ncard_singleton]
+    · exact absurd (fun x hx ↦ by
+        simp only [starForestDigraph] at hx; revert x hx; decide) hns
+    · have ho : starForestDigraph.outNeighborSet 4 = ∅ := by
+        ext y; simp only [Digraph.mem_outNeighborSet_iff, Set.mem_empty_iff_false, iff_false,
+          starForestDigraph]; fin_cases y <;> decide
+      have hi : starForestDigraph.inNeighborSet 4 = {3} := by
+        ext x; simp only [Digraph.mem_inNeighborSet_iff, Set.mem_singleton_iff,
+          starForestDigraph]; fin_cases x <;> decide
+      change starForestDigraph.outDegree 4 + starForestDigraph.inDegree 4 = 1
+      rw [Digraph.outDegree_def, ho, Set.ncard_empty,
+        Digraph.inDegree_def, hi, Set.ncard_singleton]
+  have ⟨hreg, hpd⟩ := lem_8_weightedRootedForest (k := k) hF hne hact hw_pos hw_src hw_deg
+  have harc : starForestDigraph.arcCount = 3 :=
+    arcsAdjBool_arcCount starForestArcs (by decide) fun _ _ ↦ Iff.rfl
+  have hwsum : ∑ v : Fin 5, (starForestWeight v : ℤ) = 5 := by decide
+  rw [harc, hwsum] at hreg
+  rw [harc] at hpd
+  exact ⟨hF, hne, hact, hreg, hpd⟩
+
+/-- Necessity of `hne` in `lem_8_weightedRootedForest`: the empty digraph `(⊥ : Digraph (Fin 2))`
+is a rooted forest, yet `I(⊥) = ⊥` has `polyReg = ⊥` and `polyPd = ⊥`. -/
+theorem lem_8_empty_counterexample {k : Type} [Field k] :
+    let D : Digraph (Fin 2) := ⊥
+    let w : Fin 2 → ℕ := ![1, 1]
+    D.IsRootedForest ∧
+    (∀ v : Fin 2, 1 ≤ w v) ∧
+    (∀ v : Fin 2, D.IsSource v → w v = 1) ∧
+    (∀ v : Fin 2, ¬ D.IsSource v → D.outDegree v + D.inDegree v ≠ 1 → 2 ≤ w v) ∧
+    TauCeti.polyReg (TauCeti.ofIdealObj (Fin 2) k (MvPolynomial.weightedEdgeIdeal k D w)
+      (TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 2) k
+        (MvPolynomial.isMonomialIdeal_weightedEdgeIdeal k D w))) ≠
+      ((((∑ v : Fin 2, (w v : ℤ)) - (D.arcCount : ℤ) + 1 : ℤ)) : WithBot ℤ) ∧
+    TauCeti.polyPd (TauCeti.ofIdealObj (Fin 2) k (MvPolynomial.weightedEdgeIdeal k D w)
+      (TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 2) k
+        (MvPolynomial.isMonomialIdeal_weightedEdgeIdeal k D w))) ≠
+      ((D.arcCount - 1 : ℕ) : WithBot ℕ) := by
+  intro D w
+  have hbot_I : MvPolynomial.weightedEdgeIdeal k D w = ⊥ := by
+    rw [MvPolynomial.weightedEdgeIdeal_eq_span_monomial]
+    simp [D]
+  have hhom := TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 2) k
+    (MvPolynomial.isMonomialIdeal_weightedEdgeIdeal k D w)
+  have hsub : Subsingleton (TauCeti.ofIdealObj (Fin 2) k
+      (MvPolynomial.weightedEdgeIdeal k D w) hhom) := by
+    refine ⟨fun ⟨x, hx⟩ ⟨y, hy⟩ ↦ Subtype.ext ?_⟩
+    rw [hbot_I] at hx hy
+    exact ((Submodule.mem_bot _).mp hx).trans ((Submodule.mem_bot _).mp hy).symm
+  have hreg_bot : TauCeti.polyReg (TauCeti.ofIdealObj (Fin 2) k
+      (MvPolynomial.weightedEdgeIdeal k D w) hhom) = ⊥ :=
+    (TauCeti.polyReg_eq_bot_iff _).mpr hsub
+  have hpd_bot : TauCeti.polyPd (TauCeti.ofIdealObj (Fin 2) k
+      (MvPolynomial.weightedEdgeIdeal k D w) hhom) = ⊥ :=
+    (TauCeti.polyPd_eq_bot_iff _).mpr hsub
+  refine ⟨Digraph.isRootedForest_bot, fun v ↦ by fin_cases v <;> decide,
+    fun v _ ↦ by fin_cases v <;> rfl, fun v hns _ ↦ absurd (fun _ h ↦ h) hns, ?_, ?_⟩
+  · rw [hreg_bot]; exact WithBot.bot_ne_coe
+  · rw [hpd_bot]; exact WithBot.bot_ne_coe
+
+/-- Necessity of `hact` in `lem_8_weightedRootedForest`: adding an isolated vertex `2` to `0 → 1`
+preserves `IsRootedForest` and `∃ u v, D.Adj u v`, yet `reg(I(D)) = 2 ≠ 3 = ∑ w - |E| + 1`. -/
+theorem lem_8_isolated_counterexample {k : Type} [Field k] :
+    let D : Digraph (Fin 3) := ⟨fun u v ↦ u = 0 ∧ v = 1⟩
+    let w : Fin 3 → ℕ := ![1, 1, 1]
+    D.IsRootedForest ∧ (∃ u v : Fin 3, D.Adj u v) ∧
+    (∀ v : Fin 3, 1 ≤ w v) ∧
+    (∀ v : Fin 3, D.IsSource v → w v = 1) ∧
+    (∀ v : Fin 3, ¬ D.IsSource v → D.outDegree v + D.inDegree v ≠ 1 → 2 ≤ w v) ∧
+    TauCeti.polyReg (TauCeti.ofIdealObj (Fin 3) k (MvPolynomial.weightedEdgeIdeal k D w)
+      (TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 3) k
+        (MvPolynomial.isMonomialIdeal_weightedEdgeIdeal k D w))) ≠
+      ((((∑ v : Fin 3, (w v : ℤ)) - (D.arcCount : ℤ) + 1 : ℤ)) : WithBot ℤ) := by
+  intro D w
+  have hor : D.IsOriented := fun u v ⟨_, hv⟩ ⟨hu', _⟩ ↦
+    absurd (hv.symm.trans hu') (by decide)
+  have hacyc : D.toSimpleGraphInclusive.IsAcyclic := by
+    apply isAcyclic_of_card_le_two
+    have hs : D.toSimpleGraphInclusive.edgeSet = {s((0 : Fin 3), (1 : Fin 3))} := by
+      ext e
+      induction e using Sym2.ind with
+      | h a b =>
+          simp only [SimpleGraph.mem_edgeSet, Digraph.toSimpleGraphInclusive,
+            SimpleGraph.fromRel_adj, Set.mem_singleton_iff, Sym2.eq_iff, D]
+          fin_cases a <;> fin_cases b <;> decide
+    rw [hs, Nat.card_coe_set_eq, Set.ncard_singleton]
+    omega
+  have hin : ∀ v : Fin 3, (D.inNeighborSet v).Subsingleton := fun v x hx y hy ↦ by
+    rw [Digraph.mem_inNeighborSet_iff] at hx hy
+    exact hx.1.trans hy.1.symm
+  have hF : D.IsRootedForest := ⟨⟨hor, hacyc⟩, hin⟩
+  have hne : ∃ u v : Fin 3, D.Adj u v := ⟨0, 1, rfl, rfl⟩
+  have harc : D.arcCount = 1 := by
+    rw [Digraph.arcCount_eq_card_filter]
+    have hfilt : (Finset.univ : Finset (Fin 3 × Fin 3)).filter (fun p ↦ D.Adj p.1 p.2) =
+        {(0, 1)} := by
+      ext p; rcases p with ⟨a, b⟩
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Prod.ext_iff,
+        D]
+    rw [hfilt, Finset.card_singleton]
+  let γ : Fin 3 →₀ ℕ := finsetExp ({0, 1} : Finset (Fin 3))
+  have hγ : MvPolynomial.weightedEdgeExponent w 0 1 = γ := by
+    ext a
+    simp only [MvPolynomial.weightedEdgeExponent, w, γ, finsetExp_apply, Finsupp.coe_add,
+      Pi.add_apply, Finsupp.single_apply, Finset.mem_insert, Finset.mem_singleton]
+    fin_cases a <;> decide
+  have hI_eq : MvPolynomial.weightedEdgeIdeal k D w =
+      Ideal.span {MvPolynomial.monomial γ (1 : k)} := by
+    rw [MvPolynomial.weightedEdgeIdeal_eq_span_monomial]
+    congr 1; ext f
+    simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨_, ⟨u, v, ⟨rfl, rfl⟩, rfl⟩, rfl⟩
+      rw [hγ]
+    · rintro rfl
+      exact ⟨_, ⟨0, 1, ⟨rfl, rfl⟩, rfl⟩, by rw [hγ]⟩
+  have hhom := TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 3) k
+    (MvPolynomial.isMonomialIdeal_weightedEdgeIdeal k D w)
+  have hJhom := TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 3) k
+    (TauCeti.isMonomialIdeal_span_singleton_monomial (k := k) γ)
+  have htop : (⊤ : Ideal (MvPolynomial (Fin 3) k)).IsHomogeneous
+      (TauCeti.mvPolynomialGrade (Fin 3) k) := fun _ _ _ ↦ Submodule.mem_top
+  have hmul : Ideal.span {MvPolynomial.monomial γ (1 : k)} * ⊤ =
+      Ideal.span {MvPolynomial.monomial γ (1 : k)} := Ideal.mul_top _
+  have hJI : (Ideal.span {MvPolynomial.monomial γ (1 : k)} * ⊤).IsHomogeneous
+      (TauCeti.mvPolynomialGrade (Fin 3) k) := by rw [hmul]; exact hJhom
+  have h5 := (lem_5_mul_monomial (k := k) γ htop hJhom hJI).1
+  have hdeg : γ.degree = 2 := by simp [γ]
+  have hreg : TauCeti.polyReg (TauCeti.ofIdealObj (Fin 3) k
+      (MvPolynomial.weightedEdgeIdeal k D w) hhom) = (2 : WithBot ℤ) := by
+    rw [polyReg_of_ideal_eq_ex hhom hJhom hI_eq, h5, hdeg]; rfl
+  refine ⟨hF, hne, fun v ↦ by fin_cases v <;> decide, fun v _ ↦ by fin_cases v <;> rfl,
+    fun v hns hdeg ↦ ?_, ?_⟩
+  · exfalso
+    fin_cases v
+    · exact hns (fun _ ⟨_, hx⟩ ↦ absurd hx (by decide))
+    · apply hdeg
+      have ho : D.outNeighborSet 1 = ∅ := by
+        ext y; simp only [Digraph.mem_outNeighborSet_iff, Set.mem_empty_iff_false, iff_false, D]
+        exact fun ⟨h, _⟩ ↦ absurd h (by decide)
+      have hi : D.inNeighborSet 1 = {0} := by
+        ext x; simp [Digraph.mem_inNeighborSet_iff, D]
+      change D.outDegree 1 + D.inDegree 1 = 1
+      rw [Digraph.outDegree_def, ho, Set.ncard_empty,
+        Digraph.inDegree_def, hi, Set.ncard_singleton]
+    · exact hns (fun _ ⟨_, hx⟩ ↦ absurd hx (by decide))
+  · rw [hreg, harc]
+    have hwsum : ∑ v : Fin 3, (w v : ℤ) = 3 := by decide
+    rw [hwsum]; decide
+
+/-- Necessity of `hw_src` (`w s = 1` at sources) in `lem_8_weightedRootedForest`: on `0 → 1` with
+`w = ![2, 1]`, `reg(I(D)) = 2 ≠ 3 = ∑ w - |E| + 1`. -/
+theorem lem_8_source_weight_counterexample {k : Type} [Field k] :
+    let D : Digraph (Fin 2) := ⟨fun u v ↦ u = 0 ∧ v = 1⟩
+    let w : Fin 2 → ℕ := ![2, 1]
+    D.IsRootedForest ∧ (∃ u v : Fin 2, D.Adj u v) ∧
+    (∀ v : Fin 2, v ∈ D.activeVertices) ∧
+    (∀ v : Fin 2, 1 ≤ w v) ∧
+    (∀ v : Fin 2, ¬ D.IsSource v → D.outDegree v + D.inDegree v ≠ 1 → 2 ≤ w v) ∧
+    TauCeti.polyReg (TauCeti.ofIdealObj (Fin 2) k (MvPolynomial.weightedEdgeIdeal k D w)
+      (TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 2) k
+        (MvPolynomial.isMonomialIdeal_weightedEdgeIdeal k D w))) ≠
+      ((((∑ v : Fin 2, (w v : ℤ)) - (D.arcCount : ℤ) + 1 : ℤ)) : WithBot ℤ) := by
+  intro D w
+  have hor : D.IsOriented := fun u v ⟨_, hv⟩ ⟨hu', _⟩ ↦
+    absurd (hv.symm.trans hu') (by decide)
+  have hacyc : D.toSimpleGraphInclusive.IsAcyclic := by
+    apply isAcyclic_of_card_le_two
+    have hs : D.toSimpleGraphInclusive.edgeSet = {s((0 : Fin 2), (1 : Fin 2))} := by
+      ext e
+      induction e using Sym2.ind with
+      | h a b =>
+          simp only [SimpleGraph.mem_edgeSet, Digraph.toSimpleGraphInclusive,
+            SimpleGraph.fromRel_adj, Set.mem_singleton_iff, Sym2.eq_iff, D]
+          fin_cases a <;> fin_cases b <;> decide
+    rw [hs, Nat.card_coe_set_eq, Set.ncard_singleton]
+    omega
+  have hin : ∀ v : Fin 2, (D.inNeighborSet v).Subsingleton := fun v x hx y hy ↦ by
+    rw [Digraph.mem_inNeighborSet_iff] at hx hy
+    exact hx.1.trans hy.1.symm
+  have hF : D.IsRootedForest := ⟨⟨hor, hacyc⟩, hin⟩
+  have hne : ∃ u v : Fin 2, D.Adj u v := ⟨0, 1, rfl, rfl⟩
+  have hact : ∀ v : Fin 2, v ∈ D.activeVertices := fun v ↦ by
+    rw [Digraph.mem_activeVertices_iff]
+    fin_cases v
+    · exact ⟨1, Or.inl ⟨rfl, rfl⟩⟩
+    · exact ⟨0, Or.inr ⟨rfl, rfl⟩⟩
+  have harc : D.arcCount = 1 := by
+    rw [Digraph.arcCount_eq_card_filter]
+    have hfilt : (Finset.univ : Finset (Fin 2 × Fin 2)).filter (fun p ↦ D.Adj p.1 p.2) =
+        {(0, 1)} := by
+      ext p; rcases p with ⟨a, b⟩
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Prod.ext_iff,
+        D]
+    rw [hfilt, Finset.card_singleton]
+  let γ : Fin 2 →₀ ℕ := finsetExp ({0, 1} : Finset (Fin 2))
+  have hγ : MvPolynomial.weightedEdgeExponent w 0 1 = γ := by
+    ext a
+    simp only [MvPolynomial.weightedEdgeExponent, w, γ, finsetExp_apply, Finsupp.coe_add,
+      Pi.add_apply, Finsupp.single_apply, Finset.mem_insert, Finset.mem_singleton]
+    fin_cases a <;> decide
+  have hI_eq : MvPolynomial.weightedEdgeIdeal k D w =
+      Ideal.span {MvPolynomial.monomial γ (1 : k)} := by
+    rw [MvPolynomial.weightedEdgeIdeal_eq_span_monomial]
+    congr 1; ext f
+    simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨_, ⟨u, v, ⟨rfl, rfl⟩, rfl⟩, rfl⟩
+      rw [hγ]
+    · rintro rfl
+      exact ⟨_, ⟨0, 1, ⟨rfl, rfl⟩, rfl⟩, by rw [hγ]⟩
+  have hhom := TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 2) k
+    (MvPolynomial.isMonomialIdeal_weightedEdgeIdeal k D w)
+  have hJhom := TauCeti.isHomogeneous_ideal_of_isMonomialIdeal (Fin 2) k
+    (TauCeti.isMonomialIdeal_span_singleton_monomial (k := k) γ)
+  have htop : (⊤ : Ideal (MvPolynomial (Fin 2) k)).IsHomogeneous
+      (TauCeti.mvPolynomialGrade (Fin 2) k) := fun _ _ _ ↦ Submodule.mem_top
+  have hmul : Ideal.span {MvPolynomial.monomial γ (1 : k)} * ⊤ =
+      Ideal.span {MvPolynomial.monomial γ (1 : k)} := Ideal.mul_top _
+  have hJI : (Ideal.span {MvPolynomial.monomial γ (1 : k)} * ⊤).IsHomogeneous
+      (TauCeti.mvPolynomialGrade (Fin 2) k) := by rw [hmul]; exact hJhom
+  have h5 := (lem_5_mul_monomial (k := k) γ htop hJhom hJI).1
+  have hdeg : γ.degree = 2 := by simp [γ]
+  have hreg : TauCeti.polyReg (TauCeti.ofIdealObj (Fin 2) k
+      (MvPolynomial.weightedEdgeIdeal k D w) hhom) = (2 : WithBot ℤ) := by
+    rw [polyReg_of_ideal_eq_ex hhom hJhom hI_eq, h5, hdeg]; rfl
+  refine ⟨hF, hne, hact, fun v ↦ by fin_cases v <;> decide, fun v hns hdeg' ↦ ?_, ?_⟩
+  · exfalso
+    fin_cases v
+    · exact hns (fun _ ⟨_, hx⟩ ↦ absurd hx (by decide))
+    · apply hdeg'
+      have ho : D.outNeighborSet 1 = ∅ := by
+        ext y; simp only [Digraph.mem_outNeighborSet_iff, Set.mem_empty_iff_false, iff_false, D]
+        exact fun ⟨h, _⟩ ↦ absurd h (by decide)
+      have hi : D.inNeighborSet 1 = {0} := by
+        ext x; simp [Digraph.mem_inNeighborSet_iff, D]
+      change D.outDegree 1 + D.inDegree 1 = 1
+      rw [Digraph.outDegree_def, ho, Set.ncard_empty,
+        Digraph.inDegree_def, hi, Set.ncard_singleton]
+  · rw [hreg, harc]
+    have hwsum : ∑ v : Fin 2, (w v : ℤ) = 3 := by decide
+    rw [hwsum]; decide
+
+/-- Necessity of the source exemption `¬ D.IsSource v` in `hw_deg` of `lem_8_weightedRootedForest`:
+on the 3-vertex out-star `0 → 1, 0 → 2`, source `0` has `d(0) = 2 ≠ 1`, so `hw_src` (`w 0 = 1`)
+cannot coexist with `d(v) ≠ 1 → 2 ≤ w v` at sources. -/
+theorem lem_8_source_exemption_vacuity :
+    let D : Digraph (Fin 3) := ⟨fun u v ↦ u = 0 ∧ (v = 1 ∨ v = 2)⟩
+    ∀ w : Fin 3 → ℕ, (∀ v, D.IsSource v → w v = 1) →
+      ¬ (∀ v, D.outDegree v + D.inDegree v ≠ 1 → 2 ≤ w v) := by
+  intro D w hw_src hw_deg
+  have hsrc0 : D.IsSource 0 := fun _ ⟨_, h0⟩ ↦ by
+    rcases h0 with h | h <;> exact absurd h (by decide)
+  have ho : D.outNeighborSet 0 = {1, 2} := by
+    ext y; simp [Digraph.mem_outNeighborSet_iff, D]
+  have hi : D.inNeighborSet 0 = ∅ := by
+    ext x; simp [Digraph.mem_inNeighborSet_iff, D]
+  have hdeg0 : D.outDegree 0 + D.inDegree 0 = 2 := by
+    rw [Digraph.outDegree_def, ho, Digraph.inDegree_def, hi, Set.ncard_empty,
+      Set.ncard_pair (by decide)]
+  have h1 := hw_src 0 hsrc0
+  have h2 := hw_deg 0 (by omega)
+  omega
+
+end Lemma4AndLemma8Witnesses
 
 end Papers.arxiv_2309_10317

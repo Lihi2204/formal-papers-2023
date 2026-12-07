@@ -1,5 +1,7 @@
 # Unified Numerical Stability and Accuracy Analysis of the Partitioned-Solution Approach
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Georgios Tzounas and Gabriela Hug, *Unified Numerical
 Stability and Accuracy Analysis of the Partitioned-Solution Approach* (`arXiv:2304.05955v1`,
 compiled TeX source `psastab.tex`, 1,779 lines).

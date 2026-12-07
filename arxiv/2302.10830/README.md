@@ -1,5 +1,7 @@
 # Partial-Information $Q$-Learning for General Two-Player Stochastic Games (`arXiv:2302.10830v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Negash Medhin, Andrew Papanicolaou, and Marwen
 Zrida, *"Partial-Information Q-Learning for General Two-Player Stochastic Games"*,
 `arXiv:2302.10830v1`.
@@ -10,10 +12,10 @@ note on refuted claims**: Three key convergence claims in Section 3.3 — **Lemm
 **Lemma 3.2**, and **Theorem 3.1** — do not hold in full generality under the paper's
 standing hypotheses (`IsPartialInfoGameProcess`). Each is refuted by an explicit
 standard-Lean-axioms counterexample theorem in `Papers.arxiv_2302_10830.Counterexamples` (see
-`## Refuted Key Results` and `## Formalization Notes` below); no conditional wrappers assuming
-those refuted convergence claims are introduced. All sound definitions, propositions, examples,
-quantitative bounds, compactness results, refutations, and standing-hypothesis non-vacuity witnesses
-are proved faithfully across the seven modules below.
+`## Formalization Notes` below); no conditional wrappers assuming those refuted convergence claims
+are introduced. All sound definitions, propositions, examples, quantitative bounds, compactness
+results, refutations, and standing-hypothesis non-vacuity witnesses are proved faithfully across
+the seven modules below.
 
 ## Source & Attribution
 
@@ -25,59 +27,6 @@ are proved faithfully across the seven modules below.
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2302_10830.lean` and `Papers/arxiv_2302_10830/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint, translating and formalizing the mathematical definitions, statements, proofs, and counterexamples in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-Under all standing probabilistic and stochastic-approximation hypotheses of `arXiv:2302.10830v1`
-(`IsPartialInfoGameProcess`, bounded stage rewards $|r^i| \le 1$, and Robbins–Monro step sizes
-$c_t = 1/(t+2)$ with $\sum_{t=0}^\infty \alpha_t^i(s, a) = \infty$ almost surely for all
-state-action pairs), the following Section 3.3 claims are false and are explicitly refuted:
-
-1. **Lemma 3.1, Part 1** (`main.tex:371`, `arXiv:2302.10830v1`):
-   Refuted by `Papers.arxiv_2302_10830.refutes_lemma_partial_info_convergence1` (building on
-   `Papers.arxiv_2302_10830.exists_oscillating_sgPartialInfoQSeq_under_standing_assumptions`; see
-   `## Formalization Notes` Item 1). When Player 2 has tied optimal actions in
-   $\mathcal{M}^2(\overline{Q}_t^2)$ and alternates over diverging step-size epochs,
-   $\|\overline{Q}_t^1\| \le 1$ and $\sum_{t=0}^\infty \|\overline{Q}_{t+1}^1 - \overline{Q}_t^1\|^2 < \infty$
-   hold, yet $\overline{Q}_t^1$ oscillates strictly inside $(1/8, 7/8)$ for $t \ge 1$ and does not converge.
-   - *Downstream results not formalized (depend on refuted Lemma 3.1, Part 1)*:
-     full-sequence convergence $(\overline{Q}_t^1, \overline{Q}_t^2) \to (\overline{Q}_\infty^1,
-     \overline{Q}_\infty^2)$ (`main.tex:376`) and Theorem 3.1 (`main.tex:444`). All sound bounds
-     and unconditional subsequence compactness in Lemma 3.1 are formalized in
-     `Papers/arxiv_2302_10830/StochasticBounds.lean`.
-2. **Lemma 3.2** (`main.tex:415`, `arXiv:2302.10830v1`):
-   Refuted by `Papers.arxiv_2302_10830.refutes_lemma_partial_info_convergence2` (building on
-   `Papers.arxiv_2302_10830.not_tendsto_norm_sub_sgAuxFixedPointSeq_of_alternating_opponent`; see
-   `## Formalization Notes` Item 2). Disproves $\|\overline{Q}_t^1 - \widetilde{Q}_t^1\| \to 0$ for both
-   `sgAuxFixedPointSeq` and the literal max-operator recursion `sgMaxAuxFixedPointSeq` of
-   Eq. (11) when Player 2 alternates optimal pure actions on $r^2 \equiv 0$.
-   - *Downstream results not formalized (depend on refuted Lemma 3.2)*:
-     unconditional auxiliary Bellman tracking $\|\overline{Q}_t^i - \widetilde{Q}_t^i\| \to 0$
-     (`main.tex:418`) and Theorem 3.1 (`main.tex:444`). All sound noise/moment bounds and
-     stationary-limit tracking are formalized in `Papers/arxiv_2302_10830/StochasticBounds.lean`.
-3. **Theorem 3.1** (`main.tex:444`, `arXiv:2302.10830v1`):
-   Refuted by `Papers.arxiv_2302_10830.refutes_thm_partial_info_convergence` (see
-   `## Formalization Notes` Item 3). On the oscillating `IsPartialInfoGameProcess`, neither does
-   the full sequence $\overline{Q}_t^1$ converge, nor does there exist any strictly increasing
-   subsequence $\varphi$ along which $(\overline{Q}_{\varphi(\ell)}^1, \overline{Q}_{\varphi(\ell)}^2,
-   \overline{\pi}_{\varphi(\ell)}^1, \overline{\pi}_{\varphi(\ell)}^2)$ converges to any
-   partial-information marginal $Q$-fixed point (`IsMarginalQFixedPoint`).
-   - *Downstream results not formalized (depend on refuted Theorem 3.1)*:
-     Theorem 3.1's convergence claim to a solution of Eq. (6) (`main.tex:447`) and informal
-     references to that convergence in Section 3.1 (`main.tex:320`) and Section 5 (`main.tex:689`).
-     The sound Bellman residual bounds in Eq. (12) (`abs_sub_sgMaxMarginalBellmanOp_le_proofCalc`,
-     `abs_sub_sgMarginalBellmanOp_le_proofCalc`), literal auxiliary bound
-     (`norm_sgMaxAuxFixedPointSeq_le`), and standing-hypothesis non-vacuity witness
-     (`exists_multiState_partial_info_qLearning_witness`) are formalized in
-     `Papers/arxiv_2302_10830/StochasticBounds.lean`.
-
-Additionally, **Remark 1** (`main.tex:304–306`) states that limiting pure strategies of
-pure-strategy $Q$-learning may admit profitable unilateral deviations to mixed strategies; in fact,
-every pure marginal $Q$-fixed point already satisfies `IsMarginalQFixedPoint` and yields a full
-`IsValueNashEquilibrium` robust to arbitrary mixed deviations
-(`Papers.arxiv_2302_10830.IsPureMarginalQFixedPoint.isMarginalQFixedPoint_and_valueNash`), while
-finite games such as Matching Pennies need not admit any pure Nash equilibrium
-(`Papers.arxiv_2302_10830.exists_game_no_pure_nash`). See `## Formalization Notes` Item 4.
-
 ## Formalization Notes
 
 1. **Lemma 3.1, Part 1 (`main.tex:371–397`, `arXiv:2302.10830v1`)**:
@@ -87,16 +36,23 @@ finite games such as Matching Pennies need not admit any pure Nash equilibrium
    joint convergent subsequence $(\overline{Q}_{\varphi(\ell)}^i, \overline{Q}_{\varphi(\ell)+1}^i,
    \overline{\pi}_{\varphi(\ell)}^i) \to (\overline{Q}_\infty^i, \overline{Q}_\infty^i,
    \overline{\pi}_\infty^i)$ with $\overline{\pi}_\infty^i \in \mathcal{M}^i(\overline{Q}_\infty^i)$
-   always exists). However, square-summable step differences do not force convergence of the full
+   always exists). However, under all standing probabilistic and stochastic-approximation
+   hypotheses (`IsPartialInfoGameProcess`, bounded stage rewards $|r^i| \le 1$, and Robbins–Monro
+   step sizes $c_t = 1/(t+2)$ with $\sum_{t=0}^\infty \alpha_t^i(s, a) = \infty$ almost surely for
+   all state-action pairs), square-summable step differences do not force convergence of the full
    sequence: when the opposing player's optimal strategy set $\mathcal{M}^j(\overline{Q}_t^j)$ has
    multiple tied optimal actions, the opponent can switch between optimal actions across diverging
    step-size epochs ($\sum_t c_t = \infty$), causing $\overline{Q}_t^i$ to oscillate indefinitely
-   inside $(1/8, 7/8)$. Formalized in `Papers.arxiv_2302_10830.refutes_lemma_partial_info_convergence1`
-   (building on `Papers.arxiv_2302_10830.exists_oscillating_sgPartialInfoQSeq_under_standing_assumptions`)
-   on $S = \mathrm{Unit}$, $A^1 = \mathrm{Unit}$, $A^2 = \mathrm{Bool}$, $\gamma_1 = \gamma_2 = 1/2$,
+   inside $(1/8, 7/8)$ for $t \ge 1$. Formalized in
+   `Papers.arxiv_2302_10830.refutes_lemma_partial_info_convergence1` (building on
+   `Papers.arxiv_2302_10830.exists_oscillating_sgPartialInfoQSeq_under_standing_assumptions`) on
+   $S = \mathrm{Unit}$, $A^1 = \mathrm{Unit}$, $A^2 = \mathrm{Bool}$, $\gamma_1 = \gamma_2 = 1/2$,
    $P \equiv 1$, $r^1((), (), \mathrm{false}) = 0$, $r^1((), (), \mathrm{true}) = 1/2$, $r^2 \equiv 0$,
-   and $c_t = 1/(t+2)$, with all sound bounds and subsequence compactness proved in
+   and $c_t = 1/(t+2)$, with all sound bounds and unconditional subsequence compactness proved in
    `Papers/arxiv_2302_10830/StochasticBounds.lean`.
+   - *Downstream results not formalized (depend on Lemma 3.1, Part 1)*: full-sequence convergence
+     $(\overline{Q}_t^1, \overline{Q}_t^2) \to (\overline{Q}_\infty^1, \overline{Q}_\infty^2)$
+     (`main.tex:376`) and Theorem 3.1 (`main.tex:444`).
 2. **Lemma 3.2 (`main.tex:403–442`, `arXiv:2302.10830v1`)**:
    Eq. (11) (`main.tex:404`) defines the auxiliary sequence
    $\widetilde{Q}_{t+1}^i(s, a) = \overline{r}_t^i(s, a) + \gamma_i \sum_{s' \in S}
@@ -114,10 +70,16 @@ finite games such as Matching Pennies need not admit any pure Nash equilibrium
    $\widetilde{Q}_{t+1}^1 - \widetilde{Q}_t^1$ remains bounded away from zero while
    $\|\overline{Q}_{t+1}^1 - \overline{Q}_t^1\| = O(c_t) \to 0$, preventing
    $\|\overline{Q}_t^1 - \widetilde{Q}_t^1\| \to 0$ for both `sgAuxFixedPointSeq` and
-   `sgMaxAuxFixedPointSeq` (`Papers.arxiv_2302_10830.refutes_lemma_partial_info_convergence2`,
-   building on `Papers.arxiv_2302_10830.not_tendsto_norm_sub_sgAuxFixedPointSeq_of_alternating_opponent`).
+   the literal max-operator recursion `sgMaxAuxFixedPointSeq` (`main.tex:415`;
+   `Papers.arxiv_2302_10830.refutes_lemma_partial_info_convergence2`, building on
+   `Papers.arxiv_2302_10830.not_tendsto_norm_sub_sgAuxFixedPointSeq_of_alternating_opponent`).
    When $(\overline{\pi}_t^i, \overline{\pi}_t^j)$ converges to a stationary limit, the drift
    vanishes and $\widetilde{Q}_t^i$ converges (`Papers.arxiv_2302_10830.tendsto_sgAuxFixedPointSeq_of_policy_tendsto`).
+   All sound noise/moment bounds and stationary-limit tracking are formalized in
+   `Papers/arxiv_2302_10830/StochasticBounds.lean`.
+   - *Downstream results not formalized (depend on Lemma 3.2)*: unconditional auxiliary Bellman
+     tracking $\|\overline{Q}_t^i - \widetilde{Q}_t^i\| \to 0$ (`main.tex:418`) and Theorem 3.1
+     (`main.tex:444`).
 3. **Theorem 3.1 (`main.tex:444–473`, `arXiv:2302.10830v1`)**:
    On the oscillating `IsPartialInfoGameProcess` of Item 1, $\overline{Q}_t^1$ does not converge and
    no strictly increasing subsequence $\varphi$ converges to any `IsMarginalQFixedPoint`, because any
@@ -141,7 +103,11 @@ finite games such as Matching Pennies need not admit any pure Nash equilibrium
    $\|\widetilde{Q}_t^{\max}\| \le \max(\|Q_0\|, M/(1-\gamma)) \le M/(1-\gamma) + \|Q_0\|$
    (`main.tex:441`), and
    `Papers.arxiv_2302_10830.exists_multiState_partial_info_qLearning_witness` establishes
-   non-vacuity of `IsPartialInfoGameProcess` on $|S| = |A^1| = |A^2| = 2$.
+   non-vacuity of `IsPartialInfoGameProcess` on $|S| = |A^1| = |A^2| = 2$ (all in
+   `Papers/arxiv_2302_10830/StochasticBounds.lean`).
+   - *Downstream results not formalized (depend on Theorem 3.1)*: Theorem 3.1's convergence claim to
+     a solution of Eq. (6) (`main.tex:447`) and informal references to that convergence in
+     Section 3.1 (`main.tex:320`) and Section 5 (`main.tex:689`).
 4. **Remark 1 (`main.tex:304–306`, `arXiv:2302.10830v1`)**:
    Because maximizing a linear functional over $\mathcal{P}(A^i)$ is governed by extreme pure actions,
    every pure marginal $Q$-fixed point (`IsPureMarginalQFixedPoint`) already induces a mixed

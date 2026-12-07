@@ -40,7 +40,7 @@ witness (`Tr(1)` has impropriety `1`).
 
 ## Source correspondence
 
-Formalizes Section 4.2 (`May_30_Interval_Coloring.tex:709-791`) of `arXiv:2312.14881v1`:
+Formalizes Section 4.2 (`May_30_Interval_Coloring.tex:709-791`) of `arXiv:2312.14881v2`:
 - Theorem (`May_30_Interval_Coloring.tex:767-788`):
   `intervalColoringImpropriety_iteratedTriangulation_le` and
   `isImproperIntervalColoring_iteratedTriangulation`.

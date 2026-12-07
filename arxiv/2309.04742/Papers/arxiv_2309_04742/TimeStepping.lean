@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Trace
 Distributional equivalence of stochastic and deterministic ensemble spread for Gaussian laws and
 tamed numerical time-stepping schemes for Diksha Bhandari, Jakiw Pidstrigach, and Sebastian Reich,
 *Affine Invariant ensemble transform methods to improve predictive uncertainty in neural networks*
-(`arXiv:2309.04742v1`, Sections 3.1 and 4), formalized under standard Lean axioms:
+(`arXiv:2309.04742v2`, Sections 3.1 and 4), formalized under standard Lean axioms:
 
 1. **Deterministic noise motivation (`Section 3.1`, Proposition 1)**: spatial divergence via
    `EuclideanSpace.divergence`, Fréchet derivative and gradient of
@@ -43,12 +43,11 @@ tamed numerical time-stepping schemes for Diksha Bhandari, Jakiw Pidstrigach, an
 
 ## Source correspondence & formalization notes
 
-- `journal.tex` (`arXiv:2309.04742v1`): Section 3.1 (lines
-  506–551, Proposition `\ref{prop:motivation_deterministic_noise}`), Section 4.1 (lines 719–786,
-  Algorithm `\ref{table:algorithm_homotopy}`), Section 4.2 (lines 790–849, Algorithm
-  `\ref{table:algorithm_aldi}`).
-- In `\label{equ:deterministic_noise_pde}` (line 527), the compiled source omits the factor `1/2`
-  coming from `\frac{1}{2}(\eta_s - m_s)` in `\label{equ:deterministic_noise}` (line 515) and
+- `journal.tex` (`arXiv:2309.04742v2`): Section 3.1 (lines 506–551, Proposition 1
+  `prop:motivation_deterministic_noise`), Section 4.1 (lines 719–786, Algorithm 1
+  `table:algorithm_homotopy`), Section 4.2 (lines 790–849, Algorithm 2 `table:algorithm_aldi`).
+- In Equation (30) (`equ:deterministic_noise_pde`, line 527), the compiled source omits the factor
+  `1/2` coming from `(1/2)(η_s - m_s)` in Equation (28) (`equ:deterministic_noise`, line 515) and
   derived on line 548 of the proof; `deterministicNoiseContinuityRHS` includes `1/2` (see
   `Papers/arxiv_2309_04742/Errata.lean` and `Papers/arxiv_2309_04742/README.md`).
 -/

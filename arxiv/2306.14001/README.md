@@ -1,16 +1,18 @@
 # Saddle Points in Completely Regular Topological Spaces
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of:
 
 - **Authors**: Detelina Kamburova, Rumen Marinov, and Nadia Zlateva
 - **Title**: *Saddle points in completely regular topological spaces*
-- **Source**: `arXiv:2306.14001v1` (DOI: `10.1007/s10013-024-00689-9`)
+- **Source**: `arXiv:2306.14001v2` (DOI: `10.1007/s10013-024-00689-9`)
 
 ## Formalization Notes
 
 The following two statement notes concern cited intermediate theorems in Section 3 of Detelina
 Kamburova, Rumen Marinov, and Nadia Zlateva, *Saddle points in completely regular topological
-spaces* (`arXiv:2306.14001v1`). Neither affects the main minimax theorems of the paper
+spaces* (`arXiv:2306.14001v2`). Neither affects the main minimax theorems of the paper
 (Theorems 3.3, 3.5, 3.6, 4.3, 4.4, and 4.5), all of which assume `(A1)`–`(A4)` jointly.
 
 ### 1. Slice lower semicontinuity in Theorem 3.1
@@ -62,14 +64,14 @@ spaces* (`arXiv:2306.14001v1`). Neither affects the main minimax theorems of the
 - **Title**: *Saddle points in completely regular topological spaces*
 - **Author(s)**: Detelina Kamburova, Rumen Marinov, Nadia Zlateva
 - **Copyright**: Copyright © 2023 Detelina Kamburova, Rumen Marinov, Nadia Zlateva (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.14001 (`arXiv:2306.14001v1`); DOI: https://doi.org/10.1007/s10013-024-00689-9
+- **Source**: https://arxiv.org/abs/2306.14001 (`arXiv:2306.14001v2`); DOI: https://doi.org/10.1007/s10013-024-00689-9
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, theorem, proposition, remark, and concrete example in `arXiv:2306.14001v1` is
+Every definition, theorem, proposition, remark, and concrete example in `arXiv:2306.14001v2` is
 formalized inside `namespace Papers.arxiv_2306_14001` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero external axiomatizations or conditional hypotheses.
 Two intermediate cited lemmas in Section 3 (Theorem 3.1 and Theorem 3.2) omit slice semicontinuity

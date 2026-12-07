@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Haak, "The free Eggert-operad and an
-   operadic description of groups", arXiv:2305.01854 (v1), https://arxiv.org/abs/2305.01854v1.
+   operadic description of groups", arXiv:2305.01854 (v2), https://arxiv.org/abs/2305.01854v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ public import Papers.arxiv_2305_01854.FactorOperad
 This module proves the universal property of the free Eggert-operad `\mathrm{FREE}_0(X)` and
 constructs operads presented by generators and relations `\mathrm{op}\langle X \mid Y \rangle`
 under standard Lean axioms, following Subsection 2.3 and Definition 3.5 of Roman Haak,
-*"The free Eggert-operad and an operadic description of groups"* (`arXiv:2305.01854v1`).
+*"The free Eggert-operad and an operadic description of groups"* (`arXiv:2305.01854v2`).
 
 ## Main declarations
 

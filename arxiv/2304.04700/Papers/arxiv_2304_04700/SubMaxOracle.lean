@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaojie Tang, Jing Yuan, Twumasi
    Mensah-Boateng, "Achieving Long-term Fairness in Submodular Maximization through
-   Randomization", arXiv:2304.04700, https://arxiv.org/abs/2304.04700. Original paper copyright
+   Randomization", arXiv:2304.04700v1, https://arxiv.org/abs/2304.04700. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,20 +24,20 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# SubMax Approximation Algorithm and LP Duality for Section 4 (`arXiv:2304.04700`)
+# SubMax Approximation Algorithm and LP Duality for Section 4 (`arXiv:2304.04700v1`)
 
 This module formalizes the algorithmic and linear-programming foundations of Section 4
 (`main.tex:370-495`):
 1. An unconditional, deterministic `(1 - 1/e)`-approximation algorithm (`subMaxApprox`) for the
-   **SubMax** problem (`\label{def:min}`, `main.tex:395-407`) of maximizing a non-negative monotone
+   **SubMax** problem (**Definition 2**, `main.tex:395-407`) of maximizing a non-negative monotone
    submodular function plus an arbitrary signed modular function under a cardinality constraint
    `|S| ≤ b`, proved via distorted continuous greedy and pipage rounding without external axioms.
 2. Weak and strong LP duality between **P.0** and **Dual of P.0** (`main.tex:378-381`), and
    between **Poly-sized P.0** and **Poly-sized Dual of P.0** (`main.tex:460-489`), proved via
    `CslibFrontier.Foundations.LinearAlgebra.Matrix.LinearProgramming` and `Farkas`.
-3. The dual-scaling bound (`dual_scaling_of_subMax_oracle`, corresponding to equations
-   `(\ref{eq:pp})`, `(\ref{eq:oo})`, `(\ref{eq:6})`, `(\ref{eq:7})` at `main.tex:432-449`, with
-   the corrected `(z^*_t - u^*_t)` sign in `(\ref{eq:6})`).
+3. The dual-scaling bound (`dual_scaling_of_subMax_oracle`, corresponding to Eq. (9), Eq. (10),
+   Eq. (11), and Eq. (12) at `main.tex:432-449`, with the corrected `(z^*_t - u^*_t)` sign in
+   Eq. (11)).
 
 ## Main definitions
 
@@ -124,9 +124,13 @@ theorem indicatorVec_mem_cardPolytope {b : ℕ} {S : Finset V} (hS : S.card ≤ 
   rw [hsum]
   exact_mod_cast hS
 
-/-- Maximum singleton marginal gain `max_{i ∈ V} (f {i} - f ∅)` (or `0` if `V` is empty). -/
+/-- Sum of nonnegative singleton marginal gains `\sum_{i \in V} max 0 (f {i} - f ∅)`. -/
 def maxSingletonGain (f : Finset V → ℝ) : ℝ :=
   ∑ i : V, max 0 (f {i} - f ∅)
+
+omit [DecidableEq V] in
+theorem maxSingletonGain_eq (f : Finset V → ℝ) :
+    maxSingletonGain f = ∑ i : V, max 0 (f {i} - f ∅) := by rfl
 
 omit [DecidableEq V] in
 theorem maxSingletonGain_nonneg (f : Finset V → ℝ) : 0 ≤ maxSingletonGain f :=
@@ -693,7 +697,7 @@ theorem pipageRoundLinear_spec {f : Finset V → ℝ} (hf : IsSubmodular f) (c :
       hval1.trans (hval_max.trans (max_le le_rfl (le_of_not_ge h)))⟩
 
 /-- **Explicit `T`-step `(1 - 1/e)`-approximation algorithm for `SubMax(z, u, b)`**
-(`\label{def:min}`, `main.tex:395-407`): runs `T` steps of Distorted Continuous Greedy followed
+(**Definition 2**, `main.tex:395-407`): runs `T` steps of Distorted Continuous Greedy followed
 by deterministic Pipage Rounding. -/
 noncomputable def subMaxApprox [Fintype ι] (f : Finset V → ℝ) (groups : ι → Finset V)
     (z u : ι → ℝ) (b T : ℕ) : Finset V :=
@@ -790,7 +794,7 @@ theorem weak_duality_p0 {f : Finset V → ℝ} {groups : ι → Finset V} {α β
   linarith
 
 /-- **Dual scaling bound (`main.tex:432-450`)**: if `(z, u, w) ≥ 0` satisfies
-`\sum_t (\beta_t u_t - \alpha_t z_t) + w ≤ L` (`eq:pp`), `SubMax(z, u, A) ≤ w` (`eq:oo`),
+`\sum_t (\beta_t u_t - \alpha_t z_t) + w ≤ L` (Eq. (9)), `SubMax(z, u, A) ≤ w` (Eq. (10)),
 and `A` is a `(1 - 1/e)`-approximate solution of `SubMax` up to additive error `δ₀ ≥ 0`, then
 `(z/μ, u/μ, (w + δ₀)/μ)` is dual-feasible and `(1 - 1/e) * p0Objective f b x ≤ L + δ₀` for every
 feasible `x` of **P.0**. -/

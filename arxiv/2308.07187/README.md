@@ -1,20 +1,22 @@
 # On the Asymptotic Nonnegative Rank of Matrices and its Applications in Information Theory
 
-Lean 4 formalization of `arXiv:2308.07187v1` (*On the Asymptotic Nonnegative Rank of Matrices and its Applications in Information Theory*, by Yeow Meng Chee, Quoc-Tung Le, and Hoang Ta).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2308.07187v3` (*On the Asymptotic Nonnegative Rank of Matrices and its Applications in Information Theory*, by Yeow Meng Chee, Quoc-Tung Le, and Hoang Ta).
 
 ## Source & Attribution
 
 - **Title**: *On the Asymptotic Nonnegative Rank of Matrices and its Applications in Information Theory*
 - **Author(s)**: Yeow Meng Chee, Quoc Tung Le, Hoang Ta
 - **Copyright**: Copyright © 2023 Yeow Meng Chee, Quoc Tung Le, Hoang Ta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.07187 (`arXiv:2308.07187v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2308.07187 (`arXiv:2308.07187v3`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every compiled mathematical definition, lemma, proposition, theorem, corollary, example, and remark in `main.tex` (`arXiv:2308.07187v1`) is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no additional axioms.
+Every compiled mathematical definition, lemma, proposition, theorem, corollary, example, and remark in `main.tex` (`arXiv:2308.07187v3`) is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no additional axioms.
 
 ## Module Architecture
 

@@ -58,26 +58,27 @@ Formalization of Section 3.2 and Appendix B of Rongrong Lin, Yingjia Yao, and Yu
 ## Source correspondence
 
 * `L01KSVM_IEEE.tex`:
-  - Section 3.2 (`\label{KKTdef}`, `\eqref{KKT}`): `IsKKTPointWith`, `IsKKTPoint`,
+  - Section 3.2 (Definition 3.10, Eq. (3.3)): `IsKKTPointWith`, `IsKKTPoint`,
     `isKKTPointWith_iff_coords`.
-  - Section 3.2 (`\label{L01Proximity}`, `\eqref{Prox0}`, `\eqref{Prox}`): `l01ProxObj`,
+  - Section 3.2 (Definition 3.11, Eqs. (3.4)–(3.5)): `l01ProxObj`,
     `l01ProxSet`, `mem_l01ProxSet_iff_coords`, `l01Prox`, `l01Prox_mem_l01ProxSet`.
-  - Section 3.2 (`\label{PstationPointDef}`, `\eqref{Pseq1}`–`\eqref{Pseq4}`):
+  - Section 3.2 (Definition 3.12, Eqs. (3.6a)–(3.6d)):
     `IsProximalStationaryPointWith`, `IsProximalStationaryPoint`,
     `IsSetProximalStationaryPointWith`, `IsSetProximalStationaryPoint`,
     `isSetProximalStationaryPointWith_iff_isKKTPointWith`.
-  - Section 3.2: `exists_isProximalStationaryPointWith_iff_isKKTPointWith`,
+  - Section 3.2 (Theorem 3.13): `exists_isProximalStationaryPointWith_iff_isKKTPointWith`,
     `isProximalStationaryPoint_iff_isKKTPoint`.
-  - Section 3.2 & Appendix B: `isProximalStationaryPoint_iff_isLocalMinOn`,
+  - Section 3.2 & Appendix B (Theorem 3.14): `isProximalStationaryPoint_iff_isLocalMinOn`,
     `isProximalStationaryPoint_iff_isLocalMin_matrixObj`,
     `isProximalStationaryPoint_featureGramMatrix_iff_isLocalMinOn`.
 
 ## Formalization Notes
 
-* In `arXiv:2306.13991v1`, Section 3.2 (proof of Theorem 3.13 `\label{KKTTheorm}`) invokes
-  Rockafellar–Wets Theorem 10.1 as an equivalence between $0 \in C \partial \|u^*_+\|_0 + \lambda^*$
-  and $u^* \in \mathrm{Prox}_{\gamma C L_{0/1}}(u^* - \gamma \lambda^*)$ for fixed $\gamma > 0$.
-  Because $L_{0/1}$ is non-convex and `l01ProxSet` is the global minimizer set `\eqref{Prox0}`,
+* In `arXiv:2306.13991v1`, Section 3.2 (proof of Theorem 3.13, `L01KSVM_IEEE.tex`, lines
+  1053–1104) invokes Rockafellar–Wets Theorem 10.1 as an equivalence between
+  $0 \in C \partial \|u^*_+\|_0 + \lambda^*$ and
+  $u^* \in \mathrm{Prox}_{\gamma C L_{0/1}}(u^* - \gamma \lambda^*)$ for fixed $\gamma > 0$.
+  Because $L_{0/1}$ is non-convex and `l01ProxSet` is the global minimizer set Eq. (3.4),
   membership in `l01ProxSet γ C (uStar - γ • lamStar)` implies the KKT inclusion for all
   $\gamma > 0$ (`IsSetProximalStationaryPointWith.to_kkt`), whereas the converse for fixed
   $\gamma > 0$ holds if and only if $\gamma$ satisfies the threshold bounds

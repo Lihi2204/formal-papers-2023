@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ between the bosonic $N$-vortex sectors $\boldsymbol{H}_N = \mathrm{Sym}^N(\bolds
 the covering Fock space $\mathfrak{H}' = \mathfrak{H}_{pq} \widehat{\otimes} \mathfrak{H}_{int}$,
 unitary identifications for $N = 0, 1$, and the $N = 2$ Young-symmetry counterexample from
 Section 3 of S. V. Talalov, *The turbulence development at its initial stage: a scenario based on
-the idea of vortices decay* (`arXiv:2303.05908v1`, https://arxiv.org/abs/2303.05908), verified
+the idea of vortices decay* (`arXiv:2303.05908v3`, https://arxiv.org/abs/2303.05908), verified
 under standard Lean axioms.
 
 ## Main declarations
@@ -41,13 +41,13 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v1`),
-Section 3 (`\label{vect_Phi}` and $\mathfrak{H} \subset \mathfrak{H}_{pq} \otimes
-\mathfrak{H}_{int} = \mathfrak{H}'$).
+Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v3`),
+Section 3 (Eq. (9) at line 253 and $\mathfrak{H} \subset \mathfrak{H}_{pq} \otimes
+\mathfrak{H}_{int} = \mathfrak{H}'$ at lines 242–261).
 
 ## Formalization Notes
 
-In `arXiv:2303.05908v1`, Section 3, $\boldsymbol{H}_N$ is identified with
+In `arXiv:2303.05908v3`, Section 3 (lines 242–261), $\boldsymbol{H}_N$ is identified with
 $\mathfrak{H}_{pq}^N \otimes \mathfrak{H}_b^N \subset \mathfrak{H}'$. For $N = 2$,
 $\mathrm{Sym}^2(\boldsymbol{H}_{pq} \widehat{\otimes} \boldsymbol{H}_b)$ contains $\bigwedge^2
 \boldsymbol{H}_{pq} \widehat{\otimes} \bigwedge^2 \boldsymbol{H}_b$, so no linear isometry maps

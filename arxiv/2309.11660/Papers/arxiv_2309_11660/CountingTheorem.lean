@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John C. Mayer, Michael J. Moorman, Gabriel
    B. Quijano, Matthew C. Williams, "Counting Rotational Sets for Laminations of the Unit Disk
-   from First Principles", arXiv:2309.11660, https://arxiv.org/abs/2309.11660v1. Original paper
+   from First Principles", arXiv:2309.11660, https://arxiv.org/abs/2309.11660v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ of the Unit Disk from First Principles* (`arXiv:2309.11660`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2309.11660v1`):
+- `main.tex` (`arXiv:2309.11660v2`):
   - Section 2 (Definitions 19–20, intra-group and inter-group gaps) & Section 3.1, gap families
     $\lambda \setminus \psi$, $T_i$, $\gamma_i$, $W_i$, $C_j$: `interGaps`,
     `principalGapIndex_mem_interGaps`, `gapArc_eq_complementaryGapArc_of_pos_of_lt`,

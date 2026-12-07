@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Liqun Qi, Xiangke Wang, Chunfeng Cui, "Augmented Quaternion and Augmented Unit Quaternion
-   Optimization", arXiv:2301.03174 (v1), https://arxiv.org/abs/2301.03174. Original paper
+   Optimization", arXiv:2301.03174 (v2), https://arxiv.org/abs/2301.03174. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Real.Sqrt
 # Augmented Quaternions, Augmented Unit Quaternions, and Weighted Norms
 
 Core carriers, algebraic operations, cross-product and rotation matrix bridges, and weighted norms
-for augmented quaternions (`arXiv:2301.03174v1`, Sections 2, 3, and 5):
+for augmented quaternions (`arXiv:2301.03174v2`, Sections 2, 3, and 5):
 
 1. **Cross-product matrix and rotation matrix bridge**: `AugmentedQuaternion.crossMatrix` (`T(q)`),
    `AugmentedQuaternion.rotAct`, `AugmentedQuaternion.rotTransposeAct`, and the explicit expansion
@@ -36,7 +36,7 @@ for augmented quaternions (`arXiv:2301.03174v1`, Sections 2, 3, and 5):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2301.03174v1`):
+* `main.tex` (`arXiv:2301.03174v2`):
   - Section 2 (`\label{cross}`): `AugmentedQuaternion.crossMatrix`,
     `AugmentedQuaternion.crossMatrix_mulVec`, `AugmentedQuaternion.crossMatrix_transpose_mulVec`.
   - Section 3 (`\label{eq:Aproduct}`, `\label{eq:R}`): `AugmentedQuaternion`,

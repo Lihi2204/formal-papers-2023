@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,15 +10,21 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2306_00196.DiscreteCounterexample
+public import Papers.arxiv_2306_00196.JointMarkovChain
+public import Papers.arxiv_2306_00196.LeaderFollower
+public import Papers.arxiv_2306_00196.SingleArmRelaxation
 public import Papers.arxiv_2306_00196.SufficientConditions
+public import Papers.arxiv_2306_00196.VirtualAdvice
+
+import Papers.arxiv_2306_00196.DiscreteCounterexample
+import Papers.arxiv_2306_00196.DiscreteOptimality
 
 /-!
 # Eight-State Ring Restless Bandit Instance and Non-Unichain Optimality
 
 This module formalizes the eight-state ring restless bandit example from Section 3.3 and
-Appendix G.2 (`\label{app:fig2-exp-details}`, `simulation_details-neurips23f.tex:53-102`) of
-`arXiv:2306.00196v1`, together with unconditional joint non-vacuity witnesses for Theorem 1:
+Appendix G.2 (`simulation_details-neurips23f.tex:53-102`) of
+`arXiv:2306.00196v3`, together with unconditional joint non-vacuity witnesses for Theorem 1:
 
 1. **Eight-state ring MDP (`Fin 8`)**: `ringPreferredAction`, `ringLeftProb`, `ringLeftState`,
    `ringKernel`, `isMDPTransitionKernel_ringKernel`, `ringReward`, and
@@ -53,16 +59,16 @@ Appendix G.2 (`\label{app:fig2-exp-details}`, `simulation_details-neurips23f.tex
 ## Source correspondence
 
 * `RB-Break-UGAP-neurips23f.tex`:
-  Section 3.3 (`\label{fig:example4}`, lines 467–500) and Theorem 1.
+  Section 3.3 (Figure 3, lines 467–500) and Theorem 1.
 * `simulation_details-neurips23f.tex`:
-  Appendix G.2 (`\label{app:fig2-exp-details}`, lines 53–102).
+  Appendix G.2 (lines 53–102).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -73,6 +79,7 @@ namespace Papers.arxiv_2306_00196
 
 /-- Preferred action on the eight-state ring: action `1` on `{0, 1, 2, 3}` and action `0` on
 `{4, 5, 6, 7}`. -/
+@[expose]
 def ringPreferredAction (s : Fin 8) : Fin 2 :=
   if s.val < 4 then 1 else 0
 
@@ -85,6 +92,7 @@ lemma ringPreferredAction_apply (s : Fin 8) :
 
 /-- Left-move transition probabilities $p_{\cdot, \leftarrow}$ on the eight-state ring:
 `[1, 1, 0.48, 0.47, 0.46, 0.45, 0.44, 0.43]`. -/
+@[expose]
 noncomputable def ringLeftProb : Fin 8 → ℝ :=
   ![1, 1, 12 / 25, 47 / 100, 23 / 50, 9 / 20, 11 / 25, 43 / 100]
 
@@ -98,6 +106,7 @@ private lemma ringLeftProb_le_one (s : Fin 8) : ringLeftProb s ≤ 1 := by
   fin_cases s <;> norm_num [ringLeftProb]
 
 /-- Clamped left neighbor $(s - 1)^+$ on `Fin 8`. -/
+@[expose]
 def ringLeftState (s : Fin 8) : Fin 8 :=
   if s = 0 then 0 else s - 1
 
@@ -112,6 +121,7 @@ lemma ringLeftState_apply (s : Fin 8) :
 clockwise to `s + 1` with probability `1 / 10` and stays at `s` with probability `9 / 10`; under
 the non-preferred action, it moves to `ringLeftState s` with probability `ringLeftProb s` and stays
 at `s` otherwise. -/
+@[expose]
 noncomputable def ringKernel (s : Fin 8) (a : Fin 2) (s' : Fin 8) : ℝ :=
   if a = ringPreferredAction s then
     (if s' = s + 1 then 1 / 10 else 0) + (if s' = s then 9 / 10 else 0)
@@ -158,6 +168,7 @@ theorem isMDPTransitionKernel_ringKernel : IsMDPTransitionKernel ringKernel := b
 
 /-- Expected single-arm reward function on the eight-state ring: `1 / 10` at `(7, 0)` (expected
 unit reward from transition `7 → 0`) and `0` elsewhere. -/
+@[expose]
 noncomputable def ringReward (s : Fin 8) (a : Fin 2) : ℝ :=
   if s = 7 ∧ a = 0 then 1 / 10 else 0
 
@@ -249,6 +260,7 @@ theorem not_isUnichainMDP_ringKernel : ¬ IsUnichainMDP ringKernel := by
 
 /-- Optimal single-armed LP occupancy distribution $y^*$ on the eight-state ring: uniform mass
 `1 / 8` on the preferred action of each state and `0` on the non-preferred action. -/
+@[expose]
 noncomputable def ringOptOccupancy : Fin 8 × Fin 2 → ℝ :=
   fun sa ↦ if sa.2 = ringPreferredAction sa.1 then 1 / 8 else 0
 
@@ -327,6 +339,7 @@ theorem isSingleArmLPOptimal_ringOptOccupancy :
 
 /-- Optimal single-armed policy $\bar{\pi}^*$ induced by `ringOptOccupancy`, deterministically
 selecting `ringPreferredAction s` at every state `s : Fin 8`. -/
+@[expose]
 noncomputable def ringOptPolicy : Matrix (Fin 8) (Fin 2) ℝ :=
   inducedSingleArmPolicy ringOptOccupancy
 

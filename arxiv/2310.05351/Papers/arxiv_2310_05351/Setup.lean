@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiachen Jiang, Jinxin Zhou, Peng Wang, Qing
    Qu, Dustin Mixon, Chong You, Zhihui Zhu, "Generalized Neural Collapse for a Large Number of
-   Classes", arXiv:2310.05351 (v1), https://arxiv.org/abs/2310.05351v1. Original paper copyright
+   Classes", arXiv:2310.05351 (v3), https://arxiv.org/abs/2310.05351v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,10 +24,10 @@ import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
-# Problem Setup, Spherical UFM, and Softmax Codes (`arXiv:2310.05351v1`, Section 2)
+# Problem Setup, Spherical UFM, and Softmax Codes (`arXiv:2310.05351v3`, Section 2)
 
 Foundational definitions, compactness and continuity properties, and existence of optimal
-configurations for Generalized Neural Collapse (`arXiv:2310.05351v1`, Sections 2–3):
+configurations for Generalized Neural Collapse (`arXiv:2310.05351v3`, Sections 2–3):
 
 1. **Oblique manifolds `OB d K` and `FeatureOB d K n`**: `K`-tuples of unit vectors on
    `Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1` representing classifier weights

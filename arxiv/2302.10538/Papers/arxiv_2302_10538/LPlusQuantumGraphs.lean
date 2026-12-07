@@ -28,10 +28,11 @@ import Mathlib.LinearAlgebra.Lagrange
 
 Formalizes $\mathcal{L}_t^+$-quantum graphs and Lemma 5.5 (`lem:dvo6`:
 `exists_lPlusQuantumGraph_of_mtFormula_fin`, `exists_lPlusQuantumGraph_of_mtFormula`,
-`exists_lPlusQuantumGraph_of_mtFormula_pair`) from `final-theoretics.tex` (`arXiv:2302.10538`).
+`exists_lPlusQuantumGraph_of_mtFormula_pair`) from Section 5 of `final-theoretics.tex`
+(`arXiv:2302.10538v3`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -40,7 +41,7 @@ open SimpleGraph
 section LPlusQuantumGraphs
 
 /-- Formal $\mathbb{R}$-linear combination of `(t, t)`-bilabelled graphs in $\mathcal{L}_t^+$
-(`app:polytime`). -/
+(Section 5). -/
 structure LPlusQuantumGraph (t : ℕ) where
   /-- List of `(coefficient, graph)` terms with membership proof in `InLasserrePlus t`. -/
   terms : List (ℝ × {F : BilabelledGraph t t // InLasserrePlus t F})
@@ -48,32 +49,32 @@ structure LPlusQuantumGraph (t : ℕ) where
 namespace LPlusQuantumGraph
 
 /-- Zero $\mathcal{L}_t^+$-quantum graph. -/
-def zero {t : ℕ} : LPlusQuantumGraph t := ⟨[]⟩
+@[expose] def zero {t : ℕ} : LPlusQuantumGraph t := ⟨[]⟩
 /-- Scalar multiple `c · F` of a single bilabelled graph `F ∈ InLasserrePlus t`. -/
-def single {t : ℕ} (c : ℝ) (F : BilabelledGraph t t) (hF : InLasserrePlus t F) :
+@[expose] def single {t : ℕ} (c : ℝ) (F : BilabelledGraph t t) (hF : InLasserrePlus t F) :
     LPlusQuantumGraph t := ⟨[(c, ⟨F, hF⟩)]⟩
 /-- Sum of two $\mathcal{L}_t^+$-quantum graphs. -/
-def add {t : ℕ} (q r : LPlusQuantumGraph t) : LPlusQuantumGraph t := ⟨q.terms ++ r.terms⟩
+@[expose] def add {t : ℕ} (q r : LPlusQuantumGraph t) : LPlusQuantumGraph t := ⟨q.terms ++ r.terms⟩
 /-- Scalar multiplication on $\mathcal{L}_t^+$-quantum graphs. -/
-def smul {t : ℕ} (c : ℝ) (q : LPlusQuantumGraph t) : LPlusQuantumGraph t :=
+@[expose] def smul {t : ℕ} (c : ℝ) (q : LPlusQuantumGraph t) : LPlusQuantumGraph t :=
   ⟨q.terms.map fun p ↦ (c * p.1, p.2)⟩
 /-- Difference of two $\mathcal{L}_t^+$-quantum graphs. -/
-def sub {t : ℕ} (q r : LPlusQuantumGraph t) : LPlusQuantumGraph t := q.add (r.smul (-1))
+@[expose] def sub {t : ℕ} (q r : LPlusQuantumGraph t) : LPlusQuantumGraph t := q.add (r.smul (-1))
 /-- Bilinear extension of series composition `q · r` to $\mathcal{L}_t^+$-quantum graphs. -/
-def series {t : ℕ} (q r : LPlusQuantumGraph t) : LPlusQuantumGraph t :=
+@[expose] def series {t : ℕ} (q r : LPlusQuantumGraph t) : LPlusQuantumGraph t :=
   ⟨q.terms.flatMap fun p ↦
     r.terms.map fun s ↦ (p.1 * s.1, ⟨p.2.1.series s.2.1, .series p.2.2 s.2.2⟩)⟩
 /-- Bilinear extension of parallel composition `q ⊙ r` to $\mathcal{L}_t^+$-quantum graphs. -/
-def parallel {t : ℕ} (q r : LPlusQuantumGraph t) : LPlusQuantumGraph t :=
+@[expose] def parallel {t : ℕ} (q r : LPlusQuantumGraph t) : LPlusQuantumGraph t :=
   ⟨q.terms.flatMap fun p ↦
     r.terms.map fun s ↦ (p.1 * s.1, ⟨p.2.1.parallel s.2.1, .parallel p.2.2 s.2.2⟩)⟩
 /-- Linear extension of label permutation `q^σ` to $\mathcal{L}_t^+$-quantum graphs. -/
-def permAct {t : ℕ} (σ : Equiv.Perm (Fin (2 * t))) (q : LPlusQuantumGraph t) :
+@[expose] def permAct {t : ℕ} (σ : Equiv.Perm (Fin (2 * t))) (q : LPlusQuantumGraph t) :
     LPlusQuantumGraph t :=
   ⟨q.terms.map fun p ↦ (p.1, ⟨p.2.1.permAct σ, .permAct σ p.2.2⟩)⟩
 
 /-- Evaluate the real homomorphism tensor `q_G (u, v)` of an $\mathcal{L}_t^+$-quantum graph. -/
-noncomputable def evalTensor {t : ℕ} {V : Type*} (q : LPlusQuantumGraph t)
+@[expose] noncomputable def evalTensor {t : ℕ} {V : Type*} (q : LPlusQuantumGraph t)
     (G : SimpleGraph V) (u v : Fin t → V) : ℝ :=
   (q.terms.map fun p ↦ p.1 * (p.2.1.homTensor G u v).re).sum
 
@@ -175,7 +176,7 @@ private lemma evalTensor_series_cons {t : ℕ} {V : Type*} [Fintype V] (c : ℝ)
     exact Finset.sum_congr rfl fun w _ ↦ by ring
 
 /-- Parallel `k`-th Hadamard power $q^{\odot k}$. -/
-def powParallel {t : ℕ} (q : LPlusQuantumGraph t) : ℕ → LPlusQuantumGraph t
+@[expose] def powParallel {t : ℕ} (q : LPlusQuantumGraph t) : ℕ → LPlusQuantumGraph t
   | 0 => single 1 (atomicJ t) (.atomic (isAtomic_atomicJ t))
   | k + 1 => (powParallel q k).parallel q
 
@@ -185,7 +186,7 @@ def powParallel {t : ℕ} (q : LPlusQuantumGraph t) : ℕ → LPlusQuantumGraph 
   induction k with | zero => simp [powParallel] | succ k ih => simp [powParallel, ih, pow_succ]
 
 /-- Partial sum helper for evaluating polynomials on `LPlusQuantumGraph`. -/
-noncomputable def polyEvalAux {t : ℕ} (P : Polynomial ℝ) (q : LPlusQuantumGraph t) :
+@[expose] noncomputable def polyEvalAux {t : ℕ} (P : Polynomial ℝ) (q : LPlusQuantumGraph t) :
     ℕ → LPlusQuantumGraph t
   | 0 => zero
   | k + 1 => (polyEvalAux P q k).add ((q.powParallel k).smul (P.coeff k))
@@ -199,7 +200,7 @@ noncomputable def polyEvalAux {t : ℕ} (P : Polynomial ℝ) (q : LPlusQuantumGr
   | succ k ih => simp [polyEvalAux, ih, Finset.sum_range_succ]
 
 /-- Apply polynomial `P` entrywise under parallel multiplication. -/
-noncomputable def polyEval {t : ℕ} (P : Polynomial ℝ) (q : LPlusQuantumGraph t) :
+@[expose] noncomputable def polyEval {t : ℕ} (P : Polynomial ℝ) (q : LPlusQuantumGraph t) :
     LPlusQuantumGraph t :=
   polyEvalAux P q (P.natDegree + 1)
 
@@ -549,14 +550,15 @@ private lemma exists_lPlusQuantumGraph_raw_fin {t : ℕ} (ht : 1 ≤ t) (n : ℕ
     ∀ (φ : RawMTFormula t), φ.WellFormed →
       ∀ (p q : Fin t ↪ Fin (3 * t)), Disjoint (Set.range p) (Set.range q) →
         φ.freeVars ⊆ Finset.univ.image p ∪ Finset.univ.image q →
-        ∃ Q : LPlusQuantumGraph t, ∀ (G : SimpleGraph (Fin n)) (a : Fin (3 * t) → Fin n),
-          Q.evalTensor G (a ∘ p) (a ∘ q) =
-            @ite ℝ (φ.Eval G a) (Classical.propDecidable _) 1 0
+        ∃ Q : LPlusQuantumGraph t, ∀ (k : ℕ), k ≤ n →
+          ∀ (G : SimpleGraph (Fin k)) (a : Fin (3 * t) → Fin k),
+            Q.evalTensor G (a ∘ p) (a ∘ q) =
+              @ite ℝ (φ.Eval G a) (Classical.propDecidable _) 1 0
   | .eq i j, _, p, q, _, hfv => by
     have hi : i ∈ Finset.univ.image p ∪ Finset.univ.image q := hfv (by simp)
     have hj : j ∈ Finset.univ.image p ∪ Finset.univ.image q := hfv (by simp)
     refine ⟨LPlusQuantumGraph.single 1 (atomicI t (idxOfPair ht p q i) (idxOfPair ht p q j))
-      (.atomic (isAtomic_atomicI t _ _)), fun G a ↦ ?_⟩
+      (.atomic (isAtomic_atomicI t _ _)), fun _ _ G a ↦ ?_⟩
     classical
     simp only [LPlusQuantumGraph.evalTensor_single, homTensor_atomicI, one_mul,
       concatTuple_idxOfPair ht p q a hi, concatTuple_idxOfPair ht p q a hj,
@@ -566,7 +568,7 @@ private lemma exists_lPlusQuantumGraph_raw_fin {t : ℕ} (ht : 1 ≤ t) (n : ℕ
     have hi : i ∈ Finset.univ.image p ∪ Finset.univ.image q := hfv (by simp)
     have hj : j ∈ Finset.univ.image p ∪ Finset.univ.image q := hfv (by simp)
     refine ⟨LPlusQuantumGraph.single 1 (atomicA t (idxOfPair ht p q i) (idxOfPair ht p q j))
-      (.atomic (isAtomic_atomicA t _ _)), fun G a ↦ ?_⟩
+      (.atomic (isAtomic_atomicA t _ _)), fun _ _ G a ↦ ?_⟩
     classical
     simp only [LPlusQuantumGraph.evalTensor_single, homTensor_atomicA, one_mul,
       concatTuple_idxOfPair ht p q a hi, concatTuple_idxOfPair ht p q a hj,
@@ -575,19 +577,19 @@ private lemma exists_lPlusQuantumGraph_raw_fin {t : ℕ} (ht : 1 ≤ t) (n : ℕ
   | .not φ, hwf, p, q, hpq, hfv => by
     obtain ⟨Q, hQ⟩ := exists_lPlusQuantumGraph_raw_fin ht n φ hwf p q hpq hfv
     refine ⟨(LPlusQuantumGraph.single 1 (atomicJ t) (.atomic (isAtomic_atomicJ t))).sub Q,
-      fun G a ↦ ?_⟩
+      fun k hk G a ↦ ?_⟩
     classical
     simp only [LPlusQuantumGraph.evalTensor_sub, LPlusQuantumGraph.evalTensor_single,
-      homTensor_atomicJ, Complex.one_re, mul_one, hQ G a, RawMTFormula.eval_not]
+      homTensor_atomicJ, Complex.one_re, mul_one, hQ k hk G a, RawMTFormula.eval_not]
     split_ifs <;> simp_all
   | .and φ ψ, ⟨hwfφ, hwfψ⟩, p, q, hpq, hfv => by
     obtain ⟨Q₁, hQ₁⟩ := exists_lPlusQuantumGraph_raw_fin ht n φ hwfφ p q hpq
       (fun k hk ↦ hfv (Finset.mem_union_left _ hk))
     obtain ⟨Q₂, hQ₂⟩ := exists_lPlusQuantumGraph_raw_fin ht n ψ hwfψ p q hpq
       (fun k hk ↦ hfv (Finset.mem_union_right _ hk))
-    refine ⟨Q₁.parallel Q₂, fun G a ↦ ?_⟩
+    refine ⟨Q₁.parallel Q₂, fun k hk G a ↦ ?_⟩
     classical
-    simp only [LPlusQuantumGraph.evalTensor_parallel, hQ₁ G a, hQ₂ G a,
+    simp only [LPlusQuantumGraph.evalTensor_parallel, hQ₁ k hk G a, hQ₂ k hk G a,
       RawMTFormula.eval_and]
     split_ifs <;> simp_all
   | .or φ ψ, ⟨hwfφ, hwfψ⟩, p, q, hpq, hfv => by
@@ -596,11 +598,11 @@ private lemma exists_lPlusQuantumGraph_raw_fin {t : ℕ} (ht : 1 ≤ t) (n : ℕ
     obtain ⟨Q₂, hQ₂⟩ := exists_lPlusQuantumGraph_raw_fin ht n ψ hwfψ p q hpq
       (fun k hk ↦ hfv (Finset.mem_union_right _ hk))
     let J := LPlusQuantumGraph.single 1 (atomicJ t) (.atomic (isAtomic_atomicJ t))
-    refine ⟨J.sub ((J.sub Q₁).parallel (J.sub Q₂)), fun G a ↦ ?_⟩
+    refine ⟨J.sub ((J.sub Q₁).parallel (J.sub Q₂)), fun k hk G a ↦ ?_⟩
     classical
     simp only [J, LPlusQuantumGraph.evalTensor_sub, LPlusQuantumGraph.evalTensor_parallel,
       LPlusQuantumGraph.evalTensor_single, homTensor_atomicJ, Complex.one_re, mul_one,
-      hQ₁ G a, hQ₂ G a, RawMTFormula.eval_or]
+      hQ₁ k hk G a, hQ₂ k hk G a, RawMTFormula.eval_or]
     split_ifs <;> simp_all
   | .count m x y z φ ψ, ⟨hxy, hyz, hsubφ, hsubψ, hwfφ, hwfψ⟩, p, q, hpq, hfv => by
     obtain ⟨Q₁, hQ₁⟩ := exists_lPlusQuantumGraph_raw_fin ht n φ hwfφ x y hxy hsubφ
@@ -609,9 +611,9 @@ private lemma exists_lPlusQuantumGraph_raw_fin {t : ℕ} (ht : 1 ≤ t) (n : ℕ
     let S := (Q₁.series Q₂).polyEval P
     let π : Fin (2 * t) → Fin (2 * t) :=
       fun k ↦ idxOfPair ht p q (Sum.elim x z ((joinFin t).symm k))
-    refine ⟨relabelFn ht π S, fun G a ↦ ?_⟩
+    refine ⟨relabelFn ht π S, fun k hk G a ↦ ?_⟩
     classical
-    let a₀ : Fin (3 * t) → Fin n := fun v ↦
+    let a₀ : Fin (3 * t) → Fin k := fun v ↦
       if v ∈ Finset.univ.image p ∪ Finset.univ.image q then a v else a (p ⟨0, ht⟩)
     have ha₀_eq : RawMTFormula.Eval G (.count m x y z φ ψ) a ↔
         RawMTFormula.Eval G (.count m x y z φ ψ) a₀ :=
@@ -627,28 +629,29 @@ private lemma exists_lPlusQuantumGraph_raw_fin {t : ℕ} (ht : 1 ≤ t) (n : ℕ
           hv (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨j, Finset.mem_univ _, hj⟩))
         simp [idxOfPair, hnp, hnq]
     have hcomp_eq : concatTuple (a ∘ p) (a ∘ q) ∘ π = concatTuple (a₀ ∘ x) (a₀ ∘ z) := by
-      funext k
-      change concatTuple (a ∘ p) (a ∘ q) (idxOfPair ht p q (Sum.elim x z ((joinFin t).symm k))) =
-        Sum.elim (a₀ ∘ x) (a₀ ∘ z) ((joinFin t).symm k)
-      rw [← ha₀_idx]; cases (joinFin t).symm k <;> rfl
+      funext j
+      change concatTuple (a ∘ p) (a ∘ q) (idxOfPair ht p q (Sum.elim x z ((joinFin t).symm j))) =
+        Sum.elim (a₀ ∘ x) (a₀ ∘ z) ((joinFin t).symm j)
+      rw [← ha₀_idx]; cases (joinFin t).symm j <;> rfl
     have hS : (Q₁.series Q₂).evalTensor G (a₀ ∘ x) (a₀ ∘ z) =
-        ((Finset.univ.filter fun w : Fin t → Fin n ↦
+        ((Finset.univ.filter fun w : Fin t → Fin k ↦
           φ.Eval G (assignTuple y w a₀) ∧ ψ.Eval G (assignTuple y w a₀)).card : ℝ) := by
       rw [LPlusQuantumGraph.evalTensor_series]
-      have hterm (w : Fin t → Fin n) :
+      have hterm (w : Fin t → Fin k) :
           Q₁.evalTensor G (a₀ ∘ x) w * Q₂.evalTensor G w (a₀ ∘ z) =
             if φ.Eval G (assignTuple y w a₀) ∧ ψ.Eval G (assignTuple y w a₀) then 1 else 0 := by
-        have h1 := hQ₁ G (assignTuple y w a₀)
-        have h2 := hQ₂ G (assignTuple y w a₀)
+        have h1 := hQ₁ k hk G (assignTuple y w a₀)
+        have h2 := hQ₂ k hk G (assignTuple y w a₀)
         rw [assignTuple_comp_disjoint hxy, assignTuple_comp_self] at h1
         rw [assignTuple_comp_self, assignTuple_comp_disjoint hyz.symm] at h2
         rw [h1, h2]; split_ifs <;> simp_all
       simp_rw [hterm, Finset.sum_boole]
-    have hle : (Finset.univ.filter fun w : Fin t → Fin n ↦
+    have hle : (Finset.univ.filter fun w : Fin t → Fin k ↦
         φ.Eval G (assignTuple y w a₀) ∧ ψ.Eval G (assignTuple y w a₀)).card ≤ n ^ t :=
-      (Finset.card_filter_le _ _).trans (by simp [Fintype.card_fin])
+      (Finset.card_filter_le _ _).trans
+        (by simpa [Fintype.card_fin] using Nat.pow_le_pow_left hk t)
     have hcnt : RawMTFormula.Eval G (.count m x y z φ ψ) a₀ ↔
-        m ≤ (Finset.univ.filter fun w : Fin t → Fin n ↦
+        m ≤ (Finset.univ.filter fun w : Fin t → Fin k ↦
           φ.Eval G (assignTuple y w a₀) ∧ ψ.Eval G (assignTuple y w a₀)).card :=
       ⟨fun ⟨_, hs1, hs2⟩ ↦ hs1 ▸ Finset.card_le_card fun w hw ↦
           Finset.mem_filter.mpr ⟨Finset.mem_univ _, hs2 w hw⟩,
@@ -661,11 +664,11 @@ private lemma exists_lPlusQuantumGraph_raw_fin {t : ℕ} (ht : 1 ≤ t) (n : ℕ
         by rw [hcomp_eq, splitRight_concatTuple],
       LPlusQuantumGraph.evalTensor_polyEval, hS, hP _ hle]
     by_cases ha : RawMTFormula.Eval G (.count m x y z φ ψ) a
-    · have hm : m ≤ (Finset.univ.filter fun w : Fin t → Fin n ↦
+    · have hm : m ≤ (Finset.univ.filter fun w : Fin t → Fin k ↦
           φ.Eval G (assignTuple y w a₀) ∧ ψ.Eval G (assignTuple y w a₀)).card :=
         hcnt.mp (ha₀_eq.mp ha)
       rw [ite_eq_left_iff.mpr fun hn ↦ absurd hm hn, ite_eq_left_iff.mpr fun hn ↦ absurd ha hn]
-    · have hm : ¬ m ≤ (Finset.univ.filter fun w : Fin t → Fin n ↦
+    · have hm : ¬ m ≤ (Finset.univ.filter fun w : Fin t → Fin k ↦
           φ.Eval G (assignTuple y w a₀) ∧ ψ.Eval G (assignTuple y w a₀)).card :=
         mt (fun h ↦ ha₀_eq.mpr (hcnt.mpr h)) ha
       rw [ite_eq_right_iff.mpr fun h ↦ absurd h hm, ite_eq_right_iff.mpr fun h ↦ absurd h ha]
@@ -691,36 +694,38 @@ lemma LPlusQuantumGraph.evalTensor_congr_iso {t : ℕ} {V W : Type*} {G : Simple
   simp only [LPlusQuantumGraph.evalTensor]; congr 1
   exact List.map_congr_left fun p _ ↦ by rw [homTensor_congr_iso e p.2.1 u v]
 
-/-- Lemma `lem:dvo6` for graphs on `Fin n`. -/
+/-- Lemma 5.5 (`lem:dvo6`) for graphs on `Fin k` with `k ≤ n`. -/
 theorem exists_lPlusQuantumGraph_of_mtFormula_fin {t : ℕ} (ht : 1 ≤ t) (n : ℕ)
     (φ : MTFormula t) (hfv : ∀ k ∈ φ.freeVars, k.1 < 2 * t) :
-    ∃ Q : LPlusQuantumGraph t, ∀ (G : SimpleGraph (Fin n)) (r s : Fin t → Fin n),
-      Q.evalTensor G r s =
-        @ite ℝ (φ.Eval G (padAssign2t ht r s)) (Classical.propDecidable _) 1 0 := by
+    ∃ Q : LPlusQuantumGraph t, ∀ (k : ℕ), k ≤ n →
+      ∀ (G : SimpleGraph (Fin k)) (r s : Fin t → Fin k),
+        Q.evalTensor G r s =
+          @ite ℝ (φ.Eval G (padAssign2t ht r s)) (Classical.propDecidable _) 1 0 := by
   have hsub : φ.freeVars ⊆
       Finset.univ.image (canonicalX t) ∪ Finset.univ.image (canonicalY t) :=
     fun k hk ↦ (mem_image_canonicalXY_iff k).mpr (hfv k hk)
   obtain ⟨Q, hQ⟩ := exists_lPlusQuantumGraph_raw_fin ht n φ.raw φ.wf
     (canonicalX t) (canonicalY t) (disjoint_canonicalX_canonicalY t) hsub
-  refine ⟨Q, fun G r s ↦ ?_⟩
-  have h1 := hQ G (padAssign2t ht r s)
+  refine ⟨Q, fun k hk G r s ↦ ?_⟩
+  have h1 := hQ k hk G (padAssign2t ht r s)
   rw [padAssign2t_comp_canonicalX, padAssign2t_comp_canonicalY] at h1
   exact h1
 
-/-- Lemma `lem:dvo6`: for every $\mathsf{M}^t$-formula $\phi$ with free variables in
+/-- Lemma 5.5 (`lem:dvo6`): for every $\mathsf{M}^t$-formula $\phi$ with free variables in
 `0 .. 2 * t - 1` and every `n : ℕ`, there exists an $\mathcal{L}_t^+$-quantum graph `Q`
-evaluating to the `0/1` indicator of $\phi$ on all `n`-vertex graphs. -/
+evaluating to the `0/1` indicator of $\phi$ on all finite graphs with at most `n` vertices
+(`Fintype.card V ≤ n`). -/
 theorem exists_lPlusQuantumGraph_of_mtFormula {t : ℕ} (ht : 1 ≤ t) (n : ℕ)
     (φ : MTFormula t) (hfv : ∀ k ∈ φ.freeVars, k.1 < 2 * t) :
-    ∃ Q : LPlusQuantumGraph t, ∀ {V : Type*} [Fintype V], Fintype.card V = n →
+    ∃ Q : LPlusQuantumGraph t, ∀ {V : Type*} [Fintype V], Fintype.card V ≤ n →
       ∀ (G : SimpleGraph V) (r s : Fin t → V),
         Q.evalTensor G r s =
           @ite ℝ (φ.Eval G (padAssign2t ht r s)) (Classical.propDecidable _) 1 0 := by
   obtain ⟨Q, hQ⟩ := exists_lPlusQuantumGraph_of_mtFormula_fin ht n φ hfv
   refine ⟨Q, fun {V} _ hcard G r s ↦ ?_⟩
-  let e : V ≃ Fin n := (Fintype.equivFin V).trans (finCongr hcard)
+  let e : V ≃ Fin (Fintype.card V) := Fintype.equivFin V
   let eG : G ≃g G.comap e.symm := ⟨e, fun {a b} ↦ by simp⟩
-  rw [← LPlusQuantumGraph.evalTensor_congr_iso eG Q r s, hQ]
+  rw [← LPlusQuantumGraph.evalTensor_congr_iso eG Q r s, hQ (Fintype.card V) hcard]
   have hev : φ.Eval (G.comap e.symm) (padAssign2t ht (eG ∘ r) (eG ∘ s)) ↔
       φ.Eval G (padAssign2t ht r s) := by
     change φ.Eval (G.comap e.symm) (padAssign2t ht (e ∘ r) (e ∘ s)) ↔ _
@@ -730,8 +735,8 @@ theorem exists_lPlusQuantumGraph_of_mtFormula {t : ℕ} (ht : 1 ≤ t) (n : ℕ)
   · simp [hev.mpr h1, h1]
   · simp [mt hev.mp h1, h1]
 
-/-- Lemma `lem:dvo6` instantiated simultaneously on two finite graphs of equal cardinality across
-arbitrary universes. -/
+/-- Lemma 5.5 (`lem:dvo6`) instantiated simultaneously on two finite graphs of equal cardinality
+across arbitrary universes. -/
 theorem exists_lPlusQuantumGraph_of_mtFormula_pair {t : ℕ} (ht : 1 ≤ t)
     {V W : Type*} [Fintype V] [Fintype W] (hcard : Fintype.card V = Fintype.card W)
     (φ : MTFormula t) (hfv : ∀ k ∈ φ.freeVars, k.1 < 2 * t) :
@@ -744,7 +749,7 @@ theorem exists_lPlusQuantumGraph_of_mtFormula_pair {t : ℕ} (ht : 1 ≤ t)
   refine ⟨Q, fun G r s ↦ ?_, fun H u v ↦ ?_⟩
   · let e : V ≃ Fin (Fintype.card V) := Fintype.equivFin V
     let eG : G ≃g G.comap e.symm := ⟨e, fun {a b} ↦ by simp⟩
-    rw [← LPlusQuantumGraph.evalTensor_congr_iso eG Q r s, hQ]
+    rw [← LPlusQuantumGraph.evalTensor_congr_iso eG Q r s, hQ (Fintype.card V) le_rfl]
     have hev : φ.Eval (G.comap e.symm) (padAssign2t ht (eG ∘ r) (eG ∘ s)) ↔
         φ.Eval G (padAssign2t ht r s) := by
       change φ.Eval (G.comap e.symm) (padAssign2t ht (e ∘ r) (e ∘ s)) ↔ _
@@ -755,7 +760,7 @@ theorem exists_lPlusQuantumGraph_of_mtFormula_pair {t : ℕ} (ht : 1 ≤ t)
     · simp [mt hev.mp h1, h1]
   · let e : W ≃ Fin (Fintype.card V) := (Fintype.equivFin W).trans (finCongr hcard.symm)
     let eH : H ≃g H.comap e.symm := ⟨e, fun {a b} ↦ by simp⟩
-    rw [← LPlusQuantumGraph.evalTensor_congr_iso eH Q u v, hQ]
+    rw [← LPlusQuantumGraph.evalTensor_congr_iso eH Q u v, hQ (Fintype.card V) le_rfl]
     have hev : φ.Eval (H.comap e.symm) (padAssign2t ht (eH ∘ u) (eH ∘ v)) ↔
         φ.Eval H (padAssign2t ht u v) := by
       change φ.Eval (H.comap e.symm) (padAssign2t ht (e ∘ u) (e ∘ v)) ↔ _

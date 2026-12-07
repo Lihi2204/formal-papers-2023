@@ -1,20 +1,22 @@
-# Corrections, Improvements, and Comments on Some Gradshteyn and Ryzhik Integrals (`arXiv:2307.14546v1`)
+# Corrections, Improvements, and Comments on Some Gradshteyn and Ryzhik Integrals (`arXiv:2307.14546v3`)
 
-Complete Lean 4 formalization of Robert C. Elliott and Witold A. Krzymień, *Corrections, Improvements, and Comments on Some Gradshteyn and Ryzhik Integrals*, `arXiv:2307.14546v1` (*SCIENTIA Series A: Mathematical Sciences* 34 (2024) 5–22), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with counterexamples and sharp repairs for two branch-cut conjugation discrepancies documented in [Formalization Notes](#formalization-notes).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Robert C. Elliott and Witold A. Krzymień, *Corrections, Improvements, and Comments on Some Gradshteyn and Ryzhik Integrals*, `arXiv:2307.14546v3` (*SCIENTIA Series A: Mathematical Sciences* 34 (2024) 5–22), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with counterexamples and sharp repairs for two branch-cut conjugation discrepancies documented in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
 - **Title**: *Corrections, Improvements, and Comments on Some Gradshteyn and Ryzhik Integrals*
 - **Author(s)**: Robert C. Elliott, Witold A. Krzymień
 - **Copyright**: Copyright © 2023 Robert C. Elliott and Witold A. Krzymień; published version copyright © 2024 Universidad Técnica Federico Santa María (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2307.14546 (`arXiv:2307.14546v1`); *SCIENTIA Series A: Mathematical Sciences*, 34 (2024), 5–22 (https://scientia.mat.utfsm.cl/vol34.html)
+- **Source**: https://arxiv.org/abs/2307.14546 (`arXiv:2307.14546v3`); *SCIENTIA Series A: Mathematical Sciences*, 34 (2024), 5–22 (https://scientia.mat.utfsm.cl/vol34.html)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, contour-integration derivations, principal-branch sign-error classifications, branch-cut-free ${}_0F_1$ and uncombined $I_m$ representations, complex-parameter generalizations, and special-case integral evaluations and corrections in Sections 1–6 of `arXiv:2307.14546v1` are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with sharp branch-cut exclusions and compiling counterexamples for the conjugation step in Sections 2 and 4.4 logged in [Formalization Notes](#formalization-notes).
+All definitions, contour-integration derivations, principal-branch sign-error classifications, branch-cut-free ${}_0F_1$ and uncombined $I_m$ representations, complex-parameter generalizations, and special-case integral evaluations and corrections in Sections 1–6 of `arXiv:2307.14546v3` are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with sharp branch-cut exclusions and compiling counterexamples for the conjugation step in Sections 2 and 4.4 logged in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 

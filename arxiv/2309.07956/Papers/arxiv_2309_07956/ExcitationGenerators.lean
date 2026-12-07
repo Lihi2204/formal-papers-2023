@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mykola Semenyakin, Yevheniia Cheipesh, and
    Yaroslav Herasymenko, "Classifying fermionic states via many-body correlation measures",
-   arXiv:2309.07956v1, https://arxiv.org/abs/2309.07956v1, DOI:
+   arXiv:2309.07956v3, https://arxiv.org/abs/2309.07956v3, DOI:
    https://doi.org/10.22331/q-2025-04-15-1705, Quantum 9, 1705 (2025). Original paper copyright
    (c) 2025 Mykola Semenyakin, Yevheniia Cheipesh, and Yaroslav Herasymenko, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ This module formalizes the particle-hole excitation generators $T_{k'}$, canonic
 parameters $\theta_{P, Q} = v^{(c)}_{P, Q}\,\sigma(G \setminus P, P)$, operator monomials
 $T_1^{m_1} \cdots T_k^{m_k}$, bounded excitation sub-partitions, and factorial-cancellation and
 nilpotency identities from *Classifying fermionic states via many-body correlation measures*
-(`arXiv:2309.07956v1`, main text Eq. (20) and Appendix I Eqs. (82), (84), (86)). All results
+(`arXiv:2309.07956v3`, main text Eq. (20) and Appendix I Eqs. (82), (84), (86)). All results
 are proved under standard Lean axioms.
 
 ## Main declarations

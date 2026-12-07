@@ -45,8 +45,7 @@ partial case of the photography method"* (`arXiv:2309.01735`).
 
 ## Source correspondence
 
-- `\label{sec:main}`, `\label{fig:Pachner}`
-  (`DW-photography-3.tex`, lines 569--616):
+- Section 3, Figure 1 (`DW-photography-3.tex`, lines 569--616):
   explicit 3-manifold Pachner 2-3 instantiation of `IsPachner23Move` and `dijkgraafWittenStateSum`.
 
 ## Formalization Notes
@@ -728,9 +727,10 @@ private lemma subset_pair02_cases {s : Finset (Fin 6)} {x y : Fin 6}
 `Fin.castSuccOrderEmb : Fin 5 ↪o Fin 6` (`{0, 1, 2, 3, 4}`). -/
 theorem isPachner23Move_octahedralSphere3 :
     IsPachner23Move octahedralSphere3 octahedralChain1
-      octahedralSphere3After23 octahedralChain2 (Fin.castSuccOrderEmb (n := 5)) 1 where
+      octahedralSphere3After23 octahedralChain2 (Fin.castSuccOrderEmb (n := 5)) 0 2 1 where
+  poles_ne := by decide
   eps_sq := by norm_num
-  edge02_notMem_left := by
+  edge_notMem_left := by
     simp only [Fin.coe_castSuccOrderEmb, octahedralSphere3_mem_iff]
     decide
   left_mem k hk := by
@@ -740,8 +740,21 @@ theorem isPachner23Move_octahedralSphere3 :
     refine octahedralSphere3After23_mem_iff.mpr ?_
     fin_cases k <;> simp at hk <;> rw [fiveVertexFaceSet_castSucc] <;> decide
   cells_iff σ hcard := by
-    rw [fiveVertexFaceSet_castSucc 0, fiveVertexFaceSet_castSucc 2,
-      fiveVertexFaceSet_castSucc 1, fiveVertexFaceSet_castSucc 3, fiveVertexFaceSet_castSucc 4]
+    have himg : (Finset.univ \ ({0, 2} : Finset (Fin 5))).image
+        (fiveVertexFaceSet (Fin.castSuccOrderEmb (n := 5))) =
+        {({0, 2, 3, 4} : Finset (Fin 6)), {0, 1, 2, 4}, {0, 1, 2, 3}} := by
+      ext τ
+      simp only [Finset.mem_image, Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert,
+        Finset.mem_singleton, true_and, not_or]
+      constructor
+      · rintro ⟨k, ⟨hk0, hk2⟩, rfl⟩
+        rw [fiveVertexFaceSet_castSucc]
+        fin_cases k <;> simp_all
+      · rintro (rfl | rfl | rfl)
+        · exact ⟨1, ⟨by decide, by decide⟩, by rw [fiveVertexFaceSet_castSucc]⟩
+        · exact ⟨3, ⟨by decide, by decide⟩, by rw [fiveVertexFaceSet_castSucc]⟩
+        · exact ⟨4, ⟨by decide, by decide⟩, by rw [fiveVertexFaceSet_castSucc]⟩
+    rw [fiveVertexFaceSet_castSucc 0, fiveVertexFaceSet_castSucc 2, himg]
     have hL : ∀ φ ∈ octahedralSphere3Facets,
         φ ∉ ({({1, 2, 3, 4} : Finset (Fin 6)), {0, 1, 3, 4}} : Finset (Finset (Fin 6))) →
         φ ∈ octahedralSphere3After23Facets ∧
@@ -798,12 +811,13 @@ theorem isPachner23Move_octahedralSphere3 :
         oct1Cell_val, h2]
       decide
   chain_right σ k hk hσ := by
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hk
-    rcases hk with rfl | rfl | rfl
+    fin_cases k
+    · exact absurd (by decide) hk
     · have h1 : σ.1.1 = {0, 2, 3, 4} := hσ.trans (fiveVertexFaceSet_castSucc 1)
       simp only [octahedralChain2, Finsupp.add_apply, Finsupp.single_apply, realCell_eq_iff,
         oct2Cell_val, h1]
       decide
+    · exact absurd (by decide) hk
     · have h3 : σ.1.1 = {0, 1, 2, 4} := hσ.trans (fiveVertexFaceSet_castSucc 3)
       simp only [octahedralChain2, Finsupp.add_apply, Finsupp.single_apply, realCell_eq_iff,
         oct2Cell_val, h3]
@@ -830,9 +844,12 @@ theorem isPachner23Move_octahedralSphere3 :
     obtain ⟨hne, φ, hφ, hsub⟩ := octahedralSphere3_mem_iff.mp hmem
     have h6 : ∀ ψ ∈ octahedralSphere3Facets,
         ψ ∈ octahedralSphere3After23Facets ∨ ψ = {0, 1, 3, 4} ∨ ψ = {1, 2, 3, 4} := by decide
-    have hv134 : ({(Fin.castSuccOrderEmb (n := 5)) 1, (Fin.castSuccOrderEmb (n := 5)) 3,
-        (Fin.castSuccOrderEmb (n := 5)) 4} : Finset (Fin 6)) = {1, 3, 4} := by
-      simp
+    have hv134 : (Finset.univ \ ({0, 2} : Finset (Fin 5))).image
+        (Fin.castSuccOrderEmb (n := 5)) = ({1, 3, 4} : Finset (Fin 6)) := by
+      ext x
+      simp only [Finset.mem_image, Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert,
+        Finset.mem_singleton, Fin.coe_castSuccOrderEmb, true_and, not_or]
+      fin_cases x <;> decide
     rw [hv134]
     by_cases h134 : ({a, b, d} : Finset (Fin 6)) = {1, 3, 4}
     · exact Or.inr h134
@@ -844,16 +861,16 @@ theorem isPachner23Move_octahedralSphere3 :
     have hv02 : ({(Fin.castSuccOrderEmb (n := 5)) 0,
         (Fin.castSuccOrderEmb (n := 5)) 2} : Finset (Fin 6)) = {0, 2} := by
       simp
-    have hv012 : ({(Fin.castSuccOrderEmb (n := 5)) 0, (Fin.castSuccOrderEmb (n := 5)) 1,
-        (Fin.castSuccOrderEmb (n := 5)) 2} : Finset (Fin 6)) = {0, 1, 2} := by
-      simp
+    have hv012 : ({(Fin.castSuccOrderEmb (n := 5)) 0, (Fin.castSuccOrderEmb (n := 5)) 2,
+        (Fin.castSuccOrderEmb (n := 5)) 1} : Finset (Fin 6)) = {0, 1, 2} := by
+      ext x; fin_cases x <;> decide
     have hv023 : ({(Fin.castSuccOrderEmb (n := 5)) 0, (Fin.castSuccOrderEmb (n := 5)) 2,
         (Fin.castSuccOrderEmb (n := 5)) 3} : Finset (Fin 6)) = {0, 2, 3} := by
       simp
     have hv024 : ({(Fin.castSuccOrderEmb (n := 5)) 0, (Fin.castSuccOrderEmb (n := 5)) 2,
         (Fin.castSuccOrderEmb (n := 5)) 4} : Finset (Fin 6)) = {0, 2, 4} := by
       simp
-    rw [hv02, hv012, hv023, hv024]
+    rw [hv02]
     by_cases h02 : ({0, 2} : Finset (Fin 6)) ⊆ {a, b, d}
     · obtain ⟨-, φ, hφ, hsub⟩ := octahedralSphere3After23_mem_iff.mp hmem
       have hsub0 : ({0, 2} : Finset (Fin 6)) ⊆ φ := h02.trans hsub
@@ -865,20 +882,20 @@ theorem isPachner23Move_octahedralSphere3 :
         rcases subset_pair02_cases (by decide) (by decide) (by decide) (by decide) (by decide)
             h02 hsub' Finset.card_le_three with h | h | h
         · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr (Or.inl (h.trans (by decide))))
-        · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+        · exact Or.inr (Or.inr ⟨1, by decide, h.trans (by rw [hv012]; decide)⟩)
+        · exact Or.inr (Or.inr ⟨3, by decide, h.trans (by rw [hv023])⟩)
       · have hsub' : ({a, b, d} : Finset (Fin 6)) ⊆ {0, 2, 1, 4} := fun z hz ↦ by
           have := hsub hz; fin_cases z <;> simp_all
         rcases subset_pair02_cases (by decide) (by decide) (by decide) (by decide) (by decide)
             h02 hsub' Finset.card_le_three with h | h | h
         · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr (Or.inl (h.trans (by decide))))
-        · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
+        · exact Or.inr (Or.inr ⟨1, by decide, h.trans (by rw [hv012]; decide)⟩)
+        · exact Or.inr (Or.inr ⟨4, by decide, h.trans (by rw [hv024])⟩)
       · rcases subset_pair02_cases (by decide) (by decide) (by decide) (by decide) (by decide)
             h02 hsub Finset.card_le_three with h | h | h
         · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
-        · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
+        · exact Or.inr (Or.inr ⟨3, by decide, h.trans (by rw [hv023])⟩)
+        · exact Or.inr (Or.inr ⟨4, by decide, h.trans (by rw [hv024])⟩)
     · exact Or.inl (mem_oct1_of_card_le_three (Finset.insert_nonempty _ _) Finset.card_le_three h02)
 
 private lemma mem_oct1_one_pair (x : Fin 6) : ({1, x} : Finset (Fin 6)) ∈ octahedralSphere3 :=

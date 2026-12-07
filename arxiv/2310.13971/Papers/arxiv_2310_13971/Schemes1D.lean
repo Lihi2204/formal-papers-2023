@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aekta Aggarwal, Veerappa Gowda G. D., Sudarshan Kumar K, "A well-balanced second-order finite
-volume approximation for a coupled system of granular flow", arXiv:2310.13971 (v1),
+volume approximation for a coupled system of granular flow", arXiv:2310.13971 (v2),
 https://arxiv.org/abs/2310.13971. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,35 +20,38 @@ import Mathlib.Tactic.Ring
 
 Defines the one-dimensional discrete finite volume schemes for the Hadeler–Kuttler (HK)
 coupled system of granular flow on $\Omega = (0, 1)$, following Aggarwal, Gowda, and Kumar
-(`arXiv:2310.13971v1`, Sections 2 and 5):
+(`arXiv:2310.13971v2`, Sections 2 and 5):
 
 1. **Three-argument minmod limiter and MUSCL spatial reconstruction**:
-   - `minmod3` (`\eqref{slope}`): the 3-argument minmod limiter on $\mathbb{R}$, with exact
+   - `minmod3` (Section 2.2): the 3-argument minmod limiter on $\mathbb{R}$, with exact
      symmetry, sign preservation, contraction bounds, and `minmod3`-to-`minmod` comparisons.
    - `musclSlope`, `musclLeft`, `musclRight`: cell-centered slope
      $D z_i = 2\theta\,\mathrm{minmod}(z_i - z_{i-1}, \tfrac{1}{2}(z_{i+1} - z_{i-1}),
      z_{i+1} - z_i)$ and piecewise-linear interface reconstructions $z_{i+1/2,L}$,
      $z_{i-1/2,R}$ with convex-combination / monotonicity bounds for $\theta \in [0, 1]$.
 2. **Discontinuous numerical fluxes and exchange source term**:
-   - `fluxG` (`\eqref{alphaflux}`): $G(a, b, c, d) = \max\{(\lvert\max(a, 0)\rvert - 1)b,
+   - `fluxG` (Section 2.1): $G(a, b, c, d) = \max\{(\lvert\max(a, 0)\rvert - 1)b,
      (\lvert\min(c, 0)\rvert - 1)d\}$ for the Eikonal standing-layer equation.
-   - `fluxH` (`\eqref{hflux}`): the discontinuous-flux solver $H(a, b, c, d, e_1, e_2)$ for
+   - `fluxH` (Section 2.1): the discontinuous-flux solver $H(a, b, c, d, e_1, e_2)$ for
      the rolling-layer advection equation with absorbed source $B(x) = \int_0^x f(\xi)\,d\xi$.
    - `exchangeSource` (`S_i^n = v(|\alpha| - 1)`): the standing/rolling exchange term.
 3. **First-order, second-order SSP-RK2, and adaptive second-order ($\mathrm{SO}\text{-}\Theta$)
    1D schemes**:
    - `discreteSlope`: finite-difference slope $\alpha_i = (u_{i+1/2} - u_{i-1/2}) / \Delta x$.
-   - `firstOrderStepU`, `firstOrderStepV` (`\eqref{first}`): the first-order finite volume scheme.
+   - `firstOrderStepU`, `firstOrderStepV` (Section 2.1): the first-order finite volume scheme.
    - `rkStep1U`, `rkStep1V`, `rkStep2U`, `rkStep2V`, `secondOrderStepU`, `secondOrderStepV`
-     (`\eqref{av*}`–`\eqref{rkfalpha}`): the two-stage SSP-RK2 second-order MUSCL scheme.
+     (Section 2.2, RK step-1, step-2, and final average): the two-stage SSP-RK2 second-order
+     MUSCL scheme.
    - `smoothIndicator`, `interfaceResidual`, `cellResidual`, `cellIndicator`,
      `adaptiveLeft`, `adaptiveRight`, `adaptiveStepU`, `adaptiveStepV`
-     (`\eqref{eq:thetaindicator}`–`\eqref{eq:adapt1d}`): the adaptive well-balanced
-     $\mathrm{SO}\text{-}\Theta$ scheme.
-4. **Open-table and partially-open-table boundary conditions** (Sections 2.1 and 2.3):
+     (Section 5): the adaptive well-balanced $\mathrm{SO}\text{-}\Theta$ scheme.
+4. **Open-table and partially-open-table boundary conditions and finite-domain solvers**
+   (Sections 2.1 and 2.3):
    - `openTableBoundaryFluxHLeft`, `openTableBoundaryFluxHRight`,
      `partiallyOpenBoundaryFluxHRight`, `partiallyOpenBoundaryUFirstOrder`,
-     `partiallyOpenBoundaryUSecondOrder`.
+     `partiallyOpenBoundaryUSecondOrder`, `TableBC1D`, `firstOrderDomainStepU`,
+     `firstOrderDomainStepV`, `secondOrderDomainStepU`, `secondOrderDomainStepV`,
+     `adaptiveDomainStepU`, `adaptiveDomainStepV`.
 
 ## Main declarations
 
@@ -74,35 +77,40 @@ coupled system of granular flow on $\Omega = (0, 1)$, following Aggarwal, Gowda,
   `adaptiveStepU`, `adaptiveStepV`,
   `openTableBoundaryFluxHLeft`, `openTableBoundaryFluxHRight`,
   `partiallyOpenBoundaryFluxHRight`, `partiallyOpenBoundaryUFirstOrder`,
-  `partiallyOpenBoundaryUSecondOrder`.
+  `partiallyOpenBoundaryUSecondOrder`, `TableBC1D`,
+  `firstOrderDomainFluxH`, `firstOrderDomainStepU`, `firstOrderDomainStepV`,
+  `adaptiveSlopeDomain1D`, `cellIndicatorDomain1D`,
+  `adaptiveDomainStageU`, `adaptiveDomainStageV`,
+  `secondOrderDomainStepU`, `secondOrderDomainStepV`,
+  `adaptiveDomainStepU`, `adaptiveDomainStepV`,
+  `adaptiveDomainStage_of_indicator_zero`, `domainStepU_bdry`.
 
 ## Source correspondence
 
-- `arxive.tex` (`arXiv:2310.13971v1`):
-  - Section 2.1, `\eqref{first}`, `\eqref{alphaflux}`, `\eqref{hflux}`,
-    `\eqref{wS01}`, `\eqref{wF1}`.
-  - Section 2.2, `\eqref{slop1}`, `\eqref{slope}`, `\eqref{slope1}`,
-    `\eqref{av*}`, `\eqref{eq:alphark}`, `\eqref{rkfalpha}`.
-  - Section 2.3: open and partially open table boundary conditions.
-  - Section 5, `\eqref{eq:thetaindicator}`, `\eqref{adapt1}`,
-    `\eqref{eq:slopemodified1}`–`\eqref{eq:adapt1d}`.
+- `arxive.tex` (`arXiv:2310.13971v2`):
+  - Section 2.1 (lines 367–437): first-order scheme, fluxes $G$ and $H$, exchange source $S_i^n$,
+    and 1D boundary conditions.
+  - Section 2.2 (lines 438–508): 3-argument `minmod` slope limiter, MUSCL reconstructions, and
+    SSP-RK2 stages.
+  - Section 2.3 (lines 511–525): boundary conditions for the second-order scheme.
+  - Section 5 (lines 1417–1464): smooth steady-state indicator $\Theta$ and adaptive scheme.
 
 ## Formalization Notes
 
-- In `\eqref{hflux}`, the first branch (`-a ≥ 0, -c ≥ 0`) and the fourth/fifth/sixth branches
-  (`-a ≥ 0, -c ≤ 0`) overlap when `c = 0` and `a ≤ 0` (`b ≤ d`). We use strict `c < 0` in the
-  first branch so all six branches partition $\mathbb{R}^2$ disjointly; see
-  `README.md#formalization-notes`.
-- In Section 2.2 (RK step-2), `\eqref{rkfalpha}` writes
+- In the discontinuous flux $H$ (Section 2.1, line 383–391), the first branch (`-a ≥ 0, -c ≥ 0`)
+  and the fourth/fifth/sixth branches (`-a ≥ 0, -c ≤ 0`) overlap when `c = 0` and `a ≤ 0`
+  (`b ≤ d`). We use strict `c < 0` in the first branch so all six branches partition
+  $\mathbb{R}^2$ disjointly; see `README.md#formalization-notes`.
+- In Section 2.2 (RK step-2, line 490), the manuscript writes
   $u_{i+1/2}^{n,**} := u_{i+1/2}^{n,*} - \lambda(G_{i+1/2}^{n,*} - G_{i-1/2}^*)$ where the
   consistent SSP-RK2 update matching RK step-1 and Theorem 1's proof is
   $u_{i+1/2}^{n,**} := u_{i+1/2}^{n,*} - \Delta t\,G_{i+1/2}^{n,*}$ (from which
   $\alpha_i^{n,**} = \alpha_i^{n,*} - \lambda(G_{i+1/2}^{n,*} - G_{i-1/2}^{n,*})$ follows);
   similarly the exchange source in Theorem 1's proof has sign $+ \Delta t\,v(|\alpha| - 1)$
-  matching `\eqref{eq:erosion2}`. See `README.md#formalization-notes`.
+  matching the rolling-layer PDE (Section 2, line 352). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_13971
 
@@ -122,7 +130,7 @@ theorem minmod3_def (a b c : ℝ) :
     minmod3 a b c =
       if 0 < a ∧ 0 < b ∧ 0 < c then min a (min b c)
       else if a < 0 ∧ b < 0 ∧ c < 0 then max a (max b c)
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 theorem minmod3_self (a : ℝ) : minmod3 a a a = a := by
@@ -291,7 +299,7 @@ noncomputable def musclSlope (θ : ℝ) (z : ℤ → ℝ) (i : ℤ) : ℝ :=
 /-- Definitional unfolding of `musclSlope`. -/
 theorem musclSlope_def (θ : ℝ) (z : ℤ → ℝ) (i : ℤ) :
     musclSlope θ z i =
-      2 * θ * minmod3 (z i - z (i - 1)) ((z (i + 1) - z (i - 1)) / 2) (z (i + 1) - z i) := rfl
+      2 * θ * minmod3 (z i - z (i - 1)) ((z (i + 1) - z (i - 1)) / 2) (z (i + 1) - z i) := by rfl
 
 /-- Left interface reconstruction $z_{i+1/2, L} = z_i + \tfrac{1}{2} D z_i$. -/
 noncomputable def musclLeft (θ : ℝ) (z : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -299,7 +307,7 @@ noncomputable def musclLeft (θ : ℝ) (z : ℤ → ℝ) (i : ℤ) : ℝ :=
 
 /-- Definitional unfolding of `musclLeft`. -/
 theorem musclLeft_def (θ : ℝ) (z : ℤ → ℝ) (i : ℤ) :
-    musclLeft θ z i = z i + (1 / 2 : ℝ) * musclSlope θ z i := rfl
+    musclLeft θ z i = z i + (1 / 2 : ℝ) * musclSlope θ z i := by rfl
 
 /-- Right interface reconstruction $z_{i-1/2, R} = z_i - \tfrac{1}{2} D z_i$. -/
 noncomputable def musclRight (θ : ℝ) (z : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -307,7 +315,7 @@ noncomputable def musclRight (θ : ℝ) (z : ℤ → ℝ) (i : ℤ) : ℝ :=
 
 /-- Definitional unfolding of `musclRight`. -/
 theorem musclRight_def (θ : ℝ) (z : ℤ → ℝ) (i : ℤ) :
-    musclRight θ z i = z i - (1 / 2 : ℝ) * musclSlope θ z i := rfl
+    musclRight θ z i = z i - (1 / 2 : ℝ) * musclSlope θ z i := by rfl
 
 @[simp, grind =]
 theorem musclSlope_zero (z : ℤ → ℝ) (i : ℤ) : musclSlope 0 z i = 0 := by
@@ -463,7 +471,7 @@ noncomputable def fluxG (a b c d : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `fluxG`. -/
 theorem fluxG_def (a b c d : ℝ) :
-    fluxG a b c d = max ((|max a 0| - 1) * b) ((|min c 0| - 1) * d) := rfl
+    fluxG a b c d = max ((|max a 0| - 1) * b) ((|min c 0| - 1) * d) := by rfl
 
 /-- Simplified positive-part form of `fluxG`: $|\max(a, 0)| = \max(a, 0)$ and
 $|\min(c, 0)| = -\min(c, 0) = \max(-c, 0)$. -/
@@ -581,7 +589,7 @@ theorem fluxH_def (a b c d e₁ e₂ : ℝ) :
       else if 0 < a ∧ c < 0 then (-c * e₁ + a * e₂) / (c - a)
       else if d < b then -a * b - e₁
       else if b < d then -c * d - e₂
-      else -(1 / 2 : ℝ) * (a * b + c * d + e₁ + e₂) := rfl
+      else -(1 / 2 : ℝ) * (a * b + c * d + e₁ + e₂) := by rfl
 
 /-- First branch of `fluxH`: when `a ≤ 0` and `c < 0`, `fluxH = -a * b - e₁`. -/
 theorem fluxH_of_nonpos_of_neg {a c : ℝ} (ha : a ≤ 0) (hc : c < 0) (b d e₁ e₂ : ℝ) :
@@ -709,7 +717,7 @@ def exchangeSource (a v : ℝ) : ℝ :=
   v * (|a| - 1)
 
 /-- Definitional unfolding of `exchangeSource`. -/
-theorem exchangeSource_def (a v : ℝ) : exchangeSource a v = v * (|a| - 1) := rfl
+theorem exchangeSource_def (a v : ℝ) : exchangeSource a v = v * (|a| - 1) := by rfl
 
 @[simp, grind =]
 theorem exchangeSource_of_abs_eq_one {a : ℝ} (ha : |a| = 1) (v : ℝ) :
@@ -733,7 +741,7 @@ noncomputable def cellCenter1D (dx : ℝ) (i : ℤ) : ℝ :=
 
 /-- Definitional unfolding of `cellCenter1D`. -/
 theorem cellCenter1D_def (dx : ℝ) (i : ℤ) :
-    cellCenter1D dx i = ((i : ℝ) - 1 / 2) * dx := rfl
+    cellCenter1D dx i = ((i : ℝ) - 1 / 2) * dx := by rfl
 
 /-- Cell-centered discrete spatial derivative $\alpha_i = (u_{i+1/2} - u_{i-1/2}) / \Delta x$,
 where grid vertex `i` stores $u_{i+1/2}$ (`x_{i+1/2} = i \Delta x`). -/
@@ -742,7 +750,7 @@ noncomputable def discreteSlope (dx : ℝ) (u : ℤ → ℝ) (i : ℤ) : ℝ :=
 
 /-- Definitional unfolding of `discreteSlope`. -/
 theorem discreteSlope_def (dx : ℝ) (u : ℤ → ℝ) (i : ℤ) :
-    discreteSlope dx u i = (u i - u (i - 1)) / dx := rfl
+    discreteSlope dx u i = (u i - u (i - 1)) / dx := by rfl
 
 /-- First-order scheme update for $u_{i+1/2}$. -/
 noncomputable def firstOrderStepU (dx dt : ℝ) (u v : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -753,7 +761,7 @@ noncomputable def firstOrderStepU (dx dt : ℝ) (u v : ℤ → ℝ) (i : ℤ) : 
 theorem firstOrderStepU_def (dx dt : ℝ) (u v : ℤ → ℝ) (i : ℤ) :
     firstOrderStepU dx dt u v i =
       u i - dt * fluxG (discreteSlope dx u i) (v i)
-        (discreteSlope dx u (i + 1)) (v (i + 1)) := rfl
+        (discreteSlope dx u (i + 1)) (v (i + 1)) := by rfl
 
 /-- First-order scheme update for $v_i$. -/
 noncomputable def firstOrderStepV (dx dt : ℝ) (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -771,7 +779,7 @@ theorem firstOrderStepV_def (dx dt : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
           (B i) (B (i + 1)) -
         fluxH (discreteSlope dx u (i - 1)) (v (i - 1)) (discreteSlope dx u i) (v i)
           (B (i - 1)) (B i)) +
-      dt * exchangeSource (discreteSlope dx u i) (v i) := rfl
+      dt * exchangeSource (discreteSlope dx u i) (v i) := by rfl
 
 /-- Second-order MUSCL RK step-1 update for $u_{i+1/2}^{n,*}$. -/
 noncomputable def rkStep1U (dx dt θ : ℝ) (u v : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -783,7 +791,7 @@ noncomputable def rkStep1U (dx dt θ : ℝ) (u v : ℤ → ℝ) (i : ℤ) : ℝ 
 theorem rkStep1U_def (dx dt θ : ℝ) (u v : ℤ → ℝ) (i : ℤ) :
     rkStep1U dx dt θ u v i =
       u i - dt * fluxG (musclLeft θ (discreteSlope dx u) i) (musclLeft θ v i)
-        (musclRight θ (discreteSlope dx u) (i + 1)) (musclRight θ v (i + 1)) := rfl
+        (musclRight θ (discreteSlope dx u) (i + 1)) (musclRight θ v (i + 1)) := by rfl
 
 /-- Second-order MUSCL RK step-1 slope
 $\alpha_i^{n,*} = (u_{i+1/2}^{n,*} - u_{i-1/2}^{n,*}) / \Delta x$. -/
@@ -792,7 +800,7 @@ noncomputable def rkStep1Alpha (dx dt θ : ℝ) (u v : ℤ → ℝ) (i : ℤ) : 
 
 /-- Definitional unfolding of `rkStep1Alpha`. -/
 theorem rkStep1Alpha_def (dx dt θ : ℝ) (u v : ℤ → ℝ) (i : ℤ) :
-    rkStep1Alpha dx dt θ u v i = discreteSlope dx (rkStep1U dx dt θ u v) i := rfl
+    rkStep1Alpha dx dt θ u v i = discreteSlope dx (rkStep1U dx dt θ u v) i := by rfl
 
 /-- Flux-difference identity for $\alpha_i^{n,*}$ when $\Delta x \ne 0$:
 $\alpha_i^{n,*} = \alpha_i^n - \lambda (G_{i+1/2}^n - G_{i-1/2}^n)$. -/
@@ -832,7 +840,7 @@ theorem rkStep1V_def (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
           fluxH (musclLeft θ (discreteSlope dx u) (i - 1)) (musclLeft θ v (i - 1))
             (musclRight θ (discreteSlope dx u) i) (musclRight θ v i)
             (musclLeft θ B (i - 1)) (musclRight θ B i)) +
-        dt * exchangeSource (musclLeft θ (discreteSlope dx u) i) (musclLeft θ v i) := rfl
+        dt * exchangeSource (musclLeft θ (discreteSlope dx u) i) (musclLeft θ v i) := by rfl
 
 /-- Second-order MUSCL RK step-2 update for $u_{i+1/2}^{n,**}$ (applying `rkStep1U` to the
 stage-1 state $(u^{n,*}, v^{n,*})$). -/
@@ -842,7 +850,7 @@ noncomputable def rkStep2U (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) : �
 /-- Definitional unfolding of `rkStep2U`. -/
 theorem rkStep2U_def (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
     rkStep2U dx dt θ B u v i =
-      rkStep1U dx dt θ (rkStep1U dx dt θ u v) (rkStep1V dx dt θ B u v) i := rfl
+      rkStep1U dx dt θ (rkStep1U dx dt θ u v) (rkStep1V dx dt θ B u v) i := by rfl
 
 /-- Second-order MUSCL RK step-2 update for $v_i^{n,**}$ (applying `rkStep1V` to the stage-1
 state $(u^{n,*}, v^{n,*})$). -/
@@ -852,7 +860,7 @@ noncomputable def rkStep2V (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) : �
 /-- Definitional unfolding of `rkStep2V`. -/
 theorem rkStep2V_def (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
     rkStep2V dx dt θ B u v i =
-      rkStep1V dx dt θ B (rkStep1U dx dt θ u v) (rkStep1V dx dt θ B u v) i := rfl
+      rkStep1V dx dt θ B (rkStep1U dx dt θ u v) (rkStep1V dx dt θ B u v) i := by rfl
 
 /-- Full SSP-RK2 second-order update for $u_{i+1/2}^{n+1} = \tfrac{1}{2}(u_{i+1/2}^n +
 u_{i+1/2}^{n,**})$. -/
@@ -861,7 +869,7 @@ noncomputable def secondOrderStepU (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : �
 
 /-- Definitional unfolding of `secondOrderStepU`. -/
 theorem secondOrderStepU_def (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
-    secondOrderStepU dx dt θ B u v i = (1 / 2 : ℝ) * (u i + rkStep2U dx dt θ B u v i) := rfl
+    secondOrderStepU dx dt θ B u v i = (1 / 2 : ℝ) * (u i + rkStep2U dx dt θ B u v i) := by rfl
 
 /-- Full SSP-RK2 second-order update for $v_i^{n+1} = \tfrac{1}{2}(v_i^n + v_i^{n,**})$. -/
 noncomputable def secondOrderStepV (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -869,7 +877,7 @@ noncomputable def secondOrderStepV (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : �
 
 /-- Definitional unfolding of `secondOrderStepV`. -/
 theorem secondOrderStepV_def (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
-    secondOrderStepV dx dt θ B u v i = (1 / 2 : ℝ) * (v i + rkStep2V dx dt θ B u v i) := rfl
+    secondOrderStepV dx dt θ B u v i = (1 / 2 : ℝ) * (v i + rkStep2V dx dt θ B u v i) := by rfl
 
 /-- Discrete slope of the full SSP-RK2 second-order update. -/
 noncomputable def secondOrderStepAlpha (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -878,7 +886,7 @@ noncomputable def secondOrderStepAlpha (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i
 /-- Definitional unfolding of `secondOrderStepAlpha`. -/
 theorem secondOrderStepAlpha_def (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
     secondOrderStepAlpha dx dt θ B u v i =
-      discreteSlope dx (secondOrderStepU dx dt θ B u v) i := rfl
+      discreteSlope dx (secondOrderStepU dx dt θ B u v) i := by rfl
 
 /-- Linearity of `discreteSlope` on the SSP-RK2 convex average. -/
 theorem secondOrderStepAlpha_eq (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
@@ -907,7 +915,7 @@ noncomputable def smoothIndicator (dx x : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `smoothIndicator`. -/
 theorem smoothIndicator_def (dx x : ℝ) :
-    smoothIndicator dx x = x ^ 2 / (x ^ 2 + dx ^ 2) := rfl
+    smoothIndicator dx x = x ^ 2 / (x ^ 2 + dx ^ 2) := by rfl
 
 @[simp, grind =]
 theorem smoothIndicator_zero (dx : ℝ) : smoothIndicator dx 0 = 0 := by
@@ -943,7 +951,7 @@ theorem interfaceResidual_def (dx : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
           (fluxH (discreteSlope dx u i) (v i) (discreteSlope dx u (i + 1)) (v (i + 1))
               (B i) (B (i + 1)) -
             fluxH (discreteSlope dx u (i - 1)) (v (i - 1)) (discreteSlope dx u i) (v i)
-              (B (i - 1)) (B i)) ^ 2) := rfl
+              (B (i - 1)) (B i)) ^ 2) := by rfl
 
 /-- Cell-level steady-state residual
 $\mathcal{E}_i^n = \mathcal{E}_{i-1/2}^n + \mathcal{E}_{i+1/2}^n$. -/
@@ -953,7 +961,7 @@ noncomputable def cellResidual (dx : ℝ) (B u v : ℤ → ℝ) (i : ℤ) : ℝ 
 /-- Definitional unfolding of `cellResidual`. -/
 theorem cellResidual_def (dx : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
     cellResidual dx B u v i =
-      interfaceResidual dx B u v (i - 1) + interfaceResidual dx B u v i := rfl
+      interfaceResidual dx B u v (i - 1) + interfaceResidual dx B u v i := by rfl
 
 /-- Cell-level smooth indicator $\Theta_i^n = \Theta(\mathcal{E}_i^n)$. -/
 noncomputable def cellIndicator (dx : ℝ) (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -961,7 +969,7 @@ noncomputable def cellIndicator (dx : ℝ) (B u v : ℤ → ℝ) (i : ℤ) : ℝ
 
 /-- Definitional unfolding of `cellIndicator`. -/
 theorem cellIndicator_def (dx : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
-    cellIndicator dx B u v i = smoothIndicator dx (cellResidual dx B u v i) := rfl
+    cellIndicator dx B u v i = smoothIndicator dx (cellResidual dx B u v i) := by rfl
 
 /-- Bounds $0 \le \Theta_i^n \le 1$ on the cell steady-state indicator. -/
 theorem cellIndicator_mem_Icc (dx : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
@@ -974,7 +982,7 @@ noncomputable def adaptiveLeft (θ : ℝ) (Θ z : ℤ → ℝ) (i : ℤ) : ℝ :
 
 /-- Definitional unfolding of `adaptiveLeft`. -/
 theorem adaptiveLeft_def (θ : ℝ) (Θ z : ℤ → ℝ) (i : ℤ) :
-    adaptiveLeft θ Θ z i = z i + (1 / 2 : ℝ) * Θ i * musclSlope θ z i := rfl
+    adaptiveLeft θ Θ z i = z i + (1 / 2 : ℝ) * Θ i * musclSlope θ z i := by rfl
 
 /-- Adaptive right interface reconstruction $z_{i-1/2,R} = z_i - \tfrac{1}{2}\Theta_i D z_i$. -/
 noncomputable def adaptiveRight (θ : ℝ) (Θ z : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -982,7 +990,7 @@ noncomputable def adaptiveRight (θ : ℝ) (Θ z : ℤ → ℝ) (i : ℤ) : ℝ 
 
 /-- Definitional unfolding of `adaptiveRight`. -/
 theorem adaptiveRight_def (θ : ℝ) (Θ z : ℤ → ℝ) (i : ℤ) :
-    adaptiveRight θ Θ z i = z i - (1 / 2 : ℝ) * Θ i * musclSlope θ z i := rfl
+    adaptiveRight θ Θ z i = z i - (1 / 2 : ℝ) * Θ i * musclSlope θ z i := by rfl
 
 /-- When `Θ i = 0`, `adaptiveLeft` collapses to the cell value `z i`. -/
 theorem adaptiveLeft_of_indicator_zero (θ : ℝ) {Θ : ℤ → ℝ} (z : ℤ → ℝ) {i : ℤ} (h : Θ i = 0) :
@@ -1014,7 +1022,7 @@ noncomputable def adaptiveStageU (dx dt θ : ℝ) (Θ u v : ℤ → ℝ) (i : �
 theorem adaptiveStageU_def (dx dt θ : ℝ) (Θ u v : ℤ → ℝ) (i : ℤ) :
     adaptiveStageU dx dt θ Θ u v i =
       u i - dt * fluxG (adaptiveLeft θ Θ (discreteSlope dx u) i) (adaptiveLeft θ Θ v i)
-        (adaptiveRight θ Θ (discreteSlope dx u) (i + 1)) (adaptiveRight θ Θ v (i + 1)) := rfl
+        (adaptiveRight θ Θ (discreteSlope dx u) (i + 1)) (adaptiveRight θ Θ v (i + 1)) := by rfl
 
 /-- Adaptive RK stage update for $v_i$ with cell indicator field $\Theta$. -/
 noncomputable def adaptiveStageV (dx dt θ : ℝ) (Θ B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -1039,7 +1047,8 @@ theorem adaptiveStageV_def (dx dt θ : ℝ) (Θ B u v : ℤ → ℝ) (i : ℤ) :
           fluxH (adaptiveLeft θ Θ (discreteSlope dx u) (i - 1)) (adaptiveLeft θ Θ v (i - 1))
             (adaptiveRight θ Θ (discreteSlope dx u) i) (adaptiveRight θ Θ v i)
             (adaptiveLeft θ Θ B (i - 1)) (adaptiveRight θ Θ B i)) +
-        dt * exchangeSource (adaptiveLeft θ Θ (discreteSlope dx u) i) (adaptiveLeft θ Θ v i) := rfl
+        dt * exchangeSource (adaptiveLeft θ Θ (discreteSlope dx u) i) (adaptiveLeft θ Θ v i) := by
+  rfl
 
 /-- Full 1D adaptive $\mathrm{SO}\text{-}\Theta$ update for $u_{i+1/2}^{n+1}$. -/
 noncomputable def adaptiveStepU (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -1053,7 +1062,7 @@ theorem adaptiveStepU_def (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
     adaptiveStepU dx dt θ B u v i =
       (1 / 2 : ℝ) * (u i + adaptiveStageU dx dt θ (cellIndicator dx B u v)
         (adaptiveStageU dx dt θ (cellIndicator dx B u v) u v)
-        (adaptiveStageV dx dt θ (cellIndicator dx B u v) B u v) i) := rfl
+        (adaptiveStageV dx dt θ (cellIndicator dx B u v) B u v) i) := by rfl
 
 /-- Full 1D adaptive $\mathrm{SO}\text{-}\Theta$ update for $v_i^{n+1}$. -/
 noncomputable def adaptiveStepV (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
@@ -1067,7 +1076,7 @@ theorem adaptiveStepV_def (dx dt θ : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
     adaptiveStepV dx dt θ B u v i =
       (1 / 2 : ℝ) * (v i + adaptiveStageV dx dt θ (cellIndicator dx B u v) B
         (adaptiveStageU dx dt θ (cellIndicator dx B u v) u v)
-        (adaptiveStageV dx dt θ (cellIndicator dx B u v) B u v) i) := rfl
+        (adaptiveStageV dx dt θ (cellIndicator dx B u v) B u v) i) := by rfl
 
 end Schemes1D
 
@@ -1082,7 +1091,7 @@ def openTableBoundaryFluxHLeft (α₁ v₁ B₁ : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `openTableBoundaryFluxHLeft`. -/
 theorem openTableBoundaryFluxHLeft_def (α₁ v₁ B₁ : ℝ) :
-    openTableBoundaryFluxHLeft α₁ v₁ B₁ = -α₁ * v₁ - B₁ := rfl
+    openTableBoundaryFluxHLeft α₁ v₁ B₁ = -α₁ * v₁ - B₁ := by rfl
 
 /-- Right boundary numerical flux $H_{M+1/2}^n = -\alpha_M^n v_M^n - B_M$ for the 1D open table
 problem $\Gamma_o = \{0, 1\}$. -/
@@ -1091,7 +1100,7 @@ def openTableBoundaryFluxHRight (αM vM BM : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `openTableBoundaryFluxHRight`. -/
 theorem openTableBoundaryFluxHRight_def (αM vM BM : ℝ) :
-    openTableBoundaryFluxHRight αM vM BM = -αM * vM - BM := rfl
+    openTableBoundaryFluxHRight αM vM BM = -αM * vM - BM := by rfl
 
 /-- Right wall numerical flux $H_{M+1/2}^n$ for the 1D partially open table problem
 $\Gamma_o = \{0\}$. -/
@@ -1101,7 +1110,7 @@ noncomputable def partiallyOpenBoundaryFluxHRight (αM vM BM BMplus1 : ℝ) : �
 /-- Definitional unfolding of `partiallyOpenBoundaryFluxHRight`. -/
 theorem partiallyOpenBoundaryFluxHRight_def (αM vM BM BMplus1 : ℝ) :
     partiallyOpenBoundaryFluxHRight αM vM BM BMplus1 =
-      if αM ≤ 0 then -αM * vM - BM else -BMplus1 := rfl
+      if αM ≤ 0 then -αM * vM - BM else -BMplus1 := by rfl
 
 /-- Right wall standing-layer update $u_{M+1/2}^{n+1}$ for the first-order 1D partially open table
 scheme: `sourceReachesWall` indicates whether $X_2 = 1$ in $D_f = [X_1, X_2]$. -/
@@ -1113,7 +1122,7 @@ noncomputable def partiallyOpenBoundaryUFirstOrder (sourceReachesWall : Bool)
 theorem partiallyOpenBoundaryUFirstOrder_def (sourceReachesWall : Bool)
     (dx uPrev αPrev : ℝ) :
     partiallyOpenBoundaryUFirstOrder sourceReachesWall dx uPrev αPrev =
-      if sourceReachesWall then uPrev + dx * max αPrev 0 else uPrev := rfl
+      if sourceReachesWall then uPrev + dx * max αPrev 0 else uPrev := by rfl
 
 /-- Right wall standing-layer update $u_{M+1/2}^{n+1}$ for the second-order 1D partially open
 table scheme, using the reconstructed left slope $\alpha_{M-1/2, L}^n$. -/
@@ -1125,7 +1134,359 @@ noncomputable def partiallyOpenBoundaryUSecondOrder (sourceReachesWall : Bool)
 theorem partiallyOpenBoundaryUSecondOrder_def (sourceReachesWall : Bool)
     (dx uPrev αPrevL : ℝ) :
     partiallyOpenBoundaryUSecondOrder sourceReachesWall dx uPrev αPrevL =
-      if sourceReachesWall then uPrev + dx * max αPrevL 0 else uPrev := rfl
+      if sourceReachesWall then uPrev + dx * max αPrevL 0 else uPrev := by rfl
+
+/-- Boundary condition type for 1D granular flow on $\Omega = (0, 1)$: open table
+($\Gamma_o = \{0, 1\}$) or partially open table ($\Gamma_o = \{0\}$ with wall at $x = 1$,
+parameterized by whether the source support reaches the wall $X_2 = 1$). -/
+inductive TableBC1D : Type
+  | openTable
+  | partiallyOpen (sourceReachesWall : Bool)
+  deriving DecidableEq
+
+/-- Boundary-wired first-order numerical flux $H_{i+1/2}^n$ on the finite grid
+$\mathcal{M} = \{0, \dots, M\}$, applying `openTableBoundaryFluxHLeft` at $i = 0$ and
+`openTableBoundaryFluxHRight` / `partiallyOpenBoundaryFluxHRight` at $i = M$. -/
+noncomputable def firstOrderDomainFluxH (M : ℕ) (bc : TableBC1D) (dx : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
+  let α := discreteSlope dx u
+  if i = 0 then
+    openTableBoundaryFluxHLeft (α 1) (v 1) (B 1)
+  else if i = (M : ℤ) then
+    match bc with
+    | .openTable => openTableBoundaryFluxHRight (α M) (v M) (B M)
+    | .partiallyOpen _ => partiallyOpenBoundaryFluxHRight (α M) (v M) (B M) (B (M + 1))
+  else
+    fluxH (α i) (v i) (α (i + 1)) (v (i + 1)) (B i) (B (i + 1))
+
+/-- Definitional unfolding of `firstOrderDomainFluxH`. -/
+theorem firstOrderDomainFluxH_def (M : ℕ) (bc : TableBC1D) (dx : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
+    firstOrderDomainFluxH M bc dx B u v i =
+      if i = 0 then openTableBoundaryFluxHLeft (discreteSlope dx u 1) (v 1) (B 1)
+      else if i = (M : ℤ) then match bc with
+        | .openTable => openTableBoundaryFluxHRight (discreteSlope dx u M) (v M) (B M)
+        | .partiallyOpen _ =>
+            partiallyOpenBoundaryFluxHRight (discreteSlope dx u M) (v M) (B M) (B (M + 1))
+      else fluxH (discreteSlope dx u i) (v i) (discreteSlope dx u (i + 1))
+        (v (i + 1)) (B i) (B (i + 1)) := by rfl
+
+/-- Boundary-wired first-order update $u_{i+1/2}^{n+1}$ on $\{0, \dots, M\}$. -/
+noncomputable def firstOrderDomainStepU (M : ℕ) (bc : TableBC1D) (dx dt : ℝ)
+    (u v : ℤ → ℝ) (i : ℤ) : ℝ :=
+  if i ≤ 0 then 0
+  else if (M : ℤ) ≤ i then
+    match bc with
+    | .openTable => 0
+    | .partiallyOpen srw =>
+        partiallyOpenBoundaryUFirstOrder srw dx (u (M - 1)) (discreteSlope dx u (M - 1))
+  else firstOrderStepU dx dt u v i
+
+/-- Definitional unfolding of `firstOrderDomainStepU`. -/
+theorem firstOrderDomainStepU_def (M : ℕ) (bc : TableBC1D) (dx dt : ℝ) (u v : ℤ → ℝ) (i : ℤ) :
+    firstOrderDomainStepU M bc dx dt u v i =
+      if i ≤ 0 then 0
+      else if (M : ℤ) ≤ i then match bc with
+        | .openTable => 0
+        | .partiallyOpen srw =>
+            partiallyOpenBoundaryUFirstOrder srw dx (u (M - 1)) (discreteSlope dx u (M - 1))
+      else firstOrderStepU dx dt u v i := by rfl
+
+/-- Boundary-wired first-order update $v_i^{n+1}$ on cells $\{1, \dots, M\}$. -/
+noncomputable def firstOrderDomainStepV (M : ℕ) (bc : TableBC1D) (dx dt : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
+  if 1 ≤ i ∧ i ≤ (M : ℤ) then
+    v i - (dt / dx) * (firstOrderDomainFluxH M bc dx B u v i -
+        firstOrderDomainFluxH M bc dx B u v (i - 1)) +
+      dt * exchangeSource (discreteSlope dx u i) (v i)
+  else v i
+
+/-- Definitional unfolding of `firstOrderDomainStepV`. -/
+theorem firstOrderDomainStepV_def (M : ℕ) (bc : TableBC1D) (dx dt : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) :
+    firstOrderDomainStepV M bc dx dt B u v i = if 1 ≤ i ∧ i ≤ (M : ℤ) then
+      v i - (dt / dx) * (firstOrderDomainFluxH M bc dx B u v i -
+          firstOrderDomainFluxH M bc dx B u v (i - 1)) +
+        dt * exchangeSource (discreteSlope dx u i) (v i) else v i := by rfl
+
+/-- First-order open-table boundary values vanish at $i = 0$ and $i = M$. -/
+theorem firstOrderDomainStepU_open_bdry (M : ℕ) (dx dt : ℝ) (u v : ℤ → ℝ) :
+    firstOrderDomainStepU M .openTable dx dt u v 0 = 0 ∧
+    firstOrderDomainStepU M .openTable dx dt u v M = 0 := by
+  constructor
+  · simp [firstOrderDomainStepU]
+  · simp only [firstOrderDomainStepU, le_refl, ↓reduceIte]
+    split_ifs <;> rfl
+
+/-- On strict interior cells $2 \le i \le M - 1$, `firstOrderDomainStepV` agrees identically
+with `firstOrderStepV`. -/
+theorem firstOrderDomainStepV_interior {M : ℕ} {i : ℤ} (hi2 : 2 ≤ i) (hiM : i ≤ (M : ℤ) - 1)
+    (bc : TableBC1D) (dx dt : ℝ) (B u v : ℤ → ℝ) :
+    firstOrderDomainStepV M bc dx dt B u v i = firstOrderStepV dx dt B u v i := by
+  have h1 : 1 ≤ i ∧ i ≤ (M : ℤ) := ⟨by omega, by omega⟩
+  have hne : i ≠ 0 ∧ i ≠ (M : ℤ) ∧ i - 1 ≠ 0 ∧ i - 1 ≠ (M : ℤ) :=
+    ⟨by omega, by omega, by omega, by omega⟩
+  simp [firstOrderDomainStepV, firstOrderDomainFluxH, firstOrderStepV, h1, hne]
+
+/-- Adaptive limited slope on $\{1, \dots, M\}$, setting slopes in the boundary cells
+$i = 1$ and $i = M$ to zero per Section 2.3 (`arxive.tex:513,517`). -/
+noncomputable def adaptiveSlopeDomain1D (M : ℕ) (θ : ℝ) (Θ z : ℤ → ℝ) (i : ℤ) : ℝ :=
+  if i ≤ 1 ∨ (M : ℤ) ≤ i then 0 else Θ i * musclSlope θ z i
+
+/-- Definitional unfolding of `adaptiveSlopeDomain1D`. -/
+theorem adaptiveSlopeDomain1D_def (M : ℕ) (θ : ℝ) (Θ z : ℤ → ℝ) (i : ℤ) :
+    adaptiveSlopeDomain1D M θ Θ z i =
+      if i ≤ 1 ∨ (M : ℤ) ≤ i then 0 else Θ i * musclSlope θ z i := by rfl
+
+/-- Boundary-clamped adaptive left interface value on $\{1, \dots, M\}$. -/
+noncomputable def adaptiveLeftDomain1D (M : ℕ) (θ : ℝ) (Θ z : ℤ → ℝ) (i : ℤ) : ℝ :=
+  z i + (1 / 2 : ℝ) * adaptiveSlopeDomain1D M θ Θ z i
+
+/-- Definitional unfolding of `adaptiveLeftDomain1D`. -/
+theorem adaptiveLeftDomain1D_def (M : ℕ) (θ : ℝ) (Θ z : ℤ → ℝ) (i : ℤ) :
+    adaptiveLeftDomain1D M θ Θ z i = z i + (1 / 2 : ℝ) * adaptiveSlopeDomain1D M θ Θ z i := by rfl
+
+/-- Boundary-clamped adaptive right interface value on $\{1, \dots, M\}$. -/
+noncomputable def adaptiveRightDomain1D (M : ℕ) (θ : ℝ) (Θ z : ℤ → ℝ) (i : ℤ) : ℝ :=
+  z i - (1 / 2 : ℝ) * adaptiveSlopeDomain1D M θ Θ z i
+
+/-- Definitional unfolding of `adaptiveRightDomain1D`. -/
+theorem adaptiveRightDomain1D_def (M : ℕ) (θ : ℝ) (Θ z : ℤ → ℝ) (i : ℤ) :
+    adaptiveRightDomain1D M θ Θ z i = z i - (1 / 2 : ℝ) * adaptiveSlopeDomain1D M θ Θ z i := by rfl
+
+/-- Boundary-wired 1D steady-state cell indicator $\Theta_i^n$ on $\{1, \dots, M\}$ using
+`firstOrderDomainFluxH` at the table endpoints $i = 0$ and $i = M$. -/
+noncomputable def cellIndicatorDomain1D (M : ℕ) (bc : TableBC1D) (dx : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
+  let α := discreteSlope dx u
+  let res : ℤ → ℝ := fun j ↦
+    Real.sqrt ((fluxG (α j) (v j) (α (j + 1)) (v (j + 1))) ^ 2 +
+      (firstOrderDomainFluxH M bc dx B u v j - firstOrderDomainFluxH M bc dx B u v (j - 1)) ^ 2)
+  smoothIndicator dx (res (i - 1) + res i)
+
+/-- Definitional unfolding of `cellIndicatorDomain1D`. -/
+theorem cellIndicatorDomain1D_def (M : ℕ) (bc : TableBC1D) (dx : ℝ) (B u v : ℤ → ℝ) (i : ℤ) :
+    cellIndicatorDomain1D M bc dx B u v i =
+      let res : ℤ → ℝ := fun j ↦ Real.sqrt
+        ((fluxG (discreteSlope dx u j) (v j) (discreteSlope dx u (j + 1)) (v (j + 1))) ^ 2 +
+          (firstOrderDomainFluxH M bc dx B u v j - firstOrderDomainFluxH M bc dx B u v (j - 1)) ^ 2)
+      smoothIndicator dx (res (i - 1) + res i) := by rfl
+
+/-- Boundary-wired adaptive numerical flux $H_{i+1/2}$ on $\{0, \dots, M\}$. -/
+noncomputable def adaptiveDomainFluxH (M : ℕ) (bc : TableBC1D) (dx θ : ℝ)
+    (Θ B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
+  let α := discreteSlope dx u
+  if i = 0 then
+    openTableBoundaryFluxHLeft (α 1) (v 1) (B 1)
+  else if i = (M : ℤ) then
+    match bc with
+    | .openTable => openTableBoundaryFluxHRight (α M) (v M) (B M)
+    | .partiallyOpen _ => partiallyOpenBoundaryFluxHRight (α M) (v M) (B M) (B (M + 1))
+  else
+    fluxH (adaptiveLeftDomain1D M θ Θ α i) (adaptiveLeftDomain1D M θ Θ v i)
+      (adaptiveRightDomain1D M θ Θ α (i + 1)) (adaptiveRightDomain1D M θ Θ v (i + 1))
+      (adaptiveLeftDomain1D M θ Θ B i) (adaptiveRightDomain1D M θ Θ B (i + 1))
+
+/-- Definitional unfolding of `adaptiveDomainFluxH`. -/
+theorem adaptiveDomainFluxH_def (M : ℕ) (bc : TableBC1D) (dx θ : ℝ)
+    (Θ B u v : ℤ → ℝ) (i : ℤ) :
+    adaptiveDomainFluxH M bc dx θ Θ B u v i =
+      if i = 0 then openTableBoundaryFluxHLeft (discreteSlope dx u 1) (v 1) (B 1)
+      else if i = (M : ℤ) then match bc with
+        | .openTable => openTableBoundaryFluxHRight (discreteSlope dx u M) (v M) (B M)
+        | .partiallyOpen _ =>
+            partiallyOpenBoundaryFluxHRight (discreteSlope dx u M) (v M) (B M) (B (M + 1))
+      else fluxH (adaptiveLeftDomain1D M θ Θ (discreteSlope dx u) i)
+        (adaptiveLeftDomain1D M θ Θ v i) (adaptiveRightDomain1D M θ Θ (discreteSlope dx u) (i + 1))
+        (adaptiveRightDomain1D M θ Θ v (i + 1)) (adaptiveLeftDomain1D M θ Θ B i)
+        (adaptiveRightDomain1D M θ Θ B (i + 1)) := by rfl
+
+/-- Boundary-wired SSP-RK stage update for $u$ on $\{0, \dots, M\}$. -/
+noncomputable def adaptiveDomainStageU (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (Θ u v : ℤ → ℝ) (i : ℤ) : ℝ :=
+  let α := discreteSlope dx u
+  if i ≤ 0 then 0
+  else if (M : ℤ) ≤ i then
+    match bc with
+    | .openTable => 0
+    | .partiallyOpen srw =>
+        partiallyOpenBoundaryUSecondOrder srw dx (u (M - 1))
+          (adaptiveLeftDomain1D M θ Θ α (M - 1))
+  else
+    u i - dt * fluxG (adaptiveLeftDomain1D M θ Θ α i) (adaptiveLeftDomain1D M θ Θ v i)
+      (adaptiveRightDomain1D M θ Θ α (i + 1)) (adaptiveRightDomain1D M θ Θ v (i + 1))
+
+/-- Definitional unfolding of `adaptiveDomainStageU`. -/
+theorem adaptiveDomainStageU_def (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (Θ u v : ℤ → ℝ) (i : ℤ) :
+    adaptiveDomainStageU M bc dx dt θ Θ u v i =
+      if i ≤ 0 then 0
+      else if (M : ℤ) ≤ i then match bc with
+        | .openTable => 0
+        | .partiallyOpen srw => partiallyOpenBoundaryUSecondOrder srw dx (u (M - 1))
+            (adaptiveLeftDomain1D M θ Θ (discreteSlope dx u) (M - 1))
+      else u i - dt * fluxG (adaptiveLeftDomain1D M θ Θ (discreteSlope dx u) i)
+        (adaptiveLeftDomain1D M θ Θ v i) (adaptiveRightDomain1D M θ Θ (discreteSlope dx u) (i + 1))
+        (adaptiveRightDomain1D M θ Θ v (i + 1)) := by rfl
+
+/-- Boundary-wired SSP-RK stage update for $v$ on cells $\{1, \dots, M\}$. -/
+noncomputable def adaptiveDomainStageV (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (Θ B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
+  if 1 ≤ i ∧ i ≤ (M : ℤ) then
+    v i - (dt / dx) * (adaptiveDomainFluxH M bc dx θ Θ B u v i -
+        adaptiveDomainFluxH M bc dx θ Θ B u v (i - 1)) +
+      dt * exchangeSource (adaptiveLeftDomain1D M θ Θ (discreteSlope dx u) i)
+        (adaptiveLeftDomain1D M θ Θ v i)
+  else v i
+
+/-- Definitional unfolding of `adaptiveDomainStageV`. -/
+theorem adaptiveDomainStageV_def (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (Θ B u v : ℤ → ℝ) (i : ℤ) :
+    adaptiveDomainStageV M bc dx dt θ Θ B u v i = if 1 ≤ i ∧ i ≤ (M : ℤ) then
+      v i - (dt / dx) * (adaptiveDomainFluxH M bc dx θ Θ B u v i -
+          adaptiveDomainFluxH M bc dx θ Θ B u v (i - 1)) +
+        dt * exchangeSource (adaptiveLeftDomain1D M θ Θ (discreteSlope dx u) i)
+          (adaptiveLeftDomain1D M θ Θ v i) else v i := by rfl
+
+/-- Full boundary-wired 1D second-order SSP-RK2 update for $u$ on $\{0, \dots, M\}$. -/
+noncomputable def secondOrderDomainStepU (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
+  let Θ : ℤ → ℝ := fun _ ↦ 1
+  let uStar := adaptiveDomainStageU M bc dx dt θ Θ u v
+  let vStar := adaptiveDomainStageV M bc dx dt θ Θ B u v
+  if i ≤ 0 then 0
+  else if (M : ℤ) ≤ i then
+    match bc with
+    | .openTable => 0
+    | .partiallyOpen srw =>
+        partiallyOpenBoundaryUSecondOrder srw dx (u (M - 1))
+          (adaptiveLeftDomain1D M θ Θ (discreteSlope dx u) (M - 1))
+  else (1 / 2 : ℝ) * (u i + adaptiveDomainStageU M bc dx dt θ Θ uStar vStar i)
+
+/-- Definitional unfolding of `secondOrderDomainStepU`. -/
+theorem secondOrderDomainStepU_def (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) :
+    secondOrderDomainStepU M bc dx dt θ B u v i =
+      if i ≤ 0 then 0
+      else if (M : ℤ) ≤ i then match bc with
+        | .openTable => 0
+        | .partiallyOpen srw => partiallyOpenBoundaryUSecondOrder srw dx (u (M - 1))
+            (adaptiveLeftDomain1D M θ (fun _ ↦ 1) (discreteSlope dx u) (M - 1))
+      else (1 / 2 : ℝ) * (u i + adaptiveDomainStageU M bc dx dt θ (fun _ ↦ 1)
+        (adaptiveDomainStageU M bc dx dt θ (fun _ ↦ 1) u v)
+        (adaptiveDomainStageV M bc dx dt θ (fun _ ↦ 1) B u v) i) := by rfl
+
+/-- Full boundary-wired 1D second-order SSP-RK2 update for $v$ on cells $\{1, \dots, M\}$. -/
+noncomputable def secondOrderDomainStepV (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
+  let Θ : ℤ → ℝ := fun _ ↦ 1
+  let uStar := adaptiveDomainStageU M bc dx dt θ Θ u v
+  let vStar := adaptiveDomainStageV M bc dx dt θ Θ B u v
+  if 1 ≤ i ∧ i ≤ (M : ℤ) then
+    (1 / 2 : ℝ) * (v i + adaptiveDomainStageV M bc dx dt θ Θ B uStar vStar i)
+  else v i
+
+/-- Definitional unfolding of `secondOrderDomainStepV`. -/
+theorem secondOrderDomainStepV_def (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) :
+    secondOrderDomainStepV M bc dx dt θ B u v i = if 1 ≤ i ∧ i ≤ (M : ℤ) then
+      (1 / 2 : ℝ) * (v i + adaptiveDomainStageV M bc dx dt θ (fun _ ↦ 1) B
+        (adaptiveDomainStageU M bc dx dt θ (fun _ ↦ 1) u v)
+        (adaptiveDomainStageV M bc dx dt θ (fun _ ↦ 1) B u v) i) else v i := by rfl
+
+/-- Full boundary-wired 1D adaptive $\mathrm{SO}\text{-}\Theta$ update for $u$ on $\{0, \dots, M\}$.
+-/
+noncomputable def adaptiveDomainStepU (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
+  let Θ := cellIndicatorDomain1D M bc dx B u v
+  let uStar := adaptiveDomainStageU M bc dx dt θ Θ u v
+  let vStar := adaptiveDomainStageV M bc dx dt θ Θ B u v
+  if i ≤ 0 then 0
+  else if (M : ℤ) ≤ i then
+    match bc with
+    | .openTable => 0
+    | .partiallyOpen srw =>
+        partiallyOpenBoundaryUSecondOrder srw dx (u (M - 1))
+          (adaptiveLeftDomain1D M θ Θ (discreteSlope dx u) (M - 1))
+  else (1 / 2 : ℝ) * (u i + adaptiveDomainStageU M bc dx dt θ Θ uStar vStar i)
+
+/-- Definitional unfolding of `adaptiveDomainStepU`. -/
+theorem adaptiveDomainStepU_def (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) :
+    adaptiveDomainStepU M bc dx dt θ B u v i =
+      let Θ := cellIndicatorDomain1D M bc dx B u v
+      if i ≤ 0 then 0
+      else if (M : ℤ) ≤ i then match bc with
+        | .openTable => 0
+        | .partiallyOpen srw => partiallyOpenBoundaryUSecondOrder srw dx (u (M - 1))
+            (adaptiveLeftDomain1D M θ Θ (discreteSlope dx u) (M - 1))
+      else (1 / 2 : ℝ) * (u i + adaptiveDomainStageU M bc dx dt θ Θ
+        (adaptiveDomainStageU M bc dx dt θ Θ u v)
+        (adaptiveDomainStageV M bc dx dt θ Θ B u v) i) := by rfl
+
+/-- Full boundary-wired 1D adaptive $\mathrm{SO}\text{-}\Theta$ update for $v$ on cells
+$\{1, \dots, M\}$. -/
+noncomputable def adaptiveDomainStepV (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) : ℝ :=
+  let Θ := cellIndicatorDomain1D M bc dx B u v
+  let uStar := adaptiveDomainStageU M bc dx dt θ Θ u v
+  let vStar := adaptiveDomainStageV M bc dx dt θ Θ B u v
+  if 1 ≤ i ∧ i ≤ (M : ℤ) then
+    (1 / 2 : ℝ) * (v i + adaptiveDomainStageV M bc dx dt θ Θ B uStar vStar i)
+  else v i
+
+/-- Definitional unfolding of `adaptiveDomainStepV`. -/
+theorem adaptiveDomainStepV_def (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) :
+    adaptiveDomainStepV M bc dx dt θ B u v i =
+      let Θ := cellIndicatorDomain1D M bc dx B u v
+      if 1 ≤ i ∧ i ≤ (M : ℤ) then (1 / 2 : ℝ) * (v i + adaptiveDomainStageV M bc dx dt θ Θ B
+        (adaptiveDomainStageU M bc dx dt θ Θ u v)
+        (adaptiveDomainStageV M bc dx dt θ Θ B u v) i) else v i := by rfl
+
+/-- When `Θ` vanishes everywhere, `adaptiveDomainStageU` and `adaptiveDomainStageV` collapse
+identically to the boundary-wired first-order updates `firstOrderDomainStepU` and
+`firstOrderDomainStepV`. -/
+theorem adaptiveDomainStage_of_indicator_zero (M : ℕ) (bc : TableBC1D) (dx dt θ : ℝ)
+    (B u v : ℤ → ℝ) (i : ℤ) :
+    adaptiveDomainStageU M bc dx dt θ (fun _ ↦ 0) u v i =
+      firstOrderDomainStepU M bc dx dt u v i ∧
+    adaptiveDomainStageV M bc dx dt θ (fun _ ↦ 0) B u v i =
+      firstOrderDomainStepV M bc dx dt B u v i := by
+  have hL : ∀ z j, adaptiveLeftDomain1D M θ (fun _ ↦ 0) z j = z j := fun z j ↦ by
+    simp [adaptiveLeftDomain1D, adaptiveSlopeDomain1D]
+  have hR : ∀ z j, adaptiveRightDomain1D M θ (fun _ ↦ 0) z j = z j := fun z j ↦ by
+    simp [adaptiveRightDomain1D, adaptiveSlopeDomain1D]
+  have hF : ∀ j, adaptiveDomainFluxH M bc dx θ (fun _ ↦ 0) B u v j =
+      firstOrderDomainFluxH M bc dx B u v j := fun j ↦ by
+    simp [adaptiveDomainFluxH, firstOrderDomainFluxH, hL, hR]
+  constructor
+  · simp only [adaptiveDomainStageU, firstOrderDomainStepU, hL, hR, firstOrderStepU]
+    split_ifs <;> simp [partiallyOpenBoundaryUSecondOrder, partiallyOpenBoundaryUFirstOrder]
+  · simp [adaptiveDomainStageV, firstOrderDomainStepV, hL, hF]
+
+/-- Boundary values of `secondOrderDomainStepU` and `adaptiveDomainStepU` for $M \ge 1$:
+`0` on open-table endpoints and at $i = 0$, and `partiallyOpenBoundaryUSecondOrder` at the
+right wall $i = M$. -/
+theorem domainStepU_bdry {M : ℕ} (hM : 1 ≤ M) (dx dt θ : ℝ) (B u v : ℤ → ℝ) (srw : Bool) :
+    secondOrderDomainStepU M .openTable dx dt θ B u v 0 = 0 ∧
+    secondOrderDomainStepU M .openTable dx dt θ B u v M = 0 ∧
+    adaptiveDomainStepU M .openTable dx dt θ B u v 0 = 0 ∧
+    adaptiveDomainStepU M .openTable dx dt θ B u v M = 0 ∧
+    secondOrderDomainStepU M (.partiallyOpen srw) dx dt θ B u v 0 = 0 ∧
+    secondOrderDomainStepU M (.partiallyOpen srw) dx dt θ B u v M =
+      partiallyOpenBoundaryUSecondOrder srw dx (u (M - 1))
+        (adaptiveLeftDomain1D M θ (fun _ ↦ 1) (discreteSlope dx u) (M - 1)) ∧
+    adaptiveDomainStepU M (.partiallyOpen srw) dx dt θ B u v 0 = 0 ∧
+    adaptiveDomainStepU M (.partiallyOpen srw) dx dt θ B u v M =
+      partiallyOpenBoundaryUSecondOrder srw dx (u (M - 1))
+        (adaptiveLeftDomain1D M θ (cellIndicatorDomain1D M (.partiallyOpen srw) dx B u v)
+          (discreteSlope dx u) (M - 1)) := by
+  have hM0 : M ≠ 0 := by omega
+  refine ⟨by simp [secondOrderDomainStepU], ?_, by simp [adaptiveDomainStepU], ?_,
+    by simp [secondOrderDomainStepU], by simp [secondOrderDomainStepU, hM0],
+    by simp [adaptiveDomainStepU], by simp [adaptiveDomainStepU, hM0]⟩
+  · simp only [secondOrderDomainStepU, le_refl, ↓reduceIte]; split_ifs <;> rfl
+  · simp only [adaptiveDomainStepU, le_refl, ↓reduceIte]; split_ifs <;> rfl
 
 end BoundaryConditions1D
 

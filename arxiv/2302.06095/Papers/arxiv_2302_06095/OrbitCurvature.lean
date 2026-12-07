@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: S. N. Storchak, "On the geometric
    representation of the path integral reduction Jacobian in the path integral for interacting
    systems: The case of dependent coordinates in the description of reduced motion on the orbit
-   space", arXiv:2302.06095 (v1), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
+   space", arXiv:2302.06095 (v2), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2302_06095.LieAdjoint
 # Orbit Metric, Christoffel Symbols, Ricci Tensor, and Scalar Curvature
 
 This module formalizes the intrinsic Riemannian geometry of the group orbit in the left-invariant
-frame $\{L_{\alpha}\}$ of `arXiv:2302.06095v1`, under standard Lean axioms:
+frame $\{L_{\alpha}\}$ of `arXiv:2302.06095v2`, under standard Lean axioms:
 
 - Right-invariant orbit metric `twistedMetric` ($\tilde d_{\alpha\beta}(a) =
   \rho^{\alpha'}_{\alpha}(a) \rho^{\beta'}_{\beta}(a) d_{\alpha'\beta'}$) and its inverse
@@ -51,7 +51,7 @@ frame $\{L_{\alpha}\}$ of `arXiv:2302.06095v1`, under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2302.06095v1`):
+- `main.tex` (`arXiv:2302.06095v2`):
   Section 3 (line 530), Section 3.1 (lines 967–970, 1028), Section 3.2 (lines 1195–1204),
   Appendix B (line 1691).
 

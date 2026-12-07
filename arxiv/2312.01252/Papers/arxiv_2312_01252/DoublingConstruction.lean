@@ -9,8 +9,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2312_01252.SimplexFacesAndOrphan
+public import Papers.arxiv_2312_01252.Defs
 
+import PaperLib.Geometry.Euclidean.SteinerTree.Interiority
+import Papers.arxiv_2312_01252.SimplexFacesAndOrphan
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 
@@ -22,16 +24,16 @@ Matějka, and Petr, *On Steiner Trees of the Regular Simplex* (`arXiv:2312.01252
 standard Lean axioms:
 
 * **Definition 5.3 (`arxiv.tex:562-564`)**: `splitPoint`;
-* **Lemma 5.8 (`\label{spl}`, `arxiv.tex:566-573`)**: angle invariance under `splitPoint`
+* **Lemma 5.8 (`arxiv.tex:566-573`)**: angle invariance under `splitPoint`
   (`lem_5_11_angle_splitPoint`);
 * **Definition 5.4 (`arxiv.tex:580-582`)**: `IsCandidateOptimalSteinerTree`;
-* **Theorem 5.9 (`\label{twice}`, `arxiv.tex:586-595`)**: `doubleSimplexTree`, producing a full,
+* **Theorem 5.9 (`arxiv.tex:586-595`)**: `doubleSimplexTree`, producing a full,
   candidate-optimal Steiner tree on `regularSimplexTerminals (2 * d)` from any optimal (or
   doublable) Steiner tree on `regularSimplexTerminals d` (`3 ≤ d`).
 
 Iterated doubling (Corollary 5.10, `iterateDoubleSimplexTree`) and Section 5.3 (`d = 2^k` explicit
 coordinates, Conjecture 5.11, and Proposition 5.12) are formalized in
-`Papers.«arxiv-2312.01252».PowerOfTwoConstruction`.
+`Papers.arxiv_2312_01252.PowerOfTwoConstruction`.
 -/
 
 public section
@@ -161,7 +163,7 @@ theorem splitPoint_simplexVertex (d : ℕ) (i : Fin d) :
     Fin.ext_iff]
   split_ifs <;> first | omega | norm_num
 
-/-- **Lemma 5.8 (`\label{spl}`, `arxiv.tex:566-573`)**:
+/-- **Lemma 5.8 (`arxiv.tex:566-573`)**:
 for any `x, y, z ∈ ℝ^d`, the angle `∠ (splitPoint x) (splitPoint y) (splitPoint z)` in `ℝ^{2d}`
 equals `∠ x y z` in `ℝ^d`. -/
 theorem lem_5_11_angle_splitPoint {d : ℕ} (x y z : EuclideanSpace ℝ (Fin d)) :
@@ -1120,44 +1122,42 @@ def doubleSimplexTree {d : ℕ} (T : SteinerTree (regularSimplexTerminals d))
    Finset.univ.image hT.doubledFermatPoint`;
 3. Exact cost recurrence:
    `(doubleSimplexTree T hT).cost = T.cost / √2 - d / √6 + (2 * d) * √(2 / 3)`. -/
-theorem isDoublable_and_cost_doubleSimplexTree {d : ℕ}
+private theorem doubleSimplexTree_core {d : ℕ}
     (T : SteinerTree (regularSimplexTerminals d)) (hT : IsDoublableSimplexTree T) :
     IsDoublableSimplexTree (doubleSimplexTree T hT) ∧
     (doubleSimplexTree T hT).steinerPoints =
       (by
-        classical
-        exact T.steinerPoints.image splitPoint ∪ Finset.univ.image hT.doubledFermatPoint) ∧
+        classical exact
+          T.steinerPoints.image splitPoint ∪ Finset.univ.image hT.doubledFermatPoint) ∧
     (doubleSimplexTree T hT).cost =
-      T.cost / Real.sqrt 2 - (d : ℝ) / Real.sqrt 6 + (2 * (d : ℝ)) * Real.sqrt (2 / 3) := by
+      T.cost / Real.sqrt 2 - (d : ℝ) / Real.sqrt 6 + (2 * (d : ℝ)) * Real.sqrt (2 / 3) ∧
+    ∀ (k : Fin (2 * d)) (z : ↥(doubleSimplexTree T hT).vertices),
+      (doubleSimplexTree T hT).graph.Adj ⟨simplexVertex (2 * d) k,
+        (doubleSimplexTree T hT).subset_vertices
+          (simplexVertex_mem_regularSimplexTerminals (2 * d) k)⟩ z →
+      (z : EuclideanSpace ℝ (Fin (2 * d))) = hT.doubledFermatPoint ⟨k.val / 2, by omega⟩ := by
   classical
   let T' := doubleSimplexTree T hT
   let W := Fin (2 * d) ⊕ ↥T.steinerPoints ⊕ Fin d
   let eW : W ≃ ↥T'.vertices := Equiv.ofBijective
     (fun w ↦ ⟨hT.doubledVertexMap w, Finset.mem_image_of_mem _ (Finset.mem_univ w)⟩)
     ⟨fun w₁ w₂ h ↦ hT.doubledVertexMap_injective (congrArg Subtype.val h), fun v ↦ by
-      obtain ⟨w, _, hw⟩ := Finset.mem_image.mp v.2
-      exact ⟨w, Subtype.ext hw⟩⟩
+      obtain ⟨w, _, hw⟩ := Finset.mem_image.mp v.2; exact ⟨w, Subtype.ext hw⟩⟩
   have heW_val : ∀ w : W, (eW w : EuclideanSpace ℝ (Fin (2 * d))) = hT.doubledVertexMap w :=
     fun _ ↦ rfl
   let hiso : hT.doubledIndexGraph ≃g T'.graph :=
     { toEquiv := eW
       map_rel_iff' := by
-        intro a b
-        change hT.doubledIndexGraph.Adj (eW.symm (eW a)) (eW.symm (eW b)) ↔ _
-        simp }
+        intro a b; change hT.doubledIndexGraph.Adj (eW.symm (eW a)) (eW.symm (eW b)) ↔ _; simp }
   have hmem_P'_iff : ∀ w : W,
       (eW w).1 ∈ regularSimplexTerminals (2 * d) ↔ ∃ k : Fin (2 * d), w = .inl k := by
-    intro w
-    constructor
-    · intro hm
-      obtain ⟨k, hk⟩ := mem_regularSimplexTerminals_iff.mp hm
+    intro w; constructor
+    · intro hm; obtain ⟨k, hk⟩ := mem_regularSimplexTerminals_iff.mp hm
       exact ⟨k, hT.doubledVertexMap_injective hk.symm⟩
-    · rintro ⟨k, rfl⟩
-      exact simplexVertex_mem_regularSimplexTerminals (2 * d) k
+    · rintro ⟨k, rfl⟩; exact simplexVertex_mem_regularSimplexTerminals (2 * d) k
   have hsp_eq : T'.steinerPoints =
       T.steinerPoints.image splitPoint ∪ Finset.univ.image hT.doubledFermatPoint := by
-    ext x
-    rw [SteinerTree.mem_steinerPoints]
+    ext x; rw [SteinerTree.mem_steinerPoints]
     simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
     constructor
     · rintro ⟨hxV, hxP⟩
@@ -1170,11 +1170,9 @@ theorem isDoublable_and_cost_doubleSimplexTree {d : ℕ}
       · exact Or.inr ⟨i, rfl⟩
     · rintro (⟨s_val, hs_in, rfl⟩ | ⟨i, rfl⟩)
       · refine ⟨(eW (.inr (.inl ⟨s_val, hs_in⟩))).2, fun hP ↦ ?_⟩
-        obtain ⟨k, hk⟩ := (hmem_P'_iff (.inr (.inl ⟨s_val, hs_in⟩))).mp hP
-        exact nomatch hk
+        obtain ⟨k, hk⟩ := (hmem_P'_iff (.inr (.inl ⟨s_val, hs_in⟩))).mp hP; exact nomatch hk
       · refine ⟨(eW (.inr (.inr i))).2, fun hP ↦ ?_⟩
-        obtain ⟨k, hk⟩ := (hmem_P'_iff (.inr (.inr i))).mp hP
-        exact nomatch hk
+        obtain ⟨k, hk⟩ := (hmem_P'_iff (.inr (.inr i))).mp hP; exact nomatch hk
   have hsp_card : T'.steinerPoints.card = 2 * d - 2 := by
     have hd3 := hT.three_le
     have hV'_card : T'.vertices.card = 4 * d - 2 := by
@@ -1182,9 +1180,7 @@ theorem isDoublable_and_cost_doubleSimplexTree {d : ℕ}
       rw [Fintype.card_coe, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin,
         Fintype.card_coe, hT.isFull.2, card_regularSimplexTerminals] at this
       omega
-    have hc := T'.card_vertices_eq_add
-    rw [hV'_card, card_regularSimplexTerminals] at hc
-    omega
+    have hc := T'.card_vertices_eq_add; rw [hV'_card, card_regularSimplexTerminals] at hc; omega
   have hfull' : T'.IsFull :=
     ⟨by rw [card_regularSimplexTerminals]; have := hT.three_le; omega,
      by rw [hsp_card, card_regularSimplexTerminals]⟩
@@ -1394,10 +1390,10 @@ theorem isDoublable_and_cost_doubleSimplexTree {d : ℕ}
         · simp only [Finset.mem_insert, Finset.mem_singleton, Sum.inl.injEq, Fin.ext_iff,
             reduceCtorEq, or_false]
           omega
-  have hterm_gt' : ∀ (k : Fin (2 * d)) (z : ↥T'.vertices),
+  have hterm_nbr : ∀ (k : Fin (2 * d)) (z : ↥T'.vertices),
       T'.graph.Adj ⟨simplexVertex (2 * d) k,
         T'.subset_vertices (simplexVertex_mem_regularSimplexTerminals (2 * d) k)⟩ z →
-      1 / Real.sqrt 3 < dist (simplexVertex (2 * d) k) (z : _) := by
+      (z : EuclideanSpace ℝ (Fin (2 * d))) = hT.doubledFermatPoint ⟨k.val / 2, by omega⟩ := by
     intro k z hadj
     obtain ⟨wz, rfl⟩ := eW.surjective z
     have hk_eW : (⟨simplexVertex (2 * d) k,
@@ -1408,16 +1404,17 @@ theorem isDoublable_and_cost_doubleSimplexTree {d : ℕ}
       (hT.doubledIndexGraph.mem_neighborFinset _ _).mpr (hiso.map_rel_iff.mp hadj)
     rw [hN_term k, Finset.mem_singleton] at hadj_idx
     subst hadj_idx
-    change 1 / Real.sqrt 3 < dist (simplexVertex (2 * d) k)
-      (hT.doubledFermatPoint ⟨k.val / 2, by omega⟩)
-    rw [hT.dist_simplexVertex_doubledFermatPoint k]
+    rfl
+  have hterm_gt' : ∀ (k : Fin (2 * d)) (z : ↥T'.vertices),
+      T'.graph.Adj ⟨simplexVertex (2 * d) k,
+        T'.subset_vertices (simplexVertex_mem_regularSimplexTerminals (2 * d) k)⟩ z →
+      1 / Real.sqrt 3 < dist (simplexVertex (2 * d) k) (z : _) := by
+    intro k z hadj
+    rw [hterm_nbr k z hadj, hT.dist_simplexVertex_doubledFermatPoint k]
     have hsq : (1 / Real.sqrt 3) ^ 2 < (Real.sqrt (2 / 3)) ^ 2 := by
-      rw [div_pow, one_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3),
-        Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2 / 3)]
-      norm_num
+      rw [div_pow, one_pow, Real.sq_sqrt (by norm_num), Real.sq_sqrt (by norm_num)]; norm_num
     by_contra! hle
-    have := pow_le_pow_left₀ (Real.sqrt_nonneg _) hle 2
-    linarith
+    linarith [pow_le_pow_left₀ (Real.sqrt_nonneg _) hle 2]
   have hcost_eq : T'.cost =
       T.cost / Real.sqrt 2 - (d : ℝ) / Real.sqrt 6 + (2 * (d : ℝ)) * Real.sqrt (2 / 3) := by
     have hiso_cost : T'.cost =
@@ -1428,19 +1425,15 @@ theorem isDoublable_and_cost_doubleSimplexTree {d : ℕ}
           rw [_root_.SimpleGraph.mem_edgeFinset] at hed ⊢
           induction ed using Sym2.ind with | _ a b => exact hiso.symm.map_rel_iff.mpr hed)
         (fun _ _ _ _ h ↦ Sym2.map.injective hiso.symm.injective h)
-        (fun ed hed ↦ ⟨Sym2.map hiso ed, by
-          rw [_root_.SimpleGraph.mem_edgeFinset] at hed ⊢
-          induction ed using Sym2.ind with | _ a b => exact hiso.map_rel_iff.mpr hed, by
-          simp [Sym2.map_map]⟩)
-        (fun ed _ ↦ by
-          induction ed using Sym2.ind with
-          | _ a b =>
-            obtain ⟨wa, rfl⟩ := eW.surjective a
-            obtain ⟨wb, rfl⟩ := eW.surjective b
-            have hmap : Sym2.map (⇑hiso.symm) s(eW wa, eW wb) =
-                s(eW.symm (eW wa), eW.symm (eW wb)) := rfl
-            rw [hmap, edgeLength_mk, edgeLength_mk]
-            simp [heW_val])
+        (fun ed hed ↦ ⟨Sym2.map hiso ed,
+          by rw [_root_.SimpleGraph.mem_edgeFinset] at hed ⊢
+             induction ed using Sym2.ind with | _ a b => exact hiso.map_rel_iff.mpr hed,
+          by simp [Sym2.map_map]⟩)
+        (fun ed _ ↦ by induction ed using Sym2.ind with | _ a b =>
+          obtain ⟨wa, rfl⟩ := eW.surjective a; obtain ⟨wb, rfl⟩ := eW.surjective b
+          have hmap : Sym2.map (⇑hiso.symm) s(eW wa, eW wb) =
+              s(eW.symm (eW wa), eW.symm (eW wb)) := rfl
+          rw [hmap, edgeLength_mk, edgeLength_mk]; simp [heW_val])
     rw [hiso_cost]
     obtain ⟨hE_sub, _, hG'_part, hdisj_AB, hdisj_ABC, _, _, _, hsum_A, hsum_B, hsum_C⟩ :=
       hT.doubledIndexGraph_edgeFinset_decomp
@@ -1448,16 +1441,39 @@ theorem isDoublable_and_cost_doubleSimplexTree {d : ℕ}
         (∑ ed ∈ T.graph.edgeFinset \ hT.termIncidentEdges,
           edgeLength (Subtype.val : ↥T.vertices → _) ed) +
         (∑ ed ∈ hT.termIncidentEdges, edgeLength (Subtype.val : ↥T.vertices → _) ed) = T.cost := by
-      rw [T.cost_eq_sum]
-      exact Finset.sum_sdiff hE_sub
+      rw [T.cost_eq_sum]; exact Finset.sum_sdiff hE_sub
     rw [hG'_part, Finset.sum_union hdisj_ABC, Finset.sum_union hdisj_AB, hsum_A, hsum_B, hsum_C]
     linarith [congrArg (· / Real.sqrt 2) hT_split, add_div
       (∑ ed ∈ T.graph.edgeFinset \ hT.termIncidentEdges,
         edgeLength (Subtype.val : ↥T.vertices → _) ed)
       (∑ ed ∈ hT.termIncidentEdges, edgeLength (Subtype.val : ↥T.vertices → _) ed) (Real.sqrt 2)]
-  exact ⟨⟨by have := hT.three_le; omega, hfull', hcand', hterm_gt'⟩, hsp_eq, hcost_eq⟩
+  exact ⟨⟨by have := hT.three_le; omega, hfull', hcand', hterm_gt'⟩, hsp_eq, hcost_eq, hterm_nbr⟩
 
-/-- **Theorem 5.9 (`Doubling the Tree`, `\label{twice}`, `arxiv.tex:586-595`)**:
+/-- Main structural and metric theorem for `doubleSimplexTree`:
+1. `IsDoublableSimplexTree (doubleSimplexTree T hT)`;
+2. `(doubleSimplexTree T hT).steinerPoints = T.steinerPoints.image splitPoint ∪
+   Finset.univ.image hT.doubledFermatPoint`;
+3. `(doubleSimplexTree T hT).cost = T.cost / √2 - d / √6 + (2 * d) * √(2 / 3)`. -/
+theorem isDoublable_and_cost_doubleSimplexTree {d : ℕ}
+    (T : SteinerTree (regularSimplexTerminals d)) (hT : IsDoublableSimplexTree T) :
+    IsDoublableSimplexTree (doubleSimplexTree T hT) ∧
+    (doubleSimplexTree T hT).steinerPoints = (by
+      classical exact
+        T.steinerPoints.image splitPoint ∪ Finset.univ.image hT.doubledFermatPoint) ∧
+    (doubleSimplexTree T hT).cost =
+      T.cost / Real.sqrt 2 - (d : ℝ) / Real.sqrt 6 + (2 * (d : ℝ)) * Real.sqrt (2 / 3) :=
+  let h := doubleSimplexTree_core T hT; ⟨h.1, h.2.1, h.2.2.1⟩
+
+/-- In `doubleSimplexTree T hT`, the unique Steiner neighbor of `simplexVertex (2 * d) k` is
+`hT.doubledFermatPoint ⟨k.val / 2, by omega⟩`. -/
+theorem doubleSimplexTree_steinerNeighbor {d : ℕ} (T : SteinerTree (regularSimplexTerminals d))
+    (hT : IsDoublableSimplexTree T) (k : Fin (2 * d)) :
+    ((isDoublable_and_cost_doubleSimplexTree T hT).1.steinerNeighbor k :
+      EuclideanSpace ℝ (Fin (2 * d))) = hT.doubledFermatPoint ⟨k.val / 2, by omega⟩ :=
+  (doubleSimplexTree_core T hT).2.2.2 k _
+    ((isDoublable_and_cost_doubleSimplexTree T hT).1.adj_steinerNeighbor k)
+
+/-- **Theorem 5.9 (`Doubling the Tree`, `arxiv.tex:586-595`)**:
 for any `d ≥ 3` and any optimal Steiner tree `T` of the regular `d`-simplex, the doubling procedure
 `doubleSimplexTree` produces a full, candidate-optimal Steiner tree `T'` of the regular
 `2d`-simplex whose Steiner points consist of `{splitPoint s : s ∈ T.steinerPoints}` together with
@@ -1466,16 +1482,14 @@ theorem thm_5_13_double_simplex_tree {d : ℕ} (hd : 3 ≤ d)
     (T : SteinerTree (regularSimplexTerminals d)) (hopt : T.IsOptimal) :
     let hT := isDoublableSimplexTree_of_isOptimal hd T hopt
     let T' := doubleSimplexTree T hT
-    T'.IsFull ∧
-    T'.IsCandidateOptimal ∧
+    T'.IsFull ∧ T'.IsCandidateOptimal ∧
     T'.steinerPoints = (by
-      classical
-      exact T.steinerPoints.image splitPoint ∪ Finset.univ.image hT.doubledFermatPoint) ∧
+      classical exact
+        T.steinerPoints.image splitPoint ∪ Finset.univ.image hT.doubledFermatPoint) ∧
     (∀ i : Fin d, IsFermatPoint
       ![simplexVertex (2 * d) ⟨2 * i.val, by omega⟩,
         simplexVertex (2 * d) ⟨2 * i.val + 1, by omega⟩,
-        splitPoint (hT.steinerNeighbor i : _)]
-      (hT.doubledFermatPoint i)) := by
+        splitPoint (hT.steinerNeighbor i : _)] (hT.doubledFermatPoint i)) := by
   let hT := isDoublableSimplexTree_of_isOptimal hd T hopt
   obtain ⟨hdoub', hsp', _⟩ := isDoublable_and_cost_doubleSimplexTree T hT
   exact ⟨hdoub'.isFull, hdoub'.isCandidateOptimal, hsp',

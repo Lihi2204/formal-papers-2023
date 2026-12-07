@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufei Bo, Yiheng Duan, Shuo Shao, Meixia
    Tao, "Joint Coding-Modulation for Digital Semantic Communications via Variational
-   Autoencoder", arXiv:2310.06690 (v1), https://arxiv.org/abs/2310.06690. Original paper
+   Autoencoder", arXiv:2310.06690 (v2), https://arxiv.org/abs/2310.06690. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Measure.Measurability
 # Constellation Transition Probability, BPSK, and Rectangular M-QAM Modulation
 
 This module formalizes the probabilistic encoder-modulator transition probability model of
-`arXiv:2310.06690v1` under standard Lean axioms. Each coordinate of an `n`-symbol complex codeword
+`arXiv:2310.06690v2` under standard Lean axioms. Each coordinate of an `n`-symbol complex codeword
 `Z = (Z₁, ..., Zₙ) ∈ ℂⁿ` is generated conditionally independently by pushing a categorical simplex
 law (`TauCeti.Probability.categoricalMeasure`) forward along a constellation map `c : ι → ℂ`,
 packaged both as product measures and as Markov kernels.
@@ -60,7 +60,7 @@ packaged both as product measures and as Markov kernels.
 
 ## Formalization Notes
 
-In `arXiv:2310.06690v1`, Eq. (10) writes a double product over
+In `arXiv:2310.06690v2`, Eq. (10) writes a double product over
 `r, s ∈ {-√M / 2, ..., √M / 2 - 1}` while keeping only the single-axis indicator in each factor's
 exponent, which evaluates to `(p_en(z | x, θ)) ^ (√M)` (`qamLiteralEq10Formula_eq_pow`, witnessed
 by `1 / 16 ≠ 1 / 4` on uniform `4`-QAM in `qamLiteralEq10Formula_counterexample_fourQAM`). Both

@@ -18,7 +18,7 @@ import TauCeti.AlgebraicTopology.UniversalCover.Circle.NotSimplyConnected
 /-!
 # Remark 4.6: Splitting Counterexample Without `dl_K(v) = st_K(w)`
 
-Formalization of Remark 4.6 (`\label{splitting counter example}`, `L692-765`, Fig. 3) of Okura,
+Formalization of Remark 4.6 (`L692-765`, Fig. 3) of Okura,
 *On the Homotopy Type of the Polyhedral Join over the Independence Complex of a Forest*
 (`arXiv:2303.11984v1`). Vertices: `0 = u, 1 = v, 2 = a, 3 = b, 4 = c, 5 = d`; at `v = 1`, no
 maximal face of `lk_K(1)` is maximal in `dl_K(1)`, yet `dl_K(1) ≠ st_K(w)` (`∀ w`) and `dl_K(1)`
@@ -340,7 +340,7 @@ private def simplexOneHomeomorph {X : Fin 6 → Type u} [∀ i, TopologicalSpace
   have _ : IsEmpty ↥(polyhedralJoinEmptySubcomplex ((simplex {i}).link {i}) X) := by
     rw [hlk]; exact isEmpty_pj_bot X
   ((pjCongr hcs.symm).trans
-    (polyhedralJoinEmptySubcomplex_closedStar_homeomorph (simplex {i})
+    (polyhedralJoinEmptySubcomplexClosedStarHomeomorph (simplex {i})
       (by simp : i ∈ (simplex {i}).vertices) X).symm).trans
     (TopJoin.homeomorphEmptyLeft.trans Homeomorph.ulift)
 
@@ -354,7 +354,7 @@ private def simplexTwoHomeomorph {X : Fin 6 → Type u} [∀ i, TopologicalSpace
     rw [Finset.pair_comm]; exact (simplex_link_singleton_erase (by simp)).trans
       (by rw [Finset.erase_insert (by simp [hij.symm])])
   ((pjCongr hcs.symm).trans
-    (polyhedralJoinEmptySubcomplex_closedStar_homeomorph (simplex {i, j})
+    (polyhedralJoinEmptySubcomplexClosedStarHomeomorph (simplex {i, j})
       (by simp : j ∈ (simplex {i, j}).vertices) X).symm).trans
     (TopJoin.congrHomeomorph ((pjCongr hlk).trans (simplexOneHomeomorph i)) Homeomorph.ulift)
 
@@ -372,7 +372,7 @@ private def simplexThreeHomeomorph {X : Fin 6 → Type u} [∀ i, TopologicalSpa
     rw [hset]; exact (simplex_link_singleton_erase (by simp)).trans
       (by rw [Finset.erase_insert (by simp [hik.symm, hjk.symm])])
   ((pjCongr hcs.symm).trans
-    (polyhedralJoinEmptySubcomplex_closedStar_homeomorph (simplex {i, j, k})
+    (polyhedralJoinEmptySubcomplexClosedStarHomeomorph (simplex {i, j, k})
       (by simp : k ∈ (simplex {i, j, k}).vertices) X).symm).trans
     (TopJoin.congrHomeomorph ((pjCongr hlk).trans (simplexTwoHomeomorph i j hij))
       Homeomorph.ulift)
@@ -394,7 +394,7 @@ private lemma nullhomotopic_inclusion_of_le_link_closedStar
     (hX_eq : (X_sub : Set (IndexedTopJoin X)) = polyhedralJoinEmptySubcomplex L X)
     (hle : I_sub ≤ X_sub) :
     (ContinuousMap.inclusion (SetLike.coe_subset_coe.2 hle)).Nullhomotopic := by
-  let e := polyhedralJoinEmptySubcomplex_closedStar_homeomorph M hv X
+  let e := polyhedralJoinEmptySubcomplexClosedStarHomeomorph M hv X
   have hvL : v ∈ L.vertices := mem_vertices.2 <| hML <| mem_closedStar.2
     ⟨mem_vertices.1 hv, by simpa using mem_vertices.1 hv⟩
   have hinl_mem : (inl v x_v : IndexedTopJoin X) ∈ (X_sub : Set (IndexedTopJoin X)) := by
@@ -451,7 +451,7 @@ private lemma pathConnected_closedStar {L : PreAbstractSimplicialComplex (Fin 6)
     [∀ i, Nonempty (X i)] : PathConnectedSpace ↥(polyhedralJoinEmptySubcomplex L X) :=
   have _ := nonempty_pj_of_ne_bot hlk X
   pathConnectedSpace_of_homeomorph
-    ((polyhedralJoinEmptySubcomplex_closedStar_homeomorph L hv X).trans (pjCongr hcs))
+    ((polyhedralJoinEmptySubcomplexClosedStarHomeomorph L hv X).trans (pjCongr hcs))
 
 private lemma topJoin_inl_mem_skeletonLT_one {A B : Type u} [TopologicalSpace A] [T2Space A]
     [hCWA : CWComplex (univ : Set A)] [hFinA : RelCWComplex.Finite (univ : Set A)]
@@ -816,7 +816,7 @@ private lemma rem_4_6_step_gluing (X : Fin 6 → Type u) [∀ i, TopologicalSpac
     ⟨(eL.symm (Classical.arbitrary _)).1, (eL.symm (Classical.arbitrary _)).2⟩
   let u₀ : ↥X₁ := ⟨u₀p, (skeletonLT _ 1).subset_complex hu₀_skel⟩
   let v₀ : ↥X₂ := ⟨v₀p, (skeletonLT _ 1).subset_complex hv₀_skel⟩
-  let eGlue := (lemma_2_2_part2_at (C := (PJ : Set (IndexedTopJoin X))) hsup hi₁ hi₂
+  let eGlue := (lemma22Part2At (C := (PJ : Set (IndexedTopJoin X))) hsup hi₁ hi₂
     (u₀ := u₀) (v₀ := v₀) hu₀_skel hv₀_skel).trans
     (twoPointGluingWedgeHomeo u₀ v₀).toHomotopyEquiv
   have hu₀_hep := Topology.CWComplex.hasHomotopyExtensionProperty_singleton_of_mem_skeletonLT
@@ -1418,7 +1418,7 @@ theorem rem_4_6_counterexample :
     TauCeti.WedgeSum.congrHomeomorph (fun _ ↦ .refl _) (fun _ ↦ rfl)
   let eKdlBool : ↥Kdl ≃ₕ TauCeti.UnreducedSuspension Bool :=
     (eDl.trans eSub).trans (((TauCeti.WedgeSum.equivHomeomorph _ eFin1).symm.trans eCast).trans
-      (nCopyWedge_one _)).toHomotopyEquiv
+      (nCopyWedgeOne _)).toHomotopyEquiv
   refine ⟨inferInstance, inferInstance, ?_, ?_, fun k₀ s₁ s₂ ↦
     not_homotopyEquiv_of_simplyConnected_retract (TauCeti.WedgeSum.incl (wedgeThreePt k₀ s₁ s₂) 1)
       (TauCeti.WedgeSum.proj (wedgeThreePt k₀ s₁ s₂) 1)

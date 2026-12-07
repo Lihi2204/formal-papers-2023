@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bikash Bhattacharjya, Hermie Monterde,
-   Hiranmoy Pal, "Quantum walks on blow-up graphs", arXiv:2308.13887 (v1),
+   Hiranmoy Pal, "Quantum walks on blow-up graphs", arXiv:2308.13887 (v2),
    https://arxiv.org/abs/2308.13887. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.Real.Irrational
 # Periodicity and Pretty Good State Transfer on Blow-Ups of Subdivided Stars
 
 This module formalizes the second half of Section 9 of Bikash Bhattacharjya, Hermie Monterde,
-and Hiranmoy Pal, *Quantum walks on blow-up graphs* (`arXiv:2308.13887v1`), concerning
+and Hiranmoy Pal, *Quantum walks on blow-up graphs* (`arXiv:2308.13887v2`), concerning
 subdivided star graphs `SK_{1, m}` (represented by `SimpleGraph.uniformSubdividedStar m 2`),
 Figure 2, Proposition 4, Corollary 2, Lemma 1,
 Corollary 3, and Theorem 12, under standard Lean axioms.
@@ -64,7 +64,7 @@ Corollary 3, and Theorem 12, under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv_Version_2.tex` (`arXiv:2308.13887v1`),
+Corresponds to `arXiv_Version_2.tex` (`arXiv:2308.13887v2`),
 Section 9 (Figure 2 / `\label{fg3}`, Proposition 4 / `\label{p6}`, Corollary 2,
 Lemma 1 / `\label{sslm1}`, Corollary 3, and Theorem 12).
 

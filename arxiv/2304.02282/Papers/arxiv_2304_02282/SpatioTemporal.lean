@@ -48,11 +48,11 @@ physics-informed neural networks under respecting causality* (`arXiv:2304.02282v
 ## Source correspondence
 
 Sections 3.4–3.5 of `Eskin_PINN_2023.tex` (lines 461–540):
-`\label{eq53}`–`\label{eq57}` (`spatialResidualLoss`, `forwardSpatialScore`,
+Eqs. (53)–(57) (`spatialResidualLoss`, `forwardSpatialScore`,
 `backwardSpatialScore`, `backwardSpatialScore_eq_forwardSpatialScore_rev`, `forwardSpatialWeight`,
 `backwardSpatialWeight`, `backwardSpatialWeight_eq_forwardSpatialWeight_rev`,
 `spatioTemporalSliceLoss`, `spatioTemporalLoss`, `spatioTemporalLoss_eq_zero_iff`);
-`\label{alg1}`, `\label{eq59}` (`updateCausalParam`,
+Algorithms 1–2 and Eqs. (58)–(59) (`updateCausalParam`,
 `updateCausalParamST`, `forall_exp_neg_gt_iff_lt_neg_log_div`, `iterate_trigger_causalParam_eq`,
 `algorithm1Step`, `algorithm2Step`, `algorithm1Step_fst_eq_self_of_zero_residual`,
 `algorithm2Step_fst_eq_self_of_zero_residual`, `euclidean_fin2_algorithm_witness`).

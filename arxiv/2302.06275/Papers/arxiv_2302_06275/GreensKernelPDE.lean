@@ -12,6 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2302_06275.GreensKernel
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Papers.arxiv_2302_06275.HalfLineBVP
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -21,9 +23,9 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 Formalization of the global interface continuity of `W(t, y; a)` and `γ(x) G(t, x; a)`, the
 interior partial differential equations `w_t = γ(y) w_{yy}` and `v_t = ((1 / τ) v)_{xx}` away
-from `x = 0` (`\eqref{5.2}`, `\eqref{GV}`), the diffusive time-rescaled Green's function
-`G_D(t, x; a) = G(D t, x; a)` (`\eqref{GVD}`), and the steady-state mass-conservation constant
-`C = (∫ u_0) / (∫ τ)` (`\eqref{6.C}`) with the four-step periodic sojourn time (`\eqref{6.1}`)
+from `x = 0` (`(5.3)`, `(5.1)`), the diffusive time-rescaled Green's function
+`G_D(t, x; a) = G(D t, x; a)` (`(5.11)`), and the steady-state mass-conservation constant
+`C = (∫ u_0) / (∫ τ)` (`(6.3)`) with the four-step periodic sojourn time (`(6.4)`)
 from Sections 5 and 6 of Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee,
 *Random walk with heterogeneous sojourn time*
 (`SojournTime_arxiv.tex`).
@@ -32,20 +34,20 @@ from Sections 5 and 6 of Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee,
 
 - **Interface continuity**: `continuous_greensW`, `continuous_gammaDiff_mul_greensG`.
 - **Interior PDEs**: `greensW_pde`, `greensW_deriv_pde`, `greensG_pde`, `greensG_deriv_pde`.
-- **Rescaled Green's function (`\eqref{GVD}`)**: `greensGRescaled`, `greensGRescaled_def`,
+- **Rescaled Green's function (`(5.11)`)**: `greensGRescaled`, `greensGRescaled_def`,
   `greensGRescaled_div`, `greensGRescaled_pos`, `greensGRescaled_pde`,
   `greensGRescaled_deriv_pde`.
-- **Steady-state mass conservation (`\eqref{6.C}`, `\eqref{6.1}`)**: `steadyStateConst`,
+- **Steady-state mass conservation (`(6.3)`, `(6.4)`)**: `steadyStateConst`,
   `steadyStateConst_def`, `integral_steadyStateConst_mul`, `piecewiseSojournFour`,
   `piecewiseSojournFour_def`, `integral_piecewiseSojournFour`.
 
 ## Source correspondence
 
 - `SojournTime_arxiv.tex` (Sections 5–6, lines 630–848).
-- `\eqref{GV}`, `\eqref{5.2}`, `\eqref{G}`: `continuous_gammaDiff_mul_greensG`, `greensW_pde`,
+- `(5.1)`, `(5.3)`, `(5.10)`: `continuous_gammaDiff_mul_greensG`, `greensW_pde`,
   `greensG_pde`.
-- `\eqref{GVD}`: `greensGRescaled`, `greensGRescaled_div`, `greensGRescaled_pde`.
-- `\eqref{6.C}`, `\eqref{6.1}`: `steadyStateConst`, `integral_steadyStateConst_mul`,
+- `(5.11)`: `greensGRescaled`, `greensGRescaled_div`, `greensGRescaled_pde`.
+- `(6.3)`, `(6.4)`: `steadyStateConst`, `integral_steadyStateConst_mul`,
   `piecewiseSojournFour`, `integral_piecewiseSojournFour`.
 -/
 
@@ -111,12 +113,12 @@ private theorem duhamelDt_pde {c r z : ℝ} (hc : 0 < c) :
   · ring
 
 private theorem abs_erfcKernel1DExt_dt_le_pow3 {c r z : ℝ} (hc : 0 < c) (hz : 0 < z) :
-    |erfcKernel1DExt_dt c r z| ≤
+    |erfcKernel1DExtDt c r z| ≤
       (3125 * (4 * c) ^ 5 / (Real.sqrt (4 * Real.pi * c) * z ^ 9)) *
         |r| ^ 3 * Real.sqrt |r| := by
-  rw [erfcKernel1DExt_dt_def]
+  rw [erfcKernel1DExtDt_def]
   split_ifs with hr
-  · rw [erfcKernel1D_dt_def, abs_mul, abs_of_pos (Real.exp_pos _), abs_of_pos hr]
+  · rw [erfcKernel1DDt_def, abs_mul, abs_of_pos (Real.exp_pos _), abs_of_pos hr]
     have hden_pos : 0 < Real.sqrt (4 * Real.pi * c) * r * Real.sqrt r := by positivity
     rw [abs_of_pos (div_pos hz hden_pos)]
     have hsq : Real.sqrt r * Real.sqrt r = r := Real.mul_self_sqrt hr.le
@@ -237,11 +239,11 @@ private theorem abs_duhamelDt_dzz_le {c r z : ℝ} (hc : 0 < c) (hz : 0 < z) :
   field_simp [hc.ne']
 
 private theorem hasDerivAt_erfcKernel1DExt_dt_time {c r z : ℝ} (hc : 0 < c) (hz : 0 < z) :
-    HasDerivAt (fun s ↦ erfcKernel1DExt_dt c s z) (duhamelDt_dr c r z) r := by
+    HasDerivAt (fun s ↦ erfcKernel1DExtDt c s z) (duhamelDt_dr c r z) r := by
   rcases lt_trichotomy r 0 with hr | rfl | hr
-  · have hev : (fun s ↦ erfcKernel1DExt_dt c s z) =ᶠ[𝓝 r] fun _ ↦ (0 : ℝ) := by
+  · have hev : (fun s ↦ erfcKernel1DExtDt c s z) =ᶠ[𝓝 r] fun _ ↦ (0 : ℝ) := by
       filter_upwards [Iio_mem_nhds hr] with s hs
-      rw [erfcKernel1DExt_dt_def]
+      rw [erfcKernel1DExtDt_def]
       split_ifs
       · linarith [mem_Iio.mp hs]
       · rfl
@@ -253,7 +255,7 @@ private theorem hasDerivAt_erfcKernel1DExt_dt_time {c r z : ℝ} (hc : 0 < c) (h
     split_ifs
     · linarith
     · rw [hasDerivAt_iff_tendsto_slope_zero]
-      have h0 : erfcKernel1DExt_dt c 0 z = 0 := by simp [erfcKernel1DExt_dt_def]
+      have h0 : erfcKernel1DExtDt c 0 z = 0 := by simp [erfcKernel1DExtDt_def]
       let C : ℝ := 3125 * (4 * c) ^ 5 / (Real.sqrt (4 * Real.pi * c) * z ^ 9)
       have hlim : Tendsto (fun t : ℝ ↦ C * t ^ 2 * Real.sqrt |t|) (𝓝[≠] 0) (𝓝 0) := by
         have hc0 : Continuous (fun t : ℝ ↦ C * t ^ 2 * Real.sqrt |t|) := by fun_prop
@@ -269,7 +271,7 @@ private theorem hasDerivAt_erfcKernel1DExt_dt_time {c r z : ℝ} (hc : 0 < c) (h
       · subst ht; simp
       · have hbd := abs_erfcKernel1DExt_dt_le_pow3 (c := c) (r := t) hc hz
         calc
-          |t|⁻¹ * |erfcKernel1DExt_dt c t z|
+          |t|⁻¹ * |erfcKernel1DExtDt c t z|
               ≤ |t|⁻¹ * (C * |t| ^ 3 * Real.sqrt |t|) :=
                 mul_le_mul_of_nonneg_left hbd (inv_nonneg.mpr (abs_nonneg t))
           _ = C * t ^ 2 * Real.sqrt |t| := by
@@ -281,9 +283,9 @@ private theorem hasDerivAt_erfcKernel1DExt_dt_time {c r z : ℝ} (hc : 0 < c) (h
                   _ = C * 1 * t ^ 2 * Real.sqrt |t| := by
                         rw [inv_mul_cancel₀ habs_ne, habs_sq]
                   _ = C * t ^ 2 * Real.sqrt |t| := by ring
-  · have hev : (fun s ↦ erfcKernel1DExt_dt c s z) =ᶠ[𝓝 r] fun s ↦ erfcKernel1D_dt c s z := by
+  · have hev : (fun s ↦ erfcKernel1DExtDt c s z) =ᶠ[𝓝 r] fun s ↦ erfcKernel1DDt c s z := by
       filter_upwards [Ioi_mem_nhds hr] with s hs
-      rw [erfcKernel1DExt_dt_def, ite_eq_left_iff.mpr fun h ↦ absurd (mem_Ioi.mp hs) h]
+      rw [erfcKernel1DExtDt_def, ite_eq_left_iff.mpr fun h ↦ absurd (mem_Ioi.mp hs) h]
     dsimp [duhamelDt_dr]
     rw [ite_eq_left_iff.mpr fun h ↦ absurd hr h]
     refine HasDerivAt.congr_of_eventuallyEq ?_ hev
@@ -311,7 +313,7 @@ private theorem hasDerivAt_erfcKernel1DExt_dt_time {c r z : ℝ} (hc : 0 < c) (h
       (Real.hasDerivAt_exp _).comp r harg
     have hprod := hinv.mul hexp
     refine (hprod.congr_of_eventuallyEq (Filter.Eventually.of_forall fun s ↦ ?_)).congr_deriv ?_
-    · dsimp only [Pi.mul_apply, Pi.inv_apply]; rw [erfcKernel1D_dt_def]; ring
+    · dsimp only [Pi.mul_apply, Pi.inv_apply]; rw [erfcKernel1DDt_def]; ring
     · have hsq : Real.sqrt r ^ 2 = r := Real.sq_sqrt hr.le
       have hsqne : Real.sqrt r ≠ 0 := (Real.sqrt_pos.mpr hr).ne'
       have hπcne : Real.sqrt (4 * Real.pi * c) ≠ 0 := (Real.sqrt_pos.mpr h4πc).ne'
@@ -329,8 +331,8 @@ private theorem hasDerivAt_erfcKernel1DExt_dt_time {c r z : ℝ} (hc : 0 < c) (h
               ring
 
 private theorem hasDerivAt_erfcKernel1DExt_dt_space {c r z : ℝ} (hc : 0 < c) :
-    HasDerivAt (fun w ↦ erfcKernel1DExt_dt c r w) (duhamelDt_dz c r z) z := by
-  simp_rw [erfcKernel1DExt_dt_def]
+    HasDerivAt (fun w ↦ erfcKernel1DExtDt c r w) (duhamelDt_dz c r z) z := by
+  simp_rw [erfcKernel1DExtDt_def]
   dsimp [duhamelDt_dz]
   split_ifs with hr
   · have hlin : HasDerivAt (fun w : ℝ ↦ w / (Real.sqrt (4 * Real.pi * c) * r * Real.sqrt r))
@@ -346,7 +348,7 @@ private theorem hasDerivAt_erfcKernel1DExt_dt_space {c r z : ℝ} (hc : 0 < c) :
       (Real.hasDerivAt_exp _).comp z harg
     refine ((hlin.mul hexp).congr_of_eventuallyEq
       (Filter.Eventually.of_forall fun w ↦ by
-        dsimp only [Pi.mul_apply]; rw [erfcKernel1D_dt_def])).congr_deriv ?_
+        dsimp only [Pi.mul_apply]; rw [erfcKernel1DDt_def])).congr_deriv ?_
     have hsqne : Real.sqrt r ≠ 0 := (Real.sqrt_pos.mpr hr).ne'
     have hπcne : Real.sqrt (4 * Real.pi * c) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
     field_simp [hc.ne', hr.ne', hsqne, hπcne]
@@ -528,8 +530,8 @@ private theorem continuousOn_duhamelDt_dzz {c : ℝ} (hc : 0 < c) :
 /-! ### Duhamel Representation and Interior PDEs for `W(t, y; a)` and `G(t, x; a)` -/
 
 private theorem measurable_erfcKernel1DExt_dt_sub (c r u : ℝ) :
-    Measurable (fun s : ℝ ↦ erfcKernel1DExt_dt c (r - s) u) := by
-  simp_rw [erfcKernel1DExt_dt_def, erfcKernel1D_dt_def]
+    Measurable (fun s : ℝ ↦ erfcKernel1DExtDt c (r - s) u) := by
+  simp_rw [erfcKernel1DExtDt_def, erfcKernel1DDt_def]
   refine Measurable.ite (measurableSet_lt measurable_const (measurable_const.sub measurable_id))
     ?_ measurable_const
   exact ((measurable_const.div ((measurable_const.mul
@@ -575,7 +577,7 @@ private theorem integrableOn_interfaceBoundaryG {a T : ℝ} (hT : 0 < T) :
             ring
 
 private def duhamelBoundaryIntegral (c a t z : ℝ) : ℝ :=
-  ∫ s in (0 : ℝ)..(t + 2), interfaceBoundaryG a s * erfcKernel1DExt_dt c (t - s) z
+  ∫ s in (0 : ℝ)..(t + 2), interfaceBoundaryG a s * erfcKernel1DExtDt c (t - s) z
 
 private theorem greensBoundaryTerm_eq_duhamel {t y a : ℝ} (ht : 0 < t) (hy : y ≠ 0) :
     greensBoundaryTerm t y a = duhamelBoundaryIntegral (gammaDiff y) a t |y| := by
@@ -583,16 +585,16 @@ private theorem greensBoundaryTerm_eq_duhamel {t y a : ℝ} (ht : 0 < t) (hy : y
   have hy_abs : 0 < |y| := abs_pos.mpr hy
   rw [greensBoundaryTerm_def, duhamel_change_of_variables ht hy, duhamelBoundaryIntegral]
   have hsplit : (∫ s in (0 : ℝ)..(t + 2),
-      interfaceBoundaryG a s * erfcKernel1DExt_dt (gammaDiff y) (t - s) |y|) =
+      interfaceBoundaryG a s * erfcKernel1DExtDt (gammaDiff y) (t - s) |y|) =
       (∫ s in (0 : ℝ)..t,
-        interfaceBoundaryG a s * erfcKernel1DExt_dt (gammaDiff y) (t - s) |y|) +
+        interfaceBoundaryG a s * erfcKernel1DExtDt (gammaDiff y) (t - s) |y|) +
       (∫ s in t..(t + 2),
-        interfaceBoundaryG a s * erfcKernel1DExt_dt (gammaDiff y) (t - s) |y|) := by
+        interfaceBoundaryG a s * erfcKernel1DExtDt (gammaDiff y) (t - s) |y|) := by
     refine (intervalIntegral.integral_add_adjacent_intervals ?_ ?_).symm
     · rw [intervalIntegrable_iff_integrableOn_Ioc_of_le ht.le]
       have hcomm : (fun s : ℝ ↦ interfaceBoundaryG a s *
-          erfcKernel1DExt_dt (gammaDiff y) (t - s) |y|) =
-          fun s : ℝ ↦ erfcKernel1DExt_dt (gammaDiff y) (t - s) |y| * interfaceBoundaryG a s := by
+          erfcKernel1DExtDt (gammaDiff y) (t - s) |y|) =
+          fun s : ℝ ↦ erfcKernel1DExtDt (gammaDiff y) (t - s) |y| * interfaceBoundaryG a s := by
         ext s; ring
       rw [hcomm]
       let C_bd : ℝ := (3125 * (4 * gammaDiff y) ^ 5 /
@@ -610,23 +612,23 @@ private theorem greensBoundaryTerm_eq_duhamel {t y a : ℝ} (ht : 0 < t) (hy : y
         (Real.sqrt_le_sqrt hts_le) (Real.sqrt_nonneg _) (by positivity)
     · rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)]
       have hzero : EqOn
-          (fun s : ℝ ↦ interfaceBoundaryG a s * erfcKernel1DExt_dt (gammaDiff y) (t - s) |y|)
+          (fun s : ℝ ↦ interfaceBoundaryG a s * erfcKernel1DExtDt (gammaDiff y) (t - s) |y|)
           (fun _ ↦ 0) (uIoc t (t + 2)) := by
         intro s hs
         rw [uIoc_of_le (by linarith), mem_Ioc] at hs
         dsimp only
-        rw [erfcKernel1DExt_dt_def, ite_eq_right_iff.mpr fun h ↦ absurd h (by linarith [hs.1]),
+        rw [erfcKernel1DExtDt_def, ite_eq_right_iff.mpr fun h ↦ absurd h (by linarith [hs.1]),
           mul_zero]
       exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp
         (intervalIntegrable_const.congr hzero.symm)
   have hzero2 : (∫ s in t..(t + 2),
-      interfaceBoundaryG a s * erfcKernel1DExt_dt (gammaDiff y) (t - s) |y|) = 0 := by
+      interfaceBoundaryG a s * erfcKernel1DExtDt (gammaDiff y) (t - s) |y|) = 0 := by
     have hcongr : (∫ s in t..(t + 2),
-        interfaceBoundaryG a s * erfcKernel1DExt_dt (gammaDiff y) (t - s) |y|) =
+        interfaceBoundaryG a s * erfcKernel1DExtDt (gammaDiff y) (t - s) |y|) =
         ∫ _ in t..(t + 2), (0 : ℝ) := by
       refine intervalIntegral.integral_congr fun s hs ↦ ?_
       rw [uIcc_of_le (by linarith), mem_Icc] at hs
-      rw [erfcKernel1DExt_dt_def, ite_eq_right_iff.mpr fun h ↦ absurd h (by linarith [hs.1]),
+      rw [erfcKernel1DExtDt_def, ite_eq_right_iff.mpr fun h ↦ absurd h (by linarith [hs.1]),
         mul_zero]
     rw [hcongr, intervalIntegral.integral_zero]
   rw [hsplit, hzero2, add_zero, ← intervalIntegral.integral_const_mul]
@@ -636,8 +638,8 @@ private theorem greensBoundaryTerm_eq_duhamel {t y a : ℝ} (ht : 0 < t) (hy : y
   rw [uIoc_of_le ht.le] at hs
   have hts : 0 < t - s := sub_pos.mpr (lt_of_le_of_ne hs.2 hst)
   have hs_pos : 0 < s := hs.1
-  rw [erfcKernel1DExt_dt_def, ite_eq_left_iff.mpr fun h ↦ absurd hts h,
-    erfcKernel1D_dt_def, interfaceBoundaryG_def]
+  rw [erfcKernel1DExtDt_def, ite_eq_left_iff.mpr fun h ↦ absurd hts h,
+    erfcKernel1DDt_def, interfaceBoundaryG_def]
   have hpow : (t - s) ^ ((3 : ℝ) / 2) = (t - s) * Real.sqrt (t - s) := by
     rw [show (3 : ℝ) / 2 = (1 : ℝ) + 1 / 2 by norm_num, Real.rpow_add hts,
       Real.rpow_one, ← Real.sqrt_eq_rpow]
@@ -704,23 +706,23 @@ private theorem duhamelBoundaryIntegral_pde {c a t z : ℝ}
       (Real.continuous_exp.measurable.comp (measurable_const.div
         (measurable_const.mul (measurable_const.sub measurable_id))))
   have hint_trunc : ∀ r ∈ Metric.ball t δt, ∀ B : ℝ, r + 1 ≤ B →
-      (∫ s in (0 : ℝ)..B, interfaceBoundaryG a s * erfcKernel1DExt_dt c (r - s) z) =
-        ∫ s in (0 : ℝ)..(r + 1), interfaceBoundaryG a s * erfcKernel1DExt_dt c (r - s) z := by
+      (∫ s in (0 : ℝ)..B, interfaceBoundaryG a s * erfcKernel1DExtDt c (r - s) z) =
+        ∫ s in (0 : ℝ)..(r + 1), interfaceBoundaryG a s * erfcKernel1DExtDt c (r - s) z := by
     intro r hr B hB
     rw [Metric.mem_ball, Real.dist_eq] at hr
     have hr_pos : 0 < r := by
       have : |r - t| < t / 2 := lt_of_lt_of_le hr (min_le_left _ _)
       linarith [(abs_lt.mp this).1]
     have hsplit : (∫ s in (0 : ℝ)..B,
-        interfaceBoundaryG a s * erfcKernel1DExt_dt c (r - s) z) =
+        interfaceBoundaryG a s * erfcKernel1DExtDt c (r - s) z) =
         (∫ s in (0 : ℝ)..(r + 1),
-          interfaceBoundaryG a s * erfcKernel1DExt_dt c (r - s) z) +
+          interfaceBoundaryG a s * erfcKernel1DExtDt c (r - s) z) +
         (∫ s in (r + 1)..B,
-          interfaceBoundaryG a s * erfcKernel1DExt_dt c (r - s) z) := by
+          interfaceBoundaryG a s * erfcKernel1DExtDt c (r - s) z) := by
       refine (intervalIntegral.integral_add_adjacent_intervals ?_ ?_).symm
       · rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)]
-        have hcomm : (fun s : ℝ ↦ interfaceBoundaryG a s * erfcKernel1DExt_dt c (r - s) z) =
-            fun s : ℝ ↦ erfcKernel1DExt_dt c (r - s) z * interfaceBoundaryG a s := by ext s; ring
+        have hcomm : (fun s : ℝ ↦ interfaceBoundaryG a s * erfcKernel1DExtDt c (r - s) z) =
+            fun s : ℝ ↦ erfcKernel1DExtDt c (r - s) z * interfaceBoundaryG a s := by ext s; ring
         rw [hcomm]
         let C_tr : ℝ := (3125 * (4 * c) ^ 5 / (Real.sqrt (4 * Real.pi * c) * z ^ 9)) *
           (r + 1) ^ 3 * Real.sqrt (r + 1)
@@ -734,32 +736,32 @@ private theorem duhamelBoundaryIntegral_pde {c a t z : ℝ}
           (by positivity)) (Real.sqrt_le_sqrt hrs) (Real.sqrt_nonneg _) (by positivity)
       · rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hB]
         have hzero : EqOn
-            (fun s : ℝ ↦ interfaceBoundaryG a s * erfcKernel1DExt_dt c (r - s) z)
+            (fun s : ℝ ↦ interfaceBoundaryG a s * erfcKernel1DExtDt c (r - s) z)
             (fun _ ↦ 0) (uIoc (r + 1) B) := by
           intro s hs
           rw [uIoc_of_le hB, mem_Ioc] at hs
           dsimp only
-          rw [erfcKernel1DExt_dt_def, ite_eq_right_iff.mpr fun h ↦ absurd h (by linarith [hs.1]),
+          rw [erfcKernel1DExtDt_def, ite_eq_right_iff.mpr fun h ↦ absurd h (by linarith [hs.1]),
             mul_zero]
         exact (intervalIntegrable_iff_integrableOn_Ioc_of_le hB).mp
           (intervalIntegrable_const.congr hzero.symm)
     have hzero2 : (∫ s in (r + 1)..B,
-        interfaceBoundaryG a s * erfcKernel1DExt_dt c (r - s) z) = 0 := by
+        interfaceBoundaryG a s * erfcKernel1DExtDt c (r - s) z) = 0 := by
       have hcongr : (∫ s in (r + 1)..B,
-          interfaceBoundaryG a s * erfcKernel1DExt_dt c (r - s) z) =
+          interfaceBoundaryG a s * erfcKernel1DExtDt c (r - s) z) =
           ∫ _ in (r + 1)..B, (0 : ℝ) := by
         refine intervalIntegral.integral_congr fun s hs ↦ ?_
         rw [uIcc_of_le hB, mem_Icc] at hs
-        rw [erfcKernel1DExt_dt_def, ite_eq_right_iff.mpr fun h ↦ absurd h (by linarith [hs.1]),
+        rw [erfcKernel1DExtDt_def, ite_eq_right_iff.mpr fun h ↦ absurd h (by linarith [hs.1]),
           mul_zero]
       rw [hcongr, intervalIntegral.integral_zero]
     rw [hsplit, hzero2, add_zero]
   have hbdd_erfc : ∀ u : ℝ, 0 < u →
-      IntegrableOn (fun s ↦ interfaceBoundaryG a s * erfcKernel1DExt_dt c (t - s) u)
+      IntegrableOn (fun s ↦ interfaceBoundaryG a s * erfcKernel1DExtDt c (t - s) u)
         (Ioc 0 (t + 2)) volume := by
     intro u hu
-    have hcomm : (fun s : ℝ ↦ interfaceBoundaryG a s * erfcKernel1DExt_dt c (t - s) u) =
-        fun s : ℝ ↦ erfcKernel1DExt_dt c (t - s) u * interfaceBoundaryG a s := by ext s; ring
+    have hcomm : (fun s : ℝ ↦ interfaceBoundaryG a s * erfcKernel1DExtDt c (t - s) u) =
+        fun s : ℝ ↦ erfcKernel1DExtDt c (t - s) u * interfaceBoundaryG a s := by ext s; ring
     rw [hcomm]
     refine hg_int.bdd_mul (c := (3125 * (4 * c) ^ 5 / (Real.sqrt (4 * Real.pi * c) * u ^ 9)) *
       (t + 2) ^ 3 * Real.sqrt (t + 2))
@@ -776,12 +778,12 @@ private theorem duhamelBoundaryIntegral_pde {c a t z : ℝ}
       (∫ s in (0 : ℝ)..(t + 2), interfaceBoundaryG a s * duhamelDt_dr c (t - s) z) t := by
     have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le
       (μ := volume.restrict (Ioc 0 (t + 2))) (x₀ := t) (s := Metric.ball t δt)
-      (F := fun r s ↦ interfaceBoundaryG a s * erfcKernel1DExt_dt c (r - s) z)
+      (F := fun r s ↦ interfaceBoundaryG a s * erfcKernel1DExtDt c (r - s) z)
       (F' := fun r s ↦ interfaceBoundaryG a s * duhamelDt_dr c (r - s) z)
       (bound := fun s ↦ |interfaceBoundaryG a s| * Ct)
       (Metric.ball_mem_nhds t hε_t) ?_ ?_ ?_ ?_ ?_ ?_
     · have hev_int : (fun r ↦ duhamelBoundaryIntegral c a r z) =ᶠ[𝓝 t] fun r ↦
-          ∫ s in Ioc 0 (t + 2), interfaceBoundaryG a s * erfcKernel1DExt_dt c (r - s) z := by
+          ∫ s in Ioc 0 (t + 2), interfaceBoundaryG a s * erfcKernel1DExtDt c (r - s) z := by
         filter_upwards [Metric.ball_mem_nhds t hε_t] with r hr
         have hr_lt : r + 1 ≤ t + 2 := by
           rw [Metric.mem_ball, Real.dist_eq] at hr
@@ -830,7 +832,7 @@ private theorem duhamelBoundaryIntegral_pde {c a t z : ℝ}
     have hw_pos : 0 < w := lt_trans (half_pos hz) hw_ball.1
     have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le
       (μ := volume.restrict (Ioc 0 (t + 2))) (x₀ := w) (s := Metric.ball z (z / 2))
-      (F := fun u s ↦ interfaceBoundaryG a s * erfcKernel1DExt_dt c (t - s) u)
+      (F := fun u s ↦ interfaceBoundaryG a s * erfcKernel1DExtDt c (t - s) u)
       (F' := fun u s ↦ interfaceBoundaryG a s * duhamelDt_dz c (t - s) u)
       (bound := fun s ↦ |interfaceBoundaryG a s| * Cz)
       (Metric.isOpen_ball.mem_nhds hw) ?_ ?_ ?_ ?_ ?_ ?_
@@ -947,7 +949,7 @@ private theorem greensBoundaryTerm_differentiableAt {t y a : ℝ} (ht : 0 < t) (
     DifferentiableAt ℝ (greensBoundaryTerm t · a) y := by
   have hγ : 0 < gammaDiff y := gammaDiff_pos y
   have hy_abs : 0 < |y| := abs_pos.mpr hy
-  obtain ⟨_, _, _, hIz, _, _, _⟩ := duhamelBoundaryIntegral_pde hγ ht hy_abs
+  obtain ⟨_, _, _, hIz, _, _, _⟩ := duhamelBoundaryIntegral_pde (a := a) hγ ht hy_abs
   have hdiff_abs : DifferentiableAt ℝ (duhamelBoundaryIntegral (gammaDiff y) a t) |y| :=
     hIz.differentiableAt
   rcases lt_trichotomy y 0 with hy_neg | rfl | hy_pos
@@ -978,7 +980,8 @@ private theorem greensBoundaryTerm_pde {t y a : ℝ} (ht : 0 < t) (hy : y ≠ 0)
       b_t = gammaDiff y * b_yy := by
   have hγ : 0 < gammaDiff y := gammaDiff_pos y
   have hy_abs : 0 < |y| := abs_pos.mpr hy
-  obtain ⟨_, I_t, I_zz, _, hIt, hIzz, hpde⟩ := duhamelBoundaryIntegral_pde hγ ht hy_abs
+  obtain ⟨_, I_t, I_zz, _, hIt, hIzz, hpde⟩ :=
+    duhamelBoundaryIntegral_pde (a := a) hγ ht hy_abs
   have hev_t : (fun s ↦ greensBoundaryTerm s y a) =ᶠ[𝓝 t]
       fun s ↦ duhamelBoundaryIntegral (gammaDiff y) a s |y| := by
     have hmem : Metric.ball t (min (t / 2) (1 / 2)) ∈ 𝓝 t :=
@@ -1002,22 +1005,12 @@ private theorem greensBoundaryTerm_pde {t y a : ℝ} (ht : 0 < t) (hy : y ≠ 0)
         rw [greensBoundaryTerm_eq_duhamel ht hw_neg.ne, abs_of_neg hw_neg,
           gammaDiff_of_neg hw_neg, gammaDiff_of_neg hy_neg]
       rw [hev_fn.deriv_eq]
-      by_cases hdiff : DifferentiableAt ℝ (duhamelBoundaryIntegral (gammaDiff y) a t) (-x)
-      · have hcomp := hdiff.hasDerivAt.comp x (hasDerivAt_neg x)
-        simpa [Function.comp_def] using hcomp.deriv
-      · have hndiff : ¬ DifferentiableAt ℝ
-            (fun w ↦ duhamelBoundaryIntegral (gammaDiff y) a t (-w)) x := by
-          intro hd
-          have hd' : DifferentiableAt ℝ
-              (fun w ↦ duhamelBoundaryIntegral (gammaDiff y) a t (-w)) (-(-x)) := by
-            rwa [neg_neg]
-          have hcomp := hd'.hasDerivAt.comp (-x) (hasDerivAt_neg (-x))
-          have hrew : ((fun w ↦ duhamelBoundaryIntegral (gammaDiff y) a t (-w)) ∘ Neg.neg) =
-              duhamelBoundaryIntegral (gammaDiff y) a t := by ext w; simp
-          rw [hrew] at hcomp
-          exact hdiff hcomp.differentiableAt
-        rw [deriv_zero_of_not_differentiableAt hndiff, deriv_zero_of_not_differentiableAt hdiff,
-          neg_zero]
+      obtain ⟨_, _, _, hIz, -, -, -⟩ :=
+        duhamelBoundaryIntegral_pde (a := a) hγ ht (neg_pos.mpr hx)
+      have hcomp := hIz.comp x (hasDerivAt_neg x)
+      dsimp only [Function.comp_def] at hcomp
+      rw [hcomp.deriv, hIz.deriv]
+      ring
     have hyy : HasDerivAt (fun x ↦ deriv (fun w ↦ greensBoundaryTerm t w a) x) I_zz y := by
       have hcomp := (hIzz.comp y (hasDerivAt_neg y)).neg
       refine (hcomp.congr_of_eventuallyEq hev_x).congr_deriv ?_
@@ -1276,7 +1269,7 @@ theorem continuous_gammaDiff_mul_greensG {t a : ℝ} (ht : 0 < t) :
   exact continuous_greensW ht
 
 /-- Explicit Green's function `W(t, y; a)` solves `w_t = γ(y) w_{yy}` away from the interface
-`y = 0` (`\eqref{5.2}`). -/
+`y = 0` (`(5.3)`). -/
 theorem greensW_pde {t y a : ℝ} (ht : 0 < t) (hy : y ≠ 0) :
     ∃ w_t w_yy : ℝ,
       HasDerivAt (fun s ↦ greensW s y a) w_t t ∧
@@ -1310,7 +1303,7 @@ theorem greensW_deriv_pde {t y a : ℝ} (ht : 0 < t) (hy : y ≠ 0) :
   rw [hwt.deriv, hwyy.deriv, hpde]
 
 /-- Explicit Green's function `G(t, x; a)` solves `v_t = ((1 / τ) v)_{xx}` away from the
-interface `x = 0` (`\eqref{GV}`). -/
+interface `x = 0` (`(5.1)`). -/
 theorem greensG_pde {t x a : ℝ} (ht : 0 < t) (hx : x ≠ 0) :
     ∃ v_t flux_xx : ℝ,
       HasDerivAt (fun s ↦ greensG s x a) v_t t ∧
@@ -1336,10 +1329,10 @@ theorem greensG_deriv_pde {t x a : ℝ} (ht : 0 < t) (hx : x ≠ 0) :
   obtain ⟨v_t, flux_xx, hvt, hxx, hpde⟩ := greensG_pde ht hx
   rw [hvt.deriv, hxx.deriv, hpde]
 
-/-! ### Section 5.2: Diffusivity-Rescaled Green's Function (`\eqref{GVD}`) -/
+/-! ### Section 5.2: Diffusivity-Rescaled Green's Function (`(5.11)`) -/
 
 /-- Diffusivity-rescaled Green's function `G_D(t, x; a) = G(D t, x; a)` solving
-`v_t = D ((1 / τ) v)_{xx}` with `v(0, x) = δ(x - a)` (`\eqref{GVD}`, lines 780–783). -/
+`v_t = D ((1 / τ) v)_{xx}` with `v(0, x) = δ(x - a)` (`(5.11)`, lines 780–783). -/
 def greensGRescaled (D t x a : ℝ) : ℝ :=
   greensG (D * t) x a
 
@@ -1348,8 +1341,8 @@ theorem greensGRescaled_def (D t x a : ℝ) :
     greensGRescaled D t x a = greensG (D * t) x a := by
   unfold greensGRescaled; rfl
 
-/-- Time-rescaling equivalence: the solution of `\eqref{GV}` at `t = t₀` equals the solution of
-`\eqref{GVD}` at `t = t₀ / D` (Section 5.2, line 783). -/
+/-- Time-rescaling equivalence: the solution of `(5.1)` at `t = t₀` equals the solution of
+`(5.11)` at `t = t₀ / D` (Section 5.2, line 783). -/
 theorem greensGRescaled_div {D t₀ x a : ℝ} (hD : D ≠ 0) :
     greensGRescaled D (t₀ / D) x a = greensG t₀ x a := by
   rw [greensGRescaled_def, mul_div_cancel₀ _ hD]
@@ -1360,7 +1353,7 @@ theorem greensGRescaled_pos {D t x a : ℝ} (hD : 0 < D) (ht : 0 < t) :
   rw [greensGRescaled_def]
   exact greensG_pos (mul_pos hD ht)
 
-/-- `greensGRescaled D` solves `v_t = D ((1 / τ) v)_{xx}` away from `x = 0` (`\eqref{GVD}`). -/
+/-- `greensGRescaled D` solves `v_t = D ((1 / τ) v)_{xx}` away from `x = 0` (`(5.11)`). -/
 theorem greensGRescaled_pde {D t x a : ℝ} (hD : 0 < D) (ht : 0 < t) (hx : x ≠ 0) :
     ∃ v_t flux_xx : ℝ,
       HasDerivAt (fun s ↦ greensGRescaled D s x a) v_t t ∧
@@ -1385,9 +1378,9 @@ theorem greensGRescaled_deriv_pde {D t x a : ℝ} (hD : 0 < D) (ht : 0 < t) (hx 
   obtain ⟨v_t, flux_xx, hvt, hxx, hpde⟩ := greensGRescaled_pde hD ht hx
   rw [hvt.deriv, hxx.deriv, hpde]
 
-/-! ### Section 6: Steady-State Proportionality Constant (`\eqref{6.C}`, `\eqref{6.1}`) -/
+/-! ### Section 6: Steady-State Proportionality Constant (`(6.3)`, `(6.4)`) -/
 
-/-- Steady-state proportionality constant `C = (∫ u₀(x) dx) / (∫ τ(x) dx)` (`\eqref{6.C}`,
+/-- Steady-state proportionality constant `C = (∫ u₀(x) dx) / (∫ τ(x) dx)` (`(6.3)`,
 line 837). -/
 def steadyStateConst (u₀ τ : ℝ → ℝ) (L : ℝ) : ℝ :=
   (∫ x in (0 : ℝ)..L, u₀ x) / (∫ x in (0 : ℝ)..L, τ x)
@@ -1398,14 +1391,14 @@ theorem steadyStateConst_def (u₀ τ : ℝ → ℝ) (L : ℝ) :
   unfold steadyStateConst; rfl
 
 /-- Mass-conservation identity `∫ (C * τ(x)) dx = ∫ u₀(x) dx` for `C = steadyStateConst u₀ τ L`
-(`\eqref{6.C}`, line 835). -/
+(`(6.3)`, line 835). -/
 theorem integral_steadyStateConst_mul {u₀ τ : ℝ → ℝ} {L : ℝ}
     (hτ : (∫ x in (0 : ℝ)..L, τ x) ≠ 0) :
     (∫ x in (0 : ℝ)..L, steadyStateConst u₀ τ L * τ x) = ∫ x in (0 : ℝ)..L, u₀ x := by
   rw [intervalIntegral.integral_const_mul, steadyStateConst_def, div_mul_cancel₀ _ hτ]
 
 /-- Four-step piecewise constant sojourn time `τ(x) ∈ {1, 2, 3, 4}` on `Ω = (0, 4)`
-(`\eqref{6.1}`, lines 841–847). -/
+(`(6.4)`, lines 841–847). -/
 def piecewiseSojournFour (x : ℝ) : ℝ :=
   if x < 1 then 1 else if x < 2 then 2 else if x < 3 then 3 else 4
 
@@ -1447,7 +1440,7 @@ theorem piecewiseSojournFour_of_mem_Ioo_three_four {x : ℝ} (hx : x ∈ Ioo (3 
   · rfl
 
 /-- Total sojourn integral `∫_0^4 τ(x) dx = 1 + 2 + 3 + 4 = 10` for the four-step periodic
-example `\eqref{6.1}`. -/
+example `(6.4)`. -/
 theorem integral_piecewiseSojournFour :
     (∫ x in (0 : ℝ)..4, piecewiseSojournFour x) = 10 := by
   have hsub : ∀ a b c : ℝ, a ≤ b → (∀ x ∈ Ioo a b, piecewiseSojournFour x = c) →

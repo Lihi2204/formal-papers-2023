@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chandra Shekhara Kaushik Valmeekam, Krishna
    Narayanan, Dileep Kalathil, Jean-Francois Chamberland, Srinivas Shakkottai, "LLMZip: Lossless
-   Text Compression using Large Language Models", arXiv:2306.04050 (v1),
+   Text Compression using Large Language Models", arXiv:2306.04050 (v2),
    https://arxiv.org/abs/2306.04050. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Process.PathLaw.Shift
 
 Formalization of the information-theoretic entropy rate analysis for sequential variable-length
 tokenizers from Section 3.1 of Valmeekam, Narayanan, Kalathil, Chamberland, and Shakkottai,
-*"LLMZip: Lossless Text Compression using Large Language Models"* (`arXiv:2306.04050v1`),
+*"LLMZip: Lossless Text Compression using Large Language Models"* (`arXiv:2306.04050v2`),
 under standard Lean axioms.
 
 ## Main declarations

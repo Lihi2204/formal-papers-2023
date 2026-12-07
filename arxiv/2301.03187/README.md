@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2301.03187v1`
+# Formalization of `arXiv:2301.03187v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Oussama Sifour, Soulaimane Berkane, and Abdelhamid
-Tayebi, *Modeling of Four-Winged Micro Ornithopters Inspired by Dragonflies* (`arXiv:2301.03187v1`).
+Tayebi, *Modeling of Four-Winged Micro Ornithopters Inspired by Dragonflies* (`arXiv:2301.03187v2`).
 
 ## Source & Attribution
 
 - **Title**: *Modeling of Four-Winged Micro Ornithopters Inspired by Dragonflies*
 - **Author(s)**: Oussama Sifour, Soulaimane Berkane, Abdelhamid Tayebi
 - **Copyright**: Copyright © 2023 Oussama Sifour, Soulaimane Berkane, Abdelhamid Tayebi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.03187 (`arXiv:2301.03187v1`); arXiv eess.SY (2023)
+- **Source**: https://arxiv.org/abs/2301.03187 (`arXiv:2301.03187v2`); arXiv eess.SY (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -36,7 +38,7 @@ parameter values (Table 2), degree-7 wing-contour polynomials (Fig. 6), constitu
 laws, dragonfly morphological parameters (Table 3 / Appendix E), and the prescribed pitch
 trajectory identity (`bodyPitchTrajectory_controlModel`) are all formalized.
 
-During formal verification, several algebraic, sign, and indexing discrepancies in `arXiv:2301.03187v1`
+During formal verification, several algebraic, sign, and indexing discrepancies in `arXiv:2301.03187v2`
 were identified and refuted on genuine dragonfly parameters and non-identity $\mathrm{SO}(3)$
 attitudes; see [Formalization Notes](#formalization-notes) and [`Errata.lean`](Papers/arxiv_2301_03187/Errata.lean).
 
@@ -59,13 +61,13 @@ attitudes; see [Formalization Notes](#formalization-notes) and [`Errata.lean`](P
 | [`ControlForces.lean`](Papers/arxiv_2301_03187/ControlForces.lean) | Sec. 6.2, Eq. (30), App. F | `controlAeroForce`, `controlBodyInertialForce`, `controlWingInertialForce`, `controlAeroTorque`, `controlBodyInertialTorque`, `controlWingInertialTorque`, `physControlBodyInertialTorque`, `physControlWingInertialTorque` |
 | [`ControlModel.lean`](Papers/arxiv_2301_03187/ControlModel.lean) | Sec. 6.2, Eq. (30), App. F | `reducedModel_iff_controlModel`, `physReducedModel_iff_physControlModel`, `fullModel_implies_controlModel`, `fullModel_trajectory_implies_controlModel` |
 | [`ControlSpecializations.lean`](Papers/arxiv_2301_03187/ControlSpecializations.lean) | Sec. 6.2 rigid limit, Sec. 7 pitch law | `rigidBodyReduction_of_zero_wingInertia`, `bodyPitchTrajectory_controlModel`, `exists_accel_solving_fullModel_phys`, `controlModel_nonidentity_witness` |
-| [`Errata.lean`](Papers/arxiv_2301_03187/Errata.lean) | `arXiv:2301.03187v1` errata refutations | `erratum_prop3_*`, `erratum_eq28_*`, `erratum_apen4_*`, `erratum_eq32_gyro_sign`, `erratum_apen5_*` |
+| [`Errata.lean`](Papers/arxiv_2301_03187/Errata.lean) | `arXiv:2301.03187v2` errata refutations | `erratum_prop3_*`, `erratum_eq28_*`, `erratum_apen4_*`, `erratum_eq32_gyro_sign`, `erratum_apen5_*` |
 
 ## Formalization Notes
 
 This document records mathematical discrepancies identified during the formalization of
 *Modeling of Four-Winged Micro Ornithopters Inspired by Dragonflies* by Oussama Sifour,
-Soulaimane Berkane, and Abdelhamid Tayebi (`arXiv:2301.03187v1`,
+Soulaimane Berkane, and Abdelhamid Tayebi (`arXiv:2301.03187v2`,
 `main.tex`). Every discrepancy listed below is mathematically
 refuted under the paper's standing assumptions via compiling, genuine-carrier counterexamples on
 the dragonfly morphology/inertia parameters (`dragonflyGeometry`, `dragonflyInertiaParams`) and

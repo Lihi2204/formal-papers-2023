@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michitaka Furuya, Shoichi Tsuchiya, "A New
-   Strategy for Finding Spanning Trees without Small Degree Stems", arXiv:2303.03762v2,
+   Strategy for Finding Spanning Trees without Small Degree Stems", arXiv:2303.03762v4,
    https://arxiv.org/abs/2303.03762, DOI: https://doi.org/10.37236/13074. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -53,7 +53,7 @@ Shared setup and Claims 3.0–3.2 for the Section 3 degree-sum proofs:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2303.03762v2` (`Part2_202412.tex`, lines 567–803): `(G1)`/`(G2)`
+Corresponds to `arXiv:2303.03762v4` (`Part2_202412.tex`, lines 567–803): `(G1)`/`(G2)`
 (`DegSumCase1`, `DegSumCase2`), `s₀` and
 `S` (`degSumBound`, `degSumThreshold`, `smallDegSet`), and
 `\label{cl-3-2}`.

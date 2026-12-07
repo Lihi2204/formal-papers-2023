@@ -8,7 +8,7 @@ public import Papers.arxiv_2308_00360.Feasibility
 Lean 4 formalization of the quadratic penalty subproblem and geometric penalty sequence generation
 in Section 4 of Yukai Zheng, Weikun Chen, and Qingna Li,
 *An Efficient Algorithm for Computational Protein Design Problem*
-(`arXiv:2308.00360v1`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
+(`arXiv:2308.00360v2`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ in Section 4 of Yukai Zheng, Weikun Chen, and Qingna Li,
 
 ## Source correspondence
 
-Source file: `interactnlmsample.tex` (`arXiv:2308.00360v1`):
+Source file: `interactnlmsample.tex` (`arXiv:2308.00360v2`):
 
 - Section 4, eqs. `\label{penalty}` and `\label{algorithm2}`:
   - Quadratic penalty objective and nonnegativity constraints:

@@ -18,15 +18,15 @@ import TauCeti.NumberTheory.ModularForms.DedekindEta.Basic
 # Section 10: Examples — The Case $M = 1$ and $M = 2$ (NS Parameters & 2-Isogeny Formulas)
 
 Formalizes Example 10.1 and Proposition 10.1 `1)`–`2)` of Minoru Wakimoto, *On the characters of a
-certain series of N=4 superconformal modules* (`arXiv:2301.04028v1`, `main.tex:3938–4093`), with
+certain series of N=4 superconformal modules* (`arXiv:2301.04028v2`, `main.tex:3938–4093`), with
 Section 10 asymptotic helpers in `ExamplesAsymptotics.lean`, Proposition 10.1 `3)` in
 `ExamplesNSLeading.lean`, and Proposition 10.2 `1)`–`3)` in `ExamplesRamond.lean`:
 
-- **Example 10.1 (`\label{ex:2022-1216a}`, `main.tex:3948–4049`)**: `eq_10_1_theta_half_tau`,
+- **Example 10.1 (`main.tex:3948–4049`)**: `eq_10_1_theta_half_tau`,
   `example_10_1_M_eq_1` (via `theorem_1_1_1_NS`, `theorem_1_1_2_R`, and `eq_10_1_theta_half_tau`
   on `InSmallN4Strip`), and `example_10_1_trivial_consistency` (0-megatheorem consistency with
   trivial NS/Ramond representations via `char_irred_zero`), plus `section_10_strip_witness`.
-- **Proposition 10.1 `1)`–`2)` (`\label{n4:prop:2023-106a}`, `main.tex:4061–4093`)**:
+- **Proposition 10.1 `1)`–`2)` (`main.tex:4061–4093`)**:
   `indexIM_two`, `prop_10_1_1_params`, and `prop_10_1_2_chars` (`(η(2τ)/η(τ))^3` 2-isogeny
   formulas for $j = \pm 1/2$).
 -/
@@ -41,9 +41,9 @@ open Complex Filter Topology ModularForm PaperLib.Algebra.Lie.AffineA11
   PaperLib.Algebra.Vertex.SmallN4
 open scoped Real ModularForm
 
-/-! ### Example 10.1 (`\label{ex:2022-1216a}`, `main.tex:3948–4043`): The Case $M = 1$ -/
+/-! ### Example 10.1 (`main.tex:3948–4043`): The Case $M = 1$ -/
 
-/-- **Equation (10.1) (`\label{n4:eqn:2023-107a}`, `main.tex:3998–4010`)**: half-period shifts
+/-- **Equation (10.1) (`main.tex:3998–4010`)**: half-period shifts
 $\tau / 2$ of all four Mumford theta functions. -/
 theorem eq_10_1_theta_half_tau (τ z : ℂ) :
     jacobiTheta00 τ (z + τ / 2) = cexp (-π * I * τ / 4 - π * I * z) * jacobiTheta10 τ z ∧
@@ -53,7 +53,7 @@ theorem eq_10_1_theta_half_tau (τ z : ℂ) :
   ⟨jacobiTheta00_add_half_tau τ z, jacobiTheta01_add_half_tau τ z,
    jacobiTheta10_add_half_tau τ z, jacobiTheta11_add_half_tau τ z⟩
 
-/-- **Example 10.1 (`\label{ex:2022-1216a}`, `main.tex:3948–4043`)**: conditional on
+/-- **Example 10.1 (`main.tex:3948–4043`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, for $M = 1$, $I^{[1]} = \{1/2\}$, $I^{[1], R} = \{0\}$,
 $c^{[1]} = h^{[1, 1/2]} = s^{[1, 1/2]} = h^{[1, 0]R} = s^{[1, 0]R} = 0$, and by `theorem_1_1_1_NS`,
 `theorem_1_1_2_R`, and Equation (10.1) (`eq_10_1_theta_half_tau`), both $V^{[1, 1/2]}$ and
@@ -214,7 +214,7 @@ theorem section_10_strip_witness :
       let ⟨r, hr⟩ := Filter.mem_atTop_sets.mp hs
       ⟨(r : ℂ) * I, by simpa using hr r le_rfl⟩
 
-/-! ### Proposition 10.1 (`\label{n4:prop:2023-106a}`, `main.tex:4061–4115`): $M = 2$ (NS) -/
+/-! ### Proposition 10.1 (`main.tex:4061–4115`): $M = 2$ (NS) -/
 
 /-- The $M = 2$ Neveu--Schwarz index set is $I^{[2]} = \{-1/2, 1 / 2\}$ (`main.tex:4054, 4063`). -/
 theorem indexIM_two : indexIM 2 = {-1 / 2, 1 / 2} := by
@@ -235,7 +235,7 @@ theorem indexIM_two : indexIM 2 = {-1 / 2, 1 / 2} := by
     · exact ⟨⟨-1, Odd.neg odd_one, by norm_num⟩, by norm_num, by norm_num⟩
     · exact ⟨⟨1, odd_one, by norm_num⟩, by norm_num, by norm_num⟩
 
-/-- **Proposition 10.1 1) (`\label{n4:prop:2023-106a}`, `main.tex:4065–4074`)**: central charge and
+/-- **Proposition 10.1 1) (`main.tex:4065–4074`)**: central charge and
 highest-weight parameters for $M = 2$, $j \in I^{[2]} = \{\pm 1/2\}$. -/
 theorem prop_10_1_1_params :
     centralChargeM 2 = -3 ∧
@@ -244,7 +244,7 @@ theorem prop_10_1_1_params :
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [centralChargeM_def, weightHNS_def, chargeSNS_def] <;> norm_num
 
-/-- **Proposition 10.1 2) (`\label{n4:prop:2023-106a}`, `main.tex:4075–4093`)**: conditional on
+/-- **Proposition 10.1 2) (`main.tex:4075–4093`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, simplified $(\eta(2\tau)/\eta(\tau))^3$ 2-isogeny formulas for
 $\mathrm{ch}^{(\pm)}_{V^{[2, \pm 1/2]}}(\tau, z)$ on $\mathcal{S}_{N=4}$. -/
 theorem prop_10_1_2_chars (hKW : KacWakimotoA11AdmissibleConjecture)

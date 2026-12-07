@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2310.10940v1`: *A BBGKY-like Hierarchy for Quantum Field Theories*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical constructions, derivations, and observable identities in Michael H. Updike and Joshua W. Burby, *A BBGKY-like Hierarchy for Quantum Field Theories*, `arXiv:2310.10940v1` (`Arxiv_Draft.tex`), constructed over canonical shared `Mathlib`, `TauCeti`, and `PaperLib` carriers and proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

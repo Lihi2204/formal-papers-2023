@@ -46,8 +46,7 @@ Demmel (`arXiv:2301.12584`) under standard Lean axioms:
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Appendix A.8 (`\label{appendix:sparse_input_extension}`, Corollary A.1
-  `\label{cor:sparse_inputs}`, lines 1563–1663).
+- `neurips_2023.tex`, Appendix A.8 (Corollary A.1, lines 1563–1663).
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -39,7 +39,7 @@ $H^1(0, L)$ and $H^1_0(0, L)$, defines the spatial KdV--KdV quadratic nonlineari
 $((\eta \omega)_x, \omega \omega_x)$, establishes the uncontrolled boundary-value energy identity
 motivating feedback control, and proves the $L^1(0, T; X_0)$ integrability, continuity, and
 $T^{1/4}$ bilinear difference estimate on the Bourgain-type space $\mathcal{B}$ from
-Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`), under standard
+Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v3`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -59,7 +59,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   * Uncontrolled energy identity (Section 1.2): `inner_kdvUncontrolled_eq`.
   * Nonlinearity regularity, continuity, and $T^{1/4}$ bilinear estimate
     (Proposition 2.6): `integrable_kdvNonlinSpatial`, `kdvNonlinBochnerL1`,

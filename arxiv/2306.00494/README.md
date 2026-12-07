@@ -1,5 +1,7 @@
 # Graph Decomposition Techniques for Solving Combinatorial Optimization Problems with Variational Quantum Algorithms
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Moises Ponce, Rebekah Herrman, Phillip C. Lotshaw, Sarah Powers, George Siopsis, Travis Humble, and James Ostrowski, *Graph decomposition techniques for solving combinatorial optimization problems with variational quantum algorithms* (`arXiv:2306.00494v1`, 2023), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

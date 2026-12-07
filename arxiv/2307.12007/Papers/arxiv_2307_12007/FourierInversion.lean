@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subham De, "Meromorphic Continuation Of
-   Global Zeta Function For Number Fields", arXiv:2307.12007 (v1),
-   https://arxiv.org/abs/2307.12007v1, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
+   Global Zeta Function For Number Fields", arXiv:2307.12007 (v3),
+   https://arxiv.org/abs/2307.12007v3, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import TauCeti.MeasureTheory.Measure.Typeclasses.SFinite
 # Fourier Inversion on $V^1(G)$
 
 This module formalizes Theorem 1.3.3 (`main.tex` lines 278–283) of Subham De,
-*Meromorphic Continuation Of Global Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in
+*Meromorphic Continuation Of Global Zeta Function For Number Fields* (`arXiv:2307.12007v3`), in
 Lean with standard Lean axioms:
 
 * **Integrability of $\hat{f}$ and Fourier inversion**: via Bochner's theorem,
@@ -63,7 +63,7 @@ local ramified Fourier-integrability hypotheses.)
 
 ## Source correspondence
 
-* Section 1.3 (`arXiv:2307.12007v1`, lines 278–283):
+* Section 1.3 (`arXiv:2307.12007v3`, lines 278–283):
   - Theorem 1.3.3 (line 280): `integrable_l1FourierTransform_of_mem_positiveTypeL1`,
     `fourierInversion_of_mem_positiveTypeL1`,
     `fourierInversion_restrictedDirectProduct_of_mem_positiveTypeL1`.

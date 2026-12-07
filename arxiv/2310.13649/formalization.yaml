@@ -20,9 +20,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2310.13649v2"
+    url: "https://arxiv.org/abs/2310.13649v6"
     source_category: "arxiv"
-    arxiv: "2310.13649v2"
+    arxiv: "2310.13649"
+    arxiv_version: "v6"
     submitted_date: "2023-10-20"
     doi: "10.46298/dmtcs.12539"
     venue: "Discrete Mathematics & Theoretical Computer Science, vol. 26:1, Permutation Patterns 2023, Special issues (August 21, 2024) dmtcs:12539"

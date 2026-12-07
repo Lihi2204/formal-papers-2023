@@ -121,61 +121,69 @@ structure IsSetoidModel {sig : RHLSignature.{u, v}}
     (M : RHLStructure.{u, max u v, w} (setoidSig sig)) : Prop where
   /-- Reflexivity of the binary equality relation on each sort. -/
   eq_refl : ∀ (s : sig.Sorts) (x : M.carrier s),
-    M.interp (.inr s) (fun i ↦ castSort (by
+    ((fun i ↦ castSort (by
       rcases i with ⟨k, hk⟩
       simp only [setoidSig, List.length_cons, List.length_nil] at hk
-      match k with | 0 => rfl | 1 => rfl) x)
+      match k with | 0 => rfl | 1 => rfl) x) :
+      Tuple (setoidSig sig) M.carrier (.inr s)) ∈ M.interp (.inr s)
   /-- Symmetry of the binary equality relation on each sort. -/
   eq_symm : ∀ (s : sig.Sorts) (x y : M.carrier s),
-    M.interp (.inr s) (fun i ↦ if i.1 = 0 then castSort (by
+    ((fun i ↦ if i.1 = 0 then castSort (by
       rcases i with ⟨k, hk⟩
       simp only [setoidSig, List.length_cons, List.length_nil] at hk
       match k with | 0 => rfl | 1 => rfl) x else castSort (by
       rcases i with ⟨k, hk⟩
       simp only [setoidSig, List.length_cons, List.length_nil] at hk
-      match k with | 0 => rfl | 1 => rfl) y) →
-    M.interp (.inr s) (fun i ↦ if i.1 = 0 then castSort (by
+      match k with | 0 => rfl | 1 => rfl) y) :
+      Tuple (setoidSig sig) M.carrier (.inr s)) ∈ M.interp (.inr s) →
+    ((fun i ↦ if i.1 = 0 then castSort (by
       rcases i with ⟨k, hk⟩
       simp only [setoidSig, List.length_cons, List.length_nil] at hk
       match k with | 0 => rfl | 1 => rfl) y else castSort (by
       rcases i with ⟨k, hk⟩
       simp only [setoidSig, List.length_cons, List.length_nil] at hk
-      match k with | 0 => rfl | 1 => rfl) x)
+      match k with | 0 => rfl | 1 => rfl) x) :
+      Tuple (setoidSig sig) M.carrier (.inr s)) ∈ M.interp (.inr s)
   /-- Transitivity of the binary equality relation on each sort. -/
   eq_trans : ∀ (s : sig.Sorts) (x y z : M.carrier s),
-    M.interp (.inr s) (fun i ↦ if i.1 = 0 then castSort (by
+    ((fun i ↦ if i.1 = 0 then castSort (by
       rcases i with ⟨k, hk⟩
       simp only [setoidSig, List.length_cons, List.length_nil] at hk
       match k with | 0 => rfl | 1 => rfl) x else castSort (by
       rcases i with ⟨k, hk⟩
       simp only [setoidSig, List.length_cons, List.length_nil] at hk
-      match k with | 0 => rfl | 1 => rfl) y) →
-    M.interp (.inr s) (fun i ↦ if i.1 = 0 then castSort (by
+      match k with | 0 => rfl | 1 => rfl) y) :
+      Tuple (setoidSig sig) M.carrier (.inr s)) ∈ M.interp (.inr s) →
+    ((fun i ↦ if i.1 = 0 then castSort (by
       rcases i with ⟨k, hk⟩
       simp only [setoidSig, List.length_cons, List.length_nil] at hk
       match k with | 0 => rfl | 1 => rfl) y else castSort (by
       rcases i with ⟨k, hk⟩
       simp only [setoidSig, List.length_cons, List.length_nil] at hk
-      match k with | 0 => rfl | 1 => rfl) z) →
-    M.interp (.inr s) (fun i ↦ if i.1 = 0 then castSort (by
+      match k with | 0 => rfl | 1 => rfl) z) :
+      Tuple (setoidSig sig) M.carrier (.inr s)) ∈ M.interp (.inr s) →
+    ((fun i ↦ if i.1 = 0 then castSort (by
       rcases i with ⟨k, hk⟩
       simp only [setoidSig, List.length_cons, List.length_nil] at hk
       match k with | 0 => rfl | 1 => rfl) x else castSort (by
       rcases i with ⟨k, hk⟩
       simp only [setoidSig, List.length_cons, List.length_nil] at hk
-      match k with | 0 => rfl | 1 => rfl) z)
+      match k with | 0 => rfl | 1 => rfl) z) :
+      Tuple (setoidSig sig) M.carrier (.inr s)) ∈ M.interp (.inr s)
   /-- Congruence of every relation symbol under componentwise inferred equality. -/
   rel_cong : ∀ (r : sig.Rels) (t₁ t₂ : Tuple (setoidSig sig) M.carrier (.inl r)),
-    M.interp (.inl r) t₁ →
+    t₁ ∈ M.interp (.inl r) →
     (∀ i : Fin (sig.arity r).length,
-      M.interp (.inr (sig.arity r)[i]) (fun j ↦ if j.1 = 0 then castSort (by
+      ((fun j ↦ if j.1 = 0 then castSort (by
         rcases j with ⟨k, hk⟩
         simp only [setoidSig, List.length_cons, List.length_nil] at hk
         match k with | 0 => rfl | 1 => rfl) (t₁ i) else castSort (by
         rcases j with ⟨k, hk⟩
         simp only [setoidSig, List.length_cons, List.length_nil] at hk
-        match k with | 0 => rfl | 1 => rfl) (t₂ i))) →
-    M.interp (.inl r) t₂
+        match k with | 0 => rfl | 1 => rfl) (t₂ i)) :
+        Tuple (setoidSig sig) M.carrier (.inr (sig.arity r)[i])) ∈
+        M.interp (.inr (sig.arity r)[i])) →
+    t₂ ∈ M.interp (.inl r)
 
 /-- The pair-tuple helper for the binary equality relation `Eq_s` in a setoid structure. -/
 @[expose]
@@ -192,7 +200,7 @@ def setoidPair {sig : RHLSignature.{u, v}} {M : RHLStructure.{u, max u v, w} (se
 /-- The `Setoid` induced on sort `s` by a setoid model `M`. -/
 def sortSetoid {sig : RHLSignature.{u, v}} {M : RHLStructure.{u, max u v, w} (setoidSig sig)}
     (hM : IsSetoidModel M) (s : sig.Sorts) : Setoid (M.carrier s) where
-  r x y := M.interp (.inr s) (setoidPair s x y)
+  r x y := setoidPair s x y ∈ M.interp (.inr s)
   iseqv :=
     ⟨fun x ↦ by
       convert hM.eq_refl s x using 1
@@ -209,8 +217,8 @@ abbrev setoidQuotient {sig : RHLSignature.{u, v}}
     {M : RHLStructure.{u, max u v, w} (setoidSig sig)} (hM : IsSetoidModel M) :
     RHLStructure.{u, v, w} sig where
   carrier s := Quotient (sortSetoid hM s)
-  interp r t := ∃ (t' : Tuple (setoidSig sig) M.carrier (.inl r)),
-    (∀ i, Quotient.mk (sortSetoid hM _) (t' i) = t i) ∧ M.interp (.inl r) t'
+  interp r := { t | ∃ (t' : Tuple (setoidSig sig) M.carrier (.inl r)),
+    (∀ i, Quotient.mk (sortSetoid hM _) (t' i) = t i) ∧ t' ∈ M.interp (.inl r) }
 
 /-- Quotient satisfaction of an RHL atom agrees with satisfaction of its setoid reduction. -/
 theorem setoidQuotient_satisfiesAtom_iff {sig : RHLSignature.{u, v}}
@@ -226,7 +234,7 @@ theorem setoidQuotient_satisfiesAtom_iff {sig : RHLSignature.{u, v}}
     rintro s _ rfl _; rfl
   cases a with
   | rel r args hargs =>
-    simp only [setoidReduceAtom, satisfiesAtom_rel, setoidQuotient]
+    simp only [setoidReduceAtom, satisfiesAtom_rel, setoidQuotient, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨t', ht'eq, ht'⟩
       refine hM.rel_cong r t' _ ht' (fun i ↦ ?_)
@@ -241,7 +249,8 @@ theorem setoidQuotient_satisfiesAtom_iff {sig : RHLSignature.{u, v}}
     rw [hcast]
     constructor
     · intro h
-      have hrel : M.interp (.inr (varSort v)) (setoidPair (varSort v) (castSort heq (ρ u)) (ρ v)) :=
+      have hrel :
+          setoidPair (varSort v) (castSort heq (ρ u)) (ρ v) ∈ M.interp (.inr (varSort v)) :=
         Quotient.exact h
       convert hrel using 1
       funext i
@@ -252,7 +261,7 @@ theorem setoidQuotient_satisfiesAtom_iff {sig : RHLSignature.{u, v}}
       | 1 => rfl
     · intro h
       apply Quotient.sound
-      change M.interp (.inr (varSort v)) (setoidPair (varSort v) (castSort heq (ρ u)) (ρ v))
+      change setoidPair (varSort v) (castSort heq (ρ u)) (ρ v) ∈ M.interp (.inr (varSort v))
       convert h using 1
       funext i
       rcases i with ⟨k, hk⟩

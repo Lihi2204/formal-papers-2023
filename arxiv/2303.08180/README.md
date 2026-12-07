@@ -1,5 +1,7 @@
 # Transposed Poisson Structures on the Schrödinger Algebra in $(n+1)$-Dimensional Space-Time
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yang Yang, Xiaomin Tang, and Abror Khudoyberdiyev,
 *Transposed Poisson structures on Schrödinger algebra in $(n+1)$-dimensional space-time*.
 
@@ -46,7 +48,7 @@ This document records mathematical statement discrepancies identified while form
 - **Title**: Transposed Poisson structures on Schrödinger algebra in $(n+1)$-dimensional space-time
 - **Authors**: Yang Yang, Xiaomin Tang, and Abror Khudoyberdiyev
 - **Copyright**: Copyright © 2023 the authors (retained under CC BY 4.0).
-- **Source**: `arXiv:2303.08180` (2023-03-02), <https://arxiv.org/abs/2303.08180>
+- **Source**: `arXiv:2303.08180v1` (2023-03-02), <https://arxiv.org/abs/2303.08180>
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
   <https://creativecommons.org/licenses/by/4.0/legalcode>).

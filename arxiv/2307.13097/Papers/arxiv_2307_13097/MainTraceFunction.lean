@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 Formalization of the definitions, domain properties, power-form and deformed-exponential
 identities, and variational representations $F(X, A)$ and $G(X, A)$ for the main trace functional
 $\varphi^L_{p,q}(A)$ in Section 3 (`lines 322–394`) of Frank Hansen,
-*Geometric properties for a class of deformed trace functions* (`arXiv:2307.13097v1`,
+*Geometric properties for a class of deformed trace functions* (`arXiv:2307.13097v5`,
 `main.tex`), proved under standard Lean axioms over an `RCLike`
 field `𝕜`.
 
@@ -60,7 +60,7 @@ field `𝕜`.
 
 ## Formalization Notes
 
-- In line 385 of `main.tex` (`arXiv:2307.13097v1`), the intermediate algebraic expansion of
+- In line 385 of `main.tex` (`arXiv:2307.13097v5`), the intermediate algebraic expansion of
   $F(X,A)$ omits a factor $X^{2-\beta}$ multiplying $(p - 1)L$, which is restored in Eq. (7)
   (`line 391`); `phiVarF_eq_linear_add_phiVarG` proves Eq. (7) directly.
 -/

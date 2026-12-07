@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Author: Amartya Goswami.
-   Title: "$k$-spaces of non-domain-valued geometric points", arXiv:2302.01081 (v1),
-   https://arxiv.org/abs/2302.01081v1 (Applied General Topology 25(2) (2024), 375-383).
+   Title: "$k$-spaces of non-domain-valued geometric points", arXiv:2302.01081 (v2),
+   https://arxiv.org/abs/2302.01081v2 (Applied General Topology 25(2) (2024), 375-383).
    Copyright © 2023 Amartya Goswami. Licensed under Creative Commons Attribution 4.0
    International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
    (legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -26,7 +26,7 @@ import Mathlib.RingTheory.Localization.Ideal
 
 This module formalizes Proposition 2.12, Corollary 2.13, Remark 2.14, and Section 3 (Conclusion
 and Table 2) of Amartya Goswami, *"$k$-spaces of non-domain-valued geometric points"*,
-arXiv:2302.01081v1.
+arXiv:2302.01081v2.
 
 For any homomorphism $\phi \colon A \to A'$ of commutative semirings, contracting proper ideals
 defines a continuous pullback map `ProperSpectrum.comap φ : ProperSpectrum A' → ProperSpectrum A`
@@ -131,7 +131,7 @@ closed map.
 
 ## Formalization Notes
 
-In Proposition 2.12(4) (`\label{loca}`, line 300) of arXiv:2302.01081v1, the map
+In Proposition 2.12(4) (`\label{loca}`, line 300) of arXiv:2302.01081v2, the map
 $\phi^* \colon \mathrm{Spi}(A_S) \to (\mathrm{Spi}\,A)_S$ induced by localization at a
 multiplicative subset $S$ is stated to be closed as well as continuous and injective. While
 $\phi^*$ is indeed continuous, injective, and a topological embedding onto the subset of

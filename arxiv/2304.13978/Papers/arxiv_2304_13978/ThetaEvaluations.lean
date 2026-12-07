@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masato Kobayashi, "Applications of
-   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v1),
+   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v2),
    https://arxiv.org/abs/2304.13978. Original paper copyright (c) 2023 Masato Kobayashi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import TauCeti.Topology.Algebra.InfiniteSum.Constructions
 
 This module formalizes Section 4 (`\label{s4}`, lines 2429–2672) of Masato Kobayashi,
 *Applications of Ramanujan's work on Eisenstein series* (`main.tex`,
-`arXiv:2304.13978v1`), under standard Lean axioms:
+`arXiv:2304.13978v2`), under standard Lean axioms:
 
 1. **Cubic trisection of $\psi(q)$** (Proposition `\label{p2}` and Remark):
    $\psi(q) = \varepsilon(q^3) + q\psi(q^9)$ and $\psi(-q) = \varepsilon(-q^3) - q\psi(-q^9)$ on

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun-Feng Lo, Yen-Chi Lee, Min-Hsiu Hsieh,
    "Capacity Bounds for Vertically-Drifted First Arrival Position Channels under a Covariance
-   Constraint", arXiv:2305.02706 (v1), https://arxiv.org/abs/2305.02706v1. Original paper
+   Constraint", arXiv:2305.02706 (v4), https://arxiv.org/abs/2305.02706v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2305_02706.WeakStability
 Formalization of the capacity lower and upper bounds of Section 4 (including Section 4.A and
 Section 4.B) of:
 Yun-Feng Lo, Yen-Chi Lee, and Min-Hsiu Hsieh, *"Capacity Bounds for Vertically-Drifted First
-Arrival Position Channels under a Covariance Constraint"*, `arXiv:2305.02706v1`.
+Arrival Position Channels under a Covariance Constraint"*, `arXiv:2305.02706v4`.
 
 Canonical eigenvalue and Loewner order results (`Matrix.IsHermitian.minEigenvalue`,
 `Matrix.PosDef.minEigenvalue_pos`, `Matrix.IsHermitian.minEigenvalue_smul_one_le`) are imported

@@ -1,13 +1,15 @@
 # Galvin's Conjecture and Weakly Precipitous Ideals (`arXiv:2307.07369`)
 
-Lean 4 formalization of Todd Eisworth, *Galvin’s conjecture and weakly precipitous ideals* (`arXiv:2307.07369v2`, *Proceedings of the American Mathematical Society*, 2025, `DOI: 10.1090/proc/17299`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Todd Eisworth, *Galvin’s conjecture and weakly precipitous ideals* (`arXiv:2307.07369v4`, *Proceedings of the American Mathematical Society*, 2025, `DOI: 10.1090/proc/17299`).
 
 ## Source & Attribution
 
 - **Title**: *Galvin’s conjecture and weakly precipitous ideals*
 - **Author(s)**: Todd Eisworth
 - **Copyright**: Copyright © 2023 Todd Eisworth (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.07369 (`arXiv:2307.07369v2`, submitted 2025-02-28); DOI: https://doi.org/10.1090/proc/17299; *Proceedings of the American Mathematical Society*
+- **Source**: https://arxiv.org/abs/2307.07369 (`arXiv:2307.07369v4`, submitted 2025-02-28); DOI: https://doi.org/10.1090/proc/17299; *Proceedings of the American Mathematical Society*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -15,7 +17,7 @@ Lean 4 formalization of Todd Eisworth, *Galvin’s conjecture and weakly precipi
 ## Scope
 
 - All declarations in `Papers/arxiv_2307_07369/` are placed inside `namespace Papers.arxiv_2307_07369` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- The formalization covers every definition, proposition, lemma, and theorem proved in Sections 1–5 of `arXiv:2307.07369v2`:
+- The formalization covers every definition, proposition, lemma, and theorem proved in Sections 1–5 of `arXiv:2307.07369v4`:
   - generic ultrafilters on $\mathcal{P}(\omega_1)^V$, hopeless ideals $J^t_p$, pre-nice pairs, and $\kappa$-nice pairs (Section 2, Definition 2.1 and Proposition 2.2);
   - the weakly precipitous game $\Game(\mathbb{J})$ on suitable parameters of fine normal ideals on $\omega_1$ (Definitions 3.1–3.2), everywhere weakly precipitous families from $(2^{2^{\aleph_1}})^+$-nice generic ultrafilters (Theorem 2), and everywhere weakly precipitousness of all fine normal ideals on $\omega_1$ from a Ramsey cardinal via Burke's stationary set on $[H(\theta)]^\omega$ and completely Jónsson inflation to $[V_\lambda]^\lambda$ (Theorem 3);
   - weakly $\langle i, j\rangle$-saturated and $\langle i, j\rangle$-saturated pairs of sets and normal ideals (Section 4.1, Lemmas 4.3, 4.4, and 4.6), dense extraction of saturated ideal families from nice generic ultrafilters (Section 4.2, Lemma 4.7, Corollary 4.8, Definition 4.9, and Corollary 4.10), the topological winner lemma (Section 4.3, Observation 4.11, Lemma 4.12, and Definition 4.13), and existence of winning color pairs from a $(2^{2^{\aleph_1}})^+$-nice generic elementary embedding (Theorem 4);

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 Formalizes unimodular matrix equivalence, polytope vertex and lattice-point lower/upper bounds
 (including the `4`- and `5`-dimensional search minima), and normal-spanning fan duality from
 Sections 2.1, 3.2, 4, and Appendix A of Berglund–He–Heyes–Hirst–Jejjala–Lukas,
-*New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v1`), under standard Lean
+*New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v2`), under standard Lean
 axioms:
 
 * `matrixEquiv_implies_isLatticeEquivReflexive`,

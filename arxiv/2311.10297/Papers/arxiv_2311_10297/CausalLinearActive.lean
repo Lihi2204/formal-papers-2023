@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahito Hayashi, "Secure network coding
-   with adaptive and active attack", arXiv:2311.10297 (v1), https://arxiv.org/abs/2311.10297v1.
+   with adaptive and active attack", arXiv:2311.10297 (v2), https://arxiv.org/abs/2311.10297v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Data.ZMod.Basic
 # Causal Linear Network Coding and Active-to-Passive Attack Simulation
 
 Formalization of Section 4 (`\Label{SS}`, Theorem 1 `\Label{NMT}`) of Masahito Hayashi,
-*"Secure network coding with adaptive and active attack"* (`arXiv:2311.10297v1`), proved in Lean
+*"Secure network coding with adaptive and active attack"* (`arXiv:2311.10297v2`), proved in Lean
 with standard axioms.
 
 ## Main declarations

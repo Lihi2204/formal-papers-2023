@@ -3,17 +3,18 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_07278.CategoricalConcentration
-public import Papers.arxiv_2304_07278.FrankWolfe
+public import Papers.arxiv_2304_07278.CategoricalWeights
 
+import Papers.arxiv_2304_07278.CategoricalConcentration
+import Papers.arxiv_2304_07278.FrankWolfe
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
@@ -65,7 +66,7 @@ Source files in `arXiv:2304.07278`:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,7 +87,7 @@ def bernsteinPenalty (αVar αLin HVal : ℝ) (m : ℕ) (varEmp : ℝ) : ℝ :=
 /-- Definitional unfolding of `Papers.arxiv_2304_07278.bernsteinPenalty`. -/
 theorem bernsteinPenalty_def (αVar αLin HVal : ℝ) (m : ℕ) (varEmp : ℝ) :
     bernsteinPenalty αVar αLin HVal m varEmp =
-      if m = 0 then HVal else min (√(αVar / (m : ℝ) * varEmp) + αLin / (m : ℝ)) HVal :=
+      if m = 0 then HVal else min (√(αVar / (m : ℝ) * varEmp) + αLin / (m : ℝ)) HVal := by
   rfl
 
 @[simp, grind =]
@@ -159,7 +160,7 @@ def bernsteinPenaltyAgnostic (cb : ℝ) (H : ℕ) (L : ℝ) (m : ℕ) (varEmp : 
 /-- Definitional unfolding of `Papers.arxiv_2304_07278.bernsteinPenaltyAgnostic`. -/
 theorem bernsteinPenaltyAgnostic_def (cb : ℝ) (H : ℕ) (L : ℝ) (m : ℕ) (varEmp : ℝ) :
     bernsteinPenaltyAgnostic cb H L m varEmp =
-      bernsteinPenalty (cb * L) (cb * (H : ℝ) * L) (H : ℝ) m varEmp :=
+      bernsteinPenalty (cb * L) (cb * (H : ℝ) * L) (H : ℝ) m varEmp := by
   rfl
 
 @[simp, grind =]
@@ -189,7 +190,8 @@ def bernsteinPenaltyRewardFree (cb : ℝ) (H SCard : ℕ) (L : ℝ) (m : ℕ) (v
 /-- Definitional unfolding of `Papers.arxiv_2304_07278.bernsteinPenaltyRewardFree`. -/
 theorem bernsteinPenaltyRewardFree_def (cb : ℝ) (H SCard : ℕ) (L : ℝ) (m : ℕ) (varEmp : ℝ) :
     bernsteinPenaltyRewardFree cb H SCard L m varEmp =
-      bernsteinPenalty (cb * (SCard : ℝ) * L) (cb * (SCard : ℝ) * (H : ℝ) * L) (H : ℝ) m varEmp :=
+      bernsteinPenalty (cb * (SCard : ℝ) * L) (cb * (SCard : ℝ) * (H : ℝ) * L)
+        (H : ℝ) m varEmp := by
   rfl
 
 @[simp, grind =]
@@ -244,7 +246,7 @@ theorem offlineValue_def (Phat : Fin H → S → A → S → ℝ) (m : Fin H →
             max (r h s a + weightMean (Phat h s a) Vnext -
               bernsteinPenalty αVar αLin (H : ℝ) (m h s a)
                 (weightVariance (Phat h s a) Vnext)) 0)
-        j :=
+        j := by
   rfl
 
 @[simp, grind =]
@@ -265,7 +267,7 @@ theorem offlinePenalty_def (Phat : Fin H → S → A → S → ℝ) (m : Fin H �
     (r : Fin H → S → A → ℝ) (αVar αLin : ℝ) (h : Fin H) (s : S) (a : A) :
     offlinePenalty Phat m r αVar αLin h s a =
       bernsteinPenalty αVar αLin (H : ℝ) (m h s a)
-        (weightVariance (Phat h s a) (offlineValue Phat m r αVar αLin h.succ)) :=
+        (weightVariance (Phat h s a) (offlineValue Phat m r αVar αLin h.succ)) := by
   rfl
 
 /-- Pessimistic state-action value
@@ -280,7 +282,7 @@ theorem offlineQValue_def (Phat : Fin H → S → A → S → ℝ) (m : Fin H �
     (r : Fin H → S → A → ℝ) (αVar αLin : ℝ) (h : Fin H) (s : S) (a : A) :
     offlineQValue Phat m r αVar αLin h s a =
       max (r h s a + weightMean (Phat h s a) (offlineValue Phat m r αVar αLin h.succ) -
-        offlinePenalty Phat m r αVar αLin h s a) 0 :=
+        offlinePenalty Phat m r αVar αLin h s a) 0 := by
   rfl
 
 /-- Greedy deterministic policy `π̂_h(s) ∈ argmax_a Q̂_h(s, a)` returned by pessimistic model-based
@@ -295,7 +297,7 @@ theorem offlinePolicy_def (Phat : Fin H → S → A → S → ℝ) (m : Fin H �
     (r : Fin H → S → A → ℝ) (αVar αLin : ℝ) (h : Fin H) (s : S) :
     offlinePolicy Phat m r αVar αLin h s =
       (Finset.exists_mem_eq_sup' Finset.univ_nonempty
-        (fun a ↦ offlineQValue Phat m r αVar αLin h s a)).choose :=
+        (fun a ↦ offlineQValue Phat m r αVar αLin h s a)).choose := by
   rfl
 
 section BasicOfflineValueLemmas

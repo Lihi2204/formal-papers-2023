@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basharat Rashid, Majed Haddad, Shahid
    Mehraj Shah, "Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap
-   Channel with Incomplete CSI", arXiv:2306.09209 (v1), https://arxiv.org/abs/2306.09209.
+   Channel with Incomplete CSI", arXiv:2306.09209 (v2), https://arxiv.org/abs/2306.09209.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Social Welfare, Centralized Social Optimum, and Price of Anarchy
 
 This module formalizes Section IV-A (`\label{eq:27}`–`\label{eq:29}`) and the Section V strict
-equilibrium inefficiency analysis of Rashid, Haddad, and Shah (`arXiv:2306.09209v1`), under
+equilibrium inefficiency analysis of Rashid, Haddad, and Shah (`arXiv:2306.09209v2`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Social welfare and centralized social optimum (`\label{eq:27}`, `\label{eq:29}`)**:
@@ -66,7 +66,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.09209v1`):
+Anchored to `main.tex` (`arXiv:2306.09209v2`):
 - `\label{eq:27}` (lines 306–312): `twoUserSocialWelfare`, `twoUserDegradedSocialWelfare`,
   `productSocialWelfare`, `twoUserSocialWelfareLog2`.
 - `\label{eq:28}` (lines 313–318): `bayesianEquilibriumSet`, `priceOfAnarchy`, `bePriceOfAnarchy`,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ricardo Gutiérrez, Adrián Canella-Ortiz,
    Carlos Pérez-Espigares, "Finding the effective dynamics to make rare events typical in
-   chaotic maps", arXiv:2304.13754 (v1), https://arxiv.org/abs/2304.13754v1, DOI:
+   chaotic maps", arXiv:2304.13754 (v3), https://arxiv.org/abs/2304.13754v3, DOI:
    https://doi.org/10.1103/PhysRevLett.131.227201. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -30,7 +30,7 @@ piecewise-linear SCGF $\theta(s) = \max(-2(s + 1)\log 2, -s \log 2)$ with its fi
 kink at $s_0 = -2$, and linear Legendre rate function $I(a) = 2(a - \log 2)$ on
 $[\log 2, \log 4]$ of `Dynamics.fullLogisticMap` from Ricardo Gutiérrez, Adrián Canella-Ortiz,
 and Carlos Pérez-Espigares, *Finding the effective dynamics to make rare events typical in chaotic
-maps* (`arXiv:2304.13754v1`), under standard Lean axioms.
+maps* (`arXiv:2304.13754v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ maps* (`arXiv:2304.13754v1`), under standard Lean axioms.
 ## Source correspondence
 
 * Main text lines 125–129 and Fig. 3 in
-  `LDs_chaotic_arXiv_vdef.tex` (`arXiv:2304.13754v1`).
+  `LDs_chaotic_arXiv_vdef.tex` (`arXiv:2304.13754v3`).
 
 ## Formalization Notes
 

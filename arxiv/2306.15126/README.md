@@ -1,8 +1,10 @@
-# Koopman Embedding and Super-Linearization Counterexamples with Isolated Equilibria (`arXiv:2306.15126v1`)
+# Koopman Embedding and Super-Linearization Counterexamples with Isolated Equilibria (`arXiv:2306.15126v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete `sorry`-free Lean 4 formalization of Philip Arathoon and Matthew D. Kvalheim,
 *Koopman Embedding and Super-Linearization Counterexamples with Isolated Equilibria*,
-`arXiv:2306.15126v1` (`2023-06-26`, compiled source `bridge.tex`,
+`arXiv:2306.15126v2` (`2023-06-26`, compiled source `bridge.tex`,
 lines 138–384; no external figure files are included in the source archive). All theorems are
 proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -10,7 +12,7 @@ proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`
 
 No mathematical statement discrepancies or formalization notes were required when formalizing Philip Arathoon
 and Matthew D. Kvalheim, *Koopman Embedding and Super-Linearization Counterexamples with Isolated
-Equilibria*, `arXiv:2306.15126v1` (`2023-06-26`, compiled source
+Equilibria*, `arXiv:2306.15126v2` (`2023-06-26`, compiled source
 `bridge.tex`, lines 138–384). Every proposition, theorem, example,
 and remark in the compiled source holds verbatim as formalized.
 
@@ -34,7 +36,7 @@ and remark in the compiled source holds verbatim as formalized.
 - **Title**: *Koopman Embedding and Super-Linearization Counterexamples with Isolated Equilibria*
 - **Author(s)**: Philip Arathoon, Matthew D. Kvalheim
 - **Copyright**: Copyright © 2023 Philip Arathoon, Matthew D. Kvalheim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.15126 (`arXiv:2306.15126v1`); arXiv math.DS (2023)
+- **Source**: https://arxiv.org/abs/2306.15126 (`arXiv:2306.15126v2`); arXiv math.DS (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -48,7 +50,7 @@ and remark in the compiled source holds verbatim as formalized.
 ## Mathematical Scope
 
 This formalization covers every definition, proposition, theorem, example, and remark in
-`arXiv:2306.15126v1`:
+`arXiv:2306.15126v2`:
 
 1. **Linearizing, super-linearizing, and graphlike embeddings & Koopman eigenfunctions**
    (general foundations in `PaperLib.Dynamics.Flow.{KoopmanLinearization,KoopmanObstructions,GraphlikeEmbedding,PolynomialTaming}`):

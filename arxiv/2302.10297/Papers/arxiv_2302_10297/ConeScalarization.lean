@@ -31,11 +31,11 @@ subdifferential scalarization results from Section 2 of Moustaid, Laghdir, Dali,
   `vecEpigraph`, `IsVecProper`, `IsConeEpiClosed`, `vecScalarize`, `IsStrictStarConeLsc`,
   `IsConeConvex`, `IsConeMonotone`, `vecComp`, `vecIndicator`, `isConeConvex_vecComp`,
   `vecScalarize_vecIndicator`, `isConeConvex_vecIndicator`.
-* Henig efficiency and subdifferential (`\label{der}`): `IsHenigProperlyEfficient`,
+* Henig efficiency and subdifferential (Definition 1): `IsHenigProperlyEfficient`,
   `henigEfficientSet`, `henigSubdifferential`,
   `mem_henigEfficientSet_univ_iff_zero_mem_henigSubdifferential`,
   `isHenigProperlyEfficient_iff_zero_mem_henigSubdifferential_add_vecIndicator`.
-* Scalarization (`\label{scalarization}`): `henigSubdifferential_eq_biUnion_strictDualCone`.
+* Scalarization (Theorem 4): `henigSubdifferential_eq_biUnion_strictDualCone`.
 
 ## Source correspondence
 
@@ -43,9 +43,9 @@ Read against `Sequential_Henig_proper_optimality_conditions__1_.tex`
 (`arXiv:2302.10297v1`):
 * Section 2 preliminaries (lines 149–183): cone orders, `WithTop Z` operations, and composition
   convexity (`isConeConvex_vecComp`).
-* Definition 1 (`\label{der}`, lines 187–198) and vector indicator (lines 211–222):
+* Definition 1 (lines 187–198) and vector indicator (lines 211–222):
   `IsHenigProperlyEfficient`, `henigEfficientSet`, `henigSubdifferential`, and optimality bridges.
-* Theorem 4 (`\label{scalarization}`, lines 255–258):
+* Theorem 4 (lines 255–258):
   `henigSubdifferential_eq_biUnion_strictDualCone`.
 -/
 
@@ -554,7 +554,7 @@ section HenigEfficiency
 variable {X : Type u} {Z : Type w}
 variable [AddCommGroup Z] [Module ℝ Z] [TopologicalSpace Z]
 
-/-- Definition 1 (`\label{der}`, lines 187–190): `xBar ∈ C` is a *Henig properly efficient
+/-- Definition 1 (lines 187–190): `xBar ∈ C` is a *Henig properly efficient
 solution* of `min_{x ∈ C} f(x)` if there exists a proper pointed cone `KHat ≠ Set.univ` with
 `K \ {0} ⊆ interior KHat` such that no `x ∈ C` satisfies `f x ⪇_{KHat} f xBar`. -/
 def IsHenigProperlyEfficient (K : PointedCone ℝ Z) (f : X → WithTop Z)
@@ -781,7 +781,7 @@ private lemma convex_sublevelOffset {X : Type u} [AddCommGroup X] [Module ℝ X]
     rw [hident]
     exact K.add_mem (K.add_mem (K.smul_mem ha hle₁) (K.smul_mem hb hle₂)) hcomb
 
-/-- Theorem 4 (`\label{scalarization}`, lines 255–258): for a nontrivial cone `K`, a `K`-convex
+/-- Theorem 4 (lines 255–258): for a nontrivial cone `K`, a `K`-convex
 mapping `f : X → WithTop Z`, and `xBar ∈ vecDom f`, the Henig proper subdifferential equals
 the union over `zStar ∈ strictDualCone K` of operators `A` whose scalarization `zStar ∘ A`
 belongs to the convex subdifferential `∂(zStar ∘ f)(xBar)`. -/

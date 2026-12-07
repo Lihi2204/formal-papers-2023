@@ -55,7 +55,7 @@ All declarations below reside in `namespace Papers.«arxiv-2310.19370»`:
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 4:
+`arXiv:2310.19370v2`, Section 4:
 
 * Section 4, Lemma 4.7 (`\label{lem4.13}`):
   `quaternionGroupTwo_card_xa_zero_two_four_eq_two`,
@@ -133,7 +133,7 @@ theorem not_exists_disconnected_cubic_genCayleyGraph_quaternionGroup_two :
   exact hNotConn
     (connected_and_isIntegral_of_cubic_genCayleyGraph_quaternionGroup_two α S hα hS hReg).1
 
-/-- Literal refutation of Lemma 4.7 (`arXiv:2310.19370v1`, `\label{lem4.13}`): the universal
+/-- Literal refutation of Lemma 4.7 (`arXiv:2310.19370v2`, `\label{lem4.13}`): the universal
 claim over all `n ≥ 2` fails at `n = 2`. -/
 theorem not_lemma_4_7_literal :
     ¬ ∀ (n : ℕ) [NeZero n], 2 ≤ n →

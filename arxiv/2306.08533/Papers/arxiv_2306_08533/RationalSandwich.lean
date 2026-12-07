@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong-fu Chou, "Early-Stopped Technique for
-   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v1),
+   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v4),
    https://arxiv.org/abs/2306.08533. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Positivity
 This module formalizes computable scaled natural-number base-4 exponentiation sandwich evaluators
 and their real-arithmetic soundness proofs, used to certify the numerical malfunction bounds in
 Hong-fu Chou, *Early-Stopped Technique for BCH Decoding Algorithm Under Tolerant Fault
-Probability* (`arXiv:2306.08533v1`), under standard Lean axioms.
+Probability* (`arXiv:2306.08533v4`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Probability* (`arXiv:2306.08533v1`), under standard Lean axioms.
 ## Source correspondence
 
 Supports the verified numerical evaluations in `esbm010821.tex`
-(`arXiv:2306.08533v1`), Section 4 (lines 188–220).
+(`arXiv:2306.08533v4`), Section 4 (lines 188–220).
 
 ## Formalization Notes
 

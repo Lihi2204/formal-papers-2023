@@ -32,7 +32,7 @@ Formalizes the reusable uniform-slot dyadic core hypernetwork API, the shared tr
 auxiliary nonlinearity and its universal cubic Vandermonde splitting law, and the exact locally
 asymptotically stable synchronous and reluctant branches of the five-node trigonometric-quadratic
 system from Section 2 of Sören von der Gracht, Eddie Nijholt, and Bob Rink, *Higher order
-interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v2`), under standard Lean
+interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v3`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -61,13 +61,13 @@ axioms.
 
 ## Source correspondence
 
-- Section 2 trigonometric-quadratic five-node realization (`arXiv:2311.17186v2`, `main.tex`
+- Section 2 trigonometric-quadratic five-node realization (`arXiv:2311.17186v3`, `main.tex`
   lines 301–336): `Hypernetwork.firstExPlotG`, `Hypernetwork.trigKernel`,
   `Hypernetwork.trigPairAuxResponse`, `Hypernetwork.firstExPlotField`,
   `Hypernetwork.isAsympStableEquilibrium_firstExPlotSyncBranch`,
   `Hypernetwork.isAsympStableEquilibrium_firstExPlotReluctantBranch`,
   `Hypernetwork.firstExPlotReluctantBranch_asymptotics`.
-- Section 5 shared trigonometric auxiliary nonlinearity (`arXiv:2311.17186v2`, `main.tex` lines
+- Section 5 shared trigonometric auxiliary nonlinearity (`arXiv:2311.17186v3`, `main.tex` lines
   818–825):
   `Hypernetwork.trigKernel_eq_sqrt_two_mul_sin`, `Hypernetwork.trigSliceAuxResponse`,
   `Hypernetwork.isAsympStableEquilibrium_augParamScalarField_trigSliceAuxResponse_iff`,

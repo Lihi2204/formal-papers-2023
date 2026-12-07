@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Parzer, Peter Filzmoser, Laura
    Vana-Gür, "Sparse Data-Driven Random Projection in Regression for High-Dimensional Data",
-   arXiv:2312.00130 (v1), https://arxiv.org/abs/2312.00130, DOI:
+   arXiv:2312.00130 (v2), https://arxiv.org/abs/2312.00130, DOI:
    https://doi.org/10.52933/jdssv.v5i5.138. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,12 +24,12 @@ import Mathlib.Probability.Independence.Integration
 import TauCeti.Probability.Distributions.Gaussian.Affine
 
 /-!
-# Wishart Prediction Risk, Schur Decomposition, and MSPE Bounds (`arXiv:2312.00130v1`)
+# Wishart Prediction Risk, Schur Decomposition, and MSPE Bounds (`arXiv:2312.00130v2`)
 
 Wishart and Inverse-Wishart trace expectations, Gaussian orthogonal Schur decomposition,
 unconditional MSPE decomposition, exact zero-bias for row-space projections, Rayleigh lower bound,
 and spectral-norm upper bound for projected OLS in *Sparse Data-Driven Random Projection in
-Regression for High-Dimensional Data* (Parzer, Filzmoser, Vana-Gür, `arXiv:2312.00130v1`).
+Regression for High-Dimensional Data* (Parzer, Filzmoser, Vana-Gür, `arXiv:2312.00130v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Regression for High-Dimensional Data* (Parzer, Filzmoser, Vana-Gür, `arXiv:2312
 
 ## Source correspondence
 
-From `ArxivParzerSPAR.tex` (`arXiv:2312.00130v1`), Appendix A
+From `ArxivParzerSPAR.tex` (`arXiv:2312.00130v2`), Appendix A
 (`Proof of Theorem 1`) and Remark 2 item 1.
 
 ## Formalization Notes

@@ -8,8 +8,12 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2303_15478.FloorGenerating
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import PaperLib.Data.Int.Lucas
 
+import Papers.arxiv_2303_15478.FloorGenerating
 import PaperLib.NumberTheory.LucasLehmer.LucasNumber
 
 /-!

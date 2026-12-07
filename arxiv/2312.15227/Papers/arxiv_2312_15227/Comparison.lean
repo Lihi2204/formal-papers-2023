@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aled Williams, Daiki Haijima, "Considering
-   a Classical Upper Bound on the Frobenius Number", arXiv:2312.15227 (v1),
+   a Classical Upper Bound on the Frobenius Number", arXiv:2312.15227 (v2),
    https://arxiv.org/abs/2312.15227. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.IntervalCases
 
 /-!
-# Tightness Comparison of the Corrected and Original Bounds (`arXiv:2312.15227v1`, Section 4)
+# Tightness Comparison of the Corrected and Original Bounds (`arXiv:2312.15227v2`, Section 4)
 
 This module formalizes Section 4 of Williams & Haijima, *Considering a Classical Upper Bound on
-the Frobenius Number* (`arXiv:2312.15227v1`), under standard Lean axioms:
+the Frobenius Number* (`arXiv:2312.15227v2`), under standard Lean axioms:
 
 - the finite exception sets `sharper30Triples` (30 triples where $UB_2 \le UB_1$) and
   `strictSharper29Triples` (29 triples where $UB_2 < UB_1$, excluding the equality triple
@@ -44,7 +44,7 @@ open Finset
 /-! ### 1. The 30-Triple and 29-Triple Exception Sets -/
 
 /-- The 30 pairwise coprime triples $(a_1, a_2, a_3)$ with $0 < a_1 < a_2 < a_3$ satisfying
-$UB_2(a_1, a_2, a_3) \le UB_1(a_1, a_2, a_3)$ (Theorem 3 of `arXiv:2312.15227v1`). -/
+$UB_2(a_1, a_2, a_3) \le UB_1(a_1, a_2, a_3)$ (Theorem 3 of `arXiv:2312.15227v2`). -/
 def sharper30Triples : Finset (ℕ × ℕ × ℕ) :=
   {(1, 2, 3), (1, 2, 5), (1, 2, 7), (1, 2, 9), (1, 2, 11), (1, 2, 13), (1, 2, 15),
    (1, 2, 17), (1, 2, 19), (1, 2, 21), (1, 2, 23), (1, 2, 25),
@@ -186,7 +186,7 @@ private theorem mem_sharper30Triples_bounds :
 
 /-- Exact classification of $UB_2(a_1, a_2, a_3) \le UB_1(a_1, a_2, a_3)$ for pairwise coprime
 positive integers with $0 < a_1 < a_2 < a_3$: the inequality holds if and only if
-$(a_1, a_2, a_3)$ belongs to `sharper30Triples` (Theorem 3 of `arXiv:2312.15227v1`). -/
+$(a_1, a_2, a_3)$ belongs to `sharper30Triples` (Theorem 3 of `arXiv:2312.15227v2`). -/
 theorem ub2Triple_le_ub1Triple_iff_mem_sharper30 {a₁ a₂ a₃ : ℕ}
     (ha₁ : 0 < a₁) (h12 : a₁ < a₂) (h23 : a₂ < a₃)
     (h12c : Nat.Coprime a₁ a₂) (h13c : Nat.Coprime a₁ a₃) (h23c : Nat.Coprime a₂ a₃) :
@@ -323,7 +323,7 @@ theorem ub2_lt_ub1_iff_of_monotone {n : ℕ} (hn : 3 ≤ n) {a : Fin n → ℕ}
     rw [ub2_lt_ub1_iff_of_lt_first_two hn ha hmono hlt]
     exact ⟨Or.inr, fun h ↦ h.resolve_left hnot11⟩
 
-/-- **Theorem 3** (`UB2_vs_UB1_Finite_Cases`, Section 4 of `arXiv:2312.15227v1`, repaired with
+/-- **Theorem 3** (`UB2_vs_UB1_Finite_Cases`, Section 4 of `arXiv:2312.15227v2`, repaired with
 $a_1 < a_2$): for any pairwise coprime monotone vector $\mathbf{a}$ of length $n \ge 3$ with
 $a_1 < a_2$, both $F(\mathbf{a}) \le UB_1(\mathbf{a})$ and $F(\mathbf{a}) \le UB_2(\mathbf{a})$
 hold; $UB_2(\mathbf{a}) \le UB_1(\mathbf{a})$ holds if and only if

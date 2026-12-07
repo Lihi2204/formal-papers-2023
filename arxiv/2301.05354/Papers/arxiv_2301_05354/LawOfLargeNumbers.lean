@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinpeng Li, Yue Liu, Jiaquan Lu, "Maximum
    Likelihood Estimation for Maximal Distribution under Sublinear Expectation",
-   arXiv:2301.05354, https://arxiv.org/abs/2301.05354. Original paper copyright (c) 2023 the
+   arXiv:2301.05354v1, https://arxiv.org/abs/2301.05354. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.Lipschitz
 
 This module formalizes Section 2 (Remarks 2.3, 2.6, 2.8, Theorem 2.10, and Remark 2.11) of
 Xinpeng Li, Yue Liu, and Jiaquan Lu, *Maximum Likelihood Estimation for Maximal Distribution
-under Sublinear Expectation* (`arXiv:2301.05354`), proved under standard Lean axioms.
+under Sublinear Expectation* (`arXiv:2301.05354v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -252,13 +252,22 @@ theorem exists_same_cdfCapacity_ne_sublinearDist :
     ∃ (𝓟₁ 𝓟₂ : Set (Measure ℝ)),
       𝓟₁.Nonempty ∧ 𝓟₂.Nonempty ∧
       (∀ P ∈ 𝓟₁, IsProbabilityMeasure P) ∧ (∀ P ∈ 𝓟₂, IsProbabilityMeasure P) ∧
+      (∀ P ∈ 𝓟₁, Integrable (id : ℝ → ℝ) P) ∧ (∀ P ∈ 𝓟₂, Integrable (id : ℝ → ℝ) P) ∧
+      BddAbove ((fun P : Measure ℝ ↦ ∫ ω, (id : ℝ → ℝ) ω ∂P) '' 𝓟₁) ∧
+      BddAbove ((fun P : Measure ℝ ↦ ∫ ω, (id : ℝ → ℝ) ω ∂P) '' 𝓟₂) ∧
       (∀ x : ℝ, upperProb 𝓟₁ {ω : ℝ | ω ≤ x} = upperProb 𝓟₂ {ω : ℝ | ω ≤ x}) ∧
       upperExpectation 𝓟₁ (id : ℝ → ℝ) ≠ upperExpectation 𝓟₂ (id : ℝ → ℝ) := by
   refine ⟨{Measure.dirac (0 : ℝ), Measure.dirac 1},
     {Measure.dirac (0 : ℝ), Measure.dirac 2},
-    ⟨Measure.dirac 0, Or.inl rfl⟩, ⟨Measure.dirac 0, Or.inl rfl⟩, ?_, ?_, ?_, ?_⟩
+    ⟨Measure.dirac 0, Or.inl rfl⟩, ⟨Measure.dirac 0, Or.inl rfl⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro P (rfl | rfl) <;> infer_instance
   · rintro P (rfl | rfl) <;> infer_instance
+  · rintro P (rfl | rfl) <;> exact integrable_dirac (by norm_num)
+  · rintro P (rfl | rfl) <;> exact integrable_dirac (by norm_num)
+  · refine ⟨1, ?_⟩
+    rintro _ ⟨P, (rfl | rfl), rfl⟩ <;> simp
+  · refine ⟨2, ?_⟩
+    rintro _ ⟨P, (rfl | rfl), rfl⟩ <;> simp
   · intro x
     rw [upperProb_pair_dirac_zero 1 zero_le_one x, upperProb_pair_dirac_zero 2 (by norm_num) x]
   · rw [upperExpectation_pair_dirac_id 1 zero_le_one,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Peng Lin, Shaowei Cai, Mengchuan Zou, and Jinkun Lin, "New Characterizations and Efficient Local
-Search for General Integer Linear Programming", arXiv:2305.00188v1,
+Search for General Integer Linear Programming", arXiv:2305.00188v4,
 https://arxiv.org/abs/2305.00188. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes the three solver evaluation metrics in Section 7.1.4 of Lin, Cai, Zou, and
 Lin, *New Characterizations and Efficient Local Search for General Integer Linear Programming*
-(`arXiv:2305.00188v1`, `elsarticle-template-num-names.tex`, lines 764–797):
+(`arXiv:2305.00188v4`, `elsarticle-template-num-names.tex`, lines 764–797):
 
 1. **Feasible-instance count `#feas`** (`countFeasible`): the number of benchmark instances on which
    a solver finds a feasible solution within the time limit, bounded by `S.card`

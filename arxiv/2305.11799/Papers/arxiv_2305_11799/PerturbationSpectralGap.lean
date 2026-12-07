@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -41,7 +41,7 @@ orthogonal in `L²(Q)` to `{1, u₁, u₂}`.
 ## Source correspondence
 
 Rigorizes the spectral-gap step in Section 5 (`main.tex:960-1003`) of
-`main.tex` (`arXiv:2305.11799v1`).
+`main.tex` (`arXiv:2305.11799v4`).
 
 ## Formalization Notes
 

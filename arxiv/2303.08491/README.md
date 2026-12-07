@@ -1,5 +1,7 @@
 # Many subalgebras of $\mathcal{P}(\omega)/\mathit{fin}$ (`arXiv:2303.08491v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Klaas Pieter Hart, *Many subalgebras of
 $\mathcal{P}(\omega)/\mathit{fin}$*, `arXiv:2303.08491v4` (dated 2026-04-06 in
 `many-subalgebras.tex`; published in *Topology and its

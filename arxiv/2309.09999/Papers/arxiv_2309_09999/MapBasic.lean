@@ -33,18 +33,18 @@ Foundational combinatorial planar-map infrastructure for `arXiv:2309.09999v1` bu
 
 ## Main declarations
 
-* `Papers.«arxiv-2309.09999».toPlanarRotation`, `Papers.«arxiv-2309.09999».isMapPlanar`,
-  `Papers.«arxiv-2309.09999».isWagnerPlanar`, `Papers.«arxiv-2309.09999».not_sameFace_symm`
-* `Papers.«arxiv-2309.09999».IsMPG`, `Papers.«arxiv-2309.09999».IsSemiMPG`,
-  `Papers.«arxiv-2309.09999».IsExtremumNon4ColorableMPG`
-* `Papers.«arxiv-2309.09999».euler_formula`, `Papers.«arxiv-2309.09999».IsMPG.ncard_edgeSet_eq`,
-  `Papers.«arxiv-2309.09999».IsMPG.orbitCount_facePerm_eq`,
-  `Papers.«arxiv-2309.09999».isVertexConnected_three_of_isMPG`,
-  `Papers.«arxiv-2309.09999».three_le_degree_of_isMPG`,
-  `Papers.«arxiv-2309.09999».five_le_card_of_isExtremumNon4ColorableMPG`
+* `Papers.arxiv_2309_09999.toPlanarRotation`, `Papers.arxiv_2309_09999.isMapPlanar`,
+  `Papers.arxiv_2309_09999.isWagnerPlanar`, `Papers.arxiv_2309_09999.not_sameFace_symm`
+* `Papers.arxiv_2309_09999.IsMPG`, `Papers.arxiv_2309_09999.IsSemiMPG`,
+  `Papers.arxiv_2309_09999.IsExtremumNon4ColorableMPG`
+* `Papers.arxiv_2309_09999.euler_formula`, `Papers.arxiv_2309_09999.IsMPG.ncard_edgeSet_eq`,
+  `Papers.arxiv_2309_09999.IsMPG.orbitCount_facePerm_eq`,
+  `Papers.arxiv_2309_09999.isVertexConnected_three_of_isMPG`,
+  `Papers.arxiv_2309_09999.three_le_degree_of_isMPG`,
+  `Papers.arxiv_2309_09999.five_le_card_of_isExtremumNon4ColorableMPG`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_09999
 
@@ -67,7 +67,7 @@ private lemma minimalPeriod_permCongr {α β : Type*} (e : α ≃ β) (σ : Perm
   exact ⟨fun h ↦ e.injective (by simpa using h), fun h ↦ by simp [h]⟩
 
 /-- Converts a `SimpleGraph.PlanarMap G` into the equivalent `SimpleGraph.PlanarRotation G`. -/
-def toPlanarRotation {G : SimpleGraph V} (M : PlanarMap G) : PlanarRotation G where
+@[expose] def toPlanarRotation {G : SimpleGraph V} (M : PlanarMap G) : PlanarRotation G where
   rot := M.rot
   fst_rot := M.rot_fst
   sameCycle_of_fst_eq := M.sameCycle_of_fst_eq
@@ -189,20 +189,20 @@ variable {V W : Type*}
 
 /-- A combinatorial maximal planar graph (MPG) on `V`: a `2`-connected planar map on at least `3`
 vertices in which every face cycle has length `3`. -/
-def IsMPG {G : SimpleGraph V} (M : PlanarMap G) : Prop :=
+@[expose] def IsMPG {G : SimpleGraph V} (M : PlanarMap G) : Prop :=
   3 ≤ Nat.card V ∧ G.IsVertexConnected 2 ∧ ∀ d : G.Dart, Function.minimalPeriod M.facePerm d = 3
 
 /-- A combinatorial $n$-semi-MPG (One Piece) with outer boundary dart `d_out`: a `2`-connected
 planar map on at least `3` vertices whose outer face has length `n` and every other face has length
 `3`. -/
-def IsSemiMPG {G : SimpleGraph V} (M : PlanarMap G)
+@[expose] def IsSemiMPG {G : SimpleGraph V} (M : PlanarMap G)
     (d_out : G.Dart) (n : ℕ) : Prop :=
   3 ≤ Nat.card V ∧ G.IsVertexConnected 2 ∧ Function.minimalPeriod M.facePerm d_out = n ∧
     ∀ d : G.Dart, ¬ M.SameFace d d_out → Function.minimalPeriod M.facePerm d = 3
 
 /-- An extremum non-`4`-colorable MPG (`EP ∈ eMPGN4`): a non-`4`-colorable MPG such that every MPG
 on strictly fewer vertices is `4`-colorable. -/
-def IsExtremumNon4ColorableMPG {G : SimpleGraph V} (M : PlanarMap G) : Prop :=
+@[expose] def IsExtremumNon4ColorableMPG {G : SimpleGraph V} (M : PlanarMap G) : Prop :=
   IsMPG M ∧ ¬ G.Colorable 4 ∧
     ∀ ⦃n : ℕ⦄ ⦃H : SimpleGraph (Fin n)⦄ (MH : PlanarMap H),
       IsMPG MH → n < Nat.card V → H.Colorable 4

@@ -18,7 +18,7 @@ public import Papers.arxiv_2312_12011.Dissections
 Formalization of the infinite families modulo $8$ and $16$ for $\overline{OPT}(n)$ from
 Manjil P. Saikia, Abhishek Sarma, and James A. Sellers,
 *Arithmetic properties modulo powers of $2$ for overpartition $k$-tuples with odd parts*
-(`arXiv:2312.12011v1`, `main.tex`, Sections 2 and 4).
+(`arXiv:2312.12011v2`, `main.tex`, Sections 2 and 4).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ Manjil P. Saikia, Abhishek Sarma, and James A. Sellers,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.12011v1`):
+Corresponds to `main.tex` (`arXiv:2312.12011v2`):
 - Section 2 (`lines 213–232`):
   - `\label{thm:sellers-2}` (`lines 213–218`):
   `Papers.arxiv_2312_12011.oddOverpartitionTripleCount_two_pow_mul_eight_mul_add_five_mod_eight`.

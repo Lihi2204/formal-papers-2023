@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Wang, Guoce Xin, Yingrui Zhang,
-   "Inverting the General Order Sweep Map", arXiv:2307.15357v1, https://arxiv.org/abs/2307.15357v1.
+   "Inverting the General Order Sweep Map", arXiv:2307.15357v2, https://arxiv.org/abs/2307.15357v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Incomplete General Dyck Paths and Bijectivity of `sweep` and `osweep`
 
 Formalization of Section 5 of Ying Wang, Guoce Xin, and Yingrui Zhang,
-*"Inverting the General Order Sweep Map"* (`arXiv:2307.15357v1`), proved under standard Lean
+*"Inverting the General Order Sweep Map"* (`arXiv:2307.15357v2`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ axioms.
 
 ## Source correspondence
 
-- `arXiv:2307.15357v1` (`1_OrderSweepGeneral.tex`), Section 5 (`\label{s-apply}`,
+- `arXiv:2307.15357v2` (`1_OrderSweepGeneral.tex`), Section 5 (`\label{s-apply}`,
   lines 662--722) and Figure 8 (`X-SweepInterchargeGraph3.png`).
 
 ## Formalization Notes

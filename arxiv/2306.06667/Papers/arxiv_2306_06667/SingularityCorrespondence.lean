@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Doron Gepner,
    "Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of
-   the same weighted projective space", arXiv:2306.06667 (v1), https://arxiv.org/abs/2306.06667v1,
+   the same weighted projective space", arXiv:2306.06667 (v2), https://arxiv.org/abs/2306.06667v2,
    DOI: https://doi.org/10.1016/j.nuclphysb.2023.116313. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Basic
 /-!
 # Explicit Loop-to-Fermat Solutions and Suspended Calabi--Yau Hypersurfaces
 
-Formalization of Section 2 of Belavin and Gepner (`arXiv:2306.06667v1`, `main.tex:272-329`),
+Formalization of Section 2 of Belavin and Gepner (`arXiv:2306.06667v2`, `main.tex:272-329`),
 building on `Papers.arxiv_2306_06667.BivariateLoop`:
 1. Explicit bivariate loop-to-Fermat witnesses and uniqueness results for $n = 3, 4, 5$, the
    $n = 4$ erratum disproof and sharp repair, and the $n = 6$ counterexample to uniqueness.
@@ -56,7 +56,7 @@ building on `Papers.arxiv_2306_06667.BivariateLoop`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.06667v1`, Section 2, lines 272--329).
+- `main.tex` (`arXiv:2306.06667v2`, Section 2, lines 272--329).
 
 ## Formalization Notes
 

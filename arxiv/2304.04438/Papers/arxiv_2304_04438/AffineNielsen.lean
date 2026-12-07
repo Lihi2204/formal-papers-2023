@@ -27,16 +27,16 @@ Charlotte Deconinck and Karel Dekimpe, *Nielsen numbers of affine $n$-valued map
 1. **Lemma 6.2 & Remark 6.3** (`irreducible_affine_common_endomorphism`): for an irreducible affine
    $n$-valued map, all lift-factors share a single Lie-group endomorphism $\varphi_1 = \dots =
    \varphi_n$.
-2. **Lemma 6.4** (`bijective_mul_inv_of_det_one_sub_ne_zero`, `\label{psi bijective}`): if
+2. **Lemma 6.4** (`bijective_mul_inv_of_det_one_sub_ne_zero`): if
    $\det(I - \varphi_*) \neq 0$, then $x \mapsto \varphi(x) x^{-1}$ is bijective on $G$.
-3. **Lemma 6.5** (`exists_real_shift_ne_zero_on_intGrid`, `\label{epsilon}`), **Lemma 6.6**
-   (`exists_lieExp_right_shift_no_fixedPoints`, `\label{alpha for eig 1}`), **Theorem 6.7**
-   (`thm_nielsenNumber_eq_zero_of_det_eq_zero`, `\label{case 1}`), and **Remark 6.8**
+3. **Lemma 6.5** (`exists_real_shift_ne_zero_on_intGrid`), **Lemma 6.6**
+   (`exists_lieExp_right_shift_no_fixedPoints`), **Theorem 6.7**
+   (`thm_nielsenNumber_eq_zero_of_det_eq_zero`), and **Remark 6.8**
    (`reidemeisterNumber_eq_top_and_index_zero_of_det_eq_zero`).
 4. **Lemma 6.9** (`fixedPointClass_singleton_of_det_ne_zero`), **Lemma 6.10 & Remark 6.11**
    (`fixedPointClass_index_eq_sign_det_of_det_ne_zero`), and **Theorem 6.12**
-   (`thm_nielsenNumber_irreducible_of_det_ne_zero`, `\label{case 2}`).
-5. **Theorem 6.13** (`thm_main_affine_reidemeister_and_nielsen`, `\label{hoofdformule}`): for every
+   (`thm_nielsenNumber_irreducible_of_det_ne_zero`).
+5. **Theorem 6.13** (`thm_main_affine_reidemeister_and_nielsen`): for every
    affine $n$-valued map $f$ on $N \backslash G$ with basic lifting
    $\bar{f}^* = (g_1 \varphi_1, \dots, g_n \varphi_n)$,
    $$R(f) = \sum_{i=1}^n |\det(I - \varphi_{i*})|_\infty, \qquad
@@ -44,7 +44,7 @@ Charlotte Deconinck and Karel Dekimpe, *Nielsen numbers of affine $n$-valued map
    and $R(f) < \infty \implies R(f) = N(f)$.
 -/
 
-@[expose] public section
+public section
 
 open ContinuousMap ENNReal Filter Function Manifold Metric Set TopologicalSpace Topology
   PaperLib.Topology
@@ -61,6 +61,7 @@ section DescentAndPreliminaries
 $\forall \gamma \in N, \forall x \in G, (L(\gamma x)).\mathrm{proj} = (L(x)).\mathrm{proj}$ to a
 continuous $n$-valued map $f : N \backslash G \to D_n(N \backslash G)$ with
 $\mathrm{proj} \circ L = f \circ p$. -/
+@[expose]
 noncomputable def descendOrbitLift {G : Type*} [Group G] [TopologicalSpace G]
     (N : Subgroup G) {n : ℕ} (L : C(G, orbitConfigSpace (nilmanifoldProj N) n))
     (hinv : ∀ (γ : N) (x : G), (L (γ.1 * x)).proj = (L x).proj) :
@@ -134,6 +135,7 @@ theorem irreducible_affine_common_endomorphism {n : ℕ}
 /-- Canonical lifting of the Staecker irreducible component `irreducibleSubmap` showing that each
 irreducible component of an affine $n$-valued map is itself an affine $n_O$-valued map whose
 lift-factors all share the endomorphism $\varphi(O.\mathrm{out})$. -/
+@[expose]
 noncomputable def affineIrreducibleLift {n : ℕ}
     (f : nValuedMap (NilmanifoldSpace N) n)
     (F : C(G, orbitConfigSpace (nilmanifoldProj N) n))
@@ -165,7 +167,7 @@ theorem affineIrreducibleLift_proj {n : ℕ}
 
 end OrbitDecomposition
 
-/-- **Lemma 6.4** (`arXiv:2304.04438v1`, `\label{psi bijective}`, pp. 23–24): if $\varphi$ is a
+/-- **Lemma 6.4** (`arXiv:2304.04438v1`, pp. 23–24): if $\varphi$ is a
 continuous endomorphism of a connected, simply connected nilpotent Lie group $G$ whose differential
 $\varphi_*$ does not have eigenvalue $1$ ($\det(I - \varphi_*) \neq 0$), then
 $\psi : G \to G$, $x \mapsto \varphi(x) x^{-1}$ is bijective. -/
@@ -185,7 +187,7 @@ end DescentAndPreliminaries
 
 section EigenvalueOneCase
 
-/-- **Lemma 6.5** (`arXiv:2304.04438v1`, `\label{epsilon}`, p. 24): for any finite collection of
+/-- **Lemma 6.5** (`arXiv:2304.04438v1`, p. 24): for any finite collection of
 maps $h_i : \mathbb{R}^K \to \mathbb{R}$ ($i \in \mathrm{Fin}\,l$), there exists $\epsilon \in
 \mathbb{R}$ such that $h_i(z_1, \dots, z_K) + \epsilon \neq 0$ for all $i \in \mathrm{Fin}\,l$ and
 all $z \in \mathbb{Z}^K$. -/
@@ -324,7 +326,7 @@ variable {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
   [LieGroup (𝓡 d) ∞ G] [ConnectedSpace G] [SimplyConnectedSpace G] [Group.IsNilpotent G]
   (N : Subgroup G) [N.IsUniformLattice]
 
-/-- **Lemma 6.6** (`arXiv:2304.04438v1`, `\label{alpha for eig 1}`, pp. 24–26, in strong Lie-algebra
+/-- **Lemma 6.6** (`arXiv:2304.04438v1`, pp. 24–26, in strong Lie-algebra
 form): if $\varphi \in \mathrm{End}(G)$ is continuous with $\det(I - \varphi_*) = 0$ and
 $g_1, \dots, g_n \in G$, then there exists $w \in \mathfrak{g}$ (hence $\alpha = \exp(w) \in G$ with
 one-parameter subgroup $\alpha^t = \exp(t w)$) such that $g_k \varphi(x) \exp(w) \neq \gamma x$ for
@@ -600,7 +602,7 @@ variable {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
   [LieGroup (𝓡 d) ∞ G] [ConnectedSpace G] [SimplyConnectedSpace G] [Group.IsNilpotent G]
   (N : Subgroup G) [N.IsUniformLattice]
 
-/-- **Theorem 6.7** (`arXiv:2304.04438v1`, `\label{case 1}`, p. 26): if $f$ is an affine $n$-valued
+/-- **Theorem 6.7** (`arXiv:2304.04438v1`, p. 26): if $f$ is an affine $n$-valued
 map on $N \backslash G$ with basic lifting $\bar{f}^* = (g_1 \varphi, \dots, g_n \varphi)$ whose
 common endomorphism differential $\varphi_*$ has eigenvalue $1$ ($\det(I - \varphi_*) = 0$), then
 $f$ is homotopic to a fixed-point-free $n$-valued map and therefore $N(f) = 0$. -/
@@ -1083,7 +1085,7 @@ theorem fixedPointClass_index_eq_sign_det_of_det_ne_zero {n : ℕ}
   exact (Dynamics.multivaluedFixedPointIndex_fixedPointClass_of_singleton hp hX_anr f F hF γ i
     hx₀_fix hUG_open hx₀_UG).trans (hconj_G.trans (hanr_FE.trans (hdeg.trans (by rw [hdet_disp]))))
 
-/-- **Theorem 6.12** (`arXiv:2304.04438v1`, `\label{case 2}`, p. 28): if $f$ is an affine $n$-valued
+/-- **Theorem 6.12** (`arXiv:2304.04438v1`, p. 28): if $f$ is an affine $n$-valued
 map on $N \backslash G$ with basic lifting $\bar{f}^* = (g_1 \varphi, \dots, g_n \varphi)$ whose
 common endomorphism differential $\varphi_*$ does not have eigenvalue $1$ ($\det(I - \varphi_*) \neq
 0$), then $R(f) < \infty$, $N(f) = R(f)$, and
@@ -1139,7 +1141,7 @@ theorem thm_nielsenNumber_irreducible_of_det_ne_zero {n : ℕ}
 
 end NonEigenvalueOneCase
 
-/-! ### 4. Section 6.3: Main Theorem 6.13 (`\label{hoofdformule}`, `main.tex`, lines 1653–1674) -/
+/-! ### 4. Section 6.3: Main Theorem 6.13 (`main.tex`, lines 1653–1674) -/
 
 section MainTheorem
 
@@ -1148,7 +1150,7 @@ variable {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
   [LieGroup (𝓡 d) ∞ G] [ConnectedSpace G] [SimplyConnectedSpace G] [Group.IsNilpotent G]
   (N : Subgroup G) [N.IsUniformLattice]
 
-/-- **Theorem 6.13** (`arXiv:2304.04438v1`, `\label{hoofdformule}`, p. 28): for any affine
+/-- **Theorem 6.13** (`arXiv:2304.04438v1`, p. 28): for any affine
 $n$-valued map $f : N \backslash G \to D_n(N \backslash G)$ with basic lifting
 $\bar{f}^* = (g_1 \varphi_1, \dots, g_n \varphi_n)$ ($g_i \in G$, $\varphi_i \in \mathrm{End}(G)$
 continuous),

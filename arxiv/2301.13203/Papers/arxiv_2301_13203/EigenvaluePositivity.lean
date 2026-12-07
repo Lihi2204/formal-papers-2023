@@ -29,7 +29,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 
 Formalization of Section 4.1 and the opening of Section 4.2 (`main.tex`, lines 370--461) of Zhiqi
 Chen, Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
-(`arXiv:2301.13203v1`), proved in Lean with standard axioms.
+(`arXiv:2301.13203v3`), proved in Lean with standard axioms.
 
 ## Main declarations
 

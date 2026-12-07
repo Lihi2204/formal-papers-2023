@@ -58,7 +58,7 @@ All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2311.14176v1`), Sections 1.2–1.4
+* `main.tex` (`arXiv:2311.14176v2`), Sections 1.2–1.4
   (`eq:conv-qualitative`, `eq:wasserstein`, `eq:worst-case`, `eq:general-lb`, `eq:general-ub`,
   `eq:identity-l2`, `eq:infinitesimal-AL`, `eq:dir-form-trivial-lb`).
 

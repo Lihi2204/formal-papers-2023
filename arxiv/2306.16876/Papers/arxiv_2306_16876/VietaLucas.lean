@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shivani Aeri, Rakesh Kumar,
 Dumitru Baleanu, and Kottakkaran Sooppy Nisar, "Vieta-Lucas Wavelet based schemes
-for the numerical solution of the singular models", arXiv:2306.16876 (v1),
+for the numerical solution of the singular models", arXiv:2306.16876 (v2),
 https://arxiv.org/abs/2306.16876v1. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -104,7 +104,7 @@ shifted Vieta-Lucas polynomials on `[0, 2]` and their first-derivative orthogona
 
 ## Source correspondence
 
-* `arXiv:2306.16876v1` (`main.tex`):
+* `arXiv:2306.16876v2` (`main.tex`):
   - Section 2 (`\label{sec2}`, lines 112–279):
     - Definition 2.1 (lines 114–122): `eval_C_eq_two_mul_cos_arccos`,
       `abs_eval_C_le_two`, `two_lt_eval_C_of_two_lt`.

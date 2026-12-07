@@ -39,9 +39,9 @@ This module formalizes Section II of Supriyo Ghosh and Pijush K. Ghosh,
 4. Simultaneous eigenfunction ansatz $\psi(x, y) = \exp(\frac{i}{2}x(k - \gamma y))\phi(y)$ and
    exact reduction to the one-dimensional Schrödinger eigenvalue problem.
 5. Effective one-dimensional potential $V(y) = \beta(1 - \cosh(y + y_0)) - \lambda y^2$:
-   coercivity for $\beta < 0$, unboundedness below for $\beta \ge 0$, symmetric single-well vs.
-   double-well classification at $y_0 = 0$, and counterexamples to the unqualified parameter-region
-   claims for $\beta \ge 0$ and large shift $y_0$.
+   coercivity for $\beta < 0$, unboundedness below for $\beta \ge 0$, full single-well and
+   (symmetric and asymmetric) double-well classification for arbitrary shift $y_0 \in \mathbb{R}$,
+   and counterexamples to the unqualified parameter-region claims for $\beta \ge 0$ and large $y_0$.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -1107,12 +1107,17 @@ theorem twoParticlePotential_beta_pos_max_at_zero (y : ℝ) (hy : y ≠ 0) :
 
 /-- Counterexample in the $-2\lambda < \beta < 0$ parameter region with large shift
 (`λ = 1, β = -1, y₀ = 3`): despite satisfying $-2\lambda < \beta < 0$, the effective potential has
-a unique critical point and a unique global minimum rather than two localized minima. -/
+a unique critical point $y_*$, is strictly decreasing on $(-\infty, y_*]$ and strictly increasing
+on $[y_*, +\infty)$, and admits $y_*$ as its unique local and strict global minimum rather than
+two localized minima. -/
 theorem twoParticlePotential_large_shift_single_min :
     ∃! ystar : ℝ,
-      deriv (twoParticlePotential 1 (-1) 3) ystar = 0 ∧
-      ∀ y : ℝ, y ≠ ystar →
-        twoParticlePotential 1 (-1) 3 ystar < twoParticlePotential 1 (-1) 3 y := by
+      (∀ y : ℝ, deriv (twoParticlePotential 1 (-1) 3) y = 0 ↔ y = ystar) ∧
+      StrictAntiOn (twoParticlePotential 1 (-1) 3) (Set.Iic ystar) ∧
+      StrictMonoOn (twoParticlePotential 1 (-1) 3) (Set.Ici ystar) ∧
+      (∀ y : ℝ, y ≠ ystar →
+        twoParticlePotential 1 (-1) 3 ystar < twoParticlePotential 1 (-1) 3 y) ∧
+      (∀ y : ℝ, IsLocalMin (twoParticlePotential 1 (-1) 3) y → y = ystar) := by
   have he_gt : (2.71828 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
   have he_lt : Real.exp 1 < (2.719 : ℝ) := lt_trans Real.exp_one_lt_d9 (by norm_num)
   have hsinh3_gt : (10 : ℝ) < Real.sinh 3 := by
@@ -1264,14 +1269,19 @@ theorem twoParticlePotential_large_shift_single_min :
     strictMonoOn_of_deriv_pos (convex_Ici ystar) hV_diff.continuous.continuousOn fun y hy ↦ by
       rw [interior_Ici] at hy
       exact (hd_sign y).2 hy
-  refine ⟨ystar, ⟨hystar_eq, fun y hy ↦ ?_⟩, fun y' ⟨hy'eq, _⟩ ↦ ?_⟩
+  have hcrit : ∀ y : ℝ, deriv (twoParticlePotential 1 (-1) 3) y = 0 ↔ y = ystar := by
+    intro y
+    refine ⟨fun hy ↦ ?_, fun hy ↦ hy ▸ hystar_eq⟩
+    rcases lt_trichotomy y ystar with hlt | rfl | hgt
+    · exact False.elim ((hd_sign y).1 hlt |>.ne hy)
+    · rfl
+    · exact False.elim ((hd_sign y).2 hgt |>.ne' hy)
+  refine ⟨ystar, ⟨hcrit, hV_dec, hV_inc, fun y hy ↦ ?_, fun y hmin ↦ ?_⟩,
+    fun y' ⟨hy'crit, _⟩ ↦ (hcrit y').mp ((hy'crit y').mpr rfl)⟩
   · rcases lt_or_gt_of_ne hy with hlt | hgt
     · exact hV_dec hlt.le le_rfl hlt
     · exact hV_inc le_rfl hgt.le hgt
-  · rcases lt_trichotomy y' ystar with hlt | rfl | hgt
-    · exact False.elim ((hd_sign y').1 hlt |>.ne hy'eq)
-    · rfl
-    · exact False.elim ((hd_sign y').2 hgt |>.ne' hy'eq)
+  · exact (hcrit y).mp (hmin.deriv_eq_zero)
 
 end
 

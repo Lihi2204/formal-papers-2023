@@ -1,20 +1,22 @@
 # Defining Logical Systems via Algebraic Constraints on Proofs
 
-Lean 4 formalization of Alexander V. Gheorghiu and David J. Pym, *Defining Logical Systems via Algebraic Constraints on Proofs* (`arXiv:2301.02125v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Alexander V. Gheorghiu and David J. Pym, *Defining Logical Systems via Algebraic Constraints on Proofs* (`arXiv:2301.02125v3`).
 
 ## Source & Attribution
 
 - **Title**: *Defining Logical Systems via Algebraic Constraints on Proofs*
 - **Author(s)**: Alexander V. Gheorghiu, David J. Pym
 - **Copyright**: Copyright © 2023 Alexander V. Gheorghiu, David J. Pym (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.02125 (`arXiv:2301.02125v1`); *Journal of Logic and Computation* (2023).
+- **Source**: https://arxiv.org/abs/2301.02125 (`arXiv:2301.02125v3`); *Journal of Logic and Computation* (2023).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. Mathematical statements and proofs have been translated and formalized in Lean 4, with statement adjustments documented under `## Formalization Notes` below. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-All definitions, constructions, worked examples, lemmas, propositions, theorems, and corollaries of `arXiv:2301.02125v1` (Sections 2–7) are formalized inside `namespace Papers.arxiv_2301_02125` and verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or unproved conjecture hypotheses. Statement discrepancies in the source text and rule figures—including the one-shot instantiation restriction required for Proposition 7.7 adequacy/completeness—are documented with compiling counterexample witnesses and repaired theorems under `## Formalization Notes`.
+All definitions, constructions, worked examples, lemmas, propositions, theorems, and corollaries of `arXiv:2301.02125v3` (Sections 2–7) are formalized inside `namespace Papers.arxiv_2301_02125` and verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or unproved conjecture hypotheses. Statement discrepancies in the source text and rule figures—including the one-shot instantiation restriction required for Proposition 7.7 adequacy/completeness—are documented with compiling counterexample witnesses and repaired theorems under `## Formalization Notes`.
 
 ## Module Map
 
@@ -47,7 +49,7 @@ All definitions, constructions, worked examples, lemmas, propositions, theorems,
 
 ## Formalization Notes
 
-This section records compiled statement and rule-figure discrepancies noted while formalizing `arXiv:2301.02125v1`, together with the corresponding Lean counterexample witnesses and repaired formulations in `namespace Papers.arxiv_2301_02125`.
+This section records compiled statement and rule-figure discrepancies noted while formalizing `arXiv:2301.02125v3`, together with the corresponding Lean counterexample witnesses and repaired formulations in `namespace Papers.arxiv_2301_02125`.
 
 1. **Inline Boolean algebra commutativity equation (`main.tex`, Section 2.2, line 255)**
    - *Source text*: Lists `+`-commutativity as $a + b = b + c$ instead of $a + b = b + a$.

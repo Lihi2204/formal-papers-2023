@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anna Melnykova, Patricia Reynaud-Bouret,
    Adeline Samson, "Non-asymptotic statistical test of the diffusion coefficient of stochastic
-   differential equations", arXiv:2307.10888 (v1), https://arxiv.org/abs/2307.10888. Original
+   differential equations", arXiv:2307.10888 (v2), https://arxiv.org/abs/2307.10888. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,9 +29,9 @@ import TauCeti.Probability.Moments.Chebyshev
 import TauCeti.Probability.Moments.Variance
 
 /-!
-# Two-Dimensional Unknown Linear-Drift Tests (`arXiv:2307.10888v1`, Section 3.3)
+# Two-Dimensional Unknown Linear-Drift Tests (`arXiv:2307.10888v2`, Section 3.3)
 
-Formalization under standard Lean axioms of Section 3.3 of `arXiv:2307.10888v1`:
+Formalization under standard Lean axioms of Section 3.3 of `arXiv:2307.10888v2`:
 
 * Variational optimality and exact Gaussian distribution of the mean-square drift estimator
   `mseDriftEst2D` on the first `nₑ` increments.
@@ -52,7 +52,7 @@ Formalization under standard Lean axioms of Section 3.3 of `arXiv:2307.10888v1`:
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2307.10888v1`): Section 3.3 (L762–L826).
+* `main_arxiv.tex` (`arXiv:2307.10888v2`): Section 3.3 (L762–L826).
 
 ## Formalization notes
 

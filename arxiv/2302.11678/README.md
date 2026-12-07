@@ -1,5 +1,7 @@
 # A Note on Real Similarity to a Diagonal Dominant Matrix (`arXiv:2302.11678v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical definitions, lemmas, theorems,
 corollaries, remarks, and proofs of:
 
@@ -13,21 +15,7 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 definition, lemma, proposition, theorem, corollary, and remark in the compiled source is proved;
 the unrestricted fourth bullet of Theorem 2 (`Hurwitz.tex:330`) does not hold for $n \ge 3$ and is
 formally disproved by a $3 \times 3$ Hurwitz counterexample alongside a proof of the sharp $2 \times
-2$ impossibility result (see `## Refuted Key Results` and `## Formalization Notes`).
-
-## Refuted Key Results
-
-- **Theorem 2, Fourth Bullet (`Hurwitz.tex:330, 355-359`,
-  `arXiv:2302.11678v1`)**: The compiled statement claims that for every non-singular real matrix
-  $A \in \mathbb{R}^{n \times n}$ not covered by Bullets 1–3 (in particular, whenever $A$ has a
-  complex eigenvalue pair $\alpha \pm \beta i$ with $|\alpha| < |\beta|$), $A$ is not real similar
-  to any diagonally dominant real matrix. While this impossibility holds for $n = 2$
-  (`Papers.arxiv_2302_11678.thm_general_impossible_fin_two`), it is disproved for general $n$ by
-  `Papers.arxiv_2302_11678.disproof_thm_general_bullet4` via the $3 \times 3$ Hurwitz
-  counterexample `Papers.arxiv_2302_11678.counterexample_thm_general_bullet4_fin_three` (see
-  `## Formalization Notes`).
-  - Downstream results not formalized (depend on refuted Theorem 2, Fourth Bullet): None (Theorems
-    3–4 and Lemmas 5–6 are independent and formalized in full).
+2$ impossibility result (see `## Formalization Notes`).
 
 ## Module Map
 
@@ -124,6 +112,8 @@ formally disproved by a $3 \times 3$ Hurwitz counterexample alongside a proof of
      `Papers.arxiv_2302_11678.disproof_thm_general_bullet4`, and the sharp $2 \times 2$
      impossibility theorem is formalized as
      `Papers.arxiv_2302_11678.thm_general_impossible_fin_two`.
+   - **Downstream results**: None (Theorems 3–4 and Lemmas 5–6 are independent and formalized in
+     full).
 
 ## Source & Attribution
 

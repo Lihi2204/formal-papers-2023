@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 Formalizes Appendix B.3 (`lemma:betting-CI-3`), Theorem 1 (`prop:betting-CI-vs-EB-CI`), and the
 §2.1 first-order CI ordering chain (`=_γ`, `<_γ`, `≤_γ`) from Shekhar and Ramdas (2023,
-arXiv:2310.01547v1):
+arXiv:2310.01547v2):
 - Almost-sure finiteness of the band-enclosure threshold `fanThresholdTime`, inclusion
   `bettingCI ⊆ fanCI ⊆ bandCI`, and uniform quadratic approximation on `bandCI`
   (`lemma_betting_CI_3`, `lemma_betting_CI_3_trunc`).

@@ -1,5 +1,7 @@
 # Terahertz Multiple Access: A Deep Reinforcement Learning Controlled Multihop IRS Topology (`arXiv:2303.09476v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical system model, analytical derivations, linear-algebraic
 phase-alignment analysis, sum-rate upper bound, and complexity comparisons from `arXiv:2303.09476v1`
 inside `namespace Papers.arxiv_2303_09476`, verified with zero `sorry`s under standard Lean axioms

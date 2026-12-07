@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Armine Bagyan, Donald Richards, "Complete
    Asymptotic Expansions and the High-Dimensional Bingham Distributions", arXiv:2303.10290,
-   https://arxiv.org/abs/2303.10290v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2303.10290v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -44,7 +44,7 @@ high-dimensional Bingham normalizing constant and covariance expansion under sta
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.10290v1`), Appendix A.1 and Appendix A.3:
+- `main.tex` (`arXiv:2303.10290v2`), Appendix A.1 and Appendix A.3:
   `\label{eq_reznick_1}`–`\label{eq_Ck_bound_large_d}`, and
   `\label{eq_rk_bound_1}`–`\label{eq_rj_inequality}`.
 

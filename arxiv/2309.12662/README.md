@@ -1,5 +1,7 @@
 # Hausdorff Dimension of Exceptional Sets Arising in $\theta$-Expansions (`arXiv:2309.12662v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 During the formalization of Gabriela Ileana Sebe and Dan Lascu, *Hausdorff dimension of exceptional sets arising in $\theta$-expansions* (`arXiv:2309.12662v1`, `main.tex`), the following boundary and threshold discrepancies in compiled claims and proof steps were identified, verified via explicit counterexamples in Lean 4, and resolved in the formalized statements and proofs.

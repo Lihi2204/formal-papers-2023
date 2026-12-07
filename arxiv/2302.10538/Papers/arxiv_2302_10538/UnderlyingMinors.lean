@@ -21,35 +21,35 @@ import Mathlib.Data.Fintype.OfMap
 /-!
 # Minor Closure and Union Closure of Underlying Classes of $\mathcal{L}_t$ and $\mathcal{L}_t^+$
 
-This module establishes Lemma `lem:minor-closed` of
-`lasserre-arxiv.tex` (`arXiv:2302.10538`): for every $t \ge 1$, the
+This module establishes Lemma 4.9 (`lem:minor-closed`) of Section 4.2 of
+`final-theoretics.tex` (`arXiv:2302.10538v3`): for every $t \ge 1$, the
 classes of unlabelled simple graphs underlying $\mathcal{L}_t$ and $\mathcal{L}_t^+$ are both
 minor-closed (`SimpleGraph.IsMinorClosedPred`) and union-closed (`⊕g`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».disjoint_sum_series_atomicJ`: $(F_1 \cdot J \cdot F_2)$ realizes
+* `Papers.arxiv_2302_10538.disjoint_sum_series_atomicJ`: $(F_1 \cdot J \cdot F_2)$ realizes
   the disjoint union `F₁.toSimpleGraph ⊕g F₂.toSimpleGraph`.
-* `Papers.«arxiv-2302.10538».underlyingLasserre_of_isMinor`,
-  `Papers.«arxiv-2302.10538».underlyingLasserrePlus_of_isMinor`,
-  `Papers.«arxiv-2302.10538».isMinorClosedPred_underlyingLasserre`,
-  `Papers.«arxiv-2302.10538».isMinorClosedPred_underlyingLasserrePlus`: minor-closedness of
+* `Papers.arxiv_2302_10538.underlyingLasserre_of_isMinor`,
+  `Papers.arxiv_2302_10538.underlyingLasserrePlus_of_isMinor`,
+  `Papers.arxiv_2302_10538.isMinorClosedPred_underlyingLasserre`,
+  `Papers.arxiv_2302_10538.isMinorClosedPred_underlyingLasserrePlus`: minor-closedness of
   underlying simple graph classes.
-* `Papers.«arxiv-2302.10538».underlyingLasserre_sum`,
-  `Papers.«arxiv-2302.10538».underlyingLasserrePlus_sum`: union-closedness under disjoint graph
+* `Papers.arxiv_2302_10538.underlyingLasserre_sum`,
+  `Papers.arxiv_2302_10538.underlyingLasserrePlus_sum`: union-closedness under disjoint graph
   sums.
 
 ## Source correspondence
 
-Corresponds to Section 4.1 (`lem:minor-closed`) and Appendix `app:minors` (`lem:minor-closed`
-proof) of `lasserre-arxiv.tex` (`arXiv:2302.10538`).
+Corresponds to Section 4.2 (Lemma 4.9 / `lem:minor-closed`) of `final-theoretics.tex`
+(`arXiv:2302.10538v3`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 

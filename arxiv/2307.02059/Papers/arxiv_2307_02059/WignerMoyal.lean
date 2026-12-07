@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fattah Sakuldee, Behnam Tonekaboni, "Noise
-   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v1),
-   https://arxiv.org/abs/2307.02059v1. Original paper copyright (c) 2023 the author(s), licensed
+   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v4),
+   https://arxiv.org/abs/2307.02059v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Papers.arxiv_2307_02059.WignerGaussians
 # Moyal Trace Identity on Trace-Class Operators and General Wigner Normalization
 
 Extension of the Wigner representation from `Wigner.lean` to the full `L²(ℝ²)` Moyal trace
-identity and general phase-space normalization (`main.tex:115, 123–125`) for `arXiv:2307.02059v1`:
+identity and general phase-space normalization (`main.tex:115, 123–125`) for `arXiv:2307.02059v4`:
 
 * Rank-one Moyal inner product via Gabor STFT Plancherel orthogonality (`moyal_rankOne`).
 * `L²(ℝ²)` membership `wignerOp_memLp_two` for every trace-class operator `ρ` and closed-graph

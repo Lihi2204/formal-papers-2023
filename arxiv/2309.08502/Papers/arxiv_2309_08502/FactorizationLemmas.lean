@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes under standard Lean axioms the polynomial factorization and prime-power
 divisibility lemmas of Section 2 of Jitender Singh and Sanjeev Kumar, *Irreducibility via location
-of zeros* (`arXiv:2309.08502v1`), together with the reciprocal-polynomial equivalence between the
+of zeros* (`arXiv:2309.08502v2`), together with the reciprocal-polynomial equivalence between the
 Singh–Kumar divisibility criteria and the leading-coefficient criterion of Bonciocat, Bugeaud,
 Cipu, and Mignotte, as well as a concrete counterexample showing sharpness of the full prime-power
 divisibility hypothesis on intermediate coefficients.

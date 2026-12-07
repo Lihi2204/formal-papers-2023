@@ -1,5 +1,7 @@
 # Orthogonality of the Big $-1$ Jacobi Polynomials for Non-Standard Parameters (`arXiv:2308.13583v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Orthogonality of the big $-1$ Jacobi polynomials for non-standard parameters*

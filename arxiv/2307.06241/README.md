@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.06241v1`: New Three and Four-Dimensional Toric and Burst-Error-Correcting Quantum Codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Cibele Cristina Trinca, Reginaldo Palazzo Jr., Ricardo Augusto Watanabe, Clarice Dias de Albuquerque, José Carmelo Interlando, and Antônio Aparecido de Andrade, *New Three and Four-Dimensional Toric and Burst-Error-Correcting Quantum Codes* (`arXiv:2307.06241v1`), **proved strictly under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external axiom assumptions.
 
 ## Source & Attribution

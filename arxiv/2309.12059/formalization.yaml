@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2309_12059"
-  description: "Lean 4 formalization of \"A Dichotomy in the Complexity of Consistent Query Answering for Two Atom Queries With Self-Join\" (arXiv:2309.12059v1)."
+  description: "Lean 4 formalization of \"A Dichotomy in the Complexity of Consistent Query Answering for Two Atom Queries With Self-Join\" (arXiv:2309.12059v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,10 +22,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2309.12059v1"
+    url: "https://arxiv.org/abs/2309.12059v2"
     source_category: "arxiv"
     arxiv: "2309.12059"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1145/3651137"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

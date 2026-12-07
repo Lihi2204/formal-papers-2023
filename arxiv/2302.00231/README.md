@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2302.00231`: *Projection constants for spaces of Dirichlet polynomials*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of Andreas Defant, Daniel
 Galicer, Martín Mansilla, Mieczysław Mastyło, and Santiago Muro, *Projection constants for spaces of
 Dirichlet polynomials* (`main.tex`, `arXiv:2302.00231v2`, DOI:
@@ -294,10 +296,10 @@ Bombieri–Bourgain remainder claim (see `## Formalization Notes`).
      \sqrt{\log x \log\log x} \to 1 / \sqrt{2}$.
    - `ShellReciprocalMoments`, `ShellReciprocalLower`, `SmoothRoughEnergy`, `HomogeneousLower`, and
      `AsymptoticPillars`: Bondarenko–Seip homogeneous Steinhaus lower bound and uniform synthesis
-     up to $\frac{\log\log x}{2 e}$ under standard Lean axioms, plus under standard Lean axioms re-exports of
-     Selberg's uniform shell bounds, the DFOOS full-interval asymptotic, and
-     Balasubramanian–Calado–Queffélec's homogeneous Sidon bounds, alongside Harper's full-interval
-     first-moment pillar.
+     up to $\frac{\log\log x}{2 e}$ under standard Lean axioms, together with re-exports (also
+     proved under standard Lean axioms) of Selberg's uniform shell bounds, the DFOOS full-interval
+     asymptotic, and Balasubramanian–Calado–Queffélec's homogeneous Sidon bounds, alongside
+     Harper's full-interval first-moment pillar.
 
 ### Paper Modules (`Papers/arxiv_2302_00231/`)
 
@@ -305,7 +307,7 @@ All declarations in the paper modules reside in `namespace Papers.arxiv_2302_002
 
 | Module | Scope (`main.tex`) | Lines |
 |:--- |:--- | ---: |
-| `Papers/arxiv_2302_00231/TrigonometricPolynomials.lean` | Sections 1.1 & 2 (Eq. (4) through Corollary 2.11) | 707 |
+| `Papers/arxiv_2302_00231/TrigonometricPolynomials.lean` | Sections 1.1 & 2 (Eq. (4) through Corollary 2.11) | 709 |
 | `Papers/arxiv_2302_00231/DirichletPolynomials.lean` | Introduction (supremum-norm identity) & Section 3 (Bohr's vision, Cases I–III) | 962 |
 | `Papers/arxiv_2302_00231/SidonConstants.lean` | Section 4 (univariate, polytorus, and Dirichlet Sidon comparisons) | 531 |
 

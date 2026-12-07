@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gioni Mexi, Somayeh Shamsi, Mathieu
    Besançon, Pierre Le Bodic, "Probabilistic Lookahead Strong Branching via a Stochastic
-   Abstract Branching Model", arXiv:2312.07041, https://arxiv.org/abs/2312.07041v1. Original paper
+   Abstract Branching Model", arXiv:2312.07041, https://arxiv.org/abs/2312.07041v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Pareto.Basic
 
 This module formalizes the zero-inflated dual gain distribution model and the classification of
 candidate continuous distribution families from Section 5 of Mexi, Shamsi, Besançon, and Le Bodic
-(`arXiv:2312.07041v1`).
+(`arXiv:2312.07041v4`).
 
 To capture both frequent zero dual gains (when branching leaves the linear-programming optimum on
 the current optimal face) and strictly positive dual gains capable of exceeding the incumbent
@@ -70,7 +70,7 @@ continuous distribution `D` supported on `[0, ∞)`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2312.07041v1`, Section 5 ("The Geometric Mean
+Corresponds to `arXiv:2312.07041v4`, Section 5 ("The Geometric Mean
 of Dual Gains Follows a Mixed Distribution"):
 - Mixed continuous-discrete cumulative distribution equation `P[G ≤ g] = p₀ + (1 - p₀) F_D(g; θ)`
   and zero-atom structure: `zeroInflatedGainLaw`, `cdf_zeroInflatedGainLaw`,

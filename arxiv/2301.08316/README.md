@@ -1,5 +1,7 @@
 # Convergence Analysis of a Krylov Subspace Spectral Method for the 1-D Wave Equation (`arXiv:2301.08316v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of the Section 3 stability, consistency, and convergence analysis and Section 4.4 non-bandlimited stability theorem for the two-node block Krylov subspace spectral (KSS) method with prescribed Gauss quadrature nodes applied to the 1-D periodic wave equation in an inhomogeneous medium.
 
 ## Source & Attribution

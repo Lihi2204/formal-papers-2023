@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Order.Antisymmetrization
 # Directed Colimits of Doctrines
 
 This module formalizes Proposition `prop:dir_colim` and Appendix A Proposition `prop:dir_colim_app`
-of Francesca Guffanti, "Rich doctrines and Henkin's Theorem" (`arXiv:2310.08374v1`), proving that
+of Francesca Guffanti, "Rich doctrines and Henkin's Theorem" (`arXiv:2310.08374v2`), proving that
 the category of doctrines `CategoryTheory.Doctrine` admits colimits indexed by any nonempty directed
 preorder `I`.
 

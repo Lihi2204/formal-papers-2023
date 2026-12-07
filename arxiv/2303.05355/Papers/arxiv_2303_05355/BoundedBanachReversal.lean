@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffry L. Hirst, Carl Mummert, "Banach's
-   theorem in higher order reverse mathematics", arXiv:2303.05355 (v1),
+   theorem in higher order reverse mathematics", arXiv:2303.05355 (v2),
    https://arxiv.org/abs/2303.05355, DOI: https://doi.org/10.3233/COM-230453. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -40,7 +40,7 @@ and the even-witness Banach branch-forcing theorem `b10_even_case` used in the r
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.05355v1`, Section 4):
+- `main.tex` (`arXiv:2303.05355v2`, Section 4):
   - `Proposition \ref{B10}` (lines 802–988): `b10F0`, `b10F1`, `b10F0_injective`,
     `b10F1_injective`, `b10_even_case`.
 

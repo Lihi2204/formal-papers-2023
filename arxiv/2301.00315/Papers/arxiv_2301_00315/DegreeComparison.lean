@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoon Hong, Jing Yang, "Parametric
    "Non-nested" Discriminants for Multiplicities of Univariate Polynomials", arXiv:2301.00315
-   (v1), https://arxiv.org/abs/2301.00315, DOI: https://doi.org/10.1007/s11425-023-2143-3.
+   (v3), https://arxiv.org/abs/2301.00315, DOI: https://doi.org/10.1007/s11425-023-2143-3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2301_00315.HY21Discriminant
 
 This module formalizes Subsection 5.2 (`Lemma 5.1`, `Table 1`, and `Figure 1`) of Hong and Yang,
 *Parametric "Non-nested" Discriminants for Multiplicities of Univariate Polynomials*
-(`arXiv:2301.00315v1`, `SCM-2023-0009.tex`), building on the generic polynomial, general HY21
+(`arXiv:2301.00315v3`, `SCM-2023-0009.tex`), building on the generic polynomial, general HY21
 discriminant, `Remark 5.2`, and principal subresultant bounds in
 `Papers.«arxiv-2301.00315».HY21Discriminant`:
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basharat Rashid, Majed Haddad, Shahid
    Mehraj Shah, "Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap
-   Channel with Incomplete CSI", arXiv:2306.09209 (v1), https://arxiv.org/abs/2306.09209.
+   Channel with Incomplete CSI", arXiv:2306.09209 (v2), https://arxiv.org/abs/2306.09209.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 Formalizes aggregate interference statistics, the best-response map, Jacobi and Gauss–Seidel
 dynamics of Algorithm 1 (`\label{alg:loop}`), the Eve interference subscript discrepancy, and
 unconditional exact-potential convergence from Sections IV–V of Rashid, Haddad, and Shah
-(`arXiv:2306.09209v1`, `main.tex` lines 275, 277–304, 374–375).
+(`arXiv:2306.09209v2`, `main.tex` lines 275, 277–304, 374–375).
 
 - Interference & Erratum 3 (line 275 & `\label{alg:loop}` line 292 print $g_n$ vs $g_m$ in
   `\label{eq:22}`): `aggInterfBob`, `aggInterfEve`, `productTwoUserAvgUtility_eq_aggInterf`,

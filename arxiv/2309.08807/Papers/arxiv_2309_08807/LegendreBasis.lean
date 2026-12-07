@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Andre Luiz P. de Lima, Andrew K. Harter,
 Michael J. Martin, and Anatoly Zlotnik, "Optimal Ensemble Control of Matter-Wave Splitting in
-Bose-Einstein Condensates", arXiv:2309.08807 (v1), https://arxiv.org/abs/2309.08807.
+Bose-Einstein Condensates", arXiv:2309.08807 (v2), https://arxiv.org/abs/2309.08807.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -32,7 +32,7 @@ Formalizes the separable Hilbert-space moment representation, orthonormal Legend
 on `[-1, 1]`, vector-valued Legendre moment transform with Parseval `L²([-1, 1]) ≃ ℓ²(ℕ)` isometry
 and three-term parameter-multiplication identity, and the truncated symmetric tridiagonal Jacobi
 coupling matrix `\mathcal{C}(N)` together with its sharp `ℓ²` operator norm bound `≤ 1` from
-Section IV.A and Section IV.B of de Lima, Harter, Martin, and Zlotnik (`arXiv:2309.08807v1`).
+Section IV.A and Section IV.B of de Lima, Harter, Martin, and Zlotnik (`arXiv:2309.08807v2`).
 
 ## Main declarations
 
@@ -128,7 +128,7 @@ Section IV.A and Section IV.B of de Lima, Harter, Martin, and Zlotnik (`arXiv:23
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2309.08807v1`, Section IV.A–IV.B):
+* `main.tex` (`arXiv:2309.08807v2`, Section IV.A–IV.B):
   - `\eqref{eq:Moment_inner_product}`: `Papers.arxiv_2309_08807.hilbertMoment` through
     `Papers.arxiv_2309_08807.forall_hilbertMoment_eq_zero_iff`.
   - `\eqref{eq:Leg_recursive}`: `Papers.arxiv_2309_08807.normLegendrePoly`,

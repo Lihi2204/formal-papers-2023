@@ -49,7 +49,7 @@ Formalization of Section 4.2 of Rongrong Lin, Yingjia Yao, and Yulan Liu,
 * `L01KSVM_IEEE.tex`:
   - Section 4.2: `augmentedLagrangian`,
     `augmentedLagrangian_eq_sq`.
-  - Section 4.2 (`\label{SVdefGammaK}`, `\label{ADMMeq1}`–`\label{algo:KSVM}`):
+  - Section 4.2 (Eqs. (4.8)–(4.13) and Algorithm 4.1):
     `admmEta`, `admmActiveSet`, `admmUpdateU`, `admmUpdateU_isMinOn`,
     `admmXi`, `IsAdmmCEq`, `isAdmmCEq_posDef_iff`, `isAdmmCEq_isMinOn`, `admmUpdateC`,
     `admmUpdateB`, `admmUpdateB_isMinOn`, `admmUpdateLam`, `IsAdmmStep`,
@@ -59,12 +59,12 @@ Formalization of Section 4.2 of Rongrong Lin, Yingjia Yao, and Yulan Liu,
 
 ## Formalization Notes
 
-* In `arXiv:2306.13991v1`, Section 4.2 writes equation `\eqref{ADMMeq3}` for $b^{k+1}$ using
-  $\boldsymbol{\lambda}^{k+1}$ before updating $\boldsymbol{\lambda}^{k+1}$ in Step 5 of
-  Algorithm 4.1. We formalize both the algorithmic update using `s.2.2.2`
-  (`IsAdmmStep`, `IsAdmmTrajectory`, `admmStep`) and the literal equation `\eqref{ADMMeq3}`
-  using `sNext.2.2.2` (`IsAdmmStepEq`, `IsAdmmTrajectoryEq`); both yield the same convergence
-  theorems in `Papers/arxiv_2306_13991/ADMMConvergence.lean`.
+* In `arXiv:2306.13991v1`, Section 4.2 writes Eq. (4.12) (`L01KSVM_IEEE.tex`, line 1289) for
+  $b^{k+1}$ using $\boldsymbol{\lambda}^{k+1}$ before updating $\boldsymbol{\lambda}^{k+1}$ in
+  Step 5 of Algorithm 4.1. We formalize both the algorithmic update using `s.2.2.2`
+  (`IsAdmmStep`, `IsAdmmTrajectory`, `admmStep`) and the literal equation Eq. (4.12) using
+  `sNext.2.2.2` (`IsAdmmStepEq`, `IsAdmmTrajectoryEq`); both yield the same convergence theorems
+  in `Papers/arxiv_2306_13991/ADMMConvergence.lean`.
 -/
 
 public section
@@ -523,14 +523,18 @@ theorem admmUpdateB_apply {m : ℕ} (y : Fin m → ℝ) (σ : ℝ)
         y i * (1 - uNext i - y i * (K *ᵥ cNext.ofLp) i - lam i / σ) :=
   rfl
 
-/-- Global optimality of `admmUpdateB` for the augmented Lagrangian `b`-subproblem when `0 < m`,
-`0 < σ`, and `∀ i, (y i) ^ 2 = 1`. -/
-theorem admmUpdateB_isMinOn {m : ℕ} (hm : 0 < m) (K : Matrix (Fin m) (Fin m) ℝ)
+/-- Global optimality of `admmUpdateB` for the augmented Lagrangian `b`-subproblem when `0 < σ`
+and `∀ i, (y i) ^ 2 = 1`. -/
+theorem admmUpdateB_isMinOn {m : ℕ} (K : Matrix (Fin m) (Fin m) ℝ)
     {y : Fin m → ℝ} (hy : ∀ i : Fin m, (y i) ^ 2 = 1)
     (C : ℝ) {σ : ℝ} (hσ : 0 < σ)
     (cNext uNext lam : EuclideanSpace ℝ (Fin m)) :
     IsMinOn (fun b ↦ augmentedLagrangian K y C σ cNext b uNext lam) Set.univ
       (admmUpdateB y σ uNext K cNext lam) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · intro b _
+    have hy0 : WithLp.toLp 2 y = (0 : EuclideanSpace ℝ (Fin 0)) := Subsingleton.elim _ _
+    simp [augmentedLagrangian, hy0]
   let bStar := admmUpdateB y σ uNext K cNext lam
   intro b _
   change augmentedLagrangian K y C σ cNext bStar uNext lam ≤

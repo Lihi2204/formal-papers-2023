@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2302.04968"
     source_category: "arxiv"
     arxiv: "2302.04968"
+    arxiv_version: "v1"
     doi: "10.1088/1367-2630/ad59bb"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/); exact arXiv version suffix is not recorded in the provided main.tex source snapshot."

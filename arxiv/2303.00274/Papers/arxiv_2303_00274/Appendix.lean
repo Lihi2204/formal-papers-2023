@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Wang, "Locally Optimal Eigenvectors of
-   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v1. Original paper
+   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 # Appendix: Matrix Spectral Lemmas and Constrained Second-Order Optimality
 
 This module formalizes the Appendix of Lei Wang, *"Locally Optimal Eigenvectors of Regular
-Simplex Tensors"* (`arXiv:2303.00274v1`), together with the constrained first- and second-order
+Simplex Tensors"* (`arXiv:2303.00274v2`), together with the constrained first- and second-order
 optimality criteria for spherical and reformulated tensor optimization:
 
 - Direct-sum eigenpairs, characteristic polynomial factorization, and block quadratic-form

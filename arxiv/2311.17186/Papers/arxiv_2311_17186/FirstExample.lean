@@ -25,7 +25,7 @@ import Mathlib.Analysis.Calculus.Taylor
 
 Formalization of the steady-state bifurcation analysis in Section 2 and Example 3.3 of Sören von
 der Gracht, Eddie Nijholt, and Bob Rink, *Higher order interactions lead to "reluctant" synchrony
-breaking* (`arXiv:2311.17186v2`), building on `Papers.arxiv-2311.17186.FirstExampleNet`.
+breaking* (`arXiv:2311.17186v3`), building on `Papers.arxiv-2311.17186.FirstExampleNet`.
 
 ## Main declarations
 

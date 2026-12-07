@@ -26,7 +26,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2309.16007"
     source_category: "arxiv"
-    arxiv: "2309.16007v1"
+    arxiv: "2309.16007"
+    arxiv_version: "v1"
     submitted_date: "2023-09-27"
     venue: "The PUMP Journal of Undergraduate Research (2024), Volume 7, 29-50"
 

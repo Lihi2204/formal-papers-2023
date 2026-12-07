@@ -48,7 +48,7 @@ integrability lemmas for nonnegatively supported reduced distributions ($0 \le a
 
 ## Source correspondence
 
-* `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v1`):
+* `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v2`):
   - Reduced single-fold distributions and quantile inverses: `\label{thm.6}`–`\label{thm.11}`.
   - Expected coefficient integrals $\int_0^1 \Phi^{-1}(\gamma)\,d\gamma$ in the deterministic
     equivalent geometric programs: `\label{eq.5}` and `\label{sec.5}` (lines 1126 and 1291).

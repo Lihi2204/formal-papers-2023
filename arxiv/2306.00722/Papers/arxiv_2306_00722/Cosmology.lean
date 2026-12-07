@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sjors Heefer, Christian Pfeifer, Antonio
    Reggio, Andrea Fuster, "A Cosmological Unicorn Solution to Finsler Gravity", arXiv:2306.00722
-   (v1), https://arxiv.org/abs/2306.00722v1, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
+   (v2), https://arxiv.org/abs/2306.00722v2, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Cosmological Symmetry and Linearly Expanding Unicorn Universe
 
 Physical and geometric properties of the cosmological unicorn spacetime from Heefer, Pfeifer,
-Reggio, and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v1`),
+Reggio, and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v2`),
 Sec. 4.4: conformal flatness, spatial homogeneity and $O(3)$ isotropy for the negative-definite
 spatial form $\phi_{ij} = -\delta_{ij}$, failure of $O(3)$ spatial isotropy for signature
 $(+, +, -)$, the spherical coordinate representation, comparison with flat FLRW geometry in
@@ -59,7 +59,7 @@ of the exact vacuum solution. All theorems are proved under standard Lean axioms
 
 ## Source correspondence
 
-- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v1`), Sec. 4.4:
+- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v2`), Sec. 4.4:
   - Eqs. (41) & (44) (lines 539--542, 551--554): `flatUnicornSeed`,
     `modifiedUnicornMetric_eq_conformal`, `vacuumUnicornMetric_eq_conformal`.
   - Eqs. (42)--(43) & $O(3)$ cosmological symmetry vs. $(+, +, -)$ failure (lines 543--550):
@@ -77,7 +77,7 @@ of the exact vacuum solution. All theorems are proved under standard Lean axioms
 
 ## Formalization Notes
 
-- In `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v1`), Sec. 4.4, unnumbered
+- In `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v2`), Sec. 4.4, unnumbered
   display after line 555 (Eq. (45)), the seed FLRW expression is printed as
   $\sqrt{(-(y^0)^2 + (y^1)^2 (y^2)^2 + (y^3)^2)}$, omitting `+` between $(y^1)^2$ and $(y^2)^2$.
   The subsequent pullback display (line 560, Eq. (46)) writes the intended sum
@@ -721,7 +721,7 @@ noncomputable def conformalFLRWMetric (f : ℝ → ℝ) (x y : EuclideanSpace �
 theorem conformalFLRWMetric_def (f : ℝ → ℝ) (x y : EuclideanSpace ℝ (Fin 4)) :
     conformalFLRWMetric f x y = f (x 0) * flatFLRWSeed y := by rfl
 
-/-- Counterexample witnessing the missing `+` typo in Eq. (45) of `arXiv:2306.00722v1`: at
+/-- Counterexample witnessing the missing `+` typo in Eq. (45) of `arXiv:2306.00722v2`: at
 `y = (0, 1, 0, 0)` and unit scale factor, `√(-(y^0)² + (y^1)² (y^2)² + (y^3)²) = 0` disagrees
 with the Eq. (46) flat FLRW expression `√(-(y^0)² + (y^1)² + (y^2)² + (y^3)²) = 1`. -/
 theorem flatFLRWSeed_typo_eq45_counterexample :

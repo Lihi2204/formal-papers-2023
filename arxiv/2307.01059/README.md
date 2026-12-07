@@ -1,12 +1,14 @@
-# Optimal Light Cone for Macroscopic Particle Transport in Long-Range Systems (`arXiv:2307.01059v1`)
+# Optimal Light Cone for Macroscopic Particle Transport in Long-Range Systems (`arXiv:2307.01059v2`)
 
-Lean 4 formalization of Tan Van Vu, Tomotaka Kuwahara, and Keiji Saito, *Optimal light cone for macroscopic particle transport in long-range systems: A quantum speed limit approach*, covering all theorems, lemmas, optimal-transport foundations, and state-transfer protocols from `main.tex` (`arXiv:2307.01059v1`). Every formalizable compiled result is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Tan Van Vu, Tomotaka Kuwahara, and Keiji Saito, *Optimal light cone for macroscopic particle transport in long-range systems: A quantum speed limit approach*, covering all theorems, lemmas, optimal-transport foundations, and state-transfer protocols from `main.tex` (`arXiv:2307.01059v2`). Every formalizable compiled result is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
 
 ## Formalization Notes
 
-### Source Notes & Formalization Notes (`arXiv:2307.01059v1`)
+### Source Notes & Formalization Notes (`arXiv:2307.01059v2`)
 
-This section documents mathematical statement discrepancies and proof-text notes encountered while formalizing `main.tex` (`arXiv:2307.01059v1`, Tan Van Vu, Tomotaka Kuwahara, and Keiji Saito, *Optimal light cone for macroscopic particle transport in long-range systems: A quantum speed limit approach*). Every discrepancy below pertains exclusively to the compiled source text.
+This section documents mathematical statement discrepancies and proof-text notes encountered while formalizing `main.tex` (`arXiv:2307.01059v2`, Tan Van Vu, Tomotaka Kuwahara, and Keiji Saito, *Optimal light cone for macroscopic particle transport in long-range systems: A quantum speed limit approach*). Every discrepancy below pertains exclusively to the compiled source text.
 
 ### 1. Statement-Level Formalization Notes
 
@@ -169,7 +171,7 @@ theorem errata_lemma2_palindromic_degeneracy (c U : ℝ) :
 - **Title**: *Optimal light cone for macroscopic particle transport in long-range systems: A quantum speed limit approach*
 - **Author(s)**: Tan Van Vu, Tomotaka Kuwahara, Keiji Saito
 - **Copyright**: Copyright © 2023 Tan Van Vu, Tomotaka Kuwahara, Keiji Saito (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.01059 (`arXiv:2307.01059v1`); DOI: https://doi.org/10.22331/q-2024-09-25-1483; Quantum 8, 1483 (2024)
+- **Source**: https://arxiv.org/abs/2307.01059 (`arXiv:2307.01059v2`); DOI: https://doi.org/10.22331/q-2024-09-25-1483; Quantum 8, 1483 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -188,7 +190,7 @@ Two source-statement discrepancies identified during formalization (Eq. (24) at 
 
 ## Module & Declaration Inventory
 
-| Source Item (`main.tex`, `arXiv:2307.01059v1`) | Lean Declaration(s) | Module |
+| Source Item (`main.tex`, `arXiv:2307.01059v2`) | Lean Declaration(s) | Module |
 |:--- |:--- |:--- |
 | Fock sector, ladder/number/hopping operators, `LongRangeBoseHubbard`, `IsVonNeumannEvolution`, `siteBall`, `siteShell`, `HasShellBound`, `regionDist` | `FockConfig`, `bosonAnnihil`, `bosonCreate`, `bosonNumber`, `bosonHop`, `LongRangeBoseHubbard`, `IsVonNeumannEvolution`, `siteBall`, `siteShell`, `HasShellBound`, `regionDist` | `Defs.lean` |
 | Lemma 8 (Eq. (58)) | `lemma5_kantorovich_rubinstein`, `wassersteinDist_eq_sSup_oneLipschitz`, `wassersteinDist_eq_dist_finiteProbMeasure` | `OptimalTransport.lean` |

@@ -46,8 +46,8 @@ Establishes the stochastic expectation identities and variance bounds for FedDec
 
 ## Source correspondence
 
-- `versions/arxiv/3_model_and_algorithm.tex` (lines 22–25 footnote, `\label{eq:bound_avg_sigma_2}`
-  lines 98–102, `\label{eq:exp_oz_is_ox}` lines 118–123).
+- `versions/arxiv/3_model_and_algorithm.tex` (lines 22–25 footnote; eq. (6), lines 98–102;
+  eq. (7), lines 118–123).
 - `versions/arxiv/4_analysis.tex` (line 105).
 - `versions/arxiv/8_A2_proofs.tex` (lines 9–23, 105–106, 157–160).
 
@@ -284,7 +284,7 @@ theorem expected_weighted_grad_noise_sq_le [IsProbabilityMeasure μP]
     (fun i _ j _ hij ↦ (hcross i j hij).1) (fun i _ j _ hij ↦ (hcross i j hij).2)]
   exact sum_le_sum fun i _ ↦ hdiag_le i
 
-/-- Averaged stochastic gradient noise variance bound (`\eqref{eq:bound_avg_sigma_2}`,
+/-- Averaged stochastic gradient noise variance bound (eq. (6),
 `3_model_and_algorithm.tex:98-100`):
 `𝔼[‖n⁻¹ ∑ᵢ (∇Fᵢ(zᵢᵗ) - ∇Fᵢ(zᵢᵗ, ξᵢᵗ))‖²] ≤ σ̄² / n`. -/
 theorem expected_avg_grad_noise_sq_le [IsProbabilityMeasure μP]
@@ -603,7 +603,7 @@ private lemma sum_sub_fedDecAvg_eq_zero [NeZero n] (x : Fin n → EuclideanSpace
     smul_smul, mul_inv_cancel₀ hn0, one_smul, sub_self]
 
 /-- Conditional server-sampling unbiasedness for any fixed agent vector `x`
-(`\eqref{eq:exp_oz_is_ox}`, `3_model_and_algorithm.tex:118-123`):
+(eq. (7), `3_model_and_algorithm.tex:118-123`):
 `𝔼_{S_t}[fedDecAvg n (fedDecBroadcast K H (S t ·) t x)] = fedDecAvg n x`. -/
 theorem integral_fedDecBroadcast_eq_fedDecAvg [IsProbabilityMeasure μP] [NeZero n] [NeZero K]
     (H t : ℕ) {S_t : Fin K → Ω → Fin n}
@@ -655,7 +655,7 @@ private lemma fedDecAvg_fedDecZ_of_dvd [NeZero n]
     ext i; rw [fedDecZ_succ (H := H) z₁ gradEst W ξ S η hm1 ω, fedDecBroadcast_of_dvd _ hdvd]
   rw [hfun, fedDecAvg_const]
 
-/-- Server sampling unbiasedness (`\eqref{eq:exp_oz_is_ox}`, `3_model_and_algorithm.tex:118-123`):
+/-- Server sampling unbiasedness (eq. (7), `3_model_and_algorithm.tex:118-123`):
 for `2 ≤ t`, `𝔼[z̄ᵗ] = 𝔼[x̄ᵗ]`. -/
 theorem integral_fedDecAvg_fedDecZ_eq [IsProbabilityMeasure μP] [NeZero n] [NeZero K]
     (H : ℕ) (z₁ : EuclideanSpace ℝ (Fin d)) {L : ℝ}

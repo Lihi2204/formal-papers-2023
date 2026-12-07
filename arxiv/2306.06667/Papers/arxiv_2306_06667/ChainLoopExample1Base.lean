@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Doron Gepner,
    "Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of
-   the same weighted projective space", arXiv:2306.06667 (v1), https://arxiv.org/abs/2306.06667v1,
+   the same weighted projective space", arXiv:2306.06667 (v2), https://arxiv.org/abs/2306.06667v2,
    DOI: https://doi.org/10.1016/j.nuclphysb.2023.116313. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2306_06667.OrbifoldKeyEquation
 /-!
 # Section 5 Chain--Loop Example in $\mathbb{P}_{23,17,41,27,1}$ ($d = 109$): Basis and Equations
 
-Base module for Section 5 of Belavin and Gepner (`arXiv:2306.06667v1`, `main.tex:456-573,
+Base module for Section 5 of Belavin and Gepner (`arXiv:2306.06667v2`, `main.tex:456-573,
 616-636`), defining the ambient weights $(23, 17, 41, 27, 1)$, chain and loop polynomials
 $W_1^0, W_2^0$, the 17-parameter resonance basis, ideal reduction modulo $(\partial_r W_2^0)$ into
 strictly chiral-ring monomials, and the exact symbolic identities for the 5 diagonal and 12
@@ -26,7 +26,7 @@ non-diagonal equations.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.06667v1`, Section 5, lines 456--573 and
+- `main.tex` (`arXiv:2306.06667v2`, Section 5, lines 456--573 and
   616--636).
 
 ## Formalization notes

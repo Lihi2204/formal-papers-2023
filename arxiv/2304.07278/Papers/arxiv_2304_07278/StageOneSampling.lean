@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -15,6 +15,7 @@ public import Papers.arxiv_2304_07278.OccupancyLemma
 public import Papers.arxiv_2304_07278.OfflineConcentration
 public import Papers.arxiv_2304_07278.AugmentedMDP
 
+import Papers.arxiv_2304_07278.CategoricalConcentration
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
@@ -29,13 +30,13 @@ slot-machine coupling between rollouts (`runEpisodes`) and the transition-tape s
 (`stageOneTwoJointPMF`), and transferred offline RL concentration bounds
 (`SingleRewardOfflineGood`, `RewardFreeOfflineGood`,
 `measureReal_stageTwoSubsampled_singleReward_le`, `measureReal_stageTwoSubsampled_rewardFree_le`)
-from `arXiv:2304.07278` under standard Lean axioms.
+from `arXiv:2304.07278v2` under standard Lean axioms.
 
 ## Source correspondence
 
-- `algorithm.tex`: Stage 1.2 (`\label{defi:target-empirical}`, Algorithm `\ref{alg:main}`).
+- `algorithm.tex`: Stage 1.2 behavior objective (Section 3.1, ll. 176–181; Algorithm 1).
 - `offline-algorithm.tex`: Subsampled empirical kernel
-  (`\label{eq:empirical-P-finite}`, Algorithm `\ref{alg:offline_RL}`).
+  (Appendix A, ll. 32–36; Algorithm 4).
 - `analysis.tex`: Visit-count lower tail (ll. 179–212) and
   transition-tape coupling transfer.
 
@@ -57,18 +58,20 @@ namespace Papers.arxiv_2304_07278
 
 section StageOneTwoPolicy
 
-/-- Behavior policy mixture `μ̂_b` from `algSubroutineBehavior` on `stageOneOneEmpOcc`. -/
+/-- Behavior policy mixture `μ̂_b` from `algSubroutineBehaviorDP` on `stageOneOneEmpOcc`. -/
 def stageOneTwoBehaviorPolicy {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A] (K : ℕ) (ξ : ℝ)
     (data1 : StageOneOneData H N S A) : PMF (Fin H → S → A) :=
-  algSubroutineBehavior K H (fun h π s a ↦ stageOneOneEmpOcc ξ data1 π h s a)
+  algSubroutineBehaviorDP K (initEmpStateDist data1.1) (stageOneOnePKernel ξ data1)
+    (stageOneOnePKernel_nonneg ξ data1) (sum_stageOneOnePKernel_le_one_all ξ data1)
 
 /-- Definitional unfolding of `Papers.arxiv_2304_07278.stageOneTwoBehaviorPolicy`. -/
 theorem stageOneTwoBehaviorPolicy_def {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A] (K : ℕ) (ξ : ℝ)
     (data1 : StageOneOneData H N S A) :
     stageOneTwoBehaviorPolicy K ξ data1 =
-      algSubroutineBehavior K H (fun h π s a ↦ stageOneOneEmpOcc ξ data1 π h s a) := by rfl
+      algSubroutineBehaviorDP K (initEmpStateDist data1.1) (stageOneOnePKernel ξ data1)
+        (stageOneOnePKernel_nonneg ξ data1) (sum_stageOneOnePKernel_le_one_all ξ data1) := by rfl
 
 /-- Expected Stage 1.1 empirical occupancy `d̂_h^{μ̂_b}(s, a)` under
 `stageOneTwoBehaviorPolicy`. -/
@@ -118,7 +121,7 @@ theorem sum_stageOneTwoMeanOcc_le_one {H N : ℕ} {S A : Type*} [Fintype S] [Fin
 occupancy ratios against `stageOneTwoMeanOcc` are at most `2 * H * |S| * |A|`. -/
 theorem stageOneTwoBehaviorPolicy_near_optimal {H K N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty S] [Nonempty A]
-    (hK : 1 ≤ K) (hH : 1 ≤ H) (hN : 1 ≤ N) {ξ : ℝ} (hξ : 0 ≤ ξ)
+    (hK : 1 ≤ K) (hH : 1 ≤ H) (hN : 1 ≤ N) {ξ : ℝ} (_hξ : 0 ≤ ξ)
     (data1 : StageOneOneData H N S A) (π : Fin H → S → A) :
     (∑ h : Fin H, ∑ s : S, ∑ a : A, stageOneOneEmpOcc ξ data1 π h s a /
         (1 / ((K : ℝ) * (H : ℝ)) + stageOneTwoMeanOcc K ξ data1 h s a)) ≤
@@ -127,9 +130,9 @@ theorem stageOneTwoBehaviorPolicy_near_optimal {H K N : ℕ} {S A : Type*} [Fint
         (1 / ((K : ℝ) * (H : ℝ)) + stageOneOneEmpOcc ξ data1 π h s a) /
           (1 / ((K : ℝ) * (H : ℝ)) + stageOneTwoMeanOcc K ξ data1 h s a)) ≤
         2 * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
-  have hraw := algSubroutineBehavior_empOcc_ratio_le hK hH
+  have hraw := algSubroutineBehaviorDP_empOcc_ratio_le hK hH
     (initEmpStateDist_nonneg data1.1) (sum_initEmpStateDist_eq_one hN data1.1).le
-    (stageOneOnePKernel_nonneg ξ data1) (sum_stageOneOnePKernel_le_one hξ data1) π
+    (stageOneOnePKernel_nonneg ξ data1) (sum_stageOneOnePKernel_le_one_all ξ data1) π
   simpa only [← stageOneOneEmpOcc_def, ← stageOneTwoBehaviorPolicy_def,
     ← stageOneTwoMeanOcc_apply] using hraw
 
@@ -1419,8 +1422,7 @@ theorem exists_nontrivial_stageOneSampling_witness :
   let P : Fin 1 → Fin 2 → Fin 2 → PMF (Fin 2) := fun _ _ _ ↦ PMF.pure 0
   let ρ : PMF (Fin 2) := PMF.pure 0
   let r : Fin 1 → Fin 2 → Fin 2 → ℝ := fun _ _ a ↦ if a = 0 then 1 else 0
-  let data1 : StageOneOneData 1 1 (Fin 2) (Fin 2) :=
-    (fun _ ↦ 0, fun _ ↦ (fun _ ↦ 0, fun _ ↦ 0, fun _ _ _ ↦ 0))
+  let data1 : StageOneOneData 1 1 (Fin 2) (Fin 2) := (fun _ ↦ 0, Fin.elim0)
   have hr : ∀ h s a, 0 ≤ r h s a ∧ r h s a ≤ 1 := fun _ _ a ↦ by dsimp [r]; split_ifs <;> norm_num
   have hd_eq : ∀ (π : Fin 1 → Fin 2 → Fin 2) (h : Fin 1) (s a : Fin 2),
       stageOneOneEmpOcc 0 data1 π h s a = detOcc P ρ π h s a := fun π h s a ↦ by

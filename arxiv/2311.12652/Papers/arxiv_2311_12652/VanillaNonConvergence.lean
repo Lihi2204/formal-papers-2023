@@ -18,7 +18,7 @@ import Mathlib.Tactic.LinearCombination
 # Non-Convergence of Vanilla FedAvg for Federated Compositional Optimization
 
 This module proves the non-convergence of Vanilla FedAvg under both Cases I and II (Section 4.1,
-Theorem 4.1 and Appendix E, Theorem E.1, Equations 11–12, and Figure 4) of arXiv:2311.12652v1
+Theorem 4.1 and Appendix D, Theorem D.1, Equations 11–12, and Figure 6) of arXiv:2311.12652v1
 under standard Lean axioms.
 
 ## Main declarations
@@ -42,10 +42,10 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4.1, Theorem 4.1 & Appendix E, Theorem E.1, Case I Claim (line 785):
+* Section 4.1, Theorem 4.1 & Appendix D, Theorem D.1, Case I Claim (line 785):
   `caseI_localStep_node0_ge_half`, `caseI_localStep_node1_ge_half`, `caseI_barX_ge_half`,
   `caseI_preSync_barX_ge_half`, `caseI_sharedInit_barX_commRound_ge_half`
-* Appendix E, Case II Claim (line 831), Eqs. (11)–(12) & Figure 4:
+* Appendix D, Case II Claim (line 831), Eqs. (11)–(12) & Figure 6:
   `caseIIEps1`, `caseIIEps2`, `caseIIEps1_eq_two_mul_caseIIEps2`, `caseII_two_step_barX_eq`,
   `caseII_two_step_node0_ge_half`, `caseII_two_step_node1_ge_half`,
   `caseII_barX_commRound_ge_half`, `vanillaFedAvg_nonconvergence`
@@ -54,13 +54,13 @@ under standard Lean axioms.
 
 * As proved in `caseII_converges_for_timeVarying_eta` (`VanillaFedAvg.lean`), Case II converges when
   the step-size sequence $0 < \eta^t < C_\eta$ is allowed to vary freely with $t$. Consistent with
-  Appendix E's proof (line 759), `vanillaFedAvg_nonconvergence` establishes Case I non-convergence
+  Appendix D's proof (line 759), `vanillaFedAvg_nonconvergence` establishes Case I non-convergence
   for all time-varying sequences $0 < \eta^t < 1/22$ from `vanillaFedAvgInitCaseI` and both Case I
   and Case II non-convergence for all constant step sizes $0 < \eta < 1/22$ from the shared
   initialization `vanillaFedAvgInit x₀ (globalInnerObj g x₀)`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators Gradient InnerProductSpace
@@ -293,10 +293,10 @@ Case II two-step analysis. -/
 noncomputable def caseIIEps2 (η u : ℝ) : ℝ := 2 * η / Real.sqrt (u ^ 2 + 4)
 
 /-- Unfolding lemma for `caseIIEps1`. -/
-theorem caseIIEps1_def (η u : ℝ) : caseIIEps1 η u = 4 * η / Real.sqrt (u ^ 2 + 4) := rfl
+theorem caseIIEps1_def (η u : ℝ) : caseIIEps1 η u = 4 * η / Real.sqrt (u ^ 2 + 4) := by rfl
 
 /-- Unfolding lemma for `caseIIEps2`. -/
-theorem caseIIEps2_def (η u : ℝ) : caseIIEps2 η u = 2 * η / Real.sqrt (u ^ 2 + 4) := rfl
+theorem caseIIEps2_def (η u : ℝ) : caseIIEps2 η u = 2 * η / Real.sqrt (u ^ 2 + 4) := by rfl
 
 /-- The step ratios satisfy $\epsilon_1(\eta, u) = 2 \epsilon_2(\eta, u)$. -/
 theorem caseIIEps1_eq_two_mul_caseIIEps2 (η u : ℝ) :

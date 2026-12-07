@@ -22,16 +22,16 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Federated Compositional Optimization Objectives and Calculus
 
-This module formalizes the client-averaging and empirical-variance vector lemmas (Appendix D),
+This module formalizes the client-averaging and empirical-variance vector lemmas (Appendix C),
 Euclidean compositional gradient calculus via the Hilbert adjoint Jacobian, and the centralized,
 federated, and non-distributed compositional optimization objectives from Sections 1 and 2 and
-Appendices A.1, D, and G of arXiv:2311.12652v1 under standard Lean axioms.
+Appendices A.1, C, and F of arXiv:2311.12652v1 under standard Lean axioms.
 
 ## Main declarations
 
 * `Papers.arxiv_2311_12652.clientAverage`, `norm_sum_sq_le_card_mul_sum_norm_sq`,
   `norm_sub_sq_le_two_mul`, `sum_norm_sub_clientAverage_sq_le`,
-  `sum_norm_clientAverage_sub_step_sq_eq`: client averaging and Appendix D vector and
+  `sum_norm_clientAverage_sub_step_sq_eq`: client averaging and Appendix C vector and
   empirical-variance inequalities.
 * `Papers.arxiv_2311_12652.adjointJacobian`, `gradient_comp_eq_adjointJacobian`: Hilbert adjoint
   Jacobian $(\mathrm{D}g(x))^\dagger$ and Euclidean compositional gradient chain rule.
@@ -45,8 +45,8 @@ Appendices A.1, D, and G of arXiv:2311.12652v1 under standard Lean axioms.
 * Section 2, Eq. (2), Remark 1 &
   Appendix A.1, Eq. (9): `globalNonCompObj`, `globalInnerObj`,
   `fedCompositeObj`, `nonDistCompositeObj`, `exists_fedCompositeObj_ne_nonDistCompositeObj`
-* Appendix D, Lemmas D.1–D.2 & Appendix G,
-  Eq. (13): `norm_sum_sq_le_card_mul_sum_norm_sq`,
+* Appendix C, Lemmas C.1–C.2 & Appendix F,
+  Eq. (17): `norm_sum_sq_le_card_mul_sum_norm_sq`,
   `sum_norm_sub_clientAverage_sq_le`, `gradient_fedCompositeObj`
 
 ## Formalization Notes
@@ -54,13 +54,13 @@ Appendices A.1, D, and G of arXiv:2311.12652v1 under standard Lean axioms.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Gradient InnerProductSpace
 
 namespace Papers.arxiv_2311_12652
 
-/-! ## Section 1: Appendix D Vector and Empirical Variance Lemmas -/
+/-! ## Section 1: Appendix C Vector and Empirical Variance Lemmas -/
 
 /-- The squared norm of a finite sum of vectors is at most the cardinality of the index set times
 the sum of their squared norms. -/
@@ -97,12 +97,12 @@ theorem norm_add₃_sq_le_three_mul {E : Type*} [SeminormedAddCommGroup E] (u v 
   linarith [sq_nonneg (‖u‖ - ‖v‖), sq_nonneg (‖u‖ - ‖w‖), sq_nonneg (‖v‖ - ‖w‖)]
 
 /-- Empirical average $\bar{v} = \frac{1}{K} \sum_{k=1}^K v_k$ of a family of $K$ client vectors. -/
-noncomputable def clientAverage {K : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
+@[expose] noncomputable def clientAverage {K : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (v : Fin K → E) : E := (K : ℝ)⁻¹ • ∑ k : Fin K, v k
 
 /-- Unfolding lemma for `clientAverage`. -/
 theorem clientAverage_def {K : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E] (v : Fin K → E) :
-    clientAverage v = (K : ℝ)⁻¹ • ∑ k : Fin K, v k := rfl
+    clientAverage v = (K : ℝ)⁻¹ • ∑ k : Fin K, v k := by rfl
 
 @[simp]
 theorem clientAverage_zero (K : ℕ) {E : Type*} [AddCommMonoid E] [Module ℝ E] :
@@ -253,7 +253,7 @@ noncomputable def adjointJacobian {d d_g : ℕ}
 /-- Unfolding lemma for `adjointJacobian`. -/
 theorem adjointJacobian_def {d d_g : ℕ}
     (g : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d_g)) (x : EuclideanSpace ℝ (Fin d)) :
-    adjointJacobian g x = ContinuousLinearMap.adjoint (fderiv ℝ g x) := rfl
+    adjointJacobian g x = ContinuousLinearMap.adjoint (fderiv ℝ g x) := by rfl
 
 /-- Fundamental inner-product identity on the left for `adjointJacobian`. -/
 @[simp]
@@ -337,14 +337,8 @@ theorem gradient_sum {ι E : Type*}
 theorem gradient_const_mul {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] (c : ℝ) (f : E → ℝ) (x : E) :
     gradient (fun y ↦ c * f y) x = c • gradient f x := by
-  by_cases hf : DifferentiableAt ℝ f x
-  · rw [gradient, fderiv_const_mul hf, map_smul]; rfl
-  · by_cases hc : c = 0
-    · subst hc; simp
-    · have hcf : ¬DifferentiableAt ℝ (fun y ↦ c * f y) x := fun h ↦
-        hf (by simpa [inv_mul_cancel_left₀ hc] using h.const_mul c⁻¹)
-      rw [gradient_eq_zero_of_not_differentiableAt hcf,
-        gradient_eq_zero_of_not_differentiableAt hf, smul_zero]
+  change gradient (c • f) x = c • gradient f x
+  rw [gradient, fderiv_const_smul_field c, Pi.smul_apply, map_smul]; rfl
 
 /-- The gradient of the sum of two differentiable functions is the sum of their gradients. -/
 theorem gradient_add {E : Type*}
@@ -377,17 +371,17 @@ def basicCompositeObj {d d_g : ℕ} (f : EuclideanSpace ℝ (Fin d_g) → ℝ)
 @[simp]
 theorem basicCompositeObj_apply {d d_g : ℕ} (f : EuclideanSpace ℝ (Fin d_g) → ℝ)
     (g : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d_g))
-    (x : EuclideanSpace ℝ (Fin d)) : basicCompositeObj f g x = f (g x) := rfl
+    (x : EuclideanSpace ℝ (Fin d)) : basicCompositeObj f g x = f (g x) := by rfl
 
 /-- Global non-compositional objective $h(x) = \frac{1}{K} \sum_{k=1}^K h_k(x)$. -/
-noncomputable def globalNonCompObj {K d : ℕ}
+@[expose] noncomputable def globalNonCompObj {K d : ℕ}
     (h : Fin K → EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (K : ℝ)⁻¹ * ∑ k : Fin K, h k x
 
 /-- Unfolding lemma for `globalNonCompObj`. -/
 theorem globalNonCompObj_def {K d : ℕ}
     (h : Fin K → EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    globalNonCompObj h x = (K : ℝ)⁻¹ * ∑ k : Fin K, h k x := rfl
+    globalNonCompObj h x = (K : ℝ)⁻¹ * ∑ k : Fin K, h k x := by rfl
 
 @[simp]
 theorem globalNonCompObj_zero {K d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
@@ -395,18 +389,18 @@ theorem globalNonCompObj_zero {K d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
   simp [globalNonCompObj]
 
 /-- Global inner embedding $g(x) = \frac{1}{K} \sum_{k=1}^K g_k(x)$. -/
-noncomputable def globalInnerObj {K d d_g : ℕ}
+@[expose] noncomputable def globalInnerObj {K d d_g : ℕ}
     (g : Fin K → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d_g))
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d_g) := clientAverage (fun k ↦ g k x)
 
 /-- Unfolding lemma for `globalInnerObj`. -/
 theorem globalInnerObj_def {K d d_g : ℕ}
     (g : Fin K → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d_g))
-    (x : EuclideanSpace ℝ (Fin d)) : globalInnerObj g x = clientAverage (fun k ↦ g k x) := rfl
+    (x : EuclideanSpace ℝ (Fin d)) : globalInnerObj g x = clientAverage (fun k ↦ g k x) := by rfl
 
 /-- Federated compositional objective $\Phi(x) = h(x) + f(g(x))$ where
 $h(x) = \frac{1}{K} \sum_{k=1}^K h_k(x)$ and $g(x) = \frac{1}{K} \sum_{k=1}^K g_k(x)$. -/
-noncomputable def fedCompositeObj {K d d_g : ℕ}
+@[expose] noncomputable def fedCompositeObj {K d d_g : ℕ}
     (h : Fin K → EuclideanSpace ℝ (Fin d) → ℝ) (f : EuclideanSpace ℝ (Fin d_g) → ℝ)
     (g : Fin K → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d_g))
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := globalNonCompObj h x + f (globalInnerObj g x)
@@ -416,7 +410,7 @@ theorem fedCompositeObj_def {K d d_g : ℕ}
     (h : Fin K → EuclideanSpace ℝ (Fin d) → ℝ) (f : EuclideanSpace ℝ (Fin d_g) → ℝ)
     (g : Fin K → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d_g))
     (x : EuclideanSpace ℝ (Fin d)) :
-    fedCompositeObj h f g x = globalNonCompObj h x + f (globalInnerObj g x) := rfl
+    fedCompositeObj h f g x = globalNonCompObj h x + f (globalInnerObj g x) := by rfl
 
 /-- Non-distributed compositional objective $\frac{1}{K} \sum_{k=1}^K f_k(g_k(x))$ where each
 client evaluates the outer composition locally on its own inner function $g_k(x)$. -/
@@ -430,7 +424,7 @@ theorem nonDistCompositeObj_def {K d d_g : ℕ}
     (f : Fin K → EuclideanSpace ℝ (Fin d_g) → ℝ)
     (g : Fin K → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d_g))
     (x : EuclideanSpace ℝ (Fin d)) :
-    nonDistCompositeObj f g x = (K : ℝ)⁻¹ * ∑ k : Fin K, f k (g k x) := rfl
+    nonDistCompositeObj f g x = (K : ℝ)⁻¹ * ∑ k : Fin K, f k (g k x) := by rfl
 
 /-- Separation between the distributed compositional objective $f(\frac{1}{K}\sum_k g_k(x))$ and
 the non-distributed objective $\frac{1}{K}\sum_k f(g_k(x))$ on $K = 2$ clients. -/

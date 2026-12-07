@@ -34,7 +34,7 @@ import TauCeti.Probability.Moments.Covariance
 Appendix A analytical and probabilistic lemmas and the empirical coupling upper bound on the
 $2$-Wasserstein distance under standard Lean axioms for Diksha Bhandari, Jakiw Pidstrigach, and
 Sebastian Reich, *Affine Invariant ensemble transform methods to improve predictive uncertainty in
-neural networks* (`arXiv:2309.04742v1`, Section 3.1.2 and Appendix A):
+neural networks* (`arXiv:2309.04742v2`, Section 3.2 and Appendix A):
 
 1. **Real-valued $L^p$ moment norm and martingale moment bounds**: `rvLpNorm`, Minkowski's
    inequality, exponent monotonicity, and the discrete Burkholder–Davis–Gundy proof of
@@ -47,10 +47,10 @@ neural networks* (`arXiv:2309.04742v1`, Section 3.1.2 and Appendix A):
    `toReal_wassersteinEDist_empMeasure_le`.
 
 ## Source correspondence
-- `journal.tex` (`arXiv:2309.04742v1`): Section 3.1.2
-  (`\label{equ:w2_upper_bound_coupling}`, lines 589–592), Appendix A
-  (`\label{lemma:high_moments_bound}`, lines 1305–1418; `\label{sec:notation_proofs}`
-  Item 4, line 1429), and Appendix B.3 (lines 1714–1715).
+- `journal.tex` (`arXiv:2309.04742v2`): Section 3.2
+  (Equation (31), `equ:w2_upper_bound_coupling`, lines 589–592), Appendix A
+  (Lemma A.1, `lemma:high_moments_bound`, lines 1305–1418; Appendix B, `sec:notation_proofs`
+  Item 4, line 1429), and Appendix C.3 (lines 1714–1715).
 
 ## Formalization notes
 None in the declarations of this module.

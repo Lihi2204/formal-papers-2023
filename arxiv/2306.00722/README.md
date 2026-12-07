@@ -1,18 +1,20 @@
-# Formalization of *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v1`)
+# Formalization of *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A Cosmological Unicorn Solution to Finsler Gravity*
 - **Author(s)**: Sjors Heefer, Christian Pfeifer, Antonio Reggio, Andrea Fuster
 - **Copyright**: Copyright © 2023 Sjors Heefer, Christian Pfeifer, Antonio Reggio, Andrea Fuster (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.00722 (`arXiv:2306.00722v1`); DOI: https://doi.org/10.1103/PhysRevD.108.064051; Physical Review D (Vol. 108, No. 6), 2023
+- **Source**: https://arxiv.org/abs/2306.00722 (`arXiv:2306.00722v2`); DOI: https://doi.org/10.1103/PhysRevD.108.064051; Physical Review D (Vol. 108, No. 6), 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This Lean 4 formalization covers all mathematical definitions, constructions, calculations, and Propositions 1–6 (together with Appendix A and the cosmological coordinate analysis in Sec. 4.4) of `arXiv:2306.00722v1` (`Revision4__journal_proofs_corrections_.tex`). All theorems are proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero unproved placeholders.
+This Lean 4 formalization covers all mathematical definitions, constructions, calculations, and Propositions 1–6 (together with Appendix A and the cosmological coordinate analysis in Sec. 4.4) of `arXiv:2306.00722v2` (`Revision4__journal_proofs_corrections_.tex`). All theorems are proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero unproved placeholders.
 
 The formalization models 4-dimensional coordinate tangent-bundle geometry on `EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)` using canonical shared carriers (`QuadraticForm ℝ (Fin 3 → ℝ)`, `Matrix (Fin 4) (Fin 4) ℝ`, `Matrix.PosDef`, `FinslerGeometry`, `LorentzFinsler`, and `TauCeti.Manifold`). Smoothness, nondegeneracy, connection coefficients, curvature computations, and Pfeifer–Wohlfarth vacuum characterizations are proved on the open regularity domains `unicornSmoothDomain ϕ` (where $y^0 \neq 0$, $\phi(\hat y) \neq 0$, and $|y^0| + \mathrm{sgn}(\phi(\hat y))\sqrt{|\phi(\hat y)|} \neq 0$) and `elgendiSmoothDomain a ϕ` (where $\phi(\hat y) > 0$ and $a y^0 + \sqrt{\phi(\hat y)} \neq 0$), reflecting the $y$-local character of the unicorn metrics discussed in Sec. 2 and Sec. 4.2.2 of the paper.
 
@@ -32,9 +34,9 @@ The formalization models 4-dimensional coordinate tangent-bundle geometry on `Eu
 
 ## Formalization Notes
 
-Four minor typographical/sign discrepancies in `arXiv:2306.00722v1` are documented in [Formalization Notes](#formalization-notes), each accompanied by a compiling counterexample on the intended domain and a repaired theorem; none of the main conclusions (Propositions 1–6 or the cosmological interpretation) are affected.
+Four minor typographical/sign discrepancies in `arXiv:2306.00722v2` are documented in [Formalization Notes](#formalization-notes), each accompanied by a compiling counterexample on the intended domain and a repaired theorem; none of the main conclusions (Propositions 1–6 or the cosmological interpretation) are affected.
 
-Formalization notes recording four typographical/sign discrepancies in Heefer, Pfeifer, Reggio, and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v1`, `Revision4__journal_proofs_corrections_.tex`). Each item below is accompanied by a compiling counterexample under all standing hypotheses of the paper and a repaired Lean 4 formulation; none alters Propositions 1–6 or the physical conclusions of the article.
+Formalization notes recording four typographical/sign discrepancies in Heefer, Pfeifer, Reggio, and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v2`, `Revision4__journal_proofs_corrections_.tex`). Each item below is accompanied by a compiling counterexample under all standing hypotheses of the paper and a repaired Lean 4 formulation; none alters Propositions 1–6 or the physical conclusions of the article.
 
 1. **Sec. 4.3, Eq. (27) (`Revision4__journal_proofs_corrections_.tex`, line 431) — Omitted $y$-locally constant prefactor in $\bar\partial_\mu \bar\partial_\nu \bar\partial_\sigma G^i$**:
    - **Printed formula**: Eq. (27) displays

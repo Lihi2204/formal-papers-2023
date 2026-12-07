@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Lledó, Ignacio Sevillano,
-   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v1),
+   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v2),
    https://arxiv.org/abs/2305.16773, DOI: https://doi.org/10.1016/j.laa.2024.01.016. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Order.Zorn
 # Directed Connectivity, Maximal Chains, Sources, Sinks, and Directed Components
 
 Connectivity theory for weighted multidigraphs in Section 3.1 of *Geometric and spectral analysis
-on weighted digraphs* (`arXiv:2305.16773v1`), built on `WeightedDigraph.adjDigraph` and the
+on weighted digraphs* (`arXiv:2305.16773v2`), built on `WeightedDigraph.adjDigraph` and the
 canonical digraph connectivity, strong component, and unilateral digraph APIs.
 
 ## Main declarations

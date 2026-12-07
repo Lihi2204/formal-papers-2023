@@ -12,22 +12,29 @@ module
 -/
 
 public import PaperLib.Analysis.HarmonicAnalysis.Hypergroup.Defs
-public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import Mathlib.MeasureTheory.Measure.Regular
 public import Papers.arxiv_2301_02908.LebesgueSpaces
 public import Papers.arxiv_2301_02908.Porosity
-public import TauCeti.MeasureTheory.Measure.Support
+
+import Mathlib.Analysis.Convex.Integral
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.Analysis.Normed.Operator.Extend
+import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.Topology.UrysohnsLemma
+import TauCeti.MeasureTheory.Measure.Support
 
 /-!
 # Hypergroup Translation Operators and Non-$\sigma$-Porosity of Non-Hypercyclic Vectors
 
 This module formalizes Definition 3.7 (locally compact hypergroups and convolution evaluation
-$f(x * y) := \int_K f \, d(\delta_x * \delta_y)$), Definition 3.8 (`\label{defl}`, the sequence
-of weighted hypergroup translation operators $\Lambda_n$ on $L^p(K, \mu)$), formula (3.1)
-(`\label{hard}`, the left Haar measure on a discrete hypergroup $K$), Proposition 3.9, and
-Theorem 3.10 from Section 3 of Ivković, Öztop, and Tabatabaie,
+$f(x * y) := \int_K f \, d(\delta_x * \delta_y)$), Definition 3.8 (the sequence of weighted
+hypergroup translation operators $\Lambda_n$ on $L^p(K, \mu)$, both on general locally compact
+hypergroups with left Haar measure and on discrete hypergroups), formula (3.1) (the left Haar
+measure on a discrete hypergroup $K$), Proposition 3.9, and Theorem 3.10 from Section 3 of
+Ivković, Öztop, and Tabatabaie,
 *Dynamical Properties and Some Classes of Non-porous Subsets of Lebesgue Spaces*
 (`arXiv:2301.02908v1`). The discrete-group specializations and Corollaries 3.11–3.12 are
 formalized in `Papers.arxiv_2301_02908.HypergroupCorollaries`.
@@ -37,16 +44,20 @@ formalized in `Papers.arxiv_2301_02908.HypergroupCorollaries`.
 * `Papers.arxiv_2301_02908.hypergroupBorelEval`,
   `Papers.arxiv_2301_02908.hypergroupWeightEval`: Definition 3.7 and convolution evaluation
   $f(x * y) := \int_K f \, d(\delta_x * \delta_y)$ (lines 457–470).
+* `Papers.arxiv_2301_02908.IsLeftHaarMeasureHypergroup`,
+  `Papers.arxiv_2301_02908.lcHypergroupLeftTranslateLp`,
+  `Papers.arxiv_2301_02908.lcHypergroupWeightedOperatorSeq`: general locally compact hypergroup
+  form of Definition 3.8 (lines 480–484) for any regular left Haar measure $\mu$
+  ($\delta_x * \mu = \mu$) and bounded continuous positive weight $w$.
 * `Papers.arxiv_2301_02908.discreteHypergroupHaarWeight`,
   `Papers.arxiv_2301_02908.discreteHypergroupHaarMeasure`,
-  `Papers.arxiv_2301_02908.one_le_discreteHypergroupHaarWeight`: formula (3.1) (`\label{hard}`,
-  lines 493–497).
+  `Papers.arxiv_2301_02908.one_le_discreteHypergroupHaarWeight`: formula (3.1) (lines 493–497).
 * `Papers.arxiv_2301_02908.not_isSigmaLambdaPorous_gammaSetLpUniv_discreteHypergroup`,
   `Papers.arxiv_2301_02908.not_isSigmaPorous_gammaSetLpUniv_discreteHypergroup`: Proposition 3.9
-  (`\label{exh}`, lines 499–510).
-* `Papers.arxiv_2301_02908.hypergroupWeightedOperatorSeq`: Definition 3.8 (`\label{defl}`,
-  lines 480–484), the operator sequence $\Lambda_n : L^p(K, \mu) \toL[\mathbb{C}] L^p(K, \mu)$
-  defined via the discrete Jewett relation and $L^p$ translation boundedness.
+  (lines 499–510).
+* `Papers.arxiv_2301_02908.hypergroupWeightedOperatorSeq`: discrete-hypergroup form of
+  Definition 3.8 (lines 480–484), defined via the discrete Jewett relation and $L^p$ translation
+  boundedness.
 * `Papers.arxiv_2301_02908.hypergroupInvProdWeight`,
   `Papers.arxiv_2301_02908.not_isSigmaPorous_nonHypercyclicVectors_hypergroupWeightedOperatorSeq`:
   Theorem 3.10 (lines 512–531).
@@ -55,9 +66,9 @@ formalized in `Papers.arxiv_2301_02908.HypergroupCorollaries`.
 
 * `main.tex`:
   * Definition 3.7 and convolution evaluation $f(x * y)$ (lines 457–470)
-  * Definition 3.8 (`\label{defl}`, lines 480–484)
-  * Formula (3.1) (`\label{hard}`, lines 493–497)
-  * Proposition 3.9 (`\label{exh}`, lines 499–510)
+  * Definition 3.8 (lines 480–484)
+  * Formula (3.1) (lines 493–497)
+  * Proposition 3.9 (lines 499–510)
   * Theorem 3.10 (lines 512–531)
 
 ## Formalization Notes
@@ -65,7 +76,7 @@ formalized in `Papers.arxiv_2301_02908.HypergroupCorollaries`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_02908
 
@@ -82,7 +93,7 @@ variable {K : Type*} [TopologicalSpace K] [T2Space K] [LocallyCompactSpace K]
 /-- **Definition 3.7** (line 469): Convolution evaluation
 $f(x * y) := \int_K f \, d(\delta_x * \delta_y)$ of a complex-valued function $f : K \to \mathbb{C}$
 on a locally compact hypergroup $K$. -/
-noncomputable def hypergroupBorelEval (f : K → ℂ) (x y : K) : ℂ :=
+@[expose] noncomputable def hypergroupBorelEval (f : K → ℂ) (x y : K) : ℂ :=
   ∫ t, f t ∂(Hypergroup.conv x y : Measure K)
 
 /-- Defining formula for `hypergroupBorelEval`. -/
@@ -115,7 +126,7 @@ theorem hypergroupBorelEval_smul (c : ℂ) (f : K → ℂ) (x y : K) :
 /-- **Definition 3.7** (lines 469, 482): Convolution evaluation
 $w(x * y) := \int_K w \, d(\delta_x * \delta_y)$ of a real-valued weight function
 $w : K \to \mathbb{R}$ on a locally compact hypergroup $K$. -/
-noncomputable def hypergroupWeightEval (w : K → ℝ) (x y : K) : ℝ :=
+@[expose] noncomputable def hypergroupWeightEval (w : K → ℝ) (x y : K) : ℝ :=
   ∫ t, w t ∂(Hypergroup.conv x y : Measure K)
 
 /-- Defining formula for `hypergroupWeightEval`. -/
@@ -149,9 +160,9 @@ section DiscreteHypergroupHaar
 variable {K : Type*} [TopologicalSpace K] [T2Space K] [LocallyCompactSpace K]
   [DiscreteTopology K] [MeasurableSpace K] [BorelSpace K] [Hypergroup K]
 
-/-- Formula (3.1) (`\label{hard}`, line 495): the left Haar weight
+/-- Formula (3.1) (line 495): the left Haar weight
 $\mu(\{x\}) := ((\delta_x * \delta_{x^-})(\{e\}))^{-1}$ on a discrete hypergroup $K$. -/
-noncomputable def discreteHypergroupHaarWeight (x : K) : ℝ :=
+@[expose] noncomputable def discreteHypergroupHaarWeight (x : K) : ℝ :=
   (((Hypergroup.conv x (Hypergroup.inv x) : Measure K) {Hypergroup.idElem}).toReal)⁻¹
 
 omit [DiscreteTopology K] in
@@ -162,9 +173,9 @@ theorem discreteHypergroupHaarWeight_def (x : K) :
   rfl
 
 variable (K) in
-/-- Formula (3.1) (`\label{hard}`, lines 493–497): the left Haar measure on a discrete hypergroup
-$K$, defined as the weighted point-mass measure with weights `discreteHypergroupHaarWeight`. -/
-noncomputable def discreteHypergroupHaarMeasure : Measure K :=
+/-- Formula (3.1) (lines 493–497): the left Haar measure on a discrete hypergroup $K$,
+defined as the weighted point-mass measure with weights `discreteHypergroupHaarWeight`. -/
+@[expose] noncomputable def discreteHypergroupHaarMeasure : Measure K :=
   weightedPointMeasure (discreteHypergroupHaarWeight (K := K))
 
 omit [DiscreteTopology K] in
@@ -210,8 +221,8 @@ theorem discreteHypergroupHaarMeasure_singleton (x : K) :
     discreteHypergroupHaarMeasure K {x} = ENNReal.ofReal (discreteHypergroupHaarWeight x) :=
   weightedPointMeasure_singleton _ x
 
-/-- **Proposition 3.9** (`\label{exh}`, lines 499–510): Let $K$ be a discrete hypergroup, $\mu$ be
-the left Haar measure (3.1), and $1 \le p < \infty$. Then for each $g \in L^p(K, \mu)$, the set
+/-- **Proposition 3.9** (lines 499–510): Let $K$ be a discrete hypergroup, $\mu$ be the left Haar
+measure (3.1), and $1 \le p < \infty$. Then for each $g \in L^p(K, \mu)$, the set
 $\{f \in L^p(K, \mu) : |f| \ge |g|\}$ is not $\sigma$-$\lambda$-porous for any $\lambda > 0$. -/
 theorem not_isSigmaLambdaPorous_gammaSetLpUniv_discreteHypergroup {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : p ≠ ⊤) (g : Lp ℂ p (discreteHypergroupHaarMeasure K)) {lam : ℝ} (hlam : 0 < lam) :
@@ -219,9 +230,9 @@ theorem not_isSigmaLambdaPorous_gammaSetLpUniv_discreteHypergroup {p : ℝ≥0�
   not_isSigmaLambdaPorous_gammaSetLpUniv_weightedPointMeasure hp
     one_le_discreteHypergroupHaarWeight g hlam
 
-/-- **Proposition 3.9** (`\label{exh}`, lines 499–510): For each $g \in L^p(K, \mu)$ on a discrete
-hypergroup $K$ ($1 \le p < \infty$), $\{f \in L^p(K, \mu) : |f| \ge |g|\}$ is not $\sigma$-porous
-in $L^p(K, \mu)$. -/
+/-- **Proposition 3.9** (lines 499–510): For each $g \in L^p(K, \mu)$ on a discrete hypergroup $K$
+($1 \le p < \infty$), $\{f \in L^p(K, \mu) : |f| \ge |g|\}$ is not $\sigma$-porous in
+$L^p(K, \mu)$. -/
 theorem not_isSigmaPorous_gammaSetLpUniv_discreteHypergroup {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : p ≠ ⊤) (g : Lp ℂ p (discreteHypergroupHaarMeasure K)) :
     ¬ IsSigmaPorous (gammaSetLpUniv p (discreteHypergroupHaarMeasure K) g) :=
@@ -639,7 +650,7 @@ theorem memLp_hypergroupWeightedStepFn {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p
   exact lt_of_le_of_lt hle (htr.const_smul ((M ^ (n + 1) : ℝ) : ℂ)).eLpNorm_lt_top
 
 /-- Bounded linear operator $\Lambda_{n+1} : L^p(K, \mu) \toL[\mathbb{C}] L^p(K, \mu)$ from
-**Definition 3.8** (`\label{defl}`, lines 480–484). -/
+**Definition 3.8** (lines 480–484). -/
 noncomputable def hypergroupWeightedStepCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
     (a : ℕ → K) (w : K → ℝ) (hw_pos : ∀ x : K, 0 < w x)
     (hw_bdd : ∃ M : ℝ, ∀ x : K, w x ≤ M) (n : ℕ) :
@@ -762,11 +773,11 @@ noncomputable def hypergroupWeightedStepCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] (h
         ENNReal.toReal_ofReal (pow_nonneg hM_pos _),
         ENNReal.toReal_ofReal hC_nonneg] at htoReal
 
-/-- **Definition 3.8** (`\label{defl}`, lines 480–484): The sequence of bounded linear operators
+/-- **Definition 3.8** (lines 480–484): The sequence of bounded linear operators
 $\Lambda_n : L^p(K, \mu) \toL[\mathbb{C}] L^p(K, \mu)$ on a discrete hypergroup $K$, where
 $\Lambda_0 = \mathrm{id}$ and
 $(\Lambda_{n+1} f)(x) = w(a_0 * x) w(a_1 * x) \cdots w(a_n * x) f(a_{n+1} * x)$. -/
-noncomputable def hypergroupWeightedOperatorSeq (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+@[expose] noncomputable def hypergroupWeightedOperatorSeq (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
     (a : ℕ → K) (w : K → ℝ) (hw_pos : ∀ x : K, 0 < w x)
     (hw_bdd : ∃ M : ℝ, ∀ x : K, w x ≤ M) :
     ℕ → Lp ℂ p (discreteHypergroupHaarMeasure K) →L[ℂ]
@@ -915,5 +926,552 @@ theorem not_isSigmaPorous_nonHypercyclicVectors_hypergroupWeightedOperatorSeq
     p hp ha hw_pos hw_bdd hh).2
 
 end Theorem310
+
+/-! ### General Locally Compact Hypergroup Definition 3.8 (lines 480–484) -/
+
+section LocallyCompactHypergroupOperators
+
+/-- Submodule of compactly supported continuous functions $C_c(K, \mathbb{C}) \subseteq C(K,
+\mathbb{C})$. -/
+@[expose] def compactSupportContinuousSubmodule (K : Type*) [TopologicalSpace K] :
+    Submodule ℂ C(K, ℂ) where
+  carrier := {g : C(K, ℂ) | HasCompactSupport g}
+  zero_mem' := HasCompactSupport.zero
+  add_mem' hg₁ hg₂ := hg₁.add hg₂
+  smul_mem' _ _ hg := hg.smul_left
+
+variable {K : Type*} [TopologicalSpace K] [T2Space K] [LocallyCompactSpace K]
+  [MeasurableSpace K] [BorelSpace K] [Hypergroup K]
+
+/-- Left Haar measure predicate on a locally compact hypergroup `K` (`main.tex`, line 468):
+`μ` is nonzero, finite on compact sets, and left convolution-invariant (`δ_x * μ = μ`) on all
+nonnegative compactly supported continuous functions `f : C_c^+(K)`. -/
+@[expose] def IsLeftHaarMeasureHypergroup (μ : Measure K) : Prop :=
+  μ ≠ 0 ∧ IsFiniteMeasureOnCompacts μ ∧
+    ∀ (x : K) (f : C(K, ℝ)), HasCompactSupport f → (∀ t : K, 0 ≤ f t) →
+      ∫⁻ y, ENNReal.ofReal (hypergroupWeightEval f x y) ∂μ = ∫⁻ y, ENNReal.ofReal (f y) ∂μ
+
+/-- Continuity of `x ↦ hypergroupBorelEval g a x` for a continuous map `g : C(K, ℂ)`. -/
+theorem continuous_hypergroupBorelEval (g : C(K, ℂ)) (a : K) :
+    Continuous (fun x : K ↦ hypergroupBorelEval g a x) :=
+  (Hypergroup.continuous_integral_conv g).comp (continuous_const.prodMk continuous_id)
+
+/-- Continuity of `x ↦ hypergroupWeightEval w a x` for a continuous weight `w : K → ℝ`. -/
+theorem continuous_hypergroupWeightEval {w : K → ℝ} (hw : Continuous w) (a : K) :
+    Continuous (fun x : K ↦ hypergroupWeightEval w a x) := by
+  let wC : C(K, ℂ) := ⟨fun t ↦ (w t : ℂ), Complex.continuous_ofReal.comp hw⟩
+  have hfun : (fun x : K ↦ hypergroupWeightEval w a x) =
+      fun x : K ↦ (hypergroupBorelEval wC a x).re := by
+    ext x
+    have hre : hypergroupBorelEval wC a x = ((hypergroupWeightEval w a x : ℝ) : ℂ) :=
+      integral_ofReal
+    rw [hre, Complex.ofReal_re]
+  rw [hfun]
+  exact Complex.continuous_re.comp (continuous_hypergroupBorelEval wC a)
+
+/-- Uniform upper bound `hypergroupWeightEval w x y ≤ M` when `w` is continuous and `w ≤ M`. -/
+theorem hypergroupWeightEval_le_of_continuous {w : K → ℝ} (hw : Continuous w) {M : ℝ}
+    (hM : ∀ t : K, w t ≤ M) (x y : K) :
+    hypergroupWeightEval w x y ≤ M := by
+  let wC : C(K, ℂ) := ⟨fun t ↦ (w t : ℂ), Complex.continuous_ofReal.comp hw⟩
+  have hi : Integrable w (Hypergroup.conv x y : Measure K) := by
+    simpa [wC] using Complex.reCLM.integrable_comp (Hypergroup.integrable_of_continuous wC x y)
+  rw [hypergroupWeightEval_def]
+  calc
+    ∫ t, w t ∂(Hypergroup.conv x y : Measure K)
+      ≤ ∫ _, M ∂(Hypergroup.conv x y : Measure K) :=
+        integral_mono hi (integrable_const M) hM
+    _ = M := by simp [Measure.real]
+
+omit [LocallyCompactSpace K] [Hypergroup K] in
+/-- Every compactly supported continuous function `g : C(K, ℂ)` belongs to `ℒp ℂ p μ` for any
+measure `μ` that is finite on compact sets. -/
+theorem memLp_of_hasCompactSupport_continuousMap {p : ℝ≥0∞} {μ : Measure K}
+    [IsFiniteMeasureOnCompacts μ] (g : C(K, ℂ)) (hg : HasCompactSupport g) :
+    MemLp g p μ := by
+  have hK : IsCompact (tsupport g) := hg.isCompact
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn g.continuous.continuousOn
+  have hle : ∀ x : K, ‖g x‖ ≤ ‖(tsupport g).indicator (fun _ ↦ ((max C 0 : ℝ) : ℂ)) x‖ := by
+    intro x
+    by_cases hx : x ∈ tsupport g
+    · rw [Set.indicator_of_mem hx, Complex.norm_real, Real.norm_of_nonneg (le_max_right _ _)]
+      exact (hC x hx).trans (le_max_left _ _)
+    · have hxg : g x = 0 := image_eq_zero_of_notMem_tsupport hx
+      simp [hxg]
+  have hmem : MemLp ((tsupport g).indicator (fun _ ↦ ((max C 0 : ℝ) : ℂ))) p μ :=
+    memLp_indicator_const p hK.isClosed.measurableSet.nullMeasurableSet _
+      (Or.inr hK.measure_lt_top.ne)
+  exact hmem.mono g.continuous.aestronglyMeasurable (Eventually.of_forall hle)
+
+omit [LocallyCompactSpace K] [Hypergroup K] in
+/-- Linear embedding of compactly supported continuous functions into `Lp ℂ p μ`. -/
+noncomputable def compactSupportToLp (p : ℝ≥0∞) (μ : Measure K)
+    [IsFiniteMeasureOnCompacts μ] :
+    compactSupportContinuousSubmodule K →ₗ[ℂ] Lp ℂ p μ where
+  toFun g := (memLp_of_hasCompactSupport_continuousMap g.1 g.2).toLp g.1
+  map_add' g₁ g₂ := by
+    ext1
+    filter_upwards
+      [(memLp_of_hasCompactSupport_continuousMap (g₁ + g₂).1 (g₁ + g₂).2).coeFn_toLp,
+        Lp.coeFn_add ((memLp_of_hasCompactSupport_continuousMap g₁.1 g₁.2).toLp g₁.1)
+          ((memLp_of_hasCompactSupport_continuousMap g₂.1 g₂.2).toLp g₂.1),
+        (memLp_of_hasCompactSupport_continuousMap g₁.1 g₁.2).coeFn_toLp,
+        (memLp_of_hasCompactSupport_continuousMap g₂.1 g₂.2).coeFn_toLp] with x h1 h2 h3 h4
+    rw [h1, h2, Pi.add_apply, h3, h4]
+    rfl
+  map_smul' c g := by
+    ext1
+    filter_upwards
+      [(memLp_of_hasCompactSupport_continuousMap (c • g).1 (c • g).2).coeFn_toLp,
+        Lp.coeFn_smul c ((memLp_of_hasCompactSupport_continuousMap g.1 g.2).toLp g.1),
+        (memLp_of_hasCompactSupport_continuousMap g.1 g.2).coeFn_toLp] with x h1 h2 h3
+    rw [h1, RingHom.id_apply, h2, Pi.smul_apply, h3]
+    rfl
+
+omit [Hypergroup K] in
+private lemma exists_continuousMap_hasCompactSupport_eLpNorm_sub_le {p : ℝ≥0∞}
+    (μ : Measure K) [μ.Regular] (hp : p ≠ ⊤) {f : K → ℂ} (hf : MemLp f p μ)
+    {ε : ℝ≥0∞} (hε : ε ≠ 0) :
+    ∃ g : C(K, ℂ), HasCompactSupport g ∧ eLpNorm (f - ⇑g) p μ ≤ ε := by
+  suffices H : ∃ g : C(K, ℂ), eLpNorm (f - ⇑g) p μ ≤ ε ∧ HasCompactSupport g by
+    exact ⟨H.choose, H.choose_spec.2, H.choose_spec.1⟩
+  have hmain : ∃ g : K → ℂ, eLpNorm (f - g) p μ ≤ ε ∧ Continuous g ∧ MemLp g p μ ∧
+      HasCompactSupport g := by
+    apply hf.induction_dense hp _ _ _ hε
+    · intro c t ht htμ ε' hε'
+      rcases exists_Lp_half ℂ μ p hε' with ⟨δ, δpos, hδ⟩
+      obtain ⟨η, ηpos, hη⟩ :
+          ∃ η : ℝ≥0, 0 < η ∧ ∀ s : Set K, μ s ≤ η → NullMeasurableSet s μ →
+            eLpNorm (s.indicator fun _ ↦ c) p μ ≤ δ :=
+        exists_eLpNorm_indicator_le hp c δpos.ne'
+      have hη_pos' : (0 : ℝ≥0∞) < η := ENNReal.coe_pos.2 ηpos
+      obtain ⟨s, st, s_compact, s_closed, μs⟩ :
+          ∃ s, s ⊆ t ∧ IsCompact s ∧ IsClosed s ∧ μ (t \ s) < η :=
+        ht.exists_isCompact_isClosed_sdiff_lt htμ.ne hη_pos'.ne'
+      have hsμ : μ s < ∞ := (measure_mono st).trans_lt htμ
+      have I1 : eLpNorm ((s.indicator fun _ ↦ c) - t.indicator fun _ ↦ c) p μ ≤ δ := by
+        rw [← eLpNorm_neg, neg_sub, ← indicator_sdiff st]
+        exact hη _ μs.le (ht.diff s_closed.measurableSet).nullMeasurableSet
+      obtain ⟨V, sV, V_open, _hV_lt, hV⟩ :
+          ∃ V : Set K, V ⊇ s ∧ IsOpen V ∧ μ V < ∞ ∧ μ (V \ s) < η :=
+        s_closed.measurableSet.exists_isOpen_sdiff_lt hsμ.ne hη_pos'.ne'
+      obtain ⟨k, _k_compact, sk⟩ : ∃ k : Set K, IsCompact k ∧ s ⊆ interior k :=
+        exists_compact_superset s_compact
+      obtain ⟨φ, hφ_eq, hφ_supp, hφ_sub, hφ_mem⟩ :=
+        exists_continuousMap_one_of_isCompact_subset_isOpen s_compact
+          (V_open.inter isOpen_interior) (subset_inter sV sk)
+      let g : K → ℂ := fun x ↦ (φ x : ℂ) * c
+      have hg_cont : Continuous g :=
+        (Complex.continuous_ofReal.comp φ.continuous).mul continuous_const
+      have hg_supp : HasCompactSupport g := by
+        refine HasCompactSupport.of_support_subset_isCompact hφ_supp fun x hx ↦ ?_
+        apply subset_tsupport
+        intro hzero
+        apply hx
+        simp [g, hzero]
+      let gC : C(K, ℂ) := ⟨g, hg_cont⟩
+      have hg_mem : MemLp g p μ := memLp_of_hasCompactSupport_continuousMap gC hg_supp
+      have hg_bd0 : ∀ x, ‖g x‖ ≤ ‖c‖ := fun x ↦ by
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hφ_mem x).1]
+        exact mul_le_of_le_one_left (norm_nonneg _) (hφ_mem x).2
+      have hg_bd : ∀ x, ‖g x - s.indicator (fun _ ↦ c) x‖ ≤ ‖(V \ s).indicator (fun _ ↦ c) x‖ := by
+        intro x
+        by_cases hxV : x ∈ V
+        · by_cases hxs : x ∈ s
+          · simp [g, hφ_eq hxs, hxs]
+          · have hxVs : x ∈ V \ s := ⟨hxV, hxs⟩
+            simp only [Set.indicator_of_notMem hxs, sub_zero, Set.indicator_of_mem hxVs]
+            exact hg_bd0 x
+        · have hxnots : x ∉ s := fun h ↦ hxV (sV h)
+          have hnot_supp : x ∉ tsupport φ := fun h ↦ hxV (hφ_sub h).1
+          have hφ0 : φ x = 0 := image_eq_zero_of_notMem_tsupport hnot_supp
+          simp [g, hφ0, hxnots]
+      have I2 : eLpNorm (g - s.indicator fun _ ↦ c) p μ ≤ δ := by
+        refine (eLpNorm_mono (hg_cont.aestronglyMeasurable.sub
+          (aestronglyMeasurable_const.indicator s_closed.measurableSet)) hg_bd).trans ?_
+        exact hη _ hV.le (V_open.measurableSet.diff s_closed.measurableSet).nullMeasurableSet
+      have I3 : eLpNorm (g - t.indicator fun _ ↦ c) p μ ≤ ε' := by
+        have htri := hδ _ _ I2 I1
+        refine htri.le.trans_eq' ?_
+        congr 1
+        ext x
+        simp
+      exact ⟨g, I3, hg_cont, hg_mem, hg_supp⟩
+    · rintro f₁ f₂ ⟨hf₁_cont, hf₁_mem, hf₁_supp⟩ ⟨hf₂_cont, hf₂_mem, hf₂_supp⟩
+      exact ⟨hf₁_cont.add hf₂_cont, hf₁_mem.add hf₂_mem, hf₁_supp.add hf₂_supp⟩
+  rcases hmain with ⟨g, hg_le, hg_cont, _, hg_supp⟩
+  exact ⟨⟨g, hg_cont⟩, hg_le, hg_supp⟩
+
+omit [Hypergroup K] in
+private lemma denseRange_compactSupportToLp {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    (μ : Measure K) [μ.Regular] :
+    DenseRange (compactSupportToLp p μ) := by
+  rw [Metric.denseRange_iff]
+  intro f r hr
+  rcases exists_continuousMap_hasCompactSupport_eLpNorm_sub_le μ hp (Lp.memLp f)
+    (ENNReal.ofReal_pos.mpr (half_pos hr)).ne' with ⟨g, hg_supp, hle⟩
+  refine ⟨⟨g, hg_supp⟩, ?_⟩
+  rw [dist_comm, dist_eq_norm, Lp.norm_def]
+  have hnorm_eq : eLpNorm (⇑(compactSupportToLp p μ ⟨g, hg_supp⟩ - f)) p μ =
+      eLpNorm (⇑f - ⇑g) p μ := by
+    rw [← eLpNorm_neg]
+    refine eLpNorm_congr_ae ?_
+    filter_upwards [Lp.coeFn_sub (compactSupportToLp p μ ⟨g, hg_supp⟩) f,
+      (memLp_of_hasCompactSupport_continuousMap g hg_supp (p := p) (μ := μ)).coeFn_toLp] with
+      x h1 h2
+    simp only [Pi.neg_apply, Pi.sub_apply, compactSupportToLp, LinearMap.coe_mk,
+      AddHom.coe_mk] at h1 ⊢
+    rw [h1, h2]
+    ring
+  rw [hnorm_eq]
+  have hle_lt : eLpNorm (⇑f - ⇑g) p μ < ENNReal.ofReal r :=
+    hle.trans_lt ((ENNReal.ofReal_lt_ofReal_iff hr).mpr (half_lt_self hr))
+  exact ((ENNReal.toReal_lt_toReal (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle_lt.le)
+    ENNReal.ofReal_ne_top).mpr hle_lt).trans_eq (ENNReal.toReal_ofReal hr.le)
+
+/-- For any compactly supported continuous function `g : C(K, ℂ)`, any `a : K`, and any regular
+left Haar measure `μ` on a locally compact hypergroup `K` (`1 ≤ p < ∞`), the hypergroup-translated
+function `x ↦ g(a * x)` belongs to `ℒp ℂ p μ` with `eLpNorm` bounded by `eLpNorm g p μ`. -/
+theorem memLp_hypergroupBorelEval_of_hasCompactSupport {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    {μ : Measure K} [μ.Regular] (hμ : IsLeftHaarMeasureHypergroup μ) (a : K)
+    (g : C(K, ℂ)) (hg : HasCompactSupport g) :
+    MemLp (fun x : K ↦ hypergroupBorelEval g a x) p μ ∧
+      eLpNorm (fun x : K ↦ hypergroupBorelEval g a x) p μ ≤ eLpNorm g p μ := by
+  have hp0 : p ≠ 0 := ne_of_gt (zero_lt_one.trans_le Fact.out)
+  have hp_pos : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
+  have hp_ge1 : 1 ≤ p.toReal := by
+    simpa using ENNReal.toReal_mono hp (Fact.out : 1 ≤ p)
+  let φ : C(K, ℝ) :=
+    ⟨fun t ↦ ‖g t‖ ^ p.toReal, g.continuous.norm.rpow_const fun _ ↦ Or.inr hp_pos.le⟩
+  have hφ_nonneg : ∀ t : K, 0 ≤ φ t := fun t ↦ Real.rpow_nonneg (norm_nonneg _) _
+  have hφ_supp : HasCompactSupport φ := by
+    refine HasCompactSupport.of_support_subset_isCompact hg.isCompact fun t ht ↦ ?_
+    apply subset_tsupport
+    intro hg0
+    apply ht
+    simp [φ, hg0, Real.zero_rpow hp_pos.ne']
+  have hpt : ∀ x : K, ‖hypergroupBorelEval g a x‖ ^ p.toReal ≤ hypergroupWeightEval φ a x := by
+    intro x
+    let ν : Measure K := (Hypergroup.conv a x : Measure K)
+    have hnorm : ‖hypergroupBorelEval g a x‖ ≤ ∫ t, ‖g t‖ ∂ν :=
+      norm_integral_le_integral_norm _
+    have hrpow : ‖hypergroupBorelEval g a x‖ ^ p.toReal ≤ (∫ t, ‖g t‖ ∂ν) ^ p.toReal :=
+      Real.rpow_le_rpow (norm_nonneg _) hnorm hp_pos.le
+    have hcont_on : ContinuousOn (fun r : ℝ ↦ r ^ p.toReal) (Set.Ici 0) :=
+      continuousOn_id.rpow_const fun _ _ ↦ Or.inr hp_pos.le
+    have hfi : Integrable (fun t ↦ ‖g t‖) ν :=
+      (Hypergroup.integrable_of_continuous g a x).norm
+    have hgi : Integrable (fun t ↦ ‖g t‖ ^ p.toReal) ν := by
+      let φC : C(K, ℂ) := ⟨fun t ↦ (φ t : ℂ), Complex.continuous_ofReal.comp φ.continuous⟩
+      simpa [φC, φ] using
+        Complex.reCLM.integrable_comp (Hypergroup.integrable_of_continuous φC a x)
+    have hjensen : (∫ t, ‖g t‖ ∂ν) ^ p.toReal ≤ ∫ t, ‖g t‖ ^ p.toReal ∂ν :=
+      (convexOn_rpow hp_ge1).map_integral_le hcont_on isClosed_Ici
+        (Eventually.of_forall fun t ↦ norm_nonneg _) hfi hgi
+    exact hrpow.trans hjensen
+  have hlint : ∫⁻ x, ‖hypergroupBorelEval g a x‖ₑ ^ p.toReal ∂μ ≤
+      ∫⁻ x, ‖g x‖ₑ ^ p.toReal ∂μ := by
+    calc
+      ∫⁻ x, ‖hypergroupBorelEval g a x‖ₑ ^ p.toReal ∂μ
+        ≤ ∫⁻ x, ENNReal.ofReal (hypergroupWeightEval φ a x) ∂μ := by
+          refine lintegral_mono fun x ↦ ?_
+          rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hp_pos.le]
+          exact ENNReal.ofReal_le_ofReal (hpt x)
+      _ = ∫⁻ x, ENNReal.ofReal (φ x) ∂μ := hμ.2.2 a φ hφ_supp hφ_nonneg
+      _ = ∫⁻ x, ‖g x‖ₑ ^ p.toReal ∂μ := by
+          refine lintegral_congr fun x ↦ ?_
+          rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hp_pos.le]
+          rfl
+  have heLp_le : eLpNorm (fun x : K ↦ hypergroupBorelEval g a x) p μ ≤ eLpNorm g p μ := by
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp
+        (continuous_hypergroupBorelEval g a).aestronglyMeasurable,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp g.continuous.aestronglyMeasurable]
+    exact ENNReal.rpow_le_rpow hlint (one_div_nonneg.mpr hp_pos.le)
+  have hg_mem := memLp_of_hasCompactSupport_continuousMap g hg (p := p) (μ := μ)
+  exact ⟨lt_of_le_of_lt heLp_le hg_mem.eLpNorm_lt_top, heLp_le⟩
+
+/-- Linear translation map on `compactSupportContinuousSubmodule K` into `Lp ℂ p μ`. -/
+noncomputable def compactSupportTranslateLinearMap {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    (hp : p ≠ ⊤) {μ : Measure K} [μ.Regular] (hμ : IsLeftHaarMeasureHypergroup μ) (a : K) :
+    compactSupportContinuousSubmodule K →ₗ[ℂ] Lp ℂ p μ where
+  toFun g := (memLp_hypergroupBorelEval_of_hasCompactSupport hp hμ a g.1 g.2).1.toLp
+    (fun x ↦ hypergroupBorelEval g.1 a x)
+  map_add' g₁ g₂ := by
+    ext1
+    filter_upwards
+      [(memLp_hypergroupBorelEval_of_hasCompactSupport hp hμ a (g₁ + g₂).1
+          (g₁ + g₂).2).1.coeFn_toLp,
+        Lp.coeFn_add
+          ((memLp_hypergroupBorelEval_of_hasCompactSupport hp hμ a g₁.1 g₁.2).1.toLp _)
+          ((memLp_hypergroupBorelEval_of_hasCompactSupport hp hμ a g₂.1 g₂.2).1.toLp _),
+        (memLp_hypergroupBorelEval_of_hasCompactSupport hp hμ a g₁.1 g₁.2).1.coeFn_toLp,
+        (memLp_hypergroupBorelEval_of_hasCompactSupport hp hμ a g₂.1 g₂.2).1.coeFn_toLp] with
+      x h1 h2 h3 h4
+    rw [h1, h2, Pi.add_apply, h3, h4]
+    change hypergroupBorelEval (g₁.1 + g₂.1) a x =
+      hypergroupBorelEval g₁.1 a x + hypergroupBorelEval g₂.1 a x
+    rw [hypergroupBorelEval_def, hypergroupBorelEval_def, hypergroupBorelEval_def]
+    exact integral_add (Hypergroup.integrable_of_continuous g₁.1 a x)
+      (Hypergroup.integrable_of_continuous g₂.1 a x)
+  map_smul' c g := by
+    ext1
+    filter_upwards
+      [(memLp_hypergroupBorelEval_of_hasCompactSupport hp hμ a (c • g).1
+          (c • g).2).1.coeFn_toLp,
+        Lp.coeFn_smul c
+          ((memLp_hypergroupBorelEval_of_hasCompactSupport hp hμ a g.1 g.2).1.toLp _),
+        (memLp_hypergroupBorelEval_of_hasCompactSupport hp hμ a g.1 g.2).1.coeFn_toLp] with
+      x h1 h2 h3
+    rw [h1, RingHom.id_apply, h2, Pi.smul_apply, h3]
+    exact hypergroupBorelEval_smul c g.1 a x
+
+private lemma norm_compactSupportTranslateLinearMap_le {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    (hp : p ≠ ⊤) {μ : Measure K} [μ.Regular] (hμ : IsLeftHaarMeasureHypergroup μ) (a : K)
+    (g : compactSupportContinuousSubmodule K) :
+    ‖compactSupportTranslateLinearMap hp hμ a g‖ ≤ 1 * ‖compactSupportToLp p μ g‖ := by
+  rw [one_mul]
+  simp only [compactSupportTranslateLinearMap, compactSupportToLp, LinearMap.coe_mk,
+    AddHom.coe_mk, Lp.norm_def]
+  rw [eLpNorm_congr_ae (MemLp.coeFn_toLp _), eLpNorm_congr_ae (MemLp.coeFn_toLp _)]
+  have hle := (memLp_hypergroupBorelEval_of_hasCompactSupport hp hμ a g.1 g.2).2
+  have hg_mem := memLp_of_hasCompactSupport_continuousMap g.1 g.2 (p := p) (μ := μ)
+  exact ENNReal.toReal_mono hg_mem.eLpNorm_lt_top.ne hle
+
+/-- Left hypergroup translation operator $f \mapsto (x \mapsto f(a * x))$ on $L^p(K, \mu)$ for an
+arbitrary locally compact hypergroup $K$ with regular left Haar measure $\mu$ ($1 \le p < \infty$),
+constructed by continuous extension from $C_c(K, \mathbb{C})$. -/
+noncomputable def lcHypergroupLeftTranslateLp (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    (μ : Measure K) [μ.Regular] (hμ : IsLeftHaarMeasureHypergroup μ) (a : K) :
+    Lp ℂ p μ →L[ℂ] Lp ℂ p μ :=
+  (compactSupportTranslateLinearMap hp hμ a).extendOfNorm (compactSupportToLp p μ)
+
+/-- Operator norm of `lcHypergroupLeftTranslateLp` is at most $1$. -/
+theorem norm_lcHypergroupLeftTranslateLp_le (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    (μ : Measure K) [μ.Regular] (hμ : IsLeftHaarMeasureHypergroup μ) (a : K) :
+    ‖lcHypergroupLeftTranslateLp p hp μ hμ a‖ ≤ 1 :=
+  LinearMap.opNorm_extendOfNorm_le (denseRange_compactSupportToLp hp μ) zero_le_one
+    (norm_compactSupportTranslateLinearMap_le hp hμ a)
+
+/-- Action of `lcHypergroupLeftTranslateLp` on compactly supported continuous representatives:
+$(L_a g)(x) = g(a * x)$ for $\mu$-a.e. $x \in K$. -/
+theorem lcHypergroupLeftTranslateLp_compactSupportToLp (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    (μ : Measure K) [μ.Regular] (hμ : IsLeftHaarMeasureHypergroup μ) (a : K)
+    (g : compactSupportContinuousSubmodule K) :
+    lcHypergroupLeftTranslateLp p hp μ hμ a (compactSupportToLp p μ g) =ᵐ[μ]
+      fun x : K ↦ hypergroupBorelEval g.1 a x := by
+  have heq : lcHypergroupLeftTranslateLp p hp μ hμ a (compactSupportToLp p μ g) =
+      compactSupportTranslateLinearMap hp hμ a g :=
+    LinearMap.extendOfNorm_eq (denseRange_compactSupportToLp hp μ)
+      ⟨1, norm_compactSupportTranslateLinearMap_le hp hμ a⟩ g
+  rw [heq]
+  exact (memLp_hypergroupBorelEval_of_hasCompactSupport hp hμ a g.1 g.2).1.coeFn_toLp
+
+private theorem continuous_prod_hypergroupWeightEval (a : ℕ → K) {w : K → ℝ}
+    (hw_cont : Continuous w) (n : ℕ) :
+    Continuous (fun x : K ↦ ∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x) := by
+  induction n with
+  | zero =>
+    simpa using continuous_hypergroupWeightEval hw_cont (a 0)
+  | succ n ih =>
+    have hfun : (fun x : K ↦ ∏ k ∈ Finset.range (n + 1 + 1), hypergroupWeightEval w (a k) x) =
+        fun x : K ↦ (∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x) *
+          hypergroupWeightEval w (a (n + 1)) x := by
+      ext x
+      exact Finset.prod_range_succ _ (n + 1)
+    rw [hfun]
+    exact ih.mul (continuous_hypergroupWeightEval hw_cont (a (n + 1)))
+
+/-- Membership in `ℒp ℂ p μ` of the pointwise product of iterated convolution weights with `v`. -/
+theorem memLp_lcHypergroupWeightProd_mul {p : ℝ≥0∞} {μ : Measure K}
+    (a : ℕ → K) (w : K → ℝ) (hw_cont : Continuous w) (hw_pos : ∀ x : K, 0 < w x)
+    (hw_bdd : ∃ M : ℝ, ∀ x : K, w x ≤ M) (n : ℕ) (v : Lp ℂ p μ) :
+    MemLp (fun x : K ↦
+      ((∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x : ℝ) : ℂ) * v x) p μ := by
+  rcases hw_bdd with ⟨M, hM⟩
+  have hM_pos : 0 ≤ M := (hw_pos (Hypergroup.idElem : K)).le.trans (hM _)
+  have hcont : Continuous (fun x : K ↦
+      ((∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x : ℝ) : ℂ)) :=
+    Complex.continuous_ofReal.comp (continuous_prod_hypergroupWeightEval a hw_cont n)
+  have haesm : AEStronglyMeasurable (fun x : K ↦
+      ((∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x : ℝ) : ℂ) * v x) μ :=
+    hcont.aestronglyMeasurable.mul (Lp.aestronglyMeasurable v)
+  have hbd : ∀ x : K,
+      ‖((∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x : ℝ) : ℂ) * v x‖ ≤
+        ‖((M ^ (n + 1) : ℝ) : ℂ) * v x‖ := by
+    intro x
+    rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real]
+    have hprod_nonneg : 0 ≤ ∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x :=
+      Finset.prod_nonneg fun k _ ↦ hypergroupWeightEval_nonneg (fun t ↦ (hw_pos t).le) _ _
+    have hprod_le : ∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x ≤ M ^ (n + 1) := by
+      calc
+        ∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x
+          ≤ ∏ _k ∈ Finset.range (n + 1), M :=
+            Finset.prod_le_prod₀
+              (fun k _ ↦ hypergroupWeightEval_nonneg (fun t ↦ (hw_pos t).le) _ _)
+              (fun k _ ↦ hypergroupWeightEval_le_of_continuous hw_cont hM _ _)
+        _ = M ^ (n + 1) := by simp
+    rw [Real.norm_of_nonneg hprod_nonneg, Real.norm_of_nonneg (pow_nonneg hM_pos _)]
+    exact mul_le_mul_of_nonneg_right hprod_le (norm_nonneg _)
+  exact ((Lp.memLp v).const_smul ((M ^ (n + 1) : ℝ) : ℂ)).mono haesm (Eventually.of_forall hbd)
+
+/-- Multiplication operator on `Lp ℂ p μ` by the iterated convolution weight product
+`x ↦ ∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x`. -/
+noncomputable def lcHypergroupWeightMulCLM (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    (μ : Measure K) (a : ℕ → K) (w : K → ℝ) (hw_cont : Continuous w)
+    (hw_pos : ∀ x : K, 0 < w x) (hw_bdd : ∃ M : ℝ, ∀ x : K, w x ≤ M) (n : ℕ) :
+    Lp ℂ p μ →L[ℂ] Lp ℂ p μ :=
+  LinearMap.mkContinuous
+    { toFun := fun v ↦
+        (memLp_lcHypergroupWeightProd_mul a w hw_cont hw_pos hw_bdd n v).toLp
+          (fun x : K ↦
+            ((∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x : ℝ) : ℂ) * v x)
+      map_add' := fun u v ↦ by
+        ext1
+        filter_upwards
+          [(memLp_lcHypergroupWeightProd_mul a w hw_cont hw_pos hw_bdd n (u + v)).coeFn_toLp,
+            Lp.coeFn_add
+              ((memLp_lcHypergroupWeightProd_mul a w hw_cont hw_pos hw_bdd n u).toLp _)
+              ((memLp_lcHypergroupWeightProd_mul a w hw_cont hw_pos hw_bdd n v).toLp _),
+            (memLp_lcHypergroupWeightProd_mul a w hw_cont hw_pos hw_bdd n u).coeFn_toLp,
+            (memLp_lcHypergroupWeightProd_mul a w hw_cont hw_pos hw_bdd n v).coeFn_toLp,
+            Lp.coeFn_add u v] with x h1 h2 h3 h4 huv
+        rw [h1, h2, Pi.add_apply, h3, h4, huv, Pi.add_apply, mul_add]
+      map_smul' := fun c v ↦ by
+        ext1
+        filter_upwards
+          [(memLp_lcHypergroupWeightProd_mul a w hw_cont hw_pos hw_bdd n (c • v)).coeFn_toLp,
+            Lp.coeFn_smul c
+              ((memLp_lcHypergroupWeightProd_mul a w hw_cont hw_pos hw_bdd n v).toLp _),
+            (memLp_lcHypergroupWeightProd_mul a w hw_cont hw_pos hw_bdd n v).coeFn_toLp,
+            Lp.coeFn_smul c v] with x h1 h2 h3 hcv
+        rw [h1, RingHom.id_apply, h2, Pi.smul_apply, h3, hcv, Pi.smul_apply,
+          smul_eq_mul, smul_eq_mul, mul_left_comm] }
+    (Classical.choose hw_bdd ^ (n + 1))
+    fun v ↦ by
+      let M : ℝ := Classical.choose hw_bdd
+      have hM : ∀ x : K, w x ≤ M := Classical.choose_spec hw_bdd
+      have hM_pos : 0 ≤ M := (hw_pos (Hypergroup.idElem : K)).le.trans (hM _)
+      dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
+      rw [Lp.norm_toLp, Lp.norm_def]
+      have hcont : Continuous (fun x : K ↦
+          ((∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x : ℝ) : ℂ)) :=
+        Complex.continuous_ofReal.comp (continuous_prod_hypergroupWeightEval a hw_cont n)
+      have haesm : AEStronglyMeasurable (fun x : K ↦
+          ((∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x : ℝ) : ℂ) * v x) μ :=
+        hcont.aestronglyMeasurable.mul (Lp.aestronglyMeasurable v)
+      have hle : eLpNorm (fun x : K ↦
+          ((∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x : ℝ) : ℂ) * v x) p μ ≤
+          eLpNorm (fun x : K ↦ ((M ^ (n + 1) : ℝ) : ℂ) * v x) p μ := by
+        refine eLpNorm_mono haesm fun x ↦ ?_
+        rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real]
+        have hprod_nonneg : 0 ≤ ∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x :=
+          Finset.prod_nonneg fun k _ ↦ hypergroupWeightEval_nonneg (fun t ↦ (hw_pos t).le) _ _
+        have hprod_le :
+            ∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x ≤ M ^ (n + 1) := by
+          calc
+            ∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x
+              ≤ ∏ _k ∈ Finset.range (n + 1), M :=
+                Finset.prod_le_prod₀
+                  (fun k _ ↦ hypergroupWeightEval_nonneg (fun t ↦ (hw_pos t).le) _ _)
+                  (fun k _ ↦ hypergroupWeightEval_le_of_continuous hw_cont hM _ _)
+            _ = M ^ (n + 1) := by simp
+        rw [Real.norm_of_nonneg hprod_nonneg, Real.norm_of_nonneg (pow_nonneg hM_pos _)]
+        exact mul_le_mul_of_nonneg_right hprod_le (norm_nonneg _)
+      have hsmul : eLpNorm (fun x : K ↦ ((M ^ (n + 1) : ℝ) : ℂ) * v x) p μ =
+          ENNReal.ofReal (M ^ (n + 1)) * eLpNorm (⇑v) p μ := by
+        have h := eLpNorm_const_smul (((M ^ (n + 1) : ℝ) : ℂ)) (⇑v) (p := p) (μ := μ)
+        rwa [← ofReal_norm, Complex.norm_real,
+          Real.norm_of_nonneg (pow_nonneg hM_pos _)] at h
+      rw [hsmul] at hle
+      have htop : ENNReal.ofReal (M ^ (n + 1)) * eLpNorm (⇑v) p μ ≠ ⊤ :=
+        ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.eLpNorm_ne_top v)
+      have htr := ENNReal.toReal_mono htop hle
+      rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal (pow_nonneg hM_pos _)] at htr
+
+/-- Bounded linear operator $\Lambda_{n+1} : L^p(K, \mu) \toL[\mathbb{C}] L^p(K, \mu)$ from
+**Definition 3.8** (lines 480–484) on an arbitrary locally compact hypergroup $K$ with regular left
+Haar measure $\mu$. -/
+noncomputable def lcHypergroupWeightedStepCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    (μ : Measure K) [μ.Regular] (hμ : IsLeftHaarMeasureHypergroup μ) (a : ℕ → K) (w : K → ℝ)
+    (hw_cont : Continuous w) (hw_pos : ∀ x : K, 0 < w x) (hw_bdd : ∃ M : ℝ, ∀ x : K, w x ≤ M)
+    (n : ℕ) :
+    Lp ℂ p μ →L[ℂ] Lp ℂ p μ :=
+  (lcHypergroupWeightMulCLM p μ a w hw_cont hw_pos hw_bdd n).comp
+    (lcHypergroupLeftTranslateLp p hp μ hμ (a (n + 1)))
+
+/-- **Definition 3.8** (lines 480–484) on an arbitrary locally compact hypergroup $K$ with regular
+left Haar measure $\mu$: the sequence of bounded linear operators
+$\Lambda_n : L^p(K, \mu) \toL[\mathbb{C}] L^p(K, \mu)$ ($1 \le p < \infty$), where
+$\Lambda_0 = \mathrm{id}$ and
+$(\Lambda_{n+1} f)(x) = w(a_0 * x) \cdots w(a_n * x) f(a_{n+1} * x)$ on compactly supported
+continuous functions (extended continuously to $L^p(K, \mu)$). -/
+@[expose] noncomputable def lcHypergroupWeightedOperatorSeq (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    (μ : Measure K) [μ.Regular] (hμ : IsLeftHaarMeasureHypergroup μ) (a : ℕ → K) (w : K → ℝ)
+    (hw_cont : Continuous w) (hw_pos : ∀ x : K, 0 < w x) (hw_bdd : ∃ M : ℝ, ∀ x : K, w x ≤ M) :
+    ℕ → Lp ℂ p μ →L[ℂ] Lp ℂ p μ
+  | 0 => ContinuousLinearMap.id ℂ (Lp ℂ p μ)
+  | n + 1 => lcHypergroupWeightedStepCLM p hp μ hμ a w hw_cont hw_pos hw_bdd n
+
+/-- At index $0$, `lcHypergroupWeightedOperatorSeq` is the identity operator on $L^p(K, \mu)$. -/
+@[simp]
+theorem lcHypergroupWeightedOperatorSeq_zero (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    (μ : Measure K) [μ.Regular] (hμ : IsLeftHaarMeasureHypergroup μ) (a : ℕ → K) (w : K → ℝ)
+    (hw_cont : Continuous w) (hw_pos : ∀ x : K, 0 < w x) (hw_bdd : ∃ M : ℝ, ∀ x : K, w x ≤ M) :
+    lcHypergroupWeightedOperatorSeq p hp μ hμ a w hw_cont hw_pos hw_bdd 0 =
+      ContinuousLinearMap.id ℂ (Lp ℂ p μ) :=
+  rfl
+
+/-- Almost-everywhere formula for `lcHypergroupWeightedOperatorSeq (n + 1)` on compactly supported
+continuous functions $g \in C_c(K, \mathbb{C})$ (Definition 3.8, line 482). -/
+theorem lcHypergroupWeightedOperatorSeq_succ_compactSupportToLp (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    (hp : p ≠ ⊤) (μ : Measure K) [μ.Regular] (hμ : IsLeftHaarMeasureHypergroup μ) (a : ℕ → K)
+    (w : K → ℝ) (hw_cont : Continuous w) (hw_pos : ∀ x : K, 0 < w x)
+    (hw_bdd : ∃ M : ℝ, ∀ x : K, w x ≤ M) (n : ℕ) (g : compactSupportContinuousSubmodule K) :
+    lcHypergroupWeightedOperatorSeq p hp μ hμ a w hw_cont hw_pos hw_bdd (n + 1)
+        (compactSupportToLp p μ g) =ᵐ[μ]
+      fun x : K ↦
+        ((∏ k ∈ Finset.range (n + 1), hypergroupWeightEval w (a k) x : ℝ) : ℂ) *
+          hypergroupBorelEval g.1 (a (n + 1)) x := by
+  let v := lcHypergroupLeftTranslateLp p hp μ hμ (a (n + 1)) (compactSupportToLp p μ g)
+  have hv_ae := lcHypergroupLeftTranslateLp_compactSupportToLp p hp μ hμ (a (n + 1)) g
+  filter_upwards
+    [(memLp_lcHypergroupWeightProd_mul a w hw_cont hw_pos hw_bdd n v).coeFn_toLp, hv_ae] with
+    x h1 h2
+  change ((lcHypergroupWeightMulCLM p μ a w hw_cont hw_pos hw_bdd n v : Lp ℂ p μ) : K → ℂ) x = _
+  dsimp only [lcHypergroupWeightMulCLM, LinearMap.mkContinuous_apply, LinearMap.coe_mk,
+    AddHom.coe_mk]
+  rw [h1, h2]
+
+end LocallyCompactHypergroupOperators
+
+section LocallyCompactHypergroupWitness
+
+open scoped Hypergroup in
+/-- Unconditional non-vacuity witness for **Definition 3.8** on a non-discrete locally compact
+hypergroup: Lebesgue measure `volume` on `ℝ` (equipped with `Hypergroup.instCommHypergroupReal`)
+is a regular `IsLeftHaarMeasureHypergroup`, yielding `lcHypergroupWeightedOperatorSeq` on
+`L^p(ℝ, volume)`. -/
+private theorem isLeftHaarMeasureHypergroup_volume_real :
+    IsLeftHaarMeasureHypergroup (volume : Measure ℝ) := by
+  refine ⟨fun h ↦ ?_, inferInstance, fun x f _ _ ↦ ?_⟩
+  · have h1 : (volume : Measure ℝ) (Set.Ioo (0 : ℝ) 1) = 1 := by simp
+    rw [h] at h1
+    simp at h1
+  · have hfun : (fun y : ℝ ↦ ENNReal.ofReal (hypergroupWeightEval f x y)) =
+        fun y : ℝ ↦ ENNReal.ofReal (f (x + y)) := by
+      ext y
+      simp [hypergroupWeightEval_def, Hypergroup.conv_lcaCommHypergroup, integral_dirac]
+    rw [hfun]
+    exact lintegral_add_left_eq_self (fun y : ℝ ↦ ENNReal.ofReal (f y)) x
+
+open scoped Hypergroup in
+example (a : ℕ → ℝ) :
+    ∃ T : ℕ → Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ),
+      T 0 = ContinuousLinearMap.id ℂ (Lp ℂ 2 (volume : Measure ℝ)) :=
+  ⟨lcHypergroupWeightedOperatorSeq 2 (by norm_num) (volume : Measure ℝ)
+    isLeftHaarMeasureHypergroup_volume_real a (fun _ ↦ 1) continuous_const
+    (fun _ ↦ zero_lt_one) ⟨1, fun _ ↦ le_rfl⟩, rfl⟩
+
+end LocallyCompactHypergroupWitness
 
 end Papers.arxiv_2301_02908

@@ -59,7 +59,7 @@ delay-embedded spectral submanifolds* (`arXiv:2301.04560v1`):
 
 * `delaypaper.tex`:
   - Section 3.1, Theorem 1, Theorem 2, Theorem 3, and Appendix A.
-  - Section 3.2, `\label{eq:multidimeig}` and `\label{eq:delaycost}`.
+  - Section 3.2, Eq. (18) and Eq. (19).
 -/
 
 public section

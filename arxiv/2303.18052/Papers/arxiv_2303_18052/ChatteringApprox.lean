@@ -52,10 +52,10 @@ and Chattering Removing* (`arXiv:2303.18052v2`), Section 5 and Section 6 (Exampl
 
 ## Main declarations
 
-- Classical sigmoid benchmarks (`Papers.«arxiv-2303.18052»` namespace): `rationalSigmoid`,
+- Classical sigmoid benchmarks (`Papers.arxiv_2303_18052` namespace): `rationalSigmoid`,
   `abs_rationalSigmoid_lt_one`, `exists_nonzero_equilibrium_rationalSigmoid_ode`,
   `sqrtSigmoid`, `abs_sqrtSigmoid_lt_one`, `exists_nonzero_equilibrium_sqrtSigmoid_ode`.
-- Guiding-function approximation (`Papers.«arxiv-2303.18052»` namespace): `guidingSgn`,
+- Guiding-function approximation (`Papers.arxiv_2303_18052` namespace): `guidingSgn`,
   `guidingSgn_def`, `guidingSgn_of_le`, `guidingSgn_of_gt`, `guidingSgn_of_pos_lt_norm`,
   `guidingSgn_of_norm_eq_delta`, `singleton_guidingSgn_eq_unitBallSgn`,
   `norm_guidingSgn_eq_one`, `norm_guidingSgn_le_one`, `guidingSgn_neg`,
@@ -70,7 +70,7 @@ and Chattering Removing* (`arXiv:2303.18052v2`), Section 5 and Section 6 (Exampl
   `continuous_expGuidingFun`, `strictAnti_expGuidingFun`,
   `tendsto_expGuidingFun_atTop_zero`.
 - Exact and chattering-removed 1D and Hilbert-space sliding mode dynamics
-  (`Papers.«arxiv-2303.18052»` namespace): `abs_le_sub_of_scalar_sliding_inclusion`,
+  (`Papers.arxiv_2303_18052` namespace): `abs_le_sub_of_scalar_sliding_inclusion`,
   `eq_zero_of_scalar_sliding_inclusion`, `exists_scalar_sliding_inclusion_sol_and_eq_zero`,
   `exists_example1_exact_sliding_sol`, `abs_le_of_scalar_guidingSgn_ode_of_delta_le`,
   `tendsto_zero_of_scalar_guidingSgn_ode`,
@@ -112,7 +112,7 @@ Minor expositional and typographical notes in `arXiv:2303.18052v2` reflected in 
   continuity suffices for global $C^1$ ODE trajectories.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function intervalIntegral MeasureTheory Metric Set ODE
 open scoped InnerProductSpace Topology
@@ -127,7 +127,7 @@ section ClassicalSigmoids
 noncomputable def rationalSigmoid (ε x : ℝ) : ℝ := x / (|x| + ε)
 
 /-- Definitional unfolding of `rationalSigmoid`. -/
-theorem rationalSigmoid_def (ε x : ℝ) : rationalSigmoid ε x = x / (|x| + ε) := rfl
+theorem rationalSigmoid_def (ε x : ℝ) : rationalSigmoid ε x = x / (|x| + ε) := by rfl
 
 @[simp, grind =]
 theorem rationalSigmoid_zero (ε : ℝ) : rationalSigmoid ε 0 = 0 := by simp [rationalSigmoid_def]
@@ -172,7 +172,7 @@ function. -/
 noncomputable def sqrtSigmoid (ε x : ℝ) : ℝ := x / Real.sqrt (x ^ 2 + ε)
 
 /-- Definitional unfolding of `sqrtSigmoid`. -/
-theorem sqrtSigmoid_def (ε x : ℝ) : sqrtSigmoid ε x = x / Real.sqrt (x ^ 2 + ε) := rfl
+theorem sqrtSigmoid_def (ε x : ℝ) : sqrtSigmoid ε x = x / Real.sqrt (x ^ 2 + ε) := by rfl
 
 @[simp, grind =]
 theorem sqrtSigmoid_zero (ε : ℝ) : sqrtSigmoid ε 0 = 0 := by simp [sqrtSigmoid_def]
@@ -751,7 +751,7 @@ section ExpGuidingFun
 noncomputable def expGuidingFun (k₁ k₂ t : ℝ) : ℝ := Real.exp (-k₁ * t - k₂)
 
 /-- Definitional unfolding of `expGuidingFun`. -/
-theorem expGuidingFun_def (k₁ k₂ t : ℝ) : expGuidingFun k₁ k₂ t = Real.exp (-k₁ * t - k₂) := rfl
+theorem expGuidingFun_def (k₁ k₂ t : ℝ) : expGuidingFun k₁ k₂ t = Real.exp (-k₁ * t - k₂) := by rfl
 
 /-- `expGuidingFun k₁ k₂ t` is strictly positive for all parameters `k₁, k₂, t : ℝ`. -/
 theorem expGuidingFun_pos (k₁ k₂ t : ℝ) : 0 < expGuidingFun k₁ k₂ t := Real.exp_pos _

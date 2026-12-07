@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 
 Formalizes the two-stage shipment planning problem, its feasible constraint set, joint convexity,
 global Lipschitz continuity, and concrete paper-parameter witness ($F = 4$, $L = 12$, $p_1 = 5$,
-$p_2 = 100$, $a = 90$) from Section 6.2 of Dimitris Bertsimas and Kimberly Villalobos Carballo,
+$p_2 = 100$, $a = 90$) from Section 7.2 of Dimitris Bertsimas and Kimberly Villalobos Carballo,
 *"Multistage Stochastic Optimization via Kernels"* (`arXiv:2303.06515v1`).
 
 ## Main declarations
@@ -37,12 +37,12 @@ $p_2 = 100$, $a = 90$) from Section 6.2 of Dimitris Bertsimas and Kimberly Villa
 
 ## Source correspondence
 
-* Section 6.2 (lines 630–637): `shipmentPlanningCost`, `shipmentDemandFeasible`,
+* Section 7.2 (lines 630–637): `shipmentPlanningCost`, `shipmentDemandFeasible`,
   `IsShipmentFeasible`, `convexOn_shipmentPlanningCost`, `lipschitzWith_shipmentPlanningCost`.
 
 ## Formalization Notes
 
-None in Section 6.2.
+None in Section 7.2.
 -/
 
 public section

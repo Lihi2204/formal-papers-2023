@@ -19,10 +19,12 @@ import TauCeti.Analysis.Complex.UpperHalfPlane.Exp
 # Section 10 Asymptotic Helpers Along `comap Complex.im atTop`
 
 Establishes the standard-Lean-axioms $q$-asymptotic limit lemmas as
-$\mathrm{Im}\,\tau \to +\infty$ (`Filter.comap Complex.im Filter.atTop`), strip-inclusion
+$\mathrm{Im}\,\tau \to +\infty$ (`Filter.comap Complex.im Filter.atTop`, including
+`tendsto_jacobiTheta00_scale`, `tendsto_jacobiTheta01_scale`, `tendsto_jacobiTheta10_scale`,
+`tendsto_jacobiTheta11_scale`, and `tendsto_eta_two_div_eta_cube`), strip-inclusion
 eventuality, and denominator nonvanishing lemmas used in `ExamplesNSLeading.lean` and
 `ExamplesRamond.lean` for **Propositions 10.1 `3)`** and **10.2 `3)`** of Minoru Wakimoto,
-*On the characters of a certain series of N=4 superconformal modules* (`arXiv:2301.04028v1`,
+*On the characters of a certain series of N=4 superconformal modules* (`arXiv:2301.04028v2`,
 `main.tex:4095–4360`).
 -/
 

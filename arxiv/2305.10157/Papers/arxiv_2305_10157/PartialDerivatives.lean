@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Eiras, Adel Bibi, Rudy Bunel,
    Krishnamurthy Dj Dvijotham, Philip Torr, M. Pawan Kumar, "Efficient Error Certification for
-   Physics-Informed Neural Networks", arXiv:2305.10157 (v1), https://arxiv.org/abs/2305.10157.
+   Physics-Informed Neural Networks", arXiv:2305.10157 (v2), https://arxiv.org/abs/2305.10157.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Positivity
 import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 /-!
-# Lemmas 1 and 2: Recursive Expressions for `∂_{x_i} u_θ` and `∂_{x_i^2} u_θ` (`arXiv:2305.10157v1`)
+# Lemmas 1 and 2: Recursive Expressions for `∂_{x_i} u_θ` and `∂_{x_i^2} u_θ` (`arXiv:2305.10157v2`)
 
 This module formalizes **Lemma 1** (`\label{lem:first_derivative}`, Section 4.1 `main.tex:387-397`,
 Appendix B.1 `main.tex:821-838`) and **Lemma 2** (`\label{lem:second_derivative}`, Section 4.1

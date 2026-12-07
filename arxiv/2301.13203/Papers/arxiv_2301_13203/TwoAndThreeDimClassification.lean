@@ -31,7 +31,7 @@ $e_1 e_2 = e_2$), and Section 5.2 Part 1 (the Table I three-dimensional algebra 
 complete three-dimensional complex symmetric Leibniz classification, and Erratum 2 disproofs for
 $\mathrm{S}_4, \mathrm{S}_5(\alpha), \mathrm{S}_7(\alpha), \mathrm{S}_8$) from Zhiqi Chen,
 Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
-(`arXiv:2301.13203v1`), proved in Lean with standard axioms.
+(`arXiv:2301.13203v3`), proved in Lean with standard axioms.
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
 
 ## Formalization Notes
 
-- Table I (`main.tex`, lines 822--843, `arXiv:2301.13203v1`) lists $\mathrm{S}_4$,
+- Table I (`main.tex`, lines 822--843, `arXiv:2301.13203v3`) lists $\mathrm{S}_4$,
   $\mathrm{S}_5(\alpha)$ ($\alpha \neq 0$), $\mathrm{S}_7(\alpha)$ ($\alpha \neq 0$), and
   $\mathrm{S}_8$ as 3D symmetric Leibniz algebras; in fact they satisfy the right Leibniz identity
   but fail the left Leibniz identity (`erratum_algS4_not_isLeibnizAlg`,

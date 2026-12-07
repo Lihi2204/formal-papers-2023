@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maxime Clenet, François Massol, Jamal
-   Najim, "Impact of a block structure on the Lotka-Volterra model", arXiv:2311.09470 (v1),
+   Najim, "Impact of a block structure on the Lotka-Volterra model", arXiv:2311.09470 (v4),
    https://arxiv.org/abs/2311.09470. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ an explicit intended-domain Gaussian product-measure non-vacuity witness at uneq
   `Papers.arxiv_2311_09470.exists_intended_domain_cofeasibility_model`
 
 ## Source correspondence
-* `arXiv:2311.09470v1` (`Review2_main_maths.tex`): Section 4 (`\label{th:fea_2b}`, L826–849),
+* `arXiv:2311.09470v4` (`Review2_main_maths.tex`): Section 4 (`\label{th:fea_2b}`, L826–849),
   Appendix D (`\label{app:proof_feasibility_2b}`, L1338–1386), and Appendix E.5 (Theorem 5,
   L1479–1549).
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahico Saito, Emanuele Zappala,
-   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v3, https://arxiv.org/abs/2305.04173v3.
+   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v5, https://arxiv.org/abs/2305.04173v5.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2305_04173.ThirdCohomologyDefs
 This module formalizes the degree-4 cochain spaces, bundled degree-3 differentials, cochain-complex
 identities, third cohomology groups, and Hochschild quadratic and higher-order obstruction theory
 from Sections 6.1–6.2 and Appendix A of Masahico Saito and Emanuele Zappala,
-*Yang-Baxter Hochschild Cohomology* (`arXiv:2305.04173v3`), under standard Lean axioms:
+*Yang-Baxter Hochschild Cohomology* (`arXiv:2305.04173v5`), under standard Lean axioms:
 
 1. **Degree-4 cochain spaces and degree-3 differentials** (Section 6.1): `C4H`, `C4YB`,
    `YIFourCochain`, `IYFourCochain`, `YBHFourCochain` (`C4YBH`), and bundled $k$-linear

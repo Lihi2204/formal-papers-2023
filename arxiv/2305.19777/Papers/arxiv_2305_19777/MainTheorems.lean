@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yael Eisenberg, Itamar Rot, and Muli Safra, "On the Shortest Lattice Vector vs. the Shortest
-Basis", arXiv:2305.19777 (v1), https://arxiv.org/abs/2305.19777v1. Original paper copyright (c) 2023
+Basis", arXiv:2305.19777 (v2), https://arxiv.org/abs/2305.19777v2. Original paper copyright (c) 2023
 Yael Eisenberg, Itamar Rot, and Muli Safra, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ import Mathlib.Data.Nat.Prime.Infinite
 
 This module combines the Stage I–II construction, prime short-vector theorem, full-rank lifting,
 and concrete `n = 18, 43` realizations to prove the headline results of Yael Eisenberg, Itamar Rot,
-and Muli Safra, *On the Shortest Lattice Vector vs. the Shortest Basis*, `arXiv:2305.19777v1`:
+and Muli Safra, *On the Shortest Lattice Vector vs. the Shortest Basis*, `arXiv:2305.19777v2`:
 - `theorem_4_1` & `theorem_4_1_dim18`: for every `1 ≤ q`, every sufficiently large dimension `n`
   admits a discrete full-rank non-standard lattice `L ≤ ℝⁿ` (`¬ IsLqStandard q L`) whose shortest
   $\ell^q$-bases all strictly exclude every shortest nonzero vector, with `n = 18` for `q = 2`

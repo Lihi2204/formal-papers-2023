@@ -45,7 +45,7 @@ systems in `\mathcal{V}^n_{d+1}`, and the 2D benchmark witness on `LtildeEx`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.01739v1`, Section 3.3 & Section 4):
+- `main.tex` (`arXiv:2305.01739v2`, Section 3.3 & Section 4):
   Algorithm A (`algAStep`, `algARun`, `isLevelNormalFormUpTo_algARun`), order bound (`pro_nf_k`),
   polynomial corollary (`normForm_polynomial_cor`), and homogeneous-degree remark
   (`mem_homogSubmodule_of_mem_levelSubmodule`, `algAStep_homogComp_eq`).

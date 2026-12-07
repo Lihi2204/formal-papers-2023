@@ -46,7 +46,7 @@ level-lifting under iterated adjoint operators, and formalizes errata witnesses 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.01739v1`, Sections 3.1–3.2):
+- `main.tex` (`arXiv:2305.01739v2`, Sections 3.1–3.2):
   - Space `M = M_1 × ... × M_n` and `\eqref{eq:M}`: `MemParamField`, `memParamField_iff`,
     `memParamField_component_iff`, `hadamardSMul`.
   - Representation Lemma: `paramTerm`, `paramVecCoeff`, `paramVecCoeff_eq_zero_of_notMem`,
@@ -59,7 +59,7 @@ level-lifting under iterated adjoint operators, and formalizes errata witnesses 
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2305.01739v1`, Section 3.2), the discussion of
+In `main.tex` (`arXiv:2305.01739v2`, Section 3.2), the discussion of
 `\mathcal{U}_s^\ell`, `U_s`, and its rank `\binom{\ell + s - 1}{s}` assumes every `|\mu| = s`
 gives `(1 ⊙ x) a^\mu x^{L(\mu)} ∈ M`. When `Ltilde` has `-1` entries (as in `\eqref{ex}`), `L(\mu)`
 can have entries `≤ -2` for `s ≥ 2` and `L_i(\mu) = -1` forces `θ_\mu` to vanish off `i` at

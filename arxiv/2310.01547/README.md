@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2310.01547v1`
+# Formalization of `arXiv:2310.01547v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *On the near-optimality of betting confidence sets for bounded means*
 - **Author(s)**: Shubhanshu Shekhar, Aaditya Ramdas
 - **Copyright**: Copyright © 2023 Shubhanshu Shekhar, Aaditya Ramdas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.01547 (`arXiv:2310.01547`, pinned to `arXiv:2310.01547v1`, 2023-10-02); arXiv math.ST (2023)
+- **Source**: https://arxiv.org/abs/2310.01547 (`arXiv:2310.01547`, pinned to `arXiv:2310.01547v2`, 2023-10-02); arXiv math.ST (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Summary
 
-This directory formalizes the mathematical definitions, constructions, facts, lemmas, propositions, and theorems of Shekhar and Ramdas, *On the near-optimality of betting confidence sets for bounded means* (`arXiv:2310.01547v1`, compiled source `newMain.tex`), inside `namespace Papers.arxiv_2310_01547` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+This directory formalizes the mathematical definitions, constructions, facts, lemmas, propositions, and theorems of Shekhar and Ramdas, *On the near-optimality of betting confidence sets for bounded means* (`arXiv:2310.01547v2`, compiled source `newMain.tex`), inside `namespace Papers.arxiv_2310_01547` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 All proofs use standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and zero `megatheorem` axioms. Where the source preprint contains minor typographical or statement discrepancies, we formally refute the literal formulas (`not_uniform_regret_mixtureBetZeroInit`, `not_fact_limiting_computations_sqrt`, `not_fact_limiting_computations_sqrt_trunc`, `not_lemma_coarse_betting_CI_sigma_factor`, `not_prop_second_order_mpeb_literal`) and prove the sharp repaired statements together with all downstream theorems (see [Formalization Notes](#formalization-notes)).
 
@@ -86,26 +88,26 @@ Root module: [`Papers.arxiv_2310_01547`](Papers/arxiv_2310_01547/) exports all 2
 
 ## Formalization Notes
 
-During formalization of `arXiv:2310.01547v1` (`newMain.tex`), several minor typographical and statement discrepancies in the preprint were identified. Each literal formula below is formally refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on concrete carriers satisfying all standing and local hypotheses, alongside proofs of the sharp repaired statements and all downstream theorems.
+During formalization of `arXiv:2310.01547v2` (`newMain.tex`), several minor typographical and statement discrepancies in the preprint were identified. Each literal formula below is formally refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on concrete carriers satisfying all standing and local hypotheses, alongside proofs of the sharp repaired statements and all downstream theorems.
 
 ### Formally Refuted Literal Statements (with Repaired Proofs)
 
-1. **Definition 2.3 (`def:mixture-method`, `newMain.tex:227–232`, `arXiv:2310.01547v1`) — literal `λ₁(m) = 0` initialization:**
+1. **Definition 2.3 (`def:mixture-method`, `newMain.tex:227–232`, `arXiv:2310.01547v2`) — literal `λ₁(m) = 0` initialization:**
    - **Literal statement:** Initializes `λ₁(m) = 0` for all `m ∈ [0, 1]` while claiming uniform regret `R_n(m) ≤ log(n) + 2` (and `≤ c log n` with `c ≈ 1.8` for `n ≥ 13`).
    - **Refutation:** Dropping the round-1 contribution at small `m` breaks the uniform regret bound against `log(1 + λ*(X₁ - m))`: proved under standard Lean axioms in `Papers.arxiv_2310_01547.not_uniform_regret_mixtureBetZeroInit` ([`MixtureStrategy.lean`](Papers/arxiv_2310_01547/MixtureStrategy.lean)).
    - **Repair:** Evaluating the uniform continuous mixture from round `t = 0` (`mixtureBet`, empty product `1` at `t = 0`) yields `R_n(m) ≤ log(n + 1)` (`bettingRegret_mixtureBet_le_log_succ`), `≤ log(n) + 2` for `n ≥ 1` (`bettingRegret_mixtureBet_le_log_add_two`), and `≤ (9/5) log n` for `n ≥ 13` (`bettingRegret_mixtureBet_le_const_mul_log`).
 
-2. **`fact:limiting-computations` (`newMain.tex:687, 795, 797, 819, 1853, 1855, 1872`, `arXiv:2310.01547v1`) — `√(log(2/α))` vs `log(2/α)`:**
+2. **`fact:limiting-computations` (`newMain.tex:687, 795, 797, 819, 1853, 1855, 1872`, `arXiv:2310.01547v2`) — `√(log(2/α))` vs `log(2/α)`:**
    - **Literal statement:** States `4 ∑_{t=1}^n ψ_E(λ_{t,n}) (X_t - μ̂_{t-1})² → √(log(2/α))` almost surely (and repeats `√(log(2/α))` in the Theorem 3.2 and WoR proof numerator limits).
    - **Refutation:** For `α ≠ 2 / e`, `√(log(2/α)) ≠ log(2/α)`; falsified on symmetric `Bernoulli(1/2)` at `α = 1/2` under standard Lean axioms for both untruncated `prplBet` and truncated `prplBetTrunc` (`Papers.arxiv_2310_01547.not_fact_limiting_computations_sqrt`, `Papers.arxiv_2310_01547.not_fact_limiting_computations_sqrt_trunc` in [`LimitingWidth.lean`](Papers/arxiv_2310_01547/LimitingWidth.lean)).
    - **Repair:** Since `4 ψ_E(λ) ≈ λ² / 2 = log(2/α) / (n V_{t-1})`, the true almost-sure limit is `log(2/α)`, proved in `four_mul_psiE_prplBet_weighted_sum_tendsto_ae` and `four_mul_psiE_prplBetTrunc_weighted_sum_tendsto_ae` (and `lemma_eb_cs_width_3`, `lemma_eb_cs_width_3_trunc` in the WoR setting). All downstream Theorem 3.2 and Proposition 6.4 (`prop:wor-limiting-width`) limits match the paper's stated `2 σ √(2 log(2/α))` and `2 σ √(2 log(2/α)) (ρ / (-log(1 - ρ)))`.
 
-3. **Lemma 10.1 (`lemma:coarse-betting-CI`, `newMain.tex:1120, 1228`, `arXiv:2310.01547v1`) — `σ̂_n` factor in coarse outer CI:**
+3. **Lemma 10.1 (`lemma:coarse-betting-CI`, `newMain.tex:1120, 1228`, `arXiv:2310.01547v2`) — `σ̂_n` factor in coarse outer CI:**
    - **Literal statement:** Claims that for large `n`, every `m ∈ C_n^{(bet)}` satisfies `|m - μ̂_n| ≤ σ̂_n √(2 log(3 n^c / α) / n)` (lines 1120, 1228).
    - **Refutation:** When observations are constant (`X_t ≡ 1`), `σ̂_n = 0`, which forces `C_n^{(bet)} ⊆ {1}`, whereas the mixture CI retains `m = 1 - 1 / (4 n)` for every `n ≥ 2` and `α ∈ (0, 1)`. Falsified for every `c : ℝ`, `α ∈ (0, 1)`, and large-`n` threshold `N : ℕ` (taking `n = max N 2`) under standard Lean axioms in `Papers.arxiv_2310_01547.not_lemma_coarse_betting_CI_sigma_factor` ([`NonasympCIUpper.lean`](Papers/arxiv_2310_01547/NonasympCIUpper.lean)).
    - **Repair:** Using the quadratic lower bound `log(1 + u) ≥ u - u²` on `|u| ≤ 1/2` gives the deterministic variance-free enclosure `|m - μ̂_n| ≤ 2 √(log(3 n² / α) / n)` (`lemma_coarse_betting_CI`), which together with Hoeffding's inequality preserves the event `E₁` radius `b_n = 2 √(2 log(3 n² / α) / n)` with probability `≥ 1 - α / 3` (`lemma_coarse_betting_CI_prob`).
 
-4. **Proposition 6.7 (`prop:second-order-mpeb`, `newMain.tex:629, 2020`, `arXiv:2310.01547v1`) — `1 / σ²` factor in MP-EB asymptotic variance:**
+4. **Proposition 6.7 (`prop:second-order-mpeb`, `newMain.tex:629, 2020`, `arXiv:2310.01547v2`) — `1 / σ²` factor in MP-EB asymptotic variance:**
    - **Literal statement:** Claims `T_n^{(MP-EB)} →_d N(0, 2 log(4/α) (μ₄ - σ⁴))`, omitting the `1 / σ²` factor from the delta-method derivative `d/dv (√v) = 1 / (2 √v)` at `v = σ²` in `newMain.tex:2016`.
    - **Refutation:** On i.i.d. `Bernoulli(1/4)` (`σ² = 3/16`, `μ₄ - σ⁴ ≠ 0`, `α = 1/2`), the limiting variance differs from `2 log(4/α) (μ₄ - σ⁴)` by `1 / σ² = 16 / 3 ≠ 1`. Falsified under standard Lean axioms in `Papers.arxiv_2310_01547.not_prop_second_order_mpeb_literal` ([`SecondOrderWidth.lean`](Papers/arxiv_2310_01547/SecondOrderWidth.lean)).
    - **Repair:** Proved with the exact limiting distribution `N(0, 2 log(4/α) (μ₄ - σ⁴) / σ²)` (`prop_second_order_mpeb` and zero-mean `prop_second_order_mpeb_zero_mean`).

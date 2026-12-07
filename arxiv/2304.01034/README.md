@@ -1,5 +1,7 @@
 # Cyclic Finsler Metrics on Homogeneous Spaces (`arXiv:2304.01034`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ju Tan and Ming Xu, *Cyclic Finser metrics on homogeneous spaces* (`arXiv:2304.01034`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope & Overview
@@ -52,7 +54,7 @@ This formalization covers the algebraic and variational geometry of cyclic homog
 - **Title**: *Cyclic Finser metrics on homogeneous spaces*
 - **Author(s)**: Ju Tan, Ming Xu
 - **Copyright**: Copyright © 2023 Ju Tan, Ming Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.01034 (`arXiv:2304.01034`); arXiv math.DG (2023)
+- **Source**: https://arxiv.org/abs/2304.01034 (`arXiv:2304.01034v1`); arXiv math.DG (2023)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: AI-generated mathematical formalization adapted from the source preprint; no endorsement by or affiliation with the original authors or copyright holders is implied.

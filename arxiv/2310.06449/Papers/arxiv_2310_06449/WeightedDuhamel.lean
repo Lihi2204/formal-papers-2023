@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Function.Lp.Dilation
 Forward, backward, and viscous Duhamel kernel estimates in forward-backward weighted Fourier norms,
 spatial $L^2$ and $L^\infty$ algebraic decay from `fbSplitWeight`, the complete weighted Banach
 space `WeightedFourierPair`, and spatial real-analyticity from exponential Fourier decay for
-Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06449v1`, Sections 3.2, 3.3.3, and 4.1).
+Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06449v2`, Sections 3.2, 3.3.3, and 4.1).
 -/
 
 public section

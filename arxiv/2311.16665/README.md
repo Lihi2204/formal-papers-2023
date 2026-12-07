@@ -1,7 +1,9 @@
 # Recognizing Trees From Incomplete Decks (`arXiv:2311.16665`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gabriëlle Zwaneveld, *"Recognizing Trees From Incomplete Decks"*,
-`arXiv:2311.16665v1` (2023; published in *Journal of Graph Theory*, 2025,
+`arXiv:2311.16665v2` (2023; published in *Journal of Graph Theory*, 2025,
 `https://doi.org/10.1002/jgt.23274`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
@@ -10,7 +12,7 @@ Lean 4 formalization of Gabriëlle Zwaneveld, *"Recognizing Trees From Incomplet
 - **Title**: *Recognizing Trees From Incomplete Decks*
 - **Author(s)**: Gabriëlle Zwaneveld
 - **Copyright**: Copyright © 2023–2025 Gabriëlle Zwaneveld (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.16665v1 (`arXiv:2311.16665v1`, 2023); published in *Journal of Graph Theory* (2025), DOI: https://doi.org/10.1002/jgt.23274
+- **Source**: https://arxiv.org/abs/2311.16665v2 (`arXiv:2311.16665v2`, 2023); published in *Journal of Graph Theory* (2025), DOI: https://doi.org/10.1002/jgt.23274
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -106,13 +108,13 @@ and threshold repairs across Sections 1–7 and Appendices A.1–A.2 of
 
 ## Formalization Notes
 
-- **Section 4, Case 3b (`main.tex:452`, `arXiv:2311.16665v1`)**: When `κ_F + 1 = κ_G` and
+- **Section 4, Case 3b (`main.tex:452`, `arXiv:2311.16665v2`)**: When `κ_F + 1 = κ_G` and
   `M_F > M_G - 1`, `main.tex` invokes Lemma 42 assuming
   `h₀ < M_F / 2`; if `M_F ≤ 2 * h₀`, this hypothesis can fail while `h₀ ≤ ⌈n / 2⌉ - 2` holds
   (e.g. `n = 5000`, `M_F = 2503`, `h₀ = 2498`). `ForestMain.lean` closes the `M_F ≤ 2 * h₀` branch
   directly via `card_deleteVertex_component_card_eq_le_of_two_mul_ge`, yielding `4 * k ≤ n`.
 - **Lemma 26 (`main.tex:528-530` and Appendix A.2 `main.tex:760-776`,
-  `arXiv:2311.16665v1`)**: The prose statement claims that forests and non-forests have at most
+  `arXiv:2311.16665v2`)**: The prose statement claims that forests and non-forests have at most
   `2n / 3` common cards. At `n = 4`, the forest `2 K_2`
   (`Papers.arxiv_2311_16665.forestCounterexample4`) and the cyclic graph `K_3 ⊔ K_1`
   (`Papers.arxiv_2311_16665.nonForestCounterexample4`) share `3` common cards isomorphic to
@@ -125,7 +127,7 @@ and threshold repairs across Sections 1–7 and Appendices A.1–A.2 of
   `not_hasCommonCards_of_isAcyclic_not_isAcyclic_dvd_three`. Since Theorem 6
   (`main.tex:536`) requires `k ≥ 2n / 3 + 1`, all downstream girth-recognition theorems hold as
   stated.
-- **Remark 19 (after Theorem 4, `main.tex:355-357`, `arXiv:2311.16665v1`)**:
+- **Remark 19 (after Theorem 4, `main.tex:355-357`, `arXiv:2311.16665v2`)**:
   The Remark asserts that `n > 6000 * k^2 + 24000 * k + 24000` holds for `k = √n / 80` whenever
   `n > 70000`. At `n = 78400 > 70000`, `k = √78400 / 80 = 3.5` yields
   `6000 * k^2 + 24000 * k + 24000 = 181500 ≥ 78400`

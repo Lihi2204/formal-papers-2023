@@ -1,5 +1,7 @@
 # Quadruple Inequalities: Between Cauchy--Schwarz and Triangle
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a `sorry`-free Lean 4 formalization of Christof Schötz,
 *Quadruple Inequalities: Between Cauchy--Schwarz and Triangle* (`arXiv:2307.01361v5`), exported via
 `Papers/arxiv_2307_01361.lean`. All 64 theorems, propositions, lemmas, corollaries, remarks, and

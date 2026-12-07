@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Pilipovsky, Panagiotis Tsiotras,
-   "Data-Driven Robust Covariance Control for Uncertain Linear Systems", arXiv:2312.05833 (v1),
+   "Data-Driven Robust Covariance Control for Uncertain Linear Systems", arXiv:2312.05833 (v2),
    https://arxiv.org/abs/2312.05833. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ public import TauCeti.Probability.Quantile
 
 This module formalizes Subsection 4.2 and Appendices D–F of Joshua Pilipovsky and Panagiotis
 Tsiotras, *"Data-Driven Robust Covariance Control for Uncertain Linear Systems"*
-(`arXiv:2312.05833v1`), covering vectorized MLE and constrained Fisher Information Matrix (FIM)
+(`arXiv:2312.05833v2`), covering vectorized MLE and constrained Fisher Information Matrix (FIM)
 error covariance propagation, exact Gaussian pushforward laws for the MLE estimation error,
 high-probability chi-squared spectral ambiguity sets, and the singular-covariance regularized
 spectrum limit and probabilistic error bound under standard Lean axioms.

@@ -1344,7 +1344,7 @@ instead of $5|\gamma|/24$. -/
 def paperLiteralEigenFreqMinusSq (ω γ : ℝ) : ℝ :=
   3 * (ω ^ 2 - (5 * γ / 24) * Real.sqrt (γ ^ 2 + (16 / 25) * ω ^ 2) - (5 / 24) * γ ^ 2)
 
-/-- Concrete counterexample showing that without $|\gamma|$ in Eq. (24) of `toda.tex:540`,
+/-- Concrete counterexample showing that without $|\gamma|$ in Eq. (22) of `toda.tex:540`,
 the lower squared frequency does not vanish on the negative-$\gamma$ critical line
 $\omega = -\frac{2}{3}\gamma$ (`toda.tex:545`), evaluating to $\frac{51}{4} \ne 0$ at
 $\omega = 2, \gamma = -3$ whereas `eigenFreqMinusSq 2 (-3) = 0`. -/

@@ -1,5 +1,7 @@
 # Stochastic Evolution Equations with Wick-Analytic Nonlinearities (`arXiv:2303.07348`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tijana Levajković, Stevan Pilipović, Dora Seleši, and Milica Žigić, *Stochastic evolution equations with Wick-analytic nonlinearities* (`arXiv:2303.07348`, DOI: `10.1080/17442508.2024.2347844`), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Tijana Levajković, Stevan Pilipović, Dora Seleši, and
 - **Title**: *Stochastic evolution equations with Wick-analytic nonlinearities*
 - **Author(s)**: Tijana Levajkovic, Stevan Pilipovic, Dora Selesi, Milica Zigic
 - **Copyright**: Copyright © 2023 Tijana Levajkovic, Stevan Pilipovic, Dora Selesi, Milica Zigic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.07348 (`arXiv:2303.07348v1`); DOI: https://doi.org/10.1080/17442508.2024.2347844; Published (math.PR, DOI 10.1080/17442508.2024.2347844)
+- **Source**: https://arxiv.org/abs/2303.07348 (`arXiv:2303.07348v2`); DOI: https://doi.org/10.1080/17442508.2024.2347844; Published (math.PR, DOI 10.1080/17442508.2024.2347844)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

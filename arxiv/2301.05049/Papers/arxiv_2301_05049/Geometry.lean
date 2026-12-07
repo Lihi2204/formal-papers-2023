@@ -497,8 +497,7 @@ theorem mem_visibleBisectorPts_iff (T : Terrain n) {i j : Fin n} {q : ℝ} :
     q ∈ T.visibleBisectorPts i j ↔
       q ∈ T.domain ∧
       T.point q ∈ AffineSubspace.perpBisector (T.vertices i) (T.vertices j) ∧
-      T.Visible (T.x i) q ∧ T.Visible (T.x j) q := by
-  rfl
+      T.Visible (T.x i) q ∧ T.Visible (T.x j) q := by rfl
 
 private theorem visibleBisectorPts_of_y_lt (T : Terrain n) {i j : Fin n} (hlow : T.y i < T.y j) :
     (T.visibleBisectorPts i j).Finite ∧ (T.visibleBisectorPts i j).ncard ≤ 2 := by

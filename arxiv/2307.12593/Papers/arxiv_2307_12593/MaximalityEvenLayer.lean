@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lidija Stanovnik, Miha Moškon, Miha Mraz,
-   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v1),
+   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v2),
    https://arxiv.org/abs/2307.12593, DOI: https://doi.org/10.1007/s10623-023-01344-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2307_12593.Maximality
 # Auxiliary Case-Analysis Lemmas for Binary Even-Length Maximal Codes
 
 This module provides the case-analysis lemmas for Theorem 3 (`\label{theorem:characterization}`,
-lines 433–493) of Stanovnik, Moškon, and Mraz (`arXiv:2307.12593v1`) in the binary even-length
+lines 433–493) of Stanovnik, Moškon, and Mraz (`arXiv:2307.12593v2`) in the binary even-length
 regime ($q = 2$, $n = 2m$), handling the empty middle layer $L_{m-2} = \emptyset$ and single-prefix
 extensions $x u$.
 

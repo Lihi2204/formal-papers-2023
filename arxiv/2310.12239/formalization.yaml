@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2310_12239"
-  description: "Lean 4 formalization of \"On the Space Usage of Approximate Distance Oracles with Sub-2 Stretch\" (arXiv:2310.12239v1)."
+  description: "Lean 4 formalization of \"On the Space Usage of Approximate Distance Oracles with Sub-2 Stretch\" (arXiv:2310.12239v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,10 +22,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2310.12239v1"
+    url: "https://arxiv.org/abs/2310.12239v2"
     source_category: "arxiv"
     arxiv: "2310.12239"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
     note: "arXiv:2310.12239v1 open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
 

@@ -301,8 +301,7 @@ theorem geoBoundaryCrossRatio_def (p₁ p₂ p₃ p₄ : B.BoundaryPt) :
         (B.geoArcLenAvoiding p₁ p₂ p₄ * B.geoArcLenAvoiding p₄ p₃ p₁) := by rfl
 
 /-- Directional logarithmic cross-ratio pseudometric `d_θ(x, y)` on `∂K` computed using
-piecewise-geodesic `ρ`-arc-lengths (Eq. `\ref{starTHETA}` in Subsection 4.1 of
-`arXiv:2311.05968`). -/
+piecewise-geodesic `ρ`-arc-lengths (Eq. (4) in Subsection 4.1 of `arXiv:2311.05968`). -/
 noncomputable def geoArcCrossRatioDist (θ ξ η x y : B.BoundaryPt) : ℝ :=
   |Real.log (B.geoArcLenAvoiding η x θ / B.geoArcLenAvoiding ξ x θ) -
     Real.log (B.geoArcLenAvoiding η y θ / B.geoArcLenAvoiding ξ y θ)|

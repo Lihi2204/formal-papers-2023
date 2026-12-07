@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,6 +15,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2310_04471.Defs
 public import Papers.arxiv_2310_04471.Auxiliary
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -25,7 +26,7 @@ import Mathlib.Tactic.Linarith
 
 Generalized tight-color and Auxiliary Algorithm infrastructure used by the two-item heuristics
 and neighborhoods (Sections 5.4, 5.5, 6.2.1, and 6.2.3) of da Silva, Borges, and Schouery,
-*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v1`):
+*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v2`):
 
 1. **Removability and generalized tight color**: `IsRemovableItem` and `tightColorOver`, proving
    exact two-item insertion preservation (`hasNonAdjColorPerm_insert_insert_iff`) even when the
@@ -858,6 +859,16 @@ theorem auxMoveOverAlg_steps_le [Fintype ι] (inst : CBPPInstance ι κ) (items 
   change auxMoveRelaxedSteps inst items bins + bins.length +
       (auxMoveOverFixList inst bins (auxMoveOverPrev inst bins) exclBin items
         (auxMoveRelaxed inst items bins)).2 ≤ 4 * items.length + 2 * bins.length
+  omega
+
+/-- Matching linear lower bound for `auxMoveOverAlg`:
+`items.length + bins.length ≤ totalSteps`. -/
+theorem auxMoveOverAlg_steps_ge [Fintype ι] (inst : CBPPInstance ι κ) (items : List ι)
+    (bins : List (Finset ι)) (exclBin : ι → ℕ) :
+    items.length + bins.length ≤ (auxMoveOverAlg inst items bins exclBin).totalSteps := by
+  rw [auxMoveOverAlg_def, AuxAlgResult.totalSteps_apply]
+  dsimp only
+  have h1 := auxMoveRelaxed_steps_ge inst items bins
   omega
 
 /-- Nonzero move pairs `(i, r)` (`1 ≤ r ≤ bins.length`) produced by `auxMoveOverAlg`. -/

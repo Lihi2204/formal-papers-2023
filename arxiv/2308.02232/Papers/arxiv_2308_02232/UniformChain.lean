@@ -49,13 +49,13 @@ Section 3 of Xu and Zhu (*Error term in the Cohen-Lenstra heuristic via random m
 ## Source correspondence
 
 * `Error_term.tex`:
-  - Section 1.3 (`\label{thm:main_thm_uniform}`, lines 327--332) and Section 3 (lines 565--695):
+  - Section 1.3 (`thm:main_thm_uniform`, lines 327--332) and Section 3 (lines 565--695):
     `transUniform_isAperiodicDiag`, `transUniform_isMarkovMatrix`, `transUniform_isIrreducible`,
     `transUniform_isReversible`, `uniformOp`, `uniformScaleVec`, `uniformEigenvector`,
     `uniformEigenbasis`, `hasEigenvalue_uniformOp_iff`, `uniformOp_isCompactOperator`,
     `uniformOp_hilbertSchmidtNorm_sq_eq`, `main_thm_uniform`.
-  - Section 3 (`\label{lem:key_lemma}`, lines 704--721): `key_lemma_seq`, `key_lemma_powerSeries`.
-  - Section 3 (`\label{rmk:conterexample}` part (2), lines 726--730):
+  - Section 3 (`lem:key_lemma`, lines 704--721): `key_lemma_seq`, `key_lemma_powerSeries`.
+  - Section 3 (`rmk:conterexample` part (2), lines 726--730):
     `key_lemma_counterexample_lt_neg_one`.
 
 ## Formalization Notes
@@ -63,7 +63,7 @@ Section 3 of Xu and Zhu (*Error term in the Cohen-Lenstra heuristic via random m
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_02232
 
@@ -241,7 +241,7 @@ theorem transUniform_isReversible {q m : ℝ} (hq : 1 < q) (hm : -1 < m) :
       transUniform_eq_zero_of_succ_lt q m (by omega), mul_zero, mul_zero]
 
 /-- The bounded self-adjoint Markov operator `P_m` acting on `WeightedL2 (piUniform_pos hq hm)`. -/
-def uniformOp {q m : ℝ} (hq : 1 < q) (hm : -1 < m) :
+@[expose] def uniformOp {q m : ℝ} (hq : 1 < q) (hm : -1 < m) :
     WeightedL2 (piUniform_pos hq hm) →L[ℂ] WeightedL2 (piUniform_pos hq hm) :=
   markovOp (piUniform_pos hq hm) (transUniform_isMarkovMatrix hq hm)
     (transUniform_isReversible hq hm)
@@ -291,7 +291,7 @@ theorem summable_rpow_sq_mul_piUniform {q m : ℝ} (hq : 1 < q) (hm : -1 < m) (k
     rw [Real.rpow_natCast, Complex.ofReal_pow, ← pow_mul]
 
 /-- The vector `(π_m ∘ q^k)(l) = π_m(l) * q^{kl}` in `WeightedL2 (piUniform_pos hq hm)`. -/
-def uniformScaleVec {q m : ℝ} (hq : 1 < q) (hm : -1 < m) (k : ℕ) :
+@[expose] def uniformScaleVec {q m : ℝ} (hq : 1 < q) (hm : -1 < m) (k : ℕ) :
     WeightedL2 (piUniform_pos hq hm) :=
   piScale (piUniform_pos hq hm) (fun l ↦ (q : ℂ) ^ (k * l)) (summable_pow_sq_mul_piUniform hq hm k)
 
@@ -340,7 +340,7 @@ theorem linearIndependent_uniformScaleVec {q m : ℝ} (hq : 1 < q) (hm : -1 < m)
 
 /-- Backwards-recursive coefficients `a₀, ..., aₖ` constructing the `q^{-k}`-eigenvector of `P_m`.
 -/
-def eigenCoeff (q m : ℝ) (k i : ℕ) : ℝ :=
+@[expose] def eigenCoeff (q m : ℝ) (k i : ℕ) : ℝ :=
   if h : i < k then
     ((1 + q ^ (-m)) * (q ^ (-1 - (i : ℝ)) - 1) * eigenCoeff q m k (i + 1) -
       (q ^ (-2 - (i : ℝ) - m) - q ^ (-m) + q ^ ((i : ℝ) + 1 - m) - q ^ (-1 - m)) *
@@ -376,7 +376,7 @@ theorem eigenCoeff_recurrence {q m : ℝ} (hq : 1 < q) (k i : ℕ) (hi : i ≤ k
       eigenCoeff_of_lt q m (by omega : i < i + 2)]; ring
 
 /-- Explicit eigenvector `∑ i ≤ k, aᵢ (π_m ∘ q^i)` associated with eigenvalue `q^{-k}`. -/
-def uniformEigenvector {q m : ℝ} (hq : 1 < q) (hm : -1 < m) (k : ℕ) :
+@[expose] def uniformEigenvector {q m : ℝ} (hq : 1 < q) (hm : -1 < m) (k : ℕ) :
     WeightedL2 (piUniform_pos hq hm) :=
   ∑ i ∈ Finset.range (k + 1), (eigenCoeff q m k i : ℂ) • uniformScaleVec hq hm i
 
@@ -1010,7 +1010,7 @@ theorem iSup_eigenspace_uniformOp_topologicalClosure {q m : ℝ} (hq : 1 < q) (h
   rintro _ ⟨k, rfl⟩; exact Submodule.mem_iSup_of_mem k (hasEigenvector_uniformEigenvector hq hm k).1
 
 /-- Normalized polynomial eigenvector `k` in `WeightedL2 (piUniform_pos hq hm)`. -/
-def uniformEigenbasisVec {q m : ℝ} (hq : 1 < q) (hm : -1 < m) (k : ℕ) :
+@[expose] def uniformEigenbasisVec {q m : ℝ} (hq : 1 < q) (hm : -1 < m) (k : ℕ) :
     WeightedL2 (piUniform_pos hq hm) :=
   (‖uniformEigenvector hq hm k‖ : ℂ)⁻¹ • uniformEigenvector hq hm k
 
@@ -1059,7 +1059,7 @@ theorem uniformEigenbasisVec_dense_span {q m : ℝ} (hq : 1 < q) (hm : -1 < m) :
 
 /-- Orthonormal Hilbert basis of `WeightedL2 (piUniform_pos hq hm)` consisting of eigenvectors of
 `uniformOp hq hm` with eigenvalues `q^{-k}` (`k : ℕ`). -/
-def uniformEigenbasis {q m : ℝ} (hq : 1 < q) (hm : -1 < m) :
+@[expose] def uniformEigenbasis {q m : ℝ} (hq : 1 < q) (hm : -1 < m) :
     HilbertBasis ℕ ℂ (WeightedL2 (piUniform_pos hq hm)) :=
   HilbertBasis.mk (uniformEigenbasisVec_orthonormal hq hm)
     (uniformEigenbasisVec_dense_span hq hm).ge

@@ -10,9 +10,13 @@ module
 -/
 
 public import PaperLib.NumberTheory.SmoothNumbers.DivisorTotient
-public import Papers.arxiv_2304_06316.CircleMethodExplicitBounds
-public import Papers.arxiv_2304_06316.CircleMethodTailBounds
-public import Papers.arxiv_2304_06316.SalieBounds
+public import Papers.arxiv_2304_06316.CircleMethodDecomposition
+public import Papers.arxiv_2304_06316.FareyArcs
+
+import Papers.arxiv_2304_06316.CircleMethodExplicitBounds
+import Papers.arxiv_2304_06316.CircleMethodTailBounds
+import Papers.arxiv_2304_06316.ParameterBounds
+import Papers.arxiv_2304_06316.SalieBounds
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds

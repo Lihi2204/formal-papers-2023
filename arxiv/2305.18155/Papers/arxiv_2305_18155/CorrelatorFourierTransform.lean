@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,12 +19,12 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
-# Distributional Fourier Transform of $|q_1|^\alpha$ (`arXiv:2305.18155v1`, Sec. 3.2)
+# Distributional Fourier Transform of $|q_1|^\alpha$ (`arXiv:2305.18155v2`, Sec. 3.2)
 
 Formalization of the direct-space distributional Fourier transform of $|q_1|^\alpha$ for
 $-1 < \alpha < 0$ and normalization constant $C_{(0)}$ from Section 3 (`sec:reponse-corr`,
 L574–580) of Henkel and Stoimenov, *Dynamical symmetries in the non-equilibrium dynamics of the
-directed spherical model* (`arXiv:2305.18155v1`, *Nucl. Phys. B* **997**, 116379 (2023)).
+directed spherical model* (`arXiv:2305.18155v2`, *Nucl. Phys. B* **997**, 116379 (2023)).
 
 All declarations live strictly in `namespace Papers.arxiv_2305_18155`.
 -/

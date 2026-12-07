@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paolo Dolce, "A note on some Diophantine
-   inequalities over adelic curves", arXiv:2308.02998, https://arxiv.org/abs/2308.02998.
+   inequalities over adelic curves", arXiv:2308.02998v1, https://arxiv.org/abs/2308.02998.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Basic
 # Diophantine Inequalities over Adelic Curves: Main Finiteness Theorem
 
 This module formalizes Section 3.3 (combination of the two gap principles and interval pigeonhole
-counting) and the repaired quantitative main theorem (`\label{thm:main_th}`) of Paolo Dolce,
+counting) and the repaired quantitative main theorem (Theorem 1.2) of Paolo Dolce,
 *A note on some Diophantine inequalities over adelic curves*
 (`Dioph_Inequalities.tex`), together with an intended-domain
 joint non-vacuity witness on the non-Northcott rational function-field adelic curve
@@ -47,7 +47,7 @@ joint non-vacuity witness on the non-Northcott rational function-field adelic cu
   for `bigApproxSolSet X α A S θ (Real.log A)` combining the minimum-attainment covering lemma of
   the second gap principle with the single-interval bound.
 * `Papers.arxiv_2308_02998.finite_and_ncard_bigApproxSolSet_mainThreshold_lt`: repaired main
-  theorem (`\label{thm:main_th}`) for `bigApproxSolSet X α A S θ (mainThreshold X A ε)`.
+  theorem (Theorem 1.2) for `bigApproxSolSet X α A S θ (mainThreshold X A ε)`.
 * `Papers.arxiv_2308_02998.ratFunc_main_theorem_joint_witness`: concrete non-vacuity witness
   simultaneously satisfying every hypothesis and the quantitative conclusion of
   `finite_and_ncard_bigApproxSolSet_mainThreshold_lt` on the non-Northcott curve
@@ -61,14 +61,14 @@ joint non-vacuity witness on the non-Northcott rational function-field adelic cu
     `Papers.arxiv_2308_02998.finite_bigApproxSolSet_inter_logHeight_le`,
     `Papers.arxiv_2308_02998.exists_min_of_subset_image_logHeight`,
     `Papers.arxiv_2308_02998.finite_and_ncard_bigApproxSolSet_inter_Ico_lt`.
-  * `\label{thm:main_th}` (lines 155–165 and 421–430):
+  * Theorem 1.2 (lines 155–165 and 421–430):
     `Papers.arxiv_2308_02998.finite_and_ncard_bigApproxSolSet_log_lt`,
     `Papers.arxiv_2308_02998.finite_and_ncard_bigApproxSolSet_mainThreshold_lt`,
     `Papers.arxiv_2308_02998.ratFunc_main_theorem_joint_witness`.
 
 ## Formalization notes
 
-* In `\label{thm:main_th}` (`Dioph_Inequalities.tex`), the parameter
+* In Theorem 1.2 (`Dioph_Inequalities.tex`), the parameter
   inequality is stated as `A ≤ 4 ^ (2 * N!) * ∏ H(α_i) ^ (2 * N! / n)`; the repaired theorem uses
   the opposite inequality `4 ^ (2 * N!) * ∏ H(α_i) ^ (2 * N! / n) ≤ A` required by the second gap
   principle (forcing `16 ≤ A` and hence `Real.log 2 ≤ Real.log A ≤ mainThreshold X A ε` and
@@ -80,7 +80,7 @@ joint non-vacuity witness on the non-Northcott rational function-field adelic cu
   estimate.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 
@@ -386,7 +386,7 @@ theorem finite_and_ncard_bigApproxSolSet_log_lt {K Ω : Type*} [Field K] [CharZe
       mul_le_mul_of_nonneg_right hM_le_real hQ_pos.le
     linarith
 
-/-- **Repaired Main Theorem** (`\label{thm:main_th}`): on a proper normalized adelic curve `X` over
+/-- **Repaired Main Theorem** (Theorem 1.2): on a proper normalized adelic curve `X` over
 a characteristic-zero field `K`, given `1 ≤ n`, injective centers `α : Fin n → K`, `0 < ε`, a
 measurable place set `S` with `0 ≤ θ` on `S`, `2 + ε ≤ ∫ ω in S, θ ω ∂X.measure`, and
 `4 ^ (2 * N!) * ∏ H(α_i) ^ (2 * N! / n) ≤ A`, the set

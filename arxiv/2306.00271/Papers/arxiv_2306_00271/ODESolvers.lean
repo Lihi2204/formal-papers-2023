@@ -56,14 +56,21 @@ Formalizes Section 3.4 of Kudo, Yamamoto, and Hoshi (`arXiv:2306.00271`):
 
 ## Formalization Notes
 
-- Section 3.4 (explicit Runge–Kutta stage equations): in `trhepd3.tex`, the stage equations
-  swap the position-like (`q`) and derivative-like (`p`) variables relative to the companion ODE
-  in Section 3.1. `rkCompanionStep` formalizes the consistent Runge–Kutta discretization of the
-  companion ODE, `printedRKStep` formalizes the printed stage equations, and
-  `erratum_printedRKStep_ne_companionEuler` exhibits a concrete $s = 1$ discrepancy.
+- Section 3.4 (Runge–Kutta and splitting equations): in `trhepd3.tex`, Section 3.4 sets
+  $p_0 = \hat{P}_i^{(i)}$ and $q_0 = \hat{Q}_i^{(i)}$ (`trhepd3.tex:655`), yet both the printed
+  Runge–Kutta equations (`trhepd3.tex:658-665`) and the printed BAB splitting equations
+  (`trhepd3.tex:672-681`) integrate $\mathrm{d}p/\mathrm{d}z = q$,
+  $\mathrm{d}q/\mathrm{d}z = -(U + \Gamma^2)p$ and assign $p$-updates to $\hat{P}_{i+1}^{(i)}$ and
+  $q$-updates to $\hat{Q}_{i+1}^{(i)}$, sharing the same $\hat{P} \leftrightarrow \hat{Q}$ swap
+  relative to Section 3.1 ($\mathrm{d}\hat{Q}/\mathrm{d}z = \hat{P}$,
+  $\mathrm{d}\hat{P}/\mathrm{d}z = -(U + \Gamma^2)\hat{Q}$). `rkCompanionStep` formalizes the
+  consistent Runge–Kutta discretization of the Section 3.1 companion ODE, `printedRKStep`
+  formalizes the printed RK stage equations as written, `erratum_printedRKStep_ne_companionEuler`
+  exhibits a concrete $s = 1$ discrepancy, and `babSplittingStep` / `abaSplittingStep` formalize
+  the splitting recurrences in the `(p, q)` coordinates with `dp/dz = q`, `dq/dz = -(U + Γ^2)p`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_00271
 
@@ -76,7 +83,7 @@ section ODESolvers
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Recursive helper computing explicit $s$-stage Runge–Kutta stage derivatives on `r < s`. -/
-noncomputable def rkCompanionStagesAux {s : ℕ} (tab : ButcherTableau s)
+@[expose] noncomputable def rkCompanionStagesAux {s : ℕ} (tab : ButcherTableau s)
     (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ) (zᵢ h : ℝ)
     (Q₀ P₀ : Matrix n n ℂ) (r : ℕ) (hr : r < s) : Matrix n n ℂ × Matrix n n ℂ :=
   let sumQ : Matrix n n ℂ :=
@@ -97,14 +104,14 @@ decreasing_by
 /-- Explicit $s$-stage Runge–Kutta stage derivatives `(kQ r, kP r)` for the companion matrix
 ODE $\frac{\mathrm{d}}{\mathrm{d}z}\begin{pmatrix} Q \\ P \end{pmatrix} =
 \begin{pmatrix} P \\ -(U(z) + \Gamma^2) Q \end{pmatrix}$ using `ButcherTableau s`. -/
-noncomputable def rkCompanionStages {s : ℕ} (tab : ButcherTableau s)
+@[expose] noncomputable def rkCompanionStages {s : ℕ} (tab : ButcherTableau s)
     (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ) (zᵢ h : ℝ)
     (Q₀ P₀ : Matrix n n ℂ) (r : Fin s) : Matrix n n ℂ × Matrix n n ℂ :=
   rkCompanionStagesAux tab U Γ zᵢ h Q₀ P₀ r.1 r.2
 
 /-- One explicit $s$-stage Runge–Kutta step on the partitioned $2n \times n$ matrix state
 `(Q₀, P₀)`. -/
-noncomputable def rkCompanionStep {s : ℕ} (tab : ButcherTableau s)
+@[expose] noncomputable def rkCompanionStep {s : ℕ} (tab : ButcherTableau s)
     (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ) (zᵢ h : ℝ)
     (Q₀ P₀ : Matrix n n ℂ) : Matrix n n ℂ × Matrix n n ℂ :=
   (Q₀ + ∑ j : Fin s, ((tab.weights j * h : ℝ) : ℂ) • (rkCompanionStages tab U Γ zᵢ h Q₀ P₀ j).1,
@@ -194,34 +201,34 @@ theorem rkCompanionStep_linear {s : ℕ} (tab : ButcherTableau s)
       Matrix.add_mul, Matrix.one_mul]
     abel
 
-/-- Recursive helper computing the printed Section 3.4 stage values on `r < s`. -/
-noncomputable def printedRKStagesAux {s : ℕ} (tab : ButcherTableau s)
+/-- Recursive helper computing the printed Section 3.4 stage values `(q_r, p_r)` on `r < s`. -/
+@[expose] noncomputable def printedRKStagesAux {s : ℕ} (tab : ButcherTableau s)
     (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ) (zᵢ h : ℝ)
     (q₀ p₀ : Matrix n n ℂ) (r : ℕ) (hr : r < s) : Matrix n n ℂ × Matrix n n ℂ :=
   let sumQ : Matrix n n ℂ :=
     ∑ j ∈ (Finset.univ.filter (fun j : Fin s ↦ j.1 < r)).attach,
       ((tab.matrix ⟨r, hr⟩ j.1 * h : ℝ) : ℂ) •
         (printedRKStagesAux tab U Γ zᵢ h q₀ p₀ j.1.1
-          (lt_trans (Finset.mem_filter.mp j.2).2 hr)).2
+          (lt_trans (Finset.mem_filter.mp j.2).2 hr)).1
   let sumP : Matrix n n ℂ :=
     ∑ j ∈ (Finset.univ.filter (fun j : Fin s ↦ j.1 < r)).attach,
       ((tab.matrix ⟨r, hr⟩ j.1 * h : ℝ) : ℂ) •
         (printedRKStagesAux tab U Γ zᵢ h q₀ p₀ j.1.1
-          (lt_trans (Finset.mem_filter.mp j.2).2 hr)).1
+          (lt_trans (Finset.mem_filter.mp j.2).2 hr)).2
   (-(U (zᵢ + h * tab.nodes ⟨r, hr⟩) + Γ ^ 2) * (p₀ + sumP), q₀ + sumQ)
 termination_by r
 decreasing_by
   all_goals exact (Finset.mem_filter.mp j.2).2
 
-/-- Printed stage recurrence from Section 3.4 of `trhepd3.tex`, where `p` and `q` are swapped
-relative to the companion ODE of Section 3.1. -/
-noncomputable def printedRKStages {s : ℕ} (tab : ButcherTableau s)
+/-- Printed stage recurrence `(q_r, p_r)` from Section 3.4 of `trhepd3.tex`, where `p` and `q`
+are swapped relative to the companion ODE of Section 3.1. -/
+@[expose] noncomputable def printedRKStages {s : ℕ} (tab : ButcherTableau s)
     (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ) (zᵢ h : ℝ)
     (q₀ p₀ : Matrix n n ℂ) (r : Fin s) : Matrix n n ℂ × Matrix n n ℂ :=
   printedRKStagesAux tab U Γ zᵢ h q₀ p₀ r.1 r.2
 
 /-- Printed Runge–Kutta step from Section 3.4 of `trhepd3.tex`. -/
-noncomputable def printedRKStep {s : ℕ} (tab : ButcherTableau s)
+@[expose] noncomputable def printedRKStep {s : ℕ} (tab : ButcherTableau s)
     (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ) (zᵢ h : ℝ)
     (q₀ p₀ : Matrix n n ℂ) : Matrix n n ℂ × Matrix n n ℂ :=
   (q₀ + ∑ j : Fin s, ((tab.weights j * h : ℝ) : ℂ) • (printedRKStages tab U Γ zᵢ h q₀ p₀ j).1,
@@ -249,10 +256,10 @@ private lemma printedRKStages_linear_aux {s : ℕ} (tab : ButcherTableau s)
     choose K₁₁ K₁₂ K₂₁ K₂₂ hK using hsub
     let c (j : Fin s) : ℂ := ((tab.matrix ⟨m, hm⟩ j * h : ℝ) : ℂ)
     let G : Matrix n n ℂ := -(U (zᵢ + h * tab.nodes ⟨m, hm⟩) + Γ ^ 2)
-    let P₁ : Matrix n n ℂ := ∑ j ∈ S.attach, c j.1 • K₁₁ j.1 j.2
-    let P₂ : Matrix n n ℂ := 1 + ∑ j ∈ S.attach, c j.1 • K₁₂ j.1 j.2
-    let Q₁ : Matrix n n ℂ := 1 + ∑ j ∈ S.attach, c j.1 • K₂₁ j.1 j.2
-    let Q₂ : Matrix n n ℂ := ∑ j ∈ S.attach, c j.1 • K₂₂ j.1 j.2
+    let P₁ : Matrix n n ℂ := ∑ j ∈ S.attach, c j.1 • K₂₁ j.1 j.2
+    let P₂ : Matrix n n ℂ := 1 + ∑ j ∈ S.attach, c j.1 • K₂₂ j.1 j.2
+    let Q₁ : Matrix n n ℂ := 1 + ∑ j ∈ S.attach, c j.1 • K₁₁ j.1 j.2
+    let Q₂ : Matrix n n ℂ := ∑ j ∈ S.attach, c j.1 • K₁₂ j.1 j.2
     refine ⟨G * P₁, G * P₂, Q₁, Q₂, fun q₀ p₀ ↦ ?_⟩
     rw [printedRKStagesAux]
     have hKj : ∀ (j : { x : Fin s // x ∈ S }) (q₀ p₀ : Matrix n n ℂ),
@@ -263,15 +270,15 @@ private lemma printedRKStages_linear_aux {s : ℕ} (tab : ButcherTableau s)
       fun j q₀ p₀ ↦ hK j.1 j.2 q₀ p₀
     have hsumQ : (∑ j ∈ S.attach, c j.1 •
           (printedRKStagesAux tab U Γ zᵢ h q₀ p₀ j.1.1
-            (lt_trans (Finset.mem_filter.mp j.2).2 hm)).2) =
-        (∑ j ∈ S.attach, c j.1 • K₂₁ j.1 j.2) * q₀ +
-          (∑ j ∈ S.attach, c j.1 • K₂₂ j.1 j.2) * p₀ := by
-      simp only [hKj, smul_add, Finset.sum_add_distrib, Finset.sum_mul, Matrix.smul_mul]
-    have hsumP : (∑ j ∈ S.attach, c j.1 •
-          (printedRKStagesAux tab U Γ zᵢ h q₀ p₀ j.1.1
             (lt_trans (Finset.mem_filter.mp j.2).2 hm)).1) =
         (∑ j ∈ S.attach, c j.1 • K₁₁ j.1 j.2) * q₀ +
           (∑ j ∈ S.attach, c j.1 • K₁₂ j.1 j.2) * p₀ := by
+      simp only [hKj, smul_add, Finset.sum_add_distrib, Finset.sum_mul, Matrix.smul_mul]
+    have hsumP : (∑ j ∈ S.attach, c j.1 •
+          (printedRKStagesAux tab U Γ zᵢ h q₀ p₀ j.1.1
+            (lt_trans (Finset.mem_filter.mp j.2).2 hm)).2) =
+        (∑ j ∈ S.attach, c j.1 • K₂₁ j.1 j.2) * q₀ +
+          (∑ j ∈ S.attach, c j.1 • K₂₂ j.1 j.2) * p₀ := by
       simp only [hKj, smul_add, Finset.sum_add_distrib, Finset.sum_mul, Matrix.smul_mul]
     ext1
     · rw [hsumP]
@@ -329,11 +336,58 @@ theorem erratum_printedRKStep_ne_companionEuler :
     simp
   constructor <;> ext1 <;> simp [h1, h2]
 
+/- Regression check for `s = 2` (explicit Heun/midpoint-type tableau) confirming that
+`printedRKStages` uses `.1` (`q_j`) in `p_r` and `.2` (`p_j`) in `q_r`. -/
+example :
+    let tab : ButcherTableau 2 :=
+      ⟨Matrix.of fun i j ↦ if i = 1 ∧ j = 0 then (1 : ℝ) else 0,
+       fun i ↦ if i = 1 then (1 : ℝ) else 0,
+       fun _ ↦ 0⟩
+    let U : ℝ → Matrix Unit Unit ℂ := fun _ ↦ 0
+    let Γ : Matrix Unit Unit ℂ := 1
+    printedRKStep tab U Γ 0 1 (1 : Matrix Unit Unit ℂ) 0 = (0, 1) := by
+  dsimp only [printedRKStep]
+  have h0 : printedRKStagesAux (s := 2)
+      ⟨Matrix.of fun i j ↦ if i = 1 ∧ j = 0 then (1 : ℝ) else 0,
+       fun i ↦ if i = 1 then (1 : ℝ) else 0, fun _ ↦ 0⟩
+      (fun _ : ℝ ↦ (0 : Matrix Unit Unit ℂ)) (1 : Matrix Unit Unit ℂ) 0 1 1 0 0
+      Nat.zero_lt_two = (0, 1) := by
+    rw [printedRKStagesAux]
+    simp
+  have h1 : printedRKStagesAux (s := 2)
+      ⟨Matrix.of fun i j ↦ if i = 1 ∧ j = 0 then (1 : ℝ) else 0,
+       fun i ↦ if i = 1 then (1 : ℝ) else 0, fun _ ↦ 0⟩
+      (fun _ : ℝ ↦ (0 : Matrix Unit Unit ℂ)) (1 : Matrix Unit Unit ℂ) 0 1 1 0 1
+      Nat.one_lt_two = (-1, 1) := by
+    rw [printedRKStagesAux]
+    have huniq : ∀ x ∈ (Finset.univ.filter (fun j : Fin 2 ↦ j.1 < 1)).attach,
+        x = ⟨0, by decide⟩ := fun x _ ↦
+      Subtype.ext (Fin.ext (Nat.lt_one_iff.mp (Finset.mem_filter.mp x.2).2))
+    have hs1 : ∀ (f : {x : Fin 2 // x ∈ Finset.univ.filter (fun j : Fin 2 ↦ j.1 < 1)} →
+        Matrix Unit Unit ℂ),
+        ∑ j ∈ (Finset.univ.filter (fun j : Fin 2 ↦ j.1 < 1)).attach, f j = f ⟨0, by decide⟩ :=
+      fun f ↦ Finset.sum_eq_single_of_mem ⟨0, by decide⟩ (Finset.mem_attach _ _)
+        (fun x hx hne ↦ absurd (huniq x hx) hne)
+    dsimp only
+    rw [hs1, hs1]
+    have h0' : printedRKStagesAux (s := 2)
+        ⟨Matrix.of fun i j ↦ if i = 1 ∧ j = 0 then (1 : ℝ) else 0,
+         fun i ↦ if i = 1 then (1 : ℝ) else 0, fun _ ↦ 0⟩
+        (fun _ : ℝ ↦ (0 : Matrix Unit Unit ℂ)) (1 : Matrix Unit Unit ℂ) 0 1 1 0 (0 : Fin 2).1
+        (lt_trans (Finset.mem_filter.mp (by decide : (0 : Fin 2) ∈
+          Finset.univ.filter (fun j : Fin 2 ↦ j.1 < 1))).2 Nat.one_lt_two) = (0, 1) := h0
+    rw [h0']
+    simp
+  simp only [printedRKStages, Fin.sum_univ_two]
+  ext1
+  · simp [h1]
+  · simp [h1]
+
 /-! ### 2. BAB and ABA Symplectic-Type Splitting Solvers (Section 3.4) -/
 
 /-- Block lower-unitriangular kick shear matrix
 $\begin{pmatrix} I_n & O_n \\ M & I_n \end{pmatrix}$ in the splitting scheme. -/
-def babKickMatrix (M : Matrix n n ℂ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
+@[expose] def babKickMatrix (M : Matrix n n ℂ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
   Matrix.fromBlocks (1 : Matrix n n ℂ) 0 M 1
 
 omit [Fintype n] in
@@ -343,7 +397,7 @@ lemma babKickMatrix_def (M : Matrix n n ℂ) :
 
 /-- Block upper-unitriangular drift shear matrix
 $\begin{pmatrix} I_n & a I_n \\ O_n & I_n \end{pmatrix}$ in the splitting scheme. -/
-def babDriftMatrix (a : ℂ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
+@[expose] def babDriftMatrix (a : ℂ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
   Matrix.fromBlocks (1 : Matrix n n ℂ) (a • (1 : Matrix n n ℂ)) 0 1
 
 omit [Fintype n] in
@@ -379,8 +433,8 @@ theorem babDriftMatrix_mul_stackBlocks (a : ℂ) (p q : Matrix n n ℂ) :
 /-- $s$-stage BAB splitting step (Section 3.4) with drift coefficients `a : Fin s → ℝ`,
 kick coefficients `b : Fin (s + 1) → ℝ`, and pseudo-time nodes `τ : Fin s → ℝ`
 (generalizing `SeparableSplitting.sbabStages` to non-autonomous matrix potentials). -/
-noncomputable def babSplittingStep {s : ℕ} (hs : 0 < s) (a : Fin s → ℝ) (b : Fin (s + 1) → ℝ)
-    (τ : Fin s → ℝ) (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ) (h : ℝ)
+@[expose] noncomputable def babSplittingStep {s : ℕ} (hs : 0 < s) (a : Fin s → ℝ)
+    (b : Fin (s + 1) → ℝ) (τ : Fin s → ℝ) (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ) (h : ℝ)
     (p₀ q₀ : Matrix n n ℂ) : Matrix n n ℂ × Matrix n n ℂ :=
   let loop := Fin.foldl s (fun (pq : Matrix n n ℂ × Matrix n n ℂ) r ↦
     let q' := pq.2 - ((h * b r.castSucc : ℝ) : ℂ) • (U (τ r) + Γ ^ 2) * pq.1
@@ -475,7 +529,7 @@ theorem babSplittingStep_linear {s : ℕ} (hs : 0 < s) (a : Fin s → ℝ) (b : 
 /-- $s$-stage ABA splitting step (Section 3.4, alternating the roles of `p` and `q`) with
 drift coefficients `a : Fin (s + 1) → ℝ`, kick coefficients `b : Fin s → ℝ`, and pseudo-time
 nodes `τ : Fin s → ℝ` (generalizing `SeparableSplitting.sabaStages`). -/
-noncomputable def abaSplittingStep {s : ℕ} (a : Fin (s + 1) → ℝ) (b : Fin s → ℝ)
+@[expose] noncomputable def abaSplittingStep {s : ℕ} (a : Fin (s + 1) → ℝ) (b : Fin s → ℝ)
     (τ : Fin s → ℝ) (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ) (h : ℝ)
     (p₀ q₀ : Matrix n n ℂ) : Matrix n n ℂ × Matrix n n ℂ :=
   let loop := Fin.foldl s (fun (pq : Matrix n n ℂ × Matrix n n ℂ) r ↦

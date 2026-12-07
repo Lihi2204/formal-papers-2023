@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v1),
-https://arxiv.org/abs/2302.01003v1. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
+Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v2),
+https://arxiv.org/abs/2302.01003v2. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -22,7 +22,7 @@ import TauCeti.Computability.RE
 
 This module provides the computable list-vector, list-matrix, constraint-filtering, and rational
 witness extraction primitives underlying the Theorem 5 decision procedure of Ruiwen Dong,
-*Termination of linear loops under commutative updates* (`arXiv:2302.01003v1`), verified under
+*Termination of linear loops under commutative updates* (`arXiv:2302.01003v2`), verified under
 standard Lean axioms:
 
 1. **Computability combinators**: `computablePred_comp`, `computablePred_forall_lt`.

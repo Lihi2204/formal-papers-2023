@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fangshuo Liao, Junhyung Lyle Kim, Cruz
    Barnum, Anastasios Kyrillidis, "On the Error-Propagation of Inexact Hotelling's Deflation for
-   Principal Component Analysis", arXiv:2310.04283 (v1), https://arxiv.org/abs/2310.04283.
+   Principal Component Analysis", arXiv:2310.04283 (v2), https://arxiv.org/abs/2310.04283.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2310_04283.Setup
 # Sub-routine Agnostic Error Propagation for Hotelling's Deflation
 
 This module formalizes the sub-routine agnostic error-propagation analysis for inexact Hotelling's
-deflation in Principal Component Analysis (Section 3 and Appendix A of arXiv:2310.04283v1) under
+deflation in Principal Component Analysis (Section 3 and Appendix A of arXiv:2310.04283v2) under
 standard Lean axioms.
 
 ## Main declarations
@@ -85,14 +85,14 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-* In Appendix A.1 (`arXiv:2310.04283v1`), the unnormalized cubic
+* In Appendix A.1 (`arXiv:2310.04283v2`), the unnormalized cubic
   polynomial evaluation `(2 + 1 / 6) (1 + (7 / 6)²)` is stated as `1014 / 216 ≤ 5`, whereas the
   exact value is `1105 / 216 > 5` (`poly_factor_at_one_sixth`). The inequality holds unconditionally
   for unit iterates `‖v_k‖ = 1` when `‖δ_k‖ ≤ 1 / 6` (`matrix_diff_propagate_of_unit`), and
   without normalization when `‖δ_k‖ ≤ 3 / 20` (`matrix_diff_propagate_of_le_three_twentieths`),
   while an unnormalized vector with `‖δ_0‖ = 1 / 6` violates the step bound
   (`counterexample_matrix_diff_propagate_unnormalized`).
-* In Corollary 3.3 (`arXiv:2310.04283v1`), replacing `λ_K*` inside the logarithm by
+* In Corollary 3.3 (`arXiv:2310.04283v2`), replacing `λ_K*` inside the logarithm by
   `λ_k*` requires squaring the outer logarithmic ratio (`2 * Real.log (...)`) because `λ_k* ≤ 1`
   (`agnostic_deflation_eps_accuracy_of_iteration_lower_bound_pointwise`).
 -/

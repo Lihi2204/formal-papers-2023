@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Fabien Le Floc'h,
 "Instabilities of explicit finite difference schemes with ghost points on the diffusion equation",
-arXiv:2308.04629 (v1), https://arxiv.org/abs/2308.04629v1. Original paper copyright (c) 2023 the
+arXiv:2308.04629 (v2), https://arxiv.org/abs/2308.04629v2. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import PaperLib.NumericalAnalysis.TimeIntegration.DIRKTableaus
 Linear stability, stiff-mode asymptotics, discrete positivity, spatial monotonicity preservation,
 and composite Runge–Kutta structure for the Crank–Nicolson and TR-BDF2 implicit schemes analyzed in
 Section 3 and Section 4 of Fabien Le Floc'h, *Instabilities of explicit finite difference schemes
-with ghost points on the diffusion equation* (`arXiv:2308.04629v1`).
+with ghost points on the diffusion equation* (`arXiv:2308.04629v2`).
 
 ## Main declarations
 
@@ -77,7 +77,7 @@ with ghost points on the diffusion equation* (`arXiv:2308.04629v1`).
 
 ## Source correspondence
 
-- `explicit_ghost.tex` (`arXiv:2308.04629v1`):
+- `explicit_ghost.tex` (`arXiv:2308.04629v2`):
   - Section 3 (`lines 187–202`, Figures `\label{fig:cn}` and `\label{fig:trbdf2}`):
     on-grid Crank–Nicolson monotonicity preservation
     (`monotone_crankNicolsonPropagator_mulVec_diffusion`,

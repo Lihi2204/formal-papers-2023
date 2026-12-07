@@ -24,7 +24,7 @@ structure lemmas, extremal graph families $X_n$ and $Y_n$, and the structural cl
 $C_4$-free complements of linear forests from Yiao Ju and Shenwei Huang, *Near Optimal
 Colourability on Hereditary Graph Families* (`arXiv:2303.18003`):
 
-1. **Small named graphs (`\label{sec:intro}`)**:
+1. **Small named graphs (Section 1)**:
    - `completeGraphMinusEdge n` ($K_n - e$ on `Fin n`, obtained from $K_n$ by deleting the edge
      $\{0, 1\}$ when $2 \le n$), with `@[simp]` adjacency characterization, complement
      isomorphism `(completeGraphMinusEdge (n + 2))ᶜ ≃g (⊤ : SimpleGraph (Fin 2)) ⊕g ⊥`, and
@@ -32,21 +32,20 @@ Colourability on Hereditary Graph Families* (`arXiv:2303.18003`):
    - `hvnGraph` on `Fin 5`, together with its canonical join isomorphism
      `hvnGraphIsoJoin : hvnGraph ≃g ((⊤ : SimpleGraph (Fin 2)) ⊕g (⊥ : SimpleGraph (Fin 1))).join
      (⊤ : SimpleGraph (Fin 2))`.
-2. **Forests without $3K_1$ and self-complementary forests (`\label{lem:2k23k1}`,
-   `\label{lem:both_forest_complement}`)**:
+2. **Forests without $3K_1$ and forest complements (Lemma 1)**:
    - `isTwoK2_or_isIndContained_pathGraph_four_of_isAcyclic_of_threeK1Free`: every finite
      $3K_1$-free forest is either isomorphic to $2K_2$ or an induced subgraph of $P_4$.
    - `isIndContained_pathGraph_four_of_isAcyclic_of_compl_isAcyclic`: every finite graph that is
      both a forest and the complement of a forest is an induced subgraph of $P_4$.
-3. **The extremal graph family $X_n = C_5 \vee K_n$ (`\label{fig:xnyn}`, `\label{sec:pre}`)**:
+3. **The extremal graph family $X_n = C_5 \vee K_n$ (Section 3, Figure 1)**:
    - `c5JoinClique n := (cycleGraph 5).join (⊤ : SimpleGraph (Fin n))`, with exact clique number
      `n + 2`, chromatic number `n + 3`, and induced-`(twoK2Graph, ⊥ : SimpleGraph (Fin 3),
      cycleGraph 4)`-freeness.
-4. **The extremal graph family $Y_n$ (`\label{fig:xnyn}`, `\label{sec:pre}`)**:
+4. **The extremal graph family $Y_n$ (Section 3, Figure 1)**:
    - `blowupC5TwoNonadj n` obtained from $C_5$ by blowing up two nonadjacent vertices to $K_n$,
      with exact clique number `n + 1` and chromatic number `n + 2` for $1 \le n$, and
      induced-`(p4JoinClique 1, hvnGraph, ⊥ : SimpleGraph (Fin 3), cycleGraph 4)`-freeness.
-5. **Classification of $C_4$-free complements of linear forests (`\label{sec:pre}`)**:
+5. **Classification of $C_4$-free complements of linear forests (Section 3, proof of Theorem 2)**:
    - `compl_linearForest_fourCycleFree_cases` and `compl_linearForest_fourCycleFree_not_p4_cases`:
      if $H$ is finite, $\overline{H}$ is a linear forest, and $H$ is $C_4$-free, then
      $\overline{H}$ is $2K_2$-free and $H$ is isomorphic to $P_4 \vee K_n$, $(K_2 + K_1) \vee K_n$,
@@ -69,13 +68,12 @@ Colourability on Hereditary Graph Families* (`arXiv:2303.18003`):
 ## Source correspondence
 
 All references are to `main.tex` (`arXiv:2303.18003v2`):
-- `\label{sec:intro}` (lines 86–90): `completeGraphMinusEdge`,
+- Section 1 (lines 86–90): `completeGraphMinusEdge`,
   `completeGraphMinusEdgeFourIsoDiamond`, `hvnGraph`, `hvnGraphIsoJoin`.
-- Lemma 1 (`\label{lem:2k23k1}`, lines 247–254):
+- Section 3, Lemma 1 (lines 247–254):
   `isTwoK2_or_isIndContained_pathGraph_four_of_isAcyclic_of_threeK1Free`,
   `isIndContained_pathGraph_four_of_isAcyclic_of_compl_isAcyclic`.
-- `\label{fig:xnyn}` and proof of Theorem 2 (`\label{thm:dividing}`, `\label{sec:main}`,
-  lines 271–326): `c5JoinClique`, `blowupC5TwoNonadj`,
+- Section 3, Figure 1 and proof of Theorem 2 (lines 271–326): `c5JoinClique`, `blowupC5TwoNonadj`,
   `compl_linearForest_fourCycleFree_cases`, and
   `compl_linearForest_fourCycleFree_not_p4_cases`.
 
@@ -84,7 +82,7 @@ All references are to `main.tex` (`arXiv:2303.18003v2`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_18003
 
@@ -96,7 +94,7 @@ section SmallNamedGraphs
 
 /-- The graph `K_n - e` on `Fin n`, obtained from the complete graph `⊤ : SimpleGraph (Fin n)` by
 deleting the edge `{0, 1}` when `2 ≤ n` (and equal to `⊤` when `n < 2`). -/
-def completeGraphMinusEdge (n : ℕ) : SimpleGraph (Fin n) where
+@[expose] def completeGraphMinusEdge (n : ℕ) : SimpleGraph (Fin n) where
   Adj i j := i ≠ j ∧ ¬ ((i.val = 0 ∧ j.val = 1) ∨ (i.val = 1 ∧ j.val = 0))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun h01 ↦ h.2 (h01.elim (fun h1 ↦ Or.inr ⟨h1.2, h1.1⟩)
     (fun h2 ↦ Or.inl ⟨h2.2, h2.1⟩))⟩⟩
@@ -126,7 +124,7 @@ theorem completeGraphMinusEdge_eq_top_of_lt {n : ℕ} (hn : n < 2) :
   intro _; omega
 
 /-- Canonical complement isomorphism `(K_{n + 2} - e)ᶜ ≃g K₂ + nK₁`. -/
-def completeGraphMinusEdgeComplIso (n : ℕ) :
+@[expose] def completeGraphMinusEdgeComplIso (n : ℕ) :
     (completeGraphMinusEdge (n + 2))ᶜ ≃g
       (⊤ : SimpleGraph (Fin 2)) ⊕g (⊥ : SimpleGraph (Fin n)) where
   toFun i := if h : i.val < 2 then .inl ⟨i.val, h⟩ else .inr ⟨i.val - 2, by omega⟩
@@ -161,7 +159,7 @@ def completeGraphMinusEdgeComplIso (n : ℕ) :
       intro _; omega
 
 /-- Canonical isomorphism identifying `completeGraphMinusEdge 4` (`K₄ - e`) with `diamondGraph`. -/
-def completeGraphMinusEdgeFourIsoDiamond : completeGraphMinusEdge 4 ≃g diamondGraph where
+@[expose] def completeGraphMinusEdgeFourIsoDiamond : completeGraphMinusEdge 4 ≃g diamondGraph where
   toFun | 0 => 0 | 1 => 3 | 2 => 2 | 3 => 1
   invFun | 0 => 0 | 1 => 3 | 2 => 2 | 3 => 1
   left_inv i := by fin_cases i <;> rfl
@@ -171,7 +169,7 @@ def completeGraphMinusEdgeFourIsoDiamond : completeGraphMinusEdge 4 ≃g diamond
 
 /-- The `5`-vertex HVN graph `(K₂ + K₁) ∨ K₂` realized on `Fin 5` as `K₅` minus the two edges
 `{0, 2}` and `{1, 2}`. -/
-def hvnGraph : SimpleGraph (Fin 5) where
+@[expose] def hvnGraph : SimpleGraph (Fin 5) where
   Adj i j := i ≠ j ∧ ¬ ((i.val ≤ 1 ∧ j.val = 2) ∨ (j.val ≤ 1 ∧ i.val = 2))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun h01 ↦ h.2 h01.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -192,7 +190,7 @@ lemma hvnGraph_def :
 
 /-- Canonical isomorphism identifying `hvnGraph` with
 `((⊤ : SimpleGraph (Fin 2)) ⊕g (⊥ : SimpleGraph (Fin 1))).join (⊤ : SimpleGraph (Fin 2))`. -/
-def hvnGraphIsoJoin :
+@[expose] def hvnGraphIsoJoin :
     hvnGraph ≃g
       ((⊤ : SimpleGraph (Fin 2)) ⊕g (⊥ : SimpleGraph (Fin 1))).join (⊤ : SimpleGraph (Fin 2)) where
   toFun
@@ -367,7 +365,7 @@ private noncomputable def isoSumTwoComponents {W : Type*} {H : SimpleGraph W}
           exact False.elim (hu (hv.symm.trans (ConnectedComponent.sound hadj.symm.reachable)).symm)
         · exact Iff.rfl }
 
-/-- **Lemma 1 (`\label{lem:2k23k1}`)**: every finite `3K₁`-free forest `H` is either isomorphic to
+/-- **Lemma 1 (first clause)**: every finite `3K₁`-free forest `H` is either isomorphic to
 `2K₂` (`twoK2Graph`) or an induced subgraph of `P₄` (`pathGraph 4`). -/
 theorem isTwoK2_or_isIndContained_pathGraph_four_of_isAcyclic_of_threeK1Free
     {W : Type*} [Finite W] {H : SimpleGraph W}
@@ -455,7 +453,7 @@ private def cycleGraphThreeIsoTop : cycleGraph 3 ≃g (⊤ : SimpleGraph (Fin 3)
   toEquiv := Equiv.refl (Fin 3)
   map_rel_iff' {i j} := by fin_cases i <;> fin_cases j <;> decide
 
-/-- **Lemma 2 (`\label{lem:both_forest_complement}`)**: if a finite graph `H` is both a forest
+/-- **Lemma 1 (second clause)**: if a finite graph `H` is both a forest
 (`H.IsAcyclic`) and the complement of a forest (`Hᶜ.IsAcyclic`), then `H` is an induced subgraph
 of `P₄` (`pathGraph 4`). -/
 theorem isIndContained_pathGraph_four_of_isAcyclic_of_compl_isAcyclic
@@ -497,8 +495,8 @@ end ForestComplementLemmas
 section C5JoinClique
 
 /-- The graph `X_n = C_5 ∨ K_n`, defined as `(cycleGraph 5).join (⊤ : SimpleGraph (Fin n))` on
-`Fin 5 ⊕ Fin n` (`\label{fig:xnyn}`). -/
-def c5JoinClique (n : ℕ) : SimpleGraph (Fin 5 ⊕ Fin n) :=
+`Fin 5 ⊕ Fin n` (Section 3, Figure 1). -/
+@[expose] def c5JoinClique (n : ℕ) : SimpleGraph (Fin 5 ⊕ Fin n) :=
   (cycleGraph 5).join (⊤ : SimpleGraph (Fin n))
 
 lemma c5JoinClique_def (n : ℕ) :
@@ -657,17 +655,17 @@ section BlowupC5TwoNonadj
 
 /-- Canonical projection from `Y_n` (`Fin 3 ⊕ (Fin n ⊕ Fin n)`) onto the base `5`-cycle `Fin 5`,
 sending `.inl 0 ↦ 0`, `.inl 1 ↦ 2`, `.inl 2 ↦ 3`, `.inr (.inl _) ↦ 1`, and `.inr (.inr _) ↦ 4`. -/
-def blowupC5Proj {n : ℕ} : Fin 3 ⊕ (Fin n ⊕ Fin n) → Fin 5
+@[expose] def blowupC5Proj {n : ℕ} : Fin 3 ⊕ (Fin n ⊕ Fin n) → Fin 5
   | .inl 0 => 0
   | .inl 1 => 2
   | .inl 2 => 3
   | .inr (.inl _) => 1
   | .inr (.inr _) => 4
 
-/-- The graph `Y_n` (`\label{fig:xnyn}`), obtained from `cycleGraph 5` by blowing up the two
+/-- The graph `Y_n` (Section 3, Figure 1), obtained from `cycleGraph 5` by blowing up the two
 nonadjacent vertices `1` and `4` into `n`-cliques `K_n` (while vertices `0, 2, 3` remain singletons
 `.inl 0, .inl 1, .inl 2`). -/
-def blowupC5TwoNonadj (n : ℕ) : SimpleGraph (Fin 3 ⊕ (Fin n ⊕ Fin n)) where
+@[expose] def blowupC5TwoNonadj (n : ℕ) : SimpleGraph (Fin 3 ⊕ (Fin n ⊕ Fin n)) where
   Adj x y := x ≠ y ∧ (blowupC5Proj x = blowupC5Proj y ∨
     (cycleGraph 5).Adj (blowupC5Proj x) (blowupC5Proj y))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.elim (fun heq ↦ Or.inl heq.symm)
@@ -1180,9 +1178,9 @@ private noncomputable def isoSumSingletonComponents {W : Type*} {F : SimpleGraph
           have hsub : Subsingleton (F.connectedComponentMk u).supp := hother _ hu
           exact hadj.ne (congrArg Subtype.val (hsub.elim ⟨u, rfl⟩ ⟨v, hcc.symm⟩)) }
 
-/-- **Structural classification of `C₄`-free complements of linear forests (`\label{sec:pre}`,
-lines 249–250)**: if `H` is a finite simple graph whose complement `Hᶜ` is a linear forest and `H`
-is induced-`C₄`-free, then `Hᶜ` is `2K₂`-free and `H` is isomorphic to one of `P₄ ∨ K_n`,
+/-- **Structural classification of `C₄`-free complements of linear forests (Section 3, proof of
+Theorem 2, line 323)**: if `H` is a finite simple graph whose complement `Hᶜ` is a linear forest
+and `H` is induced-`C₄`-free, then `Hᶜ` is `2K₂`-free and `H` is isomorphic to one of `P₄ ∨ K_n`,
 `(K₂ + K₁) ∨ K_n`, `K_{n+2} - e`, or `K_n` for some `n : ℕ`. -/
 theorem compl_linearForest_fourCycleFree_cases
     {W : Type*} [Finite W] {H : SimpleGraph W}
@@ -1400,8 +1398,8 @@ private def topEmbeddingPathGraphFourOfLeTwo {n : ℕ} (hn : n ≤ 2) :
       simp only [fn, pathGraph_adj, top_adj]
       omega }
 
-/-- **Refined classification when `H` is not an induced subgraph of `P₄` (`\label{sec:pre}`,
-lines 249–250)**: adding `¬ (H ⊴ pathGraph 4)` to `compl_linearForest_fourCycleFree_cases`
+/-- **Refined classification when `H` is not an induced subgraph of `P₄` (Section 3, proof of
+Theorem 2, line 323)**: adding `¬ (H ⊴ pathGraph 4)` to `compl_linearForest_fourCycleFree_cases`
 eliminates the small induced subgraphs of `P₄` and leaves `K_n` (`n ≥ 3`), `K_n - e` (`n ≥ 4`),
 the paw graph, `P₄ ∨ K_n` (`n ≥ 1`), and `(K₂ + K₁) ∨ K_{n+1}` (`n ≥ 1`). -/
 theorem compl_linearForest_fourCycleFree_not_p4_cases

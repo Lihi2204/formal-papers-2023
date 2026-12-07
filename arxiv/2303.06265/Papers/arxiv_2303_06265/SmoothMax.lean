@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -20,12 +20,12 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Smooth Absolute Value and Smooth Maximum (`arXiv:2303.06265v1`)
+# Smooth Absolute Value and Smooth Maximum (`arXiv:2303.06265v2`)
 
 This file constructs the infinitely differentiable smooth absolute value
 $\theta \in C^\infty(\mathbb{R})$ and smooth maximum
 $\mathcal{M} : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ used in Section 6 of
-Azagra–Cappello–Hajłasz (`arXiv:2303.06265v1`) to glue convex functions while preserving convexity
+Azagra–Cappello–Hajłasz (`arXiv:2303.06265v2`) to glue convex functions while preserving convexity
 and regularity ($C^k$ and $C^{1,1}_{\mathrm{loc}}$).
 
 Specifically, using the smooth compactly supported bump kernel
@@ -65,7 +65,7 @@ $$
 
 ## Source correspondence
 
-Formalized from `main.tex` (`arXiv:2303.06265v1`), Section 6:
+Formalized from `main.tex` (`arXiv:2303.06265v2`), Section 6:
 
 * Smooth absolute value $\theta \in C^\infty(\mathbb{R})$ (Section 6, lines 748–750):
   `Papers.arxiv_2303_06265.smoothAbsInf`, `Papers.arxiv_2303_06265.contDiff_smoothAbsInf`,

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Mark Kelbert, Harold A. Moreno-Franco,
    Nikolai P. Pogorelov, "Optimal Risk Policies and Periodic Dividend Strategies for an Insurance
    Company" (arXiv: "An Optimal Periodic Dividend and Risk Control Problem for an Insurance
-   Company"), arXiv:2312.17131v1, https://arxiv.org/abs/2312.17131. Copyright (c) 2023 the
+   Company"), arXiv:2312.17131v2, https://arxiv.org/abs/2312.17131. Copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ This module verifies regularity, concavity, NLPDS/HJB solvability, and free-boun
 identifications for the zero-barrier low-`\gamma` candidate `lowMarginZeroBarrierSol` on
 `(0, \gamma_2]`, proves Proposition 3.14 (`T3_mid`, `T3_low`, and unified `T3`) on `(0, \gamma_1)`,
 and formalizes two mathematical errata in `OPR_one_barrier_claims_12_12_23.tex`
-(`arXiv:2312.17131v1`) with universal proofs and explicit instantiations on Table 1 Row 2
+(`arXiv:2312.17131v2`) with universal proofs and explicit instantiations on Table 1 Row 2
 parameters `(3/2, 3/10, 4/5, 1/2)` at `\gamma = \gamma_2 / 2`, under standard Lean axioms.
 
 ## Main declarations

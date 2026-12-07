@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bodo Manthey, Jesse van Rhijn,
-   "Approximation Ineffectiveness of a Tour-Untangling Heuristic", arXiv:2302.11264 (v1),
+   "Approximation Ineffectiveness of a Tour-Untangling Heuristic", arXiv:2302.11264 (v3),
    https://arxiv.org/abs/2302.11264. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 
 Formalization of Theorem 3.3 (`Average Case`, lines 841–958) of Bodo
 Manthey and Jesse van Rhijn, *"Approximation Ineffectiveness of a Tour-Untangling Heuristic"*
-(`arXiv:2302.11264v1`), under standard Lean axioms:
+(`arXiv:2302.11264v3`), under standard Lean axioms:
 
 * **Main theorem** (`theorem_averagecase`): for $n \ge 10000$ i.i.d.
   uniform points in $[0, 1]^2$, partitioning $[0, 1]^2$ into five boundary rectangles
@@ -39,7 +39,7 @@ Manthey and Jesse van Rhijn, *"Approximation Ineffectiveness of a Tour-Untanglin
 ## Source correspondence
 
 * `main.tex`, Section 3 (`Average Case`, lines 841–958,
-  `arXiv:2302.11264v1`): Theorem 3.3.
+  `arXiv:2302.11264v3`): Theorem 3.3.
 
 ## Formalization Notes
 
@@ -1296,7 +1296,7 @@ private lemma weight_strip_ge {n k : ℕ} (hn : 10000 ≤ n) (hk : 1 ≤ k) (hk_
   linarith
 
 /-- **Average-case $\Omega(\sqrt{n})$ X-opt approximation ratio lower bound**
-(`arXiv:2302.11264v1`, Theorem 3.3): there exists an absolute constant
+(`arXiv:2302.11264v3`, Theorem 3.3): there exists an absolute constant
 `c₀ > 0` such that for all `n ≥ 10000` points sampled independently and uniformly from `[0, 1]^2`,
 the expected worst-case X-opt approximation ratio is at least `c₀ * √n`. -/
 theorem theorem_averagecase :

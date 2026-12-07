@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffry L. Hirst, Carl Mummert, "Banach's
-   theorem in higher order reverse mathematics", arXiv:2303.05355 (v1),
+   theorem in higher order reverse mathematics", arXiv:2303.05355 (v2),
    https://arxiv.org/abs/2303.05355, DOI: https://doi.org/10.3233/COM-230453. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes the classical Banach partition and bijection theorems together with the
 second-order countable Banach principles, range-bound equivalences, and higher-order search
 equivalence from Section 1 of Jeffry L. Hirst and Carl Mummert, *Banach's theorem in higher order
-reverse mathematics* (`main.tex`, `arXiv:2303.05355v1`):
+reverse mathematics* (`main.tex`, `arXiv:2303.05355v2`):
 
 1. **Classical Banach partition and bijection**: Knaster--Tarski fixed-point decomposition
    `banach_partition_of_mapsTo` and `banach_partition`, yielding the restricted and total-type
@@ -55,7 +55,7 @@ reverse mathematics* (`main.tex`, `arXiv:2303.05355v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.05355v1`, Section 1 & Subsection 1.1):
+- `main.tex` (`arXiv:2303.05355v2`, Section 1 & Subsection 1.1):
   - `Theorem [Banach]` (lines 109–115): `banach_partition_of_mapsTo`, `banach_partition`.
   - `Corollary \ref{banachcor}` (lines 120–125): `banach_bijection_on`, `banach_bijection`.
   - `Theorem \ref{t:hirst1}` (lines 130–136): `ModelsCountableBanach`.

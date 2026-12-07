@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoon Hong, Jing Yang, "Parametric
    "Non-nested" Discriminants for Multiplicities of Univariate Polynomials", arXiv:2301.00315
-   (v1), https://arxiv.org/abs/2301.00315, DOI: https://doi.org/10.1007/s11425-023-2143-3.
+   (v3), https://arxiv.org/abs/2301.00315, DOI: https://doi.org/10.1007/s11425-023-2143-3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Papers.arxiv_2301_00315.Comparison
 This module formalizes the generic degree-$n$ polynomial, the general HY21 multiplicity
 discriminant, leading-coefficient divisibility (`Remark 5.2`), and the principal subresultant
 degree bounds from Subsection 5.2 of Hong and Yang, *Parametric "Non-nested" Discriminants for
-Multiplicities of Univariate Polynomials* (`arXiv:2301.00315v1`, `SCM-2023-0009.tex`).
+Multiplicities of Univariate Polynomials* (`arXiv:2301.00315v3`, `SCM-2023-0009.tex`).
 
 ## Main declarations
 

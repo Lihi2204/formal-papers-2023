@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Gesine Reinert, David Wipf,
    Mihai Cucuringu, "Robust Angular Synchronization via Directed Graph Neural Networks",
-   arXiv:2310.05842 (v1), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
+   arXiv:2310.05842 (v2), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,13 +16,13 @@ public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Papers.arxiv_2310_05842.Defs
 
 /-!
-# GNNSync Architecture, Projected Gradient, and SVD/ANE Definitions (`arXiv:2310.05842v1`)
+# GNNSync Architecture, Projected Gradient, and SVD/ANE Definitions (`arXiv:2310.05842v2`)
 
 This module defines the neural-network architectural operators (DIMPA row/target normalizations,
 hop aggregations, ReLU/sigmoid activations, initial-angle readouts), complex angular embedding
 matrices, projected gradient updates, and planar rotation SVD/ANE evaluation metrics from Section 5
 and Appendices A.2, C.4, and D.1 of Yixuan He, Gesine Reinert, David Wipf, and Mihai Cucuringu,
-*Robust Angular Synchronization via Directed Graph Neural Networks* (`arXiv:2310.05842v1`),
+*Robust Angular Synchronization via Directed Graph Neural Networks* (`arXiv:2310.05842v2`),
 under standard Lean axioms:
 
 1. **DIMPA directed graph embeddings and initial-angle readouts (Sections 5.1–5.2, Appendix A.2)**:
@@ -46,7 +46,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`) and
+Anchored to `ICLR2024.tex` (`arXiv:2310.05842v2`) and
 `projected_algorithm.tex`:
 
 - Sections 5.1–5.2 and Appendix A.2 (Eqs. (7), (8), (12), and (13),

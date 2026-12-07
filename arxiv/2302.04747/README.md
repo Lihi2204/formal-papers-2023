@@ -1,5 +1,7 @@
 # An $O(\log k)$-Approximation for Directed Steiner Tree in Planar Graphs (`arXiv:2302.04747`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Zachary Friggstad and Ramin Mousavi, *"An $O(\log k)$-Approximation for Directed Steiner Tree in Planar Graphs"* (`arXiv:2302.04747v1`).
 
 All 14 compiled definitions, lemmas, theorems, corollaries, and Algorithm 1 of `main.tex` — together with the node-weighted planar DST and MR-DST extensions from the Abstract and Section 1, an unconditional proof of Thorup's three-path planar separator (Theorem 3), and end-to-end deterministic multi-tape Turing machine polynomial-time certificates under `Turing.MultiTapeTM.ComputableInPolyTime` — are formalized inside `namespace Papers.arxiv_2302_04747` with zero `sorry` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

@@ -9,10 +9,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Convex.Intrinsic
 public import Papers.arxiv_2312_01252.Defs
 
+import PaperLib.Geometry.Euclidean.SteinerTree.Interiority
 import Mathlib.Analysis.Convex.Combination
-import Mathlib.Analysis.Convex.Intrinsic
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 
 /-!
@@ -22,15 +23,14 @@ This module formalizes Lemma 3.2, Corollary 3.3, and Lemma 3.4 (`arxiv.tex:253-2
 Fleischmann, Gamboa, Karthik C. S., Matějka, and Petr, *On Steiner Trees of the Regular Simplex*
 (`arXiv:2312.01252`), proved under standard Lean axioms:
 
-1. **Lemma 3.2 (`\label{lem: strict coordinate bounds}`, `arxiv.tex:253-258`) and Corollary 3.3
-   (`\label{cor: strict containment in Convex Hull}`, `arxiv.tex:276-278`)**:
+1. **Lemma 3.2 (`arxiv.tex:253-258`) and Corollary 3.3 (`arxiv.tex:276-278`)**:
    sharp full-tree theorems (`lem_3_2_strict_coord_bounds_of_isFull`,
    `cor_3_3_mem_intrinsicInterior_convexHull_of_isFull`) together with the `3`-dimensional
    non-full `4`-terminal tetrahedron counterexample
    (`lem_3_2_and_cor_3_3_counterexample_nonfull_tetrahedron`) demonstrating that when an optimal
    Steiner tree decomposes across a terminal of degree `2`, its Steiner point lies on a
    lower-dimensional face of `convexHull ℝ P`.
-2. **Lemma 3.4 (`\label{lem: max pt prop}`, `arxiv.tex:290-292`)**:
+2. **Lemma 3.4 (`arxiv.tex:290-292`)**:
    any terminal `p ∈ P ⊆ ℝ^d` (`2 ≤ P.card`) attaining the coordinatewise maximum or minimum of `P`
    in every coordinate `i : Fin d` is a leaf (`vertexDegree = 1`) in every optimal Steiner tree of
    `P` (`lem_3_4_extreme_coord_terminal_is_leaf`), together with non-vacuity witnesses.
@@ -55,8 +55,7 @@ private lemma euclideanSpace_sum_smul_apply {ι : Type*} {d : ℕ} (s : Finset �
 
 /-! ### 1. Lemma 3.2 and Corollary 3.3: Strict Coordinate Bounds and Non-Full Counterexample -/
 
-/-- **Lemma 3.2 (Repaired for Full Steiner Trees; `\label{lem: strict coordinate bounds}`,
-`arxiv.tex:253-258`)**:
+/-- **Lemma 3.2 (Repaired for Full Steiner Trees; `arxiv.tex:253-258`)**:
 let `P ⊆ ℝ^d` be a finite point set such that for every coordinate `i : Fin d` there exist
 `p, q ∈ P` with `p i ≠ q i`. Then for every Steiner point `s` of a full optimal (or full
 candidate-optimal) Steiner tree `T` of `P` and every `i : Fin d`,
@@ -81,8 +80,7 @@ theorem lem_3_2_strict_coord_bounds_of_isFull {d : ℕ}
     exact ⟨(Finset.inf'_lt_iff hP).mpr ((Finset.inf'_lt_iff ⟨q, hq⟩).mp h1),
       (Finset.lt_sup'_iff hP).mpr ((Finset.lt_sup'_iff ⟨q, hq⟩).mp h2)⟩
 
-/-- **Corollary 3.3 (Repaired for Full Steiner Trees;
-`\label{cor: strict containment in Convex Hull}`, `arxiv.tex:276-278`)**:
+/-- **Corollary 3.3 (Repaired for Full Steiner Trees; `arxiv.tex:276-278`)**:
 for any full optimal Steiner tree `T` on a finite terminal configuration `P ⊆ ℝ^d`, every Steiner
 point of `T` lies in `intrinsicInterior ℝ (convexHull ℝ (P : Set _))`. -/
 theorem cor_3_3_mem_intrinsicInterior_convexHull_of_isFull {d : ℕ}
@@ -1401,7 +1399,7 @@ theorem lem_3_2_and_cor_3_3_counterexample_nonfull_tetrahedron :
 
 /-! ### 2. Lemma 3.4: Extreme-Coordinate Terminals Are Leaves -/
 
-/-- **Lemma 3.4 (`\label{lem: max pt prop}`, `arxiv.tex:290-292`)**:
+/-- **Lemma 3.4 (`arxiv.tex:290-292`)**:
 let `P ⊆ ℝ^d` (`2 ≤ P.card`) and suppose `p ∈ P` attains either `max_{q ∈ P} q_i` or
 `min_{q ∈ P} q_i` in every coordinate `i : Fin d`. Then `p` is a leaf (`vertexDegree = 1`) in every
 cost-minimizing (and in particular every optimal) Steiner tree `T` of `P`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tan Van Vu, Tomotaka Kuwahara, Keiji Saito,
    "Optimal light cone for macroscopic particle transport in long-range systems: A quantum speed
-   limit approach", arXiv:2307.01059 (v1), https://arxiv.org/abs/2307.01059, DOI:
+   limit approach", arXiv:2307.01059 (v2), https://arxiv.org/abs/2307.01059, DOI:
    https://doi.org/10.22331/q-2024-09-25-1483. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 Formalization of the two-site $M$-boson reduction, explicit Sylvester--Kac polynomial
 diagonalization, pure-state transfer amplitudes, density-matrix conjugation, and von Neumann
 quantum trajectories for Lemmas 1 and 3 (`lem:state.trans` and `lem:state.trans3`) of
-`main.tex` (`arXiv:2307.01059v1`, Appendix `\label{app:method}`),
+`main.tex` (`arXiv:2307.01059v2`, Appendix `\label{app:method}`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -51,7 +51,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2307.01059v1`), Appendix
+Corresponds to `main.tex` (`arXiv:2307.01059v2`), Appendix
 `\label{app:method}`, Lemma 1 and Lemma 3.
 
 ## Formalization Notes

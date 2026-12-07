@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jesse Leo Kass, "Joseph Carter Corbin:
-   Arkansas's "Profound Mathematician''", arXiv:2310.13958 (v1),
-   https://arxiv.org/abs/2310.13958v1, DOI: https://doi.org/10.1090/noti2612. Original paper
+   Arkansas's "Profound Mathematician''", arXiv:2310.13958 (v2),
+   https://arxiv.org/abs/2310.13958v2, DOI: https://doi.org/10.1090/noti2612. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Determinants in Joseph Carter Corbin's Mathematical Work
 
 This module formalizes the two determinant problems from Jesse Leo Kass's historical and
-mathematical survey of Joseph Carter Corbin (`arXiv:2310.13958v1`), under standard Lean axioms.
+mathematical survey of Joseph Carter Corbin (`arXiv:2310.13958v2`), under standard Lean axioms.
 
 ## Main declarations
 

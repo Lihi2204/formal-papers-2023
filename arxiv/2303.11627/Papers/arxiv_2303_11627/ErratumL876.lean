@@ -25,7 +25,7 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Diagonal
 # Counterexample to Literal Line 876 of Theorem 3 for $\alpha > 1$
 
 Formalizes the genuine-carrier counterexample (`erratum_L876_alpha_gt_one`) showing that the
-literal upper-index intra-block inequality in Theorem 3 (`\label{T3}`, `main.tex` line 876) is
+literal upper-index intra-block inequality in Theorem 3 (`main.tex` line 876) is
 false for $\alpha > 1$ even when all hypotheses of Theorem 3 are satisfied.
 
 ## Main declarations
@@ -40,7 +40,7 @@ false for $\alpha > 1$ even when all hypotheses of Theorem 3 are satisfied.
 ## Source correspondence
 
 `main.tex` (`arXiv:2303.11627v1`, compiled lines 1--1487):
-- Section 3.5, Theorem 3 (`\label{T3}`, lines 865--879 and 1033): `erratum_L876_alpha_gt_one`.
+- Section 3.5, Theorem 3 (lines 865--879 and 1033): `erratum_L876_alpha_gt_one`.
 
 ## Formalization Notes
 

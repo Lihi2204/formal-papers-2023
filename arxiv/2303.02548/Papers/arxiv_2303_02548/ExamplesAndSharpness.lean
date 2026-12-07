@@ -11,7 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_02548.WalkLifting
+public import Papers.arxiv_2303_02548.Basic
+
+import Papers.arxiv_2303_02548.WalkLifting
 
 /-!
 # Figure 1 Examples and Cut-Vertex Sharpness Constructions
@@ -36,9 +38,8 @@ source paper under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `fig:dynamic_edge` (`main.tex` lines 101–168) and the examples and sharpness
-constructions in `main.tex` lines 178, 186, 225, and 340 of
-`main.tex` (`arXiv:2303.02548`).
+Corresponds to Figure 1 (`main.tex:101-168`) and the examples and sharpness constructions in
+`main.tex:178,186,225,340` (`arXiv:2303.02548`).
 
 ## Formalization Notes
 
@@ -295,6 +296,7 @@ theorem fig1Col_def : fig1Col = fun e : E(fig1G) ↦ fig1EdgeColor e.1 := rfl
 @[simp] theorem fig1Col_apply (e : E(fig1G)) : fig1Col e = fig1EdgeColor e.1 := rfl
 
 /-- The `2`-change dynamic `H`-cycle `(3, [8], 4, [13, 12], 5, [15], 6, [10, 11], 3)` in `fig1G`. -/
+@[expose]
 def fig1P : DynamicWalk fig1G 3 3 :=
   .cons (w := 4) [8] (by decide) (by decide) <|
   .cons (w := 5) [13, 12] (by decide) (by decide) <|
@@ -302,6 +304,7 @@ def fig1P : DynamicWalk fig1G 3 3 :=
   .cons (w := 3) [10, 11] (by decide) (by decide) .nil
 
 /-- The `1`-change dynamic `H`-path `(0, [3], 3, [9], 4, [13, 12], 5, [14], 6)` in `fig1G`. -/
+@[expose]
 def fig1T : DynamicWalk fig1G 0 6 :=
   .cons (w := 3) [3] (by decide) (by decide) <|
   .cons (w := 4) [9] (by decide) (by decide) <|
@@ -310,6 +313,7 @@ def fig1T : DynamicWalk fig1G 0 6 :=
 
 /-- The `1`-change dynamic walk `(3, [8], 4, [13, 12], 5, [14], 6, [10], 3)` in `fig1G`, whose
 final edge `10` (color `2`) and initial edge `8` (color `0`) are non-adjacent in `fig1H`. -/
+@[expose]
 def fig1C : DynamicWalk fig1G 3 3 :=
   .cons (w := 4) [8] (by decide) (by decide) <|
   .cons (w := 5) [13, 12] (by decide) (by decide) <|
@@ -318,6 +322,7 @@ def fig1C : DynamicWalk fig1G 3 3 :=
 
 /-- Repaired `2`-change dynamic `H`-cycle `(3, [8], 4, [13, 12], 5, [14], 6, [10, 11], 3)` obtained
 from `fig1C` by appending the parallel edge `11` (color `1`) on the closing step `(6, 3)`. -/
+@[expose]
 def fig1CRepaired : DynamicWalk fig1G 3 3 :=
   .cons (w := 4) [8] (by decide) (by decide) <|
   .cons (w := 5) [13, 12] (by decide) (by decide) <|
@@ -685,17 +690,18 @@ private lemma snd_mkTwoCliqueCutEdge {m r : ℕ} {u v : Fin (2 * m - 1)}
     (mkTwoCliqueCutEdge huv hsame b).2 = b := by by_cases h : u < v <;> simp [mkTwoCliqueCutEdge, h]
 
 private lemma completeLooped_isCompleteMultipartite (k : ℕ) :
-    ((⊤ : SimpleGraph (Fin k)).toLoopedGraph).toSimpleGraph.IsCompleteMultipartite := by
-  rw [SimpleGraph.toSimpleGraph_toLoopedGraph]
+    (toLoopedGraph (⊤ : SimpleGraph (Fin k))).toSimpleGraph.IsCompleteMultipartite := by
+  rw [toSimpleGraph_toLoopedGraph]
   exact ⟨fun a b c hab hbc hac ↦ by
     simp only [SimpleGraph.top_adj, ne_eq, not_not] at hab hbc hac; exact hac (hab.trans hbc)⟩
 
 /-- At every vertex `u` of `twoCliqueCutGraph m r` (`2 ≤ m`, `r ≤ k`), `auxGraph` under
-`(⊤ : SimpleGraph (Fin k)).toLoopedGraph` and `twoCliqueCutCol hrk` is complete `r`-partite. -/
+`toLoopedGraph (⊤ : SimpleGraph (Fin k))` and `twoCliqueCutCol hrk` is complete `r`-partite. -/
 theorem twoCliqueCutGraph_auxGraph_isCompleteKPartite {m r k : ℕ} (hm : 2 ≤ m) (hrk : r ≤ k)
     (u : Fin (2 * m - 1)) :
-    IsCompleteKPartite (auxGraph (twoCliqueCutGraph m r) (⊤ : SimpleGraph (Fin k)).toLoopedGraph
-      (twoCliqueCutCol hrk) u) r := by
+    IsCompleteKPartite
+      (auxGraph (twoCliqueCutGraph m r) (toLoopedGraph (⊤ : SimpleGraph (Fin k)))
+        (twoCliqueCutCol hrk) u) r := by
   obtain ⟨v, huv, hsame⟩ : ∃ v : Fin (2 * m - 1), u ≠ v ∧ sameLobe m u v := by
     by_cases hu0 : u.1 = 0
     · refine ⟨⟨m - 1, by omega⟩, fun h ↦ ?_, .inl ⟨by omega, le_rfl⟩⟩
@@ -710,7 +716,7 @@ theorem twoCliqueCutGraph_auxGraph_isCompleteKPartite {m r k : ℕ} (hm : 2 ≤ 
   refine ⟨fun a ↦ a.1.1.2, fun b ↦ ⟨⟨⟨mkTwoCliqueCutEdge huv hsame b, trivial⟩,
       ⟨v, isLink_mkTwoCliqueCutEdge huv hsame b⟩⟩,
       snd_mkTwoCliqueCutEdge huv hsame b⟩, fun a c ↦ ?_⟩
-  rw [auxGraph_adj, SimpleGraph.toLoopedGraph_adj, SimpleGraph.top_adj]
+  rw [auxGraph_adj, toLoopedGraph_adj, SimpleGraph.top_adj]
   simp only [twoCliqueCutCol_apply, ne_eq, Fin.castLE_inj]
   exact ⟨fun h ↦ h.2, fun hne ↦ ⟨fun h ↦ hne (congrArg (fun x ↦ x.1.1.2) h), hne⟩⟩
 
@@ -718,11 +724,11 @@ theorem twoCliqueCutGraph_auxGraph_isCompleteKPartite {m r k : ℕ} (hm : 2 ≤ 
 are distinct and belong to a common `K_m^r` lobe (`≤ m - 1` or `≥ m - 1`). -/
 theorem twoCliqueCutGraph_isDynamicEdgeSet_iff {m r k : ℕ} (hr : 2 ≤ r)
     (hrk : r ≤ k) (u v : Fin (2 * m - 1)) :
-    IsDynamicEdgeSet (twoCliqueCutGraph m r) (⊤ : SimpleGraph (Fin k)).toLoopedGraph
+    IsDynamicEdgeSet (twoCliqueCutGraph m r) (toLoopedGraph (⊤ : SimpleGraph (Fin k)))
       (twoCliqueCutCol hrk) u v ↔
       u ≠ v ∧ ((u.1 ≤ m - 1 ∧ v.1 ≤ m - 1) ∨ (m - 1 ≤ u.1 ∧ m - 1 ≤ v.1)) := by
   rw [isDynamicEdgeSet_iff_isAdjDynamicEdgeSet_of_loopless_completeMultipartite _
-    (SimpleGraph.loopSet_toLoopedGraph ⊤) (completeLooped_isCompleteMultipartite k)
+    (loopSet_toLoopedGraph ⊤) (completeLooped_isCompleteMultipartite k)
     (twoCliqueCutCol hrk) u v, isAdjDynamicEdgeSet_def]
   refine ⟨fun ⟨e, _, _, he, _⟩ ↦ sameLobe_of_isLink he, fun ⟨huv, hsame⟩ ↦ ?_⟩
   have hsame' : sameLobe m u v := hsame
@@ -735,7 +741,7 @@ theorem twoCliqueCutGraph_isDynamicEdgeSet_iff {m r k : ℕ} (hr : 2 ≤ r)
     omega
   refine ⟨e₀, e₁, fun h ↦ hsnd_ne (congrArg (fun x : E(twoCliqueCutGraph m r) ↦ x.1.2) h),
     isLink_mkTwoCliqueCutEdge huv hsame' b₀, isLink_mkTwoCliqueCutEdge huv hsame' b₁, ?_⟩
-  rw [SimpleGraph.toLoopedGraph_adj, SimpleGraph.top_adj, twoCliqueCutCol_apply,
+  rw [toLoopedGraph_adj, SimpleGraph.top_adj, twoCliqueCutCol_apply,
     twoCliqueCutCol_apply, ne_eq, Fin.castLE_inj]; exact hsnd_ne
 
 private lemma ncard_left_lobe {m : ℕ} (hm : 1 ≤ m) :
@@ -763,12 +769,12 @@ private lemma ncard_right_lobe {m : ℕ} (hm : 1 ≤ m) :
 dynamic degree `m - 1`. -/
 theorem twoCliqueCutGraph_dynamicDegree_of_ne_cut {m r k : ℕ} (hm : 2 ≤ m) (hr : 2 ≤ r)
     (hrk : r ≤ k) {u : Fin (2 * m - 1)} (hu : u.1 ≠ m - 1) :
-    dynamicDegree (twoCliqueCutGraph m r) (⊤ : SimpleGraph (Fin k)).toLoopedGraph
+    dynamicDegree (twoCliqueCutGraph m r) (toLoopedGraph (⊤ : SimpleGraph (Fin k)))
       (twoCliqueCutCol hrk) u = m - 1 := by
   rw [dynamicDegree_def]
   rcases lt_or_gt_of_ne hu with hlt | hgt
   · have hset : dynamicNeighbors (twoCliqueCutGraph m r)
-        (⊤ : SimpleGraph (Fin k)).toLoopedGraph (twoCliqueCutCol hrk) u =
+        (toLoopedGraph (⊤ : SimpleGraph (Fin k))) (twoCliqueCutCol hrk) u =
         {v : Fin (2 * m - 1) | v.1 ≤ m - 1} \ {u} := by
       ext v; rw [mem_dynamicNeighbors, twoCliqueCutGraph_isDynamicEdgeSet_iff hr hrk,
         Set.mem_sdiff, Set.mem_ofPred_eq, Set.mem_singleton_iff]
@@ -776,7 +782,7 @@ theorem twoCliqueCutGraph_dynamicDegree_of_ne_cut {m r k : ℕ} (hm : 2 ≤ m) (
         fun ⟨hv, hvu⟩ ↦ ⟨Ne.symm hvu, .inl ⟨by omega, hv⟩⟩⟩
     rw [hset, Set.ncard_sdiff_singleton_of_mem (by simp; omega), ncard_left_lobe (by omega)]
   · have hset : dynamicNeighbors (twoCliqueCutGraph m r)
-        (⊤ : SimpleGraph (Fin k)).toLoopedGraph (twoCliqueCutCol hrk) u =
+        (toLoopedGraph (⊤ : SimpleGraph (Fin k))) (twoCliqueCutCol hrk) u =
         {v : Fin (2 * m - 1) | m - 1 ≤ v.1} \ {u} := by
       ext v; rw [mem_dynamicNeighbors, twoCliqueCutGraph_isDynamicEdgeSet_iff hr hrk,
         Set.mem_sdiff, Set.mem_ofPred_eq, Set.mem_singleton_iff]
@@ -788,11 +794,11 @@ theorem twoCliqueCutGraph_dynamicDegree_of_ne_cut {m r k : ℕ} (hm : 2 ≤ m) (
 degree `2 * m - 2`. -/
 theorem twoCliqueCutGraph_dynamicDegree_cut {m r k : ℕ} (hr : 2 ≤ r)
     (hrk : r ≤ k) {u : Fin (2 * m - 1)} (hu : u.1 = m - 1) :
-    dynamicDegree (twoCliqueCutGraph m r) (⊤ : SimpleGraph (Fin k)).toLoopedGraph
+    dynamicDegree (twoCliqueCutGraph m r) (toLoopedGraph (⊤ : SimpleGraph (Fin k)))
       (twoCliqueCutCol hrk) u = 2 * m - 2 := by
   rw [dynamicDegree_def]
   have hset : dynamicNeighbors (twoCliqueCutGraph m r)
-      (⊤ : SimpleGraph (Fin k)).toLoopedGraph (twoCliqueCutCol hrk) u = Set.univ \ {u} := by
+      (toLoopedGraph (⊤ : SimpleGraph (Fin k))) (twoCliqueCutCol hrk) u = Set.univ \ {u} := by
     ext v; rw [mem_dynamicNeighbors, twoCliqueCutGraph_isDynamicEdgeSet_iff hr hrk,
       Set.mem_sdiff, Set.mem_singleton_iff]
     refine ⟨fun ⟨huv, _⟩ ↦ ⟨Set.mem_univ v, Ne.symm huv⟩, fun ⟨_, hvu⟩ ↦ ⟨Ne.symm hvu, ?_⟩⟩
@@ -803,7 +809,7 @@ theorem twoCliqueCutGraph_dynamicDegree_cut {m r k : ℕ} (hr : 2 ≤ r)
 `m - 1`. -/
 theorem twoCliqueCutGraph_min_dynamicDegree {m r k : ℕ} (hm : 2 ≤ m) (hr : 2 ≤ r)
     (hrk : r ≤ k) (u : Fin (2 * m - 1)) :
-    m - 1 ≤ dynamicDegree (twoCliqueCutGraph m r) (⊤ : SimpleGraph (Fin k)).toLoopedGraph
+    m - 1 ≤ dynamicDegree (twoCliqueCutGraph m r) (toLoopedGraph (⊤ : SimpleGraph (Fin k)))
       (twoCliqueCutCol hrk) u := by
   by_cases hu : u.1 = m - 1
   · rw [twoCliqueCutGraph_dynamicDegree_cut hr hrk hu]; omega
@@ -868,13 +874,13 @@ theorem twoCliqueCutGraph_dynamicHCycle_length_le {C : Type*} {m r : ℕ} (hm : 
 
 /-- **Sharpness of minimum-dynamic-degree cycle length**: for all `n ≥ 3` and `k ≥ 2`, the
 `2`-parallel cut-vertex bowtie multigraph `twoCliqueCutGraph n 2` colored by
-`(⊤ : SimpleGraph (Fin k)).toLoopedGraph` satisfies every hypothesis of
+`toLoopedGraph (⊤ : SimpleGraph (Fin k))` satisfies every hypothesis of
 `dynamicCycle_of_minDegree_loopless_completeMultipartite` with `d = n - 1 ≥ 2` (yielding a
 `≤ 1`-change dynamic `H`-cycle of length at least `n`), while every dynamic `H`-cycle has length at
 most `n`. -/
 theorem minDegree_dynamicHCycle_length_sharp {n k : ℕ} (hn : 3 ≤ n) (hrk : 2 ≤ k) :
     let G := twoCliqueCutGraph n 2
-    let H := (⊤ : SimpleGraph (Fin k)).toLoopedGraph
+    let H := toLoopedGraph (⊤ : SimpleGraph (Fin k))
     let col := twoCliqueCutCol (m := n) hrk
     V(G).Nonempty ∧ V(G).ncard = 2 * n - 1 ∧
       (∀ u ∈ V(G), IsCompleteKPartite (auxGraph G H col u) 2) ∧
@@ -891,7 +897,7 @@ theorem minDegree_dynamicHCycle_length_sharp {n k : ℕ} (hn : 3 ≤ n) (hrk : 2
     fun u _ ↦ twoCliqueCutGraph_min_dynamicDegree (by omega) le_rfl hrk u
   obtain ⟨u, W, hcyc, hch, hlen⟩ :=
     dynamicCycle_of_minDegree_loopless_completeMultipartite G H
-      (SimpleGraph.loopSet_toLoopedGraph ⊤) (completeLooped_isCompleteMultipartite k) col
+      (loopSet_toLoopedGraph ⊤) (completeLooped_isCompleteMultipartite k) col
       hV (d := n - 1) (by omega) hdeg (fun u hu ↦ ⟨2, le_rfl, hpart u hu⟩)
   exact ⟨hV, ncard_vertexSet_twoCliqueCutGraph n 2, hpart, hdeg, ⟨u, W, hcyc, hch, by omega⟩,
     fun _ W' hW' ↦ twoCliqueCutGraph_dynamicHCycle_length_le (by omega) W' hW'⟩
@@ -903,7 +909,7 @@ complete `3`-partite auxiliary graphs at every vertex and satisfies
 `x ≠ y`, yet admits neither a Hamiltonian `H`-cycle nor a spanning dynamic `H`-cycle. -/
 theorem dynamicOre_part_b_threshold_sharp {m k : ℕ} (hm : 2 ≤ m) (hrk : 3 ≤ k) :
     let G := twoCliqueCutGraph m 3
-    let H := (⊤ : SimpleGraph (Fin k)).toLoopedGraph
+    let H := toLoopedGraph (⊤ : SimpleGraph (Fin k))
     let col := twoCliqueCutCol (m := m) hrk
     V(G).Nonempty ∧ V(G).ncard = 2 * m - 1 ∧
       (∀ u ∈ V(G), IsCompleteKPartite (auxGraph G H col u) 3) ∧

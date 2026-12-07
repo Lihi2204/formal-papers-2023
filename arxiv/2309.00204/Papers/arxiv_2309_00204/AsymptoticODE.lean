@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Miller, Alexander K. Y. Tam, Robert
    Marangell, Martin Wechselberger, Bronwyn H. Bradshaw-Hajek, "Analytic shock-fronted solutions
-   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v1),
+   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v2),
    https://arxiv.org/abs/2309.00204. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 Piecewise-smooth second-order ODE analysis, Sturm--Liouville weighted Wronskian constancy,
 essential-spectrum inclusion `closure B ⊆ σ(L(ū))`, and far-field asymptotics in `Ω` from
 Section 2.4.2 (`subsubsection:TWS_Stability`, `th:stability`) of Miller, Tam, Marangell,
-Wechselberger, and Bradshaw-Hajek (`arXiv:2309.00204v1`). All results use standard Lean axioms.
+Wechselberger, and Bradshaw-Hajek (`arXiv:2309.00204v2`). All results use standard Lean axioms.
 
 ## Main declarations
 

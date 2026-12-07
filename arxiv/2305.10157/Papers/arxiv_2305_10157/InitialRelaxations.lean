@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Eiras, Adel Bibi, Rudy Bunel,
    Krishnamurthy Dj Dvijotham, Philip Torr, M. Pawan Kumar, "Efficient Error Certification for
-   Physics-Informed Neural Networks", arXiv:2305.10157 (v1), https://arxiv.org/abs/2305.10157.
+   Physics-Informed Neural Networks", arXiv:2305.10157 (v2), https://arxiv.org/abs/2305.10157.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 Formalizes Appendix D (`\label{app:sin_relaxation}`,
 `main.tex:1584-1648`, Figures 8 and 9) and the initial-condition squared-error certification for
 Burgers', 1D Nonlinear Schrödinger, and 1D Allen–Cahn PINNs (`main.tex:649-670, 688-701`) of
-*Efficient Error Certification for Physics-Informed Neural Networks* (`arXiv:2305.10157v1`) under
+*Efficient Error Certification for Physics-Informed Neural Networks* (`arXiv:2305.10157v2`) under
 standard Lean axioms:
 
 1. **Appendix D.1 (`\label{app:sin_relaxation}`, `main.tex:1588-1643`)**:
@@ -81,7 +81,7 @@ From `main.tex`:
 
 ## Source notes
 
-In `arXiv:2305.10157v1`:
+In `arXiv:2305.10157v2`:
 - Appendix D.1 (`main.tex:1642`, Figure 8) states that `f(x) = -sin(πx)` is convex on `[-1, 0]`
   and concave on `[0, 1]` (plotting `+sin(πx)` under the `-sin(πx)` label). Since
   `f''(x) = π² sin(πx)` satisfies `f''(x) ≤ 0` on `[-1, 0]` and `0 ≤ f''(x)` on `[0, 1]`,

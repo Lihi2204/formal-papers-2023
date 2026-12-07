@@ -1,5 +1,7 @@
 # Interpolation Learning With Minimum Description Length (`arXiv:2302.07263v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Naren Sarayu Manoj and Nathan Srebro, *Interpolation Learning With Minimum Description Length* (`arXiv:2302.07263v1`). All theorems, lemmas, corollaries, tightness constructions, non-vacuity witnesses, and formalization notes counterexamples are proved inside `namespace Papers.arxiv_2302_07263` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes

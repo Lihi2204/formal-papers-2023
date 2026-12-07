@@ -26,7 +26,7 @@ import TauCeti.Combinatorics.Enumerative.Partition.Basic
 
 Formalization of the partition-theoretic definitions and results in Section 3.1 (`L536-582`,
 `L616`) and Section 3.3 (`L647-659`) of Francesca Balestrieri, *Degrees of closed points on
-hypersurfaces* (`arXiv:2304.04562`), under standard Lean axioms.
+hypersurfaces* (`arXiv:2304.04562v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,16 +35,16 @@ hypersurfaces* (`arXiv:2304.04562`), under standard Lean axioms.
 - `degreeResidueSet`, `mem_degreeResidueSet_of_dvd_add`: the residue progression `S_{d,n}`.
 - `IsSubpartition`: non-empty subpartition relation on `Nat.Partition`.
 - `add_lt_mul_of_coprime`, `isGreatest_degreeResidueSet`, `max'_degreeResidueSet_eq`:
-  characterization of `max S_{d,n} = n * d - n - d` (Lemma 3.3, `\label{eqB}`).
+  characterization of `max S_{d,n} = n * d - n - d` (Lemma 3.3).
 - `muGap`, `extendToMaxPartition`, `isSubpartition_extendToMaxPartition`: subpartition
-  extension to the maximal degree `n * d - n - d` (Lemma 3.4, `\label{subpar}`).
+  extension to the maximal degree `n * d - n - d` (Lemma 3.4).
 - `IsBadPartition`, `IsGoodPartition`, `badPartitions`, `candidateDegrees`: bad and good
-  partitions (Definition 3.5, `\label{bad}`) and the explicit candidate degree set `𝔇`.
+  partitions (Definition 3.5) and the explicit candidate degree set `𝔇`.
 - `badPartitions_three_two`, `candidateDegrees_three_two`, `badPartitions_three_four`,
   `candidateDegrees_three_four`: concrete partition computations for `(d, n) = (3, 2)` and
   `(3, 4)`.
 - `exists_part_coprime_mul_of_prime`, `badPartitions_eq_empty_of_prime`: admissibility when
-  `d ≥ 3` and `n` are distinct primes (Lemma 3.9, `\label{admiss}`).
+  `d ≥ 3` and `n` are distinct primes (Lemma 3.9).
 -/
 
 public section

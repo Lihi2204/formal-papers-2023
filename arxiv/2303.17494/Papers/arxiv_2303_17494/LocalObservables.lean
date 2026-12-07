@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 Formalizes the local and inter-box observable representations in terms of the cumulative reduced
 density matrix `ρ_S^{cumul}` and `ψ_t` from Sections 4.2, 4.4, and 5.4.2 of Etienne Granet,
-*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v1`, under standard Lean axioms:
+*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v2`, under standard Lean axioms:
 
 1. **Box particle-content observable `O_b(w)` (§4.2 Eqs. 618, 622 & §5.4.2 Eq. 973)**:
    `boxObsEig`, `boxObsExpectationState`, `boxObsExpectationState_eq_cumulativeRDM`,
@@ -40,7 +40,7 @@ density matrix `ρ_S^{cumul}` and `ψ_t` from Sections 4.2, 4.4, and 5.4.2 of Et
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`):
+In `main.tex` (`arXiv:2303.17494v2`):
 * §4.2, `Eqs. (607, 611)`: `onePointDensity`, `twoPointDensity`,
   `twoPointDensity_twoParticle_eq_wavefunction_normSq`, `twoPointDensity_eq611_counterexample`.
 * §4.2, `Eqs. (618, 622)`: `boxObsEig`, `boxObsExpectationState`,

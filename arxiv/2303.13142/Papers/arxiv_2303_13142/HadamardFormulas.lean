@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: M. M. Chernyavskij, A. V. Lebedev, and
 Yu. V. Trubnikov, "Hadamard and Vandermonde determinants and
 Bernoulli-Euler-Lagrange-Aitken-Nikiporets type numerical method for roots of polynomials",
-arXiv:2303.13142 (v1), https://arxiv.org/abs/2303.13142v1. Original paper copyright (c) 2023 the
+arXiv:2303.13142 (v2), https://arxiv.org/abs/2303.13142v2. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -58,7 +58,7 @@ In `Papers.arxiv_2303_13142`:
 
 From Chernyavskij–Lebedev–Trubnikov, *Hadamard and Vandermonde determinants and
 Bernoulli-Euler-Lagrange-Aitken-Nikiporets type numerical method for roots of polynomials*,
-`arXiv:2303.13142v1` (`main.tex`):
+`arXiv:2303.13142v2` (`main.tex`):
 
 * Theorem `\ref{t-1}` (`\eqref{e-8}`, `\eqref{e-9}`, `r > p`, and `\eqref{e-10}` at
   `main.tex:209-227, 342-345`): `taylorHadamardDet_eq_sum`, `taylorHadamardDet_self`,
@@ -72,7 +72,7 @@ Bernoulli-Euler-Lagrange-Aitken-Nikiporets type numerical method for roots of po
 ## Formalization notes
 
 * **Extra `r!` / `p!` factor in `\eqref{e-8}`, `\eqref{e-9}`, `\eqref{e-8'}`, and `\eqref{e-10}`
-  (`arXiv:2303.13142v1`, `main.tex:212-224, 312-318, 644-654`)**:
+  (`arXiv:2303.13142v2`, `main.tex:212-224, 312-318, 644-654`)**:
   Grouping ordered `r`-tuples by strictly increasing `r`-tuples in `\eqref{e-0-7}` introduces an
   extra `r!` factor after `\eqref{e-0-4}` already summed over all `r!` permutations.
   Omitting `r!` gives the exact formulas; on `(X - 1)(X - 2)`, `H_{0,2} = 1/8 ≠ 1/4` and

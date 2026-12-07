@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2308.03455` (Folding Domain Functions)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of:
 
 > Fabrizio Masullo, Fabio Zanolin, and Josep Bonet Avalos, *Folding Domain Functions (FDF): a Random Variable Transformation technique for the non-invertible case, with applications to RDEs*, [`arXiv:2308.03455`](https://arxiv.org/abs/2308.03455), *Communications in Nonlinear Science and Numerical Simulation*, Vol. 133, June 2024, DOI `10.1016/j.cnsns.2024.107948`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liangxin Qian, Jun Zhao, "User Association
    and Resource Allocation in Large Language Model Based Mobile Edge Computing System over 6G
-   Wireless Communications", arXiv:2310.17872 (v1), https://arxiv.org/abs/2310.17872v1. Original
+   Wireless Communications", arXiv:2310.17872 (v3), https://arxiv.org/abs/2310.17872v3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 # Section IV Complexity Counts, Joint Network Witness, and Source Discrepancy Counterexamples
 
 This module formalizes Section IV and Section V-A
-(`Default settings`) of `arXiv:2310.17872v1` (Qian and Zhao, 2023):
+(`Default settings`) of `arXiv:2310.17872v3` (Qian and Zhao, 2023):
 
 1. Explicit finite index types (`AoPart1VarIdx`, `AoPart1ConstrIdx`, `AoPart2VarIdx`,
    `AoPart2ConstrIdx`) whose `Fintype.card` cardinalities equal the Section IV variable and
@@ -88,7 +88,7 @@ This module formalizes Section IV and Section V-A
 
 - Section IV (`\label{section.Complexity Analysis}`, `main.tex` lines 386–387) and Section V-A
   (`Default settings`, `main.tex` lines 390–392) in `main.tex`
-  (`arXiv:2310.17872v1`).
+  (`arXiv:2310.17872v3`).
 -/
 
 public section

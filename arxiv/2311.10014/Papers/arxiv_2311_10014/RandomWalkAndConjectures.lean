@@ -503,7 +503,7 @@ theorem minimalFillings_def {ι : Type u} [LinearOrder ι] (K : AbstractSimplici
     f ∈ minimalFillings K d cyc ↔
       simplicialBoundary K d f = cyc ∧ f.support.card = minFillingSize K d cyc := Iff.rfl
 
-/-- **Higher-Dimensional Minimal Fillings Conjecture** (`arXiv:2311.10014`, Conjecture 2): for
+/-- **Higher-Dimensional Minimal Fillings Conjecture** (`arXiv:2311.10014`, Conjecture 5): for
 `d ≥ 1`, there exist `0 < c < 1` and `C > 0` such that in every simplicial complex `K` of
 `(d - 1)`-coface degree at most `Δ`, every fillable irreducible `(d - 1)`-cycle `cyc` over `𝔽₂`
 has finitely many minimal fillings and at most `C * (c * Δ) ^ m(cyc)` of them. -/
@@ -892,7 +892,7 @@ theorem minimalFillings_dim_one_le {ι : Type u} [LinearOrder ι]
       (Graph.dist_ofSimpleGraph K.oneSkeleton x y).symm, ← abstractBound_def]
     exact counting_shortest_paths_abstract G Δ hed x y
 
-/-- **Conjecture 2 holds in dimension `d = 1`** with `c(1) = 1 / 2` and `C = 2`. -/
+/-- **Conjecture 5 holds in dimension `d = 1`** with `c(1) = 1 / 2` and `C = 2`. -/
 theorem minimalFillingsConjecture_one : MinimalFillingsConjecture.{u} 1 := by
   refine ⟨1 / 2, by norm_num, by norm_num, 2, by norm_num, fun K Δ cyc hdeg hirr hfill ↦ ?_⟩
   obtain ⟨hfin, hle⟩ := minimalFillings_dim_one_le K Δ hdeg cyc hirr hfill
@@ -1001,7 +1001,7 @@ def minimalWeightedFillings (ω : TwoCubeZ3 → Bool) (n : ℕ) : Set (CubicalCh
   {f : CubicalChainZ3 2 |
     isIrreducibleCubicalFilling n f ∧ weightedFillingSize ω f = minWeightedFillingSize ω n}
 
-/-- **Cubical Minimal Fillings Question** (`arXiv:2311.10014`, Question 2): for `p` sufficiently
+/-- **Cubical Minimal Fillings Question** (`arXiv:2311.10014`, Question 6): for `p` sufficiently
 close to `1`, the number of minimal-weight irreducible fillings of the `n × n` square in `ℤ³` is
 almost surely finite and grows exponentially in `n` with high probability as `n → ∞`. -/
 def CubicalMinimalFillingsQuestion : Prop :=

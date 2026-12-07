@@ -1,13 +1,15 @@
-# Sample Average Approximation for Black-Box VI (`arXiv:2304.06803v1`)
+# Sample Average Approximation for Black-Box VI (`arXiv:2304.06803v2`)
 
-Formalization in Lean 4 (`v4.36.0`) of the mathematical definitions, variational inference identities, stochastic optimization inequalities, and Gaussian SAA unboundedness theorem from *Sample Average Approximation for Black-Box VI* (`arXiv:2304.06803v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of the mathematical definitions, variational inference identities, stochastic optimization inequalities, and Gaussian SAA unboundedness theorem from *Sample Average Approximation for Black-Box VI* (`arXiv:2304.06803v2`).
 
 ## Source & Attribution
 
 - **Title**: *Sample Average Approximation for Black-Box VI*
 - **Author(s)**: Javier Burroni, Justin Domke, Daniel Sheldon
 - **Copyright**: Copyright © 2023 Javier Burroni, Justin Domke, Daniel Sheldon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.06803 (`arXiv:2304.06803v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2304.06803 (`arXiv:2304.06803v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

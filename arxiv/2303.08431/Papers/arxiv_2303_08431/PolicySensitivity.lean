@@ -50,7 +50,7 @@ regulator under standard Lean axioms.
 
 * `arxiv.tex`, Lemma 6.9
   (`\label{lemma:directional derivative of state}`, lines 1094--1140) and
-  Section 6.6 (`arxiv.tex:1196`), `arXiv:2303.08431v1`.
+  Section 6.6 (`arxiv.tex:1196`), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

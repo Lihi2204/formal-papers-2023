@@ -32,20 +32,20 @@ import TauCeti.Topology.ContinuousMap.Ascoli
 /-!
 # Compactness of Continuum Interpolations
 
-Sequential compactness (`Proposition \ref{compactness}`) and convergence of the lower-regularity
-interpolations (`Corollary \ref{cor_compactness}`) for Section 3.1 of Jaywan Chung, Yong-Jung Kim,
+Sequential compactness (`Proposition 3.1`) and convergence of the lower-regularity
+interpolations (`Corollary 3.1`) for Section 3.1 of Jaywan Chung, Yong-Jung Kim,
 and Min-Gi Lee, *Random walk with heterogeneous sojourn time*
 (`SojournTime_arxiv.tex`).
 
 ## Main declarations
 
-- `exists_subseq_compactness` (`Proposition \ref{compactness}`): extracts a subsequence
+- `exists_subseq_compactness` (`Proposition 3.1`): extracts a subsequence
   `w^{\varepsilon_{\varphi(k)}}` converging locally uniformly on `[0, \infty) \times \mathbb{R}` to
   a bounded globally Lipschitz limit `w \in C^{0,1}([0, \infty) \times \mathbb{R})`, together with
   weak-$*$ convergence in `L^\infty((0, \infty) \times \mathbb{R})` of
   `\partial_y w^{\varepsilon_{\varphi(k)}}` to the weak spatial derivative `w_y`.
 - `tendsto_interpW123_compact` and `tendsto_interpDerivYW3_weakStar`
-  (`Corollary \ref{cor_compactness}`): along the same subsequence, `w_1^{\varepsilon_{\varphi(k)}}`,
+  (`Corollary 3.1`): along the same subsequence, `w_1^{\varepsilon_{\varphi(k)}}`,
   `w_2^{\varepsilon_{\varphi(k)}}`, and `w_3^{\varepsilon_{\varphi(k)}}` converge locally uniformly
   to `w`, and `\partial_y w_3^{\varepsilon_{\varphi(k)}}` converges weak-$*$ in
   `L^\infty((0, \infty) \times \mathbb{R})` to `w_y`.
@@ -614,7 +614,7 @@ private lemma exists_contDiff_hasCompactSupport_setIntegral_sub_le {g : ℝ × �
     _ ≤ η / 2 + η / 2 := add_le_add h_int_g₀g₁ h_int_g₁ψ_S
     _ = η := add_halves η
 
-/-! ### Sequential Compactness (`Proposition \ref{compactness}`) -/
+/-! ### Sequential Compactness (`Proposition 3.1`) -/
 
 private def projHalfPlane (p : ℝ × ℝ) : ℝ × ℝ :=
   (max p.1 0, p.2)
@@ -772,7 +772,7 @@ private lemma exists_subseq_weakStar_sigmaFinite {α : Type*} [MeasurableSpace �
       field_simp [hne]
     exact (heval.congr fun k ↦ h_eq_k k).trans_eq (congrArg 𝓝 h_eq_0)
 
-/-- **Sequential compactness (`Proposition \ref{compactness}`)**: given
+/-- **Sequential compactness (`Proposition 3.1`)**: given
 `w_0 \in W^{2,\infty}(\mathbb{R})` and a sequence `\varepsilon_k > 0` with
 `\varepsilon_k \to 0`, there exist a strictly increasing subsequence `\varphi`, a bounded globally
 Lipschitz function `w \in C^{0,1}([0, \infty) \times \mathbb{R})`, and a weak spatial derivative
@@ -931,7 +931,9 @@ theorem exists_subseq_compactness {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : �
   have hw_bdd : ∀ t ≥ 0, ∀ y, |w t y| ≤ C₀ := by
     intro t ht y
     refine le_of_tendsto ((hw_pt t ht y).abs) (Eventually.of_forall fun k ↦ ?_)
-    exact abs_interpW_le (hε_pos (φ k)) (abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k))) ht y
+    exact abs_interpW_le (hε_pos (φ k))
+      (fun j ↦ by rw [discreteW_zero]; exact abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k)) j)
+      ht y
   have hw_lip : LipschitzOnWith L (fun p : ℝ × ℝ ↦ w p.1 p.2) (Ici (0 : ℝ) ×ˢ (univ : Set ℝ)) := by
     rw [lipschitzOnWith_iff_dist_le_mul]
     intro p₁ hp₁ p₂ hp₂
@@ -996,7 +998,8 @@ theorem exists_subseq_compactness {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : �
         (measurable_interpW w₀ (ε (φ k)))
         (measurable_interpDerivYW w₀ (ε (φ k)))
         (fun t ht y ↦ abs_interpW_le (hε_pos (φ k))
-          (abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k))) ht.le y)
+          (fun j ↦ by rw [discreteW_zero]; exact abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k)) j)
+          ht.le y)
         (fun t ht y ↦ abs_interpDerivYW_le (hε_pos (φ k))
           (abs_diffQuotL_zero_le_of_hasDerivAt hw₀' hC₁ (hε_pos (φ k))) ht.le y)
         (fun t _ a b ↦ intervalIntegral_interpDerivYW w₀ (hε_pos (φ k)) t a b)
@@ -1021,7 +1024,9 @@ theorem exists_subseq_compactness {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : �
         filter_upwards [ae_restrict_mem (measurableSet_Ioi.prod MeasurableSet.univ)] with p hp
         rw [Real.norm_eq_abs, abs_mul]
         exact mul_le_mul_of_nonneg_right
-          (abs_interpW_le (hε_pos (φ k)) (abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k)))
+          (abs_interpW_le (hε_pos (φ k))
+            (fun j ↦ by
+              rw [discreteW_zero]; exact abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k)) j)
             hp.1.le p.2)
           (abs_nonneg _)
       · filter_upwards [ae_restrict_mem (measurableSet_Ioi.prod MeasurableSet.univ)] with p hp
@@ -1036,10 +1041,10 @@ theorem exists_subseq_compactness {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : �
   filter_upwards [hwy_bdd] with p hp
   simpa [Real.norm_eq_abs] using hp
 
-/-! ### Convergence of Lower-Regularity Interpolations (`Corollary \ref{cor_compactness}`) -/
+/-! ### Convergence of Lower-Regularity Interpolations (`Corollary 3.1`) -/
 
 /-- **Uniform convergence of `w_1^{\varepsilon_{\varphi(k)}}, w_2^{\varepsilon_{\varphi(k)}},
-w_3^{\varepsilon_{\varphi(k)}}` (`Corollary \ref{cor_compactness}`, Part 1)**: along any subsequence
+w_3^{\varepsilon_{\varphi(k)}}` (`Corollary 3.1`, Part 1)**: along any subsequence
 where `w^{\varepsilon_{\varphi(k)}} \to w` uniformly on compact subsets of
 `[0, \infty) \times \mathbb{R}`, the three lower-regularity interpolations converge uniformly to
 the same limit `w` on every compact subset of `[0, \infty) \times \mathbb{R}`. -/
@@ -1109,7 +1114,7 @@ theorem tendsto_interpW123_compact {w₀ w₀' : ℝ → ℝ} {C₁ C₂ : ℝ}
     linarith
 
 /-- **Weak-$*$ convergence of `\partial_y w_3^{\varepsilon_{\varphi(k)}}`
-(`Corollary \ref{cor_compactness}`, Part 2)**: along the same subsequence `\varphi` and limit
+(`Corollary 3.1`, Part 2)**: along the same subsequence `\varphi` and limit
 `(w, w_y)`, `\partial_y w_3^{\varepsilon_{\varphi(k)}}` converges weak-$*$ in
 `L^\infty((0, \infty) \times \mathbb{R})` to `w_y`. -/
 theorem tendsto_interpDerivYW3_weakStar {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : ℝ}
@@ -1175,7 +1180,8 @@ theorem tendsto_interpDerivYW3_weakStar {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C�
         (measurable_interpW3 w₀ (ε (φ k)))
         (measurable_interpDerivYW3 w₀ (ε (φ k)))
         (fun t _ y ↦ abs_interpW3_le (hε_pos (φ k))
-          (abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k))) t y)
+          (fun j ↦ by rw [discreteW_zero]; exact abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k)) j)
+          t y)
         (fun t _ y ↦ abs_interpDerivYW3_le (hε_pos (φ k))
           (abs_diffQuotL_zero_le_of_hasDerivAt hw₀' hC₁ (hε_pos (φ k))) t y)
         (fun t _ a b ↦ intervalIntegral_interpDerivYW3 w₀ (hε_pos (φ k)) t a b)
@@ -1201,7 +1207,9 @@ theorem tendsto_interpDerivYW3_weakStar {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C�
         rw [Real.norm_eq_abs, abs_mul]
         exact mul_le_mul_of_nonneg_right
           (abs_interpW3_le (hε_pos (φ k))
-            (abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k))) p.1 p.2)
+            (fun j ↦ by
+              rw [discreteW_zero]; exact abs_discreteInitW_le_of_bdd hC₀ (hε_pos (φ k)) j)
+            p.1 p.2)
           (abs_nonneg _)
       · filter_upwards [ae_restrict_mem hS_meas] with p hp
         exact (hw3_pt p.1 hp.1.le p.2).mul tendsto_const_nhds

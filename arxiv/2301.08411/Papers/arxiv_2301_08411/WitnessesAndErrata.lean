@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongzhichao Wan, Jieao Zhu, Linglong Dai,
    "Can Continuous Aperture MIMO Achieve Much Better Performance than Discrete MIMO?",
-   arXiv:2301.08411 (v1), https://arxiv.org/abs/2301.08411. Public domain dedication under CC0
+   arXiv:2301.08411 (v3), https://arxiv.org/abs/2301.08411. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -27,7 +27,7 @@ This module provides:
    non-triviality of `transceiverOp`, strict positivity of `continuousMutualInfo`,
    `rxDiscreteMutualInfo`, and `txRxDiscreteMutualInfo`, and bundling the joint instantiation of
    Theorem 1 and Theorem 2.
-2. **Compiling counterexamples** for all errata identified in `arXiv:2301.08411v1`:
+2. **Compiling counterexamples** for all errata identified in `arXiv:2301.08411v3`:
    - `erratum_lemma2_sign_counterexample`: sign reversal in Lemma 2 (line 592) and Lemma 5
      (line 995), where the true difference `d(1) - d_Q(1) = 1 / 12` disagrees with the paper's
      `Q - ∫` series `-1 / 12`.

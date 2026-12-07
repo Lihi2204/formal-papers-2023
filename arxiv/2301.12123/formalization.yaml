@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2301.12123"
     source_category: "arxiv"
     arxiv: "2301.12123"
+    arxiv_version: "v1"
     submitted_date: "2023-01-28"
 
 classification:

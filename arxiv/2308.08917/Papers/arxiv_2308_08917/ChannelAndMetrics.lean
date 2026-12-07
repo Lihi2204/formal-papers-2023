@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Swati
 Bhattacharya, K. V. S. Hari, and Yonina C. Eldar, "Unfolding for Joint Channel Estimation and Symbol
-Detection in MIMO Communication Systems", arXiv:2308.08917 (v1), https://arxiv.org/abs/2308.08917v1.
+Detection in MIMO Communication Systems", arXiv:2308.08917 (v2), https://arxiv.org/abs/2308.08917v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 
 Formalizes the pilot orthogonalities, Kronecker spatially correlated Rayleigh fading channel model,
 proper complex Gaussian second-moment identities, Signal-to-Noise Ratio (SNR) formula, and
-`4`-QAM bit-error-rate (BER) metric of `arXiv:2308.08917v1` (Bhattacharya, Hari, and Eldar):
+`4`-QAM bit-error-rate (BER) metric of `arXiv:2308.08917v2` (Bhattacharya, Hari, and Eldar):
 
 1. **Orthogonal DFT and unit-impulse pilot matrices
    (`Papers.arxiv_2308_08917.dftPilotMatrix`, `Papers.arxiv_2308_08917.oneHotPilotMatrix`,
@@ -80,7 +80,7 @@ proper complex Gaussian second-moment identities, Signal-to-Noise Ratio (SNR) fo
 
 ## Source correspondence
 
-- `arXiv:2308.08917v1` (`doubleColumn_finalJournal_ver1.tex`):
+- `arXiv:2308.08917v2` (`doubleColumn_finalJournal_ver1.tex`):
   - Section II (lines 161–171): i.i.d. Rayleigh fading channel, Kronecker correlated channel
     $\mathbf{H} = \mathbf{R}_r^{1/2}\mathbf{H}_w\mathbf{R}_t^{1/2}$, and circularly symmetric
     complex white Gaussian noise.

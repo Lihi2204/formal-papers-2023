@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kananart Kuwaranancharoen, Shreyas
-   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v1),
+   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v2),
    https://arxiv.org/abs/2305.13134, DOI: https://doi.org/10.1080/02331934.2024.2402923.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ public import Papers.arxiv_2305_13134.QuadraticInner
 
 Formalizes Theorem 4.10 (`thm: up BD`), Theorem 5.4 (`thm: down BD`), Proposition 6.1
 (`prop: M inclusion`), Theorem 6.2 (`thm: boundary M`), and Equation (36) (`eqn: final M`) of
-`arXiv:2305.13134v1` (Kuwaranancharoen and Sundaram, *The Minimizer of the Sum of Two Strongly
+`arXiv:2305.13134v2` (Kuwaranancharoen and Sundaram, *The Minimizer of the Sum of Two Strongly
 Convex Functions*), together with disjointness lemmas for all boundary/interior decompositions and
 concrete intended-domain non-vacuity witnesses matching Figures 1, 3, and 5.
 

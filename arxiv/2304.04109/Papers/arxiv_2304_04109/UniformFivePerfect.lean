@@ -31,7 +31,7 @@ import Papers.arxiv_2304_04109.SquarefreeOddPerfect
 /-!
 # Odd Perfect Numbers of the Form $5^\alpha M^{2\beta}$ (Lemma 2.7, Section 3, Theorem 1.1)
 
-Formalizes Lemma 2.7, the Section 3 equations `(3.1)`–`(3.5)`, and Theorem 1.1 of L. H. Gallardo
+Formalizes Lemma 2.7, the Section 3 equations `(3)`–`(7)`, and Theorem 1.1 of L. H. Gallardo
 and O. Rahavandrainy, *On odd perfect numbers of special forms*, `arXiv:2304.04109v1`
 (*Aportaciones Matemáticas Investigación* 20, 2011, 109–115), proved unconditionally under standard
 Lean axioms:
@@ -41,23 +41,23 @@ Lean axioms:
   $\omega(n) \le 4\beta^2 + 2\beta + 3$ for every odd perfect number with uniform non-special
   exponent $2\beta$ ($\beta \ge 1$).
 - `Papers.arxiv_2304_04109.modFivePrimeDivisors`: the set $S = \{p \mid Q : p \equiv 1 \pmod 5\}$
-  of equation `(3.1)`.
+  of Equation `(3)`.
 - `Papers.arxiv_2304_04109.section_3_three_mul_decomp`,
   `Papers.arxiv_2304_04109.section_3_eq_3_2`,
   `Papers.arxiv_2304_04109.section_3_eq_3_3`,
   `Papers.arxiv_2304_04109.section_3_eq_3_4`,
-  `Papers.arxiv_2304_04109.section_3_eq_3_5`: the decomposition $M = 3Q$ and equations
-  `(3.2)`–`(3.5)` of Section 3.
+  `Papers.arxiv_2304_04109.section_3_eq_3_5`: the decomposition $M = 3Q$ and Equations
+  `(4)`–`(7)` of Section 3.
 - `Papers.arxiv_2304_04109.theorem_1_1`: Theorem 1.1, proving there is no odd
   perfect number of the form $n = 5^\alpha M^{2\beta}$ with $M$ square-free and $5 \nmid M$.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.04109v1`):
-  - Theorem 1.1 (`\label{th1d2}`, lines 209–216): `theorem_1_1`
-  - Lemma 2.7 (`\label{L2.7}`, lines 331–337): `lemma_2_7`,
+  - Theorem 1.1 (`main.tex:209–216`): `theorem_1_1`
+  - Lemma 2.7 (`main.tex:331–337`): `lemma_2_7`,
     `lemma_2_7_of_eq_prime_pow_mul_squarefree_pow`
-  - Section 3 (lines 339–369): `modFivePrimeDivisors`, `section_3_three_mul_decomp`,
+  - Section 3 (`main.tex:339–369`): `modFivePrimeDivisors`, `section_3_three_mul_decomp`,
     `section_3_eq_3_2`, `section_3_eq_3_3`, `section_3_eq_3_4`, `section_3_eq_3_5`
 
 ## Formalization Notes
@@ -102,7 +102,7 @@ private lemma prod_squarefree_primeFactors_u5 {m : ℕ} (hm0 : m ≠ 0) (hc : Sq
   have heq1 : m.factorization r = 1 := by omega
   rw [heq1, pow_one]
 
-/-- Lemma 2.7 (`\label{L2.7}`, Yamada 2005): for any odd perfect number $n$ whose non-special
+/-- Lemma 2.7 (`main.tex:331–337`, Yamada 2005): for any odd perfect number $n$ whose non-special
 prime divisors all occur with the same exponent $2\beta$ ($\beta \ge 1$), the number of distinct
 prime factors satisfies $\omega(n) \le 4\beta^2 + 2\beta + 3$. -/
 theorem lemma_2_7 {n β : ℕ} (ho : Odd n) (hp : n.Perfect) (hβ : 1 ≤ β)
@@ -128,7 +128,7 @@ theorem lemma_2_7 {n β : ℕ} (ho : Odd n) (hp : n.Perfect) (hβ : 1 ≤ β)
     exact (lemma_2_2 ho hp hp_pr hc hn).elim
   · exact PaperLib.Nat.card_primeFactors_le_of_uniform_exponent_odd_perfect ho hp (by omega) hunif
 
-/-- Lemma 2.7 (`\label{L2.7}`, Yamada 2005) in the multiplicative form
+/-- Lemma 2.7 (`main.tex:331–337`, Yamada 2005) in the multiplicative form
 $n = p^\alpha M^{2\beta}$ with $p$ prime, $M$ square-free, $p \nmid M$, and $\beta \ge 1$. -/
 theorem lemma_2_7_of_eq_prime_pow_mul_squarefree_pow {n p α β M : ℕ} (ho : Odd n)
     (hp : n.Perfect) (hpr : p.Prime) (hM : Squarefree M) (hpM : ¬ p ∣ M) (hβ : 1 ≤ β)
@@ -141,8 +141,8 @@ theorem lemma_2_7_of_eq_prime_pow_mul_squarefree_pow {n p α β M : ℕ} (ho : O
   · exact PaperLib.Nat.card_primeFactors_le_of_eq_prime_pow_mul_squarefree_pow ho hp hpr hM hpM
       (by omega) hn
 
-/-- The set $S = \{p \mid Q : p \text{ prime},\ p \equiv 1 \pmod 5\}$ of Section 3, equation
-`(3.1)`. -/
+/-- The set $S = \{p \mid Q : p \text{ prime},\ p \equiv 1 \pmod 5\}$ of Section 3, Equation
+`(3)` (`main.tex:343–346`). -/
 def modFivePrimeDivisors (Q : ℕ) : Finset ℕ :=
   Q.primeFactors.filter (fun p ↦ p ≡ 1 [MOD 5])
 
@@ -152,7 +152,7 @@ theorem modFivePrimeDivisors_def (Q : ℕ) :
   rfl
 
 /-- Membership characterization for `modFivePrimeDivisors`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_modFivePrimeDivisors_iff {Q p : ℕ} :
     p ∈ modFivePrimeDivisors Q ↔ p ∈ Q.primeFactors ∧ p ≡ 1 [MOD 5] := by
   simp [modFivePrimeDivisors_def]
@@ -294,9 +294,10 @@ theorem section_3_three_mul_decomp {n α β M : ℕ} (ho : Odd n) (hp : n.Perfec
     omega
   exact ⟨Q, rfl, hQ, h3Q, h5Q, hQ1, hα_pos, hnQ⟩
 
-/-- Section 3, equation `(3.2)`: under $n = 5^\alpha 3^{2\beta} Q^{2\beta}$ with $Q$ square-free
-and $\gcd(3, Q) = \gcd(5, Q) = 1$, there exists $b > 0$ such that $5^b \parallel 2\beta + 1$, the
-set $S = \mathrm{modFivePrimeDivisors}(Q)$ is nonempty, and $\alpha = b \cdot |S|$. -/
+/-- Section 3, Equation `(4)` (`main.tex:349–352`): under $n = 5^\alpha 3^{2\beta} Q^{2\beta}$ with
+$Q$ square-free and $\gcd(3, Q) = \gcd(5, Q) = 1$, there exists $b > 0$ such that
+$5^b \parallel 2\beta + 1$, the set $S = \mathrm{modFivePrimeDivisors}(Q)$ is nonempty, and
+$\alpha = b \cdot |S|$. -/
 theorem section_3_eq_3_2 {n α β Q : ℕ} (ho : Odd n) (hp : n.Perfect)
     (hQ : Squarefree Q) (h3Q : Nat.Coprime 3 Q) (h5Q : Nat.Coprime 5 Q)
     (hn : n = 5 ^ α * 3 ^ (2 * β) * Q ^ (2 * β)) :
@@ -391,8 +392,8 @@ theorem section_3_eq_3_2 {n α β Q : ℕ} (ho : Odd n) (hp : n.Perfect)
       mul_comm]
   exact ⟨b, hb_pos, hb_exact, hS_pos, hval_lhs.symm.trans hval_rhs⟩
 
-/-- Section 3, equation `(3.3)`: under $n = 5^\alpha 3^{2\beta} Q^{2\beta}$ with $Q$ square-free,
-$\gcd(3, Q) = \gcd(5, Q) = 1$, and $\beta \ge 1$, one has $3 \nmid 2\beta + 1$,
+/-- Section 3, Equation `(5)` (`main.tex:354–357`): under $n = 5^\alpha 3^{2\beta} Q^{2\beta}$ with
+$Q$ square-free, $\gcd(3, Q) = \gcd(5, Q) = 1$, and $\beta \ge 1$, one has $3 \nmid 2\beta + 1$,
 $3^{2\beta} \parallel \sigma_1(5^\alpha)$, and $3^{2\beta - 1} \parallel \alpha + 1$. -/
 theorem section_3_eq_3_3 {n α β Q : ℕ} (ho : Odd n) (hp : n.Perfect)
     (hQ : Squarefree Q) (h3Q : Nat.Coprime 3 Q) (h5Q : Nat.Coprime 5 Q) (hβ : 1 ≤ β)
@@ -482,9 +483,9 @@ theorem section_3_eq_3_3 {n α β Q : ℕ} (ho : Odd n) (hp : n.Perfect)
     exact h.2
   exact ⟨hnot_3_dvd, h3_exact_sig, h3_exact_α⟩
 
-/-- Section 3, equation `(3.4)`: under $n = 5^\alpha 3^{2\beta} Q^{2\beta}$ with $Q$ square-free,
-$\gcd(3, Q) = \gcd(5, Q) = 1$, and $\beta \ge 1$, the cardinality $\gamma = |S|$ satisfies
-$(3^{2\beta - 1} - 1) / \ln(2\beta + 1) \le \gamma$. -/
+/-- Section 3, Equation `(6)` (`main.tex:359–362`): under $n = 5^\alpha 3^{2\beta} Q^{2\beta}$ with
+$Q$ square-free, $\gcd(3, Q) = \gcd(5, Q) = 1$, and $\beta \ge 1$, the cardinality $\gamma = |S|$
+satisfies $(3^{2\beta - 1} - 1) / \ln(2\beta + 1) \le \gamma$. -/
 theorem section_3_eq_3_4 {n α β Q : ℕ} (ho : Odd n) (hp : n.Perfect)
     (hQ : Squarefree Q) (h3Q : Nat.Coprime 3 Q) (h5Q : Nat.Coprime 5 Q) (hβ : 1 ≤ β)
     (hn : n = 5 ^ α * 3 ^ (2 * β) * Q ^ (2 * β)) :
@@ -519,8 +520,8 @@ theorem section_3_eq_3_4 {n α β Q : ℕ} (ho : Odd n) (hp : n.Perfect)
       rw [mul_comm]
       exact mul_le_mul_of_nonneg_left hb_le_log (Nat.cast_nonneg _)
 
-/-- Section 3, equation `(3.5)`: under $n = 5^\alpha 3^{2\beta} Q^{2\beta}$ with $Q$ square-free,
-$\gcd(3, Q) = \gcd(5, Q) = 1$, and $\beta \ge 1$, Yamada's bound yields
+/-- Section 3, Equation `(7)` (`main.tex:364–367`): under $n = 5^\alpha 3^{2\beta} Q^{2\beta}$ with
+$Q$ square-free, $\gcd(3, Q) = \gcd(5, Q) = 1$, and $\beta \ge 1$, Yamada's bound yields
 $3^{2\beta - 1} - 1 \le \ln(2\beta + 1)(4\beta^2 + 2\beta + 3)$. -/
 theorem section_3_eq_3_5 {n α β Q : ℕ} (ho : Odd n) (hp : n.Perfect)
     (hQ : Squarefree Q) (h3Q : Nat.Coprime 3 Q) (h5Q : Nat.Coprime 5 Q) (hβ : 1 ≤ β)
@@ -584,8 +585,8 @@ private lemma poly_lt_three_pow_sub_one {β : ℕ} (hβ : 4 ≤ β) :
     rw [hsub, hm_eq]
     omega
 
-/-- Theorem 1.1 (`\label{th1d2}`, Section 1 and Section 3): there is no odd perfect number of the
-form $n = 5^\alpha M^{2\beta}$ where $M$ is square-free and $5 \nmid M$. -/
+/-- Theorem 1.1 (`main.tex:209–216`, Section 1 and Section 3): there is no odd perfect number of
+the form $n = 5^\alpha M^{2\beta}$ where $M$ is square-free and $5 \nmid M$. -/
 theorem theorem_1_1 {n α β M : ℕ} (ho : Odd n) (hp : n.Perfect)
     (hM : Squarefree M) (h5M : ¬ 5 ∣ M) (hn : n = 5 ^ α * M ^ (2 * β)) : False := by
   rcases eq_or_ne β 0 with rfl | hβ0

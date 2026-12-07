@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Narad Rampersad, Jeffrey Shallit,
-   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v1),
+   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v3),
    https://arxiv.org/abs/2302.00405. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Data.Nat.Digits
 
 This module formalizes the foundational definitions, base-$b$ word/representation conventions, and
 coupled binary and base-$4$ recurrences of Narad Rampersad and Jeffrey Shallit, *Rudin-Shapiro Sums
-Via Automata Theory and Logic* (`arXiv:2302.00405v1`), under standard Lean axioms:
+Via Automata Theory and Logic* (`arXiv:2302.00405v3`), under standard Lean axioms:
 
 1. **Most-significant-digit base-$b$ notation** (`rssums3.tex`, Section 2): `[x]_b` (`msdValue`) and
    canonical leading-zero-free representation `(n)_b` (`msdDigits`) over the canonical alphabet

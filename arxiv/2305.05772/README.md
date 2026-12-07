@@ -1,20 +1,22 @@
 # Spiking Neural Networks in the Alexiewicz Topology: A New Perspective on Analysis and Error Bounds
 
-Lean 4 formalization of Bernhard A. Moser and Michael Lunglmayr, *"Spiking Neural Networks in the Alexiewicz Topology: A New Perspective on Analysis and Error Bounds"*, `arXiv:2305.05772v1` (2023), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Bernhard A. Moser and Michael Lunglmayr, *"Spiking Neural Networks in the Alexiewicz Topology: A New Perspective on Analysis and Error Bounds"*, `arXiv:2305.05772v2` (2023), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Spiking Neural Networks in the Alexiewicz Topology: A New Perspective on Analysis and Error Bounds*
 - **Author(s)**: Bernhard A. Moser, Michael Lunglmayr
 - **Copyright**: Copyright © 2023 Bernhard A. Moser, Michael Lunglmayr (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.05772 (`arXiv:2305.05772v1`); arXiv cs.NE (2023)
+- **Source**: https://arxiv.org/abs/2305.05772 (`arXiv:2305.05772v2`); arXiv cs.NE (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalized Results
 
-All theoretical definitions, lemmas, propositions, theorems, and corollaries of `arXiv:2305.05772v1` are formalized in Lean 4 under standard Lean axioms, built atop the exponentially damped Alexiewicz and discrepancy norm library in `PaperLib.Analysis.AlexiewiczNorm.{Basic,Decomposition,Continuum}` and `PaperLib.MeasureTheory.Integral.PiecewiseLeibniz`:
+All theoretical definitions, lemmas, propositions, theorems, and corollaries of `arXiv:2305.05772v2` are formalized in Lean 4 under standard Lean axioms, built atop the exponentially damped Alexiewicz and discrepancy norm library in `PaperLib.Analysis.AlexiewiczNorm.{Basic,Decomposition,Continuum}` and `PaperLib.MeasureTheory.Integral.PiecewiseLeibniz`:
 
 - **Section 2 (`Preliminaries`, `LIF.lean` & `DiscreteLIF.lean`)**:
   - Finite signed Dirac spike trains on `ℝ →₀ ℝ`, continuous-time leaky integrate-and-fire (LIF) operator `lif` with *reset-to-zero*, *reset-by-subtraction*, and *reset-to-mod* re-initialization modes (`ResetMode`, `fireSpike`), single-spike formula (`lif_single`, `lif_resetToMod_single`), oddness (`lif_neg`), joint scaling (`lif_scale`), translation and time-dilation equivariance (`lif_mapDomain_add`, `lif_mapDomain_mul`), and sub-threshold equivalence (`lif_eq_zero_iff`).
@@ -34,7 +36,7 @@ Section 4 (`Evaluation`) reports numerical simulations and plots (beyond the thr
 
 ## Formalization Notes
 
-During formalization of `arXiv:2305.05772v1` (`AlexSNN.tex`), four statement adjustments were identified, each documented with a Lean counterexample and a sharp repaired theorem:
+During formalization of `arXiv:2305.05772v2` (`AlexSNN.tex`), four statement adjustments were identified, each documented with a Lean counterexample and a sharp repaired theorem:
 
 1. **Post-decay discharge subtraction in Algorithm 1 (Eq. (8), `AlexSNN.tex:291-321, 470`)**:
    - Step 1 of Algorithm 1 updates $u_{n+1} \coloneqq \beta u_n + \hat{a}_n - \hat{b}_n$, subtracting $\hat{b}_n$ *after* multiplying $u_n$ by $\beta$ rather than *before* decaying by $\beta$. For $\vartheta = 1$, $\beta = 9/10$, and $\hat{a} = 20\,\delta_0$, `Papers.arxiv_2305_05772.discreteLifPaper_quantization_counterexample` proves that Algorithm 1 emits $\hat{b} = 20\,\delta_1 - 2\,\delta_2$ and violates the `< ϑ` bound claimed at line 470 both unshifted and under a 1-step alignment shift.

@@ -1,6 +1,0 @@
-Build completed successfully (7920 jobs).
-duplicate-declarations: checked 17 local modules and 6358 dependency modules; no duplicate declarations.
-axioms: audited 3787 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.MultipleZeta.exists_canonical_motivicEulerSumRing"]
-[«arxiv-2309-06925»/Papers_arxiv_2309_06925:default] Axiom audit: 7981 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.NumberTheory.MultipleZeta.MotivicDescent.0.PaperLib.MultipleZeta.exists_canonical_motivicEulerSumRing.megatheoremAx, propext]
--- Linting passed for «arxiv-2309-06925»/Papers_arxiv_2309_06925:default.

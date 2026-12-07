@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2303.00767`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the hybrid Quantum-Assisted Digital Signature (Q-DS) protocol and security analysis in `arXiv:2303.00767` (García Cid et al., 2023). All definitions, protocol properties, probabilistic security bounds, numerical verifications, and formalization-note witnesses are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2303_00767`, reusing canonical carriers from `Mathlib`, `TauCeti`, `Cslib`, and `CslibFrontier`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the hybrid Quantum-Assisted Digital Signature (Q-DS) pro
 - **Title**: *A Feasible Hybrid Quantum-Assisted Digital Signature for Arbitrary Message Length*
 - **Author(s)**: Marta Irene García Cid, Laura Ortiz Martín, David Domingo Martín, Rodrigo Martín Sánchez-Ledesma, Juan Pedro Brito Méndez, Vicente Martín Ayuso
 - **Copyright**: Copyright © 2023 Marta Irene García Cid, Laura Ortiz Martín, David Domingo Martín, Rodrigo Martín Sánchez-Ledesma, Juan Pedro Brito Méndez, Vicente Martín Ayuso (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.00767 (`arXiv:2303.00767`)
+- **Source**: https://arxiv.org/abs/2303.00767 (`arXiv:2303.00767v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

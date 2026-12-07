@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Data.Set.Finite.Basic
 # Realizability Doctrine and Counterexample to Universality
 
 This module formalizes part of Francesca Guffanti, *Rich doctrines and Henkin's Theorem*
-(`arXiv:2310.08374v1`, 2023): it constructs the realizability doctrine over non-empty sets and its
+(`arXiv:2310.08374v2`, 2023): it constructs the realizability doctrine over non-empty sets and its
 counterexample to preservation of universal quantification by ultrafilter models under standard
 Lean axioms.
 

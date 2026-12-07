@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2302.09580`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems,
 corollaries, and analytical kernel properties in Dionissios T. Hristopulos, *Non-Separable
 Covariance Kernels for Spatiotemporal Gaussian Processes Based on a Hybrid Spectral Method and the
@@ -11,7 +13,7 @@ Harmonic Oscillator* (`arXiv:2302.09580`, published in *IEEE Transactions on Inf
 - **Title**: *Non-Separable Covariance Kernels for Spatiotemporal Gaussian Processes Based on a Hybrid Spectral Method and the Harmonic Oscillator*
 - **Author(s)**: Dionissios T. Hristopulos
 - **Copyright**: Copyright © 2024 Dionissios T. Hristopulos
-- **Source**: https://arxiv.org/abs/2302.09580 (`arXiv:2302.09580`); DOI: https://doi.org/10.1109/tit.2023.3321215; IEEE Transactions on Information Theory (2024-02-01)
+- **Source**: https://arxiv.org/abs/2302.09580 (`arXiv:2302.09580v3`); DOI: https://doi.org/10.1109/tit.2023.3321215; IEEE Transactions on Information Theory (2024-02-01)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. Nine local source-formula typographical discrepancies are documented with formal counterexamples and sharp repairs under `## Formalization Notes` below. No endorsement by or affiliation with the original author or copyright holders is implied.

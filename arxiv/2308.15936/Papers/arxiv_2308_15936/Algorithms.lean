@@ -200,6 +200,11 @@ theorem jaccard_erase_eq_counter {A B : Finset V} {v : V} (hv : v ∈ A) :
 def membershipSig {k : ℕ} (S : Fin k → Finset V) (v : V) : Fin k → Bool :=
   fun j => decide (v ∈ S j)
 
+/-- Explicit formula for `membershipSig`. -/
+theorem membershipSig_eq {k : ℕ} (S : Fin k → Finset V) (v : V) :
+    membershipSig S v = fun j => decide (v ∈ S j) := by
+  rfl
+
 /-- Collection of active equivalence groups `P_i` of `S_i`, indexed by their membership
 signatures (`main.tex:886-888`). -/
 def snapshotGroups {k : ℕ} (S : Fin k → Finset V) (i : Fin k) : Finset (Fin k → Bool) :=

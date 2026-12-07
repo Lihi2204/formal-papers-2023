@@ -25,22 +25,21 @@ This module formalizes Section 4 (Theorems 6–8) of Moustaid, Laghdir, Dali, an
 * `isHenigProperlyEfficient_paramObj_iff_seq_conjEpigraph`,
   `isHenigProperlyEfficient_fracObj_iff_seq_conjEpigraph`,
   `isHenigProperlyEfficient_fracObj_iff_seq_conjEpigraph_of_pos_bounds`:
-  Theorem 6 (`\label{4.2}`, lines 444–512), sequential optimality via conjugate epigraphs.
+  Theorem 6 (lines 444–512), sequential optimality via conjugate epigraphs.
 * `isHenigProperlyEfficient_paramObj_iff_seq_epsSubdifferential`,
   `isHenigProperlyEfficient_fracObj_iff_seq_epsSubdifferential`,
   `isHenigProperlyEfficient_fracObj_iff_seq_epsSubdifferential_of_pos_bounds`:
-  Theorem 7 (`\label{4.3}`, lines 514–605), sequential optimality via `γ_n`-subdifferentials.
+  Theorem 7 (lines 514–605), sequential optimality via `γ_n`-subdifferentials.
 * `isHenigProperlyEfficient_paramObj_iff_seq_subdifferential`,
   `isHenigProperlyEfficient_fracObj_iff_seq_subdifferential`,
   `isHenigProperlyEfficient_fracObj_iff_seq_subdifferential_of_pos_bounds`:
-  Theorem 8 (`\label{4.4}`, lines 610–737), sequential optimality via exact subdifferentials.
+  Theorem 8 (lines 610–737), sequential optimality via exact subdifferentials.
 
-## Source correspondence & errata
+## Source correspondence
 
 Read against `Sequential_Henig_proper_optimality_conditions__1_.tex`
-(`arXiv:2302.10297v1`, lines 443–737). None in this module (Theorem 8 explicitly records
-star-`KY`-lower semicontinuity of `h` for Brøndsted–Rockafellar; see
-`README.md#formalization-notes`).
+(`arXiv:2302.10297v1`, lines 443–737). See `README.md#formalization-notes` for the uniform
+denominator-ratio bound inherited from Lemma 2 in the fractional forms of Theorems 6–8.
 -/
 
 namespace Papers.arxiv_2302_10297
@@ -86,11 +85,12 @@ private lemma tendsto_apply_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace
     Tendsto (fun n ↦ u n v) atTop (𝓝 0) :=
   ((ContinuousLinearMap.apply ℝ ℝ v).continuous.tendsto 0).comp hu
 
-private lemma tendsto_fin_sum {m : ℕ} {f : Fin m → ℕ → ℝ} {l : Fin m → ℝ}
+private lemma tendsto_fin_sum {m : ℕ} {M : Type*} [AddCommMonoid M] [TopologicalSpace M]
+    [ContinuousAdd M] {f : Fin m → ℕ → M} {l : Fin m → M}
     (hf : ∀ i, Tendsto (f i) atTop (𝓝 (l i))) :
     Tendsto (fun n ↦ ∑ i : Fin m, f i n) atTop (𝓝 (∑ i : Fin m, l i)) := by
   induction m with
-  | zero => simp
+  | zero => simp [tendsto_const_nhds]
   | succ k ih =>
     simp only [Fin.sum_univ_castSucc]
     exact (ih (fun i ↦ hf i.castSucc)).add (hf (Fin.last k))
@@ -506,9 +506,9 @@ private lemma isStrictStarConeLsc_seqOptMap {X : Type u} [TopologicalSpace X]
   · rw [vecScalarize_seqOptMap_last, TauCeti.lowerSemicontinuous_erealIndicator_iff]
     exact hC_closed
 
-/-! ### Theorem 6 (`\label{4.2}`, lines 444–512): Sequential optimality via conjugate epigraphs -/
+/-! ### Theorem 6 (lines 444–512): Sequential optimality via conjugate epigraphs -/
 
-/-- **Theorem 6 (`\label{4.2}`, lines 444–512, parametric form)**: on reflexive real Banach spaces
+/-- **Theorem 6 (lines 444–512, parametric form)**: on reflexive real Banach spaces
 `X`, `Y` (`1 ≤ m`), `xBar ∈ fracFeasibleSet C KY h` (`h xBar = ↑yBar`) is Henig properly efficient
 for `(P_{xBar})` iff conjugate-epigraph sequences exist with vanishing limits. -/
 theorem isHenigProperlyEfficient_paramObj_iff_seq_conjEpigraph
@@ -638,7 +638,7 @@ theorem isHenigProperlyEfficient_paramObj_iff_seq_conjEpigraph
       dualWeightVec_mem_strictDualCone hlam_pos, hxBar_epi, hy_epi, hv_cone, hu_epi,
       hlim_x', hlim_y, hlim_r'⟩
 
-/-- **Theorem 6 (`\label{4.2}`, lines 444–512, fractional form)**: under a uniform denominator-ratio
+/-- **Theorem 6 (lines 444–512, fractional form)**: under a uniform denominator-ratio
 bound on `fracFeasibleSet C KY h`, Henig proper efficiency for `(P)` equals the conjugate-epigraph
 conditions. -/
 theorem isHenigProperlyEfficient_fracObj_iff_seq_conjEpigraph
@@ -677,7 +677,7 @@ theorem isHenigProperlyEfficient_fracObj_iff_seq_conjEpigraph
       hKY_closed hf_conv hg_conc hf_lsc hg_neg_lsc (hf_nonneg xBar hxBar) (hg_pos xBar hxBar)
       hh_prop hh_conv hh_epi hxBar hxBar_h)
 
-/-- Corollary of Theorem 6 (`\label{4.2}`): when `0 < c ≤ g i x ≤ C_hi` uniformly on
+/-- Corollary of Theorem 6: when `0 < c ≤ g i x ≤ C_hi` uniformly on
 `fracFeasibleSet C KY h`, Henig proper efficiency for `(P)` equals the conjugate-epigraph
 conditions. -/
 theorem isHenigProperlyEfficient_fracObj_iff_seq_conjEpigraph_of_pos_bounds
@@ -716,7 +716,7 @@ theorem isHenigProperlyEfficient_fracObj_iff_seq_conjEpigraph_of_pos_bounds
       (fun i ↦ lt_of_lt_of_le hc (hg_bounds xBar hxBar i).1)
       hh_prop hh_conv hh_epi hxBar hxBar_h)
 
-/-! ### Theorem 7 (`\label{4.3}`, lines 514–605): Sequential `γ_n`-subdifferential optimality -/
+/-! ### Theorem 7 (lines 514–605): Sequential `γ_n`-subdifferential optimality -/
 
 private lemma epsSubdifferential_mono {E : Type*}
     [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
@@ -757,7 +757,7 @@ private lemma mem_conjEpigraph_indicator_iff {E : Type*} [AddCommGroup E] [Modul
   simp only [← epsNormalCone_eq_epsSubdifferential_erealIndicator,
     mem_iUnion, Set.mem_ofPred_eq, exists_prop, sub_zero]
 
-/-- **Theorem 7 (`\label{4.3}`, lines 514–605, parametric form)**: on reflexive real Banach spaces
+/-- **Theorem 7 (lines 514–605, parametric form)**: on reflexive real Banach spaces
 `X`, `Y` (`1 ≤ m`), `xBar ∈ fracFeasibleSet C KY h` (`h xBar = ↑yBar`) is Henig properly efficient
 for `(P_{xBar})` iff `γ_n`-subgradients/normals at `xBar`, `yBar` exist with vanishing limits. -/
 theorem isHenigProperlyEfficient_paramObj_iff_seq_epsSubdifferential
@@ -922,7 +922,7 @@ theorem isHenigProperlyEfficient_paramObj_iff_seq_epsSubdifferential
           (tendsto_apply_zero hlim_y (y - yBar))).sub (hγ_lim.const_mul (2 * (m : ℝ) + 3))
     exact le_of_tendsto' hlim_lhs hseq_le
 
-/-- **Theorem 7 (`\label{4.3}`, lines 514–605, fractional form)**: under a uniform denominator-ratio
+/-- **Theorem 7 (lines 514–605, fractional form)**: under a uniform denominator-ratio
 bound on `fracFeasibleSet C KY h`, Henig proper efficiency for `(P)` equals the
 `γ_n`-subdifferential conditions at `xBar`. -/
 theorem isHenigProperlyEfficient_fracObj_iff_seq_epsSubdifferential
@@ -962,7 +962,7 @@ theorem isHenigProperlyEfficient_fracObj_iff_seq_epsSubdifferential
       hKY_closed hf_conv hg_conc hf_lsc hg_neg_lsc (hf_nonneg xBar hxBar) (hg_pos xBar hxBar)
       hh_prop hh_conv hh_epi hxBar hxBar_h)
 
-/-- Corollary of Theorem 7 (`\label{4.3}`): when `0 < c ≤ g i x ≤ C_hi` uniformly on
+/-- Corollary of Theorem 7: when `0 < c ≤ g i x ≤ C_hi` uniformly on
 `fracFeasibleSet C KY h`, Henig proper efficiency for `(P)` equals the `γ_n`-subdifferential
 conditions at `xBar`. -/
 theorem isHenigProperlyEfficient_fracObj_iff_seq_epsSubdifferential_of_pos_bounds
@@ -1002,25 +1002,23 @@ theorem isHenigProperlyEfficient_fracObj_iff_seq_epsSubdifferential_of_pos_bound
       (fun i ↦ lt_of_lt_of_le hc (hg_bounds xBar hxBar i).1)
       hh_prop hh_conv hh_epi hxBar hxBar_h)
 
-/-! ### Theorem 8 (`\label{4.4}`, lines 610–737): Sequential exact-subdifferential optimality -/
+/-! ### Theorem 8 (lines 610–737): Sequential exact-subdifferential optimality -/
 
 private lemma completeSpace_of_bijective_inclusionInDoubleDual {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (hrefl : Function.Bijective (NormedSpace.inclusionInDoubleDual ℝ E)) :
-    CompleteSpace E := by
+    (hrefl : Function.Bijective (NormedSpace.inclusionInDoubleDual ℝ E)) : CompleteSpace E := by
   refine Metric.complete_of_cauchySeq_tendsto fun u hu ↦ ?_
   let j := NormedSpace.inclusionInDoubleDualLi ℝ (E := E)
   have hj_cauchy : CauchySeq (j ∘ u) := Metric.cauchySeq_iff.mpr fun ε hε ↦ by
     obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hu ε hε
-    exact ⟨N, fun m hm n hn ↦ by
-      simpa only [Function.comp_apply, j.isometry.dist_eq] using hN m hm n hn⟩
+    exact ⟨N, fun m hm n hn ↦ by simpa [j.isometry.dist_eq] using hN m hm n hn⟩
   obtain ⟨Φ, hΦ⟩ := cauchySeq_tendsto_of_complete hj_cauchy
   obtain ⟨x, hx⟩ := hrefl.2 Φ
   have hjx : j x = Φ := hx
   refine ⟨x, tendsto_iff_dist_tendsto_zero.mpr ?_⟩
-  have hdist : (fun n ↦ dist (u n) x) = (fun n ↦ dist ((j ∘ u) n) Φ) := by
-    ext n; rw [Function.comp_apply, ← hjx, j.isometry.dist_eq]
-  rw [hdist]; exact tendsto_iff_dist_tendsto_zero.mp hΦ
+  rw [show (fun n ↦ dist (u n) x) = (fun n ↦ dist ((j ∘ u) n) Φ) from by
+    ext n; rw [Function.comp_apply, ← hjx, j.isometry.dist_eq]]
+  exact tendsto_iff_dist_tendsto_zero.mp hΦ
 
 private lemma convex_epigraph_coe_real {E : Type*} [AddCommMonoid E] [SMul ℝ E]
     (φ : E → ℝ) (hφ : ConvexOn ℝ Set.univ φ) :
@@ -1037,55 +1035,27 @@ private lemma convex_epigraph_erealIndicator' {E : Type*} [AddCommMonoid E] [SMu
   rintro ⟨x₁, r₁⟩ hx₁ ⟨x₂, r₂⟩ hx₂ a b ha hb hab
   simp only [Set.mem_ofPred_eq, Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd]
     at hx₁ hx₂ ⊢
-  have hx₁S : x₁ ∈ S := by
-    by_contra h
-    exact EReal.coe_ne_top r₁ (top_le_iff.mp (TauCeti.erealIndicator_of_notMem h ▸ hx₁))
-  have hx₂S : x₂ ∈ S := by
-    by_contra h
-    exact EReal.coe_ne_top r₂ (top_le_iff.mp (TauCeti.erealIndicator_of_notMem h ▸ hx₂))
+  have hx₁S : x₁ ∈ S := by_contra fun h ↦
+    EReal.coe_ne_top r₁ (top_le_iff.mp (TauCeti.erealIndicator_of_notMem h ▸ hx₁))
+  have hx₂S : x₂ ∈ S := by_contra fun h ↦
+    EReal.coe_ne_top r₂ (top_le_iff.mp (TauCeti.erealIndicator_of_notMem h ▸ hx₂))
   rw [TauCeti.erealIndicator_of_mem hx₁S, ← EReal.coe_zero, EReal.coe_le_coe_iff] at hx₁
   rw [TauCeti.erealIndicator_of_mem hx₂S, ← EReal.coe_zero, EReal.coe_le_coe_iff] at hx₂
   rw [TauCeti.erealIndicator_of_mem (hS hx₁S hx₂S ha hb hab), ← EReal.coe_zero,
     EReal.coe_le_coe_iff, smul_eq_mul, smul_eq_mul]; nlinarith
 
-private lemma convex_epigraph_vecScalarize' {E : Type*} {Y : Type v}
-    [AddCommGroup E] [Module ℝ E] [AddCommGroup Y] [Module ℝ Y] [TopologicalSpace Y]
-    {KY : PointedCone ℝ Y} {yStar : StrongDual ℝ Y} (hyStar : yStar ∈ dualCone KY)
-    {h : E → WithTop Y} (hh : IsConeConvex KY h) :
-    Convex ℝ {p : E × ℝ | vecScalarize yStar h p.1 ≤ (p.2 : EReal)} := by
-  rw [mem_dualCone_iff] at hyStar; rw [isConeConvex_iff] at hh
-  rintro ⟨x₁, t₁⟩ hp₁ ⟨x₂, t₂⟩ hp₂ a b ha hb hab
-  simp only [Set.mem_ofPred_eq] at hp₁ hp₂ ⊢
-  cases hx₁ : h x₁ with
-  | top => exact False.elim (EReal.coe_ne_top t₁
-      (top_le_iff.1 (vecScalarize_apply_top yStar h hx₁ ▸ hp₁)))
-  | coe w₁ =>
-    cases hx₂ : h x₂ with
-    | top => exact False.elim (EReal.coe_ne_top t₂
-        (top_le_iff.1 (vecScalarize_apply_top yStar h hx₂ ▸ hp₂)))
-    | coe w₂ =>
-      rw [vecScalarize_apply_coe yStar h hx₁, EReal.coe_le_coe_iff] at hp₁
-      rw [vecScalarize_apply_coe yStar h hx₂, EReal.coe_le_coe_iff] at hp₂
-      have hcomb := hh (x₁ := x₁) (x₂ := x₂) ha hb hab
-      rw [hx₁, hx₂, extConeSmul_coe, extConeSmul_coe, ← WithTop.coe_add] at hcomb
-      cases hx : h (a • x₁ + b • x₂) with
-      | top => simp [hx] at hcomb
-      | coe w =>
-        rw [hx, coe_extConeLe_coe_iff, coneLe_iff] at hcomb
-        have hnonneg := hyStar _ hcomb
-        simp only [map_sub, map_add, map_smul, smul_eq_mul, sub_nonneg,
-          Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd] at hnonneg ⊢
-        rw [vecScalarize_apply_coe yStar h hx, EReal.coe_le_coe_iff]; nlinarith
-
-private lemma tendsto_sqrt_zero {γ : ℕ → ℝ} (hγ_lim : Tendsto γ atTop (𝓝 0)) :
-    Tendsto (fun n ↦ Real.sqrt (γ n)) atTop (𝓝 0) := by
-  simpa only [Function.comp_def, Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp hγ_lim
-
 private lemma tendsto_of_norm_sub_le_sqrt {E : Type*} [NormedAddCommGroup E]
     {u : ℕ → E} {uBar : E} {γ : ℕ → ℝ} (hγ_lim : Tendsto γ atTop (𝓝 0))
     (hbound : ∀ n, ‖u n - uBar‖ ≤ Real.sqrt (γ n)) : Tendsto u atTop (𝓝 uBar) :=
   tendsto_iff_norm_sub_tendsto_zero.mpr (tendsto_of_tendsto_of_tendsto_of_le_of_le
-    tendsto_const_nhds (tendsto_sqrt_zero hγ_lim) (fun _ ↦ norm_nonneg _) hbound)
+    tendsto_const_nhds
+    (by simpa [Function.comp_def] using (Real.continuous_sqrt.tendsto 0).comp hγ_lim)
+    (fun _ ↦ norm_nonneg _) hbound)
+
+private lemma tendsto_sub_zero_of_norm_sub_le_sqrt {E : Type*} [NormedAddCommGroup E]
+    {a b : ℕ → E} {γ : ℕ → ℝ} (hγ_lim : Tendsto γ atTop (𝓝 0))
+    (hd : ∀ n, ‖a n - b n‖ ≤ Real.sqrt (γ n)) : Tendsto (fun n ↦ a n - b n) atTop (𝓝 0) :=
+  tendsto_of_norm_sub_le_sqrt hγ_lim (fun n ↦ by simpa only [sub_zero] using hd n)
 
 private lemma tendsto_of_abs_sub_le_two_mul {a : ℕ → ℝ} {aBar : ℝ} {γ : ℕ → ℝ}
     (hγ_lim : Tendsto γ atTop (𝓝 0)) (hbound : ∀ n, |a n - aBar| ≤ 2 * γ n) :
@@ -1130,9 +1100,108 @@ private lemma brondsted_rockafellar_indicator {E : Type*} [NormedAddCommGroup E]
     EReal.toReal_zero, sub_self, zero_sub, abs_neg] at hval
   simp only [sub_zero]; exact ⟨x, xStar, hxS, hxStar, hp, hd, hval⟩
 
-/-- **Theorem 8 (`\label{4.4}`, lines 610–737, parametric form)**: on reflexive real Banach spaces
-`X`, `Y` (`1 ≤ m`), `xBar ∈ fracFeasibleSet C KY h` (`h xBar = ↑yBar`) is Henig properly efficient
-for `(P_{xBar})` iff exact subgradients/normals exist at nearby points with vanishing limits. -/
+private lemma brondsted_rockafellar_coneVec {X : Type u} {Y : Type v}
+    [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    (hreflX : Function.Bijective (NormedSpace.inclusionInDoubleDual ℝ X))
+    (hreflY : Function.Bijective (NormedSpace.inclusionInDoubleDual ℝ Y))
+    {KY : PointedCone ℝ Y} {h : X → WithTop Y}
+    (hh_conv : IsConeConvex KY h) (hh_epi : IsConeEpiClosed KY h)
+    {xBar : X} {yBar : Y} (hxBar_h : h xBar = (yBar : WithTop Y))
+    {uBarStar : StrongDual ℝ X} {vBarStar : StrongDual ℝ Y}
+    (hvBar_cone : -vBarStar ∈ dualCone KY) {ε : ℝ} (hε : 0 ≤ ε)
+    (huBar : uBarStar ∈ TauCeti.epsSubdifferential (topDualPairing ℝ X).flip
+      (vecScalarize (-vBarStar) h) ε xBar) :
+    ∃ (u : X) (uStar : StrongDual ℝ X) (vStar : StrongDual ℝ Y) (hu : Y),
+      u ∈ vecDom h ∧ h u = (hu : WithTop Y) ∧ -vStar ∈ dualCone KY ∧
+      uStar ∈ TauCeti.subdifferential (topDualPairing ℝ X).flip (vecScalarize (-vStar) h) u ∧
+      ‖u - xBar‖ ≤ Real.sqrt ε ∧ ‖uStar - uBarStar‖ ≤ Real.sqrt ε ∧
+      ‖vStar - vBarStar‖ ≤ Real.sqrt ε ∧
+      |uStar (u - xBar) + vStar (hu - yBar) - 0| ≤ 2 * ε := by
+  have instCompXY : CompleteSpace (ProdL2 X Y) :=
+    completeSpace_of_bijective_inclusionInDoubleDual (reflexive_prodL2 hreflX hreflY)
+  let S : Set (ProdL2 X Y) := (WithLp.ofLp : ProdL2 X Y → X × Y) ⁻¹' vecEpigraph KY h
+  have hS_closed : IsClosed S :=
+    ((isConeEpiClosed_iff KY h).mp hh_epi).preimage (WithLp.prod_continuous_ofLp 2 X Y)
+  have hS_conv : Convex ℝ S :=
+    (convex_vecEpigraph hh_conv).linear_preimage (WithLp.linearEquiv 2 ℝ (X × Y)).toLinearMap
+  let pBar : ProdL2 X Y := WithLp.toLp 2 (xBar, yBar)
+  have hpBar_S : pBar ∈ S := (mem_vecEpigraph_iff).mpr ⟨yBar, hxBar_h, coneLe_refl KY yBar⟩
+  let zBarStar : StrongDual ℝ (ProdL2 X Y) := prodStrongDualEquiv.symm (uBarStar, vBarStar)
+  have hzBar_eps : zBarStar ∈ epsNormalCone ε S pBar := by
+    refine (mem_epsNormalCone_iff).mpr ⟨hpBar_S, fun p hp ↦ ?_⟩
+    obtain ⟨yx, hyx_h, hyx_le⟩ := (mem_vecEpigraph_iff).mp hp
+    have h0 := (mem_dualCone_iff).mp hvBar_cone _ ((coneLe_iff KY _ _).mp hyx_le)
+    have hu_le := ((TauCeti.mem_epsSubdifferential_iff (B := (topDualPairing ℝ X).flip)).mp
+      huBar).2.2 (WithLp.ofLp p).1
+    rw [LinearMap.flip_apply, topDualPairing_apply, vecScalarize_apply_coe (-vBarStar) h hxBar_h,
+      vecScalarize_apply_coe (-vBarStar) h hyx_h, ← EReal.coe_add, EReal.coe_le_coe_iff] at hu_le
+    simp only [neg_apply, map_sub] at h0 hu_le
+    dsimp [zBarStar]; rw [prodStrongDualEquiv_symm_apply_eval]
+    change uBarStar ((WithLp.ofLp p).1 - xBar) + vBarStar ((WithLp.ofLp p).2 - yBar) ≤ ε
+    simp only [map_sub]; linarith
+  obtain ⟨p, zStar, hpS, hzStar, hp_dist, hz_dist, hz_gap⟩ :=
+    brondsted_rockafellar_indicator hS_closed hS_conv hpBar_S hε hzBar_eps
+  obtain ⟨hu, hhu, hle_y⟩ := (mem_vecEpigraph_iff).mp hpS
+  let u : X := (WithLp.ofLp p).1; let yTilde : Y := (WithLp.ofLp p).2
+  let uStar : StrongDual ℝ X := (prodStrongDualEquiv zStar).1
+  let vStar : StrongDual ℝ Y := (prodStrongDualEquiv zStar).2
+  have hzStar_eval (q : ProdL2 X Y) :
+      zStar q = uStar (WithLp.ofLp q).1 + vStar (WithLp.ofLp q).2 := by
+    conv_lhs => rw [← prodStrongDualEquiv.symm_apply_apply zStar]
+    exact prodStrongDualEquiv_symm_apply_eval (prodStrongDualEquiv zStar) q
+  have hv_cone : -vStar ∈ dualCone KY := (mem_dualCone_iff).mpr fun k hk ↦ by
+    have hqS : WithLp.toLp 2 (u, yTilde + k) ∈ S := (mem_vecEpigraph_iff).mpr ⟨hu, hhu,
+      (coneLe_iff KY _ _).mpr (by
+        change yTilde + k - hu ∈ KY
+        simpa [yTilde, add_sub_right_comm] using KY.add_mem ((coneLe_iff KY _ _).mp hle_y) hk)⟩
+    have hnorm := (mem_normalCone_iff.mp hzStar).2 _ hqS
+    rw [hzStar_eval] at hnorm
+    change uStar (u - u) + vStar (yTilde + k - yTilde) ≤ 0 at hnorm
+    simp only [sub_self, map_zero, zero_add, add_sub_cancel_left] at hnorm
+    simp only [neg_apply]; linarith
+  have hv_eq : vStar hu = vStar yTilde := by
+    have hnorm := (mem_normalCone_iff.mp hzStar).2 (WithLp.toLp 2 (u, hu))
+      ((mem_vecEpigraph_iff).mpr ⟨hu, hhu, coneLe_refl KY hu⟩)
+    rw [hzStar_eval] at hnorm; change uStar (u - u) + vStar (hu - yTilde) ≤ 0 at hnorm
+    simp only [sub_self, map_zero, zero_add, map_sub] at hnorm
+    have h0 := (mem_dualCone_iff).mp hv_cone _ ((coneLe_iff KY _ _).mp hle_y)
+    simp only [neg_apply, map_sub] at h0; linarith
+  have huStar : uStar ∈ TauCeti.subdifferential (topDualPairing ℝ X).flip
+      (vecScalarize (-vStar) h) u := by
+    refine (TauCeti.mem_subdifferential_iff (B := (topDualPairing ℝ X).flip)).mpr
+      ⟨vecScalarize_ne_bot (-vStar) h u,
+        vecScalarize_apply_coe (-vStar) h hhu ▸ EReal.coe_ne_top _, fun x ↦ ?_⟩
+    cases hx : h x with
+    | top => simp [vecScalarize_apply_top (-vStar) h hx]
+    | coe yx =>
+      have hnorm := (mem_normalCone_iff.mp hzStar).2 (WithLp.toLp 2 (x, yx))
+        ((mem_vecEpigraph_iff).mpr ⟨yx, hx, coneLe_refl KY yx⟩)
+      rw [hzStar_eval] at hnorm; change uStar (x - u) + vStar (yx - yTilde) ≤ 0 at hnorm
+      simp only [map_sub, ← hv_eq] at hnorm
+      rw [LinearMap.flip_apply, topDualPairing_apply, vecScalarize_apply_coe (-vStar) h hhu,
+        vecScalarize_apply_coe (-vStar) h hx, ← EReal.coe_add, EReal.coe_le_coe_iff]
+      simp only [neg_apply, map_sub]; linarith
+  have hfst : ‖u - xBar‖ ≤ Real.sqrt ε := (show ‖u - xBar‖ ≤ ‖p - pBar‖ by
+    rw [WithLp.prod_norm_eq_of_L2 (p - pBar)]
+    exact Real.le_sqrt_of_sq_le (le_add_of_nonneg_right (sq_nonneg _))).trans hp_dist
+  have huStar_dist : ‖uStar - uBarStar‖ ≤ Real.sqrt ε :=
+    (show uStar - uBarStar = (prodStrongDualEquiv (zStar - zBarStar)).1 by
+      ext x; simp [uStar, zBarStar, prodStrongDualEquiv_apply_fst]) ▸
+      (opNorm_prodStrongDualEquiv_fst_le (zStar - zBarStar)).trans hz_dist
+  have hvStar_dist : ‖vStar - vBarStar‖ ≤ Real.sqrt ε :=
+    (show vStar - vBarStar = (prodStrongDualEquiv (zStar - zBarStar)).2 by
+      ext y; simp [vStar, zBarStar, prodStrongDualEquiv_apply_snd]) ▸
+      (opNorm_prodStrongDualEquiv_snd_le (zStar - zBarStar)).trans hz_dist
+  have hgap' : |uStar (u - xBar) + vStar (hu - yBar) - 0| ≤ 2 * ε := by
+    rwa [show uStar (u - xBar) + vStar (hu - yBar) = zStar (p - pBar) by
+      rw [hzStar_eval, show vStar (hu - yBar) = vStar (yTilde - yBar) by
+        simp only [map_sub, hv_eq]]; rfl]
+  exact ⟨u, uStar, vStar, hu, mem_vecDom_iff.mpr (hhu ▸ WithTop.coe_ne_top), hhu, hv_cone,
+    huStar, hfst, huStar_dist, hvStar_dist, hgap'⟩
+
+/-- **Theorem 8 (lines 610–737, parametric form)**: on reflexive real Banach spaces `X`, `Y`
+(`1 ≤ m`), `xBar ∈ fracFeasibleSet C KY h` (`h xBar = ↑yBar`) is Henig properly efficient for
+`(P_{xBar})` iff exact subgradients/normals exist at nearby points with vanishing limits. -/
 theorem isHenigProperlyEfficient_paramObj_iff_seq_subdifferential
     {X : Type u} {Y : Type v} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]
@@ -1146,7 +1215,6 @@ theorem isHenigProperlyEfficient_paramObj_iff_seq_subdifferential
     {xBar : X} (hf_nonneg : ∀ i, 0 ≤ f i xBar) (hg_pos : ∀ i, 0 < g i xBar)
     {h : X → WithTop Y} (hh_prop : IsVecProper h) (hh_conv : IsConeConvex KY h)
     (hh_epi : IsConeEpiClosed KY h)
-    (hh_lsc : ∀ yStar ∈ dualCone KY, LowerSemicontinuous (vecScalarize yStar h))
     (hxBar : xBar ∈ fracFeasibleSet C KY h) {yBar : Y} (hxBar_h : h xBar = (yBar : WithTop Y)) :
     IsHenigProperlyEfficient (orthantPointedCone m) (paramObj f g xBar)
         (fracFeasibleSet C KY h) xBar ↔
@@ -1165,7 +1233,6 @@ theorem isHenigProperlyEfficient_paramObj_iff_seq_subdifferential
           (vecScalarize (-vStar n) h) (uSeq n)) ∧
         (∀ i, Tendsto (xSeq i) atTop (𝓝 xBar)) ∧ (∀ i, Tendsto (wSeq i) atTop (𝓝 xBar)) ∧
         Tendsto cSeq atTop (𝓝 xBar) ∧ Tendsto uSeq atTop (𝓝 xBar) ∧
-        Tendsto ySeq atTop (𝓝 yBar) ∧
         Tendsto (fun n ↦ ∑ i, xStar i n + ∑ i, wStar i n + cStar n + uStar n) atTop (𝓝 0) ∧
         Tendsto (fun n ↦ yStar n + vStar n) atTop (𝓝 0) ∧
         (∀ i, Tendsto (fun n ↦ lam i * f i (xSeq i n) - xStar i n (xSeq i n - xBar)) atTop
@@ -1183,7 +1250,7 @@ theorem isHenigProperlyEfficient_paramObj_iff_seq_subdifferential
   · intro hopt
     have instCompX : CompleteSpace X := completeSpace_of_bijective_inclusionInDoubleDual hreflX
     have instCompY : CompleteSpace Y := completeSpace_of_bijective_inclusionInDoubleDual hreflY
-    obtain ⟨lam, γ, xBarStar, wBarStar, cBarStar, uBarStar, vStar, yBarStar,
+    obtain ⟨lam, γ, xBarStar, wBarStar, cBarStar, uBarStar, vBarStar, yBarStar,
       hlam_pos, hγ_nonneg, hx_eps, hw_eps, hc_eps, hv_cone, hy_eps, hu_eps,
       hγ_lim, hlim_xBar, hlim_yBar⟩ :=
       (isHenigProperlyEfficient_paramObj_iff_seq_epsSubdifferential hreflX hreflY hm hC_closed
@@ -1193,8 +1260,7 @@ theorem isHenigProperlyEfficient_paramObj_iff_seq_subdifferential
       (lowerSemicontinuous_mul_ereal (hlam_pos i).le (hf_lsc i))
       ⟨convex_univ, fun x₁ _ x₂ _ a b ha hb hab ↦ by
         have hfi := (hf_conv i).2 (mem_univ x₁) (mem_univ x₂) ha hb hab
-        simp only [smul_eq_mul] at hfi ⊢; nlinarith [hlam_pos i]⟩
-      (hγ_nonneg n) (hx_eps i n)
+        simp only [smul_eq_mul] at hfi ⊢; nlinarith [hlam_pos i]⟩ (hγ_nonneg n) (hx_eps i n)
     have hbr_g := fun i n ↦ brondsted_rockafellar_coe_real
       (lowerSemicontinuous_mul_ereal
         (mul_nonneg (hlam_pos i).le (div_nonneg (hf_nonneg i) (hg_pos i).le)) (hg_neg_lsc i))
@@ -1202,94 +1268,42 @@ theorem isHenigProperlyEfficient_paramObj_iff_seq_subdifferential
         have hgi := (hg_conc i).2 (mem_univ x₁) (mem_univ x₂) ha hb hab
         have hcoeff : 0 ≤ lam i * (f i xBar / g i xBar) :=
           mul_nonneg (hlam_pos i).le (div_nonneg (hf_nonneg i) (hg_pos i).le)
-        simp only [smul_eq_mul] at hgi ⊢; nlinarith⟩
-      (hγ_nonneg n) (hw_eps i n)
+        simp only [smul_eq_mul] at hgi ⊢; nlinarith⟩ (hγ_nonneg n) (hw_eps i n)
     have hbr_c := fun n ↦ brondsted_rockafellar_indicator hC_closed hC_conv hxBarC
       (hγ_nonneg n) (hc_eps n)
     have hbr_y := fun n ↦ brondsted_rockafellar_indicator hKY_closed.neg KY.convex.neg
       hyBar'_KY (hγ_nonneg n) (hy_eps n).2
-    have hbr_u : ∀ n, ∃ (u : X) (uStar : StrongDual ℝ X) (hu : Y),
-        u ∈ vecDom h ∧ h u = (hu : WithTop Y) ∧
-        uStar ∈ TauCeti.subdifferential (topDualPairing ℝ X).flip
-          (vecScalarize (-vStar n) h) u ∧
-        ‖u - xBar‖ ≤ Real.sqrt (γ n) ∧ ‖uStar - uBarStar n‖ ≤ Real.sqrt (γ n) ∧
-        |uStar (u - xBar) + vStar n (hu - yBar) - 0| ≤ 2 * γ n := fun n ↦ by
-      have hprop : TauCeti.IsProper (vecScalarize (-vStar n) h) := by
-        obtain ⟨x₀, hx₀⟩ := (isVecProper_iff h).mp hh_prop
-        rw [mem_vecDom_iff] at hx₀
-        exact TauCeti.isProper_iff.mpr
-          ⟨vecScalarize_ne_bot (-vStar n) h, x₀, by rwa [ne_eq, vecScalarize_eq_top_iff]⟩
-      obtain ⟨u, uStar, hu_top, huStar, hp, hd, hval⟩ := brondsted_rockafellar_two_eps_of_nonneg
-        hprop (hh_lsc (-vStar n) (hv_cone n))
-        (convex_epigraph_vecScalarize' (hv_cone n) hh_conv) (hγ_nonneg n) (hu_eps n)
-      have hu_dom : u ∈ vecDom h := mem_vecDom_iff.mpr fun htop ↦
-        hu_top (vecScalarize_apply_top (-vStar n) h htop)
-      obtain ⟨hu, hhu⟩ := WithTop.ne_top_iff_exists.mp (mem_vecDom_iff.mp hu_dom)
-      replace hhu := hhu.symm
-      rw [vecScalarize_apply_coe (-vStar n) h hhu,
-        vecScalarize_apply_coe (-vStar n) h hxBar_h, EReal.toReal_coe, EReal.toReal_coe] at hval
-      have hval' : |uStar (u - xBar) + vStar n (hu - yBar) - 0| ≤ 2 * γ n := by
-        rw [sub_zero]
-        have hid : (-vStar n) hu - (-vStar n) yBar - uStar (u - xBar) =
-            -(uStar (u - xBar) + vStar n (hu - yBar)) := by simp only [neg_apply, map_sub]; ring
-        rwa [hid, abs_neg] at hval
-      exact ⟨u, uStar, hu, hu_dom, hhu, huStar, hp, hd, hval'⟩
+    have hbr_u := fun n ↦ brondsted_rockafellar_coneVec hreflX hreflY hh_conv hh_epi hxBar_h
+      (hv_cone n) (hγ_nonneg n) (hu_eps n)
     classical
     choose xSeq xStar hxStar hx_prim hx_dual hx_gap using hbr_f
     choose wSeq wStar hwStar hw_prim hw_dual hw_gap using hbr_g
     choose cSeq cStar hcC hcStar hc_prim hc_dual hc_gap using hbr_c
-    choose ySeq yStar hyK hyStar hy_prim hy_dual hy_gap using hbr_y
-    choose uSeq uStar hu hu_dom hhu huStar hu_prim hu_dual hu_gap using hbr_u
+    choose ySeq yStar hyK hyStar _ hy_dual hy_gap using hbr_y
+    choose uSeq uStar vStar hu hu_dom hhu hvStar_cone huStar hu_prim hu_dual hv_dual hu_gap
+      using hbr_u
     refine ⟨lam, xSeq, wSeq, cSeq, uSeq, ySeq, xStar, wStar, cStar, uStar, yStar, vStar,
-      hlam_pos, hcC, hu_dom, hyK, hv_cone, hxStar, hwStar, hcStar, hyStar, huStar,
+      hlam_pos, hcC, hu_dom, hyK, hvStar_cone, hxStar, hwStar, hcStar, hyStar, huStar,
       fun i ↦ tendsto_of_norm_sub_le_sqrt hγ_lim (hx_prim i),
       fun i ↦ tendsto_of_norm_sub_le_sqrt hγ_lim (hw_prim i),
       tendsto_of_norm_sub_le_sqrt hγ_lim hc_prim, tendsto_of_norm_sub_le_sqrt hγ_lim hu_prim,
-      tendsto_of_norm_sub_le_sqrt hγ_lim hy_prim, ?_, ?_,
+      ?_, ?_,
       fun i ↦ tendsto_of_abs_sub_le_two_mul hγ_lim (hx_gap i),
       fun i ↦ tendsto_of_abs_sub_le_two_mul hγ_lim (hw_gap i),
       tendsto_of_abs_sub_le_two_mul hγ_lim hc_gap, tendsto_of_abs_sub_le_two_mul hγ_lim hy_gap,
       hu, hhu, tendsto_of_abs_sub_le_two_mul hγ_lim hu_gap⟩
-    · rw [tendsto_zero_iff_norm_tendsto_zero]
-      have hupper : Tendsto (fun n ↦ (2 * (m : ℝ) + 2) * Real.sqrt (γ n) +
-          ‖∑ i, xBarStar i n + ∑ i, wBarStar i n + cBarStar n + uBarStar n‖) atTop (𝓝 0) := by
-        simpa only [mul_zero, add_zero] using
-          ((tendsto_sqrt_zero hγ_lim).const_mul (2 * (m : ℝ) + 2)).add
-            (tendsto_zero_iff_norm_tendsto_zero.mp hlim_xBar)
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hupper
-        (fun _ ↦ norm_nonneg _) (fun n ↦ ?_)
-      have hdecomp : ∑ i, xStar i n + ∑ i, wStar i n + cStar n + uStar n =
-          (∑ i, (xStar i n - xBarStar i n) + ∑ i, (wStar i n - wBarStar i n) +
-            (cStar n - cBarStar n) + (uStar n - uBarStar n)) +
-            (∑ i, xBarStar i n + ∑ i, wBarStar i n + cBarStar n + uBarStar n) := by
-        simp only [Finset.sum_sub_distrib]; abel
-      have hs1 : ‖∑ i, (xStar i n - xBarStar i n)‖ ≤ (m : ℝ) * Real.sqrt (γ n) := by
-        simpa using (norm_sum_le Finset.univ fun i ↦ xStar i n - xBarStar i n).trans
-          (Finset.sum_le_sum fun i _ ↦ hx_dual i n)
-      have hs2 : ‖∑ i, (wStar i n - wBarStar i n)‖ ≤ (m : ℝ) * Real.sqrt (γ n) := by
-        simpa using (norm_sum_le Finset.univ fun i ↦ wStar i n - wBarStar i n).trans
-          (Finset.sum_le_sum fun i _ ↦ hw_dual i n)
-      let d₁ := ∑ i, (xStar i n - xBarStar i n); let d₂ := ∑ i, (wStar i n - wBarStar i n)
-      let d₃ := cStar n - cBarStar n; let d₄ := uStar n - uBarStar n
-      let d₅ := ∑ i, xBarStar i n + ∑ i, wBarStar i n + cBarStar n + uBarStar n
-      rw [hdecomp]
-      have h12 : ‖d₁ + d₂‖ ≤ 2 * (m : ℝ) * Real.sqrt (γ n) := by
-        linarith [norm_add_le d₁ d₂, hs1, hs2]
-      have h123 := (norm_add_le (d₁ + d₂) d₃).trans (add_le_add h12 (hc_dual n))
-      have h1234 := (norm_add_le (d₁ + d₂ + d₃) d₄).trans (add_le_add h123 (hu_dual n))
-      have htot := (norm_add_le (d₁ + d₂ + d₃ + d₄) d₅).trans (add_le_add_left h1234 ‖d₅‖)
-      linarith
-    · rw [tendsto_zero_iff_norm_tendsto_zero]
-      have hupper : Tendsto (fun n ↦ Real.sqrt (γ n) + ‖yBarStar n + vStar n‖) atTop (𝓝 0) := by
-        simpa only [add_zero] using
-          (tendsto_sqrt_zero hγ_lim).add (tendsto_zero_iff_norm_tendsto_zero.mp hlim_yBar)
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hupper
-        (fun _ ↦ norm_nonneg _) (fun n ↦ ?_)
-      rw [show yStar n + vStar n = (yStar n - yBarStar n) + (yBarStar n + vStar n) by abel]
-      linarith [norm_add_le (yStar n - yBarStar n) (yBarStar n + vStar n), hy_dual n]
+    · have h0 := ((((tendsto_fin_sum fun i ↦ tendsto_sub_zero_of_norm_sub_le_sqrt hγ_lim
+          (hx_dual i)).add (tendsto_fin_sum fun i ↦ tendsto_sub_zero_of_norm_sub_le_sqrt
+          hγ_lim (hw_dual i))).add (tendsto_sub_zero_of_norm_sub_le_sqrt hγ_lim hc_dual)).add
+          (tendsto_sub_zero_of_norm_sub_le_sqrt hγ_lim hu_dual)).add hlim_xBar
+      simp only [Finset.sum_const_zero, add_zero] at h0
+      refine h0.congr fun n ↦ ?_; simp only [Finset.sum_sub_distrib]; abel
+    · have h0 := ((tendsto_sub_zero_of_norm_sub_le_sqrt hγ_lim hy_dual).add
+          (tendsto_sub_zero_of_norm_sub_le_sqrt hγ_lim hv_dual)).add hlim_yBar
+      simp only [add_zero] at h0; refine h0.congr fun n ↦ by abel
   · rintro ⟨lam, xSeq, wSeq, cSeq, uSeq, ySeq, xStar, wStar, cStar, uStar, yStar, vStar,
       hlam_pos, _, _, _, _, hxStar, hwStar, hcStar, hyStar, huStar,
-      _, _, _, _, _, hlim_x, hlim_y, hlim_f, hlim_g, hlim_c, hlim_y_gap, hu, hhu, hlim_u⟩
+      _, _, _, _, hlim_x, hlim_y, hlim_f, hlim_g, hlim_c, hlim_y_gap, hu, hhu, hlim_u⟩
     refine isHenigProperlyEfficient_paramObj_of_weighted_min hm hC_conv hf_conv hg_conc
       hf_nonneg hg_pos hh_conv hxBar hxBar_h hlam_pos fun x hxS ↦ ?_
     obtain ⟨hxC, y, hxy, hy_KY⟩ := mem_fracFeasibleSet_iff.mp hxS
@@ -1304,18 +1318,17 @@ theorem isHenigProperlyEfficient_paramObj_iff_seq_subdifferential
           (yStar n + vStar n) (y - yBar) ≤
         ∑ i : Fin m, lam i * (f i x - (f i xBar / g i xBar) * g i x) := by
       intro n
-      have h1 : ∀ i : Fin m,
-          (lam i * f i (xSeq i n) - xStar i n (xSeq i n - xBar)) + xStar i n (x - xBar) ≤
-            lam i * f i x := fun i ↦ by
-        have hi := TauCeti.add_le_of_mem_subdifferential
-          (B := (topDualPairing ℝ X).flip) (hxStar i n) x
+      have h1 : ∀ i : Fin m, (lam i * f i (xSeq i n) - xStar i n (xSeq i n - xBar)) +
+          xStar i n (x - xBar) ≤ lam i * f i x := fun i ↦ by
+        have hi := TauCeti.add_le_of_mem_subdifferential (B := (topDualPairing ℝ X).flip)
+          (hxStar i n) x
         rw [LinearMap.flip_apply, topDualPairing_apply, ← EReal.coe_add, EReal.coe_le_coe_iff,
           show x - xSeq i n = (x - xBar) - (xSeq i n - xBar) by abel, map_sub] at hi; linarith
-      have h2 : ∀ i : Fin m,
-          (lam i * (f i xBar / g i xBar) * (-g i (wSeq i n)) - wStar i n (wSeq i n - xBar)) +
-            wStar i n (x - xBar) ≤ lam i * (f i xBar / g i xBar) * (-g i x) := fun i ↦ by
-        have hi := TauCeti.add_le_of_mem_subdifferential
-          (B := (topDualPairing ℝ X).flip) (hwStar i n) x
+      have h2 : ∀ i : Fin m, (lam i * (f i xBar / g i xBar) * (-g i (wSeq i n)) -
+          wStar i n (wSeq i n - xBar)) + wStar i n (x - xBar) ≤
+          lam i * (f i xBar / g i xBar) * (-g i x) := fun i ↦ by
+        have hi := TauCeti.add_le_of_mem_subdifferential (B := (topDualPairing ℝ X).flip)
+          (hwStar i n) x
         rw [LinearMap.flip_apply, topDualPairing_apply, ← EReal.coe_add, EReal.coe_le_coe_iff,
           show x - wSeq i n = (x - xBar) - (wSeq i n - xBar) by abel, map_sub] at hi; linarith
       have h3 : cStar n (x - xBar) ≤ cStar n (cSeq n - xBar) := by
@@ -1326,29 +1339,20 @@ theorem isHenigProperlyEfficient_paramObj_iff_seq_subdifferential
         rw [show y - ySeq n = (y - yBar) - (ySeq n - yBar) by abel, map_sub] at hy; linarith
       have h5 : uStar n (x - xBar) + vStar n (y - yBar) ≤
           uStar n (uSeq n - xBar) + vStar n (hu n - yBar) := by
-        have hu_ineq := TauCeti.add_le_of_mem_subdifferential
-          (B := (topDualPairing ℝ X).flip) (huStar n) x
-        rw [LinearMap.flip_apply, topDualPairing_apply,
-          vecScalarize_apply_coe (-vStar n) h (hhu n),
-          vecScalarize_apply_coe (-vStar n) h hxy,
-          ← EReal.coe_add, EReal.coe_le_coe_iff,
+        have hu_ineq := TauCeti.add_le_of_mem_subdifferential (B := (topDualPairing ℝ X).flip)
+          (huStar n) x
+        rw [LinearMap.flip_apply, topDualPairing_apply, vecScalarize_apply_coe (-vStar n) h (hhu n),
+          vecScalarize_apply_coe (-vStar n) h hxy, ← EReal.coe_add, EReal.coe_le_coe_iff,
           show x - uSeq n = (x - xBar) - (uSeq n - xBar) by abel, map_sub] at hu_ineq
         simp only [neg_apply] at hu_ineq
         have hv_sub : vStar n (hu n) - vStar n y = vStar n (hu n - yBar) - vStar n (y - yBar) := by
           rw [← map_sub, show hu n - y = (hu n - yBar) - (y - yBar) by abel, map_sub]
         linarith
-      have hsum1 : ∑ i : Fin m,
-          ((lam i * f i (xSeq i n) - xStar i n (xSeq i n - xBar)) + xStar i n (x - xBar)) ≤
-          ∑ i : Fin m, lam i * f i x := Finset.sum_le_sum fun i _ ↦ h1 i
-      have hsum2 : ∑ i : Fin m,
-          ((lam i * (f i xBar / g i xBar) * (-g i (wSeq i n)) - wStar i n (wSeq i n - xBar)) +
-            wStar i n (x - xBar)) ≤
-          ∑ i : Fin m, lam i * (f i xBar / g i xBar) * (-g i x) :=
-        Finset.sum_le_sum fun i _ ↦ h2 i
+      have hsum1 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ h1 i
+      have hsum2 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ h2 i
       have hrhs_eq : ∑ i : Fin m, lam i * (f i x - (f i xBar / g i xBar) * g i x) =
-          ∑ i : Fin m, lam i * f i x +
-            ∑ i : Fin m, lam i * (f i xBar / g i xBar) * (-g i x) := by
-        rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun i _ ↦ by ring
+          ∑ i : Fin m, lam i * f i x + ∑ i : Fin m, lam i * (f i xBar / g i xBar) * (-g i x) := by
+        rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun i _ ↦ by ring
       simp only [Finset.sum_add_distrib, add_apply, sum_apply] at hsum1 hsum2 ⊢
       rw [hrhs_eq]; linarith
     have hlim_lhs : Tendsto (fun n : ℕ ↦
@@ -1366,16 +1370,15 @@ theorem isHenigProperlyEfficient_paramObj_iff_seq_subdifferential
           ∑ i : Fin m, lam i * (f i xBar / g i xBar) * (-g i xBar) - 0 - 0 - 0 + 0 + 0 = 0 := by
         rw [← Finset.sum_add_distrib]
         have hsum0 : ∑ i : Fin m,
-            (lam i * f i xBar + lam i * (f i xBar / g i xBar) * (-g i xBar)) = 0 := by
-          refine Finset.sum_eq_zero fun i _ ↦ ?_
-          have hgi0 : g i xBar ≠ 0 := (hg_pos i).ne'; field_simp [hgi0]; ring
+            (lam i * f i xBar + lam i * (f i xBar / g i xBar) * (-g i xBar)) = 0 :=
+          Finset.sum_eq_zero fun i _ ↦ by field_simp [(hg_pos i).ne']; ring
         linarith
       rwa [hlim_zero] at htot
     exact le_of_tendsto' hlim_lhs hseq_le
 
-/-- **Theorem 8 (`\label{4.4}`, lines 610–737, fractional form)**: under a uniform denominator-ratio
-bound on `fracFeasibleSet C KY h`, Henig proper efficiency for `(P)` equals the
-exact-subdifferential conditions at nearby points. -/
+/-- **Theorem 8 (lines 610–737, fractional form)**: under a uniform denominator-ratio bound on
+`fracFeasibleSet C KY h`, Henig proper efficiency for `(P)` equals the exact-subdifferential
+conditions at nearby points. -/
 theorem isHenigProperlyEfficient_fracObj_iff_seq_subdifferential
     {X : Type u} {Y : Type v} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]
@@ -1391,7 +1394,6 @@ theorem isHenigProperlyEfficient_fracObj_iff_seq_subdifferential
     (hg_ratio : ∃ M > 0, ∀ x ∈ fracFeasibleSet C KY h, ∀ i j : Fin m, g i x ≤ M * g j x)
     (hh_prop : IsVecProper h) (hh_conv : IsConeConvex KY h)
     (hh_epi : IsConeEpiClosed KY h) {xBar : X} (hxBar : xBar ∈ fracFeasibleSet C KY h)
-    (hh_lsc : ∀ yStar ∈ dualCone KY, LowerSemicontinuous (vecScalarize yStar h))
     {yBar : Y} (hxBar_h : h xBar = (yBar : WithTop Y)) :
     IsHenigProperlyEfficient (orthantPointedCone m) (fracObj f g)
         (fracFeasibleSet C KY h) xBar ↔
@@ -1410,7 +1412,6 @@ theorem isHenigProperlyEfficient_fracObj_iff_seq_subdifferential
           (vecScalarize (-vStar n) h) (uSeq n)) ∧
         (∀ i, Tendsto (xSeq i) atTop (𝓝 xBar)) ∧ (∀ i, Tendsto (wSeq i) atTop (𝓝 xBar)) ∧
         Tendsto cSeq atTop (𝓝 xBar) ∧ Tendsto uSeq atTop (𝓝 xBar) ∧
-        Tendsto ySeq atTop (𝓝 yBar) ∧
         Tendsto (fun n ↦ ∑ i, xStar i n + ∑ i, wStar i n + cStar n + uStar n) atTop (𝓝 0) ∧
         Tendsto (fun n ↦ yStar n + vStar n) atTop (𝓝 0) ∧
         (∀ i, Tendsto (fun n ↦ lam i * f i (xSeq i n) - xStar i n (xSeq i n - xBar)) atTop
@@ -1424,11 +1425,10 @@ theorem isHenigProperlyEfficient_fracObj_iff_seq_subdifferential
   (isHenigProperlyEfficient_fracObj_iff_paramObj_of_bddRatio hm hg_pos hg_ratio xBar).trans
     (isHenigProperlyEfficient_paramObj_iff_seq_subdifferential hreflX hreflY hm hC_closed hC_conv
       hKY_closed hf_conv hg_conc hf_lsc hg_neg_lsc (hf_nonneg xBar hxBar) (hg_pos xBar hxBar)
-      hh_prop hh_conv hh_epi hh_lsc hxBar hxBar_h)
+      hh_prop hh_conv hh_epi hxBar hxBar_h)
 
-/-- Corollary of Theorem 8 (`\label{4.4}`): when `0 < c ≤ g i x ≤ C_hi` uniformly on
-`fracFeasibleSet C KY h`, Henig proper efficiency for `(P)` equals the exact-subdifferential
-conditions at nearby points. -/
+/-- Corollary of Theorem 8: when `0 < c ≤ g i x ≤ C_hi` uniformly on `fracFeasibleSet C KY h`,
+Henig proper efficiency for `(P)` equals the exact-subdifferential conditions at nearby points. -/
 theorem isHenigProperlyEfficient_fracObj_iff_seq_subdifferential_of_pos_bounds
     {X : Type u} {Y : Type v} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]
@@ -1443,7 +1443,6 @@ theorem isHenigProperlyEfficient_fracObj_iff_seq_subdifferential_of_pos_bounds
     (hg_bounds : ∀ x ∈ fracFeasibleSet C KY h, ∀ i, c ≤ g i x ∧ g i x ≤ C_hi)
     (hh_prop : IsVecProper h) (hh_conv : IsConeConvex KY h)
     (hh_epi : IsConeEpiClosed KY h) {xBar : X} (hxBar : xBar ∈ fracFeasibleSet C KY h)
-    (hh_lsc : ∀ yStar ∈ dualCone KY, LowerSemicontinuous (vecScalarize yStar h))
     {yBar : Y} (hxBar_h : h xBar = (yBar : WithTop Y)) :
     IsHenigProperlyEfficient (orthantPointedCone m) (fracObj f g)
         (fracFeasibleSet C KY h) xBar ↔
@@ -1462,7 +1461,6 @@ theorem isHenigProperlyEfficient_fracObj_iff_seq_subdifferential_of_pos_bounds
           (vecScalarize (-vStar n) h) (uSeq n)) ∧
         (∀ i, Tendsto (xSeq i) atTop (𝓝 xBar)) ∧ (∀ i, Tendsto (wSeq i) atTop (𝓝 xBar)) ∧
         Tendsto cSeq atTop (𝓝 xBar) ∧ Tendsto uSeq atTop (𝓝 xBar) ∧
-        Tendsto ySeq atTop (𝓝 yBar) ∧
         Tendsto (fun n ↦ ∑ i, xStar i n + ∑ i, wStar i n + cStar n + uStar n) atTop (𝓝 0) ∧
         Tendsto (fun n ↦ yStar n + vStar n) atTop (𝓝 0) ∧
         (∀ i, Tendsto (fun n ↦ lam i * f i (xSeq i n) - xStar i n (xSeq i n - xBar)) atTop
@@ -1477,7 +1475,7 @@ theorem isHenigProperlyEfficient_fracObj_iff_seq_subdifferential_of_pos_bounds
     (isHenigProperlyEfficient_paramObj_iff_seq_subdifferential hreflX hreflY hm hC_closed hC_conv
       hKY_closed hf_conv hg_conc hf_lsc hg_neg_lsc (hf_nonneg xBar hxBar)
       (fun i ↦ lt_of_lt_of_le hc (hg_bounds xBar hxBar i).1)
-      hh_prop hh_conv hh_epi hh_lsc hxBar hxBar_h)
+      hh_prop hh_conv hh_epi hxBar hxBar_h)
 
 end
 end

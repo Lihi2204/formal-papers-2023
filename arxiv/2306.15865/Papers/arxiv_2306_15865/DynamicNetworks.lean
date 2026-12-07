@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marios Papachristou, M. Amin Rahimian,
-   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v1),
-   https://arxiv.org/abs/2306.15865v1, DOI: https://doi.org/10.1080/24725854.2024.2337068.
+   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v5),
+   https://arxiv.org/abs/2306.15865v5, DOI: https://doi.org/10.1080/24725854.2024.2337068.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Combinatorics.SimpleGraph.Paths
 
 This module formalizes Appendix C.1 (Dynamic Networks, Proposition C.1) and Appendix C.2
 (Directed Networks) of Marios Papachristou and M. Amin Rahimian, *Differentially Private
-Distributed Estimation and Learning* (`arXiv:2306.15865v1`), together with genuine
+Distributed Estimation and Learning* (`arXiv:2306.15865v5`), together with genuine
 counterexamples and repaired convergence theorems proved under standard Lean axioms.
 (Proposition C.2 lives in `Papers/arxiv_2306_15865/DynamicOnlineLearning.lean`.)
 
@@ -51,7 +51,7 @@ counterexamples and repaired convergence theorems proved under standard Lean axi
 
 ## Source correspondence
 
-From `linear_updates.tex` (`arXiv:2306.15865v1`):
+From `linear_updates.tex` (`arXiv:2306.15865v5`):
 
 - Appendix `\label{app:extensions-dynamic}` (lines 890--912): dynamic MVUE with modified
   Metropolis--Hastings weights (Proposition C.1; Proposition C.2 and

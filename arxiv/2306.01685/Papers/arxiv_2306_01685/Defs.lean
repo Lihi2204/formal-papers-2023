@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Mozaffari, Sikan Li, Zhao Zhang,
    Maryam Mehri Dehnavi, "MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using Rank-1
-   Updates", arXiv:2306.01685 (v1), https://arxiv.org/abs/2306.01685. Original paper copyright
+   Updates", arXiv:2306.01685 (v2), https://arxiv.org/abs/2306.01685. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 # MKOR Definitions, Kronecker Preconditioning, and Sherman–Morrison–Woodbury Identities
 
 Core operators and exact algebraic derivations for *MKOR: Momentum-Enabled Kronecker-Factor-Based
-Optimizer Using Rank-1 Updates* (`arXiv:2306.01685v1`), formalized under standard Lean axioms inside
+Optimizer Using Rank-1 Updates* (`arXiv:2306.01685v2`), formalized under standard Lean axioms inside
 `namespace Papers.arxiv_2306_01685` on canonical `Matrix` carriers:
 
 1. **Natural Gradient Descent and KFAC (`src/background.tex`, `src/appendix.tex` §8.3)**:
@@ -75,7 +75,7 @@ Optimizer Using Rank-1 Updates* (`arXiv:2306.01685v1`), formalized under standar
 
 ## Source correspondence
 
-Formalizes `arXiv:2306.01685v1`:
+Formalizes `arXiv:2306.01685v2`:
 * `src/background.tex` `\label{eq:ngd}`, `\label{eq:right_factor_momentum}`
 * `src/formulation.tex` `\label{alg:mkor}`,
   `\label{eq:rank1_right_factor_inversion}`

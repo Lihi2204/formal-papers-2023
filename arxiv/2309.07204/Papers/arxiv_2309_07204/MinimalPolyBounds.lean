@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Koymans, Jesse Thorner, "Bounds for
-   moments of $$\ell $$-torsion in class groups", arXiv:2309.07204,
-   https://arxiv.org/abs/2309.07204, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   moments of $\ell$-torsion in class groups", arXiv:2309.07204v1,
+   https://arxiv.org/abs/2309.07204v1, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
+   paper copyright © 2023–2024 Peter Koymans, Jesse Thorner, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import TauCeti.RingTheory.RamificationInertia.Bijective
 /-!
 # Minimal Polynomial Properties for Relative Degree-One Power Generators
 
-This module formalizes Subsection 4.2 (`\label{lMinimal}`, Lemma 4.7) of Koymans and Thorner,
+This module formalizes Subsection 4.2 (Lemma 4.7) of Koymans and Thorner,
 *Bounds for moments of $\ell$-torsion in class groups*
 (`TorsionV7.tex`).
 
@@ -50,19 +50,18 @@ This module formalizes Subsection 4.2 (`\label{lMinimal}`, Lemma 4.7) of Koymans
   $\mathfrak{p}_2^\ell \subseteq \mathrm{denIdeal}_k(a_i)$ via the decomposition group of a prime
   above $\mathfrak{P}_2$ in the Galois closure.
 - `Papers.arxiv_2309_07204.minpoly_properties_of_relDegOne_pow`:
-  bundled statement of Lemma 4.7 (`\label{lMinimal}`).
+  bundled statement of Lemma 4.7.
 
 ## Source correspondence
 
-- `TorsionV7.tex`, Section 4.2, Lemma 4.7 (`\label{lMinimal}`,
-  lines 491–514):
+- `TorsionV7.tex`, Section 4.2, Lemma 4.7 (lines 491–514):
   `adjoin_eq_top_of_spanSingleton_eq_relDegOne_pow`, `mulHeight₁_coeff_minpoly_le`,
   `spanSingleton_coeff_zero_minpoly_eq_pow`, `valuation_coeff_minpoly_le_one_of_ne_under`,
   `pow_under_le_denIdeal_coeff_minpoly`, `minpoly_properties_of_relDegOne_pow`.
 
 ## Formalization notes
 
-None in Lemma 4.7 (`\label{lMinimal}`). For the denominator divisibility needed in Lemma 4.1
+None in Lemma 4.7. For the denominator divisibility needed in Lemma 4.1
 (line 525), we sharpen part (d) to $\mathfrak{p}_2^\ell \subseteq \mathrm{denIdeal}_k(a_i)$ by
 observing that $e(\mathfrak{P}_2/\mathfrak{p}_2) = f(\mathfrak{P}_2/\mathfrak{p}_2) = 1$ forces
 the decomposition group of a prime $w_0 \mid \mathfrak{P}_2$ in the Galois closure $L/k$ to lie in
@@ -77,7 +76,7 @@ open scoped NumberField Pointwise WithZero nonZeroDivisors
 
 namespace Papers.arxiv_2309_07204
 
-/-! ### 1. Minimal polynomial properties (`\label{lMinimal}`, Lemma 4.7) -/
+/-! ### 1. Minimal polynomial properties (Lemma 4.7) -/
 
 section MinimalPolynomial
 
@@ -212,7 +211,7 @@ private lemma exists_algEquiv_apply_eq_of_minpoly_eq {k L : Type*} [Field k] [Fi
   rw [hgen] at hlift
   simpa [pbx, pby] using hlift
 
-/-- **Lemma 4.7(a) (`\label{lMinimal}`)**: If `α : K` generates `(𝔓₁ * 𝔓₂⁻¹) ^ ℓ` for distinct
+/-- **Lemma 4.7(a)**: If `α : K` generates `(𝔓₁ * 𝔓₂⁻¹) ^ ℓ` for distinct
 relative degree-one primes `𝔓₁, 𝔓₂ ∈ NumberField.relDegOnePrimeSet k K` and `1 ≤ ℓ`, then
 `K = k(α)` and `(minpoly k α).natDegree = Module.finrank k K`. -/
 theorem adjoin_eq_top_of_spanSingleton_eq_relDegOne_pow {k K : Type*} [Field k] [NumberField k]
@@ -352,7 +351,7 @@ private lemma mulHeight_prod_X_sub_C_le {L : Type*} [Field L] [NumberField L]
       _ = ((2 : ℝ) ^ Module.finrank ℚ L * ((2 : ℝ) ^ Module.finrank ℚ L) ^ t.card) *
             (Height.mulHeight₁ r * (t.map Height.mulHeight₁).prod) := by ring
 
-/-- **Lemma 4.7(b) (`\label{lMinimal}`)**: If `K = k(α)`, then every coefficient of `minpoly k α`
+/-- **Lemma 4.7(b)**: If `K = k(α)`, then every coefficient of `minpoly k α`
 satisfies
 `Height.mulHeight₁ ((minpoly k α).coeff i) ≤ 2 ^ ([K : k] * [k : ℚ]) * Height.mulHeight₁ α`. -/
 theorem mulHeight₁_coeff_minpoly_le {k K : Type*} [Field k] [NumberField k]
@@ -460,7 +459,7 @@ theorem mulHeight₁_coeff_minpoly_le {k K : Type*} [Field k] [NumberField k]
     rw [h0, Height.mulHeight₁_zero]
     exact (Polynomial.one_le_mulHeight f).trans hf_ht
 
-/-- **Lemma 4.7(c) (`\label{lMinimal}`)**: Under the prime-quotient hypothesis
+/-- **Lemma 4.7(c)**: Under the prime-quotient hypothesis
 `α 𝓞 K = (𝔓₁ 𝔓₂⁻¹) ^ ℓ` with distinct `𝔓₁, 𝔓₂ ∈ NumberField.relDegOnePrimeSet k K` and `1 ≤ ℓ`,
 the constant term `(minpoly k α).coeff 0` generates the fractional ideal
 `((𝔓₁ ∩ 𝓞 k) * (𝔓₂ ∩ 𝓞 k)⁻¹) ^ ℓ`. -/
@@ -1020,7 +1019,7 @@ private lemma valuation_coeff_minpoly_le {k K : Type*} [Field k] [NumberField k]
   have _ : IsGalois k L := ⟨⟩
   exact valuation_coeff_minpoly_le_of_isGalois (L := L) hℓ h𝔓₂ hne hα i v
 
-/-- **Lemma 4.7(d)(i) (`\label{lMinimal}`)**: Every coefficient of `minpoly k α` is integral at
+/-- **Lemma 4.7(d)(i)**: Every coefficient of `minpoly k α` is integral at
 every finite place `v` of `𝓞 k` not lying below `𝔓₂`. -/
 theorem valuation_coeff_minpoly_le_one_of_ne_under {k K : Type*} [Field k] [NumberField k]
     [Field K] [NumberField K] [Algebra k K] {ℓ : ℕ} (hℓ : 1 ≤ ℓ) {α : K}
@@ -1035,7 +1034,7 @@ theorem valuation_coeff_minpoly_le_one_of_ne_under {k K : Type*} [Field k] [Numb
   have h := valuation_coeff_minpoly_le hℓ h𝔓₂ hne hα i v
   simpa [hv] using h
 
-/-- **Lemma 4.7(d)(ii) (`\label{lMinimal}` / denominator divisibility in Lemma 4.1)**: For every
+/-- **Lemma 4.7(d)(ii) (denominator divisibility in Lemma 4.1)**: For every
 coefficient `(minpoly k α).coeff i`, `(𝔓₂ ∩ 𝓞 k) ^ ℓ ≤ Algebra.denIdeal k ((minpoly k α).coeff i)`.
 -/
 theorem pow_under_le_denIdeal_coeff_minpoly {k K : Type*} [Field k] [NumberField k]
@@ -1069,7 +1068,7 @@ theorem pow_under_le_denIdeal_coeff_minpoly {k K : Type*} [Field k] [NumberField
   obtain ⟨s, hs⟩ := HeightOneSpectrum.mem_integers_of_valuation_le_one k _ hall
   exact ⟨s, hs.symm⟩
 
-/-- **Bundled Lemma 4.7 (`\label{lMinimal}`)**: Combines primitivity, coefficient height bounds,
+/-- **Bundled Lemma 4.7**: Combines primitivity, coefficient height bounds,
 the constant-term `ℓ`-th power ideal factorization, integrality away from `𝔓₂ ∩ 𝓞 k`, and the
 sharp denominator ideal containment `(𝔓₂ ∩ 𝓞 k) ^ ℓ ≤ Algebra.denIdeal k ((minpoly k α).coeff i)`.
 -/

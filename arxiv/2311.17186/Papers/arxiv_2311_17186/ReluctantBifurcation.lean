@@ -42,7 +42,7 @@ theorem (Theorem 4.2) together with its partial-core generalization
 stability dichotomy (Remark 2), and cubic $O(\lambda^3)$ reluctant splitting for three-node
 linear-order cores (Example 4.3) with concrete hypernetwork non-vacuity instantiations from
 Section 4 of Sören von der Gracht, Eddie Nijholt, and Bob Rink, *Higher order interactions lead to
-"reluctant" synchrony breaking* (`arXiv:2311.17186v2`), under standard Lean axioms.
+"reluctant" synchrony breaking* (`arXiv:2311.17186v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -88,7 +88,7 @@ Section 4 of Sören von der Gracht, Eddie Nijholt, and Bob Rink, *Higher order i
 ## Formalization Notes
 
 - **Generic auxiliary component exponent $\tilde{p}$ vs. $\hat{p}$ in Theorem 4.2
-  (`arXiv:2311.17186v2`, lines 508–511 and 660–662)**:
+  (`arXiv:2311.17186v3`, lines 508–511 and 660–662)**:
   Theorem 4.2 states $y_0(\lambda), y_1(\lambda) \sim \lambda^{\hat{p}}$ with
   $\hat{p} = \min(\min_i s_i, 1)$ (`Hypernetwork.paperHatOrder`). When $\min_i s_i < 1$ and the
   leading core sum $\sum_{i=0}^k x_i(\lambda)$ cancels at order $\min_i s_i$ — as occurs on the

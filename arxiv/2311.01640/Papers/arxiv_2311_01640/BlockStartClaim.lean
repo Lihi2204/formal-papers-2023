@@ -21,7 +21,7 @@ Formalization of internal block-start offsets, the bracket-and-factor sequence
 `(a_0, ..., a_{s-1})`, and the exact cardinality and signed-sum identities for $A$-distinguished
 ordered chain forests with prescribed block-start positions from Section 2 of Danai Deligeorgaki,
 Daniel McGinnis, and Andrés R. Vindas-Meléndez, *"Ehrhart Bounds for Panhandle and Paving Matroids
-through Enumeration of Chain Forests"* (`arXiv:2311.01640v2`), proved under standard Lean axioms.
+through Enumeration of Chain Forests"* (`arXiv:2311.01640v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ through Enumeration of Chain Forests"* (`arXiv:2311.01640v2`), proved under stan
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - Lines 780–836 (Claim inside `\label{prop:i-interpretation}` and bracket-sequence construction):
   `internalBlockStarts`, `BracketEntry`, `bracketSeq`, `blockStartsOfFactors`,

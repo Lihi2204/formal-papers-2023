@@ -489,13 +489,6 @@ theorem hypercubeStepProb_symm (t : ℝ) (b₁ b₂ : Bool) :
     hypercubeStepProb t b₁ b₂ = hypercubeStepProb t b₂ b₁ := by
   cases b₁ <;> cases b₂ <;> simp [hypercubeStepProb_def]
 
-/-- Nonnegativity of `hypercubeStepProb t b₁ b₂` for `0 ≤ t`. -/
-theorem hypercubeStepProb_nonneg {t : ℝ} (ht : 0 ≤ t) (b₁ b₂ : Bool) :
-    0 ≤ hypercubeStepProb t b₁ b₂ := by
-  have hexp_pos : 0 < Real.exp (-2 * t) := Real.exp_pos _
-  have hexp_le : Real.exp (-2 * t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
-  rw [hypercubeStepProb_def]; split_ifs <;> linarith
-
 /-- Strict positivity of `hypercubeStepProb t b₁ b₂` for `0 < t`. -/
 theorem hypercubeStepProb_pos {t : ℝ} (ht : 0 < t) (b₁ b₂ : Bool) :
     0 < hypercubeStepProb t b₁ b₂ := by
@@ -508,6 +501,13 @@ theorem hypercubeStepProb_pos {t : ℝ} (ht : 0 < t) (b₁ b₂ : Bool) :
 theorem hypercubeStepProb_zero (b₁ b₂ : Bool) :
     hypercubeStepProb 0 b₁ b₂ = if b₁ = b₂ then 1 else 0 := by
   rw [hypercubeStepProb_def]; split_ifs <;> norm_num
+
+/-- Nonnegativity of `hypercubeStepProb t b₁ b₂` for `0 ≤ t`. -/
+theorem hypercubeStepProb_nonneg {t : ℝ} (ht : 0 ≤ t) (b₁ b₂ : Bool) :
+    0 ≤ hypercubeStepProb t b₁ b₂ := by
+  rcases eq_or_lt_of_le ht with rfl | ht_pos
+  · rw [hypercubeStepProb_zero]; split_ifs <;> norm_num
+  · exact (hypercubeStepProb_pos ht_pos b₁ b₂).le
 
 /-- Row sum of `hypercubeStepProb` equals `1`. -/
 theorem sum_hypercubeStepProb_right (t : ℝ) (b₁ : Bool) :
@@ -1435,5 +1435,64 @@ theorem hypercube_modified_log_sobolev (N : ℕ) (ν : Measure (Fin N → Bool))
   refine le_of_tendsto_of_tendsto tendsto_const_nhds hrhs ?_
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   exact klDiv_le_klDiv_hypercubeFlow_add_fisherInfo N ν hpos ht
+
+/-- Extended-nonnegative discrete (modified) Fisher information `I(ν | μ)` on `Fin N → Bool`,
+equal to `ENNReal.ofReal (hypercubeFisherInfo N ν)` when `ν` has full support and `⊤` otherwise.
+-/
+@[expose] noncomputable def hypercubeFisherInfoENNReal (N : ℕ)
+    (ν : Measure (Fin N → Bool)) : ℝ≥0∞ := by
+  classical
+  exact if ∀ x : Fin N → Bool, 0 < ν.real {x} then
+    ENNReal.ofReal (hypercubeFisherInfo N ν) else ⊤
+
+/-- Definitional unfolding of `hypercubeFisherInfoENNReal`. -/
+theorem hypercubeFisherInfoENNReal_def (N : ℕ) (ν : Measure (Fin N → Bool)) :
+    hypercubeFisherInfoENNReal N ν = by
+      classical
+      exact if ∀ x : Fin N → Bool, 0 < ν.real {x} then
+        ENNReal.ofReal (hypercubeFisherInfo N ν) else ⊤ := rfl
+
+/-- On strictly positive measures, `hypercubeFisherInfoENNReal` equals
+`ENNReal.ofReal (hypercubeFisherInfo N ν)`. -/
+theorem hypercubeFisherInfoENNReal_of_pos (N : ℕ) (ν : Measure (Fin N → Bool))
+    (hpos : ∀ x : Fin N → Bool, 0 < ν.real {x}) :
+    hypercubeFisherInfoENNReal N ν = ENNReal.ofReal (hypercubeFisherInfo N ν) := by
+  classical
+  rw [hypercubeFisherInfoENNReal_def]
+  simp [hpos]
+
+/-- `hypercubeFisherInfoENNReal N ν = ⊤` if and only if `ν` does not have full support. -/
+theorem hypercubeFisherInfoENNReal_eq_top_iff (N : ℕ) (ν : Measure (Fin N → Bool)) :
+    hypercubeFisherInfoENNReal N ν = ⊤ ↔ ∃ x : Fin N → Bool, ¬ 0 < ν.real {x} := by
+  classical
+  rw [hypercubeFisherInfoENNReal_def]
+  by_cases h : ∀ x : Fin N → Bool, 0 < ν.real {x}
+  · simp [h]
+  · simp only [h, ↓reduceIte, true_iff]; exact not_forall.mp h
+
+/-- The uniform measure on the hypercube has zero extended-nonnegative Fisher information. -/
+@[simp]
+theorem hypercubeFisherInfoENNReal_uniform (N : ℕ) :
+    hypercubeFisherInfoENNReal N (hypercubeUniformMeasure N) = 0 := by
+  have hpos : ∀ x : Fin N → Bool, 0 < (hypercubeUniformMeasure N).real {x} := fun x ↦ by
+    rw [hypercubeUniformMeasure_real_singleton]; positivity
+  rw [hypercubeFisherInfoENNReal_of_pos N _ hpos, hypercubeFisherInfo_uniform, ENNReal.ofReal_zero]
+
+/-- Extended-nonnegative Fisher information decay along the hypercube flow for `0 ≤ t`. -/
+theorem hypercubeFisherInfoENNReal_flow_le (N : ℕ) (ν : Measure (Fin N → Bool))
+    [IsProbabilityMeasure ν] {t : ℝ} (ht : 0 ≤ t) :
+    hypercubeFisherInfoENNReal N (hypercubeFlow N t ν) ≤
+      ENNReal.ofReal (Real.exp (-2 * t)) * hypercubeFisherInfoENNReal N ν := by
+  by_cases hpos : ∀ x : Fin N → Bool, 0 < ν.real {x}
+  · have hpos_t : ∀ x : Fin N → Bool, 0 < (hypercubeFlow N t ν).real {x} := by
+      rcases eq_or_lt_of_le ht with rfl | ht_pos
+      · simpa [hypercubeFlow_zero] using hpos
+      · exact hypercubeFlow_real_singleton_pos N ht_pos ν
+    rw [hypercubeFisherInfoENNReal_of_pos N _ hpos_t, hypercubeFisherInfoENNReal_of_pos N _ hpos,
+      ← ENNReal.ofReal_mul (Real.exp_nonneg _)]
+    exact ENNReal.ofReal_le_ofReal (hypercubeFisherInfo_flow_le N ν hpos ht)
+  · rw [(hypercubeFisherInfoENNReal_eq_top_iff N ν).mpr (not_forall.mp hpos),
+      ENNReal.mul_top (ENNReal.ofReal_ne_zero_iff.2 (Real.exp_pos _))]
+    exact le_top
 
 end Papers.arxiv_2312_01368

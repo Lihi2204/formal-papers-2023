@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Sun, "Some Ramsey-type results",
-   arXiv:2305.01909 (v1), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
+   arXiv:2305.01909 (v2), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ public import Papers.arxiv_2305_01909.Defs
 # Special Graph Constructions, Forbidden Families, and Maximum-Degree Characterization
 
 Defines the Figure 1 graph $T_n$ (`splitApexGraph`), the canonical forbidden-subgraph families of
-`arXiv:2305.01909v1`, their monotonicity properties, and the maximum-degree characterization
+`arXiv:2305.01909v2`, their monotonicity properties, and the maximum-degree characterization
 (`bounded_maxDegree_iff`).
 
 ## Main declarations
@@ -34,7 +34,7 @@ Defines the Figure 1 graph $T_n$ (`splitApexGraph`), the canonical forbidden-sub
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2305.01909v1`):
+Corresponds to `main.tex` (`arXiv:2305.01909v2`):
 - `main.tex:76-181`: special graph constructions $K_{1,n}^*$, $K_n^*$, $CK_n$,
   $T_n$ (`splitApexGraph`), and $K_n^n$.
 - `main.tex:187-252, 490-529`: forbidden-subgraph families for bounded vertex-parameter counts.

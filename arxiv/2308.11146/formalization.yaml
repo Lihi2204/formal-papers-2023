@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2308.11146"
     source_category: "arxiv"
     arxiv: "2308.11146"
+    arxiv_version: "v2"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); bundled main.tex dated February 11, 2024 (authors: Adrian Dumitrescu, Andrzej Lingas)."
 

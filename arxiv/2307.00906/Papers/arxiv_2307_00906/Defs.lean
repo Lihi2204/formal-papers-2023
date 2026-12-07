@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giacomo Albi, Elisa Calzola, Giacomo
    Dimarco, "A data-driven kinetic model for opinion dynamics with social network contacts",
-   arXiv:2307.00906 (v1), https://arxiv.org/abs/2307.00906, DOI:
+   arXiv:2307.00906 (v2), https://arxiv.org/abs/2307.00906, DOI:
    https://doi.org/10.1017/S0956792524000068. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ public import TauCeti.Probability.Process.EmpiricalMeasure
 
 Core mathematical definitions and operators for Giacomo Albi, Elisa Calzola, and Giacomo Dimarco,
 *"A data-driven kinetic model for opinion dynamics with social network contacts"*,
-`arXiv:2307.00906v1` (*Eur. J. Appl. Math.* 36 (2025), 264–290).
+`arXiv:2307.00906v2` (*Eur. J. Appl. Math.* 36 (2025), 264–290).
 
 ## Main declarations
 

@@ -95,7 +95,6 @@ section PosHomProblems
 def IsStarShapedAtZero (𝕂 : Type*) [RCLike 𝕂] {ℱ : Type*} [SMul 𝕂 ℱ] (F : Set ℱ) : Prop :=
   ∀ f ∈ F, ∀ r : ℝ, 0 ≤ r → r ≤ 1 → (r : 𝕂) • f ∈ F
 
-@[simp]
 theorem isStarShapedAtZero_iff (𝕂 : Type*) [RCLike 𝕂] {ℱ : Type*} [SMul 𝕂 ℱ] (F : Set ℱ) :
     IsStarShapedAtZero 𝕂 F ↔ ∀ f ∈ F, ∀ r : ℝ, 0 ≤ r → r ≤ 1 → (r : 𝕂) • f ∈ F :=
   Iff.rfl
@@ -125,7 +124,6 @@ def IsPosHomProblem (𝕂 : Type*) [RCLike 𝕂] {ℱ 𝒢 : Type*} [AddCommGrou
     [AddCommGroup 𝒢] [Module 𝕂 𝒢] (S : ℱ → 𝒢) (F : Set ℱ) (Λ : Set (ℱ → 𝕂)) : Prop :=
   F.Nonempty ∧ IsStarShapedAtZero 𝕂 F ∧ IsPosHomogeneous 𝕂 S ∧ ∀ L ∈ Λ, IsPosHomogeneous 𝕂 L
 
-@[simp]
 theorem isPosHomProblem_iff (𝕂 : Type*) [RCLike 𝕂] {ℱ 𝒢 : Type*} [AddCommGroup ℱ] [Module 𝕂 ℱ]
     [AddCommGroup 𝒢] [Module 𝕂 𝒢] (S : ℱ → 𝒢) (F : Set ℱ) (Λ : Set (ℱ → 𝕂)) :
     IsPosHomProblem 𝕂 S F Λ ↔
@@ -180,7 +178,9 @@ theorem minPosHomErr_def {𝕂 ℱ 𝒢 : Type*} [RCLike 𝕂] [SMul 𝕂 ℱ] [
     (n : ℕ) (S : ℱ → 𝒢) (F : Set ℱ) (Λ : Set (ℱ → 𝕂)) :
     minPosHomErr n S F Λ =
       ⨅ (A : Alg n 𝕂 ℱ 𝒢 Λ) (_ : IsPosHomogeneous 𝕂 A.eval), worstCaseErr A.eval S F := by
-  rw [minPosHomErr]
+  calc minPosHomErr n S F Λ
+      = ⨅ (A : Alg n 𝕂 ℱ 𝒢 Λ) (_ : IsPosHomogeneous 𝕂 A.eval), worstCaseErr A.eval S F := by
+        rw [minPosHomErr]
 
 theorem minErr_le_minPosHomErr {𝕂 ℱ 𝒢 : Type*} [RCLike 𝕂] [SMul 𝕂 ℱ] [NormedAddCommGroup 𝒢]
     [SMul 𝕂 𝒢] (n : ℕ) (S : ℱ → 𝒢) (F : Set ℱ) (Λ : Set (ℱ → 𝕂)) :
@@ -281,7 +281,6 @@ theorem monotoneHolderSet_def (α : ℝ) :
         Monotone f ∧ ∀ x y : Set.Icc (0 : ℝ) 1, |f x - f y| ≤ |x.1 - y.1| ^ α } := by
   rw [monotoneHolderSet]
 
-@[simp]
 theorem mem_monotoneHolderSet_iff {α : ℝ} {f : C(Set.Icc (0 : ℝ) 1, ℝ)} :
     f ∈ monotoneHolderSet α ↔
       Monotone f ∧ ∀ x y : Set.Icc (0 : ℝ) 1, |f x - f y| ≤ |x.1 - y.1| ^ α := by
@@ -1320,7 +1319,6 @@ def IsMeasurableRanAlg {Ω 𝕂 ℱ 𝒢 : Type*} [MeasurableSpace Ω] (P : Meas
     (A : Ω → Alg n 𝕂 ℱ 𝒢 Λ) (S : ℱ → 𝒢) (F : Set ℱ) : Prop :=
   ∀ f ∈ F, AEMeasurable (fun ω ↦ ‖S f - (A ω).eval f‖ₑ) P
 
-@[simp]
 theorem isMeasurableRanAlg_iff {Ω 𝕂 ℱ 𝒢 : Type*} [MeasurableSpace Ω] (P : Measure Ω) {n : ℕ}
     {Λ : Set (ℱ → 𝕂)} [NormedAddCommGroup 𝒢]
     (A : Ω → Alg n 𝕂 ℱ 𝒢 Λ) (S : ℱ → 𝒢) (F : Set ℱ) :

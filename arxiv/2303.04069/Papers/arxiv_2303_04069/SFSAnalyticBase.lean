@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 This module defines the single-ancestral-resistant contributions `P(N, i)` (`resistantSingleTerm`)
 and `Q(N, i)` (`sensitiveSingleTerm`) to the expected resistant- and sensitive-origin site
-frequency spectra (`arXiv:2303.04069v1`, `2023-03-07`), and proves their fixed-frequency,
+frequency spectra (`arXiv:2303.04069v2`, `2023-03-07`), and proves their fixed-frequency,
 large-point, and large-interval asymptotic limits as `N → ∞` via Fubini exchange, geometric-tail
 summation, and dominated convergence under standard Lean axioms.
 

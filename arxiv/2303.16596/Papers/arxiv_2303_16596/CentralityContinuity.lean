@@ -36,8 +36,8 @@ Manish Pandey, *Connectivity of random graphs after centrality-based vertex remo
 
 ## Source correspondence
 
-- `new.tex` (`arXiv:2303.16596v1`): Definition of $G(R, r)$
-  (lines 149--152) and Section `\label{sec-proofs-LC}` (lines 535--620).
+- `new.tex` (`arXiv:2303.16596v1`): Definition A.4 of $G(R, r)$
+  (lines 149--152) and Appendix B (lines 535--620).
 -/
 
 public section
@@ -211,8 +211,8 @@ def killedGraph {α : Type u} {β : Type v} {N : ℕ} (G : Graph α β)
 
 theorem killedGraph_def {α : Type u} {β : Type v} {N : ℕ} (G : Graph α β)
     (R : StrictlyLocalCentrality.{u, v} N) (r : ℝ) :
-    killedGraph G R r = G.deleteVerts {v | r < R.eval G v} := by
-  unfold killedGraph; rfl
+    killedGraph G R r = G.deleteVerts {v | r < R.eval G v} :=
+  (fun _ ↦ by unfold killedGraph; rfl) R
 
 theorem killedGraph_isLocallyFinite {α : Type u} {β : Type v} {N : ℕ} {G : Graph α β}
     (hG : G.IsLocallyFinite) (R : StrictlyLocalCentrality.{u, v} N) (r : ℝ) :
@@ -221,12 +221,12 @@ theorem killedGraph_isLocallyFinite {α : Type u} {β : Type v} {N : ℕ} {G : G
 theorem vertexSet_killedGraph {α : Type u} {β : Type v} {N : ℕ} (G : Graph α β)
     (R : StrictlyLocalCentrality.{u, v} N) (r : ℝ) :
     V(killedGraph G R r) = {v ∈ V(G) | R.eval G v ≤ r} := by
-  ext v; simp [killedGraph_def, not_lt]
+  ext v; simp [killedGraph_def G R r, not_lt]
 
 @[simp] theorem mem_vertexSet_killedGraph {α : Type u} {β : Type v} {N : ℕ} (G : Graph α β)
     (R : StrictlyLocalCentrality.{u, v} N) (r : ℝ) (v : α) :
     v ∈ V(killedGraph G R r) ↔ v ∈ V(G) ∧ R.eval G v ≤ r := by
-  rw [vertexSet_killedGraph]; rfl
+  rw [vertexSet_killedGraph G R r]; rfl
 
 theorem killedGraph_isInducedSubgraph {α : Type u} {β : Type v} {N : ℕ}
     (G : Graph α β) (R : StrictlyLocalCentrality.{u, v} N) (r : ℝ) : killedGraph G R r ≤i G :=
@@ -682,8 +682,8 @@ noncomputable def killedClassOpt {N : ℕ} (R : StrictlyLocalCentrality.{u, v} N
 
 theorem killedClassOpt_def {N : ℕ} (R : StrictlyLocalCentrality.{u, v} N) (r : ℝ) :
     killedClassOpt R r =
-      fun x ↦ if R.evalClassUniv x ≤ r then some (killedClassSurv R r x) else none := by
-  unfold killedClassOpt; rfl
+      fun x ↦ if R.evalClassUniv x ≤ r then some (killedClassSurv R r x) else none :=
+  (fun _ ↦ by unfold killedClassOpt; rfl) R
 
 private theorem continuous_ite_evalClassUniv {N : ℕ} (R : StrictlyLocalCentrality.{u, v} N)
     (r : ℝ) {α : Type*} [TopologicalSpace α] {f : RootedMultigraphClass → α}
@@ -718,13 +718,13 @@ noncomputable def pullbackKilledOptBCF {N : ℕ} (R : StrictlyLocalCentrality.{u
 theorem pullbackKilledOptBCF_def {N : ℕ} (R : StrictlyLocalCentrality.{u, v} N) (r : ℝ)
     (h : Option RootedMultigraphClass →ᵇ ℝ) :
     pullbackKilledOptBCF R r h =
-      h.compContinuous ⟨killedClassOpt R r, continuous_killedClassOpt R r⟩ := by
-  unfold pullbackKilledOptBCF; rfl
+      h.compContinuous ⟨killedClassOpt R r, continuous_killedClassOpt R r⟩ :=
+  (fun _ ↦ by unfold pullbackKilledOptBCF; rfl) R
 
 @[simp] theorem pullbackKilledOptBCF_apply {N : ℕ} (R : StrictlyLocalCentrality.{u, v} N)
     (r : ℝ) (h : Option RootedMultigraphClass →ᵇ ℝ) (x : RootedMultigraphClass) :
-    pullbackKilledOptBCF R r h x = h (killedClassOpt R r x) := by
-  unfold pullbackKilledOptBCF; rfl
+    pullbackKilledOptBCF R r h x = h (killedClassOpt R r x) :=
+  (fun _ ↦ by unfold pullbackKilledOptBCF; rfl) R
 
 /-- Zero-extended pullback of a bounded continuous function on `RootedMultigraphClass` along
 threshold vertex removal: `h (killedClassSurv R r x)` if `R.evalClassUniv x ≤ r`, `0` off. -/
@@ -743,14 +743,14 @@ noncomputable def pullbackKilledZeroBCF {N : ℕ} (R : StrictlyLocalCentrality.{
 theorem pullbackKilledZeroBCF_def {N : ℕ} (R : StrictlyLocalCentrality.{u, v} N) (r : ℝ)
     (h : RootedMultigraphClass →ᵇ ℝ) :
     (pullbackKilledZeroBCF R r h : RootedMultigraphClass → ℝ) =
-      fun x ↦ if R.evalClassUniv x ≤ r then h (killedClassSurv R r x) else 0 := by
-  unfold pullbackKilledZeroBCF; rfl
+      fun x ↦ if R.evalClassUniv x ≤ r then h (killedClassSurv R r x) else 0 :=
+  (fun _ ↦ by unfold pullbackKilledZeroBCF; rfl) R
 
 @[simp] theorem pullbackKilledZeroBCF_apply {N : ℕ} (R : StrictlyLocalCentrality.{u, v} N)
     (r : ℝ) (h : RootedMultigraphClass →ᵇ ℝ) (x : RootedMultigraphClass) :
     pullbackKilledZeroBCF R r h x =
-      if R.evalClassUniv x ≤ r then h (killedClassSurv R r x) else 0 := by
-  unfold pullbackKilledZeroBCF; rfl
+      if R.evalClassUniv x ≤ r then h (killedClassSurv R r x) else 0 :=
+  (fun _ ↦ by unfold pullbackKilledZeroBCF; rfl) R
 
 theorem pullbackKilledZeroBCF_eq_rootedComponentClass {N : ℕ}
     (R : StrictlyLocalCentrality.{u, v} N) (r : ℝ) (h : RootedMultigraphClass →ᵇ ℝ)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathanael Bosch, Philipp Hennig, Filip
    Tronarp, "Probabilistic Exponential Integrators", arXiv:2305.14978,
-   https://arxiv.org/abs/2305.14978v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.14978v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Matrix.Normed
 
 Complete formalization in Lean with standard axioms of the Bayesian ODE filtering and smoothing
 background in Bosch, Hennig, and Tronarp (*Probabilistic Exponential Integrators*,
-`arXiv:2305.14978v1`): block selection matrices on derivative-jet state spaces, the $q$-times
+`arXiv:2305.14978v2`): block selection matrices on derivative-jet state spaces, the $q$-times
 integrated Wiener process prior and its exact matrix exponential, linear time-invariant SDE
 discretization with genuine multivariate Gaussian transition laws and Markov kernels, the ODE
 information operator and its two-way exact solution characterization on jet curves, extended Kalman
@@ -81,7 +81,7 @@ correction, Rauch–Tung–Striebel backward smoothing, and rectangular covarian
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2305.14978v1`):
+- `paper.tex` (`arXiv:2305.14978v2`):
   - `\label{sec:background}`,
     `\label{eq:data-model}`: `selectMatrix`, `infoOperatorState`, `infoOperator`, `jetCurve`,
     `infoOperator_jetCurve_eq_zero_iff`.

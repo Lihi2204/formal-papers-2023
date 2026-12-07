@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Haak, "The free Eggert-operad and an
-   operadic description of groups", arXiv:2305.01854 (v1), https://arxiv.org/abs/2305.01854v1.
+   operadic description of groups", arXiv:2305.01854 (v2), https://arxiv.org/abs/2305.01854v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -20,7 +20,7 @@ agree (`(\equiv_{Z_{\mathrm{G}}}) = (\equiv_{Y_{\mathrm{G}}})`), and deduces the
 equality `\mathrm{GROUP}_0^{\mathrm{fp}} = \mathrm{op}\langle X_{\mathrm{G}} \mid Z_{\mathrm{G}}
 \rangle` under standard Lean axioms, following Subsection 4.2 (Definition 4.11, Lemma 4.12, and
 Proposition 4.13) of Roman Haak, *"The free Eggert-operad and an operadic description of groups"*
-(`arXiv:2305.01854v1`).
+(`arXiv:2305.01854v2`).
 
 ## Main declarations
 

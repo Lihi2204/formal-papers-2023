@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Defazio, Konstantin Mishchenko,
-   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v1),
+   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v5),
    https://arxiv.org/abs/2301.07733. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Order.Filter.AtTopBot.Basic
 
 Formalization of D-Adapted AdaGrad (`alg:dadapt-adagrad`), its asymptotic convergence rate
 (`thm:thm-adagrad`), and the coordinate-wise dual-averaging theory in Section 3 and Appendix C of
-`opt2022.tex` (`arXiv:2301.07733v1`), proved under standard Lean
+`opt2022.tex` (`arXiv:2301.07733v5`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -82,14 +82,14 @@ axioms.
 
 ## Formalization Notes
 
-- In `prop:gradient-bound-coord` (`opt2022.tex:1147`, `arXiv:2301.07733v1`), the coordinate bound
+- In `prop:gradient-bound-coord` (`opt2022.tex:1147`, `arXiv:2301.07733v5`), the coordinate bound
   is printed as one-sided `G ≥ g_{ij}` rather than two-sided `|g_{ij}| ≤ G` (equivalently
   `‖g_i‖_∞ ≤ G`). Under one-sided `g_{ij} ≤ G`, negative coordinates make `g_{ij}^2` arbitrarily
   large (`exists_counterexample_coord_bound_one_sided`); `coord_sum_sq_div_sqrt_le` proves the
   exact inequality under `|(g k).ofLp j| ≤ G` (consistent with `G_∞ = max_x ‖∇f(x)‖_∞` in
   `thm:thm-adagrad`).
 - In the final line of the proof of `thm:thm-adagrad` (`opt2022.tex:1279-1281`,
-  `arXiv:2301.07733v1`), `G_∞^2 + ∑_{k=0}^n g_{kj}^2 ≤ (n + 2) G_∞^2 ≤ 2 (n + 1) G_∞^2` introduces
+  `arXiv:2301.07733v5`), `G_∞^2 + ∑_{k=0}^n g_{kj}^2 ≤ (n + 2) G_∞^2 ≤ 2 (n + 1) G_∞^2` introduces
   a factor of `√2` in the explicit finite-`n` constant (`16 √2`), leaving the stated asymptotic
   `O(p G_∞ D_∞ / √(n + 1))` conclusion of `thm:thm-adagrad` unchanged.
 -/

@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2305_18929.DPClipDynamics
 
+import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
@@ -39,15 +40,14 @@ for `DP-Clip21-GD` (`arXiv:2305.18929v1`), formalized under standard Lean axioms
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`):
 
-* Appendix N.1 (`claim:diff_v_f_DPClip`, `claim:v_0_DPCLip`, `claim:v_k_DPCLip`,
-  `claim:stepsize_range_DPClip`): `dpClip21_norm_grad_sub_vel_le`,
+* Appendix N.1 (Claims N.1–N.4, lines 1849–1954): `dpClip21_norm_grad_sub_vel_le`,
   `dpClip21_norm_avgVel_zero_le`, `dpClip21_norm_avgVel_succ_le`,
   `dpClip21_norm_avgVel_le_of_pos`, `dpClip21_four_mul_LMax_mul_sqrt_le`,
   `dpClip21_four_mul_LMax_mul_sqrt_le_of_nu_pos`.
 
 ## Formalization Notes
 
-* In `\eqref{eq:stepsize_DP_clipped_EF21}` (lines 1796 and 1824 of `Clip21-neurIPS.tex`), the
+* In Theorem L.2, Equation (66) (lines 1796 and 1824 of `Clip21-neurIPS.tex`), the
   third stepsize bound `γ ≤ φ₀ / (B - τ / 2)^2` is implicit in `γ` because
   `φ₀ = F₀ + (2 * γ / η) * (1 / n) * ∑ i, ‖∇ f_i(x₀) - v₀^i‖^2`. When `F₀ = 0` and most client
   gradients vanish at `x₀` while two clients have active clipping (`n = 10`, `τ = 1`, `B = 2`),
@@ -55,7 +55,7 @@ From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`):
   `ζ` (`not_exists_pos_stepsize_dpClip21_literal`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

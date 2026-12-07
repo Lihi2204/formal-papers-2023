@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -24,10 +24,10 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Convex Envelope Regularity, Coercivity, and Annulus Barriers (`arXiv:2303.06265v1`)
+# Convex Envelope Regularity, Coercivity, and Annulus Barriers (`arXiv:2303.06265v2`)
 
 This file establishes four foundational analytic and geometric ingredients for Section 7 of
-Azagra–Cappello–Hajłasz (`arXiv:2303.06265v1`):
+Azagra–Cappello–Hajłasz (`arXiv:2303.06265v2`):
 
 1. **Convex-envelope regularity**: preservation of local quadratic symmetric second-difference
    bounds under taking the convex envelope of a continuous coercive function on $\mathbb{R}^n$,
@@ -76,7 +76,7 @@ Azagra–Cappello–Hajłasz (`arXiv:2303.06265v1`):
 
 ## Source correspondence
 
-Formalized from `main.tex` (`arXiv:2303.06265v1`):
+Formalized from `main.tex` (`arXiv:2303.06265v2`):
 * Lemma `\label{regularity of convex envelope}` (Section 7, lines 840–855):
   `Papers.arxiv_2303_06265.isC11LocOn_convexEnvelope_and_second_diff`.
 * Essential coercivity equivalence (Section 1, line 261):

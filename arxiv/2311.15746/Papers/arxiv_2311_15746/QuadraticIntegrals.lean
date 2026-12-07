@@ -69,7 +69,7 @@ $F_1^2 + F_2^2 = 2 H F_3 + k^2$, and Cartesian trajectory conservation.
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`):
-- `\label{PropSecondOrder}` & `\label{EqIntegralRelation}`: `differentiableAt_firstIntegralF1`,
+- Theorem 3.3 & Eq. (3.2): `differentiableAt_firstIntegralF1`,
   `differentiableAt_firstIntegralF2`, `differentiableAt_firstIntegralF3`,
   `keplerIntegralLieDeriv_firstIntegralF1`, `keplerIntegralLieDeriv_firstIntegralF2`,
   `keplerIntegralLieDeriv_firstIntegralF3`, `firstIntegralF1_const_on_trajectory`,
@@ -86,7 +86,7 @@ From `heisenberg-motion.tex` (`arXiv:2311.15746`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
@@ -147,12 +147,12 @@ section QuadraticFirstIntegrals
 /-- Cylindrical Korányi-norm fourth-power denominator `r^4 + 16 z^2` on phase space `Fin 5 → ℝ`. -/
 noncomputable def cylDenom (u : Fin 5 → ℝ) : ℝ := (u 0) ^ 4 + 16 * (u 2) ^ 2
 
-lemma cylDenom_def (u : Fin 5 → ℝ) : cylDenom u = (u 0) ^ 4 + 16 * (u 2) ^ 2 := rfl
+lemma cylDenom_def (u : Fin 5 → ℝ) : cylDenom u = (u 0) ^ 4 + 16 * (u 2) ^ 2 := by rfl
 
 /-- Cylindrical Korányi-norm square root `√(r^4 + 16 z^2)` on phase space `Fin 5 → ℝ`. -/
 noncomputable def cylSqrt (u : Fin 5 → ℝ) : ℝ := √(cylDenom u)
 
-lemma cylSqrt_def (u : Fin 5 → ℝ) : cylSqrt u = √(cylDenom u) := rfl
+lemma cylSqrt_def (u : Fin 5 → ℝ) : cylSqrt u = √(cylDenom u) := by rfl
 
 /-- Positivity of `cylDenom u` whenever `u 0 ≠ 0`. -/
 lemma cylDenom_pos {u : Fin 5 → ℝ} (hu : u 0 ≠ 0) : 0 < cylDenom u := by
@@ -164,7 +164,7 @@ noncomputable def cylAuxA (u : Fin 5 → ℝ) : ℝ :=
   u 3 * u 4 * u 0 - 2 * (u 3) ^ 2 * u 2 + 2 * (u 4) ^ 2 * u 2 / (u 0) ^ 2
 
 lemma cylAuxA_def (u : Fin 5 → ℝ) :
-    cylAuxA u = u 3 * u 4 * u 0 - 2 * (u 3) ^ 2 * u 2 + 2 * (u 4) ^ 2 * u 2 / (u 0) ^ 2 := rfl
+    cylAuxA u = u 3 * u 4 * u 0 - 2 * (u 3) ^ 2 * u 2 + 2 * (u 4) ^ 2 * u 2 / (u 0) ^ 2 := by rfl
 
 /-- Coefficient `4 p_R p_S z / r - p_S^2 + k r^2 / √(r^4 + 16 z^2)` multiplying `sin(2θ)` in `F₁`
 and `cos(2θ)` in `F₂`. -/
@@ -172,7 +172,7 @@ noncomputable def cylAuxB (k : ℝ) (u : Fin 5 → ℝ) : ℝ :=
   4 * u 3 * u 4 * u 2 / u 0 - (u 4) ^ 2 + k * (u 0) ^ 2 / cylSqrt u
 
 lemma cylAuxB_def (k : ℝ) (u : Fin 5 → ℝ) :
-    cylAuxB k u = 4 * u 3 * u 4 * u 2 / u 0 - (u 4) ^ 2 + k * (u 0) ^ 2 / cylSqrt u := rfl
+    cylAuxB k u = 4 * u 3 * u 4 * u 2 / u 0 - (u 4) ^ 2 + k * (u 0) ^ 2 / cylSqrt u := by rfl
 
 /-- Decomposition of `firstIntegralF1 k u` in terms of `cylAuxA u` and `cylAuxB k u`. -/
 lemma firstIntegralF1_eq_aux (k : ℝ) (u : Fin 5 → ℝ) :
@@ -413,7 +413,7 @@ noncomputable def cartFirstIntegralF1 (k : ℝ) (q : Fin 5 → ℝ) : ℝ :=
     2 * k * q 0 * q 1 / √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2)
 lemma cartFirstIntegralF1_def (k : ℝ) (q : Fin 5 → ℝ) : cartFirstIntegralF1 k q =
     -2 * q 2 * ((q 3) ^ 2 - (q 4) ^ 2) + (q 0 * q 4 - q 1 * q 3) * (q 0 * q 3 - q 1 * q 4) +
-      2 * k * q 0 * q 1 / √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2) := rfl
+      2 * k * q 0 * q 1 / √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2) := by rfl
 
 /-- Global Cartesian representation of the second quadratic integral `F₂`, smooth on
 `{q | cartPos q ≠ 0}` (including along the vertical axis `x = y = 0, z ≠ 0`). -/
@@ -422,7 +422,7 @@ noncomputable def cartFirstIntegralF2 (k : ℝ) (q : Fin 5 → ℝ) : ℝ :=
     k * ((q 0) ^ 2 - (q 1) ^ 2) / √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2)
 lemma cartFirstIntegralF2_def (k : ℝ) (q : Fin 5 → ℝ) : cartFirstIntegralF2 k q =
     4 * q 2 * q 3 * q 4 - (q 0 * q 4 - q 1 * q 3) * (q 0 * q 4 + q 1 * q 3) +
-      k * ((q 0) ^ 2 - (q 1) ^ 2) / √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2) := rfl
+      k * ((q 0) ^ 2 - (q 1) ^ 2) / √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2) := by rfl
 
 /-- Global Cartesian representation of the third quadratic integral `F₃`, smooth on
 `{q | cartPos q ≠ 0}` (including along the vertical axis `x = y = 0, z ≠ 0`). -/
@@ -433,7 +433,7 @@ noncomputable def cartFirstIntegralF3 (k : ℝ) (q : Fin 5 → ℝ) : ℝ :=
 lemma cartFirstIntegralF3_def (k : ℝ) (q : Fin 5 → ℝ) : cartFirstIntegralF3 k q =
     4 * (q 2) ^ 2 * ((q 3) ^ 2 + (q 4) ^ 2) - 4 * q 2 * (q 0 * q 3 + q 1 * q 4) *
       (q 0 * q 4 - q 1 * q 3) + ((q 0) ^ 2 + (q 1) ^ 2) * (q 0 * q 4 - q 1 * q 3) ^ 2 +
-      8 * k * (q 2) ^ 2 / √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2) := rfl
+      8 * k * (q 2) ^ 2 / √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2) := by rfl
 
 private lemma cylToCart_coord_identities {u : Fin 5 → ℝ} (hu : u 0 ≠ 0) :
     (cylToCart u 0) ^ 2 + (cylToCart u 1) ^ 2 = (u 0) ^ 2 ∧

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alaeddine Zahir, Khalide Jbilou, Ahmed
    Ratnani, "A low-rank non-convex norm method for multiview graph clustering", arXiv:2312.11157
-   (v1), https://arxiv.org/abs/2312.11157. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2312.11157. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ the Picard non-smoothness/zero-row safety and surrogate consistency remarks (Sec
 Algorithms 1 and 2 with adaptive penalty scheduling, objective descent guarantees, Stiefel
 feasibility preservation, and relative stopping criterion (Section 4.5, Algorithms 1 and 2)
 from Alaeddine Zahir, Khalide Jbilou, and Ahmed Ratnani, *"A low-rank non-convex norm method
-for multiview graph clustering"* (`arXiv:2312.11157v1`).
+for multiview graph clustering"* (`arXiv:2312.11157v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ for multiview graph clustering"* (`arXiv:2312.11157v1`).
 
 Corresponds to Section 3 (Eq. (6), lines 137–143), Section 4.4 (lines 230–233,
 246–251), and Section 4.5 (Algorithms 1 and 2, lines 281–321) of
-`Main.tex` (`arXiv:2312.11157v1`):
+`Main.tex` (`arXiv:2312.11157v2`):
 
 - Section 3 Eq. (6): `cglConsensusRowObjective`, `cglConsensusObjective`,
   `cglConsensusRowObjective_eq_sum_dist_add_gamma`, `cglConsensusRowObjective_isMin_of_minDist`.

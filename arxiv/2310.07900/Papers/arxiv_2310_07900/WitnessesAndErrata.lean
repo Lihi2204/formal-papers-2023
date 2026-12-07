@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruchira Ray, Marco Avella Medina, Cynthia
-   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v1),
+   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v2),
    https://arxiv.org/abs/2310.07900, DOI: https://doi.org/10.1109/Allerton58177.2023.10313460.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,51 +27,51 @@ import TauCeti.Probability.Distributions.Gaussian.Transforms
 
 Formalizes a concrete conjugate Gaussian location model on $\mathbb{R}^1$ jointly satisfying
 model regularity and Assumptions `(A0)`–`(A3)`, together with compiling counterexamples on
-canonical carriers for the three mathematical errata documented in
-`README.md#formalization-notes`.
+canonical carriers for the Eq. (6), Lemma 1, and Lemma 2 discrepancies documented in
+`README.md#formalization-notes` (with the `(A3)` counterexample in
+`AssumptionA3Counterexample.lean`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.07900».gaussianLocationModel`,
-  `Papers.«arxiv-2310.07900».gaussianLocationPrior`,
-  `Papers.«arxiv-2310.07900».gaussianLocationLaw`,
-  `Papers.«arxiv-2310.07900».gaussianLocationMLE`: the 1-dimensional Gaussian location model
+* `Papers.arxiv_2310_07900.gaussianLocationModel`,
+  `Papers.arxiv_2310_07900.gaussianLocationPrior`,
+  `Papers.arxiv_2310_07900.gaussianLocationLaw`,
+  `Papers.arxiv_2310_07900.gaussianLocationMLE`: the 1-dimensional Gaussian location model
   $f_n(\omega, \theta) = \exp(-\frac{n+1}{2}\|\theta - \omega\|^2)$, standard normal prior
   $\pi$, data law $P_{0,n} = \mathcal{N}(0, (n+1)^{-1} I_1)$, and MLE
   $\hat{\theta}^{ML}_n(\omega) = \omega$.
-* `Papers.«arxiv-2310.07900».gaussianLocationNormConst_eq`,
-  `Papers.«arxiv-2310.07900».gaussianLocation_powerPosteriorDensity_eq`,
-  `Papers.«arxiv-2310.07900».gaussianLocation_bayesEstimator_eq`: exact closed-form conjugate
+* `Papers.arxiv_2310_07900.gaussianLocationNormConst_eq`,
+  `Papers.arxiv_2310_07900.gaussianLocation_powerPosteriorDensity_eq`,
+  `Papers.arxiv_2310_07900.gaussianLocation_bayesEstimator_eq`: exact closed-form conjugate
   $\alpha$-posterior density and Bayes estimator
   $\hat{\theta}^B = \frac{(n+1)\alpha}{(n+1)\alpha + 1}\,\omega$.
-* `Papers.«arxiv-2310.07900».gaussianLocation_joint_regular_model`,
-  `Papers.«arxiv-2310.07900».exists_joint_regular_model_witness`: joint verification of
+* `Papers.arxiv_2310_07900.gaussianLocation_joint_regular_model`,
+  `Papers.arxiv_2310_07900.exists_joint_regular_model_witness`: joint verification of
   `IsRegularStatisticalModel` and `AssumptionA0`–`AssumptionA3` with $p = 1$,
   $\Theta = \mathbb{R}^1$, $\theta^* = 0$, $V_{\theta^*} = \tilde{V}_{\theta^*} = 1$,
   $\alpha = 1/2$, and $k_0 = 2$.
-* `Papers.«arxiv-2310.07900».erratum_eq5_scaled_gaussian_integral_ne_one`: counterexample
-  showing the extra $n^{-p/2}$ factor in Eq. (6) (`\label{eq:scaled_densities}`) gives total
+* `Papers.arxiv_2310_07900.erratum_eq5_scaled_gaussian_integral_ne_one`: counterexample
+  showing the extra $n^{-p/2}$ factor in Eq. (6) (line 149) gives total
   integral $2^{-1/2} \ne 1$, contradicting Remark 1.
-* `Papers.«arxiv-2310.07900».erratum_lemma1_without_mass_mismatch_false`: counterexample
-  showing Lemma 1 (`\label{lem:momentTVbound}`) fails without the relative mass-mismatch term
+* `Papers.arxiv_2310_07900.erratum_lemma1_without_mass_mismatch_false`: counterexample
+  showing Lemma 1 (line 466) fails without the relative mass-mismatch term
   when $\int_K \varphi \ne \int_K \psi$.
-* `Papers.«arxiv-2310.07900».erratum_lemma2_nonuniform_moment_counterexample`: counterexample
-  showing Lemma 2 (`\label{MomentKc}`) fails when uniform moment boundedness in $n$ is omitted.
+* `Papers.arxiv_2310_07900.erratum_lemma2_nonuniform_moment_counterexample`: counterexample
+  showing Lemma 2 (line 555) fails when uniform moment boundedness in $n$ is omitted.
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2310.07900v1`):
+From `conference_101719.tex` (`arXiv:2310.07900v2`):
 
-* Section II-B (`\label{sec:assumptions}`) and Section II-D (`\label{sec:BayesEstimator}`):
+* Section II-B (lines 91–110) and Section II-D (lines 183–196):
   `gaussianLocation_bayesEstimator_eq`, `gaussianLocation_joint_regular_model`,
   `exists_joint_regular_model_witness`.
-* Section II-C, Eq. (6) (`\label{eq:scaled_densities}`, line 149) and Remark 1 (line 165):
+* Section II-C, Eq. (6) (line 149) and Remark 1 (line 165):
   `erratum_eq5_scaled_gaussian_integral_ne_one`.
-* Section V, Lemma 1 (`\label{lem:momentTVbound}`, line 466) and unnumbered display in proof
+* Section V, Lemma 1 (line 466) and unnumbered display in proof
   (line 526):
   `erratum_lemma1_without_mass_mismatch_false`.
-* Section V, Lemma 2 (`\label{MomentKc}`, line 556) and Eq. (32) (`\label{eq:final_bound}`, line
-  631):
+* Section V, Lemma 2 (line 555) and Eq. (32) (line 631):
   `erratum_lemma2_nonuniform_moment_counterexample`.
 -/
 
@@ -145,6 +145,7 @@ section ConjugateGaussianModel
 
 /-- The 1-dimensional Gaussian location model likelihood
 $f_n(\omega, \theta) = \exp(-\frac{n+1}{2}\|\theta - \omega\|^2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianLocationModel (n : ℕ)
     (ω θ : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   Real.exp (-((n : ℝ) + 1) / 2 * ‖θ - ω‖ ^ 2)
@@ -155,6 +156,7 @@ lemma gaussianLocationModel_def (n : ℕ) (ω θ : EuclideanSpace ℝ (Fin 1)) :
   unfold gaussianLocationModel; rfl
 
 /-- Standard normal prior density $\pi = \phi(\cdot \mid 0, I_1)$ on $\mathbb{R}^1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianLocationPrior (θ : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   multivariateGaussianPDFReal 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) θ
 
@@ -165,8 +167,15 @@ lemma gaussianLocationPrior_def (θ : EuclideanSpace ℝ (Fin 1)) :
   unfold gaussianLocationPrior; rfl
 
 /-- Data-generating law $P_{0,n} = \mathcal{N}(0, (n+1)^{-1} I_1)$ on $\mathbb{R}^1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianLocationLaw (n : ℕ) : Measure (EuclideanSpace ℝ (Fin 1)) :=
   multivariateGaussian 0 ((1 / ((n : ℝ) + 1)) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+
+/-- Unfolding equation for `gaussianLocationLaw`. -/
+lemma gaussianLocationLaw_def (n : ℕ) :
+    gaussianLocationLaw n =
+      multivariateGaussian 0 ((1 / ((n : ℝ) + 1)) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) := by
+  unfold gaussianLocationLaw; rfl
 
 instance instIsProbabilityMeasureGaussianLocationLaw (n : ℕ) :
     IsProbabilityMeasure (gaussianLocationLaw n) := by
@@ -174,8 +183,14 @@ instance instIsProbabilityMeasureGaussianLocationLaw (n : ℕ) :
   infer_instance
 
 /-- Maximum likelihood estimator $\hat{\theta}^{ML}_n(\omega) = \omega$. -/
+@[nolint defsWithUnderscore]
 def gaussianLocationMLE (_ : ℕ) (ω : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin 1) :=
   ω
+
+/-- Unfolding equation for `gaussianLocationMLE`. -/
+lemma gaussianLocationMLE_def (n : ℕ) (ω : EuclideanSpace ℝ (Fin 1)) :
+    gaussianLocationMLE n ω = ω := by
+  unfold gaussianLocationMLE; rfl
 
 private lemma gaussianLocationPrior_eq_exp (θ : EuclideanSpace ℝ (Fin 1)) :
     gaussianLocationPrior θ =
@@ -596,37 +611,45 @@ private lemma gaussianLocation_assumptionA2 :
     obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin 1))
     let R₀ : ℝ := max R 1
     have hR₀_pos : 0 < R₀ := lt_of_lt_of_le zero_lt_one (le_max_right R 1)
-    filter_upwards [eventually_ge_atTop 1] with n hn ω
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
     have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-    refine ⟨by unfold gaussianLocationModel; exact Real.exp_pos _,
-      fun h _ ↦ by unfold gaussianLocationModel; exact Real.exp_pos _, ?_⟩
-    refine ⟨(R₀ / (n : ℝ)) * ‖Real.sqrt n • ω‖ + R₀ ^ 2 / (2 * (n : ℝ)), ?_⟩
-    rintro _ ⟨h, hh, rfl⟩
-    dsimp only
-    have hh_norm : ‖h‖ ≤ R₀ := by
-      have h1 := hR hh
-      rw [Metric.mem_closedBall, dist_zero_right] at h1
-      exact le_trans h1 (le_max_left R 1)
-    rw [gaussianLocation_lanRemainder_eq hn ω h]
-    calc
-      |(1 / (n : ℝ)) * ⟪h, Real.sqrt n • ω⟫ - (1 / (2 * (n : ℝ))) * ‖h‖ ^ 2| ≤
-          |(1 / (n : ℝ)) * ⟪h, Real.sqrt n • ω⟫| + |(1 / (2 * (n : ℝ))) * ‖h‖ ^ 2| :=
-        abs_sub _ _
-      _ = (1 / (n : ℝ)) * |⟪h, Real.sqrt n • ω⟫| + (1 / (2 * (n : ℝ))) * ‖h‖ ^ 2 := by
-        rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / (n : ℝ)),
-          abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / (2 * (n : ℝ))),
-          abs_of_nonneg (sq_nonneg ‖h‖)]
-      _ ≤ (1 / (n : ℝ)) * (R₀ * ‖Real.sqrt n • ω‖) + (1 / (2 * (n : ℝ))) * R₀ ^ 2 := by
-        refine add_le_add
-          (mul_le_mul_of_nonneg_left
-            (le_trans (abs_real_inner_le_norm h _)
-              (mul_le_mul_of_nonneg_right hh_norm (norm_nonneg _)))
-            (by positivity))
-          (mul_le_mul_of_nonneg_left
-            (sq_le_sq.mpr (by
-              rw [abs_of_nonneg (norm_nonneg _), abs_of_pos hR₀_pos]; exact hh_norm))
-            (by positivity))
-      _ = (R₀ / (n : ℝ)) * ‖Real.sqrt n • ω‖ + R₀ ^ 2 / (2 * (n : ℝ)) := by ring
+    have h_empty : {ω : EuclideanSpace ℝ (Fin 1) | ¬ (0 < gaussianLocationModel n ω 0 ∧
+        (∀ h ∈ K, 0 < gaussianLocationModel n ω (0 + (Real.sqrt n)⁻¹ • h)) ∧
+        BddAbove ((fun h ↦ |lanRemainder (gaussianLocationModel n ω)
+          (gaussianLocationMLE n ω) 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) n h|) '' K))} = ∅ := by
+      ext ω
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_not]
+      refine ⟨by unfold gaussianLocationModel; exact Real.exp_pos _,
+        fun h _ ↦ by unfold gaussianLocationModel; exact Real.exp_pos _, ?_⟩
+      refine ⟨(R₀ / (n : ℝ)) * ‖Real.sqrt n • ω‖ + R₀ ^ 2 / (2 * (n : ℝ)), ?_⟩
+      rintro _ ⟨h, hh, rfl⟩
+      dsimp only
+      have hh_norm : ‖h‖ ≤ R₀ := by
+        have h1 := hR hh
+        rw [Metric.mem_closedBall, dist_zero_right] at h1
+        exact le_trans h1 (le_max_left R 1)
+      rw [gaussianLocation_lanRemainder_eq hn ω h]
+      calc
+        |(1 / (n : ℝ)) * ⟪h, Real.sqrt n • ω⟫ - (1 / (2 * (n : ℝ))) * ‖h‖ ^ 2| ≤
+            |(1 / (n : ℝ)) * ⟪h, Real.sqrt n • ω⟫| + |(1 / (2 * (n : ℝ))) * ‖h‖ ^ 2| :=
+          abs_sub _ _
+        _ = (1 / (n : ℝ)) * |⟪h, Real.sqrt n • ω⟫| + (1 / (2 * (n : ℝ))) * ‖h‖ ^ 2 := by
+          rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / (n : ℝ)),
+            abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / (2 * (n : ℝ))),
+            abs_of_nonneg (sq_nonneg ‖h‖)]
+        _ ≤ (1 / (n : ℝ)) * (R₀ * ‖Real.sqrt n • ω‖) + (1 / (2 * (n : ℝ))) * R₀ ^ 2 := by
+          refine add_le_add
+            (mul_le_mul_of_nonneg_left
+              (le_trans (abs_real_inner_le_norm h _)
+                (mul_le_mul_of_nonneg_right hh_norm (norm_nonneg _)))
+              (by positivity))
+            (mul_le_mul_of_nonneg_left
+              (sq_le_sq.mpr (by
+                rw [abs_of_nonneg (norm_nonneg _), abs_of_pos hR₀_pos]; exact hh_norm))
+              (by positivity))
+        _ = (R₀ / (n : ℝ)) * ‖Real.sqrt n • ω‖ + R₀ ^ 2 / (2 * (n : ℝ)) := by ring
+    rw [h_empty, measureReal_empty]
   · intro K hK ε hε
     obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin 1))
     let R₀ : ℝ := max R 1
@@ -1132,7 +1155,7 @@ end JointWitness
 
 section ErrataCounterexamples
 
-/-- **Erratum 1 Counterexample** (Eq. 6, `\label{eq:scaled_densities}`, line 149 vs. Remark 1,
+/-- **Erratum 1 Counterexample** (Eq. (6), line 149 vs. Remark 1,
 line 165): multiplying
 `scaledLimitingGaussianDensity (1 : ℝ) 2 0 0 (1 : Matrix (Fin 1) (Fin 1) ℝ)`
 by the extra factor $n^{-p/2} = 2^{-1/2}$ yields integral $2^{-1/2} \ne 1$. -/
@@ -1177,118 +1200,146 @@ private lemma volumeReal_finOne_closedBall_zero_one :
     volume.real (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1) = 2 := by
   rw [Measure.real, volume_finOne_closedBall_zero_one, ENNReal.toReal_ofReal (by norm_num)]
 
-/-- **Erratum 2 Counterexample** (Lemma 1, `\label{lem:momentTVbound}`, line 466 and unnumbered
-display in proof,
+private lemma volume_finOne_Ioc_one_three :
+    volume {x : EuclideanSpace ℝ (Fin 1) | x.ofLp 0 ∈ Set.Ioc (1 : ℝ) 3} = ENNReal.ofReal 2 := by
+  rw [show {x : EuclideanSpace ℝ (Fin 1) | x.ofLp 0 ∈ Set.Ioc (1 : ℝ) 3} =
+      finOneMeasEquiv ⁻¹' Set.Ioc (1 : ℝ) 3 from rfl,
+    measurePreserving_finOneMeasEquiv.measure_preimage
+      (s := Set.Ioc (1 : ℝ) 3) measurableSet_Ioc.nullMeasurableSet, Real.volume_Ioc]
+  norm_num
+
+/-- **Erratum 2 Counterexample** (Lemma 1, line 466 and unnumbered display in proof,
 line 526): on $K = \overline{B_0(1)} \subseteq \mathbb{R}^1$ with $s(h) = 1$,
-$\varphi(h) = 2\mathbbm{1}_K(h)$, and $\psi(h) = \mathbbm{1}_K(h)$, every hypothesis of Lemma 1
-holds, $\tilde{f}^+ = \tilde{f}^- = 0$ on $K \times K$, the tail integral on $K^c$ is $0$, and
-$\int s(h)|\varphi(h) - \psi(h)|\,dh = 2 > 0$, refuting the inequality without the relative
+$\varphi(h) = \frac{1}{2}\mathbbm{1}_K(h)$, and
+$\psi(h) = \frac{1}{4}\mathbbm{1}_K(h) + \frac{1}{4}\mathbbm{1}_{(1,3]}(h_0)$, every hypothesis
+of Lemma 1 holds (including $\int \varphi = \int \psi = 1$), $\tilde{f}^+ = \tilde{f}^- = 0$
+on $K \times K$, the tail integral on $K^c$ is $1/2$, and
+$\int s(h)|\varphi(h) - \psi(h)|\,dh = 1 > 1/2$, refuting the inequality without the relative
 mass-mismatch term. -/
 theorem erratum_lemma1_without_mass_mismatch_false :
     let K : Set (EuclideanSpace ℝ (Fin 1)) := Metric.closedBall 0 1
+    let J : Set (EuclideanSpace ℝ (Fin 1)) :=
+      {x : EuclideanSpace ℝ (Fin 1) | x.ofLp 0 ∈ Set.Ioc (1 : ℝ) 3}
     let s : EuclideanSpace ℝ (Fin 1) → ℝ := fun _ ↦ 1
-    let φ : EuclideanSpace ℝ (Fin 1) → ℝ := K.indicator (fun _ ↦ (2 : ℝ))
-    let ψ : EuclideanSpace ℝ (Fin 1) → ℝ := K.indicator (fun _ ↦ (1 : ℝ))
+    let φ : EuclideanSpace ℝ (Fin 1) → ℝ := K.indicator (fun _ ↦ (1 / 2 : ℝ))
+    let ψ : EuclideanSpace ℝ (Fin 1) → ℝ :=
+      fun x ↦ K.indicator (fun _ ↦ (1 / 4 : ℝ)) x + J.indicator (fun _ ↦ (1 / 4 : ℝ)) x
     IsCompact K ∧ K.Nonempty ∧
-      (∀ x, 0 ≤ s x) ∧
-      (∀ x, 0 ≤ φ x) ∧ (∀ x, 0 ≤ ψ x) ∧
+      (∀ x, 0 ≤ s x) ∧ (∀ x, 0 ≤ φ x) ∧ (∀ x, 0 ≤ ψ x) ∧
       (∀ x ∈ K, 0 < φ x) ∧ (∀ x ∈ K, 0 < ψ x) ∧
       IntegrableOn φ K volume ∧ IntegrableOn ψ K volume ∧
       (0 < ∫ g in K, φ g ∂volume) ∧ (0 < ∫ g in K, ψ g ∂volume) ∧
-      Integrable (fun h ↦ s h * φ h) volume ∧
-      Integrable (fun h ↦ s h * ψ h) volume ∧
-      (∫ h, s h * |φ h - ψ h| ∂volume) = 2 ∧
+      (∫ h, φ h ∂volume = 1) ∧ (∫ h, ψ h ∂volume = 1) ∧
+      Integrable (fun h ↦ s h * φ h) volume ∧ Integrable (fun h ↦ s h * ψ h) volume ∧
+      (∫ h, s h * |φ h - ψ h| ∂volume) = 1 ∧
       ¬ ((∫ h, s h * |φ h - ψ h| ∂volume) ≤
         sSup ((fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
             lrRatioPos φ ψ p.1 p.2) '' (K ×ˢ K)) * (∫ h, s h * ψ h ∂volume) +
           sSup ((fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
             lrRatioNeg φ ψ p.1 p.2) '' (K ×ˢ K)) * (∫ h, s h * φ h ∂volume) +
           ∫ h in Kᶜ, s h * (ψ h + φ h) ∂volume) := by
-  intro K s φ ψ
+  intro K J s φ ψ
   have hK : IsCompact K := isCompact_closedBall 0 1
   have hK_ne : K.Nonempty := ⟨0, Metric.mem_closedBall_self zero_le_one⟩
   have hK_meas : MeasurableSet K := hK.measurableSet
+  have hJ_meas : MeasurableSet J :=
+    measurableSet_Ioc.preimage (EuclideanSpace.proj (0 : Fin 1)).continuous.measurable
   have hK_fin : volume K < ⊤ := by
-    rw [volume_finOne_closedBall_zero_one]
-    exact ENNReal.ofReal_lt_top
-  have hφ_int_on : IntegrableOn φ K volume := by
-    refine (integrableOn_const (hs := hK_fin.ne) (C := (2 : ℝ))).congr_fun (fun x hx ↦ ?_) hK_meas
-    simp [φ, indicator_of_mem hx]
-  have hψ_int_on : IntegrableOn ψ K volume := by
-    refine (integrableOn_const (hs := hK_fin.ne) (C := (1 : ℝ))).congr_fun (fun x hx ↦ ?_) hK_meas
-    simp [ψ, indicator_of_mem hx]
-  have hIφ : ∫ g in K, φ g ∂volume = 4 := by
-    have hcongr : ∫ g in K, φ g ∂volume = ∫ _ in K, (2 : ℝ) ∂volume :=
-      setIntegral_congr_fun hK_meas fun g hg ↦ by simp [φ, indicator_of_mem hg]
-    rw [hcongr, setIntegral_const, smul_eq_mul, volumeReal_finOne_closedBall_zero_one]
-    norm_num
-  have hIψ : ∫ g in K, ψ g ∂volume = 2 := by
-    have hcongr : ∫ g in K, ψ g ∂volume = ∫ _ in K, (1 : ℝ) ∂volume :=
-      setIntegral_congr_fun hK_meas fun g hg ↦ by simp [ψ, indicator_of_mem hg]
-    rw [hcongr, setIntegral_const, smul_eq_mul, volumeReal_finOne_closedBall_zero_one]
-    norm_num
-  have hsφ_int : Integrable (fun h ↦ s h * φ h) volume := by
-    simpa [s, φ] using (integrableOn_const (hs := hK_fin.ne) (C := (2 : ℝ))).integrable_indicator
-      hK_meas
+    rw [volume_finOne_closedBall_zero_one]; exact ENNReal.ofReal_lt_top
+  have hJ_fin : volume J < ⊤ := by rw [volume_finOne_Ioc_one_three]; exact ENNReal.ofReal_lt_top
+  have hJ_real : volume.real J = 2 := by
+    rw [Measure.real, volume_finOne_Ioc_one_three, ENNReal.toReal_ofReal (by norm_num)]
+  have hKJ_disj : Disjoint K J := by
+    rw [Set.disjoint_left]
+    intro x hxK hxJ
+    have h_abs : |x.ofLp 0| ≤ 1 := by
+      rw [← finOne_norm_eq_abs, ← dist_zero_right]; exact Metric.mem_closedBall.mp hxK
+    linarith [(abs_le.mp h_abs).2, hxJ.1]
+  have h_notJ : ∀ {x}, x ∈ K → x ∉ J := fun hxK hxJ ↦ hKJ_disj.le_bot ⟨hxK, hxJ⟩
+  have hφ_int_on : IntegrableOn φ K volume :=
+    (integrableOn_const (hs := hK_fin.ne) (C := (1 / 2 : ℝ))).congr_fun
+      (fun x hx ↦ by simp [φ, indicator_of_mem hx]) hK_meas
+  have hψ_int_on : IntegrableOn ψ K volume :=
+    (integrableOn_const (hs := hK_fin.ne) (C := (1 / 4 : ℝ))).congr_fun
+      (fun x hx ↦ by simp [ψ, indicator_of_mem hx, indicator_of_notMem (h_notJ hx)]) hK_meas
+  have hIφ : ∫ g in K, φ g ∂volume = 1 := by
+    rw [show ∫ g in K, φ g ∂volume = ∫ _ in K, (1 / 2 : ℝ) ∂volume from
+        setIntegral_congr_fun hK_meas fun g hg ↦ by simp [φ, indicator_of_mem hg],
+      setIntegral_const, smul_eq_mul, volumeReal_finOne_closedBall_zero_one]; norm_num
+  have hIψ : ∫ g in K, ψ g ∂volume = 1 / 2 := by
+    rw [show ∫ g in K, ψ g ∂volume = ∫ _ in K, (1 / 4 : ℝ) ∂volume from
+        setIntegral_congr_fun hK_meas fun g hg ↦ by
+          simp [ψ, indicator_of_mem hg, indicator_of_notMem (h_notJ hg)],
+      setIntegral_const, smul_eq_mul, volumeReal_finOne_closedBall_zero_one]; norm_num
+  have h_int_φK : Integrable (K.indicator (fun _ ↦ (1 / 2 : ℝ))) volume :=
+    (integrableOn_const (hs := hK_fin.ne) (C := (1 / 2 : ℝ))).integrable_indicator hK_meas
+  have h_int_ψK : Integrable (K.indicator (fun _ ↦ (1 / 4 : ℝ))) volume :=
+    (integrableOn_const (hs := hK_fin.ne) (C := (1 / 4 : ℝ))).integrable_indicator hK_meas
+  have h_int_ψJ : Integrable (J.indicator (fun _ ↦ (1 / 4 : ℝ))) volume :=
+    (integrableOn_const (hs := hJ_fin.ne) (C := (1 / 4 : ℝ))).integrable_indicator hJ_meas
+  have hφ_int_one : ∫ h, φ h ∂volume = 1 := by
+    rw [show φ = K.indicator (fun _ ↦ (1 / 2 : ℝ)) from rfl, integral_indicator hK_meas,
+      setIntegral_const, smul_eq_mul, volumeReal_finOne_closedBall_zero_one]; norm_num
+  have hψ_int_one : ∫ h, ψ h ∂volume = 1 := by
+    change ∫ h, (K.indicator (fun _ ↦ (1 / 4 : ℝ)) h +
+      J.indicator (fun _ ↦ (1 / 4 : ℝ)) h) ∂volume = 1
+    rw [integral_add h_int_ψK h_int_ψJ, integral_indicator hK_meas, integral_indicator hJ_meas,
+      setIntegral_const, setIntegral_const, smul_eq_mul, smul_eq_mul,
+      volumeReal_finOne_closedBall_zero_one, hJ_real]; norm_num
+  have hsφ_int : Integrable (fun h ↦ s h * φ h) volume := by simpa [s, φ] using h_int_φK
   have hsψ_int : Integrable (fun h ↦ s h * ψ h) volume := by
-    simpa [s, ψ] using (integrableOn_const (hs := hK_fin.ne) (C := (1 : ℝ))).integrable_indicator
-      hK_meas
-  have h_lhs : ∫ h, s h * |φ h - ψ h| ∂volume = 2 := by
-    have h_eq : (fun h ↦ s h * |φ h - ψ h|) = K.indicator (fun _ ↦ (1 : ℝ)) := by
-      ext h
-      by_cases hh : h ∈ K
-      · simp [s, φ, ψ, indicator_of_mem hh]
-        norm_num
-      · simp [s, φ, ψ, indicator_of_notMem hh]
-    rw [h_eq, integral_indicator hK_meas, setIntegral_const, smul_eq_mul,
-      volumeReal_finOne_closedBall_zero_one, mul_one]
+    rw [show (fun h ↦ s h * ψ h) = (K.indicator fun _ ↦ (1 / 4 : ℝ)) +
+      (J.indicator fun _ ↦ (1 / 4 : ℝ)) by ext h; simp [s, ψ]]
+    exact h_int_ψK.add h_int_ψJ
+  have h_lhs : ∫ h, s h * |φ h - ψ h| ∂volume = 1 := by
+    have h_eq : (fun h ↦ s h * |φ h - ψ h|) = ψ := by
+      ext h; by_cases hhK : h ∈ K
+      · simp [s, φ, ψ, indicator_of_mem hhK, indicator_of_notMem (h_notJ hhK)]; norm_num
+      · by_cases hhJ : h ∈ J
+        · simp [s, φ, ψ, indicator_of_notMem hhK, indicator_of_mem hhJ]
+        · simp [s, φ, ψ, indicator_of_notMem hhK, indicator_of_notMem hhJ]
+    rw [h_eq, hψ_int_one]
   have h_spos : sSup ((fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
       lrRatioPos φ ψ p.1 p.2) '' (K ×ˢ K)) = 0 := by
     have h_img : ((fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
         lrRatioPos φ ψ p.1 p.2) '' (K ×ˢ K)) = {0} := by
-      ext y
-      simp only [mem_image, mem_prod, Prod.exists, mem_singleton_iff]
+      ext y; simp only [mem_image, mem_prod, Prod.exists, mem_singleton_iff]
       constructor
       · rintro ⟨g, h, ⟨hg, hh⟩, rfl⟩
-        simp [lrRatioPos_def, posPart_apply, φ, ψ, indicator_of_mem hg, indicator_of_mem hh]
-      · rintro rfl
-        rcases hK_ne with ⟨g₀, hg₀⟩
-        refine ⟨g₀, g₀, ⟨hg₀, hg₀⟩, ?_⟩
-        simp [lrRatioPos_def, posPart_apply, φ, ψ, indicator_of_mem hg₀]
+        simp [lrRatioPos_def, posPart_apply, φ, ψ, indicator_of_mem hg, indicator_of_mem hh,
+          indicator_of_notMem (h_notJ hg), indicator_of_notMem (h_notJ hh)]; norm_num
+      · rintro rfl; rcases hK_ne with ⟨g₀, hg₀⟩; refine ⟨g₀, g₀, ⟨hg₀, hg₀⟩, ?_⟩
+        simp [lrRatioPos_def, posPart_apply, φ, ψ, indicator_of_mem hg₀,
+          indicator_of_notMem (h_notJ hg₀)]; norm_num
     rw [h_img, csSup_singleton]
   have h_sneg : sSup ((fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
       lrRatioNeg φ ψ p.1 p.2) '' (K ×ˢ K)) = 0 := by
-    have h_img : ((fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
-        lrRatioNeg φ ψ p.1 p.2) '' (K ×ˢ K)) = {0} := by
-      ext y
-      simp only [mem_image, mem_prod, Prod.exists, mem_singleton_iff]
-      constructor
-      · rintro ⟨g, h, ⟨hg, hh⟩, rfl⟩
-        simp [lrRatioNeg_def, negPart_apply, φ, ψ, indicator_of_mem hg, indicator_of_mem hh]
-      · rintro rfl
-        rcases hK_ne with ⟨g₀, hg₀⟩
-        refine ⟨g₀, g₀, ⟨hg₀, hg₀⟩, ?_⟩
-        simp [lrRatioNeg_def, negPart_apply, φ, ψ, indicator_of_mem hg₀]
-    rw [h_img, csSup_singleton]
-  have h_tail : ∫ h in Kᶜ, s h * (ψ h + φ h) ∂volume = 0 := by
-    have hcongr : ∫ h in Kᶜ, s h * (ψ h + φ h) ∂volume = ∫ _ in Kᶜ, (0 : ℝ) ∂volume :=
+    rw [sSup_lrRatioNeg_eq_sSup_lrRatioPos, h_spos]
+  have h_tail : ∫ h in Kᶜ, s h * (ψ h + φ h) ∂volume = 1 / 2 := by
+    have hcongr : ∫ h in Kᶜ, s h * (ψ h + φ h) ∂volume =
+        ∫ h in Kᶜ, J.indicator (fun _ ↦ (1 / 4 : ℝ)) h ∂volume :=
       setIntegral_congr_fun hK_meas.compl fun h hh ↦ by
-        rw [mem_compl_iff] at hh
-        simp [s, φ, ψ, indicator_of_notMem hh]
-    rw [hcongr, integral_zero]
+        rw [mem_compl_iff] at hh; simp [s, φ, ψ, indicator_of_notMem hh]
+    rw [hcongr, ← integral_indicator hK_meas.compl,
+      show Kᶜ.indicator (J.indicator (fun _ ↦ (1 / 4 : ℝ))) =
+          J.indicator (fun _ ↦ (1 / 4 : ℝ)) by
+        ext h; by_cases hhJ : h ∈ J
+        · rw [indicator_of_mem (show h ∈ Kᶜ from fun hxK ↦ hKJ_disj.le_bot ⟨hxK, hhJ⟩),
+            indicator_of_mem hhJ]
+        · simp [indicator_of_notMem hhJ],
+      integral_indicator hJ_meas, setIntegral_const, smul_eq_mul, hJ_real]; norm_num
   refine ⟨hK, hK_ne, fun _ ↦ zero_le_one,
     fun x ↦ indicator_nonneg (fun _ _ ↦ by norm_num) x,
-    fun x ↦ indicator_nonneg (fun _ _ ↦ zero_le_one) x,
+    fun x ↦ add_nonneg (indicator_nonneg (fun _ _ ↦ by norm_num) x)
+      (indicator_nonneg (fun _ _ ↦ by norm_num) x),
     fun x hx ↦ by simp [φ, indicator_of_mem hx],
-    fun x hx ↦ by simp [ψ, indicator_of_mem hx],
-    hφ_int_on, hψ_int_on,
-    by linarith [hIφ], by linarith [hIψ],
+    fun x hx ↦ by simp [ψ, indicator_of_mem hx, indicator_of_notMem (h_notJ hx)],
+    hφ_int_on, hψ_int_on, by linarith [hIφ], by linarith [hIψ], hφ_int_one, hψ_int_one,
     hsφ_int, hsψ_int, h_lhs, ?_⟩
   rw [h_lhs, h_spos, h_sneg, h_tail]
   norm_num
 
-/-- **Erratum 3 Counterexample** (Lemma 2, `\label{MomentKc}`, line 556 and Eq. 32,
-`\label{eq:final_bound}`, line 631):
+/-- **Erratum 3 Counterexample** (Lemma 2, line 555 and Eq. (32), line 631):
 for $p = 1$, $k = 1$, $\gamma = 1$, $r_n = n + 1 \to \infty$, and
 $f_{Z,n}(z) = \frac{1}{2(r_n + 1)}\mathbbm{1}_{[r_n + 1, 3(r_n + 1)]}(z_0)$,
 $\mathbb{E}[\|Z_n\|_2^2] < \infty$ for every $n$, yet
@@ -1301,6 +1352,7 @@ theorem erratum_lemma2_nonuniform_moment_counterexample :
       (Set.Icc (r n + 1) (3 * (r n + 1))).indicator
         (fun _ ↦ (1 : ℝ) / (2 * (r n + 1))) (z.ofLp 0)
     Tendsto r atTop atTop ∧
+      (∀ n, Measurable (Function.uncurry (fZ n))) ∧
       (∀ n ω, Measurable (fZ n ω)) ∧
       (∀ n ω z, 0 ≤ fZ n ω z) ∧
       (∀ n ω, ∫ z, fZ n ω z ∂volume = 1) ∧
@@ -1314,6 +1366,10 @@ theorem erratum_lemma2_nonuniform_moment_counterexample :
   intro r P₀ fZ
   have hr_tendsto : Tendsto r atTop atTop :=
     tendsto_atTop_add_const_right atTop 1 tendsto_natCast_atTop_atTop
+  have hfZ_joint : ∀ n, Measurable (Function.uncurry (fZ n)) := fun n ↦
+    Measurable.indicator (by fun_prop)
+      (measurableSet_Icc.preimage
+        ((EuclideanSpace.proj (0 : Fin 1)).continuous.measurable.comp measurable_snd))
   have hfZ_meas : ∀ n ω, Measurable (fZ n ω) := fun n ω ↦
     Measurable.indicator (by fun_prop) (measurableSet_Icc.preimage (by fun_prop))
   have h_dens_int_one : ∀ n ω, ∫ z, fZ n ω z ∂volume = 1 := by
@@ -1321,50 +1377,43 @@ theorem erratum_lemma2_nonuniform_moment_counterexample :
     have hrn : 0 < r n + 1 := by dsimp only [r]; positivity
     let g : ℝ → ℝ := (Set.Icc (r n + 1) (3 * (r n + 1))).indicator
       (fun _ ↦ (1 : ℝ) / (2 * (r n + 1)))
-    have h_eq : fZ n ω = fun z ↦ g (finOneMeasEquiv z) := rfl
-    rw [h_eq, measurePreserving_finOneMeasEquiv.integral_comp' g]
+    rw [show fZ n ω = fun z ↦ g (finOneMeasEquiv z) from rfl,
+      measurePreserving_finOneMeasEquiv.integral_comp' g]
     dsimp only [g]
     rw [integral_indicator measurableSet_Icc, setIntegral_const, smul_eq_mul,
-      Measure.real, Real.volume_Icc, ENNReal.toReal_ofReal (by linarith)]
-    have hlen : 3 * (r n + 1) - (r n + 1) = 2 * (r n + 1) := by ring
-    rw [hlen]
+      Measure.real, Real.volume_Icc, ENNReal.toReal_ofReal (by linarith),
+      show 3 * (r n + 1) - (r n + 1) = 2 * (r n + 1) by ring]
     exact mul_one_div_cancel (by positivity)
   have h_dens_integrable : ∀ n ω, Integrable (fZ n ω) volume := by
     intro n ω
     let g : ℝ → ℝ := (Set.Icc (r n + 1) (3 * (r n + 1))).indicator
       (fun _ ↦ (1 : ℝ) / (2 * (r n + 1)))
-    have h_eq : fZ n ω = g ∘ finOneMeasEquiv := rfl
-    rw [h_eq, measurePreserving_finOneMeasEquiv.integrable_comp_emb
-      finOneMeasEquiv.measurableEmbedding]
+    rw [show fZ n ω = g ∘ finOneMeasEquiv from rfl,
+      measurePreserving_finOneMeasEquiv.integrable_comp_emb finOneMeasEquiv.measurableEmbedding]
     have hfin : volume (Set.Icc (r n + 1) (3 * (r n + 1))) < ⊤ := by
-      rw [Real.volume_Icc]
-      exact ENNReal.ofReal_lt_top
+      rw [Real.volume_Icc]; exact ENNReal.ofReal_lt_top
     exact (integrableOn_const (hs := hfin.ne)).integrable_indicator measurableSet_Icc
   have h_mom2_int : ∀ n ω,
       Integrable (fun z ↦ ‖z‖ ^ ((1 : ℕ) * (1 + (1 : ℝ))) * fZ n ω z) volume := by
     intro n ω
-    have hexp : ((1 : ℕ) * (1 + (1 : ℝ))) = 2 := by norm_num
-    rw [hexp]
+    rw [show ((1 : ℕ) * (1 + (1 : ℝ))) = 2 by norm_num]
     have haesm : AEStronglyMeasurable (fun z : EuclideanSpace ℝ (Fin 1) ↦
         ‖z‖ ^ (2 : ℝ) * fZ n ω z) volume :=
       ((continuous_norm.rpow_const fun _ ↦ Or.inr (by norm_num)).measurable.mul
         (hfZ_meas n ω)).aestronglyMeasurable
     refine ((h_dens_integrable n ω).const_mul (9 * (r n + 1) ^ 2)).mono'
       haesm (ae_of_all _ fun z ↦ ?_)
-    have hnn : 0 ≤ ‖z‖ ^ (2 : ℝ) * fZ n ω z :=
-      mul_nonneg (Real.rpow_nonneg (norm_nonneg z) _)
-        (indicator_nonneg (fun _ _ ↦ by dsimp only [r]; positivity) (z.ofLp 0))
+    have hnn : 0 ≤ ‖z‖ ^ (2 : ℝ) * fZ n ω z := mul_nonneg (Real.rpow_nonneg (norm_nonneg z) _)
+      (indicator_nonneg (fun _ _ ↦ by dsimp only [r]; positivity) (z.ofLp 0))
     have hrpow2 : ‖z‖ ^ (2 : ℝ) = (z.ofLp 0) ^ 2 := by
       rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, finOne_norm_sq]
     rw [Real.norm_eq_abs, abs_of_nonneg hnn, hrpow2]
     by_cases hz : z.ofLp 0 ∈ Set.Icc (r n + 1) (3 * (r n + 1))
     · rw [Set.mem_Icc] at hz
       have hrn : 0 ≤ r n + 1 := by dsimp only [r]; positivity
-      have hsq : (z.ofLp 0) ^ 2 ≤ 9 * (r n + 1) ^ 2 := by nlinarith
-      exact mul_le_mul_of_nonneg_right hsq
+      exact mul_le_mul_of_nonneg_right (by nlinarith)
         (indicator_nonneg (fun _ _ ↦ by dsimp only [r]; positivity) (z.ofLp 0))
-    · have h0 : fZ n ω z = 0 := by simp [fZ, indicator_of_notMem hz]
-      rw [h0, mul_zero, mul_zero]
+    · simp [fZ, indicator_of_notMem hz]
   have h_tail_lower : ∀ n, r n + 1 ≤
       ∫ ω, (∫ z in {z : EuclideanSpace ℝ (Fin 1) | r n < ‖z‖},
         ‖z‖ ^ (1 : ℝ) * fZ n ω z ∂volume) ∂(P₀ n) := by
@@ -1379,10 +1428,7 @@ theorem erratum_lemma2_nonuniform_moment_counterexample :
       rw [mem_ofPred_eq, Set.mem_Icc] at hz
       rw [mem_ofPred_eq, finOne_norm_eq_abs]
       have hrn : 0 ≤ r n + 1 := by dsimp only [r]; positivity
-      rw [abs_of_nonneg (by linarith)]
-      linarith
-    have h_tail_meas : MeasurableSet {z : EuclideanSpace ℝ (Fin 1) | r n < ‖z‖} :=
-      (isOpen_lt continuous_const continuous_norm).measurableSet
+      rw [abs_of_nonneg (by linarith)]; linarith
     have haesm_tail : AEStronglyMeasurable (fun z : EuclideanSpace ℝ (Fin 1) ↦
         ‖z‖ ^ (1 : ℝ) * fZ n PUnit.unit z)
         (volume.restrict {z : EuclideanSpace ℝ (Fin 1) | r n < ‖z‖}) :=
@@ -1429,7 +1475,7 @@ theorem erratum_lemma2_nonuniform_moment_counterexample :
           (ae_of_all _ fun z ↦ ?_) (Eventually.of_forall hS_sub)
         exact mul_nonneg (Real.rpow_nonneg (norm_nonneg z) _)
           (indicator_nonneg (fun _ _ ↦ by dsimp only [r]; positivity) (z.ofLp 0))
-  refine ⟨hr_tendsto, hfZ_meas,
+  refine ⟨hr_tendsto, hfZ_joint, hfZ_meas,
     fun n ω z ↦ indicator_nonneg (fun _ _ ↦ by dsimp only [r]; positivity) (z.ofLp 0),
     h_dens_int_one, h_mom2_int, h_tail_lower, ?_⟩
   intro h_ev

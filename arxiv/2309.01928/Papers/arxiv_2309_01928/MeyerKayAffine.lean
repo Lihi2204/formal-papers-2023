@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laszlo E. Szabo, Marton Gomori, Zalan
-   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v1),
-   https://arxiv.org/abs/2309.01928v1. Original paper copyright (c) 2025 the author(s), licensed
+   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v3),
+   https://arxiv.org/abs/2309.01928v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,10 +19,10 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
 /-!
-# Appendix 3: Meyer–Kay Extension, Null-Vector Avoidance, and $T_t$ vs. $F_t$ (`arXiv:2309.01928v1`)
+# Appendix 3: Meyer–Kay Extension, Null-Vector Avoidance, and $T_t$ vs. $F_t$ (`arXiv:2309.01928v3`)
 
 This module formalizes Appendix 3 of László E. Szabó, Márton Gömöri, and Zalán Gyenis,
-*Questionable and Unquestionable in Quantum Mechanics* (`arXiv:2309.01928v1`):
+*Questionable and Unquestionable in Quantum Mechanics* (`arXiv:2309.01928v3`):
 
 1. **Meyer–Kay Theorem 4 (general real vector spaces)**:
    Any map `f : V → W` preserving convex combinations on a convex set `K ⊆ V`

@@ -24,7 +24,7 @@ import TauCeti.Probability.Independence.InfinitePi
 # The Free and Wake Markov Chains for Activated Random Walk
 
 Formalization of Sections 6–7 of Lionel Levine &
-Vittoria Silvestri, *Universality Conjectures for Activated Random Walk* (`arXiv:2306.01698v1`,
+Vittoria Silvestri, *Universality Conjectures for Activated Random Walk* (`arXiv:2306.01698v2`,
 `universality-conjectures-ARW_arxiv_v1.tex`) on canonical carriers under standard Lean axioms.
 
 ## Main declarations
@@ -44,10 +44,10 @@ Vittoria Silvestri, *Universality Conjectures for Activated Random Walk* (`arXiv
   `wakeMatrix_mixingTime_eq_one_of_denseIndistinguishable`, `exists_nontrivial_freeAndWake_witness`.
 
 ## Source correspondence & errata
-- **Section 6 (`\label{s:freechain}`, lines 534–564)**: free chain dynamics, `|φ_k| = |φ_0| + k`,
-  walk counts `U_k`, `τ_f(V)`, Abelian mixture, `\label{q.slowfast}`.
-- **Section 7 (`\label{s:wakechain}`, lines 566–607)**: wake operator, primitivity/stationarity of
-  `wakeMatrix`, `\label{c.dense} → \label{c.freewake}`, and `\label{c.dense} → t_mix = 1`.
+- **Section 6 (lines 534–564)**: free chain dynamics, `|φ_k| = |φ_0| + k`,
+  walk counts `U_k`, `τ_f(V)`, Abelian mixture, Conjecture 21, and Question 22.
+- **Section 7 (lines 566–607)**: wake operator, primitivity/stationarity of
+  `wakeMatrix`, Conjecture 24 → Conjecture 23, and Conjecture 24 → `t_mix = 1` (Conjecture 25).
 - **Source discrepancies**: None.
 -/
 
@@ -651,7 +651,7 @@ theorem torusFreeChainLaw_eq_average_torusSleepLaw (d L : ℕ) [NeZero d] [NeZer
 
 end FreeAbelianIdentity
 
-/-! ### 4. Conjecture 20 and Question 21 -/
+/-! ### 4. Conjecture 21 and Question 22 -/
 
 section FreeConjectures
 
@@ -660,7 +660,7 @@ section FreeConjectures
 /-- Characterization of `IsSuperlinear`. -/
 @[simp] theorem isSuperlinear_iff {f : ℕ → ℝ} :
     IsSuperlinear f ↔ Tendsto (fun n : ℕ ↦ f n / (n : ℝ)) atTop atTop := Iff.rfl
-/-- **Concentration of the free-chain threshold time** (`\label{c.freethreshold}`, Conjecture 20):
+/-- **Concentration of the free-chain threshold time** (Section 6, Conjecture 21):
 there exists a superlinear `f : ℕ → ℝ` such that `τ_f(ℤ_L^d) / L^d → ζ_c` in probability. -/
 @[expose] def FreeThresholdConcentrationProp (d : ℕ) (lam : ℝ) : Prop :=
   ∃ f : ℕ → ℝ, IsSuperlinear f ∧ ∀ ε : ℝ, 0 < ε → Tendsto (fun L : ℕ ↦
@@ -680,9 +680,9 @@ theorem freeThresholdConcentrationProp_iff_add_two (d : ℕ) (lam : ℝ) :
       fun _ ↦ by simp [show 2 ≤ _ + 2 by omega]⟩,
     fun ⟨f, hf, hT⟩ ↦ ⟨f, hf, fun ε hε ↦ (tendsto_add_atTop_iff_nat 2).mp
       ((hT ε hε).congr fun _ ↦ by simp [show 2 ≤ _ + 2 by omega])⟩⟩
-/-- **Slow-to-fast stabilization transition in the free chain** (`\label{q.slowfast}`,
-Question 21): `U_{⌊t L^d⌋}` is `O(L^d)` in probability for `0 ≤ t < ζ_c` and `exp(Ω(L^d))`
-for `t > ζ_c`. -/
+/-- **Slow-to-fast stabilization transition in the free chain** (Section 6, Question 22):
+`U_{⌊t L^d⌋}` is `O(L^d)` in probability for `0 ≤ t < ζ_c` and `exp(Ω(L^d))` for
+`ζ_c < t < 1`. -/
 @[expose] def FreeSlowFastTransitionProp (d : ℕ) (lam : ℝ) : Prop :=
   (∀ t : ℝ, 0 ≤ t → t < arwCriticalDensity d lam → ∃ C : ℝ, 0 < C ∧ Tendsto (fun L : ℕ ↦
     if hL : 2 ≤ L then have : NeZero L := ⟨by omega⟩
@@ -690,7 +690,7 @@ for `t > ζ_c`. -/
         {s | freeStepWalkCount s ⌊t * ((L : ℝ) ^ d)⌋₊ < ⊤ ∧
           ((freeStepWalkCount s ⌊t * ((L : ℝ) ^ d)⌋₊).toNat : ℝ) ≤ C * ((L : ℝ) ^ d)}
     else 1) atTop (𝓝 1)) ∧
-  (∀ t : ℝ, arwCriticalDensity d lam < t → ∃ c : ℝ, 0 < c ∧ Tendsto (fun L : ℕ ↦
+  (∀ t : ℝ, arwCriticalDensity d lam < t → t < 1 → ∃ c : ℝ, 0 < c ∧ Tendsto (fun L : ℕ ↦
     if hL : 2 ≤ L then have : NeZero L := ⟨by omega⟩
       (freeChainSampleMeasure (Fin d → ZMod L) (torusNeighbors d L) lam).real
         {s | freeStepWalkExceeds (fun n ↦ Real.exp (c * (n : ℝ))) s ⌊t * ((L : ℝ) ^ d)⌋₊}
@@ -993,19 +993,19 @@ theorem wakeStationaryLaw_eq_mixture_torusSleepLaw (d L : ℕ) [NeZero d] [NeZer
 
 end WakeChain
 
-/-! ### 6. Conjecture 22, Conjecture 23, implication -/
+/-! ### 6. Conjecture 23, Conjecture 24, implication -/
 
 section DenseToFreeWake
 
-/-- **Total-variation equivalence of free and wake stationary laws** (`\label{c.freewake}`,
-Conjecture 22): for every `ζ ∈ (ζ_c, 1]`, `d_TV(ν_{L,ζ}, \tilde{ν}_{L,ζ}) → 0` as `L → ∞`. -/
+/-- **Total-variation equivalence of free and wake stationary laws** (Section 7,
+Conjecture 23): for every `ζ ∈ (ζ_c, 1]`, `d_TV(ν_{L,ζ}, \tilde{ν}_{L,ζ}) → 0` as `L → ∞`. -/
 @[expose] def FreeWakeTvEquivalenceProp (d : ℕ) (lam : ℝ) : Prop :=
   ∀ ζ : ℝ, arwCriticalDensity d lam < ζ → ζ ≤ 1 → Tendsto (fun L : ℕ ↦
     if hL : 2 ≤ L then have : NeZero L := ⟨by omega⟩
       probTvDist (wakeStationaryLaw d L lam ⌊ζ * ((L : ℝ) ^ d)⌋₊)
         (torusFreeChainLaw d L lam ⌊ζ * ((L : ℝ) ^ d)⌋₊)
     else 0) atTop (𝓝 0)
-/-- **Dense stabilized configurations are hard to distinguish** (`\label{c.dense}`, Conjecture 23):
+/-- **Dense stabilized configurations are hard to distinguish** (Section 7, Conjecture 24):
 canonical torus formulation `ARWDenseIndistinguishableConjecture d lam`. -/
 @[expose] def DenseStabilizedIndistinguishableProp (d : ℕ) (lam : ℝ) : Prop :=
   ARWDenseIndistinguishableConjecture d lam
@@ -1040,7 +1040,7 @@ private lemma probTvDist_convex_mixture_le {E I J : Type*} [MeasurableSpace E] [
             (hpair i j)) (mul_nonneg (ha_nn i) (hb_nn j))
       _ = ε := by simp_rw [← Finset.sum_mul, ← Finset.mul_sum, hb_sum, mul_one, ha_sum, one_mul]
   · simp [hB, hε]
-/-- **Paper implication `\label{c.dense} → \label{c.freewake}`** (Section 7, line 580):
+/-- **Paper implication Conjecture 24 → Conjecture 23** (Section 7, line 580):
 dense indistinguishability implies total-variation equivalence of the wake stationary law and the
 free chain law in the supercritical regime `ζ > ζ_c`. -/
 theorem freeWakeTvEquivalence_of_denseIndistinguishable (d : ℕ) [NeZero d] {lam : ℝ}
@@ -1087,7 +1087,7 @@ theorem freeWakeTvEquivalence_of_denseIndistinguishable (d : ℕ) [NeZero d] {la
 
 end DenseToFreeWake
 
-/-! ### 7. Conjecture 24, torus shift invariance, and `t_mix = 1` -/
+/-! ### 7. Conjecture 25, torus shift invariance, and `t_mix = 1` -/
 
 section WakeMixing
 
@@ -1116,8 +1116,8 @@ private lemma stateMixingTime_eq_one_of_bounds {S : Type*} [Fintype S] [Decidabl
         P ^ stateMixingTime P π φ ε) π ≤ ε := Nat.sInf_mem ⟨1, h1mem⟩
     rw [hzero, pow_zero, Matrix.vecMul_one] at hmem; linarith
   exact Nat.le_antisymm (stateMixingTime_le_of_le (hrow ▸ h1)) (Nat.pos_of_ne_zero hne0)
-/-- **Slow-to-fast mixing transition for the wake Markov chain** (`\label{c.slowfastwake}`,
-Conjecture 24): for `ζ > ζ_c` (`1 ≤ m < L^d`) the per-state mixing time is `1`, while for
+/-- **Slow-to-fast mixing transition for the wake Markov chain** (Section 7,
+Conjecture 25): for `ζ > ζ_c` (`1 ≤ m < L^d`) the per-state mixing time is `1`, while for
 `0 < ζ < ζ_c` it is `Ω(L^2)`. -/
 @[expose] def WakeSlowFastMixingProp (d : ℕ) (lam : ℝ) : Prop :=
   (∀ ζ₀ : ℝ, arwCriticalDensity d lam < ζ₀ → ∀ ε : ℝ, 0 < ε → ε < 1 / 2 →
@@ -1382,7 +1382,7 @@ private lemma one_le_of_supercrit {d L m : ℕ} [NeZero L] {lam ζ₀ : ℝ}
   Nat.succ_le_of_lt (Nat.cast_pos.mp (lt_of_lt_of_le (mul_pos
     (lt_of_le_of_lt (arwCriticalDensity_nonneg d lam) hζ₀)
     (pow_pos (Nat.cast_pos.mpr (NeZero.pos L)) d)) hm_ge))
-/-- **Paper implication `\label{c.dense} →` supercritical mixing time `1`** (Section 7,
+/-- **Paper implication Conjecture 24 → supercritical mixing time `1`** (Section 7,
 line 606): assuming `DenseStabilizedIndistinguishableProp d lam`, for every `ζ₀ > ζ_c` and
 `ε ∈ (0, 1 / 2)`, sufficiently large tori with `ζ₀ L^d ≤ m < L^d` have mixing time `= 1`. -/
 theorem wakeFastMixing_of_denseIndistinguishable (d : ℕ) [NeZero d] {lam : ℝ}

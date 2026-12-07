@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subham De, "Meromorphic Continuation Of
-   Global Zeta Function For Number Fields", arXiv:2307.12007 (v1),
-   https://arxiv.org/abs/2307.12007v1, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
+   Global Zeta Function For Number Fields", arXiv:2307.12007 (v3),
+   https://arxiv.org/abs/2307.12007v3, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.NumberTheory.NumberField.Global.Adeles.LocallyCompact
 # Adelic Poisson Summation Formula and Adelic Riemann–Roch Theorem
 
 This module formalizes Section 3 of Subham De, *Meromorphic Continuation Of Global Zeta Function
-For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean axioms.
+For Number Fields* (`arXiv:2307.12007v3`), in Lean with standard Lean axioms.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3 (`arXiv:2307.12007v1`, lines 503–637):
+* Section 3 (`arXiv:2307.12007v3`, lines 503–637):
   - Theorem 3.0.1: `adelicPoissonSummation_diag`, `adelicPoissonSummation_shifted`,
     `exists_adelicSchwartz_shifted_poisson_unphased_ne`.
   - Lemma 3.0.2: `quotientFourierCoeff_periodize_eq_adelicFourier`.
@@ -76,7 +76,7 @@ For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean axioms.
 
 ## Formalization notes
 
-* In Section 3 (Theorem 3.0.1, eq. (3.1), lines 519 and 590 of `arXiv:2307.12007v1`),
+* In Section 3 (Theorem 3.0.1, eq. (3.1), lines 519 and 590 of `arXiv:2307.12007v3`),
   after proving unshifted Poisson summation
   $\sum_{\gamma \in K} f(\gamma) = \sum_{\gamma \in K} \hat{f}(\gamma)$
   at $x = 0$, the proof deduces $\sum_{\gamma \in K} f(\gamma + x) =
@@ -919,7 +919,7 @@ private lemma adelicFourierFun_rat_dilatedGaussian (y : 𝔸[ℚ]) :
   rw [himg, hfn, mul_assoc, mul_comm (archGaussian _ _), one_mul]
   ring
 
-/-- **Counterexample to unphased shifted Poisson summation (eq. (3.1) of `arXiv:2307.12007v1`)**:
+/-- **Counterexample to unphased shifted Poisson summation (eq. (3.1) of `arXiv:2307.12007v3`)**:
 Over `K = ℚ`, for the Gaussian pure tensor `f = exp(-2π x²) ⊗ 1_{ℤ̂} ∈ adelicSchwartz ℚ` and
 `x = (1/2, 0) ∈ 𝔸[ℚ]`, the left-hand side `∑' γ : ℚ, f (γ + x)` and the right-hand side
 `∑' γ : ℚ, (𝓕 f)(γ + x)` of the paper's eq. (3.1) are strictly unequal (`LHS < 4/5 < RHS`). -/

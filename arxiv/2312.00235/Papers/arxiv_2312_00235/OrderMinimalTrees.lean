@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fritz Grimpen, Anastasios Stefanou,
    "Cofiltrations of spanning trees in multiparameter persistent homology", arXiv:2312.00235,
-   https://arxiv.org/abs/2312.00235v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2312.00235v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,8 +17,8 @@ public import Papers.arxiv_2312_00235.SpanningTrees
 # Lexicographic Simplex Orders, Order-Minimal Spanning Trees, and Leading Simplices
 
 This module formalizes Section 3.4 (`lines 400–580`) of Fritz Grimpen and Anastasios Stefanou,
-*Cofiltrations of spanning trees in multiparameter persistent homology* (`arXiv:2312.00235v1`,
-<https://arxiv.org/abs/2312.00235v1>).
+*Cofiltrations of spanning trees in multiparameter persistent homology* (`arXiv:2312.00235v2`,
+<https://arxiv.org/abs/2312.00235v2>).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ This module formalizes Section 3.4 (`lines 400–580`) of Fritz Grimpen and Anas
 
 ## Source correspondence
 
-* `arXiv:2312.00235v1` (`stp.tex`, Section 3.4, lines 400–580):
+* `arXiv:2312.00235v2` (`stp.tex`, Section 3.4, lines 400–580):
   - Definition 3.6 & Remark 3.7 (lines 411–421): `SetLexLT`, `SetLexLE`.
   - Lemma 3.8 (`\label{lem:lex-is-total}`, lines 423–426) & Remark 3.9 (lines 428–430):
     `setLexLinearOrder`.
@@ -85,7 +85,7 @@ This module formalizes Section 3.4 (`lines 400–580`) of Fritz Grimpen and Anas
 ## Formalization Notes
 
 * **Labeling of the order-minimal spanning tree in Example 3.12 / Figure 2
-  (`\label{fig:triangle-st}`, lines 472–513 of `stp.tex`, `arXiv:2312.00235v1`)**: In Figure 2,
+  (`\label{fig:triangle-st}`, lines 472–513 of `stp.tex`, `arXiv:2312.00235v2`)**: In Figure 2,
   $T_1$ omits the dashed edge $\{v_1, v_2\}$ (so $T_1$ has edges $\{13, 23\}$) while $T_2$ omits
   $\{v_2, v_3\}$ (so $T_2$ has edges $\{12, 13\}$). Under any face-monotone simplex order extending
   $12 \prec 13 \prec 23$ (matching $\{1, 2\} <_{\mathrm{lex}} \{1, 3\} <_{\mathrm{lex}} \{2, 3\}$

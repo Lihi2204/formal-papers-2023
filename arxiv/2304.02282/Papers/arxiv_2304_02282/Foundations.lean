@@ -65,29 +65,29 @@ networks under respecting causality* (`arXiv:2304.02282v1`).
 
 ## Source correspondence
 
-* `Eskin_PINN_2023.tex` (`\label{eq14}`, `\label{eq69}` re-exported from `Mollifiers`):
-  * `\label{eq1}`–`\label{eq9}`: `timeDeriv`, `pdeResidual`, `compositePINNLoss`,
+* `Eskin_PINN_2023.tex` (Eqs. (14) and (69) re-exported from `Mollifiers`):
+  * Eqs. (1)–(9): `timeDeriv`, `pdeResidual`, `compositePINNLoss`,
     `compositePINNLoss_eq_zero_iff`, `isMinOn_compositePINNLoss_of_exact`,
     `isMinOn_compositePINNLoss_param_of_exact`.
-  * `\label{eq10}`–`\label{eq12}`: `continuousICLoss`, `continuousBCLoss`,
+  * Eqs. (10)–(12): `continuousICLoss`, `continuousBCLoss`,
     `continuousResidualLoss`, `continuousCompositePINNLoss`,
     `continuousCompositePINNLoss_eq_zero_iff`, `isMinOn_continuousCompositePINNLoss_of_exact`.
-  * `\label{eq13}`, `\label{eq15}`–`\label{eq19}`: `timeExtended`, `lineDerivOp_timeExtended_ofFun`,
+  * Eq. (13), Eqs. (15)–(19): `timeExtended`, `lineDerivOp_timeExtended_ofFun`,
     `timeReformulatedResidualDist`, `timeExtended_distributional_sol_iff`,
     `timeExtended_spatialOp_distributional_sol_iff`.
-  * `\label{eq21}`, `\label{eq23}`–`\label{eq25}`, `\label{eq52}`:
+  * Eq. (21), Eqs. (23)–(25), Eq. (52):
     `sq_add_le_sq_add_two_mul_abs_add_sq`, `continuousReformulatedLoss`,
     `continuousReformulatedLoss_of_ne_zero`, `continuousReformulatedLoss_step_size`,
     `discreteReformulatedLoss`, `continuousMAELoss`, `discreteMAELoss`.
-  * `\label{eq26}`–`\label{eq30}`: `spatialExtended`, `spaceTimeExtended`, `IsLocalOperator`,
+  * Eqs. (26)–(30): `spatialExtended`, `spaceTimeExtended`, `IsLocalOperator`,
     `repairedSpaceTimeForcing`, `repairedSpaceTimeResidual`, `printedSpaceTimeForcing`,
     `printedSpaceTimeResidual`, `eq28_printed_forcing_counterexample`.
-  * `\label{eq61}`, `\label{eq63}`: `eq61RelL2Error`, `eq61_relL2Error_eq_relativeL2Error`,
+  * Eqs. (61) and (63): `eq61RelL2Error`, `eq61_relL2Error_eq_relativeL2Error`,
     `eq61RelL2Error_eq_zero_iff`, `isMinOn_log_comp_iff`.
 
 ## Formalization Notes
 
-* **Eqs. (28)–(29) boundary-forcing sign discrepancy (`\label{eq28}`–`\label{eq29}`, lines 326–327
+* **Eqs. (28)–(29) boundary-forcing sign discrepancy (Section 2.4, lines 326–327
   and 335–336)**: printed `N[f₁] χ(x - X₁) + N[f₂] χ(X₂ - x)` reverses the exterior Heaviside
   arguments relative to `f₁'(t) χ(X₁ - x) + f₂'(t) χ(x - X₂)`, giving nonzero exterior residuals
   when `N[f₁] ≠ N[f₂]` (`eq28_printed_forcing_counterexample`).

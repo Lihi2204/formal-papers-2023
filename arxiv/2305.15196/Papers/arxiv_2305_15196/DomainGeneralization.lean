@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joonhun Lee, Myeongho Jeon, Myungjoo Kang,
-   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v1),
+   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v3),
    https://arxiv.org/abs/2305.15196. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ convex-hull marginal mixtures over the standard simplex
 `Set.range (fun t : Convexity.StdSimplex ℝ (Fin K) ↦ ⇑t.weights)`, attainment of minimum
 divergence mixture weights and source-hull measures, and the covariate-conditional labeling
 discrepancy from Section 2 of Joonhun Lee, Myeongho Jeon, Myungjoo Kang, and Kyunghyun Park,
-*Feature-aligned N-BEATS with Sinkhorn divergence* (`arXiv:2305.15196v1`).
+*Feature-aligned N-BEATS with Sinkhorn divergence* (`arXiv:2305.15196v3`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ discrepancy from Section 2 of Joonhun Lee, Myeongho Jeon, Myungjoo Kang, and Kyu
 
 ## Source correspondence
 
-From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
+From `iclr2024_final.tex` (`arXiv:2305.15196v3`):
 * Section 2 (lines 148–153): `tildeHypothesisSet`, `indicatorHypothesisSet`,
   `hDivergence`, `tildeHDivergence`, `hDivergence_eq_two_mul_ipmDist`,
   `tildeHDivergence_eq_two_mul_ipmDist`, `domainRisk`, `domainRisk_eq_joint_integral`.

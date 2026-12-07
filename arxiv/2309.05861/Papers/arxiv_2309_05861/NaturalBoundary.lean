@@ -28,7 +28,7 @@ import TauCeti.NumberTheory.PrimeFactors.Bounds
 
 This module proves under standard Lean axioms that the two-variable zeta series studied in
 Eun Hye Lee and Ramin Takloo-Bighash, *A two variable zeta function associated to the space of
-binary forms of degree $d$* (`arXiv:2309.05861v1`), do not admit global meromorphic continuation to
+binary forms of degree $d$* (`arXiv:2309.05861v3`), do not admit global meromorphic continuation to
 all of $\mathbb{C} \times \mathbb{C}$, refuting the global $\mathbb{C}^2$ meromorphy claims in
 Proposition 2.3 (`\label{coprime}`, line 380), Theorem 2.4 (`\label{thm:main}`, line 407), and
 Theorem 1.2 (`\label{thm:main}`, line 88) under all standing hypotheses.
@@ -898,7 +898,7 @@ private lemma zetaTwoVar_eq_zetaTilde_of_one_or_four {A : ℤ} (hA_cases : A = 1
       simp
   rw [hsqf, Finset.powerset_empty, Finset.erase_singleton, Finset.sum_empty, add_zero]
 
-/-- **Refutation of Proposition 2.3** (`arXiv:2309.05861v1`, `main.tex` lines 380–382):
+/-- **Refutation of Proposition 2.3** (`arXiv:2309.05861v3`, `main.tex` lines 380–382):
 `\tilde\zeta_{1, 1}(s₁, s₂)` admits no meromorphic continuation to all of `ℂ × ℂ`. -/
 theorem not_exists_meromorphic_univ_zetaTilde_one_one :
     ¬ ∃ F : ℂ × ℂ → ℂ, IsMeromorphicOn F Set.univ ∧
@@ -913,7 +913,7 @@ theorem exists_coprime_not_meromorphic_univ_zetaTilde :
         ∀ s₁ s₂ : ℂ, 1 < s₁.re → 1 < s₂.re → F (s₁, s₂) = zetaTilde A B s₁ s₂ :=
   ⟨1, 1, one_pos, isCoprime_one_left, not_exists_meromorphic_univ_zetaTilde_one_one⟩
 
-/-- **Refutation of Theorem 2.4** (`arXiv:2309.05861v1`, `main.tex` lines 407–409):
+/-- **Refutation of Theorem 2.4** (`arXiv:2309.05861v3`, `main.tex` lines 407–409):
 `Z_{1, 1}(s₁, s₂)` admits no meromorphic continuation to all of `ℂ × ℂ`. -/
 theorem not_exists_meromorphic_univ_zetaTwoVar_one_one :
     ¬ ∃ F : ℂ × ℂ → ℂ, IsMeromorphicOn F Set.univ ∧
@@ -930,7 +930,7 @@ theorem exists_coprime_not_meromorphic_univ_zetaTwoVar :
         ∀ s₁ s₂ : ℂ, 1 < s₁.re → 1 < s₂.re → F (s₁, s₂) = zetaTwoVar A B s₁ s₂ :=
   ⟨1, 1, one_pos, isCoprime_one_left, not_exists_meromorphic_univ_zetaTwoVar_one_one⟩
 
-/-- **Refutation of Theorem 1.2** (`arXiv:2309.05861v1`, `main.tex` lines 88–90):
+/-- **Refutation of Theorem 1.2** (`arXiv:2309.05861v3`, `main.tex` lines 88–90):
 for binary quadratic forms (`d = 2`), `Z_2(s₁, s₂) = \frac{1}{2} Z_{4, 1}(s₁, s₂)` admits no
 meromorphic continuation to all of `ℂ × ℂ`. -/
 theorem not_exists_meromorphic_univ_zetaBinaryForm_two :

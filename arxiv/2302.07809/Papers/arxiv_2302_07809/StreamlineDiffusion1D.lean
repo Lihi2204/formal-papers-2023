@@ -25,7 +25,7 @@ import TauCeti.Analysis.Sobolev.W1p.Restriction
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.CauchySchwarz
 
 /-!
-# Streamline Diffusion (`SD`) Discretization and Error Analysis (`arXiv:2302.07809v2`)
+# Streamline Diffusion (`SD`) Discretization and Error Analysis (`arXiv:2302.07809v1`)
 
 Formalizes Subsection 4.4 (`\ref{ssec:SD}`) of
 `NotesArxivFE4CD-V2.tex` under standard Lean axioms:
@@ -44,7 +44,7 @@ Formalizes Subsection 4.4 (`\ref{ssec:SD}`) of
 
 ## Source correspondence
 
-`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v2`), Subsection 4.4
+`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v1`), Subsection 4.4
 (`\eqref{SD4model-h}`–`\eqref{eq:EE-sd}`, lines 949–1008).
 -/
 

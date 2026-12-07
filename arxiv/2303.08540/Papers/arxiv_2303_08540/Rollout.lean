@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marta Zagorowska, Paola Falugi, Edward
    O'Dwyer, Eric C. Kerrigan, "Automatic scenario generation for efficient solution of robust
-   optimal control problems", arXiv:2303.08540 (v1), https://arxiv.org/abs/2303.08540, DOI:
+   optimal control problems", arXiv:2303.08540 (v3), https://arxiv.org/abs/2303.08540, DOI:
    https://doi.org/10.1002/rnc.7038. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 # Causal Trajectory Rollout, Uniqueness, Smoothness, and Horizon Cost
 
 This module formalizes Section 2.2, Section 2.3.1, and the finite-horizon BIBO boundedness
-property from Section 3.5 of Zagorowska et al. (`arXiv:2303.08540v1`) under standard Lean axioms:
+property from Section 3.5 of Zagorowska et al. (`arXiv:2303.08540v3`) under standard Lean axioms:
 causal closed-loop state and control trajectory rollout, uniqueness of trajectories satisfying the
 initial condition, dynamics, and feedback policy, memoryless state-rollout equivalence, $C^1$
 smoothness, finite-horizon boundedness, and $C^1$ regularity of the horizon cost.

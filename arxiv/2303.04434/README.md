@@ -1,5 +1,7 @@
 # Optimal approximation of spherical squares by tensor product quadratic Bézier patches
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record compiled-source statement, boundary-condition, and typographical observations identified in Aleš Vavpetič and Emil Žagar, *"Optimal approximation of spherical squares by tensor product quadratic Bézier patches"* (`arXiv:2303.04434v1`, `tensor_sphere.tex`), together with their formal resolutions.

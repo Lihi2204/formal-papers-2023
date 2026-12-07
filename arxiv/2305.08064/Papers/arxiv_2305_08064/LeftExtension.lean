@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Tim Stokes, "Ehresmann-Schein-Nambooripad theorems for classes of biunary
-   semigroups", arXiv:2305.08064 (v1), https://arxiv.org/abs/2305.08064.
+   semigroups", arXiv:2305.08064 (v2), https://arxiv.org/abs/2305.08064.
    Copyright (c) 2023 Tim Stokes, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -23,7 +23,7 @@ right extensions, the three-element non-associative counterexample, the general
 Ehresmann–Schein–Nambooripad category isomorphism between cat-semigroups satisfying the left
 match-up condition and categories with biaction satisfying `(LMU)`, `(TC4L)`, and associativity of
 $\otimes_l$, and a generic full-subcategory ESN restriction constructor following Tim Stokes
-(`arXiv:2305.08064v1`, Section 4 intro and Subsection 4.1).
+(`arXiv:2305.08064v2`, Section 4 intro and Subsection 4.1).
 
 ## Main declarations
 
@@ -81,7 +81,7 @@ $\otimes_l$, and a generic full-subcategory ESN restriction constructor followin
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.08064v1`):
+- `main.tex` (`arXiv:2305.08064v2`):
   - Section 4 intro (`\label{sec:general}`, Definition 4.1, lines 522–553):
     `Papers.arxiv_2305_08064.BiactionCategory.IsLMU`,
     `Papers.arxiv_2305_08064.BiactionCategory.IsRMU`,

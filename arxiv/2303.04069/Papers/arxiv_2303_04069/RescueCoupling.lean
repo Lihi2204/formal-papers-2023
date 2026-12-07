@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 This module constructs the deterministic coupling from sensitive branching trees
 `Papers.arxiv_2303_04069.sensTreeMeasure` (with auxiliary leaf-mark randomization
 `Papers.arxiv_2303_04069.auxMarkMeasure`) to marked binary Galton–Watson trees
-`ProbabilityTheory.markedBinaryGWMeasure`, matching Figure 3 of `arXiv:2303.04069v1` (`2023-03-07`).
+`ProbabilityTheory.markedBinaryGWMeasure`, matching Figure 3 of `arXiv:2303.04069v2` (`2023-03-07`).
 
 ## Main declarations
 

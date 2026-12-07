@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: S. N. Storchak, "On the geometric
    representation of the path integral reduction Jacobian in the path integral for interacting
    systems: The case of dependent coordinates in the description of reduced motion on the orbit
-   space", arXiv:2302.06095 (v1), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
+   space", arXiv:2302.06095 (v2), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,10 +17,10 @@ import Mathlib.Algebra.Order.Star.Real
 import TauCeti.Analysis.Matrix.PosDef
 
 /-!
-# Concrete Counterexamples for Source Discrepancies in `arXiv:2302.06095v1`
+# Concrete Counterexamples for Source Discrepancies in `arXiv:2302.06095v2`
 
 This module proves compiling counterexamples on genuine compact semisimple $O(3)$ gauge-slice
-charts for all statement discrepancies and index errors in `arXiv:2302.06095v1` under standard
+charts for all statement discrepancies and index errors in `arXiv:2302.06095v2` under standard
 Lean axioms:
 
 1. **Rank deficiency (`main.tex` line 385)**: whenever `0 < nG`, on every `GaugeSlice` and every
@@ -54,7 +54,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2302.06095v1`):
+- `main.tex` (`arXiv:2302.06095v2`):
   Section 2 (lines 318, 357, 385), Section 3.3 (line 1411), Appendix A (lines 1574, 1610),
   Appendix B (lines 1683–1689, 1761–1763, 1795–1797).
 
@@ -1441,7 +1441,7 @@ private theorem horizChristoffel_o3BasePoint_eval :
     Sum.inr.injEq, reduceCtorEq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
-/-- Compiling counterexample to Section 3.3 eq. line 1411 of `arXiv:2302.06095v1`: on
+/-- Compiling counterexample to Section 3.3 eq. line 1411 of `arXiv:2302.06095v2`: on
 `o3GaugeSlice` at `o3BasePoint` (`a = 1`), the left-hand side equals `-(85 / 216)`, whereas the
 literal printed right-hand side with upper Christoffel index `E` (`Sum.inl E`) equals `0`. -/
 theorem checkRicciRemainder_PV_1411_counterexample :

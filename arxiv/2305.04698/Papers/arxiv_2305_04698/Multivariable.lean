@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abhishek Roy, Sudhan Majhi, "Direct
    Constructions of Multiple Shift Complementary Sets of Flexible Lengths", arXiv:2305.04698
-   (v1), https://arxiv.org/abs/2305.04698. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2305.04698. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 /-!
 # Multivariable Functions and Base-$p$ Vector Representations
 
-Formalization of Section II-A (`Multivariable Function`) of `arXiv:2305.04698v1` ("Direct
+Formalization of Section II-A (`Multivariable Function`) of `arXiv:2305.04698v2` ("Direct
 Constructions of Multiple Shift Complementary Sets of Flexible Lengths" by Abhishek Roy and
 Sudhan Majhi):
 
@@ -38,10 +38,10 @@ Sudhan Majhi):
 3. **Block-flattened sequences and Kronecker splitting**: defines the recursive mixed-radix
    equivalence `Papers.arxiv_2305_04698.multiBlockEquiv` and associated sequence
    `Papers.arxiv_2305_04698.multivarSeq`, and proves that additive splitting across the last
-   block corresponds to `InformationTheory.ComplementarySeq.zmodKroneckerAdd`
+   block corresponds to `PaperLib.InformationTheory.ComplementarySeq.zmodKroneckerAdd`
    (`Papers.arxiv_2305_04698.multivarSeq_snoc_eq_zmodKroneckerAdd`) and
-   `InformationTheory.ComplementarySeq.kroneckerProd` under
-   `InformationTheory.ComplementarySeq.phaseCode`
+   `PaperLib.InformationTheory.ComplementarySeq.kroneckerProd` under
+   `PaperLib.InformationTheory.ComplementarySeq.phaseCode`
    (`Papers.arxiv_2305_04698.phaseCode_multivarSeq_snoc_eq_kroneckerProd`).
 
 ## Main declarations
@@ -74,7 +74,7 @@ Sudhan Majhi):
 
 ## Source correspondence
 
-Formalizes Section II-A (`Multivariable Function`) of `arXiv:2305.04698v1`.
+Formalizes Section II-A (`Multivariable Function`) of `arXiv:2305.04698v2`.
 
 ## Formalization Notes
 
@@ -617,9 +617,8 @@ theorem multivarSeq_one (lam : ℕ) (p m : Fin 1 → ℕ) [∀ α, NeZero (p α)
 
 /-- General block-splitting theorem: if `f : MultivarDom (k + 1) p m → ZMod lam` splits as
 `f_init (fun α ↦ v α.castSucc) + f_last (v ⟨k, ...⟩)`, then `multivarSeq lam p m f` equals
-`InformationTheory.ComplementarySeq.zmodKroneckerAdd` of the `f_last` sequence and `multivarSeq lam
-... f_init`
-composed with `Fin.cast hL`. -/
+`PaperLib.InformationTheory.ComplementarySeq.zmodKroneckerAdd` of the `f_last` sequence and
+`multivarSeq lam ... f_init` composed with `Fin.cast hL`. -/
 theorem multivarSeq_snoc_add_eq_zmodKroneckerAdd (lam : ℕ) {k : ℕ}
     {p m : Fin (k + 1) → ℕ} [∀ α, NeZero (p α)]
     (f : MultivarDom (k + 1) p m → ZMod lam)
@@ -646,9 +645,8 @@ theorem multivarSeq_snoc_add_eq_zmodKroneckerAdd (lam : ℕ) {k : ℕ}
 
 /-- Additive block-splitting theorem: when `f : MultivarDom (k + 1) p m → ZMod lam` splits as
 `(∑ α : Fin k, f₀ α (v α.castSucc)) + f_last (v ⟨k, ...⟩)`, `multivarSeq lam p m f` equals
-`InformationTheory.ComplementarySeq.zmodKroneckerAdd` of the `f_last` sequence and the inner
-`multivarSeq`
-composed with `Fin.cast hL`. -/
+`PaperLib.InformationTheory.ComplementarySeq.zmodKroneckerAdd` of the `f_last` sequence and the
+inner `multivarSeq` composed with `Fin.cast hL`. -/
 theorem multivarSeq_snoc_eq_zmodKroneckerAdd (lam : ℕ) {k : ℕ}
     {p m : Fin (k + 1) → ℕ} [∀ α, NeZero (p α)]
     (f : MultivarDom (k + 1) p m → ZMod lam)

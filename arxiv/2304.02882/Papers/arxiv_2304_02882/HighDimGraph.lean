@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin B. Bruce, Malabika Pramanik,
-   "Two-point patterns determined by curves", arXiv:2304.02882 (2025-08-20),
+   "Two-point patterns determined by curves", arXiv:2304.02882v1 (2025-08-20),
    https://arxiv.org/abs/2304.02882, DOI: https://doi.org/10.1007/s00208-025-03254-y. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -62,7 +62,7 @@ All anchors refer to `main.tex`:
 * Hölder norm `‖·‖_{C^{0, α}}` on `[0, 1]` (Section 3, lines 560–561):
   `holderNormIcc`, `holderNormIcc_lt_top_iff`,
   `norm_sub_le_toReal_holderNormIcc_mul`.
-* High-dimensional Hölder graph realization (`\label{high dimensional graph}`, Section 3, lines
+* High-dimensional Hölder graph realization (Proposition 3.1, Section 3, lines
   553–593):
   `exists_holder_graph_dimH_eq`.
 * Small-diameter cube slice preserving Hausdorff dimension (Section 4.1, lines 638–641,
@@ -76,7 +76,7 @@ All anchors refer to `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology MeasureTheory
@@ -92,7 +92,7 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 /-- The `C^{0, α}` Hölder norm on `[0, 1]` valued in `ℝ≥0∞`, defined as the sum of the uniform
 enorm supremum and the supremum of `α`-Hölder difference quotients over distinct pairs in `[0, 1]`.
 Valued in `ℝ≥0∞` so unbounded maps evaluate to `⊤` rather than real `sSup` default `0`. -/
-noncomputable def holderNormIcc (α : ℝ) (f : ℝ → E) : ℝ≥0∞ :=
+@[expose] noncomputable def holderNormIcc (α : ℝ) (f : ℝ → E) : ℝ≥0∞ :=
   (⨆ t ∈ Set.Icc (0 : ℝ) 1, ‖f t‖ₑ) +
     ⨆ (t ∈ Set.Icc (0 : ℝ) 1) (t' ∈ Set.Icc (0 : ℝ) 1) (_ : t ≠ t'),
       ‖f t - f t'‖ₑ / ENNReal.ofReal (|t - t'| ^ α)
@@ -213,7 +213,7 @@ section FinGraphEmbedding
 /-- Linear isometric reindexing
 `EuclideanSpace ℝ (Fin ((d - 1) + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d)` for `1 ≤ d`, placing graphs
 of `ℝ → EuclideanSpace ℝ (Fin (d - 1))` directly in `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def euclideanSplitEquiv {d : ℕ} (hd : 1 ≤ d) :
+@[expose] noncomputable def euclideanSplitEquiv {d : ℕ} (hd : 1 ≤ d) :
     EuclideanSpace ℝ (Fin ((d - 1) + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d) :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr (by omega))
 
@@ -233,7 +233,7 @@ theorem euclideanSplitEquiv_symm_apply {d : ℕ} (hd : 1 ≤ d)
 
 /-- Graph point `(t, f t)` in `EuclideanSpace ℝ (Fin d)` (`1 ≤ d`) for a map
 `f : ℝ → EuclideanSpace ℝ (Fin (d - 1))`. -/
-noncomputable def euclideanGraphFinPt {d : ℕ} (hd : 1 ≤ d)
+@[expose] noncomputable def euclideanGraphFinPt {d : ℕ} (hd : 1 ≤ d)
     (f : ℝ → EuclideanSpace ℝ (Fin (d - 1))) (t : ℝ) : EuclideanSpace ℝ (Fin d) :=
   euclideanSplitEquiv hd (euclideanGraphPt t (f t))
 
@@ -254,7 +254,7 @@ theorem euclideanGraphFinPt_succ {d : ℕ} (hd : 1 ≤ d)
 
 /-- Tail coordinate projection `EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin (d - 1))`
 dropping the `0`-th coordinate for `1 ≤ d`. -/
-noncomputable def euclideanTailProj {d : ℕ} (hd : 1 ≤ d) :
+@[expose] noncomputable def euclideanTailProj {d : ℕ} (hd : 1 ≤ d) :
     EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin (d - 1)) :=
   ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin (d - 1) ↦ ℝ)).symm :
     (Fin (d - 1) → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin (d - 1))).comp
@@ -313,7 +313,7 @@ theorem norm_sq_eq_sq_add_norm_sq_euclideanTailProj {d : ℕ} (hd : 1 ≤ d)
 
 /-- The graph set `{(t, f t) : t ∈ s} ⊆ EuclideanSpace ℝ (Fin d)` (`1 ≤ d`) for a map
 `f : ℝ → EuclideanSpace ℝ (Fin (d - 1))`. -/
-noncomputable def euclideanGraphFinSet {d : ℕ} (hd : 1 ≤ d)
+@[expose] noncomputable def euclideanGraphFinSet {d : ℕ} (hd : 1 ≤ d)
     (f : ℝ → EuclideanSpace ℝ (Fin (d - 1))) (s : Set ℝ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   (fun t ↦ euclideanGraphFinPt hd f t) '' s

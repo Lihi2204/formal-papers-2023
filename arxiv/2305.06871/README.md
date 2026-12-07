@@ -1,5 +1,7 @@
 # Conservation Laws of Mean Field Games Equations (`arXiv:2305.06871v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Roman Kozlov, *Conservation laws of mean field games equations*
 (`arXiv:2305.06871v1`, 2023), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s and no additional axioms.

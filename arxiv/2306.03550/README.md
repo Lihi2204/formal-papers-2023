@@ -1,5 +1,7 @@
 # Second Order Error Bounds for POD-ROM Methods Based on First Order Divided Differences (`arXiv:2306.03550v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Bosco García-Archilla, Volker John, and Julia Novo, *"Second order error bounds for POD-ROM methods based on first order divided differences"*, `arXiv:2306.03550v1` (`arXiv:2306.03550v1`, `temporal_POD_arxiv.tex`).
 
 ## Overview

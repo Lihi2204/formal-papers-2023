@@ -1,12 +1,14 @@
-# ALCOR: Deep Learning Resource Allocator with Dynamic User Utility Demands (`arXiv:2311.04600v1`)
+# ALCOR: Deep Learning Resource Allocator with Dynamic User Utility Demands (`arXiv:2311.04600v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical model, Lipschitz analysis, stochastic non-monotone variational inclusion convergence theorem, and asymptotic rate analysis from:
 
-> Pourya Behmandpoor, Mark Eisen, Panagiotis Patrinos, Marc Moonen, *"A Deep Learning Based Resource Allocator for Communication Networks with Dynamic User Utility Demands"*, `arXiv:2311.04600v1` (accepted / published in *IEEE Transactions on Wireless Communications*, DOI: `10.1109/TWC.2025.3592774`).
+> Pourya Behmandpoor, Mark Eisen, Panagiotis Patrinos, Marc Moonen, *"A Deep Learning Based Resource Allocator for Communication Networks with Dynamic User Utility Demands"*, `arXiv:2311.04600v3` (accepted / published in *IEEE Transactions on Wireless Communications*, DOI: `10.1109/TWC.2025.3592774`).
 
 ## Formalization Notes
 
-All discrepancies listed below refer strictly to the compiled TeX of `arXiv:2311.04600v1` (*"A Deep Learning Based Resource Allocator for Communication Networks with Dynamic User Utility Demands"* by Pourya Behmandpoor, Mark Eisen, Panagiotis Patrinos, and Marc Moonen, stopping at `\end{document}` in `alcor.tex`). Every statement discrepancy is accompanied by a verified counterexample under standard Lean axioms in [`ErrataCounterexamples.lean`](Papers/arxiv_2311_04600/ErrataCounterexamples.lean) and a repaired formalization across the main modules.
+All discrepancies listed below refer strictly to the compiled TeX of `arXiv:2311.04600v3` (*"A Deep Learning Based Resource Allocator for Communication Networks with Dynamic User Utility Demands"* by Pourya Behmandpoor, Mark Eisen, Panagiotis Patrinos, and Marc Moonen, stopping at `\end{document}` in `alcor.tex`). Every statement discrepancy is accompanied by a verified counterexample under standard Lean axioms in [`ErrataCounterexamples.lean`](Papers/arxiv_2311_04600/ErrataCounterexamples.lean) and a repaired formalization across the main modules.
 
 ### 1. Indicator Value Outside $\mathbb{R}_+^N$ and Inclusion Operator Sign
 - **Source location**: `TeX/Text/appendix/notation.tex:45,48` (`eq:timesharing:inclusion`); `TeX/Text/appendix/conv.tex:180`.
@@ -51,7 +53,7 @@ All discrepancies listed below refer strictly to the compiled TeX of `arXiv:2311
 - **Title**: *A Deep Learning Based Resource Allocator for Communication Networks with Dynamic User Utility Demands*
 - **Author(s)**: Pourya Behmandpoor, Mark Eisen, Panagiotis Patrinos, Marc Moonen
 - **Copyright**: Copyright © 2023 IEEE / the author(s) (see `TeX/Preamble.tex`, lines 127–128)
-- **Source**: https://arxiv.org/abs/2311.04600 (`arXiv:2311.04600v1`); DOI: https://doi.org/10.1109/TWC.2025.3592774; arXiv eess.SP (2025)
+- **Source**: https://arxiv.org/abs/2311.04600 (`arXiv:2311.04600v3`); DOI: https://doi.org/10.1109/TWC.2025.3592774; arXiv eess.SP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. Mathematical statements and proofs were translated and formalized in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -60,7 +62,7 @@ All discrepancies listed below refer strictly to the compiled TeX of `arXiv:2311
 
 All declarations live strictly in `namespace Papers.arxiv_2311_04600` and compile with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or conjecture assumptions.
 
-Four statement discrepancies in the compiled TeX of `arXiv:2311.04600v1` (indicator/inclusion sign, initial residual sign in `eq:conv`, orthant-only restriction of Lipschitz/bounded-variance assumptions despite unprojected iterates, and the $\Theta(\log K / \sqrt{K})$ vs $\mathcal{O}(1/\sqrt{K})$ rate in Scenario 2 of Remark `rem:rate`) are proved via explicit counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2311_04600/ErrataCounterexamples.lean), repaired in the main theorems, and documented in [Formalization Notes](#formalization-notes). Experimental plots, DNN architectures/training heuristics, and qualitative wireless simulation discussions in Sections IV–V are empirical/narrative content outside formal theorem scope (while the Shannon data-rate utility `eq:data_rate` is formalized and verified in [`NonVacuity.lean`](Papers/arxiv_2311_04600/NonVacuity.lean)).
+Four statement discrepancies in the compiled TeX of `arXiv:2311.04600v3` (indicator/inclusion sign, initial residual sign in `eq:conv`, orthant-only restriction of Lipschitz/bounded-variance assumptions despite unprojected iterates, and the $\Theta(\log K / \sqrt{K})$ vs $\mathcal{O}(1/\sqrt{K})$ rate in Scenario 2 of Remark `rem:rate`) are proved via explicit counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2311_04600/ErrataCounterexamples.lean), repaired in the main theorems, and documented in [Formalization Notes](#formalization-notes). Experimental plots, DNN architectures/training heuristics, and qualitative wireless simulation discussions in Sections IV–V are empirical/narrative content outside formal theorem scope (while the Shannon data-rate utility `eq:data_rate` is formalized and verified in [`NonVacuity.lean`](Papers/arxiv_2311_04600/NonVacuity.lean)).
 
 ## Module Map
 

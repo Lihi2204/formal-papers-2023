@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Pishtiwan Othman Sabir, Ravi P. Agarwal,
    Shabaz Jalil MohammedFaeq, Pshtiwan Othman Mohammed, Nejmeddine Chorfi, Thabet Abdeljawad,
    "Hankel determinant for a general subclass of m-fold symmetric bi-univalent functions defined
-   by Ruscheweyh operator", arXiv:2304.11695 (v1), https://arxiv.org/abs/2304.11695. Original
+   by Ruscheweyh operator", arXiv:2304.11695 (v2), https://arxiv.org/abs/2304.11695. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Complex.Conformal.Moebius
 # Taylor Coefficient Calculus and Carathéodory Function Bounds
 
 This module develops Taylor-Maclaurin coefficient identities on `Complex.taylorCoeffZero`,
-establishes Lemma 1.1 and Lemma 1.2 of `arXiv:2304.11695v1` (along with explicit counterexamples
+establishes Lemma 1.1 and Lemma 1.2 of `arXiv:2304.11695v2` (along with explicit counterexamples
 to the two typographical slips in their printed statements and their sharp repaired versions), and
 constructs the $m$-th root reduction from $m$-fold symmetric Carathéodory functions
 `Complex.IsMFoldSymmetricCaratheodory m` ($\mathcal{P}_m$, eq. (1.6)) to normalized Carathéodory
@@ -61,7 +61,7 @@ functions `Complex.IsNormalizedCaratheodory` ($\mathcal{P}$, eq. (1.2)).
 
 ## Source correspondence
 
-In `Hankel-Sabir-etal-2023.tex` (`arXiv:2304.11695v1`, Section 1):
+In `Hankel-Sabir-etal-2023.tex` (`arXiv:2304.11695v2`, Section 1):
 
 * Equation (1.2), Lemma 1.1 (eqs. (1.8)–(1.9)):
   `norm_taylorCoeffZero_le_two_of_isNormalizedCaratheodory`,

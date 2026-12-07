@@ -22,11 +22,11 @@ import Mathlib.Tactic.Ring
 # Generalized Gauging Conservation Laws and Iterated Algorithm for Non-Coprime Type I Theories
 
 Formalization of Section 3.3.2 (`subsec:typeIEMCgen`) of Beem--Martone--Sacchi--Singh--Stedman
-(`arXiv:2311.12123v1`): unconditional beta-function / ABJ anomaly cancellation, Coulomb branch
+(`arXiv:2311.12123v2`): unconditional beta-function / ABJ anomaly cancellation, Coulomb branch
 spectrum conservation, conformal $(c, a)$ central charge conservation for `eq:typeIwEMD`, the
 iterated $m$-step gauging recursion (`eq:RkGauge`), and non-coprime un-Higgsability reduction.
 
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 
 - `subsec:typeIEMCgen` (`eq:typeIwEMD`, `eq:RkGauge`, L2088--2218):
   `gauging_beta_cancellation`, `boxesUpToCol_gaugingBot`, `boxesUpToCol_gaugingTop`,

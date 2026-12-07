@@ -36,7 +36,7 @@ Formalizes Section 11 (*"$e$-diamond everywhere in $EP$"*, `RGB2_nolineno.tex:40
    involutive component-switching map `IsSemiMPG.switchComponent` across the North vertex `N`,
    showing it coincides with `vcsColoring` (`IsSemiMPG.switchComponent_eq_vcsColoring`) and
    preserves `RGBTiling.IsCongruent` (`IsSemiMPG.isCongruent_switchComponent`), establishing
-   `typeA_avoidsOuter_equiv_typeB_avoidsOuter`, existence (`exists_typeA_of_ep`,
+   `typeAAvoidsOuterEquivTypeBAvoidsOuter`, existence (`exists_typeA_of_ep`,
    `exists_typeB_of_ep`), bidirectional congruent partnership, and `2 * #TypeA = #TypeB > 0`
    (`two_mul_ncard_typeA_eq_ncard_typeB_of_ep`, `ncard_typeA_ne_ncard_typeB_of_ep`).
 4. **Opposite-Diagonal Flipping (`thm:EPNScolorable` & `3ω - 6` Corollary)**: proves that for every
@@ -60,7 +60,7 @@ Formalizes Section 11 (*"$e$-diamond everywhere in $EP$"*, `RGB2_nolineno.tex:40
   `Papers.«arxiv-2309.09999».IsSemiMPG.switchComponent`,
   `Papers.«arxiv-2309.09999».IsSemiMPG.switchComponent_eq_vcsColoring`,
   `Papers.«arxiv-2309.09999».IsSemiMPG.isCongruent_switchComponent`,
-  `Papers.«arxiv-2309.09999».typeA_avoidsOuter_equiv_typeB_avoidsOuter`,
+  `Papers.«arxiv-2309.09999».typeAAvoidsOuterEquivTypeBAvoidsOuter`,
   `Papers.«arxiv-2309.09999».exists_typeA_of_ep`, `Papers.«arxiv-2309.09999».exists_typeB_of_ep`,
   `Papers.«arxiv-2309.09999».two_mul_ncard_typeA_eq_ncard_typeB_of_ep`,
   `Papers.«arxiv-2309.09999».ncard_typeA_ne_ncard_typeB_of_ep`
@@ -179,7 +179,6 @@ $e$-diamond `4`-semi-MPG with `d_out` (`a → S`), `k = 0, 1, 2, 3` enumerate `s
 def outerEdge {G : SimpleGraph V} (M : PlanarMap G) (d_out : G.Dart) (k : ℕ) : Sym2 V :=
   s(((M.facePerm ^ k) d_out).fst, ((M.facePerm ^ k) d_out).snd)
 
-@[simp]
 theorem outerEdge_def {G : SimpleGraph V} (M : PlanarMap G) (d_out : G.Dart) (k : ℕ) :
     outerEdge M d_out k = s(((M.facePerm ^ k) d_out).fst, ((M.facePerm ^ k) d_out).snd) := by rfl
 
@@ -221,33 +220,29 @@ def RGBTiling.IsTypeD {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
     T.color (outerEdge M d_out 3) = c₁ ∧ T.color (outerEdge M d_out 1) = c₁ ∧
     T.color (outerEdge M d_out 0) = c₂ ∧ T.color (outerEdge M d_out 2) = c₂
 
-@[simp]
 theorem RGBTiling.isTypeA_iff {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
     (T : RGBTiling M d_out) :
     T.IsTypeA ↔ ∃ c : EdgeColor,
       T.color (outerEdge M d_out 0) = c ∧ T.color (outerEdge M d_out 1) = c ∧
-      T.color (outerEdge M d_out 2) = c ∧ T.color (outerEdge M d_out 3) = c := Iff.rfl
+      T.color (outerEdge M d_out 2) = c ∧ T.color (outerEdge M d_out 3) = c := by rfl
 
-@[simp]
 theorem RGBTiling.isTypeB_iff {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
     (T : RGBTiling M d_out) :
     T.IsTypeB ↔ ∃ c_N c_S : EdgeColor, c_N ≠ c_S ∧
       T.color (outerEdge M d_out 2) = c_N ∧ T.color (outerEdge M d_out 3) = c_N ∧
-      T.color (outerEdge M d_out 0) = c_S ∧ T.color (outerEdge M d_out 1) = c_S := Iff.rfl
+      T.color (outerEdge M d_out 0) = c_S ∧ T.color (outerEdge M d_out 1) = c_S := by rfl
 
-@[simp]
 theorem RGBTiling.isTypeC_iff {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
     (T : RGBTiling M d_out) :
     T.IsTypeC ↔ ∃ c₁ c₂ : EdgeColor, c₁ ≠ c₂ ∧
       T.color (outerEdge M d_out 3) = c₁ ∧ T.color (outerEdge M d_out 0) = c₁ ∧
-      T.color (outerEdge M d_out 1) = c₂ ∧ T.color (outerEdge M d_out 2) = c₂ := Iff.rfl
+      T.color (outerEdge M d_out 1) = c₂ ∧ T.color (outerEdge M d_out 2) = c₂ := by rfl
 
-@[simp]
 theorem RGBTiling.isTypeD_iff {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
     (T : RGBTiling M d_out) :
     T.IsTypeD ↔ ∃ c₁ c₂ : EdgeColor, c₁ ≠ c₂ ∧
       T.color (outerEdge M d_out 3) = c₁ ∧ T.color (outerEdge M d_out 1) = c₁ ∧
-      T.color (outerEdge M d_out 0) = c₂ ∧ T.color (outerEdge M d_out 2) = c₂ := Iff.rfl
+      T.color (outerEdge M d_out 0) = c₂ ∧ T.color (outerEdge M d_out 2) = c₂ := by rfl
 
 private lemma four_semi_outer_adj {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
     (hM : IsSemiMPG M d_out 4) :
@@ -948,12 +943,11 @@ def RGBTiling.AvoidsOuter {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
   T.color (outerEdge M d_out 0) ≠ c ∧ T.color (outerEdge M d_out 1) ≠ c ∧
   T.color (outerEdge M d_out 2) ≠ c ∧ T.color (outerEdge M d_out 3) ≠ c
 
-@[simp]
 theorem RGBTiling.avoidsOuter_iff {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
     (c : EdgeColor) (T : RGBTiling M d_out) :
     T.AvoidsOuter c ↔
       T.color (outerEdge M d_out 0) ≠ c ∧ T.color (outerEdge M d_out 1) ≠ c ∧
-      T.color (outerEdge M d_out 2) ≠ c ∧ T.color (outerEdge M d_out 3) ≠ c := Iff.rfl
+      T.color (outerEdge M d_out 2) ≠ c ∧ T.color (outerEdge M d_out 3) ≠ c := by rfl
 
 private lemma grandProj_const_of_reachable_colorGraph {G : SimpleGraph V} {M : PlanarMap G}
     {d_out : G.Dart} {T : RGBTiling M d_out} {c : EdgeColor} {φ : V → ZMod 2 × ZMod 2}
@@ -1041,7 +1035,7 @@ theorem IsSemiMPG.switchComponent_north_outer [Finite V] {G : SimpleGraph V} {M 
 switching `switchComponent` at `N` restricts to a self-inverse bijection between Type A tilings of
 `EP - {e}` avoiding `c` on the outer `4`-gon and Type B tilings of `EP - {e}` avoiding `c` on the
 outer `4`-gon. -/
-noncomputable def typeA_avoidsOuter_equiv_typeB_avoidsOuter [Finite V] {G : SimpleGraph V}
+noncomputable def typeAAvoidsOuterEquivTypeBAvoidsOuter [Finite V] {G : SimpleGraph V}
     {M : PlanarMap G} (hEP : IsExtremumNon4ColorableMPG M) (d₀ : G.Dart) (c : EdgeColor) :
     {T : RGBTiling (epDeleteEdge hEP d₀) (deleteEdgeOuterDart hEP.isMPG d₀) //
       T.IsTypeA ∧ T.AvoidsOuter c} ≃
@@ -1089,7 +1083,7 @@ theorem forall_typeA_exists_typeB_switch_of_ep [Finite V] {G : SimpleGraph V} {M
   have hex_c : ∃ c : EdgeColor, c₀ ≠ c := by
     cases c₀ <;> first | exact ⟨.green, by decide⟩ | exact ⟨.red, by decide⟩
   obtain ⟨c, hc⟩ := hex_c
-  refine ⟨c, ((typeA_avoidsOuter_equiv_typeB_avoidsOuter hEP d₀ c
+  refine ⟨c, ((typeAAvoidsOuterEquivTypeBAvoidsOuter hEP d₀ c
     ⟨T, ⟨c₀, h0, h1, h2, h3⟩, h0 ▸ hc, h1 ▸ hc, h2 ▸ hc, h3 ▸ hc⟩).2).1,
     (isSemiMPG_epDeleteEdge hEP d₀).isCongruent_switchComponent _ c T⟩
 
@@ -1112,7 +1106,7 @@ theorem forall_typeB_exists_typeA_switch_of_ep [Finite V] {G : SimpleGraph V} {M
       | exact ⟨.green, by decide, by decide⟩
       | exact ⟨.blue, by decide, by decide⟩
   obtain ⟨c, hcN, hcS⟩ := hex_c
-  refine ⟨c, ((typeA_avoidsOuter_equiv_typeB_avoidsOuter hEP d₀ c).symm
+  refine ⟨c, ((typeAAvoidsOuterEquivTypeBAvoidsOuter hEP d₀ c).symm
     ⟨T, ⟨cN, cS, hne, h2, h3, h0, h1⟩, h0 ▸ hcS, h1 ▸ hcS, h2 ▸ hcN, h3 ▸ hcN⟩).2.1,
     (isSemiMPG_epDeleteEdge hEP d₀).isCongruent_switchComponent _ c T⟩
 
@@ -1176,7 +1170,7 @@ theorem two_mul_ncard_typeA_eq_ncard_typeB_of_ep [Finite V] {G : SimpleGraph V} 
         Fintype.card {T : RGBTiling Q d_out // T.IsTypeB ∧ T.AvoidsOuter c} := by
       rw [Fintype.card_subtype]; congr 1; ext T
       simp only [FB, Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [hcA, hcB]; exact Fintype.card_congr (typeA_avoidsOuter_equiv_typeB_avoidsOuter hEP d₀ c)
+    rw [hcA, hcB]; exact Fintype.card_congr (typeAAvoidsOuterEquivTypeBAvoidsOuter hEP d₀ c)
   have hsumA : ∑ c : EdgeColor, (FA.filter (RGBTiling.AvoidsOuter c)).card = 2 * FA.card := by
     have hswap : ∑ c : EdgeColor, (FA.filter (RGBTiling.AvoidsOuter c)).card =
         ∑ T ∈ FA, ((Finset.univ : Finset EdgeColor).filter (fun c ↦ T.AvoidsOuter c)).card := by

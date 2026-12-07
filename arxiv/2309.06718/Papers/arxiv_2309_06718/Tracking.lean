@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Wang, Xiangru Xu, "Immersion and
    Invariance-based Disturbance Observer and Its Application to Safe Control", arXiv:2309.06718
-   (v1), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Calculus.ContDiff.Matrix
 Smooth Moore–Penrose right inverse construction via `Matrix.pinv` from pointwise right
 invertibility, virtual tracking control $u_d$, auxiliary input-rate feedback $v$ with
 partial-derivative terms $\mathcal{G}_1$ and $\mathcal{G}_2$, composite Lyapunov global uniform
-ultimate boundedness analysis, and dynamic surface low-pass filtering for `arXiv:2309.06718v1`,
+ultimate boundedness analysis, and dynamic surface low-pass filtering for `arXiv:2309.06718v2`,
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2309.06718v1`), Section III
+From `main.tex` (`arXiv:2309.06718v2`), Section III
 (`\label{sec:dob}`, lines 428–466):
 * Pointwise right inverse $g^\dagger$ of $g(x)$ (lines 432, 435, 443): `Matrix.pinv`,
   `pinv_eq_transpose_mul_inv`, `mul_pinv_eq_one`, `contDiff_pinv`,

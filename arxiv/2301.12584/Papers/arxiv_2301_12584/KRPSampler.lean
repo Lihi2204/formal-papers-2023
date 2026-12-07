@@ -24,12 +24,15 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes the Khatri-Rao product leverage-score sampling data structure, two-stage
 spectral mixture query execution, dynamic single-entry and full-matrix updates, arbitrary-subfamily
-and leave-one-out sampling, low-memory loop-interchanged batch sampling, and exact plus asymptotic
-complexity bounds (Theorem 1.1 and Algorithms 1, 2, and 5) of Bharadwaj, Malik, Murray, Grigori,
-Buluc, and Demmel (`arXiv:2301.12584`) under standard Lean axioms:
+and leave-one-out sampling, low-memory loop-interchanged batch sampling, and balanced tree-depth
+invariants (Algorithms 1, 2, and 5 of Bharadwaj, Malik, Murray, Grigori, Buluc, and Demmel,
+`arXiv:2301.12584`) under standard Lean axioms; exact/asymptotic/instrumented complexity bounds,
+`efficient_krp_leverage_sampling` (Theorem 1.1), and concrete witnesses reside in
+`KRPSamplerComplexity`:
 
 1. **Persistent Khatri-Rao sampler (`KRPSampler`, `constructKRPSampler`)**: Algorithm 1 storing
-   per-mode row samplers `Z_j = BuildSampler(U_j, F = R, (1))` and cached Gram matrices `G_j`.
+   per-mode row samplers `Z_j = BuildSampler(U_j, F = R, (1))` and optional cached Gram matrices
+   `G_j : Option (Matrix (Fin R) (Fin R) ℝ)` (omitted as `none` when `I_j < R` for `O(1)` space).
 2. **Dynamic single-entry and full-matrix updates (`KRPSampler.updateEntry`,
    `KRPSampler.updateMatrix`)**: Algorithm 5 root-to-leaf rank-2 Gram update (built on
    `RowSampler.updateEntry` and `rankTwoEntryDelta`) modifying only row `c` and column `c` at each
@@ -41,21 +44,28 @@ Buluc, and Demmel (`arXiv:2301.12584`) under standard Lean axioms:
    distributional exactness pushing forward uniform `[0, 1)` product measures to `rowLeveragePMF`
    and `Measure.pi`, `O(1)` tree reuse on mode subfamilies and leave-one-out CP-ALS subproblems,
    and exact pointwise equivalence of the `O(R^3)`-scratch loop-interchanged batch sampler.
-4. **Exact and asymptotic complexity bounds (`krpConstructOps`, `krpPersistentStorage`,
-   `krpSingleEntryUpdateOps`, `krpMatrixUpdateOps`, `krpSampleBatchOps`, `krpScratchScalars`,
-   `efficient_krp_leverage_sampling`, `krpSampler_concrete_witness`)**: non-asymptotic and
-   `Asymptotics.IsBigO` guarantees establishing Theorem 1.1.
+4. **Balanced tree depth invariant (`KRPSampler.depthBound`)**: preserved under construction,
+   single-entry update, full-matrix replacement, and subfamily restriction.
+
+## Main declarations
+
+- `Papers.arxiv_2301_12584.KRPSampler`, `constructKRPSampler`, `KRPSampler.factorGram`,
+  `KRPSampler.storageScalars`, `KRPSampler.mode_storageScalars_of_lt`,
+  `KRPSampler.updateEntry`, `KRPSampler.updateMatrix`, `KRPSampler.depthBound`.
+- `Papers.arxiv_2301_12584.twoStageQuery`, `KRPSampler.sampleOne`, `KRPSampler.sampleBatch`,
+  `KRPSampler.sampleBatchLowMem`, `KRPSampler.restrictSubfamily`,
+  `KRPSampler.sampleSubfamilyBatch`, `KRPSampler.sampleLeaveOneOutBatch`.
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Section 1 (Theorem 1.1 `\label{thm:main_krp_res}`, lines 176–193),
-  Section 3.2 (Algorithms 1 & 2, lines 591–747), Appendix A.6
-  (`\label{appendix:cohesive_krp_proof}`, lines 1411–1520), and Appendix A.7
-  (Algorithm 5 `\label{alg:singlerow_update}`, lines 1521–1562).
+- `neurips_2023.tex`, Section 1 (Theorem 1.1, lines 176–193), Section 3.2 (Algorithms 1 & 2,
+  lines 591–747), Appendix A.6 (lines 1411–1520), and Appendix A.7 (Algorithm 5, lines 1521–1562).
 
 ## Formalization Notes
 
-None.
+- `KRPSampler.G` uses `Option (Matrix (Fin R) (Fin R) ℝ)` (`none` iff `I_j < R`) so the small-row
+  regime literally stores zero `R × R` matrices (`KRPSampler.mode_storageScalars_of_lt`), computing
+  `U_jᵀ U_j` in `O(R^3)` scratch via `KRPSampler.factorGram` when needed.
 -/
 
 public section
@@ -129,7 +139,8 @@ theorem isProbabilityMeasure_krpBatchMeasure (J N : ℕ) :
 
 /-- Persistent Khatri-Rao leverage-score sampling data structure (Algorithm 1,
 `ConstructKRPSampler`) maintaining `N` rank-1 leaf-capacity-`R` segment-tree row samplers `Z_j`
-and cached `R × R` factor Gram matrices `G_j = U_jᵀ * U_j`. -/
+and optional cached `R × R` factor Gram matrices `G_j = U_jᵀ * U_j` (omitted as `none` in the
+small-row `I_j < R` regime of Appendix A.6 to achieve `O(1)` space overhead). -/
 @[ext]
 structure KRPSampler {N : ℕ} (I : Fin N → ℕ) (R : ℕ) where
   /-- Input factor matrices `U_0, ..., U_{N-1}` with `U j ∈ ℝ^{I_j × R}`. -/
@@ -140,17 +151,20 @@ structure KRPSampler {N : ℕ} (I : Fin N → ℕ) (R : ℕ) where
   hI : ∀ j : Fin N, 0 < I j
   /-- Persistent second-stage segment-tree row samplers `Z_j = BuildSampler(U_j, F = R, (1))`. -/
   Z : ∀ j : Fin N, RowSampler (I j) R R
-  /-- Cached factor Gram matrices `G_j = U_jᵀ * U_j`. -/
-  G : Fin N → Matrix (Fin R) (Fin R) ℝ
+  /-- Cached factor Gram matrices `G_j = U_jᵀ * U_j`, omitted (`none`) when `I j < R`. -/
+  G : Fin N → Option (Matrix (Fin R) (Fin R) ℝ)
   /-- Invariant: `Z j` stores factor matrix `U j`. -/
   hZ_U : ∀ j : Fin N, (Z j).U = U j
   /-- Invariant: `Z j` uses weighting matrix `Matrix.of 1`. -/
   hZ_Y : ∀ j : Fin N, (Z j).Y = Matrix.of 1
-  /-- Invariant: `G j` equals `(U j)ᵀ * U j`. -/
-  hG : ∀ j : Fin N, G j = (U j)ᵀ * U j
+  /-- Invariant: `G j = none` if and only if `I j < R` (`O(1)` persistent storage regime). -/
+  hG_none_iff : ∀ j : Fin N, G j = none ↔ I j < R
+  /-- Invariant: whenever `G j = some M`, `M = (U j)ᵀ * U j`. -/
+  hG_some_eq : ∀ j : Fin N, ∀ M, G j = some M → M = (U j)ᵀ * U j
 
 /-- Algorithm 1 (`ConstructKRPSampler`): constructs `Z_j = BuildSampler(U_j, F = R, (1))` and
-caches `G_j = U_jᵀ * U_j` for each mode `j : Fin N`. -/
+caches `G_j = some (U_jᵀ * U_j)` when `R ≤ I j` (or `none` when `I j < R`) for each mode
+`j : Fin N`. -/
 def constructKRPSampler {N R : ℕ} {I : Fin N → ℕ}
     (U : ∀ j : Fin N, Matrix (Fin (I j)) (Fin R) ℝ) (hR : 0 < R) (hI : ∀ j : Fin N, 0 < I j) :
     KRPSampler I R where
@@ -158,10 +172,15 @@ def constructKRPSampler {N R : ℕ} {I : Fin N → ℕ}
   hR := hR
   hI := hI
   Z j := buildRowSampler (U j) (Matrix.of 1) allOnes_posSemidef hR (hI j)
-  G j := (U j)ᵀ * U j
+  G j := if I j < R then none else some ((U j)ᵀ * U j)
   hZ_U j := buildRowSampler_U (U j) (Matrix.of 1) allOnes_posSemidef hR (hI j)
   hZ_Y j := buildRowSampler_Y (U j) (Matrix.of 1) allOnes_posSemidef hR (hI j)
-  hG _ := rfl
+  hG_none_iff j := by split_ifs with h <;> simp [h]
+  hG_some_eq j M hM := by
+    by_cases h : I j < R
+    · simp [h] at hM
+    · simp only [h, ↓reduceIte, Option.some.injEq] at hM
+      exact hM.symm
 
 /-- Factor matrices stored in `constructKRPSampler U hR hI`. -/
 @[simp, grind =]
@@ -169,46 +188,108 @@ theorem constructKRPSampler_U {N R : ℕ} {I : Fin N → ℕ}
     (U : ∀ j : Fin N, Matrix (Fin (I j)) (Fin R) ℝ) (hR : 0 < R) (hI : ∀ j : Fin N, 0 < I j) :
     (constructKRPSampler U hR hI).U = U := by rfl
 
-/-- Positive semidefiniteness of the cached factor Gram matrix `ks.G j`. -/
+/-- Mode-`j` row sampler stored in `constructKRPSampler U hR hI`. -/
+@[simp, grind =]
+theorem constructKRPSampler_Z {N R : ℕ} {I : Fin N → ℕ}
+    (U : ∀ j : Fin N, Matrix (Fin (I j)) (Fin R) ℝ) (hR : 0 < R) (hI : ∀ j : Fin N, 0 < I j)
+    (j : Fin N) :
+    (constructKRPSampler U hR hI).Z j =
+      buildRowSampler (U j) (Matrix.of 1) allOnes_posSemidef hR (hI j) := by rfl
+
+/-- Optional Gram matrix stored in `constructKRPSampler U hR hI`. -/
+@[simp, grind =]
+theorem constructKRPSampler_G {N R : ℕ} {I : Fin N → ℕ}
+    (U : ∀ j : Fin N, Matrix (Fin (I j)) (Fin R) ℝ) (hR : 0 < R) (hI : ∀ j : Fin N, 0 < I j)
+    (j : Fin N) :
+    (constructKRPSampler U hR hI).G j =
+      if I j < R then none else some ((U j)ᵀ * U j) := by rfl
+
+/-- Obtains the factor Gram matrix `U_jᵀ * U_j`: reads cached `ks.G j` when `R ≤ I j`, or
+computes `(ks.U j)ᵀ * ks.U j` in `O(R^3)` scratch space when `I j < R` (`ks.G j = none`). -/
+def KRPSampler.factorGram {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R) (j : Fin N) :
+    Matrix (Fin R) (Fin R) ℝ :=
+  match ks.G j with
+  | some M => M
+  | none => (ks.U j)ᵀ * ks.U j
+
+/-- `ks.factorGram j` always equals `(ks.U j)ᵀ * ks.U j`. -/
+theorem KRPSampler.factorGram_eq {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R) (j : Fin N) :
+    ks.factorGram j = (ks.U j)ᵀ * ks.U j := by
+  dsimp only [KRPSampler.factorGram]
+  rcases hG : ks.G j with _ | M
+  · rfl
+  · exact ks.hG_some_eq j M hG
+
+/-- Positive semidefiniteness of the factor Gram matrix `ks.factorGram j`. -/
 theorem KRPSampler.gram_posSemidef {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R) (j : Fin N) :
-    (ks.G j).PosSemidef := by rw [ks.hG j]; exact posSemidef_transpose_mul_self (ks.U j)
+    (ks.factorGram j).PosSemidef := by
+  rw [ks.factorGram_eq j]; exact posSemidef_transpose_mul_self (ks.U j)
 
-/-- Whenever `(ks.Z j).tree = some t`, its cached root partial Gram matrix equals `ks.G j`. -/
+/-- Whenever `(ks.Z j).tree = some t`, its cached root partial Gram matrix equals
+`ks.factorGram j`. -/
 theorem KRPSampler.Z_root_partialGram {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R)
-    (j : Fin N) {t : SegTree R} (ht : (ks.Z j).tree = some t) : t.partialGram = ks.G j := by
-  rw [(ks.Z j).root_partialGram ht, ks.hZ_U j, ks.hG j]
+    (j : Fin N) {t : SegTree R} (ht : (ks.Z j).tree = some t) :
+    t.partialGram = ks.factorGram j := by
+  rw [(ks.Z j).root_partialGram ht, ks.hZ_U j, ks.factorGram_eq j]
 
-/-- Future Gram matrix `G_{>k} = (⊛_a G_a)⁺ ⊙ ⊛_{a > k} G_a` computed from cached `ks.G`. -/
+/-- Actual persistent scalar storage of `ks : KRPSampler I R`: sums `(ks.Z j).storageScalars`
+plus `R^2` when `ks.G j = some _` (`0` when `ks.G j = none`, i.e., `I j < R`). -/
+def KRPSampler.storageScalars {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R) : ℕ :=
+  ∑ j : Fin N, ((ks.Z j).storageScalars + if (ks.G j).isSome then R ^ 2 else 0)
+
+/-- Definitional expansion of `KRPSampler.storageScalars`. -/
+theorem KRPSampler.storageScalars_def {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R) :
+    ks.storageScalars =
+      ∑ j : Fin N, ((ks.Z j).storageScalars + if (ks.G j).isSome then R ^ 2 else 0) := by rfl
+
+/-- In the small-row regime `I j < R`, mode `j` of `ks` stores zero `R × R` matrices (`1` scalar
+total). -/
+theorem KRPSampler.mode_storageScalars_of_lt {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R)
+    {j : Fin N} (hlt : I j < R) :
+    (ks.Z j).storageScalars + (if (ks.G j).isSome then R ^ 2 else 0) = 1 := by
+  have hZ : (ks.Z j).tree = none := ((ks.Z j).tree_none_iff).mpr hlt
+  have hG : ks.G j = none := (ks.hG_none_iff j).mpr hlt
+  rw [RowSampler.storageScalars_of_none hZ, hG]; rfl
+
+/-- Future Gram matrix `G_{>k} = (⊛_a G_a)⁺ ⊙ ⊛_{a > k} G_a` computed from `ks.factorGram`. -/
 noncomputable def KRPSampler.futureGram {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R)
     (k : Fin N) : Matrix (Fin R) (Fin R) ℝ :=
-  (hadamardFin ks.G).pinv ⊙
-    Matrix.of fun r₁ r₂ ↦ ∏ a ∈ Finset.univ.filter (fun a : Fin N ↦ k < a), ks.G a r₁ r₂
+  (hadamardFin ks.factorGram).pinv ⊙
+    Matrix.of fun r₁ r₂ ↦ ∏ a ∈ Finset.univ.filter (fun a : Fin N ↦ k < a), ks.factorGram a r₁ r₂
 
 /-- `ks.futureGram k` equals `krpFutureGram ks.U k`. -/
 theorem KRPSampler.futureGram_eq {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R) (k : Fin N) :
     ks.futureGram k = krpFutureGram ks.U k := by
-  have hG_eq : ks.G = krpFactorGram ks.U :=
-    funext fun j ↦ (ks.hG j).trans (krpFactorGram_def ks.U j).symm
+  have hG_eq : ks.factorGram = krpFactorGram ks.U :=
+    funext fun j ↦ (ks.factorGram_eq j).trans (krpFactorGram_def ks.U j).symm
   rw [KRPSampler.futureGram, hG_eq, ← krpTotalGram_def, ← krpFutureGram_def]
 
 /-! ### 3. Algorithm 5: Dynamic Single-Entry Updates and Full-Matrix Replacement -/
 
 /-- Single-entry dynamic update on `ks : KRPSampler I R` (Algorithm 5): updates entry `(r, c)` of
 factor matrix `j` to `u_hat`, updating only `ks.Z j` along one root-to-leaf path and `ks.G j` by
-`rankTwoEntryDelta`. -/
+`rankTwoEntryDelta` (leaving `ks.G j = none` untouched when `I j < R`). -/
 def KRPSampler.updateEntry {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R) (j : Fin N)
     (r : Fin (I j)) (c : Fin R) (u_hat : ℝ) : KRPSampler I R where
   U := Function.update ks.U j (matrixUpdateEntry (ks.U j) r c u_hat)
   hR := ks.hR
   hI := ks.hI
   Z := Function.update ks.Z j ((ks.Z j).updateEntry r c u_hat)
-  G := Function.update ks.G j (ks.G j + rankTwoEntryDelta (ks.U j) r c u_hat)
+  G := Function.update ks.G j ((ks.G j).map (· + rankTwoEntryDelta (ks.U j) r c u_hat))
   hZ_U j' := by rcases eq_or_ne j' j with rfl | hj <;> simp [*, Function.update_of_ne, ks.hZ_U]
   hZ_Y j' := by rcases eq_or_ne j' j with rfl | hj <;> simp [*, Function.update_of_ne, ks.hZ_Y]
-  hG j' := by
+  hG_none_iff j' := by
     rcases eq_or_ne j' j with rfl | hj
-    · simp only [Function.update_self]; rw [ks.hG j', transpose_matrixUpdateEntry_mul_self]
-    · simp [Function.update_of_ne hj, ks.hG]
+    · simp only [Function.update_self, Option.map_eq_none_iff]
+      exact ks.hG_none_iff j'
+    · simp [Function.update_of_ne hj, ks.hG_none_iff]
+  hG_some_eq j' M hM := by
+    rcases eq_or_ne j' j with rfl | hj
+    · simp only [Function.update_self, Option.map_eq_some_iff] at hM
+      rcases hM with ⟨M0, hM0, rfl⟩
+      rw [Function.update_self, ks.hG_some_eq j' M0 hM0, transpose_matrixUpdateEntry_mul_self]
+    · simp only [Function.update_of_ne hj] at hM ⊢
+      exact ks.hG_some_eq j' M hM
 
 /-- Factor matrix family after `ks.updateEntry j r c u_hat`. -/
 @[simp, grind =]
@@ -218,7 +299,8 @@ theorem KRPSampler.updateEntry_U {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSample
       Function.update ks.U j (matrixUpdateEntry (ks.U j) r c u_hat) := by rfl
 
 /-- Full-matrix dynamic update on `ks : KRPSampler I R` (Theorem 1.1 part 1): replaces factor `U_j`
-by `U_new`, rebuilding only `Z j` and `G j` in `O(I_j R^2)` operations. -/
+by `U_new`, rebuilding only `Z j` and `G j` in `O(I_j R^2)` operations (or `none` for `G j` when
+`I j < R`). -/
 def KRPSampler.updateMatrix {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R) (j : Fin N)
     (U_new : Matrix (Fin (I j)) (Fin R) ℝ) : KRPSampler I R where
   U := Function.update ks.U j U_new
@@ -226,7 +308,7 @@ def KRPSampler.updateMatrix {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R
   hI := ks.hI
   Z := Function.update ks.Z j
     (buildRowSampler U_new (Matrix.of 1) allOnes_posSemidef ks.hR (ks.hI j))
-  G := Function.update ks.G j (U_newᵀ * U_new)
+  G := Function.update ks.G j (if I j < R then none else some (U_newᵀ * U_new))
   hZ_U j' := by
     rcases eq_or_ne j' j with rfl | hj
     · rw [Function.update_self, Function.update_self, buildRowSampler_U]
@@ -235,7 +317,19 @@ def KRPSampler.updateMatrix {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R
     rcases eq_or_ne j' j with rfl | hj
     · rw [Function.update_self, buildRowSampler_Y]
     · simp [Function.update_of_ne hj, ks.hZ_Y]
-  hG j' := by rcases eq_or_ne j' j with rfl | hj <;> simp [*, Function.update_of_ne, ks.hG]
+  hG_none_iff j' := by
+    rcases eq_or_ne j' j with rfl | hj
+    · simp only [Function.update_self]; split_ifs with h <;> simp [h]
+    · simp [Function.update_of_ne hj, ks.hG_none_iff]
+  hG_some_eq j' M hM := by
+    rcases eq_or_ne j' j with rfl | hj
+    · simp only [Function.update_self] at hM ⊢
+      by_cases h : I j' < R
+      · simp [h] at hM
+      · simp only [h, ↓reduceIte, Option.some.injEq] at hM
+        exact hM.symm
+    · simp only [Function.update_of_ne hj] at hM ⊢
+      exact ks.hG_some_eq j' M hM
 
 /-- Factor matrix family after `ks.updateMatrix j U_new`. -/
 @[simp, grind =]
@@ -329,7 +423,14 @@ theorem map_krpPairMeasure_twoStageQuery {I_k R : ℕ} (E : RowSampler R R 1)
 noncomputable def KRPSampler.buildStage1Sampler {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R)
     (k : Fin N) : RowSampler R R 1 :=
   buildRowSampler (psdScaledEigTranspose (krpFutureGram_posSemidef ks.U k))
-    (ks.G k) (ks.gram_posSemidef k) Nat.one_pos ks.hR
+    (ks.factorGram k) (ks.gram_posSemidef k) Nat.one_pos ks.hR
+
+/-- Definitional expansion of `ks.buildStage1Sampler k`. -/
+theorem KRPSampler.buildStage1Sampler_def {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R)
+    (k : Fin N) :
+    ks.buildStage1Sampler k =
+      buildRowSampler (psdScaledEigTranspose (krpFutureGram_posSemidef ks.U k))
+        (ks.factorGram k) (ks.gram_posSemidef k) Nat.one_pos ks.hR := by rfl
 
 /-- Input matrix of `ks.buildStage1Sampler k`. -/
 @[simp, grind =]
@@ -337,14 +438,14 @@ theorem KRPSampler.buildStage1Sampler_U {N R : ℕ} {I : Fin N → ℕ} (ks : KR
     (k : Fin N) :
     (ks.buildStage1Sampler k).U = psdScaledEigTranspose (krpFutureGram_posSemidef ks.U k) :=
   buildRowSampler_U (psdScaledEigTranspose (krpFutureGram_posSemidef ks.U k))
-    (ks.G k) (ks.gram_posSemidef k) Nat.one_pos ks.hR
+    (ks.factorGram k) (ks.gram_posSemidef k) Nat.one_pos ks.hR
 
 /-- Weighting matrix of `ks.buildStage1Sampler k`. -/
 @[simp, grind =]
 theorem KRPSampler.buildStage1Sampler_Y {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R)
-    (k : Fin N) : (ks.buildStage1Sampler k).Y = ks.G k :=
+    (k : Fin N) : (ks.buildStage1Sampler k).Y = ks.factorGram k :=
   buildRowSampler_Y (psdScaledEigTranspose (krpFutureGram_posSemidef ks.U k))
-    (ks.G k) (ks.gram_posSemidef k) Nat.one_pos ks.hR
+    (ks.factorGram k) (ks.gram_posSemidef k) Nat.one_pos ks.hR
 
 /-- Single-mode transition of Algorithm 2 lines 10–12 updating `(s_{<k}, h)` to `(s_{<k+1}, h')`. -/
 noncomputable def KRPSampler.krpStepUpdate {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R)
@@ -352,6 +453,14 @@ noncomputable def KRPSampler.krpStepUpdate {N R : ℕ} {I : Fin N → ℕ} (ks :
     (st : KRPPrefix I k × (Fin R → ℝ)) (p : ℝ × ℝ) : KRPPrefix I (k + 1) × (Fin R → ℝ) :=
   let t_k := twoStageQuery E_k (ks.Z ⟨k, hk⟩) (krpFutureGram_posSemidef ks.U ⟨k, hk⟩) st.2 p
   (prefixSnoc hk st.1 t_k, st.2 * ks.U ⟨k, hk⟩ t_k)
+
+/-- Definitional expansion of `ks.krpStepUpdate`. -/
+theorem KRPSampler.krpStepUpdate_def {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R)
+    {k : ℕ} (hk : k < N) (E_k : RowSampler R R 1)
+    (st : KRPPrefix I k × (Fin R → ℝ)) (p : ℝ × ℝ) :
+    ks.krpStepUpdate hk E_k st p =
+      let t_k := twoStageQuery E_k (ks.Z ⟨k, hk⟩) (krpFutureGram_posSemidef ks.U ⟨k, hk⟩) st.2 p
+      (prefixSnoc hk st.1 t_k, st.2 * ks.U ⟨k, hk⟩ t_k) := by rfl
 
 /-- Sequential `k`-step state `(s_{<k}, h_{<k})` of Algorithm 2. -/
 noncomputable def KRPSampler.sampleState {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R) :
@@ -550,7 +659,7 @@ theorem KRPSampler.map_samplePrefix_eq_krpPrefixPMF {N R : ℕ} {I : Fin N → �
           (ks.buildStage1Sampler ⟨k, hk_lt⟩) (ks.Z ⟨k, hk_lt⟩)
           (krpFutureGram_posSemidef ks.U ⟨k, hk_lt⟩) (krpHistory ks.U s_lt)
           (ks.buildStage1Sampler_U ⟨k, hk_lt⟩)
-          ((ks.buildStage1Sampler_Y ⟨k, hk_lt⟩).trans (ks.hG ⟨k, hk_lt⟩))
+          ((ks.buildStage1Sampler_Y ⟨k, hk_lt⟩).trans (ks.factorGram_eq ⟨k, hk_lt⟩))
           (ks.hZ_U ⟨k, hk_lt⟩) (ks.hZ_Y ⟨k, hk_lt⟩) hC_pos
         have hB_val : krpPairMeasure B =
             (rowDistPMF (krpFutureGram_posSemidef ks.U ⟨k, hk_lt⟩) hC_pos) s_k := by
@@ -646,6 +755,26 @@ noncomputable def KRPSampler.sampleBatchLowMem {N R : ℕ} {I : Fin N → ℕ}
     (ks : KRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) :
     Fin J → ∀ k : Fin N, Fin (I k) :=
   fun d ↦ prefixFullEquiv (ks.sampleBatchLowMemAux J ω N le_rfl d).1
+
+/-- Zero-step equation for `KRPSampler.sampleBatchLowMemAux`. -/
+@[simp]
+theorem KRPSampler.sampleBatchLowMemAux_zero {N R : ℕ} {I : Fin N → ℕ}
+    (ks : KRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) (h0 : 0 ≤ N) :
+    ks.sampleBatchLowMemAux J ω 0 h0 = fun _ ↦ (prefixZero, 1) := by rfl
+
+/-- Step equation for `KRPSampler.sampleBatchLowMemAux`. -/
+@[simp]
+theorem KRPSampler.sampleBatchLowMemAux_succ {N R : ℕ} {I : Fin N → ℕ}
+    (ks : KRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) (k : ℕ) (hk1 : k + 1 ≤ N) :
+    ks.sampleBatchLowMemAux J ω (k + 1) hk1 =
+      fun d ↦ ks.krpStepUpdate hk1 (ks.buildStage1Sampler ⟨k, hk1⟩)
+        (ks.sampleBatchLowMemAux J ω k (Nat.le_of_succ_le hk1) d) (ω d ⟨k, hk1⟩) := by rfl
+
+/-- Definitional expansion of `KRPSampler.sampleBatchLowMem`. -/
+theorem KRPSampler.sampleBatchLowMem_def {N R : ℕ} {I : Fin N → ℕ}
+    (ks : KRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) :
+    ks.sampleBatchLowMem J ω =
+      fun d ↦ prefixFullEquiv (ks.sampleBatchLowMemAux J ω N le_rfl d).1 := by rfl
 
 private lemma sampleBatchLowMemAux_eq_sampleState {N R : ℕ} {I : Fin N → ℕ}
     (ks : KRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ)
@@ -748,7 +877,8 @@ def KRPSampler.restrictSubfamily {M N R : ℕ} {I : Fin N → ℕ} (ks : KRPSamp
   G m := ks.G (e m)
   hZ_U m := (ks.hZ_U (e m)).trans (subfamilyFactors_apply ks.U e m).symm
   hZ_Y m := ks.hZ_Y (e m)
-  hG m := (ks.hG (e m)).trans (by rw [subfamilyFactors_apply])
+  hG_none_iff m := ks.hG_none_iff (e m)
+  hG_some_eq m M0 hM := (ks.hG_some_eq (e m) M0 hM).trans (by rw [subfamilyFactors_apply])
 
 /-- Factor matrices of `ks.restrictSubfamily e`. -/
 @[simp, grind =]
@@ -866,495 +996,57 @@ theorem KRPSampler.map_sampleLeaveOneOutBatch_eq_productMeasure {N R : ℕ} {I :
     (fun _ ↦ (ks.measurable_sampleLeaveOneOutOne j).aemeasurable)
   simpa only [ks.map_sampleLeaveOneOutOne_eq_rowLeveragePMF j hU] using hpi
 
-/-! ### 7. Exact and Asymptotic Complexity Bounds (Theorem 1.1) -/
+/-! ### 7. Balanced Tree Depth Invariant (`depthBound`) -/
 
-/-- Exact scalar arithmetic operation count for Algorithm 1 (`ConstructKRPSampler`). -/
-def krpConstructOps {N : ℕ} (I : Fin N → ℕ) (R : ℕ) : ℕ :=
-  ∑ j : Fin N, (buildOps (I j) R R + 2 * I j * R ^ 2)
+/-- Tree depth invariant ensuring every second-stage tree `Z j` of `ks : KRPSampler I R` has
+balanced depth `≤ Nat.clog 2 ⌈I j / R⌉`. -/
+def KRPSampler.depthBound {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R) : Prop :=
+  ∀ (j : Fin N) (t : SegTree R),
+    (ks.Z j).tree = some t → t.depth ≤ Nat.clog 2 ((I j + R - 1) / R)
 
-/-- Definitional expansion of `krpConstructOps`. -/
-theorem krpConstructOps_def {N : ℕ} (I : Fin N → ℕ) (R : ℕ) :
-    krpConstructOps I R = ∑ j : Fin N, (buildOps (I j) R R + 2 * I j * R ^ 2) := by rfl
+/-- Eliminator for `KRPSampler.depthBound` across module boundaries. -/
+theorem KRPSampler.depthBound_apply {N R : ℕ} {I : Fin N → ℕ} {ks : KRPSampler I R}
+    (hdb : ks.depthBound) (j : Fin N) {t : SegTree R} (ht : (ks.Z j).tree = some t) :
+    t.depth ≤ Nat.clog 2 ((I j + R - 1) / R) :=
+  hdb j t ht
 
-/-- Non-asymptotic construction bound: `krpConstructOps I R ≤ 5 * ∑ j, I j * R ^ 2`. -/
-theorem krpConstructOps_le {N : ℕ} (I : Fin N → ℕ) (R : ℕ) :
-    krpConstructOps I R ≤ 5 * ∑ j : Fin N, I j * R ^ 2 := by
-  rcases eq_or_ne R 0 with rfl | hR0
-  · simp [krpConstructOps_def]
-  · rw [krpConstructOps_def, Finset.mul_sum]; refine Finset.sum_le_sum fun j _ ↦ ?_
-    have hb := buildOps_le (I := I j) (R := R) (Nat.pos_of_ne_zero hR0); nlinarith
-
-/-- Asymptotic construction time bound `krpConstructOps I R = O(∑ j, I_j R^2)`. -/
-theorem krpConstructOps_isBigO {N : ℕ} :
-    (fun p : (Fin N → ℕ) × ℕ ↦ (krpConstructOps p.1 p.2 : ℝ)) =O[⊤]
-    (fun p : (Fin N → ℕ) × ℕ ↦ ∑ j : Fin N, (p.1 j : ℝ) * (p.2 : ℝ) ^ 2) := by
-  rw [Asymptotics.isBigO_top]; refine ⟨5, fun p ↦ ?_⟩
-  have hle : (krpConstructOps p.1 p.2 : ℝ) ≤ 5 * ∑ j : Fin N, (p.1 j : ℝ) * (p.2 : ℝ) ^ 2 := by
-    exact_mod_cast krpConstructOps_le p.1 p.2
-  rw [Real.norm_of_nonneg (Nat.cast_nonneg _),
-    Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦ by positivity)]; exact hle
-
-/-- Persistent additional scalar storage `∑ j, storageScalars (I j) R R` of `KRPSampler`. -/
-def krpPersistentStorage {N : ℕ} (I : Fin N → ℕ) (R : ℕ) : ℕ :=
-  ∑ j : Fin N, storageScalars (I j) R R
-
-/-- Definitional expansion of `krpPersistentStorage`. -/
-theorem krpPersistentStorage_def {N : ℕ} (I : Fin N → ℕ) (R : ℕ) :
-    krpPersistentStorage I R = ∑ j : Fin N, storageScalars (I j) R R := by rfl
-
-private lemma ceilDiv_le_div_succ_local {n R : ℕ} (hn : 0 < n) (hR : 0 < R) :
-    (n + R - 1) / R ≤ n / R + 1 := by
-  have heq : n + R - 1 = (n - 1) + 1 * R := by omega
-  rw [heq, Nat.add_mul_div_right (n - 1) 1 hR]
-  exact Nat.add_le_add_right (Nat.div_le_div_right (by omega)) 1
-
-private lemma single_mode_storage_le {I_j R : ℕ} (hI : 0 < I_j) (hR : 0 < R) :
-    storageScalars I_j R R ≤ 4 * (I_j * R) := by
-  by_cases hlt : I_j < R
-  · rw [storageScalars_lt hlt]; have := Nat.mul_pos hI hR; omega
-  · have hdiv_pos : 1 ≤ I_j / R := Nat.div_pos (not_lt.mp hlt) hR
-    have h1 := ceilDiv_le_div_succ_local hI hR
-    have hceil : (I_j + R - 1) / R ≤ 2 * (I_j / R) := by omega
-    calc storageScalars I_j R R
-        ≤ 2 * ((I_j + R - 1) / R) * R ^ 2 := storageScalars_le hI hR hR
-      _ ≤ 2 * (2 * (I_j / R)) * R ^ 2 := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 hceil)
-      _ = 4 * ((I_j / R) * R) * R := by ring
-      _ ≤ 4 * I_j * R :=
-          Nat.mul_le_mul_right R (Nat.mul_le_mul_left 4 (Nat.div_mul_le_self I_j R))
-      _ = 4 * (I_j * R) := by ring
-
-/-- Non-asymptotic persistent storage bound (handling both `I_j < R` and `R ≤ I_j` regimes):
-`krpPersistentStorage I R ≤ 4 * ∑ j, I j * R` for `0 < R` and `0 < I j`. -/
-theorem krpPersistentStorage_le {N : ℕ} {I : Fin N → ℕ} {R : ℕ}
-    (hR : 0 < R) (hI : ∀ j : Fin N, 0 < I j) :
-    krpPersistentStorage I R ≤ 4 * ∑ j : Fin N, I j * R := by
-  rw [krpPersistentStorage_def, Finset.mul_sum]
-  exact Finset.sum_le_sum fun j _ ↦ single_mode_storage_le (hI j) hR
-
-/-- Asymptotic persistent storage bound `krpPersistentStorage I R = O(∑ j, I_j R)`. -/
-theorem krpPersistentStorage_isBigO {N : ℕ} :
-    (fun p : (Fin N → ℕ) × ℕ ↦ (krpPersistentStorage p.1 p.2 : ℝ))
-      =O[𝓟 {p : (Fin N → ℕ) × ℕ | 0 < p.2 ∧ ∀ j : Fin N, 0 < p.1 j}]
-    (fun p : (Fin N → ℕ) × ℕ ↦ ∑ j : Fin N, (p.1 j : ℝ) * (p.2 : ℝ)) := by
-  rw [Asymptotics.isBigO_principal]; refine ⟨4, fun p ⟨hR, hI⟩ ↦ ?_⟩
-  have hle : (krpPersistentStorage p.1 p.2 : ℝ) ≤ 4 * ∑ j : Fin N, (p.1 j : ℝ) * (p.2 : ℝ) := by
-    exact_mod_cast krpPersistentStorage_le hR hI
-  rw [Real.norm_of_nonneg (Nat.cast_nonneg _),
-    Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦ by positivity)]; exact hle
-
-/-- Worst-case scalar arithmetic operation count for Algorithm 5 (`UpdateSampler`) updating a
-single entry of `U_j` (`5 * R` leaf/root rank-2 ops + `depth * (2 * R)` ancestor row/col sums). -/
-def krpSingleEntryUpdateOps (I_j R : ℕ) : ℕ :=
-  5 * R + Nat.clog 2 ((I_j + R - 1) / R) * (2 * R)
-
-/-- Definitional expansion of `krpSingleEntryUpdateOps`. -/
-theorem krpSingleEntryUpdateOps_def (I_j R : ℕ) :
-    krpSingleEntryUpdateOps I_j R = 5 * R + Nat.clog 2 ((I_j + R - 1) / R) * (2 * R) := by rfl
-
-/-- Non-asymptotic single-entry update bound:
-`krpSingleEntryUpdateOps I_j R ≤ 5 * R * (Nat.clog 2 ((I_j + R - 1) / R) + 1)`. -/
-theorem krpSingleEntryUpdateOps_le (I_j R : ℕ) :
-    krpSingleEntryUpdateOps I_j R ≤ 5 * R * (Nat.clog 2 ((I_j + R - 1) / R) + 1) := by
-  rw [krpSingleEntryUpdateOps_def]; nlinarith
-
-private lemma nat_clog_two_le_log_local {K : ℕ} (hK : 1 ≤ K) :
-    (Nat.clog 2 K : ℝ) ≤ (2 / Real.log 2) * Real.log (K : ℝ) := by
-  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  by_cases hK1 : K = 1
-  · subst hK1; simp
-  · have hK2 : 2 ≤ K := by omega
-    have hc_pos : 0 < Nat.clog 2 K := Nat.clog_pos one_lt_two hK2
-    have hpow : (2 : ℝ) ^ (Nat.clog 2 K - 1) ≤ (K : ℝ) := by
-      exact_mod_cast (Nat.pow_lt_of_lt_clog (Nat.sub_lt hc_pos Nat.one_pos)).le
-    have hlog_pow : ((Nat.clog 2 K - 1 : ℕ) : ℝ) * Real.log 2 ≤ Real.log (K : ℝ) := by
-      rw [← Real.log_pow]; exact Real.log_le_log (by positivity) hpow
-    have hlog2_le : Real.log 2 ≤ Real.log (K : ℝ) :=
-      Real.log_le_log (by norm_num) (by exact_mod_cast hK2)
-    rw [Nat.cast_sub hc_pos, Nat.cast_one] at hlog_pow
-    rw [div_mul_eq_mul_div, le_div_iff₀ hlog2_pos]; linarith
-
-private lemma singleEntryUpdate_real_le {I_j R : ℕ} (hR : 0 < R) (h2R : 2 * R ≤ I_j) :
-    (krpSingleEntryUpdateOps I_j R : ℝ) ≤
-      (25 / Real.log 2) * ((R : ℝ) * Real.log ((I_j : ℝ) / (R : ℝ))) := by
-  have hR_pos : (0 : ℝ) < (R : ℝ) := Nat.cast_pos.mpr hR
-  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  set x : ℝ := (I_j : ℝ) / (R : ℝ)
-  have hx2 : 2 ≤ x := (le_div_iff₀ hR_pos).mpr (by exact_mod_cast h2R)
-  have hlog2_le : Real.log 2 ≤ Real.log x := Real.log_le_log (by norm_num) hx2
-  set K := (I_j + R - 1) / R
-  have hK1 : 1 ≤ K := Nat.div_pos (by omega) hR
-  have hK_le : K ≤ I_j / R + 1 := ceilDiv_le_div_succ_local (by omega) hR
-  have hdiv_le_x : ((I_j / R : ℕ) : ℝ) ≤ x := by
-    rw [le_div_iff₀ hR_pos]; exact_mod_cast Nat.div_mul_le_self I_j R
-  have hK_x2 : (K : ℝ) ≤ x ^ 2 := by
-    have h1 : (K : ℝ) ≤ ((I_j / R : ℕ) : ℝ) + 1 := by exact_mod_cast hK_le
-    nlinarith
-  have hlogK : Real.log (K : ℝ) ≤ 2 * Real.log x := by
-    calc Real.log (K : ℝ) ≤ Real.log (x ^ 2) := Real.log_le_log (by positivity) hK_x2
-      _ = 2 * Real.log x := by rw [Real.log_pow]; norm_num
-  have hc_sum : (Nat.clog 2 K : ℝ) + 1 ≤ (5 / Real.log 2) * Real.log x := by
-    have hc4 : (Nat.clog 2 K : ℝ) ≤ (4 / Real.log 2) * Real.log x := by
-      calc (Nat.clog 2 K : ℝ)
-          ≤ (2 / Real.log 2) * Real.log (K : ℝ) := nat_clog_two_le_log_local hK1
-        _ ≤ (2 / Real.log 2) * (2 * Real.log x) := mul_le_mul_of_nonneg_left hlogK (by positivity)
-        _ = (4 / Real.log 2) * Real.log x := by ring
-    have hone : (1 : ℝ) ≤ (1 / Real.log 2) * Real.log x := by
-      rw [one_div_mul_eq_div, one_le_div hlog2_pos]; exact hlog2_le
-    calc (Nat.clog 2 K : ℝ) + 1
-        ≤ (4 / Real.log 2) * Real.log x + (1 / Real.log 2) * Real.log x := add_le_add hc4 hone
-      _ = (5 / Real.log 2) * Real.log x := by ring
-  calc (krpSingleEntryUpdateOps I_j R : ℝ)
-      ≤ 5 * (R : ℝ) * ((Nat.clog 2 K : ℝ) + 1) := by
-        exact_mod_cast krpSingleEntryUpdateOps_le I_j R
-    _ ≤ 5 * (R : ℝ) * ((5 / Real.log 2) * Real.log x) :=
-        mul_le_mul_of_nonneg_left hc_sum (by positivity)
-    _ = (25 / Real.log 2) * ((R : ℝ) * Real.log x) := by ring
-
-/-- Multivariate asymptotic single-entry update bound:
-`krpSingleEntryUpdateOps I_j R = O(R * log(I_j / R))` on `{0 < R ∧ 2 * R ≤ I_j}`. -/
-theorem krpSingleEntryUpdateOps_isBigO :
-    (fun p : ℕ × ℕ ↦ (krpSingleEntryUpdateOps p.1 p.2 : ℝ))
-      =O[𝓟 {p : ℕ × ℕ | 0 < p.2 ∧ 2 * p.2 ≤ p.1}]
-    (fun p : ℕ × ℕ ↦ (p.2 : ℝ) * Real.log ((p.1 : ℝ) / (p.2 : ℝ))) := by
-  rw [Asymptotics.isBigO_principal]; refine ⟨25 / Real.log 2, fun p ⟨hR, h2R⟩ ↦ ?_⟩
-  have hR_pos : (0 : ℝ) < (p.2 : ℝ) := Nat.cast_pos.mpr hR
-  have hx2 : 2 ≤ (p.1 : ℝ) / (p.2 : ℝ) := (le_div_iff₀ hR_pos).mpr (by exact_mod_cast h2R)
-  have hlog_nn : 0 ≤ Real.log ((p.1 : ℝ) / (p.2 : ℝ)) := Real.log_nonneg (by linarith)
-  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
-  exact singleEntryUpdate_real_le hR h2R
-
-/-- Fixed-rank `atTop` asymptotic single-entry update bound: for any `0 < R`,
-`krpSingleEntryUpdateOps I_j R =O[Filter.atTop] R * log(I_j / R)`. -/
-theorem krpSingleEntryUpdateOps_isBigO_atTop {R : ℕ} (hR : 0 < R) :
-    (fun I_j : ℕ ↦ (krpSingleEntryUpdateOps I_j R : ℝ)) =O[Filter.atTop]
-    (fun I_j : ℕ ↦ (R : ℝ) * Real.log ((I_j : ℝ) / (R : ℝ))) := by
-  rw [Asymptotics.isBigO_iff]
-  refine ⟨25 / Real.log 2, Filter.eventually_atTop.mpr ⟨2 * R, fun I_j h2R ↦ ?_⟩⟩
-  have hR_pos : (0 : ℝ) < (R : ℝ) := Nat.cast_pos.mpr hR
-  have hx2 : 2 ≤ (I_j : ℝ) / (R : ℝ) := (le_div_iff₀ hR_pos).mpr (by exact_mod_cast h2R)
-  have hlog_nn : 0 ≤ Real.log ((I_j : ℝ) / (R : ℝ)) := Real.log_nonneg (by linarith)
-  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
-  exact singleEntryUpdate_real_le hR h2R
-
-/-- Exact scalar arithmetic operation count for replacing a full factor matrix `U_j`. -/
-def krpMatrixUpdateOps (I_j R : ℕ) : ℕ := buildOps I_j R R + 2 * I_j * R ^ 2
-
-/-- Definitional expansion of `krpMatrixUpdateOps`. -/
-theorem krpMatrixUpdateOps_def (I_j R : ℕ) :
-    krpMatrixUpdateOps I_j R = buildOps I_j R R + 2 * I_j * R ^ 2 := by rfl
-
-/-- Total construction operations equal the sum of `krpMatrixUpdateOps (I j) R` over all modes. -/
-theorem krpConstructOps_eq_sum_matrixUpdateOps {N : ℕ} (I : Fin N → ℕ) (R : ℕ) :
-    krpConstructOps I R = ∑ j : Fin N, krpMatrixUpdateOps (I j) R := by rfl
-
-/-- Non-asymptotic full-matrix update bound: `krpMatrixUpdateOps I_j R ≤ 5 * I_j * R ^ 2`. -/
-theorem krpMatrixUpdateOps_le (I_j R : ℕ) : krpMatrixUpdateOps I_j R ≤ 5 * I_j * R ^ 2 := by
-  rcases eq_or_ne R 0 with rfl | hR0
-  · simp [krpMatrixUpdateOps_def]
-  · have hb := buildOps_le (I := I_j) (R := R) (Nat.pos_of_ne_zero hR0)
-    rw [krpMatrixUpdateOps_def]; nlinarith
-
-/-- Asymptotic full-matrix update bound `krpMatrixUpdateOps I_j R = O(I_j R^2)`. -/
-theorem krpMatrixUpdateOps_isBigO :
-    (fun p : ℕ × ℕ ↦ (krpMatrixUpdateOps p.1 p.2 : ℝ)) =O[⊤]
-    (fun p : ℕ × ℕ ↦ (p.1 : ℝ) * (p.2 : ℝ) ^ 2) := by
-  rw [Asymptotics.isBigO_top]; refine ⟨5, fun p ↦ ?_⟩
-  have hle : (krpMatrixUpdateOps p.1 p.2 : ℝ) ≤ 5 * ((p.1 : ℝ) * (p.2 : ℝ) ^ 2) := by
-    rw [← mul_assoc]; exact_mod_cast krpMatrixUpdateOps_le p.1 p.2
-  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]; exact hle
-
-/-- Exact scalar arithmetic operation count for drawing a batch of `J` samples via Algorithm 2. -/
-def krpSampleBatchOps {N : ℕ} (I : Fin N → ℕ) (R J : ℕ) : ℕ :=
-  N * (3 * R ^ 3 + buildOps R R 1) +
-    J * ∑ k : Fin N, (queryOps R R 1 + rank1QueryOps (I k) R R + R)
-
-/-- Definitional expansion of `krpSampleBatchOps`. -/
-theorem krpSampleBatchOps_def {N : ℕ} (I : Fin N → ℕ) (R J : ℕ) :
-    krpSampleBatchOps I R J =
-      N * (3 * R ^ 3 + buildOps R R 1) +
-        J * ∑ k : Fin N, (queryOps R R 1 + rank1QueryOps (I k) R R + R) := by rfl
-
-/-- Sampling from any injected subfamily `e : Fin M ↪ Fin N` costs no more operations than
-sampling from the full `N`-mode Khatri-Rao product. -/
-theorem krpSampleBatchOps_subfamily_le {M N : ℕ} (I : Fin N → ℕ) (e : Fin M ↪ Fin N) (R J : ℕ) :
-    krpSampleBatchOps (fun m ↦ I (e m)) R J ≤ krpSampleBatchOps I R J := by
-  have hMN : M ≤ N := by
-    simpa only [Fintype.card_fin] using Fintype.card_le_of_injective e e.injective
-  let f (k : Fin N) : ℕ := queryOps R R 1 + rank1QueryOps (I k) R R + R
-  have hsum : (∑ m : Fin M, f (e m)) ≤ ∑ k : Fin N, f k := by
-    rw [← Finset.sum_map Finset.univ e f]
-    exact Finset.sum_le_sum_of_subset fun _ _ ↦ Finset.mem_univ _
-  rw [krpSampleBatchOps_def, krpSampleBatchOps_def]
-  exact Nat.add_le_add (Nat.mul_le_mul_right _ hMN) (Nat.mul_le_mul_left J hsum)
-
-/-- Leave-one-out `(N - 1)`-mode batch sampling operation count is bounded by
-`krpSampleBatchOps I R J`. -/
-theorem krpSampleBatchOps_leaveOneOut_le {N : ℕ} (I : Fin N → ℕ) (j : Fin N) (R J : ℕ) :
-    krpSampleBatchOps (fun m ↦ I (otherModesEmbedding j m)) R J ≤ krpSampleBatchOps I R J :=
-  krpSampleBatchOps_subfamily_le I (otherModesEmbedding j) R J
-
-private lemma ceilDiv_le_self_local {n R : ℕ} (hR : 0 < R) : (n + R - 1) / R ≤ n := by
-  rw [Nat.div_le_iff_le_mul_add_pred hR]
-  have h1 : n ≤ R * n := Nat.le_mul_of_pos_left n hR
-  have h2 : n + (R - 1) ≤ R * n + (R - 1) := Nat.add_le_add_right h1 (R - 1)
-  have h3 : n + R - 1 = n + (R - 1) := by omega
-  exact h3 ▸ h2
-
-/-- Non-asymptotic batch sampling operation bound:
-`krpSampleBatchOps I R J ≤ 22 * (N * R^3 + J * ∑ k, R^2 * (Nat.clog 2 (max (I k) R) + 1))`. -/
-theorem krpSampleBatchOps_le {N : ℕ} {I : Fin N → ℕ} {R : ℕ}
-    (hR : 0 < R) (hI : ∀ k : Fin N, 0 < I k) (J : ℕ) :
-    krpSampleBatchOps I R J ≤
-      22 * (N * R ^ 3 + J * ∑ k : Fin N, R ^ 2 * (Nat.clog 2 (max (I k) R) + 1)) := by
-  have hb1 : buildOps R R 1 ≤ 3 * R ^ 3 := by
-    calc buildOps R R 1 ≤ 3 * R * R ^ 2 := buildOps_le (I := R) (R := R) Nat.one_pos
-      _ = 3 * R ^ 3 := by ring
-  have hsetup : N * (3 * R ^ 3 + buildOps R R 1) ≤ 6 * (N * R ^ 3) := by nlinarith
-  have hmode (k : Fin N) : queryOps R R 1 + rank1QueryOps (I k) R R + R ≤
-      22 * (R ^ 2 * (Nat.clog 2 (max (I k) R) + 1)) := by
-    have hq1 := queryOps_le hR hR Nat.one_pos
-    simp only [Nat.add_sub_cancel, Nat.div_one, one_mul] at hq1
-    have hc1 : Nat.clog 2 R ≤ Nat.clog 2 (max (I k) R) :=
-      Nat.clog_mono_right 2 (le_max_right (I k) R)
-    have hq2 := rank1QueryOps_le (hI k) hR hR
-    have hc2 : Nat.clog 2 ((I k + R - 1) / R) ≤ Nat.clog 2 (max (I k) R) :=
-      Nat.clog_mono_right 2 (le_trans (ceilDiv_le_self_local hR) (le_max_left (I k) R))
-    have hRR2 : R ≤ R ^ 2 := by nlinarith
-    have hterm1 : queryOps R R 1 ≤ 11 * (R ^ 2 * (Nat.clog 2 (max (I k) R) + 1)) := by
-      have : R ^ 2 * Nat.clog 2 R + R ^ 2 ≤ R ^ 2 * (Nat.clog 2 (max (I k) R) + 1) := by nlinarith
-      linarith
-    have hterm2 : rank1QueryOps (I k) R R ≤ 10 * (R ^ 2 * (Nat.clog 2 (max (I k) R) + 1)) := by
-      have : R ^ 2 * Nat.clog 2 ((I k + R - 1) / R) + R * R ≤
-          R ^ 2 * (Nat.clog 2 (max (I k) R) + 1) := by nlinarith
-      linarith
-    have hterm3 : R ≤ R ^ 2 * (Nat.clog 2 (max (I k) R) + 1) := by nlinarith
-    linarith
-  have hsum_le : J * (∑ k : Fin N, (queryOps R R 1 + rank1QueryOps (I k) R R + R)) ≤
-      22 * (J * ∑ k : Fin N, R ^ 2 * (Nat.clog 2 (max (I k) R) + 1)) := by
-    calc J * (∑ k : Fin N, (queryOps R R 1 + rank1QueryOps (I k) R R + R))
-        ≤ J * ∑ k : Fin N, 22 * (R ^ 2 * (Nat.clog 2 (max (I k) R) + 1)) :=
-          Nat.mul_le_mul_left J (Finset.sum_le_sum fun k _ ↦ hmode k)
-      _ = 22 * (J * ∑ k : Fin N, R ^ 2 * (Nat.clog 2 (max (I k) R) + 1)) := by
-          rw [← Finset.mul_sum]; ring
-  rw [krpSampleBatchOps_def]; omega
-
-/-- Asymptotic batch sampling time bound (Theorem 1.1 part 2):
-`krpSampleBatchOps I R J = O(N R^3 + J * ∑ k, R^2 * log(max(I_k, R)))` on
-`{0 < R ∧ ∀ k, 0 < I k ∧ 2 ≤ max (I k) R}`. -/
-theorem krpSampleBatchOps_isBigO {N : ℕ} :
-    (fun p : (Fin N → ℕ) × ℕ × ℕ ↦ (krpSampleBatchOps p.1 p.2.1 p.2.2 : ℝ))
-      =O[𝓟 {p : (Fin N → ℕ) × ℕ × ℕ |
-        0 < p.2.1 ∧ ∀ k : Fin N, 0 < p.1 k ∧ 2 ≤ max (p.1 k) p.2.1}]
-    (fun p : (Fin N → ℕ) × ℕ × ℕ ↦
-      (N : ℝ) * (p.2.1 : ℝ) ^ 3 +
-        (p.2.2 : ℝ) * ∑ k : Fin N, (p.2.1 : ℝ) ^ 2 * Real.log (max (p.1 k : ℝ) (p.2.1 : ℝ))) := by
-  rw [Asymptotics.isBigO_principal]; refine ⟨66 / Real.log 2, fun p ⟨hR, hI⟩ ↦ ?_⟩
-  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hlog2_le_one : Real.log 2 ≤ 1 := by
-    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-  have h3div_ge_one : (1 : ℝ) ≤ 3 / Real.log 2 := by rw [one_le_div hlog2_pos]; linarith
-  have hnat : (krpSampleBatchOps p.1 p.2.1 p.2.2 : ℝ) ≤
-      22 * ((N : ℝ) * (p.2.1 : ℝ) ^ 3 +
-        (p.2.2 : ℝ) * ∑ k : Fin N,
-          (p.2.1 : ℝ) ^ 2 * ((Nat.clog 2 (max (p.1 k) p.2.1) : ℝ) + 1)) := by
-    exact_mod_cast krpSampleBatchOps_le hR (fun k ↦ (hI k).1) p.2.2
-  have hmode (k : Fin N) :
-      (p.2.1 : ℝ) ^ 2 * ((Nat.clog 2 (max (p.1 k) p.2.1) : ℝ) + 1) ≤
-        (3 / Real.log 2) * ((p.2.1 : ℝ) ^ 2 * Real.log (max (p.1 k : ℝ) (p.2.1 : ℝ))) := by
-    let M := max (p.1 k) p.2.1
-    have hM2 : 2 ≤ M := (hI k).2
-    have hcast_max : (M : ℝ) = max (p.1 k : ℝ) (p.2.1 : ℝ) := by dsimp [M]; push_cast; rfl
-    rw [← hcast_max]
-    have hclog := nat_clog_two_le_log_local (by omega : 1 ≤ M)
-    have hlog2_le : Real.log 2 ≤ Real.log (M : ℝ) :=
-      Real.log_le_log (by norm_num) (by exact_mod_cast hM2)
-    have hone : (1 : ℝ) ≤ (1 / Real.log 2) * Real.log (M : ℝ) := by
-      rw [one_div_mul_eq_div, one_le_div hlog2_pos]; exact hlog2_le
-    have hsum_c : (Nat.clog 2 M : ℝ) + 1 ≤ (3 / Real.log 2) * Real.log (M : ℝ) := by
-      calc (Nat.clog 2 M : ℝ) + 1
-          ≤ (2 / Real.log 2) * Real.log (M : ℝ) + (1 / Real.log 2) * Real.log (M : ℝ) :=
-            add_le_add hclog hone
-        _ = (3 / Real.log 2) * Real.log (M : ℝ) := by ring
-    calc (p.2.1 : ℝ) ^ 2 * ((Nat.clog 2 M : ℝ) + 1)
-        ≤ (p.2.1 : ℝ) ^ 2 * ((3 / Real.log 2) * Real.log (M : ℝ)) :=
-          mul_le_mul_of_nonneg_left hsum_c (sq_nonneg _)
-      _ = (3 / Real.log 2) * ((p.2.1 : ℝ) ^ 2 * Real.log (M : ℝ)) := by ring
-  have hsum_real : (∑ k : Fin N, (p.2.1 : ℝ) ^ 2 * ((Nat.clog 2 (max (p.1 k) p.2.1) : ℝ) + 1)) ≤
-      (3 / Real.log 2) *
-        ∑ k : Fin N, (p.2.1 : ℝ) ^ 2 * Real.log (max (p.1 k : ℝ) (p.2.1 : ℝ)) := by
-    rw [Finset.mul_sum]; exact Finset.sum_le_sum fun k _ ↦ hmode k
-  set S_log := ∑ k : Fin N, (p.2.1 : ℝ) ^ 2 * Real.log (max (p.1 k : ℝ) (p.2.1 : ℝ))
-  have hS_nn : 0 ≤ S_log := Finset.sum_nonneg fun k _ ↦ mul_nonneg (sq_nonneg _) <| by
-    have hmax : ((max (p.1 k) p.2.1 : ℕ) : ℝ) = max (p.1 k : ℝ) (p.2.1 : ℝ) := by push_cast; rfl
-    rw [← hmax]; exact Real.log_nonneg (by exact_mod_cast le_trans Nat.one_lt_two.le (hI k).2)
-  have hrhs_nn : 0 ≤ (N : ℝ) * (p.2.1 : ℝ) ^ 3 + (p.2.2 : ℝ) * S_log :=
-    add_nonneg (by positivity) (mul_nonneg (Nat.cast_nonneg _) hS_nn)
-  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg hrhs_nn]
-  have h1 : (N : ℝ) * (p.2.1 : ℝ) ^ 3 ≤ (3 / Real.log 2) * ((N : ℝ) * (p.2.1 : ℝ) ^ 3) :=
-    le_mul_of_one_le_left (by positivity) h3div_ge_one
-  have h2 : (p.2.2 : ℝ) *
-      (∑ k : Fin N, (p.2.1 : ℝ) ^ 2 * ((Nat.clog 2 (max (p.1 k) p.2.1) : ℝ) + 1)) ≤
-      (3 / Real.log 2) * ((p.2.2 : ℝ) * S_log) := by
-    calc (p.2.2 : ℝ) * (∑ k : Fin N, (p.2.1 : ℝ) ^ 2 *
-          ((Nat.clog 2 (max (p.1 k) p.2.1) : ℝ) + 1))
-        ≤ (p.2.2 : ℝ) * ((3 / Real.log 2) * S_log) :=
-          mul_le_mul_of_nonneg_left hsum_real (Nat.cast_nonneg _)
-      _ = (3 / Real.log 2) * ((p.2.2 : ℝ) * S_log) := by ring
-  calc (krpSampleBatchOps p.1 p.2.1 p.2.2 : ℝ)
-      ≤ 22 * ((3 / Real.log 2) * ((N : ℝ) * (p.2.1 : ℝ) ^ 3) +
-          (3 / Real.log 2) * ((p.2.2 : ℝ) * S_log)) :=
-        le_trans hnat (mul_le_mul_of_nonneg_left (add_le_add h1 h2) (by norm_num))
-    _ = 66 / Real.log 2 * ((N : ℝ) * (p.2.1 : ℝ) ^ 3 + (p.2.2 : ℝ) * S_log) := by ring
-
-/-- Scratch scalar storage required by low-memory loop-interchanged sampling (`sampleBatchLowMem`):
-one temporary stage-1 sampler `E_k` (`storageScalars R R 1`) plus `G_{>k}` and `V_k` (`2 * R^2`). -/
-def krpScratchScalars (R : ℕ) : ℕ := storageScalars R R 1 + 2 * R ^ 2
-
-/-- Definitional expansion of `krpScratchScalars`. -/
-theorem krpScratchScalars_def (R : ℕ) : krpScratchScalars R = storageScalars R R 1 + 2 * R ^ 2 := by
-  rfl
-
-/-- Non-asymptotic scratch space bound: `krpScratchScalars R ≤ 4 * R ^ 3` for `0 < R`. -/
-theorem krpScratchScalars_le {R : ℕ} (hR : 0 < R) : krpScratchScalars R ≤ 4 * R ^ 3 := by
-  have hs := storageScalars_le hR hR Nat.one_pos
-  simp only [Nat.add_sub_cancel, Nat.div_one] at hs; rw [krpScratchScalars_def]
-  have hR2_le : 2 * R ^ 2 ≤ 2 * R ^ 3 := by nlinarith
-  have hs' : 2 * R * R ^ 2 = 2 * R ^ 3 := by ring
-  omega
-
-/-- Asymptotic scratch space bound `krpScratchScalars R = O(R^3)` for `0 < R`. -/
-theorem krpScratchScalars_isBigO :
-    (fun R : ℕ ↦ (krpScratchScalars R : ℝ)) =O[𝓟 {R : ℕ | 0 < R}] (fun R : ℕ ↦ (R : ℝ) ^ 3) := by
-  rw [Asymptotics.isBigO_principal]; refine ⟨4, fun R hR ↦ ?_⟩
-  have hle : (krpScratchScalars R : ℝ) ≤ 4 * (R : ℝ) ^ 3 := by
-    exact_mod_cast krpScratchScalars_le hR
-  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]; exact hle
-
-/-- **Theorem 1.1 (Efficient Khatri-Rao Product Leverage Sampling)**:
-for any factor matrices `U_0, ..., U_{N-1}` with `U j ∈ ℝ^{I_j × R}`, `0 < R`, and `0 < I j`,
-`ks := constructKRPSampler U hR hI` satisfies construction, storage, single-entry update,
-full-matrix update, low-memory `J`-sample batch exactness + complexity, and arbitrary-subfamily
-exactness. -/
-theorem efficient_krp_leverage_sampling {N R : ℕ} {I : Fin N → ℕ}
+/-- `constructKRPSampler` satisfies `depthBound`. -/
+theorem constructKRPSampler_depthBound {N R : ℕ} {I : Fin N → ℕ}
     (U : ∀ j : Fin N, Matrix (Fin (I j)) (Fin R) ℝ) (hR : 0 < R) (hI : ∀ j : Fin N, 0 < I j) :
-    ∃ ks : KRPSampler I R,
-      ks.U = U ∧
-      (krpConstructOps I R ≤ 5 * ∑ j : Fin N, I j * R ^ 2 ∧
-        krpPersistentStorage I R ≤ 4 * ∑ j : Fin N, I j * R) ∧
-      (∀ (j : Fin N) (r : Fin (I j)) (c : Fin R) (u_hat : ℝ),
-        (ks.updateEntry j r c u_hat).U = Function.update U j (matrixUpdateEntry (U j) r c u_hat) ∧
-        krpSingleEntryUpdateOps (I j) R ≤ 5 * R * (Nat.clog 2 ((I j + R - 1) / R) + 1)) ∧
-      (∀ (j : Fin N) (U_new : Matrix (Fin (I j)) (Fin R) ℝ),
-        (ks.updateMatrix j U_new).U = Function.update U j U_new ∧
-        krpMatrixUpdateOps (I j) R ≤ 5 * I j * R ^ 2) ∧
-      (∀ (hA : krpFin ks.U ≠ 0) (J : ℕ),
-        ks.sampleBatchLowMem J = ks.sampleBatch J ∧
-        (krpBatchMeasure J N).map (ks.sampleBatchLowMem J) =
-          (Measure.pi fun _ : Fin J ↦ (rowLeveragePMF hA).toMeasure) ∧
-        krpSampleBatchOps I R J ≤
-          22 * (N * R ^ 3 + J * ∑ k : Fin N, R ^ 2 * (Nat.clog 2 (max (I k) R) + 1)) ∧
-        krpScratchScalars R ≤ 4 * R ^ 3) ∧
-      (∀ {M : ℕ} (e : Fin M ↪ Fin N) (hSub : krpFin (subfamilyFactors ks.U e) ≠ 0) (J : ℕ),
-        (krpBatchMeasure J M).map (ks.sampleSubfamilyBatch e J) =
-          Measure.pi fun _ : Fin J ↦ (rowLeveragePMF hSub).toMeasure) := by
-  let ks := constructKRPSampler U hR hI
-  have hU : ks.U = U := constructKRPSampler_U U hR hI
-  refine ⟨ks, hU, ⟨krpConstructOps_le I R, krpPersistentStorage_le hR hI⟩,
-    fun j r c u_hat ↦ ⟨by rw [ks.updateEntry_U, hU], krpSingleEntryUpdateOps_le (I j) R⟩,
-    fun j U_new ↦ ⟨by rw [ks.updateMatrix_U, hU], krpMatrixUpdateOps_le (I j) R⟩,
-    fun hA J ↦ ⟨ks.sampleBatchLowMem_eq_sampleBatch J,
-      ks.map_sampleBatchLowMem_eq_productMeasure hA J,
-      krpSampleBatchOps_le hR hI J, krpScratchScalars_le hR⟩,
-    fun e hSub J ↦ ks.map_sampleSubfamilyBatch_eq_productMeasure e hSub J⟩
+    (constructKRPSampler U hR hI).depthBound := fun j _ ht ↦
+  buildRowSampler_tree_depth_le (U j) (Matrix.of 1) allOnes_posSemidef hR (hI j) ht
 
-/-! ### 8. Concrete Non-Degenerate Witness (`N = 2, R = 2, I = ![3, 2]`) -/
+/-- `KRPSampler.updateEntry` preserves `depthBound`. -/
+theorem KRPSampler.updateEntry_depthBound {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R)
+    (hdb : ks.depthBound) (j : Fin N) (r : Fin (I j)) (c : Fin R) (u_hat : ℝ) :
+    (ks.updateEntry j r c u_hat).depthBound := by
+  intro j' t' ht'
+  rcases eq_or_ne j' j with rfl | hj
+  · simp only [KRPSampler.updateEntry, Function.update_self, RowSampler.updateEntry_tree,
+      Option.map_eq_some_iff] at ht'
+    rcases ht' with ⟨t, ht, rfl⟩
+    rw [SegTree.updateEntry_depth]
+    exact hdb j' t ht
+  · simp only [KRPSampler.updateEntry, Function.update_of_ne hj] at ht'
+    exact hdb j' t' ht'
 
-/-- Mode dimensions `I = ![3, 2]` for the concrete `KRPSampler` witness. -/
-abbrev krpWitnessDim : Fin 2 → ℕ := ![3, 2]
+/-- `KRPSampler.updateMatrix` preserves `depthBound`. -/
+theorem KRPSampler.updateMatrix_depthBound {N R : ℕ} {I : Fin N → ℕ} (ks : KRPSampler I R)
+    (hdb : ks.depthBound) (j : Fin N) (U_new : Matrix (Fin (I j)) (Fin R) ℝ) :
+    (ks.updateMatrix j U_new).depthBound := by
+  intro j' t' ht'
+  rcases eq_or_ne j' j with rfl | hj
+  · simp only [KRPSampler.updateMatrix, Function.update_self] at ht'
+    exact buildRowSampler_tree_depth_le U_new (Matrix.of 1) allOnes_posSemidef ks.hR (ks.hI j') ht'
+  · simp only [KRPSampler.updateMatrix, Function.update_of_ne hj] at ht'
+    exact hdb j' t' ht'
 
-/-- Concrete factor matrices `U₀ ∈ ℝ^{3 × 2}` and `U₁ ∈ ℝ^{2 × 2}` for `krpWitnessSampler`. -/
-def krpWitnessFactors : ∀ j : Fin 2, Matrix (Fin (krpWitnessDim j)) (Fin 2) ℝ :=
-  Fin.cons (Matrix.of ![![1, 2], ![2, -1], ![1, 1]])
-    (Fin.cons (Matrix.of ![![1, 4], ![2, -2]]) fun i ↦ i.elim0)
-
-/-- Concrete `KRPSampler ![3, 2] 2` instance constructed via `constructKRPSampler`. -/
-def krpWitnessSampler : KRPSampler krpWitnessDim 2 :=
-  constructKRPSampler krpWitnessFactors (by decide) (by intro j; fin_cases j <;> decide)
-
-/-- Factor matrices stored in `krpWitnessSampler`. -/
-@[simp]
-theorem krpWitnessSampler_U : krpWitnessSampler.U = krpWitnessFactors := by rfl
-
-private lemma krpWitness_krpFin_ne_zero : krpFin krpWitnessSampler.U ≠ 0 := fun h ↦ by
-  let idx0 : ∀ k : Fin 2, Fin (krpWitnessDim k) :=
-    Fin.cons (0 : Fin 3) (Fin.cons (0 : Fin 2) fun i ↦ i.elim0)
-  have h0 : krpFin krpWitnessSampler.U idx0 0 = 0 := by rw [h]; rfl
-  have hval : krpFin krpWitnessSampler.U idx0 0 = 1 := by
-    rw [krpWitnessSampler_U]; simp only [krpFin_apply, Fin.prod_univ_two, krpWitnessFactors]
-    change (Matrix.of ![![1, 2], ![2, -1], ![1, 1]] : Matrix (Fin 3) (Fin 2) ℝ) 0 0 *
-      (Matrix.of ![![1, 4], ![2, -2]] : Matrix (Fin 2) (Fin 2) ℝ) 0 0 = 1; norm_num
-  linarith
-
-private lemma krpWitness_leaveOneOut_ne_zero : krpLeaveOneOut krpWitnessSampler.U 0 ≠ 0 :=
-  fun h ↦ by
-    let rem0 : ∀ k : OtherModes 2 0, Fin (krpWitnessDim k.1) := fun k ↦ ⟨0, by
-      have hk : k.1 = 1 := by fin_cases k; rfl
-      rw [hk]; decide⟩
-    have h0 : krpLeaveOneOut krpWitnessSampler.U 0
-        (matricizeColEquiv krpWitnessDim 0 rem0) 0 = 0 := by rw [h]; rfl
-    rw [krpLeaveOneOut_colEquiv, krpWitnessSampler_U] at h0
-    have huniv : (Finset.univ : Finset (OtherModes 2 0)) = {⟨1, by decide⟩} := by decide
-    rw [huniv, Finset.prod_singleton] at h0
-    change (Matrix.of ![![1, 4], ![2, -2]] : Matrix (Fin 2) (Fin 2) ℝ) 0 0 = 0 at h0
-    norm_num at h0
-
-/-- Non-degenerate verification of `constructKRPSampler`, multi-leaf tree structure on mode `0`,
-`updateEntry`, `updateMatrix`, `sampleBatchLowMem = sampleBatch`, full KRP pushforward
-`map_sampleOne_eq_rowLeveragePMF`, and leave-one-out pushforward
-`map_sampleLeaveOneOutBatch_eq_productMeasure`. -/
-theorem krpSampler_concrete_witness :
-    let U1_new : Matrix (Fin (krpWitnessDim 1)) (Fin 2) ℝ := Matrix.of ![![3, 1], ![-1, 2]]
-    ∃ (hA : krpFin krpWitnessSampler.U ≠ 0) (hU0 : krpLeaveOneOut krpWitnessSampler.U 0 ≠ 0)
-      (t0 : SegTree 2),
-      (krpWitnessSampler.Z 0).tree = some t0 ∧
-      t0.leafCount = 2 ∧
-      t0.depth = 1 ∧
-      (krpWitnessSampler.updateEntry 0 ⟨2, by decide⟩ 1 5).U 0 ⟨2, by decide⟩ 1 = 5 ∧
-      (krpWitnessSampler.updateEntry 0 ⟨2, by decide⟩ 1 5).U 1 = krpWitnessFactors 1 ∧
-      (krpWitnessSampler.updateMatrix 1 U1_new).U 1 = U1_new ∧
-      (krpWitnessSampler.updateMatrix 1 U1_new).U 0 = krpWitnessFactors 0 ∧
-      krpWitnessSampler.sampleBatchLowMem 3 = krpWitnessSampler.sampleBatch 3 ∧
-      (krpSampleMeasure 2).map krpWitnessSampler.sampleOne = (rowLeveragePMF hA).toMeasure ∧
-      (krpBatchMeasure 4 1).map (krpWitnessSampler.sampleLeaveOneOutBatch 0 4) =
-        Measure.pi fun _ : Fin 4 ↦ (rowLeveragePMF hU0).toMeasure := by
-  intro U1_new
-  let t0 := buildSegTree (krpWitnessFactors 0) 2 (by decide) 0 3
-  have htree0 : (krpWitnessSampler.Z 0).tree = some t0 :=
-    buildRowSampler_tree_of_le (krpWitnessFactors 0) (Matrix.of 1) allOnes_posSemidef
-      (by decide) (by decide) (by decide)
-  have hlc : t0.leafCount = 2 := by
-    simpa [t0] using buildSegTree_leafCount (krpWitnessFactors 0) 2 (by decide) (by decide : 0 < 3)
-  have hdepth : t0.depth = 1 := by
-    have hle := buildSegTree_root_depth_le (I := 3) (krpWitnessFactors 0) 2 (by decide) (by decide)
-    have hclog : Nat.clog 2 ((3 + 2 - 1) / 2) = 1 := by decide
-    rw [hclog] at hle
-    have hpos : 1 ≤ t0.depth := by
-      by_contra h0
-      have hd0 : t0.depth = 0 := by omega
-      cases ht : t0 with
-      | leaf =>
-        have : t0.leafCount = 1 := by rw [ht, SegTree.leaf_leafCount]
-        omega
-      | node => rw [ht, SegTree.node_depth] at hd0; omega
-    exact le_antisymm hle hpos
-  refine ⟨krpWitness_krpFin_ne_zero, krpWitness_leaveOneOut_ne_zero, t0, htree0, hlc, hdepth,
-    ?_, ?_, ?_, ?_, krpWitnessSampler.sampleBatchLowMem_eq_sampleBatch 3,
-    krpWitnessSampler.map_sampleOne_eq_rowLeveragePMF krpWitness_krpFin_ne_zero,
-    krpWitnessSampler.map_sampleLeaveOneOutBatch_eq_productMeasure 0
-      krpWitness_leaveOneOut_ne_zero 4⟩
-  · rw [krpWitnessSampler.updateEntry_U, Function.update_self, matrixUpdateEntry_self]
-  · rw [krpWitnessSampler.updateEntry_U, Function.update_of_ne (by decide), krpWitnessSampler_U]
-  · rw [krpWitnessSampler.updateMatrix_U, Function.update_self]
-  · rw [krpWitnessSampler.updateMatrix_U, Function.update_of_ne (by decide), krpWitnessSampler_U]
+/-- `KRPSampler.restrictSubfamily` preserves `depthBound`. -/
+theorem KRPSampler.restrictSubfamily_depthBound {M N R : ℕ} {I : Fin N → ℕ}
+    (ks : KRPSampler I R) (hdb : ks.depthBound) (e : Fin M ↪ Fin N) :
+    (ks.restrictSubfamily e).depthBound := by
+  intro m t ht
+  rw [show (ks.restrictSubfamily e).Z m = ks.Z (e m) from rfl] at ht
+  exact hdb (e m) t ht
 
 end Papers.arxiv_2301_12584

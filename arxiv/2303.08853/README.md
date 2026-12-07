@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2303.08853v1` (`arXiv:2303.08853v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record compiled claims in Gabriel López Garza, *Finite Transforms with Applications to Bessel Differential Equations of Order Higher than Two* (`arXiv:2303.08853v1`), that do not hold as stated under the paper's standing assumptions, together with compiling Lean 4 counterexamples in [ErrataCounterexamples.lean](Papers/arxiv_2303_08853/ErrataCounterexamples.lean) and the corrected formal statements.

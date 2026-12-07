@@ -1,5 +1,7 @@
 # $\Gamma$-Counterparts for Robust Nonlinear Combinatorial and Discrete Optimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dennis Adelhütte and Frauke Liers, *"$\Gamma$--counterparts for robust
 nonlinear combinatorial and discrete optimization"* (`arXiv:2304.01688v1`, 2023-04-04), covering
 the compiled mathematical content of `main_OR.tex` (excluding `%`-commented draft material).

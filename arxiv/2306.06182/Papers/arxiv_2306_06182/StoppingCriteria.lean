@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Vacek, Erin Carson, Kirk M.
    Soodhalter, "The Effect of Approximate Coarsest-Level Solves on the Convergence of Multigrid
-   V-Cycle Methods", arXiv:2306.06182 (v2, arXiv:2306.06182v2), https://arxiv.org/abs/2306.06182,
+   V-Cycle Methods", arXiv:2306.06182 (v2, arXiv:2306.06182v3), https://arxiv.org/abs/2306.06182,
    DOI: https://doi.org/10.1137/23m1578255, SIAM Journal on Scientific Computing (2024).
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ Formalization of the multi-step convergence corollaries of Section 4 and all of 
 (computable absolute coarsest-level stopping criteria, over-approximation bounds, target accuracy
 calibration, and residual-based coarsest-level error estimation) of Petr Vacek, Erin Carson, and
 Kirk M. Soodhalter, *The Effect of Approximate Coarsest-Level Solves on the Convergence of
-Multigrid V-Cycle Methods* (`arXiv:2306.06182v2`, *SIAM Journal on Scientific Computing*, 2024,
+Multigrid V-Cycle Methods* (`arXiv:2306.06182v3`, *SIAM Journal on Scientific Computing*, 2024,
 `doi:10.1137/23m1578255`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -46,7 +46,7 @@ Multigrid V-Cycle Methods* (`arXiv:2306.06182v2`, *SIAM Journal on Scientific Co
 
 ## Source correspondence
 
-- `ex_article_current.tex` (`arXiv:2306.06182v2`):
+- `ex_article_current.tex` (`arXiv:2306.06182v3`):
   - Section `\label{sec:effects_rel_res}` combined with `\label{thm:oneV-cycle}`:
     `energyNorm_exVCycleStep_sub_inVCycleStep_div_le_relResidualGamma`,
     `energyNorm_sub_inVCycleIterate_le_relResidualGamma`,
@@ -66,7 +66,7 @@ Multigrid V-Cycle Methods* (`arXiv:2306.06182v2`, *SIAM Journal on Scientific Co
 ## Formalization notes
 
 In Section 5, equation `\label{eq:res_upper_bound}` (`ex_article_current.tex` line 640 in
-`arXiv:2306.06182v2`), rearranging `\label{eq:error_A_norm_by_residual_Eucl_norm_bound_upper}`
+`arXiv:2306.06182v3`), rearranging `\label{eq:error_A_norm_by_residual_Eucl_norm_bound_upper}`
 ($\|\mathbf{A}_0^{-1}\|^{-1/2} \|\vec{v}_0 - \vec{v}_{0,\mathrm{in}}\|_{\mathbf{A}_0} \le
 \|\vec{f}_0 - \mathbf{A}_0 \vec{v}_{0,\mathrm{in}}\|$) into an upper bound on
 $\|\vec{v}_0 - \vec{v}_{0,\mathrm{in}}\|_{\mathbf{A}_0}$ requires exponent $+1/2$, namely

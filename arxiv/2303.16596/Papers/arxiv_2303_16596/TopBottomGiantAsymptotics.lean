@@ -26,19 +26,19 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Top and Bottom $\alpha$-Removal Giant Asymptotics and Empirical Quantiles
 
 End-to-end configuration-model phase transition for highest- and lowest-degree $\alpha$-proportion
-vertex removal (Corollary 1.14 / `\label{alpha critical and size of giant k alpha}`), empirical
+vertex removal (Corollary A.3), empirical
 degree-quantile removal sequences $\bar{\boldsymbol{r}}^{(n)}(\alpha)$ and
-$\underline{\boldsymbol{r}}^{(n)}(\alpha)$ (Section 3.1 proof of Corollary 1.14), and the clamped
-$\lfloor n r_i p_i \rfloor$ bridge and asymptotic $\alpha$-removal fraction (Definition 1.8 and
-Remark 1.9) from Remco van der Hofstad and Manish Pandey, *Connectivity of random graphs after
-centrality-based vertex removal* (`arXiv:2303.16596v1`), proved under standard Lean axioms (and
-`janson_luczak_giant_component` for configuration-model giant-component asymptotics).
+$\underline{\boldsymbol{r}}^{(n)}(\alpha)$ (Appendix C.1 proof of Corollary A.3), and the clamped
+$\lfloor n r_i p_i \rfloor$ bridge and asymptotic $\alpha$-removal fraction (Definition A.6 and
+Remark A.1) from Remco van der Hofstad and Manish Pandey, *Connectivity of random graphs after
+centrality-based vertex removal* (`arXiv:2303.16596v1`), proved under standard Lean axioms
+(using `janson_luczak_giant_component` for configuration-model giant-component asymptotics).
 
 ## Main declarations
 
 - `tendsto_card_degRemovalSet_div`, `clampedTargetRemovalSeq`, `floor_mul_clampedTargetRemovalSeq`,
   `clampedTargetRemovalSeq_mem_rSetWeak`: asymptotic $\alpha$-proportion of removed vertices
-  (Remark 1.9) and reconciliation between $\min(n_i, \lfloor n r_i p_i \rfloor)$ (`new.tex` line
+  (Remark A.1) and reconciliation between $\min(n_i, \lfloor n r_i p_i \rfloor)$ (`new.tex` line
   213) and $\lfloor n_i r_i^{(n)} \rfloor$ (`new.tex` line 692).
 - `empTailGt`, `empTailGe`, `empHeadLt`, `empHeadLe`, `empiricalTopQuantile`,
   `empiricalBottomQuantile`, `empiricalTopRemovalSeq`, `empiricalBottomRemovalSeq`,
@@ -51,13 +51,13 @@ centrality-based vertex removal* (`arXiv:2303.16596v1`), proved under standard L
   `empirical_top_alpha_removal_giant_subcritical`,
   `bottom_alpha_removal_giant_supercritical`, `bottom_alpha_removal_giant_subcritical`,
   `empirical_bottom_alpha_removal_giant_supercritical`,
-  `empirical_bottom_alpha_removal_giant_subcritical`: Corollary 1.14(1)–(2) end-to-end giant
+  `empirical_bottom_alpha_removal_giant_subcritical`: Corollary A.3(1)–(2) end-to-end giant
   vertex and edge asymptotics above and below `barAlphaCrit` and `underAlphaCrit`.
 
 ## Source correspondence
 
-- `new.tex` (`arXiv:2303.16596v1`): Definition 1.8 and Remark 1.9
-  (lines 212–221), Corollary `\label{alpha critical and size of giant k alpha}` (lines 327–396),
+- `new.tex` (`arXiv:2303.16596v1`): Definition A.6 and Remark A.1
+  (lines 212–221), Corollary A.3 (lines 327–396),
   and its proof (lines 788–795).
 -/
 
@@ -94,7 +94,7 @@ theorem tendsto_card_degRemovalSet_div {V : ℕ → Type u} [∀ n, Fintype (V n
     Nat.cast_sub (Finset.card_le_univ _), add_div, sub_div, div_self hV]
   ring
 
-/-- Removal sequence realizing the clamped Definition 1.8 count
+/-- Removal sequence realizing the clamped Definition A.6 count
 $\min(n_j, \lfloor n r_j p_j \rfloor)$ via $\lfloor n_j r_j^{(n)} \rfloor$. -/
 noncomputable def clampedTargetRemovalSeq {W : Type*} [Fintype W] (p : PMF ℕ) (r : ℕ → ℝ)
     (d : W → ℕ) (j : ℕ) : ℝ :=
@@ -119,7 +119,7 @@ theorem isRemovalSeq_clampedTargetRemovalSeq {W : Type*} [Fintype W] (p : PMF �
   · exact ⟨le_min zero_le_one (by positivity), min_le_left _ _⟩
   · exact ⟨le_rfl, zero_le_one⟩
 
-/-- Exact finite-$n$ bridge between Definition 1.8 (`new.tex` line 213) and Section 3.1 (`new.tex`
+/-- Exact finite-$n$ bridge between Definition A.6 (`new.tex` line 213) and Appendix C.1 (`new.tex`
 line 692): `⌊n_j * clampedTargetRemovalSeq p r d j⌋ = min n_j ⌊n * r_j * p_j⌋` for all `j ≥ 1`. -/
 theorem floor_mul_clampedTargetRemovalSeq {W : Type*} [Fintype W] (p : PMF ℕ) (r : ℕ → ℝ)
     (d : W → ℕ) {j : ℕ} (hj : 1 ≤ j) :
@@ -139,7 +139,7 @@ theorem floor_mul_clampedTargetRemovalSeq {W : Type*} [Fintype W] (p : PMF ℕ) 
     rw [hmul, Nat.floor_natCast]
 
 /-- Under `DegreeConditions d p` and `|V n| → ∞`, `clampedTargetRemovalSeq p r (d n)` belongs to
-`rSetWeak p r`, so Theorem 1.11 applies directly to $\min(n_j, \lfloor n r_j p_j \rfloor)$. -/
+`rSetWeak p r`, so Theorem A.2 applies directly to $\min(n_j, \lfloor n r_j p_j \rfloor)$. -/
 theorem clampedTargetRemovalSeq_mem_rSetWeak {V : ℕ → Type u} [∀ n, Fintype (V n)]
     {d : ∀ n, V n → ℕ} {p : PMF ℕ} {r : ℕ → ℝ} (hc : DegreeConditions d p)
     (hcard : Tendsto (fun n ↦ Fintype.card (V n)) atTop atTop) (hr : IsRemovalSeq r) :
@@ -537,7 +537,7 @@ theorem empiricalDegreeProp_mul_empiricalBottomRemovalSeq {W : Type*} [Fintype W
     have hnp : α - empHeadLt d j ≤ 0 := by linarith
     rw [min_eq_right (hnp.trans (empiricalDegreeProp_nonneg d j)), max_eq_left hnp]
 
-/-- **Proof of Corollary 1.14 (`new.tex` lines 791–793, top quantile)**: under
+/-- **Proof of Corollary A.3 (`new.tex` lines 791–793, top quantile)**: under
 `DegreeConditions d p` and `α ∈ (0, 1)`, the empirical top $\alpha$-quantile removal sequence
 belongs to `rSetWeak p (topRemovalSeq p α)`. -/
 theorem empiricalTopRemovalSeq_mem_rSetWeak {V : ℕ → Type u} [∀ n, Fintype (V n)]
@@ -584,7 +584,7 @@ theorem empiricalTopRemovalSeq_mem_rSetWeak {V : ℕ → Type u} [∀ n, Fintype
   filter_upwards [(hc.tendsto_prop j hj).eventually (lt_mem_nhds hpj)] with n hn
   exact mul_div_cancel_left₀ _ hn.ne'
 
-/-- **Proof of Corollary 1.14 (`new.tex` line 794, bottom quantile)**: under
+/-- **Proof of Corollary A.3 (`new.tex` line 794, bottom quantile)**: under
 `DegreeConditions d p` and `α ∈ (0, 1)`, the empirical bottom $\alpha$-quantile removal sequence
 belongs to `rSetWeak p (bottomRemovalSeq p α)`. -/
 theorem empiricalBottomRemovalSeq_mem_rSetWeak {V : ℕ → Type u} [∀ n, Fintype (V n)]
@@ -810,9 +810,9 @@ theorem erratum_empiricalTopRemovalSeq_not_mem_rSet :
   simp only [hemp2, htop2] at ht
   exact absurd (tendsto_nhds_unique ht tendsto_const_nhds) one_ne_zero.symm
 
-/-! ### 3. Corollary 1.14: Giant Phase Transition for Top and Bottom $\alpha$-Removal -/
+/-! ### 3. Corollary A.3: Giant Phase Transition for Top and Bottom $\alpha$-Removal -/
 
-/-- **Corollary 1.14(1), supercritical** (`\label{alpha critical and size of giant k alpha}`):
+/-- **Corollary A.3(1), supercritical** (`new.tex` lines 327–396):
 for `α ∈ (0, 1)` with `α < barAlphaCrit p` and any `rn ∈ rSetWeak p (topRemovalSeq p α)`, both
 giant vertex and edge proportions converge uniformly to positive limits
 `giantVertexProp p (topRemovalSeq p α) > 0` and `giantEdgeProp p (topRemovalSeq p α) > 0`. -/
@@ -835,7 +835,7 @@ theorem top_alpha_removal_giant_supercritical {V : ℕ → Type u} [∀ n, Finty
   obtain ⟨he1, he2⟩ := giant_edges_after_removal_supercritical hc hcard heven hr hrn hnu
   exact ⟨hv1, hv2, he1, he2⟩
 
-/-- **Corollary 1.14(1), subcritical/critical regime**: for `α ∈ (0, 1)` with
+/-- **Corollary A.3(1), subcritical/critical regime**: for `α ∈ (0, 1)` with
 `barAlphaCrit p ≤ α` and any `rn ∈ rSetWeak p (topRemovalSeq p α)`, both giant vertex and edge
 proportions converge uniformly to `0`. -/
 theorem top_alpha_removal_giant_subcritical {V : ℕ → Type u} [∀ n, Fintype (V n)]
@@ -852,7 +852,7 @@ theorem top_alpha_removal_giant_subcritical {V : ℕ → Type u} [∀ n, Fintype
   exact ⟨giant_vertices_after_removal_subcritical hc hcard heven hr hrn hnu,
     giant_edges_after_removal_subcritical hc hcard heven hr hrn hnu⟩
 
-/-- **Corollary 1.14(1) for empirical quantiles $\bar{\boldsymbol{r}}^{(n)}(\alpha)$,
+/-- **Corollary A.3(1) for empirical quantiles $\bar{\boldsymbol{r}}^{(n)}(\alpha)$,
 supercritical** (`α < barAlphaCrit p`). -/
 theorem empirical_top_alpha_removal_giant_supercritical {V : ℕ → Type u} [∀ n, Fintype (V n)]
     [∀ n, DecidableEq (V n)] {d : ∀ n, V n → ℕ} {p : PMF ℕ} {α : ℝ}
@@ -870,7 +870,7 @@ theorem empirical_top_alpha_removal_giant_supercritical {V : ℕ → Type u} [�
   top_alpha_removal_giant_supercritical hc hcard heven hα
     (empiricalTopRemovalSeq_mem_rSetWeak hc hα) hlt
 
-/-- **Corollary 1.14(1) for empirical quantiles $\bar{\boldsymbol{r}}^{(n)}(\alpha)$,
+/-- **Corollary A.3(1) for empirical quantiles $\bar{\boldsymbol{r}}^{(n)}(\alpha)$,
 subcritical/critical** (`barAlphaCrit p ≤ α`). -/
 theorem empirical_top_alpha_removal_giant_subcritical {V : ℕ → Type u} [∀ n, Fintype (V n)]
     [∀ n, DecidableEq (V n)] {d : ∀ n, V n → ℕ} {p : PMF ℕ} {α : ℝ}
@@ -884,7 +884,7 @@ theorem empirical_top_alpha_removal_giant_subcritical {V : ℕ → Type u} [∀ 
   top_alpha_removal_giant_subcritical hc hcard heven hα
     (empiricalTopRemovalSeq_mem_rSetWeak hc hα) hle
 
-/-- **Corollary 1.14(2), supercritical** (`\label{alpha critical and size of giant k alpha}`):
+/-- **Corollary A.3(2), supercritical** (`new.tex` lines 327–396):
 for `α ∈ (0, 1)` with `α < underAlphaCrit p` and any `rn ∈ rSetWeak p (bottomRemovalSeq p α)`,
 both giant vertex and edge proportions converge uniformly to positive limits
 `giantVertexProp p (bottomRemovalSeq p α) > 0` and `giantEdgeProp p (bottomRemovalSeq p α) > 0`. -/
@@ -907,7 +907,7 @@ theorem bottom_alpha_removal_giant_supercritical {V : ℕ → Type u} [∀ n, Fi
   obtain ⟨he1, he2⟩ := giant_edges_after_removal_supercritical hc hcard heven hr hrn hnu
   exact ⟨hv1, hv2, he1, he2⟩
 
-/-- **Corollary 1.14(2), subcritical/critical regime**: for `α ∈ (0, 1)` with
+/-- **Corollary A.3(2), subcritical/critical regime**: for `α ∈ (0, 1)` with
 `underAlphaCrit p ≤ α` and any `rn ∈ rSetWeak p (bottomRemovalSeq p α)`, both giant vertex and edge
 proportions converge uniformly to `0`. -/
 theorem bottom_alpha_removal_giant_subcritical {V : ℕ → Type u} [∀ n, Fintype (V n)]
@@ -924,7 +924,7 @@ theorem bottom_alpha_removal_giant_subcritical {V : ℕ → Type u} [∀ n, Fint
   exact ⟨giant_vertices_after_removal_subcritical hc hcard heven hr hrn hnu,
     giant_edges_after_removal_subcritical hc hcard heven hr hrn hnu⟩
 
-/-- **Corollary 1.14(2) for empirical quantiles $\underline{\boldsymbol{r}}^{(n)}(\alpha)$,
+/-- **Corollary A.3(2) for empirical quantiles $\underline{\boldsymbol{r}}^{(n)}(\alpha)$,
 supercritical** (`α < underAlphaCrit p`). -/
 theorem empirical_bottom_alpha_removal_giant_supercritical {V : ℕ → Type u} [∀ n, Fintype (V n)]
     [∀ n, DecidableEq (V n)] {d : ∀ n, V n → ℕ} {p : PMF ℕ} {α : ℝ}
@@ -942,7 +942,7 @@ theorem empirical_bottom_alpha_removal_giant_supercritical {V : ℕ → Type u} 
   bottom_alpha_removal_giant_supercritical hc hcard heven hα
     (empiricalBottomRemovalSeq_mem_rSetWeak hc hα) hlt
 
-/-- **Corollary 1.14(2) for empirical quantiles $\underline{\boldsymbol{r}}^{(n)}(\alpha)$,
+/-- **Corollary A.3(2) for empirical quantiles $\underline{\boldsymbol{r}}^{(n)}(\alpha)$,
 subcritical/critical** (`underAlphaCrit p ≤ α`). -/
 theorem empirical_bottom_alpha_removal_giant_subcritical {V : ℕ → Type u} [∀ n, Fintype (V n)]
     [∀ n, DecidableEq (V n)] {d : ∀ n, V n → ℕ} {p : PMF ℕ} {α : ℝ}

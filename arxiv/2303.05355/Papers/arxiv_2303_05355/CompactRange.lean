@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffry L. Hirst, Carl Mummert, "Banach's
-   theorem in higher order reverse mathematics", arXiv:2303.05355 (v1),
+   theorem in higher order reverse mathematics", arXiv:2303.05355 (v2),
    https://arxiv.org/abs/2303.05355, DOI: https://doi.org/10.3233/COM-230453. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Tauto
 
 This module formalizes Proposition 6.1 and Lemmas 6.2–6.3 of Jeffry L. Hirst and Carl Mummert,
 *Banach's theorem in higher order reverse mathematics*
-(`main.tex`, `arXiv:2303.05355v1`), over Kohlenbach's base system
+(`main.tex`, `arXiv:2303.05355v2`), over Kohlenbach's base system
 $\mathsf{RCA}_0^\omega$:
 
 1. **Discontinuity equivalence (`modelsExists2_tfae_discontinuous`, Proposition 6.1 /

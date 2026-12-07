@@ -1,16 +1,18 @@
-# Federated Learning with Convex Global and Local Constraints (`arXiv:2310.10117v1`)
+# Federated Learning with Convex Global and Local Constraints (`arXiv:2310.10117v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the convex constrained federated learning framework, primal-dual
 characterizations, outer proximal augmented Lagrangian algorithm, inner inexact ADMM subproblem
 solver, and worst-case iteration-complexity theory from:
 
 > Chuan He, Le Peng, and Ju Sun, *Federated Learning with Convex Global and Local Constraints*,
-> `arXiv:2310.10117v1` (2023).
+> `arXiv:2310.10117v3` (2023).
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified in Chuan He, Le Peng, and
-Ju Sun, *Federated Learning with Convex Global and Local Constraints*, `arXiv:2310.10117v1`
+Ju Sun, *Federated Learning with Convex Global and Local Constraints*, `arXiv:2310.10117v3`
 (`main.tex`), together with compiling counterexamples satisfying
 all standing hypotheses and the repaired formalizations in `Papers/arxiv_2310_10117/`.
 
@@ -123,7 +125,7 @@ all standing hypotheses and the repaired formalizations in `Papers/arxiv_2310_10
 - **Title**: *Federated Learning with Convex Global and Local Constraints*
 - **Author(s)**: Chuan He, Le Peng, Ju Sun
 - **Copyright**: Copyright © 2023 Chuan He, Le Peng, Ju Sun (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.10117 (`arXiv:2310.10117v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2310.10117 (`arXiv:2310.10117v3`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -139,7 +141,7 @@ all standing hypotheses and the repaired formalizations in `Papers/arxiv_2310_10
   datasets (§5, Appendix E) and the fairness-aware classification experiment (Eq. (32),
   `main.tex:527–538`, explicitly noted by the authors to have nonconvex logistic-difference
   constraints outside the convex assumptions) are not formalized.
-- **Statement discrepancies**: Three mathematical discrepancies in `arXiv:2310.10117v1` (notably
+- **Statement discrepancies**: Three mathematical discrepancies in `arXiv:2310.10117v3` (notably
   client count $\sqrt{n}$ vs. primal ambient dimension $\sqrt{d}$ in outer proximal-AL norm bounds,
   a missing ambient-dimension factor $d$ in inner $\ell_\infty \to \ell_2$ error bounds, and a
   missing $a_0 \ge 0$ hypothesis in the geometric recurrence lemma) are amended in the main

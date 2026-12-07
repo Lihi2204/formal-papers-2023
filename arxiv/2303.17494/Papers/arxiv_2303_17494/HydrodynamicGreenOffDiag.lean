@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 
 Formalizes the off-diagonal (`u.freq ≠ w.freq`, `α ≠ β`) residue decomposition, non-resonant
 oscillatory error bounds, and unified diagonal/off-diagonal Lemma 3 statement for Etienne Granet,
-*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v1` (`\label{hydrodynamicG}`,
+*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v2` (`\label{hydrodynamicG}`,
 `main.tex` L788–L859), under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ oscillatory error bounds, and unified diagonal/off-diagonal Lemma 3 statement fo
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`): `\label{hydrodynamicG}`
+In `main.tex` (`arXiv:2303.17494v2`): `\label{hydrodynamicG}`
 (Lemma 3, L788–L859), `\label{sum1}` (L831), and `\label{decompo}` (L834–L844).
 
 ## Formalization Notes

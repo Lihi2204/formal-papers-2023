@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xi Chen, Cassandra Marcussen, "Uniformity
-   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v1),
+   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v2),
    https://arxiv.org/abs/2302.09013. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Formalization of Section 4.2 (`\label{section_bucketing}`, `main.tex:974-1008`) of Xi Chen and
 Cassandra Marcussen, *"Uniformity Testing over Hypergrids with Subcube Conditioning"*
-(`arXiv:2302.09013v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2302.09013v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Outer dyadic bucketing**: `outer_dyadic_bucket` extracts a dyadic threshold `α₀` and subset
   family `E₀` of `t`-subsets on which `tvDistUniform (projPMF Tᶜ p) ≥ α₀` and `ζ * α₀` captures

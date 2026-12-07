@@ -55,7 +55,7 @@ open NumericalAnalysis NumericalAnalysis.VariableBDF2
 
 section SchemeDefs
 
-/-- Coarse-grid periodic nonlinear compact BDF2 scheme (`\eqref{schp:coar_equ1}`). -/
+/-- Coarse-grid periodic nonlinear compact BDF2 scheme (Eq. (5.3)). -/
 def IsPeriodicNonlinearSol (Lx Ly c : ℝ) (Nx Ny N : ℕ) (f : ℝ → ℝ)
     (g : ℝ → ℝ → ℝ → ℝ) (t τ : ℕ → ℝ) (u0 : GridFun Nx Ny) (u : ℕ → GridFun Nx Ny) : Prop :=
   u 0 = u0 ∧
@@ -91,7 +91,7 @@ theorem isPeriodicAuxSol_iff (Lx Ly c m M δ : ℝ) (Nx Ny N : ℕ) (f : ℝ →
       IsPeriodicNonlinearSol Lx Ly c Nx Ny N (cutoffFun f (m - δ) (M + δ)) g t τ u0 u :=
   Iff.rfl
 
-/-- Pointwise Newton linearization `F(v, w) = f(v) + f'(v) (w - v)` (`\eqref{def:F}`). -/
+/-- Pointwise Newton linearization `F(v, w) = f(v) + f'(v) (w - v)` (Eq. (4.3)). -/
 noncomputable def periodicNewtonF {Nx Ny : ℕ} (f : ℝ → ℝ) (v w : GridFun Nx Ny) :
     GridFun Nx Ny :=
   fun p ↦ f (v p) + deriv f (v p) * (w p - v p)
@@ -106,7 +106,7 @@ theorem periodicNewtonF_apply {Nx Ny : ℕ} (f : ℝ → ℝ) (v w : GridFun Nx 
     periodicNewtonF f v w p = f (v p) + deriv f (v p) * (w p - v p) := by
   rw [periodicNewtonF_def]
 
-/-- Fine-grid periodic linearized compact BDF2 scheme (`\eqref{schp:fine_equ1}`). -/
+/-- Fine-grid periodic linearized compact BDF2 scheme (Eq. (5.4)). -/
 def IsPeriodicFineSol (Lx Ly c : ℝ) (Nx Ny Mx My N : ℕ) (f : ℝ → ℝ)
     (g : ℝ → ℝ → ℝ → ℝ) (t τ : ℕ → ℝ) (u0h : GridFun (Mx * Nx) (My * Ny))
     (uH : ℕ → GridFun Nx Ny) (uh : ℕ → GridFun (Mx * Nx) (My * Ny)) : Prop :=

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Min Fu, Weidong Mei, Rui Zhang,
    "Multi-Active/Passive-IRS Enabled Wireless Information and Power Transfer: Active IRS
-   Deployment and Performance Analysis", arXiv:2301.05469 (v1),
-   https://arxiv.org/abs/2301.05469v1. Original paper copyright (c) 2023 the author(s), licensed
+   Deployment and Performance Analysis", arXiv:2301.05469 (v2),
+   https://arxiv.org/abs/2301.05469v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Wireless Information Transfer (WIT) Performance Comparisons
 
 This module formalizes the analytical WIT performance comparisons between the optimal active-IRS
-deployment `γ_A⋆` and the two baseline schemes of `arXiv:2301.05469v1` under standard Lean axioms:
+deployment `γ_A⋆` and the two baseline schemes of `arXiv:2301.05469v2` under standard Lean axioms:
 1. Scheme 1: middle-IRS deployment `γ_A^{mid} = γ((J + 1)/2)` (Equations 19--21 and Section III.D.1
    monotonicity remarks).
 2. Scheme 2: all-passive-IRS benchmark `γ_P` (Equation 23 and Section III.D.2 monotonicity remark).
@@ -43,7 +43,7 @@ deployment `γ_A⋆` and the two baseline schemes of `arXiv:2301.05469v1` under 
 ## Source correspondence
 
 Corresponds to Section III.D (`\label{subsection:WIT}`, lines 319--361) of
-`Deployment_CL_final.tex` (`arXiv:2301.05469v1`):
+`Deployment_CL_final.tex` (`arXiv:2301.05469v2`):
 * Equation (19): `gammaOptimalAirs`, `gammaOptimalAirs_def`.
 * Equation (20): `gammaMidAirs`, `gammaMidAirs_def`, `gammaMidAirs_eq`.
 * Equation (21): `gammaOptimalAirs_div_gammaMidAirs_eq`,

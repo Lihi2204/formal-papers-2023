@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sridhar Tamilvanan and Subramani Muthukrishnan,
 "A new characterization for the Lucas-Carmichael integers and sums of base-p digits",
-arXiv:2311.08012 (v1), https://arxiv.org/abs/2311.08012.
+arXiv:2311.08012 (v3), https://arxiv.org/abs/2311.08012.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -35,7 +35,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the base-`(p + 2)` polynomial expansions, digit-sum corollaries, and
 conditional infinitude theorems (assuming `PrimeTuples.PrimeKTuplesConjecture`) from Section 4 of
 S. Tamilvanan and S. Muthukrishnan, *A new characterization for the Lucas-Carmichael integers and
-sums of base-p digits* (`arXiv:2311.08012v1`). Every theorem in this file is proved under standard
+sums of base-p digits* (`arXiv:2311.08012v3`). Every theorem in this file is proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

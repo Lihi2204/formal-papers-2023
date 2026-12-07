@@ -20,18 +20,17 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 /-!
 # Induced `C₅` Decomposition and Case 1 of Theorem 8 (`arXiv:2303.18003`)
 
-Formalization of the induced `5`-cycle structural decomposition, Claims 1–7
-(`\label{clm:whole}`–`\label{clm:neighbourhoodclique}`), and Case 1 of Theorem 8
-(`\label{clm:case1_bd}`–`\label{clm:case1_partsc5free}`) from Ju and Huang (`arXiv:2303.18003v2`,
+Formalization of the induced `5`-cycle structural decomposition, Claims 1–7,
+and Case 1 of Theorem 8 (Claims 8–12) from Ju and Huang (`arXiv:2303.18003v2`,
 `main.tex` lines 370–497).
 
 ## Formalization notes
 
 Case 1 (`chromaticNumber_eq_cliqueNum_case1`) invokes the Strong Perfect Graph Theorem
-(`PaperLib.SimpleGraph.IsBerge.isPerfect_of_finite`, cited as Theorem 4 `\label{thm:SPGT}`).
+(`PaperLib.SimpleGraph.IsBerge.isPerfect_of_finite`, cited as Theorem 4).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_18003
 
@@ -44,7 +43,7 @@ section C5Setup
 variable {V : Type*} {G : SimpleGraph V}
 
 /-- Canonical equivalence `ZMod 5 ≃ Fin 5` for modular index arithmetic on `cycleGraph 5`. -/
-def cycleGraphFiveZModEquiv : ZMod 5 ≃ Fin 5 where
+@[expose] def cycleGraphFiveZModEquiv : ZMod 5 ≃ Fin 5 where
   toFun i := ⟨i.val, i.val_lt⟩
   invFun i := (i.val : ZMod 5)
   left_inv i := ZMod.natCast_zmod_val i
@@ -58,7 +57,7 @@ def cycleGraphFiveZModEquiv : ZMod 5 ≃ Fin 5 where
   revert i j; decide
 
 /-- Indexing the vertices of an induced `5`-cycle `q : cycleGraph 5 ↪g G` by `ZMod 5`. -/
-def qZMod (q : cycleGraph 5 ↪g G) (i : ZMod 5) : V :=
+@[expose] def qZMod (q : cycleGraph 5 ↪g G) (i : ZMod 5) : V :=
   q (cycleGraphFiveZModEquiv i)
 
 theorem qZMod_injective (q : cycleGraph 5 ↪g G) : Function.Injective (qZMod q) :=
@@ -73,7 +72,7 @@ theorem qZMod_injective (q : cycleGraph 5 ↪g G) : Function.Injective (qZMod q)
   q.map_adj_iff.trans (cycleGraphFiveZModEquiv_adj_iff i j)
 
 /-- Vertex set `Q` of an induced `5`-cycle `q : cycleGraph 5 ↪g G`. -/
-def qRange (q : cycleGraph 5 ↪g G) : Set V := Set.range (qZMod q)
+@[expose] def qRange (q : cycleGraph 5 ↪g G) : Set V := Set.range (qZMod q)
 
 theorem qRange_eq_range (q : cycleGraph 5 ↪g G) : qRange q = Set.range q := by
   ext u
@@ -83,40 +82,40 @@ theorem qRange_eq_range (q : cycleGraph 5 ↪g G) : qRange q = Set.range q := by
 theorem qZMod_mem_qRange (q : cycleGraph 5 ↪g G) (i : ZMod 5) : qZMod q i ∈ qRange q := ⟨i, rfl⟩
 
 /-- `Aᵢ`: vertices outside `Q` whose neighborhood in `Q` is `{q(i - 1), q(i + 1)}`. -/
-def partA (q : cycleGraph 5 ↪g G) (i : ZMod 5) : Set V :=
+@[expose] def partA (q : cycleGraph 5 ↪g G) (i : ZMod 5) : Set V :=
   {u | u ∉ qRange q ∧ ∀ j : ZMod 5, G.Adj u (qZMod q j) ↔ j = i - 1 ∨ j = i + 1}
 
 /-- `Bᵢ`: vertices outside `Q` whose neighborhood in `Q` is `{q(i), q(i - 2), q(i + 2)}`. -/
-def partB (q : cycleGraph 5 ↪g G) (i : ZMod 5) : Set V :=
+@[expose] def partB (q : cycleGraph 5 ↪g G) (i : ZMod 5) : Set V :=
   {u | u ∉ qRange q ∧ ∀ j : ZMod 5, G.Adj u (qZMod q j) ↔ j = i ∨ j = i - 2 ∨ j = i + 2}
 
 /-- `Dᵢ`: vertices outside `Q` adjacent to every vertex of `Q` except `q(i)`. -/
-def partD (q : cycleGraph 5 ↪g G) (i : ZMod 5) : Set V :=
+@[expose] def partD (q : cycleGraph 5 ↪g G) (i : ZMod 5) : Set V :=
   {u | u ∉ qRange q ∧ ∀ j : ZMod 5, G.Adj u (qZMod q j) ↔ j ≠ i}
 
 /-- `F`: vertices outside `Q` complete to `Q`. -/
-def partF (q : cycleGraph 5 ↪g G) : Set V :=
+@[expose] def partF (q : cycleGraph 5 ↪g G) : Set V :=
   {u | u ∉ qRange q ∧ ∀ j : ZMod 5, G.Adj u (qZMod q j)}
 
 /-- `Z`: vertices outside `Q` anti-complete to `Q`. -/
-def partZ (q : cycleGraph 5 ↪g G) : Set V :=
+@[expose] def partZ (q : cycleGraph 5 ↪g G) : Set V :=
   {u | u ∉ qRange q ∧ ∀ j : ZMod 5, ¬ G.Adj u (qZMod q j)}
 
 /-- `A = ⋃ i, Aᵢ`. -/
-def unionA (q : cycleGraph 5 ↪g G) : Set V := ⋃ i : ZMod 5, partA q i
+@[expose] def unionA (q : cycleGraph 5 ↪g G) : Set V := ⋃ i : ZMod 5, partA q i
 /-- `B = ⋃ i, Bᵢ`. -/
-def unionB (q : cycleGraph 5 ↪g G) : Set V := ⋃ i : ZMod 5, partB q i
+@[expose] def unionB (q : cycleGraph 5 ↪g G) : Set V := ⋃ i : ZMod 5, partB q i
 /-- `D = ⋃ i, Dᵢ`. -/
-def unionD (q : cycleGraph 5 ↪g G) : Set V := ⋃ i : ZMod 5, partD q i
+@[expose] def unionD (q : cycleGraph 5 ↪g G) : Set V := ⋃ i : ZMod 5, partD q i
 /-- `Sᵢ = Aᵢ ∪ {q(i)}`. -/
-def partS (q : cycleGraph 5 ↪g G) (i : ZMod 5) : Set V := partA q i ∪ {qZMod q i}
+@[expose] def partS (q : cycleGraph 5 ↪g G) (i : ZMod 5) : Set V := partA q i ∪ {qZMod q i}
 /-- `S = ⋃ i, Sᵢ = A ∪ Q`. -/
-def unionS (q : cycleGraph 5 ↪g G) : Set V := ⋃ i : ZMod 5, partS q i
+@[expose] def unionS (q : cycleGraph 5 ↪g G) : Set V := ⋃ i : ZMod 5, partS q i
 
 lemma unionS_def (q : cycleGraph 5 ↪g G) : unionS q = ⋃ i : ZMod 5, partS q i := rfl
 
 /-- Dihedral re-indexing of an induced `5`-cycle (`i ↦ ±i + shift` in `ZMod 5`). -/
-def dihedralCycleFiveEmbedding (q : cycleGraph 5 ↪g G) (refl : Bool) (shift : ZMod 5) :
+@[expose] def dihedralCycleFiveEmbedding (q : cycleGraph 5 ↪g G) (refl : Bool) (shift : ZMod 5) :
     cycleGraph 5 ↪g G where
   toEmbedding :=
     ⟨fun x ↦ qZMod q ((if refl then -cycleGraphFiveZModEquiv.symm x
@@ -227,7 +226,7 @@ private lemma dihedral_d_iff (refl : Bool) (shift k i : ZMod 5) :
 
 end C5Setup
 
-/-! ### 2. General Structural Claims (`\label{clm:whole}`–`\label{clm:neighbourhoodclique}`) -/
+/-! ### 2. General Structural Claims (Claims 1–7) -/
 
 section GeneralClaims
 
@@ -263,7 +262,7 @@ private lemma zmod5_bool_cases (b₀ b₁ b₂ b₃ b₄ : Bool) :
     (∀ j : ZMod 5, f j = false) := by
   revert b₀ b₁ b₂ b₃ b₄; decide
 
-/-- **Claim 1 (`\label{clm:whole}`)**: In a `2K₂`-free graph, every vertex belongs to
+/-- **Claim 1**: In a `2K₂`-free graph, every vertex belongs to
 `Q ∪ A ∪ B ∪ D ∪ F ∪ Z`. -/
 theorem clm_whole (h2k2 : G.IsInducedSubgraphFree twoK2Graph) (q : cycleGraph 5 ↪g G) :
     Set.univ = qRange q ∪ unionA q ∪ unionB q ∪ unionD q ∪ partF q ∪ partZ q := by
@@ -301,7 +300,7 @@ private lemma clm_astable_zero (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
   exact h2k2 ⟨twoK2GraphEmbedding hadj ((qZMod_adj_iff q 3 2).mpr (by decide))
     (na23 hu₁).1 (na23 hu₁).2 (na23 hu₂).1 (na23 hu₂).2⟩
 
-/-- **Claim 2 (`\label{clm:astable}`)**: Each `Sᵢ ∪ Z` is an independent set in `G`. -/
+/-- **Claim 2**: Each `Sᵢ ∪ Z` is an independent set in `G`. -/
 theorem clm_astable (h2k2 : G.IsInducedSubgraphFree twoK2Graph) (q : cycleGraph 5 ↪g G)
     (i : ZMod 5) : G.IsIndepSet (partS q i ∪ partZ q) := by
   have h := clm_astable_zero h2k2 (dihedralCycleFiveEmbedding q false i)
@@ -332,7 +331,7 @@ theorem isAntiCompleteBetween_partZ_unionS (h2k2 : G.IsInducedSubgraphFree twoK2
   exact isAntiCompleteBetween_partZ_partS h2k2 q i hz hi hadj
 
 /-- Helper to construct an induced `pathGraph 4 ↪g G` from four vertices `v₀, v₁, v₂, v₃`. -/
-def inducedPathFourOfFour {v₀ v₁ v₂ v₃ : V}
+@[expose] def inducedPathFourOfFour {v₀ v₁ v₂ v₃ : V}
     (h01 : G.Adj v₀ v₁) (h12 : G.Adj v₁ v₂) (h23 : G.Adj v₂ v₃)
     (h02 : ¬ G.Adj v₀ v₂) (h03 : ¬ G.Adj v₀ v₃) (h13 : ¬ G.Adj v₁ v₃) :
     pathGraph 4 ↪g G where
@@ -379,7 +378,7 @@ theorem exists_isNClique_subset_of_le_cliqueNum {S : Set V} {k : ℕ}
   · obtain ⟨sx, hsx, rfl⟩ := Finset.mem_map.mp hx; obtain ⟨sy, hsy, rfl⟩ := Finset.mem_map.mp hy
     exact hK₀.isClique (hL₀_sub hsx) (hL₀_sub hsy) fun h ↦ hxy (congrArg Subtype.val h)
 
-/-- **Claim 3 (`\label{clm:dfomega}`)**: For `1 ≤ n`, each `Dᵢ ∪ F` has clique number at most
+/-- **Claim 3**: For `1 ≤ n`, each `Dᵢ ∪ F` has clique number at most
 `n - 1`. -/
 theorem clm_dfomega {n : ℕ} (hn : 1 ≤ n)
     (hp4k : G.IsInducedSubgraphFree (p4JoinClique n)) (q : cycleGraph 5 ↪g G) (i : ZMod 5) :
@@ -418,7 +417,7 @@ private lemma clm_bb_succ_zero (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
     · rw [qZMod_adj_iff] at h'; revert h'; decide
   exact h2k2 ⟨twoK2GraphEmbedding h12 h24 hnadj h14 h22 (by rw [qZMod_adj_iff]; decide)⟩
 
-/-- **Claim 4 (`\label{clm:bb+1}`)**: `Bᵢ` is complete to `B_{i-1} ∪ B_{i+1} ∪ Sᵢ`. -/
+/-- **Claim 4**: `Bᵢ` is complete to `B_{i-1} ∪ B_{i+1} ∪ Sᵢ`. -/
 theorem clm_bb_succ (h2k2 : G.IsInducedSubgraphFree twoK2Graph) (q : cycleGraph 5 ↪g G)
     (i : ZMod 5) :
     G.IsCompleteBetween (partB q i) (partB q (i - 1) ∪ partB q (i + 1) ∪ partS q i) := by
@@ -431,7 +430,7 @@ theorem clm_bb_succ (h2k2 : G.IsInducedSubgraphFree twoK2Graph) (q : cycleGraph 
   · have h := clm_bb_succ_zero h2k2 (dihedralCycleFiveEmbedding q false i)
     exact h (by simpa using hu₁) (Or.inr (by simpa using hu₂))
 
-/-- **Claim 5 (`\label{clm:nonneighbourhoodstable}`)**: For `u ∈ A_{i+2} ∪ A_{i-2} ∪ B_{i+2} ∪
+/-- **Claim 5**: For `u ∈ A_{i+2} ∪ A_{i-2} ∪ B_{i+2} ∪
 B_{i-2} ∪ D ∪ F`, the non-neighborhood `{w ∈ Bᵢ | ¬ G.Adj u w}` of `u` in `Bᵢ` is independent. -/
 theorem clm_nonneighbourhoodstable (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
     (q : cycleGraph 5 ↪g G) (i : ZMod 5) {u : V}
@@ -512,7 +511,7 @@ private lemma partB_two_union_partD_three_eq_empty_zero {n : ℕ}
   exacts [((hwB.2 0).mpr (by decide)).symm, huw,
     ((hwB.2 2).mpr (by decide)).symm, ((hwB.2 3).mpr (by decide)).symm]
 
-/-- **Claim 6 (`\label{clm:2b2dempty}`)**: If `ω(Bᵢ) ≥ n + 1`, then
+/-- **Claim 6**: If `ω(Bᵢ) ≥ n + 1`, then
 `B_{i+2} ∪ B_{i-2} ∪ D_{i+2} ∪ D_{i-2} = ∅`. -/
 theorem clm_2b2dempty {n : ℕ}
     (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
@@ -542,7 +541,7 @@ theorem clm_2b2dempty {n : ℕ}
   simp only [Set.mem_union, Set.mem_empty_iff_false, iff_false, not_or] at h1u h2u ⊢
   exact ⟨⟨⟨h1u.1, h2u.1⟩, h2u.2⟩, h1u.2⟩
 
-/-- **Claim 7 (`\label{clm:neighbourhoodclique}`)**: For `u ∈ A_{i+1} ∪ A_{i-1}`,
+/-- **Claim 7**: For `u ∈ A_{i+1} ∪ A_{i-1}`,
 `ω(N_{Bᵢ}(u)) ≤ n - 1` (and `{w ∈ Bᵢ | G.Adj u w} = ∅` when `n = 0`). -/
 theorem clm_neighbourhoodclique {n : ℕ}
     (hp4k : G.IsInducedSubgraphFree (p4JoinClique n)) (q : cycleGraph 5 ↪g G) (i : ZMod 5)
@@ -580,7 +579,7 @@ theorem clm_neighbourhoodclique {n : ℕ}
 
 end GeneralClaims
 
-/-! ### 3. Case 1 of Theorem 8 (`\label{clm:case1_bd}`–`\label{clm:case1_partsc5free}`) -/
+/-! ### 3. Case 1 of Theorem 8 (Claims 8–12) -/
 
 section CaseOne
 
@@ -683,7 +682,7 @@ private lemma flipOne_partS1 (q : cycleGraph 5 ↪g G) : partS (flipOne q) 1 = p
 private lemma flipOne_partS4 (q : cycleGraph 5 ↪g G) : partS (flipOne q) 4 = partS q 2 := by
   simp [show -(4 : ZMod 5) + 1 = 2 by decide]
 
-/-- **Claim 8 (`\label{clm:case1_bd}`)**: In Case 1, `D₂ ∪ F` (`partD q 1 ∪ partF q`) is complete
+/-- **Claim 8**: In Case 1, `D₂ ∪ F` (`partD q 1 ∪ partF q`) is complete
 to `B₂` (`partB q 1`), and `D₁ ∪ F` (`partD q 0 ∪ partF q`) is complete to `B₁` (`partB q 0`). -/
 theorem clm_case1_bd {n : ℕ}
     (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
@@ -696,7 +695,7 @@ theorem clm_case1_bd {n : ℕ}
   have h := clm_case1_bd_one h2k2 hp4k (flipOne q) (by rwa [flipOne_partB0])
   rwa [flipOne_partD1, flipOne_partF, flipOne_partB1] at h
 
-/-- **Claim 9 (`\label{clm:case1_dd}`)**: In Case 1, `D₁, D₂, F` (`partD q 0`, `partD q 1`,
+/-- **Claim 9**: In Case 1, `D₁, D₂, F` (`partD q 0`, `partD q 1`,
 `partF q`) are pairwise complete. -/
 theorem clm_case1_dd [Finite V] {n : ℕ}
     (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
@@ -883,7 +882,7 @@ private lemma clm_case1_bdssomega_one [Finite V] {n : ℕ}
     exacts [(hLq 0 (Or.inl rfl) w hwL).symm, huL w hwL,
       (hLq 3 (Or.inr (Or.inr rfl)) w hwL).symm, (hLq 2 (Or.inr (Or.inl rfl)) w hwL).symm]
 
-/-- **Claim 10 (`\label{clm:case1_bdssomega}`)**: In Case 1,
+/-- **Claim 10**: In Case 1,
 `ω(B₁ ∪ D₂ ∪ S₂ ∪ S₅) = ω(B₁ ∪ D₂)` and `ω(B₂ ∪ D₁ ∪ S₁ ∪ S₃) = ω(B₂ ∪ D₁)`. -/
 theorem clm_case1_bdssomega [Finite V] {n : ℕ}
     (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
@@ -960,7 +959,7 @@ private lemma case1_compl_partS_three_subset {n : ℕ}
   · simp [hxF]
   · rw [hz] at hxZ; exact hxZ.elim
 
-/-- **Claim 11 (`\label{clm:case1_homega}`)**: In Case 1,
+/-- **Claim 11**: In Case 1,
 `ω(G - S₄) = ω(B₁ ∪ D₂) + ω(B₂ ∪ D₁) + ω(F) = ω(G) - 1`. -/
 theorem clm_case1_homega [Finite V] {n : ℕ}
     (h2k2 : G.IsInducedSubgraphFree twoK2Graph) (hp4k : G.IsInducedSubgraphFree (p4JoinClique n))
@@ -1220,7 +1219,7 @@ private lemma clm_case1_partsc5free_one {n : ℕ}
   obtain ⟨K, hK, hcomp⟩ := exists_K
   exact not_isNClique_complete_pathGraph_four hp4k p hK hcomp
 
-/-- **Claim 12 (`\label{clm:case1_partsc5free}`)**: In Case 1, each of
+/-- **Claim 12**: In Case 1, each of
 `B₁ ∪ D₂ ∪ S₂ ∪ S₅`, `B₂ ∪ D₁ ∪ S₁ ∪ S₃`, and `F` is `C₅`-free. -/
 theorem clm_case1_partsc5free {n : ℕ}
     (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
@@ -1252,7 +1251,7 @@ theorem clm_case1_partsc5free {n : ℕ}
     refine not_isNClique_complete_pathGraph_four hp4k p hK fun k w hwK ↦ ?_
     exact hbd0 (Or.inr (f _).2) (hK_sub hwK)
 
-/-- **Case 1 of Theorem 8 (`\label{thm:c5}`)**: If `G` is finite and `(2K₂, P₄ ∨ Kₙ)`-free with no
+/-- **Case 1 of Theorem 8**: If `G` is finite and `(2K₂, P₄ ∨ Kₙ)`-free with no
 comparable vertices and no antihole on `6` or more vertices, and `ω(B₀), ω(B₁) ≥ n + 1` around an
 induced `5`-cycle `q`, then `χ(G) = ω(G)`. -/
 theorem chromaticNumber_eq_cliqueNum_case1 [Finite V] {n : ℕ}

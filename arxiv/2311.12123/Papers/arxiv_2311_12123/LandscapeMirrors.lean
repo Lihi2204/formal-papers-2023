@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Landscape Reduction Examples 5--6 and General 3d Mirror Quiver Subtraction
 
 Formalization of Sections 4.2 (`subsec:isoex`) and 4.3 (`subsec:iso3dmatch`) of
-Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`):
+Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v2`):
 
 1. **Example 5 (`L2415--L2601`)**: $D_3^4(\mathfrak{sl}_5, [1^5]) \cong
    D_3(\mathfrak{sl}_7, [2, 1^5])$, Coulomb branch spectrum, flavour central charges
@@ -38,7 +38,7 @@ Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`):
    confirmed source-statement discrepancies at `eq:subquiver` (L2828, `$N-1$` vs `$N$` times) and
    L2959 (`p < b` copy-paste parameters).
 
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 
 - `subsec:isoex` (`eq:CBSpecEx5`, `eq:acex5`, `eq:ex5quiv1`, `eq:Genex5`, `eq:ex5quiv2`,
   `eq:ex6ST`, `eq:ex6quiv1`--`eq:ex6quiv4`, `eq:Genex6`, L2415--2804):
@@ -48,7 +48,7 @@ Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`):
   `mirror_subtraction_lt`, `erratum_L2828_subquiver_length_counterexample`,
   `erratum_L2959_mirror_lt_params_counterexample`.
 
-## Source notes (`arXiv:2311.12123v1`)
+## Source notes (`arXiv:2311.12123v2`)
 
 - L2828 (`eq:subquiver`): plateau label `$N - 1$ times` gives total chain length $N' - 2$ rather
   than $N' - 1$ (confirmed on Examples 5 and 6); `$N$ times` gives exact length $N' - 1$
@@ -697,7 +697,7 @@ def subquiverLiteralLen (p b N : ℕ) : ℕ := ((N - b) * (p - 2) - 1) + (N - 1)
 /-- Repaired node count of `eq:subquiver` with `$N$ times` in the plateau. -/
 def subquiverRepairedLen (p b N : ℕ) : ℕ := ((N - b) * (p - 2) - 1) + N + (N - b)
 
-/-- **Statement discrepancy at `eq:subquiver` (L2828, `arXiv:2311.12123v1`)**:
+/-- **Statement discrepancy at `eq:subquiver` (L2828, `arXiv:2311.12123v2`)**:
 writing `$N - 1$ times` in the plateau of `eq:subquiver` produces length `(N - b)*p + b - 2 =
 N' - 2`, failing on Example 5 (`5 ≠ 6`) and Example 6 (`8 ≠ 9`), whereas `$N$ times` restores
 exact length `(N - b)*p + b - 1 = N' - 1` for all `2 < p` and `b < N`. -/
@@ -718,7 +718,7 @@ theorem erratum_L2828_subquiver_length_counterexample :
       _ = (N - b) * p := by rw [Nat.sub_add_cancel (by omega)]
   dsimp [subquiverLiteralLen, subquiverRepairedLen]; omega
 
-/-- **Statement discrepancy at L2959 (`arXiv:2311.12123v1`)**:
+/-- **Statement discrepancy at L2959 (`arXiv:2311.12123v2`)**:
 in `The case p < b`, the prose asserts $\nu' = n$ and $(N' + k') / m - \nu' = k$. On the
 genuine Type II theory $D_3^4(\mathfrak{sl}_5, [1^5])$ (`witness345`, $p = 3 < 4 = b$),
 `d' = landscapeReducedDatum witness345` has $N' = 7$, $k' = -4$, $\nu' = 1 \ne 4 = n$, and

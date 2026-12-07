@@ -16,7 +16,7 @@ import Mathlib.Topology.Order.Compact
 /-!
 # $f$- and $f^*$-Projection Centroids of Markov Generator Sequences
 
-Formalizes Section 3.7 (`\label{subsec:centroid}`) and the $\ell^2$-regularized projection
+Formalizes Section 3.7 (lines 1264–1416) and the $\ell^2$-regularized projection
 formulation of Section 3.5 (lines 1211–1217) of Michael C. H. Choi and Geoffrey Wolfer,
 *Systematic Approaches to Generate Reversiblizations of Markov Chains* (`arXiv:2303.03650v4`),
 under standard Lean axioms:
@@ -63,8 +63,7 @@ under standard Lean axioms:
 Corresponds to `paper.tex` (`arXiv:2303.03650v4`):
 * Section 3.5 (lines 1211–1217): $\ell^2$-regularized reversible projection problems
   $M^f(L, \pi, \lambda)$ and $M^{f^*}(L, \pi, \lambda)$ and $\lambda = 0$ retrieval.
-* Section 3.7 (`\label{subsec:centroid}`, Figure 1 `\label{fig:centroids}`, Theorem 3.9
-  `\label{thm:existuniquecentroid}`, Remark 3.5, Theorem 3.10 `\label{thm:examplecentroid}`,
+* Section 3.7 (Figure 1, Theorem 3.9, Remark 3.5, Theorem 3.10,
   Remark 3.6, lines 1264–1416): centroid definitions, $n = 1$ reduction, Figure 1 $2n$-polygon
   symmetry, general existence and uniqueness under strictly convex $f$, and closed-form $\alpha$-,
   $\chi^2$-, squared Hellinger, and Kullback–Leibler centroids.
@@ -82,7 +81,7 @@ Corresponds to `paper.tex` (`arXiv:2303.03650v4`):
   $f'(1) = 0$.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -99,15 +98,16 @@ noncomputable def genFProjCentroidObj (π : X → ℝ) (f : ℝ → ℝ) (L : Fi
     (M : Matrix X X ℝ) : ℝ := ∑ i : Fin n, genFDiv π f M (L i)
 /-- Definitional expansion of `genFProjCentroidObj`. -/
 theorem genFProjCentroidObj_def (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix X X ℝ)
-    (M : Matrix X X ℝ) : genFProjCentroidObj π f L M = ∑ i : Fin n, genFDiv π f M (L i) := rfl
+    (M : Matrix X X ℝ) : genFProjCentroidObj π f L M = ∑ i : Fin n, genFDiv π f M (L i) := by rfl
 /-- Total right $f$-divergence objective $\sum_{i=1}^n D_f(L_i \Vert M)$ for $M_n^{f^*}$. -/
 noncomputable def genFStarProjCentroidObj (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix X X ℝ)
     (M : Matrix X X ℝ) : ℝ := ∑ i : Fin n, genFDiv π f (L i) M
 /-- Definitional expansion of `genFStarProjCentroidObj`. -/
 theorem genFStarProjCentroidObj_def (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix X X ℝ)
-    (M : Matrix X X ℝ) : genFStarProjCentroidObj π f L M = ∑ i : Fin n, genFDiv π f (L i) M := rfl
+    (M : Matrix X X ℝ) :
+    genFStarProjCentroidObj π f L M = ∑ i : Fin n, genFDiv π f (L i) M := by rfl
 /-- Interior $f$-projection centroid over positive off-diagonal $\pi$-reversible generators. -/
-def IsGenFProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix X X ℝ)
+@[expose] def IsGenFProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix X X ℝ)
     (M₀ : Matrix X X ℝ) : Prop :=
   IsPosReversibleGenerator π M₀ ∧
     ∀ M, IsPosReversibleGenerator π M → genFProjCentroidObj π f L M₀ ≤ genFProjCentroidObj π f L M
@@ -116,9 +116,9 @@ def IsGenFProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix 
     (L : Fin n → Matrix X X ℝ) (M₀ : Matrix X X ℝ) :
     IsGenFProjCentroid π f L M₀ ↔ IsPosReversibleGenerator π M₀ ∧
       ∀ M, IsPosReversibleGenerator π M →
-        genFProjCentroidObj π f L M₀ ≤ genFProjCentroidObj π f L M := Iff.rfl
+        genFProjCentroidObj π f L M₀ ≤ genFProjCentroidObj π f L M := by rfl
 /-- Unique interior $f$-projection centroid $M_n^f$. -/
-def IsUniqueGenFProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix X X ℝ)
+@[expose] def IsUniqueGenFProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix X X ℝ)
     (M₀ : Matrix X X ℝ) : Prop :=
   IsPosReversibleGenerator π M₀ ∧ ∀ M, IsPosReversibleGenerator π M →
     genFProjCentroidObj π f L M₀ ≤ genFProjCentroidObj π f L M ∧
@@ -129,14 +129,14 @@ def IsUniqueGenFProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → M
     IsUniqueGenFProjCentroid π f L M₀ ↔ IsPosReversibleGenerator π M₀ ∧
       ∀ M, IsPosReversibleGenerator π M →
         genFProjCentroidObj π f L M₀ ≤ genFProjCentroidObj π f L M ∧
-          (genFProjCentroidObj π f L M = genFProjCentroidObj π f L M₀ ↔ M = M₀) := Iff.rfl
+          (genFProjCentroidObj π f L M = genFProjCentroidObj π f L M₀ ↔ M = M₀) := by rfl
 /-- Uniqueness of `IsUniqueGenFProjCentroid`. -/
 theorem IsUniqueGenFProjCentroid.eq {π : X → ℝ} {f : ℝ → ℝ} {L : Fin n → Matrix X X ℝ}
     {M₀ M₁ : Matrix X X ℝ} (h₀ : IsUniqueGenFProjCentroid π f L M₀)
     (h₁ : IsUniqueGenFProjCentroid π f L M₁) : M₀ = M₁ :=
   ((h₀.2 M₁ h₁.1).2.mp (le_antisymm (h₁.2 M₀ h₀.1).1 (h₀.2 M₁ h₁.1).1)).symm
 /-- Interior $f^*$-projection centroid over positive off-diagonal $\pi$-reversible generators. -/
-def IsGenFStarProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix X X ℝ)
+@[expose] def IsGenFStarProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix X X ℝ)
     (M₀ : Matrix X X ℝ) : Prop :=
   IsPosReversibleGenerator π M₀ ∧ ∀ M, IsPosReversibleGenerator π M →
     genFStarProjCentroidObj π f L M₀ ≤ genFStarProjCentroidObj π f L M
@@ -145,9 +145,9 @@ def IsGenFStarProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Mat
     (L : Fin n → Matrix X X ℝ) (M₀ : Matrix X X ℝ) :
     IsGenFStarProjCentroid π f L M₀ ↔ IsPosReversibleGenerator π M₀ ∧
       ∀ M, IsPosReversibleGenerator π M →
-        genFStarProjCentroidObj π f L M₀ ≤ genFStarProjCentroidObj π f L M := Iff.rfl
+        genFStarProjCentroidObj π f L M₀ ≤ genFStarProjCentroidObj π f L M := by rfl
 /-- Unique interior $f^*$-projection centroid $M_n^{f^*}$. -/
-def IsUniqueGenFStarProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix X X ℝ)
+@[expose] def IsUniqueGenFStarProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n → Matrix X X ℝ)
     (M₀ : Matrix X X ℝ) : Prop :=
   IsPosReversibleGenerator π M₀ ∧ ∀ M, IsPosReversibleGenerator π M →
     genFStarProjCentroidObj π f L M₀ ≤ genFStarProjCentroidObj π f L M ∧
@@ -158,7 +158,7 @@ def IsUniqueGenFStarProjCentroid (π : X → ℝ) (f : ℝ → ℝ) (L : Fin n �
     IsUniqueGenFStarProjCentroid π f L M₀ ↔ IsPosReversibleGenerator π M₀ ∧
       ∀ M, IsPosReversibleGenerator π M →
         genFStarProjCentroidObj π f L M₀ ≤ genFStarProjCentroidObj π f L M ∧
-          (genFStarProjCentroidObj π f L M = genFStarProjCentroidObj π f L M₀ ↔ M = M₀) := Iff.rfl
+          (genFStarProjCentroidObj π f L M = genFStarProjCentroidObj π f L M₀ ↔ M = M₀) := by rfl
 /-- Uniqueness of `IsUniqueGenFStarProjCentroid`. -/
 theorem IsUniqueGenFStarProjCentroid.eq {π : X → ℝ} {f : ℝ → ℝ} {L : Fin n → Matrix X X ℝ}
     {M₀ M₁ : Matrix X X ℝ} (h₀ : IsUniqueGenFStarProjCentroid π f L M₀)
@@ -292,7 +292,7 @@ noncomputable def genFProjL2RegObj (π : X → ℝ) (f : ℝ → ℝ) (L : Matri
 /-- Definitional expansion of `genFProjL2RegObj`. -/
 theorem genFProjL2RegObj_def (π : X → ℝ) (f : ℝ → ℝ) (L : Matrix X X ℝ) (lam : ℝ)
     (M : Matrix X X ℝ) :
-    genFProjL2RegObj π f L lam M = genFDiv π f M L + lam * ∑ x : X, (1 + M x x) ^ 2 := rfl
+    genFProjL2RegObj π f L lam M = genFDiv π f M L + lam * ∑ x : X, (1 + M x x) ^ 2 := by rfl
 /-- At $\lambda = 0$, `genFProjL2RegObj` reduces to `genFDiv π f M L`. -/
 @[simp, grind =] theorem genFProjL2RegObj_zero (π : X → ℝ) (f : ℝ → ℝ) (L M : Matrix X X ℝ) :
     genFProjL2RegObj π f L 0 M = genFDiv π f M L := by simp [genFProjL2RegObj_def]
@@ -303,21 +303,22 @@ noncomputable def genFStarProjL2RegObj (π : X → ℝ) (f : ℝ → ℝ) (L : M
 /-- Definitional expansion of `genFStarProjL2RegObj`. -/
 theorem genFStarProjL2RegObj_def (π : X → ℝ) (f : ℝ → ℝ) (L : Matrix X X ℝ) (lam : ℝ)
     (M : Matrix X X ℝ) :
-    genFStarProjL2RegObj π f L lam M = genFDiv π f L M + lam * ∑ x : X, (1 + M x x) ^ 2 := rfl
+    genFStarProjL2RegObj π f L lam M = genFDiv π f L M + lam * ∑ x : X, (1 + M x x) ^ 2 := by rfl
 /-- At $\lambda = 0$, `genFStarProjL2RegObj` reduces to `genFDiv π f L M`. -/
 @[simp, grind =] theorem genFStarProjL2RegObj_zero (π : X → ℝ) (f : ℝ → ℝ) (L M : Matrix X X ℝ) :
     genFStarProjL2RegObj π f L 0 M = genFDiv π f L M := by simp [genFStarProjL2RegObj_def]
 /-- Interior $\ell^2$-regularized $f$-projection $M^f(L, \pi, \lambda)$. -/
-def IsGenFProjL2Reg (π : X → ℝ) (f : ℝ → ℝ) (L : Matrix X X ℝ) (lam : ℝ) (M₀ : Matrix X X ℝ) :
-    Prop := IsPosReversibleGenerator π M₀ ∧ ∀ M, IsPosReversibleGenerator π M →
+@[expose] def IsGenFProjL2Reg (π : X → ℝ) (f : ℝ → ℝ) (L : Matrix X X ℝ) (lam : ℝ)
+    (M₀ : Matrix X X ℝ) : Prop := IsPosReversibleGenerator π M₀ ∧
+  ∀ M, IsPosReversibleGenerator π M →
     genFProjL2RegObj π f L lam M₀ ≤ genFProjL2RegObj π f L lam M
 /-- Definitional expansion of `IsGenFProjL2Reg`. -/
 @[simp, grind =] theorem isGenFProjL2Reg_def (π : X → ℝ) (f : ℝ → ℝ) (L : Matrix X X ℝ)
     (lam : ℝ) (M₀ : Matrix X X ℝ) : IsGenFProjL2Reg π f L lam M₀ ↔
     IsPosReversibleGenerator π M₀ ∧ ∀ M, IsPosReversibleGenerator π M →
-      genFProjL2RegObj π f L lam M₀ ≤ genFProjL2RegObj π f L lam M := Iff.rfl
+      genFProjL2RegObj π f L lam M₀ ≤ genFProjL2RegObj π f L lam M := by rfl
 /-- Interior $\ell^2$-regularized $f^*$-projection $M^{f^*}(L, \pi, \lambda)$. -/
-def IsGenFStarProjL2Reg (π : X → ℝ) (f : ℝ → ℝ) (L : Matrix X X ℝ) (lam : ℝ)
+@[expose] def IsGenFStarProjL2Reg (π : X → ℝ) (f : ℝ → ℝ) (L : Matrix X X ℝ) (lam : ℝ)
     (M₀ : Matrix X X ℝ) : Prop := IsPosReversibleGenerator π M₀ ∧
     ∀ M, IsPosReversibleGenerator π M →
       genFStarProjL2RegObj π f L lam M₀ ≤ genFStarProjL2RegObj π f L lam M
@@ -325,7 +326,7 @@ def IsGenFStarProjL2Reg (π : X → ℝ) (f : ℝ → ℝ) (L : Matrix X X ℝ) 
 @[simp, grind =] theorem isGenFStarProjL2Reg_def (π : X → ℝ) (f : ℝ → ℝ) (L : Matrix X X ℝ)
     (lam : ℝ) (M₀ : Matrix X X ℝ) : IsGenFStarProjL2Reg π f L lam M₀ ↔
     IsPosReversibleGenerator π M₀ ∧ ∀ M, IsPosReversibleGenerator π M →
-      genFStarProjL2RegObj π f L lam M₀ ≤ genFStarProjL2RegObj π f L lam M := Iff.rfl
+      genFStarProjL2RegObj π f L lam M₀ ≤ genFStarProjL2RegObj π f L lam M := by rfl
 /-- Zero-regularization retrieval $M^f(L, \pi, 0) = M^f(L, \pi)$. -/
 theorem isGenFProjL2Reg_zero_iff (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) :
     IsGenFProjL2Reg π f L 0 M₀ ↔ IsGenFProj π f L M₀ := by simp [isGenFProj_iff]
@@ -619,14 +620,14 @@ theorem isUniqueGenFProj_klFun {π : X → ℝ} (hπ : ∀ x, 0 < π x) {L : Mat
     IsUniqueGenFProj π klFun L (powerMeanRev π 0 L) :=
   isUniqueGenFProj_of_pythagorean hπ klFun_one (fun _ ht ht1 ↦ klFun_pos_of_ne_one ht ht1)
     (isPosReversibleGenerator_powerMeanRev hπ 0 hL hL_pos)
-    (fun _ hM ↦ genKLDiv_pythagorean_f hπ hL hL_pos hM)
+    (fun _ hM ↦ by simp_rw [← genKLDiv_def]; exact genKLDiv_pythagorean_f hπ hL hL_pos hM)
 /-- **Unique $f^*$-projection for $D_{\mathrm{KL}}$**: $P_1$ (`powerMeanRev π 1 L`). -/
 theorem isUniqueGenFStarProj_klFun {π : X → ℝ} (hπ : ∀ x, 0 < π x) {L : Matrix X X ℝ}
     (hL : L.IsMarkovGenerator) (hL_pos : HasPosOffDiag L) :
     IsUniqueGenFStarProj π klFun L (powerMeanRev π 1 L) :=
   isUniqueGenFStarProj_of_pythagorean hπ klFun_one (fun _ ht ht1 ↦ klFun_pos_of_ne_one ht ht1)
     (isPosReversibleGenerator_powerMeanRev hπ 1 hL hL_pos)
-    (fun _ hM ↦ genKLDiv_pythagorean_fStar hπ hL hL_pos hM)
+    (fun _ hM ↦ by simp_rw [← genKLDiv_def]; exact genKLDiv_pythagorean_fStar hπ hL hL_pos hM)
 end SingleChainKL
 
 /-! ### 4. Explicit Projection Centroids -/
@@ -641,13 +642,13 @@ noncomputable def alphaFProjCentroid (π : X → ℝ) (α : ℝ) (L : Fin n → 
 /-- Definitional expansion of `alphaFProjCentroid`. -/
 theorem alphaFProjCentroid_def (π : X → ℝ) (α : ℝ) (L : Fin n → Matrix X X ℝ) :
     alphaFProjCentroid π α L = jumpRateMatrix fun x y ↦ ((1 / (n : ℝ)) * ∑ i : Fin n,
-      (powerMeanRev π (((1 - α) : ℝ) : EReal) (L i) x y) ^ (1 - α)) ^ (1 / (1 - α)) := rfl
+      (powerMeanRev π (((1 - α) : ℝ) : EReal) (L i) x y) ^ (1 - α)) ^ (1 / (1 - α)) := by rfl
 /-- Off-diagonal evaluation of `alphaFProjCentroid`. -/
 @[simp, grind =] theorem alphaFProjCentroid_of_ne (π : X → ℝ) (α : ℝ)
     (L : Fin n → Matrix X X ℝ) {x y : X} (hxy : x ≠ y) :
     alphaFProjCentroid π α L x y = ((1 / (n : ℝ)) * ∑ i : Fin n,
-      (powerMeanRev π (((1 - α) : ℝ) : EReal) (L i) x y) ^ (1 - α)) ^ (1 / (1 - α)) :=
-  jumpRateMatrix_of_ne _ hxy
+      (powerMeanRev π (((1 - α) : ℝ) : EReal) (L i) x y) ^ (1 - α)) ^ (1 / (1 - α)) := by
+  exact jumpRateMatrix_of_ne _ hxy
 /-- Explicit $f^*$-projection centroid $M_n^{f^*}$ under $\alpha$-divergence. -/
 noncomputable def alphaFStarProjCentroid (π : X → ℝ) (α : ℝ) (L : Fin n → Matrix X X ℝ) :
     Matrix X X ℝ := jumpRateMatrix fun x y ↦
@@ -655,25 +656,25 @@ noncomputable def alphaFStarProjCentroid (π : X → ℝ) (α : ℝ) (L : Fin n 
 /-- Definitional expansion of `alphaFStarProjCentroid`. -/
 theorem alphaFStarProjCentroid_def (π : X → ℝ) (α : ℝ) (L : Fin n → Matrix X X ℝ) :
     alphaFStarProjCentroid π α L = jumpRateMatrix fun x y ↦
-      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π (α : EReal) (L i) x y) ^ α) ^ (1 / α) := rfl
+      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π (α : EReal) (L i) x y) ^ α) ^ (1 / α) := by rfl
 /-- Off-diagonal evaluation of `alphaFStarProjCentroid`. -/
 @[simp, grind =] theorem alphaFStarProjCentroid_of_ne (π : X → ℝ) (α : ℝ)
     (L : Fin n → Matrix X X ℝ) {x y : X} (hxy : x ≠ y) :
     alphaFStarProjCentroid π α L x y =
-      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π (α : EReal) (L i) x y) ^ α) ^ (1 / α) :=
-  jumpRateMatrix_of_ne _ hxy
+      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π (α : EReal) (L i) x y) ^ α) ^ (1 / α) := by
+  exact jumpRateMatrix_of_ne _ hxy
 /-- Explicit $f$-projection centroid $M_n^f$ under $\chi^2$-divergence. -/
 noncomputable def chiSqFProjCentroid (π : X → ℝ) (L : Fin n → Matrix X X ℝ) : Matrix X X ℝ :=
   jumpRateMatrix fun x y ↦ ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π (-1) (L i) x y)⁻¹)⁻¹
 /-- Definitional expansion of `chiSqFProjCentroid`. -/
 theorem chiSqFProjCentroid_def (π : X → ℝ) (L : Fin n → Matrix X X ℝ) :
     chiSqFProjCentroid π L = jumpRateMatrix fun x y ↦
-      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π (-1) (L i) x y)⁻¹)⁻¹ := rfl
+      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π (-1) (L i) x y)⁻¹)⁻¹ := by rfl
 /-- Off-diagonal evaluation of `chiSqFProjCentroid`. -/
 @[simp, grind =] theorem chiSqFProjCentroid_of_ne (π : X → ℝ) (L : Fin n → Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) : chiSqFProjCentroid π L x y =
-      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π (-1) (L i) x y)⁻¹)⁻¹ :=
-  jumpRateMatrix_of_ne _ hxy
+      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π (-1) (L i) x y)⁻¹)⁻¹ := by
+  exact jumpRateMatrix_of_ne _ hxy
 /-- Explicit $f^*$-projection centroid $M_n^{f^*}$ under $\chi^2$-divergence. -/
 noncomputable def chiSqFStarProjCentroid (π : X → ℝ) (L : Fin n → Matrix X X ℝ) : Matrix X X ℝ :=
   jumpRateMatrix fun x y ↦
@@ -681,24 +682,24 @@ noncomputable def chiSqFStarProjCentroid (π : X → ℝ) (L : Fin n → Matrix 
 /-- Definitional expansion of `chiSqFStarProjCentroid`. -/
 theorem chiSqFStarProjCentroid_def (π : X → ℝ) (L : Fin n → Matrix X X ℝ) :
     chiSqFStarProjCentroid π L = jumpRateMatrix fun x y ↦
-      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π 2 (L i) x y) ^ 2) ^ (1 / 2 : ℝ) := rfl
+      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π 2 (L i) x y) ^ 2) ^ (1 / 2 : ℝ) := by rfl
 /-- Off-diagonal evaluation of `chiSqFStarProjCentroid`. -/
 @[simp, grind =] theorem chiSqFStarProjCentroid_of_ne (π : X → ℝ) (L : Fin n → Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) : chiSqFStarProjCentroid π L x y =
-      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π 2 (L i) x y) ^ 2) ^ (1 / 2 : ℝ) :=
-  jumpRateMatrix_of_ne _ hxy
+      ((1 / (n : ℝ)) * ∑ i : Fin n, (powerMeanRev π 2 (L i) x y) ^ 2) ^ (1 / 2 : ℝ) := by
+  exact jumpRateMatrix_of_ne _ hxy
 /-- **$\chi^2$ left centroid as the $\alpha = 2$ specialization of `alphaFProjCentroid`**. -/
 theorem chiSqFProjCentroid_eq_alphaFProjCentroid_two (π : X → ℝ) (L : Fin n → Matrix X X ℝ) :
-    chiSqFProjCentroid π L = alphaFProjCentroid π 2 L :=
-  jumpRateMatrix_congr_offDiag fun _ _ _ ↦ by
+    chiSqFProjCentroid π L = alphaFProjCentroid π 2 L := by
+  exact jumpRateMatrix_congr_offDiag fun _ _ _ ↦ by
     have h1 : (1 - (2 : ℝ)) = -1 := by norm_num
     have h2 : (((1 - (2 : ℝ)) : ℝ) : EReal) = (-1 : EReal) := by norm_num
     have h3 : (1 / (-1 : ℝ)) = -1 := by norm_num
     rw [h2, h1, h3, Real.rpow_neg_one]; simp_rw [Real.rpow_neg_one]
 /-- **$\chi^2$ right centroid as the $\alpha = 2$ specialization of `alphaFStarProjCentroid`**. -/
 theorem chiSqFStarProjCentroid_eq_alphaFStarProjCentroid_two (π : X → ℝ)
-    (L : Fin n → Matrix X X ℝ) : chiSqFStarProjCentroid π L = alphaFStarProjCentroid π 2 L :=
-  jumpRateMatrix_congr_offDiag fun _ _ _ ↦ by
+    (L : Fin n → Matrix X X ℝ) : chiSqFStarProjCentroid π L = alphaFStarProjCentroid π 2 L := by
+  exact jumpRateMatrix_congr_offDiag fun _ _ _ ↦ by
     have hc : ((2 : ℝ) : EReal) = (2 : EReal) := by norm_cast
     rw [hc]; simp_rw [Real.rpow_two]
 /-- Explicit $f$- and $f^*$-projection centroid under squared Hellinger distance. -/
@@ -708,16 +709,16 @@ noncomputable def hellingerProjCentroid (π : X → ℝ) (L : Fin n → Matrix X
 /-- Definitional expansion of `hellingerProjCentroid`. -/
 theorem hellingerProjCentroid_def (π : X → ℝ) (L : Fin n → Matrix X X ℝ) :
     hellingerProjCentroid π L = jumpRateMatrix fun x y ↦
-      ((1 / (n : ℝ)) * ∑ i : Fin n, √(powerMeanRev π ((1 / 2 : ℝ) : EReal) (L i) x y)) ^ 2 := rfl
+      ((1 / (n : ℝ)) * ∑ i : Fin n, √(powerMeanRev π ((1 / 2 : ℝ) : EReal) (L i) x y)) ^ 2 := by rfl
 /-- Off-diagonal evaluation of `hellingerProjCentroid`. -/
 @[simp, grind =] theorem hellingerProjCentroid_of_ne (π : X → ℝ) (L : Fin n → Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) : hellingerProjCentroid π L x y =
-      ((1 / (n : ℝ)) * ∑ i : Fin n, √(powerMeanRev π ((1 / 2 : ℝ) : EReal) (L i) x y)) ^ 2 :=
-  jumpRateMatrix_of_ne _ hxy
+      ((1 / (n : ℝ)) * ∑ i : Fin n, √(powerMeanRev π ((1 / 2 : ℝ) : EReal) (L i) x y)) ^ 2 := by
+  exact jumpRateMatrix_of_ne _ hxy
 /-- **Squared Hellinger centroid as the $\alpha = 1/2$ specialization of `alphaFProjCentroid`**. -/
 theorem hellingerProjCentroid_eq_alphaFProjCentroid_half (π : X → ℝ) (L : Fin n → Matrix X X ℝ) :
-    hellingerProjCentroid π L = alphaFProjCentroid π (1 / 2) L :=
-  jumpRateMatrix_congr_offDiag fun _ _ _ ↦ by
+    hellingerProjCentroid π L = alphaFProjCentroid π (1 / 2) L := by
+  exact jumpRateMatrix_congr_offDiag fun _ _ _ ↦ by
     have h1 : (1 - (1 / 2 : ℝ)) = (1 / 2 : ℝ) := by norm_num
     have h2 : (1 / (1 / 2 : ℝ)) = (2 : ℝ) := by norm_num
     rw [h1, h2, Real.rpow_two]; simp_rw [Real.sqrt_eq_rpow]
@@ -727,24 +728,24 @@ noncomputable def klFProjCentroid (π : X → ℝ) (L : Fin n → Matrix X X ℝ
 /-- Definitional expansion of `klFProjCentroid`. -/
 theorem klFProjCentroid_def (π : X → ℝ) (L : Fin n → Matrix X X ℝ) :
     klFProjCentroid π L = jumpRateMatrix fun x y ↦
-      (∏ i : Fin n, powerMeanRev π 0 (L i) x y) ^ (1 / (n : ℝ)) := rfl
+      (∏ i : Fin n, powerMeanRev π 0 (L i) x y) ^ (1 / (n : ℝ)) := by rfl
 /-- Off-diagonal evaluation of `klFProjCentroid`. -/
 @[simp, grind =] theorem klFProjCentroid_of_ne (π : X → ℝ) (L : Fin n → Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) :
-    klFProjCentroid π L x y = (∏ i : Fin n, powerMeanRev π 0 (L i) x y) ^ (1 / (n : ℝ)) :=
-  jumpRateMatrix_of_ne _ hxy
+    klFProjCentroid π L x y = (∏ i : Fin n, powerMeanRev π 0 (L i) x y) ^ (1 / (n : ℝ)) := by
+  exact jumpRateMatrix_of_ne _ hxy
 /-- Explicit $f^*$-projection centroid $M_n^{f^*}$ under Kullback–Leibler divergence. -/
 noncomputable def klFStarProjCentroid (π : X → ℝ) (L : Fin n → Matrix X X ℝ) : Matrix X X ℝ :=
   jumpRateMatrix fun x y ↦ (1 / (n : ℝ)) * ∑ i : Fin n, powerMeanRev π 1 (L i) x y
 /-- Definitional expansion of `klFStarProjCentroid`. -/
 theorem klFStarProjCentroid_def (π : X → ℝ) (L : Fin n → Matrix X X ℝ) :
     klFStarProjCentroid π L = jumpRateMatrix fun x y ↦
-      (1 / (n : ℝ)) * ∑ i : Fin n, powerMeanRev π 1 (L i) x y := rfl
+      (1 / (n : ℝ)) * ∑ i : Fin n, powerMeanRev π 1 (L i) x y := by rfl
 /-- Off-diagonal evaluation of `klFStarProjCentroid`. -/
 @[simp, grind =] theorem klFStarProjCentroid_of_ne (π : X → ℝ) (L : Fin n → Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) :
-    klFStarProjCentroid π L x y = (1 / (n : ℝ)) * ∑ i : Fin n, powerMeanRev π 1 (L i) x y :=
-  jumpRateMatrix_of_ne _ hxy
+    klFStarProjCentroid π L x y = (1 / (n : ℝ)) * ∑ i : Fin n, powerMeanRev π 1 (L i) x y := by
+  exact jumpRateMatrix_of_ne _ hxy
 
 private lemma isPosRev_jumpRateMatrix_of_homog {π : X → ℝ} (hπ : ∀ x, 0 < π x)
     {Q : Fin n → Matrix X X ℝ} (hQ : ∀ i, IsPosReversibleGenerator π (Q i))
@@ -876,9 +877,14 @@ theorem genAlphaDiv_centroid_pythagorean_fStar (hn : 0 < n) {π : X → ℝ} (h�
     calc v * ((u ^ α / v ^ α - α * (u / v) - (1 - α)) / (α * (α - 1)))
         = (v * (u ^ α / v ^ α) - v * (α * (u / v)) - (1 - α) * v) / (α * (α - 1)) := by ring
       _ = _ := by rw [hvdiv, hvlin]
+  rw [genAlphaDiv_def]
   refine centroid_pythagorean_fStar_of_pointwise π (alphaDivGen α)
-    (fun i ↦ genAlphaDiv_pythagorean_fStar hπ hα0 hα1 (hL i) (hL_pos i) hM)
-    (fun i ↦ genAlphaDiv_pythagorean_fStar hπ hα0 hα1 (hL i) (hL_pos i) hC) fun x y hxy ↦ ?_
+    (fun i ↦ by
+      simp_rw [← genAlphaDiv_def]
+      exact genAlphaDiv_pythagorean_fStar hπ hα0 hα1 (hL i) (hL_pos i) hM)
+    (fun i ↦ by
+      simp_rw [← genAlphaDiv_def]
+      exact genAlphaDiv_pythagorean_fStar hπ hα0 hα1 (hL i) (hL_pos i) hC) fun x y hxy ↦ ?_
   have hc : 0 < alphaFStarProjCentroid π α L x y := hC.hasPosOffDiag hxy
   have hC_pow : (n : ℝ) * (alphaFStarProjCentroid π α L x y) ^ α = ∑ i : Fin n, Q i x y ^ α := by
     have hsum_pos : 0 < ∑ i : Fin n, Q i x y ^ α :=
@@ -911,10 +917,12 @@ theorem genAlphaDiv_centroid_pythagorean_f (hn : 0 < n) {π : X → ℝ} (hπ : 
     (fun h ↦ hα0 (by linarith)) hL hL_pos hM
   have hobj_M : genFProjCentroidObj π (alphaDivGen α) L M =
       genFStarProjCentroidObj π (alphaDivGen (1 - α)) L M :=
-    Finset.sum_congr rfl fun i _ ↦ genAlphaDiv_eq_conj π α hM.hasPosOffDiag (hL_pos i)
+    Finset.sum_congr rfl fun i _ ↦ by
+      simp_rw [← genAlphaDiv_def]; exact genAlphaDiv_eq_conj π α hM.hasPosOffDiag (hL_pos i)
   have hobj_C : genFProjCentroidObj π (alphaDivGen α) L (alphaFProjCentroid π α L) =
       genFStarProjCentroidObj π (alphaDivGen (1 - α)) L (alphaFStarProjCentroid π (1 - α) L) :=
-    Finset.sum_congr rfl fun i _ ↦ genAlphaDiv_eq_conj π α hC.hasPosOffDiag (hL_pos i)
+    Finset.sum_congr rfl fun i _ ↦ by
+      simp_rw [← genAlphaDiv_def]; exact genAlphaDiv_eq_conj π α hC.hasPosOffDiag (hL_pos i)
   have hMC : genAlphaDiv π α M (alphaFProjCentroid π α L) =
       genAlphaDiv π (1 - α) (alphaFStarProjCentroid π (1 - α) L) M :=
     genAlphaDiv_eq_conj π α hM.hasPosOffDiag hC.hasPosOffDiag
@@ -927,7 +935,9 @@ theorem isUniqueGenFProjCentroid_alphaDivGen (hn : 0 < n) {π : X → ℝ} (hπ 
   isUniqueGenFProjCentroid_of_pythagorean hn hπ (alphaDivGen_one α)
     (fun _ ht ht1 ↦ alphaDivGen_pos_of_ne_one hα0 hα1 ht ht1)
     (isPosRev_alphaFProjCentroid hn hπ hα1 hL hL_pos)
-    (fun _ hM ↦ genAlphaDiv_centroid_pythagorean_f hn hπ hα0 hα1 hL hL_pos hM)
+    (fun _ hM ↦ by
+      simp_rw [← genAlphaDiv_def]
+      exact genAlphaDiv_centroid_pythagorean_f hn hπ hα0 hα1 hL hL_pos hM)
 /-- **Unique $f^*$-projection centroid under $\alpha$-divergence**. -/
 theorem isUniqueGenFStarProjCentroid_alphaDivGen (hn : 0 < n) {π : X → ℝ} (hπ : ∀ x, 0 < π x)
     {α : ℝ} (hα0 : α ≠ 0) (hα1 : α ≠ 1) {L : Fin n → Matrix X X ℝ}
@@ -936,7 +946,9 @@ theorem isUniqueGenFStarProjCentroid_alphaDivGen (hn : 0 < n) {π : X → ℝ} (
   isUniqueGenFStarProjCentroid_of_pythagorean hn hπ (alphaDivGen_one α)
     (fun _ ht ht1 ↦ alphaDivGen_pos_of_ne_one hα0 hα1 ht ht1)
     (isPosRev_alphaFStarProjCentroid hn hπ hα0 hL hL_pos)
-    (fun _ hM ↦ genAlphaDiv_centroid_pythagorean_fStar hn hπ hα0 hα1 hL hL_pos hM)
+    (fun _ hM ↦ by
+      simp_rw [← genAlphaDiv_def]
+      exact genAlphaDiv_centroid_pythagorean_fStar hn hπ hα0 hα1 hL hL_pos hM)
 
 private lemma genFDiv_const_mul_pos (π : X → ℝ) {f g : ℝ → ℝ} {c : ℝ}
     (hfg : ∀ ⦃t : ℝ⦄, 0 < t → g t = c * f t) {A B : Matrix X X ℝ}
@@ -1015,9 +1027,11 @@ theorem genKLDiv_centroid_pythagorean_f (hn : 0 < n) {π : X → ℝ} (hπ : ∀
   let Q : Fin n → Matrix X X ℝ := fun i ↦ powerMeanRev π 0 (L i)
   have hQ_pos := fun i ↦ hasPosOffDiag_powerMeanRev hπ 0 (hL_pos i)
   have hC := isPosRev_klFProjCentroid hn hπ hL hL_pos
+  rw [genKLDiv_def]
   refine centroid_pythagorean_f_of_pointwise π klFun
-    (fun i ↦ genKLDiv_pythagorean_f hπ (hL i) (hL_pos i) hM)
-    (fun i ↦ genKLDiv_pythagorean_f hπ (hL i) (hL_pos i) hC) fun x y hxy ↦ ?_
+    (fun i ↦ by simp_rw [← genKLDiv_def]; exact genKLDiv_pythagorean_f hπ (hL i) (hL_pos i) hM)
+    (fun i ↦ by simp_rw [← genKLDiv_def]; exact genKLDiv_pythagorean_f hπ (hL i) (hL_pos i) hC)
+    fun x y hxy ↦ ?_
   have hlogC : (n : ℝ) * Real.log (klFProjCentroid π L x y) =
       ∑ i : Fin n, Real.log (Q i x y) := by
     rw [klFProjCentroid_of_ne π L hxy, Real.log_rpow (Finset.prod_pos fun i _ ↦ hQ_pos i hxy),
@@ -1043,9 +1057,13 @@ theorem genKLDiv_centroid_pythagorean_fStar (hn : 0 < n) {π : X → ℝ} (hπ :
   let Q : Fin n → Matrix X X ℝ := fun i ↦ powerMeanRev π 1 (L i)
   have hQ_pos := fun i ↦ hasPosOffDiag_powerMeanRev hπ 1 (hL_pos i)
   have hC := isPosRev_klFStarProjCentroid hn hπ hL hL_pos
+  rw [genKLDiv_def]
   refine centroid_pythagorean_fStar_of_pointwise π klFun
-    (fun i ↦ genKLDiv_pythagorean_fStar hπ (hL i) (hL_pos i) hM)
-    (fun i ↦ genKLDiv_pythagorean_fStar hπ (hL i) (hL_pos i) hC) fun x y hxy ↦ ?_
+    (fun i ↦ by
+      simp_rw [← genKLDiv_def]; exact genKLDiv_pythagorean_fStar hπ (hL i) (hL_pos i) hM)
+    (fun i ↦ by
+      simp_rw [← genKLDiv_def]; exact genKLDiv_pythagorean_fStar hπ (hL i) (hL_pos i) hC)
+    fun x y hxy ↦ ?_
   have hsumC : (n : ℝ) * klFStarProjCentroid π L x y = ∑ i : Fin n, Q i x y := by
     rw [klFStarProjCentroid_of_ne π L hxy]; field_simp [hn_pos.ne']; rfl
   have hpt : ∀ {v : ℝ}, 0 < v → (∑ i : Fin n, v * klFun (Q i x y / v)) =
@@ -1064,7 +1082,8 @@ theorem isUniqueGenFProjCentroid_klFun (hn : 0 < n) {π : X → ℝ} (hπ : ∀ 
   isUniqueGenFProjCentroid_of_pythagorean hn hπ klFun_one
     (fun _ ht ht1 ↦ klFun_pos_of_ne_one ht ht1)
     (isPosRev_klFProjCentroid hn hπ hL hL_pos)
-    (fun _ hM ↦ genKLDiv_centroid_pythagorean_f hn hπ hL hL_pos hM)
+    (fun _ hM ↦ by
+      simp_rw [← genKLDiv_def]; exact genKLDiv_centroid_pythagorean_f hn hπ hL hL_pos hM)
 /-- **Unique $f^*$-projection centroid under Kullback–Leibler divergence**. -/
 theorem isUniqueGenFStarProjCentroid_klFun (hn : 0 < n) {π : X → ℝ} (hπ : ∀ x, 0 < π x)
     {L : Fin n → Matrix X X ℝ} (hL : ∀ i, (L i).IsMarkovGenerator)
@@ -1073,13 +1092,14 @@ theorem isUniqueGenFStarProjCentroid_klFun (hn : 0 < n) {π : X → ℝ} (hπ : 
   isUniqueGenFStarProjCentroid_of_pythagorean hn hπ klFun_one
     (fun _ ht ht1 ↦ klFun_pos_of_ne_one ht ht1)
     (isPosRev_klFStarProjCentroid hn hπ hL hL_pos)
-    (fun _ hM ↦ genKLDiv_centroid_pythagorean_fStar hn hπ hL hL_pos hM)
+    (fun _ hM ↦ by
+      simp_rw [← genKLDiv_def]; exact genKLDiv_centroid_pythagorean_fStar hn hπ hL hL_pos hM)
 end ExplicitCentroids
 
 /-! ### 5. Intended-Domain Non-Vacuity Benchmark on `Fin 3` ($n = 2$) -/
 section Benchmark
 private lemma cyclicGeneratorFinThree_eq : cyclicGeneratorFinThree =
-    Matrix.of fun x y : Fin 3 ↦ if x = y then -3 else if y = x + 1 then 2 else 1 := rfl
+    Matrix.of fun x y : Fin 3 ↦ if x = y then -3 else if y = x + 1 then 2 else 1 := by rfl
 /-- Concrete $n = 2$ non-vacuity witness on `Fin 3` with
 `L = ![cyclicGeneratorFinThree, posAsymGeneratorFinThree]` and uniform stationary weights $\pi$,
 exhibiting unique centroids across $\alpha = 2$, $\chi^2$, Hellinger, and KL divergences and

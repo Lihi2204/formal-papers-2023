@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryo Okano, Masaaki Imaizumi,
    "Distribution-on-Distribution Regression with Wasserstein Metric: Multivariate Gaussian
-   Case", arXiv:2307.06137 (v1), https://arxiv.org/abs/2307.06137. Original paper copyright (c)
+   Case", arXiv:2307.06137 (v3), https://arxiv.org/abs/2307.06137. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # In-Sample Wasserstein Prediction Error Bounds for the Low-Rank Model
 
 Formalization of Section 5 and Appendix A Theorem 2 (`draft_arXiv.tex:845-855, 1266-1306`) of
-`arXiv:2307.06137v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
+`arXiv:2307.06137v3` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 together with a joint non-degenerate non-vacuity witness for Theorems 1 and 2. See
 `PredictionErrorBasic` for the tangent-space embedding `xiEmbed`, Theorem 1
 (`draft_arXiv.tex:823-832`), and the counterexample refuting the norm-like claim for `‖·‖'''` in

@@ -51,13 +51,12 @@ small-row `I < F` direct-scan regime using `O(1)` storage with no cached partial
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Section 3.1 (`\eqref{eq:partial_gram}`): target row distribution
+- `neurips_2023.tex`, Section 3.1 (Lemma 3.2, lines 522–590, Eq. (7)): target row distribution
   `q_{h, U, Y}`, partial Gram matrix caching, `I < F` `O(1)` storage reduction, and time/space
   bounds.
-- `neurips_2023.tex`, Appendix A.5 (`\label{appendix:efficient_lemma_proof}`, Algorithm 3
-  `BuildSampler`, Algorithm 4 `RowSample`, `\eqref{eq:tilde_q_correctness}`, rank-1 diagonal
-  identity Eq. (1350)): tree construction, binary search with early leaf termination, small-row
-  bypass, and uniform `[0, 1)` inversion proof.
+- `neurips_2023.tex`, Appendix A.5 (lines 1247–1409, Algorithm 3 `BuildSampler`, Algorithm 4
+  `RowSample`, Eq. (18), rank-1 diagonal identity line 1350): tree construction, binary search
+  with early leaf termination, small-row bypass, and uniform `[0, 1)` inversion proof.
 
 ## Formalization Notes
 
@@ -822,6 +821,10 @@ def RowSampler.storageScalars {I R F : ℕ} (rs : RowSampler I R F) : ℕ :=
   | none => 1
   | some t => t.storageScalars
 
+/-- When `rs.tree = none`, `rs.storageScalars = 1`. -/
+theorem RowSampler.storageScalars_of_none {I R F : ℕ} {rs : RowSampler I R F}
+    (h : rs.tree = none) : rs.storageScalars = 1 := by simp [RowSampler.storageScalars, h]
+
 /-- When `F ≤ I` and `0 < F`, `storageScalars I R F` equals the segment-tree storage count. -/
 theorem storageScalars_eq_tree {I R : ℕ} (U : Matrix (Fin I) (Fin R) ℝ)
     (F : ℕ) (hF : 0 < F) (hFI : F ≤ I) :
@@ -836,11 +839,10 @@ theorem buildRowSampler_storageScalars {I R F : ℕ} (U : Matrix (Fin I) (Fin R)
     (Y : Matrix (Fin R) (Fin R) ℝ) (hY : Y.PosSemidef) (hF : 0 < F) (hI : 0 < I) :
     (buildRowSampler U Y hY hF hI).storageScalars = storageScalars I R F := by
   by_cases hlt : I < F
-  · rw [RowSampler.storageScalars, buildRowSampler_tree_of_lt U Y hY hF hI hlt,
+  · rw [RowSampler.storageScalars_of_none (buildRowSampler_tree_of_lt U Y hY hF hI hlt),
       storageScalars, ite_eq_left hlt]
-  · have hle : F ≤ I := not_lt.mp hlt
-    rw [RowSampler.storageScalars, buildRowSampler_tree_of_le U Y hY hF hI hle,
-      storageScalars_eq_tree U F hF hle]
+  · rw [RowSampler.storageScalars, buildRowSampler_tree_of_le U Y hY hF hI (not_lt.mp hlt),
+      storageScalars_eq_tree U F hF (not_lt.mp hlt)]
 
 /-- When `I < F`, `storageScalars I R F = 1`. -/
 @[simp, grind =]
@@ -1074,17 +1076,297 @@ theorem rank1QueryOps_isBigO_log :
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
   nlinarith
 
+/-! ### Instrumented Execution Cost Wrappers for `RowSampler` -/
+
+/-- For any `t` returned by `(buildRowSampler U Y hY hF hI).tree`,
+`t.depth ≤ Nat.clog 2 ⌈I / F⌉`. -/
+theorem buildRowSampler_tree_depth_le {I R F : ℕ} (U : Matrix (Fin I) (Fin R) ℝ)
+    (Y : Matrix (Fin R) (Fin R) ℝ) (hY : Y.PosSemidef) (hF : 0 < F) (hI : 0 < I)
+    {t : SegTree R} (ht : (buildRowSampler U Y hY hF hI).tree = some t) :
+    t.depth ≤ Nat.clog 2 ((I + F - 1) / F) := by
+  by_cases hlt : I < F
+  · simp [buildRowSampler_tree_of_lt U Y hY hF hI hlt] at ht
+  · rw [buildRowSampler_tree_of_le U Y hY hF hI (not_lt.mp hlt), Option.some.injEq] at ht
+    subst ht
+    exact buildSegTree_root_depth_le U F hF hI
+
+/-- Instrumented `buildRowSampler` pairing the constructed `RowSampler` with its exact scalar
+construction operation count (`0` when `I < F`, `(buildSegTree U F hF 0 I).buildOps` when
+`F ≤ I`). -/
+noncomputable def buildRowSamplerWithCost {I R F : ℕ} (U : Matrix (Fin I) (Fin R) ℝ)
+    (Y : Matrix (Fin R) (Fin R) ℝ) (hY : Y.PosSemidef) (hF : 0 < F) (hI : 0 < I) :
+    RowSampler I R F × ℕ :=
+  let rs := buildRowSampler U Y hY hF hI
+  let ops := match rs.tree with
+    | none => 0
+    | some t => t.buildOps
+  (rs, ops)
+
+/-- First component of `buildRowSamplerWithCost` equals `buildRowSampler`. -/
+@[simp]
+theorem buildRowSamplerWithCost_fst {I R F : ℕ} (U : Matrix (Fin I) (Fin R) ℝ)
+    (Y : Matrix (Fin R) (Fin R) ℝ) (hY : Y.PosSemidef) (hF : 0 < F) (hI : 0 < I) :
+    (buildRowSamplerWithCost U Y hY hF hI).1 = buildRowSampler U Y hY hF hI := by rfl
+
+/-- Instrumented construction cost of `buildRowSamplerWithCost` is bounded by
+`buildOps I R F ≤ 3 * I * R^2`. -/
+theorem buildRowSamplerWithCost_snd_le {I R F : ℕ} (U : Matrix (Fin I) (Fin R) ℝ)
+    (Y : Matrix (Fin R) (Fin R) ℝ) (hY : Y.PosSemidef) (hF : 0 < F) (hI : 0 < I) :
+    (buildRowSamplerWithCost U Y hY hF hI).2 ≤ buildOps I R F ∧
+      (buildRowSamplerWithCost U Y hY hF hI).2 ≤ 3 * I * R ^ 2 := by
+  dsimp only [buildRowSamplerWithCost]
+  by_cases hlt : I < F
+  · rw [buildRowSampler_tree_of_lt U Y hY hF hI hlt]
+    exact ⟨Nat.zero_le _, Nat.zero_le _⟩
+  · rw [buildRowSampler_tree_of_le U Y hY hF hI (not_lt.mp hlt)]
+    dsimp only
+    rw [buildSegTree_buildOps U F hF hI.le, Nat.sub_zero]
+    exact ⟨le_rfl, buildOps_le hF⟩
+
+/-- Instrumented general-`Y` segment-tree search tracking both the sampled row index and the
+exact scalar arithmetic operations executed along the traversed root-to-leaf path (assuming
+`M = h hᵀ ⊙ Y` is precomputed once before traversal). -/
+noncomputable def SegTree.searchFromWithCost {I R : ℕ} (t : SegTree R)
+    (U : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin R) (Fin R) ℝ)
+    (h : Fin R → ℝ) (C low d : ℝ) : ℕ × ℕ :=
+  match t with
+  | .leaf lo hi _ =>
+    let w := leafWeights h C U Y lo hi
+    let idx := lo + scanLeafAux (fun k ↦ if hk : k < hi - lo then w ⟨k, hk⟩ else 0)
+      (hi - lo) 0 low d
+    (idx, (hi - lo) * (2 * R ^ 2 + 2 * R + 3))
+  | .node _ _ _ _ left right =>
+    let cutoff := low + branchThreshold h C left.partialGram Y
+    let res := if d < cutoff then left.searchFromWithCost U Y h C low d
+      else right.searchFromWithCost U Y h C cutoff d
+    (res.1, 2 * R ^ 2 + 2 + res.2)
+
+/-- First component of `SegTree.searchFromWithCost` equals `SegTree.searchFrom`. -/
+theorem SegTree.searchFromWithCost_fst {I R : ℕ} (t : SegTree R)
+    (U : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin R) (Fin R) ℝ)
+    (h : Fin R → ℝ) (C low d : ℝ) :
+    (t.searchFromWithCost U Y h C low d).1 = t.searchFrom U Y h C low d := by
+  induction t generalizing low with
+  | leaf lo hi G => rfl
+  | node lo mid hi G left right ihl ihr =>
+    simp only [SegTree.searchFromWithCost, SegTree.searchFrom]
+    split_ifs <;> simp [ihl, ihr]
+
+/-- Executed operation count of `t.searchFromWithCost` is bounded by
+`t.depth * (2 * R^2 + 2) + F * (2 * R^2 + 2 * R + 3)` for any valid `t : SegTree R`. -/
+theorem SegTree.searchFromWithCost_snd_le {I R F : ℕ} {U : Matrix (Fin I) (Fin R) ℝ}
+    {t : SegTree R} (ht : t.IsValid U F) (Y : Matrix (Fin R) (Fin R) ℝ)
+    (h : Fin R → ℝ) (C low d : ℝ) :
+    (t.searchFromWithCost U Y h C low d).2 ≤
+      t.depth * (2 * R ^ 2 + 2) + F * (2 * R ^ 2 + 2 * R + 3) := by
+  induction ht generalizing low with
+  | @leaf lo hi G _ hle _ _ =>
+    simp only [SegTree.searchFromWithCost, SegTree.leaf_depth, zero_mul, zero_add]
+    exact Nat.mul_le_mul_right _ hle
+  | @node lo mid hi G left right _ _ _ _ _ _ _ _ _ _ ihl ihr =>
+    simp only [SegTree.searchFromWithCost, SegTree.node_depth]
+    have hbranch :
+        (if d < low + branchThreshold h C left.partialGram Y
+         then left.searchFromWithCost U Y h C low d
+         else right.searchFromWithCost U Y h C (low + branchThreshold h C left.partialGram Y) d).2 ≤
+          max left.depth right.depth * (2 * R ^ 2 + 2) + F * (2 * R ^ 2 + 2 * R + 3) := by
+      split_ifs
+      · exact le_trans (ihl low) (Nat.add_le_add_right (Nat.mul_le_mul_right _ (le_max_left _ _)) _)
+      · exact le_trans (ihr _) (Nat.add_le_add_right (Nat.mul_le_mul_right _ (le_max_right _ _)) _)
+    nlinarith
+
+/-- Instrumented `RowSampler.querySample` returning `(rs.querySample h d, ops)` where `ops` counts
+the actual root-to-leaf path, normalization `C`, and leaf scan operations executed. -/
+noncomputable def RowSampler.querySampleWithCost {I R F : ℕ} (rs : RowSampler I R F)
+    (h : Fin R → ℝ) (d : ℝ) : Fin I × ℕ :=
+  let pair : ℕ × ℕ := match rs.tree with
+    | none => ((rs.querySample h d).1, 2 * R ^ 2 + I + I * (2 * R ^ 2 + 2 * R + 3))
+    | some t =>
+      let C := genInner (Matrix.vecMulVec h h) t.partialGram rs.Y
+      let res := t.searchFromWithCost rs.U rs.Y h C 0 d
+      (res.1, 4 * R ^ 2 + res.2)
+  (⟨pair.1, by
+    cases htree : rs.tree with
+    | none => simp [pair, htree]
+    | some t =>
+      simp only [pair, htree, SegTree.searchFromWithCost_fst]
+      exact lt_of_lt_of_eq
+        (SegTree.searchFrom_lt_hi rs.U (rs.tree_valid t htree).2.2 rs.Y h _ 0 d)
+        (rs.tree_valid t htree).2.1⟩, pair.2)
+
+/-- First component of `rs.querySampleWithCost h d` equals `rs.querySample h d`. -/
+@[simp]
+theorem RowSampler.querySampleWithCost_fst {I R F : ℕ} (rs : RowSampler I R F)
+    (h : Fin R → ℝ) (d : ℝ) :
+    (rs.querySampleWithCost h d).1 = rs.querySample h d := by
+  cases htree : rs.tree with
+  | none => ext; simp [RowSampler.querySampleWithCost, htree]
+  | some t =>
+    ext
+    simp [RowSampler.querySampleWithCost, htree, RowSampler.querySample_of_some rs htree,
+      SegTree.searchFromWithCost_fst]
+
+/-- Actual executed query cost of `RowSampler.querySampleWithCost` is bounded by
+`11 * (R^2 * Nat.clog 2 ⌈I / F⌉ + F * R^2)` when `t.depth ≤ Nat.clog 2 ⌈I / F⌉`. -/
+theorem RowSampler.querySampleWithCost_snd_le {I R F : ℕ} (rs : RowSampler I R F)
+    (h : Fin R → ℝ) (d : ℝ) (hR : 0 < R)
+    (hdepth : ∀ t, rs.tree = some t → t.depth ≤ Nat.clog 2 ((I + F - 1) / F)) :
+    (rs.querySampleWithCost h d).2 ≤ 11 * (R ^ 2 * Nat.clog 2 ((I + F - 1) / F) + F * R ^ 2) := by
+  have h1R2 : 1 ≤ R ^ 2 := Nat.one_le_pow 2 R hR
+  have hRR2 : R ≤ R ^ 2 := by nlinarith
+  have hleaf_poly : 2 * R ^ 2 + 2 * R + 3 ≤ 7 * R ^ 2 := by omega
+  cases htree : rs.tree with
+  | none =>
+    have hIF : I < F := (rs.tree_none_iff).mp htree
+    have h3 : I * (2 * R ^ 2 + 2 * R + 3) ≤ 7 * (F * R ^ 2) :=
+      le_trans (Nat.mul_le_mul hIF.le hleaf_poly) (by nlinarith)
+    simp only [RowSampler.querySampleWithCost, htree]; nlinarith [rs.hF]
+  | some t =>
+    simp only [RowSampler.querySampleWithCost, htree]
+    have hres := SegTree.searchFromWithCost_snd_le (rs.tree_valid t htree).2.2 rs.Y h
+      (genInner (Matrix.vecMulVec h h) t.partialGram rs.Y) 0 d
+    have hF1 : 1 ≤ F := rs.hF
+    have hnode : 4 * R ^ 2 + t.depth * (2 * R ^ 2 + 2) ≤
+        4 * R ^ 2 * Nat.clog 2 ((I + F - 1) / F) + 4 * F * R ^ 2 := by
+      by_cases hd0 : t.depth = 0
+      · simp only [hd0, zero_mul, add_zero]; nlinarith
+      · have hd1 : 1 ≤ t.depth := Nat.pos_of_ne_zero hd0
+        have he := Nat.mul_le_mul_left (R ^ 2) (hdepth t htree); nlinarith
+    have hleaf : F * (2 * R ^ 2 + 2 * R + 3) ≤ 7 * (F * R ^ 2) := by nlinarith
+    nlinarith
+
+/-- Instrumented rank-1 (`Y = u uᵀ`) segment-tree search using `rank1LeafWeight` at leaves. -/
+noncomputable def SegTree.rank1SearchFromWithCost {I R : ℕ} (t : SegTree R)
+    (U : Matrix (Fin I) (Fin R) ℝ) (u h : Fin R → ℝ) (C low d : ℝ) : ℕ × ℕ :=
+  match t with
+  | .leaf lo hi _ =>
+    let w := rank1LeafWeight h u C U lo hi
+    let idx := lo + scanLeafAux (fun k ↦ if hk : k < hi - lo then w ⟨k, hk⟩ else 0)
+      (hi - lo) 0 low d
+    (idx, (hi - lo) * (2 * R + 4))
+  | .node _ _ _ _ left right =>
+    let cutoff := low + branchThreshold h C left.partialGram (Matrix.vecMulVec u u)
+    let res := if d < cutoff then left.rank1SearchFromWithCost U u h C low d
+      else right.rank1SearchFromWithCost U u h C cutoff d
+    (res.1, 2 * R ^ 2 + 2 + res.2)
+
+/-- First component of `SegTree.rank1SearchFromWithCost` equals `SegTree.searchFrom` for
+`Y = Matrix.vecMulVec u u`. -/
+theorem SegTree.rank1SearchFromWithCost_fst {I R : ℕ} (t : SegTree R)
+    (U : Matrix (Fin I) (Fin R) ℝ) (u h : Fin R → ℝ) (C low d : ℝ) :
+    (t.rank1SearchFromWithCost U u h C low d).1 =
+      t.searchFrom U (Matrix.vecMulVec u u) h C low d := by
+  induction t generalizing low with
+  | leaf lo hi G =>
+    simp only [SegTree.rank1SearchFromWithCost, SegTree.searchFrom, leafWeights_rank1_eq]
+  | node lo mid hi G left right ihl ihr =>
+    simp only [SegTree.rank1SearchFromWithCost, SegTree.searchFrom]
+    split_ifs <;> simp [ihl, ihr]
+
+/-- Executed operation count of `t.rank1SearchFromWithCost` is bounded by
+`t.depth * (2 * R^2 + 2) + F * (2 * R + 4)` for any valid `t : SegTree R`. -/
+theorem SegTree.rank1SearchFromWithCost_snd_le {I R F : ℕ} {U : Matrix (Fin I) (Fin R) ℝ}
+    {t : SegTree R} (ht : t.IsValid U F) (u h : Fin R → ℝ) (C low d : ℝ) :
+    (t.rank1SearchFromWithCost U u h C low d).2 ≤
+      t.depth * (2 * R ^ 2 + 2) + F * (2 * R + 4) := by
+  induction ht generalizing low with
+  | @leaf lo hi G _ hle _ _ =>
+    simp only [SegTree.rank1SearchFromWithCost, SegTree.leaf_depth, zero_mul, zero_add]
+    exact Nat.mul_le_mul_right _ hle
+  | @node lo mid hi G left right _ _ _ _ _ _ _ _ _ _ ihl ihr =>
+    simp only [SegTree.rank1SearchFromWithCost, SegTree.node_depth]
+    have hbranch :
+        (if d < low + branchThreshold h C left.partialGram (Matrix.vecMulVec u u)
+         then left.rank1SearchFromWithCost U u h C low d
+         else right.rank1SearchFromWithCost U u h C
+           (low + branchThreshold h C left.partialGram (Matrix.vecMulVec u u)) d).2 ≤
+          max left.depth right.depth * (2 * R ^ 2 + 2) + F * (2 * R + 4) := by
+      split_ifs
+      · exact le_trans (ihl low) (Nat.add_le_add_right (Nat.mul_le_mul_right _ (le_max_left _ _)) _)
+      · exact le_trans (ihr _) (Nat.add_le_add_right (Nat.mul_le_mul_right _ (le_max_right _ _)) _)
+    nlinarith
+
+/-- Instrumented rank-1 (`rs.Y = u uᵀ`) query execution returning `(rs.querySample h d, ops)`. -/
+noncomputable def RowSampler.rank1QuerySampleWithCost {I R F : ℕ} (rs : RowSampler I R F)
+    (u h : Fin R → ℝ) (_hY : rs.Y = Matrix.vecMulVec u u) (d : ℝ) : Fin I × ℕ :=
+  let pair : ℕ × ℕ := match rs.tree with
+    | none => ((rs.querySample h d).1, R + I + I * (2 * R + 4))
+    | some t =>
+      let C := genInner (Matrix.vecMulVec h h) t.partialGram (Matrix.vecMulVec u u)
+      let res := t.rank1SearchFromWithCost rs.U u h C 0 d
+      let cCost := match t with | .leaf lo hi _ => hi - lo | .node _ _ _ _ _ _ => 4 * R ^ 2
+      (res.1, R + cCost + res.2)
+  (⟨pair.1, by
+    cases htree : rs.tree with
+    | none => simp [pair, htree]
+    | some t =>
+      simp only [pair, htree, SegTree.rank1SearchFromWithCost_fst]
+      exact lt_of_lt_of_eq
+        (SegTree.searchFrom_lt_hi rs.U (rs.tree_valid t htree).2.2 _ h _ 0 d)
+        (rs.tree_valid t htree).2.1⟩, pair.2)
+
+/-- First component of `rs.rank1QuerySampleWithCost u h hY d` equals `rs.querySample h d`. -/
+@[simp]
+theorem RowSampler.rank1QuerySampleWithCost_fst {I R F : ℕ} (rs : RowSampler I R F)
+    (u h : Fin R → ℝ) (hY : rs.Y = Matrix.vecMulVec u u) (d : ℝ) :
+    (rs.rank1QuerySampleWithCost u h hY d).1 = rs.querySample h d := by
+  cases htree : rs.tree with
+  | none => ext; simp [RowSampler.rank1QuerySampleWithCost, htree]
+  | some t =>
+    ext
+    simp [RowSampler.rank1QuerySampleWithCost, htree, RowSampler.querySample_of_some rs htree,
+      SegTree.rank1SearchFromWithCost_fst, hY]
+
+/-- Actual executed rank-1 query cost of `RowSampler.rank1QuerySampleWithCost` is bounded by
+`10 * (R^2 * Nat.clog 2 ⌈I / F⌉ + F * R)` when `t.depth ≤ Nat.clog 2 ⌈I / F⌉`. -/
+theorem RowSampler.rank1QuerySampleWithCost_snd_le {I R F : ℕ} (rs : RowSampler I R F)
+    (u h : Fin R → ℝ) (hY : rs.Y = Matrix.vecMulVec u u) (d : ℝ) (hR : 0 < R)
+    (hdepth : ∀ t, rs.tree = some t → t.depth ≤ Nat.clog 2 ((I + F - 1) / F)) :
+    (rs.rank1QuerySampleWithCost u h hY d).2 ≤
+      10 * (R ^ 2 * Nat.clog 2 ((I + F - 1) / F) + F * R) := by
+  have h1R2 : 1 ≤ R ^ 2 := Nat.one_le_pow 2 R hR
+  have hF1 : 1 ≤ F := rs.hF
+  have hR_FR : R ≤ F * R := Nat.le_mul_of_pos_left R hF1
+  have h2R4 : 2 * R + 4 ≤ 6 * R := by omega
+  cases htree : rs.tree with
+  | none =>
+    have hIF : I < F := (rs.tree_none_iff).mp htree
+    have h2 : I * (2 * R + 4) ≤ 6 * (F * R) :=
+      le_trans (Nat.mul_le_mul hIF.le h2R4) (by nlinarith)
+    simp only [RowSampler.rank1QuerySampleWithCost, htree]; nlinarith
+  | some t =>
+    have hval := (rs.tree_valid t htree).2.2
+    have htd := hdepth t htree
+    have hres := SegTree.rank1SearchFromWithCost_snd_le hval u h
+      (genInner (Matrix.vecMulVec h h) t.partialGram (Matrix.vecMulVec u u)) 0 d
+    cases ht_eq : t with
+    | leaf lo hi G =>
+      subst ht_eq
+      simp only [RowSampler.rank1QuerySampleWithCost, htree, SegTree.rank1SearchFromWithCost,
+        SegTree.leaf_depth, zero_mul, zero_add] at hres ⊢
+      cases hval with
+      | leaf _ hle _ _ =>
+        have h2 : hi - lo ≤ F * R := by nlinarith
+        have h3 : (hi - lo) * (2 * R + 4) ≤ 6 * (F * R) := by
+          have := Nat.mul_le_mul hle h2R4; nlinarith
+        nlinarith
+    | node lo mid hi G l r =>
+      subst ht_eq
+      simp only [RowSampler.rank1QuerySampleWithCost, htree]
+      have hd1 : 1 ≤ (SegTree.node lo mid hi G l r).depth := by simp [SegTree.node_depth]
+      have he := Nat.mul_le_mul_left (R ^ 2) htd
+      have hnode : 4 * R ^ 2 + (SegTree.node lo mid hi G l r).depth * (2 * R ^ 2 + 2) ≤
+          10 * (R ^ 2 * Nat.clog 2 ((I + F - 1) / F)) := by nlinarith
+      have hleaf : F * (2 * R + 4) ≤ 6 * (F * R) := by nlinarith
+      nlinarith
+
 /-! ### Concrete Non-Degenerate Witnesses (`F ≤ I` and `I < F`) -/
 
 /-- Non-degenerate `5 × 2` factor matrix for the concrete multi-leaf witness. -/
 def witnessU : Matrix (Fin 5) (Fin 2) ℝ :=
-  Matrix.of fun i j ↦
-    match i.1, j.1 with
-    | 0, 0 => 1 | 0, 1 => 0
-    | 1, 0 => 0 | 1, 1 => 2
-    | 2, 0 => 1 | 2, 1 => 1
-    | 3, 0 => 2 | 3, 1 => -1
-    | _, 0 => -1 | _, _ => 3
+  Matrix.of fun i j ↦ match i.1, j.1 with
+    | 0, 0 => 1 | 0, 1 => 0 | 1, 0 => 0 | 1, 1 => 2 | 2, 0 => 1
+    | 2, 1 => 1 | 3, 0 => 2 | 3, 1 => -1 | _, 0 => -1 | _, _ => 3
 
 /-- Non-diagonal `2 × 2` positive definite weighting matrix for the concrete witness. -/
 def witnessY : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -1108,11 +1390,8 @@ def witnessSampler : RowSampler 5 2 2 :=
 internal nodes, depth `2`, and `20` cached scalars. -/
 theorem witnessSampler_tree_metrics :
     ∃ t : SegTree 2,
-      witnessSampler.tree = some t ∧
-      t.leafCount = 3 ∧
-      t.internalCount = 2 ∧
-      t.depth = 2 ∧
-      witnessSampler.storageScalars = 20 := by
+      witnessSampler.tree = some t ∧ t.leafCount = 3 ∧ t.internalCount = 2 ∧
+      t.depth = 2 ∧ witnessSampler.storageScalars = 20 := by
   have hF2 : 0 < 2 := witnessSampler.hF
   let t := buildSegTree witnessU 2 hF2 0 5
   have htree : witnessSampler.tree = some t :=
@@ -1129,14 +1408,10 @@ theorem witnessSampler_tree_metrics :
       dsimp only [t]
       rw [buildSegTree_of_gt witnessU 2 hF2 (lo := 0) (hi := 5) (by decide), SegTree.node_depth]
       have hmid : 0 + ((5 - 0 + 2 - 1) / 2 / 2) * 2 = 2 := by decide
-      rw [hmid, buildSegTree_of_gt witnessU 2 hF2 (lo := 2) (hi := 5) (by decide),
-        SegTree.node_depth]
-      omega
+      rw [hmid, buildSegTree_of_gt witnessU 2 hF2 (lo := 2) (hi := 5) (by decide)]
+      rw [SegTree.node_depth]; omega
     omega
-  have hstor : witnessSampler.storageScalars = 20 := by
-    rw [witnessSampler, buildRowSampler_storageScalars]
-    decide
-  exact ⟨t, htree, hlc, hic, hdepth, hstor⟩
+  exact ⟨t, htree, hlc, hic, hdepth, by rw [witnessSampler, buildRowSampler_storageScalars]; decide⟩
 
 /-- Exact normalizing constant `rowNormConst witnessH witnessU witnessY = 118` for the concrete
 witness. -/
@@ -1154,8 +1429,8 @@ theorem witnessQuerySample_values :
     witnessSampler.querySample witnessH (1 / 3) = 2 ∧
     witnessSampler.querySample witnessH (3 / 7) = 3 ∧
     witnessSampler.querySample witnessH (3 / 4) = 4 := by
-  have hU : witnessSampler.U = witnessU := by rfl
-  have hY : witnessSampler.Y = witnessY := by rfl
+  have hU : witnessSampler.U = witnessU := rfl
+  have hY : witnessSampler.Y = witnessY := rfl
   have hC : 0 < rowNormConst witnessH witnessSampler.U witnessSampler.Y := by
     rw [hU, hY, witnessNormConst_eq]; norm_num
   have hq : ∀ s : Fin 5, rowDist witnessH witnessSampler.U witnessSampler.Y s =
@@ -1167,18 +1442,14 @@ theorem witnessQuerySample_values :
       simp [Matrix.vecMulVec_apply, witnessU, witnessY, witnessH, Fin.sum_univ_two] <;> norm_num
   have hp : ∀ k : ℕ, prefixSum (rowDist witnessH witnessSampler.U witnessSampler.Y) k =
       ∑ s : Fin 5, if s.1 < k then rowDist witnessH witnessSampler.U witnessSampler.Y s else 0 :=
-    fun _ ↦ by rfl
+    fun _ ↦ rfl
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
   · rw [witnessSampler.querySample_eq_iff hC (by norm_num)]
-    simp only [hp, Fin.sum_univ_five, hq]
-    norm_num
+    simp only [hp, Fin.sum_univ_five, hq]; norm_num
 
 /-- Concrete `2 × 2` factor matrix for the small-row `I < F` (`I = 2 < F = 4`) witness. -/
 def witnessSmallU : Matrix (Fin 2) (Fin 2) ℝ :=
-  Matrix.of fun i j ↦
-    match i.1, j.1 with
-    | 0, 0 => 1 | 0, 1 => 2
-    | _, 0 => 3 | _, _ => -1
+  Matrix.of fun i j ↦ match i.1, j.1 with | 0, 0 => 1 | 0, 1 => 2 | _, 0 => 3 | _, _ => -1
 
 /-- Concrete small-row `RowSampler 2 2 4` (`I = 2 < F = 4`) storing zero partial Gram matrices. -/
 def witnessSmallSampler : RowSampler 2 2 4 :=
@@ -1187,8 +1458,7 @@ def witnessSmallSampler : RowSampler 2 2 4 :=
 /-- Small-row `I = 2 < F = 4` witness verification: `tree = none`, `storageScalars = 1`, exact
 pushforward to `rowDistPMF`, and concrete direct leaf-scan queries. -/
 theorem witnessSmallSampler_spec :
-    witnessSmallSampler.tree = none ∧
-    witnessSmallSampler.storageScalars = 1 ∧
+    witnessSmallSampler.tree = none ∧ witnessSmallSampler.storageScalars = 1 ∧
     ∃ hC : 0 < rowNormConst witnessH witnessSmallSampler.U witnessSmallSampler.Y,
       (MeasureTheory.volume.restrict (Set.Ico (0 : ℝ) 1)).map
         (fun d ↦ witnessSmallSampler.querySample witnessH d) =
@@ -1196,12 +1466,12 @@ theorem witnessSmallSampler_spec :
       witnessSmallSampler.querySample witnessH 0 = 0 ∧
       witnessSmallSampler.querySample witnessH (3 / 4) = 1 := by
   have htree : witnessSmallSampler.tree = none :=
-    buildRowSampler_tree_of_lt witnessSmallU witnessY witnessY_posSemidef
-      (by decide) (by decide) (by decide)
+    buildRowSampler_tree_of_lt witnessSmallU witnessY witnessY_posSemidef (by decide) (by decide)
+      (by decide)
   have hstor : witnessSmallSampler.storageScalars = 1 := by
     rw [witnessSmallSampler, buildRowSampler_storageScalars, storageScalars_lt (by decide)]
-  have hU : witnessSmallSampler.U = witnessSmallU := by rfl
-  have hY : witnessSmallSampler.Y = witnessY := by rfl
+  have hU : witnessSmallSampler.U = witnessSmallU := rfl
+  have hY : witnessSmallSampler.Y = witnessY := rfl
   have hCval : rowNormConst witnessH witnessSmallU witnessY = 56 := by
     rw [rowNormConst_eq_sum_rowQuadWeight, Fin.sum_univ_two]
     simp only [rowQuadWeight_def, genInner_apply, Matrix.vecMulVec_apply, witnessSmallU, witnessY,
@@ -1218,11 +1488,9 @@ theorem witnessSmallSampler_spec :
       norm_num
   have hp : ∀ k : ℕ, prefixSum (rowDist witnessH witnessSmallSampler.U witnessSmallSampler.Y) k =
       ∑ s : Fin 2, if s.1 < k then
-        rowDist witnessH witnessSmallSampler.U witnessSmallSampler.Y s else 0 :=
-    fun _ ↦ by rfl
+        rowDist witnessH witnessSmallSampler.U witnessSmallSampler.Y s else 0 := fun _ ↦ rfl
   refine ⟨htree, hstor, hC, witnessSmallSampler.map_volume_Ico_querySample witnessH hC, ?_, ?_⟩ <;>
   · rw [witnessSmallSampler.querySample_eq_iff hC (by norm_num)]
-    simp only [hp, Fin.sum_univ_two, hq]
-    norm_num
+    simp only [hp, Fin.sum_univ_two, hq]; norm_num
 
 end Papers.arxiv_2301_12584

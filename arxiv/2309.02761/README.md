@@ -1,5 +1,7 @@
 # Solving the Weighted HOM-Problem With the Help of Unambiguity
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andreea-Teodora Nász, *"Solving the Weighted HOM-Problem With the Help of Unambiguity"* (EPTCS 386 / AFL 2023, `arXiv:2309.02761`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorem axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Andreea-Teodora Nász, *"Solving the Weighted HOM-Proble
 - **Title**: *Solving the Weighted HOM-Problem With the Help of Unambiguity*
 - **Author(s)**: Andreea-Teodora Nász
 - **Copyright**: Copyright © 2023 Andreea-Teodora Nász (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.02761 (`arXiv:2309.02761`); DOI: https://doi.org/10.4204/EPTCS.386.16
+- **Source**: https://arxiv.org/abs/2309.02761 (`arXiv:2309.02761v1`); DOI: https://doi.org/10.4204/EPTCS.386.16
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

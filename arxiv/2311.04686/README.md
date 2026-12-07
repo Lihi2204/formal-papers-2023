@@ -1,8 +1,10 @@
 # Robust and Communication-Efficient Federated Domain Adaptation via Random Features
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Robust and Communication-Efficient Federated Domain Adaptation via Random
 Features* by Zhanbo Feng, Yuanjie Wang, Jie Li, Fan Yang, Jiong Lou, Tiebin Mi, Robert. C. Qiu, and
-Zhenyu Liao (`arXiv:2311.04686v1`).
+Zhenyu Liao (`arXiv:2311.04686v2`).
 
 Every theorem, lemma, corollary, remark, and supporting concentration result (including the
 Golden–Thompson inequality and Matrix Bernstein expectation bound behind Theorem 2) is proved in
@@ -20,7 +22,7 @@ downstream conclusions; see [`## Formalization Notes`](#formalization-notes) bel
 - **Title**: *Robust and Communication-Efficient Federated Domain Adaptation via Random Features*
 - **Author(s)**: Zhanbo Feng, Yuanjie Wang, Jie Li, Fan Yang, Jiong Lou, Tiebin Mi, Robert. C. Qiu, Zhenyu Liao
 - **Copyright**: Copyright © 2023 Zhanbo Feng, Yuanjie Wang, Jie Li, Fan Yang, Jiong Lou, Tiebin Mi, Robert. C. Qiu, Zhenyu Liao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.04686 (`arXiv:2311.04686v1`)
+- **Source**: https://arxiv.org/abs/2311.04686 (`arXiv:2311.04686v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -50,7 +52,7 @@ downstream conclusions; see [`## Formalization Notes`](#formalization-notes) bel
 
 ## Source-to-Lean Mapping
 
-All source citations refer to `main.tex` (`arXiv:2311.04686v1`). All Lean identifiers live in `namespace Papers.arxiv_2311_04686`.
+All source citations refer to `main.tex` (`arXiv:2311.04686v2`). All Lean identifiers live in `namespace Papers.arxiv_2311_04686`.
 
 | Source Item (`main.tex`) | Lean Declaration(s) | Status |
 | :--- | :--- | :--- |

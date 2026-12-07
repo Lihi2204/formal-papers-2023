@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mads J. Damgaard, "Self-adjointness of a
-   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v1),
+   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v4),
    https://arxiv.org/abs/2311.12870. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module establishes the linearity properties of the sector creation and anni
 and domain predicates, the radial box sets $B_{R,3}^n$ and $(B_{R,3} \setminus B_{r,3})^n$, and the
 coordinate support bounds on $F_{n+1}$ together with the genuine-carrier counterexample refuting
 $F_{m+1} \subseteq B_{R',3}^{m+1}$ ($m \ge 1$) and its permutation-invariant union repair
-$D_{m+1} = F_{m+1} \cup B_{R',3}^{m+1}$ (`arXiv:2311.12870v1`).
+$D_{m+1} = F_{m+1} \cup B_{R',3}^{m+1}$ (`arXiv:2311.12870v4`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ $D_{m+1} = F_{m+1} \cup B_{R',3}^{m+1}$ (`arXiv:2311.12870v1`).
 
 ## Formalization notes
 
-* Section 6, line 1447 and Section 8, line 2456 (`arXiv:2311.12870v1`): the text asserts that for
+* Section 6, line 1447 and Section 8, line 2456 (`arXiv:2311.12870v4`): the text asserts that for
   a fixed $m \ge 1$ there exists $R'$ such that $F_{m+1} \subseteq B_{R',3}^{m+1}$. Because
   $(F_m^\complement \times \mathbb{R}^3) \cap E_{m+1} \subseteq F_{m+1}$ contains configurations
   whose first $m$ photon momenta have arbitrarily large common norm $R'$ (forcing them outside

@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes under standard Lean axioms the foundational definitions, equilateral
 triangle geometry, uniform probability distribution, and horizontal reflection symmetry from
 Sections 1 and 2 of Biteng, Caguiat, Deb, Roychowdhury, and Villanueva, *Constrained quantization
-for a uniform distribution* (`arXiv:2312.16615v1`).
+for a uniform distribution* (`arXiv:2312.16615v2`).
 
 ## Main declarations
 

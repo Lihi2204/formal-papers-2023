@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florian Becker, Katharina Rauthmann, Lutz
    Pauli, Philipp Knechtges, "An Eigenvalue-Free Implementation of the Log-Conformation
-   Formulation", arXiv:2308.09394 (v1), https://arxiv.org/abs/2308.09394, DOI:
+   Formulation", arXiv:2308.09394 (v2), https://arxiv.org/abs/2308.09394, DOI:
    https://doi.org/10.1016/j.jnnfm.2023.105133. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -41,7 +41,7 @@ product, the functional calculus identities for $f(\mathrm{ad}\,\mathbf{\Psi})$,
 $g(\frac{1}{4}\mathrm{ad}^2\mathbf{\Psi})$, and $h(\frac{1}{4}\mathrm{ad}^2\mathbf{\Psi})$, the
 rank-one spectral projection expansion with Stone--Weierstrass polynomial approximation, and the
 convergent Bernoulli series expansion of $f(\mathrm{ad}\,\mathbf{\Psi})$ from
-`main.tex` (arXiv:2308.09394v1), using standard Lean axioms
+`main.tex` (arXiv:2308.09394v2), using standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

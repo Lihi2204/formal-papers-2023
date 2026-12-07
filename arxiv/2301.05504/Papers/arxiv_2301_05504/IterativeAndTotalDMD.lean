@@ -12,11 +12,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.LinearAlgebra.Matrix.Woodbury
 public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
 public import Papers.arxiv_2301_05504.HankelDMD
 
+import PaperLib.LinearAlgebra.Matrix.Woodbury
 import TauCeti.Analysis.Matrix.EuclideanLin
 
 /-!
@@ -100,7 +100,7 @@ Ensemble Kalman Filtering for Tracking and Forecasting* (`arXiv:2301.05504v1`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_05504
 
@@ -119,7 +119,7 @@ def tdmdAugmentedMatrix {n q : ℕ} {R : Type*} (X X' : Matrix (Fin n) (Fin q) R
 /-- Definitional expansion of `Papers.arxiv_2301_05504.tdmdAugmentedMatrix`. -/
 theorem tdmdAugmentedMatrix_def {n q : ℕ} {R : Type*} (X X' : Matrix (Fin n) (Fin q) R) :
     tdmdAugmentedMatrix X X' =
-      Matrix.reindex finSumFinEquiv (Equiv.refl (Fin q)) (Matrix.fromRows X X') := rfl
+      Matrix.reindex finSumFinEquiv (Equiv.refl (Fin q)) (Matrix.fromRows X X') := by rfl
 
 /-- Top-half row evaluation of `Papers.arxiv_2301_05504.tdmdAugmentedMatrix`. -/
 @[simp, grind =]
@@ -157,7 +157,7 @@ def tdmdProjData {n q r : ℕ} (X : Matrix (Fin n) (Fin q) ℝ) (Q : Matrix (Fin
 /-- Definitional expansion of `Papers.arxiv_2301_05504.tdmdProjData`. -/
 theorem tdmdProjData_def {n q r : ℕ} (X : Matrix (Fin n) (Fin q) ℝ)
     (Q : Matrix (Fin q) (Fin r) ℝ) :
-    tdmdProjData X Q = X * (Q * Qᵀ) := rfl
+    tdmdProjData X Q = X * (Q * Qᵀ) := by rfl
 
 /-- Total DMD (TDMD) operator `(X' * Q) * (X * Q).pinv` on the subspace spanned by `Q`. -/
 noncomputable def tdmdOperator {n q r : ℕ} (X X' : Matrix (Fin n) (Fin q) ℝ)
@@ -167,7 +167,7 @@ noncomputable def tdmdOperator {n q r : ℕ} (X X' : Matrix (Fin n) (Fin q) ℝ)
 /-- Definitional expansion of `Papers.arxiv_2301_05504.tdmdOperator`. -/
 theorem tdmdOperator_def {n q r : ℕ} (X X' : Matrix (Fin n) (Fin q) ℝ)
     (Q : Matrix (Fin q) (Fin r) ℝ) :
-    tdmdOperator X X' Q = (X' * Q) * (X * Q).pinv := rfl
+    tdmdOperator X X' Q = (X' * Q) * (X * Q).pinv := by rfl
 
 /-- **Penrose right-isometry projection identity**: if `Qᵀ * Q = 1`, then
 `(X * (Q * Qᵀ)).pinv = Q * (X * Q).pinv`. -/
@@ -219,7 +219,7 @@ theorem tdmdOperator_mul_eq_of_linearConsistent {n q r : ℕ}
     {X X' : Matrix (Fin n) (Fin q) ℝ} {Q : Matrix (Fin q) (Fin r) ℝ}
     (hcons : ∀ v : Fin r → ℝ, (X * Q) *ᵥ v = 0 → (X' * Q) *ᵥ v = 0) :
     tdmdOperator X X' Q * (X * Q) = X' * Q := by
-  rw [tdmdOperator_def]
+  rw [tdmdOperator_def, ← dmdExactOperator_def]
   exact dmdExactOperator_mul_eq_shift_of_linearConsistent hcons
 
 /-- Exact reconstruction on projected snapshots `tdmdProjData X Q` when
@@ -319,7 +319,7 @@ theorem windowedSnapshots_def {n m : ℕ} {R : Type*} [Zero R] (x : Fin m → Fi
     (t w : ℕ) :
     windowedSnapshots x t w =
       if h : w - 1 ≤ t ∧ t < m then fun j ↦ x ⟨t - (w - 1) + j.1, by omega⟩
-      else fun _ _ ↦ 0 := rfl
+      else fun _ _ ↦ 0 := by rfl
 
 /-- Evaluation of `Papers.arxiv_2301_05504.windowedSnapshots` inside the valid index domain
 `w - 1 ≤ t` and `t < m`. -/
@@ -356,7 +356,7 @@ noncomputable def windowedDMDOp {n m : ℕ} (x : Fin m → Fin n → ℝ) (t w :
 theorem windowedDMDOp_def {n m : ℕ} (x : Fin m → Fin n → ℝ) (t w : ℕ) :
     windowedDMDOp x t w =
       dmdExactOperator (dmdDataMatrix (windowedSnapshots x t w))
-        (dmdShiftMatrix (windowedSnapshots x t w)) := rfl
+        (dmdShiftMatrix (windowedSnapshots x t w)) := by rfl
 
 /-- Windowed TDMD operator computed with right subspace `Q` over the `w`-snapshot window ending
 at `t`. -/
@@ -370,7 +370,7 @@ theorem windowedTDMDOp_def {n m r : ℕ} (x : Fin m → Fin n → ℝ) (t w : �
     (Q : Matrix (Fin (w - 1)) (Fin r) ℝ) :
     windowedTDMDOp x t w Q =
       tdmdOperator (dmdDataMatrix (windowedSnapshots x t w))
-        (dmdShiftMatrix (windowedSnapshots x t w)) Q := rfl
+        (dmdShiftMatrix (windowedSnapshots x t w)) Q := by rfl
 
 /-- When `Qᵀ * Q = 1`, `windowedTDMDOp` equals `dmdExactOperator` on the `Q`-projected window
 data and shift matrices. -/
@@ -485,12 +485,12 @@ def onlineWeight (ρ : ℝ) (q : ℕ) (j : Fin q) : ℝ :=
 
 /-- Definitional expansion of `Papers.arxiv_2301_05504.onlineWeight`. -/
 theorem onlineWeight_def (ρ : ℝ) (q : ℕ) (j : Fin q) :
-    onlineWeight ρ q j = ρ ^ (q - 1 - j.1) := rfl
+    onlineWeight ρ q j = ρ ^ (q - 1 - j.1) := by rfl
 
 /-- Coordinate evaluation of `Papers.arxiv_2301_05504.onlineWeight`. -/
 @[simp, grind =]
 theorem onlineWeight_apply (ρ : ℝ) (q : ℕ) (j : Fin q) :
-    onlineWeight ρ q j = ρ ^ (q - 1 - j.1) := rfl
+    onlineWeight ρ q j = ρ ^ (q - 1 - j.1) := by rfl
 
 /-- The most recent snapshot (`j = q - 1`) receives weight `1`. -/
 theorem onlineWeight_last (ρ : ℝ) {q : ℕ} (hq : 0 < q) :
@@ -513,7 +513,7 @@ noncomputable def onlineSqrtWeightDiag (ρ : ℝ) (q : ℕ) : Matrix (Fin q) (Fi
 
 /-- Definitional expansion of `Papers.arxiv_2301_05504.onlineSqrtWeightDiag`. -/
 theorem onlineSqrtWeightDiag_def (ρ : ℝ) (q : ℕ) :
-    onlineSqrtWeightDiag ρ q = Matrix.diagonal fun j ↦ Real.sqrt (onlineWeight ρ q j) := rfl
+    onlineSqrtWeightDiag ρ q = Matrix.diagonal fun j ↦ Real.sqrt (onlineWeight ρ q j) := by rfl
 
 /-- Squaring `onlineSqrtWeightDiag ρ q` recovers `Matrix.diagonal (onlineWeight ρ q)` when
 `0 ≤ ρ`. -/
@@ -533,7 +533,7 @@ noncomputable def onlineDMDWeightedOp {n q : ℕ} (X X' : Matrix (Fin n) (Fin q)
 /-- Definitional expansion of `Papers.arxiv_2301_05504.onlineDMDWeightedOp`. -/
 theorem onlineDMDWeightedOp_def {n q : ℕ} (X X' : Matrix (Fin n) (Fin q) ℝ) (ρ : ℝ) :
     onlineDMDWeightedOp X X' ρ =
-      dmdExactOperator (X * onlineSqrtWeightDiag ρ q) (X' * onlineSqrtWeightDiag ρ q) := rfl
+      dmdExactOperator (X * onlineSqrtWeightDiag ρ q) (X' * onlineSqrtWeightDiag ρ q) := by rfl
 
 /-- Weighted Frobenius residual identity connecting column-weighted Frobenius norm to the
 exponentially weighted sum of squared column errors. -/
@@ -588,7 +588,7 @@ noncomputable def onlineDMDInvCovStep {n : ℕ} (ρ : ℝ) (P : Matrix (Fin n) (
 /-- Definitional expansion of `Papers.arxiv_2301_05504.onlineDMDInvCovStep`. -/
 theorem onlineDMDInvCovStep_def {n : ℕ} (ρ : ℝ) (P : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
     onlineDMDInvCovStep ρ P x =
-      ρ⁻¹ • (P - (ρ + x ⬝ᵥ (P *ᵥ x))⁻¹ • Matrix.vecMulVec (P *ᵥ x) (x ᵥ* P)) := rfl
+      ρ⁻¹ • (P - (ρ + x ⬝ᵥ (P *ᵥ x))⁻¹ • Matrix.vecMulVec (P *ᵥ x) (x ᵥ* P)) := by rfl
 
 /-- When `P` is Hermitian (`Pᴴ = P`, i.e., `Pᵀ = P`), `x ᵥ* P = P *ᵥ x` in
 `onlineDMDInvCovStep`. -/
@@ -678,7 +678,7 @@ noncomputable def onlineDMDOpStep {n : ℕ} (ρ : ℝ) (A P : Matrix (Fin n) (Fi
 theorem onlineDMDOpStep_def {n : ℕ} (ρ : ℝ) (A P : Matrix (Fin n) (Fin n) ℝ)
     (x x' : Fin n → ℝ) :
     onlineDMDOpStep ρ A P x x' =
-      A + (ρ + x ⬝ᵥ (P *ᵥ x))⁻¹ • Matrix.vecMulVec (x' - A *ᵥ x) (P *ᵥ x) := rfl
+      A + (ρ + x ⬝ᵥ (P *ᵥ x))⁻¹ • Matrix.vecMulVec (x' - A *ᵥ x) (P *ᵥ x) := by rfl
 
 /-- General (possibly nonsymmetric) recursive Online DMD operator identity: when `A = B * G⁻¹`,
 `0 < ρ`, and `ρ + x ⬝ᵥ (G⁻¹ *ᵥ x) ≠ 0`, `(ρ • B + vecMulVec x' x) * (ρ • G + vecMulVec x x)⁻¹`
@@ -762,7 +762,7 @@ noncomputable def svdCumVarianceRatio {n q : ℕ} (A : Matrix (Fin n) (Fin q) �
 theorem svdCumVarianceRatio_def {n q : ℕ} (A : Matrix (Fin n) (Fin q) ℝ) (r : ℕ) :
     svdCumVarianceRatio A r =
       (∑ j ∈ Finset.univ.filter (fun j : Fin (min q n) ↦ (j : ℕ) < r),
-        ((Matrix.toEuclideanLin A).singularValues j) ^ 2) / ‖A‖ ^ 2 := rfl
+        ((Matrix.toEuclideanLin A).singularValues j) ^ 2) / ‖A‖ ^ 2 := by rfl
 
 /-- Total squared singular values of `A` equal its squared Frobenius norm `‖A‖ ^ 2`. -/
 theorem sum_sq_singularValues_eq_frobenius_sq {n q : ℕ} (A : Matrix (Fin n) (Fin q) ℝ) :

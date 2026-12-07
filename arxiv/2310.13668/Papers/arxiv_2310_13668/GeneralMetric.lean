@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christof Schötz, "Variance Inequalities for
-   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v1),
+   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v4),
    https://arxiv.org/abs/2310.13668. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 # The Variance Functional, Moment Metric, and General Bounds
 
 Formalization of the first half of Section 3 (`sec_varineq_general.tex`) of Christof Schötz,
-*Variance Inequalities for Transformed Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v1`:
+*Variance Inequalities for Transformed Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v4`:
 
 * Point-mass and identity-loss bounds (`prp:point:trivial`): `varFunctional_eq_of_ae_eq_const` and
   `varFunctional_id_ge_of_point`.

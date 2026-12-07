@@ -1,5 +1,7 @@
 # Invariant Idempotent *-Measures
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Invariant idempotent $\ast$-measures* (`arXiv:2312.05007`).
 
 ## Formalization Notes
@@ -15,7 +17,7 @@ None.
 - **Title**: *Invariant idempotent $\ast$-measures*
 - **Authors / Creators**: Nataliya Mazurenko, Khrystyna Sukhorukova, Mykhailo Zarichnyi
 - **Copyright**: Copyright © 2023 Nataliya Mazurenko, Khrystyna Sukhorukova, and Mykhailo Zarichnyi (retained under the source license).
-- **Source**: [`arXiv:2312.05007`](https://arxiv.org/abs/2312.05007) (dated `2023-12-08`, category `math.DS`; staged source in main.tex).
+- **Source**: [`arXiv:2312.05007v1`](https://arxiv.org/abs/2312.05007) (dated `2023-12-08`, category `math.DS`; staged source in main.tex).
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical URL: https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode.
 - **Disclaimer of warranties**: Per Section 5 of CC BY 4.0, the source work and this adaptation are provided as-is without warranties of any kind.
 - **Modification notice**: The Lean 4 formalization modules and accompanying documentation (`README.md`) are an AI-generated adaptation derived from the preprint cited above.

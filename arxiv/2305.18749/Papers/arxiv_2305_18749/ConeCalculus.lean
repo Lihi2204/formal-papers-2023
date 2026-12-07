@@ -54,15 +54,15 @@ M. Volle, *Around a Farkas type Lemma* (`arXiv:2305.18749v1`).
 ## Source correspondence
 
 `main.tex` (Sections 1–2, 4–5):
-* Section 1 (`\label{1.2}`, lines 1204–1210): `IsLscConvexProper` accessors and
+* Section 1 (Eq. (1.1), lines 1204–1210): `IsLscConvexProper` accessors and
   `isLscConvexProper_erealIndicator_iff`, `isLscConvexProper_coe_smul`,
   `inequalitySolutionSet_eq_iInter` through `isClosed_solutionSet`.
-* Section 2 (`\label{lem1nw}`, lines 1254–1335):
+* Section 2 (`Lemma 2.1`, lines 1254–1335):
   `pointedCone_hull_eq_convexHull_smul`, `pointedCone_hull_eq_smul_convexHull`, `lem1nw`,
   `mem_barrierCone_iff_lt_top` through `add_mem_barrierCone`, `negPolar_iUnion`,
   `negPolar_pointedCone_hull`, `sublevel_zero_fenchelConjugate_erealIndicator_eq_negPolar`,
   `fenchelConjugate_erealIndicator_add`.
-* Section 4 (`\label{4.2}`, lines 1870–1885): `fenchelConjugate_erealIndicator_pointedCone_hull`.
+* Section 4 (Eq. (4.5), lines 1870–1885): `fenchelConjugate_erealIndicator_pointedCone_hull`.
 * Section 5 (lines 2110–2115): `isLscConvexProper_zero`.
 
 ## Formalization Notes
@@ -159,7 +159,7 @@ variable {I X : Type*}
 theorem inequalitySolutionSet_eq_iInter (f_ : I → X → EReal) :
     inequalitySolutionSet f_ = ⋂ i : I, {x : X | f_ i x ≤ 0} := by
   ext x
-  simp
+  simp [mem_inequalitySolutionSet_iff]
 
 /-- If each `f_i` has convex real epigraph, `inequalitySolutionSet f_` is convex. -/
 theorem convex_inequalitySolutionSet [AddCommMonoid X] [SMul ℝ X] {f_ : I → X → EReal}
@@ -185,7 +185,7 @@ theorem isClosed_inequalitySolutionSet [TopologicalSpace X] {f_ : I → X → ER
 theorem solutionSet_eq_inter (C : Set X) (f_ : I → X → EReal) :
     solutionSet C f_ = inequalitySolutionSet f_ ∩ C := by
   ext x
-  simp [and_comm]
+  simp [mem_solutionSet_iff, mem_inequalitySolutionSet_iff, and_comm]
 
 /-- If `C` is convex and each `f_i` has convex real epigraph, `solutionSet C f_` is convex. -/
 theorem convex_solutionSet [AddCommMonoid X] [SMul ℝ X] {C : Set X} (hC : Convex ℝ C)
@@ -262,7 +262,7 @@ theorem add_mem_barrierCone {B : E →ₗ[ℝ] F →ₗ[ℝ] ℝ} {D : Set E} {y
 theorem negPolar_iUnion {ι : Sort*} (B : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (D : ι → Set E) :
     negPolar B (⋃ i, D i) = ⋂ i, negPolar B (D i) := by
   ext y
-  simp [forall_comm (α := E)]
+  simp [mem_negPolar_iff, forall_comm (α := E)]
 
 /-- Taking the pointed cone hull preserves the negative polar: `(cone D)^- = D^-`. -/
 theorem negPolar_pointedCone_hull (B : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (D : Set E) :

@@ -18,7 +18,7 @@ public import Papers.arxiv_2306_11693.SuperWExtension
 # Topological Twist, BRST Operator, and Topological $\widetilde{W}_\infty$ Algebra
 
 This module formalizes Section 4.2 (`\label{section-topological}`, compiled equations
-`(4.15)`--`(4.30)`, `arXiv:2306.11693v4`, lines 661--853) of Pavel Drozdov and Taro Kimura,
+`(4.15)`--`(4.30)`, `arXiv:2306.11693v2`, lines 661--853) of Pavel Drozdov and Taro Kimura,
 *Structure of deformed $w_{1+\infty}$ symmetry and topological generalization in Celestial CFT*
 under standard Lean axioms:
 
@@ -89,23 +89,23 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* Section 4.2 Theorem 4.2 (`\label{th-brst-operator}`, `(4.15)`--`(4.16)`, `arXiv:2306.11693v4`,
+* Section 4.2 Theorem 4.2 (`\label{th-brst-operator}`, `(4.15)`--`(4.16)`, `arXiv:2306.11693v2`,
   lines 663--680): `brstOperatorFromCurrent`, `brstOperator_eq_mode_neg_half`,
   `brstOperator_eq_zero_of_not_mem`, `brstOperator_eq_mode_neg_half_nonempty`.
 * Section 4.2 Theorem 4.3 (`\label{th-new-generators}`, `\eqref{def-topological-generators}`,
-  `(4.17)`--`(4.22)`, `arXiv:2306.11693v4`, lines 685--749):
+  `(4.17)`--`(4.22)`, `arXiv:2306.11693v2`, lines 685--749):
   `fermionicPlusMinusOPESingularTerm`, `fermionicPlusMinusOPESingular`,
   `fermionicPlusMinusOPESingularTerm_eq_expanded`, `topologicalGeneratorTerm`,
   `topologicalGeneratorSum`, `topologicalGenerator_add_regular_eq`,
   `topologicalGeneratorTerm_eq_zero_of_two_le`, `topologicalGeneratorSum_truncates_at_one`,
   `topologicalGenerator_add_regular_nonempty`, `topologicalGeneratorTerm_two_counterexample`.
 * Section 4.2 Equations `(4.23)`--`(4.25)`, `\eqref{def-topological-generators-fourier}`,
-  `\eqref{commutators-jacobi}` (`arXiv:2306.11693v4`, lines 751--809): `topologicalModeGen`,
+  `\eqref{commutators-jacobi}` (`arXiv:2306.11693v2`, lines 751--809): `topologicalModeGen`,
   `topologicalModeGen_bracket_eq_brst`, `brstSuperJacobi_sign_counterexample`,
   `SatisfiesMagoJacobiCouplings`, `satisfiesMagoJacobiCouplings_iff_ratios`,
   `satisfiesMagoJacobiCouplings_nonempty`.
 * Section 4.2 Equations `(4.26)`--`(4.30)`, `\eqref{topological1}`--`\eqref{topological3}`,
-  `\eqref{particular-const}` (`arXiv:2306.11693v4`, lines 811--852):
+  `\eqref{particular-const}` (`arXiv:2306.11693v2`, lines 811--852):
   `topologicalWSuperalgebra_relations`, `wInftyContractionCoeff`,
   `wInftyContractionCoeff_eq_neg_half_structureN_one`, `wInftyContractionCoeff_jacobi`,
   `WInftyAlgebra`, `wInftyGen`, `topologicalVGen`, `topologicalGGen`, `topologicalBRST`,
@@ -116,11 +116,11 @@ under standard Lean axioms:
 ## Formalization Notes
 
 * Section 4.2 Theorem 4.3 (`\label{th-new-generators}`, `(4.18)` and `(4.22)` vs `(4.20)`,
-  `arXiv:2306.11693v4`, lines 692--702, 718, and 738--748): evaluating the $x = p$ residue of
+  `arXiv:2306.11693v2`, lines 692--702, 718, and 738--748): evaluating the $x = p$ residue of
   `(4.20)` retains the ascending Pochhammer factor $(2 - p)_p$, which equals $1$ for
   $p \in \{0, 1\}$ but vanishes identically for all $p \ge 2$
   (`topologicalGeneratorTerm_eq_zero_of_two_le`, `topologicalGeneratorTerm_two_counterexample`).
-* Section 4.2 Equation `(4.24)` (`\eqref{commutators-jacobi}`, `arXiv:2306.11693v4`,
+* Section 4.2 Equation `(4.24)` (`\eqref{commutators-jacobi}`, `arXiv:2306.11693v2`,
   lines 767--793): in any Lie superalgebra with homological odd BRST charge $Q$, graded
   skew-symmetry on even $Q$-exact elements gives
   $[[Q, x], [Q, y]] = [Q, [[Q, x], y]] = -[Q, [y, [Q, x]]]$, so swapping $G^{q_1 -}$ and
@@ -255,7 +255,7 @@ noncomputable abbrev fermionicPlusMinusOPESingular (q₁ q₂ : ℂ) (pSet : Fin
   fermionicOPESingular q₁ q₂ pSet κ B B_tilde W_out W_tilde_out z zBar w wBar
 
 /-- Exact expansion of `fermionicPlusMinusOPESingularTerm (3 / 2 : ℂ) q p` into the explicit
-$(\bar z - \bar w)^{-p + x - 1}$ derivative formula `(4.20)` (`arXiv:2306.11693v4`,
+$(\bar z - \bar w)^{-p + x - 1}$ derivative formula `(4.20)` (`arXiv:2306.11693v2`,
 lines 712--732). -/
 theorem fermionicPlusMinusOPESingularTerm_eq_expanded (q : ℂ) (p : ℕ)
     (B B_tilde : ℕ → ℂ) {W_out W_tilde_out : ℂ → ℂ → ℂ} {z zBar w wBar : ℂ}
@@ -625,7 +625,7 @@ theorem topologicalGenerator_add_regular_nonempty :
   exact one_ne_zero
 
 /-- Counterexample at $p = 2$ refuting the untruncated $p \ge 2$ formula in Theorem 4.3
-(`(4.18)` and `(4.22)`, `arXiv:2306.11693v4`, lines 692--702 and 738--748):
+(`(4.18)` and `(4.22)`, `arXiv:2306.11693v2`, lines 692--702 and 738--748):
 for $z \ne w$, $B_{3/2, q}^{2, 2} = 1$, $\tilde B_{3/2, q}^{2, 2} = 0$, and
 $\widetilde W_2(w, v) = v^2$, the exact `topologicalGeneratorTerm` vanishes (due to
 $(2 - 2)_2 = 0$), as does the contour residue of `fermionicPlusMinusOPESingular (3 / 2) q {2}`,
@@ -755,7 +755,7 @@ theorem topologicalModeGen_bracket_eq_brst {R L : Type*} [CommRing R] [AddCommGr
 
 /-- Concrete non-abelian counterexample on $\mathfrak{sl}_2(\mathbb{Q})$ inside
 `LieSuperalgebra.oddTangentBRSTLieSuperalgebra ℚ (LieAlgebra.SpecialLinear.sl (Fin 2) ℚ)`
-refuting the missing minus sign in `(4.24)` (`\eqref{commutators-jacobi}`, `arXiv:2306.11693v4`,
+refuting the missing minus sign in `(4.24)` (`\eqref{commutators-jacobi}`, `arXiv:2306.11693v2`,
 lines 767--793): $[[Q, G_1], [Q, G_2]] = -[Q, [G_2, [Q, G_1]]] \ne +[Q, [G_2, [Q, G_1]]]$. -/
 theorem brstSuperJacobi_sign_counterexample :
     let G := LieAlgebra.SpecialLinear.sl (Fin 2) ℚ
@@ -810,7 +810,7 @@ end TopologicalSuperalgebra
 section ContractionAndCouplings
 
 /-- Coupling-constant constraints `(4.25)` of Mago--Ren--Srikumar--Volovich ensuring the
-Jacobi identity for the deformed $\widetilde{W}_{1+\infty}$ algebra (`arXiv:2306.11693v4`,
+Jacobi identity for the deformed $\widetilde{W}_{1+\infty}$ algebra (`arXiv:2306.11693v2`,
 lines 798--808). -/
 def SatisfiesMagoJacobiCouplings (κ : ℤ → ℤ → ℤ → ℂ) : Prop :=
   κ 0 1 1 * κ 0 2 2 = κ 1 1 2 * κ (-2) 2 2 ∧
@@ -827,7 +827,7 @@ theorem satisfiesMagoJacobiCouplings_def (κ : ℤ → ℤ → ℤ → ℂ) :
   rfl
 
 /-- Equivalence of `SatisfiesMagoJacobiCouplings κ` with the four printed ratio/coupling
-equations in `(4.25)` (`arXiv:2306.11693v4`, lines 798--808) whenever the denominator
+equations in `(4.25)` (`arXiv:2306.11693v2`, lines 798--808) whenever the denominator
 couplings $\kappa_{-2,2,2}, \kappa_{0,2,2}, \kappa_{-1,1,2}, \kappa_{1,1,2}$ are nonzero. -/
 theorem satisfiesMagoJacobiCouplings_iff_ratios {κ : ℤ → ℤ → ℤ → ℂ}
     (h_neg2 : κ (-2) 2 2 ≠ 0) (h_022 : κ 0 2 2 ≠ 0)
@@ -1274,7 +1274,7 @@ theorem rescaledTopologicalStructureConst_tendsto_zero_of_two_le {p : ℕ} (hp :
   rw [zero_pow hp1] at hpow
   simpa only [rescaledTopologicalStructureConst_def, zero_mul] using hpow.mul_const gHat
 
-/-- Rescaling exponent identity explaining `(4.28)`--`(4.29b)` (`arXiv:2306.11693v4`,
+/-- Rescaling exponent identity explaining `(4.28)`--`(4.29b)` (`arXiv:2306.11693v2`,
 lines 832--848): under $v_m^q \to \lambda^{q - 2} \hat V_m^q$ and
 $G_m^q \to \lambda^{q - 2} \hat G_m^q$, the $p$-th bracket channel
 $[\hat V_m^{q_1}, \hat V_n^{q_2}] \supset

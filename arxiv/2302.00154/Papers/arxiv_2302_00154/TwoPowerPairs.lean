@@ -19,7 +19,7 @@ import Mathlib.Tactic.IntervalCases
 # Gaussian-Integer Candidate-Pair Classification for Powers-of-Two Machin Formulas
 
 This module formalizes the canonical dyadic-shift normalization and Gaussian-integer candidate-pair
-classification of Section 2 (`\label{sec:powers2}`, `\label{theo:power2}`) of Gasull, Luca, and
+classification of Section 2 (Theorem 1) of Gasull, Luca, and
 Varona, *Three essays on Machin's type formulas* (`arXiv:2302.00154v2`), under standard Lean axioms
 together with `LehmerSequence.biluHanrotVoutier_ge_five` (via
 `LucasSequence.biluHanrotVoutier_defective` and
@@ -27,11 +27,11 @@ together with `LehmerSequence.biluHanrotVoutier_ge_five` (via
 `PaperLib.NumberTheory.Diophantine.TwoPowerShift`).
 
 * `exists_canonical_of_isTwoPowerShiftRat`, `canonical_pair_ne_of_ne`: canonical normalization of
-  `z ∈ ℚ ∩ (0, 1)` (`\label{sec:powers2}`, lines 239–242) and pair injectivity.
+  `z ∈ ℚ ∩ (0, 1)` (Section 2, lines 239–242) and pair injectivity.
 * `twoPowerSporadicB`, `twoPowerSporadicB_def`, `mem_twoPowerSporadicB`: sporadic set
   `{1, 2, 3, 5, 7, 11, 41, 239}`.
 * `two_power_shift_pair_cases`: candidate-pair classification across Subsections 2.2.1 (`a₁ ≥ 1`,
-  lines 315–375) and 2.2.2 (`a₁ = 0`, `\label{eq:con}`, lines 377–592, including `a₁ = a₂ = 0`).
+  lines 315–375) and 2.2.2 (`a₁ = 0`, Equation (13), lines 377–592, including `a₁ = a₂ = 0`).
 -/
 
 public section

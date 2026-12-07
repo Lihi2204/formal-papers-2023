@@ -1,5 +1,7 @@
 # A New ParaDiag Time-Parallel Time Integration Method (`arXiv:2304.12597`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Martin J. Gander and Davide Palitta, *A New ParaDiag Time-Parallel Time Integration Method* (`arXiv:2304.12597`, revised source `paper_revisionI.tex` dated 2024-03-06, published in *SIAM Journal on Scientific Computing*, DOI `10.1137/23m1568028`).
 
 All declarations sit inside `namespace Papers.arxiv_2304_12597` and are verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no custom or external axiomatized pillars.
@@ -89,7 +91,7 @@ While Theorem 3.1 (equation (3.6)) is unconditionally true, the Appendix proof (
 - **Title**: *A New ParaDiag Time-Parallel Time Integration Method*
 - **Author(s)**: Martin J. Gander, Davide Palitta
 - **Copyright**: Copyright © 2023 Martin J. Gander, Davide Palitta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.12597 (`arXiv:2304.12597`, `paper_revisionI.tex`, dated 2024-03-06); DOI: https://doi.org/10.1137/23m1568028; *SIAM Journal on Scientific Computing*
+- **Source**: https://arxiv.org/abs/2304.12597 (`arXiv:2304.12597v2`, `paper_revisionI.tex`, dated 2024-03-06); DOI: https://doi.org/10.1137/23m1568028; *SIAM Journal on Scientific Computing*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

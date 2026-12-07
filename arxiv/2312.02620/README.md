@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2312.02620v1`: On the Combinatorics of $r$-Chain Minimal and Maximal Excludants
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every definition, identity, bijection, worked example, and generating-function theorem in Subhash Chand Bhoria, Pramod Eyyunni, and Runqiao Li, *On the combinatorics of $r$-chain minimal and maximal excludants* (`main.tex`).
 
 ## Source & Attribution

@@ -21,7 +21,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 Definition of the nonlinear Duhamel fixed-point map `nonlinearDuhamelMap` on
 `WeightedFourierPair (nonlinearDecayRate ρm ρbar) T`, Lipschitz contraction estimates, and
 existence of the conjugate-symmetric fixed point `exists_inviscidFixedPointPair`
-(`arXiv:2310.06449v1`, Section 3.3).
+(`arXiv:2310.06449v2`, Section 3.3).
 -/
 
 public section

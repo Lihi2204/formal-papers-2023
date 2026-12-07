@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alberto De Marchi, "Mixed-integer linearity in nonlinear optimization: a trust region approach",
-arXiv:2310.17285 (v1), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
+arXiv:2310.17285 (v3), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
 De Marchi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,11 +18,11 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Sequences
 
 /-!
-# Global Convergence and Finite Termination of SMIL (`arXiv:2310.17285v1`)
+# Global Convergence and Finite Termination of SMIL (`arXiv:2310.17285v3`)
 
 This module formalizes the main global convergence theorem and finite $\varepsilon$-critical
 termination corollary from Section 3.2 of Alberto De Marchi, *Mixed-integer linearity in nonlinear
-optimization: a trust region approach* (`arXiv:2310.17285v1`), verified under standard Lean axioms:
+optimization: a trust region approach* (`arXiv:2310.17285v3`), verified under standard Lean axioms:
 
 - Objective lower-boundedness dichotomy along SMIL trajectories
   (`IsSMILTrajectory.tendsto_critMeasure_zero_of_bddBelow_range`,
@@ -58,7 +58,7 @@ optimization: a trust region approach* (`arXiv:2310.17285v1`), verified under st
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2310.17285v1`),
+Corresponds to `manuscript.tex` (`arXiv:2310.17285v3`),
 Section 3.2:
 - Theorem `\label{thm:convergence2critical}` (`manuscript.tex:877-891`):
   `isCritical_of_subseq_bounded_radius`, `IsSMILResetOutcome`, `isSMILOutcome_pairwise_disjoint`,

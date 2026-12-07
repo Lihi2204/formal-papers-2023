@@ -53,7 +53,7 @@ $\Xi$.
 - Target source version: `arXiv:2312.17326v1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2312_17326
 
 /-- A function `f : EuclideanSpace ℝ (Fin n) → ℝ → ℝ` is Carathéodory if `x ↦ f x ζ` is
 measurable for every `ζ : ℝ` and `ζ ↦ f x ζ` is continuous for almost every `x`. -/
-def IsCaratheodory {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : Prop :=
+@[expose] def IsCaratheodory {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : Prop :=
   (∀ ζ : ℝ, Measurable fun x ↦ f x ζ) ∧
     (∀ᵐ x ∂(volume : Measure (EuclideanSpace ℝ (Fin n))), Continuous fun ζ ↦ f x ζ)
 
@@ -116,7 +116,7 @@ theorem IsCaratheodory.aestronglyMeasurable_comp {n : ℕ}
 
 /-- Uniform linear growth bound `|a α x ζ| ≤ A * |ζ|` for a.e. `x ∈ ℝⁿ` and all `ζ : ℝ`, with
 constant `A > 0`. -/
-def HasLinearGrowthBound {n m : ℕ} (A : ℝ)
+@[expose] def HasLinearGrowthBound {n m : ℕ} (A : ℝ)
     (a : TauCeti.MultiIndex n m → EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : Prop :=
   0 < A ∧ ∀ α : TauCeti.MultiIndex n m,
     ∀ᵐ x ∂(volume : Measure (EuclideanSpace ℝ (Fin n))), ∀ ζ : ℝ, |a α x ζ| ≤ A * |ζ|
@@ -130,7 +130,7 @@ theorem hasLinearGrowthBound_def {n m : ℕ} (A : ℝ)
 
 /-- An absorption nonlinearity `g : ℝ → ℝ` is admissible if it is non-decreasing, convex, and
 continuous on `[0, ∞)` and strictly positive on `(0, ∞)`. -/
-def AdmissibleNonlinearity (g : ℝ → ℝ) : Prop :=
+@[expose] def AdmissibleNonlinearity (g : ℝ → ℝ) : Prop :=
   MonotoneOn g (Ici 0) ∧ ConvexOn ℝ (Ici 0) g ∧ ContinuousOn g (Ici 0) ∧
     ∀ ζ : ℝ, 0 < ζ → 0 < g ζ
 
@@ -200,7 +200,7 @@ end AdmissibleNonlinearity
 `∑_{|α| = m} ∂^α a_α(x, u) ≥ g(|u|)` in `ℝⁿ` if `u ∈ L¹_loc(ℝⁿ)`, `g(|u|) ∈ L¹_loc(ℝⁿ)`, and
 for every non-negative test function `φ ∈ C_0^∞(ℝⁿ)`,
 `∫ x, g |u x| * φ x ≤ ∫ x, ∑_{|α| = m} (-1)^m a_α(x, u(x)) ∂^α φ(x)`. -/
-def IsGlobalWeakSolution {n : ℕ} (m : ℕ)
+@[expose] def IsGlobalWeakSolution {n : ℕ} (m : ℕ)
     (a : TauCeti.MultiIndex n m → EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
     (g : ℝ → ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   LocallyIntegrable u volume ∧
@@ -225,7 +225,7 @@ theorem isGlobalWeakSolution_def {n : ℕ} (m : ℕ)
   Iff.rfl
 
 /-- A global weak solution is trivial if it vanishes Lebesgue-almost everywhere on `ℝⁿ`. -/
-def IsTrivialSolution {n : ℕ} (u : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def IsTrivialSolution {n : ℕ} (u : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   u =ᵐ[(volume : Measure (EuclideanSpace ℝ (Fin n)))] 0
 
 theorem isTrivialSolution_def {n : ℕ} (u : EuclideanSpace ℝ (Fin n) → ℝ) :
@@ -236,7 +236,7 @@ theorem isTrivialSolution_def {n : ℕ} (u : EuclideanSpace ℝ (Fin n) → ℝ)
 
 /-- Upper Keller–Osserman-type integral condition:
 `∫_1^∞ g^{-1/m}(ζ) ζ^{1/m - 1} dζ < ∞`. -/
-def DiniUpperCondition (m : ℕ) (g : ℝ → ℝ) : Prop :=
+@[expose] def DiniUpperCondition (m : ℕ) (g : ℝ → ℝ) : Prop :=
   IntegrableOn (fun ζ : ℝ ↦ (g ζ) ^ (-(1 : ℝ) / m) * ζ ^ ((1 : ℝ) / m - 1)) (Ioi 1) volume
 
 theorem diniUpperCondition_def (m : ℕ) (g : ℝ → ℝ) :
@@ -246,7 +246,7 @@ theorem diniUpperCondition_def (m : ℕ) (g : ℝ → ℝ) :
 
 /-- Lower Dini-type blow-up condition:
 `∫_0^1 g(r) / r^{1 + n / (n - m)} dr = ∞`. -/
-def DiniLowerBlowupCondition (m n : ℕ) (g : ℝ → ℝ) : Prop :=
+@[expose] def DiniLowerBlowupCondition (m n : ℕ) (g : ℝ → ℝ) : Prop :=
   ¬ IntegrableOn (fun r : ℝ ↦ g r / r ^ (1 + (n : ℝ) / (n - m))) (Ioc 0 1) volume
 
 theorem diniLowerBlowupCondition_def (m n : ℕ) (g : ℝ → ℝ) :
@@ -257,7 +257,7 @@ theorem diniLowerBlowupCondition_def (m n : ℕ) (g : ℝ → ℝ) :
 /-! ### Section 3: Ball Energy, Scaling Ratio, and Dyadic Descent Set -/
 
 /-- Ball energy `E(r) = ∫_{B_r} g(|u|) dx` for `r > 0`. -/
-def ballEnergy {n : ℕ} (g : ℝ → ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ) (r : ℝ) : ℝ :=
+@[expose] def ballEnergy {n : ℕ} (g : ℝ → ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ) (r : ℝ) : ℝ :=
   ∫ x in Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r, g |u x| ∂volume
 
 theorem ballEnergy_def {n : ℕ} (g : ℝ → ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ) (r : ℝ) :
@@ -331,7 +331,7 @@ theorem exists_pos_ballEnergy_of_not_trivial {n : ℕ} {g : ℝ → ℝ}
   exact le_antisymm (hall r hr) (ballEnergy_nonneg hg u r)
 
 /-- Auxiliary scaling ratio `h(ζ) = g(ζ) / ζ^{n / (n - m)}`. -/
-def auxRatio (m n : ℕ) (g : ℝ → ℝ) (ζ : ℝ) : ℝ :=
+@[expose] def auxRatio (m n : ℕ) (g : ℝ → ℝ) (ζ : ℝ) : ℝ :=
   g ζ / ζ ^ ((n : ℝ) / (n - m))
 
 theorem auxRatio_def (m n : ℕ) (g : ℝ → ℝ) (ζ : ℝ) :
@@ -339,7 +339,7 @@ theorem auxRatio_def (m n : ℕ) (g : ℝ → ℝ) (ζ : ℝ) :
   rfl
 
 /-- Dyadic lower envelope `h̃(ζ) = inf_{(ζ, 2^{n - m} ζ)} h`. -/
-def lowerEnvelopeRatio (m n : ℕ) (g : ℝ → ℝ) (ζ : ℝ) : ℝ :=
+@[expose] def lowerEnvelopeRatio (m n : ℕ) (g : ℝ → ℝ) (ζ : ℝ) : ℝ :=
   sInf (auxRatio m n g '' Ioo ζ ((2 : ℝ) ^ (n - m) * ζ))
 
 theorem lowerEnvelopeRatio_def (m n : ℕ) (g : ℝ → ℝ) (ζ : ℝ) :
@@ -348,7 +348,7 @@ theorem lowerEnvelopeRatio_def (m n : ℕ) (g : ℝ → ℝ) (ζ : ℝ) :
 
 /-- Dyadic descent index set `Ξ = {j ∈ ℕ | E(r_{j+1}) / r_{j+1}^{n-m} < E(r_j) / r_j^{n-m}}` where
 `r_j = 2^j r₀`. -/
-def descentIndices {n : ℕ} (m : ℕ) (g : ℝ → ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def descentIndices {n : ℕ} (m : ℕ) (g : ℝ → ℝ) (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (r₀ : ℝ) : Set ℕ :=
   {j : ℕ |
     ballEnergy g u ((2 : ℝ) ^ (j + 1) * r₀) / ((2 : ℝ) ^ (j + 1) * r₀) ^ (n - m) <

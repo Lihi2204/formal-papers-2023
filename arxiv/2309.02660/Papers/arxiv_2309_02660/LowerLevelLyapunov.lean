@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xu Du, Jingzhe Wang, Xiaohua Zhou, Yijie
    Mao, "A Bi-level Globalization Strategy for Non-convex Consensus ADMM and ALADIN",
-   arXiv:2309.02660, https://arxiv.org/abs/2309.02660. Public domain dedication under CC0 1.0
+   arXiv:2309.02660v1, https://arxiv.org/abs/2309.02660. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -25,55 +25,68 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Formalization of Theorem 3 and Appendix E of Xu Du,
 Jingzhe Wang, Xiaohua Zhou, and Yijie Mao, *"A Bi-level Globalization Strategy for Non-convex
-Consensus ADMM and ALADIN"* (`arXiv:2309.02660`):
+Consensus ADMM and ALADIN"* (`arXiv:2309.02660v1`):
 
-1. **Lyapunov function & positive definiteness (`\eqref{eq: lya}`)**: `lyapunovFun`, inverse
+1. **Lyapunov function & positive definiteness (Eq. (28))**: `lyapunovFun`, inverse
    positive definiteness `posDef_inv_of_posDef`, nonnegativity `lyapunovFun_nonneg`, definiteness
    characterization `lyapunovFun_eq_zero_iff`, and scalar-identity specialization
    `lyapunovFun_smul_one`.
 2. **Step-2/Step-3 midpoint identity**: `caladin_midpoint_eq`, relating the
    local primal iterate $x_i^+$ to the primal and dual midpoints $\frac{1}{2}(y + y^+)$ and
    $\frac{1}{2} B_i^{-1}(\lambda_i^+ - \lambda_i)$.
-3. **Exact unconditional Lyapunov identity (`\eqref{eq: equivalent}`–`\eqref{eq: middle2}`)**:
+3. **Exact unconditional Lyapunov identity (Eq. (45)–Eq. (48))**:
    `lyapunovFun_sub_eq`, expressing $\mathcal{L}(y^+, \lambda^+) - \mathcal{L}(y, \lambda)$ in
    terms of the inner-product sum
    $4 \sum_i \langle \lambda_i - \lambda_i^* + B_i(x_i^+ - y), x_i^+ - y^* \rangle$ and the two
    dual-balance boundary terms $-2 \langle \sum_i \lambda_i^+, y^+ - y^* \rangle$ and
    $-2 \langle \sum_i \lambda_i, y - y^* \rangle$.
-4. **Repaired Theorem 3**: gradient monotonicity lemmas `convexOn_grad_mono`
-   and `strongConvexOn_grad_mono`, inductive dual-balance preservation
+4. **Repaired Theorem 3 (smooth and non-smooth)**: gradient and Clarke subgradient monotonicity
+   lemmas (`convexOn_grad_mono`, `strongConvexOn_grad_mono`, `convexOn_clarkeGradSet_mono`,
+   `strongConvexOn_clarkeGradSet_mono`), inductive dual-balance preservation
    `sum_consensusDualCaladin_zero_beta` for $\beta = 0$, monotone Lyapunov decrease
-   `theorem_lyapunov_nonincreasing` for convex proximal subproblems, and strict descent
-   `theorem_lyapunov_strict_decrease_of_strongConvex` for strongly convex subproblems.
+   (`theorem_lyapunov_nonincreasing`, `theorem_lyapunov_nonincreasing_nonsmooth`), and quantitative
+   strong-convexity descent (`theorem_lyapunov_strict_decrease_of_strongConvex`,
+   `theorem_lyapunov_strict_decrease_of_strongConvex_nonsmooth`,
+   `theorem_lyapunov_strict_decrease_of_strongConvex_of_isMinOn`).
 
 ## Main declarations
 
 - `lyapunovFun`, `posDef_inv_of_posDef`, `lyapunovFun_nonneg`, `lyapunovFun_eq_zero_iff`,
   `lyapunovFun_smul_one`.
 - `caladin_midpoint_eq`, `lyapunovFun_sub_eq`.
-- `convexOn_grad_mono`, `strongConvexOn_grad_mono`, `sum_consensusDualCaladin_zero_beta`,
-  `theorem_lyapunov_nonincreasing`, `theorem_lyapunov_strict_decrease_of_strongConvex`.
+- `convexOn_grad_mono`, `strongConvexOn_grad_mono`, `convexOn_clarkeGradSet_mono`,
+  `strongConvexOn_clarkeGradSet_mono`, `neg_add_mulVecLp_mem_clarkeGradSet_of_isMinOn`,
+  `sum_consensusDualCaladin_zero_beta`, `theorem_lyapunov_nonincreasing`,
+  `theorem_lyapunov_strict_decrease_of_strongConvex`, `theorem_lyapunov_nonincreasing_nonsmooth`,
+  `theorem_lyapunov_strict_decrease_of_strongConvex_nonsmooth`,
+  `theorem_lyapunov_strict_decrease_of_strongConvex_of_isMinOn`.
 
 ## Source correspondence
 
-- `\label{the: lya}`, `\eqref{eq: lya}`: `lyapunovFun`, `lyapunovFun_nonneg`,
+- Theorem 3, Eq. (28): `lyapunovFun`, `lyapunovFun_nonneg`,
   `lyapunovFun_eq_zero_iff`, `theorem_lyapunov_nonincreasing`,
-  `theorem_lyapunov_strict_decrease_of_strongConvex`.
-- `\label{app: lya}`, `\eqref{eq: equivalent}`, `\eqref{eq: middle}`, `\eqref{eq: middle2}`:
+  `theorem_lyapunov_strict_decrease_of_strongConvex`, `theorem_lyapunov_nonincreasing_nonsmooth`,
+  `theorem_lyapunov_strict_decrease_of_strongConvex_nonsmooth`,
+  `theorem_lyapunov_strict_decrease_of_strongConvex_of_isMinOn`.
+- Appendix E, Eq. (45), Eq. (46), Eq. (48):
   `caladin_midpoint_eq`, `lyapunovFun_sub_eq`.
 
 ## Formalization Notes
 
 Theorem 3 and Appendix E omit the explicit hypotheses
 $\beta = 0$, $\sum_{i=1}^N \lambda_i = 0$, and exact local subproblem stationarity
-$\nabla F_i^z(x_i^+) + \lambda_i + B_i(x_i^+ - y) = 0$ (whereas Algorithm 1 Step 1 uses the
-linearized update at $y$). `lyapunovFun_sub_eq` isolates the exact unconditional identity, and
-`theorem_lyapunov_nonincreasing` / `theorem_lyapunov_strict_decrease_of_strongConvex` prove the
-repaired statements under these explicit hypotheses (see `Errata.lean` for counterexamples when
-these hypotheses are omitted).
+(whereas Algorithm 1 Step 1 uses the linearized update at $y$; convexity/strong convexity of
+$F_i^z$ is the standing assumption of Problem Eq. (7) from Section 2.2 and Section 4.1).
+`lyapunovFun_sub_eq` isolates the exact unconditional identity, `theorem_lyapunov_nonincreasing` /
+`theorem_lyapunov_strict_decrease_of_strongConvex` prove the smooth repaired statements, and
+`theorem_lyapunov_nonincreasing_nonsmooth` /
+`theorem_lyapunov_strict_decrease_of_strongConvex_nonsmooth` /
+`theorem_lyapunov_strict_decrease_of_strongConvex_of_isMinOn` prove the full non-smooth versions
+without differentiability via Clarke/convex subdifferentials (see `Errata.lean` for counterexamples
+when $\beta = 0$, $\sum_i \lambda_i = 0$, or exact local stationarity is omitted).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_02660
 
@@ -124,7 +137,7 @@ section LyapunovProps
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
 
-/-- Lower-level Lyapunov function `\eqref{eq: lya}`:
+/-- Lower-level Lyapunov function Eq. (28):
 $\mathcal{L}(y, \lambda) = \sum_{i \in \iota} \|y - y^*\|_{B_i}^2 +
 \sum_{i \in \iota} \|\lambda_i - \lambda_i^*\|_{B_i^{-1}}^2$. -/
 noncomputable def lyapunovFun (B : ι → Matrix κ κ ℝ) (yStar : EuclideanSpace ℝ κ)
@@ -136,7 +149,7 @@ lemma lyapunovFun_def (B : ι → Matrix κ κ ℝ) (yStar : EuclideanSpace ℝ 
     (lamStar : ι → EuclideanSpace ℝ κ) (y : EuclideanSpace ℝ κ)
     (lam : ι → EuclideanSpace ℝ κ) :
     lyapunovFun B yStar lamStar y lam =
-      ∑ i : ι, quadForm (B i) (y - yStar) + ∑ i : ι, quadForm (B i)⁻¹ (lam i - lamStar i) := rfl
+      ∑ i : ι, quadForm (B i) (y - yStar) + ∑ i : ι, quadForm (B i)⁻¹ (lam i - lamStar i) := by rfl
 
 @[simp, grind =] lemma lyapunovFun_self (B : ι → Matrix κ κ ℝ) (yStar : EuclideanSpace ℝ κ)
     (lamStar : ι → EuclideanSpace ℝ κ) :
@@ -209,7 +222,7 @@ section Midpoint
 
 variable {ι κ : Type*} [Fintype κ] [DecidableEq κ]
 
-/-- Step-2/Step-3 midpoint identity from Appendix E (`\label{app: lya}`, line 1194): when
+/-- Step-2/Step-3 midpoint identity from Appendix E (`TAC.tex:1194`): when
 `g = approxSubgrad B y xPlus lam`, `lamPlus = consensusDualCaladin B g xPlus yPlus`, and
 `(B i).PosDef`, we have $2 x_i^+ = B_i^{-1}(\lambda_i^+ - \lambda_i) + (y + y^+)$ and
 $\lambda_i + B_i(x_i^+ - y) = \frac{1}{2}(\lambda_i + \lambda_i^+) + \frac{1}{2} B_i(y^+ - y)$.
@@ -266,7 +279,7 @@ section ExactDiff
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
 
 /-- Exact unconditional one-step Lyapunov difference identity (Appendix E,
-`\eqref{eq: equivalent}`–`\eqref{eq: middle2}`): for positive definite $B_i$,
+Eq. (45)–Eq. (48)): for positive definite $B_i$,
 $g = \mathrm{approxSubgrad}(B, y, x^+, \lambda)$,
 $\lambda^+ = \mathrm{consensusDualCaladin}(B, g, x^+, y^+)$, and $\sum_i \lambda_i^* = 0$,
 $$\mathcal{L}(y^+, \lambda^+) - \mathcal{L}(y, \lambda) =
@@ -476,7 +489,7 @@ section MainTheorem3
 variable {ι κ : Type*} [Fintype ι] [Nonempty ι] [Fintype κ] [DecidableEq κ]
 
 /-- Inductive preservation of dual balance $\sum_{i \in \iota} \lambda_i^+ = 0$ in the consensus
-QP step (`\eqref{eq: y_ALADIN}`) when $\beta = 0$. -/
+QP step (Eq. (16)) when $\beta = 0$. -/
 theorem sum_consensusDualCaladin_zero_beta {B : ι → Matrix κ κ ℝ} (hB : ∀ i, (B i).PosDef)
     (g : ι → EuclideanSpace ℝ κ) (y : EuclideanSpace ℝ κ) (xPlus : ι → EuclideanSpace ℝ κ) :
     ∑ i : ι, consensusDualCaladin B g xPlus (consensusStepCaladin B g 0 y xPlus) i = 0 := by
@@ -488,7 +501,7 @@ $\beta = 0$, dual balance $\sum_i \lambda_i = 0$, lower-level KKT optimality
 `IsLowerLevelKKT f z γ yStar lamStar`, exact local subproblem stationarity
 $\nabla F_i^z(x_i^+) + \lambda_i + B_i(x_i^+ - y) = 0$, and convexity of each $F_i^z$:
 1. Dual balance is preserved inductively: $\sum_i \lambda_i^+ = 0$.
-2. The Lyapunov function `\eqref{eq: lya}` is nonincreasing:
+2. The Lyapunov function Eq. (28) is nonincreasing:
    $\mathcal{L}(y^+, \lambda^+) \le \mathcal{L}(y, \lambda)$. -/
 theorem theorem_lyapunov_nonincreasing {f : ι → EuclideanSpace ℝ κ → ℝ}
     {z : EuclideanSpace ℝ κ} {γ : ℝ} {B : ι → Matrix κ κ ℝ}
@@ -508,7 +521,8 @@ theorem theorem_lyapunov_nonincreasing {f : ι → EuclideanSpace ℝ κ → ℝ
     rw [hlamPlus, hyPlus]
     exact sum_consensusDualCaladin_zero_beta hB g y xPlus
   refine ⟨hlamPlus_sum, ?_⟩
-  have hlyap := lyapunovFun_sub_eq hB yStar hkkt.2.2 hg hlamPlus
+  have hkkt' := isLowerLevelKKT_iff.mp hkkt
+  have hlyap := lyapunovFun_sub_eq hB yStar hkkt'.2.2 hg hlamPlus
   simp only [hlamPlus_sum, hlam, inner_zero_left, mul_zero, sub_zero] at hlyap
   have hnonpos : 4 * ∑ i : ι,
       ⟪lam i - lamStar i + mulVecLp (B i) (xPlus i - y), xPlus i - yStar⟫_ℝ ≤ 0 := by
@@ -522,16 +536,16 @@ theorem theorem_lyapunov_nonincreasing {f : ι → EuclideanSpace ℝ κ → ℝ
               -(∇ (proxObj (f i) z γ) (xPlus i) - ∇ (proxObj (f i) z γ) yStar) =
             (∇ (proxObj (f i) z γ) (xPlus i) + lam i + mulVecLp (B i) (xPlus i - y)) -
               (∇ (proxObj (f i) z γ) yStar + lamStar i) by module,
-          hstat i, hkkt.2.1 i, sub_self]
+          hstat i, hkkt'.2.1 i, sub_self]
       rw [hvec, inner_neg_left, neg_nonpos]
       exact convexOn_grad_mono (hconv i) (xPlus i) yStar (differentiableAt_proxObj γ (hdiff i))
-        (differentiableAt_proxObj γ (hkkt.1 i))
+        (differentiableAt_proxObj γ (hkkt'.1 i))
     linarith
   linarith
 
 /-- **Repaired Theorem 3 (strongly convex case)**: when each $F_i^z$ is
 $\mu_i$-strongly convex ($\mu_i \ge 0$), under the same hypotheses as
-`theorem_lyapunov_nonincreasing`, the Lyapunov function `\eqref{eq: lya}` satisfies the
+`theorem_lyapunov_nonincreasing`, the Lyapunov function Eq. (28) satisfies the
 quantitative decrease bound
 $$\mathcal{L}(y^+, \lambda^+) - \mathcal{L}(y, \lambda) \le
 -4 \sum_{i \in \iota} \mu_i \|x_i^+ - y^*\|^2.$$ -/
@@ -555,7 +569,8 @@ theorem theorem_lyapunov_strict_decrease_of_strongConvex {f : ι → EuclideanSp
   have hlamPlus_sum : ∑ i : ι, lamPlus i = 0 := by
     rw [hlamPlus, hyPlus]
     exact sum_consensusDualCaladin_zero_beta hB g y xPlus
-  have hlyap := lyapunovFun_sub_eq hB yStar hkkt.2.2 hg hlamPlus
+  have hkkt' := isLowerLevelKKT_iff.mp hkkt
+  have hlyap := lyapunovFun_sub_eq hB yStar hkkt'.2.2 hg hlamPlus
   simp only [hlamPlus_sum, hlam, inner_zero_left, mul_zero, sub_zero] at hlyap
   have hbound : ∑ i : ι, μ i * ‖xPlus i - yStar‖ ^ 2 ≤
       -∑ i : ι, ⟪lam i - lamStar i + mulVecLp (B i) (xPlus i - y), xPlus i - yStar⟫_ℝ := by
@@ -568,10 +583,10 @@ theorem theorem_lyapunov_strict_decrease_of_strongConvex {f : ι → EuclideanSp
             -(∇ (proxObj (f i) z γ) (xPlus i) - ∇ (proxObj (f i) z γ) yStar) =
           (∇ (proxObj (f i) z γ) (xPlus i) + lam i + mulVecLp (B i) (xPlus i - y)) -
             (∇ (proxObj (f i) z γ) yStar + lamStar i) by module,
-        hstat i, hkkt.2.1 i, sub_self]
+        hstat i, hkkt'.2.1 i, sub_self]
     rw [hvec, inner_neg_left, neg_neg]
     exact strongConvexOn_grad_mono (hsc i) (xPlus i) yStar
-      (differentiableAt_proxObj γ (hdiff i)) (differentiableAt_proxObj γ (hkkt.1 i))
+      (differentiableAt_proxObj γ (hdiff i)) (differentiableAt_proxObj γ (hkkt'.1 i))
   have hdec : lyapunovFun B yStar lamStar yPlus lamPlus - lyapunovFun B yStar lamStar y lam ≤
       -4 * ∑ i : ι, μ i * ‖xPlus i - yStar‖ ^ 2 := by
     linarith
@@ -580,6 +595,275 @@ theorem theorem_lyapunov_strict_decrease_of_strongConvex {f : ι → EuclideanSp
   exact ⟨hlamPlus_sum, hdec, by linarith⟩
 
 end MainTheorem3
+
+section NonsmoothTheorem3
+
+section NonsmoothSubgrad
+
+variable {κ : Type*} [Fintype κ]
+
+private lemma nonneg_of_forall_Ioo_linear_add_sq {a b : ℝ}
+    (h : ∀ t ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ a * t + b * t ^ 2) : 0 ≤ a := by
+  by_contra ha
+  push Not at ha
+  have hna : 0 < -a := by linarith
+  have hden : 0 < 2 * (|b| + 1) := by positivity
+  set t : ℝ := min (1 / 2) ((-a) / (2 * (|b| + 1)))
+  have ht_pos : 0 < t := lt_min (by norm_num) (div_pos hna hden)
+  have ht_lt1 : t < 1 := lt_of_le_of_lt (min_le_left _ _) (by norm_num)
+  have hbound := h t ⟨ht_pos, ht_lt1⟩
+  have ht_le : t ≤ (-a) / (2 * (|b| + 1)) := min_le_right _ _
+  have hbt : b * t ≤ (-a) / 2 := by
+    have h1 : b * t ≤ |b| * t := mul_le_mul_of_nonneg_right (le_abs_self b) ht_pos.le
+    have h2 : |b| * t ≤ (|b| + 1) * ((-a) / (2 * (|b| + 1))) := by
+      have hpos : (0 : ℝ) ≤ |b| + 1 := by positivity
+      have hstep1 : |b| * t ≤ (|b| + 1) * t :=
+        mul_le_mul_of_nonneg_right (by linarith) ht_pos.le
+      exact hstep1.trans (mul_le_mul_of_nonneg_left ht_le hpos)
+    have h3 : (|b| + 1) * ((-a) / (2 * (|b| + 1))) = (-a) / 2 := by
+      have hne : |b| + 1 ≠ 0 := by positivity
+      field_simp
+    linarith
+  have hneg : a + b * t < 0 := by linarith
+  have hmul : (a + b * t) * t < 0 := mul_neg_of_neg_of_pos hneg ht_pos
+  nlinarith
+
+/-- Clarke subgradient monotonicity for continuous convex functions on `Set.univ` (without
+differentiability): $0 \le \langle v - w, a - b \rangle$ for $v \in \partial_C \varphi(a)$ and
+$w \in \partial_C \varphi(b)$. -/
+theorem convexOn_clarkeGradSet_mono {φ : EuclideanSpace ℝ κ → ℝ}
+    (hconv : ConvexOn ℝ Set.univ φ) (hcont : Continuous φ)
+    {a b v w : EuclideanSpace ℝ κ}
+    (hv : v ∈ NonsmoothOptimization.clarkeGradSet φ a)
+    (hw : w ∈ NonsmoothOptimization.clarkeGradSet φ b) :
+    0 ≤ ⟪v - w, a - b⟫_ℝ := by
+  have h1 : φ a + ⟪v, b - a⟫_ℝ ≤ φ b := by
+    rw [NonsmoothOptimization.clarkeGradSet_eq_subdifferential_of_convexOn hconv hcont.continuousAt,
+      ← TauCeti.strongSubdifferential_zero] at hv
+    simpa only [EReal.toReal_coe, zero_div, zero_mul, add_zero] using
+      TauCeti.toReal_add_le_toReal_of_mem_strongSubdifferential hv (y := b) (EReal.coe_ne_top _)
+  have h2 : φ b + ⟪w, a - b⟫_ℝ ≤ φ a := by
+    rw [NonsmoothOptimization.clarkeGradSet_eq_subdifferential_of_convexOn hconv hcont.continuousAt,
+      ← TauCeti.strongSubdifferential_zero] at hw
+    simpa only [EReal.toReal_coe, zero_div, zero_mul, add_zero] using
+      TauCeti.toReal_add_le_toReal_of_mem_strongSubdifferential hw (y := a) (EReal.coe_ne_top _)
+  have hinner : ⟪v - w, a - b⟫_ℝ = -(⟪v, b - a⟫_ℝ + ⟪w, a - b⟫_ℝ) := by
+    rw [show b - a = -(a - b) by abel, inner_neg_right, inner_sub_left]; ring
+  linarith
+
+/-- Strong Clarke subgradient monotonicity for continuous `μ`-strongly convex functions on
+`Set.univ` (without differentiability): $\mu \|a - b\|^2 \le \langle v - w, a - b \rangle$. -/
+theorem strongConvexOn_clarkeGradSet_mono {φ : EuclideanSpace ℝ κ → ℝ} {μ : ℝ}
+    (hsc : StrongConvexOn Set.univ μ φ) (hcont : Continuous φ)
+    {a b v w : EuclideanSpace ℝ κ}
+    (hv : v ∈ NonsmoothOptimization.clarkeGradSet φ a)
+    (hw : w ∈ NonsmoothOptimization.clarkeGradSet φ b) :
+    μ * ‖a - b‖ ^ 2 ≤ ⟪v - w, a - b⟫_ℝ := by
+  have hwc : NonsmoothOptimization.IsWeaklyConvex (-μ) φ := by
+    rw [NonsmoothOptimization.isWeaklyConvex_iff]
+    have hconv := strongConvexOn_iff_convex.mp hsc
+    convert hconv using 1
+    ext x; ring
+  have h1 := hwc.subgradient_le hcont hv b
+  have h2 := hwc.subgradient_le hcont hw a
+  rw [norm_sub_rev] at h1
+  have hinner : ⟪v - w, a - b⟫_ℝ = -(⟪v, b - a⟫_ℝ + ⟪w, a - b⟫_ℝ) := by
+    rw [show b - a = -(a - b) by abel, inner_neg_right, inner_sub_left]; ring
+  linarith
+
+/-- First-order subgradient optimality of an exact global minimizer $x^+$ of the convex local
+proximal subproblem $w \mapsto F^z(w) + \langle \lambda, w \rangle + \frac{1}{2}\|w - y\|_B^2$
+without differentiability: $-(\lambda + B(x^+ - y)) \in \partial_C F^z(x^+)$. -/
+theorem neg_add_mulVecLp_mem_clarkeGradSet_of_isMinOn {f : EuclideanSpace ℝ κ → ℝ}
+    {z y xPlus lam : EuclideanSpace ℝ κ} {γ : ℝ} {B : Matrix κ κ ℝ}
+    (hB : B.IsSymm) (hconv : ConvexOn ℝ Set.univ (proxObj f z γ))
+    (hcont : ContinuousAt f xPlus)
+    (hmin : IsMinOn (fun w : EuclideanSpace ℝ κ ↦
+        proxObj f z γ w + ⟪lam, w⟫_ℝ + (1 / 2 : ℝ) * quadForm B (w - y))
+      Set.univ xPlus) :
+    -(lam + mulVecLp B (xPlus - y)) ∈
+      NonsmoothOptimization.clarkeGradSet (proxObj f z γ) xPlus := by
+  have hcont_prox : ContinuousAt (proxObj f z γ) xPlus := by
+    have heq : proxObj f z γ = fun w ↦ f w + (γ / 2) * ‖w - z‖ ^ 2 := by
+      ext w; exact proxObj_def f z γ w
+    rw [heq]
+    exact hcont.add (continuousAt_const.mul ((continuousAt_id.sub continuousAt_const).norm.pow 2))
+  rw [NonsmoothOptimization.clarkeGradSet_eq_subdifferential_of_convexOn hconv hcont_prox,
+    ← TauCeti.strongSubdifferential_zero, TauCeti.mem_strongSubdifferential_iff]
+  refine ⟨EReal.coe_ne_bot _, EReal.coe_ne_top _, fun w ↦ ?_⟩
+  simp only [zero_div, zero_mul, add_zero, ← EReal.coe_add, EReal.coe_le_coe_iff]
+  have hineq : 0 ≤ proxObj f z γ w - proxObj f z γ xPlus +
+      ⟪lam + mulVecLp B (xPlus - y), w - xPlus⟫_ℝ := by
+    refine nonneg_of_forall_Ioo_linear_add_sq (b := (1 / 2 : ℝ) * quadForm B (w - xPlus))
+      fun t ht ↦ ?_
+    set wt : EuclideanSpace ℝ κ := (1 - t) • xPlus + t • w
+    have hopt : proxObj f z γ xPlus + ⟪lam, xPlus⟫_ℝ + (1 / 2 : ℝ) * quadForm B (xPlus - y) ≤
+        proxObj f z γ wt + ⟪lam, wt⟫_ℝ + (1 / 2 : ℝ) * quadForm B (wt - y) :=
+      hmin (Set.mem_univ wt)
+    have hconv_t : proxObj f z γ wt ≤ (1 - t) * proxObj f z γ xPlus + t * proxObj f z γ w := by
+      simpa only [smul_eq_mul] using
+        hconv.2 (Set.mem_univ xPlus) (Set.mem_univ w)
+          (show (0 : ℝ) ≤ 1 - t by linarith [ht.2]) ht.1.le (by ring)
+    have hwt_sub : wt - y = (xPlus - y) + t • (w - xPlus) := by
+      simp only [wt]; module
+    have hquad_smul : quadForm B (t • (w - xPlus)) = t ^ 2 * quadForm B (w - xPlus) := by
+      rw [quadForm_eq_inner, mulVecLp_smul, real_inner_smul_left, real_inner_smul_right,
+        ← quadForm_eq_inner]
+      ring
+    have hquad : quadForm B (wt - y) =
+        quadForm B (xPlus - y) + 2 * t * ⟪xPlus - y, mulVecLp B (w - xPlus)⟫_ℝ +
+          t ^ 2 * quadForm B (w - xPlus) := by
+      rw [hwt_sub, quadForm_add_eq hB, mulVecLp_smul, real_inner_smul_right, hquad_smul]
+      ring
+    have hinner_B : ⟪xPlus - y, mulVecLp B (w - xPlus)⟫_ℝ =
+        ⟪mulVecLp B (xPlus - y), w - xPlus⟫_ℝ := by
+      rw [inner_mulVecLp_comm hB, real_inner_comm]
+    have hlam_t : ⟪lam, wt⟫_ℝ = ⟪lam, xPlus⟫_ℝ + t * ⟪lam, w - xPlus⟫_ℝ := by
+      have hwt2 : wt = xPlus + t • (w - xPlus) := by simp only [wt]; module
+      rw [hwt2, inner_add_right, real_inner_smul_right]
+    rw [hquad, hinner_B, hlam_t] at hopt
+    rw [inner_add_left]
+    linarith
+  rw [inner_neg_left]
+  linarith
+
+end NonsmoothSubgrad
+
+section NonsmoothMain
+
+variable {ι κ : Type*} [Fintype ι] [Nonempty ι] [Fintype κ] [DecidableEq κ]
+
+/-- **Non-smooth Repaired Theorem 3 (convex case)**: without requiring differentiability of $f_i$,
+under positive definite $B_i$, $\beta = 0$, dual balance $\sum_i \lambda_i = 0$, non-smooth Clarke
+lower-level KKT optimality `IsLowerLevelKKTClarke f z γ yStar lamStar`, exact local subproblem
+subgradient stationarity $-(\lambda_i + B_i(x_i^+ - y)) \in \partial_C F_i^z(x_i^+)$, and
+continuous convex $F_i^z$:
+1. Dual balance is preserved inductively: $\sum_i \lambda_i^+ = 0$.
+2. The Lyapunov function Eq. (28) is nonincreasing:
+   $\mathcal{L}(y^+, \lambda^+) \le \mathcal{L}(y, \lambda)$. -/
+theorem theorem_lyapunov_nonincreasing_nonsmooth {f : ι → EuclideanSpace ℝ κ → ℝ}
+    {z : EuclideanSpace ℝ κ} {γ : ℝ} {B : ι → Matrix κ κ ℝ}
+    {yStar y yPlus : EuclideanSpace ℝ κ} {lamStar lam xPlus g lamPlus : ι → EuclideanSpace ℝ κ}
+    (hB : ∀ i, (B i).PosDef)
+    (hlam : ∑ i : ι, lam i = 0)
+    (hkkt : IsLowerLevelKKTClarke f z γ yStar lamStar)
+    (hg : g = approxSubgrad B y xPlus lam)
+    (hyPlus : yPlus = consensusStepCaladin B g 0 y xPlus)
+    (hlamPlus : lamPlus = consensusDualCaladin B g xPlus yPlus)
+    (hcont : ∀ i, Continuous (f i))
+    (hsub : ∀ i, -(lam i + mulVecLp (B i) (xPlus i - y)) ∈
+      NonsmoothOptimization.clarkeGradSet (proxObj (f i) z γ) (xPlus i))
+    (hconv : ∀ i, ConvexOn ℝ Set.univ (proxObj (f i) z γ)) :
+    ∑ i : ι, lamPlus i = 0 ∧
+      lyapunovFun B yStar lamStar yPlus lamPlus ≤ lyapunovFun B yStar lamStar y lam := by
+  have hlamPlus_sum : ∑ i : ι, lamPlus i = 0 := by
+    rw [hlamPlus, hyPlus]
+    exact sum_consensusDualCaladin_zero_beta hB g y xPlus
+  refine ⟨hlamPlus_sum, ?_⟩
+  have hkkt' := isLowerLevelKKTClarke_iff.mp hkkt
+  have hlyap := lyapunovFun_sub_eq hB yStar hkkt'.2 hg hlamPlus
+  simp only [hlamPlus_sum, hlam, inner_zero_left, mul_zero, sub_zero] at hlyap
+  have hcont_prox : ∀ i, Continuous (proxObj (f i) z γ) := fun i ↦ by
+    have heq : proxObj (f i) z γ = fun w ↦ f i w + (γ / 2) * ‖w - z‖ ^ 2 := by
+      ext w; exact proxObj_def (f i) z γ w
+    rw [heq]
+    exact (hcont i).add (continuous_const.mul ((continuous_id.sub continuous_const).norm.pow 2))
+  have hnonpos : 4 * ∑ i : ι,
+      ⟪lam i - lamStar i + mulVecLp (B i) (xPlus i - y), xPlus i - yStar⟫_ℝ ≤ 0 := by
+    have hsum_nonpos : ∑ i : ι,
+        ⟪lam i - lamStar i + mulVecLp (B i) (xPlus i - y), xPlus i - yStar⟫_ℝ ≤ 0 := by
+      refine Finset.sum_nonpos fun i _ ↦ ?_
+      have hvec : lam i - lamStar i + mulVecLp (B i) (xPlus i - y) =
+          -(-(lam i + mulVecLp (B i) (xPlus i - y)) - (-lamStar i)) := by module
+      rw [hvec, inner_neg_left, neg_nonpos]
+      exact convexOn_clarkeGradSet_mono (hconv i) (hcont_prox i) (hsub i) (hkkt'.1 i)
+    linarith
+  linarith
+
+/-- **Non-smooth Repaired Theorem 3 (strongly convex case)**: without requiring differentiability
+of $f_i$, when each $F_i^z$ is continuous and $\mu_i$-strongly convex ($\mu_i \ge 0$), under
+$\beta = 0$, dual balance $\sum_i \lambda_i = 0$, `IsLowerLevelKKTClarke f z γ yStar lamStar`, and
+exact local subproblem subgradient stationarity, the Lyapunov function Eq. (28) satisfies
+$\mathcal{L}(y^+, \lambda^+) - \mathcal{L}(y, \lambda) \le -4 \sum_i \mu_i \|x_i^+ - y^*\|^2$.
+-/
+theorem theorem_lyapunov_strict_decrease_of_strongConvex_nonsmooth
+    {f : ι → EuclideanSpace ℝ κ → ℝ} {z : EuclideanSpace ℝ κ} {γ : ℝ}
+    {B : ι → Matrix κ κ ℝ} {μ : ι → ℝ} {yStar y yPlus : EuclideanSpace ℝ κ}
+    {lamStar lam xPlus g lamPlus : ι → EuclideanSpace ℝ κ}
+    (hB : ∀ i, (B i).PosDef)
+    (hlam : ∑ i : ι, lam i = 0)
+    (hkkt : IsLowerLevelKKTClarke f z γ yStar lamStar)
+    (hg : g = approxSubgrad B y xPlus lam)
+    (hyPlus : yPlus = consensusStepCaladin B g 0 y xPlus)
+    (hlamPlus : lamPlus = consensusDualCaladin B g xPlus yPlus)
+    (hcont : ∀ i, Continuous (f i))
+    (hsub : ∀ i, -(lam i + mulVecLp (B i) (xPlus i - y)) ∈
+      NonsmoothOptimization.clarkeGradSet (proxObj (f i) z γ) (xPlus i))
+    (hsc : ∀ i, StrongConvexOn Set.univ (μ i) (proxObj (f i) z γ))
+    (hμ : ∀ i, 0 ≤ μ i) :
+    ∑ i : ι, lamPlus i = 0 ∧
+      lyapunovFun B yStar lamStar yPlus lamPlus - lyapunovFun B yStar lamStar y lam ≤
+        -4 * ∑ i : ι, μ i * ‖xPlus i - yStar‖ ^ 2 ∧
+      lyapunovFun B yStar lamStar yPlus lamPlus ≤ lyapunovFun B yStar lamStar y lam := by
+  have hlamPlus_sum : ∑ i : ι, lamPlus i = 0 := by
+    rw [hlamPlus, hyPlus]
+    exact sum_consensusDualCaladin_zero_beta hB g y xPlus
+  have hkkt' := isLowerLevelKKTClarke_iff.mp hkkt
+  have hlyap := lyapunovFun_sub_eq hB yStar hkkt'.2 hg hlamPlus
+  simp only [hlamPlus_sum, hlam, inner_zero_left, mul_zero, sub_zero] at hlyap
+  have hcont_prox : ∀ i, Continuous (proxObj (f i) z γ) := fun i ↦ by
+    have heq : proxObj (f i) z γ = fun w ↦ f i w + (γ / 2) * ‖w - z‖ ^ 2 := by
+      ext w; exact proxObj_def (f i) z γ w
+    rw [heq]
+    exact (hcont i).add (continuous_const.mul ((continuous_id.sub continuous_const).norm.pow 2))
+  have hbound : ∑ i : ι, μ i * ‖xPlus i - yStar‖ ^ 2 ≤
+      -∑ i : ι, ⟪lam i - lamStar i + mulVecLp (B i) (xPlus i - y), xPlus i - yStar⟫_ℝ := by
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    have hvec : lam i - lamStar i + mulVecLp (B i) (xPlus i - y) =
+        -(-(lam i + mulVecLp (B i) (xPlus i - y)) - (-lamStar i)) := by module
+    rw [hvec, inner_neg_left, neg_neg]
+    exact strongConvexOn_clarkeGradSet_mono (hsc i) (hcont_prox i) (hsub i) (hkkt'.1 i)
+  have hdec : lyapunovFun B yStar lamStar yPlus lamPlus - lyapunovFun B yStar lamStar y lam ≤
+      -4 * ∑ i : ι, μ i * ‖xPlus i - yStar‖ ^ 2 := by
+    linarith
+  have hnn : 0 ≤ ∑ i : ι, μ i * ‖xPlus i - yStar‖ ^ 2 :=
+    Finset.sum_nonneg fun i _ ↦ mul_nonneg (hμ i) (sq_nonneg _)
+  exact ⟨hlamPlus_sum, hdec, by linarith⟩
+
+/-- **Non-smooth Repaired Theorem 3 directly from exact local proximal minimization**:
+when each $x_i^+$ minimizes the exact proximal local subproblem
+$w \mapsto F_i^z(w) + \langle \lambda_i, w \rangle + \frac{1}{2}\|w - y\|_{B_i}^2$ over
+`Set.univ`, no differentiability or explicit subgradient-selection hypothesis is required. -/
+theorem theorem_lyapunov_strict_decrease_of_strongConvex_of_isMinOn
+    {f : ι → EuclideanSpace ℝ κ → ℝ} {z : EuclideanSpace ℝ κ} {γ : ℝ}
+    {B : ι → Matrix κ κ ℝ} {μ : ι → ℝ} {yStar y yPlus : EuclideanSpace ℝ κ}
+    {lamStar lam xPlus g lamPlus : ι → EuclideanSpace ℝ κ}
+    (hB : ∀ i, (B i).PosDef)
+    (hlam : ∑ i : ι, lam i = 0)
+    (hkkt : IsLowerLevelKKTClarke f z γ yStar lamStar)
+    (hg : g = approxSubgrad B y xPlus lam)
+    (hyPlus : yPlus = consensusStepCaladin B g 0 y xPlus)
+    (hlamPlus : lamPlus = consensusDualCaladin B g xPlus yPlus)
+    (hcont : ∀ i, Continuous (f i))
+    (hmin : ∀ i, IsMinOn (fun w : EuclideanSpace ℝ κ ↦
+        proxObj (f i) z γ w + ⟪lam i, w⟫_ℝ + (1 / 2 : ℝ) * quadForm (B i) (w - y))
+      Set.univ (xPlus i))
+    (hsc : ∀ i, StrongConvexOn Set.univ (μ i) (proxObj (f i) z γ))
+    (hμ : ∀ i, 0 ≤ μ i) :
+    ∑ i : ι, lamPlus i = 0 ∧
+      lyapunovFun B yStar lamStar yPlus lamPlus - lyapunovFun B yStar lamStar y lam ≤
+        -4 * ∑ i : ι, μ i * ‖xPlus i - yStar‖ ^ 2 ∧
+      lyapunovFun B yStar lamStar yPlus lamPlus ≤ lyapunovFun B yStar lamStar y lam :=
+  theorem_lyapunov_strict_decrease_of_strongConvex_nonsmooth hB hlam hkkt hg hyPlus hlamPlus hcont
+    (fun i ↦ neg_add_mulVecLp_mem_clarkeGradSet_of_isMinOn (hB i).isHermitian
+      ((hsc i).convexOn fun r ↦ mul_nonneg (div_nonneg (hμ i) zero_le_two) (sq_nonneg r))
+      (hcont i).continuousAt (hmin i))
+    hsc hμ
+
+end NonsmoothMain
+
+end NonsmoothTheorem3
 
 end Theorem3
 

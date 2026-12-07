@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Braden L. Crimmins, J. Alex Halderman,
    Bradley Sturt, "Improving the Security of United States Elections with Robust Optimization",
-   arXiv:2308.02306 (v1), https://arxiv.org/abs/2308.02306v1. Original paper copyright (c) 2023
+   arXiv:2308.02306 (v2), https://arxiv.org/abs/2308.02306v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Linarith
 Formalizes Section 5.3 (Improvement 3: equivalence and reverse-index lexicographic ordering of
 contests, symmetry breaking across equivalent contests, and sequential mixed-integer linear
 constraints) and its proofs from Appendix F.4 of Crimmins, Halderman, and Sturt
-(`arXiv:2308.02306v1`) under standard Lean axioms.
+(`arXiv:2308.02306v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ constraints) and its proofs from Appendix F.4 of Crimmins, Halderman, and Sturt
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2308.02306v1`), lines 815–875
+- `main.tex` (`arXiv:2308.02306v2`), lines 815–875
   (`appx:improvements:n_choose_k`, `defn:equivalence`, `defn:lexicographic`,
   `lem:symmetry_acrosscontests`, `prop:symmetry_acrosscontests`,
   `line:lexicographic:sequential_last`, `line:lexicographic:sequential`,
@@ -55,7 +55,7 @@ constraints) and its proofs from Appendix F.4 of Crimmins, Halderman, and Sturt
 
 ## Formalization Notes
 
-- Section 5.3 (`main.tex` lines 865–874, equations `(12a)–(12c)` of `arXiv:2308.02306v1`) states
+- Section 5.3 (`main.tex` lines 865–874, equations `(12a)–(12c)` of `arXiv:2308.02306v2`) states
   that `(12a)–(12b)` admit `λ^k_{c, c'} = 1` if and only if there exists `k' ≥ k` witnessing
   reverse-index lexicographic order `c ≺_β c'`. Soundness (`"only if"`) holds unconditionally
   (`contestLexLT_deckOfBinary_of_satisfiesAcrossContestsMIP`), but because `(12b)` uses big-`M`

@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shital Saha and Suchandan Kayal,
 "Copula-based extropy measures, properties and dependence in bivariate distributions",
-arXiv:2311.08061 (v1), https://arxiv.org/abs/2311.08061.
+arXiv:2311.08061 (v2), https://arxiv.org/abs/2311.08061.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv
 # Copula Extropy: Bounds, Closed Forms, Copula Entropy Inequality, and Monotone Transformations
 
 This module formalizes the density-based copula extropy theory from Section 2 of Saha and Kayal
-(`arXiv:2311.08061v1`), including sign parity and uniform-cube evaluation of multivariate copula
+(`arXiv:2311.08061v2`), including sign parity and uniform-cube evaluation of multivariate copula
 extropy, the universal lower bound `1 / 4 ≤ Copula.copulaExtropy C` for absolutely continuous
 copulas, exact closed-form evaluations for the iterated Farlie--Gumbel--Morgenstern,
 Farlie--Gumbel--Morgenstern, and Nelsen polynomial copula families, parameter non-monotonicity,

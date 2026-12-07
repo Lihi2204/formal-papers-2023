@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,11 +15,11 @@ public import Papers.arxiv_2305_18155.VolterraEquation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# Low-Momentum Dispersion & Fourier-Space Response Limits (`arXiv:2305.18155v1`, Sec. 3.1)
+# Low-Momentum Dispersion & Fourier-Space Response Limits (`arXiv:2305.18155v2`, Sec. 3.1)
 
 Formalization of the Fourier-space response scaling limits from Section 3 (`sec:reponse-corr`)
 of Henkel and Stoimenov, *Dynamical symmetries in the non-equilibrium dynamics of the directed
-spherical model* (`arXiv:2305.18155v1`, *Nucl. Phys. B* **997**, 116379 (2023)):
+spherical model* (`arXiv:2305.18155v2`, *Nucl. Phys. B* **997**, 116379 (2023)):
 1. Non-asymptotic low-momentum remainder bounds (`abs_two_mul_one_sub_cos_sub_sq_le`,
    `abs_sin_sub_self_le`) and $q \to 0$ expansion for `dispOmega` (`eq:Omega-bas`).
 2. Meta-conformal and meta-Schrödinger Fourier-space two-time response scaling limits

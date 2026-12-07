@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marios Papachristou, M. Amin Rahimian,
-   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v1),
-   https://arxiv.org/abs/2306.15865v1, DOI: https://doi.org/10.1080/24725854.2024.2337068.
+   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v5),
+   https://arxiv.org/abs/2306.15865v5, DOI: https://doi.org/10.1080/24725854.2024.2337068.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 This module formalizes the foundational definitions, matrix and graph operators, differential
 privacy mechanisms, sensitivity notions, and distributed estimation and online learning algorithms
 from Marios Papachristou and M. Amin Rahimian, *Differentially Private Distributed Estimation and
-Learning* (`arXiv:2306.15865v1`).
+Learning* (`arXiv:2306.15865v5`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Learning* (`arXiv:2306.15865v1`).
 
 ## Source correspondence
 
-From `linear_updates.tex` (`arXiv:2306.15865v1`):
+From `linear_updates.tex` (`arXiv:2306.15865v5`):
 
 - Section `\label{sec:contribution}` (lines 204--213): `expectedL2Error`,
   `expectedL2Error_triangle`.

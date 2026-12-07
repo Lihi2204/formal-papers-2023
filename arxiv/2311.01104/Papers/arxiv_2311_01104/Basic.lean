@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiacai Liu, Wenye Li, Dachao Lin, Ke Wei,
    Zhihua Zhang, "On the Convergence of Projected Policy Gradient for Any Constant Step Sizes",
-   arXiv:2311.01104 (v1), https://arxiv.org/abs/2311.01104v1. Original paper copyright (c) 2023
+   arXiv:2311.01104 (v6), https://arxiv.org/abs/2311.01104v6. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Markov Decision Process Foundations, Value Bounds, and Performance Difference
 
 Foundational definitions and preliminary lemmas for finite tabular discounted Markov decision
-processes from Sections 1 and 2.1 of `arXiv:2311.01104v1`, formulated directly on the canonical
+processes from Sections 1 and 2.1 of `arXiv:2311.01104v6`, formulated directly on the canonical
 `ProbabilityTheory` MDP carriers (`PMF`, `bellmanActionVal`, `randPolicyValue`, `optValue`, and
 `stateOccupancy`): expected stage rewards, state and state-action value functions, advantage
 functions, discounted state visitation distributions, optimal action sets, non-optimal action mass

@@ -28,9 +28,9 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Basic
 /-!
 # Asymptotic Orthogonality of 1-Bit BLMMSE Channel Estimates
 
-This module formalizes Lemma 1 (`\label{lemma1}`, Eq. `\eqref{eq:as_orth}`) and Appendix B
-(`\label{sec:App B}`, Eqs. `\eqref{eq:Sigma_n}`, `\eqref{eq:Eh~M}`, `\eqref{eq:Phi}`,
-`\eqref{eq:h'h (1)}`, `\eqref{eq:h'h (3)}`, `\eqref{eq:h'h (5)}`, `\eqref{eq:h'h (6)}`) of
+This module formalizes Lemma 1 (Eq. (23)) and Appendix B
+(Eqs. (65), (69), (70),
+(66), (71), (74), (75)) of
 Amin Radbord, Italo Atzeni, and Antti Tölli, *"Enhanced Uplink Data Detection for Massive MIMO with
 1-Bit ADCs: Analysis and Joint Detection"* (`arXiv:2312.04183v3`).
 
@@ -60,14 +60,13 @@ Amin Radbord, Italo Atzeni, and Antti Tölli, *"Enhanced Uplink Data Detection f
 
 ## Source correspondence
 
-* Section III-B, Lemma 1, Eq. `\eqref{eq:as_orth}` (`\label{lemma1}`), and Eq. `\eqref{eq:Eh_hat}`:
+* Section III-B, Lemma 1, Eq. (23), and Eq. (25):
   `expectedChannelEstNormSq`, `expectedChannelEstNormSq_eq_trace`, `normalizedChannelEstInner`,
   `tendsto_ae_channelEst_normalizedInner_infinitePi`,
   `tendsto_ae_channelEst_asymptoticOrthogonality_infinitePi`,
   `tendsto_ae_channelEst_asymptoticOrthogonality_infinitePi_dft`.
-* Appendix B, Eqs. `\eqref{eq:Sigma_n}`, `\eqref{eq:Eh~M}`, `\eqref{eq:Phi}`,
-  `\eqref{eq:h'h (1)}`, `\eqref{eq:h'h (3)}`, `\eqref{eq:h'h (5)}`, `\eqref{eq:h'h (6)}`
-  (`\label{sec:App B}`): `bussgangPilotNoiseCov`, `blmmseWeightMat`,
+* Appendix B, Eqs. (65), (69), (70),
+  (66), (71), (74), (75): `bussgangPilotNoiseCov`, `blmmseWeightMat`,
   `blmmseChannelEstInner_bussgangExpansion`, `bussgang_trace_decomposition_channelEstInner`,
   `pilotQuantizedCorrMat`, `pilotCorrBilin`, `expectedChannelEstNormSq_iidRayleigh`,
   `normalizedExpectedChannelEstInner_iidRayleigh`,
@@ -86,7 +85,7 @@ section BussgangCov
 variable {M_idx K_idx τ_idx : Type*} [Fintype K_idx] [Fintype M_idx] [Fintype τ_idx]
   [DecidableEq K_idx] [DecidableEq M_idx]
 
-/-- Effective pilot noise covariance (`\eqref{eq:Sigma_n}`). -/
+/-- Effective pilot noise covariance (Eq. (65)). -/
 def bussgangPilotNoiseCov (ρ : ℝ) (C_h : K_idx → Matrix M_idx M_idx ℂ)
     (P : Matrix τ_idx K_idx ℂ) (A_p C_rp : Matrix (τ_idx × M_idx) (τ_idx × M_idx) ℂ) :
     Matrix (τ_idx × M_idx) (τ_idx × M_idx) ℂ :=
@@ -138,7 +137,7 @@ private lemma quad_conj_mulVec {α β γ : Type*} [Fintype α] [Fintype β] [Fin
 
 /-- Quadratic form $\hat{\mathbf{h}}_k^{\mathrm{H}}\hat{\mathbf{h}}_{k'} =
 \rho\,\mathbf{r}_{\mathrm{p}}^{\mathrm{H}}\mathbf{X}_k^{\mathrm{H}}\mathbf{X}_{k'}
-\mathbf{r}_{\mathrm{p}}$ (`\eqref{eq:h'h (1)}`). -/
+\mathbf{r}_{\mathrm{p}}$ (Eq. (66)). -/
 theorem dotProduct_star_blmmseChannelEstUE {ρ : ℝ} (hρ : 0 ≤ ρ)
     (C_hk C_hk' : Matrix M_idx M_idx ℂ) (P : Matrix τ_idx K_idx ℂ) (k k' : K_idx)
     (A_p C_rp : Matrix (τ_idx × M_idx) (τ_idx × M_idx) ℂ) (r_p : τ_idx × M_idx → ℂ) :
@@ -153,7 +152,7 @@ theorem dotProduct_star_blmmseChannelEstUE {ρ : ℝ} (hρ : 0 ≤ ρ)
 
 /-- Corrected four-term quadratic Bussgang expansion of
 $\hat{\mathbf{h}}_k^{\mathrm{H}}\hat{\mathbf{h}}_{k'}$ (restoring $\rho$ on the fourth term of
-`\eqref{eq:h'h (1)}`, line 783). -/
+Eq. (67)). -/
 theorem blmmseChannelEstInner_bussgangExpansion {ρ : ℝ} (hρ : 0 ≤ ρ) [Fintype K_idx]
     [DecidableEq K_idx] (C_h : K_idx → Matrix M_idx M_idx ℂ) (P : Matrix τ_idx K_idx ℂ)
     (k k' : K_idx) (A_p C_rp : Matrix (τ_idx × M_idx) (τ_idx × M_idx) ℂ) (hAp : A_p.IsHermitian)
@@ -263,7 +262,7 @@ theorem trace_blmmseWeightMat_mul_eq_expectedChannelEstNormSq (ρ : ℝ)
       expectedChannelEstNormSq ρ C_h P A_p C_rp k :=
   trace_blmmseWeightMat_mul_eq_expectedChannelEstInner ρ P k k hChk hAp hCrp hCrp_inv
 
-/-- Bussgang trace decomposition identity for the expected inner product (`\eqref{eq:h'h (3)}`). -/
+/-- Bussgang trace decomposition identity for the expected inner product (Eq. (71)). -/
 theorem bussgang_trace_decomposition_channelEstInner (ρ : ℝ) [Fintype K_idx] [DecidableEq K_idx]
     (C_h : K_idx → Matrix M_idx M_idx ℂ) (P : Matrix τ_idx K_idx ℂ)
     (A_p C_rp : Matrix (τ_idx × M_idx) (τ_idx × M_idx) ℂ) (k k' : K_idx) :
@@ -337,7 +336,7 @@ section PhiCorr
 variable {τ_idx K_idx : Type*} [Fintype K_idx] [DecidableEq τ_idx]
 
 /-- The $\tau \times \tau$ quantized pilot correlation matrix $\boldsymbol{\Phi}$
-(`\eqref{eq:Phi}`). -/
+(Eq. (70)). -/
 def pilotQuantizedCorrMat (ρ : ℝ) (K : ℕ) (P : Matrix τ_idx K_idx ℂ) : Matrix τ_idx τ_idx ℂ :=
   Matrix.of fun u v ↦ if u = v then 1 else
     ⟨omegaArcsin ((ρ * ∑ k : K_idx, (P u k * star (P v k)).re) / (ρ * (K : ℝ) + 1)),
@@ -511,7 +510,7 @@ theorem pilotCorrBilin_swap {Φ_inv : Matrix τ_idx τ_idx ℂ} (hΦ : Φ_inv.Is
 
 end PilotBilin
 
-/-- Trace identity (`\eqref{eq:h'h (5)}`–`\eqref{eq:h'h (6)}`). -/
+/-- Trace identity (Eq. (74)–(75)). -/
 theorem trace_kroneckerPilotUE_mul_kronecker_eq_pilotCorrBilin {M_idx K_idx τ_idx : Type*}
     [Fintype M_idx] [Fintype τ_idx] [DecidableEq M_idx] (Φ_inv : Matrix τ_idx τ_idx ℂ)
     (P : Matrix τ_idx K_idx ℂ) (B : Matrix (τ_idx × M_idx) (τ_idx × M_idx) ℂ) (c : ℂ)
@@ -561,7 +560,7 @@ theorem expectedChannelEstInner_iidRayleigh {ρ : ℝ} (hρ : 0 ≤ ρ) (K : ℕ
       mod_cast (by rw [← mul_assoc (√(2 / π)), Real.mul_self_sqrt (by positivity),
         div_eq_mul_inv, div_eq_mul_inv, mul_inv]; ring)]; ring
 
-/-- Closed-form expected squared norm under i.i.d. Rayleigh fading (repaired `\eqref{eq:Eh~M}`).
+/-- Closed-form expected squared norm under i.i.d. Rayleigh fading (repaired Eq. (69)).
 -/
 theorem expectedChannelEstNormSq_iidRayleigh {ρ : ℝ} (hρ : 0 ≤ ρ) (K : ℕ)
     (P : Matrix τ_idx K_idx ℂ) (hP : ∀ u, ∑ k : K_idx, Complex.normSq (P u k) = (K : ℝ))
@@ -581,7 +580,7 @@ private lemma div_sqrt_mul_cancel {c a b : ℝ} (hc : 0 < c) (z : ℂ) :
         _ = _ := by rw [Real.mul_self_sqrt hc.le], Complex.ofReal_mul c]
   exact mul_div_mul_left _ _ (Complex.ofReal_ne_zero.mpr hc.ne')
 
-/-- Normalized inner-product ratio (`\eqref{eq:h'h (5)}`–`\eqref{eq:h'h (6)}`). -/
+/-- Normalized inner-product ratio (Eq. (74)–(75)). -/
 theorem normalizedExpectedChannelEstInner_iidRayleigh {ρ : ℝ} (hρ : 0 < ρ) (K : ℕ) [Nonempty M_idx]
     (P : Matrix τ_idx K_idx ℂ) (hP : ∀ u, ∑ k : K_idx, Complex.normSq (P u k) = (K : ℝ))
     (Φ_inv : Matrix τ_idx τ_idx ℂ) (C_rp : Matrix (τ_idx × M_idx) (τ_idx × M_idx) ℂ)
@@ -757,7 +756,7 @@ theorem isCirculant_mul_conjTranspose_of_dftPilotVec {τ : ℕ} [NeZero τ] {K_i
   linear_combination -(dftPilotVec τ (mode k) u * star (dftPilotVec τ (mode k) v)) * hw_inv
 
 /-- Distinct DFT columns with circulant $\mathbf{P}\mathbf{P}^{\mathrm{H}}$ satisfy
-$\mathbf{p}_k^{\mathrm{T}}\boldsymbol{\Phi}^{-1}\mathbf{p}_{k'}^* = 0$ (`\eqref{eq:h'h (6)}`). -/
+$\mathbf{p}_k^{\mathrm{T}}\boldsymbol{\Phi}^{-1}\mathbf{p}_{k'}^* = 0$ (Eq. (75)). -/
 theorem pilotCorrBilin_eq_zero_of_isCirculant_dftPilotVec (ρ : ℝ) (K : ℕ) {τ : ℕ} [NeZero τ]
     {K_idx : Type*} [Fintype K_idx] (P : Matrix (Fin τ) K_idx ℂ) (hP_circ : IsCirculant (P * Pᴴ))
     (hΦ : IsUnit (pilotQuantizedCorrMat ρ K P).det) {k k' : K_idx} {j j' : Fin τ}
@@ -773,7 +772,7 @@ theorem pilotCorrBilin_eq_zero_of_isCirculant_dftPilotVec (ρ : ℝ) (K : ℕ) {
       (fun h ↦ (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa [w] using congrFun h 0)) heig) heig)
     (by simpa [hk, hk'] using dotProduct_dftPilotVec_star_eq_zero hjj')
 
-/-! ### Lemma 1 (`\label{lemma1}`, `\eqref{eq:as_orth}`) on `Measure.infinitePi` -/
+/-! ### Lemma 1 (Eq. (23)) on `Measure.infinitePi` -/
 
 section AntDefs
 variable {K_idx τ_idx : Type*} [Fintype K_idx]
@@ -1207,7 +1206,7 @@ theorem integral_blmmseChannelEstAnt_mul_star {ρ : ℝ} (hρ : 0 ≤ ρ) (K : �
     have hden : ρ * (K : ℝ) + 1 ≠ 0 := by positivity
     rw [div_pow, Real.sq_sqrt (by positivity), sq]; field_simp [hden])
 
-/-- Normalized empirical inner product at $M$ antennas in Lemma 1 (`\eqref{eq:as_orth}`). -/
+/-- Normalized empirical inner product at $M$ antennas in Lemma 1 (Eq. (23)). -/
 def normalizedChannelEstInner (ρ : ℝ) (K : ℕ) (P : Matrix τ_idx K_idx ℂ) (k k' : K_idx)
     (ω : ℕ → (K_idx → ℂ) × (τ_idx → ℂ)) (M : ℕ) : ℂ :=
   let A_p := pilotBussgangGain ρ K (fun _ : K_idx ↦ (1 : Matrix (Fin M) (Fin M) ℂ)) P
@@ -1274,7 +1273,7 @@ section Lemma1Main
 variable {K_idx τ_idx : Type*} [Fintype K_idx] [Fintype τ_idx]
   [DecidableEq K_idx] [DecidableEq τ_idx]
 
-/-- Full normalized inner-product convergence in Lemma 1 (`\label{lemma1}`, `\eqref{eq:as_orth}`)
+/-- Full normalized inner-product convergence in Lemma 1 (Eq. (23))
 on `iidRayleighAntennaProductLaw`, proved via `iIndepFun_infinitePi` and `strong_law_ae`. -/
 theorem tendsto_ae_channelEst_normalizedInner_infinitePi {ρ : ℝ} (hρ : 0 < ρ) (K : ℕ)
     (hK : Fintype.card K_idx = K) (P : Matrix τ_idx K_idx ℂ)
@@ -1342,7 +1341,7 @@ theorem tendsto_ae_channelEst_normalizedInner_infinitePi {ρ : ℝ} (hρ : 0 < �
   exact (Fin.sum_univ_eq_sum_range (fun m ↦ star (blmmseChannelEstAnt ρ K P Φ⁻¹ k (ω m)) *
     blmmseChannelEstAnt ρ K P Φ⁻¹ k' (ω m)) M).symm
 
-/-- Lemma 1 (`\label{lemma1}`, `\eqref{eq:as_orth}`) on `Measure.infinitePi`. -/
+/-- Lemma 1 (Eq. (23)) on `Measure.infinitePi`. -/
 theorem tendsto_ae_channelEst_asymptoticOrthogonality_infinitePi {ρ : ℝ} (hρ : 0 < ρ) (K : ℕ)
     (hK : Fintype.card K_idx = K) (P : Matrix τ_idx K_idx ℂ)
     (hP : ∀ u, ∑ k : K_idx, Complex.normSq (P u k) = (K : ℝ))
@@ -1356,7 +1355,7 @@ theorem tendsto_ae_channelEst_asymptoticOrthogonality_infinitePi {ρ : ℝ} (hρ
 
 end Lemma1Main
 
-/-- Lemma 1 (`\label{lemma1}`, `\eqref{eq:as_orth}`) for distinct DFT pilot columns on
+/-- Lemma 1 (Eq. (23)) for distinct DFT pilot columns on
 `Measure.infinitePi`. -/
 theorem tendsto_ae_channelEst_asymptoticOrthogonality_infinitePi_dft {ρ : ℝ} (hρ : 0 < ρ)
     (K : ℕ) {K_idx : Type*} [Fintype K_idx] [DecidableEq K_idx] (hK : Fintype.card K_idx = K)

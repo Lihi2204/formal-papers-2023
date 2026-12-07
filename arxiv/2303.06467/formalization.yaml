@@ -23,7 +23,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2303.06467v1"
     source_category: "arxiv"
-    arxiv: "2303.06467v1"
+    arxiv: "2303.06467"
+    arxiv_version: "v1"
     submitted_date: "2023-03-11"
     doi: "10.1016/j.laa.2022.08.032"
     venue: "Linear Algebra and its Applications 654, 102-124 (2022) (arXiv preprint deposited 2023-03-11)"

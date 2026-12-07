@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Hanks, Baike She, Matthew Hale, Evan
    Patterson, Matthew Klawonn, James Fairbanks, "Modeling Model Predictive Control: A Category
    Theoretic Framework for Multistage Control Problems", arXiv:2305.03820,
-   https://arxiv.org/abs/2305.03820v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.03820v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original

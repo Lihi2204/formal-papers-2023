@@ -8,7 +8,12 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2303_15478.FloorGenerating
+public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import PaperLib.Data.Int.Lucas
+
+import Papers.arxiv_2303_15478.FloorGenerating
 
 /-!
 # Even-Divisor Parity Fibonacci and Lucas Floor Series
@@ -17,22 +22,24 @@ This module formalizes the Fibonacci and Lucas parity floor series from Section 
 Frontczak, and Goy (`arXiv:2303.15478v1`, lines 553–610): Theorem 10, its
 `p = 2` and `p = 3` Example specializations, Theorem 11 (even-step `L_m` denominators), and
 Theorem 12 (odd-step `√5 F_m` denominators), together with exact `n ≥ 1` offset evaluations and
-compiling counterexamples for the index-shift errata in Theorems 11 and 12.
+compiling counterexamples for the index-shift discrepancies in Theorems 11 and 12 and divergence
+without summability in Theorem 10.
 
 ## Main declarations
 
 * `hasSum_div_mul_sub_add_lucas_div_pow`, `tsum_div_mul_lucas_sub_eq`,
-  `hasSum_div_mul_sub_add_fib_div_pow`, `tsum_div_mul_fib_sub_eq`:
+  `hasSum_div_mul_sub_add_fib_div_pow`, `tsum_div_mul_fib_sub_eq`,
+  `not_summable_div_mul_lucas_sub_four_pow`:
   Theorem 10 for `1 ≤ k`, `Even k`,
   `m : ℤ`, `2 ≤ p`, under summability of `n ↦ a n * ((φ / p) ^ k) ^ n` and
-  `n ↦ a n * ((ψ / p) ^ k) ^ n`.
+  `n ↦ a n * ((ψ / p) ^ k) ^ n` (together with a divergence witness for `a n = 4 ^ n`).
 * `hasSum_div_two_pow_lucas_sub_five_mul_fib`, `tsum_div_two_pow_lucas_sub_five_mul_fib`,
   `hasSum_div_two_pow_fib_sub_lucas`, `tsum_div_two_pow_fib_sub_lucas`,
   `hasSum_div_three_pow_lucas_sub_fib_add_lucas`,
   `tsum_div_three_pow_lucas_sub_fib_add_lucas`,
   `hasSum_div_three_pow_five_mul_fib_sub_lucas_add_five_mul_fib`,
   `tsum_div_three_pow_five_mul_fib_sub_lucas_add_five_mul_fib`:
-  the four `p = 2` and `p = 3` series from the Example following Theorem 10 (`main.tex`
+  the four `p = 2` and `p = 3` series from Example 5 following Theorem 10 (`main.tex`
   lines 577–587).
 * `hasSum_div_lucas_pow_lucas_sub_zero`, `tsum_div_lucas_pow_lucas_sub_zero`,
   `hasSum_div_lucas_pow_fib_sub_zero`, `tsum_div_lucas_pow_fib_sub_zero`,
@@ -53,16 +60,21 @@ compiling counterexamples for the index-shift errata in Theorems 11 and 12.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.15478v1`):
-  * Section 2, Theorem 10 (`\label{th10}`,
-    lines 553–562).
-  * Section 2, Example (`p = 2`, `p = 3`, lines 577–587).
+  * Section 2, Theorem 10 (lines 553–562).
+  * Section 2, Example 5 (`p = 2`, `p = 3`, lines 577–587).
   * Section 2, Theorem 11 (lines 588–594).
   * Section 2, Theorem 12 (lines 598–606).
 
 ## Formalization Notes
 
+* Section 2, Theorems 10–12 and Example 5 (`main.tex` lines 553–609): the source states
+  `(a_n)_{n ≥ 0}` is an arbitrary sequence, presupposing convergence when substituting the Binet
+  ratios into Equation (19). Without summability at those geometric ratios, the series can
+  diverge (e.g., for `a n = (4 : ℝ) ^ n`, `k = 2`, `p = 2`, `m = 0`, the series in Theorem 10
+  diverges: `not_summable_div_mul_lucas_sub_four_pow`), so the theorems take explicit summability
+  hypotheses `haφ`, `haψ`.
 * Section 2, Theorem 11 (`main.tex` lines 588–594): both displayed sums start at `n = 1` and claim
-  `= 0`, whereas the parity generating identity `\eqref{eq.tu4irvm}` starts at `n = 0`. Starting at
+  `= 0`, whereas the parity generating identity Equation (19) starts at `n = 0`. Starting at
   `n = 0` yields `0` (`hasSum_div_lucas_pow_lucas_sub_zero`, `hasSum_div_lucas_pow_fib_sub_zero`),
   while starting at `n = 1` drops the `n = 0` term and evaluates to
   `-a 0 * ((Int.lucas (r - m) : ℝ) - ((Int.lucas r : ℝ) * (Int.lucas m : ℝ) +
@@ -72,7 +84,7 @@ compiling counterexamples for the index-shift errata in Theorems 11 and 12.
   `2 ≠ 0` (`tsum_succ_div_lucas_pow_lucas_sub_ne_zero`,
   `tsum_succ_div_lucas_pow_fib_sub_ne_zero`).
 * Section 2, Theorem 12 (`main.tex` lines 598–606): grouping pairs `(2n - 1, 2n)` for `n ≥ 1` omits
-  the `n = 0` term of `\eqref{eq.tu4irvm}` (where `2 * 0 = 0` contributes `a 0 * F_{r+m}` resp.
+  the `n = 0` term of Equation (19) (where `2 * 0 = 0` contributes `a 0 * F_{r+m}` resp.
   `a 0 * L_{r+m}`). Consequently, the `n ≥ 1` series evaluate to `-a 0 * (Int.fib (r + m) : ℝ)` and
   `-a 0 * (Int.lucas (r + m) : ℝ)` (`hasSum_odd_fib_parity_fib`, `hasSum_odd_fib_parity_lucas`),
   vanishing iff `a 0 * F_{r+m} = 0` (resp. `a 0 = 0` since `L_j ≠ 0`); at
@@ -137,7 +149,7 @@ private theorem hasSum_even_odd_pair {f : ℕ → ℝ} {S : ℝ} (h : HasSum f S
       Finset.sum_range_succ, ih, Finset.sum_range_succ]
     ring
 
-/-! ### Theorem 10 (`\label{th10}`, lines 553–562) -/
+/-! ### Theorem 10 (lines 553–562) -/
 
 private theorem hasSum_th10_phi_psi {k : ℕ} (hk_pos : 1 ≤ k) (hk_even : Even k) (m : ℤ)
     {p : ℤ} (hp : 2 ≤ p) {a : ℕ → ℝ}
@@ -409,8 +421,6 @@ theorem tsum_div_mul_fib_sub_eq {k : ℕ} (hk_pos : 1 ≤ k) (hk_even : Even k) 
   rw [(hasSum_div_mul_sub_add_fib_div_pow hk_pos hk_even m hp haφ haψ).tsum_eq] at hsub
   exact sub_eq_zero.mp hsub.symm
 
-/-! ### Example following Theorem 10 (`p = 2` and `p = 3`, lines 577–587) -/
-
 private theorem int_lucas_sub_two_eq (j : ℤ) :
     2 * Int.lucas j - Int.lucas (j + 1) = Int.lucas (j - 2) := by
   have h1 := Int.lucas_add_two (j - 2)
@@ -422,6 +432,37 @@ private theorem int_lucas_sub_two_eq (j : ℤ) :
   rw [hj1, hj2] at h1
   rw [hj3, hj4] at h2
   omega
+
+/-- Divergence witness for Theorem 10 without the summability hypotheses: for `k = 2`, `p = 2`,
+`m = 0`, and `a n = 4 ^ n`, the series `n ↦ a (n / 2) * ((2 L_n - L_{n+1}) / 2^n)` is not
+summable because its `n = 2(q + 1)` subsequence equals `L_{2q} ≥ 1`. -/
+theorem not_summable_div_mul_lucas_sub_four_pow :
+    ¬ Summable (fun n : ℕ ↦ ((4 : ℝ) ^ (n / 2)) * (((2 : ℝ) * (Int.lucas (n : ℤ) : ℝ) -
+        (Int.lucas ((n : ℤ) + 1) : ℝ)) / (2 : ℝ) ^ n)) := by
+  intro hs
+  have h2N : Filter.Tendsto (fun q : ℕ ↦ 2 * (q + 1)) Filter.atTop Filter.atTop :=
+    Filter.tendsto_atTop_atTop.mpr fun b ↦ ⟨b, fun q hq ↦ by omega⟩
+  have h0 := hs.tendsto_atTop_zero.comp h2N
+  have hge : ∀ q : ℕ, (1 : ℝ) ≤ ((4 : ℝ) ^ ((2 * (q + 1)) / 2)) *
+      (((2 : ℝ) * (Int.lucas ((2 * (q + 1) : ℕ) : ℤ) : ℝ) -
+        (Int.lucas (((2 * (q + 1) : ℕ) : ℤ) + 1) : ℝ)) / (2 : ℝ) ^ (2 * (q + 1))) := by
+    intro q
+    have hdiv : (2 * (q + 1)) / 2 = q + 1 := by omega
+    have hpow : (4 : ℝ) ^ (q + 1) = (2 : ℝ) ^ (2 * (q + 1)) := by
+      rw [show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num, ← pow_mul]
+    have hl : (2 : ℝ) * (Int.lucas ((2 * (q + 1) : ℕ) : ℤ) : ℝ) -
+        (Int.lucas (((2 * (q + 1) : ℕ) : ℤ) + 1) : ℝ) =
+        (Int.lucas (((2 * (q + 1) : ℕ) : ℤ) - 2) : ℝ) := by
+      exact_mod_cast int_lucas_sub_two_eq ((2 * (q + 1) : ℕ) : ℤ)
+    have hsub : ((2 * (q + 1) : ℕ) : ℤ) - 2 = 2 * (q : ℤ) := by omega
+    rw [hdiv, hpow, mul_div_assoc', mul_div_cancel_left₀ _ (by positivity), hl, hsub]
+    have hpos : (1 : ℤ) ≤ Int.lucas (2 * (q : ℤ)) :=
+      Int.add_one_le_of_lt (intLucas_pos_of_even ⟨(q : ℤ), by ring⟩)
+    exact_mod_cast hpos
+  have hle : (1 : ℝ) ≤ 0 := le_of_tendsto_of_tendsto' tendsto_const_nhds h0 hge
+  linarith
+
+/-! ### Example 5 following Theorem 10 (`p = 2` and `p = 3`, lines 577–587) -/
 
 private theorem int_two_mul_lucas_add (j : ℤ) :
     2 * Int.lucas j + Int.lucas (j + 1) = 5 * Int.fib (j + 1) := by

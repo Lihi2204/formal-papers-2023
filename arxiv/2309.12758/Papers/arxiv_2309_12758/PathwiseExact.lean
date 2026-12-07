@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ into $\mathbb{X}_f$), Section 3.2 (`Theorem 3.5` `\label{thm:performance_opt}`,
 `Corollary 3.6` `\label{cor:equal}`), their Remark 3.1 (`\label{rem:detectable}`) extensions
 under `DetectableStageCost`, and an end-to-end joint two-state benchmark instantiation from
 Robert D. McAllister and Peyman Mohajerin Esfahani, *Distributionally Robust Model Predictive
-Control: Closed-loop Guarantees and Scalable Algorithms*, `arXiv:2309.12758v1`
+Control: Closed-loop Guarantees and Scalable Algorithms*, `arXiv:2309.12758v2`
 (`paper.tex:488-518, 839-906`), under standard Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ Control: Closed-loop Guarantees and Scalable Algorithms*, `arXiv:2309.12758v1`
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 - Section 3.2 (`488-510`) and Section 3.3, Remark 3.1 (`516-518`):
   `theorem_performance_opt_of_detectable`, `theorem_performance_opt`,
   `corollary_equal_of_detectable`, `corollary_equal`.

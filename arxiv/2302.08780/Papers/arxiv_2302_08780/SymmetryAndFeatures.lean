@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Suk, Christoph Brune, Jelmer M.
    Wolterink, "SE(3) symmetry lets graph neural networks learn arterial velocity estimation from
-   small datasets", arXiv:2302.08780 (v1), https://arxiv.org/abs/2302.08780, DOI:
+   small datasets", arXiv:2302.08780 (v3), https://arxiv.org/abs/2302.08780, DOI:
    https://doi.org/10.1007/978-3-031-35302-4_46. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Tactic.NormNum
 # $\mathrm{SE}(3)$ Symmetry, Nearest-Neighbor Descriptors, and Input Features
 
 Formalizes Sections 3.1, 3.2, Corollary 1 (`\label{cor:se3}`), and the Appendix proof of
-Corollary 1 of Suk, Brune, and Wolterink (`arXiv:2302.08780v1`) under standard Lean axioms.
+Corollary 1 of Suk, Brune, and Wolterink (`arXiv:2302.08780v3`) under standard Lean axioms.
 
 * Scoped `E3` and `SE3` actions on `Vec3`, Mathlib's `O3`/`SO3` actions, and
   `isEquivariant_restrict_se3` bridging to `MulAction.IsEquivariant`.

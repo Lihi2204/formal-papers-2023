@@ -26,7 +26,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 /-!
 # Polynomial Taming of `Σ^2` (Example 2) and Derivative Helpers for Bridge Profiles
 
-Formalizes Example 2 (`\label{second_example}`) of Arathoon–Kvalheim (`arXiv:2306.15126v1`) and
+Formalizes Example 2 (`\label{second_example}`) of Arathoon–Kvalheim (`arXiv:2306.15126v2`) and
 provides reusable derivative and slice-diffeomorphism lemmas for the polynomial taming proof of
 Theorem 1 (`\label{claim}`):
 

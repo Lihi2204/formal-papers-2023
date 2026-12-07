@@ -315,7 +315,7 @@ theorem hasFDerivAt_delayEmbeddedVectorField_center {n p d : ℕ} {k : ℕ∞} (
     (c_tilde : Dynamics.SubmanifoldChart k Set.univ Mtilde d q)
     {S : (Fin n → ℝ) → (Fin p → ℝ)}
     {v g : (Fin n → ℝ) → (Fin n → ℝ)} {A : Matrix (Fin n) (Fin n) ℝ}
-    (hS : ContDiffAt ℝ 2 S 0)
+    (hS : ContDiffAt ℝ 1 S 0)
     (hv : IsAutonomousSystemVectorField v A g) :
     HasFDerivAt (delayEmbeddedVectorField c_M c_tilde S v)
       ((fderiv ℝ S 0).comp
@@ -328,7 +328,7 @@ theorem hasFDerivAt_delayEmbeddedVectorField_center {n p d : ℕ} {k : ℕ∞} (
     (hφ_at0.differentiableAt hk0).hasFDerivAt
   have hL_cont : ContinuousAt (fun u ↦ fderiv ℝ S (c_M.φ u)) 0 := by
     have hS_cont : ContinuousAt (fderiv ℝ S) (c_M.φ 0) :=
-      c_M.φ_zero.symm ▸ hS.continuousAt_fderiv (by decide)
+      c_M.φ_zero.symm ▸ hS.continuousAt_fderiv one_ne_zero
     exact hS_cont.comp hφ_at0.continuousAt
   have hvc_zero : v (c_M.φ 0) = 0 := by
     rw [c_M.φ_zero, hv.apply_zero]
@@ -377,7 +377,7 @@ theorem thm_diag_eigenvector {n p d : ℕ} {k : ℕ∞} (hk : 1 ≤ k)
     (c_tilde : Dynamics.SubmanifoldChart k Set.univ Mtilde d (delayFixedPoint p (μ 0)))
     {v g : (Fin n → ℝ) → (Fin n → ℝ)} {A : Matrix (Fin n) (Fin n) ℝ} {τ : ℝ}
     {e : Fin d → (Fin n → ℂ)} {lam : Fin d → ℂ}
-    (hS : ContDiffAt ℝ 2 (delaySamplingMap (p := p) μ Φ τ) 0)
+    (hS : ContDiffAt ℝ 1 (delaySamplingMap (p := p) μ Φ τ) 0)
     (hv : IsAutonomousSystemVectorField v A g)
     (hμ : IsGenericScalarObservable μ e)
     (hfix : ∀ t, Φ t 0 = 0)
@@ -478,7 +478,7 @@ theorem thm_diag_on_tangent {n p d : ℕ} {k : ℕ∞} (hk : 1 ≤ k)
     {e : Fin d → (Fin n → ℂ)} {lam : Fin d → ℂ}
     (hd : d ≤ p)
     (hinj : Function.Injective (fun idx : Fin d ↦ Complex.exp (lam idx * (τ : ℂ))))
-    (hS : ContDiffAt ℝ 2 (delaySamplingMap (p := p) μ Φ τ) 0)
+    (hS : ContDiffAt ℝ 1 (delaySamplingMap (p := p) μ Φ τ) 0)
     (hv : IsAutonomousSystemVectorField v A g)
     (hμ : IsGenericScalarObservable μ e)
     (hfix : ∀ t, Φ t 0 = 0)
@@ -505,8 +505,8 @@ theorem thm_diag_on_tangent {n p d : ℕ} {k : ℕ∞} (hk : 1 ≤ k)
     thm_diag_eigenvector hk c_M c_tilde hS hv hμ hfix hΦ hΦ_var he hM hφ_eq idx,
     delayVandermonde_diag_pinv_mulVec_col hd lam τ hinj idx]
 
-/-- **Theorem 2 — Intrinsic ODE Taylor expansion on `Mtilde` (`\label{thm:diag}`,
-Eq. (289)–(290))**: Along `y ∈ Mtilde` near `q = delayFixedPoint p (μ 0)` (for any local
+/-- **Theorem 2 — Intrinsic ODE Taylor expansion on `Mtilde` (Section 3.1, Eq. (14))**:
+Along `y ∈ Mtilde` near `q = delayFixedPoint p (μ 0)` (for any local
 submanifold chart `c_tilde`), the delay-embedded vector field satisfies
 `f̃(y) = V Λ V† (y - q) + o(‖y - q‖)` as `y → q` within `Mtilde`. -/
 theorem thm_diag {n p d : ℕ} {k : ℕ∞} (hk : 1 ≤ k)
@@ -518,7 +518,7 @@ theorem thm_diag {n p d : ℕ} {k : ℕ∞} (hk : 1 ≤ k)
     {e : Fin d → (Fin n → ℂ)} {lam : Fin d → ℂ}
     (hd : d ≤ p)
     (hinj : Function.Injective (fun idx : Fin d ↦ Complex.exp (lam idx * (τ : ℂ))))
-    (hS : ContDiffAt ℝ 2 (delaySamplingMap (p := p) μ Φ τ) 0)
+    (hS : ContDiffAt ℝ 1 (delaySamplingMap (p := p) μ Φ τ) 0)
     (hv : IsAutonomousSystemVectorField v A g)
     (hμ : IsGenericScalarObservable μ e)
     (hfix : ∀ t, Φ t 0 = 0)
@@ -681,7 +681,7 @@ theorem thm_diag_of_orthogonal_retraction {n p d : ℕ} {k : ℕ∞} (hk : 1 ≤
     {e : Fin d → (Fin n → ℂ)} {lam : Fin d → ℂ}
     (hd : d ≤ p)
     (hinj : Function.Injective (fun idx : Fin d ↦ Complex.exp (lam idx * (τ : ℂ))))
-    (hS : ContDiffAt ℝ 2 (delaySamplingMap (p := p) μ Φ τ) 0)
+    (hS : ContDiffAt ℝ 1 (delaySamplingMap (p := p) μ Φ τ) 0)
     (hv : IsAutonomousSystemVectorField v A g)
     (hμ : IsGenericScalarObservable μ e)
     (hfix : ∀ t, Φ t 0 = 0)
@@ -859,7 +859,7 @@ theorem thm_noobs {n₁ n₂ p d : ℕ} {k₁ k₂ : ℕ∞} (hk₁ : 1 ≤ k₁
     {lam : Fin d → ℂ} {τ : ℝ}
     (hd : d ≤ p)
     (hinj : Function.Injective (fun idx : Fin d ↦ Complex.exp (lam idx * (τ : ℂ))))
-    (hS₁ : ContDiffAt ℝ 2 (delaySamplingMap (p := p) μ₁ Φ₁ τ) 0)
+    (hS₁ : ContDiffAt ℝ 1 (delaySamplingMap (p := p) μ₁ Φ₁ τ) 0)
     (hv₁ : IsAutonomousSystemVectorField v₁ A₁ g₁)
     (hμ₁ : IsGenericScalarObservable μ₁ e₁)
     (hfix₁ : ∀ t, Φ₁ t 0 = 0)
@@ -870,7 +870,7 @@ theorem thm_noobs {n₁ n₂ p d : ℕ} {k₁ k₂ : ℕ∞} (hk₁ : 1 ≤ k₁
     (hM₁ : complexifySubmodule (Dynamics.geomTangentSubspace (1 : WithTop ℕ∞) M₁ 0) =
       Submodule.span ℂ (Set.range e₁))
     (hφ_eq₁ : c_tilde₁.φ =ᶠ[𝓝 (0 : Fin d → ℝ)] delaySamplingMap (p := p) μ₁ Φ₁ τ ∘ c_M₁.φ)
-    (hS₂ : ContDiffAt ℝ 2 (delaySamplingMap (p := p) μ₂ Φ₂ τ) 0)
+    (hS₂ : ContDiffAt ℝ 1 (delaySamplingMap (p := p) μ₂ Φ₂ τ) 0)
     (hv₂ : IsAutonomousSystemVectorField v₂ A₂ g₂)
     (hμ₂ : IsGenericScalarObservable μ₂ e₂)
     (hfix₂ : ∀ t, Φ₂ t 0 = 0)
@@ -1092,7 +1092,7 @@ theorem normalFormConjugacyResidual_eq_zero_iff {d r h : ℕ}
 
 /-- If `ζ(t)` solves the normal-form ODE `ζ'(t) = N ζ(t)^{1:h}` at `t` and
 `normalFormConjugacyResidual G H N (ζ t) = 0`, then `ξ(t) = H ζ(t)^{1:h}` solves the reduced-order
-ODE `ξ'(t) = G ξ(t)^{1:r}` at `t` (`\label{eq:generalnf}`–`\label{eq:conjugacy}`). -/
+ODE `ξ'(t) = G ξ(t)^{1:r}` at `t` (Eqs. (7)–(8)). -/
 theorem hasDerivAt_polyLiftMap_comp_of_conjugacy {d r h : ℕ}
     (G : Matrix (Fin d) (MonomialExponent d r) ℂ)
     (H N : Matrix (Fin d) (MonomialExponent d h) ℂ)

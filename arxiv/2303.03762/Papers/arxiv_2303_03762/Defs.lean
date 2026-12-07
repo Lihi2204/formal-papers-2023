@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michitaka Furuya, Shoichi Tsuchiya, "A New
-   Strategy for Finding Spanning Trees without Small Degree Stems", arXiv:2303.03762v2,
+   Strategy for Finding Spanning Trees without Small Degree Stems", arXiv:2303.03762v4,
    https://arxiv.org/abs/2303.03762, DOI: https://doi.org/10.37236/13074. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -54,7 +54,7 @@ Foundational graph-theoretic definitions, obstructions, exceptional sharp famili
 
 ## Source correspondence
 
-Corresponds to `arXiv:2303.03762v2` (`Part2_202412.tex`):
+Corresponds to `arXiv:2303.03762v4` (`Part2_202412.tex`):
 - `\label{sec1}` (lines 193–241): `(L1)`–`(L5)` (`IsExceptionalPartition`, `IsExceptionalGraph`,
   `exceptionalFamily`), cutsets, and `k`-blocking sets (`IsCutset`, `IsBlockingSet`,
   `exists_mem_cutset_ncard_ge_of_isSpanningStemFreeTree`,

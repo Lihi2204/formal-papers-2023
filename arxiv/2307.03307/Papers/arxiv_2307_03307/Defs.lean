@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caleb Ju, Serif Yesil, Mengyuan Sun,
    Chandra Chekuri, Edgar Solomonik, "Efficient parallel implementation of the multiplicative
-   weight update method for graph-based linear programs", arXiv:2307.03307 (v1),
+   weight update method for graph-based linear programs", arXiv:2307.03307 (v3),
    https://arxiv.org/abs/2307.03307. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2307_03307.SmoothExtrema
 # Positive Linear Programs and MWU Primitives
 
 This module formalizes the linear-programming carriers and multiplicative-weight-update (MWU)
-primitives of `arXiv:2307.03307v1` (Ju, Yesil, Sun, Chekuri, and Solomonik), re-exporting smooth
+primitives of `arXiv:2307.03307v3` (Ju, Yesil, Sun, Chekuri, and Solomonik), re-exporting smooth
 maximum/minimum primitives from `SmoothExtrema.lean`:
 
 1. **General, mixed packing-covering, and pure positive linear programs**:

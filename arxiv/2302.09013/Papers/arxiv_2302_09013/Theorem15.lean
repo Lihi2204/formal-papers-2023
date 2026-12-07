@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xi Chen, Cassandra Marcussen, "Uniformity
-   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v1),
+   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v2),
    https://arxiv.org/abs/2302.09013. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2302_09013.BinomialConcentration
 # Lemma 3.1 and Theorem 1.5 (Random-Restriction Bias Lower Bound)
 
 Completion of the main structural random-restriction bias lower bounds of Xi Chen and Cassandra
-Marcussen, *"Uniformity Testing over Hypergrids with Subcube Conditioning"* (`arXiv:2302.09013v1`),
+Marcussen, *"Uniformity Testing over Hypergrids with Subcube Conditioning"* (`arXiv:2302.09013v2`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Lemma 3.1** (`lemma3_1`, `main.tex:323-339`): combines `sec4_2_case_split`,

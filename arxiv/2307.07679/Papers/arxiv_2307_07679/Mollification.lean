@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason M. Klusowski, Jonathan W. Siegel,
-   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v1),
+   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v3),
    https://arxiv.org/abs/2307.07679, DOI: https://doi.org/10.1109/tit.2025.3564227.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Smooth Mollification and Verification of Main Conditions
 
-This file completes Section 5 of Klusowski and Siegel (`arXiv:2307.07679v1`) by mollifying the
+This file completes Section 5 of Klusowski and Siegel (`arXiv:2307.07679v3`) by mollifying the
 extension `mollifExt τ f` of the `C¹` solution `(τ, f)` constructed in `FKernel.lean` and
 proving `second_part_main_proposition` under standard Lean axioms:
 1. `bumpKernel` and `mollifiedPhi`: convolution of `mollifExt τ f` with a `C^∞` normed bump
@@ -55,7 +55,7 @@ proving `second_part_main_proposition` under standard Lean axioms:
 
 ## Source correspondence
 
-`matching-pursuit.tex` (`arXiv:2307.07679v1`):
+`matching-pursuit.tex` (`arXiv:2307.07679v3`):
 * Lines 1050–1101: `bumpKernel`, `mollifiedPhi`, and the convergence/mollification proof of
   `second_part_main_proposition`.
 * `second-part-main-proposition` (line 368): `second_part_main_proposition`.

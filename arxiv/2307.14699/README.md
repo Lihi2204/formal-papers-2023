@@ -1,5 +1,7 @@
 # Korenblum's Principle for Bergman Spaces with Radial Weights (`arXiv:2307.14699`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of:
 
 > Iason Efraimidis, Adrián Llinares, and Dragan Vukotić,
@@ -13,7 +15,7 @@ Anchored to `main.tex` (compiled body lines 62–478; no `arxiv_metadata.json` v
 - **Title**: *Korenblum's principle for Bergman spaces with radial weights*
 - **Author(s)**: Iason Efraimidis, Adrián Llinares, Dragan Vukotić
 - **Copyright**: Copyright © 2024 Iason Efraimidis, Adrián Llinares, Dragan Vukotić (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.14699 (`arXiv:2307.14699`); DOI: https://doi.org/10.1007/s40315-024-00543-6; Comput. Methods Funct. Theory 25 (2025), no. 1, 239-250
+- **Source**: https://arxiv.org/abs/2307.14699 (`arXiv:2307.14699v2`); DOI: https://doi.org/10.1007/s40315-024-00543-6; Comput. Methods Funct. Theory 25 (2025), no. 1, 239-250
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

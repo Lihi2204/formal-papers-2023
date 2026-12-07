@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Miller, Alexander K. Y. Tam, Robert
    Marangell, Martin Wechselberger, Bronwyn H. Bradshaw-Hajek, "Analytic shock-fronted solutions
-   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v1),
+   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v2),
    https://arxiv.org/abs/2309.00204. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 This module formalizes the operator-theoretic, spectral-geometry, and Sturm--Liouville setup of
 Section 2.4.2 of Miller, Tam, Marangell, Wechselberger, and Bradshaw-Hajek, *Analytic
 shock-fronted solutions to a reaction--diffusion equation with negative diffusivity*
-(`arXiv:2309.00204v1`). All results are proved under standard Lean axioms.
+(`arXiv:2309.00204v2`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ shock-fronted solutions to a reaction--diffusion equation with negative diffusiv
 
 ## Source correspondence
 
-* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v1`):
+* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v2`):
   - Section 2.4.2 (`subsubsection:TWS_Stability`): eqs.
     `equation:travelling_wave_perturbation_ode`, `equation:travelling_wave_perturbation_u=1`,
     `equation:dispersion_relation`, `eq:Sturm`, and the weight definitions `S₁, S₂, S₃`.

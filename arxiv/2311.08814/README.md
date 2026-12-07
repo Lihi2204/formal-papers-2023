@@ -1,5 +1,7 @@
 # The Quotient Spaces of Topological Groups with a $q$-Point
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Li-Hong Xie, Hai-Hua Lin, and Piyu Li, *The quotient spaces of topological groups with a $q$-point* (`arXiv:2311.08814v1`, submitted 2023-11-15), under `namespace Papers.arxiv_2311_08814`.
 
 ## Formalization Notes

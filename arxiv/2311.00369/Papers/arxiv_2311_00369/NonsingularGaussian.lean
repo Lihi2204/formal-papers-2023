@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: João Victor Galvão da Mata, Anders Hansson,
    Martin S. Andersen, "Direct System Identification of Dynamical Networks with Partial
-   Measurements: a Maximum Likelihood Approach", arXiv:2311.00369 (v1),
+   Measurements: a Maximum Likelihood Approach", arXiv:2311.00369 (v3),
    https://arxiv.org/abs/2311.00369, DOI: https://doi.org/10.23919/ECC64448.2024.10590797.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Jin, Emmanuel J. Candès, "Model-free
    selective inference under covariate shift via weighted conformal p-values", arXiv:2307.09291
-   (v1), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 # Non-PRDS Counterexample for Weighted Conformal P-Values (Proposition 2.4)
 
 Formalization of Section 2.2 Proposition 2.4 and Appendix B.3 of Jin and Candès
-(`arXiv:2307.09291v1`), under standard Lean axioms,
+(`arXiv:2307.09291v2`), under standard Lean axioms,
 building on `NonPRDSBase` and `NonPRDSIntegrals`:
 
 1. **Symmetric total bivariate probability (`\eqref{eq:prob2}`, `\eqref{eq:prob3}`)**:

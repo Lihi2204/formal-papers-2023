@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bodo Manthey, Jesse van Rhijn,
-   "Approximation Ineffectiveness of a Tour-Untangling Heuristic", arXiv:2302.11264 (v1),
+   "Approximation Ineffectiveness of a Tour-Untangling Heuristic", arXiv:2302.11264 (v3),
    https://arxiv.org/abs/2302.11264. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import PaperLib.Geometry.Euclidean.NoncrossingTour.Basic
 
 This module formalizes the foundational definitions and basic inequalities from Section 1.1 of
 Bodo Manthey and Jesse van Rhijn, *"Approximation Ineffectiveness of a Tour-Untangling Heuristic"*
-(`arXiv:2302.11264v1`), in Lean with standard axioms:
+(`arXiv:2302.11264v3`), in Lean with standard axioms:
 
 * **X-opt local optima** (`isXOptLocalOptimum`): cyclic Hamiltonian tours on planar point sets
   whose closed line segments are pairwise noncrossing (`EuclideanGeometry.IsNoncrossingTour`).
@@ -64,7 +64,7 @@ Bodo Manthey and Jesse van Rhijn, *"Approximation Ineffectiveness of a Tour-Unta
 ## Source correspondence
 
 * `main.tex`, Section 1.1 (`Definitions and Notation`,
-  lines 184–216, `arXiv:2302.11264v1`):
+  lines 184–216, `arXiv:2302.11264v3`):
   - Noncrossing edge sets and X-opt local optima (lines 193–200): `isXOptLocalOptimum`,
     `worstXOptLength`, `optimalTourLength`, `xOptApproxRatio`.
   - Closest points to boundary edges and nice point sets in rectangular regions (lines 202–216):

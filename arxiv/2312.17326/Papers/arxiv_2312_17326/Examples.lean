@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Kon'kov, A. E. Shishkov, "On a Dini
    type blow-up condition for nonlinear higher order differential inequalities",
-   arXiv:2312.17326, https://arxiv.org/abs/2312.17326. Original paper copyright (c) 2023 the
+   arXiv:2312.17326v1, https://arxiv.org/abs/2312.17326. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Examples of Dini-Type Blow-Up Conditions for Power-Law and Logarithmic Nonlinearities
 
-Formalizes the two main illustrative examples of Kon'kov and Shishkov (`arXiv:2312.17326`,
+Formalizes the two main illustrative examples of Kon'kov and Shishkov (`arXiv:2312.17326v1`,
 Section 2):
 
 1. **Power-law nonlinearity**: $g(\zeta) = c_0 \zeta^\lambda$ with $c_0 > 0$
@@ -67,7 +67,7 @@ Section 2):
 
 - `main.tex`, Section 2, Example 2.1 and
   Example 2.2.
-- Target source version: `arXiv:2312.17326`.
+- Target source version: `arXiv:2312.17326v1`.
 -/
 
 public section

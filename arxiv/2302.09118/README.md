@@ -1,5 +1,7 @@
 # An Overview of Recent Developments in 'Big' Boolean Equations (`arXiv:2302.09118`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Ali Muhammad Ali Rushdi, *An Overview of Recent Developments in
 'Big' Boolean Equations* (`arXiv:2302.09118v1`), proved unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero `admit`s, and zero

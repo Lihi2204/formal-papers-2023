@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott Pesme, Nicolas Flammarion,
-   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v1),
+   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v2),
    https://arxiv.org/abs/2304.00488. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.MetricSpace.Sequences
 # Main Convergence Theorems: Uniform Compact Convergence and Hausdorff Graph Convergence
 
 This module completes the formalization of Scott Pesme and Nicolas Flammarion,
-*Saddle-to-Saddle Dynamics in Diagonal Linear Networks* (`arXiv:2304.00488v1`) under standard Lean
+*Saddle-to-Saddle Dynamics in Diagonal Linear Networks* (`arXiv:2304.00488v2`) under standard Lean
 axioms by deriving the two main convergence results from Theorem 2 (`RescaledConvergence.lean`):
 
 1. **Theorem 1 (`tendstoUniformlyOn_accelBeta`)**: under `GeneralPosition X`, the time-accelerated

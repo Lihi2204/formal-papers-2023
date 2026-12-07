@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yueqi Sheng, Qiang Wu, "Central limit
-   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v1),
+   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v2),
    https://arxiv.org/abs/2312.15774, DOI: https://doi.org/10.1063/5.0213436. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 # Intersection Decoupling for `(T, S)` Cavity Derivatives
 
 This module formalizes Appendix A.3 (`\label{lem: T terms intersections}` and
-`\label{lem: S term intersections}`, lines 2522–2557) of Sheng–Wu (`arXiv:2312.15774v1`),
+`\label{lem: S term intersections}`, lines 2522–2557) of Sheng–Wu (`arXiv:2312.15774v2`),
 evaluating annealed replica-intersection expectations
 `nu0 ((R^-_{x, y} - targetOverlap x y) * ∏ U^-_v)` for arbitrary `(T, S)` basis products in terms
 of `nuST N S β D h a b` and peeled-off variance constants up to `O_N(|t| + 2)`.

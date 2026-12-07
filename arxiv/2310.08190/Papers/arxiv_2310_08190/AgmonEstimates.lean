@@ -33,7 +33,8 @@ $B(0, 1) \subset \mathbb{R}^2$, verified under standard Lean axioms.
 
 ## Main declarations
 
-* `isEikonalSubsolution_min`: minimum of two eikonal subsolutions is an eikonal subsolution.
+* `isEikonalSubsolution_min`, `isEikonalSubsolution_min_of_wells`: minimum of two eikonal
+  subsolutions is an eikonal subsolution.
 * `standard_agmon_estimate`, `standard_agmon_estimate_of_groundState`,
   `standard_agmon_estimate_doubleWell`: standard scalar Agmon estimates (single & double well).
 * `magnetic_agmon_estimate`, `magnetic_agmon_estimate_of_well`,
@@ -310,14 +311,23 @@ end Helpers
 
 section ScalarAgmon
 
-/-- Pointwise minimum $\min(\Phi_1, \Phi_2)$ of two eikonal subsolutions for $W$ on an open set
-$M$ is again an eikonal subsolution for $W$ on $M$. -/
-theorem isEikonalSubsolution_min {d : ℕ} {M : Set (EuclideanSpace ℝ (Fin d))} (hM : IsOpen M)
+/-- Pointwise minimum $\min(\Phi_1, \Phi_2)$ of two global Lipschitz eikonal subsolutions on $M$
+that vanish on subsets $U_1, U_2$ covering the sublevel well $\{x \in M \mid W(x) \le 0\}$ is
+an `IsEikonalSubsolution` on $M$. -/
+theorem isEikonalSubsolution_min_of_wells {d : ℕ}
+    {M : Set (EuclideanSpace ℝ (Fin d))} (hM : IsOpen M)
+    {U₁ U₂ : Set (EuclideanSpace ℝ (Fin d))}
     {W Φ₁ Φ₂ : EuclideanSpace ℝ (Fin d) → ℝ}
-    (hΦ₁ : IsEikonalSubsolution M W Φ₁) (hΦ₂ : IsEikonalSubsolution M W Φ₂) :
+    (hcover : agmonSublevelSet M W ⊆ U₁ ∪ U₂)
+    (hΦ₁_lip : ∃ K : ℝ≥0, LipschitzOnWith K Φ₁ M) (hΦ₁_cont : ContinuousOn Φ₁ (closure M))
+    (hΦ₁_nn : ∀ x ∈ M, 0 ≤ Φ₁ x) (hΦ₁_zero : ∀ x ∈ U₁, Φ₁ x = 0)
+    (hΦ₁_eik : ∀ᵐ x ∂MeasureTheory.volume.restrict M, ‖gradient Φ₁ x‖ ^ 2 ≤ max (W x) 0)
+    (hΦ₂_lip : ∃ K : ℝ≥0, LipschitzOnWith K Φ₂ M) (hΦ₂_cont : ContinuousOn Φ₂ (closure M))
+    (hΦ₂_nn : ∀ x ∈ M, 0 ≤ Φ₂ x) (hΦ₂_zero : ∀ x ∈ U₂, Φ₂ x = 0)
+    (hΦ₂_eik : ∀ᵐ x ∂MeasureTheory.volume.restrict M, ‖gradient Φ₂ x‖ ^ 2 ≤ max (W x) 0) :
     IsEikonalSubsolution M W (fun x ↦ min (Φ₁ x) (Φ₂ x)) := by
-  rcases isEikonalSubsolution_iff.mp hΦ₁ with ⟨⟨K₁, hL₁⟩, hC₁, hN₁, hS₁, hG₁⟩
-  rcases isEikonalSubsolution_iff.mp hΦ₂ with ⟨⟨K₂, hL₂⟩, hC₂, hN₂, hS₂, hG₂⟩
+  rcases hΦ₁_lip with ⟨K₁, hL₁⟩
+  rcases hΦ₂_lip with ⟨K₂, hL₂⟩
   have hLmin : LipschitzOnWith (max K₁ K₂) (fun x ↦ min (Φ₁ x) (Φ₂ x)) M := by
     refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
     have d1 := abs_le.mp ((hL₁.dist_le_mul x hx y hy).trans
@@ -332,40 +342,58 @@ theorem isEikonalSubsolution_min {d : ℕ} {M : Set (EuclideanSpace ℝ (Fin d))
     · rcases le_total (Φ₁ y) (Φ₂ y) with hy12 | hy12
       · rw [min_eq_right hx12, min_eq_left hy12]; constructor <;> linarith
       · rw [min_eq_right hx12, min_eq_right hy12]; exact ⟨d2.2, by linarith⟩
-  have hCmin : ContinuousOn (fun x ↦ min (Φ₁ x) (Φ₂ x)) (closure M) := ContinuousOn.inf hC₁ hC₂
+  have hCmin : ContinuousOn (fun x ↦ min (Φ₁ x) (Φ₂ x)) (closure M) :=
+    ContinuousOn.inf hΦ₁_cont hΦ₂_cont
   have hLmin_cl := lipschitzOnWith_closure_of_continuousOn hLmin hCmin
-  obtain ⟨e₁, he₁, he₁_eq⟩ := (lipschitzOnWith_closure_of_continuousOn hL₁ hC₁).extend_real
-  obtain ⟨e₂, he₂, he₂_eq⟩ := (lipschitzOnWith_closure_of_continuousOn hL₂ hC₂).extend_real
+  obtain ⟨e₁, he₁, he₁_eq⟩ := (lipschitzOnWith_closure_of_continuousOn hL₁ hΦ₁_cont).extend_real
+  obtain ⟨e₂, he₂, he₂_eq⟩ := (lipschitzOnWith_closure_of_continuousOn hL₂ hΦ₂_cont).extend_real
   obtain ⟨em, hem, hem_eq⟩ := hLmin_cl.extend_real
   refine isEikonalSubsolution_iff.mpr ⟨⟨max K₁ K₂, hLmin⟩, hCmin,
-    fun x hx ↦ le_min (hN₁ x hx) (hN₂ x hx),
-    fun x hx ↦ by rw [hS₁ x hx, hS₂ x hx, min_self], ?_⟩
-  filter_upwards [ae_restrict_mem hM.measurableSet, hG₁, hG₂,
-    ae_restrict_of_ae he₁.ae_differentiableAt, ae_restrict_of_ae he₂.ae_differentiableAt,
-    ae_restrict_of_ae hem.ae_differentiableAt] with x hxM hg₁ hg₂ hd₁ hd₂ hdm
-  have hev₁ : Φ₁ =ᶠ[𝓝 x] e₁ :=
-    eventually_of_mem (hM.mem_nhds hxM) fun _ hy ↦ he₁_eq (subset_closure hy)
-  have hev₂ : Φ₂ =ᶠ[𝓝 x] e₂ :=
-    eventually_of_mem (hM.mem_nhds hxM) fun _ hy ↦ he₂_eq (subset_closure hy)
-  have hevm : (fun y ↦ min (Φ₁ y) (Φ₂ y)) =ᶠ[𝓝 x] em :=
-    eventually_of_mem (hM.mem_nhds hxM) fun _ hy ↦ hem_eq (subset_closure hy)
-  have hd₁' := hd₁.congr_of_eventuallyEq hev₁
-  have hd₂' := hd₂.congr_of_eventuallyEq hev₂
-  have hdm' := hdm.congr_of_eventuallyEq hevm
-  rcases lt_trichotomy (Φ₁ x) (Φ₂ x) with hlt | heq | hgt
-  · have hev : (fun y ↦ min (Φ₁ y) (Φ₂ y)) =ᶠ[𝓝 x] Φ₁ :=
-      (hd₁'.continuousAt.eventually_lt hd₂'.continuousAt hlt).mono fun _ hy ↦ min_eq_left hy.le
-    rw [hev.gradient_eq]; exact hg₁
-  · have hmin : IsLocalMin (fun y ↦ Φ₁ y - min (Φ₁ y) (Φ₂ y)) x :=
-      Filter.Eventually.of_forall fun y ↦ by simp [heq]
-    have hfd0 : fderiv ℝ (fun y ↦ Φ₁ y - min (Φ₁ y) (Φ₂ y)) x = 0 := hmin.fderiv_eq_zero
-    rw [(hd₁'.hasFDerivAt.fun_sub hdm'.hasFDerivAt).fderiv, sub_eq_zero] at hfd0
-    have hgrad_eq : gradient (fun y ↦ min (Φ₁ y) (Φ₂ y)) x = gradient Φ₁ x := by
-      simp only [gradient, hfd0]
-    rw [hgrad_eq]; exact hg₁
-  · have hev : (fun y ↦ min (Φ₁ y) (Φ₂ y)) =ᶠ[𝓝 x] Φ₂ :=
-      (hd₂'.continuousAt.eventually_lt hd₁'.continuousAt hgt).mono fun _ hy ↦ min_eq_right hy.le
-    rw [hev.gradient_eq]; exact hg₂
+    fun x hx ↦ le_min (hΦ₁_nn x hx) (hΦ₂_nn x hx),
+    fun x hx ↦ ?_, ?_⟩
+  · have hxM : x ∈ M := (mem_agmonSublevelSet.mp hx).1
+    rcases hcover hx with hx₁ | hx₂
+    · exact le_antisymm ((min_le_left _ _).trans (hΦ₁_zero x hx₁).le)
+        (le_min (hΦ₁_nn x hxM) (hΦ₂_nn x hxM))
+    · exact le_antisymm ((min_le_right _ _).trans (hΦ₂_zero x hx₂).le)
+        (le_min (hΦ₁_nn x hxM) (hΦ₂_nn x hxM))
+  · filter_upwards [ae_restrict_mem hM.measurableSet, hΦ₁_eik, hΦ₂_eik,
+      ae_restrict_of_ae he₁.ae_differentiableAt, ae_restrict_of_ae he₂.ae_differentiableAt,
+      ae_restrict_of_ae hem.ae_differentiableAt] with x hxM hg₁ hg₂ hd₁ hd₂ hdm
+    have hev₁ : Φ₁ =ᶠ[𝓝 x] e₁ :=
+      eventually_of_mem (hM.mem_nhds hxM) fun _ hy ↦ he₁_eq (subset_closure hy)
+    have hev₂ : Φ₂ =ᶠ[𝓝 x] e₂ :=
+      eventually_of_mem (hM.mem_nhds hxM) fun _ hy ↦ he₂_eq (subset_closure hy)
+    have hevm : (fun y ↦ min (Φ₁ y) (Φ₂ y)) =ᶠ[𝓝 x] em :=
+      eventually_of_mem (hM.mem_nhds hxM) fun _ hy ↦ hem_eq (subset_closure hy)
+    have hd₁' := hd₁.congr_of_eventuallyEq hev₁
+    have hd₂' := hd₂.congr_of_eventuallyEq hev₂
+    have hdm' := hdm.congr_of_eventuallyEq hevm
+    rcases lt_trichotomy (Φ₁ x) (Φ₂ x) with hlt | heq | hgt
+    · have hev : (fun y ↦ min (Φ₁ y) (Φ₂ y)) =ᶠ[𝓝 x] Φ₁ :=
+        (hd₁'.continuousAt.eventually_lt hd₂'.continuousAt hlt).mono fun _ hy ↦ min_eq_left hy.le
+      rw [hev.gradient_eq]; exact hg₁
+    · have hmin : IsLocalMin (fun y ↦ Φ₁ y - min (Φ₁ y) (Φ₂ y)) x :=
+        Filter.Eventually.of_forall fun y ↦ by simp [heq]
+      have hfd0 : fderiv ℝ (fun y ↦ Φ₁ y - min (Φ₁ y) (Φ₂ y)) x = 0 := hmin.fderiv_eq_zero
+      rw [(hd₁'.hasFDerivAt.fun_sub hdm'.hasFDerivAt).fderiv, sub_eq_zero] at hfd0
+      have hgrad_eq : gradient (fun y ↦ min (Φ₁ y) (Φ₂ y)) x = gradient Φ₁ x := by
+        simp only [gradient, hfd0]
+      rw [hgrad_eq]; exact hg₁
+    · have hev : (fun y ↦ min (Φ₁ y) (Φ₂ y)) =ᶠ[𝓝 x] Φ₂ :=
+        (hd₂'.continuousAt.eventually_lt hd₁'.continuousAt hgt).mono fun _ hy ↦ min_eq_right hy.le
+      rw [hev.gradient_eq]; exact hg₂
+
+/-- Pointwise minimum $\min(\Phi_1, \Phi_2)$ of two eikonal subsolutions for $W$ on an open set
+$M$ is again an eikonal subsolution for $W$ on $M$. -/
+theorem isEikonalSubsolution_min {d : ℕ} {M : Set (EuclideanSpace ℝ (Fin d))} (hM : IsOpen M)
+    {W Φ₁ Φ₂ : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hΦ₁ : IsEikonalSubsolution M W Φ₁) (hΦ₂ : IsEikonalSubsolution M W Φ₂) :
+    IsEikonalSubsolution M W (fun x ↦ min (Φ₁ x) (Φ₂ x)) := by
+  rcases isEikonalSubsolution_iff.mp hΦ₁ with ⟨hL₁, hC₁, hN₁, hS₁, hG₁⟩
+  rcases isEikonalSubsolution_iff.mp hΦ₂ with ⟨hL₂, hC₂, hN₂, hS₂, hG₂⟩
+  exact isEikonalSubsolution_min_of_wells hM (fun _ hx ↦ Or.inl hx)
+    hL₁ hC₁ hN₁ hS₁ hG₁ hL₂ hC₂ hN₂ hS₂ hG₂
 
 /-- Standard Agmon exponential decay estimate for the Dirichlet operator
 $P_0 = -h^2 \Delta + V$ on a bounded open Gauss--Green domain $M \subseteq \mathbb{R}^d$. -/
@@ -552,7 +580,10 @@ theorem standard_agmon_estimate_of_groundState {d : ℕ}
     hlam₀_le hΦ₀_eik hΦ₀_le hΦ₀_well
 
 /-- Symmetric double-well Agmon estimate for the composite distance
-$\widetilde{\Phi}_0(x) = \min(\Phi_0^>(x), \Phi_0^<(x))$ on $M$. -/
+$\widetilde{\Phi}_0(x) = \min(\Phi_0^>(x), \Phi_0^<(x))$ on $M$, where $\Phi_0^>$ and
+$\Phi_0^<$ vanish on the respective individual wells $U^>(h)$ and $U^<(h)$ covering
+$\{x \in M \mid V(x) \le \lambda_0(h)\}$ and each satisfies the eikonal subsolution inequality on
+$M$. -/
 theorem standard_agmon_estimate_doubleWell {d : ℕ}
     {M U : Set (EuclideanSpace ℝ (Fin d))} {D : GaussGreenBundle d}
     (hD : IsGaussGreenBoundaryDomain M D) (hM_open : IsOpen M)
@@ -563,11 +594,24 @@ theorem standard_agmon_estimate_doubleWell {d : ℕ}
     {mod_ω : ℝ → ℝ} (hω_pos : ∀ δ > 0, 0 < mod_ω δ)
     (hω_tendsto : Tendsto mod_ω (𝓝[>] 0) (𝓝 0))
     {lam₀ : ℝ → ℝ} {u₀ : ℝ → EuclideanSpace ℝ (Fin d) → ℂ}
+    {U_right U_left : ℝ → Set (EuclideanSpace ℝ (Fin d))}
     {Φ_right Φ_left : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     (hgs : ∀ h ∈ Ioc 0 h₁, IsNormalizedDirichletGroundState M h 0 0 V (lam₀ h) (u₀ h))
     (hlam₀_le : ∀ h ∈ Ioc 0 h₁, lam₀ h ≤ C_lam * h)
-    (hΦr_eik : ∀ h ∈ Ioc 0 h₁, IsEikonalSubsolution M (fun x ↦ V x - lam₀ h) (Φ_right h))
-    (hΦl_eik : ∀ h ∈ Ioc 0 h₁, IsEikonalSubsolution M (fun x ↦ V x - lam₀ h) (Φ_left h))
+    (hwells_cover : ∀ h ∈ Ioc 0 h₁,
+      agmonSublevelSet M (fun x ↦ V x - lam₀ h) ⊆ U_right h ∪ U_left h)
+    (hΦr_lip : ∀ h ∈ Ioc 0 h₁, ∃ K : ℝ≥0, LipschitzOnWith K (Φ_right h) M)
+    (hΦr_cont : ∀ h ∈ Ioc 0 h₁, ContinuousOn (Φ_right h) (closure M))
+    (hΦr_nn : ∀ h ∈ Ioc 0 h₁, ∀ x ∈ M, 0 ≤ Φ_right h x)
+    (hΦr_zero : ∀ h ∈ Ioc 0 h₁, ∀ x ∈ U_right h, Φ_right h x = 0)
+    (hΦr_eik : ∀ h ∈ Ioc 0 h₁, ∀ᵐ x ∂MeasureTheory.volume.restrict M,
+      ‖gradient (Φ_right h) x‖ ^ 2 ≤ max (V x - lam₀ h) 0)
+    (hΦl_lip : ∀ h ∈ Ioc 0 h₁, ∃ K : ℝ≥0, LipschitzOnWith K (Φ_left h) M)
+    (hΦl_cont : ∀ h ∈ Ioc 0 h₁, ContinuousOn (Φ_left h) (closure M))
+    (hΦl_nn : ∀ h ∈ Ioc 0 h₁, ∀ x ∈ M, 0 ≤ Φ_left h x)
+    (hΦl_zero : ∀ h ∈ Ioc 0 h₁, ∀ x ∈ U_left h, Φ_left h x = 0)
+    (hΦl_eik : ∀ h ∈ Ioc 0 h₁, ∀ᵐ x ∂MeasureTheory.volume.restrict M,
+      ‖gradient (Φ_left h) x‖ ^ 2 ≤ max (V x - lam₀ h) 0)
     (hΦ_le : ∀ h ∈ Ioc 0 h₁, ∀ x ∈ M, min (Φ_right h x) (Φ_left h x) ≤ B_Φ)
     (hΦ_well : ∀ h ∈ Ioc 0 h₁, ∀ ε > 0, ∀ x ∈ M,
       V x - lam₀ h < ε → min (Φ_right h x) (Φ_left h x) ≤ mod_ω ε) :
@@ -580,7 +624,10 @@ theorem standard_agmon_estimate_doubleWell {d : ℕ}
           C_δ * Real.exp (2 * a δ / h) :=
   standard_agmon_estimate_of_groundState hD hM_open hM_bdd hU hMU hV hV_nonneg hh₁ hC_lam hB_Φ
     hω_pos hω_tendsto hgs hlam₀_le
-    (fun h hh ↦ isEikonalSubsolution_min hM_open (hΦr_eik h hh) (hΦl_eik h hh)) hΦ_le hΦ_well
+    (fun h hh ↦ isEikonalSubsolution_min_of_wells hM_open (hwells_cover h hh)
+      (hΦr_lip h hh) (hΦr_cont h hh) (hΦr_nn h hh) (hΦr_zero h hh) (hΦr_eik h hh)
+      (hΦl_lip h hh) (hΦl_cont h hh) (hΦl_nn h hh) (hΦl_zero h hh) (hΦl_eik h hh))
+    hΦ_le hΦ_well
 
 end ScalarAgmon
 

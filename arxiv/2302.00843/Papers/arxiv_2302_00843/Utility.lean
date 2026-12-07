@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Michael Timothy Bennett, "Computational Dualism and Objective Superintelligence",
-arXiv:2302.00843 (v1), https://arxiv.org/abs/2302.00843 (DOI: 10.1007/978-3-031-65572-2_3).
+arXiv:2302.00843 (v7), https://arxiv.org/abs/2302.00843 (DOI: 10.1007/978-3-031-65572-2_3).
 Original paper copyright (c) 2023 Michael Timothy Bennett, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2302_00843.Learning
 # Utility of Intelligence (`arXiv:2302.00843`)
 
 Formalization of Definition 6 (*utility of intelligence*) from Section 3 of Michael Timothy
-Bennett, *Computational Dualism and Objective Superintelligence* (`arXiv:2302.00843v1`,
+Bennett, *Computational Dualism and Objective Superintelligence* (`arXiv:2302.00843v7`,
 <https://arxiv.org/abs/2302.00843>).
 
 For a `v`-task `γ` under a finite vocabulary `v : Set (Set Φ)`, `utility v γ` is the maximum

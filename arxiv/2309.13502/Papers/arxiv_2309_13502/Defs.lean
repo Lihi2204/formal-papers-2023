@@ -21,10 +21,10 @@ import PaperLib.Optimization.GameTheory.ParametricVariationalInequality
 import Mathlib.Data.EReal.Operations
 
 /-!
-# Bilevel SPE Problem Setup and Formulation Definitions (`arXiv:2309.13502v1`)
+# Bilevel SPE Problem Setup and Formulation Definitions (`arXiv:2309.13502v3`)
 
 Core data structures and optimization formulation definitions for Section 2 and Section 3 of
-Goyal and Richard (`arXiv:2309.13502v1`).
+Goyal and Richard (`arXiv:2309.13502v3`).
 
 ## Main declarations
 

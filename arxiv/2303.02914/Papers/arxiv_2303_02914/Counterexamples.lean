@@ -48,9 +48,9 @@ are sharp and indispensable for Theorems 3.1 and 3.2:
 
 ## Main declarations
 
-* `Papers.«arxiv-2303.02914».erratum_theorem1_odd_order_counterexample`: bounded $C^\infty$
+* `Papers.arxiv_2303_02914.erratum_theorem1_odd_order_counterexample`: bounded $C^\infty$
   non-oscillating counterexample for `(n₁, n₂) = (2, 3)`.
-* `Papers.«arxiv-2303.02914».erratum_theorem1_unbounded_counterexample`: unbounded proper
+* `Papers.arxiv_2303_02914.erratum_theorem1_unbounded_counterexample`: unbounded proper
   non-oscillating counterexample for `(n₁, n₂) = (2, 2)` and `(lam₁, lam₂) = (4, 1 / 2)`.
 
 ## Formalization notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Jia, Angela Capel, "A generic quantum
-   Wielandt's inequality", arXiv:2301.08241 (v1), https://arxiv.org/abs/2301.08241, DOI:
+   Wielandt's inequality", arXiv:2301.08241 (v3), https://arxiv.org/abs/2301.08241, DOI:
    https://doi.org/10.22331/q-2024-05-02-1331. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.Topology.Instances.Matrix
 # Arveson Haar–Stinespring Measure and Generic Quantum Channel Primitivity
 
 This module completes the formalization of Section 5.3 ("Primitivity Index of Quantum Channels")
-and Appendix A of Jia and Capel (`arXiv:2301.08241v1`):
+and Appendix A of Jia and Capel (`arXiv:2301.08241v3`):
 
 - `stinespringKrausProj`, `stinespringKrausProj_mem_krausSet`, `surjOn_stinespringKrausProj`:
   the Stinespring block projection `π_{n,g} : U(gn) → W_{n,g}` and its surjectivity via

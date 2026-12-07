@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Masha Naslidnyk, Motonobu Kanagawa, Toni
    Karvonen, Maren Mahsereci, "Comparing Scale Parameter Estimators for Gaussian Process
    Interpolation with the Brownian Motion Prior: Leave-One-Out Cross Validation and Maximum
-   Likelihood", arXiv:2307.07466 (v1), https://arxiv.org/abs/2307.07466, DOI:
+   Likelihood", arXiv:2307.07466 (v3), https://arxiv.org/abs/2307.07466, DOI:
    https://doi.org/10.1137/23M1586884. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2307_07466.ExplicitPosterior
 
 This module formalizes Remark 1, Remark 17 (`main.tex:1153-1155`),
 Appendix A (`\label{sec:proofs-ml-cv-relation}`, `main.tex:1534-1613`), and Appendix C
-(`\label{sec:explicit_expression_for_leave_p_out}`, `main.tex:1632-1666`) of `arXiv:2307.07466v1`:
+(`\label{sec:explicit_expression_for_leave_p_out}`, `main.tex:1632-1666`) of `arXiv:2307.07466v3`:
 the general leave-$p$-out cross-validation (LPO-CV) scale parameter estimator
 $\hat{\sigma}_{\mathrm{CV}(p)}^2$, its exact identity with $\hat{\sigma}_{\mathrm{CV}}^2$ at
 $p = 1$, the general kernel identity
@@ -43,7 +43,7 @@ Brownian motion kernel.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.07466v1`):
+* `main.tex` (`arXiv:2307.07466v3`):
   * Remark `\label{remark:ml-cv}` (`main.tex:358-361`) and Appendix A
     `\label{eq:leave-p-out-general}` (`main.tex:1546`), `\label{eq:ml-lpo-cv-connection}`
     (`main.tex:1556`).

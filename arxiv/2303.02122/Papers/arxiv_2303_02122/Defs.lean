@@ -78,7 +78,7 @@ All declarations reside in `namespace Papers.arxiv_2303_02122`:
   Pol's theorem (`main.tex:249–251`), weak-star angelic/sequential/sequentially compact/countably
   tight dual balls (`main.tex:254–268`), compact-space Diagram 1 (`main.tex:273–298`),
   properties `ℰ` and `ℰ'` (`main.tex:302–305`), convex block subsequences and weak-star convex
-  block compact dual ball (`main.tex:310–318`, ), Banach-space
+  block compact dual ball (unnumbered Definition, `main.tex:310–318`), Banach-space
   Diagram 2 (`main.tex:328–379`), weak-Lindelöf implication (`main.tex:406`), and weak-star
   sequential closure `S(C)` (`main.tex:447–449`).
 

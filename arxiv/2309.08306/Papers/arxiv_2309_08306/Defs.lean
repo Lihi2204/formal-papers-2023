@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Topology.Separation.Hausdorff
 Paper-wide definitions, Hitt's characterization, commutative semigroup diagrams, and cyclic
 exponential spans from Section 1 and Section 3 of Y. Liang and J. R. Partington, *Cyclic nearly
 invariant subspaces for semigroups of isometries* (`main.tex`,
-lines 95–160 and 291–300, arXiv:2309.08306v1).
+lines 95–160 and 291–300, arXiv:2309.08306v2).
 
 ## Main declarations
 - `Papers.arxiv_2309_08306.IsNearlyC0SemigroupInvariant`,
@@ -44,7 +44,7 @@ lines 95–160 and 291–300, arXiv:2309.08306v1).
   `Papers.arxiv_2309_08306.diskSpanA`: cyclic spans (`main.tex:293–300`).
 
 ## Source correspondence
-`main.tex` (arXiv:2309.08306v1): Theorem 1.1 (line 97, requiring $M \neq \bot$), commutative
+`main.tex` (arXiv:2309.08306v2): Theorem 1.1 (line 97, requiring $M \neq \bot$), commutative
 diagram (lines 125–143), Definition 1.2 (line 145), and Section 3 notation $[f]_s$, $N(g)$, $A(h)$
 (lines 293–300).
 -/
@@ -136,7 +136,7 @@ theorem cyclicNearlyC0SemigroupInvariant_le {T : Semigroups.StronglyContinuousSe
     complexLinearOperator_diskExpMulSemigroup]
 end C0SemigroupNearInvariance
 
-/-! ### Theorem 1.1 (`\label{thm Hitt}`): Hitt's Characterization on $H^2(\mathbb{D})$ -/
+/-! ### Theorem 1.1: Hitt's Characterization on $H^2(\mathbb{D})$ -/
 section HittTheorem
 private lemma orth_vanishing_zero_iff {M : Submodule ℂ HardySpace} {u : HardySpace} :
     (∀ f ∈ M, f.diskFunction 0 = 0 → ⟪u, f⟫_ℂ = 0) ↔
@@ -150,7 +150,7 @@ theorem existsUnique_hitt_extremal_vanishing_zero {M : Submodule ℂ HardySpace}
     ∃! u : HardySpace, u ∈ M ∧ ‖u‖ = 1 ∧ 0 < (u.diskFunction 0).re ∧ (u.diskFunction 0).im = 0 ∧
       ∀ f ∈ M, f.diskFunction 0 = 0 → ⟪u, f⟫_ℂ = 0 := by
   simpa only [orth_vanishing_zero_iff] using existsUnique_hitt_extremal hM_closed hM_ne hM_inv
-/-- **Theorem 1.1** (`\label{thm Hitt}`, `main.tex:97`, Hitt 1988): isometric multiplication
+/-- **Theorem 1.1** (`main.tex:97`, Hitt 1988): isometric multiplication
 factorization $M = \mathrm{ran}\,\Phi$ over a closed $S^*$-invariant subspace $K$. -/
 theorem hitt_characterization_of_ne_bot {M : Submodule ℂ HardySpace}
     (hM_closed : IsClosed (M : Set HardySpace)) (hM_ne : M ≠ ⊥)

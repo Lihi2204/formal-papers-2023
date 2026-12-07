@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Function.L1Space.Integrable
 # Genuine-Carrier Counterexamples to Literal Printed Claims
 
 Concrete counterexamples on the canonical Euclidean, graph, gossip-matrix, and probability-measure
-carriers demonstrating where literal printed formulas in `arXiv:2302.04083v1` (*Improving the Model
+carriers demonstrating where literal printed formulas in `arXiv:2302.04083v2` (*Improving the Model
 Consistency of Decentralized Federated Learning*) fail under all standing paper assumptions,
 motivating the sharp repairs documented in `Papers/arxiv_2302_04083/README.md`
 (`## Formalization Notes`).
@@ -55,7 +55,7 @@ motivating the sharp repairs documented in `Papers/arxiv_2302_04083/README.md`
 
 ## Source correspondence
 
-Counterexamples corresponding to `main.tex` (`arXiv:2302.04083v1`):
+Counterexamples corresponding to `main.tex` (`arXiv:2302.04083v2`):
 
 * Assumption `\label{Bounded_variance}` (`main.tex:370`):
   `counterexample_printed_two_point_variance`.

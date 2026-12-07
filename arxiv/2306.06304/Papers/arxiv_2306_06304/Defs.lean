@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santiago Badia, Wei Li, Alberto F. Martín,
    "Finite element interpolated neural networks for solving forward and inverse problems",
-   arXiv:2306.06304, https://arxiv.org/abs/2306.06304v2, DOI:
+   arXiv:2306.06304, https://arxiv.org/abs/2306.06304v4, DOI:
    https://doi.org/10.1016/j.cma.2023.116505. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Variational Lifting, Nodal Finite Element Spaces, and FEINN Loss Functionals
 
 Foundational definitions and algebraic-analytic APIs for finite element interpolated neural
-networks (FEINNs) following Badia, Li, and Martín (`arXiv:2306.06304v2`):
+networks (FEINNs) following Badia, Li, and Martín (`arXiv:2306.06304v4`):
 
 1. **Continuous variational lifting and weak PDE residual (§2.1)**: shifted right-hand side
    functional `FiniteElement.liftedRhs`, continuous weak residual `FiniteElement.weakResidual`,

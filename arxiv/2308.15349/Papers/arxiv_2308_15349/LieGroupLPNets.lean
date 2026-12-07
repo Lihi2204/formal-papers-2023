@@ -60,7 +60,8 @@ lines 686–744, Eqs. 24–27, and Remark 4.1) of Eldred, Gay-Balmaz, Huraka, an
 ## Source correspondence
 
 - `Main_Elsarticle.tex` (`arXiv:2308.15349v1`, lines 686–744):
-  Section 4, Remark 4.1, `\label{sol_eval_iteration}`.
+  Section 4, Remark 4.1 (`Main_Elsarticle.tex:648`), Eqs. (24)–(27)
+  (`Main_Elsarticle.tex:700-727`).
 
 ## Formalization Notes
 
@@ -997,7 +998,7 @@ theorem lieDualCoordCLE_lpNetTrajectory_mem_rightCoadjointOrbit
   induction k with
   | zero => exact mem_rightCoadjointOrbit_self _
   | succ k ih =>
-    obtain ⟨g, hg⟩ := ih
+    obtain ⟨g, hg⟩ := (mem_rightCoadjointOrbit_iff _ _).mp ih
     rw [lpNetTrajectory_succ, lieDualCoordCLE_lpComposedTransform_eq_rightCoadjoint, ← hg,
       ← rightCoadjoint_mul]
     exact rightCoadjoint_mem_rightCoadjointOrbit _ _

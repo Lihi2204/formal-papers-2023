@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalizes Section 4 (`4.1 Condition on M2`, `4.2 Condition on M3`, `4.3 Condition on M4`) and
 the general positive-definiteness inequality system and `B = 0` decoupling reduction opening
 Section 5 of P. Vannucci, *Elastic bounds of the coupling tensor of anisotropic composite
-laminates: a polar approach* (`arXiv:2309.17312v1`).
+laminates: a polar approach* (`arXiv:2309.17312v3`).
 
 ## Main declarations
 
@@ -55,13 +55,13 @@ laminates: a polar approach* (`arXiv:2309.17312v1`).
 
 ## Source correspondence
 
-- `article_bounds.tex` (`arXiv:2309.17312v1`), Sections 4.1–4.3 and
+- `article_bounds.tex` (`arXiv:2309.17312v3`), Sections 4.1–4.3 and
   the opening of Section 5: Eqs. (15)–(35) (`\label{eq:condM2_1}`,
   `\label{eq:condM3_1}`–`\label{eq:condM3D}`) and Eqs. (36)–(37).
 
 ## Formalization Notes
 
-- **Erratum 1 (`article_bounds.tex`, `arXiv:2309.17312v1`, Section 4.2 L383, L391, L396, L401,
+- **Erratum 1 (`article_bounds.tex`, `arXiv:2309.17312v3`, Section 4.2 L383, L391, L396, L401,
   L413, L422, L436 and Section 5 L510)**:
   Expanding `-6 (R₁^B)^2 cos^2 2(δ_A + α) = -3 (R₁^B)^2 (1 + cos 4δ_A cos 4α - sin 4δ_A sin 4α)`
   and moving the harmonic terms across `>` flips the sign of `3 (R₁^B)^2 sin 4δ_A sin 4α` to

@@ -1,6 +1,8 @@
 # Optimal Transmit Antenna Deployment and Power Allocation for Wireless Power Supply in an Indoor Space
 
-Lean 4 formalization of Kenneth M. Mayer, Laura Cottatellucci, and Robert Schober, *"Optimal Transmit Antenna Deployment and Power Allocation for Wireless Power Supply in an Indoor Space"* (`arXiv:2307.02076v1`, IEEE Open Journal of the Communications Society, 2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Kenneth M. Mayer, Laura Cottatellucci, and Robert Schober, *"Optimal Transmit Antenna Deployment and Power Allocation for Wireless Power Supply in an Indoor Space"* (`arXiv:2307.02076v2`, IEEE Open Journal of the Communications Society, 2024).
 
 All definitions, lemmas, observations, propositions, corollaries, discretisation formulations, convergence results, exact benchmark optimality theorems, channel definitions, and errata counterexamples and repairs are formalized **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero external megatheorems, and zero open-conjecture axioms.
 
@@ -9,14 +11,14 @@ All definitions, lemmas, observations, propositions, corollaries, discretisation
 - **Title**: *Optimal Transmit Antenna Deployment and Power Allocation for Wireless Power Supply in an Indoor Space*
 - **Author(s)**: Kenneth M. Mayer, Laura Cottatellucci, Robert Schober
 - **Copyright**: Copyright © 2023 Kenneth M. Mayer, Laura Cottatellucci, Robert Schober (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.02076 (`arXiv:2307.02076v1`); DOI: https://doi.org/10.1109/OJCOMS.2024.3407861; arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2307.02076 (`arXiv:2307.02076v2`); DOI: https://doi.org/10.1109/OJCOMS.2024.3407861; arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Formalized Content
 
-This formalization covers all analytical results in `arXiv:2307.02076v1` (Sections II–V and Appendices A–G), including repaired formulations and concrete counterexamples for the analytical discrepancies documented in [Formalization Notes](#formalization-notes):
+This formalization covers all analytical results in `arXiv:2307.02076v2` (Sections II–V and Appendices A–G), including repaired formulations and concrete counterexamples for the analytical discrepancies documented in [Formalization Notes](#formalization-notes):
 
 1. **System Model (`SystemModel.lean`)**:
    - Three-dimensional cuboid room (`CuboidRoom`), horizontal cross-section `CuboidRoom.floorBox`, 2D ceiling transmit aperture `TransmitRectangle`, and 1D continuous linear transmit segment `LineSegmentAperture`.
@@ -63,13 +65,13 @@ lake exe axioms --module Papers.arxiv_2307_02076
 
 ## Formalization Notes
 
-This section records the analytical statement discrepancies encountered while formalizing Kenneth M. Mayer, Laura Cottatellucci, and Robert Schober, *"Optimal Transmit Antenna Deployment and Power Allocation for Wireless Power Supply in an Indoor Space"* (`arXiv:2307.02076v1`), together with concrete Lean 4 counterexamples in [Errata.lean](Papers/arxiv_2307_02076/Errata.lean) (proved under standard Lean axioms) and the corresponding repaired formulations in [SystemModel.lean](Papers/arxiv_2307_02076/SystemModel.lean), [Optimization.lean](Papers/arxiv_2307_02076/Optimization.lean), and [SupportStructure.lean](Papers/arxiv_2307_02076/SupportStructure.lean).
+This section records the analytical statement discrepancies encountered while formalizing Kenneth M. Mayer, Laura Cottatellucci, and Robert Schober, *"Optimal Transmit Antenna Deployment and Power Allocation for Wireless Power Supply in an Indoor Space"* (`arXiv:2307.02076v2`), together with concrete Lean 4 counterexamples in [Errata.lean](Papers/arxiv_2307_02076/Errata.lean) (proved under standard Lean axioms) and the corresponding repaired formulations in [SystemModel.lean](Papers/arxiv_2307_02076/SystemModel.lean), [Optimization.lean](Papers/arxiv_2307_02076/Optimization.lean), and [SupportStructure.lean](Papers/arxiv_2307_02076/SupportStructure.lean).
 
 ---
 
 ### 1. Space of Transmit Power Distributions `Ω ⊂ L²` and Weak `L²` Compactness
 
-- **Source reference**: Section III-A, Lemma 1 (`Text/Methods.tex:13-18`) and Appendix A (`Text/Appendix.tex:3-20`), `arXiv:2307.02076v1`.
+- **Source reference**: Section III-A, Lemma 1 (`Text/Methods.tex:13-18`) and Appendix A (`Text/Appendix.tex:3-20`), `arXiv:2307.02076v2`.
 - **Source statement**: Section III-A (`Text/Methods.tex:13-14`) states that because `p(a_x, a_z) ≥ 0` satisfies `∬ p = 1`, "`P(a_x, a_z)` is bounded by one and thus is square-integrable", placing `Ω ⊂ L²(X_a × Z_a)`. Lemma 1 (`Text/Methods.tex:16-18`) and Appendix A (`Text/Appendix.tex:17-20`) infer that `Ω` is weakly compact in the weak topology of the Hilbert space `L²(X_a × Z_a)`.
 - **Discrepancy**:
   1. Nonnegative measurable functions with integral `1` on a bounded rectangle need not be pointwise bounded by `1`, and their `L²` norms can diverge to `+∞`, so the set of normalized nonnegative `L²` densities is unbounded in `L²` (hence not weakly compact in `L²`).
@@ -83,7 +85,7 @@ This section records the analytical statement discrepancies encountered while fo
 
 ### 2. Missing Multiplier Normalization in the Joint Lagrangian Maximization (Lemma 2)
 
-- **Source reference**: Section III-B, Lemma 2 (`Text/Methods.tex:50-65`) and Appendix B (`Text/Appendix.tex:22-56`), `arXiv:2307.02076v1`.
+- **Source reference**: Section III-B, Lemma 2 (`Text/Methods.tex:50-65`) and Appendix B (`Text/Appendix.tex:22-56`), `arXiv:2307.02076v2`.
 - **Source statement**: Lemma 2 states equivalence of the max-min problem with maximizing `J(P) = o - ∑_{R_crit} (o - Φ_P{f_{xz}}) λ_{xz}` jointly over `o ∈ ℝ`, `P ∈ Ω`, and `λ_{xz} > 0` without constraining the sum of the dual multipliers.
 - **Discrepancy**: Collecting terms in `o` gives
   $$o - \sum_{r \in \mathcal{R}_{\mathrm{crit}}} (o - \Phi_P\{f_r\}) \lambda_r = \left(1 - \sum_{r \in \mathcal{R}_{\mathrm{crit}}} \lambda_r\right) o + \sum_{r \in \mathcal{R}_{\mathrm{crit}}} \lambda_r \Phi_P\{f_r\}.$$
@@ -95,7 +97,7 @@ This section records the analytical statement discrepancies encountered while fo
 
 ### 3. Strict Positivity of Dual Multipliers at All Critical Receiver Positions (Lemma 2)
 
-- **Source reference**: Section III-B, Lemma 2 (`Text/Methods.tex:60`) and Appendix B (`Text/Appendix.tex:55`), `arXiv:2307.02076v1`.
+- **Source reference**: Section III-B, Lemma 2 (`Text/Methods.tex:60`) and Appendix B (`Text/Appendix.tex:55`), `arXiv:2307.02076v2`.
 - **Source statement**: Lemma 2 defines `Λ` as the set of strictly positive variables `λ_{xz} > 0` for all `(x, y, z) ∈ R_crit`, where `R_crit` is the set of critical receiver positions attaining the minimum received power `m` under `P*`.
 - **Discrepancy**: Complementary slackness for the epigraph constraints implies `λ_{xz} = 0` for non-critical positions (`m < Φ_{P*}{f_{xz}}`), which means `{r : λ_r > 0} ⊆ R_crit`, not the reverse inclusion: a critical receiver in `R_crit` can still be forced to carry `λ_r = 0` in every valid nonnegative multiplier vector satisfying `fBar ≤ m` on the transmit aperture.
 - **Counterexample (`Errata.lean`)**: `Papers.arxiv_2307_02076.errata_critical_receiver_zero_multiplier` exhibits `room3 = 12m × 100m × 12m`, `tx3 = [-1, 1]²`, and `rxGrid3 = {(-5, 0), (5, 0), (3, 4)}`. At `P* = δ_{(0,0)}`, all three receivers are equidistant from `(0, 0)` and achieve the exact max-min optimum `1 / 10025`, so all three belong to `R_crit`; yet every nonnegative multiplier vector `lam` with `0 < ∑ r ∈ rxGrid3, lam r` and `fBar ≤ 1 / 10025` on `tx3.carrier` must satisfy `lam (3, 4) = 0`.
@@ -105,7 +107,7 @@ This section records the analytical statement discrepancies encountered while fo
 
 ### 4. Sufficiency in Proposition 1 and Corollary 1 Without Primal Feasibility
 
-- **Source reference**: Section III-C, Proposition 1 (`Text/Methods.tex:84-113`), Corollary 1 (`Text/Methods.tex:129-135`), and Appendices C–D (`Text/Appendix.tex:86,140-141`), `arXiv:2307.02076v1`.
+- **Source reference**: Section III-C, Proposition 1 (`Text/Methods.tex:84-113`), Corollary 1 (`Text/Methods.tex:129-135`), and Appendices C–D (`Text/Appendix.tex:86,140-141`), `arXiv:2307.02076v2`.
 - **Source statement**: Proposition 1 and Corollary 1 characterize optimality of a distribution `P*` via `∬ f̄ dP ≤ m` for all `P ∈ Ω` with equality at `P*` (equivalently `f̄ ≤ m` on `X_a × Z_a` and `f̄ = m` on `E(P*)`).
 - **Discrepancy**: Because the Lagrangian linearizes the multiple receiver constraints `m ≤ Φ_P{f_r}` using a fixed dual weight vector `λ`, maximizing `∫ f̄ dP` at fixed `λ` and `m` is necessary for max-min optimality and is equivalent to maximizing the fixed-multiplier Lagrangian `J_λ`, **but** is not sufficient for max-min optimality (or feasibility at level `m`) unless primal feasibility `∀ r ∈ rxGrid, m ≤ Φ_P{f_r}` also holds.
 - **Counterexample (`Errata.lean`)**: `Papers.arxiv_2307_02076.errata_corollary_insufficient_without_feasibility` constructs `room2 = 6m × 1m × 2m`, `tx2 = [-1, 1]²`, `rxGrid2 = {(-2, 0), (2, 0)}`, and multipliers `lam2 = 1/2`. The optimal max-min value is `m2 = 3/10` (attained by `P_opt = ½ δ_{(-1,0)} + ½ δ_{(1,0)}`), while the asymmetric distribution `P_bad = δ_{(1,0)}` satisfies `fBar2 ≤ 3/10` everywhere on `tx2.carrier`, `fBar2 (1, 0) = 3/10`, `rxPower P fBar2C ≤ 3/10` for all `P`, and `rxPower P_bad fBar2C = 3/10`, yet yields only `1/10 < 3/10` at receiver `(-2, 0)`.
@@ -115,7 +117,7 @@ This section records the analytical statement discrepancies encountered while fo
 
 ### 5. Non-Constancy Argument via Partial Derivative Vanishing (Appendix E)
 
-- **Source reference**: Appendix E (`Text/Appendix.tex:181-197`), `arXiv:2307.02076v1`.
+- **Source reference**: Appendix E (`Text/Appendix.tex:181-197`), `arXiv:2307.02076v2`.
 - **Source statement**: To show `f̄` is non-constant, Appendix E computes `∂f̄(a_x, a_z)/∂a_x` at `a_z = 0` and states that this sum "is only zero for `x = a_x` and non-zero otherwise."
 - **Discrepancy**: When `R_crit` contains more than one critical receiver, terms proportional to `(x - a_x)` can have opposite signs and cancel at points `a_x` that differ from every critical receiver's `x`-coordinate.
 - **Counterexample (`Errata.lean`)**: `Papers.arxiv_2307_02076.errata_fBar2_deriv_zero_away_from_rx` proves on `room2`, `tx2`, and `rxGrid2 = {(-2, 0), (2, 0)}` with `lam2 = 1/2` that `(0, 0) ∈ tx2.carrier`, `r.1 ≠ 0` for every `r ∈ rxGrid2`, and yet `HasDerivAt (fun x ↦ fBar2 (x, 0)) 0 0`.
@@ -125,7 +127,7 @@ This section records the analytical statement discrepancies encountered while fo
 
 ### 6. Lebesgue Measure Zero Argument via Open Subsets (Appendix F)
 
-- **Source reference**: Appendix F (`Text/Appendix.tex:229-233`), `arXiv:2307.02076v1`.
+- **Source reference**: Appendix F (`Text/Appendix.tex:229-233`), `arXiv:2307.02076v2`.
 - **Source statement**: Assuming `E(P*)` has positive 2D Lebesgue measure, Appendix F considers "any open subset `V ⊂ E(P*)`" in order to apply the Identity Theorem for real-analytic functions.
 - **Discrepancy**: A closed (or compact) nowhere-dense subset of `ℝ²` can have strictly positive 2D Lebesgue measure while having empty interior and therefore containing no non-empty open subset `V`.
 - **Counterexample (`Errata.lean`)**: `Papers.arxiv_2307_02076.errata_positive_measure_nowhere_dense` constructs a compact fat-Cantor-type product `errataFatSet ⊆ tx2.carrier` that is closed, nowhere dense, satisfies `interior errataFatSet = ∅` (so every open `V ⊆ errataFatSet` is empty), yet has 2D Lebesgue measure at least `1 / 2`.
@@ -135,7 +137,7 @@ This section records the analytical statement discrepancies encountered while fo
 
 ### 7. Universal Symmetry and Strict Objective Decrease for Optimal Distributions
 
-- **Source reference**: Section III-C (`Text/Methods.tex:167`) and Section V (`Text/Performance_Sensitivity_Analysis.tex:36`), `arXiv:2307.02076v1`.
+- **Source reference**: Section III-C (`Text/Methods.tex:167`) and Section V (`Text/Performance_Sensitivity_Analysis.tex:36`), `arXiv:2307.02076v2`.
 - **Source statement**: Section III-C (`Text/Methods.tex:167`) claims that "by virtue of the max-min problem, the optimal distribution must be symmetrical w.r.t. the `x`-axis and the `z`-axis, i.e., `P*(a_x, a_z) = P*(-a_x, a_z) = P*(-a_x, -a_z) = P*(a_x, -a_z)`. Violating this symmetry condition would lead to a decrease in performance at the worst possible receiver positions, i.e., a decrease of the objective value" (with no receiver-lattice symmetry assumption stated).
 - **Discrepancy**:
   1. Reflection invariance of the max-min problem requires the receiver lattice `rxGrid` itself to be invariant under `(x, z) ↦ (-x, z)` and `(x, z) ↦ (x, -z)`.
@@ -147,5 +149,5 @@ This section records the analytical statement discrepancies encountered while fo
 
 ### Additional Formalization Note: One-Sided Gâteaux Derivative Domain
 
-- **Source reference**: Appendix C, Definition C.1 (`Text/Appendix.tex:75-80`), `arXiv:2307.02076v1`.
+- **Source reference**: Appendix C, Definition C.1 (`Text/Appendix.tex:75-80`), `arXiv:2307.02076v2`.
 - Definition C.1 writes the two-sided limit `lim_{θ → 0} (J((1 - θ)P + θQ) - J(P)) / θ`. Because `P, Q ∈ Ω` and `(1 - θ)P + θQ` remains a probability distribution in `Ω` only for `θ ∈ [0, 1]`, `Optimization.lean` formalizes `HasGateauxDerivOmega` as the one-sided directional derivative within `Icc 0 1` at `0` (proved equivalent to `θ → 0⁺` in `hasGateauxDerivOmega_iff`).

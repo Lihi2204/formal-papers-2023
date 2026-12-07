@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fan Tian, Misha E. Kilmer, Eric Miller,
    Abani Patra, "Tensor BM-Decomposition for Compression and Analysis of Video Data",
-   arXiv:2306.09201 (v1), https://arxiv.org/abs/2306.09201v1. Original paper copyright (c) 2023 the
+   arXiv:2306.09201 (v3), https://arxiv.org/abs/2306.09201v3. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ This module formalizes Section 7 (diagonal scaling non-uniqueness of BM-decompos
 Tikhonov-regularized BMD objective and alternating least-squares updates) and the subproblem
 strong-convexity structure of Supplement Section 1.1 of Fan Tian, Misha E. Kilmer, Eric Miller, and
 Abani Patra, *Tensor BM-Decomposition for Compression and Analysis of Video Data*
-(`arXiv:2306.09201v1`). All results are proved under standard Lean axioms.
+(`arXiv:2306.09201v3`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ Abani Patra, *Tensor BM-Decomposition for Compression and Analysis of Video Data
 ## Formalization Notes
 
 In Supplement Section 1.1 / Appendix A.1 (`rals_convergence.tex`, lines 8 and 33–55;
-`arXiv:2306.09201v1`),
+`arXiv:2306.09201v3`),
 `μ`-strong convexity (`μ > 0`) of the `A`-subproblem is deduced from non-negativity of the diagonal
 entries of `L_a = ⨁_{k,i} diag(λ₁, …, λ_ℓ)`. When `λ₁ = 0` (`lam = ![0, 1]`), `L_aᵀ L_a` is only
 positive-semidefinite, `regSubproblemA` can fail `μ`-strong convexity for every `μ > 0`

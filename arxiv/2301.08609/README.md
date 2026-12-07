@@ -1,5 +1,7 @@
 # Approximate Quantum Compiling for Quantum Simulation: A Tensor Network based approach (`arXiv:2301.08609`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, identities, circuit-synthesis
 theorems, Suzuki–Trotter error bounds, Matrix Product State (MPS) theory, cost-function
 faithfulness bounds, and barren-plateau gradient-variance analysis in Niall F. Robertson, Albert

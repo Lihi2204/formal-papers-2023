@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Defazio, Konstantin Mishchenko,
-   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v1),
+   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v5),
    https://arxiv.org/abs/2301.07733. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 Formalization of Gradient Descent with D-Adaptation, its inner-product and direction-norm
 specializations, the integral comparison bound for logarithmic adaptive gradient sums, and both
 asymptotic and non-asymptotic convergence guarantees in `opt2022.tex`
-(`arXiv:2301.07733v1`). All results in this module are proved under standard Lean axioms.
+(`arXiv:2301.07733v5`). All results in this module are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -81,7 +81,7 @@ asymptotic and non-asymptotic convergence guarantees in `opt2022.tex`
 
 ## Formalization Notes
 
-In `lem:integral` (`opt2022.tex:987-993`, `arXiv:2301.07733v1`), when quoting Lemma 4.13 of
+In `lem:integral` (`opt2022.tex:987-993`, `arXiv:2301.07733v5`), when quoting Lemma 4.13 of
 Orabona (2019), the hypothesis `0 ≤ a_k` for all `k` is abbreviated to `0 ≤ a_0`. Without
 `0 ≤ a_k` for `1 ≤ k ≤ n`, negative increments can move the partial sums outside `[0, ∞)` and
 violate the inequality even for continuous `φ` (`exists_counterexample_integral_neg_step`).

@@ -1,5 +1,7 @@
 # The $L^1$-Liouville Property on Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrea Adriani and Alberto G. Setti, *The $L^1$-Liouville property on
 graphs*, `arXiv:2305.01300v1` (published in *Journal of Fourier Analysis and Applications*,
 DOI `10.1007/s00041-023-10025-3`).
@@ -104,8 +106,8 @@ stochastic-completeness foundations in `PaperLib/Combinatorics/WeightedGraph/`.
 
 ## Formalization Notes
 
-Two minor standing assumptions from the exposition of `arXiv:2305.01300v1` are made explicit in
-Section 5, with matching sharpness counterexamples formalized in
+Three standing assumptions and one informal definition from the exposition of `arXiv:2305.01300v1`
+are made explicit in Section 5, with matching sharpness counterexamples formalized in
 `Papers.arxiv_2305_01300.Counterexamples`:
 
 1. **Non-parabolicity in Theorem 5.6 (`main.tex:667-675`, `arXiv:2305.01300v1`)**: Earlier in
@@ -119,19 +121,22 @@ Section 5, with matching sharpness counterexamples formalized in
    superharmonic function $u = \mathbf{1}_{\{n \ge 2\}}$ vanishing on $\partial W = \{1\}$, so
    neither $W$ nor any end of the graph is $\mathcal{D}$-$L^1$-Liouville
    (`Papers.arxiv_2305_01300.counterexample_theorem56_parabolic`). The formalized statements
-   `isL1Liouville_iff_isDirichletL1Liouville_of_finite_compl` and
-   `isL1Liouville_iff_exists_isEndDirichletL1Liouville` explicitly include `IsNonParabolic b m`.
+   `isL1Liouville_iff_exists_subgraphMeanExitTime_eq_top_of_finite_compl`,
+   `isL1Liouville_iff_isDirichletL1Liouville_of_finite_compl`, and
+   `isL1Liouville_iff_exists_isEndDirichletL1Liouville` explicitly include `IsNonParabolic b m`
+   (which on a connected locally finite graph also implies that the vertex set is infinite, so no
+   separate `[Infinite X]` hypothesis is needed).
 
-2. **Connected interior in Theorem 5.4 and Theorem 5.6(1) (`main.tex:568, 616-626, 670-672`,
-   `arXiv:2305.01300v1`)**: Section 5 (`main.tex:568`) assumes $N \subset G$ is an infinite
-   connected subgraph, while the proofs of Theorem 5.4 (`main.tex:636`) and Theorem 5.6(1)
-   (`main.tex:686`) invoke the strong minimum principle to deduce $u > 0$ throughout
-   $\mathrm{int}\, N$, which requires $\mathrm{int}\, N$ itself to be connected. Even when
-   $N = (W, b|_{W \times W}, m|_W)$ is connected, infinite, and cofinite (for instance, attaching
-   a single pendant vertex to the gluing vertex of an Example 3.6 graph and taking $W$ to be the
-   complement of that pendant vertex, so that the gluing vertex lies in $\partial W$ and splits
-   $\mathrm{int}\, W$ into one $\mathcal{D}$-$L^1$-Liouville component and one
-   non-$\mathcal{D}$-$L^1$-Liouville component), $N$ fails to be $\mathcal{D}$-$L^1$-Liouville
+2. **Connected interior and proper subgraphs in Theorem 5.4 and Theorem 5.6(1)
+   (`main.tex:568, 616-626, 670-672`, `arXiv:2305.01300v1`)**: Section 5 (`main.tex:568`) assumes
+   $N \subset G$ is an infinite connected subgraph, while the proofs of Theorem 5.4
+   (`main.tex:636`) and Theorem 5.6(1) (`main.tex:686`) invoke the strong minimum principle to
+   deduce $u > 0$ throughout $\mathrm{int}\, N$, which requires $\mathrm{int}\, N$ itself to be
+   connected. Even when $N = (W, b|_{W \times W}, m|_W)$ is connected, infinite, and cofinite (for
+   instance, attaching a single pendant vertex to the gluing vertex of an Example 3.6 graph and
+   taking $W$ to be the complement of that pendant vertex, so that the gluing vertex lies in
+   $\partial W$ and splits $\mathrm{int}\, W$ into one $\mathcal{D}$-$L^1$-Liouville component and
+   one non-$\mathcal{D}$-$L^1$-Liouville component), $N$ fails to be $\mathcal{D}$-$L^1$-Liouville
    even though $G$ is non-parabolic and $L^1$-Liouville, and ${}^{\mathcal{D}}\!E_N$ is finite on
    one component and infinite on the other
    (`Papers.arxiv_2305_01300.counterexample_theorem54_and_56_disconnected`). In Lean, we prove
@@ -139,4 +144,24 @@ Section 5, with matching sharpness counterexamples formalized in
    $\mathrm{int}\, N$ (`not_isDirichletL1Liouville_iff_exists_subgraphMeanExitTime_lt_top`,
    `isL1Liouville_iff_exists_subgraphMeanExitTime_eq_top_of_finite_compl`) and the exact paper
    equivalences under connected interior (`tfae_not_isDirichletL1Liouville_of_connected`,
-   `isL1Liouville_iff_isDirichletL1Liouville_of_finite_compl`).
+   `isL1Liouville_iff_isDirichletL1Liouville_of_finite_compl`). In Theorem 5.4, the proper-subgraph
+   hypothesis `W ≠ Set.univ` ensures finite Dirichlet Green kernel `subgraphGreenKernel_lt_top`
+   even on parabolic graphs (whereas on a parabolic graph of finite measure with $W = V$,
+   $g \equiv \infty$ makes ${}^{\mathcal{D}}\!E = \infty$ while constant functions violate
+   `IsDirichletL1Liouville`); under `IsNonParabolic b m`, Theorem 5.6(1)
+   (`isL1Liouville_iff_isDirichletL1Liouville_of_finite_compl`) holds without any `W ≠ Set.univ`
+   restriction.
+
+3. **Formalization of $\mathcal{D}$-$L^1$-Liouville graph ends (`IsEndDirichletL1Liouville`,
+   Theorem 5.6(2), `main.tex:673-675, 700`)**: The manuscript refers informally to a graph end
+   being $\mathcal{D}$-$L^1$-Liouville by decomposing $G \setminus K = \bigcup_{i=1}^m F_i$ outside
+   a finite set $K$. In Lean, a graph end `e : (supportGraph b hb).end` assigns to each finite $K$
+   a connected component `e.val (Opposite.op K)` of $K^c$. Because the interior $\mathrm{int}\, C$
+   of a raw complement component $C$ can still be disconnected (for instance, a pendant vertex
+   attached solely to a boundary-adjacent vertex of $C$ becomes an isolated point of
+   $\mathrm{int}\, C$, causing `IsDirichletL1Liouville` on $C$ to fail even on a one-ended
+   $L^1$-Liouville graph), `IsEndDirichletL1Liouville` evaluates `IsDirichletL1Liouville` on the
+   one-step closure `subgraphClosure b (e.val (Opposite.op K)).supp` for every nonempty finite
+   $K$. This closure differs from $C$ only inside $K$ and guarantees a connected interior
+   (`connected_induce_subgraphInterior_subgraphClosure`) containing $C$, yielding the unconditional
+   characterization `isL1Liouville_iff_exists_isEndDirichletL1Liouville`.

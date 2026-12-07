@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,19 +17,19 @@ public import Papers.arxiv_2309_16350.IntrinsicTaylorPart1
 # Characterization of Global Intrinsic Hölder Spaces and Taylor Theorem (`th:main`)
 
 Proof of the commutator identity $[Z_i, Y] u = \partial_{x_i} u$ for $\alpha > 1 + \vartheta$
-(Section 4.2), Theorem 2.6 (`th:main`: higher-order mixed-derivative characterization
+(Section 4.2), Theorem 7 (`th:main`: higher-order mixed-derivative characterization
 `intrinsicHolder_characterization` and intrinsic Taylor approximation `intrinsicTaylor_bound`), and
-Remark 2.7 (`rcaa`: `intrinsicTaylor_bound_le_min`) from `arXiv:2309.16350v1` under standard Lean
+Remark 8 (`rcaa`: `intrinsicTaylor_bound_le_min`) from `arXiv:2309.16350v2` under standard Lean
 axioms.
 
 ## Source correspondence
 
-* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v1`):
-  - Section 4.2 (`\eqref{eq:comm_equal_deriv_x}`–`\eqref{eq-boxes-9}`): `XiDeriv_eq_commutator`,
+* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v2`):
+  - Section 4.2 (Eqs. (59)–(74)): `XiDeriv_eq_commutator`,
     `part1At_of_inIntrinsicHolder`.
-  - Section 2.2, Theorem `th:main` (`\eqref{eq:maintheorem_part1_global}`,
-    `\eqref{eq:estim_tay_n}`): `intrinsicHolder_characterization`, `intrinsicTaylor_bound`.
-  - Section 2.2, Remark `rcaa`: `intrinsicTaylor_bound_le_min`.
+  - Section 2.2, Theorem 7 (`th:main`, Eqs. (31)–(32)):
+    `intrinsicHolder_characterization`, `intrinsicTaylor_bound`.
+  - Section 2.2, Remark 8 (`rcaa`): `intrinsicTaylor_bound_le_min`.
 -/
 
 public section
@@ -830,13 +830,13 @@ private lemma part1At_induction_aux {θ : ℝ} (hθ : 0 < θ) :
       obtain ⟨hxi, hXi_reg, hsum⟩ := step_Xi_of_IH hθ hδ hIH_δ hf
       exact ⟨fun i z ↦ (hxi i z).1, hXi_reg, hsum⟩
 
-/-- Global mixed-derivative characterization (Part 1 of Theorem 2.6) for every $u \in C^\alpha$:
+/-- Global mixed-derivative characterization (Part 1 of Theorem 7) for every $u \in C^\alpha$:
 `Part1At θ α u` holds for all $\vartheta, \alpha > 0$. -/
 theorem part1At_of_inIntrinsicHolder {θ α : ℝ} (hθ : 0 < θ) (hα : 0 < α)
     {u : PhaseSpace d → ℝ} (hu : InIntrinsicHolder θ α u) : Part1At θ α u :=
   part1At_induction_aux hθ (Nat.ceil (α / (1 + θ))) α hα le_rfl hu
 
-/-- Section 4.2 (`\eqref{eq:comm_equal_deriv_x}`): for any $\alpha > 1 + \vartheta$ and
+/-- Section 4.2 (Eq. (59)): for any $\alpha > 1 + \vartheta$ and
 $u \in C^\alpha$, $\partial_{x_i} u$ exists everywhere and equals the commutator
 $[Z_i, Y] u = Z_i (Y u) - Y (Z_i u)$. -/
 theorem XiDeriv_eq_commutator {θ α : ℝ} (hθ : 0 < θ) (hα : 1 + θ < α)
@@ -844,9 +844,9 @@ theorem XiDeriv_eq_commutator {θ α : ℝ} (hθ : 0 < θ) (hα : 1 + θ < α)
     XiDifferentiableAt i u z ∧ XiDeriv i u z = ZiDeriv i (YDeriv u) z - YDeriv (ZiDeriv i u) z :=
   (step_Xi_of_IH hθ hα (fun {_} ha _ {_} hg ↦ part1At_of_inIntrinsicHolder hθ ha hg) hu).1 i z
 
-/-! ### 3. Main Results: Theorem 2.6 (`th:main`), Remark 2.7, and Remark 2.8 -/
+/-! ### 3. Main Results: Theorem 7 (`th:main`), Remark 8, and Remark 9 -/
 
-/-- Theorem 2.6 (`th:main`, Part 1, `\eqref{eq:maintheorem_part1_global}`): for any $\vartheta,
+/-- Theorem 7 (`th:main`, Part 1, Eq. (31)): for any $\vartheta,
 \alpha > 0$, $u \in C^\alpha$, and $(k, \gamma, \beta)$ with $\vartheta k + (1 + \vartheta)
 |\gamma| + |\beta| < \alpha$, the mixed derivative $Y^k \partial_v^\beta \partial_x^\gamma u$
 exists, belongs to $C^{\alpha - \vartheta k - (1 + \vartheta)|\gamma| - |\beta|}$, and has
@@ -860,7 +860,7 @@ theorem intrinsicHolder_characterization {θ α : ℝ} (hθ : 0 < θ) (hα : 0 <
         intrinsicHolderSeminorm θ α u :=
   (part1At_iff θ α u).mp (part1At_of_inIntrinsicHolder hθ hα hu) k γ β hdeg
 
-/-- Theorem 2.6 (`th:main`, Part 2, `\eqref{eq:estim_tay_n}`): for any $\vartheta, \alpha > 0$,
+/-- Theorem 7 (`th:main`, Part 2, Eq. (32)): for any $\vartheta, \alpha > 0$,
 there exists $c > 0$ depending only on $d, \vartheta, \alpha$ such that
 $|u(z) - T_\alpha u(z_0; z)| \le c \|u\|_{C^\alpha} \|z_0^{-1} \circ z\|^\alpha$ for all
 $u \in C^\alpha$ and $z_0, z \in \mathbb{G}(\mathbb{R}^d)$. -/
@@ -872,7 +872,7 @@ theorem intrinsicTaylor_bound {θ α : ℝ} (hθ : 0 < θ) (hα : 0 < α) :
   obtain ⟨c, hc, hbd⟩ := intrinsicTaylor_of_part1 (d := d) hθ hα
   exact ⟨c, hc, fun {u} hu z₀ z ↦ hbd hu (part1At_of_inIntrinsicHolder hθ hα hu) z₀ z⟩
 
-/-- Remark 2.7 (`rcaa`): when $0 < \alpha \le \min(1, \vartheta)$, the intrinsic Taylor bound
+/-- Remark 8 (`rcaa`): when $0 < \alpha \le \min(1, \vartheta)$, the intrinsic Taylor bound
 reduces to $|u(z) - u(z_0)| \le c \|u\|_{C^\alpha} \|z_0^{-1} \circ z\|^\alpha$. -/
 theorem intrinsicTaylor_bound_le_min {θ α : ℝ} (hθ : 0 < θ) (hα : 0 < α)
     (hmin : α ≤ min 1 θ) :

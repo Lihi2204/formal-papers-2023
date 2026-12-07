@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lidija Stanovnik, Miha Moškon, Miha Mraz,
-   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v1),
+   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v2),
    https://arxiv.org/abs/2307.12593, DOI: https://doi.org/10.1007/s10623-023-01344-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Upper-Half Reduction of SQN(q, n)
 
 This module formalizes Section 4.2 (`lines 628–810`) of Stanovnik, Moškon, and Mraz
-(`arXiv:2307.12593v1`):
+(`arXiv:2307.12593v2`):
 
 - **Definition 9** (`\label{definition:coefficients}`, `lines 632–653`): indicator coefficients
   $\delta_{R,k}, \delta_{L,k}$, transition coefficients $p_{jk}$, and optimality sign test $c_i$.

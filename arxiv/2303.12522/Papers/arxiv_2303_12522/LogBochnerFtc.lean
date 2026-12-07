@@ -30,7 +30,7 @@ This module establishes the Bochner fundamental theorem of calculus for `τ_n = 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.3, proof of Lemma 4.7 (`\label{logarytmy}`): identification of `∂_t (log θ_n)`
+  * Section 4.3, proof of Lemma 4.7: identification of `∂_t (log θ_n)`
     with `θ_{n,t} / θ_n` in `L²(0, T; L²(a, b))`.
 
 -/

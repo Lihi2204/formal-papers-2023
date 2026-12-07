@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gamma.Basic
 # Bi-Type Rescue Branching Space, Site Frequency Spectrum, and Couplings
 
 This module constructs the canonical continuous-time bi-type Ulam–Harris rescue branching space
-for `arXiv:2303.04069v1` (`2023-03-07`), its sensitive and resistant population counts,
+for `arXiv:2303.04069v2` (`2023-03-07`), its sensitive and resistant population counts,
 ancestral-resistant cell sets and events `A_k^N`, the sensitive/resistant neutral-mutation SFS
 decomposition `S_i^N(t) = S̄_i^N(t) + S̲_i^N(t)`, large-family SFS sums `S_{x₁,x₂}^N(t)`, and
 exact measure-preserving couplings to `ProbabilityTheory.markedBinaryGWMeasure` and

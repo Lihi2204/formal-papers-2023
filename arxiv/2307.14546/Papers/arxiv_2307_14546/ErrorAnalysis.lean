@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert C. Elliott, Witold A. Krzymień,
    "Corrections, Improvements, and Comments on Some Gradshteyn and Ryzhik Integrals",
-   arXiv:2307.14546 (v1), https://arxiv.org/abs/2307.14546. Original paper copyright (c) 2023
+   arXiv:2307.14546 (v3), https://arxiv.org/abs/2307.14546. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,11 +17,11 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 /-!
-# Branch-Cut Error Analysis for Gradshteyn–Ryzhik 3.937 1 & 2 (`arXiv:2307.14546v1`, Sections 3–4)
+# Branch-Cut Error Analysis for Gradshteyn–Ryzhik 3.937 1 & 2 (`arXiv:2307.14546v3`, Sections 3–4)
 
 Formalization of the complex half-integer power branch-cut analysis in Section 3 and the
 complete sign-error classification (Cases 1, 2, 3, and Overall) in
-Section 4 of Elliott and Krzymień (`arXiv:2307.14546v1`), together
+Section 4 of Elliott and Krzymień (`arXiv:2307.14546v3`), together
 with the branch-cut conjugation repair and explicit counterexamples for
 `\label{eq:sin_int_old}`, and Section 4.4.
 

@@ -1,24 +1,26 @@
 # The $\chi$-Binding Function of $d$-Directional Segment Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization (under standard Lean axioms) of:
 
 > Lech Duraj, Ross J. Kang, Hoang La, Jonathan Narboni, Filip Pokrývka, Clément Rambaud, and Amadeus Reinald,
 > *"The $\chi$-binding function of $d$-directional segment graphs"*,
-> `arXiv:2309.06072v1` (<https://arxiv.org/abs/2309.06072>), published in *Discrete & Computational Geometry* (2025), <https://doi.org/10.1007/s00454-025-00737-2>.
+> `arXiv:2309.06072v2` (<https://arxiv.org/abs/2309.06072>), published in *Discrete & Computational Geometry* (2025), <https://doi.org/10.1007/s00454-025-00737-2>.
 
 ## Source & Attribution
 
 * **Title:** The $\chi$-binding function of $d$-directional segment graphs
 * **Authors:** Lech Duraj, Ross J. Kang, Hoang La, Jonathan Narboni, Filip Pokrývka, Clément Rambaud, and Amadeus Reinald
 * **Copyright:** Copyright © 2023–2025 Lech Duraj, Ross J. Kang, Hoang La, Jonathan Narboni, Filip Pokrývka, Clément Rambaud, and Amadeus Reinald (retained under CC BY 4.0; the compiled source states: *"For the purpose of open access, a CC BY public copyright license is applied to any Author Accepted Manuscript (AAM) arising from this submission."*)
-* **Source:** <https://arxiv.org/abs/2309.06072> (`arXiv:2309.06072v1`); published in *Discrete & Computational Geometry* (2025), DOI: <https://doi.org/10.1007/s00454-025-00737-2>
+* **Source:** <https://arxiv.org/abs/2309.06072> (`arXiv:2309.06072v2`); published in *Discrete & Computational Geometry* (2025), DOI: <https://doi.org/10.1007/s00454-025-00737-2>
 * **Source Paper License:** Creative Commons Attribution 4.0 International (`CC BY 4.0`), <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 * **Disclaimer of Warranties:** The source work is provided "as-is" without representations or warranties of any kind, as set forth in Section 5 of CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/legalcode>).
-* **Modifications / Adaptation Notice:** The Lean 4 modules under `Papers/arxiv_2309_06072/`, the umbrella module `Papers/arxiv_2309_06072.lean`, and the accompanying `README.md` files are an AI-generated formalization adapted from `arXiv:2309.06072v1`, translating the paper's definitions, geometric constructions, lemmas, and theorems into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+* **Modifications / Adaptation Notice:** The Lean 4 modules under `Papers/arxiv_2309_06072/`, the umbrella module `Papers/arxiv_2309_06072.lean`, and the accompanying `README.md` files are an AI-generated formalization adapted from `arXiv:2309.06072v2`, translating the paper's definitions, geometric constructions, lemmas, and theorems into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Given a positive integer $d$, a finite graph $G$ belongs to the class $d$-DIR (`Papers.arxiv_2309_06072.IsDirectionalSegmentGraph d G`) if it is the intersection graph of a family of closed line segments in $\mathbb{R}^2$ having at most $d$ distinct slopes. All definitions, intermediate lemmas, geometric constructions, and main theorems of `arXiv:2309.06072v1` (including the cited interval-graph colouring lemma of Kostochka and Nešetřil, 2002) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems and zero open-conjecture hypotheses:
+Given a positive integer $d$, a finite graph $G$ belongs to the class $d$-DIR (`Papers.arxiv_2309_06072.IsDirectionalSegmentGraph d G`) if it is the intersection graph of a family of closed line segments in $\mathbb{R}^2$ having at most $d$ distinct slopes. All definitions, intermediate lemmas, geometric constructions, and main theorems of `arXiv:2309.06072v2` (including the cited interval-graph colouring lemma of Kostochka and Nešetřil, 2002) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems and zero open-conjecture hypotheses:
 
 1. **Exact $\chi$-binding function (Theorem 1):** For every $d \ge 1$, the optimal $\chi$-binding function of $d$-DIR is
    $$f_d(\omega) = \begin{cases} d\omega & \text{if } \omega \text{ is even,} \\ d(\omega - 1) + 1 & \text{if } \omega \text{ is odd,} \end{cases}$$

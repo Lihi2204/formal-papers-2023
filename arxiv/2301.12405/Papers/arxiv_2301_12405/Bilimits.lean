@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Mathlib.Order.GaloisConnection.Defs
 # Basic Domain Theory: Bilimits of Directed Complete Posets
 
 Chapter 3, Section 3.6 (`basic-domain-theory.tex`, lines 1533–2292) of Tom de Jong,
-*Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v1`),
+*Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v8`),
 formalized under standard Lean axioms.
 
 ## Main declarations
@@ -37,25 +37,25 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-- ,  → `IsDeflation`, `EpPair`,
+- §3.6 (Deflation, Embedding-projection pair) → `IsDeflation`, `EpPair`,
   `IsDirectedPreorder`, `EpDiagram`, `EpDiagram.ofNatChain`
-- , , ,
-   → `DcpoBilimit`, `instIsVdcpoDcpoBilimit`,
+- §3.6 (`def:D-infty`, `bilimit-universe-parameters`, `pi-infty`, `pi-infty-is-continuous`) →
+  `DcpoBilimit`, `instIsVdcpoDcpoBilimit`,
   `DcpoBilimit.dirSup_apply`, `piInfty`, `isVdcpoContinuous_piInfty`
-- , , , ,
-  ,  → `kappaAux`,
+- §3.6 (`def:kappa`, `kappa-is-constant`, `rho-eq`, `epsilon-infty`, `rho-is-continuous`,
+  `epsilon-infty-is-continuous`) → `kappaAux`,
   `isConstantMap_kappaAux`, `kappaAux_factors_through_trunc`, `rhoMap`, `rhoMap_eq_of_le`,
   `isVdcpoContinuous_rhoMap`, `rhoScottHom`, `epsInftyFun`, `isVdcpoContinuous_epsInftyFun`,
   `epsInfty`
-- ,  → `piInfty_epsInfty`,
+- §3.6 (`epsilon-pi-infty-ep-pair`, `epsilon-pi-infty-commutes`) → `piInfty_epsInfty`,
   `epsInfty_piInfty_le`, `epPairInfty`, `proj_comp_piInfty`, `epsInfty_comp_emb`
-- , ,  → `bilimitLimitDesc`,
+- §3.6 (`limit`, `fs-are-cone`, `f-infty`) → `bilimitLimitDesc`,
   `piInfty_comp_bilimitLimitDesc`, `bilimit_is_limit`
-- , ,
-   → `epsInfty_eval_mono`, `isDirectedFamily_epsInfty_eval`,
+- §3.6 (`epsilon-infty-fam-monotone`, `sigma-sup-of-epsilon-pis`, `epsilon-pi-sup`) →
+  `epsInfty_eval_mono`, `isDirectedFamily_epsInfty_eval`,
   `dirSup_epsInfty_eval`, `isDirectedFamily_epsInfty_comp_piInfty`, `dirSup_epsInfty_comp_piInfty`
-- , , ,
-   → `isDirectedFamily_coconeEval`, `bilimitColimitDesc`,
+- §3.6 (`colimit`, `gs-are-cocone`, `g-infty`, `locally-small-bilimit`) →
+  `isDirectedFamily_coconeEval`, `bilimitColimitDesc`,
   `bilimitColimitDesc_comp_epsInfty`, `bilimit_is_colimit`, `locallySmallOrderData_bilimit`,
   `isLocallySmallOrder_bilimit`
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2310.01971`: A Second-Order Sequential Optimality Condition for Nonlinear Second-Order Cone Programming Problems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source paper: Ellen H. Fukuda and Kosuke Okabe, *"A second-order sequential optimality condition for nonlinear second-order cone programming problems"*, `arXiv:2310.01971` (manuscript dated January 23, 2025; originally posted 2023; DOI: `10.1007/s10589-025-00649-0`, single source file `main.tex`).
@@ -8,7 +10,7 @@ This document records compiled mathematical claims in `main.tex` that do not hol
 
 ---
 
-### 1. Refuted Result: Global Convergence Statement of Algorithm 3
+### 1. Global Convergence Statement of Algorithm 3
 
 ### Theorem 5.2 (`main.tex:1458-1475`, `arXiv:2310.01971`)
 
@@ -20,11 +22,11 @@ This document records compiled mathematical claims in `main.tex` that do not hol
   3. every step triggers the M-iterate branch, updating $\omega^{k+1} = \omega^*$, $\gamma_{k+1} = 2^{-(k+1)}$, and $\rho_{k+1} = 2^{-(k+1)}$;
   4. Assumptions (a)–(d) hold on $S = \{x^*\}$, $\nu_1 = \nu_2 = 1$, with $Q$ satisfying the generalized Łojasiewicz inequality at $x^*$ (`akktNotAkkt2Example_hasGeneralizedLojasiewiczAt`);
   5. yet $x^*$ is feasible and satisfies neither AKKT2 (`akktNotAkkt2Example_not_isAKKT2`) nor CAKKT2 (`akktNotAkkt2Example_not_isCAKKT2`).
-- **Formalized refutation and non-vacuity**:
+- **Formalized counterexample and non-vacuity**:
   - `Papers.arxiv_2310_01971.sqp_theorem52_counterexample` (`Papers/arxiv_2310_01971/SQPRefutation.lean`)
-  - `Papers.arxiv_2310_01971.sqp_theorem52_hypotheses_nonvacuous` (`Papers/arxiv_2310_01971/SQPRefutation.lean`)
+  - `Papers.arxiv_2310_01971.sqp_theorem52_hypotheses_nonvacuous` (`Papers/arxiv_2310_01971/SQPRefutation.lean`), which exhibits a non-degenerate strictly convex $C^2$ SOCP ($n = 2$, $p = 1$, $r = 1$, $d_0 = 1$) where all hypotheses hold jointly and $V$-iterates converge to a feasible KKT/CAKKT2/AKKT2 local minimizer.
 - **Valid components formalized**: The infinitely many V/O-iterates branch (`Papers.arxiv_2310_01971.SocpProblem.IsSqpAKKT2Seq.isAKKT2_of_infinitelyMany_VO` in `SQPVOConvergence.lean`) and both `[YA22, Theorems 5 & 6]` helper conclusions (`infinitelyMany_M_of_finitelyMany_VO` and `isStationaryFeasibilityMeasure_of_M_clusterPt` in `SQPConvergence.lean`) hold unconditionally and are formalized in full.
-- **Downstream results not formalized (depend on refuted Theorem 5.2)**: None. (Theorem 5.2 is the concluding theorem of Section 5.2; Section 6 is prose.)
+- **Downstream results not formalized (depend on Theorem 5.2)**: None. (Theorem 5.2 is the concluding theorem of Section 5.2; Section 6 is prose.)
 
 ---
 
@@ -69,7 +71,7 @@ This document records compiled mathematical claims in `main.tex` that do not hol
 - **Title**: *A second-order sequential optimality condition for nonlinear second-order cone programming problems*
 - **Author(s)**: Ellen H. Fukuda, Kosuke Okabe
 - **Copyright**: Copyright © 2023–2025 Ellen H. Fukuda, Kosuke Okabe (retained under CC BY 4.0; arXiv preprint 2310.01971, manuscript dated January 23, 2025).
-- **Source**: https://arxiv.org/abs/2310.01971 (`arXiv:2310.01971`, manuscript dated January 23, 2025; originally posted 2023); DOI: https://doi.org/10.1007/s10589-025-00649-0
+- **Source**: https://arxiv.org/abs/2310.01971 (`arXiv:2310.01971v2`, manuscript dated January 23, 2025; originally posted 2023); DOI: https://doi.org/10.1007/s10589-025-00649-0
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -80,18 +82,10 @@ This document records compiled mathematical claims in `main.tex` that do not hol
 
 This repository formalizes the mathematical definitions, lemmas, propositions, algorithms, and theorems of `main.tex` in Lean 4 (`namespace Papers.arxiv_2310_01971`), verified strictly **under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** with zero `sorry` and zero custom axioms.
 
-- **Refuted result**: **Theorem 5.2** (`main.tex:1458-1475`, `arXiv:2310.01971`) does not hold as printed because the finite-V/O branch guarantees only $\nabla Q(x^*) = 0$, which holds trivially at every feasible point without yielding AKKT2/CAKKT2. It has a counterexample formalized in `SQPRefutation.lean` (see [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)), while the valid V/O-iterate convergence theorem and the finite-V/O helper theorems (`[YA22, Theorems 5 & 6]`) are formalized in full.
+- **Theorem 5.2** (`main.tex:1458-1475`, `arXiv:2310.01971`): Does not hold as printed because the finite-V/O branch guarantees only $\nabla Q(x^*) = 0$, which holds trivially at every feasible point without yielding AKKT2/CAKKT2. It has a counterexample formalized in `SQPRefutation.lean` (see [Formalization Notes](#formalization-notes)), while the valid V/O-iterate convergence theorem and the finite-V/O helper theorems (`[YA22, Theorems 5 & 6]`) are formalized in full.
 - **Repaired local formulas & hypotheses**: Four local discrepancies in Section 5 (`main.tex:1226, 1273`, `1257, 1279-1281`, `1337`, and `1388`) are documented with concrete counterexamples and proved repairs in `AugmentedLagrangian.lean`, `SQPSubproblemAndMerit.lean`, and [Formalization Notes](#formalization-notes).
 - **Stronger optimality result**: In Section 4.2, Theorem 4.9 is proved both *as stated* under Assumption 4.6 (`IsLocalMin.isCAKKT2_of_assumption`, `IsLocalMin.isAKKT2_of_assumption`) and unconditionally for all $C^2$ SOCPs without Assumption 4.6 (`IsLocalMin.isCAKKT2`, `IsLocalMin.isAKKT2`) via Schur-complement regularization.
 - **Non-theorem prose**: Section 6 (`main.tex:1480-1484`) and the Acknowledgements (`main.tex:1489-1492`) are prose-only concluding remarks and carry no theorem obligations.
-
----
-
-## Refuted Key Results
-
-- **Theorem 5.2** (`main.tex:1458-1475`, `arXiv:2310.01971`) — global convergence of Algorithm 3 to either an AKKT2/CAKKT2 point or an *infeasible* stationary point of the feasibility measure $Q$ under Assumptions (a)–(d): refuted under standard Lean axioms by `Papers.arxiv_2310_01971.sqp_theorem52_counterexample` (paired with the joint standing-hypothesis non-vacuity witness `Papers.arxiv_2310_01971.sqp_theorem52_hypotheses_nonvacuous` in `Papers/arxiv_2310_01971/SQPRefutation.lean`, detailed in [Formalization Notes](#formalization-notes)). Specifically, starting Algorithm 3 on the $C^2$ two-dimensional SOCP `akktNotAkkt2Example` (`main.tex:1158-1188`) at $x^0 = x^* = (1, 1)^\top$, $\mu^0 = 0$, $\omega^0 = (1/2, -1/2)^\top$ with $H_k = M_k = I_2$, $\rho_0 = 1$, $\varepsilon_k = 1/(k+2)$ satisfies all standing Algorithm 3 conditions (`IsSqpAKKT2Seq`) and Theorem 5.2 Assumptions (a)–(d) with $\nu_1 = \nu_2 = 1$, generates only $M$-iterates with $\rho_k = 2^{-k} \to 0$, and converges to $x^*$, yet $x^*$ is feasible and satisfies neither `IsAKKT2` nor `IsCAKKT2`; conversely, `sqp_theorem52_hypotheses_nonvacuous` exhibits a non-degenerate strictly convex $C^2$ SOCP ($n = 2$, $p = 1$, $r = 1$, $d_0 = 1$) where all hypotheses hold jointly and $V$-iterates converge to a feasible KKT/CAKKT2/AKKT2 local minimizer.
-
-Downstream results not formalized (depend on refuted Theorem 5.2): None.
 
 ---
 

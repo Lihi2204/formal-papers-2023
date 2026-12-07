@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaozhou Li, "Efficient Time Discretization
    for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods", arXiv:2312.09592
-   (v1), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ This module formalizes under standard Lean axioms the Lax–Friedrichs numerical
 semi-discrete DG weak form and modal ODE operator `dgSpatialOp`, global conservation and linear
 advection energy dissipation, TVD RK3 and classical RK4 equivalence to `ButcherTableau`, and
 accuracy-matched time-step scaling from Xiaozhou Li, *Efficient Time Discretization for Exploring
-Spatial Superconvergence of Discontinuous Galerkin Methods* (`arXiv:2312.09592v1`).
+Spatial Superconvergence of Discontinuous Galerkin Methods* (`arXiv:2312.09592v2`).
 
 ## Main declarations
 

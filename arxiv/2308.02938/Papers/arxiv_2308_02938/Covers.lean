@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 # Worked Homotopy Covering Examples and Universal / Torus Covers of $H(2, 3)$ and $H(2, 4)$
 
 This module formalizes the six worked homotopy and covering examples across Behal–Chih
-(`arXiv:2308.02938v1`):
+(`arXiv:2308.02938v3`):
 
 1. **Walk prune and spider move** (`E:prune`): the $5$-vertex $4$-cycle-with-pendant
    graph `pruneExampleGraph`, explicit walks $\alpha = (a, c, b, c, e)$, $\alpha' = (a, c, e)$,
@@ -95,7 +95,7 @@ This module formalizes the six worked homotopy and covering examples across Beha
 
 ## Source correspondence
 
-Formalized from `Template.tex` (`arXiv:2308.02938v1`):
+Formalized from `Template.tex` (`arXiv:2308.02938v3`):
 - Section 2 (`\label{E:prune}`, lines 251–328; `\label{Example:HCover}`, lines 363–430).
 - Section 4 (`\label{E: universal}`, lines 1403–1633; `\label{E:2 horizontal}`, lines 1637–1793;
   `\label{E:3 horiz 2 vert}`, lines 1796–1974; `\label{E:UCH24}`, lines 1976–2081).

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Lang Tong, "Dynamic Net
-   Metering for Energy Communities", arXiv:2306.13677 (v1), https://arxiv.org/abs/2306.13677v1,
+   Metering for Energy Communities", arXiv:2306.13677 (v3), https://arxiv.org/abs/2306.13677v3,
    DOI: https://doi.org/10.1109/TEMPR.2024.3354162. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 This module formalizes Appendix A (`AppendixExample.tex` lines 1–24) and constructs explicit
 joint non-vacuity instantiations of the deterministic, stochastic, and BESS theorems of Ahmed S.
-Alahmed and Lang Tong, *Dynamic Net Metering for Energy Communities* (`arXiv:2306.13677v1`), under
+Alahmed and Lang Tong, *Dynamic Net Metering for Energy Communities* (`arXiv:2306.13677v3`), under
 standard Lean axioms:
 
 1. **Appendix A Community Regularity (`AppendixExample.tex` lines 1–6)**: three-prosumer
@@ -80,7 +80,7 @@ standard Lean axioms:
 
 ## Formalization Notes
 
-* `AppendixExample.tex` lines 16–17 (`arXiv:2306.13677v1`): prints
+* `AppendixExample.tex` lines 16–17 (`arXiv:2306.13677v3`): prints
   `P_1^{\chi^*} = P_2^{\chi^*} = -\$0.30` (exact `43/2 - 5\sqrt{19} \approx -0.2945`, rounding to
   `-\$0.29`) and `S_3^{\chi^*} = \$1.34` (exact `55/2 - 6\sqrt{19} \approx 1.3466`, rounding to
   `\$1.35`) from intermediate two-decimal rounding (`\$0.36`, `1.64`, `-0.82`); disproved against

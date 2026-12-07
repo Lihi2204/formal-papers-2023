@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tigran Bakaryan, Yuliang Gu, Naira
    Hovakimyan, Tarek Abdelzaher, Christian Lebiere, "Multi-population opinion dynamics model",
-   arXiv:2311.16986 (v2), https://arxiv.org/abs/2311.16986v2. Original paper copyright (c) 2023 the
+   arXiv:2311.16986 (v1), https://arxiv.org/abs/2311.16986v1. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 This module proves global Filippov well-posedness and universal $\Omega^N$ invariance for
 autonomous and non-autonomous consensus-averaging differential inclusions on $[-1, 1]^N$ for
 Bakaryan, Gu, Hovakimyan, Abdelzaher, and Lebiere, *Multi-population opinion dynamics model*
-(`arXiv:2311.16986v2`), under standard Lean axioms.
+(`arXiv:2311.16986v1`), under standard Lean axioms.
 
 ## Main declarations
 

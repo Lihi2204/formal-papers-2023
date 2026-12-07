@@ -11,16 +11,21 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_02548.DynamicOrePaths
+public import Papers.arxiv_2303_02548.Basic
+public import PaperLib.Combinatorics.Graph.Biadjacency
 
+import Papers.arxiv_2303_02548.DynamicOrePaths
+import Papers.arxiv_2303_02548.DynamicOreCycles
+import Papers.arxiv_2303_02548.HamiltonianDynamic
 import Mathlib.Data.Fintype.Sigma
+import Mathlib.Tactic.Ring
 import TauCeti.Combinatorics.Graph.Connectivity.Walk.Maps
 
 /-!
 # Properly Colored Hamiltonian Cycles in Edge-Colored Multigraphs
 
 This module formalizes the reduction from $c$-edge-colored multigraphs to $H$-colored multigraphs
-with $H = K_c$ (`(⊤ : SimpleGraph C).toLoopedGraph`), along with monochromatic and parallel-free
+with $H = K_c$ (`toLoopedGraph (⊤ : SimpleGraph C)`), along with monochromatic and parallel-free
 specializations of dynamic $H$-walks, and proves the properly colored (PC) Hamiltonian cycle
 corollaries and color-degree theorem of Galeana-Sánchez and Vilchis-Alfaro (`arXiv:2303.02548`).
 
@@ -75,7 +80,7 @@ private lemma isCompleteMultipartite_top (C : Type*) :
   exact hac (hab.trans hbc)
 
 private lemma toLoopedGraph_top_adj :
-    (⊤ : SimpleGraph C).toLoopedGraph.Adj = (· ≠ ·) := by
+    (toLoopedGraph (⊤ : SimpleGraph C)).Adj = (· ≠ ·) := by
   ext x y
   simp
 
@@ -147,28 +152,28 @@ theorem isProperlyColoredCycle_def {u : V} (p : G.Walk u u) (col : E(G) → C) :
 
 @[simp]
 theorem isHWalk_top_iff {u v : V} (p : G.Walk u v) (col : E(G) → C) :
-    isHWalk p (⊤ : SimpleGraph C).toLoopedGraph col ↔ isProperlyColoredWalk p col := by
+    isHWalk p (toLoopedGraph (⊤ : SimpleGraph C)) col ↔ isProperlyColoredWalk p col := by
   rw [isHWalk_def, isProperlyColoredWalk_def, toLoopedGraph_top_adj]
 
 @[simp]
 theorem isClosedHWalk_top_iff {u : V} (p : G.Walk u u) (col : E(G) → C) :
-    isClosedHWalk p (⊤ : SimpleGraph C).toLoopedGraph col ↔
+    isClosedHWalk p (toLoopedGraph (⊤ : SimpleGraph C)) col ↔
       isProperlyColoredClosedWalk p col := by
   simp [isClosedHWalk_def, isProperlyColoredClosedWalk_def]
 
 @[simp]
 theorem isHTrail_top_iff {u v : V} (p : G.Walk u v) (col : E(G) → C) :
-    isHTrail p (⊤ : SimpleGraph C).toLoopedGraph col ↔ isProperlyColoredTrail p col := by
+    isHTrail p (toLoopedGraph (⊤ : SimpleGraph C)) col ↔ isProperlyColoredTrail p col := by
   simp [isHTrail_def, isProperlyColoredTrail_def]
 
 @[simp]
 theorem isHPath_top_iff {u v : V} (p : G.Walk u v) (col : E(G) → C) :
-    isHPath p (⊤ : SimpleGraph C).toLoopedGraph col ↔ isProperlyColoredPath p col := by
+    isHPath p (toLoopedGraph (⊤ : SimpleGraph C)) col ↔ isProperlyColoredPath p col := by
   simp [isHPath_def, isProperlyColoredPath_def]
 
 @[simp]
 theorem isHCycle_top_iff {u : V} (p : G.Walk u u) (col : E(G) → C) :
-    isHCycle p (⊤ : SimpleGraph C).toLoopedGraph col ↔ isProperlyColoredCycle p col := by
+    isHCycle p (toLoopedGraph (⊤ : SimpleGraph C)) col ↔ isProperlyColoredCycle p col := by
   simp [isHCycle_def, isProperlyColoredCycle_def]
 
 /-- A multigraph walk `p : G.Walk u v` is *monochromatic* under `col : E(G) → C` if every pair of
@@ -246,10 +251,10 @@ theorem exists_hWalk_of_isDynamicHWalk_of_subsingleton_linkEdgeSet
     exists_hWalk_with_head_of_subsingleton_linkEdgeSet hsub H col W hW
   exact ⟨⟨p, hsup, hwalk⟩, changes_eq_zero_of_subsingleton_linkEdgeSet hsub W⟩
 
-/-- For `H = K_c` (`(⊤ : SimpleGraph C).toLoopedGraph`), `E_{uv}` is an adjacent-dynamic edge set
+/-- For `H = K_c` (`toLoopedGraph (⊤ : SimpleGraph C)`), `E_{uv}` is an adjacent-dynamic edge set
 iff `E_{uv}` contains two parallel edges of distinct colors. -/
 theorem isAdjDynamicEdgeSet_top_iff (G : Graph V E) (col : E(G) → C) (u v : V) :
-    IsAdjDynamicEdgeSet G (⊤ : SimpleGraph C).toLoopedGraph col u v ↔
+    IsAdjDynamicEdgeSet G (toLoopedGraph (⊤ : SimpleGraph C)) col u v ↔
       ∃ e f : E(G), G.IsLink e.1 u v ∧ G.IsLink f.1 u v ∧ col e ≠ col f := by
   constructor
   · rintro ⟨e, f, -, he, hf, hadj⟩
@@ -257,16 +262,16 @@ theorem isAdjDynamicEdgeSet_top_iff (G : Graph V E) (col : E(G) → C) (u v : V)
   · rintro ⟨e, f, he, hf, hne⟩
     exact ⟨e, f, fun h ↦ hne (congrArg col h), he, hf, by simpa using hne⟩
 
-/-- For `H = K_c` (`(⊤ : SimpleGraph C).toLoopedGraph`), `E_{uv}` is a dynamic edge set iff
+/-- For `H = K_c` (`toLoopedGraph (⊤ : SimpleGraph C)`), `E_{uv}` is a dynamic edge set iff
 `E_{uv}` contains two parallel edges of distinct colors. -/
 theorem isDynamicEdgeSet_top_iff (G : Graph V E) (col : E(G) → C) (u v : V) :
-    IsDynamicEdgeSet G (⊤ : SimpleGraph C).toLoopedGraph col u v ↔
+    IsDynamicEdgeSet G (toLoopedGraph (⊤ : SimpleGraph C)) col u v ↔
       ∃ e f : E(G), G.IsLink e.1 u v ∧ G.IsLink f.1 u v ∧ col e ≠ col f := by
-  have hcm : ((⊤ : SimpleGraph C).toLoopedGraph).toSimpleGraph.IsCompleteMultipartite := by
-    rw [SimpleGraph.toSimpleGraph_toLoopedGraph]
+  have hcm : (toLoopedGraph (⊤ : SimpleGraph C)).toSimpleGraph.IsCompleteMultipartite := by
+    rw [toSimpleGraph_toLoopedGraph]
     exact isCompleteMultipartite_top C
   rw [isDynamicEdgeSet_iff_isAdjDynamicEdgeSet_of_loopless_completeMultipartite
-    _ (SimpleGraph.loopSet_toLoopedGraph ⊤) hcm]
+    _ (loopSet_toLoopedGraph ⊤) hcm]
   exact isAdjDynamicEdgeSet_top_iff G col u v
 
 /-- Set of colors appearing on edges of `G` incident with vertex `u`. -/
@@ -327,7 +332,7 @@ theorem three_le_ncard_incidentColors_iff [Finite C] (G : Graph V E) (col : E(G)
 complete `k`-partite with `k = (incidentColors G col u).ncard` parts. -/
 theorem auxGraph_top_isCompleteKPartite (G : Graph V E) (col : E(G) → C) (u : V)
     (hfin : (incidentColors G col u).Finite) :
-    IsCompleteKPartite (auxGraph G (⊤ : SimpleGraph C).toLoopedGraph col u)
+    IsCompleteKPartite (auxGraph G (toLoopedGraph (⊤ : SimpleGraph C)) col u)
       (incidentColors G col u).ncard := by
   classical
   have : Finite (incidentColors G col u) := hfin
@@ -352,7 +357,7 @@ theorem auxGraph_top_isCompleteKPartite (G : Graph V E) (col : E(G) → C) (u : 
 complete `(incidentColors G col u).ncard`-partiteness of `auxGraph G K_c col u`. -/
 theorem auxGraph_top_isCompleteKPartite_of_pos (G : Graph V E) (col : E(G) → C) (u : V)
     (hpos : 0 < (incidentColors G col u).ncard) :
-    IsCompleteKPartite (auxGraph G (⊤ : SimpleGraph C).toLoopedGraph col u)
+    IsCompleteKPartite (auxGraph G (toLoopedGraph (⊤ : SimpleGraph C)) col u)
       (incidentColors G col u).ncard :=
   auxGraph_top_isCompleteKPartite G col u (Set.finite_of_ncard_pos hpos)
 
@@ -372,16 +377,16 @@ theorem properlyColoredHamiltonianCycle_of_ore (G : Graph V E) [G.Loopless]
     (h2 : ∀ u ∈ V(G), 2 ≤ (incidentColors G col u).ncard)
     (h3 : ∃ x₀ ∈ V(G), 3 ≤ (incidentColors G col x₀).ncard)
     (hore : ∀ x ∈ V(G), ∀ y ∈ V(G), x ≠ y →
-      ¬ IsDynamicEdgeSet G (⊤ : SimpleGraph C).toLoopedGraph col x y →
+      ¬ IsDynamicEdgeSet G (toLoopedGraph (⊤ : SimpleGraph C)) col x y →
         V(G).ncard + 1 ≤
-          dynamicDegree G (⊤ : SimpleGraph C).toLoopedGraph col x +
-          dynamicDegree G (⊤ : SimpleGraph C).toLoopedGraph col y) :
+          dynamicDegree G (toLoopedGraph (⊤ : SimpleGraph C)) col x +
+          dynamicDegree G (toLoopedGraph (⊤ : SimpleGraph C)) col y) :
     ∃ (u : V) (Cy : G.Walk u u),
       isProperlyColoredCycle Cy col ∧ ∀ w ∈ V(G), w ∈ Cy.support := by
-  let H := (⊤ : SimpleGraph C).toLoopedGraph
-  have hloop : H.loopSet = ∅ := SimpleGraph.loopSet_toLoopedGraph ⊤
+  let H := toLoopedGraph (⊤ : SimpleGraph C)
+  have hloop : H.loopSet = ∅ := loopSet_toLoopedGraph ⊤
   have hcm : H.toSimpleGraph.IsCompleteMultipartite := by
-    rw [SimpleGraph.toSimpleGraph_toLoopedGraph]
+    rw [toSimpleGraph_toLoopedGraph]
     exact isCompleteMultipartite_top C
   obtain ⟨x₀, hx₀, hx₀_3⟩ := h3
   have hpart : ∀ u ∈ V(G), ∃ k ≥ 2, IsCompleteKPartite (auxGraph G H col u) k := fun u hu ↦
@@ -403,8 +408,8 @@ theorem properlyColoredHamiltonianCycle_of_ore_forall (G : Graph V E) [G.Looples
     (h3 : ∃ x₀ ∈ V(G), 3 ≤ (incidentColors G col x₀).ncard)
     (hore : ∀ x ∈ V(G), ∀ y ∈ V(G), x ≠ y →
       V(G).ncard + 1 ≤
-        dynamicDegree G (⊤ : SimpleGraph C).toLoopedGraph col x +
-        dynamicDegree G (⊤ : SimpleGraph C).toLoopedGraph col y) :
+        dynamicDegree G (toLoopedGraph (⊤ : SimpleGraph C)) col x +
+        dynamicDegree G (toLoopedGraph (⊤ : SimpleGraph C)) col y) :
     ∃ (u : V) (Cy : G.Walk u u),
       isProperlyColoredCycle Cy col ∧ ∀ w ∈ V(G), w ∈ Cy.support :=
   properlyColoredHamiltonianCycle_of_ore G col h2 h3 fun x hx y hy hxy _ ↦
@@ -419,7 +424,7 @@ theorem properlyColoredHamiltonianCycle_of_dirac (G : Graph V E) [G.Loopless]
     (h2 : ∀ u ∈ V(G), 2 ≤ (incidentColors G col u).ncard)
     (h3 : ∃ x₀ ∈ V(G), 3 ≤ (incidentColors G col x₀).ncard)
     (hdirac : ∀ x ∈ V(G),
-      V(G).ncard + 1 ≤ 2 * dynamicDegree G (⊤ : SimpleGraph C).toLoopedGraph col x) :
+      V(G).ncard + 1 ≤ 2 * dynamicDegree G (toLoopedGraph (⊤ : SimpleGraph C)) col x) :
     ∃ (u : V) (Cy : G.Walk u u),
       isProperlyColoredCycle Cy col ∧ ∀ w ∈ V(G), w ∈ Cy.support := by
   refine properlyColoredHamiltonianCycle_of_ore G col h2 h3 fun x hx y hy _ _ ↦ ?_
@@ -556,10 +561,10 @@ private lemma isProperlyColored_claim_aux {V E C : Type*} (G : Graph V E) [G.Loo
       (G.linkEdgeSet u v).encard ≤ ((Fintype.card C - 1 : ℕ) : ℕ∞))
     (hdeg : ∀ x ∈ V(G), ∀ i : C, V(G).ncard ≤ 2 * colorDegree G col i x) :
     ∀ x ∈ V(G),
-      V(G).ncard + 1 ≤ 2 * dynamicDegree G (⊤ : SimpleGraph C).toLoopedGraph col x := by
+      V(G).ncard + 1 ≤ 2 * dynamicDegree G (toLoopedGraph (⊤ : SimpleGraph C)) col x := by
   classical
   have : Fintype V(G) := Fintype.ofFinite V(G)
-  let H := (⊤ : SimpleGraph C).toLoopedGraph
+  let H := toLoopedGraph (⊤ : SimpleGraph C)
   intro x hx
   by_contra hlt
   change ¬ V(G).ncard + 1 ≤ 2 * dynamicDegree G H col x at hlt
@@ -723,7 +728,7 @@ theorem dynamicDegree_dirac_colorDegree_claim (G : Graph V E) [G.Loopless] [Fint
       (G.linkEdgeSet u v).encard ≤ ((Fintype.card C - 1 : ℕ) : ℕ∞))
     (hdeg : ∀ x ∈ V(G), ∀ i : C, V(G).ncard ≤ 2 * colorDegree G col i x) :
     ∀ x ∈ V(G),
-      V(G).ncard + 1 ≤ 2 * dynamicDegree G (⊤ : SimpleGraph C).toLoopedGraph col x :=
+      V(G).ncard + 1 ≤ 2 * dynamicDegree G (toLoopedGraph (⊤ : SimpleGraph C)) col x :=
   isProperlyColored_claim_aux G hc col hV hmult hdeg
 
 /-- **Color-degree properly colored Hamiltonian cycle theorem (general finite color type)**: if

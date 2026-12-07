@@ -56,27 +56,29 @@ Casimir conservation (`se3EvalStep_conserves_casimirs`, `se3FourParam_exact_reco
 ## Source correspondence
 
 - `Main_Elsarticle.tex` (`arXiv:2308.15349v1`, lines 1322–1458):
-  Section 5.4, `\label{Reconstruction_1}`.
+  Section 5.4, Eqs. (60)–(69) (`Main_Elsarticle.tex:1328-1422`).
 
 ## Formalization Notes
 
-- `\label{xi1_xi2_def}` (`arXiv:2308.15349v1`, lines 1376–1380): $\boldsymbol{\xi}^2_j$ uses
+- Eq. (65) (`Main_Elsarticle.tex:1376-1380`): $\boldsymbol{\xi}^2_j$ uses
   $\mathbf{p}^f_j \times \boldsymbol{\xi}_1 / \|\mathbf{p}^0_j \times \mathbf{e}_1\|$ instead of
   $\mathbf{p}^0_j \times \boldsymbol{\xi}^1_j / \|\mathbf{p}^0_j\|$
   (`se3Xi2Printed_not_orth_counterexample`, `se3Xi2Printed_not_unit_counterexample`,
   `se3Xi_orthonormal_and_reconstruct`).
-- `\label{tildeb_def}` (`arXiv:2308.15349v1`, lines 1398–1402): $\widetilde{b}^{1,2}$ projects
+- Eq. (68) (`Main_Elsarticle.tex:1398-1402`): $\widetilde{b}^{1,2}$ projects
   $\boldsymbol{\Pi}^f - \boldsymbol{\Pi}^0$ instead of $\boldsymbol{\Pi}^* - \boldsymbol{\Pi}^f$,
   with coadjoint shear vector $b = \|\mathbf{p}^f\|^{-1}(\widetilde{b}^2 \mathbf{E}_1 -
   \widetilde{b}^1 \mathbf{E}_2)$ (`se3TildeBPrinted_counterexample`,
   `se3ShearVec_cross_and_exact_update`).
-- Evaluation Step 3 (`arXiv:2308.15349v1`, line 1416):
+- Evaluation Step 3 (`Main_Elsarticle.tex:1416`):
   $\arcsin(\|\mathbf{A}\| h / \|\mathbf{p}_0\|^2)$ divides a second time by $\|\mathbf{p}_0\|^2$
-  after `\label{A_calc_SE3}` already normalized by $\|\mathbf{p}_0\|\,\|\mathbf{p}_f\|$
-  (`se3PrintedAngle_counterexample`, `se3FourParam_exact_reconstruction`).
+  after Eq. (64) (`Main_Elsarticle.tex:1371-1374`) already normalized by
+  $\|\mathbf{p}_0\|\,\|\mathbf{p}_f\|$ (`se3PrintedAngle_counterexample`,
+  `se3FourParam_exact_reconstruction`). `se3FourParam_exact_reconstruction` also makes explicit the
+  non-collinearity (`p₀ ⨯₃ ![1, 0, 0] ≠ 0`, `p₀ ⨯₃ pf ≠ 0`) and acute-angle (`0 ≤ p₀ ⬝ᵥ pf`) guards.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15349
@@ -99,12 +101,12 @@ private lemma partialDeriv_coord_ite {n : ℕ} (i j : Fin n) (x : Fin n → ℝ)
 /-- Angular momentum projection `Π : Fin 3 → ℝ` of `y : Fin 6 → ℝ`. -/
 def se3AngMom (y : Fin 6 → ℝ) : Fin 3 → ℝ := fun i ↦ y (Fin.castAdd 3 i)
 @[simp, grind =] theorem se3AngMom_apply (y : Fin 6 → ℝ) (i : Fin 3) :
-    se3AngMom y i = y (Fin.castAdd 3 i) := rfl
+    se3AngMom y i = y (Fin.castAdd 3 i) := by rfl
 
 /-- Linear momentum projection `p : Fin 3 → ℝ` of `y : Fin 6 → ℝ`. -/
 def se3LinMom (y : Fin 6 → ℝ) : Fin 3 → ℝ := fun i ↦ y (i.addNat 3)
 @[simp, grind =] theorem se3LinMom_apply (y : Fin 6 → ℝ) (i : Fin 3) :
-    se3LinMom y i = y (i.addNat 3) := rfl
+    se3LinMom y i = y (i.addNat 3) := by rfl
 
 /-- Phase-space state `y = (m₁, m₂, m₃, p₁, p₂, p₃) : Fin 6 → ℝ` on `𝔰𝔢(3)* ≃ ℝ³ × ℝ³`. -/
 def se3State (m p : Fin 3 → ℝ) : Fin 6 → ℝ :=
@@ -292,7 +294,7 @@ def kirchhoffHamiltonian (Iinv Minv : Matrix (Fin 3) (Fin 3) ℝ) (y : Fin 6 →
 
 theorem kirchhoffHamiltonian_def (Iinv Minv : Matrix (Fin 3) (Fin 3) ℝ) (y : Fin 6 → ℝ) :
     kirchhoffHamiltonian Iinv Minv y = (1 / 2) * (se3AngMom y ⬝ᵥ (Iinv *ᵥ se3AngMom y)) +
-      (1 / 2) * (se3LinMom y ⬝ᵥ (Minv *ᵥ se3LinMom y)) := rfl
+      (1 / 2) * (se3LinMom y ⬝ᵥ (Minv *ᵥ se3LinMom y)) := by rfl
 
 @[simp] theorem kirchhoffHamiltonian_se3State (Iinv Minv : Matrix (Fin 3) (Fin 3) ℝ)
     (m p : Fin 3 → ℝ) : kirchhoffHamiltonian Iinv Minv (se3State m p) =
@@ -376,14 +378,14 @@ theorem noncanonicalHamiltonianVec_kirchhoffHamiltonian {Iinv Minv : Matrix (Fin
 /-- First `𝔰𝔢(3)*` Casimir invariant `C₁(Π, p) = ‖p‖² = p ⬝ᵥ p`. -/
 def se3CasimirNormSq (y : Fin 6 → ℝ) : ℝ := se3LinMom y ⬝ᵥ se3LinMom y
 theorem se3CasimirNormSq_def (y : Fin 6 → ℝ) : se3CasimirNormSq y = se3LinMom y ⬝ᵥ se3LinMom y :=
-  rfl
+  by rfl
 @[simp, grind =] theorem se3CasimirNormSq_se3State (m p : Fin 3 → ℝ) :
     se3CasimirNormSq (se3State m p) = p ⬝ᵥ p := by simp [se3CasimirNormSq]
 
 /-- Second `𝔰𝔢(3)*` Casimir invariant (helicity) `C₂(Π, p) = Π ⬝ᵥ p`. -/
 def se3CasimirHelicity (y : Fin 6 → ℝ) : ℝ := se3AngMom y ⬝ᵥ se3LinMom y
 theorem se3CasimirHelicity_def (y : Fin 6 → ℝ) :
-    se3CasimirHelicity y = se3AngMom y ⬝ᵥ se3LinMom y := rfl
+    se3CasimirHelicity y = se3AngMom y ⬝ᵥ se3LinMom y := by rfl
 @[simp, grind =] theorem se3CasimirHelicity_se3State (m p : Fin 3 → ℝ) :
     se3CasimirHelicity (se3State m p) = m ⬝ᵥ p := by simp [se3CasimirHelicity]
 
@@ -451,12 +453,12 @@ theorem kirchhoff_trajectory_conserves_energy_and_casimirs {H : (Fin 6 → ℝ) 
 /-- Linear rotational test Hamiltonian `H₁(Π, p) = A ⬝ᵥ Π` on `𝔰𝔢(3)*`. -/
 def se3LinRotHam (A : Fin 3 → ℝ) (y : Fin 6 → ℝ) : ℝ := A ⬝ᵥ se3AngMom y
 @[simp] theorem se3LinRotHam_apply (A : Fin 3 → ℝ) (y : Fin 6 → ℝ) :
-    se3LinRotHam A y = A ⬝ᵥ se3AngMom y := rfl
+    se3LinRotHam A y = A ⬝ᵥ se3AngMom y := by rfl
 
 /-- Linear translational (shear) test Hamiltonian `H₂(Π, p) = b ⬝ᵥ p` on `𝔰𝔢(3)*`. -/
 def se3LinShearHam (b : Fin 3 → ℝ) (y : Fin 6 → ℝ) : ℝ := b ⬝ᵥ se3LinMom y
 @[simp] theorem se3LinShearHam_apply (b : Fin 3 → ℝ) (y : Fin 6 → ℝ) :
-    se3LinShearHam b y = b ⬝ᵥ se3LinMom y := rfl
+    se3LinShearHam b y = b ⬝ᵥ se3LinMom y := by rfl
 
 /-- Exact Hamiltonian vector field and simultaneous `SO(3)` rotation flow of `H₁ = A ⬝ᵥ Π`:
 `Π' = -(A ⨯₃ Π)`, `p' = -(A ⨯₃ p)`, solved by
@@ -618,7 +620,7 @@ theorem se3CoadjointMap_preserves_casimirs (g : SpecialEuclideanThree) (y : Fin 
 
 /-- Euclidean norm `‖v‖ = √(v ⬝ᵥ v)` on `Fin 3 → ℝ`. -/
 def vecNorm3 (v : Fin 3 → ℝ) : ℝ := Real.sqrt (v ⬝ᵥ v)
-theorem vecNorm3_def (v : Fin 3 → ℝ) : vecNorm3 v = Real.sqrt (v ⬝ᵥ v) := rfl
+theorem vecNorm3_def (v : Fin 3 → ℝ) : vecNorm3 v = Real.sqrt (v ⬝ᵥ v) := by rfl
 
 private lemma sq_vecNorm3 (v : Fin 3 → ℝ) : vecNorm3 v ^ 2 = v ⬝ᵥ v :=
   Real.sq_sqrt (Matrix.dotProduct_self_nonneg v)
@@ -638,7 +640,7 @@ private lemma unit_dotProduct_self {v : Fin 3 → ℝ} (hv : v ≠ 0) :
 def se3DataAxis (h : ℝ) (p₀ pf : Fin 3 → ℝ) : Fin 3 → ℝ :=
   (1 / (h * vecNorm3 p₀ * vecNorm3 pf)) • (p₀ ⨯₃ pf)
 theorem se3DataAxis_def (h : ℝ) (p₀ pf : Fin 3 → ℝ) :
-    se3DataAxis h p₀ pf = (1 / (h * vecNorm3 p₀ * vecNorm3 pf)) • (p₀ ⨯₃ pf) := rfl
+    se3DataAxis h p₀ pf = (1 / (h * vecNorm3 p₀ * vecNorm3 pf)) • (p₀ ⨯₃ pf) := by rfl
 
 /-- First moving-frame vector `ξ₁(p₀) = ‖p₀ ⨯₃ e₁‖⁻¹ • (p₀ ⨯₃ e₁)` normal to `p₀`. -/
 def se3Xi1 (p₀ : Fin 3 → ℝ) : Fin 3 → ℝ :=

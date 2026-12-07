@@ -1,5 +1,7 @@
 # How many Dice Rolls Would It Take to Reach Your Favorite Kind of Number? (`arXiv:2302.00143v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the symbolic-computational generating-function recurrences, dynamic
 programming formulas, probability-measure bridges, quantitative renewal/Chebyshev survival-tail
 bounds, unconditional $L^p$ integrability, truncation convergence, Wald identities, and concrete

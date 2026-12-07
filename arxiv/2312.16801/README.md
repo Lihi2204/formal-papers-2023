@@ -1,5 +1,7 @@
 # Formalization of *Sum of squares decomposition of positive polynomials with rational coefficients* (`arXiv:2312.16801v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Santiago Laplagne's paper constructs and theorems proving that there exists a strictly positive rational quartic in $8$ variables that is a sum of squares over $\mathbb{R}$ (in fact, over $\mathbb{Q}(\sqrt[3]{2})$) but not over $\mathbb{Q}$, and whose complex projective hypersurface is nonsingular—answering the second and third parts of Claus Scheiderer's Open Question 5.1.
 
 ## Formalization Notes

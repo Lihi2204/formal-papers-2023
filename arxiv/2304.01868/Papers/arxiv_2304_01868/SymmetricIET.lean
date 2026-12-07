@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Przemysław Berk, Frank Trujillo, "On the
    ergodicity of infinite antisymmetric extensions of symmetric IETs", arXiv:2304.01868,
-   https://arxiv.org/abs/2304.01868v1, DOI: https://doi.org/10.4171/jems/1635. Original paper
+   https://arxiv.org/abs/2304.01868v4, DOI: https://doi.org/10.4171/jems/1635. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalizes the real-fiber non-ergodicity obstruction for integer-valued skewing 
 ergodic-index-one and left-endpoint coboundary obstructions for the antisymmetric skew product,
 and the symmetric involution conjugacy and Birkhoff-sum cancellation identities for
 Przemysław Berk and Frank Trujillo, *"On the ergodicity of infinite antisymmetric extensions of
-symmetric IETs"* (`arXiv:2304.01868v1`, *J. Eur. Math. Soc.*, 2025), under standard Lean axioms:
+symmetric IETs"* (`arXiv:2304.01868v4`, *J. Eur. Math. Soc.*, 2025), under standard Lean axioms:
 
 1. **Real-fiber non-ergodicity of integer-valued cocycles (`realFractHalfSet`,
    `not_ergodic_skewProduct_intCast_volume`)**:
@@ -73,7 +73,7 @@ symmetric IETs"* (`arXiv:2304.01868v1`, *J. Eur. Math. Soc.*, 2025), under stand
 
 ## Source correspondence
 
-- `one-half_v6_essential_one.tex` (`arXiv:2304.01868v1`):
+- `one-half_v6_essential_one.tex` (`arXiv:2304.01868v4`):
   - Section 1.1 (lines 176–188): `realFractHalfSet`,
     `preimage_skewProduct_intCast_realFractHalfSet`, `not_ergodic_skewProduct_intCast_volume`.
   - Section 2 (`\label{sc:main}`, lines 256–258): `evenSumLattice`,

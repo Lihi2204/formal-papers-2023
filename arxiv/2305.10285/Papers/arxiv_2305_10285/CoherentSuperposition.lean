@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdelkader El Makouri, Abdallah Slaoui,
    Rachid Ahl Laamara, "Monitored non-adiabatic and coherent-controlled quantum unital Otto heat
-   engines: First four cumulants", arXiv:2305.10285 (v1), https://arxiv.org/abs/2305.10285v1, DOI:
+   engines: First four cumulants", arXiv:2305.10285 (v2), https://arxiv.org/abs/2305.10285v2, DOI:
    https://doi.org/10.1103/PhysRevE.108.044114. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import TauCeti.LinearAlgebra.Matrix.Trace.Partial
 /-!
 # Coherently Superposed Channels and Quantum Unital Otto Engine
 
-Formalizes Section III of El Makouri, Slaoui, and Ahl Laamara (`arXiv:2305.10285v1`), covering
+Formalizes Section III of El Makouri, Slaoui, and Ahl Laamara (`arXiv:2305.10285v2`), covering
 coherently superposed channels (`csKraus`, `csKrausNorm`, Eqs. `Eq3`, `ICOCS`), the projective
 unital channel in CS (Eqs. 684–705 and Appendix B `0 ≤ θ ≤ 1 / 2`), the CS path measure and
 characteristic function `chiCS` (Eqs. 711–736), first cumulants (`avgQMCS`, `avgQTCS`, `avgWCS`),

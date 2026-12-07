@@ -39,7 +39,7 @@ non-vacuity verification:
 ## Source correspondence
 
 Corresponds to `Adversarial_PhaseLift.tex`, Section 2
-(`Theorem 3` `\label{theorem3}`) and Section 6.1 of `arXiv:2311.13219v1`.
+(`Theorem 3` at `Adversarial_PhaseLift.tex:278`) and Section 6.1 of `arXiv:2311.13219v1`.
 
 ## Formalization Notes
 

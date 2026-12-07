@@ -82,18 +82,18 @@ formulas are proved for arbitrary index types `ι` under local frequency injecti
 
 ## Source correspondence
 
-`main.tex` (L264–292 & Section 3, L1132–1637): `\eqref{norm-di}`, unlabelled
-$N_\infty(\le m, n)$ Theorem (L1476–1494),
-and `\eqref{m=1}` (in order across Sections 1–4 below).
+`main.tex` (Introduction supremum-norm display, L277–280, and Section 3, L1132–1637): Theorem 3.1
+through Theorem 3.15 (including Theorem 3.12 for $N_\infty(\le m, n)$, L1476–1494, and the $m = 1$
+prime-shell limit display of Section 3.2.3, L1596–1601), in order across Sections 1–4 below.
 
 ## Formalization Notes
 
-1. **Univariate analytic remainder (`\label{inte2}`, L1355–1359; Erratum 3 in
+1. **Univariate analytic remainder (Theorem 3.7, L1355–1359; Note 3 in
    `README.md#formalization-notes`)**:
-   Matches `\eqref{LoKa}`: $\lambda_{\mathbb{C}}(\mathcal{H}_\infty^{\le m}((n))) -
+   Matches Eq. (18): $\lambda_{\mathbb{C}}(\mathcal{H}_\infty^{\le m}((n))) -
    \frac{4}{\pi^2}\log(m + 1)$ is bounded by $4$ and does not tend to $0$
    (`thm_inte2_remainder_not_littleO`, `projectionConstant_integerFreq_le_exact_and_asymptotic`).
-2. **Binomial index-shift typo (`\label{lessm}`, L1513–1525; Erratum 4 in
+2. **Binomial index-shift typo (Theorem 3.13, L1513–1525; Note 4 in
    `README.md#formalization-notes`)**: Uses
    $\sum_{k=0}^m \binom{n+k+1}{k}$ instead of $\sum_{k=0}^m \binom{n+k-1}{k} = \binom{n+m}{m}$; at
    $m = n = 1$, $\lambda_{\mathbb{C}}(\mathcal{H}_\infty^{\{1, 2\}}) = 4 / \pi < \sqrt{2}$

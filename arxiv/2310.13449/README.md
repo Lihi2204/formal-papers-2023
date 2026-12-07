@@ -1,17 +1,19 @@
 # Differential Calculus on Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Shiquan Ren
-- **e-Print**: `arXiv:2310.13449v1` (`math.AT`, 20 October 2023) — https://arxiv.org/abs/2310.13449
+- **e-Print**: `arXiv:2310.13449v2` (`math.AT`, 20 October 2023) — https://arxiv.org/abs/2310.13449
 - **Entry-Point Module**: `Papers/arxiv_2310_13449.lean` (`namespace Papers.arxiv_2310_13449`)
-- **Verification Scope**: All compiled definitions, lemmas, propositions, theorems, corollaries, and examples of `arXiv:2310.13449v1` (`main.tex`) are formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero unproved hypotheses. Where a compiled statement in `arXiv:2310.13449v1` requires a strengthened algebraic or combinatorial hypothesis or an updated homology evaluation, both a compiling counterexample to the literal statement and the sharp amended theorem are proved (see `## Formalization Notes`).
+- **Verification Scope**: All compiled definitions, lemmas, propositions, theorems, corollaries, and examples of `arXiv:2310.13449v2` (`main.tex`) are formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero unproved hypotheses. Where a compiled statement in `arXiv:2310.13449v2` requires a strengthened algebraic or combinatorial hypothesis or an updated homology evaluation, both a compiling counterexample to the literal statement and the sharp amended theorem are proved (see `## Formalization Notes`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified in the compiled LaTeX source of Shiquan Ren, *"Differential Calculus on Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology"*, `arXiv:2310.13449v1` (`main.tex`), together with the corresponding compiling Lean 4 counterexamples and sharp amended statements in `namespace Papers.arxiv_2310_13449`.
+The notes below record statement discrepancies identified in the compiled LaTeX source of Shiquan Ren, *"Differential Calculus on Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology"*, `arXiv:2310.13449v2` (`main.tex`), together with the corresponding compiling Lean 4 counterexamples and sharp amended statements in `namespace Papers.arxiv_2310_13449`.
 
 ### 1. Unit-Ideal Exactness and Nonempty Admissible Support in Proposition 2.2, Theorem 3.2, and Corollaries 3.3–3.4
 
-- **Source location (`arXiv:2310.13449v1`)**: Proposition 2.2 (`main.tex`, lines 328–341; proof lines 343–432), Theorem 3.2 (`main.tex`, lines 612–635), Corollary 3.3 (`main.tex`, lines 650–659), and Corollary 3.4 (`main.tex`, lines 665–675).
+- **Source location (`arXiv:2310.13449v2`)**: Proposition 2.2 (`main.tex`, lines 328–341; proof lines 343–432), Theorem 3.2 (`main.tex`, lines 612–635), Corollary 3.3 (`main.tex`, lines 650–659), and Corollary 3.4 (`main.tex`, lines 665–675).
 - **Note**:
   1. Over a commutative integral domain $R$ in which $2$ is invertible, assuming only that $V$ is finite and $w : V \to R$ is everywhere nonzero does not suffice for exactness of the Koszul complex $(K_*(V, w; R), \delta_*(w))$. In the induction on $|V|$ in the proof of Proposition 2.2, Step 1 (`main.tex`, lines 370–382) checks $\ker \delta_1(w) = 0$ on $|V| = 1$ ($V = \{v\}$) while omitting surjectivity of $\delta_1(w) : R(\frac{\partial}{\partial v}) \to R$ ($r \frac{\partial}{\partial v} \mapsto -r w(v)$) onto $\ker \delta_0(w) = R$, which requires $w(v) \in R^\times$; Step 2 (Eq. (2.10), `main.tex`, line 408) then invokes the induction hypothesis at degree $0$ to solve $\delta'_1(w)(\eta_1) = \xi_1 \in R$ when proving exactness at degree $1$. Over the integral domain $R = \mathbb{Z}[1/2]$ (where $2 \in R^\times$) on $V = \{0, 1\}$ with $w(0) = 3$ and $w(1) = 6$, the image of $\delta_1(w)$ is $3R \subsetneq R$ so $\delta_1(w)$ is not surjective, and at degree $1$ the element $2 e_0 - e_1$ lies in $\ker \delta_1(w) \setminus \mathrm{im}\,\delta_2(w)$ because every element in $\mathrm{im}\,\delta_2(w)$ has coordinates divisible by $3$ in $\mathbb{Z}[1/2]$.
   2. In Theorem 3.2(1)–(2), even when $R$ is a field (such as $\mathbb{Q}$) and $\mathcal{H}$ is a nonempty finite hypergraph with $w$ everywhere nonzero on $V$, the admissible vertex subsets $V_{\mathcal{H}}$ or $V^{\mathcal{H}}$ can be empty (for example, $\mathcal{H} = \{\{0, 1\}\}$ on $V = \{0, 1\}$ has $V_{\mathcal{H}} = V^{\mathcal{H}} = \emptyset$). When $V_{\mathcal{H}} = \emptyset$ and $R$ is nontrivial, degree $1$ of $K_*(\mathcal{H}, w; R)$ is $0$ while degree $0$ is $R$, so $\delta_1(w) : 0 \to R$ is not surjective.
@@ -24,7 +26,7 @@ The notes below record statement discrepancies identified in the compiled LaTeX 
 
 ### 2. Semilinearity and Weight Compatibility in Proposition 2.3 and Propositions 3.5–3.6
 
-- **Source location (`arXiv:2310.13449v1`)**: Proposition 2.3 (`main.tex`, lines 448–460; proof lines 462–488), Proposition 3.5 (`main.tex`, lines 699–714), and Proposition 3.6 (`main.tex`, lines 716–730).
+- **Source location (`arXiv:2310.13449v2`)**: Proposition 2.3 (`main.tex`, lines 448–460; proof lines 462–488), Proposition 3.5 (`main.tex`, lines 699–714), and Proposition 3.6 (`main.tex`, lines 716–730).
 - **Note**: Given a bijection $\varphi : V \to V$ and a ring endomorphism $f_{\varphi, w} : R \to R$ sending $w(v)$ to $w(\varphi(v))$, the diagrams in `main.tex` lines 466–481 pair the $R$-linear exterior algebra isomorphism $\mathrm{Ext}_n(\varphi)$ (`main.tex`, lines 443–446) in degrees $n \ge 1$ with $f_{\varphi, w} : R \to R$ in degree $0$. When $f_{\varphi, w} \neq \mathrm{id}_R$, $\mathrm{Ext}_1(\varphi)$ does not intertwine $\delta_1(w)$ with $f_{\varphi, w}$ at degree $1 \to 0$ (`prop24_counterexample_deg_one_zero`), and $\mathrm{Ext}_*(\varphi)$ does not commute with $\delta_2(w)$ at degree $2 \to 1$ (`prop24_counterexample_deg_two_one`), as witnessed over the integral domain $R = \mathbb{Q}[X]$ (with $2 \in R^\times$) on $V = \{0, 1\}$ with $\varphi = (0\;1)$, $w(0) = X$, $w(1) = 1 - X$, and $f_{\varphi, w}(P(X)) = P(1 - X)$.
 - **Lean counterexamples**:
   - `Papers.arxiv_2310_13449.prop24_counterexample_deg_one_zero` and `Papers.arxiv_2310_13449.prop24_counterexample_deg_two_one` (`KoszulComplex.lean`)
@@ -35,7 +37,7 @@ The notes below record statement discrepancies identified in the compiled LaTeX 
 
 ### 3. Admissible Vertex Sets and Truncation Degrees in Examples 3.8–3.10
 
-- **Source location (`arXiv:2310.13449v1`)**:
+- **Source location (`arXiv:2310.13449v2`)**:
   - Example 3.8(1)–(2) (`main.tex`, lines 799–835)
   - Example 3.9(1)–(2) (`main.tex`, lines 897–924)
   - Example 3.10(1)–(2) (`main.tex`, lines 931–1000)
@@ -52,7 +54,7 @@ The notes below record statement discrepancies identified in the compiled LaTeX 
 
 ### 4. Degree-1 Constrained Homology $H_1$ in Example 4.7(1)
 
-- **Source location (`arXiv:2310.13449v1`)**: Example 4.7(1) (`main.tex`, lines 1786–1790, 1800–1804, and 1814–1818).
+- **Source location (`arXiv:2310.13449v2`)**: Example 4.7(1) (`main.tex`, lines 1786–1790, 1800–1804, and 1814–1818).
 - **Note**: For $\mathcal{K}_1 = \{\{v_0, v_1\}, \{v_0, v_2\}, \{v_0\}, \{v_1\}, \{v_2\}\}$ and $\mathcal{K}_2 = \{\{v_0, v_1\}, \{v_1, v_2\}, \{v_0\}, \{v_1\}, \{v_2\}\}$ on $V = \{v_0, v_1, v_2\}$ at $m = 0$ ($t = 0$), lines 1788, 1802, and 1816 state that $H_1(\mathcal{K}, \frac{\partial}{\partial v_j}) = 0$ for every $\mathcal{K} \in \{\mathcal{K}_1, \mathcal{K}_2, \mathcal{K}_1 \cap \mathcal{K}_2, \mathcal{K}_1 \cup \mathcal{K}_2\}$ and every $j \in \{0, 1, 2\}$. Because none of these four simplicial complexes contains a $2$-simplex, $R_2(\mathcal{K}) = 0$, so $H_1(\mathcal{K}, \frac{\partial}{\partial v_j}, 0) = \ker(\frac{\partial}{\partial v_j} : R_1(\mathcal{K}) \to R_0(\mathcal{K}))$. Whenever $\mathcal{K}$ contains a $1$-simplex disjoint from $v_j$, that $1$-simplex lies in $\ker(\frac{\partial}{\partial v_j})$ and generates a free rank-$1$ summand $R$:
   - $H_1(\mathcal{K}_1, \frac{\partial}{\partial v_1}, 0) \simeq_R R$ (spanned by $\{v_0, v_2\}$) and $H_1(\mathcal{K}_1, \frac{\partial}{\partial v_2}, 0) \simeq_R R$ (spanned by $\{v_0, v_1\}$);
   - $H_1(\mathcal{K}_2, \frac{\partial}{\partial v_0}, 0) \simeq_R R$ (spanned by $\{v_1, v_2\}$) and $H_1(\mathcal{K}_2, \frac{\partial}{\partial v_2}, 0) \simeq_R R$ (spanned by $\{v_0, v_1\}$);
@@ -69,7 +71,7 @@ The notes below record statement discrepancies identified in the compiled LaTeX 
 - **Title**: *Differential Calculus on Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology*
 - **Author(s)**: Shiquan Ren
 - **Copyright**: Copyright © 2023 Shiquan Ren (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.13449 (`arXiv:2310.13449v1`); arXiv math.AT (2023)
+- **Source**: https://arxiv.org/abs/2310.13449 (`arXiv:2310.13449v2`); arXiv math.AT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (with statement adjustments documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.

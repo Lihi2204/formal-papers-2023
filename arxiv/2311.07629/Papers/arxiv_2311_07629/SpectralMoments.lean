@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Igor Balla, Eero Räty, Benny Sudakov,
    István Tomon, "Note on the second eigenvalue of regular graphs", arXiv:2311.07629,
-   https://arxiv.org/abs/2311.07629v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2311.07629v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ This module formalizes the trace-based linear, quadratic, and cubic eigenvalue m
 the cubic-to-quadratic Cauchy–Schwarz inequality, the preliminary two-regime lower bound on
 $\lambda_2$, and the product lemma $(1 + \lambda_2)\lvert \lambda_n \rvert \ge d / 4$ from
 Section 2 of Balla, Räty, Sudakov, and Tomon (*Note on the second eigenvalue of regular graphs*,
-`arXiv:2311.07629v1`).
+`arXiv:2311.07629v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Section 2 of Balla, Räty, Sudakov, and Tomon (*Note on the second eigenvalue of
 ## Source correspondence
 
 Corresponds to Section 2 (`\label{equ:sum1}`, and the cubic-moment derivation) of
-`arXiv:2311.07629v1`.
+`arXiv:2311.07629v2`.
 
 ## Formalization Notes
 

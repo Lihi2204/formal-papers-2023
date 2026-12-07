@@ -9,7 +9,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Malong Ke, Zhen Gao, Mingyu Zhou, Dezhi
    Zheng, Derrick Wing Kwan Ng, H. Vincent Poor, "Next-Generation URLLC with Massive Devices: A
    Unified Semi-Blind Detection Framework for Sourced and Unsourced Random Access",
-   arXiv:2303.04414 (v1), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
+   arXiv:2303.04414 (v2), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ public import Papers.arxiv_2303_04414.SICAndCoding
 Formalization of the computational complexity expressions (`Section V-E`), multi-carrier and
 concurrent-access URLLC complexity, 5G NR flexible frame slot/subframe durations, adaptive
 transmit power control (`Section VII`), and BER, non-coherent payload efficiency, and
-transmission latency metrics (`Section VIII`) of `arXiv:2303.04414v1` under standard Lean axioms.
+transmission latency metrics (`Section VIII`) of `arXiv:2303.04414v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ transmission latency metrics (`Section VIII`) of `arXiv:2303.04414v1` under stan
 
 - `cmplt_amp`, `cmplt_ls`, `cmplt_svd`, `cmplt_init`, `cmplt_jcse`, `cmplt_basic`, `cmplt_mc`,
   `URLLC`, `Fig_FlxFrameStr`, `Eq_BER`, `Eq_PE1`, `Eq_delayNCD`, and `Eq_delaySBD` in
-  `manuscript.tex` (`arXiv:2303.04414v1`).
+  `manuscript.tex` (`arXiv:2303.04414v2`).
 -/
 
 public section

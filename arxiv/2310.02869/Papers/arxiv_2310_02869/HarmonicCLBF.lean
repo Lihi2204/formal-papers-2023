@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amartya Mukherjee, Ruikun Zhou, Haocheng
    Chang, Jun Liu, "Harmonic Control Lyapunov Barrier Functions for Constrained Optimal Control
-   with Reach-Avoid Specifications", arXiv:2310.02869 (v1), https://arxiv.org/abs/2310.02869.
+   with Reach-Avoid Specifications", arXiv:2310.02869 (v2), https://arxiv.org/abs/2310.02869.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.UrysohnsLemma
 
 Section 3 (Definition `def:harmonicclbf`, Theorem 4, and Proposition 1) of Amartya Mukherjee,
 Ruikun Zhou, Haocheng Chang, and Jun Liu, *Harmonic Control Lyapunov Barrier Functions for
-Constrained Optimal Control with Reach-Avoid Specifications* (`arXiv:2310.02869v1`).
+Constrained Optimal Control with Reach-Avoid Specifications* (`arXiv:2310.02869v2`).
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ Constrained Optimal Control with Reach-Avoid Specifications* (`arXiv:2310.02869v
   $0 \le V(s) \le c$ on $\overline{\mathcal{S}_{\mathrm{safe}}^{\circ}}$ by the weak maximum and
   minimum principles.
 * `Papers.arxiv_2310_02869.IsHarmonicCLBFWith.strict_bounds_on_safeInterior`:
-  $0 < V(s) < c$ on any preconnected open safe component whose boundary meets both
+  $0 < V(s) < c$ on every open safe component whose boundary meets both
   $\overline{\mathcal{S}_{\mathrm{goal}}}$ and
   $\partial\mathcal{S} \cup \mathcal{S}_{\mathrm{unsafe}}$.
 * `Papers.arxiv_2310_02869.IsHarmonicCLBFWith.satisfies_clbf_properties_one_to_four`:
@@ -56,7 +56,7 @@ Constrained Optimal Control with Reach-Avoid Specifications* (`arXiv:2310.02869v
   `exists_isHarmonicCLBFWith_of_isBarrier`, `exists_isHarmonicCLBFWith_of_exterior_sphere`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_02869
 
@@ -84,7 +84,7 @@ structure IsHarmonicCLBFWith (S SGoal SUnsafe : Set E) (V : E → ℝ) (c : ℝ)
 
 /-- Harmonic Control Lyapunov Barrier Function (`def:harmonicclbf`) for some barrier level
 `c > 0`. -/
-def IsHarmonicCLBF (S SGoal SUnsafe : Set E) (V : E → ℝ) : Prop :=
+@[expose] def IsHarmonicCLBF (S SGoal SUnsafe : Set E) (V : E → ℝ) : Prop :=
   ∃ c, IsHarmonicCLBFWith S SGoal SUnsafe V c
 
 lemma isHarmonicCLBF_def (S SGoal SUnsafe : Set E) (V : E → ℝ) :
@@ -167,37 +167,47 @@ theorem IsHarmonicCLBFWith.bounds_on_closure_safeInterior
     (h.continuousOn_closure_safeInterior hpart) h.harmonicOnNhd_safeInterior
     (fun y hy ↦ (hfr hy).2) hs
 
-/-- **Strong interior strict bounds (Theorem 4 core)**: if `safeInterior S SGoal SUnsafe` is
-preconnected and its frontier meets both `closure SGoal` and `frontier S ∪ SUnsafe`, then
-`0 < V s` and `V s < c` at every point `s ∈ safeInterior S SGoal SUnsafe`. -/
+/-- **Strong interior strict bounds (Theorem 4 core)**: if every connected component of
+`safeInterior S SGoal SUnsafe` has a frontier meeting both `closure SGoal` and
+`frontier S ∪ SUnsafe`, then `0 < V s` and `V s < c` at every point
+`s ∈ safeInterior S SGoal SUnsafe`. -/
 theorem IsHarmonicCLBFWith.strict_bounds_on_safeInterior
     {S SGoal SUnsafe : Set E} {V : E → ℝ} {c : ℝ}
     (hpart : IsReachAvoidPartition S SGoal SUnsafe)
     (h : IsHarmonicCLBFWith S SGoal SUnsafe V c)
-    (hconn : IsPreconnected (safeInterior S SGoal SUnsafe))
-    (hmeetGoal : (frontier (safeInterior S SGoal SUnsafe) ∩ closure SGoal).Nonempty)
-    (hmeetUnsafe : (frontier (safeInterior S SGoal SUnsafe) ∩ (frontier S ∪ SUnsafe)).Nonempty)
+    (hmeetGoal : ∀ x ∈ safeInterior S SGoal SUnsafe,
+      (frontier (connectedComponentIn (safeInterior S SGoal SUnsafe) x) ∩
+        closure SGoal).Nonempty)
+    (hmeetUnsafe : ∀ x ∈ safeInterior S SGoal SUnsafe,
+      (frontier (connectedComponentIn (safeInterior S SGoal SUnsafe) x) ∩
+        (frontier S ∪ SUnsafe)).Nonempty)
     {s : E} (hs : s ∈ safeInterior S SGoal SUnsafe) :
     0 < V s ∧ V s < c := by
+  set Ω : Set E := safeInterior S SGoal SUnsafe
+  set C : Set E := connectedComponentIn Ω s
+  have hC_sub : C ⊆ Ω := connectedComponentIn_subset Ω s
+  have hC_open : IsOpen C := hpart.isOpen_safeInterior.connectedComponentIn
+  have hC_conn : IsPreconnected C := isPreconnected_connectedComponentIn
+  have hsC : s ∈ C := mem_connectedComponentIn hs
+  have hC_harm : HarmonicOnNhd V C := h.harmonicOnNhd_safeInterior.mono hC_sub
   have hcont_cl := h.continuousOn_closure_safeInterior hpart
-  have hbounds : ∀ y ∈ safeInterior S SGoal SUnsafe, 0 ≤ V y ∧ V y ≤ c := fun y hy ↦
-    h.bounds_on_closure_safeInterior hpart (subset_closure hy)
+  have hbounds : ∀ y ∈ C, 0 ≤ V y ∧ V y ≤ c := fun y hy ↦
+    h.bounds_on_closure_safeInterior hpart (subset_closure (hC_sub hy))
   refine ⟨?_, ?_⟩
   · by_contra hle
     push Not at hle
-    have heq0 : V s = 0 := le_antisymm hle (hbounds s hs).1
-    have hmin : IsMinOn V (safeInterior S SGoal SUnsafe) s := fun y hy ↦ by
+    have heq0 : V s = 0 := le_antisymm hle (hbounds s hsC).1
+    have hmin : IsMinOn V C s := fun y hy ↦ by
       rw [heq0]
       exact (hbounds y hy).1
-    have hconst := strongMin_of_harmonicOnNhd hpart.isOpen_safeInterior hconn
-      h.harmonicOnNhd_safeInterior hs hmin
+    have hconst := strongMin_of_harmonicOnNhd hC_open hC_conn hC_harm hsC hmin
     rw [heq0] at hconst
-    obtain ⟨z, hzfr, hzU⟩ := hmeetUnsafe
-    have hne : (𝓝[safeInterior S SGoal SUnsafe] z).NeBot :=
-      mem_closure_iff_nhdsWithin_neBot.mp hzfr.1
-    have hztend : Tendsto V (𝓝[safeInterior S SGoal SUnsafe] z) (𝓝 (V z)) :=
-      (hcont_cl z hzfr.1).mono_left (nhdsWithin_mono z subset_closure)
-    have hztend0 : Tendsto V (𝓝[safeInterior S SGoal SUnsafe] z) (𝓝 0) :=
+    obtain ⟨z, hzfr, hzU⟩ := hmeetUnsafe s hs
+    have hne : (𝓝[C] z).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hzfr.1
+    have hztend : Tendsto V (𝓝[C] z) (𝓝 (V z)) :=
+      (hcont_cl z (closure_mono hC_sub hzfr.1)).mono_left
+        (nhdsWithin_mono z (hC_sub.trans subset_closure))
+    have hztend0 : Tendsto V (𝓝[C] z) (𝓝 0) :=
       tendsto_const_nhds.congr'
         (by filter_upwards [self_mem_nhdsWithin] with y hy; exact (hconst hy).symm)
     have hVz0 : V z = 0 := tendsto_nhds_unique hztend hztend0
@@ -205,19 +215,18 @@ theorem IsHarmonicCLBFWith.strict_bounds_on_safeInterior
     linarith [h.c_pos]
   · by_contra hge
     push Not at hge
-    have heqc : V s = c := le_antisymm (hbounds s hs).2 hge
-    have hmax : IsMaxOn V (safeInterior S SGoal SUnsafe) s := fun y hy ↦ by
+    have heqc : V s = c := le_antisymm (hbounds s hsC).2 hge
+    have hmax : IsMaxOn V C s := fun y hy ↦ by
       rw [heqc]
       exact (hbounds y hy).2
-    have hconst := strongMax_of_harmonicOnNhd hpart.isOpen_safeInterior hconn
-      h.harmonicOnNhd_safeInterior hs hmax
+    have hconst := strongMax_of_harmonicOnNhd hC_open hC_conn hC_harm hsC hmax
     rw [heqc] at hconst
-    obtain ⟨z, hzfr, hzG⟩ := hmeetGoal
-    have hne : (𝓝[safeInterior S SGoal SUnsafe] z).NeBot :=
-      mem_closure_iff_nhdsWithin_neBot.mp hzfr.1
-    have hztend : Tendsto V (𝓝[safeInterior S SGoal SUnsafe] z) (𝓝 (V z)) :=
-      (hcont_cl z hzfr.1).mono_left (nhdsWithin_mono z subset_closure)
-    have hztendc : Tendsto V (𝓝[safeInterior S SGoal SUnsafe] z) (𝓝 c) :=
+    obtain ⟨z, hzfr, hzG⟩ := hmeetGoal s hs
+    have hne : (𝓝[C] z).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hzfr.1
+    have hztend : Tendsto V (𝓝[C] z) (𝓝 (V z)) :=
+      (hcont_cl z (closure_mono hC_sub hzfr.1)).mono_left
+        (nhdsWithin_mono z (hC_sub.trans subset_closure))
+    have hztendc : Tendsto V (𝓝[C] z) (𝓝 c) :=
       tendsto_const_nhds.congr'
         (by filter_upwards [self_mem_nhdsWithin] with y hy; exact (hconst hy).symm)
     have hVzc : V z = c := tendsto_nhds_unique hztend hztendc
@@ -225,23 +234,27 @@ theorem IsHarmonicCLBFWith.strict_bounds_on_safeInterior
     linarith [h.c_pos]
 
 /-- **Theorem 4 (`root.tex` lines 191--199)**: under a reach-avoid partition with
-`frontier S ⊆ SUnsafe`, preconnected `safeInterior`, and boundary contact with both
-`closure SGoal` and `SUnsafe`, every harmonic CLBF satisfies properties (1), (2) on
-`S \ closure SGoal`, (3), and (4) of Definition `def:clbf`. -/
+`frontier S ⊆ SUnsafe` and per-component boundary contact with both `closure SGoal` and `SUnsafe`,
+every harmonic CLBF satisfies properties (1), (2) on `S \ closure SGoal`, (3), and (4) of
+Definition `def:clbf`. -/
 theorem IsHarmonicCLBFWith.satisfies_clbf_properties_one_to_four
     {S SGoal SUnsafe : Set E} {V : E → ℝ} {c : ℝ}
     (hpart : IsReachAvoidPartition S SGoal SUnsafe)
     (hfr : frontier S ⊆ SUnsafe)
     (h : IsHarmonicCLBFWith S SGoal SUnsafe V c)
-    (hconn : IsPreconnected (safeInterior S SGoal SUnsafe))
-    (hmeetGoal : (frontier (safeInterior S SGoal SUnsafe) ∩ closure SGoal).Nonempty)
-    (hmeetUnsafe : (frontier (safeInterior S SGoal SUnsafe) ∩ SUnsafe).Nonempty) :
+    (hmeetGoal : ∀ x ∈ safeInterior S SGoal SUnsafe,
+      (frontier (connectedComponentIn (safeInterior S SGoal SUnsafe) x) ∩
+        closure SGoal).Nonempty)
+    (hmeetUnsafe : ∀ x ∈ safeInterior S SGoal SUnsafe,
+      (frontier (connectedComponentIn (safeInterior S SGoal SUnsafe) x) ∩ SUnsafe).Nonempty) :
     (∀ s ∈ SGoal, V s = 0) ∧
     (∀ s ∈ S \ closure SGoal, 0 < V s) ∧
     (∀ s ∈ SUnsafe, c ≤ V s) ∧
     (∀ s ∈ S \ SUnsafe, V s < c) := by
-  have hmeetFU : (frontier (safeInterior S SGoal SUnsafe) ∩ (frontier S ∪ SUnsafe)).Nonempty :=
-    let ⟨z, hz1, hz2⟩ := hmeetUnsafe
+  have hmeetFU : ∀ x ∈ safeInterior S SGoal SUnsafe,
+      (frontier (connectedComponentIn (safeInterior S SGoal SUnsafe) x) ∩
+        (frontier S ∪ SUnsafe)).Nonempty := fun x hx ↦
+    let ⟨z, hz1, hz2⟩ := hmeetUnsafe x hx
     ⟨z, hz1, Or.inr hz2⟩
   refine ⟨fun s hs ↦ h.eq_zero_goal hs, ?_, fun s hs ↦ (h.eq_c_unsafe hs).ge, ?_⟩
   · intro s ⟨hsS, hsNotG⟩
@@ -251,7 +264,7 @@ theorem IsHarmonicCLBFWith.satisfies_clbf_properties_one_to_four
     · have hsSafe : s ∈ safeInterior S SGoal SUnsafe := by
         rw [← IsReachAvoidPartition.safeRegion_eq_safeInterior hfr]
         exact mem_safeRegion.mpr ⟨hsS, hsNotG, hsU⟩
-      exact (h.strict_bounds_on_safeInterior hpart hconn hmeetGoal hmeetFU hsSafe).1
+      exact (h.strict_bounds_on_safeInterior hpart hmeetGoal hmeetFU hsSafe).1
   · intro s ⟨hsS, hsNotU⟩
     by_cases hsG : s ∈ closure SGoal
     · rw [h.eq_zero_closure_goal hsG]
@@ -259,7 +272,8 @@ theorem IsHarmonicCLBFWith.satisfies_clbf_properties_one_to_four
     · have hsSafe : s ∈ safeInterior S SGoal SUnsafe := by
         rw [← IsReachAvoidPartition.safeRegion_eq_safeInterior hfr]
         exact mem_safeRegion.mpr ⟨hsS, hsG, hsNotU⟩
-      exact (h.strict_bounds_on_safeInterior hpart hconn hmeetGoal hmeetFU hsSafe).2
+      exact (h.strict_bounds_on_safeInterior hpart hmeetGoal hmeetFU hsSafe).2
+
 
 end MaximumPrincipleProperties
 

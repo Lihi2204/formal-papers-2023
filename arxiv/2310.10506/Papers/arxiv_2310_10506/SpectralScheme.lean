@@ -1,20 +1,10 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Yayu Guo, Mejdi Azaiez, Chuanju Xu, "An
-   efficient numerical method for the anisotropic phase field dendritic crystal growth model",
-   arXiv:2310.10506, https://arxiv.org/abs/2310.10506. Original paper copyright (c) 2023 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yayu Guo, Mejdi Azaïez, and Chuanju Xu,
 "An efficient numerical method for the anisotropic phase field dendritic crystal growth model",
-arXiv:2310.10506 (v11), https://arxiv.org/abs/2310.10506.
+arXiv:2310.10506 (v1), https://arxiv.org/abs/2310.10506.
 Original paper copyright (c) 2023 Yayu Guo, Mejdi Azaïez, and Chuanju Xu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -32,27 +22,29 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 
 /-!
-# Semi-Discrete and Fourier-Spectral Full-Discrete Energy Stability (`arxiv-2310.10506`)
+# Semi-Discrete and Fourier-Spectral Full-Discrete Energy Stability (`arxiv-2310-10506`)
 
 This file formalizes Section 3.1 (Theorem 3.1) and Section 3.2 (Fourier spectral spatial
 discretization and Theorem 3.2) of Yayu Guo, Mejdi Azaïez, and Chuanju Xu, *"An efficient
 numerical method for the anisotropic phase field dendritic crystal growth model"*
-(`arXiv:2310.10506v11`):
+(`arXiv:2310.10506v1`):
 
 - **Semi-discrete energy dissipation and uniform stability (Theorem 3.1)**:
-  assembling the BDF-$k$ + relaxed SAV update equations `\eqref{2.4}`–`\eqref{2.6}` with the
-  continuum free energy `freeEnergy` and dissipation functional `dissipationH`, we prove
+  combining the Step 1 scalar predictor `(3.1c)` and Step 2 relaxed SAV updates
+  `(3.2)`–`(3.5)` (Step-1-independent stability as noted in Remark 3.2(3); see
+  `CoupledScheme.lean` for the full coupled `(3.1a)`–`(3.5)` predicate and theorems)
+  with `freeEnergy` and `dissipationH`, we prove
   unconditional discrete energy dissipation `q (n + 1) ≤ q n`, uniform bounds
   `0 < qbar n ≤ q n ≤ q 0`, and uniform $H^1$-gradient and $L^2$-temperature bounds for all
   `n : ℕ` in two dimensions (`0 ≤ σ < 1`) and in three dimensions with fourfold anisotropy
-  (`0 ≤ σ < 3 / 5`, matching the Section 3 erratum analysis).
-- **Fourier spectral spatial discretization (`\eqref{Fexp}`–`\eqref{2.5-F}`)**:
+  (`0 ≤ σ < 3 / 5`, the sharp 3D coercivity bound).
+- **Fourier spectral spatial discretization (`(3.12)`–`(3.18)`)**:
   defining the truncated Fourier synthesis operator on `EuclideanSpace ℝ (Fin d)` (bridged to
   `PeriodicBox.boxChar` and `PeriodicBox.freqSq`), we prove Hermitian real-valuedness,
   $2\pi$-periodicity, $C^\infty$ smoothness, the exact Laplacian eigenvalue identity
   `Δ (realFourierTruncSum N c) x = -realFourierTruncSum N (fun k ↦ (modeNormSq k : ℂ) * c k) x`,
   strict positivity and diagonal mode-by-mode solvability of the decoupled Helmholtz/Poisson
-  spectral systems `\eqref{space_1}` and `\eqref{space_2}`, preservation of Hermitian symmetry,
+  spectral systems `(3.13)` and `(3.14)`, preservation of Hermitian symmetry,
   and equivalence between the modal equations and the spatial PDEs on the truncated Fourier space.
 - **Fully discrete energy dissipation and uniform stability (Theorem 3.2)**:
   proving `q_N (n + 1) ≤ q_N n` and uniform bounds on `‖∇ φ_N n‖₀` and `‖u_N n‖₀` for all
@@ -77,14 +69,14 @@ numerical method for the anisotropic phase field dendritic crystal growth model"
 * `Papers.arxiv_2310_10506.fourierModes`, `Papers.arxiv_2310_10506.modeNormSq`,
   `Papers.arxiv_2310_10506.fourierBasis`, `Papers.arxiv_2310_10506.fourierTruncSum`,
   `Papers.arxiv_2310_10506.realFourierTruncSum`, `Papers.arxiv_2310_10506.IsHermitianModes`:
-  truncated Fourier spectral expansion `\eqref{Fexp}`, Hermitian real-valuedness,
+  truncated Fourier spectral expansion `(3.12)`, Hermitian real-valuedness,
   $2\pi$-periodicity, $C^\infty$ regularity, and exact Laplacian spectral action.
 * `Papers.arxiv_2310_10506.spectralPhaseSymbol`, `Papers.arxiv_2310_10506.spectralHeatSymbol`,
   `Papers.arxiv_2310_10506.spectralPhaseCoeff`, `Papers.arxiv_2310_10506.spectralHeatCoeff`,
   `Papers.arxiv_2310_10506.spectralPhase_pde_of_modal`,
   `Papers.arxiv_2310_10506.spectralHeat_pde_of_modal`: decoupled spectral Helmholtz/Poisson
   symbols, mode-by-mode solvers, Hermitian symmetry preservation, and spatial PDE equivalence for
-  `\eqref{space_1}` and `\eqref{space_2}`.
+  `(3.13)` and `(3.14)`.
 * `Papers.arxiv_2310_10506.fullDiscrete_energy_dissipation_and_stability_2d`,
   `Papers.arxiv_2310_10506.fullDiscrete_energy_dissipation_and_stability_fourfold_2d`,
   `Papers.arxiv_2310_10506.fullDiscrete_energy_dissipation_and_stability_fourfold_3d`:
@@ -97,21 +89,19 @@ numerical method for the anisotropic phase field dendritic crystal growth model"
 
 ## Source correspondence
 
-* Section 3.1 (`arXiv:2310.10506v11`, Theorem 3.1 / `\label{thm1}`, eqs. `(3.6)` / `\label{2.9}`,
-  `(3.8)`–`(3.9)` / `\label{2.13}`–`\label{2.14}`): `savStabilityBound`,
-  `semiDiscrete_energy_dissipation_and_stability_of_sq_lower`,
+* Section 3.1 (`arXiv:2310.10506v1`, Theorem 3.1, eqs. `(3.8)`, `(3.9)`, `(3.11)`):
+  `savStabilityBound`, `semiDiscrete_energy_dissipation_and_stability_of_sq_lower`,
   `semiDiscrete_energy_dissipation_and_stability_2d`,
   `semiDiscrete_energy_dissipation_and_stability_fourfold_2d`,
   `semiDiscrete_energy_dissipation_and_stability_fourfold_3d`.
-* Section 3.2 (`arXiv:2310.10506v11`, eqs. `(3.10)`–`(3.16)` / `\label{Fexp}`,
-  `\label{2.4c-F}`–`\label{2.5-F}`, and Theorem 3.2 / `\label{thm2}`):
+* Section 3.2 (`arXiv:2310.10506v1`, eqs. `(3.12)`–`(3.18)` and Theorem 3.2):
   `fourierModes`, `modeNormSq`, `fourierBasis`, `fourierTruncSum`, `realFourierTruncSum`,
   `IsHermitianModes`, `laplacian_realFourierTruncSum`, `spectralPhaseSymbol`,
   `spectralHeatSymbol`, `spectralPhaseCoeff`, `spectralHeatCoeff`, `spectralPhase_pde_of_modal`,
   `spectralHeat_pde_of_modal`, `fullDiscrete_energy_dissipation_and_stability_2d`,
   `fullDiscrete_energy_dissipation_and_stability_fourfold_2d`,
   `fullDiscrete_energy_dissipation_and_stability_fourfold_3d`.
-* Section 4 (`arXiv:2310.10506v11`, Examples 4.1–4.2 / `\label{exp.1}`):
+* Section 4 (`arXiv:2310.10506v1`, Examples 4.1–4.2):
   `exampleProfilePhi0`, `exampleProfileU0`, `one_lt_freeEnergy_exampleProfile`,
   `exists_nonvacuous_semiDiscrete_trajectory`.
 
@@ -135,7 +125,8 @@ open scoped ContDiff Gradient RealInnerProductSpace
 
 /-- Uniform energy-norm stability constant `C(q₀, k)` bounding
 `(1 / 2) cₘ ‖∇φⁿ‖₀² + (λ / (2 ε K)) ‖uⁿ‖₀²` for all `n ≥ 0` in Theorems 3.1 and 3.2. -/
-@[expose] noncomputable def savStabilityBound (k : ℕ) (q0 : ℝ) : ℝ :=
+@[expose]
+noncomputable def savStabilityBound (k : ℕ) (q0 : ℝ) : ℝ :=
   max (q0 - 1) ((q0 * savPolyBound k q0) ^ 2)
 
 theorem savStabilityBound_def (k : ℕ) (q0 : ℝ) :
@@ -146,11 +137,12 @@ theorem savStabilityBound_nonneg (k : ℕ) {q0 : ℝ} (hq0 : 1 ≤ q0) :
     0 ≤ savStabilityBound k q0 :=
   le_trans (sub_nonneg.mpr hq0) (le_max_left _ _)
 
-/-- **Theorem 3.1 (`\label{thm1}`, general coercive anisotropy)**: along any trajectory
-`(φⁿ, uⁿ, qⁿ, φ̄ⁿ⁺¹, ūⁿ⁺¹, q̄ⁿ⁺¹)` of the BDF-$k$ + relaxed SAV semi-discrete scheme `\eqref{2.4}`–
-`\eqref{2.6}` with `q⁰ = E(φ⁰, u⁰)` and `(m g)² ≥ cₘ > 0`, the auxiliary energy `qⁿ` is
-non-increasing (`qⁿ⁺¹ ≤ qⁿ`), `0 < q̄ⁿ⁺¹ ≤ qⁿ ≤ q⁰`, and `‖∇φⁿ‖₀²` and `‖uⁿ‖₀²` remain uniformly
-bounded for all `n : ℕ`. -/
+/-- **Theorem 3.1 (general coercive anisotropy, Remark 3.2(3) Step-1-independent form)**:
+along any trajectory `(φⁿ, uⁿ, qⁿ, φ̄ⁿ⁺¹, ūⁿ⁺¹, q̄ⁿ⁺¹)` satisfying `(3.1c)` and Step 2
+`(3.2)`–`(3.5)` with `q⁰ = E(φ⁰, u⁰)` and `(m g)² ≥ cₘ > 0`, the auxiliary energy
+`qⁿ` is non-increasing (`qⁿ⁺¹ ≤ qⁿ`), `0 < q̄ⁿ⁺¹ ≤ qⁿ ≤ q⁰`, and `‖∇φⁿ‖₀²` and `‖uⁿ‖₀²` remain
+uniformly bounded for all `n : ℕ` (see `CoupledScheme.lean` for the full coupled
+`(3.1a)`–`(3.5)` formulation). -/
 theorem semiDiscrete_energy_dissipation_and_stability_of_sq_lower {d : ℕ}
     {Ω : Set (EuclideanSpace ℝ (Fin d))} {m : EuclideanSpace ℝ (Fin d) → ℝ}
     {H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -309,9 +301,11 @@ theorem semiDiscrete_energy_dissipation_and_stability_of_sq_lower {d : ℕ}
         mul_le_mul_of_nonneg_left h3 (by positivity)
   exact ⟨hant, hqbar_chain, henergy_bd, hgrad_bd, hu_bd⟩
 
-/-- **Theorem 3.1 (`\label{thm1}`, 2D `β`-fold anisotropy)**: for `0 ≤ σ < 1` and
-`m = anisotropy2D σ β`, the semi-discrete scheme `\eqref{2.4}`–`\eqref{2.6}` satisfies `qⁿ⁺¹ ≤ qⁿ`
-and uniform bounds `‖∇φⁿ‖₀² ≤ 2 C / (1 - σ)²` and `‖uⁿ‖₀² ≤ (2 ε K / λ) C` for all `n : ℕ`. -/
+/-- **Theorem 3.1 (2D `β`-fold anisotropy, Remark 3.2(3) Step-1-independent form)**:
+for `0 ≤ σ < 1` and `m = anisotropy2D σ β`, any trajectory of `(3.1c)` and
+`(3.2)`–`(3.5)` satisfies `qⁿ⁺¹ ≤ qⁿ` and uniform bounds
+`‖∇φⁿ‖₀² ≤ 2 C / (1 - σ)²` and `‖uⁿ‖₀² ≤ (2 ε K / λ) C` for all `n : ℕ` (see
+`CoupledScheme.lean` for the full coupled `(3.1a)`–`(3.5)` formulation). -/
 theorem semiDiscrete_energy_dissipation_and_stability_2d
     {Ω : Set (EuclideanSpace ℝ (Fin 2))} {β k : ℕ} {σ δt τ ε lam K D : ℝ}
     (hσ0 : 0 ≤ σ) (hσ1 : σ < 1)
@@ -363,10 +357,11 @@ theorem semiDiscrete_energy_dissipation_and_stability_2d
       hint_st_bar hint_dw_bar hint_grad_bar hint_u_bar hpred_q hupd_phi hupd_u hζ hrel_q hstab_q
   exact ⟨h1, h2, h4, h5⟩
 
-/-- **Theorem 3.1 (`\label{thm1}`, 2D fourfold anisotropy)**: for `0 ≤ σ < 1` and
-`m = anisotropyFourfold (d := 2) σ`, the semi-discrete scheme `\eqref{2.4}`–`\eqref{2.6}` satisfies
-`qⁿ⁺¹ ≤ qⁿ` and uniform bounds `‖∇φⁿ‖₀² ≤ 2 C / (1 - σ)²` and `‖uⁿ‖₀² ≤ (2 ε K / λ) C` for all
-`n : ℕ`. -/
+/-- **Theorem 3.1 (2D fourfold anisotropy, Remark 3.2(3) Step-1-independent form)**:
+for `0 ≤ σ < 1` and `m = anisotropyFourfold (d := 2) σ`, any trajectory of `(3.1c)` and
+`(3.2)`–`(3.5)` satisfies `qⁿ⁺¹ ≤ qⁿ` and uniform bounds
+`‖∇φⁿ‖₀² ≤ 2 C / (1 - σ)²` and `‖uⁿ‖₀² ≤ (2 ε K / λ) C` for all `n : ℕ` (see
+`CoupledScheme.lean` for the full coupled `(3.1a)`–`(3.5)` formulation). -/
 theorem semiDiscrete_energy_dissipation_and_stability_fourfold_2d
     {Ω : Set (EuclideanSpace ℝ (Fin 2))} {k : ℕ} {σ δt τ ε lam K D : ℝ}
     (hσ0 : 0 ≤ σ) (hσ1 : σ < 1)
@@ -419,10 +414,11 @@ theorem semiDiscrete_energy_dissipation_and_stability_fourfold_2d
       hint_st_bar hint_dw_bar hint_grad_bar hint_u_bar hpred_q hupd_phi hupd_u hζ hrel_q hstab_q
   exact ⟨h1, h2, h4, h5⟩
 
-/-- **Theorem 3.1 (`\label{thm1}`, 3D fourfold anisotropy)**: for `0 ≤ σ < 3 / 5` and
-`m = anisotropyFourfold (d := 3) σ`, the semi-discrete scheme `\eqref{2.4}`–`\eqref{2.6}` satisfies
-`qⁿ⁺¹ ≤ qⁿ` and uniform bounds `‖∇φⁿ‖₀² ≤ 2 C / (1 - (5 / 3) σ)²` and
-`‖uⁿ‖₀² ≤ (2 ε K / λ) C` for all `n : ℕ`. -/
+/-- **Theorem 3.1 (3D fourfold anisotropy, Remark 3.2(3) Step-1-independent form)**:
+for `0 ≤ σ < 3 / 5` and `m = anisotropyFourfold (d := 3) σ`, any trajectory of `(3.1c)` and
+`(3.2)`–`(3.5)` satisfies `qⁿ⁺¹ ≤ qⁿ` and uniform bounds
+`‖∇φⁿ‖₀² ≤ 2 C / (1 - (5 / 3) σ)²` and `‖uⁿ‖₀² ≤ (2 ε K / λ) C` for all `n : ℕ` (see
+`CoupledScheme.lean` for the full coupled `(3.1a)`–`(3.5)` formulation). -/
 theorem semiDiscrete_energy_dissipation_and_stability_fourfold_3d
     {Ω : Set (EuclideanSpace ℝ (Fin 3))} {k : ℕ} {σ δt τ ε lam K D : ℝ}
     (hσ0 : 0 ≤ σ) (hσ1 : σ < 3 / 5)
@@ -477,10 +473,11 @@ theorem semiDiscrete_energy_dissipation_and_stability_fourfold_3d
       hpred_q hupd_phi hupd_u hζ hrel_q hstab_q
   exact ⟨h1, h2, h4, h5⟩
 
-/-! ### Fourier spectral spatial discretization (`\eqref{Fexp}`–`\eqref{2.5-F}`) -/
+/-! ### Fourier spectral spatial discretization (`(3.12)`–`(3.18)`) -/
 
 /-- The symmetric hypercube of integer Fourier wavenumbers `{-N, …, N}^d`. -/
-@[expose] def fourierModes (d N : ℕ) : Finset (Fin d → ℤ) :=
+@[expose]
+def fourierModes (d N : ℕ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-(N : ℤ)) (N : ℤ)
 
 theorem fourierModes_def (d N : ℕ) :
@@ -500,7 +497,8 @@ theorem neg_mem_fourierModes {d N : ℕ} {k : Fin d → ℤ} (hk : k ∈ fourier
   exact ⟨by simp; omega, by simp; omega⟩
 
 /-- Squared Euclidean wavenumber `|k|² = ∑_{j=1}^d k_j²`. -/
-@[expose] noncomputable def modeNormSq {d : ℕ} (k : Fin d → ℤ) : ℝ :=
+@[expose]
+noncomputable def modeNormSq {d : ℕ} (k : Fin d → ℤ) : ℝ :=
   ∑ j : Fin d, (k j : ℝ) ^ 2
 
 theorem modeNormSq_def {d : ℕ} (k : Fin d → ℤ) :
@@ -527,8 +525,9 @@ theorem modeNormSq_eq_periodicBox_freqSq {d : ℕ} (k : Fin d → ℤ) :
   field_simp [hpi]
 
 /-- Complex Fourier plane-wave basis function `exp(-i k · x)` on `EuclideanSpace ℝ (Fin d)`
-(`\eqref{Fexp}`). -/
-@[expose] noncomputable def fourierBasis {d : ℕ} (k : Fin d → ℤ)
+(`(3.12)`). -/
+@[expose]
+noncomputable def fourierBasis {d : ℕ} (k : Fin d → ℤ)
     (x : EuclideanSpace ℝ (Fin d)) : ℂ :=
   Complex.exp (-Complex.I * ∑ j : Fin d, (k j : ℂ) * (x j : ℂ))
 
@@ -595,13 +594,15 @@ theorem contDiff_fourierBasis {d : ℕ} (k : Fin d → ℤ) :
   exact Complex.contDiff_exp.comp hlin
 
 /-- Truncated complex Fourier spectral expansion `∑_{k ∈ {-N,…,N}^d} c_k exp(-i k · x)`
-(`\eqref{Fexp}`). -/
-@[expose] noncomputable def fourierTruncSum {d : ℕ} (N : ℕ) (c : (Fin d → ℤ) → ℂ)
+(`(3.12)`). -/
+@[expose]
+noncomputable def fourierTruncSum {d : ℕ} (N : ℕ) (c : (Fin d → ℤ) → ℂ)
     (x : EuclideanSpace ℝ (Fin d)) : ℂ :=
   ∑ k ∈ fourierModes d N, c k * fourierBasis k x
 
 /-- Real-part physical-space field reconstructed from truncated Fourier coefficients `c`. -/
-@[expose] noncomputable def realFourierTruncSum {d : ℕ} (N : ℕ) (c : (Fin d → ℤ) → ℂ)
+@[expose]
+noncomputable def realFourierTruncSum {d : ℕ} (N : ℕ) (c : (Fin d → ℤ) → ℂ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (fourierTruncSum N c x).re
 
@@ -816,17 +817,19 @@ theorem laplacian_realFourierTruncSum {d : ℕ} (N : ℕ) (c : (Fin d → ℤ) �
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [laplacian_real_fourierBasis, mul_assoc, Complex.re_ofReal_mul]
 
-/-! ### Decoupled spectral Helmholtz/Poisson solvers (`\eqref{space_1}`, `\eqref{space_2}`) -/
+/-! ### Decoupled spectral Helmholtz/Poisson solvers (`(3.13)`, `(3.14)`) -/
 
 /-- Diagonal spectral symbol `τ (αₖ / δt) + S₂ / ε² + S₁ |m|²` for the phase-field Helmholtz
-equation `\eqref{space_1}`. -/
-@[expose] noncomputable def spectralPhaseSymbol {d : ℕ} (τ : ℝ) (k : ℕ) (δt ε S₁ S₂ : ℝ)
+equation `(3.13)`. -/
+@[expose]
+noncomputable def spectralPhaseSymbol {d : ℕ} (τ : ℝ) (k : ℕ) (δt ε S₁ S₂ : ℝ)
     (m : Fin d → ℤ) : ℝ :=
   τ * bdfAlpha k / δt + S₂ / ε ^ 2 + S₁ * modeNormSq m
 
 /-- Diagonal spectral symbol `(αₖ / δt) + D |m|²` for the temperature Helmholtz equation
-`\eqref{space_2}`. -/
-@[expose] noncomputable def spectralHeatSymbol {d : ℕ} (k : ℕ) (δt D : ℝ) (m : Fin d → ℤ) : ℝ :=
+`(3.14)`. -/
+@[expose]
+noncomputable def spectralHeatSymbol {d : ℕ} (k : ℕ) (δt D : ℝ) (m : Fin d → ℤ) : ℝ :=
   bdfAlpha k / δt + D * modeNormSq m
 
 theorem spectralPhaseSymbol_def {d : ℕ} (τ : ℝ) (k : ℕ) (δt ε S₁ S₂ : ℝ) (m : Fin d → ℤ) :
@@ -855,18 +858,19 @@ theorem spectralHeatSymbol_pos {d : ℕ} {δt D : ℝ} (k : ℕ)
   have h2 : 0 ≤ D * modeNormSq m := mul_nonneg hD (modeNormSq_nonneg m)
   linarith
 
-/-- Mode-by-mode spectral solution `rhs m / spectralPhaseSymbol ... m` of `\eqref{space_1}`. -/
-@[expose] noncomputable def spectralPhaseCoeff {d : ℕ} (τ : ℝ) (k : ℕ) (δt ε S₁ S₂ : ℝ)
+/-- Mode-by-mode spectral solution `rhs m / spectralPhaseSymbol ... m` of `(3.13)`. -/
+@[expose]
+noncomputable def spectralPhaseCoeff {d : ℕ} (τ : ℝ) (k : ℕ) (δt ε S₁ S₂ : ℝ)
     (rhs : (Fin d → ℤ) → ℂ) (m : Fin d → ℤ) : ℂ :=
   rhs m / (spectralPhaseSymbol τ k δt ε S₁ S₂ m : ℂ)
 
-/-- Mode-by-mode spectral solution `rhs m / spectralHeatSymbol ... m` of `\eqref{space_2}`. -/
-@[expose] noncomputable def spectralHeatCoeff {d : ℕ} (k : ℕ) (δt D : ℝ)
+/-- Mode-by-mode spectral solution `rhs m / spectralHeatSymbol ... m` of `(3.14)`. -/
+@[expose]
+noncomputable def spectralHeatCoeff {d : ℕ} (k : ℕ) (δt D : ℝ)
     (rhs : (Fin d → ℤ) → ℂ) (m : Fin d → ℤ) : ℂ :=
   rhs m / (spectralHeatSymbol k δt D m : ℂ)
 
-/-- `spectralPhaseCoeff` solves `\eqref{space_1}` mode-by-mode whenever `spectralPhaseSymbol ≠ 0`.
--/
+/-- `spectralPhaseCoeff` solves `(3.13)` mode-by-mode whenever `spectralPhaseSymbol ≠ 0`. -/
 theorem spectralPhaseCoeff_eq_iff {d : ℕ} {τ δt ε S₁ S₂ : ℝ} {k : ℕ}
     (hpos : ∀ m : Fin d → ℤ, spectralPhaseSymbol τ k δt ε S₁ S₂ m ≠ 0)
     (hatPhi rhs : (Fin d → ℤ) → ℂ) (m : Fin d → ℤ) :
@@ -876,8 +880,7 @@ theorem spectralPhaseCoeff_eq_iff {d : ℕ} {τ δt ε S₁ S₂ : ℝ} {k : ℕ
     Complex.ofReal_ne_zero.mpr (hpos m)
   rw [spectralPhaseCoeff, eq_div_iff hc, mul_comm]
 
-/-- `spectralHeatCoeff` solves `\eqref{space_2}` mode-by-mode whenever `spectralHeatSymbol ≠ 0`.
--/
+/-- `spectralHeatCoeff` solves `(3.14)` mode-by-mode whenever `spectralHeatSymbol ≠ 0`. -/
 theorem spectralHeatCoeff_eq_iff {d : ℕ} {δt D : ℝ} {k : ℕ}
     (hpos : ∀ m : Fin d → ℤ, spectralHeatSymbol k δt D m ≠ 0)
     (hatU rhs : (Fin d → ℤ) → ℂ) (m : Fin d → ℤ) :
@@ -909,8 +912,8 @@ theorem isHermitianModes_spectralHeatCoeff {d : ℕ} (k : ℕ) (δt D : ℝ)
   rw [spectralHeatCoeff, spectralHeatCoeff, hsym, hrhs m, RCLike.star_def, map_div₀,
     Complex.conj_ofReal]
 
-/-- **Exact equivalence between the spectral Helmholtz system `\eqref{space_1}` and the linear
-spatial PDE operator on truncated Fourier space**: if `hatPhi` satisfies `\eqref{space_1}` on
+/-- **Exact equivalence between the spectral Helmholtz system `(3.13)` and the linear
+spatial PDE operator on truncated Fourier space**: if `hatPhi` satisfies `(3.13)` on
 `fourierModes d N`, then `φ̄_N = realFourierTruncSum N hatPhi` solves
 `τ (αₖ / δt) φ̄_N - S₁ Δ φ̄_N + (S₂ / ε²) φ̄_N = realFourierTruncSum N rhs` everywhere. -/
 theorem spectralPhase_pde_of_modal {d N k : ℕ} {τ δt ε S₁ S₂ : ℝ}
@@ -939,8 +942,8 @@ theorem spectralPhase_pde_of_modal {d N k : ℕ} {τ δt ε S₁ S₂ : ℝ}
   simp only [Complex.add_re, Complex.re_ofReal_mul]
   ring
 
-/-- **Exact equivalence between the spectral temperature Helmholtz system `\eqref{space_2}` and
-the linear spatial PDE operator on truncated Fourier space**: if `hatU` satisfies `\eqref{space_2}`
+/-- **Exact equivalence between the spectral temperature Helmholtz system `(3.14)` and
+the linear spatial PDE operator on truncated Fourier space**: if `hatU` satisfies `(3.14)`
 on `fourierModes d N`, then `ū_N = realFourierTruncSum N hatU` solves
 `(αₖ / δt) ū_N - D Δ ū_N = realFourierTruncSum N rhs` everywhere. -/
 theorem spectralHeat_pde_of_modal {d N k : ℕ} {δt D : ℝ}
@@ -1023,6 +1026,58 @@ private lemma integrableOn_surface_thermal_spectral_fourfold {d N : ℕ} (σ ε 
     (isBounded_periodicCube d).isCompact_closure (measurableSet_periodicCube d) subset_closure
     (isBounded_periodicCube d).measure_lt_top.ne
 
+private lemma integrableOn_surface_thermal_spectral_2d {N β : ℕ} (σ ε lam K : ℝ)
+    (cPhi cU : (Fin 2 → ℤ) → ℂ) :
+    IntegrableOn
+      (fun x ↦
+        surfaceDensity (anisotropy2D σ β) (∇ (realFourierTruncSum N cPhi) x) +
+          lam / (2 * ε * K) * (realFourierTruncSum N cU x) ^ 2)
+      periodicSquare := by
+  have hc2 : ContDiff ℝ 2 (realFourierTruncSum N cPhi) :=
+    (contDiff_realFourierTruncSum N cPhi).of_le (by norm_num)
+  have hcont_grad : Continuous fun x ↦ ∇ (realFourierTruncSum N cPhi) x :=
+    (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 2))).symm.continuous.comp
+      (hc2.fderiv_right (m := 1) le_rfl).continuous
+  have hcont_cplx : Continuous fun g : EuclideanSpace ℝ (Fin 2) ↦ (⟨g 0, g 1⟩ : ℂ) := by
+    have hfun : (fun g : EuclideanSpace ℝ (Fin 2) ↦ (⟨g 0, g 1⟩ : ℂ)) =
+        fun g ↦ (g 0 : ℂ) + (g 1 : ℂ) * Complex.I := by
+      ext1 g; apply Complex.ext <;> simp
+    rw [hfun]
+    exact (Complex.continuous_ofReal.comp (PiLp.continuous_apply 2 _ 0)).add
+      ((Complex.continuous_ofReal.comp (PiLp.continuous_apply 2 _ 1)).mul continuous_const)
+  have hmeas_angle : Measurable (polarAngle2D) := by
+    have hfn : polarAngle2D = fun g ↦ Complex.arg ⟨g 0, g 1⟩ := funext polarAngle2D_def
+    rw [hfn]
+    exact Complex.measurable_arg.comp hcont_cplx.measurable
+  have hmeas_aniso : Measurable (anisotropy2D σ β) := by
+    have hfn : anisotropy2D σ β =
+        fun g ↦ if g = 0 then 1 else 1 + σ * Real.cos ((β : ℝ) * polarAngle2D g) :=
+      funext (anisotropy2D_def σ β)
+    rw [hfn]
+    exact Measurable.ite (measurableSet_singleton 0) measurable_const
+      (measurable_const.add
+        (measurable_const.mul (Real.continuous_cos.measurable.comp
+          (measurable_const.mul hmeas_angle))))
+  have hmeas_sd :
+      Measurable fun x ↦ surfaceDensity (anisotropy2D σ β) (∇ (realFourierTruncSum N cPhi) x) := by
+    simp_rw [surfaceDensity_eq_half_sq_mul_norm_sq]
+    exact (measurable_const.mul ((hmeas_aniso.comp hcont_grad.measurable).pow_const 2)).mul
+      (hcont_grad.norm.pow 2).measurable
+  have hbound :
+      IntegrableOn (fun x ↦ 1 / 2 * (1 + |σ|) ^ 2 * ‖∇ (realFourierTruncSum N cPhi) x‖ ^ 2)
+        periodicSquare :=
+    (periodicSquare_def ▸ integrableOn_grad_realFourierTruncSum_sq cPhi).const_mul _
+  have hsd : IntegrableOn
+      (fun x ↦ surfaceDensity (anisotropy2D σ β) (∇ (realFourierTruncSum N cPhi) x))
+      periodicSquare := by
+    refine hbound.mono' hmeas_sd.aestronglyMeasurable (Filter.Eventually.of_forall fun x ↦ ?_)
+    rw [Real.norm_of_nonneg (surfaceDensity_nonneg _ _), surfaceDensity_eq_half_sq_mul_norm_sq]
+    have habs : (anisotropy2D σ β (∇ (realFourierTruncSum N cPhi) x)) ^ 2 ≤ (1 + |σ|) ^ 2 := by
+      rw [← sq_abs (anisotropy2D σ β _)]
+      exact pow_le_pow_left₀ (abs_nonneg _) (abs_anisotropy2D_le σ β _) 2
+    nlinarith [sq_nonneg ‖∇ (realFourierTruncSum N cPhi) x‖]
+  exact hsd.add ((periodicSquare_def ▸ integrableOn_realFourierTruncSum_sq cU).const_mul _)
+
 private lemma realFourierTruncSum_of_pointwise_mul {d N : ℕ} {a : ℝ}
     {cNew cOld : (Fin d → ℤ) → ℂ} (hupd : ∀ m, cNew m = (a : ℂ) * cOld m)
     (x : EuclideanSpace ℝ (Fin d)) :
@@ -1030,11 +1085,12 @@ private lemma realFourierTruncSum_of_pointwise_mul {d N : ℕ} {a : ℝ}
   simp only [realFourierTruncSum, fourierTruncSum, hupd, mul_assoc, ← Finset.mul_sum,
     Complex.re_ofReal_mul]
 
-/-- **Theorem 3.2 (`\label{thm2}`, 2D `β`-fold anisotropy)**: on `periodicSquare = (0, 2π)²`, the
-fully discrete Fourier-spectral + BDF-$k$ + relaxed SAV scheme `\eqref{space_1}`–`\eqref{2.5-F}`
-with `0 ≤ σ < 1` satisfies `q_N^{n+1} ≤ q_N^n` and uniform bounds
-`‖∇φ_N^n‖₀² ≤ 2 C / (1 - σ)²` and `‖u_N^n‖₀² ≤ (2 ε K / λ) C` for all `n : ℕ` (with automatic
-integrability of all smooth truncated Fourier fields). -/
+/-- **Theorem 3.2 (2D `β`-fold anisotropy, Remark 3.2(3) Step-1-independent form)**:
+on `periodicSquare = (0, 2π)²`, any trajectory of `(3.15)`–`(3.18)` with `0 ≤ σ < 1`
+satisfies `q_N^{n+1} ≤ q_N^n` and uniform bounds `‖∇φ_N^n‖₀² ≤ 2 C / (1 - σ)²` and
+`‖u_N^n‖₀² ≤ (2 ε K / λ) C` for all `n : ℕ` (with automatic integrability of all smooth truncated
+Fourier fields; see `CoupledScheme.lean` for the full coupled `(3.13)`–`(3.18)`
+formulation). -/
 theorem fullDiscrete_energy_dissipation_and_stability_2d {N β k : ℕ} {σ δt τ ε lam K D : ℝ}
     (hσ0 : 0 ≤ σ) (hσ1 : σ < 1)
     (hδt : 0 < δt) (hτ : 0 < τ) (hε : 0 < ε) (hlam : 0 < lam) (hK : 0 < K) (hD : 0 ≤ D)
@@ -1043,12 +1099,6 @@ theorem fullDiscrete_energy_dissipation_and_stability_2d {N β k : ℕ} {σ δt 
     (hq0 : q 0 =
       freeEnergy periodicSquare (anisotropy2D σ β) ε lam K
         (realFourierTruncSum N (cPhi 0)) (realFourierTruncSum N (cU 0)))
-    (hint_st0 : IntegrableOn
-      (fun x ↦ surfaceDensity (anisotropy2D σ β) (∇ (realFourierTruncSum N (cPhi 0)) x) +
-        lam / (2 * ε * K) * (realFourierTruncSum N (cU 0) x) ^ 2) periodicSquare)
-    (hint_st_bar : ∀ n, IntegrableOn
-      (fun x ↦ surfaceDensity (anisotropy2D σ β) (∇ (realFourierTruncSum N (cPhiBar n)) x) +
-        lam / (2 * ε * K) * (realFourierTruncSum N (cUBar n) x) ^ 2) periodicSquare)
     (hpred_q : ∀ n,
       (qbar n - q n) / δt =
         -(qbar n /
@@ -1088,10 +1138,11 @@ theorem fullDiscrete_energy_dissipation_and_stability_2d {N β k : ℕ} {σ δt 
       (∀ n, l2NormSq periodicSquare (realFourierTruncSum N (cU n)) ≤
         (2 * ε * K / lam) * savStabilityBound k (q 0)) :=
   semiDiscrete_energy_dissipation_and_stability_2d hσ0 hσ1 hδt hτ hε hlam hK hD
-    hq0 hint_st0 (periodicSquare_def ▸ integrableOn_doubleWell_realFourierTruncSum ε (cPhi 0))
+    hq0 (integrableOn_surface_thermal_spectral_2d σ ε lam K (cPhi 0) (cU 0))
+    (periodicSquare_def ▸ integrableOn_doubleWell_realFourierTruncSum ε (cPhi 0))
     (periodicSquare_def ▸ integrableOn_grad_realFourierTruncSum_sq (cPhi 0))
     (periodicSquare_def ▸ integrableOn_realFourierTruncSum_sq (cU 0))
-    hint_st_bar
+    (fun n ↦ integrableOn_surface_thermal_spectral_2d σ ε lam K (cPhiBar n) (cUBar n))
     (fun n ↦ periodicSquare_def ▸ integrableOn_doubleWell_realFourierTruncSum ε (cPhiBar n))
     (fun n ↦ periodicSquare_def ▸ integrableOn_grad_realFourierTruncSum_sq (cPhiBar n))
     (fun n ↦ periodicSquare_def ▸ integrableOn_realFourierTruncSum_sq (cUBar n))
@@ -1100,10 +1151,11 @@ theorem fullDiscrete_energy_dissipation_and_stability_2d {N β k : ℕ} {σ δt 
     (fun n x ↦ realFourierTruncSum_of_pointwise_mul (hupd_u n) x)
     hζ hrel_q hstab_q
 
-/-- **Theorem 3.2 (`\label{thm2}`, 2D fourfold anisotropy)**: on `periodicSquare = (0, 2π)²`, the
-fully discrete Fourier-spectral + BDF-$k$ + relaxed SAV scheme `\eqref{space_1}`–`\eqref{2.5-F}`
-with `0 ≤ σ < 1` and fourfold anisotropy satisfies `q_N^{n+1} ≤ q_N^n` and uniform bounds
-`‖∇φ_N^n‖₀² ≤ 2 C / (1 - σ)²` and `‖u_N^n‖₀² ≤ (2 ε K / λ) C` for all `n : ℕ`. -/
+/-- **Theorem 3.2 (2D fourfold anisotropy, Remark 3.2(3) Step-1-independent form)**:
+on `periodicSquare = (0, 2π)²`, any trajectory of `(3.15)`–`(3.18)` with `0 ≤ σ < 1`
+and fourfold anisotropy satisfies `q_N^{n+1} ≤ q_N^n` and uniform bounds
+`‖∇φ_N^n‖₀² ≤ 2 C / (1 - σ)²` and `‖u_N^n‖₀² ≤ (2 ε K / λ) C` for all `n : ℕ` (see
+`CoupledScheme.lean` for the full coupled `(3.13)`–`(3.18)` formulation). -/
 theorem fullDiscrete_energy_dissipation_and_stability_fourfold_2d {N k : ℕ} {σ δt τ ε lam K D : ℝ}
     (hσ0 : 0 ≤ σ) (hσ1 : σ < 1)
     (hδt : 0 < δt) (hτ : 0 < τ) (hε : 0 < ε) (hlam : 0 < lam) (hK : 0 < K) (hD : 0 ≤ D)
@@ -1168,10 +1220,11 @@ theorem fullDiscrete_energy_dissipation_and_stability_fourfold_2d {N k : ℕ} {�
     (fun n x ↦ realFourierTruncSum_of_pointwise_mul (hupd_u n) x)
     hζ hrel_q hstab_q
 
-/-- **Theorem 3.2 (`\label{thm2}`, 3D fourfold anisotropy)**: on `periodicCube 3 = (0, 2π)³`, the
-fully discrete Fourier-spectral + BDF-$k$ + relaxed SAV scheme `\eqref{space_1}`–`\eqref{2.5-F}`
-with `0 ≤ σ < 3 / 5` and fourfold anisotropy satisfies `q_N^{n+1} ≤ q_N^n` and uniform bounds
-`‖∇φ_N^n‖₀² ≤ 2 C / (1 - (5 / 3) σ)²` and `‖u_N^n‖₀² ≤ (2 ε K / λ) C` for all `n : ℕ`. -/
+/-- **Theorem 3.2 (3D fourfold anisotropy, Remark 3.2(3) Step-1-independent form)**:
+on `periodicCube 3 = (0, 2π)³`, any trajectory of `(3.15)`–`(3.18)` with
+`0 ≤ σ < 3 / 5` and fourfold anisotropy satisfies `q_N^{n+1} ≤ q_N^n` and uniform bounds
+`‖∇φ_N^n‖₀² ≤ 2 C / (1 - (5 / 3) σ)²` and `‖u_N^n‖₀² ≤ (2 ε K / λ) C` for all `n : ℕ` (see
+`CoupledScheme.lean` for the full coupled `(3.13)`–`(3.18)` formulation). -/
 theorem fullDiscrete_energy_dissipation_and_stability_fourfold_3d {N k : ℕ} {σ δt τ ε lam K D : ℝ}
     (hσ0 : 0 ≤ σ) (hσ1 : σ < 3 / 5)
     (hδt : 0 < δt) (hτ : 0 < τ) (hε : 0 < ε) (hlam : 0 < lam) (hK : 0 < K) (hD : 0 ≤ D)
@@ -1236,11 +1289,13 @@ theorem fullDiscrete_energy_dissipation_and_stability_fourfold_3d {N k : ℕ} {�
 /-! ### Concrete smooth `2π`-periodic non-vacuity witness (Examples 4.1–4.2) -/
 
 /-- Exact initial phase-field profile `φ₀(x, y) = sin(x) cos(y)` from Examples 4.1–4.2. -/
-@[expose] noncomputable def exampleProfilePhi0 (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose]
+noncomputable def exampleProfilePhi0 (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.sin (x 0) * Real.cos (x 1)
 
 /-- Exact initial temperature profile `u₀(x, y) = cos(x) sin(y)` from Examples 4.1–4.2. -/
-@[expose] noncomputable def exampleProfileU0 (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose]
+noncomputable def exampleProfileU0 (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.cos (x 0) * Real.sin (x 1)
 
 theorem exampleProfilePhi0_def (x : EuclideanSpace ℝ (Fin 2)) :

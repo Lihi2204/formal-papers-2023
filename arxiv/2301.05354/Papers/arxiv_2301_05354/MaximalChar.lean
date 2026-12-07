@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinpeng Li, Yue Liu, Jiaquan Lu, "Maximum
    Likelihood Estimation for Maximal Distribution under Sublinear Expectation",
-   arXiv:2301.05354, https://arxiv.org/abs/2301.05354. Original paper copyright (c) 2023 the
+   arXiv:2301.05354v1, https://arxiv.org/abs/2301.05354. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2301_05354.Defs
-public import Papers.arxiv_2301_05354.LawOfLargeNumbers
-public import Papers.arxiv_2301_05354.ProductSpace
+import Papers.arxiv_2301_05354.LawOfLargeNumbers
+import Papers.arxiv_2301_05354.ProductSpace
 
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.MeanValue
@@ -21,17 +21,23 @@ import Mathlib.Topology.ContinuousMap.Weierstrass
 /-!
 # Characterization of Maximal Distributions via Independent Copies
 
-This module formalizes Proposition 2.12 (`\label{md}`, eq. `\label{max}`, `main.tex:282-320`),
-Corollary 2.13 (`main.tex:322-324`), and the extension of the maximal distribution formula to
-bounded continuous test functions (`main.tex:257`) from Xinpeng Li, Yue Liu, and Jiaquan Lu,
+This module formalizes Proposition 2.12 (Eq. (9), `main.tex:282-320`), Corollary 2.13
+(`main.tex:322-324`), and the extension of the maximal distribution formula (Eq. (5),
+`main.tex:152, 257`) to continuous test functions from Xinpeng Li, Yue Liu, and Jiaquan Lu,
 *Maximum Likelihood Estimation for Maximal Distribution under Sublinear Expectation*
-(`arXiv:2301.05354`), proved entirely under standard Lean axioms.
+(`arXiv:2301.05354v1`), proved entirely under standard Lean axioms.
 
 ## Main results
 
-* `Papers.arxiv_2301_05354.IsMaximal1D.apply_continuous_of_bdd`: for a 1D maximal random
-  variable `X ≍_d M_{[μ_lo, μ_hi]}`, eq. (`eqmd`) extends from Lipschitz functions to all bounded
-  continuous functions `φ` with `φ ∘ X ∈ 𝓗` (`main.tex:257`).
+* `Papers.arxiv_2301_05354.IsMaximal1D.apply_continuous_of_linearGrowth`,
+  `Papers.arxiv_2301_05354.IsMaximal1D.apply_continuous_of_bdd`,
+  `Papers.arxiv_2301_05354.IsMaximal1D.apply_continuous_of_ui`,
+  `Papers.arxiv_2301_05354.IsMaximal1D.apply_continuous_of_upperExp`,
+  `Papers.arxiv_2301_05354.IsMaximal1D.apply_continuous_of_credal`: for a 1D maximal random
+  variable `X ≍_d M_{[μ_lo, μ_hi]}`, Eq. (5) extends from Lipschitz functions to bounded
+  continuous functions (`main.tex:152`), continuous functions of linear growth, uniformly
+  integrable continuous compositions, and all continuous functions `φ` with `φ ∘ X ∈ 𝓗` under any
+  Eq. (2) upper-expectation or credal representation (`main.tex:257`).
 * `Papers.arxiv_2301_05354.identicallyDistributed_pair_of_indep`: two independent pairs with
   matching marginals have the same joint distribution on `C_Lip(ℝ × ℝ)`.
 * `Papers.arxiv_2301_05354.IsIndependentSeq.isIndependentVec_block`,
@@ -48,7 +54,7 @@ bounded continuous test functions (`main.tex:257`) from Xinpeng Li, Yue Liu, and
 
 public section
 
-open Filter ProbabilityTheory Set Topology
+open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped NNReal
 
 namespace Papers.arxiv_2301_05354
@@ -78,18 +84,36 @@ private theorem isLipFun_polynomial_comp_clamp (p : Polynomial ℝ) {a b : ℝ} 
   rw [NNReal.coe_one, one_mul] at h2
   exact h1.trans (mul_le_mul_of_nonneg_left h2 K.coe_nonneg)
 
-/-- For a 1D maximal random variable `X ≍_d M_{[μ_lo, μ_hi]}`, the maximal expectation identity
-extends from Lipschitz test functions to every bounded continuous function `φ : ℝ → ℝ` with
+/-- For a 1D maximal random variable `X ≍_d M_{[μ_lo, μ_hi]}`, Eq. (5) extends from Lipschitz
+test functions to every continuous function `φ : ℝ → ℝ` of at most linear growth with
 `φ ∘ X ∈ 𝓗`. -/
-theorem IsMaximal1D.apply_continuous_of_bdd {Ω : Type*} {𝓗 : Submodule ℝ (Ω → ℝ)}
+theorem IsMaximal1D.apply_continuous_of_linearGrowth {Ω : Type*} {𝓗 : Submodule ℝ (Ω → ℝ)}
     {E : (Ω → ℝ) → ℝ} (hE : SublinearExpSpace 𝓗 E) {μ_lo μ_hi : ℝ} {X : Ω → ℝ}
     (hX_mem : X ∈ 𝓗) (hX : IsMaximal1D E μ_lo μ_hi X) {φ : ℝ → ℝ}
-    (hφ_cont : Continuous φ) (hφ_bdd : ∃ M : ℝ, ∀ x : ℝ, |φ x| ≤ M)
+    (hφ_cont : Continuous φ) (hφ_lg : ∃ A B : ℝ, ∀ x : ℝ, |φ x| ≤ A + B * |x|)
     (hφX_mem : (fun ω ↦ φ (X ω)) ∈ 𝓗) :
     E (fun ω ↦ φ (X ω)) = sSup (φ '' Set.Icc μ_lo μ_hi) := by
   have hμ : μ_lo ≤ μ_hi := (isMaximal1D_iff.mp hX).1
-  obtain ⟨M, hM⟩ := hφ_bdd
-  have hM_nn : 0 ≤ M := (abs_nonneg (φ 0)).trans (hM 0)
+  obtain ⟨A, B, hAB⟩ := hφ_lg
+  set A' : ℝ := Max.max A 0
+  set B' : ℝ := Max.max B 0
+  have hA' : 0 ≤ A' := le_max_right A 0
+  have hB' : 0 ≤ B' := le_max_right B 0
+  have hAB' : ∀ x : ℝ, |φ x| ≤ A' + B' * |x| := fun x ↦ by
+    have h1 := hAB x
+    have h2 : B * |x| ≤ B' * |x| := mul_le_mul_of_nonneg_right (le_max_left B 0) (abs_nonneg x)
+    linarith [le_max_left A 0]
+  obtain ⟨t₀, _, ht₀⟩ :=
+    isCompact_Icc.exists_isMaxOn (Set.nonempty_Icc.mpr hμ) hφ_cont.abs.continuousOn
+  set M₀ : ℝ := |φ t₀|
+  have hM₀_nn : 0 ≤ M₀ := abs_nonneg _
+  have hφ_Icc : ∀ t ∈ Set.Icc μ_lo μ_hi, |φ t| ≤ M₀ := fun t ht ↦ ht₀ ht
+  set m_μ : ℝ := Max.max |μ_lo| |μ_hi|
+  have hm_μ_nn : 0 ≤ m_μ := (abs_nonneg μ_lo).trans (le_max_left _ _)
+  have hIcc_abs : ∀ t ∈ Set.Icc μ_lo μ_hi, |t| ≤ m_μ := fun t ht ↦ by
+    rw [abs_le]
+    exact ⟨by linarith [neg_le_abs μ_lo, le_max_left |μ_lo| |μ_hi|, ht.1],
+      by linarith [le_abs_self μ_hi, le_max_right |μ_lo| |μ_hi|, ht.2]⟩
   have hd_zero : E (fun ω ↦ intervalDist μ_lo μ_hi (X ω)) = 0 := by
     rw [(isMaximal1D_iff.mp hX).2 _ (intervalDist_isLipFun μ_lo μ_hi)]
     refine le_antisymm ?_ ?_
@@ -109,44 +133,48 @@ theorem IsMaximal1D.apply_continuous_of_bdd {Ω : Type*} {𝓗 : Submodule ℝ (
     obtain ⟨p, hp⟩ := exists_polynomial_near_of_continuousOn μ_lo μ_hi φ hφ_cont.continuousOn ε hε
     let ψ : ℝ → ℝ := fun x ↦ p.eval (Max.max μ_lo (Min.min μ_hi x))
     have hψ_lip : IsLipFun ψ := isLipFun_polynomial_comp_clamp p hμ
-    have hψ_bdd : ∀ x : ℝ, |ψ x| ≤ M + ε := fun x ↦ by
+    have hψ_bdd : ∀ x : ℝ, |ψ x| ≤ M₀ + ε := fun x ↦ by
       set t : ℝ := Max.max μ_lo (Min.min μ_hi x)
       have ht : t ∈ Set.Icc μ_lo μ_hi := ⟨le_max_left _ _, max_le hμ (min_le_left _ _)⟩
       have h1 : |p.eval t - φ t| < ε := by
         simpa [Real.dist_eq, abs_sub_comm] using hp t ht
       calc |p.eval t| = |(p.eval t - φ t) + φ t| := by ring_nf
         _ ≤ |p.eval t - φ t| + |φ t| := abs_add_le _ _
-        _ ≤ ε + M := add_le_add h1.le (hM t)
-        _ = M + ε := add_comm _ _
-    set C : ℝ := (2 * M + ε) / δ
+        _ ≤ ε + M₀ := add_le_add h1.le (hφ_Icc t ht)
+        _ = M₀ + ε := add_comm _ _
+    set C₀ : ℝ := A' + B' * m_μ + M₀ + ε
+    have hC₀_nn : 0 ≤ C₀ := by positivity
+    set C : ℝ := C₀ / δ + B'
     have hC_nn : 0 ≤ C := by positivity
+    have hdist_xt_eq : ∀ x : ℝ, |x - Max.max μ_lo (Min.min μ_hi x)| = intervalDist μ_lo μ_hi x := by
+      intro x
+      rw [intervalDist_apply]
+      by_cases h1 : x < μ_lo
+      · have hmin : Min.min μ_hi x = x := min_eq_right (h1.le.trans hμ)
+        have hmax : Max.max μ_lo x = μ_lo := max_eq_left h1.le
+        rw [hmin, hmax, abs_of_neg (by linarith),
+          max_eq_left (by linarith : (0 : ℝ) ≤ μ_lo - x),
+          max_eq_right (by linarith : x - μ_hi ≤ μ_lo - x)]
+        ring
+      · push Not at h1
+        by_cases h2 : μ_hi < x
+        · have hmin : Min.min μ_hi x = μ_hi := min_eq_left h2.le
+          have hmax : Max.max μ_lo μ_hi = μ_hi := max_eq_right hμ
+          rw [hmin, hmax, abs_of_pos (by linarith),
+            max_eq_right (by linarith : μ_lo - x ≤ 0),
+            max_eq_left (by linarith : (0 : ℝ) ≤ x - μ_hi)]
+        · push Not at h2
+          have hmin : Min.min μ_hi x = x := min_eq_right h2
+          have hmax : Max.max μ_lo x = x := max_eq_right h1
+          rw [hmin, hmax, sub_self, abs_zero,
+            max_eq_right (by linarith : μ_lo - x ≤ 0),
+            max_eq_right (by linarith : x - μ_hi ≤ 0)]
     have hpt : ∀ x : ℝ, |φ x - ψ x| ≤ 2 * ε + C * intervalDist μ_lo μ_hi x := fun x ↦ by
+      set t : ℝ := Max.max μ_lo (Min.min μ_hi x)
+      have ht_Icc : t ∈ Set.Icc μ_lo μ_hi := ⟨le_max_left _ _, max_le hμ (min_le_left _ _)⟩
+      have hdist_xt : |x - t| = intervalDist μ_lo μ_hi x := hdist_xt_eq x
       by_cases hdx : intervalDist μ_lo μ_hi x < δ
-      · set t : ℝ := Max.max μ_lo (Min.min μ_hi x)
-        have ht_Icc : t ∈ Set.Icc μ_lo μ_hi := ⟨le_max_left _ _, max_le hμ (min_le_left _ _)⟩
-        have hdist_xt : |x - t| = intervalDist μ_lo μ_hi x := by
-          rw [intervalDist_apply]
-          by_cases h1 : x < μ_lo
-          · have hmin : Min.min μ_hi x = x := min_eq_right (h1.le.trans hμ)
-            have hmax : Max.max μ_lo x = μ_lo := max_eq_left h1.le
-            rw [show t = μ_lo by simp [t, hmin, hmax], abs_of_neg (by linarith),
-              max_eq_left (by linarith : (0 : ℝ) ≤ μ_lo - x),
-              max_eq_right (by linarith : x - μ_hi ≤ μ_lo - x)]
-            ring
-          · push Not at h1
-            by_cases h2 : μ_hi < x
-            · have hmin : Min.min μ_hi x = μ_hi := min_eq_left h2.le
-              have hmax : Max.max μ_lo μ_hi = μ_hi := max_eq_right hμ
-              rw [show t = μ_hi by simp [t, hmin, hmax], abs_of_pos (by linarith),
-                max_eq_right (by linarith : μ_lo - x ≤ 0),
-                max_eq_left (by linarith : (0 : ℝ) ≤ x - μ_hi)]
-            · push Not at h2
-              have hmin : Min.min μ_hi x = x := min_eq_right h2
-              have hmax : Max.max μ_lo x = x := max_eq_right h1
-              rw [show t = x by simp [t, hmin, hmax], sub_self, abs_zero,
-                max_eq_right (by linarith : μ_lo - x ≤ 0),
-                max_eq_right (by linarith : x - μ_hi ≤ 0)]
-        have hx_big : x ∈ Set.Icc (μ_lo - 1) (μ_hi + 1) := by
+      · have hx_big : x ∈ Set.Icc (μ_lo - 1) (μ_hi + 1) := by
           have hle1 : |x - t| ≤ 1 := (hdist_xt.le.trans hdx.le).trans (min_le_right _ _)
           rw [abs_le] at hle1
           exact ⟨by linarith [ht_Icc.1], by linarith [ht_Icc.2]⟩
@@ -167,14 +195,24 @@ theorem IsMaximal1D.apply_continuous_of_bdd {Ω : Type*} {𝓗 : Submodule ℝ (
           mul_nonneg hC_nn (intervalDist_nonneg _ _ _)
         linarith
       · push Not at hdx
-        have h1 : |φ x - ψ x| ≤ 2 * M + ε := by
+        have hx_abs : |x| ≤ m_μ + intervalDist μ_lo μ_hi x := by
+          calc |x| = |(x - t) + t| := by ring_nf
+            _ ≤ |x - t| + |t| := abs_add_le _ _
+            _ ≤ intervalDist μ_lo μ_hi x + m_μ := add_le_add hdist_xt.le (hIcc_abs t ht_Icc)
+            _ = m_μ + intervalDist μ_lo μ_hi x := add_comm _ _
+        have h1 : |φ x - ψ x| ≤ C₀ + B' * intervalDist μ_lo μ_hi x := by
           calc |φ x - ψ x| ≤ |φ x| + |ψ x| := abs_sub _ _
-            _ ≤ M + (M + ε) := add_le_add (hM x) (hψ_bdd x)
-            _ = 2 * M + ε := by ring
-        have h2 : 2 * M + ε ≤ C * intervalDist μ_lo μ_hi x := by
-          have hmul : C * δ = 2 * M + ε := div_mul_cancel₀ _ hδ_pos.ne'
-          calc 2 * M + ε = C * δ := hmul.symm
-            _ ≤ C * intervalDist μ_lo μ_hi x := mul_le_mul_of_nonneg_left hdx hC_nn
+            _ ≤ (A' + B' * |x|) + (M₀ + ε) := add_le_add (hAB' x) (hψ_bdd x)
+            _ ≤ (A' + B' * (m_μ + intervalDist μ_lo μ_hi x)) + (M₀ + ε) := by
+                gcongr
+            _ = C₀ + B' * intervalDist μ_lo μ_hi x := by dsimp only [C₀]; ring
+        have h2 : C₀ ≤ (C₀ / δ) * intervalDist μ_lo μ_hi x := by
+          have hmul : (C₀ / δ) * δ = C₀ := div_mul_cancel₀ _ hδ_pos.ne'
+          calc C₀ = (C₀ / δ) * δ := hmul.symm
+            _ ≤ (C₀ / δ) * intervalDist μ_lo μ_hi x := mul_le_mul_of_nonneg_left hdx (by positivity)
+        have hC_eq : C * intervalDist μ_lo μ_hi x =
+            (C₀ / δ) * intervalDist μ_lo μ_hi x + B' * intervalDist μ_lo μ_hi x := by
+          dsimp only [C]; ring
         linarith
     have hψX_mem : (fun ω ↦ ψ (X ω)) ∈ 𝓗 := hE.isLipClosed.comp_one hX_mem hψ_lip
     have hdX_mem : (fun ω ↦ intervalDist μ_lo μ_hi (X ω)) ∈ 𝓗 :=
@@ -232,6 +270,222 @@ theorem IsMaximal1D.apply_continuous_of_bdd {Ω : Type*} {𝓗 : Submodule ℝ (
     abs_pos.mpr (sub_ne_zero.mpr hne)
   have hlt := hsub_le (|E (fun ω ↦ φ (X ω)) - sSup (φ '' Set.Icc μ_lo μ_hi)| / 4) (by positivity)
   linarith
+
+/-- For a 1D maximal random variable `X ≍_d M_{[μ_lo, μ_hi]}`, Eq. (5) extends from Lipschitz
+test functions to every bounded continuous function `φ : ℝ → ℝ` (`φ ∈ C_b(ℝ)`, `main.tex:152`)
+with `φ ∘ X ∈ 𝓗`. -/
+theorem IsMaximal1D.apply_continuous_of_bdd {Ω : Type*} {𝓗 : Submodule ℝ (Ω → ℝ)}
+    {E : (Ω → ℝ) → ℝ} (hE : SublinearExpSpace 𝓗 E) {μ_lo μ_hi : ℝ} {X : Ω → ℝ}
+    (hX_mem : X ∈ 𝓗) (hX : IsMaximal1D E μ_lo μ_hi X) {φ : ℝ → ℝ}
+    (hφ_cont : Continuous φ) (hφ_bdd : ∃ M : ℝ, ∀ x : ℝ, |φ x| ≤ M)
+    (hφX_mem : (fun ω ↦ φ (X ω)) ∈ 𝓗) :
+    E (fun ω ↦ φ (X ω)) = sSup (φ '' Set.Icc μ_lo μ_hi) :=
+  let ⟨M, hM⟩ := hφ_bdd
+  hX.apply_continuous_of_linearGrowth hE hX_mem hφ_cont ⟨M, 0, fun x ↦ by simpa using hM x⟩
+    hφX_mem
+
+/-- For a 1D maximal random variable `X ≍_d M_{[μ_lo, μ_hi]}` in any sublinear expectation space
+`(Ω, 𝓗, E)` (without credal representation or growth bounds), Eq. (5) extends to every continuous
+function `φ : ℝ → ℝ` whenever `φ ∘ X ∈ 𝓗` is uniformly integrable under `E` (`main.tex:257`). -/
+theorem IsMaximal1D.apply_continuous_of_ui {Ω : Type*} {𝓗 : Submodule ℝ (Ω → ℝ)}
+    {E : (Ω → ℝ) → ℝ} (hE : SublinearExpSpace 𝓗 E) {μ_lo μ_hi : ℝ} {X : Ω → ℝ}
+    (hX_mem : X ∈ 𝓗) (hX : IsMaximal1D E μ_lo μ_hi X) {φ : ℝ → ℝ}
+    (hφ_cont : Continuous φ) (hφX_mem : (fun ω ↦ φ (X ω)) ∈ 𝓗)
+    (hui : IsUniformlyIntegrable E (fun ω ↦ φ (X ω))) :
+    E (fun ω ↦ φ (X ω)) = sSup (φ '' Set.Icc μ_lo μ_hi) := by
+  have hμ : μ_lo ≤ μ_hi := (isMaximal1D_iff.mp hX).1
+  obtain ⟨t₀, _, ht₀⟩ :=
+    isCompact_Icc.exists_isMaxOn (Set.nonempty_Icc.mpr hμ) hφ_cont.abs.continuousOn
+  set M₀ : ℝ := |φ t₀|
+  have hM₀_nn : 0 ≤ M₀ := abs_nonneg _
+  have hle_zero : |E (fun ω ↦ φ (X ω)) - sSup (φ '' Set.Icc μ_lo μ_hi)| ≤ 0 := by
+    refine le_of_tendsto_of_tendsto tendsto_const_nhds (isUniformlyIntegrable_iff.mp hui) ?_
+    filter_upwards [Filter.eventually_ge_atTop M₀] with R hR
+    have hR_nn : 0 ≤ R := hM₀_nn.trans hR
+    let φR : ℝ → ℝ := fun t ↦ Max.max (-R) (Min.min R (φ t))
+    have hφR_cont : Continuous φR :=
+      continuous_const.max (continuous_const.min hφ_cont)
+    have hφR_bdd : ∃ M : ℝ, ∀ t : ℝ, |φR t| ≤ M :=
+      ⟨R, fun t ↦ abs_le.mpr ⟨le_max_left (-R) _, max_le (by linarith) (min_le_left R _)⟩⟩
+    have hφRX_mem : (fun ω ↦ φR (X ω)) ∈ 𝓗 :=
+      hE.isLipClosed.clamp_mem (-R) R hφX_mem
+    have hE_φR : E (fun ω ↦ φR (X ω)) = sSup (φR '' Set.Icc μ_lo μ_hi) :=
+      hX.apply_continuous_of_bdd hE hX_mem hφR_cont hφR_bdd hφRX_mem
+    have himg : φR '' Set.Icc μ_lo μ_hi = φ '' Set.Icc μ_lo μ_hi := by
+      refine Set.image_congr fun t ht ↦ ?_
+      have hle : |φ t| ≤ R := (ht₀ ht).trans hR
+      have habs := abs_le.mp hle
+      dsimp only [φR]
+      rw [min_eq_right habs.2, max_eq_right habs.1]
+    rw [himg] at hE_φR
+    have hdiff_eq : (fun ω ↦ |φ (X ω) - φR (X ω)|) =
+        fun ω ↦ Max.max (|φ (X ω)| - R) 0 := by
+      ext ω
+      dsimp only [φR]
+      by_cases h1 : φ (X ω) < -R
+      · rw [min_eq_right (by linarith), max_eq_left h1.le, abs_of_neg (by linarith),
+          abs_of_neg (by linarith), max_eq_left (by linarith)]; ring
+      · push Not at h1
+        by_cases h2 : R < φ (X ω)
+        · rw [min_eq_left h2.le, max_eq_right (by linarith), abs_of_pos (by linarith),
+            abs_of_pos (by linarith), max_eq_left (by linarith)]
+        · push Not at h2
+          rw [min_eq_right h2, max_eq_right h1, sub_self, abs_zero,
+            max_eq_right (by linarith [abs_le.mpr ⟨h1, h2⟩])]
+    rw [← hE_φR, ← hdiff_eq]
+    exact hE.abs_sub_le hφX_mem hφRX_mem
+  exact sub_eq_zero.mp (abs_eq_zero.mp (le_antisymm hle_zero (abs_nonneg _)))
+
+/-- For a 1D maximal random variable `X ≍_d M_{[μ_lo, μ_hi]}` on a sublinear expectation space
+`(Ω, 𝓗, E)` admitting an upper-expectation representation `E[f] = sup_{P ∈ Pset} E_P[f]` (Eq. (2),
+`main.tex:180-183`), Eq. (5) extends to every continuous function `φ : ℝ → ℝ` (without any
+boundedness, growth, topology, or compactness hypothesis) whenever `φ ∘ X ∈ 𝓗` (`main.tex:257`). -/
+theorem IsMaximal1D.apply_continuous_of_upperExp {Ω : Type*} [MeasurableSpace Ω]
+    {𝓗 : Submodule ℝ (Ω → ℝ)} {E : (Ω → ℝ) → ℝ} {Pset : Set (Measure Ω)}
+    (hE : SublinearExpSpace 𝓗 E) (hPset_ne : Pset.Nonempty)
+    (hPset_prob : ∀ P ∈ Pset, IsProbabilityMeasure P)
+    (hrep : ∀ f ∈ 𝓗, (∀ P ∈ Pset, Integrable f P) ∧ E f = upperExpectation Pset f)
+    {μ_lo μ_hi : ℝ} {X : Ω → ℝ} (hX_mem : X ∈ 𝓗) (hX : IsMaximal1D E μ_lo μ_hi X)
+    {φ : ℝ → ℝ} (hφ_cont : Continuous φ) (hφX_mem : (fun ω ↦ φ (X ω)) ∈ 𝓗) :
+    E (fun ω ↦ φ (X ω)) = sSup (φ '' Set.Icc μ_lo μ_hi) := by
+  have hμ : μ_lo ≤ μ_hi := (isMaximal1D_iff.mp hX).1
+  have hne : (Set.Icc μ_lo μ_hi).Nonempty := Set.nonempty_Icc.mpr hμ
+  have hbdd_φ : BddAbove (φ '' Set.Icc μ_lo μ_hi) := (isCompact_Icc.image hφ_cont).bddAbove
+  let g_lip : ℝ → ℝ := fun t ↦ Min.min (intervalDist μ_lo μ_hi t) 1
+  have hg_lip : IsLipFun g_lip := (intervalDist_isLipFun μ_lo μ_hi).min (isLipFun_const 1)
+  have hg_mem : (fun ω ↦ g_lip (X ω)) ∈ 𝓗 := hE.isLipClosed.comp_one hX_mem hg_lip
+  have hg_zero : E (fun ω ↦ g_lip (X ω)) = 0 := by
+    rw [(isMaximal1D_iff.mp hX).2 g_lip hg_lip]
+    refine le_antisymm ?_ ?_
+    · refine csSup_le (hne.image _) ?_
+      rintro _ ⟨t, ht, rfl⟩
+      dsimp only [g_lip]
+      rw [(intervalDist_eq_zero_iff μ_lo μ_hi t).mpr ht]
+      norm_num
+    · have h0 : g_lip μ_lo = 0 := by
+        dsimp only [g_lip]
+        rw [(intervalDist_eq_zero_iff μ_lo μ_hi μ_lo).mpr ⟨le_rfl, hμ⟩]
+        norm_num
+      rw [← h0]
+      exact le_csSup (isCompact_Icc.image hg_lip.continuous).bddAbove ⟨μ_lo, ⟨le_rfl, hμ⟩, rfl⟩
+  have hX_ae_Icc : ∀ P ∈ Pset, ∀ᵐ ω ∂P, X ω ∈ Set.Icc μ_lo μ_hi := by
+    intro P hP
+    have : IsProbabilityMeasure P := hPset_prob P hP
+    have hg_int : Integrable (fun ω ↦ g_lip (X ω)) P := (hrep _ hg_mem).1 P hP
+    have hg_nonneg : ∀ ω, 0 ≤ g_lip (X ω) := fun ω ↦
+      le_min (intervalDist_nonneg _ _ _) zero_le_one
+    have hbdd_g : BddAbove ((fun μ : Measure Ω ↦ ∫ ω, g_lip (X ω) ∂μ) '' Pset) := by
+      refine ⟨1, ?_⟩
+      rintro _ ⟨Q, hQ, rfl⟩
+      have : IsProbabilityMeasure Q := hPset_prob Q hQ
+      have h1 : ∫ ω, g_lip (X ω) ∂Q ≤ ∫ _ω, (1 : ℝ) ∂Q :=
+        integral_mono ((hrep _ hg_mem).1 Q hQ) (integrable_const _) fun ω ↦ min_le_right _ _
+      simpa using h1
+    have hP_le : ∫ ω, g_lip (X ω) ∂P ≤ 0 := by
+      rw [← hg_zero, (hrep _ hg_mem).2, upperExpectation_apply]
+      exact le_csSup hbdd_g ⟨P, hP, rfl⟩
+    have hP_eq : ∫ ω, g_lip (X ω) ∂P = 0 :=
+      le_antisymm hP_le (integral_nonneg hg_nonneg)
+    have hae := (integral_eq_zero_iff_of_nonneg hg_nonneg hg_int).mp hP_eq
+    filter_upwards [hae] with ω hω
+    change g_lip (X ω) = 0 at hω
+    rw [← intervalDist_eq_zero_iff]
+    by_contra hne0
+    have hd_pos : 0 < intervalDist μ_lo μ_hi (X ω) :=
+      lt_of_le_of_ne (intervalDist_nonneg _ _ _) (Ne.symm hne0)
+    have hmin_pos : 0 < g_lip (X ω) := lt_min hd_pos zero_lt_one
+    linarith
+  have hP_upper : ∀ P ∈ Pset, ∫ ω, φ (X ω) ∂P ≤ sSup (φ '' Set.Icc μ_lo μ_hi) := by
+    intro P hP
+    have : IsProbabilityMeasure P := hPset_prob P hP
+    have hae : ∀ᵐ ω ∂P, φ (X ω) ≤ sSup (φ '' Set.Icc μ_lo μ_hi) := by
+      filter_upwards [hX_ae_Icc P hP] with ω hω
+      exact le_csSup hbdd_φ ⟨X ω, hω, rfl⟩
+    have h1 := integral_mono_ae ((hrep _ hφX_mem).1 P hP) (integrable_const _) hae
+    simpa using h1
+  have hupper : E (fun ω ↦ φ (X ω)) ≤ sSup (φ '' Set.Icc μ_lo μ_hi) := by
+    rw [(hrep _ hφX_mem).2, upperExpectation_apply]
+    refine csSup_le (hPset_ne.image _) ?_
+    rintro _ ⟨P, hP, rfl⟩
+    exact hP_upper P hP
+  have hlower : sSup (φ '' Set.Icc μ_lo μ_hi) ≤ E (fun ω ↦ φ (X ω)) := by
+    have hbdd_φX : BddAbove ((fun μ : Measure Ω ↦ ∫ ω, φ (X ω) ∂μ) '' Pset) := by
+      refine ⟨sSup (φ '' Set.Icc μ_lo μ_hi), ?_⟩
+      rintro _ ⟨P, hP, rfl⟩
+      exact hP_upper P hP
+    have hε_bound : ∀ ε > 0, sSup (φ '' Set.Icc μ_lo μ_hi) ≤ E (fun ω ↦ φ (X ω)) + 3 * ε := by
+      intro ε hε
+      obtain ⟨p, hp⟩ := exists_polynomial_near_of_continuousOn μ_lo μ_hi φ hφ_cont.continuousOn ε hε
+      let ψ : ℝ → ℝ := fun x ↦ p.eval (Max.max μ_lo (Min.min μ_hi x))
+      have hψ_lip : IsLipFun ψ := isLipFun_polynomial_comp_clamp p hμ
+      have hψ_mem : (fun ω ↦ ψ (X ω)) ∈ 𝓗 := hE.isLipClosed.comp_one hX_mem hψ_lip
+      have hEψ : E (fun ω ↦ ψ (X ω)) = sSup (ψ '' Set.Icc μ_lo μ_hi) :=
+        (isMaximal1D_iff.mp hX).2 ψ hψ_lip
+      have hbdd_ψ : BddAbove (ψ '' Set.Icc μ_lo μ_hi) :=
+        (isCompact_Icc.image hψ_lip.continuous).bddAbove
+      have hbdd_ψX : BddAbove ((fun μ : Measure Ω ↦ ∫ ω, ψ (X ω) ∂μ) '' Pset) := by
+        refine ⟨sSup (ψ '' Set.Icc μ_lo μ_hi), ?_⟩
+        rintro _ ⟨P, hP, rfl⟩
+        have : IsProbabilityMeasure P := hPset_prob P hP
+        have hae : ∀ᵐ ω ∂P, ψ (X ω) ≤ sSup (ψ '' Set.Icc μ_lo μ_hi) := by
+          filter_upwards [hX_ae_Icc P hP] with ω hω
+          exact le_csSup hbdd_ψ ⟨X ω, hω, rfl⟩
+        have h1 := integral_mono_ae ((hrep _ hψ_mem).1 P hP) (integrable_const _) hae
+        simpa using h1
+      have hlt_sup : E (fun ω ↦ ψ (X ω)) - ε <
+          sSup ((fun μ : Measure Ω ↦ ∫ ω, ψ (X ω) ∂μ) '' Pset) := by
+        rw [← upperExpectation_apply, ← (hrep _ hψ_mem).2]; linarith
+      obtain ⟨_, ⟨P₁, hP₁, rfl⟩, hP₁_gt⟩ :=
+        (lt_csSup_iff hbdd_ψX (hPset_ne.image _)).mp hlt_sup
+      have : IsProbabilityMeasure P₁ := hPset_prob P₁ hP₁
+      have hae_le : ∀ᵐ ω ∂P₁, ψ (X ω) ≤ φ (X ω) + ε := by
+        filter_upwards [hX_ae_Icc P₁ hP₁] with ω hω
+        have hclamp : Max.max μ_lo (Min.min μ_hi (X ω)) = X ω := by
+          rw [min_eq_right hω.2, max_eq_right hω.1]
+        have hp_lt := hp (X ω) hω
+        have hsub := (abs_lt.mp hp_lt).2
+        dsimp only [ψ]; rw [hclamp]; linarith
+      have hint_le : ∫ ω, ψ (X ω) ∂P₁ ≤ ∫ ω, φ (X ω) ∂P₁ + ε := by
+        have h1 := integral_mono_ae ((hrep _ hψ_mem).1 P₁ hP₁)
+          (((hrep _ hφX_mem).1 P₁ hP₁).add (integrable_const ε)) hae_le
+        simpa [integral_add ((hrep _ hφX_mem).1 P₁ hP₁) (integrable_const ε)] using h1
+      have hP₁_le_E : ∫ ω, φ (X ω) ∂P₁ ≤ E (fun ω ↦ φ (X ω)) := by
+        rw [(hrep _ hφX_mem).2, upperExpectation_apply]
+        exact le_csSup hbdd_φX ⟨P₁, hP₁, rfl⟩
+      have hsup_le : sSup (φ '' Set.Icc μ_lo μ_hi) ≤ sSup (ψ '' Set.Icc μ_lo μ_hi) + ε := by
+        refine csSup_le (hne.image φ) ?_
+        rintro _ ⟨t, ht, rfl⟩
+        have hclamp : Max.max μ_lo (Min.min μ_hi t) = t := by
+          rw [min_eq_right ht.2, max_eq_right ht.1]
+        have hp_lt := hp t ht
+        have h1 : φ t ≤ ψ t + ε := by dsimp only [ψ]; rw [hclamp]; linarith [(abs_lt.mp hp_lt).1]
+        linarith [le_csSup hbdd_ψ ⟨t, ht, rfl⟩]
+      linarith
+    by_contra hlt
+    push Not at hlt
+    have hε := hε_bound ((sSup (φ '' Set.Icc μ_lo μ_hi) - E (fun ω ↦ φ (X ω))) / 4) (by linarith)
+    linarith
+  exact le_antisymm hupper hlower
+
+/-- For a 1D maximal random variable `X ≍_d M_{[μ_lo, μ_hi]}` on a credally represented sublinear
+expectation space `(Ω, 𝓗, E)`, Eq. (5) extends to every continuous function `φ : ℝ → ℝ` (without
+any boundedness or growth hypothesis on `φ`) whenever `φ ∘ X ∈ 𝓗` (`main.tex:257`). -/
+theorem IsMaximal1D.apply_continuous_of_credal {Ω : Type*} [TopologicalSpace Ω] [MeasurableSpace Ω]
+    [OpensMeasurableSpace Ω] {𝓗 : Submodule ℝ (Ω → ℝ)} {E : (Ω → ℝ) → ℝ}
+    {ℳ : Set (ProbabilityMeasure Ω)} (hE : SublinearExpSpace 𝓗 E)
+    (hrep : CredalRepresented 𝓗 E ℳ) {μ_lo μ_hi : ℝ} {X : Ω → ℝ}
+    (hX_mem : X ∈ 𝓗) (hX : IsMaximal1D E μ_lo μ_hi X) {φ : ℝ → ℝ}
+    (hφ_cont : Continuous φ) (hφX_mem : (fun ω ↦ φ (X ω)) ∈ 𝓗) :
+    E (fun ω ↦ φ (X ω)) = sSup (φ '' Set.Icc μ_lo μ_hi) := by
+  rw [credalRepresented_def] at hrep
+  obtain ⟨hℳ_ne, _, hrep_eq⟩ := hrep
+  refine hX.apply_continuous_of_upperExp (Pset := ProbabilityMeasure.toMeasure '' ℳ)
+    hE (hℳ_ne.image _) ?_ ?_ hX_mem hφ_cont hφX_mem
+  · rintro _ ⟨P, _, rfl⟩; exact P.prop
+  · intro f hf
+    refine ⟨?_, (hrep_eq f hf).2.2⟩
+    rintro _ ⟨P, hP, rfl⟩
+    exact (hrep_eq f hf).1 P hP
 
 end ContinuousExtension
 

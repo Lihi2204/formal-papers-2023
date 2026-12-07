@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk Tasche, "Sparse joint shift in
-   multinomial classification", arXiv:2303.16971 (v1), https://arxiv.org/abs/2303.16971, DOI:
+   multinomial classification", arXiv:2303.16971 (v3), https://arxiv.org/abs/2303.16971, DOI:
    https://doi.org/10.3934/fods.2024012. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Mathlib.Probability.ConditionalProbability
 
 Formalizes the foundational measure-theoretic model, label `σ`-algebra characterizations, and
 dataset-shift invariance notions from Dirk Tasche, *Sparse joint shift in multinomial
-classification* (`arXiv:2303.16971v1`).
+classification* (`arXiv:2303.16971v3`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ classification* (`arXiv:2303.16971v1`).
 
 ## Source correspondence
 
-* `SparseJointShift.tex` (`arXiv:2303.16971v1`):
+* `SparseJointShift.tex` (`arXiv:2303.16971v3`):
   `\label{as:setting}`,
   `\label{de:covshift}`.
 

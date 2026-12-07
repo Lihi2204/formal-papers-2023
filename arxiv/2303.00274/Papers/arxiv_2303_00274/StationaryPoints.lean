@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Wang, "Locally Optimal Eigenvectors of
-   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v1. Original paper
+   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 # Section 4: Structure of All Stationary Points and Frame Eigenpairs
 
 This module formalizes Section 4 of Lei Wang, *"Locally Optimal Eigenvectors
-of Regular Simplex Tensors"* (`arXiv:2303.00274v1`):
+of Regular Simplex Tensors"* (`arXiv:2303.00274v2`):
 
 - Multiplier identities, sign symmetry, positivity of `β`
   (odd `m ≥ 3`) and `α` (even `m ≥ 2`), and `exists_odd_kkt_alpha_zero` (Remark 2,

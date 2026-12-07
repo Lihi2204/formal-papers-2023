@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shital Saha and Suchandan Kayal,
 "Copula-based extropy measures, properties and dependence in bivariate distributions",
-arXiv:2311.08061 (v1), https://arxiv.org/abs/2311.08061.
+arXiv:2311.08061 (v2), https://arxiv.org/abs/2311.08061.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Survival Copula Extropy: Integral Bridges and Closed-Form Table 6 Evaluations
 
-This module formalizes Part I of Section 4 of Saha and Kayal (`arXiv:2311.08061v1`) (with
+This module formalizes Part I of Section 4 of Saha and Kayal (`arXiv:2311.08061v2`) (with
 transformations, radial symmetry, co-copula extropy, and concordance properties formalized in
 [SurvCopulaProperties.lean](SurvCopulaProperties.lean)), covering:
 

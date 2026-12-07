@@ -1,17 +1,19 @@
-# Weak Degeneracy of Regular Graphs (`arXiv:2309.12670v1`)
+# Weak Degeneracy of Regular Graphs (`arXiv:2309.12670v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Author**: Yuxuan Yang
 - **Title**: *Weak degeneracy of regular graphs*
-- **Source**: `arXiv:2309.12670v1` (`main.tex`), published in *Discrete Mathematics* **347** (2024), 114023 (`https://doi.org/10.1016/j.disc.2024.114023`)
+- **Source**: `arXiv:2309.12670v2` (`main.tex`), published in *Discrete Mathematics* **347** (2024), 114023 (`https://doi.org/10.1016/j.disc.2024.114023`)
 - **Umbrella module**: `Papers.arxiv_2309_12670` (`Papers/arxiv_2309_12670.lean`)
 
 ## Formalization Notes
 
-The notes below record one boundary-degree statement discrepancy identified while formalizing Yuxuan Yang, *Weak degeneracy of regular graphs* (`arXiv:2309.12670v1`, `main.tex`). Standard graph-theoretic standing conventions—such as finite simple graphs having nonempty vertex sets (`[Nonempty V]`) and Section 3's explicit $A \cup B \cup C \cup V_2$ construction targeting positive $k \ge 1$ while $K_2$ supplies the $k = 0$ case of Theorem 3—are made explicit directly in the Lean signatures without being treated as formalization notes.
+The notes below record one boundary-degree statement discrepancy identified while formalizing Yuxuan Yang, *Weak degeneracy of regular graphs* (`arXiv:2309.12670v2`, `main.tex`). Standard graph-theoretic standing conventions—such as finite simple graphs having nonempty vertex sets (`[Nonempty V]`) and Section 3's explicit $A \cup B \cup C \cup V_2$ construction targeting positive $k \ge 1$ while $K_2$ supplies the $k = 0$ case of Theorem 3—are made explicit directly in the Lean signatures without being treated as formalization notes.
 
 ### 1. Boundary Degree $d = 0$ in Theorem 1 and Theorem 2
 
-- **Source location (`arXiv:2309.12670v1`, `main.tex`)**:
+- **Source location (`arXiv:2309.12670v2`, `main.tex`)**:
   - Theorem 1 (Section 1) and its proof for even $d$ (Section 3): *"There exists a $d$-regular graph with weak degeneracy $\lfloor d/2 \rfloor + 1$."*
   - Theorem 2 (Section 1) and the final step of its proof (Section 2): *"Every $d$-regular graph $G$ satisfies $\mathrm{wd}(G) \ge \lfloor d/2 \rfloor + 1$."*
 - **Note**:
@@ -32,14 +34,14 @@ The notes below record one boundary-degree statement discrepancy identified whil
 - **Title**: *Weak degeneracy of regular graphs*
 - **Author(s)**: Yuxuan Yang
 - **Copyright**: Copyright © 2023 Yuxuan Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.12670v1 (`arXiv:2309.12670v1`)
+- **Source**: https://arxiv.org/abs/2309.12670v2 (`arXiv:2309.12670v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Verification
 
-This directory provides a complete, `sorry`-free formalization of `arXiv:2309.12670v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero conditional or unformalized results.
+This directory provides a complete, `sorry`-free formalization of `arXiv:2309.12670v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero conditional or unformalized results.
 
 Every definition, cited background proposition, intermediate lemma, theorem, and conjecture refutation in `main.tex` is proved unconditionally on canonical `SimpleGraph` carriers:
 
@@ -53,7 +55,7 @@ One boundary note at degree $d = 0$ in Theorems 1 and 2 (where every nonempty fi
 
 ## Module Mapping
 
-| Source section & items (`arXiv:2309.12670v1`) | Module | Main Lean declarations |
+| Source section & items (`arXiv:2309.12670v2`) | Module | Main Lean declarations |
 |:--- |:--- |:--- |
 | Section 1: `Delete` (Eq. (1.1)), `DeleteSave` (Eq. (1.2)), `f`-degeneracy, weak `f`-degeneracy, $\mathrm{d}(G)$, $\mathrm{wd}(G)$ | `PaperLib.Combinatorics.SimpleGraph.WeakDegeneracy` | `SimpleGraph.deleteFuncZ`, `SimpleGraph.IsLegalDelete`, `SimpleGraph.deleteNext`, `SimpleGraph.deleteSaveFuncZ`, `SimpleGraph.IsLegalDeleteSave`, `SimpleGraph.deleteSaveNext`, `SimpleGraph.IsFDegenerate`, `SimpleGraph.IsWeaklyFDegenerate`, `SimpleGraph.IsWeaklyDegenerate`, `SimpleGraph.weakDegeneracy`, `SimpleGraph.isFDegenerate_const_iff_isDegenerate` |
 | Section 1: $\chi_{\mathrm{DP}}(G)$, $\chi_{\mathrm{DPP}}(G)$, and Proposition 1 | `PaperLib.Combinatorics.SimpleGraph.DPColoring`, `Papers.arxiv_2309_12670.LowerBound` | `SimpleGraph.DPCover`, `SimpleGraph.dpChromaticNumber`, `SimpleGraph.IsDPPaintable`, `SimpleGraph.dpPaintNumber`, `Papers.arxiv_2309_12670.IsWeaklyFDegenerate.isDPPaintable_succ`, `Papers.arxiv_2309_12670.dpPaintNumber_le_weakDegeneracy_add_one`, `Papers.arxiv_2309_12670.coloring_bounds_of_weakDegeneracy` |

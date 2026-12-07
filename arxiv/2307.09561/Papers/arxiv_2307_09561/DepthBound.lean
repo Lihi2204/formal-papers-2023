@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ineke van der Berg, Andrea De Domenico,
    Giuseppe Greco, Krishna B. Manoorkar, Alessandra Palmigiano, Mattia Panettiere,
-   "Non-distributive description logic", arXiv:2307.09561 (v1), https://arxiv.org/abs/2307.09561v1.
+   "Non-distributive description logic", arXiv:2307.09561 (v3), https://arxiv.org/abs/2307.09561v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,9 +36,8 @@ constants, feature constants, and assertions bounding every reachable tableau ex
 
 ## Source correspondence
 
-- `samplepaper.tex` (`arXiv:2307.09561v1`), Section 4.1:
-  Definitions 1–3 (`\label{def:concept depth}`, and ABox depths,
-  lines 671–704 and 808–810).
+- `samplepaper.tex` (`arXiv:2307.09561v3`), Section 4.1:
+  Definitions 1–3 (concept and ABox depths, lines 671–704 and 808–810).
 
 ## Formalization Notes
 

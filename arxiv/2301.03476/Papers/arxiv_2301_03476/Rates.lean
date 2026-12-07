@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charles Pierre, Guy Vallet, "A mathematical
-   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v1),
+   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v2),
    https://arxiv.org/abs/2301.03476. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,9 +23,9 @@ Uptake, Droop–Liebig growth, consumption, and mucilage secretion rates, vector
 and $F(t, X^+)$, Carathéodory and maximal-solution predicates for `(S)` and `(S+)`, Picard integral
 and classical derivative equivalences, and witnesses for Charles Pierre and Guy Vallet,
 *A mathematical model of marine mucilage, the case of the liga on the Basque coast*
-(`arXiv:2301.03476v1`, 2023-01-09), under standard Lean axioms.
+(`arXiv:2301.03476v2`, 2023-01-09), under standard Lean axioms.
 
-## Source correspondence (`arXiv:2301.03476v1`, `hal_2023_01.tex`)
+## Source correspondence (`arXiv:2301.03476v2`, `hal_2023_01.tex`)
 - **Section 3.2** (`\eqref{tau_N}`–`\eqref{sigma_M}`, `\eqref{eq:system-S}`, lines 580–690):
   `uptakeN`, `uptakeC`, `growthRateD`, `secretionRateM`, `consumptionRateN`, `consumptionRateM`,
   `consumptionRateC`, `mucilageField`.

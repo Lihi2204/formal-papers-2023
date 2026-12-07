@@ -20,7 +20,7 @@ public import Papers.arxiv_2309_07703.CausalEntropy
 
 Formalization of Section 3 (Example 1, Figure 1, Table 1), Section 5.1 (Table 2), and Appendix A of
 Francisco Nunes Ferreira Quialheiro Simoes, Mehdi Dastani, and Thijs van Ommen,
-*Causal Entropy and Information Gain for Measuring Causal Control* (`arXiv:2309.07703v1`).
+*Causal Entropy and Information Gain for Measuring Causal Control* (`arXiv:2309.07703v2`).
 
 ## Main declarations
 

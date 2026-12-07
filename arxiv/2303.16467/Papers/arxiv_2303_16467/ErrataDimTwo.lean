@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Daniel McGinnis,
 "A complex analogue of the Goodman-Pollack-Wenger theorem",
-arXiv:2303.16467 (arXiv:2303.16467v1), https://arxiv.org/abs/2303.16467.
+arXiv:2303.16467 (arXiv:2303.16467v2), https://arxiv.org/abs/2303.16467.
 Original paper copyright (c) 2023 Daniel McGinnis, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 This module lifts the one-dimensional counterexample from `Papers.arxiv_2303_16467.Errata` to
 `ℂ^2` (`EuclideanSpace ℂ (Fin 2)`), showing that the compactness hypothesis in Theorem 3.4
 of Daniel McGinnis, *A complex analogue of the Goodman-Pollack-Wenger theorem*
-(`arXiv:2303.16467v1`) is also indispensable for complex `1`-transversals (`d = 2`, `d - 1 = 1`)
+(`arXiv:2303.16467v2`) is also indispensable for complex `1`-transversals (`d = 2`, `d - 1 = 1`)
 with a nontrivial target space `P ⊆ ℂ^1`.
 
 Specifically, we embed `errataSet₁`, `errataSet₂`, `errataSet₃` into the first coordinate axis
@@ -56,7 +56,7 @@ therefore intersects `ℂ × {0}` in at most one point, whereas `errataSet₁`, 
 ## Source correspondence
 
 - Theorem 3.4 (`main.tex`, lines 196–199,
-  `arXiv:2303.16467v1`):
+  `arXiv:2303.16467v2`):
   `Papers.arxiv_2303_16467.counterexample_thm_main_without_compactness_dim_two`.
 -/
 

@@ -24,7 +24,7 @@ import Mathlib.Topology.Compactness.Compact
 Formalizes the Claim of Section 5 of Charalampos Charitos, Ioannis
 Papadoperakis, and Georgios Tsapogas, *Geometries on Polygons in the unit disc*
 (`arXiv:2311.05968`), together with the companion same-limit vanishing theorem needed for
-Theorem `\ref{nonisometric}`, under standard Lean axioms.
+Theorem 11, under standard Lean axioms.
 -/
 
 public section
@@ -697,7 +697,7 @@ theorem exists_bound_thetaPseudoDist_same_height
   · exact (hMn n θ).trans ((Finset.le_sup' Mn
       (Finset.mem_range.mpr (Nat.lt_succ_of_lt (not_le.mp hn)))).trans (le_max_right _ _))
 
-/-! ### 5. Claim `\ref{sequence}` and Same-Limit Vanishing -/
+/-! ### 5. Claim (Eq. (16)) and Same-Limit Vanishing -/
 
 /-- Boundedness of `polyDist` along any two matching-height sequences approaching the interior
 of a polygon side. -/
@@ -772,9 +772,9 @@ private lemma exists_shift_Icc_of_tendsto_openSegment {u v : DiskPt} (huv : u �
   exact (((continuous_id.sub continuous_const).inner continuous_const).continuousAt.tendsto.comp
     hx_lim).comp (tendsto_add_atTop_nat N)
 
-/-- Claim `\ref{sequence}`: if $x_n \to x_\infty$ and $y_n \to y_\infty$ in $P$ with
-$x_\infty, y_\infty$ in the open side segment $(u, v)$ and $y_n - x_n$ parallel to $v - u$ for
-every $n$, then the metric distances $d(x_n, y_n)$ are uniformly bounded. -/
+/-- Claim in proof of Theorem 11 (Eq. (16)): if $x_n \to x_\infty$ and $y_n \to y_\infty$ in $P$
+with $x_\infty, y_\infty$ in the open side segment $(u, v)$ and $y_n - x_n$ parallel to $v - u$
+for every $n$, then the metric distances $d(x_n, y_n)$ are uniformly bounded. -/
 theorem parallel_rays_polyDist_bounded
     (P : ConvexPolygonInDisk euclideanCurveSystem) (W : WeightedBoundarySet P)
     (i : Fin P.numSides) {u v : DiskPt} (huv : u ≠ v)
@@ -808,7 +808,8 @@ theorem parallel_rays_polyDist_bounded
   · exact (Finset.le_sup' (fun k ↦ dist (x k) (y k))
       (Finset.mem_range.mpr (Nat.lt_succ_of_lt (not_le.mp hn)))).trans (le_max_right _ _)
 
-/-- Boundedness formulation of Claim `\ref{sequence}` in terms of `Bornology.IsBounded`. -/
+/-- Boundedness formulation of the Claim in Theorem 11 (Eq. (16)) in terms of
+`Bornology.IsBounded`. -/
 theorem isBounded_parallel_rays_polyDist
     (P : ConvexPolygonInDisk euclideanCurveSystem) (W : WeightedBoundarySet P)
     (i : Fin P.numSides) {u v : DiskPt} (huv : u ≠ v)

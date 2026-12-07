@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2304.02228` — *Galerkin-Koornwinder approximations of delay differential equations for physicists*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Formalization notes for Mickaël D. Chekroun and Honghu Liu, *Galerkin-Koornwinder approximations of delay differential equations for physicists*, `arXiv:2304.02228v2` (staged compiled source `GK_Tutorial_v2.tex`, initial arXiv publication date `2023-04-05`, updated `2023-04-19`).

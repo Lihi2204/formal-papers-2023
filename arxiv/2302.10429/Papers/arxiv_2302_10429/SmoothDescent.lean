@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yan Sun, Li Shen, Tiansheng Huang, Liang
    Ding, Dacheng Tao, "FedSpeed: Larger Local Interval, Less Communication Round, and Higher
-   Generalization Accuracy", arXiv:2302.10429 (v1), https://arxiv.org/abs/2302.10429v1. Original
+   Generalization Accuracy", arXiv:2302.10429 (v2), https://arxiv.org/abs/2302.10429v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 Stationarity-coefficient parameters `κ` (`convergenceKappa`, `repairedKappa`), conditional-mean
 normalized quasi-gradient `stochRoundQuasiMean`, orthogonality to martingale-difference noise,
 the one-step `L`-smooth expected descent bound, and the step-drift bound `R1.a` for
-`arXiv:2302.10429v1` (`text/convergence_analysis.tex:30`, `text/appendix.tex:496-547, 635-636`).
+`arXiv:2302.10429v2` (`text/convergence_analysis.tex:30`, `text/appendix.tex:496-547, 635-636`).
 
 ## Main declarations
 

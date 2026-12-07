@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neha Elizabeth Thomas, K Vishnu
    Namboothiri, "A computable formula for evaluating the mean square sum of $L$-functions",
-   arXiv:2307.01889, https://arxiv.org/abs/2307.01889v1. Original paper copyright (c) 2023 the
+   arXiv:2307.01889, https://arxiv.org/abs/2307.01889v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2307_01889.OrthogonalityAndCancellations
 # Mean-Square Formulas for Odd and Even Dirichlet $L$-Functions (Theorems 3.2 and 3.4)
 
 This module formalizes the two main theorems of Neha Elizabeth Thomas and K Vishnu Namboothiri,
-*A computable formula for evaluating the mean square sum of $L$-functions* (`arXiv:2307.01889v1`):
+*A computable formula for evaluating the mean square sum of $L$-functions* (`arXiv:2307.01889v2`):
 
 - `Papers.arxiv_2307_01889.sum_normSq_dirichletLFunction_odd`: **Theorem 3.2**, evaluating
   $$\sum_{\substack{\chi \pmod{k} \\ \chi \text{ odd}}} |L(2h + 1, \chi)|^2 =

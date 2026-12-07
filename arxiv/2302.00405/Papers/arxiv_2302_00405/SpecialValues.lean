@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Narad Rampersad, Jeffrey Shallit,
-   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v1),
+   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v3),
    https://arxiv.org/abs/2302.00405. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Special Values, Base-`4` Regular Languages, and Half-Block Extrema of `t(n)`
 
 This module formalizes Section 6 (*Special values*) of Narad Rampersad and Jeffrey Shallit,
-*Rudin-Shapiro Sums Via Automata Theory and Logic* (`arXiv:2302.00405v1`), under standard Lean
+*Rudin-Shapiro Sums Via Automata Theory and Logic* (`arXiv:2302.00405v3`), under standard Lean
 axioms:
 
 1. **Dyadic special values** (`rssums3.tex:682-735`, Theorem 9 (a)–(l)): closed forms for

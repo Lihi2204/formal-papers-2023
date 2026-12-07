@@ -50,7 +50,7 @@ multiplicative topological indices on finite simple graphs `G : SimpleGraph V`:
 
 ## Source correspondence
 
-Corresponds to `multiplicative_v5.tex` (`arXiv:2306.02511v5`):
+Corresponds to `multiplicative_v5.tex` (`arXiv:2306.02511v1`):
 - `\label{p:Jensen}` (Section 2, Proposition 1): `vertexDegreeProd_rpow_inv_card_le`,
   `edgeDegreeProd_rpow_inv_card_le`.
 - `\label{t:Jensen4}` (Section 2, Theorem 3): `theorem_two_literal_counterexample`,

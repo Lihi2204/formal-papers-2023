@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elod P. Csirmaz and Laszlo Csirmaz,
-   "Synchronizing Many Filesystems in Near Linear Time", arXiv:2302.09666 (v1),
+   "Synchronizing Many Filesystems in Near Linear Time", arXiv:2302.09666 (v2),
    https://arxiv.org/abs/2302.09666. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Mathlib.Logic.Relation
 # Algebraic Theory of Filesystems: Core Definitions and Elementary Properties
 
 Foundational definitions and elementary lemmas of the Algebraic Theory of Filesystems from
-`arXiv:2302.09666v1`: forest namespaces, node values and filesystems, single-node commands and
+`arXiv:2302.09666v2`: forest namespaces, node values and filesystems, single-node commands and
 sequences, execution order, canonical sets and sequences, initial segments, refluence, conflicts,
 and synchronization mergers.
 

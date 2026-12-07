@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -25,9 +25,9 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Random-Coefficient Structural Equation Models and Shift Spaces
 
-Formalization of Section 2 (`\ref{sec:outofsamplerisk}`) of Philip Kennerberg and Ernst C. Wit,
+Formalization of Section 2 (`arXiv_version.tex:79-336`) of Philip Kennerberg and Ernst C. Wit,
 *Optimal worst-risk minimization in structural equation models with random coefficients*
-(`arXiv:2307.15350v1`), covering the random-coefficient SEM, its nonlinear embedding and dimension
+(`arXiv:2307.15350v3`), covering the random-coefficient SEM, its nonlinear embedding and dimension
 extension, the shift spaces $C^\gamma_w(B)$ and Proposition 1, and counterexamples to printed errors
 in Sections 2.1 and 2.2.
 
@@ -48,16 +48,16 @@ in Sections 2.1 and 2.2.
 
 ## Source correspondence
 
-From `arXiv_version.tex` (`arXiv:2307.15350v1`):
+From `arXiv_version.tex` (`arXiv:2307.15350v3`):
 
-- Section 2 (`\eqref{SEMA}`, `\eqref{SEMO}`, lines 79–109): `semSolution`, `semTarget`,
+- Section 2 (Eqs. (2.1)–(2.2), lines 79–109): `semSolution`, `semTarget`,
   `semCovariate`, `semSolution_eq_iff`, `semSolution_ae_unique`.
-- Section 2.1 (`\eqref{SSA}`, `\eqref{CD}`, `\eqref{kpplus1}`, lines 110–246):
+- Section 2.1 (Eqs. (2.3)–(2.5), lines 110–246):
   `canonicalNoise`, `canonicalShift`, `canonicalShiftMatrix`, `det_canonicalShiftMatrix`,
   `fitTransferMatrix_eq_iff`, `nonLinearResponseMatrix`, `fitTransferMatrix_solves_nonlinear`,
   `fitTransferMatrix_wrong_order_counterexample`, `extendNonLinearMap`, `extendVecZero`,
   `extendVecWith`, `fitTransferMatrix_extended_solves_nonlinear`.
-- Section 2.2 (`\eqref{A}`, `\eqref{shiftspace}`, Proposition 1, lines 275–336):
+- Section 2.2 (Eqs. (2.6)–(2.7), Proposition 1, lines 275–336):
   `sigmaMatrix`, `secondMoment`, `setSecondMoment`, `condCrossMoment`, `condSecondMoment`,
   `InShiftSpaceDir`, `inShiftSpaceDir_const_iff`, `inShiftSpaceDir_simple_iff`,
   `inShiftSpaceDir_indep_iff`, `inShiftSpaceDir_indep_family_iff`, `condExp_mul_of_indep`,
@@ -76,7 +76,7 @@ From `arXiv_version.tex` (`arXiv:2307.15350v1`):
    $\varepsilon$ to be $\sigma(B)$-measurable (`condExp_dotProduct_of_measurable`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_15350
 
@@ -97,31 +97,31 @@ noncomputable def semSolution (B : Ω → Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ
 
 lemma semSolution_def (B : Ω → Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (ε A : Ω → Fin (p + 1) → ℝ) (ω : Ω) :
-    semSolution B ε A ω = (1 - B ω)⁻¹ *ᵥ (ε ω + A ω) := rfl
+    semSolution B ε A ω = (1 - B ω)⁻¹ *ᵥ (ε ω + A ω) := (rfl)
 
 @[simp, grind =]
 lemma semSolution_apply (B : Ω → Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (ε A : Ω → Fin (p + 1) → ℝ) (ω : Ω) (i : Fin (p + 1)) :
-    semSolution B ε A ω i = ((1 - B ω)⁻¹ *ᵥ (ε ω + A ω)) i := rfl
+    semSolution B ε A ω i = ((1 - B ω)⁻¹ *ᵥ (ε ω + A ω)) i := (rfl)
 
 /-- Target variable $Y = Z_0$ extracted from a $(p+1)$-dimensional SEM vector $Z$. -/
 def semTarget (Z : Ω → Fin (p + 1) → ℝ) (ω : Ω) : ℝ := Z ω 0
 
-lemma semTarget_def (Z : Ω → Fin (p + 1) → ℝ) (ω : Ω) : semTarget Z ω = Z ω 0 := rfl
+lemma semTarget_def (Z : Ω → Fin (p + 1) → ℝ) (ω : Ω) : semTarget Z ω = Z ω 0 := (rfl)
 
 @[simp, grind =]
-lemma semTarget_apply (Z : Ω → Fin (p + 1) → ℝ) (ω : Ω) : semTarget Z ω = Z ω 0 := rfl
+lemma semTarget_apply (Z : Ω → Fin (p + 1) → ℝ) (ω : Ω) : semTarget Z ω = Z ω 0 := (rfl)
 
 /-- Covariate vector $X = (Z_1, \dots, Z_p)$ extracted from a $(p+1)$-dimensional SEM vector
 $Z$. -/
 def semCovariate (Z : Ω → Fin (p + 1) → ℝ) (ω : Ω) : Fin p → ℝ := fun j ↦ Z ω j.succ
 
 lemma semCovariate_def (Z : Ω → Fin (p + 1) → ℝ) (ω : Ω) :
-    semCovariate Z ω = fun j ↦ Z ω j.succ := rfl
+    semCovariate Z ω = fun j ↦ Z ω j.succ := (rfl)
 
 @[simp, grind =]
 lemma semCovariate_apply (Z : Ω → Fin (p + 1) → ℝ) (ω : Ω) (j : Fin p) :
-    semCovariate Z ω j = Z ω j.succ := rfl
+    semCovariate Z ω j = Z ω j.succ := (rfl)
 
 /-- Pointwise equivalence between $z = B(\omega) z + \varepsilon(\omega) + A(\omega)$ and
 $z = \mathrm{semSolution}\,B\,\varepsilon\,A\,\omega$ whenever $\det(I - B(\omega))$ is a
@@ -158,7 +158,7 @@ section NonlinearInterpretation
 /-- Canonical deterministic noise vector $\varepsilon = (1, 0, \dots, 0) \in \mathbb{R}^{p+1}$. -/
 def canonicalNoise (p : ℕ) : Fin (p + 1) → ℝ := Pi.single 0 1
 
-lemma canonicalNoise_def (p : ℕ) : canonicalNoise p = Pi.single 0 1 := rfl
+lemma canonicalNoise_def (p : ℕ) : canonicalNoise p = Pi.single 0 1 := (rfl)
 
 @[simp, grind =]
 lemma canonicalNoise_apply_zero (p : ℕ) : canonicalNoise p 0 = 1 := by simp [canonicalNoise]
@@ -171,7 +171,7 @@ lemma canonicalNoise_apply_succ (p : ℕ) (j : Fin p) : canonicalNoise p j.succ 
 $i \in \mathrm{Fin}\,p$. -/
 def canonicalShift (p : ℕ) (i : Fin p) : Fin (p + 1) → ℝ := Pi.single i.succ 1
 
-lemma canonicalShift_def (p : ℕ) (i : Fin p) : canonicalShift p i = Pi.single i.succ 1 := rfl
+lemma canonicalShift_def (p : ℕ) (i : Fin p) : canonicalShift p i = Pi.single i.succ 1 := (rfl)
 
 @[simp, grind =]
 lemma canonicalShift_apply_zero (p : ℕ) (i : Fin p) : canonicalShift p i 0 = 0 := by
@@ -190,15 +190,15 @@ def canonicalShiftMatrix (p : ℕ) : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ :=
 
 lemma canonicalShiftMatrix_def (p : ℕ) :
     canonicalShiftMatrix p = Matrix.of fun r c ↦ Fin.cases (canonicalNoise p r)
-      (fun i ↦ canonicalNoise p r + canonicalShift p i r) c := rfl
+      (fun i ↦ canonicalNoise p r + canonicalShift p i r) c := (rfl)
 
 @[simp, grind =]
 lemma canonicalShiftMatrix_apply_zero (p : ℕ) (r : Fin (p + 1)) :
-    canonicalShiftMatrix p r 0 = canonicalNoise p r := rfl
+    canonicalShiftMatrix p r 0 = canonicalNoise p r := (rfl)
 
 @[simp, grind =]
 lemma canonicalShiftMatrix_apply_succ (p : ℕ) (r : Fin (p + 1)) (i : Fin p) :
-    canonicalShiftMatrix p r i.succ = canonicalNoise p r + canonicalShift p i r := rfl
+    canonicalShiftMatrix p r i.succ = canonicalNoise p r + canonicalShift p i r := (rfl)
 
 /-- The canonical shift matrix $C$ has determinant $1$ (and hence full rank). -/
 theorem det_canonicalShiftMatrix (p : ℕ) : (canonicalShiftMatrix p).det = 1 := by
@@ -248,13 +248,13 @@ lemma nonLinearResponseMatrix_def {Ω : Type*} {p : ℕ}
     (f : (Fin (p + 1) → ℝ) → (Fin (p + 1) → ℝ))
     (Z A_tilde η : Fin (p + 1) → Ω → Fin (p + 1) → ℝ) (ω : Ω) :
     nonLinearResponseMatrix f Z A_tilde η ω =
-      Matrix.of fun r i ↦ (f (Z i ω + A_tilde i ω) + η i ω) r := rfl
+      Matrix.of fun r i ↦ (f (Z i ω + A_tilde i ω) + η i ω) r := (rfl)
 
 @[simp, grind =]
 lemma nonLinearResponseMatrix_apply {Ω : Type*} {p : ℕ}
     (f : (Fin (p + 1) → ℝ) → (Fin (p + 1) → ℝ))
     (Z A_tilde η : Fin (p + 1) → Ω → Fin (p + 1) → ℝ) (ω : Ω) (r i : Fin (p + 1)) :
-    nonLinearResponseMatrix f Z A_tilde η ω r i = (f (Z i ω + A_tilde i ω) + η i ω) r := rfl
+    nonLinearResponseMatrix f Z A_tilde η ω r i = (f (Z i ω + A_tilde i ω) + η i ω) r := (rfl)
 
 /-- Fitting $B(\omega) = I - C D(\omega)^{-1}$ solves the $(p+1)$ nonlinear systems
 $Z_i(\omega) = f(Z_i(\omega) + \tilde{A}_i(\omega)) + \eta_i(\omega)$ as a linear
@@ -291,7 +291,7 @@ theorem fitTransferMatrix_solves_nonlinear {Ω : Type*} [MeasurableSpace Ω] {μ
   rw [hrhs, hcol, nonLinearResponseMatrix_apply, ← hZi]
 
 /-- Concrete $2 \times 2$ counterexample refuting the printed order $B = I - D^{-1} C$ in lines 146
-and 228 of `arXiv:2307.15350v1`: for $C = \mathrm{canonicalShiftMatrix}\,1$ and
+and 228 of `arXiv:2307.15350v3`: for $C = \mathrm{canonicalShiftMatrix}\,1$ and
 $D = \bigl[\begin{smallmatrix} 1 & 0 \\ 1 & 1 \end{smallmatrix}\bigr]$, both $C, D$ and $I - B$
 are invertible, yet $(I - B)^{-1} C \neq D$. -/
 theorem fitTransferMatrix_wrong_order_counterexample :
@@ -416,12 +416,12 @@ section ShiftSpace
 variable {Ω : Type*} {p : ℕ}
 
 /-- Pullback $\sigma$-algebra $\sigma(B)$ generated by a random $(p+1)\times(p+1)$ matrix $B$. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def sigmaMatrix (B : Ω → Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) : MeasurableSpace Ω :=
   MeasurableSpace.comap B inferInstance
 
 lemma sigmaMatrix_def (B : Ω → Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) :
-    sigmaMatrix B = MeasurableSpace.comap B inferInstance := rfl
+    sigmaMatrix B = MeasurableSpace.comap B inferInstance := (rfl)
 
 lemma sigmaMatrix_le [MeasurableSpace Ω] {B : Ω → Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ}
     (hB : Measurable B) : sigmaMatrix B ≤ ‹MeasurableSpace Ω› := hB.comap_le
@@ -436,11 +436,11 @@ noncomputable def secondMoment [MeasurableSpace Ω] (μ : Measure Ω)
   Matrix.of fun i j ↦ ∫ ω, A ω i * A ω j ∂μ
 
 lemma secondMoment_def [MeasurableSpace Ω] (μ : Measure Ω) (A : Ω → Fin (p + 1) → ℝ) :
-    secondMoment μ A = Matrix.of fun i j ↦ ∫ ω, A ω i * A ω j ∂μ := rfl
+    secondMoment μ A = Matrix.of fun i j ↦ ∫ ω, A ω i * A ω j ∂μ := (rfl)
 
 @[simp, grind =]
 lemma secondMoment_apply [MeasurableSpace Ω] (μ : Measure Ω) (A : Ω → Fin (p + 1) → ℝ)
-    (i j : Fin (p + 1)) : secondMoment μ A i j = ∫ ω, A ω i * A ω j ∂μ := rfl
+    (i j : Fin (p + 1)) : secondMoment μ A i j = ∫ ω, A ω i * A ω j ∂μ := (rfl)
 
 /-- Restricted second-moment matrix $\mathbb{E}[A A^\top \mathbf{1}_s]$ on a set $s \subseteq
 \Omega$. -/
@@ -450,12 +450,12 @@ noncomputable def setSecondMoment [MeasurableSpace Ω] (μ : Measure Ω) (s : Se
 
 lemma setSecondMoment_def [MeasurableSpace Ω] (μ : Measure Ω) (s : Set Ω)
     (A : Ω → Fin (p + 1) → ℝ) :
-    setSecondMoment μ s A = Matrix.of fun i j ↦ ∫ ω in s, A ω i * A ω j ∂μ := rfl
+    setSecondMoment μ s A = Matrix.of fun i j ↦ ∫ ω in s, A ω i * A ω j ∂μ := (rfl)
 
 @[simp, grind =]
 lemma setSecondMoment_apply [MeasurableSpace Ω] (μ : Measure Ω) (s : Set Ω)
     (A : Ω → Fin (p + 1) → ℝ) (i j : Fin (p + 1)) :
-    setSecondMoment μ s A i j = ∫ ω in s, A ω i * A ω j ∂μ := rfl
+    setSecondMoment μ s A i j = ∫ ω in s, A ω i * A ω j ∂μ := (rfl)
 
 /-- Conditional cross-second-moment matrix $\mathbb{E}[A_1 A_2^\top \mid m_B](\omega)$. -/
 noncomputable def condCrossMoment {_m₀ : MeasurableSpace Ω} (μ : Measure[_m₀] Ω)
@@ -466,12 +466,12 @@ noncomputable def condCrossMoment {_m₀ : MeasurableSpace Ω} (μ : Measure[_m�
 lemma condCrossMoment_def {_m₀ : MeasurableSpace Ω} (μ : Measure[_m₀] Ω)
     (mB : MeasurableSpace Ω) (A₁ A₂ : Ω → Fin (p + 1) → ℝ) (ω : Ω) :
     condCrossMoment μ mB A₁ A₂ ω =
-      Matrix.of fun i j ↦ μ[fun ω' ↦ A₁ ω' i * A₂ ω' j | mB] ω := rfl
+      Matrix.of fun i j ↦ μ[fun ω' ↦ A₁ ω' i * A₂ ω' j | mB] ω := (rfl)
 
 @[simp, grind =]
 lemma condCrossMoment_apply {_m₀ : MeasurableSpace Ω} (μ : Measure[_m₀] Ω)
     (mB : MeasurableSpace Ω) (A₁ A₂ : Ω → Fin (p + 1) → ℝ) (ω : Ω) (i j : Fin (p + 1)) :
-    condCrossMoment μ mB A₁ A₂ ω i j = μ[fun ω' ↦ A₁ ω' i * A₂ ω' j | mB] ω := rfl
+    condCrossMoment μ mB A₁ A₂ ω i j = μ[fun ω' ↦ A₁ ω' i * A₂ ω' j | mB] ω := (rfl)
 
 /-- Conditional second-moment matrix $\mathbb{E}[A A^\top \mid m_B](\omega)$. -/
 noncomputable def condSecondMoment {_m₀ : MeasurableSpace Ω} (μ : Measure[_m₀] Ω)
@@ -481,15 +481,16 @@ noncomputable def condSecondMoment {_m₀ : MeasurableSpace Ω} (μ : Measure[_m
 
 lemma condSecondMoment_def {_m₀ : MeasurableSpace Ω} (μ : Measure[_m₀] Ω)
     (mB : MeasurableSpace Ω) (A : Ω → Fin (p + 1) → ℝ) (ω : Ω) :
-    condSecondMoment μ mB A ω = Matrix.of fun i j ↦ μ[fun ω' ↦ A ω' i * A ω' j | mB] ω := rfl
+    condSecondMoment μ mB A ω = Matrix.of fun i j ↦ μ[fun ω' ↦ A ω' i * A ω' j | mB] ω := (rfl)
 
 @[simp, grind =]
 lemma condSecondMoment_apply {_m₀ : MeasurableSpace Ω} (μ : Measure[_m₀] Ω)
     (mB : MeasurableSpace Ω) (A : Ω → Fin (p + 1) → ℝ) (ω : Ω) (i j : Fin (p + 1)) :
-    condSecondMoment μ mB A ω i j = μ[fun ω' ↦ A ω' i * A ω' j | mB] ω := rfl
+    condSecondMoment μ mB A ω i j = μ[fun ω' ↦ A ω' i * A ω' j | mB] ω := (rfl)
 
 /-- Directional shift-space membership $A \in C^\gamma_w(B)$: $\mathbb{E}[A A^\top \mid B]
 \preceq \gamma \mathbb{E}[A_w A_w^\top \mid B]$ almost surely. -/
+@[expose]
 def InShiftSpaceDir {_m₀ : MeasurableSpace Ω} (μ : Measure[_m₀] Ω) (mB : MeasurableSpace Ω)
     (γ : ℝ) (A_w A : Ω → Fin (p + 1) → ℝ) : Prop :=
   ∀ᵐ ω ∂μ, (γ • condSecondMoment μ mB A_w ω - condSecondMoment μ mB A ω).PosSemidef
@@ -498,7 +499,7 @@ lemma inShiftSpaceDir_def {_m₀ : MeasurableSpace Ω} (μ : Measure[_m₀] Ω)
     (mB : MeasurableSpace Ω) (γ : ℝ) (A_w A : Ω → Fin (p + 1) → ℝ) :
     InShiftSpaceDir μ mB γ A_w A ↔
       ∀ᵐ ω ∂μ, (γ • condSecondMoment μ mB A_w ω - condSecondMoment μ mB A ω).PosSemidef :=
-  Iff.rfl
+  (Iff.rfl)
 
 private lemma isSymm_condSecondMoment {_m₀ : MeasurableSpace Ω} (μ : Measure[_m₀] Ω)
     (mB : MeasurableSpace Ω) (A : Ω → Fin (p + 1) → ℝ) (ω : Ω) :
@@ -827,7 +828,7 @@ theorem condExp_dotProduct_of_measurable [MeasurableSpace Ω] {μ : Measure Ω}
   exact Finset.sum_congr rfl fun i _ ↦ htermω i
 
 /-- Counterexample refuting the printed second claim of Proposition 1, part 3 (lines 319 and
-327–334 of `arXiv:2307.15350v1`): on `Bool` with uniform probability measure, $p = 1$,
+327–334 of `arXiv:2307.15350v3`): on `Bool` with uniform probability measure, $p = 1$,
 $B \equiv \frac{1}{2} I_2$ (so $B \neq 0$ and $I - B$ is invertible),
 $\varepsilon(\mathrm{true}) = (1, 1)$, $\varepsilon(\mathrm{false}) = (-1, -1)$, and
 $A \equiv (1, 1)$, all standing assumptions hold, yet $\mathbb{E}[A] \neq 0$,

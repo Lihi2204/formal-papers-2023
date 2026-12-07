@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, Zhiyuan Li, David Hall, Percy
    Liang, Tengyu Ma, "Sophia: A Scalable Stochastic Second-order Optimizer for Language Model
-   Pre-training", arXiv:2305.14342 (v1), https://arxiv.org/abs/2305.14342v1. Original paper
+   Pre-training", arXiv:2305.14342 (v4), https://arxiv.org/abs/2305.14342v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 Formalizes the `√(β / μ)` iteration-complexity lower bound for `SignGD` on ill-conditioned
 two-dimensional quadratics and concrete intended-domain witnesses for Sophia's convex convergence
 assumptions (including the non-quadratic `log cosh` plus quadratic family `heterogeneousToyLoss β`
-with arbitrarily large condition number `β ≥ 1`) from `arXiv:2305.14342v1`, under standard Lean
+with arbitrarily large condition number `β ≥ 1`) from `arXiv:2305.14342v4`, under standard Lean
 axioms.
 
 ## Main declarations

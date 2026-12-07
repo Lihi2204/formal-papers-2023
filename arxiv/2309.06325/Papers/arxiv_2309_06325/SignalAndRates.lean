@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ MeasureTheory Jensen proofs of all four imperfect-CSIT spectral efficiency lower
 radial monotonicity of Problem `P₁`, `streamBlockDiag` representations and positive-(semi)definite
 structure of all ten constituent Rayleigh matrices, exact unit-sphere equivalence between Problem
 `P₁` and Section III-A stacked Rayleigh rates, and compiling counterexamples for the printed Eq.
-(41) and Eq. (44) matrix discrepancies in `arXiv:2309.06325v1` under standard Lean axioms.
+(29) and Eq. (30) matrix discrepancies in `arXiv:2309.06325v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,18 +55,18 @@ structure of all ten constituent Rayleigh matrices, exact unit-sphere equivalenc
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2309.06325v1`), Sections II-C, II-D, and III-A
-  (lines 337–516).
+- `main.tex` (`arXiv:2309.06325v4`), Sections II-C, II-D, and III-A
+  (lines 379–624).
 
 ## Formalization Notes
 
-1. In printed Eq. (41) (`\label{ICI_pri_TU}`, line 494), omitting `P_s / P_t` on the subtracted
+1. In printed Eq. (29) (line 607), omitting `P_s / P_t` on the subtracted
    `w₀ w₀ᴴ` block leaves `(P_s / P_t - 1)(ẑ_k ẑ_kᴴ + Φ_k^{sat})` in the SIC-cancelled common block,
    which is non-PSD and nonzero on `f_p = 0` when `P_s < P_t`
    (`counterexample_printed_matCpBs_not_posSemidef_and_mismatch`).
-2. In printed Eq. (44) (`\label{IUI_pri_SU}`, lines 503–504), multiplying `(σ² / P_s)` by
+2. In printed Eq. (30) (lines 612–613), multiplying `(σ² / P_s)` by
    `Blkd[0_M, I_{M K_s}]` zeroes the common-stream noise block, making `U_{p,u}^{sat}` singular and
-   mismatching Eq. (27) whenever `f_c ≠ 0`
+   mismatching Eq. (23) whenever `f_c ≠ 0`
    (`counterexample_printed_matUpSat_singular_and_mismatch`).
 -/
 
@@ -80,14 +80,14 @@ open scoped ComplexOrder Kronecker Topology
 /-! ### 1. Transmit Power, Stacked Norms & Imperfect-CSIT Signal Decomposition -/
 
 /-- Stacked satellite norm identity `‖f̄‖² = ‖f_c‖² + ∑ i, ‖f_{p,i}‖²`
-(line 445, Eqs. (28)–(30)). -/
+(lines 505, 588, Eq. (26)). -/
 @[simp] theorem normSqVec_stackPrecoderSat {M : Type*} [Fintype M] {K_s : ℕ}
     (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) :
     normSqVec (stackPrecoderSat f_c f_p) = normSqVec f_c + ∑ i : Fin K_s, normSqVec (f_p i) := by
   simp only [normSqVec_def, Fintype.sum_prod_type, Fin.sum_univ_succ, stackPrecoderSat_zero,
     stackPrecoderSat_succ]
 
-/-- Stacked terrestrial BS norm identity `‖v̄‖² = ∑ j, ‖v_j‖²` (Eq. (29), line 446). -/
+/-- Stacked terrestrial BS norm identity `‖v̄‖² = ∑ j, ‖v_j‖²` (lines 506, 588, Eq. (26)). -/
 @[simp] theorem normSqVec_stackPrecoderBs {N : Type*} [Fintype N] {K_t : ℕ}
     (v : Fin K_t → N → ℂ) :
     normSqVec (stackPrecoderBs v) = ∑ j : Fin K_t, normSqVec (v j) := by
@@ -143,7 +143,7 @@ private lemma integral_normSqVec_sum_smul {Ω κ ι : Type*} [MeasurableSpace Ω
   simp_rw [hinner, ← Finset.mul_sum]; rw [Finset.sum_comm]
 
 /-- Average LEO satellite transmit power identity: for uncorrelated streams of power `P_s`,
-`𝔼[‖x^{sat}‖²] = P_s ‖f̄‖²` (Section II-C, line 344). -/
+`𝔼[‖x^{sat}‖²] = P_s ‖f̄‖²` (Section II-C, line 383). -/
 theorem txPower_sat_eq {Ω M : Type*} [MeasurableSpace Ω] [Fintype M] {K_s : ℕ}
     (μ : Measure Ω) {P_s : ℝ} (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ)
     (s_c : Ω → ℂ) (s_p : Fin K_s → Ω → ℂ)
@@ -183,7 +183,7 @@ theorem txPower_sat_eq {Ω M : Type*} [MeasurableSpace Ω] [Fintype M] {K_s : �
     | succ j => first | exact hcross_cp j | exact hcross_pp _ j (hab <| congrArg Fin.succ ·)
 
 /-- Satellite average power constraint equivalence: for `0 < P_s`, `𝔼[‖x^{sat}‖²] ≤ P_s` iff
-`‖f̄‖² ≤ 1` (Section II-C, line 344). -/
+`‖f̄‖² ≤ 1` (Section II-C, line 383). -/
 theorem txPower_sat_le_iff {Ω M : Type*} [MeasurableSpace Ω] [Fintype M] {K_s : ℕ}
     (μ : Measure Ω) {P_s : ℝ} (hPs : 0 < P_s) (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ)
     (s_c : Ω → ℂ) (s_p : Fin K_s → Ω → ℂ)
@@ -193,7 +193,7 @@ theorem txPower_sat_le_iff {Ω M : Type*} [MeasurableSpace Ω] [Fintype M] {K_s 
       normSqVec (stackPrecoderSat f_c f_p) ≤ 1 := by rw [hPow, mul_le_iff_le_one_right hPs]
 
 /-- Average terrestrial BS transmit power identity: for uncorrelated unicast streams of power
-`P_t`, `𝔼[‖x^{bs}‖²] = P_t ‖v̄‖²` (Section II-C, line 353). -/
+`P_t`, `𝔼[‖x^{bs}‖²] = P_t ‖v̄‖²` (Section II-C, lines 387–391). -/
 theorem txPower_bs_eq {Ω N : Type*} [MeasurableSpace Ω] [Fintype N] {K_t : ℕ}
     (μ : Measure Ω) {P_t : ℝ} (v : Fin K_t → N → ℂ) (m : Fin K_t → Ω → ℂ)
     (hm_int : ∀ j, Integrable (fun ω ↦ ‖m j ω‖ ^ 2) μ)
@@ -207,7 +207,7 @@ theorem txPower_bs_eq {Ω N : Type*} [MeasurableSpace Ω] [Fintype N] {K_t : ℕ
   rw [integral_normSqVec_sum_smul μ v m hm_int hcross_int hm_var hcross, normSqVec_stackPrecoderBs]
 
 /-- Terrestrial BS average power constraint equivalence: for `0 < P_t`, `𝔼[‖x^{bs}‖²] ≤ P_t` iff
-`‖v̄‖² ≤ 1` (Section II-C, line 353). -/
+`‖v̄‖² ≤ 1` (Section II-C, line 391). -/
 theorem txPower_bs_le_iff {Ω N : Type*} [MeasurableSpace Ω] [Fintype N] {K_t : ℕ}
     (μ : Measure Ω) {P_t : ℝ} (hPt : 0 < P_t) (v : Fin K_t → N → ℂ) (m : Fin K_t → Ω → ℂ)
     (hPow : ∫ ω, normSqVec (txSignalBs v (fun j ↦ m j ω)) ∂μ =
@@ -216,8 +216,7 @@ theorem txPower_bs_le_iff {Ω N : Type*} [MeasurableSpace Ω] [Fintype N] {K_t :
       normSqVec (stackPrecoderBs v) ≤ 1 := by rw [hPow, mul_le_iff_le_one_right hPt]
 
 /-- Imperfect-CSIT decomposition of the received signal at TU `k` into estimated-channel common,
-desired private, IUI, ICI, CSIT-error, and thermal noise terms (Eq. `\label{rx_bs_low}`,
-lines 399–400). -/
+desired private, IUI, ICI, CSIT-error, and thermal noise terms (Eq. (17), lines 450–451). -/
 theorem rxSignalTu_imperfect_decomp {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (h_hat_k e_bs_k : N → ℂ) (z_hat_k e_sat_k : M → ℂ) (f_c : M → ℂ)
     (f_p : Fin K_s → M → ℂ) (v : Fin K_t → N → ℂ) (s_c : ℂ) (s_p : Fin K_s → ℂ)
@@ -235,7 +234,7 @@ theorem rxSignalTu_imperfect_decomp {M N : Type*} [Fintype M] [Fintype N] {K_s K
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k)]; ring
 
 /-- Imperfect-CSIT decomposition of the received signal at SU `u` into estimated-channel common,
-desired private, IUI, CSIT-error, and thermal noise terms (Eq. `\label{rx_sat_low}`, line 401). -/
+desired private, IUI, CSIT-error, and thermal noise terms (Eq. (18), line 452). -/
 theorem rxSignalSu_imperfect_decomp {M : Type*} [Fintype M] {K_s : ℕ}
     (g_hat_u q_sat_u : M → ℂ) (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ)
     (s_c : ℂ) (s_p : Fin K_s → ℂ) (n_u : ℂ) (u : Fin K_s) :
@@ -249,7 +248,8 @@ theorem rxSignalSu_imperfect_decomp {M : Type*} [Fintype M] {K_s : ℕ}
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ u)]; ring
 
 /-- The common-stream decoder index set `commonDecoderFinset K_t_int` has cardinality
-`satCoverageUsers K_t_int K_s = |K_t^{int}| + K_s` (Section II-D.1, line 383). -/
+`satCoverageUsers K_t_int K_s = |K_t^{int}| + K_s` (Section II-A, line 255; Section II-D.1,
+line 425). -/
 @[simp] theorem commonDecoderFinset_card {K_t K_s : ℕ} (K_t_int : Finset (Fin K_t)) :
     (commonDecoderFinset (K_s := K_s) K_t_int).card = satCoverageUsers K_t_int K_s := by
   rw [commonDecoderFinset_def, satCoverageUsers_def, Finset.card_union_of_disjoint]
@@ -273,7 +273,7 @@ theorem continuousOn_logb_one_add_div {c A : ℝ} (hc : 0 < c) (hA : 0 ≤ A) :
   simpa only [Real.logb, Function.comp_def] using (hlog.comp hinner hmaps).div_const (Real.log 2)
 
 /-- Convexity of `x ↦ Real.logb 2 (1 + A / x)` on `[c, ∞)` for `0 < c` and `0 ≤ A`, used in the
-MeasureTheory Jensen lower bounds of Eqs. (23)–(27). -/
+MeasureTheory Jensen lower bounds of Eqs. (20)–(23). -/
 theorem convexOn_logb_one_add_div {c A : ℝ} (hc : 0 < c) (hA : 0 ≤ A) :
     ConvexOn ℝ (Set.Ici c) (fun x : ℝ ↦ Real.logb 2 (1 + A / x)) := by
   refine convexOn_of_hasDerivWithinAt2_nonneg (convex_Ici c) (continuousOn_logb_one_add_div hc hA)
@@ -374,7 +374,7 @@ theorem integrable_norm_sq_dotProduct_add_error {Ω ι : Type*} [MeasurableSpace
     ((Complex.reCLM.integrable_comp (hb_int.const_mul (star a))).const_mul 2)).add hb2_int
 
 /-- Error-averaged second-moment identity: for a zero-mean error vector `e` with covariance `Φ`,
-`∫ ω, ‖(ĥ + e ω)ᴴ w‖² ∂μ = ‖ĥᴴ w‖² + wᴴ Φ w` (used in Eqs. (23)–(27), lines 412–435). -/
+`∫ ω, ‖(ĥ + e ω)ᴴ w‖² ∂μ = ‖ĥᴴ w‖² + wᴴ Φ w` (used in Eqs. (20)–(23), lines 462–488). -/
 theorem integral_norm_sq_dotProduct_add_error {Ω ι : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype ι]
     (h_hat w : ι → ℂ) {e : Ω → ι → ℂ} {Φ : Matrix ι ι ℂ}
@@ -495,7 +495,7 @@ private lemma integral_add2_const {Ω : Type*} [MeasurableSpace Ω] {μ : Measur
   simpa [add_zero] using integral_add3_const c h1 h2 (integrable_const 0)
 
 /-- Imperfect-CSIT Jensen lower bound for common stream at TU `k` (`R̄_{c,k} ≤ 𝔼[...]`,
-step `(a)` → Eq. (23) → Eq. (24) `\label{R_com_TU_lower}`, lines 408–418). -/
+step `(a)` → Eq. (19) → Eq. (20), lines 460–469). -/
 theorem rateCommonTuLb_le_expectation {Ω M N : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype M] [Fintype N] {K_s K_t : ℕ}
     {P_s P_t σ_sq : ℝ} (hPs : 0 ≤ P_s) (hPt : 0 < P_t) (hσ : 0 < σ_sq)
@@ -549,7 +549,7 @@ theorem rateCommonTuLb_le_expectation {Ω M N : Type*} [MeasurableSpace Ω]
   linarith
 
 /-- Imperfect-CSIT Jensen lower bound for common stream at SU `u` (`R̄_{c,u} ≤ 𝔼[...]`,
-Eq. `\label{R_com_SU_lower}`, lines 422–424). -/
+Eq. (21), lines 474–478). -/
 theorem rateCommonSuLb_le_expectation {Ω M : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype M] {K_s : ℕ}
     {P_s σ_sq : ℝ} (hPs : 0 < P_s) (hσ : 0 < σ_sq)
@@ -582,7 +582,7 @@ theorem rateCommonSuLb_le_expectation {Ω M : Type*} [MeasurableSpace Ω]
   linarith [sq_nonneg ‖star (e_sat_u ω) ⬝ᵥ f_c‖]
 
 /-- Imperfect-CSIT Jensen lower bound for private stream `m_k` at TU `k` (`R̄_{p,k} ≤ 𝔼[...]`,
-Eq. `\label{R_pri_TU_lower}`, lines 428–430). -/
+Eq. (22), lines 481–483). -/
 theorem ratePrivateTuLb_le_expectation {Ω M N : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype M] [Fintype N] {K_s K_t : ℕ}
     {P_s P_t σ_sq : ℝ} (hPs : 0 ≤ P_s) (hPt : 0 < P_t) (hσ : 0 < σ_sq)
@@ -632,7 +632,7 @@ theorem ratePrivateTuLb_le_expectation {Ω M N : Type*} [MeasurableSpace Ω]
   linarith [sq_nonneg ‖star (e_bs ω) ⬝ᵥ v k‖]
 
 /-- Imperfect-CSIT Jensen lower bound for private stream `s_{p,u}` at SU `u` (`R̄_{p,u} ≤ 𝔼[...]`,
-Eq. `\label{R_pri_SU_lower}`, lines 431–433). -/
+Eq. (23), lines 485–486). -/
 theorem ratePrivateSuLb_le_expectation {Ω M : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype M] {K_s : ℕ}
     {P_s σ_sq : ℝ} (hPs : 0 < P_s) (hσ : 0 < σ_sq)
@@ -696,11 +696,12 @@ private lemma sum_dot_quad_nonneg {ι κ : Type*} [Fintype ι] (s : Finset κ) (
   Finset.sum_nonneg fun _ _ ↦
     add_nonneg (sq_nonneg _) (hermitianQuadForm_nonneg_of_posSemidef hΦ _)
 
-/-- Joint radial monotonicity of `sumRateLbP1` for `1 ≤ r` (Section III-A, line 507): scaling all
-precoders `(f_c, f_p, v)` by `r ≥ 1` monotonically increases every term of Problem `P₁`. Joint
-scaling justifies `max(‖f̄‖², ‖v̄‖²) = 1` (`sumRateLbP1_exists_max_normSq_eq_one`), whereas
-`main.tex:507`'s claim of simultaneous equality `‖f̄‖² = 1 ∧ ‖v̄‖² = 1` does not preserve optimality
-and is refuted by `counterexample_p1_equality_constraints_not_optimal`. -/
+/-- Joint radial monotonicity of `sumRateLbP1` for `1 ≤ r` (Section II-D.2, lines 505–506;
+Section III-A, line 614): scaling all precoders `(f_c, f_p, v)` by `r ≥ 1` monotonically increases
+every term of Problem `P₁`. Joint scaling justifies `max(‖f̄‖², ‖v̄‖²) = 1`
+(`sumRateLbP1_exists_max_normSq_eq_one`), whereas `main.tex:614`'s claim of simultaneous equality
+`‖f̄‖² = 1 ∧ ‖v̄‖² = 1` does not preserve optimality and is refuted by
+`counterexample_p1_equality_constraints_not_optimal`. -/
 theorem sumRateLbP1_mono_joint_scale {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t))
     (hDec : (commonDecoderFinset (K_s := K_s) K_t_int).Nonempty)
@@ -821,7 +822,7 @@ theorem matScBs_eq_streamBlockDiag {M : Type*} (K_s : ℕ) (P_s P_t : ℝ) (z_ha
   congr 1; funext s; exact Fin.cases (by simp) (fun _ ↦ by simp [Fin.succ_ne_zero]) s
 
 /-- `matScBs` is Hermitian. -/
-theorem isHermitian_matScBs {M : Type*} [Finite M] (K_s : ℕ) (P_s P_t : ℝ) (z_hat_k : M → ℂ) :
+theorem isHermitian_matScBs {M : Type*} (K_s : ℕ) (P_s P_t : ℝ) (z_hat_k : M → ℂ) :
     (matScBs K_s P_s P_t z_hat_k).IsHermitian := by
   rw [matScBs_eq_streamBlockDiag, isHermitian_streamBlockDiag_iff]
   exact Fin.cases
@@ -846,7 +847,7 @@ theorem matUcBs_eq_streamBlockDiag {N : Type*} [DecidableEq N] (K_t : ℕ) (P_t 
     ← streamBlockDiag_smul, ← streamBlockDiag_add]; rfl
 
 /-- `matUcBs` is Hermitian whenever `Φ_bs_k` is Hermitian. -/
-theorem isHermitian_matUcBs {N : Type*} [Finite N] [DecidableEq N] (K_t : ℕ) (P_t σ_sq : ℝ)
+theorem isHermitian_matUcBs {N : Type*} [DecidableEq N] (K_t : ℕ) (P_t σ_sq : ℝ)
     (h_hat_k : N → ℂ) {Φ_bs_k : Matrix N N ℂ} (hΦ : Φ_bs_k.IsHermitian) :
     (matUcBs K_t P_t σ_sq h_hat_k Φ_bs_k).IsHermitian := by
   rw [matUcBs_eq_streamBlockDiag, isHermitian_streamBlockDiag_iff]
@@ -881,7 +882,7 @@ theorem matCcBs_eq_streamBlockDiag {M : Type*} (K_s : ℕ) (P_s P_t : ℝ)
   · simp [hst]
 
 /-- `matCcBs` is Hermitian whenever `Φ_sat_k` is Hermitian. -/
-theorem isHermitian_matCcBs {M : Type*} [Finite M] (K_s : ℕ) (P_s P_t : ℝ)
+theorem isHermitian_matCcBs {M : Type*} (K_s : ℕ) (P_s P_t : ℝ)
     (z_hat_k : M → ℂ) {Φ_sat_k : Matrix M M ℂ} (hΦ : Φ_sat_k.IsHermitian) :
     (matCcBs K_s P_s P_t z_hat_k Φ_sat_k).IsHermitian := by
   rw [matCcBs_eq_streamBlockDiag, isHermitian_streamBlockDiag_iff]
@@ -905,7 +906,7 @@ theorem matScSat_eq_streamBlockDiag {M : Type*} (K_s : ℕ) (g_hat_u : M → ℂ
   congr 1; funext s; exact Fin.cases (by simp) (fun _ ↦ by simp [Fin.succ_ne_zero]) s
 
 /-- `matScSat` is Hermitian. -/
-theorem isHermitian_matScSat {M : Type*} [Finite M] (K_s : ℕ) (g_hat_u : M → ℂ) :
+theorem isHermitian_matScSat {M : Type*} (K_s : ℕ) (g_hat_u : M → ℂ) :
     (matScSat K_s g_hat_u).IsHermitian := by
   rw [matScSat_eq_streamBlockDiag, isHermitian_streamBlockDiag_iff]
   exact Fin.cases (Matrix.posSemidef_vecMulVec_self_star g_hat_u).isHermitian
@@ -934,7 +935,7 @@ theorem matUcSat_eq_streamBlockDiag {M : Type*} [DecidableEq M] (K_s : ℕ) (P_s
   · simp [hst]
 
 /-- `matUcSat` is Hermitian whenever `Ψ_sat_u` is Hermitian. -/
-theorem isHermitian_matUcSat {M : Type*} [Finite M] [DecidableEq M] (K_s : ℕ) (P_s σ_sq : ℝ)
+theorem isHermitian_matUcSat {M : Type*} [DecidableEq M] (K_s : ℕ) (P_s σ_sq : ℝ)
     (g_hat_u : M → ℂ) {Ψ_sat_u : Matrix M M ℂ} (hΨ : Ψ_sat_u.IsHermitian) :
     (matUcSat K_s P_s σ_sq g_hat_u Ψ_sat_u).IsHermitian := by
   rw [matUcSat_eq_streamBlockDiag, isHermitian_streamBlockDiag_iff]
@@ -964,7 +965,7 @@ theorem matSpBs_eq_streamBlockDiag {N : Type*} {K_t : ℕ} (h_hat_k : N → ℂ)
   rw [matSpBs_def, single_vecMulVec_kronecker_eq_streamBlockDiag]
 
 /-- `matSpBs` is Hermitian. -/
-theorem isHermitian_matSpBs {N : Type*} [Finite N] {K_t : ℕ} (h_hat_k : N → ℂ) (k : Fin K_t) :
+theorem isHermitian_matSpBs {N : Type*} {K_t : ℕ} (h_hat_k : N → ℂ) (k : Fin K_t) :
     (matSpBs h_hat_k k).IsHermitian := by
   rw [matSpBs_eq_streamBlockDiag, isHermitian_streamBlockDiag_iff]
   intro j; split_ifs
@@ -995,7 +996,7 @@ theorem matUpBs_eq_streamBlockDiag {N : Type*} [DecidableEq N] {K_t : ℕ} (P_t 
   · simp [hj]
 
 /-- `matUpBs` is Hermitian whenever `Φ_bs_k` is Hermitian. -/
-theorem isHermitian_matUpBs {N : Type*} [Finite N] [DecidableEq N] {K_t : ℕ} (P_t σ_sq : ℝ)
+theorem isHermitian_matUpBs {N : Type*} [DecidableEq N] {K_t : ℕ} (P_t σ_sq : ℝ)
     (h_hat_k : N → ℂ) {Φ_bs_k : Matrix N N ℂ} (hΦ : Φ_bs_k.IsHermitian) (k : Fin K_t) :
     (matUpBs P_t σ_sq h_hat_k Φ_bs_k k).IsHermitian := by
   rw [matUpBs_def]
@@ -1027,7 +1028,7 @@ theorem matCpBs_eq_streamBlockDiag {M : Type*} (K_s : ℕ) (P_s P_t : ℝ)
   congr 1; funext s; exact Fin.cases (by simp) (fun _ ↦ by simp) s
 
 /-- `matCpBs` is Hermitian whenever `Φ_sat_k` is Hermitian. -/
-theorem isHermitian_matCpBs {M : Type*} [Finite M] (K_s : ℕ) (P_s P_t : ℝ)
+theorem isHermitian_matCpBs {M : Type*} (K_s : ℕ) (P_s P_t : ℝ)
     (z_hat_k : M → ℂ) {Φ_sat_k : Matrix M M ℂ} (hΦ : Φ_sat_k.IsHermitian) :
     (matCpBs K_s P_s P_t z_hat_k Φ_sat_k).IsHermitian := by
   rw [matCpBs_eq_streamBlockDiag, isHermitian_streamBlockDiag_iff]
@@ -1051,7 +1052,7 @@ theorem matSpSat_eq_streamBlockDiag {M : Type*} {K_s : ℕ} (g_hat_u : M → ℂ
   exact Fin.cases (by simp [(Fin.succ_ne_zero u).symm]) (fun i ↦ by simp [Fin.succ_inj]) s
 
 /-- `matSpSat` is Hermitian. -/
-theorem isHermitian_matSpSat {M : Type*} [Finite M] {K_s : ℕ} (g_hat_u : M → ℂ) (u : Fin K_s) :
+theorem isHermitian_matSpSat {M : Type*} {K_s : ℕ} (g_hat_u : M → ℂ) (u : Fin K_s) :
     (matSpSat g_hat_u u).IsHermitian := by
   rw [matSpSat_eq_streamBlockDiag, isHermitian_streamBlockDiag_iff]
   exact Fin.cases Matrix.isHermitian_zero fun i ↦ by
@@ -1091,7 +1092,7 @@ theorem matUpSat_eq_streamBlockDiag {M : Type*} [DecidableEq M] {K_s : ℕ} (P_s
   · simp [hst]
 
 /-- `matUpSat` is Hermitian whenever `Ψ_sat_u` is Hermitian. -/
-theorem isHermitian_matUpSat {M : Type*} [Finite M] [DecidableEq M] {K_s : ℕ} (P_s σ_sq : ℝ)
+theorem isHermitian_matUpSat {M : Type*} [DecidableEq M] {K_s : ℕ} (P_s σ_sq : ℝ)
     (g_hat_u : M → ℂ) {Ψ_sat_u : Matrix M M ℂ} (hΨ : Ψ_sat_u.IsHermitian) (u : Fin K_s) :
     (matUpSat P_s σ_sq g_hat_u Ψ_sat_u u).IsHermitian := by
   rw [matUpSat_eq_streamBlockDiag, isHermitian_streamBlockDiag_iff]
@@ -1168,8 +1169,7 @@ private lemma quadForm_matCpBs {M : Type*} [Fintype M] {K_s : ℕ} (P_s P_t : �
     hermitianQuadForm_ofReal_smul, hermitianQuadForm_add, stackPrecoderSat_succ,
     hermitianQuadForm_vecMulVec_self_star]
 
-/-- Unit-sphere equivalence `stackedRateCommonTu = rateCommonTuLb` (Eq. `\label{re_R_com_TU}`,
-line 468). -/
+/-- Unit-sphere equivalence `stackedRateCommonTu = rateCommonTuLb` (Eq. (27), lines 594–596). -/
 theorem stackedRateCommonTu_eq_rateCommonTuLb {M N : Type*} [Fintype M] [Fintype N]
     [DecidableEq N] {K_s K_t : ℕ} {P_s P_t σ_sq : ℝ}
     (hPs : 0 ≤ P_s) (hPt : 0 < P_t) (hσ : 0 < σ_sq)
@@ -1192,8 +1192,7 @@ theorem stackedRateCommonTu_eq_rateCommonTuLb {M N : Type*} [Fintype M] [Fintype
   · congr 2; congr 1; ring
   · exact hden_pos.ne'
 
-/-- Unit-sphere equivalence `stackedRateCommonSu = rateCommonSuLb` (Eq. `\label{re_R_com_SU}`,
-line 478). -/
+/-- Unit-sphere equivalence `stackedRateCommonSu = rateCommonSuLb` (Eq. (28), lines 599–601). -/
 theorem stackedRateCommonSu_eq_rateCommonSuLb {M : Type*} [Fintype M] [DecidableEq M] {K_s : ℕ}
     {P_s σ_sq : ℝ} (hPs : 0 < P_s) (hσ : 0 < σ_sq)
     (g_hat_u : M → ℂ) {Ψ_sat_u : Matrix M M ℂ} (hΨ : Ψ_sat_u.PosSemidef)
@@ -1218,8 +1217,8 @@ theorem stackedRateCommonSu_eq_rateCommonSuLb {M : Type*} [Fintype M] [Decidable
   rw [stackedRateCommonSu_def, logRayleighQuotient_def, rateCommonSuLb_def, hermitianQuadForm_add,
     div_add_div_self hden_pos.ne', hSc, hUc]
 
-/-- Unit-sphere equivalence `stackedRatePrivateTu = ratePrivateTuLb` (Eq. `\label{re_R_pri_TU}`,
-line 487). -/
+/-- Unit-sphere equivalence `stackedRatePrivateTu = ratePrivateTuLb`
+(Eq. (29), lines 604–607). -/
 theorem stackedRatePrivateTu_eq_ratePrivateTuLb {M N : Type*} [Fintype M] [Fintype N]
     [DecidableEq N] {K_s K_t : ℕ} {P_s P_t σ_sq : ℝ}
     (hPs : 0 ≤ P_s) (hPt : 0 < P_t) (hσ : 0 < σ_sq)
@@ -1254,8 +1253,8 @@ theorem stackedRatePrivateTu_eq_ratePrivateTuLb {M N : Type*} [Fintype M] [Finty
   · congr 2; congr 1; ring
   · exact hden_pos.ne'
 
-/-- Unit-sphere equivalence `stackedRatePrivateSu = ratePrivateSuLb` (Eq. `\label{re_R_pri_SU}`,
-line 498). -/
+/-- Unit-sphere equivalence `stackedRatePrivateSu = ratePrivateSuLb`
+(Eq. (30), lines 610–613). -/
 theorem stackedRatePrivateSu_eq_ratePrivateSuLb {M : Type*} [Fintype M] [DecidableEq M] {K_s : ℕ}
     {P_s σ_sq : ℝ} (hPs : 0 < P_s) (hσ : 0 < σ_sq)
     (g_hat_u : M → ℂ) {Ψ_sat_u : Matrix M M ℂ} (hΨ : Ψ_sat_u.PosSemidef)
@@ -1287,7 +1286,7 @@ theorem stackedRatePrivateSu_eq_ratePrivateSuLb {M : Type*} [Fintype M] [Decidab
   rw [stackedRatePrivateSu_def, logRayleighQuotient_def, ratePrivateSuLb_def,
     hermitianQuadForm_add, div_add_div_self hden_pos.ne', hSp, hUp]
 
-/-- Unit-sphere equivalence `stackedSumRate = sumRateLbP1` (Eq. `\label{R_sum}`, line 510). -/
+/-- Unit-sphere equivalence `stackedSumRate = sumRateLbP1` (Eq. (31), lines 617–623). -/
 theorem stackedSumRate_eq_sumRateLbP1 {M N : Type*} [Fintype M] [DecidableEq M]
     [Fintype N] [DecidableEq N] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t))
@@ -1319,7 +1318,7 @@ theorem stackedSumRate_eq_sumRateLbP1 {M N : Type*} [Fintype M] [DecidableEq M]
       stackedRatePrivateTu_eq_ratePrivateTuLb hPs.le hPt hσ (h_hat k) (hΦ_bs k) (z_hat k)
         (hΦ_sat k) f_c f_p v k hv
 
-/-- Printed Eq. (41) matrix (`\label{ICI_pri_TU}`, line 494) omitting `P_s / P_t` on the
+/-- Printed Eq. (29) matrix (line 607) omitting `P_s / P_t` on the
 subtracted `w₀ w₀ᴴ` common-stream block. -/
 noncomputable def printedMatCpBs {M : Type*} (K_s : ℕ) (P_s P_t : ℝ)
     (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ) :
@@ -1340,9 +1339,9 @@ theorem printedMatCpBs_def {M : Type*} (K_s : ℕ) (P_s P_t : ℝ)
             (star (Pi.single (0 : Fin (K_s + 1)) (1 : ℂ))) ⊗ₖ
           (Matrix.vecMulVec z_hat_k (star z_hat_k) + Φ_sat_k) := by rfl
 
-/-- Errata counterexample for printed Eq. (41): (i) `printedMatCpBs = matCpBs` when
+/-- Errata counterexample for printed Eq. (29): (i) `printedMatCpBs = matCpBs` when
 `P_s = P_t ≠ 0`, and (ii) for `P_s = 1, P_t = 2` on `K_s = 1, M = Fin 1`, `printedMatCpBs` takes
-value `-1/2 < 0` on a unit common-only precoder (`f_p = 0`), violating PSD and Eq. (26). -/
+value `-1/2 < 0` on a unit common-only precoder (`f_p = 0`), violating PSD and Eq. (22). -/
 theorem counterexample_printed_matCpBs_not_posSemidef_and_mismatch :
     (∀ {M : Type*} (K_s : ℕ) {P : ℝ} (_ : P ≠ 0) (z : M → ℂ) (Φ : Matrix M M ℂ),
       printedMatCpBs K_s P P z Φ = matCpBs K_s P P z Φ) ∧
@@ -1377,7 +1376,7 @@ theorem counterexample_printed_matCpBs_not_posSemidef_and_mismatch :
     exact ⟨hf, hq, fun hpsd ↦ by linarith [hermitianQuadForm_nonneg_of_posSemidef hpsd f_bar],
       by dsimp [f_bar]; rw [quadForm_matCpBs]; simp⟩
 
-/-- Printed Eq. (44) matrix (`\label{IUI_pri_SU}`, lines 503–504) using
+/-- Printed Eq. (30) matrix (lines 612–613) using
 `(σ² / P_s) Blkd[0_M, I_{M K_s}]` in place of `(σ² / P_s) I_{M(K_s+1)}`. -/
 noncomputable def printedMatUpSat {M : Type*} [DecidableEq M] {K_s : ℕ} (P_s σ_sq : ℝ)
     (g_hat_u : M → ℂ) (Ψ_sat_u : Matrix M M ℂ) (u : Fin K_s) :
@@ -1394,9 +1393,10 @@ theorem printedMatUpSat_def {M : Type*} [DecidableEq M] {K_s : ℕ} (P_s σ_sq :
         ((σ_sq / P_s : ℝ) : ℂ) • (privStreamProj K_s ⊗ₖ (1 : Matrix M M ℂ)) -
         matSpSat g_hat_u u := by rfl
 
-/-- Errata counterexample for printed Eq. (44): on `K_s = 1, M = Fin 1, P_s = 1, σ² = 1`,
+/-- Errata counterexample for printed Eq. (30): on `K_s = 1, M = Fin 1, P_s = 1, σ² = 1`,
 (i) `printedMatUpSat` vanishes on the unit common-only vector (`¬ PosDef`), and (ii) at equal
-common/private power split `1 / √2`, the resulting Rayleigh rate equals `1 ≠ log₂(3/2)`. -/
+common/private power split `1 / √2`, the resulting Rayleigh rate equals `1 ≠ log₂(3/2)` (mismatches
+Eq. (23)). -/
 theorem counterexample_printed_matUpSat_singular_and_mismatch :
     (let f_c0 : Fin 1 → ℂ := ![(1 : ℂ)];
       let f_bar0 := stackPrecoderSat f_c0 (fun _ : Fin 1 ↦ (0 : Fin 1 → ℂ));

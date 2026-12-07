@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshimasa Matsuno, "Multiphase solutions
    and their reductions for a nonlocal nonlinear Schr\"odinger equation with focusing
-   nonlinearity", arXiv:2302.05108 (v1), https://arxiv.org/abs/2302.05108v1. Original paper
+   nonlinearity", arXiv:2302.05108 (v2), https://arxiv.org/abs/2302.05108v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Wavenumber-Velocity Parameterization and Explicit One- and Two-Phase Solutions (Section 3)
 
-Formalizes Section 3 of Matsuno (`arXiv:2302.05108v1`):
+Formalizes Section 3 of Matsuno (`arXiv:2302.05108v2`):
 
 - **Section 3.1 (`(3.1)`–`(3.5)`)**: the wavenumber-velocity parameterization `(k_j, v_j)` with
   `k_j = p_j - q_j`, `v_j = p_j + q_j`, equivalence of the admissibility conditions `(2.4)` and
@@ -53,7 +53,7 @@ Formalizes Section 3 of Matsuno (`arXiv:2302.05108v1`):
 
 ## Source correspondence
 
-- `preprintR.tex` (`arXiv:2302.05108v1`):
+- `preprintR.tex` (`arXiv:2302.05108v2`):
   Section 3.1 (`(3.1)`–`(3.5)`), Remark 3.1 (`(3.6)`–`(3.9)`), Section 3.2.1 (`(3.10)`–`(3.11)`),
   and Section 3.2.2 (`(3.12)`–`(3.15)`).
 

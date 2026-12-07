@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eyvindur A. Palsson, Edward Yu, "On Optimal
-   Point Sets Determining Distinct Triangles", arXiv:2308.13107 (v1),
-   https://arxiv.org/abs/2308.13107v1, DOI: https://doi.org/10.37236/12360. Original paper
+   Point Sets Determining Distinct Triangles", arXiv:2308.13107 (v2),
+   https://arxiv.org/abs/2308.13107v2, DOI: https://doi.org/10.37236/12360. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Data.Finset.Powerset
 Foundational carriers, geometric predicates, lattice-grid constructions, origin-shift triangle
 reduction, bounding-box vertex counts, minimal congruency sets, and lattice-point rotatability
 predicates for the formalization of Palsson and Yu, *On Optimal Point Sets Determining Distinct
-Triangles* (`arXiv:2308.13107v1`).
+Triangles* (`arXiv:2308.13107v2`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Triangles* (`arXiv:2308.13107v1`).
 
 ## Source correspondence
 
-`DistinctTriangles.tex` (`arXiv:2308.13107v1`):
+`DistinctTriangles.tex` (`arXiv:2308.13107v2`):
 * Section 2 Notation and `\label{lem.hexagon-regularizer}`: `IsDiameter`,
   `IsDiameter.segments_inter_nonempty`, `IsWeaklyConvexPolygon`.
 * Section 3: `gridPoints`, `gridSet`, `originGridTriangles`,

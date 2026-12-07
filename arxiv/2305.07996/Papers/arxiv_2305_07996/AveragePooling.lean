@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuesheng Xu,
    "Successive Affine Learning for Deep Neural Networks",
-   arXiv:2305.07996 (v1), https://arxiv.org/abs/2305.07996. Original paper copyright (c) 2023 the
+   arXiv:2305.07996 (v2), https://arxiv.org/abs/2305.07996. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 This module formalizes the average pooling operator $\mathcal{P}_\mu$ and the continuous Successive
 Affine Learning (SAL) model (both with average pooling and with square weight matrices) from
 Sections 3--5 of Yuesheng Xu, *"Successive Affine Learning for Deep Neural Networks"*
-(`arXiv:2305.07996v1`):
+(`arXiv:2305.07996v2`):
 
 1. **Average pooling operator**:
    `avgPoolMatrix`, `avgPool`, `avgPoolRightInv`, `avgPool_rightInverse`, `avgPool_surjective`,
@@ -368,7 +368,7 @@ theorem isLocallyBoundedReal_iff {σ : ℝ → ℝ} :
     IsLocallyBoundedReal σ ↔ ∀ R : ℝ, BddAbove (|σ| '' Set.Icc (-R) R) := by rfl
 
 /-- `IsLocallyBoundedReal σ` is equivalent to `σ` mapping every bounded subset of `ℝ` to a bounded
-subset of `ℝ` (matching the hypothesis of Lemma 5.2 in `arXiv:2305.07996v1`). -/
+subset of `ℝ` (matching the hypothesis of Lemma 5.2 in `arXiv:2305.07996v2`). -/
 theorem isLocallyBoundedReal_iff_forall_isBounded {σ : ℝ → ℝ} :
     IsLocallyBoundedReal σ ↔
       ∀ S : Set ℝ, Bornology.IsBounded S → Bornology.IsBounded (σ '' S) := by

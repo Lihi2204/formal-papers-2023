@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mike R Jeffrey, "Elementary catastrophes
    underlying bifurcations of vector fields and PDEs", arXiv:2310.14818,
-   https://arxiv.org/abs/2310.14818v1, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
+   https://arxiv.org/abs/2310.14818v2, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Underlying Catastrophes: Core Definitions and Jacobian Infrastructure
 
 This module formalizes Sections `\label{sec:intro}` and `\label{sec:bg}` of Mike R. Jeffrey,
-*Elementary catastrophes underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v1`),
+*Elementary catastrophes underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v2`),
 establishing the coordinate-Jacobian, $\mathcal{B}$-determinant, $\mathcal{G}$-determinant,
 subrank, and underlying catastrophe definitions for smooth vector fields and parametrized families
 on $\mathbb{R}^n$, together with evaluation, smoothness, and locality APIs under standard Lean
@@ -76,7 +76,7 @@ axioms.
 
 ## Source correspondence
 
-* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v1`):
+* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v2`):
   - Section `\label{sec:intro}`.
   - Section `\label{sec:bg}`.
 

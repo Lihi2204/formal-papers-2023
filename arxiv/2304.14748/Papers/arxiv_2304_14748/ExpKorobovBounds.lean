@@ -37,8 +37,8 @@ lower bound (`expKorobov_nWorstAll_gt_half_card_of_finset`), and the anisotropic
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Subsection 5.2, auxiliary
-estimates for Theorems 5.3–5.7):
+From `main.tex` (`arXiv:2304.14748v1`, Subsection 5.2, auxiliary
+estimates for Theorems 5.4–5.8):
 * `infoComplexity_le_of_rpow_trace`, `expKorobovWorstAll_nor_le_abs`,
   `expKorobov_nWorstAll_gt_half_card_of_finset`, `expKorobov_box_upper_bound`.
 -/

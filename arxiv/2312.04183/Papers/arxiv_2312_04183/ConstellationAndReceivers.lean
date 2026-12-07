@@ -62,12 +62,12 @@ Amin Radbord, Italo Atzeni, and Antti Tölli, *"Enhanced Uplink Data Detection f
 
 ## Source correspondence
 
-* Section II-B, Eqs. `\eqref{eq:y}`, `\eqref{eq:r}`, `\eqref{eq:x_hat}`, `\eqref{eq:V_MRC}`,
-  `\eqref{eq:V_ZF}`, `\eqref{eq:V_MMSE}` (`\label{sec:SM_B}`):
+* Section II-B, Eqs. (8), (9), (10), (11),
+  (12), (13):
   `qam16Point`, `qam16Constellation`, `avgEnergy_qam16Constellation`, `receivedDataVec`,
   `quantizedDataVec`, `softEstimatedVec`, `softEstimatedUE`, `mrcReceiver`, `zfReceiver`,
   `mmseReceiver`.
-* Section II & II-A (`\label{sec:Sys}`, `\label{sec:SM_A}`) and Section III-A (`\label{sec:Ex_A}`):
+* Section II & II-A and Section III-A:
   `qam16Shell1`, `qam16Shell2`, `qam16Shell3`, `channelLaw`, `pilotNoiseLaw`, `dataNoiseLaw`,
   `channelNoiseLaw`, `map_channelBlockSqrt_properComplexGaussianMeasure`,
   `map_coord_properComplexGaussianMeasure_one`, `map_pair_coord_properComplexGaussianMeasure_one`.

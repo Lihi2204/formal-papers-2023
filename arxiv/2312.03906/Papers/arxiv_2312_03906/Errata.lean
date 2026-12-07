@@ -614,7 +614,7 @@ private lemma suffixSumA_abDist_two :
 (`sections/preliminaries.tex:62–74`, `sections/correlation_decay.tex:45–52`):
 on `⊥ : SimpleGraph (Fin 2)` with `N = 6`, `α = 1/3`, `M = 4`, `A = 2`, there exists `y`
 strictly positive on `[0, 4]^{j+1}` satisfying every condition of `IsFeasibleMarginalDist`
-(and all equations of Definition `\label{feasible marginal distribution}`), yet failing
+(and all equations of Definition 1), yet failing
 `IsPrefixAlphaInvariant` and giving `suffixSumA 4 6 2 y 3 ⟨0, _⟩ ![0] = 7/8 ≠ 15/16 =
 suffixSumA 4 6 2 y 3 ⟨0, _⟩ ![2]`. -/
 theorem abSame_counterexample_without_alphaInvariance :

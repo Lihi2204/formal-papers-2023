@@ -40,11 +40,10 @@ Colourings of Sparse Graphs* (`arXiv:2303.15367v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `HuPi23.tex` (`arXiv:2303.15367v1`), Section 3.4
-(`\label{sec:constructions}`, L880-901):
-- `\label{prop:k-lift}` (L886-889, citing Bonamy-Bousquet-Perarnau 2021):
+Corresponds to `HuPi23.tex` (`arXiv:2303.15367v1`), Section 3.4 (L880-901):
+- Proposition 3.10 (L886-889, citing Bonamy-Bousquet-Perarnau 2021):
   `exists_regular_highGirth_frozen_coloring`.
-- `\label{prop:frozen}` (L891-901): `exists_regular_highGirth_linear_frozen_whp`,
+- Proposition 3.11 (L891-901): `exists_regular_highGirth_linear_frozen_whp`,
   `exists_regular_highGirth_linear_frozen_card_ratio`,
   `exists_regular_highGirth_linear_frozen_tendsto`.
 -/
@@ -401,7 +400,7 @@ private lemma map_evalWord_ne_one {m g : ℕ} {L : List (ℕ × Bool)}
 
 end SL2PingPong
 
-/-! ### Group-Lift of `K_{d+1}` and Proposition `prop:k-lift` -/
+/-! ### Group-Lift of `K_{d+1}` and Proposition 3.10 -/
 
 section KLift
 
@@ -948,7 +947,7 @@ private lemma exists_remainder_graph {n₀ d g : ℕ} (hd : 3 ≤ d) (hn₀ : 1 
 
 end RemainderGadgets
 
-/-! ### Disjoint Unions, Exact Binomial Counting, and Proposition `prop:frozen` -/
+/-! ### Disjoint Unions, Exact Binomial Counting, and Proposition 3.11 -/
 
 section DisjointUnionAndFreezing
 

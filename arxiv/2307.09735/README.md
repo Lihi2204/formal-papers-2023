@@ -1,5 +1,7 @@
 # Reduction of the Secret Key Length in the Perfect Cipher by Data Compression and Randomisation (`arXiv:2307.09735v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Reduction of the secret key length in the perfect cipher by data compression and randomisation*

@@ -50,21 +50,23 @@ viscoelastic contact mechanics on connected bounded Lipschitz domains $\Omega \s
 ## Source correspondence
 
 Formalizes `main.tex` (`arXiv:2309.04356v1`), Section 2 and `(3.8)`:
-- , : `StressSpace`, `inner_stressSpace_eq_setIntegral`,
-  `inner_stressSpace_eq_setIntegral_sum`, `norm_stressSpace_sq_eq_setIntegral`, `symmStrainQ`,
-  `toMatrix_symmStrainQ_ae`, `norm_symmStrainQ`.
-- , , : `ClampedDisplacementSpace`, `equivMixedDirichlet`,
-  `strainIsometry`, `strainOp`, `inner_eq_inner_strainOp`, `norm_strainOp`.
-- : `displacementValueOp`, `boundaryTraceOp`, `partialTraceOp`,
+- Section 2 (unnumbered definition of $Q$ and symmetric strain $\boldsymbol{\varepsilon}$), `(2.4)`:
+  `StressSpace`, `inner_stressSpace_eq_setIntegral`, `inner_stressSpace_eq_setIntegral_sum`,
+  `norm_stressSpace_sq_eq_setIntegral`, `symmStrainQ`, `toMatrix_symmStrainQ_ae`,
+  `norm_symmStrainQ`.
+- Section 2 (unnumbered definition of $V$), `(2.4)`, `(2.5)`: `ClampedDisplacementSpace`,
+  `equivMixedDirichlet`, `strainIsometry`, `strainOp`, `inner_eq_inner_strainOp`, `norm_strainOp`.
+- Section 2, `(2.6)` (Sobolev trace inequality and boundary, normal, and tangential trace
+  definitions): `displacementValueOp`, `boundaryTraceOp`, `partialTraceOp`,
   `exists_boundaryTraceOp_norm_le`, `domainOutwardNormal`, `normalTraceOp`, `tangentialTraceOp`,
   `norm_normalTraceOp_le_boundaryTraceOp`.
-- , : `strainLeftInverseOp`, `strainLeftInverseOp_strainOp`,
-  `norm_strainLeftInverseOp_le`, `exists_strain_leftInverse`,
+- Section 2, Lemma 2.5 (and its unnumbered left-inverse display): `strainLeftInverseOp`,
+  `strainLeftInverseOp_strainOp`, `norm_strainLeftInverseOp_le`, `exists_strain_leftInverse`,
   `mem_range_strainOp_iff_forall_inner_eq_zero`.
-- , : `fourthOrderTensorSubmodule`, `FourthOrderTensorSpace`,
-  `fourthOrderEntry`, `norm_fourthOrderTensorSpace_eq_ciSup`,
-  `norm_fourthOrderTensorSpace_eq_sup'`, `applyFourthOrderTensor`,
-  `inner_applyFourthOrderTensor_symm`, `IsUniformlyEllipticTensor`,
+- Section 2 (unnumbered definition and norm of $\mathbf{Q}_\infty$) and Section 3, `(3.8)`:
+  `fourthOrderTensorSubmodule`, `FourthOrderTensorSpace`, `fourthOrderEntry`,
+  `norm_fourthOrderTensorSpace_eq_ciSup`, `norm_fourthOrderTensorSpace_eq_sup'`,
+  `applyFourthOrderTensor`, `inner_applyFourthOrderTensor_symm`, `IsUniformlyEllipticTensor`,
   `mul_norm_sq_le_inner_applyFourthOrderTensor`, `scalarFourthOrderTensor`.
 
 ## Formalization Notes

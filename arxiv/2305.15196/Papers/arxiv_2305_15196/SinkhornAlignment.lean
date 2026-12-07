@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joonhun Lee, Myeongho Jeon, Myungjoo Kang,
-   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v1),
+   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v3),
    https://arxiv.org/abs/2305.15196. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2305_15196.Lipschitz
 This module formalizes the entropic regularized quadratic Wasserstein-2 cost, the debiased
 Sinkhorn divergence, the dual/pullback intermediate steps of Appendix B.2, and the main stack-wise
 Sinkhorn alignment upper bound from Joonhun Lee, Myeongho Jeon, Myungjoo Kang, and Kyunghyun Park,
-*Feature-aligned N-BEATS with Sinkhorn divergence* (`arXiv:2305.15196v1`), Sections 3.1–3.2 and
+*Feature-aligned N-BEATS with Sinkhorn divergence* (`arXiv:2305.15196v3`), Sections 3.1–3.2 and
 Appendix B.2.
 
 All optimal transport functionals are stated directly on canonical `TauCeti.entropicTransportCost`,
@@ -65,7 +65,7 @@ contraction and pullback invariance API of
 
 ## Source correspondence
 
-From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
+From `iclr2024_final.tex` (`arXiv:2305.15196v3`):
 * Eq. (3.3) (lines 221–224): `stackwiseDivergenceRegularizer`.
 * Eq. (3.4) (lines 236–239): `quadTransportCost`, `quadEntropicWasserstein`,
   `entropicTransportCost_quadTransportCost_ne_top`.

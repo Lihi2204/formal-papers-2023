@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 # Average-Model Preservation and One-Round Expected Smoothness Descent
 
 Multi-gossip client-average preservation (`x̄^{t+1} = z̄^t`) and the repaired one-round expected
-smoothness descent inequality on `f(x̄^t)` for `DFedSAM-MGS` in `arXiv:2302.04083v1` (*Improving
+smoothness descent inequality on `f(x̄^t)` for `DFedSAM-MGS` in `arXiv:2302.04083v2` (*Improving
 the Model Consistency of Decentralized Federated Learning*).
 
 ## Main declarations
@@ -31,7 +31,7 @@ the Model Consistency of Decentralized Federated Learning*).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2302.04083v1`):
+From `main.tex` (`arXiv:2302.04083v2`):
 
 * Average-model preservation and one-round smoothness
   descent (`main.tex:1001-1058, 1131-1190`): `avgModel_dfedSAMMGSRun_succ`,
@@ -39,7 +39,7 @@ From `main.tex` (`arXiv:2302.04083v1`):
 
 ## Formalization notes
 
-In `arXiv:2302.04083v1`, `main.tex:1037-1038, 1169-1170` drop the consensus error `‖x^t(i) - x̄^t‖`
+In `arXiv:2302.04083v2`, `main.tex:1037-1038, 1169-1170` drop the consensus error `‖x^t(i) - x̄^t‖`
 from the linear drift term and `main.tex:1045-1050, 1177-1182` omit a factor of `K` in
 Cauchy-Schwarz on the quadratic smoothness term. Here `expectedGlobalObj_succ_le` retains all
 consensus-drift and quadratic `K`-factors under samplewise `L`-smoothness and single-point bounded

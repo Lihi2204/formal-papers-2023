@@ -28,15 +28,16 @@ under standard Lean axioms.
   `opSpectrum_eq_zero_union_pointSpectrum`, `norm_or_neg_norm_hasEigenvalue`,
   `iSup_eigenspaces_topologicalClosure_eq_top`, and `exists_hilbertBasis_eigenvectors`.
 * **Hilbert–Schmidt & Markov**: `IsHilbertSchmidtOp`, `isCompactOperator_of_isHilbertSchmidt`,
-  `sq_hilbertSchmidtNorm_eq_tsum_finrank_mul_sq`, `IsHilbertSchmidtMarkov`,
-  `eigenspace_one_eq_span_piVec`, `not_hasEigenvalue_neg_one`, `norm_pow_sub_sum_proj_le`,
-  `tvNorm_pow_sub_sum_proj_le`, two-case asymptotics, and `HilbertBasis` interfaces.
-## Source & errata
+  `sq_hilbertSchmidtNorm_eq_tsum_finrank_mul_sq`, `isAperiodic_iff_exists_finset_gcd`,
+  `IsHilbertSchmidtMarkov`, `eigenspace_one_eq_span_piVec`, `not_hasEigenvalue_neg_one`,
+  `norm_pow_sub_sum_proj_le`, `tvNorm_pow_sub_sum_proj_le`, two-case asymptotics, and
+  `HilbertBasis` interfaces.
+## Source correspondence & Formalization Notes
 `Error_term.tex` Section 2.2 & 3. Refutes spectral part (5)
 at `μ = 0` (`spectralTheorem_part5_zero_counterexample`) and `< ‖μ‖_π` in `thm:main_thm_spec`
 (`main_thm_spec_strict_bound_counterexample`).
 -/
-@[expose] public section
+public section
 namespace Papers.arxiv_2308_02232
 open Filter Function Module.End
 open scoped BigOperators ComplexConjugate ENNReal InnerProductSpace NNReal Topology
@@ -45,7 +46,7 @@ noncomputable section
 section SpectrumPartition
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℂ X]
 /-- The spectrum `σ(T)` of a bounded linear operator `T` on a complex Hilbert space. -/
-def opSpectrum (T : X →L[ℂ] X) : Set ℂ := spectrum ℂ T
+@[expose] def opSpectrum (T : X →L[ℂ] X) : Set ℂ := spectrum ℂ T
 theorem opSpectrum_def (T : X →L[ℂ] X) : opSpectrum T = spectrum ℂ T := rfl
 @[simp, grind =] theorem mem_opSpectrum_iff_spectrum {T : X →L[ℂ] X} {μ : ℂ} :
     μ ∈ opSpectrum T ↔ μ ∈ spectrum ℂ T := Iff.rfl
@@ -54,14 +55,14 @@ theorem mem_opSpectrum_iff [CompleteSpace X] {T : X →L[ℂ] X} {μ : ℂ} :
   rw [opSpectrum_def, spectrum.mem_iff, Algebra.algebraMap_eq_smul_one,
     ContinuousLinearMap.isUnit_iff_bijective]
 /-- The point spectrum `σ_p(T)`: spectral scalars `μ` with `ker (μ I - T) ≠ ⊥`. -/
-def pointSpectrum (T : X →L[ℂ] X) : Set ℂ :=
+@[expose] def pointSpectrum (T : X →L[ℂ] X) : Set ℂ :=
   {μ | μ ∈ opSpectrum T ∧ (μ • (1 : X →L[ℂ] X) - T).ker ≠ ⊥}
 theorem pointSpectrum_def (T : X →L[ℂ] X) :
     pointSpectrum T = {μ | μ ∈ opSpectrum T ∧ (μ • (1 : X →L[ℂ] X) - T).ker ≠ ⊥} := rfl
 @[simp, grind =] theorem mem_pointSpectrum_iff {T : X →L[ℂ] X} {μ : ℂ} :
     μ ∈ pointSpectrum T ↔ μ ∈ opSpectrum T ∧ (μ • (1 : X →L[ℂ] X) - T).ker ≠ ⊥ := Iff.rfl
 /-- The continuous spectrum `σ_c(T)`: `μ ∈ σ(T)` with `ker (μ I - T) = ⊥` and dense range. -/
-def continuousSpectrum (T : X →L[ℂ] X) : Set ℂ :=
+@[expose] def continuousSpectrum (T : X →L[ℂ] X) : Set ℂ :=
   {μ | μ ∈ opSpectrum T ∧ (μ • (1 : X →L[ℂ] X) - T).ker = ⊥ ∧
     (μ • (1 : X →L[ℂ] X) - T).range.topologicalClosure = ⊤}
 theorem continuousSpectrum_def (T : X →L[ℂ] X) : continuousSpectrum T =
@@ -71,7 +72,7 @@ theorem continuousSpectrum_def (T : X →L[ℂ] X) : continuousSpectrum T =
     μ ∈ continuousSpectrum T ↔ μ ∈ opSpectrum T ∧ (μ • (1 : X →L[ℂ] X) - T).ker = ⊥ ∧
       (μ • (1 : X →L[ℂ] X) - T).range.topologicalClosure = ⊤ := Iff.rfl
 /-- The residual spectrum `σ_r(T)`: `μ ∈ σ(T)` with `ker (μ I - T) = ⊥` and non-dense range. -/
-def residualSpectrum (T : X →L[ℂ] X) : Set ℂ :=
+@[expose] def residualSpectrum (T : X →L[ℂ] X) : Set ℂ :=
   {μ | μ ∈ opSpectrum T ∧ (μ • (1 : X →L[ℂ] X) - T).ker = ⊥ ∧
     (μ • (1 : X →L[ℂ] X) - T).range.topologicalClosure ≠ ⊤}
 theorem residualSpectrum_def (T : X →L[ℂ] X) : residualSpectrum T =
@@ -260,7 +261,7 @@ end SpectralTheorem
 section HilbertSchmidt
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℂ X]
 /-- A bounded operator `T` on a Hilbert space is Hilbert–Schmidt if `∑' i, ‖T (b i)‖ₑ ^ 2 < ∞`. -/
-def IsHilbertSchmidtOp (T : X →L[ℂ] X) : Prop :=
+@[expose] def IsHilbertSchmidtOp (T : X →L[ℂ] X) : Prop :=
   ∃ (s : Set X) (b : HilbertBasis s ℂ X), T.hilbertSchmidtEnergy b ≠ ⊤
 theorem isHilbertSchmidtOp_def (T : X →L[ℂ] X) : IsHilbertSchmidtOp T =
     ∃ (s : Set X) (b : HilbertBasis s ℂ X), T.hilbertSchmidtEnergy b ≠ ⊤ := rfl
@@ -413,19 +414,61 @@ theorem sq_hilbertSchmidtNorm_eq_tsum_finrank_mul_sq {ι : Type*} {T : X →L[�
   exact ⟨hsum_g, by
     rw [T.sq_hilbertSchmidtNorm b, henergy_eq, tsum_congr hg_enn,
       ← ENNReal.ofReal_tsum_of_nonneg hg_nn hsum_g, ENNReal.toReal_ofReal (tsum_nonneg hg_nn)]⟩
+/-- `IsAperiodic P` is equivalent to every state `i` admitting a finite set of return times
+`S ⊆ {n ≥ 1 | P^n(i, i) > 0}` with `gcd S = 1`. -/
+theorem isAperiodic_iff_exists_finset_gcd {I : Type*} (P : I → I → ℝ) :
+    IsAperiodic P ↔
+      ∀ i : I, ∃ S : Finset ℕ, (∀ n ∈ S, 0 < n ∧ 0 < markovPow P n i i) ∧ S.gcd id = 1 := by
+  classical
+  constructor
+  · intro h i
+    have hne : ∃ n : ℕ, 0 < n ∧ 0 < markovPow P n i i := by
+      by_contra hnone; push Not at hnone
+      exact absurd (h i 0 fun n hn hpos ↦ absurd hpos (hnone n hn).not_gt) (by decide)
+    obtain ⟨n₀, hn₀_pos, hn₀_pow⟩ := hne
+    let P_g : ℕ → Prop := fun g ↦
+      0 < g ∧ ∃ S : Finset ℕ, (∀ n ∈ S, 0 < n ∧ 0 < markovPow P n i i) ∧ S.gcd id = g
+    have hex : ∃ g, P_g g :=
+      ⟨n₀, hn₀_pos, {n₀}, fun n hn ↦ by
+        rw [Finset.mem_singleton.1 hn]; exact ⟨hn₀_pos, hn₀_pow⟩, by simp⟩
+    let g := Nat.find hex
+    have hspec := Nat.find_spec hex
+    change 0 < g ∧ ∃ S : Finset ℕ,
+      (∀ n ∈ S, 0 < n ∧ 0 < markovPow P n i i) ∧ S.gcd id = g at hspec
+    obtain ⟨hg_pos, S, hS, hS_gcd⟩ := hspec
+    have hg_dvd : ∀ n : ℕ, 0 < n → 0 < markovPow P n i i → g ∣ n := by
+      intro n hn hpos
+      let S' := insert n S
+      have hS' : ∀ m ∈ S', 0 < m ∧ 0 < markovPow P m i i := fun m hm ↦ by
+        rcases Finset.mem_insert.1 hm with rfl | hmS
+        · exact ⟨hn, hpos⟩
+        · exact hS m hmS
+      have hgcd' : S'.gcd id = Nat.gcd n g := by rw [Finset.gcd_insert, id_eq, hS_gcd]; rfl
+      have hpos' : 0 < S'.gcd id := by rw [hgcd']; exact Nat.gcd_pos_of_pos_left g hn
+      have hle : g ≤ S'.gcd id := Nat.find_min' hex ⟨hpos', S', hS', rfl⟩
+      have hdvd : S'.gcd id ∣ g := by rw [hgcd']; exact Nat.gcd_dvd_right n g
+      have heq : Nat.gcd n g = g :=
+        hgcd'.symm.trans (le_antisymm (Nat.le_of_dvd hg_pos hdvd) hle)
+      exact Nat.gcd_eq_right_iff_dvd.1 heq
+    exact ⟨S, hS, hS_gcd.trans (h i g hg_dvd)⟩
+  · intro h i d hd
+    obtain ⟨S, hS, hgcd⟩ := h i
+    have hd_dvd : d ∣ S.gcd id := Finset.dvd_gcd fun n hn ↦ hd n (hS n hn).1 (hS n hn).2
+    rw [hgcd] at hd_dvd
+    exact Nat.dvd_one.mp hd_dvd
 /-- A reversible, irreducible, aperiodic Markov chain `P` is Hilbert–Schmidt if `markovOp`
 is a Hilbert–Schmidt operator on `WeightedL2 hπ`. -/
-def IsHilbertSchmidtMarkov {I : Type*} {π : I → ℝ} (hπ : ∀ i, 0 < π i)
+@[expose] def IsHilbertSchmidtMarkov {I : Type*} {π : I → ℝ} (hπ : ∀ i, 0 < π i)
     (P : I → I → ℝ) (hP : IsMarkovMatrix P) (hrev : IsReversible P π) : Prop :=
-  IsIrreducible P ∧ IsAperiodicDiag P ∧ IsHilbertSchmidtOp (markovOp hπ hP hrev)
+  IsIrreducible P ∧ IsAperiodic P ∧ IsHilbertSchmidtOp (markovOp hπ hP hrev)
 theorem isHilbertSchmidtMarkov_def {I : Type*} {π : I → ℝ} (hπ : ∀ i, 0 < π i)
     (P : I → I → ℝ) (hP : IsMarkovMatrix P) (hrev : IsReversible P π) :
     IsHilbertSchmidtMarkov hπ P hP hrev =
-      (IsIrreducible P ∧ IsAperiodicDiag P ∧ IsHilbertSchmidtOp (markovOp hπ hP hrev)) := rfl
+      (IsIrreducible P ∧ IsAperiodic P ∧ IsHilbertSchmidtOp (markovOp hπ hP hrev)) := rfl
 @[simp, grind =] theorem isHilbertSchmidtMarkov_iff {I : Type*} {π : I → ℝ} (hπ : ∀ i, 0 < π i)
     (P : I → I → ℝ) (hP : IsMarkovMatrix P) (hrev : IsReversible P π) :
     IsHilbertSchmidtMarkov hπ P hP hrev ↔
-      IsIrreducible P ∧ IsAperiodicDiag P ∧ IsHilbertSchmidtOp (markovOp hπ hP hrev) := Iff.rfl
+      IsIrreducible P ∧ IsAperiodic P ∧ IsHilbertSchmidtOp (markovOp hπ hP hrev) := Iff.rfl
 end HilbertSchmidt
 /-! ### Section 4: Markov Chain Spectral Expansion and Convergence Rate -/
 section MarkovSpectral
@@ -583,28 +626,49 @@ theorem eigenspace_one_eq_span_piVec (hπ_one : HasSum π 1) (hP : IsMarkovMatri
       change v i = phiEquiv hπ v i₀ * (π i : ℂ); rw [← hi]
       field_simp [Complex.ofReal_ne_zero.2 (hπ i).ne']]
     exact Submodule.mem_span_singleton.2 ⟨c, rfl⟩
-/-- Under diagonal aperiodicity (`∀ i, 0 < P i i`), `-1` is not an eigenvalue of `markovOp`. -/
+/-- Under general aperiodicity (`IsAperiodic P`), `-1` is not an eigenvalue of `markovOp`. -/
 theorem not_hasEigenvalue_neg_one (hP : IsMarkovMatrix P) (hrev : IsReversible P π)
-    (haper : IsAperiodicDiag P) :
+    (haper : IsAperiodic P) :
     ¬ HasEigenvalue (markovOp hπ hP hrev : Module.End ℂ (WeightedL2 hπ)) (-1) := by
   intro hev; obtain ⟨v, hv_mem, hv_ne⟩ := hev.exists_hasEigenvector
   rw [mem_eigenspace_iff, ContinuousLinearMap.coe_coe, neg_one_smul] at hv_mem
-  have hdf := dirichlet_form_markovOp hπ hP hrev v 1
+  obtain ⟨i₀, hi₀⟩ : ∃ i₀ : I, v i₀ ≠ 0 := by
+    by_contra h; push Not at h
+    exact hv_ne (WeightedL2.ext_apply fun i ↦ by rw [h i, WeightedL2.zero_apply])
+  obtain ⟨n, hn_pos, hn_pow, hn_ndvd⟩ :
+      ∃ n : ℕ, 0 < n ∧ 0 < markovPow P n i₀ i₀ ∧ ¬ (2 ∣ n) := by
+    by_contra h; push Not at h; exact absurd (haper i₀ 2 h) (by decide)
+  have hpow_eig : (markovOp hπ hP hrev ^ n) v = -v := by
+    have hpow : ∀ m : ℕ, (markovOp hπ hP hrev ^ m) v = ((-1 : ℂ) ^ m) • v := fun m ↦ by
+      induction m with
+      | zero => simp
+      | succ m ih =>
+        rw [pow_succ']; change markovOp hπ hP hrev ((markovOp hπ hP hrev ^ m) v) = _
+        rw [ih, map_smul, hv_mem, smul_neg, ← neg_smul, pow_succ, mul_neg_one]
+    have hodd : Odd n := Nat.not_even_iff_odd.1 fun he ↦ hn_ndvd (even_iff_two_dvd.1 he)
+    rw [hpow n, hodd.neg_one_pow, neg_one_smul]
+  let hPn := markovPow_isMarkovMatrix hP n
+  let hrev_n := markovPow_isReversible hP hrev n
+  have hpow_op : markovOp hπ hPn hrev_n v = -v := by
+    rw [← hpow_eig]
+    exact WeightedL2.ext_apply fun j ↦ by
+      rw [markovOp_apply hπ hPn hrev_n, markovOp_pow_apply hπ hP hrev]
+  have hdf := dirichlet_form_markovOp hπ hPn hrev_n v 1
   have hre : Complex.re ⟪v, v⟫_ℂ = ‖v‖ ^ 2 := by
     rw [inner_self_eq_norm_sq_to_K, ← map_pow, Complex.coe_algebraMap, Complex.ofReal_re]
   rw [show (1 + (1 : ℝ) ^ 2) * ‖v‖ ^ 2 +
-    2 * (1 : ℝ) * Complex.re ⟪v, markovOp hπ hP hrev v⟫_ℂ = 0 by
-      rw [hv_mem, inner_neg_right, Complex.neg_re, hre]; ring] at hdf
-  have hnn : ∀ q : I × I, 0 ≤ π q.1 * P q.1 q.2 *
+    2 * (1 : ℝ) * Complex.re ⟪v, markovOp hπ hPn hrev_n v⟫_ℂ = 0 by
+      rw [hpow_op, inner_neg_right, Complex.neg_re, hre]; ring] at hdf
+  have hnn : ∀ q : I × I, 0 ≤ π q.1 * markovPow P n q.1 q.2 *
       ‖phiEquiv hπ v q.1 + (1 : ℂ) * phiEquiv hπ v q.2‖ ^ 2 := fun q ↦
-    mul_nonneg (mul_nonneg (hπ q.1).le (hP.nonneg q.1 q.2)) (sq_nonneg _)
-  apply hv_ne; apply WeightedL2.ext_apply; intro i
-  rcases mul_eq_zero.1 (le_antisymm ((hdf.1.le_tsum (i, i) fun q _ ↦ hnn q).trans_eq hdf.2)
-      (hnn (i, i))) with h0 | h0
-  · exact absurd h0 (mul_pos (hπ i) (haper i)).ne'
+    mul_nonneg (mul_nonneg (hπ q.1).le (hPn.nonneg q.1 q.2)) (sq_nonneg _)
+  apply hi₀
+  rcases mul_eq_zero.1 (le_antisymm ((hdf.1.le_tsum (i₀, i₀) fun q _ ↦ hnn q).trans_eq hdf.2)
+      (hnn (i₀, i₀))) with h0 | h0
+  · exact absurd h0 (mul_pos (hπ i₀) hn_pow).ne'
   · rw [Complex.ofReal_one, one_mul, sq_eq_zero_iff, norm_eq_zero, ← two_smul ℂ,
       smul_eq_zero, or_iff_right two_ne_zero, phiEquiv_apply, div_eq_zero_iff] at h0
-    rw [WeightedL2.zero_apply]; exact h0.resolve_right (Complex.ofReal_ne_zero.2 (hπ i).ne')
+    exact h0.resolve_right (Complex.ofReal_ne_zero.2 (hπ i₀).ne')
 /-- The orthogonal projection onto the `1`-eigenspace is `μ ↦ (dotOne hπ μ) • piVec`. -/
 theorem proj_eigenspace_one_eq (hπ_one : HasSum π 1) (hP : IsMarkovMatrix P)
     (hrev : IsReversible P π) (hirr : IsIrreducible P) (μ : WeightedL2 hπ) :
@@ -1167,7 +1231,7 @@ theorem main_thm_spec_strict_bound_counterexample :
       ∃ (π : ℕ → ℝ) (hπ : ∀ i, 0 < π i) (_ : HasSum π 1) (P : ℕ → ℕ → ℝ)
         (hP : IsMarkovMatrix P) (hrev : IsReversible P π) (μ : WeightedL2 hπ),
         let P_op := markovOp hπ hP hrev
-        IsIrreducible P ∧ IsAperiodicDiag P ∧ IsCompactOperator P_op ∧
+        IsIrreducible P ∧ IsAperiodic P ∧ IsCompactOperator P_op ∧
         (∀ ν : ℂ, HasEigenvalue (P_op : Module.End ℂ (WeightedL2 hπ)) ν ↔
           ν = 1 ∨ ν = (1 / 3 : ℂ) ∨ ν = 0) ∧
         μ ≠ 0 ∧ ‖μ‖ = 1 ∧ dotOne hπ μ = 0 ∧
@@ -1177,7 +1241,7 @@ theorem main_thm_spec_strict_bound_counterexample :
   refine ⟨fun hπ ↦ by simp, cePi, cePi_pos, cePi_hasSum, ceMatrix, ceMatrix_isMarkovMatrix,
     ceMatrix_isReversible, ceSignedVec,
     (fun x y ↦ ⟨1, Nat.one_pos, by rw [markovPow_one]; exact ceMatrix_pos x y⟩),
-    (fun x ↦ ceMatrix_pos x x), by
+    IsAperiodicDiag.isAperiodic (fun x ↦ ceMatrix_pos x x), by
       rw [ceMarkovOp_eq_rankTwo]
       exact (isCompact_rankOne_self _).add ((isCompact_rankOne_self _).smul _),
     ceMarkovOp_hasEigenvalue_iff, fun h ↦ by

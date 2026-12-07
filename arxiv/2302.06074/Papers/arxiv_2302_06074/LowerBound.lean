@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v3, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,11 +21,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Information-Theoretic Synthesis Lower Bound (`arXiv:2302.06074v1`, Lemma 6, Remarks 1–2)
+# Information-Theoretic Synthesis Lower Bound (`arXiv:2302.06074v3`, Lemma 6, Remarks 1–2)
 
 This module formalizes Definition 5 (`main.tex:247-249`), Lemma 6 (`main.tex:253-275`, originally
 Shende–Prasad–Markov–Hayes 2003), and Remarks 1–2 (`main.tex:94-99, 277-279`) of Xian Wu and
-Lvzhou Li, *Asymptotically Optimal Synthesis of Reversible Circuits* (`arXiv:2302.06074v1`).
+Lvzhou Li, *Asymptotically Optimal Synthesis of Reversible Circuits* (`arXiv:2302.06074v3`).
 
 ## Main definitions
 

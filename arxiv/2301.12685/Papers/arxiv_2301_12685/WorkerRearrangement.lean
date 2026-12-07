@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Bijoy Das, Aditya Ramamoorthy,
    David J. Love, Christopher G. Brinton, "Distributed Matrix Computations with Low-weight
-   Encodings", arXiv:2301.12685 (v1), https://arxiv.org/abs/2301.12685v1. Original paper copyright
+   Encodings", arXiv:2301.12685 (v3), https://arxiv.org/abs/2301.12685v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ the incremental `A`-block decomposition, Lemma 1, Equation
 `\label{eq:provehall}`, and the concrete worker-subset counterexamples on `n = 27` and `n = 35` for
 Appendix B Claims 3, 4, and 5(a) from Anindya Bijoy Das, Aditya Ramamoorthy, David J. Love, and
 Christopher G. Brinton, *"Distributed Matrix Computations with Low-weight Encodings"*
-(`arXiv:2301.12685v1`), proved under standard Lean axioms.
+(`arXiv:2301.12685v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -61,13 +61,13 @@ Christopher G. Brinton, *"Distributed Matrix Computations with Low-weight Encodi
 
 ## Formalization Notes
 
-* Claim 3 (`\label{cl:cover}`, `appendix_new.tex`, lines 62--68, `arXiv:2301.12685v1`) omits
+* Claim 3 (`\label{cl:cover}`, `appendix_new.tex`, lines 62--68, `arXiv:2301.12685v3`) omits
   `\tilde{\delta}_j ≤ k_B` for `1 ≤ j ≤ k_A - ω_A`: on `(6, 4, 3, 2, 2)`, `W = Finset.univ \
   {2, 4, 5}` (`W.card = 24`) has `rearrangedDelta 6 4 3 W 1 = 5 > 4 = rhoSeq ... 1`
   (`¬ CoversItself`), yet `W.card ≤ (W.biUnion ...).card`
   (`claim_cover_worker_counterexample_n27`).
 * Claims 4 and 5(a) (`\label{cl:excess}` and `\label{cl:difference}`, `appendix_new.tex`, lines
-  83--93 and 103--115, `arXiv:2301.12685v1`) omit `\alpha ≤ k_A - \omega_A + 1` when asserting
+  83--93 and 103--115, `arXiv:2301.12685v3`) omit `\alpha ≤ k_A - \omega_A + 1` when asserting
   `CoversDisjoint` for `\calU_{\alpha - 1}`: on `(6, 5, 5, 4, 2)` (`n = 35`), `W = Finset.univ \
   (workerClass 6 5 5 5 ∪ {34})` (`W.card = 29 ≤ 30`) has `rearrangedDelta = ![6, 6, 6, 6, 5, 0]`
   (`\alpha = 4 > 3`, `\kappa = 5 > 2`, tail sum `11 ≤ 11`), refuting `CoversDisjoint` for

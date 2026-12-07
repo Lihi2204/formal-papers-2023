@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dinesh Krishnamoorthy, "An Improved Data
    Augmentation Scheme for Model Predictive Control Policy Approximation", arXiv:2303.05607
-   (v1), https://arxiv.org/abs/2303.05607v1, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
+   (v2), https://arxiv.org/abs/2303.05607v2, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 Formalization of Theorem 3 (`thm:MaxD2`, `Eq:Errorbound`), empirical least-squares M-estimation
 consistency (`Eq:LSE`), path-following chaining, and active-set preservation remarks from Section
-II.C of `arXiv:2303.05607v1`:
+II.C of `arXiv:2303.05607v2`:
 
 1. **Uniform accuracy bound (`thm:MaxD2`, `Eq:Errorbound`)**:
    - Deterministic sublevel bound `predictorCorrector_sublevel_error_bound` independent of `‖Δp‖`
@@ -53,7 +53,7 @@ II.C of `arXiv:2303.05607v1`:
 
 ## Source correspondence
 
-Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v1`,
+Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v2`,
 lines 431–459):
 - `\label{thm:MaxD2}`, `\label{Eq:LSE}`:
   `predictorCorrector_sublevel_error_bound`, `localKKTRadius_le_mul_eps`,
@@ -66,7 +66,7 @@ lines 431–459):
 ## Formalization notes
 
 See `Papers/arxiv_2303_05607/README.md` (`## Formalization Notes`) for mathematical notes on
-statement conditions in `arXiv:2303.05607v1`.
+statement conditions in `arXiv:2303.05607v2`.
 -/
 
 public section

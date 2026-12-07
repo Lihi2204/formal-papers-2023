@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Dmitrii A. Serkov, "On a construction of a partially
    non-anticipative multiselector and its applications to dynamic optimization
-   problems", arXiv:2305.00306 (v1), https://arxiv.org/abs/2305.00306.
+   problems", arXiv:2305.00306 (v2), https://arxiv.org/abs/2305.00306.
    Copyright (c) 2023 Dmitrii A. Serkov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -21,7 +21,7 @@ Foundational set-theoretic and order-theoretic definitions and basic properties 
 mappings (multifunctions) between trajectory and disturbance function spaces on a time domain,
 formalizing Section 1 and the basic partial non-anticipativity theory of Section 3 (up to and
 including Lemma 1) of Dmitrii A. Serkov, *On a construction of a partially non-anticipative
-multiselector and its applications to dynamic optimization problems* (`arXiv:2305.00306v1`).
+multiselector and its applications to dynamic optimization problems* (`arXiv:2305.00306v2`).
 
 ## Main declarations
 
@@ -166,7 +166,7 @@ multiselector and its applications to dynamic optimization problems* (`arXiv:230
 
 ## Source correspondence
 
-Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v1`):
+Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v2`):
 
 - Section 1:
   - Effective domain $\mathrm{(DOM)}[g]$: `effectiveDom`, `effectiveDom_def`, `mem_effectiveDom`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauricio Valenzuela, "Quantization of
-   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v1),
+   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v2),
    https://arxiv.org/abs/2306.03080. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Exponential Counterexample to Dirac's Conjecture
 
 Formalizes Section 3 of Mauricio Valenzuela, *Quantization of counterexamples to Dirac's
-conjecture* (`arXiv:2306.03080v1`): the Lagrangian `L = (1/2) e^y \dot x^2`, Euler–Lagrange
+conjecture* (`arXiv:2306.03080v2`): the Lagrangian `L = (1/2) e^y \dot x^2`, Euler–Lagrange
 reduction, Legendre map, total Hamiltonian equations, ineffective secondary constraint `c_{(1)}`,
 Castellani chain reduction, Dirac extended Hamiltonian gauge-away contrast `H_E = H_T + \mu_x p_x`,
 Maskawa–Nakajima gauge fixing `y - a(x) = 0`, and global gauge-fixed solution under standard Lean

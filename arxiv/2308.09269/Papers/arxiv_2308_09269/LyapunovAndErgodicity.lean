@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Yan, Moitrish Majumdar, Stefano Ruffo,
    Yuzuru Sato, Christian Beck, Rainer Klages, "Transition to anomalous dynamics in a simple
-   random map", arXiv:2308.09269 (v1), https://arxiv.org/abs/2308.09269, DOI:
+   random map", arXiv:2308.09269 (v2), https://arxiv.org/abs/2308.09269, DOI:
    https://doi.org/10.1063/5.0176310. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ import Mathlib.Tactic.Ring
 Formalization of the dynamical instability (Lyapunov exponents), Bernoulli process law, invariant
 and critical measures, cocycle/transition-kernel stationarity, strong law convergence, and centered
 Birkhoff sum ergodic characterization for the Pelikan random dynamical system on $[0, 1)$ from
-Yan et al., *Transition to anomalous dynamics in a simple random map* (`arXiv:2308.09269v1`,
+Yan et al., *Transition to anomalous dynamics in a simple random map* (`arXiv:2308.09269v2`,
 Section 2.3 and Section 2.4), under standard Lean axioms.
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Fabio V. Difonzo, "Set-Valued Analysis of
-Generalized Barycentric Coordinates and Their Geometric Properties", arXiv:2306.00710 (v1),
+Generalized Barycentric Coordinates and Their Geometric Properties", arXiv:2306.00710 (v2),
 https://arxiv.org/abs/2306.00710. Original paper copyright (c) 2023 Fabio V. Difonzo, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Convex.OpenSimplex
 
 Formalizes Section 3 (`Geometric structure of Λ(p) and Γ(p)`) of Fabio V.
 Difonzo, *Set-Valued Analysis of Generalized Barycentric Coordinates and Their Geometric
-Properties* (`arXiv:2306.00710v1`) for $V : \mathrm{Matrix}\;(\mathrm{Fin}\;d)\;(\mathrm{Fin}\;n)\;
+Properties* (`arXiv:2306.00710v2`) for $V : \mathrm{Matrix}\;(\mathrm{Fin}\;d)\;(\mathrm{Fin}\;n)\;
 \mathbb{R}$ ($d < n$, $\dim \ker [V; \mathbf{1}^\top] = n - d - 1$): circular zero sets
 $\mathcal{I}_i \pmod n$, stacked simplicial systems and four-way invertibility, extreme-point
 characterization of $\Lambda(p)$, polytopality and dimension bounds $\le n - d - 1$ for
@@ -72,7 +72,7 @@ convex-hull theorems.
 
 ## Source correspondence
 
-Source: `setValuedAnalysisBC_3.tex` (`arXiv:2306.00710v1`,
+Source: `setValuedAnalysisBC_3.tex` (`arXiv:2306.00710v2`,
 Section 3 `\label{sec:geomProp}`, lines 172–253).
 
 - `\label{prop:polytopes}` (lines 177–193): `Papers.arxiv_2306_00710.isPolytope_gbcSet`,
@@ -115,20 +115,20 @@ Section 3 `\label{sec:geomProp}`, lines 172–253).
 
 ## Formalization Notes
 
-- **Remark 3.2 (line 196, `arXiv:2306.00710v1`)**: Claims $\dim \Lambda(p) = 0$ on all of
+- **Remark 3.2 (line 196, `arXiv:2306.00710v2`)**: Claims $\dim \Lambda(p) = 0$ on all of
   $\partial P$; the facet-reducing property
   (`Papers.arxiv_2306_00710.facet_reducing_of_supporting_functional`) yields $\dim \Lambda(p) = 0$
   on affinely independent supporting faces and across $\partial P$ for planar polygons ($d = 2$)
   with distinct extreme-point columns, but the claim fails on non-simplicial facets in $d \ge 3$
   (`Papers.arxiv_2306_00710.finrank_vectorSpan_gbcSet_pyramidBaseCenter`).
-- **Lines 212 and 224–227 (`arXiv:2306.00710v1`)**: Line 212 writes $n + 1 \equiv n$ for
+- **Lines 212 and 224–227 (`arXiv:2306.00710v2`)**: Line 212 writes $n + 1 \equiv n$ for
   modulo-$n$ indexing; line 224 claims $\dim \ker [V; \mathbf{1}^\top] = n - d - 1$ alone makes
   `\label{eq:VISigma}` invertible for all $i$, refuted on `Papers.arxiv_2306_00710.pyramidMatrix`
   at $i = 4$
   (`Papers.arxiv_2306_00710.exists_not_existsUnique_isSimplicialSol_pyramidMatrix`); strict
   positivity on $Z^c$
   characterizes $p \in \mathrm{relint}\,\mathrm{conv}\{v_j : j \notin Z\}$.
-- **Theorem 3.4 (`\label{thm:LambdaConvVertices}`, lines 230–252, `arXiv:2306.00710v1`)**: Claims
+- **Theorem 3.4 (`\label{thm:LambdaConvVertices}`, lines 230–252, `arXiv:2306.00710v2`)**: Claims
   $\Lambda(p) = \mathrm{conv}\{\sigma^i(p) : i \in I(p)\}$ with $|I(p)| = n - d$ and circular
   $\sigma^i(p) \ge 0$ (abstract line 109 states $\le n - d - 1$ vertices). At $p = 0 \in
   \mathrm{int}(P)$ for `Papers.arxiv_2306_00710.pentagonMatrix`, no circular $\sigma^i(0)$ is

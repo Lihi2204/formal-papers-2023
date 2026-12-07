@@ -17,21 +17,18 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
 # Case 2 Setup and Core Reduction of Theorem 8
-  (`arXiv:2303.18003`, `\label{clm:case2_zneighbourhoodclique}`–`\label{clm:case2_htog}`)
+  (`arXiv:2303.18003`, Claims 13–16)
 
 Formalization under standard Lean axioms of Claims 13–16 of Case 2 of Theorem 8
-(`\label{clm:case2_zneighbourhoodclique}`–`\label{clm:case2_htog}`) from Yiao Ju and Shenwei
-Huang, *Near Optimal Colourability on Hereditary Graph Families* (`arXiv:2303.18003v2`,
-`main.tex` lines 499–540):
+from Yiao Ju and Shenwei Huang, *Near Optimal Colourability on Hereditary Graph Families*
+(`arXiv:2303.18003v2`, `main.tex` lines 499–540):
 
-1. **Case 2 structural setup and `Z`-neighborhood clique bound
-   (`\label{clm:case2_zneighbourhoodclique}`)**:
+1. **Case 2 structural setup and `Z`-neighborhood clique bound (Claim 13)**:
    - When `ω(B₀) ≥ n + 1` and `ω(B₁), ω(B₄) ≤ n`, `B₂ = B₃ = D₂ = D₃ = ∅`,
      `ω(V \ B₀) ≤ 6n + 2`, every `u ∈ Z` has `ω(N_{B₀}(u)) ≤ n - 1`, and the induced subgraph on
      `H = V \ (S₁ ∪ S₄ ∪ Z)` satisfies `ω(H) = ω(G)`.
 2. **Non-neighbor conflict, complete core in `B₀`, and `χ(H) = ω(H) → χ(G) = ω(G)`
-   (`\label{clm:case2_diffnonneighbour}`, `\label{clm:case2_omegaofcomplete}`,
-   `\label{clm:case2_htog}`)**:
+   (Claims 14–16)**:
    - Distinct vertices in an `(n + 2)`-clique of `B₀` missing vertices of
      `S₂ ∪ S₃ ∪ D ∪ F` force adjacency between those external non-neighbors, leaving at least
      `m - (4n - 2)` vertices in any `m`-clique of `B₀` complete to `H \ B₀` and reducing
@@ -47,17 +44,23 @@ Huang, *Near Optimal Colourability on Hereditary Graph Families* (`arXiv:2303.18
 ## Source correspondence
 
 All references are to `main.tex` (`arXiv:2303.18003v2`):
-- `\label{clm:case2_zneighbourhoodclique}` (lines 503–508): `clm_case2_zneighbourhoodclique`.
-- `\label{clm:case2_diffnonneighbour}` (lines 512–517): `clm_case2_diffnonneighbour`.
-- `\label{clm:case2_omegaofcomplete}` (lines 519–524): `clm_case2_omegaofcomplete`.
-- `\label{clm:case2_htog}` (lines 526–540): `clm_case2_htog`.
+- Claim 13 (lines 503–508): `clm_case2_zneighbourhoodclique`.
+- Claim 14 (lines 512–517): `clm_case2_diffnonneighbour`.
+- Claim 15 (lines 519–524): `clm_case2_omegaofcomplete`.
+- Claim 16 (lines 526–540): `clm_case2_htog`.
 
 ## Formalization notes
 
-None.
+- **Claim 14 (`clm_case2_diffnonneighbour`)**: The informal statement of Claim 14 in `main.tex`
+  (lines 512–514) leaves the distinctness hypothesis `b₁ ≠ b₂` implicit, as the proof uses
+  `b₁ ≠ b₂` to form the induced `P₄` and the `n`-clique `K \ {b₁, b₂}`, and Claim 15 applies
+  Claim 14 only to distinct vertices of `K`. In Lean, `clm_case2_diffnonneighbour` makes
+  `(hb : b₁ ≠ b₂)` explicit; without `b₁ ≠ b₂`, taking `a₁ = a₂` and `b₁ = b₂` with
+  `¬ G.Adj a₁ b₁` violates the conclusion `G.Adj a₁ a₁` by looplessness. This clarification has no
+  effect on Claim 15 or any downstream theorem.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_18003
 
@@ -70,7 +73,7 @@ section CaseTwoSetup
 variable {V : Type*} {G : SimpleGraph V}
 
 /-- The induced-subgraph vertex set `H = V \ (S₁ ∪ S₄ ∪ Z)` in Case 2 (`ZMod 5` indexing). -/
-def case2H (q : cycleGraph 5 ↪g G) : Set V :=
+@[expose] def case2H (q : cycleGraph 5 ↪g G) : Set V :=
   (partS q 1 ∪ partS q 4 ∪ partZ q)ᶜ
 
 lemma case2H_def (q : cycleGraph 5 ↪g G) :
@@ -239,7 +242,7 @@ theorem case2_cliqueNum_compl_partB0_le [Finite V] {n : ℕ} (hn : 1 ≤ n)
       hZ_le)
   omega
 
-/-- **Claim 13 (`\label{clm:case2_zneighbourhoodclique}`)**: In Case 2, for every `u ∈ Z`,
+/-- **Claim 13**: In Case 2, for every `u ∈ Z`,
 `ω(N_{B₀}(u)) ≤ n - 1`. -/
 theorem clm_case2_zneighbourhoodclique {n : ℕ} (hn : 1 ≤ n)
     (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
@@ -380,9 +383,10 @@ section CaseTwoCoreAndReduction
 
 variable {V : Type*} {G : SimpleGraph V}
 
-/-- **Claim 14 (`\label{clm:case2_diffnonneighbour}`)**: If `K ⊆ B₀` is an `(n + 2)`-clique,
-`a₁, a₂ ∈ S₂ ∪ S₃ ∪ D ∪ F`, and `b₁ ≠ b₂ ∈ K` satisfy `¬ G.Adj a₁ b₁` and `¬ G.Adj a₂ b₂`,
-then `G.Adj a₁ a₂`. -/
+/-- **Claim 14**: If `K ⊆ B₀` is an `(n + 2)`-clique, `a₁, a₂ ∈ S₂ ∪ S₃ ∪ D ∪ F`, and
+distinct vertices `b₁ ≠ b₂` in `K` satisfy `¬ G.Adj a₁ b₁` and `¬ G.Adj a₂ b₂`, then
+`G.Adj a₁ a₂`. (The distinctness hypothesis `b₁ ≠ b₂` is implicit in `main.tex` lines 512–514
+and required for the conclusion.) -/
 theorem clm_case2_diffnonneighbour {n : ℕ}
     (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
     (hp4k : G.IsInducedSubgraphFree (p4JoinClique n)) (q : cycleGraph 5 ↪g G)
@@ -439,7 +443,7 @@ theorem clm_case2_diffnonneighbour {n : ℕ}
   fin_cases k
   exacts [ha₁w, hK.isClique hb₂ hwK hwb₂.symm, hK.isClique hb₁ hwK hwb₁.symm, ha₂w]
 
-/-- **Claim 15 (`\label{clm:case2_omegaofcomplete}`)**: If `K ⊆ B₀` is a clique on `m` vertices
+/-- **Claim 15**: If `K ⊆ B₀` is a clique on `m` vertices
 with `4 * n - 1 ≤ m`, then at least `m - (4 * n - 2)` vertices in `K` are complete to `H \ B₀`. -/
 theorem clm_case2_omegaofcomplete [Finite V] {n m : ℕ} (hn : 1 ≤ n)
     (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
@@ -640,7 +644,7 @@ theorem not_isInducedSubgraphFree_p4JoinClique_of_nbr {n : ℕ} (hn : 2 ≤ n) (
             subst heq; simp }
   exact fun hfree ↦ hfree ⟨emb⟩
 
-/-- **Claim 16 (`\label{clm:case2_htog}`)**: In Case 2, if `χ(H) = ω(H)`, then `χ(G) = ω(G)`. -/
+/-- **Claim 16**: In Case 2, if `χ(H) = ω(H)`, then `χ(G) = ω(G)`. -/
 theorem clm_case2_htog.{u} {V : Type u} [Finite V] {G : SimpleGraph V} {n g_prev : ℕ}
     (hn : 2 ≤ n)
     (h2k2 : G.IsInducedSubgraphFree twoK2Graph)

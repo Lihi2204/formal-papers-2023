@@ -39,7 +39,7 @@ Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 7
 (lines 853–860, 1018–1034).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10876
 
@@ -65,6 +65,7 @@ inductive TDRLBinary : Type
   deriving DecidableEq
 
 /-- Function symbols of `tDRLLang` indexed by arity. -/
+@[expose]
 def TDRLFunctions : ℕ → Type
   | 0 => TDRLConst
   | 1 => TDRLUnary
@@ -73,6 +74,7 @@ def TDRLFunctions : ℕ → Type
 
 /-- First-order algebraic language `L_{tDRL}` of tense DRL-algebras (`∧, ∨, *, ⇒, G, F, H, P, ~,
 c, 0, 1`). -/
+@[expose]
 def tDRLLang : Language.{0, 0} where
   Functions := TDRLFunctions
   Relations _ := Empty
@@ -97,6 +99,7 @@ inductive TICRLBinary : Type
   deriving DecidableEq
 
 /-- Function symbols of `tICRLLang` indexed by arity. -/
+@[expose]
 def TICRLFunctions : ℕ → Type
   | 0 => TICRLConst
   | 1 => TICRLUnary
@@ -105,6 +108,7 @@ def TICRLFunctions : ℕ → Type
 
 /-- First-order algebraic language `L_{tICRL}` of tense ICRDL-algebras (`∧, ∨, *, →, G, F, H, P,
 0, 1`). -/
+@[expose]
 def tICRLLang : Language.{0, 0} where
   Functions := TICRLFunctions
   Relations _ := Empty
@@ -116,7 +120,7 @@ instance instIsAlgebraicTICRLLang : tICRLLang.IsAlgebraic :=
 /-! ### Canonical `Structure` Instances and Homomorphism Equivalences -/
 
 /-- Canonical `tDRLLang.Structure` induced by a `TenseDRLAlgebra`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def instTDRLStructureOfAlgebra (A : Type u) [TenseDRLAlgebra A] : tDRLLang.Structure A where
   funMap {n} f xs :=
     match n, f with
@@ -136,7 +140,7 @@ def instTDRLStructureOfAlgebra (A : Type u) [TenseDRLAlgebra A] : tDRLLang.Struc
   RelMap {_} r _ := Empty.elim r
 
 /-- Canonical `tICRLLang.Structure` induced by a `TenseICRDLAlgebra`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def instTICRLStructureOfAlgebra (L : Type u) [TenseICRDLAlgebra L] : tICRLLang.Structure L where
   funMap {n} f xs :=
     match n, f with
@@ -157,6 +161,7 @@ section HomEquiv
 
 /-- Equivalence between `TenseDRLHom A B` and first-order homomorphisms `A →[tDRLLang] B` when
 equipped with matching `tDRLLang.Structure`s. -/
+@[expose]
 def tenseDRLHomEquivWithStr {A : Type u} {B : Type v}
     [TenseDRLAlgebra A] [TenseDRLAlgebra B]
     [strA : tDRLLang.Structure A] [strB : tDRLLang.Structure B]
@@ -216,6 +221,7 @@ def tenseDRLHomEquivWithStr {A : Type u} {B : Type v}
 
 /-- Equivalence between `TenseDRLHom A B` and first-order homomorphisms `A →[tDRLLang] B` for
 canonical `instTDRLStructureOfAlgebra` instances. -/
+@[expose]
 def tenseDRLHomEquiv (A : Type u) (B : Type v) [TenseDRLAlgebra A] [TenseDRLAlgebra B] :
     let _ := instTDRLStructureOfAlgebra A
     let _ := instTDRLStructureOfAlgebra B
@@ -226,6 +232,7 @@ def tenseDRLHomEquiv (A : Type u) (B : Type v) [TenseDRLAlgebra A] [TenseDRLAlge
 
 /-- Equivalence between `TenseICRDLHom L M` and first-order homomorphisms `L →[tICRLLang] M` when
 equipped with matching `tICRLLang.Structure`s. -/
+@[expose]
 def tenseICRDLHomEquivWithStr {L : Type u} {M : Type v}
     [TenseICRDLAlgebra L] [TenseICRDLAlgebra M]
     [strL : tICRLLang.Structure L] [strM : tICRLLang.Structure M]
@@ -285,6 +292,7 @@ def tenseICRDLHomEquivWithStr {L : Type u} {M : Type v}
 
 /-- Equivalence between `TenseICRDLHom L M` and first-order homomorphisms `L →[tICRLLang] M` for
 canonical `instTICRLStructureOfAlgebra` instances. -/
+@[expose]
 def tenseICRDLHomEquiv (L : Type u) (M : Type v) [TenseICRDLAlgebra L] [TenseICRDLAlgebra M] :
     let _ := instTICRLStructureOfAlgebra L
     let _ := instTICRLStructureOfAlgebra M
@@ -306,6 +314,7 @@ structure TenseICRDLEquiv (L : Type u) (M : Type v) [TenseICRDLAlgebra L] [Tense
 namespace TenseICRDLEquiv
 
 /-- Inverse of a `TenseICRDLEquiv` as a `TenseICRDLHom`. -/
+@[expose]
 def invHom {L : Type u} {M : Type v} [TenseICRDLAlgebra L] [TenseICRDLAlgebra M]
     (e : TenseICRDLEquiv L M) : TenseICRDLHom M L where
   toFun := e.symm
@@ -334,6 +343,7 @@ def invHom {L : Type u} {M : Type v} [TenseICRDLAlgebra L] [TenseICRDLAlgebra M]
 
 /-- Construct a `TenseICRDLEquiv` from a first-order isomorphism `L ≃[tICRLLang] M` when equipped
 with matching `tICRLLang.Structure`s. -/
+@[expose]
 def ofLangEquiv {L : Type u} {M : Type v} [TenseICRDLAlgebra L] [TenseICRDLAlgebra M]
     [strL : tICRLLang.Structure L] [strM : tICRLLang.Structure M]
     (hL : instTICRLStructureOfAlgebra L = strL) (hM : instTICRLStructureOfAlgebra M = strM)
@@ -348,19 +358,23 @@ end TenseICRDLEquiv
 
 /-- A `tDRLLang.Structure M` is a tense DRL-model if `M` carries a `TenseDRLAlgebra` inducing the
 exact same `tDRLLang.Structure`. -/
+@[expose]
 def IsTDRLStructure (M : Type u) [str : tDRLLang.Structure M] : Prop :=
   ∃ alg : TenseDRLAlgebra M, @instTDRLStructureOfAlgebra M alg = str
 
 /-- Bundled class of all `tDRLLang`-structures coming from `TenseDRLAlgebra`s in universe `u`. -/
+@[expose]
 def tDRLClass : Set (Bundled.{u} tDRLLang.Structure) :=
   {A | IsTDRLStructure A}
 
 /-- A `tICRLLang.Structure M` is a strong tense ICRDL-model if `M` carries a
 `StrongTenseICRDLAlgebra` inducing the exact same `tICRLLang.Structure`. -/
+@[expose]
 def IsTICRLStructure (M : Type u) [str : tICRLLang.Structure M] : Prop :=
   ∃ alg : StrongTenseICRDLAlgebra M, @instTICRLStructureOfAlgebra M alg.toTenseICRDLAlgebra = str
 
 /-- Bundled class of all `tICRLLang`-structures coming from `StrongTenseICRDLAlgebra`s in `u`. -/
+@[expose]
 def tICRLClass : Set (Bundled.{u} tICRLLang.Structure) :=
   {L | IsTICRLStructure L}
 
@@ -375,70 +389,92 @@ lemma mem_tICRLClass (L : Type u) [alg : StrongTenseICRDLAlgebra L] :
 section TermConstructors
 
 /-- Nullary `center` term in `tDRLLang`. -/
+@[expose]
 def tdrlCenter {α : Type*} : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 0) TDRLConst.center ![]
 /-- Nullary `⊥` term in `tDRLLang`. -/
+@[expose]
 def tdrlBot {α : Type*} : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 0) TDRLConst.bot ![]
 /-- Nullary `⊤` term in `tDRLLang`. -/
+@[expose]
 def tdrlTop {α : Type*} : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 0) TDRLConst.top ![]
 /-- Unary `G` term in `tDRLLang`. -/
+@[expose]
 def tdrlG {α : Type*} (t : tDRLLang.Term α) : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 1) TDRLUnary.G ![t]
 /-- Unary `F` term in `tDRLLang`. -/
+@[expose]
 def tdrlF {α : Type*} (t : tDRLLang.Term α) : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 1) TDRLUnary.F ![t]
 /-- Unary `H` term in `tDRLLang`. -/
+@[expose]
 def tdrlH {α : Type*} (t : tDRLLang.Term α) : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 1) TDRLUnary.H ![t]
 /-- Unary `P` term in `tDRLLang`. -/
+@[expose]
 def tdrlP {α : Type*} (t : tDRLLang.Term α) : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 1) TDRLUnary.P ![t]
 /-- Unary `inv` (`~`) term in `tDRLLang`. -/
+@[expose]
 def tdrlInv {α : Type*} (t : tDRLLang.Term α) : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 1) TDRLUnary.inv ![t]
 /-- Binary `⊓` term in `tDRLLang`. -/
+@[expose]
 def tdrlInf {α : Type*} (t₁ t₂ : tDRLLang.Term α) : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 2) TDRLBinary.inf ![t₁, t₂]
 /-- Binary `⊔` term in `tDRLLang`. -/
+@[expose]
 def tdrlSup {α : Type*} (t₁ t₂ : tDRLLang.Term α) : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 2) TDRLBinary.sup ![t₁, t₂]
 /-- Binary `*` term in `tDRLLang`. -/
+@[expose]
 def tdrlMul {α : Type*} (t₁ t₂ : tDRLLang.Term α) : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 2) TDRLBinary.mul ![t₁, t₂]
 /-- Binary `⇨` (`⇒`) term in `tDRLLang`. -/
+@[expose]
 def tdrlHimp {α : Type*} (t₁ t₂ : tDRLLang.Term α) : tDRLLang.Term α :=
   Term.func (L := tDRLLang) (l := 2) TDRLBinary.himp ![t₁, t₂]
 
 /-- Nullary `⊥` term in `tICRLLang`. -/
+@[expose]
 def ticrlBot {α : Type*} : tICRLLang.Term α :=
   Term.func (L := tICRLLang) (l := 0) TICRLConst.bot ![]
 /-- Nullary `⊤` term in `tICRLLang`. -/
+@[expose]
 def ticrlTop {α : Type*} : tICRLLang.Term α :=
   Term.func (L := tICRLLang) (l := 0) TICRLConst.top ![]
 /-- Unary `G` term in `tICRLLang`. -/
+@[expose]
 def ticrlG {α : Type*} (t : tICRLLang.Term α) : tICRLLang.Term α :=
   Term.func (L := tICRLLang) (l := 1) TICRLUnary.G ![t]
 /-- Unary `F` term in `tICRLLang`. -/
+@[expose]
 def ticrlF {α : Type*} (t : tICRLLang.Term α) : tICRLLang.Term α :=
   Term.func (L := tICRLLang) (l := 1) TICRLUnary.F ![t]
 /-- Unary `H` term in `tICRLLang`. -/
+@[expose]
 def ticrlH {α : Type*} (t : tICRLLang.Term α) : tICRLLang.Term α :=
   Term.func (L := tICRLLang) (l := 1) TICRLUnary.H ![t]
 /-- Unary `P` term in `tICRLLang`. -/
+@[expose]
 def ticrlP {α : Type*} (t : tICRLLang.Term α) : tICRLLang.Term α :=
   Term.func (L := tICRLLang) (l := 1) TICRLUnary.P ![t]
 /-- Binary `⊓` term in `tICRLLang`. -/
+@[expose]
 def ticrlInf {α : Type*} (t₁ t₂ : tICRLLang.Term α) : tICRLLang.Term α :=
   Term.func (L := tICRLLang) (l := 2) TICRLBinary.inf ![t₁, t₂]
 /-- Binary `⊔` term in `tICRLLang`. -/
+@[expose]
 def ticrlSup {α : Type*} (t₁ t₂ : tICRLLang.Term α) : tICRLLang.Term α :=
   Term.func (L := tICRLLang) (l := 2) TICRLBinary.sup ![t₁, t₂]
 /-- Binary `*` term in `tICRLLang`. -/
+@[expose]
 def ticrlMul {α : Type*} (t₁ t₂ : tICRLLang.Term α) : tICRLLang.Term α :=
   Term.func (L := tICRLLang) (l := 2) TICRLBinary.mul ![t₁, t₂]
 /-- Binary `⇨` term in `tICRLLang`. -/
+@[expose]
 def ticrlHimp {α : Type*} (t₁ t₂ : tICRLLang.Term α) : tICRLLang.Term α :=
   Term.func (L := tICRLLang) (l := 2) TICRLBinary.himp ![t₁, t₂]
 
@@ -448,7 +484,7 @@ section RecoverAlgebra
 
 /-- Any `tDRLLang.Structure M` satisfying the finitary identities of `tDRLClass.{v}` carries a
 canonical `TenseDRLAlgebra M` whose induced `tDRLLang.Structure` equals the given one. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def tenseDRLAlgebraOfModels {M : Type u} [str : tDRLLang.Structure M]
     (hM : ∀ e ∈ finEquationalTheory tDRLClass.{v}, SatisfiesEquation M e.2.1 e.2.2) :
     TenseDRLAlgebra M := by
@@ -864,7 +900,7 @@ lemma instTDRLStructure_tenseDRLAlgebraOfModels {M : Type u} [str : tDRLLang.Str
 
 /-- Any `tICRLLang.Structure M` satisfying the finitary identities of `tICRLClass.{v}` carries a
 canonical `StrongTenseICRDLAlgebra M` whose induced `tICRLLang.Structure` equals the given one. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def strongTenseICRDLAlgebraOfModels {M : Type u} [str : tICRLLang.Structure M]
     (hM : ∀ e ∈ finEquationalTheory tICRLClass.{v}, SatisfiesEquation M e.2.1 e.2.2) :
     StrongTenseICRDLAlgebra M := by
@@ -1234,7 +1270,7 @@ theorem isEquationalVariety_tICRLClass : IsEquationalVariety tICRLClass.{u} :=
 /-- Every quotient `c.Quotient` of a `StrongTenseICRDLAlgebra L` by a `tICRLLang`-congruence `c`
 carries a canonical `StrongTenseICRDLAlgebra` whose induced `tICRLLang.Structure` agrees with
 `c.Quotient`'s quotient `Structure`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def quotientStrongTenseICRDLAlgebra {L : Type u} [algL : StrongTenseICRDLAlgebra L]
     [strL : tICRLLang.Structure L] (hL : instTICRLStructureOfAlgebra L = strL)
     (c : tICRLLang.Congruence L) :

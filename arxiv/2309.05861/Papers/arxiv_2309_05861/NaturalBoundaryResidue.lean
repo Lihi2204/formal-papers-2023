@@ -30,7 +30,7 @@ This module develops the explicit mod-8 character weight expansions `wCoeff` for
 $z_0 + \sigma$ ($\sigma \to 0^+$) at $z_0 = i\pi / \log p_0$ used in
 `Papers.arxiv_2309_05861.NaturalBoundary` for Eun Hye Lee and Ramin Takloo-Bighash,
 *A two variable zeta function associated to the space of binary forms of degree $d$*
-(`arXiv:2309.05861v1`), under standard Lean axioms.
+(`arXiv:2309.05861v3`), under standard Lean axioms.
 
 ## Main declarations
 

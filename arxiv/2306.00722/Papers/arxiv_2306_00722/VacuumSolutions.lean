@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sjors Heefer, Christian Pfeifer, Antonio
    Reggio, Andrea Fuster, "A Cosmological Unicorn Solution to Finsler Gravity", arXiv:2306.00722
-   (v1), https://arxiv.org/abs/2306.00722v1, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
+   (v2), https://arxiv.org/abs/2306.00722v2, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Nonlinear curvature tensor, Finsler Ricci scalar and Ricci tensor, geodesic spra
 exact evaluation of the weakly Landsberg vacuum field equation, and complete characterization of
 Ricci-flat and Pfeifer--Wohlfarth vacuum solutions within the modified unicorn spacetime family
 from Heefer, Pfeifer, Reggio, and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity*
-(`arXiv:2306.00722v1`), Sec. 4.3--4.4, proved under standard Lean axioms.
+(`arXiv:2306.00722v2`), Sec. 4.3--4.4, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ from Heefer, Pfeifer, Reggio, and Fuster, *A Cosmological Unicorn Solution to Fi
 
 ## Source correspondence
 
-- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v1`): Sec. 2.1 Eq. (7) &
+- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v2`): Sec. 2.1 Eq. (7) &
   Sec. 4.4 (`nonlinearCurvature_*`); Sec. 4.3 Prop. 5 (,
   Eqs. (31)--(39): `unicornSprayFactor`, `finslerRicciScalar_modifiedUnicornMetric`,
   `finslerRicciTensor_modifiedUnicornMetric_*`, `isRicciFlat_modifiedUnicornMetric_iff`);
@@ -73,7 +73,7 @@ from Heefer, Pfeifer, Reggio, and Fuster, *A Cosmological Unicorn Solution to Fi
 
 ## Formalization Notes
 
-- **Sec. 4.3, Eq. (40) (line 526 of `arXiv:2306.00722v1`)**: Eq. (40) prints
+- **Sec. 4.3, Eq. (40) (line 526 of `arXiv:2306.00722v2`)**: Eq. (40) prints
   `-5 y^0 \sqrt{|\phi|}` in the degree-3 bracket, whereas direct contraction yields
   `-5 (y^0)^2 \sqrt{|\phi|}` (`weaklyLandsbergVacuumLHS_modifiedUnicornMetric`, witness
   `weaklyLandsbergVacuumLHS_eq40_typo_counterexample`); Proposition 6 holds without change.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 John Cao, Muhammad Umar B. Niazi, Matthieu Barreau, and Karl Henrik Johansson, "Sensor Fault
 Detection and Isolation in Autonomous Nonlinear Systems Using Neural Network-Based Observers",
-arXiv:2304.08837 (v1), https://arxiv.org/abs/2304.08837. Original paper copyright (c) 2023 the
+arXiv:2304.08837 (v2), https://arxiv.org/abs/2304.08837. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.LiminfLimsup
 
 This module constructs a genuine-carrier counterexample on `EuclideanSpace ℝ (Fin 1)` and
 `EuclideanSpace ℝ (Fin 3)` (`n_x = 1`, `n_y = 1`, `n_z = n_y (2 n_x + 1) = 3`) documenting the
-omitted inverse-network Lipschitz factor `ℓ_η` in `arXiv:2304.08837v1` (Remark 2's origin-shift
+omitted inverse-network Lipschitz factor `ℓ_η` in `arXiv:2304.08837v2` (Remark 2's origin-shift
 counterexample lives in `Papers.arxiv_2304_08837.ApproxAndWitnesses` / `ApproxAndWitnesses.lean`):
 
 - **Omitted inverse-network Lipschitz factor `ℓ_η` on the forced observer-error term**:
@@ -77,14 +77,14 @@ counterexample lives in `Papers.arxiv_2304_08837.ApproxAndWitnesses` / `ApproxAn
 
 - Paper: John Cao, M. Umar B. Niazi, Matthieu Barreau, and Karl Henrik Johansson,
   "Sensor Fault Detection and Isolation in Autonomous Nonlinear Systems Using Neural Network-Based
-  Observers", `arXiv:2304.08837v1`.
+  Observers", `arXiv:2304.08837v2`.
 - `\label{prop:res_general}`, and `\label{eq:taui}`:
   `erratum1_satisfies_all_assumptions`, `erratum1_refutes_prop2_at_one`,
   `erratum1_refutes_limsup_and_threshold`.
 
 ## Formalization Notes
 
-- In `arXiv:2304.08837v1`, `\label{eq:res_general}` (Proposition 2, line 382), the `limsup` bound
+- In `arXiv:2304.08837v2`, `\label{eq:res_general}` (Proposition 2, line 382), the `limsup` bound
   (line 416), and `\label{eq:taui}` (line 420) omit the factor `ℓ_η` on the forced observer-error
   term `(κ(V) / c) ‖B‖ (1 - e^{-c t}) (ℓ_h ψ(w̄) + √n_y v̄)`; refuted on genuine carriers in
   `erratum1_refutes_prop2_at_one` and `erratum1_refutes_limsup_and_threshold`.

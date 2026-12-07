@@ -1,5 +1,7 @@
 # Synthetic Aperture Imaging of Dispersive Targets (`arXiv:2303.03439v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies appear in the compiled LaTeX source `KimTsogka-2023-arXiv.tex` (`arXiv:2303.03439v1`) of Arnold D. Kim and Chrysoula Tsogka, *Synthetic aperture imaging of dispersive targets*. Each discrepancy is documented with its exact equation/line location, a compiling Lean 4 counterexample or breakdown theorem in [`SourceErrata.lean`](Papers/arxiv_2303_03439/SourceErrata.lean), and the repaired or qualified formulation proved in the formalization.

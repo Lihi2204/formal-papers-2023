@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nomvelo Karabo Sibisi, "A Probabilistic
    Perspective on Feller, Pollard and the Complete Monotonicity of the Mittag-Leffler Function",
-   arXiv:2301.01466v1, https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 the
+   arXiv:2301.01466v2, https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ This module establishes the Euler Beta-tail integral and Tonelli calculation of 
 moments of the unit-scale causal convolution $\{\rho_{\alpha, \beta}^\gamma \star f_\alpha\}(u)$
 supporting Section 5 (`\label{sec:genmain}`, `thm:ML3par`) of Nomvelo Karabo Sibisi,
 *A Probabilistic Perspective on Feller, Pollard and the Complete Monotonicity of the
-Mittag-Leffler Function* (`arXiv:2301.01466v1`).
+Mittag-Leffler Function* (`arXiv:2301.01466v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ All declarations below are in `Papers.arxiv_2301_01466`:
 
 ## Source correspondence
 
-In `MittagLeffler.tex` (`arXiv:2301.01466v1`, Section 5):
+In `MittagLeffler.tex` (`arXiv:2301.01466v2`, Section 5):
 * Integrability and normalization prerequisites for `GenGammaMixture.lean` and
   `ThreeParamPollard.lean`:
   `integrableOn_rhoThree_mul_stableSubDensity_Ioo`,

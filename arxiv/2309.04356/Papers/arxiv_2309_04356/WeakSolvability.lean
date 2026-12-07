@@ -61,28 +61,28 @@ stress space $Q$, and a concrete unit-ball witness in dimension $d \ge 2$.
 ## Source correspondence
 
 Formalizes `main.tex` (`arXiv:2309.04356v1`), Section 3 elastic limit
-(lines 480–483), Section 4 Remarks  and , and Section 5:
+(lines 480–483), Section 4 Remarks 1 and 2, and Section 5:
 - Infinite-dimensional separable Hilbert structure of $V$ and $Q$ supporting ambient topological
   duality: `not_finiteDimensional_clampedDisplacementSpace`, `not_finiteDimensional_stressSpace`,
   `nonempty_clampedDisplacement_linearIsometryEquiv_stressSpace`.
-- Section 5, Theorem  (existence and uniqueness, lines 847–872,
-  `\eqref{v1pp}`): `existsUnique_isDisplacementSolution`, `displacementSolution`,
+- Section 5, Theorem 5.1 (existence and uniqueness, lines 847–872, `(5.1)`):
+  `existsUnique_isDisplacementSolution`, `displacementSolution`,
   `existsUnique_isStrainSolution`, `strainSolution`, `existsUnique_isStressSolution`,
   `stressSolution`.
-- Section 4 Remark  (lines 825–839, `\eqref{v1qz}`) and Section 5 weak solution triple
+- Section 4, Remark 2 (lines 825–839, `(4.33)`) and Section 5 weak solution triple
   (lines 958–960): `IsWeakContactSolution`, `existsUnique_isWeakContactSolution`,
   `weakContactSolution`, `kinematic_eq_of_isWeakContactSolution`,
   `constitutive_eq_of_isWeakContactSolution`, `integral_constitutive_of_isWeakContactSolution`,
   `inverse_constitutive_of_isWeakContactSolution`.
-- Section 4 Remark  (lines 806–820): `displacementSolutionSet`, `stressSolutionSet`,
+- Section 4, Remark 1 (lines 806–820): `displacementSolutionSet`, `stressSolutionSet`,
   `strainSolutionSet`, `isProblemDualityOp_stressConstitutiveMap`,
   `isProblemDualityOp_stressInverseConstitutiveMap`, `strainRangeHomeomorph`,
   `isProblemDualityOp_strainRangeHomeomorph`, `areDualProblems_strain_stress`,
   `areDualProblems_stress_strain`, `areDualProblems_displacement_strain`,
   `areDualProblems_strain_displacement`, `areDualProblems_displacement_stress`,
   `areDualProblems_stress_displacement`, `pairwise_areDualProblems`.
-- Section 5 Theorem  (Lipschitz continuous dependence, lines 874–923, `\eqref{Mx11}`,
-  `\eqref{Mx12}`): `norm_sub_le_of_isDisplacementSolution`, `norm_displacementSolution_sub_le`,
+- Section 5, Theorem 5.1 (Lipschitz continuous dependence, lines 874–923, `(5.2)`, `(5.3)`):
+  `norm_sub_le_of_isDisplacementSolution`, `norm_displacementSolution_sub_le`,
   `norm_strainSolution_sub_le`, `norm_stressSolution_sub_le`,
   `exists_pos_lipschitz_displacementSolution`, `exists_pos_lipschitz_strainSolution`,
   `exists_pos_lipschitz_stressSolution`, `exists_pos_lipschitz_weakContactSolution`,
@@ -91,14 +91,18 @@ Formalizes `main.tex` (`arXiv:2309.04356v1`), Section 3 elastic limit
   `norm_displacementSolution_sub_zero_relaxation_le`,
   `tendsto_displacementSolution_zero_relaxation`, `tendsto_strainSolution_zero_relaxation`,
   `tendsto_stressSolution_zero_relaxation`.
-- Section 5 Remark  (lines 927–939) and Remark  (lines 943–948):
+- Section 5, Remark 3 (lines 927–939) and Remark 4 (lines 943–948):
   `IsShiftedStressSolution`, `isStressSolution_add_strainTrajectory_iff_isShiftedStressSolution`,
   `existsUnique_isShiftedStressSolution`, `existsUnique_isStressSolution_direct`,
   `existsUnique_isStrainSolution_direct`, `existsUnique_weakContactSolution_unitBall`.
 
 ## Formalization Notes
 
-None.
+- **Remark 4 proof sketch (Section 5)**: For Problem $\mathcal{P}_3^V$ (`(4.13)`), Remark 4's
+  brief sketch mentions $\widetilde{A}^{-1}, \widetilde{R}$ (a typographical slip from `(4.12)`),
+  whereas `(4.13)` uses $\widetilde{A}$ and $\widetilde{\mathcal{S}}$.
+  `existsUnique_isStrainSolution_direct` applies Theorem 2.4 directly to $\widetilde{A}$,
+  $\widetilde{\mathcal{S}}$, and $\Sigma(t) = \Sigma_0 + \boldsymbol{\varepsilon}(\mathbf{f}(t))$.
 -/
 
 public section

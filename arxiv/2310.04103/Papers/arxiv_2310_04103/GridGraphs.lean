@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pakanun Dokyeesun, "Maker-Breaker
-   domination game on Cartesian products of graphs", arXiv:2310.04103 (v1),
+   domination game on Cartesian products of graphs", arXiv:2310.04103 (v3),
    https://arxiv.org/abs/2310.04103. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.SimpleGraph.PathCover
 # Maker–Breaker Domination Game on Grid Graphs
 
 This module formalizes Section 3 ("Grid graphs") of Pakanun Dokyeesun, *Maker-Breaker domination
-game on Cartesian products of graphs* (`arXiv:2310.04103v1`), proved in Lean with standard axioms.
+game on Cartesian products of graphs* (`arXiv:2310.04103v3`), proved in Lean with standard axioms.
 
 We establish the outcome $o(P_m \mathbin{\square} P_n) = \mathcal{D}$ for all $m, n \ge 2$, deduce
 that $o(G \mathbin{\square} H) = \mathcal{D}$ whenever two finite graphs $G$ and $H$ admit

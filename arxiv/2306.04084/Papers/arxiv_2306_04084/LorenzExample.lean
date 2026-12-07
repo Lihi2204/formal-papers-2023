@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Naoki Marumo, Takeru Matsuda, and Yuto Miyatake, "Modelling the discretization error of initial
-value problems using the Wishart distribution", arXiv:2306.04084 (v1),
-https://arxiv.org/abs/2306.04084v1. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
+value problems using the Wishart distribution", arXiv:2306.04084 (v2),
+https://arxiv.org/abs/2306.04084v2. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
 and Yuto Miyatake, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,11 +16,11 @@ public import Papers.arxiv_2306_04084.RootSubproblem
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 
 /-!
-# Lorenz System Numerical Experiment and Structural Witnesses (`arXiv:2306.04084v1`)
+# Lorenz System Numerical Experiment and Structural Witnesses (`arXiv:2306.04084v2`)
 
 This module formalizes Section 4 (*Numerical tests*, lines 589–782) of Naoki Marumo, Takeru
 Matsuda, and Yuto Miyatake, *Modelling the discretization error of initial value problems using
-the Wishart distribution* (`arXiv:2306.04084v1`, <https://arxiv.org/abs/2306.04084v1>).
+the Wishart distribution* (`arXiv:2306.04084v2`, <https://arxiv.org/abs/2306.04084v2>).
 
 1. **Lorenz system ODE**:
    the three-dimensional Lorenz vector field `lorenzField`, standard chaotic parameters
@@ -75,7 +75,7 @@ All declarations live in `namespace Papers.arxiv_2306_04084`.
 
 ## Source correspondence
 
-* `arxiv_v2.tex` (`arXiv:2306.04084v1`, Section 4, lines 589–782):
+* `arxiv_v2.tex` (`arXiv:2306.04084v2`, Section 4, lines 589–782):
   * Lines 598–620 (Lorenz ODE, parameters, initial condition, finite horizon `[0, 15]`):
     `lorenzField`, `lorenzSigma`, `lorenzRho`, `lorenzBeta`, `lorenzInit`, `IsLorenzSolution`,
     `IsLorenzSolutionOn`, `contDiff_lorenzField`.

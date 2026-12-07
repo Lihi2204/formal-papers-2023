@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudhir R. Ghorpade, Rati Ludhani, "On the
    Minimum Distance, Minimum Weight Codewords, and the Dimension of Projective Reed-Muller
-   Codes", arXiv:2309.10196 (v1), https://arxiv.org/abs/2309.10196, DOI:
+   Codes", arXiv:2309.10196 (v2), https://arxiv.org/abs/2309.10196, DOI:
    https://doi.org/10.3934/amc.2023035. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Zify
 
 Formalizes Section 5 (Part 2: Theorem 5.1 `thm:enum` and Remark 5.8 `rmk:Nathan`) of Sudhir R.
 Ghorpade and Rati Ludhani, *"On the Minimum Distance, Minimum Weight Codewords, and the Dimension
-of Projective Reed-Muller Codes"* (`arXiv:2309.10196v1`), under standard Lean axioms.
+of Projective Reed-Muller Codes"* (`arXiv:2309.10196v2`), under standard Lean axioms.
 
 ## Main declarations
 

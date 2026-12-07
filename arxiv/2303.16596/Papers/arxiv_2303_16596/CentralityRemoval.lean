@@ -42,10 +42,8 @@ centrality-based vertex removal* (`arXiv:2303.16596v1`), proved under standard L
 
 ## Source correspondence
 
-- `new.tex` (`arXiv:2303.16596v1`): Theorem
-  `\label{theorem-LC-vertex-removal}` (lines 154--156), Corollary
-  `\label{upperbound for proportion}` (lines 161--165), Corollary `\label{connected component
-  general}` (lines 170--179), and Section `\label{sec-proofs-LC}` (lines 620--679).
+- `new.tex` (`arXiv:2303.16596v1`): Theorem A.1 (lines 154--156), Corollary A.1
+  (lines 161--165), Corollary A.2 (lines 170--179), and Appendix B (lines 620--679).
 -/
 
 public section
@@ -59,8 +57,8 @@ open scoped BigOperators ENNReal NNReal Topology
 
 /-! ### 3. Pointed and Conditional Local Convergence After Removal -/
 
-/-- Theorem (`\label{theorem-LC-vertex-removal}`, local weak convergence into
-`Option RootedMultigraphClass`). -/
+/-- Theorem A.1 (`new.tex` lines 154–156), local weak convergence into
+`Option RootedMultigraphClass`. -/
 theorem tendstoLocallyWeakly_killedOpt {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     {α : ℕ → Type u} {β : ℕ → Type v} {P : ∀ n, Measure (Ω n)}
     {G : ∀ n, Ω n → Graph (α n) (β n)} {hloc : ∀ n ω, (G n ω).IsLocallyFinite}
@@ -72,21 +70,22 @@ theorem tendstoLocallyWeakly_killedOpt {Ω : ℕ → Type*} [∀ n, MeasurableSp
   simpa [pullbackKilledOptBCF_apply] using
     (tendstoLocallyWeakly_iff P G hloc μ).mp hweak (pullbackKilledOptBCF R r h)
 
-/-- Theorem (`\label{theorem-LC-vertex-removal}`, local convergence in probability into
-`Option RootedMultigraphClass` via `TendstoInMeasure`). -/
-theorem tendstoLocallyInProb_killedOpt {Ω₀ : Type*} [MeasurableSpace Ω₀] {P₀ : Measure Ω₀}
-    [IsProbabilityMeasure P₀] {α : ℕ → Type u} {β : ℕ → Type v}
-    {G : ∀ n, Ω₀ → Graph (α n) (β n)} {hloc : ∀ n ω, (G n ω).IsLocallyFinite}
-    {μ : ProbabilityMeasure RootedMultigraphClass}
-    (hprob : TendstoLocallyInProb (fun _ ↦ P₀) G hloc μ)
+/-- Theorem A.1 (`new.tex` lines 154–156), local convergence in probability into
+`Option RootedMultigraphClass` over arbitrary per-`n` probability spaces `(Ω n, P n)`. -/
+theorem tendstoLocallyInProb_killedOpt {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
+    {α : ℕ → Type u} {β : ℕ → Type v} {P : ∀ n, Measure (Ω n)}
+    [∀ n, IsProbabilityMeasure (P n)] {G : ∀ n, Ω n → Graph (α n) (β n)}
+    {hloc : ∀ n ω, (G n ω).IsLocallyFinite} {μ : ProbabilityMeasure RootedMultigraphClass}
+    (hprob : TendstoLocallyInProb P G hloc μ)
     (hfin : ∀ n ω, V(G n ω).Finite) (hne : ∀ n ω, V(G n ω).Nonempty)
     {N : ℕ} (R : StrictlyLocalCentrality.{u, v} N) (r : ℝ)
-    (h : Option RootedMultigraphClass →ᵇ ℝ) :
-    TendstoInMeasure P₀
-      (fun n ω ↦ (G n ω).empiricalRootedAvg (hloc n ω) (pullbackKilledOptBCF R r h))
-      atTop (fun _ ↦ ∫ x, h (killedClassOpt R r x) ∂(μ : Measure RootedMultigraphClass)) := by
+    (h : Option RootedMultigraphClass →ᵇ ℝ) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n ↦ (P n).real {ω | ε ≤
+        |(G n ω).empiricalRootedAvg (hloc n ω) (pullbackKilledOptBCF R r h) -
+          ∫ x, h (killedClassOpt R r x) ∂(μ : Measure RootedMultigraphClass)|})
+      atTop (nhds 0) := by
   simpa [pullbackKilledOptBCF_apply] using
-    hprob.tendstoInMeasure_empiricalRootedAvg hfin hne (pullbackKilledOptBCF R r h)
+    (tendstoLocallyInProb_iff_forall_bcf hfin hne).mp hprob (pullbackKilledOptBCF R r h) ε hε
 
 /-- Conditional limiting distribution of the rooted component in `G(R, r)` given `R ≤ r`. -/
 noncomputable def killedCondLimitMeasure {N : ℕ} (R : StrictlyLocalCentrality.{u, v} N)
@@ -130,8 +129,8 @@ theorem integral_killedCondLimitMeasure {N : ℕ} (R : StrictlyLocalCentrality.{
   refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   by_cases hx : R.evalClassUniv x ≤ r <;> simp [hx]
 
-/-- Theorem (`\label{theorem-LC-vertex-removal}`, conditional local convergence in probability of
-`G_n(R, r)` when `0 < μ.real {x | R.evalClassUniv x ≤ r}`). -/
+/-- Theorem A.1 (`new.tex` lines 154–156), conditional local convergence in probability of
+`G_n(R, r)` when `0 < μ.real {x | R.evalClassUniv x ≤ r}`. -/
 theorem tendstoLocallyInProb_killedGraph {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     {α : ℕ → Type u} {β : ℕ → Type v} {P : ∀ n, Measure (Ω n)} [∀ n, IsProbabilityMeasure (P n)]
     {G : ∀ n, Ω n → Graph (α n) (β n)} {hloc : ∀ n ω, (G n ω).IsLocallyFinite}
@@ -328,7 +327,7 @@ private theorem killedGraph_maxComponentCard_div_le {N : ℕ}
       · rw [RootedMultigraphClass.gtComponentCardBCF_eq_zero hk]
     · exact le_rfl
 
-/-- Corollary (`\label{upperbound for proportion}`): under local convergence in probability, the
+/-- Corollary A.1 (`new.tex` lines 161–165): under local convergence in probability, the
 giant-component fraction in `G_n(R, r)` is bounded in probability by `ζ` unconditionally. -/
 theorem tendsto_maxComponentCard_killedGraph_le_one {Ω : ℕ → Type*}
     [∀ n, MeasurableSpace (Ω n)] {α : ℕ → Type u} {β : ℕ → Type v}
@@ -477,7 +476,7 @@ private theorem componentCount_killedGraph_div_eq {N : ℕ} (R : StrictlyLocalCe
     have : IsEmpty V(killedGraph G R r) := by rw [hK0]; infer_instance
     simp [Nat.card_of_isEmpty, empiricalRootedAvg_def]
 
-/-- Corollary (`\label{connected component general}`, part (a)): convergence in probability of
+/-- Corollary A.2(a) (`new.tex` lines 170–179): convergence in probability of
 `componentCount (G_n(R, r)) / |V(G_n)|`. -/
 theorem tendsto_componentCount_killedGraph_div_inProb {Ω : ℕ → Type*}
     [∀ n, MeasurableSpace (Ω n)] {α : ℕ → Type u} {β : ℕ → Type v}
@@ -498,7 +497,7 @@ theorem tendsto_componentCount_killedGraph_div_inProb {Ω : ℕ → Type*}
   simp only [Set.mem_ofPred_eq]
   rw [componentCount_killedGraph_div_eq R r (G n ω) (hloc n ω)]
 
-/-- Corollary (`\label{connected component general}`, part (b)): convergence of
+/-- Corollary A.2(b) (`new.tex` lines 170–179): convergence of
 `𝔼[componentCount (G_n(R, r)) / |V(G_n)|]` under local weak convergence. -/
 theorem tendsto_expected_componentCount_killedGraph_div {Ω : ℕ → Type*}
     [∀ n, MeasurableSpace (Ω n)] {α : ℕ → Type u} {β : ℕ → Type v}

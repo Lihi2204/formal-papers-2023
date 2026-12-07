@@ -29,7 +29,7 @@ Formalization of the five-node augmented hypernetwork of Figure 1, its admissibl
 family, the complete classification of its robust synchrony subspaces, and the $5 \times 5$ spatial
 Jacobian matrix and spectrum at the origin from Section 2 and Examples 3.1 and 3.3 of Sören von der
 Gracht, Eddie Nijholt, and Bob Rink, *Higher order interactions lead to "reluctant" synchrony
-breaking* (`arXiv:2311.17186v2`).
+breaking* (`arXiv:2311.17186v3`).
 
 The companion bifurcation-branch analysis (implicit-function-theorem auxiliary branches, concrete
 transcritical realization, and exact cubic $O(\lambda^3)$ reluctant synchrony breaking) is developed

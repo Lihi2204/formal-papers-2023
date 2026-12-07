@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pierre Marion, Raphaël Berthier,
    "Leveraging the two timescale regime to demonstrate convergence of neural networks",
-   arXiv:2304.09576 (v1), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
+   arXiv:2304.09576 (v2), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import Papers.arxiv_2304_09576.StepGradientControl
 
 Complete formalization of Theorem 1 (`\label{thm:main}`, `main.tex:221-242`, Appendix B.6
 `main.tex:1359-1528`) for Pierre Marion and Raphaël Berthier, *"Leveraging the two-timescale
-regime to demonstrate convergence of neural networks"* (`arXiv:2304.09576v1`), proved under
+regime to demonstrate convergence of neural networks"* (`arXiv:2304.09576v2`), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Deterministic recovery from a $D$-good initialization** (`thm_main_of_isGoodInit`):
@@ -60,7 +60,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.09576v1`): Theorem 1
+- `main.tex` (`arXiv:2304.09576v2`): Theorem 1
   (`\label{thm:main}`, `main.tex:221-242`) and Appendix B.6 (`main.tex:1359-1528`).
 
 ## Formalization Notes

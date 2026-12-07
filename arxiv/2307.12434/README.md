@@ -1,5 +1,7 @@
 # Arndt and De Morgan Integer Compositions (`arXiv:2307.12434`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Brian Hopkins and Aram Tangboonduangjit, *Arndt and De Morgan Integer Compositions* (`arXiv:2307.12434`, `main.tex`).
@@ -36,7 +38,7 @@ All statements of Theorems 2.1, 3.1, 3.4, 4.2, 4.4, 4.5, Propositions 3.3 and 3.
 - **Title**: *Arndt and De Morgan Integer Compositions*
 - **Author(s)**: Brian Hopkins, Aram Tangboonduangjit
 - **Copyright**: Copyright © 2023 Brian Hopkins, Aram Tangboonduangjit (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.12434 (`arXiv:2307.12434`); DOI: https://doi.org/10.5281/zenodo.20597443; Integers 26 (2026) A64
+- **Source**: https://arxiv.org/abs/2307.12434 (`arXiv:2307.12434v1`); DOI: https://doi.org/10.5281/zenodo.20597443; Integers 26 (2026) A64
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

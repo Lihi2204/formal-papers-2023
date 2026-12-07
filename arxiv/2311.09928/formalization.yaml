@@ -22,7 +22,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2311.09928v1"
     source_category: "arxiv"
-    arxiv: "2311.09928v1"
+    arxiv: "2311.09928"
+    arxiv_version: "v1"
     venue: "arXiv math.OC"
 
 related_formalizations:
@@ -41,9 +42,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
@@ -85,7 +86,7 @@ alignment:
   - source_label: "Lemma (lem:gauss2, sections/trans-inv-kernels.tex:329-346)"
     target: "Papers.arxiv_2311_09928.gaussian_lemma8"
   - source_label: "Lemma (lem:coeffs, sections/appendix-bound-coefs.tex:8-18)"
-    target: "Papers.arxiv_2311_09928.norm_u_add_tau_norm_v_le"
+    target: "Papers.arxiv_2311_09928.gramRestrict_srAtoms_bijective_and_bounds"
   - source_label: "Lemma (lem:approx_kernel, sections/appendix-bound-coefs.tex:108-122)"
     target: "Papers.arxiv_2311_09928.etaFn_approx_deriv"
   - source_label: "Lemma (lem:close, sections/appendix-bound-coefs.tex:166-177)"

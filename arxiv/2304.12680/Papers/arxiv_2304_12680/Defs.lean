@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prathamesh Mayekar, Jonathan Scarlett,
    Vincent Y. F. Tan, "Communication-Constrained Bandits under Additive Gaussian Noise",
-   arXiv:2304.12680 (v1), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
+   arXiv:2304.12680 (v2), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Probability.Moments.MGFAnalytic
 
 This module defines the mathematical model of the distributed stochastic multi-armed bandit
 (SMAB) problem over an additive white Gaussian noise (AWGN) channel from Section 2 of
-Mayekar, Scarlett, and Tan (`arXiv:2304.12680v1`):
+Mayekar, Scarlett, and Tan (`arXiv:2304.12680v2`):
 
 * Sub-Gaussian random variables with variance factor `v : ℝ≥0` via
   `ProbabilityTheory.HasSubgaussianMGF`, together with mean-zero (`integral_eq_zero`),

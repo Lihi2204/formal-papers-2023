@@ -21,7 +21,7 @@ import Mathlib.Algebra.Ring.Parity
 
 This module provides shared boundary-curve formulas, global extremal drift estimates, Lipschitz
 bounds, periodic orbit characterizations, section chain-controllability walks, and contractive
-collar barrier estimates for Section 4 of Cavalheiro, Santana, and Cossich (`arXiv:2304.08705v1`)
+collar barrier estimates for Section 4 of Cavalheiro, Santana, and Cossich (`arXiv:2304.08705v4`)
 on $\mathrm{Aff}(2,\mathbb{R})_+$. All results are proved under standard Lean axioms.
 
 ## Main declarations

@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Analytical Risk-Dominance Conditions for Social and Non-Social Guilt
 
 This module formalizes Section 4.1 ("Risk dominance of guilt-prone strategies", lines 417–442) of
-`arXiv:2302.09859v1` on `GameTheory.RiskDominates`:
+`arXiv:2302.09859v2` on `GameTheory.RiskDominates`:
 
 - **Pairwise risk-dominance criteria for `DGCS`** (`Equations (6)–(8)`):
   - `riskDominates_DGCS_DGDS_iff` & `riskDominates_DGCS_DGDS_donation_iff` (Equation (6), line 422):
@@ -76,7 +76,7 @@ This module formalizes Section 4.1 ("Risk dominance of guilt-prone strategies", 
 
 ## Source correspondence
 
-Anchored to `Journal_version.tex` (`arXiv:2302.09859v1`):
+Anchored to `Journal_version.tex` (`arXiv:2302.09859v2`):
 
 - Section 4.1, Equation (6) & line 424 (lines 420–424): `riskDominates_DGCS_DGDS_iff`,
   `riskDominates_DGCS_DGDS_donation_iff`, `riskDominates_DGCS_C_iff`, `riskDominates_C_DGCS_iff`,
@@ -96,7 +96,7 @@ Anchored to `Journal_version.tex` (`arXiv:2302.09859v1`):
 
 ## Formalization Notes
 
-In Section 4.1 (line 442 of `Journal_version.tex`, `arXiv:2302.09859v1`), after noting that for
+In Section 4.1 (line 442 of `Journal_version.tex`, `arXiv:2302.09859v2`), after noting that for
 `DGCS` to risk-dominate all defective strategies (`D`, `DGDN`, `DGDS`) the guilt cost `γ` must
 exceed `c`, the prose states the social-cost upper bound `((Ω - 1)(b - c)) / (Ω + 1)` (obtained by
 setting `γ = 0` in Equation (8)). Because Equation (7) simultaneously requires

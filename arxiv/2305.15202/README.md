@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2305.15202v1`: Privacy-Preserving Finite-Time Push-Sum Gradient Method
+# Formalization of `arXiv:2305.15202v2`: Privacy-Preserving Finite-Time Push-Sum Gradient Method
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A Privacy-Preserving Finite-Time Push-Sum based Gradient Method for Distributed Optimization over Digraphs*
 - **Author(s)**: Xiaomeng Chen, Wei Jiang, Themistoklis Charalambous, Ling Shi
 - **Copyright**: Copyright © 2023 Xiaomeng Chen, Wei Jiang, Themistoklis Charalambous, Ling Shi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.15202 (`arXiv:2305.15202v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2305.15202 (`arXiv:2305.15202v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes the mathematical definitions, algorithms, lemmas, propositions, theorems, and examples of Xiaomeng Chen, Wei Jiang, Themistoklis Charalambous, and Ling Shi, *"A Privacy-Preserving Finite-Time Push-Sum based Gradient Method for Distributed Optimization over Digraphs"* (`arXiv:2305.15202v1`, compiled TeX source `pr_arxiv.tex`), inside namespace `Papers.arxiv_2305_15202`.
+This directory formalizes the mathematical definitions, algorithms, lemmas, propositions, theorems, and examples of Xiaomeng Chen, Wei Jiang, Themistoklis Charalambous, and Ling Shi, *"A Privacy-Preserving Finite-Time Push-Sum based Gradient Method for Distributed Optimization over Digraphs"* (`arXiv:2305.15202v2`, compiled TeX source `pr_arxiv.tex`), inside namespace `Papers.arxiv_2305_15202`.
 
 ## Module Map
 
@@ -40,13 +42,13 @@ This directory formalizes the mathematical definitions, algorithms, lemmas, prop
 
 ## Scope Notes
 
-Every mathematical definition, assumption, lemma, proposition, theorem, and problem setup in `pr_arxiv.tex` (`arXiv:2305.15202v1`) is formalized. Figure `Fig. 1` (`ft_new.png`, L377–L382) illustrates the two-timescale consensus schedule (`k_1` consensus steps in outer step `0` and `k_{\max}` steps in outer steps `t ≥ 1`; note `Fig. 1`'s caption writes `k_{\max} = D_{\max} + 1` whereas `Algorithm 1` L318 and `Section IV` L494 specify `k_{\max} = D_{\max} + 2`). Empirical trajectory plots in `Section IV` (`Fig. 2`, `comp6.eps.png`, L495–L505) illustrate numerical runs and are outside the theorem scope, while the exact `Section IV` optimization model (`n = 5, p = 3`, digraph, row-stochastic mixing matrix, quadratic costs, strong convexity/smoothness constants, step size `η = 0.1`, global optimality, and coupled trajectory convergence) is formally verified in `Papers.arxiv_2305_15202.section_iv_least_squares_witness`.
+Every mathematical definition, assumption, lemma, proposition, theorem, and problem setup in `pr_arxiv.tex` (`arXiv:2305.15202v2`) is formalized. Figure `Fig. 1` (`ft_new.png`, L377–L382) illustrates the two-timescale consensus schedule (`k_1` consensus steps in outer step `0` and `k_{\max}` steps in outer steps `t ≥ 1`; note `Fig. 1`'s caption writes `k_{\max} = D_{\max} + 1` whereas `Algorithm 1` L318 and `Section IV` L494 specify `k_{\max} = D_{\max} + 2`). Empirical trajectory plots in `Section IV` (`Fig. 2`, `comp6.eps.png`, L495–L505) illustrate numerical runs and are outside the theorem scope, while the exact `Section IV` optimization model (`n = 5, p = 3`, digraph, row-stochastic mixing matrix, quadratic costs, strong convexity/smoothness constants, step size `η = 0.1`, global optimality, and coupled trajectory convergence) is formally verified in `Papers.arxiv_2305_15202.section_iv_least_squares_witness`.
 
 ## Formalization Notes
 
-Three groups of minor repairable statement inaccuracies in the compiled source `pr_arxiv.tex` (`arXiv:2305.15202v1`) were identified during formalization, together with implicit standing hypotheses made explicit in the Lean statements. Each statement inaccuracy is accompanied by machine-checked counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2305_15202/Errata.lean` together with the sharp repaired theorems and all downstream proofs in `Convergence.lean`, `PrFTPS.lean`, and `Privacy.lean`.
+Three groups of minor repairable statement inaccuracies in the compiled source `pr_arxiv.tex` (`arXiv:2305.15202v2`) were identified during formalization, together with implicit standing hypotheses made explicit in the Lean statements. Each statement inaccuracy is accompanied by machine-checked counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2305_15202/Errata.lean` together with the sharp repaired theorems and all downstream proofs in `Convergence.lean`, `PrFTPS.lean`, and `Privacy.lean`.
 
-### 1. Kronecker Product Eigenvector Uniqueness and Deflated Spectral Radius (`Lemma 1` & `Lemma 2`, `pr_arxiv.tex:415–420`, `arXiv:2305.15202v1`)
+### 1. Kronecker Product Eigenvector Uniqueness and Deflated Spectral Radius (`Lemma 1` & `Lemma 2`, `pr_arxiv.tex:415–420`, `arXiv:2305.15202v2`)
 
 - **Literal statement in source**: `Lemma 1` (`pr_arxiv.tex:415–417`) states that for $A = \bar{A} \otimes I_p$ with $\bar{A} \in \mathbb{R}^{n \times n}$ irreducible and row-stochastic, $A$ has a unique normalized nonnegative left $1$-eigenvector $u$ ($u^\top \mathbf{1}_{np} = np$); `Lemma 2` (`pr_arxiv.tex:419–420`) states that $A - \frac{1}{n} \mathbf{1}_{np} u^\top$ has spectral radius strictly less than $1$.
 - **Discrepancy**: For any decision dimension $p \ge 2$, the Kronecker product $A = \bar{A} \otimes I_p$ is reducible with a $p$-dimensional left $1$-eigenspace ($u_{\bar{A}} \otimes e_r$ for $r = 1, \dots, p$), so the normalized nonnegative left $1$-eigenvector is non-unique, and subtracting the rank-one matrix $\frac{1}{n}\mathbf{1}_{np}u^\top$ (or $\frac{1}{np}\mathbf{1}_{np}u^\top$) leaves $p - 1$ eigenvalues equal to $1$ ($\rho = 1$).
@@ -57,7 +59,7 @@ Three groups of minor repairable statement inaccuracies in the compiled source `
   - `Papers.arxiv_2305_15202.existsUnique_left_perron_eigenvector` (`Lemma 1`) proves uniqueness of the strictly positive left $1$-eigenvector `u : V → ℝ` (`u ⬝ᵥ 1 = n`) for the $n \times n$ matrix $\bar{A}$.
   - `Papers.arxiv_2305_15202.exists_similarity_contraction_norm_of_spectralRadius_lt` and `Papers.arxiv_2305_15202.exists_similarity_contraction_norm` (`Lemma 2`) prove Schur stability (`ρ(M) < 1`) and construct invertible similarity matrices `C` with contraction factor arbitrarily close to `ρ(M)` for $M = \bar{A} - n^{-1}\mathbf{1}_n u^\top$, lifting the contraction to $(M \otimes I_E)$ via `Matrix.kronIdMap` in `Theorem 1(2)`.
 
-### 2. Early Hankel Rank Loss on Non-Generic Initial Trajectories (`Algorithm 1` & `Theorem 1(1)`, `pr_arxiv.tex:283, 315–316, 427`, `arXiv:2305.15202v1`)
+### 2. Early Hankel Rank Loss on Non-Generic Initial Trajectories (`Algorithm 1` & `Theorem 1(1)`, `pr_arxiv.tex:283, 315–316, 427`, `arXiv:2305.15202v2`)
 
 - **Literal statement in source**: `Algorithm 1` (`pr_arxiv.tex:315–316`) determines $D_j$ online by stopping at the first defective Hankel matrix, and `Theorem 1(1)` (`pr_arxiv.tex:427`) states finite-time exact average consensus unconditionally for arbitrary initial decompositions (while the text at `pr_arxiv.tex:283` notes the Lebesgue-measure-zero exceptional set).
 - **Discrepancy**: For non-generic initial decompositions lying in a proper $\hat{P}$-invariant subspace, the successive difference sequence $d_j(k) = x_{j,1}^\alpha(k+2) - x_{j,1}^\alpha(k+1)$ can vanish identically from $k = 0$, making the $1 \times 1$ Hankel matrix singular at $m = 1$ even when $D_j \ge 1$.
@@ -66,7 +68,7 @@ Three groups of minor repairable statement inaccuracies in the compiled source `
 - **Sharp repair (`Papers/arxiv_2305_15202/PrFTPS.lean`)**:
   - `Papers.arxiv_2305_15202.eq_prftpsPairReducedPoly_of_hankel_ker` and `Papers.arxiv_2305_15202.eq_prftpsPairReducedPoly_of_denom_hankel_ker` recover `prftpsPairReducedPoly G j` under invertibility of the $D_j \times D_j$ Hankel matrix; `Papers.arxiv_2305_15202.volume_setOf_not_isUnit_prftpsHankel_eq_zero` proves the singular locus has Lebesgue measure zero on $\mathbb{R}^V \times \mathbb{R}^V$; and `Papers.arxiv_2305_15202.prftps_exact_average` / `Papers.arxiv_2305_15202.prftps_exact_average_euclidean` (`Theorem 1(1)`) state exact consensus under `IsUnit (prftpsHankel ... j (prftpsDegree G j))`.
 
-### 3. Omitted Target-Exclusion, Non-Vanishing Initial `α`-Substate, and Directed Edge-Orientation Hypotheses (`Theorem 2`, `pr_arxiv.tex:475–480, 591–631`, `arXiv:2305.15202v1`)
+### 3. Omitted Target-Exclusion, Non-Vanishing Initial `α`-Substate, and Directed Edge-Orientation Hypotheses (`Theorem 2`, `pr_arxiv.tex:475–480, 591–631`, `arXiv:2305.15202v2`)
 
 - **Literal statement in source**: `Theorem 2(1)` (`pr_arxiv.tex:478`) requires only $N_j^+ \cup N_j^- \not\subseteq \mathcal{N}$ (omitting $j \notin \mathcal{N}$ and non-vanishing initial $\alpha$-substates required by the divisions in `Appendix B`, Eqs. `(13)`–`(14)`, `pr_arxiv.tex:608–621`); `Theorem 2(2)` (`pr_arxiv.tex:480`) requires only $\exists m \in N_j^+ \cup N_j^-$ with $\varepsilon_{mj} \notin \mathcal{E}_{\mathcal{R}}$ or $\varepsilon_{jm} \notin \mathcal{E}_{\mathcal{R}}$ without aligning the directed edge with $m \in N_j^-$ / $m \in N_j^+$, excluding self-loop eavesdropping, or requiring a nonzero sender initial $\alpha$-substate.
 - **Discrepancy**: (i) If $j \in \mathcal{N}$, the curious set observes $x_{j,1}^\alpha(0)$ and $x_{j,1}^\beta(0)$ directly; (ii) if the sender's initial $\alpha$-substate is $0$, perturbing step-$0$ weights cannot shift $x_j(0)$ without altering observations; (iii) if $m \in N_j^+$ and all directed edges of $G$ are eavesdropped, the non-edge pair $(j, m) \notin \mathcal{E}_{\mathcal{R}}$ trivially satisfies the unoriented disjunction while leaving uncertainty diameter $0$.

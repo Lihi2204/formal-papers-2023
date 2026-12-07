@@ -1,5 +1,7 @@
 # Essential Concepts of Digital Topology: Digital $k$-Connectivity and Product $k$-Adjacencies
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete Lean 4 formalization of Sang-Eon Han's paper *Essential concepts of digital topology (digital $k$-connectivity and $k$-adjacencis for digital products)* ([`arXiv:2309.01438`](https://arxiv.org/abs/2309.01438), `arXiv:2309.01438v1`).
 
 ## Scope

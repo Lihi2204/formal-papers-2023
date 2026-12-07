@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeow Meng Chee, Quoc Tung Le, Hoang Ta, "On
    the Asymptotic Nonnegative Rank of Matrices and its Applications in Information Theory",
-   arXiv:2308.07187 (v1), https://arxiv.org/abs/2308.07187v1. Original paper copyright (c) 2023
+   arXiv:2308.07187 (v3), https://arxiv.org/abs/2308.07187v3. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 # Asymptotic Spectrum of Triangular Nonnegative Matrices
 
 This module formalizes Section 4.3 ("Asymptotic spectrum of triangular nonnegative matrices") of
-Chee–Le–Ta (`arXiv:2308.07187v1`):
+Chee–Le–Ta (`arXiv:2308.07187v3`):
 
 1. **Rectangular triangular predicates**:
    - `IsRectUpperTriangular A` (`(j : ℕ) < (i : ℕ) → A i j = 0`), matching the paper's explicit
@@ -67,7 +67,7 @@ Chee–Le–Ta (`arXiv:2308.07187v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2308.07187v1`), Section
+Corresponds to `main.tex` (`arXiv:2308.07187v3`), Section
 `\label{sec4:elements_spectral_point}`, Subsection `Asymptotic spectrum of triangular nonnegative
 matrices` (lines 942–995), including Lemma `\label{lem:Triagle-rank}` and its Corollary.
 
@@ -89,7 +89,7 @@ section TriangularPredicates
 
 /-- A matrix `A : Matrix (Fin m) (Fin n) ℝ` satisfies `A i j = 0` for all `(j : ℕ) < (i : ℕ)`.
 This directly matches the paper's explicit formula `$A_{i,j} = 0$ for all $i > j$` in Section 4.3
-(lines 947 and 974 of `arXiv:2308.07187v1`). -/
+(lines 947 and 974 of `arXiv:2308.07187v3`). -/
 def IsRectUpperTriangular {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∀ (i : Fin m) (j : Fin n), (j : ℕ) < (i : ℕ) → A i j = 0
 
@@ -1001,7 +1001,7 @@ section TriangularSubsemiring
 
 /-- The subsemiring `T ⊆ 𝕄₊` generated under `⊕` and `⊗` by nonnegative triangular matrices
 `A` satisfying `A i j = 0` for `i > j` (`IsRectUpperTriangular`) with all diagonal entries
-nonzero (Section 4.3, line 978 of `arXiv:2308.07187v1`). -/
+nonzero (Section 4.3, line 978 of `arXiv:2308.07187v3`). -/
 def rectUpperTriangularSubsemiring : Subsemiring NonnegMatrixQuot :=
   Subsemiring.closure
     { x | ∃ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) (hA : A.IsEntrywiseNonneg),

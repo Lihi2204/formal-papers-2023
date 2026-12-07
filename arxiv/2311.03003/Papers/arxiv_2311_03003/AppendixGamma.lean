@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu. M. Poluektov, A. A. Soroka, "Quantum
    distribution functions in systems with an arbitrary number of particles", arXiv:2311.03003
-   (v1), https://arxiv.org/abs/2311.03003. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2311.03003. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.SectorialDigamma
 # Appendix A: Gamma Function and Digamma Identities
 
 Formalizes the Gamma and logarithmic-derivative (`digamma`, `ψ`) formulas collected in
-Appendix A of `arXiv:2311.03003v1`, together with positivity, monotonicity, convexity,
+Appendix A of `arXiv:2311.03003v2`, together with positivity, monotonicity, convexity,
 and boundary limits of `Real.digamma` and trigamma `Real.polygamma 1` on `(0, ∞)` needed
 for the Fermi and Bose distribution equations.
 

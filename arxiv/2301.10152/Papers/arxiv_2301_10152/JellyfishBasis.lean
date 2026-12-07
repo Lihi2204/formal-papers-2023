@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "How Jellyfish
-   Characterise Alternating Group Equivariant Neural Networks", arXiv:2301.10152 (v1),
+   Characterise Alternating Group Equivariant Neural Networks", arXiv:2301.10152 (v2),
    https://arxiv.org/abs/2301.10152. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2301_10152.OrbitSplitting
 
 This module formalizes the jellyfish construction and main basis theorem from Section 6.1 of
 Pearce-Crump, *How Jellyfish Characterise Alternating Group Equivariant Neural Networks*
-(`arXiv:2301.10152v1`) for $V = \mathbb{R}^n$.
+(`arXiv:2301.10152v2`) for $V = \mathbb{R}^n$.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Pearce-Crump, *How Jellyfish Characterise Alternating Group Equivariant Neural N
 
 ## Source correspondence
 
-Source file: `jellyfish.tex` (`arXiv:2301.10152v1`):
+Source file: `jellyfish.tex` (`arXiv:2301.10152v2`):
 * Section 6.1:
   `basisTupleMatrix`, `tensorDetMap`, `tensorDetIntertwining`, `not_tensorDetMap_snEquivariant`,
   `tensorDetMap_basis_mem`, `jellyfishLiftMap`, `jellyfishFunctional`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Sattin, L. Salasnich, "Revisiting the
    Toda-Brumer-Duff criterion for order-chaos transition in dynamical systems", arXiv:2310.01915
-   (v1), https://arxiv.org/abs/2310.01915, DOI: https://doi.org/10.1016/j.physd.2024.134067.
+   (v2), https://arxiv.org/abs/2310.01915, DOI: https://doi.org/10.1016/j.physd.2024.134067.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 Formalizes the remainder of Subsection 2.1 (`Eq:8`--`eq:d3`, `toda5.tex` lines 212--275) of
 F. Sattin and L. Salasnich, *Revisiting the Toda-Brumer-Duff criterion for order-chaos transition
-in dynamical systems* (`arXiv:2310.01915v1`), under standard Lean axioms.
+in dynamical systems* (`arXiv:2310.01915v2`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu. M. Poluektov, A. A. Soroka, "Quantum
    distribution functions in systems with an arbitrary number of particles", arXiv:2311.03003
-   (v1), https://arxiv.org/abs/2311.03003. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2311.03003. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Formalizes the excited-state boundary capacity, high-temperature capacity limit, exact existence
 and uniqueness criteria for the condensation-analog temperature `T_B`, the phase
 transition across `T_B`, the constant/non-increasing degeneracy counterexample, and a two-level
-`Fin 2` non-vacuity witness of `arXiv:2311.03003v1` under standard Lean axioms.
+`Fin 2` non-vacuity witness of `arXiv:2311.03003v2` under standard Lean axioms.
 
 ## Main declarations
 

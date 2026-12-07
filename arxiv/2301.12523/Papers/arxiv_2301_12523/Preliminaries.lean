@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ousmane Ndiaye, Peter Arnaud Kidoudou, and Hervé Tale Kalachi, "Generalized Subspace Subcodes in
-the Rank Metric", arXiv:2301.12523 (v1), https://arxiv.org/abs/2301.12523. Original paper
+the Rank Metric", arXiv:2301.12523 (v2), https://arxiv.org/abs/2301.12523. Original paper
 copyright (c) 2023 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -28,7 +28,7 @@ import TauCeti.InformationTheory.Coding.MinimumDistance.Operations
 # Preliminaries on Rank-Metric Codes, Puncturing, Shortening, and Duality
 
 This module formalizes Section 2 of Ndiaye--Kidoudou--Kalachi (*Generalized
-Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v1`) on canonical `PaperLib`
+Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v2`) on canonical `PaperLib`
 (`RankMetric.*`) and `TauCeti` (`TauCeti.LinearCode`, `TauCeti.puncture`, `TauCeti.shorten`,
 `Set.hammingMinDist`) carriers:
 
@@ -71,7 +71,7 @@ Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v1`) on canonical `Paper
 
 ## Source correspondence
 
-* `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v1`),
+* `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v2`),
   Section 2, lines 161–219, including `\label{shorpunct}`.
 
 ## Formalization notes

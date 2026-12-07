@@ -1,4 +1,6 @@
-# Safe Peeling for $\ell_0$-Regularized Least-Squares (`arXiv:2302.14471v1`)
+# Safe Peeling for $\ell_0$-Regularized Least-Squares (`arXiv:2302.14471v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the branch-and-bound safe peeling methodology for $\ell_0$-regularized
 least-squares optimization introduced by Théo Guyard, Gilles Monnoyer, Clément Elvira, and
@@ -8,7 +10,7 @@ Cédric Herzet.
 
 The notes below record mathematical nuances identified while formalizing Théo Guyard, Gilles Monnoyer,
 Clément Elvira, and Cédric Herzet, *"Safe Peeling for $\ell_0$-Regularized Least-Squares with
-supplementary material"* (`arXiv:2302.14471v1`).
+supplementary material"* (`arXiv:2302.14471v4`).
 
 ### 1. Attainment Condition in Lemma 1
 
@@ -59,7 +61,7 @@ supplementary material"* (`arXiv:2302.14471v1`).
 - **Authors**: Théo Guyard, Gilles Monnoyer, Clément Elvira, Cédric Herzet
 - **Retained Copyright**: Copyright © 2023 Théo Guyard, Gilles Monnoyer, Clément Elvira, and
   Cédric Herzet (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2302.14471> (`arXiv:2302.14471v1`, submitted 2023-02-28,
+- **Source**: <https://arxiv.org/abs/2302.14471> (`arXiv:2302.14471v4`, submitted 2023-02-28,
   updated 2023-06-06)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
@@ -69,14 +71,14 @@ supplementary material"* (`arXiv:2302.14471v1`).
   adapted formalization are provided "as-is" without warranties or representations of any kind.
 - **Modifications / Adaptation Notice**: The Lean 4 files (`Papers/arxiv_2302_14471/*.lean`) and
   accompanying documentation (`README.md`) are
-  an AI-generated formalization adapted from `arXiv:2302.14471v1`, translating the mathematical
+  an AI-generated formalization adapted from `arXiv:2302.14471v4`, translating the mathematical
   definitions, statements, and proofs into Lean 4. No endorsement by or affiliation with the
   original authors or copyright holders is implied.
 
 ## Mathematical Scope & Formalization Summary
 
 This development formalizes all mathematical definitions, lemmas, propositions, and appendix
-proofs of `arXiv:2302.14471v1` **under standard Lean axioms** (`propext`, `Classical.choice`,
+proofs of `arXiv:2302.14471v4` **under standard Lean axioms** (`propext`, `Classical.choice`,
 `Quot.sound`), with zero custom axioms and zero `sorry` placeholders:
 
 - **Problem & Branch-and-Bound Relaxation** (`Papers/arxiv_2302_14471/Defs.lean`,
@@ -121,7 +123,7 @@ mathematical theorems and are outside the scope of this formalization.
 
 ## Module & Source Map
 
-| Source Item (`arXiv:2302.14471v1`) | Lean Declaration (`Papers.arxiv_2302_14471`) | Module |
+| Source Item (`arXiv:2302.14471v4`) | Lean Declaration (`Papers.arxiv_2302_14471`) | Module |
 |:--- |:--- |:--- |
 | Problem $(1\text{-}\mathcal{P})$ (Section I) | `primalObj`, `primalOptVal`, `minimizerSet` | `Defs.lean` |
 | Node $\nu$, $p^\nu$, $p^\nu(\mathbf{l}, \mathbf{u})$, $r^\nu(\mathbf{l}, \mathbf{u})$ (eqs. `(2)`–`(3)`, $(8\text{-}\mathcal{P}^\nu)$, $(9\text{-}\mathcal{R}^\nu)$) | `BnbNode`, `nodePrimalVal`, `nodeBoxPrimalVal`, `nodeRelaxedVal` | `Defs.lean` |

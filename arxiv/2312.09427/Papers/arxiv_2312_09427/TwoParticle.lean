@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhan Jiang, "The doubly asymmetric simple
    exclusion process, the colored Boolean process, and the restricted random growth model",
-   arXiv:2312.09427 (arXiv:2312.09427v1), https://arxiv.org/abs/2312.09427v1. Original paper
+   arXiv:2312.09427 (arXiv:2312.09427v2), https://arxiv.org/abs/2312.09427v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ import Mathlib.Algebra.Prime.Lemmas
 This module formalizes the boundary specializations $p = 1$ and $q = 1$ and the complete
 explicit stationary polynomial vector for the two-particle two-species process
 $\mathrm{DASEP}(n, 2, 2)$ for all $n \ge 3$ from `dasep.tex`
-(`arXiv:2312.09427v1`), proved under standard Lean axioms.
+(`arXiv:2312.09427v2`), proved under standard Lean axioms.
 
 ## Main declarations (in `Papers.arxiv_2312_09427`)
 
@@ -40,7 +40,7 @@ $\mathrm{DASEP}(n, 2, 2)$ for all $n \ge 3$ from `dasep.tex`
 
 ## Source correspondence
 
-`dasep.tex` (`arXiv:2312.09427v1`):
+`dasep.tex` (`arXiv:2312.09427v2`):
 * Section 1 (`dasep.tex:114`) & Section 4 (`dasep.tex:530–531`): `dasepStationaryPoly_p_one`,
   `isStationaryMeasure_uniform_p_one`, `stationary_eq_uniform_p_one`, `dasepStationaryPoly_q_one`.
 * Section 4, Theorem 4.1 (, `dasep.tex:535–599`):

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Dmitrii A. Serkov, "On a construction of a partially
    non-anticipative multiselector and its applications to dynamic optimization
-   problems", arXiv:2305.00306 (v1), https://arxiv.org/abs/2305.00306.
+   problems", arXiv:2305.00306 (v2), https://arxiv.org/abs/2305.00306.
    Copyright (c) 2023 Dmitrii A. Serkov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -25,7 +25,7 @@ import Mathlib.Data.Set.Finite.Range
 Explicit single-set, family, and finite-step iterated non-anticipative projection operators on
 multifunctions between disturbance and trajectory spaces, formalizing Section 4 of Dmitrii A.
 Serkov, *On a construction of a partially non-anticipative multiselector and its applications to
-dynamic optimization problems* (`arXiv:2305.00306v1`).
+dynamic optimization problems* (`arXiv:2305.00306v2`).
 
 All results are developed at full generality over arbitrary time, state, and disturbance carriers
 `T X Y : Type*` and arbitrary observation families, together with concrete specializations to
@@ -149,7 +149,7 @@ interval `[t₀, ϑ]`.
 
 ## Source correspondence
 
-Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v1`),
+Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v2`),
 Section 4 (`\label{Ana-oper}`, lines 750–1137):
 
 - Eqs. `\label{def-Ana}`, `\label{Ana-isot}`: `singleProj`, `singleProj_le`,

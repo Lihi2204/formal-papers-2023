@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2312.12684v1`
+# Formalization of `arXiv:2312.12684v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of F. W. Nijhoff and D. J. Zhang, *"On the Lagrangian multiform structure of the extended lattice Boussinesq system"*, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record verified mathematical discrepancies in `main.tex` (`arXiv:2312.12684v1`, F. W. Nijhoff and D. J. Zhang, *"On the Lagrangian multiform structure of the extended lattice Boussinesq system"*).
+The notes below record verified mathematical discrepancies in `main.tex` (`arXiv:2312.12684v3`, F. W. Nijhoff and D. J. Zhang, *"On the Lagrangian multiform structure of the extended lattice Boussinesq system"*).
 
 ### 1. Sign in the `u_{001}` Corner Euler--Lagrange Equation `(3.5c)`
 
-- **Source location**: `main.tex`, Section 3, equation `(3.5c)` (`\label{eq:CELc}`, line 478, `arXiv:2312.12684v1`).
+- **Source location**: `main.tex`, Section 3, equation `(3.5c)` (`\label{eq:CELc}`, line 478, `arXiv:2312.12684v3`).
 - **Note**: Compiled equation `(3.5c)` prints `+(p-q+\wh{\ol{u}}-\wt{\ol{u}})(p+q-\wh{\wt{\ol{u}}})` with a `+` sign when differentiating `(\square \mathcal{L}^{(3)})_{pqr}` with respect to `\ol{u} = u(n, m, l + 1)`. In `(\square \mathcal{L}^{(3)})_{pqr}`, `\ol{u}` enters through `\mathcal{L}^{(3)}_{pq}(\ol{u}, \wt{\ol{u}}, \wh{\ol{u}}, \wh{\wt{\ol{u}}})`, where the product term enters with `- (p + q + \ol{u})(p + q - \wh{\wt{\ol{u}}})(p - q + \wh{\ol{u}} - \wt{\ol{u}})`, so its partial derivative with respect to `\ol{u}` is `-(p - q + \wh{\ol{u}} - \wt{\ol{u}})(p + q - \wh{\wt{\ol{u}}})`.
 - **Lean counterexample on an intended-domain 3D solution**:
   - `uRat3D n m l := 1 / (n / 3 + m / 2 + l + 1 / 5)` solves the 3D coupled pure lattice Boussinesq system (`extBoussinesq3D_uRat3D` at `⟨0, 0, 1⟩`, `(p, q, r) = (3, 2, 1)`) everywhere on `ℤ^3` with nonvanishing quad denominators (`uRat3D_quadDenom_*_ne_zero`).
@@ -20,14 +22,14 @@ The notes below record verified mathematical discrepancies in `main.tex` (`arXiv
 - **Title**: *On the Lagrangian multiform structure of the extended lattice Boussinesq system*
 - **Author(s)**: F. W. Nijhoff, D. J. Zhang
 - **Copyright**: Copyright © 2023 The author(s) (F. W. Nijhoff and D. J. Zhang; distributed under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2312.12684 (`arXiv:2312.12684v1`); DOI: `https://doi.org/10.46298/ocnmp.12759`; *Open Communications in Nonlinear Mathematical Physics*, Special Issue in Memory of Decio Levi (2024), `ocnmp:12759`
+- **Source**: https://arxiv.org/abs/2312.12684 (`arXiv:2312.12684v3`); DOI: `https://doi.org/10.46298/ocnmp.12759`; *Open Communications in Nonlinear Mathematical Physics*, Special Issue in Memory of Decio Levi (2024), `ocnmp:12759`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes all mathematical systems, Lagrangians, discrete Euler--Lagrange variational equivalences, multiform 2-forms and elementary 3-cube actions, all eight corner Euler--Lagrange equations, variable separation to lattice potential KdV, potential reduction (`F_r`, `G_r`) to the 9-point scalar equation, the double-zero decompositions `(3.6a)`--`(3.6c)` and variational equivalence `(3.7a)`--`(3.7b)`, the coupled 2D non-potential system `(3.8a)`--`(3.8b)`, and the Section 4 hierarchy linear combination (`M`-level linearity/closure and `M = 3`) in `main.tex` (`arXiv:2312.12684v1`), together with global non-degenerate 2D/3D rational and 1-soliton witnesses; the `M \to \infty` speculative paragraph at the end of Section 4 (`lines 635–643`) contains heuristic remarks and no formal mathematical statements.
+- **Scope**: Formalizes all mathematical systems, Lagrangians, discrete Euler--Lagrange variational equivalences, multiform 2-forms and elementary 3-cube actions, all eight corner Euler--Lagrange equations, variable separation to lattice potential KdV, potential reduction (`F_r`, `G_r`) to the 9-point scalar equation, the double-zero decompositions `(3.6a)`--`(3.6c)` and variational equivalence `(3.7a)`--`(3.7b)`, the coupled 2D non-potential system `(3.8a)`--`(3.8b)`, and the Section 4 hierarchy linear combination (`M`-level linearity/closure and `M = 3`) in `main.tex` (`arXiv:2312.12684v3`), together with global non-degenerate 2D/3D rational and 1-soliton witnesses; the `M \to \infty` speculative paragraph at the end of Section 4 (`lines 635–643`) contains heuristic remarks and no formal mathematical statements.
 - **Formalization notes**: One sign discrepancy in compiled equation `(3.5c)` (`+` instead of `-` before `(p - q + \wh{\ol{u}} - \wt{\ol{u}})(p + q - \wh{\wt{\ol{u}}})`) is documented with a compiling Lean counterexample in `## Formalization Notes`.
 
 ## Module Overview & Source Correspondence

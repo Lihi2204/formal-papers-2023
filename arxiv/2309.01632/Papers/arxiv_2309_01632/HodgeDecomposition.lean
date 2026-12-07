@@ -114,8 +114,7 @@ noncomputable def curlSubspace (C : CellComplex2 G O) :
 
 /-- Membership characterization for `curlSubspace`. -/
 theorem mem_curlSubspace_iff (C : CellComplex2 G O) (f : EuclideanSpace ℝ G.edgeSet) :
-    f ∈ C.curlSubspace ↔ ∃ ξ, C.boundaryLin2 ξ = f := by
-  rfl
+    f ∈ C.curlSubspace ↔ ∃ ξ, C.boundaryLin2 ξ = f := by rfl
 
 section HodgeDecomposition
 
@@ -167,8 +166,8 @@ noncomputable def harmSubspace (C : CellComplex2 G O) :
 theorem isSymmetric_hodgeLaplacian1LowLin (O : EdgeOrientation G) :
     (hodgeLaplacian1LowLin O).IsSymmetric := by
   intro x y
-  simp only [hodgeLaplacian1LowLin, LinearMap.comp_apply, LinearMap.adjoint_inner_left,
-    LinearMap.adjoint_inner_right]
+  simp only [hodgeLaplacian1LowLin, LinearMap.comp_apply,
+    LinearMap.adjoint_inner_left (boundaryLin1 O), LinearMap.adjoint_inner_right]
 
 /-- `L₁^{up}` is symmetric. -/
 theorem isSymmetric_hodgeLaplacian1UpLin (C : CellComplex2 G O) :
@@ -267,7 +266,7 @@ noncomputable def harmProj (C : CellComplex2 G O) :
 /-- The harmonic projection of any flow lies in the harmonic subspace. -/
 theorem harmProj_mem_harmSubspace (C : CellComplex2 G O) (f : EuclideanSpace ℝ G.edgeSet) :
     C.harmProj f ∈ C.harmSubspace :=
-  Submodule.starProjection_apply_mem _ f
+  Submodule.starProjection_apply_mem C.harmSubspace f
 
 /-- **Discrete Hodge Decomposition (`main.tex:199-201`)**: every edge flow splits uniquely as
 `f = grad_𝒞(f) + curl_𝒞(f) + harm_𝒞(f)`. -/

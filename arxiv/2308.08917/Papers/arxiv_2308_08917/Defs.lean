@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Swati
 Bhattacharya, K. V. S. Hari, and Yonina C. Eldar, "Unfolding for Joint Channel Estimation and Symbol
-Detection in MIMO Communication Systems", arXiv:2308.08917 (v1), https://arxiv.org/abs/2308.08917v1.
+Detection in MIMO Communication Systems", arXiv:2308.08917 (v2), https://arxiv.org/abs/2308.08917v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 Shared mathematical carriers, rectangular QAM constellations, uplink MIMO observations, objective
 functions, augmented Lagrangians, and algorithm state representations for the formalization of
-`arXiv:2308.08917v1` (Bhattacharya, Hari, and Eldar).
+`arXiv:2308.08917v2` (Bhattacharya, Hari, and Eldar).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ functions, augmented Lagrangians, and algorithm state representations for the fo
 
 ## Source correspondence
 
-- `arXiv:2308.08917v1` (`doubleColumn_finalJournal_ver1.tex`), Sections II–V:
+- `arXiv:2308.08917v2` (`doubleColumn_finalJournal_ver1.tex`), Sections II–V:
   - Rectangular $\beta$-QAM constellation $\mathbb{S}_\beta$ ($\beta = m^2$), convex hull
     $\mathcal{C}$ in Eq. (3), hard slicing $\mathbb{S}_\beta(\cdot)$, and projection
     $\mathcal{P}_{\infty, \sqrt{\beta}}$.

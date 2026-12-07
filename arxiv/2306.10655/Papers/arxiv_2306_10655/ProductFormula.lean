@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 N. S. Witte, "An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
-its Probabilistic Origins", arXiv:2306.10655v4, https://arxiv.org/abs/2306.10655. Original
+its Probabilistic Origins", arXiv:2306.10655v2, https://arxiv.org/abs/2306.10655. Original
 paper copyright (c) 2023 N. S. Witte, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,12 +17,12 @@ import Mathlib.Topology.Algebra.Polynomial
 import TauCeti.RingTheory.Polynomial.Pochhammer
 
 /-!
-# Padé-Type Product Formula and Recursive `fCoeff` (`arXiv:2306.10655v4`)
+# Padé-Type Product Formula and Recursive `fCoeff` (`arXiv:2306.10655v2`)
 
 Formalization of the recursive Padé product coefficients $f_m(\alpha, \gamma)$, Propositions
 `\label{ProductFormula}` and `\label{f_recur}` (uniqueness and exact bivariate
 polynomiality/degrees), explicit low-order formulas `f1`–`f6`, and an intended-domain witness
-from N. S. Witte (`2f1_products_v-4.tex`, `arXiv:2306.10655v4`).
+from N. S. Witte (`2f1_products_v-4.tex`, `arXiv:2306.10655v2`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ from N. S. Witte (`2f1_products_v-4.tex`, `arXiv:2306.10655v4`).
 
 ## Source correspondence
 
-Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v4`):
+Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v2`):
 - `\label{ProductFormula}`, `\label{large-j_Fj}`:
   `isBigO_prod_one_add_fCoeff_mul_hypergeomFactor_sub_one`,
   `exists_seq_isBigO_prod_mul_hypergeomFactor`,

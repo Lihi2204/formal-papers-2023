@@ -43,8 +43,10 @@ and Appendix A (`fig:cc-illustration`, `main.tex:562-583`) of Josef Hoppe and Mi
 - `OrientedSimpleCycle.boundaryVec_reverse`, `OrientedSimpleCycle.boundaryVec_rotate`:
   orientation reversal negates and cyclic shifting preserves the boundary vector.
 - `CellComplex2.boundaryMatrix1_mul_boundaryMatrix2`: chain-complex identity `B₁ B₂ = 0`.
-- `appendixA_B1_mul_B2`: concrete verification of the 5-node, 6-edge, 2-cell example of
-  Appendix A (`fig:cc-illustration`, `main.tex:567-583`).
+- `appendixA_boundaryMatrix1_mul_boundaryMatrix2`, `appendixA_B1_mul_B2`: instantiation of
+  `boundaryMatrix1` and `CellComplex2.boundaryMatrix2` on `appendixAGraph` and concrete
+  verification of `B₁ B₂ = 0` for the 5-node, 6-edge, 2-cell complex of Appendix A
+  (`fig:cc-illustration`, `main.tex:567-583`).
 -/
 
 public section
@@ -222,8 +224,7 @@ theorem length_pos (c : OrientedSimpleCycle G) : 0 < c.verts.length := by
 
 /-- Value of the successor index `c.nextIdx i`. -/
 theorem val_nextIdx (c : OrientedSimpleCycle G) (i : Fin c.verts.length) :
-    (c.nextIdx i).val = (i.val + 1) % c.verts.length := by
-  rfl
+    (c.nextIdx i).val = (i.val + 1) % c.verts.length := by rfl
 
 /-- The `i`-th oriented dart traversed along the boundary of `c`. -/
 def stepDart (c : OrientedSimpleCycle G) (i : Fin c.verts.length) : G.Dart :=
@@ -231,13 +232,11 @@ def stepDart (c : OrientedSimpleCycle G) (i : Fin c.verts.length) : G.Dart :=
 
 /-- The source vertex of the `i`-th step dart. -/
 theorem stepDart_fst (c : OrientedSimpleCycle G) (i : Fin c.verts.length) :
-    (c.stepDart i).fst = c.verts[i] := by
-  rfl
+    (c.stepDart i).fst = c.verts[i] := by rfl
 
 /-- The target vertex of the `i`-th step dart. -/
 theorem stepDart_snd (c : OrientedSimpleCycle G) (i : Fin c.verts.length) :
-    (c.stepDart i).snd = c.verts[c.nextIdx i] := by
-  rfl
+    (c.stepDart i).snd = c.verts[c.nextIdx i] := by rfl
 
 /-- The `i`-th undirected edge traversed along the boundary of `c`. -/
 @[expose] def stepEdge (c : OrientedSimpleCycle G) (i : Fin c.verts.length) : G.edgeSet :=
@@ -249,8 +248,7 @@ def edgeSetOf (c : OrientedSimpleCycle G) : Set (Sym2 V) :=
 
 /-- Membership characterization for `OrientedSimpleCycle.edgeSetOf`. -/
 theorem mem_edgeSetOf_iff (c : OrientedSimpleCycle G) (e : Sym2 V) :
-    e ∈ c.edgeSetOf ↔ ∃ i : Fin c.verts.length, (c.stepDart i).edge = e := by
-  rfl
+    e ∈ c.edgeSetOf ↔ ∃ i : Fin c.verts.length, (c.stepDart i).edge = e := by rfl
 
 /-- A simple cycle traverses each undirected edge at most once. -/
 theorem stepEdge_injective (c : OrientedSimpleCycle G) :
@@ -673,7 +671,9 @@ noncomputable def boundaryMatrix1 {G : SimpleGraph V} (O : EdgeOrientation G) :
 theorem boundaryMatrix1_apply_fst {G : SimpleGraph V} (O : EdgeOrientation G) (e : G.edgeSet) :
     boundaryMatrix1 O (O.dart e).fst e = -1 := by
   classical
-  simp [boundaryMatrix1]
+  change (if (O.dart e).fst = (O.dart e).fst then (-1 : ℝ)
+    else if (O.dart e).snd = (O.dart e).fst then 1 else 0) = -1
+  simp
 
 /-- At the head vertex of the reference dart of `e`, `B₁` has entry `1`. -/
 theorem boundaryMatrix1_apply_snd {G : SimpleGraph V} (O : EdgeOrientation G) (e : G.edgeSet) :
@@ -742,8 +742,7 @@ variable {G : SimpleGraph V} {O : EdgeOrientation G}
 
 /-- The 1-skeleton complex has an empty list of 2-cells. -/
 theorem skeleton_cells (G : SimpleGraph V) (O : EdgeOrientation G) :
-    (skeleton G O).cells = [] := by
-  rfl
+    (skeleton G O).cells = [] := rfl
 
 /-- Reorienting the 1-skeleton of a cell complex preserves its 2-cells. -/
 @[expose] def reorient (O₂ : EdgeOrientation G) (C : CellComplex2 G O) : CellComplex2 G O₂ where
@@ -957,9 +956,115 @@ section AppendixAExample
 
 /-- The 5-node, 6-edge simple graph of Appendix A (`fig:cc-illustration`, `main.tex:567-583`),
 with edges `{1,2}, {1,4}, {1,5}, {2,3}, {3,4}, {4,5}` (0-indexed as `0..4`). -/
-def appendixAGraph : SimpleGraph (Fin 5) :=
+@[expose] def appendixAGraph : SimpleGraph (Fin 5) :=
   SimpleGraph.fromEdgeSet
     {s(0, 1), s(0, 3), s(0, 4), s(1, 2), s(2, 3), s(3, 4)}
+
+instance instDecidableRelAppendixAGraphAdj : DecidableRel appendixAGraph.Adj := by
+  unfold appendixAGraph
+  infer_instance
+
+private theorem appendixAGraph_adj_iff (u v : Fin 5) :
+    appendixAGraph.Adj u v ↔
+      u ≠ v ∧ (s(u, v) = s(0, 1) ∨ s(u, v) = s(0, 3) ∨ s(u, v) = s(0, 4) ∨
+        s(u, v) = s(1, 2) ∨ s(u, v) = s(2, 3) ∨ s(u, v) = s(3, 4)) := by
+  simp [appendixAGraph, SimpleGraph.fromEdgeSet_adj, and_comm]
+
+private def appendixAEdgeFun (k : Fin 6) : appendixAGraph.edgeSet :=
+  match k with
+  | 0 => ⟨s(0, 1), by rw [SimpleGraph.mem_edgeSet, appendixAGraph_adj_iff]; decide⟩
+  | 1 => ⟨s(0, 3), by rw [SimpleGraph.mem_edgeSet, appendixAGraph_adj_iff]; decide⟩
+  | 2 => ⟨s(0, 4), by rw [SimpleGraph.mem_edgeSet, appendixAGraph_adj_iff]; decide⟩
+  | 3 => ⟨s(1, 2), by rw [SimpleGraph.mem_edgeSet, appendixAGraph_adj_iff]; decide⟩
+  | 4 => ⟨s(2, 3), by rw [SimpleGraph.mem_edgeSet, appendixAGraph_adj_iff]; decide⟩
+  | 5 => ⟨s(3, 4), by rw [SimpleGraph.mem_edgeSet, appendixAGraph_adj_iff]; decide⟩
+
+private def appendixAEdgeInv (e : appendixAGraph.edgeSet) : Fin 6 :=
+  if e.1 = s(0, 1) then 0
+  else if e.1 = s(0, 3) then 1
+  else if e.1 = s(0, 4) then 2
+  else if e.1 = s(1, 2) then 3
+  else if e.1 = s(2, 3) then 4
+  else 5
+
+/-- Canonical indexing `Fin 6 ≃ appendixAGraph.edgeSet` matching the column order
+`1→2, 1→4, 1→5, 2→3, 3→4, 4→5` of Appendix A (`fig:cc-illustration`, `main.tex:568-580`). -/
+def appendixAEdgeEquiv : Fin 6 ≃ appendixAGraph.edgeSet where
+  toFun := appendixAEdgeFun
+  invFun := appendixAEdgeInv
+  left_inv k := by fin_cases k <;> simp [appendixAEdgeFun, appendixAEdgeInv]
+  right_inv e := by
+    rcases e with ⟨s, hs⟩
+    induction s using Sym2.ind with
+    | _ u v =>
+      rw [SimpleGraph.mem_edgeSet, appendixAGraph_adj_iff] at hs
+      rcases hs with ⟨hne, h⟩
+      rcases h with h | h | h | h | h | h <;>
+        simp [appendixAEdgeFun, appendixAEdgeInv, h]
+
+private def appendixADartPair (e : Sym2 (Fin 5)) : Fin 5 × Fin 5 :=
+  if e = s(0, 1) then (0, 1)
+  else if e = s(0, 3) then (0, 3)
+  else if e = s(0, 4) then (0, 4)
+  else if e = s(1, 2) then (1, 2)
+  else if e = s(2, 3) then (2, 3)
+  else (3, 4)
+
+/-- Reference edge orientation on `appendixAGraph` matching Figure `fig:cc-illustration`
+(`main.tex:568-580`): `1→2, 1→4, 1→5, 2→3, 3→4, 4→5` (0-indexed). -/
+def appendixAOrientation : EdgeOrientation appendixAGraph where
+  dart e := ⟨appendixADartPair e.1, by
+    rcases e with ⟨s, hs⟩
+    induction s using Sym2.ind with
+    | _ u v =>
+      rw [SimpleGraph.mem_edgeSet, appendixAGraph_adj_iff] at hs
+      rcases hs with ⟨_, h⟩
+      rcases h with h | h | h | h | h | h <;>
+        simp [appendixADartPair, h, appendixAGraph_adj_iff]⟩
+  dart_edge e := by
+    rcases e with ⟨s, hs⟩
+    induction s using Sym2.ind with
+    | _ u v =>
+      rw [SimpleGraph.mem_edgeSet, appendixAGraph_adj_iff] at hs
+      rcases hs with ⟨_, h⟩
+      rcases h with h | h | h | h | h | h <;>
+        simp [appendixADartPair, h]
+
+/-- The orange 3-cell `(1, 4, 5)` (0-indexed `[0, 3, 4]`) of Appendix A
+(`fig:cc-illustration`, `main.tex:574-580`). -/
+@[expose] def appendixACellOrange : OrientedSimpleCycle appendixAGraph where
+  verts := [0, 3, 4]
+  length_ge_three := by decide
+  nodup := by decide
+  adj_cycle i := by
+    fin_cases i <;> simp [appendixAGraph_adj_iff]
+
+/-- The green 4-cell `(1, 2, 3, 4)` (0-indexed `[0, 1, 2, 3]`) of Appendix A
+(`fig:cc-illustration`, `main.tex:574-580`). -/
+@[expose] def appendixACellGreen : OrientedSimpleCycle appendixAGraph where
+  verts := [0, 1, 2, 3]
+  length_ge_three := by decide
+  nodup := by decide
+  adj_cycle i := by
+    fin_cases i <;> simp [appendixAGraph_adj_iff]
+
+/-- The regular 2-dimensional cell complex of Appendix A (`fig:cc-illustration`,
+`main.tex:567-583`) built from `appendixAGraph`, `appendixAOrientation`, and its two 2-cells. -/
+@[expose] def appendixAComplex : CellComplex2 appendixAGraph appendixAOrientation where
+  cells := [appendixACellOrange, appendixACellGreen]
+  distinct_cells := by
+    rw [List.map_cons, List.map_cons, List.map_nil, List.nodup_cons]
+    refine ⟨?_, List.nodup_singleton _⟩
+    simp only [List.mem_singleton]
+    intro h
+    have hmem : s((0 : Fin 5), (4 : Fin 5)) ∈ appendixACellOrange.edgeSetOf :=
+      ⟨⟨2, by decide⟩, by
+        simp [OrientedSimpleCycle.stepDart, appendixACellOrange, OrientedSimpleCycle.nextIdx,
+          Sym2.eq_swap]⟩
+    rw [h] at hmem
+    obtain ⟨i, hi⟩ := hmem
+    fin_cases i <;> simp [OrientedSimpleCycle.stepDart, appendixACellGreen,
+      OrientedSimpleCycle.nextIdx] at hi
 
 /-- The 1-boundary matrix `B₁` from Appendix A (`fig:cc-illustration`, `main.tex:568-573`). -/
 def appendixAB1 : Matrix (Fin 5) (Fin 6) ℝ :=
@@ -983,12 +1088,130 @@ def appendixAB2 : Matrix (Fin 6) (Fin 2) ℝ :=
     ![ 1,  0]
   ]
 
-/-- Concrete verification of `B₁ B₂ = 0` for the 5-node, 6-edge, 2-cell complex of Appendix A
+/-- `appendixAB1` agrees entrywise with `boundaryMatrix1 appendixAOrientation` under the edge
+indexing `appendixAEdgeEquiv`. -/
+theorem appendixAB1_eq_boundaryMatrix1 :
+    appendixAB1 = (boundaryMatrix1 appendixAOrientation).submatrix id appendixAEdgeEquiv := by
+  ext v k
+  simp only [Matrix.submatrix_apply, id_eq, boundaryMatrix1, Matrix.of_apply]
+  fin_cases k <;> fin_cases v <;>
+    simp [appendixAB1, appendixAEdgeEquiv, appendixAEdgeFun, appendixAOrientation,
+      appendixADartPair]
+
+/-- `appendixAB2` agrees entrywise with `appendixAComplex.boundaryMatrix2` under the edge
+indexing `appendixAEdgeEquiv`. -/
+theorem appendixAB2_eq_boundaryMatrix2 :
+    appendixAB2 = appendixAComplex.boundaryMatrix2.submatrix appendixAEdgeEquiv
+      (Fin.cast (show (2 : ℕ) = appendixAComplex.cells.length from rfl)) := by
+  ext k j
+  rw [Matrix.submatrix_apply]
+  fin_cases j <;> fin_cases k
+  · change appendixAB2 0 0 =
+      appendixACellOrange.boundaryVec appendixAOrientation (appendixAEdgeEquiv 0)
+    rw [appendixACellOrange.boundaryVec_apply_of_not_mem appendixAOrientation
+      (by intro i; fin_cases i <;>
+        simp [OrientedSimpleCycle.stepEdge, OrientedSimpleCycle.stepDart,
+          appendixACellOrange, OrientedSimpleCycle.nextIdx, appendixAEdgeEquiv,
+          appendixAEdgeFun])]; rfl
+  · change appendixAB2 1 0 =
+      appendixACellOrange.boundaryVec appendixAOrientation (appendixAEdgeEquiv 1)
+    rw [appendixACellOrange.boundaryVec_apply_of_stepDart_eq appendixAOrientation
+      (i := ⟨0, by decide⟩)
+      (by ext <;> simp [OrientedSimpleCycle.stepDart, appendixACellOrange,
+        OrientedSimpleCycle.nextIdx, appendixAOrientation, appendixAEdgeEquiv,
+        appendixAEdgeFun, appendixADartPair])]; rfl
+  · change appendixAB2 2 0 =
+      appendixACellOrange.boundaryVec appendixAOrientation (appendixAEdgeEquiv 2)
+    rw [appendixACellOrange.boundaryVec_apply_of_stepDart_symm appendixAOrientation
+      (i := ⟨2, by decide⟩)
+      (by ext <;> simp [OrientedSimpleCycle.stepDart, appendixACellOrange,
+        OrientedSimpleCycle.nextIdx, appendixAOrientation, appendixAEdgeEquiv,
+        appendixAEdgeFun, appendixADartPair])]; rfl
+  · change appendixAB2 3 0 =
+      appendixACellOrange.boundaryVec appendixAOrientation (appendixAEdgeEquiv 3)
+    rw [appendixACellOrange.boundaryVec_apply_of_not_mem appendixAOrientation
+      (by intro i; fin_cases i <;>
+        simp [OrientedSimpleCycle.stepEdge, OrientedSimpleCycle.stepDart,
+          appendixACellOrange, OrientedSimpleCycle.nextIdx, appendixAEdgeEquiv,
+          appendixAEdgeFun])]; rfl
+  · change appendixAB2 4 0 =
+      appendixACellOrange.boundaryVec appendixAOrientation (appendixAEdgeEquiv 4)
+    rw [appendixACellOrange.boundaryVec_apply_of_not_mem appendixAOrientation
+      (by intro i; fin_cases i <;>
+        simp [OrientedSimpleCycle.stepEdge, OrientedSimpleCycle.stepDart,
+          appendixACellOrange, OrientedSimpleCycle.nextIdx, appendixAEdgeEquiv,
+          appendixAEdgeFun])]; rfl
+  · change appendixAB2 5 0 =
+      appendixACellOrange.boundaryVec appendixAOrientation (appendixAEdgeEquiv 5)
+    rw [appendixACellOrange.boundaryVec_apply_of_stepDart_eq appendixAOrientation
+      (i := ⟨1, by decide⟩)
+      (by ext <;> simp [OrientedSimpleCycle.stepDart, appendixACellOrange,
+        OrientedSimpleCycle.nextIdx, appendixAOrientation, appendixAEdgeEquiv,
+        appendixAEdgeFun, appendixADartPair])]; rfl
+  · change appendixAB2 0 1 =
+      appendixACellGreen.boundaryVec appendixAOrientation (appendixAEdgeEquiv 0)
+    rw [appendixACellGreen.boundaryVec_apply_of_stepDart_eq appendixAOrientation
+      (i := ⟨0, by decide⟩)
+      (by ext <;> simp [OrientedSimpleCycle.stepDart, appendixACellGreen,
+        OrientedSimpleCycle.nextIdx, appendixAOrientation, appendixAEdgeEquiv,
+        appendixAEdgeFun, appendixADartPair])]; rfl
+  · change appendixAB2 1 1 =
+      appendixACellGreen.boundaryVec appendixAOrientation (appendixAEdgeEquiv 1)
+    rw [appendixACellGreen.boundaryVec_apply_of_stepDart_symm appendixAOrientation
+      (i := ⟨3, by decide⟩)
+      (by ext <;> simp [OrientedSimpleCycle.stepDart, appendixACellGreen,
+        OrientedSimpleCycle.nextIdx, appendixAOrientation, appendixAEdgeEquiv,
+        appendixAEdgeFun, appendixADartPair])]; rfl
+  · change appendixAB2 2 1 =
+      appendixACellGreen.boundaryVec appendixAOrientation (appendixAEdgeEquiv 2)
+    rw [appendixACellGreen.boundaryVec_apply_of_not_mem appendixAOrientation
+      (by intro i; fin_cases i <;>
+        simp [OrientedSimpleCycle.stepEdge, OrientedSimpleCycle.stepDart,
+          appendixACellGreen, OrientedSimpleCycle.nextIdx, appendixAEdgeEquiv,
+          appendixAEdgeFun])]; rfl
+  · change appendixAB2 3 1 =
+      appendixACellGreen.boundaryVec appendixAOrientation (appendixAEdgeEquiv 3)
+    rw [appendixACellGreen.boundaryVec_apply_of_stepDart_eq appendixAOrientation
+      (i := ⟨1, by decide⟩)
+      (by ext <;> simp [OrientedSimpleCycle.stepDart, appendixACellGreen,
+        OrientedSimpleCycle.nextIdx, appendixAOrientation, appendixAEdgeEquiv,
+        appendixAEdgeFun, appendixADartPair])]; rfl
+  · change appendixAB2 4 1 =
+      appendixACellGreen.boundaryVec appendixAOrientation (appendixAEdgeEquiv 4)
+    rw [appendixACellGreen.boundaryVec_apply_of_stepDart_eq appendixAOrientation
+      (i := ⟨2, by decide⟩)
+      (by ext <;> simp [OrientedSimpleCycle.stepDart, appendixACellGreen,
+        OrientedSimpleCycle.nextIdx, appendixAOrientation, appendixAEdgeEquiv,
+        appendixAEdgeFun, appendixADartPair])]; rfl
+  · change appendixAB2 5 1 =
+      appendixACellGreen.boundaryVec appendixAOrientation (appendixAEdgeEquiv 5)
+    rw [appendixACellGreen.boundaryVec_apply_of_not_mem appendixAOrientation
+      (by intro i; fin_cases i <;>
+        simp [OrientedSimpleCycle.stepEdge, OrientedSimpleCycle.stepDart,
+          appendixACellGreen, OrientedSimpleCycle.nextIdx, appendixAEdgeEquiv,
+          appendixAEdgeFun])]; rfl
+
+/-- Instantiated chain-complex identity `B₁ B₂ = 0` on `appendixAGraph` and `appendixAComplex`
 (`fig:cc-illustration`, `main.tex:567-583`). -/
+theorem appendixA_boundaryMatrix1_mul_boundaryMatrix2 :
+    boundaryMatrix1 appendixAOrientation * appendixAComplex.boundaryMatrix2 = 0 :=
+  appendixAComplex.boundaryMatrix1_mul_boundaryMatrix2
+
+/-- Concrete verification of `B₁ B₂ = 0` for the 5-node, 6-edge, 2-cell complex of Appendix A
+(`fig:cc-illustration`, `main.tex:567-583`), derived directly from the instantiated matrices
+`boundaryMatrix1 appendixAOrientation` and `appendixAComplex.boundaryMatrix2`. -/
 theorem appendixA_B1_mul_B2 : appendixAB1 * appendixAB2 = 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [appendixAB1, appendixAB2, Matrix.mul_apply, Fin.sum_univ_succ]
+  rw [appendixAB1_eq_boundaryMatrix1, appendixAB2_eq_boundaryMatrix2]
+  ext v j
+  simp only [Matrix.mul_apply, Matrix.submatrix_apply, id_eq, Matrix.zero_apply]
+  rw [Fintype.sum_equiv appendixAEdgeEquiv _ (fun e ↦
+    boundaryMatrix1 appendixAOrientation v e *
+      appendixAComplex.boundaryMatrix2 e
+        (Fin.cast (show (2 : ℕ) = appendixAComplex.cells.length from rfl) j))
+    (fun _ ↦ rfl)]
+  simpa [Matrix.mul_apply] using
+    congrFun (congrFun appendixA_boundaryMatrix1_mul_boundaryMatrix2 v)
+      (Fin.cast (show (2 : ℕ) = appendixAComplex.cells.length from rfl) j)
 
 end AppendixAExample
 

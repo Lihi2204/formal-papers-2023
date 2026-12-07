@@ -19,7 +19,7 @@ import Mathlib.Probability.Kernel.Condexp
 
 This module formalizes Appendix E (`\label{Scounterfactuals}`, Definition E.1 and its accompanying
 remarks, lines 719–747 of `neurips2023_final.tex`) of Park, Buchholz, Schölkopf, and Muandet,
-*A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v1`), under standard Lean
+*A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v3`), under standard Lean
 axioms:
 
 1. **Basic consequences of Definition E.1**: nonemptiness of the sample space (`nonempty_space`),

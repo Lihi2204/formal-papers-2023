@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Papers.arxiv_2309_06325.Defs
 
 /-!
-# Stacked Rayleigh-Quotient & Decoupled Problem Definitions (`arXiv:2309.06325v1`, Section III)
+# Stacked Rayleigh-Quotient & Decoupled Problem Definitions (`arXiv:2309.06325v4`, Section III)
 
 Canonical definitions for stacked precoding vectors `f̄` and `v̄`, constituent Hermitian matrices
 `S_{c,k}^{bs}`, `U_{c,k}^{bs}`, `C_{c,k}^{bs}`, `S_{c,u}^{sat}`, `U_{c,u}^{sat}`, `S_{p,k}^{bs}`,
@@ -36,16 +36,19 @@ axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2309.06325v1`), Section III-A (lines 454–516)
-  and Section III-B (lines 518–614).
+- `main.tex` (`arXiv:2309.06325v4`), Section III-A (lines 581–628)
+  and Section III-B (lines 631–768).
 
 ## Formalization Notes
 
-In Eqs. (32), (34), and (41), uniform `P_s / P_t` power scaling is applied across all satellite
-blocks at TU `k` (including `C_{p,k}^{bs}` so the SIC-cancelled `(0, 0)` common block vanishes for
-all `P_s, P_t > 0`); and in Eq. (44), `U_{p,u}^{sat}` uses full identity noise regularization
-`(σ² / P_s) I_{M(K_s+1)}` rather than `(σ² / P_s) Blkd[0_M, I_{MK_s}]`. Equivalence proofs and
-counterexamples are established in `SignalAndRates` and `StinGpi`.
+In Section III-A (Eq. (27) `U_{c,k}^{bs}`, line 596; Eq. (29) `C_{p,k}^{bs}`, line 607), uniform
+`P_t`-normalization is applied across all common-stream and private-stream terms at TU `k`
+(`P_s / P_t` on satellite blocks `S_{c,k}^{bs}`, `C_{c,k}^{bs}`, `C_{p,k}^{bs}` including its
+subtracted `w₀ w₀ᴴ` block, and `σ² / P_t` in `U_{c,k}^{bs}`), matching Section II-D Eqs. (12),
+(20), and (22) for all `P_s, P_t > 0`; and in Eq. (30) (line 612), `U_{p,u}^{sat}` uses full
+identity noise regularization `(σ² / P_s) I_{M(K_s+1)}` rather than
+`(σ² / P_s) Blkd[0_M, I_{MK_s}]`. Equivalence proofs and counterexamples are established in
+`SignalAndRates` and `StinGpi`.
 -/
 
 public section
@@ -58,7 +61,7 @@ open scoped Kronecker
 /-! ### 1. Stacked Precoders and Constituent Rayleigh Matrices (Section III-A) -/
 
 /-- Stacked satellite precoding vector `f̄ = [f_cᵀ, f_{p,1}ᵀ, ..., f_{p,K_s}ᵀ]ᵀ`
-(Eq. `\label{f_v_stack}`, line 461), where stream `0` is `f_c` and stream `u.succ` is `f_p u`. -/
+(Eq. (26), line 588), where stream `0` is `f_c` and stream `u.succ` is `f_p u`. -/
 def stackPrecoderSat {M : Type*} {K_s : ℕ} (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) :
     Fin (K_s + 1) × M → ℂ :=
   fun sm ↦ Fin.cases f_c f_p sm.1 sm.2
@@ -75,7 +78,7 @@ theorem stackPrecoderSat_def {M : Type*} {K_s : ℕ} (f_c : M → ℂ) (f_p : Fi
     stackPrecoderSat f_c f_p (u.succ, m) = f_p u m := by rfl
 
 /-- Stacked terrestrial BS precoding vector `v̄ = [v_1ᵀ, ..., v_{K_t}ᵀ]ᵀ`
-(Eq. `\label{f_v_stack}`, line 462). -/
+(Eq. (26), line 588). -/
 def stackPrecoderBs {N : Type*} {K_t : ℕ} (v : Fin K_t → N → ℂ) : Fin K_t × N → ℂ :=
   fun jn ↦ v jn.1 jn.2
 
@@ -87,7 +90,7 @@ theorem stackPrecoderBs_def {N : Type*} {K_t : ℕ} (v : Fin K_t → N → ℂ) 
     stackPrecoderBs v (j, n) = v j n := by rfl
 
 /-- Diagonal projection `Blkd[0, I_{K_s}] = I_{K_s + 1} - w₀ w₀ᴴ` onto private satellite streams
-`1, ..., K_s` (lines 494, 503). -/
+`1, ..., K_s` (line 612). -/
 def privStreamProj (K_s : ℕ) : Matrix (Fin (K_s + 1)) (Fin (K_s + 1)) ℂ :=
   Matrix.diagonal (Fin.cases (0 : ℂ) (fun _ : Fin K_s ↦ (1 : ℂ)))
 
@@ -95,8 +98,8 @@ theorem privStreamProj_def (K_s : ℕ) :
     privStreamProj K_s =
       Matrix.diagonal (Fin.cases (0 : ℂ) (fun _ : Fin K_s ↦ (1 : ℂ))) := by rfl
 
-/-- Matrix `S_{c,k}^{bs}` for common-stream signal at TU `k` (repaired Eq. `\label{S_com_TU}`,
-line 472, with physical `P_s / P_t` scaling). -/
+/-- Matrix `S_{c,k}^{bs}` for common-stream signal at TU `k` (Eq. (27), line 596, with `P_t`
+normalization `P_s / P_t`). -/
 noncomputable def matScBs {M : Type*} (K_s : ℕ) (P_s P_t : ℝ) (z_hat_k : M → ℂ) :
     Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ :=
   ((P_s / P_t : ℝ) : ℂ) •
@@ -112,7 +115,7 @@ theorem matScBs_def {M : Type*} (K_s : ℕ) (P_s P_t : ℝ) (z_hat_k : M → ℂ
           Matrix.vecMulVec z_hat_k (star z_hat_k)) := by rfl
 
 /-- Matrix `U_{c,k}^{bs} = I_{K_t} ⊗ (ĥ_k ĥ_kᴴ + Φ_k^{bs}) + (σ² / P_t) I_{N K_t}`
-(Eq. `\label{IUI_com_TU}`, line 473). -/
+(repaired Eq. (27), line 596). -/
 noncomputable def matUcBs {N : Type*} [DecidableEq N] (K_t : ℕ) (P_t σ_sq : ℝ)
     (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ) :
     Matrix (Fin K_t × N) (Fin K_t × N) ℂ :=
@@ -126,7 +129,7 @@ theorem matUcBs_def {N : Type*} [DecidableEq N] (K_t : ℕ) (P_t σ_sq : ℝ)
         ((σ_sq / P_t : ℝ) : ℂ) • (1 : Matrix (Fin K_t × N) (Fin K_t × N) ℂ) := by rfl
 
 /-- Matrix `C_{c,k}^{bs}` for satellite interference/error in common stream at TU `k`
-(repaired Eq. `\label{ICI_com_TU}`, line 474, with physical `P_s / P_t` scaling). -/
+(Eq. (27), line 596, with `P_t` normalization `P_s / P_t`). -/
 noncomputable def matCcBs {M : Type*} (K_s : ℕ) (P_s P_t : ℝ)
     (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ) :
     Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ :=
@@ -143,7 +146,7 @@ theorem matCcBs_def {M : Type*} (K_s : ℕ) (P_s P_t : ℝ)
           (Matrix.vecMulVec z_hat_k (star z_hat_k) + Φ_sat_k)) -
         matScBs K_s P_s P_t z_hat_k := by rfl
 
-/-- Matrix `S_{c,u}^{sat} = w₀ w₀ᴴ ⊗ ĝ_u ĝ_uᴴ` (Eq. `\label{S_com_SU}`, line 482). -/
+/-- Matrix `S_{c,u}^{sat} = w₀ w₀ᴴ ⊗ ĝ_u ĝ_uᴴ` (Eq. (28), line 601). -/
 def matScSat {M : Type*} (K_s : ℕ) (g_hat_u : M → ℂ) :
     Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ :=
   Matrix.vecMulVec (Pi.single (0 : Fin (K_s + 1)) (1 : ℂ))
@@ -157,7 +160,7 @@ theorem matScSat_def {M : Type*} (K_s : ℕ) (g_hat_u : M → ℂ) :
         Matrix.vecMulVec g_hat_u (star g_hat_u) := by rfl
 
 /-- Matrix `U_{c,u}^{sat} = I_{K_s+1} ⊗ (ĝ_u ĝ_uᴴ + Ψ_u^{sat}) + (σ² / P_s) I - S_{c,u}^{sat}`
-(Eq. `\label{IUI_com_SU}`, line 483). -/
+(Eq. (28), line 601). -/
 noncomputable def matUcSat {M : Type*} [DecidableEq M] (K_s : ℕ) (P_s σ_sq : ℝ)
     (g_hat_u : M → ℂ) (Ψ_sat_u : Matrix M M ℂ) :
     Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ :=
@@ -174,7 +177,7 @@ theorem matUcSat_def {M : Type*} [DecidableEq M] (K_s : ℕ) (P_s σ_sq : ℝ)
         ((σ_sq / P_s : ℝ) : ℂ) • (1 : Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ) -
         matScSat K_s g_hat_u := by rfl
 
-/-- Matrix `S_{p,k}^{bs} = u_k u_kᴴ ⊗ ĥ_k ĥ_kᴴ` (Eq. `\label{S_pri_TU}`, line 492). -/
+/-- Matrix `S_{p,k}^{bs} = u_k u_kᴴ ⊗ ĥ_k ĥ_kᴴ` (Eq. (29), line 607). -/
 def matSpBs {N : Type*} {K_t : ℕ} (h_hat_k : N → ℂ) (k : Fin K_t) :
     Matrix (Fin K_t × N) (Fin K_t × N) ℂ :=
   Matrix.vecMulVec (Pi.single k (1 : ℂ)) (star (Pi.single k (1 : ℂ))) ⊗ₖ
@@ -185,7 +188,7 @@ theorem matSpBs_def {N : Type*} {K_t : ℕ} (h_hat_k : N → ℂ) (k : Fin K_t) 
       Matrix.vecMulVec (Pi.single k (1 : ℂ)) (star (Pi.single k (1 : ℂ))) ⊗ₖ
         Matrix.vecMulVec h_hat_k (star h_hat_k) := by rfl
 
-/-- Matrix `U_{p,k}^{bs} = U_{c,k}^{bs} - S_{p,k}^{bs}` (Eq. `\label{IUI_pri_TU}`, line 493). -/
+/-- Matrix `U_{p,k}^{bs} = U_{c,k}^{bs} - S_{p,k}^{bs}` (Eq. (29), line 607). -/
 noncomputable def matUpBs {N : Type*} [DecidableEq N] {K_t : ℕ} (P_t σ_sq : ℝ)
     (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ) (k : Fin K_t) :
     Matrix (Fin K_t × N) (Fin K_t × N) ℂ :=
@@ -197,8 +200,8 @@ theorem matUpBs_def {N : Type*} [DecidableEq N] {K_t : ℕ} (P_t σ_sq : ℝ)
       matUcBs K_t P_t σ_sq h_hat_k Φ_bs_k - matSpBs h_hat_k k := by rfl
 
 /-- Matrix `C_{p,k}^{bs} = Blkd[0, I_{K_s}] ⊗ (P_s / P_t)(ẑ_k ẑ_kᴴ + Φ_k^{sat})`
-(repaired Eq. `\label{ICI_pri_TU}`, line 494, ensuring the `(0, 0)` SIC-cancelled common block is
-zero for all `P_s, P_t`). -/
+(repaired Eq. (29), line 607, ensuring the `(0, 0)` SIC-cancelled common block is zero for all
+`P_s, P_t`). -/
 noncomputable def matCpBs {M : Type*} (K_s : ℕ) (P_s P_t : ℝ)
     (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ) :
     Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ :=
@@ -211,7 +214,7 @@ theorem matCpBs_def {M : Type*} (K_s : ℕ) (P_s P_t : ℝ)
       ((P_s / P_t : ℝ) : ℂ) •
         (privStreamProj K_s ⊗ₖ (Matrix.vecMulVec z_hat_k (star z_hat_k) + Φ_sat_k)) := by rfl
 
-/-- Matrix `S_{p,u}^{sat} = w_u w_uᴴ ⊗ ĝ_u ĝ_uᴴ` (Eq. `\label{S_pri_SU}`, line 502). -/
+/-- Matrix `S_{p,u}^{sat} = w_u w_uᴴ ⊗ ĝ_u ĝ_uᴴ` (Eq. (30), line 612). -/
 def matSpSat {M : Type*} {K_s : ℕ} (g_hat_u : M → ℂ) (u : Fin K_s) :
     Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ :=
   Matrix.vecMulVec (Pi.single u.succ (1 : ℂ)) (star (Pi.single u.succ (1 : ℂ))) ⊗ₖ
@@ -222,9 +225,9 @@ theorem matSpSat_def {M : Type*} {K_s : ℕ} (g_hat_u : M → ℂ) (u : Fin K_s)
       Matrix.vecMulVec (Pi.single u.succ (1 : ℂ)) (star (Pi.single u.succ (1 : ℂ))) ⊗ₖ
         Matrix.vecMulVec g_hat_u (star g_hat_u) := by rfl
 
-/-- Matrix `U_{p,u}^{sat}` (repaired Eq. `\label{IUI_pri_SU}`, line 503):
+/-- Matrix `U_{p,u}^{sat}` (repaired Eq. (30), line 612):
 `Blkd[0, I_{K_s}] ⊗ (ĝ_u ĝ_uᴴ + Ψ_u^{sat}) + (σ² / P_s) I - S_{p,u}^{sat}`, using full identity
-`(σ² / P_s) I` so `f̄ᴴ U_{p,u}^{sat} f̄` matches Eq. (27) on `‖f̄‖² = 1`. -/
+`(σ² / P_s) I` so `f̄ᴴ U_{p,u}^{sat} f̄` matches Eq. (23) on `‖f̄‖² = 1`. -/
 noncomputable def matUpSat {M : Type*} [DecidableEq M] {K_s : ℕ} (P_s σ_sq : ℝ)
     (g_hat_u : M → ℂ) (Ψ_sat_u : Matrix M M ℂ) (u : Fin K_s) :
     Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ :=
@@ -242,7 +245,7 @@ theorem matUpSat_def {M : Type*} [DecidableEq M] {K_s : ℕ} (P_s σ_sq : ℝ)
 /-! ### 2. Stacked Spectral Efficiencies & Decoupled Problem `P₂` (Sections III-A & III-B) -/
 
 /-- Stacked common-stream rate `R̄_{c,k}(f̄, v̄)` at TU `k`
-(Eq. `\label{re_R_com_TU}`, line 468). -/
+(Eq. (27), line 594). -/
 noncomputable def stackedRateCommonTu {M N : Type*} [Fintype M]
     [Fintype N] [DecidableEq N] {K_s K_t : ℕ} (P_s P_t σ_sq : ℝ)
     (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ) (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ)
@@ -266,7 +269,7 @@ theorem stackedRateCommonTu_def {M N : Type*} [Fintype M]
           (hermitianQuadForm (matUcBs K_t P_t σ_sq h_hat_k Φ_bs_k) v_bar +
             hermitianQuadForm (matCcBs K_s P_s P_t z_hat_k Φ_sat_k) f_bar)) := by rfl
 
-/-- Stacked common-stream rate `R̄_{c,u}(f̄)` at SU `u` (Eq. `\label{re_R_com_SU}`, line 478). -/
+/-- Stacked common-stream rate `R̄_{c,u}(f̄)` at SU `u` (Eq. (28), line 599). -/
 noncomputable def stackedRateCommonSu {M : Type*} [Fintype M] [DecidableEq M] {K_s : ℕ}
     (P_s σ_sq : ℝ) (g_hat_u : M → ℂ) (Ψ_sat_u : Matrix M M ℂ)
     (f_bar : Fin (K_s + 1) × M → ℂ) : ℝ :=
@@ -283,7 +286,7 @@ theorem stackedRateCommonSu_def {M : Type*} [Fintype M] [DecidableEq M] {K_s : �
         (matUcSat K_s P_s σ_sq g_hat_u Ψ_sat_u) f_bar := by rfl
 
 /-- Stacked private-stream rate `R̄_{p,k}(f̄, v̄)` at TU `k`
-(Eq. `\label{re_R_pri_TU}`, line 487). -/
+(Eq. (29), line 605). -/
 noncomputable def stackedRatePrivateTu {M N : Type*} [Fintype M]
     [Fintype N] [DecidableEq N] {K_s K_t : ℕ} (P_s P_t σ_sq : ℝ)
     (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ) (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ)
@@ -305,7 +308,7 @@ theorem stackedRatePrivateTu_def {M N : Type*} [Fintype M]
           (hermitianQuadForm (matUpBs P_t σ_sq h_hat_k Φ_bs_k k) v_bar +
             hermitianQuadForm (matCpBs K_s P_s P_t z_hat_k Φ_sat_k) f_bar)) := by rfl
 
-/-- Stacked private-stream rate `R̄_{p,u}(f̄)` at SU `u` (Eq. `\label{re_R_pri_SU}`, line 498). -/
+/-- Stacked private-stream rate `R̄_{p,u}(f̄)` at SU `u` (Eq. (30), line 610). -/
 noncomputable def stackedRatePrivateSu {M : Type*} [Fintype M] [DecidableEq M] {K_s : ℕ}
     (P_s σ_sq : ℝ) (g_hat_u : M → ℂ) (Ψ_sat_u : Matrix M M ℂ)
     (f_bar : Fin (K_s + 1) × M → ℂ) (u : Fin K_s) : ℝ :=
@@ -321,7 +324,7 @@ theorem stackedRatePrivateSu_def {M : Type*} [Fintype M] [DecidableEq M] {K_s : 
         (matSpSat g_hat_u u + matUpSat P_s σ_sq g_hat_u Ψ_sat_u u)
         (matUpSat P_s σ_sq g_hat_u Ψ_sat_u u) f_bar := by rfl
 
-/-- Stacked sum spectral efficiency `R̄_{sum}(f̄, v̄)` (Eq. `\label{R_sum}`, line 510). -/
+/-- Stacked sum spectral efficiency `R̄_{sum}(f̄, v̄)` (Eq. (31), line 623). -/
 noncomputable def stackedSumRate {M N : Type*} [Fintype M] [DecidableEq M]
     [Fintype N] [DecidableEq N] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t))
@@ -360,7 +363,7 @@ theorem stackedSumRate_def {M N : Type*} [Fintype M] [DecidableEq M]
           f_bar v_bar k) := by rfl
 
 /-- Decoupled satellite private-stream term `Γ̄_{p,u}(f̄)` incorporating reported terrestrial IUI
-constants `ε` and `ε̂` (Eq. `\label{er_R_p_u}`, line 563). -/
+constants `ε` and `ε̂` (Eq. (36), line 677). -/
 noncomputable def decoupledGammaPrivateSu {M : Type*} [Fintype M] [DecidableEq M]
     {K_s K_t : ℕ} (P_s P_t σ_sq ε_hat : ℝ) (ε : Fin K_t → ℝ)
     (g_hat_u : M → ℂ) (Ψ_sat_u : Matrix M M ℂ)
@@ -392,7 +395,7 @@ theorem decoupledGammaPrivateSu_def {M : Type*} [Fintype M] [DecidableEq M]
                   (ε j : ℂ) • (1 : Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ))
                 f_bar) ^ (1 / (K_s : ℝ)))) := by rfl
 
-/-- Decoupled terrestrial private-stream term `Γ̄_{p,k}(v̄)` (Eq. `\label{er_R_p_k}`, line 565). -/
+/-- Decoupled terrestrial private-stream term `Γ̄_{p,k}(v̄)` (Eq. (37), line 679). -/
 noncomputable def decoupledGammaPrivateTu {N : Type*} [Fintype N] [DecidableEq N]
     {K_t : ℕ} (P_t σ_sq : ℝ) (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ)
     (v_bar : Fin K_t × N → ℂ) (k : Fin K_t) : ℝ :=
@@ -405,7 +408,7 @@ theorem decoupledGammaPrivateTu_def {N : Type*} [Fintype N] [DecidableEq N]
       logRayleighQuotient (matSpBs h_hat_k k) (matUpBs P_t σ_sq h_hat_k Φ_bs_k k) v_bar := by rfl
 
 /-- Decoupled satellite common-stream term `Γ̄_{c,k}(f̄)` at TU `k` with reported terrestrial signal
-power `ω_k` (Eq. `\label{gamma_R_c_k}`, line 591). -/
+power `ω_k` (Eq. (39), line 714). -/
 noncomputable def decoupledGammaCommonTu {M : Type*} [Fintype M] [DecidableEq M]
     {K_s : ℕ} (P_s P_t ω_k : ℝ) (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ)
     (f_bar : Fin (K_s + 1) × M → ℂ) : ℝ :=
@@ -427,7 +430,7 @@ theorem decoupledGammaCommonTu_def {M : Type*} [Fintype M] [DecidableEq M]
           (ω_k : ℂ) • (1 : Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ))
         f_bar := by rfl
 
-/-- Distributed Problem `P₂` objective (Eq. `\label{re_opt_prob}`, line 607). -/
+/-- Distributed Problem `P₂` objective (Eq. (40), line 761). -/
 noncomputable def distributedObjP2 {M N : Type*} [Fintype M] [DecidableEq M]
     [Fintype N] [DecidableEq N] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t))

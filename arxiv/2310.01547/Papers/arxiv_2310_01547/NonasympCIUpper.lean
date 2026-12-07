@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Non-Asymptotic Fixed-Sample Betting CI Upper Bounds (arXiv:2310.01547, §4.2, App. C.2)
 
 Formalizes Theorem 2 (`prop:betting-ci-width`) and all Appendix C.2 results from Shekhar and
-Ramdas (2023, arXiv:2310.01547v1):
+Ramdas (2023, arXiv:2310.01547v2):
 - Empirical distribution `empiricalSampleMeasure` and empirical log-optimal payoffs `hatKLPlus`
   and `hatKLMinus` (`newMain.tex:374, 1099–1102`), with exact expectations `klInfPlusUnit P m` and
   `klInfMinusUnit P m`.

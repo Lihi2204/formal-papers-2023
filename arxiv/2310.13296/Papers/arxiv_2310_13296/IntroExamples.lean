@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Physics Claire Kluber, "Trotterization in
-   Quantum Theory", arXiv:2310.13296 (v1), https://arxiv.org/abs/2310.13296. Original paper
+   Quantum Theory", arXiv:2310.13296 (v3), https://arxiv.org/abs/2310.13296. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,20 +26,20 @@ noncommuting operator exponential results of Section 1 (`main.tex:82-166`, Equat
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.13296».diagHamiltonian`: finite-dimensional diagonal Hamiltonian matrix
+* `Papers.arxiv_2310_13296.diagHamiltonian`: finite-dimensional diagonal Hamiltonian matrix
   $\hat{H} = \mathrm{diag}(E_1, \dots, E_n)$ (Eq. `(4)`).
-* `Papers.«arxiv-2310.13296».diagHamiltonian_mulVec_single`: standard basis eigenstate equation
+* `Papers.arxiv_2310_13296.diagHamiltonian_mulVec_single`: standard basis eigenstate equation
   $\hat{H}\lvert\psi_i\rangle = E_i\lvert\psi_i\rangle$ (Eqs. `(1)`, `(5)`).
-* `Papers.«arxiv-2310.13296».exp_diagHamiltonian`: closed-form diagonal unitary propagator
+* `Papers.arxiv_2310_13296.exp_diagHamiltonian`: closed-form diagonal unitary propagator
   $U(t) = e^{-i\hat{H}t/\hbar} = \mathrm{diag}(e^{-iE_j t/\hbar})$ (Eq. `(7)`).
-* `Papers.«arxiv-2310.13296».exp_diagHamiltonian_mem_unitaryGroup`: $U(t)$ is unitary.
-* `Papers.«arxiv-2310.13296».diagHamiltonian_timeEvolution`: time-dependent state expansion
+* `Papers.arxiv_2310_13296.exp_diagHamiltonian_mem_unitaryGroup`: $U(t)$ is unitary.
+* `Papers.arxiv_2310_13296.diagHamiltonian_timeEvolution`: time-dependent state expansion
   $\lvert\Psi(t)\rangle = \sum_j c_j e^{-iE_j t/\hbar}\lvert\psi_j\rangle$ (Eq. `(8)`).
-* `Papers.«arxiv-2310.13296».commute_add_pow_div_factorial`: binomial expansion step for
+* `Papers.arxiv_2310_13296.commute_add_pow_div_factorial`: binomial expansion step for
   commuting bounded operators (`main.tex:152-157`).
-* `Papers.«arxiv-2310.13296».exp_add_of_commute_apply`: exponential splitting
+* `Papers.arxiv_2310_13296.exp_add_of_commute_apply`: exponential splitting
   $e^{S+T}\xi = e^S e^T \xi$ for commuting bounded operators (Eq. `(10)`).
-* `Papers.«arxiv-2310.13296».exists_noncommuting_hermitian_matrices`: explicit $2 \times 2$
+* `Papers.arxiv_2310_13296.exists_noncommuting_hermitian_matrices`: explicit $2 \times 2$
   Hermitian counterexample illustrating $STS \neq S^2 T$ and $e^{S+T} \neq e^S e^T$
   (`main.tex:165`).
 -/

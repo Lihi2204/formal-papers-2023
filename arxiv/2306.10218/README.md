@@ -1,5 +1,7 @@
 # Bounds for Orders of Zeros of a Class of Eisenstein Series and Their Applications on Dual Pairs of Eta Quotients (`arXiv:2306.10218`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Amir Akbary and Zafer Selcuk Aygin, *Bounds for orders of zeros of a class of Eisenstein series and their applications on dual pairs of eta quotients*, proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms.
 
 All declarations are isolated inside `namespace Papers.arxiv_2306_10218` and stated directly on canonical `Mathlib` and `TauCeti` modular-form carriers (`ModularForm ((CongruenceSubgroup.Gamma0 N).map (Matrix.SpecialLinearGroup.mapGL ℝ)) k`, `TauCeti.ModularForm.CuspTranslationOrbit`, `TauCeti.ModularForm.orderAtCuspTranslationOrbit`, `ModularForm.eta`, `ModularForm.E`, `EisensteinSeries.E2`, and `Derivative.normalizedDerivOfComplex`).

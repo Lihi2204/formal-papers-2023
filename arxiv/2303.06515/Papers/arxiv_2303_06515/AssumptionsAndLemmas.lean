@@ -18,7 +18,7 @@ import TauCeti.Analysis.Convex.Differentiability
 /-!
 # Convergence Assumptions, Minimizer Existence, and Appendix B Lemmas 1–5
 
-Formalizes Section 5's standing assumptions, Euclidean gradient bound `\eqref{gradient bound}`,
+Formalizes Section 5's standing assumptions, Euclidean gradient bound Eq. (17),
 Carathéodory
 measurability of loss evaluations and gradients, existence and uniqueness of the population
 regularized minimizer $\mathbf{u}^\lambda \in \mathcal{H}$, and Appendix B Lemmas 1–5
@@ -32,7 +32,7 @@ Kernels"* (`arXiv:2303.06515v1`).
 * `Papers.arxiv_2303_06515.norm_gradient_le_of_assumption2`,
   `Papers.arxiv_2303_06515.continuous_gradient_of_convexOn_differentiable`,
   `Papers.arxiv_2303_06515.measurable_uncurry_gradient_of_assumptions`: Euclidean gradient norm
-  bound `\eqref{gradient bound}`, automatic $C^1$ continuity of convex differentiable losses, and
+  bound Eq. (17), automatic $C^1$ continuity of convex differentiable losses, and
   Carathéodory joint measurability.
 * `Papers.arxiv_2303_06515.norm_evalDecision_le_of_kernel_sq_le`,
   `Papers.arxiv_2303_06515.lemma1_twoNorm_bound`,
@@ -49,13 +49,11 @@ Kernels"* (`arXiv:2303.06515v1`).
   `Papers.arxiv_2303_06515.integrable_norm_regStochasticGrad_sq`,
   `Papers.arxiv_2303_06515.lemma3_expected_grad_sq_le`: Lemma 3.
 * `Papers.arxiv_2303_06515.lemma4_projected_grad_error_le`: Lemma 4.
-* `Papers.arxiv_2303_06515.lemma5_stochastic_regret_step`: Lemma 5 (`\label{lemma3}`,
-  `\eqref{eq_lemma5}`).
+* `Papers.arxiv_2303_06515.lemma5_stochastic_regret_step`: Lemma 5 (Eq. (32)).
 
 ## Source correspondence
 
-* Section 5 (`\label{assumption_kernel}`,
-  `\eqref{gradient bound}`, lines 382–404): `Assumption1`, `Assumption2`, `Assumption3`,
+* Section 5 (Eq. (17), lines 382–404): `Assumption1`, `Assumption2`, `Assumption3`,
   `norm_gradient_le_of_assumption2`.
 * Appendix B, Lemmas 1–5 (lines 839–972): `lemma1_twoNorm_bound`, `lemma2a_minimizer_norm_le`,
   `lemma2b_iterate_norm_le`, `lemma3_expected_grad_sq_le`, `lemma4_projected_grad_error_le`,
@@ -63,13 +61,13 @@ Kernels"* (`arXiv:2303.06515v1`).
 
 ## Formalization Notes
 
-* **Section 5, Assumption 1 (`\label{assumption_kernel}`, line 386) vs. Appendix B, Lemma 1
-  (`\label{2norm}`, lines 842 & 849)**: Assumption 1 writes $K_t(\mathbf{z}, \mathbf{z}) \le \kappa$
+* **Section 5, Assumption 1 (line 386) vs. Appendix B, Lemma 1
+  (lines 842 & 849)**: Assumption 1 writes $K_t(\mathbf{z}, \mathbf{z}) \le \kappa$
   while Lemma 1's proof bounds $\|K_t(\mathbf{z}, \cdot)\|_{\mathcal{H}_t}^2 = K_t(\mathbf{z},
   \mathbf{z}) \le \kappa^2$ to deduce $\|\mathbf{u}(\mathbf{z})\|_2 \le \kappa
   \|\mathbf{u}\|_{\mathcal{H}}$. Both forms are proved here (`Assumption1` uses $\le \kappa^2$
   consistently with Lemmas 1–3; `norm_evalDecision_le_sqrt_of_kernel_le` gives $\sqrt{\kappa}$).
-* **Appendix B, Lemma 2b (`\label{lemma2b}`, lines 862–887)**: the triangle-inequality step
+* **Appendix B, Lemma 2b (lines 862–887)**: the triangle-inequality step
   $\|(1 - \eta_n \lambda)\mathbf{u}^n\| = (1 - \eta_n \lambda)\|\mathbf{u}^n\|$ requires
   $0 \le \eta_n$ and $\eta_n \lambda \le 1$ (explicitly assumed in Corollary 1, line 417).
 * **Appendix B, Lemmas 2–3 for $\psi > 0$**:
@@ -90,7 +88,7 @@ section StandingAssumptions
 
 variable {X : Type*} {T : ℕ} {W : Fin T → Type*}
 
-/-- **Assumption 1 (`\label{assumption_kernel}`, lines 382–388)**: on compact covariate and
+/-- **Assumption 1 (lines 382–388)**: on compact covariate and
 disturbance spaces (`[CompactSpace X] [∀ t, CompactSpace (W t)]`), every stage kernel $K_t$ is
 jointly continuous, universal (`TauCeti.IsUniversalKernel`), and uniformly bounded on the diagonal
 by $\kappa^2$ ($\kappa \ge 0$). -/
@@ -118,7 +116,7 @@ theorem assumption1_iff [TopologicalSpace X] [∀ t, TopologicalSpace (W t)]
       (∀ (t : Fin T) (z : FullData X W),
         stageKernel H t (prefixDataProj t z) (prefixDataProj t z) ≤ κ ^ 2) := Iff.rfl
 
-/-- **Assumption 2 (`\label{assumption_lip}`, lines 389–394)**: global $C$-Lipschitz continuity of
+/-- **Assumption 2 (lines 389–394)**: global $C$-Lipschitz continuity of
 $v \mapsto L(v, z)$ in the Euclidean norm across all realizations $z \in \mathcal{Z}$. -/
 def Assumption2 {r : Fin T → ℕ} (L : DecisionVec T r → FullData X W → ℝ) (C : ℝ) : Prop :=
   0 ≤ C ∧ ∀ (z : FullData X W) (v₁ v₂ : DecisionVec T r), |L v₁ z - L v₂ z| ≤ C * ‖v₁ - v₂‖
@@ -129,7 +127,7 @@ theorem assumption2_iff {r : Fin T → ℕ} (L : DecisionVec T r → FullData X 
       0 ≤ C ∧ ∀ (z : FullData X W) (v₁ v₂ : DecisionVec T r),
         |L v₁ z - L v₂ z| ≤ C * ‖v₁ - v₂‖ := Iff.rfl
 
-/-- **Assumption 3 (`\label{assumption_convex}`, lines 395–398)**: convexity and differentiability
+/-- **Assumption 3 (lines 395–398)**: convexity and differentiability
 of $v \mapsto L(v, z)$ on $\mathbb{R}^{r_1 + \dots + r_T}$ for every $z \in \mathcal{Z}$. -/
 def Assumption3 {r : Fin T → ℕ} (L : DecisionVec T r → FullData X W → ℝ) : Prop :=
   ∀ z : FullData X W,
@@ -140,7 +138,7 @@ theorem assumption3_iff {r : Fin T → ℕ} (L : DecisionVec T r → FullData X 
     Assumption3 L ↔ ∀ z : FullData X W,
       ConvexOn ℝ Set.univ (fun v ↦ L v z) ∧ Differentiable ℝ (fun v ↦ L v z) := Iff.rfl
 
-/-- **Euclidean gradient bound `\eqref{gradient bound}` (line 403)**: under `Assumption2 L C`,
+/-- **Euclidean gradient bound Eq. (17) (line 403)**: under `Assumption2 L C`,
 $\|\nabla_{\mathbf{v}} L(\mathbf{v}, \mathbf{z})\|_2 \le C$ for all $\mathbf{z} \in \mathcal{Z}$
 and $\mathbf{v} \in \mathrm{DecisionVec}\;T\;r$. -/
 theorem norm_gradient_le_of_assumption2 {r : Fin T → ℕ}
@@ -355,7 +353,7 @@ theorem norm_evalDecision_le_of_kernel_sq_le {κ : ℝ} (hκ : 0 ≤ κ) {z : Fu
       _ = (κ * ‖u‖) ^ 2 := by rw [← productRKHS_norm_sq, mul_pow]
   exact le_of_sq_le_sq hsq (mul_nonneg hκ (norm_nonneg u))
 
-/-- **Lemma 1 (`\label{2norm}`, lines 839–852)**: under `Assumption1 H κ`,
+/-- **Lemma 1 (lines 839–852)**: under `Assumption1 H κ`,
 $\|\mathbf{u}(\mathbf{z})\|_2 \le \kappa \|\mathbf{u}\|_{\mathcal{H}}$ for all
 $\mathbf{z} \in \mathcal{Z}$ and $\mathbf{u} \in \mathcal{H}$. -/
 theorem lemma1_twoNorm_bound [TopologicalSpace X] [∀ t, TopologicalSpace (W t)]
@@ -701,7 +699,7 @@ theorem norm_le_of_isMinOn_regEmpiricalLoss {N : ℕ}
   rw [regEmpiricalLoss_def, regEmpiricalLoss_def, hnorm_hat] at hopt
   linarith
 
-/-- **Lemma 2a (`\label{lemma2a}`, lines 858–861)**: the population regularized minimizer
+/-- **Lemma 2a (lines 858–861)**: the population regularized minimizer
 $\mathbf{u}^\lambda$ of `regExpectedLoss H L μ lam` satisfies
 $\|\mathbf{u}^\lambda\|_{\mathcal{H}} \le \frac{\kappa C}{\lambda}$. -/
 theorem lemma2a_minimizer_norm_le [TopologicalSpace X] [∀ t, TopologicalSpace (W t)]
@@ -731,7 +729,7 @@ theorem lemma2a_minimizer_norm_le [TopologicalSpace X] [∀ t, TopologicalSpace 
   linarith
 
 /-- Hilbert norm bound $\|\nabla_{\mathbf{u}} L(\mathbf{u}(\mathbf{z}), \mathbf{z})\|_{\mathcal{H}}
-\le \kappa C$ under $K_t \le \kappa^2$ and `Assumption2 L C` (`\eqref{grad_computation}`,
+\le \kappa C$ under $K_t \le \kappa^2$ and `Assumption2 L C` (Eq. (9),
 line 884). -/
 theorem norm_lossFuncGrad_le {L : DecisionVec T r → FullData X W → ℝ} {κ C : ℝ}
     (hκ : 0 ≤ κ) {z : FullData X W}
@@ -767,7 +765,7 @@ theorem norm_smokStep_u_le {L : DecisionVec T r → FullData X W → ℝ} {κ C 
         field_simp [hlam.ne']
         ring
 
-/-- **Lemma 2b (`\label{lemma2b}`, lines 862–866 & 879–889)**: if $\|\mathbf{u}^0\|_{\mathcal{H}}
+/-- **Lemma 2b (lines 862–866 & 879–889)**: if $\|\mathbf{u}^0\|_{\mathcal{H}}
 \le \frac{\kappa C}{\lambda}$ and $0 \le \eta_n \le \frac{1}{\lambda}$ for all $n$, then
 $\|\mathbf{u}^k\|_{\mathcal{H}} \le \frac{\kappa C}{\lambda}$ for all $k \in \mathrm{Fin}\;(N + 1)$.
 -/
@@ -888,7 +886,7 @@ theorem integrable_norm_regStochasticGrad_sq [TopologicalSpace X] [∀ t, Topolo
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
   exact norm_regStochasticGrad_sq_le H hA1.1 (fun t ↦ hA1.2.2.2 t z) hL2 hlam hu
 
-/-- **Lemma 3 (`\label{lemma_grad_bound}`, lines 890–907)**: under `Assumption1 H κ`,
+/-- **Lemma 3 (lines 890–907)**: under `Assumption1 H κ`,
 `Assumption2 L C`, `Assumption3 L`, and $\|\mathbf{u}\|_{\mathcal{H}} \le \frac{\kappa C}{\lambda}$,
 $\mathbb{E}_{\mathbf{z} \sim \mu}[\|\nabla_{\mathbf{u}} E^\lambda_n(\mathbf{u})\|_{\mathcal{H}}^2]
 \le 4 \kappa^2 C^2$. -/
@@ -931,7 +929,7 @@ theorem norm_regStochasticGrad_sub_projectedGrad_le
   rw [hdiff, norm_smul, Real.norm_of_nonneg (by positivity), norm_sub_rev, one_div, div_eq_inv_mul]
   exact mul_le_mul_of_nonneg_left hkomp (inv_nonneg.mpr hη.le)
 
-/-- **Lemma 4 (`\label{lemma4}`, lines 908–926)** along a SMOK trajectory initialized with
+/-- **Lemma 4 (lines 908–926)** along a SMOK trajectory initialized with
 `hit₀ : it₀.MemSpan H`. -/
 theorem lemma4_projected_grad_error_le {N : ℕ}
     (L : DecisionVec T r → FullData X W → ℝ) (lam : ℝ) {η ε : Fin N → ℝ}
@@ -1008,7 +1006,7 @@ theorem regStochasticLoss_sub_le_inner_grad {L : DecisionVec T r → FullData X 
   rw [regStochasticLoss_def, regStochasticLoss_def, regStochasticGrad_def, inner_add_right]
   linarith
 
-/-- **Lemma 5 (`\label{lemma3}`, `\eqref{eq_lemma5}`, lines 927–972)**: under `Assumption3 L`,
+/-- **Lemma 5 (Eq. (32), lines 927–972)**: under `Assumption3 L`,
 $\lambda \ge 0$, `hit₀ : it₀.MemSpan H`, $\eta_n > 0$, and $\varepsilon_n \ge 0$, for every
 $\mathbf{u} \in \mathcal{H}$,
 $$E^\lambda_n(\mathbf{u}^n) - E^\lambda_n(\mathbf{u}) \le

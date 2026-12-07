@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -42,9 +42,9 @@ import Mathlib.Topology.Sequences
 /-!
 # Joint Co-Tilings in Finitely Generated and Countable Abelian Groups
 
-Formalizes Følner means on countable abelian groups (Remark 2.6) and all of Section 4 of Tom
+Formalizes Følner means on countable abelian groups (Remark 2.8) and all of Section 4 of Tom
 Meyerovitch, Shrey Sanadhya, and Yaar Solomon, *Periodicity of joint co-tiles in $\mathbb{Z}^d$*
-(`arXiv:2301.11255`, Discrete Analysis 2024:13): periodic decomposition for independent tiles in
+(`arXiv:2301.11255v4`, Discrete Analysis 2024:13): periodic decomposition for independent tiles in
 countable abelian groups, coset reduction to finitely generated subgroups, finite orbits of joint
 co-tiles in rank-$d$ finitely generated abelian groups, torsion obstructions on $\mathbb{Z} \times
 G$, convolution invertibility of proper nonempty subsets in $\mathbb{Q}^{\mathbb{Z}/p\mathbb{Z}}$,
@@ -67,14 +67,12 @@ and the characterization of co-tiles in $\mathbb{Z} \times (\mathbb{Z}/p\mathbb{
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- **Section 2**: Remark 2.6 (lines 451–453).
-- **Section 4** (`\label{sec:countable_abelian}`, lines 755–924): Theorem 4.1 (lines 765–767),
-  `\label{rem:fg_abelian_countable_abelian}` (lines 769–772),
-  `\label{thm:rank_d_groups_indepednent_co_tile}` (lines 776–779), Remarks 4.4–4.5 (lines
-  781–804), `\label{prop:newman_Z_mod_pZ}` (lines 807–813, 908–923),
-  `\label{thm:structure_countable_abelian}` (lines 822–888), and
-  `\label{lem:Z_mod_p_invertible}` (lines 890–904).
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- **Section 2**: Remark 2.8 (`main.tex:451-453`).
+- **Section 4** (`main.tex:755-924`): Theorem 4.1 (`main.tex:765-767`),
+  Remark 4.2 (`main.tex:769-772`), Theorem 4.3 (`main.tex:776-779`),
+  Remarks 4.4–4.5 (`main.tex:781-804`), Proposition 4.6 (`main.tex:807-813, 908-923`),
+  Theorem 4.7 (`main.tex:822-888`), and Lemma 4.8 (`main.tex:890-904`).
 
 ## Formalization Notes
 

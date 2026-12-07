@@ -45,7 +45,7 @@ split checks `(f, μ) ∈ F × ℝ`, candidate split sets `S_j`, decision paths 
 ## Source correspondence
 
 Formalizes the decision tree preliminaries of `DTreeCGNew.tex`
-(`arXiv:2308.11477v1`, Section 2 `\label{sec:firatoverview}`, Tables 1–2
+(`arXiv:2308.11477v2`, Section 2 `\label{sec:firatoverview}`, Tables 1–2
 `\label{tab:integermpnotations}` and `\label{tab:suboldnotations}`).
 
 ## Formalization Notes

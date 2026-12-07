@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexei Rybkin, Efim Pelinovsky, Noah
    Palmer, "Inverse problem for the nonlinear long wave runup on a plane sloping beach",
-   arXiv:2304.04975 (v1), https://arxiv.org/abs/2304.04975v1. Original paper copyright (c) 2023
+   arXiv:2304.04975 (v2), https://arxiv.org/abs/2304.04975v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ This module formalizes the Abel integral transform pair, its trigonometric repre
 its bridge to `MeasureTheory.abelBetaKernel`, its algebraic properties, and differentiation of the
 weighted Abel moment from Section 3 of Alexei Rybkin, Efim Pelinovsky, and Noah Palmer,
 *Inverse problem for the nonlinear long wave runup on a plane sloping beach*
-(`arXiv:2304.04975v1`, Section 3).
+(`arXiv:2304.04975v2`, Section 3).
 
 Using the trigonometric substitution $s = x \sin \theta$ on $\theta \in [0, \pi / 2]$, the
 endpoint singularity at $s = x$ is eliminated, yielding elementary proofs of linearity, scaling,
@@ -68,7 +68,7 @@ $\int_0^x s f(s) / \sqrt{x^2 - s^2} \, ds$.
 
 ## Source correspondence
 
-- Source file: `RybkinetalAML2023.tex` (`arXiv:2304.04975v1`),
+- Source file: `RybkinetalAML2023.tex` (`arXiv:2304.04975v2`),
   Section 3 (*The shoreline equation*), unnumbered display equation defining the Abel transform
   pair $(\mathcal{A} f)(x)$ and $(\mathcal{A}^{-1} f)(x)$.
 

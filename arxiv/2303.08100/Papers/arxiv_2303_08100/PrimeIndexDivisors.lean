@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anuj Jakhar and Srinivas Kotyada,
    "A short note on number fields defined by exponential Taylor polynomials",
-   arXiv:2303.08100 (v1), https://arxiv.org/abs/2303.08100. Original paper copyright (c) 2023
+   arXiv:2303.08100 (v2), https://arxiv.org/abs/2303.08100. Original paper copyright (c) 2023
    Anuj Jakhar and Srinivas Kotyada, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -79,7 +79,7 @@ bases, and field discriminants:
 
 ## Source correspondence
 
-* `arXiv:2303.08100v1`, Section 1 (`\label{main}`) and Section 2 (proof of `\label{main}`):
+* `arXiv:2303.08100v2`, Section 1 (`\label{main}`) and Section 2 (proof of `\label{main}`):
   `Papers.«arxiv-2303.08100».not_dvd_relIndex_adjoin_of_aeval_expTaylor_iff`,
   `Papers.«arxiv-2303.08100».dvd_relIndex_adjoin_of_aeval_expTaylor_iff`,
   `Papers.«arxiv-2303.08100».not_dvd_index_adjoin_ringOfIntegers_of_aeval_expTaylor_iff`,
@@ -87,7 +87,7 @@ bases, and field discriminants:
   `Papers.«arxiv-2303.08100».dvd_relIndex_adjoin_iff_two_mul_le`,
   `Papers.«arxiv-2303.08100».ExpTaylorField.not_dvd_relIndex_root_iff`, and
   `Papers.«arxiv-2303.08100».dedekind_criterion_witness_quartic`.
-* `arXiv:2303.08100v1`, Section 1 (`\label{cor}`):
+* `arXiv:2303.08100v2`, Section 1 (`\label{cor}`):
   `Papers.«arxiv-2303.08100».two_dvd_relIndex_adjoin_of_aeval_expTaylor`,
   `Papers.«arxiv-2303.08100».not_exists_integralBasis_pow_of_aeval_expTaylor`,
   `Papers.«arxiv-2303.08100».span_pow_ne_top_of_aeval_expTaylor`,

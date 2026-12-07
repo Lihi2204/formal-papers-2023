@@ -19,7 +19,7 @@ import PaperLib.RingTheory.GradedResolution.SplitRegularity
 # Regularity Function $\Gamma(n, t)$ and Splitting Laws
 
 Formalizes the Section 3 regularity function $\Gamma(n, t)$ and splitting lemmas of Jiawen Shan
-and Dancheng Lu, *Regularity of powers of path ideals of line graphs* (`arXiv:2305.00670v1`,
+and Dancheng Lu, *Regularity of powers of path ideals of line graphs* (`arXiv:2305.00670v3`,
 `main.tex`), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 

@@ -1,10 +1,12 @@
 # On Decoder Ties for the Binary Symmetric Channel with Arbitrarily Distributed Input
 
-Lean 4 formalization of Ling-Hua Chang, Po-Ning Chen, and Fady Alajaji, *"On Decoder Ties for the Binary Symmetric Channel with Arbitrarily Distributed Input"*, `arXiv:2303.08175v1` (`DOI: 10.3390/e25040668`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Ling-Hua Chang, Po-Ning Chen, and Fady Alajaji, *"On Decoder Ties for the Binary Symmetric Channel with Arbitrarily Distributed Input"*, `arXiv:2303.08175v2` (`DOI: 10.3390/e25040668`).
 
 ## Scope
 
-All definitions, lemmas, propositions, theorems, corollaries, remarks, and the worked $M = n = 4$ example in the compiled source (`arXiv:2303.08175v1`, Sections 1–4 and Appendices A–B) are formalized inside `namespace Papers.arxiv_2303_08175`. Section 2's Figure 1 is a two-panel set diagram illustrating the Example 1 partition subsets of $\{0,1\}^4$ formalized in `MainTheorem.lean`.
+All definitions, lemmas, propositions, theorems, corollaries, remarks, and the worked $M = n = 4$ example in the compiled source (`arXiv:2303.08175v2`, Sections 1–4 and Appendices A–B) are formalized inside `namespace Papers.arxiv_2303_08175`. Section 2's Figure 1 is a two-panel set diagram illustrating the Example 1 partition subsets of $\{0,1\}^4$ formalized in `MainTheorem.lean`.
 
 Every statement is expressed directly on canonical upstream mathematical carriers from `Mathlib`, `TauCeti`, and `PaperLib`:
 
@@ -14,7 +16,7 @@ Every statement is expressed directly on canonical upstream mathematical carrier
 
 ## Section-to-Module Mapping
 
-| Paper Reference (`arXiv:2303.08175v1`) | Lean Module | Key Declarations (`Papers.arxiv_2303_08175`) |
+| Paper Reference (`arXiv:2303.08175v2`) | Lean Module | Key Declarations (`Papers.arxiv_2303_08175`) |
 | :--- | :--- | :--- |
 | Section 1–2, Channel model, joint/output/posterior PMF, MAP/ML decoders, Eq. (1)–(3) | `Papers/arxiv_2303_08175/Basic.lean` | `hammingDistOn`, `bscRatio`, `bscCodeJoint`, `jointProb`, `outputProb`, `posteriorProb`, `jointProb_eq_pow_mul_bscRatio_pow`, `IsMAPDecoder`, `isMAPDecoder_iff_posterior`, `isMAPDecoder_uniform_iff_isMLDecoder`, `decoderErrProbWeighted`, `decoderErrProbWeighted_eq_sum_channelBlockCode`, `minMapErrProb`, `exists_isMAPDecoder` |
 | Section 2–3, Tie set $\mathscr{T}_i$, non-tie error set $\mathscr{E}_i$, $\mathrm{P}_{\mathrm{tie}}$, $\mathrm{P}_{\mathrm{e,notie}}$, Footnote 1, Eq. (5), Eq. (14) | `Papers/arxiv_2303_08175/Basic.lean` | `tieSet`, `mem_tieSet_iff_posterior`, `noTieErrSet`, `mem_noTieErrSet_iff_posterior`, `tieProb`, `noTieErrProb`, `xorWords`, `jointProb_xorWords`, `minMapErrProb_xorWords`, `tieProb_xorWords`, `noTieErrProb_xorWords`, `noTieErrProb_le_minMapErrProb`, `minMapErrProb_le_noTieErrProb_add_tieProb`, `sum_le_mul_sum_of_forall_le` |
@@ -34,7 +36,7 @@ None.
 - **Title**: *On Decoder Ties for the Binary Symmetric Channel with Arbitrarily Distributed Input*
 - **Author(s)**: Ling-Hua Chang, Po-Ning Chen, Fady Alajaji
 - **Copyright**: Copyright © 2023 Ling-Hua Chang, Po-Ning Chen, Fady Alajaji (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.08175 (`arXiv:2303.08175v1`); DOI: https://doi.org/10.3390/e25040668; arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2303.08175 (`arXiv:2303.08175v2`); DOI: https://doi.org/10.3390/e25040668; arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

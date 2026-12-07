@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Achim Ilchmann, Jonas Kirchhoff, Manuel
    Schaller, "Port-Hamiltonian descriptor systems are relative generically controllable and
-   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v1, DOI:
+   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v2, DOI:
    https://doi.org/10.1007/s00498-024-00392-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Algebraic Characterizations of Controllability for Descriptor Systems
 
 This module proves Proposition 2.1 (`Def-Prop:Contr`) and the port-Hamiltonian controllability
-intersection identities (`eq:Hcontr`, `eq:dHcontr`) of `arXiv:2302.05156v1` (Subsection 2.2),
+intersection identities (`eq:Hcontr`, `eq:dHcontr`) of `arXiv:2302.05156v2` (Subsection 2.2),
 establishing algebraic rank equivalences over `[RCLike 𝕜]` for free initializability, impulse
 controllability, behavioural controllability, complete controllability, and strong controllability.
 -/
@@ -597,7 +597,7 @@ theorem normal_form_trajectory {r d q k : ℕ} (K₁₁ : Matrix (Fin r) (Fin r)
   rw [blockRows2_mulVec, one_mulVec, zero_mulVec, ← mulVec_mulVec (g t) (blockCols2 A₁₂ B₁),
     blockCols2_mulVec, blockMat2x2_mulVec_appendVec, blockRows2_mulVec, zero_mulVec, zero_add,
     ← appendVec_add, hbot, add_assoc]
-/-- **Proposition 2.1(i)** (`Def-Prop:Contr`, `arXiv:2302.05156v1`): `(E, A, B)` is freely
+/-- **Proposition 2.1(i)** (`Def-Prop:Contr`, `arXiv:2302.05156v2`): `(E, A, B)` is freely
 initializable if and only if `rk [E, B] = rk [E, A, B]`. -/
 theorem isFreelyInitializable_iff_rank (E A : Matrix (Fin ℓ) (Fin n) 𝕜)
     (B : Matrix (Fin ℓ) (Fin m) 𝕜) :
@@ -639,7 +639,7 @@ theorem isFreelyInitializable_iff_rank (E A : Matrix (Fin ℓ) (Fin n) 𝕜)
     change E *ᵥ (K *ᵥ x t + 0) = (E * K + B * F) *ᵥ x t + B *ᵥ (-(F *ᵥ x t))
     rw [add_zero, add_mulVec, mulVec_neg, ← mulVec_mulVec (x t) E K,
       ← mulVec_mulVec (x t) B F, add_neg_cancel_right]
-/-- **Proposition 2.1(ii)** (`Def-Prop:Contr`, `arXiv:2302.05156v1`): `(E, A, B)` is impulse
+/-- **Proposition 2.1(ii)** (`Def-Prop:Contr`, `arXiv:2302.05156v2`): `(E, A, B)` is impulse
 controllable if and only if `rk [E, A Z, B] = rk [E, A, B]` for every kernel basis matrix `Z`. -/
 theorem isImpulseControllable_iff_rank (E A : Matrix (Fin ℓ) (Fin n) 𝕜)
     (B : Matrix (Fin ℓ) (Fin m) 𝕜) : IsImpulseControllable E A B ↔
@@ -816,7 +816,7 @@ private lemma isControllable_of_normal_form_pbh {r d q k : ℕ} (K₁₁ : Matri
   have hone : (1 : Matrix (Fin r) (Fin r) 𝕜).map (rclikeToComplex 𝕜) = 1 := by
     ext; simp [Matrix.one_apply]
   simp only [daePencilComplex_def, hone] at h1 h2 ⊢; omega
-/-- **Proposition 2.1(v)** (`Def-Prop:Contr`, `arXiv:2302.05156v1`): `(E, A, B)` is strongly
+/-- **Proposition 2.1(v)** (`Def-Prop:Contr`, `arXiv:2302.05156v2`): `(E, A, B)` is strongly
 controllable if and only if `rk [E, A Z, B] = rk [E, A, B]` for every kernel basis matrix `Z` and
 `rk [z E - A, B] = rk [E, A, B]` for all `z ∈ ℂ`. -/
 theorem isStronglyControllable_iff_rank (E A : Matrix (Fin ℓ) (Fin n) 𝕜)
@@ -853,7 +853,7 @@ theorem isStronglyControllable_iff_exists_rank (E A : Matrix (Fin ℓ) (Fin n) �
       ∀ z : ℂ, (daePencilComplex E A B z).rank = (blockCols3 E A B).rank := by
   rw [isStronglyControllable_iff_rank, ← isImpulseControllable_iff_rank,
     isImpulseControllable_iff_exists_rank]
-/-- **Proposition 2.1(iv)** (`Def-Prop:Contr`, `arXiv:2302.05156v1`): `(E, A, B)` is completely
+/-- **Proposition 2.1(iv)** (`Def-Prop:Contr`, `arXiv:2302.05156v2`): `(E, A, B)` is completely
 controllable if and only if `rk [E, B] = rk [E, A, B]` and `rk [z E - A, B] = rk [E, A, B]` for
 all `z ∈ ℂ`. -/
 theorem isCompletelyControllable_iff_rank (E A : Matrix (Fin ℓ) (Fin n) 𝕜)
@@ -985,14 +985,14 @@ private lemma isBehaviourallyControllable_iff_rank_aux :
             ((isCompletelyControllable_iff_rank E A B).mpr ⟨heq, hpbh⟩)
           obtain ⟨xu_mid, hmid, _, _, hx0, hxT⟩ := hsteer (xu₁.1 0) (xu₂.1 T)
           exact ⟨T, hT, daeBehavior_piecewise_Ioo hT hxu₁ hmid hxu₂ (by rw [hx0]) (by rw [hxT])⟩
-/-- **Proposition 2.1(iii)** (`Def-Prop:Contr`, `arXiv:2302.05156v1`): `(E, A, B)` is behaviourally
+/-- **Proposition 2.1(iii)** (`Def-Prop:Contr`, `arXiv:2302.05156v2`): `(E, A, B)` is behaviourally
 controllable if and only if `rk [z E - A, B] = rk_{𝕜(X)} [X E - A, B]` for all `z ∈ ℂ`. -/
 theorem isBehaviourallyControllable_iff_rank (E A : Matrix (Fin ℓ) (Fin n) 𝕜)
     (B : Matrix (Fin ℓ) (Fin m) 𝕜) : IsBehaviourallyControllable E A B ↔
       ∀ z : ℂ, (daePencilComplex E A B z).rank = (daePencilRatFunc E A B).rank :=
   isBehaviourallyControllable_iff_rank_aux n E A B
 /-- Complete controllability is equivalent to free initializability and behavioural
-controllability (`arXiv:2302.05156v1`, Proposition 2.1). -/
+controllability (`arXiv:2302.05156v2`, Proposition 2.1). -/
 theorem isCompletelyControllable_iff_freelyInitializable_and_behaviourallyControllable
     (E A : Matrix (Fin ℓ) (Fin n) 𝕜) (B : Matrix (Fin ℓ) (Fin m) 𝕜) :
     IsCompletelyControllable E A B ↔
@@ -1008,7 +1008,7 @@ theorem isCompletelyControllable_iff_freelyInitializable_and_behaviourallyContro
     rw [((isBehaviourallyControllable_iff_rank E A B).mp hbeh) z,
       daePencilRatFunc_rank_eq_of_freelyInitializable hfi]
 /-- Strong controllability is equivalent to impulse controllability and behavioural
-controllability (`arXiv:2302.05156v1`, Proposition 2.1). -/
+controllability (`arXiv:2302.05156v2`, Proposition 2.1). -/
 theorem isStronglyControllable_iff_impulseControllable_and_behaviourallyControllable
     (E A : Matrix (Fin ℓ) (Fin n) 𝕜) (B : Matrix (Fin ℓ) (Fin m) 𝕜) :
     IsStronglyControllable E A B ↔

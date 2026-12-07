@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -39,7 +39,7 @@ the repaired limiting Gibbs weights and infinite-volume Gibbs state (`limitingGi
 `limitingGibbsState`, and the Giry-bind representation), and the degree-5 polynomial witness
 separating the repaired limiting Gibbs state from the literal `main.tex:650` formula (which omits
 the `^(1 / (2 * k_∞))` exponent) via a bounded continuous local observable, all proved under
-standard Lean axioms (`arXiv:2310.02899v1`).
+standard Lean axioms (`arXiv:2310.02899v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ standard Lean axioms (`arXiv:2310.02899v1`).
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - `thm:mixture weak full ` (`main.tex:610-626`): `limitingMixtureProb`,
   `isProbabilityMeasure_limitingMixtureProb`, `tendsto_gibbsMixtureProb_full`,

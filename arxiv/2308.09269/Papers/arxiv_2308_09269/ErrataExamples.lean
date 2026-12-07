@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Yan, Moitrish Majumdar, Stefano Ruffo,
    Yuzuru Sato, Christian Beck, Rainer Klages, "Transition to anomalous dynamics in a simple
-   random map", arXiv:2308.09269 (v1), https://arxiv.org/abs/2308.09269, DOI:
+   random map", arXiv:2308.09269 (v2), https://arxiv.org/abs/2308.09269, DOI:
    https://doi.org/10.1063/5.0176310. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Pelikan Random Dynamical System: Compiling Counterexamples and Repairs for Source Discrepancies
 
 Formal counterexamples and sharp repairs under standard Lean axioms for the two compiled
-mathematical discrepancies in `arXiv:2308.09269v1` (`rds_arxiv.tex`):
+mathematical discrepancies in `arXiv:2308.09269v2` (`rds_arxiv.tex`):
 
 1. **Table I boundary unboundedness at $p = 2 / 3$** (`\label{table:dyn}`, `rds_arxiv.tex:634`):
    Table I classifies the range $1 > p \ge 2/3$ as having a "bounded and normalisable" invariant

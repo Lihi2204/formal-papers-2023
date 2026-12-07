@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. García-Parrado, "An ideal conformally
-   covariant characterization of the Kerr conformal structure", arXiv:2308.04783 (v1),
+   covariant characterization of the Kerr conformal structure", arXiv:2308.04783 (v2),
    https://arxiv.org/abs/2308.04783. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2308_04783.Defs
 
 Formalization of Section 3 of A. García-Parrado,
 *"An ideal conformally covariant characterization of the Kerr conformal structure"*
-(`arXiv:2308.04783v1`):
+(`arXiv:2308.04783v2`):
 
 1. Einstein physical spacetimes ($\tilde{R}_{ab} = \lambda \tilde{g}_{ab}$, Eq. 12).
 2. Proof identities of Section 3: conformal transformation of the Schouten tensor (Eq. 14),

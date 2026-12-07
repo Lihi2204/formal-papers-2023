@@ -1,5 +1,7 @@
 # Galerkin-Bernstein Approximations of the System of Time Dependent Nonlinear Parabolic PDEs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`,
 with zero `sorry`s and zero custom axioms) of the analytical formulation, Galerkin discretization,
 backward-difference and Picard iteration theory, and test-problem structure of `arXiv:2307.04581`.
@@ -147,7 +149,7 @@ arguments and are normalized quietly in the formalization:
 - **Title**: Galerkin-Bernstein Approximations of the System of Time Dependent Nonlinear Parabolic PDEs
 - **Authors**: Hazrat Ali, Nilormy Gupta Trisha, Md. Shafiqul Islam
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: [https://arxiv.org/abs/2307.04581](https://arxiv.org/abs/2307.04581) (`arXiv:2307.04581`, staged July 2023 source `main.tex`)
+- **Source**: [https://arxiv.org/abs/2307.04581](https://arxiv.org/abs/2307.04581) (`arXiv:2307.04581v1`, staged July 2023 source `main.tex`)
 - **Public-Domain Dedication / Source License**: Creative Commons Zero v1.0 Universal (`CC0 1.0`),
   [https://creativecommons.org/publicdomain/zero/1.0/](https://creativecommons.org/publicdomain/zero/1.0/)
   (legal code: [https://creativecommons.org/publicdomain/zero/1.0/legalcode](https://creativecommons.org/publicdomain/zero/1.0/legalcode));

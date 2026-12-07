@@ -22,7 +22,7 @@ import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.Basic
 /-!
 # Efficient Computation of Sketch Distortion for Khatri-Rao Products
 
-This module formalizes Section 4.2 and Appendix A.9 of Bharadwaj,
+This module formalizes Section 4.2 and Appendix A.12 of Bharadwaj,
 Malik, Murray, Grigori, Buluc, and Demmel (`arXiv:2301.12584`) under standard Lean axioms:
 
 1. **Condition number and sketch distortion (`condNumber`, `sketchDistortion`)**: spectral
@@ -51,8 +51,8 @@ Malik, Murray, Grigori, Buluc, and Demmel (`arXiv:2301.12584`) under standard Le
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Section 4.2 (`\eqref{eq:distortion_defn}`) & Appendix A.9
-  (`\label{appendix:distortion}`, `\eqref{eq:kappa_derivation}`, Eq. (2025)):
+- `neurips_2023.tex`, Section 4.2 (Eq. (12), line 885) & Appendix A.12
+  (lines 1981–2030, Eq. (22), line 2025):
   `condNumber`, `sketchDistortion`, `sketchDistortion_eq_of_svd`,
   `krpFin_sketchDistortion_eq_of_svd`, `krpFin_gram_eq_of_svd`, `distortionComputeOps_isBigO`.
 
@@ -192,7 +192,7 @@ theorem distortionComputeOps_le {N : ℕ} {I : Fin N → ℕ} (hI : ∀ j : Fin 
   rw [distortionComputeOps_def, hsum2, Nat.mul_assoc 4 J (R ^ 2)]
   omega
 
-/-- Asymptotic complexity bound for Appendix A.9 Eq. (2025):
+/-- Asymptotic complexity bound for Appendix A.12 (`neurips_2023.tex:2025`):
 `distortionComputeOps I J R = O(J * R^2 + R^3 + ∑ j, I j * R^2)` over all positive row counts. -/
 theorem distortionComputeOps_isBigO {N : ℕ} :
     (fun p : (Fin N → ℕ) × ℕ × ℕ ↦ (distortionComputeOps p.1 p.2.1 p.2.2 : ℝ))

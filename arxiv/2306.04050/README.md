@@ -1,20 +1,22 @@
 # LLMZip: Lossless Text Compression using Large Language Models
 
-Lean 4 formalization of the mathematical definitions, constructions, and theorems in *LLMZip: Lossless Text Compression using Large Language Models* (`arXiv:2306.04050v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, constructions, and theorems in *LLMZip: Lossless Text Compression using Large Language Models* (`arXiv:2306.04050v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *LLMZip: Lossless Text Compression using Large Language Models*
 - **Author(s)**: Chandra Shekhara Kaushik Valmeekam, Krishna Narayanan, Dileep Kalathil, Jean-Francois Chamberland, Srinivas Shakkottai
 - **Copyright**: Copyright © 2023 Chandra Shekhara Kaushik Valmeekam, Krishna Narayanan, Dileep Kalathil, Jean-Francois Chamberland, Srinivas Shakkottai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.04050 (`arXiv:2306.04050v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2306.04050 (`arXiv:2306.04050v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers the mathematical framework in Sections 2 and 3 of `arXiv:2306.04050v1` under standard Lean axioms:
+This formalization covers the mathematical framework in Sections 2 and 3 of `arXiv:2306.04050v2` under standard Lean axioms:
 
 - **Variable-length sequential tokenization (`Papers.arxiv_2306_04050.Tokenizer`)**: causal variable-length tokenizers with uniformly bounded token character spans $1 \le B_i < \overline{B}$, emission hitting times $m_i(\mathbf{s}) = \min \{n \mid \mathrm{length}(T(\mathbf{s}_n)) \ge i\}$, non-injectivity on arbitrary truncated prefixes versus restricted injectivity at hitting times, equivalence of token-prefix and hitting-time character-prefix cylinder events, prefix-free dictionary construction, and a concrete binary-to-ternary example.
 - **Rank-ordered prediction and lossless reconstruction (`Papers.arxiv_2306_04050.RankCoding`)**: descending probability sort permutation $\gamma_i$, sorted probability tail inequality $\tilde{q}_i(r) \le (r + 1)^{-1}$, Shannon entropy invariance under bijective rank relabeling, sequential rank encoding and decoding, and end-to-end lossless reconstruction when composed with injective bit compressors and prefix-free dictionary tokenizers.

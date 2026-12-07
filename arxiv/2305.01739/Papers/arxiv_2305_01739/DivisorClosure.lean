@@ -37,7 +37,7 @@ divisor-predecessor dependency set `divisorPredSet κ`, and the divisor-closure 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.01739v1`, Section 4):
+- `main.tex` (`arXiv:2305.01739v2`, Section 4):
   - Proposition `\ref{Pr2}` and divisor truncation: `gvfTruncLe`, `gvfTruncLe_lie`,
     `gvfTruncLe_algBRun`, `coeffVec_algBRun_eq_of_agreeOn_divisorPredSet`, `pro_Pr2`,
     `coeffVec_algBRun_eq_algBRunAux_pred_of_resonant`.

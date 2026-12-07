@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2312.15227v1`
+# Formalization of `arXiv:2312.15227v2`
 
-Lean 4 formalization of Aled Williams and Daiki Haijima, *Considering a Classical Upper Bound on the Frobenius Number* (`arXiv:2312.15227v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Aled Williams and Daiki Haijima, *Considering a Classical Upper Bound on the Frobenius Number* (`arXiv:2312.15227v2`).
 
 All definitions, propositions, lemmas, corollaries, and theorems in `Papers/arxiv-2312.15227/` (exported via `Papers/arxiv-2312.15227.lean` in `namespace Papers.arxiv_2312_15227`) and the supporting library module `PaperLib/NumberTheory/GaussSum/FourierDedekind.lean` are proved completely (`0` `sorry`s) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or megatheorems.
 
 ## Formalization Notes
 
-The notes below record verified mathematical discrepancies found in the compiled LaTeX source `main.tex` of Aled Williams and Daiki Haijima, *Considering a Classical Upper Bound on the Frobenius Number* (`arXiv:2312.15227v1`), together with compiling counterexamples and adjusted formulations proved under standard Lean axioms in `Papers/arxiv-2312.15227/`.
+The notes below record verified mathematical discrepancies found in the compiled LaTeX source `main.tex` of Aled Williams and Daiki Haijima, *Considering a Classical Upper Bound on the Frobenius Number* (`arXiv:2312.15227v2`), together with compiling counterexamples and adjusted formulations proved under standard Lean axioms in `Papers/arxiv-2312.15227/`.
 
 The two main upper-bound theorems — **Theorem 1** (`Corrected_Beck_bound`, `main.tex:247–255`) and **Theorem 2** (`Original_Corrected_Beck_bound`, `main.tex:259–264`) — are valid as stated (with the tacit dimension condition $n \ge 3$ required for $a_3$ to appear).
 
 ### 1. Boundary and Equality Cases in Theorem 3 (`UB2_vs_UB1_Finite_Cases`, `main.tex:298–308`)
 
-**Source statement (`main.tex:298–308`, `arXiv:2312.15227v1`)**: Theorem 3 assumes that $\mathbf{a} = (a_1, \dots, a_n)^\top$ satisfies the pairwise-coprime condition (2) with non-strict ordering $a_1 \le a_2 \le \dots \le a_n$, and states that $UB_2(\mathbf{a})$ is sharper than $UB_1(\mathbf{a})$ only when $(a_1, a_2, a_3)$ lies in an explicit 30-element set `sharper30Triples` (including $(1, 2, 25)$).
+**Source statement (`main.tex:298–308`, `arXiv:2312.15227v2`)**: Theorem 3 assumes that $\mathbf{a} = (a_1, \dots, a_n)^\top$ satisfies the pairwise-coprime condition (2) with non-strict ordering $a_1 \le a_2 \le \dots \le a_n$, and states that $UB_2(\mathbf{a})$ is sharper than $UB_1(\mathbf{a})$ only when $(a_1, a_2, a_3)$ lies in an explicit 30-element set `sharper30Triples` (including $(1, 2, 25)$).
 
 **Discrepancies**:
 1. **Infinite $a_1 = a_2 = 1$ family**: Because condition (2) allows $a_1 = a_2 = 1$ (since $\gcd(1, 1) = 1$) and Theorem 3 uses non-strict ordering $a_1 \le a_2 \le \dots \le a_n$, every vector $(1, 1, k)^\top$ with $k \ge 1$ satisfies all stated hypotheses of Theorem 3 and has $UB_2(1, 1, k) < UB_1(1, 1, k)$, yet $(1, 1, k)$ does not belong to the 30-element list.
@@ -28,7 +30,7 @@ The two main upper-bound theorems — **Theorem 1** (`Corrected_Beck_bound`, `ma
 
 ### 2. Sign and Radicand Coefficients in the Section 4 Difference Formula (`main.tex:350–354`)
 
-**Source statement (`main.tex:350–354`, `arXiv:2312.15227v1`)**: The displayed equation writes
+**Source statement (`main.tex:350–354`, `arXiv:2312.15227v2`)**: The displayed equation writes
 $$UB_1(\mathbf{a}) - UB_2(\mathbf{a}) = \frac{1}{2}\Bigl(\sqrt{a_1 a_2 a_3(a_1+a_2+a_3)} - \sqrt{\tfrac{1}{3} a_1 a_2 a_3(a_1+a_2+a_3) + (a_1+a_2+a_3)^2 + \tfrac{8}{3}(a_1 a_2 + a_2 a_3 + a_3 a_1)}\Bigr).$$
 
 **Discrepancy**: Comparing against the definitions of $UB_1$ and $UB_2$ (`main.tex:279–294`), the right-hand side has the opposite sign (corresponding to $UB_2(\mathbf{a}) - UB_1(\mathbf{a})$, consistent with the surrounding prose on `main.tex:312, 348–359` and the diagonal formula on `main.tex:357`) and writes $\frac{1}{3} a_1 a_2 a_3(a_1 + a_2 + a_3) + (a_1 + a_2 + a_3)^2$ in place of $\frac{2}{3} a_1 a_2 a_3(a_1 + a_2 + a_3) + \frac{1}{3}(a_1 + a_2 + a_3)^2$.
@@ -50,7 +52,7 @@ The following local typographical slips appear inside proofs in `main.tex` witho
 - **Title**: *Considering a Classical Upper Bound on the Frobenius Number*
 - **Author(s)**: Aled Williams, Daiki Haijima
 - **Copyright**: Copyright © 2023 Aled Williams, Daiki Haijima (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.15227 (`arXiv:2312.15227v1`); arXiv math.NT
+- **Source**: https://arxiv.org/abs/2312.15227 (`arXiv:2312.15227v2`); arXiv math.NT
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -72,7 +74,7 @@ The following local typographical slips appear inside proofs in `main.tex` witho
 
 ## Paper-to-Lean Correspondence
 
-| Paper Result (`main.tex`, `arXiv:2312.15227v1`) | Lean Declaration (`Papers.arxiv_2312_15227.*`) |
+| Paper Result (`main.tex`, `arXiv:2312.15227v2`) | Lean Declaration (`Papers.arxiv_2312_15227.*`) |
 | --- | --- |
 | Conditions (1) & (2) (`main.tex:75, 93`) | `IsPrimitiveVec`, `IsPairwiseCoprimeVec`, `isPairwiseCoprimeVec_iff_isPrimitiveVec_two` |
 | Knapsack polytope $P(\mathbf{a}, b)$ (`main.tex:84–87`) | `knapsackPolytope`, `isGreatest_noIntPoint_knapsackPolytope`, `exists_isGreatest_noIntPoint_knapsackPolytope_iff` |

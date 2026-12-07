@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "A Probabilistic Perspective on Feller, Pollard and the Complete
-Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v1,
+Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v2,
 https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 Nomvelo Karabo Sibisi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 /-!
 # Polynomial Tilting and the Generalized Mittag-Leffler Distribution
 
-This module formalizes Section 8 of Sibisi (`arXiv:2301.01466v1`), developing polynomial tilting of
+This module formalizes Section 8 of Sibisi (`arXiv:2301.01466v2`), developing polynomial tilting of
 the one-sided $\alpha$-stable density $f_\alpha(x \mid t)$ ($0 < \alpha < 1$, $t > 0$), the
 generalized Mittag-Leffler distribution $P_{\alpha, \theta}$ for $\theta > -\alpha$, its density
 and measure-level tilting relation (`eq:P_at2`) with the one-parameter Pollard distribution

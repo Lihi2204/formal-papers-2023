@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 This module defines the weighted $\ell^p(V, \mu)$ space as a specialization of the canonical
 `SequenceSpace.WeightedLp` space, the weighted vanishing-at-infinity space $c_0(V, \mu)$ bridged
 isometrically to `C0DirectSum` and `C₀(V, ℂ)`, directed-graph child/parent neighborhoods, and
-continuous linear backward shift constructors (`arXiv:2312.13934v1`, Section 1).
+continuous linear backward shift constructors (`arXiv:2312.13934v2`, Section 1).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ continuous linear backward shift constructors (`arXiv:2312.13934v1`, Section 1).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Section 1):
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Section 1):
 
 - `Chi`, `Par`, `Chi^n`, `Par^n`, and unweighted backward shift $B$: `chi`, `par`, `chiSet`,
   `parSet`, `chiPow`, `parPow`, `backwardShiftFun`, `mkBackwardShiftCLMLp`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Aicardi, "Fuss-Catalan
-   Triangles", arXiv:2310.07317 (v1), https://arxiv.org/abs/2310.07317v1. Original paper copyright
+   Triangles", arXiv:2310.07317 (v2), https://arxiv.org/abs/2310.07317v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,10 +14,10 @@ public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Papers.arxiv_2310_07317.TriangleFormula
 
 /-!
-# Signed Row Sums of Fuss–Catalan Triangles (`arXiv:2310.07317v1`, Section 3.2)
+# Signed Row Sums of Fuss–Catalan Triangles (`arXiv:2310.07317v2`, Section 3.2)
 
 Formalization of Section 3.2 of Francesca Aicardi, *"Fuss-Catalan Triangles"*
-(`arXiv:2310.07317v1`), concerning the alternating row sums
+(`arXiv:2310.07317v2`), concerning the alternating row sums
 $$S^p_n = \sum_{k=0}^n (-1)^{n+k+1} T^p(n, k).$$
 
 ## Main declarations

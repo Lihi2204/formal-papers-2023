@@ -16,7 +16,7 @@ public import PaperLib.Combinatorics.SimpleGraph.WeakDegeneracy
 # Lower Bounds on Weak Degeneracy of Regular Graphs
 
 Formalizes the coloring hierarchy and lower-bound results of Yuxuan Yang, *Weak degeneracy of
-regular graphs* (`arXiv:2309.12670v1`, Sections 1–2), under standard Lean axioms:
+regular graphs* (`arXiv:2309.12670v2`, Sections 1–2), under standard Lean axioms:
 
 1. Online DP-paintability of weakly `f`-degenerate graphs (`IsWeaklyFDegenerate.isDPPaintable_succ`,
    `IsWeaklyDegenerate.isDPPaintable_succ`, `dpPaintNumber_le_weakDegeneracy_add_one`) and the
@@ -51,7 +51,7 @@ regular graphs* (`arXiv:2309.12670v1`, Sections 1–2), under standard Lean axio
 
 ## Source correspondence
 
-Anchored to `arXiv:2309.12670v1`:
+Anchored to `arXiv:2309.12670v2`:
 
 - Proposition 1 (Section 1): `IsWeaklyFDegenerate.isDPPaintable_succ`,
   `IsWeaklyDegenerate.isDPPaintable_succ`, `dpPaintNumber_le_weakDegeneracy_add_one`,

@@ -15,6 +15,7 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Papers.arxiv_2302_07847.Defs
+import PaperLib.Analysis.HilbertCStarModule.Surjectivity
 
 /-!
 # Basic Properties of Controlled `⋆-K`-Operator Frames (`arXiv:2302.07847`)
@@ -47,7 +48,7 @@ See `README.md#formalization-notes` for Section 2, Proposition 3 (missing mutual
 `C * C' = C' * C` needed for `(C * C')^{1/2}`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder CStarAlgebra InnerProductSpace
 

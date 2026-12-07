@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v1),
-https://arxiv.org/abs/2302.01003v1. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
+Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v2),
+https://arxiv.org/abs/2302.01003v2. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -15,7 +15,7 @@ public import Papers.arxiv_2302_01003.PolySemiring
 
 This module formalizes the duality reduction and positive-polynomial salience characterization from
 Sections 3 and 4 of Ruiwen Dong, *Termination of linear loops under commutative updates*
-(`arXiv:2302.01003v1`):
+(`arXiv:2302.01003v2`):
 
 1. **Dual polynomial tuple evaluation** (`evalDualPolyVec`) evaluating an $n$-tuple of multivariate
    polynomials $(f_1, \dots, f_n) \in \mathbb{A}^n$ to the vector
@@ -74,7 +74,7 @@ Sections 3 and 4 of Ruiwen Dong, *Termination of linear loops under commutative 
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2302.01003v1`):
+Read against `main.tex` (`arXiv:2302.01003v2`):
 * Section 3 (, lines 285–291) and Section 4 (,
   , lines 411–429): `AreCommuting.dotProduct_matrixProd_mulVec_eq`,
   `exists_nonzero_vectorOrbit_subset_polyhedralCone_iff`,

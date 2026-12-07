@@ -8,7 +8,7 @@ public import Papers.arxiv_2307_00961.Defs
 Provides a genuine non-abelian 4-dimensional regular 3-Hom-Lie algebra `detThreeHomLie K a b c`
 over any commutative ring `K` (with diagonal twisting automorphism `diag(a, b, c, a * b * c)`),
 alongside a concrete counterexample refuting the misprinted Hom-Leibniz identity in Definition 2.2
-of `arXiv:2307.00961`.
+of `arXiv:2307.00961v1`.
 
 ## Main declarations
 
@@ -28,7 +28,7 @@ of `arXiv:2307.00961`.
   - Definition 2.2 (lines 154–163): `not_literal_homLeibniz_misprint`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_00961
 
@@ -130,17 +130,17 @@ def diagTwist4 (a b c : K) : (Fin 4 → K) →ₗ[K] (Fin 4 → K) where
   map_smul' r x := by ext i; fin_cases i <;> simp [mul_left_comm, mul_assoc]
 
 @[simp]
-lemma diagTwist4_zero (a b c : K) (x : Fin 4 → K) : diagTwist4 K a b c x 0 = a * x 0 := rfl
+lemma diagTwist4_zero (a b c : K) (x : Fin 4 → K) : diagTwist4 K a b c x 0 = a * x 0 := by rfl
 
 @[simp]
-lemma diagTwist4_one (a b c : K) (x : Fin 4 → K) : diagTwist4 K a b c x 1 = b * x 1 := rfl
+lemma diagTwist4_one (a b c : K) (x : Fin 4 → K) : diagTwist4 K a b c x 1 = b * x 1 := by rfl
 
 @[simp]
-lemma diagTwist4_two (a b c : K) (x : Fin 4 → K) : diagTwist4 K a b c x 2 = c * x 2 := rfl
+lemma diagTwist4_two (a b c : K) (x : Fin 4 → K) : diagTwist4 K a b c x 2 = c * x 2 := by rfl
 
 @[simp]
 lemma diagTwist4_three (a b c : K) (x : Fin 4 → K) :
-    diagTwist4 K a b c x 3 = a * b * c * x 3 := rfl
+    diagTwist4 K a b c x 3 = a * b * c * x 3 := by rfl
 
 private lemma det3Coord_diagTwist4 (a b c : K) (x y z : Fin 4 → K) :
     det3Coord K (diagTwist4 K a b c x) (diagTwist4 K a b c y) (diagTwist4 K a b c z) =
@@ -192,15 +192,15 @@ lemma det3Coord_def (x y z : Fin 4 → K) :
     det3Coord K x y z =
       x 0 * (y 1 * z 2 - y 2 * z 1) -
       x 1 * (y 0 * z 2 - y 2 * z 0) +
-      x 2 * (y 0 * z 1 - y 1 * z 0) := rfl
+      x 2 * (y 0 * z 1 - y 1 * z 0) := by rfl
 
 @[simp]
 lemma detThreeHomLie_twist (a b c : K) :
-    (detThreeHomLie K a b c).twist = diagTwist4 K a b c := rfl
+    (detThreeHomLie K a b c).twist = diagTwist4 K a b c := by rfl
 
 @[simp]
 lemma detThreeHomLie_bracket (a b c : K) :
-    (detThreeHomLie K a b c).bracket = detBracket4 K := rfl
+    (detThreeHomLie K a b c).bracket = detBracket4 K := by rfl
 
 @[simp]
 lemma detThreeHomLie_br_apply (a b c : K) (x y z : Fin 4 → K) (k : Fin 4) :

@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2301.12110"
     source_category: "arxiv"
     arxiv: "2301.12110"
+    arxiv_version: "v3"
     doi: "10.1016/j"
 
 related_formalizations:

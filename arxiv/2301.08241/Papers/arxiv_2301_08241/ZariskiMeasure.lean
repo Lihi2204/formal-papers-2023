@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Jia, Angela Capel, "A generic quantum
-   Wielandt's inequality", arXiv:2301.08241 (v1), https://arxiv.org/abs/2301.08241, DOI:
+   Wielandt's inequality", arXiv:2301.08241 (v3), https://arxiv.org/abs/2301.08241, DOI:
    https://doi.org/10.22331/q-2024-05-02-1331. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ and multivariate polynomials over `ℝ` and `ℂ`, together with volume-preservi
 identifications for tuples of complex matrices and tuples of real Euclidean vectors.
 
 These null-set results support generic full-rank and spanning arguments across Yifan Jia and
-Ángela Capel, *A generic quantum Wielandt's inequality* (`arXiv:2301.08241v1`), including
+Ángela Capel, *A generic quantum Wielandt's inequality* (`arXiv:2301.08241v3`), including
 Theorem 1, Theorem 2, Corollaries 3 and 4, and Lemma 6, all proved under standard Lean axioms.
 
 ## Main Definitions & Theorems

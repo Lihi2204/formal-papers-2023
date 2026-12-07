@@ -13,7 +13,10 @@ module
 
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Papers.arxiv_2307_15210.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Real.Sqrt
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -23,6 +26,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2307_15210.Defs
 
 /-!
 # Quantum Coordinate Transformations, Charges $Q_2, Q_3$, and Commutativity

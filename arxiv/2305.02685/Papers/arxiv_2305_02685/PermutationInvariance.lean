@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Ciszewski, Jakob Söhl, Ton Leenen,
    Bart van Trigt, Geurt Jongbloed, "Testing for no effect in regression problems: a permutation
-   approach", arXiv:2305.02685 (v1), https://arxiv.org/abs/2305.02685v1. Original paper copyright
+   approach", arXiv:2305.02685 (v3), https://arxiv.org/abs/2305.02685v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 
 Formalizes the empirical risk minimizer, coefficient of determination $R^2$, and conditional
 permutation invariance results of Section 2.2 of Ciszewski, Söhl, Leenen,
-van Trigt, and Jongbloed (`arXiv:2305.02685v1`). See `PermutationTestProcedure.lean` for the
+van Trigt, and Jongbloed (`arXiv:2305.02685v3`). See `PermutationTestProcedure.lean` for the
 permutation test quantiles, $p$-values, and finite-sample Type-I error bounds, and see
 `PermutationCounterexample.lean` and `README.md#formalization-notes` for explicit counterexamples to
 Propositions 1
@@ -55,7 +55,7 @@ and 2 as literally stated:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.02685v1`, Section 2.2):
+- `main.tex` (`arXiv:2305.02685v3`, Section 2.2):
   - Eqs. (4)–(5): `quadraticLoss`, `empiricalRisk`,
     `IsEmpiricalRiskMinimizer`, `sampleRSquared`, `sampleRSquared_eq_varianceAccountedFor`,
     `sampleRSquared_le_one`, `sampleRSquared_const_sampleMean`,
@@ -76,7 +76,7 @@ and 2 as literally stated:
 
 See `README.md#formalization-notes` and `PermutationCounterexample.lean` for mathematical
 documentation and formal counterexamples to the conditioning statement in Propositions 1 and 2 of
-`arXiv:2305.02685v1`.
+`arXiv:2305.02685v3`.
 -/
 
 public section
@@ -135,7 +135,7 @@ lemma isEmpiricalRiskMinimizer_iff (ℱ : Set (𝒳 → ℝ)) (L : ℝ → ℝ �
   Iff.rfl
 
 /-- Sample coefficient of determination $R^2$ (Eq. (5) of
-`arXiv:2305.02685v1`):
+`arXiv:2305.02685v3`):
 $$R^2 = 1 - \frac{\sum_{i=1}^n (y_i - f(x_i))^2}{\sum_{i=1}^n (y_i - \bar{y})^2}.$$ -/
 @[expose, nolint defsWithUnderscore]
 noncomputable def sampleRSquared (f : 𝒳 → ℝ) (x : Fin n → 𝒳) (y : Fin n → ℝ) : ℝ :=
@@ -157,14 +157,14 @@ theorem sampleRSquared_eq_varianceAccountedFor (f : 𝒳 → ℝ) (x : Fin n →
   exact Finset.sum_congr rfl fun i _ ↦ sub_sq_comm (y i) (f (x i))
 
 /-- Upper bound $R^2 \le 1$ for every predictor $f$ and dataset $(x, y)$ (Section 2.2 of
-`arXiv:2305.02685v1`). -/
+`arXiv:2305.02685v3`). -/
 theorem sampleRSquared_le_one (f : 𝒳 → ℝ) (x : Fin n → 𝒳) (y : Fin n → ℝ) :
     sampleRSquared f x y ≤ 1 := by
   rw [sampleRSquared_eq_varianceAccountedFor]
   exact Statistics.varianceAccountedFor_le_one (fun i ↦ f (x i)) y
 
 /-- On any nonconstant response vector ($0 < \mathrm{TSS}(y)$), the constant predictor
-$f(x) \equiv \bar{y}$ yields $R^2 = 0$ (Section 2.2 of `arXiv:2305.02685v1`). -/
+$f(x) \equiv \bar{y}$ yields $R^2 = 0$ (Section 2.2 of `arXiv:2305.02685v3`). -/
 theorem sampleRSquared_const_sampleMean (x : Fin n → 𝒳) {y : Fin n → ℝ}
     (htss : 0 < Statistics.totalSumSquares y) :
     sampleRSquared (fun _ ↦ Statistics.sampleMean y) x y = 0 := by
@@ -172,7 +172,7 @@ theorem sampleRSquared_const_sampleMean (x : Fin n → 𝒳) {y : Fin n → ℝ}
   exact Statistics.varianceAccountedFor_const_sampleMean htss
 
 /-- Nonnegativity $0 \le R^2$ whenever $\mathcal{F}$ contains all constant functions and $\hat{f}$
-minimizes empirical quadratic risk over $\mathcal{F}$ (Section 2.2 of `arXiv:2305.02685v1`). -/
+minimizes empirical quadratic risk over $\mathcal{F}$ (Section 2.2 of `arXiv:2305.02685v3`). -/
 theorem sampleRSquared_nonneg_of_const_mem {ℱ : Set (𝒳 → ℝ)}
     (hconst : ∀ c : ℝ, (fun _ : 𝒳 ↦ c) ∈ ℱ) {x : Fin n → 𝒳} {y : Fin n → ℝ}
     {fHat : 𝒳 → ℝ} (hmin : IsEmpiricalRiskMinimizer ℱ quadraticLoss x y fHat) :
@@ -225,7 +225,7 @@ theorem sampleRSquared_le_of_isEmpiricalRiskMinimizer_subset {ℱ₁ ℱ₂ : Se
 
 /-- Witness showing that when $\mathcal{F}$ omits constant functions (e.g. homogeneous linear
 models or neural networks without output bias), the empirical quadratic risk minimizer can have
-strictly negative $R^2$ (Section 2.2 of `arXiv:2305.02685v1`). -/
+strictly negative $R^2$ (Section 2.2 of `arXiv:2305.02685v3`). -/
 theorem exists_sampleRSquared_neg_without_const :
     let ℱ : Set (ℝ → ℝ) := {g | ∃ w : ℝ, g = fun u ↦ w * u}
     ∃ (x y : Fin 2 → ℝ) (fHat : ℝ → ℝ),

@@ -11,6 +11,7 @@ module
 
 public import Papers.arxiv_2309_03986.NoisyMax
 public import Papers.arxiv_2309_03986.ProdBernoulli
+public import Papers.arxiv_2309_03986.SeqCompose
 public import Papers.arxiv_2309_03986.TournamentSeq
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -34,13 +35,12 @@ empty-$\mathcal{S}$ variant `noisyMaxNaiveEmptyPolicy` from Zhu–Wang–Ghaddar
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 2.3 (`\label{thm:max-upper}`, lines 260–266).
-  - Section 4.2 (`\label{alg:noisymax}`, `\label{lemma:error-prob-max}`,
-    `\label{lemma:number-queries-max}`, lines 584–693).
+  - Section 2.3 (lines 260–266).
+  - Section 4.2 (lines 584–693).
 
 ## Formalization Notes
 
-- **Section 4.2, Algorithm 6 (`\label{alg:noisymax}`, lines 594–601)**:
+- **Section 4.2, Algorithm 6 (lines 594–601)**:
   Line 5 omits an empty-$\mathcal{S}$ fallback. Returning index `0` on `S = []`
   (`noisyMaxNaiveEmptyPolicy`) gives error `> 3δ` at `n = 9, δ = 1/2000, p = 1/4, x = maxBaseSeq 9`
   (`noisyMaxNaiveEmptyPolicy_empty_counterexample`). Falling back to `tournamentMaxSeq δ p _ id`
@@ -106,8 +106,8 @@ noncomputable def noisyMaxSampleUnit (n : ℕ) (hn : 3 ≤ n) : unitInterval :=
 theorem noisyMaxSampleUnit_coe (n : ℕ) (hn : 3 ≤ n) :
     ((noisyMaxSampleUnit n hn : unitInterval) : ℝ) = 1 / Real.log n := (rfl)
 
-/-- Deterministic sequential strategy executed by Algorithm 6 (`\textsc{NoisyMax}`,
-`\label{alg:noisymax}`) given subset indicator `v : Fin n → Bool` (`S := maxActiveIndices v`).
+/-- Deterministic sequential strategy executed by Algorithm 6 (`\textsc{NoisyMax}`) given subset
+indicator `v : Fin n → Bool` (`S := maxActiveIndices v`).
 When `S` is empty, falls back to `tournamentMaxSeq δ p _ id` on all `n` items. -/
 noncomputable def noisyMaxGivenSample {n : ℕ} (hn : 3 ≤ n) (δ p : ℝ)
     (v : Fin n → Bool) : SeqStrategy (Fin n × Fin n) (Fin n) :=
@@ -177,7 +177,7 @@ theorem noisyMaxPolicy_strategy (n : ℕ) (hn : 3 ≤ n) (δ p : ℝ) :
     (noisyMaxPolicy n hn δ p).strategy = noisyMaxGivenSample hn δ p := (rfl)
 
 /-- Rescaled Algorithm 6 policy `noisyMaxPolicy n hn (δ / 3) p` achieving overall error at most
-`δ` for Theorem 2.4 (`\label{thm:max-upper}`). -/
+`δ` for Theorem 2.4. -/
 noncomputable def noisyMaxRescaledPolicy (n : ℕ) (hn : 3 ≤ n) (δ p : ℝ) :
     RandSeqPolicy (Fin n → Bool) (Fin n × Fin n) (Fin n) :=
   noisyMaxPolicy n hn (δ / 3) p
@@ -334,7 +334,8 @@ private lemma randSeqPolicy_prodBernoulli_outputProb {n : ℕ} {Q α : Type*} [D
     ENNReal.toReal_sum fun v _ ↦ ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       ((pol.strategy v).ennrealOutputProb_ne_top hν a)]
   refine Finset.sum_congr rfl fun v _ ↦ ?_
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (prodBernoulliWeight_nonneg (fun i ↦ (q i).2) v),
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (prodBernoulliWeight_nonneg
+      (fun i ↦ (q i).property) v),
     SeqStrategy.outputProb_def]
 
 private lemma randSeqPolicy_prodBernoulli_expectedTotalQueries {n : ℕ} {Q α : Type*}
@@ -356,7 +357,8 @@ private lemma randSeqPolicy_prodBernoulli_expectedTotalQueries {n : ℕ} {Q α :
   refine ⟨by rw [hsum_eq]; exact ENNReal.sum_ne_top.mpr hne, ?_⟩
   rw [RandSeqPolicy.expectedTotalQueries_def, hsum_eq, ENNReal.toReal_sum hne]
   refine Finset.sum_congr rfl fun v _ ↦ ?_
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (prodBernoulliWeight_nonneg (fun i ↦ (q i).2) v),
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (prodBernoulliWeight_nonneg
+      (fun i ↦ (q i).property) v),
     SeqStrategy.expectedTotalQueries_def]
 
 private lemma tournamentMaxSeq_filter_prob_ge {n r : ℕ} {δ p : ℝ} (hδ0 : 0 < δ)
@@ -365,10 +367,11 @@ private lemma tournamentMaxSeq_filter_prob_ge {n r : ℕ} {δ p : ℝ} (hδ0 : 0
     (hT : ∀ a, a ∈ Set.range ys → (∀ m : Fin r, x (ys m) ≤ x a) → a ∈ T) :
     1 - δ ≤ ∑ a ∈ T, (tournamentMaxSeq δ p hr ys).outputProb (maxQueryEnv p x) a := by
   have htour := tournamentMaxSeq_successProb_ge hδ0 hδ12 hp0 hp12 x hr ys
-  have hbd := (tournamentMax_error_and_queries_bounds r hδ0 hδ12 hp0 hp12).2.1
+  obtain ⟨_, hbd, _⟩ := tournamentMax_error_and_queries_bounds r hδ0 hδ12 hp0 hp12
   have hsub : Finset.univ.filter
       (fun a : Fin n ↦ a ∈ Set.range ys ∧ ∀ m : Fin r, x (ys m) ≤ x a) ⊆ T := fun a ha ↦ by
-    rw [Finset.mem_filter] at ha; exact hT a ha.2.1 ha.2.2
+    obtain ⟨_, ha_rng, ha_max⟩ := Finset.mem_filter.mp ha
+    exact hT a ha_rng ha_max
   have hle : (∑ a ∈ Finset.univ.filter (fun a : Fin n ↦
         a ∈ Set.range ys ∧ ∀ m : Fin r, x (ys m) ≤ x a),
       (tournamentMaxSeq δ p hr ys).outputProb (maxQueryEnv p x) a) ≤
@@ -386,7 +389,7 @@ private lemma ite_indicator_mono {C : ℝ} {a b : ℕ} (h : a ≤ b) :
 
 /-! ### Empty-$\mathcal{S}$ Counterexample (`noisyMaxNaiveEmptyPolicy`) -/
 
-/-- **Counterexample to returning index `0` on `S = []` in Algorithm 6 (`\label{alg:noisymax}`)**:
+/-- **Counterexample to returning index `0` on `S = []` in Algorithm 6**:
 at `n = 9`, `δ = 1 / 2000`, `p = 1 / 4`, and `x = maxBaseSeq 9` (`maxIndex x = 8`),
 `noisyMaxNaiveEmptyPolicy` fails with probability `> (1 - 1 / log 9)^9 > 1 / 512 > 3δ`. -/
 theorem noisyMaxNaiveEmptyPolicy_empty_counterexample :
@@ -421,8 +424,9 @@ theorem noisyMaxNaiveEmptyPolicy_empty_counterexample :
         ∑ v : Fin 9 → Bool, prodBernoulliWeight (fun i ↦ (q i : ℝ)) v *
           (1 - (noisyMaxNaiveEmptySample hn (1 / 2000) (1 / 4) v).outputProb
             (maxQueryEnv (1 / 4) x) (maxIndex x)) :=
-    Finset.single_le_sum (fun v _ ↦ mul_nonneg (prodBernoulliWeight_nonneg (fun i ↦ (q i).2) v)
-      (sub_nonneg.mpr (SeqStrategy.outputProb_le_one _ hν _))) (Finset.mem_univ v₀)
+    Finset.single_le_sum
+      (fun v _ ↦ mul_nonneg (prodBernoulliWeight_nonneg (fun i ↦ (q i).property) v)
+        (sub_nonneg.mpr (SeqStrategy.outputProb_le_one _ hν _))) (Finset.mem_univ v₀)
   have hne : (⟨0, by decide⟩ : Fin 9) ≠ maxIndex x := by
     rw [maxIndex_eq_lastIndex_of_strictMono (strictMono_maxBaseSeq 9), ne_eq, Fin.ext_iff,
       val_lastIndex]; decide
@@ -481,7 +485,7 @@ private lemma noisyMaxGivenSample_successProb_isMaxIndex_ge {n : ℕ} (hn : 3 �
     have hs₁_prob : 1 - δ ≤ ∑ yHat ∈ goodY, s₁.outputProb (maxQueryEnv p x) yHat := by
       refine tournamentMaxSeq_filter_prob_ge hδ0 hδ12 hp0 hp12 x hpos (fun j ↦ S[j]) goodY ?_
       rintro a ⟨m₀, rfl⟩ hmax
-      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, List.getElem_mem m₀.2, fun i hi ↦ ?_⟩
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, List.getElem_mem m₀.isLt, fun i hi ↦ ?_⟩
       obtain ⟨m, hm, rfl⟩ := List.getElem_of_mem hi; exact hmax ⟨m, hm⟩
     have hk_prob : ∀ yHat ∈ goodY,
         1 - 2 * δ ≤
@@ -490,7 +494,7 @@ private lemma noisyMaxGivenSample_successProb_isMaxIndex_ge {n : ℕ} (hn : 3 �
       obtain ⟨_, hyHat_S, hyHat_max⟩ := Finset.mem_filter.mp hyHat
       have hs₂_fin : (s₂ yHat).ennrealExpectedTotalQueries (maxQueryEnv p x) ≠ ⊤ :=
         (SeqStrategy.expectedTotalQueries_seqFinM_le Sc.length _ hν fun j ↦
-          (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).1).1
+          (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).left).left
       by_cases hhasMax : ∃ u ∈ S, u ∈ maxIndices x
       · rcases hhasMax with ⟨u, huS, huMax⟩
         have hyMax : yHat ∈ maxIndices x := mem_maxIndices_of_le huMax (hyHat_max u huS)
@@ -521,16 +525,16 @@ private lemma noisyMaxGivenSample_successProb_isMaxIndex_ge {n : ℕ} (hn : 3 �
           goodAcc (maxIndices x) hδ0.le hδ0.le ?_ ?_
         · linarith
         · rw [max_seqFinM_single_coord_prob_sum _ hν
-            (fun j ↦ (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).1)
+            (fun j ↦ (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).left)
             j₀ true]
           have herr := noisyCompareSeq_errorProb_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j₀]
-          have hbd := (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).2.1
+          obtain ⟨_, hbd, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
           rw [decide_eq_true hlt, SeqStrategy.errorProb_def] at herr; linarith
         · intro acc hacc; dsimp only [s₃]
           let Zlist : List (Fin n) :=
             yHat :: ((List.finRange Sc.length).filter fun j ↦ acc j).map fun j ↦ Sc[j]
           have hmem_Z : xStar ∈ Zlist := List.mem_cons_of_mem yHat
-            (List.mem_map.mpr ⟨j₀, by simp [(Finset.mem_filter.mp hacc).2], hjStar_eq⟩)
+            (List.mem_map.mpr ⟨j₀, by simp [(Finset.mem_filter.mp hacc).right], hjStar_eq⟩)
           obtain ⟨kStar, hkStar_lt, hkStar_eq⟩ := List.getElem_of_mem hmem_Z
           refine tournamentMaxSeq_filter_prob_ge hδ0 hδ12 hp0 hp12 x
             (Nat.succ_le_succ (Nat.zero_le _) : 1 ≤ Zlist.length)
@@ -542,7 +546,7 @@ private lemma noisyMaxGivenSample_successProb_isMaxIndex_ge {n : ℕ} (hn : 3 �
       hs₁_prob hk_prob
     linarith
 
-/-- **Lemma 4.3 (`\label{lemma:error-prob-max}`) without injectivity**: for all $n \ge 3$,
+/-- **Lemma 4.3 without injectivity**: for all $n \ge 3$,
 $\delta, p \in (0, 1/2)$, and ANY input $x : \mathrm{Fin}\ n \to \mathbb{R}$, `noisyMaxPolicy`
 returns an index attaining the maximum of $x$ with probability at least $1 - 3\delta$. -/
 theorem noisyMaxPolicy_successProb_isMaxIndex_ge {n : ℕ} (hn : 3 ≤ n) {δ p : ℝ}
@@ -564,12 +568,12 @@ theorem noisyMaxPolicy_successProb_isMaxIndex_ge {n : ℕ} (hn : 3 ≤ n) {δ p 
           ∑ a ∈ maxIndices x, (noisyMaxGivenSample hn δ p v).outputProb (maxQueryEnv p x) a :=
         Finset.sum_le_sum fun v _ ↦ mul_le_mul_of_nonneg_left
           (noisyMaxGivenSample_successProb_isMaxIndex_ge hn hδ0 hδ12 hp0 hp12 x v)
-          (prodBernoulliWeight_nonneg (fun i ↦ (q i).2) v)
+          (prodBernoulliWeight_nonneg (fun i ↦ (q i).property) v)
     _ = ∑ v : Fin n → Bool, ∑ a ∈ maxIndices x, prodBernoulliWeight (fun i ↦ (q i : ℝ)) v *
           ((noisyMaxPolicy n hn δ p).strategy v).outputProb (maxQueryEnv p x) a :=
         Finset.sum_congr rfl fun v _ ↦ by rw [Finset.mul_sum, noisyMaxPolicy_strategy]
 
-/-- **Lemma 4.3 (`\label{lemma:error-prob-max}`)** for inputs having a unique strict maximum. -/
+/-- **Lemma 4.3** for inputs having a unique strict maximum. -/
 theorem noisyMaxPolicy_errorProb_le_of_strictMaxIndex {n : ℕ} [NeZero n] (hn : 3 ≤ n)
     {δ p : ℝ} (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2)
     {x : Fin n → ℝ} (hstrict : StrictMaxIndex x (maxIndex x)) :
@@ -577,7 +581,7 @@ theorem noisyMaxPolicy_errorProb_le_of_strictMaxIndex {n : ℕ} [NeZero n] (hn :
   (noisyMaxPolicy n hn δ p).errorProb_le_of_strictMaxIndex_of_sum_maxIndices_ge hstrict
     (noisyMaxPolicy_successProb_isMaxIndex_ge hn hδ0 hδ12 hp0 hp12 x)
 
-/-- **Lemma 4.3 (`\label{lemma:error-prob-max}`)** for injective inputs `x : Fin n → ℝ`. -/
+/-- **Lemma 4.3** for injective inputs `x : Fin n → ℝ`. -/
 theorem noisyMaxPolicy_errorProb_le {n : ℕ} [NeZero n] (hn : 3 ≤ n) {δ p : ℝ}
     (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2)
     {x : Fin n → ℝ} (hinj : Function.Injective x) :
@@ -597,7 +601,7 @@ private lemma exists_topK_subset {n : ℕ} (x : Fin n → ℝ) :
       have hle := Finset.card_le_card hsub; rw [Finset.card_univ, Fintype.card_fin, hcard] at hle
       omega
     obtain ⟨u₀, hu₀_mem, hu₀_max⟩ := Finset.exists_max_image (Finset.univ \ S) x hs_ne
-    have hu₀_notS : u₀ ∉ S := (Finset.mem_sdiff.mp hu₀_mem).2
+    have hu₀_notS : u₀ ∉ S := (Finset.mem_sdiff.mp hu₀_mem).right
     refine ⟨insert u₀ S, by rw [Finset.card_insert_of_notMem hu₀_notS, hcard], fun u hu w hw ↦ ?_⟩
     have hw_notS : w ∉ S := fun h ↦ hw (Finset.mem_insert_of_mem h)
     rcases Finset.mem_insert.mp hu with rfl | huS
@@ -661,13 +665,13 @@ private lemma noisyMaxGivenSample_nonempty_expand {n : ℕ} (hn : 3 ≤ n) {δ p
     tournamentMaxSeq_ennrealExpectedTotalQueries_ne_top hδ0 hδ12 hp0 hp12 x hpos _
   have hs₂_fin : ∀ yHat : Fin n, (s₂ yHat).ennrealExpectedTotalQueries (maxQueryEnv p x) ≠ ⊤ :=
     fun yHat ↦ (SeqStrategy.expectedTotalQueries_seqFinM_le Sc.length _ hν fun j ↦
-      (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).1).1
+      (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).left).left
   have hs₃_fin : ∀ yHat acc, (s₃ yHat acc).ennrealExpectedTotalQueries (maxQueryEnv p x) ≠ ⊤ :=
     fun yHat acc ↦ tournamentMaxSeq_ennrealExpectedTotalQueries_ne_top hδ0 hδ12 hp0 hp12 x _ _
   have hs₂₃ := fun yHat ↦ SeqStrategy.expectedTotalQueries_bind (s₂ yHat) (s₃ yHat) hν
     (hs₂_fin yHat) (hs₃_fin yHat)
   obtain ⟨htot_fin, htot_eq⟩ := SeqStrategy.expectedTotalQueries_bind s₁
-    (fun yHat ↦ (s₂ yHat).bind (s₃ yHat)) hν hs₁_fin (fun yHat ↦ (hs₂₃ yHat).1)
+    (fun yHat ↦ (s₂ yHat).bind (s₃ yHat)) hν hs₁_fin (fun yHat ↦ (hs₂₃ yHat).left)
   have hsum1 := max_sum_outputProb_eq_one_fin s₁ hν hs₁_fin
   have hsum2 : ∀ yHat, ∑ acc, (s₂ yHat).outputProb (maxQueryEnv p x) acc = 1 := fun yHat ↦
     max_sum_outputProb_eq_one_fin (s₂ yHat) hν (hs₂_fin yHat)
@@ -677,11 +681,12 @@ private lemma noisyMaxGivenSample_nonempty_expand {n : ℕ} (hn : 3 ≤ n) {δ p
   have hs₂_le : ∀ yHat, (s₂ yHat).expectedTotalQueries (maxQueryEnv p x) ≤
       ((n - S.length : ℕ) : ℝ) * checkBitExpectedQueries δ p := fun yHat ↦ by
     refine (SeqStrategy.expectedTotalQueries_seqFinM_le Sc.length _ hν fun j ↦
-      (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).1).2.trans_eq ?_
+      (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).left).right.trans_eq
+        ?_
     have hitem : ∀ j : Fin Sc.length,
         (noisyCompareSeq δ p yHat Sc[j]).expectedTotalQueries (maxQueryEnv p x) =
           checkBitExpectedQueries δ p := fun j ↦
-      (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).2
+      (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).right
     simp_rw [hitem, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hSc_eq]
   refine ⟨by rw [hns_eq]; exact htot_fin, ?_, hsum1, hsum2, fun yHat acc ↦ ?_⟩
   · rw [hns_eq, htot_eq]
@@ -694,7 +699,7 @@ private lemma noisyMaxGivenSample_nonempty_expand {n : ℕ} (hn : 3 ≤ n) {δ p
           simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hsum1, one_mul]
       _ = _ := Finset.sum_congr rfl fun yHat _ ↦ by
           have h2 := hsum2 yHat; dsimp only [s₂, Sc] at h2
-          rw [(hs₂₃ yHat).2]; simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul]
+          rw [(hs₂₃ yHat).right]; simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul]
           rw [h2, one_mul, one_mul]; dsimp only [s₁, s₂, s₃, S, Sc]; ring
   · have hq3 : (s₃ yHat acc).expectedTotalQueries (maxQueryEnv p x) ≤
         tournamentMaxExpectedQueries (maxZList Sc yHat acc).length δ p :=
@@ -710,9 +715,9 @@ private lemma noisyMaxConditionalQueries_le_sharp (n s t : ℕ) {δ p : ℝ}
       (n : ℝ) * checkBitExpectedQueries δ p +
         tournamentConst * ((A + B) / (1 - Real.binEntropy p) +
           (A + B) * Real.log (1 / δ) / bscKL p) := by
-  have hs' := (tournamentMax_error_and_queries_bounds s hδ0 hδ12 hp0 hp12).2.2.2
-  have ht' := (tournamentMax_error_and_queries_bounds t hδ0 hδ12 hp0 hp12).2.2.2
-  have hcb := (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).2.2.1
+  obtain ⟨_, _, _, hs'⟩ := tournamentMax_error_and_queries_bounds s hδ0 hδ12 hp0 hp12
+  obtain ⟨_, _, _, ht'⟩ := tournamentMax_error_and_queries_bounds t hδ0 hδ12 hp0 hp12
+  obtain ⟨_, _, hcb, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   have hns : ((n - s : ℕ) : ℝ) ≤ n := by exact_mod_cast Nat.sub_le n s
   have hmid := mul_le_mul_of_nonneg_right hns hcb
   have hent := one_sub_binEntropy_pos p; have hkl := bscKL_pos hp0 hp12
@@ -746,12 +751,13 @@ private lemma noisyMaxGivenSample_queries_fin_and_le {n : ℕ} (hn : 3 ≤ n) {�
     refine ⟨tournamentMaxSeq_ennrealExpectedTotalQueries_ne_top hδ0 hδ12 hp0 hp12 x _ id, ?_⟩
     have hq := tournamentMaxSeq_expectedTotalQueries_le hδ0 hδ12 hp0 hp12 x
       (Nat.le_trans (Nat.succ_le_succ (Nat.zero_le 2)) hn) id
-    have ht := tournamentMax_error_and_queries_bounds n hδ0 hδ12 hp0 hp12
+    obtain ⟨_, _, ht_qnn, ht_qle⟩ := tournamentMax_error_and_queries_bounds n hδ0 hδ12 hp0 hp12
+    obtain ⟨_, _, hcb_qnn, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
     have hns : 0 ≤ (n : ℝ) * checkBitExpectedQueries δ p :=
-      mul_nonneg (Nat.cast_nonneg _) (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).2.2.1
+      mul_nonneg (Nat.cast_nonneg _) hcb_qnn
     have htc : 0 ≤ tournamentConst *
         ((n : ℝ) / (1 - Real.binEntropy p) + (n : ℝ) * Real.log (1 / δ) / bscKL p) :=
-      ht.2.2.1.trans ht.2.2.2
+      ht_qnn.trans ht_qle
     linarith
   · have hpos : 1 ≤ S.length := Nat.pos_of_ne_zero h0
     obtain ⟨hfin, hexp, hsum1, hsum2, hcond_pt⟩ :=
@@ -770,7 +776,8 @@ private lemma noisyMaxGivenSample_queries_fin_and_le {n : ℕ} (hn : 3 ≤ n) {�
           exact (hcond_pt yHat acc).trans ((noisyMaxConditionalQueries_le_sharp (A := n) (B := n)
             n S.length (maxZList Sc yHat acc).length hδ0 hδ12 hp0 hp12
             (by exact_mod_cast maxActiveIndices_length_le v)
-            (by exact_mod_cast maxZList_length_le v yHat acc hpos)).trans_eq (by dsimp [B]; ring))
+            (by exact_mod_cast maxZList_length_le v yHat acc hpos)).trans_eq
+              (by dsimp only [B]; ring))
       _ = B := by
           dsimp only [S, Sc]; simp_rw [← Finset.sum_mul, hsum2, one_mul]
           rw [← Finset.sum_mul, hsum1, one_mul]
@@ -790,7 +797,7 @@ private lemma prodBernoulli_marginal_eq {m : ℕ} (p₁ p₂ : Fin m → ℝ) (K
       refine Finset.sum_congr rfl fun y _ ↦ ?_; rw [Finset.sum_mul]
       refine Finset.sum_congr rfl fun acc hacc ↦ ?_
       rw [hf acc, show (fun j ↦ if j ∈ K then acc j else false) = proj acc from rfl,
-        (Finset.mem_filter.mp hacc).2]
+        (Finset.mem_filter.mp hacc).right]
   have hslice : ∀ (p : Fin m → ℝ) (acc₀ : Fin m → Bool),
       (∑ acc ∈ Finset.univ.filter fun acc ↦ proj acc = proj acc₀, prodBernoulliWeight p acc) =
         ∏ j : Fin m, if j ∈ K then (if acc₀ j then p j else 1 - p j) else 1 := fun p acc₀ ↦ by
@@ -827,11 +834,12 @@ private lemma prodBernoulli_pad_le {m n : ℕ} (hm : m ≤ n) (δ : unitInterval
     (∑ acc : Fin m → Bool, prodBernoulliWeight (fun _ ↦ (δ : ℝ)) acc *
         if C ≤ (boolCountTrue acc : ℝ) then (1 : ℝ) else 0) ≤
       Bin(n, δ).real {k : ℕ | C ≤ (k : ℝ)} := by
-  let q_pad : Fin n → ℝ := fun i ↦ if i.1 < m then (δ : ℝ) else 0
+  let q_pad : Fin n → ℝ := fun i ↦ if i.val < m then (δ : ℝ) else 0
   let restrict : (Fin n → Bool) → (Fin m → Bool) := fun w j ↦ w (Fin.castLE hm j)
   let extend : (Fin m → Bool) → (Fin n → Bool) := fun acc i ↦
-    if hi : i.1 < m then acc ⟨i.1, hi⟩ else false
-  let T : Finset (Fin n → Bool) := Finset.univ.filter fun w ↦ ∀ i : Fin n, ¬ i.1 < m → w i = false
+    if hi : i.val < m then acc ⟨i.val, hi⟩ else false
+  let T : Finset (Fin n → Bool) :=
+    Finset.univ.filter fun w ↦ ∀ i : Fin n, ¬ i.val < m → w i = false
   have hsum_T : (∑ acc : Fin m → Bool, prodBernoulliWeight (fun _ ↦ (δ : ℝ)) acc *
         if C ≤ (boolCountTrue acc : ℝ) then (1 : ℝ) else 0) =
       ∑ w : Fin n → Bool, prodBernoulliWeight q_pad w *
@@ -848,28 +856,28 @@ private lemma prodBernoulli_pad_le {m n : ℕ} (hm : m ≤ n) (δ : unitInterval
     rw [hsplit]; refine Finset.sum_bij (fun acc _ ↦ extend acc) ?_ ?_ ?_ ?_
     · exact fun acc _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun i hi ↦ by simp [extend, hi]⟩
     · intro acc₁ _ acc₂ _ heq; ext j
-      simpa [extend, j.2] using congrFun heq (Fin.castLE hm j)
+      simpa [extend, j.isLt] using congrFun heq (Fin.castLE hm j)
     · intro w hw; rw [Finset.mem_filter] at hw
       refine ⟨restrict w, Finset.mem_univ _, funext fun i ↦ ?_⟩
-      by_cases hi : i.1 < m
+      by_cases hi : i.val < m
       · simp [extend, restrict, hi]
-      · simp [extend, hi, hw.2 i hi]
+      · simp [extend, hi, hw.right i hi]
     · intro acc _
-      have hres : restrict (extend acc) = acc := funext fun j ↦ by simp [restrict, extend, j.2]
+      have hres : restrict (extend acc) = acc := funext fun j ↦ by simp [restrict, extend, j.isLt]
       have hw : prodBernoulliWeight q_pad (extend acc) =
           prodBernoulliWeight (fun _ ↦ (δ : ℝ)) acc := by
         rw [prodBernoulliWeight_def, prodBernoulliWeight_def,
           ← Finset.prod_filter_mul_prod_filter_not (s := Finset.univ)
-            (p := fun i : Fin n ↦ i.1 < m)]
-        have htail : (∏ i ∈ Finset.univ.filter (fun i : Fin n ↦ ¬ i.1 < m),
+            (p := fun i : Fin n ↦ i.val < m)]
+        have htail : (∏ i ∈ Finset.univ.filter (fun i : Fin n ↦ ¬ i.val < m),
             if extend acc i then q_pad i else 1 - q_pad i) = 1 :=
-          Finset.prod_eq_one fun i hi ↦ by simp [extend, q_pad, (Finset.mem_filter.mp hi).2]
+          Finset.prod_eq_one fun i hi ↦ by simp [extend, q_pad, (Finset.mem_filter.mp hi).right]
         rw [htail, mul_one]; symm
         refine Finset.prod_bij (fun j _ ↦ Fin.castLE hm j)
-          (fun j _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, j.2⟩)
+          (fun j _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, j.isLt⟩)
           (fun _ _ _ _ h ↦ Fin.castLE_inj.mp h)
-          (fun i hi ↦ ⟨⟨i.1, (Finset.mem_filter.mp hi).2⟩, Finset.mem_univ _, rfl⟩)
-          fun j _ ↦ by simp [extend, q_pad, j.2]
+          (fun i hi ↦ ⟨⟨i.val, (Finset.mem_filter.mp hi).right⟩, Finset.mem_univ _, rfl⟩)
+          fun j _ ↦ by simp [extend, q_pad, j.isLt]
       rw [hres, hw]
   have hcnt_mono : ∀ w₁ w₂ : Fin n → Bool, w₁ ≤ w₂ →
       boolCountTrue (restrict w₁) ≤ boolCountTrue (restrict w₂) := fun w₁ w₂ hle ↦ by
@@ -878,9 +886,10 @@ private lemma prodBernoulli_pad_le {m n : ℕ} (hm : m ≤ n) (δ : unitInterval
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
       exact Bool.eq_true_of_true_le (hj ▸ hle (Fin.castLE hm j))
   have hpad_mono := prodBernoulli_expectation_mono (p := q_pad) (q := fun _ ↦ (δ : ℝ))
-    (fun i ↦ by dsimp only [q_pad]; split_ifs <;> [exact δ.2.1; exact le_rfl])
-    (fun i ↦ by dsimp only [q_pad]; split_ifs <;> [exact le_rfl; exact δ.2.1])
-    (fun _ ↦ δ.2.2) (fun w₁ w₂ hle ↦ ite_indicator_mono (C := C) (hcnt_mono w₁ w₂ hle))
+    (fun i ↦ by dsimp only [q_pad]; split_ifs <;> [exact unitInterval.nonneg δ; exact le_rfl])
+    (fun i ↦ by dsimp only [q_pad]; split_ifs <;> [exact le_rfl; exact unitInterval.nonneg δ])
+    (fun _ ↦ unitInterval.le_one δ)
+    (fun w₁ w₂ hle ↦ ite_indicator_mono (C := C) (hcnt_mono w₁ w₂ hle))
   have hcnt_le : ∀ w : Fin n → Bool, boolCountTrue (restrict w) ≤ boolCountTrue w := fun w ↦ by
     rw [boolCountTrue_def, boolCountTrue_def]
     exact Finset.card_le_card_of_injOn (fun j ↦ Fin.castLE hm j)
@@ -890,7 +899,7 @@ private lemma prodBernoulli_pad_le {m n : ℕ} (hm : m ≤ n) (δ : unitInterval
       ∑ w : Fin n → Bool, prodBernoulliWeight (fun _ ↦ (δ : ℝ)) w *
         if C ≤ (boolCountTrue w : ℝ) then (1 : ℝ) else 0 :=
     Finset.sum_le_sum fun w _ ↦ mul_le_mul_of_nonneg_left (ite_indicator_mono (C := C) (hcnt_le w))
-      (prodBernoulliWeight_nonneg (fun _ ↦ δ.2) w)
+      (prodBernoulliWeight_nonneg (fun _ ↦ δ.property) w)
   rw [hsum_T]; refine (hpad_mono.trans hpt_le).trans_eq ?_
   rw [← prodBernoulli_countTrue_eq_binomial n δ {k : ℕ | C ≤ (k : ℝ)}]
   exact Finset.sum_congr rfl fun w _ ↦ by simp [Set.mem_ofPred_eq]
@@ -919,7 +928,7 @@ private lemma noisyMax_stage3_tail_prob_le {n : ℕ} (hn : 3 ≤ n) {δ p : ℝ}
     rw [SeqStrategy.outputProb_seqFinM _ _ hν, prodBernoulliWeight_def]
     refine Finset.prod_congr rfl fun j _ ↦ ?_
     have hsum := max_sum_bool_outputProb_eq_one (noisyCompareSeq δ p yHat Sc[j]) hν
-      (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).1
+      (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).left
     cases acc j
     · simp only [Bool.false_eq_true, ↓reduceIte]; dsimp only [q_sc]; linarith
     · simp only [↓reduceIte]; rfl
@@ -930,12 +939,12 @@ private lemma noisyMax_stage3_tail_prob_le {n : ℕ} (hn : 3 ≤ n) {δ p : ℝ}
         fun _ _ _ _ h ↦ Fin.ext ((List.Nodup.getElem_inj_iff (maxActiveIndices_nodup _)).mp h)
       rw [Finset.mem_coe, Finset.mem_filter] at hj
       have hfalse : v Sc[j] = false := by
-        simpa using (mem_maxActiveIndices_iff (fun u ↦ !v u) Sc[j]).mp (List.getElem_mem j.2)
+        simpa using (mem_maxActiveIndices_iff (fun u ↦ !v u) Sc[j]).mp (List.getElem_mem j.isLt)
       have hne_u0 : Sc[j] ≠ u₀ := fun heq ↦ by rw [heq, hu₀_v] at hfalse; cases hfalse
       have htop_mem : Sc[j] ∈ topK := by
         by_contra hnot
         have h1 := htop_max u₀ hu₀_top Sc[j] hnot
-        have h2 := hyHat_max u₀ ((mem_maxActiveIndices_iff v u₀).mpr hu₀_v); linarith [hj.2]
+        have h2 := hyHat_max u₀ ((mem_maxActiveIndices_iff v u₀).mpr hu₀_v); linarith [hj.right]
       exact Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨hne_u0, htop_mem⟩)
     rw [Finset.card_erase_of_mem hu₀_top, htop_card] at hsub_card
     have hceil_sub : ((⌈Real.sqrt n⌉₊ - 1 : ℕ) : ℝ) ≤ Real.sqrt n := by
@@ -988,8 +997,8 @@ private lemma noisyMax_stage3_tail_prob_le {n : ℕ} (hn : 3 ≤ n) {δ p : ℝ}
     · have hj_not : ¬ x yHat < x Sc[j] := by simpa [Jplus] using Finset.mem_compl.mp hj
       have herr := noisyCompareSeq_errorProb_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]
       have hsum := max_sum_bool_outputProb_eq_one (noisyCompareSeq δ p yHat Sc[j]) hν
-        (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).1
-      have hbd := (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).2.1
+        (noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x yHat Sc[j]).left
+      obtain ⟨_, hbd, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
       rw [decide_eq_false hj_not, SeqStrategy.errorProb_def] at herr; dsimp only [q_sc]; linarith
     · exact hδ0.le
   have hp₂_nn : ∀ j : Fin Sc.length, 0 ≤ p₂ j := fun j ↦ by
@@ -997,13 +1006,13 @@ private lemma noisyMax_stage3_tail_prob_le {n : ℕ} (hn : 3 ≤ n) {δ p : ℝ}
   have hf_mono : Monotone f := fun acc₁ acc₂ hle ↦ ite_indicator_mono (C := C) <|
     Finset.card_le_card fun j hj ↦ by
       simp only [Finset.mem_filter] at hj ⊢
-      exact ⟨hj.1, Bool.eq_true_of_true_le (hj.2 ▸ hle j)⟩
+      exact ⟨hj.left, Bool.eq_true_of_true_le (hj.right ▸ hle j)⟩
   let δ_ui : unitInterval := ⟨δ, hδ0.le, by linarith⟩
   have hf_le_cnt : ∀ acc : Fin Sc.length → Bool,
       f acc ≤ if C ≤ (boolCountTrue acc : ℝ) then (1 : ℝ) else 0 := fun acc ↦
     ite_indicator_mono (C := C) <| by
       rw [boolCountTrue_def]; exact Finset.card_le_card fun j hj ↦ by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢; exact hj.2
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢; exact hj.right
   calc (∑ acc : Fin Sc.length → Bool,
         if noisyMaxEventBCutoff n δ < ((maxZList Sc yHat acc).length : ℝ)
           then s₂.outputProb (maxQueryEnv p x) acc else 0)
@@ -1015,7 +1024,7 @@ private lemma noisyMax_stage3_tail_prob_le {n : ℕ} (hn : 3 ≤ n) {δ p : ℝ}
     _ ≤ ∑ acc : Fin Sc.length → Bool, prodBernoulliWeight (fun _ ↦ (δ : ℝ)) acc *
           if C ≤ (boolCountTrue acc : ℝ) then (1 : ℝ) else 0 :=
         Finset.sum_le_sum fun acc _ ↦ mul_le_mul_of_nonneg_left (hf_le_cnt acc)
-          (prodBernoulliWeight_nonneg (fun _ ↦ δ_ui.2) acc)
+          (prodBernoulliWeight_nonneg (fun _ ↦ δ_ui.property) acc)
     _ ≤ Bin(n, δ_ui).real {k : ℕ | C ≤ (k : ℝ)} :=
         prodBernoulli_pad_le (maxActiveIndices_length_le (fun u ↦ !v u)) δ_ui C
     _ ≤ Real.exp (-Real.sqrt n / 3) := noisyMax_eventB_binom_tail_sub_one_kl hn δ_ui hδ0 hδ_add
@@ -1045,10 +1054,10 @@ theorem noisyMaxSharpExpectedQueriesBound_def (n : ℕ) (δ p : ℝ) :
 theorem noisyMaxSharpExpectedQueriesBound_le (n : ℕ) {δ p : ℝ}
     (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2) :
     noisyMaxSharpExpectedQueriesBound n δ p ≤ noisyMaxTotalExpectedQueriesBound n δ p := by
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨_, _, _, hcb_q1, hcb_q2, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
   have hle : (n : ℝ) * checkBitExpectedQueries δ p ≤
       (n : ℝ) * Real.log (1 / δ) / bscKL p + (n : ℝ) / (1 - 2 * p) := by
-    have hm := mul_le_mul_of_nonneg_left (hcb.2.2.2.1.trans hcb.2.2.2.2.1) (Nat.cast_nonneg n)
+    have hm := mul_le_mul_of_nonneg_left (hcb_q1.trans hcb_q2) (Nat.cast_nonneg n)
     linarith [show (n : ℝ) * (Real.log (1 / δ) / bscKL p + 1 / (1 - 2 * p)) =
       (n : ℝ) * Real.log (1 / δ) / bscKL p + (n : ℝ) / (1 - 2 * p) by ring]
   have hbp : 0 ≤ noisyMaxBadEventProbBound n δ := by
@@ -1057,7 +1066,7 @@ theorem noisyMaxSharpExpectedQueriesBound_le (n : ℕ) {δ p : ℝ}
     noisyMaxGoodEventBound_def, noisyMaxBadEventBound_def]
   exact add_le_add (add_le_add hle le_rfl) (mul_le_mul_of_nonneg_right (add_le_add hle le_rfl) hbp)
 
-/-- **Lemma 4.4 (`\label{lemma:number-queries-max}`) Sharp Finite Expected Query Bound**:
+/-- **Lemma 4.4 Sharp Finite Expected Query Bound**:
 for all $n \ge 3$ with $\log n \le n^{1/4}$, $\delta \in (0, 1/2)$ with $\delta + n^{-1/4} \le 1$,
 $p \in (0, 1/2)$, and any input $x : \mathrm{Fin}\ n \to \mathbb{R}$, `noisyMaxPolicy` has finite
 expected queries bounded by `noisyMaxSharpExpectedQueriesBound n δ p`. -/
@@ -1072,7 +1081,7 @@ theorem noisyMaxPolicy_expectedTotalQueries_sharp_le {n : ℕ} (hn : 3 ≤ n)
   let q : Fin n → unitInterval := fun _ ↦ noisyMaxSampleUnit n hn
   obtain ⟨hfin, hexp_eq⟩ := randSeqPolicy_prodBernoulli_expectedTotalQueries
     (noisyMaxPolicy n hn δ p) q (noisyMaxPolicy_μ n hn δ p) (maxQueryEnv p x)
-    fun v ↦ (noisyMaxGivenSample_queries_fin_and_le hn hδ0 hδ12 hp0 hp12 x v).1
+    fun v ↦ (noisyMaxGivenSample_queries_fin_and_le hn hδ0 hδ12 hp0 hp12 x v).left
   refine ⟨hfin, hexp_eq.le.trans ?_⟩; simp_rw [noisyMaxPolicy_strategy]
   have hsqrt_le : Real.sqrt (n : ℝ) ≤ (n : ℝ) := Real.sqrt_le_iff.mpr
     ⟨Nat.cast_nonneg n, by nlinarith [show (1 : ℝ) ≤ (n : ℝ) by exact_mod_cast (by omega : 1 ≤ n)]⟩
@@ -1092,7 +1101,7 @@ theorem noisyMaxPolicy_expectedTotalQueries_sharp_le {n : ℕ} (hn : 3 ≤ n)
             prodBernoulliWeight (fun _ ↦ (q₀ : ℝ)) v else 0) +
           (if ∀ u ∈ topK, v u = false then
             prodBernoulliWeight (fun _ ↦ (q₀ : ℝ)) v else 0) := fun v ↦ by
-      have hw_nn := prodBernoulliWeight_nonneg (fun _ ↦ q₀.2) v
+      have hw_nn := prodBernoulliWeight_nonneg (fun _ ↦ q₀.property) v
       change (if ¬ goodV v then prodBernoulliWeight (fun _ ↦ (q₀ : ℝ)) v else 0) ≤ _
       by_cases hgv : goodV v
       · simp only [hgv, not_true_eq_false, ↓reduceIte]; split_ifs <;> linarith
@@ -1112,14 +1121,16 @@ theorem noisyMaxPolicy_expectedTotalQueries_sharp_le {n : ℕ} (hn : 3 ≤ n)
             prodBernoulliWeight (fun _ ↦ (q₀ : ℝ)) v else 0) =
           Bin(n, q₀).real {k : ℕ | noisyMaxEventACutoff n < (k : ℝ)} := by
         rw [← hbin]; exact Finset.sum_congr rfl fun v _ ↦ by simp [Set.mem_ofPred_eq]
-      rw [heq]; have h := noisyMax_eventA_compl_prob_le hlog1 hlog_le (noisyMaxSampleUnit_coe n hn)
-      exact h.1.trans h.2
+      rw [heq]
+      obtain ⟨h1a, h1b⟩ := noisyMax_eventA_compl_prob_le hlog1 hlog_le (noisyMaxSampleUnit_coe n hn)
+      exact h1a.trans h1b
     have hB_top : (∑ v : Fin n → Bool, if ∀ u ∈ topK, v u = false then
           prodBernoulliWeight (fun _ ↦ (q₀ : ℝ)) v else 0) ≤
         Real.exp (-Real.sqrt n / Real.log n) := by
       rw [prodBernoulli_avoid_subset (fun _ ↦ (q₀ : ℝ)) topK, Finset.prod_const, htop_card,
         noisyMaxSampleUnit_coe n hn]
-      have h := noisyMax_eventB_top_unsampled_prob_le hlog1; exact h.1.trans h.2
+      obtain ⟨h1a, h1b⟩ := noisyMax_eventB_top_unsampled_prob_le hlog1
+      exact h1a.trans h1b
     calc _ ≤ ∑ v : Fin n → Bool,
           ((if noisyMaxEventACutoff n < (boolCountTrue v : ℝ) then
               prodBernoulliWeight (fun _ ↦ (q₀ : ℝ)) v else 0) +
@@ -1135,14 +1146,14 @@ theorem noisyMaxPolicy_expectedTotalQueries_sharp_le {n : ℕ} (hn : 3 ≤ n)
     ((n : ℝ) / (1 - Real.binEntropy p) + (n : ℝ) * Real.log (1 / δ) / bscKL p)
   have hgood_nn : 0 ≤ goodB := by
     have := one_sub_binEntropy_pos p; have := bscKL_pos hp0 hp12
-    have := (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).2.2.1
+    obtain ⟨_, _, hcb_qnn, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
     have := Real.log_pos ((one_lt_div hδ0).mpr (by linarith : δ < 1)); have := tournamentConst_pos
     have : 0 ≤ noisyMaxEventACutoff n := by rw [noisyMaxEventACutoff_def]; positivity
     have : 0 ≤ noisyMaxEventBCutoff n δ := by rw [noisyMaxEventBCutoff_def]; positivity
     dsimp only [goodB]; positivity
   have hbad_nn : 0 ≤ badB := by
     have := one_sub_binEntropy_pos p; have := bscKL_pos hp0 hp12
-    have := (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).2.2.1
+    obtain ⟨_, _, hcb_qnn, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
     have := Real.log_pos ((one_lt_div hδ0).mpr (by linarith : δ < 1)); have := tournamentConst_pos
     dsimp only [badB]; positivity
   have hgoodV_bound : ∀ v : Fin n → Bool, goodV v →
@@ -1165,7 +1176,7 @@ theorem noisyMaxPolicy_expectedTotalQueries_sharp_le {n : ℕ} (hn : 3 ≤ n)
       have hge := tournamentMaxSeq_filter_prob_ge hδ0 hδ12 hp0 hp12 x hpos (fun j ↦ S[j])
         (Finset.univ.filter goodY) <| by
           rintro a ⟨m₀, rfl⟩ hmax
-          refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, List.getElem_mem m₀.2, fun i hi ↦ ?_⟩
+          refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, List.getElem_mem m₀.isLt, fun i hi ↦ ?_⟩
           obtain ⟨m, hm, rfl⟩ := List.getElem_of_mem hi; exact hmax ⟨m, hm⟩
       have hpart : (∑ yHat ∈ Finset.univ.filter goodY, s₁.outputProb (maxQueryEnv p x) yHat) +
           (∑ yHat : Fin n, if ¬ goodY yHat then s₁.outputProb (maxQueryEnv p x) yHat else 0) =
@@ -1180,7 +1191,7 @@ theorem noisyMaxPolicy_expectedTotalQueries_sharp_le {n : ℕ} (hn : 3 ≤ n)
         if ¬ goodZ yHat acc then (s₂ yHat).outputProb (maxQueryEnv p x) acc else 0) ≤
         Real.exp (-Real.sqrt n / 3) := fun yHat hyHat ↦ by
       have htail := noisyMax_stage3_tail_prob_le hn hδ0 hδ12 hδ_add hp0 hp12 x v topK
-        htop_card htop_max hu₀_top hu₀_v hyHat.1 hyHat.2
+        htop_card htop_max hu₀_top hu₀_v hyHat.left hyHat.right
       refine le_trans (le_of_eq (Finset.sum_congr rfl fun acc _ ↦ ?_)) htail
       dsimp only [goodZ, s₂, Sc]; simp only [not_le]
     have hbad_pair_prob : (∑ yHat : Fin n, s₁.outputProb (maxQueryEnv p x) yHat *
@@ -1210,7 +1221,7 @@ theorem noisyMaxPolicy_expectedTotalQueries_sharp_le {n : ℕ} (hn : 3 ≤ n)
       by_cases hgz : goodY yHat ∧ goodZ yHat acc
       · simp only [eq_true hgz, ↓reduceIte, not_true_eq_false, add_zero]
         exact (hcond_pt yHat acc).trans (noisyMaxConditionalQueries_le_sharp n S.length
-          (maxZList Sc yHat acc).length hδ0 hδ12 hp0 hp12 hS_cut hgz.2)
+          (maxZList Sc yHat acc).length hδ0 hδ12 hp0 hp12 hS_cut hgz.right)
       · simp only [eq_false hgz, ↓reduceIte, not_false_eq_true]
         have hb := (hcond_pt yHat acc).trans ((noisyMaxConditionalQueries_le_sharp (A := n) (B := n)
           n S.length (maxZList Sc yHat acc).length hδ0 hδ12 hp0 hp12
@@ -1248,20 +1259,21 @@ theorem noisyMaxPolicy_expectedTotalQueries_sharp_le {n : ℕ} (hn : 3 ≤ n)
         Bool, if goodV v then prodBernoulliWeight (fun i ↦ (q i : ℝ)) v else 0) ≤ 1 := by
     rw [← sum_prodBernoulliWeight_eq_one (fun i ↦ (q i : ℝ))]
     exact Finset.sum_le_sum fun v _ ↦ by
-      split_ifs <;> [exact le_rfl; exact prodBernoulliWeight_nonneg (fun i ↦ (q i).2) v]
+      split_ifs <;> [exact le_rfl; exact prodBernoulliWeight_nonneg
+        (fun i ↦ (q i).property) v]
   have hw_pt : ∀ v : Fin n → Bool,
       prodBernoulliWeight (fun i ↦ (q i : ℝ)) v *
           (noisyMaxGivenSample hn δ p v).expectedTotalQueries (maxQueryEnv p x) ≤
         (if goodV v then prodBernoulliWeight (fun i ↦ (q i : ℝ)) v else 0) *
             (goodB + (Real.exp (-Real.sqrt n / 3) + δ) * badB) +
           (if ¬ goodV v then prodBernoulliWeight (fun i ↦ (q i : ℝ)) v else 0) * badB := fun v ↦ by
-    have hw_nn := prodBernoulliWeight_nonneg (fun i ↦ (q i).2) v
+    have hw_nn := prodBernoulliWeight_nonneg (fun i ↦ (q i).property) v
     by_cases hv : goodV v
     · simp only [eq_true hv, ↓reduceIte, not_true_eq_false, zero_mul, add_zero]
       exact mul_le_mul_of_nonneg_left (hgoodV_bound v hv) hw_nn
     · simp only [eq_false hv, ↓reduceIte, not_false_eq_true, zero_mul, zero_add]
       exact mul_le_mul_of_nonneg_left
-        (noisyMaxGivenSample_queries_fin_and_le hn hδ0 hδ12 hp0 hp12 x v).2 hw_nn
+        (noisyMaxGivenSample_queries_fin_and_le hn hδ0 hδ12 hp0 hp12 x v).right hw_nn
   calc (∑ v : Fin n → Bool, prodBernoulliWeight (fun i ↦ (q i : ℝ)) v *
         (noisyMaxGivenSample hn δ p v).expectedTotalQueries (maxQueryEnv p x))
     _ ≤ (∑ v : Fin n → Bool, if goodV v then prodBernoulliWeight (fun i ↦ (q i : ℝ)) v else 0) *
@@ -1279,7 +1291,7 @@ theorem noisyMaxPolicy_expectedTotalQueries_sharp_le {n : ℕ} (hn : 3 ≤ n)
         rw [noisyMaxSharpExpectedQueriesBound_def, noisyMaxBadEventProbBound_def]
         dsimp only [goodB, badB]; ring
 
-/-- **Lemma 4.4 (`\label{lemma:number-queries-max}`) Finite Expected Query Bound**:
+/-- **Lemma 4.4 Finite Expected Query Bound**:
 for all $n \ge 3$ with $\log n \le n^{1/4}$, $\delta \in (0, 1/2)$ with $\delta + n^{-1/4} \le 1$,
 $p \in (0, 1/2)$, and any input $x : \mathrm{Fin}\ n \to \mathbb{R}$, `noisyMaxPolicy` has finite
 expected queries bounded by `noisyMaxTotalExpectedQueriesBound n δ p`. -/
@@ -1290,8 +1302,9 @@ theorem noisyMaxPolicy_expectedTotalQueries_le {n : ℕ} (hn : 3 ≤ n)
     (noisyMaxPolicy n hn δ p).ennrealExpectedTotalQueries (maxQueryEnv p x) ≠ ⊤ ∧
     (noisyMaxPolicy n hn δ p).expectedTotalQueries (maxQueryEnv p x) ≤
       noisyMaxTotalExpectedQueriesBound n δ p :=
-  let h := noisyMaxPolicy_expectedTotalQueries_sharp_le hn hlog_le hδ0 hδ12 hδ_add hp0 hp12 x
-  ⟨h.1, h.2.trans (noisyMaxSharpExpectedQueriesBound_le n hδ0 hδ12 hp0 hp12)⟩
+  let ⟨hfin, hq⟩ := noisyMaxPolicy_expectedTotalQueries_sharp_le hn hlog_le hδ0 hδ12 hδ_add
+    hp0 hp12 x
+  ⟨hfin, hq.trans (noisyMaxSharpExpectedQueriesBound_le n hδ0 hδ12 hp0 hp12)⟩
 
 /-! ### Theorem 2.4 Joint Summary and Non-Vacuity Witness -/
 
@@ -1313,10 +1326,8 @@ private lemma eventually_log_le_rpow_one_fourth :
 private lemma tendsto_noisyMax_rescaled_ratio_one {p : ℝ} (hp0 : 0 < p) (hp12 : p < 1 / 2)
     {n : ℕ → ℕ} (hn_tendsto : Tendsto n atTop atTop)
     {δ : ℕ → ℝ} (hδ_pos : ∀ᶠ k in atTop, 0 < δ k) (hδ_tendsto : Tendsto δ atTop (nhds 0)) :
-    Tendsto
-      (fun k : ℕ ↦ noisyMaxTotalExpectedQueriesBound (n k) (δ k / 3) p /
-        ((n k : ℝ) * Real.log (1 / δ k) / bscKL p))
-      atTop (nhds 1) := by
+    Tendsto (fun k : ℕ ↦ noisyMaxTotalExpectedQueriesBound (n k) (δ k / 3) p /
+      ((n k : ℝ) * Real.log (1 / δ k) / bscKL p)) atTop (nhds 1) := by
   have hkl_ne := (bscKL_pos hp0 hp12).ne'
   have h12_ne : 1 - 2 * p ≠ 0 := by linarith
   have hent_ne := (one_sub_binEntropy_pos p).ne'
@@ -1387,11 +1398,12 @@ private lemma tendsto_noisyMax_rescaled_ratio_one {p : ℝ} (hp0 : 0 < p) (hp12 
     rw [show 1 / (δ k / 3) = (1 / δ k) * 3 by ring,
       Real.log_mul (div_pos one_pos hδk0).ne' (by norm_num)]
   dsimp only [g, b]
-  rw [noisyMaxTotalExpectedQueriesBound_def, noisyMaxGoodEventBound_def, noisyMaxBadEventBound_def]
+  rw [noisyMaxTotalExpectedQueriesBound_def, noisyMaxGoodEventBound_def,
+    noisyMaxBadEventBound_def]
   rw [hlog_eq] at hlog3_ne ⊢
   field_simp [hn_ne, hkl_ne, hent_ne, h12_ne, hlog_ne, hlog3_ne]
 
-/-- **Theorem 2.4 Joint Summary (`\label{thm:max-upper}`, Section 2.3 lines 260–266 &
+/-- **Theorem 2.4 Joint Summary (Section 2.3 lines 260–266 &
 Section 4.2)**: for any $p \in (0, 1/2)$, $n_k \to \infty$, and $\delta_k \to 0^+$ (eventually
 positive), eventually `noisyMaxRescaledPolicy` returns a maximizing index with probability
 $\ge 1 - \delta_k$ (error $\le \delta_k$ on injective inputs), achieves finite expected total
@@ -1432,11 +1444,11 @@ theorem thm_max_upper_summary {p : ℝ} (hp0 : 0 < p) (hp12 : p < 1 / 2)
   have hδ3_pos : 0 < δ k / 3 := div_pos hk0 (by norm_num)
   have hδ3_lt : δ k / 3 < 1 / 2 := by linarith
   refine ⟨noisyMaxRescaledPolicy (n k) hk3 (δ k) p, ⟨hk3, rfl⟩, fun x ↦ ?_⟩
-  have hq := noisyMaxPolicy_expectedTotalQueries_sharp_le hk3 hlogk hδ3_pos hδ3_lt
+  obtain ⟨hq_fin, hq_sharp⟩ := noisyMaxPolicy_expectedTotalQueries_sharp_le hk3 hlogk hδ3_pos hδ3_lt
     (by linarith) hp0 hp12 x
-  have hqt := hq.2.trans (noisyMaxSharpExpectedQueriesBound_le (n k) hδ3_pos hδ3_lt hp0 hp12)
+  have hqt := hq_sharp.trans (noisyMaxSharpExpectedQueriesBound_le (n k) hδ3_pos hδ3_lt hp0 hp12)
   rw [noisyMaxRescaledPolicy_def]
-  refine ⟨?_, fun [NeZero (n k)] hinj ↦ ?_, hq.1, hq.2, hqt⟩
+  refine ⟨?_, fun [NeZero (n k)] hinj ↦ ?_, hq_fin, hq_sharp, hqt⟩
   · linarith [noisyMaxPolicy_successProb_isMaxIndex_ge hk3 hδ3_pos hδ3_lt hp0 hp12 x]
   · linarith [noisyMaxPolicy_errorProb_le hk3 hδ3_pos hδ3_lt hp0 hp12 hinj]
 
@@ -1474,13 +1486,13 @@ theorem exists_noisyMax_intended_domain_witness :
     fun x ↦ ⟨noisyMaxPolicy_successProb_isMaxIndex_ge hn (by norm_num) (by norm_num)
         (by norm_num) (by norm_num) x,
       (noisyMaxPolicy_expectedTotalQueries_le hn hlog_le (by norm_num) (by norm_num) hδ_add
-        (by norm_num) (by norm_num) x).2, ?_, ?_⟩⟩
+        (by norm_num) (by norm_num) x).right, ?_, ?_⟩⟩
   · rw [noisyMaxRescaledPolicy_def]
     linarith [noisyMaxPolicy_successProb_isMaxIndex_ge hn (by norm_num : (0 : ℝ) < 1 / 16 / 3)
       (by norm_num : (1 / 16 : ℝ) / 3 < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 4)
       (by norm_num : (1 / 4 : ℝ) < 1 / 2) x]
   · rw [noisyMaxRescaledPolicy_def]
     exact (noisyMaxPolicy_expectedTotalQueries_le hn hlog_le (by norm_num) (by norm_num) hδ3_add
-      (by norm_num) (by norm_num) x).2
+      (by norm_num) (by norm_num) x).right
 
 end Papers.arxiv_2309_03986

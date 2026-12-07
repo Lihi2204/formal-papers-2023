@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jop Briët, Davi Castro-Silva, "On the
-   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v2),
-   https://arxiv.org/abs/2304.03234v2, DOI: https://doi.org/10.37236/12415. Original paper
+   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v3),
+   https://arxiv.org/abs/2304.03234v3, DOI: https://doi.org/10.37236/12415. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,11 +27,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Errata Counterexample Witnesses for `arXiv:2304.03234v2`
+# Errata Counterexample Witnesses for `arXiv:2304.03234v3`
 
 Formal counterexamples proved under standard Lean axioms for four statement discrepancies identified
 in the compiled TeX source (`random_szemeredi.tex`,
-`arXiv:2304.03234v2`):
+`arXiv:2304.03234v3`):
 
 1. **Noncommutative Khintchine at `d = 1`** (`thm_Khintchine_card_one_counterexample`): for
    `1 × 1` matrices (`A 0 = 1`), `log (card (Fin 1)) = 0` so the `10 * √(log d)` upper bound
@@ -62,7 +62,7 @@ in the compiled TeX source (`random_szemeredi.tex`,
 ## Source correspondence
 
 * Jop Briët and Davi Castro-Silva, *On the Threshold for Szemerédi's Theorem with Random
-  Differences*, `arXiv:2304.03234v2` (`random_szemeredi.tex`):
+  Differences*, `arXiv:2304.03234v3` (`random_szemeredi.tex`):
   * Lines 402–408 (noncommutative Khintchine bound): `thm_Khintchine_card_one_counterexample`.
   * Lines 441–448 (Kim–Vu polynomial concentration bound):
     `kimVu_rpow_sub_half_counterexample_k1`, `kimVu_rpow_sub_half_counterexample_k2`.

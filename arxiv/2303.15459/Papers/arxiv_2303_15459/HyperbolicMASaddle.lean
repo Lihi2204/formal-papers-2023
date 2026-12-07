@@ -160,8 +160,8 @@ theorem mongeAmpereDet_saddlePotential (x : EuclideanSpace ℝ (Fin 2)) :
     PaperLib.PDE.mongeAmpereDet saddlePotential x = -1 := by
   have hgrad : gradient saddlePotential = saddleGradMap :=
     funext fun y ↦ (gradient_saddlePotential y).trans (saddleGradMap_eq_toLp y).symm
-  rw [← det_jacobianMatrix2_gradient, hgrad]
   have hdiff : DifferentiableAt ℝ saddleGradMap x := saddleGradMap.differentiableAt
+  rw [← det_jacobianMatrix2_gradient (hgrad.symm ▸ hdiff), hgrad]
   have hmat : jacobianMatrix2 saddleGradMap x = !![1, 0; 0, -1] := by
     ext i j
     rw [jacobianMatrix2_apply_of_differentiableAt hdiff, saddleGradMap.hasFDerivAt.fderiv]

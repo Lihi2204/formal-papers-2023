@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florent Barret, Niccolò Torri,
    "Hydrodynamic limit of the Schelling model with spontaneous Glauber and Kawasaki dynamics",
-   arXiv:2302.09866v2, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
+   arXiv:2302.09866v4, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 # Two-Site Bernoulli IBP, Moving-Particle Bound, and Flow-Divergence Lemma 4.7
 
 This module formalizes the microscopic integration-by-parts, path-comparison, and discrete
-flow-divergence machinery of Section 4.1.2 of Barret and Torri (`arXiv:2302.09866v2`) under
+flow-divergence machinery of Section 4.1.2 of Barret and Torri (`arXiv:2302.09866v4`) under
 standard Lean axioms: two-site inhomogeneous Bernoulli exchange integration by parts (Funaki and
 Tsuneda, Lemmas 3.4–3.5) for both $\omega_i^+$ and $\omega_i$, the 1D moving-particle carré du
 champ bound along coordinate $0$, the torus flow-divergence summation identity for $\Phi_\ell$,

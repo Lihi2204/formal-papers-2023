@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Peng Lin, Shaowei Cai, Mengchuan Zou, and Jinkun Lin, "New Characterizations and Efficient Local
-Search for General Integer Linear Programming", arXiv:2305.00188v1,
+Search for General Integer Linear Programming", arXiv:2305.00188v4,
 https://arxiv.org/abs/2305.00188. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes Section 8 (*Theoretical Aspects of Our Algorithm*) and Appendix A of
 Lin, Cai, Zou, and Lin, *New Characterizations and Efficient Local Search for General Integer
-Linear Programming* (`arXiv:2305.00188v1`):
+Linear Programming* (`arXiv:2305.00188v4`):
 
 - **Proposition 1**: `isBoundaryILP_of_isOptimal`,
   `sInf_obj_boundarySetILP_eq_feasibleSet`, `isBoundaryBounded_of_isOptimal`,

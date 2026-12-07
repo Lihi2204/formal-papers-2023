@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liu Ziyin, Botao Li, Tomer Galanti,
    Masahito Ueda, "Type-II Saddles and Probabilistic Stability of Stochastic Gradient Descent",
-   arXiv:2303.13093 (v1), https://arxiv.org/abs/2303.13093. Original paper copyright (c) 2023
+   arXiv:2303.13093 (v4), https://arxiv.org/abs/2303.13093. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Probability.StrongLaw
 
 This module formalizes Section 4.2 (Eqs. (5)–(7)) and Appendix B.1 of Ziyin, Li, Galanti, and Ueda,
 *Type-II Saddles and Probabilistic Stability of Stochastic Gradient Descent*
-(`arXiv:2303.13093v1`):
+(`arXiv:2303.13093v4`):
 
 - **Rank-1 Hessian operator and 1D projection reduction (Eq. (5))**: when the random step Hessian
   has rank-1 symmetry $\hat{H}_t(\omega) = h_t(\omega)\, n n^\top$ along a fixed unit direction
@@ -36,10 +36,19 @@ This module formalizes Section 4.2 (Eqs. (5)–(7)) and Appendix B.1 of Ziyin, L
      unconditionally for every initialization $\theta_0$.
   2. *Non-degenerate SLLN dichotomy*: when $1 - \lambda h_0 \neq 0$ a.s.,
      $\log|1 - \lambda h_0| \in L^1(\mathbb{P})$, $\langle n, \theta_0 - \theta^* \rangle \neq 0$,
-     and $\mathbb{E}[\log|1 - \lambda h_0|] \neq 0$, we have
-     $z_t \to_p 0 \iff \mathbb{E}[\log|1 - \lambda h_0|] < 0$.
-  3. *Boundary sharpness*: when $\log|1 - \lambda h_0|$ is symmetric (in particular mean zero),
-     probabilistic stability fails for every nonzero initial projection.
+     and $\mathbb{E}[\log|1 - \lambda h_0|] \neq 0$, we have $z_t \to_p 0 \iff
+     \mathbb{E}[\log|1 - \lambda h_0|] < 0$ (`rankOne_probabilisticStability_iff`).
+  3. *Unified extended formulation* (`rankOneLogExpectation`,
+     `rankOne_probabilisticStability_iff_extended`): assuming only
+     $\log_+|1 - \lambda h_0| \in L^1(\mathbb{P})$, $\langle n, \theta_0 - \theta^* \rangle \neq 0$,
+     and `rankOneLogExpectation P lam (h 0) ≠ 0`, zero-step absorption
+     ($\mathbb{P}(1 - \lambda h_0 = 0) > 0$) and $-\infty$ negative log-parts both correspond to
+     `rankOneLogExpectation = ⊥ < 0` and yield $z_t \to_p 0 \iff$ `rankOneLogExpectation < 0`.
+  4. *Boundary sharpness*: when $\log|1 - \lambda h_0|$ is symmetric (in particular mean zero),
+     probabilistic stability fails for every nonzero initial projection
+     (`not_rankOne_probabilisticStability_of_symm_mean_zero`); conversely when
+     $\langle n, \theta_0 - \theta^* \rangle = 0$, $z_t \equiv 0$ is trivially stable regardless of
+     the Lyapunov exponent (`errata_rankOne_zero_proj_counterexample`).
 - **Second-order SNR learning-rate threshold (Eq. (7))**:
   1. Algebraic equivalence
      $-\lambda \mathbb{E}[h] - \tfrac{1}{2}\lambda^2 \mathbb{E}[h^2] < 0 \iff
@@ -58,9 +67,13 @@ This module formalizes Section 4.2 (Eqs. (5)–(7)) and Appendix B.1 of Ziyin, L
   recursion (Eq. (5)).
 - `Papers.arxiv_2303_13093.inner_linearizedSGDIterate_rankOne`: closed-form product formula for
   $z_t$.
+- `Papers.arxiv_2303_13093.rankOneLogExpectation`: extended $[-\infty, \infty]$-valued rank-1
+  Lyapunov exponent.
 - `Papers.arxiv_2303_13093.rankOne_probabilisticStability_of_zero_step_pos`: absorption stability
   when $\mathbb{P}(1 - \lambda h_0 = 0) > 0$.
-- `Papers.arxiv_2303_13093.rankOne_probabilisticStability_iff`: Theorem 1.
+- `Papers.arxiv_2303_13093.rankOne_probabilisticStability_iff`,
+  `Papers.arxiv_2303_13093.rankOne_probabilisticStability_iff_extended`: Theorem 1 (finite-$L^1$
+  and unified extended versions).
 - `Papers.arxiv_2303_13093.not_rankOne_probabilisticStability_of_symm_mean_zero`: boundary
   instability at the zero-Lyapunov threshold.
 - `Papers.arxiv_2303_13093.secondOrderExpansion_neg_iff`: Eq. (7) second-order SNR threshold.
@@ -70,23 +83,26 @@ This module formalizes Section 4.2 (Eqs. (5)–(7)) and Appendix B.1 of Ziyin, L
   $O(\lambda^3)$ remainder bound for $\mathbb{E}[\log|1 - \lambda h|]$.
 - `Papers.arxiv_2303_13093.errata_rankOne_m_between_zero_and_one_counterexample`: counterexample
   refuting the Appendix B.1 (`line 709`) piecewise typo $m > 1$ (instead of $m > 0$).
+- `Papers.arxiv_2303_13093.errata_rankOne_zero_proj_counterexample`: sharpness of
+  $\langle n, \theta_0 - \theta^* \rangle \neq 0$ in Theorem 1.
 - `Papers.arxiv_2303_13093.exists_rankOne_strictSaddle_probabilisticallyStable`: unconditional
   joint-hypothesis witness for Theorem 1 demonstrating probabilistic stability at a strict saddle
   ($\mathbb{E}[h_0] < 0$, $\mathbb{E}[\log|1 - \lambda h_0|] < 0$).
 
 ## Source correspondence
 
-Corresponds to `version5_arxiv.tex` (`arXiv:2303.13093v1`):
+Corresponds to `version5_arxiv.tex` (`arXiv:2303.13093v4`):
 - Eq. (5) (`lines 221–225`, `lines 686–699`): `rankOneOp`, `rankOneOp_def`, `rankOneOp_apply`,
   `inner_rankOneOp_left`, `scalarSGDIterate`, `scalarSGDIterate_zero`, `scalarSGDIterate_succ`,
   `scalarSGDIterate_eq_prod`, `inner_linearizedSGDIterate_rankOne_succ`,
   `inner_linearizedSGDIterate_rankOne_eq_scalar`, `inner_linearizedSGDIterate_rankOne`.
-- Theorem 1 (`\label{theo: 1d symmetry lyapunov condition}`, `lines 227–232`, Appendix B.1
-  `lines 673–713`): `rankOne_probabilisticStability_of_zero_step_pos`,
-  `rankOne_probabilisticStability_iff`, `not_rankOne_probabilisticStability_of_symm_mean_zero`,
+- Theorem 1 (`lines 227–232`, Appendix B.1
+  `lines 673–713`): `rankOneLogExpectation`, `rankOne_probabilisticStability_of_zero_step_pos`,
+  `rankOne_probabilisticStability_iff`, `rankOne_probabilisticStability_iff_extended`,
+  `not_rankOne_probabilisticStability_of_symm_mean_zero`,
   `errata_rankOne_m_between_zero_and_one_counterexample`,
-  `exists_rankOne_strictSaddle_probabilisticallyStable`.
-- Eq. (7) (`\label{eq: lr condition}`, `lines 238–247`): `secondOrderExpansion_neg_iff`,
+  `errata_rankOne_zero_proj_counterexample`, `exists_rankOne_strictSaddle_probabilisticallyStable`.
+- Eq. (7) (`lines 238–247`): `secondOrderExpansion_neg_iff`,
   `secondOrderThreshold_pos_of_neg_mean`, `abs_integral_log_abs_one_sub_add_secondOrder_le`.
 
 ## Formalization Notes
@@ -449,6 +465,285 @@ theorem rankOne_probabilisticStability_iff
     rw [tendsto_zero_iff_norm_tendsto_zero]
     refine hexp_zero.congr fun t ↦ ?_
     exact (norm_scalarProj_eq_exp_sum_of_ne_zero hn hH θ_star θ₀ hω_nz t).symm
+
+/-- **Extended rank-1 Lyapunov exponent** $\mathbb{E}[\log|1 - \lambda h_0|] \in [-\infty, \infty]$:
+- equals `⊥` ($-\infty$) when `P {ω | 1 - lam * h ω = 0} > 0` (zero-step absorption),
+- equals `((∫ ω, Real.log |1 - lam * h ω| ∂P : ℝ) : EReal)` when `P {ω | 1 - lam * h ω = 0} = 0`
+  and `Real.log |1 - lam * h ·|` is `P`-integrable,
+- equals `⊥` ($-\infty$) when `P {ω | 1 - lam * h ω = 0} = 0`, `Real.posLog |1 - lam * h ·|` is
+  `P`-integrable, and `Real.log |1 - lam * h ·|` fails to be `P`-integrable
+  ($\mathbb{E}[\log_-|1 - \lambda h_0|] = +\infty$),
+- equals `⊤` ($+\infty$) when `P {ω | 1 - lam * h ω = 0} = 0`, `Real.posLog |1 - lam * h ·|` is
+  not `P`-integrable, and `max 0 (-Real.log |1 - lam * h ·|)` is `P`-integrable
+  ($\mathbb{E}[\log_+|1 - \lambda h_0|] = +\infty$),
+- equals `0` in the indeterminate case where both positive and negative parts fail to be
+  integrable. -/
+@[expose] noncomputable def rankOneLogExpectation (P : Measure Ω) (lam : ℝ) (h : Ω → ℝ) :
+    EReal := by
+  classical
+  exact if P {ω | 1 - lam * h ω = 0} = 0 then
+    if Integrable (fun ω ↦ Real.log |1 - lam * h ω|) P then
+      ((∫ ω, Real.log |1 - lam * h ω| ∂P : ℝ) : EReal)
+    else if Integrable (fun ω ↦ Real.posLog |1 - lam * h ω|) P then
+      ⊥
+    else if Integrable (fun ω ↦ max 0 (-Real.log |1 - lam * h ω|)) P then
+      ⊤
+    else 0
+  else ⊥
+
+omit [InnerProductSpace ℝ E] in
+/-- On non-vanishing integrable log-factors, `rankOneLogExpectation` equals the real integral
+`∫ ω, Real.log |1 - lam * h ω| ∂P`. -/
+lemma rankOneLogExpectation_eq_coe {P : Measure Ω} {lam : ℝ} {h : Ω → ℝ}
+    (hnonzero : ∀ᵐ ω ∂P, 1 - lam * h ω ≠ 0)
+    (hint : Integrable (fun ω ↦ Real.log |1 - lam * h ω|) P) :
+    rankOneLogExpectation P lam h = ((∫ ω, Real.log |1 - lam * h ω| ∂P : ℝ) : EReal) := by
+  have hp0 : P {ω | 1 - lam * h ω = 0} = 0 := by
+    simpa [ae_iff] using hnonzero
+  unfold rankOneLogExpectation
+  simp only [hp0, hint, ↓reduceIte]
+
+omit [InnerProductSpace ℝ E] in
+/-- When `0 < P {ω | 1 - lam * h ω = 0}`, `rankOneLogExpectation P lam h = ⊥`. -/
+lemma rankOneLogExpectation_eq_bot_of_zero_pos {P : Measure Ω} {lam : ℝ} {h : Ω → ℝ}
+    (hzero : 0 < P {ω | 1 - lam * h ω = 0}) :
+    rankOneLogExpectation P lam h = ⊥ := by
+  unfold rankOneLogExpectation
+  simp only [hzero.ne', ↓reduceIte]
+
+omit [InnerProductSpace ℝ E] in
+/-- Congruence of `rankOneLogExpectation` under pointwise equality of `1 - lam * h ω`. -/
+lemma rankOneLogExpectation_congr {P : Measure Ω} {lam₁ lam₂ : ℝ} {h₁ h₂ : Ω → ℝ}
+    (heq : ∀ ω, 1 - lam₁ * h₁ ω = 1 - lam₂ * h₂ ω) :
+    rankOneLogExpectation P lam₁ h₁ = rankOneLogExpectation P lam₂ h₂ := by
+  have hset : {ω : Ω | 1 - lam₁ * h₁ ω = 0} = {ω : Ω | 1 - lam₂ * h₂ ω = 0} := by
+    ext ω; simp [heq ω]
+  have hlog : (fun ω ↦ Real.log |1 - lam₁ * h₁ ω|) = (fun ω ↦ Real.log |1 - lam₂ * h₂ ω|) := by
+    ext ω; simp [heq ω]
+  have hpos : (fun ω ↦ Real.posLog |1 - lam₁ * h₁ ω|) =
+      (fun ω ↦ Real.posLog |1 - lam₂ * h₂ ω|) := by
+    ext ω; simp [heq ω]
+  have hneg : (fun ω ↦ max 0 (-Real.log |1 - lam₁ * h₁ ω|)) =
+      (fun ω ↦ max 0 (-Real.log |1 - lam₂ * h₂ ω|)) := by
+    ext ω; simp [heq ω]
+  unfold rankOneLogExpectation
+  rw [hset, hlog, hpos, hneg]
+
+omit [InnerProductSpace ℝ E] in
+/-- When `Real.posLog |1 - lam * h ·|` is `P`-integrable but `Real.log |1 - lam * h ·|` fails
+to be `P`-integrable, `rankOneLogExpectation P lam h = ⊥`. -/
+lemma rankOneLogExpectation_eq_bot_of_not_integrable {P : Measure Ω} {lam : ℝ} {h : Ω → ℝ}
+    (hint_pos : Integrable (fun ω ↦ Real.posLog |1 - lam * h ω|) P)
+    (hnot : ¬ Integrable (fun ω ↦ Real.log |1 - lam * h ω|) P) :
+    rankOneLogExpectation P lam h = ⊥ := by
+  unfold rankOneLogExpectation
+  split_ifs <;> simp_all
+
+omit [InnerProductSpace ℝ E] in
+private lemma not_integrable_log_of_not_integrable_posLog {P : Measure Ω} {lam : ℝ} {h : Ω → ℝ}
+    (hnot_pos : ¬ Integrable (fun ω ↦ Real.posLog |1 - lam * h ω|) P) :
+    ¬ Integrable (fun ω ↦ Real.log |1 - lam * h ω|) P := by
+  intro hint
+  apply hnot_pos
+  have h_eq : (fun ω ↦ Real.posLog |1 - lam * h ω|) =
+      fun ω ↦ max 0 (Real.log |1 - lam * h ω|) := by
+    ext ω; exact congrFun Real.posLog_def _
+  rw [h_eq]
+  refine hint.norm.mono'
+    (AEStronglyMeasurable.sup aestronglyMeasurable_const hint.aestronglyMeasurable)
+    (Eventually.of_forall fun ω ↦ ?_)
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (le_max_left _ _)]
+  exact max_le (abs_nonneg _) (le_abs_self _)
+
+omit [InnerProductSpace ℝ E] in
+/-- When `1 - lam * h ≠ 0` a.s., `Real.posLog |1 - lam * h ·|` fails to be `P`-integrable, and
+`max 0 (-Real.log |1 - lam * h ·|)` is `P`-integrable, `rankOneLogExpectation P lam h = ⊤`. -/
+lemma rankOneLogExpectation_eq_top_of_not_integrable_posLog {P : Measure Ω} {lam : ℝ}
+    {h : Ω → ℝ}
+    (hnonzero : ∀ᵐ ω ∂P, 1 - lam * h ω ≠ 0)
+    (hnot_pos : ¬ Integrable (fun ω ↦ Real.posLog |1 - lam * h ω|) P)
+    (hint_neg : Integrable (fun ω ↦ max 0 (-Real.log |1 - lam * h ω|)) P) :
+    rankOneLogExpectation P lam h = ⊤ := by
+  have hp0 : P {ω | 1 - lam * h ω = 0} = 0 := by simpa [ae_iff] using hnonzero
+  have hnot := not_integrable_log_of_not_integrable_posLog hnot_pos
+  unfold rankOneLogExpectation
+  simp only [hp0, hnot, hnot_pos, hint_neg, ↓reduceIte]
+
+omit [InnerProductSpace ℝ E] in
+/-- When `1 - lam * h ≠ 0` a.s. and `Real.posLog |1 - lam * h ·|` fails to be `P`-integrable,
+`rankOneLogExpectation P lam h` never collapses to `⊥`. -/
+lemma rankOneLogExpectation_ne_bot_of_not_integrable_posLog {P : Measure Ω} {lam : ℝ}
+    {h : Ω → ℝ}
+    (hnonzero : ∀ᵐ ω ∂P, 1 - lam * h ω ≠ 0)
+    (hnot_pos : ¬ Integrable (fun ω ↦ Real.posLog |1 - lam * h ω|) P) :
+    rankOneLogExpectation P lam h ≠ ⊥ := by
+  have hp0 : P {ω | 1 - lam * h ω = 0} = 0 := by simpa [ae_iff] using hnonzero
+  have hnot := not_integrable_log_of_not_integrable_posLog hnot_pos
+  unfold rankOneLogExpectation
+  simp only [hp0, hnot, hnot_pos, ↓reduceIte]
+  split_ifs <;> simp
+
+private lemma rankOne_probabilisticStability_of_not_integrable_log
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {lam : ℝ} {h : ℕ → Ω → ℝ}
+    (hindep : iIndepFun h P) (hident : ∀ t, IdentDistrib (h t) (h 0) P P)
+    (hnonzero : ∀ᵐ ω ∂P, 1 - lam * h 0 ω ≠ 0)
+    (hint_pos : Integrable (fun ω ↦ Real.posLog |1 - lam * h 0 ω|) P)
+    (hnot_int : ¬ Integrable (fun ω ↦ Real.log |1 - lam * h 0 ω|) P)
+    {n : E} (hn : ‖n‖ = 1) {H_hat : ℕ → Ω → E →L[ℝ] E}
+    (hH : ∀ t ω, H_hat t ω = rankOneOp n (h t ω))
+    (θ_star θ₀ : E) :
+    IsProbabilisticallyStable P
+      (fun t ω ↦ ⟪n, linearizedSGDIterate lam H_hat θ_star θ₀ t ω - θ_star⟫) 0 := by
+  let ψ : ℕ → ℝ → ℝ := fun M x ↦ max (Real.log |1 - lam * x|) (-(M : ℝ))
+  have hψ_meas : ∀ M : ℕ, Measurable (ψ M) := fun M ↦
+    (measurable_logAbsStepFactor lam).max measurable_const
+  have hlog_le_posLog : ∀ y : ℝ, Real.log y ≤ Real.posLog y := fun y ↦ by
+    rw [Real.posLog_def]
+    exact le_max_right 0 (Real.log y)
+  have hψ_bounds : ∀ (M : ℕ) (ω : Ω),
+      -(M : ℝ) ≤ ψ M (h 0 ω) ∧ ψ M (h 0 ω) ≤ Real.posLog |1 - lam * h 0 ω| := by
+    intro M ω
+    refine ⟨le_max_right _ _, max_le (hlog_le_posLog _) ?_⟩
+    exact (by linarith : -(M : ℝ) ≤ 0).trans Real.posLog_nonneg
+  have hψ_int : ∀ M : ℕ, Integrable (fun ω ↦ ψ M (h 0 ω)) P := by
+    intro M
+    have h_ae : AEStronglyMeasurable (fun ω ↦ ψ M (h 0 ω)) P :=
+      ((hψ_meas M).comp_aemeasurable (hident 0).aemeasurable_fst).aestronglyMeasurable
+    refine Integrable.mono' (hint_pos.add (integrable_const (M : ℝ))) h_ae
+      (Eventually.of_forall fun ω ↦ ?_)
+    have hb := hψ_bounds M ω
+    have hpos_nn : 0 ≤ Real.posLog |1 - lam * h 0 ω| := Real.posLog_nonneg
+    rw [Real.norm_eq_abs, abs_le]
+    dsimp only [Pi.add_apply]
+    exact ⟨by linarith, hb.2.trans (by linarith)⟩
+  let g : Ω → ℝ := fun ω ↦ Real.posLog |1 - lam * h 0 ω| - Real.log |1 - lam * h 0 ω|
+  let gM : ℕ → Ω → ℝ := fun M ω ↦ Real.posLog |1 - lam * h 0 ω| - ψ M (h 0 ω)
+  have hg_aem : AEStronglyMeasurable g P :=
+    hint_pos.aestronglyMeasurable.sub
+      (((measurable_logAbsStepFactor lam).comp_aemeasurable
+        (hident 0).aemeasurable_fst).aestronglyMeasurable)
+  have hg_not_int : ¬ Integrable g P := by
+    intro hg_int
+    apply hnot_int
+    have heq : (fun ω ↦ Real.log |1 - lam * h 0 ω|) =
+        fun ω ↦ Real.posLog |1 - lam * h 0 ω| - g ω := by
+      ext ω; simp [g]
+    rw [heq]
+    exact hint_pos.sub hg_int
+  have hg_nonneg : ∀ ω, 0 ≤ g ω := fun ω ↦ sub_nonneg.mpr (hlog_le_posLog _)
+  have hg_top : ∫⁻ ω, ENNReal.ofReal (g ω) ∂P = ⊤ := by
+    by_contra hne_top
+    apply hg_not_int
+    refine ⟨hg_aem, ?_⟩
+    rw [HasFiniteIntegral]
+    have heq : (fun ω ↦ (‖g ω‖ₑ : ℝ≥0∞)) = fun ω ↦ ENNReal.ofReal (g ω) := by
+      ext ω
+      rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (hg_nonneg ω)]
+    rw [heq]
+    exact lt_top_iff_ne_top.mpr hne_top
+  have hgM_mono : ∀ ω, Monotone fun M : ℕ ↦ ENNReal.ofReal (gM M ω) := by
+    intro ω m n hmn
+    refine ENNReal.ofReal_le_ofReal (sub_le_sub_left ?_ _)
+    exact max_le_max_left _ (neg_le_neg (Nat.cast_le.mpr hmn))
+  have hgM_tend : ∀ ω, Tendsto (fun M : ℕ ↦ ENNReal.ofReal (gM M ω)) atTop
+      (𝓝 (ENNReal.ofReal (g ω))) := by
+    intro ω
+    have hpt : ∀ᶠ M : ℕ in atTop, gM M ω = g ω := by
+      obtain ⟨M₀, hM₀⟩ := exists_nat_gt (-Real.log |1 - lam * h 0 ω|)
+      filter_upwards [eventually_ge_atTop M₀] with M hM
+      have hle : -(M : ℝ) ≤ Real.log |1 - lam * h 0 ω| := by
+        have h1 : (M₀ : ℝ) ≤ M := Nat.cast_le.mpr hM
+        linarith
+      simp only [gM, g, ψ]
+      rw [max_eq_left hle]
+    exact tendsto_const_nhds.congr' (hpt.mono fun M h ↦ by simp [h])
+  have hlint_tend : Tendsto (fun M : ℕ ↦ ∫⁻ ω, ENNReal.ofReal (gM M ω) ∂P) atTop (𝓝 ⊤) := by
+    rw [← hg_top]
+    exact lintegral_tendsto_of_tendsto_of_monotone
+      (fun M ↦ ENNReal.measurable_ofReal.comp_aemeasurable
+        (hint_pos.aestronglyMeasurable.sub (hψ_int M).aestronglyMeasurable).aemeasurable)
+      (Eventually.of_forall hgM_mono) (Eventually.of_forall hgM_tend)
+  have hM_exists : ∃ M : ℕ, ∫ ω, ψ M (h 0 ω) ∂P < -1 := by
+    let C : ℝ := (∫ ω, Real.posLog |1 - lam * h 0 ω| ∂P) + 1
+    have hlt_ev : ∀ᶠ M : ℕ in atTop, ENNReal.ofReal C < ∫⁻ ω, ENNReal.ofReal (gM M ω) ∂P :=
+      hlint_tend.eventually (Ioi_mem_nhds ENNReal.ofReal_lt_top)
+    obtain ⟨M, hM⟩ := hlt_ev.exists
+    refine ⟨M, ?_⟩
+    have hgM_int : Integrable (gM M) P := hint_pos.sub (hψ_int M)
+    have hgM_nn : ∀ ω, 0 ≤ gM M ω := fun ω ↦ sub_nonneg.mpr (hψ_bounds M ω).2
+    rw [← ofReal_integral_eq_lintegral_ofReal hgM_int (Eventually.of_forall hgM_nn)] at hM
+    have hpos : 0 < ∫ ω, gM M ω ∂P := ENNReal.ofReal_pos.mp (bot_le.trans_lt hM)
+    rw [ENNReal.ofReal_lt_ofReal_iff hpos] at hM
+    have hsub_eq : ∫ ω, gM M ω ∂P =
+        (∫ ω, Real.posLog |1 - lam * h 0 ω| ∂P) - ∫ ω, ψ M (h 0 ω) ∂P :=
+      integral_sub hint_pos (hψ_int M)
+    linarith
+  rcases hM_exists with ⟨M, hμ_neg⟩
+  let Y : ℕ → Ω → ℝ := fun t ω ↦ ψ M (h t ω)
+  have hY_indep : Pairwise ((· ⟂ᵢ[P] ·) on Y) := fun i j hij ↦
+    (hindep.indepFun hij).comp (hψ_meas M) (hψ_meas M)
+  have hY_ident : ∀ t, IdentDistrib (Y t) (Y 0) P P := fun t ↦
+    (hident t).comp (hψ_meas M)
+  have hSLLN : ∀ᵐ ω ∂P, Tendsto (fun t : ℕ ↦ (∑ k ∈ Finset.range t, Y k ω) / t) atTop
+      (𝓝 (∫ ω', Y 0 ω' ∂P)) :=
+    strong_law_ae_real Y (hψ_int M) hY_indep hY_ident
+  have hall_nz : ∀ᵐ ω ∂P, ∀ t : ℕ, 1 - lam * h t ω ≠ 0 :=
+    ae_all_stepFactor_ne_zero hident hnonzero
+  refine tendstoInMeasure_of_tendsto_ae
+    (fun t ↦ aestronglyMeasurable_scalarProj hident hn hH θ_star θ₀ t) ?_
+  filter_upwards [hSLLN, hall_nz] with ω hω_avg hω_nz
+  have hμ_lt : (∫ ω', Y 0 ω' ∂P) < 0 := by linarith
+  have hsum_atBot : Tendsto (fun t : ℕ ↦ ∑ k ∈ Finset.range t, Y k ω) atTop atBot := by
+    have hmul := Filter.Tendsto.neg_mul_atTop hμ_lt hω_avg tendsto_natCast_atTop_atTop
+    refine hmul.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with t ht
+    exact div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr ht.ne')
+  have hexp_zero :
+      Tendsto (fun t : ℕ ↦ Real.exp (∑ k ∈ Finset.range t, Y k ω) * |⟪n, θ₀ - θ_star⟫|)
+        atTop (𝓝 0) := by
+    simpa using (Real.tendsto_exp_atBot.comp hsum_atBot).mul_const |⟪n, θ₀ - θ_star⟫|
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  refine squeeze_zero (fun t ↦ norm_nonneg _) (fun t ↦ ?_) hexp_zero
+  rw [norm_scalarProj_eq_exp_sum_of_ne_zero hn hH θ_star θ₀ hω_nz t]
+  refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ?_) (abs_nonneg _)
+  exact Finset.sum_le_sum fun k _ ↦ le_max_left _ _
+
+/-- **Theorem 1 (Generalized, absorbing zero-step factors and $-\infty$ log-integrals)**:
+for i.i.d. rank-1 step Hessians $\hat{H}_t = h_t n n^\top$ with $\|n\| = 1$, integrable positive
+log-part $\log_+|1 - \lambda h_0| \in L^1(\mathbb{P})$, nonzero initial projection
+$\langle n, \theta_0 - \theta^* \rangle \neq 0$, and nonzero extended Lyapunov exponent
+`rankOneLogExpectation P lam (h 0) ≠ 0`, the projected iterate $\langle n, \theta_t - \theta^*
+\rangle$ converges to $0$ in probability if and only if `rankOneLogExpectation P lam (h 0) < 0`. -/
+theorem rankOne_probabilisticStability_iff_extended
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {lam : ℝ} {h : ℕ → Ω → ℝ}
+    (hindep : iIndepFun h P) (hident : ∀ t, IdentDistrib (h t) (h 0) P P)
+    (hint_pos : Integrable (fun ω ↦ Real.posLog |1 - lam * h 0 ω|) P)
+    {n : E} (hn : ‖n‖ = 1) {H_hat : ℕ → Ω → E →L[ℝ] E}
+    (hH : ∀ t ω, H_hat t ω = rankOneOp n (h t ω))
+    {θ_star θ₀ : E} (hz₀ : ⟪n, θ₀ - θ_star⟫ ≠ 0)
+    (hmean_ne : rankOneLogExpectation P lam (h 0) ≠ 0) :
+    IsProbabilisticallyStable P
+      (fun t ω ↦ ⟪n, linearizedSGDIterate lam H_hat θ_star θ₀ t ω - θ_star⟫) 0 ↔
+      rankOneLogExpectation P lam (h 0) < 0 := by
+  by_cases hzero : P {ω | 1 - lam * h 0 ω = 0} = 0
+  · have hnonzero : ∀ᵐ ω ∂P, 1 - lam * h 0 ω ≠ 0 := by
+      simpa [ae_iff] using hzero
+    by_cases hint : Integrable (fun ω ↦ Real.log |1 - lam * h 0 ω|) P
+    · rw [rankOneLogExpectation_eq_coe hnonzero hint] at hmean_ne ⊢
+      have hne_real : ∫ ω, Real.log |1 - lam * h 0 ω| ∂P ≠ 0 := by
+        intro h0; apply hmean_ne; simp only [h0, EReal.coe_zero]
+      rw [rankOne_probabilisticStability_iff hindep hident hnonzero hint hn hH hz₀ hne_real]
+      exact ⟨fun h ↦ EReal.coe_lt_coe_iff.mpr h, fun h ↦ EReal.coe_lt_coe_iff.mp h⟩
+    · rw [rankOneLogExpectation_eq_bot_of_not_integrable hint_pos hint]
+      exact ⟨fun _ ↦ EReal.bot_lt_coe 0, fun _ ↦
+        rankOne_probabilisticStability_of_not_integrable_log hindep hident hnonzero hint_pos hint
+          hn hH θ_star θ₀⟩
+  · have hzero_pos : 0 < P {ω | 1 - lam * h 0 ω = 0} := pos_iff_ne_zero.mpr hzero
+    rw [rankOneLogExpectation_eq_bot_of_zero_pos hzero_pos]
+    exact ⟨fun _ ↦ EReal.bot_lt_coe 0, fun _ ↦
+      rankOne_probabilisticStability_of_zero_step_pos hindep hident hn hH hzero_pos θ_star θ₀⟩
 
 /-- **Boundary sharpness at the zero-Lyapunov threshold**: when `1 - λ h_0 ≠ 0` a.s.,
 `⟪n, θ_0 - θ_star⟫ ≠ 0`, and `Y_t = log|1 - λ h_t|` is i.i.d. symmetric (`IdentDistrib Y_0 (-Y_0)
@@ -921,6 +1216,41 @@ theorem errata_rankOne_m_between_zero_and_one_counterexample :
       rw [hproj t ω, abs_of_pos (pow_pos zero_lt_two t)]
       exact ht
     rw [hset, measureReal_empty]
+
+/-- **Sharpness counterexample (`version5_arxiv.tex`, Theorem 1, lines 227–232)**:
+if the initial projection vanishes ($\langle n, \theta_0 - \theta^* \rangle = 0$), then
+$\langle n, \theta_t - \theta^* \rangle \equiv 0$ is probabilistically stable even when
+$\mathbb{E}[\log|1 - \lambda h_0|] = \log 2 > 0$. -/
+theorem errata_rankOne_zero_proj_counterexample :
+    let h : ℕ → (ℕ → Bool) → ℝ := fun _ _ ↦ -1
+    (0 < ∫ ω, Real.log |1 - (1 : ℝ) * h 0 ω| ∂bernoulliProductMeasure) ∧
+    (⟪(1 : ℝ), (0 : ℝ) - 0⟫ = 0) ∧
+    IsProbabilisticallyStable bernoulliProductMeasure
+      (fun t ω ↦ ⟪(1 : ℝ), linearizedSGDIterate 1
+        (fun k ω' ↦ rankOneOp (1 : ℝ) (h k ω')) 0 0 t ω - 0⟫) 0 := by
+  intro h
+  have hint_eq :
+      (∫ ω, Real.log |1 - (1 : ℝ) * h 0 ω| ∂bernoulliProductMeasure) = Real.log 2 := by
+    have hfun : (fun ω : ℕ → Bool ↦ Real.log |1 - (1 : ℝ) * h 0 ω|) = fun _ ↦ Real.log 2 := by
+      ext ω; simp only [h]; norm_num
+    rw [hfun, integral_const, probReal_univ, smul_eq_mul, one_mul]
+  refine ⟨hint_eq ▸ Real.log_pos (by norm_num), by simp, ?_⟩
+  rw [isProbabilisticallyStable_iff]
+  intro ε hε
+  have heq : (fun t : ℕ ↦ bernoulliProductMeasure
+      {ω | ε ≤ ‖⟪(1 : ℝ), linearizedSGDIterate 1
+        (fun k ω' ↦ rankOneOp (1 : ℝ) (h k ω')) 0 0 t ω - 0⟫ - 0‖}) = fun _ ↦ 0 := by
+    ext t
+    have hset : {ω : ℕ → Bool | ε ≤ ‖⟪(1 : ℝ), linearizedSGDIterate 1
+        (fun k ω' ↦ rankOneOp (1 : ℝ) (h k ω')) 0 0 t ω - 0⟫ - 0‖} = ∅ := by
+      ext ω
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_le]
+      rw [inner_linearizedSGDIterate_rankOne 1 h (by norm_num : ‖(1 : ℝ)‖ = 1)
+        (fun _ _ ↦ rfl) 0 0 t ω]
+      simpa using hε
+    rw [hset, measure_empty]
+  rw [heq]
+  exact tendsto_const_nhds
 
 /-- **Unconditional non-degenerate joint-hypothesis witness for Theorem 1
 (`rankOne_probabilisticStability_iff`)**: on $E = \mathbb{R}$, $n = 1$, $\lambda = 1/2$,

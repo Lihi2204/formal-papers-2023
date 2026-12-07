@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ Overloaded tilting function `ψ^g(m, θ₁, θ₂)`, second partial derivatives 
 classification of global maxima of finite type (`globalMaxima`, `IsMaxOfType`, `maxType`,
 `maximalType`, `maximaOfMaximalType`), and Lemma `thm:tilting function taylor polynomial`
 (exact integral-remainder expansion, uniform remainder bound on `[-δ, δ]³`, rescaled limit,
-and literal `main.tex:566, 630` counterexamples) for `arXiv:2310.02899v1`.
+and literal `main.tex:566, 630` counterexamples) for `arXiv:2310.02899v2`.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ and literal `main.tex:566, 630` counterexamples) for `arXiv:2310.02899v1`.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - Overloaded tilting function (`main.tex:552-555`): `tiltingFn`, `overloadedTilting`.
 - Second partial derivatives (`main.tex:630`): `tiltingPartial22`, `tiltingPartial33`,

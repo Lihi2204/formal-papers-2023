@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -56,9 +56,9 @@ This module formalizes Equation (2.2) and Proposition 2.6 of Y. Liang and J. R. 
 ## Source correspondence
 
 - `main.tex`, Subsection 2.1 (lines 194–211):
-  - `\label{CbK}` (Eq. 2.2, line 194):
+  - Eq. (2.2) (line 194):
     `Papers.arxiv_2309_08306.map_diskAutomorphismCompositionEquiv_modelSpace_eq_and_lt`.
-  - `\label{prop sub}` (Proposition 2.6, line 207):
+  - Proposition 2.6 (line 207):
     `Papers.arxiv_2309_08306.complementaryQuotient`,
     `Papers.arxiv_2309_08306.complementaryMultiplier`,
     `Papers.arxiv_2309_08306.inf_orthogonal_map_modelSpace_eq_span_and_map_modelSpace`.

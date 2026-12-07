@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Jin, Emmanuel J. Candès, "Model-free
    selective inference under covariate shift via weighted conformal p-values", arXiv:2307.09291
-   (v1), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Probability.StrongLaw
 Formalization of Section 2.3 Theorem 2.5(i)--(ii-a) (`\label{thm:fdr_asymp}`,
 `sec2_pval.tex:124-162`), Appendix A.4 Theorem A.3(i)--(ii-a) (`\label{thm:fdr_asymp_full}`,
 `appendix.tex:94-126`), and the Appendix B.4 Storey threshold limit analysis
-(`appendix.tex:787-850`) of Jin and Candès (`arXiv:2307.09291v1`), formalized under standard Lean
+(`appendix.tex:787-850`) of Jin and Candès (`arXiv:2307.09291v2`), formalized under standard Lean
 axioms without any extra atomlessness (`NullSingletonClass`) hypothesis:
 
 1. **Fixed-`m` asymptotic FDR control (`eventually_bh_randWeightedConformalPVal_fdr_le`,

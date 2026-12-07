@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2309.03986v1`: Noisy Computing of the OR and MAX Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of:
 
 > Banghua Zhu, Ziao Wang, Nadim Ghaddar, Jiantao Jiao, and Lele Wang,
@@ -30,21 +32,21 @@ Six minor issues encountered when translating the literal text of `arXiv:2309.03
 
 ## Formalization Notes
 
-1. **Theorem 2.3 denominator ($n$ vs. $n - 1$) (`journal_paper.tex:255` vs. `490–510`, `arXiv:2309.03986v1`)**:
-   - In the Section 4.1 proof (`lines 503–509`), averaging over the $n - 1$ shifted alternative sequences $\mathbf{z}_1, \ldots, \mathbf{z}_{n-1}$ gives expected comparison count at most $m / (n - 1)$, proving the lower bound $\frac{1}{4}\exp(-\frac{m \cdot D_{\mathsf{KL}}(p \| 1-p)}{n - 1})$ (`line 505`) and sample-complexity bound $m \ge \frac{(n - 1)\log(1/(4\delta))}{D_{\mathsf{KL}}(p \| 1-p)}$ (`line 509`).
-   - The summary display in Theorem 2.3 (`line 255`) writes $n$ in place of $n - 1$ in the denominator inside the exponential. At $n = 2, m = 1, p = 1/16$, a single comparison achieves error $1/16 < \frac{1}{4}\exp(-\frac{1}{2} D_{\mathsf{KL}}(1/16 \| 15/16))$, formalized in `Papers.arxiv_2309_03986.thm_max_lower_unshifted_denominator_counterexample` (`QueryTree`) and `Papers.arxiv_2309_03986.thm_max_lower_unshifted_denominator_counterexample_seq` (`RandSeqPolicy`).
+1. **Theorem 2.3 denominator ($n$ vs. $n - 1$) (`journal_paper.tex:255` vs. `journal_paper.tex:490-510`, `arXiv:2309.03986v1`)**:
+   - In the Section 4.1 proof (`journal_paper.tex:503-509`), averaging over the $n - 1$ shifted alternative sequences $\mathbf{z}_1, \ldots, \mathbf{z}_{n-1}$ gives expected comparison count at most $m / (n - 1)$, proving the lower bound $\frac{1}{4}\exp(-\frac{m \cdot D_{\mathsf{KL}}(p \| 1-p)}{n - 1})$ (`journal_paper.tex:505`) and sample-complexity bound $m \ge \frac{(n - 1)\log(1/(4\delta))}{D_{\mathsf{KL}}(p \| 1-p)}$ (`journal_paper.tex:509`).
+   - The summary display in Theorem 2.3 (`journal_paper.tex:255`) writes $n$ in place of $n - 1$ in the denominator inside the exponential. At $n = 2, m = 1, p = 1/16$, a single comparison achieves error $1/16 < \frac{1}{4}\exp(-\frac{1}{2} D_{\mathsf{KL}}(1/16 \| 15/16))$, formalized in `Papers.arxiv_2309_03986.thm_max_lower_unshifted_denominator_counterexample` (`QueryTree`) and `Papers.arxiv_2309_03986.thm_max_lower_unshifted_denominator_counterexample_seq` (`RandSeqPolicy`).
    - We prove the sharp Section 4.1 $(n - 1)$-denominator bounds across `QueryTree`, `RandQueryPolicy`, and `RandSeqPolicy`—including the unrestricted $\sup_{\mathbf{x} \in \mathbb{R}^n}$ minimax formulations (`noisyMax_minimax_lower_bound_tree_all`, `noisyMax_minimax_lower_bound_seq_all`, `noisyMax_minimax_lower_bound_seq_maxIndices`, `RandSeqPolicy.thm_max_lower_ennrealQueries_iSup_all`, `thm_max_lower_policy_uniform`, `thm_max_lower_policy_uniform_maxIndices`)—and show that the asymptotic ratio to $\frac{n \log(1/\delta)}{D_{\mathsf{KL}}(p \| 1-p)}$ still tends to $1$ (`thm_max_lower_asymptotic_ratio`), preserving all downstream Theorem 2.3, Theorem 2.4, and Section 5 results.
 
-2. **Algorithm 2 (`\textsc{Tournament\_OR}`) tolerance rescaling (`journal_paper.tex:348–378`, `arXiv:2309.03986v1`)**:
+2. **Algorithm 2 (`\textsc{Tournament\_OR}`) tolerance rescaling (`journal_paper.tex:348-378`, `arXiv:2309.03986v1`)**:
    - Running Algorithm 2 literally with tolerance $\delta$ in both the elimination rounds and the final `\textsc{CheckBit}(y, δ, p)` verification (`tournamentOrSeq`) fails the Lemma 3.2 error guarantee $\le \delta$: at $n = 2, x = (1, 0), \delta = p = 1/4$, `tournamentOrSeq` has error probability $15/56 > 1/4 = \delta$ (`Papers.arxiv_2309_03986.tournamentOrSeq_literal_delta_counterexample`).
    - Calling the subroutine with $\delta / 2$ (`tournamentOrRescaledSeq`) yields total error probability $\le \delta/2 + \delta/2 = \delta$ (`tournamentOrRescaledSeq_lemma_tournament_or`) without altering the $(1 \pm o(1))$ query asymptotics.
 
-3. **Algorithm 3 (`\textsc{NoisyOR}`) and Lemma 3.3 fixed-$\delta$ regime (`journal_paper.tex:381–450`, `arXiv:2309.03986v1`)**:
+3. **Algorithm 3 (`\textsc{NoisyOR}`) and Lemma 3.3 fixed-$\delta$ regime (`journal_paper.tex:381-450`, `arXiv:2309.03986v1`)**:
    - Line 11 of Algorithm 3 passes tolerance $\delta$ directly to `\textsc{Tournament\_OR}`; using `tournamentOrRescaledSeq` (`noisyOrRepairedSeq`) ensures error $\le 2\delta$ whenever $\mathsf{OR}(x) = 1$ (`noisyOrRepairedSeq_errorProb_true_le`).
    - Even with rescaled `\textsc{Tournament\_OR}`, the literal fixed-$\delta$ statement of Lemma 3.3 (`\delta < 1/2`) fails on the all-zero input when $\delta > 1/e$ (where $\delta \log(1/\delta) < \delta$): at $n = 1000, \delta = p = 9/20 < 1/2$, $\mathrm{Bin}(n, \delta)$ exceeds the Line 8 cutoff $\max(\log n, n \delta \log(1/\delta))$ with probability $> 0.94 > 2\delta = 9/10$ (`Papers.arxiv_2309_03986.noisyOrSeq_fixed_delta_counterexample`, `Papers.arxiv_2309_03986.noisyOrRepairedSeq_fixed_delta_counterexample`).
-   - In the vanishing-$\delta$ regime ($\delta_n \to 0$) assumed in the proof of Lemma 3.3 (`lines 426–450`), the Stage 1 all-zero tail is eventually $\le \delta_n$ (`noisyOr_stage1_tail_eventually_le`), yielding worst-case error $\le 2\delta_n$ (`noisyOrRepairedSeq_errorProb_le_eventually`) and rescaled policy error $\le \delta_n$ (`thm_or_upper_policy_summary`, `thm_or_upper_policy_uniform`), proving Theorem 2.2 and all Section 5 `NoisyOR` extensions.
+   - In the vanishing-$\delta$ regime ($\delta_n \to 0$) assumed in the proof of Lemma 3.3 (`journal_paper.tex:426-450`), the Stage 1 all-zero tail is eventually $\le \delta_n$ (`noisyOr_stage1_tail_eventually_le`), yielding worst-case error $\le 2\delta_n$ (`noisyOrRepairedSeq_errorProb_le_eventually`) and rescaled policy error $\le \delta_n$ (`thm_or_upper_policy_summary`, `thm_or_upper_policy_uniform`), proving Theorem 2.2 and all Section 5 `NoisyOR` extensions.
 
-4. **Algorithm 6 (`\textsc{NoisyMax}`) empty-$\mathcal{S}$ fallback (`journal_paper.tex:594–601`, `arXiv:2309.03986v1`)**:
+4. **Algorithm 6 (`\textsc{NoisyMax}`) empty-$\mathcal{S}$ fallback (`journal_paper.tex:594-601`, `arXiv:2309.03986v1`)**:
    - Line 5 of Algorithm 6 runs `\textsc{Tournament\_Max}` on the randomly sampled subset $\mathcal{S}$ without specifying behavior when $\mathcal{S} = \emptyset$. Returning a default index `0` on $\mathcal{S} = \emptyset$ (`noisyMaxNaiveEmptyPolicy`) yields error $> 3\delta$ at $n = 9, \delta = 1/2000, p = 1/4, x = \mathrm{maxBaseSeq}\ 9$ (`Papers.arxiv_2309_03986.noisyMaxNaiveEmptyPolicy_empty_counterexample`).
    - Falling back to `tournamentMaxSeq δ p _ id` over all $n$ elements when $\mathcal{S} = \emptyset$ (`noisyMaxGivenSample`, `noisyMaxPolicy`) guarantees worst-case error $\le 3\delta$ for all $n \ge 3$ (`noisyMaxPolicy_errorProb_le`) while adding at most the $O(n)$ bad-event contribution to expected queries (`noisyMaxPolicy_expectedTotalQueries_le`), preserving Lemma 4.3, Lemma 4.4, Theorem 2.4, and Section 5.
 
@@ -74,29 +76,28 @@ Six minor issues encountered when translating the literal text of `arXiv:2309.03
 
 ## Module Map
 
-- `Papers/arxiv-2309.03986.lean`: top-level umbrella module exporting all 22 submodules below.
-- `Papers/arxiv-2309.03986/Defs.lean`: BSC KL divergence, query environments, and Remark 2.1.
-- `Papers/arxiv-2309.03986/Basic.lean`: `QueryTree`, Le Cam, Bretagnolle–Huber, KL chain rule, and Chernoff bounds.
-- `Papers/arxiv-2309.03986/ProdBernoulli.lean`: finite product Bernoulli distributions coupled to `PMF.binomial`.
-- `Papers/arxiv-2309.03986/QueryTreeBind.lean`: partial `QueryTree` bind (`bindOpt`) and query-space maps (`mapQuery`).
-- `Papers/arxiv-2309.03986/RandPolicy.lean`: finite-horizon `RandQueryPolicy` and `SeqStrategy`.
-- `Papers/arxiv-2309.03986/SequentialPolicy.lean`: unbounded adaptive `RandSeqPolicy` and monotone-convergence semantics.
-- `Papers/arxiv-2309.03986/SeqCompose.lean`: compositional laws (`pure`, `query`, `bind`, `seqFinM`) for `SeqStrategy`.
-- `Papers/arxiv-2309.03986/Subroutines.lean`: closed-form gambler's-ruin formulas and analytic tournament bounds.
-- `Papers/arxiv-2309.03986/CheckBit.lean`: Bayesian random-walk strategies for `\textsc{CheckBit}` and `\textsc{NoisyCompare}`.
-- `Papers/arxiv-2309.03986/TournamentSeq.lean`: `\textsc{Tournament\_Max}`, `\textsc{Tournament\_OR}`, rescaling, and Lemma 3.2 counterexample.
-- `Papers/arxiv-2309.03986/NoisyORLower.lean`: Section 3.1 and Theorem 2.1 lower bounds (including `thm_or_lower_policy_uniform`).
-- `Papers/arxiv-2309.03986/NoisyOR.lean`: analytic error and query complexity bounds for `\textsc{NoisyOR}`.
-- `Papers/arxiv-2309.03986/NoisyORAlgo.lean`: Algorithm 3 realizations, fixed-`δ` counterexamples, and Theorem 2.2 bounds.
-- `Papers/arxiv-2309.03986/NoisyORExtension.lean`: Section 5 varying-$p$ theorems for `\textsc{NoisyOR}`.
-- `Papers/arxiv-2309.03986/NoisyORExtensionCounterexample.lean`: Section 5 fixed-`δ < 1/2` early-stopping and asymptotic small-$p$, $o(1)$-ratio counterexamples (`coinSkipPolicy`, `maxCoinSkipPolicy`, `maxKnockoutCoinSkipPolicy`).
-- `Papers/arxiv-2309.03986/NoisyMaxLower.lean`: Section 4.1 sharp $(n - 1)$ Theorem 2.3 lower bounds (including unrestricted $\mathbb{R}^n$ minimax statements) and counterexamples.
-- `Papers/arxiv-2309.03986/NoisyMaxTail.lean`: Appendix B tail bounds (Lemmas 4.5 and 4.6).
-- `Papers/arxiv-2309.03986/NoisyMax.lean`: Remark 4.1 bounds, unrestricted `maxIndices` minimax and asymptotic Theorem 2.3 lower bounds (`thm_max_lower_policy_uniform`, `thm_max_lower_policy_uniform_maxIndices`), Algorithm 6 error/query analysis, and Theorem 2.4 asymptotics.
-- `Papers/arxiv-2309.03986/NoisyMaxAlgo.lean`: Algorithm 6 `RandSeqPolicy` realizations, empty-$\mathcal{S}$ witness, and Theorem 2.4 policy bounds.
-- `Papers/arxiv-2309.03986/NoisyMaxKnockout.lean`: Remark 4.1 sequential knockout strategy (`naiveKnockoutSeq`) and separation from `\textsc{NoisyMax}`.
-- `Papers/arxiv-2309.03986/NoisyMaxSmallPLower.lean`: multi-query transcript TV bounds and tight `((n - 1) * (1 - 2 * δ))` small-$p$ `MAX` converse.
-- `Papers/arxiv-2309.03986/NoisyMaxExtension.lean`: uniform Theorem 2.4 corollary, `noisyMaxPolicy` Event $\mathcal{A}$ bound, and Section 5 varying-$p$ extensions for `\textsc{NoisyMax}`.
+- `Papers/arxiv_2309_03986/Defs.lean`: BSC KL divergence, query environments, and Remark 2.1.
+- `Papers/arxiv_2309_03986/Basic.lean`: `QueryTree`, Le Cam, Bretagnolle–Huber, KL chain rule, and Chernoff bounds.
+- `Papers/arxiv_2309_03986/ProdBernoulli.lean`: finite product Bernoulli distributions coupled to `PMF.binomial`.
+- `Papers/arxiv_2309_03986/QueryTreeBind.lean`: partial `QueryTree` bind (`bindOpt`) and query-space maps (`mapQuery`).
+- `Papers/arxiv_2309_03986/RandPolicy.lean`: finite-horizon `RandQueryPolicy` and `SeqStrategy`.
+- `Papers/arxiv_2309_03986/SequentialPolicy.lean`: unbounded adaptive `RandSeqPolicy` and monotone-convergence semantics.
+- `Papers/arxiv_2309_03986/SeqCompose.lean`: compositional laws (`pure`, `query`, `bind`, `seqFinM`) for `SeqStrategy`.
+- `Papers/arxiv_2309_03986/Subroutines.lean`: closed-form gambler's-ruin formulas and analytic tournament bounds.
+- `Papers/arxiv_2309_03986/CheckBit.lean`: Bayesian random-walk strategies for `\textsc{CheckBit}` and `\textsc{NoisyCompare}`.
+- `Papers/arxiv_2309_03986/TournamentSeq.lean`: `\textsc{Tournament\_Max}`, `\textsc{Tournament\_OR}`, rescaling, and Lemma 3.2 counterexample.
+- `Papers/arxiv_2309_03986/NoisyORLower.lean`: Section 3.1 and Theorem 2.1 lower bounds (including `thm_or_lower_policy_uniform`).
+- `Papers/arxiv_2309_03986/NoisyOR.lean`: analytic error and query complexity bounds for `\textsc{NoisyOR}`.
+- `Papers/arxiv_2309_03986/NoisyORAlgo.lean`: Algorithm 3 realizations, fixed-`δ` counterexamples, and Theorem 2.2 bounds.
+- `Papers/arxiv_2309_03986/NoisyORExtension.lean`: Section 5 varying-$p$ theorems for `\textsc{NoisyOR}`.
+- `Papers/arxiv_2309_03986/NoisyORExtensionCounterexample.lean`: Section 5 fixed-`δ < 1/2` early-stopping and asymptotic small-$p$, $o(1)$-ratio counterexamples (`coinSkipPolicy`, `maxCoinSkipPolicy`, `maxKnockoutCoinSkipPolicy`).
+- `Papers/arxiv_2309_03986/NoisyMaxLower.lean`: Section 4.1 sharp $(n - 1)$ Theorem 2.3 lower bounds (including unrestricted $\mathbb{R}^n$ minimax statements) and counterexamples.
+- `Papers/arxiv_2309_03986/NoisyMaxTail.lean`: Appendix B tail bounds (Lemmas 4.5 and 4.6).
+- `Papers/arxiv_2309_03986/NoisyMax.lean`: Remark 4.1 bounds, unrestricted `maxIndices` minimax and asymptotic Theorem 2.3 lower bounds (`thm_max_lower_policy_uniform`, `thm_max_lower_policy_uniform_maxIndices`), Algorithm 6 error/query analysis, and Theorem 2.4 asymptotics.
+- `Papers/arxiv_2309_03986/NoisyMaxAlgo.lean`: Algorithm 6 `RandSeqPolicy` realizations, empty-$\mathcal{S}$ witness, and Theorem 2.4 policy bounds.
+- `Papers/arxiv_2309_03986/NoisyMaxKnockout.lean`: Remark 4.1 sequential knockout strategy (`naiveKnockoutSeq`) and separation from `\textsc{NoisyMax}`.
+- `Papers/arxiv_2309_03986/NoisyMaxSmallPLower.lean`: multi-query transcript TV bounds and tight `((n - 1) * (1 - 2 * δ))` small-$p$ `MAX` converse.
+- `Papers/arxiv_2309_03986/NoisyMaxExtension.lean`: uniform Theorem 2.4 corollary, `noisyMaxPolicy` Event $\mathcal{A}$ bound, and Section 5 varying-$p$ extensions for `\textsc{NoisyMax}`.
 
 ## How to Build
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yael Eisenberg, Itamar Rot, and Muli Safra, "On the Shortest Lattice Vector vs. the Shortest
-Basis", arXiv:2305.19777 (v1), https://arxiv.org/abs/2305.19777v1. Original paper copyright (c) 2023
+Basis", arXiv:2305.19777 (v2), https://arxiv.org/abs/2305.19777v2. Original paper copyright (c) 2023
 Yael Eisenberg, Itamar Rot, and Muli Safra, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import Papers.arxiv_2305_19777.LatticeBases
 
 This module formalizes Section 3 (`Our characterization of non-standard lattices`,
 `main.tex:375–470`) of Yael Eisenberg, Itamar Rot, and Muli Safra, *On the Shortest Lattice Vector
-vs. the Shortest Basis*, `arXiv:2305.19777v1`: $\ell^q$-standard lattices (`IsLqStandard`) and their
+vs. the Shortest Basis*, `arXiv:2305.19777v2`: $\ell^q$-standard lattices (`IsLqStandard`) and their
 shortest-basis properties; van der Waerden's $n$-dimensional non-standard lattice example
 (`vanDerWaerdenBasis`, `vanDerWaerdenLattice`) for $n \ge 2^q + 1$; the structural
 characterization of full-rank non-standard lattices over a standard sublattice attaining all
@@ -49,7 +49,7 @@ refinement via Babai's nearest-plane rounding (`exists_mem_colSubmodule_lqNorm_t
 
 ## Source correspondence
 
-Corresponds to Section 3 of `main.tex` (`arXiv:2305.19777v1`):
+Corresponds to Section 3 of `main.tex` (`arXiv:2305.19777v2`):
 - `main.tex:380–396, 406–407`: `vanDerWaerdenBasis`,
   `vanDerWaerdenLattice`, `mem_vanDerWaerdenLattice_iff`,
   `lqNorm_eq_one_iff_mem_vanDerWaerdenLattice`, `lqSuccessiveMin_vanDerWaerdenLattice`,
@@ -68,7 +68,7 @@ Corresponds to Section 3 of `main.tex` (`arXiv:2305.19777v1`):
 
 ## Formalization Notes
 
-Minor statement and notation clarifications in Section 3 of `arXiv:2305.19777v1`:
+Minor statement and notation clarifications in Section 3 of `arXiv:2305.19777v2`:
 - On `main.tex:414, 434`, `\|W_i\|^q = \lambda_i^{(q)}(\mathcal{L})` is a typographical variant for
   the $\ell^q$ norm `\|W_i\|_q = \lambda_i^{(q)}(\mathcal{L})` used on `main.tex:372, 401, 439`.
 - On `main.tex:414–416`, the Minkowski sum

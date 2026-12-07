@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. W. Nijhoff, D. J. Zhang, "On the
    Lagrangian multiform structure of the extended lattice Boussinesq system", arXiv:2312.12684
-   (v1), https://arxiv.org/abs/2312.12684v1, DOI: https://doi.org/10.46298/ocnmp.12759. Original
+   (v3), https://arxiv.org/abs/2312.12684v3, DOI: https://doi.org/10.46298/ocnmp.12759. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Global 3D Witnesses and Compiled-Source Comparisons for Extended lBSQ
 
 This module constructs global non-degenerate 3D rational and 1-soliton witnesses for the pure and
-extended lattice Boussinesq multiform systems (`arXiv:2312.12684v1`), verifying joint
+extended lattice Boussinesq multiform systems (`arXiv:2312.12684v3`), verifying joint
 satisfiability of the 3D coupled equations, the lKP cube equation, the double-zero dual equation,
 the 2D non-potential system, simultaneous 8-corner Euler--Lagrange criticality, surface
 deformation invariance, and the counterexample to the compiled sign in `(3.5c)`.
@@ -49,14 +49,14 @@ deformation invariance, and the counterexample to the compiled sign in `(3.5c)`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.12684v1`):
+Corresponds to `main.tex` (`arXiv:2312.12684v3`):
 - Section 3 (`\label{eq:CELc}`, and the 2D non-potential coupled system):
   non-degeneracy and joint satisfiability on global 3D solutions, plus compiled-source
   verification and disproof of the `+` sign in `(3.5c)`.
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2312.12684v1`), equation `(3.5c)`
+In `main.tex` (`arXiv:2312.12684v3`), equation `(3.5c)`
 (`\label{eq:CELc}`, line 478) prints
 `+(p-q+\wh{\ol{u}}-\wt{\ol{u}})(p+q-\wh{\wt{\ol{u}}})` with `+` instead of `-`, disproved on
 `uRat3D` by `cornerELBSQCompiledU001_uRat3D_ne_zero` (`3300 / 391 ≠ 0`).

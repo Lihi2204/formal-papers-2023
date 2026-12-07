@@ -1,5 +1,7 @@
 # Products of Multidimensional Matrices, Stochastic Matrices, and Permanents
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. A. Taranenko's preprint *Products of multidimensional matrices, stochastic matrices, and permanents* (`arXiv:2303.17278v1`, March 30, 2023).
 
 ## Formalization Notes

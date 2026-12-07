@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Aicardi, "Fuss-Catalan
-   Triangles", arXiv:2310.07317 (v1), https://arxiv.org/abs/2310.07317v1. Original paper copyright
+   Triangles", arXiv:2310.07317 (v2), https://arxiv.org/abs/2310.07317v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,11 @@ import PaperLib.Combinatorics.Riordan.Basic
 import Mathlib.Data.Nat.Choose.Basic
 
 /-!
-# Fuss–Catalan Triangles (`arXiv:2310.07317v1`, Sections 1–2)
+# Fuss–Catalan Triangles (`arXiv:2310.07317v2`, Sections 1–2)
 
 Formalization of the Catalan triangle and Fuss–Catalan triangles $T^p(n, k)$ via equations
 (`E0`), (`E2`), and Proposition `the2` (`E1`), (`E3`), (`E4`) from Sections 1–2 of
-Francesca Aicardi, *"Fuss-Catalan Triangles"* (`arXiv:2310.07317v1`).
+Francesca Aicardi, *"Fuss-Catalan Triangles"* (`arXiv:2310.07317v2`).
 
 ## Main declarations
 

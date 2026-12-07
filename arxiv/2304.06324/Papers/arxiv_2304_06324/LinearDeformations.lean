@@ -16,19 +16,18 @@ public import Papers.arxiv_2304_06324.Deformations
 /-!
 # Linear Deformations of Relative Rota–Baxter Operators of Weight One
 
-Formalization of Section 5.2.1 of Jia Zhao, Senrong Xu, and Yu Qiao (`arXiv:2304.06324`) on the
+Formalization of Section 5.2.1 of Jia Zhao, Senrong Xu, and Yu Qiao (`arXiv:2304.06324v1`) on the
 canonical bundled carriers `LieYamaguti.Algebra`, `LieYamaguti.Action`, `LieYamaguti.RBOHom`,
 `LieYamaguti.LeftLeibnizWedge`, and `LieYamaguti.FourDimNonLie` under standard Lean axioms.
 
 ## Source correspondence
-- `main.tex` lines 1183–1228 (Section 5.2.1, Definitions 5.8–5.9,
-  Eq. `(57)`, Theorem 5.10).
+- `main.tex` lines 1183–1228 (Section 5.2.1, Definitions 5.8–5.9, `main.tex:1220`, Theorem 5.10).
 
 ## Formalization notes
 - **Cocycle/cohomology degree (`main.tex` lines 1190, 1226)**: `𝔗` is referred to as a
   "$2$-cocycle" in $\mathcal{H}_T^2(\mathfrak{h}, \mathfrak{g})$, whereas
-  `𝔗 ∈ Hom(h, g) ≃ ℭ_T^1(h, g)` and Eq. `(57)` places `𝔗₂ - 𝔗₁ ∈ im ∂^0`; formalized in degree
-  `1` (`Papers/arxiv-2304.06324/Errata.lean`, `Papers/arxiv-2304.06324/README.md`).
+  `𝔗 ∈ Hom(h, g) ≃ ℭ_T^1(h, g)` and `main.tex:1220` places `𝔗₂ - 𝔗₁ ∈ im ∂^0`; formalized in
+  degree `1` (`Papers/arxiv_2304_06324/Errata.lean`, `README.md`).
 -/
 
 public section

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,11 +26,11 @@ import Mathlib.Topology.Semicontinuity.Basic
 
 Formalization of Section 2 (`\eqref{eq:bfx}`, Lemma 2.1, `\eqref{eq:L_obj}`, `\eqref{eq:V_d}`,
 `\eqref{eq:dro}`), Appendix A (Lemma 2.1, Lemma A.1), and Appendix C (Proposition C.1,
-measurable selection, Corollary C.2) of McAllister & Mohajerin Esfahani, `arXiv:2309.12758v1`.
+measurable selection, Corollary C.2) of McAllister & Mohajerin Esfahani, `arXiv:2309.12758v2`.
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 Section 2 (`255-370`), Appendix A (`1194-1223`), Appendix C (`1269-1307`).
 
 ## Formalization notes

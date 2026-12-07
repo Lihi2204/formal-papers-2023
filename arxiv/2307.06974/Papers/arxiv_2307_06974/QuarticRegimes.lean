@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge M. Ramirez, Juan M. Restrepo, Valerio
    Lucarini, David Weston, "Probabilistic Measures for Biological Adaptation and Resilience",
-   arXiv:2307.06974 (v1), https://arxiv.org/abs/2307.06974, DOI:
+   arXiv:2307.06974 (v3), https://arxiv.org/abs/2307.06974, DOI:
    https://doi.org/10.1103/PhysRevE.109.024413. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Papers.arxiv_2307_06974.LinearResponse
 
 /-!
-# Figure 1 Stationary Mean Inequalities and Adaptation Regimes (`arXiv:2307.06974v1`)
+# Figure 1 Stationary Mean Inequalities and Adaptation Regimes (`arXiv:2307.06974v3`)
 
 Formalizes Eq. (4.6) and adaptation-resilience regime consequences for the quartic Langevin
 diffusion at Figure 1
@@ -32,7 +32,7 @@ and $\alpha_1 = (0.63, 1.07)$. Unconditional under standard Lean axioms.
 * `Papers.arxiv_2307_06974.figure1_resilienceAdaptation_regimes`: sign/magnitude regimes of
   $R_\tau$ (`resilienceAdaptation_mem_Ioo_iff`, `one_lt_resilienceAdaptation_iff`) at Figure 1.
 
-## Source correspondence (`resilience.tex`, `arXiv:2307.06974v1`)
+## Source correspondence (`resilience.tex`, `arXiv:2307.06974v3`)
 
 * `\label{eq:SbIneq}` (lines 443–445, `\label{fig:example}` line 424):
   `figure1_stationaryMean_inequalities`.

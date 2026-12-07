@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurence Boxer, "Limiting Sets in Digital
-   Topology", arXiv:2302.01383 (v1), https://arxiv.org/abs/2302.01383v1. Original paper copyright
+   Topology", arXiv:2302.01383 (v3), https://arxiv.org/abs/2302.01383v3. Original paper copyright
    (c) 2023 Laurence Boxer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 # Limiting Sets for Finite Trees, Axis-Parallel Rectangles, and Digital Cubes
 
 This module formalizes Section 4 (*Trees*) and Section 5 (*Rectangles with axis-parallel sides*) of
-Laurence Boxer, *"Limiting Sets in Digital Topology"*, `arXiv:2302.01383v1`, in Lean with standard
+Laurence Boxer, *"Limiting Sets in Digital Topology"*, `arXiv:2302.01383v3`, in Lean with standard
 axioms on canonical `SimpleGraph` and integer-lattice `Combinatorics.Grid` carriers.
 
 ## Main declarations
@@ -54,10 +54,10 @@ axioms on canonical `SimpleGraph` and integer-lattice `Combinatorics.Grid` carri
 
 ## Source correspondence
 
-- **§3.1 Cross-module bridges** (`arXiv:2302.01383v1`, Remark 3.3 bullet 1 and Proposition 3.7
+- **§3.1 Cross-module bridges** (`arXiv:2302.01383v3`, Remark 3.3 bullet 1 and Proposition 3.7
   ): `isLimitingSet_zero_zero_iff_isFreezingSet`,
   `rect2D_isColdSet_of_digitalBoundary_cuAdj_two`.
-- **§4 Trees** (`arXiv:2302.01383v1`, lines 851–940):
+- **§4 Trees** (`arXiv:2302.01383v3`, lines 851–940):
   - Leaf set $A = \{a \in T \mid \#N(a) = 1\}$ (`treeLeaves`, `mem_treeLeaves_iff`,
     `mem_treeLeaves_iff_degree_eq_one`).
   - Theorem 4.1 (, lines 856–861):
@@ -65,7 +65,7 @@ axioms on canonical `SimpleGraph` and integer-lattice `Combinatorics.Grid` carri
     `treeLeaves_nonempty_and_isMinimalFreezingSet_iff`.
   - Theorem 4.2 (, lines 863–939): `isLimitingSet_treeLeaves`,
     `treeLeaves_isLimitingSet_zero_and_one`, `isMinimalLimitingSet_treeLeaves_one_iff`.
-- **§5 Rectangles with axis-parallel sides** (`arXiv:2302.01383v1`, lines 941–1044):
+- **§5 Rectangles with axis-parallel sides** (`arXiv:2302.01383v3`, lines 941–1044):
   - §5.1 Theorem 5.1 (, lines 947–1007):
     `isLimitingSet_rectCorners_cuOne`, `isLimitingSet_rectCorners_cuOne_dim_two`,
     `rect2DCorners_isLimitingSet_cuOne`.
@@ -89,7 +89,7 @@ axioms on canonical `SimpleGraph` and integer-lattice `Combinatorics.Grid` carri
 
 ## Formalization Notes
 
-- **Theorem 5.2** (`arXiv:2302.01383v1`, , p. 8, lines 1010–1024): For
+- **Theorem 5.2** (`arXiv:2302.01383v3`, , p. 8, lines 1010–1024): For
   $X = \prod_{i=1}^n [a_i, b_i]_{\mathbb{Z}}$ with corner set $A = \prod_{i=1}^n \{a_i, b_i\}$ and
   $m > 0$, the statement claims that $(X, c_n)$ is $(A, m, m)$-limited, citing the $c_1$ proof of
   Theorem 5.1. Under $c_n$-adjacency, distance in $X$ is $\ell_\infty$ rather than $\ell_1$, so
@@ -103,7 +103,7 @@ axioms on canonical `SimpleGraph` and integer-lattice `Combinatorics.Grid` carri
   $(\mathrm{Bd}(X), m, m)$-limited (`isLimitingSet_digitalBoundary_cuTop`), and on
   $[0, L]_{\mathbb{Z}}^n$ ($n \ge 2, m \ge 1$) the corner set $A$ is $(m, m)$-limiting under $c_n$
   if and only if $L \le m$ (`isLimitingSet_cubeCorners_cuTop_iff`).
-- **Remark 5.4** (`arXiv:2302.01383v1`, p. 9, lines 1036–1043): Remark 5.4 states that by
+- **Remark 5.4** (`arXiv:2302.01383v3`, p. 9, lines 1036–1043): Remark 5.4 states that by
   Proposition 5.3, if $b_i - a_i > 2$ for some index $i$, then the corner set $A$ is not cold (and
   hence not a freezing set) for $(X, c_n)$. When $b_i - a_i = 3$ in every coordinate (for example
   $X = [0, 3]_{\mathbb{Z}}^n$), every point of $X$ lies within $\ell_\infty$-distance $1$ of a

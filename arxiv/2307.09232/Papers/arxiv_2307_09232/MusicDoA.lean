@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meng Hua, Qingqing Wu, Wen Chen, Zesong
    Fei, Hing Cheung So, Chau Yuen, "Intelligent Reflecting Surface Assisted Localization:
-   Performance Analysis and Algorithm Design", arXiv:2307.09232 (v1),
+   Performance Analysis and Algorithm Design", arXiv:2307.09232 (v2),
    https://arxiv.org/abs/2307.09232. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 # MUSIC Direction-of-Arrival Estimation and Vandermonde Identifiability
 
 This module formalizes Section III.A of Meng Hua et al., *"Intelligent Reflecting Surface Assisted
-Localization: Performance Analysis and Algorithm Design"* (`arXiv:2307.09232v1`), proving:
+Localization: Performance Analysis and Algorithm Design"* (`arXiv:2307.09232v2`), proving:
 1. Stacked frame-sensor received signal matrix `Y(t)` (Eq. (24)) and sample autocorrelation
    matrix `R_Y = (1 / N_f) Y Y^H` (Eq. (25)), including Hermitian positive semidefiniteness and
    rank-1 noiseless eigenvalue characterization.
@@ -58,7 +58,7 @@ Vandermonde linear independence of ULA steering vectors on
 
 ## Source correspondence
 
-- `OneIRSforlocalization.tex` (`arXiv:2307.09232v1`),
+- `OneIRSforlocalization.tex` (`arXiv:2307.09232v2`),
   Section III.A (`\label{target_direction}`, lines 289–320).
 
 ## Formalization notes

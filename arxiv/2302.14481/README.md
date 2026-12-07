@@ -1,5 +1,7 @@
 # Dumont–Thomas Complement Numeration Systems for $\mathbb{Z}$
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sébastien Labbé and Jana Lepšová, *Dumont--Thomas complement numeration systems for $\mathbb{Z}$*, `arXiv:2302.14481` (Integers 2024 #A112, DOI `10.5281/zenodo.14340125`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Sébastien Labbé and Jana Lepšová, *Dumont--Thomas co
 - **Title**: *Dumont-Thomas complement numeration systems for $\mathbb{Z}$*
 - **Author(s)**: Sébastien Labbé, Jana Lepšová
 - **Copyright**: Copyright © 2023 Sébastien Labbé, Jana Lepšová (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.14481 (`arXiv:2302.14481`); DOI: https://doi.org/10.5281/zenodo.14340125; Integers (2024) #A112 (27 pages)
+- **Source**: https://arxiv.org/abs/2302.14481 (`arXiv:2302.14481v4`); DOI: https://doi.org/10.5281/zenodo.14340125; Integers (2024) #A112 (27 pages)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

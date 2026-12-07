@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -40,7 +40,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module defines the canonical Hilbert, Sobolev, weighted phase, and Bourgain-type function
 spaces used throughout the formalization of Capistrano-Filho, Chentouf, Gonzalez Martinez, and
-Muñoz (`arXiv:2305.15532v1`), built directly on `Mathlib` and `TauCeti` carriers.
+Muñoz (`arXiv:2305.15532v3`), built directly on `Mathlib` and `TauCeti` carriers.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ Muñoz (`arXiv:2305.15532v1`), built directly on `Mathlib` and `TauCeti` carrier
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   * Uncontrolled energy $E_0$: Section 1.2 (`kineticEnergy`).
   * Spaces $X_0$, $H$, $\mathcal{B}$, and total energy $E(t)$ (Eq. (1.8)): Section 1.3
     (`PairL2`, `PhaseSpace`, `BourgainSpace`, `totalEnergy`).

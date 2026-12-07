@@ -1,5 +1,7 @@
 # Some New Results on Pseudo $n$-Strong Drazin Inverses in Rings (`arXiv:2312.02347v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Jian Cui, Peter Danchev, and Yuedi Zeng, *Some New Results on Pseudo $n$-Strong Drazin Inverses in Rings* (`arXiv:2312.02347v1`, DOI `10.1142/s0219498826502725`, *Journal of Algebra and Its Applications*, 2025).
 
 ## Formalization Notes

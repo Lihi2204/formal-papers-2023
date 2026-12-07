@@ -27,7 +27,7 @@ Piecewise constant pressure/potential space $Q_h$ and lowest-order $H(\mathrm{di
 Raviart–Thomas velocity space $\mathbf{V}_h$ with global interior-edge flux isomorphism on 2D
 conforming simplicial meshes (`SimplicialMesh`) for Arjun Vijaywargiya and
 Guosheng Fu, *Two Finite Element Approaches for the Porous Medium Equation that are Positivity
-Preserving and Energy Stable* (`arXiv:2303.14216`, `main.tex`).
+Preserving and Energy Stable* (`arXiv:2303.14216v1`, `main.tex`).
 
 ## Main declarations
 
@@ -44,8 +44,8 @@ Preserving and Energy Stable* (`arXiv:2303.14216`, `main.tex`).
 
 ## Source correspondence
 
-- `main.tex`, Section 3 (lines 489–550, `\eqref{m:space}`,
-  `\eqref{m:fd}`): piecewise constant scalar space $Q_h$, lowest-order Raviart–Thomas velocity
+- `main.tex`, Section 3 (lines 489–550, Eqs. (28), (30)):
+  piecewise constant scalar space $Q_h$, lowest-order Raviart–Thomas velocity
   space $\mathbf{V}_h$ with homogeneous normal boundary condition $\mathbf{v} \cdot \mathbf{n} = 0$
   on $\partial\Omega$, local basis functions, and global interior-edge flux degrees of freedom.
 
@@ -57,7 +57,7 @@ Preserving and Energy Stable* (`arXiv:2303.14216`, `main.tex`).
   the basis normalization matches `localRT0Basis` and the mass-lumped quadrature scaling.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_14216
 
@@ -74,30 +74,30 @@ noncomputable def p0ElemVal (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)
 
 /-- Definitional unfolding of `p0ElemVal`. -/
 theorem p0ElemVal_def (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
-    (q : EuclideanSpace ℝ (Fin 2) → ℝ) : p0ElemVal K q = q K.centroid := rfl
+    (q : EuclideanSpace ℝ (Fin 2) → ℝ) : p0ElemVal K q = q K.centroid := by rfl
 
 /-- `p0ElemVal K` vanishes on `0`. -/
 @[simp] theorem p0ElemVal_zero (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) :
-    p0ElemVal K 0 = 0 := rfl
+    p0ElemVal K 0 = 0 := by rfl
 
 /-- `p0ElemVal K` distributes over addition. -/
 @[simp] theorem p0ElemVal_add (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
     (q₁ q₂ : EuclideanSpace ℝ (Fin 2) → ℝ) :
-    p0ElemVal K (q₁ + q₂) = p0ElemVal K q₁ + p0ElemVal K q₂ := rfl
+    p0ElemVal K (q₁ + q₂) = p0ElemVal K q₁ + p0ElemVal K q₂ := by rfl
 
 /-- `p0ElemVal K` distributes over subtraction. -/
 @[simp] theorem p0ElemVal_sub (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
     (q₁ q₂ : EuclideanSpace ℝ (Fin 2) → ℝ) :
-    p0ElemVal K (q₁ - q₂) = p0ElemVal K q₁ - p0ElemVal K q₂ := rfl
+    p0ElemVal K (q₁ - q₂) = p0ElemVal K q₁ - p0ElemVal K q₂ := by rfl
 
 /-- `p0ElemVal K` commutes with scalar multiplication. -/
 @[simp] theorem p0ElemVal_smul (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) (c : ℝ)
     (q : EuclideanSpace ℝ (Fin 2) → ℝ) :
-    p0ElemVal K (c • q) = c * p0ElemVal K q := rfl
+    p0ElemVal K (c • q) = c * p0ElemVal K q := by rfl
 
 /-- `p0ElemVal K` preserves constant functions. -/
 @[simp] theorem p0ElemVal_const (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) (c : ℝ) :
-    p0ElemVal K (fun _ ↦ c) = c := rfl
+    p0ElemVal K (fun _ ↦ c) = c := by rfl
 
 /-- The centroid `K.centroid` of any nondegenerate triangle lies in `interior K.closedSimplex`. -/
 theorem triangle_centroid_mem_interior_closedSimplex
@@ -140,7 +140,7 @@ def p0Space (mesh : SimplicialMesh Ω) : Submodule ℝ (EuclideanSpace ℝ (Fin 
 theorem mem_p0Space_iff (mesh : SimplicialMesh Ω) (q : EuclideanSpace ℝ (Fin 2) → ℝ) :
     q ∈ mesh.p0Space ↔
       (∀ x, (∀ K ∈ mesh.elems, x ∉ interior K.closedSimplex) → q x = 0) ∧
-      ∀ K ∈ mesh.elems, ∃ c : ℝ, ∀ x ∈ interior K.closedSimplex, q x = c := Iff.rfl
+      ∀ K ∈ mesh.elems, ∃ c : ℝ, ∀ x ∈ interior K.closedSimplex, q x = c := by rfl
 
 /-- On `interior K.closedSimplex` (`K ∈ mesh.elems`), any `q ∈ mesh.p0Space` equals
 `p0ElemVal K q`. -/
@@ -165,7 +165,7 @@ theorem p0Basis_def (mesh : SimplicialMesh Ω)
     (K₀ : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) :
     mesh.p0Basis K₀ =
       let _ := Classical.decPred (· ∈ mesh.elems)
-      if K₀ ∈ mesh.elems then Set.indicator (interior K₀.closedSimplex) (fun _ ↦ 1) else 0 := rfl
+      if K₀ ∈ mesh.elems then Set.indicator (interior K₀.closedSimplex) (fun _ ↦ 1) else 0 := by rfl
 
 /-- On `interior K₀.closedSimplex` (`K₀ ∈ mesh.elems`), `mesh.p0Basis K₀` evaluates to `1`. -/
 @[simp, grind =]
@@ -174,7 +174,7 @@ theorem p0Basis_apply_of_mem (mesh : SimplicialMesh Ω)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ interior K₀.closedSimplex) :
     mesh.p0Basis K₀ x = 1 := by
   classical
-  rw [p0Basis_def]; simp only [hK₀, ↓reduceIte, Set.indicator_of_mem hx]
+  rw [mesh.p0Basis_def]; simp only [hK₀, ↓reduceIte, Set.indicator_of_mem hx]
 
 /-- Outside `interior K₀.closedSimplex`, `mesh.p0Basis K₀` evaluates to `0`. -/
 @[simp, grind =]
@@ -183,7 +183,7 @@ theorem p0Basis_apply_of_notMem (mesh : SimplicialMesh Ω)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∉ interior K₀.closedSimplex) :
     mesh.p0Basis K₀ x = 0 := by
   classical
-  rw [p0Basis_def]; split_ifs
+  rw [mesh.p0Basis_def]; split_ifs
   · exact Set.indicator_of_notMem hx _
   · rfl
 
@@ -265,12 +265,12 @@ noncomputable def p0NodalEquiv (mesh : SimplicialMesh Ω) :
 /-- Evaluation of `mesh.p0NodalEquiv` at an element `K`. -/
 @[simp, grind =]
 theorem p0NodalEquiv_apply (mesh : SimplicialMesh Ω) (q : mesh.p0Space) (K : mesh.elems) :
-    mesh.p0NodalEquiv q K = p0ElemVal K.1 q.1 := rfl
+    mesh.p0NodalEquiv q K = p0ElemVal K.1 q.1 := by rfl
 
 /-- Evaluation of `mesh.p0NodalEquiv.symm` as a linear combination of `mesh.p0Basis`. -/
 theorem p0NodalEquiv_symm_apply (mesh : SimplicialMesh Ω) (c : mesh.elems → ℝ) :
     (mesh.p0NodalEquiv.symm c : EuclideanSpace ℝ (Fin 2) → ℝ) =
-      ∑ K : mesh.elems, c K • mesh.p0Basis K.1 := rfl
+      ∑ K : mesh.elems, c K • mesh.p0Basis K.1 := by rfl
 
 /-- Constant-one piecewise constant function, equal to `1` on element interiors and `0` outside. -/
 noncomputable def oneP0 (mesh : SimplicialMesh Ω) : EuclideanSpace ℝ (Fin 2) → ℝ :=
@@ -278,15 +278,15 @@ noncomputable def oneP0 (mesh : SimplicialMesh Ω) : EuclideanSpace ℝ (Fin 2) 
 
 /-- Definitional unfolding of `SimplicialMesh.oneP0`. -/
 theorem oneP0_def (mesh : SimplicialMesh Ω) :
-    mesh.oneP0 = Set.indicator (⋃ K ∈ mesh.elems, interior K.closedSimplex) (fun _ ↦ 1) := rfl
+    mesh.oneP0 = Set.indicator (⋃ K ∈ mesh.elems, interior K.closedSimplex) (fun _ ↦ 1) := by rfl
 
 /-- On any element interior `interior K.closedSimplex` (`K ∈ mesh.elems`), `mesh.oneP0` equals `1`.
 -/
 theorem oneP0_apply_of_mem (mesh : SimplicialMesh Ω)
     {K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))} (hK : K ∈ mesh.elems)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ interior K.closedSimplex) :
-    mesh.oneP0 x = 1 :=
-  Set.indicator_of_mem (Set.mem_biUnion hK hx) _
+    mesh.oneP0 x = 1 := by
+  rw [mesh.oneP0_def]; exact Set.indicator_of_mem (Set.mem_biUnion hK hx) _
 
 /-- `mesh.oneP0` belongs to `mesh.p0Space`. -/
 theorem oneP0_mem_p0Space (mesh : SimplicialMesh Ω) : mesh.oneP0 ∈ mesh.p0Space :=
@@ -323,7 +323,7 @@ noncomputable def localRT0Basis (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fi
 /-- Definitional unfolding of `localRT0Basis`. -/
 theorem localRT0Basis_def (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
     (i : Fin 3) (x : EuclideanSpace ℝ (Fin 2)) :
-    localRT0Basis K i x = (1 / (2 * K.volume)) • (x - K.points i) := rfl
+    localRT0Basis K i x = (1 / (2 * K.volume)) • (x - K.points i) := by rfl
 
 /-- Normal trace orthogonality: for `j ≠ i` and any point `x` on the affine span of face `j`,
 `⟪localRT0Basis K i x, outwardNormal K j⟫ = 0`. -/
@@ -474,14 +474,14 @@ theorem localRT0Trace_def (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
     localRT0Trace K v x =
       let p₁ := (1 / 2 : ℝ) • K.points 0 + (1 / 4 : ℝ) • K.points 1 + (1 / 4 : ℝ) • K.points 2
       let p₂ := (1 / 4 : ℝ) • K.points 0 + (1 / 2 : ℝ) • K.points 1 + (1 / 4 : ℝ) • K.points 2
-      v p₁ + (⟪v p₁ - v p₂, p₁ - p₂⟫ / ‖p₁ - p₂‖ ^ 2) • (x - p₁) := rfl
+      v p₁ + (⟪v p₁ - v p₂, p₁ - p₂⟫ / ‖p₁ - p₂‖ ^ 2) • (x - p₁) := by rfl
 
 private lemma localRT0Trace_eq_probe (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
     (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) :
     localRT0Trace K v x = v (rt0ProbePt₁ K) +
       (⟪v (rt0ProbePt₁ K) - v (rt0ProbePt₂ K), rt0ProbePt₁ K - rt0ProbePt₂ K⟫ /
-        ‖rt0ProbePt₁ K - rt0ProbePt₂ K‖ ^ 2) • (x - rt0ProbePt₁ K) := rfl
+        ‖rt0ProbePt₁ K - rt0ProbePt₂ K‖ ^ 2) • (x - rt0ProbePt₁ K) := by rfl
 
 private lemma localRT0Trace_add (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -549,13 +549,13 @@ theorem edgeNormalFlux_def (mesh : SimplicialMesh Ω)
     (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
     (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.edgeNormalFlux K e v =
-      edgeLength e * ⟪localRT0Trace K v (edgeMidpoint e), mesh.edgeOutwardNormal K e⟫ := rfl
+      edgeLength e * ⟪localRT0Trace K v (edgeMidpoint e), mesh.edgeOutwardNormal K e⟫ := by rfl
 
 /-- `mesh.edgeNormalFlux K e` vanishes on `0`. -/
 @[simp] theorem edgeNormalFlux_zero (mesh : SimplicialMesh Ω)
     (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     mesh.edgeNormalFlux K e 0 = 0 := by
-  rw [edgeNormalFlux_def, show localRT0Trace K 0 (edgeMidpoint e) = 0 from
+  rw [mesh.edgeNormalFlux_def, show localRT0Trace K 0 (edgeMidpoint e) = 0 from
     localRT0Trace_const K 0 (edgeMidpoint e), inner_zero_left, mul_zero]
 
 /-- `mesh.edgeNormalFlux K e` is additive in the vector field. -/
@@ -563,7 +563,7 @@ theorem edgeNormalFlux_def (mesh : SimplicialMesh Ω)
     (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.edgeNormalFlux K e (u + v) = mesh.edgeNormalFlux K e u + mesh.edgeNormalFlux K e v := by
-  rw [edgeNormalFlux_def, edgeNormalFlux_def, edgeNormalFlux_def, localRT0Trace_add,
+  rw [mesh.edgeNormalFlux_def, mesh.edgeNormalFlux_def, mesh.edgeNormalFlux_def, localRT0Trace_add,
     inner_add_left, mul_add]
 
 /-- `mesh.edgeNormalFlux K e` commutes with scalar multiplication. -/
@@ -571,7 +571,8 @@ theorem edgeNormalFlux_def (mesh : SimplicialMesh Ω)
     (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
     (c : ℝ) (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.edgeNormalFlux K e (c • v) = c * mesh.edgeNormalFlux K e v := by
-  rw [edgeNormalFlux_def, edgeNormalFlux_def, localRT0Trace_smul, real_inner_smul_left]; ring
+  rw [mesh.edgeNormalFlux_def, mesh.edgeNormalFlux_def, localRT0Trace_smul, real_inner_smul_left]
+  ring
 
 /-- `mesh.edgeNormalFlux K e` negates under negation. -/
 @[simp] theorem edgeNormalFlux_neg (mesh : SimplicialMesh Ω)
@@ -585,7 +586,7 @@ theorem edgeNormalFlux_def (mesh : SimplicialMesh Ω)
     (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.edgeNormalFlux K e (u - v) = mesh.edgeNormalFlux K e u - mesh.edgeNormalFlux K e v := by
-  rw [sub_eq_add_neg, edgeNormalFlux_add, edgeNormalFlux_neg, ← sub_eq_add_neg]
+  rw [sub_eq_add_neg, mesh.edgeNormalFlux_add, mesh.edgeNormalFlux_neg, ← sub_eq_add_neg]
 
 /-- Outside `elemEdges K`, `mesh.edgeNormalFlux K e v = 0`. -/
 theorem edgeNormalFlux_eq_zero_of_notMem (mesh : SimplicialMesh Ω)
@@ -602,7 +603,7 @@ theorem edgeNormalFlux_const (mesh : SimplicialMesh Ω)
     (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) (c : EuclideanSpace ℝ (Fin 2)) :
     mesh.edgeNormalFlux K e (fun _ ↦ c) = edgeLength e * ⟪c, mesh.edgeOutwardNormal K e⟫ := by
-  rw [edgeNormalFlux_def, localRT0Trace_const]
+  rw [mesh.edgeNormalFlux_def, localRT0Trace_const]
 
 /-- Kronecker delta property of `edgeNormalFlux` on `localRT0Basis K i`. -/
 @[simp]
@@ -765,7 +766,7 @@ theorem mem_rt0Space_iff (mesh : SimplicialMesh Ω)
       (∀ e ∈ mesh.interiorEdges, ∀ K₁ ∈ mesh.edgeElems e, ∀ K₂ ∈ mesh.edgeElems e,
         K₁ ≠ K₂ → mesh.edgeNormalFlux K₁ e v + mesh.edgeNormalFlux K₂ e v = 0) ∧
       (∀ e ∈ mesh.boundaryEdges, ∀ K ∈ mesh.edgeElems e, mesh.edgeNormalFlux K e v = 0) :=
-  Iff.rfl
+  by rfl
 
 /-- Canonical length-weighted normal flux $|E| (\mathbf{v} \cdot \mathbf{n}_E)|_E$ using the
 canonical orientation element `mesh.edgeOrientElem e`. -/
@@ -780,27 +781,27 @@ theorem edgeFlux_def (mesh : SimplicialMesh Ω) (e : Sym2 (EuclideanSpace ℝ (F
     (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.edgeFlux e v =
       let _ := Classical.decPred (· ∈ mesh.edges)
-      if e ∈ mesh.edges then mesh.edgeNormalFlux (mesh.edgeOrientElem e) e v else 0 := rfl
+      if e ∈ mesh.edges then mesh.edgeNormalFlux (mesh.edgeOrientElem e) e v else 0 := by rfl
 
 /-- `mesh.edgeFlux e` vanishes on `0`. -/
 @[simp] theorem edgeFlux_zero (mesh : SimplicialMesh Ω) (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     mesh.edgeFlux e 0 = 0 := by
   classical
-  rw [edgeFlux_def]; split_ifs <;> simp
+  rw [mesh.edgeFlux_def]; split_ifs <;> simp
 
 /-- `mesh.edgeFlux e` is additive in the vector field. -/
 @[simp] theorem edgeFlux_add (mesh : SimplicialMesh Ω) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.edgeFlux e (u + v) = mesh.edgeFlux e u + mesh.edgeFlux e v := by
   classical
-  rw [edgeFlux_def, edgeFlux_def, edgeFlux_def]; split_ifs <;> simp
+  rw [mesh.edgeFlux_def, mesh.edgeFlux_def, mesh.edgeFlux_def]; split_ifs <;> simp
 
 /-- `mesh.edgeFlux e` commutes with scalar multiplication. -/
 @[simp] theorem edgeFlux_smul (mesh : SimplicialMesh Ω) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
     (c : ℝ) (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.edgeFlux e (c • v) = c * mesh.edgeFlux e v := by
   classical
-  rw [edgeFlux_def, edgeFlux_def]; split_ifs <;> simp
+  rw [mesh.edgeFlux_def, mesh.edgeFlux_def]; split_ifs <;> simp
 
 /-- For any `v ∈ mesh.rt0Space` and boundary edge `e ∈ mesh.boundaryEdges`, `mesh.edgeFlux e v = 0`.
 -/
@@ -859,7 +860,7 @@ theorem rt0Basis_def (mesh : SimplicialMesh Ω)
       exact ∑ K ∈ mesh.elems,
         if x ∈ interior K.closedSimplex then
           ∑ i : Fin 3, if oppEdge K i = e₀ then mesh.edgeRelSign K e₀ • localRT0Basis K i x else 0
-        else 0 := rfl
+        else 0 := by rfl
 
 /-- Outside element interiors, `mesh.rt0Basis e₀` vanishes. -/
 theorem rt0Basis_apply_of_notMem_interiors (mesh : SimplicialMesh Ω)
@@ -867,7 +868,7 @@ theorem rt0Basis_apply_of_notMem_interiors (mesh : SimplicialMesh Ω)
     (hx : ∀ K ∈ mesh.elems, x ∉ interior K.closedSimplex) :
     mesh.rt0Basis e₀ x = 0 := by
   classical
-  rw [rt0Basis_def]
+  rw [mesh.rt0Basis_def]
   exact Finset.sum_eq_zero fun K hK ↦ by simp [hx K hK]
 
 /-- On `interior K.closedSimplex` (`K ∈ mesh.elems`), `mesh.rt0Basis e₀` reduces to the single
@@ -1094,12 +1095,12 @@ noncomputable def rt0FluxEquiv (mesh : SimplicialMesh Ω) :
 @[simp, grind =]
 theorem rt0FluxEquiv_apply (mesh : SimplicialMesh Ω) (v : mesh.rt0Space)
     (e : mesh.interiorEdges) :
-    mesh.rt0FluxEquiv v e = mesh.edgeFlux e.1 v.1 := rfl
+    mesh.rt0FluxEquiv v e = mesh.edgeFlux e.1 v.1 := by rfl
 
 /-- Evaluation of `mesh.rt0FluxEquiv.symm` as a linear combination of `mesh.rt0Basis`. -/
 theorem rt0FluxEquiv_symm_apply (mesh : SimplicialMesh Ω) (c : mesh.interiorEdges → ℝ) :
     (mesh.rt0FluxEquiv.symm c : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) =
-      ∑ e : mesh.interiorEdges, c e • mesh.rt0Basis e.1 := rfl
+      ∑ e : mesh.interiorEdges, c e • mesh.rt0Basis e.1 := by rfl
 
 /-- The interior-edge flux of `mesh.rt0FluxEquiv.symm c` recovers `c`. -/
 @[simp]

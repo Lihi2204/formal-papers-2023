@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,9 +25,9 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Section 2: Proposition 4 (Hitting-Set FPT Algorithm for `d + i + j + k`)
+# Section 2: Proposition 3 (Hitting-Set FPT Algorithm for `d + i + j + k`)
 
-This module proves **Proposition 4 (`\label{obs:hitting-set-case}`)**: \textsc{BFVD} can be
+This module proves **Proposition 3 (`main.tex:456–464`)**: \textsc{BFVD} can be
 decided in $O^*(2^d \cdot (\max(1, i + j))^k)$ time (hence $O^*(4^d \cdot (\max(1, i + j))^k)$
 time, coinciding with $O^*(4^d \cdot (i + j)^k)$ on all valid instances $1 \le i \le j$),
 establishing fixed-parameter tractability with respect to $d + i + j + k$.
@@ -36,8 +36,7 @@ establishing fixed-parameter tractability with respect to $d + i + j + k$.
 
 * `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_hittingSet_sharp`: sharp
   $O^*(2^d \cdot (\max(1, i + j))^k)$ bound.
-* `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_hittingSet`: Proposition 4
-  (`\label{obs:hitting-set-case}`).
+* `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_hittingSet`: Proposition 3 (`main.tex:456–464`).
 * `Papers.«arxiv-2308.00501».bfvd_mem_FPT_dkij`:
   `BFVD ∈ FPT encBFVD (fun x => graphDegeneracy x.graph + x.i + x.j + x.k)`.
 -/
@@ -48,7 +47,7 @@ namespace Papers.arxiv_2308_00501
 
 open Cslib.Complexity SimpleGraph Turing.MultiTapeTM ComputableInPolyTime
 
-/-! ### Proposition 4 (`obs:hitting-set-case`) helpers -/
+/-! ### Proposition 3 (`main.tex:456–464`) helpers -/
 
 private def hsValid (x : BFVDInstance) : Bool :=
   decide (1 ≤ x.i) && decide (x.i ≤ x.j)
@@ -450,9 +449,9 @@ private theorem hsRounds_le (x : BFVDInstance) :
         4 * P := by dsimp only [P]; ring
     rw [h4P]; omega
 
-/-! ### Proposition 4 (`obs:hitting-set-case`) -/
+/-! ### Proposition 3 (`main.tex:456–464`) -/
 
-/-- **Proposition 4 (`\label{obs:hitting-set-case}`), sharp form**: \textsc{BFVD} is decidable in
+/-- **Proposition 3 (`main.tex:456–464`), sharp form**: \textsc{BFVD} is decidable in
 $O^*(2^d \cdot (\max(1, i + j))^k)$ time, where $d$ is the degeneracy of $G$. -/
 theorem bfvd_decidableInTimeO_hittingSet_sharp :
     ∃ e : ℕ, DecidableInTimeO BFVD encBFVD
@@ -555,7 +554,7 @@ theorem bfvd_decidableInTimeO_hittingSet_sharp :
   rw [hexp, Nat.cast_ofNat]
   linarith
 
-/-- **Proposition 4 (`\label{obs:hitting-set-case}`)**: \textsc{BFVD} is decidable in
+/-- **Proposition 3 (`main.tex:456–464`)**: \textsc{BFVD} is decidable in
 $O^*(4^d \cdot (\max(1, i + j))^k)$ time (which equals $O^*(4^d \cdot (i + j)^k)$ on all valid
 instances $1 \le i \le j$). -/
 theorem bfvd_decidableInTimeO_hittingSet :
@@ -572,7 +571,7 @@ theorem bfvd_decidableInTimeO_hittingSet :
   rw [Nat.cast_one, one_mul, mul_assoc, mul_assoc]
   linarith
 
-/-- Corollary of Proposition 4: \textsc{BFVD} is fixed-parameter tractable in `d + i + j + k`. -/
+/-- Corollary of Proposition 3: \textsc{BFVD} is fixed-parameter tractable in `d + i + j + k`. -/
 theorem bfvd_mem_FPT_dkij :
     BFVD ∈ FPT encBFVD (fun x => graphDegeneracy x.graph + x.i + x.j + x.k) := by
   obtain ⟨e, hdec⟩ := bfvd_decidableInTimeO_hittingSet_sharp

@@ -45,7 +45,7 @@ feasible-set equivalence for the full-rank Burer–Monteiro reformulation.
 
 ## Source correspondence
 
-Formalizes `arXiv:2311.02037v1` (`main.tex`), Sections 2.3, 3.1,
+Formalizes `arXiv:2311.02037v2` (`main.tex`), Sections 2.3, 3.1,
 and Appendix A:
 * Proposition 6 (`\label{prop:measureextension}`, Appendix A):
   `exists_product_measure_hypercube`.

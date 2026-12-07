@@ -1,9 +1,11 @@
-# Counting Unate and Balanced Monotone Boolean Functions (`arXiv:2304.14069v1`)
+# Counting Unate and Balanced Monotone Boolean Functions (`arXiv:2304.14069v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record discrepancies observed between compiled statements in Aniruddha Biswas and Palash
-Sarkar, *"Counting unate and balanced monotone Boolean functions"* (`arXiv:2304.14069v1`,
+Sarkar, *"Counting unate and balanced monotone Boolean functions"* (`arXiv:2304.14069v3`,
 `main.tex`), and the formal statements proved in Lean 4 under
 standard Lean axioms.
 
@@ -82,14 +84,14 @@ standard Lean axioms.
 - **Title**: *Counting unate and balanced monotone Boolean functions*
 - **Author(s)**: Aniruddha Biswas, Palash Sarkar
 - **Copyright**: Copyright © 2023 Aniruddha Biswas, Palash Sarkar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.14069 (`arXiv:2304.14069v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2304.14069 (`arXiv:2304.14069v3`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes in Lean 4 (under standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`) all mathematical definitions, constructions, propositions, reductions, and boundary remarks in Aniruddha Biswas and Palash Sarkar, *"Counting unate and balanced monotone Boolean functions"* (`arXiv:2304.14069v1`, `main.tex`), represented on the canonical Boolean hypercube carrier `(Fin n → Bool) → Bool` and bridged to Mathlib's `Monotone` and `PaperLib.Combinatorics.BooleanFunction` (`boolSupport`, `boolCubeEquivFin`, `flipCoord`, `pivotalCoords`, `eq_of_eqOn_pivotalCoords`).
+This directory formalizes in Lean 4 (under standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`) all mathematical definitions, constructions, propositions, reductions, and boundary remarks in Aniruddha Biswas and Palash Sarkar, *"Counting unate and balanced monotone Boolean functions"* (`arXiv:2304.14069v3`, `main.tex`), represented on the canonical Boolean hypercube carrier `(Fin n → Bool) → Bool` and bridged to Mathlib's `Monotone` and `PaperLib.Combinatorics.BooleanFunction` (`boolSupport`, `boolCubeEquivFin`, `flipCoord`, `pivotalCoords`, `eq_of_eqOn_pivotalCoords`).
 
 ## Module Map
 
@@ -103,4 +105,4 @@ This directory formalizes in Lean 4 (under standard Lean axioms `propext`, `Clas
 
 ## Formalization Scope
 
-All mathematical definitions, constructions, propositions, reductions, and boundary remarks in `arXiv:2304.14069v1` (Propositions 1–10, Remarks 1–4, Subsections 3.1, 3.2, 4.1, 4.2, and 4.3 algorithms and reductions, unconditional exact small-arity counts up to $n = 4$ for function classes and monotone/balanced-monotone equivalence classes and up to $n = 3$ for unate/balanced-unate equivalence classes, plus exact reduction derivations for all remaining entries of Tables 1–7 up to $n = 9$) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms. For entries of Tables 1–7 beyond $n = 4$ (and equivalence classes of unate/balanced-unate functions beyond $n = 3$)—such as the externally computed Dedekind numbers $\mathsf{M}_5, \dots, \mathsf{M}_9$ and large exhaustive `C`/Python search outputs—the corresponding reduction theorems (`table1_ndCountBM_of_countBM`, `table2_unate_of_dedekind`, `table3_balUnate_of_countBM`, `table4_ndEquivCountM_of_equivCountM`, `table5_ndEquivCountBM_of_equivCountBM`, `table6_ndEquivCountU_of_equivCountU`, `table7_ndEquivCountBU_of_equivCountBU`) take those upstream counts as explicit hypotheses and verify the exact table values in Lean without axiomatizing them.
+All mathematical definitions, constructions, propositions, reductions, and boundary remarks in `arXiv:2304.14069v3` (Propositions 1–10, Remarks 1–4, Subsections 3.1, 3.2, 4.1, 4.2, and 4.3 algorithms and reductions, unconditional exact small-arity counts up to $n = 4$ for function classes and monotone/balanced-monotone equivalence classes and up to $n = 3$ for unate/balanced-unate equivalence classes, plus exact reduction derivations for all remaining entries of Tables 1–7 up to $n = 9$) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms. For entries of Tables 1–7 beyond $n = 4$ (and equivalence classes of unate/balanced-unate functions beyond $n = 3$)—such as the externally computed Dedekind numbers $\mathsf{M}_5, \dots, \mathsf{M}_9$ and large exhaustive `C`/Python search outputs—the corresponding reduction theorems (`table1_ndCountBM_of_countBM`, `table2_unate_of_dedekind`, `table3_balUnate_of_countBM`, `table4_ndEquivCountM_of_equivCountM`, `table5_ndEquivCountBM_of_equivCountBM`, `table6_ndEquivCountU_of_equivCountU`, `table7_ndEquivCountBU_of_equivCountBU`) take those upstream counts as explicit hypotheses and verify the exact table values in Lean without axiomatizing them.

@@ -143,38 +143,42 @@ theorem case2_no_lambda_neg_one_of_lt {d dₛ f : ℝ} (hlt : d ^ 2 + dₛ ^ 2 -
   nlinarith [sq_nonneg (p₁₁ - d / 2)]
 
 /-- Positive `p₁₁` root `(1 / 2) * (d + √(d² + dₛ² - 4 f²))` for `λ = -1` in Case 2. -/
-def case2_negOneRootPos (d dₛ f : ℝ) : ℝ :=
+def case2NegOneRootPos (d dₛ f : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (d + Real.sqrt (d ^ 2 + dₛ ^ 2 - 4 * f ^ 2))
 
+/-- Function-level unfolding equality for `case2NegOneRootPos`. -/
 theorem case2_negOneRootPos_def :
-    case2_negOneRootPos = fun d dₛ f : ℝ ↦
+    case2NegOneRootPos = fun d dₛ f : ℝ ↦
       (1 / 2 : ℝ) * (d + Real.sqrt (d ^ 2 + dₛ ^ 2 - 4 * f ^ 2)) := by
-  funext d dₛ f; rw [case2_negOneRootPos]
+  funext d dₛ f; rw [case2NegOneRootPos]
 
+/-- Pointwise evaluation of `case2NegOneRootPos`. -/
 @[simp, grind =]
 theorem case2_negOneRootPos_apply (d dₛ f : ℝ) :
-    case2_negOneRootPos d dₛ f = 2⁻¹ * (d + Real.sqrt (d ^ 2 + dₛ ^ 2 - 4 * f ^ 2)) := by
-  rw [case2_negOneRootPos, one_div]
+    case2NegOneRootPos d dₛ f = 2⁻¹ * (d + Real.sqrt (d ^ 2 + dₛ ^ 2 - 4 * f ^ 2)) := by
+  rw [case2NegOneRootPos, one_div]
 
 /-- Negative `p₁₁` root `(1 / 2) * (d - √(d² + dₛ² - 4 f²))` for `λ = -1` in Case 2. -/
-def case2_negOneRootNeg (d dₛ f : ℝ) : ℝ :=
+def case2NegOneRootNeg (d dₛ f : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (d - Real.sqrt (d ^ 2 + dₛ ^ 2 - 4 * f ^ 2))
 
+/-- Function-level unfolding equality for `case2NegOneRootNeg`. -/
 theorem case2_negOneRootNeg_def :
-    case2_negOneRootNeg = fun d dₛ f : ℝ ↦
+    case2NegOneRootNeg = fun d dₛ f : ℝ ↦
       (1 / 2 : ℝ) * (d - Real.sqrt (d ^ 2 + dₛ ^ 2 - 4 * f ^ 2)) := by
-  funext d dₛ f; rw [case2_negOneRootNeg]
+  funext d dₛ f; rw [case2NegOneRootNeg]
 
+/-- Pointwise evaluation of `case2NegOneRootNeg`. -/
 @[simp, grind =]
 theorem case2_negOneRootNeg_apply (d dₛ f : ℝ) :
-    case2_negOneRootNeg d dₛ f = 2⁻¹ * (d - Real.sqrt (d ^ 2 + dₛ ^ 2 - 4 * f ^ 2)) := by
-  rw [case2_negOneRootNeg, one_div]
+    case2NegOneRootNeg d dₛ f = 2⁻¹ * (d - Real.sqrt (d ^ 2 + dₛ ^ 2 - 4 * f ^ 2)) := by
+  rw [case2NegOneRootNeg, one_div]
 
 /-- Exact characterization of all `λ = -1` KKT solutions in Case 2. -/
 theorem case2_lambda_neg_one_roots_iff (d dₛ f p₁₁ p₂₂ p₁₂ : ℝ) :
     IsPKKT d (-d) dₛ f p₁₁ p₂₂ p₁₂ (-1) ↔
       4 * f ^ 2 ≤ d ^ 2 + dₛ ^ 2 ∧
-        (p₁₁ = case2_negOneRootPos d dₛ f ∨ p₁₁ = case2_negOneRootNeg d dₛ f) ∧
+        (p₁₁ = case2NegOneRootPos d dₛ f ∨ p₁₁ = case2NegOneRootNeg d dₛ f) ∧
         p₂₂ = p₁₁ - d ∧ p₁₂ = dₛ / 2 := by
   rw [case2_lambda_neg_one_iff_isPKKT]
   constructor
@@ -210,52 +214,56 @@ theorem case2_lambda_neg_one_objFs {d dₛ f p₁₁ p₂₂ p₁₂ : ℝ}
   linarith
 
 /-- New Case 2 root corresponding to `λ = 1 + r / f`: `(-d * f / r, d * f / r, -dₛ * f / r)`. -/
-def case2_newRootPos (d dₛ f : ℝ) : ℝ × ℝ × ℝ :=
+def case2NewRootPos (d dₛ f : ℝ) : ℝ × ℝ × ℝ :=
   (-(d * f / Real.sqrt (d ^ 2 + dₛ ^ 2)),
     d * f / Real.sqrt (d ^ 2 + dₛ ^ 2),
     -(dₛ * f / Real.sqrt (d ^ 2 + dₛ ^ 2)))
 
+/-- Function-level unfolding equality for `case2NewRootPos`. -/
 theorem case2_newRootPos_def :
-    case2_newRootPos = fun d dₛ f : ℝ ↦
+    case2NewRootPos = fun d dₛ f : ℝ ↦
       (-(d * f / Real.sqrt (d ^ 2 + dₛ ^ 2)),
         d * f / Real.sqrt (d ^ 2 + dₛ ^ 2),
         -(dₛ * f / Real.sqrt (d ^ 2 + dₛ ^ 2))) := by
-  funext d dₛ f; rw [case2_newRootPos]
+  funext d dₛ f; rw [case2NewRootPos]
 
+/-- Pointwise evaluation of `case2NewRootPos`. -/
 @[simp, grind =]
 theorem case2_newRootPos_apply (d dₛ f : ℝ) :
-    case2_newRootPos d dₛ f =
+    case2NewRootPos d dₛ f =
       (-(d * f / Real.sqrt (d ^ 2 + dₛ ^ 2)),
         d * f / Real.sqrt (d ^ 2 + dₛ ^ 2),
         -(dₛ * f / Real.sqrt (d ^ 2 + dₛ ^ 2))) := by
-  rw [case2_newRootPos]
+  rw [case2NewRootPos]
 
 /-- New Case 2 root corresponding to `λ = 1 - r / f`: `(d * f / r, -d * f / r, dₛ * f / r)`. -/
-def case2_newRootNeg (d dₛ f : ℝ) : ℝ × ℝ × ℝ :=
+def case2NewRootNeg (d dₛ f : ℝ) : ℝ × ℝ × ℝ :=
   (d * f / Real.sqrt (d ^ 2 + dₛ ^ 2),
     -(d * f / Real.sqrt (d ^ 2 + dₛ ^ 2)),
     dₛ * f / Real.sqrt (d ^ 2 + dₛ ^ 2))
 
+/-- Function-level unfolding equality for `case2NewRootNeg`. -/
 theorem case2_newRootNeg_def :
-    case2_newRootNeg = fun d dₛ f : ℝ ↦
+    case2NewRootNeg = fun d dₛ f : ℝ ↦
       (d * f / Real.sqrt (d ^ 2 + dₛ ^ 2),
         -(d * f / Real.sqrt (d ^ 2 + dₛ ^ 2)),
         dₛ * f / Real.sqrt (d ^ 2 + dₛ ^ 2)) := by
-  funext d dₛ f; rw [case2_newRootNeg]
+  funext d dₛ f; rw [case2NewRootNeg]
 
+/-- Pointwise evaluation of `case2NewRootNeg`. -/
 @[simp, grind =]
 theorem case2_newRootNeg_apply (d dₛ f : ℝ) :
-    case2_newRootNeg d dₛ f =
+    case2NewRootNeg d dₛ f =
       (d * f / Real.sqrt (d ^ 2 + dₛ ^ 2),
         -(d * f / Real.sqrt (d ^ 2 + dₛ ^ 2)),
         dₛ * f / Real.sqrt (d ^ 2 + dₛ ^ 2)) := by
-  rw [case2_newRootNeg]
+  rw [case2NewRootNeg]
 
-/-- `case2_newRootPos` solves `IsPKKT` with `λ = 1 + √(d² + dₛ²) / f` when `0 < d² + dₛ²` and
+/-- `case2NewRootPos` solves `IsPKKT` with `λ = 1 + √(d² + dₛ²) / f` when `0 < d² + dₛ²` and
 `0 < f`. -/
 theorem case2_newRootPos_isPKKT {d dₛ f : ℝ} (hr : 0 < d ^ 2 + dₛ ^ 2) (hf : 0 < f) :
     let r := Real.sqrt (d ^ 2 + dₛ ^ 2)
-    let p := case2_newRootPos d dₛ f
+    let p := case2NewRootPos d dₛ f
     IsPKKT d (-d) dₛ f p.1 p.2.1 p.2.2 (1 + r / f) := by
   intro r p
   have hr_pos : 0 < r := Real.sqrt_pos.mpr hr
@@ -271,10 +279,10 @@ theorem case2_newRootPos_isPKKT {d dₛ f : ℝ} (hr : 0 < d ^ 2 + dₛ ^ 2) (hf
   · field_simp [hr_ne, hf_ne]; ring
   · field_simp [hr_ne]; nlinarith [hrsq]
 
-/-- Objective value `(r + f)²` at `case2_newRootPos`. -/
+/-- Objective value `(r + f)²` at `case2NewRootPos`. -/
 theorem case2_newRootPos_objFs {d dₛ f : ℝ} (hr : 0 < d ^ 2 + dₛ ^ 2) :
     let r := Real.sqrt (d ^ 2 + dₛ ^ 2)
-    let p := case2_newRootPos d dₛ f
+    let p := case2NewRootPos d dₛ f
     objFs (symMat2 d (-d) dₛ) (symMat2 p.1 p.2.1 p.2.2) = (r + f) ^ 2 := by
   intro r p
   have hr_ne : r ≠ 0 := (Real.sqrt_pos.mpr hr).ne'
@@ -288,11 +296,11 @@ theorem case2_newRootPos_objFs {d dₛ f : ℝ} (hr : 0 < d ^ 2 + dₛ ^ 2) :
         = (d ^ 2 + dₛ ^ 2) * (r + f) ^ 2 / r ^ 2 := by field_simp [hr_ne]; ring
     _ = (r + f) ^ 2 := by rw [← hrsq]; field_simp [hr_ne]
 
-/-- `case2_newRootNeg` solves `IsPKKT` with `λ = 1 - √(d² + dₛ²) / f` when `0 < d² + dₛ²` and
+/-- `case2NewRootNeg` solves `IsPKKT` with `λ = 1 - √(d² + dₛ²) / f` when `0 < d² + dₛ²` and
 `0 < f` (including at the boundary `r = 2 * f` where `λ = -1`). -/
 theorem case2_newRootNeg_isPKKT {d dₛ f : ℝ} (hr : 0 < d ^ 2 + dₛ ^ 2) (hf : 0 < f) :
     let r := Real.sqrt (d ^ 2 + dₛ ^ 2)
-    let p := case2_newRootNeg d dₛ f
+    let p := case2NewRootNeg d dₛ f
     IsPKKT d (-d) dₛ f p.1 p.2.1 p.2.2 (1 - r / f) := by
   intro r p
   have hr_ne : r ≠ 0 := (Real.sqrt_pos.mpr hr).ne'
@@ -307,10 +315,10 @@ theorem case2_newRootNeg_isPKKT {d dₛ f : ℝ} (hr : 0 < d ^ 2 + dₛ ^ 2) (hf
   · field_simp [hr_ne, hf_ne]; ring
   · field_simp [hr_ne]; nlinarith [hrsq]
 
-/-- Objective value `(r - f)²` at `case2_newRootNeg`. -/
+/-- Objective value `(r - f)²` at `case2NewRootNeg`. -/
 theorem case2_newRootNeg_objFs {d dₛ f : ℝ} (hr : 0 < d ^ 2 + dₛ ^ 2) :
     let r := Real.sqrt (d ^ 2 + dₛ ^ 2)
-    let p := case2_newRootNeg d dₛ f
+    let p := case2NewRootNeg d dₛ f
     objFs (symMat2 d (-d) dₛ) (symMat2 p.1 p.2.1 p.2.2) = (r - f) ^ 2 := by
   intro r p
   have hr_ne : r ≠ 0 := (Real.sqrt_pos.mpr hr).ne'
@@ -329,12 +337,12 @@ theorem case2_complete_classification {d dₛ f p₁₁ p₂₂ p₁₂ lam : �
     (hr : 0 < d ^ 2 + dₛ ^ 2) (hf : 0 < f) :
     IsPKKT d (-d) dₛ f p₁₁ p₂₂ p₁₂ lam ↔
       (lam = -1 ∧ 4 * f ^ 2 ≤ d ^ 2 + dₛ ^ 2 ∧
-          (p₁₁ = case2_negOneRootPos d dₛ f ∨ p₁₁ = case2_negOneRootNeg d dₛ f) ∧
+          (p₁₁ = case2NegOneRootPos d dₛ f ∨ p₁₁ = case2NegOneRootNeg d dₛ f) ∧
           p₂₂ = p₁₁ - d ∧ p₁₂ = dₛ / 2) ∨
         (lam = 1 + Real.sqrt (d ^ 2 + dₛ ^ 2) / f ∧
-          (p₁₁, p₂₂, p₁₂) = case2_newRootPos d dₛ f) ∨
+          (p₁₁, p₂₂, p₁₂) = case2NewRootPos d dₛ f) ∨
         (lam = 1 - Real.sqrt (d ^ 2 + dₛ ^ 2) / f ∧
-          (p₁₁, p₂₂, p₁₂) = case2_newRootNeg d dₛ f) := by
+          (p₁₁, p₂₂, p₁₂) = case2NewRootNeg d dₛ f) := by
   let r := Real.sqrt (d ^ 2 + dₛ ^ 2)
   have hr_pos : 0 < r := Real.sqrt_pos.mpr hr
   have hr_ne : r ≠ 0 := hr_pos.ne'
@@ -384,16 +392,16 @@ theorem case2_complete_classification {d dₛ f p₁₁ p₂₂ p₁₂ lam : �
         simp only [case2_newRootNeg_apply, hr_def, qp11, qp22, qp12]
   · rintro (⟨rfl, hrest⟩ | ⟨rfl, hpeq⟩ | ⟨rfl, hpeq⟩)
     · exact (case2_lambda_neg_one_roots_iff d dₛ f p₁₁ p₂₂ p₁₂).mpr hrest
-    · have hp11 : p₁₁ = (case2_newRootPos d dₛ f).1 := congrArg Prod.fst hpeq
-      have hp22 : p₂₂ = (case2_newRootPos d dₛ f).2.1 :=
+    · have hp11 : p₁₁ = (case2NewRootPos d dₛ f).1 := congrArg Prod.fst hpeq
+      have hp22 : p₂₂ = (case2NewRootPos d dₛ f).2.1 :=
         congrArg (fun x : ℝ × ℝ × ℝ ↦ x.2.1) hpeq
-      have hp12 : p₁₂ = (case2_newRootPos d dₛ f).2.2 :=
+      have hp12 : p₁₂ = (case2NewRootPos d dₛ f).2.2 :=
         congrArg (fun x : ℝ × ℝ × ℝ ↦ x.2.2) hpeq
       rw [hp11, hp22, hp12]; exact case2_newRootPos_isPKKT hr hf
-    · have hp11 : p₁₁ = (case2_newRootNeg d dₛ f).1 := congrArg Prod.fst hpeq
-      have hp22 : p₂₂ = (case2_newRootNeg d dₛ f).2.1 :=
+    · have hp11 : p₁₁ = (case2NewRootNeg d dₛ f).1 := congrArg Prod.fst hpeq
+      have hp22 : p₂₂ = (case2NewRootNeg d dₛ f).2.1 :=
         congrArg (fun x : ℝ × ℝ × ℝ ↦ x.2.1) hpeq
-      have hp12 : p₁₂ = (case2_newRootNeg d dₛ f).2.2 :=
+      have hp12 : p₁₂ = (case2NewRootNeg d dₛ f).2.2 :=
         congrArg (fun x : ℝ × ℝ × ℝ ↦ x.2.2) hpeq
       rw [hp11, hp22, hp12]; exact case2_newRootNeg_isPKKT hr hf
 
@@ -406,21 +414,21 @@ private theorem symMat2_of_prod_eq {Q : Matrix (Fin 2) (Fin 2) ℝ} (hQ : Q.IsSy
   rw [← symMat2_eq_self hQ, h1, h2, h3]
 
 /-- Sharp global minimizer characterization in Case 2 across both regimes: for `r < 2 * f`,
-`case2_newRootNeg` is the unique global minimizer on `{P | P.IsSymm ∧ P.det = -f²}` with value
+`case2NewRootNeg` is the unique global minimizer on `{P | P.IsSymm ∧ P.det = -f²}` with value
 `(r - f)²`; for `2 * f ≤ r`, both `λ = -1` roots attain the global minimum
 `(1 / 2) * r² - f² ≤ (r - f)²`. -/
 theorem case2_global_minimizer {d dₛ f : ℝ} (hr : 0 < d ^ 2 + dₛ ^ 2) (hf : 0 < f) :
     let r := Real.sqrt (d ^ 2 + dₛ ^ 2)
     let S := {P : Matrix (Fin 2) (Fin 2) ℝ | P.IsSymm ∧ P.det = -(f ^ 2)}
     (r < 2 * f →
-      let p := case2_newRootNeg d dₛ f
+      let p := case2NewRootNeg d dₛ f
       let Pstar := symMat2 p.1 p.2.1 p.2.2
       Pstar ∈ S ∧ IsMinOn (objFs (symMat2 d (-d) dₛ)) S Pstar ∧
         objFs (symMat2 d (-d) dₛ) Pstar = (r - f) ^ 2 ∧
         ∀ Q ∈ S, IsMinOn (objFs (symMat2 d (-d) dₛ)) S Q → Q = Pstar) ∧
     (2 * f ≤ r →
-      let pPos := case2_negOneRootPos d dₛ f
-      let pNeg := case2_negOneRootNeg d dₛ f
+      let pPos := case2NegOneRootPos d dₛ f
+      let pNeg := case2NegOneRootNeg d dₛ f
       let Ppos := symMat2 pPos (pPos - d) (dₛ / 2)
       let Pneg := symMat2 pNeg (pNeg - d) (dₛ / 2)
       Ppos ∈ S ∧ Pneg ∈ S ∧

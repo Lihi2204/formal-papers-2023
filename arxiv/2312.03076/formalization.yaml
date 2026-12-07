@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv-2312.03076"
-  description: "AI-generated Lean 4 formalization adapted from \"XOR Lemmas for Communication via Marginal Information\" (arXiv:2312.03076v2)."
+  description: "AI-generated Lean 4 formalization adapted from \"XOR Lemmas for Communication via Marginal Information\" (arXiv:2312.03076v3)."
   authors:
     - "Google DeepMind (AI-generated formalization)"
   license: "Apache-2.0"
@@ -13,16 +13,17 @@ sources:
     authors:
       - "Siddharth Iyer"
       - "Anup Rao"
-    id: "arxiv:2312.03076v2"
+    id: "arxiv:2312.03076v3"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2312.03076v2"
+    url: "https://arxiv.org/abs/2312.03076v3"
     source_category: "arxiv"
-    arxiv: "2312.03076v2"
+    arxiv: "2312.03076"
+    arxiv_version: "v3"
     submitted_date: "2023-12-05"
     updated_date: "2024-07-02"
 

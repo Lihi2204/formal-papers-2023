@@ -39,7 +39,7 @@ indices on finite simple graphs `G : SimpleGraph V`.
 
 ## Source correspondence
 
-Corresponds to `multiplicative_v5.tex` (`arXiv:2306.02511v5`):
+Corresponds to `multiplicative_v5.tex` (`arXiv:2306.02511v1`):
 - `\label{TI}`, `\label{MTI}` (Section 1): `vertexDegreeSum`, `vertexDegreeProd`, and
   `SimpleGraph.edgeDegreeSum`, `SimpleGraph.edgeDegreeProd`.
 - `\label{M1}`–`\label{ID}` (Section 1): `SimpleGraph.firstZagrebIndex`,

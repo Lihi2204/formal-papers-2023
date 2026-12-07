@@ -54,13 +54,12 @@ layer neural network approximations.
 ## Source correspondence
 
 * One-dimensional bump normalization $\eta$, $(n + 1)$-dimensional mollified delta
-  $\hat{\delta}_\lambda^{n+1}$ (`\label{eq:apx:mollDel}`), and 1D unit-mass property
-  (`\label{fig:apx:mollFactor}`): `mollified.tex`, lines 77–107 (`arXiv:2303.16251v1`).
+  $\hat{\delta}_\lambda^{n+1}$ (Eq. (11)), and 1D unit-mass property
+  (Figure 2): `mollified.tex`, lines 77–107 (`arXiv:2303.16251v1`).
 * $\lambda$-expanded parameter sets $\Upsilon_\lambda$, rectangular product expansion, and
   set-integral identity $\int_{\Upsilon_\lambda} \hat{\delta}_\lambda^{n+1}(\gamma - \gamma_i) \,
   \mathrm{d}\gamma = 1$: `mollified.tex`, lines 109–127, and `appendix.tex`, lines 438–453.
-* Pointwise kernel upper bound $(\eta \lambda / e)^{n+1}$ (`\label{eq:apx:Cgl}`): `random.tex`,
-  line 71.
+* Pointwise kernel upper bound $(\eta \lambda / e)^{n+1}$ (Eq. (21)): `random.tex`, line 71.
 * Support-cube Euclidean radius bound $\|\gamma_i - \phi\|_2 \le \sqrt{n + 1} / \lambda$ on
   $\Upsilon_{i,\lambda}$: `appendix.tex`, lines 450–453 and 508–510.
 

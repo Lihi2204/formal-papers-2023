@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Sobolev.W1p.ChangeOfVariables
 
 Geometric carriers, Rellich compactness, area/perimeter formulas, and the domain family `A_ρ`
 for Corentin Léna and Jonathan Rohleder, *"Estimates for the lowest Neumann eigenvalues of
-parallelograms and domains of constant width"* (`arXiv:2305.11799v1`), Section 4.
+parallelograms and domains of constant width"* (`arXiv:2305.11799v4`), Section 4.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ parallelograms and domains of constant width"* (`arXiv:2305.11799v1`), Section 4
 ## Source correspondence
 
 Corresponds to Assumption 4.1 (`\label{ass}`, `main.tex:753-759`) and Section 4 (`main.tex:782-795`,
-`main.tex:920-927`) of `main.tex` (`arXiv:2305.11799v1`).
+`main.tex:920-927`) of `main.tex` (`arXiv:2305.11799v4`).
 
 ## Formalization notes
 

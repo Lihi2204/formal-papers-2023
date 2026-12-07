@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuming Chen, Daniel Sanz-Alonso, Rebecca
-   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961,
+   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961v1,
    https://arxiv.org/abs/2301.11961, DOI: https://doi.org/10.1088/1361-6420/acff14. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -40,6 +40,7 @@ Sanz-Alonso, and Rebecca Willett, *Reduced-Order Autodifferentiable Ensemble Kal
   `Papers.arxiv_2301_11961.IsWeightConjugateSymmetric`,
   `Papers.arxiv_2301_11961.isWeightConjugateSymmetric_iff_footnoteOne_and_dc_real`,
   `Papers.arxiv_2301_11961.exists_footnoteOneWeightSymmetric_im_idft_ne_zero`,
+  `Papers.arxiv_2301_11961.exists_footnoteOneWeightSymmetric_im_idft_ne_zero_finOne`,
   `Papers.arxiv_2301_11961.forall_im_channelIDFT_specChannelMix_eq_zero_iff`,
   `Papers.arxiv_2301_11961.extendHalfSpectrum`, `Papers.arxiv_2301_11961.specConvLayer`,
   `Papers.arxiv_2301_11961.spatialCircularShift`,
@@ -49,7 +50,7 @@ Sanz-Alonso, and Rebecca Willett, *Reduced-Order Autodifferentiable Ensemble Kal
 ## Source correspondence
 
 Corresponds to `ROAD-EnKF.tex`:
-- Section 4.1 (`\label{ssec:decoder_design}`, lines 380–387, Footnote 1): `spatialDFT`,
+- Section 4.1 (lines 380–387, Footnote 1): `spatialDFT`,
   `spatialIDFT`, `conjFreqIndex`, `IsConjugateSymmetric`, `specChannelMix`,
   `IsFootnoteOneWeightSymmetric`, `IsWeightConjugateSymmetric`, `extendHalfSpectrum`,
   `specConvLayer`.
@@ -63,17 +64,17 @@ Corresponds to `ROAD-EnKF.tex`:
      (`k = 0`). Setting $W_{0,0,0} = i$ and $0$ elsewhere satisfies Footnote 1's symmetry yet maps
      the real signal $v_{\mathrm{in}} \equiv 1$ to constant imaginary output $i \notin \mathbb{R}$.
   3. *Lean disproof*:
-  `Papers.arxiv_2301_11961.exists_footnoteOneWeightSymmetric_im_idft_ne_zero` and
+     `Papers.arxiv_2301_11961.exists_footnoteOneWeightSymmetric_im_idft_ne_zero` ($d_u \ge 1$),
+     `Papers.arxiv_2301_11961.exists_footnoteOneWeightSymmetric_im_idft_ne_zero_finOne`, and
      `Papers.arxiv_2301_11961.exists_footnoteOneWeightSymmetric_im_idft_ne_zero_finTwo`.
   4. *Sharp repair*:
-  `Papers.arxiv_2301_11961.isWeightConjugateSymmetric_iff_footnoteOne_and_dc_real` and
+     `Papers.arxiv_2301_11961.isWeightConjugateSymmetric_iff_footnoteOne_and_dc_real` and
      `Papers.arxiv_2301_11961.forall_im_channelIDFT_specChannelMix_eq_zero_iff` prove modular
-  conjugate
-     symmetry `IsWeightConjugateSymmetric W` (Footnote 1 plus real DC weights) is necessary and
-     sufficient for real IDFT outputs on all real multi-channel inputs.
+     conjugate symmetry `IsWeightConjugateSymmetric W` (Footnote 1 plus real DC weights) is
+     necessary and sufficient for real IDFT outputs on all real multi-channel inputs.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix ComplexConjugate
 
@@ -87,10 +88,10 @@ noncomputable def spatialDFT {du : ℕ} (v : Fin du → ℂ) (k : Fin du) : ℂ 
     v x * Complex.exp (-2 * Real.pi * Complex.I * (k.val : ℂ) * (x.val : ℂ) / (du : ℂ))
 theorem spatialDFT_def {du : ℕ} (v : Fin du → ℂ) :
     spatialDFT v = fun k : Fin du ↦ ∑ x : Fin du,
-      v x * Complex.exp (-2 * Real.pi * Complex.I * (k.val : ℂ) * (x.val : ℂ) / (du : ℂ)) := rfl
+      v x * Complex.exp (-2 * Real.pi * Complex.I * (k.val : ℂ) * (x.val : ℂ) / (du : ℂ)) := by rfl
 @[simp, grind =] theorem spatialDFT_apply {du : ℕ} (v : Fin du → ℂ) (k : Fin du) :
     spatialDFT v k = ∑ x : Fin du,
-      v x * Complex.exp (-2 * Real.pi * Complex.I * (k.val : ℂ) * (x.val : ℂ) / (du : ℂ)) := rfl
+      v x * Complex.exp (-2 * Real.pi * Complex.I * (k.val : ℂ) * (x.val : ℂ) / (du : ℂ)) := by rfl
 
 /-- 1D spatial inverse discrete Fourier transform `x ↦ du⁻¹ * ∑ k, lam k * exp (2πi k x / du)`. -/
 noncomputable def spatialIDFT {du : ℕ} (lam : Fin du → ℂ) (x : Fin du) : ℂ :=
@@ -98,10 +99,10 @@ noncomputable def spatialIDFT {du : ℕ} (lam : Fin du → ℂ) (x : Fin du) : �
     lam k * Complex.exp (2 * Real.pi * Complex.I * (k.val : ℂ) * (x.val : ℂ) / (du : ℂ))
 theorem spatialIDFT_def {du : ℕ} (lam : Fin du → ℂ) :
     spatialIDFT lam = fun x : Fin du ↦ (du : ℂ)⁻¹ * ∑ k : Fin du,
-      lam k * Complex.exp (2 * Real.pi * Complex.I * (k.val : ℂ) * (x.val : ℂ) / (du : ℂ)) := rfl
+      lam k * Complex.exp (2 * Real.pi * Complex.I * (k.val : ℂ) * (x.val : ℂ) / (du : ℂ)) := by rfl
 @[simp, grind =] theorem spatialIDFT_apply {du : ℕ} (lam : Fin du → ℂ) (x : Fin du) :
     spatialIDFT lam x = (du : ℂ)⁻¹ * ∑ k : Fin du,
-      lam k * Complex.exp (2 * Real.pi * Complex.I * (k.val : ℂ) * (x.val : ℂ) / (du : ℂ)) := rfl
+      lam k * Complex.exp (2 * Real.pi * Complex.I * (k.val : ℂ) * (x.val : ℂ) / (du : ℂ)) := by rfl
 
 @[simp] theorem spatialDFT_zero {du : ℕ} : spatialDFT (0 : Fin du → ℂ) = 0 := by ext k; simp
 
@@ -190,10 +191,10 @@ noncomputable def spatialDFTLinearEquiv {du : ℕ} (hdu : 0 < du) :
     right_inv := spatialDFT_spatialIDFT hdu }
 
 @[simp] theorem spatialDFTLinearEquiv_apply {du : ℕ} (hdu : 0 < du) (v : Fin du → ℂ) :
-    spatialDFTLinearEquiv hdu v = spatialDFT v := rfl
+    spatialDFTLinearEquiv hdu v = spatialDFT v := by rfl
 
 @[simp] theorem spatialDFTLinearEquiv_symm_apply {du : ℕ} (hdu : 0 < du) (lam : Fin du → ℂ) :
-    (spatialDFTLinearEquiv hdu).symm lam = spatialIDFT lam := rfl
+    (spatialDFTLinearEquiv hdu).symm lam = spatialIDFT lam := by rfl
 
 private lemma sum_norm_sq_eq_re_star_dotProduct {du : ℕ} (w : Fin du → ℂ) :
     ∑ i : Fin du, ‖w i‖ ^ 2 = (star w ⬝ᵥ w).re := by
@@ -228,9 +229,9 @@ theorem sum_norm_sq_eq_inv_mul_sum_norm_spatialDFT_sq {du : ℕ} (hdu : 0 < du) 
 /-- Modular frequency reflection `k ↦ (du - k) mod du` on `Fin du`. -/
 def conjFreqIndex {du : ℕ} (k : Fin du) : Fin du := ⟨(du - k.val) % du, Nat.mod_lt _ k.pos⟩
 theorem conjFreqIndex_def {du : ℕ} (k : Fin du) :
-    conjFreqIndex k = ⟨(du - k.val) % du, Nat.mod_lt _ k.pos⟩ := rfl
+    conjFreqIndex k = ⟨(du - k.val) % du, Nat.mod_lt _ k.pos⟩ := by rfl
 @[simp, grind =] theorem val_conjFreqIndex {du : ℕ} (k : Fin du) :
-    (conjFreqIndex k).val = (du - k.val) % du := rfl
+    (conjFreqIndex k).val = (du - k.val) % du := by rfl
 
 /-- Modular frequency reflection fixes the DC mode `⟨0, hdu⟩`. -/
 @[simp] theorem conjFreqIndex_zero {du : ℕ} (hdu : 0 < du) :
@@ -259,7 +260,7 @@ def conjFreqPerm (du : ℕ) : Equiv.Perm (Fin du) :=
     left_inv := conjFreqIndex_conjFreqIndex, right_inv := conjFreqIndex_conjFreqIndex }
 
 @[simp] theorem conjFreqPerm_apply {du : ℕ} (k : Fin du) :
-    conjFreqPerm du k = conjFreqIndex k := rfl
+    conjFreqPerm du k = conjFreqIndex k := by rfl
 
 private lemma exp_neg_conjFreqIndex {du : ℕ} (k x : Fin du) :
     Complex.exp (-2 * Real.pi * Complex.I * ((conjFreqIndex k).val : ℂ) * (x.val : ℂ) / (du : ℂ)) =
@@ -351,25 +352,25 @@ theorem forall_im_eq_zero_iff_isConjugateSymmetric_spatialDFT {du : ℕ} (hdu : 
 def realToComplexChannels {nc du : ℕ} (v : Fin nc → Fin du → ℝ) : Fin nc → Fin du → ℂ :=
   fun c x ↦ (v c x : ℂ)
 theorem realToComplexChannels_def {nc du : ℕ} (v : Fin nc → Fin du → ℝ) :
-    realToComplexChannels v = fun c x ↦ (v c x : ℂ) := rfl
+    realToComplexChannels v = fun c x ↦ (v c x : ℂ) := by rfl
 @[simp, grind =] theorem realToComplexChannels_apply {nc du : ℕ} (v : Fin nc → Fin du → ℝ)
-    (c : Fin nc) (x : Fin du) : realToComplexChannels v c x = (v c x : ℂ) := rfl
+    (c : Fin nc) (x : Fin du) : realToComplexChannels v c x = (v c x : ℂ) := by rfl
 
 /-- Channelwise 1D spatial discrete Fourier transform on `Fin nc → Fin du → ℂ`. -/
 noncomputable def channelDFT {nc du : ℕ} (v : Fin nc → Fin du → ℂ) : Fin nc → Fin du → ℂ :=
   fun c ↦ spatialDFT (v c)
 theorem channelDFT_def {nc du : ℕ} (v : Fin nc → Fin du → ℂ) :
-    channelDFT v = fun c ↦ spatialDFT (v c) := rfl
+    channelDFT v = fun c ↦ spatialDFT (v c) := by rfl
 @[simp, grind =] theorem channelDFT_apply {nc du : ℕ} (v : Fin nc → Fin du → ℂ)
-    (c : Fin nc) (k : Fin du) : channelDFT v c k = spatialDFT (v c) k := rfl
+    (c : Fin nc) (k : Fin du) : channelDFT v c k = spatialDFT (v c) k := by rfl
 
 /-- Channelwise 1D spatial inverse discrete Fourier transform on `Fin nc → Fin du → ℂ`. -/
 noncomputable def channelIDFT {nc du : ℕ} (lam : Fin nc → Fin du → ℂ) : Fin nc → Fin du → ℂ :=
   fun c ↦ spatialIDFT (lam c)
 theorem channelIDFT_def {nc du : ℕ} (lam : Fin nc → Fin du → ℂ) :
-    channelIDFT lam = fun c ↦ spatialIDFT (lam c) := rfl
+    channelIDFT lam = fun c ↦ spatialIDFT (lam c) := by rfl
 @[simp, grind =] theorem channelIDFT_apply {nc du : ℕ} (lam : Fin nc → Fin du → ℂ)
-    (c : Fin nc) (x : Fin du) : channelIDFT lam c x = spatialIDFT (lam c) x := rfl
+    (c : Fin nc) (x : Fin du) : channelIDFT lam c x = spatialIDFT (lam c) x := by rfl
 
 @[simp] theorem channelIDFT_channelDFT {nc du : ℕ} (hdu : 0 < du) (v : Fin nc → Fin du → ℂ) :
     channelIDFT (channelDFT v) = v := by ext c x; exact congrFun (spatialIDFT_spatialDFT hdu _) x
@@ -384,10 +385,11 @@ def specChannelMix {nout nin du : ℕ} (W : Fin nout → Fin nin → Fin du → 
   fun i k ↦ ∑ j : Fin nin, W i j k * lam j k
 theorem specChannelMix_def {nout nin du : ℕ} (W : Fin nout → Fin nin → Fin du → ℂ)
     (lam : Fin nin → Fin du → ℂ) :
-    specChannelMix W lam = fun i k ↦ ∑ j : Fin nin, W i j k * lam j k := rfl
+    specChannelMix W lam = fun i k ↦ ∑ j : Fin nin, W i j k * lam j k := by rfl
 @[simp, grind =] theorem specChannelMix_apply {nout nin du : ℕ}
     (W : Fin nout → Fin nin → Fin du → ℂ) (lam : Fin nin → Fin du → ℂ)
-    (i : Fin nout) (k : Fin du) : specChannelMix W lam i k = ∑ j : Fin nin, W i j k * lam j k := rfl
+    (i : Fin nout) (k : Fin du) : specChannelMix W lam i k = ∑ j : Fin nin, W i j k * lam j k :=
+  by rfl
 
 /-- Footnote 1's literal partial weight symmetry (`ROAD-EnKF.tex`, line 382), quantifying only over
 1-based modes `k ≥ 2` (`1 ≤ k.val`) and omitting DC mode `k = 0`. -/
@@ -423,18 +425,18 @@ theorem isWeightConjugateSymmetric_iff_footnoteOne_and_dc_real {nout nin du : �
     · simpa only [RingHomCompTriple.comp_apply, RingHom.id_apply] using
         (congrArg conj (hfoot i j k hkpos)).symm
 
-/-- **Erratum disproof for Footnote 1** (`ROAD-EnKF.tex`, line 382): for all `2 ≤ du`, `0 < nout`,
+/-- **Erratum disproof for Footnote 1** (`ROAD-EnKF.tex`, line 382): for all `1 ≤ du`, `0 < nout`,
 `0 < nin`, there exist `W` satisfying `IsFootnoteOneWeightSymmetric W` and real constant input `v`
 whose mixed inverse DFT has imaginary part `1 ≠ 0` at `⟨0, _⟩`. -/
 theorem exists_footnoteOneWeightSymmetric_im_idft_ne_zero {nout nin du : ℕ}
-    (hdu : 2 ≤ du) (hnout : 0 < nout) (hnin : 0 < nin) :
+    (hdu : 1 ≤ du) (hnout : 0 < nout) (hnin : 0 < nin) :
     ∃ (W : Fin nout → Fin nin → Fin du → ℂ) (v : Fin nin → Fin du → ℝ),
       IsFootnoteOneWeightSymmetric W ∧
       (spatialIDFT (specChannelMix W (channelDFT (realToComplexChannels v)) ⟨0, hnout⟩)
-        ⟨0, Nat.zero_lt_of_lt hdu⟩).im ≠ 0 := by
+        ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_one hdu⟩).im ≠ 0 := by
   let i₀ : Fin nout := ⟨0, hnout⟩
   let j₀ : Fin nin := ⟨0, hnin⟩
-  let k₀ : Fin du := ⟨0, Nat.zero_lt_of_lt hdu⟩
+  let k₀ : Fin du := ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_one hdu⟩
   let W : Fin nout → Fin nin → Fin du → ℂ :=
     fun i j k ↦ if i = i₀ ∧ j = j₀ ∧ k = k₀ then Complex.I else 0
   let v : Fin nin → Fin du → ℝ := fun _ _ ↦ 1
@@ -444,7 +446,8 @@ theorem exists_footnoteOneWeightSymmetric_im_idft_ne_zero {nout nin du : ℕ}
       have hv := congrArg Fin.val h
       rw [val_conjFreqIndex_of_one_le hk] at hv; dsimp [k₀] at hv; have := k.isLt; omega
     simp [W, hk_ne, hck_ne]
-  · have hdu_ne : (du : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.zero_lt_of_lt hdu).ne'
+  · have hdu_ne : (du : ℂ) ≠ 0 :=
+      Nat.cast_ne_zero.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one hdu).ne'
     have hdft_k0 : channelDFT (realToComplexChannels v) j₀ k₀ = (du : ℂ) := by
       simp [channelDFT_apply, spatialDFT_apply, v, k₀]
     have hmix (k : Fin du) : specChannelMix W (channelDFT (realToComplexChannels v)) i₀ k =
@@ -464,6 +467,13 @@ theorem exists_footnoteOneWeightSymmetric_im_idft_ne_zero {nout nin du : ℕ}
       · intro k _ hk; rw [hmix k]; simp [hk]
       · intro hk₀; exact absurd (Finset.mem_univ k₀) hk₀
     rw [hidft, Complex.I_im]; exact one_ne_zero
+
+/-- Concrete `(nout, nin, du) = (1, 1, 1)` instance of the Footnote 1 counterexample. -/
+theorem exists_footnoteOneWeightSymmetric_im_idft_ne_zero_finOne :
+    ∃ (W : Fin 1 → Fin 1 → Fin 1 → ℂ) (v : Fin 1 → Fin 1 → ℝ),
+      IsFootnoteOneWeightSymmetric W ∧
+      (spatialIDFT (specChannelMix W (channelDFT (realToComplexChannels v)) 0) 0).im ≠ 0 :=
+  exists_footnoteOneWeightSymmetric_im_idft_ne_zero (by decide) (by decide) (by decide)
 
 /-- Concrete `(nout, nin, du) = (1, 1, 2)` instance of the Footnote 1 counterexample. -/
 theorem exists_footnoteOneWeightSymmetric_im_idft_ne_zero_finTwo :
@@ -520,11 +530,11 @@ def extendHalfSpectrum1D {du : ℕ} (c : Fin (du / 2 + 1) → ℂ) (k : Fin du) 
 theorem extendHalfSpectrum1D_def {du : ℕ} (c : Fin (du / 2 + 1) → ℂ) :
     extendHalfSpectrum1D c = fun k : Fin du ↦
       if hk : k.val ≤ du / 2 then c ⟨k.val, Nat.lt_succ_of_le hk⟩
-      else conj (c ⟨du - k.val, by omega⟩) := rfl
+      else conj (c ⟨du - k.val, by omega⟩) := by rfl
 @[simp, grind =] theorem extendHalfSpectrum1D_apply {du : ℕ} (c : Fin (du / 2 + 1) → ℂ)
     (k : Fin du) : extendHalfSpectrum1D c k =
       if hk : k.val ≤ du / 2 then c ⟨k.val, Nat.lt_succ_of_le hk⟩
-      else conj (c ⟨du - k.val, by omega⟩) := rfl
+      else conj (c ⟨du - k.val, by omega⟩) := by rfl
 
 /-- Multi-channel `(⌊du / 2⌋ + 1)`-mode weight parameterization from Footnote 1. -/
 def extendHalfSpectrum {nout nin du : ℕ}
@@ -532,11 +542,11 @@ def extendHalfSpectrum {nout nin du : ℕ}
   fun i j ↦ extendHalfSpectrum1D (Whalf i j)
 theorem extendHalfSpectrum_def {nout nin du : ℕ}
     (Whalf : Fin nout → Fin nin → Fin (du / 2 + 1) → ℂ) :
-    extendHalfSpectrum Whalf = fun i j ↦ extendHalfSpectrum1D (Whalf i j) := rfl
+    extendHalfSpectrum Whalf = fun i j ↦ extendHalfSpectrum1D (Whalf i j) := by rfl
 @[simp, grind =] theorem extendHalfSpectrum_apply {nout nin du : ℕ}
     (Whalf : Fin nout → Fin nin → Fin (du / 2 + 1) → ℂ)
     (i : Fin nout) (j : Fin nin) (k : Fin du) :
-    extendHalfSpectrum Whalf i j k = extendHalfSpectrum1D (Whalf i j) k := rfl
+    extendHalfSpectrum Whalf i j k = extendHalfSpectrum1D (Whalf i j) k := by rfl
 
 /-- `extendHalfSpectrum1D c` is conjugate-symmetric whenever DC mode `0` (and Nyquist mode `du / 2`
 when `Even du`) have zero imaginary part. -/
@@ -605,11 +615,11 @@ noncomputable def specConvLayer {nout nin du : ℕ} (W : Fin nout → Fin nin �
   fun i x ↦ (spatialIDFT (specChannelMix W (channelDFT (realToComplexChannels v)) i) x).re
 theorem specConvLayer_def {nout nin du : ℕ} (W : Fin nout → Fin nin → Fin du → ℂ)
     (v : Fin nin → Fin du → ℝ) : specConvLayer W v = fun i x ↦
-      (spatialIDFT (specChannelMix W (channelDFT (realToComplexChannels v)) i) x).re := rfl
+      (spatialIDFT (specChannelMix W (channelDFT (realToComplexChannels v)) i) x).re := by rfl
 @[simp, grind =] theorem specConvLayer_apply {nout nin du : ℕ}
     (W : Fin nout → Fin nin → Fin du → ℂ) (v : Fin nin → Fin du → ℝ) (i : Fin nout) (x : Fin du) :
     specConvLayer W v i x =
-      (spatialIDFT (specChannelMix W (channelDFT (realToComplexChannels v)) i) x).re := rfl
+      (spatialIDFT (specChannelMix W (channelDFT (realToComplexChannels v)) i) x).re := by rfl
 
 @[simp] theorem specConvLayer_zero {nout nin du : ℕ} (W : Fin nout → Fin nin → Fin du → ℂ) :
     specConvLayer W 0 = 0 := by
@@ -656,7 +666,7 @@ noncomputable def specConvLinearMap {nout nin du : ℕ} (W : Fin nout → Fin ni
   { toFun := specConvLayer W, map_add' := specConvLayer_add W, map_smul' := specConvLayer_smul W }
 
 @[simp] theorem specConvLinearMap_apply {nout nin du : ℕ} (W : Fin nout → Fin nin → Fin du → ℂ)
-    (v : Fin nin → Fin du → ℝ) : specConvLinearMap W v = specConvLayer W v := rfl
+    (v : Fin nin → Fin du → ℝ) : specConvLinearMap W v = specConvLayer W v := by rfl
 
 /-- When `IsWeightConjugateSymmetric W` holds, `specConvLayer W v` lifts without loss of imaginary
 part to `channelIDFT (specChannelMix W (channelDFT (realToComplexChannels v)))`. -/
@@ -674,9 +684,9 @@ theorem realToComplexChannels_specConvLayer {nout nin du : ℕ}
 def circularShiftIndex {du : ℕ} (s : ℕ) (x : Fin du) : Fin du :=
   ⟨(x.val + s) % du, Nat.mod_lt _ x.pos⟩
 theorem circularShiftIndex_def {du : ℕ} (s : ℕ) (x : Fin du) :
-    circularShiftIndex s x = ⟨(x.val + s) % du, Nat.mod_lt _ x.pos⟩ := rfl
+    circularShiftIndex s x = ⟨(x.val + s) % du, Nat.mod_lt _ x.pos⟩ := by rfl
 @[simp, grind =] theorem val_circularShiftIndex {du : ℕ} (s : ℕ) (x : Fin du) :
-    (circularShiftIndex s x).val = (x.val + s) % du := rfl
+    (circularShiftIndex s x).val = (x.val + s) % du := by rfl
 
 private def circularShiftPerm {du : ℕ} (s : ℕ) : Equiv.Perm (Fin du) where
   toFun := circularShiftIndex s
@@ -698,12 +708,12 @@ private def circularShiftPerm {du : ℕ} (s : ℕ) : Equiv.Perm (Fin du) where
 def spatialCircularShift {α : Type*} {du : ℕ} (s : ℕ) (f : Fin du → α) : Fin du → α :=
   fun x ↦ f (circularShiftIndex s x)
 theorem spatialCircularShift_def {α : Type*} {du : ℕ} (s : ℕ) (f : Fin du → α) :
-    spatialCircularShift s f = fun x ↦ f (circularShiftIndex s x) := rfl
+    spatialCircularShift s f = fun x ↦ f (circularShiftIndex s x) := by rfl
 @[simp, grind =] theorem spatialCircularShift_apply {α : Type*} {du : ℕ} (s : ℕ) (f : Fin du → α)
-    (x : Fin du) : spatialCircularShift s f x = f (circularShiftIndex s x) := rfl
+    (x : Fin du) : spatialCircularShift s f x = f (circularShiftIndex s x) := by rfl
 
 private lemma circularShiftPerm_apply {du : ℕ} (s : ℕ) (x : Fin du) :
-    circularShiftPerm s x = circularShiftIndex s x := rfl
+    circularShiftPerm s x = circularShiftIndex s x := by rfl
 
 /-- Discrete Fourier shift theorem: circularly shifting `f` by `s` multiplies mode `k` by
 `exp (2πi k s / du)`. -/

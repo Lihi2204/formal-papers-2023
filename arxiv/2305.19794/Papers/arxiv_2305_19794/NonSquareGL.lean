@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes Section 7.1 (labeled Section 9 in `DKSTP-2.tex`,
 lines 2506–2582 and Figure `Fig. 8.1` lines 2637–2660) of Daizhan Cheng, *From DK-STP to
-Non-square General Linear Algebras and General Linear Groups*, `arXiv:2305.19794v1`, under standard
+Non-square General Linear Algebras and General Linear Groups*, `arXiv:2305.19794v2`, under standard
 Lean axioms.
 
 ## Main declarations

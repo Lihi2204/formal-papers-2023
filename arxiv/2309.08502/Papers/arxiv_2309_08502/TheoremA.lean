@@ -21,7 +21,7 @@ $\mathbb{Z}[X]$ for the polynomial family
 $$
 f_m(z) = z^m - z^{m-1} - \dots - z - 1 \qquad (m \ge 2)
 $$
-from Section 1 of Singh and Kumar (`arXiv:2309.08502v1`).
+from Section 1 of Singh and Kumar (`arXiv:2309.08502v2`).
 
 Using the telescoping identity $(z - 1) f_m(z) = z^{m+1} - 2 z^m + 1$, the strict Bernoulli
 inequality, and $2 m \le 2^m$, we show $f_m(2 - 2^{-(m-1)}) < 0 < f_m(2) = 1$, locating a real
@@ -57,7 +57,7 @@ in $\mathbb{Z}[X]$ via `Polynomial.Monic.irreducible_of_card_outer_roots_eq_one`
 
 ## Source correspondence
 
-- `arXiv:2309.08502v1` (`JSSK2023v4.tex`, Section 1, lines 104–133, Theorem A and its proof):
+- `arXiv:2309.08502v2` (`JSSK2023v4.tex`, Section 1, lines 104–133, Theorem A and its proof):
   `millerPoly`, `aeval_millerPoly_two_sub_inv_pow_lt_zero`,
   `exists_real_root_millerPoly_mem_Ioo`, `millerQuotient`,
   `map_millerPoly_eq_X_sub_C_mul_millerQuotient`, `enestromUpper_millerQuotient_eq_max`,

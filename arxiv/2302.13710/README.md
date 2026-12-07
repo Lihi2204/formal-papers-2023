@@ -1,5 +1,7 @@
 # Formalization of arXiv:2302.13710v1 — *Global Algorithms for Mean-Variance Optimization in Markov Decision Processes*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Li Xia and Shuai Ma, *Global Algorithms for Mean-Variance Optimization in Markov Decision Processes* ([arXiv:2302.13710v1](https://arxiv.org/abs/2302.13710); published in *Mathematics of Operations Research*, DOI: [10.1287/moor.2023.0176](https://doi.org/10.1287/moor.2023.0176))
 - **Source**: `Global_MV_MDP_v12.tex`
 - **Root module**: `Papers/arxiv_2302_13710.lean` (`Papers.arxiv_2302_13710`)

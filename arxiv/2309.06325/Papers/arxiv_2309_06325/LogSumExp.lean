@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,10 +29,10 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Order.Filter.AtTopBot.Field
 
 /-!
-# LogSumExp Smooth Min-Approximation Theory (`arXiv:2309.06325v1`)
+# LogSumExp Smooth Min-Approximation Theory (`arXiv:2309.06325v4`)
 
 Analytical properties of the normalized LogSumExp smooth minimum approximation from Section IV-A
-(Eq. (56)) of `arXiv:2309.06325v1` (*Distributed Precoding for Satellite-Terrestrial Integrated
+(Eq. (42)) of `arXiv:2309.06325v4` (*Distributed Precoding for Satellite-Terrestrial Integrated
 Networks Without Sharing CSIT: A Rate-Splitting Approach*, by Doseon Kim, Sungyoon Cho,
 Wonjae Shin, Jeonghun Park, and Dong Ku Kim) under standard Lean axioms, bridged to
 `Finset.logSumExp` and `Finset.softmax`.
@@ -51,24 +51,25 @@ Wonjae Shin, Jeonghun Park, and Dong Ku Kim) under standard Lean axioms, bridged
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.06325v1`):
-- Section IV-A, Eq. (56) (`\label{LSE}`, lines 649–654): `lseMin`, bounds, monotonicity, limits,
+In `main.tex` (`arXiv:2309.06325v4`):
+- Section IV-A, Eq. (42) (lines 894–899): `lseMin`, bounds, monotonicity, limits,
   and Fréchet derivative.
+- Section IV-C (line 994): prose remark discussing `μ` accuracy-convergence trade-off.
 
 ## Formalization Notes
 
-1. In Eq. (56) (`\label{LSE}`, line 653), the text states that setting large `μ` makes the
-   LogSumExp approximation tight; for `lseMin s μ x = -μ * log ((∑ i ∈ s, exp (-x i / μ)) / |s|)`
-   with `μ > 0`, `lseMin` converges to `s.inf' hs x` as `μ → 0⁺` (`tendsto_lseMin_zero`) and
-   increases monotonically toward the arithmetic mean as `μ → ∞` (`lseMin_monotone_mu`,
-   `tendsto_lseMin_atTop`, `counterexample_lseMin_gt_inf'`).
-2. In Eq. (56) (`\label{LSE}`, line 651) and Eq. (57) (`\label{opt_prob_leak}`, line 656), the
-   normalization factor uses `K^{sat} = |K_t^{int}| + K_s` while the terrestrial sum is written
-   over `j = 1, ..., K_t` rather than `j ∈ K_t^{int}`; when `K_t^{int} ⊂ K_t`, non-interfered
-   terrestrial users (`z_j = 0`, `Γ̄_{c,j} = 0`) drive the `μ → 0⁺` limit to `0` instead of the
-   positive common-stream minimum over `K_t^{int} ∪ K_s`
-   (`counterexample_lseMin_uninterfered_tu_sum`). Summing over the `K^{sat}` common-stream
-   decoders `K_t^{int} ⊕ K_s` restores exact convergence.
+1. In `arXiv:2309.06325v4`, Eq. (42) (line 899) correctly notes that small `μ` makes
+   the LogSumExp approximation tight, whereas Section IV-C prose (line 994) still states that large
+   `μ` better approximates the minimum; for
+   `lseMin s μ x = -μ * log ((∑ i ∈ s, exp (-x i / μ)) / |s|)` with `μ > 0`, `lseMin` converges to
+   `s.inf' hs x` as `μ → 0⁺` (`tendsto_lseMin_zero`) and increases monotonically toward the
+   arithmetic mean as `μ → ∞` (`lseMin_monotone_mu`, `tendsto_lseMin_atTop`,
+   `counterexample_lseMin_gt_inf'`).
+2. In Eq. (42) (line 896) and Eq. (43) (line 907),
+   `arXiv:2309.06325v4` sums over `j ∈ K_t^{int}` (consistent with
+   `K^{sat} = |K_t^{int}| + K_s`). `counterexample_lseMin_uninterfered_tu_sum` documents why summing
+   instead over all `j = 1, ..., K_t` when `K_t^{int} ⊂ K_t` drives the `μ → 0⁺` limit to `0`
+   instead of the positive common-stream minimum over `K_t^{int} ∪ K_s`.
 -/
 
 public section
@@ -457,8 +458,8 @@ theorem fderiv_lseMin_comp {ι E : Type*} [NormedAddCommGroup E] [NormedSpace �
       ∑ i ∈ s, lseWeight s μ (fun j ↦ f j x) i • f' i :=
   (hasFDerivAt_lseMin_comp hs hμ hf).fderiv
 
-/-- Explicit witness on `Fin 2` showing that normalized `lseMin` (Eq. (56)) strictly exceeds the
-minimum and strictly increases with `μ` (erratum on Eq. (56), line 653). -/
+/-- Explicit witness on `Fin 2` showing that normalized `lseMin` (Eq. (42)) strictly exceeds the
+minimum and strictly increases with `μ` (refuting Section IV-C prose at line 994). -/
 theorem counterexample_lseMin_gt_inf' :
     let s : Finset (Fin 2) := Finset.univ
     let x : Fin 2 → ℝ := fun i ↦ (i : ℝ)
@@ -473,10 +474,10 @@ theorem counterexample_lseMin_gt_inf' :
     (show (0 : ℝ) < 1 by norm_num) (show (1 : ℝ) < 2 by norm_num) x hnc
   exact ⟨lt_of_le_of_lt h_le h_mono, h_mono12⟩
 
-/-- Explicit witness (`K_s = 1`, `K_t = 2`, `K_t^{int} = {0}`, `K^{sat} = 2`) showing that
-summing over all `j = 1, ..., K_t` in Eq. (56) rather than `j ∈ K_t^{int}` (where non-interfered
-TU `1 ∉ K_t^{int}` has `z_1 = 0` and common rate `0`, while interfered TU `0` and SU `0` have
-common rate `1`) drives the `μ → 0⁺` limit to `0` instead of the true common-stream minimum `1`. -/
+/-- Explicit witness (`K_s = 1`, `K_t = 2`, `K_t^{int} = {0}`, `K^{sat} = 2`) showing why summing
+over all `j = 1, ..., K_t` instead of `j ∈ K_t^{int}` (as in `arXiv:2309.06325v4` Eq. (42), where
+non-interfered TU `1 ∉ K_t^{int}` has `z_1 = 0` and common rate `0`, while interfered TU `0` and SU
+`0` have common rate `1`) drives the `μ → 0⁺` limit to `0` instead of `1`. -/
 theorem counterexample_lseMin_uninterfered_tu_sum :
     let sSat : Finset (Fin 2 ⊕ Fin 1) := {Sum.inl 0, Sum.inr 0}
     let hsSat : sSat.Nonempty := ⟨Sum.inl 0, Finset.mem_insert_self _ _⟩

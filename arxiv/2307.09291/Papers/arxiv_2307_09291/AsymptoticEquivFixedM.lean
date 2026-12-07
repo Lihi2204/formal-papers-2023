@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Jin, Emmanuel J. Candès, "Model-free
    selective inference under covariate shift via weighted conformal p-values", arXiv:2307.09291
-   (v1), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Probability.StrongLaw
 
 Formalization of Section 3.3 Proposition 3.4(i) (`\label{prop:asymp_equiv}`,
 `sec3_method.tex:234-245`) and its proof in Appendix C.3 (`appendix.tex:1320-1403`) of Jin and
-Candès (`arXiv:2307.09291v1`), proved under standard Lean axioms:
+Candès (`arXiv:2307.09291v2`), proved under standard Lean axioms:
 
 1. **Deterministic finite-sample selection equivalence (`bh_eq_wcsAlg_of_score_sep`)**:
    whenever calibration scores have no ties with test threshold scores and each centered weighted

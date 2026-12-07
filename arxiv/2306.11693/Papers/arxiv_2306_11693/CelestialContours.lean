@@ -23,7 +23,7 @@ This module establishes the complex-analytic, residue-theoretic, and Euler--Beta
 foundations under standard Lean axioms for Celestial Conformal Field Theory soft currents and
 the deformed $\widetilde{W}_{1+\infty}$ symmetry algebra of Pavel Drozdov and Taro Kimura,
 *Structure of deformed $w_{1+\infty}$ symmetry and topological generalization in Celestial CFT*
-(`arXiv:2306.11693v4`).
+(`arXiv:2306.11693v2`).
 
 Every limit, derivative, contour integral, and factorial weight is modeled directly on Mathlib's
 `Filter.Tendsto`, `iteratedDeriv`, `circleIntegral`, `Polynomial.descPochhammer`, `Real.Gamma`,
@@ -77,30 +77,30 @@ and `MeasureTheory.integral`.
 
 ## Source correspondence
 
-* Section 2, `\eqref{soft-current}` and `\eqref{OO}` (`arXiv:2306.11693v4`): `conformalWeightH`,
+* Section 2, `\eqref{soft-current}` and `\eqref{OO}` (`arXiv:2306.11693v2`): `conformalWeightH`,
   `conformalWeightHBar`, `softCurrentAt`, `HasSoftCurrentPole`,
   `hasSoftCurrentPole_iff_tendsto_sub`, `hasSoftCurrentPole_of_simplePole`,
   `softCurrentAt_of_simplePole`, `hasSoftCurrentPole_nonempty`,
   `conformalWeightH_opeOut`, `conformalWeightHBar_opeOut`.
 * Section 2, `\eqref{mode-expansion}`,
-  `\eqref{eq:2Dcommutator}` (`arXiv:2306.11693v4`): `mhvModeExpansion`,
+  `\eqref{eq:2Dcommutator}` (`arXiv:2306.11693v2`): `mhvModeExpansion`,
   `contourResidue_mhvModeExpansion`, `twoDCommutatorZeroOuterZBar`,
   `contourResidue_zero_neg_zpow_mul_sub_pow`,
   `twoDCommutatorZeroOuterZBar_inv_sub_mul_sub_pow_mul_zpow`.
 * Section 3.1, `\eqref{lighttransform}`, `\eqref{w-current-def}`, `\eqref{w-mode-expansion}`,
-  `\eqref{w-fourier-mode-def}` (`arXiv:2306.11693v4`):
+  `\eqref{w-fourier-mode-def}` (`arXiv:2306.11693v2`):
   `one_sub_conformalWeightHBar_lightTransform`, `lightTransformBetaIntegral_eq`,
   `gamma_mul_lightTransformBetaIntegral`, `lightTransformNegRay_zpow_eq`,
   `gamma_mul_lightTransformNegRay_zpow_eq`.
 * Section 3.2, `\eqref{W-curr-commutator-2}`, `\eqref{theorem-integral-part}`,
   `\eqref{th-w-fourier-decomp}`, `\eqref{th-elementary-formula}`, `\eqref{th-w-derivative}`,
-  `\eqref{th-integral-over-w-bar}`, `\eqref{th-integral-over-z}` (`arXiv:2306.11693v4`):
+  `\eqref{th-integral-over-w-bar}`, `\eqref{th-integral-over-z}` (`arXiv:2306.11693v2`):
   `twoDCommutatorZero`, `twoDCommutatorRadial`, `iteratedDeriv_zpow`,
   `iteratedDeriv_inv_sub_left`, `contourResidue_zero_neg_zpow_mul_sub_neg_pow`,
   `contourResidue_zero_nonneg_zpow_mul_sub_neg_pow`, `contourResidue_wBar_zpow_mul_sub_neg_pow`,
   `contourResidue_zpow_zero`, `contourResidue_inv_sub`.
 * Section 4.2, `\label{th-brst-operator}` `(4.15)` and `\label{th-new-generators}`
-  `(4.18)`--`(4.19)` (`arXiv:2306.11693v4`): `contourResidue_sum_zpow`,
+  `(4.18)`--`(4.19)` (`arXiv:2306.11693v2`): `contourResidue_sum_zpow`,
   `iteratedDeriv_inv_sub_right`, `contourResidue_sub_zpow_neg_succ`,
   `contourResidue_inv_sub_pow_sub_add_one`, `contourResidue_mixedIteratedDeriv_div_sub`.
 

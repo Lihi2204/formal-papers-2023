@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Rossafi, Fakhr-dine Nhari, Abdeslam
    Touri, "Continuous generalized atomic subspaces for operators in Hilbert spaces",
-   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v1. Original paper copyright (c) 2023 the
+   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2306_03108.Preliminaries
 
 This module formalizes Definitions 1–3 and Theorem 4 of Mohamed Rossafi, Fakhr-dine Nhari, and
 Abdeslam Touri, *"Continuous generalized atomic subspaces for operators in Hilbert spaces"*
-(`arXiv:2306.03108v1`) under standard Lean axioms.
+(`arXiv:2306.03108v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ From `RMOH.tex` (Section 1, lines 176–231):
   `IsParsevalContinuousKGFusionFrame`, `gFusionAnalysisCLM`, `gFusionSynthesisCLM`,
   `inner_gFusionSynthesisCLM_mk_left`.
 - Definition 3 (lines 221–227): `gFusionFrameCLM`, `inner_gFusionFrameCLM_eq_integral`.
-- Theorem 4 (`\label{lem3}`, lines 228–230):
+- Theorem 4 (lines 228–230):
   `isContinuousKGFusionFrame_iff_exists_smul_comp_adjoint_le`.
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ From `RMOH.tex` (Section 1, lines 176–231):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology ContinuousLinearMap
 open scoped InnerProductSpace ENNReal NNReal ComplexConjugate
@@ -76,7 +76,7 @@ variable {𝕜 U Θ : Type*} [RCLike 𝕜] [NormedAddCommGroup U] [InnerProductS
 /-- A triple `(F, χ, v)` is an **`(e, μ)`-measurable $g$-fusion family** if every projection map
 `w ↦ π_{F(w)} f` is `μ`-a.e. strongly measurable and `weightedProjFamily F χ v` is `(e, μ)`-weakly
 measurable (`IsMeasurableGFamily`). -/
-def IsMeasurableGFusionFamily (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
+@[expose] def IsMeasurableGFusionFamily (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) : Prop :=
   (∀ f : U, AEStronglyMeasurable (fun w ↦ (F w : Submodule 𝕜 U).starProjection f) μ) ∧
     InnerProductSpace.IsMeasurableGFamily e μ (weightedProjFamily F χ v)
@@ -85,9 +85,10 @@ theorem isMeasurableGFusionFamily_def (e : ℕ → ∀ w : Θ, U_w w) (μ : Meas
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     IsMeasurableGFusionFamily e μ F χ v =
       ((∀ f : U, AEStronglyMeasurable (fun w ↦ (F w : Submodule 𝕜 U).starProjection f) μ) ∧
-        InnerProductSpace.IsMeasurableGFamily e μ (weightedProjFamily F χ v)) := rfl
+        InnerProductSpace.IsMeasurableGFamily e μ (weightedProjFamily F χ v)) := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isMeasurableGFusionFamily_iff :
     IsMeasurableGFusionFamily e μ F χ v ↔
       (∀ f : U, AEStronglyMeasurable (fun w ↦ (F w : Submodule 𝕜 U).starProjection f) μ) ∧
@@ -114,7 +115,7 @@ theorem IsMeasurableGFusionFamily.closureMap_of_isUnit {T : U →L[𝕜] U} (hT 
 
 /-- `(F, χ, v)` is a **continuous $g$-fusion Bessel family with bound `B`** if it is `(e, μ)`-
 measurable and `weightedProjFamily F χ v` is a continuous `B`-$g$-Bessel family. -/
-def IsContinuousGFusionBesselWithBound (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
+@[expose] def IsContinuousGFusionBesselWithBound (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) (B : ℝ) : Prop :=
   IsMeasurableGFusionFamily e μ F χ v ∧
     InnerProductSpace.IsContinuousGBesselWithBound μ (weightedProjFamily F χ v) B
@@ -123,9 +124,10 @@ theorem isContinuousGFusionBesselWithBound_def (e : ℕ → ∀ w : Θ, U_w w) (
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) (B : ℝ) :
     IsContinuousGFusionBesselWithBound e μ F χ v B =
       (IsMeasurableGFusionFamily e μ F χ v ∧
-        InnerProductSpace.IsContinuousGBesselWithBound μ (weightedProjFamily F χ v) B) := rfl
+        InnerProductSpace.IsContinuousGBesselWithBound μ (weightedProjFamily F χ v) B) := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isContinuousGFusionBesselWithBound_iff {B : ℝ} :
     IsContinuousGFusionBesselWithBound e μ F χ v B ↔
       IsMeasurableGFusionFamily e μ F χ v ∧
@@ -160,14 +162,15 @@ theorem IsContinuousGFusionBesselWithBound.mono {B B' : ℝ}
     IsContinuousGFusionBesselWithBound e μ F χ v B' := ⟨h.1, h.2.mono hBB'⟩
 
 /-- `(F, χ, v)` is a **continuous $g$-fusion Bessel family** if it admits some bound `B ≥ 0`. -/
-def IsContinuousGFusionBessel (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
+@[expose] def IsContinuousGFusionBessel (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) : Prop :=
   ∃ B, IsContinuousGFusionBesselWithBound e μ F χ v B
 
 theorem isContinuousGFusionBessel_def (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     IsContinuousGFusionBessel e μ F χ v =
-      ∃ B, IsContinuousGFusionBesselWithBound e μ F χ v B := rfl
+      ∃ B, IsContinuousGFusionBesselWithBound e μ F χ v B := by
+  rfl
 
 @[simp, grind =]
 theorem isContinuousGFusionBessel_iff :
@@ -195,7 +198,7 @@ theorem IsContinuousGFusionBessel.integrable
 /-- `(F, χ, v)` is a **continuous $g$-fusion frame with bounds `(A, B)`** if it is `(e, μ)`-
 measurable, `0 < A ≤ B`, and
 `A * ‖f‖ ^ 2 ≤ ∫ w, (v w) ^ 2 * ‖χ w (π_{F(w)} f)‖ ^ 2 ∂μ ≤ B * ‖f‖ ^ 2` for every `f : U`. -/
-def IsContinuousGFusionFrameWithBounds (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
+@[expose] def IsContinuousGFusionFrameWithBounds (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) (A B : ℝ) : Prop :=
   IsMeasurableGFusionFamily e μ F χ v ∧
     InnerProductSpace.IsContinuousGFrameWithBounds μ (weightedProjFamily F χ v) A B
@@ -204,9 +207,10 @@ theorem isContinuousGFusionFrameWithBounds_def (e : ℕ → ∀ w : Θ, U_w w) (
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) (A B : ℝ) :
     IsContinuousGFusionFrameWithBounds e μ F χ v A B =
       (IsMeasurableGFusionFamily e μ F χ v ∧
-        InnerProductSpace.IsContinuousGFrameWithBounds μ (weightedProjFamily F χ v) A B) := rfl
+        InnerProductSpace.IsContinuousGFrameWithBounds μ (weightedProjFamily F χ v) A B) := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isContinuousGFusionFrameWithBounds_iff {A B : ℝ} :
     IsContinuousGFusionFrameWithBounds e μ F χ v A B ↔
       IsMeasurableGFusionFamily e μ F χ v ∧
@@ -259,14 +263,15 @@ theorem IsContinuousGFusionFrameWithBounds.mono {A B A' B' : ℝ}
     IsContinuousGFusionFrameWithBounds e μ F χ v A' B' := ⟨h.1, h.2.mono hA' hAA' hBB'⟩
 
 /-- `(F, χ, v)` is a **continuous $g$-fusion frame** if it admits frame bounds `0 < A ≤ B`. -/
-def IsContinuousGFusionFrame (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
+@[expose] def IsContinuousGFusionFrame (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) : Prop :=
   ∃ A B, IsContinuousGFusionFrameWithBounds e μ F χ v A B
 
 theorem isContinuousGFusionFrame_def (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     IsContinuousGFusionFrame e μ F χ v =
-      ∃ A B, IsContinuousGFusionFrameWithBounds e μ F χ v A B := rfl
+      ∃ A B, IsContinuousGFusionFrameWithBounds e μ F χ v A B := by
+  rfl
 
 @[simp, grind =]
 theorem isContinuousGFusionFrame_iff :
@@ -300,7 +305,8 @@ def IsTightContinuousGFusionFrameWithBound (e : ℕ → ∀ w : Θ, U_w w) (μ :
 theorem isTightContinuousGFusionFrameWithBound_def (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) (A : ℝ) :
     IsTightContinuousGFusionFrameWithBound e μ F χ v A =
-      IsContinuousGFusionFrameWithBounds e μ F χ v A A := rfl
+      IsContinuousGFusionFrameWithBounds e μ F χ v A A := by
+  rfl
 
 @[simp, grind =]
 theorem isTightContinuousGFusionFrameWithBound_iff {A : ℝ} :
@@ -320,7 +326,8 @@ def IsTightContinuousGFusionFrame (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure 
 theorem isTightContinuousGFusionFrame_def (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     IsTightContinuousGFusionFrame e μ F χ v =
-      ∃ A, IsTightContinuousGFusionFrameWithBound e μ F χ v A := rfl
+      ∃ A, IsTightContinuousGFusionFrameWithBound e μ F χ v A := by
+  rfl
 
 @[simp, grind =]
 theorem isTightContinuousGFusionFrame_iff :
@@ -333,14 +340,15 @@ theorem IsTightContinuousGFusionFrame.isContinuousGFusionFrame
 
 /-- A **Parseval continuous $g$-fusion frame** is a continuous $g$-fusion frame with bounds
 `(1, 1)`. -/
-def IsParsevalContinuousGFusionFrame (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
+@[expose] def IsParsevalContinuousGFusionFrame (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) : Prop :=
   IsContinuousGFusionFrameWithBounds e μ F χ v 1 1
 
 theorem isParsevalContinuousGFusionFrame_def (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     IsParsevalContinuousGFusionFrame e μ F χ v =
-      IsContinuousGFusionFrameWithBounds e μ F χ v 1 1 := rfl
+      IsContinuousGFusionFrameWithBounds e μ F χ v 1 1 := by
+  rfl
 
 @[simp, grind =]
 theorem isParsevalContinuousGFusionFrame_iff :
@@ -372,7 +380,7 @@ theorem IsParsevalContinuousGFusionFrame.isContinuousGFusionFrame
 /-- Given `K : U →L[𝕜] U`, `(F, χ, v)` is a **continuous $K$-$g$-fusion frame with bounds `(A, B)`**
 if it is `(e, μ)`-measurable, `0 < A ≤ B`, and
 `A * ‖K.adjoint f‖ ^ 2 ≤ ∫ w, (v w) ^ 2 * ‖χ w (π_{F(w)} f)‖ ^ 2 ∂μ ≤ B * ‖f‖ ^ 2` for all `f`. -/
-def IsContinuousKGFusionFrameWithBounds (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
+@[expose] def IsContinuousKGFusionFrameWithBounds (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (K : U →L[𝕜] U) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w)
     (v : Θ → ℝ) (A B : ℝ) : Prop :=
   IsMeasurableGFusionFamily e μ F χ v ∧
@@ -383,9 +391,10 @@ theorem isContinuousKGFusionFrameWithBounds_def (e : ℕ → ∀ w : Θ, U_w w) 
     (v : Θ → ℝ) (A B : ℝ) :
     IsContinuousKGFusionFrameWithBounds e μ K F χ v A B =
       (IsMeasurableGFusionFamily e μ F χ v ∧
-        InnerProductSpace.IsContinuousLGFrameWithBounds μ K (weightedProjFamily F χ v) A B) := rfl
+        InnerProductSpace.IsContinuousLGFrameWithBounds μ K (weightedProjFamily F χ v) A B) := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isContinuousKGFusionFrameWithBounds_iff {K : U →L[𝕜] U} {A B : ℝ} :
     IsContinuousKGFusionFrameWithBounds e μ K F χ v A B ↔
       IsMeasurableGFusionFamily e μ F χ v ∧
@@ -432,7 +441,7 @@ theorem IsContinuousKGFusionFrameWithBounds.isContinuousGFusionBesselWithBound {
     IsContinuousGFusionBesselWithBound e μ F χ v B := ⟨h.1, h.2.isContinuousGBesselWithBound⟩
 
 /-- `(F, χ, v)` is a **continuous $K$-$g$-fusion frame** if it admits bounds `0 < A ≤ B`. -/
-def IsContinuousKGFusionFrame (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
+@[expose] def IsContinuousKGFusionFrame (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (K : U →L[𝕜] U) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w)
     (v : Θ → ℝ) : Prop :=
   ∃ A B, IsContinuousKGFusionFrameWithBounds e μ K F χ v A B
@@ -440,7 +449,8 @@ def IsContinuousKGFusionFrame (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
 theorem isContinuousKGFusionFrame_def (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (K : U →L[𝕜] U) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     IsContinuousKGFusionFrame e μ K F χ v =
-      ∃ A B, IsContinuousKGFusionFrameWithBounds e μ K F χ v A B := rfl
+      ∃ A B, IsContinuousKGFusionFrameWithBounds e μ K F χ v A B := by
+  rfl
 
 @[simp, grind =]
 theorem isContinuousKGFusionFrame_iff {K : U →L[𝕜] U} :
@@ -476,7 +486,8 @@ theorem isTightContinuousKGFusionFrameWithBound_def (e : ℕ → ∀ w : Θ, U_w
     (K : U →L[𝕜] U) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w)
     (v : Θ → ℝ) (A : ℝ) :
     IsTightContinuousKGFusionFrameWithBound e μ K F χ v A =
-      IsContinuousKGFusionFrameWithBounds e μ K F χ v A A := rfl
+      IsContinuousKGFusionFrameWithBounds e μ K F χ v A A := by
+  rfl
 
 @[simp, grind =]
 theorem isTightContinuousKGFusionFrameWithBound_iff {K : U →L[𝕜] U} {A : ℝ} :
@@ -493,7 +504,8 @@ def IsTightContinuousKGFusionFrame (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure
 theorem isTightContinuousKGFusionFrame_def (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (K : U →L[𝕜] U) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     IsTightContinuousKGFusionFrame e μ K F χ v =
-      ∃ A, IsTightContinuousKGFusionFrameWithBound e μ K F χ v A := rfl
+      ∃ A, IsTightContinuousKGFusionFrameWithBound e μ K F χ v A := by
+  rfl
 
 @[simp, grind =]
 theorem isTightContinuousKGFusionFrame_iff {K : U →L[𝕜] U} :
@@ -510,7 +522,8 @@ def IsParsevalContinuousKGFusionFrame (e : ℕ → ∀ w : Θ, U_w w) (μ : Meas
 theorem isParsevalContinuousKGFusionFrame_def (e : ℕ → ∀ w : Θ, U_w w) (μ : Measure Θ)
     (K : U →L[𝕜] U) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     IsParsevalContinuousKGFusionFrame e μ K F χ v =
-      IsContinuousKGFusionFrameWithBounds e μ K F χ v 1 1 := rfl
+      IsContinuousKGFusionFrameWithBounds e μ K F χ v 1 1 := by
+  rfl
 
 @[simp, grind =]
 theorem isParsevalContinuousKGFusionFrame_iff {K : U →L[𝕜] U} :
@@ -543,7 +556,7 @@ section AnalysisOnly
 
 /-- **Continuous $g$-fusion analysis operator**
 `T_χ^* : U →L[𝕜] InnerProductSpace.FiberDirectIntegralL2 he μ`. -/
-noncomputable def gFusionAnalysisCLM (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
+@[expose] noncomputable def gFusionAnalysisCLM (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
     (μ : Measure Θ) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w)
     (v : Θ → ℝ) : U →L[𝕜] InnerProductSpace.FiberDirectIntegralL2 he μ :=
   InnerProductSpace.contGAnalysisCLM he μ (weightedProjFamily F χ v)
@@ -551,7 +564,8 @@ noncomputable def gFusionAnalysisCLM (he : InnerProductSpace.IsMeasurableFiberSe
 theorem gFusionAnalysisCLM_def (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
     (μ : Measure Θ) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     gFusionAnalysisCLM he μ F χ v =
-      InnerProductSpace.contGAnalysisCLM he μ (weightedProjFamily F χ v) := rfl
+      InnerProductSpace.contGAnalysisCLM he μ (weightedProjFamily F χ v) := by
+  rfl
 
 variable {μ : Measure Θ} {F : Θ → ClosedSubmodule 𝕜 U} {χ : ∀ w : Θ, U →L[𝕜] U_w w} {v : Θ → ℝ}
 
@@ -562,8 +576,8 @@ theorem gFusionAnalysisCLM_apply (he : InnerProductSpace.IsMeasurableFiberSeq �
       InnerProductSpace.FiberDirectIntegralL2.mk he μ
         (fun w ↦ (v w : 𝕜) • χ w ((F w : Submodule 𝕜 U).starProjection f))
         (hbess.isMeasurableGFusionFamily.2.isSquareIntegrableFiberSection_apply
-          hbess.isContinuousGBessel f) :=
-  InnerProductSpace.contGAnalysisCLM_apply he
+          hbess.isContinuousGBessel f) := by
+  exact InnerProductSpace.contGAnalysisCLM_apply he
     hbess.isMeasurableGFusionFamily.2 hbess.isContinuousGBessel f
 
 /-- Squared direct-integral norm of `gFusionAnalysisCLM`. -/
@@ -582,8 +596,8 @@ theorem inner_gFusionAnalysisCLM_apply (he : InnerProductSpace.IsMeasurableFiber
     (f g : U) :
     ⟪gFusionAnalysisCLM he μ F χ v f, gFusionAnalysisCLM he μ G ξ s g⟫_𝕜 =
       ∫ w, ⟪(v w : 𝕜) • χ w ((F w : Submodule 𝕜 U).starProjection f),
-        (s w : 𝕜) • ξ w ((G w : Submodule 𝕜 U).starProjection g)⟫_𝕜 ∂μ :=
-  InnerProductSpace.inner_contGAnalysisCLM_apply he
+        (s w : 𝕜) • ξ w ((G w : Submodule 𝕜 U).starProjection g)⟫_𝕜 ∂μ := by
+  exact InnerProductSpace.inner_contGAnalysisCLM_apply he
     hχ.isMeasurableGFusionFamily.2 hχ.isContinuousGBessel
     hξ.isMeasurableGFusionFamily.2 hξ.isContinuousGBessel f g
 
@@ -600,7 +614,7 @@ variable [∀ w, CompleteSpace (U_w w)]
 
 /-- **Continuous $g$-fusion synthesis operator**
 `T_χ : InnerProductSpace.FiberDirectIntegralL2 he μ →L[𝕜] U`, defined as `(T_χ^*).adjoint`. -/
-noncomputable def gFusionSynthesisCLM (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
+@[expose] noncomputable def gFusionSynthesisCLM (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
     (μ : Measure Θ) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w)
     (v : Θ → ℝ) : InnerProductSpace.FiberDirectIntegralL2 he μ →L[𝕜] U :=
   InnerProductSpace.contGSynthesisCLM he μ (weightedProjFamily F χ v)
@@ -608,7 +622,8 @@ noncomputable def gFusionSynthesisCLM (he : InnerProductSpace.IsMeasurableFiberS
 theorem gFusionSynthesisCLM_def (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
     (μ : Measure Θ) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     gFusionSynthesisCLM he μ F χ v =
-      InnerProductSpace.contGSynthesisCLM he μ (weightedProjFamily F χ v) := rfl
+      InnerProductSpace.contGSynthesisCLM he μ (weightedProjFamily F χ v) := by
+  rfl
 
 @[simp]
 theorem adjoint_gFusionSynthesisCLM (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
@@ -619,11 +634,12 @@ theorem adjoint_gFusionSynthesisCLM (he : InnerProductSpace.IsMeasurableFiberSeq
 @[simp]
 theorem adjoint_gFusionAnalysisCLM (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
     (μ : Measure Θ) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
-    (gFusionAnalysisCLM he μ F χ v).adjoint = gFusionSynthesisCLM he μ F χ v := rfl
+    (gFusionAnalysisCLM he μ F χ v).adjoint = gFusionSynthesisCLM he μ F χ v := by
+  rfl
 
 /-- **Continuous $g$-fusion (and $K$-$g$-fusion) frame operator**
 `S_χ := T_χ ∘L T_χ^* : U →L[𝕜] U`. -/
-noncomputable def gFusionFrameCLM (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
+@[expose] noncomputable def gFusionFrameCLM (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
     (μ : Measure Θ) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w)
     (v : Θ → ℝ) : U →L[𝕜] U :=
   InnerProductSpace.contGFrameCLM he μ (weightedProjFamily F χ v)
@@ -631,18 +647,21 @@ noncomputable def gFusionFrameCLM (he : InnerProductSpace.IsMeasurableFiberSeq �
 theorem gFusionFrameCLM_def (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
     (μ : Measure Θ) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     gFusionFrameCLM he μ F χ v =
-      InnerProductSpace.contGFrameCLM he μ (weightedProjFamily F χ v) := rfl
+      InnerProductSpace.contGFrameCLM he μ (weightedProjFamily F χ v) := by
+  rfl
 
 theorem gFusionFrameCLM_eq_comp (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
     (μ : Measure Θ) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) :
     gFusionFrameCLM he μ F χ v =
-      gFusionSynthesisCLM he μ F χ v ∘L gFusionAnalysisCLM he μ F χ v := rfl
+      gFusionSynthesisCLM he μ F χ v ∘L gFusionAnalysisCLM he μ F χ v := by
+  rfl
 
 theorem gFusionFrameCLM_apply (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
     (μ : Measure Θ) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ)
     (f : U) :
     gFusionFrameCLM he μ F χ v f =
-      gFusionSynthesisCLM he μ F χ v (gFusionAnalysisCLM he μ F χ v f) := rfl
+      gFusionSynthesisCLM he μ F χ v (gFusionAnalysisCLM he μ F χ v f) := by
+  rfl
 
 theorem inner_gFusionFrameCLM_left (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
     (μ : Measure Θ) (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ)

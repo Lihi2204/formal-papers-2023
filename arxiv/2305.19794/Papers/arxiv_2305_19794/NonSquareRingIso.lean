@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daizhan Cheng, "From DK-STP to Non-square
-   General Linear Algebras and General Linear Groups", arXiv:2305.19794 (v1),
+   General Linear Algebras and General Linear Groups", arXiv:2305.19794 (v2),
    https://arxiv.org/abs/2305.19794. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2305_19794.NonSquareRingDefs
 # Automorphisms, Anti-Isomorphisms, and Transpose Non-Isomorphism of DK-STP Rings
 
 Formalizes Section 4.5 of Daizhan Cheng, *From DK-STP to Non-square General Linear Algebras and
-General Linear Groups*, `arXiv:2305.19794v1` (`DKSTP-2.tex`,
+General Linear Groups*, `arXiv:2305.19794v2` (`DKSTP-2.tex`,
 lines 1016–1122), under standard Lean axioms.
 
 ## Main declarations

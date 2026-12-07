@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liangxin Qian, Jun Zhao, "User Association
    and Resource Allocation in Large Language Model Based Mobile Edge Computing System over 6G
-   Wireless Communications", arXiv:2310.17872 (v1), https://arxiv.org/abs/2310.17872v1. Original
+   Wireless Communications", arXiv:2310.17872 (v3), https://arxiv.org/abs/2310.17872v3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 /-!
 # LLM-Empowered MEC System Model and Joint Optimization Problem Formulation
 
-This module formalizes Section II of `arXiv:2310.17872v1` (Qian and Zhao, 2023), defining the
+This module formalizes Section II of `arXiv:2310.17872v3` (Qian and Zhao, 2023), defining the
 wireless mobile edge computing (MEC) network parameters, decision variables, uplink/downlink
 Shannon transmission rates, four-stage collaborative adapter training latency and energy
 consumption, user service score, user service-cost ratio (SCR), and Dinkelbach's parameterized
@@ -62,7 +62,7 @@ optimization problem.
 
 - Section II, eq. (`\ref{trustvalue}`), Problem,
   and constraints (`\ref{x_constr1}`)–(`\ref{T_constr}`) in
-  `main.tex` (`arXiv:2310.17872v1`).
+  `main.tex` (`arXiv:2310.17872v3`).
 
 ## Source discrepancies
 
@@ -86,7 +86,7 @@ namespace Papers.arxiv_2310_17872
 /-! ### System Parameters and Decision Variables -/
 
 /-- Physical and weighting parameters of the `N`-user, `M`-server LLM-empowered MEC system
-(Section II of `arXiv:2310.17872v1`). -/
+(Section II of `arXiv:2310.17872v3`). -/
 @[ext]
 structure SystemParams (N M : ℕ) where
   /-- Noise power spectral density `σ^2`. -/

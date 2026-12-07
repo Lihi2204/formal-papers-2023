@@ -10,8 +10,8 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Optimization.Nonconvex.WeaklyConvex
 public import Papers.arxiv_2303_01515.ClarkeAndSmoothness
-public import Papers.arxiv_2303_01515.DescentAndCoercivity
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -606,14 +606,14 @@ include hMh hLh hMg hLg hh_diff hh_bd hh_lip hg_diff hg_bd hg_lip
 /-- Local Lipschitz gradient smoothness of `multimodalSmoothPart` on every closed ball
 `Metric.closedBall (0 : MultimodalState E) R` (`R ≥ 0`). -/
 theorem isLipschitzGradOn_multimodalSmoothPart_closedBall {R : ℝ} (hR : 0 ≤ R) :
-    TauCeti.IsLipschitzGradOn
+    PaperLib.Optimization.IsLipschitzGradOn
       (multimodalSmoothLipConst A₁ A₂ h gSyn γ Mh Lh Mg Lg R)
       (multimodalSmoothPart A₁ A₂ f₁ f₂ h gSyn γ)
       (multimodalSmoothGrad A₁ A₂ f₁ f₂ h gSyn γ)
       (Metric.closedBall (0 : MultimodalState E) R) := by
   have hres := multimodalSynthResidual_regularity hMh hLh hMg hLg
     hh_diff hh_bd hh_lip hg_diff hg_bd hg_lip
-  rw [TauCeti.isLipschitzGradOn_iff]
+  rw [PaperLib.Optimization.isLipschitzGradOn_iff]
   refine ⟨multimodalSmoothLipConst_nonneg A₁ A₂ h gSyn hMh hLh hMg hLg hR,
     fun X _ ↦ hasFDerivAt_multimodalSmoothPart (fun i j ↦ hh_diff i j (X i))
       (hg_diff (multimodalFeatMap h X)),
@@ -720,7 +720,7 @@ include hMh hLh hMg hLg hh_diff hh_bd hh_lip hg_diff hg_bd hg_lip
 `multimodalSmoothedLipConst`. -/
 theorem isLipschitzGradOn_multimodalSmoothedObjective_closedBall
     {ε R : ℝ} (hε : 0 < ε) (hR : 0 ≤ R) :
-    TauCeti.IsLipschitzGradOn
+    PaperLib.Optimization.IsLipschitzGradOn
       (multimodalSmoothedLipConst A₁ A₂ h gSyn γ Mh Lh Mg Lg ε R)
       (multimodalSmoothedObjective A₁ A₂ f₁ f₂ h gSyn γ ε)
       (multimodalSmoothedGrad A₁ A₂ f₁ f₂ h gSyn γ ε)
@@ -730,12 +730,13 @@ theorem isLipschitzGradOn_multimodalSmoothedObjective_closedBall
   obtain ⟨hfam_diff, hfam_bd, hfam_lip⟩ :=
     multimodalRegFamily_regularity hLh hh_diff hh_bd hh_lip
   have hr_glob := hasLipschitzGrad_smoothedGroupL21Reg hε hLh hMh hfam_diff hfam_lip hfam_bd
-  have hr_ball : TauCeti.IsLipschitzGradOn (3 * (m : ℝ) * (Lh + 2 * Mh ^ 2 / ε))
+  have hr_ball : PaperLib.Optimization.IsLipschitzGradOn (3 * (m : ℝ) * (Lh + 2 * Mh ^ 2 / ε))
       (smoothedGroupL21Reg (multimodalRegFamily h) ε)
       (smoothedRegGrad (multimodalRegFamily h) ε)
       (Metric.closedBall (0 : MultimodalState E) R) := by
-    have hr_univ := (TauCeti.isLipschitzGradOn_univ_iff_hasLipschitzGrad.mpr hr_glob).subset
-      (C' := Metric.closedBall 0 R) (Set.subset_univ _)
+    have hr_univ :=
+      (PaperLib.Optimization.isLipschitzGradOn_univ_iff_hasLipschitzGrad.mpr hr_glob).subset
+        (C' := Metric.closedBall 0 R) (Set.subset_univ _)
     simpa [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, mul_assoc] using hr_univ
   have hfun : multimodalSmoothedObjective A₁ A₂ f₁ f₂ h gSyn γ ε =
       multimodalSmoothPart A₁ A₂ f₁ f₂ h gSyn γ +

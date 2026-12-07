@@ -28,7 +28,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 # Hyperbolic Saddle-Center Linear Flow and Stacked Bridge Coordinates
 
 Defines the foundational 3D linear flow and surface parametrization for Examples 1–2 and
-Remarks 2–3 in Arathoon–Kvalheim (`arXiv:2306.15126v1`, `bridge.tex` lines 197–235):
+Remarks 2–3 in Arathoon–Kvalheim (`arXiv:2306.15126v2`, `bridge.tex` lines 197–235):
 
 1. **3D hyperbolic saddle-center linear system (`saddleCenterGen3`,
    `linearFlow_saddleCenterGen3`, `saddleCenter_firstIntegral`, `saddleCenter_fixed_iff`)**:

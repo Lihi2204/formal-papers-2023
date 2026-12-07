@@ -8,7 +8,15 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2303_15478.FloorGenerating
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Nat.Fib.Basic
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+
+import Papers.arxiv_2303_15478.FloorGenerating
 
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import PaperLib.NumberTheory.LucasLehmer.LucasNumber
@@ -56,7 +64,7 @@ Fibonacci-valued binomial-floor power series from Section 2 of Adegoke, Frontcza
 * `main.tex` (`arXiv:2303.15478v1`):
   * Section 2, Example 3, Remark 3 (lines 276–310).
   * Section 2, binomial-Fibonacci identities (lines 363–369).
-  * Section 2, `\label{eq.wn9acmr}` (lines 405–422).
+  * Section 2, Lemma 5 (Equation (14), lines 405–422).
 
 ## Formalization Notes
 
@@ -312,7 +320,7 @@ theorem real_tsum_neg_one_pow_mul_div_mul_pow_div_add {k : ℕ} (hk : 1 ≤ k) {
       (1 / (k : ℝ)) * Real.log (1 - (-1 : ℝ) ^ k * x ^ k) :=
   (real_hasSum_neg_one_pow_mul_div_mul_pow_div_add hk hx).tsum_eq
 
-/-! ### Logarithmic floor series (`\label{eq.vjyhfag}`, Example 3) -/
+/-! ### Logarithmic floor series (Lemma 3, Equations (5)–(6), and Example 3) -/
 
 /-- Logarithmic floor power series
 `∑_{n = 1}^∞ ⌊n / 2⌋ x^n / n = (1 / 4) log |(1 - x) / (1 + x)| + x / (2 (1 - x))` for `|x| < 1`

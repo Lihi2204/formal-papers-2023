@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2310.11519v1` (*On some counterparts of Rickart $*$-algebras*)
+# Formalization of `arXiv:2310.11519v4` (*On some counterparts of Rickart $*$-algebras*)
 
-Lean 4 formalization of Farhodjon Arzikulov and Utkirbek Khakimov, *"On some counterparts of Rickart $*$-algebras"* (`arXiv:2310.11519v1`; compiled source in `main.tex`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Farhodjon Arzikulov and Utkirbek Khakimov, *"On some counterparts of Rickart $*$-algebras"* (`arXiv:2310.11519v4`; compiled source in `main.tex`).
 
 ## Scope
 
 - **Namespace**: All declarations live strictly inside `namespace Papers.arxiv_2310_11519`.
-- **Formalization notes & Repairs**: Several statements in `arXiv:2310.11519v1` require side conditions or refinements under literal reading (grammatical ambiguity in Theorem 2.2 (source label `1.2`), missing Condition (B) in Lemma 2.4 (source label `1.41`), vacuous `N² ≠ {0}` in Lemma 2.4 / Theorem 2.5 (source label `1.4`) / Theorem 2.11 (source label `2`), heterogeneous `ℝ`/`ℂ`/`ℍ[ℝ]` Wedderburn blocks in real Theorem 2.10 (source label `2.7`), omitted non-split `S ≃ₐ[ℝ] ℂ` branch in real Theorem 2.11, `ℬ₂` typo in Remark 2.7, universal Condition (B) failures on concrete examples, and vacuity of `indecomposable` under universal Condition (B) in complex Theorem 2.11). See `## Formalization Notes` for all compiling counterexamples and amended formulations.
+- **Formalization notes & Repairs**: Several statements in `arXiv:2310.11519v4` require side conditions or refinements under literal reading (grammatical ambiguity in Theorem 2.2 (source label `1.2`), missing Condition (B) in Lemma 2.4 (source label `1.41`), vacuous `N² ≠ {0}` in Lemma 2.4 / Theorem 2.5 (source label `1.4`) / Theorem 2.11 (source label `2`), heterogeneous `ℝ`/`ℂ`/`ℍ[ℝ]` Wedderburn blocks in real Theorem 2.10 (source label `2.7`), omitted non-split `S ≃ₐ[ℝ] ℂ` branch in real Theorem 2.11, `ℬ₂` typo in Remark 2.7, universal Condition (B) failures on concrete examples, and vacuity of `indecomposable` under universal Condition (B) in complex Theorem 2.11). See `## Formalization Notes` for all compiling counterexamples and amended formulations.
 - **Source coverage**:
   - Core definitions (`innerQuadAnn`, `sqSet`, `cubeSet`, `peirceCorner`, Condition (A), universal and existential Condition (B), almost inner RJ-algebras);
   - Examples 1–4 (generalized to non-unital `NormSymAlg` as well as unital `SymAlg`, `2k × 2k` real matrix subalgebras, `TrivSqZeroExt F (Fin n → F)`, `MulOpposite` invariance) and Remark 2.7 on 4D decompositions (`𝒜₁ = ℬ₁ ⊕ ℬ₂`, `𝒜₂ = As₄¹⁹`, `𝒞₁`, `𝒞₂`);
@@ -32,7 +34,7 @@ Lean 4 formalization of Farhodjon Arzikulov and Utkirbek Khakimov, *"On some cou
 
 ## Formalization Notes
 
-The notes below record statements in `main.tex` (`arXiv:2310.11519v1`) that require side conditions or refinements when interpreted literally under the paper's standing assumptions, together with compiling Lean counterexamples and amended formulations. Compiled LaTeX theorem numbers are given alongside the source `.tex` label identifiers used in Lean declaration names.
+The notes below record statements in `main.tex` (`arXiv:2310.11519v4`) that require side conditions or refinements when interpreted literally under the paper's standing assumptions, together with compiling Lean counterexamples and amended formulations. Compiled LaTeX theorem numbers are given alongside the source `.tex` label identifiers used in Lean declaration names.
 
 ### 1. Theorem 2.2 (source label `1.2`; `main.tex` L181–208)
 
@@ -80,7 +82,7 @@ The notes below record statements in `main.tex` (`arXiv:2310.11519v1`) that requ
 - **Title**: *On some counterparts of Rickart $*$-algebras*
 - **Author(s)**: Farhodjon Arzikulov, Utkirbek Khakimov
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2310.11519 (`arXiv:2310.11519v1`); arXiv math.RA (2023)
+- **Source**: https://arxiv.org/abs/2310.11519 (`arXiv:2310.11519v4`); arXiv math.RA (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

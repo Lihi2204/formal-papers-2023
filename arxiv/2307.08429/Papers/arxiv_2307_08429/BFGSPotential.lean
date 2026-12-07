@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 Matrix-analytic foundations for the global and local superlinear convergence analysis of the
 multiobjective modified BFGS method of L. F. Prudente and D. R. Souza,
 *Global convergence of a BFGS-type algorithm for nonconvex multiobjective optimization problems*
-(`arXiv:2307.08429v1`), formalized under standard Lean axioms.
+(`arXiv:2307.08429v2`), formalized under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Extremes of regularly varying stochastic volatility fields
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Mads Stehr and Anders Rønn-Nielsen, *Extremes of regularly varying stochastic volatility fields*, `arXiv:2301.10113v1` (2023), https://arxiv.org/abs/2301.10113.

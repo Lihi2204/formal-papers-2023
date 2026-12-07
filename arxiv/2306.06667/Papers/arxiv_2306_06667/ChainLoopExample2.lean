@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Doron Gepner,
    "Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of
-   the same weighted projective space", arXiv:2306.06667 (v1), https://arxiv.org/abs/2306.06667v1,
+   the same weighted projective space", arXiv:2306.06667 (v2), https://arxiv.org/abs/2306.06667v2,
    DOI: https://doi.org/10.1016/j.nuclphysb.2023.116313. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ public import Papers.arxiv_2306_06667.OrbifoldKeyEquation
 /-!
 # Appendix Chain--Loop Example #105 in $\mathbb{P}_{28,13,21,62,1}$ ($d = 125$)
 
-Formalization of the Appendix of Belavin and Gepner (`arXiv:2306.06667v1`, `main.tex:680-788`),
+Formalization of the Appendix of Belavin and Gepner (`arXiv:2306.06667v2`, `main.tex:680-788`),
 connecting the chain polynomial $W_1^0$ and loop polynomial $W_2^0$ of degree $d = 125$ in
 $\mathbb{P}_{28,13,21,62,1}$ via the 29-parameter resonance transformation, ideal reduction modulo
 $(\partial_r W_2^0)$, exact solution in $\mathbb{Q}(\sqrt[3]{2}) \subset \mathbb{R} \subset

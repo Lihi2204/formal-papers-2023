@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han,
-   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v1),
+   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v2),
    https://arxiv.org/abs/2305.09318. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Local Channel Synthesis Lemma Conditioned on Side Information (Lemma 2)
 
 Proof of the local channel synthesis (soft-covering) lemma conditioned on a side-information
-sequence $w^n \in \mathcal{W}^n$ (Section III, Lemma 2 of Niu–Gündüz–Bai–Han, `arXiv:2305.09318v1`,
+sequence $w^n \in \mathcal{W}^n$ (Section III, Lemma 2 of Niu–Gündüz–Bai–Han, `arXiv:2305.09318v2`,
 adapting Corollary VII.6 of Cuff 2013), together with non-asymptotic $L^2$-variance and Chebyshev
 information-density tail bounds and the i.i.d. side-information averaged corollary used in the
 achievability proof of Section IV.

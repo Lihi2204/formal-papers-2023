@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven Clontz, "Non-Hausdorff $T_1$
-   Properties", arXiv:2312.08328 (v1), https://arxiv.org/abs/2312.08328. Original paper copyright
+   Properties", arXiv:2312.08328 (v2), https://arxiv.org/abs/2312.08328. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,9 +30,9 @@ import Mathlib.Topology.Order.Compact
 
 This module establishes the shared definitions, canonical carrier characterizations, and
 counterexample topological spaces for the Lean 4 formalization of Steven Clontz,
-*Non-Hausdorff $T_1$ Properties* (`arXiv:2312.08328v1`), proved under standard Lean axioms.
+*Non-Hausdorff $T_1$ Properties* (`arXiv:2312.08328v2`), proved under standard Lean axioms.
 
-Every general separation property studied in `arXiv:2312.08328v1` is stated directly on its
+Every general separation property studied in `arXiv:2312.08328v2` is stated directly on its
 canonical `Mathlib` or `PaperLib` typeclass (`T2Space`, `TopologicalSpace.K1HausdorffSpace`,
 `TopologicalSpace.KCSpace`, `UWeakHausdorffSpace` / `WeakHausdorffSpace`,
 `TopologicalSpace.UK2HausdorffSpace` / `TopologicalSpace.K2HausdorffSpace`,

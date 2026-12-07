@@ -1,5 +1,7 @@
 # Bergman Kernels of Monomial Polyhedra (`arXiv:2308.05834`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two minor omitted hypotheses observed while formalizing the compiled TeX
@@ -71,7 +73,7 @@ or any result in Section 5, where $\det B > 0$ (and hence $\det(\mathrm{adj}\, B
 - **Title**: *Bergman kernels of monomial polyhedra*
 - **Author(s)**: Debraj Chakrabarti, Isaac Cinzori, Ishani Gaidhane, Jonathan Gregory, Mary Wright
 - **Copyright**: Copyright © 2024 Debraj Chakrabarti, Isaac Cinzori, Ishani Gaidhane, Jonathan Gregory, Mary Wright (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.05834 (`arXiv:2308.05834`); DOI: https://doi.org/10.1016/j.jmaa.2023.127723; *Journal of Mathematical Analysis and Applications*
+- **Source**: https://arxiv.org/abs/2308.05834 (`arXiv:2308.05834v1`); DOI: https://doi.org/10.1016/j.jmaa.2023.127723; *Journal of Mathematical Analysis and Applications*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Zhang, Christof Schütte, "Understanding
    recent deep-learning techniques for identifying collective variables of molecular dynamics",
-   arXiv:2307.00365 (v1), https://arxiv.org/abs/2307.00365v1. Original paper copyright (c) 2023
+   arXiv:2307.00365 (v2), https://arxiv.org/abs/2307.00365v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 
 Formalization under standard Lean axioms of the overdamped Langevin diffusion generator, its
 invariant Gibbs probability distribution, whole-space integration by parts / Dirichlet energy, and
-the Bochner Hessian identity (`arXiv:2307.00365v1`, Section 2.1 and Appendix A):
+the Bochner Hessian identity (`arXiv:2307.00365v2`, Section 2.1 and Appendix A):
 
 1. **Invariant Gibbs distribution**: unnormalized Boltzmann–Gibbs weight `gibbsDensity`, partition
    function `gibbsPartition`, normalized density `normalizedGibbsDensity`, probability measure
@@ -80,7 +80,7 @@ the Bochner Hessian identity (`arXiv:2307.00365v1`, Section 2.1 and Appendix A):
 
 ## Source correspondence
 
-`draft.tex` (`arXiv:2307.00365v1`):
+`draft.tex` (`arXiv:2307.00365v2`):
 * Section 2.1:
   * Eq. (2): `gibbsDensity`, `gibbsPartition`, `normalizedGibbsDensity`,
     `gibbsMeasure`, `gibbsPartition_pos`, `isProbabilityMeasure_gibbsMeasure`,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yan Sun, Li Shen, Tiansheng Huang, Liang
    Ding, Dacheng Tao, "FedSpeed: Larger Local Interval, Less Communication Round, and Higher
-   Generalization Accuracy", arXiv:2302.10429 (v1), https://arxiv.org/abs/2302.10429v1. Original
+   Generalization Accuracy", arXiv:2302.10429 (v2), https://arxiv.org/abs/2302.10429v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 # Martingale-Difference Decomposition and Pure-Noise Variance Bounds
 
 Martingale-difference decomposition of FedSpeed perturbed local quasi-gradients and sharp
-pure-noise conditional and unconditional variance bounds (`≤ 3 σ_l^2`) from `arXiv:2302.10429v1`
+pure-noise conditional and unconditional variance bounds (`≤ 3 σ_l^2`) from `arXiv:2302.10429v2`
 (`text/convergence_analysis.tex` and `text/appendix.tex`). Verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 

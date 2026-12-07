@@ -1,10 +1,12 @@
-# Quantum Geometric Formulation of Brans-Dicke Theory for Bianchi I Spacetime (`arXiv:2309.01080v1`)
+# Quantum Geometric Formulation of Brans-Dicke Theory for Bianchi I Spacetime (`arXiv:2309.01080v3`)
 
-Formalization in Lean 4 of Sharma, Vicente, Graef, Ramos, and Wang, *"Quantum geometric formulation of Brans-Dicke theory for Bianchi I spacetime"*, `arXiv:2309.01080v1` (Phys. Rev. D 111, 043501, 2025).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Sharma, Vicente, Graef, Ramos, and Wang, *"Quantum geometric formulation of Brans-Dicke theory for Bianchi I spacetime"*, `arXiv:2309.01080v3` (Phys. Rev. D 111, 043501, 2025).
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified during the Lean 4 formalization of Sharma, Vicente, Graef, Ramos, and Wang, *"Quantum geometric formulation of Brans-Dicke theory for Bianchi I spacetime"*, `arXiv:2309.01080v1` (`BDT_v4.tex`), together with compiling Lean counterexamples and amended statements.
+The notes below record mathematical discrepancies identified during the Lean 4 formalization of Sharma, Vicente, Graef, Ramos, and Wang, *"Quantum geometric formulation of Brans-Dicke theory for Bianchi I spacetime"*, `arXiv:2309.01080v3` (`BDT_v4.tex`), together with compiling Lean counterexamples and amended statements.
 
 1. **Inverted differential time-gauge relation (`Eq. 3.18`, `BDT_v4.tex:587–589`)**
    * **Source statement**: Displays $d\tau \equiv N\,dt = \sqrt{p_1 p_2 p_3}\,dt$ alongside the convention that a dot denotes $\partial/\partial t$ and a prime denotes $\partial/\partial \tau$ (`BDT_v4.tex:585`).
@@ -46,7 +48,7 @@ The notes below record mathematical discrepancies identified during the Lean 4 f
 - **Title**: *Quantum geometric formulation of Brans-Dicke theory for Bianchi I spacetime*
 - **Author(s)**: Manabendra Sharma, Gustavo S. Vicente, Leila L. Graef, Rudnei O. Ramos, Anzhong Wang
 - **Copyright**: Copyright © 2023 Manabendra Sharma, Gustavo S. Vicente, Leila L. Graef, Rudnei O. Ramos, Anzhong Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.01080 (`arXiv:2309.01080v1`); DOI: https://doi.org/10.1103/PhysRevD.111.043501; arXiv gr-qc (2023)
+- **Source**: https://arxiv.org/abs/2309.01080 (`arXiv:2309.01080v3`); DOI: https://doi.org/10.1103/PhysRevD.111.043501; arXiv gr-qc (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

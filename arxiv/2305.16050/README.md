@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2305.16050v1`
+# Formalization of `arXiv:2305.16050v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *A functional-analysis derivation of the parquet equation* by Christian J. Eckhardt, Patrick Kappl, Anna Kauch, and Karsten Held.
 
@@ -7,18 +9,18 @@ Lean 4 formalization of *A functional-analysis derivation of the parquet equatio
 - **Title**: *A functional-analysis derivation of the parquet equation*
 - **Author(s)**: Christian J. Eckhardt, Patrick Kappl, Anna Kauch, Karsten Held
 - **Copyright**: Copyright © 2023 Christian J. Eckhardt, Patrick Kappl, Anna Kauch, Karsten Held (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.16050 (`arXiv:2305.16050v1`); DOI: https://doi.org/10.21468/SciPostPhys.15.5.203; SciPost Phys. 15, 203 (2023)
+- **Source**: https://arxiv.org/abs/2305.16050 (`arXiv:2305.16050v2`); DOI: https://doi.org/10.21468/SciPostPhys.15.5.203; SciPost Phys. 15, 203 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Verification Summary
 
-- **Original Language**: English (`Paper.tex`, `arXiv:2305.16050v1`).
+- **Original Language**: English (`Paper.tex`, `arXiv:2305.16050v2`).
 - **Axioms**: Every theorem in `Papers/arxiv_2305_16050/*.lean` resides strictly in `namespace Papers.arxiv_2305_16050` and is proved with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, external axiomatized theorems, or conjecture hypotheses.
 - **Canonical Carriers**: Uses `FieldSpace p := EuclideanSpace ℝ (Fin p)` for arbitrary finite quantum-number dimension `p : ℕ` (see [Formalization Notes](#formalization-notes)), `SymMat p := selfAdjoint.submodule ℝ (Matrix (Fin p) (Fin p) ℝ)`, and `ParamSpace p := FieldSpace p × SymMat p`, reusing `Mathlib`, `TauCeti` (symmetric-matrix measure/inverse/positive-definiteness, Gaussian density, determinant derivatives, joint implicit function theorem), and `PaperLib` (`halfLogDet` / `LogDet`, Isserlis–Wick contractions).
 - **Non-Mathematical Prose**: Section 5 (`Paper.tex:692–716`) consists solely of informal summary and future-outlook remarks and contains no formal theorems or derivations.
-- **Repaired Source Discrepancies**: Eight minor typographical, sign, symmetry-factor, and zero-source hypothesis discrepancies in `arXiv:2305.16050v1` are resolved with sharp repaired formulations and backed by genuine-carrier counterexamples and non-vacuity witnesses in [`Papers/arxiv_2305_16050/ErrataWitnesses.lean`](Papers/arxiv_2305_16050/ErrataWitnesses.lean) and [Formalization Notes](#formalization-notes).
+- **Repaired Source Discrepancies**: Eight minor typographical, sign, symmetry-factor, and zero-source hypothesis discrepancies in `arXiv:2305.16050v2` are resolved with sharp repaired formulations and backed by genuine-carrier counterexamples and non-vacuity witnesses in [`Papers/arxiv_2305_16050/ErrataWitnesses.lean`](Papers/arxiv_2305_16050/ErrataWitnesses.lean) and [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -72,7 +74,7 @@ This document records the finite-dimensional quantum-number domain convention an
 
 - **Title**: *A functional-analysis derivation of the parquet equation*
 - **Authors**: Christian J. Eckhardt, Patrick Kappl, Anna Kauch, Karsten Held
-- **Source**: `arXiv:2305.16050v1` (*SciPost Phys.* 15, 203 (2023), DOI `10.21468/SciPostPhys.15.5.203`, `Paper.tex`)
+- **Source**: `arXiv:2305.16050v2` (*SciPost Phys.* 15, 203 (2023), DOI `10.21468/SciPostPhys.15.5.203`, `Paper.tex`)
 
 Items 1–8 below each have both a genuine-carrier counterexample theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2305_16050/ErrataWitnesses.lean` and a sharp repaired formulation verified in `Papers/arxiv_2305_16050/`.
 

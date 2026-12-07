@@ -9,10 +9,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_06316.DedekindMultiplier
-public import Papers.arxiv_2304_06316.TwistedKloosterman
+public import Papers.arxiv_2304_06316.Defs
+
+import Papers.arxiv_2304_06316.DedekindMultiplier
+import Papers.arxiv_2304_06316.TwistedKloosterman
 
 import PaperLib.NumberTheory.SmoothNumbers.DivisorTotient
+import TauCeti.Data.ZMod.Count
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
@@ -20,10 +23,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 This module proves the discrete Fourier completion identity for incomplete congruence intervals on
 `(ZMod p)ˣ`, the harmonic logarithmic bound for incomplete exponential sums, the repaired
-incomplete Salié / Dedekind-twisted Kloosterman bounds modulo $p$ (`\label{bound}`,
-`\eqref{asym-form-1}`, `\eqref{asym-form-2}` of `main.tex`,
-`arXiv:2304.06316v1`), and the counterexample demonstrating why the literal `(24 n + k, p)` GCD
-factor in the paper fails, all under standard Lean axioms.
+incomplete Salié / Dedekind-twisted Kloosterman bounds modulo $p$ (Eqs. (3.1)–(3.2) of
+`main.tex`, `arXiv:2304.06316v1`), and the counterexample demonstrating why the literal
+`(24 n + k, p)` GCD factor in the paper fails, all under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,13 +39,13 @@ factor in the paper fails, all under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - Lemma `\label{bound}` (`L437–510`), `\eqref{asym-form-1}` and `\eqref{asym-form-2}`:
+  - Lemma 3.1 (`L437–510`), Eq. (3.1) and Eq. (3.2):
     `Papers.«arxiv-2304.06316».norm_incomplete_dedekindOmega_sum_le`,
     `Papers.«arxiv-2304.06316».norm_incomplete_sumB_kernel_le`.
 
 ## Formalization notes
 
-Lemma `\label{bound}` (`\eqref{asym-form-1}` and `\eqref{asym-form-2}`, `main.tex:444,451`) writes
+Lemma 3.1 (Eq. (3.1) and Eq. (3.2), `main.tex:444,451`) writes
 `(24 n + k, p)^{1/2}`; the true GCD factor is `Nat.gcd (24 * n - (k : ℤ)).natAbs p`
 (`(24 n - k, p)^{1/2}`). `Papers.«arxiv-2304.06316».not_salieSum_literal_add_k` constructs an
 explicit prime-modulus family refuting the `(24 n + k, p)^{1/2}` bound for `k = 2`, `ε = 1/4`.
@@ -674,7 +676,7 @@ theorem norm_incomplete_dedekindOmega_sum_shift_le {ε : ℝ} (hε : 0 < ε) :
     _ = C₁ * Real.sqrt (Nat.gcd (24 * n - (k : ℤ)).natAbs p) * (p : ℝ) ^ (1 / 2 + ε) := by
         dsimp only [C₁]; rw [← hp_rpow]; ring
 
-/-- **Repaired Lemma 3.1 (1) (`\label{bound}`, `\eqref{asym-form-1}`)**: for every `ε > 0`, there
+/-- **Repaired Lemma 3.1 (1) (Eq. (3.1))**: for every `ε > 0`, there
 exists `C₁ > 0` such that for all `k : ℕ`, `n m : ℤ`, `p ≥ 1`, and `D σ₁ σ₂ : ℤ`, the incomplete
 Dedekind-twisted Kloosterman sum satisfies the bound with the corrected GCD factor
 `Nat.gcd (24 * n - (k : ℤ)).natAbs p`. -/
@@ -1015,7 +1017,7 @@ private lemma sum_filter_modNegInv_kernel_eq {p cBar : ℕ} [NeZero cBar] (_hp :
   rw [Finset.sum_congr rfl hite, ← mul_sum, ← mul_sum, Finset.sum_comm]
   congr 2; exact Finset.sum_congr rfl fun r _ ↦ by rw [← mul_sum]
 
-/-- **Repaired shifted Lemma 3.1 (2) (`\eqref{asym-form-2}`)**: for every `ε > 0` and odd `c : ℕ`,
+/-- **Repaired shifted Lemma 3.1 (2) (Eq. (3.2))**: for every `ε > 0` and odd `c : ℕ`,
 there exists `C₂ > 0` (independent of `a`, `p`, `k`, `n`, `m`, `D`, `s`, `σ₁`, `σ₂`) bounding the
 incomplete `sumB`-kernel sum modulo `p` (`c ∣ p`) by `C₂ * √(gcd (24n - k) p) * p^(1/2 + ε)`. -/
 theorem norm_incomplete_sumB_kernel_shift_le {ε : ℝ} (hε : 0 < ε) {c : ℕ} (hc_odd : Odd c) :
@@ -1173,7 +1175,7 @@ theorem norm_incomplete_sumB_kernel_shift_le {ε : ℝ} (hε : 0 < ε) {c : ℕ}
         _ = C₂ * Real.sqrt (Nat.gcd (24 * n - (k : ℤ)).natAbs p) * (p : ℝ) ^ (1 / 2 + ε) := by
             dsimp only [C₂]; ring
 
-/-- **Repaired Lemma 3.1 (2) (`\label{bound}`, `\eqref{asym-form-2}`)**: for every `ε > 0` and odd
+/-- **Repaired Lemma 3.1 (2) (Eq. (3.2))**: for every `ε > 0` and odd
 `c : ℕ`, there exists `C₂ > 0` (independent of `a`, `p`, `k`, `n`, `m`, `D`, `σ₁`, `σ₂`) bounding
 the incomplete `sumB`-kernel sum modulo `p` (`c ∣ p`) with the corrected GCD factor
 `Nat.gcd (24 * n - (k : ℤ)).natAbs p`. -/
@@ -1194,7 +1196,7 @@ theorem norm_incomplete_sumB_kernel_le {ε : ℝ} (hε : 0 < ε) {c : ℕ} (hc_o
   refine ⟨C₂, hC₂, fun k a n m p hp hcp D σ₁ σ₂ ↦ ?_⟩
   simpa only [add_zero] using hbound k a n m p hp hcp D 0 σ₁ σ₂
 
-/-! ### 3. Counterexample to Literal `\eqref{asym-form-1}` with `(24 n + k, p)` -/
+/-! ### 3. Counterexample to Literal Eq. (3.1) with `(24 n + k, p)` -/
 
 private lemma mod_twelve_mul_odd_eq {a u : ℤ} (ha : 2 ∣ a) (hu : u % 2 = 1) :
     3 * a * u ≡ 3 * a [ZMOD (12 : ℤ)] := by
@@ -1381,7 +1383,7 @@ private lemma counterexample_norm_sum_eq {q : ℕ} (hq5 : 5 ≤ q) (hq_prime : N
     Complex.norm_natCast, hterm1_norm, mul_one, hflt, Nat.card_Ico, Nat.cast_sub (by omega),
     Nat.cast_one]
 
-/-- **Source erratum counterexample**: the literal bound of `\eqref{asym-form-1}` (`main.tex:444`)
+/-- **Source erratum counterexample**: the literal bound of Eq. (3.1) (`main.tex:444`)
 with `Nat.gcd (24 * n + (k : ℤ)).natAbs p` is false at fixed `k = 2` (`1 ≤ k ≤ 12`) and
 `ε = 1 / 4`, even allowing `C₁` to depend on `k`. For any prime `q ≥ 5` and `n = m` solving
 `24 n ≡ 2 (mod q)`, `gcd(24 n + 2, q) = gcd(4, q) = 1`, while every summand in `F` is equal to

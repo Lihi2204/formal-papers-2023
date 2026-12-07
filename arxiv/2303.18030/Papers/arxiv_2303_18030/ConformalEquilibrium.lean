@@ -18,14 +18,13 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 /-!
 # Conformal Mapping, Schwarz Velocity, and Conic Equilibrium Reduction
 
-Analytical properties of the unit-disc conformal map `Z(ζ)` (, Eq. (20)),
+Analytical properties of the unit-disc conformal map `Z(ζ)` (Eq. (20)),
 its boundary Schwarz function `S̃(ζ)` on `|ζ| = 1` (Eq. (21)), far-field asymptotics as `ζ → 0`
 (Eq. (3)), equivalence with the Case 1 complex velocity in the parametric `ζ`-plane (Eq. (23)),
-Routh's local Laurent expansion (, Eqs. (24)–(25)), desingularized vortex
-velocities `S_a, S_b` (Eqs. (26)–(27)), vortex circulations `Γ_a, Γ_b` (,
-, Eqs. (28)–(29)), reduction to the coupled conic system (,
-Eqs. (30)–(31), Appendix A ), and the canonical vertical shift fixing
-`z_a = -π - i` for inline and staggered vortex streets.
+Routh's local Laurent expansion (Eqs. (24)–(25)), desingularized vortex
+velocities `S_a, S_b` (Eqs. (26)–(27)), vortex circulations `Γ_a, Γ_b`
+(Eqs. (28)–(29)), reduction to the coupled conic system (Eqs. (30)–(31), Appendix A),
+and horizontal alignment / vertical shift properties for inline and staggered vortex streets.
 
 ## Main declarations
 
@@ -43,7 +42,7 @@ Eqs. (30)–(31), Appendix A ), and the canonical vertical shift fixing
   across the negative real axis near `1/a` and `1/b`.
 - `Papers.arxiv_2303_18030.tendsto_routh_expansion_a`,
   `Papers.arxiv_2303_18030.tendsto_routh_expansion_b`: Routh's local Laurent expansion
-  (, Eq. (25)) at `ζ = 1/a` and `ζ = 1/b`.
+  (Eq. (25)) at `ζ = 1/a` and `ζ = 1/b`.
 - `Papers.arxiv_2303_18030.tendsto_desingularizedVelA`,
   `Papers.arxiv_2303_18030.tendsto_desingularizedVelB`: desingularized regular velocity limits
   (Eqs. (26)–(27)) at `ζ = 1/a` and `ζ = 1/b`.
@@ -51,7 +50,7 @@ Eqs. (30)–(31), Appendix A ), and the canonical vertical shift fixing
   `Papers.arxiv_2303_18030.vortexCirculationA_im`,
   `Papers.arxiv_2303_18030.vortexCirculationB_residue`,
   `Papers.arxiv_2303_18030.vortexCirculationB_im`: residue identities and reality of the
-  vortex circulations (, , Eqs. (28)–(29)).
+  vortex circulations (Eqs. (28)–(29)).
 - `Papers.arxiv_2303_18030.desingularizedVelA_eq_zero_iff_equilibriumEqA`,
   `Papers.arxiv_2303_18030.desingularizedVelB_eq_zero_iff_equilibriumEqB`,
   `Papers.arxiv_2303_18030.equilibriumEqA_eq_I_mul_conicPoly1`,
@@ -61,14 +60,22 @@ Eqs. (30)–(31), Appendix A ), and the canonical vertical shift fixing
 - `Papers.arxiv_2303_18030.canonicalShift_re`,
   `Papers.arxiv_2303_18030.vortexPosA_canonicalShift`,
   `Papers.arxiv_2303_18030.vortexPosB_canonicalShift_inline_re`,
-  `Papers.arxiv_2303_18030.vortexPosB_canonicalShift_staggered_re`: properties of the canonical
-  vertical shift `d` fixing `z_a = -π - i` for inline and staggered streets.
+  `Papers.arxiv_2303_18030.vortexPosB_canonicalShift_staggered_re`,
+  `Papers.arxiv_2303_18030.vortexPos_inline_re_diff`,
+  `Papers.arxiv_2303_18030.vortexPos_staggered_re_diff`: properties of the canonical
+  vertical shift `d` fixing `z_a = -π - i` (`a < -1`) and horizontal alignment / half-period
+  offset across all `a b > 0` (inline) and `a b < 0` (staggered) admissible parameters.
 
 ## Source correspondence
 
 - `multiple_vortices_submitted.tex` (`arXiv:2303.18030v1`),
-  Section 4 (, Eqs. (20)–(31), , ,
-  , , ) and Appendix A.
+  Section 4 (Eqs. (20)–(31)) and Appendix A.
+
+## Formalization Notes
+
+- In `discComplexVelocity_split_a` (corresponding to `multiple_vortices_submitted.tex` line 628),
+  the final term carries `- B ζ / (1 - b ζ)` matching Eq. (23) (line 619) and `S_a` (line 645),
+  correcting the misprinted `+ B ζ / (1 - ζ b)` at line 628.
 -/
 
 public section
@@ -318,7 +325,8 @@ private lemma partial_fraction_pole (A a ζ : ℂ) (ha : a ≠ 0) (hζ : ζ ≠ 
   ring
 
 /-- Exact algebraic decomposition of `discComplexVelocity` isolating the simple pole at `ζ = 1/a`
-(Eq. (24)). -/
+(Eq. (24), `multiple_vortices_submitted.tex` line 628, with the final term `- B ζ / (1 - b ζ)`
+matching Eq. (23) and `S_a` rather than the misprinted `+ B ζ / (1 - ζ b)`). -/
 theorem discComplexVelocity_split_a (a b A B : ℝ) (ζ : ℂ) (ha : a ≠ 0) (hζ : ζ ≠ 1 / (a : ℂ)) :
     discComplexVelocity a b A B ζ =
       -(1 / 2 : ℂ) *
@@ -1120,41 +1128,33 @@ theorem canonicalShift_re (a b A B : ℝ) (ha : a < -1) :
   simp
 
 /-- With the canonical shift `d = canonicalShift a b A B`, the first vortex is fixed at
-`z_a = -π - i` for all `a < -1` (Section 4, p. 11). -/
-theorem vortexPosA_canonicalShift (a b A B : ℝ) (ha : a < -1) :
+`z_a = -π - i` for all `a < -1` with `a b ≠ 1` (Section 4, p. 11). -/
+theorem vortexPosA_canonicalShift (a b A B : ℝ) (ha : a < -1) (hab : a * b ≠ 1) :
     vortexPosA a b A B (canonicalShift a b A B) = -(Real.pi : ℂ) - Complex.I := by
   have ha0 : a ≠ 0 := by linarith
   have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha0
+  have ha2_r : 1 - a ^ 2 ≠ 0 := by nlinarith
+  have hab_r : 1 - a * b ≠ 0 := sub_ne_zero.mpr hab.symm
   rw [vortexPosA_apply, vortexConformalMap_apply, canonicalShift_apply]
   have htermA : (A : ℂ) / (1 / (a : ℂ) - (a : ℂ)) = (A : ℂ) * (a : ℂ) / (1 - (a : ℂ) ^ 2) := by
-    by_cases h1 : 1 - (a : ℂ) ^ 2 = 0
-    · have h0 : 1 / (a : ℂ) - (a : ℂ) = 0 := by
-        calc
-          1 / (a : ℂ) - (a : ℂ) = (1 - (a : ℂ) ^ 2) / (a : ℂ) := by field_simp [ha']
-          _ = 0 := by rw [h1, zero_div]
-      rw [h1, h0, div_zero, div_zero]
-    · have h0 : 1 / (a : ℂ) - (a : ℂ) ≠ 0 := by
-        intro h2
-        apply h1
-        calc
-          (1 : ℂ) - (a : ℂ) ^ 2 = (1 / (a : ℂ) - (a : ℂ)) * (a : ℂ) := by field_simp [ha']
-          _ = 0 := by rw [h2, zero_mul]
-      field_simp [ha', h1, h0]
+    have h1 : 1 - (a : ℂ) ^ 2 ≠ 0 := by exact_mod_cast ha2_r
+    have h0 : 1 / (a : ℂ) - (a : ℂ) ≠ 0 := by
+      intro h2
+      apply h1
+      calc
+        (1 : ℂ) - (a : ℂ) ^ 2 = (1 / (a : ℂ) - (a : ℂ)) * (a : ℂ) := by field_simp [ha']
+        _ = 0 := by rw [h2, zero_mul]
+    field_simp [ha', h1, h0]
   have htermB :
       (B : ℂ) / (1 / (a : ℂ) - (b : ℂ)) = (B : ℂ) * (a : ℂ) / (1 - (a : ℂ) * (b : ℂ)) := by
-    by_cases h1 : 1 - (a : ℂ) * (b : ℂ) = 0
-    · have h0 : 1 / (a : ℂ) - (b : ℂ) = 0 := by
-        calc
-          1 / (a : ℂ) - (b : ℂ) = (1 - (a : ℂ) * (b : ℂ)) / (a : ℂ) := by field_simp [ha']
-          _ = 0 := by rw [h1, zero_div]
-      rw [h1, h0, div_zero, div_zero]
-    · have h0 : 1 / (a : ℂ) - (b : ℂ) ≠ 0 := by
-        intro h2
-        apply h1
-        calc
-          (1 : ℂ) - (a : ℂ) * (b : ℂ) = (1 / (a : ℂ) - (b : ℂ)) * (a : ℂ) := by field_simp [ha']
-          _ = 0 := by rw [h2, zero_mul]
-      field_simp [ha', h1, h0]
+    have h1 : 1 - (a : ℂ) * (b : ℂ) ≠ 0 := by exact_mod_cast hab_r
+    have h0 : 1 / (a : ℂ) - (b : ℂ) ≠ 0 := by
+      intro h2
+      apply h1
+      calc
+        (1 : ℂ) - (a : ℂ) * (b : ℂ) = (1 / (a : ℂ) - (b : ℂ)) * (a : ℂ) := by field_simp [ha']
+        _ = 0 := by rw [h2, zero_mul]
+    field_simp [ha', h1, h0]
   rw [htermA, htermB]
   ring
 
@@ -1205,5 +1205,69 @@ theorem vortexPosB_canonicalShift_staggered_re (a b A B : ℝ) (hstag : IsStagge
     simp [one_div]
   rw [← hreal, add_re, I_mul_ofReal_re, canonicalShift_re a b A B ha]
   simp
+
+private lemma vortexPos_sub_vortexPos_re (a b A B : ℝ) (d : ℂ) :
+    (vortexPosB a b A B d - vortexPosA a b A B d).re =
+      (Complex.log (1 / (a : ℂ))).im - (Complex.log (1 / (b : ℂ))).im := by
+  rw [vortexPosB_apply, vortexPosA_apply, vortexConformalMap_apply, vortexConformalMap_apply]
+  have hreal :
+      (((A / (1 / b - a) + B / (1 / b - b) - A / (1 / a - a) - B / (1 / a - b) : ℝ) : ℂ)) =
+        (A : ℂ) / (1 / (b : ℂ) - (a : ℂ)) + (B : ℂ) / (1 / (b : ℂ) - (b : ℂ)) -
+          (A : ℂ) / (1 / (a : ℂ) - (a : ℂ)) - (B : ℂ) / (1 / (a : ℂ) - (b : ℂ)) := by
+    push_cast
+    simp [one_div]
+  have hdiff :
+      Complex.I *
+            (Complex.log (1 / (b : ℂ)) + (A : ℂ) / (1 / (b : ℂ) - (a : ℂ)) +
+              (B : ℂ) / (1 / (b : ℂ) - (b : ℂ))) +
+          d -
+        (Complex.I *
+            (Complex.log (1 / (a : ℂ)) + (A : ℂ) / (1 / (a : ℂ) - (a : ℂ)) +
+              (B : ℂ) / (1 / (a : ℂ) - (b : ℂ))) +
+          d) =
+      Complex.I * (Complex.log (1 / (b : ℂ)) - Complex.log (1 / (a : ℂ))) +
+        Complex.I *
+          (((A / (1 / b - a) + B / (1 / b - b) -
+              A / (1 / a - a) - B / (1 / a - b) : ℝ) : ℂ)) := by
+    rw [hreal]
+    ring
+  rw [hdiff, add_re, I_mul_ofReal_re, add_zero, Complex.I_mul]
+  simp
+
+private lemma log_one_div_im_of_pos {c : ℝ} (hc : 0 < c) :
+    (Complex.log (1 / (c : ℂ))).im = 0 := by
+  have h1c : 0 < 1 / c := one_div_pos.mpr hc
+  have hcast : 1 / (c : ℂ) = ((1 / c : ℝ) : ℂ) := by simp
+  rw [hcast, ← Complex.ofReal_log h1c.le]
+  simp
+
+private lemma log_one_div_im_of_neg {c : ℝ} (hc : c < 0) :
+    (Complex.log (1 / (c : ℂ))).im = Real.pi := by
+  rw [log_one_div_of_neg hc]
+  simp
+
+/-- For all admissible inline parameters `a * b > 0` (`|a|, |b| > 1`, `a ≠ b`, covering both
+`a, b < -1` and `a, b > 1`), the two vortices share the same horizontal coordinate:
+`Re(z_b - z_a) = 0` (Section 5, line 848). -/
+theorem vortexPos_inline_re_diff {a b : ℝ} (_hab : IsAdmissibleParams a b) (hpos : 0 < a * b)
+    (A B : ℝ) (d : ℂ) :
+    (vortexPosB a b A B d - vortexPosA a b A B d).re = 0 := by
+  rw [vortexPos_sub_vortexPos_re a b A B d]
+  rcases mul_pos_iff.mp hpos with ⟨ha_pos, hb_pos⟩ | ⟨ha_neg, hb_neg⟩
+  · rw [log_one_div_im_of_pos ha_pos, log_one_div_im_of_pos hb_pos, sub_self]
+  · rw [log_one_div_im_of_neg ha_neg, log_one_div_im_of_neg hb_neg, sub_self]
+
+/-- For all admissible staggered parameters `a * b < 0` (`|a|, |b| > 1`, covering both
+`a < -1 < 1 < b` and `b < -1 < 1 < a`), the two vortices are horizontally offset by half a
+period `π`: `|Re(z_b - z_a)| = π` (Section 5, line 848). -/
+theorem vortexPos_staggered_re_diff {a b : ℝ} (_hab : IsAdmissibleParams a b) (hneg : a * b < 0)
+    (A B : ℝ) (d : ℂ) :
+    |(vortexPosB a b A B d - vortexPosA a b A B d).re| = Real.pi := by
+  rw [vortexPos_sub_vortexPos_re a b A B d]
+  rcases mul_neg_iff.mp hneg with ⟨ha_pos, hb_neg⟩ | ⟨ha_neg, hb_pos⟩
+  · rw [log_one_div_im_of_pos ha_pos, log_one_div_im_of_neg hb_neg, zero_sub, abs_neg,
+      abs_of_pos Real.pi_pos]
+  · rw [log_one_div_im_of_neg ha_neg, log_one_div_im_of_pos hb_pos, sub_zero,
+      abs_of_pos Real.pi_pos]
 
 end Papers.arxiv_2303_18030

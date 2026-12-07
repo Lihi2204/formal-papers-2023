@@ -46,7 +46,7 @@ import Mathlib.Tactic.Ring
 This module formalizes under standard Lean axioms the geometric Vessiot and unstable-manifold
 treatment of scalar generalised Lane–Emden equations, coupled $d$-dimensional Lane–Emden systems,
 and the three-species $\mathrm{MnCu}$ catalyst combustion model developed in Section 3.1 and
-Section 3.2.2 of Seiler and Seiss (`arXiv:2301.01041v1`).
+Section 3.2.2 of Seiler and Seiss (`arXiv:2301.01041v2`).
 
 ## Main declarations
 
@@ -94,7 +94,7 @@ Section 3.2.2 of Seiler and Seiss (`arXiv:2301.01041v1`).
 
 ## Formalization Notes
 
-* In `arXiv:2301.01041v1`, Section 3.1, lines 408–411, the discussion of $u_1 \neq 0$ states that
+* In `arXiv:2301.01041v2`, Section 3.1, lines 408–411, the discussion of $u_1 \neq 0$ states that
   the projected vector field $Y$ then has no stationary point and that its unique trajectory
   through $\rho = (0, u_0, u_1)$ is $s \mapsto (0, u_0, u_1 + s)$. Because $Y$ is an autonomous
   vector field on $\mathcal{J}_1$ independent of the chosen initial value $u_1$, every point

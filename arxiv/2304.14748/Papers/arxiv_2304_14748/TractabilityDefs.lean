@@ -13,7 +13,8 @@ module
 
 public import PaperLib.Analysis.Fourier.WeightedRKHS
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Papers.arxiv_2304_14748.Defs
+
+import Papers.arxiv_2304_14748.Defs
 
 /-!
 # Periodic Smoothness Spaces and Tractability Notions
@@ -37,10 +38,10 @@ and exponents.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Section 2, Subsections 2.2–2.3):
+From `main.tex` (`arXiv:2304.14748v1`, Section 2, Subsections 2.2–2.3):
 * Subsection 2.2: `PeriodicSobolevSpace`, `norm_mFourier_apply`,
   `periodicEmbeddingInfty`, `periodicEmbeddingL2`.
-* Subsection 2.3 (`\label{2.11}`–`\label{2.15}`): `ErrorCriterion`, `criVal`, `infoComplexity`,
+* Subsection 2.3 (Eqs. (2.11)–(2.15)): `ErrorCriterion`, `criVal`, `infoComplexity`,
   `IsAlgSPT`, `algSPTExponent`, `IsAlgPT`, `IsAlgQPT`, `algQPTExponent`, `IsAlgUWT`, `IsAlgWT`,
   `IsAlgSTWT`, `IsExpSPT`, `expSPTExponent`, `IsExpPT`, `IsExpQPT`, `expQPTExponent`, `IsExpUWT`,
   `IsExpWT`, `IsExpSTWT`.
@@ -186,7 +187,8 @@ theorem err_infoComplexity_le {eErr : ℕ → ℝ} {star : ErrorCriterion} {e₀
     ∀ (d : ℕ) (ε : ℝ), 1 ≤ d → 0 < ε → ε < 1 → (nComp d ε : ℝ) ≤ C * ε⁻¹ ^ p
 
 /-- Exponent `ALG-p^⋆(Λ)` of `ALG-SPT` in `ℝ≥0∞`. -/
-@[expose] noncomputable def algSPTExponent (nComp : ℕ → ℝ → ℕ) : ℝ≥0∞ :=
+@[expose]
+noncomputable def algSPTExponent (nComp : ℕ → ℝ → ℕ) : ℝ≥0∞ :=
   ⨅ (p : ℝ≥0) (_ : ∃ C : ℝ, 0 < C ∧
     ∀ (d : ℕ) (ε : ℝ), 1 ≤ d → 0 < ε → ε < 1 → (nComp d ε : ℝ) ≤ C * ε⁻¹ ^ (p : ℝ)), (p : ℝ≥0∞)
 
@@ -205,7 +207,8 @@ theorem err_infoComplexity_le {eErr : ℕ → ℝ} {star : ErrorCriterion} {e₀
       (nComp d ε : ℝ) ≤ C * Real.exp (t * (1 + Real.log (d : ℝ)) * (1 + Real.log ε⁻¹))
 
 /-- Exponent `ALG-t^⋆(Λ)` of `ALG-QPT` in `ℝ≥0∞`. -/
-@[expose] noncomputable def algQPTExponent (nComp : ℕ → ℝ → ℕ) : ℝ≥0∞ :=
+@[expose]
+noncomputable def algQPTExponent (nComp : ℕ → ℝ → ℕ) : ℝ≥0∞ :=
   ⨅ (t : ℝ≥0) (_ : ∃ C : ℝ, 0 < C ∧
     ∀ (d : ℕ) (ε : ℝ), 1 ≤ d → 0 < ε → ε < 1 →
       (nComp d ε : ℝ) ≤ C * Real.exp ((t : ℝ) * (1 + Real.log (d : ℝ)) * (1 + Real.log ε⁻¹))),
@@ -234,7 +237,8 @@ theorem err_infoComplexity_le {eErr : ℕ → ℝ} {star : ErrorCriterion} {e₀
       (nComp d ε : ℝ) ≤ C * (Real.log ε⁻¹ + 1) ^ p
 
 /-- Exponent `EXP-p^⋆(Λ)` of `EXP-SPT` in `ℝ≥0∞`. -/
-@[expose] noncomputable def expSPTExponent (nComp : ℕ → ℝ → ℕ) : ℝ≥0∞ :=
+@[expose]
+noncomputable def expSPTExponent (nComp : ℕ → ℝ → ℕ) : ℝ≥0∞ :=
   ⨅ (p : ℝ≥0) (_ : ∃ C : ℝ, 0 < C ∧
     ∀ (d : ℕ) (ε : ℝ), 1 ≤ d → 0 < ε → ε < 1 →
       (nComp d ε : ℝ) ≤ C * (Real.log ε⁻¹ + 1) ^ (p : ℝ)), (p : ℝ≥0∞)
@@ -255,7 +259,8 @@ theorem err_infoComplexity_le {eErr : ℕ → ℝ} {star : ErrorCriterion} {e₀
         C * Real.exp (t * (1 + Real.log (d : ℝ)) * (1 + Real.log (Real.log ε⁻¹ + 1)))
 
 /-- Exponent `EXP-t^⋆(Λ)` of `EXP-QPT` in `ℝ≥0∞`. -/
-@[expose] noncomputable def expQPTExponent (nComp : ℕ → ℝ → ℕ) : ℝ≥0∞ :=
+@[expose]
+noncomputable def expQPTExponent (nComp : ℕ → ℝ → ℕ) : ℝ≥0∞ :=
   ⨅ (t : ℝ≥0) (_ : ∃ C : ℝ, 0 < C ∧
     ∀ (d : ℕ) (ε : ℝ), 1 ≤ d → 0 < ε → ε < 1 →
       (nComp d ε : ℝ) ≤

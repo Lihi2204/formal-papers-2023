@@ -74,7 +74,7 @@ Formalizes Section 2 ("The spaces", lines 155–178) of Klaas Pieter Hart,
   `SplitDoubleArrow.zeroDimensionalSpace_of_dense_compl`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_08491
 
@@ -83,7 +83,7 @@ open Filter Function OrderDual Set TopologicalSpace Topology
 /-! ### 1. Rational points in the open unit interval -/
 
 /-- The set $\mathbb{Q} \cap (0, 1)$ of rational points strictly inside `unitInterval`. -/
-def ratIooUnitInterval : Set unitInterval :=
+@[expose] def ratIooUnitInterval : Set unitInterval :=
   {x : unitInterval | x ≠ 0 ∧ x ≠ 1 ∧ ∃ q : ℚ, (q : ℝ) = (x : ℝ)}
 
 /-- Definitional formula for `ratIooUnitInterval`. -/
@@ -168,7 +168,7 @@ Alexandroff's double-arrow space obtained from
 $([0, 1] \times \{\mathrm{false}, \mathrm{true}\}) \setminus \{(0, \mathrm{false}),
 (1, \mathrm{true})\}$ by keeping only the lower copy `(x, false)` at points `x ∈ X \ {0, 1}`,
 ordered lexicographically and equipped with the order topology. -/
-def SplitDoubleArrow (X : Set unitInterval) : Type :=
+@[expose] def SplitDoubleArrow (X : Set unitInterval) : Type :=
   {p : unitInterval ×ₗ Bool //
     p ≠ toLex (0, false) ∧ p ≠ toLex (1, true) ∧
       ((ofLex p).1 ∈ X \ {0, 1} → (ofLex p).2 = false)}
@@ -180,17 +180,17 @@ section Coordinates
 variable {X : Set unitInterval}
 
 /-- First coordinate projection `SplitDoubleArrow X → unitInterval`. -/
-def fst (p : SplitDoubleArrow X) : unitInterval := (ofLex p.1).1
+@[expose] def fst (p : SplitDoubleArrow X) : unitInterval := (ofLex p.1).1
 /-- Definitional equation for `SplitDoubleArrow.fst`. -/
 theorem fst_def (p : SplitDoubleArrow X) : p.fst = (ofLex p.1).1 := rfl
 /-- Second coordinate projection `SplitDoubleArrow X → Bool`. -/
-def snd (p : SplitDoubleArrow X) : Bool := (ofLex p.1).2
+@[expose] def snd (p : SplitDoubleArrow X) : Bool := (ofLex p.1).2
 /-- Definitional equation for `SplitDoubleArrow.snd`. -/
 theorem snd_def (p : SplitDoubleArrow X) : p.snd = (ofLex p.1).2 := rfl
 
 /-- Construct a point of `SplitDoubleArrow X` from coordinates `x : unitInterval` and `b : Bool`
 satisfying the endpoint exclusions and the unsplit condition on `X \ {0, 1}`. -/
-def mk (x : unitInterval) (b : Bool) (h₀ : toLex (x, b) ≠ toLex (0, false))
+@[expose] def mk (x : unitInterval) (b : Bool) (h₀ : toLex (x, b) ≠ toLex (0, false))
     (h₁ : toLex (x, b) ≠ toLex (1, true)) (hX : x ∈ X \ {0, 1} → b = false) : SplitDoubleArrow X :=
   ⟨toLex (x, b), h₀, h₁, hX⟩
 /-- Definitional equation for `SplitDoubleArrow.mk`. -/
@@ -212,7 +212,7 @@ theorem mk_def (x : unitInterval) (b : Bool) (h₀ : toLex (x, b) ≠ toLex (0, 
 
 variable (X) in
 /-- The lower copy `(x, false)` in `SplitDoubleArrow X` for any `x ≠ 0`. -/
-def lower {x : unitInterval} (hx : x ≠ 0) : SplitDoubleArrow X :=
+@[expose] def lower {x : unitInterval} (hx : x ≠ 0) : SplitDoubleArrow X :=
   mk x false (fun h ↦ hx (congrArg (fun q ↦ (ofLex q).1) h))
     (fun h ↦ Bool.false_ne_true (congrArg (fun q ↦ (ofLex q).2) h)) (fun _ ↦ rfl)
 /-- Definitional equation for `SplitDoubleArrow.lower`. -/
@@ -224,7 +224,8 @@ theorem lower_def {x : unitInterval} (hx : x ≠ 0) : (lower X hx).1 = toLex (x,
 
 variable (X) in
 /-- The upper copy `(x, true)` in `SplitDoubleArrow X` for `x ≠ 1` with `x ∉ X \ {0, 1}`. -/
-def upper {x : unitInterval} (hx₁ : x ≠ 1) (hxX : x ∉ X \ {0, 1}) : SplitDoubleArrow X :=
+@[expose] def upper {x : unitInterval} (hx₁ : x ≠ 1) (hxX : x ∉ X \ {0, 1}) :
+    SplitDoubleArrow X :=
   mk x true (fun h ↦ Bool.false_ne_true.symm (congrArg (fun q ↦ (ofLex q).2) h))
     (fun h ↦ hx₁ (congrArg (fun q ↦ (ofLex q).1) h)) (fun h ↦ (hxX h).elim)
 /-- Definitional equation for `SplitDoubleArrow.upper`. -/
@@ -450,10 +451,10 @@ def ratLowerSet (X : Set unitInterval) : Set (SplitDoubleArrow X) :=
   {p : SplitDoubleArrow X | p.fst ∈ ratIooUnitInterval ∧ p.snd = false}
 /-- Definitional formula for `SplitDoubleArrow.ratLowerSet`. -/
 theorem ratLowerSet_def (X : Set unitInterval) :
-    ratLowerSet X = {p : SplitDoubleArrow X | p.fst ∈ ratIooUnitInterval ∧ p.snd = false} := rfl
+    ratLowerSet X = {p : SplitDoubleArrow X | p.fst ∈ ratIooUnitInterval ∧ p.snd = false} := by rfl
 /-- Membership characterization for `SplitDoubleArrow.ratLowerSet`. -/
 @[simp, grind =] theorem mem_ratLowerSet_iff {X : Set unitInterval} {p : SplitDoubleArrow X} :
-    p ∈ ratLowerSet X ↔ p.fst ∈ ratIooUnitInterval ∧ p.snd = false := Iff.rfl
+    p ∈ ratLowerSet X ↔ p.fst ∈ ratIooUnitInterval ∧ p.snd = false := by exact Iff.rfl
 /-- `SplitDoubleArrow.ratLowerSet X` is countable. -/
 theorem countable_ratLowerSet (X : Set unitInterval) : (ratLowerSet X).Countable :=
   (countable_preimage_fst countable_ratIooUnitInterval).mono fun _ hp ↦ hp.1

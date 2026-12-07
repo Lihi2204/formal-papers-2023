@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chin-Chia Michael Yeh, Yan Zheng, Menghai
    Pan, Huiyuan Chen, Zhongfang Zhuang, Junpeng Wang, Liang Wang, Wei Zhang, Jeff M. Phillips,
    Eamonn Keogh, "Sketching Multidimensional Time Series for Fast Discord Mining",
-   arXiv:2311.03393, https://arxiv.org/abs/2311.03393. Original paper copyright (c) 2023 the
+   arXiv:2311.03393v3, https://arxiv.org/abs/2311.03393. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,30 +32,30 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Lemma 1 (`lem:CS`, `main.tex:643-689`, summarized at `main.tex:415`) and the
 adversarial Count-Sketch Chebyshev analysis (`main.tex:417-419, 692-734`) of Yeh et al.
-(`arXiv:2311.03393`), directly reusing `Cslib.Probability.CountSketch`,
+(`arXiv:2311.03393v3`), directly reusing `Cslib.Probability.CountSketch`,
 `Cslib.Probability.IsTwoUniversal`, `Cslib.Probability.IsPairwiseIndependentHash`, and
 `Cslib.Probability.IsKWiseIndependentHash`.
 
 ## Main results
 
-* `Papers.«arxiv-2311.03393».lemma_cs_expectation`: unbiasedness `𝔼[s(j) R^{(h(j))}_i] = T^{(j)}_i`
+* `Papers.arxiv_2311_03393.lemma_cs_expectation`: unbiasedness `𝔼[s(j) R^{(h(j))}_i] = T^{(j)}_i`
   (Lemma 1 part 1, `main.tex:645`).
-* `Papers.«arxiv-2311.03393».lemma_cs_variance_le`,
-  `Papers.«arxiv-2311.03393».lemma_cs_variance_eq`,
-  `Papers.«arxiv-2311.03393».lemma_cs_variance_eq_of_pairwiseIndependentHash`:
+* `Papers.arxiv_2311_03393.lemma_cs_variance_le`,
+  `Papers.arxiv_2311_03393.lemma_cs_variance_eq`,
+  `Papers.arxiv_2311_03393.lemma_cs_variance_eq_of_pairwiseIndependentHash`:
   repaired variance `(1 / k) ∑_{j' ≠ j} (T^{(j')}_i)^2` derived in the proof of Lemma 1
   (`main.tex:687`), under Carter–Wegman 2-universality (`≤`) and exact collision probability `1/k`
   (`=`, `main.tex:636`).
-* `Papers.«arxiv-2311.03393».lemma_cs_literal_variance_counterexample`: disproof of the literal
+* `Papers.arxiv_2311_03393.lemma_cs_literal_variance_counterexample`: disproof of the literal
   unsquared statement `(1 / k) ∑_{j' ≠ j} T^{(j')}_i` printed at `main.tex:647`.
-* `Papers.«arxiv-2311.03393».lemma_cs_avg_variance_zNormalized`: exact time-averaged variance
+* `Papers.arxiv_2311_03393.lemma_cs_avg_variance_zNormalized`: exact time-averaged variance
   `(d - 1) / k` for `z`-normalized time series (`main.tex:692-695`).
-* `Papers.«arxiv-2311.03393».sketched_diff_sq_norm_expect_le`,
-  `Papers.«arxiv-2311.03393».sketched_diff_chebyshev_bound`,
-  `Papers.«arxiv-2311.03393».sketched_match_chebyshev_sqrt_d`,
-  `Papers.«arxiv-2311.03393».sketched_discord_preserved_prob`: sound Count-Sketch subsequence
+* `Papers.arxiv_2311_03393.sketched_diff_sq_norm_expect_le`,
+  `Papers.arxiv_2311_03393.sketched_diff_chebyshev_bound`,
+  `Papers.arxiv_2311_03393.sketched_match_chebyshev_sqrt_d`,
+  `Papers.arxiv_2311_03393.sketched_discord_preserved_prob`: sound Count-Sketch subsequence
   variance and Chebyshev/Markov concentration bounds (`main.tex:700-734`).
-* `Papers.«arxiv-2311.03393».adversarial_zNorm_literal_bound_counterexample`: counterexample
+* `Papers.arxiv_2311_03393.adversarial_zNorm_literal_bound_counterexample`: counterexample
   showing global `z`-normalization alone (without a pointwise/window energy bound) does not imply
   the literal probability bound at `main.tex:731`.
 -/

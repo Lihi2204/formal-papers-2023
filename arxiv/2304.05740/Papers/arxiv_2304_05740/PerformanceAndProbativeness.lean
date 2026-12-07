@@ -20,13 +20,13 @@ import TauCeti.Probability.Distributions.Uniform.Basic
 /-!
 # Performance and Probativeness Assurances of Possibility-Theoretic IMs
 
-Formalization of Section 3 (`S:ps`: `SS:perf` Performance and `SS:prob` Probativeness) of Cella
+Formalization of Section 3 (Sections 3.1 Performance and 3.2 Probativeness) of Cella
 and Martin, *Possibility-theoretic statistical inference offers performance and probativeness
 assurances* (`arXiv:2304.05740`):
 
 1. **Frequentist performance guarantees** (`cor1_typeI_error`, `imConfidenceSet`,
    `cor1_confidence_set`, `cor1_likelihoodIM`, `cor1_marginal_performance`):
-   - **Corollary 1(a) (`\label{cor1}`, Eq. `\label{eq:valid.up}`)**: rejecting $H$ iff
+   - **Corollary 1(a) (Eq. (7))**: rejecting $H$ iff
      $\overline{\Pi}_Y(H) \le \alpha$ controls Type I error at level $\alpha \in [0, 1]$:
      $\sup_{\Theta \in H} P_\Theta^{\mathrm{r}}\{\overline{\Pi}_Y(H) \le \alpha\} \le \alpha$.
    - **Corollary 1(b)**: $C_\alpha(Y) = \{\theta : \pi_Y(\theta) > \alpha\}$
@@ -41,10 +41,10 @@ assurances* (`arXiv:2304.05740`):
 2. **Probativeness and uniform post-selection validity** (`hypothesis_wise_necessity_bound`,
    `cor2_uniform_event_eq`, `cor2_uniform_validity_upper`, `cor2_uniform_validity_lower`,
    `cor2_probing_family`, `cor2_data_dependent_probing`, `cor2_likelihoodIM`):
-   - **Dual hypothesis-wise necessity bound** (Eq. `\label{eq:valid.lo}`):
+   - **Dual hypothesis-wise necessity bound** (Eq. (8)):
      $\sup_{\Theta \notin H} P_\Theta^{\mathrm{r}}\{\underline{\Pi}_Y(H) \ge 1 - \alpha\} \le
      \alpha$ for all $\alpha \in [0, 1]$ and $H \subseteq \mathbb{T}$.
-   - **Corollary 2 (`\label{cor2}`, Eq. `\label{eq:uniform}`)**: simultaneous uniform validity
+   - **Corollary 2 (Eq. (9))**: simultaneous uniform validity
      over all true hypotheses $H \ni \Theta$ and equivalently over all false hypotheses
      $H \not\ni \Theta$, extending to sub-hypothesis families $\{A_r\} \subseteq H^c$ and
      arbitrary data-dependent selection rules $H(Y) \subseteq \mathbb{T}$ (lines 432–435).
@@ -72,10 +72,10 @@ assurances* (`arXiv:2304.05740`):
 
 ## Source correspondence
 
-- `extended3.tex` Section 3: Corollary 1 `\label{cor1}` and `\label{eq:valid.up}` (lines 343–362),
+- `extended3.tex` Section 3: Corollary 1 and Eq. (7) (lines 343–362),
   feature marginalization inheritance (line 366), confidence distribution comparison (lines
-  368–370), probing and Dempster "don't know" gap (lines 396–401), `\label{eq:valid.lo}` (lines
-  407–410), Corollary 2 `\label{cor2}` and `\label{eq:uniform}` (lines 413–428), and union /
+  368–370), probing and Dempster "don't know" gap (lines 396–401), Eq. (8) (lines
+  407–410), Corollary 2 and Eq. (9) (lines 413–428), and union /
   sub-hypothesis probing / data-dependent selection guarantees (lines 430–435).
 
 ## Formalization Notes
@@ -110,7 +110,7 @@ section PerformanceProperties
 
 /-- Pointwise dominance $P_\theta^{\mathrm{r}}\{\overline{\Pi}_Y(H) \le \alpha\} \le
 P_\theta^{\mathrm{r}}\{\pi_Y(\theta) \le \alpha\}$ for $\theta \in H$ (first inequality of
-Eq. `\label{eq:valid.up}`, line 359). -/
+Eq. (7), line 359). -/
 lemma measureReal_imUpperPossibility_le_contour {Sample Param : Type*} [MeasurableSpace Sample]
     (P : Param → Measure Sample) [∀ θ, IsProbabilityMeasure (P θ)]
     {π : Sample → Param → ℝ} (hπ : ∀ y : Sample, IsBoundedContour (π y))
@@ -123,7 +123,7 @@ lemma measureReal_imUpperPossibility_le_contour {Sample Param : Type*} [Measurab
       exact ((hπ Y).le_possibilityMeasure hθ).trans hY
   exact measureReal_mono hsub
 
-/-- **Corollary 1(a) (`\label{cor1}`, Eq. `\label{eq:valid.up}`)**: for a strongly calibrated
+/-- **Corollary 1(a) (Eq. (7))**: for a strongly calibrated
 contour family $(\pi_y)$ under $(P_\theta)$, any hypothesis $H \subseteq \mathbb{T}$, and
 $\alpha \in [0, 1]$, the test rejecting $H$ iff $\overline{\Pi}_Y(H) \le \alpha$ has Type I error
 probability at most $\alpha$ both pointwise in $\Theta \in H$ and in supremum over $H$. -/
@@ -176,7 +176,7 @@ private lemma measureReal_compl_ge_of_measureReal_le {Ω : Type*} [MeasurableSpa
       _ ≤ P.real E + P.real Eᶜ := measureReal_union_le E Eᶜ
   linarith
 
-/-- **Corollary 1(b) (`\label{cor1}`, line 349)**: for a strongly calibrated contour family
+/-- **Corollary 1(b) (line 349)**: for a strongly calibrated contour family
 $(\pi_y)$ under $(P_\theta)$ and $\alpha \in [0, 1]$, the set $C_\alpha(Y) = \{\theta \mid
 \pi_Y(\theta) > \alpha\}$ has non-coverage probability at most $\alpha$ uniformly over $\Theta$
 and forms a $100(1 - \alpha)\%$ confidence region (`IsConfidenceRegion`). -/
@@ -434,7 +434,7 @@ lemma setOf_one_sub_le_imLowerPossibility_eq {Sample Param : Type*} (π : Sample
   ext Y
   simp only [mem_ofPred_eq, imLowerPossibility_eq_one_sub, sub_le_sub_iff_left]
 
-/-- **Dual Hypothesis-Wise Necessity Bound (Eq. `\label{eq:valid.lo}`, lines 407–410)**: for any
+/-- **Dual Hypothesis-Wise Necessity Bound (Eq. (8), lines 407–410)**: for any
 $H \subseteq \mathbb{T}$, $\theta \notin H$, and $\alpha \in [0, 1]$,
 $\sup_{\Theta \notin H} P_\Theta^{\mathrm{r}}\{\underline{\Pi}_Y(H) \ge 1 - \alpha\} \le \alpha$.
 -/
@@ -488,7 +488,7 @@ lemma setOf_exists_imUpperPossibility_le_eq_contour {Sample Param : Type*}
   simp_rw [imUpperPossibility_apply]
   exact setOf_exists_mem_and_possibilityMeasure_le (fun y ↦ (hπ y).bddAbove_range) θ α
 
-/-- **Corollary 2 (`\label{cor2}`, Eq. `\label{eq:uniform}`, lines 413–419)**: uniform validity of
+/-- **Corollary 2 (Eq. (9), lines 413–419)**: uniform validity of
 the upper possibility measure simultaneously over all true hypotheses $H \ni \Theta$:
 $$\sup_{\Theta \in \mathbb{T}} P_\Theta^{\mathrm{r}}\Bigl(\bigcup_{H \ni \Theta}
 \{\overline{\Pi}_Y(H) \le \alpha\}\Bigr) \le \alpha, \qquad \alpha \in [0, 1].$$ -/
@@ -506,7 +506,7 @@ theorem cor2_uniform_validity_upper {Sample Param : Type*} [MeasurableSpace Samp
     exact hcal.measureReal_le hα θ
   exact ⟨hpt, iSup_le_of_forall hα.1 hpt⟩
 
-/-- **Corollary 2 (`\label{cor2}`, line 421)**: equivalent uniform validity of the lower
+/-- **Corollary 2 (line 421)**: equivalent uniform validity of the lower
 possibility (necessity) measure simultaneously over all false hypotheses $H \not\ni \Theta$:
 $$\sup_{\Theta \in \mathbb{T}} P_\Theta^{\mathrm{r}}\Bigl(\bigcup_{H \not\ni \Theta}
 \{\underline{\Pi}_Y(H) \ge 1 - \alpha\}\Bigr) \le \alpha, \qquad \alpha \in [0, 1].$$ -/

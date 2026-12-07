@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lidija Stanovnik, Miha Moškon, Miha Mraz,
-   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v1),
+   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v2),
    https://arxiv.org/abs/2307.12593, DOI: https://doi.org/10.1007/s10623-023-01344-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 # Characterization of Maximal Non-Overlapping Codes in $\mathcal{M}_{q,n}$
 
 This module formalizes Theorem 3 (`\label{theorem:characterization}`, lines 433–493) of Stanovnik,
-Moškon, and Mraz (`arXiv:2307.12593v1`), proving that a code
+Moškon, and Mraz (`arXiv:2307.12593v2`), proving that a code
 $C = \bigcup_{i=1}^{n-1} (L_i R_{n-i}) \in \mathcal{M}_{q,n}$ is maximal iff the prefix/suffix
 extension conditions (i)–(iv) of `IsFimmelMaximalityCondition` hold.
 

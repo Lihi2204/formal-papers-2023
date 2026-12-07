@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong-fu Chou, "Early-Stopped Technique for
-   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v1),
+   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v4),
    https://arxiv.org/abs/2306.08533. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the finite-field multiplicative complexity bounds and complexity
 reduction ratios for early-stopped Berlekamp–Massey (BM) decoding of binary BCH codes from
 Hong-fu Chou, *Early-Stopped Technique for BCH Decoding Algorithm Under Tolerant Fault
-Probability* (`arXiv:2306.08533v1`), under standard Lean axioms.
+Probability* (`arXiv:2306.08533v4`), under standard Lean axioms.
 
 ## Main declarations
 

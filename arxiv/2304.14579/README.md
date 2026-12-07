@@ -1,5 +1,7 @@
 # Full Characterization of Color Degree Sequences in Complete Graphs Without Tricolored Triangles (`arXiv:2304.14579`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) of Anton Trygub's paper characterizing all color degree sequences arising from Gallai
 (rainbow-triangle-free) edge colorings of complete graphs $K_n$.

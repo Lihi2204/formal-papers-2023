@@ -253,7 +253,7 @@ penalty parameters `σ_k ≥ σ₀ > 0`, and nonnegative summable `{ε_k}`, the 
 is bounded and converges to an optimal solution of `(P)`, and the dual sequence `{X_D^k}` is bounded
 and converges to the unique optimal solution of `(D)`. -/
 theorem alm_global_convergence {σ₀ : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 ≤ lam₃)
-    (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅) (h₂₃ : 0 < lam₂ + lam₃) (h₄₅ : 0 < lam₄ + lam₅)
+    (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅)
     (hslater : HasDualSlaterCQ S D lam₁ lam₂ lam₃ lam₄ lam₅)
     {σ ε : ℕ → ℝ} (hσ₀ : 0 < σ₀) (hσ_ge : ∀ k, σ₀ ≤ σ k) (hε_nn : ∀ k, 0 ≤ ε k)
     (hε_sum : Summable ε) {X_P : ℕ → PrimalSpace p} {X_D : ℕ → DualSpace p}
@@ -267,7 +267,7 @@ theorem alm_global_convergence {σ₀ : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤
         Tendsto X_D atTop (𝓝 X_D_bar)) := by
   have hσ_pos : ∀ k, 0 < σ k := fun k ↦ hσ₀.trans_le (hσ_ge k)
   obtain ⟨Θ0, Z0, V0, Y0, Ω0, hkkt0⟩ :=
-    exists_isDhglKKT_of_hasDualSlaterCQ h₁ h₂ h₃ h₄ h₅ h₂₃ h₄₅ hslater
+    exists_isDhglKKT_of_hasDualSlaterCQ h₁ h₂ h₃ h₄ h₅ hslater
   obtain ⟨hP0_opt, hD0_opt, hsd0⟩ := isPrimalOptimal_and_isDualOptimal_of_isDhglKKT hkkt0
   set X_D_bar := mkDual Y0 Ω0 Y0 (symSumAdjCLM p Y0)
   have hΛ_ne : (MonotoneOperator.zeroSet (dhglSubdiffOp S D lam₁ lam₂ lam₃ lam₄ lam₅)).Nonempty :=
@@ -556,8 +556,8 @@ theorem alm_global_convergence {σ₀ : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤
 
 /-- **Theorem 2(i)** under the implementable stopping criterion `(A')`. -/
 theorem alm_global_convergence_of_stoppingA' {σ₀ : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂)
-    (h₃ : 0 ≤ lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅) (h₂₃ : 0 < lam₂ + lam₃)
-    (h₄₅ : 0 < lam₄ + lam₅) (hslater : HasDualSlaterCQ S D lam₁ lam₂ lam₃ lam₄ lam₅)
+    (h₃ : 0 ≤ lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅)
+    (hslater : HasDualSlaterCQ S D lam₁ lam₂ lam₃ lam₄ lam₅)
     {σ ε : ℕ → ℝ} (hσ₀ : 0 < σ₀) (hσ_ge : ∀ k, σ₀ ≤ σ k) (hε_nn : ∀ k, 0 ≤ ε k)
     (hε_sum : Summable ε) {X_P : ℕ → PrimalSpace p} {X_D : ℕ → DualSpace p}
     (hupd : ∀ k, X_P (k + 1) = almPrimalUpdate S (σ k) (X_P k) (X_D (k + 1)))
@@ -569,7 +569,7 @@ theorem alm_global_convergence_of_stoppingA' {σ₀ : ℝ} (h₁ : 0 ≤ lam₁)
       (∃ X_D_bar, IsDualOptimal S D lam₁ lam₂ lam₃ lam₄ lam₅ X_D_bar ∧
         (∀ X_D', IsDualOptimal S D lam₁ lam₂ lam₃ lam₄ lam₅ X_D' → X_D' = X_D_bar) ∧
         Tendsto X_D atTop (𝓝 X_D_bar)) :=
-  alm_global_convergence h₁ h₂ h₃ h₄ h₅ h₂₃ h₄₅ hslater hσ₀ hσ_ge hε_nn hε_sum hupd
+  alm_global_convergence h₁ h₂ h₃ h₄ h₅ hslater hσ₀ hσ_ge hε_nn hε_sum hupd
     fun k ↦ almStoppingA_of_almStoppingA' h₁ h₂ h₃ h₄ h₅ (hσ₀.trans_le (hσ_ge k)) (hA' k)
 
 /-- ALM linear/superlinear contraction factor
@@ -605,7 +605,7 @@ theorem tendsto_almContractionRate_atTop {κ : ℝ} {σ δ : ℕ → ℝ}
 `T_f(X_P)`) on `{X_P | dist(X_P, T_f⁻¹(0)) ≤ ρ}` and `dist(X_P^0, T_f⁻¹(0)) ≤ ρ - ∑ ε_k`, every
 iteration contracts by `almContractionRate κ (σ k) (δ k)`. -/
 theorem alm_superlinear_convergence {σ₀ ρ κ : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 ≤ lam₃)
-    (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅) (h₂₃ : 0 < lam₂ + lam₃) (h₄₅ : 0 < lam₄ + lam₅)
+    (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅)
     (hslater : HasDualSlaterCQ S D lam₁ lam₂ lam₃ lam₄ lam₅)
     {σ ε δ : ℕ → ℝ} (hσ₀ : 0 < σ₀) (hσ_ge : ∀ k, σ₀ ≤ σ k) (hε_nn : ∀ k, 0 ≤ ε k)
     (hε_sum : Summable ε) (hδ_nn : ∀ k, 0 ≤ δ k) (hδ_lt : ∀ k, δ k < 1) (hδ_sum : Summable δ)
@@ -635,7 +635,7 @@ theorem alm_superlinear_convergence {σ₀ ρ κ : ℝ} (h₁ : 0 ≤ lam₁) (h
       Tendsto (fun k ↦ almContractionRate κ (σ k) (δ k)) atTop (𝓝 0)) := by
   have hσ_pos : ∀ k, 0 < σ k := fun k ↦ hσ₀.trans_le (hσ_ge k)
   obtain ⟨Θ0, Z0, V0, _, _, hkkt0⟩ :=
-    exists_isDhglKKT_of_hasDualSlaterCQ h₁ h₂ h₃ h₄ h₅ h₂₃ h₄₅ hslater
+    exists_isDhglKKT_of_hasDualSlaterCQ h₁ h₂ h₃ h₄ h₅ hslater
   have hΛ_ne : (MonotoneOperator.zeroSet (dhglSubdiffOp S D lam₁ lam₂ lam₃ lam₄ lam₅)).Nonempty :=
     ⟨mkPrimal Θ0 Z0 V0,
       (mem_zeroSet_dhglSubdiffOp_iff _).mpr
@@ -670,8 +670,8 @@ theorem alm_superlinear_convergence {σ₀ ρ κ : ℝ} (h₁ : 0 ≤ lam₁) (h
 
 /-- **Theorem 2(ii)** under the implementable stopping criteria `(A')` and `(B')`. -/
 theorem alm_superlinear_convergence_of_stopping' {σ₀ ρ κ : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂)
-    (h₃ : 0 ≤ lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅) (h₂₃ : 0 < lam₂ + lam₃)
-    (h₄₅ : 0 < lam₄ + lam₅) (hslater : HasDualSlaterCQ S D lam₁ lam₂ lam₃ lam₄ lam₅)
+    (h₃ : 0 ≤ lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅)
+    (hslater : HasDualSlaterCQ S D lam₁ lam₂ lam₃ lam₄ lam₅)
     {σ ε δ : ℕ → ℝ} (hσ₀ : 0 < σ₀) (hσ_ge : ∀ k, σ₀ ≤ σ k) (hε_nn : ∀ k, 0 ≤ ε k)
     (hε_sum : Summable ε) (hδ_nn : ∀ k, 0 ≤ δ k) (hδ_lt : ∀ k, δ k < 1) (hδ_sum : Summable δ)
     (hκ : 0 < κ)
@@ -699,7 +699,7 @@ theorem alm_superlinear_convergence_of_stopping' {σ₀ ρ κ : ℝ} (h₁ : 0 �
         (𝓝 (κ / Real.sqrt (κ ^ 2 + σInf ^ 2)))) ∧
     (Tendsto σ atTop atTop →
       Tendsto (fun k ↦ almContractionRate κ (σ k) (δ k)) atTop (𝓝 0)) :=
-  alm_superlinear_convergence h₁ h₂ h₃ h₄ h₅ h₂₃ h₄₅ hslater hσ₀ hσ_ge hε_nn hε_sum hδ_nn hδ_lt
+  alm_superlinear_convergence h₁ h₂ h₃ h₄ h₅ hslater hσ₀ hσ_ge hε_nn hε_sum hδ_nn hδ_lt
     hδ_sum hκ herr hinit hupd
     (fun k ↦ almStoppingA_of_almStoppingA' h₁ h₂ h₃ h₄ h₅ (hσ₀.trans_le (hσ_ge k)) (hA' k))
     (fun k ↦ almStoppingB_of_almStoppingB' h₁ h₂ h₃ h₄ h₅ (hσ₀.trans_le (hσ_ge k)) (hB' k))

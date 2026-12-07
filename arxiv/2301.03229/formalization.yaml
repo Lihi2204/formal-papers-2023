@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2301.03229"
-  description: "Lean 4 formalization of \"On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for 2-dimensional Sinusoidal Model\" (arXiv:2301.03229v1)."
+  description: "Lean 4 formalization of \"On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for 2-dimensional Sinusoidal Model\" (arXiv:2301.03229v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,9 +24,9 @@ sources:
     url: "https://arxiv.org/abs/2301.03229"
     source_category: "arxiv"
     arxiv: "2301.03229"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-01-09"
-    updated_date: "2023-01-09"
+    updated_date: "2023-06-15"
 
 classification:
   arxiv:

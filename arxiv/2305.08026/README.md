@@ -1,4 +1,6 @@
-# Magnetic Fields with General Omnigenity (`arXiv:2305.08026v1`)
+# Magnetic Fields with General Omnigenity (`arXiv:2305.08026v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical model, coordinate transformations, exact omnigenity
 proofs, parameter-space dimension scaling, and confinement error metrics in *Magnetic Fields with
@@ -10,7 +12,7 @@ Kolemen.
 - **Title**: *Magnetic Fields with General Omnigenity*
 - **Author(s)**: Daniel W. Dudt, Alan G. Goodman, Rory Conlin, Dario Panici, Egemen Kolemen
 - **Copyright**: Copyright © 2023 Daniel W. Dudt, Alan G. Goodman, Rory Conlin, Dario Panici, Egemen Kolemen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.08026 (`arXiv:2305.08026v1`); DOI: https://doi.org/10.1017/S0022377824000151; Journal of Plasma Physics 90, no. 1 (2024): 905900120
+- **Source**: https://arxiv.org/abs/2305.08026 (`arXiv:2305.08026v3`); DOI: https://doi.org/10.1017/S0022377824000151; Journal of Plasma Physics 90, no. 1 (2024): 905900120
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,7 +22,7 @@ Kolemen.
 Formalizes all analytical definitions, coordinate systems, boundary-condition characterizations,
 exact omnigenity (bounce-distance invariance) derivations, single-valuedness amplitude criteria,
 parameter-space dimension and asymptotic scaling results, optimization residuals and confinement
-error metrics, and concrete OP/OH/OT target configurations from Sections 1–3 of `arXiv:2305.08026v1`.
+error metrics, and concrete OP/OH/OT target configurations from Sections 1–3 of `arXiv:2305.08026v3`.
 The numerical DESC/NEO/SIMPLE equilibrium optimizations, Table 1 metrics, and Figures 3–4
 simulation plots in Section 3 are empirical software runs and are outside the scope of deductive
 proof.

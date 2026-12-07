@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 N. S. Witte, "An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
-its Probabilistic Origins", arXiv:2306.10655v4, https://arxiv.org/abs/2306.10655. Original
+its Probabilistic Origins", arXiv:2306.10655v2, https://arxiv.org/abs/2306.10655. Original
 paper copyright (c) 2023 N. S. Witte, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -25,12 +25,12 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Real
 import TauCeti.RingTheory.Polynomial.Pochhammer
 
 /-!
-# Bounds, Generating Functions, and Recurrences for `tCoeff` (`arXiv:2306.10655v4`)
+# Bounds, Generating Functions, and Recurrences for `tCoeff` (`arXiv:2306.10655v2`)
 
 Formalization of the Section 4 generating functions, recurrence relations, and polylogarithm upper
 and lower bounds (`Proposition 4.3`) from N. S. Witte, *An Infinite Product of
 the Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Origins*
-(`2f1_products_v-4.tex`, `arXiv:2306.10655v4`):
+(`2f1_products_v-4.tex`, `arXiv:2306.10655v2`):
 
 1. Rising/falling Stirling identity and exact `α → ∞` limits of `tCoeff α γ n` and
    `tCoeff α (-γ) n`, plus counterexample to the Section 4 remark sign `(-1)^n` at `n = 1`.
@@ -64,7 +64,7 @@ the Incomplete Beta Function-type Hypergeometric Function and its Probabilistic 
 
 ## Source correspondence
 
-Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v4`):
+Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v2`):
 - Section 4 Remark (lines 1054--1062):
   `sum_stirlingSecond_mul_neg_one_pow_ascPochhammer`,
   `tendsto_tCoeff_atTop`, `tendsto_tCoeff_neg_atTop`, `not_tendsto_tCoeff_neg_one_atTop`.

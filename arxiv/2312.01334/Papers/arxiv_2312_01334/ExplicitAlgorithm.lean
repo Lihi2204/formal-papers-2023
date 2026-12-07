@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huanshui Zhang, Hongxia Wang, "Optimization
-   Methods Rooting in Optimal Control", arXiv:2312.01334v1, https://arxiv.org/abs/2312.01334v1.
+   Methods Rooting in Optimal Control", arXiv:2312.01334v3, https://arxiv.org/abs/2312.01334v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the linearized coupled recursion (Eqs. (7)–(8)), the
 decoupled explicit gain recursion (Eqs. (9)–(10)), Algorithm 1, the Newton
 limit $R = 0$ (Remark 4), and singular-Hessian well-posedness ($f^{(2)}(x) = 0$, Remark 9) from
-Section 3 of Zhang and Wang (`arXiv:2312.01334v1`).
+Section 3 of Zhang and Wang (`arXiv:2312.01334v3`).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Puneesh Deora, Rouzbeh Ghaderi, Hossein
    Taheri, Christos Thrampoulidis, "On the Optimization and Generalization of Multi-head
-   Attention", arXiv:2310.12680 (v1), https://arxiv.org/abs/2310.12680v1. Original paper copyright
+   Attention", arXiv:2310.12680 (v2), https://arxiv.org/abs/2310.12680v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Token-norm boundedness under the tokenized-mixture model, relevance-score formul
 bounds for $\mathbf{W}_\star$, repaired softmax saturation and counterexamples, single-head
 attention expressivity and margin $\gamma_{\mathrm{attn}}(\varepsilon)$ with a counterexample at
 $\Gamma_\varepsilon < 0$, multi-head target scaling impossibility, and the oracle linear baseline
-margin $\gamma_{\mathrm{lin}}$ for `arXiv:2310.12680v1`.
+margin $\gamma_{\mathrm{lin}}$ for `arXiv:2310.12680v2`.
 
 ## Main declarations
 

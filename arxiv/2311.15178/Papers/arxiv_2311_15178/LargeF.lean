@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruizhong Wei, "Combinatorial Analysis of
-   Coded Caching Schemes", arXiv:2311.15178 (v1), https://arxiv.org/abs/2311.15178. Original
+   Coded Caching Schemes", arXiv:2311.15178 (v2), https://arxiv.org/abs/2311.15178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -71,7 +71,7 @@ bounds, and exact determination of $s(F, 4, 3)$ for all $F \ge 4$.
 
 ## Source correspondence
 
-Corresponds to `optimal-4.tex` (`arXiv:2311.15178v1`), Section 4.2
+Corresponds to `optimal-4.tex` (`arXiv:2311.15178v2`), Section 4.2
 (`$s(F, K, Z)$ for large $F$`, lines 1312–1665):
 * Theorem 4.13 (`\label{t.largeF}`, lines 1344–1351):
   `Papers.arxiv_2311_15178.minPackets_choose_largeF`,
@@ -103,7 +103,7 @@ Corresponds to `optimal-4.tex` (`arXiv:2311.15178v1`), Section 4.2
 ## Formalization Notes
 
 * Lemma 4.14 (`\label{l.F4-9}`, line 1359 and case $F = 7$, lines 1372–1395 of
-  `arXiv:2311.15178v1`): the source paper states $s(7, 4, 3) = 8$ by claiming $a_3 \le 1$ in the
+  `arXiv:2311.15178v2`): the source paper states $s(7, 4, 3) = 8$ by claiming $a_3 \le 1$ in the
   case of two $3$-element rows sharing one symbol. In fact
   `Papers.arxiv_2311_15178.pda743OptGrid` shares symbol `1` across its two $3$-element rows while
   achieving $(a_1, a_2, a_3) = (0, 5, 2)$, giving a valid $7$-$\mathrm{PDA}(7, 4, 3)$; combined with

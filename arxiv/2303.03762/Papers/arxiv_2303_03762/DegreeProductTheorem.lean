@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michitaka Furuya, Shoichi Tsuchiya, "A New
-   Strategy for Finding Spanning Trees without Small Degree Stems", arXiv:2303.03762v2,
+   Strategy for Finding Spanning Trees without Small Degree Stems", arXiv:2303.03762v4,
    https://arxiv.org/abs/2303.03762, DOI: https://doi.org/10.37236/13074. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -58,7 +58,7 @@ and its `k = 2` homeomorphically irreducible spanning tree (HIST) specialization
 
 ## Source correspondence
 
-Corresponds to `arXiv:2303.03762v2` (`Part2_202412.tex`):
+Corresponds to `arXiv:2303.03762v4` (`Part2_202412.tex`):
 - `\label{thm4}` (lines 300–305): `exists_isSpanningStemFreeTree_of_degProdConst_mul_le_piTwo`.
 - `\label{sec-pf-thm4}` (lines 1115–1242): `\label{cond-4-1}`
   (`ncard_degProdLowDegSet_lt_of_minDegree_lt`), `\label{cond-4-Q1}`

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wolfdieter Lang, "Four Sequences of Length
-   28 and the Gregorian Calendar", arXiv:2311.13646 (v1), https://arxiv.org/abs/2311.13646.
+   28 and the Gregorian Calendar", arXiv:2311.13646 (v2), https://arxiv.org/abs/2311.13646.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.IntervalCases
 # Multiplicity Sequences `M(d, D)` and Toeplitz Reduction
 
 Formalizes Section 2 (first half), Table 1, and Table 2 of Wolfdieter Lang, *Four Sequences of
-Length 28 and the Gregorian Calendar* (`arXiv:2311.13646v1`): the annual weekday multiplicity
+Length 28 and the Gregorian Calendar* (`arXiv:2311.13646v2`): the annual weekday multiplicity
 `M(d, D)(y)` across a 400-year Gregorian cycle, the 400-year weekday occurrence totals (Table 1),
 and the `7 × 7` Toeplitz reduction `M(d, D) = M(d̄, D) = M(1, T_7(d̄, D))` for `1 ≤ d ≤ 28`
 (Table 2).

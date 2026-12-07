@@ -33,7 +33,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 Formalization of the general $(1,2)$-symplectic Beltrami/Trkalian reduction and the radial
 symplectic solution classes $\mathbb{X}_E$ and $\mathbb{X}_{NS}$ from Section 2 of Yongqian Han,
 *Symplectic Representation and Turbulent Global Solutions of Incompressible Navier-Stokes
-Equations in $\mathbb{R}^3$* (`arXiv:2311.18308v1`), under standard Lean axioms.
+Equations in $\mathbb{R}^3$* (`arXiv:2311.18308v2`), under standard Lean axioms.
 
 ## Main declarations
 

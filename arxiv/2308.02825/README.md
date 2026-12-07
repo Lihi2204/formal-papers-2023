@@ -1,7 +1,9 @@
 # Burning a Binary Tree and Its Generalization (`arXiv:2308.02825`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sandip Das, Sk Samim Islam, Ritam M Mitra, and Sanchita Paul, *Burning a
-binary tree and its generalization* (`arXiv:2308.02825v1`).
+binary tree and its generalization* (`arXiv:2308.02825v2`).
 
 All definitions, propositions, theorems, corollaries, and proofs are formalized on canonical
 `SimpleGraph` trees (`SimpleGraph.IsTree`) under standard Lean axioms (`propext`,
@@ -9,7 +11,7 @@ All definitions, propositions, theorems, corollaries, and proofs are formalized 
 
 ## Formalization Notes
 
-- **Proposition 1 (`main.tex:333-335`, `arXiv:2308.02825v1`)**: The
+- **Proposition 1 (`main.tex:333-335`, `arXiv:2308.02825v2`)**: The
   statement quantifies over "any positive integer $k$" ($k \ge 1$) and asserts the existence of a
   maximal non-perfect full binary tree (FBTNP) of order $3(2^k - 1) - 2k$ burnable in $k$ steps.
   At $k = 1$, $3(2^1 - 1) - 2(1) = 1$, and no FBTNP exists on $1$ vertex (nor can any FBTNP be
@@ -28,7 +30,7 @@ All definitions, propositions, theorems, corollaries, and proofs are formalized 
 - **Title**: *Burning a binary tree and its generalization*
 - **Author(s)**: Sandip Das, Sk Samim Islam, Ritam M Mitra, Sanchita Paul
 - **Copyright**: Copyright © 2023 Sandip Das, Sk Samim Islam, Ritam M Mitra, Sanchita Paul (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.02825 (`arXiv:2308.02825v1`); arXiv math.CO
+- **Source**: https://arxiv.org/abs/2308.02825 (`arXiv:2308.02825v2`); arXiv math.CO
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

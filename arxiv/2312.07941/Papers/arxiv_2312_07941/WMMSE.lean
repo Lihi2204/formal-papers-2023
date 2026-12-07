@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qian Zhang, Mingjie Shao, Qiang Li, Ju Liu,
    "An efficient algorithm for multiuser sum-rate maximization of large-scale active RIS-aided
-   MIMO system", arXiv:2312.07941 (v1), https://arxiv.org/abs/2312.07941. Public domain
+   MIMO system", arXiv:2312.07941 (v2), https://arxiv.org/abs/2312.07941. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ This module formalizes Section 3.1 ("Reformulation of the Objective Function", F
 Equation (4)) and the closed-form updates for the auxiliary variables `(u, ρ)` in Section 3.2
 (Equation (5), lines 183–198) of Qian Zhang, Mingjie Shao, Qiang Li, and Ju Liu, *"An efficient
 algorithm for multiuser sum-rate maximization of large-scale active RIS-aided MIMO system"*
-(`arXiv:2312.07941v1`).
+(`arXiv:2312.07941v2`).
 
 ## Main declarations
 

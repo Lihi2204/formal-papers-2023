@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dietmar Ferger, "On semi-continuity and
    continuity of the smallest and largest minimizing point of real convex functions with
-   applications in probability and statistics", arXiv:2306.08358 (v1),
-   https://arxiv.org/abs/2306.08358v1. Original paper copyright (c) 2023 the author(s), licensed
+   applications in probability and statistics", arXiv:2306.08358 (v2),
+   https://arxiv.org/abs/2306.08358v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -116,7 +116,7 @@ countable dense set, and distributional argmin theorems with and without minimiz
 
 ## Formalization Notes
 
-* **Section 3, Example `\label{disordertop}`, Properties 1 and 2 (`arXiv:2306.08358v1`,
+* **Section 3, Example `\label{disordertop}`, Properties 1 and 2 (`arXiv:2306.08358v2`,
   lines 665–669)**: Properties 1 and 2 write "If $Z_\alpha \le Z_\alpha^*$ a.s. for all
   $\alpha \ge \alpha_0 \in I$ or if $Z \ge Z^*$ a.s., then $Z_\alpha \xrightarrow{\mathcal{D}} Z$
   in $(\mathbb{R}, \mathcal{O}_>)$ entails $Z_\alpha^* \xrightarrow{\mathcal{D}} Z^*$ in

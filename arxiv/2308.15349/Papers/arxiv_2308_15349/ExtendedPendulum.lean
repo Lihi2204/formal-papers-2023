@@ -53,21 +53,20 @@ discrepancy counterexamples, and closed-form snapshot solvability (`extPendulumE
 ## Source correspondence
 
 - `Main_Elsarticle.tex` (`arXiv:2308.15349v1`, lines 844–1108):
-  `\label{pend_standard}`,
-  `\label{alpha_sol_pendulum}`.
+  Eqs. (31)–(47) (`Main_Elsarticle.tex:851-1069`).
 
 ## Formalization Notes
 
-- `\label{alpha_shift}` (`arXiv:2308.15349v1`, lines 1029–1033): $\boldsymbol{\alpha} \mapsto
+- Eq. (42) (`Main_Elsarticle.tex:1029-1033`): $\boldsymbol{\alpha} \mapsto
   \boldsymbol{\alpha} + k \nabla C(\mathbf{y})$ preserves $\mathbb{B}(\mathbf{y})
   \boldsymbol{\alpha}$ and $X_{H + k C}$, but not $\mathbf{T}_3 \circ \mathbf{T}_2 \circ
   \mathbf{T}_1$ (`extPendulumCompose_add_smul_grad_casimir_ne`).
-- `\label{y_12_intermediate}` (`arXiv:2308.15349v1`, line 1046): the third component after two
+- Eq. (44) (`Main_Elsarticle.tex:1046`): the third component after two
   substeps is $y_3 + 2(\alpha_1 y_2 - \alpha_2 y_1)\Delta t + (\alpha_1^2 + \alpha_2^2)\Delta t^2$
   (`extPendulumT2_T1_two_ne_printed`, `extPendulumT2_extPendulumT1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_15349
 
@@ -82,9 +81,9 @@ private lemma eq_vec2 {v : Fin 2 → ℝ} {a b : ℝ} (h0 : v 0 = a) (h1 : v 1 =
   funext <| forall_fin_two h0 h1
 private lemma eq_vec3 {v : Fin 3 → ℝ} {a b c : ℝ} (h0 : v 0 = a) (h1 : v 1 = b) (h2 : v 2 = c) :
     v = ![a, b, c] := funext <| forall_fin_three h0 h1 h2
-private lemma vec3_zero (a b c : ℝ) : (![a, b, c] : Fin 3 → ℝ) 0 = a := rfl
-private lemma vec3_one (a b c : ℝ) : (![a, b, c] : Fin 3 → ℝ) 1 = b := rfl
-private lemma vec3_two (a b c : ℝ) : (![a, b, c] : Fin 3 → ℝ) 2 = c := rfl
+private lemma vec3_zero (a b c : ℝ) : (![a, b, c] : Fin 3 → ℝ) 0 = a := by rfl
+private lemma vec3_one (a b c : ℝ) : (![a, b, c] : Fin 3 → ℝ) 1 = b := by rfl
+private lemma vec3_two (a b c : ℝ) : (![a, b, c] : Fin 3 → ℝ) 2 = c := by rfl
 
 private lemma partialDeriv_coord {n : ℕ} (i a : Fin n) (x : Fin n → ℝ) :
     partialDeriv i (fun y : Fin n → ℝ ↦ y a) x = if i = a then 1 else 0 := by
@@ -129,9 +128,9 @@ private lemma coordJacobianMatrix_mulVec {n : ℕ} (M : Matrix (Fin n) (Fin n) �
 /-- Standard planar pendulum Hamiltonian $H(p, q) = \frac{1}{2}p^2 - \cos q$ on `(p, q)`. -/
 noncomputable def stdPendulumHam (pq : Fin 2 → ℝ) : ℝ := (1 / 2) * (pq 0) ^ 2 - Real.cos (pq 1)
 theorem stdPendulumHam_def :
-    stdPendulumHam = fun pq : Fin 2 → ℝ ↦ (1 / 2) * (pq 0) ^ 2 - Real.cos (pq 1) := rfl
+    stdPendulumHam = fun pq : Fin 2 → ℝ ↦ (1 / 2) * (pq 0) ^ 2 - Real.cos (pq 1) := by rfl
 @[simp, grind =] theorem stdPendulumHam_apply (pq : Fin 2 → ℝ) :
-    stdPendulumHam pq = (1 / 2) * (pq 0) ^ 2 - Real.cos (pq 1) := rfl
+    stdPendulumHam pq = (1 / 2) * (pq 0) ^ 2 - Real.cos (pq 1) := by rfl
 /-- Coordinate gradient $\nabla_{(p, q)} H = (p, \sin q)$ of `stdPendulumHam`. -/
 theorem grad_stdPendulumHam (pq : Fin 2 → ℝ) :
     grad stdPendulumHam pq = ![pq 0, Real.sin (pq 1)] := by
@@ -159,9 +158,9 @@ def extPendulumCanonMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0
 theorem extPendulumCanonMatrix_def :
     extPendulumCanonMatrix =
-      Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0 := rfl
+      Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0 := by rfl
 @[simp, grind =] theorem extPendulumCanonMatrix_apply (i j : Fin 3) : extPendulumCanonMatrix i j =
-    if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0 := rfl
+    if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0 := by rfl
 /-- The constant operator field `fun _ ↦ extPendulumCanonMatrix` is a Poisson operator field. -/
 theorem isPoissonOperatorField_extPendulumCanonMatrix :
     IsPoissonOperatorField (fun _ : Fin 3 → ℝ ↦ extPendulumCanonMatrix) :=
@@ -172,9 +171,9 @@ theorem isPoissonOperatorField_extPendulumCanonMatrix :
 noncomputable def extPendulumTildeH (x : Fin 3 → ℝ) : ℝ :=
   (1 / 2) * (x 0) ^ 2 - Real.cos (x 1) + x 0 * x 2
 theorem extPendulumTildeH_def : extPendulumTildeH = fun x : Fin 3 → ℝ ↦
-    (1 / 2) * (x 0) ^ 2 - Real.cos (x 1) + x 0 * x 2 := rfl
+    (1 / 2) * (x 0) ^ 2 - Real.cos (x 1) + x 0 * x 2 := by rfl
 @[simp, grind =] theorem extPendulumTildeH_apply (x : Fin 3 → ℝ) :
-    extPendulumTildeH x = (1 / 2) * (x 0) ^ 2 - Real.cos (x 1) + x 0 * x 2 := rfl
+    extPendulumTildeH x = (1 / 2) * (x 0) ^ 2 - Real.cos (x 1) + x 0 * x 2 := by rfl
 /-- Coordinate gradient $\nabla_{(p, q, c)} \widetilde{H} = (p + c, \sin q, p)$. -/
 theorem grad_extPendulumTildeH (x : Fin 3 → ℝ) :
     grad extPendulumTildeH x = ![x 0 + x 2, Real.sin (x 1), x 0] := by
@@ -194,17 +193,19 @@ theorem noncanonicalHamiltonianVec_extPendulumTildeH (x : Fin 3 → ℝ) :
 
 /-- Polynomial coordinate map $\theta(u, v, r) = (u, v, r - u^2 - v^2)$ to canonical variables. -/
 def extPendulumTheta (y : Fin 3 → ℝ) : Fin 3 → ℝ := ![y 0, y 1, y 2 - (y 0) ^ 2 - (y 1) ^ 2]
-@[simp, grind =] theorem extPendulumTheta_zero (y : Fin 3 → ℝ) : extPendulumTheta y 0 = y 0 := rfl
-@[simp, grind =] theorem extPendulumTheta_one (y : Fin 3 → ℝ) : extPendulumTheta y 1 = y 1 := rfl
+@[simp, grind =] theorem extPendulumTheta_zero (y : Fin 3 → ℝ) :
+    extPendulumTheta y 0 = y 0 := by rfl
+@[simp, grind =] theorem extPendulumTheta_one (y : Fin 3 → ℝ) :
+    extPendulumTheta y 1 = y 1 := by rfl
 @[simp, grind =] theorem extPendulumTheta_two (y : Fin 3 → ℝ) :
-    extPendulumTheta y 2 = y 2 - (y 0) ^ 2 - (y 1) ^ 2 := rfl
+    extPendulumTheta y 2 = y 2 - (y 0) ^ 2 - (y 1) ^ 2 := by rfl
 
 /-- Inverse polynomial coordinate map $\theta^{-1}(p, q, c) = (p, q, p^2 + q^2 + c)$. -/
 def extPendulumThetaInv (x : Fin 3 → ℝ) : Fin 3 → ℝ := ![x 0, x 1, (x 0) ^ 2 + (x 1) ^ 2 + x 2]
-@[simp] theorem extPendulumThetaInv_zero (x : Fin 3 → ℝ) : extPendulumThetaInv x 0 = x 0 := rfl
-@[simp] theorem extPendulumThetaInv_one (x : Fin 3 → ℝ) : extPendulumThetaInv x 1 = x 1 := rfl
+@[simp] theorem extPendulumThetaInv_zero (x : Fin 3 → ℝ) : extPendulumThetaInv x 0 = x 0 := by rfl
+@[simp] theorem extPendulumThetaInv_one (x : Fin 3 → ℝ) : extPendulumThetaInv x 1 = x 1 := by rfl
 @[simp, grind =] theorem extPendulumThetaInv_two (x : Fin 3 → ℝ) :
-    extPendulumThetaInv x 2 = (x 0) ^ 2 + (x 1) ^ 2 + x 2 := rfl
+    extPendulumThetaInv x 2 = (x 0) ^ 2 + (x 1) ^ 2 + x 2 := by rfl
 
 @[simp] theorem extPendulumTheta_thetaInv (x : Fin 3 → ℝ) :
     extPendulumTheta (extPendulumThetaInv x) = x := funext <| forall_fin_three rfl rfl (by
@@ -223,9 +224,9 @@ def extPendulumThetaInv (x : Fin 3 → ℝ) : Fin 3 → ℝ := ![x 0, x 1, (x 0)
 def extPendulumThetaEquiv : (Fin 3 → ℝ) ≃ (Fin 3 → ℝ) :=
   ⟨extPendulumTheta, extPendulumThetaInv, extPendulumThetaInv_theta, extPendulumTheta_thetaInv⟩
 @[simp] theorem extPendulumThetaEquiv_apply (y : Fin 3 → ℝ) :
-    extPendulumThetaEquiv y = extPendulumTheta y := rfl
+    extPendulumThetaEquiv y = extPendulumTheta y := by rfl
 @[simp] theorem extPendulumThetaEquiv_symm_apply (x : Fin 3 → ℝ) :
-    extPendulumThetaEquiv.symm x = extPendulumThetaInv x := rfl
+    extPendulumThetaEquiv.symm x = extPendulumThetaInv x := by rfl
 /-- `extPendulumTheta` is smooth of every order $n$. -/
 theorem contDiff_extPendulumTheta {n : WithTop ℕ∞} : ContDiff ℝ n extPendulumTheta :=
   contDiff_pi.mpr <| forall_fin_three (by simp only [extPendulumTheta_zero]; fun_prop)
@@ -247,11 +248,11 @@ theorem extPendulumB_def (y : Fin 3 → ℝ) : extPendulumB y =
     Matrix.of fun i j ↦
       if i = 0 ∧ j = 1 then -1 else if i = 0 ∧ j = 2 then -2 * y 1
       else if i = 1 ∧ j = 0 then 1 else if i = 1 ∧ j = 2 then 2 * y 0
-      else if i = 2 ∧ j = 0 then 2 * y 1 else if i = 2 ∧ j = 1 then -2 * y 0 else 0 := rfl
+      else if i = 2 ∧ j = 0 then 2 * y 1 else if i = 2 ∧ j = 1 then -2 * y 0 else 0 := by rfl
 @[simp, grind =] theorem extPendulumB_apply (y : Fin 3 → ℝ) (i j : Fin 3) : extPendulumB y i j =
     if i = 0 ∧ j = 1 then -1 else if i = 0 ∧ j = 2 then -2 * y 1
     else if i = 1 ∧ j = 0 then 1 else if i = 1 ∧ j = 2 then 2 * y 0
-    else if i = 2 ∧ j = 0 then 2 * y 1 else if i = 2 ∧ j = 1 then -2 * y 0 else 0 := rfl
+    else if i = 2 ∧ j = 0 then 2 * y 1 else if i = 2 ∧ j = 1 then -2 * y 0 else 0 := by rfl
 /-- Explicit matrix-vector product formula for `extPendulumB y`. -/
 theorem extPendulumB_mulVec (y v : Fin 3 → ℝ) : (extPendulumB y).mulVec v =
     ![-v 1 - 2 * y 1 * v 2, v 0 + 2 * y 0 * v 2, 2 * y 1 * v 0 - 2 * y 0 * v 1] := by
@@ -263,9 +264,9 @@ theorem extPendulumB_mulVec (y v : Fin 3 → ℝ) : (extPendulumB y).mulVec v =
 noncomputable def extPendulumK (y : Fin 3 → ℝ) : ℝ :=
   (1 / 2) * (y 0) ^ 2 - Real.cos (y 1) + y 0 * y 2 - (y 0) ^ 3 - y 0 * (y 1) ^ 2
 theorem extPendulumK_def : extPendulumK = fun y : Fin 3 → ℝ ↦
-    (1 / 2) * (y 0) ^ 2 - Real.cos (y 1) + y 0 * y 2 - (y 0) ^ 3 - y 0 * (y 1) ^ 2 := rfl
+    (1 / 2) * (y 0) ^ 2 - Real.cos (y 1) + y 0 * y 2 - (y 0) ^ 3 - y 0 * (y 1) ^ 2 := by rfl
 @[simp, grind =] theorem extPendulumK_apply (y : Fin 3 → ℝ) : extPendulumK y =
-    (1 / 2) * (y 0) ^ 2 - Real.cos (y 1) + y 0 * y 2 - (y 0) ^ 3 - y 0 * (y 1) ^ 2 := rfl
+    (1 / 2) * (y 0) ^ 2 - Real.cos (y 1) + y 0 * y 2 - (y 0) ^ 3 - y 0 * (y 1) ^ 2 := by rfl
 /-- Pullback identity $K(y) = \widetilde{H}(\theta(y))$. -/
 theorem extPendulumK_eq_tildeH_theta (y : Fin 3 → ℝ) :
     extPendulumK y = extPendulumTildeH (extPendulumTheta y) := by
@@ -367,12 +368,12 @@ theorem hasDerivAt_extPendulum_iff_theta {γ : ℝ → Fin 3 → ℝ} {t : ℝ} 
 /-- Paraboloid Casimir invariant $C(u, v, r) = r - u^2 - v^2$ of `extPendulumB`. -/
 def extPendulumCasimir (y : Fin 3 → ℝ) : ℝ := y 2 - (y 0) ^ 2 - (y 1) ^ 2
 theorem extPendulumCasimir_def :
-    extPendulumCasimir = fun y : Fin 3 → ℝ ↦ y 2 - (y 0) ^ 2 - (y 1) ^ 2 := rfl
+    extPendulumCasimir = fun y : Fin 3 → ℝ ↦ y 2 - (y 0) ^ 2 - (y 1) ^ 2 := by rfl
 @[simp, grind =] theorem extPendulumCasimir_apply (y : Fin 3 → ℝ) :
-    extPendulumCasimir y = y 2 - (y 0) ^ 2 - (y 1) ^ 2 := rfl
+    extPendulumCasimir y = y 2 - (y 0) ^ 2 - (y 1) ^ 2 := by rfl
 /-- `extPendulumCasimir y` coincides with `(extPendulumTheta y) 2`. -/
 theorem extPendulumCasimir_eq_theta_two (y : Fin 3 → ℝ) :
-    extPendulumCasimir y = extPendulumTheta y 2 := rfl
+    extPendulumCasimir y = extPendulumTheta y 2 := by rfl
 /-- Coordinate gradient $\nabla C(y) = (-2y_0, -2y_1, 1)$ of `extPendulumCasimir`. -/
 theorem grad_extPendulumCasimir (y : Fin 3 → ℝ) :
     grad extPendulumCasimir y = ![-2 * y 0, -2 * y 1, 1] := by
@@ -464,32 +465,32 @@ theorem noncanonicalHamiltonianVec_coordTest2 (α₃ : ℝ) (y : Fin 3 → ℝ) 
 def extPendulumT1 (t α₁ : ℝ) (y : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![y 0, y 1 + α₁ * t, y 2 + 2 * t * α₁ * y 1 + α₁ ^ 2 * t ^ 2]
 @[simp, grind =] theorem extPendulumT1_zero_coord (t α₁ : ℝ) (y : Fin 3 → ℝ) :
-    extPendulumT1 t α₁ y 0 = y 0 := rfl
+    extPendulumT1 t α₁ y 0 = y 0 := by rfl
 @[simp, grind =] theorem extPendulumT1_one_coord (t α₁ : ℝ) (y : Fin 3 → ℝ) :
-    extPendulumT1 t α₁ y 1 = y 1 + α₁ * t := rfl
+    extPendulumT1 t α₁ y 1 = y 1 + α₁ * t := by rfl
 @[simp, grind =] theorem extPendulumT1_two_coord (t α₁ : ℝ) (y : Fin 3 → ℝ) :
-    extPendulumT1 t α₁ y 2 = y 2 + 2 * t * α₁ * y 1 + α₁ ^ 2 * t ^ 2 := rfl
+    extPendulumT1 t α₁ y 2 = y 2 + 2 * t * α₁ * y 1 + α₁ ^ 2 * t ^ 2 := by rfl
 
 /-- Explicit flow operator $\mathbf{T}_2(t, \alpha_2, y)$ of $H_2(y) = \alpha_2 y_1$. -/
 def extPendulumT2 (t α₂ : ℝ) (y : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![y 0 - α₂ * t, y 1, y 2 - 2 * t * α₂ * y 0 + α₂ ^ 2 * t ^ 2]
 @[simp, grind =] theorem extPendulumT2_zero_coord (t α₂ : ℝ) (y : Fin 3 → ℝ) :
-    extPendulumT2 t α₂ y 0 = y 0 - α₂ * t := rfl
+    extPendulumT2 t α₂ y 0 = y 0 - α₂ * t := by rfl
 @[simp, grind =] theorem extPendulumT2_one_coord (t α₂ : ℝ) (y : Fin 3 → ℝ) :
-    extPendulumT2 t α₂ y 1 = y 1 := rfl
+    extPendulumT2 t α₂ y 1 = y 1 := by rfl
 @[simp, grind =] theorem extPendulumT2_two_coord (t α₂ : ℝ) (y : Fin 3 → ℝ) :
-    extPendulumT2 t α₂ y 2 = y 2 - 2 * t * α₂ * y 0 + α₂ ^ 2 * t ^ 2 := rfl
+    extPendulumT2 t α₂ y 2 = y 2 - 2 * t * α₂ * y 0 + α₂ ^ 2 * t ^ 2 := by rfl
 
 /-- Explicit flow operator $\mathbf{T}_3(t, \alpha_3, y)$ of $H_3(y) = \alpha_3 y_2$. -/
 noncomputable def extPendulumT3 (t α₃ : ℝ) (y : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![y 0 * Real.cos (2 * α₃ * t) - y 1 * Real.sin (2 * α₃ * t),
     y 0 * Real.sin (2 * α₃ * t) + y 1 * Real.cos (2 * α₃ * t), y 2]
 @[simp, grind =] theorem extPendulumT3_zero_coord (t α₃ : ℝ) (y : Fin 3 → ℝ) :
-    extPendulumT3 t α₃ y 0 = y 0 * Real.cos (2 * α₃ * t) - y 1 * Real.sin (2 * α₃ * t) := rfl
+    extPendulumT3 t α₃ y 0 = y 0 * Real.cos (2 * α₃ * t) - y 1 * Real.sin (2 * α₃ * t) := by rfl
 @[simp, grind =] theorem extPendulumT3_one_coord (t α₃ : ℝ) (y : Fin 3 → ℝ) :
-    extPendulumT3 t α₃ y 1 = y 0 * Real.sin (2 * α₃ * t) + y 1 * Real.cos (2 * α₃ * t) := rfl
+    extPendulumT3 t α₃ y 1 = y 0 * Real.sin (2 * α₃ * t) + y 1 * Real.cos (2 * α₃ * t) := by rfl
 @[simp, grind =] theorem extPendulumT3_two_coord (t α₃ : ℝ) (y : Fin 3 → ℝ) :
-    extPendulumT3 t α₃ y 2 = y 2 := rfl
+    extPendulumT3 t α₃ y 2 = y 2 := by rfl
 
 /-- Identity property $\mathbf{T}_1(0, \alpha_1, y) = y$. -/
 theorem extPendulumT1_zero (α₁ : ℝ) (y : Fin 3 → ℝ) : extPendulumT1 0 α₁ y = y :=
@@ -527,9 +528,9 @@ theorem hasDerivAt_extPendulumT1 (α₁ : ℝ) (y : Fin 3 → ℝ) (t : ℝ) :
       (noncanonicalHamiltonianVec extPendulumB (fun z ↦ α₁ * z 0) (extPendulumT1 t α₁ y)) t := by
   rw [noncanonicalHamiltonianVec_coordTest0, hasDerivAt_pi]
   refine forall_fin_three (by rw [vec3_zero]; exact hasDerivAt_const t (y 0)) ?_ ?_
-  · rw [vec3_one]; dsimp only [extPendulumT1_one_coord]
+  · rw [vec3_one]; simp only [extPendulumT1_one_coord]
     convert ((hasDerivAt_id' t).const_mul α₁).const_add (y 1) using 1; ring
-  · rw [vec3_two]; dsimp only [extPendulumT1_two_coord, extPendulumT1_one_coord]
+  · rw [vec3_two]; simp only [extPendulumT1_two_coord, extPendulumT1_one_coord]
     have hd1 := ((((hasDerivAt_id' t).const_mul 2).mul_const α₁).mul_const (y 1)).const_add (y 2)
     convert hd1.fun_add (((hasDerivAt_id' t).fun_pow 2).const_mul (α₁ ^ 2)) using 1; ring
 /-- `extPendulumT2` solves the non-canonical Hamiltonian ODE of $H_2(y) = \alpha_2 y_1$. -/
@@ -538,9 +539,9 @@ theorem hasDerivAt_extPendulumT2 (α₂ : ℝ) (y : Fin 3 → ℝ) (t : ℝ) :
       (noncanonicalHamiltonianVec extPendulumB (fun z ↦ α₂ * z 1) (extPendulumT2 t α₂ y)) t := by
   rw [noncanonicalHamiltonianVec_coordTest1, hasDerivAt_pi]
   refine forall_fin_three ?_ (by rw [vec3_one]; exact hasDerivAt_const t (y 1)) ?_
-  · rw [vec3_zero]; dsimp only [extPendulumT2_zero_coord]
+  · rw [vec3_zero]; simp only [extPendulumT2_zero_coord]
     convert (hasDerivAt_const t (y 0)).fun_sub ((hasDerivAt_id' t).const_mul α₂) using 1; ring
-  · rw [vec3_two]; dsimp only [extPendulumT2_two_coord, extPendulumT2_zero_coord]
+  · rw [vec3_two]; simp only [extPendulumT2_two_coord, extPendulumT2_zero_coord]
     have hd1 := (hasDerivAt_const t (y 2)).fun_sub
       ((((hasDerivAt_id' t).const_mul 2).mul_const α₂).mul_const (y 0))
     convert hd1.fun_add (((hasDerivAt_id' t).fun_pow 2).const_mul (α₂ ^ 2)) using 1; ring
@@ -556,9 +557,9 @@ theorem hasDerivAt_extPendulumT3 (α₃ : ℝ) (y : Fin 3 → ℝ) (t : ℝ) :
   have hsin : HasDerivAt (fun s ↦ Real.sin (2 * α₃ * s)) (Real.cos (2 * α₃ * t) * (2 * α₃)) t :=
     (Real.hasDerivAt_sin (2 * α₃ * t)).comp t hlin
   refine forall_fin_three ?_ ?_ (by rw [vec3_two]; exact hasDerivAt_const t (y 2))
-  · rw [vec3_zero, extPendulumT3_one_coord]; dsimp only [extPendulumT3_zero_coord]
+  · rw [vec3_zero, extPendulumT3_one_coord]; simp only [extPendulumT3_zero_coord]
     convert (hcos.const_mul (y 0)).fun_sub (hsin.const_mul (y 1)) using 1; ring
-  · rw [vec3_one, extPendulumT3_zero_coord]; dsimp only [extPendulumT3_one_coord]
+  · rw [vec3_one, extPendulumT3_zero_coord]; simp only [extPendulumT3_one_coord]
     convert (hsin.const_mul (y 0)).fun_add (hcos.const_mul (y 1)) using 1; ring
 
 private lemma isPoissonMap_of_theta_conj {Φ Ψ : (Fin 3 → ℝ) → (Fin 3 → ℝ)}
@@ -649,7 +650,7 @@ noncomputable def extPendulumCompose (Δt : ℝ) (α y : Fin 3 → ℝ) : Fin 3 
   extPendulumT3 Δt (α 2) (extPendulumT2 Δt (α 1) (extPendulumT1 Δt (α 0) y))
 @[simp, grind =] theorem extPendulumCompose_apply (Δt : ℝ) (α y : Fin 3 → ℝ) :
     extPendulumCompose Δt α y =
-      extPendulumT3 Δt (α 2) (extPendulumT2 Δt (α 1) (extPendulumT1 Δt (α 0) y)) := rfl
+      extPendulumT3 Δt (α 2) (extPendulumT2 Δt (α 1) (extPendulumT1 Δt (α 0) y)) := by rfl
 /-- `extPendulumCompose Δt α` is a coordinate Poisson map for `extPendulumB`. -/
 theorem isPoissonMap_extPendulumCompose (Δt : ℝ) (α : Fin 3 → ℝ) :
     IsPoissonMap extPendulumB extPendulumB (extPendulumCompose Δt α) := by
@@ -673,7 +674,8 @@ noncomputable def extPendulumAlphaProj (y α : Fin 3 → ℝ) : Fin 3 → ℝ :=
     (grad extPendulumCasimir y ⬝ᵥ grad extPendulumCasimir y)) • grad extPendulumCasimir y
 @[simp, grind =] theorem extPendulumAlphaProj_apply (y α : Fin 3 → ℝ) :
     extPendulumAlphaProj y α = α - ((α ⬝ᵥ grad extPendulumCasimir y) /
-      (grad extPendulumCasimir y ⬝ᵥ grad extPendulumCasimir y)) • grad extPendulumCasimir y := rfl
+      (grad extPendulumCasimir y ⬝ᵥ grad extPendulumCasimir y)) • grad extPendulumCasimir y := by
+  rfl
 /-- Uniform lower bound $|\nabla C(y)|^2 \ge 1$ everywhere on $\mathbb{R}^3$. -/
 theorem one_le_grad_extPendulumCasimir_dot_self (y : Fin 3 → ℝ) :
     1 ≤ grad extPendulumCasimir y ⬝ᵥ grad extPendulumCasimir y := by
@@ -750,11 +752,11 @@ theorem extPendulumCasimir_eq_of_intermediate_compat {Δt α₁ α₂ : ℝ} {y 
 noncomputable def extPendulumExactAlpha (h : ℝ) (y yf : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![(3 / h) * (yf 1 - y 1), -(3 / h) * (yf 0 - y 0), 0]
 @[simp, grind =] theorem extPendulumExactAlpha_zero (h : ℝ) (y yf : Fin 3 → ℝ) :
-    extPendulumExactAlpha h y yf 0 = (3 / h) * (yf 1 - y 1) := rfl
+    extPendulumExactAlpha h y yf 0 = (3 / h) * (yf 1 - y 1) := by rfl
 @[simp, grind =] theorem extPendulumExactAlpha_one (h : ℝ) (y yf : Fin 3 → ℝ) :
-    extPendulumExactAlpha h y yf 1 = -(3 / h) * (yf 0 - y 0) := rfl
+    extPendulumExactAlpha h y yf 1 = -(3 / h) * (yf 0 - y 0) := by rfl
 @[simp, grind =] theorem extPendulumExactAlpha_two (h : ℝ) (y yf : Fin 3 → ℝ) :
-    extPendulumExactAlpha h y yf 2 = 0 := rfl
+    extPendulumExactAlpha h y yf 2 = 0 := by rfl
 /-- For $h \neq 0$ and $C(y_f) = C(y)$, `extPendulumExactAlpha h y yf` maps `y` to `yf`. -/
 theorem extPendulumCompose_exactAlpha {h : ℝ} (hh : h ≠ 0) {y yf : Fin 3 → ℝ}
     (hcas : extPendulumCasimir yf = extPendulumCasimir y) :

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laszlo E. Szabo, Marton Gomori, Zalan
-   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v1),
-   https://arxiv.org/abs/2309.01928v1. Original paper copyright (c) 2025 the author(s), licensed
+   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v3),
+   https://arxiv.org/abs/2309.01928v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,11 +18,11 @@ public import Mathlib.Topology.ContinuousOn
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
-# Core Definitions for the General Operational Schema and State Space (`arXiv:2309.01928v1`)
+# Core Definitions for the General Operational Schema and State Space (`arXiv:2309.01928v3`)
 
 This module formalizes the foundational mathematical objects of Sections 2, 3, 3.1, 4, and 5 of
 László E. Szabó, Márton Gömöri, and Zalán Gyenis, *Questionable and Unquestionable in Quantum
-Mechanics* (`arXiv:2309.01928v1`):
+Mechanics* (`arXiv:2309.01928v3`):
 
 1. **Operational setups** (`OperationalSetup`) and outcome/conjunction index sets (`OutcomeIdx`,
    `totalOutcomes`, `possibleMeas`, `maxConjSet`, `conjMeasOf`, `possibleOutcomeConj`,

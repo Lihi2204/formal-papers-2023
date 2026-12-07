@@ -1,5 +1,7 @@
 # Finite Normal Subgroups of Strongly Verbally Closed Groups (`arXiv:2301.02752`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`module` system) formalization of Filipp D. Denissov, *Finite normal subgroups of strongly
 verbally closed groups*, proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s. All paper declarations live inside
@@ -134,7 +136,7 @@ counterexamples and amended statements below are formally proved under standard 
 - **Title**: *Finite normal subgroups of strongly verbally closed groups*
 - **Author(s)**: Filipp D. Denissov
 - **Copyright**: Copyright © 2023 Filipp D. Denissov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.02752 (`arXiv:2301.02752`, submitted 2023-01-06;
+- **Source**: https://arxiv.org/abs/2301.02752 (`arXiv:2301.02752v2`, submitted 2023-01-06;
   `arxiv_metadata.json` and explicit `vN` version suffix are absent in
   `NOTICE`); DOI: https://doi.org/10.1515/jgth-2023-0015;
   *Journal of Group Theory* (De Gruyter)

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Bishop Distributivity and `(D_ℕ) → LPO`
 
 Formalization of Bishop's distributivity and Proposition `\label{prp: first2}` (Section 4 of Iosif
-Petrakis, "Topologies of open complemented subsets", `arXiv:2312.17095v1`, lines 2557–2590),
+Petrakis, "Topologies of open complemented subsets", `arXiv:2312.17095v2`, lines 2557–2590),
 including `bishop_distrib_iUnion`, `interColl`, `bishop_distrib_sUnion`, `IsTotal.inter_iUnion`,
 `IsTotal.inter_sUnion`, `HasIneqDistributivity`, `LPO`, `hasIneqDistributivity_real_nat`, the
 apartness structure on rational Cauchy sequences (`RatCauchySeq.instIneq`,

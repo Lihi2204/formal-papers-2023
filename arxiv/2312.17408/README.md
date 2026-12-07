@@ -1,6 +1,8 @@
-# Supersonic Flow Past an Airfoil (`arXiv:2312.17408v1`)
+# Supersonic Flow Past an Airfoil (`arXiv:2312.17408v2`)
 
-Lean 4 formalization of Yannis Angelopoulos, *Supersonic flow past an airfoil* (`arXiv:2312.17408v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yannis Angelopoulos, *Supersonic flow past an airfoil* (`arXiv:2312.17408v2`).
 
 **Important mathematical status**: Every compiled definition, algebraic/differential reduction,
 energy coercivity estimate, transport estimate, and $2 \times 2$ characteristic analysis of
@@ -11,8 +13,7 @@ assumption of Theorem 1.1 (`supersonic.tex:132–139`), the half-line Poincaré
 coercivity claim (`supersonic.tex:549–551`), the literal (5.3) + (5.4) $L^2$
 data conditions (`supersonic.tex:431–436`), and the literal sign-omitted statement of
 Theorem 8.1 (`supersonic.tex:861–872`) do not hold as literally stated and are
-formally refuted under standard Lean axioms below (see [Refuted Key Results](#refuted-key-results)
-and [Formalization Notes](#formalization-notes)). Downstream conclusions depending strictly on
+formally refuted under standard Lean axioms below (see [Formalization Notes](#formalization-notes)). Downstream conclusions depending strictly on
 these refuted results are omitted rather than wrapped conditionally.
 
 ## Source & Attribution
@@ -20,73 +21,16 @@ these refuted results are omitted rather than wrapped conditionally.
 - **Title**: *Supersonic flow past an airfoil*
 - **Author(s)**: Yannis Angelopoulos
 - **Copyright**: Copyright © 2023 Yannis Angelopoulos (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.17408 (`arXiv:2312.17408v1`); arXiv math.AP (2023)
+- **Source**: https://arxiv.org/abs/2312.17408 (`arXiv:2312.17408v2`); arXiv math.AP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (including Formalization Notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-All refutations and standing-hypothesis non-vacuity witnesses below are proved solely under
-**standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Full mathematical details
-and local algebraic/notation notes are recorded under [Formalization Notes](#formalization-notes).
-
-- **Theorem 5.1 (`supersonic.tex:423`, `arXiv:2312.17408v1`)**:
-  Refuted by `Papers.arxiv_2312_17408.refutation_thm_main_lifespan_and_sonic_line` (with concrete
-  parameter-free standing-hypothesis non-vacuity witness
-  `Papers.arxiv_2312_17408.thm_main_repaired_hypotheses_nonvacuous`, in
-  [`MainTheoremRefutation.lean`](Papers/arxiv_2312_17408/MainTheoremRefutation.lean)). On the monatomic polytropic equation
-  of state `monatomicBernoulliEOS` ($\gamma = 5/3$, $q_{\mathrm{cr}} = 1$, $q_{\max} = 2$), for
-  arbitrary $\varepsilon > 0$, $\delta > 0$, and $A > 0$, an explicit $C^3$ rotated Prandtl–Meyer
-  simple wave solves (2.2) together with an exact $C^2$ eikonal function $u$ satisfying
-  $u(x, 0) = 1 - x$, $\partial_y u > 0$, $\mu > 0$, $q > q_{\mathrm{cr}}$, and $M > 1$ on
-  $\mathbb{R} \times [0, T_0]$ while satisfying all repaired initial-data hypotheses
-  (5.1)–(5.5) with $\delta_1 = \sup_\Sigma [\omega_1^{\mathrm{true}}]_- > 0$
-  and $\delta_2 = \sup_\Sigma [\Phi_2 L\Phi_2]_- > 0$ in the sonic-line regime
-  $\frac{q_{\min}^2 - q_{\mathrm{cr}}^2}{2\delta_2} < \frac{1}{\delta_1}$, yet violating both
-  $T^* \le \frac{\min_u q^2(0, u) - q_{\mathrm{cr}}^2}{2\delta_2}$ and $T^* \le \frac{2}{\delta_1}$
-  (and sonic-line formation (5.6)) by an arbitrary factor $A > 0$. See
-  [Formalization Notes](#formalization-notes), Note 1. Claims not reproduced due to refutation of
-  Theorem 5.1: the lifespan upper bound (`supersonic.tex:452`), shock-vs.-sonic-line
-  breakdown dichotomy (5.6) (`supersonic.tex:454`), $L^\infty$ bootstrap closure
-  estimates (5.7)–(5.9) (`supersonic.tex:463`), and shock/sonic-line formation
-  assertions (`supersonic.tex:480`, Section 7 `supersonic.tex:756`).
-- **Theorem 1.1 (`supersonic.tex:132`, `arXiv:2312.17408v1`)**:
-  Refuted by `Papers.arxiv_2312_17408.refutation_airfoil_slipBC_supersonic_initial_data` (with
-  nontrivial $C^\infty$ slip-BC non-vacuity witness
-  `Papers.arxiv_2312_17408.airfoil_slipBC_nontrivial_witness`, in
-  [`ErrataCounterexamples.lean`](Papers/arxiv_2312_17408/ErrataCounterexamples.lean)). Every $C^1$ potential satisfying the
-  slip boundary condition `SatisfiesAirfoilSlipBC P φ` on a smooth concave symmetric airfoil
-  profile $P$ stagnates at both corners $\nabla\varphi(\pm 1, 0) = (0, 0)$, so
-  $q(\pm 1, 0) = 0 < q_{\mathrm{cr}}$. See [Formalization Notes](#formalization-notes), Note 2.
-  Claims not reproduced due to refutation of Theorem 1.1: the construction of a globally
-  supersonic potential flow satisfying the slip condition on the cornered airfoil boundary $\Sigma$
-  (`supersonic.tex:132`).
-- **Equations (5.3) + (5.4) (`supersonic.tex:431`, `arXiv:2312.17408v1`)**:
-  Refuted by `Papers.arxiv_2312_17408.erratum_data3_data4_L2_contradiction` in
-  [`ErrataCounterexamples.lean`](Papers/arxiv_2312_17408/ErrataCounterexamples.lean) (renormalized to $\Phi_2 - K$ in
-  Sections 5–6). See [Formalization Notes](#formalization-notes), Note 3.
-- **Half-line Poincaré coercivity (`supersonic.tex:549`, `arXiv:2312.17408v1`)**:
-  Refuted by `Papers.arxiv_2312_17408.refutation_halfLine_poincare_coercivity` in
-  [`ErrataCounterexamples.lean`](Papers/arxiv_2312_17408/ErrataCounterexamples.lean). See
-  [Formalization Notes](#formalization-notes), Note 4. Claims not reproduced due to refutation of
-  half-line Poincaré coercivity: the unweighted near-infinity $L^2$ closure step of Subsection 6.3
-  (`supersonic.tex:685`).
-- **Theorem 8.1 (`supersonic.tex:861`, `arXiv:2312.17408v1`)**:
-  Refuted as literally stated by `Papers.arxiv_2312_17408.refutation_thm_kong_sign_omitted` and
-  `Papers.arxiv_2312_17408.erratum_kong_sign_condition_counterexample` in
-  [`ErrataCounterexamples.lean`](Papers/arxiv_2312_17408/ErrataCounterexamples.lean); the repaired compressive Riccati
-  gradient blowup mechanism is proved in `Papers.arxiv_2312_17408.riccati_characteristic_blowup_bound`
-  ([`FirstOrderSystem.lean`](Papers/arxiv_2312_17408/FirstOrderSystem.lean)). See
-  [Formalization Notes](#formalization-notes), Note 5. Claims not reproduced due to refutation of
-  literal Theorem 8.1: the unconditioned shock-formation and Hölder singularity-profile assertions
-  of Theorem 8.1 (`supersonic.tex:861`).
 
 ## Mathematical Scope
 
 The formalization establishes all sound mathematical structures, algebraic/differential reductions,
 energy coercivity estimates, transport asymptotics, characteristic analyses, and machine-checked
-refutations for Sections 2–8 of `supersonic.tex` (`arXiv:2312.17408v1`;
+refutations for Sections 2–8 of `supersonic.tex` (`arXiv:2312.17408v2`;
 note `supersonic-figure.pdf` referenced in Figure 1 at
 `supersonic.tex:141–147` is omitted from the source tarball, and its initial curve $\Sigma$ and
 upper domain $\mathcal{D}$ are formalized from the explicit analytic definitions in Section 3):
@@ -170,7 +114,7 @@ upper domain $\mathcal{D}$ are formalized from the explicit analytic definitions
 ## Formalization Notes
 
 The notes below record statement, algebraic, and analytic divergences observed in the compiled
-LaTeX source `supersonic.tex` (`arXiv:2312.17408v1`, lines 1–1119
+LaTeX source `supersonic.tex` (`arXiv:2312.17408v2`, lines 1–1119
 before `\end{document}`). All counterexamples and refutations are machine-checked in Lean 4 under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 [`MainTheoremRefutation.lean`](Papers/arxiv_2312_17408/MainTheoremRefutation.lean) and
@@ -180,7 +124,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 
 - **Source location**: `supersonic.tex:423` (Section 5,
   Theorem 5.1, lines 423–487, specifically `supersonic.tex:448–459` and
-  `supersonic.tex:480–484`) and Section 7 (`supersonic.tex:756–841`), `arXiv:2312.17408v1`.
+  `supersonic.tex:480–484`) and Section 7 (`supersonic.tex:756–841`), `arXiv:2312.17408v2`.
 - **Mathematical observation**: Theorem 5.1 asserts that for initial data satisfying
   the smallness/supersonic conditions (5.1)–(5.5) with $q|_{\Sigma} > q_{\mathrm{cr}}$
   (after renormalizing (5.4) from $\Phi_2$ to $\Phi_2 - K$; see Note 3 below), the
@@ -227,7 +171,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 
 - **Source location**: `supersonic.tex:132` (Section 1,
   Theorem 1.1, lines 132–139) and `supersonic.tex:228` (Section 3,
-  lines 228–241), `arXiv:2312.17408v1`.
+  lines 228–241), `arXiv:2312.17408v2`.
 - **Mathematical observation**: Section 3 defines the airfoil curve
   $\mathcal{P} = \{(x, f(x)) : |x| < 1\}$ for a smooth concave function $f$ with $f(x) > 0$ on
   $(-1, 1)$ and $f(\pm 1) = 0$, the initial boundary $\Sigma = \mathcal{P} \cup \{(x, 0) : |x| \ge 1\}$,
@@ -249,7 +193,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 
 - **Source location**: `supersonic.tex:431` (Section 5,
   Theorem 5.1, (5.3) and (5.4), lines 431–436, compared with
-  `supersonic.tex:535` and `supersonic.tex:585`), `arXiv:2312.17408v1`.
+  `supersonic.tex:535` and `supersonic.tex:585`), `arXiv:2312.17408v2`.
 - **Mathematical observation**: (5.3) requires $\inf_\Sigma |\Phi_2| \ge K - \epsilon$
   (with $0 < \epsilon < K$), while (5.4) writes
   $\|\Phi_2\|_{L^2(\Sigma \cap \{u \le U_c\})} \le \epsilon$. Because $(-\infty, U_c]$ has
@@ -263,7 +207,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 ### 4. Half-Line Poincaré Coercivity Inequality
 
 - **Source location**: `supersonic.tex:549` (Section 5,
-  lines 549–551), `arXiv:2312.17408v1`.
+  lines 549–551), `arXiv:2312.17408v2`.
 - **Mathematical observation**: Lines 549–551 state an unweighted $L^2$ coercivity bound on the
   unbounded half-line $\Sigma_t \cong (-\infty, U_0]$ controlling
   $\int_{\Sigma_t} [\Phi_1^2 + (\Phi_2 - K)^2]\,du$ by the derivative energy, whereas no unweighted
@@ -273,11 +217,13 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
   ([`ErrataCounterexamples.lean`](Papers/arxiv_2312_17408/ErrataCounterexamples.lean)), using the smooth $H^1((-\infty, U_0])$
   family $\Phi_1(u) = e^{\alpha(u - U_0)}$ with $\alpha = (\sqrt{C} + 1)^{-1} > 0$,
   $\Phi_2 \equiv K$, and $\mu \equiv 1$.
+- **Downstream handling**: The unweighted near-infinity $L^2$ closure step of Subsection 6.3
+  (`supersonic.tex:685`) is omitted.
 
 ### 5. Sign-Matching Hypothesis in Quoted Theorem 8.1
 
 - **Source location**: `supersonic.tex:861` (Section 8,
-  Theorem 8.1, lines 861–872), `arXiv:2312.17408v1`.
+  Theorem 8.1, lines 861–872), `arXiv:2312.17408v2`.
 - **Mathematical observation**: The quoted statement of Kong's shock-formation theorem assumes
   strict hyperbolicity $\lambda_1 < \lambda_2$, two-sided genuine nonlinearity
   $\partial_{v_1}\lambda_1 \ne 0$, $\partial_{v_2}\lambda_2 \ne 0$, and initial negative slope
@@ -296,11 +242,13 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
   $|\partial_x v_1(t, x)| \le 1$. The repaired compressive Riccati blowup mechanism is proved in
   `Papers.arxiv_2312_17408.riccati_characteristic_blowup_bound`
   ([`FirstOrderSystem.lean`](Papers/arxiv_2312_17408/FirstOrderSystem.lean)).
+- **Downstream handling**: The unconditioned shock-formation and Hölder singularity-profile
+  assertions of Theorem 8.1 (`supersonic.tex:861`) are omitted.
 
 ### 6. Pressure-Gradient Sign in the Steady 2D Euler Momentum Equation
 
 - **Source location**: `supersonic.tex:176` (Section 2,
-  (2.1), line 176), `arXiv:2312.17408v1`.
+  (2.1), line 176), `arXiv:2312.17408v2`.
 - **Mathematical observation**: The second line of (2.1) prints
   $-\frac{1}{\rho}\partial_{x_i} p$, whereas Bernoulli's differential relation $dp/dq = -q\rho$
   (line 216) and $(u_1, u_2) = (\partial_x\varphi, \partial_y\varphi)$ give steady momentum
@@ -316,7 +264,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 ### 7. Hodograph Partial Derivative Label
 
 - **Source location**: `supersonic.tex:213` (Remark 2.1,
-  line 213), `arXiv:2312.17408v1`.
+  line 213), `arXiv:2312.17408v2`.
 - **Mathematical observation**: Both partial derivative identities for $z = x + i y$ print
   $\frac{\partial z}{\partial\vartheta}$ on the left-hand side; from
   $dz = \frac{e^{i\vartheta}}{q}(d\phi + i\frac{1}{\rho}d\psi)$ (line 211), the first left-hand
@@ -328,7 +276,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 ### 8. Off-Diagonal Sign in the Acoustic Metric $g(\Phi)$
 
 - **Source location**: `supersonic.tex:285` (Subsection 4.1,
-  lines 285–294), `arXiv:2312.17408v1`.
+  lines 285–294), `arXiv:2312.17408v2`.
 - **Mathematical observation**: Given $g^{-1}(\Phi)$ on lines 278–281, lines 292–293 print the
   off-diagonal entries of $g(\Phi) = (g^{-1}(\Phi))^{-1}$ with a plus sign rather than the minus
   sign $-\frac{(c^2 - \Phi_1^2)\Phi_1\Phi_2}{c^2(c^2 - \Phi_1^2 - \Phi_2^2)}$ required by matrix
@@ -343,7 +291,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 ### 9. Coordinate Frame Expansion in Terms of $(L, \underline{\check{L}})$
 
 - **Source location**: `supersonic.tex:363` (Subsection 4.3,
-  line 363, compared with (4.6) at `supersonic.tex:356`), `arXiv:2312.17408v1`.
+  line 363, compared with (4.6) at `supersonic.tex:356`), `arXiv:2312.17408v2`.
 - **Mathematical observation**: Equation (4.6) (line 356) gives
   $\partial_y = (1 + \frac{\mu L^1}{2X^1})L - \frac{L^1}{2X^1}\underline{\check{L}}$ and
   $\partial_x = -\frac{\mu}{2X^1}L + \frac{1}{2X^1}\underline{\check{L}}$, whereas line 363
@@ -359,7 +307,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 
 - **Source location**: `supersonic.tex:457` (Theorem 5.1
   (5.6), lines 457, 481, 483) and `supersonic.tex:839` (Subsubsection 7.1.2, lines
-  833, 839, 840, compared with `supersonic.tex:452` and `supersonic.tex:831`), `arXiv:2312.17408v1`.
+  833, 839, 840, compared with `supersonic.tex:452` and `supersonic.tex:831`), `arXiv:2312.17408v2`.
 - **Mathematical observation**: Integrating $L(q^2) = 2(\Phi_1 L\Phi_1 + \Phi_2 L\Phi_2)$ (line
   831) gives leading coefficient $2$ (matching line 452) rather than $4$ (as printed on lines 457
   and 839). Even with the repaired $2\delta_2$ factor, Theorem 5.1 remains refuted by Note 1 above.
@@ -373,7 +321,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 
 - **Source location**: `supersonic.tex:377` and `supersonic.tex:381`
   (Subsection 4.3, (4.7) and (4.8), lines 375–382, compared with
-  (4.10), line 403), `arXiv:2312.17408v1`.
+  (4.10), line 403), `arXiv:2312.17408v2`.
 - **Mathematical observation**: Equations (4.7)–(4.8) contract the
   field index $\gamma$ of $H^\gamma_{\alpha\beta} = \partial_{\Phi_\gamma} g_{\alpha\beta}$ against
   $L_\gamma$ or $\check{X}_\gamma$ and contract the spatial vector $\check{X}^\lambda$ (whose
@@ -392,7 +340,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 ### 12. Near-Infinity Scaling in Bootstrap Estimate (6.12)
 
 - **Source location**: `supersonic.tex:664` (Subsection 6.2,
-  (6.12), lines 664–667), `arXiv:2312.17408v1`.
+  (6.12), lines 664–667), `arXiv:2312.17408v2`.
 - **Mathematical observation**: Equation (6.12) states
   $|\mathbf{N}_2(\Psi_1, \Psi_2)| \le \mathcal{C}'''' \epsilon^2 \sum_{i=1}^2 |L\Psi_i| = O(\epsilon^3)$
   near spacelike infinity where $|\Psi_\kappa|, |L\Psi_\kappa|, |\underline{\check{L}}\Psi_\kappa| = O(\epsilon)$.
@@ -410,7 +358,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 ### 13. Section 6 Algebraic and Notation Notes ((6.1), (6.18), Subsections 6.2–6.3)
 
 - **Source locations**: `supersonic.tex:597–602`, `674`, `716–741`,
-  and `737`, `arXiv:2312.17408v1`.
+  and `737`, `arXiv:2312.17408v2`.
 - **Notes**:
   1. **Renormalized inverse metric off-diagonal sign (`supersonic.tex:597–598`)**:
      $\mathbf{g}^{-1}(\Psi)$ prints minus signs on the off-diagonal entries, contrary to the plus

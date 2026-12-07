@@ -1,17 +1,19 @@
 # On the Characters of a Certain Series of $N=4$ Superconformal Modules
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Minoru Wakimoto, *On the characters of a certain series of N=4
-superconformal modules* (`arXiv:2301.04028v1`, 2023-01-10), in `namespace Papers.arxiv_2301_04028`.
+superconformal modules* (`arXiv:2301.04028v2`, 2023-01-10), in `namespace Papers.arxiv_2301_04028`.
 
 ## Formalization Notes
 
-### Source Formula Adjustments for `arXiv:2301.04028v1`
+### Source Formula Adjustments for `arXiv:2301.04028v2`
 
 **Paper**: Minoru Wakimoto, *On the characters of a certain series of N=4 superconformal modules*,
-`arXiv:2301.04028v1` (2023-01-10).
+`arXiv:2301.04028v2` (2023-01-10).
 
 All four items below are repairable boundary or typographical discrepancies in
-`main.tex` (`arXiv:2301.04028v1`). Throughout, the affine
+`main.tex` (`arXiv:2301.04028v2`). Throughout, the affine
 $\widehat{A}(1,1) = \widehat{\mathfrak{psl}}(2\mid 2)$ modules carry the exact 2-Cartan
 Weyl--Kac denominator `a11Denom` (prefactor $e^{\pi i \tau / 6} \eta(\tau)^4$, net Euler
 product $\prod_{n \ge 1}(1 - q^n)^2$), and in each item the downstream main theorems of the
@@ -24,7 +26,7 @@ together with the repaired theorem in the corresponding section module.
 
 ---
 
-### 1. Note 4.1 Cases `(II)` and `(IV)` (`main.tex:1007–1051`, `arXiv:2301.04028v1`)
+### 1. Note 4.1 Cases `(II)` and `(IV)` (`main.tex:1007–1051`, `arXiv:2301.04028v2`)
 
 - **Printed statement** (`main.tex:1009–1049`):
   - Writing $z = (z_1, z_2) := (z_2 - z_1)\frac{\alpha_1 + \alpha_3}{2} - z_1 \alpha_2 \in
@@ -52,7 +54,7 @@ together with the repaired theorem in the corresponding section module.
 
 ---
 
-### 2. Eq. `(5.2a)`, Proposition 5.1 `2)`, Lemma 7.1 `2)`, and Proposition 8.2 `2)` (`main.tex:1669–1683, 1879–1918, 2798–2821, 3360–3372`, `arXiv:2301.04028v1`)
+### 2. Eq. `(5.2a)`, Proposition 5.1 `2)`, Lemma 7.1 `2)`, and Proposition 8.2 `2)` (`main.tex:1669–1683, 1879–1918, 2798–2821, 3360–3372`, `arXiv:2301.04028v2`)
 
 - **Printed statement**:
   - Proposition 5.1 `2)(i)–(iv)` (`main.tex:1879–1918`), Lemma 7.1 `2)(i)–(iv)`
@@ -104,7 +106,7 @@ together with the repaired theorem in the corresponding section module.
 
 ---
 
-### 3. Lemma 9.2 `2)(i)` (`main.tex:3570–3582`, `arXiv:2301.04028v1`)
+### 3. Lemma 9.2 `2)(i)` (`main.tex:3570–3582`, `arXiv:2301.04028v2`)
 
 - **Printed statement**: Lemma 9.2 `2)(i)` (`main.tex:3570–3582`) writes
   $\Psi^{[M, 1, 0; 1/2]}_{j, j; 0}(\tau, z, z, 0) / \overset{N=4}{R}{}^{(+)\mathrm{tw}}(\tau, z)$
@@ -125,7 +127,7 @@ together with the repaired theorem in the corresponding section module.
 
 ---
 
-### 4. Lemma 3.3 `m = 0` Boundary (`main.tex:894–912`, `arXiv:2301.04028v1`)
+### 4. Lemma 3.3 `m = 0` Boundary (`main.tex:894–912`, `arXiv:2301.04028v2`)
 
 - **Printed statement** (`main.tex:896`): "Let $m$ and $m_2$ be non-negative integers such that
   $0 \le m_2 \le m$."
@@ -151,7 +153,7 @@ together with the repaired theorem in the corresponding section module.
 - **Title**: *On the characters of a certain series of N=4 superconformal modules*
 - **Author(s)**: Minoru Wakimoto
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2301.04028 (`arXiv:2301.04028`, pinned version `arXiv:2301.04028v1`, 2023-01-10); arXiv math.RT (2023)
+- **Source**: https://arxiv.org/abs/2301.04028 (`arXiv:2301.04028`, pinned version `arXiv:2301.04028v2`, 2023-01-10); arXiv math.RT (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation in `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -159,7 +161,7 @@ together with the repaired theorem in the corresponding section module.
 ## Mathematical Scope
 
 Every numbered definition, note, lemma, proposition, corollary, example, and theorem across
-Sections 1--11 of `arXiv:2301.04028v1` is formalized in Lean 4:
+Sections 1--11 of `arXiv:2301.04028v2` is formalized in Lean 4:
 
 - **Main Results Proved Verbatim**:
   - **Theorem 1.1 (`1)` & `2)`)**: `theorem_1_1_1_NS` and `theorem_1_1_2_R` establish (under the
@@ -199,7 +201,7 @@ Sections 1--11 of `arXiv:2301.04028v1` is formalized in Lean 4:
   0$) and Proposition 8.1 (`main.tex:3307–3325`), rather than for an arbitrary affine Lie
   superalgebra minimal $W$-superalgebra $W(\widehat{\mathfrak{g}}, f, x)_K$.
 - **Source Repairs**: The intermediate boundary and typographical discrepancies in
-  `arXiv:2301.04028v1` (the `m = 0` boundary of Lemma 3.3; transposed cases `(II)`/`(IV)` in
+  `arXiv:2301.04028v2` (the `m = 0` boundary of Lemma 3.3; transposed cases `(II)`/`(IV)` in
   Note 4.1; missing `-` signs and superscripts in untwisted `(-)` supercharacter numerators in
   Proposition 5.1 `2)`, Lemma 7.1 `2)`, and Proposition 8.2 `2)`; and a missing `-` sign in
   Lemma 9.2 `2)(i)`) are formally refuted across `Counterexamples.lean`,

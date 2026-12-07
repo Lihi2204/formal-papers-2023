@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rian Febrian Umbara, A. N. M. Salman,
    Pritta Etriana Putri, "The Rainbow Connection Number of The Commuting Graph of a Finite
-   Nonabelian Group", arXiv:2311.10308v1, https://arxiv.org/abs/2311.10308v1. Original paper
+   Nonabelian Group", arXiv:2311.10308v3, https://arxiv.org/abs/2311.10308v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2311_10308.Defs
 
 This module formalizes Section 3 (Theorems 3.3 and 3.4, Corollary 3.5, and concrete group examples)
 of R. F. Umbara, A. N. M. Salman, and P. E. Putri, *"The Rainbow Connection Number of The
-Commuting Graph of a Finite Non-abelian Group"* (`arXiv:2311.10308v1`).
+Commuting Graph of a Finite Non-abelian Group"* (`arXiv:2311.10308v3`).
 
 ## Main declarations
 

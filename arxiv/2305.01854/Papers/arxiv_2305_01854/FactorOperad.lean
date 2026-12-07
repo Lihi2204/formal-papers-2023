@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Haak, "The free Eggert-operad and an
-   operadic description of groups", arXiv:2305.01854 (v1), https://arxiv.org/abs/2305.01854v1.
+   operadic description of groups", arXiv:2305.01854 (v2), https://arxiv.org/abs/2305.01854v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,7 +19,7 @@ public import Papers.arxiv_2305_01854.Preliminaries
 This module formalizes preoperad congruences, multiplicative congruence relations, factor
 preoperads, generated multiplicative congruences, factor Eggert-operads, and the universal
 property of factor operads under standard Lean axioms, following Section 3 of Roman Haak,
-*"The free Eggert-operad and an operadic description of groups"* (`arXiv:2305.01854v1`).
+*"The free Eggert-operad and an operadic description of groups"* (`arXiv:2305.01854v2`).
 
 To support definitional and propositional equality of factor preoperads and factor operads across
 equal congruence subsets `R₁ = R₂` of the fibered square `P ⊠_bii P`, `IsPreoperadCongruence` and

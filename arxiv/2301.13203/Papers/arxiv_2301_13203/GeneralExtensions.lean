@@ -24,7 +24,7 @@ Formalization of the general reductive extension construction (Theorem 4.10 `\la
 Remark 4.10.1 `\label{s-c}`) together with a concrete non-solvable, non-Lie 5-dimensional
 $\mathfrak{sl}_2(\mathbb{C}) \oplus \mu_{sy,2}$ non-vacuity witness from Section 4.4 (`main.tex`,
 lines 710--765) of Zhiqi Chen, Saiyu Wang, and Hui Zhang,
-*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v1`), proved in Lean with
+*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v3`), proved in Lean with
 standard Lean axioms.
 
 ## Main declarations

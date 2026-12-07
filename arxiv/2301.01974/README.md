@@ -1,5 +1,7 @@
 # Formalization of *The Generalised (Uniform) Mazur Intersection Property* (`arXiv:2301.01974v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of every compiled definition, lemma, theorem, corollary, remark, implication diagram, and separating Banach-space counterexample in Pradipta Bandyopadhyay and Deepak Gothwal, *"The generalised (uniform) Mazur Intersection Property"* (`arXiv:2301.01974v1`).
 
 All declarations in `Papers/arxiv_2301_01974.lean` and `Papers/arxiv_2301_01974/*.lean` live inside `namespace Papers.arxiv_2301_01974` and are verified purely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproved conjecture or preprint hypotheses.

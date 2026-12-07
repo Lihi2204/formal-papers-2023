@@ -1,5 +1,7 @@
 # Quantum Algorithm for Solving the Advection Equation using Hamiltonian Simulation
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A Lean 4 formalization of the analytical and mathematical results from *"Quantum Algorithm for Solving the Advection Equation using Hamiltonian Simulation"* by Peter Brearley and Sylvain Laizet (`arXiv:2312.09784`, *Phys. Rev. A* 110, 012430 (2024)), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ A Lean 4 formalization of the analytical and mathematical results from *"Quantum
 - **Title**: *Quantum Algorithm for Solving the Advection Equation using Hamiltonian Simulation*
 - **Author(s)**: Peter Brearley, Sylvain Laizet
 - **Copyright**: Copyright © 2023–2024 Peter Brearley, Sylvain Laizet (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.09784 (`arXiv:2312.09784v2`, June 14, 2024); DOI: https://doi.org/10.1103/PhysRevA.110.012430
+- **Source**: https://arxiv.org/abs/2312.09784 (`arXiv:2312.09784v3`, June 14, 2024); DOI: https://doi.org/10.1103/PhysRevA.110.012430
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source manuscript. No endorsement by or affiliation with the original authors or copyright holders is implied.

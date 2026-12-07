@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Lech Duraj, Ross J. Kang, Hoang La, Jonathan Narboni, Filip Pokrývka, Clément Rambaud, and
 Amadeus Reinald, "The χ-binding function of d-directional segment graphs", arXiv:2309.06072,
-https://arxiv.org/abs/2309.06072v1 (published in Discrete & Computational Geometry, 2025,
+https://arxiv.org/abs/2309.06072v2 (published in Discrete & Computational Geometry, 2025,
 https://doi.org/10.1007/s00454-025-00737-2). Original paper copyright (c) 2023-2025 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

@@ -1,5 +1,7 @@
 # Learning Discrete Lagrangians for Variational PDEs from Data and Detection of Travelling Waves (`arXiv:2302.08232`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Christian Offen and Sina Ober-Blöbaum,
 *Learning discrete Lagrangians for variational PDEs from data and detection of travelling waves*,
 `arXiv:2302.08232` (submitted 2023-02-16, updated 2023-08-02).
@@ -9,7 +11,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Christian Offen and Sina Ob
 - **Title**: Learning discrete Lagrangians for variational PDEs from data and detection of travelling waves
 - **Authors**: Christian Offen and Sina Ober-Blöbaum
 - **Copyright**: Copyright © 2023 Christian Offen and Sina Ober-Blöbaum (retained by the authors under the source license)
-- **Source**: [arXiv:2302.08232](https://arxiv.org/abs/2302.08232) (`arXiv:2302.08232`, submitted 2023-02-16, updated 2023-08-02), published in *Geometric Science of Information* (GSI 2023), Lecture Notes in Computer Science, vol. 14071, pp. 569–579, Springer Nature Switzerland (`DOI: 10.1007/978-3-031-38271-0_57`), compiled from `LDensityLearning.tex` and `proof_Proposition.tex`.
+- **Source**: [arXiv:2302.08232v3](https://arxiv.org/abs/2302.08232) (`arXiv:2302.08232`, submitted 2023-02-16, updated 2023-08-02), published in *Geometric Science of Information* (GSI 2023), Lecture Notes in Computer Science, vol. 14071, pp. 569–579, Springer Nature Switzerland (`DOI: 10.1007/978-3-031-38271-0_57`), compiled from `LDensityLearning.tex` and `proof_Proposition.tex`.
 - **Source Paper License**: CC BY 4.0 — Creative Commons Attribution 4.0 International ([https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The source work is provided under CC BY 4.0 without warranties of any kind (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2302_08232/`, `Papers/arxiv_2302_08232.lean`, and `README.md` constitute an AI-generated Lean 4 formalization adapted from the source preprint above by translating and proving its mathematical definitions, propositions, remarks, examples, and formalization-note counterexamples. No endorsement by or affiliation with the original authors or copyright holders is implied.

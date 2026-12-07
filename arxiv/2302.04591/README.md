@@ -1,5 +1,7 @@
 # Compact MILP Formulations for the $p$-Center Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, compact mixed-integer linear programming formulations $(CP_1)$ and $(CP_2)$, linear relaxation comparisons, and two-step exact resolution algorithm from Zacharie Ales and Sourour Elloumi, *"Compact MILP formulations for the $p$-center problem"*.
 
 ## Source & Attribution

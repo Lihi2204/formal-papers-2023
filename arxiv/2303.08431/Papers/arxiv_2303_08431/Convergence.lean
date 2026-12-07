@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Global Convergence of Zeroth-Order Policy Gradient (Theorem 4.8)
 
-This module formalizes Theorem 4.8 from `arXiv:2303.08431v1` under
+This module formalizes Theorem 4.8 from `arXiv:2303.08431v5` under
 standard Lean axioms via measurability of unrolled iterates and the Fubini step-peeling convergence
 proof (`thm_conv_of_algo` and `thm_conv_of_algo_zoSampleMeasure`), building on the canonical joint
 product probability space `ZOSampleSpace` / `zoSampleMeasure`, `radialRetract`, and one-step
@@ -38,7 +38,7 @@ contraction from `PolicyGradientMeasure.lean`.
 ## Source correspondence
 
 * `arxiv.tex`, Section 4.2 (`\label{thm: conv of algo}`,
-  lines 675--730), `arXiv:2303.08431v1`.
+  lines 675--730), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

@@ -1,5 +1,7 @@
 # Computing the $q$-Multiplicity of the Positive Roots of $\mathfrak{sl}_{r+1}(\mathbb{C})$ and Products of Fibonacci Numbers
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kimberly J. Harry, *"Computing the $q$-Multiplicity of the Positive Roots of $\mathfrak{sl}_{r+1}(\mathbb{C})$ and Products of Fibonacci Numbers"* (`arXiv:2312.09986v2`, `ArticleForTypeA_Edit_.tex`), computing Kostant's $q$-analog of weight multiplicity $m_q(\tilde{\alpha}, \mu) = q^{r - h(\mu)}$ for the highest root $\tilde{\alpha}$ and any positive root $\mu$ of $\mathfrak{sl}_{r+1}(\mathbb{C})$, together with the Fibonacci-product cardinality of the Weyl alternation sets $\mathcal{A}(\tilde{\alpha}, \mu)$.
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ Formalization of the adaptive grid-bisection estimator (`Algorithm 1`), the repa
 count bound `≤ (k.choose 2) * (2 * p) * c` (and `≤ 2 * p * c` for `k = 2`), and deterministic,
 SLLN, and SEM strong consistency (`Theorem 2`) for `k = 1` (all `τ ≥ -1/2`) and `k = 2, τ = 0` in
 Kennerberg and Wit (2023), *Optimal worst-risk minimization in structural equation models with
-random coefficients* (`arXiv:2307.15350v1`).
+random coefficients* (`arXiv:2307.15350v3`).
 
 ## Main declarations
 
@@ -41,8 +41,8 @@ random coefficients* (`arXiv:2307.15350v1`).
 
 ## Source correspondence
 
-From `arXiv_version.tex` (`arXiv:2307.15350v1`):
-- Section 4.2 (`Algorithm 1` `\label{alg:bisection}` and `Theorem 2`, lines 564–595):
+From `arXiv_version.tex` (`arXiv:2307.15350v3`):
+- Section 4.2 (`Algorithm 1` and `Theorem 2`, `arXiv_version.tex:564-595`):
   `adaptiveGridCount`, `bisectionLagrangeRoots`, `bisectionPairIntersectionSet`,
   `bisectionCandidateSet`, `bisectionArgmin`, `totalBisectStepCount`,
   `totalBisectStepCount_adaptive_le`, and the bisection consistency theorems.
@@ -53,12 +53,13 @@ From `arXiv_version.tex` (`arXiv:2307.15350v1`):
   `R_n`, omits `|·|` on `D(P̃)` in `Δ`, uses `2 * ⌈R_n / (Δ̂ + ε)⌉` instead of strict mesh `< Δ̂`,
   and writes `(p - 1) * min n_1 n_2` for the total bisection count (which vanishes at `p = 1`).
   Here `adaptiveGridCount` ensures mesh `< realRootSepBound`, `totalBisectStepCount_adaptive_le`
-  proves the exact bound `(k.choose 2) * (2 * p) * c` (`≤ 2 * p * c` for `k = 2`), and
-  counterexamples for the printed mesh and step formulas appear in
+  proves the exact bound `(k.choose 2) * (2 * p) * c` (`≤ 2 * p * c` for `k = 2`), the
+  `τ`-shifted adaptive bisection repair for `k = 2` and all `τ ≥ -1/2` is proved in
+  `ShiftedEstimator.lean`, and counterexamples for the printed mesh and step formulas appear in
   `Papers.arxiv_2307_15350.BisectionCounterexamples`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_15350
 
@@ -76,7 +77,7 @@ noncomputable def adaptiveGridCount (P : ℝ[X]) : ℕ :=
   Nat.ceil (2 * (lagrangeBound P + 1) / realRootSepBound P) + 1
 
 lemma adaptiveGridCount_def (P : ℝ[X]) :
-    adaptiveGridCount P = Nat.ceil (2 * (lagrangeBound P + 1) / realRootSepBound P) + 1 := rfl
+    adaptiveGridCount P = Nat.ceil (2 * (lagrangeBound P + 1) / realRootSepBound P) + 1 := (rfl)
 
 lemma adaptiveGridCount_pos (P : ℝ[X]) : 0 < adaptiveGridCount P :=
   Nat.succ_pos _
@@ -105,7 +106,7 @@ noncomputable def bisectionLagrangeRoots (φ : PairParam p) (M c : ℕ) : List �
 
 lemma bisectionLagrangeRoots_def (φ : PairParam p) (M c : ℕ) :
     bisectionLagrangeRoots φ M c =
-      gridRootApprox (lagrangePolyAt φ) (lagrangeBound (lagrangePolyAt φ) + 1) M c := rfl
+      gridRootApprox (lagrangePolyAt φ) (lagrangeBound (lagrangePolyAt φ) + 1) M c := (rfl)
 
 /-- Nonsingular Lagrange points `M(λ̄)⁻¹ C(λ̄)` evaluated at grid-bisection root approximations. -/
 noncomputable def bisectionLagrangeCandidates (φ : PairParam p) (M c : ℕ) : Set (Fin p → ℝ) :=
@@ -115,7 +116,7 @@ noncomputable def bisectionLagrangeCandidates (φ : PairParam p) (M c : ℕ) : S
 lemma bisectionLagrangeCandidates_def (φ : PairParam p) (M c : ℕ) :
     bisectionLagrangeCandidates φ M c =
       {β | ∃ lam ∈ bisectionLagrangeRoots φ M c,
-        (affineCovMatrixAt φ lam).det ≠ 0 ∧ β = lagrangePoint φ lam} := rfl
+        (affineCovMatrixAt φ lam).det ≠ 0 ∧ β = lagrangePoint φ lam} := (rfl)
 
 lemma bisectionLagrangeCandidates_finite (φ : PairParam p) (M c : ℕ) :
     (bisectionLagrangeCandidates φ M c).Finite := by
@@ -137,7 +138,7 @@ lemma bisectionPairIntersectionSet_def (φ : PairParam p) (M c : ℕ) :
       {β ∈ bisectionLagrangeCandidates φ M c |
         (∃ β₀ : Fin p → ℝ, quadRiskDiffAt φ β₀ = 0) ∧
         ∀ β' ∈ bisectionLagrangeCandidates φ M c,
-          quadFormOfEnvParam (pairLeft φ) β ≤ quadFormOfEnvParam (pairLeft φ) β'} := rfl
+          quadFormOfEnvParam (pairLeft φ) β ≤ quadFormOfEnvParam (pairLeft φ) β'} := (rfl)
 
 lemma bisectionPairIntersectionSet_finite (φ : PairParam p) (M c : ℕ) :
     (bisectionPairIntersectionSet φ M c).Finite :=
@@ -152,7 +153,7 @@ noncomputable def bisectionIntersectionSet (θ : Fin k → EnvParam p) (M : Fin 
 lemma bisectionIntersectionSet_def (θ : Fin k → EnvParam p) (M : Fin k → Fin k → ℕ) (c : ℕ) :
     bisectionIntersectionSet θ M c =
       ⋃ (i : Fin k) (j : Fin k) (_ : i < j),
-        bisectionPairIntersectionSet (pairParamOf (θ i) (θ j)) (M i j) c := rfl
+        bisectionPairIntersectionSet (pairParamOf (θ i) (θ j)) (M i j) c := (rfl)
 
 lemma bisectionIntersectionSet_finite (θ : Fin k → EnvParam p) (M : Fin k → Fin k → ℕ) (c : ℕ) :
     (bisectionIntersectionSet θ M c).Finite :=
@@ -172,7 +173,7 @@ lemma bisectionCandidateSet_def (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → 
     bisectionCandidateSet τ θ₀ θ hk M c =
       (inflexionSet τ θ₀ θ ∪ bisectionIntersectionSet θ M c) ∩
         {β | ∃ i : Fin k, worstRiskSupOfParam τ θ₀ θ hk β =
-          quadFormOfEnvParam (shiftedEnvParam τ θ₀ (θ i)) β} := rfl
+          quadFormOfEnvParam (shiftedEnvParam τ θ₀ (θ i)) β} := (rfl)
 
 lemma bisectionCandidateSet_finite (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p)
     (hk : 0 < k) (M : Fin k → Fin k → ℕ) (c : ℕ) :
@@ -201,7 +202,7 @@ lemma bisectionArgmin_def (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvPar
     bisectionArgmin τ θ₀ θ hk M c =
       {β ∈ bisectionCandidateSet τ θ₀ θ hk M c |
         ∀ β' ∈ bisectionCandidateSet τ θ₀ θ hk M c,
-          worstRiskSupOfParam τ θ₀ θ hk β ≤ worstRiskSupOfParam τ θ₀ θ hk β'} := rfl
+          worstRiskSupOfParam τ θ₀ θ hk β ≤ worstRiskSupOfParam τ θ₀ θ hk β'} := (rfl)
 
 lemma bisectionArgmin_finite (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → EnvParam p) (hk : 0 < k)
     (M : Fin k → Fin k → ℕ) (c : ℕ) :
@@ -209,6 +210,7 @@ lemma bisectionArgmin_finite (τ : ℝ) (θ₀ : EnvParam p) (θ : Fin k → Env
   (bisectionCandidateSet_finite τ θ₀ θ hk M c).subset fun _ h ↦ h.1
 
 /-- Number of bisection steps executed by Algorithm 1 for pair `φ`. -/
+@[expose]
 noncomputable def pairBisectStepCount (φ : PairParam p) (M c : ℕ) : ℕ := by
   classical
   exact if ∃ β : Fin p → ℝ, quadRiskDiffAt φ β = 0 then
@@ -236,7 +238,7 @@ noncomputable def totalBisectStepCount (θ : Fin k → EnvParam p) (M : Fin k �
 lemma totalBisectStepCount_def (θ : Fin k → EnvParam p) (M : Fin k → Fin k → ℕ) (c : ℕ) :
     totalBisectStepCount θ M c =
       ∑ i : Fin k, ∑ j : Fin k,
-        if i < j then pairBisectStepCount (pairParamOf (θ i) (θ j)) (M i j) c else 0 := rfl
+        if i < j then pairBisectStepCount (pairParamOf (θ i) (θ j)) (M i j) c else 0 := (rfl)
 
 end BisectionAlgorithmDefs
 

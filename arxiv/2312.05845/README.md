@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2312.05845` in Lean 4
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of **Sándor Jenei**, *"Densification in classes of involutive commutative residuated lattices"* (`IULfp_SSC.tex`, compiled lines `1–2062`), covering the group representation of odd and even involutive $\mathrm{FL}_e$-chains, Baldi–Terui densification, one-element skeleton extensions, densifiability of $\mathfrak{I}^{\mathfrak{sl}}_0$ and $\mathfrak{I}^{\mathfrak{sl}}_{0,\mathfrak{symm}}$ (and bounded variants), and strong standard completeness of Involutive Uninorm Logic with Fixed Point ($\mathbf{IUL}^{fp}$) and $\mathfrak{I}^{\mathfrak{sl}}_0$ over the real unit interval `[0, 1]`.
 
 ## Formalization Notes
@@ -42,7 +44,7 @@ Notes on three compiled statements in Sándor Jenei, *"Densification in classes 
 - **Title**: *Densification in classes of involutive commutative residuated lattices*
 - **Author(s)**: Sándor Jenei
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2312.05845 (`arXiv:2312.05845`); arXiv math.LO (2023)
+- **Source**: https://arxiv.org/abs/2312.05845 (`arXiv:2312.05845v1`); arXiv math.LO (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,5 +1,7 @@
 # Branch-and-Bound versus Lift-and-Project Relaxations in Combinatorial Optimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Gérard Cornuéjols and Yatharth Dubey,
 *Branch-and-Bound versus Lift-and-Project Relaxations in Combinatorial Optimization*
 (`arXiv:2311.00185`), proved under standard Lean axioms (`propext`, `Classical.choice`,
@@ -166,7 +168,7 @@ Lean 4 counterexamples and amended statements in `namespace Papers.arxiv_2311_00
 - **Title**: *Branch-and-Bound versus Lift-and-Project Relaxations in Combinatorial Optimization*
 - **Author(s)**: Gérard Cornuéjols, Yatharth Dubey
 - **Copyright**: Copyright © 2025 Gérard Cornuéjols, Yatharth Dubey (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.00185 (`arXiv:2311.00185`); DOI: https://doi.org/10.1007/s10107-025-02248-7; Mathematical Programming (2025)
+- **Source**: https://arxiv.org/abs/2311.00185 (`arXiv:2311.00185v1`); DOI: https://doi.org/10.1007/s10107-025-02248-7; Mathematical Programming (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,10 +1,12 @@
 # Intelligent Reflecting Surface Assisted Localization: Performance Analysis and Algorithm Design
 
-Lean 4 formalization of Meng Hua, Qingqing Wu, Wen Chen, Zesong Fei, Hing Cheung So, and Chau Yuen, *"Intelligent Reflecting Surface Assisted Localization: Performance Analysis and Algorithm Design"* (`arXiv:2307.09232v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Meng Hua, Qingqing Wu, Wen Chen, Zesong Fei, Hing Cheung So, and Chau Yuen, *"Intelligent Reflecting Surface Assisted Localization: Performance Analysis and Algorithm Design"* (`arXiv:2307.09232v2`).
 
 ## Formalization Notes
 
-This note records four formula discrepancies identified while formalizing Meng Hua, Qingqing Wu, Wen Chen, Zesong Fei, Hing Cheung So, and Chau Yuen, *"Intelligent Reflecting Surface Assisted Localization: Performance Analysis and Algorithm Design"* (`arXiv:2307.09232v1`, `OneIRSforlocalization.tex`), together with their Lean 4 counterexamples and amended formulations.
+This note records four formula discrepancies identified while formalizing Meng Hua, Qingqing Wu, Wen Chen, Zesong Fei, Hing Cheung So, and Chau Yuen, *"Intelligent Reflecting Surface Assisted Localization: Performance Analysis and Algorithm Design"* (`arXiv:2307.09232v2`, `OneIRSforlocalization.tex`), together with their Lean 4 counterexamples and amended formulations.
 
 ### 1. Missing Modulus Square in Channel FIM Entry $F_{\mu\mu}(n)$ (Section II.C, Eq. (14))
 
@@ -37,14 +39,14 @@ This note records four formula discrepancies identified while formalizing Meng H
 - **Title**: *Intelligent Reflecting Surface Assisted Localization: Performance Analysis and Algorithm Design*
 - **Author(s)**: Meng Hua, Qingqing Wu, Wen Chen, Zesong Fei, Hing Cheung So, Chau Yuen
 - **Copyright**: Copyright © 2023 Meng Hua, Qingqing Wu, Wen Chen, Zesong Fei, Hing Cheung So, Chau Yuen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.09232 (`arXiv:2307.09232v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2307.09232 (`arXiv:2307.09232v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All formalized definitions, propositions, lemmas, and theorems across Sections II–III of `OneIRSforlocalization.tex` (`arXiv:2307.09232v1`) are proved unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Section IV (*Numerical Results*) consists of empirical Monte Carlo root-MSE plots rather than mathematical theorem statements and is therefore outside the scope of formal proof. Four minor formula discrepancies in the source preprint are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
+All formalized definitions, propositions, lemmas, and theorems across Sections II–III of `OneIRSforlocalization.tex` (`arXiv:2307.09232v2`) are proved unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Section IV (*Numerical Results*) consists of empirical Monte Carlo root-MSE plots rather than mathematical theorem statements and is therefore outside the scope of formal proof. Four minor formula discrepancies in the source preprint are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
 
 ## Module Map
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hironobu Yoshida, "Uniqueness of steady
    states of Gorini-Kossakowski-Sudarshan-Lindblad equations: a simple proof", arXiv:2309.00335
-   (v1), https://arxiv.org/abs/2309.00335v1, DOI: https://doi.org/10.1103/PhysRevA.109.022218.
+   (v4), https://arxiv.org/abs/2309.00335v4, DOI: https://doi.org/10.1103/PhysRevA.109.022218.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ non-equilibrium steady state in every symmetry sector.
   $\mathcal{B}_{+,+}$ and $\mathcal{B}_{-,-}$.
 * Section 4.4 (`sec:tb`) and Remark 9 (`eq:tb_general`): uniqueness of the NESS in every
   $\mathcal{B}_{\alpha,\alpha}$ ($\alpha = 0, \ldots, N$).
-* Formalized from `arXiv:2309.00335v1` (`uniqueness_Lindblad.tex`).
+* Formalized from `arXiv:2309.00335v4` (`uniqueness_Lindblad.tex`).
 
 ## Formalization Notes
 

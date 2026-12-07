@@ -11,63 +11,66 @@ module
 -/
 
 public import Papers.arxiv_2301_00753.SymplecticCodes
+public import PaperLib.InformationTheory.ConstacyclicQMDS.AshikhminKnill
 
 import Mathlib.Algebra.CharP.Two
 
 /-!
 # Quantum Stabilizer Codes and Constructions from Additive Codes
 
-Formalization of the quantum stabilizer code framework and constructions in Sections 2 and 5 of
+Formalization of the quantum stabilizer code framework and constructions in Section 2 of
 Dastbasteh and Shivji (`arXiv:2301.00753v1`):
 
 1. **`QuantumStabilizerCode p F ω n k d`**: a `p`-ary `[[n, k, d]]_p` quantum stabilizer code
-   represented by its stabilizer additive code `stabilizer ≤ (Fin n → F)` over a quadratic extension
-   `F = 𝔽_{p^2}` (`IsSymplecticSelfOrthogonal`, `finrank_stabilizer = n - k`, and stabilizer
-   minimum distance `d`), together with `QuantumStabilizerCode.IsPure`.
+   consisting of both its classical symplectic self-orthogonal stabilizer additive code
+   `stabilizer ≤ (Fin n → F)` over `F = 𝔽_{p^2}` (`finrank_stabilizer = n - k` and stabilizer
+   minimum distance `d`) and its genuine complex Hilbert-space stabilizer codespace
+   `codespace ≤ QuantumInformation.QuditSpace (ZMod p) (Fin n)` (`(ℂ^p)^{⊗ n}`), realized as
+   `QuantumInformation.stabilizerCode` of `stabilizer` and proved to satisfy
+   `QuantumInformation.IsQuantumCodeQary codespace k d` (complex dimension `p^k`, `d ≥ 1`, and
+   Knill–Laflamme error detection of `d - 1` quantum errors), together with
+   `QuantumStabilizerCode.IsPure`.
 2. **Theorem 2.1 (`quantumStabilizerCodeOfSelfOrthogonal`)**:
    Construction of an `[[n, k, d]]_p` quantum stabilizer code from any symplectic self-orthogonal
    `(n, p^{n - k})` additive code over `𝔽_{p^2}`.
-3. **Theorem 2.2**: Secondary propagation constructions on `[[n, k, d]]_p`:
+3. **Theorem 2.2(1),(3)**: Secondary propagation constructions on `[[n, k, d]]_p`:
    - `QuantumStabilizerCode.lengthen`: `[[n, k, d]]_p` (`k > 0`) `↦` `[[n + 1, k, d]]_p`;
-   - `QuantumStabilizerCode.puncturePure`: pure `[[n, k, d]]_p` (`n, d ≥ 2`) `↦` pure
-     `[[n - 1, k + 1, d - 1]]_p`;
    - `QuantumStabilizerCode.subcode`: `[[n, k, d]]_p` (`k > 1`) `↦` `[[n, k - 1, d]]_p`.
-4. **Theorem 5.1 (`quantumStabilizerCodeOfNearlySelfOrthogonal`)**:
-   Construction of a binary quantum stabilizer code `[[n + r, k - n + r, d]]_2` with
-   `d ≥ min {d(C), d(C + C^{⊥_s}) + 1}` from any `(n, 2^k)` additive code `C` over `𝔽_4`, where
-   `r = (2n - k - dim_{𝔽_2}(C ∩ C^{⊥_s})) / 2`.
+   (Theorem 2.2(2) `QuantumStabilizerCode.puncturePure` and Theorem 5.1
+   `quantumStabilizerCodeOfNearlySelfOrthogonal` are formalized in
+   `Papers.arxiv_2301_00753.QuantumConstruction`.)
 
 ## Main declarations
 
-* `QuantumStabilizerCode`, `QuantumStabilizerCode.IsPure`.
+* `QuantumStabilizerCode`, `QuantumStabilizerCode.ofClassical`, `QuantumStabilizerCode.IsPure`.
 * `quantumStabilizerCodeOfSelfOrthogonal`.
-* `QuantumStabilizerCode.lengthen`, `QuantumStabilizerCode.puncturePure`,
-  `QuantumStabilizerCode.subcode`.
-* `quantumStabilizerCodeOfNearlySelfOrthogonal`.
+* `QuantumStabilizerCode.lengthen`, `QuantumStabilizerCode.subcode`.
 
 ## Source correspondence
 
 * `AdditiveCyclicCodes_Dastbasteh-Shivji.tex` (`arXiv:2301.00753v1`):
-  Theorem 2.1, Theorem 2.2, and Theorem 5.1.
+  Section 2, Theorem 2.1 and Theorem 2.2(1),(3).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Submodule
+open scoped InnerProductSpace
 
 namespace Papers.arxiv_2301_00753
 
 section QuantumStabilizerDefs
 
-/-- A `p`-ary **quantum stabilizer code** `[[n, k, d]]_p` represented by its stabilizer additive
-code `stabilizer ≤ (Fin n → F)` over a quadratic extension `F = 𝔽_{p^2}`:
-`stabilizer` is symplectic self-orthogonal of `𝔽_p`-dimension `n - k`, and `d` is the minimum
-Hamming weight on `stabilizer^{⊥_s} \ stabilizer` (when `k > 0`) or on `stabilizer \ {0}`
-(when `k = 0`). -/
+/-- A `p`-ary **quantum stabilizer code** `[[n, k, d]]_p` realized both by its classical
+symplectic self-orthogonal additive stabilizer code `stabilizer ≤ (Fin n → F)` over `F = 𝔽_{p^2}`
+and by its genuine complex Hilbert-space stabilizer subspace
+`codespace = QuantumInformation.stabilizerCode S ≤ QuditSpace (ZMod p) (Fin n)` (`(ℂ^p)^{⊗ n}`)
+satisfying `QuantumInformation.IsQuantumCodeQary codespace k d` (complex dimension `p^k`, `d ≥ 1`,
+and Knill–Laflamme error detection of `d - 1` quantum errors). -/
 structure QuantumStabilizerCode (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
     [Algebra (ZMod p) F] (ω : F) [QuadraticBasis p F ω] (n k d : ℕ) [NeZero n] where
   /-- The symplectic self-orthogonal additive stabilizer code `C ≤ (Fin n → F)`. -/
@@ -80,9 +83,161 @@ structure QuantumStabilizerCode (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
       if k = 0 then extendedMinDist (stabilizer : Set (Fin n → F))
       else extendedMinDist ((symplecticDual p F ω n stabilizer : Set (Fin n → F)) \
         (stabilizer : Set (Fin n → F)))
+  /-- The complex Hilbert-space stabilizer codespace `V ≤ QuditSpace (ZMod p) (Fin n)`. -/
+  codespace : Submodule ℂ (QuantumInformation.QuditSpace (ZMod p) (Fin n))
+  codespace_eq :
+    codespace =
+      QuantumInformation.stabilizerCode
+        (stabilizer.map (quadraticCoordEquiv p F ω n).toLinearMap)
+  isQuantumCodeQary : QuantumInformation.IsQuantumCodeQary codespace k d
+
+/-- Construct a `QuantumStabilizerCode` from a classical symplectic self-orthogonal additive
+stabilizer code `C ≤ (Fin n → F)`, automatically building the Hilbert-space stabilizer subspace
+`QuantumInformation.stabilizerCode` and discharging `IsQuantumCodeQary`. -/
+noncomputable def QuantumStabilizerCode.ofClassical {p : ℕ} [Fact p.Prime] {F : Type*} [Field F]
+    [Algebra (ZMod p) F] {ω : F} [QuadraticBasis p F ω] {n k d : ℕ} [NeZero n]
+    (stabilizer : Submodule (ZMod p) (Fin n → F))
+    (selfOrthogonal : IsSymplecticSelfOrthogonal p F ω n stabilizer)
+    (finrank_stabilizer : Module.finrank (ZMod p) stabilizer = n - k)
+    (k_le_n : k ≤ n)
+    (minDist_eq :
+      (d : WithTop ℕ) =
+        if k = 0 then extendedMinDist (stabilizer : Set (Fin n → F))
+        else extendedMinDist ((symplecticDual p F ω n stabilizer : Set (Fin n → F)) \
+          (stabilizer : Set (Fin n → F)))) :
+    QuantumStabilizerCode p F ω n k d := by
+  classical
+  let _ : FiniteDimensional (ZMod p) F := finiteDimensional_of_quadraticBasis p F ω
+  let _ : Module.Finite (ZMod p) ↥stabilizer := inferInstance
+  let e := quadraticCoordEquiv p F ω n
+  let S : Submodule (ZMod p) ((Fin n → ZMod p) × (Fin n → ZMod p)) :=
+    stabilizer.map e.toLinearMap
+  have hform_eq : ∀ u v : Fin n → F,
+      PaperLib.QuantumInformation.symplecticForm (e u) (e v) =
+        -symplecticForm p F ω n u v := by
+    intro u v
+    rw [PaperLib.QuantumInformation.symplecticForm_def, symplecticForm_apply]
+    simp only [dotProduct, e, quadraticCoordEquiv_apply_fst, quadraticCoordEquiv_apply_snd,
+      ← Finset.sum_neg_distrib]
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    ring
+  have hwt_eq : ∀ u : Fin n → F,
+      PaperLib.QuantumInformation.symplecticWeight (e u) = hammingNorm u := by
+    intro u
+    rw [PaperLib.QuantumInformation.symplecticWeight]
+    have hcard : hammingNorm u = (Finset.univ.filter fun i : Fin n ↦ u i ≠ 0).card := rfl
+    rw [hcard]
+    congr 1
+    ext i
+    rw [PaperLib.QuantumInformation.mem_symplecticSupp, Finset.mem_filter]
+    simp only [Finset.mem_univ, true_and, e, quadraticCoordEquiv_apply_fst,
+      quadraticCoordEquiv_apply_snd]
+    refine ⟨?_, ?_⟩
+    · rintro (h0 | h1) hu
+      · exact h0 (by rw [hu, map_zero])
+      · exact h1 (by rw [hu, map_zero])
+    · intro hu
+      by_contra hboth
+      rw [not_or, not_not, not_not] at hboth
+      exact hu (coord_ext p F ω (hboth.1.trans (map_zero _).symm)
+        (hboth.2.trans (map_zero _).symm))
+  have hS : S ≤ PaperLib.QuantumInformation.symplecticDual S := by
+    rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
+    change PaperLib.QuantumInformation.symplecticForm (e v) (e u) = 0
+    rw [hform_eq]
+    have huv := selfOrthogonal hu v hv
+    rw [huv, neg_zero]
+  have hd1 : 1 ≤ d := by
+    have h1_top : (1 : WithTop ℕ) ≤ (d : WithTop ℕ) := by
+      rw [minDist_eq]
+      split_ifs <;> rw [le_extendedMinDist_iff] <;>
+        exact fun x _ hx0 ↦ WithTop.coe_le_coe.mpr
+          (Nat.pos_of_ne_zero (mt hammingNorm_eq_zero.mp hx0))
+    exact Nat.cast_le.mp h1_top
+  have hp_pos : 0 < p := (Fact.out : Nat.Prime p).pos
+  have hK1 : 1 ≤ Fintype.card (ZMod p) ^ k := by
+    rw [ZMod.card]
+    exact Nat.one_le_pow k p hp_pos
+  have hdim_code :
+      Module.finrank ℂ (QuantumInformation.stabilizerCode S) = Fintype.card (ZMod p) ^ k := by
+    have hcard_dim := QuantumInformation.card_mul_finrank_stabilizerCode hS
+    have hcard_S : Nat.card S = p ^ (n - k) := by
+      have heS : stabilizer ≃ S := (e.submoduleMap stabilizer).toEquiv
+      rw [← Nat.card_congr heS, Module.natCard_eq_pow_finrank (K := ZMod p) (V := stabilizer),
+        finrank_stabilizer, Nat.card_eq_fintype_card, ZMod.card]
+    rw [hcard_S, Fintype.card_fin, ZMod.card] at hcard_dim
+    have hrhs : p ^ n = p ^ (n - k) * p ^ k := by
+      rw [← pow_add, Nat.sub_add_cancel k_le_n]
+    rw [hrhs] at hcard_dim
+    rw [ZMod.card]
+    exact Nat.eq_of_mul_eq_mul_left (pow_pos hp_pos _) hcard_dim
+  have hdet :
+      QuantumInformation.DetectsQuantumErrors (QuantumInformation.stabilizerCode S) (d - 1) := by
+    by_cases hk0 : k = 0
+    · have hdim1 : Module.finrank ℂ (QuantumInformation.stabilizerCode S) = 1 := by
+        rw [hdim_code, hk0, pow_zero]
+      intro _ _ E _
+      let b := Module.finBasisOfFinrankEq ℂ (QuantumInformation.stabilizerCode S) hdim1
+      let e₀ : QuantumInformation.QuditSpace (ZMod p) (Fin n) := (b 0).1
+      have he₀_ne : e₀ ≠ 0 := fun h0 ↦ (b.ne_zero 0) (Subtype.ext h0)
+      have hinner_ne : ⟪e₀, e₀⟫_ℂ ≠ 0 := inner_self_ne_zero.mpr he₀_ne
+      refine ⟨⟪e₀, E e₀⟫_ℂ / ⟪e₀, e₀⟫_ℂ, fun ψ hψ φ hφ ↦ ?_⟩
+      have hrepr : ∀ χ (hχ : χ ∈ QuantumInformation.stabilizerCode S), ∃ a : ℂ, χ = a • e₀ := by
+        intro χ hχ
+        refine ⟨b.repr ⟨χ, hχ⟩ 0, ?_⟩
+        have hsum := b.sum_repr ⟨χ, hχ⟩
+        rw [Fin.sum_univ_one] at hsum
+        exact (congrArg Subtype.val hsum).symm
+      obtain ⟨a, rfl⟩ := hrepr ψ hψ
+      obtain ⟨c', rfl⟩ := hrepr φ hφ
+      rw [map_smul, inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right]
+      field_simp [hinner_ne]
+    · refine QuantumInformation.detectsQuantumErrors_stabilizerCode hS hd1 ?_
+      intro w hw_dual hw_notS
+      let u : Fin n → F := e.symm w
+      have hu_eq : e u = w := e.apply_symm_apply w
+      have hu_dual : u ∈ symplecticDual p F ω n stabilizer := by
+        rw [mem_symplecticDual]
+        intro y hy
+        have h0 := hw_dual (e y) (Submodule.mem_map_of_mem hy)
+        rw [← hu_eq, hform_eq] at h0
+        exact neg_eq_zero.mp h0
+      have hu_notS : u ∉ stabilizer := fun hu ↦ hw_notS (hu_eq ▸ Submodule.mem_map_of_mem hu)
+      have hu0 : u ≠ 0 := fun h0 ↦ hu_notS (h0 ▸ stabilizer.zero_mem)
+      have hle_d : (d : WithTop ℕ) ≤ (hammingNorm u : WithTop ℕ) := by
+        rw [minDist_eq, ite_eq_right hk0, extendedMinDist_def]
+        exact iInf₂_le_of_le u ⟨hu_dual, hu_notS⟩ (iInf_le_of_le hu0 le_rfl)
+      rw [← hu_eq, hwt_eq]
+      exact Nat.cast_le.mp hle_d
+  exact
+    { stabilizer := stabilizer
+      selfOrthogonal := selfOrthogonal
+      finrank_stabilizer := finrank_stabilizer
+      k_le_n := k_le_n
+      minDist_eq := minDist_eq
+      codespace := QuantumInformation.stabilizerCode S
+      codespace_eq := rfl
+      isQuantumCodeQary := ⟨hK1, hd1, hdim_code, hdet⟩ }
+
+@[simp]
+theorem QuantumStabilizerCode.ofClassical_stabilizer {p : ℕ} [Fact p.Prime] {F : Type*} [Field F]
+    [Algebra (ZMod p) F] {ω : F} [QuadraticBasis p F ω] {n k d : ℕ} [NeZero n]
+    (stabilizer : Submodule (ZMod p) (Fin n → F))
+    (selfOrthogonal : IsSymplecticSelfOrthogonal p F ω n stabilizer)
+    (finrank_stabilizer : Module.finrank (ZMod p) stabilizer = n - k)
+    (k_le_n : k ≤ n)
+    (minDist_eq :
+      (d : WithTop ℕ) =
+        if k = 0 then extendedMinDist (stabilizer : Set (Fin n → F))
+        else extendedMinDist ((symplecticDual p F ω n stabilizer : Set (Fin n → F)) \
+          (stabilizer : Set (Fin n → F)))) :
+    (QuantumStabilizerCode.ofClassical stabilizer selfOrthogonal finrank_stabilizer k_le_n
+      minDist_eq).stabilizer = stabilizer := by
+  rfl
 
 /-- A `[[n, k, d]]_p` quantum stabilizer code is **pure** when `d = d(stabilizer^{⊥_s})`. -/
-def QuantumStabilizerCode.IsPure {p : ℕ} [Fact p.Prime] {F : Type*} [Field F]
+@[expose] def QuantumStabilizerCode.IsPure {p : ℕ} [Fact p.Prime] {F : Type*} [Field F]
     [Algebra (ZMod p) F] {ω : F} [QuadraticBasis p F ω] {n k d : ℕ} [NeZero n]
     (Q : QuantumStabilizerCode p F ω n k d) : Prop :=
   (d : WithTop ℕ) = extendedMinDist (symplecticDual p F ω n Q.stabilizer : Set (Fin n → F))
@@ -92,9 +247,9 @@ theorem QuantumStabilizerCode.IsPure_def {p : ℕ} [Fact p.Prime] {F : Type*} [F
     (Q : QuantumStabilizerCode p F ω n k d) :
     Q.IsPure ↔
       (d : WithTop ℕ) =
-        extendedMinDist (symplecticDual p F ω n Q.stabilizer : Set (Fin n → F)) := Iff.rfl
+        extendedMinDist (symplecticDual p F ω n Q.stabilizer : Set (Fin n → F)) := by rfl
 
-/-- **Theorem 2.1 (`\label{T: quantum def}`, Ketkar et al. 2006, Corollary 16)**:
+/-- **Theorem 2.1 (Ketkar et al. 2006, Corollary 16)**:
 Every symplectic self-orthogonal `(n, p^{n - k})` additive code `C ≤ (Fin n → F)` (`k ≤ n`)
 yields a quantum stabilizer code `[[n, k, d]]_p`. -/
 noncomputable def quantumStabilizerCodeOfSelfOrthogonal {p : ℕ} [Fact p.Prime] {F : Type*}
@@ -107,12 +262,8 @@ noncomputable def quantumStabilizerCodeOfSelfOrthogonal {p : ℕ} [Fact p.Prime]
         by classical exact Set.hammingMinDist (C : Set (Fin n → F))
        else
         by classical exact
-          (sInf {w | ∃ x ∈ symplecticDual p F ω n C, x ∉ C ∧ hammingNorm x = w})) where
-  stabilizer := C
-  selfOrthogonal := hso
-  finrank_stabilizer := hdim
-  k_le_n := hk
-  minDist_eq := by
+          (sInf {w | ∃ x ∈ symplecticDual p F ω n C, x ∉ C ∧ hammingNorm x = w})) :=
+  QuantumStabilizerCode.ofClassical C hso hdim hk (by
     classical
     let _ : FiniteDimensional (ZMod p) F := finiteDimensional_of_quadraticBasis p F ω
     split_ifs with hk0
@@ -142,7 +293,16 @@ noncomputable def quantumStabilizerCodeOfSelfOrthogonal {p : ℕ} [Fact p.Prime]
       apply le_antisymm
       · refine le_iInf₂ fun x hx ↦ le_iInf fun _ ↦ ?_
         exact WithTop.coe_le_coe.mpr (Nat.sInf_le ⟨x, hx.1, hx.2, rfl⟩)
-      · exact iInf₂_le_of_le y₀ ⟨hy₀d, hy₀c⟩ (iInf_le_of_le hy₀0 (by rw [hy₀w]))
+      · exact iInf₂_le_of_le y₀ ⟨hy₀d, hy₀c⟩ (iInf_le_of_le hy₀0 (by rw [hy₀w])))
+
+@[simp]
+theorem quantumStabilizerCodeOfSelfOrthogonal_stabilizer {p : ℕ} [Fact p.Prime] {F : Type*}
+    [Field F] [Algebra (ZMod p) F] {ω : F} [QuadraticBasis p F ω]
+    {n k : ℕ} [NeZero n] (hk : k ≤ n) (C : Submodule (ZMod p) (Fin n → F))
+    (hso : IsSymplecticSelfOrthogonal p F ω n C)
+    (hdim : Module.finrank (ZMod p) C = n - k) :
+    (quantumStabilizerCodeOfSelfOrthogonal hk C hso hdim).stabilizer = C := by
+  rfl
 
 end QuantumStabilizerDefs
 
@@ -271,7 +431,7 @@ theorem QuantumStabilizerCode.lengthen {p : ℕ} [Fact p.Prime] {F : Type*} [Fie
   have hk0 : k ≠ 0 := Nat.ne_of_gt hk
   have hdQ := Q.minDist_eq
   simp only [hk0, ↓reduceIte] at hdQ
-  refine ⟨⟨S', hsoS', hdimS', by have hk_n := Q.k_le_n; omega, ?_⟩⟩
+  refine ⟨QuantumStabilizerCode.ofClassical S' hsoS' hdimS' (by have hk_n := Q.k_le_n; omega) ?_⟩
   simp only [hk0, ↓reduceIte, hdQ]
   apply le_antisymm
   · refine le_iInf₂ fun w hw ↦ le_iInf fun _ ↦ ?_
@@ -452,7 +612,7 @@ theorem QuantumStabilizerCode.subcode {p : ℕ} [Fact p.Prime] {F : Type*} [Fiel
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
       Q.selfOrthogonal hs₁ s₂ hs₂, hsv, hvs,
       isAlt_symplecticForm p F ω n v, mul_zero, add_zero]
-  refine ⟨⟨S', hsoS', hdimS', by have hk_n := Q.k_le_n; omega, ?_⟩⟩
+  refine ⟨QuantumStabilizerCode.ofClassical S' hsoS' hdimS' (by have hk_n := Q.k_le_n; omega) ?_⟩
   simp only [hk10, ↓reduceIte]
   apply le_antisymm
   · rw [hdQ]

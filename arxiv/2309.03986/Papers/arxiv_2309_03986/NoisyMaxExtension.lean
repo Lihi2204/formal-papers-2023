@@ -15,9 +15,9 @@ public import Papers.arxiv_2309_03986.NoisyMaxSmallPLower
 /-!
 # Uniform Theorem 2.4 Corollary and Section 5 Varying-$p$ $\mathsf{MAX}$ Extensions
 
-Formalizes the uniform $(1 + \varepsilon)$ Theorem 2.4 corollary (`\label{thm:max-upper}`,
-line 263), Section 5 varying-$p$ achievability and converse bounds (`\label{sec:extension}`,
-lines 696–718) from Banghua Zhu, Ziao Wang, Nadim Ghaddar, Jiantao Jiao, and Lele Wang,
+Formalizes the uniform $(1 + \varepsilon)$ Theorem 2.4 corollary (line 263), Section 5 varying-$p$
+achievability and converse bounds (lines 696–718) from Banghua Zhu, Ziao Wang, Nadim Ghaddar,
+Jiantao Jiao, and Lele Wang,
 *"Noisy Computing of the $\mathsf{OR}$ and $\mathsf{MAX}$ Functions"* (`arXiv:2309.03986v1`), and
 the joint intended-domain witness (`exists_naiveKnockout_and_varyingP_intended_domain_witness`),
 under standard Lean axioms.
@@ -55,7 +55,7 @@ private lemma extMax_tendsto_log_four_div {δ : ℕ → ℝ} (hδ0 : ∀ᶠ k in
   rw [show 1 / (4 * δ k) = (1 / δ k) / 4 by ring,
     Real.log_div (one_div_pos.mpr hk0).ne' (by norm_num), sub_div, div_self hlog_pos.ne']
 
-/-- **Uniform $(1 + \varepsilon)$ Theorem 2.4 Corollary (`\label{thm:max-upper}`, line 263)**:
+/-- **Uniform $(1 + \varepsilon)$ Theorem 2.4 Corollary (line 263)**:
 for any fixed $p \in (0, 1/2)$, $n_k \to \infty$, $\delta_k \to 0^+$ (eventually positive), and any
 $\varepsilon > 0$, eventually `noisyMaxRescaledPolicy` achieves success probability
 $\ge 1 - \delta_k$ (error $\le \delta_k$ on injective inputs), finite expected queries, and
@@ -88,7 +88,9 @@ theorem thm_max_upper_policy_uniform {p : ℝ} (hp0 : 0 < p) (hp12 : p < 1 / 2)
     div_pos (mul_pos hn_pos hlog_pos) (bscKL_pos hp0 hp12)
   have hbd : noisyMaxTotalExpectedQueriesBound (n k) (δ k / 3) p ≤
       (1 + ε) * ((n k : ℝ) * Real.log (1 / δ k) / bscKL p) := ((div_lt_iff₀ hden_pos).mp hratk).le
-  exact ⟨pol, hpol_eq, fun x ↦ ⟨(hx x).1, (hx x).2.1, (hx x).2.2.1, (hx x).2.2.2.2.trans hbd⟩⟩
+  exact ⟨pol, hpol_eq, fun x ↦ by
+    obtain ⟨hx1, hx2, hx3, _, hx5⟩ := hx x
+    exact ⟨hx1, hx2, hx3, hx5.trans hbd⟩⟩
 
 private lemma extMax_bscKL_sandwich_near_half {p : ℝ} (hp0 : 0 < p) (hp12 : p < 1 / 2) :
     2 * (1 - 2 * p) ^ 2 ≤ bscKL p ∧
@@ -100,18 +102,18 @@ private lemma extMax_bscKL_sandwich_near_half {p : ℝ} (hp0 : 0 < p) (hp12 : p 
   · let pui : unitInterval := ⟨p, hp0.le, hp1.le⟩
     let qui : unitInterval := ⟨1 - p, h1p0.le, by linarith⟩
     have hkl := InformationTheory.ofReal_two_mul_sq_sub_le_binaryKL pui qui
-    rw [InformationTheory.binaryKL_of_pos_of_lt_one pui h1p0 (by dsimp [qui]; linarith)] at hkl
+    rw [InformationTheory.binaryKL_of_pos_of_lt_one pui h1p0 (by dsimp only [qui]; linarith)] at hkl
     have hrhs : (pui : ℝ) * Real.log ((pui : ℝ) / (qui : ℝ)) +
         (1 - (pui : ℝ)) * Real.log ((1 - (pui : ℝ)) / (1 - (qui : ℝ))) = bscKL p := by
       rw [bscKL_eq_binaryKLDiv hp0 hp1, InformationTheory.binaryKLDiv_def]
     rw [hrhs, show 2 * ((pui : ℝ) - (qui : ℝ)) ^ 2 = 2 * (1 - 2 * p) ^ 2 by
-      dsimp [pui, qui]; ring] at hkl
+      dsimp only [pui, qui]; ring] at hkl
     exact (ENNReal.ofReal_le_ofReal_iff (bscKL_pos hp0 hp12).le).mp hkl
   · set u : ℝ := 1 - 2 * p
-    have h1u : 0 < 1 + u := by dsimp [u]; linarith
-    have h1sub : 0 < 1 - u := by dsimp [u]; linarith
+    have h1u : 0 < 1 + u := by dsimp only [u]; linarith
+    have h1sub : 0 < 1 - u := by dsimp only [u]; linarith
     have hlog_eq : Real.log ((1 - p) / p) = Real.log (1 + u) + Real.log (1 / (1 - u)) := by
-      rw [show (1 - p) / p = (1 + u) * (1 / (1 - u)) by dsimp [u]; field_simp [hp0.ne']; ring,
+      rw [show (1 - p) / p = (1 + u) * (1 / (1 - u)) by dsimp only [u]; field_simp [hp0.ne']; ring,
         Real.log_mul h1u.ne' (one_div_pos.mpr h1sub).ne']
     have hlog1 : Real.log (1 + u) ≤ u := by linarith [Real.log_le_sub_one_of_pos h1u]
     have hlog2 : Real.log (1 / (1 - u)) ≤ u / (1 - u) := by
@@ -119,11 +121,11 @@ private lemma extMax_bscKL_sandwich_near_half {p : ℝ} (hp0 : 0 < p) (hp12 : p 
         show 1 / (1 - u) - 1 = u / (1 - u) by field_simp [h1sub.ne']; ring]
     have hlog_le : Real.log ((1 - p) / p) ≤ u * (1 + 2 * p) / (2 * p) := by
       linarith [show u + u / (1 - u) = u * (1 + 2 * p) / (2 * p) by
-        dsimp [u]; field_simp [hp0.ne']; ring]
+        dsimp only [u]; field_simp [hp0.ne']; ring]
     calc bscKL p = (1 - 2 * p) * Real.log ((1 - p) / p) := bscKL_def p
       _ ≤ (1 - 2 * p) * (u * (1 + 2 * p) / (2 * p)) := mul_le_mul_of_nonneg_left hlog_le h12.le
       _ = ((1 + 2 * p) / (4 * p)) * (2 * (1 - 2 * p) ^ 2) := by
-          dsimp [u]; field_simp [hp0.ne']; ring
+          dsimp only [u]; field_simp [hp0.ne']; ring
 
 private lemma extMax_bscKL_ratio_near_half_tendsto_one {p : ℕ → ℝ}
     (hp0 : ∀ᶠ k in atTop, 0 < p k) (hp12 : ∀ᶠ k in atTop, p k < 1 / 2)
@@ -136,10 +138,10 @@ private lemma extMax_bscKL_ratio_near_half_tendsto_one {p : ℕ → ℝ}
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hhigh ?_ ?_
   · filter_upwards [hp0, hp12] with k hk0 hk12
     have h12 : 0 < 1 - 2 * p k := by linarith
-    exact (one_le_div (by positivity)).mpr (extMax_bscKL_sandwich_near_half hk0 hk12).1
+    exact (one_le_div (by positivity)).mpr (extMax_bscKL_sandwich_near_half hk0 hk12).left
   · filter_upwards [hp0, hp12] with k hk0 hk12
     have h12 : 0 < 1 - 2 * p k := by linarith
-    exact (div_le_iff₀ (by positivity)).mpr (extMax_bscKL_sandwich_near_half hk0 hk12).2
+    exact (div_le_iff₀ (by positivity)).mpr (extMax_bscKL_sandwich_near_half hk0 hk12).right
 
 private lemma extMax_bscKL_ratio_near_zero_tendsto_one {p : ℕ → ℝ}
     (hp0 : ∀ᶠ k in atTop, 0 < p k) (hp12 : ∀ᶠ k in atTop, p k < 1 / 2)
@@ -205,11 +207,11 @@ private lemma extMax_noisyMaxPolicy_varyingP_error_and_queries {n : ℕ → ℕ}
   have hδ3_0 : 0 < δ k / 3 := div_pos hk0 (by norm_num)
   have hδ3_12 : δ k / 3 < 1 / 2 := by linarith
   refine ⟨noisyMaxRescaledPolicy (n k) hk3 (δ k) (p k), ⟨hk3, rfl⟩, fun x ↦ ?_⟩
-  have hq := noisyMaxPolicy_expectedTotalQueries_sharp_le hk3 hlogk hδ3_0 hδ3_12
+  obtain ⟨hq1, hq2⟩ := noisyMaxPolicy_expectedTotalQueries_sharp_le hk3 hlogk hδ3_0 hδ3_12
     (by linarith) hpk0 hpk12 x
-  have hqt := hq.2.trans (noisyMaxSharpExpectedQueriesBound_le (n k) hδ3_0 hδ3_12 hpk0 hpk12)
+  have hqt := hq2.trans (noisyMaxSharpExpectedQueriesBound_le (n k) hδ3_0 hδ3_12 hpk0 hpk12)
   rw [noisyMaxRescaledPolicy_def]
-  refine ⟨?_, fun [NeZero (n k)] hinj ↦ ?_, hq.1, hq.2, hqt⟩
+  refine ⟨?_, fun [NeZero (n k)] hinj ↦ ?_, hq1, hq2, hqt⟩
   · linarith [noisyMaxPolicy_successProb_isMaxIndex_ge hk3 hδ3_0 hδ3_12 hpk0 hpk12 x]
   · linarith [noisyMaxPolicy_errorProb_le hk3 hδ3_0 hδ3_12 hpk0 hpk12 hinj]
 
@@ -433,9 +435,11 @@ private lemma noisyMax_varyingP_omega_upper_of_ratio_and_kl {n : ℕ → ℕ} {�
   have hn_pos : (0 : ℝ) < (n k : ℝ) := Nat.cast_pos.mpr hnk1
   have hlog_pos : 0 < Real.log (1 / δ k) := Real.log_pos ((one_lt_div hk0).mpr (by linarith))
   have hkl_pos : 0 < bscKL (p k) := bscKL_pos hpk0 hpk12
-  exact ⟨pol, hpol_eq, fun x ↦ ⟨(hpol x).1, (hpol x).2.1, (hpol x).2.2.1,
-    (hpol x).2.2.2.2.trans ((div_lt_iff₀ (by positivity)).mp h1).le,
-    (hpol x).2.2.2.2.trans ((div_lt_iff₀ (by positivity)).mp h2).le⟩⟩
+  exact ⟨pol, hpol_eq, fun x ↦ by
+    obtain ⟨hx1, hx2, hx3, _, hx5⟩ := hpol x
+    exact ⟨hx1, hx2, hx3,
+      hx5.trans ((div_lt_iff₀ (by positivity)).mp h1).le,
+      hx5.trans ((div_lt_iff₀ (by positivity)).mp h2).le⟩⟩
 
 /-- **Section 5, Case 1 ($p \to 1/2^-$) Achievability for `noisyMaxRescaledPolicy`**
 (line 701 of `.tex`). -/
@@ -446,7 +450,7 @@ theorem noisyMax_varyingP_half_upper {n : ℕ → ℕ} {δ p : ℕ → ℝ}
     (hp0 : ∀ᶠ k in atTop, 0 < p k) (hp12 : ∀ᶠ k in atTop, p k < 1 / 2)
     (hp_lim : Tendsto p atTop (nhds (1 / 2))) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ k in atTop,
-      ∃ (pol : RandSeqPolicy (Fin (n k) → Bool) (Fin (n k) × Fin (n k)) (Fin (n k))),
+      ∃ pol : RandSeqPolicy (Fin (n k) → Bool) (Fin (n k) × Fin (n k)) (Fin (n k)),
         (∃ hk3 : 3 ≤ n k, pol = noisyMaxRescaledPolicy (n k) hk3 (δ k) (p k)) ∧
         ∀ x : Fin (n k) → ℝ,
           1 - δ k ≤ ∑ a ∈ maxIndices x, pol.outputProb (maxQueryEnv (p k) x) a ∧
@@ -479,7 +483,7 @@ theorem noisyMax_varyingP_small_p_omega_upper {n : ℕ → ℕ} {δ p : ℕ → 
     (homega : Tendsto (fun k ↦ Real.log (1 / δ k) / Real.log (1 / p k)) atTop atTop)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ k in atTop,
-      ∃ (pol : RandSeqPolicy (Fin (n k) → Bool) (Fin (n k) × Fin (n k)) (Fin (n k))),
+      ∃ pol : RandSeqPolicy (Fin (n k) → Bool) (Fin (n k) × Fin (n k)) (Fin (n k)),
         (∃ hk3 : 3 ≤ n k, pol = noisyMaxRescaledPolicy (n k) hk3 (δ k) (p k)) ∧
         ∀ x : Fin (n k) → ℝ,
           1 - δ k ≤ ∑ a ∈ maxIndices x, pol.outputProb (maxQueryEnv (p k) x) a ∧
@@ -589,10 +593,12 @@ theorem noisyMax_varyingP_half_lower {Ω : Type*} {n : ℕ → ℕ} {δ p : ℕ 
           (1 - ε) * ((n k : ℝ) * Real.log (1 / δ k) / bscKL (p k)) ≤
               pol.expectedTotalQueries (maxQueryEnv (p k) x) ∧
           (1 - ε) * ((n k : ℝ) * Real.log (1 / δ k) / (2 * (1 - 2 * p k) ^ 2)) ≤
-              pol.expectedTotalQueries (maxQueryEnv (p k) x)) :=
-  noisyMax_varyingP_kl_lower hn_tendsto hδ0 hδ12 hδ_lim hp0 hp12
+              pol.expectedTotalQueries (maxQueryEnv (p k) x)) := by
+  filter_upwards [noisyMax_varyingP_kl_lower hn_tendsto hδ0 hδ12 hδ_lim hp0 hp12
     (hp12.mono fun _ h ↦ mul_pos two_pos (sq_pos_of_pos (by linarith)))
-    (extMax_bscKL_ratio_near_half_tendsto_one hp0 hp12 hp_lim) hε
+    (extMax_bscKL_ratio_near_half_tendsto_one hp0 hp12 hp_lim) hε] with k hk
+  intro _ _ pol hpol x hx
+  exact hk pol hpol x hx
 
 /-- **Section 5, Case 2a ($p \to 0^+$ with $\frac{\log(1/\delta)}{\log(1/p)} = \omega(1)$)
 Converse Lower Bound for `RandSeqPolicy`** (line 705 of `.tex`). -/
@@ -615,11 +621,13 @@ theorem noisyMax_varyingP_small_p_omega_lower {Ω : Type*} {n : ℕ → ℕ} {δ
           (1 - ε) * ((n k : ℝ) * Real.log (1 / δ k) / bscKL (p k)) ≤
               pol.expectedTotalQueries (maxQueryEnv (p k) x) ∧
           (1 - ε) * ((n k : ℝ) * Real.log (1 / δ k) / Real.log (1 / p k)) ≤
-              pol.expectedTotalQueries (maxQueryEnv (p k) x)) :=
-  noisyMax_varyingP_kl_lower hn_tendsto hδ0 hδ12 hδ_lim hp0 hp12
+              pol.expectedTotalQueries (maxQueryEnv (p k) x)) := by
+  filter_upwards [noisyMax_varyingP_kl_lower hn_tendsto hδ0 hδ12 hδ_lim hp0 hp12
     (by filter_upwards [hp0, hp12] with k hpk0 hpk12
         exact Real.log_pos ((one_lt_div hpk0).mpr (by linarith)))
-    (extMax_bscKL_ratio_near_zero_tendsto_one hp0 hp12 hp_lim) hε
+    (extMax_bscKL_ratio_near_zero_tendsto_one hp0 hp12 hp_lim) hε] with k hk
+  intro _ _ pol hpol x hx
+  exact hk pol hpol x hx
 
 /-- **Section 5, Case 2b ($p \to 0^+$ with $\frac{\log(1/\delta)}{\log(1/p)} = o(1)$)
 Query-Bound Ratio Limit** (lines 707–715 of `.tex`):
@@ -715,8 +723,9 @@ theorem noisyMax_varyingP_small_p_o_one_upper {n : ℕ → ℕ} {δ p : ℕ → 
     hrat.eventually (gt_mem_nhds (by linarith : (1 : ℝ) < 1 + ε))] with k hnk1 hpol_k hrat_k
   obtain ⟨pol, hpol_eq, hpol⟩ := hpol_k
   have hn_pos : (0 : ℝ) < (n k : ℝ) := Nat.cast_pos.mpr hnk1
-  exact ⟨pol, hpol_eq, fun x ↦ ⟨(hpol x).1, (hpol x).2.1, (hpol x).2.2.1,
-    (hpol x).2.2.2.2.trans ((div_lt_iff₀ hn_pos).mp hrat_k).le⟩⟩
+  refine ⟨pol, hpol_eq, fun x ↦ ?_⟩
+  obtain ⟨h1, h2, h3, _, h5⟩ := hpol x
+  exact ⟨h1, h2, h3, h5.trans ((div_lt_iff₀ hn_pos).mp hrat_k).le⟩
 
 /-- **Section 5, Case 2b ($p \to 0^+$ with $\frac{\log(1/\delta)}{\log(1/p)} = o(1)$)
 Tight Converse $(1 - o(1)) n_k$ Lower Bound for Arbitrary `RandSeqPolicy`**
@@ -787,11 +796,11 @@ theorem noisyMax_varyingP_theta_one_sandwich {Ω : Type*} [MeasurableSpace Ω] {
         ((n : ℝ) - 1) * Real.log (1 / (4 * δ)) / bscKL p
     · rwa [max_eq_right hle]
     · push Not at hle; rwa [max_eq_left hle.le]
-  · have hq := noisyMaxPolicy_expectedTotalQueries_sharp_le hn hlog_le hδ3_0 hδ3_12 hδ_add
-      hp0 hp12 x
-    have hqt := hq.2.trans (noisyMaxSharpExpectedQueriesBound_le n hδ3_0 hδ3_12 hp0 hp12)
+  · obtain ⟨hq_fin, hq_sharp⟩ := noisyMaxPolicy_expectedTotalQueries_sharp_le hn hlog_le hδ3_0
+      hδ3_12 hδ_add hp0 hp12 x
+    have hqt := hq_sharp.trans (noisyMaxSharpExpectedQueriesBound_le n hδ3_0 hδ3_12 hp0 hp12)
     rw [noisyMaxRescaledPolicy_def]
-    refine ⟨?_, fun hinj ↦ ?_, hq.1, hq.2, hqt⟩
+    refine ⟨?_, fun hinj ↦ ?_, hq_fin, hq_sharp, hqt⟩
     · linarith [noisyMaxPolicy_successProb_isMaxIndex_ge hn hδ3_0 hδ3_12 hp0 hp12 x]
     · linarith [noisyMaxPolicy_errorProb_le hn hδ3_0 hδ3_12 hp0 hp12 hinj]
 
@@ -986,11 +995,12 @@ theorem noisyMax_varyingP_theta_one_asymptotic {Ω : Type*} {n : ℕ → ℕ} {�
       htot_le.trans (mul_le_mul_of_nonneg_right hle2 hn_pos.le)
     have hδ3_0 : 0 < δ k / 3 := div_pos hk0 (by norm_num)
     have hδ3_12 : δ k / 3 < 1 / 2 := by linarith
-    have hcb := checkBit_error_and_queries_bounds hδ3_0 hδ3_12 hpk0 hpk12
+    obtain ⟨_, _, _, hcb_q1, hcb_q2, _⟩ :=
+      checkBit_error_and_queries_bounds hδ3_0 hδ3_12 hpk0 hpk12
     have hcb_le1 : checkBitExpectedQueries (δ k / 3) (p k) ≤
-        (checkBitThreshold (δ k / 3) (p k) : ℝ) / (1 - 2 * p k) := hcb.2.2.2.1
+        (checkBitThreshold (δ k / 3) (p k) : ℝ) / (1 - 2 * p k) := hcb_q1
     have hK_le : (checkBitThreshold (δ k / 3) (p k) : ℝ) / (1 - 2 * p k) ≤ 2 * c₂ + 3 := by
-      linarith [hcb.2.2.2.2.1, hlog3_kl_le, h12_le]
+      linarith [hcb_q2, hlog3_kl_le, h12_le]
     have hcb_le2 : checkBitExpectedQueries (δ k / 3) (p k) ≤ 2 * c₂ + 3 := hcb_le1.trans hK_le
     have hsharp_le : noisyMaxSharpExpectedQueriesBound (n k) (δ k / 3) (p k) ≤
         ((checkBitThreshold (δ k / 3) (p k) : ℝ) / (1 - 2 * p k) + rem k) * (n k : ℝ) := by
@@ -1025,10 +1035,8 @@ theorem noisyMax_varyingP_theta_one_asymptotic {Ω : Type*} {n : ℕ → ℕ} {�
     have hsharp1 : noisyMaxSharpExpectedQueriesBound (n k) (δ k / 3) (p k) ≤
         (1 + ε) * ((n k : ℝ) * (checkBitThreshold (δ k / 3) (p k) : ℝ) / (1 - 2 * p k)) :=
       hsharp_le.trans ((mul_le_mul_of_nonneg_right hle_s1 hn_pos.le).trans_eq (by ring))
-    exact ⟨(hpol_x x).1, (hpol_x x).2.1, (hpol_x x).2.2.1,
-      (hpol_x x).2.2.2.1.trans hsharp1,
-      (hpol_x x).2.2.2.2.trans htot1,
-      (hpol_x x).2.2.2.2.trans htot2⟩
+    obtain ⟨hpx1, hpx2, hpx3, hpx4, hpx5⟩ := hpol_x x
+    exact ⟨hpx1, hpx2, hpx3, hpx4.trans hsharp1, hpx5.trans htot1, hpx5.trans htot2⟩
 
 /-- Upper tail bound on the sampled subset size $|\mathcal{S}|$ under
 `(noisyMaxPolicy n hn δ p).μ`: whenever $3 \le \log n \le n^{1/4}$ and $c_1 \le 1/2$,
@@ -1098,23 +1106,24 @@ theorem exists_naiveKnockout_and_varyingP_intended_domain_witness :
     rw [bscKL_def]
     exact mul_le_of_le_one_left (Real.log_pos (by norm_num)).le (by norm_num) |>.trans
       (Real.log_le_log (by norm_num) (by norm_num))
-  have hsw := noisyMax_varyingP_theta_one_sandwich hn₁ hlog_le
+  obtain ⟨hsw1, hsw2⟩ := noisyMax_varyingP_theta_one_sandwich hn₁ hlog_le
     (noisyMaxRescaledPolicy 65536 hn₁ (1 / 16) (1 / 64)) hp₁0 hp₁12 hδ₁0 hδ₁12 hδ3_add
     fun y hy ↦ by
       rw [noisyMaxRescaledPolicy_def]
       linarith [noisyMaxPolicy_errorProb_le hn₁ (by norm_num : (0 : ℝ) < 1 / 16 / 3)
         (by norm_num : (1 / 16 : ℝ) / 3 < 1 / 2) hp₁0 hp₁12 hy]
   refine ⟨⟨by decide, by norm_num, by norm_num, by norm_num, by norm_num, fun x hx ↦ ?_⟩,
-    ⟨hn₁, hδ₁0, hδ₁12, hp₁0, hp₁12, (extMax_bscKL_sandwich_near_half hp₁0 hp₁12).1, hkl_le,
-      hsw.2, fun x hx ↦ ?_⟩⟩
-  · have herr := naiveKnockoutSeq_errorProb_le (n := 4) (by decide)
+    ⟨hn₁, hδ₁0, hδ₁12, hp₁0, hp₁12, (extMax_bscKL_sandwich_near_half hp₁0 hp₁12).left, hkl_le,
+      hsw2, fun x hx ↦ ?_⟩⟩
+  · obtain ⟨herr1, herr2⟩ := naiveKnockoutSeq_errorProb_le (n := 4) (by decide)
       (by norm_num : (0 : ℝ) < 1 / 8) (by norm_num : (1 / 8 : ℝ) < 1 / 2)
       (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num : (1 / 4 : ℝ) < 1 / 2) hx
     have hq := (naiveKnockoutSeq_expectedTotalQueries_eq (n := 4) (by decide)
       (by norm_num : (0 : ℝ) < 1 / 8) (by norm_num : (1 / 8 : ℝ) < 1 / 2)
-      (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num : (1 / 4 : ℝ) < 1 / 2) x).2
-    exact ⟨herr.1, herr.2, hq⟩
-  · have hfin := (hsw.2 x).2.2.1; have he := hsw.1 x hx
+      (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num : (1 / 4 : ℝ) < 1 / 2) x).right
+    exact ⟨herr1, herr2, hq⟩
+  · obtain ⟨_, _, hfin, _⟩ := hsw2 x
+    have he := hsw1 x hx
     rw [RandSeqPolicy.expectedTotalQueries_def]
     exact ⟨(ENNReal.ofReal_le_iff_le_toReal hfin).mp
         ((ENNReal.ofReal_le_ofReal (le_max_left _ _)).trans he),

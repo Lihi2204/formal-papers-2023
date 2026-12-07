@@ -1,5 +1,7 @@
 # On the Poisson Equation for Nonreversible Markov Jump Processes (`arXiv:2310.19219v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Faezeh Khodabandehlou, Christian Maes, and Karel Netočný**, *"On the
 Poisson equation for nonreversible Markov jump processes"*, `arXiv:2310.19219v1` (*Journal of
 Mathematical Physics* **65**, 043301 (2024)).

@@ -1,5 +1,7 @@
 # Vertically invariant minimal surfaces in unimodular semidirect products (`arXiv:2307.14716v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of David Moya, *Vertically invariant minimal surfaces in unimodular semidirect products* (`arXiv:2307.14716v1`, `math.DG`), compiled in the module `Papers.arxiv_2307_14716` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiomatized theorems and zero open-conjecture assumptions.
 
 ## Source & Attribution

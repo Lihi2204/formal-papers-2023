@@ -26,7 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2310.05013"
     source_category: "arxiv"
     arxiv: "2310.05013"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2023-10-08"
     updated_date: "2024-09-24"
     doi: "10.22331/q-2024-10-10-1500"

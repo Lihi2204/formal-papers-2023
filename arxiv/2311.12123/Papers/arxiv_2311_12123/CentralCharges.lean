@@ -34,9 +34,9 @@ UV/IR conformal central charges $(c, a)$, nilpotent-Higgsing anomaly matching, t
 $\mathfrak{sl}_2$ Clebsch--Gordan and Dynkin-index derivation of
 $k_{\mathfrak{su}(l_\alpha)}^{\mathrm{NG}}$, Slodowy-slice intersection dimensions for Kleinian
 singularities, the decoupled free hypermultiplet count $H_{\mathrm{free}}$, and exact rational
-benchmarks on Examples 1--6 from Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`).
+benchmarks on Examples 1--6 from Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v2`).
 
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 
 - `subsec:hitchin_review` (`eq:hypersurfN`, L264): `typeIIEmptyBWeights_scaling_eq`,
   `erratum_L264_typeII_hypersurface_counterexample`.
@@ -53,7 +53,7 @@ benchmarks on Examples 1--6 from Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2
   `hFreeFormula`, `hFree_eq_ngCount_diff`, `hFreeFormula_eq_ngPairCount_diff`, and
   `erratum_L3108_missing_abs_counterexample`.
 
-## Source notes (`arXiv:2311.12123v1`)
+## Source notes (`arXiv:2311.12123v2`)
 
 - L264 (`eq:hypersurfN`): Type II exponent $z^{p-N}$ yields $\Delta[z] = (N-1)/(p-1) \ne (N-1)/p$;
   $z^{p-(N-1)}$ restores $(N-1)/p$ (`erratum_L264_typeII_hypersurface_counterexample`).
@@ -1142,7 +1142,7 @@ theorem hFreeFormula_eq_ngPairCount_diff {p : ℕ} (hp : 2 ≤ p) (b N : ℕ) (Y
       Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ p - 1), Nat.cast_sub (by omega : 1 ≤ p),
       Nat.cast_one]; ring
 
-/-- **Statement discrepancy at L3108 (`arXiv:2311.12123v1`)**: on $(p, b, N, [Y]) = (3, 1, 3, [3])$
+/-- **Statement discrepancy at L3108 (`arXiv:2311.12123v2`)**: on $(p, b, N, [Y]) = (3, 1, 3, [3])$
 (with $p - 1 = 2 < 3 = N$), omitting $+|i - p + 1|$ from the numerator of $n_{p-1,i}$ in the L3108
 sum yields `1`, whereas `hFreeFormula` and `ngCount Y_R1 - ngCount Y_R2 - ngCount Y` equal `2`. -/
 theorem erratum_L3108_missing_abs_counterexample :
@@ -1181,7 +1181,7 @@ theorem typeIIEmptyBWeights_scaling_eq {N p : ℕ} (hN : 1 < N) (hbp : N - 1 < p
   have hN1 : ((N - 1 : ℕ) : ℚ) = (N : ℚ) - 1 := Nat.cast_sub (by omega)
   rw [hqx, hqz, scalingX_def, scalingZ_def, hN1]; exact ⟨rfl, rfl⟩
 
-/-- **Statement discrepancy at `eq:hypersurfN` (L264, `arXiv:2311.12123v1`)**: on the genuine
+/-- **Statement discrepancy at `eq:hypersurfN` (L264, `arXiv:2311.12123v2`)**: on the genuine
 Type II theory $D_4^2(\mathfrak{sl}_3, [3])$ (`p = 4, N = 3, b = 2`), `typeIIEmptyWeights 3 4`
 gives $\Delta[z] = 2/3 \ne 1/2 = \mathrm{scalingZ}\,4\,2$, while `typeIIEmptyBWeights 3 4`
 reproduces $\Delta[z] = 1/2$ and $\Delta[x] = 1/2$. -/
@@ -1360,7 +1360,7 @@ theorem example2_centralCharges :
     eq_rat_div (by decide) (aCentralChargeIR_eq_div 6 (by decide) 4 4 part3_1 [3, 1] part3_1_parts)
       9 4 (by decide) (by decide)⟩
 
-/-- **Statement discrepancy at L440 (`arXiv:2311.12123v1`)**: on $D_6(\mathfrak{sl}_4, [3, 1])$,
+/-- **Statement discrepancy at L440 (`arXiv:2311.12123v2`)**: on $D_6(\mathfrak{sl}_4, [3, 1])$,
 the literal L440 identity $48(a^{\mathrm{UV}} - c^{\mathrm{UV}}) = 48(a^{\mathrm{IR}} -
 c^{\mathrm{IR}}) + 2 n_{\mathrm{NG}}$ fails (`-14 ≠ 6`), whereas `- 2 n_{\mathrm{NG}}` holds. -/
 theorem erratum_L440_sign_counterexample :

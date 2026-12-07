@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sergio Palomo and Jamol Pender,
-"The Maximum Overlap Time in the M/M/1 Queue", arXiv:2311.04387 (v1),
+"The Maximum Overlap Time in the M/M/1 Queue", arXiv:2311.04387 (v2),
 https://arxiv.org/abs/2311.04387v1. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode, Section 5).
@@ -19,8 +19,8 @@ public import TauCeti.Probability.Distributions.Exponential.Basic
 Lean 4 formalization under standard Lean axioms of the single-server first-in-first-out (FIFO)
 sample-path overlap model, all-customer supremum reduction, waiting-time indicator
 representations, and exponential service-minus-interarrival density from Sergio Palomo and Jamol
-Pender, *The Maximum Overlap Time in the M/M/1 Queue* (`arXiv:2311.04387v1`,
-<https://arxiv.org/abs/2311.04387v1>).
+Pender, *The Maximum Overlap Time in the M/M/1 Queue* (`arXiv:2311.04387v2`,
+<https://arxiv.org/abs/2311.04387v2>).
 
 ## Mathematical scope
 
@@ -63,7 +63,7 @@ Pender, *The Maximum Overlap Time in the M/M/1 Queue* (`arXiv:2311.04387v1`,
 
 ## Source correspondence
 
-All line references below refer to `Maximum_Overlap.tex` (`arXiv:2311.04387v1`):
+All line references below refer to `Maximum_Overlap.tex` (`arXiv:2311.04387v2`):
 - Section 2 (`\label{Overlap_Model}`, lines 142–170) and `\label{overlap_recursion}` (line 146):
   `fifoArrivalTime`, `fifoDepartureTime`, `customerOverlap`, `customerOverlap_of_le`,
   `max_fifoDepartureTime_sub_fifoArrivalTime_succ`,

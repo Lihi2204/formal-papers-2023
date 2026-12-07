@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saulo Queiroz, João P. Vilela, Edmundo
    Monteiro, "Computation-Limited Signals: A Channel Capacity Regime Constrained by
-   Computational Complexity", arXiv:2310.05794 (v1), https://arxiv.org/abs/2310.05794v1, DOI:
+   Computational Complexity", arXiv:2310.05794 (v3), https://arxiv.org/abs/2310.05794v3, DOI:
    https://doi.org/10.1109/LCOMM.2024.3417711. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ public import Papers.arxiv_2310_05794.CompLimited
 
 This module formalizes Section V ("Examples") of Queiroz, Vilela, and Monteiro,
 *Computation-Limited Signals: A Channel Capacity Regime Constrained by Computational Complexity*
-(`arXiv:2310.05794v1`), covering:
+(`arXiv:2310.05794v3`), covering:
 
 1. **Section V-A**: Common $N$-subcarrier OFDM parameters
    ($W = N \Delta f$, $T_{\mathrm{sym}} = 1/\Delta f$, $\log_2 M$ bits/subcarrier, frame bits

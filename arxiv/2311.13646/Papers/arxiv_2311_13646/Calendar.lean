@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wolfdieter Lang, "Four Sequences of Length
-   28 and the Gregorian Calendar", arXiv:2311.13646 (v1), https://arxiv.org/abs/2311.13646.
+   28 and the Gregorian Calendar", arXiv:2311.13646 (v2), https://arxiv.org/abs/2311.13646.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Gregorian Calendar Day-of-Week Congruence and 400-Year Cycle Counts
 
 Formalizes Section 1 of Wolfdieter Lang, *Four Sequences of Length 28 and the Gregorian Calendar*
-(`arXiv:2311.13646v1`): the Gregorian leap-year rule, admissible dates, Zeller-type weekday
+(`arXiv:2311.13646v2`): the Gregorian leap-year rule, admissible dates, Zeller-type weekday
 congruence `D(d, m, y)` (Equation (1.1)), 400-year periodicity `D(d, m, y + 400) = D(d, m, y)`, and
 total day and occurrence counts over a 400-year Gregorian cycle.
 

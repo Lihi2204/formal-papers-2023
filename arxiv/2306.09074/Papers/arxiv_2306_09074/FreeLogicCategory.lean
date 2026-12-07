@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonas Bayer, Aleksey Gonus, Christoph
    Benzmüller, Dana S. Scott, "Category Theory in Isabelle/HOL as a Basis for Meta-logical
-   Investigation", arXiv:2306.09074 (v1), https://arxiv.org/abs/2306.09074, DOI:
+   Investigation", arXiv:2306.09074 (v2), https://arxiv.org/abs/2306.09074, DOI:
    https://doi.org/10.1007/978-3-031-42753-4_5. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Mathlib.CategoryTheory.EqToHom
 # Section 2.1 & 2.2: Free-Logic Equalities and One-Sorted Category Theory
 
 Formalizes Section 2.1 and the category axioms of Section 2.2 of Bayer, Gonus, Benzmüller, and
-Scott (`arXiv:2306.09074v1`):
+Scott (`arXiv:2306.09074v2`):
 - **Definition 1 (`def:equalities`, `paper.tex:133-141`)**: The three notions of equality with
   existence in the dual-domain shallow semantic embedding of free higher-order logic:
   Existing Identity (`exEq`, `x ≃ y`), Kleene Equality (`klEq`, `x ≅ y`), and Directed Equality

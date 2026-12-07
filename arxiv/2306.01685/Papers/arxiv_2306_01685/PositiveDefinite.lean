@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Mozaffari, Sikan Li, Zhao Zhang,
    Maryam Mehri Dehnavi, "MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using Rank-1
-   Updates", arXiv:2306.01685 (v1), https://arxiv.org/abs/2306.01685. Original paper copyright
+   Updates", arXiv:2306.01685 (v2), https://arxiv.org/abs/2306.01685. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.PosDef
 
 Formalization of Lemma 3.1, norm-based factor stabilization,
 and Frobenius-norm preconditioned gradient rescaling for *MKOR: Momentum-Enabled
-Kronecker-Factor-Based Optimizer Using Rank-1 Updates* (`arXiv:2306.01685v1`), proved under
+Kronecker-Factor-Based Optimizer Using Rank-1 Updates* (`arXiv:2306.01685v2`), proved under
 standard Lean axioms inside `namespace Papers.arxiv_2306_01685`:
 
 1. **Denominator Positivity and Non-Singularity (`src/numerical_stability.tex`,
@@ -88,7 +88,7 @@ standard Lean axioms inside `namespace Papers.arxiv_2306_01685`:
 
 ## Source correspondence
 
-Formalizes `arXiv:2306.01685v1`:
+Formalizes `arXiv:2306.01685v2`:
 * `src/background.tex` `\label{eq:left_factor_momentum}`, `\label{eq:right_factor_momentum}`:
   `kfacFactorUpdate_isSymm`, `kfacFactorUpdate_posSemidef`, `kfacFactorUpdate_posDef`
 * `src/formulation.tex` `\label{alg:mkor}` (lines 36–37, 59–70, 134–136):

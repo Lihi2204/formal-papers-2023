@@ -632,7 +632,7 @@ theorem witness_nonParabolic_isL1Liouville_ends_and_dirichlet :
       (hto (u.1.1 - 2) u (by have := u.2; dsimp [U] at this; omega)).symm.trans
         (hto (w.1.1 - 2) w (by have := w.2; dsimp [U] at this; omega))
   have hDL := (isL1Liouville_iff_isDirichletL1Liouville_of_finite_compl hb hfin hconn hm' hnp
-    hWfin hWne_univ hWint_ne hWint_conn).mp hmain.2.1
+    hWfin hWint_conn).mp hmain.2.1
   obtain ⟨e, he⟩ := (isL1Liouville_iff_exists_isEndDirichletL1Liouville hb hfin hconn hm' hnp).mp
     hmain.2.1
   exact ⟨CubicAntitreeVert, instInfiniteCubicAntitreeVert, cubicAntitreeWeight, hb, m', W, e,

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Georgios Fotopoulos, Nikos I. Karachalios,
    Vassilis Koukouloyannis, Paris Kyriazopoulos, Kostas Vetas, "The discrete nonlinear
    Schr\"odinger equation with linear gain and nonlinear loss: the infinite lattice with nonzero
-   boundary conditions and its finite dimensional approximations", arXiv:2312.03683 (v1),
+   boundary conditions and its finite dimensional approximations", arXiv:2312.03683 (v3),
    https://arxiv.org/abs/2312.03683. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Papers.arxiv_2312_03683.PlaneWaves
 # Linear Modulational Instability Analysis
 
 Formalization of Subsection 3.1 (Linear Modulational Instability analysis of the constant-amplitude
-plane wave) of Fotopoulos–Karachalios–Koukouloyannis–Kyriazopoulos–Vetas (`arXiv:2312.03683v1`).
+plane wave) of Fotopoulos–Karachalios–Koukouloyannis–Kyriazopoulos–Vetas (`arXiv:2312.03683v3`).
 All results are proved under standard Lean axioms.
 
 ## Main results

@@ -1,5 +1,7 @@
 # Partial-Dual Genus Polynomial as a Weight System (`arXiv:2307.15211`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sergei Chmutov, *Partial-dual genus polynomial as a weight system*, [`arXiv:2307.15211`](https://arxiv.org/abs/2307.15211), published in *Communications in Mathematics*, Volume 31 (2023), Issue 3 (Special issue: in memory of Sergei Duzhin), pp. 113–129, DOI [`10.46298/cm.11709`](https://doi.org/10.46298/cm.11709).
 
 All theorems, examples, basis/dimension computations, surface-classification proofs, and table-typo disproofs in `Papers/arxiv_2307_15211/` are proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib`. Four printed typos in the order-4 polynomial table (`4(2+z)` for `4(2+2z)` at `commat.tex:362, 366, 385, 400`) are formally disproved and repaired; see [Formalization Notes](#formalization-notes). Section 5 (`commat.tex:482-505`) lists open research problems in prose and introduces no theorems or assumed conjectures.
@@ -9,7 +11,7 @@ All theorems, examples, basis/dimension computations, surface-classification pro
 - **Title**: *Partial-dual genus polynomial as a weight system*
 - **Author(s)**: Sergei Chmutov
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2307.15211 (`arXiv:2307.15211`); DOI: https://doi.org/10.46298/cm.11709; Communications in Mathematics, Volume 31 (2023), Issue 3 (Special issue: in memory of Sergei Duzhin) (January 22, 2024) cm:11709
+- **Source**: https://arxiv.org/abs/2307.15211 (`arXiv:2307.15211v3`); DOI: https://doi.org/10.46298/cm.11709; Communications in Mathematics, Volume 31 (2023), Issue 3 (Special issue: in memory of Sergei Duzhin) (January 22, 2024) cm:11709
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

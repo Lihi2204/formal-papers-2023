@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melanija Mitrovic, Mahouton Norbert
    Hounkonnou, Paula Catarino, "Constructive semigroups with apartness -- a state of the art",
-   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v1. Original paper copyright (c) 2023 the
+   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -69,16 +69,18 @@ and verified via `@[constructive_zf]` (zero `Classical.choice`).
 
 ## Formalization Notes
 
-* Section 3.1.3 (main text of `arXiv:2304.07290`) defines the
-  co-composition `α * β` with `∃ y ∈ S` whereas the Appendix proofs (`\label{ch-msa-*properties}`
-  and `\label{ch-msa-pl2}`) use `∀ y ∈ S`. We formalize the intended universal operation as `coComp`
-  and preserve the existential variant as `coCompExists` for downstream counterexamples.
-* Appendix proof of `\label{ch-msa-reflexiveconsistent}` (iii) invokes strong irreflexivity
-  (`α ⊆ #`), which is unnecessary: splitting by co-transitivity at the middle element `y` proves
-  transitivity of `~α` constructively from co-transitivity of `α` and irreflexivity of `#` alone.
+* Section 3.1.3 (main text of `arXiv:2304.07290`, line 1371) defines the
+  co-composition `α * β` with `∃ y ∈ S` whereas the Appendix proofs of Lemma 9
+  (`ch-msa-*properties`, line 3014) and Lemma 10 (`ch-msa-pl2`, line 3025) use `∀ y ∈ S`. We
+  formalize the intended universal operation as `coComp` and preserve the existential variant as
+  `coCompExists` for downstream counterexamples.
+* Appendix proof of Lemma 12 (`ch-msa-reflexiveconsistent` (iii), lines 3061–3076) invokes strong
+  irreflexivity (`α ⊆ #`), which is unnecessary: splitting by co-transitivity at the middle element
+  `y` proves transitivity of `~α` constructively from co-transitivity of `α` and irreflexivity of
+  `#` alone.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07290
 
@@ -87,6 +89,7 @@ open scoped SetRel
 /-! ### Section 3.1.1: Discrete `Setoid`, Apartness, and Tight Apartness -/
 
 /-- Discrete `Setoid` on a type `S`, identifying Bishop equality `≈` with Lean equality `=`. -/
+@[expose]
 def eqSetoid (S : Type*) : Setoid S := ⊥
 
 /-- Unfolding lemma for `eqSetoid`. -/
@@ -202,6 +205,7 @@ theorem IsTightApartness.not_mem_iff_equiv {S : Type*} [Setoid S] (ap : SetRel S
 /-! ### Section 3.1.1 (cont.): Mappings, `SEMap`, Function Space, and Products -/
 
 /-- A mapping `f : S → T` between Bishop sets is extensional if it respects `≈`. -/
+@[expose]
 def IsExtMap {S T : Type*} [Setoid S] [Setoid T] (f : S → T) : Prop :=
   ∀ ⦃x y : S⦄, x ≈ y → f x ≈ f y
 
@@ -217,6 +221,7 @@ theorem isExtMap_iff {S T : Type*} [Setoid S] [Setoid T] {f : S → T} :
 
 /-- A mapping `f : S → T` is strongly extensional (an se-mapping) if it is extensional and
 reflects apartness: `(f x, f y) ∈ apT → (x, y) ∈ apS`. -/
+@[expose]
 def IsSEMap {S T : Type*} [Setoid S] [Setoid T]
     (apS : SetRel S S) (apT : SetRel T T) (f : S → T) : Prop :=
   IsExtMap f ∧ ∀ ⦃x y : S⦄, (f x, f y) ∈ apT → (x, y) ∈ apS
@@ -234,6 +239,7 @@ theorem isSEMap_iff {S T : Type*} [Setoid S] [Setoid T]
     IsSEMap apS apT f ↔ IsExtMap f ∧ ∀ ⦃x y : S⦄, (f x, f y) ∈ apT → (x, y) ∈ apS := Iff.rfl
 
 /-- A mapping `f : S → T` is apartness injective (a-injective) if it preserves apartness. -/
+@[expose]
 def IsAInjective {S T : Type*} (apS : SetRel S S) (apT : SetRel T T) (f : S → T) : Prop :=
   ∀ ⦃x y : S⦄, (x, y) ∈ apS → (f x, f y) ∈ apT
 
@@ -248,6 +254,7 @@ theorem isAInjective_iff {S T : Type*} {apS : SetRel S S} {apT : SetRel T T} {f 
     IsAInjective apS apT f ↔ ∀ ⦃x y : S⦄, (x, y) ∈ apS → (f x, f y) ∈ apT := Iff.rfl
 
 /-- Setoid injectivity of `f : S → T`: `f x ≈ f y → x ≈ y`. -/
+@[expose]
 def IsSetoidInj {S T : Type*} [Setoid S] [Setoid T] (f : S → T) : Prop :=
   ∀ ⦃x y : S⦄, f x ≈ f y → x ≈ y
 
@@ -262,6 +269,7 @@ theorem isSetoidInj_iff {S T : Type*} [Setoid S] [Setoid T] {f : S → T} :
     IsSetoidInj f ↔ ∀ ⦃x y : S⦄, f x ≈ f y → x ≈ y := Iff.rfl
 
 /-- Setoid surjectivity of `f : S → T`: `∀ y : T, ∃ x : S, f x ≈ y`. -/
+@[expose]
 def IsSetoidSurj {S T : Type*} [Setoid T] (f : S → T) : Prop :=
   ∀ y : T, ∃ x : S, f x ≈ y
 
@@ -276,6 +284,7 @@ theorem isSetoidSurj_iff {S T : Type*} [Setoid T] {f : S → T} :
     IsSetoidSurj f ↔ ∀ y : T, ∃ x : S, f x ≈ y := Iff.rfl
 
 /-- Setoid bijectivity of `f : S → T`: `IsSetoidInj f ∧ IsSetoidSurj f`. -/
+@[expose]
 def IsSetoidBij {S T : Type*} [Setoid S] [Setoid T] (f : S → T) : Prop :=
   IsSetoidInj f ∧ IsSetoidSurj f
 
@@ -290,6 +299,7 @@ theorem isSetoidBij_iff {S T : Type*} [Setoid S] [Setoid T] {f : S → T} :
     IsSetoidBij f ↔ IsSetoidInj f ∧ IsSetoidSurj f := Iff.rfl
 
 /-- An se-injection is a strongly extensional mapping that is setoid-injective. -/
+@[expose]
 def IsSEInj {S T : Type*} [Setoid S] [Setoid T]
     (apS : SetRel S S) (apT : SetRel T T) (f : S → T) : Prop :=
   IsSEMap apS apT f ∧ IsSetoidInj f
@@ -307,6 +317,7 @@ theorem isSEInj_iff {S T : Type*} [Setoid S] [Setoid T]
     IsSEInj apS apT f ↔ IsSEMap apS apT f ∧ IsSetoidInj f := Iff.rfl
 
 /-- An se-surjection is a strongly extensional mapping that is setoid-surjective. -/
+@[expose]
 def IsSESurj {S T : Type*} [Setoid S] [Setoid T]
     (apS : SetRel S S) (apT : SetRel T T) (f : S → T) : Prop :=
   IsSEMap apS apT f ∧ IsSetoidSurj f
@@ -324,6 +335,7 @@ theorem isSESurj_iff {S T : Type*} [Setoid S] [Setoid T]
     IsSESurj apS apT f ↔ IsSEMap apS apT f ∧ IsSetoidSurj f := Iff.rfl
 
 /-- An se-bijection is a strongly extensional mapping that is setoid-bijective. -/
+@[expose]
 def IsSEBij {S T : Type*} [Setoid S] [Setoid T]
     (apS : SetRel S S) (apT : SetRel T T) (f : S → T) : Prop :=
   IsSEMap apS apT f ∧ IsSetoidBij f
@@ -341,6 +353,7 @@ theorem isSEBij_iff {S T : Type*} [Setoid S] [Setoid T]
     IsSEBij apS apT f ↔ IsSEMap apS apT f ∧ IsSetoidBij f := Iff.rfl
 
 /-- An apartness bijection is an apartness-injective se-bijection. -/
+@[expose]
 def IsApartBij {S T : Type*} [Setoid S] [Setoid T]
     (apS : SetRel S S) (apT : SetRel T T) (f : S → T) : Prop :=
   IsAInjective apS apT f ∧ IsSEBij apS apT f
@@ -457,6 +470,7 @@ theorem ext ⦃f g : SEMap S T apS apT⦄ (h : ∀ x : S, f x = g x) : f = g :=
   DFunLike.ext f g h
 
 /-- Build an `SEMap` from a function satisfying `IsSEMap`. -/
+@[expose]
 def mk' (f : S → T) (hf : IsSEMap apS apT f) : SEMap S T apS apT :=
   ⟨f, hf.1, hf.2⟩
 
@@ -486,6 +500,7 @@ theorem isSEMap (f : SEMap S T apS apT) : IsSEMap apS apT f :=
   ⟨f.ext', f.se'⟩
 
 /-- The identity `SEMap` on `(S, apS)`. -/
+@[expose]
 protected def id (apS : SetRel S S) : SEMap S S apS apS :=
   ⟨id, fun _ _ h ↦ h, fun _ _ h ↦ h⟩
 
@@ -494,6 +509,7 @@ protected def id (apS : SetRel S S) : SEMap S S apS apS :=
 theorem id_apply (apS : SetRel S S) (x : S) : SEMap.id apS x = x := rfl
 
 /-- Composition of two `SEMap`s. -/
+@[expose]
 protected def comp (g : SEMap T U apT apU) (f : SEMap S T apS apT) : SEMap S U apS apU :=
   ⟨fun x ↦ g (f x), fun _ _ h ↦ g.ext' (f.ext' h), fun _ _ h ↦ f.se' (g.se' h)⟩
 
@@ -520,6 +536,7 @@ end
 end SEMap
 
 /-- Pointwise `Setoid` equivalence on `SEMap X X apX apX`: `f ≈ g ↔ ∀ x, f x ≈ g x`. -/
+@[expose]
 def seMapSetoid (X : Type*) [Setoid X] (apX : SetRel X X) : Setoid (SEMap X X apX apX) where
   r f g := ∀ x : X, f x ≈ g x
   iseqv :=
@@ -539,6 +556,7 @@ theorem seMapSetoid_iff {X : Type*} [Setoid X] {apX : SetRel X X}
 
 /-- Canonical apartness relation on `SEMap X X apX apX`:
 `(f, g) ∈ seMapApart X apX ↔ ∃ x : X, (f x, g x) ∈ apX`. -/
+@[expose]
 def seMapApart (X : Type*) [Setoid X] (apX : SetRel X X) :
     SetRel (SEMap X X apX apX) (SEMap X X apX apX) :=
   {p | ∃ x : X, (p.1 x, p.2 x) ∈ apX}
@@ -573,6 +591,7 @@ theorem thm_ch_msa_thm1_2 {X : Type*} [Setoid X] (apX : SetRel X X) [IsApartness
     exact ⟨x, IsApartness.ext_right hx (hgh x)⟩
 
 /-- Product apartness on `S × T`: `(s, t) # (u, v) ↔ s #_S u ∨ t #_T v`. -/
+@[expose]
 def prodApart {S T : Type*} (apS : SetRel S S) (apT : SetRel T T) : SetRel (S × T) (S × T) :=
   {p | (p.1.1, p.2.1) ∈ apS ∨ (p.1.2, p.2.2) ∈ apT}
 
@@ -624,7 +643,7 @@ theorem instIsTightApartnessProd {S T : Type*} [sS : Setoid S] [sT : Setoid T]
     IsTightApartness.tight fun hy ↦ h (Or.inr hy)⟩
 
 /-- Induced `Setoid` on a subtype `{x : S // P x}`, restricting Bishop equality `≈`. -/
-@[constructive_zf, instance_reducible]
+@[expose, constructive_zf, instance_reducible]
 def subtypeSetoid {S : Type*} [sS : Setoid S] (P : S → Prop) : Setoid {x : S // P x} where
   r x y := sS.r x.1 y.1
   iseqv :=
@@ -645,6 +664,7 @@ theorem subtypeSetoid_iff {S : Type*} [sS : Setoid S] {P : S → Prop}
 /-! ### Section 3.1.2: Distinguishing Subsets -/
 
 /-- Element-subset apartness `x ⋈ Y`: `x` is apart from every element of `Y`. -/
+@[expose]
 def ApartMem {S : Type*} (ap : SetRel S S) (x : S) (Y : Set S) : Prop :=
   ∀ y ∈ Y, (x, y) ∈ ap
 
@@ -659,6 +679,7 @@ theorem apartMem_iff {S : Type*} {ap : SetRel S S} {x : S} {Y : Set S} :
     ApartMem ap x Y ↔ ∀ y ∈ Y, (x, y) ∈ ap := Iff.rfl
 
 /-- The apartness complement (a-complement) `~Y` of a subset `Y ⊆ S`. -/
+@[expose]
 def apartCompl {S : Type*} (ap : SetRel S S) (Y : Set S) : Set S :=
   {x | ApartMem ap x Y}
 
@@ -673,6 +694,7 @@ theorem mem_apartCompl_iff {S : Type*} {ap : SetRel S S} {Y : Set S} {x : S} :
     x ∈ apartCompl ap Y ↔ ∀ y ∈ Y, (x, y) ∈ ap := Iff.rfl
 
 /-- The a-complement of a singleton `{x}`, denoted `x̃` in the source. -/
+@[expose]
 def singletonApartCompl {S : Type*} (ap : SetRel S S) (x : S) : Set S :=
   apartCompl ap {x}
 
@@ -716,6 +738,7 @@ theorem apartCompl_mem_of_equiv {S : Type*} [Setoid S] {ap : SetRel S S}
 
 /-- A subset `Y ⊆ S` is Bishop extensional if membership respects Bishop equality `≈`:
 `∀ ⦃x y : S⦄, x ≈ y → x ∈ Y → y ∈ Y`. -/
+@[expose]
 def IsExtSubset {S : Type*} [Setoid S] (Y : Set S) : Prop :=
   ∀ ⦃x y : S⦄, x ≈ y → x ∈ Y → y ∈ Y
 
@@ -750,6 +773,7 @@ theorem singletonApartCompl_isExtSubset {S : Type*} [Setoid S] (ap : SetRel S S)
     mem_singletonApartCompl_iff.mpr (IsApartness.ext_left (mem_singletonApartCompl_iff.mp hy) hyy')
 
 /-- A subset `Y ⊆ S` is detachable (a d-subset) if `∀ x ∈ S, x ∈ Y ∨ x ∈ Yᶜ`. -/
+@[expose]
 def IsDSubset {S : Type*} (Y : Set S) : Prop :=
   ∀ x : S, x ∈ Y ∨ x ∈ Yᶜ
 
@@ -765,6 +789,7 @@ theorem isDSubset_iff {S : Type*} {Y : Set S} :
 
 /-- A subset `Y ⊆ S` is strongly detachable (an sd-subset) if
 `∀ x ∈ S, x ∈ Y ∨ x ∈ apartCompl ap Y`. -/
+@[expose]
 def IsSDSubset {S : Type*} (ap : SetRel S S) (Y : Set S) : Prop :=
   ∀ x : S, x ∈ Y ∨ x ∈ apartCompl ap Y
 
@@ -780,6 +805,7 @@ theorem isSDSubset_iff {S : Type*} {ap : SetRel S S} {Y : Set S} :
 
 /-- A subset `Y ⊆ S` is quasi-detachable (a qd-subset) if
 `∀ x ∈ S, ∀ y ∈ Y, x ∈ Y ∨ (x, y) ∈ ap`. -/
+@[expose]
 def IsQDSubset {S : Type*} (ap : SetRel S S) (Y : Set S) : Prop :=
   ∀ x : S, ∀ y ∈ Y, x ∈ Y ∨ (x, y) ∈ ap
 
@@ -817,6 +843,7 @@ theorem senegcom_v_forward {S : Type*} [Setoid S] {ap : SetRel S S}
 /-! ### Section 3.1.3: Binary Relations, Co-Composition, and Co-Quasiorders -/
 
 /-- The co-diagonal `▽_S` of a Bishop set `(S, ≈)`: `{(x, y) | ¬ (x ≈ y)}`. -/
+@[expose]
 def coDiag (S : Type*) [Setoid S] : SetRel S S :=
   {p | ¬ (p.1 ≈ p.2)}
 
@@ -831,6 +858,7 @@ theorem mem_coDiag_iff {S : Type*} [Setoid S] {x y : S} :
 
 /-- Co-composition (co-product) `α * β` of binary relations (universal form from the Appendix):
 `(x, z) ∈ coComp α β ↔ ∀ y : S, (x, y) ∈ α ∨ (y, z) ∈ β`. -/
+@[expose]
 def coComp {S : Type*} (α β : SetRel S S) : SetRel S S :=
   {p | ∀ y : S, (p.1, y) ∈ α ∨ (y, p.2) ∈ β}
 
@@ -846,6 +874,7 @@ theorem mem_coComp_iff {S : Type*} {α β : SetRel S S} {x z : S} :
 
 /-- Literal main-text existential variant of co-composition (`∃ y : S, (x, y) ∈ α ∨ (y, z) ∈ β`),
 recorded for erratum analysis against `coComp`. -/
+@[expose]
 def coCompExists {S : Type*} (α β : SetRel S S) : SetRel S S :=
   {p | ∃ y : S, (p.1, y) ∈ α ∨ (y, p.2) ∈ β}
 
@@ -860,6 +889,7 @@ theorem mem_coCompExists_iff {S : Type*} {α β : SetRel S S} {x z : S} :
     (x, z) ∈ coCompExists α β ↔ ∃ y : S, (x, y) ∈ α ∨ (y, z) ∈ β := Iff.rfl
 
 /-- Relation association `α ⇷ β`: `(x, y) ∈ α → (y, z) ∈ β → (x, z) ∈ α`. -/
+@[expose]
 def IsAssociated {S : Type*} (α β : SetRel S S) : Prop :=
   ∀ ⦃x y z : S⦄, (x, y) ∈ α → (y, z) ∈ β → (x, z) ∈ α
 
@@ -881,6 +911,7 @@ theorem isAssociated_iff_comp_subset {S : Type*} {α β : SetRel S S} :
    fun h _ _ _ hxy hyz ↦ h ⟨_, hxy, hyz⟩⟩
 
 /-- Strong irreflexivity of `α` relative to an apartness `ap`: `α ⊆ ap`. -/
+@[expose]
 def IsStronglyIrrefl {S : Type*} (ap α : SetRel S S) : Prop :=
   α ⊆ ap
 
@@ -895,6 +926,7 @@ theorem isStronglyIrrefl_iff {S : Type*} {ap α : SetRel S S} :
     IsStronglyIrrefl ap α ↔ α ⊆ ap := Iff.rfl
 
 /-- Co-transitivity of a binary relation `α`: `(x, y) ∈ α → (x, z) ∈ α ∨ (z, y) ∈ α`. -/
+@[expose]
 def IsCotrans {S : Type*} (α : SetRel S S) : Prop :=
   ∀ ⦃x y z : S⦄, (x, y) ∈ α → (x, z) ∈ α ∨ (z, y) ∈ α
 
@@ -909,6 +941,7 @@ theorem isCotrans_iff {S : Type*} {α : SetRel S S} :
     IsCotrans α ↔ ∀ ⦃x y z : S⦄, (x, y) ∈ α → (x, z) ∈ α ∨ (z, y) ∈ α := Iff.rfl
 
 /-- Co-antisymmetry of `α` relative to `ap`: `ap ⊆ α ∪ α.inv`. -/
+@[expose]
 def IsCoantisymm {S : Type*} (ap α : SetRel S S) : Prop :=
   ap ⊆ α ∪ α.inv
 
@@ -929,6 +962,7 @@ theorem isCoantisymm_iff_forall {S : Type*} {ap α : SetRel S S} :
   ⟨fun h _ _ hap ↦ h hap, fun h ⟨_, _⟩ hap ↦ h hap⟩
 
 /-- A co-quasiorder is a strongly irreflexive and co-transitive relation. -/
+@[expose]
 def IsCoquasiorder {S : Type*} (ap α : SetRel S S) : Prop :=
   IsStronglyIrrefl ap α ∧ IsCotrans α
 
@@ -943,6 +977,7 @@ theorem isCoquasiorder_iff {S : Type*} {ap α : SetRel S S} :
     IsCoquasiorder ap α ↔ IsStronglyIrrefl ap α ∧ IsCotrans α := Iff.rfl
 
 /-- A co-equivalence is a symmetric co-quasiorder. -/
+@[expose]
 def IsCoequiv {S : Type*} (ap α : SetRel S S) : Prop :=
   IsCoquasiorder ap α ∧ α.IsSymm
 
@@ -957,6 +992,7 @@ theorem isCoequiv_iff {S : Type*} {ap α : SetRel S S} :
     IsCoequiv ap α ↔ IsCoquasiorder ap α ∧ α.IsSymm := Iff.rfl
 
 /-- A co-order is a co-antisymmetric co-quasiorder. -/
+@[expose]
 def IsCoorder {S : Type*} (ap α : SetRel S S) : Prop :=
   IsCoquasiorder ap α ∧ IsCoantisymm ap α
 
@@ -971,6 +1007,7 @@ theorem isCoorder_iff {S : Type*} {ap α : SetRel S S} :
     IsCoorder ap α ↔ IsCoquasiorder ap α ∧ IsCoantisymm ap α := Iff.rfl
 
 /-- Extensionality of a binary relation `α` with respect to Bishop equality `≈`. -/
+@[expose]
 def IsRelExtensional {S : Type*} [Setoid S] (α : SetRel S S) : Prop :=
   ∀ ⦃x x' y y' : S⦄, x ≈ x' → y ≈ y' → (x, y) ∈ α → (x', y') ∈ α
 

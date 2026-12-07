@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mumtaz Hussain, Junjie Shi, "An
-   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v1.
+   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Papers.arxiv_2302_10379.AdditiveShrinking
 # Formalization Notes Counterexamples for the Exponentially Shrinking Problem
 
 This module provides self-contained formal counterexamples disproving the three unamended claims in
-*An exponentially shrinking problem* by Mumtaz Hussain and Junjie Shi (`arXiv:2302.10379v1`), with
+*An exponentially shrinking problem* by Mumtaz Hussain and Junjie Shi (`arXiv:2302.10379v2`), with
 each counterexample satisfying every remaining hypothesis of the corresponding source statement:
 
 1. **Erratum A — Lower vs. upper cumulative logarithmic limit (`\liminf` vs. `\limsup`)**:
@@ -108,7 +108,7 @@ each counterexample satisfying every remaining hypothesis of the corresponding s
 
 ## Formalization Notes
 
-Formalizes the counterexamples for all three mathematical errata in `arXiv:2302.10379v1`:
+Formalizes the counterexamples for all three mathematical errata in `arXiv:2302.10379v2`:
 (A) `cumLogRatioLimsup` vs. `cumLogRatioLiminf` in  for  and
 ; (B) inhomogeneous early-stage emptiness in  and
 without initial/step separation; and (C) the omitted strict initial threshold $8 < q_1^\tau$ in

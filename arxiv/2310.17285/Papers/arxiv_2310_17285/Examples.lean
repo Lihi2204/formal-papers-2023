@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alberto De Marchi, "Mixed-integer linearity in nonlinear optimization: a trust region approach",
-arXiv:2310.17285 (v1), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
+arXiv:2310.17285 (v3), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
 De Marchi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -14,11 +14,11 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Illustrative Examples and Processing Network Encodings (`arXiv:2310.17285v1`)
+# Illustrative Examples and Processing Network Encodings (`arXiv:2310.17285v3`)
 
 This module formalizes the complementarity example and processing-network logical encodings from
 Sections 2.2 and 4.2 of Alberto De Marchi, *Mixed-integer linearity in nonlinear optimization: a
-trust region approach* (`arXiv:2310.17285v1`):
+trust region approach* (`arXiv:2310.17285v3`):
 
 - **Complementarity example (Section 2.2)**: Lifted mixed-integer linear feasible set `compSet U`,
   polyhedrality (`TauCeti.IsConvexPolyhedron`), closedness, and convexity of `compPbar U`,
@@ -55,7 +55,7 @@ trust region approach* (`arXiv:2310.17285v1`):
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2310.17285v1`):
+Corresponds to `manuscript.tex` (`arXiv:2310.17285v3`):
 - Section 2.2 (complementarity example separating B-stationarity and criticality):
   `compIntIdx`, `compPbar`, `compSet`, `compProjectedSet`, `compXbar0`, `compXbar1`, and their
   polyhedrality, criticality, and B-stationarity characterizations.

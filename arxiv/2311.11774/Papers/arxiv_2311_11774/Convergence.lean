@@ -39,8 +39,8 @@ consensus model for an increasing population of agents with i.i.d incoming opini
 * `Papers.arxiv_2311_11774.remark_1`: reverse (lower) impulsive Grönwall inequality from a tail
   index $N_0$ (Remark 1).
 * `Papers.arxiv_2311_11774.theorem_1_sufficient`, `Papers.arxiv_2311_11774.theorem_1_necessary`,
-  `Papers.arxiv_2311_11774.theorem_1`: sharp threshold conditions `\eqref{eq:condition1}` (`(C1)`)
-  and `\eqref{eq:condition2}` (`(C2)`) for mean-variance consensus.
+  `Papers.arxiv_2311_11774.theorem_1`: sharp threshold conditions `(C1)`
+  and `(C2)` for mean-variance consensus.
 * `Papers.arxiv_2311_11774.initial_population_eq_one_of_floor_exp`,
   `Papers.arxiv_2311_11774.arrival_time_eq_log_rpow_of_floor_exp`,
   `Papers.arxiv_2311_11774.harmonicExpSum_eq_logPowHarmonicSum`: arrival-time and kernel-sum
@@ -56,11 +56,10 @@ consensus model for an increasing population of agents with i.i.d incoming opini
 
 Compiled source:
 `A_discrete_Opinion_model_for_increasing_population.tex`
-(`arXiv:2311.11774`, Section 2  lines 103–112 and Section 4
- lines 197–230):
--  (lines 200–208): `lemma_1`.
+(`arXiv:2311.11774`, Section 2 lines 103–112 and Section 4 lines 197–230):
+- Lemma 1 (lines 200–208): `lemma_1`.
 - Section 4, Remark 1 (line 210): `remark_1`.
--  (lines 103–106, Proof lines 212–216): `theorem_1_sufficient`,
+- Theorem 1 (lines 103–106, Proof lines 212–216): `theorem_1_sufficient`,
   `theorem_1_necessary`, `theorem_1`.
 - Section 2, Theorem 2 (lines 110–112, Proof lines 218–230): `theorem_2_iff`, `theorem_2_rate`.
 
@@ -80,7 +79,7 @@ namespace Papers.arxiv_2311_11774
 
 section ImpulsiveComparison
 
-/-- **Lemma 1 (, Section 4).**
+/-- **Lemma 1 (Section 4).**
 For a nonnegative right-continuous function $y : \mathbb{R} \to [0, \infty)$ with $y(0) = y_0$,
 differentiable on each $(t_n, t_{n+1})$ with $y'(s) \le -\lambda y(s)$ ($\lambda > 0$) and jump
 discontinuities bounded by $|\Delta_j y(t_n)| \le g(n)$ for $n \ge 1$:
@@ -296,7 +295,7 @@ private lemma expectedVariance_le_of_mem_Ico {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hexp_le (by positivity)) hC_nn
   linarith
 
-/-- **Theorem 1 — Sufficiency (, `\eqref{eq:condition1}`).**
+/-- **Theorem 1 — Sufficiency (Section 2, `(C1)`).**
 If condition `(C1)` holds, i.e.,
 $\sum_{k=1}^n \frac{1}{k} e^{-\psi_*(t_n - t_k)} \to 0$ as $n \to \infty$, then the opinion
 process converges in the mean-variance sense to $m$. -/
@@ -328,7 +327,7 @@ theorem theorem_1_sufficient {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ}
     (fun k hk ↦ jumpAt_expectedVariance_le_const_div hN₀ ht hψ hx hx_meas hX hk)
     hsum
 
-/-- **Theorem 1 — Necessity (, `\eqref{eq:condition2}`).**
+/-- **Theorem 1 — Necessity (Section 2, `(C2)`).**
 If condition `(C2)` holds, i.e.,
 $\limsup_{n \to \infty} \sum_{k=1}^n \frac{1}{k} e^{-\psi_M(t_n - t_k)} > 0$, then mean-variance
 convergence to $m$ fails. -/
@@ -445,7 +444,7 @@ theorem theorem_1_necessary {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ} 
   congr 1
   refine Finset.sum_congr rfl fun _ _ ↦ by ring_nf
 
-/-- **Theorem 1 (, Section 2).**
+/-- **Theorem 1 (Section 2).**
 Under the standing model assumptions, `(C1)` is sufficient for mean-variance consensus to $m$,
 whereas `(C2)` implies failure of mean-variance consensus. -/
 theorem theorem_1 {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ} (ht : ODE.IsImpulsiveGrid t)
@@ -542,7 +541,7 @@ section Asymptotics
 
 variable {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- **Theorem 2 — Sub-exponential Threshold (, Section 2).**
+/-- **Theorem 2 — Sub-exponential Threshold (Section 2).**
 Under the standing model assumptions, if $N(s) = \lfloor e^{s^\alpha} \rfloor$ for all $s \ge 0$
 with $\alpha > 0$, then mean-variance convergence to $m$ holds if and only if $\alpha < 1$. -/
 theorem theorem_2_iff {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ} (ht : ODE.IsImpulsiveGrid t)
@@ -625,7 +624,7 @@ private lemma s_rpow_le_const_mul_log_rpow {α β : ℝ} (hα : 0 < α) {n : ℕ
       _ ≤ max (((2 : ℝ) ^ (1 / α)) ^ β) 1 * (Real.log ((n : ℝ) + 1)) ^ (β / α) :=
           mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hlog_pos.le _)
 
-/-- **Theorem 2 — Algebraic Convergence Rate (, Section 2).**
+/-- **Theorem 2 — Algebraic Convergence Rate (Section 2).**
 For $0 < \alpha < 1$ and $N(s) = \lfloor e^{s^\alpha} \rfloor$, for every $\beta < 1 - \alpha$
 there exist $C > 0$ and $T_0 > 0$ such that for all $s \ge T_0$,
 $$\mathbb{E}\!\left[\frac{1}{N(s)} \sum_{j=1}^{N(s)} \|x_j(s) - m\|^2\right] < C s^{-\beta}.$$ -/

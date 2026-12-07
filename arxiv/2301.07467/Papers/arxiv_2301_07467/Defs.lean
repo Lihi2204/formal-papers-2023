@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Jun Gao, Hong Liu, "Many
    Hamiltonian subsets in large graphs with given density", arXiv:2301.07467
-   (arXiv:2301.07467v2), https://arxiv.org/abs/2301.07467,
+   (arXiv:2301.07467v1), https://arxiv.org/abs/2301.07467,
    DOI: https://doi.org/10.1017/s0963548323000317. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,11 +21,11 @@ public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 import PaperLib.Combinatorics.SpectralGraph.SpectralRadius
 
 /-!
-# Foundational Definitions, Crux Bounds, Spectral Mixing, and Wheels (`arXiv:2301.07467v2`)
+# Foundational Definitions, Crux Bounds, Spectral Mixing, and Wheels (`arXiv:2301.07467v1`)
 
 This module formalizes under standard Lean axioms the core graph-theoretic definitions and
 preliminary lemmas from Stijn Cambie, Jun Gao, and Hong Liu, *Many Hamiltonian subsets in large
-graphs with given density* (`arXiv:2301.07467v2`):
+graphs with given density* (`arXiv:2301.07467v1`):
 
 1. **Hamiltonian subsets (`h(G)`) and bipartite cut subgraphs (`G[S, V \ S]`)**:
    `IsHamiltonianSubset`, `hamiltonianSubsets`, `hamiltonianSubsetCount`,
@@ -55,13 +55,13 @@ graphs with given density* (`arXiv:2301.07467v2`):
 
 ## Source correspondence
 
-- Section 1 (`main.tex`, `arXiv:2301.07467v2`, lines 95–133): `IsHamiltonianSubset`,
+- Section 1 (`main.tex`, `arXiv:2301.07467v1`, lines 95–133): `IsHamiltonianSubset`,
   `hamiltonianSubsetCount`, `IsAlphaCrux`, `cruxOrder`, `IsNDLambdaGraph`.
-- Section 2.3 (`main.tex`, `arXiv:2301.07467v2`, lines 282–321, Lemma 2.8 `\label{EML}`,
+- Section 2.3 (`main.tex`, `arXiv:2301.07467v1`, lines 282–321, Lemma 2.8 `\label{EML}`,
   Propositions 2.9–2.10 `\label{prop:ca(G)~an}`, `\label{prop:ca(G)}`):
   `IsNDLambdaGraph.abs_edgeCountBetween_sub_le`, `cruxOrder_le_ceil_of_lt`,
   `cruxOrder_le_ceil_card`, `cruxOrder_gt_of_isNDLambdaGraph`.
-- Section 4 (`main.tex`, `arXiv:2301.07467v2`, lines 674–734): `bipartiteSubgraph` and
+- Section 4 (`main.tex`, `arXiv:2301.07467v1`, lines 674–734): `bipartiteSubgraph` and
   `two_mul_card_inter_eq_card_of_isHamiltonianSubset_bipartiteSubgraph`.
 -/
 

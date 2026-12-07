@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "On the regularization of
-   sequences and associated weight functions", arXiv:2307.07902 (v1),
+   sequences and associated weight functions", arXiv:2307.07902 (v3),
    https://arxiv.org/abs/2307.07902, DOI: https://doi.org/10.36045/j.bbms.230808. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.LiminfLimsup
 # Log-Convex Minorants and Comparison with Mandelbrojt's Construction
 
 Formalization of Sections 3.2 and 3.3 of Gerhard Schindl, *"On the regularization of sequences and
-associated weight functions"* (`arXiv:2307.07902v1`), under standard Lean axioms.
+associated weight functions"* (`arXiv:2307.07902v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,9 +44,9 @@ associated weight functions"* (`arXiv:2307.07902v1`), under standard Lean axioms
 
 ## Source correspondence
 
-* `arXiv:2307.07902v1`, Section 3.2: exponential–logarithmic minorant bridge,
+* `arXiv:2307.07902v3`, Section 3.2: exponential–logarithmic minorant bridge,
   Braun–Meise–Taylor sign characterization, Komatsu's `(3.2)`, and Remark 3.1.
-* `arXiv:2307.07902v1`, Section 3.3: Lemma 3.2, Corollary 3.3, Mandelbrojt dual sequence `M̲̲`,
+* `arXiv:2307.07902v3`, Section 3.3: Lemma 3.2, Corollary 3.3, Mandelbrojt dual sequence `M̲̲`,
   Corollary 3.4, normalization counterexample, and Proposition 3.5.
 -/
 

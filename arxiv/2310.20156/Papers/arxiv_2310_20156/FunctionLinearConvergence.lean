@@ -48,8 +48,8 @@ parameters.
 
 ## Source correspondence
 
-Formalizes the second half of Section 4 (`\section{Linear Convergence of Function Values}`) of
-`ccspp_proximity_stronglyconvex.tex` (`arXiv:2310.20156v1`):
+Formalizes the second half of Section 4 ("Linear Convergence of Function Values",
+`ccspp_proximity_stronglyconvex.tex:2980-3338`, `arXiv:2310.20156v1`):
 
 - `Theorem 4.1`: `apmm_functionValues_linear_conv_norm`,
   `apmm_functionValues_tendsto_norm`, `apmm_functionValues_linear_conv_normSq`,
@@ -61,10 +61,25 @@ Formalizes the second half of Section 4 (`\section{Linear Convergence of Functio
 
 ## Formalization Notes
 
-None.
+1. **Real `ciSup` finiteness guards (`Theorem 4.1`,
+   `ccspp_proximity_stronglyconvex.tex:2980-3045`)**: adds explicit `BddAbove` hypotheses
+   (`hτ_bdd`, `hσ_bdd`, `hα_bdd`, `hβ_bdd`) for `τ`, `σ`, `(ξ - α_k) ^ 2`, and `β_k ^ 2`
+   (implicitly finite in the source, since Mathlib's real `ciSup` totalizes unbounded ranges to
+   `0`).
+2. **Omission of redundant `η₄` and initial-existence inequalities (`Theorem 4.1`,
+   `ccspp_proximity_stronglyconvex.tex:2987-2989`; `Corollary 4.1`,
+   `ccspp_proximity_stronglyconvex.tex:3188-3199`)**: the auxiliary parameter `η₄` does not appear
+   in the conclusions of `Theorem 4.1` or `Corollary 4.1`, and its existence (`η₄ := ⨆ i, τ i`,
+   or `η₄ := τ_c`) follows from `ξ * (⨆ k, τ k) * (⨆ k, σ k) * ‖K‖ ^ 2 < 1` (resp.
+   `α_c * τ_c * σ_c * ‖K‖ ^ 2 < 1`); omitting it makes the Lean theorems strictly stronger.
+   `Corollary 4.1` likewise omits the redundant initial step-size/extrapolation inequalities
+   (`ccspp_proximity_stronglyconvex.tex:3188-3197`).
+3. **Rate symbol typo in `Corollary 4.1` (`ccspp_proximity_stronglyconvex.tex:3236`)**: the prose
+   conclusion writes rate `ξ ∈ (0, 1)` where `α ∈ (0, 1)` is meant (matching lines 3227, 3230, and
+   3246).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_20156
 

@@ -19,31 +19,31 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Continuous Fractional Musielak--Sobolev Embeddings on Bounded Domains and $\mathbb{R}^d$
 
-Bounded Lipschitz domain embeddings (`Theorem \ref{thm2}`, `main.tex:575-582`), quantitative
+Bounded Lipschitz domain embeddings (`Theorem 2.13`, `main.tex:575-582`), quantitative
 lattice-cube modular estimates (`Claim` in Section 3, `main.tex:749-772`), and whole-space
-critical and subcritical continuous embeddings (`Theorem \ref{thm1}(1),(2)`, `main.tex:316-331`,
+critical and subcritical continuous embeddings (`Theorem 1.1(1),(2)`, `main.tex:316-331`,
 proved at `main.tex:738-805`) of Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`).
 
 ## Main declarations
 
 * `isGenNFunction_fracConjugate_univ`: generalized $N$-function structure of `\widehat{G}_x^*`
-* `thm2_bounded_continuous_embedding`: `Theorem \ref{thm2}(1)` on bounded Lipschitz domains
-* `thm2_bounded_compact_embedding`: `Theorem \ref{thm2}(2)` on bounded Lipschitz domains
+* `thm2_bounded_continuous_embedding`: `Theorem 2.13(1)` on bounded Lipschitz domains
+* `thm2_bounded_compact_embedding`: `Theorem 2.13(2)` on bounded Lipschitz domains
 * `cube_conjugate_modular_le_jointModular_rpow`: quantitative lattice-cube modular power bound
 * `thm1_claim_unit_sphere_sup_lt_top`: `Claim` (`main.tex:749`) bounding `\sup_{\|u\|=1} J_{G^*}(u)`
-* `criticalWholeSpaceEmbeddingCLM`, `thm1_1_continuous_embedding`: `Theorem \ref{thm1}(1)`
-* `subcriticalWholeSpaceEmbeddingCLM`, `thm1_2_continuous_embedding`: `Theorem \ref{thm1}(2)`
+* `criticalWholeSpaceEmbeddingCLM`, `thm1_1_continuous_embedding`: `Theorem 1.1(1)`
+* `subcriticalWholeSpaceEmbeddingCLM`, `thm1_2_continuous_embedding`: `Theorem 1.1(2)`
 
 ## Source correspondence
 
-Formalizes `Theorem \ref{thm2}` (`main.tex:575-582`) and Section 3 / `Theorem \ref{thm1}`
+Formalizes `Theorem 2.13` (`main.tex:575-582`) and Section 3 / `Theorem 1.1`
 (`main.tex:316-331`, `640-805`).
 
 ## Formalization Notes
 
-* `Theorem \ref{thm2}` and `Theorem \ref{thm1}` omit the Harjulehto--Hästö two-point local
+* `Theorem 2.13` and `Theorem 1.1` omit the Harjulehto--Hästö two-point local
   continuity hypothesis `TwoPointA1` and the subcritical upper bound `s * g^+ < d` assumed in
-  `Lemma \ref{lem2}` and `\cite{M8,M9,M32}` (counterexamples in `Counterexamples.lean`).
+  `Lemma 2.10` and `\cite{M8,M9,M32}` (counterexamples in `Counterexamples.lean`).
 -/
 
 namespace Papers.arxiv_2302_09073
@@ -54,7 +54,7 @@ open scoped ENNReal NNReal Real Pointwise
 noncomputable section
 public section
 
-/-! ### 1. Conjugate `IsGenNFunction` helper and `Theorem \ref{thm2}` on bounded domains -/
+/-! ### 1. Conjugate `IsGenNFunction` helper and `Theorem 2.13` on bounded domains -/
 
 /-- Under `(g_1)-(g_4)` and `s * g^+ < d` on `ℝ^d`, the critical conjugate `\widehat{G}_x^*` is a
 generalized $N$-function on `ℝ^d`. -/
@@ -74,7 +74,7 @@ private lemma uniformUnitBoundsOn_univ_of_assumesBf {d : ℕ}
   obtain ⟨h1, h2, h3⟩ := assumesBf_iff.1 hbf
   exact uniformUnitBoundsOn_iff.2 ⟨h1, h2, fun p _ ↦ h3 p.1 (mem_univ _) p.2 (mem_univ _)⟩
 
-/-- `Theorem \ref{thm2}(1)` (`\cite{M8,M9}`, `main.tex:575-579`): continuous linear embedding
+/-- `Theorem 2.13(1)` (`\cite{M8,M9}`, `main.tex:575-579`): continuous linear embedding
 `W^{s, G_{x,y}}(Ω) ↪ L^{\widehat{G}_x^*}(Ω)` on a bounded Lipschitz domain `Ω ⊆ ℝ^d`. -/
 theorem thm2_bounded_continuous_embedding {d : ℕ} {s : ℝ}
     {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -105,7 +105,7 @@ theorem thm2_bounded_continuous_embedding {d : ℕ} {s : ℝ}
     coeFn_criticalEmbeddingCLM hΩ_bdd hΩ_lip h.hs0 h.hs1 h.hg_lo h.hg_le hs_hi
       hb.1 hb.2.1 ha1.1 ha1.2.1 h.hasUniformScalingBounds_univ hb ha1⟩
 
-/-- `Theorem \ref{thm2}(2)` (`\cite{M8,M9}`, `main.tex:580-582`): compact linear embedding
+/-- `Theorem 2.13(2)` (`\cite{M8,M9}`, `main.tex:580-582`): compact linear embedding
 `W^{s, G_{x,y}}(Ω) ↪ L^{\widehat{A}_x}(Ω)` whenever `\widehat{A}_x ≺≺_Ω \widehat{G}_x^*` on a
 bounded Lipschitz domain `Ω ⊆ ℝ^d`. -/
 theorem thm2_bounded_compact_embedding {d : ℕ} {s : ℝ}
@@ -141,7 +141,7 @@ theorem thm2_bounded_compact_embedding {d : ℕ} {s : ℝ}
     fun u hbdd ↦ compactEmbedding_of_essentialSlowGrowthOn hΩ_bdd hΩ_lip h.hs0 h.hs1 h.hg_lo
       h.hg_le hs_hi hb.1 hb.2.1 ha1.1 ha1.2.1 h.hasUniformScalingBounds_univ hb ha1 hsg hbdd⟩
 
-/-! ### 2. Quantitative lattice-cube modular estimate and `Theorem \ref{thm1}(1)` -/
+/-! ### 2. Quantitative lattice-cube modular estimate and `Theorem 1.1(1)` -/
 
 private lemma simonenkoUpper_mul_le_of_le_one {p q C σ : ℝ} (hp : 0 < p) (hpq : p ≤ q)
     (hC : 0 < C) (hσ0 : 0 ≤ σ) (hσ1 : σ ≤ 1) :
@@ -306,7 +306,7 @@ theorem cube_conjugate_modular_le_jointModular_rpow {d : ℕ} {s : ℝ} (r : ℝ
   exact ENNReal.ofReal_le_ofReal (hmod_wv_le.trans
     (mul_le_mul_of_nonneg_left hσ_rpow hKr_pos.le))
 
-/-- `Claim` in the proof of `Theorem \ref{thm1}(1)` (`main.tex:749-772`): there exists a finite
+/-- `Claim` in the proof of `Theorem 1.1(1)` (`main.tex:749-772`): there exists a finite
 constant `C > 0` bounding `∫_{ℝ^d} \widehat{G}_x^*(|u(x)|) dx ≤ C` uniformly over all
 `u ∈ W^{s, G}(ℝ^d)` with `‖u‖_{(ℝ^d)} ≤ 1` (in particular all `u` with `‖u‖_{(ℝ^d)} = 1`). -/
 theorem thm1_claim_unit_sphere_sup_lt_top {d : ℕ} {s : ℝ}
@@ -467,7 +467,7 @@ private lemma thm1_1_mem_and_norm {d : ℕ} {s : ℝ}
       _ = 2 * (C + 1) * ‖u‖ := by ring
 
 /-- Continuous linear whole-space critical embedding operator
-`W^{s, G_{x,y}}(ℝ^d) →L[ℝ] L^{\widehat{G}_x^*}(ℝ^d)` (`Theorem \ref{thm1}(1)`). -/
+`W^{s, G_{x,y}}(ℝ^d) →L[ℝ] L^{\widehat{G}_x^*}(ℝ^d)` (`Theorem 1.1(1)`). -/
 def criticalWholeSpaceEmbeddingCLM {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus C₁ C₂ β : ℝ}
@@ -529,7 +529,7 @@ theorem coeFn_criticalWholeSpaceEmbeddingCLM {d : ℕ} {s : ℝ}
   MusielakOrliczSpace.coeFn_toMusielakOrliczSpace
     ((thm1_1_mem_and_norm h hs_hi hbf ha1).choose_spec.2 u).1
 
-/-- `Theorem \ref{thm1}(1)` (`main.tex:316-318`, proved at `main.tex:738-776`): the whole-space
+/-- `Theorem 1.1(1)` (`main.tex:316-318`, proved at `main.tex:738-776`): the whole-space
 critical embedding `W^{s, G_{x,y}}(ℝ^d) ↪ L^{\widehat{G}_x^*}(ℝ^d)` is continuous and injective. -/
 theorem thm1_1_continuous_embedding {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -562,11 +562,11 @@ theorem thm1_1_continuous_embedding {d : ℕ} {s : ℝ}
     rw [MusielakOrliczSpace.norm_toMusielakOrliczSpace]
     exact (hm.choose_spec.2 u).2
 
-/-! ### 3. `Theorem \ref{thm1}(2)`: subcritical whole-space continuous embedding -/
+/-! ### 3. `Theorem 1.1(2)`: subcritical whole-space continuous embedding -/
 
 /-- General whole-space domination helper: when `A x t ≤ K * (\widehat{G}_x t + \widehat{G}_x^* t)`
 pointwise on `ℝ^d`, `W^{s, G}(ℝ^d)` embeds continuously into `L^A(ℝ^d)` (reused in both
-`Theorem \ref{thm1}(2)` and `Theorem \ref{compact}`). -/
+`Theorem 1.1(2)` and `Theorem 1.3`). -/
 theorem wholeSpace_mem_and_norm_of_pointwise_dom {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus C₁ C₂ β K : ℝ}
@@ -723,7 +723,7 @@ private lemma isGenNFunction_of_assumesCA {d : ℕ}
     ⟨(hca.2.2.2 x (mem_univ x)).1, (hca.2.2.2 x (mem_univ x)).2.1⟩⟩).isGenNFunction
 
 /-- Continuous linear whole-space subcritical embedding operator
-`W^{s, G_{x,y}}(ℝ^d) →L[ℝ] L^{\widehat{A}_x}(ℝ^d)` (`Theorem \ref{thm1}(2)`). -/
+`W^{s, G_{x,y}}(ℝ^d) →L[ℝ] L^{\widehat{A}_x}(ℝ^d)` (`Theorem 1.1(2)`). -/
 def subcriticalWholeSpaceEmbeddingCLM {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus C₁ C₂ β : ℝ}
@@ -813,9 +813,9 @@ theorem coeFn_subcriticalWholeSpaceEmbeddingCLM {d : ℕ} {s : ℝ}
     ((wholeSpace_mem_and_norm_of_pointwise_dom h hs_hi hbf ha1 hA hdom.choose_spec.1
       (fun x t ↦ hdom.choose_spec.2 x (mem_univ x) t)).choose_spec.2 u).2.1
 
-/-- `Theorem \ref{thm1}(2)` (`main.tex:319-330`, proved at `main.tex:777-805`): under
-`(\mathcal{B}_f)`, `\eqref{cA}`, `\eqref{2eq60}` (`\widehat{A}_x ≺≺ \widehat{G}_x^*`), and
-`\eqref{mla1b}` (`\lim_{|t|→0} \widehat{A}_x(t) / \widehat{G}_x(t) = 0` uniformly), the embedding
+/-- `Theorem 1.1(2)` (`main.tex:319-330`, proved at `main.tex:777-805`): under
+`(\mathcal{B}_f)`, `(1.1)`, `(1.2)` (`\widehat{A}_x ≺≺ \widehat{G}_x^*`), and
+`(1.3)` (`\lim_{|t|→0} \widehat{A}_x(t) / \widehat{G}_x(t) = 0` uniformly), the embedding
 `W^{s, G_{x,y}}(ℝ^d) ↪ L^{\widehat{A}_x}(ℝ^d)` is continuous and injective. -/
 theorem thm1_2_continuous_embedding {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}

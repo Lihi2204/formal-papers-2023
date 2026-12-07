@@ -43,8 +43,8 @@ worst case setting for the absolute or normalized error criterion, together with
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Subsection 2.3 and Section 4):
-* Subsection 2.3 (`\label{2.19}`, Theorem 2.4): `thm2_4_tractability_equivalences`.
+From `main.tex` (`arXiv:2304.14748v1`, Subsection 2.3 and Section 4):
+* Subsection 2.3 (Eq. (2.17), Theorem 2.4): `thm2_4_tractability_equivalences`.
 * Section 4, Theorem 4.1: `thm4_1_algPT_iff`, `thm4_1_algSPT_iff`, `thm4_1_algSPTExponent_eq`.
 * Section 4, Theorem 4.2: `thm4_2_expQPT_iff`.
 * Section 4, Remark 4.3: `expQPTExponent_le_of_le`, `algQPTExponent_le_of_le`,

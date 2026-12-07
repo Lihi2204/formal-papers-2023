@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon J. A. Malham, "Coagulation,
-   non-associative algebras and binary trees", arXiv:2307.00029 (v1),
+   non-associative algebras and binary trees", arXiv:2307.00029 (v2),
    https://arxiv.org/abs/2307.00029. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Data.Fin.Tuple.Basic
 
 This module formalizes the combinatorial leaf-attachment, branching, extended branching, budding,
 grading, and graded branching operators of Section 2 and Section 4 of Simon J. A. Malham,
-*"Coagulation, non-associative algebras and binary trees"*, `arXiv:2307.00029v1`, under standard
+*"Coagulation, non-associative algebras and binary trees"*, `arXiv:2307.00029v2`, under standard
 Lean axioms.
 
 ## Main declarations

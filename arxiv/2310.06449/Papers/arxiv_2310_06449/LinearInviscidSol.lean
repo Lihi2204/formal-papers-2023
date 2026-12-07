@@ -21,8 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 Physical-space classical solution `(linearSolPsi, linearSolPhi)` of the linearized inviscid
 Generalized Hughes forward-backward system on $\mathbb{R}^2 \times [0, T]$ and its Fourier decay
-estimate under standard Lean axioms (`arXiv:2310.06449v1`, Section 2.3, Lemma 2.3
-`\label{rezident}`).
+estimate under standard Lean axioms (`arXiv:2310.06449v2`, Section 2.3, Lemma 2.3).
 -/
 
 public section

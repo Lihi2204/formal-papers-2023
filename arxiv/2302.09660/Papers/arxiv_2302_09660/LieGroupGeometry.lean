@@ -43,9 +43,9 @@ This module formalizes the smooth-manifold and Lie-group foundations of Ait Brik
 
 ## Source correspondence
 
-* Section 2 definition of $k$-symplectic manifolds (`main.tex:255-263`), left-invariant
-  $k$-symplectic structures on Lie groups, and Lie-algebraic reduction (`main.tex:266-282`).
-* Lie-group statement of Corollary `\ref{co2}` (`main.tex:435-438`).
+* Section 2 definition of $k$-symplectic manifolds (`main.tex:292-298`), left-invariant
+  $k$-symplectic structures on Lie groups, and Lie-algebraic reduction (`main.tex:300-309`).
+* Lie-group statement of Corollary 2.2 (`main.tex:462-464`).
 
 ## Formalization Notes
 
@@ -197,19 +197,21 @@ lemma leftInvariantSmoothTwoForm_apply (θ : LinearMap.BilinForm ℝ (GroupLieAl
   rw [hskew]
   ring
 
+open TauCeti.SmoothBundleForm (eval₂_apply) in
 lemma leftInvariantSmoothTwoForm_eval₂ (θ : LinearMap.BilinForm ℝ (GroupLieAlgebra I G))
     (hAlt : θ.IsAlt) (g : G) (v w : TangentSpace I g) :
     TauCeti.SmoothBundleForm.eval₂ (leftInvariantSmoothTwoForm θ hAlt) g v w =
       θ (mfderiv I I (g⁻¹ * ·) g v) (mfderiv I I (g⁻¹ * ·) g w) := by
-  rw [TauCeti.SmoothBundleForm.eval₂_apply]
+  rw [eval₂_apply]
   exact leftInvariantSmoothTwoForm_apply θ hAlt g v w
 
+open TauCeti.SmoothForm (bilinFormAt_apply) in
 @[simp]
 lemma bilinFormAt_one_leftInvariantSmoothTwoForm (θ : LinearMap.BilinForm ℝ (GroupLieAlgebra I G))
     (hAlt : θ.IsAlt) :
     TauCeti.SmoothForm.bilinFormAt (leftInvariantSmoothTwoForm θ hAlt) (1 : G) = θ := by
   ext u v
-  rw [TauCeti.SmoothForm.bilinFormAt_apply, leftInvariantSmoothTwoForm_eval₂,
+  rw [bilinFormAt_apply, leftInvariantSmoothTwoForm_eval₂,
     show ((1 : G)⁻¹ * ·) = id by funext x; simp, mfderiv_id]
   rfl
 
@@ -274,7 +276,7 @@ lemma isClosed_leftInvariantSmoothTwoForm (θ : LinearMap.BilinForm ℝ (GroupLi
   simp only [mvfderiv_const, zero_apply, sub_zero, add_zero,
     zero_sub, ← mulInvariantVector_mlieBracket, ← GroupLieAlgebra.bracket_def,
     leftInvariantSmoothTwoForm_apply, TauCeti.mfderiv_inv_mul_mulInvariantVectorField]
-  have hcyc := hθ.cocycle_cyclic (u 0) (u 1) (u 2)
+  have hcyc := hθ.cyclic (u 0) (u 1) (u 2)
   have hwu : θ ⁅u 0, u 2⁆ (u 1) = -θ ⁅u 2, u 0⁆ (u 1) := by
     rw [← lie_skew (u 0) (u 2), map_neg, LinearMap.neg_apply]
   rw [hwu]
@@ -342,7 +344,7 @@ def LeftInvariantKSymplecticStructure.toLieAlgebra {k : ℕ}
       forms := fun α ↦ TauCeti.SmoothForm.bilinFormAt (S.forms α) (1 : G)
       isCocycle := fun α ↦
         { isAlt := TauCeti.SmoothForm.isAlt_bilinFormAt (S.forms α) (1 : G)
-          cocycle_cyclic u v w := by
+          cocycle_cyclic := LinearMap.BilinForm.isLieTwoCocycle_iff.mpr fun u v w ↦ by
             have hcl : TauCeti.mextDeriv (S.forms α).1 (1 : G) ![u, v, w] = 0 := by
               have h0 := (TauCeti.SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).mp
                 (S.isClosed α) (1 : G)

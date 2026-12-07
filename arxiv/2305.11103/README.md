@@ -1,5 +1,7 @@
 # Blockwise Inversion and Algorithms for Inverting Large Partitioned Matrices (`arXiv:2305.11103`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical and indexing discrepancies observed while formalizing the compiled body (prior to `\end{document}`, excluding `\iffalse ... \fi` blocks) of R. Thiru Senthil, *"Blockwise inversion and algorithms for inverting large partitioned matrices"* (`arXiv:2305.11103`, `invertorarticleJCAM.tex`, submitted `2023-05-18`). Routine implicit non-degeneracy hypotheses made explicit in Lean are noted only where a stated formula or rule requires modification to hold.
@@ -78,7 +80,7 @@ The notes below record mathematical and indexing discrepancies observed while fo
 - **Title**: *Blockwise inversion and algorithms for inverting large partitioned matrices*
 - **Author(s)**: R. Thiru Senthil
 - **Copyright**: Copyright © 2023 R. Thiru Senthil (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.11103 (`arXiv:2305.11103`, `invertorarticleJCAM.tex`, submitted `2023-05-18`); arXiv math.NA (2023)
+- **Source**: https://arxiv.org/abs/2305.11103 (`arXiv:2305.11103v2`, `invertorarticleJCAM.tex`, submitted `2023-05-18`); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

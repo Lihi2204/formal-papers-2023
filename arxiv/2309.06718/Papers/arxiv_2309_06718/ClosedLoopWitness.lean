@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Wang, Xiangru Xu, "Immersion and
    Invariance-based Disturbance Observer and Its Application to Safe Control", arXiv:2309.06718
-   (v1), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ Explicit end-to-end inhabited trajectory witness on $[0, \infty)$ for the nonlin
 $(f, g) = (\mathrm{ex1Drift}, \mathrm{ex1InputMat})$ with time-varying disturbance,
 non-equilibrium initial observer/error states ($z(0) \ne 0$, $e(0) \ne 0$, $r(0) = 2$), global
 filter trajectory, and active closed-form `iidobCBFQPControl` input satisfying every hypothesis
-and conclusion of `safeSet_forward_invariant_of_iidobCBFQP` for `arXiv:2309.06718v1`, proved
+and conclusion of `safeSet_forward_invariant_of_iidobCBFQP` for `arXiv:2309.06718v2`, proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -31,7 +31,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2309.06718v1`), Sections IV–V:
+From `main.tex` (`arXiv:2309.06718v2`), Sections IV–V:
 * Joint intended-domain non-vacuity witness for `safeSet_forward_invariant_of_iidobCBFQP`:
   `exists_inhabited_iidobCBFQP_closedLoop_trajectory`.
 

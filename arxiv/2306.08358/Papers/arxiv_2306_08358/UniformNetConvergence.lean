@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dietmar Ferger, "On semi-continuity and
    continuity of the smallest and largest minimizing point of real convex functions with
-   applications in probability and statistics", arXiv:2306.08358 (v1),
-   https://arxiv.org/abs/2306.08358v1. Original paper copyright (c) 2023 the author(s), licensed
+   applications in probability and statistics", arXiv:2306.08358 (v2),
+   https://arxiv.org/abs/2306.08358v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -113,7 +113,7 @@ convex stochastic processes:
 
 ## Formalization Notes
 
-* **Section 2, Theorem 3 (`\label{uniformnet}`, `arXiv:2306.08358v1`, lines 481–500)**: Theorem 3
+* **Section 2, Theorem 3 (`\label{uniformnet}`, `arXiv:2306.08358v2`, lines 481–500)**: Theorem 3
   states that if $D$ is dense in $\mathbb{R}$ and a net $(f_\alpha)_{\alpha \in I}$ in $C$
   converges pointwise on $D$ to an arbitrary function $f : \mathbb{R} \to \mathbb{R}$, then $f$ is
   convex and $(f_\alpha)$ converges uniformly to $f$ on every compact subset of $\mathbb{R}$,

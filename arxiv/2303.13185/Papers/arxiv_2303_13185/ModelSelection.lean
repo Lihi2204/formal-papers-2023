@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alexey Semenov, Alexander Shen, Nikolay
 Vereshchagin, "Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)",
-arXiv:2303.13185 (v1), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
+arXiv:2303.13185 (v2), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ model-selection problem and the logarithmic-precision equivalence between Kolmog
 structure-function curve and Kolmogorov's $(\alpha, \beta)$-stochasticity curve from the end of
 Section 3 (lines 575–576) and Section 4 (*Равносильность трёх подходов*, lines 577–615) of
 Alexey Semenov, Alexander Shen, and Nikolay Vereshchagin, *Kolmogorov's Last Discovery? (Kolmogorov
-and algorithmic statistics)* (`arXiv:2303.13185v1`), under standard Lean axioms:
+and algorithmic statistics)* (`arXiv:2303.13185v2`), under standard Lean axioms:
 
 - **Level-restricted and general model selection**
   (`Papers.«arxiv-2303.13185».vereshchagin_vitanyi_level_model_selection`,
@@ -1253,7 +1253,7 @@ end StageEnumerationAndHeavyBlocks
 
 section VereshchaginVitanyiTheorems
 
-/-- **Vereshchagin–Vitányi model selection on $\{0, 1\}^n$** (`arXiv:2303.13185v1`, Section 3,
+/-- **Vereshchagin–Vitányi model selection on $\{0, 1\}^n$** (`arXiv:2303.13185v2`, Section 3,
 lines 575–576, and Section 4): there exist uniform constants `c₁ c₀ : ℕ` such that for every
 length `n : ℕ`, binary word `x : List Bool`, and finite model `S₀ ⊆ stringsOfLength n` containing
 `x`, there exists a finite model `S' ⊆ stringsOfLength n` containing `x` satisfying
@@ -1310,7 +1310,7 @@ theorem vereshchagin_vitanyi_level_model_selection :
       dsimp only [C_blk] at hcomp' ⊢; omega
     · rw [optDeficiency_def]; dsimp only [C_blk] at hsum' ⊢; push_cast at hsum' ⊢; linarith
 
-/-- **Vereshchagin–Vitányi model selection theorem** (`arXiv:2303.13185v1`, Section 3,
+/-- **Vereshchagin–Vitányi model selection theorem** (`arXiv:2303.13185v2`, Section 3,
 lines 575–576, and Section 4): there exist uniform constants `c₁ c₀ : ℕ` such that for every
 `n : ℕ`, every binary word `x : List Bool` of length `n`, and every finite set
 `S : Finset (List Bool)` containing `x`, there exists a finite set `S' ⊆ stringsOfLength n`
@@ -1374,7 +1374,7 @@ theorem vereshchagin_vitanyi_model_selection_nat :
   obtain ⟨c₁, c₀, hvv⟩ := vereshchagin_vitanyi_model_selection_of_le
   exact ⟨c₁, c₀, fun n k ℓ x hxlen S hxS hk hℓ ↦ hvv n k (ℓ : ℝ) x hxlen S hxS hk hℓ⟩
 
-/-- Converse optimality-to-randomness deficiency bound (`arXiv:2303.13185v1`, Section 3,
+/-- Converse optimality-to-randomness deficiency bound (`arXiv:2303.13185v2`, Section 3,
 lines 569–572, and Section 4, lines 591–614): there exist uniform constants `c₁ c₀ : ℕ` such that
 for every `n : ℕ`, every binary word `x : List Bool` of length `n`, and every finite set
 `S : Finset (List Bool)` containing `x`, both `randDeficiency x S` itself and the randomness
@@ -1423,7 +1423,7 @@ theorem vereshchagin_vitanyi_converse :
   · have hrd_S := hrd n x hxlen S hxS; push_cast; linarith
 
 /-- **Monotone-hull epigraph correspondence between Kolmogorov's structure function and
-stochasticity** (`arXiv:2303.13185v1`, Section 4, lines 591–614): there exist uniform constants
+stochasticity** (`arXiv:2303.13185v2`, Section 4, lines 591–614): there exist uniform constants
 `c₁ c₀ : ℕ` such that for every `n : ℕ`, every `n`-bit string `x`, and every `(k, Δ) : ℕ × ℝ`:
 1. if some finite set `S` containing `x` has `plainComplexitySet S ≤ k` and
    `randDeficiency x S ≤ Δ`, then some `k₀ ≤ k + c₁ * Nat.log2 (n + 2) + c₀` satisfies

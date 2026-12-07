@@ -1,5 +1,7 @@
 # Spectrum of the Zero-Divisor Graph of $M_2(F)$ (`arXiv:2312.09934v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Krishnat Masalkar, Anil Khairnar, Anita
 Lande, and Lata Kadam, *"On spectrum of the zero-divisor graph of matrix ring"*
 (`arXiv:2312.09934v1`), verified **under standard Lean axioms** (`propext`, `Classical.choice`,
@@ -34,80 +36,11 @@ Lande, and Lata Kadam, *"On spectrum of the zero-divisor graph of matrix ring"*
   exact repaired theorems for every false or misstated claim in the source (detailed in
   `## Formalization Notes` below).
 
-## Refuted Key Results
-
-Several claims in `arXiv:2312.09934v1` are mathematically false under the paper's standing
-assumptions. In each case, we formalize both a concrete genuine-carrier counterexample and the exact
-repaired theorem (detailed in `## Formalization Notes` below):
-
-- **Lemma 2.5 / Regularity Lemma (Spectra_paper_cco.tex:207, `arXiv:2312.09934v1`)**: $S_j$ uses $N_{-a_j}$ rather than $N_{a_j}$
-  (`Papers.arxiv_2312_09934.matE_neg_one_mul_matNk_one_ne_zero`, repaired via
-  `Papers.arxiv_2312_09934.isSjVertex` and
-  `Papers.arxiv_2312_09934.matE_neg_one_mul_matNk_neg_one_eq_zero`); the induced subgraph on
-  nonzero idempotents and nilpotents (`Papers.arxiv_2312_09934.idemNilpGraph`, line 188) has
-  $(n + 2)(2n + 1)$ vertices (`Papers.arxiv_2312_09934.card_idemNilpSubgraph_zmod_three_ne`,
-  $20 \neq 16$ on $\mathbb{Z}_3$), matching $(n + 2)^2$ iff $|F| = 2$
-  (`Papers.arxiv_2312_09934.projLineGraphIsoIdemNilpInducedOfCardTwo`), whereas the modular
-  quotient `Papers.arxiv_2312_09934.classQuotientGraph` matches
-  `Papers.arxiv_2312_09934.projLineGraph` universally
-  (`Papers.arxiv_2312_09934.projLineGraphIsoModularQuotient`); and loopless nilpotent classes
-  have degree $2n + 2$ rather than $2n + 3$ (`Papers.arxiv_2312_09934.degree_projLineGraph_of_eq`,
-  `Papers.arxiv_2312_09934.degree_modularQuotient_of_sq_zero`).
-- **Lemma 2.7 ($H_1$ Spectrum, Spectra_paper_cco.tex:268)**, **Lemma 2.9 ($H_2$ Spectrum, Spectra_paper_cco.tex:295)**, **Lemma 2.10 ($H_3$ Spectrum, Spectra_paper_cco.tex:339)**, and **Lemma 2.11 ($H_4$ Spectrum, Spectra_paper_cco.tex:377, `arXiv:2312.09934v1`)**: Lemma 2.7 ($H_1$), Lemma 2.9 ($H_2$), and
-  Lemma 2.10 ($H_3$) misstate signs, factors, and eigenvalue counts
-  (`Papers.arxiv_2312_09934.card_roots_charpoly_adjMatrix_subgraphH1_zmod_two_ne`,
-  `Papers.arxiv_2312_09934.natDegree_charpoly_adjMatrix_subgraphH2_zmod_two`,
-  `Papers.arxiv_2312_09934.eval_charpoly_adjMatrix_subgraphH2_zmod_two_neg_one`,
-  `Papers.arxiv_2312_09934.trace_adjMatrix_subgraphH3_zmod_two`), and Lemma 2.11 ($H_4$) requires
-  $n \ge 3$ (`Papers.arxiv_2312_09934.isEmpty_subgraphH4_zmod_two`,
-  `Papers.arxiv_2312_09934.charpoly_adjMatrix_subgraphH4_zmod_three`,
-  `Papers.arxiv_2312_09934.roots_charpoly_adjMatrix_subgraphH4_zmod_three`). Repaired exact
-  characteristic polynomials are proved in
-  `Papers.arxiv_2312_09934.charpoly_adjMatrix_subgraphH1`,
-  `Papers.arxiv_2312_09934.roots_charpoly_adjMatrix_subgraphH1`,
-  `Papers.arxiv_2312_09934.charpoly_adjMatrix_subgraphH2`,
-  `Papers.arxiv_2312_09934.charpoly_adjMatrix_subgraphH3`,
-  `Papers.arxiv_2312_09934.charpoly_adjMatrix_subgraphH4`, and
-  `Papers.arxiv_2312_09934.roots_charpoly_adjMatrix_subgraphH4`.
-- **Lemma 2.12 and Example 2.13 (Spectra_paper_cco.tex:438, `arXiv:2312.09934v1`)**: Lines 438–481 compute the spectrum of
-  the self-looped matrix `(projLineGraph F).adjMatrix ℝ + diagNilp F`
-  (`Papers.arxiv_2312_09934.charpoly_adjMatrix_add_diagNilp`, specializing on $\mathbb{Z}_2$ to
-  `Papers.arxiv_2312_09934.charpoly_adjMatrix_add_diagNilp_zmod_two`), whereas Example 2.13 (line 483)
-  writes the loopless adjacency matrix
-  (`Papers.arxiv_2312_09934.reindex_exampleMatZMod2`,
-  `Papers.arxiv_2312_09934.charpoly_adjMatrix_projLineGraph_zmod_two`, distinguished in
-  `Papers.arxiv_2312_09934.charpoly_adjMatrix_add_diagNilp_zmod_two_ne`).
-- **Proposition 3.3 (Cardoso's Theorem 5, Spectra_paper_cco.tex:537, `arXiv:2312.09934v1`)**: The Laplacian quotient uses a `-` sign rather than `+`
-  (`Papers.arxiv_2312_09934.cardoso_laplacian_plus_sign_counterexample` on $K_3$); repaired in
-  `Papers.arxiv_2312_09934.cardoso_generalizedJoin_lapSpectrum`.
-- **Corollary 3.4 (Spectra_paper_cco.tex:555, `arXiv:2312.09934v1`)**: $\sigma_A(\Gamma(M_2(F)))$ requires the scaled Cardoso quotient
-  $(n - 1) D_{\mathrm{nilp}} + n A(H)$ rather than $T + A(H)$
-  (`Papers.arxiv_2312_09934.counterexample_unscaled_quotient_zmod_two`,
-  `Papers.arxiv_2312_09934.counterexample_unscaled_quotient_zmod_three`); repaired in
-  `Papers.arxiv_2312_09934.charpoly_adjMatrix_noncommZeroDivisorGraph`,
-  `Papers.arxiv_2312_09934.roots_charpoly_adjMatrix_noncommZeroDivisorGraph`, and
-  `Papers.arxiv_2312_09934.charpoly_adjMatrix_noncommZeroDivisorGraph_zmod_two_eq_example`.
-- **Proposition 3.6 (Bounds (2), (7), and (8) for loopless $A(H)$, Spectra_paper_cco.tex:600, `arXiv:2312.09934v1`)**: For the loopless adjacency matrix $A(H) = \text{(projLineGraph } F\text{).adjMatrix }\mathbb{R}$ (as defined in Section 1, Example 2.13, and Cardoso's theorem), bounds `(1)`, `(3)`, `(4)`, `(5)`, `(6)`, `(9)`, `(10)` hold
-  universally for $T + A(H)$, whereas `(2)` and `(7)` fail on $\mathbb{Z}_2$
-  (`Papers.arxiv_2312_09934.counterexample_bound2_zmod_two`,
-  `Papers.arxiv_2312_09934.counterexample_bound7_zmod_two`) and `(8)` fails for all $n \ge 1$
-  (`Papers.arxiv_2312_09934.counterexample_bound8_zmod_two`,
-  `Papers.arxiv_2312_09934.counterexample_bound8_of_two_le`). Repaired sharp bounds for
-  $T + A(H)$ and full Weyl bounds for the true Cardoso quotient are proved in
-  `Papers.arxiv_2312_09934.repaired_bound2_diagT_add_adj`,
-  `Papers.arxiv_2312_09934.repaired_bound7_diagT_add_adj`,
-  `Papers.arxiv_2312_09934.repaired_bound8_diagT_add_adj`, and
-  `Papers.arxiv_2312_09934.cardosoQuotient_weyl_bounds`. (Note: bounds `(1)`–`(10)` would hold if
-  $A(H)$ were read as the self-looped matrix $A(H) + D_{\mathrm{nilp}}$ of Lemma 2.12, though
-  $T + (A(H) + D_{\mathrm{nilp}})$ still does not match the Cardoso quotient of $\Gamma(M_2(F))$.)
-Downstream results not formalized: None — every compiled definition, lemma, proposition,
-theorem, corollary, and example in `Spectra_paper_cco.tex` (`arXiv:2312.09934v1`) has a verified
-Lean 4 counterexample and/or exact repaired theorem in `Papers.arxiv_2312_09934`.
-
 ## Formalization Notes
 
-Below are the detailed mathematical discrepancies found in `Spectra_paper_cco.tex`
-(`arXiv:2312.09934v1`) together with the formalized counterexamples and repaired theorems in `Papers.arxiv_2312_09934`:
+Several claims in `Spectra_paper_cco.tex` (`arXiv:2312.09934v1`) do not hold literally under the
+paper's standing assumptions. In each case, we formalize both a concrete genuine-carrier
+counterexample and the exact repaired theorem in `Papers.arxiv_2312_09934`:
 
 1. **Nilpotent representative sign in $S_j$ and proof notation typos (`Spectra_paper_cco.tex:193`, `Spectra_paper_cco.tex:207`, `Spectra_paper_cco.tex:230`, `Spectra_paper_cco.tex:516`)**:
    - **Source statement**: Multiplication identities (lines 193–202), neighborhood displays (lines 217–224), and fiber definitions (lines 230, 516) place $N_{a_j}$ in $S_j$ alongside $E_{-1/a_j}$, $E^{-a_j}$, $F^{a_j}$, and $F_{1/a_j}$, claiming $E_{a_j} N_{a_k} = 0 \iff a_k = 1/a_j$ (line 193) and $E_{-1/a_j} N_{a_j} = 0$ (line 217). (Proofs at lines 117, 119, 121 also temporarily swap $N$ and $M$, and line 169 misprints the $(2,2)$-entry of $a E_{jk}$ as $1 - a/k$.)
@@ -131,14 +64,18 @@ Below are the detailed mathematical discrepancies found in `Spectra_paper_cco.te
    - **Counterexample & repair**: `Papers.arxiv_2312_09934.trace_adjMatrix_subgraphH3_zmod_two` proves $\operatorname{tr}(A(H_3(\mathbb{Z}_2))) = 0 \neq 4$, and `Papers.arxiv_2312_09934.charpoly_adjMatrix_subgraphH3` proves the exact characteristic polynomial $(X - 1)^n(X + 1)^{2n - 2}(X^2 - X - 4)^{n - 1}(X + n + 1)^2(X^2 - (n - 1)X - 2n)(X^4 - (n + 2)X^3 - (3n + 7)X^2 - (2n - 8)X + 16)$.
 7. **$H_4$ block typo, missing $n \ge 3$ hypothesis, and Example 2.13 (Lemma 2.11, Lemma 2.12, Example 2.13, `Spectra_paper_cco.tex:368`, `Spectra_paper_cco.tex:377`, `Spectra_paper_cco.tex:438`, `Spectra_paper_cco.tex:483`)**:
    - **Source statement**: Line 368 prints $V_{2, n - 1}$ instead of $V_{3, n - 1}$ in row 3 of $L$; Lemma 2.11 (lines 377–379) omits $n \ge 3$ (yielding negative multiplicity $\frac{n(n - 3)}{2}$ for $n = 1, 2$); and Lemma 2.12 (lines 438–481) treats the self-looped matrix $A(H) + D_{\mathrm{nilp}}$ (`(projLineGraph F).adjMatrix ℝ + diagNilp F`, trace $n + 2$) whereas Example 2.13 (lines 483–501) writes the loopless matrix `exampleMatZMod2` (trace $0$).
-   - **Counterexamples & repairs**: Boundary cases $n = 1$ ($H_4$ empty) and $n = 2$ ($H_4 \cong K_2$) are proved in `Papers.arxiv_2312_09934.isEmpty_subgraphH4_zmod_two` and `Papers.arxiv_2312_09934.charpoly_adjMatrix_subgraphH4_zmod_three`, while `Papers.arxiv_2312_09934.charpoly_adjMatrix_subgraphH4` and `Papers.arxiv_2312_09934.roots_charpoly_adjMatrix_subgraphH4` prove the exact $H_4$ spectrum for all $n \ge 3$. For Example 2.13, `Papers.arxiv_2312_09934.reindex_exampleMatZMod2` identifies `exampleMatZMod2` with `(projLineGraph (ZMod 2)).adjMatrix ℝ`, and `Papers.arxiv_2312_09934.charpoly_adjMatrix_add_diagNilp_zmod_two_ne` separates it from `A(H) + diagNilp` (`Papers.arxiv_2312_09934.charpoly_adjMatrix_add_diagNilp`).
+   - **Counterexamples & repairs**: Boundary cases $n = 1$ ($H_4$ empty) and $n = 2$ ($H_4 \cong K_2$) are proved in `Papers.arxiv_2312_09934.isEmpty_subgraphH4_zmod_two`, `Papers.arxiv_2312_09934.charpoly_adjMatrix_subgraphH4_zmod_three`, and `Papers.arxiv_2312_09934.roots_charpoly_adjMatrix_subgraphH4_zmod_three`, while `Papers.arxiv_2312_09934.charpoly_adjMatrix_subgraphH4` and `Papers.arxiv_2312_09934.roots_charpoly_adjMatrix_subgraphH4` prove the exact $H_4$ spectrum for all $n \ge 3$. For Example 2.13, `Papers.arxiv_2312_09934.reindex_exampleMatZMod2` and `Papers.arxiv_2312_09934.charpoly_adjMatrix_projLineGraph_zmod_two` identify `exampleMatZMod2` with the loopless `(projLineGraph (ZMod 2)).adjMatrix ℝ`, and `Papers.arxiv_2312_09934.charpoly_adjMatrix_add_diagNilp_zmod_two_ne` separates it from `A(H) + diagNilp` (`Papers.arxiv_2312_09934.charpoly_adjMatrix_add_diagNilp`, specializing on $\mathbb{Z}_2$ to `Papers.arxiv_2312_09934.charpoly_adjMatrix_add_diagNilp_zmod_two`).
 8. **Sign error in Cardoso's Laplacian generalized-join quotient (Proposition 3.3, `Spectra_paper_cco.tex:550`)**:
    - **Source statement**: Proposition 3.3 (line 550) prints $Q + \sqrt{R} A(H) \sqrt{R}$ instead of $Q - \sqrt{R} A(H) \sqrt{R}$.
    - **Counterexample & repair**: `Papers.arxiv_2312_09934.cardoso_laplacian_plus_sign_counterexample` proves on $K_3$ with $1$-vertex fibers that $\det(\operatorname{diag}(N) + \sqrt{R} A(K_3) \sqrt{R}) = 4 \neq 0$ (missing $0 \in \sigma_L(K_3)$), while `Papers.arxiv_2312_09934.cardoso_generalizedJoin_lapSpectrum` proves the theorem with `Q.cardosoLapQuotient` ($\operatorname{diag}(N) - \sqrt{R} A(Q) \sqrt{R}$).
 9. **Corollary 3.4 ($\sigma_A(\Gamma(M_2(F)))$), Proposition 3.5 (Weyl's inequality), and Proposition 3.6 bounds (`Spectra_paper_cco.tex:555`, `Spectra_paper_cco.tex:595`, `Spectra_paper_cco.tex:600`)**:
-   - **Corollary 3.4**: Lines 558–560 omit the fiber-size scaling $n$ and the nilpotent diagonal entries $n - 1$ on $M, N$, writing $T + A(H)$ instead of $(n - 1) D_{\mathrm{nilp}} + n A(H)$ (and line 568 writes $0$ on $M, N$). `Papers.arxiv_2312_09934.counterexample_unscaled_quotient_zmod_two` ($\operatorname{tr}(T + A(H)) = 1 \neq 0$) and `Papers.arxiv_2312_09934.counterexample_unscaled_quotient_zmod_three` ($\lambda_{\max}(T + A(H)) \le 8 < 55/4$) refute the unscaled formula, and `Papers.arxiv_2312_09934.charpoly_adjMatrix_noncommZeroDivisorGraph` and `Papers.arxiv_2312_09934.roots_charpoly_adjMatrix_noncommZeroDivisorGraph` prove the exact formula with $(n - 1) D_{\mathrm{nilp}} + n A(H)$, matching Example 2.13 on $\mathbb{Z}_2$ (`Papers.arxiv_2312_09934.charpoly_adjMatrix_noncommZeroDivisorGraph_zmod_two_eq_example`).
+   - **Corollary 3.4**: Lines 558–560 omit the fiber-size scaling $n$ and the nilpotent diagonal entries $n - 1$ on $M, N$, writing $T + A(H)$ instead of $(n - 1) D_{\mathrm{nilp}} + n A(H)$ (and line 568 writes $0$ on $M, N$). `Papers.arxiv_2312_09934.counterexample_unscaled_quotient_zmod_two` ($\operatorname{tr}(T + A(H)) = 1 \neq 0$) and `Papers.arxiv_2312_09934.counterexample_unscaled_quotient_zmod_three` ($\lambda_{\max}(T + A(H)) \le 8 < 55/4$) negate the literal unscaled formula, and `Papers.arxiv_2312_09934.charpoly_adjMatrix_noncommZeroDivisorGraph` and `Papers.arxiv_2312_09934.roots_charpoly_adjMatrix_noncommZeroDivisorGraph` prove the exact formula with $(n - 1) D_{\mathrm{nilp}} + n A(H)$, matching Example 2.13 on $\mathbb{Z}_2$ (`Papers.arxiv_2312_09934.charpoly_adjMatrix_noncommZeroDivisorGraph_zmod_two_eq_example`).
    - **Proposition 3.5 (Weyl's inequality)**: Line 595 misprints the lower index bound as $i \le l + h - n - 1$ (which strengthens the hypothesis rather than refuting the claim); `Papers.arxiv_2312_09934.weyl_eigenvalue_inequality` proves the sharp general form with $i + N \le l + h$.
    - **Proposition 3.6 (Bounds (1)–(10))**: For the loopless adjacency matrix $A(H) = \text{(projLineGraph } F\text{).adjMatrix }\mathbb{R}$ (lines 600–615), bounds `(1)`, `(3)`, `(4)`, `(5)`, `(6)`, `(9)`, `(10)` hold for all finite fields (`section3_mainProp_bound1`, `bound3`, `bound4`, `bound5`, `bound6`, `bound9`, `bound10`), whereas bound `(2)` fails on $\mathbb{Z}_2$ (`Papers.arxiv_2312_09934.counterexample_bound2_zmod_two`, $\alpha_2 < 2$), bound `(7)` fails on $\mathbb{Z}_2$ (`Papers.arxiv_2312_09934.counterexample_bound7_zmod_two`, $\alpha_6 = -\sqrt{2} < -1$), and bound `(8)` fails for every finite field $F$ ($n \ge 1$, proved at $n = 1$ in `Papers.arxiv_2312_09934.counterexample_bound8_zmod_two` and for all $n \ge 2$ in `Papers.arxiv_2312_09934.counterexample_bound8_of_two_le`). Sharp repaired bounds for $T + A(H)$ are proved in `Papers.arxiv_2312_09934.repaired_bound2_diagT_add_adj` ($n \le \alpha_i \le n + 2$), `Papers.arxiv_2312_09934.repaired_bound7_diagT_add_adj` ($-2 \le \alpha_i \le 1$ on $n + 3 + \frac{n(n+1)}{2} \le i \le 2n + 2 + \frac{n(n+1)}{2}$), and `Papers.arxiv_2312_09934.repaired_bound8_diagT_add_adj` ($-2 \le \alpha_i \le -1$ on $2n + 3 + \frac{n(n+1)}{2} \le i \le (n + 2)^2 - n - 1$), and full Weyl bounds for the true Cardoso quotient $(n - 1) D_{\mathrm{nilp}} + n A(H_{\mathrm{loopless}})$ are proved in `Papers.arxiv_2312_09934.cardosoQuotient_weyl_bounds` for all $n \ge 2$. (If $A(H)$ were instead read as the self-looped matrix $A(H) + D_{\mathrm{nilp}}$ of Lemma 2.12, bounds `(1)`–`(10)` would hold, though $T + (A(H) + D_{\mathrm{nilp}})$ still does not match the Cardoso quotient of $\Gamma(M_2(F))$.)
+
+Downstream results not formalized: None — every compiled definition, lemma, proposition,
+theorem, corollary, and example in `Spectra_paper_cco.tex` (`arXiv:2312.09934v1`) has a verified
+Lean 4 counterexample and/or exact repaired theorem in `Papers.arxiv_2312_09934`.
 
 ## Correspondence Table
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas H. Barbara, Ruigang Wang, Ian R.
    Manchester, "Learning Over Contracting and Lipschitz Closed-Loops for Partially-Observed
-   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v1),
+   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v2),
    https://arxiv.org/abs/2304.06193. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,12 +15,12 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
-# Signals, Norms, and Dynamical System Definitions (`arXiv:2304.06193v1`)
+# Signals, Norms, and Dynamical System Definitions (`arXiv:2304.06193v2`)
 
 This module formalizes Section I-D (Notation) and Section I-E (Definitions 1–3) of:
 * Nicholas H. Barbara, Ruigang Wang, and Ian R. Manchester,
   *"Learning Over Contracting and Lipschitz Closed-Loops for Partially-Observed Nonlinear Systems
-  (Extended Version)"*, `arXiv:2304.06193v1` (2023).
+  (Extended Version)"*, `arXiv:2304.06193v2` (2023).
 
 ## Main declarations
 * `Euc`, `Signal`, `vecPair`, `vecFst`, `vecSnd`, `vecTriple`, `vecPairSignal`: Euclidean spaces,

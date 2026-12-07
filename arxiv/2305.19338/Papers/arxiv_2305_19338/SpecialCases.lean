@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,7 +34,7 @@ import Papers.arxiv_2305_19338.TypeIIIKernel
 This module proves the entropy-reduction bridge from strict positivity of `F_{k,m}` on `M_φ`
 (`0 < φ < θ`) to existence of an element with weighted avoidance frequency `≥ θ`, and establishes
 the explicit bounds `0.469` for `(k, m) = (4, 2)` and `0.385` for `(k, m) = (5, 3)`
-(`arXiv:2305.19338v1`, Section 1, lines 226–233, equations `\eqref{km42}` and `\eqref{km53}`).
+(`arXiv:2305.19338v2`, Section 1, lines 226–233, equations `\eqref{km42}` and `\eqref{km53}`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ the explicit bounds `0.469` for `(k, m) = (4, 2)` and `0.385` for `(k, m) = (5, 
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2305.19338v1`, lines 226–233, 246–296): `exists_weightedFreq_ge_of_F_km_pos`,
+* Section 1 (`arXiv:2305.19338v2`, lines 226–233, 246–296): `exists_weightedFreq_ge_of_F_km_pos`,
   `\eqref{km42}` (`km42_fin`, `km42`), and `\eqref{km53}` (`km53_fin`, `km53`).
 
 ## Formalization Notes
@@ -729,7 +729,7 @@ theorem km42_fin {n : ℕ} {ℱ : Finset (Finset (Fin n))}
 
 /-- Special case `\eqref{km42}`: for any finite intersection-closed family `ℱ` of finite sets
 with `|ℱ| ≥ 2`, there exists `i ∈ ⋃_{A ∈ ℱ} A` with `fᵢ(1 / 2) ≥ 0.469`
-(`arXiv:2305.19338v1`, Section 1, lines 226–229). -/
+(`arXiv:2305.19338v2`, Section 1, lines 226–229). -/
 theorem km42 {α : Type*} [DecidableEq α] {ℱ : Finset (Finset α)}
     (hinf : InfClosed (ℱ : Set (Finset α))) (hcard : 2 ≤ ℱ.card) :
     ∃ i ∈ ℱ.biUnion id,
@@ -840,7 +840,7 @@ theorem km53_fin {n : ℕ} {ℱ : Finset (Finset (Fin n))}
 
 /-- Special case `\eqref{km53}`: for any finite intersection-closed family `ℱ` of finite sets
 with `|ℱ| ≥ 2`, there exists `i ∈ ⋃_{A ∈ ℱ} A` with `fᵢ(3 / 5) ≥ 0.385`
-(`arXiv:2305.19338v1`, Section 1, lines 230–233). -/
+(`arXiv:2305.19338v2`, Section 1, lines 230–233). -/
 theorem km53 {α : Type*} [DecidableEq α] {ℱ : Finset (Finset α)}
     (hinf : InfClosed (ℱ : Set (Finset α))) (hcard : 2 ≤ ℱ.card) :
     ∃ i ∈ ℱ.biUnion id,

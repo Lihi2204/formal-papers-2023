@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 Formalization of Sections 7.1 and 7.2.1 of Bravetti, Grillo, Marrero, and Padrón,
 *"Kirillov structures and reduction of Hamiltonian systems by scaling and standard symmetries"*
-(`arXiv:2307.04177v1`).
+(`arXiv:2307.04177v3`).
 
 ## Main contents
 
@@ -36,15 +36,15 @@ Formalization of Sections 7.1 and 7.2.1 of Bravetti, Grillo, Marrero, and Padró
    `mvfderiv_homogeneous_fundamental_apply`, `isCompl_span_fundamental_ker_mvfderiv`,
    `flatScalingConnectionUnits`, `ker_flatScalingConnectionUnits`, `flatScalingConnectionPos`,
    `ker_flatScalingConnectionPos`, `liouvilleOneForm`, `inducedContactForm`,
-   `inducedContactFormUnits`, `mpullback_proj_inducedContactForm` (`\label{psl}`),
+   `inducedContactFormUnits`, `mpullback_proj_inducedContactForm` (Eq. (61)),
    `projectedKerDistribution_eq_kerDistribution_inducedContactForm`,
    `isContactForm_inducedContactForm`, `mfderiv_proj_scalingFunction_eq_reebVectorField`
-   (`\label{pxxp}`), `mfderiv_proj_hamiltonianVectorField_eq_contactHamiltonian`,
-   `inducedContactForm_jacobiBracket_comp_proj` (`\label{braH}`).
+   (Remark 7.1 / Eq. (63)), `mfderiv_proj_hamiltonianVectorField_eq_contactHamiltonian`,
+   `inducedContactForm_jacobiBracket_comp_proj` (Eq. (62)).
 
 ## Formalization notes
 
-- **Section 7.2.1 (`\label{ad}`)**: `\label{ad}` writes `A(Δ(x)) = Δ(F)(x)` (`= F(x)`), whereas a
+- **Section 7.2.1 (Eq. (59))**: Eq. (59) writes `A(Δ(x)) = Δ(F)(x)` (`= F(x)`), whereas a
   principal connection on an `ℝˣ`-bundle takes value `1 ∈ Lie(ℝˣ) = ℝ` on `Δ`;
   `A_x(v) = (F x)⁻¹ * dF_x(v)` satisfies `A(Δ) = 1` and `ker A = ker dF`.
 -/
@@ -186,7 +186,7 @@ structure PrincipalConnection [LieGroup IG ∞ G]
     connForm (g • x) (mfderiv IM IM (fun y : M ↦ g • y) x v) =
       Lie.adjointContinuousLinearMap (I := IG) g (connForm x v)
 
-/-- **General principal reconstruction theorem** (Section 7.1, eqs. `\label{2-2}`–`\label{3-2}`):
+/-- **General principal reconstruction theorem** (Section 7.1, Eqs. (56)–(57)):
 if `φ` is a horizontal lift of an integral curve `γ` of `X_G` (`φ 0 = x₀`, `A(φ'(t)) = 0`) and `g`
 solves `g 0 = 1`, `g'(t) = dL_{g(t)} (A(X(φ t)))`, then `Γ(t) = g(t) • φ(t)` is an integral curve
 of `X` with `Γ 0 = x₀`. -/
@@ -366,7 +366,7 @@ private theorem units_inv_smul_inv (s : ℝˣ) (x : S) :
     mul_inv_rev, mul_smul, inv_smul_smul]
 
 /-- **Global section `σ : C → S` induced by a scaling function** for `ℝˣ`
-(Section 7.2.1, `\label{sigma}`): `σ(q.proj x) = (F x)⁻¹ • x`. -/
+(Section 7.2.1, Eq. (58)): `σ(q.proj x) = (F x)⁻¹ • x`. -/
 def scalingGlobalSectionUnits : C^∞⟮IC, C; IM, S⟯ :=
   (q.existsUnique_contMDiff_comp_proj_eq (units_inv_smul_smooth q hF)
     (units_inv_smul_inv q hF)).choose
@@ -453,7 +453,7 @@ private theorem pos_inv_smul_inv (s : PosRealGroup) (x : S) :
     mul_inv_rev, mul_smul, inv_smul_smul]
 
 /-- **Global section `σ : C → S` induced by a positive scaling function** for `PosRealGroup`
-(Section 7.2.1, `\label{sigma}`). -/
+(Section 7.2.1, Eq. (58)). -/
 def scalingGlobalSectionPos : C^∞⟮IC, C; IM, S⟯ :=
   (q.existsUnique_contMDiff_comp_proj_eq (pos_inv_smul_smooth hF_pos)
     (pos_inv_smul_inv hF_hom hF_pos)).choose
@@ -501,7 +501,7 @@ def scalingTrivializationPos : S ≃ₘ⟮IM, 𝓘(ℝ, ℝ).prod IC⟯ (PosReal
 theorem scalingTrivializationPos_symm_proj (s : PosRealGroup) (x : S) :
     (scalingTrivializationPos q hF_hom hF_pos).symm (s, q.proj x) =
       (s * (⟨F x, hF_pos x⟩ : PosRealGroup)⁻¹) • x := by
-  rw [scalingTrivializationPos_symm_apply, scalingGlobalSectionPos_proj, mul_smul]
+  rw [scalingTrivializationPos_symm_apply, scalingGlobalSectionPos_proj, mul_smul s]
 
 theorem scalingGlobalSectionPos_eq_symm_one (y : C) :
     scalingGlobalSectionPos q hF_hom hF_pos y =
@@ -663,7 +663,7 @@ private lemma connForm_smul_of_hom {S_grp : Type*} [TopologicalSpace S_grp]
   field_simp [hc_ne, hF_ne x]
 
 /-- **Flat principal connection `A_x(v) = (F x)⁻¹ * dF_x(v)`** on an `ℝˣ`-scaling bundle
-(Section 7.2.1, repairing `\label{ad}` and proving `\label{ka}`). -/
+(Section 7.2.1, repairing Eq. (59) and proving Eq. (60)). -/
 def flatScalingConnectionUnits [MulAction ℝˣ S] [ContMDiffSMul 𝓘(ℝ, ℝ) IM ∞ ℝˣ S]
     (q : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) ℝˣ IM S IC C)
     {F : C^∞⟮IM, S; ℝ⟯} (hF : IsScalingFunction q unitsRealCharacter F) :
@@ -691,7 +691,7 @@ theorem flatScalingConnectionUnits_connForm [MulAction ℝˣ S] [ContMDiffSMul �
     (x : S) (v : TangentSpace IM x) :
     ((flatScalingConnectionUnits q hF).connForm x v : ℝ) = (F x)⁻¹ * mvfderiv IM F x v := by rfl
 
-/-- Kernel characterization `\label{ka}`: `ker(A_x) = ker(dF_x)`. -/
+/-- Kernel characterization Eq. (60): `ker(A_x) = ker(dF_x)`. -/
 theorem ker_flatScalingConnectionUnits [MulAction ℝˣ S] [ContMDiffSMul 𝓘(ℝ, ℝ) IM ∞ ℝˣ S]
     (q : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) ℝˣ IM S IC C)
     {F : C^∞⟮IM, S; ℝ⟯} (hF : IsScalingFunction q unitsRealCharacter F) (x : S) :
@@ -702,7 +702,7 @@ theorem ker_flatScalingConnectionUnits [MulAction ℝˣ S] [ContMDiffSMul 𝓘(�
   rw [mul_eq_zero, inv_eq_zero, or_iff_right (hF.apply_ne_zero x)]
 
 /-- **Flat principal connection `A_x(v) = (F x)⁻¹ * dF_x(v)`** on a `PosRealGroup`-scaling bundle
-(Section 7.2.1, repairing `\label{ad}` and proving `\label{ka}`). -/
+(Section 7.2.1, repairing Eq. (59) and proving Eq. (60)). -/
 def flatScalingConnectionPos [MulAction PosRealGroup S] [ContMDiffSMul 𝓘(ℝ, ℝ) IM ∞ PosRealGroup S]
     (q : SmoothPrincipalQuotient 𝓘(ℝ, ℝ) PosRealGroup IM S IC C)
     {F : C^∞⟮IM, S; ℝ⟯} (hF : IsScalingFunction q posRealCharacter F) :
@@ -1354,7 +1354,7 @@ variable [ContMDiffConstSMul IM ∞ ℝˣ S]
   {F : C^∞⟮IM, S; ℝ⟯} (hF : IsScalingFunction q_S unitsRealCharacter F)
 
 include hsig_scale in
-/-- **Pullback identity `p_S^* η = F⁻¹ • λ`** (Section 7.2.1, `\label{psl}`). -/
+/-- **Pullback identity `p_S^* η = F⁻¹ • λ`** (Section 7.2.1, Eq. (61)). -/
 theorem mpullback_proj_inducedContactForm :
     SmoothForm.mpullback q_S.proj q_S.contMDiff_proj (inducedContactFormUnits q_S hF sig) =
       invContMDiffMap F hF.apply_ne_zero •
@@ -1389,7 +1389,7 @@ theorem isContactForm_inducedContactForm [IM.Boundaryless] [FiniteDimensional �
     (units_hΔ_inv (IM := IM)) (units_hΔ_span q_S) (units_hd_hom hF.homogeneous_mem)
 
 include hsig_scale in
-/-- **Reeb projection** (Section 7.2.1, Remark `\label{pxxp}`):
+/-- **Reeb projection** (Section 7.2.1, Remark 7.1 / Eq. (63)):
 for `η = σ^* λ`, `d p_S(X_F^sig x) = ℛ_η (p_S x)`. -/
 theorem mfderiv_proj_scalingFunction_eq_reebVectorField [IM.Boundaryless]
     [FiniteDimensional ℝ EM] [FiniteDimensional ℝ EC] (hsig : sig.IsSymplectic) (x : S) :
@@ -1424,7 +1424,7 @@ theorem mfderiv_proj_hamiltonianVectorField_eq_contactHamiltonian [IM.Boundaryle
     ((SmoothPrincipalQuotient.mem_homogeneousFunctions _ _).mp hH_hom) (units_hd_hom hH_hom) x
 
 include hsig_scale in
-/-- **Contact Jacobi bracket relation** (Section 7.2.1, eq. `\label{braH}`):
+/-- **Contact Jacobi bracket relation** (Section 7.2.1, Eq. (62)):
 `η.jacobiBracket h₁ h₂ (p_S x) = -(F x)⁻¹ * {F (h₁ ∘ p_S), F (h₂ ∘ p_S)}_sig x`. -/
 theorem inducedContactForm_jacobiBracket_comp_proj [IM.Boundaryless]
     [FiniteDimensional ℝ EM] [FiniteDimensional ℝ EC] [T2Space S] (hsig : sig.IsSymplectic)

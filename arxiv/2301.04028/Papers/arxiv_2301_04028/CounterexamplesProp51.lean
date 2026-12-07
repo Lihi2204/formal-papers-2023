@@ -17,7 +17,7 @@ public import PaperLib.NumberTheory.ModularForms.JacobiTheta.AppellLerch
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Formal Disproof of Verbatim Proposition 5.1 `2)(iv)` (`arXiv:2301.04028v1`)
+# Formal Disproof of Verbatim Proposition 5.1 `2)(iv)` (`arXiv:2301.04028v2`)
 
 Proves the rigorous series-bound counterexample strictly under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) to verbatim Proposition 5.1 `2)(iv)`
@@ -520,7 +520,7 @@ theorem appellA11Phi_three_one_ne_one_one :
   refine ⟨h1_re, hdiff_re, fun h ↦ ?_⟩
   linarith only [congrArg Complex.re h, hdiff_re]
 
-/-- **Disproof of verbatim Proposition 5.1 `2)(iv)` (`main.tex:1909–1917`, `arXiv:2301.04028v1`)**:
+/-- **Disproof of verbatim Proposition 5.1 `2)(iv)` (`main.tex:1909–1917`, `arXiv:2301.04028v2`)**:
 at the valid admissible parameters $(M, m, m_2, k_1, k_2) = (2, 3, 0, 1, 0)$ ($\heartsuit =
 \mathrm{IV}$) and $(\tau, z) = (i/4, -i/16) \in \mathcal{S}_{N=4}$, the printed superscript
 $[1, m_2 + 1]$ yields $\Phi^{(A(1|1))[1, 1]}(i/2, i/16, -3i/16, 0) \ne

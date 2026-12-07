@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lidija Stanovnik, Miha Moškon, Miha Mraz,
-   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v1),
+   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v2),
    https://arxiv.org/abs/2307.12593, DOI: https://doi.org/10.1007/s10623-023-01344-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic.IntervalCases
 # Benchmark Examples and Kleene Closures for Non-Overlapping Codes
 
 This module connects Section 2 of Stanovnik, Moškon, and Mraz
-(`arXiv:2307.12593v1`) to the canonical shared non-overlapping code carriers in
+(`arXiv:2307.12593v2`) to the canonical shared non-overlapping code carriers in
 `PaperLib.Combinatorics.Words.NonOverlappingCode`, formalizing Examples 1 and 2 together with
 the Kleene star $L^*$ and Kleene plus $L^+$ closures from Definition 7(iii)–(iv).
 

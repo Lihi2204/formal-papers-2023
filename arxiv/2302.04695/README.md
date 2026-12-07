@@ -1,5 +1,7 @@
 # Spectral extrema of graphs with bounded clique number and matching number (`arXiv:2302.04695v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hongyu Wang, Xinmin Hou, and Yue Ma, *Spectral extrema of graphs with bounded clique number and matching number* (`arXiv:2302.04695v1`).
 
 ## Source & Attribution

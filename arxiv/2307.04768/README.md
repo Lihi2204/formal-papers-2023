@@ -1,5 +1,7 @@
 # A Short Proof of Seymour's 6-Flow Theorem (`arXiv:2307.04768`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Matt DeVos and Kathryn Nurse, *A short proof of Seymour's 6-flow theorem* (`arXiv:2307.04768`, [arXiv:2307.04768](https://arxiv.org/abs/2307.04768)), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Complete, `sorry`-free Lean 4 formalization of Matt DeVos and Kathryn Nurse, *A 
 - **Title**: A Short Proof of Seymour’s 6-Flow Theorem
 - **Authors**: Matt DeVos, Kathryn Nurse
 - **Copyright**: Copyright © 2023–2025 Matt DeVos and Kathryn Nurse (retained by the authors under the Creative Commons Attribution 4.0 International license)
-- **Source**: [https://arxiv.org/abs/2307.04768](https://arxiv.org/abs/2307.04768) (`arXiv:2307.04768`; published in *The Electronic Journal of Combinatorics*, 2025-10-17, DOI: [https://doi.org/10.37236/14483](https://doi.org/10.37236/14483))
+- **Source**: [https://arxiv.org/abs/2307.04768](https://arxiv.org/abs/2307.04768) (`arXiv:2307.04768v1`; published in *The Electronic Journal of Combinatorics*, 2025-10-17, DOI: [https://doi.org/10.37236/14483](https://doi.org/10.37236/14483))
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source material and adapted formalization are provided without warranties of any kind (see Section 5 of the CC BY 4.0 license at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2307_04768/`, `Papers/arxiv_2307_04768.lean`, and `README.md` are an AI-generated Lean 4 formalization adapted from the original preprint listed above. Mathematical definitions, statements, and proofs were translated and formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.

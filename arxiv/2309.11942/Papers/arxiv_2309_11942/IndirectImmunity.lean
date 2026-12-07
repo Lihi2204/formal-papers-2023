@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose M. Peña, "On the Probability of
-   Immunity", arXiv:2309.11942 (v1), https://arxiv.org/abs/2309.11942v1. Original paper copyright
+   Immunity", arXiv:2309.11942 (v2), https://arxiv.org/abs/2309.11942v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the indirect benefit/harm conditions and $\epsilon$-bounds (Section 3,
 `main.tex:299-317`), Section 5 `p(harm)` extension (`main.tex:461`), and a 16-point joint
-non-vacuity witness for Jose M. Peña, *On the Probability of Immunity* (`arXiv:2309.11942v1`),
+non-vacuity witness for Jose M. Peña, *On the Probability of Immunity* (`arXiv:2309.11942v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -45,7 +45,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2309.11942v1`, Sections 3 and 5).
+Source: `main.tex` (`arXiv:2309.11942v2`, Sections 3 and 5).
 
 - Indirect benefit/harm and conditions (`main.tex:299-317`):
   `indirectBenefit_eq_frontdoor_of_nonImmunity`,

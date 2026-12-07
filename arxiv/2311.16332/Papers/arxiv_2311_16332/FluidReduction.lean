@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2311_16332.Defs
 
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -26,10 +28,11 @@ Formalization of Sections 5–6 of Dolgov–Kalise–Saluzzi (`arXiv:2311.16332`
    `frontier nsDomain` partition, zero-mean inflow expectation, Stokes lifting superposition and
    `nsInflow` specialization, `(μ̃, u)`-separated semidiscrete splitting, Galerkin ROM projection
    (and pressure elimination under `data.D * U_l = 0`), and SDRE semilinear reduction.
-3. **Vorticity cost splitting & reduced cross-term LQR feedback**: Erratum #3 counterexample
-   refuting `disc_cost_NS` (`main_arxiv.tex:1073–1075`), complete 6-term full/reduced cost
-   splittings, finite-horizon cross-term LQR optimality via `Matrix.IsCrossCARE`, and `Fin 2`
-   witnesses for the factor-of-`2` discrepancy in `control_lqr` (`L1209`).
+3. **Vorticity cost splitting & reduced cross-term LQR feedback**: counterexample refuting
+   `disc_cost_NS` (`main_arxiv.tex:1073–1075`), complete 6-term full/reduced cost splittings,
+   finite-horizon and infinite-horizon cross-term LQR optimality via `Matrix.IsCrossCARE` /
+   `Matrix.IsStabilizingCrossCARE`, and `Fin 2` witnesses for the factor-of-`2` discrepancy in
+   `control_lqr` (`L1209`).
 
 ## Main declarations
 
@@ -47,12 +50,13 @@ Formalization of Sections 5–6 of Dolgov–Kalise–Saluzzi (`arXiv:2311.16332`
   `TaylorHoodNSData.posDef_R_eff`, `errata_ns_cost_expansion_disproof`,
   `ns_fullStageCost_complete_splitting`, `ns_fullStageCost_reduced_splitting`,
   `ns_reduced_lqr_crossCARE_completion`, `ns_reduced_lqr_crossCARE_optimal`,
+  `ns_reduced_lqr_crossCARE_infiniteHorizon_closedLoop`,
+  `ns_reduced_lqr_crossCARE_infiniteHorizon_optimal`,
   `errata_ns_lqr_cross_factor_witness`, `errata_ns_lqr_cross_factor_ns_witness`.
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2311.16332`), Sects. 5–6:
-`\label{fig:square}`, `\label{control_lqr}`.
+Corresponds to `main_arxiv.tex` (`arXiv:2311.16332`), Sects. 5–6: `fig:square`, `control_lqr`.
 
 ## Formalization Notes
 
@@ -473,23 +477,23 @@ private lemma map_mulVec_sum {d_v n : ℕ} (L : (Fin d_v → ℝ) →ₗ[ℝ] Ma
 `f(μ̃) - B(μ̃) u - F_{uu}(u ⊗ u)` (eqs. `semiDiscreteNS`, L1049 and `eq:NS-mu-u`, L1066–1068). -/
 theorem ns_f0_lift_eq {d_v d_p M : ℕ} (data : TaylorHoodNSData d_v d_p M)
     (μ_tilde : Fin (M + 1) → ℝ) (u : Fin 2 → ℝ) :
-    data.f0_lift μ_tilde u = data.f_mu μ_tilde - data.B_mu μ_tilde *ᵥ u - data.F_uu_apply u := by
+    data.f0Lift μ_tilde u = data.fMu μ_tilde - data.BMu μ_tilde *ᵥ u - data.FUuApply u := by
   rw [data.f0_lift_def, data.f_mu_def, data.B_mu_def, data.F_uu_apply_def]
   dsimp only
-  have hA : data.A *ᵥ stokesLift data.Y_tilde data.U_ctrl μ_tilde u =
-      data.A *ᵥ (data.Y_tilde *ᵥ μ_tilde) + (data.A * data.U_ctrl) *ᵥ u := by
+  have hA : data.A *ᵥ stokesLift data.YTilde data.UCtrl μ_tilde u =
+      data.A *ᵥ (data.YTilde *ᵥ μ_tilde) + (data.A * data.UCtrl) *ᵥ u := by
     rw [stokesLift_def, Matrix.mulVec_add, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-  have hFY : data.F (data.Y_tilde *ᵥ μ_tilde) *ᵥ (data.Y_tilde *ᵥ μ_tilde) =
-      ∑ j : Fin (M + 1), μ_tilde j • (data.F (data.Y_tildeᵀ j) *ᵥ (data.Y_tilde *ᵥ μ_tilde)) := by
+  have hFY : data.F (data.YTilde *ᵥ μ_tilde) *ᵥ (data.YTilde *ᵥ μ_tilde) =
+      ∑ j : Fin (M + 1), μ_tilde j • (data.F (data.YTildeᵀ j) *ᵥ (data.YTilde *ᵥ μ_tilde)) := by
     rw [map_mulVec_sum, sum_smul_mulVec]
   have hFYU : (Matrix.of fun i k ↦ ∑ j : Fin (M + 1), μ_tilde j *
-        ((data.F (data.Y_tildeᵀ j) *ᵥ data.U_ctrlᵀ k +
-          data.F (data.U_ctrlᵀ k) *ᵥ data.Y_tildeᵀ j) i)) *ᵥ u =
-      data.F (data.Y_tilde *ᵥ μ_tilde) *ᵥ (data.U_ctrl *ᵥ u) +
-        data.F (data.U_ctrl *ᵥ u) *ᵥ (data.Y_tilde *ᵥ μ_tilde) := by
-    rw [map_mulVec_sum data.F data.Y_tilde, map_mulVec_sum data.F data.U_ctrl,
+        ((data.F (data.YTildeᵀ j) *ᵥ data.UCtrlᵀ k +
+          data.F (data.UCtrlᵀ k) *ᵥ data.YTildeᵀ j) i)) *ᵥ u =
+      data.F (data.YTilde *ᵥ μ_tilde) *ᵥ (data.UCtrl *ᵥ u) +
+        data.F (data.UCtrl *ᵥ u) *ᵥ (data.YTilde *ᵥ μ_tilde) := by
+    rw [map_mulVec_sum data.F data.YTilde, map_mulVec_sum data.F data.UCtrl,
       sum_smul_mulVec, sum_smul_mulVec,
-      mulVec_eq_sum_transpose data.U_ctrl u, mulVec_eq_sum_transpose data.Y_tilde μ_tilde]
+      mulVec_eq_sum_transpose data.UCtrl u, mulVec_eq_sum_transpose data.YTilde μ_tilde]
     simp_rw [Matrix.mulVec_sum, Matrix.mulVec_smul]
     ext i
     simp only [Pi.add_apply, Matrix.mulVec, dotProduct, Matrix.of_apply, Finset.sum_apply,
@@ -501,17 +505,17 @@ theorem ns_f0_lift_eq {d_v d_p M : ℕ} (data : TaylorHoodNSData d_v d_p M)
         Finset.sum_congr rfl fun r _ ↦ by ring
     · exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun j _ ↦
         Finset.sum_congr rfl fun r _ ↦ by ring
-  have hFUU : data.F (data.U_ctrl *ᵥ u) *ᵥ (data.U_ctrl *ᵥ u) =
-      ∑ j : Fin 2, ∑ k : Fin 2, (u j * u k) • (data.F (data.U_ctrlᵀ j) *ᵥ data.U_ctrlᵀ k) := by
-    rw [map_mulVec_sum data.F data.U_ctrl u, sum_smul_mulVec]
-    conv_lhs => rw [mulVec_eq_sum_transpose data.U_ctrl u]
+  have hFUU : data.F (data.UCtrl *ᵥ u) *ᵥ (data.UCtrl *ᵥ u) =
+      ∑ j : Fin 2, ∑ k : Fin 2, (u j * u k) • (data.F (data.UCtrlᵀ j) *ᵥ data.UCtrlᵀ k) := by
+    rw [map_mulVec_sum data.F data.UCtrl u, sum_smul_mulVec]
+    conv_lhs => rw [mulVec_eq_sum_transpose data.UCtrl u]
     simp_rw [Matrix.mulVec_sum, Matrix.mulVec_smul, Finset.smul_sum, smul_smul]
-  have hFtot : data.F (stokesLift data.Y_tilde data.U_ctrl μ_tilde u) *ᵥ
-        stokesLift data.Y_tilde data.U_ctrl μ_tilde u =
-      data.F (data.Y_tilde *ᵥ μ_tilde) *ᵥ (data.Y_tilde *ᵥ μ_tilde) +
-        (data.F (data.Y_tilde *ᵥ μ_tilde) *ᵥ (data.U_ctrl *ᵥ u) +
-          data.F (data.U_ctrl *ᵥ u) *ᵥ (data.Y_tilde *ᵥ μ_tilde)) +
-        data.F (data.U_ctrl *ᵥ u) *ᵥ (data.U_ctrl *ᵥ u) := by
+  have hFtot : data.F (stokesLift data.YTilde data.UCtrl μ_tilde u) *ᵥ
+        stokesLift data.YTilde data.UCtrl μ_tilde u =
+      data.F (data.YTilde *ᵥ μ_tilde) *ᵥ (data.YTilde *ᵥ μ_tilde) +
+        (data.F (data.YTilde *ᵥ μ_tilde) *ᵥ (data.UCtrl *ᵥ u) +
+          data.F (data.UCtrl *ᵥ u) *ᵥ (data.YTilde *ᵥ μ_tilde)) +
+        data.F (data.UCtrl *ᵥ u) *ᵥ (data.UCtrl *ᵥ u) := by
     rw [stokesLift_def, map_add, Matrix.add_mulVec, Matrix.mulVec_add, Matrix.mulVec_add]
     abel
   rw [hA, hFtot, hFY, ← hFYU, hFUU, Matrix.add_mulVec]
@@ -522,50 +526,50 @@ theorem ns_f0_lift_eq {d_v d_p M : ℕ} (data : TaylorHoodNSData d_v d_p M)
 theorem ns_lifting_split_semidiscrete_equiv {d_v d_p M : ℕ}
     (data : TaylorHoodNSData d_v d_p M) (y_ : Fin d_v → ℝ)
     (μ_tilde : Fin (M + 1) → ℝ) (u : Fin 2 → ℝ) :
-    let y_tilde := stokesLift data.Y_tilde data.U_ctrl μ_tilde u
+    let y_tilde := stokesLift data.YTilde data.UCtrl μ_tilde u
     data.A *ᵥ y_ + (data.F y_tilde + data.Fstar y_tilde) *ᵥ y_ + data.F y_ *ᵥ y_ -
         (-(data.A *ᵥ y_tilde) - data.F y_tilde *ᵥ y_tilde) =
-      data.A *ᵥ y_ + data.C_mu μ_tilde *ᵥ y_ + data.F_yu_apply y_ u + data.F y_ *ᵥ y_ -
-        (data.f_mu μ_tilde - data.B_mu μ_tilde *ᵥ u - data.F_uu_apply u) := by
+      data.A *ᵥ y_ + data.CMu μ_tilde *ᵥ y_ + data.FYuApply y_ u + data.F y_ *ᵥ y_ -
+        (data.fMu μ_tilde - data.BMu μ_tilde *ᵥ u - data.FUuApply u) := by
   intro y_tilde
   have hlin : (data.F y_tilde + data.Fstar y_tilde) *ᵥ y_ =
-      data.C_mu μ_tilde *ᵥ y_ + data.F_yu_apply y_ u := by
+      data.CMu μ_tilde *ᵥ y_ + data.FYuApply y_ u := by
     rw [data.C_mu_def, data.F_yu_apply_def]
     dsimp only [y_tilde]
     rw [stokesLift_def, map_add, map_add, map_mulVec_sum data.F, map_mulVec_sum data.F,
       map_mulVec_sum data.Fstar, map_mulVec_sum data.Fstar]
-    have hsplit : (∑ j : Fin (M + 1), μ_tilde j • data.F (data.Y_tildeᵀ j) +
-          ∑ k : Fin 2, u k • data.F (data.U_ctrlᵀ k)) +
-        (∑ j : Fin (M + 1), μ_tilde j • data.Fstar (data.Y_tildeᵀ j) +
-          ∑ k : Fin 2, u k • data.Fstar (data.U_ctrlᵀ k)) =
-        (∑ j : Fin (M + 1), μ_tilde j • (data.F (data.Y_tildeᵀ j) + data.Fstar (data.Y_tildeᵀ j))) +
-          ∑ k : Fin 2, u k • (data.F (data.U_ctrlᵀ k) + data.Fstar (data.U_ctrlᵀ k)) := by
+    have hsplit : (∑ j : Fin (M + 1), μ_tilde j • data.F (data.YTildeᵀ j) +
+          ∑ k : Fin 2, u k • data.F (data.UCtrlᵀ k)) +
+        (∑ j : Fin (M + 1), μ_tilde j • data.Fstar (data.YTildeᵀ j) +
+          ∑ k : Fin 2, u k • data.Fstar (data.UCtrlᵀ k)) =
+        (∑ j : Fin (M + 1), μ_tilde j • (data.F (data.YTildeᵀ j) + data.Fstar (data.YTildeᵀ j))) +
+          ∑ k : Fin 2, u k • (data.F (data.UCtrlᵀ k) + data.Fstar (data.UCtrlᵀ k)) := by
       simp_rw [smul_add, Finset.sum_add_distrib]; abel
     rw [hsplit, Matrix.add_mulVec, sum_smul_mulVec, sum_smul_mulVec]
   have hf0 : -(data.A *ᵥ y_tilde) - data.F y_tilde *ᵥ y_tilde =
-      data.f_mu μ_tilde - data.B_mu μ_tilde *ᵥ u - data.F_uu_apply u := by
+      data.fMu μ_tilde - data.BMu μ_tilde *ᵥ u - data.FUuApply u := by
     rw [← data.f0_lift_def, ns_f0_lift_eq]
   rw [hlin, hf0]
   abel
 
 /-- Galerkin projection of eq. `eq:NS-mu-u` at `y_ = U_l *ᵥ y_l` by `U_lᵀ *ᵥ ·` yields exact
-equality with the reduced-order operators `E_red, A_red, C_red, F_yu_red_apply, F_red, f_red,
-B_red, F_uu_red_apply` of eq. `red_semiDiscreteNS` (L1099–1115). -/
+equality with the reduced-order operators `ERed, ARed, CRed, FYuRedApply, FRed, fRed,
+BRed, FUuRedApply` of eq. `red_semiDiscreteNS` (L1099–1115). -/
 theorem ns_galerkin_rom_equiv {d_v d_p l M : ℕ} (data : TaylorHoodNSData d_v d_p M)
     (U_l : Matrix (Fin d_v) (Fin l) ℝ) (y_l_dot y_l : Fin l → ℝ)
     (μ_tilde : Fin (M + 1) → ℝ) (u : Fin 2 → ℝ) :
     U_lᵀ *ᵥ (data.E *ᵥ (U_l *ᵥ y_l_dot) + data.A *ᵥ (U_l *ᵥ y_l) +
-        data.C_mu μ_tilde *ᵥ (U_l *ᵥ y_l) + data.F_yu_apply (U_l *ᵥ y_l) u +
+        data.CMu μ_tilde *ᵥ (U_l *ᵥ y_l) + data.FYuApply (U_l *ᵥ y_l) u +
         data.F (U_l *ᵥ y_l) *ᵥ (U_l *ᵥ y_l)) =
-      data.E_red U_l *ᵥ y_l_dot + data.A_red U_l *ᵥ y_l + data.C_red U_l μ_tilde *ᵥ y_l +
-        data.F_yu_red_apply U_l y_l u + data.F_red U_l y_l *ᵥ y_l ∧
-    U_lᵀ *ᵥ (data.f_mu μ_tilde - data.B_mu μ_tilde *ᵥ u - data.F_uu_apply u) =
-      data.f_red U_l μ_tilde - data.B_red U_l μ_tilde *ᵥ u - data.F_uu_red_apply U_l u := by
+      data.ERed U_l *ᵥ y_l_dot + data.ARed U_l *ᵥ y_l + data.CRed U_l μ_tilde *ᵥ y_l +
+        data.FYuRedApply U_l y_l u + data.FRed U_l y_l *ᵥ y_l ∧
+    U_lᵀ *ᵥ (data.fMu μ_tilde - data.BMu μ_tilde *ᵥ u - data.FUuApply u) =
+      data.fRed U_l μ_tilde - data.BRed U_l μ_tilde *ᵥ u - data.FUuRedApply U_l u := by
   refine ⟨?_, ?_⟩
-  · have hFyu : U_lᵀ *ᵥ data.F_yu_apply (U_l *ᵥ y_l) u = data.F_yu_red_apply U_l y_l u := by
+  · have hFyu : U_lᵀ *ᵥ data.FYuApply (U_l *ᵥ y_l) u = data.FYuRedApply U_l y_l u := by
       rw [data.F_yu_apply_def, data.F_yu_red_apply_def, Matrix.mulVec_sum]
       simp_rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, Matrix.mul_assoc]
-    have hFnl : U_lᵀ *ᵥ (data.F (U_l *ᵥ y_l) *ᵥ (U_l *ᵥ y_l)) = data.F_red U_l y_l *ᵥ y_l := by
+    have hFnl : U_lᵀ *ᵥ (data.F (U_l *ᵥ y_l) *ᵥ (U_l *ᵥ y_l)) = data.FRed U_l y_l *ᵥ y_l := by
       rw [map_mulVec_sum data.F U_l y_l, sum_smul_mulVec, Matrix.mulVec_sum, data.F_red_def,
         sum_smul_mulVec]
       refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -584,12 +588,12 @@ theorem ns_galerkin_rom_dae_of_divFree {d_v d_p l M : ℕ}
     (hdiv : data.D * U_l = 0) (y_l_dot y_l : Fin l → ℝ) (p : Fin d_p → ℝ)
     (μ_tilde : Fin (M + 1) → ℝ) (u : Fin 2 → ℝ)
     (hdae : data.E *ᵥ (U_l *ᵥ y_l_dot) + data.A *ᵥ (U_l *ᵥ y_l) +
-        data.C_mu μ_tilde *ᵥ (U_l *ᵥ y_l) + data.F_yu_apply (U_l *ᵥ y_l) u +
+        data.CMu μ_tilde *ᵥ (U_l *ᵥ y_l) + data.FYuApply (U_l *ᵥ y_l) u +
         data.F (U_l *ᵥ y_l) *ᵥ (U_l *ᵥ y_l) + data.Dᵀ *ᵥ p =
-      data.f_mu μ_tilde - data.B_mu μ_tilde *ᵥ u - data.F_uu_apply u) :
-    data.E_red U_l *ᵥ y_l_dot + data.A_red U_l *ᵥ y_l + data.C_red U_l μ_tilde *ᵥ y_l +
-        data.F_yu_red_apply U_l y_l u + data.F_red U_l y_l *ᵥ y_l =
-      data.f_red U_l μ_tilde - data.B_red U_l μ_tilde *ᵥ u - data.F_uu_red_apply U_l u ∧
+      data.fMu μ_tilde - data.BMu μ_tilde *ᵥ u - data.FUuApply u) :
+    data.ERed U_l *ᵥ y_l_dot + data.ARed U_l *ᵥ y_l + data.CRed U_l μ_tilde *ᵥ y_l +
+        data.FYuRedApply U_l y_l u + data.FRed U_l y_l *ᵥ y_l =
+      data.fRed U_l μ_tilde - data.BRed U_l μ_tilde *ᵥ u - data.FUuRedApply U_l u ∧
       data.D *ᵥ (U_l *ᵥ y_l) = 0 := by
   have hp : U_lᵀ *ᵥ (data.Dᵀ *ᵥ p) = 0 := by
     rw [Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hdiv, Matrix.transpose_zero,
@@ -600,53 +604,53 @@ theorem ns_galerkin_rom_dae_of_divFree {d_v d_p l M : ℕ}
   exact ⟨hproj, by rw [Matrix.mulVec_mulVec, hdiv, Matrix.zero_mulVec]⟩
 
 /-- Algebraic identity equating `-(E^ℓ)⁻¹ (A^ℓ y^ℓ + C^ℓ(μ̃) y^ℓ + F^ℓ(y^ℓ) y^ℓ +
-F_{yu}^ℓ(y^ℓ ⊗ u) + B^ℓ(μ̃) u)` to `sdreA_red *ᵥ y_l + sdreB_red *ᵥ u` (eq. `eq_NS_sdre`). -/
+F_{yu}^ℓ(y^ℓ ⊗ u) + B^ℓ(μ̃) u)` to `sdreARed *ᵥ y_l + sdreBRed *ᵥ u` (eq. `eq_NS_sdre`). -/
 theorem ns_sdre_rhs_eq {d_v d_p l M : ℕ} (data : TaylorHoodNSData d_v d_p M)
     (U_l : Matrix (Fin d_v) (Fin l) ℝ) (μ_tilde : Fin (M + 1) → ℝ)
     (y_l : Fin l → ℝ) (u : Fin 2 → ℝ) :
-    -(data.E_red U_l)⁻¹ *ᵥ (data.A_red U_l *ᵥ y_l + data.C_red U_l μ_tilde *ᵥ y_l +
-        data.F_red U_l y_l *ᵥ y_l + data.F_yu_red_apply U_l y_l u +
-        data.B_red U_l μ_tilde *ᵥ u) =
-      data.sdreA_red U_l μ_tilde y_l *ᵥ y_l + data.sdreB_red U_l μ_tilde y_l *ᵥ u := by
+    -(data.ERed U_l)⁻¹ *ᵥ (data.ARed U_l *ᵥ y_l + data.CRed U_l μ_tilde *ᵥ y_l +
+        data.FRed U_l y_l *ᵥ y_l + data.FYuRedApply U_l y_l u +
+        data.BRed U_l μ_tilde *ᵥ u) =
+      data.sdreARed U_l μ_tilde y_l *ᵥ y_l + data.sdreBRed U_l μ_tilde y_l *ᵥ u := by
   have hFyu_mat : (Matrix.of fun i k ↦
-        ((U_lᵀ * (data.F (data.U_ctrlᵀ k) + data.Fstar (data.U_ctrlᵀ k)) * U_l) *ᵥ y_l) i) *ᵥ u =
-      data.F_yu_red_apply U_l y_l u := by
+        ((U_lᵀ * (data.F (data.UCtrlᵀ k) + data.Fstar (data.UCtrlᵀ k)) * U_l) *ᵥ y_l) i) *ᵥ u =
+      data.FYuRedApply U_l y_l u := by
     rw [data.F_yu_red_apply_def]
     ext i
     simp only [Matrix.mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     exact Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
   rw [data.sdreA_red_def, data.sdreB_red_def, Matrix.neg_mul, Matrix.neg_mul,
     Matrix.neg_mulVec, Matrix.neg_mulVec, Matrix.neg_mulVec]
-  rw [← Matrix.mulVec_mulVec y_l (data.E_red U_l)⁻¹, ← Matrix.mulVec_mulVec u (data.E_red U_l)⁻¹]
+  rw [← Matrix.mulVec_mulVec y_l (data.ERed U_l)⁻¹, ← Matrix.mulVec_mulVec u (data.ERed U_l)⁻¹]
   rw [Matrix.add_mulVec, Matrix.add_mulVec, Matrix.add_mulVec, hFyu_mat, ← neg_add,
     ← Matrix.mulVec_add]
   congr 2; abel
 
 /-- Equivalence between the reduced ODE eq. `red_semiDiscreteNS` (after omitting `f_red` and
-`F_uu_red`) and the SDRE semilinear system `y_l_dot = sdreA_red y_l + sdreB_red u` (eq.
-`eq_NS_sdre`, L1193–1203) when `IsUnit (data.E_red U_l).det`. -/
+`F_uu_red`) and the SDRE semilinear system `y_l_dot = sdreARed y_l + sdreBRed u` (eq.
+`eq_NS_sdre`, L1193–1203) when `IsUnit (data.ERed U_l).det`. -/
 theorem ns_sdre_omitting_quadratic_equiv {d_v d_p l M : ℕ}
     (data : TaylorHoodNSData d_v d_p M) (U_l : Matrix (Fin d_v) (Fin l) ℝ)
-    (hE : IsUnit (data.E_red U_l).det) (y_l_dot y_l : Fin l → ℝ)
+    (hE : IsUnit (data.ERed U_l).det) (y_l_dot y_l : Fin l → ℝ)
     (μ_tilde : Fin (M + 1) → ℝ) (u : Fin 2 → ℝ) :
-    data.E_red U_l *ᵥ y_l_dot + data.A_red U_l *ᵥ y_l + data.C_red U_l μ_tilde *ᵥ y_l +
-        data.F_yu_red_apply U_l y_l u + data.F_red U_l y_l *ᵥ y_l =
-      -(data.B_red U_l μ_tilde *ᵥ u) ↔
-      y_l_dot = data.sdreA_red U_l μ_tilde y_l *ᵥ y_l + data.sdreB_red U_l μ_tilde y_l *ᵥ u := by
+    data.ERed U_l *ᵥ y_l_dot + data.ARed U_l *ᵥ y_l + data.CRed U_l μ_tilde *ᵥ y_l +
+        data.FYuRedApply U_l y_l u + data.FRed U_l y_l *ᵥ y_l =
+      -(data.BRed U_l μ_tilde *ᵥ u) ↔
+      y_l_dot = data.sdreARed U_l μ_tilde y_l *ᵥ y_l + data.sdreBRed U_l μ_tilde y_l *ᵥ u := by
   rw [← ns_sdre_rhs_eq]
   constructor
   · intro h
     rw [← sub_eq_zero, sub_neg_eq_add] at h
-    have hneg : data.E_red U_l *ᵥ y_l_dot = -(data.A_red U_l *ᵥ y_l +
-        data.C_red U_l μ_tilde *ᵥ y_l + data.F_red U_l y_l *ᵥ y_l +
-        data.F_yu_red_apply U_l y_l u + data.B_red U_l μ_tilde *ᵥ u) := by
+    have hneg : data.ERed U_l *ᵥ y_l_dot = -(data.ARed U_l *ᵥ y_l +
+        data.CRed U_l μ_tilde *ᵥ y_l + data.FRed U_l y_l *ᵥ y_l +
+        data.FYuRedApply U_l y_l u + data.BRed U_l μ_tilde *ᵥ u) := by
       rw [eq_neg_iff_add_eq_zero, ← h]; abel
-    have hmul := congrArg ((data.E_red U_l)⁻¹ *ᵥ ·) hneg
+    have hmul := congrArg ((data.ERed U_l)⁻¹ *ᵥ ·) hneg
     rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hE, Matrix.one_mulVec,
       Matrix.mulVec_neg, ← Matrix.neg_mulVec] at hmul
     exact hmul
   · intro h
-    have hmul := congrArg (data.E_red U_l *ᵥ ·) h
+    have hmul := congrArg (data.ERed U_l *ᵥ ·) h
     rw [Matrix.neg_mulVec, Matrix.mulVec_neg, Matrix.mulVec_mulVec,
       Matrix.mul_nonsing_inv _ hE, Matrix.one_mulVec] at hmul
     have h0 := eq_neg_iff_add_eq_zero.mp hmul
@@ -661,22 +665,22 @@ section VorticityAndLQR
 
 /-- Symmetry of the discrete vorticity matrix `D_vort = (D₂ - D₁)ᵀ * (D₂ - D₁)`. -/
 theorem TaylorHoodNSData.isSymm_D_vort {d_v d_p M : ℕ}
-    (data : TaylorHoodNSData d_v d_p M) : data.D_vort.IsSymm := by
+    (data : TaylorHoodNSData d_v d_p M) : data.DVort.IsSymm := by
   rw [data.D_vort_def, Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_transpose]
 
 /-- Positive semidefiniteness of the discrete vorticity matrix `D_vort`. -/
 theorem TaylorHoodNSData.posSemidef_D_vort {d_v d_p M : ℕ}
-    (data : TaylorHoodNSData d_v d_p M) : data.D_vort.PosSemidef := by
+    (data : TaylorHoodNSData d_v d_p M) : data.DVort.PosSemidef := by
   rw [data.D_vort_def, ← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact Matrix.posSemidef_conjTranspose_mul_self _
 
 /-- Positive definiteness of the effective control weight `R_eff = δ I₂ + Uᵀ D_vort U` whenever
 `0 < data.δ`. -/
 theorem TaylorHoodNSData.posDef_R_eff {d_v d_p M : ℕ}
-    (data : TaylorHoodNSData d_v d_p M) (hδ : 0 < data.δ) : data.R_eff.PosDef := by
+    (data : TaylorHoodNSData d_v d_p M) (hδ : 0 < data.δ) : data.REff.PosDef := by
   rw [data.R_eff_def]
   have h1 : (data.δ • (1 : Matrix (Fin 2) (Fin 2) ℝ)).PosDef := Matrix.PosDef.one.smul hδ
-  have h2 : (data.U_ctrlᵀ * data.D_vort * data.U_ctrl).PosSemidef := by
+  have h2 : (data.UCtrlᵀ * data.DVort * data.UCtrl).PosSemidef := by
     rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
     exact data.posSemidef_D_vort.conjTranspose_mul_mul_same _
   exact h1.add_posSemidef h2
@@ -699,33 +703,33 @@ Stokes lifting `y = y_ + Ỹ μ̃ + U u`, retaining both `μ̃ᵀ Ỹᵀ D_vort 
 theorem ns_fullStageCost_complete_splitting {d_v d_p M : ℕ}
     (data : TaylorHoodNSData d_v d_p M) (y_ : Fin d_v → ℝ)
     (μ_tilde : Fin (M + 1) → ℝ) (u : Fin 2 → ℝ) :
-    data.fullStageCost (y_ + stokesLift data.Y_tilde data.U_ctrl μ_tilde u) u =
-      y_ ⬝ᵥ (data.D_vort *ᵥ y_) + u ⬝ᵥ (data.R_eff *ᵥ u) +
-        2 * (μ_tilde ⬝ᵥ ((data.Y_tildeᵀ * data.D_vort) *ᵥ y_)) +
-        2 * (u ⬝ᵥ ((data.U_ctrlᵀ * data.D_vort) *ᵥ y_)) +
-        μ_tilde ⬝ᵥ ((data.Y_tildeᵀ * data.D_vort * data.Y_tilde) *ᵥ μ_tilde) +
-        2 * (μ_tilde ⬝ᵥ ((data.Y_tildeᵀ * data.D_vort * data.U_ctrl) *ᵥ u)) := by
+    data.fullStageCost (y_ + stokesLift data.YTilde data.UCtrl μ_tilde u) u =
+      y_ ⬝ᵥ (data.DVort *ᵥ y_) + u ⬝ᵥ (data.REff *ᵥ u) +
+        2 * (μ_tilde ⬝ᵥ ((data.YTildeᵀ * data.DVort) *ᵥ y_)) +
+        2 * (u ⬝ᵥ ((data.UCtrlᵀ * data.DVort) *ᵥ y_)) +
+        μ_tilde ⬝ᵥ ((data.YTildeᵀ * data.DVort * data.YTilde) *ᵥ μ_tilde) +
+        2 * (μ_tilde ⬝ᵥ ((data.YTildeᵀ * data.DVort * data.UCtrl) *ᵥ u)) := by
   have hsymm := data.isSymm_D_vort
-  set y_mu := data.Y_tilde *ᵥ μ_tilde
-  set y_u := data.U_ctrl *ᵥ u
-  have hReff : u ⬝ᵥ (data.R_eff *ᵥ u) = data.δ * (u ⬝ᵥ u) + y_u ⬝ᵥ (data.D_vort *ᵥ y_u) := by
+  set y_mu := data.YTilde *ᵥ μ_tilde
+  set y_u := data.UCtrl *ᵥ u
+  have hReff : u ⬝ᵥ (data.REff *ᵥ u) = data.δ * (u ⬝ᵥ u) + y_u ⬝ᵥ (data.DVort *ᵥ y_u) := by
     rw [data.R_eff_def, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_add,
       dotProduct_smul, smul_eq_mul, Matrix.mul_assoc, ← Matrix.mulVec_mulVec,
       dotProduct_transpose_mulVec, ← Matrix.mulVec_mulVec]
-  have h1 : μ_tilde ⬝ᵥ ((data.Y_tildeᵀ * data.D_vort) *ᵥ y_) = y_mu ⬝ᵥ (data.D_vort *ᵥ y_) := by
+  have h1 : μ_tilde ⬝ᵥ ((data.YTildeᵀ * data.DVort) *ᵥ y_) = y_mu ⬝ᵥ (data.DVort *ᵥ y_) := by
     rw [← Matrix.mulVec_mulVec, dotProduct_transpose_mulVec]
-  have h2 : u ⬝ᵥ ((data.U_ctrlᵀ * data.D_vort) *ᵥ y_) = y_u ⬝ᵥ (data.D_vort *ᵥ y_) := by
+  have h2 : u ⬝ᵥ ((data.UCtrlᵀ * data.DVort) *ᵥ y_) = y_u ⬝ᵥ (data.DVort *ᵥ y_) := by
     rw [← Matrix.mulVec_mulVec, dotProduct_transpose_mulVec]
-  have h3 : μ_tilde ⬝ᵥ ((data.Y_tildeᵀ * data.D_vort * data.Y_tilde) *ᵥ μ_tilde) =
-      y_mu ⬝ᵥ (data.D_vort *ᵥ y_mu) := by
+  have h3 : μ_tilde ⬝ᵥ ((data.YTildeᵀ * data.DVort * data.YTilde) *ᵥ μ_tilde) =
+      y_mu ⬝ᵥ (data.DVort *ᵥ y_mu) := by
     rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       dotProduct_transpose_mulVec]
-  have h4 : μ_tilde ⬝ᵥ ((data.Y_tildeᵀ * data.D_vort * data.U_ctrl) *ᵥ u) =
-      y_mu ⬝ᵥ (data.D_vort *ᵥ y_u) := by
+  have h4 : μ_tilde ⬝ᵥ ((data.YTildeᵀ * data.DVort * data.UCtrl) *ᵥ u) =
+      y_mu ⬝ᵥ (data.DVort *ᵥ y_u) := by
     rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       dotProduct_transpose_mulVec]
   rw [data.fullStageCost_def, stokesLift_def, hReff, h1, h2, h3, h4]
-  change (y_ + (y_mu + y_u)) ⬝ᵥ (data.D_vort *ᵥ (y_ + (y_mu + y_u))) + data.δ * (u ⬝ᵥ u) = _
+  change (y_ + (y_mu + y_u)) ⬝ᵥ (data.DVort *ᵥ (y_ + (y_mu + y_u))) + data.δ * (u ⬝ᵥ u) = _
   simp only [Matrix.mulVec_add, dotProduct_add, add_dotProduct]
   rw [dotProduct_mulVec_symm hsymm y_ y_mu, dotProduct_mulVec_symm hsymm y_ y_u,
     dotProduct_mulVec_symm hsymm y_mu y_u]
@@ -737,10 +741,10 @@ theorem ns_fullStageCost_complete_splitting {d_v d_p M : ℕ}
 theorem ns_fullStageCost_reduced_splitting {d_v d_p l M : ℕ}
     (data : TaylorHoodNSData d_v d_p M) (U_l : Matrix (Fin d_v) (Fin l) ℝ)
     (y_l : Fin l → ℝ) (μ_tilde : Fin (M + 1) → ℝ) (u : Fin 2 → ℝ) :
-    data.fullStageCost (U_l *ᵥ y_l + stokesLift data.Y_tilde data.U_ctrl μ_tilde u) u =
+    data.fullStageCost (U_l *ᵥ y_l + stokesLift data.YTilde data.UCtrl μ_tilde u) u =
       data.reducedShiftedStageCost U_l μ_tilde y_l u +
-        μ_tilde ⬝ᵥ ((data.Y_tildeᵀ * data.D_vort * data.Y_tilde) *ᵥ μ_tilde) +
-        2 * (μ_tilde ⬝ᵥ ((data.Y_tildeᵀ * data.D_vort * data.U_ctrl) *ᵥ u)) := by
+        μ_tilde ⬝ᵥ ((data.YTildeᵀ * data.DVort * data.YTilde) *ᵥ μ_tilde) +
+        2 * (μ_tilde ⬝ᵥ ((data.YTildeᵀ * data.DVort * data.UCtrl) *ᵥ u)) := by
   rw [ns_fullStageCost_complete_splitting, data.reducedShiftedStageCost_def,
     data.D_vort_red_def, data.Y_vort_red_def, data.U_vort_red_def]
   simp only [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, dotProduct_transpose_mulVec]
@@ -754,31 +758,31 @@ theorem errata_ns_cost_expansion_disproof :
     let Y_tilde : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun i j ↦ if i.1 = j.1 then 1 else 0
     let data : TaylorHoodNSData 2 1 0 :=
       { E := 1, A := 1, F := 0, Fstar := 0, D₁ := 0, D₂ := D₂,
-        Y_tilde := Y_tilde, U_ctrl := 1, δ := 1 }
+        YTilde := Y_tilde, UCtrl := 1, δ := 1 }
     let μ_tilde : Fin 1 → ℝ := augParam Fin.elim0
     let y_ : Fin 2 → ℝ := 0
     let u : Fin 2 → ℝ := ![1, 0]
     0 < data.δ ∧ data.E.PosDef ∧ data.A.PosDef ∧
-      data.fullStageCost (y_ + stokesLift data.Y_tilde data.U_ctrl μ_tilde u) u = 5 ∧
+      data.fullStageCost (y_ + stokesLift data.YTilde data.UCtrl μ_tilde u) u = 5 ∧
       data.reducedShiftedStageCost 1 μ_tilde y_ u = 2 ∧
-      data.fullStageCost (y_ + stokesLift data.Y_tilde data.U_ctrl μ_tilde u) u ≠
+      data.fullStageCost (y_ + stokesLift data.YTilde data.UCtrl μ_tilde u) u ≠
         data.reducedShiftedStageCost 1 μ_tilde y_ u ∧
       (∫ _t in (0 : ℝ)..1,
-          data.fullStageCost (y_ + stokesLift data.Y_tilde data.U_ctrl μ_tilde u) u) ≠
+          data.fullStageCost (y_ + stokesLift data.YTilde data.UCtrl μ_tilde u) u) ≠
         (∫ _t in (0 : ℝ)..1, data.reducedShiftedStageCost 1 μ_tilde y_ u) ∧
       ¬ ∃ c : ℝ, ∀ w : Fin 2 → ℝ,
-        data.fullStageCost (y_ + stokesLift data.Y_tilde data.U_ctrl μ_tilde w) w =
+        data.fullStageCost (y_ + stokesLift data.YTilde data.UCtrl μ_tilde w) w =
           data.reducedShiftedStageCost 1 μ_tilde y_ w + c := by
   intro D₂ Y_tilde data μ_tilde y_ u
   have hLift : ∀ w : Fin 2 → ℝ,
-      y_ + stokesLift data.Y_tilde data.U_ctrl μ_tilde w = ![1 + w 0, w 1] := fun w ↦ by
+      y_ + stokesLift data.YTilde data.UCtrl μ_tilde w = ![1 + w 0, w 1] := fun w ↦ by
     ext i; fin_cases i <;>
       simp [y_, data, Y_tilde, μ_tilde, stokesLift_def, Matrix.mulVec, dotProduct]
-  have hDvort : data.D_vort = Matrix.of ![![1, 0], ![0, 0]] := by
+  have hDvort : data.DVort = Matrix.of ![![1, 0], ![0, 0]] := by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [data, D₂, TaylorHoodNSData.D_vort_def, Matrix.mul_apply]
   have hfull_w : ∀ w : Fin 2 → ℝ,
-      data.fullStageCost (y_ + stokesLift data.Y_tilde data.U_ctrl μ_tilde w) w =
+      data.fullStageCost (y_ + stokesLift data.YTilde data.UCtrl μ_tilde w) w =
         (1 + w 0) ^ 2 + w 0 ^ 2 + w 1 ^ 2 := fun w ↦ by
     rw [data.fullStageCost_def, hLift w, hDvort]
     simp [data, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
@@ -786,16 +790,16 @@ theorem errata_ns_cost_expansion_disproof :
       data.reducedShiftedStageCost 1 μ_tilde y_ w = 2 * w 0 ^ 2 + w 1 ^ 2 := fun w ↦ by
     rw [data.reducedShiftedStageCost_def, data.R_eff_def, hDvort]
     simp [data, y_, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
-  have hfull : data.fullStageCost (y_ + stokesLift data.Y_tilde data.U_ctrl μ_tilde u) u = 5 := by
+  have hfull : data.fullStageCost (y_ + stokesLift data.YTilde data.UCtrl μ_tilde u) u = 5 := by
     rw [hfull_w]; norm_num [u]
   have hred : data.reducedShiftedStageCost 1 μ_tilde y_ u = 2 := by
     rw [hred_w]; norm_num [u]
   have hint_ne : (∫ _t in (0 : ℝ)..1,
-        data.fullStageCost (y_ + stokesLift data.Y_tilde data.U_ctrl μ_tilde u) u) ≠
+        data.fullStageCost (y_ + stokesLift data.YTilde data.UCtrl μ_tilde u) u) ≠
       (∫ _t in (0 : ℝ)..1, data.reducedShiftedStageCost 1 μ_tilde y_ u) := by
     rw [hfull, hred]; norm_num
   have hno_const : ¬ ∃ c : ℝ, ∀ w : Fin 2 → ℝ,
-      data.fullStageCost (y_ + stokesLift data.Y_tilde data.U_ctrl μ_tilde w) w =
+      data.fullStageCost (y_ + stokesLift data.YTilde data.UCtrl μ_tilde w) w =
         data.reducedShiftedStageCost 1 μ_tilde y_ w + c := by
     rintro ⟨c, hc⟩
     have h1 := hc ![1, 0]; have h2 := hc ![-1, 0]
@@ -838,38 +842,38 @@ private lemma crossTerm_gain_shift_eq {n m : Type*} [Fintype n] [Fintype m] [Dec
   abel
 
 /-- Finite-horizon integral completion of squares for the reduced Navier–Stokes quadratic
-cross-term stage cost (`Q = D_vort_red U_l`, `R = R_eff`, `S = U_vort_red U_l`) around a solution
+cross-term stage cost (`Q = DVortRed U_l`, `R = REff`, `S = UVortRed U_l`) around a solution
 `P₀` of `Matrix.IsCrossCARE` (applied to the linearization `(A₀, B₀)` at `0`). -/
 theorem ns_reduced_lqr_crossCARE_completion {d_v d_p l M : ℕ}
     (data : TaylorHoodNSData d_v d_p M) (U_l : Matrix (Fin d_v) (Fin l) ℝ)
     (μ_tilde : Fin (M + 1) → ℝ) {P₀ : Matrix (Fin l) (Fin l) ℝ}
-    (hR : data.R_eff.PosDef)
-    (hcare : Matrix.IsCrossCARE (data.sdreA_red U_l μ_tilde 0)
-      (data.sdreB_red U_l μ_tilde 0) data.R_eff (data.U_vort_red U_l)
-      (data.D_vort_red U_l) P₀)
+    (hR : data.REff.PosDef)
+    (hcare : Matrix.IsCrossCARE (data.sdreARed U_l μ_tilde 0)
+      (data.sdreBRed U_l μ_tilde 0) data.REff (data.UVortRed U_l)
+      (data.DVortRed U_l) P₀)
     {y_l : ℝ → Fin l → ℝ} {u : ℝ → Fin 2 → ℝ} {T : ℝ}
     (hx : ∀ t ∈ Set.uIcc (0 : ℝ) T,
-      HasDerivAt y_l (data.sdreA_red U_l μ_tilde 0 *ᵥ y_l t +
-        data.sdreB_red U_l μ_tilde 0 *ᵥ u t) t)
+      HasDerivAt y_l (data.sdreARed U_l μ_tilde 0 *ᵥ y_l t +
+        data.sdreBRed U_l μ_tilde 0 *ᵥ u t) t)
     (hint_cost : IntervalIntegrable (fun t ↦
-      y_l t ⬝ᵥ (data.D_vort_red U_l *ᵥ y_l t) + u t ⬝ᵥ (data.R_eff *ᵥ u t) +
-        2 * (u t ⬝ᵥ (data.U_vort_red U_l *ᵥ y_l t))) volume 0 T)
+      y_l t ⬝ᵥ (data.DVortRed U_l *ᵥ y_l t) + u t ⬝ᵥ (data.REff *ᵥ u t) +
+        2 * (u t ⬝ᵥ (data.UVortRed U_l *ᵥ y_l t))) volume 0 T)
     (hint_res : IntervalIntegrable (fun t ↦
-      (u t + Matrix.crossCAREGain (data.sdreB_red U_l μ_tilde 0) data.R_eff
-          (data.U_vort_red U_l) P₀ *ᵥ y_l t) ⬝ᵥ
-        (data.R_eff *ᵥ (u t + Matrix.crossCAREGain (data.sdreB_red U_l μ_tilde 0)
-          data.R_eff (data.U_vort_red U_l) P₀ *ᵥ y_l t))) volume 0 T) :
+      (u t + Matrix.crossCAREGain (data.sdreBRed U_l μ_tilde 0) data.REff
+          (data.UVortRed U_l) P₀ *ᵥ y_l t) ⬝ᵥ
+        (data.REff *ᵥ (u t + Matrix.crossCAREGain (data.sdreBRed U_l μ_tilde 0)
+          data.REff (data.UVortRed U_l) P₀ *ᵥ y_l t))) volume 0 T) :
     (∫ t in (0 : ℝ)..T,
-        y_l t ⬝ᵥ (data.D_vort_red U_l *ᵥ y_l t) + u t ⬝ᵥ (data.R_eff *ᵥ u t) +
-          2 * (u t ⬝ᵥ (data.U_vort_red U_l *ᵥ y_l t))) =
+        y_l t ⬝ᵥ (data.DVortRed U_l *ᵥ y_l t) + u t ⬝ᵥ (data.REff *ᵥ u t) +
+          2 * (u t ⬝ᵥ (data.UVortRed U_l *ᵥ y_l t))) =
       y_l 0 ⬝ᵥ (P₀ *ᵥ y_l 0) - y_l T ⬝ᵥ (P₀ *ᵥ y_l T) +
         ∫ t in (0 : ℝ)..T,
-          (u t + Matrix.crossCAREGain (data.sdreB_red U_l μ_tilde 0) data.R_eff
-              (data.U_vort_red U_l) P₀ *ᵥ y_l t) ⬝ᵥ
-            (data.R_eff *ᵥ (u t + Matrix.crossCAREGain (data.sdreB_red U_l μ_tilde 0)
-              data.R_eff (data.U_vort_red U_l) P₀ *ᵥ y_l t)) := by
-  set A₀ := data.sdreA_red U_l μ_tilde 0; set B₀ := data.sdreB_red U_l μ_tilde 0
-  set R := data.R_eff; set S := data.U_vort_red U_l; set Q := data.D_vort_red U_l
+          (u t + Matrix.crossCAREGain (data.sdreBRed U_l μ_tilde 0) data.REff
+              (data.UVortRed U_l) P₀ *ᵥ y_l t) ⬝ᵥ
+            (data.REff *ᵥ (u t + Matrix.crossCAREGain (data.sdreBRed U_l μ_tilde 0)
+              data.REff (data.UVortRed U_l) P₀ *ᵥ y_l t)) := by
+  set A₀ := data.sdreARed U_l μ_tilde 0; set B₀ := data.sdreBRed U_l μ_tilde 0
+  set R := data.REff; set S := data.UVortRed U_l; set Q := data.DVortRed U_l
   let u_s : ℝ → Fin 2 → ℝ := fun t ↦ u t + R⁻¹ *ᵥ (S *ᵥ y_l t)
   have hcare_shift := (Matrix.isCrossCARE_iff_isContinuousARE hR.isHermitian.isSymm).mp hcare
   have hx_shift : ∀ t ∈ Set.uIcc (0 : ℝ) T,
@@ -894,38 +898,38 @@ theorem ns_reduced_lqr_crossCARE_completion {d_v d_p l M : ℕ}
   rw [hcost_eq, hid, hres_eq]
 
 /-- Finite-horizon optimality and uniqueness of the reduced cross-term LQR feedback
-`u(t) = -Matrix.crossCAREGain B₀ R S P₀ *ᵥ y_l t = -R⁻¹ *ᵥ ((B₀ᵀ * P₀ + U_vort_red) *ᵥ y_l t)`
+`u(t) = -Matrix.crossCAREGain B₀ R S P₀ *ᵥ y_l t = -R⁻¹ *ᵥ ((B₀ᵀ * P₀ + UVortRed) *ᵥ y_l t)`
 (repairing the factor of `2` in `control_lqr`, `main_arxiv.tex:1207–1211`). -/
 theorem ns_reduced_lqr_crossCARE_optimal {d_v d_p l M : ℕ}
     (data : TaylorHoodNSData d_v d_p M) (U_l : Matrix (Fin d_v) (Fin l) ℝ)
     (μ_tilde : Fin (M + 1) → ℝ) {P₀ : Matrix (Fin l) (Fin l) ℝ}
-    (hR : data.R_eff.PosDef)
-    (hcare : Matrix.IsCrossCARE (data.sdreA_red U_l μ_tilde 0)
-      (data.sdreB_red U_l μ_tilde 0) data.R_eff (data.U_vort_red U_l)
-      (data.D_vort_red U_l) P₀)
+    (hR : data.REff.PosDef)
+    (hcare : Matrix.IsCrossCARE (data.sdreARed U_l μ_tilde 0)
+      (data.sdreBRed U_l μ_tilde 0) data.REff (data.UVortRed U_l)
+      (data.DVortRed U_l) P₀)
     {y_l : ℝ → Fin l → ℝ} {u : ℝ → Fin 2 → ℝ} {T : ℝ} (hT : 0 < T)
     (hx : ∀ t ∈ Set.uIcc (0 : ℝ) T,
-      HasDerivAt y_l (data.sdreA_red U_l μ_tilde 0 *ᵥ y_l t +
-        data.sdreB_red U_l μ_tilde 0 *ᵥ u t) t)
+      HasDerivAt y_l (data.sdreARed U_l μ_tilde 0 *ᵥ y_l t +
+        data.sdreBRed U_l μ_tilde 0 *ᵥ u t) t)
     (huc : ContinuousOn u (Set.Icc 0 T)) :
     (y_l 0 ⬝ᵥ (P₀ *ᵥ y_l 0) - y_l T ⬝ᵥ (P₀ *ᵥ y_l T) ≤
         ∫ t in (0 : ℝ)..T,
-          y_l t ⬝ᵥ (data.D_vort_red U_l *ᵥ y_l t) + u t ⬝ᵥ (data.R_eff *ᵥ u t) +
-            2 * (u t ⬝ᵥ (data.U_vort_red U_l *ᵥ y_l t))) ∧
+          y_l t ⬝ᵥ (data.DVortRed U_l *ᵥ y_l t) + u t ⬝ᵥ (data.REff *ᵥ u t) +
+            2 * (u t ⬝ᵥ (data.UVortRed U_l *ᵥ y_l t))) ∧
       (((∫ t in (0 : ℝ)..T,
-          y_l t ⬝ᵥ (data.D_vort_red U_l *ᵥ y_l t) + u t ⬝ᵥ (data.R_eff *ᵥ u t) +
-            2 * (u t ⬝ᵥ (data.U_vort_red U_l *ᵥ y_l t))) =
+          y_l t ⬝ᵥ (data.DVortRed U_l *ᵥ y_l t) + u t ⬝ᵥ (data.REff *ᵥ u t) +
+            2 * (u t ⬝ᵥ (data.UVortRed U_l *ᵥ y_l t))) =
           y_l 0 ⬝ᵥ (P₀ *ᵥ y_l 0) - y_l T ⬝ᵥ (P₀ *ᵥ y_l T)) ↔
         ∀ t ∈ Set.Icc (0 : ℝ) T,
-          u t = -(Matrix.crossCAREGain (data.sdreB_red U_l μ_tilde 0) data.R_eff
-            (data.U_vort_red U_l) P₀ *ᵥ y_l t)) ∧
+          u t = -(Matrix.crossCAREGain (data.sdreBRed U_l μ_tilde 0) data.REff
+            (data.UVortRed U_l) P₀ *ᵥ y_l t)) ∧
       (∀ x : Fin l → ℝ,
-        -(Matrix.crossCAREGain (data.sdreB_red U_l μ_tilde 0) data.R_eff
-            (data.U_vort_red U_l) P₀ *ᵥ x) =
-          -(data.R_eff⁻¹ *ᵥ
-            (((data.sdreB_red U_l μ_tilde 0)ᵀ * P₀ + data.U_vort_red U_l) *ᵥ x))) := by
-  set B₀ := data.sdreB_red U_l μ_tilde 0
-  set R := data.R_eff; set S := data.U_vort_red U_l; set Q := data.D_vort_red U_l
+        -(Matrix.crossCAREGain (data.sdreBRed U_l μ_tilde 0) data.REff
+            (data.UVortRed U_l) P₀ *ᵥ x) =
+          -(data.REff⁻¹ *ᵥ
+            (((data.sdreBRed U_l μ_tilde 0)ᵀ * P₀ + data.UVortRed U_l) *ᵥ x))) := by
+  set B₀ := data.sdreBRed U_l μ_tilde 0
+  set R := data.REff; set S := data.UVortRed U_l; set Q := data.DVortRed U_l
   set K := Matrix.crossCAREGain B₀ R S P₀
   let res : ℝ → ℝ := fun t ↦ (u t + K *ᵥ y_l t) ⬝ᵥ (R *ᵥ (u t + K *ᵥ y_l t))
   have hy_cont : ContinuousOn y_l (Set.Icc 0 T) := fun t ht ↦
@@ -974,6 +978,307 @@ theorem ns_reduced_lqr_crossCARE_optimal {d_v d_p l M : ℕ}
           simp [res, hu t htIcc]).trans intervalIntegral.integral_zero
       linarith [hcomp, hint0]
   · dsimp only [K]; rw [Matrix.crossCAREGain_def, Matrix.mulVec_mulVec]
+
+open scoped Matrix.Norms.L2Operator in
+private lemma ns_hasDerivAt_exp_smul_mulVec {l : ℕ} (A : Matrix (Fin l) (Fin l) ℝ)
+    (x₀ : Fin l → ℝ) (t : ℝ) :
+    HasDerivAt (fun s : ℝ ↦ NormedSpace.exp (s • A) *ᵥ x₀)
+      (A *ᵥ (NormedSpace.exp (t • A) *ᵥ x₀)) t := by
+  let : NormedAlgebra ℚ (Matrix (Fin l) (Fin l) ℝ) := .restrictScalars ℚ ℝ _
+  have h : HasDerivAt (fun s : ℝ ↦ NormedSpace.exp (s • A))
+      (A * NormedSpace.exp (t • A)) t := hasDerivAt_exp_smul_const' A t
+  let evalCLM : Matrix (Fin l) (Fin l) ℝ →L[ℝ] (Fin l → ℝ) :=
+    { toFun := fun M ↦ M *ᵥ x₀
+      map_add' := fun M N ↦ Matrix.add_mulVec M N x₀
+      map_smul' := fun c M ↦ by simp [Matrix.smul_mulVec]
+      cont := continuous_id.matrix_mulVec continuous_const }
+  simpa only [evalCLM, ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
+    Function.comp_def, Matrix.mulVec_mulVec] using (evalCLM.hasFDerivAt.comp_hasDerivAt t h)
+
+private lemma ns_tendsto_exp_smul_mulVec_zero {l : ℕ} {A : Matrix (Fin l) (Fin l) ℝ}
+    (hA : A.IsHurwitzStable) (x₀ : Fin l → ℝ) :
+    Filter.Tendsto (fun t : ℝ ↦ NormedSpace.exp (t • A) *ᵥ x₀) Filter.atTop (nhds 0) := by
+  have hcont : Continuous (fun M : Matrix (Fin l) (Fin l) ℝ ↦ M *ᵥ x₀) :=
+    continuous_id.matrix_mulVec continuous_const
+  simpa only [Function.comp_def, Matrix.zero_mulVec] using
+    (hcont.continuousAt.tendsto.comp hA.tendsto_exp_smul_atTop_zero)
+
+open scoped Matrix.Norms.L2Operator in
+private lemma ns_integrableOn_exp_smul_quadForm {l : ℕ} {CL : Matrix (Fin l) (Fin l) ℝ}
+    (hCL : CL.IsHurwitzStable) (M : Matrix (Fin l) (Fin l) ℝ) (x₀ : Fin l → ℝ) :
+    IntegrableOn (fun t : ℝ ↦
+      (NormedSpace.exp (t • CL) *ᵥ x₀) ⬝ᵥ (M *ᵥ (NormedSpace.exp (t • CL) *ᵥ x₀)))
+      (Set.Ici (0 : ℝ)) := by
+  have hint := hCL.transpose.integrableOn_exp_smul_mul_exp_smul_transpose M
+  let qCLM : Matrix (Fin l) (Fin l) ℝ →L[ℝ] ℝ :=
+    { toFun := fun X ↦ x₀ ⬝ᵥ (X *ᵥ x₀)
+      map_add' := fun X Y ↦ by rw [Matrix.add_mulVec, dotProduct_add]
+      map_smul' := fun c X ↦ by simp [Matrix.smul_mulVec, dotProduct_smul]
+      cont := Continuous.dotProduct continuous_const
+        (continuous_id.matrix_mulVec continuous_const) }
+  refine IntegrableOn.congr_fun (qCLM.integrable_comp hint) (fun t _ ↦ ?_) measurableSet_Ici
+  dsimp only [Function.comp_def, qCLM, ContinuousLinearMap.coe_mk', LinearMap.coe_mk,
+    AddHom.coe_mk]
+  have hrhs :
+      x₀ ⬝ᵥ ((NormedSpace.exp (t • CLᵀ) * M * NormedSpace.exp (t • CLᵀᵀ)) *ᵥ x₀) =
+        (NormedSpace.exp (t • CL) *ᵥ x₀) ⬝ᵥ (M *ᵥ (NormedSpace.exp (t • CL) *ᵥ x₀)) := by
+    rw [Matrix.transpose_transpose, ← Matrix.transpose_smul, Matrix.exp_transpose,
+      ← Matrix.mulVec_mulVec x₀ ((NormedSpace.exp (t • CL))ᵀ * M) (NormedSpace.exp (t • CL)),
+      ← Matrix.mulVec_mulVec (NormedSpace.exp (t • CL) *ᵥ x₀) (NormedSpace.exp (t • CL))ᵀ M,
+      Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+  exact hrhs
+
+private lemma ns_tendsto_intervalIntegral_of_integrableOn_Ici {f : ℝ → ℝ}
+    (hf : IntegrableOn f (Set.Ici (0 : ℝ))) :
+    Filter.Tendsto (fun T : ℝ ↦ ∫ t in (0 : ℝ)..T, f t) Filter.atTop
+      (nhds (∫ t in Set.Ici (0 : ℝ), f t)) := by
+  rw [integral_Ici_eq_integral_Ioi]
+  exact intervalIntegral_tendsto_integral_Ioi (0 : ℝ)
+    ((integrableOn_Ici_iff_integrableOn_Ioi).mp hf) Filter.tendsto_id
+
+/-- Infinite-horizon closed-loop trajectory and exact cost for the reduced linearized
+Navier–Stokes cross-term LQR feedback `-R⁻¹ (B₀ᵀ P₀ + UVortRed) y_l` around a stabilizing
+solution `P₀` of `Matrix.IsStabilizingCrossCARE` (`main_arxiv.tex:1207–1211`). -/
+theorem ns_reduced_lqr_crossCARE_infiniteHorizon_closedLoop {d_v d_p l M : ℕ}
+    (data : TaylorHoodNSData d_v d_p M) (U_l : Matrix (Fin d_v) (Fin l) ℝ)
+    (μ_tilde : Fin (M + 1) → ℝ) {P₀ : Matrix (Fin l) (Fin l) ℝ}
+    (hR : data.REff.PosDef)
+    (hcare : Matrix.IsStabilizingCrossCARE (data.sdreARed U_l μ_tilde 0)
+      (data.sdreBRed U_l μ_tilde 0) data.REff (data.UVortRed U_l)
+      (data.DVortRed U_l) P₀) (x₀ : Fin l → ℝ) :
+    let A₀ := data.sdreARed U_l μ_tilde 0
+    let B₀ := data.sdreBRed U_l μ_tilde 0
+    let R := data.REff
+    let S := data.UVortRed U_l
+    let Q := data.DVortRed U_l
+    let K := Matrix.crossCAREGain B₀ R S P₀
+    let CL₀ := Matrix.crossCAREClosedLoop A₀ B₀ R S P₀
+    let y_star : ℝ → Fin l → ℝ := fun t ↦ NormedSpace.exp (t • CL₀) *ᵥ x₀
+    let u_star : ℝ → Fin 2 → ℝ := fun t ↦ -(K *ᵥ y_star t)
+    y_star 0 = x₀ ∧
+      (∀ t : ℝ, HasDerivAt y_star (A₀ *ᵥ y_star t + B₀ *ᵥ u_star t) t) ∧
+      Filter.Tendsto y_star Filter.atTop (nhds 0) ∧
+      IntegrableOn (fun t ↦
+        y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t) +
+          2 * (u_star t ⬝ᵥ (S *ᵥ y_star t))) (Set.Ici (0 : ℝ)) ∧
+      (∫ t in Set.Ici (0 : ℝ),
+        y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t) +
+          2 * (u_star t ⬝ᵥ (S *ᵥ y_star t))) = x₀ ⬝ᵥ (P₀ *ᵥ x₀) ∧
+      (∀ t : ℝ, u_star t = -(R⁻¹ *ᵥ ((B₀ᵀ * P₀ + S) *ᵥ y_star t))) := by
+  intro A₀ B₀ R S Q K CL₀ y_star u_star
+  have hy0 : y_star 0 = x₀ := by simp [y_star]
+  have hderiv : ∀ t : ℝ, HasDerivAt y_star (A₀ *ᵥ y_star t + B₀ *ᵥ u_star t) t := fun t ↦ by
+    refine (ns_hasDerivAt_exp_smul_mulVec CL₀ x₀ t).congr_deriv ?_
+    change CL₀ *ᵥ y_star t = A₀ *ᵥ y_star t + B₀ *ᵥ (-(K *ᵥ y_star t))
+    dsimp only [CL₀]
+    rw [Matrix.crossCAREClosedLoop_def, Matrix.sub_mulVec,
+      ← Matrix.mulVec_mulVec (y_star t) B₀ (B₀.crossCAREGain R S P₀), Matrix.mulVec_neg,
+      sub_eq_add_neg]
+  have hlim : Filter.Tendsto y_star Filter.atTop (nhds 0) :=
+    ns_tendsto_exp_smul_mulVec_zero hcare.2 x₀
+  have hcost_quad : ∀ t : ℝ,
+      y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t) +
+          2 * (u_star t ⬝ᵥ (S *ᵥ y_star t)) =
+        y_star t ⬝ᵥ ((Q + Kᵀ * R * K - Kᵀ * S - Sᵀ * K) *ᵥ y_star t) := fun t ↦ by
+    have h1 : u_star t ⬝ᵥ (R *ᵥ u_star t) = y_star t ⬝ᵥ ((Kᵀ * R * K) *ᵥ y_star t) := by
+      have hrhs : y_star t ⬝ᵥ ((Kᵀ * R * K) *ᵥ y_star t) =
+          (K *ᵥ y_star t) ⬝ᵥ (R *ᵥ (K *ᵥ y_star t)) := by
+        rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec (y_star t) Kᵀ (R * K),
+          ← Matrix.mulVec_mulVec (y_star t) R K, Matrix.dotProduct_mulVec,
+          Matrix.vecMul_transpose]
+      dsimp only [u_star]
+      rw [Matrix.mulVec_neg, dotProduct_neg, neg_dotProduct, neg_neg, hrhs]
+    have h2 : u_star t ⬝ᵥ (S *ᵥ y_star t) = -(y_star t ⬝ᵥ ((Kᵀ * S) *ᵥ y_star t)) := by
+      dsimp only [u_star]
+      rw [neg_dotProduct, ← Matrix.mulVec_mulVec (y_star t) Kᵀ S,
+        dotProduct_transpose_mulVec K (y_star t) (S *ᵥ y_star t)]
+    have h3 : y_star t ⬝ᵥ ((Kᵀ * S) *ᵥ y_star t) = y_star t ⬝ᵥ ((Sᵀ * K) *ᵥ y_star t) := by
+      rw [← Matrix.mulVec_mulVec (y_star t) Kᵀ S, ← Matrix.mulVec_mulVec (y_star t) Sᵀ K,
+        dotProduct_transpose_mulVec, dotProduct_comm, dotProduct_transpose_mulVec]
+    simp only [Matrix.add_mulVec, Matrix.sub_mulVec, dotProduct_add, dotProduct_sub]
+    linarith
+  have hint : IntegrableOn (fun t ↦
+      y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t) +
+        2 * (u_star t ⬝ᵥ (S *ᵥ y_star t))) (Set.Ici (0 : ℝ)) :=
+    (ns_integrableOn_exp_smul_quadForm hcare.2 (Q + Kᵀ * R * K - Kᵀ * S - Sᵀ * K) x₀).congr_fun
+      (fun t _ ↦ (hcost_quad t).symm) measurableSet_Ici
+  have hT_lim := ns_tendsto_intervalIntegral_of_integrableOn_Ici hint
+  have hT_eq : ∀ T : ℝ, 0 ≤ T →
+      (∫ t in (0 : ℝ)..T,
+        y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t) +
+          2 * (u_star t ⬝ᵥ (S *ᵥ y_star t))) =
+        x₀ ⬝ᵥ (P₀ *ᵥ x₀) - y_star T ⬝ᵥ (P₀ *ᵥ y_star T) := fun T hT ↦ by
+    have hIcc : Set.uIcc (0 : ℝ) T ⊆ Set.Ici 0 := by
+      rw [Set.uIcc_of_le hT]; exact fun _ ht ↦ ht.1
+    have hint_cost : IntervalIntegrable (fun t ↦
+        y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t) +
+          2 * (u_star t ⬝ᵥ (S *ᵥ y_star t))) volume 0 T :=
+      (hint.mono_set hIcc).intervalIntegrable
+    have hres0 : ∀ t, (u_star t + K *ᵥ y_star t) ⬝ᵥ (R *ᵥ (u_star t + K *ᵥ y_star t)) = 0 :=
+      fun t ↦ by simp [u_star]
+    have hint_res : IntervalIntegrable (fun t ↦
+        (u_star t + K *ᵥ y_star t) ⬝ᵥ (R *ᵥ (u_star t + K *ᵥ y_star t))) volume 0 T := by
+      simpa only [hres0] using (intervalIntegrable_const (c := (0 : ℝ)))
+    have hcomp := ns_reduced_lqr_crossCARE_completion data U_l μ_tilde hR hcare.1
+      (fun t _ ↦ hderiv t) hint_cost hint_res
+    have hres_int : ∫ t in (0 : ℝ)..T,
+        (u_star t + K *ᵥ y_star t) ⬝ᵥ (R *ᵥ (u_star t + K *ᵥ y_star t)) = 0 := by
+      simp [hres0]
+    rw [hy0, hres_int, add_zero] at hcomp
+    exact hcomp
+  have h_quad_lim :
+      Filter.Tendsto (fun T : ℝ ↦ x₀ ⬝ᵥ (P₀ *ᵥ x₀) - y_star T ⬝ᵥ (P₀ *ᵥ y_star T)) Filter.atTop
+        (nhds (x₀ ⬝ᵥ (P₀ *ᵥ x₀))) := by
+    have hcont : Continuous (fun z : Fin l → ℝ ↦ z ⬝ᵥ (P₀ *ᵥ z)) :=
+      continuous_id.dotProduct (continuous_const.matrix_mulVec continuous_id)
+    have hq : Filter.Tendsto (fun T : ℝ ↦ y_star T ⬝ᵥ (P₀ *ᵥ y_star T)) Filter.atTop (nhds 0) := by
+      simpa only [Function.comp_def, Matrix.mulVec_zero, dotProduct_zero] using
+        (hcont.continuousAt.tendsto.comp hlim)
+    simpa only [sub_zero] using tendsto_const_nhds.sub hq
+  have hcost : (∫ t in Set.Ici (0 : ℝ),
+      y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t) +
+        2 * (u_star t ⬝ᵥ (S *ᵥ y_star t))) = x₀ ⬝ᵥ (P₀ *ᵥ x₀) :=
+    tendsto_nhds_unique (hT_lim.congr' (Filter.eventually_atTop.mpr ⟨0, hT_eq⟩)) h_quad_lim
+  refine ⟨hy0, hderiv, hlim, hint, hcost, fun t ↦ ?_⟩
+  dsimp only [u_star, K]
+  rw [Matrix.crossCAREGain_def, ← Matrix.mulVec_mulVec (y_star t) R⁻¹ (B₀ᵀ * P₀ + S)]
+
+/-- Infinite-horizon optimality and uniqueness of the reduced cross-term LQR feedback
+`u(t) = -Matrix.crossCAREGain B₀ R S P₀ *ᵥ y_l t = -R⁻¹ *ᵥ ((B₀ᵀ * P₀ + UVortRed) *ᵥ y_l t)`
+for the linearized Navier–Stokes system (`main_arxiv.tex:1207–1211`). -/
+theorem ns_reduced_lqr_crossCARE_infiniteHorizon_optimal {d_v d_p l M : ℕ}
+    (data : TaylorHoodNSData d_v d_p M) (U_l : Matrix (Fin d_v) (Fin l) ℝ)
+    (μ_tilde : Fin (M + 1) → ℝ) {P₀ : Matrix (Fin l) (Fin l) ℝ}
+    (hR : data.REff.PosDef)
+    (hcare : Matrix.IsStabilizingCrossCARE (data.sdreARed U_l μ_tilde 0)
+      (data.sdreBRed U_l μ_tilde 0) data.REff (data.UVortRed U_l)
+      (data.DVortRed U_l) P₀) {x₀ : Fin l → ℝ}
+    {y_l : ℝ → Fin l → ℝ} {u : ℝ → Fin 2 → ℝ}
+    (hx₀ : y_l 0 = x₀)
+    (hx : ∀ t ∈ Set.Ici (0 : ℝ),
+      HasDerivAt y_l (data.sdreARed U_l μ_tilde 0 *ᵥ y_l t +
+        data.sdreBRed U_l μ_tilde 0 *ᵥ u t) t)
+    (hy_lim : Filter.Tendsto y_l Filter.atTop (nhds 0))
+    (huc : ContinuousOn u (Set.Ici (0 : ℝ)))
+    (hint : IntegrableOn (fun t ↦
+      y_l t ⬝ᵥ (data.DVortRed U_l *ᵥ y_l t) + u t ⬝ᵥ (data.REff *ᵥ u t) +
+        2 * (u t ⬝ᵥ (data.UVortRed U_l *ᵥ y_l t))) (Set.Ici (0 : ℝ))) :
+    (x₀ ⬝ᵥ (P₀ *ᵥ x₀) ≤ ∫ t in Set.Ici (0 : ℝ),
+        y_l t ⬝ᵥ (data.DVortRed U_l *ᵥ y_l t) + u t ⬝ᵥ (data.REff *ᵥ u t) +
+          2 * (u t ⬝ᵥ (data.UVortRed U_l *ᵥ y_l t))) ∧
+      (((∫ t in Set.Ici (0 : ℝ),
+          y_l t ⬝ᵥ (data.DVortRed U_l *ᵥ y_l t) + u t ⬝ᵥ (data.REff *ᵥ u t) +
+            2 * (u t ⬝ᵥ (data.UVortRed U_l *ᵥ y_l t))) = x₀ ⬝ᵥ (P₀ *ᵥ x₀)) ↔
+        ∀ t ∈ Set.Ici (0 : ℝ),
+          u t = -(data.REff⁻¹ *ᵥ
+            (((data.sdreBRed U_l μ_tilde 0)ᵀ * P₀ + data.UVortRed U_l) *ᵥ y_l t))) := by
+  set B₀ := data.sdreBRed U_l μ_tilde 0
+  set R := data.REff; set S := data.UVortRed U_l; set Q := data.DVortRed U_l
+  set K := Matrix.crossCAREGain B₀ R S P₀
+  let res : ℝ → ℝ := fun t ↦ (u t + K *ᵥ y_l t) ⬝ᵥ (R *ᵥ (u t + K *ᵥ y_l t))
+  have hy_cont : ContinuousOn y_l (Set.Ici (0 : ℝ)) := fun t ht ↦
+    (hx t ht).continuousAt.continuousWithinAt
+  have hres_cont_Ici : ContinuousOn res (Set.Ici (0 : ℝ)) := by
+    have hsum : ContinuousOn (fun t ↦ u t + K *ᵥ y_l t) (Set.Ici (0 : ℝ)) :=
+      huc.add ((continuous_const.matrix_mulVec continuous_id).comp_continuousOn hy_cont)
+    have hRsum : ContinuousOn (fun t ↦ R *ᵥ (u t + K *ᵥ y_l t)) (Set.Ici (0 : ℝ)) :=
+      (continuous_const.matrix_mulVec continuous_id).comp_continuousOn hsum
+    exact (continuous_fst.dotProduct continuous_snd).comp_continuousOn (hsum.prodMk hRsum)
+  have hres_nonneg : ∀ t : ℝ, 0 ≤ res t := fun t ↦ by
+    simpa only [res, star_trivial] using hR.posSemidef.dotProduct_mulVec_nonneg (u t + K *ᵥ y_l t)
+  have hT_eq : ∀ T : ℝ, 0 ≤ T →
+      (∫ t in (0 : ℝ)..T,
+        y_l t ⬝ᵥ (Q *ᵥ y_l t) + u t ⬝ᵥ (R *ᵥ u t) + 2 * (u t ⬝ᵥ (S *ᵥ y_l t))) =
+        x₀ ⬝ᵥ (P₀ *ᵥ x₀) - y_l T ⬝ᵥ (P₀ *ᵥ y_l T) + ∫ t in (0 : ℝ)..T, res t := fun T hT ↦ by
+    have hIcc : Set.uIcc (0 : ℝ) T ⊆ Set.Ici 0 := by
+      rw [Set.uIcc_of_le hT]; exact fun _ ht ↦ ht.1
+    have hint_cost : IntervalIntegrable (fun t ↦
+        y_l t ⬝ᵥ (Q *ᵥ y_l t) + u t ⬝ᵥ (R *ᵥ u t) + 2 * (u t ⬝ᵥ (S *ᵥ y_l t))) volume 0 T :=
+      (hint.mono_set hIcc).intervalIntegrable
+    have hint_res : IntervalIntegrable res volume 0 T :=
+      (hres_cont_Ici.mono hIcc).intervalIntegrable
+    have hcomp := ns_reduced_lqr_crossCARE_completion data U_l μ_tilde hR hcare.1
+      (fun t ht ↦ hx t (hIcc ht)) hint_cost hint_res
+    rwa [hx₀] at hcomp
+  have h_rhs_lim := ns_tendsto_intervalIntegral_of_integrableOn_Ici hint
+  have h_quad_lim :
+      Filter.Tendsto (fun T : ℝ ↦ x₀ ⬝ᵥ (P₀ *ᵥ x₀) - y_l T ⬝ᵥ (P₀ *ᵥ y_l T)) Filter.atTop
+        (nhds (x₀ ⬝ᵥ (P₀ *ᵥ x₀))) := by
+    have hcont : Continuous (fun z : Fin l → ℝ ↦ z ⬝ᵥ (P₀ *ᵥ z)) :=
+      continuous_id.dotProduct (continuous_const.matrix_mulVec continuous_id)
+    have hq : Filter.Tendsto (fun T : ℝ ↦ y_l T ⬝ᵥ (P₀ *ᵥ y_l T)) Filter.atTop (nhds 0) := by
+      simpa only [Function.comp_def, Matrix.mulVec_zero, dotProduct_zero] using
+        (hcont.continuousAt.tendsto.comp hy_lim)
+    simpa only [sub_zero] using tendsto_const_nhds.sub hq
+  have hle : x₀ ⬝ᵥ (P₀ *ᵥ x₀) ≤ ∫ t in Set.Ici (0 : ℝ),
+      y_l t ⬝ᵥ (Q *ᵥ y_l t) + u t ⬝ᵥ (R *ᵥ u t) + 2 * (u t ⬝ᵥ (S *ᵥ y_l t)) := by
+    refine le_of_tendsto_of_tendsto h_quad_lim h_rhs_lim
+      (Filter.eventually_atTop.mpr ⟨0, fun T hT ↦ ?_⟩)
+    have hres_int : 0 ≤ ∫ t in (0 : ℝ)..T, res t :=
+      intervalIntegral.integral_nonneg hT fun t _ ↦ hres_nonneg t
+    linarith [hT_eq T hT]
+  refine ⟨hle, ?_⟩
+  have hfb_eq : ∀ z : Fin l → ℝ, -(K *ᵥ z) = -(R⁻¹ *ᵥ ((B₀ᵀ * P₀ + S) *ᵥ z)) := fun z ↦ by
+    dsimp only [K]; rw [Matrix.crossCAREGain_def, Matrix.mulVec_mulVec]
+  constructor
+  · intro heq t ht
+    have hI_lim : Filter.Tendsto (fun T : ℝ ↦ ∫ t in (0 : ℝ)..T, res t) Filter.atTop (nhds 0) := by
+      have hsub : Filter.Tendsto (fun T : ℝ ↦
+          (∫ t in (0 : ℝ)..T,
+            y_l t ⬝ᵥ (Q *ᵥ y_l t) + u t ⬝ᵥ (R *ᵥ u t) + 2 * (u t ⬝ᵥ (S *ᵥ y_l t))) -
+          (x₀ ⬝ᵥ (P₀ *ᵥ x₀) - y_l T ⬝ᵥ (P₀ *ᵥ y_l T))) Filter.atTop (nhds 0) := by
+        simpa only [heq, sub_self] using h_rhs_lim.sub h_quad_lim
+      refine hsub.congr' (Filter.eventually_atTop.mpr ⟨0, fun T hT ↦ ?_⟩)
+      linarith [hT_eq T hT]
+    have hI_zero : ∀ T : ℝ, 0 < T → ∫ t in (0 : ℝ)..T, res t = 0 := fun T hT ↦ by
+      have hnonneg : 0 ≤ ∫ t in (0 : ℝ)..T, res t :=
+        intervalIntegral.integral_nonneg hT.le fun t _ ↦ hres_nonneg t
+      have hle0 : ∫ t in (0 : ℝ)..T, res t ≤ 0 := by
+        refine ge_of_tendsto hI_lim (Filter.eventually_atTop.mpr ⟨T, fun T' hTT' ↦ ?_⟩)
+        have hI0T : IntervalIntegrable res volume 0 T :=
+          (hres_cont_Ici.mono (by
+            rw [Set.uIcc_of_le hT.le]; exact fun _ ht ↦ ht.1)).intervalIntegrable
+        have hITT' : IntervalIntegrable res volume T T' :=
+          (hres_cont_Ici.mono (by
+            rw [Set.uIcc_of_le hTT']; exact fun _ ht ↦ le_trans hT.le ht.1)).intervalIntegrable
+        have hadd := intervalIntegral.integral_add_adjacent_intervals hI0T hITT'
+        have hnonneg_tail : 0 ≤ ∫ t in T..T', res t :=
+          intervalIntegral.integral_nonneg hTT' fun t _ ↦ hres_nonneg t
+        linarith
+      linarith
+    set T := max (t + 1) 1
+    have hTpos : 0 < T := by positivity
+    have hIcc_sub : Set.Icc (0 : ℝ) T ⊆ Set.Ici 0 := fun _ h ↦ h.1
+    have hres_cont_T : ContinuousOn res (Set.Icc 0 T) := hres_cont_Ici.mono hIcc_sub
+    have hae : res =ᵐ[volume.restrict (Set.Ioc 0 T)] 0 :=
+      (intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae hTpos.le
+        (Filter.Eventually.of_forall hres_nonneg)
+        (hres_cont_T.intervalIntegrable_of_Icc hTpos.le)).mp (hI_zero T hTpos)
+    have hIoo := ae_restrict_of_ae_restrict_of_subset Set.Ioo_subset_Ioc_self hae
+    have heq_Icc : Set.EqOn res 0 (Set.Icc 0 T) :=
+      (Measure.eqOn_open_of_ae_eq hIoo isOpen_Ioo (hres_cont_T.mono Set.Ioo_subset_Icc_self)
+        continuousOn_const).of_subset_closure hres_cont_T continuousOn_const
+        Set.Ioo_subset_Icc_self (by rw [closure_Ioo hTpos.ne])
+    have ht_Icc : t ∈ Set.Icc (0 : ℝ) T := ⟨ht, le_trans (by linarith) (le_max_left _ _)⟩
+    have hvec0 : u t + K *ᵥ y_l t = 0 := hR.mulVec_injective (by
+      simpa only [Matrix.mulVec_zero] using
+        hR.posSemidef.dotProduct_mulVec_zero_iff.mp (by simpa [res] using heq_Icc ht_Icc))
+    rw [← hfb_eq]
+    exact eq_neg_of_add_eq_zero_left hvec0
+  · intro hu
+    have hev : (fun T : ℝ ↦ ∫ t in (0 : ℝ)..T,
+        y_l t ⬝ᵥ (Q *ᵥ y_l t) + u t ⬝ᵥ (R *ᵥ u t) + 2 * (u t ⬝ᵥ (S *ᵥ y_l t))) =ᶠ[Filter.atTop]
+        (fun T : ℝ ↦ x₀ ⬝ᵥ (P₀ *ᵥ x₀) - y_l T ⬝ᵥ (P₀ *ᵥ y_l T)) := by
+      refine Filter.eventually_atTop.mpr ⟨0, fun T hT ↦ ?_⟩
+      have hres_int : ∫ t in (0 : ℝ)..T, res t = 0 := by
+        have hcongr : ∫ t in (0 : ℝ)..T, res t = ∫ _ in (0 : ℝ)..T, (0 : ℝ) :=
+          intervalIntegral.integral_congr fun t ht ↦ by
+            have ht0 : t ∈ Set.Ici (0 : ℝ) := by rw [Set.uIcc_of_le hT] at ht; exact ht.1
+            have hut : u t = -(K *ᵥ y_l t) := by rw [hfb_eq]; exact hu t ht0
+            simp [res, hut]
+        rw [hcongr, intervalIntegral.integral_zero]
+      linarith [hT_eq T hT, hres_int]
+    exact tendsto_nhds_unique (h_rhs_lim.congr' hev) h_quad_lim
 
 /-- Concrete `Fin 2` witness verifying that `P₀ = 0` solves `Matrix.IsStabilizingCrossCARE` for
 `A₀ = -1, B₀ = 0, R = 1, S = 1, Q = 1` with optimal cross-term feedback
@@ -1039,11 +1344,11 @@ stage cost `22/9 > 2/3`. -/
 theorem errata_ns_lqr_cross_factor_ns_witness :
     let data : TaylorHoodNSData 2 2 0 :=
       { E := 1, A := 1, F := 0, Fstar := 0, D₁ := -1, D₂ := 1,
-        Y_tilde := 0, U_ctrl := 1, δ := (1 / 2 : ℝ) }
+        YTilde := 0, UCtrl := 1, δ := (1 / 2 : ℝ) }
     let μ_tilde : Fin 1 → ℝ := augParam Fin.elim0
-    let A₀ := data.sdreA_red 1 μ_tilde 0
-    let B₀ := data.sdreB_red 1 μ_tilde 0
-    let R := data.R_eff; let S := data.U_vort_red 1; let Q := data.D_vort_red 1
+    let A₀ := data.sdreARed 1 μ_tilde 0
+    let B₀ := data.sdreBRed 1 μ_tilde 0
+    let R := data.REff; let S := data.UVortRed 1; let Q := data.DVortRed 1
     let x : Fin 2 → ℝ := ![1, 0]
     let u_opt := -(Matrix.crossCAREGain B₀ R S 1 *ᵥ x)
     let u_typo := -(R⁻¹ *ᵥ ((B₀ᵀ * 1 + (2 : ℝ) • S) *ᵥ x))

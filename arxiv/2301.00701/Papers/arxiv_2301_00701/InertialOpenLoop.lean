@@ -49,7 +49,7 @@ witnesses for the time-scaled damped inertial gradient system `IsInertialTimeSca
 ## Source correspondence
 
 Anchored to `ABN-closed-loop-january-2-2023.tex`
-(`arXiv:2301.00701v1`):
+(`arXiv:2301.00701v2`):
 
 - Open-loop Nesterov-type remarks (lines 385–395 and Section 3.1 remark):
   `isInertialTimeScaled_openLoop_iff`, `openLoop_implicitHessian_convergence`,

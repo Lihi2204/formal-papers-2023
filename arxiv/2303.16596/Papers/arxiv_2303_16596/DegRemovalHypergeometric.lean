@@ -33,14 +33,15 @@ centrality-based vertex removal* (`arXiv:2303.16596v1`), proved under standard L
 - `IsDegRemovalSet`, `degRemovalSetFinset`, `exists_isDegRemovalSet`, `card_isDegRemovalSet`,
   `redCount_isDegRemovalSet`, `card_explodedVert_isDegRemovalSet`, `degRemovalProb`:
   finite degree-removal sets and uniform conditional removal probability.
-- `sum_card_filter_perm_eq`, `sum_sq_card_filter_perm_le`, `hypergeometric_perm_chebyshev`:
-  exact first-moment identity, finite-population variance upper bound, and Chebyshev tail
-  concentration for uniform random permutations.
+- `configProb_congr_iff`, `sum_card_filter_perm_eq`, `sum_sq_card_filter_perm_le`,
+  `hypergeometric_perm_chebyshev`: configuration-probability congruence, exact first-moment
+  identity, finite-population variance upper bound, and Chebyshev tail concentration for uniform
+  random permutations.
 
 ## Source correspondence
 
 - `new.tex` (`arXiv:2303.16596v1`):
-  `\label{giant component condition and the proportion of giant}` and Section 3.1 (lines
+  Theorem A.2 and Appendix C.1 (lines
   212–286, 684–780).
 -/
 
@@ -73,7 +74,7 @@ def IsDegRemovalSet (d : V → ℕ) (r : ℕ → ℝ) (S : Finset V) : Prop :=
   (∀ v ∈ S, 1 ≤ d v) ∧
     ∀ j : ℕ, 1 ≤ j → #(S.filter (d · = j)) = Nat.floor ((degreeCount d j : ℝ) * r j)
 
-@[simp] theorem isDegRemovalSet_iff {d : V → ℕ} {r : ℕ → ℝ} {S : Finset V} :
+theorem isDegRemovalSet_iff {d : V → ℕ} {r : ℕ → ℝ} {S : Finset V} :
     IsDegRemovalSet d r S ↔
       (∀ v ∈ S, 1 ≤ d v) ∧
         ∀ j : ℕ, 1 ≤ j → #(S.filter (d · = j)) = Nat.floor ((degreeCount d j : ℝ) * r j) := by

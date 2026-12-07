@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Narad Rampersad, Jeffrey Shallit,
-   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v1),
+   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v3),
    https://arxiv.org/abs/2302.00405. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Computability.AutomaticSequence.PowerBase
 # Base-`4` Rudin–Shapiro DFAO and `(4, 2)`-Synchronized Automata for `s(n)` and `t(n)`
 
 This module formalizes Section 3 (*Automata and logic*) of Narad Rampersad and Jeffrey Shallit,
-*Rudin-Shapiro Sums Via Automata Theory and Logic* (`arXiv:2302.00405v1`), under standard Lean
+*Rudin-Shapiro Sums Via Automata Theory and Logic* (`arXiv:2302.00405v3`), under standard Lean
 axioms:
 
 1. **Base-$4$ Rudin–Shapiro DFAO** (`rssums3.tex:217-239`, Figure 1):

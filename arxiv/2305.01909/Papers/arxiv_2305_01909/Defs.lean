@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Sun, "Some Ramsey-type results",
-   arXiv:2305.01909 (v1), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
+   arXiv:2305.01909 (v2), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Data.Set.Card
 
 Foundational definitions, induced-subgraph family preorder, vertex-parameter chain and $h$-index,
 connected-component restriction bridges, and introductory Ramsey results for Jin Sun,
-*"Some Ramsey-type results"* (`arXiv:2305.01909v1`).
+*"Some Ramsey-type results"* (`arXiv:2305.01909v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ connected-component restriction bridges, and introductory Ramsey results for Jin
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2305.01909v1`):
+Corresponds to `main.tex` (`arXiv:2305.01909v2`):
 - `main.tex:53-58`: induced subgraph relation, $\mathcal{H}$-freeness (`IsFamilyFree`), and
   family preorder $\mathcal{H}_1 \le \mathcal{H}_2$ (`FamilyLe`,
   `familyLe_singleton_packFinGraph_iff`, `FamilyLe.isFamilyFree`).

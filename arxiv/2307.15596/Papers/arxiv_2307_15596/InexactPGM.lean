@@ -20,7 +20,7 @@ import Papers.arxiv_2307_15596.Preliminaries
 # Section 3.3 (Part 1): Inexact Proximal Gradient Method and Stationarity
 
 Formalization of Section 3.3 part 1 (`Inexact Proximal Gradient Method`, `main.tex:709-992`)
-of `arXiv:2307.15596v1` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy
+of `arXiv:2307.15596v2` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy
 Khanh, Boris S. Mordukhovich, Vo Thanh Phat, and Dat Ba Tran), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -46,7 +46,7 @@ Khanh, Boris S. Mordukhovich, Vo Thanh Phat, and Dat Ba Tran), under standard Le
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2307.15596v1`):
+Anchored to `main.tex` (`arXiv:2307.15596v2`):
 
 - `\eqref{argmin subproblem}`, `\eqref{def xi k}`, and `Remark 3.13`
   (`\label{prop: prox property}`, `main.tex:720-741`).

@@ -1,5 +1,7 @@
 # Combining Dynamic Mode Decomposition with Ensemble Kalman Filtering for Tracking and Forecasting
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of:
 
 > Stephen A. Falconer, David J. B. Lloyd, and Naratip Santitissadeekorn,
@@ -7,7 +9,7 @@ Formalization in Lean 4 of:
 > *Physica D: Nonlinear Phenomena* (2023), DOI `10.1016/j.physd.2023.133741`, `arXiv:2301.05504v1`.
 
 - **Compiled source**: `dave_template.tex` (lines 1–924; `NOTICE` date `2023-01-13`, `arXiv:2301.05504v1`).
-- **Umbrella target**: `Papers.arxiv_2301_05504` (`Papers/arxiv_2301_05504.lean`), namespace `Papers.arxiv_2301_05504`.
+- **Library target**: `Papers_arxiv_2301_05504` (`Papers/arxiv_2301_05504/*.lean`), namespace `Papers.arxiv_2301_05504`.
 
 ## Source & Attribution
 
@@ -23,7 +25,7 @@ Formalization in Lean 4 of:
 
 Every formalizable mathematical definition, algebraic and analytic property, probabilistic filter identity, and error/baseline construction across Sections 2–4 of `dave_template.tex` (`arXiv:2301.05504v1`) is proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Three statement discrepancies identified in the compiled source (relating to forecast exponent indexing at Equations (2.12) and (2.22), non-injectivity of Equation (2.25) on negative real and repeated conjugate spectra, and complex vs. real matrix ambient spaces at Equation (2.28)) are documented with compiling Lean counterexamples and repaired formulations in [Formalization Notes](#formalization-notes).
+Four statement discrepancies identified in the compiled source (relating to forecast exponent indexing at Equations (2.12) and (2.22), non-injectivity of Equation (2.25) on negative real and repeated conjugate spectra, complex vs. real matrix ambient spaces at Equation (2.28), and the observation matrix block dimensions at Equation (2.32)) are documented with compiling Lean counterexamples and repaired formulations in [Formalization Notes](#formalization-notes).
 
 Empirical Monte Carlo simulations (`1000` random draws), figure trajectories, CDC ILINet datasets (2003–2018), and reported numerical evaluation tables (Tables 1–2) are computational experiments rather than mathematical theorems; they are not included as data tables, while all underlying mathematical definitions, update equations, and scoring metrics (including batch TDMD as a mathematical model for footnote 1's Streaming TDMD proxy, particle-filter ESS resampling, Gaussian KDE historical baselines, and FluSight metrics) are formalized in full.
 
@@ -35,7 +37,7 @@ Empirical Monte Carlo simulations (`1000` random draws), figure trajectories, CD
 | Section 2.1 & 2.1.1 (lines 220, 242–266) | [`HankelDMD.lean`](Papers/arxiv_2301_05504/HankelDMD.lean) | Converse exact-DMD nonzero eigenvalue equivalence, Hankel time-delay embeddings (`h(x_k) ∈ ℝ^{dn}`), head projections, block-shift identities, and Kronecker block-diagonal operator lifting (`1_d ⊗ₖ A`). |
 | Sections 1, 2.1.2, 3.1, 3.3, 4.2, 4.4 (lines 126, 267–269, 515, 650, 759, 873–898) | [`IterativeAndTotalDMD.lean`](Papers/arxiv_2301_05504/IterativeAndTotalDMD.lean) | Total DMD (augmented SVD `[X; X']` and Penrose right-isometry identity), Windowed DMD/TDMD, exponentially weighted Online DMD with Sherman–Morrison rank-1 updates, and cumulative SVD variance ratio. |
 | Section 2.2 (lines 271–330) | [`EnsembleKalmanFilter.lean`](Papers/arxiv_2301_05504/EnsembleKalmanFilter.lean) | Stochastic EnKF forecast/perturbed-observation/innovation/analysis steps, strict determinant positivity of `H P̂ Hᵀ + R`, empirical mean and covariance decompositions, and exact posterior mean/covariance unbiasedness under uncorrelated $L^2$ and i.i.d. Gaussian perturbations. |
-| Section 2.3 & 3.1–3.2 (lines 332–474, 587, 614) | [`DMDEnKF.lean`](Papers/arxiv_2301_05504/DMDEnKF.lean) | Polar representation, repaired involution encoding (`σ`, `sgn`) and Note 2 non-injectivity counterexamples, conjugate-paired real-state preservation (`Φ Λ^p Φ⁺ ∈ ℝ^{n×n}`), augmented joint state-parameter vectors, spin-up and process covariance matrices, Note 3 complex `Λ_{z_k}` counterexample, DMDEnKF and Hankel-DMDEnKF updates/forecasts, block cross-covariance parameter update law, and real-eigenvalue spectral trapping. |
+| Section 2.3 & 3.1–3.2 (lines 332–474, 587, 614) | [`DMDEnKF.lean`](Papers/arxiv_2301_05504/DMDEnKF.lean) | Polar representation, repaired involution encoding (`σ`, `sgn`) and Note 2 non-injectivity counterexamples, conjugate-paired real-state preservation (`Φ Λ^p Φ⁺ ∈ ℝ^{n×n}`), augmented joint state-parameter vectors, spin-up and process covariance matrices, Note 3 complex `Λ_{z_k}` counterexample, Note 4 `[I_n \| 0]` observation matrix, DMDEnKF and Hankel-DMDEnKF updates/forecasts, block cross-covariance parameter update law, and real-eigenvalue spectral trapping. |
 | Sections 3.1, 3.3, 4.2, 4.4 (lines 478–525, 620–640, 748–757, 849–850) | [`SyntheticAndILIMetrics.lean`](Papers/arxiv_2301_05504/SyntheticAndILIMetrics.lean) | Time-varying 2D `SO(2)` rotation system (`rotMat2`), linear 500-step angle schedule, complex modal diagonalization, Perron–Frobenius normalized 3-class pandemic model (`pandemicNormMatrix`) with subcritical decay and supercritical growth, ILI positivity-preserving log-shift bijection, MSE, and FluSight log score. |
 | Sections 3.1–3.3, 4.1–4.3 (lines 496–554, 596, 652, 662, 720–758, 802–818) | [`ApplicationsAndBaselines.lean`](Papers/arxiv_2301_05504/ApplicationsAndBaselines.lean) | Isotropic Gaussian measurement noise model (`σ² I_n`), eigenvalue modulus/argument/MAE metrics, particle filter ESS resampling trigger (`ESS < N_p / 2`), relative error and `p`-step operator error compounding, 4×10 ILI demographic allocation and linear interpolation, centered log-shift, Gaussian KDE baseline with unique KDE median, and Silverman rule-of-thumb bandwidth. |
 
@@ -52,7 +54,7 @@ Each module ships concrete, non-degenerate finite-dimensional witnesses verifyin
 
 ## Formalization Notes
 
-This section records three mathematical discrepancies encountered when formalizing the compiled source `dave_template.tex` (`arXiv:2301.05504v1`, *Combining Dynamic Mode Decomposition with Ensemble Kalman Filtering for Tracking and Forecasting*, by Stephen A. Falconer, David J. B. Lloyd, and Naratip Santitissadeekorn).
+This section records four mathematical discrepancies encountered when formalizing the compiled source `dave_template.tex` (`arXiv:2301.05504v1`, *Combining Dynamic Mode Decomposition with Ensemble Kalman Filtering for Tracking and Forecasting*, by Stephen A. Falconer, David J. B. Lloyd, and Naratip Santitissadeekorn).
 
 Standard formatting conventions in the manuscript (such as 1-based vs. 0-based indexing on finite arrays, explicit positivity/nondegeneracy guards for denominators, and `%`-commented source text such as line 638) are handled routinely in the Lean definitions and are not listed below.
 
@@ -76,9 +78,10 @@ Standard formatting conventions in the manuscript (such as 1-based vs. 0-based i
 - **Source location**: `dave_template.tex`, Section 2.3, Equation (2.25) (lines 375–383).
 - **Statement discrepancy**: Using polar coordinates $\lambda_i = \tau_i e^{i\theta_i}$ ($\tau_i \ge 0$, $0 \le \theta_i < 2\pi$), the compiled formula defines
   $$\mu_i = \begin{cases} \tau_i, & \text{if } \theta_i = 0 \text{ or } \nexists j < i \text{ such that } \lambda_j^* = \lambda_i, \\ \theta_i, & \text{otherwise.} \end{cases}$$
-  Two failure modes prevent this literal rule from encoding the temporal modes injectively (even on genuine real diagonalizable matrices):
-  1. **Repeated negative real eigenvalues**: If $\lambda_j = \lambda_i < 0$ ($j < i$), then $\theta_i = \pi \ne 0$ and $\lambda_j^* = \lambda_i$, so the "otherwise" branch emits $\mu_i = \pi$ rather than the modulus $\tau_i$. Consequently, distinct real diagonalizable spectra $[-2, -2]$ and $[-2, -\pi]$ map to the exact same parameter vector $[2, \pi]$.
-  2. **Repeated complex conjugate pairs**: For a spectrum containing two copies of a non-real pair $[\lambda, \lambda^*, \lambda, \lambda^*]$, at $i = 2$ (where indices are 0-based) there already exists $j = 1 < 2$ with $\lambda_1^* = \lambda = \lambda_2$, so $\mu_2$ emits $\theta_2$ and discards the modulus $\tau_2$ completely. For instance, $[i, -i, i, -i]$ and $[i, -i, (\pi/2)i, -(\pi/2)i]$ map to the identical parameter vector $[1, 3\pi/2, \pi/2, 3\pi/2]$.
+  Three failure modes prevent this literal rule from encoding the temporal modes injectively (even on genuine real diagonalizable matrices):
+  1. **Single negative real eigenvalues**: For a real eigenvalue $\lambda_i < 0$ with no earlier equal entry ($\theta_i = \pi$), the "no $j < i$" branch emits $\mu_i = \tau_i$ and discards the sign $\theta_i = \pi$ vs. $\theta_i = 0$.
+  2. **Repeated negative real eigenvalues**: If $\lambda_j = \lambda_i < 0$ ($j < i$), then $\theta_i = \pi \ne 0$ and $\lambda_j^* = \lambda_i$, so the "otherwise" branch emits $\mu_i = \pi$ rather than the modulus $\tau_i$. Consequently, distinct real diagonalizable spectra $[-2, -2]$ and $[-2, -\pi]$ map to the exact same parameter vector $[2, \pi]$.
+  3. **Repeated complex conjugate pairs**: For a spectrum containing two copies of a non-real pair $[\lambda, \lambda^*, \lambda, \lambda^*]$, at $i = 2$ (where indices are 0-based) there already exists $j = 1 < 2$ with $\lambda_1^* = \lambda = \lambda_2$, so $\mu_2$ emits $\theta_2$ and discards the modulus $\tau_2$ completely. For instance, $[i, -i, i, -i]$ and $[i, -i, (\pi/2)i, -(\pi/2)i]$ map to the identical parameter vector $[1, 3\pi/2, \pi/2, 3\pi/2]$.
   Note that line 383 explicitly observes that recovering $\lambda_i$ requires retaining the positional indices of each complex conjugate pair.
 - **Compiling Lean counterexamples**:
   - `Papers.arxiv_2301_05504.dmdPaperFilterParam_noninj_real_fin_two` (`Papers/arxiv_2301_05504/DMDEnKF.lean`): compares real matrices `-2 • 1` and `Matrix.diagonal ![-2, -Real.pi]`.
@@ -94,3 +97,11 @@ Standard formatting conventions in the manuscript (such as 1-based vs. 0-based i
 - **Compiling Lean counterexample & real-state repair**:
   - `Papers.arxiv_2301_05504.dmdEnkfLambdaMat_not_real_fin_two` (`Papers/arxiv_2301_05504/DMDEnKF.lean`): at the Section 3.1 initial state $\theta = \pi/64$, `(dmdEnkfLambdaMat σ sgn z 0 0).im = Real.sin (Real.pi / 64) ≠ 0`, while `rotModeMatrix * dmdEnkfLambdaMat σ sgn z * rotModeMatrix.pinv` has vanishing imaginary part everywhere and reproduces `rotMat2 (π/64)`.
   - `Papers.arxiv_2301_05504.im_mul_diagonal_pow_mul_pinv_eq_zero` and `Papers.arxiv_2301_05504.im_dmdEnkfForecast_eq_zero` (`Papers/arxiv_2301_05504/DMDEnKF.lean`): prove unconditionally for arbitrary dimensions `n, r` and powers `p` that `Φ * Λ_{z_k}^p * Φ⁺` has zero imaginary part under conjugate pairing `σ * σ = 1`.
+
+---
+
+### 4. Dimension of the DMDEnKF Observation Operator
+
+- **Source location**: `dave_template.tex`, Section 2.3, Equation (2.32) (lines 447–458).
+- **Statement discrepancy**: Equation (2.32) writes the observation matrix multiplying $\mathbf{z}_k \in \mathbb{R}^{n+r}$ as a $2 \times 2$ block matrix $\begin{bmatrix} I_n & \mathbf{0} \\ \mathbf{0} & \mathbf{0} \end{bmatrix}$ while stating immediately below (line 458) that $\mathbf{y}_k \in \mathbb{R}^n$ and $\mathbf{v}_k \in \mathbb{R}^n$ observe only the $n$-dimensional state slice $\mathbf{z}_k^{1:n}$.
+- **Repaired formulation**: Type the observation operator as the $n \times (n + r)$ block matrix $\mathbf{H} = [I_n \mid \mathbf{0}] \in \mathbb{R}^{n \times (n+r)}$ in `Papers.arxiv_2301_05504.dmdEnkfObsMatrix` (`Papers/arxiv_2301_05504/DMDEnKF.lean`), satisfying `dmdEnkfObsMatrix n r *ᵥ z = dmdEnkfStateSlice z` (`Papers.arxiv_2301_05504.dmdEnkfObsMatrix_mulVec`).

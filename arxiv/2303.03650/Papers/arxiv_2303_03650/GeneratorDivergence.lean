@@ -63,27 +63,27 @@ Geoffrey Wolfer, *Systematic Approaches to Generate Reversiblizations of Markov 
 ## Source correspondence
 
 Corresponds to `paper.tex` (`arXiv:2303.03650v4`):
-* Section 2 (`\label{sec:prelim}`):
+* Section 2 (lines 197–248):
   - Reversible generators $\mathcal{L}(\pi)$ and $\pi$-dual $L_\pi$: `HasPosOffDiag`,
     `IsReversibleGenerator`, `IsPosReversibleGenerator`, `piDual`,
     `piDual_piDual`, `piDual_eq_self_iff`, `piDual_eq_weightedAdjoint_iff`,
     `l2Inner_mulVec_piDual_of_stationary`.
-  - Equation `\label{def:fdivML}` and $*$-conjugate $f^*$: `starConjugate`,
+  - Equation `(2.1)` (lines 204–219) and $*$-conjugate $f^*$: `starConjugate`,
     `symmStarConjugate`, `genFDiv`, `genFDiv_nonneg`,
     `genFDiv_eq_zero_iff_of_posOffDiag`, `genFDiv_eq_starConjugate_of_support_eq`,
     `genFDiv_eq_starConjugate`, `genFDiv_comm_of_selfConjugate`.
-  - Equation `\label{def:Dbar}`: `genFDivBar`, `genFDiv_convex`,
+  - Equation `(2.2)` (lines 220–225): `genFDivBar`, `genFDiv_convex`,
     `genFDiv_convex_right`, `genFDivBar_le_half_genFDiv`.
-  - Equation `\label{def:emprojection}`: `IsGenFProj`, `IsUniqueGenFProj`,
+  - Equation `(2.3)` (lines 226–228): `IsGenFProj`, `IsUniqueGenFProj`,
     `IsGenFStarProj`, `IsUniqueGenFStarProj`, `IsUnrestrictedGenFProj`,
     `IsUnrestrictedGenFStarProj`, `isUniqueGenFStarProj_iff_starConjugate`.
-* Section 3.1 (`\label{thm:bisection}`, `\label{thm:bisectionDbar}`):
+* Section 3.1 (Theorems 3.1–3.2, lines 255–307):
   `genFDiv_piDual_piDual`, `genFDiv_piDual_left_of_reversible`,
   `genFDiv_piDual_right_of_reversible`,
   `genFDiv_weightedAdjoint_left_of_reversible`,
   `genFDiv_weightedAdjoint_right_of_reversible`, `genFDivBar_piDual_piDual`,
   `genFDivBar_piDual_left_of_reversible`, `genFDiv_convexComb_piDual`.
-* Section 3.7 (`\label{thm:existuniquecentroid}`, `\label{subsubsec:pfexistunique}`):
+* Section 3.7 (Theorem 3.9 & Section 3.7.1, lines 1295–1395):
   `convexOn_Ioi_starConjugate`, `strictConvexOn_Ioi_starConjugate_iff`,
   `hasDerivAt_starConjugate_one`, `nonneg_of_convexOn_Ioi_hasDerivAt_one`,
   `pos_of_strictConvexOn_Ioi_hasDerivAt_one`,
@@ -91,7 +91,7 @@ Corresponds to `paper.tex` (`arXiv:2303.03650v4`):
   `strictMonoOn_Ici_of_strictConvexOn_Ioi_hasDerivAt_one`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -106,7 +106,7 @@ open Real
 noncomputable def starConjugate (f : ℝ → ℝ) (t : ℝ) : ℝ := if 0 < t then t * f (1 / t) else 0
 /-- Definitional expansion of `starConjugate`. -/
 theorem starConjugate_def (f : ℝ → ℝ) (t : ℝ) :
-    starConjugate f t = if 0 < t then t * f (1 / t) else 0 := rfl
+    starConjugate f t = if 0 < t then t * f (1 / t) else 0 := by rfl
 /-- Evaluation of `starConjugate` on strictly positive arguments $0 < t$. -/
 @[simp, grind =] theorem starConjugate_of_pos (f : ℝ → ℝ) {t : ℝ} (ht : 0 < t) :
     starConjugate f t = t * f (1 / t) := by simp [starConjugate_def, ht]
@@ -141,7 +141,7 @@ theorem starConjugate_nonneg {f : ℝ → ℝ} (hf : ∀ s > 0, 0 ≤ f s) {t : 
 noncomputable def symmStarConjugate (f : ℝ → ℝ) (t : ℝ) : ℝ := (f t + starConjugate f t) / 2
 /-- Definitional expansion of `symmStarConjugate`. -/
 theorem symmStarConjugate_def (f : ℝ → ℝ) (t : ℝ) :
-    symmStarConjugate f t = (f t + starConjugate f t) / 2 := rfl
+    symmStarConjugate f t = (f t + starConjugate f t) / 2 := by rfl
 /-- `symmStarConjugate f` is self-conjugate on $(0, \infty)$. -/
 theorem starConjugate_symmStarConjugate_of_pos (f : ℝ → ℝ) {t : ℝ} (ht : 0 < t) :
     starConjugate (symmStarConjugate f) t = symmStarConjugate f t := by
@@ -343,12 +343,12 @@ theorem eq_of_offDiag_eq_of_row_sum_eq [Fintype X] {A B : Matrix X X ℝ}
 
 /-- A real square matrix `L` has strictly positive off-diagonal entries if $0 < L(x, y)$ whenever
 $x \ne y$. -/
-def HasPosOffDiag (L : Matrix X X ℝ) : Prop := ∀ ⦃x y : X⦄, x ≠ y → 0 < L x y
+@[expose] def HasPosOffDiag (L : Matrix X X ℝ) : Prop := ∀ ⦃x y : X⦄, x ≠ y → 0 < L x y
 /-- Definitional expansion of `HasPosOffDiag`. -/
 theorem hasPosOffDiag_def (L : Matrix X X ℝ) :
-    HasPosOffDiag L ↔ ∀ ⦃x y : X⦄, x ≠ y → 0 < L x y := Iff.rfl
+    HasPosOffDiag L ↔ ∀ ⦃x y : X⦄, x ≠ y → 0 < L x y := by rfl
 @[simp, grind =] theorem hasPosOffDiag_iff {L : Matrix X X ℝ} :
-    HasPosOffDiag L ↔ ∀ ⦃x y : X⦄, x ≠ y → 0 < L x y := Iff.rfl
+    HasPosOffDiag L ↔ ∀ ⦃x y : X⦄, x ≠ y → 0 < L x y := by rfl
 /-- Off-diagonal positivity $0 < L(x, y)$ ($x \ne y$) from `(HasPosOffDiag L)`. -/
 theorem HasPosOffDiag.apply {L : Matrix X X ℝ} (hL : HasPosOffDiag L) {x y : X} (hxy : x ≠ y) :
     0 < L x y := hL hxy
@@ -405,13 +405,13 @@ theorem HasPosOffDiag.jumpRateMatrix {L : Matrix X X ℝ} (hL : HasPosOffDiag L)
 
 /-- A finite-state matrix $L$ belongs to the $\pi$-reversible generator class $\mathcal{L}(\pi)$ if
 it is a Markov generator and satisfies detailed balance $\pi(x)\,L(x, y) = \pi(y)\,L(y, x)$. -/
-def IsReversibleGenerator (π : X → ℝ) (L : Matrix X X ℝ) : Prop :=
+@[expose] def IsReversibleGenerator (π : X → ℝ) (L : Matrix X X ℝ) : Prop :=
   L.IsMarkovGenerator ∧ ∀ x y, π x * L x y = π y * L y x
 /-- Definitional expansion of `IsReversibleGenerator`. -/
 theorem isReversibleGenerator_def (π : X → ℝ) (L : Matrix X X ℝ) :
-    IsReversibleGenerator π L ↔ L.IsMarkovGenerator ∧ ∀ x y, π x * L x y = π y * L y x := Iff.rfl
+    IsReversibleGenerator π L ↔ L.IsMarkovGenerator ∧ ∀ x y, π x * L x y = π y * L y x := by rfl
 @[simp, grind =] theorem isReversibleGenerator_iff {π : X → ℝ} {L : Matrix X X ℝ} :
-    IsReversibleGenerator π L ↔ L.IsMarkovGenerator ∧ ∀ x y, π x * L x y = π y * L y x := Iff.rfl
+    IsReversibleGenerator π L ↔ L.IsMarkovGenerator ∧ ∀ x y, π x * L x y = π y * L y x := by rfl
 /-- Every $\pi$-reversible generator is a Markov generator. -/
 theorem IsReversibleGenerator.isMarkovGenerator {π : X → ℝ} {L : Matrix X X ℝ}
     (hL : IsReversibleGenerator π L) : L.IsMarkovGenerator := hL.1
@@ -457,13 +457,13 @@ theorem IsReversibleGenerator.convex_comb {π : X → ℝ} {L₀ L₁ : Matrix X
   (h₀.smul (sub_nonneg.mpr hs.2)).add (h₁.smul hs.1)
 
 /-- A $\pi$-reversible Markov generator with strictly positive off-diagonal jump rates. -/
-def IsPosReversibleGenerator (π : X → ℝ) (L : Matrix X X ℝ) : Prop :=
+@[expose] def IsPosReversibleGenerator (π : X → ℝ) (L : Matrix X X ℝ) : Prop :=
   IsReversibleGenerator π L ∧ HasPosOffDiag L
 /-- Definitional expansion of `IsPosReversibleGenerator`. -/
 theorem isPosReversibleGenerator_def (π : X → ℝ) (L : Matrix X X ℝ) :
-    IsPosReversibleGenerator π L ↔ IsReversibleGenerator π L ∧ HasPosOffDiag L := Iff.rfl
+    IsPosReversibleGenerator π L ↔ IsReversibleGenerator π L ∧ HasPosOffDiag L := by rfl
 @[simp, grind =] theorem isPosReversibleGenerator_iff {π : X → ℝ} {L : Matrix X X ℝ} :
-    IsPosReversibleGenerator π L ↔ IsReversibleGenerator π L ∧ HasPosOffDiag L := Iff.rfl
+    IsPosReversibleGenerator π L ↔ IsReversibleGenerator π L ∧ HasPosOffDiag L := by rfl
 /-- Underlying `IsReversibleGenerator` of an `IsPosReversibleGenerator`. -/
 theorem IsPosReversibleGenerator.isReversibleGenerator {π : X → ℝ} {L : Matrix X X ℝ}
     (hL : IsPosReversibleGenerator π L) : IsReversibleGenerator π L := hL.1
@@ -531,7 +531,7 @@ noncomputable def piDual (π : X → ℝ) (L : Matrix X X ℝ) : Matrix X X ℝ 
   ProbabilityTheory.jumpRateMatrix (ProbabilityTheory.weightedAdjoint π L)
 /-- Definitional expansion of `piDual`. -/
 theorem piDual_def (π : X → ℝ) (L : Matrix X X ℝ) :
-    piDual π L = ProbabilityTheory.jumpRateMatrix (ProbabilityTheory.weightedAdjoint π L) := rfl
+    piDual π L = ProbabilityTheory.jumpRateMatrix (ProbabilityTheory.weightedAdjoint π L) := by rfl
 @[simp, grind =] theorem piDual_of_ne (π : X → ℝ) (L : Matrix X X ℝ) {x y : X} (hxy : x ≠ y) :
     piDual π L x y = (π y / π x) * L y x := by
   let q : X → X → ℝ := ProbabilityTheory.weightedAdjoint π L
@@ -655,14 +655,14 @@ noncomputable def genFDiv (π : X → ℝ) (f : ℝ → ℝ) (M L : Matrix X X �
   ∑ x : X, π x * ∑ y ∈ Finset.univ.erase x, L x y * f (M x y / L x y)
 /-- Definitional expansion of `genFDiv`. -/
 theorem genFDiv_def (π : X → ℝ) (f : ℝ → ℝ) (M L : Matrix X X ℝ) :
-    genFDiv π f M L = ∑ x : X, π x * ∑ y ∈ Finset.univ.erase x, L x y * f (M x y / L x y) := rfl
+    genFDiv π f M L = ∑ x : X, π x * ∑ y ∈ Finset.univ.erase x, L x y * f (M x y / L x y) := by rfl
 /-- Midpoint generator $f$-divergence $\overline{D}_f(L \Vert M) =
 D_f\bigl(L \big\Vert \frac{1}{2}(L + M)\bigr)$. -/
 noncomputable def genFDivBar (π : X → ℝ) (f : ℝ → ℝ) (L M : Matrix X X ℝ) : ℝ :=
   genFDiv π f L ((1 / 2 : ℝ) • (L + M))
 /-- Definitional expansion of `genFDivBar`. -/
 theorem genFDivBar_def (π : X → ℝ) (f : ℝ → ℝ) (L M : Matrix X X ℝ) :
-    genFDivBar π f L M = genFDiv π f L ((1 / 2 : ℝ) • (L + M)) := rfl
+    genFDivBar π f L M = genFDiv π f L ((1 / 2 : ℝ) • (L + M)) := by rfl
 /-- `genFDiv` depends only on the off-diagonal entries of $M$ and $L$. -/
 theorem genFDiv_congr_offDiag (π : X → ℝ) (f : ℝ → ℝ) {M₁ M₂ L₁ L₂ : Matrix X X ℝ}
     (hM : ∀ ⦃x y : X⦄, x ≠ y → M₁ x y = M₂ x y)
@@ -829,21 +829,21 @@ theorem genFDivBar_le_half_genFDiv {π : X → ℝ} (hπ : ∀ x, 0 ≤ π x) {f
 
 /-- Interior $f$-projection of $L$ onto positive off-diagonal $\pi$-reversible generators:
 $M_0 \in \arg\min_{M \in \mathcal{L}_+(\pi)} D_f(M \Vert L)$. -/
-def IsGenFProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
+@[expose] def IsGenFProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
   IsPosReversibleGenerator π M₀ ∧
     ∀ M, IsPosReversibleGenerator π M → genFDiv π f M₀ L ≤ genFDiv π f M L
 /-- Definitional expansion of `IsGenFProj`. -/
 theorem isGenFProj_def (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) :
     IsGenFProj π f L M₀ ↔
       IsPosReversibleGenerator π M₀ ∧
-        ∀ M, IsPosReversibleGenerator π M → genFDiv π f M₀ L ≤ genFDiv π f M L := Iff.rfl
+        ∀ M, IsPosReversibleGenerator π M → genFDiv π f M₀ L ≤ genFDiv π f M L := by rfl
 @[simp, grind =] theorem isGenFProj_iff {π : X → ℝ} {f : ℝ → ℝ} {L M₀ : Matrix X X ℝ} :
     IsGenFProj π f L M₀ ↔
       IsPosReversibleGenerator π M₀ ∧
-        ∀ M, IsPosReversibleGenerator π M → genFDiv π f M₀ L ≤ genFDiv π f M L := Iff.rfl
+        ∀ M, IsPosReversibleGenerator π M → genFDiv π f M₀ L ≤ genFDiv π f M L := by rfl
 
 /-- Unique interior $f$-projection of $L$ onto positive off-diagonal $\pi$-reversible generators. -/
-def IsUniqueGenFProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
+@[expose] def IsUniqueGenFProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
   IsPosReversibleGenerator π M₀ ∧
     ∀ M, IsPosReversibleGenerator π M →
       genFDiv π f M₀ L ≤ genFDiv π f M L ∧ (genFDiv π f M L = genFDiv π f M₀ L ↔ M = M₀)
@@ -853,13 +853,13 @@ theorem isUniqueGenFProj_def (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix
       IsPosReversibleGenerator π M₀ ∧
         ∀ M, IsPosReversibleGenerator π M →
           genFDiv π f M₀ L ≤ genFDiv π f M L ∧ (genFDiv π f M L = genFDiv π f M₀ L ↔ M = M₀) :=
-  Iff.rfl
+  by rfl
 @[simp, grind =] theorem isUniqueGenFProj_iff {π : X → ℝ} {f : ℝ → ℝ} {L M₀ : Matrix X X ℝ} :
     IsUniqueGenFProj π f L M₀ ↔
       IsPosReversibleGenerator π M₀ ∧
         ∀ M, IsPosReversibleGenerator π M →
           genFDiv π f M₀ L ≤ genFDiv π f M L ∧ (genFDiv π f M L = genFDiv π f M₀ L ↔ M = M₀) :=
-  Iff.rfl
+  by rfl
 /-- Every unique $f$-projection is an $f$-projection. -/
 theorem IsUniqueGenFProj.isGenFProj {π : X → ℝ} {f : ℝ → ℝ} {L M₀ : Matrix X X ℝ}
     (h : IsUniqueGenFProj π f L M₀) : IsGenFProj π f L M₀ := ⟨h.1, fun M hM ↦ (h.2 M hM).1⟩
@@ -874,22 +874,22 @@ theorem IsUniqueGenFProj.eq {π : X → ℝ} {f : ℝ → ℝ} {L M₀ M₁ : Ma
 
 /-- Interior $f^*$-projection of $L$ onto positive off-diagonal $\pi$-reversible generators:
 $M_0 \in \arg\min_{M \in \mathcal{L}_+(\pi)} D_f(L \Vert M)$. -/
-def IsGenFStarProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
+@[expose] def IsGenFStarProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
   IsPosReversibleGenerator π M₀ ∧
     ∀ M, IsPosReversibleGenerator π M → genFDiv π f L M₀ ≤ genFDiv π f L M
 /-- Definitional expansion of `IsGenFStarProj`. -/
 theorem isGenFStarProj_def (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) :
     IsGenFStarProj π f L M₀ ↔
       IsPosReversibleGenerator π M₀ ∧
-        ∀ M, IsPosReversibleGenerator π M → genFDiv π f L M₀ ≤ genFDiv π f L M := Iff.rfl
+        ∀ M, IsPosReversibleGenerator π M → genFDiv π f L M₀ ≤ genFDiv π f L M := by rfl
 @[simp, grind =] theorem isGenFStarProj_iff {π : X → ℝ} {f : ℝ → ℝ} {L M₀ : Matrix X X ℝ} :
     IsGenFStarProj π f L M₀ ↔
       IsPosReversibleGenerator π M₀ ∧
-        ∀ M, IsPosReversibleGenerator π M → genFDiv π f L M₀ ≤ genFDiv π f L M := Iff.rfl
+        ∀ M, IsPosReversibleGenerator π M → genFDiv π f L M₀ ≤ genFDiv π f L M := by rfl
 
 /-- Unique interior $f^*$-projection of $L$ onto positive off-diagonal $\pi$-reversible
 generators. -/
-def IsUniqueGenFStarProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
+@[expose] def IsUniqueGenFStarProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
   IsPosReversibleGenerator π M₀ ∧
     ∀ M, IsPosReversibleGenerator π M →
       genFDiv π f L M₀ ≤ genFDiv π f L M ∧ (genFDiv π f L M = genFDiv π f L M₀ ↔ M = M₀)
@@ -899,13 +899,13 @@ theorem isUniqueGenFStarProj_def (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Ma
       IsPosReversibleGenerator π M₀ ∧
         ∀ M, IsPosReversibleGenerator π M →
           genFDiv π f L M₀ ≤ genFDiv π f L M ∧ (genFDiv π f L M = genFDiv π f L M₀ ↔ M = M₀) :=
-  Iff.rfl
+  by rfl
 @[simp, grind =] theorem isUniqueGenFStarProj_iff {π : X → ℝ} {f : ℝ → ℝ} {L M₀ : Matrix X X ℝ} :
     IsUniqueGenFStarProj π f L M₀ ↔
       IsPosReversibleGenerator π M₀ ∧
         ∀ M, IsPosReversibleGenerator π M →
           genFDiv π f L M₀ ≤ genFDiv π f L M ∧ (genFDiv π f L M = genFDiv π f L M₀ ↔ M = M₀) :=
-  Iff.rfl
+  by rfl
 /-- Every unique $f^*$-projection is an $f^*$-projection. -/
 theorem IsUniqueGenFStarProj.isGenFStarProj {π : X → ℝ} {f : ℝ → ℝ} {L M₀ : Matrix X X ℝ}
     (h : IsUniqueGenFStarProj π f L M₀) : IsGenFStarProj π f L M₀ := ⟨h.1, fun M hM ↦ (h.2 M hM).1⟩
@@ -921,35 +921,35 @@ theorem IsUniqueGenFStarProj.eq {π : X → ℝ} {f : ℝ → ℝ} {L M₀ M₁ 
 
 /-- Unrestricted $f$-projection over the full cone $\mathcal{L}(\pi)$ (including boundary
 generators with zero off-diagonal entries). -/
-def IsUnrestrictedGenFProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
+@[expose] def IsUnrestrictedGenFProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
   IsReversibleGenerator π M₀ ∧
     ∀ M, IsReversibleGenerator π M → genFDiv π f M₀ L ≤ genFDiv π f M L
 /-- Definitional expansion of `IsUnrestrictedGenFProj`. -/
 theorem isUnrestrictedGenFProj_def (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) :
     IsUnrestrictedGenFProj π f L M₀ ↔
       IsReversibleGenerator π M₀ ∧
-        ∀ M, IsReversibleGenerator π M → genFDiv π f M₀ L ≤ genFDiv π f M L := Iff.rfl
+        ∀ M, IsReversibleGenerator π M → genFDiv π f M₀ L ≤ genFDiv π f M L := by rfl
 @[simp, grind =]
 theorem isUnrestrictedGenFProj_iff {π : X → ℝ} {f : ℝ → ℝ} {L M₀ : Matrix X X ℝ} :
     IsUnrestrictedGenFProj π f L M₀ ↔
       IsReversibleGenerator π M₀ ∧
-        ∀ M, IsReversibleGenerator π M → genFDiv π f M₀ L ≤ genFDiv π f M L := Iff.rfl
+        ∀ M, IsReversibleGenerator π M → genFDiv π f M₀ L ≤ genFDiv π f M L := by rfl
 
 /-- Unrestricted $f^*$-projection over the full cone $\mathcal{L}(\pi)$ (including boundary
 generators with zero off-diagonal entries). -/
-def IsUnrestrictedGenFStarProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
+@[expose] def IsUnrestrictedGenFStarProj (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) : Prop :=
   IsReversibleGenerator π M₀ ∧
     ∀ M, IsReversibleGenerator π M → genFDiv π f L M₀ ≤ genFDiv π f L M
 /-- Definitional expansion of `IsUnrestrictedGenFStarProj`. -/
 theorem isUnrestrictedGenFStarProj_def (π : X → ℝ) (f : ℝ → ℝ) (L M₀ : Matrix X X ℝ) :
     IsUnrestrictedGenFStarProj π f L M₀ ↔
       IsReversibleGenerator π M₀ ∧
-        ∀ M, IsReversibleGenerator π M → genFDiv π f L M₀ ≤ genFDiv π f L M := Iff.rfl
+        ∀ M, IsReversibleGenerator π M → genFDiv π f L M₀ ≤ genFDiv π f L M := by rfl
 @[simp, grind =]
 theorem isUnrestrictedGenFStarProj_iff {π : X → ℝ} {f : ℝ → ℝ} {L M₀ : Matrix X X ℝ} :
     IsUnrestrictedGenFStarProj π f L M₀ ↔
       IsReversibleGenerator π M₀ ∧
-        ∀ M, IsReversibleGenerator π M → genFDiv π f L M₀ ≤ genFDiv π f L M := Iff.rfl
+        ∀ M, IsReversibleGenerator π M → genFDiv π f L M₀ ≤ genFDiv π f L M := by rfl
 /-- Boundary zero-trap witness: under the $0 \cdot f(a / 0) = 0$ convention, the zero generator
 $0 \in \mathcal{L}(\pi)$ minimizes $M \mapsto D_f(L \Vert M)$ over all of $\mathcal{L}(\pi)$
 whenever $\pi \ge 0$, $L$ is a Markov generator, and $f \ge 0$ on $[0, \infty)$. -/
@@ -1111,7 +1111,7 @@ section Benchmark
 /-- Biased continuous-time 3-cycle generator on `Fin 3` with jump rate $2$ for $x \to x + 1$ and
 jump rate $1$ for $x \to x + 2$: $\pi$-stationary for the uniform distribution, positive
 off-diagonal, and genuinely non-reversible. -/
-def cyclicGeneratorFinThree : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def cyclicGeneratorFinThree : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun x y ↦ if x = y then -3 else if y = x + 1 then 2 else 1
 
 /-- Non-vacuity witness: `cyclicGeneratorFinThree` is a uniformly stationary, positive-off-diagonal,

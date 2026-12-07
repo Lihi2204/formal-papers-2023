@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -25,21 +25,21 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 /-!
 # Property $(\star)$ and Piecewise $(d - 1)$-Periodicity
 
-Formalizes Section 5 (Theorem 1.8) of Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
-*Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis
+Formalizes Section 5 (Theorem 1.6) of Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
+*Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis
 2024:13) under standard Lean axioms.
 
 ## Main declarations
 
-- **Theorem 1.8**: `property_star_implies_piecewise_periodic` — every
+- **Theorem 1.6**: `property_star_implies_piecewise_periodic` — every
   joint co-tile for a $(d - 1)$-tuple of finite tiles in $\mathbb{Z}^d$ ($d \ge 2$) with
   property $(\star)$ is piecewise $(d - 1)$-periodic.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- Section 1 (`\label{thm:main1}`, lines 313–316);
-- Section 5 (proof of `\label{thm:main1}`, lines 1019–1065).
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- Section 1 (Theorem 1.6, `main.tex:313-316`);
+- Section 5 (proof of Theorem 1.6, `main.tex:1019-1065`).
 
 ## Formalization Notes
 

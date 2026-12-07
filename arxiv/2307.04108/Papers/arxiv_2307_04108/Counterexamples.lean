@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoav Kolumbus, Menahem Levy, Noam Nisan,
    "Asynchronous Proportional Response Dynamics in Markets with Adversarial Scheduling",
-   arXiv:2307.04108 (v1), https://arxiv.org/abs/2307.04108. Original paper copyright (c) 2023
+   arXiv:2307.04108 (v2), https://arxiv.org/abs/2307.04108. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Tactic.NormNum
 # Source Discrepancy Counterexamples and Non-Degenerate Generic Market Witnesses
 
 This module provides two verification components for Kolumbus, Levy, and Nisan
-(`arXiv:2307.04108v1`) under standard Lean axioms:
+(`arXiv:2307.04108v2`) under standard Lean axioms:
 
 1. **Counterexamples to the equality clause and multi-player proof step of
    `\label{lemma:kl_div_bids}`**:

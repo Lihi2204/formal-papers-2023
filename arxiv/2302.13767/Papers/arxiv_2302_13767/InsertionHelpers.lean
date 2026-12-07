@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Du, Philip B. Zhang, "Enumerations of
    some pattern-avoiding Fishburn permutations", arXiv:2302.13767,
-   https://arxiv.org/abs/2302.13767v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.13767v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2302_13767.Defs
 
 Combinatorial insertion/deletion bijections, active-site fiber decompositions, general direct-sum
 pattern containment, and `2 1 ⊕ τ` prefix reductions for Yujie Du and Philip B. Zhang,
-*On enumeration of pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v1`, staged in
+*On enumeration of pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v3`, staged in
 `Fishburn.tex`):
 
 - General position/value insertion and deletion (`insertAt`, `deleteAt`, `insertAtEquiv`) and
@@ -44,7 +44,7 @@ pattern containment, and `2 1 ⊕ τ` prefix reductions for Yujie Du and Philip 
 
 ## Source correspondence
 
-- `Fishburn.tex` (`arXiv:2302.13767v1`):
+- `Fishburn.tex` (`arXiv:2302.13767v3`):
   - Section 1 (direct sum `σ ⊕ τ` and active-site definition, line 220):
     `IsActiveSite`, `activeSites`, `activeSitesEquiv`,
     `card_fishburnAvoiding_succ_eq_sum_activeSites`, `containsPattern_directSum_iff`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 Formalization of the single-vortex Hilbert space, harmonic-oscillator
 Fock basis states, ladder operators, canonical commutation relation, and mode Hilbert-sum
 decomposition from Section 3 of S. V. Talalov, *The turbulence development at its initial stage:
-a scenario based on the idea of vortices decay* (`arXiv:2303.05908v1`,
+a scenario based on the idea of vortices decay* (`arXiv:2303.05908v3`,
 https://arxiv.org/abs/2303.05908), verified under standard Lean axioms.
 
 ## Main declarations
@@ -48,8 +48,8 @@ https://arxiv.org/abs/2303.05908), verified under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v1`),
-Section 3 (`\label{space_quant}` and internal harmonic oscillator basis and ladder formulas).
+Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v3`),
+Section 3 (Eq. (8) at line 219 and internal harmonic oscillator basis and ladder formulas).
 
 ## Formalization Notes
 

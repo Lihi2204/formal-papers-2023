@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ Wires the Example 5 Gamma-ratio kernel `gammaRatioKernel` and repaired Meijer $G
 `IsKuznetsovKernel` framework and Theorem 1(ii) of `Papers.«arxiv-2312.03261».Kernel`, establishes
 the reduction of Example 5 at $n = 1, \alpha_1 = 1, m = 0$ to the Example 3 incomplete Gamma
 kernel, and gives three explicit counterexamples refuting the printed Example 5 Meijer $G$ formula
-in `arXiv:2312.03261v1`. All results are proved under standard Lean axioms.
+in `arXiv:2312.03261v2`. All results are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ in `arXiv:2312.03261v1`. All results are proved under standard Lean axioms.
 
 ## Source correspondence & formalization notes
 
-* Example 5 (`main.tex`, lines 554–586, Equations (19)–(20)) of `arXiv:2312.03261v1`.
+* Example 5 (`main.tex`, lines 554–586, Equations (19)–(20)) of `arXiv:2312.03261v2`.
 * Lines 572–583: the printed Meijer $G$ formula omits the factor $1/2$ and swaps $0$ and $1$
   between $\mathbf{a}$ and $\mathbf{b}$; counterexamples show both discrepancies fail at
   $n = 1, \alpha_1 = 1, m = 0, s = 0$.
@@ -240,7 +240,7 @@ theorem example_5_expansion_log_of_isKuznetsovKernel {n m : ℕ} (α : Fin n →
     exact mellinBarnes_gammaRatioKernel_eq_half_mul_meijerGLogAt α β (1 - s) h1s_gt _
   simpa only [hterm1, hterm2] using h1
 
-/-- **Example 5 series expansion for `completedRiemannZeta`** (`arXiv:2312.03261v1`, Example 5,
+/-- **Example 5 series expansion for `completedRiemannZeta`** (`arXiv:2312.03261v2`, Example 5,
 repaired with the factor `1 / 2` and corrected Meijer $G$ parameter vectors) for any
 `1 / 2 < a < 2 * Re(α_j)`, `0 < Re(β_j)`, and `π * (m - n) < b < π / 2`. -/
 theorem example_5_expansion_log {n m : ℕ} (α : Fin n → ℂ) (β : Fin m → ℂ)
@@ -457,7 +457,7 @@ private lemma verticalIntegrable_cosec_gamma {s : ℂ} {γ : ℝ}
         rw [show Real.exp (-(c * |y|)) = Real.exp (-(3 * Real.pi * |y| / 2)) *
           Real.exp (|u.im| * |y|) by rw [← Real.exp_add]; congr 1; dsimp [c]; ring]; ring
 
-/-- **Reduction of Example 5 to Example 3 (`arXiv:2312.03261v1`, line 584)**:
+/-- **Reduction of Example 5 to Example 3 (`arXiv:2312.03261v2`, line 584)**:
 at `n = 1, α = ![1], m = 0`, for `max 0 (s.re / 2) < γ < (2 + s.re) / 2` and
 `|u.im| < 3π / 2`, the repaired Example 5 Meijer $G$-function equals the Example 3 incomplete
 Gamma kernel:
@@ -802,7 +802,7 @@ private lemma printed_mellin_contradiction {c : ℂ} (hc : c ≠ 2) :
     mul_right_cancel₀ (mul_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero) hGhalf_ne) hM
   exact hc (by linear_combination -4 * hc_eq)
 
-/-- **Counterexample 1 to the printed Example 5 formula (`arXiv:2312.03261v1`, lines 572–583)**:
+/-- **Counterexample 1 to the printed Example 5 formula (`arXiv:2312.03261v2`, lines 572–583)**:
 at `n = 1, α = ![1], m = 0, s = 0, γ = 1 / 2`, the paper's printed formula
 `A * G_{2,3}^{3,1}(a_printed; 0, b_printed | x)` is not identically equal on `x > 0` to the true
 Example 3 kernel `(1 / 2) * exp(x) * Γ(0, x)` (`π^{3/2}/4 ≠ π^{3/2}/2`). -/

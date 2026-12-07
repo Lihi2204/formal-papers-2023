@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,12 +20,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Counterexamples for Statement Discrepancies in `arXiv:2305.19179v1` (Part II)
+# Counterexamples for Statement Discrepancies in `arXiv:2305.19179v2` (Part II)
 
 Concrete compiling counterexamples on `EuclideanSpace ℝ (Fin 2)` refuting the printed rate
-constants in Theorem 5 (`\label{thm:rate_nonconvex}`) and Theorem 8 (`\label{thm:rate_acc_sketch}`)
+constants in Theorem 5 and Theorem 8
 of Damien Scieur, *Adaptive Quasi-Newton and Anderson Acceleration Framework with Explicit Global
-(Accelerated) Convergence Rates* (`arXiv:2305.19179v1`), complementing `Errata.lean`.
+(Accelerated) Convergence Rates* (`arXiv:2305.19179v2`), complementing `Errata.lean`.
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ of Damien Scieur, *Adaptive Quasi-Newton and Anderson Acceleration Framework wit
   `L = 1`, `M₀ = 2 M₁ < 2 L`, global lower bound `f_star ≤ f w`, all requirements holding for
   `0 ≤ i ≤ 1`).
 * `erratum_rate_acc_sketch_denom_cube`: refutes the `(t + 1) ^ 3` denominator in the initial
-  `\tilde λ` remainder term of `\label{thm:rate_acc_sketch}` (`ms.tex:442-453`,
+  `\tilde λ` remainder term of Theorem 8 (`ms.tex:442-453`,
   `missingproofs.tex:1075`) along an infinite `IsAccelTrajectory` (`d = N = 2`, `t = 1`, `L = 0`,
   `M₀ = 1`, `R = 1`) on a strongly convex radial quadratic with an ill-conditioned Pythagorean
   secant basis, where `f (x 1) - f xStar` exceeds the printed bound (`1.64x`).
@@ -364,7 +364,7 @@ private lemma ncPhi_ge_neg_one (u : ℝ) : ncPhi (-1) ≤ ncPhi u := by
     dsimp only [ncA]; positivity
   linarith only [hid, hnn]
 
-/-- Nonconvex 2D counterexample objective for Theorem 5 (`\label{thm:rate_nonconvex}`):
+/-- Nonconvex 2D counterexample objective for Theorem 5:
 smoothness constant `L = 1` with `M₀ < 2 * L` yet `‖∇f(x₁)‖` beats the printed factor-`1` bound. -/
 def ncObj (u : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ncPhi (u 0) + ncb₀ * (u 0 * u 1) + (ncK / 2) * (u 1) ^ 2 -
@@ -641,7 +641,7 @@ private lemma ncObj_neg_e0_eq : ncObj (-e0_2) = nca := by
     not_false_eq_true, zero_pow, Real.sin_zero]
   dsimp only [ncPhi, nca, ncA, ncC]; norm_num
 
-/-- **Erratum (`ms.tex:411-418`, `\label{thm:rate_nonconvex}`; `missingproofs.tex:867, 875, 908`):**
+/-- **Erratum (`ms.tex:411-418`, Theorem 5; `missingproofs.tex:867, 875, 908`):**
 even when `0 < L` and `0 < M₀ ≤ 2 * L`, dropping the factor of `2` in front of `C₁` makes the
 printed nonconvex global convergence bound false along a genuine backtracking Type I trajectory on
 `EuclideanSpace ℝ (Fin 2)`. -/
@@ -1311,7 +1311,7 @@ private lemma acc_type1Model_strict_min {β : EuclideanSpace ℝ (Fin 2)} (hβ :
       rw [hK_eq]; linarith only [hu_nn, h1, h2]
   linarith only [hval0, hmain_lt, mul_le_mul_of_nonneg_left hv3 (by norm_num : (0 : ℝ) ≤ 1 / 6)]
 
-/-- **Erratum (`ms.tex:442-453`, `\label{thm:rate_acc_sketch}`; `missingproofs.tex:1075`):**
+/-- **Erratum (`ms.tex:442-453`, Theorem 8; `missingproofs.tex:1075`):**
 writing `(t + 1) ^ 3` instead of `B_t = t(t + 1)(t + 2) / 6` in the denominator of the
 `\tilde λ` remainder term makes the printed accelerated convergence bound false along a genuine
 infinite `IsAccelTrajectory` (`d = N = 2`, `t = 1`, `L = 0`, `M₀ = 1`, `R = 1`). -/

@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2304.08723"
     source_category: "arxiv"
     arxiv: "2304.08723"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2023-04-18"
     updated_date: "2023-06-25"
     doi: "10.1103/PhysRevD.107.126022"

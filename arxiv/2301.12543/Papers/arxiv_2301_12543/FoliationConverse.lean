@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,11 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2301_12543.FoliationLineSlope
-public import Papers.arxiv_2301_12543.FoliationTangency
 
 import Mathlib.Analysis.Normed.Group.Quotient
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Quotient
+import Papers.arxiv_2301_12543.FoliationTangency
 import TauCeti.Geometry.Manifold.Distribution.Diffeomorph
 import TauCeti.Geometry.Manifold.Distribution.FlatChart
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
@@ -25,11 +25,11 @@ import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 # Foliation-to-CLF Converse Theorem (Proposition 7.2)
 
 This module formalizes Proposition 7.2 of Section 7 of Massimo Marino and Doriano Brogioli,
-`arXiv:2301.12543v2` (`lyapunov.tex`), under standard Lean axioms;
+`arXiv:2301.12543v3` (`lyapunov.tex`), under standard Lean axioms;
 the logarithmic coefficient identity and compact-manifold
 specialization (Proposition 7.3) appear in `Papers/arxiv_2301_12543/FoliationCompactConverse.lean`:
 
-* **Proposition 7.2** (`\label{prop:geo:foliation:CLF}`, lines 1316–1417 of `arXiv:2301.12543v2`):
+* **Proposition 7.2** (lines 1442–1543 of `arXiv:2301.12543v3`):
   `Papers.arxiv_2301_12543.prop_foliation_is_clf_foliation`,
   `Papers.arxiv_2301_12543.prop_foliation_is_clf_foliation_sliceChart`,
   `Papers.arxiv_2301_12543.prop_foliation_is_clf_foliation_of_distinct_le`,
@@ -38,14 +38,14 @@ specialization (Proposition 7.3) appear in `Papers/arxiv_2301_12543/FoliationCom
 
 ## Source correspondence
 
-* Section 7 (`\label{prop:geo:foliation:CLF}`, lines 1316–1417 of `arXiv:2301.12543v2`):
+* Section 7, Proposition 7.2 (lines 1442–1543 of `arXiv:2301.12543v3`):
   `prop_foliation_is_clf_foliation`, `prop_foliation_is_clf_foliation_sliceChart`,
   `prop_foliation_is_clf_foliation_of_distinct_le`, `prop_foliation_is_clf_foliation_univ`,
   `prop_foliation_is_clf_foliation_univ_of_distinct_le`.
 
 ## Formalization notes
 
-In `arXiv:2301.12543v2`, Propositions 7.2 and 7.3 omit the hypotheses that `μ` assigns positive
+In `arXiv:2301.12543v3`, Propositions 7.2 and 7.3 omit the hypotheses that `μ` assigns positive
 measure to nonempty open sets (`μ.IsOpenPosMeasure`) and that `(F, v₀, ..., v_{k-1})` are linearly
 independent; see `Papers/arxiv_2301_12543/FoliationMeasureCounterexamples.lean` and
 `Papers/arxiv_2301_12543/README.md` (`## Formalization Notes`).

@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,8 +17,8 @@ module
 -/
 
 public import Papers.arxiv_2309_08306.DiskPolySpan
-public import Papers.arxiv_2309_08306.BoundaryMultipliers
 
+import Papers.arxiv_2309_08306.BoundaryMultipliers
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Complex.CauchyIntegral
@@ -26,10 +26,10 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 /-!
 # Cyclic Semigroup Spans of Rational Outer Functions and Inner Factors on $H^2(\mathbb{D})$
 
-Formalization of Proposition 4.7 (`\label{prop pn}`, `\label{pn}`), Theorem 4.8
-(`\label{thm improvedgeneralg}`), and Remark 4.11(1)–(2) from Section 4 of Y. Liang and
+Formalization of Proposition 4.7, Theorem 4.8,
+and Remark 4.11(1)–(2) from Section 4 of Y. Liang and
 J. R. Partington, *Cyclic nearly invariant subspaces for semigroups of isometries*
-(`main.tex`, lines 458–474 and 493–495, arXiv:2309.08306v1), under
+(`main.tex`, lines 458–474 and 493–495, arXiv:2309.08306v2), under
 standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ standard Lean axioms.
   Remark 4.11(1)–(2) on inner factors and general rational-outer factorizations.
 
 ## Source correspondence
-- `main.tex` (arXiv:2309.08306v1), Section 4: Proposition 4.7
+- `main.tex` (arXiv:2309.08306v2), Section 4: Proposition 4.7
   (lines 458–470), Theorem 4.8 (lines 473–474), and Remark 4.11(1)–(2) (lines 493–495).
 
 ## Formalization notes
@@ -175,11 +175,11 @@ private lemma hardyBasis_zero_ne_toeplitz_diskCircleZeroFactor (w₀ : Circle) (
     simpa [P, Q] using hpt
   exact one_ne_zero (eq_zero_of_rootMultiplicity_lt_poly_mul_ae_eq_on_circle hP hζ₀ hlt hae).1
 
-/-! ### Proposition 4.7 (`\label{prop pn}`, `\label{pn}`): Sharp Formula and Disproof -/
+/-! ### Proposition 4.7: Sharp Formula and Disproof -/
 
 section PropCirclePoly
 
-/-- **Sharp repair of Proposition 4.7** (`\label{prop pn}`, `\label{pn}`, `main.tex:458–470`):
+/-- **Sharp repair of Proposition 4.7** (`main.tex:458–470`):
 for every $n \in \mathbb{N}$, $w : \mathrm{Fin}\,n \to \mathbb{T}$, and $\delta > 0$, letting
 $r = \#\{j \mid w_j = 1\}$,
 $$A(\widetilde{p}_n) = \Bigl(\prod_{w_j \neq 1} (z + w_j)\Bigr) K_{z^{r+1}\phi^\delta}.$$ -/
@@ -263,7 +263,7 @@ theorem hardyBasis_zero_not_mem_diskSpanA_diskCirclePoly_of_exists_ne_one
   rw [hprod, toeplitz_mul_apply hrest_alg] at hk
   exact hardyBasis_zero_ne_toeplitz_diskCircleZeroFactor (w j₀) _ hk
 
-/-- **Disproof of literal Proposition 4.7** (`\label{prop pn}`, `main.tex:458–470`):
+/-- **Disproof of literal Proposition 4.7** (`main.tex:458–470`):
 for every $\delta > 0$, $n \in \mathbb{N}$, and $w : \mathrm{Fin}\,n \to \mathbb{T}$ with
 $\exists j_0,\, w_{j_0} \neq 1$,
 $$A(\widetilde{p}_n) \neq K_{z^{n+1}\phi^\delta}.$$ -/
@@ -276,7 +276,7 @@ theorem diskSpanA_diskCirclePoly_ne_modelSpace_of_exists_ne_one
 
 end PropCirclePoly
 
-/-! ### Theorem 4.8 (`\label{thm improvedgeneralg}`): Rational Outer Functions -/
+/-! ### Theorem 4.8: Rational Outer Functions -/
 
 section ThmRationalOuter
 
@@ -290,7 +290,7 @@ theorem diskSpanA_toeplitz_mul_diskCirclePoly_eq_map
       (diskSpanA δ (diskCirclePoly w)).map (toeplitz q).toLinearMap :=
   diskSpanA_toeplitz_of_isUnit hq hu δ (diskCirclePoly w)
 
-/-- **Sharp repair of Theorem 4.8** (`\label{thm improvedgeneralg}`, `main.tex:473–474`):
+/-- **Sharp repair of Theorem 4.8** (`main.tex:473–474`):
 for every $w : \mathrm{Fin}\,n \to \mathbb{T}$, $q \in H^\infty(\mathbb{T}) \cap
 L^\infty(\mathbb{T})^\times$, and $\delta > 0$,
 $$A(q \widetilde{p}_n) = \Bigl(q \prod_{w_j \neq 1} (z + w_j)\Bigr) K_{z^{r+1}\phi^\delta},$$
@@ -320,7 +320,7 @@ theorem diskSpanA_toeplitz_mul_diskCirclePoly_eq_of_eq_one
   rw [diskSpanA_toeplitz_of_isUnit hq hu δ (diskCirclePoly w),
     diskSpanA_diskCirclePoly_eq_modelSpace_of_eq_one w hw hδ]
 
-/-- **Disproof of literal Theorem 4.8** (`\label{thm improvedgeneralg}`, `main.tex:473–474`):
+/-- **Disproof of literal Theorem 4.8** (`main.tex:473–474`):
 for every $q \in H^\infty(\mathbb{T}) \cap L^\infty(\mathbb{T})^\times$, $\delta > 0$, and
 $w : \mathrm{Fin}\,n \to \mathbb{T}$ with $\exists j_0,\, w_{j_0} \neq 1$,
 $$A(q \widetilde{p}_n) \neq T_q(K_{z^{n+1}\phi^\delta}).$$ -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mykola Semenyakin, Yevheniia Cheipesh, and
    Yaroslav Herasymenko, "Classifying fermionic states via many-body correlation measures",
-   arXiv:2309.07956v1, https://arxiv.org/abs/2309.07956v1, DOI:
+   arXiv:2309.07956v3, https://arxiv.org/abs/2309.07956v3, DOI:
    https://doi.org/10.22331/q-2025-04-15-1705, Quantum 9, 1705 (2025). Original paper copyright
    (c) 2025 Mykola Semenyakin, Yevheniia Cheipesh, and Yaroslav Herasymenko, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ unitary invariance of the Plücker operator $\Omega$, its powers $\Omega^k$, the
 $\omega_k$, and the correlated state classes $\mathcal{G}_k$, and the complete equivalence between
 membership in $\mathcal{G}_1$, vanishing single-body purity $\omega_1 = \mathrm{Tr}(\rho_1 -
 \rho_1^2) = 0$, and being a Slater determinant state from *Classifying fermionic states via
-many-body correlation measures* (`arXiv:2309.07956v1`). All results are proved under standard Lean
+many-body correlation measures* (`arXiv:2309.07956v3`). All results are proved under standard Lean
 axioms.
 
 ## Main declarations

@@ -14,13 +14,13 @@ public import PaperLib.MeasureTheory.RadialProjection.Basic
 import PaperLib.MeasureTheory.RadialProjection.OrponenShmerkinWang
 
 /-!
-# Continuum Euclidean Radial Projection Background (`arXiv:2311.05127v2`, Section 1.2)
+# Continuum Euclidean Radial Projection Background (`arXiv:2311.05127v2`)
 
-This module formalizes the continuum Euclidean radial projection analogs of Theorems 1.1 and 1.2
-cited in Section 1.2 of Paige Bright, Ben Lund, and Thang Pham, *On a radial projection conjecture
-and pinned directions in finite spaces* (`arXiv:2311.05127v2`, `Arxiv_2025__1_.tex`, citing
-Orponen–Shmerkin–Wang [OSW] and Liu [liu]), together with Mattila–Orponen's radial visibility
-bound.
+This module formalizes the motivational continuum Euclidean radial projection analogs of Theorems
+1.1 and 1.2 by Orponen–Shmerkin–Wang (`[OSW]`, cited in passing in Section 1.2 "Main ideas" of
+Paige Bright, Ben Lund, and Thang Pham, *On a radial projection conjecture and pinned directions in
+finite spaces*, `arXiv:2311.05127v2`, `Arxiv_2025__1_.tex`), together with the earlier continuum
+radial projection bounds of Liu (`[liu]`, listed in the bibliography) and Mattila–Orponen.
 
 For a center $y \in \mathbb{R}^d$ and subset $E \subseteq \mathbb{R}^d$, the Euclidean radial
 projection $\pi^y(x) = \|x - y\|^{-1}(x - y)$ (`EuclideanSpace.radialProj y x`) maps
@@ -78,18 +78,20 @@ Orponen–Shmerkin–Wang (2024) instantiate the canonical Euclidean pillars exp
 
 ## Source correspondence
 
-- `Arxiv_2025__1_.tex` (`arXiv:2311.05127v2`, Section 1.2):
-  - Continuous analogs of Theorems 1.1 and 1.2 proved by T. Orponen, P. Shmerkin, and H. Wang,
-    *Geom. Funct. Anal.* 34 (2024), no. 1, 164–201 (cited as `[OSW]`):
-    `dimH_radialProj_lt_self_le_of_mem_Ioc`, `toReal_dimH_radialProj_lt_self_le_of_mem_Ioc`,
+- `Arxiv_2025__1_.tex` (`arXiv:2311.05127v2`):
+  - Continuous analogs of Theorems 1.1 and 1.2 (cited in Section 1.2 "Main ideas") proved by
+    T. Orponen, P. Shmerkin, and H. Wang, *Geom. Funct. Anal.* 34(1) (2024), 164–201 (cited as
+    `[OSW]`): `dimH_radialProj_lt_self_le_of_mem_Ioc`,
+    `toReal_dimH_radialProj_lt_self_le_of_mem_Ioc`,
     `toReal_dimH_radialProj_lt_self_le_of_mem_Icc`, `dimH_radialProj_lt_ofReal_le_conj12`,
     `toReal_dimH_radialProj_lt_le_max_conj12`, `toReal_dimH_radialProj_lt_le_conj12`,
     `radialProj_lt_eq_empty_of_nonpos_conj12`, `borel_plane_radialProj_conjec_eq`,
     `exists_borel_plane_radialProj_conjec_witness`,
     `exists_borel_closedBall_radialProj_conj12_witness`.
-  - Earlier continuum radial projection bounds by B. Liu, *Rev. Mat. Iberoam.* 37(4) (2021),
-    1307–1319 (cited as `[liu]`) and P. Mattila and T. Orponen, *Proc. Amer. Math. Soc.* 144(8)
-    (2016), 3419–3430: `dimH_radialProj_hausdorffMeasure_zero_le_conti_one`,
+  - Earlier continuum radial projection background bounds by B. Liu, *Rev. Mat. Iberoam.* 37(4)
+    (2020), 1307–1319 (listed in the bibliography as `[liu]`) and P. Mattila and T. Orponen,
+    *Proc. Amer. Math. Soc.* 144(8) (2016), 3419–3430:
+    `dimH_radialProj_hausdorffMeasure_zero_le_conti_one`,
     `toReal_dimH_radialProj_hausdorffMeasure_zero_le_conti_one`,
     `toReal_dimH_image_radialProj_hausdorffMeasure_zero_le_conti_one`,
     `dimH_radialProj_lt_self_le_conti_two`, `toReal_dimH_radialProj_lt_self_le_conti_two`.

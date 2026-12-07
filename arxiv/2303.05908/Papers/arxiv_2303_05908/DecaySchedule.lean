@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -13,6 +13,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.Probability.Distributions.Exponential
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
@@ -25,7 +26,7 @@ import Mathlib.MeasureTheory.Group.Arithmetic
 
 Formalization of the vortex decay time schedule, survival and decay probabilities, and multi-step
 scenario probability weights from Sections 4–5 of S. V. Talalov, *"The turbulence development at
-its initial stage: a scenario based on the idea of vortices decay"*, `arXiv:2303.05908v1`, proved
+its initial stage: a scenario based on the idea of vortices decay"*, `arXiv:2303.05908v3`, proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -39,6 +40,10 @@ under standard Lean axioms.
 - **Single-vortex survival and decay probabilities**:
   `Papers.arxiv_2303_05908.vortexSurvivalProb`,
   `Papers.arxiv_2303_05908.singleVortexDecayProb`,
+  `Papers.arxiv_2303_05908.vortexDecayMeasure`,
+  `Papers.arxiv_2303_05908.isProbabilityMeasure_vortexDecayMeasure`,
+  `Papers.arxiv_2303_05908.cdf_vortexDecayMeasure_eq_singleVortexDecayProb`,
+  `Papers.arxiv_2303_05908.vortexDecayMeasure_real_Ioi_eq_vortexSurvivalProb`,
   `Papers.arxiv_2303_05908.vortexSurvivalProb_add_singleVortexDecayProb`,
   `Papers.arxiv_2303_05908.vortexSurvivalProb_pos`,
   `Papers.arxiv_2303_05908.vortexSurvivalProb_le_one`,
@@ -64,27 +69,36 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2303.05908v1` (`Talalov_2023_revised2.tex`, Sections 4–5):
-  - `\label{t_random}` (Section 4): `Papers.arxiv_2303_05908.decayStepCount`,
+- `arXiv:2303.05908v3` (`Talalov_2023_revised2.tex`, Sections 4–5):
+  - Eq. (16) (Section 4, `Talalov_2023_revised2.tex:372-375`):
+    `Papers.arxiv_2303_05908.decayStepCount`,
     `Papers.arxiv_2303_05908.decayCountNat`,
     `Papers.arxiv_2303_05908.decayCountNat_eq_of_two_mul_le`,
     `Papers.arxiv_2303_05908.IsOrderedDecaySchedule`.
-  - `\label{p1}` (Section 5): `Papers.arxiv_2303_05908.vortexSurvivalProb`,
+  - Eq. (27) (Section 5, `Talalov_2023_revised2.tex:513-516`):
+    `Papers.arxiv_2303_05908.vortexSurvivalProb`,
+    `Papers.arxiv_2303_05908.vortexDecayMeasure`,
+    `Papers.arxiv_2303_05908.isProbabilityMeasure_vortexDecayMeasure`,
+    `Papers.arxiv_2303_05908.vortexDecayMeasure_real_Ioi_eq_vortexSurvivalProb`,
     `Papers.arxiv_2303_05908.vortexSurvivalProb_pos`,
     `Papers.arxiv_2303_05908.vortexSurvivalProb_le_one`,
     `Papers.arxiv_2303_05908.vortexSurvivalProb_lt_one`.
-  - `\label{w1}` (Section 5): `Papers.arxiv_2303_05908.singleVortexDecayProb`,
+  - Eq. (28) (Section 5, `Talalov_2023_revised2.tex:523-526`):
+    `Papers.arxiv_2303_05908.singleVortexDecayProb`,
+    `Papers.arxiv_2303_05908.cdf_vortexDecayMeasure_eq_singleVortexDecayProb`,
     `Papers.arxiv_2303_05908.vortexSurvivalProb_add_singleVortexDecayProb`,
     `Papers.arxiv_2303_05908.singleVortexDecayProb_nonneg`,
     `Papers.arxiv_2303_05908.singleVortexDecayProb_pos`,
     `Papers.arxiv_2303_05908.singleVortexDecayProb_lt_one`.
-  - `\label{wk}` (Section 5): `Papers.arxiv_2303_05908.heaviside`,
+  - Eq. (29) (Section 5, `Talalov_2023_revised2.tex:532-535`):
+    `Papers.arxiv_2303_05908.heaviside`,
     `Papers.arxiv_2303_05908.stepDecayWeight`,
     `Papers.arxiv_2303_05908.stepDecayWeight_eq_single_mul_pow`,
     `Papers.arxiv_2303_05908.stepDecayWeight_nonneg`,
     `Papers.arxiv_2303_05908.stepDecayWeight_le_one`,
     `Papers.arxiv_2303_05908.stepDecayWeight_pos_iff`.
-  - `\label{w_final}` (Section 5): `Papers.arxiv_2303_05908.scenarioDecayWeight`,
+  - Eq. (30) (Section 5, `Talalov_2023_revised2.tex:538-541`):
+    `Papers.arxiv_2303_05908.scenarioDecayWeight`,
     `Papers.arxiv_2303_05908.scenarioDecayWeight_nonneg`,
     `Papers.arxiv_2303_05908.scenarioDecayWeight_le_one`,
     `Papers.arxiv_2303_05908.scenarioDecayWeight_pos_iff`,
@@ -95,16 +109,17 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-- **Lower product index in Eq. (`arXiv:2303.05908v1`, Section 5)**: In the prose
-  preceding Eq., $k$ indexes the $N$ decay intervals $[t_{k-1}, t_k]$ for
-  $k = 1, \dots, N$ with $t_0 = 0$. Eq. writes the product starting at $k = 0$
+- **Lower product index in Eq. (30) (`arXiv:2303.05908v3`, Section 5,
+  `Talalov_2023_revised2.tex:538-541`)**: In the prose preceding Eq. (30)
+  (`Talalov_2023_revised2.tex:529`), $k$ indexes the $N$ decay intervals $[t_{k-1}, t_k]$ for
+  $k = 1, \dots, N$ with $t_0 = 0$. Eq. (30) writes the product starting at $k = 0$
   ($\prod_{k=0}^N w_k(\mathsf{t^v}; t_{k-1}, t_k)$); extending the index down to $k = 0$ with
   $t_{-1} = t_0 = 0$ introduces the factor $w_0(\mathsf{t^v}; 0, 0) = 0$, causing the product to
   vanish identically even for $\mathsf{t^v} > 0$ and ordered decay schedules
   $0 < t_1 < \dots < t_N < t$ (`Papers.arxiv_2303_05908.zeroIndex_product_eq_zero`,
   `Papers.arxiv_2303_05908.zeroIndex_product_counterexample`). Restricting the product to
   $k = 1, \dots, N$ (`Papers.arxiv_2303_05908.scenarioDecayWeight`) repairs
-  Eq. so that positivity holds if and only if $0 < t_1 < \dots < t_N$
+  Eq. (30) so that positivity holds if and only if $0 < t_1 < \dots < t_N$
   (`Papers.arxiv_2303_05908.scenarioDecayWeight_pos_iff`).
 -/
 
@@ -181,7 +196,6 @@ theorem isOrderedDecaySchedule_def (t : ℝ) (N : ℕ) (ts : Fin N → ℝ) :
     IsOrderedDecaySchedule t N ts ↔ (∀ k, 0 < ts k ∧ ts k < t) ∧ StrictMono ts := by
   rfl
 
-@[simp]
 theorem isOrderedDecaySchedule_iff (t : ℝ) (N : ℕ) (ts : Fin N → ℝ) :
     IsOrderedDecaySchedule t N ts ↔ (∀ k, 0 < ts k ∧ ts k < t) ∧ StrictMono ts := by
   rfl
@@ -248,6 +262,51 @@ theorem singleVortexDecayProb_zero_left (t : ℝ) : singleVortexDecayProb 0 t = 
   rw [singleVortexDecayProb_def]
   simp
 
+/-- Exponential decay-time probability distribution on $\mathbb{R}$ with rate
+$(\mathsf{t^v})^{-1}$ underlying `vortexSurvivalProb` and `singleVortexDecayProb`
+(Eqs. (27)–(28)). -/
+noncomputable def vortexDecayMeasure (tv : ℝ) : MeasureTheory.Measure ℝ :=
+  ProbabilityTheory.expMeasure tv⁻¹
+
+/-- Unfolding lemma for `vortexDecayMeasure`. -/
+theorem vortexDecayMeasure_def (tv : ℝ) :
+    vortexDecayMeasure tv = ProbabilityTheory.expMeasure tv⁻¹ := by rfl
+
+/-- For $\mathsf{t^v} > 0$, `vortexDecayMeasure tv` is a probability measure on $\mathbb{R}$. -/
+theorem isProbabilityMeasure_vortexDecayMeasure {tv : ℝ} (htv : 0 < tv) :
+    MeasureTheory.IsProbabilityMeasure (vortexDecayMeasure tv) :=
+  ProbabilityTheory.isProbabilityMeasure_expMeasure (inv_pos.mpr htv)
+
+/-- For $\mathsf{t^v} > 0$ and $t \ge 0$, the cumulative distribution function of
+`vortexDecayMeasure tv` equals `singleVortexDecayProb tv t` (Eq. (28)). -/
+theorem cdf_vortexDecayMeasure_eq_singleVortexDecayProb {tv t : ℝ} (htv : 0 < tv)
+    (ht : 0 ≤ t) :
+    ProbabilityTheory.cdf (vortexDecayMeasure tv) t = singleVortexDecayProb tv t := by
+  rw [vortexDecayMeasure, ProbabilityTheory.cdf_expMeasure_eq (inv_pos.mpr htv) t,
+    singleVortexDecayProb_def, ite_eq_left_iff.mpr fun h ↦ (h ht).elim]
+  have hexp : -(tv⁻¹ * t) = -t / tv := by ring
+  rw [hexp]
+
+/-- For $\mathsf{t^v} > 0$ and $t \ge 0$, `vortexSurvivalProb tv t` equals the tail probability
+$\mathbb{P}_{\mathrm{Exp}(1/\mathsf{t^v})}((t, \infty))$ of `vortexDecayMeasure tv`
+(Eq. (27)). -/
+theorem vortexDecayMeasure_real_Ioi_eq_vortexSurvivalProb {tv t : ℝ} (htv : 0 < tv)
+    (ht : 0 ≤ t) :
+    (vortexDecayMeasure tv).real (Set.Ioi t) = vortexSurvivalProb tv t := by
+  have : MeasureTheory.IsProbabilityMeasure (vortexDecayMeasure tv) :=
+    isProbabilityMeasure_vortexDecayMeasure htv
+  have hle : vortexDecayMeasure tv (Set.Iic t) ≤ 1 :=
+    (MeasureTheory.measure_mono (Set.subset_univ _)).trans_eq MeasureTheory.measure_univ
+  have hsurv : (vortexDecayMeasure tv).real (Set.Ioi t) =
+      1 - ProbabilityTheory.cdf (vortexDecayMeasure tv) t := by
+    rw [← Set.compl_Iic, MeasureTheory.measureReal_def,
+      MeasureTheory.measure_compl measurableSet_Iic (MeasureTheory.measure_ne_top _ _),
+      MeasureTheory.measure_univ, ENNReal.toReal_sub_of_le hle ENNReal.one_ne_top,
+      ENNReal.toReal_one, ← MeasureTheory.measureReal_def, ← ProbabilityTheory.cdf_eq_real]
+  rw [hsurv, cdf_vortexDecayMeasure_eq_singleVortexDecayProb htv ht, singleVortexDecayProb_def,
+    vortexSurvivalProb_def]
+  ring
+
 /-- Complementarity between survival and decay probabilities:
 $p_1(\mathsf{t^v}; t) + w_1(\mathsf{t^v}; t) = 1$. -/
 theorem vortexSurvivalProb_add_singleVortexDecayProb (tv t : ℝ) :
@@ -264,11 +323,16 @@ theorem vortexSurvivalProb_pos (tv t : ℝ) : 0 < vortexSurvivalProb tv t := by
 theorem vortexSurvivalProb_nonneg (tv t : ℝ) : 0 ≤ vortexSurvivalProb tv t :=
   (vortexSurvivalProb_pos tv t).le
 
-/-- For $\mathsf{t^v} > 0$ and $t \ge 0$, the single-vortex survival probability is at most $1$. -/
+/-- For $\mathsf{t^v} > 0$ and $t \ge 0$, the single-vortex survival probability is at most $1$
+as the tail probability of `vortexDecayMeasure tv`. -/
 theorem vortexSurvivalProb_le_one {tv t : ℝ} (htv : 0 < tv) (ht : 0 ≤ t) :
     vortexSurvivalProb tv t ≤ 1 := by
-  rw [vortexSurvivalProb_def, Real.exp_le_one_iff, neg_div]
-  exact neg_nonpos.2 (div_nonneg ht htv.le)
+  have : MeasureTheory.IsProbabilityMeasure (vortexDecayMeasure tv) :=
+    isProbabilityMeasure_vortexDecayMeasure htv
+  rw [← vortexDecayMeasure_real_Ioi_eq_vortexSurvivalProb htv ht, MeasureTheory.measureReal_def]
+  have hle : vortexDecayMeasure tv (Set.Ioi t) ≤ 1 :=
+    (MeasureTheory.measure_mono (Set.subset_univ _)).trans_eq MeasureTheory.measure_univ
+  exact (ENNReal.toReal_mono ENNReal.one_ne_top hle).trans_eq ENNReal.toReal_one
 
 /-- For $\mathsf{t^v} > 0$ and $t > 0$, the single-vortex survival probability is strictly less
 than $1$. -/
@@ -433,7 +497,7 @@ theorem measurable_stepDecayWeight (k : ℕ) :
       (hdiff.neg.div measurable_fst)))).mul
     (Real.continuous_exp.measurable.comp (measurable_const.mul (hdiff.div measurable_fst)))
 
-/-! ### Multi-step scenario probability weight and zero-index erratum -/
+/-! ### Multi-step scenario probability weight and zero-index counterexample -/
 
 /-- Total scenario probability weight
 $w(\mathsf{t^v}; t_1, \dots, t_N) = \prod_{k=1}^N w_k(\mathsf{t^v}; t_{k-1}, t_k)$ (with $t_0 = 0$)

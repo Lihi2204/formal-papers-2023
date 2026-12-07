@@ -55,11 +55,11 @@ concrete neuronal models specified in Tables I and II of Amakhin et al. (`arXiv:
 ## Source correspondence
 
 - `ACGDSR_main_and_SI.tex`:
-  - Table I (lines 285–297) & Eqs. `\eqref{eq:ML}`, `\eqref{eq:inact}` (lines 364–373):
+  - Table I (lines 285–297) & Main Text Morris–Lecar equations (lines 364–373):
     `hasDerivAt_mlMinf`, `hasDerivAt_mlWinf`, `hasDerivAt_ml_relaxationRate`,
     `hasFDerivAt_ml_channelCurrent`, `morrisLecarTypeI_jacobian_hurwitz_witness`,
     `morrisLecarTypeII_jacobian_hurwitz_witness`.
-  - Table II (lines 329–338) & Eqs. `\eqref{eq:WB}`, `\eqref{eq:inactWB}` (lines 377–388):
+  - Table II (lines 329–338) & Main Text Wang–Buzsáki equations (lines 377–388, incl. Eq. (13)):
     `hasDerivAt_relExpQuot_of_ne_zero`, `hasDerivAt_wbGateInf`, `abs_wbGateInf_deriv_le`,
     `hasFDerivAt_wb_channelCurrent`, `wangBuzsaki_jacobian_hurwitz_witness`.
   - SI Section S5 (lines 559–597): `vcContractionBound` and `vcJacobian_eigenvalue_re_neg`

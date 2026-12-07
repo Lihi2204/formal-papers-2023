@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mads J. Damgaard, "Self-adjointness of a
-   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v1),
+   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v4),
    https://arxiv.org/abs/2311.12870. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2311_12870.AdjointPairing
 # Adjoint Domain Inclusion $\mathrm{Dom}(\hat H_\mathrm{I}^*) \subseteq \mathrm{Dom}$
 
 This module completes Section 8 of Mads J. Damgaard, *Self-adjointness of a simplified Dirac
-interaction operator without any cutoffs* (`arXiv:2311.12870v1`), proved under standard Lean
+interaction operator without any cutoffs* (`arXiv:2311.12870v4`), proved under standard Lean
 axioms, by combining `norm_sum_inner_adjoint_candidate_le` (`AdjointPairing`) with ball-box
 exhaustion to prove $\mathrm{Dom}(\hat H_\mathrm{I}^*) \subseteq V$,
 $\mathrm{Dom}(\hat H_\mathrm{I}^*) \subseteq U$, and hence

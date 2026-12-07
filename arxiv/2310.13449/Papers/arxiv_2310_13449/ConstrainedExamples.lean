@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiquan Ren, "Differential Calculus on
    Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology",
-   arXiv:2310.13449 (v1, arXiv:2310.13449v1), https://arxiv.org/abs/2310.13449. Original paper
+   arXiv:2310.13449 (v1, arXiv:2310.13449v2), https://arxiv.org/abs/2310.13449. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Section 4.3 Example 4.7(1) (`\label{ex-8.778}`, lines 1765–1821) of
 Shiquan Ren, *Differential Calculus on Hypergraphs and Mayer-Vietoris Sequences for the Constrained
-Persistent Homology* (`arXiv:2310.13449v1`, `main.tex`), together
+Persistent Homology* (`arXiv:2310.13449v2`, `main.tex`), together
 with a public re-export of Example 4.7(2) from `IndependenceExamples`. All results are proved
 under standard Lean axioms.
 
@@ -56,7 +56,7 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-- Example 4.7(1) (`arXiv:2310.13449v1`, `main.tex` lines 1788, 1802, 1816) asserts that
+- Example 4.7(1) (`arXiv:2310.13449v2`, `main.tex` lines 1788, 1802, 1816) asserts that
   $H_1(\mathcal{K}_i, \partial/\partial v_j) = 0$ for all $i \in \{1,2\}$ and $j \in \{0,1,2\}$,
   and likewise for $\mathcal{K}_1 \cap \mathcal{K}_2$ and $\mathcal{K}_1 \cup \mathcal{K}_2$.
   For every pair where a $1$-simplex does not contain $v_j$, $\partial/\partial v_j$ kills that

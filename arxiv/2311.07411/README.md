@@ -1,24 +1,26 @@
-# Formalization of `arXiv:2311.07411v1`: A Large Deviations Perspective on Policy Gradient Algorithms
+# Formalization of `arXiv:2311.07411v3`: A Large Deviations Perspective on Policy Gradient Algorithms
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A Large Deviations Perspective on Policy Gradient Algorithms*
 - **Author(s)**: Wouter Jongeneel, Daniel Kuhn, Mengmeng Li
 - **Copyright**: Copyright © 2023 Wouter Jongeneel, Daniel Kuhn, Mengmeng Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.07411 (`arXiv:2311.07411v1`, submitted 2023-11-13); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2311.07411 (`arXiv:2311.07411v3`, submitted 2023-11-13); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers **every** compiled assumption, lemma, theorem, and corollary (Assumptions 1–4, Lemmas 1–3, Theorems 1–3, and Corollary 1 including the power-$p$ escort policy parametrization specialization) from Jongeneel, Kuhn, and Li, *A Large Deviations Perspective on Policy Gradient Algorithms* (`mainVDec9.tex`, `arXiv:2311.07411v1`), **under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** with zero additional axioms.
+This formalization covers **every** compiled assumption, lemma, theorem, and corollary (Assumptions 1–4, Lemmas 1–3, Theorems 1–3, and Corollary 1 including the power-$p$ escort policy parametrization specialization) from Jongeneel, Kuhn, and Li, *A Large Deviations Perspective on Policy Gradient Algorithms* (`mainVDec9.tex`, `arXiv:2311.07411v3`), **under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** with zero additional axioms.
 
 All declarations in `Papers/arxiv_2311_07411/` reside strictly inside `namespace Papers.arxiv_2311_07411`. Paper-independent Markov decision process, softmax policy gradient, Polyak–Łojasiewicz, and Euclidean Gärtner–Ellis infrastructure lives in reusable `PaperLib/` modules.
 
 To verify joint non-vacuity across Sections 2–5 under all standing assumptions of `mainVDec9.tex`, [`RademacherWitness.lean`](Papers/arxiv_2311_07411/RademacherWitness.lean) proves an end-to-end realization theorem (`exists_fin_two_spg_ldp_witness`) on a non-degenerate two-state, two-action discounted MDP ($\gamma = 1/2 \in (0, 1)$, distinct action costs, and nontrivial Rademacher gradient noise).
 
-Four statement discrepancies in `arXiv:2311.07411v1`—the entropy-regularization sign in Section 2, the omitted $(1-\gamma)$ effective-horizon factor in Lemma 2, the omitted $\mu$ factor in the first $t_0$ threshold of Lemma 3, and the state-shift kernel forcing both row-centered projection onto $\mathrm{im}(P_0)$ and conditional-LMGF shift invariance `hκ_shift` (when $L_\Lambda > 0$) in Theorems 1–2 and Corollary 1—are documented with compiling `Fin 2 × Fin 2` counterexamples ($\gamma \in (0, 1)$) in [Formalization Notes](#formalization-notes), [`Errata.lean`](Papers/arxiv_2311_07411/Errata.lean), and [`ErrataShift.lean`](Papers/arxiv_2311_07411/ErrataShift.lean), and their repairs are reflected in the formalized theorem statements.
+Four statement discrepancies in `arXiv:2311.07411v3`—the entropy-regularization sign in Section 2, the omitted $(1-\gamma)$ effective-horizon factor in Lemma 2, the omitted $\mu$ factor in the first $t_0$ threshold of Lemma 3, and the state-shift kernel forcing both row-centered projection onto $\mathrm{im}(P_0)$ and conditional-LMGF shift invariance `hκ_shift` (when $L_\Lambda > 0$) in Theorems 1–2 and Corollary 1—are documented with compiling `Fin 2 × Fin 2` counterexamples ($\gamma \in (0, 1)$) in [Formalization Notes](#formalization-notes), [`Errata.lean`](Papers/arxiv_2311_07411/Errata.lean), and [`ErrataShift.lean`](Papers/arxiv_2311_07411/ErrataShift.lean), and their repairs are reflected in the formalized theorem statements.
 
 ## Module Inventory
 
@@ -51,7 +53,7 @@ Four statement discrepancies in `arXiv:2311.07411v1`—the entropy-regularizatio
 ## Formalization Notes
 
 This document records the mathematical statement discrepancies found while formalizing Jongeneel,
-Kuhn, and Li, *A Large Deviations Perspective on Policy Gradient Algorithms* (`arXiv:2311.07411v1`,
+Kuhn, and Li, *A Large Deviations Perspective on Policy Gradient Algorithms* (`arXiv:2311.07411v3`,
 compiled source `mainVDec9.tex`, submitted 2023-11-13). Each item is
 accompanied by a compiling counterexample under all standing paper assumptions in
 [`Papers/arxiv_2311_07411/Errata.lean`](Papers/arxiv_2311_07411/Errata.lean) or

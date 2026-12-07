@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Colin Tang, "Hinged-rulers fold in
-   $2-\Theta(\frac{1}{2^{n/4}})$", arXiv:2301.08465 (v1), https://arxiv.org/abs/2301.08465v1.
+   $2-\Theta(\frac{1}{2^{n/4}})$", arXiv:2301.08465 (v2), https://arxiv.org/abs/2301.08465v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ upper bounds on `stepCover` and `fit`.
 ## Source correspondence
 
 Formalizes Theorem 1 (, `stepcover.tex:89-91`) and its proof
-(`stepcover.tex:99-165, 221`) of Colin Tang (`arXiv:2301.08465v1`). Because the tight two-step
+(`stepcover.tex:99-165, 221`) of Colin Tang (`arXiv:2301.08465v2`). Because the tight two-step
 concentration bound yields a total fringe mass at most `1 / 2 < 1`, the probabilistic existence
 step succeeds directly without a compactness perturbation.
 

@@ -1,5 +1,7 @@
 # Formalization of *Alternating Proximity Mapping Method for Strongly Convex-Strongly Concave Saddle-Point Problems*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hui Ouyang's preprint *Alternating Proximity Mapping Method for Strongly
 Convex-Strongly Concave Saddle-Point Problems* (`arXiv:2310.20156v1`), proved entirely under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical Hilbert-space,
@@ -10,9 +12,11 @@ saddle-point, and variational-analysis carriers.
 The notes below record statements and intermediate proof steps in the compiled source of Hui Ouyang,
 *Alternating Proximity Mapping Method for Strongly Convex-Strongly Concave Saddle-Point Problems*
 (`arXiv:2310.20156v1`, October 30, 2023; `ccspp_proximity_stronglyconvex.tex`)
-that do not hold literally under the paper's standing assumptions, together with the repaired
+that do not hold literally under the paper's standing assumptions (items 1–9, with repaired
 statements proved in this formalization and machine-checked counterexamples in
-[`Papers/arxiv_2310_20156/Errata.lean`](Papers/arxiv_2310_20156/Errata.lean).
+[`Papers/arxiv_2310_20156/Errata.lean`](Papers/arxiv_2310_20156/Errata.lean)), as well as
+explicit finiteness/non-indeterminacy guards, strengthened hypotheses, and a prose symbol typo
+(items 10–13).
 
 1. **Lemma 2.2(viii) (line 1016)**:
    - *Source statement*: Assuming $1 - \alpha \tau \sigma \|K\|^2 > 0$ and
@@ -147,6 +151,51 @@ statements proved in this formalization and machine-checked counterexamples in
      directly $\sum_{j=0}^k \xi^{-j} \ge \xi^{-k}$ since every summand is nonnegative and the
      $j = k$ term equals $\xi^{-k}$. Proved in `FunctionConvergence.apmm_geomErgodic_saddleFun_sub_le_{norm,normSq}`.
 
+10. **Explicit `BddAbove` finiteness guards for real `ciSup` (Theorems 3.1–3.2, `ccspp_proximity_stronglyconvex.tex:1972-1993,2085-2106`; Theorem 4.1, `ccspp_proximity_stronglyconvex.tex:2984-3028`)**:
+    - Mathlib's real `iSup` (`ciSup`) evaluates to `0` on unbounded sets. The formalized
+      variable-parameter convergence theorems (`Convergence.apmm_iterates_linear_conv_*`,
+      `Convergence.apmm_iterates_norm_linear_conv_*`, `Convergence.apmm_iterates_tendsto_*`,
+      `FunctionLinearConvergence.apmm_functionValues_linear_conv_*`, and
+      `FunctionLinearConvergence.apmm_functionValues_tendsto_*`) take explicit `BddAbove`
+      hypotheses on $(\tau_k)_{k \in \mathbb{N}}$, $(\sigma_k)_{k \in \mathbb{N}}$,
+      $((\xi - \alpha_k)^2)_{k \in \mathbb{N}}$, and $(\beta_k^2)_{k \in \mathbb{N}}$ (implicitly
+      bounded above in the source whenever finite suprema appear in the hypotheses).
+
+11. **Strengthened parameter hypotheses (Theorems 3.1–3.2, Corollaries 3.1–3.2, Theorem 4.1, Corollary 4.1)**:
+    - The finite-horizon iterate bounds in `Theorems 3.1–3.2`
+      (`Convergence.apmm_iterates_linear_conv_*`, `Convergence.apmm_iterates_norm_linear_conv_*`)
+      omit the redundant hypotheses $\xi < 1$ (retained in `apmm_iterates_tendsto_*`) and
+      $\xi (\sup_k \tau_k) (\sup_k \sigma_k) \|K\|^2 < 1$ (implied by $\sup_i \tau_i \le \eta_4$
+      and $1 / \sup_i \sigma_i - \xi \eta_4 \|K\|^2 > 0$).
+    - `Theorem 4.1` (`FunctionLinearConvergence.apmm_functionValues_linear_conv_*`,
+      `apmm_functionValues_tendsto_*`) and `Corollary 4.1`
+      (`FunctionLinearConvergence.apmm_const_functionValues_*`, lines 2987–2989 and 3198–3199)
+      omit the auxiliary parameter $\eta_4$, which does not appear in any function-value
+      conclusion and whose existence ($\eta_4 := \sup_i \tau_i$, resp. $\eta_4 := \tau_c$) is
+      implied by $\xi (\sup_k \tau_k) (\sup_k \sigma_k) \|K\|^2 < 1$ (resp.
+      $\alpha_c \tau_c \sigma_c \|K\|^2 < 1$).
+    - `Corollaries 3.1–3.2` and `Corollary 4.1` (lines 2228–2236, 2359–2372, and 3188–3197)
+      likewise omit the redundant initial parameter-existence inequalities on
+      $\tau, \sigma, \alpha, \beta$ (and the finite-horizon bounds of `Corollaries 3.1–3.2`
+      omit $\alpha_c < 1$, retained in `apmm_const_iterates_tendsto_*`), which are formalized
+      separately in `Constants.lean` and
+      `FunctionLinearConvergence.apmm_const_linear_conv_exists`.
+
+12. **Prose rate-symbol typo in Corollary 4.1 (`ccspp_proximity_stronglyconvex.tex:3236`)**:
+    - The compiled prose conclusion writes rate $\xi \in (0, 1)$ where $\alpha \in (0, 1)$ is
+      meant, matching lines 3227, 3230, and 3246 as well as the formalized statements
+      `FunctionLinearConvergence.apmm_const_functionValues_*`.
+
+13. **Extended-real non-indeterminacy guards in Fact 2.1 (`ccspp_proximity_stronglyconvex.tex:833-861`)**:
+    - `Preliminaries.ergodic_saddleFun_sub_le` adds the effective-domain disjunction
+      $g(\hat{x}_k) \ne +\infty \lor h(\hat{y}_k) \ne +\infty$ so that $f(\hat{x}_k, \hat{y}_k)$
+      avoids indeterminate $(+\infty) - (+\infty)$ in `EReal`.
+    - `BilinearBounds.ergodic_ereal_convexConcave_sub_le` adds explicit `EReal`
+      non-indeterminacy guards on $F(x^*, y^*)$, $F(x^{j+1}, \hat{y}_k)$, and
+      $F(\hat{x}_k, y^{j+1})$ to prevent `EReal` subtraction degeneracies (`⊤ - ⊤ = ⊥` and
+      `⊥ - ⊥ = ⊥`); the real-valued specialization `BilinearBounds.ergodic_convexConcave_sub_le`
+      requires no such guards.
+
 ## Source & Attribution
 
 - **Title**: *Alternating Proximity Mapping Method for Strongly Convex-Strongly Concave Saddle-Point Problems*
@@ -155,7 +204,7 @@ statements proved in this formalization and machine-checked counterexamples in
 - **Source**: https://arxiv.org/abs/2310.20156 (`arXiv:2310.20156v1`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -174,14 +223,13 @@ $$x^{k+1} = \operatorname{Prox}_{\tau_k g}(-\tau_k K^* \bar{y}^{k+1} + x^k), \qq
 
 All compiled definitions, lemmas, facts, remarks, propositions, theorems, and corollaries in
 `arXiv:2310.20156v1` are formalized in Lean 4 under standard Lean axioms, with amended statements
-for nine source discrepancies documented with machine-checked counterexamples in
-`## Formalization Notes`.
+for nine source discrepancies (with machine-checked counterexamples) and four domain/parameter
+formalization notes documented in `## Formalization Notes`.
 
 ## Module Map
 
 | Module | Source sections & results | Key declarations |
 |---|---|---|
-| [`Papers/arxiv_2310_20156.lean`](Papers/arxiv_2310_20156/) | Entrypoint umbrella | Re-exports all seven submodules |
 | [`Constants.lean`](Papers/arxiv_2310_20156/Constants.lean) | Lemma 2.2 (items (i)–(x)) and constant-parameter existence | `exists_stepSizes_of_pos`, `exists_extrapol_alpha_of_lt`, `exists_extrapol_beta_of_lt`, `strongConvexity_nu_ge_of_alpha_ge`, `exists_eta4_of_lt`, `exists_eta3_{norm,normSq}`, `exists_eta1_{norm,normSq}`, `exists_eta2_{norm,normSq}`, `exists_const_apmm_params_{norm,normSq}` |
 | [`Preliminaries.lean`](Papers/arxiv_2310_20156/Preliminaries.lean) | Section 1, Assumption 1.1, Lemma 2.1, Fact 2.1 (on `saddleFun`), APMM scheme, Lemmas 2.3–2.5 | `saddleFun`, `isSaddlePointOn_saddleFun_iff`, `subdifferential_mem_of_isSaddlePoint`, `saddleFun_sub_saddleFun_ge_of_isSaddlePoint`, `weightedErgodicAvg`, `ergodic_saddleFun_sub_le`, `apmmX`, `apmmY`, `apmmXBar`, `apmmYBar`, `eq_apmmSeq_of_rec`, `apmm_lyapunov_step_ineq`, `apmm_saddlePoint_step_ineq`, `apmm_cross_inner_sub_ge_{norm,normSq}`, `abs_inner_map_sub_le` |
 | [`BilinearBounds.lean`](Papers/arxiv_2310_20156/BilinearBounds.lean) | Fact 2.1 (general extended-real and real-valued convex–concave cases) and Remark 2.1 (all 21 bilinear lower bounds) | `ergodic_ereal_convexConcave_sub_le`, `ergodic_convexConcave_sub_le`, `neg_mul_inner_map_ge_*`, `sub_mul_inner_map_ge_*`, `pos_mul_inner_map_ge_*` |

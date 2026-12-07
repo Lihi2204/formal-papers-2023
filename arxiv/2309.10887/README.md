@@ -1,5 +1,7 @@
 # Provable Advantage in Quantum PAC Learning (`arXiv:2309.10887`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *Provable Advantage in Quantum PAC Learning* by Wilfred Salmon,
 Sergii Strelchuk, and Tom Gur (`arXiv:2309.10887`), proved unconditionally under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
@@ -9,7 +11,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero
 - **Title**: *Provable Advantage in Quantum PAC Learning*
 - **Author(s)**: Wilfred Salmon, Sergii Strelchuk, Tom Gur
 - **Copyright**: Copyright © 2023 Wilfred Salmon, Sergii Strelchuk, Tom Gur (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.10887 (`arXiv:2309.10887`)
+- **Source**: https://arxiv.org/abs/2309.10887 (`arXiv:2309.10887v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

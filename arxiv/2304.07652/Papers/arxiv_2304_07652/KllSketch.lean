@@ -12,10 +12,10 @@ module
 -/
 
 public import Cslib.Probability.PMF
-public import CslibFrontier.Probability.PMF
-public import CslibFrontier.Probability.Product
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
+import CslibFrontier.Probability.PMF
+import CslibFrontier.Probability.Product
 import CslibFrontier.Probability.BoundedDifferences
 import CslibFrontier.Probability.PMF.Event
 import CslibFrontier.Probability.PMF.ToReal

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong-fu Chou, "Early-Stopped Technique for
-   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v1),
+   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v4),
    https://arxiv.org/abs/2306.08533. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,7 +26,7 @@ This module formalizes Algorithms 1, 2, and 3 (`ES version 1`, `ES version 2`, a
 register-length monotonicity, early-stopping latency bounds, exact decoding theorems, the
 `Heuristic 1`--`Heuristic 2` supercode malfunction bridge, and the finite-field multiplicative
 complexity upper-bound bridge from Hong-fu Chou, *Early-Stopped Technique for BCH Decoding
-Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v1`), under standard Lean axioms.
+Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v4`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v1`), under standa
 ## Source correspondence
 
 Formalizes Sections 2.1--2.2 (lines 106--115, 139--164) and Section 3 (lines 165--177, Table I)
-of `esbm010821.tex` (`arXiv:2306.08533v1`).
+of `esbm010821.tex` (`arXiv:2306.08533v4`).
 -/
 
 public section

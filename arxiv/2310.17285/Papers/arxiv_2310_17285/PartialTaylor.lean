@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alberto De Marchi, "Mixed-integer linearity in nonlinear optimization: a trust region approach",
-arXiv:2310.17285 (v1), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
+arXiv:2310.17285 (v3), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
 De Marchi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,11 +16,11 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Partial Taylor Expansion and Partial Lipschitz Constant (`arXiv:2310.17285v1`)
+# Partial Taylor Expansion and Partial Lipschitz Constant (`arXiv:2310.17285v3`)
 
 This module formalizes the partial Lipschitz constant $L$ of $\nabla f$ with respect to the
 continuous variables and the partial Taylor upper bound from Section 3 of Alberto De Marchi,
-*Mixed-integer linearity in nonlinear optimization: a trust region approach* (`arXiv:2310.17285v1`):
+*Mixed-integer linearity in nonlinear optimization: a trust region approach* (`arXiv:2310.17285v3`):
 
 - The set of continuous-coordinate gradient difference quotients `partialLipQuotients` and its
   supremum `partialLipConst`.
@@ -44,7 +44,7 @@ continuous variables and the partial Taylor upper bound from Section 3 of Albert
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2310.17285v1`),
+Corresponds to `manuscript.tex` (`arXiv:2310.17285v3`),
 Section 3, Lemma `\label{lem:partialTaylor}`.
 
 ## Formalization notes

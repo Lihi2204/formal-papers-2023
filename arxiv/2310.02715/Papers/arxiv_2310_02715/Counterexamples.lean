@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander A. Davydov, Stefano Marcugini,
    Fernanda Pambianco, "Further results on covering codes with radius R and codimension tR + 1",
-   arXiv:2310.02715 (v1), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
+   arXiv:2310.02715 (v2), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ This module formalizes under standard Lean axioms three counterexamples on canon
 and coding-theoretic carriers (`PG`, `ConstructionBTrace`, `completionSet`, `IsSaturatingSet`,
 `codeOfPointSet`, `IsCoveringCodeWithDist`, `TauCeti.IsAMDS`, `TauCeti.IsMDS`, and `cNew`)
 illustrating three subtle discrepancies in Section 3 of Davydov, Marcugini, and Pambianco
-(`arXiv:2310.02715v1`) under all standing and local assumptions of the paper:
+(`arXiv:2310.02715v2`) under all standing and local assumptions of the paper:
 
 1. **Cross-exclusion in the double-counting sum (`sumDelta`) at step `w ≥ 2`**:
    In `PG (ZMod 17) 3` (`R = 3`, `q = 17`), we construct an explicit 2-step greedy execution
@@ -81,7 +81,7 @@ illustrating three subtle discrepancies in Section 3 of Davydov, Marcugini, and 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.02715v1`):
+* `main.tex` (`arXiv:2310.02715v2`):
   * Subsection 3.1, `\label{eq41:wideGamma}`–`\label{eq41:sum}` (lines 575–597):
     `eq32CounterexampleTrace`, `sumDelta_lt_sum_wideGamma_eq32CounterexampleTrace`,
     `exists_constructionBTrace_sumDelta_lt_sum_wideGamma`.
@@ -95,7 +95,7 @@ illustrating three subtle discrepancies in Section 3 of Davydov, Marcugini, and 
 
 * Documents with Lean counterexamples on canonical carriers the source discrepancies recorded in
   `Papers/arxiv_2310_02715/README.md` (`## Refuted Key Results` and `## Formalization Notes`) for
-  `arXiv:2310.02715v1`.
+  `arXiv:2310.02715v2`.
 -/
 
 public section

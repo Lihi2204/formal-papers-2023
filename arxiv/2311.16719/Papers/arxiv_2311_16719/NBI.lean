@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Gu, Alexander V. Gheorghiu, David J.
    Pym, "Proof-theoretic Semantics for the Logic of Bunched Implications", arXiv:2311.16719
-   (v1), https://arxiv.org/abs/2311.16719v1. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2311.16719v2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2311_16719.Bunch
 # Sequent-Style Natural Deduction System NBI and Cut Admissibility
 
 Formalization of the natural deduction system `NBI` in sequent form from Section 2.1 (`sec:bi`)
-of *Proof-theoretic Semantics for the Logic of Bunched Implications* (`arXiv:2311.16719v1`):
+of *Proof-theoretic Semantics for the Logic of Bunched Implications* (`arXiv:2311.16719v2`):
 sequents `Sequent`, the derivability predicate `NBIProves` encoding all 19 rules of `NBI`,
 structural helper rules, multi-occurrence substitution `BunchSubst` / `CtxSubst` yielding cut
 admissibility `NBIProves.cut`, bunch-to-formula translation `Bunch.toFormula`, context residual

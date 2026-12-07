@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2302.06095v1` (S. N. Storchak)
+# Formalization of `arXiv:2302.06095v2` (S. N. Storchak)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *On the geometric representation of the path integral reduction Jacobian in the path integral for interacting systems: The case of dependent coordinates in the description of reduced motion on the orbit space*
 - **Author(s)**: S. N. Storchak
 - **Copyright**: Copyright © 2023 S. N. Storchak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.06095 (`arXiv:2302.06095v1`); arXiv math-ph (2023)
+- **Source**: https://arxiv.org/abs/2302.06095 (`arXiv:2302.06095v2`); arXiv math-ph (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 ## Scope
 
-This repository entry formalizes all mathematical calculations, tensor identities, curvature decompositions, and theorems of `arXiv:2302.06095v1` (`main.tex`, Sections 2–4 and Appendices A–C) in Lean 4 inside `namespace Papers.arxiv_2302_06095`.
+This repository entry formalizes all mathematical calculations, tensor identities, curvature decompositions, and theorems of `arXiv:2302.06095v2` (`main.tex`, Sections 2–4 and Appendices A–C) in Lean 4 inside `namespace Papers.arxiv_2302_06095`.
 
 - **Carriers and Geometry**: The Lie-group/adjoint framework is built on `Mathlib` and `TauCeti` Lie groups (`GroupLieAlgebra`, `tangentAd`, `mulInvariantVectorField`), `PaperLib.Geometry.Lie.BiInvariant` (unimodularity of compact Lie groups), and `TauCeti` Riemannian moving-frame and product-manifold curvature APIs (`IsLocalFrameOn`, `leviCivitaConnection`, `ricciTensor`, `scalarCurvature`).
 - **Coordinate Gauge-Slice Formalization vs. Background Exposition**: Sections 2–4 and Appendices A–C work in a principal-bundle adapted-coordinate / gauge-slice chart (`GaugeSlice` over a finite-dimensional compact real Lie group `G` acting on coordinate charts of $\mathcal P \times \mathcal V$, with non-degenerate orbit metric $d_{\mu\nu}$ and Faddeev–Popov matrix $\Phi$). The heuristic Wiener path-integral / Girsanov / backward-Kolmogorov review recalled in Section 2 from earlier work is represented via the paper's explicit differential operators (`meanCurvNormalP`, `meanCurvNormalV`, `reducedLaplacian`, `reducedJacobian`, `reducedKolmogorovOp`, `reducedHamiltonian`), while the Section 4 scalar-curvature reduction $\check R_{\mathcal P \times \mathcal V} = \check R_{\mathcal P}$ is proved both via intrinsic Riemannian product-manifold moving frames (`nonholonomicScalarCurvature_prod_vectorSpace`) and via constant positive-definite symmetric metrics (`checkScalarCurvature_prod_constPosDefMatrix_apply`).
@@ -64,7 +66,7 @@ Root import module: `Papers/arxiv-2302.06095.lean` (`Papers.arxiv_2302_06095`).
 
 ## Formalization Notes
 
-Formalization uncovered seven mathematical statement / index discrepancies in `arXiv:2302.06095v1` together with minor typographic index typos; none affect Main Theorems 1 and 2, and all seven have compiling $O(3)$ counterexamples and exact verified repairs recorded in [Formalization Notes](#formalization-notes):
+Formalization uncovered seven mathematical statement / index discrepancies in `arXiv:2302.06095v2` together with minor typographic index typos; none affect Main Theorems 1 and 2, and all seven have compiling $O(3)$ counterexamples and exact verified repairs recorded in [Formalization Notes](#formalization-notes):
 
 1. **Section 2 (`main.tex` lines 318, 357)**: Literal `metric2c` omits $(P_\perp)^C_B$ in its bottom-left block, breaking symmetry and pseudoinversion (`adaptedMetricLiteral318_not_isSymm_o3BasePoint`, `adaptedMetricPseudoInv_mul_adaptedMetricLiteral318_ne_o3BasePoint`; symmetrized in `adaptedMetric`).
 2. **Section 2 (`main.tex` line 385)**: $\det(P_\perp)^A_B$ and $\det \tilde G_{\mathcal A \mathcal B}$ vanish identically whenever $n_{\mathcal G} > 0$ (`det_projPPerpP_eq_zero`, `det_adaptedMetric_eq_zero`, `projPPerpP_o3BasePoint_det_ne_one`).
@@ -74,13 +76,13 @@ Formalization uncovered seven mathematical statement / index discrepancies in `a
 6. **Appendix A (`main.tex` line 1610)**: Killing relation `II` prints $K^R_{\alpha,q}$ (`0` identically) instead of $K^r_{\alpha,q}$ (`appA_killing_caseII_1610_counterexample`, repaired in `killing_horizMetric_caseII`).
 7. **Appendix B (`main.tex` lines 1683–1689, 1761–1763, 1795–1797)**: The block traces $\sum_B \check\Gamma^B_{B\alpha}$ and $\sum_p \check\Gamma^p_{p\alpha}$ need not vanish individually (`-1/5` and `1/5` in `O3Errata.lean`); only their sum vanishes identically (`sum_checkGamma_inl_diag_inr_eq_zero`).
 
-This document records verified statement discrepancies and minor typographic index corrections found while formalizing `main.tex` (`arXiv:2302.06095v1`) in Lean 4. Every discrepancy below is established under all standing hypotheses of the paper via a compiling Lean counterexample on a genuine compact semisimple $O(3)$ gauge-slice chart, together with its exact proved repair. None of these issues invalidate Main Theorems 1 or 2 (`curvat_itog` and the geometric representation of $\tilde J$, $J$, $\hat H_\kappa$, and $\hat H_{\tilde\Sigma}$).
+This document records verified statement discrepancies and minor typographic index corrections found while formalizing `main.tex` (`arXiv:2302.06095v2`) in Lean 4. Every discrepancy below is established under all standing hypotheses of the paper via a compiling Lean counterexample on a genuine compact semisimple $O(3)$ gauge-slice chart, together with its exact proved repair. None of these issues invalidate Main Theorems 1 or 2 (`curvat_itog` and the geometric representation of $\tilde J$, $J$, $\hat H_\kappa$, and $\hat H_{\tilde\Sigma}$).
 
 ---
 
 ### 1. Omitted $(P_\perp)^C_B$ Factor in the Bottom-Left Block of $\tilde G_{\mathcal A \mathcal B}$
 
-- **Compiled location (`arXiv:2302.06095v1`)**: `main.tex`, Section 2, line 318 (eq. `metric2c`) and line 357.
+- **Compiled location (`arXiv:2302.06095v2`)**: `main.tex`, Section 2, line 318 (eq. `metric2c`) and line 357.
 - **Claimed statement**: Line 318 prints the bottom-left $(\beta, B)$ and $(\beta, b)$ blocks of $\tilde G_{\mathcal A \mathcal B}$ as $G_{BC} K^C_\mu \bar u^\mu_\beta$ and $G_{bp} K^p_\nu \bar u^\nu_\beta$, omitting the projection factor $(P_\perp)^C_B$ that appears in the top-right block at line 316, while line 357 asserts $\tilde G^{\tilde{\mathcal A}\tilde{\mathcal D}} \tilde G_{\tilde{\mathcal D}\tilde{\mathcal B}} = \mathrm{diag}(P_\perp, \delta^a_b, \delta^\alpha_\beta)$.
 - **Mathematical discrepancy**: Without $(P_\perp)^C_B$ in the bottom-left block, the matrix is asymmetric whenever $G_{BC} K^C_\mu \bar u^\mu_\beta$ has a nonzero component orthogonal to $\mathrm{im}\, P_\perp$, and right-multiplying $\tilde G^{\mathcal A \mathcal D}$ by the literal matrix of line 318 fails to annihilate $\chi$-normal directions, breaking line 357.
 - **Verified Lean counterexamples (`Papers/arxiv-2302.06095/O3Errata.lean`)**:
@@ -95,7 +97,7 @@ This document records verified statement discrepancies and minor typographic ind
 
 ### 2. Rank Deficiency of $(P_\perp)^A_B$ and $\tilde G_{\mathcal A \mathcal B}$ on $\tilde\Sigma$
 
-- **Compiled location (`arXiv:2302.06095v1`)**: `main.tex`, Section 2, line 385.
+- **Compiled location (`arXiv:2302.06095v2`)**: `main.tex`, Section 2, line 385.
 - **Claimed statement**: The text writes that $\det \tilde G_{\mathcal A \mathcal B}$ does not vanish on the gauge-fixing surface $\tilde\Sigma$, and that on $\tilde\Sigma$, $\det(P_\perp)^A_B$ is equal to unity.
 - **Mathematical discrepancy**: By definition (`main.tex` line 328 / line 1538),
   $$(P_\perp)^A_B = \delta^A_B - \chi^\alpha_B \, (\chi \chi^\top)^{-1}{}^\beta_\alpha \, (\chi^\top)^A_\beta$$
@@ -111,7 +113,7 @@ This document records verified statement discrepancies and minor typographic ind
 
 ### 3. Omitted $\partial N$ Terms in the Uncontracted Derivative $\partial_{\tilde A} h^{\tilde D \tilde E}$
 
-- **Compiled location (`arXiv:2302.06095v1`)**: `main.tex`, Section 3.3, line 1332 and the $\mathcal P$-derivative specializations at lines 1336, 1339, 1362, and 1369.
+- **Compiled location (`arXiv:2302.06095v2`)**: `main.tex`, Section 3.3, line 1332 and the $\mathcal P$-derivative specializations at lines 1336, 1339, 1362, and 1369.
 - **Claimed statement**: Equation line 1332 asserts
   $$\partial_{\tilde A} h^{\tilde D \tilde E} = -h^{\tilde B \tilde D}\,{}^{\mathrm H}\Gamma^{\tilde E}_{\tilde B \tilde A} - h^{\tilde C \tilde E}\,{}^{\mathrm H}\Gamma^{\tilde D}_{\tilde C \tilde A},$$
   and lines 1336, 1339, 1362, and 1369 expand the $\partial_E$ and $N^E_B \partial_E$ cases using only those two Christoffel sums.
@@ -128,7 +130,7 @@ This document records verified statement discrepancies and minor typographic ind
 
 ### 4. Upper Christoffel Index in the Section 3.3 $\mathcal P\text{–}\mathcal V$ Trace Contraction
 
-- **Compiled location (`arXiv:2302.06095v1`)**: `main.tex`, Section 3.3, line 1411 (cf. Appendix B, line 1759).
+- **Compiled location (`arXiv:2302.06095v2`)**: `main.tex`, Section 3.3, line 1411 (cf. Appendix B, line 1759).
 - **Claimed statement**: Line 1411 states $-h^{Ab}\check\Gamma^q_{Ab}\check\Gamma^\alpha_{\alpha q} = -\frac12 h^{Eb}\,{}^{\mathrm H}\Gamma^E_{bE}\sigma_q$, printing upper index $E$ instead of $q$ on ${}^{\mathrm H}\Gamma$.
 - **Mathematical discrepancy**: Substituting $\sum_\alpha \check\Gamma^\alpha_{\alpha q} = \frac12 \sigma_q$ (`sum_checkGamma_inr_diag_inl`) and $\sum_A h^{Ab} \check\Gamma^q_{Ab} = \sum_E h^{Eb}\,{}^{\mathrm H}\Gamma^q_{bE}$ (`checkGamma_inl_inl_inl` plus $hN = h$), the upper index on ${}^{\mathrm H}\Gamma$ must be $q$ as in Appendix B line 1759 (`-\frac12 h^{Eb}\,{}^{\mathrm H}\Gamma^q_{bE}\sigma_q`), rather than $E$ leaving $\sigma_q$ uncontracted.
 - **Verified Lean counterexample (`Papers/arxiv-2302.06095/O3Errata.lean`)**:
@@ -140,7 +142,7 @@ This document records verified statement discrepancies and minor typographic ind
 
 ### 5. Derivative Index Typo $K^R_{\mu,n}$ in Appendix A Relation `(C)`
 
-- **Compiled location (`arXiv:2302.06095v1`)**: `main.tex`, Appendix A, line 1574 (relation `(C)`).
+- **Compiled location (`arXiv:2302.06095v2`)**: `main.tex`, Appendix A, line 1574 (relation `(C)`).
 - **Claimed statement**: Differentiating $\tilde G^{\mathrm H}_{p\tilde R} K^{\tilde R}_\mu = 0$ with respect to $Q^D$, line 1574 prints the third term as $\tilde G^{\mathrm H}_{pR} K^R_{\mu,n}$.
 - **Mathematical discrepancy**: The derivative is taken with respect to $Q^D$, so the third term must be $\tilde G^{\mathrm H}_{pR} K^R_{\mu,D}$; literally, $K^R_{\mu,n} = \partial_{f^n} K^R_\mu(Q^*) = 0$ vanishes identically for every $n \in \mathrm{Fin}\, n_{\mathcal V}$.
 - **Verified Lean counterexample (`Papers/arxiv-2302.06095/O3Errata.lean`)**:
@@ -152,7 +154,7 @@ This document records verified statement discrepancies and minor typographic ind
 
 ### 6. Index Case Typo $K^R_{\alpha,q}$ in Appendix A Killing Relation `II`
 
-- **Compiled location (`arXiv:2302.06095v1`)**: `main.tex`, Appendix A, line 1610 (Killing relation `II`).
+- **Compiled location (`arXiv:2302.06095v2`)**: `main.tex`, Appendix A, line 1610 (Killing relation `II`).
 - **Claimed statement**: For $(\tilde A, \tilde B) = (p, q)$, line 1610 prints the fourth term as $\tilde G^{\mathrm H}_{pr} K^R_{\alpha,q}$ with uppercase $R$.
 - **Mathematical discrepancy**: Contraction over $r \in \mathrm{Fin}\, n_{\mathcal V}$ requires lowercase $r$ in $K^r_{\alpha,q}$; with uppercase $R$, the index $r$ is left uncontracted and $K^R_{\alpha,q} = \partial_{f^q} K^R_\alpha(Q^*) = 0$ vanishes identically for every $R \in \mathrm{Fin}\, n_{\mathcal P}$.
 - **Verified Lean counterexample (`Papers/arxiv-2302.06095/O3Errata.lean`)**:
@@ -164,7 +166,7 @@ This document records verified statement discrepancies and minor typographic ind
 
 ### 7. Separate Non-Vanishing of the Mixed Christoffel Traces $\check\Gamma^B_{B\alpha}$ and $\check\Gamma^p_{p\alpha}$
 
-- **Compiled location (`arXiv:2302.06095v1`)**: `main.tex`, Appendix B, lines 1683–1689, 1761–1763, and 1795–1797.
+- **Compiled location (`arXiv:2302.06095v2`)**: `main.tex`, Appendix B, lines 1683–1689, 1761–1763, and 1795–1797.
 - **Claimed statement**: The three Appendix B remainder tables state separately that $\check\Gamma^\epsilon_{AC} \check\Gamma^D_{D\epsilon} = 0$, $\check\Gamma^\alpha_{AC} \check\Gamma^p_{p\alpha} = 0$, $-\check\Gamma^\alpha_{Ab} \check\Gamma^B_{B\alpha} = 0$, $-\check\Gamma^\alpha_{Ab} \check\Gamma^p_{p\alpha} = 0$, $-\check\Gamma^\alpha_{bA} \check\Gamma^B_{B\alpha} = 0$, and $-\check\Gamma^\alpha_{bA} \check\Gamma^p_{p\alpha} = 0$.
 - **Mathematical discrepancy**: Using the nonholonomic Christoffel formula for $\check\Gamma^{\tilde D}_{\tilde D \alpha}$ and antisymmetry of $\tilde{\mathscr F}^\sigma$ against symmetry of $h$, the diagonal $\mathcal P\text{–}\mathcal P$ and $\mathcal V\text{–}\mathcal V$ parts vanish (`sum_symm_mul_antisymm`), leaving
   $$\sum_{p} \check\Gamma^p_{p\alpha} = -\frac{1}{2} \sum_{E, p, \sigma} h^{Ep}\,\tilde{\mathscr F}^\sigma_{Ep}\,\tilde d_{\alpha\sigma}, \qquad \sum_{B} \check\Gamma^B_{B\alpha} = +\frac{1}{2} \sum_{E, p, \sigma} h^{Ep}\,\tilde{\mathscr F}^\sigma_{Ep}\,\tilde d_{\alpha\sigma}.$$
@@ -181,7 +183,7 @@ This document records verified statement discrepancies and minor typographic ind
 
 ### 8. Minor Typographic Index Notes
 
-In addition to the seven mathematical discrepancies above, the following minor index/symbol typos in `main.tex` (`arXiv:2302.06095v1`) were identified and resolved using the intended indices in the Lean formalization:
+In addition to the seven mathematical discrepancies above, the following minor index/symbol typos in `main.tex` (`arXiv:2302.06095v2`) were identified and resolved using the intended indices in the Lean formalization:
 
 | `main.tex` line | Printed text | Intended / formalized form | Lean module |
 | :--- | :--- | :--- | :--- |

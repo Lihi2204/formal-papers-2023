@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge R. Bolaños-Servín, "Asymptotic
-   equivalence of a subclass of WCLT non degenerate GKSL generator", arXiv:2305.10514 (v1),
-   https://arxiv.org/abs/2305.10514v1. Original paper copyright (c) 2023 the author(s), licensed
+   equivalence of a subclass of WCLT non degenerate GKSL generator", arXiv:2305.10514 (v2),
+   https://arxiv.org/abs/2305.10514v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2305_10514.WCLTAsymptoticEquivalence
 # Errata Counterexamples and Non-Degenerate Domain Witness
 
 This module provides compiling Lean 4 counterexamples on genuine carriers for the four minor
-statement discrepancies in Bolaños-Servín (`arXiv:2305.10514v1`), together with an explicit
+statement discrepancies in Bolaños-Servín (`arXiv:2305.10514v2`), together with an explicit
 non-degenerate intended-domain witness for **Theorem 20**:
 1. **Proposition 3** (`exists_cp_cyclicDiagInvariant_not_cyclicShift_kraus`): On $n = 2$, the
    depolarizing channel $\Phi(x) = \frac{1}{2}\mathrm{tr}(x) I_2$ is completely positive

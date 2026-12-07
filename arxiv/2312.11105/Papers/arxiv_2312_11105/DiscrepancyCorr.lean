@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasmin Fiedler, Christian Weiß, "Weak
-   Poissonian box correlations of higher order", arXiv:2312.11105 (v1),
+   Poissonian box correlations of higher order", arXiv:2312.11105 (v2),
    https://arxiv.org/abs/2312.11105. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Quantitative interval and circular-ball counting bounds from extreme sequence di
 upper and lower sandwiches linking the $(k, \beta)$-box correlation statistic $R_{k,\beta}$ to
 single-coordinate ball counts and the neighborhood count $F_{\beta,k}$, and the discrepancy
 sufficient condition for $(k, \beta)$-Poissonian box correlations (`0 < β ≤ 1 - ε`) from
-Fiedler and Weiß, *"Weak Poissonian box correlations of higher order"* (`arXiv:2312.11105v1`),
+Fiedler and Weiß, *"Weak Poissonian box correlations of higher order"* (`arXiv:2312.11105v2`),
 formalized under standard Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2312.11105v1`, Sections 1–2):
+* `main.tex` (`arXiv:2312.11105v2`, Sections 1–2):
   - Eq. `(13)` (`\label{eq:def_F_t_s_N}`) and line 431:
     `boxCorr_mul_rpow_add_diag_eq_sum_boxCenterCount`,
     `boxCorr_mul_rpow_le_sum_boxCenterCount`, `card_diag_boxCenterCount_le`,

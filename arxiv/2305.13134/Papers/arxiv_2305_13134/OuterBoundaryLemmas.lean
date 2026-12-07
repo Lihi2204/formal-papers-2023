@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kananart Kuwaranancharoen, Shreyas
-   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v1),
+   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v2),
    https://arxiv.org/abs/2305.13134, DOI: https://doi.org/10.1080/02331934.2024.2402923.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2305_13134.OuterLemmas
 /-!
 # Outer Boundary Inclusion and Half-Space Lemmas
 
-Formalizes Lemmas 4.8 and 4.9 of `arXiv:2305.13134v1` (Kuwaranancharoen and Sundaram,
+Formalizes Lemmas 4.8 and 4.9 of `arXiv:2305.13134v2` (Kuwaranancharoen and Sundaram,
 *The Minimizer of the Sum of Two Strongly Convex Functions*), together with the shared
 half-space positivity, emptiness, and boundary-intersection lemmas used in Theorems 4.10 and 5.4.
 

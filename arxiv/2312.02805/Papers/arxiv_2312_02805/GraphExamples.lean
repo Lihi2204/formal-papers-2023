@@ -35,9 +35,10 @@ Formalizes Section 2.3 Examples 2–5 of `arXiv:2312.02805v1` under standard Lea
 3. **Example 5 & Joint Non-Vacuity (`main.tex:868–894`)**: uniform grid weights `w_i = i / N`
    converging to `uniformMeasure 0 1`, sparse convergence for general `IsIERKernel`, and the
    non-degenerate rank-2 kernel `f(x, y) = r_1(x) r_1(y) + r_2(x) r_2(y)` from Figure 3 witnessing
-   all headline theorems (Theorems 2.1, 2.6, 2.7, Proposition 2.2(b), Corollaries 2.8–2.9) jointly.
+   all headline theorems (Theorems 1.1, 2.7, 2.9, Proposition 1.2(b), Corollaries 2.10–2.11)
+   jointly.
 
-## Source correspondence & errata
+## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`), Section 2.3:
 * Example 2 (`main.tex:726–762`): `chungLuKernel`, `tendstoSpectralDistributionInProb_chungLu`,
@@ -657,7 +658,7 @@ theorem integral_levyDist_pow_three_chungLu_grg_le {d : ℕ → ℕ → ℝ} {N 
     _ = (N : ℝ) ^ 2 * ((maxDegree d N) ^ 4 / (totalDegree d N) ^ 2) := by
         simp [Finset.sum_const, nsmul_eq_mul, sq, mul_assoc]
 
-/-- **Example 4 coupled cubic Lévy bound (`main.tex:854`, Eq. `\ref{eq:distm2m1}`)**: under the
+/-- **Example 4 coupled cubic Lévy bound (`main.tex:854`, Eq. `(2.20)`)**: under the
 optimal Bernoulli coupling between GRG and Norros–Reittu edge probabilities, the expected cubic
 Lévy distance between their `λ^{-1/2}`-scaled adjacency matrices is at most
 `(N * λ)⁻¹ * (m_2² / m_1²)`. -/
@@ -1093,7 +1094,7 @@ theorem tendstoSpectralDistributionInProb_uniformGrid_sparse
   tendstoSpectralDistributionInProb_sparseScaledAdj hε hf hasLimitingWeightLaw_uniformGridWeights hM
 
 /-- Rank-2 connectivity kernel `f(x, y) = r_1(x) r_1(y) + r_2(x) r_2(y)` from Figure 3
-(`main.tex:892`, `\label{pap1-fig:IRG}`), with `r_1(x) = x / (1 + x)` and `r_2(x) = x` on `[0, 1]`.
+(`main.tex:892`), with `r_1(x) = x / (1 + x)` and `r_2(x) = x` on `[0, 1]`.
 -/
 def figRankTwoKernel (x y : ℝ) : ℝ :=
   let r₁ := fun t : ℝ ↦ max t 0 / (1 + max t 0)
@@ -1168,8 +1169,8 @@ theorem isLipschitzIERKernel_figRankTwoKernel : IsLipschitzIERKernel figRankTwoK
 /-- **Joint non-vacuity witness across all headline theorems (`arXiv:2312.02805v1`)**:
 on the non-rank-1 Figure 3 kernel `figRankTwoKernel`, uniform grid weights `w_i = i / N` with limit
 `uniformProbMeasure`, sparse scaling `ε_sparse N = min 1 (5 / N)` (`λ = 5`), dense scaling
-`ε_dense N = min 1 ((√(N + 1))⁻¹)`, canonical Bernoulli ensembles, and `z = i`, Theorems 2.1,
-2.6(a,b), 2.7, Proposition 2.2(b), and Corollaries 2.8–2.9 all hold simultaneously. -/
+`ε_dense N = min 1 ((√(N + 1))⁻¹)`, canonical Bernoulli ensembles, and `z = i`, Theorems 1.1,
+2.7(a,b), 2.9, Proposition 1.2(b), and Corollaries 2.10–2.11 all hold simultaneously. -/
 theorem main_theorems_joint_nonvacuity_witness :
     let f := figRankTwoKernel
     let w := uniformGridWeights

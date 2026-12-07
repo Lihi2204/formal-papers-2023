@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Author: Amartya Goswami.
-   Title: "$k$-spaces of non-domain-valued geometric points", arXiv:2302.01081 (v1),
-   https://arxiv.org/abs/2302.01081v1 (Applied General Topology 25(2) (2024), 375-383).
+   Title: "$k$-spaces of non-domain-valued geometric points", arXiv:2302.01081 (v2),
+   https://arxiv.org/abs/2302.01081v2 (Applied General Topology 25(2) (2024), 375-383).
    Copyright © 2023 Amartya Goswami. Licensed under Creative Commons Attribution 4.0
    International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
    (legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -20,7 +20,7 @@ public import Mathlib.RingTheory.Spectrum.Prime.Topology
 # Proper Ideal Spectra, Zero Loci, Vanishing Ideals, and the $k$-Topology
 
 This module formalizes the foundational algebraic and topological constructions of
-Amartya Goswami, *"$k$-spaces of non-domain-valued geometric points"*, arXiv:2302.01081v1
+Amartya Goswami, *"$k$-spaces of non-domain-valued geometric points"*, arXiv:2302.01081v2
 (Section 1, Section 2 up to Remark 2.3, and the opening definition and Zariski comparison of
 Section 2.1).
 
@@ -131,7 +131,7 @@ need not be closed under finite unions, so it serves as a closed subbasis genera
 
 ## Formalization Notes
 
-Several items in Proposition 2.2 of arXiv:2302.01081v1 require statement adjustments (unused in
+Several items in Proposition 2.2 of arXiv:2302.01081v2 require statement adjustments (unused in
 Section 2.1): (1) the diagram and Item 8 conflate $\mathrm{Spi}\,A$ with
 $\mathfrak{P}(\mathrm{Spi}\,A)$ and `Ideal A` with `Set A`
 (`ProperSpectrum.surjective_vanishingIdeal`, `ProperSpectrum.not_surjective_coe_vanishingIdeal`);

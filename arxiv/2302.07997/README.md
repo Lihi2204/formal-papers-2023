@@ -1,5 +1,7 @@
 # Analysis of Linearized Weyl Gravity via the Hamilton–Jacobi Method
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Alberto Escalante and Víctor Alberto Zavala-Pérez, *"Analysis of
 linearized Weyl gravity via the Hamilton-Jacobi method"*, `arXiv:2302.07997v1` (2023).
 

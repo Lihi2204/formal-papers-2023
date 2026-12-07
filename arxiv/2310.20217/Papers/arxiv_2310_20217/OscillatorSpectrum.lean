@@ -740,7 +740,7 @@ theorem normalizedGroundState_eq_exp (p : ℝ × ℝ) :
       _ = (1 / Real.sqrt Real.pi) * Real.exp (-((p.1 ^ 2 + p.2 ^ 2) / 2)) := by ring
   rw [hreal, Complex.ofReal_mul, Complex.ofReal_exp, Complex.ofReal_neg]
 
-/-- Ground-state wavefunction expression printed in `toda.tex` Eq. (29) with prefactor
+/-- Ground-state wavefunction expression printed in `toda.tex:611` Eq. (28) with prefactor
 $2/\sqrt{\pi}$ in place of the $L^2(\mathbb{R}^2)$-normalized prefactor $1/\sqrt{\pi}$. -/
 def paperGroundState (p : ℝ × ℝ) : ℂ :=
   ((2 / Real.sqrt Real.pi : ℝ) : ℂ) *
@@ -943,7 +943,7 @@ theorem integral_normSq_normalizedGroundState :
     TauCeti.integral_hermiteFunction_zero_mul_self, mul_one]
 
 /-- $L^2(\mathbb{R}^2)$-norm square $\iint_{\mathbb{R}^2} |\Psi_0^{\mathrm{paper}}(x,y)|^2\,dx\,dy
-= 4$ of the ground state expression printed in `toda.tex` Eq. (29). -/
+= 4$ of the ground state expression printed in `toda.tex:611` Eq. (28). -/
 theorem integral_normSq_paperGroundState :
     ∫ p : ℝ × ℝ, ‖paperGroundState p‖ ^ 2 = 4 := by
   have hfun : (fun p : ℝ × ℝ ↦ ‖paperGroundState p‖ ^ 2) =

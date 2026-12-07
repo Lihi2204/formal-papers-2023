@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Single-Particle Ring and Wavelet Hilbert Bases on `[0, L]`
 
 Formalizes the single-particle change-of-basis theory (§2.1–§2.2, §3.1–§3.2) of Etienne Granet,
-*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v1`, under standard Lean axioms:
+*"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v2`, under standard Lean axioms:
 
 1. **Single-particle ring and wavelet modes**: normalized antiperiodic plane waves `ringModeFun`,
    odd-`N` periodic plane waves `ringModeOddFun`, box-localized wavelets `waveletModeFun`, and the
@@ -34,7 +34,7 @@ Formalizes the single-particle change-of-basis theory (§2.1–§2.2, §3.1–§
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`):
+In `main.tex` (`arXiv:2303.17494v2`):
 * `\label{kbar}` (L222–L226): `ringModeFun`, `ringModeOddFun`, `ringHilbertBasis`.
 * `\label{k}` (L249–L260): `waveletModeFun`, `waveletHilbertBasis`.
 * Lemma 1 (`\label{overlap}`, L410) and L543 (`t = 0`), L551:

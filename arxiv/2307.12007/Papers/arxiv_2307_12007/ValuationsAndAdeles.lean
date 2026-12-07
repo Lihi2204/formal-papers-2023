@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subham De, "Meromorphic Continuation Of
-   Global Zeta Function For Number Fields", arXiv:2307.12007 (v1),
-   https://arxiv.org/abs/2307.12007v1, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
+   Global Zeta Function For Number Fields", arXiv:2307.12007 (v3),
+   https://arxiv.org/abs/2307.12007v3, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.RingTheory.DedekindDomain.PrimesAbove
 # Valuations, Ostrowski's Theorem, and Adeles and Ideles of Number Fields
 
 This module formalizes Sections 1.4 and 1.5 of Subham De, *Meromorphic Continuation Of Global
-Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean axioms.
+Zeta Function For Number Fields* (`arXiv:2307.12007v3`), in Lean with standard Lean axioms.
 
 ## Main declarations
 
@@ -85,13 +85,13 @@ Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard L
 
 ## Source correspondence
 
-* Section 1.4 (`arXiv:2307.12007v1`, lines 291–328): Definition 1.4.1 → `FieldAbsoluteValue`;
+* Section 1.4 (`arXiv:2307.12007v3`, lines 291–328): Definition 1.4.1 → `FieldAbsoluteValue`;
   Definition 1.4.2 → `AdditiveValuation`; Definition 1.4.3 → `IsNonarchimedeanAbsValue`,
   `IsNonarchimedeanValuation`; Definition 1.4.4 → `IsArchimedeanAbsValue`,
   `IsArchimedeanValuation`; logarithmic correspondence → `valuationOfAbsValue`,
   `valuationOfAbsValueBase`; Example 1.4.1 → `ratPadicAbsValue`, `ratPadicValuation`;
   Proposition 1.4.2 → `ostrowski_rat`.
-* Section 1.5 (`arXiv:2307.12007v1`, lines 331–447): Definition 1.5.1 → `localValuationRing`;
+* Section 1.5 (`arXiv:2307.12007v3`, lines 331–447): Definition 1.5.1 → `localValuationRing`;
   Remark 1.5.1 → `locallyCompactSpace_infiniteCompletion`,
   `locallyCompactSpace_finiteCompletion`; Example 1.5.2 →
   `infiniteCompletion_isometryEquiv_real_or_complex`, `finiteCompletion_isFinitePadicExtension`;
@@ -112,7 +112,7 @@ Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard L
 
 ## Formalization notes
 
-* In `arXiv:2307.12007v1`, Definition 1.4.4 (line 314) duplicates the boundedness condition from
+* In `arXiv:2307.12007v3`, Definition 1.4.4 (line 314) duplicates the boundedness condition from
   Definition 1.4.3 (`"|.| is defined to be the Archimedean absolute value on K, if, |n| is bounded
   for every n ∈ ℕ on K"`), whereas an archimedean absolute value is precisely one for which
   `{|n| : n ∈ ℕ}` is *unbounded*. `IsArchimedeanAbsValue` uses `¬ BddAbove (Set.range fun n : ℕ

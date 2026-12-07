@@ -1,5 +1,7 @@
 # Regularization Properties of Dual Subgradient Flow (`arXiv:2305.06682`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Vassilis Apidopoulos, Cesare Molinari, Lorenzo Rosasco, and Silvia Villa,
 *"Regularization properties of dual subgradient flow"* (`arXiv:2305.06682`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -55,7 +57,7 @@ Reusable Hilbert-space Brezis generation, Lipschitz regularity, subdifferential-
 
 - **Title**: Regularization properties of dual subgradient flow
 - **Authors / Creators**: Vassilis Apidopoulos, Cesare Molinari, Lorenzo Rosasco, Silvia Villa
-- **Source**: `arXiv:2305.06682` (<https://arxiv.org/abs/2305.06682>, submitted 2023-05-11)
+- **Source**: `arXiv:2305.06682v1` (<https://arxiv.org/abs/2305.06682>, submitted 2023-05-11)
 - **License**: CC0 1.0 Universal (Public Domain Dedication) — <https://creativecommons.org/publicdomain/zero/1.0/> (legal code: <https://creativecommons.org/publicdomain/zero/1.0/legalcode>)
 - **Dedication & Warranty Notice**: To the extent possible under law, the authors have waived all copyright and related or neighboring rights to the source manuscript under CC0 1.0. The source work and this formalization are provided "as is", without warranty of any kind, and no endorsement by the original authors is implied.
 - **Adaptation Notice**: This Lean 4 formalization and accompanying documentation are an AI-generated adaptation of the mathematical definitions, theorem statements, and proofs from `arXiv:2305.06682`.

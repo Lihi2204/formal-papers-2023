@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dingding Li, Chao Zhang, "On the solutions
-   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218,
+   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218v1,
    https://arxiv.org/abs/2311.00218, DOI: https://doi.org/10.3934/dcds.2023148. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,38 +23,38 @@ import TauCeti.MeasureTheory.Integral.NormRpow
 
 Core definitions, test-function spaces, extended-real evaluations, and preliminary lemmas for
 Dingding Li and Chao Zhang, *On the solutions of nonlocal 1-Laplacian equation with `L¹`-data*
-(`arXiv:2311.00218`, Section 1 Definition 1.1 and Section 2), formalized on canonical `Mathlib`,
+(`arXiv:2311.00218v1`, Section 1 Definition 1.1 and Section 2), formalized on canonical `Mathlib`,
 `TauCeti`, and `PaperLib` carriers under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2311.00218».interactionNbr`, `Papers.«arxiv-2311.00218».interactionStrip`:
+* `Papers.arxiv_2311_00218.interactionNbr`, `Papers.arxiv_2311_00218.interactionStrip`:
   the unit neighborhood `Ω₀ = Ω + B₁(0)` and interaction strip `A_Ω = (Ω × Ω₀) ∪ (Ω₀ × Ω)`.
-* `Papers.«arxiv-2311.00218».IsW1InftyZero`: test-function class `W_0^{1,∞}(Ω)` of bounded
+* `Papers.arxiv_2311_00218.IsW1InftyZero`: test-function class `W_0^{1,∞}(Ω)` of bounded
   globally Lipschitz functions vanishing on `Ωᶜ`, with `W_0^{s,p}(Ω)` embedding and
   `TauCeti.W1p` / `C_c^∞(Ω)` bridges.
-* `Papers.«arxiv-2311.00218».evalCompactEReal`: continuous zero extension of compactly supported
+* `Papers.arxiv_2311_00218.evalCompactEReal`: continuous zero extension of compactly supported
   functions `S : ℝ → ℝ` to `EReal`, with `W_0^{s,1}(Ω)` closure for `S(u) φ`.
-* `Papers.«arxiv-2311.00218».truncFlux`, `Papers.«arxiv-2311.00218».finiteFlux`,
-  `Papers.«arxiv-2311.00218».IsNonlocalOneLaplaceSol`: truncated/finite-locus flux functions `Z_k`,
-  `Z_∞`, Definition 1.1 (`\label{def1.1}`), and the zero-data witness.
-* `Papers.«arxiv-2311.00218».rem_2_2_test_extension`,
-  `Papers.«arxiv-2311.00218».lem_2_3_symmTrunc_gap`,
-  `Papers.«arxiv-2311.00218».lem_2_4_symmTrunc_energy`: Section 2 preliminaries (`\label{rem2.2}`,
-  `\label{lem2.3}`, `\label{lem2.4}`).
+* `Papers.arxiv_2311_00218.truncFlux`, `Papers.arxiv_2311_00218.finiteFlux`,
+  `Papers.arxiv_2311_00218.IsNonlocalOneLaplaceSol`: truncated/finite-locus flux functions `Z_k`,
+  `Z_∞`, Definition 1.1 (`main.tex:150–182`), and the zero-data witness.
+* `Papers.arxiv_2311_00218.rem_2_2_test_extension`,
+  `Papers.arxiv_2311_00218.lem_2_3_symmTrunc_gap`,
+  `Papers.arxiv_2311_00218.lem_2_4_symmTrunc_energy`: Section 2 preliminaries (Remark 2.2,
+  Lemma 2.3, Lemma 2.4).
 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 1, `\label{def1.1}` (lines 143–182): `interactionNbr`, `interactionStrip`,
+  * Section 1, Definition 1.1 / Eq. (1.7) (lines 143–182): `interactionNbr`, `interactionStrip`,
     `truncFlux`, `finiteFlux`, `IsNonlocalOneLaplaceSol`.
-  * Section 2, `\label{def2.1}` (lines 235–264): `MeasureTheory.IsRenormalizedFracPLaplaceSol`
+  * Section 2, Definition 2.1 (lines 235–264): `MeasureTheory.IsRenormalizedFracPLaplaceSol`
     (`def_2_1_iff_isRenormalizedFracPLaplaceSol`), pairing clauses (1)–(3) with the standard
     unit-height truncation-shell decay `[T_{h+1}(u) - T_h(u)]_{W^{s,p}(E)} → 0` implicit in the
     paper's `[ZZ20]` approximation argument (`main.tex:306–337`).
-  * Section 2, `\label{rem2.2}` (lines 266–270): `rem_2_2_test_extension`.
-  * Section 2, `\label{lem2.3}` (lines 278–297): `lem_2_3_symmTrunc_gap`.
-  * Section 2, `\label{lem2.4}` (lines 298–337): `lem_2_4_symmTrunc_energy`.
+  * Section 2, Remark 2.2 (lines 266–270): `rem_2_2_test_extension`.
+  * Section 2, Lemma 2.3 (lines 278–297): `lem_2_3_symmTrunc_gap`.
+  * Section 2, Lemma 2.4 (lines 298–337): `lem_2_4_symmTrunc_energy`.
 
 ## Source notes
 
@@ -220,7 +220,7 @@ theorem isW1InftyZero_def (Ω : Set E) (φ : E → ℝ) :
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Characterization of `IsW1InftyZero`. -/
-@[simp, grind =]
+@[grind =]
 theorem isW1InftyZero_iff {Ω : Set E} {φ : E → ℝ} :
     IsW1InftyZero Ω φ ↔
       (∃ L : ℝ≥0, LipschitzWith L φ) ∧ (∃ M : ℝ, ∀ x : E, |φ x| ≤ M) ∧
@@ -838,7 +838,7 @@ theorem memWspZero_evalCompactEReal_mul_of_isW1InftyZero [Nontrivial E] {s : ℝ
   filter_upwards [ae_restrict_mem hΩ.compl] with x hx
   simp [hφ_compl x hx]
 
-/-- **Definition 1.1** (`\label{def1.1}`, `main.tex:150–182`): A measurable extended-real
+/-- **Definition 1.1** (`main.tex:150–182`): A measurable extended-real
 function `u : E → EReal` is a solution to the nonlocal `1`-Laplacian Dirichlet problem
 `(-Δ)_1^s u = f` in `Ω`, `u = 0` on `Ωᶜ`, if:
 1. `T_k(u) ∈ W_0^{s,1}(Ω)` for every `k > 0`;
@@ -901,7 +901,7 @@ theorem isNonlocalOneLaplaceSol_def (s : ℝ) (Ω : Set E) (f : E → ℝ) (u : 
               ∫ x in Ω, f x * (evalCompactEReal S (u x) * φ x) ∂volume) := Iff.rfl
 
 /-- Characterization of `IsNonlocalOneLaplaceSol`. -/
-@[simp, grind =]
+@[grind =]
 theorem isNonlocalOneLaplaceSol_iff {s : ℝ} {Ω : Set E} {f : E → ℝ} {u : E → EReal} :
     IsNonlocalOneLaplaceSol s Ω f u ↔
       Measurable u ∧
@@ -954,7 +954,7 @@ section Section2Preliminaries
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- **Definition 2.1** (`\label{def2.1}`, `main.tex:235–264`): characterization of
+/-- **Definition 2.1** (`main.tex:235–264`): characterization of
 `MeasureTheory.IsRenormalizedFracPLaplaceSol`, pairing clauses (1)–(3) with the standard
 `[ZZ20]`/`[DMOP99]` unit-height truncation-shell decay `[T_{h+1}(u) - T_h(u)]_{W^{s,p}(E)} → 0`
 and normalizing the subscript slip in clause (2) (`main.tex:248`). -/
@@ -981,7 +981,7 @@ theorem def_2_1_iff_isRenormalizedFracPLaplaceSol (p s : ℝ) (Ω : Set E) (f u 
             ∫ x in Ω, f x * (S (u x) * φ x) ∂volume) :=
   isRenormalizedFracPLaplaceSol_def p s Ω f u
 
-/-- **Remark 2.2** (`\label{rem2.2}`, `main.tex:266–270`): For a renormalized solution `u` on a
+/-- **Remark 2.2** (`main.tex:266–270`): For a renormalized solution `u` on a
 bounded smooth domain `Ω`, the testing identity in Definition 2.1(3) holds for any
 `φ ∈ L^∞(Ω)` and compactly supported Lipschitz `S : ℝ → ℝ` whenever `S(u) φ ∈ W_0^{s,p}(Ω)`. -/
 theorem rem_2_2_test_extension [Nontrivial E] {p s : ℝ} (hp : 1 < p) (hs0 : 0 < s) (hs1 : s < 1)
@@ -1022,7 +1022,7 @@ theorem rem_2_2_test_extension [Nontrivial E] {p s : ℝ} (hp : 1 < p) (hs0 : 0 
       exact mul_nonneg hMS_nn ENNReal.toReal_nonneg
   exact hu.integral_eq_mul_of_memWspZero hp hs0 hs1 hΩ hb hf φ S hS_cpt hw hw_bd
 
-/-- **Lemma 2.3** (`\label{lem2.3}`, `main.tex:278–297`): For a renormalized solution `u` on a
+/-- **Lemma 2.3** (`main.tex:278–297`): For a renormalized solution `u` on a
 bounded smooth domain `Ω`, `T_k(u) ∈ W_0^{s,p}(Ω)` for every `k > 0`, and for fixed `δ, γ > 0`
 the gap functions `S_{δ,γ,h}(u) := T_δ(γ (u - T_h u))` satisfy vanishing nonlocal pairing as
 `h → ∞`. -/
@@ -1037,7 +1037,7 @@ theorem lem_2_3_symmTrunc_gap [Nontrivial E] {p s : ℝ} (hp : 1 < p) (hs0 : 0 <
   ⟨fun _ hk ↦ hu.memWspZero_symmTrunc hk,
     (tendsto_integral_fracPLaplaceIntegrand_symmTrunc_gap hp hs0 hs1 hΩ hb hf hu hδ hγ).2⟩
 
-/-- **Lemma 2.4** (`\label{lem2.4}`, `main.tex:298–337`): Every renormalized solution `u` to
+/-- **Lemma 2.4** (`main.tex:298–337`): Every renormalized solution `u` to
 `(-Δ)_p^s u = f` (`0 ≤ f ∈ L¹(Ω)`) on a bounded smooth domain `Ω` satisfies
 `[T_k(u)]_{W^{s,p}(E)}^p ≤ k ∫_Ω f` for every `k > 0`. -/
 theorem lem_2_4_symmTrunc_energy [Nontrivial E] {p s : ℝ} (hp : 1 < p) (hs0 : 0 < s) (hs1 : s < 1)

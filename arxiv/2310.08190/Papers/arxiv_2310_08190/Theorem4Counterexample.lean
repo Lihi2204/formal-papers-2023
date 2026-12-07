@@ -37,7 +37,7 @@ used to witness all standing hypotheses and refute Theorem 4 of Michel Rouleux,
 
 * **Gauge transformation**: Adding the exact radial gauge $\nabla(5\|x\|^2) = 10x$ to `example9A`
   yields `thm4GaugePotential`, preserves `IsNonDegenerateMagneticWell` (`thm4_gauge_well`),
-  produces normalized ground state `thm4GroundState` (`thm4_groundState`), and solves Eq. (8)
+  produces normalized ground state `thm4GroundState` (`thm4_groundState`), and solves Eq. (12)
   globally via `thm4PhaseI` (`thm4_solves_eq8`).
 * **Eikonal & exact Agmon distances**: Truncated radial Agmon weights `thm4Phi0`, `thm4Phi1`, and
   `thm4PhiA` satisfy global `IsEikonalSubsolution Set.univ`, exact eikonal equality on
@@ -90,7 +90,7 @@ theorem thm4GaugePotential_def :
 @[simp] theorem thm4GaugePotential_apply (x : EuclideanSpace ℝ (Fin 2)) :
     thm4GaugePotential x = example9A x + (10 : ℝ) • x := by rfl
 
-/-- Imaginary phase $\Phi_I(x) = \frac{5}{2}\|x\|^2$ solving Eq. (8) globally for
+/-- Imaginary phase $\Phi_I(x) = \frac{5}{2}\|x\|^2$ solving Eq. (12) globally for
 `thm4GaugePotential`. -/
 def thm4PhaseI (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (5 / 2 : ℝ) * ‖x‖ ^ 2
 
@@ -307,7 +307,7 @@ theorem thm4_freeGroundState {h : ℝ} (hh : 0 < h) (μ : ℝ) :
   rw [isNormalizedWholeSpaceGroundState_iff] at hex0 ⊢
   simpa only [thm4FreeGroundState_def, hop, hmom] using hex0
 
-/-- Global exact solution of Eq. (8) (`SolvesCurrentPhaseOrthogonality`) on `ℝ²` for
+/-- Global exact solution of Eq. (12) (`SolvesCurrentPhaseOrthogonality`) on `ℝ²` for
 `thm4GaugePotential`, `thm4GroundState`, `thm4FreeGroundState`, and `thm4PhaseI`. -/
 theorem thm4_solves_eq8 {h : ℝ} (hh : 0 < h) (μ : ℝ) :
     SolvesCurrentPhaseOrthogonality Set.univ thm4GaugePotential

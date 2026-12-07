@@ -51,13 +51,12 @@ privacy of `dpClip21BoxMeasure`, formalized under standard Lean axioms.
 ## Source correspondence
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`), Appendix L
-(`thm:DPclipEF21_privacy`, `\eqref{eq:sigma_min}`) and Appendix O
-(`\eqref{eqn:DP_guarantee_Clip21}`).
+(Theorem L.1, Eq. (65)) and Appendix O (Eq. (86)).
 
 ## Formalization Notes
 
 The bounded Gaussian mechanism on `[a, b]` samples outputs supported on `[a, b]`, whereas
-`alg:DP-Clip21-GD` adds `clip_ν(ζ)` to `clip_τ(u)` without projecting onto `[a, b]`;
+Algorithm 3 (`DP-Clip21-GD`) adds `clip_ν(ζ)` to `clip_τ(u)` without projecting onto `[a, b]`;
 counterexamples and the repaired composition theorem are proved in `DPClipPrivacy`.
 -/
 

@@ -15,7 +15,7 @@ public import Papers.arxiv_2303_11984.PathCoeff
 /-!
 # Explicit Homotopy Type of Polyhedral Joins over Path Graphs (Theorem 1.3)
 
-Formalization of Theorem 1.3 (`\label{LnX homotopy}`, `L170-185`, `L830-932`) and its `n = 4`
+Formalization of Theorem 1.3 (`L170-185`, `L830-932`) and its `n = 4`
 empty-space counterexample from Kengo Okura, *On the Homotopy Type of the Polyhedral Join over the
 Independence Complex of a Forest* (`arXiv:2303.11984v1`).
 
@@ -94,17 +94,17 @@ theorem theorem_1_3_path_small (X : Type u) [TopologicalSpace X] [T2Space X]
       (fun _ : Fin 1 ↦ X)) ≃ₜ X :=
     ((Homeomorph.setCongr (congrArg SetLike.coe (congrArg
       (IndexedTopJoin.polyhedralJoinEmptySubcomplex · _) h1))).trans
-      (polyhedralJoinEmptySubcomplex_simplex_singleton_homeomorph 0 (fun _ : Fin 1 ↦ X))).trans
+      (polyhedralJoinEmptySubcomplexSimplexSingletonHomeomorph 0 (fun _ : Fin 1 ↦ X))).trans
       Homeomorph.ulift
   have e2 : ↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex
       (SimpleGraph.pathGraph 2).indepComplex.toPreAbstractSimplicialComplex
       (fun _ : Fin 2 ↦ X)) ≃ₜ X ⊕ X :=
     ((Homeomorph.setCongr (congrArg SetLike.coe (congrArg
       (IndexedTopJoin.polyhedralJoinEmptySubcomplex · _) h2))).trans
-      (polyhedralJoinEmptySubcomplex_sup_homeomorph (by
+      (polyhedralJoinEmptySubcomplexSupHomeomorph (by
         rw [vertices_simplex, vertices_simplex]; simp))).trans (Homeomorph.sumCongr
-      ((polyhedralJoinEmptySubcomplex_simplex_singleton_homeomorph 0 _).trans Homeomorph.ulift)
-      ((polyhedralJoinEmptySubcomplex_simplex_singleton_homeomorph 1 _).trans Homeomorph.ulift))
+      ((polyhedralJoinEmptySubcomplexSimplexSingletonHomeomorph 0 _).trans Homeomorph.ulift)
+      ((polyhedralJoinEmptySubcomplexSimplexSingletonHomeomorph 1 _).trans Homeomorph.ulift))
   let f02 : Bool → Fin 3 := fun | false => 0 | true => 2
   have hf02 : Function.Injective f02 := fun | false, false, _ => rfl | true, true, _ => rfl
   let KBool := simplex (Finset.univ : Finset Bool)
@@ -136,7 +136,7 @@ theorem theorem_1_3_path_small (X : Type u) [TopologicalSpace X] [T2Space X]
       (simplex ({0, 2} : Finset (Fin 3))) (fun _ : Fin 3 ↦ X)) ≃ₜ TopJoin X X :=
     (((Homeomorph.setCongr (congrArg SetLike.coe (congrArg
       (IndexedTopJoin.polyhedralJoinEmptySubcomplex · _) hmap02))).trans
-      (polyhedralJoinEmptySubcomplex_map_homeomorph KBool hf02 fun _ : Fin 3 ↦ X)).trans
+      (polyhedralJoinEmptySubcomplexMapHomeomorph KBool hf02 fun _ : Fin 3 ↦ X)).trans
       ((Homeomorph.setCongr hUniv).trans
         (Homeomorph.Set.univ (IndexedTopJoin fun _ : Bool ↦ X)))).trans
       ((IndexedTopJoin.topJoinSubtypeNeHomeomorph (X := fun _ : Bool ↦ X) true).symm.trans
@@ -146,9 +146,9 @@ theorem theorem_1_3_path_small (X : Type u) [TopologicalSpace X] [T2Space X]
       (fun _ : Fin 3 ↦ X)) ≃ₜ TopJoin X X ⊕ X :=
     ((Homeomorph.setCongr (congrArg SetLike.coe (congrArg
       (IndexedTopJoin.polyhedralJoinEmptySubcomplex · _) h3))).trans
-      (polyhedralJoinEmptySubcomplex_sup_homeomorph (by
+      (polyhedralJoinEmptySubcomplexSupHomeomorph (by
         rw [vertices_simplex, vertices_simplex]; simp))).trans (Homeomorph.sumCongr e02
-      ((polyhedralJoinEmptySubcomplex_simplex_singleton_homeomorph 1 _).trans Homeomorph.ulift))
+      ((polyhedralJoinEmptySubcomplexSimplexSingletonHomeomorph 1 _).trans Homeomorph.ulift))
   exact ⟨⟨e1⟩, ⟨e2⟩, ⟨e3⟩⟩
 
 private def idx1Equiv : PUnit.{1} ≃ PathWedgeIdx 1 where
@@ -244,7 +244,7 @@ private lemma path_susp_join_of_sum_homeomorph (X : Type u) [TopologicalSpace X]
     | ⟨0, _⟩ => eA.unreducedSuspensionCongr.trans
         (pathSummandCast (k₁ := k₀) (r₁ := 1) h0k.symm (by simp [h0r]))
     | ⟨1, _⟩ => pathSummandCast (k₁ := 1) (r₁ := 1) h1k.symm (by simp [h1r])
-    | ⟨2, _⟩ => (iterSuspension_pempty_homeomorph_sphere 2).symm.trans
+    | ⟨2, _⟩ => (iterSuspensionPEmptyHomeomorphSphere 2).symm.trans
         (pathSummandCast (k₁ := 0) (r₁ := 2) h2k.symm (by simp [h2r]))
   let _ : ∀ j : Fin 3, T2Space (wedgeThreeFamily (TauCeti.UnreducedSuspension A)
       (TauCeti.UnreducedSuspension X) (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin 2)) 1)) j)
@@ -350,7 +350,7 @@ private theorem theorem_1_3_ind_aux (X : Type u) [TopologicalSpace X] [T2Space X
       obtain ⟨eJC⟩ := TauCeti.WedgeSum.homotopyEquivCongr_of_pathConnected
         (fun _ ↦ isClosed_singleton) (fun i ↦ hep_inl_pj (hpt i))
         (fun _ ↦ isClosed_singleton) (fun i ↦ hasHomotopyExtensionProperty_of_mem_skeletonLT_one
-          (hptJ i)) (fun i ↦ (pathSummand_join_homeomorph X i.1.1 i.1.2).toHomotopyEquiv)
+          (hptJ i)) (fun i ↦ (pathSummandJoinHomeomorph X i.1.1 i.1.2).toHomotopyEquiv)
       let ptS : ∀ i : PathWedgeIdx n, pathSummand X i.1.1 (i.1.2 + 1) :=
         fun _ ↦ TauCeti.UnreducedSuspension.north
       exact ⟨⟨ptS, fun i ↦ pathSummand_north_mem_skeletonLT_one (i.1.1.1) (i.1.2.1),
@@ -507,14 +507,14 @@ theorem theorem_1_3_empty_counterexample :
 `5` (`pathCoeff 4 2 0 = 3` and `pathCoeff 4 1 1 = 2`) and `Z*(I(L_4); Circle)` is homotopy
 equivalent to `TauCeti.WedgeSum pt`. -/
 theorem theorem_1_3_circle_witness :
-    let _ := circleCWComplex_pj; have _ := circleFinite_pj
+    let _ := circleCWComplexPj; have _ := circleFinite_pj
     Fintype.card (PathWedgeIdx 4) = 5 ∧ pathCoeff 4 2 0 = 3 ∧ pathCoeff 4 1 1 = 2 ∧
       ∃ pt : ∀ i : PathWedgeIdx 4, pathWedgeFamily Circle 4 i,
         (∀ i, pt i ∈ skeletonLT (univ : Set (pathWedgeFamily Circle 4 i)) 1) ∧
         Nonempty (↥(IndexedTopJoin.polyhedralJoinEmptySubcomplex
           (SimpleGraph.pathGraph 4).indepComplex.toPreAbstractSimplicialComplex
           (fun _ : Fin 4 ↦ Circle)) ≃ₕ TauCeti.WedgeSum pt) := by
-  let _ := circleCWComplex_pj; have _ := circleFinite_pj
+  let _ := circleCWComplexPj; have _ := circleFinite_pj
   have hc20 : pathCoeff 4 2 0 = 3 := by simp [pathCoeff_def, zChoose_def]
   have hc11 : pathCoeff 4 1 1 = 2 := by simp [pathCoeff_def, zChoose_def]
   have hcard : Fintype.card (PathWedgeIdx 4) = 5 := by

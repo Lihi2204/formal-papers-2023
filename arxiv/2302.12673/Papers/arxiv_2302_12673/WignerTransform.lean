@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. M. Nagiyev, A. M. Jafarova, E. I.
    Jafarov, "The Wigner function of a semiconfined harmonic oscillator model with a
-   position-dependent effective mass", arXiv:2302.12673, https://arxiv.org/abs/2302.12673v2, DOI:
+   position-dependent effective mass", arXiv:2302.12673, https://arxiv.org/abs/2302.12673v5, DOI:
    https://doi.org/10.1063/5.0160514. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the one-dimensional configuration-space Wigner quasiproba
 distribution, its uniform phase-space bound, and the canonical Weyl operator-characteristic
 representation from Section 2 of S. M. Nagiyev, A. M. Jafarova, and E. I. Jafarov, *The Wigner
 function of a semiconfined harmonic oscillator model with a position-dependent effective mass*,
-J. Math. Phys. **65** (2024), `arXiv:2302.12673v2`, under standard Lean axioms.
+J. Math. Phys. **65** (2024), `arXiv:2302.12673v5`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ J. Math. Phys. **65** (2024), `arXiv:2302.12673v2`, under standard Lean axioms.
 
 ## Source correspondence
 
-* `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v2`,
+* `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v5`,
   Section 2, lines 80–96):
   * `\label{wf-gen}` (line 91) — `wignerFunction`, `wignerFunction_def`,
     `integrable_wignerIntegrand_of_memLp`, `starRingEnd_wignerFunction`,

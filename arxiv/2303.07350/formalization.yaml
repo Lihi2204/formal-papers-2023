@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2303.07350"
     source_category: "arxiv"
     arxiv: "2303.07350"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.1016/j.jalgebra.2023.09.033"
     venue: "Journal of Algebra"
 

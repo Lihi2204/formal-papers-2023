@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
-import all TauCeti.Geometry.Manifold.Riemannian.Nil.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Nil.Basic
 
 /-!
 # Heisenberg Contact Geometry, Lie Bracket, and Sub-Laplacian Fundamental Solution
@@ -43,17 +43,16 @@ coefficient).
 
 ## Source correspondence
 
-From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section
-`\label{SecKepler}`, Footnote 1): `tauForm`, `derivX_derivY_sub_derivY_derivX`,
-`subLaplacian`, `keplerPotential`, `wrongPotential`, `subLaplacian_keplerPotential_eq_zero`,
-`subLaplacian_wrongPotential_ne_zero`.
+From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3, Footnote 1): `tauForm`,
+`derivX_derivY_sub_derivY_derivX`, `subLaplacian`, `keplerPotential`, `wrongPotential`,
+`subLaplacian_keplerPotential_eq_zero`, `subLaplacian_wrongPotential_ne_zero`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
@@ -111,7 +110,7 @@ lemma tauForm_def (p : ℝ × ℝ × ℝ) :
       (p.2.1 / 2) • ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ) +
         (-p.1 / 2) •
           ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))) +
-        ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))) := rfl
+        ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))) := by rfl
 
 @[simp, grind =] lemma tauForm_apply (p v : ℝ × ℝ × ℝ) :
     tauForm p v = v.2.2 + (p.2.1 * v.1 - p.1 * v.2.1) / 2 := by
@@ -205,16 +204,27 @@ theorem mfderiv_symmToNil_mem_horizontalDistribution_iff (p : ℝ × ℝ × ℝ)
         ContinuousLinearMap.coe_snd', Function.comp_apply, smul_eq_mul, xL, yL, zL]
       ring
     exact (xL.hasFDerivAt (x := p)).prodMk ((yL.hasFDerivAt (x := p)).prodMk h3)
-  have heq : ⇑Heisenberg.symmToNil =
-      TauCeti.Nil.toProd.symm ∘ fun q : ℝ × ℝ × ℝ ↦ (q.1, q.2.1, q.2.2 + q.1 * q.2.1 / 2) := by
-    funext q; apply TauCeti.Nil.ext <;> simp
-  have hmf : HasMFDerivAt 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) Heisenberg.symmToNil p L := by
-    rw [heq]; exact hfderiv.hasMFDerivAt
-  rw [hmf.mfderiv, TauCeti.Nil.mem_horizontalDistribution_iff, tauForm_apply]
+  let g : (ℝ × ℝ × ℝ) → (ℝ × ℝ × ℝ) := fun q ↦ (q.1, q.2.1, q.2.2 + q.1 * q.2.1 / 2)
+  have heq : ⇑Heisenberg.symmToNil = TauCeti.Nil.toProd.symm ∘ g := by
+    funext q; apply TauCeti.Nil.ext <;> simp [g]
+  have hmf : HasMFDerivAt 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) g p L := hfderiv.hasMFDerivAt
+  have htp : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ)
+      (TauCeti.Nil.toProd.symm : ℝ × ℝ × ℝ → TauCeti.Nil) (g p) :=
+    (TauCeti.Nil.contMDiff_toProd_symm (n := 1)).mdifferentiableAt one_ne_zero
+  have hmd_symm : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) Heisenberg.symmToNil p := by
+    rw [heq]; exact htp.comp p hmf.mdifferentiableAt
+  have hmd_tp : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ)
+      TauCeti.Nil.toProd (Heisenberg.symmToNil p) :=
+    (TauCeti.Nil.contMDiff_toProd (n := 1)).mdifferentiableAt one_ne_zero
+  have hcomp_eq : TauCeti.Nil.toProd ∘ Heisenberg.symmToNil = g := funext fun q ↦ by simp [g]
+  have heval : tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) (Heisenberg.symmToNil p)
+      (mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) Heisenberg.symmToNil p v) =
+      L (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p v) := by
+    rw [← TauCeti.Nil.mfderiv_toProd_apply (Heisenberg.symmToNil p),
+      ← ContinuousLinearMap.comp_apply, ← mfderiv_comp p hmd_tp hmd_symm, hcomp_eq, hmf.mfderiv]
+    rfl
   have hx : (Heisenberg.symmToNil p).x = p.1 := by simp
-  rw [hx]
-  change (L (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p v)).2.2 =
-      p.1 * (L (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p v)).2.1 ↔ _
+  rw [TauCeti.Nil.mem_horizontalDistribution_iff, tauForm_apply, hx, heval]
   simp only [L, ContinuousLinearMap.prod_apply, add_apply, smul_apply, xL, yL, zL,
     ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_snd',
     Function.comp_apply, smul_eq_mul]
@@ -281,18 +291,20 @@ noncomputable def subLaplacian (f : ℝ × ℝ × ℝ → ℝ) (p : ℝ × ℝ �
 
 lemma subLaplacian_def (f : ℝ × ℝ × ℝ → ℝ) (p : ℝ × ℝ × ℝ) :
     subLaplacian f p =
-      Heisenberg.derivX (Heisenberg.derivX f) p + Heisenberg.derivY (Heisenberg.derivY f) p := rfl
+      Heisenberg.derivX (Heisenberg.derivX f) p + Heisenberg.derivY (Heisenberg.derivY f) p :=
+  by rfl
 
 @[simp, grind =] lemma subLaplacian_apply (f : ℝ × ℝ × ℝ → ℝ) (p : ℝ × ℝ × ℝ) :
     subLaplacian f p =
-      Heisenberg.derivX (Heisenberg.derivX f) p + Heisenberg.derivY (Heisenberg.derivY f) p := rfl
+      Heisenberg.derivX (Heisenberg.derivX f) p + Heisenberg.derivY (Heisenberg.derivY f) p :=
+  by rfl
 
 /-- Squared Korányi gauge `ρ(x, y, z)^2 = √((x^2 + y^2)^2 + 16 z^2)`. -/
 noncomputable def rhoSq (p : ℝ × ℝ × ℝ) : ℝ :=
   √((p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + 16 * p.2.2 ^ 2)
 
 lemma rhoSq_def (p : ℝ × ℝ × ℝ) :
-    rhoSq p = √((p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + 16 * p.2.2 ^ 2) := rfl
+    rhoSq p = √((p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + 16 * p.2.2 ^ 2) := by rfl
 
 /-- `rhoSq p` equals the square of `Heisenberg.koranyiNormSymm p`. -/
 theorem rhoSq_eq_koranyiNormSymm_sq (p : ℝ × ℝ × ℝ) :
@@ -320,11 +332,11 @@ noncomputable def keplerPotential (k : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   -k / √((p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + 16 * p.2.2 ^ 2)
 
 lemma keplerPotential_def (k : ℝ) (p : ℝ × ℝ × ℝ) :
-    keplerPotential k p = -k / √((p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + 16 * p.2.2 ^ 2) := rfl
+    keplerPotential k p = -k / √((p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + 16 * p.2.2 ^ 2) := by rfl
 
 /-- Expression of `keplerPotential` in terms of `rhoSq`. -/
 theorem keplerPotential_eq_neg_div_rhoSq (k : ℝ) (p : ℝ × ℝ × ℝ) :
-    keplerPotential k p = -k / rhoSq p := rfl
+    keplerPotential k p = -k / rhoSq p := by rfl
 
 /-- Expression of `keplerPotential` in terms of `Heisenberg.koranyiNormSymm`. -/
 theorem keplerPotential_eq_neg_div_koranyiNormSymm_sq (k : ℝ) (p : ℝ × ℝ × ℝ) :
@@ -357,7 +369,7 @@ noncomputable def wrongPotential (k : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   -k / √((p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + p.2.2 ^ 2 / 16)
 
 lemma wrongPotential_def (k : ℝ) (p : ℝ × ℝ × ℝ) :
-    wrongPotential k p = -k / √((p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + p.2.2 ^ 2 / 16) := rfl
+    wrongPotential k p = -k / √((p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + p.2.2 ^ 2 / 16) := by rfl
 
 private noncomputable def radialZDenom (c : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   (p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + c * p.2.2 ^ 2

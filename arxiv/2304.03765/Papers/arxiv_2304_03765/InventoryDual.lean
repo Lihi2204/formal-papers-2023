@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seth Brown, Saumya Sinha, Andrew Schaefer,
    "Markov Decision Process Design: A Framework for Integrating Strategic and Operational
-   Decisions", arXiv:2304.03765 (v1), https://arxiv.org/abs/2304.03765v1. Original paper
+   Decisions", arXiv:2304.03765 (v4), https://arxiv.org/abs/2304.03765v4. Original paper
    copyright (c) 2023 Seth Brown, Saumya Sinha, and Andrew J. Schaefer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ public import Papers.arxiv_2304_03765.Inventory
 
 Formalization of Section 3.2 Item 2 (`\label{sec:inventory}`, line 462) of Seth Brown, Saumya Sinha,
 and Andrew Schaefer, *Markov Decision Process Design: A Framework for Integrating Strategic and
-Operational Decisions* (`arXiv:2304.03765v1`, `main-notemplate.tex`):
+Operational Decisions* (`arXiv:2304.03765v4`, `main-notemplate.tex`):
 exact decoupling of Item 2's uncoupled dual LP (`uncoupledPenaltyDual_invariant_argmin`), strong LP
 duality (`coupledPenaltyDual_strong_lp_duality`), and occupancy suppression for order and state
 capacity violations (`coupledPenaltyDual_eq_zero_of_order_violation`,
@@ -59,7 +59,7 @@ counterexamples and joint-hypothesis witnesses live in
 
 ## Formalization Notes
 
-- Section 3.2, Item 2 (`main-notemplate.tex:462`, `arXiv:2304.03765v1`): introducing uncoupled
+- Section 3.2, Item 2 (`main-notemplate.tex:462`, `arXiv:2304.03765v4`): introducing uncoupled
   auxiliary variables `ρ_s`, `μ_{s,a}` with additive dual objective terms `M_1 ρ_s + M_2 μ_{s,a}`
   leaves optimal dual occupancy flows `γ` identical to those of the unpenalized dual LP at fixed
   `(x, u)` (`uncoupledPenaltyDual_invariant_argmin`, `uncoupledEqPenaltyDual_invariant_argmin`),

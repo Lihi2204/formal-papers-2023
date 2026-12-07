@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Min Fu, Weidong Mei, Rui Zhang,
    "Multi-Active/Passive-IRS Enabled Wireless Information and Power Transfer: Active IRS
-   Deployment and Performance Analysis", arXiv:2301.05469 (v1),
-   https://arxiv.org/abs/2301.05469v1. Original paper copyright (c) 2023 the author(s), licensed
+   Deployment and Performance Analysis", arXiv:2301.05469 (v2),
+   https://arxiv.org/abs/2301.05469v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ This module formalizes the WPT active-IRS deployment optimization problem (P2), 
 monotonicity of the harvested power `Q(l)` with respect to the active-IRS index `l` proving that
 deploying the active IRS at the final surface `l₂⋆ = J` is globally optimal, the large-$N_p$
 asymptotic scaling of `Q(l)`, and analytical performance comparisons against the middle-deployment
-benchmark (Scheme 1) and all-passive-IRS benchmark (Scheme 2) for `arXiv:2301.05469v1` under
+benchmark (Scheme 1) and all-passive-IRS benchmark (Scheme 2) for `arXiv:2301.05469v2` under
 standard Lean axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Sections IV.A (asymptotic scaling), IV.B, IV.C, and IV.D of
-`Deployment_CL_final.tex` (`arXiv:2301.05469v1`):
+`Deployment_CL_final.tex` (`arXiv:2301.05469v2`):
 * Equation (26): `tendsto_powerOpt_ratio_of_one_lt`, `powerOpt_one_eq`,
   `tendsto_powerOpt_one_ratio`, `powerOpt_asymptotic_one_paperEq_counterexample`,
   `powerOpt_le_asymptotic`, `powerOpt_isBigO`.
@@ -73,7 +73,7 @@ Corresponds to Sections IV.A (asymptotic scaling), IV.B, IV.C, and IV.D of
 ## Formalization Notes
 
 * Equation (26) (`\label{Eq:power-Np}`, lines 390--393 of `Deployment_CL_final.tex`,
-  `arXiv:2301.05469v1`): at $l = 1$, $(N_p \kappa_I)^{2(l-1)} = 1$, so both terms in the
+  `arXiv:2301.05469v2`): at $l = 1$, $(N_p \kappa_I)^{2(l-1)} = 1$, so both terms in the
   numerator of $Q(1)$ scale as $(N_p \kappa_I)^{2(J-1)}$ while the denominator is $C_t +
   \sigma^2$; consequently $Q(1) / (C_a N_a (N_p \kappa_I)^{2(J-1)}) \to (C_t N_a + \sigma^2) /
   (N_a (C_t + \sigma^2)) \neq 1$ when $N_a \neq 1$ and $\sigma^2 > 0$. Verified by
@@ -82,12 +82,12 @@ Corresponds to Sections IV.A (asymptotic scaling), IV.B, IV.C, and IV.D of
   $Q(l) = \mathcal{O}(N_p^{2(J-l)})$ holds uniformly for all $1 \le l \le J$ via
   `powerOpt_le_asymptotic` and `powerOpt_isBigO`.
 * Proof of Proposition 2 (`\label{Proposition: WPT}`, line 421 of `Deployment_CL_final.tex`,
-  `arXiv:2301.05469v1`): the derivative numerator writes $C_t^2 N_a f^2(l) + 2 C_t \sigma^2 f(l) +
+  `arXiv:2301.05469v2`): the derivative numerator writes $C_t^2 N_a f^2(l) + 2 C_t \sigma^2 f(l) +
   \sigma^4 \kappa_B^2$ instead of $C_t^2 N_a f^2(l) + 2 C_t \sigma^2 \kappa_B^2 f(l) + \sigma^4
   \kappa_B^4$ (omitting a factor of $\kappa_B^2$ on the last two terms). Verified by
   `hasDerivAt_powerOptReal` and `powerOpt_deriv_paperEq_counterexample`.
 * Equation (30) (`\label{NEq:power-optimal-mid}`, lines 478--481 of `Deployment_CL_final.tex`,
-  `arXiv:2301.05469v1`): the numerator of $\rho_1$ writes $(1 - N_p \kappa_I)^{J-1}$ instead of
+  `arXiv:2301.05469v2`): the numerator of $\rho_1$ writes $(1 - N_p \kappa_I)^{J-1}$ instead of
   $1 - (N_p \kappa_I)^{J-1}$. Verified by `powerOptimalAirs_div_powerMidAirs_eq` and
   `wptMidResidualRho1_paperEq_counterexample`.
 -/

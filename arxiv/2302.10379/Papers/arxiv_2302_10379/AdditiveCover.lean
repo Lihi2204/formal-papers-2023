@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mumtaz Hussain, Junjie Shi, "An
-   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v1.
+   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes the subsequence attainment calculus for
 `Papers.arxiv_2302_10379.cumLogRatioLimsup` and the iterated covering Hausdorff dimension upper
 bound for the simultaneous inhomogeneous exponentially shrinking Diophantine set
 $\Lambda_d^{\boldsymbol{\theta}}(\tau)$ in Section 2.1 of *An exponentially shrinking problem*
-by Mumtaz Hussain and Junjie Shi (`arXiv:2302.10379v1`):
+by Mumtaz Hussain and Junjie Shi (`arXiv:2302.10379v2`):
 
 1. **Two-sided subsequence attainment near the cumulative logarithmic limsup**: whenever
    $q_j \ge 1$ for $j \ge 1$ and $1 < \mathrm{logGrowthLiminf}(q)$, the cumulative logarithmic

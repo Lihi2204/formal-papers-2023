@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose M. Peña, "On the Probability of
-   Immunity", arXiv:2309.11942 (v1), https://arxiv.org/abs/2309.11942v1. Original paper copyright
+   Immunity", arXiv:2309.11942 (v2), https://arxiv.org/abs/2309.11942v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Conditions for Non-Immunity, Epsilon-Bounded Immunity, and Doom Duality
 
 Formalization of Sections 2, 2.1, 2.2, and Section 5 $p(\text{doom})$ duality of Jose M. Peña,
-*On the Probability of Immunity* (`arXiv:2309.11942v1`), under standard Lean axioms.
+*On the Probability of Immunity* (`arXiv:2309.11942v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,13 +49,13 @@ Formalization of Sections 2, 2.1, 2.2, and Section 5 $p(\text{doom})$ duality of
 
 ## Source correspondence (`main.tex`)
 
-- `\label{eq:TianandPearl}` (`92-110`): `tianPearlBenefitLower`, `tianPearlBenefitUpper`,
+- Eq. (4) (`92-110`): `tianPearlBenefitLower`, `tianPearlBenefitUpper`,
   `tianPearlBenefitLower_le_probBenefit`, `probBenefit_le_tianPearlBenefitUpper`.
-- `\label{eq:pi}` (`112-133`): `immunityLower`, `immunityUpper`, `immunityLower_le_probImmunity`,
+- Eq. (5) (`112-133`): `immunityLower`, `immunityUpper`, `immunityLower_le_probImmunity`,
   `probImmunity_le_immunityUpper`, `immunityLower_le_immunityUpper`.
-- `\label{eq:sufficient}`--`\label{eq:necessarye}` (`135-158`): `NonImmunitySufficient`,
+- Eqs. (6)--(8) (`135-158`): `NonImmunitySufficient`,
   `NonImmunityNecessary`, `EpsImmunitySufficient`, `EpsImmunityNecessary`, and main theorems.
-- `\label{sec:ebbh}`--`\label{eq:pbe}` (`159-187`) & Section 5 (`461`): `epsBenefitLower`,
+- Section 2.2 / Eq. (9) (`159-187`) & Section 5 (`461`): `epsBenefitLower`,
   tightening/validity, `swapTreatment`/`swapObsX` harm bounds, and `negOutcome`/`negObsY`
   duality for $p(\text{doom})$.
 

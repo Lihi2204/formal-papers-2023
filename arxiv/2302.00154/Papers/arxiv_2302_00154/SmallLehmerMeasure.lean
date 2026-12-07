@@ -31,18 +31,18 @@ continued-fraction family for `π / 2^{m+2}`.
 
 ## Source correspondence (`Machin-three-issues-final.tex`, Section 3.5)
 
-* `\label{eq:cotapkqk}`, L1216–1220: `abs_sub_convergent_le_one_div_den_sq`,
+* Equation (33), L1216–1220: `abs_sub_convergent_le_one_div_den_sq`,
   `abs_sub_convs_le_one_div_dens_sq`, `fib_succ_le_gcf_dens_of_irrational`,
   `fib_succ_le_convergent_den_of_irrational`, `goldenRatio_pow_le_convergent_den_of_irrational`,
   `pi_convergent_bounds`.
-* `\label{eq:ctepi/4}`, L1187–1206: `hasDerivAt_mul_arctan_sub_arctan_machinR_three`,
+* Equation (36), L1187–1206: `hasDerivAt_mul_arctan_sub_arctan_machinR_three`,
   `machinR_three_zero`, `machinR_three_interval_pi_div_four`,
   `machinR_three_linear_interval_pi_div_four`, `machinRat_three_one_div_four_mul_ne_zero`.
-* `\label{theo:mLeps}`, `\label{eq:mLeps}`, `\label{tab:Machineps}`:
+* Theorem 3, Equation (34), Table 1:
   `exists_two_term_machin_lehmerMeasure_lt`, `pi_convergent_one_machin_formula`.
-* Corollary (L1222–1237): `arctan_eq_two_mul_arctan_two_mul_sub_cubic`,
+* Corollary 4 (L1222–1237): `arctan_eq_two_mul_arctan_two_mul_sub_cubic`,
   `exists_n_term_machin_lehmerMeasure_lt`.
-* `\label{tab:Machin2m}`, L1307–1449: `dyadic_convergent_machin_formula`,
+* Table 2, L1307–1449: `dyadic_convergent_machin_formula`,
   `dyadic_convergent_five_one`.
 -/
 

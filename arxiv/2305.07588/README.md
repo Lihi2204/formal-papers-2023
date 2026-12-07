@@ -1,7 +1,9 @@
-# Structural Rigidity and Flexibility Using Graphs of Groups (`arXiv:2305.07588v1`)
+# Structural Rigidity and Flexibility Using Graphs of Groups (`arXiv:2305.07588v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Joannes Vermant and Klara Stokes, *Structural rigidity and flexibility
-using graphs of groups* (`arXiv:2305.07588v1`, `First_revision27August2024.tex`).
+using graphs of groups* (`arXiv:2305.07588v3`, `First_revision27August2024.tex`).
 
 ## Scope
 
@@ -46,7 +48,7 @@ lake exe axioms --module 'Papers.arxiv_2305_07588'
 ## Formalization Notes
 
 The notes below record mathematical discrepancies found in the compiled source
-`First_revision27August2024.tex` (`arXiv:2305.07588v1`, Joannes
+`First_revision27August2024.tex` (`arXiv:2305.07588v3`, Joannes
 Vermant and Klara Stokes, *Structural rigidity and flexibility using graphs of groups*) during
 formalization in Lean 4, together with compiling counterexamples and sharp amended statements.
 
@@ -125,7 +127,7 @@ formalization in Lean 4, together with compiling counterexamples and sharp amend
 - **Title**: *Structural rigidity and flexibility using graphs of groups*
 - **Author(s)**: Joannes Vermant, Klara Stokes
 - **Copyright**: Copyright © 2023 Joannes Vermant, Klara Stokes (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.07588 (`arXiv:2305.07588v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2305.07588 (`arXiv:2305.07588v3`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

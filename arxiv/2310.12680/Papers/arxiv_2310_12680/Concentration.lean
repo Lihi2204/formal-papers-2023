@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Puneesh Deora, Rouzbeh Ghaderi, Hossein
    Taheri, Christos Thrampoulidis, "On the Optimization and Generalization of Multi-head
-   Attention", arXiv:2310.12680 (v1), https://arxiv.org/abs/2310.12680v1. Original paper copyright
+   Attention", arXiv:2310.12680 (v2), https://arxiv.org/abs/2310.12680v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Calculus.Gradient
 Sub-Gaussian Euclidean norm concentration (`propo:subgn`), one-sided and repaired two-sided
 Hoeffding tail bounds (`propo:Hoeffding`), zero-initialization attention gradients
 (`lem:W1 U1 formulas`), DM1 first-phase perturbation bounds (`lem:first phase`), and counterexamples
-to the two unadjusted source claims in `arXiv:2310.12680v1`.
+to the two unadjusted source claims in `arXiv:2310.12680v2`.
 
 ## Source correspondence
 * `ntk.tex`: Fact 1 (`propo:subgn`), Fact 2 (`propo:Hoeffding`).

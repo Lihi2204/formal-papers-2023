@@ -12,7 +12,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_15459.VariationalOpenZero
+public import PaperLib.Analysis.LipschitzMaxwellRegularity.DomainGeometry.GaussGreen
 
 import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
@@ -22,14 +22,10 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # Boundary Fundamental Lemma of Calculus of Variations on Gauss–Green Domains
 
-Boundary bump-test vanishing lemma for `arXiv:2303.15459` (Section 2.1), re-exporting
-`Papers.arxiv_2303_15459.VariationalOpenZero`:
+Boundary bump-test vanishing lemma for `arXiv:2303.15459` (Section 2.1):
 
-1. `eq_zero_on_open_of_nonneg_integral_eq_zero` and
-   `eq_zero_on_interior_of_forall_bump_integral_eq_zero` (`VariationalOpenZero`): interior
-   fundamental lemma of the calculus of variations.
-2. `eq_zero_on_boundary_of_forall_bump_integral_eq_zero`: boundary fundamental lemma on
-   `GaussGreenBundle` domains whose boundary measure is positive on open boundary balls.
+* `eq_zero_on_boundary_of_forall_bump_integral_eq_zero`: boundary fundamental lemma on
+  `GaussGreenBundle` domains whose boundary measure is positive on open boundary balls.
 
 All declarations use standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/

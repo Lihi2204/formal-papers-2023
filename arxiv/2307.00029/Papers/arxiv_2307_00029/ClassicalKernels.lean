@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon J. A. Malham, "Coagulation,
-   non-associative algebras and binary trees", arXiv:2307.00029 (v1),
+   non-associative algebras and binary trees", arXiv:2307.00029 (v2),
    https://arxiv.org/abs/2307.00029. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Papers.arxiv_2307_00029.TreeEvolution
 Formalizes the constant, additive, and multiplicative coagulation kernels, associativity vs.
 non-associativity, time-rescaling to inviscid Burgers, pre-gelation characteristics, and low-order
 Taylor match from Sections 1 and 3 of Simon J. A. Malham, *"Coagulation, non-associative algebras
-and binary trees"*, `arXiv:2307.00029v1`, under standard Lean axioms.
+and binary trees"*, `arXiv:2307.00029v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Example 5 (`ex:addmult`, `coagtrees.tex:853-886`), Remark 12 (`rmk:explicit`,
 
 ## Formalization Notes
 
-In Remark 12 (`coagtrees.tex:901-902` of `arXiv:2307.00029v1`), the intermediate expansion of
+In Remark 12 (`coagtrees.tex:901-902` of `arXiv:2307.00029v2`), the intermediate expansion of
 `∂_t² 𝔤|_{t=0}` prints `(ξ ∘ h)(∂ξ ∘ h)² + (ξ ∘ h)² (∂²ξ ∘ h + (∂ξ ∘ h)²)` at `t = 0`, carrying
 `(ξ ∘ h)²` instead of `(ξ ∘ h)` on the second `(∂ξ ∘ h)²` term (`24 ≠ 16` on `ξ(s) = 2 s`,
 `s = 1`, and `-1/64 ≠ 0` on `ξ(s) = s / (1 + s)`, `s = 1`).

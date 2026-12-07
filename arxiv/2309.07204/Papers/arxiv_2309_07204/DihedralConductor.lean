@@ -2,16 +2,16 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Koymans, Jesse Thorner, "Bounds for
-   moments of $$\ell $$-torsion in class groups", arXiv:2309.07204,
-   https://arxiv.org/abs/2309.07204, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   moments of $\ell$-torsion in class groups", arXiv:2309.07204v1,
+   https://arxiv.org/abs/2309.07204v1, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
+   paper copyright © 2023–2024 Peter Koymans, Jesse Thorner, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_07204.DihedralStructure
+public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Papers.arxiv_2309_07204.RayClassTorsion
 public import TauCeti.NumberTheory.ClassFieldTheory.Global.AdmissibleModulus.Basic
 
@@ -26,6 +26,7 @@ import Mathlib.NumberTheory.RamificationInertia.Galois
 import Mathlib.NumberTheory.RamificationInertia.Ramification
 import Mathlib.RingTheory.RamificationInertia.Basic
 import Mathlib.RingTheory.RamificationInertia.Ramification
+import Papers.arxiv_2309_07204.DihedralStructure
 import TauCeti.NumberTheory.ClassFieldTheory.Global.AdmissibleModulus.ConductorDiscriminant
 import TauCeti.NumberTheory.ClassFieldTheory.Global.AdmissibleModulus.Ramification
 import TauCeti.NumberTheory.ClassFieldTheory.Global.LocalArtin.Compatibility

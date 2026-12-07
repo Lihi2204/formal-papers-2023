@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Daniel McGinnis,
 "A complex analogue of the Goodman-Pollack-Wenger theorem",
-arXiv:2303.16467 (arXiv:2303.16467v1), https://arxiv.org/abs/2303.16467.
+arXiv:2303.16467 (arXiv:2303.16467v2), https://arxiv.org/abs/2303.16467.
 Original paper copyright (c) 2023 Daniel McGinnis, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ radius `1 / 4` in `ℂ^2` (`EuclideanSpace ℂ (Fin 2)`) witnessing joint satisf
 of the complex Goodman-Pollack-Wenger hyperplane transversal theorem
 (`Papers.arxiv_2303_16467.complex_goodman_pollack_wenger` and
 `Papers.arxiv_2303_16467.complex_goodman_pollack_wenger_bounded`) from Daniel McGinnis,
-*A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v1`), proved under
+*A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v2`), proved under
 standard Lean axioms:
 
 1. **Positive witness (`complexThreeBallsCollinear`)**: three pairwise disjoint closed balls of
@@ -63,7 +63,7 @@ standard Lean axioms:
 ## Source correspondence
 
 - Theorem 3.4 and Remark 3.2 intended-domain witnesses (`d = 2` in `ℂ^2`,
-  `main.tex`, lines 180–199, `arXiv:2303.16467v1`):
+  `main.tex`, lines 180–199, `arXiv:2303.16467v2`):
   `Papers.arxiv_2303_16467.complexThreeBallsCollinear`,
   `Papers.arxiv_2303_16467.complexThreeBallsNonCollinear`.
 -/

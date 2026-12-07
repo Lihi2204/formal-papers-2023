@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shamil Asgarli, Dragos Ghioca, Zinovy
    Reichstein, "Linear system of hypersurfaces passing through a Galois orbit",
-   arXiv:2310.10361v8, https://arxiv.org/abs/2310.10361v8, DOI:
+   arXiv:2310.10361v3, https://arxiv.org/abs/2310.10361v3, DOI:
    https://doi.org/10.1007/s40993-024-00573-y. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

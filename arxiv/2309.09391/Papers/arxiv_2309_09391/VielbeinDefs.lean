@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Praveen Dennis Xavier, "Towards a dual
-   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v1),
-   https://arxiv.org/abs/2309.09391v1. Original paper copyright (c) 2023 the author(s), licensed
+   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v2),
+   https://arxiv.org/abs/2309.09391v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Constructions.UnitInterval
 
 Formalizes the vielbein coframe/dual-frame setup, coordinate matrices, metric construction
 `\eqref{me}`, and coframe contraction identities from Section 4.1
-of `arXiv:2309.09391v1`.
+of `arXiv:2309.09391v2`.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ of `arXiv:2309.09391v1`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2309.09391v1`), Section 4.1 (`\label{gr}`,
+* `main.tex` (`arXiv:2309.09391v2`), Section 4.1 (`\label{gr}`,
   lines 358–382) and Section 7 (`\eqref{me}`, line 548).
 
 ## Formalization Notes

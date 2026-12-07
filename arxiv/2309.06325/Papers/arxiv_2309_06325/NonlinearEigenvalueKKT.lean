@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,11 +23,11 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
-# Generalized Nonlinear Eigenvalue & KKT Stationarity Calculus (`arXiv:2309.06325v1`, Section IV-B)
+# Generalized Nonlinear Eigenvalue & KKT Stationarity Calculus (`arXiv:2309.06325v4`, Section IV-B)
 
 First-order optimality conditions and generalized nonlinear eigenvalue reformulations for both
 stages of the distributed STIN Rate-Splitting precoder optimization in Section IV-B (Lemma 1) of
-`arXiv:2309.06325v1` under standard Lean axioms:
+`arXiv:2309.06325v4` under standard Lean axioms:
 
 1. **BS Stage-2 sum-of-log-Rayleigh calculus** (`sumLogRayleigh`): exact Fréchet derivative,
    generalized nonlinear eigenvalue equivalence `C(v̄) v̄ = λ^{bs}(v̄) • D(v̄) v̄`, positive
@@ -71,31 +71,32 @@ stages of the distributed STIN Rate-Splitting precoder optimization in Section I
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.06325v1`):
-- Section III-B, line 613: unit-sphere normalization discussion for `P₂`.
-- Section IV-B, Lemma 1 (`\label{lem:1}`, lines 666–735): Eqs. `\label{lag_func}`, and
-  `\label{C_D}`.
+In `main.tex` (`arXiv:2309.06325v4`):
+- Section III-B, line 767: unit-sphere normalization discussion for `P₂`.
+- Section IV-B, Lemma 1 (lines 920–968): Eq. (44) (line 915), Eqs. (45)–(52), and Appendix A
+  (lines 1284–1335, Eqs. (53)–(63)).
 
 ## Formalization Notes
 
-1. **Leakage scale dependence and unit-sphere KKT stationarity** (line 613; Lemma 1, Eqs.
-   `\label{L1_deriv}`, lines 673–712): the leakage term
-   `-∑_{j=1}^{K_t} log₂(f̄ᴴ (C_{p,j}^{bs} + ε_j I) f̄)` has radial derivative `-2 K_t / log 2 ≠ 0`
-   for `K_t ≥ 1`, so unconstrained `∂f_1 / ∂f̄ = 0` has no solutions
-   (`fderiv_leakageObjective_ne_zero`), and printed Eq. `\label{L1_deriv}` writes
-   `L(f̄) / ∇_{f̄} L(f̄)` (dividing by a vector). Retaining the unit-sphere constraint `‖f̄‖² = 1`
-   (equivalently ray-normalizing `f̄ ↦ f̄ / ‖f̄‖`) yields the well-typed `+ K_t I` term in `A(f̄)`
-   and `+ ∑_j (f̄ᴴ L_j f̄)⁻¹ L_j` in `B(f̄)` (`sphereKKT_iff_rayNormalized_stationarity`,
-   `sphereKKT_stinSatObjective_iff_genEig`).
-2. **Unified vs. split LogSumExp softmax denominators** (Lemma 1, Eq. `\label{L1_deriv}` and Eqs.
-   `\label{A}`–`\label{B}`, lines 677–678, 702–711): differentiating the single LogSumExp over
-   `K^{sat}` produces unified softmax weights summing to `1`, whereas normalizing terrestrial and
-   satellite sums separately produces weights summing to `2` and disagrees with the true derivative
-   (`counterexample_lemma1_split_lse_weights`).
-3. **Exponential `2 ^ f` vs. product-of-logarithms eigenvalues** (Lemma 1, Eqs. `\label{lambda_sat}`
-   and `\label{lambda_bs}`, lines 698–700, 727–730): `λ₁ / λ₂` equals `2 ^ f_1(f̄)` (including the
-   `2 ^ ε_hat` factor from Eq. `\label{er_R_p_u}`) and `2 ^ f_2(v̄)`, rather than a product over
-   logarithmic rates `∏ Γ̄` (`sumLogRayleighEig_eq_rpow`, `stinSatEig_eq_rpow_objective`,
+1. **Leakage scale dependence and unit-sphere KKT stationarity** (line 767; Appendix A, Eqs. (53),
+   (56)–(57), lines 1288–1310): the
+   leakage term `-∑_{j=1}^{K_t} log₂(f̄ᴴ (C_{p,j}^{bs} + ε_j I) f̄)` has radial derivative
+   `-2 K_t / log 2 ≠ 0` for `K_t ≥ 1`, so unconstrained `∂f_1 / ∂f̄ = 0` has no solutions
+   (`fderiv_leakageObjective_ne_zero`), and printed Eqs. (47), (56), (57) write
+   `L(f̄) / (∇_{f̄} L(f̄))` (dividing by a vector). Retaining the unit-sphere constraint
+   `‖f̄‖² = 1` (equivalently ray-normalizing `f̄ ↦ f̄ / ‖f̄‖`) yields the well-typed `+ K_t I`
+   term in `A(f̄)` and `+ ∑_j (f̄ᴴ L_j f̄)⁻¹ L_j` in `B(f̄)`
+   (`sphereKKT_iff_rayNormalized_stationarity`, `sphereKKT_stinSatObjective_iff_genEig`).
+2. **Unified vs. split LogSumExp softmax denominators** (Lemma 1, Eqs. (47)–(48),
+   lines 938–942; Appendix A, Eqs. (56)–(57), lines 1299–1309):
+   differentiating the single LogSumExp over `K^{sat}` produces unified softmax weights summing to
+   `1`, whereas normalizing terrestrial and satellite sums separately produces weights summing to
+   `2` and disagrees with the true derivative (`counterexample_lemma1_split_lse_weights`).
+3. **Exponential `2 ^ f` vs. product-of-logarithms eigenvalues** (Lemma 1, Eqs. (46)
+   and (50), lines 928, 956–958): `λ₁ / λ₂` equals
+   `2 ^ f_1(f̄)` (including the `2 ^ ε_hat` factor from Eq. (36)) and
+   `2 ^ f_2(v̄)`, rather than a product over logarithmic rates `∏ Γ̄`
+   (`sumLogRayleighEig_eq_rpow`, `stinSatEig_eq_rpow_objective`,
    `counterexample_lemma1_eigenvalue_prod_vs_rpow`).
 -/
 

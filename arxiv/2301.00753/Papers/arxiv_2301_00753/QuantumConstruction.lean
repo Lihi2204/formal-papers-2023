@@ -36,11 +36,10 @@ Formalization of Theorem 2.2(2) and Theorem 5.1 of Dastbasteh and Shivji (`arXiv
 ## Source correspondence
 
 * `AdditiveCyclicCodes_Dastbasteh-Shivji.tex` (`arXiv:2301.00753v1`):
-  Section 2, Theorem 2.2(2) (`\label{T: secondary}`, line 178), and Section 5, Theorem 5.1
-  (`\label{construction}`, lines 730–736).
+  Section 2, Theorem 2.2(2) (line 174), and Section 5, Theorem 5.1 (lines 672–675).
 -/
 
-@[expose] public section
+public section
 
 open Finset Submodule
 
@@ -285,7 +284,8 @@ theorem QuantumStabilizerCode.puncturePure {p : ℕ} [Fact p.Prime] {F : Type*} 
       refine Nat.cast_le.mpr ?_
       have hw := hwt_drop w
       split_ifs at hw <;> omega
-  refine ⟨m, k + 1, d - 1, inferInstance, ⟨S0, hsoS0, hS0_dim, hk1_le, ?_⟩, rfl, rfl, rfl, ?_⟩
+  refine ⟨m, k + 1, d - 1, inferInstance,
+    QuantumStabilizerCode.ofClassical S0 hsoS0 hS0_dim hk1_le ?_, rfl, rfl, rfl, ?_⟩
   · simp only [Nat.succ_ne_zero, ↓reduceIte]
     apply le_antisymm
     · rw [← hdistS0]
@@ -326,7 +326,8 @@ theorem QuantumStabilizerCode.puncturePure {p : ℕ} [Fact p.Prime] {F : Type*} 
         ⟨hdualS0 ▸ Submodule.mem_map_of_mem hw₀d, hdrop_w₀_not⟩
         (iInf_le_of_le hdrop_w₀_ne le_rfl)).trans ?_
       rw [hdrop_w₀_wt]
-  · rw [QuantumStabilizerCode.IsPure_def, hdistS0]
+  · rw [QuantumStabilizerCode.IsPure_def, QuantumStabilizerCode.ofClassical_stabilizer]
+    exact hdistS0.symm
 
 end PuncturePure
 
@@ -674,7 +675,7 @@ private theorem exists_symplectic_isometry_zmod_two {F : Type*} [Field F] [Algeb
         rw [hBxy]
         ring
 
-/-- **Theorem 5.1 (`\label{construction}`, Dastbasteh & Lisoněk 2023, Corollary 3.3.7)**:
+/-- **Theorem 5.1 (Dastbasteh & Lisoněk 2023, Corollary 3.3.7)**:
 Let `C` be an `(n, 2^k)` additive code over `𝔽_4` (`Module.finrank (ZMod 2) C = k`) and
 `r = (2 * n - k - Module.finrank (ZMod 2) (C ⊓ C^{⊥_s})) / 2`. Then there exists a binary
 quantum stabilizer code `[[n + r, k + r - n, d]]_2` with
@@ -844,7 +845,10 @@ theorem quantumStabilizerCodeOfNearlySelfOrthogonal {F : Type*} [Field F] [Algeb
     exact h2 _
   let Q := quantumStabilizerCodeOfSelfOrthogonal hk_le_nr S hsoS hdimS
   refine ⟨r, _, Q, h2r, ?_⟩
+  have hQ_stab : Q.stabilizer = S :=
+    quantumStabilizerCodeOfSelfOrthogonal_stabilizer hk_le_nr S hsoS hdimS
   have hdQ := Q.minDist_eq
+  rw [hQ_stab] at hdQ
   have hbound_vec : ∀ w : Fin (n + r) → F, w ∈ symplecticDual 2 F ω (n + r) S → w ∉ S →
       extendedMinDist (C : Set (Fin n → F)) ⊓
         (extendedMinDist (((C ⊔ D : Submodule (ZMod 2) (Fin n → F)) :

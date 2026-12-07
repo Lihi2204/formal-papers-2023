@@ -1,16 +1,18 @@
-# On a conjecture of Ramírez Alfonsín and Skałba II (`arXiv:2309.09796v1`)
+# On a conjecture of Ramírez Alfonsín and Skałba II (`arXiv:2309.09796v2`)
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of Yuchen Ding, Wenguang Zhai, and Lilu Zhao, *"On a conjecture of Ramírez Alfonsín and Skałba II"* (`arXiv:2309.09796v1`), proved entirely in Lean with standard axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external megatheorems or conditional hypotheses.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete, `sorry`-free Lean 4 formalization of Yuchen Ding, Wenguang Zhai, and Lilu Zhao, *"On a conjecture of Ramírez Alfonsín and Skałba II"* (`arXiv:2309.09796v2`), proved entirely in Lean with standard axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external megatheorems or conditional hypotheses.
 
 ## Formalization Notes
 
-This document records three statement discrepancies in intermediate Equation `(5.2)` (, `main.tex` lines 482–487) of Yuchen Ding, Wenguang Zhai, and Lilu Zhao, *"On a conjecture of Ramírez Alfonsín and Skałba II"* (`arXiv:2309.09796v1`). All three discrepancies are local to the intermediate `+ O(1)` remainder notation in Equation `(5.2)`: each remainder is sharply bounded in absolute value by $O((\log g_{c,d})^2)$ (concretely $\le 5(\log g_{c,d})^2$ whenever $(c, d) \neq (2, 3)$), which is absorbed into $O(g_{c,d}\exp(-\kappa_5\sqrt{\log g_{c,d}}))$ in Equation `(5.3)` and leaves Theorem 1.1, Theorem 1.2, and Corollary 1.1 completely unaffected.
+This document records three statement discrepancies in intermediate Equation `(5.2)` (, `main.tex` lines 482–487) of Yuchen Ding, Wenguang Zhai, and Lilu Zhao, *"On a conjecture of Ramírez Alfonsín and Skałba II"* (`arXiv:2309.09796v2`). All three discrepancies are local to the intermediate `+ O(1)` remainder notation in Equation `(5.2)`: each remainder is sharply bounded in absolute value by $O((\log g_{c,d})^2)$ (concretely $\le 5(\log g_{c,d})^2$ whenever $(c, d) \neq (2, 3)$), which is absorbed into $O(g_{c,d}\exp(-\kappa_5\sqrt{\log g_{c,d}}))$ in Equation `(5.3)` and leaves Theorem 1.1, Theorem 1.2, and Corollary 1.1 completely unaffected.
 
 ---
 
-### 1. Non-Coprime Representable Prime Powers in Equation `(5.2)`, First Equality (`main.tex` line 484, `arXiv:2309.09796v1`)
+### 1. Non-Coprime Representable Prime Powers in Equation `(5.2)`, First Equality (`main.tex` line 484, `arXiv:2309.09796v2`)
 
-- **Source location**: `main.tex`, Section 5, Equation , line 484 (`arXiv:2309.09796v1`), adapting the corresponding display on p. 299 of Y. Ding, *J. Number Theory* **245** (2023), 292–302:
+- **Source location**: `main.tex`, Section 5, Equation , line 484 (`arXiv:2309.09796v2`), adapting the corresponding display on p. 299 of Y. Ding, *J. Number Theory* **245** (2023), 292–302:
 
   $$\psi_{c,d} = \sum_{\substack{1 \le y \le c \\ (y, c) = 1}} \sum_{\substack{n \equiv dy \pmod c \\ dy \le n \le g}} \Lambda(n) + O(1).$$
 
@@ -24,9 +26,9 @@ This document records three statement discrepancies in intermediate Equation `(5
 
 ---
 
-### 2. Boundary Multiples $\Lambda(dy)$ in Equation `(5.2)`, Second Equality (`main.tex` line 485, `arXiv:2309.09796v1`)
+### 2. Boundary Multiples $\Lambda(dy)$ in Equation `(5.2)`, Second Equality (`main.tex` line 485, `arXiv:2309.09796v2`)
 
-- **Source location**: `main.tex`, Section 5, Equation , line 485 (`arXiv:2309.09796v1`):
+- **Source location**: `main.tex`, Section 5, Equation , line 485 (`arXiv:2309.09796v2`):
 
   $$\sum_{\substack{1 \le y \le c \\ (y, c) = 1}} \sum_{\substack{n \equiv dy \pmod c \\ dy \le n \le g}} \Lambda(n) + O(1) = \sum_{\substack{1 \le y \le c \\ (y, c) = 1}} \bigl(\psi(g; c, dy) - \psi(dy; c, dy)\bigr) + O(1).$$
 
@@ -40,9 +42,9 @@ This document records three statement discrepancies in intermediate Equation `(5
 
 ---
 
-### 3. Cumulative Remainder Between $\psi_{c,d}$ and Line 486 of Equation `(5.2)` (`main.tex` line 486, `arXiv:2309.09796v1`)
+### 3. Cumulative Remainder Between $\psi_{c,d}$ and Line 486 of Equation `(5.2)` (`main.tex` line 486, `arXiv:2309.09796v2`)
 
-- **Source location**: `main.tex`, Section 5, Equation , line 486 (`arXiv:2309.09796v1`):
+- **Source location**: `main.tex`, Section 5, Equation , line 486 (`arXiv:2309.09796v2`):
 
   $$\psi_{c,d} = \psi(g) - \sum_{\substack{1 \le y \le c \\ (y, c) = 1}} \psi(dy; c, dy) + O(1).$$
 
@@ -59,10 +61,10 @@ This document records three statement discrepancies in intermediate Equation `(5
 - **Title**: *On a conjecture of Ramírez Alfonsín and Skałba II*
 - **Authors**: Yuchen Ding, Wenguang Zhai, and Lilu Zhao
 - **Copyright**: Copyright © 2023 Yuchen Ding, Wenguang Zhai, and Lilu Zhao (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2309.09796](https://arxiv.org/abs/2309.09796) (formalized version: `arXiv:2309.09796v1`, 18 September 2023)
+- **Source**: [https://arxiv.org/abs/2309.09796](https://arxiv.org/abs/2309.09796) (formalized version: `arXiv:2309.09796v2`, 18 September 2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is licensed under `CC BY 4.0` without warranties or representations of any kind (see Section 5, *Disclaimer of Warranties and Limitation of Liability*, of [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: All Lean 4 modules (`Papers/arxiv_2309_09796.lean` and `Papers/arxiv_2309_09796/*.lean`) together with `README.md` constitute an AI-generated formalization adapted from `arXiv:2309.09796v1`, translating the informal mathematical definitions, lemmas, propositions, theorems, and corollary into machine-checked Lean 4 declarations and proofs (with minor logarithmic boundary-term repairs for Equation `(5.2)` documented in `## Formalization Notes`). No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: All Lean 4 modules (`Papers/arxiv_2309_09796.lean` and `Papers/arxiv_2309_09796/*.lean`) together with `README.md` constitute an AI-generated formalization adapted from `arXiv:2309.09796v2`, translating the informal mathematical definitions, lemmas, propositions, theorems, and corollary into machine-checked Lean 4 declarations and proofs (with minor logarithmic boundary-term repairs for Equation `(5.2)` documented in `## Formalization Notes`). No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Overview
 
@@ -76,13 +78,13 @@ Ding, Zhai, and Zhao resolve this conjecture unconditionally by combining the Ha
 2. **Small-$c$ regime ($c \le (\log g_{c,d})^{43}$)**: Grouping representable integers coprime to $c$ by residue classes $dy \pmod c$ ($1 \le y \le c$, $\gcd(y, c) = 1$) reduces $\psi_{c,d}$ up to $O((\log g_{c,d})^2)$ prime-power and endpoint corrections (see `## Formalization Notes`) to $\psi(g_{c,d}) - \sum_{(y, c)=1} \psi(dy; c, dy)$, which is evaluated via the classical Siegel–Walfisz theorem and the Prime Number Theorem to yield $\psi_{c,d} = \frac{1}{2}g_{c,d} + O(g_{c,d}/c + g_{c,d}\exp(-\kappa_5\sqrt{\log g_{c,d}}))$.
 3. **Unweighted prime transition**: Combining both regimes proves Theorem 1.2 ($\psi_{c,d} \sim g_{c,d}/2$) and Corollary 1.1, and partial summation with Chebyshev estimates transitions from $\psi_{c,d}$ through $\vartheta_{c,d}$ to Theorem 1.1 ($\pi_{c,d} \sim \frac{1}{2}\pi(g_{c,d})$ as $c \to \infty$), establishing Conjecture 1.1 (`Papers.arxiv_2309_09796.ramirezAlfonsinSkalbaConjecture`).
 
-Every definition, lemma, proposition, theorem, and corollary in `arXiv:2309.09796v1` is formalized in Lean with standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+Every definition, lemma, proposition, theorem, and corollary in `arXiv:2309.09796v2` is formalized in Lean with standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Structure & Source Mapping
 
 All paper-specific declarations reside in `namespace Papers.arxiv_2309_09796` and are re-exported by `Papers/arxiv_2309_09796.lean`:
 
-| Module | Source Section (`arXiv:2309.09796v1`) | Key Formalized Declarations |
+| Module | Source Section (`arXiv:2309.09796v2`) | Key Formalized Declarations |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2309_09796/Defs.lean` | Sections 1–2 (, –) | `frobeniusBound`, `isRep`, `repFinset`, `sylvester_symm_iff`, `two_mul_card_repFinset`, `primeRepCount`, `vonMangoldtRepSum`, `primeThetaRepSum`, `apVonMangoldtSum`, `RamirezAlfonsinSkalbaConjecture`, `frobeniusPrimeExpSum`, `frobeniusPairExpSum`, `majorArcs`, `minorArcs`, `vonMangoldtRepSum_eq_major_add_minor`, `integral_majorArcs_eq_sum` |
 | `Papers/arxiv_2309_09796/MinorArcs.lean` | Section 3 | `sSup_norm_frobeniusPrimeExpSum_minorArcs_le`, `integral_expSumCap_mul_le`, `integral_norm_frobeniusPairExpSum_le`, `norm_integral_minorArcs_le` |

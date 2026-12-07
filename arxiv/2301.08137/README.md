@@ -1,5 +1,7 @@
 # Correct Approximation of Stationary Distributions (`arXiv:2301.08137v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Tobias Meggendorfer, *Correct Approximation of Stationary
 Distributions* (`arXiv:2301.08137v1`), proving every compiled definition, fixpoint equation,
 decomposition identity, algorithm soundness/termination theorem, remark, worked example, source

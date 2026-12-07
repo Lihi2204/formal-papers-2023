@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davoud Ataee Tarzanagh, Yingcong Li,
    Christos Thrampoulidis, Samet Oymak, "Transformers as Support Vector Machines",
-   arXiv:2308.16898 (v1), https://arxiv.org/abs/2308.16898. Original paper copyright (c) 2023
+   arXiv:2308.16898 (v3), https://arxiv.org/abs/2308.16898. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 Formalization under standard Lean axioms of the global gradient descent landscape and directional
 convergence results for single-layer attention empirical risk minimization from Davoud Ataee
 Tarzanagh, Yingcong Li, Christos Thrampoulidis, and Samet Oymak, *"Transformers as Support Vector
-Machines"* (`arXiv:2308.16898v1`).
+Machines"* (`arXiv:2308.16898v3`).
 
 ## Main declarations
 

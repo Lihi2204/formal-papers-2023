@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinyan Guo, Chenchen Mou, Xianjin Yang,
    Chao Zhou, "Decoding Mean Field Games from Population and Environment Observations By
-   Gaussian Processes", arXiv:2312.06625 (v1), https://arxiv.org/abs/2312.06625. Original paper
+   Gaussian Processes", arXiv:2312.06625 (v2), https://arxiv.org/abs/2312.06625. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ mean field game (MFG) system, known-viscosity (`ν = 1`) strategy identifiabilit
 unknown-viscosity gauge invariance `(ν, u) ↦ (ν + C, u - C log m)`, and a non-constant
 Gaussian heat-kernel witness from Section 1 of Guo, Mou, Yang, and Zhou,
 "Decoding Mean Field Games from Population and Environment Observations By Gaussian Processes"
-(`arXiv:2312.06625v1`), under standard Lean axioms.
+(`arXiv:2312.06625v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Gaussian heat-kernel witness from Section 1 of Guo, Mou, Yang, and Zhou,
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2312.06625v1`, (1.1) and identifiability discussion):
+* Section 1 (`arXiv:2312.06625v2`, (1.1) and identifiability discussion):
   time-dependent MFG system, quadratic Hamiltonian, known-viscosity strategy identifiability,
   and unknown-viscosity gauge non-uniqueness.
 -/

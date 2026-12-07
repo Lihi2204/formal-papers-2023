@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Rossafi, Fakhr-dine Nhari, Abdeslam
    Touri, "Continuous generalized atomic subspaces for operators in Hilbert spaces",
-   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v1. Original paper copyright (c) 2023 the
+   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.Count
 
 This module formalizes Section 3 (Definition 4 and Theorems 9–12) of Mohamed Rossafi, Fakhr-dine
 Nhari, and Abdeslam Touri, *"Continuous generalized atomic subspaces for operators in Hilbert
-spaces"* (`arXiv:2306.03108v1`) under standard Lean axioms.
+spaces"* (`arXiv:2306.03108v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,10 +43,10 @@ spaces"* (`arXiv:2306.03108v1`) under standard Lean axioms.
 
 From `RMOH.tex` (Section 3, lines 338–446):
 
-- Definition 4 (`\label{def1}`, lines 340–349): `IsContinuousGAtomicSubspace`,
+- Definition 4 (lines 340–349): `IsContinuousGAtomicSubspace`,
   `isContinuousGAtomicSubspace_def`, `isContinuousGAtomicSubspace_iff`,
   `isContinuousGAtomicSubspace_iff_exists_section`.
-- Theorem 9 (`\label{lem2}`, lines 350–389):
+- Theorem 9 (lines 350–389):
   `isContinuousGAtomicSubspace_iff_isContinuousKGFusionFrame`.
 - Theorem 10 (lines 390–402):
   `IsContinuousGFusionFrame.isContinuousGAtomicSubspace_frameOp`.
@@ -93,7 +93,7 @@ variable {𝕜 U Θ : Type*} [RCLike 𝕜] [NormedAddCommGroup U] [InnerProductS
   {e : ℕ → ∀ w : Θ, U_w w}
 
 /-- `(F, χ, v)` is a **continuous $g$-atomic subspace** of `U` with respect to `K : U →L[𝕜] U`
-(Definition 4 of `arXiv:2306.03108v1`) if `(F, χ, v)` is a continuous $g$-fusion Bessel family and
+(Definition 4 of `arXiv:2306.03108v2`) if `(F, χ, v)` is a continuous $g$-fusion Bessel family and
 there exists `C > 0` such that every `f : U` satisfies `K f = T_χ Φ` for some direct-integral
 section `Φ : FiberDirectIntegralL2 he μ` with `‖Φ‖ ≤ C * ‖f‖`. -/
 def IsContinuousGAtomicSubspace (he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e)
@@ -116,7 +116,7 @@ variable {he : InnerProductSpace.IsMeasurableFiberSeq 𝕜 e}
   {μ : Measure Θ} {K : U →L[𝕜] U} {F : Θ → ClosedSubmodule 𝕜 U}
   {χ : ∀ w : Θ, U →L[𝕜] U_w w} {v : Θ → ℝ}
 
-@[simp, grind =]
+@[grind =]
 theorem isContinuousGAtomicSubspace_iff :
     IsContinuousGAtomicSubspace he μ K F χ v ↔
       IsContinuousGFusionBessel e μ F χ v ∧

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. S. Dowker, "Note on a numerical equality
-   regarding the eta invariant on Berger spheres", arXiv:2307.03100 (v1),
+   regarding the eta invariant on Berger spheres", arXiv:2307.03100 (v2),
    https://arxiv.org/abs/2307.03100. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,7 +70,7 @@ We establish:
   regularity characterization.
 
 ## Source correspondence
-- `main.tex` (arXiv:2307.03100v1):
+- `main.tex` (arXiv:2307.03100v2):
   - Section 2, lines 2390–2396, equation `\eql{met3}`: squashing parameter `ρ ≥ -1`, `l₃² = 1 + ρ`,
     and the `3`-dimensional Berger sphere metric `ds² = dθ² + sin² θ dφ² + l₃²(dψ + cos θ dφ)²`
     (with the standard radius-`2` Hopf normalization corresponding to `4 g_ρ` on the unit sphere

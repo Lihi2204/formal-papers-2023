@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jingcheng Lu and Eitan Tadmor, "Revisting high-resolution schemes with van Albada slope limiter",
-arXiv:2304.00437 (v1), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
+arXiv:2304.00437 (v2), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 Formalization of the incremental decomposition and periodic semi-discrete non-staggered MUSCL TVD
 theory with the smooth van Albada slope limiter from Section 3.2.2 of Lu and Tadmor
-(arXiv:2304.00437v1):
+(arXiv:2304.00437v2):
 
 1. **Generalized MUSCL spatial operator and incremental decomposition (`ℤ`)**:
    `musclVanAlbadaRHS`, flux consistency `musclVanAlbadaRHS_consistent`, incremental
@@ -38,7 +38,7 @@ theory with the smooth van Albada slope limiter from Section 3.2.2 of Lu and Tad
 
 ## Source correspondence
 
-Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v1),
+Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v2),
 Section 3.2.2. The proof notation in
 the source writes $\Delta x_j$ and $\Delta x_{j+1}$ despite the uniform spacing $\Delta x$ in
 `\label{eq:generalized MUSCL scheme}`; the formalization uses the uniform spacing `dx`.

@@ -9,7 +9,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Papers.arxiv_2309_03986.Basic
+public import Papers.arxiv_2309_03986.Defs
 public import Papers.arxiv_2309_03986.SequentialPolicy
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -21,11 +24,11 @@ This module formalizes Section 3.1 and Theorem 2.1 (the non-asymptotic minimax e
 lower bound, sample complexity lower bound, and asymptotic $(1 - o(1))$ query lower bound for the
 noisy $\mathsf{OR}$ problem) from Banghua Zhu, Ziao Wang, Nadim Ghaddar, Jiantao Jiao, and Lele
 Wang, *"Noisy Computing of the $\mathsf{OR}$ and $\mathsf{MAX}$ Functions"* (`arXiv:2309.03986v1`),
-in Lean with standard axioms.
+under standard Lean axioms.
 
 ## Main declarations
 
-- **Hard Instances (`\label{sec:or-lower}`)**:
+- **Hard Instances**:
   - `orZeroVec`, `orUnitVec`, `noisyOrFun_orZeroVec`, `noisyOrFun_orUnitVec`,
     `noisyOrFun_orZeroVec_ne_orUnitVec`, `binaryKLDiv_orQueryEnv_orZeroVec_orUnitVec`.
 - **Divergence Decomposition & Per-Coordinate Le Cam Bound**:
@@ -38,7 +41,7 @@ in Lean with standard axioms.
   - `QueryTree.exists_coord_expectedQueryCount_le_div`,
     `RandQueryPolicy.exists_coord_expectedQueryCount_le_div`,
     `RandSeqPolicy.exists_coord_expectedQueryCount_le_div`.
-- **Theorem 2.1 (`\label{thm:or-lower}`)**:
+- **Theorem 2.1**:
   - `noisyOr_lower_bound_tree`, `noisyOr_lower_bound`, `noisyOr_lower_bound_of_all`,
     `noisyOr_lower_bound_seq`, `noisyOr_lower_bound_seq_of_all`,
     `noisyOr_minimax_lower_bound_tree`, `noisyOr_minimax_lower_bound_seq`,
@@ -48,13 +51,13 @@ in Lean with standard axioms.
     `noisyOr_lower_bound_asymptotic_ratio`, `thm_or_lower_policy_uniform`.
 - **`RandSeqPolicy` Non-Vacuity Witness**:
   - `singleBitSeq`, `singleBitSeq_expectedTotalQueries`, `singleBitSeq_errorProb`,
-    `exists_randSeqPolicy_thm_or_lower_witness`.
+    `twoBitOrSeq`, `exists_randSeqPolicy_thm_or_lower_witness`.
 
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 2.3 (`\label{thm:or-lower}`, lines 231–242).
-  - Section 3.1 (`\label{sec:or-lower}`, lines 274–307).
+  - Section 2.3 (lines 231–242).
+  - Section 3.1 (lines 274–307).
 
 ## Formalization Notes
 
@@ -109,7 +112,7 @@ theorem orUnitVec_of_ne {n : ℕ} {j i : Fin n} (h : i ≠ j) :
 /-- On the all-zero bit sequence $\mathbf{x}_0$, `noisyOrFun (orZeroVec n) = false`. -/
 @[simp, grind =]
 theorem noisyOrFun_orZeroVec (n : ℕ) : noisyOrFun (orZeroVec n) = false := by
-  simp [orZeroVec]
+  simp [noisyOrFun_eq_false_iff, orZeroVec]
 
 /-- On the $j$-th unit bit sequence $\mathbf{x}_j$, `noisyOrFun (orUnitVec j) = true`. -/
 @[simp, grind =]
@@ -190,7 +193,7 @@ theorem QueryTree.noisyOr_coord_errorProb_lower_bound {n : ℕ}
       -T.expectedQueryCount (orQueryEnv p (orZeroVec n)) j * bscKL p := by
     rw [hkl]; ring
   rw [← hneg]
-  exact hbh.1.trans hbh.2
+  exact hbh.left.trans hbh.right
 
 /-- **Per-coordinate Le Cam + Bretagnolle–Huber lower bound for `RandQueryPolicy`**
 (line 297 of `.tex`): for any `pol : RandQueryPolicy ι (Fin n) Bool`, $p \in (0, 1)$, and
@@ -215,7 +218,7 @@ theorem RandQueryPolicy.noisyOr_coord_errorProb_lower_bound {ι : Type*} [Fintyp
       -pol.expectedQueryCount (orQueryEnv p (orZeroVec n)) j * bscKL p := by
     rw [hkl]; ring
   rw [← hneg]
-  exact hbh.1.trans hbh.2
+  exact hbh.left.trans hbh.right
 
 private lemma exists_le_div_of_sum_le {n : ℕ} [NeZero n] (f : Fin n → ℝ) {m : ℝ}
     (hm : ∑ j : Fin n, f j ≤ m) :
@@ -249,7 +252,7 @@ theorem RandQueryPolicy.exists_coord_expectedQueryCount_le_div {ι : Type*} [Fin
   apply exists_le_div_of_sum_le
   rwa [pol.sum_expectedQueryCount_eq_expectedTotalQueries ν]
 
-/-- **Theorem 2.1 for Deterministic Adaptive Query Trees (`\label{thm:or-lower}`)**:
+/-- **Theorem 2.1 for Deterministic Adaptive Query Trees**:
 for any $n \ge 1$, $p \in (0, 1/2)$, and adaptive binary query tree `T : QueryTree (Fin n) Bool`
 whose expected total query count under $\mathbf{x}_0$ is at most $m$, there exists an input
 sequence $\mathbf{x} \in \{0, 1\}^n$ such that
@@ -281,7 +284,7 @@ theorem noisyOr_lower_bound_tree {n : ℕ} [NeZero n] (T : QueryTree (Fin n) Boo
   · exact ⟨orZeroVec n, h0⟩
   · exact ⟨orUnitVec j, hj'⟩
 
-/-- **Theorem 2.1 for Randomized Adaptive Query Policies (`\label{thm:or-lower}`)**:
+/-- **Theorem 2.1 for Randomized Adaptive Query Policies**:
 for any $n \ge 1$, $p \in (0, 1/2)$, and randomized adaptive query policy
 `pol : RandQueryPolicy ι (Fin n) Bool` whose expected total query count under $\mathbf{x}_0$ is at
 most $m$, there exists an input sequence $\mathbf{x} \in \{0, 1\}^n$ such that
@@ -314,8 +317,8 @@ theorem noisyOr_lower_bound {ι : Type*} [Fintype ι] {n : ℕ} [NeZero n]
   · exact ⟨orZeroVec n, h0⟩
   · exact ⟨orUnitVec j, hj'⟩
 
-/-- **Theorem 2.1 under worst-case query budget $m = \sup_{\mathbf{x}} \mathbb{E}_{\mathbf{x}}[M]$
-(`\label{thm:or-lower}`)**: if `pol` makes at most $m$ queries in expectation on every input
+/-- **Theorem 2.1 under worst-case query budget $m = \sup_{\mathbf{x}}
+\mathbb{E}_{\mathbf{x}}[M]$**: if `pol` makes at most $m$ queries in expectation on every input
 $\mathbf{x} \in \{0, 1\}^n$, there exists $\mathbf{x} \in \{0, 1\}^n$ with error probability at
 least $\frac{1}{4}\exp(-m D_{\mathsf{KL}}(p \| 1-p) / n)$. -/
 theorem noisyOr_lower_bound_of_all {ι : Type*} [Fintype ι] {n : ℕ} [NeZero n]
@@ -430,7 +433,9 @@ theorem RandSeqPolicy.transcriptKL_orZeroVec_orUnitVec {Ω : Type*} [MeasurableS
             (orQueryEnv p (orUnitVec j) i)) =
       pol.expectedQueryCount (orQueryEnv p (orZeroVec n)) j * bscKL p := by
   simp_rw [binaryKLDiv_orQueryEnv_orZeroVec_orUnitVec]
-  simp
+  rw [Finset.sum_eq_single j (fun i _ hij ↦ by simp [hij])
+    (fun hj ↦ absurd (Finset.mem_univ j) hj)]
+  simp [pol.expectedQueryCount_def]
 
 /-- **Per-coordinate Le Cam + Bretagnolle–Huber lower bound for `RandSeqPolicy`** (line 297):
 for any `pol : RandSeqPolicy Ω (Fin n) Bool` with finite expected query count under $\mathbf{x}_0$,
@@ -460,7 +465,7 @@ theorem RandSeqPolicy.noisyOr_coord_errorProb_lower_bound {Ω : Type*} [Measurab
         -pol.expectedQueryCount (orQueryEnv p (orZeroVec n)) j * bscKL p := by
     rw [hkl]; ring
   rw [← hneg]
-  exact hbh.1.trans hbh.2
+  exact hbh.left.trans hbh.right
 
 /-- **Pigeonhole coordinate existence for `RandSeqPolicy`** (line 299 of `.tex`): if $n \ge 1$,
 $\nu : \mathrm{Fin}\ n \to [0, 1]$, `pol.ennrealExpectedTotalQueries ν ≠ ⊤`, and
@@ -475,7 +480,7 @@ theorem RandSeqPolicy.exists_coord_expectedQueryCount_le_div {Ω : Type*} [Measu
   apply exists_le_div_of_sum_le
   rwa [pol.sum_expectedQueryCount_eq_expectedTotalQueries hν hfin]
 
-/-- **Theorem 2.1 for Unbounded Randomized Sequential Policies (`\label{thm:or-lower}`)**:
+/-- **Theorem 2.1 for Unbounded Randomized Sequential Policies**:
 for any $n \ge 1$, $p \in (0, 1/2)$, and `pol : RandSeqPolicy Ω (Fin n) Bool` whose expected query
 count under $\mathbf{x}_0$ is finite and at most $m$, there exists $\mathbf{x} \in \{0, 1\}^n$
 such that
@@ -511,7 +516,7 @@ theorem noisyOr_lower_bound_seq {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} [NeZ
   · exact ⟨orZeroVec n, h0⟩
   · exact ⟨orUnitVec j, hj'⟩
 
-/-- **Theorem 2.1 under worst-case query budget for `RandSeqPolicy`** (`\label{thm:or-lower}`):
+/-- **Theorem 2.1 under worst-case query budget for `RandSeqPolicy`**:
 if `pol` makes at most $m$ queries in expectation on every input $\mathbf{x} \in \{0, 1\}^n$ (with
 finite `ennrealExpectedTotalQueries`), there exists $\mathbf{x}$ with error probability at least
 $\frac{1}{4}\exp(-m D_{\mathsf{KL}}(p \| 1-p) / n)$. -/
@@ -558,7 +563,7 @@ theorem noisyOr_ennreal_query_complexity_lower_bound_seq {Ω : Type*} [Measurabl
     exact ENNReal.ofReal_le_of_le_toReal hreal
 
 /-- **Uniform $(1 - \varepsilon)$ Theorem 2.1 Asymptotic Lower Bound on `RandSeqPolicy`**
-(`\label{thm:or-lower}`, Section 2.3 line 241 & Section 3.1 line 305):
+(Section 2.3 line 241 & Section 3.1 line 305):
 for any fixed $p \in (0, 1/2)$, sequence $n_k \ge 1$, eventually positive sequence
 $\delta_k \to 0^+$, and $\varepsilon > 0$, eventually as $k \to \infty$ every unbounded
 randomized sequential policy `pol : RandSeqPolicy Ω (Fin (n k)) Bool` with worst-case error
@@ -659,7 +664,7 @@ private lemma or_constSeqStrategy_expectedTotalQueries {Q α : Type*} (a : α) (
     s.expectedTotalQueries_eq_of_tendsto hν le_rfl htend]
   simp
 
-/-- **Theorem 2.1 (Explicit Minimax Formulation for `QueryTree`, `\label{thm:or-lower}`)**:
+/-- **Theorem 2.1 (Explicit Minimax Formulation for `QueryTree`)**:
 for $n \ge 1$, $p \in (0, 1/2)$, and query budget $m \ge 0$, letting $S$ be the set of worst-case
 error probabilities
 $\sup_{\mathbf{x} \in \{0, 1\}^n} \mathbb{P}_{\mathbf{x}}^T(\hat{\mu} \neq \mathsf{OR}(\mathbf{x}))$
@@ -687,7 +692,7 @@ theorem noisyOr_minimax_lower_bound_tree {n : ℕ} [NeZero n] {p m : ℝ}
       fun x ↦ T.errorProb_le_one (orQueryEnv_mem_Icc hp0.le hp1.le x) _,
       noisyOr_lower_bound_tree T hp0 hp12 (hT (orZeroVec n)), rfl⟩
 
-/-- **Theorem 2.1 (Explicit Minimax Formulation for `RandSeqPolicy`, `\label{thm:or-lower}`)**:
+/-- **Theorem 2.1 (Explicit Minimax Formulation for `RandSeqPolicy`)**:
 for $n \ge 1$, $p \in (0, 1/2)$, and query budget $m \ge 0$, letting $S$ be the set of worst-case
 error probabilities
 $\sup_{\mathbf{x} \in \{0, 1\}^n} \mathbb{P}_{\mathbf{x}}^{\mathrm{pol}}(\hat{\mu} \neq
@@ -708,18 +713,33 @@ theorem noisyOr_minimax_lower_bound_seq {n : ℕ} [NeZero n] {p m : ℝ}
   intro S
   have hp1 : p < 1 := by linarith
   refine or_minimax_sInf_lower_of_set (orZeroVec n) ?_ fun r hr ↦ ?_
-  · let pol0 : RandSeqPolicy Unit (Fin n) Bool :=
-      RandSeqPolicy.deterministic ⟨fun _ ↦ Sum.inr false⟩
+  · let s0 : SeqStrategy (Fin n) Bool := ⟨fun _ ↦ Sum.inr false⟩
+    let pol0 : RandSeqPolicy (Fin 2) (Fin n) Bool :=
+      { μ := (PMF.ofFintype (fun _ : Fin 2 ↦ (2⁻¹ : ℝ≥0∞))
+          (by simp [ENNReal.mul_inv_cancel])).toMeasure
+        isProb := PMF.toMeasure.isProbabilityMeasure _
+        strategy := fun _ ↦ s0
+        measurable_step := fun _ _ ↦ MeasurableSet.of_discrete }
     refine ⟨⨆ x : Fin n → Bool, pol0.errorProb (orQueryEnv p x) (noisyOrFun x),
-      Unit, inferInstance, pol0, fun x ↦ ?_, rfl⟩
+      Fin 2, inferInstance, pol0, fun x ↦ ?_, rfl⟩
+    have henn : pol0.ennrealExpectedTotalQueries (orQueryEnv p x) =
+        (RandSeqPolicy.deterministic s0).ennrealExpectedTotalQueries (orQueryEnv p x) := by
+      rw [RandSeqPolicy.ennrealExpectedTotalQueries_def]
+      dsimp only [pol0]
+      rw [MeasureTheory.lintegral_const, MeasureTheory.measure_univ, mul_one,
+        RandSeqPolicy.deterministic_ennrealExpectedTotalQueries]
     have hq := or_constSeqStrategy_expectedTotalQueries (Q := Fin n) false (orQueryEnv p x)
       (orQueryEnv_mem_Icc hp0.le hp1.le x)
-    exact ⟨by rw [hq.1]; exact ENNReal.zero_ne_top, by rw [hq.2]; exact hm0⟩
+    refine ⟨by rw [henn, hq.left]; exact ENNReal.zero_ne_top, ?_⟩
+    rw [RandSeqPolicy.expectedTotalQueries_def, henn,
+      ← RandSeqPolicy.expectedTotalQueries_def, hq.right]
+    exact hm0
   · rcases hr with ⟨Ω, _, pol, hpol, rfl⟩
     exact ⟨fun x ↦ pol.errorProb (orQueryEnv p x) (noisyOrFun x),
       fun x ↦ pol.errorProb_nonneg (orQueryEnv_mem_Icc hp0.le hp1.le x) _,
       fun x ↦ pol.errorProb_le_one (orQueryEnv p x) _,
-      noisyOr_lower_bound_seq_of_all pol hp0 hp12 (fun x ↦ (hpol x).1) (fun x ↦ (hpol x).2),
+      noisyOr_lower_bound_seq_of_all pol hp0 hp12 (fun x ↦ (hpol x).left)
+        (fun x ↦ (hpol x).right),
       rfl⟩
 
 /-- Deterministic sequential strategy for $n = 1$ noisy $\mathsf{OR}$: queries bit $0$ once and
@@ -797,18 +817,111 @@ theorem singleBitSeq_errorProb {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (x : Fi
   have heq := tendsto_nhds_unique (singleBitSeq.tendsto_evalTree_errorProb hν (noisyOrFun x)) htree
   rw [RandSeqPolicy.deterministic_errorProb, heq]
 
+/-- Deterministic sequential strategy for $n = 2$ noisy $\mathsf{OR}$: queries bit $0$; if `true`,
+immediately outputs `true`, otherwise queries bit $1$ and outputs its observed response. -/
+def twoBitOrSeq : SeqStrategy (Fin 2) Bool where
+  step
+    | [] => Sum.inl 0
+    | [(0, false)] => Sum.inl 1
+    | [(0, true)] => Sum.inr true
+    | [_, (_, b)] => Sum.inr b
+    | _ => Sum.inr false
+
+private lemma twoBitOrSeq_evalTree_add_three (k : ℕ) :
+    twoBitOrSeq.evalTree (k + 3) =
+      QueryTree.node 0
+        (QueryTree.node 1 (QueryTree.leaf (some false)) (QueryTree.leaf (some true)))
+        (QueryTree.leaf (some true)) := by
+  rw [SeqStrategy.evalTree_def, SeqStrategy.evalTreeAux_succ]
+  have h0 : twoBitOrSeq.step [] = Sum.inl 0 := rfl
+  have h1 : twoBitOrSeq.step [(0, false)] = Sum.inl 1 := rfl
+  have h2 : twoBitOrSeq.step [(0, true)] = Sum.inr true := rfl
+  have h3 : twoBitOrSeq.step [(0, false), (1, false)] = Sum.inr false := rfl
+  have h4 : twoBitOrSeq.step [(0, false), (1, true)] = Sum.inr true := rfl
+  rw [h0]
+  simp only [List.nil_append, SeqStrategy.evalTreeAux_succ, h1, h2, List.cons_append, h3, h4]
+
+private lemma twoBitOrSeq_expectedTotalQueries {ν : Fin 2 → ℝ} (hν : ∀ q, ν q ∈ Set.Icc 0 1) :
+    (RandSeqPolicy.deterministic twoBitOrSeq).ennrealExpectedTotalQueries ν ≠ ⊤ ∧
+    (RandSeqPolicy.deterministic twoBitOrSeq).expectedTotalQueries ν ≤ 2 := by
+  have htend :
+      Tendsto (fun k : ℕ ↦ (twoBitOrSeq.evalTree k).expectedTotalQueries ν)
+        atTop (nhds (2 - ν 0)) := by
+    refine tendsto_atTop_of_eventually_const (i₀ := 3) fun k hk ↦ ?_
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
+    rw [twoBitOrSeq_evalTree_add_three, QueryTree.expectedTotalQueries_node,
+      QueryTree.expectedTotalQueries_node, QueryTree.expectedTotalQueries_leaf,
+      QueryTree.expectedTotalQueries_leaf]
+    ring
+  rw [RandSeqPolicy.deterministic_ennrealExpectedTotalQueries,
+    RandSeqPolicy.deterministic_expectedTotalQueries,
+    twoBitOrSeq.ennrealExpectedTotalQueries_eq_of_tendsto hν htend,
+    twoBitOrSeq.expectedTotalQueries_eq_of_tendsto hν (sub_nonneg.mpr (by linarith [(hν 0).right]))
+      htend]
+  exact ⟨ENNReal.ofReal_ne_top, by linarith [(hν 0).left]⟩
+
+private lemma twoBitOrSeq_errorProb_le {x : Fin 2 → Bool} :
+    (RandSeqPolicy.deterministic twoBitOrSeq).errorProb (orQueryEnv (1 / 16) x) (noisyOrFun x) ≤
+      1 / 8 ∧
+    (x = orZeroVec 2 →
+      (RandSeqPolicy.deterministic twoBitOrSeq).errorProb (orQueryEnv (1 / 16) x) (noisyOrFun x) =
+        31 / 256) := by
+  have hp0 : (0 : ℝ) ≤ 1 / 16 := by norm_num
+  have hp1 : (1 / 16 : ℝ) ≤ 1 := by norm_num
+  have hν : ∀ q : Fin 2, orQueryEnv (1 / 16) x q ∈ Set.Icc 0 1 :=
+    orQueryEnv_mem_Icc hp0 hp1 x
+  set e : ℝ :=
+    1 - (((if x 0 then (15 / 16 : ℝ) else 1 / 16) *
+        (if noisyOrFun x = true then 1 else 0)) +
+      (1 - (if x 0 then (15 / 16 : ℝ) else 1 / 16)) *
+        ((if x 1 then (15 / 16 : ℝ) else 1 / 16) * (if noisyOrFun x = true then 1 else 0) +
+          (1 - (if x 1 then (15 / 16 : ℝ) else 1 / 16)) *
+            (if noisyOrFun x = false then 1 else 0)))
+  have htree :
+      Tendsto
+        (fun k : ℕ ↦
+          (twoBitOrSeq.evalTree k).errorProb (orQueryEnv (1 / 16) x) (some (noisyOrFun x)))
+        atTop (nhds e) := by
+    refine tendsto_atTop_of_eventually_const (i₀ := 3) fun k hk ↦ ?_
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
+    rw [twoBitOrSeq_evalTree_add_three, QueryTree.errorProb_node, QueryTree.errorProb_node,
+      QueryTree.errorProb_leaf, QueryTree.errorProb_leaf,
+      orQueryEnv_apply, orQueryEnv_apply]
+    by_cases hx0 : x 0 = true <;> by_cases hx1 : x 1 = true <;> cases hor : noisyOrFun x <;>
+      · simp only [e, hx0, hx1, hor, Bool.false_eq_true, ↓reduceIte]; norm_num
+  have heq := tendsto_nhds_unique (twoBitOrSeq.tendsto_evalTree_errorProb hν (noisyOrFun x)) htree
+  rw [RandSeqPolicy.deterministic_errorProb, heq]
+  cases hx0 : x 0 <;> cases hx1 : x 1
+  · have hor : noisyOrFun x = false := by
+      rw [noisyOrFun_eq_false_iff]; intro i; fin_cases i <;> simp [hx0, hx1]
+    simp only [e, hx0, hx1, hor, Bool.false_eq_true, ↓reduceIte]
+    exact ⟨by norm_num, fun _ ↦ by norm_num⟩
+  · have hor : noisyOrFun x = true := by rw [noisyOrFun_eq_true_iff]; exact ⟨1, hx1⟩
+    simp only [e, hx0, hx1, hor, Bool.false_eq_true, ↓reduceIte]
+    exact ⟨by norm_num, fun h0 ↦ by have := congrFun h0 1; simp [hx1] at this⟩
+  · have hor : noisyOrFun x = true := by rw [noisyOrFun_eq_true_iff]; exact ⟨0, hx0⟩
+    simp only [e, hx0, hx1, hor, Bool.false_eq_true, ↓reduceIte]
+    exact ⟨by norm_num, fun h0 ↦ by have := congrFun h0 0; simp [hx0] at this⟩
+  · have hor : noisyOrFun x = true := by rw [noisyOrFun_eq_true_iff]; exact ⟨0, hx0⟩
+    simp only [e, hx0, hx1, hor, ↓reduceIte]
+    exact ⟨by norm_num, fun h0 ↦ by have := congrFun h0 0; simp [hx0] at this⟩
+
 /-- **Intended-domain non-vacuity witness for `RandSeqPolicy` Theorem 2.1 bounds**:
-at $n = 1$, $p = 1/16$, $\delta = 1/16$, $m = 1$, `RandSeqPolicy.deterministic singleBitSeq`
-simultaneously inhabits all hypotheses of `noisyOr_lower_bound_seq_of_all`,
+at $n = 2$, $p = 1/16$, $\delta = 1/8$, $m = 2$, a uniform `Fin 2` `RandSeqPolicy` executing
+`twoBitOrSeq` simultaneously inhabits all hypotheses of `noisyOr_lower_bound_seq_of_all`,
 `noisyOr_query_complexity_lower_bound_seq`, `noisyOr_ennreal_query_complexity_lower_bound_seq`,
 and `noisyOr_minimax_lower_bound_seq`, satisfying both Theorem 2.1 bounds strictly. -/
 theorem exists_randSeqPolicy_thm_or_lower_witness :
-    let n : ℕ := 1
-    let pol : RandSeqPolicy Unit (Fin n) Bool :=
-      RandSeqPolicy.deterministic singleBitSeq
+    let n : ℕ := 2
+    let pol : RandSeqPolicy (Fin 2) (Fin n) Bool :=
+      { μ := (PMF.ofFintype (fun _ : Fin 2 ↦ (2⁻¹ : ℝ≥0∞))
+          (by simp [ENNReal.mul_inv_cancel])).toMeasure
+        isProb := PMF.toMeasure.isProbabilityMeasure _
+        strategy := fun _ ↦ twoBitOrSeq
+        measurable_step := fun _ _ ↦ MeasurableSet.of_discrete }
     let p : ℝ := 1 / 16
-    let δ : ℝ := 1 / 16
-    let m : ℝ := 1
+    let δ : ℝ := 1 / 8
+    let m : ℝ := 2
     1 ≤ n ∧ 0 < p ∧ p < 1 / 2 ∧ 0 < δ ∧ δ < 1 / 2 ∧
       (∀ x : Fin n → Bool,
         pol.ennrealExpectedTotalQueries (orQueryEnv p x) ≠ ⊤ ∧
@@ -818,41 +931,57 @@ theorem exists_randSeqPolicy_thm_or_lower_witness :
         pol.errorProb (orQueryEnv p (orZeroVec n)) (noisyOrFun (orZeroVec n))) ∧
       ((n : ℝ) * Real.log (1 / (4 * δ)) / bscKL p < m) := by
   dsimp only
+  set pol : RandSeqPolicy (Fin 2) (Fin 2) Bool :=
+    { μ := (PMF.ofFintype (fun _ : Fin 2 ↦ (2⁻¹ : ℝ≥0∞))
+        (by simp [ENNReal.mul_inv_cancel])).toMeasure
+      isProb := PMF.toMeasure.isProbabilityMeasure _
+      strategy := fun _ ↦ twoBitOrSeq
+      measurable_step := fun _ _ ↦ MeasurableSet.of_discrete }
+  have henn (ν : Fin 2 → ℝ) : pol.ennrealExpectedTotalQueries ν =
+      (RandSeqPolicy.deterministic twoBitOrSeq).ennrealExpectedTotalQueries ν := by
+    rw [RandSeqPolicy.ennrealExpectedTotalQueries_def]
+    dsimp only [pol]
+    rw [lintegral_const, measure_univ, mul_one,
+      RandSeqPolicy.deterministic_ennrealExpectedTotalQueries]
+  have herr_eq (ν : Fin 2 → ℝ) (a : Bool) : pol.errorProb ν a =
+      (RandSeqPolicy.deterministic twoBitOrSeq).errorProb ν a := by
+    rw [RandSeqPolicy.errorProb_def, RandSeqPolicy.outputProb_def,
+      RandSeqPolicy.ennrealOutputProb_def]
+    dsimp only [pol]
+    rw [lintegral_const, measure_univ, mul_one, ← RandSeqPolicy.deterministic_ennrealOutputProb,
+      ← RandSeqPolicy.outputProb_def, ← RandSeqPolicy.errorProb_def]
   have hp0 : (0 : ℝ) < 1 / 16 := by norm_num
   have hp12 : (1 / 16 : ℝ) < 1 / 2 := by norm_num
   have hkl_val : bscKL (1 / 16) = (7 / 8) * Real.log 15 := by rw [bscKL_def]; norm_num
-  have hpow : Real.log ((4 : ℝ) ^ (8 : ℕ)) < Real.log ((15 : ℝ) ^ (7 : ℕ)) :=
+  have hpow4 : Real.log ((4 : ℝ) ^ (8 : ℕ)) < Real.log ((15 : ℝ) ^ (7 : ℕ)) :=
     Real.log_lt_log (by norm_num) (by norm_num)
-  rw [Real.log_pow, Real.log_pow] at hpow
-  have hlog4_inv : Real.log (1 / 4 : ℝ) = -Real.log 4 := by
-    rw [one_div (4 : ℝ), Real.log_inv]
-  have hneg_lt : -(1 * bscKL (1 / 16) / (1 : ℝ)) < Real.log (1 / 4 : ℝ) := by
-    rw [hlog4_inv, hkl_val]; push_cast at hpow; linarith
-  have hexp_lt : (1 / 4 : ℝ) * Real.exp (-(1 * bscKL (1 / 16) / (1 : ℝ))) < 1 / 16 := by
-    have hexp : Real.exp (-(1 * bscKL (1 / 16) / (1 : ℝ))) < 1 / 4 := by
+  rw [Real.log_pow, Real.log_pow] at hpow4
+  have hneg_lt : -(2 * bscKL (1 / 16) / (2 : ℝ)) < Real.log (1 / 4 : ℝ) := by
+    rw [one_div (4 : ℝ), Real.log_inv, hkl_val]
+    push_cast at hpow4
+    linarith
+  have hexp_lt : (1 / 4 : ℝ) * Real.exp (-(2 * bscKL (1 / 16) / (2 : ℝ))) < 31 / 256 := by
+    have hexp : Real.exp (-(2 * bscKL (1 / 16) / (2 : ℝ))) < 1 / 4 := by
       rw [← Real.exp_log (by norm_num : (0 : ℝ) < 1 / 4)]
       exact Real.exp_lt_exp.mpr hneg_lt
     linarith
-  have herr_zero :
-      (RandSeqPolicy.deterministic singleBitSeq).errorProb
-          (orQueryEnv (1 / 16) (orZeroVec 1)) (noisyOrFun (orZeroVec 1)) = 1 / 16 :=
-    singleBitSeq_errorProb hp0.le (by linarith) (orZeroVec 1)
-  refine ⟨le_rfl, hp0, hp12, by norm_num, by norm_num, fun x ↦ ?_, ?_, ?_⟩
-  · have hq := singleBitSeq_expectedTotalQueries (orQueryEnv_mem_Icc hp0.le (by linarith) x)
-    have herr := singleBitSeq_errorProb hp0.le (by linarith) x
+  have hpow2 : Real.log ((2 : ℝ) ^ (8 : ℕ)) < Real.log ((15 : ℝ) ^ (7 : ℕ)) :=
+    Real.log_lt_log (by norm_num) (by norm_num)
+  rw [Real.log_pow, Real.log_pow] at hpow2
+  have hlog2_lt : Real.log (1 / (4 * (1 / 8 : ℝ))) < bscKL (1 / 16) := by
+    rw [show (1 / (4 * (1 / 8 : ℝ))) = (2 : ℝ) by norm_num, hkl_val]
+    push_cast at hpow2
+    linarith
+  refine ⟨by decide, hp0, hp12, by norm_num, by norm_num, fun x ↦ ?_, ?_, ?_⟩
+  · have hq := twoBitOrSeq_expectedTotalQueries (orQueryEnv_mem_Icc hp0.le (by linarith) x)
     refine ⟨?_, ?_, ?_⟩
-    · rw [hq.1]; exact ENNReal.one_ne_top
-    · rw [hq.2]
-    · rw [herr]
-  · rw [herr_zero]; simpa using hexp_lt
-  · have hexp_lt' : Real.exp (-(1 * bscKL (1 / 16) / (1 : ℝ))) < 4 * (1 / 16 : ℝ) := by
-      linarith
-    have hlog_lt : -(1 * bscKL (1 / 16) / (1 : ℝ)) < Real.log (4 * (1 / 16 : ℝ)) := by
-      rw [← Real.log_exp (-(1 * bscKL (1 / 16) / (1 : ℝ)))]
-      exact Real.log_lt_log (Real.exp_pos _) hexp_lt'
-    have hlog_inv : Real.log (1 / (4 * (1 / 16 : ℝ))) < 1 * bscKL (1 / 16) / (1 : ℝ) := by
-      rw [one_div, Real.log_inv]; linarith
-    rw [div_lt_iff₀ (bscKL_pos hp0 hp12)]
-    simpa using hlog_inv
+    · rw [henn]; exact hq.left
+    · rw [RandSeqPolicy.expectedTotalQueries_def, henn, ← RandSeqPolicy.expectedTotalQueries_def]
+      exact hq.right
+    · rw [herr_eq]; exact (twoBitOrSeq_errorProb_le (x := x)).left
+  · rw [herr_eq, (twoBitOrSeq_errorProb_le (x := orZeroVec 2)).right rfl]
+    exact hexp_lt
+  · rw [div_lt_iff₀ (bscKL_pos hp0 hp12)]
+    linarith
 
 end Papers.arxiv_2309_03986

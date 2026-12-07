@@ -20,7 +20,7 @@ Formalization of the algorithmic analysis in Section 4.3.2 (`L1467-1519`) of Dav
 Kritzer, *Homogeneous algorithms and solvable problems on cones* (`arXiv:2311.15767`), on the
 weighted Korobov Hilbert space `KorobovSpace d α γ` defined as
 `UnitAddTorus.WeightedFourierSpace d (QMC.korobovWeight α γ)` in
-`Papers.«arxiv-2311.15767».KorobovSpace`:
+`Papers.arxiv_2311_15767.KorobovSpace`:
 
 1. **Rank-1 lattice Fourier approximation (`eq:lattice`, `L1491-1497`)**:
    `latticeFourierCoeff`, `rankOneLatticeApprox`, and `rankOneLatticeApproxL2` using the CBC
@@ -42,21 +42,21 @@ weighted Korobov Hilbert space `KorobovSpace d α γ` defined as
 
 ## Main declarations
 
-* `Papers.«arxiv-2311.15767».latticeFourierCoeff`,
-  `Papers.«arxiv-2311.15767».rankOneLatticeApprox`,
-  `Papers.«arxiv-2311.15767».rankOneLatticeApproxL2`,
-  `Papers.«arxiv-2311.15767».evalFun_rankOneLatticeApprox`.
-* `Papers.«arxiv-2311.15767».latticeFourierCoeff_sub_coeff`,
-  `Papers.«arxiv-2311.15767».norm_T_korobov_sub_rankOneLatticeApprox_le`,
-  `Papers.«arxiv-2311.15767».norm_korobovEmbedL2_sub_rankOneLatticeApproxL2_le`,
-  `Papers.«arxiv-2311.15767».worstCaseErr_rankOneLatticeApprox_cbc_le`,
-  `Papers.«arxiv-2311.15767».worstCaseErr_rankOneLatticeApproxL2_cbc_le`.
-* `Papers.«arxiv-2311.15767».isUniformlySolvable_T_korobov_std`,
-  `Papers.«arxiv-2311.15767».isUniformlySolvable_S_korobov_std`,
-  `Papers.«arxiv-2311.15767».korobovCone_weaklySolvable_std`,
-  `Papers.«arxiv-2311.15767».korobovCone_cost_on_cone`,
-  `Papers.«arxiv-2311.15767».korobovCone_explicit_lattice_twoStage`,
-  `Papers.«arxiv-2311.15767».korobovCone_witness`.
+* `Papers.arxiv_2311_15767.latticeFourierCoeff`,
+  `Papers.arxiv_2311_15767.rankOneLatticeApprox`,
+  `Papers.arxiv_2311_15767.rankOneLatticeApproxL2`,
+  `Papers.arxiv_2311_15767.evalFun_rankOneLatticeApprox`.
+* `Papers.arxiv_2311_15767.latticeFourierCoeff_sub_coeff`,
+  `Papers.arxiv_2311_15767.norm_T_korobov_sub_rankOneLatticeApprox_le`,
+  `Papers.arxiv_2311_15767.norm_korobovEmbedL2_sub_rankOneLatticeApproxL2_le`,
+  `Papers.arxiv_2311_15767.worstCaseErr_rankOneLatticeApprox_cbc_le`,
+  `Papers.arxiv_2311_15767.worstCaseErr_rankOneLatticeApproxL2_cbc_le`.
+* `Papers.arxiv_2311_15767.isUniformlySolvable_T_korobov_std`,
+  `Papers.arxiv_2311_15767.isUniformlySolvable_S_korobov_std`,
+  `Papers.arxiv_2311_15767.korobovCone_weaklySolvable_std`,
+  `Papers.arxiv_2311_15767.korobovCone_cost_on_cone`,
+  `Papers.arxiv_2311_15767.korobovCone_explicit_lattice_twoStage`,
+  `Papers.arxiv_2311_15767.korobovCone_witness`.
 
 ## Source correspondence
 
@@ -535,14 +535,14 @@ theorem norm_latticeFourierCoeff_sub_coeff_sq_le {d : ℕ} {α : ℝ} {γ : Fins
         simp_rw [ha2_eq]
         dsimp only [P]
 
-/-- Uniform `KorobovSpace` error bound for `rankOneLatticeApprox` approximating `T_korobov`
+/-- Uniform `KorobovSpace` error bound for `rankOneLatticeApprox` approximating `korobovProj`
 in terms of the CBC lattice aliasing sum (`‖T f - Ã_N f‖_ℱ ≤ M * √(𝒮_N(z)) * ‖f‖_ℱ`). -/
 theorem norm_T_korobov_sub_rankOneLatticeApprox_le {d : ℕ} {α : ℝ} {γ : Finset (Fin d) → ℝ}
     (hα : 1 / 2 < α) (hγ : ∀ u, 0 < γ u) (N : ℕ) (hn : 2 ≤ N) {M : ℝ} (hM : 0 ≤ M)
     (f : KorobovSpace d α γ)
     [hr : Fact (∀ k, 0 < QMC.korobovWeight α γ k)]
     [hr_inv : Fact (Summable fun k ↦ (QMC.korobovWeight α γ k)⁻¹)] :
-    ‖T_korobov d α γ M f - (rankOneLatticeApprox N hn M).eval f‖ ≤
+    ‖korobovProj d α γ M f - (rankOneLatticeApprox N hn M).eval f‖ ≤
       M * Real.sqrt (QMC.latticeAliasingSum N (QMC.korobovWeight α γ)
         (QMC.cbcKorobovGenVec N hn d α γ)) * ‖f‖ := by
   classical
@@ -550,12 +550,12 @@ theorem norm_T_korobov_sub_rankOneLatticeApprox_le {d : ℕ} {α : ℝ} {γ : Fi
   let A := korobovPilotSet d α γ M
   let S_N := QMC.latticeAliasingSum N (QMC.korobovWeight α γ) z
   have hS_nn : 0 ≤ S_N := QMC.latticeAliasingSum_nonneg N z fun h ↦ (hr.out h).le
-  have hnorm_sq : ‖T_korobov d α γ M f - (rankOneLatticeApprox N hn M).eval f‖ ^ 2 =
+  have hnorm_sq : ‖korobovProj d α γ M f - (rankOneLatticeApprox N hn M).eval f‖ ^ 2 =
       ∑ k ∈ A, QMC.korobovWeight α γ k * ‖latticeFourierCoeff N z f k - f.coeff k‖ ^ 2 := by
     rw [UnitAddTorus.WeightedFourierSpace.norm_sq_eq_tsum]
     have hterm : (fun k : Fin d → ℤ ↦
           QMC.korobovWeight α γ k *
-            ‖(T_korobov d α γ M f - (rankOneLatticeApprox N hn M).eval f).coeff k‖ ^ 2) =
+            ‖(korobovProj d α γ M f - (rankOneLatticeApprox N hn M).eval f).coeff k‖ ^ 2) =
         fun k ↦ if k ∈ A then
           QMC.korobovWeight α γ k * ‖latticeFourierCoeff N z f k - f.coeff k‖ ^ 2 else 0 := by
       ext k
@@ -568,7 +568,7 @@ theorem norm_T_korobov_sub_rankOneLatticeApprox_le {d : ℕ} {α : ℝ} {γ : Fi
     rw [hterm, tsum_eq_sum (s := A) (fun k hk ↦ by simp [hk])]
     exact Finset.sum_congr rfl fun k hk ↦ by simp [hk]
   have hN0 : 0 < N := by omega
-  have hsq_le : ‖T_korobov d α γ M f - (rankOneLatticeApprox N hn M).eval f‖ ^ 2 ≤
+  have hsq_le : ‖korobovProj d α γ M f - (rankOneLatticeApprox N hn M).eval f‖ ^ 2 ≤
       (M * Real.sqrt S_N * ‖f‖) ^ 2 := by
     rw [hnorm_sq]
     let inner : (Fin d → ℤ) → ℝ := fun k ↦
@@ -615,13 +615,13 @@ theorem norm_T_korobov_sub_rankOneLatticeApprox_le {d : ℕ} {α : ℝ} {γ : Fi
           rw [mul_pow, mul_pow, Real.sq_sqrt hS_nn]; ring
   exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq_le
 
-/-- Worst-case unit-ball error bound of `rankOneLatticeApprox` for `T_korobov` in terms of the
+/-- Worst-case unit-ball error bound of `rankOneLatticeApprox` for `korobovProj` in terms of the
 CBC aliasing sum. -/
 theorem worstCaseErr_rankOneLatticeApprox_le {d : ℕ} {α : ℝ} {γ : Finset (Fin d) → ℝ}
     (hα : 1 / 2 < α) (hγ : ∀ u, 0 < γ u) (N : ℕ) (hn : 2 ≤ N) {M : ℝ} (hM : 0 ≤ M)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)]
     [Fact (Summable fun k ↦ (QMC.korobovWeight α γ k)⁻¹)] :
-    worstCaseErr (rankOneLatticeApprox N hn M).eval (T_korobov d α γ M)
+    worstCaseErr (rankOneLatticeApprox N hn M).eval (korobovProj d α γ M)
         (Metric.closedBall (0 : KorobovSpace d α γ) 1) ≤
       ENNReal.ofReal (M * Real.sqrt (QMC.latticeAliasingSum N (QMC.korobovWeight α γ)
         (QMC.cbcKorobovGenVec N hn d α γ))) := by
@@ -631,7 +631,7 @@ theorem worstCaseErr_rankOneLatticeApprox_le {d : ℕ} {α : ℝ} {γ : Finset (
   refine ENNReal.ofReal_le_ofReal ?_
   have hf1 : ‖f‖ ≤ 1 := mem_closedBall_zero_iff.mp hf
   have hle := norm_T_korobov_sub_rankOneLatticeApprox_le hα hγ N hn hM f
-  calc ‖T_korobov d α γ M f - (rankOneLatticeApprox N hn M).eval f‖
+  calc ‖korobovProj d α γ M f - (rankOneLatticeApprox N hn M).eval f‖
       ≤ M * Real.sqrt (QMC.latticeAliasingSum N (QMC.korobovWeight α γ)
           (QMC.cbcKorobovGenVec N hn d α γ)) * ‖f‖ := hle
     _ ≤ M * Real.sqrt (QMC.latticeAliasingSum N (QMC.korobovWeight α γ)
@@ -640,13 +640,13 @@ theorem worstCaseErr_rankOneLatticeApprox_le {d : ℕ} {α : ℝ} {γ : Finset (
     _ = M * Real.sqrt (QMC.latticeAliasingSum N (QMC.korobovWeight α γ)
           (QMC.cbcKorobovGenVec N hn d α γ)) := mul_one _
 
-/-- Quantitative CBC worst-case unit-ball error bound of `rankOneLatticeApprox` for `T_korobov`
+/-- Quantitative CBC worst-case unit-ball error bound of `rankOneLatticeApprox` for `korobovProj`
 using `QMC.korobov_cbc_upper_bound` at decay parameter `λ = 1`. -/
 theorem worstCaseErr_rankOneLatticeApprox_cbc_le {d : ℕ} {α : ℝ} {γ : Finset (Fin d) → ℝ}
     (hα : 1 / 2 < α) (hγ : ∀ u, 0 < γ u) (N : ℕ) (hn : 2 ≤ N) {M : ℝ} (hM : 0 ≤ M)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)]
     [Fact (Summable fun k ↦ (QMC.korobovWeight α γ k)⁻¹)] :
-    worstCaseErr (rankOneLatticeApprox N hn M).eval (T_korobov d α γ M)
+    worstCaseErr (rankOneLatticeApprox N hn M).eval (korobovProj d α γ M)
         (Metric.closedBall (0 : KorobovSpace d α γ) 1) ≤
       ENNReal.ofReal (M * Real.sqrt (QMC.korobovTau α 1 * (QMC.korobovC α γ 1) ^ 2 /
         (Nat.totient N : ℝ))) := by
@@ -850,14 +850,15 @@ theorem exists_prime_totient_ge (K : ℕ) :
   omega
 
 /-- For any `δ > 0`, an explicit CBC rank-1 lattice algorithm `rankOneLatticeApprox` achieves
-unit-ball worst-case error at most `δ` for approximating `T_korobov` using `standardInfoKorobov`. -/
+unit-ball worst-case error at most `δ` for approximating `korobovProj` using
+`standardInfoKorobov`. -/
 theorem exists_rankOneLatticeApprox_err_le {d : ℕ} {α : ℝ} {γ : Finset (Fin d) → ℝ}
     (hα : 1 / 2 < α) (hγ : ∀ u, 0 < γ u) (M : ℝ) {δ : ℝ} (hδ : 0 < δ)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)]
     [Fact (Summable fun k ↦ (QMC.korobovWeight α γ k)⁻¹)] :
     ∃ (N : ℕ) (hn : 2 ≤ N),
       worstCaseErr (rankOneLatticeApprox (d := d) (α := α) (γ := γ) N hn M).eval
-          (T_korobov d α γ M)
+          (korobovProj d α γ M)
         (Metric.closedBall (0 : KorobovSpace d α γ) 1) ≤ ENNReal.ofReal δ := by
   by_cases hM : 0 < M
   · let Aconst : ℝ := QMC.korobovTau α 1 * (QMC.korobovC α γ 1) ^ 2
@@ -894,18 +895,18 @@ theorem exists_rankOneLatticeApprox_err_le {d : ℕ} {α : ℝ} {γ : Finset (Fi
       linarith [QMC.korobovWeight_pos (α := α) hγ k]
     rw [worstCaseErr_def]
     refine iSup₂_le fun f _ ↦ ?_
-    have hT0 : T_korobov d α γ M f = 0 := by rw [T_korobov_apply, hP_empty, Finset.sum_empty]
+    have hT0 : korobovProj d α γ M f = 0 := by rw [T_korobov_apply, hP_empty, Finset.sum_empty]
     have hA0 : (rankOneLatticeApprox (d := d) (α := α) (γ := γ) 2 le_rfl M).eval f = 0 := by
       rw [rankOneLatticeApprox_eval_apply, hP_empty, Finset.sum_empty]
     rw [hT0, hA0, sub_zero, nnNorm_zero, ENNReal.coe_zero]
     exact zero_le
 
-/-- Uniform solvability of `(T_korobov, B_ℱ, standardInfoKorobov)` (`L1478`, `L1491-1497`). -/
+/-- Uniform solvability of `(korobovProj, B_ℱ, standardInfoKorobov)` (`L1478`, `L1491-1497`). -/
 theorem isUniformlySolvable_T_korobov_std {d : ℕ} {α : ℝ} {γ : Finset (Fin d) → ℝ}
     (hα : 1 / 2 < α) (hγ : ∀ u, 0 < γ u) (M : ℝ)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)]
     [Fact (Summable fun k ↦ (QMC.korobovWeight α γ k)⁻¹)] :
-    IsUniformlySolvable (T_korobov d α γ M)
+    IsUniformlySolvable (korobovProj d α γ M)
       (Metric.closedBall (0 : KorobovSpace d α γ) 1) (standardInfoKorobov d α γ) := by
   intro ε hε
   obtain ⟨N, hn, hN⟩ := exists_rankOneLatticeApprox_err_le hα hγ M hε
@@ -984,11 +985,10 @@ theorem korobovCone_explicit_lattice_twoStage {d : ℕ} {α : ℝ} {γ : Finset 
         A.eval f = (rankOneLatticeApproxL2 (d := d) (α := α) (γ := γ)
           (N₂ (Q.eval f)) (hn₂ (Q.eval f)) (M₂ (Q.eval f))).eval f) := by
   classical
-  have hAss : GeneralConeAss ℂ (korobovEmbedL2 d α γ) (T_korobov d α γ M)
+  have hAss : GeneralConeAss ℂ (korobovEmbedL2 d α γ) (korobovProj d α γ M)
       (standardInfoKorobov d α γ) t :=
-    ⟨ht, (korobovEmbedL2 d α γ).toLinearMap.isLinear, (T_korobov d α γ M).toLinearMap.isLinear,
+    ⟨ht, (korobovEmbedL2 d α γ).toLinearMap.isLinear, (korobovProj d α γ M).toLinearMap.isLinear,
       standardInfoKorobov_isLinear d α γ⟩
-  have hΛ_ne : (standardInfoKorobov d α γ).Nonempty := standardInfoKorobov_nonempty d α γ
   have hQ_thr : 0 < 1 / (2 * t) := by positivity
   obtain ⟨N₁, hn₁, hQ_err⟩ := exists_rankOneLatticeApprox_err_le hα hγ M hQ_thr
   let Q := rankOneLatticeApprox (d := d) (α := α) (γ := γ) N₁ hn₁ M
@@ -1020,7 +1020,7 @@ theorem korobovCone_explicit_lattice_twoStage {d : ℕ} {α : ℝ} {γ : Finset 
       worstCaseErr (AFn q).eval (korobovEmbedL2 d α γ)
         (Metric.closedBall (0 : KorobovSpace d α γ) 1) ≤ ENNReal.ofReal (ε / (2 * t * ‖q‖)) :=
     fun q hq ↦ (hstep2 q).choose_spec.choose_spec.choose_spec.2 hq
-  have hret := varAlg_of_explicit_hom_algs hAss hΛ_ne hε
+  have hret := varAlg_of_explicit_hom_algs hAss hε
     Q (rankOneLatticeApprox_isPosHomogeneous N₁ hn₁ M) hQ_err N₂ AFn hA_hom hA_err
   rw [← korobovCone_def] at hret
   obtain ⟨A, hA_eps, hA_c0, hA_cne, hA_e0, hA_ene⟩ := hret
@@ -1074,7 +1074,7 @@ theorem korobovCone_cost_on_cone {d : ℕ} {α : ℝ} {γ : Finset (Fin d) → �
     (fun k ↦ (Real.sqrt (QMC.korobovWeight α γ k))⁻¹)
     (fun k ↦ inv_pos.mpr (Real.sqrt_pos.mpr (hr.out k)))
     (korobovEmbedL2 d α γ) (korobovEmbedL2_korobovHilbertBasis d α γ)
-    hM_ne (standardInfoKorobov_isLinear d α γ) (standardInfoKorobov_nonempty d α γ) ht
+    hM_ne (standardInfoKorobov_isLinear d α γ) ht
     (isUniformlySolvable_S_korobov_std hα hγ)
   dsimp only at hcor
   rwa [← T_korobov_eq_hilbert_proj, ← korobovCone_def] at hcor
@@ -1144,7 +1144,7 @@ theorem korobovCone_witness :
   have h0_mem : (0 : Fin 1 → ℤ) ∈ korobovPilotSet 1 1 γ 1 :=
     (mem_korobovPilotSet (d := 1) (α := 1) (γ := γ) zero_lt_one fun _ ↦ zero_lt_one).mpr
       (by simp [γ])
-  have hTe₀ : T_korobov 1 1 γ 1 e₀ = e₀ := by
+  have hTe₀ : korobovProj 1 1 γ 1 e₀ = e₀ := by
     ext k
     rw [T_korobov_coeff]
     by_cases hk : k = 0

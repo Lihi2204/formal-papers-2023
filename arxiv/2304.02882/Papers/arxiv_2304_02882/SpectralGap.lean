@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin B. Bruce, Malabika Pramanik,
-   "Two-point patterns determined by curves", arXiv:2304.02882 (2025-08-20),
+   "Two-point patterns determined by curves", arXiv:2304.02882v1 (2025-08-20),
    https://arxiv.org/abs/2304.02882, DOI: https://doi.org/10.1007/s00208-025-03254-y. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -45,16 +45,15 @@ Proposition 2.3 (spectral-gap configuration integral lower bound), and `[Nontriv
   `piMeasure_quadCubicWitness_ball_le`, `support_piMeasure_quadCubicWitness_ne_zero`.
 
 ## Source correspondence (`main.tex`, Sec. 2.2.2 & 7)
-- `\label{c1}`, `\label{CN J0}`:
+- Eq. (2.9) and Section 7.1 (Choice of constants):
   `exists_scale_threshold_isStandardizedCurve`.
-- `\label{rescaled Phi}`, `\label{def sigma_N}`:
+- Eq. (2.12) and Eq. (2.15):
   `piMeasure`, `piMeasure_real_univ_le_one`, `support_piMeasure_subset`, `sigmaIndex`.
-- `\label{pi ball lemma}`,
-  `\label{convolution lower bound}`: `piMeasure_ball_lower_bound`,
+- Lemma 7.1 and Eq. (7.4): `piMeasure_ball_lower_bound`,
   `lintegral_gaussianSchwartz_piMeasure_ge`, `measureConvFn_gaussianSchwartz_piMeasure_ge`.
-- `\label{splitting lemma}`, `\label{Fourier decay bound}`:
+- Lemma 7.3 and Eq. (7.5):
   `exists_ratio_splitting_index`, `norm_fourierMeasure_piMeasure_le`.
-- `\label{spectral gap lemma}`, `\label{spectral gap lemma proof}`:
+- Proposition 2.3 and Section 7.4:
   `spectral_gap_configIntegral_lower_bound`.
 
 ## Formalization Notes
@@ -62,7 +61,7 @@ None. (Under the paper's standing assumption `d ≥ 2`, the low-frequency expone
 holds as written; `spectral_gap_configIntegral_lower_bound` additionally handles `d = 1` using the
 intermediate scale `δ₀ = (A ^ 3 * Real.sqrt A)⁻¹`.)
 -/
-@[expose] public section
+public section
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal ContDiff InnerProductSpace RealInnerProductSpace SchwartzMap
 namespace Papers.arxiv_2304_02882
@@ -72,7 +71,7 @@ section PiMeasure
 variable {d : ℕ}
 /-- The pushforward measure `π[Φ; j, c]` obtained by pushing Lebesgue measure on `[c, 1]` forward
 along the dyadically rescaled standardized curve `rescaleStandardCurve Φ n ((2 : ℝ)⁻¹ ^ j)`. -/
-noncomputable def piMeasure (Φ : ℝ → EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def piMeasure (Φ : ℝ → EuclideanSpace ℝ (Fin d))
     (n : Fin d → ℕ) (j : ℕ) (c : ℝ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   Measure.map (rescaleStandardCurve Φ n ((2 : ℝ)⁻¹ ^ j)) (volume.restrict (Set.Icc c 1))
 /-- Definitional expansion of `piMeasure`. -/
@@ -148,7 +147,7 @@ end PiMeasure
 /-! ### 2. Riesz energy exponent `sigmaIndex` -/
 section SigmaIndex
 /-- The Riesz potential exponent `σ_N = d - 1 / (2 * N)`. -/
-noncomputable def sigmaIndex (d N : ℕ) : ℝ := (d : ℝ) - 1 / (2 * (N : ℝ))
+@[expose] noncomputable def sigmaIndex (d N : ℕ) : ℝ := (d : ℝ) - 1 / (2 * (N : ℝ))
 /-- Definitional expansion of `sigmaIndex`. -/
 lemma sigmaIndex_def (d N : ℕ) : sigmaIndex d N = (d : ℝ) - 1 / (2 * (N : ℝ)) := rfl
 /-- Positivity `0 < sigmaIndex d N` whenever `1 ≤ d` and `1 ≤ N`. -/

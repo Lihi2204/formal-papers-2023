@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Oussama Sifour, Soulaimane Berkane, and Abdelhamid Tayebi, "Modeling of Four-Winged Micro
-Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187.
+Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ public import Papers.arxiv_2301_03187.ReducedModelPhys
 
 Defines the control-oriented aerodynamic and inertial forces and torques from Section 6.2
 (`\label{eq32}`, lines 589–602) and Appendix F (`\label{apen5}`, lines 1044–1089) of
-`arXiv:2301.03187v1`, together with the physical body/wing torque decomposition arising from
+`arXiv:2301.03187v2`, together with the physical body/wing torque decomposition arising from
 `ReducedModelPhys`:
 
 - **Control forces**: `controlAeroForce` ($F_c$),

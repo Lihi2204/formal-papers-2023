@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Leblanc, Mathias Hofer, Siddharth
    Sivankutty, Hervé Rigneault, Laurent Jacques, "Interferometric lensless imaging: rank-one
-   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v1),
-   https://arxiv.org/abs/2306.12698v1, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
+   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v3),
+   https://arxiv.org/abs/2306.12698v3, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,8 +40,8 @@ non-vacuity theorems for interferometric lensless imaging under standard Lean ax
 
 ## Source correspondence
 
-Corresponds to `paper.tex` (`arXiv:2306.12698v1`):
-- Section IV-D (`\label{sec:rec-anl}`, `paper.tex:731-771`): combined Proposition 1 and
+Corresponds to `paper.tex` (`arXiv:2306.12698v3`):
+- Section IV-D (`paper.tex:731-771`): combined Proposition 1 and
   Proposition 2 recovery analysis and constant bounds for $C_0$, $D_0$, and $1 / \sqrt{K'}$.
 -/
 
@@ -367,8 +367,8 @@ private lemma isHermitian_hollowHerm3 (x : Fin 6 → ℝ) : (hollowHerm3 x).IsHe
   ext j k; rw [Matrix.conjTranspose_apply]
   fin_cases j <;> fin_cases k <;> simp [hollowHerm3, Complex.ext_iff]
 
-private lemma isHollow_hollowHerm3 (x : Fin 6 → ℝ) : IsHollow (hollowHerm3 x) := fun q ↦ by
-  fin_cases q <;> rfl
+private lemma isHollow_hollowHerm3 (x : Fin 6 → ℝ) : IsHollow (hollowHerm3 x) :=
+  isHollow_iff.mpr fun q ↦ by fin_cases q <;> rfl
 
 private lemma hollowHerm3_add (x y : Fin 6 → ℝ) :
     hollowHerm3 (x + y) = hollowHerm3 x + hollowHerm3 y := by
@@ -581,10 +581,11 @@ private lemma planarThreeCore_unique_of_inj {M : ℕ} (hM_pos : 0 < M)
       centerVec_sropNoisyObs_trigInterp2D_eq h3 (by decide) αω f 0
   have hB_eq_and_l1 : B f_tilde = B f ∧ Matrix.vecL1Norm f_tilde ≤ Matrix.vecL1Norm f := by
     rw [hy_eq] at hopt; rcases hopt with hsol0 | hlasso
-    · have h0 := le_antisymm hsol0.1 (Matrix.vecL1Norm_nonneg _)
+    · rw [isBPDNL1Solution_iff] at hsol0
+      have h0 := le_antisymm hsol0.1 (Matrix.vecL1Norm_nonneg _)
       exact ⟨(sub_eq_zero.mp (Matrix.vecL1Norm_eq_zero_iff.mp h0)).symm,
         hsol0.2 f (by rw [sub_self, Matrix.vecL1Norm_zero])⟩
-    · exact ⟨hlasso.apply_eq le_rfl, hlasso.1⟩
+    · exact ⟨hlasso.apply_eq le_rfl, (isConstrainedLassoSolution_iff.mp hlasso).1⟩
   let J : Matrix (Fin 3) (Fin 3) ℂ :=
     shapingOp (0, 0) (visGridIndex h3) (dftMatrix2D 3 *ᵥ fun i ↦ ((f_tilde - f) i : ℂ))
   have hcs0 : centeredSropOp αω J = 0 := by

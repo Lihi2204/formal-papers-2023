@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yueqi Sheng, Qiang Wu, "Central limit
-   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v1),
+   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v2),
    https://arxiv.org/abs/2312.15774, DOI: https://doi.org/10.1063/5.0213436. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic
 
 This module records formal counterexamples on canonical Ghatak-Sherrington spin-glass carriers
 under the standing high-temperature hypotheses (`1 ≤ S`, `1 ≤ N`, `0 < β` or `0 ≤ β < betaTilde S`,
-`0 ≤ h`, `D : ℝ`) for mathematical discrepancies in `arXiv:2312.15774v1`.
+`0 ≤ h`, `D : ℝ`) for mathematical discrepancies in `arXiv:2312.15774v2`.
 All proofs use only standard Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ All proofs use only standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2312.15774v1`):
+- `main.tex` (`arXiv:2312.15774v2`):
   - `\label{prop:ac21}` (line 170), `\label{def:q}` (lines 187–190), `\label{thm:main}` (line 221),
     `\label{def:basis}` (lines 313–318), `\label{lem:independence}` (lines 330–334),
     `\label{derivative-2}` (lines 580–585).

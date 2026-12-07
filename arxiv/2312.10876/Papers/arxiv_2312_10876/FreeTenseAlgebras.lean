@@ -26,12 +26,12 @@ quotient descriptions of `C(F_{tDRL}(1))` and `C(F_{tDRL}(2))` in Section 7 (lin
   `StrongTenseICRDLAlgebra` instances, universal lifts `FreeTenseDRL.liftTenseEquiv` /
   `FreeTenseICRL.liftTenseEquiv`, and functorial generator maps `FreeTenseDRL.map` /
   `FreeTenseICRL.map` (`F_V(l)`, line 859).
-- Lemma 40 (`\label{Technical lemma adjunction}`, lines 932–957): `existsUnique_hom_cone_free1`
+- Lemma 40 (lines 932–957): `existsUnique_hom_cone_free1`
   derived via the adjunction `C ⊣ K` (`alphaInvHom` and `betaHom`).
-- Corollary 41 (`\label{coro: ampliacion}`, lines 959–964): `existsUnique_hom_cone_free2`.
-- Theorem 42 (`\label{theorem C}`, lines 968–989): `coneFree1EquivQuot` and `coneFree1TenseEquiv`,
+- Corollary 41 (lines 959–964): `existsUnique_hom_cone_free2`.
+- Theorem 42 (lines 968–989): `coneFree1EquivQuot` and `coneFree1TenseEquiv`,
   establishing `C(F_{tDRL}(1)) ≃[tICRLLang] F_{tICRL}(2) / Cg(x * y, 0)`.
-- Corollary 43 (`\label{coro: description free 2 x 2}`, lines 991–1005): `coneFree2EquivQuot` and
+- Corollary 43 (lines 991–1005): `coneFree2EquivQuot` and
   `coneFree2TenseEquiv`, establishing
   `C(F_{tDRL}(2)) ≃[tICRLLang] F_{tICRL}(X_2) / (Cg(x₁¹ * x₁², 0) ⊔ Cg(x₂¹ * x₂², 0))`.
 
@@ -50,14 +50,14 @@ Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 7
 
 - Free algebras & functorial extensions (lines 857–860): `FreeTenseDRL`, `FreeTenseICRL`,
   `FreeTenseDRL.map`, `FreeTenseICRL.map`.
-- Lemma 40 (`\label{Technical lemma adjunction}`, lines 932–957): `existsUnique_hom_cone_free1`.
-- Corollary 41 (`\label{coro: ampliacion}`, lines 959–964): `existsUnique_hom_cone_free2`.
-- Theorem 42 (`\label{theorem C}`, lines 968–989): `coneFree1EquivQuot`, `coneFree1TenseEquiv`.
-- Corollary 43 (`\label{coro: description free 2 x 2}`, lines 991–1005): `coneFree2EquivQuot`,
+- Lemma 40 (lines 932–957): `existsUnique_hom_cone_free1`.
+- Corollary 41 (lines 959–964): `existsUnique_hom_cone_free2`.
+- Theorem 42 (lines 968–989): `coneFree1EquivQuot`, `coneFree1TenseEquiv`.
+- Corollary 43 (lines 991–1005): `coneFree2EquivQuot`,
   `coneFree2TenseEquiv`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10876
 
@@ -86,11 +86,11 @@ lemma instStructure_eq (α : Type u) :
   instTDRLStructure_tenseDRLAlgebraOfModels.{u, u} _
 
 /-- Canonical generator map `ι : α → FreeTenseDRL α`. -/
-def var (α : Type u) (a : α) : FreeTenseDRL α :=
+@[expose] def var (α : Type u) (a : α) : FreeTenseDRL α :=
   FreeAlgebra.iot tDRLClass.{u} α a
 
 /-- Universal lift of a valuation `v : α → B` to a `TenseDRLHom (FreeTenseDRL α) B`. -/
-def liftTense {α : Type u} {B : Type u} [TenseDRLAlgebra B] (v : α → B) :
+@[expose] def liftTense {α : Type u} {B : Type u} [TenseDRLAlgebra B] (v : α → B) :
     TenseDRLHom (FreeTenseDRL α) B :=
   let _ : tDRLLang.Structure B := instTDRLStructureOfAlgebra B
   (tenseDRLHomEquivWithStr (instStructure_eq α) rfl).symm
@@ -108,7 +108,7 @@ lemma hom_ext {α : Type u} {B : Type u} [TenseDRLAlgebra B]
 
 /-- Universal property of `FreeTenseDRL α` as a bijection
 `TenseDRLHom (FreeTenseDRL α) B ≃ (α → B)`. -/
-def liftTenseEquiv (α : Type u) (B : Type u) [TenseDRLAlgebra B] :
+@[expose] def liftTenseEquiv (α : Type u) (B : Type u) [TenseDRLAlgebra B] :
     TenseDRLHom (FreeTenseDRL α) B ≃ (α → B) where
   toFun φ a := φ (var α a)
   invFun := liftTense
@@ -116,7 +116,7 @@ def liftTenseEquiv (α : Type u) (B : Type u) [TenseDRLAlgebra B] :
   right_inv _ := rfl
 
 /-- Functorial action `F_{tDRL}(l) : FreeTenseDRL α → FreeTenseDRL β` extending `l : α → β`. -/
-def map {α β : Type u} (l : α → β) : TenseDRLHom (FreeTenseDRL α) (FreeTenseDRL β) :=
+@[expose] def map {α β : Type u} (l : α → β) : TenseDRLHom (FreeTenseDRL α) (FreeTenseDRL β) :=
   liftTense (var β ∘ l)
 
 @[simp] lemma map_var {α β : Type u} (l : α → β) (a : α) :
@@ -144,11 +144,11 @@ lemma instStructure_eq (α : Type u) :
   instTICRLStructure_strongTenseICRDLAlgebraOfModels.{u, u} _
 
 /-- Canonical generator map `ι : α → FreeTenseICRL α`. -/
-def var (α : Type u) (a : α) : FreeTenseICRL α :=
+@[expose] def var (α : Type u) (a : α) : FreeTenseICRL α :=
   FreeAlgebra.iot tICRLClass.{u} α a
 
 /-- Universal lift of a valuation `v : α → M` to a `TenseICRDLHom (FreeTenseICRL α) M`. -/
-def liftTense {α : Type u} {M : Type u} [StrongTenseICRDLAlgebra M] (v : α → M) :
+@[expose] def liftTense {α : Type u} {M : Type u} [StrongTenseICRDLAlgebra M] (v : α → M) :
     TenseICRDLHom (FreeTenseICRL α) M :=
   let _ : tICRLLang.Structure M := instTICRLStructureOfAlgebra M
   (tenseICRDLHomEquivWithStr (instStructure_eq α) rfl).symm
@@ -166,7 +166,7 @@ lemma hom_ext {α : Type u} {M : Type u} [StrongTenseICRDLAlgebra M]
 
 /-- Universal property of `FreeTenseICRL α` as a bijection
 `TenseICRDLHom (FreeTenseICRL α) M ≃ (α → M)`. -/
-def liftTenseEquiv (α : Type u) (M : Type u) [StrongTenseICRDLAlgebra M] :
+@[expose] def liftTenseEquiv (α : Type u) (M : Type u) [StrongTenseICRDLAlgebra M] :
     TenseICRDLHom (FreeTenseICRL α) M ≃ (α → M) where
   toFun φ a := φ (var α a)
   invFun := liftTense
@@ -174,7 +174,7 @@ def liftTenseEquiv (α : Type u) (M : Type u) [StrongTenseICRDLAlgebra M] :
   right_inv _ := rfl
 
 /-- Functorial action `F_{tICRL}(l) : FreeTenseICRL α → FreeTenseICRL β` extending `l : α → β`. -/
-def map {α β : Type u} (l : α → β) : TenseICRDLHom (FreeTenseICRL α) (FreeTenseICRL β) :=
+@[expose] def map {α β : Type u} (l : α → β) : TenseICRDLHom (FreeTenseICRL α) (FreeTenseICRL β) :=
   liftTense (var β ∘ l)
 
 @[simp] lemma map_var {α β : Type u} (l : α → β) (a : α) :
@@ -185,11 +185,11 @@ end FreeTenseICRL
 /-! ### Lemma 40, Corollary 41, Theorem 42, and Corollary 43 -/
 
 /-- Element `x ⊔ c` in `ConeAlgebra A`. -/
-def conePos {A : Type u} [TenseDRLAlgebra A] (x : A) : ConeAlgebra A :=
+@[expose] def conePos {A : Type u} [TenseDRLAlgebra A] (x : A) : ConeAlgebra A :=
   ⟨x ⊔ DRLAlgebra.center, le_sup_right⟩
 
 /-- Element `~x ⊔ c` in `ConeAlgebra A`. -/
-def coneNeg {A : Type u} [TenseDRLAlgebra A] (x : A) : ConeAlgebra A :=
+@[expose] def coneNeg {A : Type u} [TenseDRLAlgebra A] (x : A) : ConeAlgebra A :=
   ⟨DRLAlgebra.inv x ⊔ DRLAlgebra.center, le_sup_right⟩
 
 lemma conePos_mul_coneNeg {A : Type u} [TenseDRLAlgebra A] (x : A) :
@@ -283,7 +283,7 @@ section QuotientDescriptions
 
 /-- Canonical homomorphism `h : FreeTenseICRL (α × Fin 2) → ConeAlgebra (FreeTenseDRL α)` sending
 `(i, 0) ↦ (x_i ⊔ c)` and `(i, 1) ↦ (~x_i ⊔ c)`. -/
-def freeICRLToConeHom (α : Type u) :
+@[expose] def freeICRLToConeHom (α : Type u) :
     TenseICRDLHom (FreeTenseICRL (α × Fin 2)) (ConeAlgebra (FreeTenseDRL α)) :=
   FreeTenseICRL.liftTense fun p ↦
     if p.2 = 0 then conePos (FreeTenseDRL.var α p.1) else coneNeg (FreeTenseDRL.var α p.1)
@@ -298,7 +298,7 @@ def freeICRLToConeHom (α : Type u) :
 
 /-- The relation congruence `θ_α := Cg({(x_i¹ * x_i², 0) | i : α})` on
 `FreeTenseICRL (α × Fin 2)`. -/
-def orthoCong (α : Type u) : tICRLLang.Congruence (FreeTenseICRL (α × Fin 2)) :=
+@[expose] def orthoCong (α : Type u) : tICRLLang.Congruence (FreeTenseICRL (α × Fin 2)) :=
   Congruence.conGenSet
     {q | ∃ i : α,
       q = (FreeTenseICRL.var (α × Fin 2) (i, 0) * FreeTenseICRL.var (α × Fin 2) (i, 1), ⊥)}
@@ -402,7 +402,7 @@ def quotEqOrthoEquivConeFree {α : Type u}
       map_rel' {_} r _ := Empty.elim r }
 
 /-- Principal congruence `Cg(x * y, 0)` on `FreeTenseICRL (ULift (Fin 1) × Fin 2)`. -/
-def thetaFree1 : tICRLLang.Congruence (FreeTenseICRL (ULift.{u} (Fin 1) × Fin 2)) :=
+@[expose] def thetaFree1 : tICRLLang.Congruence (FreeTenseICRL (ULift.{u} (Fin 1) × Fin 2)) :=
   Congruence.principal
     (FreeTenseICRL.var _ (ULift.up 0, 0) * FreeTenseICRL.var _ (ULift.up 0, 1)) ⊥
 
@@ -440,7 +440,7 @@ def coneFree1TenseEquiv :
 
 /-- Congruence `θ := Cg(x₁¹ * x₁², 0) ⊔ Cg(x₂¹ * x₂², 0)` on
 `FreeTenseICRL (ULift (Fin 2) × Fin 2)`. -/
-def thetaFree2 : tICRLLang.Congruence (FreeTenseICRL (ULift.{u} (Fin 2) × Fin 2)) :=
+@[expose] def thetaFree2 : tICRLLang.Congruence (FreeTenseICRL (ULift.{u} (Fin 2) × Fin 2)) :=
   Congruence.principal
       (FreeTenseICRL.var _ (ULift.up 0, 0) * FreeTenseICRL.var _ (ULift.up 0, 1)) ⊥ ⊔
     Congruence.principal

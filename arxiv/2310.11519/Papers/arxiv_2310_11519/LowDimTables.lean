@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Farhodjon Arzikulov, Utkirbek Khakimov,
-   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v1,
+   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v4,
    https://arxiv.org/abs/2310.11519. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -32,7 +32,7 @@ open scoped NonUnitalAlgEquiv
 # Low-Dimensional Classification Tables and Jordan-Isomorphic Non-Isomorphic Pairs
 
 Complete formal verification of the two-dimensional and three-dimensional complex associative
-algebra classification tables and concrete opposite-algebra pairs from `arXiv:2310.11519v1`
+algebra classification tables and concrete opposite-algebra pairs from `arXiv:2310.11519v4`
 ("On some counterparts of Rickart $*$-algebras", by F. N. Arzikulov and U. I. Khakimov), proved
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -58,7 +58,7 @@ All concrete finite-dimensional table algebras are constructed using the canonic
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2310.11519v1`): L154–166 (Example 4),
+- `main.tex` (`arXiv:2310.11519v4`): L154–166 (Example 4),
   L480–485 (`As₄¹⁹`), L1050–1077 (Table 1), L1085–1140 (Table 2).
 - Note that `𝒜₄⁸` and `𝒜₄⁹` in `main.tex` L158–163 are cited from `[RRB]` without printed
   multiplication tables in `main.tex`.

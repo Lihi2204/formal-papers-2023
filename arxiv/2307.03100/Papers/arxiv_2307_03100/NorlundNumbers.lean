@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. S. Dowker, "Note on a numerical equality
-   regarding the eta invariant on Berger spheres", arXiv:2307.03100 (v1),
+   regarding the eta invariant on Berger spheres", arXiv:2307.03100 (v2),
    https://arxiv.org/abs/2307.03100. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Algebra.Polynomial.Taylor
 # Nörlund $D$-Numbers, Diagonal Bernoulli Expansions, and Weingart's Generating Series
 
 This module formalizes under standard Lean axioms the algebraic, combinatorial, and formal
-power-series identities underlying J. S. Dowker's `arXiv:2307.03100v1` on the Dirac
+power-series identities underlying J. S. Dowker's `arXiv:2307.03100v2` on the Dirac
 Atiyah–Patodi–Singer $\eta$-invariant of odd-dimensional Berger spheres:
 
 1. Nörlund's $D$-numbers $D_{\nu}^{(n)} = 2^{\nu} B_{\nu}^{(n)}(n / 2)$, their parity vanishing and
@@ -66,7 +66,7 @@ Atiyah–Patodi–Singer $\eta$-invariant of odd-dimensional Berger spheres:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.03100v1`):
+- `main.tex` (`arXiv:2307.03100v2`):
   - Section 2, eq. `(Wein)` (lines 2386–2389): `arsinhOverXSeries`, `arsinhSeries`,
     `weingartUnitSeries`, `coeff_weingartUnitSeries`.
   - Section 2, eq. `(hab)` and product $\Phi$ (lines 2402–2409): `risingFactPoly`,

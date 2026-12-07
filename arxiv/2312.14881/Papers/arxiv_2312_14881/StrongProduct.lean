@@ -19,7 +19,7 @@ import Papers.arxiv_2312_14881.Defs
 # Interval Coloring Impropriety of Strong Products (`arXiv:2312.14881`, Section 7)
 
 Formalizes the upper bound on the interval coloring impropriety of the strong product `G ⊠ H`
-in Section 7 of `arXiv:2312.14881v1`.
+in Section 7 of `arXiv:2312.14881v2`.
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ in Section 7 of `arXiv:2312.14881v1`.
 ## Source correspondence
 
 Formalizes Section 7, Equation `(1)` (`\label{eq:strong}`, `May_30_Interval_Coloring.tex:1290-1297`)
-of `arXiv:2312.14881v1`.
+of `arXiv:2312.14881v2`.
 
 ## Formalization Notes
 

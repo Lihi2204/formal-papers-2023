@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -44,7 +44,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 # Resolvent Surjectivity and Maximality for the Linearized KdV--KdV Delay Operator
 
 This module proves Claim 1 of Capistrano-Filho, Chentouf, Gonzalez Martinez, and
-Muñoz (`arXiv:2305.15532v1`) under standard Lean axioms: for every $\lambda > 0$, $0 < \tau_t$, and
+Muñoz (`arXiv:2305.15532v3`) under standard Lean axioms: for every $\lambda > 0$, $0 < \tau_t$, and
 $\dot\tau_t \le d$ under `IsFeedbackGain α β d`, $\lambda I - A(t) : D(A(t)) \to H$ is surjective.
 We establish spatial cubic integration by parts, dissipativity and injectivity of
 $\lambda I - \hat{A}$, surjectivity of $\lambda I - \hat{A}$ via 6D matrix-exponential variation of
@@ -65,7 +65,7 @@ parameters, and explicit $H^1(0, 1)$ transport resolvent formulas with quadratic
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   * Claim 1 (Eq. (2.6)): `surjective_sub_kdvDelayOp`.
   * Transport resolvent $z(\rho)$, $g_0(t)$, $g_h(t)$ (Section 2.1): `delayResolventGain`,
     `delayResolventForcing`, `delayResolventGain_pos`, `delayResolventGain_lt_one`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alaeddine Zahir, Khalide Jbilou, Ahmed
    Ratnani, "A low-rank non-convex norm method for multiview graph clustering", arXiv:2312.11157
-   (v1), https://arxiv.org/abs/2312.11157. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2312.11157. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 Formalization of the alternating optimization subproblems, closed-form proximal/water-filling
 updates, Picard Stiefel linearization, and consensus graph Laplacian spectral characterizations
 from Section 4.4 and Theorem 4.1 of Alaeddine Zahir, Khalide Jbilou, and Ahmed Ratnani,
-*"A low-rank non-convex norm method for multiview graph clustering"* (`arXiv:2312.11157v1`).
+*"A low-rank non-convex norm method for multiview graph clustering"* (`arXiv:2312.11157v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ from Section 4.4 and Theorem 4.1 of Alaeddine Zahir, Khalide Jbilou, and Ahmed R
 ## Source correspondence
 
 Corresponds to Section 4.4 (`\subsection{Solution}`) and Theorem 4.1 of
-`Main.tex` (`arXiv:2312.11157v1`):
+`Main.tex` (`arXiv:2312.11157v2`):
 
 - Step 1 (Eqs. (8)–(10)): `firstStepRowObjective`,
   `firstStep_closedForm_optimal`, `firstStep_knn_closedForm`, `knnMeanRegularization`.
@@ -66,7 +66,7 @@ Corresponds to Section 4.4 (`\subsection{Solution}`) and Theorem 4.1 of
 ## Formalization Notes
 
 - In Eq. (`\label{eq: CGL_step1}`, line 116) and Eq. (`\label{step_3}`, line 261) of `Main.tex`
-  (`arXiv:2312.11157v1`), both objectives print a linear penalty $+\gamma s_{ij}$ on the
+  (`arXiv:2312.11157v2`), both objectives print a linear penalty $+\gamma s_{ij}$ on the
   probability simplex $\sum_j s_{ij} = 1$ (and Eq. also omits the outer sum
   $\sum_{i=1}^n$ and writes $S_{ij}^{(v)}$ in place of $s_{ij}$), whereas Section 4.4 states
   the quadratic water-filling updates Eq. and Eq. corresponding to $+\gamma s_{ij}^2$, and Eq.
@@ -75,7 +75,7 @@ Corresponds to Section 4.4 (`\subsection{Solution}`) and Theorem 4.1 of
   `step3Objective` formalize the quadratic consensus objectives matching Eq. and Eq., and
   `cgmvcSubproblems_nondegenerate_witness` separates the $1 / (2 \gamma)$ and $1 / (2 V \gamma)$
   minimizers for $V = 2, n = 2, \gamma = 1$.
-- In Section 4.4 (line 258 of `Main.tex`, `arXiv:2312.11157v1`), the text asserts that
+- In Section 4.4 (line 258 of `Main.tex`, `arXiv:2312.11157v2`), the text asserts that
   $\sum_{i=1}^c \mathbf{v}_i(L_U) = 0$ is equivalent to $\mathrm{rank}(L_U) = n - c$, where
   $\mathbf{v}_i$ denotes the $i$-th smallest eigenvalue. Because the graph Laplacian $L_S$ of a
   symmetric nonnegative similarity matrix $S$ is positive semidefinite, vanishing of the $c$

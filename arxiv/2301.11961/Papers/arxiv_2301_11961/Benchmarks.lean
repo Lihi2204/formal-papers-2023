@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuming Chen, Daniel Sanz-Alonso, Rebecca
-   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961,
+   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961v1,
    https://arxiv.org/abs/2301.11961, DOI: https://doi.org/10.1088/1361-6420/acff14. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.RingTheory.Polynomial.ShiftedLegendre
+public import PaperLib.Analysis.OrthogonalPolynomials.Legendre
 public import Papers.arxiv_2301_11961.EvaluationAndObservation
 public import Papers.arxiv_2301_11961.FourierDecoder
 public import Papers.arxiv_2301_11961.WoodburyAndRegularization
@@ -26,17 +26,17 @@ Ensemble Kalman Filters* (`ROAD-EnKF.tex`):
    smoothness, complete classification of the origin and chaotic-wing equilibria
    $(\pm 6\sqrt{2}, \pm 6\sqrt{2}, 27)$, $z$-axis rotation equivariance, constant negative
    phase-space divergence $-\frac{41}{3} < 0$, the classical Legendre polynomial design matrix
-   `legendreDesignMatrix` (via `Polynomial.legendre`), `lorenz63LegendreDecoder`, failure of literal
-   output-rescaling $1$-homogeneity for `2 ≤ du` (benchmark counterexample for Erratum #2), and
-   `lorenz63TrueReducedSSM`.
-2. **Semi-discrete viscous Burgers equation (`\label{ssec:Burgers}`,
-   `\label{eq:burgers}`–`\label{eq:burgers_discretized_init}`)**: `burgersLaplacianTerm`,
+   `legendreDesignMatrix` (via `PaperLib.Polynomial.legendre`), `lorenz63LegendreDecoder`, failure
+   of literal output-rescaling $1$-homogeneity for `2 ≤ du` (benchmark counterexample for Erratum
+   #2), and `lorenz63TrueReducedSSM`.
+2. **Semi-discrete viscous Burgers equation (Subsection 5.2,
+   Eq. (5.5)–Eq. (5.7))**: `burgersLaplacianTerm`,
    `burgersAdvectionTerm`, `burgersSemiDiscreteRHS`, sinusoidal initial state `burgersSinInit` on
    `uniformSpatialGrid`, homogeneous Dirichlet boundary preservation under `eulerStep` and
    `rk4Step`, discrete summation-by-parts viscous energy dissipation, and exact Laplacian vanishing
    on affine spatial profiles.
-3. **Semi-discrete Kuramoto–Sivashinsky equation (`\label{ssec:KS}`,
-   `\label{eq:KS}`–`\label{eq:KS_discretized}`) & Source Erratum #3**: disproof of the printed
+3. **Semi-discrete Kuramoto–Sivashinsky equation (Subsection 5.3,
+   Eq. (5.8)–Eq. (5.9)) & Source Erratum #3**: disproof of the printed
    fourth-difference stencil `ksFourthDiffPrinted` on smooth linear profiles, sharp polynomial
    consistency of the repaired stencil `ksFourthDiffRepaired` up to degree $4$, Dirichlet–Neumann
    ghost-node extension `ksGhostExtend`, centered boundary-derivative vanishing, and
@@ -45,7 +45,7 @@ Ensemble Kalman Filters* (`ROAD-EnKF.tex`):
    `exists_lorenz63_fnd_partialObs_benchmark_witness` jointly instantiating Lorenz-63 RK4 latent
    dynamics, `lorenz63LegendreDecoder 6`, a smooth multi-layer `fourierNeuralDecoder`, partial
    observation `Fin 4 ↪ Fin 6`, $O(N^3)$ Woodbury EnKF updates (`dz = 3`, `N = 3 < dy = 4 < 6`),
-   Table 1 Tikhonov augmentation (`σ = 2`), and positive-denominator `reconstructionRMSE` and
+   Table 2 Tikhonov augmentation (`σ = 2`), and positive-denominator `reconstructionRMSE` and
    `forecastRMSE`.
 
 ## Main declarations
@@ -82,21 +82,21 @@ Ensemble Kalman Filters* (`ROAD-EnKF.tex`):
 ## Source correspondence
 
 Corresponds to `ROAD-EnKF.tex`:
-- Subsection 5.1 (`\label{ssec:L63}`, lines 533–578,
-  Table 1 `\label{tb:exp_network_param}`): `lorenz63VectorField`, `stdLorenz63VectorField`,
+- Subsection 5.1 (lines 533–578,
+  Table 2 hyperparameter spec): `lorenz63VectorField`, `stdLorenz63VectorField`,
   `legendreDesignMatrix`, `lorenz63CubicFeatures`, `lorenz63LegendreDecoder`,
   `lorenz63TrueReducedSSM`.
-- Subsection 5.2 (`\label{ssec:Burgers}`, lines 650–674):
+- Subsection 5.2 (lines 650–674):
   `burgersLaplacianTerm`, `burgersAdvectionTerm`, `burgersSemiDiscreteRHS`, `burgersSinInit`,
   `sum_mul_burgersLaplacianTerm_eq`, `burgers_viscous_dissipation_nonpos`.
-- Subsection 5.3 (`\label{ssec:KS}`, lines 762–785):
+- Subsection 5.3 (lines 762–785):
   `ksFourthDiffPrinted`, `ksFourthDiffRepaired`, `ksGhostExtend`, `ksSemiDiscreteRHS`.
 
 ## Formalization Notes
 
-- **Erratum #3 (Section 5.3, line 775, `\label{eq:KS_discretized}` — typographic duplicate index in
+- **Erratum #3 (Section 5.3, line 775, Eq. (5.9) — typographic duplicate index in
   fourth-derivative stencil)**:
-  1. *Location*: Subsection 5.3, equation `\label{eq:KS_discretized}`, line 775
+  1. *Location*: Subsection 5.3, Eq. (5.9), line 775
      prints the fourth-derivative term as
      $-\nu \frac{u^{(i-2)} - 4 u^{(i-1)} + 6 u^{(i)} - 4 u^{(i+2)} + u^{(i+2)}}{\Delta x^4}$,
      repeating $u^{(i+2)}$ instead of $-4 u^{(i+1)} + u^{(i+2)}$.
@@ -118,51 +118,26 @@ Corresponds to `ROAD-EnKF.tex`:
   (`2 ≤ du`) violates literal output rescaling $\frac{1}{2} D(2 z) = D(z)$ at $z = (40, 0, 0)^\top$.
 -/
 
-@[expose] public section
+public section
 
 open Matrix MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped ENNReal Matrix RealInnerProductSpace
 
-namespace Polynomial
+namespace Papers.arxiv_2301_11961
 
-/-- Classical Legendre polynomial $P_n \in \mathbb{Q}[X]$ obtained from
-`Polynomial.shiftedLegendre` via the affine change of variable $x \mapsto (1 - x) / 2$. -/
-noncomputable def legendre (n : ℕ) : Polynomial ℚ :=
-  ((shiftedLegendre n).map (algebraMap ℤ ℚ)).comp (C (1 / 2 : ℚ) * (1 - X))
+/-- Classical Legendre polynomial $P_n \in \mathbb{Q}[X]$, recalled from
+`PaperLib.Polynomial.legendre`. -/
+noncomputable abbrev legendre : ℕ → _root_.Polynomial ℚ := PaperLib.Polynomial.legendre
 
 /-- Evaluation of the classical Legendre polynomial $P_n$ at $1$ equals $1$. -/
 theorem aeval_one_legendre {R : Type*} [CommRing R] [Algebra ℚ R] (n : ℕ) :
-    aeval (1 : R) (legendre n) = 1 := by
-  simp only [legendre, aeval_comp, aeval_map_algebraMap, map_mul, aeval_C, map_sub, map_one,
-    aeval_X, sub_self, mul_zero]
-  rw [shiftedLegendre, map_sum, Finset.sum_eq_single 0]
-  · simp
-  · intro k _ hk
-    simp [zero_pow hk]
-  · simp
+    _root_.Polynomial.aeval (1 : R) (legendre n) = 1 :=
+  PaperLib.Polynomial.aeval_one_legendre n
 
 /-- Evaluation of the classical Legendre polynomial $P_n$ at $-1$ equals $(-1)^n$. -/
 theorem aeval_neg_one_legendre {R : Type*} [CommRing R] [Algebra ℚ R] (n : ℕ) :
-    aeval (-1 : R) (legendre n) = (-1 : R) ^ n := by
-  have hhalf : (algebraMap ℚ R) (1 / 2 : ℚ) * (1 - (-1 : R)) = 1 := by
-    have h2 : (algebraMap ℚ R) (2 : ℚ) = (2 : R) := map_ofNat (algebraMap ℚ R) 2
-    have h12 : (algebraMap ℚ R) (1 / 2 : ℚ) * (2 : R) = 1 := by
-      rw [← h2, ← map_mul, one_div_mul_cancel two_ne_zero, map_one]
-    simpa [sub_neg_eq_add, one_add_one_eq_two] using h12
-  simp only [legendre, aeval_comp, aeval_map_algebraMap, map_mul, aeval_C, map_sub, map_one,
-    aeval_X, hhalf]
-  rw [shiftedLegendre_eval_symm n (1 : R), sub_self]
-  have h0 : aeval (0 : R) (shiftedLegendre n) = 1 := by
-    rw [shiftedLegendre, map_sum, Finset.sum_eq_single 0]
-    · simp
-    · intro k _ hk
-      simp [zero_pow hk]
-    · simp
-  rw [h0, mul_one]
-
-end Polynomial
-
-namespace Papers.arxiv_2301_11961
+    _root_.Polynomial.aeval (-1 : R) (legendre n) = (-1 : R) ^ n :=
+  PaperLib.Polynomial.aeval_neg_one_legendre n
 
 /-! ### 3. Section 5.1: Embedded Chaotic Lorenz-63 and Legendre Cubic Decoder -/
 
@@ -177,19 +152,20 @@ noncomputable def lorenz63VectorField (σ ρ β : ℝ)
     z.ofLp 0 * (ρ - z.ofLp 2) - z.ofLp 1, z.ofLp 0 * z.ofLp 1 - β * z.ofLp 2]
 lemma lorenz63VectorField_def (σ ρ β : ℝ) (z : EuclideanSpace ℝ (Fin 3)) :
     lorenz63VectorField σ ρ β z = WithLp.toLp 2 ![σ * (z.ofLp 1 - z.ofLp 0),
-      z.ofLp 0 * (ρ - z.ofLp 2) - z.ofLp 1, z.ofLp 0 * z.ofLp 1 - β * z.ofLp 2] := rfl
+      z.ofLp 0 * (ρ - z.ofLp 2) - z.ofLp 1, z.ofLp 0 * z.ofLp 1 - β * z.ofLp 2] := by rfl
 @[simp, grind =] lemma lorenz63VectorField_zero_coord (σ ρ β : ℝ) (z : EuclideanSpace ℝ (Fin 3)) :
-    (lorenz63VectorField σ ρ β z).ofLp 0 = σ * (z.ofLp 1 - z.ofLp 0) := rfl
+    (lorenz63VectorField σ ρ β z).ofLp 0 = σ * (z.ofLp 1 - z.ofLp 0) := by rfl
 @[simp, grind =] lemma lorenz63VectorField_one_coord (σ ρ β : ℝ) (z : EuclideanSpace ℝ (Fin 3)) :
-    (lorenz63VectorField σ ρ β z).ofLp 1 = z.ofLp 0 * (ρ - z.ofLp 2) - z.ofLp 1 := rfl
+    (lorenz63VectorField σ ρ β z).ofLp 1 = z.ofLp 0 * (ρ - z.ofLp 2) - z.ofLp 1 := by rfl
 @[simp, grind =] lemma lorenz63VectorField_two_coord (σ ρ β : ℝ) (z : EuclideanSpace ℝ (Fin 3)) :
-    (lorenz63VectorField σ ρ β z).ofLp 2 = z.ofLp 0 * z.ofLp 1 - β * z.ofLp 2 := rfl
+    (lorenz63VectorField σ ρ β z).ofLp 2 = z.ofLp 0 * z.ofLp 1 - β * z.ofLp 2 := by rfl
 
 /-- Standard chaotic Lorenz-63 vector field with $(\sigma, \rho, \beta) = (10, 28, 8/3)$
 (`ROAD-EnKF.tex`, lines 538–542). -/
 noncomputable def stdLorenz63VectorField : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
   lorenz63VectorField 10 28 (8 / 3)
-lemma stdLorenz63VectorField_def : stdLorenz63VectorField = lorenz63VectorField 10 28 (8 / 3) := rfl
+lemma stdLorenz63VectorField_def : stdLorenz63VectorField = lorenz63VectorField 10 28 (8 / 3) :=
+  by rfl
 
 /-- $C^\infty$ smoothness of `lorenz63VectorField σ ρ β` on `EuclideanSpace ℝ (Fin 3)`. -/
 theorem contDiff_lorenz63VectorField (σ ρ β : ℝ) : ContDiff ℝ ⊤ (lorenz63VectorField σ ρ β) := by
@@ -220,14 +196,14 @@ theorem differentiable_stdLorenz63VectorField : Differentiable ℝ stdLorenz63Ve
 noncomputable def stdLorenz63WingPlus : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![6 * Real.sqrt 2, 6 * Real.sqrt 2, 27]
 lemma stdLorenz63WingPlus_def :
-    stdLorenz63WingPlus = WithLp.toLp 2 ![6 * Real.sqrt 2, 6 * Real.sqrt 2, 27] := rfl
+    stdLorenz63WingPlus = WithLp.toLp 2 ![6 * Real.sqrt 2, 6 * Real.sqrt 2, 27] := by rfl
 
 /-- Negative chaotic-wing equilibrium $c_- = (-6\sqrt{2},\, -6\sqrt{2},\, 27)$ of
 `stdLorenz63VectorField`. -/
 noncomputable def stdLorenz63WingMinus : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![-6 * Real.sqrt 2, -6 * Real.sqrt 2, 27]
 lemma stdLorenz63WingMinus_def :
-    stdLorenz63WingMinus = WithLp.toLp 2 ![-6 * Real.sqrt 2, -6 * Real.sqrt 2, 27] := rfl
+    stdLorenz63WingMinus = WithLp.toLp 2 ![-6 * Real.sqrt 2, -6 * Real.sqrt 2, 27] := by rfl
 
 /-- The origin is an equilibrium point of `lorenz63VectorField σ ρ β` for all parameters. -/
 @[simp, grind =] theorem lorenz63VectorField_zero (σ ρ β : ℝ) :
@@ -276,7 +252,7 @@ theorem stdLorenz63VectorField_eq_zero_iff (z : EuclideanSpace ℝ (Fin 3)) :
 noncomputable def lorenz63ZSymmetry (z : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![-z.ofLp 0, -z.ofLp 1, z.ofLp 2]
 lemma lorenz63ZSymmetry_def (z : EuclideanSpace ℝ (Fin 3)) :
-    lorenz63ZSymmetry z = WithLp.toLp 2 ![-z.ofLp 0, -z.ofLp 1, z.ofLp 2] := rfl
+    lorenz63ZSymmetry z = WithLp.toLp 2 ![-z.ofLp 0, -z.ofLp 1, z.ofLp 2] := by rfl
 @[simp, grind =] theorem lorenz63ZSymmetry_involutive (z : EuclideanSpace ℝ (Fin 3)) :
     lorenz63ZSymmetry (lorenz63ZSymmetry z) = z := by
   ext i; fin_cases i <;> simp [lorenz63ZSymmetry_def]
@@ -301,7 +277,8 @@ noncomputable def euclideanDivergence {d : ℕ}
 lemma euclideanDivergence_def {d : ℕ} (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (z : EuclideanSpace ℝ (Fin d)) :
     euclideanDivergence F z =
-      ∑ i : Fin d, deriv (fun s : ℝ ↦ (F (z + s • EuclideanSpace.single i (1 : ℝ))).ofLp i) 0 := rfl
+      ∑ i : Fin d, deriv (fun s : ℝ ↦ (F (z + s • EuclideanSpace.single i (1 : ℝ))).ofLp i) 0 :=
+  by rfl
 
 /-- **Constant phase-space divergence of Lorenz-63**: $\nabla \cdot g(z) = -(\sigma + 1 + \beta)$ at
 every point $z \in \mathbb{R}^3$. -/
@@ -345,7 +322,7 @@ Legendre polynomials over `du` points (`ROAD-EnKF.tex`, Section 5.1, line 545). 
 noncomputable def legendreGridNode (du : ℕ) (i : Fin du) : ℝ :=
   -1 + 2 * (i.val : ℝ) / ((du : ℝ) - 1)
 lemma legendreGridNode_def (du : ℕ) (i : Fin du) :
-    legendreGridNode du i = -1 + 2 * (i.val : ℝ) / ((du : ℝ) - 1) := rfl
+    legendreGridNode du i = -1 + 2 * (i.val : ℝ) / ((du : ℝ) - 1) := by rfl
 @[simp, grind =] theorem legendreGridNode_zero {du : ℕ} (hdu : 0 < du) :
     legendreGridNode du ⟨0, hdu⟩ = -1 := by simp [legendreGridNode_def]
 
@@ -374,37 +351,41 @@ theorem legendreGridNode_mem_Icc {du : ℕ} (hdu : 2 ≤ du) (i : Fin du) :
   linarith
 
 /-- Classical Legendre polynomial design matrix $D \in \mathbb{R}^{d_u \times 6}$ whose $(i, j)$
-entry evaluates `Polynomial.legendre j.val` at `legendreGridNode du i`. -/
+entry evaluates `PaperLib.Polynomial.legendre j.val` at `legendreGridNode du i`. -/
 noncomputable def legendreDesignMatrix (du : ℕ) : Matrix (Fin du) (Fin 6) ℝ :=
-  Matrix.of fun i j ↦ Polynomial.aeval (legendreGridNode du i) (Polynomial.legendre j.val)
+  Matrix.of fun i j ↦
+    _root_.Polynomial.aeval (legendreGridNode du i) (PaperLib.Polynomial.legendre j.val)
 lemma legendreDesignMatrix_def (du : ℕ) :
     legendreDesignMatrix du =
-      Matrix.of fun i j ↦ Polynomial.aeval (legendreGridNode du i) (Polynomial.legendre j.val) :=
-  rfl
+      Matrix.of fun i j ↦
+        _root_.Polynomial.aeval (legendreGridNode du i) (PaperLib.Polynomial.legendre j.val) :=
+  by rfl
 @[simp, grind =] lemma legendreDesignMatrix_apply (du : ℕ) (i : Fin du) (j : Fin 6) :
     legendreDesignMatrix du i j =
-      Polynomial.aeval (legendreGridNode du i) (Polynomial.legendre j.val) := rfl
+      _root_.Polynomial.aeval (legendreGridNode du i) (PaperLib.Polynomial.legendre j.val) := by rfl
 
 /-- At the left endpoint `i = 0`, `legendreDesignMatrix du` evaluates to $(-1)^j$. -/
 theorem legendreDesignMatrix_zero_row {du : ℕ} (hdu : 0 < du) (j : Fin 6) :
     legendreDesignMatrix du ⟨0, hdu⟩ j = (-1 : ℝ) ^ j.val := by
-  rw [legendreDesignMatrix_apply, legendreGridNode_zero, Polynomial.aeval_neg_one_legendre]
+  rw [legendreDesignMatrix_apply, legendreGridNode_zero,
+    PaperLib.Polynomial.aeval_neg_one_legendre]
 
 /-- At the right endpoint `i = du - 1` (`2 ≤ du`), every entry of `legendreDesignMatrix du` equals
-`1` via `Polynomial.aeval_one_legendre`. -/
+`1` via `PaperLib.Polynomial.aeval_one_legendre`. -/
 theorem legendreDesignMatrix_last_row {du : ℕ} (hdu : 2 ≤ du) (j : Fin 6) :
     legendreDesignMatrix du ⟨du - 1, by omega⟩ j = 1 := by
-  rw [legendreDesignMatrix_apply, legendreGridNode_last hdu, Polynomial.aeval_one_legendre]
+  rw [legendreDesignMatrix_apply, legendreGridNode_last hdu,
+    PaperLib.Polynomial.aeval_one_legendre]
 
 /-- Six-dimensional linear-and-cubic feature lift
 $[z_0/40,\, z_1/40,\, z_2/40,\, (z_0/40)^3,\, (z_1/40)^3,\, (z_2/40)^3]^\top$ in
-`\label{eq:l63_dec}`. -/
+Eq. (5.4). -/
 noncomputable def lorenz63CubicFeatures (z : EuclideanSpace ℝ (Fin 3)) : Fin 6 → ℝ :=
   ![z.ofLp 0 / 40, z.ofLp 1 / 40, z.ofLp 2 / 40,
     (z.ofLp 0 / 40) ^ 3, (z.ofLp 1 / 40) ^ 3, (z.ofLp 2 / 40) ^ 3]
 lemma lorenz63CubicFeatures_def (z : EuclideanSpace ℝ (Fin 3)) :
     lorenz63CubicFeatures z = ![z.ofLp 0 / 40, z.ofLp 1 / 40, z.ofLp 2 / 40,
-      (z.ofLp 0 / 40) ^ 3, (z.ofLp 1 / 40) ^ 3, (z.ofLp 2 / 40) ^ 3] := rfl
+      (z.ofLp 0 / 40) ^ 3, (z.ofLp 1 / 40) ^ 3, (z.ofLp 2 / 40) ^ 3] := by rfl
 @[simp, grind =] theorem lorenz63CubicFeatures_zero : lorenz63CubicFeatures 0 = 0 := by
   ext j; fin_cases j <;> simp [lorenz63CubicFeatures_def]
 
@@ -415,13 +396,13 @@ theorem lorenz63CubicFeatures_neg (z : EuclideanSpace ℝ (Fin 3)) :
 
 /-- Embedded Lorenz-63 true Legendre cubic decoder $\mathcal{D}_{\mathrm{true}} :
 \mathbb{R}^3 \to \mathbb{R}^{d_u}$ mapping `z` to `D * lorenz63CubicFeatures z`
-(`\label{eq:l63_dec}`, lines 546–556). -/
+(Eq. (5.4), lines 546–556). -/
 noncomputable def lorenz63LegendreDecoder (du : ℕ)
     (z : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin du) :=
   (legendreDesignMatrix du).toEuclideanLin (WithLp.toLp 2 (lorenz63CubicFeatures z))
 lemma lorenz63LegendreDecoder_def (du : ℕ) (z : EuclideanSpace ℝ (Fin 3)) :
     lorenz63LegendreDecoder du z =
-      (legendreDesignMatrix du).toEuclideanLin (WithLp.toLp 2 (lorenz63CubicFeatures z)) := rfl
+      (legendreDesignMatrix du).toEuclideanLin (WithLp.toLp 2 (lorenz63CubicFeatures z)) := by rfl
 @[simp, grind =] lemma lorenz63LegendreDecoder_apply (du : ℕ) (z : EuclideanSpace ℝ (Fin 3))
     (i : Fin du) :
     (lorenz63LegendreDecoder du z).ofLp i =
@@ -499,7 +480,7 @@ lemma lorenz63TrueReducedSSM_def (du dy : ℕ)
     lorenz63TrueReducedSSM du dy G H =
       { G := G, S := 0, D := lorenz63LegendreDecoder du, H := H,
         R := fun _ ↦ (1 / 100 : ℝ) • (1 : Matrix (Fin dy) (Fin dy) ℝ),
-        initLaw := multivariateGaussian 0 ((4 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) } := rfl
+        initLaw := multivariateGaussian 0 ((4 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) } := by rfl
 
 /-- Observation noise covariance $R_t = 0.01 I_{d_y}$ of `lorenz63TrueReducedSSM` is positive
 definite at every time step `t`. -/
@@ -534,7 +515,7 @@ lemma burgersLaplacianTerm_def (Δx : ℝ) (M : ℕ) (u : EuclideanSpace ℝ (Fi
     burgersLaplacianTerm Δx M u i =
       if h : 0 < i.val ∧ i.val + 1 < M then
         (u.ofLp ⟨i.val + 1, h.2⟩ - 2 * u.ofLp i + u.ofLp ⟨i.val - 1, by omega⟩) / (Δx ^ 2)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Interior conservative centered advection term
 $-\frac{(u^{(i+1)})^2 - (u^{(i-1)})^2}{4 \Delta x}$ on `Fin M` (`0` at boundary nodes). -/
@@ -547,23 +528,23 @@ lemma burgersAdvectionTerm_def (Δx : ℝ) (M : ℕ) (u : EuclideanSpace ℝ (Fi
     burgersAdvectionTerm Δx M u i =
       if h : 0 < i.val ∧ i.val + 1 < M then
         -((u.ofLp ⟨i.val + 1, h.2⟩ ^ 2 - u.ofLp ⟨i.val - 1, by omega⟩ ^ 2) / (4 * Δx))
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Semi-discrete ODE vector field for the 1D viscous Burgers equation with homogeneous Dirichlet
-boundary conditions (`\label{eq:burgers_discretized}`, lines 660–666). -/
+boundary conditions (Eq. (5.6), lines 660–666). -/
 noncomputable def burgersSemiDiscreteRHS (ν Δx : ℝ) (M : ℕ)
     (u : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
   WithLp.toLp 2 fun i : Fin M ↦ burgersAdvectionTerm Δx M u i + ν * burgersLaplacianTerm Δx M u i
 lemma burgersSemiDiscreteRHS_def (ν Δx : ℝ) (M : ℕ) (u : EuclideanSpace ℝ (Fin M)) :
     burgersSemiDiscreteRHS ν Δx M u = WithLp.toLp 2 fun i : Fin M ↦
-      burgersAdvectionTerm Δx M u i + ν * burgersLaplacianTerm Δx M u i := rfl
+      burgersAdvectionTerm Δx M u i + ν * burgersLaplacianTerm Δx M u i := by rfl
 @[simp, grind =] lemma burgersSemiDiscreteRHS_apply (ν Δx : ℝ) (M : ℕ)
     (u : EuclideanSpace ℝ (Fin M)) (i : Fin M) :
     (burgersSemiDiscreteRHS ν Δx M u).ofLp i =
-      burgersAdvectionTerm Δx M u i + ν * burgersLaplacianTerm Δx M u i := rfl
+      burgersAdvectionTerm Δx M u i + ν * burgersLaplacianTerm Δx M u i := by rfl
 
 /-- Explicit interior stencil evaluation of `burgersSemiDiscreteRHS` matching
-`\label{eq:burgers_discretized}` for `0 < i.val` and `i.val + 1 < M`. -/
+Eq. (5.6) for `0 < i.val` and `i.val + 1 < M`. -/
 theorem burgersSemiDiscreteRHS_interior (ν Δx : ℝ) {M : ℕ} (u : EuclideanSpace ℝ (Fin M))
     (i : Fin M) (hi0 : 0 < i.val) (hiM : i.val + 1 < M) :
     (burgersSemiDiscreteRHS ν Δx M u).ofLp i =
@@ -617,15 +598,16 @@ theorem burgersSemiDiscreteRHS_dirichlet_preserved (ν Δx h : ℝ) {M : ℕ} (h
       (rk4Step_coord_eq_of_rhs_zero hl h u).trans huM⟩⟩
 
 /-- Sinusoidal initial state $u_0^{(i)} = U \sin(2 \pi x_i / \mathsf{L})$ evaluated on
-`uniformSpatialGrid L M` (`\label{eq:burgers_discretized_init}`, line 671). -/
+`uniformSpatialGrid L M` (Eq. (5.7), line 671). -/
 noncomputable def burgersSinInit (U L : ℝ) (M : ℕ) : EuclideanSpace ℝ (Fin M) :=
   WithLp.toLp 2 fun i : Fin M ↦ U * Real.sin (2 * Real.pi * uniformSpatialGrid L M i / L)
 lemma burgersSinInit_def (U L : ℝ) (M : ℕ) :
     burgersSinInit U L M =
-      WithLp.toLp 2 fun i : Fin M ↦ U * Real.sin (2 * Real.pi * uniformSpatialGrid L M i / L) := rfl
+      WithLp.toLp 2 fun i : Fin M ↦ U * Real.sin (2 * Real.pi * uniformSpatialGrid L M i / L) :=
+  by rfl
 @[simp, grind =] lemma burgersSinInit_apply (U L : ℝ) (M : ℕ) (i : Fin M) :
     (burgersSinInit U L M).ofLp i =
-      U * Real.sin (2 * Real.pi * uniformSpatialGrid L M i / L) := rfl
+      U * Real.sin (2 * Real.pi * uniformSpatialGrid L M i / L) := by rfl
 
 /-- `burgersSinInit U L M` satisfies homogeneous Dirichlet boundary conditions at both endpoints
 `0` and `M - 1` whenever `2 ≤ M` and `L ≠ 0`. -/
@@ -729,28 +711,28 @@ end SemiDiscreteBurgers
 
 section SemiDiscreteKuramotoSivashinsky
 
-/-- Literal printed fourth-derivative finite-difference stencil in `\label{eq:KS_discretized}`
+/-- Literal printed fourth-derivative finite-difference stencil in Eq. (5.9)
 (`ROAD-EnKF.tex`, line 775), containing the duplicate index $-4 u^{(i+2)} + u^{(i+2)}$. -/
 noncomputable def ksFourthDiffPrinted (Δx : ℝ) (u : ℤ → ℝ) (i : ℤ) : ℝ :=
   (u (i - 2) - 4 * u (i - 1) + 6 * u i - 4 * u (i + 2) + u (i + 2)) / (Δx ^ 4)
 lemma ksFourthDiffPrinted_def (Δx : ℝ) (u : ℤ → ℝ) (i : ℤ) :
     ksFourthDiffPrinted Δx u i =
-      (u (i - 2) - 4 * u (i - 1) + 6 * u i - 4 * u (i + 2) + u (i + 2)) / (Δx ^ 4) := rfl
+      (u (i - 2) - 4 * u (i - 1) + 6 * u i - 4 * u (i + 2) + u (i + 2)) / (Δx ^ 4) := by rfl
 @[simp, grind =] lemma ksFourthDiffPrinted_apply (Δx : ℝ) (u : ℤ → ℝ) (i : ℤ) :
     ksFourthDiffPrinted Δx u i =
-      (u (i - 2) - 4 * u (i - 1) + 6 * u i - 4 * u (i + 2) + u (i + 2)) / (Δx ^ 4) := rfl
+      (u (i - 2) - 4 * u (i - 1) + 6 * u i - 4 * u (i + 2) + u (i + 2)) / (Δx ^ 4) := by rfl
 
 /-- Repaired second-order centered fourth-derivative finite-difference stencil
 $\frac{u^{(i-2)} - 4 u^{(i-1)} + 6 u^{(i)} - 4 u^{(i+1)} + u^{(i+2)}}{\Delta x^4}$ repairing line
-775 of `\label{eq:KS_discretized}`. -/
+775 of Eq. (5.9). -/
 noncomputable def ksFourthDiffRepaired (Δx : ℝ) (u : ℤ → ℝ) (i : ℤ) : ℝ :=
   (u (i - 2) - 4 * u (i - 1) + 6 * u i - 4 * u (i + 1) + u (i + 2)) / (Δx ^ 4)
 lemma ksFourthDiffRepaired_def (Δx : ℝ) (u : ℤ → ℝ) (i : ℤ) :
     ksFourthDiffRepaired Δx u i =
-      (u (i - 2) - 4 * u (i - 1) + 6 * u i - 4 * u (i + 1) + u (i + 2)) / (Δx ^ 4) := rfl
+      (u (i - 2) - 4 * u (i - 1) + 6 * u i - 4 * u (i + 1) + u (i + 2)) / (Δx ^ 4) := by rfl
 @[simp, grind =] lemma ksFourthDiffRepaired_apply (Δx : ℝ) (u : ℤ → ℝ) (i : ℤ) :
     ksFourthDiffRepaired Δx u i =
-      (u (i - 2) - 4 * u (i - 1) + 6 * u i - 4 * u (i + 1) + u (i + 2)) / (Δx ^ 4) := rfl
+      (u (i - 2) - 4 * u (i - 1) + 6 * u i - 4 * u (i + 1) + u (i + 2)) / (Δx ^ 4) := by rfl
 
 /-- **Erratum #3 inconsistency formula**: on the smooth linear function $u(k) = a + b k \Delta x$
 (whose true fourth derivative $\partial_x^4(a + b x)$ is identically $0$), `ksFourthDiffPrinted`
@@ -801,7 +783,7 @@ theorem ksFourthDiffRepaired_cubic_eq_zero (Δx x₀ c₀ c₁ c₂ c₃ : ℝ) 
   · simpa [x] using ksFourthDiffRepaired_quartic_eq hΔx x₀ c₀ c₁ c₂ c₃ 0 i
 
 /-- Dirichlet–Neumann ghost-node extension `ℤ → ℝ` of a state `u : EuclideanSpace ℝ (Fin du)`
-implementing lines 777–778 of `\label{eq:KS_discretized}` in 0-based indexing:
+implementing lines 777–778 of Eq. (5.9) in 0-based indexing:
 - Dirichlet boundaries `u_ext 0 = 0` and `u_ext (du - 1) = 0`,
 - interior nodes `u_ext n = u n` for `0 < n < du - 1`,
 - Neumann ghost reflections `u_ext (-1) = u 1` and `u_ext du = u (du - 2)` (for `3 ≤ du`, and `0`
@@ -820,7 +802,7 @@ lemma ksGhostExtend_def {du : ℕ} (u : EuclideanSpace ℝ (Fin du)) :
         else if h2 : n = du ∧ 3 ≤ du then u.ofLp ⟨du - 2, by omega⟩
         else 0
       | Int.negSucc 0 => if h : 3 ≤ du then u.ofLp ⟨1, by omega⟩ else 0
-      | Int.negSucc (_ + 1) => 0 := rfl
+      | Int.negSucc (_ + 1) => 0 := by rfl
 
 @[simp, grind =] theorem ksGhostExtend_zero {du : ℕ} (u : EuclideanSpace ℝ (Fin du)) :
     ksGhostExtend u 0 = 0 := by
@@ -860,8 +842,8 @@ theorem ksGhostExtend_du {du : ℕ} (hdu : 3 ≤ du) (u : EuclideanSpace ℝ (Fi
       u.ofLp ⟨du - 2, by omega⟩
   split_ifs <;> first | rfl | omega
 
-/-- **Neumann centered first-difference vanishing at both boundaries** (`\label{eq:KS}`, line 768
-and `\label{eq:KS_discretized}`, line 778): for `2 ≤ du`, the centered first differences of
+/-- **Neumann centered first-difference vanishing at both boundaries** (Eq. (5.8), line 768
+and Eq. (5.9), line 778): for `2 ≤ du`, the centered first differences of
 `ksGhostExtend u` across `k = 0` and `k = du - 1` vanish identically. -/
 theorem ksGhostExtend_neumann_centered_diff_zero {du : ℕ} (hdu : 2 ≤ du) (Δx : ℝ)
     (u : EuclideanSpace ℝ (Fin du)) :
@@ -886,7 +868,7 @@ theorem ksGhostExtend_neumann_centered_diff_zero {du : ℕ} (hdu : 2 ≤ du) (Δ
   rw [hleft, sub_self, zero_div, hright, sub_self, zero_div]; exact ⟨rfl, rfl⟩
 
 /-- Repaired semi-discrete ODE vector field for the 1D Kuramoto–Sivashinsky equation with
-homogeneous Dirichlet and Neumann boundary conditions (`\label{eq:KS_discretized}`, lines 773–780,
+homogeneous Dirichlet and Neumann boundary conditions (Eq. (5.9), lines 773–780,
 using `ksFourthDiffRepaired` and `ksGhostExtend`). -/
 noncomputable def ksSemiDiscreteRHS (ν Δx : ℝ) (du : ℕ)
     (u : EuclideanSpace ℝ (Fin du)) : EuclideanSpace ℝ (Fin du) :=
@@ -905,7 +887,7 @@ lemma ksSemiDiscreteRHS_def (ν Δx : ℝ) (du : ℕ) (u : EuclideanSpace ℝ (F
           -ν * ksFourthDiffRepaired Δx uExt (i.val : ℤ) -
             (uExt ((i.val : ℤ) + 1) - 2 * uExt (i.val : ℤ) + uExt ((i.val : ℤ) - 1)) / (Δx ^ 2) -
             ((uExt ((i.val : ℤ) + 1)) ^ 2 - (uExt ((i.val : ℤ) - 1)) ^ 2) / (4 * Δx)
-        else 0 := rfl
+        else 0 := by rfl
 
 @[simp, grind =] theorem ksSemiDiscreteRHS_zero (ν Δx : ℝ) {du : ℕ} (hdu : 0 < du)
     (u : EuclideanSpace ℝ (Fin du)) :
@@ -949,6 +931,14 @@ private lemma differentiable_rk4Step {E : Type*} [NormedAddCommGroup E] [NormedS
   have hk4 : DifferentiableAt ℝ
       (fun v ↦ f (v + h • f (v + (h / 2) • f (v + (h / 2) • f v)))) u :=
     (hf _).comp u (differentiableAt_id.add (hk3.const_smul h))
+  have hrk : rk4Step f h = fun v ↦
+      let k₁ := f v
+      let k₂ := f (v + (h / 2) • k₁)
+      let k₃ := f (v + (h / 2) • k₂)
+      let k₄ := f (v + h • k₃)
+      v + (h / 6) • (k₁ + (2 : ℝ) • k₂ + (2 : ℝ) • k₃ + k₄) := by
+    ext v; exact rk4Step_def f h v
+  rw [hrk]
   exact differentiableAt_id.add
     ((((hk1.add (hk2.const_smul 2)).add (hk3.const_smul 2)).add hk4).const_smul (h / 6))
 
@@ -978,7 +968,8 @@ private lemma exists_benchmark_fnd_params :
     · exact isWeightConjugateSymmetric_extendHalfSpectrum
         (Whalf := fun i _ _ ↦ if i.val = 0 then (1 : ℂ) else 0)
         (fun i _ ↦ by split_ifs <;> simp) (fun _ i _ ↦ by split_ifs <;> simp)
-    · change IsWeightConjugateSymmetric layer1.specWeight; intro _ _ _; simp [layer1]
+    · change IsWeightConjugateSymmetric layer1.specWeight
+      rw [isWeightConjugateSymmetric_def]; intro _ _ _; simp [layer1]
   have heps : ∀ l : Fin 2, 0 < (fndParams.layers l).normEps := fun l ↦ by
     fin_cases l <;> exact zero_lt_one
   refine ⟨fndParams, hsym, differentiable_fourierNeuralDecoder differentiable_id heps, fun heq ↦ ?_⟩
@@ -996,9 +987,14 @@ private lemma exists_benchmark_fnd_params :
         oneByOneConv_apply, layer0]
     have hl1 : fourierLayer id layer1 0 = 0 := by
       ext i x; simp [fourierLayer_apply, channelLayerNorm_apply, channelMean_apply, layer1]
-    change channelTwoLayerMLP id readout
-      (fourierLayer id layer1 (fourierLayer id layer0 (latentToInitialChannel 6 W0 0 0))) 0 = 0
-    rw [hz1_lift, hl0, hl1]; simp [channelTwoLayerMLP_apply, readout, Matrix.mulVec, dotProduct]
+    have hstack :
+        fourierLayerStack id fndParams.layers (latentToInitialChannel 6 fndParams.liftWeight
+          fndParams.liftBias 0) =
+          fourierLayer id layer1 (fourierLayer id layer0 (latentToInitialChannel 6 W0 0 0)) := by
+      erw [fourierLayerStack_succ, fourierLayerStack_succ, fourierLayerStack_zero]; rfl
+    rw [fourierNeuralDecoder_def, hstack, hz1_lift, hl0, hl1]
+    change (channelTwoLayerMLP id readout 0).ofLp 0 = 0
+    simp [channelTwoLayerMLP_apply, readout, Matrix.mulVec, dotProduct]
   set z₂ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 0, 0]
   have hz2_spec : hermitianSpectrumFromLatent 6 W0 0 z₂ =
       fun k : Fin 6 ↦ if k.val = 0 then (6 : ℂ) else 0 := by
@@ -1049,13 +1045,18 @@ private lemma exists_benchmark_fnd_params :
         (Real.sqrt_pos.mpr (add_pos_of_nonneg_of_pos (channelVar_nonneg _ 0) zero_lt_one))
     set v2 := fourierLayer id layer1 v1
     have hv2 : 0 < v2 0 0 := hl1_pos
+    have hstack :
+        fourierLayerStack id fndParams.layers (latentToInitialChannel 6 fndParams.liftWeight
+          fndParams.liftBias z₂) = v2 := by
+      erw [fourierLayerStack_succ, fourierLayerStack_succ, fourierLayerStack_zero]; rfl
+    rw [fourierNeuralDecoder_def, hstack]
     change 0 < channelTwoLayerMLP id readout v2 0; clear_value v2
     rw [channelTwoLayerMLP_apply, Fin.sum_univ_two]
     simpa [readout, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using hv2
   linarith [hcoord, hz1_val, hz2_val_pos]
 
 /-- **Intended-domain Lorenz-63 + Fourier Neural Decoder partial-observation benchmark witness**
-(`dz = 3`, `du = 6`, `dy = 4`, `N = 3`, $d_z = N < d_y < d_u$, `h = 6`, `σ = 2` from Table 1):
+(`dz = 3`, `du = 6`, `dy = 4`, `N = 3`, $d_z = N < d_y < d_u$, `h = 6`, `σ = 2` from Table 2):
 simultaneously verifies smooth non-constant RK4 Lorenz-63 latent flow, smooth non-constant
 `lorenz63LegendreDecoder 6` and multi-layer `fourierNeuralDecoder`, row-orthonormal partial
 observation `Fin 4 ↪ Fin 6` with nontrivial unobserved kernel, positive-definite

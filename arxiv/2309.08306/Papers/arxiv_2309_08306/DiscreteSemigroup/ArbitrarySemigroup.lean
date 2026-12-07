@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -40,7 +40,7 @@ standard Lean axioms.
   - `Papers.arxiv_2309_08306.isClosed_and_isNearlyInvariant_list_prod_modelSpace_branch_iff`:
     sharp single-branch characterization when $M$ is not a nonzero $T_{\psi_0}$-invariant
     subspace.
-- **Concrete Beurling-branch counterexample**:
+- **Concrete Beurling-branch counterexamples**:
   - `Papers.arxiv_2309_08306.beurling_counterexample_not_modelSpace_hitt_branch`:
     for $\psi_1 = \psi_{1, 0}$, $\psi_2 = \psi_{1, 1/3}$ ($a_1 = 0 \neq 1/3 = a_2$), and
     $b = \psi_{1, 1/2}$, the subspace $M = \mathrm{ran}\,T_{b \circ \psi_1}$ is closed, nontrivial
@@ -48,6 +48,11 @@ standard Lean axioms.
     $m, n \in \mathbb{N}$, yet admits no representation $M = C_{\psi_1}(\mathrm{ran}\,\Phi)$ with
     $\Phi : K_\theta \to_{\mathrm{l}} H^2(\mathbb{D})$ given by multiplication on a proper model
     space $K_\theta$ ($\theta$ inner).
+  - `Papers.arxiv_2309_08306.beurlingSeqCenters` and
+    `Papers.arxiv_2309_08306.beurling_counterexample_list_prod_not_modelSpace_hitt_branch`:
+    extends the Beurling-branch counterexample to an injective infinite sequence of distinct
+    automorphisms $\{\psi_k = \psi_{1, a_k}\}_{k \in \mathbb{N}}$ ($a_0 = 0$, $a_{k+1} = 1/(k+3)$)
+    and its finitely supported operator-word semigroup (Remark 2.10).
 
 ## Source correspondence
 
@@ -64,8 +69,10 @@ standard Lean axioms.
    spaces $K_\theta$ ($\theta$ inner);
    `Papers.arxiv_2309_08306.beurling_counterexample_not_modelSpace_hitt_branch` exhibits an
    explicit closed nontrivial subspace $M = \mathrm{ran}\,T_{b \circ \psi_1}$ ($a_1 = 0 \neq 1/3 =
-   a_2$) that is nearly $\{T_{\psi_1^m \psi_2^n}^{-1}\}$-invariant yet cannot be written in the
-   proper model-space branch.
+   a_2$) for Theorems 2.8–2.9, and
+   `Papers.arxiv_2309_08306.beurling_counterexample_list_prod_not_modelSpace_hitt_branch` exhibits
+   the same subspace $M$ for the injective infinite-sequence semigroup
+   $\{\psi_{1, a_k}\}_{k \in \mathbb{N}}$ of Remark 2.10.
 -/
 
 public section
@@ -481,5 +488,115 @@ theorem beurling_counterexample_not_modelSpace_hitt_branch :
     have hnorm := norm_toeplitz_apply_eq_of_isInnerMultiplier (hψ.mul hθ) (hardyBasis 0)
     rw [horth, norm_zero, hardyBasis.orthonormal.1 0] at hnorm
     exact zero_ne_one hnorm
+
+/-- Explicit injective sequence of disc centers $a_0 = 0$, $a_{k+1} = 1 / (k + 3)$ in
+$\mathbb{D}$ for the Remark 2.10 Beurling-branch counterexample. -/
+def beurlingSeqCenters : ℕ → Metric.ball (0 : ℂ) 1
+  | 0 => ⟨0, mem_ball_self zero_lt_one⟩
+  | n + 1 => ⟨1 / ((n : ℂ) + 3), by
+      rw [mem_ball_zero_iff, norm_div, norm_one]
+      have hpos : (0 : ℝ) < (n : ℝ) + 3 := by positivity
+      have hnorm : ‖(n : ℂ) + 3‖ = (n : ℝ) + 3 := by
+        have hcast : ((n : ℂ) + 3) = (((n : ℝ) + 3 : ℝ) : ℂ) := by push_cast; rfl
+        rw [hcast, Complex.norm_real, Real.norm_of_nonneg hpos.le]
+      rw [hnorm, div_lt_one hpos]
+      linarith⟩
+
+/-- The sequence `beurlingSeqCenters` is injective, so the automorphisms
+$\psi_k = \psi_{1, a_k}$ are pairwise distinct. -/
+theorem injective_beurlingSeqCenters : Function.Injective beurlingSeqCenters := by
+  intro i j hij
+  cases i with
+  | zero =>
+      cases j with
+      | zero => rfl
+      | succ n =>
+          have hval : (0 : ℂ) = 1 / ((n : ℂ) + 3) := congrArg Subtype.val hij
+          have hne : (1 / ((n : ℂ) + 3) : ℂ) ≠ 0 := by
+            refine div_ne_zero one_ne_zero ?_
+            intro h0
+            have hcast : ((n : ℂ) + 3) = (((n : ℝ) + 3 : ℝ) : ℂ) := by push_cast; rfl
+            rw [hcast, Complex.ofReal_eq_zero] at h0
+            linarith
+          exact absurd hval.symm hne
+  | succ m =>
+      cases j with
+      | zero =>
+          have hval : (1 / ((m : ℂ) + 3) : ℂ) = 0 := congrArg Subtype.val hij
+          have hne : (1 / ((m : ℂ) + 3) : ℂ) ≠ 0 := by
+            refine div_ne_zero one_ne_zero ?_
+            intro h0
+            have hcast : ((m : ℂ) + 3) = (((m : ℝ) + 3 : ℝ) : ℂ) := by push_cast; rfl
+            rw [hcast, Complex.ofReal_eq_zero] at h0
+            linarith
+          exact absurd hval hne
+      | succ n =>
+          have hval : (1 / ((m : ℂ) + 3) : ℂ) = 1 / ((n : ℂ) + 3) := congrArg Subtype.val hij
+          have hinv := congrArg Inv.inv hval
+          simp only [one_div, inv_inv] at hinv
+          have hcast : (((m : ℝ) + 3 : ℝ) : ℂ) = (((n : ℝ) + 3 : ℝ) : ℂ) := by
+            push_cast; exact hinv
+          have hmn : (m : ℝ) = n := by linarith [Complex.ofReal_injective hcast]
+          exact congrArg Nat.succ (Nat.cast_injective hmn)
+
+/-- Concrete counterexample for Remark 2.10: for the injective infinite sequence of disc
+automorphisms $\psi_k = \psi_{1, a_k}$ ($a_0 = 0$, $a_{k+1} = 1/(k+3)$) and
+$b = \psi_{1, 1/2}$, the subspace $M = \mathrm{ran}\,T_{b \circ \psi_0}$ is closed, nontrivial
+($M \neq \bot$ and $M \neq \top$), and nearly invariant under every finite operator word
+$\prod_i T_{\psi_{k_i}}^{m_i}$, yet admits no representation $M = C_{\psi_0}(\mathrm{ran}\,\Phi)$
+with $\Phi : K_\theta \to_{\mathrm{l}} H^2(\mathbb{D})$ given by multiplication on a proper model
+space $K_\theta$ ($\theta$ inner). -/
+theorem beurling_counterexample_list_prod_not_modelSpace_hitt_branch :
+    ∃ (u : ℕ → Circle) (a : ℕ → Metric.ball (0 : ℂ) 1) (M : Submodule ℂ HardySpace),
+      Function.Injective a ∧
+      IsClosed (M : Set HardySpace) ∧
+      M ≠ ⊥ ∧
+      M ≠ ⊤ ∧
+      (∀ l : List (ℕ × ℕ), IsNearlyInvariant
+        ((l.map fun p ↦ (toeplitz (diskAutomorphismMultiplier (u p.1) (a p.1))) ^ p.2).prod)
+        M) ∧
+      (∀ (θ : Lp ℂ ∞ (AddCircle.haarAddCircle (T := 1))) (u₀ : HardySpace)
+          (Φ : modelSpace θ →ₗ[ℂ] HardySpace),
+        IsInnerMultiplier θ →
+        (∀ (k : modelSpace θ) (z : ℂ), z ∈ Metric.ball (0 : ℂ) 1 →
+          (Φ k).diskFunction z = u₀.diskFunction z * (k : HardySpace).diskFunction z) →
+        M ≠ (LinearMap.range Φ).map
+          (diskAutomorphismCompositionEquiv (u 0) (a 0)).toLinearMap) := by
+  let u : ℕ → Circle := fun _ ↦ 1
+  let a : ℕ → Metric.ball (0 : ℂ) 1 := beurlingSeqCenters
+  let c : Metric.ball (0 : ℂ) 1 := ⟨1 / 2, by rw [mem_ball_zero_iff]; norm_num⟩
+  let b := diskAutomorphismMultiplier 1 c
+  let M : Submodule ℂ HardySpace := (toeplitz (compDiskAutomorphismLinf 1 (a 0) b)).range
+  have hb : IsInnerMultiplier b := isInnerMultiplier_diskAutomorphismMultiplier 1 c
+  have hb0 : (toeplitz b (hardyBasis 0)).diskFunction 0 ≠ 0 := by
+    rw [diskFunction_toeplitz_diskAutomorphismMultiplier 1 c (mem_ball_self zero_lt_one),
+      diskAutomorphism_apply_zero, Circle.coe_one, one_mul]
+    norm_num [c]
+  have hbw : ∀ k : ℕ, (toeplitz b (hardyBasis 0)).diskFunction
+      (diskAutomorphism (u 0) (a 0) (a k).1) ≠ 0 := fun k ↦ by
+    rw [diskFunction_toeplitz_diskAutomorphismMultiplier 1 c
+        (mapsTo_ball_diskAutomorphism (u 0) (a 0) (a k).2),
+      diskAutomorphism_def (u 0) (a 0) (a k).1, diskAutomorphism_def 1 c _]
+    cases k with
+    | zero =>
+        simp only [u, a, beurlingSeqCenters, c, Circle.coe_one, one_mul, map_zero, zero_mul,
+          sub_zero, div_one]
+        norm_num
+    | succ n =>
+        simp only [u, a, beurlingSeqCenters, c, Circle.coe_one, one_mul, map_zero, zero_mul,
+          sub_zero, div_one, zero_sub]
+        have hstar : starRingEnd ℂ (1 / 2 : ℂ) = (((1 / 2 : ℝ) : ℂ)) := by
+          rw [map_div₀, map_one, map_ofNat]; norm_num
+        have hnum_eq : (1 / 2 : ℂ) - -(1 / ((n : ℂ) + 3)) =
+            (((1 / 2 + 1 / ((n : ℝ) + 3) : ℝ) : ℂ)) := by push_cast; ring
+        have hden_eq : 1 - starRingEnd ℂ (1 / 2 : ℂ) * -(1 / ((n : ℂ) + 3)) =
+            (((1 + (1 / 2) * (1 / ((n : ℝ) + 3)) : ℝ) : ℂ)) := by rw [hstar]; push_cast; ring
+        rw [hnum_eq, hden_eq, ← Complex.ofReal_div, ne_eq, Complex.ofReal_eq_zero]
+        exact ne_of_gt (by positivity)
+  have hcls_inv := (isClosed_and_isNearlyInvariant_list_prod_iff u a M).mpr
+    (Or.inr ⟨b, hb, hb0, hbw, rfl⟩)
+  rcases beurling_counterexample_not_modelSpace_hitt_branch with
+    ⟨_, _, hbot, htop, _, hne_hitt⟩
+  exact ⟨u, a, M, injective_beurlingSeqCenters, hcls_inv.1, hbot, htop, hcls_inv.2, hne_hitt⟩
 
 end Papers.arxiv_2309_08306

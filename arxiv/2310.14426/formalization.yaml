@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2310.14426"
-  description: "Lean 4 formalization of \"The third positive element in the greedy $B_h$-set\" (arXiv:2310.14426v2)."
+  description: "Lean 4 formalization of \"The third positive element in the greedy $B_h$-set\" (arXiv:2310.14426v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,16 +13,17 @@ sources:
   - title: "The third positive element in the greedy $B_h$-set"
     authors:
       - "Melvyn B. Nathanson"
-    id: "https://arxiv.org/abs/2310.14426v2"
+    id: "https://arxiv.org/abs/2310.14426v3"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2310.14426v2"
+    url: "https://arxiv.org/abs/2310.14426v3"
     source_category: "arxiv"
-    arxiv: "2310.14426v2"
+    arxiv: "2310.14426"
+    arxiv_version: "v3"
     submitted_date: "2023-11-18"
     updated_date: "2025-03-03"
     venue: "Palestine Journal of Mathematics 14 (2025), 213--216"

@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 /-!
 # Vacuity of `arxiv.tex:598` and Counterexample to Theorem 4.7(b)
 
-Proves two landscape errata for `arXiv:2303.08431v1`:
+Proves two landscape errata for `arXiv:2303.08431v5`:
 1. `thm_landscape_598_vacuous`: `arxiv.tex:598` is vacuous for `1 ≤ d`, `1 ≤ p`, and `ℓ ≤ 1`,
    since `InitDistrAssump` forces `σ_x ≤ ℓ^2 D₀^2` and `CostAssump` forces `σ ≤ (1 + Γ)^2`.
 2. `thm_landscape_part_b_counterexample`: a 1D counterexample satisfying all standing and
@@ -39,7 +39,7 @@ Proves two landscape errata for `arXiv:2303.08431v1`:
 ## Source correspondence
 
 * `arxiv.tex`, Theorem 4.7 (`\label{thm: landscape}`, lines
-  489--502 and 596--599), `arXiv:2303.08431v1`.
+  489--502 and 596--599), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

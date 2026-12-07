@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2301_12405.BilimitAndCompactBases
 # Exponentials with Small Bases via Rounded Ideal Completions and Scott Retracts
 
 Chapter 4, Section 4.13.3 (`mainmatter/continuous-and-algebraic.tex`, lines 2684–2796) of Tom de
-Jong, *Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v1`),
+Jong, *Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v8`),
 formalized under standard Lean axioms.
 
 ## Main declarations
@@ -39,14 +39,14 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
--  (Section 4.13.3, Definition "Closure under finite
-  joins") → `FiniteJoinClosure`, `IsClosedUnderFiniteJoins`, `isClosedUnderFiniteJoins_iff`
--  → `directifiedSmallBasis`,
+- §4.13.3 (Definition "Closure under finite joins") →
+  `FiniteJoinClosure`, `IsClosedUnderFiniteJoins`, `isClosedUnderFiniteJoins_iff`
+- §4.13.3 (`close-basis-under-finite-joins`) → `directifiedSmallBasis`,
   `directifiedFiniteJoinClosure`, `close_basis_under_finite_joins`
--  → `belowIdealBot`, `belowIdealBot_le`,
+- §4.13.3 (`sup-complete-ideal-completion`) → `belowIdealBot`, `belowIdealBot_le`,
   `belowIdealJoinWitness`, `belowIdealJoinSubset`, `belowIdealJoin`, `isLUB_belowIdealJoin`,
   `isVSupLattice_roundedIdeal_below`, `isVSupLattice_roundedIdeal_of_isClosedUnderFiniteJoins`
--  → `conjScottHom`,
+- §4.13.3 (`exponentials-with-small-bases-via-retract`) → `conjScottHom`,
   `VScottRetract.vScottHom`, `expIdealScottRetract`, `expSmallBasis`, `expStructurallyContinuous`,
   `HasUnspecifiedSmallBasis.vScottHom`, `isContinuousVdcpo_vScottHom_of_smallBasis`
 

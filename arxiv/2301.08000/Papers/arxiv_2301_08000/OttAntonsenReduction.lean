@@ -16,6 +16,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Star
 
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
@@ -23,17 +24,25 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 # Ott–Antonsen Reduction, Critical Thresholds, and Hysteresis Gap
 
 This module formalizes Theorem III.3 (`teor:odes`, Eqs. `(3.6)`–`(3.9)`) and Remarks III.4 and III.5
-of Miranda, Frasca, and Estrada (`arXiv:2301.08000v2`, Section III): the leaf-to-hub phase
-difference ODE on a star graph, the continuum Ott–Antonsen complex amplitude ODE, the polar
-decoupling into `(r, ψ)` equations, the coherent and incoherent equilibrium branches with critical
-thresholds `σ_c` and `σ_s`, the identification of the ODE critical threshold `σ_c` with the
-analytic threshold from Theorems III.1 and III.2, and the ordering and `n → ∞` asymptotics of the
-hysteresis width `σ_s - σ_c`.
+of Miranda, Frasca, and Estrada (`arXiv:2301.08000v2`, Section III): the leaf-to-hub and
+hub-to-leaf phase-difference ODEs on a star graph, the finite-`n` empirical moment bridge to
+`meanFieldVelocity`, the continuum Ott–Antonsen complex amplitude ODE, the polar decoupling into
+`(r, ψ)` equations, the coherent and incoherent equilibrium branches with critical thresholds `σ_c`
+and `σ_s`, the identification of the ODE critical threshold `σ_c` with the analytic threshold from
+Theorems III.1 and III.2, and the ordering and `n → ∞` asymptotics of the hysteresis width
+`σ_s - σ_c`.
 
 ## Main declarations
 
-* `Papers.arxiv_2301_08000.star_leaf_hub_phase_diff_deriv`: leaf-to-hub phase difference ODE for
-  `ϕ_j = θ_j - θ_c` on `SimpleGraph.starGraph c` (yielding natural-frequency difference `2 - n`).
+* `Papers.arxiv_2301_08000.star_leaf_hub_phase_diff_deriv` and
+  `Papers.arxiv_2301_08000.star_hub_leaf_phase_diff_deriv`: relative-phase ODEs on
+  `SimpleGraph.starGraph c` for `θ_j - θ_c` (`Δω = 2 - n`) and `θ_c - θ_j` (`Δω = n - 2`).
+* `Papers.arxiv_2301_08000.empiricalRelativeMode`,
+  `Papers.arxiv_2301_08000.star_hub_leaf_phase_diff_eq_meanFieldVelocity`,
+  `Papers.arxiv_2301_08000.star_empirical_complex_ode`, and
+  `Papers.arxiv_2301_08000.star_empirical_polar_ode_of_closure`: exact finite-`n` empirical
+  Fourier moment bridge connecting `IsKuramotoSolution (starGraph c)` to `meanFieldVelocity`,
+  the complex Ott–Antonsen equation, and the Eq. `(3.6)` polar ODEs under closure.
 * `Papers.arxiv_2301_08000.fourierMode`, `Papers.arxiv_2301_08000.meanFieldVelocity`, and
   `Papers.arxiv_2301_08000.ott_antonsen_complex_ode`: continuum Ott–Antonsen complex amplitude
   ODE for the first Fourier mode `z` under explicit continuity-equation (`hz`), unit normalization
@@ -58,14 +67,16 @@ hysteresis width `σ_s - σ_c`.
 * **Relative-phase orientation switch**: `star_leaf_hub_phase_diff_deriv` uses the leaf-minus-hub
   orientation `ϕ_j = θ_j - θ_c`, which has frequency difference `ω_j - ω_c = 2 - n`. In contrast,
   Eq. `(3.6)` (`eqs:Rpsi`) in `DraftCayley.tex` has `+(n - 2)` in `dψ/dt`, corresponding to the
-  reversed hub-minus-leaf orientation `θ_c - θ_j` (`Δω = ω_c - ω_j = n - 2`). Accordingly,
-  `ott_antonsen_complex_ode` is parameterized by an arbitrary `Δω : ℝ`, and `ott_antonsen_polar_ode`
-  specializes `Δω = n - 2`.
-* **Continuum limit and Ott–Antonsen closure**: `ott_antonsen_complex_ode` does not derive the
-  `n → ∞` continuum limit from the finite-`n` Kuramoto ODE `star_leaf_hub_phase_diff_deriv`;
-  instead, it assumes a continuum phase density `ρ` satisfying weak continuity evolution (`hz`),
-  unit normalization (`hnorm`), `hz1 : z t = fourierMode 1 (ρ t)`, and the Ott–Antonsen ansatz
-  `hz2 : fourierMode 2 (ρ t) = z t ^ 2`.
+  reversed hub-minus-leaf orientation `θ_c - θ_j` (`Δω = ω_c - ω_j = n - 2`, formalized in
+  `star_hub_leaf_phase_diff_deriv`). Accordingly, `ott_antonsen_complex_ode` is parameterized by
+  an arbitrary `Δω : ℝ`, and `ott_antonsen_polar_ode` specializes `Δω = n - 2`.
+* **Continuum limit and Ott–Antonsen closure**: `star_empirical_complex_ode` derives the exact
+  finite-`n` moment ODE for `empiricalRelativeMode c 1 (θ t)` directly from
+  `IsKuramotoSolution (starGraph c)`, matching the continuum Riccati ODE under the closure
+  `z₂ = z₁ ^ 2` (`star_empirical_complex_ode_of_closure`). In the continuum regime,
+  `ott_antonsen_complex_ode` takes a continuum phase density `ρ` satisfying weak continuity
+  evolution (`hz`), unit normalization (`hnorm`), `hz1 : z t = fourierMode 1 (ρ t)`, and the
+  Ott–Antonsen ansatz `hz2 : fourierMode 2 (ρ t) = z t ^ 2`.
 
 ## Source correspondence
 
@@ -153,6 +164,31 @@ theorem star_leaf_hub_phase_diff_deriv {c j : V} (hj : j ≠ c) (hn : 2 ≤ Fint
   rw [hsin, hsum, star_degree_center_real c (by omega)]
   ring
 
+/-- Hub-minus-leaf phase difference ODE (`θ_c - θ_j`, yielding natural-frequency difference
+`ω_c - ω_j = n - 2` matching Eq. `3.6`) on `SimpleGraph.starGraph c` with `ω_i = k_i`. -/
+theorem star_hub_leaf_phase_diff_deriv {c j : V} (hj : j ≠ c) (hn : 2 ≤ Fintype.card V)
+    {α σ : ℝ} {θ : ℝ → V → ℝ}
+    (hsol : IsKuramotoSolution (starGraph c) α σ (degreeFrequency (starGraph c)) θ)
+    (t : ℝ) :
+    HasDerivAt (fun s ↦ θ s c - θ s j)
+      (((Fintype.card V : ℝ) - 2) -
+        σ * ((Fintype.card V : ℝ) - 1) ^ α * Real.sin (θ t c - θ t j) -
+        σ * ((Fintype.card V : ℝ) - 1) ^ (-α) *
+          ∑ l ∈ Finset.univ.erase c, Real.sin (θ t c - θ t l)) t := by
+  have hsub := (star_leaf_hub_phase_diff_deriv hj hn hsol t).neg
+  convert hsub using 1
+  · ext s; simp only [Pi.neg_apply]; ring
+  · have hsinj : Real.sin (θ t j - θ t c) = -Real.sin (θ t c - θ t j) := by
+      rw [← Real.sin_neg, neg_sub]
+    have hsum :
+        ∑ l ∈ Finset.univ.erase c, Real.sin (θ t l - θ t c) =
+          -∑ l ∈ Finset.univ.erase c, Real.sin (θ t c - θ t l) := by
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun l _ ↦ ?_
+      rw [← Real.sin_neg, neg_sub]
+    rw [hsinj, hsum]
+    ring
+
 end StarPhaseDifference
 
 section OttAntonsenContinuum
@@ -211,6 +247,89 @@ private lemma complex_I_mul_im_mul_self (z : ℂ) :
     simp [sq] <;>
     ring
 
+private lemma ott_antonsen_integral_eq {n : ℕ} {α σ Δω : ℝ} {ρ : ℝ → ℂ} {z : ℂ}
+    (hint : IntervalIntegrable ρ MeasureTheory.volume 0 (2 * Real.pi))
+    (hnorm : ∫ φ in (0 : ℝ)..(2 * Real.pi), ρ φ = 1)
+    (hz1 : z = fourierMode 1 ρ)
+    (hz2 : fourierMode 2 ρ = z ^ 2) :
+    Complex.I * ∫ φ in (0 : ℝ)..(2 * Real.pi),
+        ρ φ * (meanFieldVelocity n α σ Δω φ z : ℂ) * Complex.exp (Complex.I * (φ : ℂ)) =
+      (((σ / 2) * ((n : ℝ) - 1) ^ α : ℝ) : ℂ) + Complex.I * (Δω : ℂ) * z -
+        (((σ / 2) * (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) : ℝ) : ℂ) * z ^ 2 +
+        (((σ / 2) * ((n : ℝ) - 1) ^ (1 - α) : ℝ) : ℂ) * ((‖z‖ ^ 2 : ℝ) : ℂ) := by
+  set A : ℝ := σ * ((n : ℝ) - 1) ^ α
+  set B : ℝ := σ * ((n : ℝ) - 1) ^ (1 - α)
+  have hint1 : IntervalIntegrable
+      (fun φ ↦ ρ φ * Complex.exp (Complex.I * (φ : ℂ)))
+      MeasureTheory.volume 0 (2 * Real.pi) :=
+    hint.mul_continuousOn (Continuous.continuousOn (by fun_prop))
+  have hint2 : IntervalIntegrable
+      (fun φ ↦ ρ φ * Complex.exp (Complex.I * (2 : ℂ) * (φ : ℂ)))
+      MeasureTheory.volume 0 (2 * Real.pi) :=
+    hint.mul_continuousOn (Continuous.continuousOn (by fun_prop))
+  have h1 : (∫ φ in (0 : ℝ)..(2 * Real.pi),
+      ρ φ * Complex.exp (Complex.I * (φ : ℂ))) = z := by
+    simpa [fourierMode_apply] using hz1.symm
+  have h2 : (∫ φ in (0 : ℝ)..(2 * Real.pi),
+      ρ φ * Complex.exp (Complex.I * (2 : ℂ) * (φ : ℂ))) = z ^ 2 := by
+    simpa [fourierMode_apply] using hz2
+  have hpt :
+      (fun φ ↦ Complex.I * (ρ φ * (meanFieldVelocity n α σ Δω φ z : ℂ) *
+        Complex.exp (Complex.I * (φ : ℂ)))) =
+      (fun φ ↦
+        (Complex.I * (Δω : ℂ)) * (ρ φ * Complex.exp (Complex.I * (φ : ℂ))) +
+        ((-(A / 2 : ℝ) : ℂ) * (ρ φ * Complex.exp (Complex.I * (2 : ℂ) * (φ : ℂ))) +
+        (((A / 2 : ℝ) : ℂ) * ρ φ +
+        (-Complex.I * (B : ℂ) * (z.im : ℂ)) *
+          (ρ φ * Complex.exp (Complex.I * (φ : ℂ)))))) := by
+    ext φ
+    simp only [meanFieldVelocity_apply]
+    have hv :
+        ((Δω - σ * ((n : ℝ) - 1) ^ α * Real.sin φ -
+            σ * ((n : ℝ) - 1) ^ (1 - α) * z.im : ℝ) : ℂ) =
+          (Δω : ℂ) - (A : ℂ) * (Real.sin φ : ℂ) - (B : ℂ) * (z.im : ℂ) := by
+      simp only [A, B]; push_cast; ring
+    have hA2' : ((A / 2 : ℝ) : ℂ) = (A : ℂ) / 2 := by push_cast; ring
+    rw [hv, hA2']
+    have hsin := complex_I_mul_sin_mul_exp_I φ
+    calc Complex.I * (ρ φ * ((Δω : ℂ) -
+            (A : ℂ) * (Real.sin φ : ℂ) - (B : ℂ) * (z.im : ℂ)) *
+          Complex.exp (Complex.I * (φ : ℂ)))
+        = (Complex.I * (Δω : ℂ)) * (ρ φ * Complex.exp (Complex.I * (φ : ℂ))) -
+            (A : ℂ) * ρ φ *
+              (Complex.I * (Real.sin φ : ℂ) * Complex.exp (Complex.I * (φ : ℂ))) +
+            (-Complex.I * (B : ℂ) * (z.im : ℂ)) *
+              (ρ φ * Complex.exp (Complex.I * (φ : ℂ))) := by ring
+      _ = (Complex.I * (Δω : ℂ)) * (ρ φ * Complex.exp (Complex.I * (φ : ℂ))) -
+            (A : ℂ) * ρ φ *
+              ((1 / 2 : ℂ) * (Complex.exp (Complex.I * (2 : ℂ) * (φ : ℂ)) - 1)) +
+            (-Complex.I * (B : ℂ) * (z.im : ℂ)) *
+              (ρ φ * Complex.exp (Complex.I * (φ : ℂ))) := by rw [hsin]
+      _ = (Complex.I * (Δω : ℂ)) * (ρ φ * Complex.exp (Complex.I * (φ : ℂ))) +
+            ((-((A : ℂ) / 2)) *
+              (ρ φ * Complex.exp (Complex.I * (2 : ℂ) * (φ : ℂ))) +
+            (((A : ℂ) / 2) * ρ φ +
+            (-Complex.I * (B : ℂ) * (z.im : ℂ)) *
+              (ρ φ * Complex.exp (Complex.I * (φ : ℂ))))) := by ring
+  rw [← intervalIntegral.integral_const_mul, hpt]
+  have hi1 := hint1.const_mul (Complex.I * (Δω : ℂ))
+  have hi2 := hint2.const_mul (-(A / 2 : ℝ) : ℂ)
+  have hi3 := hint.const_mul ((A / 2 : ℝ) : ℂ)
+  have hi4 := hint1.const_mul (-Complex.I * (B : ℂ) * (z.im : ℂ))
+  rw [intervalIntegral.integral_add hi1 (hi2.add (hi3.add hi4)),
+    intervalIntegral.integral_add hi2 (hi3.add hi4),
+    intervalIntegral.integral_add hi3 hi4,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+    h1, h2, hnorm]
+  have him := complex_I_mul_im_mul_self z
+  have him' : (-Complex.I * (B : ℂ) * (z.im : ℂ)) * z =
+      -(B : ℂ) * (Complex.I * (z.im : ℂ) * z) := by ring
+  rw [him', him]
+  simp only [A, B]
+  push_cast
+  ring
+
 /-- Continuum Ott–Antonsen complex amplitude ODE (`DraftCayley.tex` Section III, proof of
 Theorem III.3): rather than deriving a finite-`n` to `n → ∞` continuum limit, this lemma takes as
 explicit hypotheses the weak continuity-equation evolution `hz` of `z(t) = fourierMode 1 (ρ t)`
@@ -230,84 +349,8 @@ theorem ott_antonsen_complex_ode {n : ℕ} {α σ Δω : ℝ} {ρ : ℝ → ℝ 
       ((((σ / 2) * ((n : ℝ) - 1) ^ α : ℝ) : ℂ) + Complex.I * (Δω : ℂ) * z t -
         (((σ / 2) * (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) : ℝ) : ℂ) * z t ^ 2 +
         (((σ / 2) * ((n : ℝ) - 1) ^ (1 - α) : ℝ) : ℂ) * ((‖z t‖ ^ 2 : ℝ) : ℂ)) t := by
-  set A : ℝ := σ * ((n : ℝ) - 1) ^ α
-  set B : ℝ := σ * ((n : ℝ) - 1) ^ (1 - α)
-  have hint1 : IntervalIntegrable
-      (fun φ ↦ ρ t φ * Complex.exp (Complex.I * (φ : ℂ)))
-      MeasureTheory.volume 0 (2 * Real.pi) := by
-    refine hint.mul_continuousOn (Continuous.continuousOn ?_)
-    fun_prop
-  have hint2 : IntervalIntegrable
-      (fun φ ↦ ρ t φ * Complex.exp (Complex.I * (2 : ℂ) * (φ : ℂ)))
-      MeasureTheory.volume 0 (2 * Real.pi) := by
-    refine hint.mul_continuousOn (Continuous.continuousOn ?_)
-    fun_prop
-  have h1 : (∫ φ in (0 : ℝ)..(2 * Real.pi),
-      ρ t φ * Complex.exp (Complex.I * (φ : ℂ))) = z t := by
-    simpa [fourierMode_apply] using hz1.symm
-  have h2 : (∫ φ in (0 : ℝ)..(2 * Real.pi),
-      ρ t φ * Complex.exp (Complex.I * (2 : ℂ) * (φ : ℂ))) = z t ^ 2 := by
-    simpa [fourierMode_apply] using hz2
-  have hpt :
-      (fun φ ↦ Complex.I * (ρ t φ * (meanFieldVelocity n α σ Δω φ (z t) : ℂ) *
-        Complex.exp (Complex.I * (φ : ℂ)))) =
-      (fun φ ↦
-        (Complex.I * (Δω : ℂ)) * (ρ t φ * Complex.exp (Complex.I * (φ : ℂ))) +
-        ((-(A / 2 : ℝ) : ℂ) * (ρ t φ * Complex.exp (Complex.I * (2 : ℂ) * (φ : ℂ))) +
-        (((A / 2 : ℝ) : ℂ) * ρ t φ +
-        (-Complex.I * (B : ℂ) * ((z t).im : ℂ)) *
-          (ρ t φ * Complex.exp (Complex.I * (φ : ℂ)))))) := by
-    ext φ
-    simp only [meanFieldVelocity_apply]
-    have hv :
-        ((Δω - σ * ((n : ℝ) - 1) ^ α * Real.sin φ -
-            σ * ((n : ℝ) - 1) ^ (1 - α) * (z t).im : ℝ) : ℂ) =
-          (Δω : ℂ) - (A : ℂ) * (Real.sin φ : ℂ) - (B : ℂ) * ((z t).im : ℂ) := by
-      simp only [A, B]
-      push_cast
-      ring
-    have hA2' : ((A / 2 : ℝ) : ℂ) = (A : ℂ) / 2 := by push_cast; ring
-    rw [hv, hA2']
-    have hsin := complex_I_mul_sin_mul_exp_I φ
-    calc Complex.I * (ρ t φ * ((Δω : ℂ) -
-            (A : ℂ) * (Real.sin φ : ℂ) -
-            (B : ℂ) * ((z t).im : ℂ)) *
-          Complex.exp (Complex.I * (φ : ℂ)))
-        = (Complex.I * (Δω : ℂ)) * (ρ t φ * Complex.exp (Complex.I * (φ : ℂ))) -
-            (A : ℂ) * ρ t φ *
-              (Complex.I * (Real.sin φ : ℂ) * Complex.exp (Complex.I * (φ : ℂ))) +
-            (-Complex.I * (B : ℂ) * ((z t).im : ℂ)) *
-              (ρ t φ * Complex.exp (Complex.I * (φ : ℂ))) := by ring
-      _ = (Complex.I * (Δω : ℂ)) * (ρ t φ * Complex.exp (Complex.I * (φ : ℂ))) -
-            (A : ℂ) * ρ t φ *
-              ((1 / 2 : ℂ) * (Complex.exp (Complex.I * (2 : ℂ) * (φ : ℂ)) - 1)) +
-            (-Complex.I * (B : ℂ) * ((z t).im : ℂ)) *
-              (ρ t φ * Complex.exp (Complex.I * (φ : ℂ))) := by rw [hsin]
-      _ = (Complex.I * (Δω : ℂ)) * (ρ t φ * Complex.exp (Complex.I * (φ : ℂ))) +
-            ((-((A : ℂ) / 2)) *
-              (ρ t φ * Complex.exp (Complex.I * (2 : ℂ) * (φ : ℂ))) +
-            (((A : ℂ) / 2) * ρ t φ +
-            (-Complex.I * (B : ℂ) * ((z t).im : ℂ)) *
-              (ρ t φ * Complex.exp (Complex.I * (φ : ℂ))))) := by ring
-  convert hz using 1
-  rw [← intervalIntegral.integral_const_mul, hpt]
-  have hi1 := hint1.const_mul (Complex.I * (Δω : ℂ))
-  have hi2 := hint2.const_mul (-(A / 2 : ℝ) : ℂ)
-  have hi3 := hint.const_mul ((A / 2 : ℝ) : ℂ)
-  have hi4 := hint1.const_mul (-Complex.I * (B : ℂ) * ((z t).im : ℂ))
-  rw [intervalIntegral.integral_add hi1 (hi2.add (hi3.add hi4)),
-    intervalIntegral.integral_add hi2 (hi3.add hi4),
-    intervalIntegral.integral_add hi3 hi4,
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    h1, h2, hnorm]
-  have him := complex_I_mul_im_mul_self (z t)
-  have him' : (-Complex.I * (B : ℂ) * ((z t).im : ℂ)) * z t =
-      -(B : ℂ) * (Complex.I * ((z t).im : ℂ) * z t) := by ring
-  rw [him', him]
-  simp only [A, B]
-  push_cast
-  ring
+  rw [ott_antonsen_integral_eq hint hnorm hz1 hz2] at hz
+  exact hz
 
 end OttAntonsenContinuum
 
@@ -1064,5 +1107,384 @@ theorem tendsto_hysteresisGap_neg_one :
     tendsto_odeForwardCoupling_neg_one.atTop_add hneg
 
 end RemarkIdentities
+
+section FiniteNEmpiricalBridge
+
+/-- `m`-th empirical Fourier moment `(1 / (n - 1)) ∑_{l ≠ c} exp(i m (θ_c - θ_l))` of the
+hub-minus-leaf relative phases on `starGraph c`. -/
+noncomputable def empiricalRelativeMode {V : Type*} [Fintype V] [DecidableEq V]
+    (c : V) (m : ℤ) (θ : V → ℝ) : ℂ :=
+  (((Fintype.card V : ℝ) - 1) : ℂ)⁻¹ *
+    ∑ l ∈ Finset.univ.erase c,
+      Complex.exp (Complex.I * (m : ℂ) * ((θ c - θ l : ℝ) : ℂ))
+
+/-- Unfolding lemma for `empiricalRelativeMode`. -/
+theorem empiricalRelativeMode_def {V : Type*} [Fintype V] [DecidableEq V]
+    (c : V) (m : ℤ) (θ : V → ℝ) :
+    empiricalRelativeMode c m θ =
+      (((Fintype.card V : ℝ) - 1) : ℂ)⁻¹ *
+        ∑ l ∈ Finset.univ.erase c,
+          Complex.exp (Complex.I * (m : ℂ) * ((θ c - θ l : ℝ) : ℂ)) := by
+  rw [empiricalRelativeMode]
+
+private lemma empiricalRelativeMode_one_im {V : Type*} [Fintype V] [DecidableEq V]
+    (c : V) (θ : V → ℝ) :
+    (empiricalRelativeMode c 1 θ).im =
+      ((Fintype.card V : ℝ) - 1)⁻¹ *
+        ∑ l ∈ Finset.univ.erase c, Real.sin (θ c - θ l) := by
+  have hcast : (((Fintype.card V : ℝ) - 1 : ℂ))⁻¹ = ((((Fintype.card V : ℝ) - 1)⁻¹ : ℝ) : ℂ) := by
+    push_cast; rfl
+  rw [empiricalRelativeMode_def, hcast, Complex.mul_im, Complex.ofReal_re,
+    Complex.ofReal_im, zero_mul, add_zero, Complex.im_sum]
+  congr 1
+  refine Finset.sum_congr rfl fun l _ ↦ ?_
+  have harg : Complex.I * ((1 : ℤ) : ℂ) * ((θ c - θ l : ℝ) : ℂ) =
+      ((θ c - θ l : ℝ) : ℂ) * Complex.I := by simp; ring
+  rw [harg, Complex.exp_mul_I, Complex.add_im, Complex.cos_ofReal_im, zero_add, Complex.mul_im,
+    Complex.sin_ofReal_re, Complex.sin_ofReal_im, Complex.I_re, Complex.I_im]
+  ring
+
+/-- The finite-`n` hub-minus-leaf relative-phase ODE `θ_c - θ_j` equals the continuum velocity
+`meanFieldVelocity n α σ (n - 2)` evaluated at the empirical order parameter
+`z_N = empiricalRelativeMode c 1 (θ t)`. -/
+theorem star_hub_leaf_phase_diff_eq_meanFieldVelocity {V : Type*} [Fintype V] [DecidableEq V]
+    {c j : V} (hj : j ≠ c) (hn : 2 ≤ Fintype.card V) {α σ : ℝ} {θ : ℝ → V → ℝ}
+    (hsol : IsKuramotoSolution (starGraph c) α σ (degreeFrequency (starGraph c)) θ)
+    (t : ℝ) :
+    HasDerivAt (fun s ↦ θ s c - θ s j)
+      (meanFieldVelocity (Fintype.card V) α σ ((Fintype.card V : ℝ) - 2)
+        (θ t c - θ t j) (empiricalRelativeMode c 1 (θ t))) t := by
+  convert star_hub_leaf_phase_diff_deriv hj hn hsol t using 1
+  have hnReal : (2 : ℝ) ≤ (Fintype.card V : ℝ) := Nat.ofNat_le_cast.mpr hn
+  have hmPos : (0 : ℝ) < (Fintype.card V : ℝ) - 1 := by linarith
+  have hpow :
+      ((Fintype.card V : ℝ) - 1) ^ (1 - α) * ((Fintype.card V : ℝ) - 1)⁻¹ =
+        ((Fintype.card V : ℝ) - 1) ^ (-α) := by
+    rw [← Real.rpow_neg_one, ← Real.rpow_add hmPos]
+    congr 1
+    ring
+  rw [meanFieldVelocity_apply, empiricalRelativeMode_one_im]
+  linear_combination -σ * (∑ l ∈ Finset.univ.erase c, Real.sin (θ t c - θ t l)) * hpow
+
+/-- Exact finite-`n` empirical Ott–Antonsen moment equation for
+`z₁(t) = empiricalRelativeMode c 1 (θ t)` along any solution `θ` of the Kuramoto model on
+`starGraph c` (`ω_i = k_i`). -/
+theorem star_empirical_complex_ode {V : Type*} [Fintype V] [DecidableEq V]
+    {c : V} (hn : 2 ≤ Fintype.card V) {α σ : ℝ} {θ : ℝ → V → ℝ}
+    (hsol : IsKuramotoSolution (starGraph c) α σ (degreeFrequency (starGraph c)) θ)
+    (t : ℝ) :
+    let n := Fintype.card V
+    let z₁ := empiricalRelativeMode c 1 (θ t)
+    let z₂ := empiricalRelativeMode c 2 (θ t)
+    HasDerivAt (fun s ↦ empiricalRelativeMode c 1 (θ s))
+      ((((σ / 2) * ((n : ℝ) - 1) ^ α : ℝ) : ℂ) +
+        Complex.I * (((n : ℝ) - 2 : ℝ) : ℂ) * z₁ -
+        (((σ / 2) * ((n : ℝ) - 1) ^ α : ℝ) : ℂ) * z₂ -
+        (((σ / 2) * ((n : ℝ) - 1) ^ (1 - α) : ℝ) : ℂ) * z₁ ^ 2 +
+        (((σ / 2) * ((n : ℝ) - 1) ^ (1 - α) : ℝ) : ℂ) * ((‖z₁‖ ^ 2 : ℝ) : ℂ)) t := by
+  intro n z₁ z₂
+  have hnReal : (2 : ℝ) ≤ (n : ℝ) := Nat.ofNat_le_cast.mpr hn
+  have hmPos : (0 : ℝ) < (n : ℝ) - 1 := by linarith
+  have hmC : (((Fintype.card V : ℝ) - 1 : ℂ)) = (((n : ℝ) - 1 : ℝ) : ℂ) := by
+    simp only [n]; push_cast; rfl
+  have hterm : ∀ l ∈ Finset.univ.erase c,
+      HasDerivAt (fun s ↦ Complex.exp (Complex.I * ((θ s c - θ s l : ℝ) : ℂ)))
+        (Complex.exp (Complex.I * ((θ t c - θ t l : ℝ) : ℂ)) *
+          (Complex.I * (meanFieldVelocity n α σ ((n : ℝ) - 2)
+            (θ t c - θ t l) z₁ : ℂ))) t := by
+    intro l hl
+    have hlne : l ≠ c := Finset.ne_of_mem_erase hl
+    have hd := (star_hub_leaf_phase_diff_eq_meanFieldVelocity hlne hn hsol t).ofReal_comp
+    have hdI : HasDerivAt (fun s ↦ Complex.I * ((θ s c - θ s l : ℝ) : ℂ))
+        (Complex.I * (meanFieldVelocity n α σ ((n : ℝ) - 2) (θ t c - θ t l) z₁ : ℂ)) t :=
+      hd.const_mul Complex.I
+    exact HasDerivAt.comp t (Complex.hasDerivAt_exp _) hdI
+  have hsum := HasDerivAt.sum hterm
+  have hmul := hsum.const_mul ((((n : ℝ) - 1 : ℝ) : ℂ)⁻¹)
+  have hfn : (fun s ↦ (((n : ℝ) - 1 : ℝ) : ℂ)⁻¹ *
+      (∑ l ∈ Finset.univ.erase c,
+        fun y ↦ Complex.exp (Complex.I * ((θ y c - θ y l : ℝ) : ℂ))) s) =
+      fun s ↦ empiricalRelativeMode c 1 (θ s) := by
+    ext s
+    rw [Finset.sum_apply, empiricalRelativeMode_def, hmC]
+    simp only [Int.cast_one, mul_one]
+  rw [hfn] at hmul
+  convert hmul using 1
+  set A : ℝ := σ * ((n : ℝ) - 1) ^ α
+  set B : ℝ := σ * ((n : ℝ) - 1) ^ (1 - α)
+  have hsum_terms :
+      ∑ l ∈ Finset.univ.erase c,
+        Complex.exp (Complex.I * ((θ t c - θ t l : ℝ) : ℂ)) *
+          (Complex.I * (meanFieldVelocity n α σ ((n : ℝ) - 2) (θ t c - θ t l) z₁ : ℂ)) =
+      ∑ l ∈ Finset.univ.erase c,
+        (Complex.I * (((n : ℝ) - 2 : ℝ) : ℂ) *
+            Complex.exp (Complex.I * ((θ t c - θ t l : ℝ) : ℂ)) -
+          ((A / 2 : ℝ) : ℂ) *
+            (Complex.exp (Complex.I * (2 : ℂ) * ((θ t c - θ t l : ℝ) : ℂ)) - 1) -
+          Complex.I * (B : ℂ) * (z₁.im : ℂ) *
+            Complex.exp (Complex.I * ((θ t c - θ t l : ℝ) : ℂ))) := by
+    refine Finset.sum_congr rfl fun l _ ↦ ?_
+    simp only [meanFieldVelocity_apply]
+    have hv :
+        ((((n : ℝ) - 2) - σ * ((n : ℝ) - 1) ^ α * Real.sin (θ t c - θ t l) -
+            σ * ((n : ℝ) - 1) ^ (1 - α) * z₁.im : ℝ) : ℂ) =
+          (((n : ℝ) - 2 : ℝ) : ℂ) - (A : ℂ) * (Real.sin (θ t c - θ t l) : ℂ) -
+            (B : ℂ) * (z₁.im : ℂ) := by
+      simp only [A, B]; push_cast; ring
+    have hsin := complex_I_mul_sin_mul_exp_I (θ t c - θ t l)
+    have hA2 : ((A / 2 : ℝ) : ℂ) = (A : ℂ) / 2 := by push_cast; ring
+    rw [hv, hA2]
+    calc Complex.exp (Complex.I * ((θ t c - θ t l : ℝ) : ℂ)) *
+            (Complex.I * ((((n : ℝ) - 2 : ℝ) : ℂ) -
+              (A : ℂ) * (Real.sin (θ t c - θ t l) : ℂ) - (B : ℂ) * (z₁.im : ℂ)))
+        = Complex.I * (((n : ℝ) - 2 : ℝ) : ℂ) *
+              Complex.exp (Complex.I * ((θ t c - θ t l : ℝ) : ℂ)) -
+            (A : ℂ) * (Complex.I * (Real.sin (θ t c - θ t l) : ℂ) *
+              Complex.exp (Complex.I * ((θ t c - θ t l : ℝ) : ℂ))) -
+            Complex.I * (B : ℂ) * (z₁.im : ℂ) *
+              Complex.exp (Complex.I * ((θ t c - θ t l : ℝ) : ℂ)) := by ring
+      _ = Complex.I * (((n : ℝ) - 2 : ℝ) : ℂ) *
+              Complex.exp (Complex.I * ((θ t c - θ t l : ℝ) : ℂ)) -
+            (A : ℂ) / 2 *
+              (Complex.exp (Complex.I * (2 : ℂ) * ((θ t c - θ t l : ℝ) : ℂ)) - 1) -
+            Complex.I * (B : ℂ) * (z₁.im : ℂ) *
+              Complex.exp (Complex.I * ((θ t c - θ t l : ℝ) : ℂ)) := by rw [hsin]; ring
+  have hcard : (((Finset.univ.erase c).card : ℕ) : ℂ) = (((n : ℝ) - 1 : ℝ) : ℂ) := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ c), Finset.card_univ,
+      Nat.cast_sub (by omega), Nat.cast_one]
+    simp only [n]; push_cast; rfl
+  rw [hsum_terms, Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    ← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
+    hcard]
+  have hne : (((n : ℝ) - 1 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hmPos.ne'
+  have hz1_sum :
+      ∑ l ∈ Finset.univ.erase c, Complex.exp (Complex.I * ((θ t c - θ t l : ℝ) : ℂ)) =
+        (((n : ℝ) - 1 : ℝ) : ℂ) * z₁ := by
+    have hdef := empiricalRelativeMode_def c 1 (θ t)
+    rw [hmC] at hdef
+    have hmul' := congrArg ((((n : ℝ) - 1 : ℝ) : ℂ) * ·) hdef
+    rw [← mul_assoc, mul_inv_cancel₀ hne, one_mul, Int.cast_one, mul_one] at hmul'
+    exact hmul'.symm
+  have hz2_sum :
+      ∑ l ∈ Finset.univ.erase c,
+          Complex.exp (Complex.I * (2 : ℂ) * ((θ t c - θ t l : ℝ) : ℂ)) =
+        (((n : ℝ) - 1 : ℝ) : ℂ) * z₂ := by
+    have hdef := empiricalRelativeMode_def c 2 (θ t)
+    rw [hmC] at hdef
+    have hmul' := congrArg ((((n : ℝ) - 1 : ℝ) : ℂ) * ·) hdef
+    have h2 : ((2 : ℤ) : ℂ) = 2 := by norm_num
+    rw [← mul_assoc, mul_inv_cancel₀ hne, one_mul, h2] at hmul'
+    exact hmul'.symm
+  have him := complex_I_mul_im_mul_self z₁
+  rw [hz1_sum, hz2_sum]
+  have hmul_sub :
+      (((n : ℝ) - 1 : ℝ) : ℂ)⁻¹ *
+          (Complex.I * (((n : ℝ) - 2 : ℝ) : ℂ) * ((((n : ℝ) - 1 : ℝ) : ℂ) * z₁) -
+            ((A / 2 : ℝ) : ℂ) * ((((n : ℝ) - 1 : ℝ) : ℂ) * z₂ -
+              ((((n : ℝ) - 1 : ℝ) : ℂ) * 1)) -
+            Complex.I * (B : ℂ) * (z₁.im : ℂ) * ((((n : ℝ) - 1 : ℝ) : ℂ) * z₁)) =
+        ((A / 2 : ℝ) : ℂ) + Complex.I * (((n : ℝ) - 2 : ℝ) : ℂ) * z₁ -
+          ((A / 2 : ℝ) : ℂ) * z₂ -
+          (B : ℂ) * (Complex.I * (z₁.im : ℂ) * z₁) := by
+    field_simp [hne]
+    ring
+  rw [hmul_sub, him]
+  simp only [A, B]
+  push_cast
+  ring
+
+/-- Under the Ott–Antonsen closure `z₂ = z₁ ^ 2` on the finite-`n` empirical moments,
+`star_empirical_complex_ode` coincides with the continuum complex ODE (`ott_antonsen_complex_ode`)
+at `Δω = n - 2`. -/
+theorem star_empirical_complex_ode_of_closure {V : Type*} [Fintype V] [DecidableEq V]
+    {c : V} (hn : 2 ≤ Fintype.card V) {α σ : ℝ} {θ : ℝ → V → ℝ}
+    (hsol : IsKuramotoSolution (starGraph c) α σ (degreeFrequency (starGraph c)) θ)
+    {t : ℝ}
+    (hclosure : empiricalRelativeMode c 2 (θ t) = empiricalRelativeMode c 1 (θ t) ^ 2) :
+    let n := Fintype.card V
+    let z₁ := empiricalRelativeMode c 1 (θ t)
+    HasDerivAt (fun s ↦ empiricalRelativeMode c 1 (θ s))
+      ((((σ / 2) * ((n : ℝ) - 1) ^ α : ℝ) : ℂ) +
+        Complex.I * (((n : ℝ) - 2 : ℝ) : ℂ) * z₁ -
+        (((σ / 2) * (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) : ℝ) : ℂ) * z₁ ^ 2 +
+        (((σ / 2) * ((n : ℝ) - 1) ^ (1 - α) : ℝ) : ℂ) * ((‖z₁‖ ^ 2 : ℝ) : ℂ)) t := by
+  intro n z₁
+  have hd := star_empirical_complex_ode hn hsol t
+  rw [show empiricalRelativeMode c 2 (θ t) = z₁ ^ 2 from hclosure] at hd
+  convert hd using 1
+  push_cast
+  ring
+
+/-- Combining the finite-`n` empirical moment equation under closure with polar decoupling yields
+the Eq. `(3.6)` polar ODEs directly for `empiricalRelativeMode c 1 (θ s) = r(s) e^{i ψ(s)}`. -/
+theorem star_empirical_polar_ode_of_closure {V : Type*} [Fintype V] [DecidableEq V]
+    {c : V} (hn : 2 ≤ Fintype.card V) {α σ dr dψ t : ℝ} {r ψ : ℝ → ℝ} {θ : ℝ → V → ℝ}
+    (hsol : IsKuramotoSolution (starGraph c) α σ (degreeFrequency (starGraph c)) θ)
+    (hpolar : ∀ s, empiricalRelativeMode c 1 (θ s) =
+      (r s : ℂ) * Complex.exp (Complex.I * (ψ s : ℂ)))
+    (hrPos : 0 < r t) (hr : HasDerivAt r dr t) (hψ : HasDerivAt ψ dψ t)
+    (hclosure : empiricalRelativeMode c 2 (θ t) = empiricalRelativeMode c 1 (θ t) ^ 2) :
+    dr = polarAmplitudeRHS (Fintype.card V) α σ (r t) (ψ t) ∧
+      dψ = polarPhaseRHS (Fintype.card V) α σ (r t) (ψ t) :=
+  ott_antonsen_polar_ode hpolar hrPos hr hψ
+    (star_empirical_complex_ode_of_closure hn hsol hclosure)
+
+end FiniteNEmpiricalBridge
+
+section ContinuumWitness
+
+private lemma intervalIntegral_exp_int_mul_I (k : ℤ) (hk : k ≠ 0) :
+    (∫ φ in (0 : ℝ)..(2 * Real.pi), Complex.exp (Complex.I * (k : ℂ) * (φ : ℂ))) = 0 := by
+  have hc : Complex.I * (k : ℂ) ≠ 0 :=
+    mul_ne_zero Complex.I_ne_zero (Int.cast_ne_zero.mpr hk)
+  have hfn :
+      (fun φ : ℝ ↦ Complex.exp (Complex.I * (k : ℂ) * (φ : ℂ))) =
+        fun φ : ℝ ↦ Complex.exp ((Complex.I * (k : ℂ)) * (φ : ℂ)) := rfl
+  rw [hfn, integral_exp_mul_complex hc]
+  have h2pi : Complex.exp ((Complex.I * (k : ℂ)) * ((2 * Real.pi : ℝ) : ℂ)) = 1 := by
+    have harg : (Complex.I * (k : ℂ)) * ((2 * Real.pi : ℝ) : ℂ) =
+        ((k : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)) := by
+      rw [Complex.ofReal_mul, Complex.ofReal_ofNat]
+      ring
+    rw [harg, Complex.exp_int_mul_two_pi_mul_I]
+  rw [h2pi]
+  simp
+
+private lemma intervalIntegral_fourier_shift (z : ℂ) (k : ℤ) :
+    (∫ φ in (0 : ℝ)..(2 * Real.pi),
+        z * Complex.exp (Complex.I * (k : ℂ) * (φ : ℂ))) =
+      if k = 0 then z * ((2 * Real.pi : ℝ) : ℂ) else 0 := by
+  rw [intervalIntegral.integral_const_mul]
+  by_cases hk : k = 0
+  · subst hk; simp [Complex.real_smul]
+  · simp [hk, intervalIntegral_exp_int_mul_I k hk]
+
+private lemma fourierMode_exp_neg (z₀ z₁ z₂ : ℂ) (m : ℤ) (hm : m = 0 ∨ m = 1 ∨ m = 2) :
+    fourierMode m (fun φ ↦ ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+      (z₀ + z₁ * Complex.exp (-Complex.I * (φ : ℂ)) +
+        z₂ * Complex.exp (-2 * Complex.I * (φ : ℂ)))) =
+      match m with | 0 => z₀ | 1 => z₁ | 2 => z₂ | _ => 0 := by
+  have hpiC : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
+  have hintC : ∀ (w : ℂ) (k : ℤ), IntervalIntegrable
+      (fun φ : ℝ ↦ w * Complex.exp (Complex.I * (k : ℂ) * (φ : ℂ)))
+      MeasureTheory.volume 0 (2 * Real.pi) := fun _ _ ↦
+    Continuous.intervalIntegrable (by fun_prop) _ _
+  have hfn :
+      (fun φ : ℝ ↦ ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+        (z₀ + z₁ * Complex.exp (-Complex.I * (φ : ℂ)) +
+          z₂ * Complex.exp (-2 * Complex.I * (φ : ℂ))) *
+        Complex.exp (Complex.I * (m : ℂ) * (φ : ℂ))) =
+      fun φ : ℝ ↦ ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+        (z₀ * Complex.exp (Complex.I * (m : ℂ) * (φ : ℂ)) +
+          z₁ * Complex.exp (Complex.I * ((m - 1 : ℤ) : ℂ) * (φ : ℂ)) +
+          z₂ * Complex.exp (Complex.I * ((m - 2 : ℤ) : ℂ) * (φ : ℂ))) := by
+    ext φ
+    have h1 : Complex.exp (-Complex.I * (φ : ℂ)) *
+        Complex.exp (Complex.I * (m : ℂ) * (φ : ℂ)) =
+        Complex.exp (Complex.I * ((m - 1 : ℤ) : ℂ) * (φ : ℂ)) := by
+      rw [← Complex.exp_add]; congr 1; push_cast; ring
+    have h2 : Complex.exp (-2 * Complex.I * (φ : ℂ)) *
+        Complex.exp (Complex.I * (m : ℂ) * (φ : ℂ)) =
+        Complex.exp (Complex.I * ((m - 2 : ℤ) : ℂ) * (φ : ℂ)) := by
+      rw [← Complex.exp_add]; congr 1; push_cast; ring
+    linear_combination (z₁ * h1 + z₂ * h2) * ((2 * Real.pi : ℝ) : ℂ)⁻¹
+  rw [fourierMode_apply, hfn, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_add ((hintC z₀ m).add (hintC z₁ (m - 1))) (hintC z₂ (m - 2)),
+    intervalIntegral.integral_add (hintC z₀ m) (hintC z₁ (m - 1)),
+    intervalIntegral_fourier_shift z₀ m,
+    intervalIntegral_fourier_shift z₁ (m - 1),
+    intervalIntegral_fourier_shift z₂ (m - 2)]
+  have hne1 : (-1 : ℤ) ≠ 0 := by omega
+  have hne2 : (-2 : ℤ) ≠ 0 := by omega
+  have hne02 : (2 : ℤ) ≠ 0 := by omega
+  rcases hm with rfl | rfl | rfl <;>
+  · simp only [sub_self, ↓reduceIte, zero_sub, hne1, hne2, one_ne_zero, hne02,
+      show (1 : ℤ) - 2 = -1 by omega, show (2 : ℤ) - 1 = 1 by omega,
+      add_zero, zero_add]
+    field_simp [hpiC]
+
+/-- Unconditional non-vacuity witness for `ott_antonsen_complex_ode` and `ott_antonsen_polar_ode`
+at `n = 3`, `α = 0`, `σ = 3`, `Δω = 1`, `r = 1`, `ψ = arcsin(1 / 9)`. -/
+example (t : ℝ) :
+    let ψ₀ : ℝ := Real.arcsin (1 / 9)
+    let r : ℝ → ℝ := fun _ ↦ 1
+    let ψ : ℝ → ℝ := fun _ ↦ ψ₀
+    0 = polarAmplitudeRHS 3 0 3 (r t) (ψ t) ∧
+      0 = polarPhaseRHS 3 0 3 (r t) (ψ t) := by
+  intro ψ₀ r ψ
+  let z₀ : ℂ := Complex.exp (Complex.I * (ψ₀ : ℂ))
+  let ρ : ℝ → ℝ → ℂ := fun _ φ ↦
+    ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+      (1 + z₀ * Complex.exp (-Complex.I * (φ : ℂ)) +
+        z₀ ^ 2 * Complex.exp (-2 * Complex.I * (φ : ℂ)))
+  let z : ℝ → ℂ := fun _ ↦ z₀
+  have hint : IntervalIntegrable (ρ t) MeasureTheory.volume 0 (2 * Real.pi) :=
+    Continuous.intervalIntegrable (by fun_prop) _ _
+  have hnorm : ∫ φ in (0 : ℝ)..(2 * Real.pi), ρ t φ = 1 := by
+    simpa [ρ, fourierMode_apply] using fourierMode_exp_neg 1 z₀ (z₀ ^ 2) 0 (Or.inl rfl)
+  have hz1 : z t = fourierMode 1 (ρ t) :=
+    (fourierMode_exp_neg 1 z₀ (z₀ ^ 2) 1 (Or.inr (Or.inl rfl))).symm
+  have hz2 : fourierMode 2 (ρ t) = z t ^ 2 :=
+    fourierMode_exp_neg 1 z₀ (z₀ ^ 2) 2 (Or.inr (Or.inr rfl))
+  have hz0_norm : ‖z₀‖ = 1 := by
+    rw [show z₀ = Complex.exp ((ψ₀ : ℂ) * Complex.I) by simp [z₀, mul_comm],
+      Complex.norm_exp_ofReal_mul_I]
+  have hsinψ : Real.sin ψ₀ = 1 / 9 := Real.sin_arcsin (by norm_num) (by norm_num)
+  have hEq0 :
+      ((((3 / 2 : ℝ) * ((3 : ℕ) - 1 : ℝ) ^ (0 : ℝ) : ℝ) : ℂ) +
+        Complex.I * ((1 : ℝ) : ℂ) * z t -
+        (((3 / 2 : ℝ) * (((3 : ℕ) - 1 : ℝ) ^ (0 : ℝ) + ((3 : ℕ) - 1 : ℝ) ^ (1 - (0 : ℝ))) : ℝ) :
+          ℂ) * z t ^ 2 +
+        (((3 / 2 : ℝ) * ((3 : ℕ) - 1 : ℝ) ^ (1 - (0 : ℝ)) : ℝ) : ℂ) *
+          ((‖z t‖ ^ 2 : ℝ) : ℂ)) = 0 := by
+    rw [show ((3 : ℕ) - 1 : ℝ) ^ (0 : ℝ) = 1 by norm_num,
+      show ((3 : ℕ) - 1 : ℝ) ^ (1 - (0 : ℝ)) = 2 by norm_num]
+    simp only [z, hz0_norm, one_pow, Complex.ofReal_one, mul_one]
+    have hz_eq : z₀ = (Real.cos ψ₀ : ℂ) + Complex.I * (Real.sin ψ₀ : ℂ) := by
+      rw [show z₀ = Complex.exp ((ψ₀ : ℂ) * Complex.I) by simp [z₀, mul_comm],
+        Complex.exp_mul_I, Complex.ofReal_cos, Complex.ofReal_sin]
+      ring
+    have hz_inv : Complex.exp (-Complex.I * (ψ₀ : ℂ)) =
+        (Real.cos ψ₀ : ℂ) - Complex.I * (Real.sin ψ₀ : ℂ) := by
+      rw [show -Complex.I * (ψ₀ : ℂ) = ((-ψ₀ : ℝ) : ℂ) * Complex.I by push_cast; ring,
+        Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+        Real.cos_neg, Real.sin_neg]
+      push_cast; ring
+    apply mul_right_cancel₀ (Complex.exp_ne_zero (-Complex.I * (ψ₀ : ℂ)))
+    have hcancel : z₀ * Complex.exp (-Complex.I * (ψ₀ : ℂ)) = 1 := by
+      rw [show z₀ = Complex.exp (Complex.I * (ψ₀ : ℂ)) from rfl, ← Complex.exp_add]
+      simp
+    rw [zero_mul]
+    calc ((((3 / 2 : ℝ) : ℂ) + Complex.I * z₀ -
+            (((3 / 2 : ℝ) * (1 + 2) : ℝ) : ℂ) * z₀ ^ 2 +
+            (((3 / 2 : ℝ) * 2 : ℝ) : ℂ)) * Complex.exp (-Complex.I * (ψ₀ : ℂ)))
+        = (9 / 2 : ℂ) * Complex.exp (-Complex.I * (ψ₀ : ℂ)) +
+            Complex.I * (z₀ * Complex.exp (-Complex.I * (ψ₀ : ℂ))) -
+            (9 / 2 : ℂ) * z₀ * (z₀ * Complex.exp (-Complex.I * (ψ₀ : ℂ))) := by
+            push_cast; ring
+      _ = (9 / 2 : ℂ) * Complex.exp (-Complex.I * (ψ₀ : ℂ)) + Complex.I -
+            (9 / 2 : ℂ) * z₀ := by rw [hcancel]; ring
+      _ = 0 := by rw [hz_eq, hz_inv, hsinψ]; push_cast; ring
+  have hz_deriv : HasDerivAt z
+      (Complex.I * ∫ φ in (0 : ℝ)..(2 * Real.pi),
+        ρ t φ * (meanFieldVelocity 3 0 3 1 φ (z t) : ℂ) *
+          Complex.exp (Complex.I * (φ : ℂ))) t := by
+    rw [ott_antonsen_integral_eq hint hnorm hz1 hz2, hEq0]
+    exact hasDerivAt_const t z₀
+  have hcomplex := ott_antonsen_complex_ode hz_deriv hint hnorm hz1 hz2
+  have hcomplex' : HasDerivAt z
+      ((((3 / 2 : ℝ) * ((3 : ℕ) - 1 : ℝ) ^ (0 : ℝ) : ℝ) : ℂ) +
+        Complex.I * (((3 : ℕ) - 2 : ℝ) : ℂ) * z t -
+        (((3 / 2 : ℝ) * (((3 : ℕ) - 1 : ℝ) ^ (0 : ℝ) + ((3 : ℕ) - 1 : ℝ) ^ (1 - (0 : ℝ))) : ℝ) :
+          ℂ) * z t ^ 2 +
+        (((3 / 2 : ℝ) * ((3 : ℕ) - 1 : ℝ) ^ (1 - (0 : ℝ)) : ℝ) : ℂ) *
+          ((‖z t‖ ^ 2 : ℝ) : ℂ)) t := by
+    convert hcomplex using 2
+    norm_num
+  exact ott_antonsen_polar_ode (r := r) (ψ := ψ)
+    (fun _ ↦ by simp [r, ψ, z, z₀]) (by norm_num : (0 : ℝ) < r t)
+    (hasDerivAt_const t 1) (hasDerivAt_const t ψ₀) hcomplex'
+
+end ContinuumWitness
 
 end Papers.arxiv_2301_08000

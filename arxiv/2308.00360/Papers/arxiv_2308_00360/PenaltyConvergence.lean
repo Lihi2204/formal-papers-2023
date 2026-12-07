@@ -11,7 +11,7 @@ public import Papers.arxiv_2308_00360.Rounding
 Lean 4 formalization of the convergence and support/argmax identification results in Section 4
 and Appendix A of Yukai Zheng, Weikun Chen, and Qingna Li,
 *An Efficient Algorithm for Computational Protein Design Problem*
-(`arXiv:2308.00360v1`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
+(`arXiv:2308.00360v2`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
 
 This module establishes global relaxation optimality of penalty-method accumulation points,
 existence of cluster points for penalty-minimizer sequences, exact argmax/support stabilization
@@ -36,7 +36,7 @@ characterizations for the tied-argmax regime.
 
 ## Source correspondence
 
-Source file: `interactnlmsample.tex` (`arXiv:2308.00360v1`):
+Source file: `interactnlmsample.tex` (`arXiv:2308.00360v2`):
 
 - Section 4:
   - Convergence of accumulation points:

@@ -1,10 +1,10 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Minibatch
-   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307,
+   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Mini-Batch
+   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307v3,
    https://arxiv.org/abs/2306.00307, DOI: https://doi.org/10.1137/23m1576372. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,22 +20,24 @@ public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
-# Problem Formulation, Covariance Operators, and PDE Collocation Reduction (`arXiv:2306.00307`)
+# Problem Formulation, Covariance Operators, and PDE Collocation Reduction (`arXiv:2306.00307v3`)
 
 This module formalizes the mathematical setting and Section 2 problem formulations of
-Xianjin Yang and Houman Owhadi, *A Minibatch Method for Solving Nonlinear PDEs with Gaussian
-Processes* (`arXiv:2306.00307`, `StochasticGP.tex`):
+Xianjin Yang and Houman Owhadi, *A Mini-Batch Method for Solving Nonlinear PDEs with Gaussian
+Processes* (`arXiv:2306.00307v3`, `MinibatchGP.tex`):
 
-1. **Covariance operator and RKHS bridge (`Notations`, lines 290–298)**:
+1. **Covariance operator and RKHS bridge (`Notations`, `MinibatchGP.tex:293-301`)**:
    Canonical Riesz covariance operator `covOp U : StrongDual ℝ U ≃ₗᵢ[ℝ] U` on an
    arbitrary real Hilbert space `U`, satisfying symmetry, strict positivity, and the quadratic
    norm identity `‖u‖ ^ 2 = (covOp U).symm u u`, together with the identification
    `covOp U (RKHS.eval U x) = RKHS.kerFun U x 1` when `U` is a scalar-valued RKHS.
-2. **Latent space, product constraints, and observation functionals (Section 2.2, lines 351–397)**:
+2. **Latent space, product constraints, and observation functionals (Section 2.2,
+   `MinibatchGP.tex:352-399`)**:
    Finite-dimensional `L²`-product space `LatentSpace n`, product constraints
-   `Optimization.productSet X`, vector evaluation `evalVec`, and totalized dual norm
+   `Optimization.productSet X`, vector evaluation `evalVec`, and L2 dual vector norm
    `dualVecNorm`.
-3. **GP, relaxed, mini-batch, and PDE collocation objectives (Sections 2.1–2.2, lines 303–397)**:
+3. **GP, relaxed, mini-batch, and PDE collocation objectives (Sections 2.1–2.2,
+   `MinibatchGP.tex:303-399`)**:
    `gpObj`, `relaxedObj`, `sampleObj`, `miniBatchObj`, `miniBatchTupleObj`, `pdeCollocationObj`,
    the reduction from Section 2.1's nonlinear PDE collocation problem to `gpObj`, and
    Remark 2.1 on sublevel norm bounds and the full equivalence between
@@ -46,7 +48,7 @@ Processes* (`arXiv:2306.00307`, `StochasticGP.tex`):
 - `covOp`, `covOp_inner`, `inner_covOp`, `covOp_symm_pair`, `covOp_pos`,
   `norm_sq_eq_covOp_symm`, `covOp_eval_eq_kerFun`, `covOp_eval_apply`.
 - `LatentSpace`, `isCompact_productSet`, `zero_mem_productSet`.
-- `evalVec`, `evalVecCLM`, `dualVecNorm`, `norm_evalVec_le`.
+- `evalVec`, `evalVecCLM`, `dualVecNorm`, `dualVecNorm_sq`, `norm_evalVec_le`.
 - `gpObj`, `relaxedObj`, `sampleObj`, `miniBatchObj`, `miniBatchTupleObj`,
   `miniBatchObj_eq_avg_sampleObj`, `miniBatchTupleObj_eq_avg_sampleObj`,
   `relaxedObj_eq_avg_sampleObj`.
@@ -58,15 +60,15 @@ Processes* (`arXiv:2306.00307`, `StochasticGP.tex`):
 
 ## Source correspondence
 
-- `Notations` (`lines 290–298`): `covOp`, `covOp_symm_pair`, `covOp_pos`,
+- `Notations` (`MinibatchGP.tex:293-301`): `covOp`, `covOp_symm_pair`, `covOp_pos`,
   `norm_sq_eq_covOp_symm`, `evalVec`, `dualVecNorm`, `norm_evalVec_le`.
-- Subsection 2.1 (`\label{subsecRevisit}`, `lines 303–347`, Eq. `\label{pdeminprob}`):
+- Subsection 2.1 (`MinibatchGP.tex:306-350`, Eq. (2.4)):
   `pdeCollocationFunctional`, `pdeCollocationMap`, `pdeCollocationObj`,
   `pdeCollocationObj_eq_gpObj`.
-- Subsection 2.2 (`\label{subsecGPnl}`, `lines 350–397`, Eqs. `\label{nlprob}`):
+- Subsection 2.2 (`MinibatchGP.tex:352-399`, Eqs. (2.5)–(2.9)):
   `LatentSpace`, `isCompact_productSet`, `zero_mem_productSet`, `gpObj`, `relaxedObj`,
   `sampleObj`, `miniBatchObj`, `miniBatchTupleObj`.
-- Remark `\label{rmklubdmnp}` (`lines 373–386`, Eq. `\label{GPLinMFm1mbct}`):
+- Remark 2.1 (`MinibatchGP.tex:376-389`, Eq. (2.8)):
   `relaxedObj_le_zero`, `norm_sq_le_of_relaxedObj_le_zero`, `norm_sq_le_of_isMinOn_relaxedObj`,
   `latent_norm_sq_le_of_relaxedObj_le_zero`, `latent_norm_sq_le_of_isMinOn_relaxedObj`,
   `isMinOn_productSet_iff_isMinOn_univ`.
@@ -76,7 +78,7 @@ Processes* (`arXiv:2306.00307`, `StochasticGP.tex`):
 None in the definitions and Section 2 reductions formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,7 +100,7 @@ def covOp : StrongDual ℝ U ≃ₗᵢ[ℝ] U :=
   (InnerProductSpace.toDual ℝ U).symm
 
 /-- Definitional unfolding of `covOp`. -/
-theorem covOp_def : covOp U = (InnerProductSpace.toDual ℝ U).symm := rfl
+theorem covOp_def : covOp U = (InnerProductSpace.toDual ℝ U).symm := by rfl
 
 variable {U}
 
@@ -193,12 +195,12 @@ def evalVec {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) (u : U) : EuclideanSpace
 
 /-- Definitional unfolding of `evalVec`. -/
 theorem evalVec_def {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) (u : U) :
-    evalVec ϕ u = WithLp.toLp 2 (fun j ↦ ϕ j u) := rfl
+    evalVec ϕ u = WithLp.toLp 2 (fun j ↦ ϕ j u) := by rfl
 
 /-- Coordinate evaluation of `evalVec`. -/
 @[simp, grind =]
 theorem evalVec_apply {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) (u : U) (j : Fin m) :
-    evalVec ϕ u j = ϕ j u := rfl
+    evalVec ϕ u j = ϕ j u := by rfl
 
 /-- Additivity of `evalVec` in `u`. -/
 @[simp]
@@ -233,24 +235,30 @@ def evalVecCLM {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) : U →L[ℝ] Euclide
 theorem evalVecCLM_def {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) :
     evalVecCLM ϕ =
       (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin m ↦ ℝ)).symm.toContinuousLinearMap.comp
-        (ContinuousLinearMap.pi ϕ) := rfl
+        (ContinuousLinearMap.pi ϕ) := by rfl
 
 /-- Application formula for `evalVecCLM`. -/
 @[simp, grind =]
 theorem evalVecCLM_apply {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) (u : U) :
-    evalVecCLM ϕ u = evalVec ϕ u := rfl
+    evalVecCLM ϕ u = evalVec ϕ u := by rfl
 
-/-- Totalized dual norm `‖ϕ‖_* = ∑ j, ‖ϕ j‖` matching the paper's notation. -/
+/-- L2 dual vector norm `‖ϕ‖_* = √(∑ j, ‖ϕ j‖²)` matching `‖ϕ‖_{U*}^2 = ∑ j, ‖ϕ_j‖_{U*}^2`
+(`MinibatchGP.tex`, Notations, line 298). -/
 def dualVecNorm {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) : ℝ :=
-  ∑ j : Fin m, ‖ϕ j‖
+  Real.sqrt (∑ j : Fin m, ‖ϕ j‖ ^ 2)
 
 /-- Definitional unfolding of `dualVecNorm`. -/
 theorem dualVecNorm_def {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) :
-    dualVecNorm ϕ = ∑ j : Fin m, ‖ϕ j‖ := rfl
+    dualVecNorm ϕ = Real.sqrt (∑ j : Fin m, ‖ϕ j‖ ^ 2) := by rfl
 
 /-- Nonnegativity of `dualVecNorm`. -/
 theorem dualVecNorm_nonneg {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) : 0 ≤ dualVecNorm ϕ :=
-  Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+  Real.sqrt_nonneg _
+
+/-- Squared identity `(dualVecNorm ϕ) ^ 2 = ∑ j, ‖ϕ j‖ ^ 2`. -/
+theorem dualVecNorm_sq {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) :
+    dualVecNorm ϕ ^ 2 = ∑ j : Fin m, ‖ϕ j‖ ^ 2 := by
+  rw [dualVecNorm_def, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)]
 
 /-- Euclidean evaluation bound: `‖evalVec ϕ u‖ ≤ dualVecNorm ϕ * ‖u‖`. -/
 theorem norm_evalVec_le {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) (u : U) :
@@ -265,10 +273,7 @@ theorem norm_evalVec_le {m : ℕ} (ϕ : Fin m → StrongDual ℝ U) (u : U) :
       _ = (∑ j : Fin m, ‖ϕ j‖ ^ 2) * ‖u‖ ^ 2 := by
           rw [Finset.sum_mul]
           refine Finset.sum_congr rfl fun j _ ↦ by ring
-      _ ≤ (∑ j : Fin m, ‖ϕ j‖) ^ 2 * ‖u‖ ^ 2 := by
-          refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
-          exact Finset.sum_sq_le_sq_sum_of_nonneg (fun j _ ↦ norm_nonneg _)
-      _ = (dualVecNorm ϕ * ‖u‖) ^ 2 := by rw [dualVecNorm_def]; ring
+      _ = (dualVecNorm ϕ * ‖u‖) ^ 2 := by rw [mul_pow, dualVecNorm_sq]
   have hrhs : 0 ≤ dualVecNorm ϕ * ‖u‖ := mul_nonneg (dualVecNorm_nonneg ϕ) (norm_nonneg u)
   exact (abs_le_of_sq_le_sq' hsq hrhs).2
 
@@ -281,7 +286,7 @@ section Objectives
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 variable {N : ℕ} {n : Fin N → ℕ}
 
-/-- Full-sample nonlinear GP optimization objective (`\label{nlprob}`, line 354):
+/-- Full-sample nonlinear GP optimization objective (`MinibatchGP.tex:355`, Eq. (2.5)):
 `J(u) = (λ / 2) ‖u‖² + (2N)⁻¹ ∑ i, (fᵢ([ϕᵢ, u]) - yᵢ)²`. -/
 def gpObj (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
@@ -294,9 +299,9 @@ theorem gpObj_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (y : Fin N → ℝ) (lam : ℝ) (u : U) :
     gpObj phi f y lam u =
       (lam / 2) * ‖u‖ ^ 2 +
-        (2 * (N : ℝ))⁻¹ * ∑ i : Fin N, (f i (evalVec (phi i) u) - y i) ^ 2 := rfl
+        (2 * (N : ℝ))⁻¹ * ∑ i : Fin N, (f i (evalVec (phi i) u) - y i) ^ 2 := by rfl
 
-/-- Relaxed GP objective with slack variables `z` (`\label{nldefvph}`, line 370):
+/-- Relaxed GP objective with slack variables `z` (`MinibatchGP.tex:371`, Eq. (2.7)):
 `φ(u, z) = (λ / 2) ‖u‖² + (β / (2N)) ∑ i, ‖[ϕᵢ, u] - zᵢ‖² + (2N)⁻¹ ∑ i, (fᵢ(zᵢ) - yᵢ)²`. -/
 def relaxedObj (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
@@ -312,9 +317,9 @@ theorem relaxedObj_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     relaxedObj phi f y lam beta u z =
       (lam / 2) * ‖u‖ ^ 2 +
         (beta / (2 * (N : ℝ))) * ∑ i : Fin N, ‖evalVec (phi i) u - z i‖ ^ 2 +
-        (2 * (N : ℝ))⁻¹ * ∑ i : Fin N, (f i (z i) - y i) ^ 2 := rfl
+        (2 * (N : ℝ))⁻¹ * ∑ i : Fin N, (f i (z i) - y i) ^ 2 := by rfl
 
-/-- Single-sample stochastic objective `φ(u, z; ξ)` (`line 395`). -/
+/-- Single-sample stochastic objective `φ(u, z; ξ)` (`MinibatchGP.tex:395`). -/
 def sampleObj (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (y : Fin N → ℝ) (lam beta : ℝ) (u : U) (z : LatentSpace n) (ξ : Fin N) : ℝ :=
@@ -327,10 +332,10 @@ theorem sampleObj_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (y : Fin N → ℝ) (lam beta : ℝ) (u : U) (z : LatentSpace n) (ξ : Fin N) :
     sampleObj phi f y lam beta u z ξ =
       (lam / 2) * ‖u‖ ^ 2 + (beta / 2) * ‖evalVec (phi ξ) u - z ξ‖ ^ 2 +
-        (1 / 2 : ℝ) * (f ξ (z ξ) - y ξ) ^ 2 := rfl
+        (1 / 2 : ℝ) * (f ξ (z ξ) - y ξ) ^ 2 := by rfl
 
-/-- Subset mini-batch objective `φ(u, z; I)` (`\label{nlGPvpI}`, line 391) for `I : Finset (Fin N)`.
--/
+/-- Subset mini-batch objective `φ(u, z; I)` (`MinibatchGP.tex:392`, Eq. (2.9)) for
+`I : Finset (Fin N)`. -/
 def miniBatchObj (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (y : Fin N → ℝ) (lam beta : ℝ) (I : Finset (Fin N)) (u : U) (z : LatentSpace n) : ℝ :=
@@ -345,10 +350,10 @@ theorem miniBatchObj_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     miniBatchObj phi f y lam beta I u z =
       (lam / 2) * ‖u‖ ^ 2 +
         (beta / (2 * (I.card : ℝ))) * ∑ i ∈ I, ‖evalVec (phi i) u - z i‖ ^ 2 +
-        (2 * (I.card : ℝ))⁻¹ * ∑ i ∈ I, (f i (z i) - y i) ^ 2 := rfl
+        (2 * (I.card : ℝ))⁻¹ * ∑ i ∈ I, (f i (z i) - y i) ^ 2 := by rfl
 
 /-- Tuple mini-batch objective `φ(u, z; batch)` for an i.i.d. mini-batch tuple
-`batch : Fin M → Fin N` (`lines 552–553`), averaging `sampleObj` over `j : Fin M`. -/
+`batch : Fin M → Fin N` (`MinibatchGP.tex:552–553`), averaging `sampleObj` over `j : Fin M`. -/
 def miniBatchTupleObj (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (y : Fin N → ℝ) (lam beta : ℝ) {M : ℕ} (batch : Fin M → Fin N)
@@ -365,7 +370,7 @@ theorem miniBatchTupleObj_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ
     miniBatchTupleObj phi f y lam beta batch u z =
       (lam / 2) * ‖u‖ ^ 2 +
         (beta / (2 * (M : ℝ))) * ∑ j : Fin M, ‖evalVec (phi (batch j)) u - z (batch j)‖ ^ 2 +
-        (2 * (M : ℝ))⁻¹ * ∑ j : Fin M, (f (batch j) (z (batch j)) - y (batch j)) ^ 2 := rfl
+        (2 * (M : ℝ))⁻¹ * ∑ j : Fin M, (f (batch j) (z (batch j)) - y (batch j)) ^ 2 := by rfl
 
 /-- Over `Finset.univ`, `miniBatchObj` coincides with `relaxedObj`. -/
 @[simp, grind =]
@@ -471,10 +476,10 @@ theorem pdeCollocationFunctional_def {N_Ω N_b D_b D_Ω : ℕ}
     (∀ i j u, pdeCollocationFunctional L_bdry L_int x_int x_bdry (Sum.inl i) j u =
         L_int j u (x_int i)) ∧
       (∀ i j u, pdeCollocationFunctional L_bdry L_int x_int x_bdry (Sum.inr i) j u =
-        L_bdry j u (x_bdry i)) :=
-  ⟨fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+        L_bdry j u (x_bdry i)) := by
+  exact ⟨fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
 
-/-- Nonlinear PDE/boundary residual map `F` per collocation sample (`lines 336–341`). -/
+/-- Nonlinear PDE/boundary residual map `F` per collocation sample (`MinibatchGP.tex:336–341`). -/
 def pdeCollocationMap {N_Ω N_b D_b D_Ω : ℕ}
     (P : EuclideanSpace ℝ (Fin D_Ω) → ℝ) (B : EuclideanSpace ℝ (Fin D_b) → ℝ) :
     ∀ s : Fin N_Ω ⊕ Fin N_b,
@@ -486,10 +491,10 @@ def pdeCollocationMap {N_Ω N_b D_b D_Ω : ℕ}
 theorem pdeCollocationMap_def {N_Ω N_b D_b D_Ω : ℕ}
     (P : EuclideanSpace ℝ (Fin D_Ω) → ℝ) (B : EuclideanSpace ℝ (Fin D_b) → ℝ) :
     (∀ i, pdeCollocationMap (N_Ω := N_Ω) (N_b := N_b) P B (Sum.inl i) = P) ∧
-      (∀ i, pdeCollocationMap (N_Ω := N_Ω) (N_b := N_b) P B (Sum.inr i) = B) :=
-  ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩
+      (∀ i, pdeCollocationMap (N_Ω := N_Ω) (N_b := N_b) P B (Sum.inr i) = B) := by
+  exact ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩
 
-/-- The GP PDE collocation objective (`\label{pdeminprob}`, line 345) for interior PDE
+/-- The GP PDE collocation objective (`MinibatchGP.tex:346`, Eq. (2.4)) for interior PDE
 `P(L_{D_b+1} u, ..., L_D u) = f` on `N_Ω` interior points and boundary condition
 `B(L_1 u, ..., L_{D_b} u) = g` on `N_b` boundary points. -/
 def pdeCollocationObj {N_Ω N_b D_b D_Ω : ℕ}
@@ -518,7 +523,7 @@ theorem pdeCollocationObj_def {N_Ω N_b D_b D_Ω : ℕ}
           (∑ i : Fin N_Ω,
               (P (WithLp.toLp 2 (fun j ↦ L_int j u (x_int i))) - f (x_int i)) ^ 2 +
             ∑ i : Fin N_b,
-              (B (WithLp.toLp 2 (fun j ↦ L_bdry j u (x_bdry i))) - g (x_bdry i)) ^ 2) := rfl
+              (B (WithLp.toLp 2 (fun j ↦ L_bdry j u (x_bdry i))) - g (x_bdry i)) ^ 2) := by rfl
 
 /-- Reduction from Section 2.1's nonlinear PDE collocation problem to
 Section 2.2's general nonlinear-measurement GP objective `gpObj`

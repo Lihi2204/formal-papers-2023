@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Maier, Camille Castera, Peter Ochs,
    "Near-optimal Closed-loop Method via Lyapunov Damping for Convex Optimization",
-   arXiv:2311.10053, https://arxiv.org/abs/2311.10053v1. Original paper copyright (c) 2023 the
+   arXiv:2311.10053, https://arxiv.org/abs/2311.10053v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Severin Maier, Camille Castera, and Peter Ochs,
 "Near-optimal Closed-loop Method via Lyapunov Damping for Convex Optimization",
-arXiv:2311.10053 (v1), https://arxiv.org/abs/2311.10053v1.
+arXiv:2311.10053 (v2), https://arxiv.org/abs/2311.10053v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -33,7 +33,7 @@ import PaperLib.Optimization.FirstOrder.Smoothness
 Explicit inertial discretization of the autonomous Lyapunov Damping (`LD`) dynamical system and
 convergence theory for the **LY**apunov **D**amped **I**nertial **A**lgorithm (`LYDIA`) from
 Severin Maier, Camille Castera, and Peter Ochs, *Near-optimal Closed-loop Method via Lyapunov
-Damping for Convex Optimization* (`arXiv:2311.10053v1`, Section 5.1).
+Damping for Convex Optimization* (`arXiv:2311.10053v2`, Section 5.1).
 
 Given a real Hilbert space `H`, an objective `f : H → ℝ` with global infimum `fStar f`, a positive
 step-size `s > 0` (corresponding to time-discretization step `√s`), and consecutive iterates
@@ -80,7 +80,7 @@ Nesterov-style extrapolated point `y_k = x_k + (1 - β_k) • (x_k - x_{k-1})`, 
 
 ## Source correspondence
 
-Read against `arxiv.tex` (`arXiv:2311.10053v1`), Section 5.1
+Read against `arxiv.tex` (`arXiv:2311.10053v2`), Section 5.1
 (`\label{sec::exp}`, `lines 615–716`):
 
 * `\label{eq::discretelyapunov}` (`lines 620–623`): `Papers.arxiv_2311_10053.discreteLDEnergy`,

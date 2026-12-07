@@ -23,9 +23,10 @@ import Mathlib.Tactic.Ring
 # Nonlinear Parareal Methods (`NPA-I` and `NPA-II`): Operators, Newton Step, and Coarse Properties
 
 Formalization of the nonlinear Parareal propagators, Newton-linearized coarse step
-(`\eqref{nonl_eq}`–`\eqref{co_op_npa2}`), and coarse growth and Lipschitz bounds from Section 3
-(lines 412–532) of Gobinda Garai and Bankim C. Mandal, "Linear and Nonlinear Parareal Methods for
-the Cahn-Hilliard Equation" (`arXiv:2304.14074v1`), proved under standard Lean axioms.
+(Eqs. (3.17)–(3.19), `Parareal_for_CH.tex:506–516`), and coarse growth and Lipschitz bounds from
+Section 3 (`Parareal_for_CH.tex:412–532`) of Gobinda Garai and Bankim C. Mandal, "Linear and
+Nonlinear Parareal Methods for the Cahn-Hilliard Equation" (`arXiv:2304.14074v1`), proved under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -37,38 +38,37 @@ the Cahn-Hilliard Equation" (`arXiv:2304.14074v1`), proved under standard Lean a
   `Papers.arxiv_2304_14074.npaIICoarseOp`, `Papers.arxiv_2304_14074.npaIICoarseOpLit`,
   `Papers.arxiv_2304_14074.npaIIPureCoarseOp`, `Papers.arxiv_2304_14074.npaIIIter`,
   `Papers.arxiv_2304_14074.npaIIExact`, `Papers.arxiv_2304_14074.npaIIError`: `NPA-II`
-  nonlinear residual (`\eqref{nonl_eq}`), Newton update (`\eqref{Newton_iter}`), linearized and
-  unlinearized coarse propagators, and Parareal iterates.
+  nonlinear residual (Eq. (3.17)), Newton update (Eq. (3.18)), linearized and unlinearized
+  coarse propagators, and Parareal iterates.
 * `Papers.arxiv_2304_14074.npaIGrowth`, `Papers.arxiv_2304_14074.npaILipschitz`,
   `Papers.arxiv_2304_14074.npaIIGrowth`, `Papers.arxiv_2304_14074.npaIILipschitz`,
   `Papers.arxiv_2304_14074.npaII_lip_m_zero_false`: coarse growth/Lipschitz contraction bounds
-  and sharpness of `1 ≤ m` in `\ref{Lip_G_npa2}`.
+  and sharpness of `1 ≤ m` in Lemma 3.18 (`Parareal_for_CH.tex:525–532`).
 
 ## Source correspondence
 
-* `Parareal_for_CH.tex` (`arXiv:2304.14074v1`, Section 3,
-  lines 412–532):
-  * Lemma `\ref{growth_G}` (lines 413–419): `npaIGrowth`, `npaIGrowth_strict`
-  * Lemma `\ref{Lip_G}` (lines 421–428): `npaILipschitz`
-  * Equations `\eqref{nonl_eq}`–`\eqref{co_op_npa2}` (lines 505–517): `npaIINonlinearRes`,
+* `Parareal_for_CH.tex` (`arXiv:2304.14074v1`, Section 3, `Parareal_for_CH.tex:412–532`):
+  * Lemma 3.12 (`Parareal_for_CH.tex:413–419`): `npaIGrowth`, `npaIGrowth_strict`
+  * Lemma 3.13 (`Parareal_for_CH.tex:421–428`): `npaILipschitz`
+  * Eqs. (3.17)–(3.19) (`Parareal_for_CH.tex:505–517`): `npaIINonlinearRes`,
     `npaIINonlinearRes_eq_zero_iff`, `npaIINewtonMat`, `isUnit_npaIINewtonMat`,
     `npaIINewtonStep`, `npaIINewtonStep_spec`, `npaIINewtonStep_fixed_point_iff`,
     `npaIICoarseOp`, `npaIICoarseOpLit`
-  * Lemma `\ref{growth_G_npa2}` (lines 518–524): `npaIIGrowth`, `npaIIGrowth_strict`,
+  * Lemma 3.17 (`Parareal_for_CH.tex:518–524`): `npaIIGrowth`, `npaIIGrowth_strict`,
     `npaIIGrowthLit`
-  * Lemma `\ref{Lip_G_npa2}` (lines 525–532): `npaIILipschitz`, `npaIILipschitzLit`,
+  * Lemma 3.18 (`Parareal_for_CH.tex:525–532`): `npaIILipschitz`, `npaIILipschitzLit`,
     `npaII_lip_m_zero_false`
 
 ## Formalization Notes
 
-* In `\eqref{co_op_npa2}` (line 515), the factor `\varepsilon^2` on `\Delta T D_h^2` is omitted in
-  print (`npaIICoarseOpLit`), whereas `\eqref{Newton_iter}` and `P_3` retain `\varepsilon^2`
-  (`npaIICoarseOp`).
-* In Lemma `\ref{Lip_G_npa2}` (lines 525–532), the bound `‖P_3^m‖ ≤ ‖P_3‖` requires `1 ≤ m`; at
-  `m = 0`, `P_3^0 = I` violates `‖u₁ - u₂‖ ≤ ‖P_3‖ * ‖u₁ - u₂‖` (`npaII_lip_m_zero_false`).
+* In Eq. (3.19) (`Parareal_for_CH.tex:515`), the factor `\varepsilon^2` on `\Delta T D_h^2` is
+  omitted in print (`npaIICoarseOpLit`), whereas Eq. (3.18) (`Parareal_for_CH.tex:511`) and `P_3`
+  retain `\varepsilon^2` (`npaIICoarseOp`).
+* In Lemma 3.18 (`Parareal_for_CH.tex:525–532`), the bound `‖P_3^m‖ ≤ ‖P_3‖` requires `1 ≤ m`;
+  at `m = 0`, `P_3^0 = I` violates `‖u₁ - u₂‖ ≤ ‖P_3‖ * ‖u₁ - u₂‖` (`npaII_lip_m_zero_false`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 
@@ -87,7 +87,7 @@ noncomputable def npaIFineOp (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 /-- Definitional unfolding of `npaIFineOp`. -/
 theorem npaIFineOp_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
     (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    npaIFineOp Nx h ΔT ε J u = nonlinApprox1FineOp Nx h ΔT ε J u := rfl
+    npaIFineOp Nx h ΔT ε J u = nonlinApprox1FineOp Nx h ΔT ε J u := by rfl
 
 /-- Linearized coarse propagator for `NPA-I`, acting by `P_1`. -/
 noncomputable def npaICoarseOp (Nx : ℕ) (h ΔT ε : ℝ)
@@ -96,7 +96,7 @@ noncomputable def npaICoarseOp (Nx : ℕ) (h ΔT ε : ℝ)
 
 /-- Definitional unfolding of `npaICoarseOp`. -/
 theorem npaICoarseOp_def (Nx : ℕ) (h ΔT ε : ℝ) (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    npaICoarseOp Nx h ΔT ε u = (coarseAmplification Nx h ΔT ε 1).toEuclideanLin u := rfl
+    npaICoarseOp Nx h ΔT ε u = (coarseAmplification Nx h ΔT ε 1).toEuclideanLin u := by rfl
 
 /-- Discrete Parareal iterates `U_n^k` for `NPA-I`. -/
 noncomputable def npaIIter (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
@@ -109,7 +109,7 @@ theorem npaIIter_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
     (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) (k n : ℕ) :
     npaIIter Nx h ΔT ε J u₀ k n = pararealIter
       (fun _ ↦ npaICoarseOp Nx h ΔT ε) (fun _ ↦ npaIFineOp Nx h ΔT ε J)
-      u₀ (seqTraj (fun _ ↦ npaICoarseOp Nx h ΔT ε) u₀) k n := rfl
+      u₀ (seqTraj (fun _ ↦ npaICoarseOp Nx h ΔT ε) u₀) k n := by rfl
 
 /-- Exact sequential fine trajectory `U_n` for `NPA-I`. -/
 noncomputable def npaIExact (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
@@ -120,7 +120,7 @@ noncomputable def npaIExact (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 theorem npaIExact_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2)))
     (n : ℕ) :
     npaIExact Nx h ΔT ε J u₀ n =
-      seqTraj (fun _ ↦ npaIFineOp Nx h ΔT ε J) u₀ n := rfl
+      seqTraj (fun _ ↦ npaIFineOp Nx h ΔT ε J) u₀ n := by rfl
 
 /-- Parareal error `E_n^k = U_n - U_n^k` for `NPA-I`. -/
 noncomputable def npaIError (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
@@ -132,7 +132,7 @@ noncomputable def npaIError (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 theorem npaIError_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
     (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) (k n : ℕ) :
     npaIError Nx h ΔT ε J u₀ k n = NumericalAnalysis.Parareal.pararealError
-      (fun _ ↦ npaICoarseOp Nx h ΔT ε) (fun _ ↦ npaIFineOp Nx h ΔT ε J) u₀ k n := rfl
+      (fun _ ↦ npaICoarseOp Nx h ΔT ε) (fun _ ↦ npaIFineOp Nx h ΔT ε J) u₀ k n := by rfl
 
 /-- Evaluation of `npaIError` as `npaIExact - npaIIter`. -/
 @[simp, grind =]
@@ -151,12 +151,12 @@ noncomputable def npaIIFineOp (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 /-- Definitional unfolding of `npaIIFineOp`. -/
 theorem npaIIFineOp_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
     (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    npaIIFineOp Nx h ΔT ε J u = nonlinApprox1FineOp Nx h ΔT ε J u := rfl
+    npaIIFineOp Nx h ΔT ε J u = nonlinApprox1FineOp Nx h ΔT ε J u := by rfl
 
 /-- `npaIIFineOp` agrees pointwise with `npaIFineOp`. -/
 theorem npaIIFineOp_eq_npaIFineOp (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
     (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    npaIIFineOp Nx h ΔT ε J u = npaIFineOp Nx h ΔT ε J u := rfl
+    npaIIFineOp Nx h ΔT ε J u = npaIFineOp Nx h ΔT ε J u := by rfl
 
 /-- Nonlinear residual `H(y) = y + ε² Δt D_h² y - Δt D_h y³ - (I - Δt D_h) u` whose zeros
 define the nonlinear Eyre step in `NPA-II`. -/
@@ -172,7 +172,7 @@ theorem npaIINonlinearRes_def (Nx : ℕ) (h Δt ε : ℝ)
     npaIINonlinearRes Nx h Δt ε u y =
       y + (ε ^ 2 * Δt) • (discreteLaplacian Nx h ^ 2).toEuclideanLin y -
         Δt • (discreteLaplacian Nx h).toEuclideanLin (entryCube y) -
-        (1 - Δt • discreteLaplacian Nx h).toEuclideanLin u := rfl
+        (1 - Δt • discreteLaplacian Nx h).toEuclideanLin u := by rfl
 
 /-- Zeros of `npaIINonlinearRes Nx h Δt ε u` coincide with `nonlinApprox1Step Nx h Δt ε u`
 whenever `h ≠ 0`, `0 < Δt`, and `0 < ε`. -/
@@ -207,7 +207,7 @@ noncomputable def npaIINewtonMat (Nx : ℕ) (h Δt ε : ℝ) (y : Fin (Nx - 2) �
 /-- Definitional unfolding of `npaIINewtonMat`. -/
 theorem npaIINewtonMat_def (Nx : ℕ) (h Δt ε : ℝ) (y : Fin (Nx - 2) → ℝ) :
     npaIINewtonMat Nx h Δt ε y = 1 + (ε ^ 2 * Δt) • (discreteLaplacian Nx h ^ 2) -
-      (3 * Δt) • (discreteLaplacian Nx h * Matrix.diagonal (fun j ↦ (y j) ^ 2)) := rfl
+      (3 * Δt) • (discreteLaplacian Nx h * Matrix.diagonal (fun j ↦ (y j) ^ 2)) := by rfl
 
 /-- `npaIINewtonMat Nx h Δt ε y` is invertible whenever `h ≠ 0` and `0 < Δt`. -/
 theorem isUnit_npaIINewtonMat (Nx : ℕ) {h Δt : ℝ} (hh : h ≠ 0) (hΔt : 0 < Δt)
@@ -240,7 +240,7 @@ theorem npaIINewtonStep_def (Nx : ℕ) (h Δt ε : ℝ) (u y : EuclideanSpace �
     npaIINewtonStep Nx h Δt ε u y =
       (npaIINewtonMat Nx h Δt ε y.ofLp)⁻¹.toEuclideanLin
         ((1 - Δt • discreteLaplacian Nx h).toEuclideanLin u -
-          (2 * Δt) • (discreteLaplacian Nx h).toEuclideanLin (entryCube y)) := rfl
+          (2 * Δt) • (discreteLaplacian Nx h).toEuclideanLin (entryCube y)) := by rfl
 
 private lemma npaIINewtonMat_mul_self (Nx : ℕ) (h Δt ε : ℝ)
     (y : EuclideanSpace ℝ (Fin (Nx - 2))) :
@@ -314,7 +314,7 @@ noncomputable def npaIICoarseOp (Nx : ℕ) (h ΔT ε : ℝ) (m : ℕ)
 /-- Definitional unfolding of `npaIICoarseOp`. -/
 theorem npaIICoarseOp_def (Nx : ℕ) (h ΔT ε : ℝ) (m : ℕ)
     (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    npaIICoarseOp Nx h ΔT ε m u = (coOpNpa2 Nx h ΔT ε m).toEuclideanLin u := rfl
+    npaIICoarseOp Nx h ΔT ε m u = (coOpNpa2 Nx h ΔT ε m).toEuclideanLin u := by rfl
 
 /-- Literal printed Newton-linearized coarse propagator for `NPA-II` (omitting `ε²`). -/
 noncomputable def npaIICoarseOpLit (Nx : ℕ) (h ΔT : ℝ) (m : ℕ)
@@ -324,7 +324,7 @@ noncomputable def npaIICoarseOpLit (Nx : ℕ) (h ΔT : ℝ) (m : ℕ)
 /-- Definitional unfolding of `npaIICoarseOpLit`. -/
 theorem npaIICoarseOpLit_def (Nx : ℕ) (h ΔT : ℝ) (m : ℕ)
     (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    npaIICoarseOpLit Nx h ΔT m u = (coOpNpa2Lit Nx h ΔT m).toEuclideanLin u := rfl
+    npaIICoarseOpLit Nx h ΔT m u = (coOpNpa2Lit Nx h ΔT m).toEuclideanLin u := by rfl
 
 /-- `npaIICoarseOpLit Nx h ΔT m` coincides with `npaIICoarseOp Nx h ΔT 1 m`. -/
 theorem npaIICoarseOpLit_eq_npaIICoarseOp_one (Nx : ℕ) (h ΔT : ℝ) (m : ℕ)
@@ -339,7 +339,7 @@ noncomputable def npaIIPureCoarseOp (Nx : ℕ) (h ΔT ε : ℝ)
 
 /-- Definitional unfolding of `npaIIPureCoarseOp`. -/
 theorem npaIIPureCoarseOp_def (Nx : ℕ) (h ΔT ε : ℝ) (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    npaIIPureCoarseOp Nx h ΔT ε u = nonlinApprox1Step Nx h ΔT ε u := rfl
+    npaIIPureCoarseOp Nx h ΔT ε u = nonlinApprox1Step Nx h ΔT ε u := by rfl
 
 /-- Discrete Parareal iterates `U_n^k` for `NPA-II` using `npaIICoarseOp`. -/
 noncomputable def npaIIIter (Nx : ℕ) (h ΔT ε : ℝ) (J m : ℕ)
@@ -352,7 +352,7 @@ theorem npaIIIter_def (Nx : ℕ) (h ΔT ε : ℝ) (J m : ℕ)
     (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) (k n : ℕ) :
     npaIIIter Nx h ΔT ε J m u₀ k n = pararealIter
       (fun _ ↦ npaIICoarseOp Nx h ΔT ε m) (fun _ ↦ npaIIFineOp Nx h ΔT ε J)
-      u₀ (seqTraj (fun _ ↦ npaIICoarseOp Nx h ΔT ε m) u₀) k n := rfl
+      u₀ (seqTraj (fun _ ↦ npaIICoarseOp Nx h ΔT ε m) u₀) k n := by rfl
 
 /-- Exact sequential fine trajectory `U_n` for `NPA-II`. -/
 noncomputable def npaIIExact (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
@@ -363,7 +363,7 @@ noncomputable def npaIIExact (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 theorem npaIIExact_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2)))
     (n : ℕ) :
     npaIIExact Nx h ΔT ε J u₀ n =
-      seqTraj (fun _ ↦ npaIIFineOp Nx h ΔT ε J) u₀ n := rfl
+      seqTraj (fun _ ↦ npaIIFineOp Nx h ΔT ε J) u₀ n := by rfl
 
 /-- Parareal error `E_n^k = U_n - U_n^k` for `NPA-II`. -/
 noncomputable def npaIIError (Nx : ℕ) (h ΔT ε : ℝ) (J m : ℕ)
@@ -375,7 +375,7 @@ noncomputable def npaIIError (Nx : ℕ) (h ΔT ε : ℝ) (J m : ℕ)
 theorem npaIIError_def (Nx : ℕ) (h ΔT ε : ℝ) (J m : ℕ)
     (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) (k n : ℕ) :
     npaIIError Nx h ΔT ε J m u₀ k n = NumericalAnalysis.Parareal.pararealError
-      (fun _ ↦ npaIICoarseOp Nx h ΔT ε m) (fun _ ↦ npaIIFineOp Nx h ΔT ε J) u₀ k n := rfl
+      (fun _ ↦ npaIICoarseOp Nx h ΔT ε m) (fun _ ↦ npaIIFineOp Nx h ΔT ε J) u₀ k n := by rfl
 
 /-- Evaluation of `npaIIError` as `npaIIExact - npaIIIter`. -/
 @[simp, grind =]

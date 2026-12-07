@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2312.17009`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Continued fractions for $q$-deformed real numbers,
 $\{-1,0,1\}$-Hankel determinants, and Somos-Gale-Robinson sequences* (`arXiv:2312.17009v2`,
 submitted `2023-12-28`, updated `2024-09-20`, `main.tex` dated `2024-09-19`; published in

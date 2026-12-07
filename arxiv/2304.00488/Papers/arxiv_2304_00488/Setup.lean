@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott Pesme, Nicolas Flammarion,
-   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v1),
+   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v2),
    https://arxiv.org/abs/2304.00488. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ import Mathlib.LinearAlgebra.AffineSpace.Combination
 
 This module formalizes the mathematical setup of Section 1 (`Sections/setup.tex`) of Scott Pesme
 and Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks*
-(`arXiv:2304.00488v1`):
+(`arXiv:2304.00488v2`):
 
 - Canonical Euclidean carriers (`EuclideanSpace ℝ (Fin d)` and `WeightSpace d`), Hadamard product,
   feature matrix rows/columns, and quadratic regression loss `quadLoss`.

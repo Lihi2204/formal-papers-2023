@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christof Schötz, "Variance Inequalities for
-   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v1),
+   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v4),
    https://arxiv.org/abs/2310.13668. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Mathlib.Probability.ConditionalProbability
 
 Formalization of Figure `fig:stickfig` (e) and (g) (`sec_varineq_hadamard_median.tex:446-506`)
 of Christof Schötz, *Variance Inequalities for Transformed Fréchet Means in Hadamard Spaces*,
-`arXiv:2310.13668v1`:
+`arXiv:2310.13668v4`:
 
 * `(e)` Uniform half-disk on the upper closed head disk (weight `1/2`) plus point masses `1/3`
   and `1/6` at the two leg bottoms has median set `stickTorsoGeo '' Icc 0 2`.

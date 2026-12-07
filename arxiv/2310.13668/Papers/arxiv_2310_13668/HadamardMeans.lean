@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christof Schötz, "Variance Inequalities for
-   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v1),
+   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v4),
    https://arxiv.org/abs/2310.13668. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Papers.arxiv_2310_13668.GConvexSecondDeriv
 
 Formalization of Section 5.1 (`lmm:closedBoundedConvex` and remarks, `sec_varineq_hadamard.tex`)
 of Christof Schötz, *Variance Inequalities for Transformed Fréchet Means in Hadamard Spaces*,
-`arXiv:2310.13668v1`: geodesic convexity and continuity of the variance functional, nonemptiness,
+`arXiv:2310.13668v4`: geodesic convexity and continuity of the variance functional, nonemptiness,
 closedness, boundedness, convexity, and reference independence of $\tau$-Fréchet mean sets,
 compactness under local compactness (Hopf–Rinow), and separable closed convex hull containment.
 -/

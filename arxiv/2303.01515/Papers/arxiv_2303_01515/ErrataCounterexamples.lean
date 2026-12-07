@@ -46,7 +46,8 @@ models. Each erratum is paired with its sharp repair in the main formalization (
   Chapter 5 Lemma `r_lips_chp5` (`tex/chapter5.tex:114`) on a coercive `vanillaCnn` model.
 - `chapter5_envelope_and_phi_decay_counterexample`: refutes both `Ψ(X) ≤ Ψ^ε(X) + m ε`
   (`tex/chapter5.tex:161`) and Chapter 5 Lemma `lem:phi_decay_chp5` (`tex/chapter5.tex:141`) due
-  to the omitted modality factor `3` in `+ 3 m ε`, for all valid Algorithm 2 hyperparameters.
+  to the omitted modality factor `3` in `+ 3 m ε`, for all valid Chapter 5 Algorithm 1
+  hyperparameters.
 
 ## Source correspondence
 
@@ -74,7 +75,7 @@ private noncomputable def cnn1Out : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ :=
   equivEuclid1.toContinuousLinearMap
 
 private noncomputable def cnn1 (x : ℝ) : ℝ :=
-  vanillaCnn 1 cnn1In [] cnn1Out x
+  vanillaCnn 1 cnn1In .nil cnn1Out x
 
 private theorem cnn1_eq_smoothRelu (x : ℝ) : cnn1 x = smoothRelu 1 x := by
   have he (u : EuclideanSpace ℝ (Fin 1)) : equivEuclid1 u = u 0 := by simp [equivEuclid1]
@@ -253,8 +254,7 @@ theorem chapter4_envelope_and_phi_decay_counterexample :
         (ContinuousLinearEquiv.funUnique (Fin 1) ℝ ℝ)
     let W_in : Fin 4 → (ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) :=
       fun _ ↦ e.symm.toContinuousLinearMap
-    let hidden : Fin 4 → List (EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1)) :=
-      fun _ ↦ []
+    let hidden : Fin 4 → CnnHidden 1 1 := fun _ ↦ .nil
     let W_out : Fin 4 → (EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) :=
       fun _ ↦ e.toContinuousLinearMap
     let g : Fin 4 → ℝ → ℝ := fun j ↦ vanillaCnn 1 (W_in j) (hidden j) (W_out j)
@@ -352,8 +352,7 @@ theorem chapter4_lem_inner_part2_missing_kappa_m_counterexample :
         (ContinuousLinearEquiv.funUnique (Fin 1) ℝ ℝ)
     let W_in : Fin 4 → (ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) :=
       fun _ ↦ e.symm.toContinuousLinearMap
-    let hidden : Fin 4 → List (EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1)) :=
-      fun _ ↦ []
+    let hidden : Fin 4 → CnnHidden 1 1 := fun _ ↦ .nil
     let W_out : Fin 4 → (EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) :=
       fun _ ↦ e.toContinuousLinearMap
     let g : Fin 4 → ℝ → ℝ := fun j ↦ vanillaCnn 1 (W_in j) (hidden j) (W_out j)
@@ -575,8 +574,7 @@ theorem chapter4_lem_inner_part2_unguarded_alpha_counterexample :
         (ContinuousLinearEquiv.funUnique (Fin 1) ℝ ℝ)
     let W_in : Fin 1 → (ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) :=
       fun _ ↦ e.symm.toContinuousLinearMap
-    let hidden : Fin 1 → List (EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1)) :=
-      fun _ ↦ []
+    let hidden : Fin 1 → CnnHidden 1 1 := fun _ ↦ .nil
     let W_out : Fin 1 → (EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) :=
       fun _ ↦ e.toContinuousLinearMap
     let g : Fin 1 → ℝ → ℝ := fun j ↦ vanillaCnn 1 (W_in j) (hidden j) (W_out j)
@@ -775,7 +773,7 @@ private noncomputable def synthIn1 :
 
 private noncomputable def synthCnn1 :
     WithLp 2 (FeatureTensor 1 ℝ × FeatureTensor 1 ℝ) → ℝ :=
-  vanillaCnn 1 synthIn1 [] cnn1Out
+  vanillaCnn 1 synthIn1 .nil cnn1Out
 
 private theorem synthCnn1_eq (p : WithLp 2 (FeatureTensor 1 ℝ × FeatureTensor 1 ℝ)) :
     synthCnn1 p = smoothRelu 1 (p.fst 0 + p.snd 0) := by
@@ -844,7 +842,7 @@ private theorem chp5_system_regularity_and_coercive
   intro A₁ A₂ h gSyn
   have hA : A₁ ≠ 0 := fun h0 ↦ by have := DFunLike.congr_fun h0 1; simp [A₁] at this
   obtain ⟨_, _, _, _, hg_diff, _, _⟩ :=
-    vanillaCnn_regularity (zero_lt_one' ℝ) synthIn1 [] cnn1Out
+    vanillaCnn_regularity (zero_lt_one' ℝ) synthIn1 .nil cnn1Out
   have hcoer : VariationalAnalysis.IsCoercive
       (fun X ↦ (multimodalObjective A₁ A₂ f₁ f₂ h gSyn 1 X : EReal)) := by
     rw [VariationalAnalysis.isCoercive_iff_forall_exists]
@@ -923,7 +921,7 @@ theorem chapter5_r_lips_counterexample :
     let f₂ : ℝ := -1
     let W_in_h : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) := e.symm.toContinuousLinearMap
     let W_out_h : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := e.toContinuousLinearMap
-    let h : Fin 3 → Fin 1 → ℝ → ℝ := fun _ _ ↦ vanillaCnn 1 W_in_h [] W_out_h
+    let h : Fin 3 → Fin 1 → ℝ → ℝ := fun _ _ ↦ vanillaCnn 1 W_in_h .nil W_out_h
     let W_in_g : WithLp 2 (FeatureTensor 1 ℝ × FeatureTensor 1 ℝ) →L[ℝ]
         EuclideanSpace ℝ (Fin 1) :=
       LinearMap.toContinuousLinearMap
@@ -931,7 +929,7 @@ theorem chapter5_r_lips_counterexample :
           map_add' := fun p q ↦ by ext i; simp; ring
           map_smul' := fun c p ↦ by ext i; simp; ring }
     let gSyn : WithLp 2 (FeatureTensor 1 ℝ × FeatureTensor 1 ℝ) → ℝ :=
-      vanillaCnn 1 W_in_g [] W_out_h
+      vanillaCnn 1 W_in_g .nil W_out_h
     A₁ ≠ 0 ∧ A₂ ≠ 0 ∧
       VariationalAnalysis.IsCoercive
         (fun X ↦ (multimodalObjective A₁ A₂ f₁ f₂ h gSyn 1 X : EReal)) ∧
@@ -1073,7 +1071,7 @@ theorem chapter5_r_lips_counterexample :
 
 /-- Concrete counterexample refuting both `Ψ(X) ≤ Ψ^ε(X) + m ε` (`tex/chapter5.tex:161`) and
 Chapter 5 Lemma `lem:phi_decay_chp5` (`tex/chapter5.tex:141`) on a coercive `vanillaCnn` model
-for all valid Algorithm 2 hyperparameters (`αInit`, `0 < ρ < 1`, `a > 0`, `σ > 0`). -/
+for all valid Chapter 5 Algorithm 1 hyperparameters (`αInit`, `0 < ρ < 1`, `a > 0`, `σ > 0`). -/
 theorem chapter5_envelope_and_phi_decay_counterexample :
     let e : EuclideanSpace ℝ (Fin 1) ≃L[ℝ] ℝ :=
       (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 1 ↦ ℝ)).trans
@@ -1085,7 +1083,7 @@ theorem chapter5_envelope_and_phi_decay_counterexample :
     let f₂ : ℝ := f₁
     let W_in_h : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) := e.symm.toContinuousLinearMap
     let W_out_h : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := e.toContinuousLinearMap
-    let h : Fin 3 → Fin 1 → ℝ → ℝ := fun _ _ ↦ vanillaCnn 1 W_in_h [] W_out_h
+    let h : Fin 3 → Fin 1 → ℝ → ℝ := fun _ _ ↦ vanillaCnn 1 W_in_h .nil W_out_h
     let W_in_g : WithLp 2 (FeatureTensor 1 ℝ × FeatureTensor 1 ℝ) →L[ℝ]
         EuclideanSpace ℝ (Fin 1) :=
       LinearMap.toContinuousLinearMap
@@ -1093,7 +1091,7 @@ theorem chapter5_envelope_and_phi_decay_counterexample :
           map_add' := fun p q ↦ by ext i; simp; ring
           map_smul' := fun c p ↦ by ext i; simp; ring }
     let gSyn : WithLp 2 (FeatureTensor 1 ℝ × FeatureTensor 1 ℝ) → ℝ :=
-      vanillaCnn 1 W_in_g [] W_out_h
+      vanillaCnn 1 W_in_g .nil W_out_h
     let γ : ℝ := 1
     let X₀ : MultimodalState ℝ := WithLp.toLp 2 ![c₁, c₁, 10]
     let ε₀ : ℝ := 1

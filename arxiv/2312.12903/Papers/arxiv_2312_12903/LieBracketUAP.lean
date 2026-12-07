@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifei Duan, Yongqiang Cai, "A Minimal
-   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v1),
+   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v2),
    https://arxiv.org/abs/2312.12903. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Universal Approximation for Lie Bracket-Generating Control Families
 
 Formalization of Corollary 1 from Yifei Duan and Yongqiang Cai,
-*A Minimal Control Family of Dynamical Systems for Universal Approximation* (`arXiv:2312.12903v1`,
+*A Minimal Control Family of Dynamical Systems for Universal Approximation* (`arXiv:2312.12903v2`,
 `root.tex`, lines 885–894): by structural induction over iterated
 Lie brackets (`LieBracketClosure`) using the 4-flow commutator approximation
 (`commutator_flow_approx`), every cutoff flow in $\mathrm{Lie}(\mathcal{F})$ is uniformly
@@ -38,7 +38,7 @@ $C(\mathcal{K}, \mathbb{R}^d)$ on compact sets.
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2312.12903v1`):
+* `root.tex` (`arXiv:2312.12903v2`):
   - Corollary 1 (`root.tex:888-891`):
     `hasCUAP_flowHypothesisSpace_of_dense_lie`.
 

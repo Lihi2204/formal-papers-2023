@@ -33,8 +33,8 @@ This module formalizes Section 2 Part 2 of `arXiv:2307.16175v1` (`main.tex:317-4
 - Submonoid transfer and saturation $S^* = S.\mathrm{saturation}.\mathrm{toSubmonoid}$
   (`IsPhiDeltaSPrimary.mono_submonoid`, `IsPhiDeltaSPrimary.of_submonoid_subset`,
   `exists_isPhiDeltaSPrimary_iff_saturate`).
-- Preservation under localization (`IsPhiDeltaSPrimary.localized'`), Remark 1 (,
-  `localized'_eq_top_iff_colon_univ`), and the four-way localization characterization for finitely
+- Preservation under localization (`IsPhiDeltaSPrimary.localized'`), Remark 1
+  (`localized'_eq_top_iff_colon_univ`), and the four-way localization characterization for finitely
   generated modules (`isPhiDeltaSPrimary_tfae_localized'`).
 
 ## Main declarations
@@ -53,11 +53,11 @@ This module formalizes Section 2 Part 2 of `arXiv:2307.16175v1` (`main.tex:317-4
 ## Source correspondence
 
 - `main.tex` (`arXiv:2307.16175v1`):
-  - Proposition 2.21 (, `main.tex:317-322`): `IsPhiDeltaSPrimary.colon_univ`.
-  - Proposition 2.23 (, `main.tex:328-331`): `isPhiDeltaSPrimary_of_colon_univ`.
-  - Proposition 2.25 (, `main.tex:339-345`):
+  - Proposition 2.21 (`main.tex:317-322`): `IsPhiDeltaSPrimary.colon_univ`.
+  - Proposition 2.23 (`main.tex:328-331`): `isPhiDeltaSPrimary_of_colon_univ`.
+  - Proposition 2.25 (`main.tex:339-345`):
     `IsPhiDeltaSPrimary.isDeltaSPrimary_of_not_colon_univ_smul_subset`.
-  - Proposition 2.26 (, `main.tex:347-352`):
+  - Proposition 2.26 (`main.tex:347-352`):
     `IsPhiDeltaSPrimary.mulMod_self_subset_evalSet`.
   - Corollary 2.27 (`main.tex:353-359`):
     `IsPhiDeltaSPrimary.primeRadical_eq_of_not_isDeltaSPrimary` (repaired to fix the same
@@ -66,13 +66,13 @@ This module formalizes Section 2 Part 2 of `arXiv:2307.16175v1` (`main.tex:317-4
     (repaired with properness and $S$-disjointness on $\phi(N)$).
   - Theorem 2.29 (`main.tex:376-384`): `isPhiDeltaSPrimary_map_mkQ_zero_iff`.
   - Submonoid inclusion remark (`main.tex:385`, repaired with
-    $\delta(N :_R M) \cap S_2 = \emptyset$) and Proposition 2.31 (,
-    `main.tex:392-398`): `IsPhiDeltaSPrimary.mono_submonoid`,
+    $\delta(N :_R M) \cap S_2 = \emptyset$) and Proposition 2.31
+    (`main.tex:392-398`): `IsPhiDeltaSPrimary.mono_submonoid`,
     `IsPhiDeltaSPrimary.of_submonoid_subset`.
   - Proposition 2.32 (`main.tex:403-411`): `exists_isPhiDeltaSPrimary_iff_saturate` on Mathlib's
     canonical `S.saturation.toSubmonoid`.
-  - Proposition 2.33 (`\label{S^{-1}M}`, `main.tex:416-421`): `IsPhiDeltaSPrimary.localized'`.
-  - Remark 1 (, `main.tex:427-431`): `eq_top_iff_colon_univ`,
+  - Proposition 2.33 (`main.tex:416-421`): `IsPhiDeltaSPrimary.localized'`.
+  - Remark 1 (`main.tex:427-431`): `eq_top_iff_colon_univ`,
     `localized'_eq_top_iff_colon_univ`.
   - Theorem 2.34 (`main.tex:434-457`): `isPhiDeltaSPrimary_tfae_localized'`.
 
@@ -532,7 +532,7 @@ private lemma colon_univ_localized'_ne_top_of_disjoint [Module.Finite R M]
   rw [colon_univ_localized' R_S f N, hδ (N.colon Set.univ)]
   exact disjoint_localized'_image_of_disjoint R_S S hdisj
 
-/-- **Proposition 2.33 (`\label{S^{-1}M}`)**: Under localization compatibility of $\phi$ and
+/-- **Proposition 2.33**: Under localization compatibility of $\phi$ and
 $\delta$ on a finitely generated $R$-module $M$, if $N$ is $\phi$-$\delta$-$S$-primary associated
 to $s \in S$, then $S^{-1} N$ is $\phi_S$-$\delta_S$-$S$-primary in $S^{-1} M$ associated to
 $\frac{s}{1}$. -/

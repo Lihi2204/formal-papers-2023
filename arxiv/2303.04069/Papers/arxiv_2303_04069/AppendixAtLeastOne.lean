@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 # Conditional Generation and Appearance-Time Laws Given At Least One Marked Leaf
 
 This module formalizes both the unshifted marked-Galton–Watson generation law and Erlang-mixture
-appearance-time density from Appendix Lemma A.3 of `arXiv:2303.04069v1` (`2023-03-07`) and the
+appearance-time density from Appendix Lemma A.3 of `arXiv:2303.04069v2` (`2023-03-07`) and the
 repaired laws accounting for root sensitivity (`ω([]) = 2`), together with an exact quantitative
 disproof at generation `1` under standard Lean axioms.
 

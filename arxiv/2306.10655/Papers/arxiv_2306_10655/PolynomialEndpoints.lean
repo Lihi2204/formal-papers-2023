@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 N. S. Witte, "An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
-its Probabilistic Origins", arXiv:2306.10655v4, https://arxiv.org/abs/2306.10655. Original
+its Probabilistic Origins", arXiv:2306.10655v2, https://arxiv.org/abs/2306.10655. Original
 paper copyright (c) 2023 N. S. Witte, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,11 +17,11 @@ import Papers.arxiv_2306_10655.SuperExponentialBridge
 import TauCeti.RingTheory.Polynomial.Pochhammer
 
 /-!
-# Endpoint Polynomial Coefficients of `(1 - α)^m * γ^(m - 1) * fCoeff` (`arXiv:2306.10655v4`)
+# Endpoint Polynomial Coefficients of `(1 - α)^m * γ^(m - 1) * fCoeff` (`arXiv:2306.10655v2`)
 
 Formalization of Remark 2.2 (lines 335--342) from N. S. Witte, *An Infinite Product of the
 Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Origins*
-(`2f1_products_v-4.tex`, `arXiv:2306.10655v4`):
+(`2f1_products_v-4.tex`, `arXiv:2306.10655v2`):
 
 For `m ≥ 3` and `γ ≠ 0`, `(1 - α)^m * γ^(m - 1) * fCoeff α γ m` is represented for all `α ≠ 1` by
 a univariate polynomial `Q : Polynomial ℝ` in `α` of degree at most `m - 1` whose constant, linear,
@@ -40,7 +40,7 @@ quadratic, and degree-`(m - 1)` coefficients match Eq. (2.11):
 
 ## Source correspondence
 
-Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v4`):
+Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v2`):
 - Remark 2.2 (lines 335--342, Eq. (2.11)): `exists_poly_one_sub_pow_mul_fCoeff`.
 
 ## Formalization Notes

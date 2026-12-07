@@ -25,7 +25,7 @@ Appendix E):
   `DTrip.filterBudget` (`H_U`), and budget-restricted Pareto front `DTrip.minU` (`m_U`).
 - **Gate combination operators**: `DTrip.combAnd`, `DTrip.combOr`, and their pointwise set-lifted
   versions `DTrip.combAndSet`, `DTrip.combOrSet`, with commutativity, monotonicity, cardinality
-  bounds, and the commutation laws (`\label{lem:aux2}`, Eqs. (18)–(22), plus the Appendix E
+  bounds, and the commutation laws (Lemma 3, Eqs. (18)–(22), plus the Appendix E
   projection lemma `paretoMin_toAttrPair_image_paretoMin`).
 
 ## Main declarations
@@ -40,10 +40,11 @@ Appendix E):
 ## Source correspondence
 
 - `camready_heavy.tex` (`arXiv:2304.05812v1`, Section 6.1, Appendix E):
-  - `\label{page:dtrip}` (L538–558): `DTrip`, `DTrip.instPartialOrder`, `DTrip.toAttrPair`
-  - `\label{page:minu1}` (L568–584): `DTrip.filterBudget`, `DTrip.minU`, `DTrip.combAnd`,
-    `DTrip.combOr`, `DTrip.combAndSet`, `DTrip.combOrSet`
-  - `\label{lem:aux2}`, Eqs. (18)–(22) (L1404–1435): `DTrip.filterBudget_paretoMin`,
+  - Section 6.1 (`DTrip` definition, L538–558): `DTrip`, `DTrip.instPartialOrder`,
+    `DTrip.toAttrPair`
+  - Section 6.1 (`m_U` definition, L568–584): `DTrip.filterBudget`, `DTrip.minU`,
+    `DTrip.combAnd`, `DTrip.combOr`, `DTrip.combAndSet`, `DTrip.combOrSet`
+  - Lemma 3, Eqs. (18)–(22) (L1404–1435): `DTrip.filterBudget_paretoMin`,
     `DTrip.filterBudget_combAndSet_{right,left}`, `DTrip.filterBudget_combOrSet_{right,left}`,
     `DTrip.paretoMin_combAndSet_{right,left}`, `DTrip.paretoMin_combOrSet_{right,left}`,
     `DTrip.minU_combAndSet_minU`, `DTrip.minU_combOrSet_minU`
@@ -54,7 +55,7 @@ Appendix E):
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_05812
 
@@ -85,7 +86,7 @@ instance instPartialOrder : PartialOrder DTrip where
 /-- Characterization of `≤` on `DTrip`. -/
 @[simp, grind =]
 theorem le_iff (p q : DTrip) :
-    p ≤ q ↔ p.cost ≤ q.cost ∧ q.damage ≤ p.damage ∧ q.reached ≤ p.reached := Iff.rfl
+    p ≤ q ↔ p.cost ≤ q.cost ∧ q.damage ≤ p.damage ∧ q.reached ≤ p.reached := by rfl
 
 /-- Characterization of `<` on `DTrip`. -/
 theorem lt_iff (p q : DTrip) :
@@ -108,12 +109,12 @@ theorem lt_iff (p q : DTrip) :
 def toAttrPair (t : DTrip) : AttrPair := ⟨t.cost, t.damage⟩
 
 /-- Definitional unfolding of `DTrip.toAttrPair`. -/
-lemma toAttrPair_def (t : DTrip) : t.toAttrPair = ⟨t.cost, t.damage⟩ := rfl
+lemma toAttrPair_def (t : DTrip) : t.toAttrPair = ⟨t.cost, t.damage⟩ := by rfl
 
-@[simp] theorem toAttrPair_cost (t : DTrip) : t.toAttrPair.cost = t.cost := rfl
-@[simp] theorem toAttrPair_damage (t : DTrip) : t.toAttrPair.damage = t.damage := rfl
+@[simp] theorem toAttrPair_cost (t : DTrip) : t.toAttrPair.cost = t.cost := by rfl
+@[simp] theorem toAttrPair_damage (t : DTrip) : t.toAttrPair.damage = t.damage := by rfl
 @[simp] theorem toAttrPair_mk (c d : NNReal) (b : Bool) :
-    (⟨c, d, b⟩ : DTrip).toAttrPair = ⟨c, d⟩ := rfl
+    (⟨c, d, b⟩ : DTrip).toAttrPair = ⟨c, d⟩ := by rfl
 
 /-- The projection `toAttrPair : DTrip → AttrPair` is order-preserving. -/
 theorem toAttrPair_mono : Monotone toAttrPair := fun _ _ h ↦ ⟨h.1, h.2.1⟩
@@ -124,12 +125,12 @@ def filterBudget (U : WithTop NNReal) (X : Set DTrip) : Set DTrip :=
 
 /-- Definitional unfolding of `DTrip.filterBudget`. -/
 lemma filterBudget_def (U : WithTop NNReal) (X : Set DTrip) :
-    filterBudget U X = {t ∈ X | (t.cost : WithTop NNReal) ≤ U} := rfl
+    filterBudget U X = {t ∈ X | (t.cost : WithTop NNReal) ≤ U} := by rfl
 
 /-- Membership characterization for `DTrip.filterBudget`. -/
 @[simp, grind =]
 theorem mem_filterBudget_iff {U : WithTop NNReal} {X : Set DTrip} {t : DTrip} :
-    t ∈ filterBudget U X ↔ t ∈ X ∧ (t.cost : WithTop NNReal) ≤ U := Iff.rfl
+    t ∈ filterBudget U X ↔ t ∈ X ∧ (t.cost : WithTop NNReal) ≤ U := by rfl
 
 /-- `filterBudget U X` is a subset of `X`. -/
 theorem filterBudget_subset (U : WithTop NNReal) (X : Set DTrip) :
@@ -149,7 +150,7 @@ def minU (U : WithTop NNReal) (X : Set DTrip) : Set DTrip :=
 
 /-- Definitional unfolding of `DTrip.minU`. -/
 lemma minU_def (U : WithTop NNReal) (X : Set DTrip) :
-    minU U X = paretoMin (filterBudget U X) := rfl
+    minU U X = paretoMin (filterBudget U X) := by rfl
 
 /-- Membership characterization for `DTrip.minU`. -/
 @[simp, grind =]
@@ -193,28 +194,28 @@ def combOr (d : NNReal) (t₁ t₂ : DTrip) : DTrip where
 lemma combAnd_def (d : NNReal) (t₁ t₂ : DTrip) :
     combAnd d t₁ t₂ =
       ⟨t₁.cost + t₂.cost, t₁.damage + t₂.damage + (if t₁.reached && t₂.reached then d else 0),
-        t₁.reached && t₂.reached⟩ := rfl
+        t₁.reached && t₂.reached⟩ := by rfl
 
 /-- Definitional unfolding of `DTrip.combOr`. -/
 lemma combOr_def (d : NNReal) (t₁ t₂ : DTrip) :
     combOr d t₁ t₂ =
       ⟨t₁.cost + t₂.cost, t₁.damage + t₂.damage + (if t₁.reached || t₂.reached then d else 0),
-        t₁.reached || t₂.reached⟩ := rfl
+        t₁.reached || t₂.reached⟩ := by rfl
 
 @[simp] theorem combAnd_cost (d : NNReal) (t₁ t₂ : DTrip) :
-    (combAnd d t₁ t₂).cost = t₁.cost + t₂.cost := rfl
+    (combAnd d t₁ t₂).cost = t₁.cost + t₂.cost := by rfl
 @[simp] theorem combAnd_damage (d : NNReal) (t₁ t₂ : DTrip) :
     (combAnd d t₁ t₂).damage =
-      t₁.damage + t₂.damage + (if t₁.reached && t₂.reached then d else 0) := rfl
+      t₁.damage + t₂.damage + (if t₁.reached && t₂.reached then d else 0) := by rfl
 @[simp] theorem combAnd_reached (d : NNReal) (t₁ t₂ : DTrip) :
-    (combAnd d t₁ t₂).reached = (t₁.reached && t₂.reached) := rfl
+    (combAnd d t₁ t₂).reached = (t₁.reached && t₂.reached) := by rfl
 @[simp] theorem combOr_cost (d : NNReal) (t₁ t₂ : DTrip) :
-    (combOr d t₁ t₂).cost = t₁.cost + t₂.cost := rfl
+    (combOr d t₁ t₂).cost = t₁.cost + t₂.cost := by rfl
 @[simp] theorem combOr_damage (d : NNReal) (t₁ t₂ : DTrip) :
     (combOr d t₁ t₂).damage =
-      t₁.damage + t₂.damage + (if t₁.reached || t₂.reached then d else 0) := rfl
+      t₁.damage + t₂.damage + (if t₁.reached || t₂.reached then d else 0) := by rfl
 @[simp] theorem combOr_reached (d : NNReal) (t₁ t₂ : DTrip) :
-    (combOr d t₁ t₂).reached = (t₁.reached || t₂.reached) := rfl
+    (combOr d t₁ t₂).reached = (t₁.reached || t₂.reached) := by rfl
 
 /-- Symmetry of `DTrip.combAnd`. -/
 theorem combAnd_comm (d : NNReal) (t₁ t₂ : DTrip) : combAnd d t₁ t₂ = combAnd d t₂ t₁ := by
@@ -268,21 +269,21 @@ def combOrSet (d : NNReal) (X Y : Set DTrip) : Set DTrip := Set.image2 (combOr d
 
 /-- Definitional unfolding of `DTrip.combAndSet`. -/
 lemma combAndSet_def (d : NNReal) (X Y : Set DTrip) :
-    combAndSet d X Y = Set.image2 (combAnd d) X Y := rfl
+    combAndSet d X Y = Set.image2 (combAnd d) X Y := by rfl
 
 /-- Definitional unfolding of `DTrip.combOrSet`. -/
 lemma combOrSet_def (d : NNReal) (X Y : Set DTrip) :
-    combOrSet d X Y = Set.image2 (combOr d) X Y := rfl
+    combOrSet d X Y = Set.image2 (combOr d) X Y := by rfl
 
 /-- Membership characterization for `DTrip.combAndSet`. -/
 @[simp, grind =]
 theorem mem_combAndSet_iff {d : NNReal} {X Y : Set DTrip} {t : DTrip} :
-    t ∈ combAndSet d X Y ↔ ∃ t₁ ∈ X, ∃ t₂ ∈ Y, combAnd d t₁ t₂ = t := Iff.rfl
+    t ∈ combAndSet d X Y ↔ ∃ t₁ ∈ X, ∃ t₂ ∈ Y, combAnd d t₁ t₂ = t := by rfl
 
 /-- Membership characterization for `DTrip.combOrSet`. -/
 @[simp, grind =]
 theorem mem_combOrSet_iff {d : NNReal} {X Y : Set DTrip} {t : DTrip} :
-    t ∈ combOrSet d X Y ↔ ∃ t₁ ∈ X, ∃ t₂ ∈ Y, combOr d t₁ t₂ = t := Iff.rfl
+    t ∈ combOrSet d X Y ↔ ∃ t₁ ∈ X, ∃ t₂ ∈ Y, combOr d t₁ t₂ = t := by rfl
 
 /-- Symmetry of `DTrip.combAndSet`. -/
 theorem combAndSet_comm (d : NNReal) (X Y : Set DTrip) :

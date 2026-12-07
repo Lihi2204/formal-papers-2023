@@ -42,7 +42,9 @@ rank $r \ll |\log q| + \log(\varkappa/\delta) + 1$:
   version of Theorem 16.
 * **Theorem 18** (`theorem18_sequence_unitCube_inverse_lambda`): sequence version
   of Theorem 17.
-* **Remark 1** (`remark1_unitCube_inverse_const_one`, `main.tex:1109-1111`): under
+* **Remark 1** (`remark1_unitCube_inverse_const_one`,
+  `remark1_multivariate_unitCube_inverse_const_one`,
+  `remark1_sequence_unitCube_inverse_const_one`, `main.tex:1109-1111`): under
   $\lambda_1(\tau/\varkappa) \ge \lambda_0 > 0$, the factor $\lambda_1(\tau/\varkappa)^{-1}$ in
   Theorems 16–18 can be replaced by $1$ up to constants depending on $\lambda_0$.
 
@@ -57,7 +59,9 @@ Corresponds to `main.tex` (`arXiv:2304.02268`), Section 2:
   `theorem17_multivariate_unitCube_inverse_lambda`.
 * Theorem 18 (`main.tex:1104-1106`):
   `theorem18_sequence_unitCube_inverse_lambda`.
-* Remark 1 (`main.tex:1109-1111`): `remark1_unitCube_inverse_const_one`.
+* Remark 1 (`main.tex:1109-1111`): `remark1_unitCube_inverse_const_one`,
+  `remark1_multivariate_unitCube_inverse_const_one`,
+  `remark1_sequence_unitCube_inverse_const_one`.
 
 ## Formalization Notes
 
@@ -308,10 +312,9 @@ theorem theorem13_unitCube_inverse_tail :
 /-- **Theorem 14** (`main.tex:996-1052`):
 multivariate coordinatewise and Cartesian-product unit-cube inverse theorem. For each coordinate
 $j \in \mathrm{Fin}\,d$ with $q_j = Q(F_a^{(j)}, \tau_j)$, there exist $r_j \ge 1$, generators
-$g^{(j)} \colon \mathrm{Fin}\,r_j \to \mathbb{R}$, and $n'_j \ge 1$ satisfying `(1s174)` and
-`(n1ss68d4)`, and the product unit-cube GAP $P = \prod_{j=1}^d P_j$ of rank $R = \sum_{j=1}^d r_j$
-has
-Cartesian-product image $K = \prod_{j=1}^d K_j$, `{-1, 0, 1}` form `(1s58)`, single-coordinate
+$g^{(j)} \colon \mathrm{Fin}\,r_j \to \mathbb{R}$, and $n'_j \ge 1$ satisfying `(41)` and
+`(43)`, and the product unit-cube GAP $P = \prod_{j=1}^d P_j$ of rank $R = \sum_{j=1}^d r_j$
+has Cartesian-product image $K = \prod_{j=1}^d K_j$, `{-1, 0, 1}` form `(46)`, single-coordinate
 block generators (`main.tex:1044-1051`), and covers at least $n - \sum_{j=1}^d n'_j$ elements of $a$
 in $\prod_{j=1}^d [K_j]_{\delta_j}$. -/
 theorem theorem14_multivariate_unitCube_inverse_tail :
@@ -704,8 +707,8 @@ theorem theorem18_sequence_unitCube_inverse_lambda {lam₀ : ℝ} (hlam₀ : 0 <
             ((A + B) * Real.log (b n) + 1) ^ 3 := by
           simp [Finset.sum_const, nsmul_eq_mul]; ring
 
-/-- **Remark 1** (`main.tex:1109-1111`):
-in Theorems 16–18, under $\lambda_1(\tau/\varkappa) \ge \lambda_0 > 0$, the inverse factor
+/-- **Remark 1 (1D, Theorem 16 case)** (`main.tex:1109-1111`):
+in Theorem 16, under $\lambda_1(\tau/\varkappa) \ge \lambda_0 > 0$, the inverse factor
 $\lambda_1(\tau/\varkappa)^{-1}$ is bounded above by $\lambda_0^{-1}$, so one can replace
 $\lambda_1(\tau/\varkappa)$ simply by $1$ up to a constant depending on $\lambda_0$. -/
 theorem remark1_unitCube_inverse_const_one {lam₀ : ℝ} (hlam₀ : 0 < lam₀) :
@@ -738,5 +741,150 @@ theorem remark1_unitCube_inverse_const_one {lam₀ : ℝ} (hlam₀ : 0 < lam₀)
       ≤ C₂ * max 1 (lam₀⁻¹) *
           (|Real.log (concFunc (weightedSumLawReal μ a) τ)| + Real.log (ϰ / δ) + 1) ^ 3 :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hinv (by linarith)) hL_nn
+
+/-- **Remark 1 (Multivariate, Theorem 17 case)** (`main.tex:1109-1111`):
+in Theorem 17, under $\lambda_1(\tau_j/\varkappa_j) \ge \lambda_0 > 0$, the inverse factors
+$\lambda_1(\tau_j/\varkappa_j)^{-1}$ can be replaced by $1$ up to a constant depending on
+$\lambda_0$. -/
+theorem remark1_multivariate_unitCube_inverse_const_one {lam₀ : ℝ} (hlam₀ : 0 < lam₀) :
+    ∃ C₁ C₂ : ℝ, 1 ≤ C₁ ∧ 1 ≤ C₂ ∧
+      ∀ {d n : ℕ}, 0 < n → ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ] (a : Fin n → Euc d)
+        {ϰ δ τ : Fin d → ℝ}, (∀ j, 0 < ϰ j) → (∀ j, 0 < δ j) → (∀ j, 0 < τ j) →
+        (∀ j, δ j ≤ min (ϰ j) (τ j)) →
+        (∀ j, lam₀ ≤ symmLambda 1 (symmLaw μ) (τ j / ϰ j)) →
+        ∃ (r : Fin d → ℕ) (g : ∀ j : Fin d, Fin (r j) → ℝ) (n' : Fin d → ℕ),
+          (∀ j : Fin d,
+            1 ≤ r j ∧ 0 < n' j ∧
+            (SymmGAP.unitCube (g j)).size ≤ 3 ^ (r j) ∧
+            (SymmGAP.unitCube (g j)).image =
+              {x : ℝ | ∃ m : Fin (r j) → ℤ,
+                (∀ k, m k ∈ ({-1, 0, 1} : Set ℤ)) ∧ ∑ k, (m k : ℝ) * g j k = x} ∧
+            (r j : ℝ) ≤
+              C₁ * (|Real.log (concFunc ((weightedSumLaw μ a).map (fun x : Euc d ↦ x j)) (τ j))| +
+                Real.log (ϰ j / δ j) + 1) ∧
+            (n : ℝ) - (n' j : ℝ) ≤
+              ({k : Fin n | a k j ∈ closedNhbd (SymmGAP.unitCube (g j)).image (δ j)}.ncard : ℝ) ∧
+            (n' j : ℝ) ≤
+              C₂ * (|Real.log (concFunc ((weightedSumLaw μ a).map (fun x : Euc d ↦ x j)) (τ j))| +
+                Real.log (ϰ j / δ j) + 1) ^ 3) ∧
+          ((SymmGAP.pi (fun j : Fin d ↦ SymmGAP.unitCube (g j))).image =
+              {x : Euc d | ∀ j : Fin d, x j ∈ (SymmGAP.unitCube (g j)).image} ∧
+           (SymmGAP.pi (fun j : Fin d ↦ SymmGAP.unitCube (g j))).image =
+              {x : Euc d | ∃ m : Fin (∑ j : Fin d, r j) → ℤ,
+                (∀ s, m s ∈ ({-1, 0, 1} : Set ℤ)) ∧
+                  ∑ s, m s • (SymmGAP.pi (fun j : Fin d ↦ SymmGAP.unitCube (g j))).gen s = x} ∧
+           (∀ (s : Fin (∑ j : Fin d, r j)) (j : Fin d),
+             (SymmGAP.pi (fun j : Fin d ↦ SymmGAP.unitCube (g j))).gen s j =
+               if h : (finSigmaFinEquiv.symm s).1 = j then
+                 g j (h ▸ (finSigmaFinEquiv.symm s).2) else 0) ∧
+           ((∑ j : Fin d, r j : ℕ) : ℝ) ≤
+             C₁ * ∑ j : Fin d,
+               (|Real.log (concFunc ((weightedSumLaw μ a).map (fun x : Euc d ↦ x j)) (τ j))| +
+                 Real.log (ϰ j / δ j) + 1) ∧
+           (n : ℝ) - ∑ j : Fin d, (n' j : ℝ) ≤
+             ({k : Fin n | ∀ j : Fin d,
+               a k j ∈ closedNhbd (SymmGAP.unitCube (g j)).image (δ j)}.ncard : ℝ) ∧
+           ∑ j : Fin d, (n' j : ℝ) ≤
+             C₂ * ∑ j : Fin d,
+               (|Real.log (concFunc ((weightedSumLaw μ a).map (fun x : Euc d ↦ x j)) (τ j))| +
+                 Real.log (ϰ j / δ j) + 1) ^ 3) := by
+  obtain ⟨C₁, C₂, hC₁, hC₂, hth17⟩ := theorem17_multivariate_unitCube_inverse_lambda hlam₀
+  refine ⟨C₁, C₂ * max 1 (lam₀⁻¹), hC₁, one_le_mul_of_one_le_of_one_le hC₂ (le_max_left _ _), ?_⟩
+  intro d n hn μ _ a ϰ δ τ hϰ hδ hτ hδ_min hlam_ge
+  obtain ⟨r, g, n', hcoord, hprod⟩ := hth17 hn μ a hϰ hδ hτ hδ_min hlam_ge
+  have hinv : ∀ j : Fin d, (symmLambda 1 (symmLaw μ) (τ j / ϰ j))⁻¹ ≤ max 1 (lam₀⁻¹) :=
+    fun j ↦ (inv_anti₀ hlam₀ (hlam_ge j)).trans (le_max_right 1 (lam₀⁻¹))
+  have hL_nn : ∀ j : Fin d,
+      0 ≤ (|Real.log (concFunc ((weightedSumLaw μ a).map (fun x : Euc d ↦ x j)) (τ j))| +
+        Real.log (ϰ j / δ j) + 1) ^ 3 := fun j ↦ by
+    have hdiv_ge1 : 1 ≤ ϰ j / δ j := (one_le_div (hδ j)).mpr (le_min_iff.mp (hδ_min j)).1
+    exact pow_nonneg (by
+      linarith [abs_nonneg (Real.log (concFunc ((weightedSumLaw μ a).map (fun x : Euc d ↦ x j))
+        (τ j))), Real.log_nonneg hdiv_ge1]) 3
+  refine ⟨r, g, n', fun j ↦ ?_, ?_⟩
+  · obtain ⟨hrj, hn'j, hsize, himg, hr_ub, hcov, hn'_ub⟩ := hcoord j
+    refine ⟨hrj, hn'j, hsize, himg, hr_ub, hcov, hn'_ub.trans ?_⟩
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hinv j) (by linarith))
+      (hL_nn j)
+  · obtain ⟨himg1, himg2, hgen, hR_ub, hcov_all, hsum_ub⟩ := hprod
+    refine ⟨himg1, himg2, hgen, hR_ub, hcov_all, hsum_ub.trans ?_⟩
+    have hstep1 :
+        C₂ * ∑ j : Fin d, (symmLambda 1 (symmLaw μ) (τ j / ϰ j))⁻¹ *
+            (|Real.log (concFunc ((weightedSumLaw μ a).map (fun x : Euc d ↦ x j)) (τ j))| +
+              Real.log (ϰ j / δ j) + 1) ^ 3 ≤
+          C₂ * ∑ j : Fin d, max 1 (lam₀⁻¹) *
+            (|Real.log (concFunc ((weightedSumLaw μ a).map (fun x : Euc d ↦ x j)) (τ j))| +
+              Real.log (ϰ j / δ j) + 1) ^ 3 :=
+      mul_le_mul_of_nonneg_left
+        (Finset.sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_right (hinv j) (hL_nn j))
+        (by linarith)
+    have hstep2 :
+        C₂ * ∑ j : Fin d, max 1 (lam₀⁻¹) *
+            (|Real.log (concFunc ((weightedSumLaw μ a).map (fun x : Euc d ↦ x j)) (τ j))| +
+              Real.log (ϰ j / δ j) + 1) ^ 3 =
+          C₂ * max 1 (lam₀⁻¹) * ∑ j : Fin d,
+            (|Real.log (concFunc ((weightedSumLaw μ a).map (fun x : Euc d ↦ x j)) (τ j))| +
+              Real.log (ϰ j / δ j) + 1) ^ 3 := by
+      rw [← Finset.mul_sum]; ring
+    exact hstep2 ▸ hstep1
+
+/-- **Remark 1 (Sequence, Theorem 18 case)** (`main.tex:1109-1111`):
+in Theorem 18, under $\lambda_1(\tau_n/\varkappa_n) \ge \lambda_0 > 0$, the inverse factor
+$\lambda_1(\tau_n/\varkappa_n)^{-1}$ can be replaced by $1$ up to a constant depending on
+$\lambda_0$. -/
+theorem remark1_sequence_unitCube_inverse_const_one {lam₀ : ℝ} (hlam₀ : 0 < lam₀) :
+    ∃ C₁ C₂ : ℝ, 1 ≤ C₁ ∧ 1 ≤ C₂ ∧
+      ∀ {d : ℕ}, 0 < d → ∀ {A B : ℝ}, 0 < A → 0 ≤ B →
+        ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ]
+          {b ϰ δ τ : ℕ → ℝ}, (∀ n, 0 < b n) → (∀ n, 0 < ϰ n) → (∀ n, 0 < δ n) → (∀ n, 0 < τ n) →
+          (∀ n, (b n) ^ (-B) ≤ δ n / ϰ n) → (∀ n, δ n / ϰ n ≤ 1) → (∀ n, δ n ≤ τ n) →
+          Tendsto b atTop atTop →
+          (∀ n, lam₀ ≤ symmLambda 1 (symmLaw μ) (τ n / ϰ n)) →
+          ∀ (a : ∀ n : ℕ, Fin n → Euc d),
+          (∀ n (j : Fin d),
+            (b n) ^ (-A) ≤ concFunc ((weightedSumLaw μ (a n)).map (fun x : Euc d ↦ x j)) (τ n)) →
+          ∃ N₀ : ℕ, ∀ n ≥ N₀,
+            ∃ (r : Fin d → ℕ) (g : ∀ j : Fin d, Fin (r j) → ℝ) (n' : ℕ),
+              0 < n' ∧
+              (∀ j : Fin d, 1 ≤ r j ∧ (SymmGAP.unitCube (g j)).size ≤ 3 ^ (r j)) ∧
+              ((SymmGAP.pi (fun j : Fin d ↦ SymmGAP.unitCube (g j))).image =
+                  {x : Euc d | ∀ j : Fin d, x j ∈ (SymmGAP.unitCube (g j)).image} ∧
+               (SymmGAP.pi (fun j : Fin d ↦ SymmGAP.unitCube (g j))).image =
+                  {x : Euc d | ∃ m : Fin (∑ j : Fin d, r j) → ℤ,
+                    (∀ s, m s ∈ ({-1, 0, 1} : Set ℤ)) ∧
+                      ∑ s, m s • (SymmGAP.pi (fun j : Fin d ↦ SymmGAP.unitCube (g j))).gen s = x} ∧
+               (∀ (s : Fin (∑ j : Fin d, r j)) (j : Fin d),
+                 (SymmGAP.pi (fun j : Fin d ↦ SymmGAP.unitCube (g j))).gen s j =
+                   if h : (finSigmaFinEquiv.symm s).1 = j then
+                     g j (h ▸ (finSigmaFinEquiv.symm s).2) else 0) ∧
+               ((∑ j : Fin d, r j : ℕ) : ℝ) ≤
+                 C₁ * (d : ℝ) * ((A + B) * Real.log (b n) + 1) ∧
+               (n : ℝ) - (n' : ℝ) ≤
+                 ({k : Fin n | ∀ j : Fin d,
+                   a n k j ∈ closedNhbd (SymmGAP.unitCube (g j)).image (δ n)}.ncard : ℝ) ∧
+               (n' : ℝ) ≤ C₂ * (d : ℝ) * ((A + B) * Real.log (b n) + 1) ^ 3) := by
+  obtain ⟨C₁, C₂, hC₁, hC₂, hth18⟩ := theorem18_sequence_unitCube_inverse_lambda hlam₀
+  refine ⟨C₁, C₂ * max 1 (lam₀⁻¹), hC₁, one_le_mul_of_one_le_of_one_le hC₂ (le_max_left _ _), ?_⟩
+  intro d hd A B hA hB μ _ b ϰ δ τ hb_pos hϰ hδ hτ hρ_lb hρ_ub hδτ hb_lim hlam a hq_lb
+  obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp (hb_lim.eventually_ge_atTop 1)
+  obtain ⟨N₀, hN₀⟩ :=
+    hth18 hd hA hB μ hb_pos hϰ hδ hτ hρ_lb hρ_ub hδτ hb_lim hlam a hq_lb
+  refine ⟨max N₀ N₁, fun n hn_ge ↦ ?_⟩
+  have hb1 : 1 ≤ b n := hN₁ n ((le_max_right N₀ N₁).trans hn_ge)
+  obtain ⟨r, g, n', hn'_pos, hcoord, himg1, himg2, hgen, hR_ub, hcov, hn'_ub⟩ :=
+    hN₀ n ((le_max_left N₀ N₁).trans hn_ge)
+  have hinv : (symmLambda 1 (symmLaw μ) (τ n / ϰ n))⁻¹ ≤ max 1 (lam₀⁻¹) :=
+    (inv_anti₀ hlam₀ (hlam n)).trans (le_max_right 1 (lam₀⁻¹))
+  have hL_nn : 0 ≤ ((A + B) * Real.log (b n) + 1) ^ 3 :=
+    pow_nonneg (by
+      have := mul_nonneg (by linarith : 0 ≤ A + B) (Real.log_nonneg hb1)
+      linarith) 3
+  refine ⟨r, g, n', hn'_pos, hcoord, himg1, himg2, hgen, hR_ub, hcov, hn'_ub.trans ?_⟩
+  calc C₂ * (d : ℝ) * (symmLambda 1 (symmLaw μ) (τ n / ϰ n))⁻¹ *
+          ((A + B) * Real.log (b n) + 1) ^ 3
+      ≤ C₂ * (d : ℝ) * max 1 (lam₀⁻¹) * ((A + B) * Real.log (b n) + 1) ^ 3 := by
+        refine mul_le_mul_of_nonneg_right ?_ hL_nn
+        exact mul_le_mul_of_nonneg_left hinv (mul_nonneg (by linarith) (Nat.cast_nonneg d))
+    _ = C₂ * max 1 (lam₀⁻¹) * (d : ℝ) * ((A + B) * Real.log (b n) + 1) ^ 3 := by ring
 
 end Papers.arxiv_2304_02268

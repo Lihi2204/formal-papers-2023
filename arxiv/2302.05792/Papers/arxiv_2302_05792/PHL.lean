@@ -91,13 +91,14 @@ theorem castVal_trans {S : Type u} {carrier : S → Type w} {s₁ s₂ s₃ : S}
 theorem funcArity_getElem_left (sig : PHLSignature.{u, v}) (f : sig.Funcs)
     {i : ℕ} (hi : i < (sig.funcDom f).length) :
     (sig.funcDom f ++ [sig.funcCod f])[i]'(by simp; omega) = (sig.funcDom f)[i] :=
-  List.getElem_append_left hi
+  List.getElem_append_left (bs := [sig.funcCod f]) hi
 
 /-- Codomain (last) sort lookup for the graph arity of a PHL function symbol. -/
 theorem funcArity_getElem_last (sig : PHLSignature.{u, v}) (f : sig.Funcs)
     {i : ℕ} (hi : i = (sig.funcDom f).length) :
     (sig.funcDom f ++ [sig.funcCod f])[i]'(by simp [hi]) = sig.funcCod f := by
   subst hi
+  change (sig.funcDom f ++ [sig.funcCod f])[(sig.funcDom f).length] = sig.funcCod f
   simp
 
 /-- Helper sort assignment for the `k + 2` premise variables of the functionality axiom for `f`. -/
@@ -110,13 +111,15 @@ def funcAxPremSort (sig : PHLSignature.{u, v}) (f : sig.Funcs) :
 theorem funcAxPremSort_lt (sig : PHLSignature.{u, v}) (f : sig.Funcs)
     {i : Fin ((sig.funcDom f).length + 2)} (h : i.1 < (sig.funcDom f).length) :
     funcAxPremSort sig f i = (sig.funcDom f)[i.1] := by
-  simp only [funcAxPremSort, h, ↓reduceDIte]
+  change (if _ : i.1 < (sig.funcDom f).length then (sig.funcDom f)[i.1] else sig.funcCod f) = _
+  simp only [h, ↓reduceDIte]
 
 /-- For `i ≥ k`, `funcAxPremSort sig f i` is the codomain sort of `f`. -/
 theorem funcAxPremSort_ge (sig : PHLSignature.{u, v}) (f : sig.Funcs)
     {i : Fin ((sig.funcDom f).length + 2)} (h : ¬ i.1 < (sig.funcDom f).length) :
     funcAxPremSort sig f i = sig.funcCod f := by
-  simp only [funcAxPremSort, h, ↓reduceDIte]
+  change (if _ : i.1 < (sig.funcDom f).length then (sig.funcDom f)[i.1] else sig.funcCod f) = _
+  simp only [h, ↓reduceDIte]
 
 /-- The functionality RHL sequent for partial function symbol `f`:
 `f(v₁, ..., vₙ, u) ∧ f(v₁, ..., vₙ, w) ⟹ u ≡ w` (`eq:functionality`, `main.tex:113-116`). -/
@@ -187,7 +190,7 @@ theorem satisfies_functionalitySequent_iff {sig : PHLSignature.{u, v}}
     (M : RHLStructure.{u, v, w} sig.toRHLSignature) (f : sig.Funcs) :
     SatisfiesSequent M (functionalitySequent sig f) ↔
       ∀ (t₁ t₂ : Tuple sig.toRHLSignature M.carrier (.inr f)),
-        M.interp (.inr f) t₁ → M.interp (.inr f) t₂ →
+        t₁ ∈ M.interp (.inr f) → t₂ ∈ M.interp (.inr f) →
         (∀ (i : Fin (sig.funcDom f).length),
           t₁ ⟨i.1, by simp; omega⟩ = t₂ ⟨i.1, by simp; omega⟩) →
         t₁ ⟨(sig.funcDom f).length, by simp⟩ =
@@ -341,8 +344,7 @@ structure PHLStructure (sig : PHLSignature.{u, v}) where
   /-- Carrier set for each sort. -/
   carrier : sig.Sorts → Type w
   /-- Interpretation of predicate symbols. -/
-  pred : (p : sig.Preds) →
-    (∀ i : Fin (sig.predArity p).length, carrier ((sig.predArity p)[i])) → Prop
+  pred : (p : sig.Preds) → Set (Tuple sig.toRHLSignature carrier (.inl p))
   /-- Interpretation of partial function symbols. -/
   func : (f : sig.Funcs) →
     (∀ i : Fin (sig.funcDom f).length, carrier ((sig.funcDom f)[i])) →
@@ -356,30 +358,30 @@ abbrev toRHLStructure {sig : PHLSignature.{u, v}} (P : PHLStructure.{u, v, w} si
     RHLStructure.{u, v, w} sig.toRHLSignature where
   carrier := P.carrier
   interp
-    | .inl p, t => P.pred p t
-    | .inr f, t =>
+    | .inl p => P.pred p
+    | .inr f => { t |
         let k := (sig.funcDom f).length
         let args : ∀ i : Fin k, P.carrier ((sig.funcDom f)[i]) := fun i ↦
           castVal (funcArity_getElem_left sig f i.2) (t ⟨i.1, by simp; omega⟩)
         let out : P.carrier (sig.funcCod f) :=
           castVal (funcArity_getElem_last sig f rfl) (t ⟨k, by simp [k]⟩)
-        P.func f args = some out
+        P.func f args = some out }
 
 /-- Predicate relation interpretation in `PHLStructure.toRHLStructure`. -/
 theorem toRHLStructure_interp_inl {sig : PHLSignature.{u, v}} (P : PHLStructure.{u, v, w} sig)
     (p : sig.Preds) (t : Tuple sig.toRHLSignature P.carrier (.inl p)) :
-    P.toRHLStructure.interp (.inl p) t ↔ P.pred p t :=
-  Iff.rfl
+    t ∈ P.toRHLStructure.interp (.inl p) ↔ t ∈ P.pred p :=
+  by rfl
 
 /-- Function graph relation interpretation in `PHLStructure.toRHLStructure`. -/
 theorem toRHLStructure_interp_inr {sig : PHLSignature.{u, v}} (P : PHLStructure.{u, v, w} sig)
     (f : sig.Funcs) (t : Tuple sig.toRHLSignature P.carrier (.inr f)) :
-    P.toRHLStructure.interp (.inr f) t ↔
+    t ∈ P.toRHLStructure.interp (.inr f) ↔
       P.func f (fun i ↦
         castVal (funcArity_getElem_left sig f i.2) (t ⟨i.1, by simp; omega⟩)) =
       some (castVal (funcArity_getElem_last sig f rfl)
         (t ⟨(sig.funcDom f).length, by simp⟩)) :=
-  Iff.rfl
+  by rfl
 
 /-- The graph encoding of any `PHLStructure` satisfies every functionality axiom. -/
 theorem toRHLStructure_satisfies_functionality {sig : PHLSignature.{u, v}}
@@ -387,7 +389,7 @@ theorem toRHLStructure_satisfies_functionality {sig : PHLSignature.{u, v}}
     SatisfiesSequent P.toRHLStructure (functionalitySequent sig f) := by
   rw [satisfies_functionalitySequent_iff]
   intro t₁ t₂ ht₁ ht₂ hdom
-  dsimp only [toRHLStructure] at ht₁ ht₂
+  dsimp only [toRHLStructure, Set.mem_ofPred_eq] at ht₁ ht₂
   have hargs : (fun i : Fin (sig.funcDom f).length ↦
       castVal (funcArity_getElem_left sig f i.2) (t₁ ⟨i.1, by simp; omega⟩)) =
       (fun i : Fin (sig.funcDom f).length ↦
@@ -404,18 +406,18 @@ theorem toRHLStructure_satisfies_functionality {sig : PHLSignature.{u, v}}
 noncomputable def ofFunctionalRHL {sig : PHLSignature.{u, v}}
     (M : RHLStructure.{u, v, w} sig.toRHLSignature) : PHLStructure.{u, v, w} sig where
   carrier := M.carrier
-  pred p t := M.interp (.inl p) t
+  pred p := M.interp (.inl p)
   func f args := by
     classical
     let P_ex := ∃ y : M.carrier (sig.funcCod f),
-      M.interp (.inr f) (fun i ↦
+      ((fun i ↦
         if h : i.1 < (sig.funcDom f).length then
           castVal (funcArity_getElem_left sig f h).symm (args ⟨i.1, h⟩)
         else
           castVal (funcArity_getElem_last sig f (by
             have hlt := i.2
             simp only [List.length_append, List.length_singleton] at hlt
-            omega)).symm y)
+            omega)).symm y) : Tuple sig.toRHLSignature M.carrier (.inr f)) ∈ M.interp (.inr f)
     exact if h : P_ex then some h.choose else none
 
 end PHLStructure
@@ -430,12 +432,12 @@ theorem toRHLStructure_ofFunctionalRHL {sig : PHLSignature.{u, v}}
   | mk carrier interp =>
     dsimp only [PHLStructure.toRHLStructure, PHLStructure.ofFunctionalRHL]
     congr 1
-    funext r t
+    funext r
+    ext t
     cases r with
     | inl p => rfl
     | inr f =>
       classical
-      apply propext
       set k := (sig.funcDom f).length
       let args : ∀ i : Fin k, carrier ((sig.funcDom f)[i]) := fun i ↦
         castVal (funcArity_getElem_left sig f i.2) (t ⟨i.1, by simp [k]; omega⟩)
@@ -470,19 +472,19 @@ theorem toRHLStructure_ofFunctionalRHL {sig : PHLSignature.{u, v}}
           exact hgen i hik _
       constructor
       · intro h
-        dsimp only at h
+        dsimp only [Set.mem_ofPred_eq] at h
         split_ifs at h with hex
         · have heq := Option.some.inj h
           have hch := hex.choose_spec
           rw [heq] at hch
-          change interp (.inr f) (mkTup out) at hch
+          change mkTup out ∈ interp (.inr f) at hch
           rwa [hmk_out] at hch
       · intro ht
-        have hex : ∃ y, interp (.inr f) (mkTup y) := ⟨out, by rwa [hmk_out]⟩
-        have hchoose : (if h : ∃ y, interp (.inr f) (mkTup y) then some h.choose else none) =
+        have hex : ∃ y, mkTup y ∈ interp (.inr f) := ⟨out, by rwa [hmk_out]⟩
+        have hchoose : (if h : ∃ y, mkTup y ∈ interp (.inr f) then some h.choose else none) =
             some hex.choose := by
           simp only [hex, ↓reduceDIte]
-        change (if h : ∃ y, interp (.inr f) (mkTup y) then some h.choose else none) = some out
+        change (if h : ∃ y, mkTup y ∈ interp (.inr f) then some h.choose else none) = some out
         rw [hchoose]
         congr 1
         have hf := (satisfies_functionalitySequent_iff ⟨carrier, interp⟩ f).mp (hfunc f)
@@ -649,8 +651,8 @@ def SatisfiesPHLAtom {sig : PHLSignature.{u, v}} {α : Type*} {varSort : α → 
     (P : PHLStructure.{u, v, w} sig) (ρ : ∀ v : α, P.carrier (varSort v)) :
     PHLAtom sig varSort → Prop
   | .pred p args =>
-      ∃ (vals : ∀ i : Fin (sig.predArity p).length, P.carrier ((sig.predArity p)[i])),
-        (∀ i, PHLTerm.eval P ρ (args i) = some (vals i)) ∧ P.pred p vals
+      ∃ (vals : Tuple sig.toRHLSignature P.carrier (.inl p)),
+        (∀ i, PHLTerm.eval P ρ (args i) = some (vals i)) ∧ vals ∈ P.pred p
   | .eq _ t₁ t₂ =>
       ∃ val, PHLTerm.eval P ρ t₁ = some val ∧ PHLTerm.eval P ρ t₂ = some val
   | .defined _ t =>
@@ -718,8 +720,8 @@ theorem satisfiesPHLAtom_pred_iff {sig : PHLSignature.{u, v}} {α : Type*}
     (ρ : ∀ v : α, P.carrier (varSort v)) (p : sig.Preds)
     (args : ∀ i : Fin (sig.predArity p).length, PHLTerm sig varSort ((sig.predArity p)[i])) :
     SatisfiesPHLAtom P ρ (.pred p args) ↔
-      ∃ (vals : ∀ i : Fin (sig.predArity p).length, P.carrier ((sig.predArity p)[i])),
-        (∀ i, PHLTerm.eval P ρ (args i) = some (vals i)) ∧ P.pred p vals := Iff.rfl
+      ∃ (vals : Tuple sig.toRHLSignature P.carrier (.inl p)),
+        (∀ i, PHLTerm.eval P ρ (args i) = some (vals i)) ∧ vals ∈ P.pred p := by rfl
 
 /-- Characterization of `SatisfiesPHLAtom` on a strict partial equality. -/
 theorem satisfiesPHLAtom_eq_iff {sig : PHLSignature.{u, v}} {α : Type*}
@@ -727,23 +729,23 @@ theorem satisfiesPHLAtom_eq_iff {sig : PHLSignature.{u, v}} {α : Type*}
     (ρ : ∀ v : α, P.carrier (varSort v)) (s : sig.Sorts)
     (t₁ t₂ : PHLTerm sig varSort s) :
     SatisfiesPHLAtom P ρ (.eq s t₁ t₂) ↔
-      ∃ val, PHLTerm.eval P ρ t₁ = some val ∧ PHLTerm.eval P ρ t₂ = some val := Iff.rfl
+      ∃ val, PHLTerm.eval P ρ t₁ = some val ∧ PHLTerm.eval P ρ t₂ = some val := by rfl
 
 /-- Characterization of `SatisfiesPHLAtom` on a definedness assertion. -/
 theorem satisfiesPHLAtom_defined_iff {sig : PHLSignature.{u, v}} {α : Type*}
     {varSort : α → sig.Sorts} (P : PHLStructure.{u, v, w} sig)
     (ρ : ∀ v : α, P.carrier (varSort v)) (s : sig.Sorts) (t : PHLTerm sig varSort s) :
-    SatisfiesPHLAtom P ρ (.defined s t) ↔ ∃ val, PHLTerm.eval P ρ t = some val := Iff.rfl
+    SatisfiesPHLAtom P ρ (.defined s t) ↔ ∃ val, PHLTerm.eval P ρ t = some val := by rfl
 
 /-- Characterization of `SatisfiesPHLFormula`. -/
 theorem satisfiesPHLFormula_iff {sig : PHLSignature.{u, v}} {α : Type*}
     {varSort : α → sig.Sorts} (P : PHLStructure.{u, v, w} sig)
     (ρ : ∀ v : α, P.carrier (varSort v)) (φ : List (PHLAtom sig varSort)) :
-    SatisfiesPHLFormula P ρ φ ↔ ∀ a ∈ φ, SatisfiesPHLAtom P ρ a := Iff.rfl
+    SatisfiesPHLFormula P ρ φ ↔ ∀ a ∈ φ, SatisfiesPHLAtom P ρ a := by rfl
 
 /-- Characterization of `PHLSequent.IsEpic`. -/
 theorem PHLSequent.isEpic_iff {sig : PHLSignature.{u, v}} (seq : PHLSequent sig) :
-    seq.IsEpic ↔ seq.nExt = 0 := Iff.rfl
+    seq.IsEpic ↔ seq.nExt = 0 := by rfl
 
 /-- Characterization of `SatisfiesPHLSequent`. -/
 theorem satisfiesPHLSequent_iff {sig : PHLSignature.{u, v}} (P : PHLStructure.{u, v, w} sig)
@@ -752,11 +754,11 @@ theorem satisfiesPHLSequent_iff {sig : PHLSignature.{u, v}} (P : PHLStructure.{u
       ∀ (ρ : ∀ v : Fin seq.nPrem, P.carrier (seq.premSort v)),
         SatisfiesPHLFormula P ρ seq.premise →
         ∃ (τ : ∀ x : Fin seq.nExt, P.carrier (seq.extSort x)),
-          SatisfiesPHLFormula P (combinePHLAssign ρ τ) seq.conclusion := Iff.rfl
+          SatisfiesPHLFormula P (combinePHLAssign ρ τ) seq.conclusion := by rfl
 
 /-- Characterization of `SatisfiesPHLTheory`. -/
 theorem satisfiesPHLTheory_iff {sig : PHLSignature.{u, v}} (P : PHLStructure.{u, v, w} sig)
     (T : List (PHLSequent sig)) :
-    SatisfiesPHLTheory P T ↔ ∀ seq ∈ T, SatisfiesPHLSequent P seq := Iff.rfl
+    SatisfiesPHLTheory P T ↔ ∀ seq ∈ T, SatisfiesPHLSequent P seq := by rfl
 
 end Papers.arxiv_2302_05792

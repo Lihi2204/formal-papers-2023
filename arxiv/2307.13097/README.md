@@ -1,16 +1,18 @@
 # Geometric Properties for a Class of Deformed Trace Functions
 
-Lean 4 formalization of Frank Hansen, *"Geometric properties for a class of deformed trace functions"* (`arXiv:2307.13097v1`, *Annals of Functional Analysis* 2024).
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Frank Hansen, *"Geometric properties for a class of deformed trace functions"* (`arXiv:2307.13097v5`, *Annals of Functional Analysis* 2024).
 
 ## Formalization Notes
 
-The following minor typographical slips appear in the compiled LaTeX source (`main.tex`, `arXiv:2307.13097v1`, submitted 2023-07-24). Each item is verified by a compiling Lean 4 counterexample on the paper's canonical objects and paired with the intended amended theorem.
+The following minor typographical slips appear in the compiled LaTeX source (`main.tex`, `arXiv:2307.13097v5`, submitted 2023-07-24). Each item is verified by a compiling Lean 4 counterexample on the paper's canonical objects and paired with the intended amended theorem.
 
 ---
 
 ### 1. Subscript $\exp_q$ for $\exp_p$ in Lemma 1.1
 
-- **Source location**: Section 1.1, Lemma 1.1, `main.tex:105–108` (`arXiv:2307.13097v1`).
+- **Source location**: Section 1.1, Lemma 1.1, `main.tex:105–108` (`arXiv:2307.13097v5`).
 - **Compiled statement**:
   > *"Furthermore, take arbitrary $q \ne 0$ and set $\beta = 1 + (p - 1)/q$. For any $x \in \mathbf{R}$ in the domain of $\exp_q$, we obtain that $qx$ is in the domain of $\exp_\beta$ and that $(\exp_p x)^q = \exp_\beta(qx)$."*
 - **Note**: The hypothesis *"in the domain of $\exp_q$"* writes subscript $q$ in place of $p$. In the proof (`main.tex:120–124`), the author writes $\log_\beta(\exp_p x)^q = q \log_p(\exp_p x) = qx$, which requires $x$ to lie in the domain of $\exp_p$. When $p = 3$, $q = 2$, and $x = -3/4$, we have $x(q - 1) + 1 = 1/4 > 0$, so $x$ lies in the domain of $\exp_q = \exp_2$; however, $\beta = 1 + (3 - 1)/2 = 2$ and $(qx)(\beta - 1) + 1 = (-3/2)(1) + 1 = -1/2 < 0$, so $qx$ does not lie in the domain of $\exp_\beta$.
@@ -33,7 +35,7 @@ example :
 
 ### 2. Exponent $A^p$ for $A^{p-1}$ in Corollary 3.1
 
-- **Source location**: Section 3, Corollary 3.1, `main.tex:351–354` (`arXiv:2307.13097v1`).
+- **Source location**: Section 3, Corollary 3.1, `main.tex:351–354` (`arXiv:2307.13097v5`).
 - **Compiled statement**:
   > *"Suppose $q/(p - 1) > 0$. Then $\varphi_{p,q}^L(A)$ is convex (concave) if and only if the trace function $A \to \mathrm{Tr}\bigl(H^* A^p H\bigr)^{q/(p-1)}$ is convex (concave)."*
 - **Note**: Equation (3) immediately preceding Corollary 3.1 (`main.tex:345`) expands
@@ -74,14 +76,14 @@ example :
 - **Title**: *Geometric properties for a class of deformed trace functions*
 - **Author(s)**: Frank Hansen
 - **Copyright**: Copyright © 2023 Frank Hansen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.13097 (`arXiv:2307.13097v1`); DOI: https://doi.org/10.1007/s43034-024-00353-w; *Annals of Functional Analysis* (2024)
+- **Source**: https://arxiv.org/abs/2307.13097 (`arXiv:2307.13097v5`); DOI: https://doi.org/10.1007/s43034-024-00353-w; *Annals of Functional Analysis* (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, propositions, theorems, and corollaries of `arXiv:2307.13097v1` are formalized over an arbitrary `RCLike` scalar field `𝕜` ($\mathbb{R}$ or $\mathbb{C}$) and finite matrix index types, and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms and zero `sorry`s.
+All definitions, lemmas, propositions, theorems, and corollaries of `arXiv:2307.13097v5` are formalized over an arbitrary `RCLike` scalar field `𝕜` ($\mathbb{R}$ or $\mathbb{C}$) and finite matrix index types, and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms and zero `sorry`s.
 
 Two typographical slips in the compiled LaTeX statements (`main.tex` lines 105–108 and 351–354) are documented with formal counterexamples and amended statements in `## Formalization Notes`.
 

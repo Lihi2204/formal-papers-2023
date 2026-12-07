@@ -13,9 +13,9 @@ module
 public import PaperLib.Analysis.SeveralComplexVariables.BorelUnitSum
 public import PaperLib.Analysis.SeveralComplexVariables.FiniteOrderEntire
 public import Papers.arxiv_2307_05549.Equations
-public import Papers.arxiv_2307_05549.Lemmas
 public import TauCeti.Analysis.Complex.PartialDeriv
 
+import Papers.arxiv_2307_05549.Lemmas
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Theorem 3.2: Partial Differential-Difference Equations on $\mathbb{C}^n$
 
-This module formalizes Theorem 3.2 of `arXiv:2307.05549`, characterizing
+This module formalizes Theorem 3.2 of `arXiv:2307.05549v1`, characterizing
 finite-order transcendental entire solutions `f : (Fin n → ℂ) → ℂ` of the Fermat-type partial
 differential-difference equation
 `a * (f (z + c)) ^ 2 + b * (eval z P) ^ 2 * (TauCeti.partialDeriv i f z) ^ 2 =`
@@ -37,29 +37,33 @@ differential-difference equation
 
 ## Main declarations
 
-* `Papers.arxiv_2307_05549.theorem32`: complete classification of finite-order transcendental
-  entire solutions of `\eqref{Meq-1.2}` on $\mathbb{C}^n$, separating the
-  non-constant exponent-difference branch (where `P` reduces to a nonzero constant, `h₁, h₂` are
-  linear in `z_i` with `c`-shift-invariant remainders, and
-  `exp (∑ j, (a_j - b_j) c_j) = -a_i / b_i`) from the constant exponent-difference branch
-  (`f(z) = γ(z - c) exp(L₁(z - c) + H(z - c))`).
+* `Papers.arxiv_2307_05549.theorem32_classification` and `Papers.arxiv_2307_05549.theorem32`:
+  complete classification of finite-order transcendental entire solutions of equation (2.3)
+  (`main.tex:346`) on $\mathbb{C}^n$, separating the non-constant exponent-difference branch
+  (where `P` reduces to a nonzero constant, `h₁, h₂` are linear in `z_i` with `c`-shift-invariant
+  remainders, and `exp (∑ j, (a_j - b_j) c_j) = -a_i / b_i`, or in `n ≥ 2`,
+  `pderiv i h₁ = pderiv i h₂ = 0` with `pderiv i Q₁ ≠ 0` and `pderiv i Q₂ ≠ 0`) from the constant
+  exponent-difference branch (`f(z) = γ(z - c) exp(L₁(z - c) + H(z - c))`).
 * `Papers.arxiv_2307_05549.theorem32_one_var`: univariate (`n = 1`) specialization of
-  `theorem32` showing that in Case (i) both `P` and `Q` reduce to nonzero constants.
+  `theorem32` showing that `∂_{z_0} f ≢ 0`, `H = 0` in Case (ii), and in Case (i) `P` reduces to
+  a nonzero constant.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2307.05549`, Section 3 & Section 4.2):
+In `main.tex` (`arXiv:2307.05549v1`, Section 3 & Section 4.2):
 
-* `\label{th-2.2}`: `theorem32`, `theorem32_one_var`.
+* Theorem 3.2 (`main.tex:433-449`): `theorem32_classification`, `theorem32`, `theorem32_one_var`.
 
 ## Formalization Notes
 
-In `main.tex` (Theorem 3.2), the statement
-places the reduction of `P(z)` and `Q(z)` to nonzero constants before the disjunction between
-forms (i) and (ii), and writes `(ξ_i + d_i) γ(z - c)` instead of `(ξ_i + ∂_{z_i} H(z - c)) γ(z - c)`
-in form (ii). In Case (ii) (when `h₂ - h₁` is constant), `P(z)` and `Q(z)` need not be constant
-(see `Papers.arxiv_2307_05549.Errata`), and the chain rule on `H(s)` contributes `∂_{z_i} H`.
-`theorem32` states the exact Case (i) / Case (ii) classification proved in Section 4.2.
+In `main.tex` (Theorem 3.2 at `main.tex:433-449`), the statement places the reduction of `P(z)`
+and `Q(z)` to nonzero constants before the disjunction between forms (i) and (ii), writes
+`(ξ_i + d_i) γ(z - c)` instead of `(ξ_i + ∂_{z_i} H(z - c)) γ(z - c)` in form (ii), assumes
+`∂_{z_i} f ≢ 0` implicitly when `n ≥ 2`, and writes `H(s)` as a univariate polynomial in a
+single linear form `s` (which fails for `n ≥ 3`). In Case (ii) (`h₂ - h₁` constant), `P(z)` and
+`Q(z)` need not be constant (see `Papers.arxiv_2307_05549.Errata`), and the chain rule on `H`
+contributes `∂_{z_i} H`. `theorem32` states the exact Case (i) / Case (ii) classification proved in
+Section 4.2 (`main.tex:814-906`) using `IsShiftInvariant c` for arbitrary `n`.
 -/
 
 public section
@@ -365,10 +369,10 @@ private lemma degree_match_const_of_mul_shiftAlgEquiv_eq_add {n : ℕ} {c : Fin 
   rw [hsub] at hlhs_deg
   omega
 
-/-- Complete classification of finite-order transcendental entire solutions of `\eqref{Meq-1.2}`
-on `ℂⁿ`, separating the non-constant exponent-difference branch (Case i), the non-degenerate
-constant exponent-difference branch (Case ii), and the degenerate `∂_{z_i} f ≡ 0` branch
-(`n ≥ 2`). -/
+/-- Complete classification of finite-order transcendental entire solutions of equation (2.3)
+(`main.tex:346`) on `ℂⁿ`, separating the non-constant exponent-difference branch (Case i), the
+non-degenerate constant exponent-difference branch (Case ii), and the degenerate `∂_{z_i} f ≡ 0`
+branch (`n ≥ 2`). -/
 theorem theorem32_classification {n : ℕ} {i : Fin n} {a b : ℂ} {c : Fin n → ℂ} (hc : c ≠ 0)
     (ha : a ≠ 0) (hb : b ≠ 0)
     {P Q g : MvPolynomial (Fin n) ℂ} (hP : P ≠ 0) (hQ : Q ≠ 0)
@@ -1021,7 +1025,7 @@ theorem theorem32_classification {n : ℕ} {i : Fin n} {a b : ℂ} {c : Fin n �
       obtain ⟨η, hη⟩ := eq_C_of_add_shiftAlgEquiv_eq_C hshift_sum
       exact hd₃_const ⟨η, hη⟩
 
-/-- **Theorem 3.2 (`\label{th-2.2}`, Ahamed–Mandal 2023).**
+/-- **Theorem 3.2 (`main.tex:433-449`, Ahamed–Mandal 2023).**
 Let `c ∈ ℂⁿ \ {0}`, `i : Fin n`, `a * b ≠ 0`, and `P, Q, g ∈ ℂ[z₁, ..., zₙ]` with `P ≠ 0` and
 `Q ≠ 0`. If `f : (Fin n → ℂ) → ℂ` is a non-degenerate (`∂_{z_i} f ≢ 0`) finite-order
 transcendental entire solution of `SatisfiesEq32 n i a b c P Q g f`, then either:
@@ -1029,8 +1033,8 @@ transcendental entire solution of `SatisfiesEq32 n i a b c P Q g f`, then either
    `c`-shift-invariant remainders (`pderiv i h₁ = C a_i`, `pderiv i h₂ = C b_i` with
    `a_i, b_i ≠ 0`), `exp (∑ j, (α_j - β_j) c_j) = -a_i / b_i`, `g = h₁ + h₂`, `Q₁ * Q₂ = Q`, and
    `f(z) = (Q₁(z - c) exp(h₁(z - c)) + Q₂(z - c) exp(h₂(z - c))) / (2 * sa)` (`sa² = a`), or in
-   dimension `n ≥ 2` with `c_i = 0`, `h₁, h₂` are independent of `z_i`
-   (`pderiv i h₁ = pderiv i h₂ = 0`) with
+   dimension `n ≥ 2`, `h₁, h₂` are independent of `z_i`
+   (`pderiv i h₁ = pderiv i h₂ = 0`, with `pderiv i Q₁ ≠ 0` and `pderiv i Q₂ ≠ 0`) and satisfy
    `sa * Q₁(z + c) * exp(L₁(c)) = I * sb * P(z + c) * ∂_{z_i} Q₁(z)` and
    `-sa * Q₂(z + c) * exp(L₂(c)) = I * sb * P(z + c) * ∂_{z_i} Q₂(z)`; or
 2. `f(z) = γpoly(z - c) * exp(L₁(z - c) + H(z - c))` and `g = 2 • (linForm ξ + H) + C r₅` for a

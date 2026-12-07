@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Miller, Alexander K. Y. Tam, Robert
    Marangell, Martin Wechselberger, Bronwyn H. Bradshaw-Hajek, "Analytic shock-fronted solutions
-   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v1),
+   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v2),
    https://arxiv.org/abs/2309.00204. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Variation-of-parameters Green's function resolvent construction via Schur's test
 region `Ω`, identification of the spectrum in `Ω` with the point spectrum, and characterization of
 both kernel dimension (`1`) and range (`L²((-∞, 0))`, codimension `0`) in the parabolic region `B`
 (Remark 3) from Section 2.4.2 (`subsubsection:TWS_Stability`, `th:stability`) of Miller, Tam,
-Marangell, Wechselberger, and Bradshaw-Hajek (`arXiv:2309.00204v1`). All results use standard Lean
+Marangell, Wechselberger, and Bradshaw-Hajek (`arXiv:2309.00204v2`). All results use standard Lean
 axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ axioms.
 
 ## Formalization Notes
 
-Section 2.4.2 Remark 3 (`arXiv:2309.00204v1`) states that the Fredholm index of `L(ū) - λ` for
+Section 2.4.2 Remark 3 (`arXiv:2309.00204v2`) states that the Fredholm index of `L(ū) - λ` for
 `λ ∈ B` is `2`. On the perturbation space `L²₀((-∞, 0))` with Dirichlet condition `p(0) = 0`,
 `leftRegion_eigenspace_finrank_eq_one` and `leftRegion_surjective` show `dim ker = 1` and
 `range = ⊤`, so the Fredholm index is `1 - 0 = 1` rather than `2`.

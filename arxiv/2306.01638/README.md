@@ -1,5 +1,7 @@
 # Do We Become Wiser with Time? On Causal Equivalence with Tiered Background Knowledge
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Christine W. Bang and Vanessa Didelez, *Do we become wiser with time? On
 causal equivalence with tiered background knowledge* (`arXiv:2306.01638v1`, UAI 2023), verified
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -8,7 +10,7 @@ All sound definitions, algorithms, lemmas, theorems, corollaries, and illustrati
 compiled source (`arXiv:2306.01638v1`, Sections 2–4 and Supplement Sections A, B, D, and E) are
 formalized under standard Lean axioms, **except** that the literal sufficiency (`⇐`) direction of
 Theorem 2 (`main.tex:363-370`) and literal Corollary 4.1 (`main.tex:418-429`) do not hold as stated
-under the paper's standing assumptions and are formally refuted (see `## Refuted Key Results` and
+under the paper's standing assumptions and are formally negated under standard Lean axioms (see
 `## Formalization Notes`). No downstream results depend on those two literal sufficiency
 statements; the necessity (`⇒`) direction of Theorem 2 holds as stated, and sharp repaired
 sufficiency characterizations under Meek-1-initial covering are proved alongside finite-graph
@@ -38,7 +40,7 @@ causal equivalence with tiered background knowledge*).
      and cannot be oriented by Meek's 1st rule) and an earlier unshielded path
      $\langle W, B, C \rangle$ shares the subpath $\langle B, C \rangle$, rendering
      $\langle A, B, C \rangle$ non-earliest.
-   - *Counterexample, formal refutation, and sharp characterization*: On the 4-vertex DAG
+   - *Counterexample, formal negation, and sharp characterization*: On the 4-vertex DAG
      $\mathcal{D}$ with arcs $W \to A$, $W \to B$, $A \to B$, $B \to C$ (whose CPDAG
      $\mathcal{C} = \mathcal{C}_u$ is connected, chordal, and completely undirected), the two
      surjective tiered orderings $\tau_1 = (1, 2, 2, 2)$ and $\tau_2 = (1, 2, 3, 3)$ on
@@ -47,7 +49,9 @@ causal equivalence with tiered background knowledge*).
      $\mathcal{G}_2$. This 4-vertex witness is proved in
      `Papers.arxiv_2306_01638.theorem_2_sufficiency_counterexample`
      (`Papers/arxiv_2306_01638/Errata.lean`), and the standing-hypothesis non-vacuity and
-     universe-polymorphic refutation under standard Lean axioms are proved in
+     universe-polymorphic negation under all standing assumptions of Sections 2 and 4 (finite
+     nonempty vertex type `Type u`, connected chordal CPDAG, distinct normalized compatible tiered
+     orderings jointly encoding a common true DAG) under standard Lean axioms are proved in
      `Papers.arxiv_2306_01638.errata4_joint_witness`,
      `Papers.arxiv_2306_01638.theorem2_standing_hypotheses_nonvacuous`, and
      `Papers.arxiv_2306_01638.theorem2_sufficiency_false`
@@ -68,23 +72,31 @@ causal equivalence with tiered background knowledge*).
      either (iii) $\mathcal{C}_u^{\tau_1}$ has an additional first cross-tier edge on an earliest
      unshielded path or (iv) $\mathcal{C}_u^{\tau_1}$ has more fully shielded cross-tier edges than
      $\mathcal{C}_u^{\tau_2}$.
-   - *Counterexample, formal refutation, and sharp characterization*: By the same upstream-shielded
+   - *Counterexample, formal negation, and sharp characterization*: By the same upstream-shielded
      edge mechanism as in Theorem 2, conditions (i) and (ii) do not prevent
      $\mathcal{C}_u^{\tau_2}$ from orienting a half-shielded cross-tier edge $A \to B$ on a
      non-earliest unshielded path $\langle A, B, C \rangle$ that remains undirected in
      $\mathcal{G}_1$. Two connected 5-vertex chordal CPDAG witnesses—both jointly encoding a common
      true DAG—satisfy (i), (ii), and (iv) (`errataDag5a`,
+     `Papers.arxiv_2306_01638.errata5a_joint_witness`,
      `Papers.arxiv_2306_01638.corollary_4_case_iv_counterexample`) as well as (i), (ii), and
-     (iii) (`errataDag5b`, `Papers.arxiv_2306_01638.corollary_4_case_iii_counterexample`) while
+     (iii) (`errataDag5b`, `Papers.arxiv_2306_01638.errata5b_joint_witness`,
+     `Papers.arxiv_2306_01638.corollary_4_case_iii_counterexample`) while
      $\mathcal{G}_2$ orients $A \to B$ and $\mathcal{G}_1$ leaves $A - B$ undirected, so
-     $\mathcal{G}_1$ is not contained in $\mathcal{G}_2$. Universe-polymorphic formal refutations
-     under standard Lean axioms are proved in `Papers.arxiv_2306_01638.corollary4_literal_false_iv`
-     and `Papers.arxiv_2306_01638.corollary4_literal_false_iii`
+     $\mathcal{G}_1$ is not contained in $\mathcal{G}_2$. Universe-polymorphic formal negations
+     under standard Lean axioms for both `(i) ∧ (ii) ∧ (iv)` and `(i) ∧ (ii) ∧ (iii)` are proved
+     in `Papers.arxiv_2306_01638.corollary4_literal_false_iv` and
+     `Papers.arxiv_2306_01638.corollary4_literal_false_iii`
      (`Papers/arxiv_2306_01638/Refutations.lean`). Adding the Meek-1-initial covering hypothesis
      restores Corollary 4.1 (`Papers.arxiv_2306_01638.corollary4_repaired_sufficiency` in
      `Comparison.lean`, along with `Papers.arxiv_2306_01638.isMoreInformative_tiered_iff_meek1Initial`
      and `Papers.arxiv_2306_01638.isStrictlyMoreInformative_tiered_iff_meek1Initial` in
      `Meek1Initial.lean`).
+
+3. **Downstream results**: None — no subsequent lemmas, theorems, corollaries, or examples in
+   `arXiv:2306.01638v1` depend on the literal sufficiency direction of Theorem 2 or literal
+   Corollary 4.1 (Examples 1–5 and the Section 4.4 cohort-study example are proved in
+   `Papers/arxiv_2306_01638/Examples.lean`).
 
 ## Source & Attribution
 
@@ -105,42 +117,6 @@ graphical-model carriers (`MixedGraph`, `Digraph`, and `SimpleGraph`). Empirical
 discussion of the cohort study (Section 4.4) contain no additional theorem statements beyond the
 graphical orientation mechanisms proved in Sections 3–4 (the 9-vertex cohort graph in Figure 6
 is formally verified in `Papers/arxiv_2306_01638/Examples.lean`).
-
-## Refuted Key Results
-
-Two closely related sufficiency claims in Section 4 fail on connected chordal CPDAGs when an
-upstream-shielded edge `A - B` lies on a non-earliest unshielded path `⟨A, B, C⟩` while every
-other neighbor of `A` is adjacent to `B` and participates in an earlier unshielded path:
-
-- **Theorem 2, sufficiency (`⇐`) direction** (`main.tex:363-370`, `arXiv:2306.01638v1`):
-  formally disproved under all standing assumptions of Sections 2 and 4 (finite nonempty vertex
-  type `Type u`, connected chordal CPDAG, distinct normalized compatible tiered orderings jointly
-  encoding a common true DAG) by `Papers.arxiv_2306_01638.theorem2_sufficiency_false`, paired with
-  the joint single-DAG consistency witness `Papers.arxiv_2306_01638.errata4_joint_witness`, the
-  standing-hypothesis non-vacuity theorem
-  `Papers.arxiv_2306_01638.theorem2_standing_hypotheses_nonvacuous`, and the explicit 4-vertex
-  witness `Papers.arxiv_2306_01638.theorem_2_sufficiency_counterexample` (`## Formalization Notes`).
-  The unconditional necessity (`⇒`) direction holds as stated
-  (`Papers.arxiv_2306_01638.theorem2_necessity`), and sharp repaired sufficiency holds under
-  Meek-1-initial covering (`Papers.arxiv_2306_01638.theorem2_repaired_sufficiency`).
-- **Corollary 4.1** (`main.tex:418-429`, `arXiv:2306.01638v1`): formally disproved under all
-  standing assumptions for both case `(i) ∧ (ii) ∧ (iv)` and case `(i) ∧ (ii) ∧ (iii)` by
-  `Papers.arxiv_2306_01638.corollary4_literal_false_iv` and
-  `Papers.arxiv_2306_01638.corollary4_literal_false_iii`, paired with the 5-vertex witnesses
-  `Papers.arxiv_2306_01638.errata5a_joint_witness`,
-  `Papers.arxiv_2306_01638.corollary_4_case_iv_counterexample`,
-  `Papers.arxiv_2306_01638.errata5b_joint_witness`, and
-  `Papers.arxiv_2306_01638.corollary_4_case_iii_counterexample` (`## Formalization Notes`). A sharp
-  amended version holds under Meek-1-initial covering
-  (`Papers.arxiv_2306_01638.corollary4_repaired_sufficiency`).
-**Downstream results not formalized (depend on refuted Theorem 2 sufficiency / Corollary 4.1)**:
-None — no subsequent lemmas, theorems, corollaries, or examples in `arXiv:2306.01638v1` depend
-on the refuted literal sufficiency direction of Theorem 2 or literal Corollary 4.1 (the
-unconditional necessity direction of Theorem 2 holds via
-`Papers.arxiv_2306_01638.theorem2_necessity`, sharp repaired sufficiency criteria under
-Meek-1-initial covering hold via `Papers.arxiv_2306_01638.theorem2_repaired_sufficiency` and
-`Papers.arxiv_2306_01638.corollary4_repaired_sufficiency`, and Examples 1–5 plus the Section 4.4
-cohort-study example are proved in `Papers/arxiv_2306_01638/Examples.lean`).
 
 ## Module Map
 

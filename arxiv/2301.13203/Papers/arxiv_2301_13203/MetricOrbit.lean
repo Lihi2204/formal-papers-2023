@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 Formalization of the $\mathrm{GL}(n)$ action on $\mathfrak{M}_n$, scaling transformations
 `scaleGL`, the unitary subgroup $\mathrm{U}(n)$, and Lemma 3.3 of Zhiqi Chen,
 Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
-(`arXiv:2301.13203v1`), proved in Lean with standard axioms.
+(`arXiv:2301.13203v3`), proved in Lean with standard axioms.
 
 ## Main declarations
 

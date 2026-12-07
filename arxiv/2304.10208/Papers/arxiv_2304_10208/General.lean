@@ -19,19 +19,19 @@ import TauCeti.Topology.Compactness.InverseSystem
 /-!
 # General Compactness Extensions for Infinitary Total List Weightings
 
-Formalization of Section 2 (`\section{General result}`) of Marcin Stawiski,
+Formalization of Section 2 ("General result") of Marcin Stawiski,
 *A note on the 1-2-3 Theorem for infinite graphs* (`arXiv:2304.10208`, `arXiv:2304.10208v1`),
 proved in Lean under standard Lean axioms.
 
 This module proves:
 1. One-step isolated-edge-free finite superset augmentation
    (`exists_finite_superset_hasNoIsolatedEdge`).
-2. The locally finite extension lemma (`\label{lem}`, `main.tex` lines 88–96) via sequential
+2. The locally finite extension lemma (Lemma 6, `main.tex` lines 88–96) via sequential
    König compactness (`TauCeti.exists_forall_map_succ_eq_of_finite`) over closed metric balls
    `H.closedBallSet v (k + 2)` of radius `≥ 2` on each infinite connected component, both for
    finite induced subgraphs without isolated edges (`lem_locallyFinite_of_hasNoIsolatedEdge`) and
    for finite induced subgraphs not isomorphic to $K_2$ (`lem_locallyFinite`).
-3. The general compactness extension theorem (`\label{thm:general}`, `main.tex` lines 80–81 and
+3. The general compactness extension theorem (Theorem 5, `main.tex` lines 80–81 and
    98–110) via Tychonoff product compactness over discrete finite list fibers restricting closed
    separation constraints to edges whose two endpoints both have finite degree
    (`thm_general_of_hasNoIsolatedEdge`, `thm_general_of_hasNoIsolatedEdge_of_bound`, `thm_general`,
@@ -52,19 +52,19 @@ This module proves:
 
 ## Source correspondence
 
-Corresponds to Section 2 (`\section{General result}`, lines 80–81 and 85–110) of
+Corresponds to Section 2 ("General result", lines 80–81 and 85–110) of
 `main.tex` (`arXiv:2304.10208v1`):
-- `\label{lem}` (lines 88–96): `lem_locallyFinite` and sharpened variant
+- Lemma 6 (lines 88–96): `lem_locallyFinite` and sharpened variant
   `lem_locallyFinite_of_hasNoIsolatedEdge`.
-- `\label{thm:general}` (lines 80–81, 98–110): `thm_general`, `thm_general_of_bound`, and
+- Theorem 5 (lines 80–81, 98–110): `thm_general`, `thm_general_of_bound`, and
   sharpened variants `thm_general_of_hasNoIsolatedEdge`,
   `thm_general_of_hasNoIsolatedEdge_of_bound`.
 
 ## Formalization Notes
 
 See `Papers/arxiv_2304_10208/Errata.lean` for the counterexample to the intermediate
-vertex-splitting step in lines 103–108 of the proof of `\label{thm:general}` (repaired here by
-proving `\label{thm:general}` directly via Tychonoff compactness over finite-degree edges) and the
+vertex-splitting step in lines 103–108 of the proof of Theorem 5 (repaired here by
+proving Theorem 5 directly via Tychonoff compactness over finite-degree edges) and the
 disconnected $K_2 \sqcup K_1$ induced-subgraph note motivating `thm_general_of_hasNoIsolatedEdge`.
 -/
 
@@ -251,7 +251,7 @@ private lemma cardinalWeightedDegree_eq_induce_weightedDegree {V : Type u} {G : 
 /-- Locally finite compactness extension from finite induced subgraphs without isolated edges:
 if `G` is locally finite with no isolated edge and every finite induced subgraph of `G` without
 isolated edges admits a total list weighting from the restricted lists, then `G` admits an
-infinitary total list weighting (`\label{lem}`, `main.tex` lines 88–96). -/
+infinitary total list weighting (Lemma 6, `main.tex` lines 88–96). -/
 theorem lem_locallyFinite_of_hasNoIsolatedEdge {V : Type u} {G : SimpleGraph V}
     (hlf : G.IsLocallyFinite) (hno : G.HasNoIsolatedEdge)
     (L_V : V → Finset ℕ) (L_E : G.edgeSet → Finset ℕ)
@@ -450,7 +450,7 @@ theorem lem_locallyFinite_of_hasNoIsolatedEdge {V : Type u} {G : SimpleGraph V}
       rw [hω_deg r ⟨x, hxr⟩, hω_deg r ⟨y, hyr⟩]
       exact Nat.cast_injective.ne ((seq r).2.2 hxy)
 
-/-- Locally finite extension lemma (`\label{lem}`, `main.tex` lines 88–89): if `G` is locally
+/-- Locally finite extension lemma (Lemma 6, `main.tex` lines 88–89): if `G` is locally
 finite with no isolated edge and every finite induced subgraph of `G` not isomorphic to $K_2$
 admits a total list weighting from the restricted lists, then `G` admits an infinitary total list
 weighting. -/
@@ -635,7 +635,7 @@ theorem thm_general_of_hasNoIsolatedEdge_of_bound {V : Type*} {G : SimpleGraph V
     HasInfTotalListWeighting G L_V L_E :=
   thm_general_of_hasNoIsolatedEdge hno L_V L_E hbnd.isPositiveWeightLists hfin
 
-/-- General extension theorem (`\label{thm:general}`, `main.tex` lines 80–81): if `G` has no
+/-- General extension theorem (Theorem 5, `main.tex` lines 80–81): if `G` has no
 isolated edge, `(L_V, L_E)` is positive, and every finite induced subgraph of `G` not isomorphic
 to $K_2$ admits a total list weighting from the restricted lists, then `G` admits an infinitary
 total list weighting. -/
@@ -652,7 +652,7 @@ theorem thm_general {V : Type*} {G : SimpleGraph V}
     fun S hSno ↦ hfin S hSno.not_nonempty_iso_top_fin_two
 
 /-- Bounded-list variant of `thm_general` for lists contained in `{1, ..., k}`
-(`\label{thm:general}`, `main.tex` lines 65 and 80–81). -/
+(Theorem 5, `main.tex` lines 65 and 80–81). -/
 theorem thm_general_of_bound {V : Type*} {G : SimpleGraph V}
     (hno : G.HasNoIsolatedEdge) {k : ℕ}
     (L_V : V → Finset ℕ) (L_E : G.edgeSet → Finset ℕ)

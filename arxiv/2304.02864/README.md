@@ -1,5 +1,7 @@
 # The Girth, Odd Girth, Distance Function, and Diameter of Generalized Johnson Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of John S. Caughman, Ari J. Herman, and Taiyo S. Terada,
 *The girth, odd girth, distance function, and diameter of generalized Johnson graphs*
 (*Discrete Mathematics*, Vol. 341, Issue 1, 2018, pp. 138–142; DOI
@@ -26,7 +28,7 @@ modification or counterexamples.
 - **Title**: *The girth, odd girth, distance function, and diameter of generalized Johnson graphs*
 - **Author(s)**: John S. Caughman, Ari J. Herman, Taiyo S. Terada
 - **Copyright**: Copyright © 2023 John S. Caughman, Ari J. Herman, Taiyo S. Terada (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.02864 (`arXiv:2304.02864`); DOI: https://doi.org/10.1016/j.disc.2017.08.022; Discrete Mathematics, Volume 341, Issue 1, 2018, Pages 138-142
+- **Source**: https://arxiv.org/abs/2304.02864 (`arXiv:2304.02864v2`); DOI: https://doi.org/10.1016/j.disc.2017.08.022; Discrete Mathematics, Volume 341, Issue 1, 2018, Pages 138-142
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

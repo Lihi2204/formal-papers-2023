@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 import TauCeti.Analysis.Normed.Ring.ProdSubProd
 
 /-!
-# Diagonal Resolvent Bessel–Khorunzhy Expansion (`Proposition 4.5`)
+# Diagonal Resolvent Bessel–Khorunzhy Expansion (`Section 4.1 Proposition 1.4`)
 
 Schur-complement leave-one-out decoupling, Bessel–Khorunzhy integral representation, and
 Lindeberg/product-difference interpolation for the canonical Bernoulli-law expected diagonal
@@ -36,8 +36,7 @@ corollaries.
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`), Section 4.1:
-* Proposition 4.5 (`\label{pap1-analyticstep1}`, `\label{pap1-expBesselinterpolated}`), Eq. (4.17)
-  (`\label{pap1-initialrecursion}`), and Eq. (4.31) (`\label{pap1-eq:G_N}`). See
+* Proposition 1.4 (`main.tex:1649–1663`, Eq. `(4.7)`), Eq. (4.23), and Eq. (4.45). See
   `Papers/arxiv-2312.02805/DiagonalResolventRate.lean` for
   `analyticStep1_missing_iu_counterexample` and `analyticStep1_slow_scaling_rate_counterexample`.
 -/
@@ -122,8 +121,8 @@ private lemma integral_finset_sum_local {ι X E : Type*} [MeasurableSpace X]
 
 /-! ### Section 2: Canonical diagonal resolvent Bessel–Khorunzhy expansion -/
 
-/-- Canonical Bernoulli-law diagonal resolvent Bessel–Khorunzhy expansion (`Proposition 4.5` core):
-decoupling incident edges at vertex `j`, dropping off-diagonal quadratic-form terms via
+/-- Canonical Bernoulli-law diagonal resolvent Bessel–Khorunzhy expansion
+(`Section 4.1 Proposition 1.4` core): decoupling incident edges at vertex `j`, dropping
 Ward–Cauchy–Schwarz, replacing the product over neighbors with an exponential, and reinstating
 the `j`-th row/column inside the inner resolvent. -/
 theorem canonical_expected_exp_matResolvent_approx {N : ℕ} {lam : ℝ}

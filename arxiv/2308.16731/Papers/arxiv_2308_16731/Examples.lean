@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pierre-David Letourneau, Dalton Jones, Matthew Morse, M. Harper Langston, "An Efficient Framework
 for Global Non-Convex Polynomial Optimization over the Hypercube", arXiv:2308.16731
-(arXiv:2308.16731v1), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
+(arXiv:2308.16731v2), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the two high-dimensional non-convex polynomial benchmark families on the
 hypercube `[-1, 1]^D` (`hypercube D`) from Letourneau, Jones, Morse, and Langston
-(`arXiv:2308.16731v1`):
+(`arXiv:2308.16731v2`):
 
 1. **Numerical Example 1** (`exampleOnePoly`):
    `f_D(x) = (1 / D) * ∑ i, T_2(x_i) - ∏ i, T_8(x_i)`.
@@ -72,7 +72,7 @@ hypercube `[-1, 1]^D` (`hypercube D`) from Letourneau, Jones, Morse, and Langsto
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.16731v1`):
+* `main.tex` (`arXiv:2308.16731v2`):
   - `\label{sec:numerical_example_1}`: `exampleOnePoly`, `eval_exampleOnePoly_eq_cos_arccos`,
     `polyMinValue_exampleOnePoly`, `exampleOnePoly_unique_globalMin`.
   - `\label{sec:numerical_example_2}`: `exampleTwoPoly`, `eval_exampleTwoPoly_eq`,

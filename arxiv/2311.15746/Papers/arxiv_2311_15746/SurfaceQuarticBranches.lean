@@ -47,11 +47,11 @@ quartic branch structure of the Heisenberg Kepler invariant-surface equation (Se
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3):
-- `\label{PropSurfaces}`, `\eqref{EqSurface}`, `\eqref{EqSurfaceMinH}`,
-  `\eqref{EqSurfaceMinF3}` (trajectory invariance): `trajectory_mem_invariantSurfaceCyl`,
+- Theorem 3.4, Eq. (3.3), Eq. (3.4),
+  Eq. (3.5) (trajectory invariance): `trajectory_mem_invariantSurfaceCyl`,
   `trajectory_mem_invariantSurfaceCart`, `trajectory_mem_invariantSurfaceCartBounded`,
   `trajectory_ellipsoid_of_min_energy`, `trajectory_degenerate_line_of_F3_eq_zero`.
-- Quartic remark after `\label{PropSurfaces}` and item 1(a) of `\label{ThSurfaceGeometry}`:
+- Quartic remark after Theorem 3.4 and item 1(a) of Corollary 3.6:
   `quartic_eq_of_mem_invariantSurfaceCart`, `quartic_eq_of_mem_invariantSurfaceCyl`,
   `quartic_axis_roots_of_pos_energy`, `invariantSurfaceCart_neg_energy_two_axis_sheets`,
   `unbounded_sheet_mem_invariantSurfaceCyl`, `not_bdd_invariantSurfaceCart_of_neg_energy`,
@@ -70,7 +70,7 @@ In `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3):
   `invariantSurfaceCartBounded` (`trajectory_mem_invariantSurfaceCartBounded`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 

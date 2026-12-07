@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Modified Bessel Function Ratio Bounds
 
 This module formalizes Amos's lower bound on the modified Bessel function ratio
-`I_{ν + 1}(t) / I_ν(t)` and the telescoped logarithmic ratio bound `\eqref{bnd_ratio_bessel}`
+`I_{ν + 1}(t) / I_ν(t)` and the telescoped logarithmic ratio bound (Equation (6))
 from Section 4.1 of Courtade–Fathi (`arXiv:2312.01368`).
 
 ## Main declarations
@@ -49,8 +49,8 @@ from Section 4.1 of Courtade–Fathi (`arXiv:2312.01368`).
 
 ## Source correspondence
 
-* `main.tex` (`\label{cor_bessel}` proof, lines 289–320):
-  - Lines 290–299, 316–320 (`\eqref{bnd_ratio_bessel}` and odd defect `h(n)`):
+* `main.tex` (Lemma 4.2 proof, lines 289–320):
+  - Lines 290–299, 316–320 (Equation (6) and odd defect `h(n)`):
     `Papers.arxiv_2312_01368.besselI_log_ratio_ge`,
     `Papers.arxiv_2312_01368.besselRatioDefect`,
     `Papers.arxiv_2312_01368.besselRatioDefect_sub_left`,

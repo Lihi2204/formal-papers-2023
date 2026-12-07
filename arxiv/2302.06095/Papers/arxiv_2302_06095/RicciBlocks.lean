@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: S. N. Storchak, "On the geometric
    representation of the path integral reduction Jacobian in the path integral for interacting
    systems: The case of dependent coordinates in the description of reduced motion on the orbit
-   space", arXiv:2302.06095 (v1), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
+   space", arXiv:2302.06095 (v2), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ Defines the nonholonomic Ricci tensor $\check R_{\mathscr A \mathscr C}$ (`check
 horizontal curvature tensor ${}^{\mathrm H}R_{\tilde S \tilde E \tilde C}{}^{\tilde M}$
 (`horizCurvTensor`), the horizontal scalar curvature ${}^{\mathrm H}R_{\tilde\Sigma}$
 (`horizScalarCurv`), and the horizontal and orbit block remainders (`checkRicciRemainder` and
-`checkRicciRemainderOrbit`) of `arXiv:2302.06095v1`, proved under standard Lean axioms.
+`checkRicciRemainderOrbit`) of `arXiv:2302.06095v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ horizontal curvature tensor ${}^{\mathrm H}R_{\tilde S \tilde E \tilde C}{}^{\ti
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2302.06095v1`): Section 3.2 (lines 1031–1219).
+- `main.tex` (`arXiv:2302.06095v2`): Section 3.2 (lines 1031–1219).
 
 ## Formalization notes
 

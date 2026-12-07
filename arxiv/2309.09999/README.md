@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2309.09999v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shu-Chung Liu's preprint *"A renewal approach to prove the Four Color
 Theorem unplugged, Part II: R/G/B Kempe chains in an extremum non-4-colorable MPG"*
 (`arXiv:2309.09999v1`, Sections 9–14 of `RGB2_nolineno.tex`).
@@ -27,7 +29,7 @@ $$
 ### Mathematical Analysis
 Both Type A and Type B `RGBTiling` sets on `Q = EP - {e}` are indeed nonempty
 (`exists_typeA_of_ep`, `exists_typeB_of_ep`), and fixing an avoided outer edge color `c : EdgeColor`
-yields an explicit `1 : 1` bijection `typeA_avoidsOuter_equiv_typeB_avoidsOuter` implemented by
+yields an explicit `1 : 1` bijection `typeAAvoidsOuterEquivTypeBAvoidsOuter` implemented by
 north-component Kempe switching `IsSemiMPG.switchComponent` (which is congruent via
 `IsSemiMPG.isCongruent_switchComponent`, establishing both directions of congruence partnership in
 `forall_typeA_exists_typeB_switch_of_ep` and `forall_typeB_exists_typeA_switch_of_ep`).
@@ -39,21 +41,21 @@ set `{T : RGBTiling Q d_out | T.IsTypeA}` vs. `{T : RGBTiling Q d_out | T.IsType
 - Every Type B tiling uses two distinct colors `c_N ≠ c_S` on opposite pairs of outer quad edges,
   so it avoids only **one** outer color (`c ∉ {c_N, c_S}`).
 
-Double-counting the bijection `typeA_avoidsOuter_equiv_typeB_avoidsOuter` over `c ∈ {.red, .green, .blue}`
+Double-counting the bijection `typeAAvoidsOuterEquivTypeBAvoidsOuter` over `c ∈ {.red, .green, .blue}`
 therefore yields `2 * #Type A = #Type B` with `0 < #Type A`, so `#Type A ≠ #Type B` unconditionally
-for every `EP ∈ eMPGN4` and every edge `e` (the `1 : 1` equality holds per avoided outer color `c`, or
-modulo color-synonym orbits).
+for every `EP ∈ eMPGN4` and every edge `e` (the `1 : 1` equality holds per avoided outer color `c`,
+whereas `S₃` color-synonym permutations act freely and preserve the `1 : 2` ratio).
 
 ### Formal Counterexample & Adjusted formulation
-- **Disproof (`Papers/arxiv-2309.09999/EDiamond.lean`)**: `ncard_typeA_ne_ncard_typeB_of_ep` proves
+- **Disproof (`Papers/arxiv_2309_09999/EDiamond.lean`)**: `ncard_typeA_ne_ncard_typeB_of_ep` proves
   `{T | T.IsTypeA}.ncard ≠ {T | T.IsTypeB}.ncard` for every `EP ∈ eMPGN4` and every dart `d₀`.
-- **Concrete Finite Witness (`Papers/arxiv-2309.09999/FalseConjecture.lean`)**:
+- **Concrete Finite Witness (`Papers/arxiv_2309_09999/FalseConjecture.lean`)**:
   `m1_exists_two_distinct_typeB_switches` and `m1_ncard_typeA_ne_ncard_typeB` exhibit the explicit
   `6`-vertex `4`-semi-MPG `Q₁ = M₁ - {01}` on which `0 < #Type A`, `2 * #Type A ≤ #Type B`, and
   `#Type A ≠ #Type B`.
-- **Adjusted formulation (`Papers/arxiv-2309.09999/EDiamond.lean`)**: `two_mul_ncard_typeA_eq_ncard_typeB_of_ep`
+- **Adjusted formulation (`Papers/arxiv_2309_09999/EDiamond.lean`)**: `two_mul_ncard_typeA_eq_ncard_typeB_of_ep`
   proves `0 < #Type A ∧ 2 * #Type A = #Type B`, paired with the per-color bijection
-  `typeA_avoidsOuter_equiv_typeB_avoidsOuter` and congruence switch theorems
+  `typeAAvoidsOuterEquivTypeBAvoidsOuter` and congruence switch theorems
   `forall_typeA_exists_typeB_switch_of_ep` and `forall_typeB_exists_typeA_switch_of_ep`.
 
 ---
@@ -78,12 +80,12 @@ On `RGB2_nolineno.tex:742`, Corollary `thm:R0_OneOddCycle`(b) states:
      R-tiling with `oc(T_r') = 1` (`subdivideFace_exists_mpgRTiling_oddCycleNumber_one`).
 
 ### Formal Counterexamples & Adjusted formulation
-- **Disproofs (`Papers/arxiv-2309.09999/OddCycleR0Thm.lean`)**:
+- **Disproofs (`Papers/arxiv_2309_09999/OddCycleR0Thm.lean`)**:
   - `not_thmR0_oneOddCycle_b` provides a counterexample to the literal converse via `k5MinusEdgePlanarMap`
     (`k5MinusEdge_not_ep`, `k5MinusEdge_rtiling_oddCycleNumber_one`).
   - `not_thmR0_oneOddCycle_b_non4col` refutes even the restriction to non-`4`-colorable MPGs via
     `subdivideFacePlanarMap` (`EP + v`).
-- **Adjusted formulation (`Papers/arxiv-2309.09999/OddCycleR0Thm.lean`)**:
+- **Adjusted formulation (`Papers/arxiv_2309_09999/OddCycleR0Thm.lean`)**:
   - `not_colorable_four_iff_forall_mpgRTiling_oddCycleNumber_pos`: an MPG `M` (admitting an R-tiling)
     is non-`4`-colorable iff every MPG R-tiling satisfies `1 ≤ oddCycleNumber G T_r` (with `oc(T_r) = 1`
     attainable on `EP ∈ eMPGN4`, `not_colorable_four_and_exists_oc_one_of_ep`; adding order minimality
@@ -107,23 +109,38 @@ Under the standard vertex coloring `(v₁, v₂, v₃, v₄, v₅) = (1, 2, 3, 4
 `v₀`, vertex-color-switching on the `2`-`4` component `rC(v₂)` swaps colors `2 ↔ 4`, assigning `v₂`
 color `4` while `v₃` keeps color `3`. Consequently, the boundary edge `v₂v₃` receives Klein color
 `4 - 3`, which corresponds to `.blue` rather than `.green`, so `v₂` and `v₃` cannot be connected by a
-green Kempe chain (`1`-`3` or `2`-`4`) in the switched coloring; the created green Kempe chain instead
+green Kempe chain (`1`-`4` or `2`-`3`) in the switched coloring; the created green Kempe chain instead
 connects `v₃` and `v₅` ($K_g|_{v_3}^{v_5}$), matching `RGB2_nolineno.tex:150`.
 
 ### Formal Counterexample & Repair
-- **Unconditional Refutation (`Papers/arxiv-2309.09999/KempeOrbitsAndExtensions.lean`)**:
+- **Unconditional Refutation (`Papers/arxiv_2309_09999/KempeOrbitsAndExtensions.lean`)**:
   `not_reachable_green_v2_v3_after_vcs_v2` proves unconditionally for **every** finite MPG `M`
   (`4 ≤ Nat.card V`), every dart `d₁` with `G.degree d₁.fst = 5`, and every `Deg5StandardColoring`
   (without assuming `IsExtremumNon4ColorableMPG`) that after VCS on `v₂`'s `2`-`4` component, `v₂`
   has color `4`, `v₃` has color `3`, `T_rgb'.color s(v₂, v₃) = .blue`, and
   `¬ (T_rgb'.colorGraph .green).Reachable v₂ v₃`.
-- **Concrete Finite Witness (`Papers/arxiv-2309.09999/FalseConjecture.lean`)**:
+- **Concrete Finite Witness (`Papers/arxiv_2309_09999/FalseConjecture.lean`)**:
   `m1_not_reachable_green_v2_v3_after_vcs_v2` instantiates this refutation on the explicit
   `6`-vertex MPG `m1PlanarMap` at degree-`5` vertex `0`.
-- **Amended Statement (`Papers/arxiv-2309.09999/BlockTreeAndSwitching.lean`)**:
+- **Amended Statement (`Papers/arxiv_2309_09999/BlockTreeAndSwitching.lean`)**:
   `deg5_tanglingProperty_of_ep` establishes `TanglingProperty`, proving that VCS on
   `majorRedBlockV2` destroys `K_g|_{v_1}^{v_4}` and creates the green Kempe chain `K_g|_{v_3}^{v_5}`
   together with the red Kempe chain `K_r|_{v_2}^{v_4}`.
+
+---
+
+### 4. Explicit Domain and Extremum-Order Guards (`SecondFundamentalV1.lean`, `NecSufConditions.lean`)
+
+In `thm:4ColorableIfandOnlyIf`, `thm:4ColorableIfandOnlyIf2`, and `thm:R0suf`
+(`RGB2_nolineno.tex:588-598, 681-688`), the formalization makes two implicit standing hypotheses
+of the source paper explicit:
+1. **`4 ≤ Nat.card V` (`|M| ≥ 4`, excluding `K₃`)**: `IsMPG` (`MapBasic.lean`) includes `K₃`
+   (`3 ≤ Nat.card V`), for which `K₃ - {e} ≅ P₃` is not `2`-connected and does not form a
+   `4`-semi-MPG. Requiring `4 ≤ Nat.card V` ensures `Q := M - {e}` is a `4`-semi-MPG (`IsSemiMPG`).
+2. **Explicit extremum witness `M₀` for `ω = |V₀|`**: Following `RGB2_nolineno.tex:721-722`
+   (*"If we assume $e\mathcal{MPGN}4$ non-empty, then $\omega$ is well-defined"*), theorems involving
+   `|M| ≤ ω` take an explicit witness `M₀ : PlanarMap G₀` with `IsExtremumNon4ColorableMPG M₀`
+   and assume `Nat.card V ≤ Nat.card V₀`, without assuming that the Four Color Theorem fails.
 
 ## Source & Attribution
 
@@ -133,33 +150,32 @@ connects `v₃` and `v₅` ($K_g|_{v_3}^{v_5}$), matching `RGB2_nolineno.tex:150
 - **Source**: https://arxiv.org/abs/2309.09999 (`arXiv:2309.09999v1`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with Shu-Chung Liu is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with Shu-Chung Liu is implied.
 
 ## Scope & Verification
 
-- **Axioms**: Every theorem in all 26 modules (exported via `Papers/arxiv-2309.09999.lean`) is
-  proved from **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero
-  `sorry`s and zero custom axioms.
+- **Axioms**: Every theorem in all 26 modules under `Papers/arxiv_2309_09999/` is proved from
+  **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and
+  zero custom axioms.
 - **Canonical carriers**: Planar graphs and maximal/semi-maximal planar maps are built directly
   on `SimpleGraph.PlanarMap` (`PaperLib.Combinatorics.StructuralDecomposition.ThomassenPlanarMap`),
   `SimpleGraph.PlanarRotation`, `IsWagnerPlanar`/`IsMinor`, `PlanarMapSurgery`
   (`addEdgeGraph`/`addChord`/`addLeaf`), `PlanarMapChord` (`ChordSplit`/`splitAlongChord`),
   `NearTriangulation.onOuter`, and `SimpleGraph.IsVertexConnected`
   (`TauCeti.Combinatorics.SimpleGraph.Connectivity.VertexConnectivity`).
-- **Scope, formalization notes & omitted boundary**:
-  - The formalization covers Sections 9–14 of `arXiv:2309.09999v1` (`RGB2_nolineno.tex`), except
-    that **Example 13.2 `M₂` (`Q₂ := M₂ - {e}`, Figure 33)** is omitted because its defining
-    figure PDFs (`EP_e_diamond_TypeA3.pdf` and `EP_e_diamond_TypeA4.pdf`) are absent from
-    the source archive.
+- **Scope & formalization notes**:
+  - The formalization covers Sections 9–14 of `arXiv:2309.09999v1` (`RGB2_nolineno.tex`), including
+    both explicit counterexamples **Example 13.2 `M₁`** (Figure 32) and **`M₂`** (Figure 33,
+    `EP_e_diamond_TypeA3.pdf` and `EP_e_diamond_TypeA4.pdf`) in `FalseConjecture.lean`.
   - Three compiled source claims do not hold as stated: `thm:EPediamond2`
     (`#Type A = #Type B`), `thm:R0_OneOddCycle`(b) (`M ∈ eMPGN4 ↔ ∃ T_r, oc(T_r) = 1`), and the
     chain-endpoint index `K_g|_{v₂}^{v₃}` in `def:TanglingProperty`. Each has an unconditional
     finite counterexample (`M₁ - {01}`, `K₅ - {e}`, and `M₁ - {0}`) and a verified adjusted formulation
     documented in `## Formalization Notes`.
   - The author's own *False Conjecture* `thm:4bsufnes` (Section 13) is formalized and disproved for
-    all `ω ≥ 6` in `FalseConjecture.lean` via the explicit `6`-vertex maximal planar
-    triangulation `M₁` (`M1Graph`, degree sequence `(5, 5, 3, 3, 4, 4)`, missing `{2, 3}`,
-    `{3, 4}`, and `{2, 5}`).
+    all `ω ≥ 6` in `FalseConjecture.lean` via `M₁` (`M1Graph`, `6` vertices, degree sequence
+    `(5, 5, 3, 3, 4, 4)`), together with the second `8`-vertex counterexample `M₂` (`M2Graph`,
+    `18` edges, `12` faces).
   - Prose-only remarks and incomplete source fragments (`re:LastAttempt`, `re:KnotAsSimpleAs`,
     lines `804–817`, and the general `EP ⊕ M` (`|M| ≥ 5`) prose comparison) are not formalized
     as standalone Lean theorems; `evenCycleNumber` supplies the definition and `_def` lemma
@@ -190,7 +206,7 @@ All declarations live strictly in `namespace Papers.arxiv_2309_09999`:
 | `NecSufExist.lean` | Sec 12–12.1: `thm:R0exist`, `ex:BT4bempty` (`K_4 - {ab}`) | `rt0r_and_gt2g_nonempty_of_le_ep`, `k4_deleteEdge_bt4b_empty` |
 | `OddCycleCondition.lean` | Sec 12.2: independent cycles, `oc(T_r)`, `ec(T_r)`, Fig. 31 (`9`-edge) witness | `IsIndependentCycle`, `oddCycleNumber`, `evenCycleNumber`, `fig31_oddCycleNumber` |
 | `OddCycleR0Thm.lean` | Sec 12.2 & Sec 14: `thm:R0_OneOddCycle` (a)/(c), `oc(T_r)=1` disproofs (`K_5-e`, `EP+v`) | `not_colorable_four_iff_forall_mpgRTiling_oddCycleNumber_pos`, `not_thmR0_oneOddCycle_b`, `not_thmR0_oneOddCycle_b_non4col` |
-| `FalseConjecture.lean` | Sec 13: False Conjecture `thm:4bsufnes` disproof (`M₁`), `1:2` & `v₂-v₃` witnesses | `TypeASyndromeConjecture`, `not_typeASyndromeConjecture`, `m1_ncard_typeA_ne_ncard_typeB`, `m1_not_reachable_green_v2_v3_after_vcs_v2` |
+| `FalseConjecture.lean` | Sec 13: False Conjecture `thm:4bsufnes` disproof (`M₁`, `M₂`), `1:2` & `v₂-v₃` witnesses | `TypeASyndromeConjecture`, `not_typeASyndromeConjecture`, `hasTypeASyndrome_m2PlanarMap`, `m1_ncard_typeA_ne_ncard_typeB`, `m1_not_reachable_green_v2_v3_after_vcs_v2` |
 | `FourCyclePre.lean` | Sec 14: combinatorial Jordan side construction for chordless `4`-cycles | `FourCyclePreSide`, `build_four_cycle_pre` |
 | `FourCycleSplit.lean` | Sec 14: splitting along a separating `4`-cycle into `4`-semi-MPG sides | `FourCycleSplitMaps`, `build_four_cycle_sides` |
 | `FourCycles.lean` | Sec 14: `thm:trivial4cycle` (every `4`-cycle in `EP` induces a single diamond) | `four_cycle_diamond_of_adj_diag`, `trivial_four_cycle_of_ep` |

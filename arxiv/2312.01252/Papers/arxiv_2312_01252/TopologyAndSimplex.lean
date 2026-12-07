@@ -9,8 +9,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2312_01252.CoordinateBounds
+public import PaperLib.Combinatorics.SimpleGraph.SemiRegularTree.SemiRegular
+public import PaperLib.Combinatorics.SimpleGraph.SemiRegularTree.SteinerTopology
+public import Papers.arxiv_2312_01252.Defs
 
+import PaperLib.Combinatorics.SimpleGraph.SemiRegularTree.Extremality
+import Papers.arxiv_2312_01252.CoordinateBounds
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 
@@ -26,25 +30,24 @@ Fleischmann, Gamboa, Karthik C. S., Matějka, and Petr, *On Steiner Trees of the
      good binary trees of height `k + 1` on `d` leaves (`claim_4_1_unique_goodBinary`);
    * **Wiener and terminal Wiener indices (`arxiv.tex:356-365`)**: `wienerIndex`,
      `terminalWienerIndex`, and edge-cut identity `eq_4_1_terminalWienerIndex_sum_edge_cuts`;
-   * **Theorem 4.3 (`arxiv.tex:368-370`, Székely–Wang–Wu / Humphries–Wu)**: unique minimization of
+   * **Theorem 4.2 (`arxiv.tex:368-370`, Székely–Wang–Wu / Humphries–Wu)**: unique minimization of
      the terminal Wiener index by `(BinaryTree.goodBinaryOfLeaves k d).toUnrootedGraph`
      (`thm_4_3_unique_min_terminalWienerIndex`);
-   * **Theorem 4.5 (`arxiv.tex:384-386`, Humphries–Wu)**: exact characterization of semi-regular
+   * **Theorem 4.3 (`arxiv.tex:384-386`, Humphries–Wu)**: exact characterization of semi-regular
      full Steiner topologies (`thm_4_5_unique_semiRegular_fullSteiner`).
 2. **Section 5.1 — Structural properties of Steiner trees of the regular simplex**:
    * **Definition 5.1 (`arxiv.tex:398-400`)**: `extendingLine`;
-   * **Definition 5.3 (`\label{ATB}`, `arxiv.tex:416-424`)**: `vertexBinaryLabel`;
-   * **Observation 5.4 (`\label{labels}`, `arxiv.tex:430-439`)** and **Lemma 5.2
-     (`\label{symmetries}`, `arxiv.tex:403-410`)**: child-swap topology-preserving coordinate
-     permutations (`obs_5_4_swap_children_automorphism`) and coordinate equality plus centroid
-     collinearity for induced full binary subtrees (`lem_5_2_induced_fullBinary_symmetries`);
-   * **Corollary 5.5 (`\label{leaves}`, `arxiv.tex:466-468`)**: all terminals of an optimal Steiner
+   * **Definition 5.2 (`arxiv.tex:416-424`)**: `vertexBinaryLabel`;
+   * **Observation 5.2 (`arxiv.tex:430-439`)** and **Lemma 5.1 (`arxiv.tex:403-410`)**:
+     child-swap topology-preserving coordinate permutations
+     (`obs_5_4_swap_children_automorphism`) and coordinate equality plus centroid collinearity for
+     induced full binary subtrees (`lem_5_2_induced_fullBinary_symmetries`);
+   * **Corollary 5.3 (`arxiv.tex:466-468`)**: all terminals of an optimal Steiner
      tree of the regular `n`-simplex (`2 ≤ n`) are leaves (`cor_5_5_terminals_are_leaves`), paired
      with the fixed-topology counterexample `cor_5_5_counterexample_fixed_topology`;
-   * **Lemma 5.6 (`\label{intersectingfaces}`, `arxiv.tex:474-477`)**, **Corollary 5.7
-     (`\label{cor: finite path}`, `arxiv.tex:487-489`)**, **Theorem 5.8 (`\label{orphanlength}`,
-     `arxiv.tex:500-502`)**, and **Remark 5.9 (`arxiv.tex:557-559`)**: simplex-face ray-exit
-     dichotomy and the strict `1 / √3` terminal-to-Steiner edge lower bound.
+   * **Lemma 5.4 (`arxiv.tex:474-477`)**, **Corollary 5.5 (`arxiv.tex:487-489`)**,
+     **Theorem 5.6 (`arxiv.tex:500-502`)**, and **Remark 5.7 (`arxiv.tex:557-559`)**:
+     simplex-face ray-exit dichotomy and the strict `1 / √3` terminal-to-Steiner edge lower bound.
 -/
 
 public section
@@ -87,7 +90,7 @@ theorem eq_4_1_terminalWienerIndex_sum_edge_cuts {V : Type*} [Fintype V]
       (by classical exact ∑ e ∈ G.edgeFinset, edgeLeafCutProd G e) :=
   terminalWienerIndex_eq_sum_leaf_edge_cuts hG
 
-/-- **Theorem 4.3 (Lower Bound; `arxiv.tex:368-370`, Humphries–Wu 2013 / Székely–Wang–Wu 2011)**:
+/-- **Theorem 4.2 (Lower Bound; `arxiv.tex:368-370`, Humphries–Wu 2013 / Székely–Wang–Wu 2011)**:
 for `2^k < d ≤ 2^{k+1}`, `(BinaryTree.goodBinaryOfLeaves k d).toUnrootedGraph` has terminal Wiener
 index at most that of every full Steiner topology with `d` leaves. -/
 theorem thm_4_3_terminalWienerIndex_le {V : Type*} [Fintype V]
@@ -98,7 +101,7 @@ theorem thm_4_3_terminalWienerIndex_le {V : Type*} [Fintype V]
       terminalWienerIndex G :=
   terminalWienerIndex_goodUnrooted_le hfull hd hgt hle
 
-/-- **Theorem 4.3 (`arxiv.tex:368-370`, Humphries–Wu 2013 / Székely–Wang–Wu 2011)**:
+/-- **Theorem 4.2 (`arxiv.tex:368-370`, Humphries–Wu 2013 / Székely–Wang–Wu 2011)**:
 among all full Steiner topologies on `V` with `d` leaves (`2^k < d ≤ 2^{k+1}`), `G` minimizes the
 terminal Wiener index if and only if `G` is isomorphic to
 `(BinaryTree.goodBinaryOfLeaves k d).toUnrootedGraph`. -/
@@ -112,7 +115,7 @@ theorem thm_4_3_unique_min_terminalWienerIndex {V : Type*} [Fintype V]
       Nonempty (G ≃g (BinaryTree.goodBinaryOfLeaves k d).toUnrootedGraph) :=
   min_terminalWienerIndex_iff_iso_goodUnrooted hfull hd hgt hle
 
-/-- **Theorem 4.5 (`arxiv.tex:384-386`, Humphries–Wu 2013)**:
+/-- **Theorem 4.3 (`arxiv.tex:384-386`, Humphries–Wu 2013)**:
 for `2^k < d ≤ 2^{k+1}`, a finite simple graph `G` with `d` leaves is a semi-regular full Steiner
 topology if and only if `G` is isomorphic to `(BinaryTree.goodBinaryOfLeaves k d).toUnrootedGraph`.
 -/
@@ -128,8 +131,13 @@ theorem thm_4_5_unique_semiRegular_fullSteiner {V : Type*} [Fintype V]
 
 /-- **Definition 5.1 (`Extending Line`, `arxiv.tex:398-400`)**:
 the affine line `affineSpan ℝ {x, y}` extending the edge `(x, y)` in a real vector space `E`. -/
+@[expose]
 def extendingLine {E : Type*} [AddCommGroup E] [Module ℝ E] (x y : E) : AffineSubspace ℝ E :=
   affineSpan ℝ ({x, y} : Set E)
+
+theorem extendingLine_eq_affineSpan {E : Type*} [AddCommGroup E] [Module ℝ E] (x y : E) :
+    extendingLine x y = affineSpan ℝ ({x, y} : Set E) :=
+  rfl
 
 theorem left_mem_extendingLine {E : Type*} [AddCommGroup E] [Module ℝ E] (x y : E) :
     x ∈ extendingLine x y :=
@@ -376,7 +384,7 @@ theorem relMin_automorphism_eq_of_affineIndependent {E : Type*} [NormedAddCommGr
   have : U (f v) = U (v : E) := congrArg U hfv
   simpa [f] using this
 
-/-- **Definition 5.3 (`Labelling Full Binary Trees`, `\label{ATB}`, `arxiv.tex:416-424`)**:
+/-- **Definition 5.2 (`Labelling Full Binary Trees`, `arxiv.tex:416-424`)**:
 label the vertices of a rooted binary tree `t` with respect to a prefix bit-string `g : List Bool`:
 the root receives `g`, and left/right children extend their parent's label by `false` (`0`) and
 `true` (`1`), respectively. -/
@@ -402,7 +410,7 @@ theorem vertexBinaryLabel_append : ∀ {t : BinaryTree} (g₁ g₂ : List Bool) 
     rw [vertexBinaryLabel, vertexBinaryLabel, List.append_assoc,
       vertexBinaryLabel_append g₁ (g₂ ++ [true]) y]
 
-/-! ### 3. Induced Full Binary Subtrees, Observation 5.4, and Lemma 5.2 -/
+/-! ### 3. Induced Full Binary Subtrees, Observation 5.2, and Lemma 5.1 -/
 
 /-- Vertex-degree formula for `(BinaryTree.fullBinary k).toRootedGraph`:
 for `k ≥ 1`, the root has degree `2`, every leaf has degree `1`, and every non-root internal vertex
@@ -687,24 +695,48 @@ structure InducedFullBinarySubtree {n : ℕ} (T : SteinerTree (regularSimplexTer
 namespace InducedFullBinarySubtree
 
 /-- Root Steiner point `r_{T'}` of `T'`. -/
+@[expose]
 def root {n h : ℕ} {T : SteinerTree (regularSimplexTerminals n)}
     (T' : InducedFullBinarySubtree T h) : ↥T.vertices :=
   T'.emb (BinaryTree.fullBinary h).rootVertex
 
 /-- Set of terminals `P(T') ⊆ regularSimplexTerminals n` belonging to `T'`. -/
+@[expose]
 def terminals {n h : ℕ} {T : SteinerTree (regularSimplexTerminals n)}
     (T' : InducedFullBinarySubtree T h) : Finset (EuclideanSpace ℝ (Fin n)) :=
   (Finset.univ.filter fun x : (BinaryTree.fullBinary h).Vertices ↦
     BinaryTree.isLeafVertex x = true).image fun x ↦ ((T'.emb x : ↥T.vertices) : _)
 
 /-- Centroid `(1 / |P(T')|) • ∑_{p ∈ P(T')} p` of the terminals in `T'`. -/
+@[expose]
 def centroid {n h : ℕ} {T : SteinerTree (regularSimplexTerminals n)}
     (T' : InducedFullBinarySubtree T h) : EuclideanSpace ℝ (Fin n) :=
   (T'.terminals.card : ℝ)⁻¹ • ∑ p ∈ T'.terminals, p
 
 theorem root_eq {n h : ℕ} {T : SteinerTree (regularSimplexTerminals n)}
     (T' : InducedFullBinarySubtree T h) :
-    T'.root = T'.emb (BinaryTree.fullBinary h).rootVertex := by
+    T'.root = T'.emb (BinaryTree.fullBinary h).rootVertex := by rfl
+
+theorem terminals_eq {n h : ℕ} {T : SteinerTree (regularSimplexTerminals n)}
+    (T' : InducedFullBinarySubtree T h) :
+    T'.terminals =
+      (Finset.univ.filter fun x : (BinaryTree.fullBinary h).Vertices ↦
+        BinaryTree.isLeafVertex x = true).image
+        fun x ↦ ((T'.emb x : ↥T.vertices) : EuclideanSpace ℝ (Fin n)) :=
+  rfl
+
+theorem mem_terminals_iff {n h : ℕ} {T : SteinerTree (regularSimplexTerminals n)}
+    (T' : InducedFullBinarySubtree T h) {p : EuclideanSpace ℝ (Fin n)} :
+    p ∈ T'.terminals ↔
+      ∃ x : (BinaryTree.fullBinary h).Vertices,
+        BinaryTree.isLeafVertex x = true ∧
+          ((T'.emb x : ↥T.vertices) : EuclideanSpace ℝ (Fin n)) = p := by
+  rw [T'.terminals_eq]
+  simp
+
+theorem centroid_eq {n h : ℕ} {T : SteinerTree (regularSimplexTerminals n)}
+    (T' : InducedFullBinarySubtree T h) :
+    T'.centroid = (T'.terminals.card : ℝ)⁻¹ • ∑ p ∈ T'.terminals, p :=
   rfl
 
 theorem mem_terminals_of_isLeaf {n h : ℕ} {T : SteinerTree (regularSimplexTerminals n)}
@@ -775,7 +807,7 @@ theorem eq_rootVertex_of_adj_outside {n h : ℕ} {T : SteinerTree (regularSimple
     omega
 
 /-- Existence and uniqueness of the outside neighbor `u_out ∉ Set.range T'.emb` adjacent to
-`T'.root` (forming the edge `e_{T'}` of Lemma 5.2, `arxiv.tex:405`). -/
+`T'.root` (forming the edge `e_{T'}` of Lemma 5.1, `arxiv.tex:405`). -/
 theorem existsUnique_outside_neighbor {n h : ℕ} {T : SteinerTree (regularSimplexTerminals n)}
     (T' : InducedFullBinarySubtree T h)
     (hdeg3 : ∀ s : ↥T.vertices, s.1 ∉ regularSimplexTerminals n → T.vertexDegree s = 3) :
@@ -820,7 +852,7 @@ theorem existsUnique_outside_neighbor {n h : ℕ} {T : SteinerTree (regularSimpl
   have hw_in : w ∈ N_out := Finset.mem_filter.mpr ⟨(T.graph.mem_neighborFinset _ _).mpr hw2, hw1⟩
   exact Finset.mem_singleton.mp (hu_eq ▸ hw_in)
 
-/-- Core lifting lemma for Observation 5.4 and Lemma 5.2:
+/-- Core lifting lemma for Observation 5.2 and Lemma 5.1:
 any root-fixing, leaf-preserving automorphism `α` of `(BinaryTree.fullBinary h).toRootedGraph`
 extends (fixing all vertices outside `Set.range T'.emb`) to a graph automorphism `ψ` of `T.graph`
 and a coordinate permutation `σ : Equiv.Perm (Fin n)` satisfying
@@ -953,7 +985,7 @@ theorem liftRootFixingAutomorphism {n h : ℕ} {T : SteinerTree (regularSimplexT
 
 end InducedFullBinarySubtree
 
-/-- **Observation 5.4 (`\label{labels}`, `arxiv.tex:430-439`)**:
+/-- **Observation 5.2 (`arxiv.tex:430-439`)**:
 for any Steiner tree `T` of the regular `n`-simplex with degree-`3` Steiner points, any induced full
 binary subtree `T'` with degree-`1` terminal leaves, and any internal node `v₀` of `T'`, swapping
 the left and right subtrees of `v₀` (`swapFullBinaryAtIso v₀`) induces a topology-preserving
@@ -997,7 +1029,7 @@ private lemma terminals_card_and_centroid_eq {n h : ℕ}
   congr 1
   exact Finset.sum_image hinj
 
-/-- **Lemma 5.2 (`\label{symmetries}`, `arxiv.tex:403-410`)**:
+/-- **Lemma 5.1 (`arxiv.tex:403-410`)**:
 let `T` be a relatively minimal Steiner tree of the regular `n`-simplex, `T'` an induced full binary
 subtree of height `h ≥ 1` with degree-`1` terminal leaves, `r_{T'} = T'.root` its root Steiner
 point, and `u_out` the unique neighbor of `r_{T'}` in `T` outside `T'`. Then:

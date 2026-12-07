@@ -1,14 +1,16 @@
-# Questionable and Unquestionable in Quantum Mechanics (`arXiv:2309.01928v1`)
+# Questionable and Unquestionable in Quantum Mechanics (`arXiv:2309.01928v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of László E. Szabó, Márton Gömöri, and Zalán Gyenis, *Questionable and
-Unquestionable in Quantum Mechanics* (`arXiv:2309.01928v1`), proved entirely under standard Lean
+Unquestionable in Quantum Mechanics* (`arXiv:2309.01928v3`), proved entirely under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2309_01928`.
 
 ## Formalization Notes
 
 All citations below refer to the compiled LaTeX source
 `Questionable_and_Unquestionable_in_QM-preprint-v2.tex` of László E. Szabó, Márton Gömöri, and
-Zalán Gyenis, *Questionable and Unquestionable in Quantum Mechanics* (`arXiv:2309.01928v1`, prior
+Zalán Gyenis, *Questionable and Unquestionable in Quantum Mechanics* (`arXiv:2309.01928v3`, prior
 to `\end{document}`).
 
 ---
@@ -16,7 +18,7 @@ to `\end{document}`).
 ### 1. Section 3.1, Lemma 4: Non-Binary Extreme Points of $\varphi(M, S)$ When $\mathfrak{P} \ne \emptyset$
 
 - **Source location**: Section 3.1, Lemma 4 (`\label{The-vertices-of-fi}`, lines 838–1070 of
-  `arXiv:2309.01928v1`).
+  `arXiv:2309.01928v3`).
 - **Note**: Lemma 4 states that the vertices (extreme points) of the state polytope
   $\varphi(M, S)$ are precisely the $\{0, 1\}$-valued vectors $\vec{f} \in \varphi(M, S)$
   satisfying properties (a)–(e). While every binary vector in $\varphi(M, S)$ is indeed an extreme
@@ -53,7 +55,7 @@ to `\end{document}`).
 ### 2. Section 6, Theorem 9: Quantum Representation Scope When $\mathfrak{P} \ne \emptyset$
 
 - **Source location**: Section 6, Theorem 9 (`\label{Theorem:Main}`, lines 1743–1825 of
-  `arXiv:2309.01928v1`).
+  `arXiv:2309.01928v3`).
 - **Note**: Theorem 9 asserts that for every operational setup there exist a Hilbert space
   $H$ and closed outcome subspaces $E_i^r \subseteq H$ satisfying orthogonality ($E_i^r \perp E_j^r$
   for $i \ne j$) and completeness ($\bigvee_{k=1}^{n_r} E_k^r = H$) such that *every* state
@@ -98,7 +100,7 @@ to `\end{document}`).
 - **Title**: *Questionable and Unquestionable in Quantum Mechanics*
 - **Author(s)**: Laszlo E. Szabo, Marton Gomori, Zalan Gyenis
 - **Copyright**: Copyright © 2023 Laszlo E. Szabo, Marton Gomori, Zalan Gyenis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.01928 (`arXiv:2309.01928v1`); arXiv quant-ph (2025)
+- **Source**: https://arxiv.org/abs/2309.01928 (`arXiv:2309.01928v3`); arXiv quant-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahdi Esmaily, Dongjie Jia,
    "Stabilized finite element methods for the time-spectral convection-diffusion equation",
-   arXiv:2305.12038 (v1), https://arxiv.org/abs/2305.12038v1. Original paper copyright (c) 2023
+   arXiv:2305.12038 (v4), https://arxiv.org/abs/2305.12038v4. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 # Multidimensional Tangent Matrix Stability and Energy Identities
 
 This module formalizes the tangent matrix stability criteria and quadratic energy identities from
-Section 3.1 of Esmaily and Jia (`arXiv:2305.12038v1`), building on
+Section 3.1 of Esmaily and Jia (`arXiv:2305.12038v4`), building on
 `Papers.arxiv_2305_12038.MultiDim` and `Papers.arxiv_2305_12038.MultiDimStabilized`:
 
 1. Block `2M × 2M` tangent matrix `tangentMatrix` (`pd-req`, `pd-req2`), quadratic form pairing
@@ -50,7 +50,7 @@ Section 3.1 of Esmaily and Jia (`arXiv:2305.12038v1`), building on
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.12038v1`, Section 3.1):
+* `main.tex` (`arXiv:2305.12038v4`, Section 3.1):
   * , : `tangentMatrix`,
     `dotProduct_tangentMatrix_mulVec_self`, `isUnit_of_dotProduct_mulVec_pos`,
     `existsUnique_mulVec_eq_of_dotProduct_pos`.

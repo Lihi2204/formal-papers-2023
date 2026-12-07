@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong-fu Chou, "Early-Stopped Technique for
-   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v1),
+   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v4),
    https://arxiv.org/abs/2306.08533. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,7 +28,7 @@ narrow-sense BCH supercode hierarchy, consecutive-zero discrepancy malfunction t
 channel-shell probability partitions on the primitive binary BCH code of block length
 $n = 31 = 2^5 - 1$ and error-correction capability $t = 3$ over $\mathrm{GF}(2^5)$
 (`GaloisField 2 5`, the $[31, 16, 7]_2$ binary BCH code) from Hong-fu Chou, *Early-Stopped
-Technique for BCH Decoding Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v1`),
+Technique for BCH Decoding Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v4`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -60,7 +60,7 @@ under standard Lean axioms.
 
 Formalizes Section 4 (lines 188--206, Table II, Fig. 2) and concrete $[31, 16, 7]_2$
 instantiations of Sections 2.1--2.2 (`Heuristic 1`, `Heuristic 2`, Equations (1)--(2)) of
-`esbm010821.tex` (`arXiv:2306.08533v1`).
+`esbm010821.tex` (`arXiv:2306.08533v4`).
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santiago Badia, Wei Li, Alberto F. Martín,
    "Finite element interpolated neural networks for solving forward and inverse problems",
-   arXiv:2306.06304, https://arxiv.org/abs/2306.06304v2, DOI:
+   arXiv:2306.06304, https://arxiv.org/abs/2306.06304v4, DOI:
    https://doi.org/10.1016/j.cma.2023.116505. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 Parameter-space regularity, Fréchet chain-rule differentiation, genuine-carrier counterexamples,
 and end-to-end Sobolev $Q_1$ synthesis for finite element interpolated neural networks (FEINNs)
-following Badia, Li, and Martín (`arXiv:2306.06304v2`):
+following Badia, Li, and Martín (`arXiv:2306.06304v4`):
 
 1. **Repaired parameter-space smoothness, three-factor chain rule, and squared loss smoothness
    (§3, §6.2)**: smooth positive `NeuralNetwork.softplus` activation alongside `Real.tanh`;
@@ -104,7 +104,7 @@ All declarations below live inside `namespace Papers.arxiv_2306_06304`.
 
 ## Formalization Notes
 
-In `method-forward.tex:112–124` (`\label{prop:differentiable}`, `arXiv:2306.06304v2`), the informal
+In `method-forward.tex:112–124` (`\label{prop:differentiable}`, `arXiv:2306.06304v4`), the informal
 statement asserts that the FEINN forward loss $\mathscr{L}$ is differentiable for $\mathcal{C}^0$
 activation functions via
 $\frac{\mathrm{d}\mathscr{L}}{\mathrm{d}\boldsymbol{\theta}} =

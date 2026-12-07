@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Wang, Huishuai Zhang, Zhi-Ming Ma,
    Wei Chen, "Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed
-   Assumptions", arXiv:2305.18471 (v1), https://arxiv.org/abs/2305.18471. Original paper
+   Assumptions", arXiv:2305.18471 (v2), https://arxiv.org/abs/2305.18471. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Stage I Descent Analysis for `(L₀, L₁)`-Smooth AdaGrad-Norm (`arXiv:2305.18471v1`)
+# Stage I Descent Analysis for `(L₀, L₁)`-Smooth AdaGrad-Norm (`arXiv:2305.18471v2`)
 
 Unified Stage I weighted gradient-sum bound `adaGradNorm_l0l1_stage1_sum_le` covering both
 `1 / 64 ≤ D₁` (direct Lemma 4 and combined `Error + Second Order II` absorption) and

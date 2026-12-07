@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Masha Naslidnyk, Motonobu Kanagawa, Toni
    Karvonen, Maren Mahsereci, "Comparing Scale Parameter Estimators for Gaussian Process
    Interpolation with the Brownian Motion Prior: Leave-One-Out Cross Validation and Maximum
-   Likelihood", arXiv:2307.07466 (v1), https://arxiv.org/abs/2307.07466, DOI:
+   Likelihood", arXiv:2307.07466 (v3), https://arxiv.org/abs/2307.07466, DOI:
    https://doi.org/10.1137/23M1586884. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2307_07466.FunctionSpaces
 This module formalizes the finite quadratic variation convergence results in Section 4.1,
 Section 7.2.5 (`main.tex:1253-1301`), and
 Appendix B (`\label{sec:discussion-thm-fqv-estimator}`, `main.tex:1615-1630`) of
-`arXiv:2307.07466v1`:
+`arXiv:2307.07466v3`:
 
 1. **Maximum likelihood limit (`tendsto_sigmaSqML_equispaced_of_quadVar`)**: if $f(0) = 0$ and $f$
    has quadratic variation $v$ along the uniform grid sequence `equispacedPts T`, then
@@ -49,7 +49,7 @@ Appendix B (`\label{sec:discussion-thm-fqv-estimator}`, `main.tex:1615-1630`) of
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.07466v1`):
+* `main.tex` (`arXiv:2307.07466v3`):
   * `\label{res:fqv-estimator}` (`main.tex:657-666`), `\label{eq:ml-quad-var}` (`main.tex:675`),
     Section 7.2.5 (`main.tex:1253-1301`), and Appendix B (`main.tex:1615-1630`).
 

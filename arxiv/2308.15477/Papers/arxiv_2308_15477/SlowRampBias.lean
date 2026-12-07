@@ -79,15 +79,15 @@ electrode-current capacitive decomposition.
 ## Source correspondence
 
 - `ACGDSR_main_and_SI.tex`:
-  - Eq. `\eqref{eq:close}` (lines 232–240), Eq. `\eqref{eq:VCSRI}` (lines 247–253), &
-    Eq. `\eqref{eq:286}` / spiking bias estimate (lines 285–290): `halfDecayTime`,
+  - Eq. (5) (lines 232–240), Eq. (6) (lines 247–253), &
+    Main Text spiking-minimum bias estimate (lines 285–290): `halfDecayTime`,
     `decayRateOfHalfTime`, `exp_neg_mul_halfDecayTime`, `vcRampBias_voltage_shift_lt`,
     `vcRecastSpeed_bound`, `ccSpikingMinBias_lt`.
-  - SI Section S6 `\label{sec:projection}`, Eq. `\eqref{eq:SM:close}` &
-    Eq. `\eqref{proj:SM:ieqalpha:est}` (lines 609–617): `inv_decayRateOfHalfTime`,
+  - SI Section S6, SI Eq. (S4) &
+    SI Eq. (S5) (lines 609–617): `inv_decayRateOfHalfTime`,
     `halfDecayTime_decayRateOfHalfTime`, `implicit_deriv_eq_curve`, `scalar_ramp_bias_exact`,
     `estimated_ramp_bias_second_order`, `estimated_scalar_ramp_bias_second_order`.
-  - SI Section S6, Eqs. `\eqref{gen:SM:slowfast}`–`\eqref{SM:outputapprox}` (lines 625–656):
+  - SI Section S6, SI Eqs. (S6)–(S9) (lines 625–656):
     `multidim_implicit_deriv`, `multidim_implicit_deriv_solve`, `dominant_mode_normalization`,
     `rankOneSpectralInverse`, `rankOneSpectralInverse_apply_J_apply_self`,
     `rankOneSpectralInverse_uninverted_alpha_counterexample`,
@@ -142,7 +142,7 @@ theorem exp_neg_mul_halfDecayTime {α : ℝ} (hα : 0 < α) :
   rw [hexp, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
   norm_num
 
-/-- Inverse decay rate `\alpha^{-1} = \tau_{1/2} / \ln 2` in Eq. `\eqref{proj:SM:ieqalpha:est}`. -/
+/-- Inverse decay rate `\alpha^{-1} = \tau_{1/2} / \ln 2` in SI Eq. (S5). -/
 theorem inv_decayRateOfHalfTime (τ_half : ℝ) :
     (decayRateOfHalfTime τ_half)⁻¹ = τ_half / Real.log 2 := by
   unfold decayRateOfHalfTime
@@ -159,7 +159,7 @@ theorem halfDecayTime_decayRateOfHalfTime {τ_half : ℝ} (hτ : 0 < τ_half) :
 /-! ### Numerical Slow-Ramp Bias and Speed Estimates -/
 
 /-- Effective voltage shift `|\dot{V}_{\mathrm{h}}(t) \alpha^{-1}| = |\dot{V}_{\mathrm{h}}(t)
-\tau_{1/2} / \ln 2| < 0.2\,\mathrm{mV}` in Eq. `\eqref{eq:close}` for
+\tau_{1/2} / \ln 2| < 0.2\,\mathrm{mV}` in Eq. (5) for
 `\dot{V}_{\mathrm{h}}(t) = 1.83\,\mathrm{mV/s}` and `0 < \tau_{1/2} \le 0.075\,\mathrm{s}`. -/
 theorem vcRampBias_voltage_shift_lt {V_h : ℝ → ℝ} {t dV_h τ_half : ℝ}
     (hVh : HasDerivAt V_h dV_h t) (hdV : dV_h = 183 / 100)
@@ -181,7 +181,7 @@ theorem vcRampBias_voltage_shift_lt {V_h : ℝ → ℝ} {t dV_h τ_half : ℝ}
 
 /-- Chain-rule time derivative `\dot{I}_{\mathrm{vc,sm}}(V_{\mathrm{h}}(t)) =
 \varepsilon \Delta_{I,\mathrm{vc}}(t)` and upper bound `|\Delta_{I,\mathrm{vc}}(t)| =
-|I_{\mathrm{vc,sm}}'(V_{\mathrm{h}}(t)) \Delta_V| < 3.7\,\mathrm{pA/ms}` in Eq. `\eqref{eq:VCSRI}`
+|I_{\mathrm{vc,sm}}'(V_{\mathrm{h}}(t)) \Delta_V| < 3.7\,\mathrm{pA/ms}` in Eq. (6)
 when `|I_{\mathrm{vc,sm}}'(V_{\mathrm{h}}(t))| \le 20` and `\Delta_V = 0.183\,\mathrm{mV/ms}`. -/
 theorem vcRecastSpeed_bound {I_vc_sm V_h : ℝ → ℝ} {t ε Δ_V dI_sm : ℝ}
     (hI : HasDerivAt I_vc_sm dI_sm (V_h t)) (hV : HasDerivAt V_h (ε * Δ_V) t)
@@ -243,7 +243,7 @@ theorem implicit_deriv_eq_curve {f_IV : ℝ × ℝ → ℝ} {I_eq : ℝ → ℝ}
   rw [hα]
   linarith
 
-/-- Exact ODE-derived algebraic decomposition for Eq. `\eqref{eq:SM:close}`: along a trajectory
+/-- Exact ODE-derived algebraic decomposition for SI Eq. (S4): along a trajectory
 `\dot{I}_{\mathrm{vc}}(t) = f_{IV}(I_{\mathrm{vc}}(t), V_{\mathrm{h}}(t))` near an equilibrium
 curve `f_{IV}(I_{\mathrm{eq}}(v), v) = 0` with `\alpha = -\partial_1 f_{IV} > 0`, implicit
 differentiation gives `\partial_2 f_{IV} = \alpha I_{\mathrm{eq}}'` and
@@ -279,7 +279,7 @@ theorem scalar_ramp_bias_exact {f_IV : ℝ × ℝ → ℝ} {I_eq I_vc V_h : ℝ 
 /-- Second-order accuracy of substituting first-order empirical estimates
 `I_{\mathrm{vc,curve}}'(V_{\mathrm{h}}(t))` and `(\ln 2 / \tau_{1/2})^{-1}` (`\tau_{1/2} > 0`)
 for `I_{\mathrm{eq}}'(V_{\mathrm{h}}(t))` and `\alpha^{-1}` (`\alpha > 0`) in
-Eq. `\eqref{proj:SM:ieqalpha:est}` when `|\dot{V}_{\mathrm{h}}(t)| \le C_V \varepsilon` and
+SI Eq. (S5) when `|\dot{V}_{\mathrm{h}}(t)| \le C_V \varepsilon` and
 `0 \le \varepsilon`. -/
 theorem estimated_ramp_bias_second_order
     {I_eq I_vc_curve V_h : ℝ → ℝ} {t dI_eq_est dI_eq dV_h τ_half α C_V C_I C_α ε : ℝ}
@@ -449,7 +449,8 @@ local notation "E" => EuclideanSpace ℝ ι
 /-- Biorthogonal and output-observable normalization of dominant right (`y_{\mathrm{ev}}`) and left
 (`y_{\mathrm{ad}}`) eigenvectors of `J` for eigenvalue `-\alpha`, achieving
 `\langle c, y_{\mathrm{ev}}' \rangle = 1` and
-`\langle y_{\mathrm{ad}}', y_{\mathrm{ev}}' \rangle = 1` (Eq. `\eqref{SM:outputproj}`). -/
+`\langle y_{\mathrm{ad}}', y_{\mathrm{ev}}' \rangle = 1` (SI Section S6, dominant-mode projection
+normalization). -/
 theorem dominant_mode_normalization {J : E →L[ℝ] E} {α : ℝ} {y_ev y_ad c : E}
     (hev : J y_ev = -α • y_ev) (had : J.adjoint y_ad = -α • y_ad)
     (hbiorth : inner ℝ y_ad y_ev ≠ 0) (hobs : inner ℝ c y_ev ≠ 0) :
@@ -529,7 +530,7 @@ tangent (`y_{\mathrm{eq}}' \approx -\alpha y_{\mathrm{ev}} y_{\mathrm{ad}}^{\mat
 \partial_2 f_{\mathrm{eq}}`, line 645), equilibrium current slope (`I_{\mathrm{eq}}' \approx
 -\alpha y_{\mathrm{ad}}^{\mathsf{T}} \partial_2 f_{\mathrm{eq}}`, line 646), and output bias
 (`I_{\mathrm{vc}} - I_{\mathrm{eq}} \approx -\alpha I_{\mathrm{eq}}' \dot{V}_{\mathrm{h}}`,
-Eq. `\eqref{SM:outputapprox}` line 655) on `EuclideanSpace ℝ Bool` (`\alpha = 2`,
+SI Eq. (S9), line 655) on `EuclideanSpace ℝ Bool` (`\alpha = 2`,
 `\partial_2 f_{\mathrm{eq}} = y_{\mathrm{ev}}`, `\dot{V}_{\mathrm{h}} = 1`). -/
 theorem eqCurve_deriv_uninverted_alpha_counterexample :
     let E₂ := EuclideanSpace ℝ Bool
@@ -612,9 +613,9 @@ theorem biorthogonal_spectral_inverse_right_inv {Jℂ : Eℂ →L[ℂ] Eℂ}
   rw [map_smul, map_smul, hJ_eig k, smul_comm (inner ℂ (w k) z), ← smul_assoc,
     smul_eq_mul, inv_mul_cancel₀ (hne k), one_smul]
 
-/-- Complex spectral-gap remainder bound (Eq. `\eqref{SM:specgap}`): isolating the dominant mode
-`k_0` with eigenvalue `\lambda_{k_0} = -\alpha` from a complex biorthogonal spectral expansion
-leaves a non-dominant sum bounded in operator norm by `(\sum_{k \ne k_0} \|v_k\| \|w_k\|)
+/-- Complex spectral-gap remainder bound (SI Section S6, spectral-gap condition): isolating the
+dominant mode `k_0` with eigenvalue `\lambda_{k_0} = -\alpha` from a complex biorthogonal spectral
+expansion leaves a non-dominant sum bounded in operator norm by `(\sum_{k \ne k_0} \|v_k\| \|w_k\|)
 \beta^{-1}` whenever all non-dominant eigenvalues satisfy `\mathrm{Re}(\lambda_k) \le
 -\beta < 0`. -/
 theorem spectral_gap_inverse_remainder_bound [DecidableEq ι] {v w : ι → Eℂ} {lam_eig : ι → ℂ}
@@ -858,8 +859,8 @@ private def linearEquivOfLeftRightInv {J J_inv : E →L[ℝ] E}
   continuous_toFun := J.continuous
   continuous_invFun := J_inv.continuous
 
-/-- Exact ODE-wired multi-dimensional ramp output bias identity (Eqs. `\eqref{eq:SM:close}` and
-`\eqref{SM:outputapprox}`): along a trajectory `\dot{y}(t) = f(y(t), V_{\mathrm{h}}(t))` near
+/-- Exact ODE-wired multi-dimensional ramp output bias identity (SI Eqs. (S4) and
+(S9)): along a trajectory `\dot{y}(t) = f(y(t), V_{\mathrm{h}}(t))` near
 an equilibrium curve `f(y_{\mathrm{eq}}(v), v) = 0` whose invertible state Jacobian
 `J = \partial_1 f` has an observable dominant eigenmode `(y_{\mathrm{ev,raw}}, y_{\mathrm{ad,raw}})`
 at eigenvalue `-\alpha < 0`, normalizing `(y_{\mathrm{ev}}, y_{\mathrm{ad}})` via
@@ -1002,9 +1003,9 @@ private lemma spectral_bias_remainder_bound
           ‖c‖ * ‖dy_eq‖ * K * |dVh| := add_le_add ht1 ht2
     _ = (‖y_ad‖ * (‖c‖ * ‖y_ev‖ + 1) * ‖df2‖ * α⁻¹ + ‖c‖ * ‖dy_eq‖) * K * |dVh| := by ring
 
-/-- Spectral-gap remainder bound for `multidim_ramp_output_bias` (Eq. `\eqref{SM:specgap}`):
-combining `multidim_ramp_output_bias` with `real_spectral_gap_inverse_bound` establishes both
-the exact ODE output-bias decomposition and the `O(\beta^{-1} |\dot{V}_{\mathrm{h}}(t)|)`
+/-- Spectral-gap remainder bound for `multidim_ramp_output_bias` (SI Section S6, spectral-gap
+condition): combining `multidim_ramp_output_bias` with `real_spectral_gap_inverse_bound` establishes
+both the exact ODE output-bias decomposition and the `O(\beta^{-1} |\dot{V}_{\mathrm{h}}(t)|)`
 bound on the non-dominant spectral correction terms. -/
 theorem multidim_ramp_output_bias_spectral_bound [DecidableEq ι]
     {f : E × ℝ → E} {y_eq : ℝ → E} {I_out : E → ℝ} {y : ℝ → E} {V_h : ℝ → ℝ}
@@ -1065,7 +1066,7 @@ theorem multidim_ramp_output_bias_spectral_bound [DecidableEq ι]
 y_{\mathrm{ad}}^{\mathsf{T}} + R` with `‖R x‖ ≤ δ ‖x‖`) of `multidim_ramp_output_bias`,
 recovering `I_{\mathrm{eq}} - I_{\mathrm{vc}} = I_{\mathrm{eq}}' \dot{V}_{\mathrm{h}} / \alpha`
 plus `O(δ |\dot{V}_{\mathrm{h}}|)` spectral-remainder and trajectory/Taylor remainders
-(Eq. `\eqref{SM:outputapprox}`). -/
+(SI Eq. (S9)). -/
 theorem multidim_ramp_output_bias_rankOne {f : E × ℝ → E} {y_eq : ℝ → E} {I_out : E → ℝ}
     {y : ℝ → E} {V_h : ℝ → ℝ} {df : E × ℝ →L[ℝ] E} {J J_inv : E →L[ℝ] E} {c : E}
     {t dV_h α δ : ℝ} {dy_eq y_ev_raw y_ad_raw : E}

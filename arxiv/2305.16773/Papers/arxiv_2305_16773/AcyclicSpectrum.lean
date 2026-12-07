@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Lledó, Ignacio Sevillano,
-   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v1),
+   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v2),
    https://arxiv.org/abs/2305.16773, DOI: https://doi.org/10.1016/j.laa.2024.01.016. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 # Spectrum of Acyclic Weighted Digraphs
 
 Formalization of the unlabelled Proposition (*Spectrum of acyclic digraphs*) at the end of
-Section 3 of *Geometric and spectral analysis on weighted digraphs* (`arXiv:2305.16773v1`):
+Section 3 of *Geometric and spectral analysis on weighted digraphs* (`arXiv:2305.16773v2`):
 
 1. Every finite acyclic weighted digraph `(G, m)` admits a monotone vertex numbering
    `σ : V ≃ Fin (Fintype.card V)` such that `u ⇝ v` (`u ≠ v`) implies `σ u < σ v`.

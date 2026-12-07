@@ -9,8 +9,11 @@ module
    endorsement by the original author is implied. See README.md.
 -/
 
-public import Mathlib.Probability.Moments.MGFAnalytic
 public import Papers.arxiv_2301_03096.SamplingSuprema
+
+import Mathlib.Probability.Moments.MGFAnalytic
+import PaperLib.Probability.LogSobolev.Entropy
+import Papers.arxiv_2301_03096.Herbst
 
 /-!
 # Bennett-Type Concentration for Suprema Under Sampling Without Replacement

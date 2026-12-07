@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravshan Ashurov, Yusuf Fayziev, Muattar
    Khudoykulova, "Forward and Inverse Problems for Subdiffusion Equation with Time-Dependent
-   Coefficients", arXiv:2304.00998 (v1), https://arxiv.org/abs/2304.00998. Original paper copyright
+   Coefficients", arXiv:2304.00998 (v2), https://arxiv.org/abs/2304.00998. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalizes the Fourier–Kilbas–Saigo partial sums `forwardPartialSum`, the ca
 solution `forwardSolutionSeries` (`main.tex`, eq. `(1.5)` / `\label{ux1}`), and the Bessel/Parseval
 $L^2$ and operator-domain estimates (`main.tex`, Section 3, lines 367–470, including the series
 form `(3.3)` at lines 422–424 and using the sufficient order-$1$ bound in place of `(2.1)` and the
-sharper lines 444–456 decay bound) of `arXiv:2304.00998v1`, establishing
+sharper lines 444–456 decay bound) of `arXiv:2304.00998v2`, establishing
 $u \in C((0, \infty); H)$, $u(t) \in D(A)$ for $t > 0$, and $A u \in C((0, \infty); H)$.
 
 ## Main declarations

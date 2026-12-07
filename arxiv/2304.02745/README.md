@@ -1,5 +1,7 @@
 # Analysis of Dynamic Voronoi Diagrams in the Hilbert Metric (`arXiv:2304.02745`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 Madeline Bumpus, Xufeng Caesar Dai, Auguste H. Gezalyan, Sam Munoz, Renita Santhoshkumar,
 Songyu Ye, and David M. Mount, *"Analysis of Dynamic Voronoi Diagrams in the Hilbert Metric"*
@@ -19,7 +21,7 @@ additional lemmas carry sharp refinements accompanied by compiling counterexampl
 - **Title**: *Analysis of Dynamic Voronoi Diagrams in the Hilbert Metric*
 - **Author(s)**: Madeline Bumpus, Xufeng Caesar Dai, Auguste H. Gezalyan, Sam Munoz, Renita Santhoshkumar, Songyu Ye, David M. Mount
 - **Copyright**: Copyright © 2023 Madeline Bumpus, Xufeng Caesar Dai, Auguste H. Gezalyan, Sam Munoz, Renita Santhoshkumar, Songyu Ye, David M. Mount (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.02745 (`arXiv:2304.02745`)
+- **Source**: https://arxiv.org/abs/2304.02745 (`arXiv:2304.02745v4`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -81,17 +83,6 @@ All declarations live in `namespace Papers.arxiv_2304_02745` and are exported by
 | Lemma (`lem: voronoi vertex`, `L411-425`) | `voronoiZoneClosed`, `voronoiZoneOpen`, `voronoiVertex_empty_quadrilateral_zone`, `voronoiVertex_generalPosition_witness`, `voronoiVertex_degenerate_counterexample` | Repaired (see Formalization Notes) |
 | Section 5 dynamic update (`L439`) | `hilbertVoronoiCell_insert` | Formalized |
 
-## Refuted Key Results
-
-- **Lemma 1 (`4EdgeHyperbola`, `main.tex:282-288`, `arXiv:2304.02745`)**: Disproved as stated for
-  general four-edge sectors by
-  `Papers.arxiv_2304_02745.fourEdge_bisector_ellipse_counterexample` (and its $k = 1$ boundary
-  case inside the unit square is shown to be linear/degenerate rather than parabolic by
-  `Papers.arxiv_2304_02745.unitSquare_fourEdge_linear_witness`).
-  - Downstream results not formalized (depend on refuted `4EdgeHyperbola`): None. No subsequent
-    observation, lemma, or theorem in `main.tex` cites or depends on
-    `4EdgeHyperbola`.
-
 ## Formalization Notes
 
 1. **Lemma 1 (`4EdgeHyperbola`, `main.tex:282-288`, `arXiv:2304.02745`)**: The proof in
@@ -109,7 +100,8 @@ All declarations live in `namespace Papers.arxiv_2304_02745` and are exported by
    and `Papers.arxiv_2304_02745.unitSquare_fourEdge_linear_witness` show that $k = 1$ gives the
    straight line $y = x$ (a degenerate conic) rather than a non-degenerate parabola. When opposite
    edges are parallel (parallelograms, including the unit square), the discriminant is indeed
-   nonnegative (`Papers.arxiv_2304_02745.parallelogram_fourEdge_discr_nonneg`).
+   nonnegative (`Papers.arxiv_2304_02745.parallelogram_fourEdge_discr_nonneg`). No subsequent
+   observation, lemma, or theorem in `main.tex` cites or depends on `4EdgeHyperbola`.
 
 2. **Lemma `lem:3edgeAllConics` (`main.tex:325-333`, `arXiv:2304.02745`)**:
    - In the proof at `main.tex:332`, the separating linear function is printed as

@@ -48,7 +48,7 @@ heterogeneity under standard Lean axioms.
 * Source discrepancies: None in this module.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators Gradient InnerProductSpace
@@ -63,10 +63,10 @@ local notation:max "ℝ^" n:max => EuclideanSpace ℝ (Fin n)
 def vec1 (u : ℝ) : ℝ^1 := WithLp.toLp 2 (fun _ : Fin 1 ↦ u)
 
 /-- Unfolding lemma for `vec1`. -/
-theorem vec1_def (u : ℝ) : vec1 u = WithLp.toLp 2 (fun _ : Fin 1 ↦ u) := rfl
+theorem vec1_def (u : ℝ) : vec1 u = WithLp.toLp 2 (fun _ : Fin 1 ↦ u) := by rfl
 
 /-- Coordinate evaluation of `vec1`. -/
-@[simp] theorem vec1_apply (u : ℝ) (i : Fin 1) : vec1 u i = u := rfl
+@[simp] theorem vec1_apply (u : ℝ) (i : Fin 1) : vec1 u i = u := by rfl
 
 /-- `vec1` maps $0$ to the zero vector. -/
 @[simp] theorem vec1_zero : vec1 0 = 0 := by ext i; rfl
@@ -200,19 +200,19 @@ noncomputable def rademacherMeasure : Measure Bool :=
 
 /-- Unfolding lemma for `rademacherMeasure`. -/
 theorem rademacherMeasure_def : rademacherMeasure =
-    (1 / 2 : ENNReal) • Measure.dirac true + (1 / 2 : ENNReal) • Measure.dirac false := rfl
+    (1 / 2 : ENNReal) • Measure.dirac true + (1 / 2 : ENNReal) • Measure.dirac false := by rfl
 
 /-- Rademacher sign $\pm 1$ associated with a Boolean sample. -/
 def radSign (b : Bool) : ℝ := if b then 1 else -1
 
 /-- Unfolding lemma for `radSign`. -/
-theorem radSign_def (b : Bool) : radSign b = if b then 1 else -1 := rfl
+theorem radSign_def (b : Bool) : radSign b = if b then 1 else -1 := by rfl
 
 /-- `radSign` at `true` equals $1$. -/
-@[simp] theorem radSign_true : radSign true = 1 := rfl
+@[simp] theorem radSign_true : radSign true = 1 := by rfl
 
 /-- `radSign` at `false` equals $-1$. -/
-@[simp] theorem radSign_false : radSign false = -1 := rfl
+@[simp] theorem radSign_false : radSign false = -1 := by rfl
 
 /-- The square of `radSign b` is identically $1$. -/
 @[simp] theorem radSign_sq (b : Bool) : radSign b ^ 2 = 1 := by cases b <;> norm_num [radSign]
@@ -273,13 +273,13 @@ noncomputable def radNonDegH (k : Fin 2) (x : ℝ^1) : ℝ :=
 
 /-- Unfolding lemma for `radNonDegH`. -/
 theorem radNonDegH_def (k : Fin 2) (x : ℝ^1) : radNonDegH k x =
-    1 - Real.cos (x 0) + (if k = 0 then (1 / 2 : ℝ) else -(1 / 2)) * Real.sin (x 0) := rfl
+    1 - Real.cos (x 0) + (if k = 0 then (1 / 2 : ℝ) else -(1 / 2)) * Real.sin (x 0) := by rfl
 
 /-- Non-degenerate outer objective $f(y) = 1 - \cos y_0$. -/
 noncomputable def radNonDegF (y : ℝ^1) : ℝ := 1 - Real.cos (y 0)
 
 /-- Unfolding lemma for `radNonDegF`. -/
-theorem radNonDegF_def (y : ℝ^1) : radNonDegF y = 1 - Real.cos (y 0) := rfl
+theorem radNonDegF_def (y : ℝ^1) : radNonDegF y = 1 - Real.cos (y 0) := by rfl
 
 /-- Two-client inner mappings $g_0(x) = \frac{3}{4}\sin x_0$ and $g_1(x) = \frac{1}{4}\sin x_0$. -/
 noncomputable def radNonDegG (k : Fin 2) (x : ℝ^1) : ℝ^1 :=
@@ -287,7 +287,7 @@ noncomputable def radNonDegG (k : Fin 2) (x : ℝ^1) : ℝ^1 :=
 
 /-- Unfolding lemma for `radNonDegG`. -/
 theorem radNonDegG_def (k : Fin 2) (x : ℝ^1) :
-    radNonDegG k x = vec1 ((if k = 0 then (3 / 4 : ℝ) else 1 / 4) * Real.sin (x 0)) := rfl
+    radNonDegG k x = vec1 ((if k = 0 then (3 / 4 : ℝ) else 1 / 4) * Real.sin (x 0)) := by rfl
 
 /-- Rademacher stochastic gradient estimator for `radNonDegH`. -/
 noncomputable def radNonDegGradHStoch (k : Fin 2) (x : ℝ^1) (b : Bool) : ℝ^1 :=
@@ -295,7 +295,7 @@ noncomputable def radNonDegGradHStoch (k : Fin 2) (x : ℝ^1) (b : Bool) : ℝ^1
 
 /-- Unfolding lemma for `radNonDegGradHStoch`. -/
 theorem radNonDegGradHStoch_def (k : Fin 2) (x : ℝ^1) (b : Bool) :
-    radNonDegGradHStoch k x b = gradient (radNonDegH k) x + vec1 ((1 / 2) * radSign b) := rfl
+    radNonDegGradHStoch k x b = gradient (radNonDegH k) x + vec1 ((1 / 2) * radSign b) := by rfl
 
 /-- State-dependent Rademacher stochastic inner mapping estimator for `radNonDegG`. -/
 noncomputable def radNonDegGStoch (k : Fin 2) (x : ℝ^1) (b : Bool) : ℝ^1 :=
@@ -304,7 +304,7 @@ noncomputable def radNonDegGStoch (k : Fin 2) (x : ℝ^1) (b : Bool) : ℝ^1 :=
 /-- Unfolding lemma for `radNonDegGStoch`. -/
 theorem radNonDegGStoch_def (k : Fin 2) (x : ℝ^1) (b : Bool) :
     radNonDegGStoch k x b =
-      radNonDegG k x + vec1 ((1 / 4) * radSign b * (Real.sin (x 0) + 2)) := rfl
+      radNonDegG k x + vec1 ((1 / 4) * radSign b * (Real.sin (x 0) + 2)) := by rfl
 
 /-- Exact samplewise adjoint Jacobian of `radNonDegGStoch`. -/
 noncomputable def radNonDegAdjJacGStoch (k : Fin 2) (x : ℝ^1) (b : Bool) : ℝ^1 →L[ℝ] ℝ^1 :=
@@ -315,7 +315,7 @@ noncomputable def radNonDegAdjJacGStoch (k : Fin 2) (x : ℝ^1) (b : Bool) : ℝ
 theorem radNonDegAdjJacGStoch_def (k : Fin 2) (x : ℝ^1) (b : Bool) :
     radNonDegAdjJacGStoch k x b =
       (((if k = 0 then (3 / 4 : ℝ) else 1 / 4) + (1 / 4) * radSign b) * Real.cos (x 0)) •
-        ContinuousLinearMap.id ℝ (ℝ^1) := rfl
+        ContinuousLinearMap.id ℝ (ℝ^1) := by rfl
 
 private lemma hasDerivAt_one_sub_cos (u : ℝ) :
     HasDerivAt (fun t : ℝ ↦ 1 - Real.cos t) (Real.sin u) u := by
@@ -519,7 +519,7 @@ noncomputable def radAddGStoch (k : Fin 2) (x : ℝ^1) (b : Bool) : ℝ^1 :=
 
 /-- Unfolding lemma for `radAddGStoch`. -/
 theorem radAddGStoch_def (k : Fin 2) (x : ℝ^1) (b : Bool) :
-    radAddGStoch k x b = radNonDegG k x + vec1 ((1 / 2) * radSign b) := rfl
+    radAddGStoch k x b = radNonDegG k x + vec1 ((1 / 2) * radSign b) := by rfl
 
 /-- Samplewise adjoint Jacobian of `radAddGStoch` (deterministic since the additive noise is
 state-independent). -/
@@ -528,7 +528,7 @@ noncomputable def radAddAdjJacGStoch (k : Fin 2) (x : ℝ^1) (_ : Bool) : ℝ^1 
 
 /-- Unfolding lemma for `radAddAdjJacGStoch`. -/
 theorem radAddAdjJacGStoch_def (k : Fin 2) (x : ℝ^1) (b : Bool) :
-    radAddAdjJacGStoch k x b = adjointJacobian (radNonDegG k) x := rfl
+    radAddAdjJacGStoch k x b = adjointJacobian (radNonDegG k) x := by rfl
 
 /-- The inner-mapping estimation noise of `radAddGStoch` is state-independent:
 $g_k(x_1; b) - g_k(x_1) = g_k(x_2; b) - g_k(x_2)$. -/

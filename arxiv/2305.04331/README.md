@@ -1,5 +1,7 @@
 # The High-Frequency and Rare Events Barriers to Neural Closures of Atmospheric Dynamics (`arXiv:2305.04331v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The High-Frequency and Rare Events Barriers to Neural Closures of Atmospheric Dynamics*

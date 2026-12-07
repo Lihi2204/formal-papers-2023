@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jarosław Grytczuk, Bartłomiej Pawlik, and Mariusz Pleszczyński, "Variations on shuffle squares",
-arXiv:2308.13882 (v1), https://arxiv.org/abs/2308.13882v1. Original paper copyright (c) 2023 the
+arXiv:2308.13882 (v2), https://arxiv.org/abs/2308.13882v2. Original paper copyright (c) 2023 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2.5 ("The number of binary shuffle squares with two `1`'s") of
 Jarosław Grytczuk, Bartłomiej Pawlik, and Mariusz Pleszczyński, *Variations on shuffle squares*
-(`arXiv:2308.13882v1`):
+(`arXiv:2308.13882v2`):
 
 1. **The finite set $\mathtt{B}(2n, 2k)$ (`binaryShuffleSquares`)**: computable `Finset` of all
    binary shuffle squares `w : List Bool` of length `2 * n` with `w.count true = 2 * k`, together

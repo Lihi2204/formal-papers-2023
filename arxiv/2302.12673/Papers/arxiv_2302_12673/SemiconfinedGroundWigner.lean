@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. M. Nagiyev, A. M. Jafarova, E. I.
    Jafarov, "The Wigner function of a semiconfined harmonic oscillator model with a
-   position-dependent effective mass", arXiv:2302.12673, https://arxiv.org/abs/2302.12673v2, DOI:
+   position-dependent effective mass", arXiv:2302.12673, https://arxiv.org/abs/2302.12673v5, DOI:
    https://doi.org/10.1063/5.0160514. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ untruncated half-line kernel vs. the finite-support interval reductions, and the
 chain of ground-state (`n = 0`) Maclaurin–Beta, Gamma, Pochhammer, regularized `₀F₁`, and Bessel
 `J_{ν + 1/2}` representations from Section 3 of S. M. Nagiyev, A. M. Jafarova, and E. I. Jafarov,
 *The Wigner function of a semiconfined harmonic oscillator model with a position-dependent
-effective mass*, J. Math. Phys. **65** (2024), `arXiv:2302.12673v2`, under standard Lean axioms.
+effective mass*, J. Math. Phys. **65** (2024), `arXiv:2302.12673v5`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ effective mass*, J. Math. Phys. **65** (2024), `arXiv:2302.12673v2`, under stand
 
 ## Source correspondence
 
-* `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v2`,
+* `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v5`,
   Section 3, lines 192–331):
   * Naive half-line divergence prose (lines 192 & 210) —
     `not_integrableOn_untruncatedWignerKernel_Ioi`.
@@ -74,7 +74,7 @@ effective mass*, J. Math. Phys. **65** (2024), `arXiv:2302.12673v2`, under stand
 
 ## Formalization Notes
 
-* Line 325 of `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v2`)
+* Line 325 of `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v5`)
   writes that for $g = 0$ "the parameter $g_0$ becomes zero". By line 182
   ($g_0 = \sqrt{1 + 2 x_0 / a}$, $x_0 = g / (m_0 \omega^2)$), $g = 0$ gives $g_0 = 1$
   (lines 185, 363), and `\label{wigf00-2}` (line 329) uses $g_0 = 1$, not $g_0 = 0$.

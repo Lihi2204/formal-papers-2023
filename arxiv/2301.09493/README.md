@@ -1,20 +1,22 @@
 # Functionality of Box Intersection Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Clément Dallard, Vadim Lozin, Martin Milanič, Kenny Štorgel, and Viktor Zamaraev
-- **Source**: `arXiv:2301.09493v1` (*Functionality of box intersection graphs*, published in *Results in Mathematics* 79 (2024), DOI `10.1007/s00025-023-02075-2`)
+- **Source**: `arXiv:2301.09493v2` (*Functionality of box intersection graphs*, published in *Results in Mathematics* 79 (2024), DOI `10.1007/s00025-023-02075-2`)
 - **Umbrella module**: `Papers.arxiv_2301_09493` (`Papers/arxiv_2301_09493.lean`)
 
 ## Formalization Notes
 
 Source version audited: Clément Dallard, Vadim Lozin, Martin Milanič, Kenny Štorgel, and Viktor
-Zamaraev, *Functionality of box intersection graphs*, `arXiv:2301.09493v1`.
+Zamaraev, *Functionality of box intersection graphs*, `arXiv:2301.09493v2`.
 
-### 1. Section 2 (`main.tex`, line 111 of `arXiv:2301.09493v1`): Argument of $A$ in Vertex Functionality
+### 1. Section 2 (`main.tex`, line 111 of `arXiv:2301.09493v2`): Argument of $A$ in Vertex Functionality
 
-- **Source location**: `main.tex`, Section 2, line 111 of `arXiv:2301.09493v1`.
+- **Source location**: `main.tex`, Section 2, line 111 of `arXiv:2301.09493v2`.
 - **Source text**:
   > We say that a vertex $y \in V(G)$ is a *function of vertices* $x_1, x_2, \ldots, x_k \in V(G) \setminus \{y\}$ if there is a Boolean function $f$ of $k$ variables such that for every vertex $z \in V(G)$ different from $y, x_1, x_2, \ldots, x_k$ we have $A(y, z) = f(A(y, x_1), \ldots, A(y, x_k))$.
-- **Note**: On the right-hand side of $A(y, z) = f(A(y, x_1), \ldots, A(y, x_k))$, the vertex $y$ appears in place of $z$. In the definition of graph functionality introduced by Alecu, Atminas, and Lozin (*Graph functionality*, *J. Combin. Theory Ser. B* 147 (2021), 139–158) — and as used consistently throughout `arXiv:2301.09493v1` itself in Footnote 1 (line 135), the proof of Theorem 3.2 (line 210: "$A(v, y) = A(v, z) = 1$"), the proof of Lemma 4.1 (lines 261–262: "$u$ and $w$ have the same neighbourhood in $\{y_1, y_2, \ldots, y_k\}$"), and Footnote 3 (line 646) — the intended equation is
+- **Note**: On the right-hand side of $A(y, z) = f(A(y, x_1), \ldots, A(y, x_k))$, the vertex $y$ appears in place of $z$. In the definition of graph functionality introduced by Alecu, Atminas, and Lozin (*Graph functionality*, *J. Combin. Theory Ser. B* 147 (2021), 139–158) — and as used consistently throughout `arXiv:2301.09493v2` itself in Footnote 1 (line 135), the proof of Theorem 3.2 (line 210: "$A(v, y) = A(v, z) = 1$"), the proof of Lemma 4.1 (lines 261–262: "$u$ and $w$ have the same neighbourhood in $\{y_1, y_2, \ldots, y_k\}$"), and Footnote 3 (line 646) — the intended equation is
   $$A(y, z) = f(A(z, x_1), \ldots, A(z, x_k)).$$
   Because $f(A(y, x_1), \ldots, A(y, x_k))$ does not depend on $z$, reading line 111 literally forces $A(y, z)$ to be constant across all $z \in V(G) \setminus \{y, x_1, \ldots, x_k\}$, which reduces the minimum $k$ for $y$ to $\min(\deg_G(y), |V(G)| - 1 - \deg_G(y))$. Under that literal reading, both the Section 2 twin inequality $\mathrm{fun}_G(x) \le \mathrm{sd}_G(x, y) + 1$ (line 133) and Theorem 3.2 (, $\mathrm{fun}(G) \le 8$ for every interval graph, line 174) fail:
   - On the $6$-vertex interval graph $K_3 \sqcup K_3$ (`completeGraph (Fin 3) ⊕g completeGraph (Fin 3)`), two distinct vertices in the first $K_3$ component are weak twins ($\mathrm{sd}_G(x, y) = 0$), yet each has degree $2$ and $3$ non-neighbors, giving literal value $\min(2, 3) = 2 > 0 + 1$.
@@ -28,14 +30,14 @@ Zamaraev, *Functionality of box intersection graphs*, `arXiv:2301.09493v1`.
 - **Title**: *Functionality of box intersection graphs*
 - **Author(s)**: Clément Dallard, Vadim Lozin, Martin Milanič, Kenny Štorgel, Viktor Zamaraev
 - **Copyright**: Copyright © 2023 Clément Dallard, Vadim Lozin, Martin Milanič, Kenny Štorgel, Viktor Zamaraev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.09493 (`arXiv:2301.09493v1`); DOI: https://doi.org/10.1007/s00025-023-02075-2; Springer Mathematics Journals (Rank #176)
+- **Source**: https://arxiv.org/abs/2301.09493 (`arXiv:2301.09493v2`); DOI: https://doi.org/10.1007/s00025-023-02075-2; Springer Mathematics Journals (Rank #176)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Foundations
 
-This directory contains a formalization of `arXiv:2301.09493v1` in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or unproven conditional hypotheses.
+This directory contains a formalization of `arXiv:2301.09493v2` in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or unproven conditional hypotheses.
 
 Graphs are modeled on `Mathlib`'s `SimpleGraph V`, and axis-parallel boxes and unit boxes in $\mathbb{R}^d$ are modeled directly as compact rectangular subsets of `EuclideanSpace ℝ (Fin d)` (`EuclideanSpace.AxisBox d`). All compiled definitions, lemmas, propositions, theorems, and corollaries of the paper are proved under the standard `[AAL21]` definition of vertex functionality (`SimpleGraph.IsVertexFunctionOf`):
 

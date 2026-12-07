@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Kühn, Christopher Lorenz,
-   "Insider trading in discrete time Kyle games", arXiv:2312.00904 (v1),
-   https://arxiv.org/abs/2312.00904v1, DOI: https://doi.org/10.1007/s11579-024-00376-w. Original
+   "Insider trading in discrete time Kyle games", arXiv:2312.00904 (v2),
+   https://arxiv.org/abs/2312.00904v2, DOI: https://doi.org/10.1007/s11579-024-00376-w. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ This module contains the finite-game coordinate reduction for the minimalist two
 `minimalistTwoPeriodGame` together with the explicit rational profit functions (`plot1.table` and
 `plot2.table`) and degree-7 equilibrium indifference polynomial at `ε = 1 / 8` from Example
 `example:no_pure_equilibrium` of Kühn and Lorenz, *Insider trading in discrete time Kyle games*
-(`arXiv:2312.00904v1`).
+(`arXiv:2312.00904v2`).
 
 ## Main declarations
 

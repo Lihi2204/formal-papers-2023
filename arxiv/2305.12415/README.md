@@ -1,5 +1,7 @@
 # Three-Dimensional Hadamard Matrices of Paley Type (`arXiv:2305.12415v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors:** Vedran Krčadinac, Mario Osvin Pavčević, and Kristijan Tabak
 - **Title:** *Three-dimensional Hadamard matrices of Paley type*
 - **Source:** `arXiv:2305.12415v2` (dated September 12, 2023; arXiv metadata updated September 30, 2025); published in *Finite Fields and Their Applications* **92** (2023), 102306, DOI `10.1016/j.ffa.2023.102306` (`main.tex`)

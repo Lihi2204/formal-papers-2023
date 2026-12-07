@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Braden L. Crimmins, J. Alex Halderman,
    Bradley Sturt, "Improving the Security of United States Elections with Robust Optimization",
-   arXiv:2308.02306 (v1), https://arxiv.org/abs/2308.02306v1. Original paper copyright (c) 2023
+   arXiv:2308.02306 (v2), https://arxiv.org/abs/2308.02306v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Linarith
 # Robust Logic and Accuracy Testing: State-Level Requirements
 
 Formalizes state-level statutory and procedural test-deck requirements from Appendix D of
-Crimmins, Halderman, and Sturt (`arXiv:2308.02306v1`) under standard Lean axioms:
+Crimmins, Halderman, and Sturt (`arXiv:2308.02306v2`) under standard Lean axioms:
 - Appendix D.1 (`appx:statelaws:atleastone`, `prob:remove_zero_gamma`): enforcing at least one vote
   per candidate via `γ_{i,0} = 0` in the master MIP and solvability of positive-vote `(RO-Σ)`.
 - Appendix D.3 (`appx:statelaws:overvotes`, Propositions 7 and 8, Assumption 1): augmenting a
@@ -59,7 +59,7 @@ Crimmins, Halderman, and Sturt (`arXiv:2308.02306v1`) under standard Lean axioms
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2308.02306v1`), lines 1376–1439
+- `main.tex` (`arXiv:2308.02306v2`), lines 1376–1439
   (`appx:statelaws`, `appx:statelaws:atleastone`, `prob:remove_zero_gamma`,
   `appx:statelaws:overvotes`, `prop:overvote_1`, `ass:functionality`, `prop:overvote_2`) and
   lines 1885–1953 (proofs of `prop:overvote_1` and `prop:overvote_2`).

@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Leblanc, Mathias Hofer, Siddharth
    Sivankutty, Hervé Rigneault, Laurent Jacques, "Interferometric lensless imaging: rank-one
-   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v1),
-   https://arxiv.org/abs/2306.12698v1, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
+   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v3),
+   https://arxiv.org/abs/2306.12698v3, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,11 +12,11 @@ module
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Group.Integral
 
@@ -76,18 +76,12 @@ imaging (MCF-LI) under standard Lean axioms, including:
   `Papers.arxiv_2306_12698.exists_nyquist_sketch_reconstruction`.
 
 ## Source correspondence
-- Section II-A: `\label{eq:speckle}`, Lemma 4.
-- Section II-B:
-  `\label{eq:beam-formed-PSF}`,
-  `\label{eq:guerit1}`.
-- Section II-C and Section V-B:
-  `\label{eq:speckle-gen}`,
-  `\label{eq:Eq}`.
-- Section III: `\label{eq:int_is_psd}`,
-  `\label{eq:rank-k-and-more-interf-model}`.
-- Section IV-C: Assumption A.6, `\label{eq:centered-sensing-model}`.
-- Appendix A: Proposition 3,
-  `\label{eq:offdiag}`.
+- Section II-A: Eq. (1), Lemma 4.
+- Section II-B: Eq. (8), Eq. (11).
+- Section II-C and Section V-B: Eq. (12), Eq. (35).
+- Section III: Eq. (15), Eq. (16).
+- Section IV-C: Assumption A.6, Eq. (25).
+- Appendix A: Proposition 3, Eq. (38).
 
 ## Formalization Notes
 - At `paper.tex:835-837`, $|r_0 e^{\mathrm{i}(\varphi_0 + \phi_k)} +
@@ -95,7 +89,7 @@ imaging (MCF-LI) under standard Lean axioms, including:
   \cos(\varphi_{q0} - \phi_k)$ rather than $\cos(\varphi_{q0} + \phi_k)$
   (`psiFringeIntensity_eq_cos`, `exists_psiFringeIntensity_ne_plus_cos`), which is why the 7th
   8-point DFT coefficient recovers $e^{+\mathrm{i}\varphi_{q0}}$ (`psiDft7_psiFringeIntensity`).
-- At `paper.tex:927-929` (`\label{prop:pair2pair_unit}` proof), the trace formula divides
+- At `paper.tex:927-929` (Proposition 3 proof), the trace formula divides
   $\Re\{H\} - \boldsymbol{1}^\top \boldsymbol{\mathcal{I}} \boldsymbol{1} =
   (Q - 2)\mathrm{tr}\,\boldsymbol{\mathcal{I}}$ by $Q - 2$; at $Q = 2$, $\boldsymbol{\alpha}_1(1, 2)
   = \boldsymbol{1}$ fails to separate the diagonal from off-diagonal entries
@@ -103,7 +97,7 @@ imaging (MCF-LI) under standard Lean axioms, including:
   sketch at $Q = 2$ makes Proposition 3 hold for all $Q \ge 1$ (`nyquistReconstruct_sropOp`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12698
 
@@ -118,19 +112,19 @@ noncomputable def fourierTransform2D (g : Plane2D → ℂ) (χ : Plane2D) : ℂ 
   ∫ s : Plane2D, g s * Complex.exp (-Complex.I * (2 * Real.pi) * (⟪χ, s⟫_ℝ : ℂ))
 @[simp, grind =] theorem fourierTransform2D_apply (g : Plane2D → ℂ) (χ : Plane2D) :
     fourierTransform2D g χ =
-      ∫ s : Plane2D, g s * Complex.exp (-Complex.I * (2 * Real.pi) * (⟪χ, s⟫_ℝ : ℂ)) := rfl
+      ∫ s : Plane2D, g s * Complex.exp (-Complex.I * (2 * Real.pi) * (⟪χ, s⟫_ℝ : ℂ)) := by rfl
 /-- The 2-D inverse continuous Fourier transform. -/
 noncomputable def invFourierTransform2D (gHat : Plane2D → ℂ) (s : Plane2D) : ℂ :=
   ∫ χ : Plane2D, gHat χ * Complex.exp (Complex.I * (2 * Real.pi) * (⟪χ, s⟫_ℝ : ℂ))
 @[simp, grind =] theorem invFourierTransform2D_apply (gHat : Plane2D → ℂ) (s : Plane2D) :
     invFourierTransform2D gHat s =
-      ∫ χ : Plane2D, gHat χ * Complex.exp (Complex.I * (2 * Real.pi) * (⟪χ, s⟫_ℝ : ℂ)) := rfl
+      ∫ χ : Plane2D, gHat χ * Complex.exp (Complex.I * (2 * Real.pi) * (⟪χ, s⟫_ℝ : ℂ)) := by rfl
 /-- The 2-D continuous Fourier transform of a real-valued planar function. -/
 noncomputable def realFourierTransform2D (g : Plane2D → ℝ) (χ : Plane2D) : ℂ :=
   fourierTransform2D (fun s ↦ (g s : ℂ)) χ
 @[simp, grind =] theorem realFourierTransform2D_apply (g : Plane2D → ℝ) (χ : Plane2D) :
     realFourierTransform2D g χ =
-      ∫ s : Plane2D, (g s : ℂ) * Complex.exp (-Complex.I * (2 * Real.pi) * (⟪χ, s⟫_ℝ : ℂ)) := rfl
+      ∫ s : Plane2D, (g s : ℂ) * Complex.exp (-Complex.I * (2 * Real.pi) * (⟪χ, s⟫_ℝ : ℂ)) := by rfl
 /-- At zero frequency, the 2-D Fourier transform of a real function equals its integral. -/
 theorem realFourierTransform2D_zero (g : Plane2D → ℝ) :
     realFourierTransform2D g 0 = ∫ s : Plane2D, (g s : ℂ) := by simp [realFourierTransform2D]
@@ -157,11 +151,11 @@ private lemma integrable_cexp_inner_mul_ofReal {g : Plane2D → ℝ}
 noncomputable def vignettingWindow (E₀Hat : Plane2D → ℂ) (lam z : ℝ) (x : Plane2D) : ℝ :=
   ‖E₀Hat ((lam * z)⁻¹ • x)‖ / (lam * z) ^ 2
 @[simp, grind =] theorem vignettingWindow_apply (E₀Hat : Plane2D → ℂ) (lam z : ℝ) (x : Plane2D) :
-    vignettingWindow E₀Hat lam z x = ‖E₀Hat ((lam * z)⁻¹ • x)‖ / (lam * z) ^ 2 := rfl
+    vignettingWindow E₀Hat lam z x = ‖E₀Hat ((lam * z)⁻¹ • x)‖ / (lam * z) ^ 2 := by rfl
 /-- The vignetted image $f^\circ(\boldsymbol{x}) := w(\boldsymbol{x}) f(\boldsymbol{x})$. -/
 def vignettedImage (w f : Plane2D → ℝ) (x : Plane2D) : ℝ := w x * f x
 @[simp, grind =] theorem vignettedImage_apply (w f : Plane2D → ℝ) (x : Plane2D) :
-    vignettedImage w f x = w x * f x := rfl
+    vignettedImage w f x = w x * f x := by rfl
 /-- The far-field speckle illumination intensity $S(\boldsymbol{x}; \boldsymbol{\alpha})$. -/
 noncomputable def speckleIntensity {Q : ℕ} (p : Fin Q → Plane2D)
     (lam z : ℝ) (w : Plane2D → ℝ) (α : Fin Q → ℂ) (x : Plane2D) : ℝ :=
@@ -170,12 +164,12 @@ noncomputable def speckleIntensity {Q : ℕ} (p : Fin Q → Plane2D)
 @[simp, grind =] theorem speckleIntensity_apply {Q : ℕ} (p : Fin Q → Plane2D)
     (lam z : ℝ) (w : Plane2D → ℝ) (α : Fin Q → ℂ) (x : Plane2D) : speckleIntensity p lam z w α x =
       w x * ‖∑ q : Fin Q,
-        α q * Complex.exp (Complex.I * (2 * Real.pi / (lam * z)) * (⟪p q, x⟫_ℝ : ℂ))‖ ^ 2 := rfl
+        α q * Complex.exp (Complex.I * (2 * Real.pi / (lam * z)) * (⟪p q, x⟫_ℝ : ℂ))‖ ^ 2 := by rfl
 /-- The visibility frequency vector $\boldsymbol{\nu}_{jk}$. -/
 noncomputable def visibility {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) (j k : Fin Q) : Plane2D :=
   (lam * z)⁻¹ • (p j - p k)
 @[simp, grind =] theorem visibility_apply {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) (j k : Fin Q) :
-    visibility p lam z j k = (lam * z)⁻¹ • (p j - p k) := rfl
+    visibility p lam z j k = (lam * z)⁻¹ • (p j - p k) := by rfl
 theorem visibility_self {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) (j : Fin Q) :
     visibility p lam z j j = 0 := by simp [visibility]
 /-- Swapping the core indices negates the visibility vector. -/
@@ -184,12 +178,20 @@ theorem visibility_swap {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) (j k : F
 /-- The full visibility multiset $\mathcal{V}$. -/
 noncomputable def visibilityMultiset {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) : Multiset Plane2D :=
   ((Finset.univ : Finset (Fin Q × Fin Q)).val).map (fun jk ↦ visibility p lam z jk.1 jk.2)
+theorem visibilityMultiset_def {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) :
+    visibilityMultiset p lam z =
+      ((Finset.univ : Finset (Fin Q × Fin Q)).val).map (fun jk ↦ visibility p lam z jk.1 jk.2) := by
+  rfl
 @[simp] theorem card_visibilityMultiset {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) :
     (visibilityMultiset p lam z).card = Q * Q := by simp [visibilityMultiset]
 /-- The off-diagonal visibility multiset $\mathcal{V}_0$. -/
 noncomputable def offDiagVisibilityMultiset {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) :
     Multiset Plane2D :=
   ((Finset.univ : Finset (Fin Q)).offDiag.val).map (fun jk ↦ visibility p lam z jk.1 jk.2)
+theorem offDiagVisibilityMultiset_def {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) :
+    offDiagVisibilityMultiset p lam z =
+      ((Finset.univ : Finset (Fin Q)).offDiag.val).map (fun jk ↦ visibility p lam z jk.1 jk.2) := by
+  rfl
 @[simp] theorem card_offDiagVisibilityMultiset {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) :
     (offDiagVisibilityMultiset p lam z).card = Q * (Q - 1) := by
   simp [offDiagVisibilityMultiset, Finset.offDiag_card, Nat.mul_sub_one]
@@ -199,7 +201,7 @@ noncomputable def interferometricMatrix {Q : ℕ} (p : Fin Q → Plane2D) (lam z
   Matrix.of fun j k ↦ realFourierTransform2D g (visibility p lam z j k)
 @[simp, grind =] theorem interferometricMatrix_apply {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ)
     (g : Plane2D → ℝ) (j k : Fin Q) : interferometricMatrix p lam z g j k =
-      realFourierTransform2D g (visibility p lam z j k) := rfl
+      realFourierTransform2D g (visibility p lam z j k) := by rfl
 /-- Explicit spatial-integral representation of the interferometric matrix entries. -/
 theorem interferometricMatrix_apply_eq_integral {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ)
     (g : Plane2D → ℝ) (j k : Fin Q) : interferometricMatrix p lam z g j k = ∫ x : Plane2D,
@@ -224,7 +226,7 @@ theorem interferometricMatrix_diag {Q : ℕ} (p : Fin Q → Plane2D) (lam z : �
 /-- The matrix Frobenius inner product $\mathrm{tr}(\boldsymbol{A}^* \boldsymbol{B})$. -/
 def frobInner {Q : ℕ} (A B : Matrix (Fin Q) (Fin Q) ℂ) : ℂ := (A.conjTranspose * B).trace
 @[simp, grind =] theorem frobInner_apply {Q : ℕ} (A B : Matrix (Fin Q) (Fin Q) ℂ) :
-    frobInner A B = (A.conjTranspose * B).trace := rfl
+    frobInner A B = (A.conjTranspose * B).trace := by rfl
 theorem frobInner_conj_symm {Q : ℕ} (A B : Matrix (Fin Q) (Fin Q) ℂ) :
     star (frobInner A B) = frobInner B A := by
   simp [frobInner, ← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul]
@@ -251,7 +253,7 @@ theorem frobInner_smul_right {Q : ℕ} (c : ℂ) (A B : Matrix (Fin Q) (Fin Q) �
 /-- The rank-one sketching matrix $\boldsymbol{\alpha} \boldsymbol{\alpha}^*$. -/
 def rankOneSketch {Q : ℕ} (α : Fin Q → ℂ) : Matrix (Fin Q) (Fin Q) ℂ := Matrix.vecMulVec α (star α)
 @[simp, grind =] theorem rankOneSketch_apply {Q : ℕ} (α : Fin Q → ℂ) (j k : Fin Q) :
-    rankOneSketch α j k = α j * star (α k) := rfl
+    rankOneSketch α j k = α j * star (α k) := by rfl
 /-- Every rank-one sketching matrix $\boldsymbol{\alpha} \boldsymbol{\alpha}^*$ is Hermitian. -/
 theorem isHermitian_rankOneSketch {Q : ℕ} (α : Fin Q → ℂ) : (rankOneSketch α).IsHermitian := by
   ext j k; simp [rankOneSketch, Matrix.vecMulVec_apply, mul_comm]
@@ -275,7 +277,7 @@ def sropOp {Q M : ℕ} (α : Fin M → Fin Q → ℂ) (H : Matrix (Fin Q) (Fin Q
   fun m ↦ (frobInner (rankOneSketch (α m)) H).re
 @[simp, grind =] theorem sropOp_apply {Q M : ℕ} (α : Fin M → Fin Q → ℂ)
     (H : Matrix (Fin Q) (Fin Q) ℂ) (m : Fin M) :
-    sropOp α H m = (frobInner (rankOneSketch (α m)) H).re := rfl
+    sropOp α H m = (frobInner (rankOneSketch (α m)) H).re := by rfl
 theorem sropOp_apply_eq_re_dotProduct {Q M : ℕ} (α : Fin M → Fin Q → ℂ)
     (H : Matrix (Fin Q) (Fin Q) ℂ) (m : Fin M) :
     sropOp α H m = (dotProduct (star (α m)) (H.mulVec (α m))).re := by
@@ -285,7 +287,7 @@ def sropNoisyObs {Q M : ℕ} (α : Fin M → Fin Q → ℂ) (H : Matrix (Fin Q) 
     (n : Fin M → ℝ) : Fin M → ℝ := sropOp α H + n
 @[simp, grind =] theorem sropNoisyObs_apply {Q M : ℕ} (α : Fin M → Fin Q → ℂ)
     (H : Matrix (Fin Q) (Fin Q) ℂ) (n : Fin M → ℝ) (m : Fin M) :
-    sropNoisyObs α H n m = sropOp α H m + n m := rfl
+    sropNoisyObs α H n m = sropOp α H m + n m := by rfl
 /-- The adjoint SROP operator $\boldsymbol{\mathcal{A}}^*(\boldsymbol{z})$. -/
 def sropAdjoint {Q M : ℕ} (α : Fin M → Fin Q → ℂ) (z : Fin M → ℝ) : Matrix (Fin Q) (Fin Q) ℂ :=
   ∑ m : Fin M, (z m : ℂ) • rankOneSketch (α m)
@@ -397,7 +399,7 @@ theorem integral_speckleIntensity_mul_eq_sropOp {Q M : ℕ} (p : Fin Q → Plane
 /-- The beamformed all-ones sketching vector. -/
 def beamformedVec {Q : ℕ} : Fin Q → ℂ := fun _ ↦ 1
 @[simp, grind =] theorem beamformedVec_apply {Q : ℕ} (q : Fin Q) :
-    (beamformedVec : Fin Q → ℂ) q = 1 := rfl
+    (beamformedVec : Fin Q → ℂ) q = 1 := by rfl
 @[simp] theorem star_beamformedVec {Q : ℕ} : star (beamformedVec : Fin Q → ℂ) = beamformedVec := by
   ext q; simp [beamformedVec]
 /-- The array-factor Fourier point-spread function (PSF) $\varphi(\boldsymbol{x})$. -/
@@ -405,7 +407,7 @@ noncomputable def arrayFactorPSF {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ)
   ‖∑ q : Fin Q, Complex.exp (Complex.I * (2 * Real.pi / (lam * z)) * (⟪p q, x⟫_ℝ : ℂ))‖ ^ 2
 @[simp, grind =] theorem arrayFactorPSF_apply {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ)
     (x : Plane2D) : arrayFactorPSF p lam z x = ‖∑ q : Fin Q,
-        Complex.exp (Complex.I * (2 * Real.pi / (lam * z)) * (⟪p q, x⟫_ℝ : ℂ))‖ ^ 2 := rfl
+        Complex.exp (Complex.I * (2 * Real.pi / (lam * z)) * (⟪p q, x⟫_ℝ : ℂ))‖ ^ 2 := by rfl
 /-- Under beamformed illumination,
 $S(\boldsymbol{x}; \boldsymbol{1}) = w(\boldsymbol{x})\varphi(\boldsymbol{x})$. -/
 theorem speckleIntensity_beamformedVec {Q : ℕ} (p : Fin Q → Plane2D)
@@ -436,13 +438,13 @@ noncomputable def tiltedSketchVec {Q : ℕ} (p : Fin Q → Plane2D)
   fun q ↦ Complex.exp (-Complex.I * (2 * Real.pi / (lam * z)) * (⟪θ, p q⟫_ℝ : ℂ))
 @[simp, grind =] theorem tiltedSketchVec_apply {Q : ℕ} (p : Fin Q → Plane2D)
     (lam z : ℝ) (θ : Plane2D) (q : Fin Q) : tiltedSketchVec p lam z θ q =
-      Complex.exp (-Complex.I * (2 * Real.pi / (lam * z)) * (⟪θ, p q⟫_ℝ : ℂ)) := rfl
+      Complex.exp (-Complex.I * (2 * Real.pi / (lam * z)) * (⟪θ, p q⟫_ℝ : ℂ)) := by rfl
 @[simp] theorem tiltedSketchVec_zero {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) :
     tiltedSketchVec p lam z 0 = beamformedVec := by ext q; simp [tiltedSketchVec, beamformedVec]
 /-- The 2-D spatial translation operator $(\mathcal{T}_{\boldsymbol{\theta}} g)(\boldsymbol{x})$. -/
 def translate2D (θ : Plane2D) (g : Plane2D → ℝ) (x : Plane2D) : ℝ := g (x - θ)
 @[simp, grind =] theorem translate2D_apply (θ : Plane2D) (g : Plane2D → ℝ) (x : Plane2D) :
-    translate2D θ g x = g (x - θ) := rfl
+    translate2D θ g x = g (x - θ) := by rfl
 /-- Under a tilted sketching vector, the speckle illumination intensity translates the PSF. -/
 theorem speckleIntensity_tiltedSketchVec {Q : ℕ} (p : Fin Q → Plane2D)
     (lam z : ℝ) (w : Plane2D → ℝ) (θ x : Plane2D) :
@@ -455,7 +457,7 @@ theorem speckleIntensity_tiltedSketchVec {Q : ℕ} (p : Fin Q → Plane2D)
 /-- The 2-D continuous convolution $(\varphi \ast g)(\boldsymbol{\theta})$. -/
 noncomputable def conv2D (φ g : Plane2D → ℝ) (θ : Plane2D) : ℝ := ∫ x : Plane2D, φ (θ - x) * g x
 @[simp, grind =] theorem conv2D_apply (φ g : Plane2D → ℝ) (θ : Plane2D) :
-    conv2D φ g θ = ∫ x : Plane2D, φ (θ - x) * g x := rfl
+    conv2D φ g θ = ∫ x : Plane2D, φ (θ - x) * g x := by rfl
 /-- Raster scanning observation identity. -/
 theorem integral_speckleIntensity_tiltedSketchVec_eq_integral_translate2D {Q : ℕ}
     (p : Fin Q → Plane2D) (lam z : ℝ) (w f : Plane2D → ℝ) (θ : Plane2D) :
@@ -509,7 +511,7 @@ theorem realFourierTransform2D_translate2D_neg (θ : Plane2D) (g : Plane2D → �
           Complex.exp (-Complex.I * (2 * Real.pi) * (⟪χ, s⟫_ℝ : ℂ))) =
         ∫ s : Plane2D, H (s + θ) := by
     refine integral_congr_ae (Filter.Eventually.of_forall fun s ↦ ?_)
-    dsimp only [H, translate2D_apply]; rw [sub_neg_eq_add, add_sub_cancel_right]
+    dsimp only [H]; rw [translate2D_apply, sub_neg_eq_add, add_sub_cancel_right]
   have h_rhs : (∫ s : Plane2D, H s) = ∫ s : Plane2D,
           Complex.exp (Complex.I * (2 * Real.pi) * (⟪χ, θ⟫_ℝ : ℂ)) *
             ((g s : ℂ) * Complex.exp (-Complex.I * (2 * Real.pi) * (⟪χ, s⟫_ℝ : ℂ))) := by
@@ -547,12 +549,12 @@ theorem dotProduct_tiltedSketchVec_interferometricMatrix {Q : ℕ}
 /-- Discretized raw speckle illumination (SI) forward operator. -/
 def siRawSensing {N M : ℕ} (S : Matrix (Fin N) (Fin M) ℝ) (f : Fin N → ℝ) : Fin M → ℝ := Sᵀ.mulVec f
 @[simp, grind =] theorem siRawSensing_apply {N M : ℕ} (S : Matrix (Fin N) (Fin M) ℝ) (f : Fin N → ℝ)
-    (m : Fin M) : siRawSensing S f m = (Sᵀ.mulVec f) m := rfl
+    (m : Fin M) : siRawSensing S f m = (Sᵀ.mulVec f) m := by rfl
 /-- Measurement vector centering operator $\boldsymbol{y}^{\mathrm{c}}$. -/
 noncomputable def centerVec {M : ℕ} (y : Fin M → ℝ) : Fin M → ℝ :=
   fun m ↦ y m - (M : ℝ)⁻¹ * ∑ j : Fin M, y j
 @[simp, grind =] theorem centerVec_apply {M : ℕ} (y : Fin M → ℝ) (m : Fin M) :
-    centerVec y m = y m - (M : ℝ)⁻¹ * ∑ j : Fin M, y j := rfl
+    centerVec y m = y m - (M : ℝ)⁻¹ * ∑ j : Fin M, y j := by rfl
 /-- Vector centering is linear with respect to vector addition. -/
 theorem centerVec_add {M : ℕ} (y n : Fin M → ℝ) :
     centerVec (y + n) = centerVec y + centerVec n := by
@@ -566,6 +568,8 @@ theorem sum_centerVec {M : ℕ} (hM : 0 < M) (y : Fin M → ℝ) : ∑ m : Fin M
 /-- The $M \times M$ debiasing (centering) matrix $\boldsymbol{D}$. -/
 noncomputable def debiasingMatrix (M : ℕ) : Matrix (Fin M) (Fin M) ℝ :=
   1 - (M : ℝ)⁻¹ • Matrix.of (fun _ _ ↦ (1 : ℝ))
+theorem debiasingMatrix_def (M : ℕ) :
+    debiasingMatrix M = 1 - (M : ℝ)⁻¹ • Matrix.of (fun _ _ ↦ (1 : ℝ)) := by rfl
 /-- Multiplying by $\boldsymbol{D}$ performs vector centering. -/
 @[simp] theorem debiasingMatrix_mulVec {M : ℕ} (y : Fin M → ℝ) :
     (debiasingMatrix M).mulVec y = centerVec y := by
@@ -575,6 +579,9 @@ noncomputable def debiasingMatrix (M : ℕ) : Matrix (Fin M) (Fin M) ℝ :=
 noncomputable def siNormalizedMatrix {N M : ℕ} [DecidableEq (Fin N)]
     (S : Matrix (Fin N) (Fin M) ℝ) (sBar : Fin N → ℝ) : Matrix (Fin M) (Fin N) ℝ :=
   (Real.sqrt M)⁻¹ • (debiasingMatrix M * Sᵀ * Matrix.diagonal (fun i ↦ (sBar i)⁻¹))
+theorem siNormalizedMatrix_def {N M : ℕ} [DecidableEq (Fin N)]
+    (S : Matrix (Fin N) (Fin M) ℝ) (sBar : Fin N → ℝ) : siNormalizedMatrix S sBar =
+      (Real.sqrt M)⁻¹ • (debiasingMatrix M * Sᵀ * Matrix.diagonal (fun i ↦ (sBar i)⁻¹)) := by rfl
 /-- Debiased speckle illumination measurement identity. -/
 theorem si_debiased_model {N M : ℕ} [DecidableEq (Fin N)] (hM : 0 < M)
     (S : Matrix (Fin N) (Fin M) ℝ) (sBar : Fin N → ℝ) (hsBar : ∀ i : Fin N, sBar i ≠ 0)
@@ -597,14 +604,14 @@ noncomputable def genSpeckleIntensity {Q : ℕ}
   ‖∑ q : Fin Q, α q * E q x‖ ^ 2
 @[simp, grind =] theorem genSpeckleIntensity_apply {Q : ℕ}
     (E : Fin Q → Plane2D → ℂ) (α : Fin Q → ℂ) (x : Plane2D) :
-    genSpeckleIntensity E α x = ‖∑ q : Fin Q, α q * E q x‖ ^ 2 := rfl
+    genSpeckleIntensity E α x = ‖∑ q : Fin Q, α q * E q x‖ ^ 2 := by rfl
 /-- Generalized $Q \times Q$ interferometric matrix $\boldsymbol{G}[h]$. -/
 noncomputable def genInterferometricMatrix {Q : ℕ}
     (E : Fin Q → Plane2D → ℂ) (h : Plane2D → ℝ) : Matrix (Fin Q) (Fin Q) ℂ :=
   Matrix.of fun j k ↦ ∫ x : Plane2D, star (E j x) * E k x * (h x : ℂ)
 @[simp, grind =] theorem genInterferometricMatrix_apply {Q : ℕ}
     (E : Fin Q → Plane2D → ℂ) (h : Plane2D → ℝ) (j k : Fin Q) : genInterferometricMatrix E h j k =
-      ∫ x : Plane2D, star (E j x) * E k x * (h x : ℂ) := rfl
+      ∫ x : Plane2D, star (E j x) * E k x * (h x : ℂ) := by rfl
 /-- The generalized interferometric matrix is Hermitian for any real-valued image. -/
 theorem isHermitian_genInterferometricMatrix {Q : ℕ} (E : Fin Q → Plane2D → ℂ) (h : Plane2D → ℝ) :
     (genInterferometricMatrix E h).IsHermitian := by
@@ -649,11 +656,14 @@ theorem integral_genSpeckleIntensity_mul_eq_sropOp {Q M : ℕ}
 /-- The 8-step phase-shifting interferometry (PSI) phase step $\phi_k := 2\pi k / 8$. -/
 noncomputable def psiPhaseStep (k : Fin 8) : ℝ := 2 * Real.pi * (k.1 : ℝ) / 8
 @[simp, grind =] theorem psiPhaseStep_apply (k : Fin 8) :
-    psiPhaseStep k = 2 * Real.pi * (k.1 : ℝ) / 8 := rfl
+    psiPhaseStep k = 2 * Real.pi * (k.1 : ℝ) / 8 := by rfl
 /-- Two-beam interference fringe intensity $I_{q0}(\boldsymbol{x}; \phi)$. -/
 noncomputable def psiFringeIntensity (r₀ φ₀ r_q φ_q ϕ : ℝ) : ℝ :=
   ‖(r₀ : ℂ) * Complex.exp (Complex.I * ((φ₀ : ℂ) + (ϕ : ℂ))) +
     (r_q : ℂ) * Complex.exp (Complex.I * (φ_q : ℂ))‖ ^ 2
+theorem psiFringeIntensity_def (r₀ φ₀ r_q φ_q ϕ : ℝ) : psiFringeIntensity r₀ φ₀ r_q φ_q ϕ =
+    ‖(r₀ : ℂ) * Complex.exp (Complex.I * ((φ₀ : ℂ) + (ϕ : ℂ))) +
+      (r_q : ℂ) * Complex.exp (Complex.I * (φ_q : ℂ))‖ ^ 2 := by rfl
 private lemma ofReal_psiFringeIntensity_eq (r₀ φ₀ r_q φ_q ϕ : ℝ) :
     ((psiFringeIntensity r₀ φ₀ r_q φ_q ϕ : ℝ) : ℂ) = ((r₀ ^ 2 + r_q ^ 2 : ℝ) : ℂ) +
         (r₀ : ℂ) * (r_q : ℂ) * Complex.exp (Complex.I * ((φ_q - φ₀ : ℝ) : ℂ)) *
@@ -708,6 +718,8 @@ theorem psiFringeIntensity_neg_eq_cos (r₀ φ₀ r_q φ_q ϕ : ℝ) :
 /-- The 7th coefficient of the 8-point discrete Fourier transform along the 8 phase steps. -/
 noncomputable def psiDft7 (I : Fin 8 → ℝ) : ℂ :=
   ∑ k : Fin 8, (I k : ℂ) * Complex.exp (-Complex.I * (2 * Real.pi * 7 * (k.1 : ℝ) / 8))
+theorem psiDft7_def (I : Fin 8 → ℝ) : psiDft7 I =
+    ∑ k : Fin 8, (I k : ℂ) * Complex.exp (-Complex.I * (2 * Real.pi * 7 * (k.1 : ℝ) / 8)) := by rfl
 /-- Exact 8-step PSI demodulation identity. -/
 theorem psiDft7_psiFringeIntensity (r₀ φ₀ r_q φ_q : ℝ) :
     psiDft7 (fun k ↦ psiFringeIntensity r₀ φ₀ r_q φ_q (psiPhaseStep k)) =
@@ -769,6 +781,9 @@ theorem psiDft7_div_eight_r₀ (r₀ φ₀ r_q φ_q : ℝ) (hr₀ : r₀ ≠ 0) 
 noncomputable def phaseCalibratedField {Q : ℕ}
     (E : Fin Q → Plane2D → ℂ) (φ₀ : Plane2D → ℝ) (q : Fin Q) (x : Plane2D) : ℂ :=
   E q x * Complex.exp (-Complex.I * (φ₀ x : ℂ))
+theorem phaseCalibratedField_apply {Q : ℕ}
+    (E : Fin Q → Plane2D → ℂ) (φ₀ : Plane2D → ℝ) (q : Fin Q) (x : Plane2D) :
+    phaseCalibratedField E φ₀ q x = E q x * Complex.exp (-Complex.I * (φ₀ x : ℂ)) := by rfl
 /-- Invariance of the generalized speckle intensity under the reference phase. -/
 theorem genSpeckleIntensity_phaseCalibratedField {Q : ℕ}
     (E : Fin Q → Plane2D → ℂ) (φ₀ : Plane2D → ℝ) (α : Fin Q → ℂ) (x : Plane2D) :
@@ -802,16 +817,16 @@ theorem genSpeckleIntensity_phaseCalibratedField {Q : ℕ}
 def diagPart {Q : ℕ} (J : Matrix (Fin Q) (Fin Q) ℂ) : Matrix (Fin Q) (Fin Q) ℂ :=
   Matrix.diagonal (Matrix.diag J)
 theorem diagPart_def {Q : ℕ} (J : Matrix (Fin Q) (Fin Q) ℂ) :
-    diagPart J = Matrix.diagonal (Matrix.diag J) := rfl
+    diagPart J = Matrix.diagonal (Matrix.diag J) := by rfl
 /-- The hollow matrix part
 $\boldsymbol{J}_{\mathrm{h}} := \boldsymbol{J} - \boldsymbol{J}_{\mathrm{d}}$. -/
 def hollowPart {Q : ℕ} (J : Matrix (Fin Q) (Fin Q) ℂ) : Matrix (Fin Q) (Fin Q) ℂ := J - diagPart J
 theorem hollowPart_def {Q : ℕ} (J : Matrix (Fin Q) (Fin Q) ℂ) :
-    hollowPart J = J - diagPart J := rfl
+    hollowPart J = J - diagPart J := by rfl
 /-- A matrix is hollow if all its diagonal entries vanish. -/
 def IsHollow {Q : ℕ} (J : Matrix (Fin Q) (Fin Q) ℂ) : Prop := ∀ q : Fin Q, J q q = 0
 theorem isHollow_iff {Q : ℕ} {J : Matrix (Fin Q) (Fin Q) ℂ} :
-    IsHollow J ↔ ∀ q : Fin Q, J q q = 0 := Iff.rfl
+    IsHollow J ↔ ∀ q : Fin Q, J q q = 0 := by rfl
 @[simp, grind =] theorem diagPart_apply_self {Q : ℕ} (J : Matrix (Fin Q) (Fin Q) ℂ) (q : Fin Q) :
     diagPart J q q = J q q := by simp [diagPart]
 @[simp, grind =] theorem diagPart_apply_of_ne {Q : ℕ} (J : Matrix (Fin Q) (Fin Q) ℂ)
@@ -841,20 +856,20 @@ theorem isHollow_iff {Q : ℕ} {J : Matrix (Fin Q) (Fin Q) ℂ} :
 noncomputable def avgSketchMatrix {Q M : ℕ} (α : Fin M → Fin Q → ℂ) : Matrix (Fin Q) (Fin Q) ℂ :=
   (M : ℂ)⁻¹ • ∑ j : Fin M, rankOneSketch (α j)
 theorem avgSketchMatrix_def {Q M : ℕ} (α : Fin M → Fin Q → ℂ) :
-    avgSketchMatrix α = (M : ℂ)⁻¹ • ∑ j : Fin M, rankOneSketch (α j) := rfl
+    avgSketchMatrix α = (M : ℂ)⁻¹ • ∑ j : Fin M, rankOneSketch (α j) := by rfl
 /-- The $m$-th centered sketching matrix $\boldsymbol{A}_m^{\mathrm{c}}$. -/
 noncomputable def centeredSketchMatrix {Q M : ℕ} (α : Fin M → Fin Q → ℂ) (m : Fin M) :
     Matrix (Fin Q) (Fin Q) ℂ :=
   rankOneSketch (α m) - avgSketchMatrix α
 theorem centeredSketchMatrix_def {Q M : ℕ} (α : Fin M → Fin Q → ℂ) (m : Fin M) :
-    centeredSketchMatrix α m = rankOneSketch (α m) - avgSketchMatrix α := rfl
+    centeredSketchMatrix α m = rankOneSketch (α m) - avgSketchMatrix α := by rfl
 /-- The centered (debiased) SROP operator. -/
 noncomputable def centeredSropOp {Q M : ℕ} (α : Fin M → Fin Q → ℂ)
     (J : Matrix (Fin Q) (Fin Q) ℂ) : Fin M → ℝ :=
   fun m ↦ (frobInner (centeredSketchMatrix α m) J).re
 @[simp, grind =] theorem centeredSropOp_apply {Q M : ℕ} (α : Fin M → Fin Q → ℂ)
     (J : Matrix (Fin Q) (Fin Q) ℂ) (m : Fin M) :
-    centeredSropOp α J m = (frobInner (centeredSketchMatrix α m) J).re := rfl
+    centeredSropOp α J m = (frobInner (centeredSketchMatrix α m) J).re := by rfl
 private lemma frobInner_avgSketchMatrix {Q M : ℕ} (α : Fin M → Fin Q → ℂ)
     (J : Matrix (Fin Q) (Fin Q) ℂ) :
     (frobInner (avgSketchMatrix α) J).re = (M : ℝ)⁻¹ * ∑ j : Fin M, sropOp α J j := by
@@ -927,7 +942,7 @@ noncomputable def phaseVec {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) (x : 
   fun j ↦ Complex.exp (-Complex.I * (2 * Real.pi / (lam * z)) * (⟪p j, x⟫_ℝ : ℂ))
 @[simp, grind =] theorem phaseVec_apply {Q : ℕ} (p : Fin Q → Plane2D) (lam z : ℝ) (x : Plane2D)
     (j : Fin Q) : phaseVec p lam z x j =
-      Complex.exp (-Complex.I * (2 * Real.pi / (lam * z)) * (⟪p j, x⟫_ℝ : ℂ)) := rfl
+      Complex.exp (-Complex.I * (2 * Real.pi / (lam * z)) * (⟪p j, x⟫_ℝ : ℂ)) := by rfl
 private lemma ofReal_norm_sq_dotProduct_phaseVec {Q : ℕ}
     (p : Fin Q → Plane2D) (lam z : ℝ) (v : Fin Q → ℂ) (x : Plane2D) :
     ((‖dotProduct (star v) (phaseVec p lam z x)‖ ^ 2 : ℝ) : ℂ) = ∑ j : Fin Q, ∑ k : Fin Q,
@@ -1014,6 +1029,10 @@ noncomputable def diracSpikeInterferometricMatrix {Q K : ℕ}
     (p : Fin Q → Plane2D) (lam z : ℝ) (u : Fin K → ℝ) (x : Fin K → Plane2D) :
     Matrix (Fin Q) (Fin Q) ℂ :=
   ∑ i : Fin K, (u i : ℂ) • rankOneSketch (phaseVec p lam z (x i))
+theorem diracSpikeInterferometricMatrix_def {Q K : ℕ}
+    (p : Fin Q → Plane2D) (lam z : ℝ) (u : Fin K → ℝ) (x : Fin K → Plane2D) :
+    diracSpikeInterferometricMatrix p lam z u x =
+      ∑ i : Fin K, (u i : ℂ) • rankOneSketch (phaseVec p lam z (x i)) := by rfl
 /-- The Dirac-spike interferometric matrix is Hermitian. -/
 theorem isHermitian_diracSpikeInterferometricMatrix {Q K : ℕ}
     (p : Fin Q → Plane2D) (lam z : ℝ) (u : Fin K → ℝ) (x : Fin K → Plane2D) :
@@ -1037,9 +1056,14 @@ theorem rank_diracSpikeInterferometricMatrix_le {Q K : ℕ}
   rw [h_fac]; exact (A.rank_mul_le_left B).trans A.rank_le_width
 /-- The pairwise 2-sparse sketching vector $\boldsymbol{\alpha}_\gamma(q, r)$. -/
 def pairSketchVec {Q : ℕ} (γ : ℂ) (q r : Fin Q) : Fin Q → ℂ := Pi.single q 1 + γ • Pi.single r 1
+theorem pairSketchVec_def {Q : ℕ} (γ : ℂ) (q r : Fin Q) :
+    pairSketchVec γ q r = Pi.single q 1 + γ • Pi.single r 1 := by rfl
 /-- The pairwise SROP measurement $h_\gamma[q, r]$. -/
 def pairSketchMeas {Q : ℕ} (I : Matrix (Fin Q) (Fin Q) ℂ) (γ : ℂ) (q r : Fin Q) : ℝ :=
   (dotProduct (star (pairSketchVec γ q r)) (I.mulVec (pairSketchVec γ q r))).re
+theorem pairSketchMeas_def {Q : ℕ} (I : Matrix (Fin Q) (Fin Q) ℂ) (γ : ℂ) (q r : Fin Q) :
+    pairSketchMeas I γ q r =
+      (dotProduct (star (pairSketchVec γ q r)) (I.mulVec (pairSketchVec γ q r))).re := by rfl
 theorem pairSketchMeas_eq_re_frobInner {Q : ℕ} (I : Matrix (Fin Q) (Fin Q) ℂ)
     (γ : ℂ) (q r : Fin Q) :
     pairSketchMeas I γ q r = (frobInner (rankOneSketch (pairSketchVec γ q r)) I).re := by
@@ -1056,7 +1080,7 @@ theorem dotProduct_pairSketchVec {Q : ℕ} (I : Matrix (Fin Q) (Fin Q) ℂ) (γ 
 /-- Predicate asserting that a matrix has constant diagonal entries. -/
 def HasConstantDiag {Q : ℕ} (I : Matrix (Fin Q) (Fin Q) ℂ) : Prop := ∀ q r : Fin Q, I q q = I r r
 theorem hasConstantDiag_iff {Q : ℕ} {I : Matrix (Fin Q) (Fin Q) ℂ} :
-    HasConstantDiag I ↔ ∀ q r : Fin Q, I q q = I r r := Iff.rfl
+    HasConstantDiag I ↔ ∀ q r : Fin Q, I q q = I r r := by rfl
 /-- Every interferometric matrix has constant diagonal entries. -/
 theorem hasConstantDiag_interferometricMatrix {Q : ℕ}
     (p : Fin Q → Plane2D) (lam z : ℝ) (g : Plane2D → ℝ) :
@@ -1117,6 +1141,10 @@ theorem pairSketchMeas_one_add_I_mul_neg_I {Q : ℕ} {I : Matrix (Fin Q) (Fin Q)
 def nyquistPairSum {Q : ℕ} (I : Matrix (Fin Q) (Fin Q) ℂ) : ℂ :=
   ∑ qr ∈ (Finset.univ : Finset (Fin Q × Fin Q)).filter (fun qr ↦ qr.1 < qr.2),
     ((pairSketchMeas I 1 qr.1 qr.2 : ℂ) + Complex.I * (pairSketchMeas I (-Complex.I) qr.1 qr.2 : ℂ))
+theorem nyquistPairSum_def {Q : ℕ} (I : Matrix (Fin Q) (Fin Q) ℂ) : nyquistPairSum I =
+    ∑ qr ∈ (Finset.univ : Finset (Fin Q × Fin Q)).filter (fun qr ↦ qr.1 < qr.2),
+      ((pairSketchMeas I 1 qr.1 qr.2 : ℂ) +
+        Complex.I * (pairSketchMeas I (-Complex.I) qr.1 qr.2 : ℂ)) := by rfl
 /-- Off-diagonal sum identity for $H$. -/
 theorem re_nyquistPairSum_eq {Q : ℕ} {I : Matrix (Fin Q) (Fin Q) ℂ}
     (hH : I.IsHermitian) (hDiag : HasConstantDiag I) (hQ : 0 < Q) : (nyquistPairSum I).re =
@@ -1196,16 +1224,26 @@ theorem card_option_offDiag (Q : ℕ) :
 noncomputable def nyquistIndexEquiv (Q : ℕ) :
     Option (Finset.univ : Finset (Fin Q)).offDiag ≃ Fin (Q * (Q - 1) + 1) :=
   Fintype.equivFinOfCardEq (card_option_offDiag Q)
+theorem nyquistIndexEquiv_def (Q : ℕ) :
+    nyquistIndexEquiv Q = Fintype.equivFinOfCardEq (card_option_offDiag Q) := by rfl
 /-- Off-diagonal index in the Nyquist sketch family corresponding to `(q, r)`. -/
 noncomputable def nyquistOffIdx {Q : ℕ} (q r : Fin Q) (hqr : q ≠ r) :
     Fin (Q * (Q - 1) + 1) :=
   nyquistIndexEquiv Q
     (some ⟨(q, r), Finset.mem_offDiag.mpr ⟨Finset.mem_univ _, Finset.mem_univ _, hqr⟩⟩)
+theorem nyquistOffIdx_def {Q : ℕ} (q r : Fin Q) (hqr : q ≠ r) : nyquistOffIdx q r hqr =
+    nyquistIndexEquiv Q
+      (some ⟨(q, r), Finset.mem_offDiag.mpr ⟨Finset.mem_univ _, Finset.mem_univ _, hqr⟩⟩) := by rfl
 /-- The deterministic Nyquist family of $M = Q(Q - 1) + 1$ sketching vectors. -/
 noncomputable def nyquistSketchFamily (Q : ℕ) : Fin (Q * (Q - 1) + 1) → Fin Q → ℂ := fun m ↦
   match (nyquistIndexEquiv Q).symm m with
   | none => if hQ2 : Q = 2 then Pi.single ⟨0, by omega⟩ 1 else beamformedVec
   | some ⟨(q, r), _⟩ => if q < r then pairSketchVec 1 q r else pairSketchVec (-Complex.I) r q
+theorem nyquistSketchFamily_def (Q : ℕ) : nyquistSketchFamily Q = fun m ↦
+    match (nyquistIndexEquiv Q).symm m with
+    | none => if hQ2 : Q = 2 then Pi.single ⟨0, by omega⟩ 1 else beamformedVec
+    | some ⟨(q, r), _⟩ =>
+      if q < r then pairSketchVec 1 q r else pairSketchVec (-Complex.I) r q := by rfl
 /-- Explicit deterministic reconstruction operator for constant-diagonal Hermitian matrices. -/
 noncomputable def nyquistReconstruct (Q : ℕ)
     (y : Fin (Q * (Q - 1) + 1) → ℝ) : Matrix (Fin Q) (Fin Q) ℂ :=
@@ -1219,6 +1257,17 @@ noncomputable def nyquistReconstruct (Q : ℕ)
         (2 / (Q : ℂ)) * (1 + Complex.I) * (tr_re : ℂ))
   Matrix.of fun q r ↦ if hqr : q = r then (Q : ℂ)⁻¹ * (tr_re : ℂ)
     else if q < r then offEntry q r hqr else star (offEntry r q (Ne.symm hqr))
+theorem nyquistReconstruct_def (Q : ℕ) (y : Fin (Q * (Q - 1) + 1) → ℝ) : nyquistReconstruct Q y =
+    let y0 : ℝ := y (nyquistIndexEquiv Q none)
+    let H_re : ℝ := ∑ qr ∈ (Finset.univ : Finset (Fin Q × Fin Q)).filter (fun qr ↦ qr.1 < qr.2),
+        if hlt : qr.1 < qr.2 then y (nyquistOffIdx qr.1 qr.2 (ne_of_lt hlt)) else 0
+    let tr_re : ℝ := if Q = 2 then 2 * y0 else (H_re - y0) / ((Q : ℝ) - 2)
+    let offEntry (q r : Fin Q) (hqr : q ≠ r) : ℂ := (2 : ℂ)⁻¹ *
+        (((y (nyquistOffIdx q r hqr) : ℂ) +
+          Complex.I * (y (nyquistOffIdx r q (Ne.symm hqr)) : ℂ)) -
+          (2 / (Q : ℂ)) * (1 + Complex.I) * (tr_re : ℂ))
+    Matrix.of fun q r ↦ if hqr : q = r then (Q : ℂ)⁻¹ * (tr_re : ℂ)
+      else if q < r then offEntry q r hqr else star (offEntry r q (Ne.symm hqr)) := by rfl
 /-- Exact deterministic Nyquist reconstruction of any constant-diagonal Hermitian matrix. -/
 theorem nyquistReconstruct_sropOp {Q : ℕ} (hQ : 0 < Q)
     {I : Matrix (Fin Q) (Fin Q) ℂ} (hH : I.IsHermitian) (hDiag : HasConstantDiag I) :

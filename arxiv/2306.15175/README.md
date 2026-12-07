@@ -1,5 +1,7 @@
 # Error analyses of Sinc-collocation methods for exponential decay initial value problems
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Tomoaki Okayama, Ryota Hara, Shun'ichi Goto
 - **Preprint / Publication**: `arXiv:2306.15175v3` (updated 2025-07-10; source file `sinc-coll-initval.tex`), published in *Nonlinear Theory and Its Applications, IEICE* **15** (2024), 630–649, DOI: [`10.1587/nolta.15.630`](https://doi.org/10.1587/nolta.15.630)
 - **Lean Namespace**: `Papers.arxiv_2306_15175`

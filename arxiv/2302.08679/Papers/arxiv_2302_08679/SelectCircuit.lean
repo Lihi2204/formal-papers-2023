@@ -13,15 +13,17 @@ module
 -/
 
 public import CslibFrontier.Computability.Circuit.Quantum.PhaseGates
-public import Papers.arxiv_2302_08679.LCU
+public import PaperLib.LinearAlgebra.QuantumInformation.LinearCombinationUnitaries
+public import Papers.arxiv_2302_08679.ArbitraryOrbitals
 public import Papers.arxiv_2302_08679.PauliGroups
-public import Papers.arxiv_2302_08679.PrepareGates
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2302_08679.LCU
+import Papers.arxiv_2302_08679.PrepareGates
 
 /-!
 # `Select(U)` Circuits for Factorized UCC (Section 3.2)
@@ -31,7 +33,8 @@ This module formalizes Section 3.2 of Luogen Xu and James K. Freericks,
 variational quantum eigensolver algorithm by using linear combination of unitaries*
 (`arXiv:2302.08679`, `main.tex`, lines 280–362): the paper's literal
 rank-2 `Select(U)` circuit (Tables 4, 6, 7) and the exact signed general rank-`n` `Select(U)`
-circuit on `2n + N` qubits.
+circuit on `2n + N` qubits, both for Hartree–Fock ordered orbitals and for arbitrary disjoint
+occupied/virtual orbital tuples.
 
 ## Main definitions
 
@@ -41,18 +44,27 @@ circuit on `2n + N` qubits.
 * `Papers.arxiv_2302_08679.paperSelectDoubleCircuit`: the paper's literal rank-2 `Select(U)`
   circuit of Tables 4 and 6.
 * `Papers.arxiv_2302_08679.selectRankNCircuit`, `rankNSelectUnitary`: exact signed general
-  rank-`n` `Select(U)` circuit on `2n + N` qubits using `2n - 1` adjacent-pair CZ steps and a
-  single-qubit `Z` gate on bridge ancilla wire `n` (zero extra CNOTs).
+  rank-`n` `Select(U)` circuit on `2n + N` qubits for Hartree–Fock ordered orbitals (`n`
+  occupied below `n` virtual) using `2n - 1` adjacent-pair CZ steps and a single-qubit `Z` gate
+  on bridge ancilla wire `n` (zero extra CNOTs).
+* `Papers.arxiv_2302_08679.selectRankNCircuitGen`, `rankNSelectUnitaryGen`: exact signed general
+  rank-`n` `Select(U)` circuit on `2n + N` qubits for **arbitrary** disjoint occupied/virtual
+  orbital tuples (replacing the single bridge `Z` with `≤ 2n` single-qubit ancilla `Z` gates
+  and zero extra CNOTs).
 
 ## Main results
 
 * `Papers.arxiv_2302_08679.paperSelectDouble_table7_eval` &
   `paperSelectDouble_mismatch_eq17`: proves Tables 4 & 6 produce all 16 unsigned Pauli strings of
   Table 7, and exhibits the concrete index/sign mismatches
-  (`|0000⟩ ↦ IZZI` instead of `IIII`, and sign discrepancies vs Eq. (17)).
+  (`|0000⟩ ↦ IZZI` instead of `IIII`, and sign discrepancies vs Eq. (21)).
 * `Papers.arxiv_2302_08679.selectRankNCircuit_matrix_eq_lcuSelect`: proves `selectRankNCircuit`
-  realizes `lcuSelectMatrix (rankNSelectUnitary hn active)` exactly for all `n ≥ 1` and strictly
+  realizes `lcuSelect (rankNSelectUnitary hn active)` exactly for all `n ≥ 1` and strictly
   ordered active orbitals `active`.
+* `Papers.arxiv_2302_08679.selectRankNCircuitGen_matrix_eq_lcuSelect`: proves
+  `selectRankNCircuitGen` realizes `lcuSelect (rankNSelectUnitaryGen hn active isOcc
+  phaseNeg)` exactly for all `n ≥ 1`, arbitrary strictly increasing active sites `active`,
+  arbitrary occupied mask `isOcc`, and arbitrary fermionic phase bit `phaseNeg`.
 -/
 
 public section
@@ -60,6 +72,9 @@ public section
 namespace Papers.arxiv_2302_08679
 
 open Matrix Cslib.Quantum
+open PaperLib.QuantumInformation
+  (piKronecker piKronecker_apply piKronecker_one piKronecker_mul
+   qubitEmbedMat lcuSelect lcuSelect_apply lcuSelect_mul)
 
 /-! ### 1. Single-qubit Pauli gates and block-diagonal `Select` matrix calculus -/
 
@@ -109,12 +124,12 @@ def reindexAncSys {M N : ℕ}
     Matrix ((Fin M → Bool) × (Fin N → Bool)) ((Fin M → Bool) × (Fin N → Bool)) ℂ :=
   U.submatrix (splitAncSys M N).symm (splitAncSys M N).symm
 
-/-- `reindexAncSys` maps the identity matrix to `lcuSelectMatrix (fun _ ↦ 1)`. -/
+/-- `reindexAncSys` maps the identity matrix to `lcuSelect (fun _ ↦ 1)`. -/
 theorem reindexAncSys_one (M N : ℕ) :
     reindexAncSys (1 : Matrix (Fin (M + N) → Bool) (Fin (M + N) → Bool) ℂ) =
-      lcuSelectMatrix (fun _ : Fin M → Bool ↦ (1 : Matrix (Fin N → Bool) (Fin N → Bool) ℂ)) := by
+      lcuSelect (fun _ : Fin M → Bool ↦ (1 : Matrix (Fin N → Bool) (Fin N → Bool) ℂ)) := by
   ext ⟨a', y⟩ ⟨a, x⟩
-  simp only [reindexAncSys, Matrix.submatrix_apply, Matrix.one_apply, lcuSelectMatrix_apply]
+  simp only [reindexAncSys, Matrix.submatrix_apply, Matrix.one_apply, lcuSelect_apply]
   have hiff : ((splitAncSys M N).symm (a', y) = (splitAncSys M N).symm (a, x)) ↔
       (a' = a ∧ y = x) := by
     rw [Equiv.apply_eq_iff_eq, Prod.mk.injEq]
@@ -165,11 +180,11 @@ theorem placeCtrlAncSys_arity {M N : ℕ} (a₀ : Fin M) (ctrlBit : Bool) (s₀ 
 /-- `placeAncZ a₀` induces the ancilla-controlled phase `(-1)^(a a₀) • 1`. -/
 theorem reindexAncSys_placeAncZ {M N : ℕ} (a₀ : Fin M) :
     reindexAncSys (placeAncZ (N := N) a₀).matrix =
-      lcuSelectMatrix (fun a : Fin M → Bool ↦
+      lcuSelect (fun a : Fin M → Bool ↦
         (if a a₀ then (-1 : ℂ) else 1) • (1 : Matrix (Fin N → Bool) (Fin N → Bool) ℂ)) := by
   ext ⟨a', y⟩ ⟨a, x⟩
   simp only [reindexAncSys, Matrix.submatrix_apply, placeAncZ, PlacedGate.matrix_apply,
-    lcuSelectMatrix_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply, Gate.pauliZ_apply,
+    lcuSelect_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply, Gate.pauliZ_apply,
     Function.comp_apply]
   have hanc_eq (j : Fin M) : (splitAncSys M N).symm (a', y) ⟨j.val, by omega⟩ = a' j := by
     simp [splitAncSys, j.isLt]
@@ -227,18 +242,18 @@ theorem reindexAncSys_placeAncZ {M N : ℕ} (a₀ : Fin M) :
       rw [ite_eq_right hnot]
     · split_ifs <;> simp_all
 
-/-- `placeCtrlAncSys a₀ ctrlBit s₀ U` induces `singleSiteOp s₀ U` when `a a₀ = ctrlBit` and `1`
+/-- `placeCtrlAncSys a₀ ctrlBit s₀ U` induces `qubitEmbedMat s₀ U` when `a a₀ = ctrlBit` and `1`
 otherwise. -/
 theorem reindexAncSys_placeCtrlAncSys {M N : ℕ} (a₀ : Fin M) (ctrlBit : Bool) (s₀ : Fin N)
     (U : Gate 1) (Umat : Matrix Bool Bool ℂ)
     (hU : ∀ b c : Bool, (U : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) (fun _ ↦ b) (fun _ ↦ c) =
       Umat b c) :
     reindexAncSys (placeCtrlAncSys a₀ ctrlBit s₀ U).matrix =
-      lcuSelectMatrix (fun a : Fin M → Bool ↦
-        if a a₀ = ctrlBit then singleSiteOp s₀ Umat else 1) := by
+      lcuSelect (fun a : Fin M → Bool ↦
+        if a a₀ = ctrlBit then qubitEmbedMat s₀ Umat else 1) := by
   ext ⟨a', y⟩ ⟨a, x⟩
   simp only [reindexAncSys, Matrix.submatrix_apply, placeCtrlAncSys, PlacedGate.matrix_apply,
-    multiCtrlGate_apply, lcuSelectMatrix_apply, Function.comp_apply]
+    multiCtrlGate_apply, lcuSelect_apply, Function.comp_apply]
   have hanc_eq (j : Fin M) : (splitAncSys M N).symm (a', y) ⟨j.val, by omega⟩ = a' j := by
     simp [splitAncSys, j.isLt]
   have hanc_eq' (j : Fin M) : (splitAncSys M N).symm (a, x) ⟨j.val, by omega⟩ = a j := by
@@ -251,9 +266,9 @@ theorem reindexAncSys_placeCtrlAncSys {M N : ℕ} (a₀ : Fin M) (ctrlBit : Bool
     exact congrArg x (Fin.ext (by simp))
   have hemb0 : ctrlAncSysEmb a₀ s₀ (0 : Fin 1).castSucc = ⟨a₀.val, by omega⟩ := rfl
   have hemb1 : ctrlAncSysEmb a₀ s₀ (Fin.last 1) = ⟨M + s₀.val, by omega⟩ := rfl
-  have hsingle_entry : singleSiteOp s₀ Umat y x =
+  have hsingle_entry : qubitEmbedMat s₀ Umat y x =
       if ∀ s : Fin N, s ≠ s₀ → y s = x s then Umat (y s₀) (x s₀) else 0 := by
-    rw [singleSiteOp_eq, tensorMat_apply,
+    rw [qubitEmbedMat_eq_piKronecker, piKronecker_apply,
       ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ s₀), Function.update_self]
     by_cases hoff : ∀ s : Fin N, s ≠ s₀ → y s = x s
     · rw [ite_eq_left hoff]
@@ -371,23 +386,23 @@ theorem reindexAncSys_placeCtrlAncSys {M N : ℕ} (a₀ : Fin M) (ctrlBit : Bool
 
 private theorem reindexAncSys_circuit_nil (M N : ℕ) :
     reindexAncSys (Circuit.matrix ([] : Circuit (M + N)) :
-      Matrix (Fin (M + N) → Bool) (Fin (M + N) → Bool) ℂ) = lcuSelectMatrix (fun _ ↦ 1) := by
+      Matrix (Fin (M + N) → Bool) (Fin (M + N) → Bool) ℂ) = lcuSelect (fun _ ↦ 1) := by
   rw [Circuit.matrix_nil, OneMemClass.coe_one]
   exact reindexAncSys_one M N
 
 private theorem reindexAncSys_circuit_cons {M N : ℕ} (g : PlacedGate (M + N))
     (gs : Circuit (M + N)) (Vg Vgs : (Fin M → Bool) → Matrix (Fin N → Bool) (Fin N → Bool) ℂ)
-    (hg : reindexAncSys g.matrix = lcuSelectMatrix Vg)
-    (hgs : reindexAncSys gs.matrix = lcuSelectMatrix Vgs) :
-    reindexAncSys (Circuit.matrix (g :: gs)) = lcuSelectMatrix (fun a ↦ Vgs a * Vg a) := by
-  rw [Circuit.matrix_cons, MulMemClass.coe_mul, reindexAncSys_mul, hgs, hg, lcuSelectMatrix_mul]
+    (hg : reindexAncSys g.matrix = lcuSelect Vg)
+    (hgs : reindexAncSys gs.matrix = lcuSelect Vgs) :
+    reindexAncSys (Circuit.matrix (g :: gs)) = lcuSelect (fun a ↦ Vgs a * Vg a) := by
+  rw [Circuit.matrix_cons, MulMemClass.coe_mul, reindexAncSys_mul, hgs, hg, lcuSelect_mul]
 
 private theorem reindexAncSys_circuit_append {M N : ℕ} (c₁ c₂ : Circuit (M + N))
     (V₁ V₂ : (Fin M → Bool) → Matrix (Fin N → Bool) (Fin N → Bool) ℂ)
-    (h₁ : reindexAncSys c₁.matrix = lcuSelectMatrix V₁)
-    (h₂ : reindexAncSys c₂.matrix = lcuSelectMatrix V₂) :
-    reindexAncSys (Circuit.matrix (c₁ ++ c₂)) = lcuSelectMatrix (fun a ↦ V₂ a * V₁ a) := by
-  rw [Circuit.matrix_append, MulMemClass.coe_mul, reindexAncSys_mul, h₂, h₁, lcuSelectMatrix_mul]
+    (h₁ : reindexAncSys c₁.matrix = lcuSelect V₁)
+    (h₂ : reindexAncSys c₂.matrix = lcuSelect V₂) :
+    reindexAncSys (Circuit.matrix (c₁ ++ c₂)) = lcuSelect (fun a ↦ V₂ a * V₁ a) := by
+  rw [Circuit.matrix_append, MulMemClass.coe_mul, reindexAncSys_mul, h₂, h₁, lcuSelect_mul]
 
 private theorem reindexAncSys_ctrlList {M N : ℕ} (a₀ : Fin M) (ctrlBit : Bool) (U : Gate 1)
     (Umat : Matrix Bool Bool ℂ)
@@ -395,8 +410,8 @@ private theorem reindexAncSys_ctrlList {M N : ℕ} (a₀ : Fin M) (ctrlBit : Boo
       Umat b c)
     (sites : List (Fin N)) :
     reindexAncSys (Circuit.matrix (sites.map fun s ↦ placeCtrlAncSys a₀ ctrlBit s U)) =
-      lcuSelectMatrix (fun a : Fin M → Bool ↦
-        if a a₀ = ctrlBit then (sites.reverse.map fun s ↦ singleSiteOp s Umat).prod else 1) := by
+      lcuSelect (fun a : Fin M → Bool ↦
+        if a a₀ = ctrlBit then (sites.reverse.map fun s ↦ qubitEmbedMat s Umat).prod else 1) := by
   induction sites with
   | nil =>
     simp only [List.map_nil, List.reverse_nil, List.prod_nil, ite_self]
@@ -413,8 +428,8 @@ private theorem reindexAncSys_ctrlList {M N : ℕ} (a₀ : Fin M) (ctrlBit : Boo
 
 /-! ### 2. Literal rank-2 `Select(U)` circuit (Tables 4, 6, 7) and mismatch proof -/
 
-/-- Literal rank-2 `Select(U)` circuit of Tables 4 and 6 (`\label{table:selectstep1}`,
-`main.tex:286–343`) on `4 + N` qubits for ordered active orbitals
+/-- Literal rank-2 `Select(U)` circuit of Tables 4 and 6
+(`main.tex:286–343`) on `4 + N` qubits for ordered active orbitals
 `l < k < j < i`:
 * Table 4: controlled JW `Z`-strings between `(l, k)` and `(j, i)`, controlled `Y_l X_k X_j X_i`
   on `q₁ = 1`, and anti-controlled `Z_k Z_j` on `q₁ = 0`.
@@ -438,7 +453,7 @@ noncomputable def paperSelectDoubleCircuit {N : ℕ} (l k j i : Fin N) : Circuit
    placeCtrlAncSys (M := 4) 1 true k Gate.pauliZ,
    placeCtrlAncSys (M := 4) 1 true j Gate.pauliZ]
 
-/-- Exact Pauli string entry in Table 7 (`\label{table:correspondingtable}`, `main.tex:345–361`)
+/-- Exact Pauli string entry in Table 7 (`main.tex:345–361`)
 for ancilla state `a : Fin 4 → Bool`. -/
 def table7PauliString {N : ℕ} (l k j i : Fin N) (a : Fin 4 → Bool) : Fin N → PauliLetter :=
   let cl := a 3
@@ -470,14 +485,14 @@ private theorem gatePauliY_apply_bool (b c : Bool) :
       pauliY b c :=
   gatePauliY_apply (fun _ ↦ b) (fun _ ↦ c)
 
-private theorem prod_map_singleSiteOp_nodup {N : ℕ} (ls : List (Fin N)) (M : Matrix Bool Bool ℂ)
+private theorem prod_map_qubitEmbedMat_nodup {N : ℕ} (ls : List (Fin N)) (M : Matrix Bool Bool ℂ)
     (hnd : ls.Nodup) :
-    (ls.map fun s ↦ singleSiteOp s M).prod = tensorMat (fun m ↦ if m ∈ ls then M else 1) := by
+    (ls.map fun s ↦ qubitEmbedMat s M).prod = piKronecker (fun m ↦ if m ∈ ls then M else 1) := by
   induction ls with
-  | nil => simp [tensorMat_one]
+  | nil => simp [piKronecker_one]
   | cons s ss ih =>
     rw [List.nodup_cons] at hnd
-    rw [List.map_cons, List.prod_cons, ih hnd.2, singleSiteOp_eq, tensorMat_mul]
+    rw [List.map_cons, List.prod_cons, ih hnd.2, qubitEmbedMat_eq_piKronecker, piKronecker_mul]
     congr 1; funext m
     by_cases hm : m = s
     · subst hm; simp [hnd.1]
@@ -497,7 +512,7 @@ theorem paperSelectDouble_table7_eval {N : ℕ} {l k j i : Fin N}
         (if a 2 then Complex.I else 1)
       else 1
     reindexAncSys (paperSelectDoubleCircuit l k j i).matrix =
-      lcuSelectMatrix (fun a : Fin 4 → Bool ↦
+      lcuSelect (fun a : Fin 4 → Bool ↦
         phase a • pauliStringMat (table7PauliString l k j i a)) := by
   intro phase
   unfold paperSelectDoubleCircuit
@@ -506,30 +521,30 @@ theorem paperSelectDouble_table7_eval {N : ℕ} {l k j i : Fin N}
   have hmid := reindexAncSys_ctrlList (M := 4) 0 true Gate.pauliZ Cslib.Quantum.pauliZ
     gatePauliZ_apply_bool midSites
   have hmid_mat : ∀ a : Fin 4 → Bool,
-      (if a 0 = true then (midSites.reverse.map fun s ↦ singleSiteOp s Cslib.Quantum.pauliZ).prod
+      (if a 0 = true then (midSites.reverse.map fun s ↦ qubitEmbedMat s Cslib.Quantum.pauliZ).prod
        else 1) =
-      tensorMat (fun m ↦ if a 0 && ((l < m && m < k) || (j < m && m < i)) then
+      piKronecker (fun m ↦ if a 0 && ((l < m && m < k) || (j < m && m < i)) then
         Cslib.Quantum.pauliZ else 1) := by
     intro a
     by_cases ha0 : a 0 = true
     · rw [ite_eq_left ha0]
       have hnodup : midSites.reverse.Nodup :=
         List.nodup_reverse.mpr ((List.nodup_finRange N).filter _)
-      rw [prod_map_singleSiteOp_nodup midSites.reverse Cslib.Quantum.pauliZ hnodup]
+      rw [prod_map_qubitEmbedMat_nodup midSites.reverse Cslib.Quantum.pauliZ hnodup]
       congr 1; funext m
       have hmem : m ∈ midSites.reverse ↔ ((l < m && m < k) || (j < m && m < i)) = true := by
         simp [midSites, List.mem_finRange]
       by_cases hcond : ((l < m && m < k) || (j < m && m < i)) = true
       · simp [ha0, hmem.mpr hcond, hcond]
       · simp [ha0, mt hmem.mp hcond, hcond]
-    · rw [ite_eq_right ha0, ← tensorMat_one]
+    · rw [ite_eq_right ha0, ← piKronecker_one]
       congr 1; funext m
       have ha0f : a 0 = false := by cases h : a 0 <;> simp_all
       simp [ha0f]
   have hmid' : reindexAncSys (Circuit.matrix (midSites.map fun m ↦
       placeCtrlAncSys (M := 4) 0 true m Gate.pauliZ)) =
-      lcuSelectMatrix (fun a : Fin 4 → Bool ↦
-        tensorMat (fun m ↦ if a 0 && ((l < m && m < k) || (j < m && m < i)) then
+      lcuSelect (fun a : Fin 4 → Bool ↦
+        piKronecker (fun m ↦ if a 0 && ((l < m && m < k) || (j < m && m < i)) then
           Cslib.Quantum.pauliZ else 1)) := by
     rw [hmid]; congr 1; funext a; exact hmid_mat a
   -- Compute the reindexed matrix of the 12-gate tail list explicitly first.
@@ -546,20 +561,20 @@ theorem paperSelectDouble_table7_eval {N : ℕ} {l k j i : Fin N}
        placeCtrlAncSys (M := 4) 2 true i Gate.pauliZ,
        placeCtrlAncSys (M := 4) 1 true k Gate.pauliZ,
        placeCtrlAncSys (M := 4) 1 true j Gate.pauliZ]) =
-      lcuSelectMatrix (fun a : Fin 4 → Bool ↦
+      lcuSelect (fun a : Fin 4 → Bool ↦
         (1 *
-         (if a 1 = true then singleSiteOp j Cslib.Quantum.pauliZ else 1) *
-         (if a 1 = true then singleSiteOp k Cslib.Quantum.pauliZ else 1) *
-         (if a 2 = true then singleSiteOp i Cslib.Quantum.pauliZ else 1) *
-         (if a 2 = true then singleSiteOp j Cslib.Quantum.pauliZ else 1) *
-         (if a 3 = true then singleSiteOp k Cslib.Quantum.pauliZ else 1) *
-         (if a 3 = true then singleSiteOp l Cslib.Quantum.pauliZ else 1) *
-         (if a 0 = false then singleSiteOp j Cslib.Quantum.pauliZ else 1) *
-         (if a 0 = false then singleSiteOp k Cslib.Quantum.pauliZ else 1) *
-         (if a 0 = true then singleSiteOp i Cslib.Quantum.pauliX else 1) *
-         (if a 0 = true then singleSiteOp j Cslib.Quantum.pauliX else 1) *
-         (if a 0 = true then singleSiteOp k Cslib.Quantum.pauliX else 1) *
-         (if a 0 = true then singleSiteOp l pauliY else 1))) := by
+         (if a 1 = true then qubitEmbedMat j Cslib.Quantum.pauliZ else 1) *
+         (if a 1 = true then qubitEmbedMat k Cslib.Quantum.pauliZ else 1) *
+         (if a 2 = true then qubitEmbedMat i Cslib.Quantum.pauliZ else 1) *
+         (if a 2 = true then qubitEmbedMat j Cslib.Quantum.pauliZ else 1) *
+         (if a 3 = true then qubitEmbedMat k Cslib.Quantum.pauliZ else 1) *
+         (if a 3 = true then qubitEmbedMat l Cslib.Quantum.pauliZ else 1) *
+         (if a 0 = false then qubitEmbedMat j Cslib.Quantum.pauliZ else 1) *
+         (if a 0 = false then qubitEmbedMat k Cslib.Quantum.pauliZ else 1) *
+         (if a 0 = true then qubitEmbedMat i Cslib.Quantum.pauliX else 1) *
+         (if a 0 = true then qubitEmbedMat j Cslib.Quantum.pauliX else 1) *
+         (if a 0 = true then qubitEmbedMat k Cslib.Quantum.pauliX else 1) *
+         (if a 0 = true then qubitEmbedMat l pauliY else 1))) := by
     refine reindexAncSys_circuit_cons _ _ _ _
       (reindexAncSys_placeCtrlAncSys 0 true l gatePauliY pauliY gatePauliY_apply_bool) ?_
     refine reindexAncSys_circuit_cons _ _ _ _
@@ -602,22 +617,22 @@ theorem paperSelectDouble_table7_eval {N : ℕ} {l k j i : Fin N}
   have hne_ki : k ≠ i := ne_of_lt (lt_trans hkj hji)
   have hne_ji : j ≠ i := ne_of_lt hji
   have hsite_cond (b : Bool) (s : Fin N) (M : Matrix Bool Bool ℂ) :
-      (if b = true then singleSiteOp s M else 1) =
-        tensorMat (fun m ↦ if m = s then (if b = true then M else 1) else 1) := by
+      (if b = true then qubitEmbedMat s M else 1) =
+        piKronecker (fun m ↦ if m = s then (if b = true then M else 1) else 1) := by
     cases b
-    · simp [tensorMat_one]
-    · simp only [↓reduceIte, singleSiteOp_eq]
+    · simp [piKronecker_one]
+    · simp only [↓reduceIte, qubitEmbedMat_eq_piKronecker]
       congr 1; funext m; by_cases h : m = s <;> simp [h]
   have hsite_cond_f (b : Bool) (s : Fin N) (M : Matrix Bool Bool ℂ) :
-      (if b = false then singleSiteOp s M else 1) =
-        tensorMat (fun m ↦ if m = s then (if b = false then M else 1) else 1) := by
+      (if b = false then qubitEmbedMat s M else 1) =
+        piKronecker (fun m ↦ if m = s then (if b = false then M else 1) else 1) := by
     cases b
-    · simp only [↓reduceIte, singleSiteOp_eq]
+    · simp only [↓reduceIte, qubitEmbedMat_eq_piKronecker]
       congr 1; funext m; by_cases h : m = s <;> simp [h]
-    · simp [tensorMat_one]
-  simp only [one_mul, hsite_cond, hsite_cond_f, tensorMat_mul, pauliStringMat_eq_tensorMat]
+    · simp [piKronecker_one]
+  simp only [one_mul, hsite_cond, hsite_cond_f, piKronecker_mul, pauliStringMat_eq_piKronecker]
   ext y x
-  simp only [tensorMat_apply, Matrix.smul_apply, smul_eq_mul]
+  simp only [piKronecker_apply, Matrix.smul_apply, smul_eq_mul]
   let S : Finset (Fin N) := {l, k, j, i}
   rw [← Finset.prod_mul_prod_compl S, ← Finset.prod_mul_prod_compl S, ← mul_assoc]
   congr 1
@@ -641,7 +656,7 @@ theorem paperSelectDouble_table7_eval {N : ℕ} {l k j i : Fin N}
       simp only [doubleFourSite_apply, hne_lk.symm, hne_lj.symm, hne_li.symm, hne_kj.symm,
         hne_ki.symm, hne_ji.symm, Bool.false_eq_true, Bool.true_eq_false, Bool.xor_false,
         Bool.xor_true, Bool.not_false, Bool.not_true, ↓reduceIte, one_mul, mul_one,
-        Cslib.Quantum.pauliZ_mul_self, pauliZ_mul_pauliX_eq, pauliZ_mul_pauliY,
+        Cslib.Quantum.pauliZ_mul_self, pauliZ_mul_pauliX_eq, pauliZ_mul_pauliY_eq,
         pauliLetterMat_I, pauliLetterMat_X, pauliLetterMat_Y, pauliLetterMat_Z,
         Matrix.smul_apply, smul_eq_mul, mul_assoc] <;> ring
   · refine Finset.prod_congr rfl fun m hm => ?_
@@ -656,7 +671,7 @@ theorem paperSelectDouble_table7_eval {N : ℕ} {l k j i : Fin N}
 /-- **Counterexample exhibiting the index and sign mismatches of literal Table 4 + 6 `Select`**
 (`main.tex:286–361, 236`): on `N = 4` (`l = 0, k = 1, j = 2, i = 3`), the literal circuit maps
 `|0000⟩` to `+IZZI ≠ IIII` (whereas `Prepare` places `1 + (cos θ - 1)/8` on `|0000⟩`) and maps
-`|1000⟩` to `+YXXX` (whereas Eq. (17) has `-YXXX`). -/
+`|1000⟩` to `+YXXX` (whereas Eq. (21) has `-YXXX`). -/
 theorem paperSelectDouble_mismatch_eq17 :
     let C := paperSelectDoubleCircuit (N := 4) 0 1 2 3
     let a0 : Fin 4 → Bool := ![false, false, false, false]
@@ -670,15 +685,15 @@ theorem paperSelectDouble_mismatch_eq17 :
   have h := paperSelectDouble_table7_eval (N := 4) (l := 0) (k := 1) (j := 2) (i := 3)
     (by decide) (by decide) (by decide)
   have h1 : reindexAncSys C.matrix (a0, x0) (a0, x0) = -1 := by
-    rw [h, lcuSelectMatrix_apply]
-    simp [a0, x0, table7PauliString, doubleFourSite_apply, pauliStringMat_eq_tensorMat,
-      tensorMat_apply, Fin.prod_univ_four]
+    rw [h, lcuSelect_apply]
+    simp [a0, x0, table7PauliString, doubleFourSite_apply, pauliStringMat_eq_piKronecker,
+      piKronecker_apply, Fin.prod_univ_four]
   have h2 : (1 : Matrix (Fin 4 → Bool) (Fin 4 → Bool) ℂ) x0 x0 = 1 := by simp
   have h3 : reindexAncSys C.matrix (a1, ![true, true, true, true])
       (a1, ![false, false, false, false]) = Complex.I := by
-    rw [h, lcuSelectMatrix_apply]
-    simp [a1, table7PauliString, doubleFourSite_apply, pauliStringMat_eq_tensorMat, tensorMat_apply,
-      Fin.prod_univ_four, pauliY_apply]
+    rw [h, lcuSelect_apply]
+    simp [a1, table7PauliString, doubleFourSite_apply, pauliStringMat_eq_piKronecker,
+      piKronecker_apply, Fin.prod_univ_four]
   refine ⟨h1, ?_, h3⟩
   rw [h1, h2]; norm_num
 
@@ -746,12 +761,76 @@ theorem rankNSelectUnitary_mem_unitaryGroup {N n : ℕ} (hn : 1 ≤ n) (active :
       Matrix.mem_unitaryGroup_iff.mp (pauliStringMat_mem_unitaryGroup _),
       rankNIZSign_mul_star, one_smul]
 
-/-- Stage 1 (sector-1 initialization) of `selectRankNCircuit`: controlled on ancilla `0 = true`,
-applies `(-1)^(n(n-1)/2) • (JW Z-string) • Y_{active 0} X_{active 1} ⋯ X_{active (2n-1)}`. -/
-noncomputable def selectRankNInit {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n) → Fin N) :
-    Circuit (2 * n + N) :=
+/-- Generalized signed Pauli unitary selected by ancilla state `a : Fin (2 * n) → Bool`
+for arbitrary occupied mask `isOcc` and fermionic reordering phase bit `phaseNeg`:
+* `a 0 = false` (`IZ` sector): `rankNIZSignGen isOcc (adjacentZDiff b) • P_IZ(adjacentZDiff b)`,
+* `a 0 = true` (`XY` sector):
+  `(if phaseNeg then -1 else 1) • rankNXYSignGen isOcc (xyMaskFromTransition b) • P_XY(...)`. -/
+noncomputable def rankNSelectUnitaryGen {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n) → Fin N)
+    (isOcc : Fin (2 * n) → Bool) (phaseNeg : Bool) (a : Fin (2 * n) → Bool) :
+    Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
+  let b := ancTransitionBits a
+  if a ⟨0, by omega⟩ then
+    ((if phaseNeg then (-1 : ℂ) else 1) * rankNXYSignGen isOcc (xyMaskFromTransition b)) •
+      pauliStringMat (rankNXYString active (xyMaskFromTransition b))
+  else
+    rankNIZSignGen isOcc (adjacentZDiff b) •
+      pauliStringMat (rankNIZString active (adjacentZDiff b))
+
+/-- `rankNSelectUnitaryGen` in the `XY` sector (`a 0 = true`). -/
+theorem rankNSelectUnitaryGen_of_head_true {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n) → Fin N)
+    (isOcc : Fin (2 * n) → Bool) (phaseNeg : Bool) {a : Fin (2 * n) → Bool}
+    (h0 : a ⟨0, by omega⟩ = true) :
+    rankNSelectUnitaryGen hn active isOcc phaseNeg a =
+      ((if phaseNeg then (-1 : ℂ) else 1) *
+        rankNXYSignGen isOcc (xyMaskFromTransition (ancTransitionBits a))) •
+        pauliStringMat (rankNXYString active (xyMaskFromTransition (ancTransitionBits a))) := by
+  simp [rankNSelectUnitaryGen, h0]
+
+/-- `rankNSelectUnitaryGen` in the `IZ` sector (`a 0 = false`). -/
+theorem rankNSelectUnitaryGen_of_head_false {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n) → Fin N)
+    (isOcc : Fin (2 * n) → Bool) (phaseNeg : Bool) {a : Fin (2 * n) → Bool}
+    (h0 : a ⟨0, by omega⟩ = false) :
+    rankNSelectUnitaryGen hn active isOcc phaseNeg a =
+      rankNIZSignGen isOcc (adjacentZDiff (ancTransitionBits a)) •
+        pauliStringMat (rankNIZString active (adjacentZDiff (ancTransitionBits a))) := by
+  simp [rankNSelectUnitaryGen, h0]
+
+/-- Every `rankNSelectUnitaryGen active isOcc phaseNeg a` is unitary. -/
+theorem rankNSelectUnitaryGen_mem_unitaryGroup {N n : ℕ} (hn : 1 ≤ n)
+    (active : Fin (2 * n) → Fin N) (isOcc : Fin (2 * n) → Bool) (phaseNeg : Bool)
+    (a : Fin (2 * n) → Bool) :
+    rankNSelectUnitaryGen hn active isOcc phaseNeg a ∈ Matrix.unitaryGroup (Fin N → Bool) ℂ := by
+  unfold rankNSelectUnitaryGen
+  by_cases h0 : a ⟨0, by omega⟩ = true
+  · rw [ite_eq_left h0]
+    have hph :
+        (if phaseNeg then (-1 : ℂ) else 1) * star (if phaseNeg then (-1 : ℂ) else 1) = 1 := by
+      cases phaseNeg <;> simp
+    have hmul : ((if phaseNeg then (-1 : ℂ) else 1) *
+        rankNXYSignGen isOcc (xyMaskFromTransition (ancTransitionBits a))) *
+        star ((if phaseNeg then (-1 : ℂ) else 1) *
+          rankNXYSignGen isOcc (xyMaskFromTransition (ancTransitionBits a))) = 1 := by
+      rw [star_mul']
+      calc _ = ((if phaseNeg then (-1 : ℂ) else 1) * star (if phaseNeg then (-1 : ℂ) else 1)) *
+              (rankNXYSignGen isOcc (xyMaskFromTransition (ancTransitionBits a)) *
+                star (rankNXYSignGen isOcc (xyMaskFromTransition (ancTransitionBits a)))) := by ring
+        _ = 1 * 1 := by rw [hph, rankNXYSignGen_mul_star]
+        _ = 1 := one_mul 1
+    rw [Matrix.mem_unitaryGroup_iff, star_eq_conjTranspose, conjTranspose_smul, smul_mul_assoc,
+      mul_smul_comm, smul_smul, ← star_eq_conjTranspose,
+      Matrix.mem_unitaryGroup_iff.mp (pauliStringMat_mem_unitaryGroup _), hmul, one_smul]
+  · rw [ite_eq_right h0, Matrix.mem_unitaryGroup_iff, star_eq_conjTranspose, conjTranspose_smul,
+      smul_mul_assoc, mul_smul_comm, smul_smul, ← star_eq_conjTranspose,
+      Matrix.mem_unitaryGroup_iff.mp (pauliStringMat_mem_unitaryGroup _),
+      rankNIZSignGen_mul_star, one_smul]
+
+/-- Stage 1 (sector-1 initialization) of `selectRankNCircuitGen`: controlled on ancilla `0 = true`,
+applies `(if xyFlip then -1 else 1) • (JW Z-string) • Y_{active 0} X_1 ⋯ X_{2n-1}`. -/
+noncomputable def selectRankNInitGen {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n) → Fin N)
+    (xyFlip : Bool) : Circuit (2 * n + N) :=
   let phaseGate : Circuit (2 * n + N) :=
-    if Odd (n * (n - 1) / 2) then [placeAncZ (M := 2 * n) (N := N) ⟨0, by omega⟩] else []
+    if xyFlip then [placeAncZ (M := 2 * n) (N := N) ⟨0, by omega⟩] else []
   let jwSites : List (Fin N) :=
     (List.finRange N).filter fun m ↦
       decide (∀ t : Fin (2 * n), active t ≠ m) && jwZStringMask active m
@@ -762,6 +841,12 @@ noncomputable def selectRankNInit {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * 
   [placeCtrlAncSys (M := 2 * n) ⟨0, by omega⟩ true (active ⟨0, by omega⟩) gatePauliY] ++
   (xSites.map fun s ↦ placeCtrlAncSys (M := 2 * n) ⟨0, by omega⟩ true s Gate.not)
 
+/-- Stage 1 (sector-1 initialization) of `selectRankNCircuit`: controlled on ancilla `0 = true`,
+applies `(-1)^(n(n-1)/2) • (JW Z-string) • Y_{active 0} X_{active 1} ⋯ X_{active (2n-1)}`. -/
+noncomputable def selectRankNInit {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n) → Fin N) :
+    Circuit (2 * n + N) :=
+  selectRankNInitGen hn active (decide (Odd (n * (n - 1) / 2)))
+
 /-- Stage 2 (`2n - 1` adjacent-pair CZ steps, `4n - 2` CZ gates total) of `selectRankNCircuit`. -/
 noncomputable def selectRankNSteps {N n : ℕ} (active : Fin (2 * n) → Fin N) :
     Circuit (2 * n + N) :=
@@ -770,7 +855,19 @@ noncomputable def selectRankNSteps {N n : ℕ} (active : Fin (2 * n) → Fin N) 
      placeCtrlAncSys (M := 2 * n) ⟨m.val + 1, by omega⟩ true
        (active ⟨m.val + 1, by omega⟩) Gate.pauliZ]).flatten
 
-/-- **Exact general rank-`n` signed `Select` circuit** on `2n + N` qubits (`n ≥ 1`):
+/-- Stage 3 (single-qubit ancilla `Z`-boundary parity layer) for arbitrary occupied mask `isOcc`:
+places a single-qubit `Z` gate on ancilla transition wire `m + 1` whenever
+`isOcc m ≠ isOcc (m + 1)` (`0` extra CNOTs; collapses to the single wire `n` for Hartree–Fock
+ordering). -/
+noncomputable def selectRankNParityZ {N n : ℕ} (hn : 1 ≤ n) (isOcc : Fin (2 * n) → Bool) :
+    Circuit (2 * n + N) :=
+  (List.ofFn fun m : Fin (2 * n - 1) ↦
+    if isOcc ⟨m.val, by omega⟩ != isOcc ⟨m.val + 1, by omega⟩ then
+      [placeAncZ (M := 2 * n) (N := N) ⟨m.val + 1, by omega⟩]
+    else []).flatten
+
+/-- **Exact general rank-`n` signed `Select` circuit** on `2n + N` qubits (`n ≥ 1`) for
+**Hartree–Fock ordered** orbitals (`n` occupied below `n` virtual):
 1. `selectRankNInit`: sector-1 initialization (`Y_0 X_1 ⋯ X_{2n-1}` + JW `Z`-strings + phase),
 2. `selectRankNSteps`: `2n - 1` adjacent-pair CZ steps (`4n - 2` CZ gates),
 3. One single-qubit `Z` gate on bridge ancilla wire `n` (`b_{n-1}`, 0 extra CNOTs!). -/
@@ -779,6 +876,30 @@ noncomputable def selectRankNCircuit {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2
   selectRankNInit hn active ++
   selectRankNSteps active ++
   [placeAncZ (M := 2 * n) (N := N) ⟨n, by omega⟩]
+
+/-- **Exact general rank-`n` signed `Select` circuit** on `2n + N` qubits (`n ≥ 1`) for
+**arbitrary disjoint occupied/virtual orbital tuples**:
+1. `selectRankNInitGen`: sector-1 initialization with phase bit `phaseNeg ^^ !isOcc 0`,
+2. `selectRankNSteps`: `2n - 1` adjacent-pair CZ steps (`4n - 2` CZ gates),
+3. `selectRankNParityZ`: `≤ 2n - 1` single-qubit ancilla `Z` gates at `isOcc` boundaries (`0`
+   extra CNOTs). -/
+noncomputable def selectRankNCircuitGen {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n) → Fin N)
+    (isOcc : Fin (2 * n) → Bool) (phaseNeg : Bool) : Circuit (2 * n + N) :=
+  selectRankNInitGen hn active (phaseNeg ^^ !isOcc ⟨0, by omega⟩) ++
+  selectRankNSteps active ++
+  selectRankNParityZ hn isOcc
+
+/-- Decomposition of `selectRankNInitGen` into its phase, JW-`Z`, `Y`, and `X` gate lists. -/
+theorem selectRankNInitGen_eq_append {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n) → Fin N)
+    (xyFlip : Bool) :
+    selectRankNInitGen hn active xyFlip =
+      (if xyFlip then [placeAncZ (M := 2 * n) (N := N) ⟨0, by omega⟩] else []) ++
+      (((List.finRange N).filter fun m ↦
+          decide (∀ t : Fin (2 * n), active t ≠ m) && jwZStringMask active m).map fun m ↦
+        placeCtrlAncSys (M := 2 * n) ⟨0, by omega⟩ true m Gate.pauliZ) ++
+      [placeCtrlAncSys (M := 2 * n) ⟨0, by omega⟩ true (active ⟨0, by omega⟩) gatePauliY] ++
+      ((List.ofFn fun j : Fin (2 * n - 1) ↦ active ⟨j.val + 1, by omega⟩).map fun s ↦
+        placeCtrlAncSys (M := 2 * n) ⟨0, by omega⟩ true s Gate.not) := by rfl
 
 /-- Decomposition of `selectRankNInit` into its phase, JW-`Z`, `Y`, and `X` gate lists. -/
 theorem selectRankNInit_eq_append {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n) → Fin N) :
@@ -789,7 +910,8 @@ theorem selectRankNInit_eq_append {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * 
         placeCtrlAncSys (M := 2 * n) ⟨0, by omega⟩ true m Gate.pauliZ) ++
       [placeCtrlAncSys (M := 2 * n) ⟨0, by omega⟩ true (active ⟨0, by omega⟩) gatePauliY] ++
       ((List.ofFn fun j : Fin (2 * n - 1) ↦ active ⟨j.val + 1, by omega⟩).map fun s ↦
-        placeCtrlAncSys (M := 2 * n) ⟨0, by omega⟩ true s Gate.not) := by rfl
+        placeCtrlAncSys (M := 2 * n) ⟨0, by omega⟩ true s Gate.not) := by
+  simp [selectRankNInit, selectRankNInitGen_eq_append]
 
 /-- Flattened list form of `selectRankNSteps`. -/
 theorem selectRankNSteps_eq_flatten {N n : ℕ} (active : Fin (2 * n) → Fin N) :
@@ -800,6 +922,14 @@ theorem selectRankNSteps_eq_flatten {N n : ℕ} (active : Fin (2 * n) → Fin N)
          placeCtrlAncSys (M := 2 * n) ⟨m.val + 1, by omega⟩ true
            (active ⟨m.val + 1, by omega⟩) Gate.pauliZ]).flatten := by rfl
 
+/-- Flattened list form of `selectRankNParityZ`. -/
+theorem selectRankNParityZ_eq_flatten {N n : ℕ} (hn : 1 ≤ n) (isOcc : Fin (2 * n) → Bool) :
+    selectRankNParityZ (N := N) hn isOcc =
+      (List.ofFn fun m : Fin (2 * n - 1) ↦
+        if isOcc ⟨m.val, by omega⟩ != isOcc ⟨m.val + 1, by omega⟩ then
+          [placeAncZ (M := 2 * n) (N := N) ⟨m.val + 1, by omega⟩]
+        else []).flatten := by rfl
+
 /-- Three-stage decomposition of `selectRankNCircuit`. -/
 theorem selectRankNCircuit_eq_append {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n) → Fin N) :
     selectRankNCircuit hn active =
@@ -807,40 +937,46 @@ theorem selectRankNCircuit_eq_append {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2
       selectRankNSteps active ++
       [placeAncZ (M := 2 * n) (N := N) ⟨n, by omega⟩] := by rfl
 
-private theorem reindexAncSys_selectRankNInit {N n : ℕ} (hn : 1 ≤ n)
-    (active : Fin (2 * n) → Fin N) (hact : StrictMono active) :
-    reindexAncSys (selectRankNInit hn active).matrix =
-      lcuSelectMatrix (fun a : Fin (2 * n) → Bool ↦
+/-- Three-stage decomposition of `selectRankNCircuitGen`. -/
+theorem selectRankNCircuitGen_eq_append {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n) → Fin N)
+    (isOcc : Fin (2 * n) → Bool) (phaseNeg : Bool) :
+    selectRankNCircuitGen hn active isOcc phaseNeg =
+      selectRankNInitGen hn active (phaseNeg ^^ !isOcc ⟨0, by omega⟩) ++
+      selectRankNSteps active ++
+      selectRankNParityZ hn isOcc := by rfl
+
+private theorem reindexAncSys_selectRankNInitGen {N n : ℕ} (hn : 1 ≤ n)
+    (active : Fin (2 * n) → Fin N) (hact : StrictMono active) (xyFlip : Bool) :
+    reindexAncSys (selectRankNInitGen hn active xyFlip).matrix =
+      lcuSelect (fun a : Fin (2 * n) → Bool ↦
         if a ⟨0, by omega⟩ then
-          ((-1 : ℂ) ^ (n * (n - 1) / 2)) •
+          (if xyFlip then (-1 : ℂ) else 1) •
             pauliStringMat (rankNXYString active (fun k ↦ decide (k.val = 0)))
         else 1) := by
-  unfold selectRankNInit
+  unfold selectRankNInitGen
   set jwSites : List (Fin N) :=
     (List.finRange N).filter fun m ↦
       decide (∀ t : Fin (2 * n), active t ≠ m) && jwZStringMask active m
   set xSites : List (Fin N) :=
     List.ofFn fun j : Fin (2 * n - 1) ↦ active ⟨j.val + 1, by omega⟩
   have hphase : reindexAncSys (Circuit.matrix
-      (if Odd (n * (n - 1) / 2) then [placeAncZ (M := 2 * n) (N := N) ⟨0, by omega⟩] else [])) =
-      lcuSelectMatrix (fun a : Fin (2 * n) → Bool ↦
-        (if a ⟨0, by omega⟩ then (-1 : ℂ) ^ (n * (n - 1) / 2) else 1) •
+      (if xyFlip then [placeAncZ (M := 2 * n) (N := N) ⟨0, by omega⟩] else [])) =
+      lcuSelect (fun a : Fin (2 * n) → Bool ↦
+        (if a ⟨0, by omega⟩ then (if xyFlip then (-1 : ℂ) else 1) else 1) •
           (1 : Matrix (Fin N → Bool) (Fin N → Bool) ℂ)) := by
-    by_cases ho : Odd (n * (n - 1) / 2)
-    · rw [ite_eq_left ho]
+    cases xyFlip
+    · simp only [Bool.false_eq_true, ↓reduceIte, ite_self, one_smul]
+      rw [reindexAncSys_circuit_nil]
+    · simp only [↓reduceIte]
       rw [reindexAncSys_circuit_cons _ _ _ _ (reindexAncSys_placeAncZ _)
         (reindexAncSys_circuit_nil _ _)]
-      congr 1; funext a
-      rw [one_mul, ho.neg_one_pow]
-    · rw [ite_eq_right ho, reindexAncSys_circuit_nil]
-      congr 1; funext a
-      rw [(Nat.not_odd_iff_even.mp ho).neg_one_pow, ite_self, one_smul]
+      congr 1; funext a; rw [one_mul]
   have hjw := reindexAncSys_ctrlList (M := 2 * n) ⟨0, by omega⟩ true Gate.pauliZ
     Cslib.Quantum.pauliZ gatePauliZ_apply_bool jwSites
   have hy : reindexAncSys (Circuit.matrix
       [placeCtrlAncSys (M := 2 * n) ⟨0, by omega⟩ true (active ⟨0, by omega⟩) gatePauliY]) =
-      lcuSelectMatrix (fun a : Fin (2 * n) → Bool ↦
-        if a ⟨0, by omega⟩ = true then singleSiteOp (active ⟨0, by omega⟩) pauliY else 1) := by
+      lcuSelect (fun a : Fin (2 * n) → Bool ↦
+        if a ⟨0, by omega⟩ = true then qubitEmbedMat (active ⟨0, by omega⟩) pauliY else 1) := by
     rw [reindexAncSys_circuit_cons _ _ _ _
       (reindexAncSys_placeCtrlAncSys _ _ _ _ _ gatePauliY_apply_bool)
       (reindexAncSys_circuit_nil _ _)]
@@ -860,8 +996,8 @@ private theorem reindexAncSys_selectRankNInit {N n : ℕ} (hn : 1 ≤ n)
     have hnd_x : xSites.reverse.Nodup :=
       List.nodup_reverse.mpr (List.nodup_ofFn.mpr fun j₁ j₂ h => Fin.ext (by
         have := Fin.ext_iff.mp (hact.injective h); simp at this; omega))
-    rw [prod_map_singleSiteOp_nodup _ _ hnd_jw, prod_map_singleSiteOp_nodup _ _ hnd_x,
-      singleSiteOp_eq, tensorMat_mul, tensorMat_mul, pauliStringMat_eq_tensorMat]
+    rw [prod_map_qubitEmbedMat_nodup _ _ hnd_jw, prod_map_qubitEmbedMat_nodup _ _ hnd_x,
+      qubitEmbedMat_eq_piKronecker, piKronecker_mul, piKronecker_mul, pauliStringMat_eq_piKronecker]
     congr 1; funext m
     by_cases hex : ∃ t : Fin (2 * n), active t = m
     · obtain ⟨t₀, ht₀⟩ := hex
@@ -900,10 +1036,28 @@ private theorem reindexAncSys_selectRankNInit {N n : ℕ} (hn : 1 ≤ n)
       · simp [hnot_x, hmne, mt hmem_jw.mp hmask, hmask]
   · simp [ha0]
 
+private theorem reindexAncSys_selectRankNInit {N n : ℕ} (hn : 1 ≤ n)
+    (active : Fin (2 * n) → Fin N) (hact : StrictMono active) :
+    reindexAncSys (selectRankNInit hn active).matrix =
+      lcuSelect (fun a : Fin (2 * n) → Bool ↦
+        if a ⟨0, by omega⟩ then
+          ((-1 : ℂ) ^ (n * (n - 1) / 2)) •
+            pauliStringMat (rankNXYString active (fun k ↦ decide (k.val = 0)))
+        else 1) := by
+  rw [selectRankNInit, reindexAncSys_selectRankNInitGen hn active hact]
+  congr 1; funext a
+  by_cases ha0 : a ⟨0, by omega⟩ = true
+  · rw [ite_eq_left ha0, ite_eq_left ha0]
+    congr 1
+    rcases Nat.even_or_odd (n * (n - 1) / 2) with hev | ho
+    · simp [Nat.not_odd_iff_even.mpr hev, hev.neg_one_pow]
+    · simp [ho, ho.neg_one_pow]
+  · simp [ha0]
+
 private theorem reindexAncSys_selectRankNSteps {N n : ℕ} (active : Fin (2 * n) → Fin N)
     (hact : StrictMono active) :
     reindexAncSys (selectRankNSteps active).matrix =
-      lcuSelectMatrix (fun a : Fin (2 * n) → Bool ↦
+      lcuSelect (fun a : Fin (2 * n) → Bool ↦
         pauliStringMat (rankNIZString active (adjacentZDiff (ancTransitionBits a)))) := by
   have haux : ∀ (d : ℕ) (hd : d ≤ 2 * n - 1),
       reindexAncSys (Circuit.matrix ((List.ofFn fun m : Fin d ↦
@@ -911,7 +1065,7 @@ private theorem reindexAncSys_selectRankNSteps {N n : ℕ} (active : Fin (2 * n)
            Gate.pauliZ,
          placeCtrlAncSys (M := 2 * n) ⟨m.val + 1, by omega⟩ true (active ⟨m.val + 1, by omega⟩)
            Gate.pauliZ]).flatten)) =
-      lcuSelectMatrix (fun a : Fin (2 * n) → Bool ↦
+      lcuSelect (fun a : Fin (2 * n) → Bool ↦
         pauliStringMat (rankNIZString active (fun k : Fin (2 * n) ↦
           (if h1 : 0 < k.val ∧ k.val - 1 < d then a ⟨k.val, by omega⟩ else false) ^^
           (if h2 : k.val < d then a ⟨k.val + 1, by omega⟩ else false)))) := by
@@ -922,7 +1076,7 @@ private theorem reindexAncSys_selectRankNSteps {N n : ℕ} (active : Fin (2 * n)
       simp only [List.ofFn_zero, List.flatten_nil]
       rw [reindexAncSys_circuit_nil]
       congr 1; funext a
-      rw [pauliStringMat_eq_tensorMat, ← tensorMat_one]
+      rw [pauliStringMat_eq_piKronecker, ← piKronecker_one]
       congr 1; funext m
       by_cases hex : ∃ t : Fin (2 * n), active t = m
       · obtain ⟨t₀, rfl⟩ := hex
@@ -952,9 +1106,9 @@ private theorem reindexAncSys_selectRankNSteps {N n : ℕ} (active : Fin (2 * n)
       have hstep2 : reindexAncSys (Circuit.matrix
           [placeCtrlAncSys (M := 2 * n) ⟨d + 1, by omega⟩ true (active ⟨d + 1, by omega⟩)
              Gate.pauliZ]) =
-          lcuSelectMatrix (fun a : Fin (2 * n) → Bool ↦
+          lcuSelect (fun a : Fin (2 * n) → Bool ↦
             if a ⟨d + 1, by omega⟩ = true then
-              singleSiteOp (active ⟨d + 1, by omega⟩) Cslib.Quantum.pauliZ else 1) := by
+              qubitEmbedMat (active ⟨d + 1, by omega⟩) Cslib.Quantum.pauliZ else 1) := by
         rw [reindexAncSys_circuit_cons _ _ _ _
           (reindexAncSys_placeCtrlAncSys _ _ _ _ _ gatePauliZ_apply_bool)
           (reindexAncSys_circuit_nil _ _)]
@@ -963,24 +1117,24 @@ private theorem reindexAncSys_selectRankNSteps {N n : ℕ} (active : Fin (2 * n)
           [placeCtrlAncSys (M := 2 * n) ⟨d + 1, by omega⟩ true (active ⟨d, by omega⟩) Gate.pauliZ,
            placeCtrlAncSys (M := 2 * n) ⟨d + 1, by omega⟩ true (active ⟨d + 1, by omega⟩)
              Gate.pauliZ]) =
-          lcuSelectMatrix (fun a : Fin (2 * n) → Bool ↦
+          lcuSelect (fun a : Fin (2 * n) → Bool ↦
             (if a ⟨d + 1, by omega⟩ = true then
-              singleSiteOp (active ⟨d + 1, by omega⟩) Cslib.Quantum.pauliZ else 1) *
+              qubitEmbedMat (active ⟨d + 1, by omega⟩) Cslib.Quantum.pauliZ else 1) *
             (if a ⟨d + 1, by omega⟩ = true then
-              singleSiteOp (active ⟨d, by omega⟩) Cslib.Quantum.pauliZ else 1)) :=
+              qubitEmbedMat (active ⟨d, by omega⟩) Cslib.Quantum.pauliZ else 1)) :=
         reindexAncSys_circuit_cons _ _ _ _
           (reindexAncSys_placeCtrlAncSys _ _ _ _ _ gatePauliZ_apply_bool) hstep2
       rw [hsplit, reindexAncSys_circuit_append _ _ _ _ (ih (by omega)) hstep]
       congr 1; funext a
       have hcond_site (b : Bool) (s : Fin N) :
-          (if b then singleSiteOp s Cslib.Quantum.pauliZ else 1) =
-            tensorMat (fun m ↦ if m = s then (if b then Cslib.Quantum.pauliZ else 1) else 1) := by
+          (if b then qubitEmbedMat s Cslib.Quantum.pauliZ else 1) =
+            piKronecker (fun m ↦ if m = s then (if b then Cslib.Quantum.pauliZ else 1) else 1) := by
         cases b
-        · simp [tensorMat_one]
-        · simp only [↓reduceIte, singleSiteOp_eq]
+        · simp [piKronecker_one]
+        · simp only [↓reduceIte, qubitEmbedMat_eq_piKronecker]
           congr 1; funext m; by_cases h : m = s <;> simp [h]
-      rw [hcond_site, hcond_site, pauliStringMat_eq_tensorMat, pauliStringMat_eq_tensorMat,
-        tensorMat_mul, tensorMat_mul]
+      rw [hcond_site, hcond_site, pauliStringMat_eq_piKronecker, pauliStringMat_eq_piKronecker,
+        piKronecker_mul, piKronecker_mul]
       congr 1; funext m
       by_cases hex : ∃ t : Fin (2 * n), active t = m
       · obtain ⟨t₀, rfl⟩ := hex
@@ -1046,24 +1200,83 @@ private theorem reindexAncSys_selectRankNSteps {N n : ℕ} (active : Fin (2 * n)
   · have h1' : ¬(0 < k.val ∧ k.val - 1 < 2 * n - 1) := by omega
     rw [dite_eq_right h1', dite_eq_right h2, dite_eq_right h1]
 
-private theorem complex_I_pow_even_div {k : ℕ} (hk : Even k) :
-    Complex.I ^ k = (-1 : ℂ) ^ (k / 2) := by
-  obtain ⟨m, rfl⟩ := hk
-  have hdiv : (m + m) / 2 = m := by omega
-  rw [hdiv, ← two_mul, pow_mul, Complex.I_sq]
+private theorem reindexAncSys_selectRankNParityZ {N n : ℕ} (hn : 1 ≤ n)
+    (isOcc : Fin (2 * n) → Bool) :
+    reindexAncSys (selectRankNParityZ (N := N) hn isOcc).matrix =
+      lcuSelect (fun a : Fin (2 * n) → Bool ↦
+        (∏ m : Fin (2 * n - 1),
+          if (isOcc ⟨m.val, by omega⟩ != isOcc ⟨m.val + 1, by omega⟩) &&
+              ancTransitionBits a m then (-1 : ℂ) else 1) •
+          (1 : Matrix (Fin N → Bool) (Fin N → Bool) ℂ)) := by
+  have haux : ∀ (d : ℕ) (hd : d ≤ 2 * n - 1),
+      reindexAncSys (Circuit.matrix ((List.ofFn fun m : Fin d ↦
+        if isOcc ⟨m.val, by omega⟩ != isOcc ⟨m.val + 1, by omega⟩ then
+          [placeAncZ (M := 2 * n) (N := N) ⟨m.val + 1, by omega⟩]
+        else []).flatten)) =
+      lcuSelect (fun a : Fin (2 * n) → Bool ↦
+        (∏ m : Fin d,
+          if (isOcc ⟨m.val, by omega⟩ != isOcc ⟨m.val + 1, by omega⟩) &&
+              a ⟨m.val + 1, by omega⟩ then (-1 : ℂ) else 1) •
+          (1 : Matrix (Fin N → Bool) (Fin N → Bool) ℂ)) := by
+    intro d
+    induction d with
+    | zero =>
+      intro _
+      simp only [List.ofFn_zero, List.flatten_nil, Fin.prod_univ_zero, one_smul]
+      exact reindexAncSys_circuit_nil _ _
+    | succ d ih =>
+      intro hd
+      have hsplit : (List.ofFn fun m : Fin (d + 1) ↦
+          if isOcc ⟨m.val, by omega⟩ != isOcc ⟨m.val + 1, by omega⟩ then
+            [placeAncZ (M := 2 * n) (N := N) ⟨m.val + 1, by omega⟩]
+          else []).flatten =
+          (List.ofFn fun m : Fin d ↦
+            if isOcc ⟨m.val, by omega⟩ != isOcc ⟨m.val + 1, by omega⟩ then
+              [placeAncZ (M := 2 * n) (N := N) ⟨m.val + 1, by omega⟩]
+            else []).flatten ++
+          (if isOcc ⟨d, by omega⟩ != isOcc ⟨d + 1, by omega⟩ then
+            [placeAncZ (M := 2 * n) (N := N) ⟨d + 1, by omega⟩]
+          else []) := by
+        rw [List.ofFn_succ', List.concat_eq_append, List.flatten_append, List.flatten_cons,
+          List.flatten_nil, List.append_nil]
+        rfl
+      have hlast : reindexAncSys (Circuit.matrix
+          (if isOcc ⟨d, by omega⟩ != isOcc ⟨d + 1, by omega⟩ then
+            [placeAncZ (M := 2 * n) (N := N) ⟨d + 1, by omega⟩]
+          else [])) =
+          lcuSelect (fun a : Fin (2 * n) → Bool ↦
+            (if (isOcc ⟨d, by omega⟩ != isOcc ⟨d + 1, by omega⟩) &&
+                a ⟨d + 1, by omega⟩ then (-1 : ℂ) else 1) •
+              (1 : Matrix (Fin N → Bool) (Fin N → Bool) ℂ)) := by
+        by_cases hdiff : (isOcc ⟨d, by omega⟩ != isOcc ⟨d + 1, by omega⟩) = true
+        · rw [ite_eq_left hdiff]
+          rw [reindexAncSys_circuit_cons _ _ _ _ (reindexAncSys_placeAncZ _)
+            (reindexAncSys_circuit_nil _ _)]
+          congr 1; funext a; simp [hdiff]
+        · rw [ite_eq_right hdiff, reindexAncSys_circuit_nil]
+          congr 1; funext a
+          have hf : (isOcc ⟨d, by omega⟩ != isOcc ⟨d + 1, by omega⟩) = false :=
+            Bool.eq_false_iff.mpr hdiff
+          simp [hf]
+      rw [hsplit, reindexAncSys_circuit_append _ _ _ _ (ih (by omega)) hlast]
+      congr 1; funext a
+      rw [smul_mul_assoc, mul_smul_comm, smul_smul, one_mul, Fin.prod_univ_castSucc, mul_comm]
+      rfl
+  rw [selectRankNParityZ_eq_flatten, haux (2 * n - 1) le_rfl]
+  rfl
 
-/-- **Exact signed rank-`n` `Select` circuit theorem**: for every rank `n ≥ 1` and strictly
-increasing active orbitals `active : Fin (2 * n) → Fin N`, `selectRankNCircuit hn active` realizes
-`lcuSelectMatrix (rankNSelectUnitary hn active)` with all `2^(2n)` signs matching
-`jwRankN_uccFactor_eq_sum`. -/
+/-- **Exact signed rank-`n` `Select` circuit theorem** (Hartree–Fock ordered orbitals): for every
+rank `n ≥ 1` and strictly increasing active orbitals `active : Fin (2 * n) → Fin N`,
+`selectRankNCircuit hn active` realizes `lcuSelect (rankNSelectUnitary hn active)` with all
+`2^(2n)` signs matching `jwRankN_uccFactor_eq_sum`. -/
 theorem selectRankNCircuit_matrix_eq_lcuSelect {N n : ℕ} (hn : 1 ≤ n)
     (active : Fin (2 * n) → Fin N) (hact : StrictMono active) :
     reindexAncSys (selectRankNCircuit hn active).matrix =
-      lcuSelectMatrix (rankNSelectUnitary hn active) := by
+      lcuSelect (rankNSelectUnitary hn active) := by
   unfold selectRankNCircuit
   have hbridge : reindexAncSys (Circuit.matrix
       [placeAncZ (M := 2 * n) (N := N) ⟨n, by omega⟩]) =
-      lcuSelectMatrix (fun a : Fin (2 * n) → Bool ↦
+      lcuSelect (fun a : Fin (2 * n) → Bool ↦
         (if a ⟨n, by omega⟩ then (-1 : ℂ) else 1) •
           (1 : Matrix (Fin N → Bool) (Fin N → Bool) ℂ)) := by
     rw [reindexAncSys_circuit_cons _ _ _ _ (reindexAncSys_placeAncZ _)
@@ -1085,114 +1298,11 @@ theorem selectRankNCircuit_matrix_eq_lcuSelect {N n : ℕ} (hn : 1 ≤ n)
   · rw [ite_eq_left ha0, ite_eq_left ha0]
     simp only [smul_mul_assoc, mul_smul_comm, one_mul, smul_smul]
     set y := xyMaskFromTransition b
-    have herase0 : Finset.univ.erase (⟨0, by omega⟩ : Fin (2 * n)) =
-        Finset.univ.filter (fun k : Fin (2 * n) ↦ 0 < k.val) := by
-      ext k
-      simp only [Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, and_true, true_and]
-      constructor
-      · intro h
-        exact Nat.pos_of_ne_zero fun hv => h (Fin.ext hv)
-      · intro h heq
-        exact Nat.ne_of_gt h (by simpa using congrArg Fin.val heq)
     have hZ_mul_XY :
         pauliStringMat (rankNIZString active c) *
           pauliStringMat (rankNXYString active (fun k ↦ decide (k.val = 0))) =
-        ((-1 : ℂ) ^ ((boolWeight y - 1) / 2)) • pauliStringMat (rankNXYString active y) := by
-      have hev_c : Even (boolWeight c) := adjacentZDiff_even b
-      have hprod_phase :
-          pauliStringMat (rankNIZString active c) *
-            pauliStringMat (rankNXYString active (fun k ↦ decide (k.val = 0))) =
-          ((if c ⟨0, by omega⟩ then -Complex.I else 1) *
-            ∏ k ∈ Finset.univ.filter (fun k : Fin (2 * n) ↦ 0 < k.val),
-              if c k then Complex.I else 1) •
-            pauliStringMat (rankNXYString active y) := by
-        simp only [pauliStringMat_eq_tensorMat, tensorMat_mul]
-        ext row col
-        simp only [tensorMat_apply, Matrix.smul_apply, smul_eq_mul]
-        let S : Finset (Fin N) := Finset.univ.image active
-        rw [← Finset.prod_mul_prod_compl S, ← Finset.prod_mul_prod_compl S, ← mul_assoc]
-        congr 1
-        · rw [Finset.prod_image (fun u _ v _ huv => hact.injective huv),
-            Finset.prod_image (fun u _ v _ huv => hact.injective huv)]
-          have hpt (t : Fin (2 * n)) :
-              (pauliLetterMat (rankNIZString active c (active t)) *
-                pauliLetterMat (rankNXYString active (fun k ↦ decide (k.val = 0)) (active t)))
-                  (row (active t)) (col (active t)) =
-              (if t.val = 0 then (if c ⟨0, by omega⟩ then -Complex.I else 1)
-               else if c t then Complex.I else 1) *
-                pauliLetterMat (rankNXYString active y (active t))
-                  (row (active t)) (col (active t)) := by
-            rw [rankNIZString_apply_active hact, rankNXYString_apply_active hact,
-              rankNXYString_apply_active hact]
-            by_cases ht0 : t.val = 0
-            · have ht_eq : t = ⟨0, by omega⟩ := Fin.ext ht0
-              have hct0 : c t = c ⟨0, by omega⟩ := congrArg c ht_eq
-              have hyt0 : y t = !c ⟨0, by omega⟩ := by
-                rw [ht_eq]
-                simp only [y, xyMaskFromTransition_apply, ↓reduceIte]
-                rfl
-              simp only [ht0, ↓reduceIte, decide_true, hct0, hyt0]
-              cases hc0 : c ⟨0, by omega⟩
-              · simp
-              · simp [pauliZ_mul_pauliY]
-            · simp only [ht0, ↓reduceIte, decide_false, y, xyMaskFromTransition]
-              change _ = _ * pauliLetterMat (if c t = true then .Y else .X) _ _
-              cases hct : c t
-              · simp
-              · simp [pauliZ_mul_pauliX_eq]
-          rw [Finset.prod_congr rfl fun t _ => hpt t, Finset.prod_mul_distrib]
-          congr 1
-          rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ (⟨0, by omega⟩ : Fin (2 * n)))]
-          simp only [↓reduceIte, herase0]
-          congr 1
-          refine Finset.prod_congr rfl fun k hk => ?_
-          have hpos : k.val ≠ 0 := Nat.ne_of_gt (Finset.mem_filter.mp hk).2
-          rw [ite_eq_right hpos]
-        · refine Finset.prod_congr rfl fun m hm => ?_
-          have hnot : ∀ t : Fin (2 * n), active t ≠ m := fun t ht =>
-            Finset.mem_compl.mp hm (ht ▸ Finset.mem_image_of_mem active (Finset.mem_univ t))
-          rw [rankNIZString_apply_inactive _ hnot, rankNXYString_apply_inactive _ hnot,
-            rankNXYString_apply_inactive _ hnot, pauliLetterMat_I, one_mul]
-      rw [hprod_phase]
-      congr 1
-      set wTail := (Finset.univ.filter fun k : Fin (2 * n) ↦ 0 < k.val ∧ c k = true).card
-      have hprod_tail : (∏ k ∈ Finset.univ.filter (fun k : Fin (2 * n) ↦ 0 < k.val),
-          if c k then Complex.I else 1) = Complex.I ^ wTail := by
-        rw [← Finset.prod_filter, Finset.prod_const, Finset.filter_filter]
-      have hwc : boolWeight c = (if c ⟨0, by omega⟩ = true then 1 else 0) + wTail := by
-        rw [boolWeight_eq, Finset.card_filter,
-          ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ (⟨0, by omega⟩ : Fin (2 * n))),
-          herase0, ← Finset.card_filter, Finset.filter_filter]
-      have hwy : boolWeight y = (if c ⟨0, by omega⟩ = true then 0 else 1) + wTail := by
-        rw [boolWeight_eq, Finset.card_filter,
-          ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ (⟨0, by omega⟩ : Fin (2 * n))),
-          herase0]
-        have h0 : (if y ⟨0, by omega⟩ = true then 1 else 0) =
-            if c ⟨0, by omega⟩ = true then 0 else 1 := by
-          change (if (!c ⟨0, by omega⟩) = true then 1 else 0) = _
-          cases c ⟨0, by omega⟩ <;> rfl
-        rw [h0]; congr 1
-        have hsum_eq : (∑ k ∈ Finset.univ.filter (fun k : Fin (2 * n) ↦ 0 < k.val),
-            if y k = true then 1 else 0) =
-            ∑ k ∈ Finset.univ.filter (fun k : Fin (2 * n) ↦ 0 < k.val),
-              if c k = true then 1 else 0 := by
-          refine Finset.sum_congr rfl fun k hk => ?_
-          have hne : k.val ≠ 0 := Nat.ne_of_gt (Finset.mem_filter.mp hk).2
-          simp only [y, xyMaskFromTransition, hne, ↓reduceIte]; rfl
-        rw [hsum_eq, ← Finset.card_filter, Finset.filter_filter]
-      rw [hprod_tail]
-      cases hc0 : c ⟨0, by omega⟩
-      · simp only [hc0, Bool.false_eq_true, ↓reduceIte, zero_add, one_mul] at hwc hwy ⊢
-        have hev_t : Even wTail := by rwa [hwc] at hev_c
-        have hdiv : (1 + wTail - 1) / 2 = wTail / 2 := by omega
-        rw [hwy, hdiv, complex_I_pow_even_div hev_t]
-      · simp only [hc0, ↓reduceIte, zero_add] at hwc hwy ⊢
-        have hodd_t : Odd wTail := by
-          rw [hwc, add_comm, Nat.even_add_one, Nat.not_even_iff_odd] at hev_c; exact hev_c
-        obtain ⟨m, hm⟩ := hodd_t
-        have hdiv : (2 * m + 1 - 1) / 2 = m := by omega
-        rw [hwy, hm, hdiv, pow_succ, pow_mul, Complex.I_sq]
-        linear_combination -((-1 : ℂ) ^ m) * Complex.I_sq
+        ((-1 : ℂ) ^ ((boolWeight y - 1) / 2)) • pauliStringMat (rankNXYString active y) :=
+      pauliStringMat_iz_mul_xy_head0 hn active hact b
     rw [hZ_mul_XY, smul_smul, rankNXYSign_eq_pow]
     congr 1
     have hvir_eq : (fun r : Fin n ↦ y ⟨n + r.val, by omega⟩) =
@@ -1223,5 +1333,54 @@ theorem selectRankNCircuit_matrix_eq_lcuSelect {N n : ℕ} (hn : 1 ≤ n)
       change (if true = true then (-1 : ℂ) else 1) =
         (-1 : ℂ) ^ boolWeight (fun r : Fin n ↦ c ⟨r.val, by omega⟩)
       rw [hodd.neg_one_pow]; simp
+
+/-- **Exact signed rank-`n` `Select` circuit theorem for arbitrary disjoint orbitals**: for every
+rank `n ≥ 1`, strictly increasing active orbitals `active : Fin (2 * n) → Fin N`, arbitrary
+occupied indicator `isOcc : Fin (2 * n) → Bool`, and arbitrary fermionic phase bit `phaseNeg`,
+`selectRankNCircuitGen hn active isOcc phaseNeg` realizes
+`lcuSelect (rankNSelectUnitaryGen hn active isOcc phaseNeg)` with all `2^(2n)` signs
+matching `jwRankN_uccFactor_eq_sum_of_disjoint`. -/
+theorem selectRankNCircuitGen_matrix_eq_lcuSelect {N n : ℕ} (hn : 1 ≤ n)
+    (active : Fin (2 * n) → Fin N) (hact : StrictMono active)
+    (isOcc : Fin (2 * n) → Bool) (phaseNeg : Bool) :
+    reindexAncSys (selectRankNCircuitGen hn active isOcc phaseNeg).matrix =
+      lcuSelect (rankNSelectUnitaryGen hn active isOcc phaseNeg) := by
+  unfold selectRankNCircuitGen
+  rw [reindexAncSys_circuit_append _ _ _ _
+    (reindexAncSys_circuit_append _ _ _ _
+      (reindexAncSys_selectRankNInitGen hn active hact (phaseNeg ^^ !isOcc ⟨0, by omega⟩))
+      (reindexAncSys_selectRankNSteps active hact))
+    (reindexAncSys_selectRankNParityZ hn isOcc)]
+  congr 1; funext a
+  set b := ancTransitionBits a
+  have hz : (∏ m : Fin (2 * n - 1),
+      if (isOcc ⟨m.val, by omega⟩ != isOcc ⟨m.val + 1, by omega⟩) && b m then
+        (-1 : ℂ) else 1) = rankNIZSignGen isOcc (adjacentZDiff b) :=
+    (rankNIZSignGen_adjacentZDiff hn isOcc b).symm
+  unfold rankNSelectUnitaryGen
+  by_cases ha0 : a ⟨0, by omega⟩ = true
+  · rw [ite_eq_left ha0, ite_eq_left ha0]
+    simp only [smul_mul_assoc, mul_smul_comm, one_mul, smul_smul]
+    set y := xyMaskFromTransition b
+    have hZ_mul_XY :
+        pauliStringMat (rankNIZString active (adjacentZDiff b)) *
+          pauliStringMat (rankNXYString active (fun k ↦ decide (k.val = 0))) =
+        ((-1 : ℂ) ^ ((boolWeight y - 1) / 2)) • pauliStringMat (rankNXYString active y) :=
+      pauliStringMat_iz_mul_xy_head0 hn active hact b
+    have hxy_sign :
+        rankNXYSignGen isOcc y =
+          (if !isOcc ⟨0, by omega⟩ then (-1 : ℂ) else 1) *
+          (-1 : ℂ) ^ ((boolWeight y - 1) / 2) *
+          rankNIZSignGen isOcc (adjacentZDiff b) :=
+      rankNXYSignGen_flip0 hn isOcc b
+    rw [hZ_mul_XY, smul_smul, hz, hxy_sign]
+    congr 1
+    have hxor : (if (phaseNeg ^^ !isOcc ⟨0, by omega⟩) = true then (-1 : ℂ) else 1) =
+        (if phaseNeg = true then (-1 : ℂ) else 1) *
+        (if (!isOcc ⟨0, by omega⟩) = true then (-1 : ℂ) else 1) := by
+      cases phaseNeg <;> cases isOcc ⟨0, by omega⟩ <;> simp
+    rw [hxor]
+    ring
+  · rw [ite_eq_right ha0, ite_eq_right ha0, mul_one, smul_mul_assoc, one_mul, hz]
 
 end Papers.arxiv_2302_08679

@@ -1,10 +1,12 @@
-# The $D^{(2)}_{3}$ Spin Chain and Its Finite-Size Spectrum (`arXiv:2307.11511v1`)
+# The $D^{(2)}_{3}$ Spin Chain and Its Finite-Size Spectrum (`arXiv:2307.11511v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical definitions, algebraic identities, integrability and symmetry proofs, Bethe ansatz identities, thermodynamic root-density equations, and finite-size scaling relations of:
 
 > Holger Frahm, Sascha Gehrmann, Rafael I. Nepomechie, Ana L. Retore,
 > *The $D^{(2)}_{3}$ spin chain and its finite-size spectrum*,
-> `arXiv:2307.11511v1`, JHEP 2023(11) 095, `DOI: 10.1007/JHEP11(2023)095`.
+> `arXiv:2307.11511v2`, JHEP 2023(11) 095, `DOI: 10.1007/JHEP11(2023)095`.
 
 All declarations in `Papers/arxiv_2307_11511/` live in `namespace Papers.arxiv_2307_11511` and are proved strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms. Companion paper-independent hyperbolic Fourier and contour-integration prerequisites are hosted in `PaperLib.Analysis.SpecialFunctions.HyperbolicFourier` (likewise under standard Lean axioms).
 
@@ -13,14 +15,14 @@ All declarations in `Papers/arxiv_2307_11511/` live in `namespace Papers.arxiv_2
 - **Title**: *The $D^{(2)}_{3}$ spin chain and its finite-size spectrum*
 - **Author(s)**: Holger Frahm, Sascha Gehrmann, Rafael I. Nepomechie, Ana L. Retore
 - **Copyright**: Copyright © 2023 Holger Frahm, Sascha Gehrmann, Rafael I. Nepomechie, Ana L. Retore (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.11511 (`arXiv:2307.11511v1`); DOI: https://doi.org/10.1007/JHEP11(2023)095; JHEP 2023(11) 095
+- **Source**: https://arxiv.org/abs/2307.11511 (`arXiv:2307.11511v2`); DOI: https://doi.org/10.1007/JHEP11(2023)095; JHEP 2023(11) 095
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Empirical Boundaries
 
-Every exact algebraic, analytic, and spectral theorem in `arXiv:2307.11511v1` is formalized and proved under standard Lean axioms:
+Every exact algebraic, analytic, and spectral theorem in `arXiv:2307.11511v2` is formalized and proved under standard Lean axioms:
 
 1. **R-matrix & Yang–Baxter equation (§2.1, Appendix A)**: 6-state trigonometric $D^{(2)}_3$ R-matrix, Yang–Baxter equation, $U(1)$, $PT$, $Z_2$, $W(u)$, crossing, unitarity, regularity, $V$-property, quasi-periodicity, and large-$u$ asymptotics.
 2. **Twisted transfer matrix & integrability (§2.2, Appendix A.1–A.3)**: Construction on `Fin L → Fin 6` bridged to `TauCeti.QuantumSpin.inclusion` and `Matrix.partialTraceLeft`, RTT relation, mutual commutativity `[t(u), t(v)] = 0` for all `u, v : ℂ`, symmetries ($U(1)$, crossing, $i\pi$-periodicity, $Z_2$, $W(0)$, $CPT$), regularity at `u = 0`, and large-$u$ scaling limit.
@@ -46,12 +48,12 @@ Every exact algebraic, analytic, and spectral theorem in `arXiv:2307.11511v1` is
 | [RootDensity.lean](Papers/arxiv_2307_11511/RootDensity.lean) | Kernels `\chi`, `\psi`, `countingFunX`, root density `\rho^x`, $L^1 \cap L^2$ linear integral equation and uniqueness, dressed energy, Fermi velocity, ground-state energy density |
 | [ScalingSpectrum.lean](Papers/arxiv_2307_11511/ScalingSpectrum.lean) | Effective scaling dimensions/central charge, twisted compact boson identification, logarithmic corrections, RG limits, critical twists, singular roots, discrete-state continuation and `\eqref{true_C}` counterexample |
 
-Three verified mathematical discrepancies in `arXiv:2307.11511v1`, together with compiling counterexamples and repaired statements, are documented in [Formalization Notes](#formalization-notes).
+Three verified mathematical discrepancies in `arXiv:2307.11511v2`, together with compiling counterexamples and repaired statements, are documented in [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes
 
 Formalizing Holger Frahm, Sascha Gehrmann, Rafael I. Nepomechie, and Ana L. Retore,
-*The $D^{(2)}_{3}$ spin chain and its finite-size spectrum* (`arXiv:2307.11511v1`), identified three
+*The $D^{(2)}_{3}$ spin chain and its finite-size spectrum* (`arXiv:2307.11511v2`), identified three
 exact statement discrepancies in the compiled source (`Paper.tex`).
 Each discrepancy is refuted by a compiling counterexample under all standing paper assumptions and
 replaced by the repaired theorem in Lean 4 under standard Lean axioms.

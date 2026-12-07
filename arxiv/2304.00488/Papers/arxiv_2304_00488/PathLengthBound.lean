@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott Pesme, Nicolas Flammarion,
-   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v1),
+   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v2),
    https://arxiv.org/abs/2304.00488. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Uniform Path-Length Bounds via the Real-Analytic Kurdyka–Łojasiewicz Inequality
 
 This module establishes Proposition 5 (`app:prop:bounded_path_length`) from Scott Pesme and
-Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks* (`arXiv:2304.00488v1`)
+Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks* (`arXiv:2304.00488v2`)
 under standard Lean axioms:
 
 1. **Uniform weight bounds (`norm_dlnFlow_sq_le`, `norm_dlnFlow_le`)**: for

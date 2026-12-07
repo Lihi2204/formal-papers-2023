@@ -22,7 +22,7 @@ import Mathlib.Analysis.ODE.Gronwall
 Local Lipschitzness on closed balls, deterministic Grönwall and $P_{\mathrm{prior}}^{-1}$-weighted
 Lyapunov bounds, global forward ODE existence and uniqueness, and continuous/measurable flow maps
 for the homotopy and deterministic second-order interacting particle systems (IPSs) of Diksha
-Bhandari, Jakiw Pidstrigach, and Sebastian Reich (`arXiv:2309.04742v1`), under standard Lean axioms.
+Bhandari, Jakiw Pidstrigach, and Sebastian Reich (`arXiv:2309.04742v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,10 +40,10 @@ Bhandari, Jakiw Pidstrigach, and Sebastian Reich (`arXiv:2309.04742v1`), under s
 
 ## Source correspondence
 
-- `journal.tex` (`arXiv:2309.04742v1`): Section 3.2 (lines 569–572),
-  Section C.1 (`\label{prop:ips_existence}` part 1, lines 1521–1554), Section C.2
-  (`\label{sec:apriori_moment_bound}`, lines 651–656, 1558–1585), and Section C.3
-  (`\label{prop:convergence_estimators}` Items 6–7, lines 1907–1949).
+- `journal.tex` (`arXiv:2309.04742v2`): Section 3.2 (Proposition 2, lines 569–572),
+  Appendix C.1 (Proposition 5 `prop:ips_existence` part 1, lines 1521–1554), Appendix C.2
+  (Proposition 3 `sec:apriori_moment_bound`, lines 651–656, 1558–1585), and Appendix C.3
+  (Proposition 6 `prop:convergence_estimators` Items 6–7, lines 1907–1949).
 
 ## Formalization notes
 

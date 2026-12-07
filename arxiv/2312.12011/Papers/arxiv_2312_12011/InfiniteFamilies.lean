@@ -20,7 +20,7 @@ Formalization of the prime-power infinite families of Ramanujan-type congruences
 $8$ for $\overline{OPT}(n)$ and modulo $4$ for $\overline{OPT}_{2k + 1}(n)$ from
 Manjil P. Saikia, Abhishek Sarma, and James A. Sellers,
 *Arithmetic properties modulo powers of $2$ for overpartition $k$-tuples with odd parts*
-(`arXiv:2312.12011v1`, `main.tex`, Sections 2, 5, and 7).
+(`arXiv:2312.12011v2`, `main.tex`, Sections 2, 5, and 7).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Manjil P. Saikia, Abhishek Sarma, and James A. Sellers,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.12011v1`):
+Corresponds to `main.tex` (`arXiv:2312.12011v2`):
 - Section 2 (`lines 238–250` and `lines 353–359`):
   - `\label{thm:4}` part 1 (`\label{thminf4}`, `lines 240–243`):
     `Papers.arxiv_2312_12011.oddOverpartitionTripleCount_prime_inffam_mod_four`.

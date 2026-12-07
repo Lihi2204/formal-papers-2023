@@ -15,32 +15,32 @@ public import Papers.arxiv_2311_05248.CutPosterior
 /-!
 # Running Example: Setup, Modules, and Directed Module Graphs
 
-This module formalizes the Section 4 (`\label{section_parameterization_example}`,
-`main.tex:251-286`) graphical setup and Parameters 1–2 (`example_1.png`, `example_1.1.png`,
-`example_1.2.png`) of Tianjin Li, *A General Space of Belief Updates for Model Misspecification in
-Bayesian Networks* (`arXiv:2311.05248v1`). Parameter 3 decisions, equations `(3)`–`(4)`, and a
-separating Boolean CPT witness are formalized in `Papers.«arxiv-2311.05248».ToyPosteriors`.
+This module formalizes the Section 4 (`main.tex:251-286`) graphical setup and Parameters 1–2
+(`example_1.png`, `example_1.1.png`, `example_1.2.png`) of Tianjin Li, *A General Space of Belief
+Updates for Model Misspecification in Bayesian Networks* (`arXiv:2311.05248v1`). Parameter 3
+decisions, Equations `(6)`–`(7)`, and a separating Boolean CPT witness are formalized in
+`Papers.arxiv_2311_05248.ToyPosteriors`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».toyDigraphFig1`, `Papers.«arxiv-2311.05248».toyDigraphPanelB`:
+- `Papers.arxiv_2311_05248.toyDigraphFig1`, `Papers.arxiv_2311_05248.toyDigraphPanelB`:
   the 8-edge DAG depicted in Figure 1 / Figure 1.1A and the 7-edge DAG (omitting `ϕ → X`) matching
-  the Red module box in Figure 1.1B and equations `(3)`–`(4)` (`main.tex:294-295`).
-- `Papers.«arxiv-2311.05248».toyPartition`, `Papers.«arxiv-2311.05248».toyDirectedModuleGraph`,
-  `Papers.«arxiv-2311.05248».toyOrdering`: Parameters 1 and 2 (`main.tex:262-285`).
-- `Papers.«arxiv-2311.05248».card_decisionSet_toyDigraphFig1`,
-  `Papers.«arxiv-2311.05248».card_decisionSet_toyDigraphPanelB`,
-  `Papers.«arxiv-2311.05248».toyRed_disjoint_uniqueParams`: decision-set counts (`9` vs `3`) and
+  the Red module box in Figure 1.1B and Equations `(6)`–`(7)` (`main.tex:294-295`).
+- `Papers.arxiv_2311_05248.toyPartition`, `Papers.arxiv_2311_05248.toyDirectedModuleGraph`,
+  `Papers.arxiv_2311_05248.toyOrdering`: Parameters 1 and 2 (`main.tex:262-285`).
+- `Papers.arxiv_2311_05248.card_decisionSet_toyDigraphFig1`,
+  `Papers.arxiv_2311_05248.card_decisionSet_toyDigraphPanelB`,
+  `Papers.arxiv_2311_05248.toyRed_disjoint_uniqueParams`: decision-set counts (`9` vs `3`) and
   absence of unique-module parameters in the Red module of `toyDigraphPanelB`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2311.05248v1`):
-  - Figure 1 (`\label{example_1}`, `main.tex:253-258`): `toyDigraphFig1`
-  - Section 4.1 & Figure 2 (`\label{example_1.1}`, `main.tex:262-274`): `toyPartition`,
+  - Figure 1 (`main.tex:253-258`): `toyDigraphFig1`
+  - Section 4.1 & Figure 2 (`main.tex:262-274`): `toyPartition`,
     `moduleVertices_toyDigraphPanelB_red`, `moduleVertices_toyDigraphPanelB_green`,
     `moduleVertices_toyDigraphPanelB_blue`
-  - Section 4.2 & Figure 3 (`\label{example_1.2}`, `main.tex:275-286`):
+  - Section 4.2 & Figure 3 (`main.tex:275-286`):
     `toyDirectedModuleGraph`, `toyOrdering`, `isDirectedModuleGraph_toyDirectedModuleGraph`,
     `isTopologicalOrdering_toyOrdering`
 
@@ -49,7 +49,7 @@ separating Boolean CPT witness are formalized in `Papers.«arxiv-2311.05248».To
 Figures 1 (`example_1.png`) and 2 (`example_1.1.png`) draw the edge `ϕ → X`, under which Definition
 1 puts `ϕ ∈ M_Red` and `ϕ ∈ \underline{\Theta}` (giving `9` decision sets, proved in
 `card_decisionSet_toyDigraphFig1`), whereas the Red outline in `example_1.1.png` Panel B
-(`{W, θ, X}`) and equations `(3)`–`(4)` omit `ϕ → X` so only `θ` is shared (`toyDigraphPanelB`,
+(`{W, θ, X}`) and Equations `(6)`–`(7)` omit `ϕ → X` so only `θ` is shared (`toyDigraphPanelB`,
 giving `3` decision sets).
 -/
 
@@ -412,7 +412,7 @@ end LiteralFigure1Graph
 section PanelBGraphAndParameters
 
 /-- The 7-edge Bayesian network DAG (omitting `ϕ → X`) matching the module boxes of
-`example_1.1.png` Panel B and equations `(3)`–`(4)` (`main.tex:294-295`). -/
+`example_1.1.png` Panel B and Equations `(6)`–`(7)` (`main.tex:294-295`). -/
 def toyDigraphPanelB : Digraph (Fin 7) where
   Adj u v := (u, v) ∈ ({(0, 1), (1, 2), (2, 3), (2, 4), (2, 5), (3, 5), (3, 6)} :
     Finset (Fin 7 × Fin 7))

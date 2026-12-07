@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdelkader El Makouri, Abdallah Slaoui,
    Rachid Ahl Laamara, "Monitored non-adiabatic and coherent-controlled quantum unital Otto heat
-   engines: First four cumulants", arXiv:2305.10285 (v1), https://arxiv.org/abs/2305.10285v1, DOI:
+   engines: First four cumulants", arXiv:2305.10285 (v2), https://arxiv.org/abs/2305.10285v2, DOI:
    https://doi.org/10.1103/PhysRevE.108.044114. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Higher Cumulants, Adiabatic Scaling, and Non-Adiabatic Ratio Violations
 
-Formalizes Section II.I of El Makouri, Slaoui, and Ahl Laamara (`arXiv:2305.10285v1`):
+Formalizes Section II.I of El Makouri, Slaoui, and Ahl Laamara (`arXiv:2305.10285v2`):
 1. Closed-form raw moments (`moment2W`, `moment3W`, `moment4W`) and third/fourth cumulants
    (`cum3QM`, `cum4QM`, `cum3W`, `cum4W`) matching `ProbabilityTheory.cumulant` on `pathMeasure`.
 2. Quasistatic/adiabatic limit (`δ = ζ = 0`): `κ_n(W) = (1 - ν₁ / ν₂)^n κ_n(Q_M)` for all `n`

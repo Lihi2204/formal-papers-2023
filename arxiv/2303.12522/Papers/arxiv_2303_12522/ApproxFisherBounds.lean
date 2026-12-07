@@ -40,7 +40,7 @@ along any `IsApproxSolution1D`.
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.2, proof of Theorem 4.3 (`\label{twosz}`, `\label{minin1}`): Sobolev Fisher-energy
+  * Section 4.2, proof of Theorem 4.3, Eq. (24): Sobolev Fisher-energy
     Gronwall estimate for half-Galerkin approximations.
 
 -/
@@ -329,30 +329,31 @@ theorem sobolev_fisher_diss_rhs_bound {a b : ℝ} (hab : a < b) (μ : ℝ) {E₀
     linarith [hibp_bound, hyoung1, hterm1_le, hKS_young, hIw_diss, hcfhs_scale]
   exact hcomb
 
-/-- **`n`-independent uniform exponential Fisher-energy bound for half-Galerkin approximations:**
+/-- **`(T, n)`-independent uniform exponential Fisher-energy bound for half-Galerkin
+approximations:**
 For fixed regular positive initial data `(u₀, v₀, θ₀)`, there exist constants `C₁, C₂ ≥ 0`
-independent of the Galerkin order `n` and the trajectory `(c, θ_n, θ_nt)` such that every
-`IsApproxSolution1D` satisfies on `[0, T]`:
+independent of `T > 0`, the Galerkin order `n`, and the trajectory `(c, θ_n, θ_nt)` such that
+every `IsApproxSolution1D` on `[0, T]` satisfies:
 `fisherFun hab (θ_n t) + ‖u_{n,tx}(t)‖_{L²}² + ‖u_{n,xx}(t)‖_{L²}² ≤ C₁ exp (C₂ t)`. -/
-theorem approx_fisher_uniform_bound {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
+theorem approx_fisher_uniform_bound_global {a b μ : ℝ} (hab : a < b)
     {u₀ : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}
     {v₀ : W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
     {θ₀ : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
     (hdata : IsInitialDataRegular1D a b hab u₀ θ₀) :
     ∃ C₁ ≥ 0, ∃ C₂ ≥ 0,
-      ∀ {n : ℕ} {c : ℝ → Fin n → ℝ}
-        {θ_n : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
-        {θ_nt : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b))},
-        IsApproxSolution1D a b T μ hab n u₀ v₀ θ₀ c θ_n θ_nt →
-        ∀ t ∈ Icc 0 T,
-          fisherFun hab (θ_n t) +
-            ‖W1p.gradient
-              (intervalSineGalerkinW1p0 hab (fun k ↦ deriv (fun s ↦ c s k) t) :
-                W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)‖ ^ 2 +
-            ‖Wkp.iteratedGradient 1 (intervalSineGalerkinWkpTwo hab (c t))‖ ^ 2 ≤
-          C₁ * Real.exp (C₂ * t) := by
+      ∀ {T : ℝ}, 0 < T →
+        ∀ {n : ℕ} {c : ℝ → Fin n → ℝ}
+          {θ_n : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+          {θ_nt : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b))},
+          IsApproxSolution1D a b T μ hab n u₀ v₀ θ₀ c θ_n θ_nt →
+          ∀ t ∈ Icc 0 T,
+            fisherFun hab (θ_n t) +
+              ‖W1p.gradient
+                (intervalSineGalerkinW1p0 hab (fun k ↦ deriv (fun s ↦ c s k) t) :
+                  W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)‖ ^ 2 +
+              ‖Wkp.iteratedGradient 1 (intervalSineGalerkinWkpTwo hab (c t))‖ ^ 2 ≤
+            C₁ * Real.exp (C₂ * t) := by
   have := isFiniteMeasure_Ioo_fb a b
-  have := isFiniteMeasure_Ioo_fb 0 T
   rcases hdata with ⟨hu₀, θ_tilde, hθ_tilde_pos, hθ_tilde_le⟩
   let E₀_total : ℝ :=
     (1 / 2 : ℝ) * ‖v₀‖ ^ 2 + (1 / 2 : ℝ) * ‖Wkp.firstOrder 1 u₀‖ ^ 2 +
@@ -368,7 +369,8 @@ theorem approx_fisher_uniform_bound {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
     (1 / θ_tilde) * ‖W1p.gradient θ₀‖ ^ 2 + ‖v₀‖ ^ 2 + ‖Wkp.iteratedGradient 1 u₀‖ ^ 2
   let C₂ : ℝ := (52 * μ ^ 2 * Real.sqrt (2 * E₀_total)) ^ 2 * ((13 / 8 : ℝ) * E₀_total + 1) / 4
   refine ⟨C₁, by positivity, C₂, by positivity, ?_⟩
-  intro n c θ_n θ_nt happrox
+  intro T hT n c θ_n θ_nt happrox
+  have := isFiniteMeasure_Ioo_fb 0 T
   obtain ⟨θ_hat, hθ_hat_pos, hpos⟩ :=
     approx_positivity_of_isApproxSolution1D hab hT ⟨hu₀, θ_tilde, hθ_tilde_pos, hθ_tilde_le⟩ happrox
   obtain ⟨f, hf_cont, hf_mem, hheat, hf_ae⟩ :=
@@ -750,5 +752,31 @@ theorem approx_fisher_uniform_bound {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
   rw [gronwallBound_ε0, sub_zero] at hgt
   rw [add_assoc]
   exact (hFg t ht).trans hgt
+
+/-- **`n`-independent uniform exponential Fisher-energy bound for half-Galerkin approximations:**
+For fixed regular positive initial data `(u₀, v₀, θ₀)`, there exist constants `C₁, C₂ ≥ 0`
+independent of the Galerkin order `n` and the trajectory `(c, θ_n, θ_nt)` such that every
+`IsApproxSolution1D` satisfies on `[0, T]`:
+`fisherFun hab (θ_n t) + ‖u_{n,tx}(t)‖_{L²}² + ‖u_{n,xx}(t)‖_{L²}² ≤ C₁ exp (C₂ t)`. -/
+theorem approx_fisher_uniform_bound {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
+    {u₀ : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}
+    {v₀ : W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    {θ₀ : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    (hdata : IsInitialDataRegular1D a b hab u₀ θ₀) :
+    ∃ C₁ ≥ 0, ∃ C₂ ≥ 0,
+      ∀ {n : ℕ} {c : ℝ → Fin n → ℝ}
+        {θ_n : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+        {θ_nt : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b))},
+        IsApproxSolution1D a b T μ hab n u₀ v₀ θ₀ c θ_n θ_nt →
+        ∀ t ∈ Icc 0 T,
+          fisherFun hab (θ_n t) +
+            ‖W1p.gradient
+              (intervalSineGalerkinW1p0 hab (fun k ↦ deriv (fun s ↦ c s k) t) :
+                W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)‖ ^ 2 +
+            ‖Wkp.iteratedGradient 1 (intervalSineGalerkinWkpTwo hab (c t))‖ ^ 2 ≤
+          C₁ * Real.exp (C₂ * t) := by
+  obtain ⟨C₁, hC₁, C₂, hC₂, hbd⟩ :=
+    approx_fisher_uniform_bound_global (v₀ := v₀) (μ := μ) hab hdata
+  exact ⟨C₁, hC₁, C₂, hC₂, hbd hT⟩
 
 end Papers.arxiv_2303_12522

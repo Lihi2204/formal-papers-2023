@@ -15,7 +15,6 @@ public import PaperLib.Analysis.Matrix.SpectralFunction
 public import PaperLib.Optimization.FirstOrder.SemismoothChainRule
 public import Papers.arxiv_2308_08852.Duality
 
-import PaperLib.Analysis.PDE.SumHessian.SymmetricMatrixDeriv
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -124,13 +123,55 @@ theorem phiMinus_def (γ : ℝ) (X : SymMatrix p) : phiMinus γ X = symOfIsSymm
 theorem exists_orth_antitone_eigendecomp (X : SymMatrix p) :
     ∃ (P : Matrix (Fin p) (Fin p) ℝ) (d : Fin p → ℝ), P * Pᵀ = 1 ∧ Pᵀ * P = 1 ∧ Antitone d ∧
       (X : Matrix (Fin p) (Fin p) ℝ) = P * Matrix.diagonal d * Pᵀ := by
-  obtain ⟨Q, d, hQ1, hQ2, hant, hdiag⟩ :=
-    PaperLib.PDE.exists_orth_diagonal_antitone (selfAdjoint.isHermitian_coe X)
-  refine ⟨Qᵀ, d, by simpa using hQ2, by simpa using hQ1, hant, ?_⟩
-  calc (X : Matrix (Fin p) (Fin p) ℝ)
-      = (Qᵀ * Q) * (X : Matrix (Fin p) (Fin p) ℝ) * (Qᵀ * Q) := by simp [hQ2]
-    _ = Qᵀ * (Q * (X : Matrix (Fin p) (Fin p) ℝ) * Qᵀ) * Q := by simp [Matrix.mul_assoc]
-    _ = Qᵀ * Matrix.diagonal d * (Qᵀ)ᵀ := by simp [hdiag]
+  have hX : (X : Matrix (Fin p) (Fin p) ℝ).IsHermitian := selfAdjoint.isHermitian_coe X
+  let ψ : Fin p ≃ Fin (Fintype.card (Fin p)) := finCongr (Fintype.card_fin p).symm
+  let φ : Fin (Fintype.card (Fin p)) ≃ Fin p := Fintype.equivOfCardEq (Fintype.card_fin _)
+  let e : Equiv.Perm (Fin p) := ψ.trans φ
+  let d : Fin p → ℝ := fun i ↦ hX.eigenvalues₀ (ψ i)
+  let Q : Matrix (Fin p) (Fin p) ℝ := (hX.eigenvectorUnitary : Matrix (Fin p) (Fin p) ℝ)
+  let S : Matrix (Fin p) (Fin p) ℝ := Matrix.of fun i k ↦ if e k = i then 1 else 0
+  have hd : Antitone d := fun i j hij ↦ hX.eigenvalues₀_antitone (by simpa [ψ] using hij)
+  have hde (i : Fin p) : d (e.symm i) = hX.eigenvalues i := by
+    simp only [d, e, Equiv.symm_trans_apply, Equiv.apply_symm_apply, Matrix.IsHermitian.eigenvalues]
+    rfl
+  have hQ1 : Q * Qᵀ = 1 := by
+    simpa [Q, Matrix.star_eq_conjTranspose] using
+      Matrix.mem_unitaryGroup_iff.mp hX.eigenvectorUnitary.2
+  have hQ2 : Qᵀ * Q = 1 := by
+    simpa [Q, Matrix.star_eq_conjTranspose] using
+      Matrix.mem_unitaryGroup_iff'.mp hX.eigenvectorUnitary.2
+  have hS1 : S * Sᵀ = 1 := by
+    ext i j
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, S, Matrix.of_apply,
+      Matrix.one_apply, mul_ite, mul_one, mul_zero]
+    rw [Finset.sum_eq_single (e.symm i) (fun k _ hk ↦ by
+      simp [show e k ≠ i from fun h ↦ hk (e.eq_symm_apply.mpr h)]) (by simp)]
+    simp
+  have hS2 : Sᵀ * S = 1 := by
+    ext i j
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, S, Matrix.of_apply,
+      Matrix.one_apply, mul_ite, mul_one, mul_zero]
+    rw [Finset.sum_eq_single (e i) (fun k _ hk ↦ by simp [hk.symm]) (by simp)]
+    simp [e.injective.eq_iff, eq_comm]
+  have hSd : S * Matrix.diagonal d * Sᵀ = Matrix.diagonal hX.eigenvalues := by
+    ext i j
+    simp only [Matrix.mul_apply, Matrix.diagonal_apply, Matrix.transpose_apply, S, Matrix.of_apply,
+      mul_ite, mul_zero, ite_mul, zero_mul]
+    rw [Finset.sum_eq_single (e.symm i) (fun k _ hk ↦ by
+      simp [show e k ≠ i from fun h ↦ hk (e.eq_symm_apply.mpr h)]) (by simp)]
+    by_cases hij : i = j <;> simp [hij, hde]
+  refine ⟨Q * S, d, ?_, ?_, hd, ?_⟩
+  · calc (Q * S) * (Q * S)ᵀ = Q * (S * Sᵀ) * Qᵀ := by simp [Matrix.transpose_mul, Matrix.mul_assoc]
+      _ = 1 := by rw [hS1, Matrix.mul_one, hQ1]
+  · calc (Q * S)ᵀ * (Q * S) = Sᵀ * (Qᵀ * Q) * S := by simp [Matrix.transpose_mul, Matrix.mul_assoc]
+      _ = 1 := by rw [hQ2, Matrix.mul_one, hS2]
+  · calc (X : Matrix (Fin p) (Fin p) ℝ)
+        = Q * Matrix.diagonal hX.eigenvalues * Qᵀ := by
+          simpa [Q, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
+            hX.spectral_theorem
+      _ = Q * (S * Matrix.diagonal d * Sᵀ) * Qᵀ := by rw [hSd]
+      _ = (Q * S) * Matrix.diagonal d * (Q * S)ᵀ := by
+          simp [Matrix.transpose_mul, Matrix.mul_assoc]
 
 private lemma orth_conj_mul {P : Matrix (Fin p) (Fin p) ℝ} (hP : P * Pᵀ = 1) (u v : Fin p → ℝ) :
     (P * Matrix.diagonal u * Pᵀ) * (P * Matrix.diagonal v * Pᵀ) =

@@ -15,6 +15,8 @@ public import PaperLib.Analysis.PDE.KimuraDrift.WeakPillar
 public import Mathlib.Probability.Distributions.Beta
 
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
@@ -24,78 +26,72 @@ import TauCeti.Probability.Moments.CompactDeterminacy
 /-!
 # Continuous Kimura Model, Conservation Laws, and Steady States (Section 1)
 
-This module formalizes Section 1 of Duan, Liu, and Yue (`CDF20231015.tex`, `arXiv:2310.17117`),
-connecting the continuous Kimura forward equation `\eqref{equ:forwardK}` and cumulative-distribution
-model `\eqref{equCDF}` directly to `TauCeti.PDE` (`PaperLib.Analysis.PDE.KimuraDrift`):
+This module formalizes Section 1 of Duan, Liu, and Yue (`CDF20231015.tex`, `arXiv:2310.17117v1`),
+connecting the forward equation Eq. (1.1) and CDF model Eq. (1.10) to
+`TauCeti.PDE` (`PaperLib.Analysis.PDE.KimuraDrift`):
 
-1. **Classical conservation laws (`\eqref{equ:massConservation}`–`\eqref{equ:Conservation2}`,
-   `\eqref{equ:theta}`)**:
-   mass conservation (`integral_kimuraForwardOp_eq_zero`) and weighted $\theta$-moment
-   conservation (`integral_kimuraForwardOp_mul_fixationProb_eq_zero`, recovering
-   `integral_kimuraForwardOp_mul_id_eq_zero` for pure drift $M \equiv 0$), derived from
-   `TauCeti.PDE.integral_kimuraForwardOp_mul_eq_neg_integral_mul_kimuraBackwardOp`.
-2. **Case 1 — Pure drift & selection well-posedness and erratum witness (`\label{def:weakSolution}`,
-   `\label{thm}`)**:
-   - `kimura_selection_wellPosed` and `kimura_pureDrift_wellPosed` (via
-     `TauCeti.PDE.chalubSouza_kimura_prob` and `TauCeti.PDE.chalubSouza_kimura_pureDrift`):
-     existence, uniqueness, decomposition
-     $f(t) = r(t,\cdot)\,dx|_{(0,1)} + a(t)\delta_0 + b(t)\delta_1$,
-     conservation laws, monotone boundary weights, and exponential convergence to
-     $a^\infty = 1 - \int \theta\,df_0$ and $b^\infty = \int \theta\,df_0$;
-   - `kimura_classicalSteadyState_wrongSign_counterexample` (under standard Lean axioms): for
-     $M(x) = (1 - x) - 2x$, the $C^\infty$ density $f_\infty(x) = 2(1 - x)$ satisfies the steady
-     forward equation $\mathcal{K}_M f_\infty = 0$ on $\mathbb{R}$ and zero-flux boundary
-     conditions $\mathcal{J}_M f_\infty(0) = \mathcal{J}_M f_\infty(1) = 0$, hence defines a
-     genuine stationary weak solution (`IsKimuraWeakSteadyState` and `IsKimuraWeakSolution`), yet
-     strictly violates the reversed-drift-sign `Definition \ref{def:weakSolution}`
-     (`IsKimuraWrongSignWeakSolution`) tested against $\varphi(t, x) = \eta(t)\chi(x)x^2$.
-3. **Case 2 — One-way mutation (Muller's ratchet, `\eqref{equ:MO}`, `\eqref{equ:SteadyMO}`)**:
-   - `kimura_oneWayMutation_weakSteadyState_iff` (under standard Lean axioms): for $\gamma > 0$, a
-     Borel probability measure $\mu$ on $\mathbb{R}$ supported in $[0, 1]$ is a weak steady state
-     for `kimuraMutationDrift γ 0` if and only if $\mu = \delta_1$, proved directly by testing
-     $\varphi(x) = x$.
-4. **Case 3 — Two-way mutation (`\eqref{equ:MT}`, `\eqref{MutationS}`)**:
-   - `kimura_twoWayMutation_betaMeasure_isWeakSteadyState` (under standard Lean axioms): for any
-     $\gamma, \mu > 0$, the canonical `ProbabilityTheory.betaMeasure γ μ` (normalized power-law
-     density $C x^{\gamma - 1}(1 - x)^{\mu - 1}$ on $(0, 1)$) is a weak steady state of
-     `kimuraMutationDrift γ μ`, proved via the exact differential identity
-     $(a f_\infty \varphi')' = f_\infty \mathcal{K}_M^* \varphi$ on $[\varepsilon, 1 - \varepsilon]$
-     as $\varepsilon \downarrow 0^+$.
-   - `kimura_twoWayMutation_weakSteadyState_unique` and
-     `kimura_twoWayMutation_weakSteadyState_iff` (under standard Lean axioms): uniqueness among all
-     weak steady states on $[0, 1]$, proved via the polynomial moment recursion
-     $(\gamma + \mu + k)\int x^{k+1}\,d\nu = (\gamma + k)\int x^k\,d\nu$ and compact-support
-     moment determinacy (`TauCeti.Measure.ext_of_forall_integral_pow_eq_of_support`).
+1. **Classical conservation laws (Eq. (1.2)–(1.4))**:
+   - Spatial identities: `integral_kimuraForwardOp_eq_zero`,
+     `integral_kimuraForwardOp_mul_fixationProb_eq_zero`,
+     `integral_kimuraForwardOp_mul_id_eq_zero`, and `integral_kimuraForwardOp_mul_eq_flux_sub`.
+   - Time-dependent zero-flux PDE conservation (`hasDerivAt_integral_mul_of_kimuraForwardPDE`,
+     `integral_mul_eq_of_kimuraForwardPDE`, `hasDerivAt_integral_of_kimuraForwardPDE`,
+     `integral_eq_of_kimuraForwardPDE`, `integral_eq_one_of_kimuraForwardPDE`) with non-vacuity
+     witness `classicalConservation_nonvacuity_witness` ($M(x) = (1-x)-2x$).
+   - Interior density plus boundary fixation atoms (`hasDerivAt_integral_mul_add_atoms_*`,
+     `hasDerivAt_integral_add_atoms_*`, `hasDerivAt_integral_fixationProb_mul_add_atoms_*`,
+     `hasDerivAt_integral_id_mul_add_atoms_of_kimuraForwardPDE_pureDrift` and integrated forms),
+     witness `pureDrift_atoms_nonvacuity_witness`, and Case 1 weak-solution conservation
+     `kimura_selection_weakSolution_conservation_hasDerivAt`.
+2. **Case 1 — Well-posedness & sign counterexample (Definition 1.1, Theorem 1.2)**:
+   - `kimura_selection_wellPosed` and `kimura_pureDrift_wellPosed` (specializing
+     `TauCeti.PDE.chalubSouza_kimura_prob` and `chalubSouza_kimura_pureDrift`).
+   - `kimura_classicalSteadyState_wrongSign_counterexample`: smooth stationary solution $2(1-x)$
+     for $M(x) = (1-x)-2x$ satisfies `IsKimuraWeakSteadyState` and `IsKimuraWeakSolution`, yet
+     violates `IsKimuraWrongSignWeakSolution`.
+3. **Case 2 — One-way mutation (Eq. (1.6)–(1.7))**:
+   - `kimura_oneWayMutation_weakSteadyState_iff` ($\mu = \delta_1$).
+4. **Case 3 — Two-way mutation (Eq. (1.8)–(1.9))**:
+   - `kimura_twoWayMutation_betaMeasure_isWeakSteadyState`, `kimura_twoWayMutation_moment_rec`,
+     `kimura_twoWayMutation_moment_eq_betaMeasure`, `kimura_twoWayMutation_weakSteadyState_unique`,
+     and `kimura_twoWayMutation_weakSteadyState_iff`.
 
 ## Main declarations
 
-- `Papers.arxiv_2310_17117.integral_kimuraForwardOp_eq_zero`,
-  `Papers.arxiv_2310_17117.integral_kimuraForwardOp_mul_fixationProb_eq_zero`,
-  `Papers.arxiv_2310_17117.integral_kimuraForwardOp_mul_id_eq_zero`.
-- `Papers.arxiv_2310_17117.kimura_selection_wellPosed`,
-  `Papers.arxiv_2310_17117.kimura_pureDrift_wellPosed`,
-  `Papers.arxiv_2310_17117.kimura_classicalSteadyState_wrongSign_counterexample`.
-- `Papers.arxiv_2310_17117.kimura_oneWayMutation_weakSteadyState_iff`.
-- `Papers.arxiv_2310_17117.kimura_twoWayMutation_betaMeasure_isWeakSteadyState`,
-  `Papers.arxiv_2310_17117.kimura_twoWayMutation_moment_rec`,
-  `Papers.arxiv_2310_17117.kimura_twoWayMutation_moment_eq_betaMeasure`,
-  `Papers.arxiv_2310_17117.kimura_twoWayMutation_weakSteadyState_unique`,
-  `Papers.arxiv_2310_17117.kimura_twoWayMutation_weakSteadyState_iff`.
+- Spatial & PDE conservation (`Papers.arxiv_2310_17117.*`): `integral_kimuraForwardOp_eq_zero`,
+  `integral_kimuraForwardOp_mul_fixationProb_eq_zero`, `integral_kimuraForwardOp_mul_id_eq_zero`,
+  `integral_kimuraForwardOp_mul_eq_flux_sub`,
+  `hasDerivAt_integral_mul_add_atoms_of_kimuraForwardPDE`,
+  `integral_mul_add_atoms_eq_of_kimuraForwardPDE`, `hasDerivAt_integral_mul_of_kimuraForwardPDE`,
+  `integral_mul_eq_of_kimuraForwardPDE`, `hasDerivAt_integral_of_kimuraForwardPDE`,
+  `integral_eq_of_kimuraForwardPDE`, `integral_eq_one_of_kimuraForwardPDE`,
+  `hasDerivAt_integral_add_atoms_of_kimuraForwardPDE`, `integral_add_atoms_eq_of_kimuraForwardPDE`,
+  `hasDerivAt_integral_fixationProb_mul_add_atoms_of_kimuraForwardPDE`,
+  `integral_fixationProb_mul_add_atoms_eq_of_kimuraForwardPDE`,
+  `hasDerivAt_integral_id_mul_add_atoms_of_kimuraForwardPDE_pureDrift`,
+  `integral_id_mul_add_atoms_eq_of_kimuraForwardPDE_pureDrift`,
+  `classicalConservation_nonvacuity_witness`, `pureDrift_atoms_nonvacuity_witness`,
+  `kimura_selection_weakSolution_conservation_hasDerivAt`.
+- Section 1 cases (`Papers.arxiv_2310_17117.*`): `kimura_selection_wellPosed`,
+  `kimura_pureDrift_wellPosed`, `kimura_classicalSteadyState_wrongSign_counterexample`,
+  `kimura_oneWayMutation_weakSteadyState_iff`,
+  `kimura_twoWayMutation_betaMeasure_isWeakSteadyState`, `kimura_twoWayMutation_moment_rec`,
+  `kimura_twoWayMutation_moment_eq_betaMeasure`, `kimura_twoWayMutation_weakSteadyState_unique`,
+  `kimura_twoWayMutation_weakSteadyState_iff`.
 
-## Source correspondence
+## Source correspondence (`CDF20231015.tex`)
 
-- `CDF20231015.tex`:
-  - Section 1 (Eq. (1.1)–(1.4), (1.10)):
-    `integral_kimuraForwardOp_eq_zero`, `integral_kimuraForwardOp_mul_fixationProb_eq_zero`,
-    `integral_kimuraForwardOp_mul_id_eq_zero`, `TauCeti.PDE.kimuraCdfOp_integral_eq`.
-  - Case 1 (Eq. (1.5), Definition 1.1, Theorem 1.2): `kimura_selection_wellPosed`,
-    `kimura_pureDrift_wellPosed`, `kimura_classicalSteadyState_wrongSign_counterexample`.
-  - Case 2 (Eq. (1.6)–(1.7)): `kimura_oneWayMutation_weakSteadyState_iff`.
-  - Case 3 (Eq. (1.8)–(1.9)): `kimura_twoWayMutation_betaMeasure_isWeakSteadyState`,
-    `kimura_twoWayMutation_weakSteadyState_unique`, `kimura_twoWayMutation_weakSteadyState_iff`.
+- Section 1 (Eq. (1.1)–(1.4), (1.10)): `integral_kimuraForwardOp_*`,
+  `hasDerivAt_integral_*`, `integral_*`, `kimura_selection_weakSolution_conservation_hasDerivAt`,
+  `TauCeti.PDE.kimuraCdfOp_integral_eq`.
+- Case 1 (Eq. (1.5), Def. 1.1, Thm. 1.2): `kimura_selection_wellPosed`,
+  `kimura_pureDrift_wellPosed`, `kimura_classicalSteadyState_wrongSign_counterexample`.
+- Case 2 (Eq. (1.6)–(1.7)): `kimura_oneWayMutation_weakSteadyState_iff`.
+- Case 3 (Eq. (1.8)–(1.9)): `kimura_twoWayMutation_betaMeasure_isWeakSteadyState`,
+  `kimura_twoWayMutation_weakSteadyState_unique`, `kimura_twoWayMutation_weakSteadyState_iff`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -108,7 +104,7 @@ open scoped ContDiff Interval ENNReal
 
 section ClassicalConservation
 
-/-- Classical mass conservation for smooth zero-flux solutions of `\eqref{equ:forwardK}`:
+/-- Classical mass conservation for smooth zero-flux solutions of Eq. (1.1):
 if $f \in C^2$ and $M \in C^1$ near $[0, 1]$ with vanishing boundary flux
 $\mathcal{J}_M f(0) = \mathcal{J}_M f(1) = 0$, then
 $\int_0^1 (\mathcal{K}_M f)(x)\,dx = 0$ (hence $\frac{d}{dt}\int_0^1 f(t,x)\,dx = 0$). -/
@@ -162,13 +158,658 @@ theorem integral_kimuraForwardOp_mul_id_eq_zero {f : ℝ → ℝ}
   simpa [hM, TauCeti.PDE.kimuraFixationProb_pureDrift] using
     integral_kimuraForwardOp_mul_fixationProb_eq_zero 0 0 hf hf0' hf1'
 
+private lemma continuousOn_intervalIntegral_mul_of_continuousOn {θ : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
+    (hθ : ContinuousOn θ (Icc (0 : ℝ) 1))
+    (hf : ContinuousOn (Function.uncurry f) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1)) :
+    ContinuousOn (fun t ↦ ∫ x in (0 : ℝ)..1, f t x * θ x) (Ici (0 : ℝ)) := by
+  intro t₀ ht₀
+  let g : ℝ → ℝ → ℝ := fun s x ↦ f s x * θ x
+  have hg_cont : ContinuousOn (Function.uncurry g) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1) :=
+    hf.mul (hθ.comp continuousOn_snd fun _ hp ↦ hp.2)
+  obtain ⟨B, hB⟩ := (isCompact_Icc.prod isCompact_Icc :
+    IsCompact (Icc (0 : ℝ) (t₀ + 1) ×ˢ Icc (0 : ℝ) 1)).exists_bound_of_continuousOn
+      (hg_cont.mono (Set.prod_mono_left fun _ hs ↦ hs.1))
+  have h_mem : ∀ᶠ s in 𝓝[Ici (0 : ℝ)] t₀, s ∈ Icc (0 : ℝ) (t₀ + 1) :=
+    mem_nhdsWithin.mpr ⟨Iio (t₀ + 1), isOpen_Iio, lt_add_one t₀, fun _ h ↦ ⟨h.2, h.1.le⟩⟩
+  have h_bound : ∀ᶠ s in 𝓝[Ici (0 : ℝ)] t₀,
+      ∀ᵐ x ∂(volume.restrict (Ioc (0 : ℝ) 1)), ‖g s x‖ ≤ B :=
+    h_mem.mono fun s hs ↦ ae_restrict_of_forall_mem measurableSet_Ioc fun x hx ↦
+      hB (s, x) ⟨hs, Ioc_subset_Icc_self hx⟩
+  have h_meas : ∀ᶠ s in 𝓝[Ici (0 : ℝ)] t₀,
+      AEStronglyMeasurable (g s) (volume.restrict (Ioc (0 : ℝ) 1)) := by
+    filter_upwards [self_mem_nhdsWithin] with s hs
+    exact ((hg_cont.comp (continuous_const.prodMk continuous_id).continuousOn
+      fun x hx ↦ ⟨hs, hx⟩).mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
+  have h_tend : ∀ᵐ x ∂(volume.restrict (Ioc (0 : ℝ) 1)),
+      Tendsto (fun s ↦ g s x) (𝓝[Ici (0 : ℝ)] t₀) (𝓝 (g t₀ x)) :=
+    ae_restrict_of_forall_mem measurableSet_Ioc fun x hx ↦
+      ((hg_cont.comp (continuous_id.prodMk continuous_const).continuousOn
+        fun s hs ↦ ⟨hs, Ioc_subset_Icc_self hx⟩) t₀ ht₀).tendsto
+  simpa only [ContinuousWithinAt, g, ← intervalIntegral.integral_of_le zero_le_one] using
+    tendsto_integral_filter_of_dominated_convergence (fun _ ↦ B)
+      h_meas h_bound (integrableOn_const (hs := measure_Ioc_lt_top.ne)) h_tend
+
+/-- General formal-adjoint integration-by-parts identity on $[0, 1]$ with boundary flux terms:
+for $M \in C^1$ and $f, \varphi \in C^2$ near $[0, 1]$,
+$$\int_0^1 (\mathcal{K}_M f)(x)\,\varphi(x)\,dx =
+  \mathcal{J}_M(f)(1)\,\varphi(1) - \mathcal{J}_M(f)(0)\,\varphi(0) -
+  \int_0^1 f(x)\,(\mathcal{K}_M^* \varphi)(x)\,dx.$$ -/
+theorem integral_kimuraForwardOp_mul_eq_flux_sub {M f φ : ℝ → ℝ}
+    (hM : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 M x)
+    (hf : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 f x)
+    (hφ : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 φ x) :
+    ∫ x in (0 : ℝ)..1, TauCeti.PDE.kimuraForwardOp M f x * φ x =
+      TauCeti.PDE.kimuraFlux M f 1 * φ 1 - TauCeti.PDE.kimuraFlux M f 0 * φ 0 -
+        ∫ x in (0 : ℝ)..1, f x * TauCeti.PDE.kimuraBackwardOp M φ x := by
+  have hIcc_eq : ([[(0 : ℝ), 1]] : Set ℝ) = Icc 0 1 := uIcc_of_le zero_le_one
+  have haf : ∀ x ∈ Icc (0 : ℝ) 1,
+      ContDiffAt ℝ 2 (fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * f z) x := fun x hx ↦
+    TauCeti.PDE.contDiff_kimuraDiffCoeff.contDiffAt.mul (hf x hx)
+  have hdaf : ∀ x ∈ Icc (0 : ℝ) 1,
+      ContDiffAt ℝ 1 (fun y ↦ deriv (fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * f z) y) x :=
+    fun x hx ↦ (haf x hx).derivWithin (by norm_num : (1 : ℕ∞ω) + 1 ≤ 2)
+  have hMf : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 (fun z ↦ M z * f z) x := fun x hx ↦
+    (hM x hx).mul ((hf x hx).of_le one_le_two)
+  have hflux_c1 : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 (TauCeti.PDE.kimuraFlux M f) x :=
+    fun x hx ↦ by rw [TauCeti.PDE.kimuraFlux_def]; exact (hdaf x hx).neg.add (hMf x hx)
+  have hdφ_c1 : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 (deriv φ) x := fun x hx ↦
+    (hφ x hx).derivWithin (by norm_num : (1 : ℕ∞ω) + 1 ≤ 2)
+  have hddφ_cont : ContinuousOn (fun x ↦ deriv (deriv φ) x) (Icc 0 1) := fun x hx ↦
+    ((hdφ_c1 x hx).derivWithin (by simp : (0 : ℕ∞ω) + 1 ≤ 1)).continuousAt.continuousWithinAt
+  have hdφ_cont : ContinuousOn (deriv φ) (Icc 0 1) :=
+    fun x hx ↦ (hdφ_c1 x hx).continuousAt.continuousWithinAt
+  have hf_cont : ContinuousOn f (Icc 0 1) := fun x hx ↦ (hf x hx).continuousAt.continuousWithinAt
+  have hM_cont : ContinuousOn M (Icc 0 1) := fun x hx ↦ (hM x hx).continuousAt.continuousWithinAt
+  have hdaf_cont : ContinuousOn
+      (fun x ↦ deriv (fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * f z) x) (Icc 0 1) :=
+    fun x hx ↦ (hdaf x hx).continuousAt.continuousWithinAt
+  have hfwd_cont : ContinuousOn (TauCeti.PDE.kimuraForwardOp M f) (Icc 0 1) := fun x hx ↦ by
+    have heq : TauCeti.PDE.kimuraForwardOp M f =ᶠ[𝓝 x] deriv (TauCeti.PDE.kimuraFlux M f) := by
+      filter_upwards [((hdaf x hx).of_le le_rfl).eventually (by simp),
+        ((hMf x hx).of_le le_rfl).eventually (by simp)] with y hy1 hy2
+      exact TauCeti.PDE.kimuraForwardOp_eq_deriv_kimuraFlux
+        (hy1.differentiableAt one_ne_zero) (hy2.differentiableAt one_ne_zero)
+    exact (((hflux_c1 x hx).derivWithin
+      (by simp : (0 : ℕ∞ω) + 1 ≤ 1)).continuousAt.congr heq.symm).continuousWithinAt
+  have hibp1 := intervalIntegral.integral_mul_deriv_eq_deriv_mul
+    (fun x hx ↦ ((hφ x (hIcc_eq ▸ hx)).differentiableAt
+      (by norm_num : (2 : ℕ∞ω) ≠ 0)).hasDerivAt)
+    (fun x hx ↦ by
+      rw [hIcc_eq] at hx
+      rw [TauCeti.PDE.kimuraForwardOp_eq_deriv_kimuraFlux
+        ((hdaf x hx).differentiableAt one_ne_zero) ((hMf x hx).differentiableAt one_ne_zero)]
+      exact ((hflux_c1 x hx).differentiableAt one_ne_zero).hasDerivAt)
+    (hdφ_cont.intervalIntegrable_of_Icc zero_le_one)
+    (hfwd_cont.intervalIntegrable_of_Icc zero_le_one)
+  have hibp2 := intervalIntegral.integral_mul_deriv_eq_deriv_mul
+    (fun x hx ↦ ((hdφ_c1 x (hIcc_eq ▸ hx)).differentiableAt one_ne_zero).hasDerivAt)
+    (fun x hx ↦ ((haf x (hIcc_eq ▸ hx)).differentiableAt
+      (by norm_num : (2 : ℕ∞ω) ≠ 0)).hasDerivAt)
+    (hddφ_cont.intervalIntegrable_of_Icc zero_le_one)
+    (hdaf_cont.intervalIntegrable_of_Icc zero_le_one)
+  simp only [TauCeti.PDE.kimuraDiffCoeff_one, TauCeti.PDE.kimuraDiffCoeff_zero, zero_mul,
+    mul_zero, sub_self, zero_sub] at hibp2
+  have hsplit : ∫ x in (0 : ℝ)..1, deriv φ x * TauCeti.PDE.kimuraFlux M f x =
+      -(∫ x in (0 : ℝ)..1,
+          deriv φ x * deriv (fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * f z) x) +
+        ∫ x in (0 : ℝ)..1, deriv φ x * (M x * f x) := by
+    rw [show (fun x ↦ deriv φ x * TauCeti.PDE.kimuraFlux M f x) = fun x ↦
+        -(deriv φ x * deriv (fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * f z) x) +
+          deriv φ x * (M x * f x) from funext fun x ↦ by rw [TauCeti.PDE.kimuraFlux_apply]; ring,
+      intervalIntegral.integral_add
+        (f := fun x ↦ -(deriv φ x * deriv (fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * f z) x))
+        (g := fun x ↦ deriv φ x * (M x * f x))
+        ((hdφ_cont.mul hdaf_cont).neg.intervalIntegrable_of_Icc zero_le_one)
+        ((hdφ_cont.mul (hM_cont.mul hf_cont)).intervalIntegrable_of_Icc zero_le_one),
+      intervalIntegral.integral_neg]
+  have hrhs : ∫ x in (0 : ℝ)..1, f x * TauCeti.PDE.kimuraBackwardOp M φ x =
+      (∫ x in (0 : ℝ)..1, deriv (deriv φ) x * (TauCeti.PDE.kimuraDiffCoeff x * f x)) +
+        ∫ x in (0 : ℝ)..1, deriv φ x * (M x * f x) := by
+    rw [show (fun x ↦ f x * TauCeti.PDE.kimuraBackwardOp M φ x) = fun x ↦
+        deriv (deriv φ) x * (TauCeti.PDE.kimuraDiffCoeff x * f x) +
+          deriv φ x * (M x * f x) from funext fun x ↦ by
+        rw [TauCeti.PDE.kimuraBackwardOp_apply]; ring,
+      intervalIntegral.integral_add
+        (f := fun x ↦ deriv (deriv φ) x * (TauCeti.PDE.kimuraDiffCoeff x * f x))
+        (g := fun x ↦ deriv φ x * (M x * f x))
+        ((hddφ_cont.mul ((TauCeti.PDE.contDiff_kimuraDiffCoeff (n := 0)).continuous.continuousOn.mul
+          hf_cont)).intervalIntegrable_of_Icc zero_le_one)
+        ((hdφ_cont.mul (hM_cont.mul hf_cont)).intervalIntegrable_of_Icc zero_le_one)]
+  rw [intervalIntegral.integral_congr fun x _ ↦ mul_comm _ _, hibp1, hsplit, hibp2, neg_neg, hrhs]
+  ring
+
+/-- Time-dependent weighted conservation law (Eq. (1.3)–(1.4)) for interior density $r(t, x)$
+plus boundary point masses $a(t)\,\delta_0 + b(t)\,\delta_1$ absorbing the boundary flux. -/
+theorem hasDerivAt_integral_mul_add_atoms_of_kimuraForwardPDE
+    {M θ : ℝ → ℝ} {r : ℝ → ℝ → ℝ} {a b : ℝ → ℝ}
+    (hM : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 M x)
+    (hθ : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 θ x)
+    (hθ_ode : ∀ x ∈ Ioo (0 : ℝ) 1, TauCeti.PDE.kimuraBackwardOp M θ x = 0)
+    (hr_time : ContDiffOn ℝ 1 (Function.uncurry r) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (r t) x)
+    (hr_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ r s x) t + TauCeti.PDE.kimuraForwardOp M (r t) x = 0)
+    {t : ℝ} (ht : 0 < t)
+    (ha : HasDerivAt a (-TauCeti.PDE.kimuraFlux M (r t) 0) t)
+    (hb : HasDerivAt b (TauCeti.PDE.kimuraFlux M (r t) 1) t) :
+    HasDerivAt (fun s ↦ (∫ x in (0 : ℝ)..1, r s x * θ x) + a s * θ 0 + b s * θ 1) 0 t := by
+  let u : Set ℝ := Ioo (t / 2) (t + 1)
+  have hu_open : IsOpen u := isOpen_Ioo
+  have hu_mem : u ∈ 𝓝 t := hu_open.mem_nhds ⟨half_lt_self ht, lt_add_one t⟩
+  have hu_sub : u ⊆ Ioi (0 : ℝ) := fun s hs ↦ (half_pos ht).trans hs.1
+  have hθ_on : ContDiffOn ℝ 1 θ (Icc (0 : ℝ) 1) := fun x hx ↦
+    ((hθ x hx).of_le (by simp : (1 : ℕ∞ω) ≤ (2 : ℕ∞ω))).contDiffWithinAt
+  have hG_cd : ContDiffOn ℝ 1 (Function.uncurry fun s x ↦ r s x * θ x) (u ×ˢ [[(0 : ℝ), 1]]) := by
+    rw [uIcc_of_le zero_le_one]
+    exact (hr_time.mono (Set.prod_mono_left hu_sub)).mul
+      (hθ_on.comp contDiffOn_snd fun _ hp ↦ hp.2)
+  have hfderiv :=
+    (intervalIntegral.hasFDerivAt_integral_of_contDiffOn (μ := volume) hu_mem hG_cd).hasDerivAt
+  have h_eval : (∫ x in (0 : ℝ)..1, fderiv ℝ (fun s ↦ r s x * θ x) t) 1 =
+      ∫ x in (0 : ℝ)..1, deriv (fun s ↦ r s x * θ x) t :=
+    ((ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).intervalIntegral_comp_comm
+      (((hG_cd.fderiv_left hu_open (n := 0)).continuousOn.comp
+        (continuous_const.prodMk continuous_id).continuousOn
+        fun x hx ↦ ⟨⟨half_lt_self ht, lt_add_one t⟩, hx⟩).intervalIntegrable)).symm
+  have h_ne1 : ∀ᵐ x ∂volume, x ≠ (1 : ℝ) := by rw [ae_iff]; simp
+  have h_ae : ∀ᵐ x ∂volume, x ∈ Ι (0 : ℝ) 1 →
+      deriv (fun s ↦ r s x * θ x) t = -(TauCeti.PDE.kimuraForwardOp M (r t) x * θ x) := by
+    filter_upwards [h_ne1] with x hx1 hx
+    rw [uIoc_of_le zero_le_one] at hx
+    have hx_ioo : x ∈ Ioo (0 : ℝ) 1 := ⟨hx.1, lt_of_le_of_ne hx.2 hx1⟩
+    have hs_diff : DifferentiableAt ℝ (fun s ↦ r s x) t :=
+      (((hr_time.mono (Set.prod_mono_left hu_sub)).comp (contDiffOn_id.prodMk contDiffOn_const)
+        fun s hs ↦ ⟨hs, Ioo_subset_Icc_self hx_ioo⟩).differentiableOn one_ne_zero t
+          ⟨half_lt_self ht, lt_add_one t⟩).differentiableAt hu_mem
+    have hpde := hr_pde t ht x hx_ioo
+    rw [(hs_diff.hasDerivAt.mul_const (θ x)).deriv,
+      show deriv (fun s ↦ r s x) t = -TauCeti.PDE.kimuraForwardOp M (r t) x by linarith]
+    ring
+  have hback_zero : ∫ x in (0 : ℝ)..1, r t x * TauCeti.PDE.kimuraBackwardOp M θ x = 0 := by
+    refine (intervalIntegral.integral_congr_ae ?_).trans intervalIntegral.integral_zero
+    filter_upwards [h_ne1] with x hx1 hx
+    rw [uIoc_of_le zero_le_one] at hx
+    rw [hθ_ode x ⟨hx.1, lt_of_le_of_ne hx.2 hx1⟩, mul_zero]
+  rw [show (∫ x in (0 : ℝ)..1, fderiv ℝ (fun s ↦ r s x * θ x) t) 1 =
+      TauCeti.PDE.kimuraFlux M (r t) 0 * θ 0 - TauCeti.PDE.kimuraFlux M (r t) 1 * θ 1 by
+    rw [h_eval, intervalIntegral.integral_congr_ae h_ae, intervalIntegral.integral_neg,
+      integral_kimuraForwardOp_mul_eq_flux_sub hM (hr_space t ht) hθ, hback_zero, sub_zero]; ring]
+    at hfderiv
+  exact ((hfderiv.add (ha.mul_const (θ 0))).add (hb.mul_const (θ 1))).congr_deriv (by ring)
+
+/-- Integrated weighted conservation law (Eq. (1.3)–(1.4)) for an interior classical density
+$r(t, x)$ plus boundary point masses $a(t)\,\delta_0 + b(t)\,\delta_1$ for all $t \ge 0$. -/
+theorem integral_mul_add_atoms_eq_of_kimuraForwardPDE
+    {M θ : ℝ → ℝ} {r : ℝ → ℝ → ℝ} {a b : ℝ → ℝ}
+    (hM : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 M x)
+    (hθ : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 θ x)
+    (hθ_ode : ∀ x ∈ Ioo (0 : ℝ) 1, TauCeti.PDE.kimuraBackwardOp M θ x = 0)
+    (hr_cont0 : ContinuousOn (Function.uncurry r) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_time : ContDiffOn ℝ 1 (Function.uncurry r) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (r t) x)
+    (hr_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ r s x) t + TauCeti.PDE.kimuraForwardOp M (r t) x = 0)
+    (ha_cont : ContinuousOn a (Ici (0 : ℝ)))
+    (hb_cont : ContinuousOn b (Ici (0 : ℝ)))
+    (ha : ∀ t : ℝ, 0 < t → HasDerivAt a (-TauCeti.PDE.kimuraFlux M (r t) 0) t)
+    (hb : ∀ t : ℝ, 0 < t → HasDerivAt b (TauCeti.PDE.kimuraFlux M (r t) 1) t)
+    {t : ℝ} (ht : 0 ≤ t) :
+    (∫ x in (0 : ℝ)..1, r t x * θ x) + a t * θ 0 + b t * θ 1 =
+      (∫ x in (0 : ℝ)..1, r 0 x * θ x) + a 0 * θ 0 + b 0 * θ 1 := by
+  let Φ : ℝ → ℝ := fun s ↦ (∫ x in (0 : ℝ)..1, r s x * θ x) + a s * θ 0 + b s * θ 1
+  have hΦ_deriv : ∀ s ∈ Ioi (0 : ℝ), HasDerivAt Φ 0 s := fun s hs ↦
+    hasDerivAt_integral_mul_add_atoms_of_kimuraForwardPDE hM hθ hθ_ode hr_time hr_space hr_pde
+      hs (ha s hs) (hb s hs)
+  have hΦ_const : ∀ s ∈ Ioi (0 : ℝ), Φ s = Φ 1 := fun s hs ↦
+    isOpen_Ioi.is_const_of_deriv_eq_zero isPreconnected_Ioi
+      (fun u hu ↦ (hΦ_deriv u hu).differentiableAt.differentiableWithinAt)
+      (fun u hu ↦ (hΦ_deriv u hu).deriv) hs zero_lt_one
+  have hΦ_cont : ContinuousOn Φ (Ici (0 : ℝ)) :=
+    ((continuousOn_intervalIntegral_mul_of_continuousOn
+      (fun x hx ↦ (hθ x hx).continuousAt.continuousWithinAt) hr_cont0).add
+      (ha_cont.mul continuousOn_const)).add (hb_cont.mul continuousOn_const)
+  have h01 : Φ 0 = Φ 1 := tendsto_nhds_unique
+    ((hΦ_cont 0 le_rfl).tendsto.mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self))
+    (tendsto_const_nhds.congr' (eventually_mem_nhdsWithin.mono fun s hs ↦ (hΦ_const s hs).symm))
+  rcases eq_or_lt_of_le ht with rfl | ht_pos
+  · rfl
+  · exact (hΦ_const t ht_pos).trans h01.symm
+
+/-- Time-dependent weighted conservation law (Eq. (1.3)–(1.4)) for classical zero-flux solutions
+of Eq. (1.1): if $f$ satisfies $\partial_t f + \mathcal{K}_M f = 0$ on $(0, \infty) \times (0, 1)$
+with zero boundary flux $\mathcal{J}_M(f(t))(0) = \mathcal{J}_M(f(t))(1) = 0$, and $\theta \in C^2$
+solves the backward ODE $\mathcal{K}_M^* \theta = 0$ on $(0, 1)$, then
+$\frac{d}{dt}\int_0^1 f(t, x)\,\theta(x)\,dx = 0$ for all $t > 0$. -/
+theorem hasDerivAt_integral_mul_of_kimuraForwardPDE {M θ : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
+    (hM : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 M x)
+    (hθ : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 θ x)
+    (hθ_ode : ∀ x ∈ Ioo (0 : ℝ) 1, TauCeti.PDE.kimuraBackwardOp M θ x = 0)
+    (hf_time : ContDiffOn ℝ 1 (Function.uncurry f) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hf_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (f t) x)
+    (hf_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ f s x) t + TauCeti.PDE.kimuraForwardOp M (f t) x = 0)
+    (hf0 : ∀ t : ℝ, 0 < t → TauCeti.PDE.kimuraFlux M (f t) 0 = 0)
+    (hf1 : ∀ t : ℝ, 0 < t → TauCeti.PDE.kimuraFlux M (f t) 1 = 0)
+    {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun s ↦ ∫ x in (0 : ℝ)..1, f s x * θ x) 0 t := by
+  simpa only [zero_mul, add_zero] using hasDerivAt_integral_mul_add_atoms_of_kimuraForwardPDE
+    (a := fun _ ↦ 0) (b := fun _ ↦ 0) hM hθ hθ_ode hf_time hf_space hf_pde ht
+    ((hasDerivAt_const t (0 : ℝ)).congr_deriv (by rw [hf0 t ht, neg_zero]))
+    ((hasDerivAt_const t (0 : ℝ)).congr_deriv (hf1 t ht).symm)
+
+/-- Integrated weighted conservation law (Eq. (1.3)–(1.4)) for classical zero-flux solutions
+of Eq. (1.1): $\int_0^1 f(t, x)\,\theta(x)\,dx = \int_0^1 f(0, x)\,\theta(x)\,dx$ for all
+$t \ge 0$. -/
+theorem integral_mul_eq_of_kimuraForwardPDE {M θ : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
+    (hM : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 M x)
+    (hθ : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 θ x)
+    (hθ_ode : ∀ x ∈ Ioo (0 : ℝ) 1, TauCeti.PDE.kimuraBackwardOp M θ x = 0)
+    (hf_cont0 : ContinuousOn (Function.uncurry f) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hf_time : ContDiffOn ℝ 1 (Function.uncurry f) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hf_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (f t) x)
+    (hf_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ f s x) t + TauCeti.PDE.kimuraForwardOp M (f t) x = 0)
+    (hf0 : ∀ t : ℝ, 0 < t → TauCeti.PDE.kimuraFlux M (f t) 0 = 0)
+    (hf1 : ∀ t : ℝ, 0 < t → TauCeti.PDE.kimuraFlux M (f t) 1 = 0)
+    {t : ℝ} (ht : 0 ≤ t) :
+    ∫ x in (0 : ℝ)..1, f t x * θ x = ∫ x in (0 : ℝ)..1, f 0 x * θ x := by
+  simpa only [zero_mul, add_zero] using integral_mul_add_atoms_eq_of_kimuraForwardPDE
+    (a := fun _ ↦ 0) (b := fun _ ↦ 0) hM hθ hθ_ode hf_cont0 hf_time hf_space hf_pde
+    continuousOn_const continuousOn_const
+    (fun s hs ↦ (hasDerivAt_const s (0 : ℝ)).congr_deriv (by rw [hf0 s hs, neg_zero]))
+    (fun s hs ↦ (hasDerivAt_const s (0 : ℝ)).congr_deriv (hf1 s hs).symm) ht
+
+/-- Time-dependent classical mass conservation (Eq. (1.2)): for any classical zero-flux solution
+$f(t, x)$ of Eq. (1.1), $\frac{d}{dt}\int_0^1 f(t, x)\,dx = 0$ for all $t > 0$. -/
+theorem hasDerivAt_integral_of_kimuraForwardPDE {M : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
+    (hM : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 M x)
+    (hf_time : ContDiffOn ℝ 1 (Function.uncurry f) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hf_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (f t) x)
+    (hf_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ f s x) t + TauCeti.PDE.kimuraForwardOp M (f t) x = 0)
+    (hf0 : ∀ t : ℝ, 0 < t → TauCeti.PDE.kimuraFlux M (f t) 0 = 0)
+    (hf1 : ∀ t : ℝ, 0 < t → TauCeti.PDE.kimuraFlux M (f t) 1 = 0)
+    {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun s ↦ ∫ x in (0 : ℝ)..1, f s x) 0 t := by
+  simpa only [mul_one] using hasDerivAt_integral_mul_of_kimuraForwardPDE (θ := fun _ : ℝ ↦ 1) hM
+    (fun _ _ ↦ contDiffAt_const) (fun x _ ↦ by simp [TauCeti.PDE.kimuraBackwardOp_apply])
+    hf_time hf_space hf_pde hf0 hf1 ht
+
+/-- Integrated classical mass conservation (Eq. (1.2)):
+$\int_0^1 f(t, x)\,dx = \int_0^1 f(0, x)\,dx$ for all $t \ge 0$. -/
+theorem integral_eq_of_kimuraForwardPDE {M : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
+    (hM : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 M x)
+    (hf_cont0 : ContinuousOn (Function.uncurry f) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hf_time : ContDiffOn ℝ 1 (Function.uncurry f) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hf_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (f t) x)
+    (hf_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ f s x) t + TauCeti.PDE.kimuraForwardOp M (f t) x = 0)
+    (hf0 : ∀ t : ℝ, 0 < t → TauCeti.PDE.kimuraFlux M (f t) 0 = 0)
+    (hf1 : ∀ t : ℝ, 0 < t → TauCeti.PDE.kimuraFlux M (f t) 1 = 0)
+    {t : ℝ} (ht : 0 ≤ t) :
+    ∫ x in (0 : ℝ)..1, f t x = ∫ x in (0 : ℝ)..1, f 0 x := by
+  simpa only [mul_one] using integral_mul_eq_of_kimuraForwardPDE (θ := fun _ : ℝ ↦ 1) hM
+    (fun _ _ ↦ contDiffAt_const) (fun x _ ↦ by simp [TauCeti.PDE.kimuraBackwardOp_apply])
+    hf_cont0 hf_time hf_space hf_pde hf0 hf1 ht
+
+/-- Unit-mass conservation law (Eq. (1.2)): if additionally $\int_0^1 f(0, x)\,dx = 1$, then
+$\int_0^1 f(t, x)\,dx = 1$ for all $t \ge 0$. -/
+theorem integral_eq_one_of_kimuraForwardPDE {M : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
+    (hM : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 M x)
+    (hf_cont0 : ContinuousOn (Function.uncurry f) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hf_time : ContDiffOn ℝ 1 (Function.uncurry f) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hf_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (f t) x)
+    (hf_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ f s x) t + TauCeti.PDE.kimuraForwardOp M (f t) x = 0)
+    (hf0 : ∀ t : ℝ, 0 < t → TauCeti.PDE.kimuraFlux M (f t) 0 = 0)
+    (hf1 : ∀ t : ℝ, 0 < t → TauCeti.PDE.kimuraFlux M (f t) 1 = 0)
+    (hmass0 : ∫ x in (0 : ℝ)..1, f 0 x = 1) {t : ℝ} (ht : 0 ≤ t) :
+    ∫ x in (0 : ℝ)..1, f t x = 1 :=
+  (integral_eq_of_kimuraForwardPDE hM hf_cont0 hf_time hf_space hf_pde hf0 hf1 ht).trans hmass0
+
+/-- Time-dependent total-mass conservation (Eq. (1.2)) for $r(t, x)\,dx + a(t)\,\delta_0 +
+b(t)\,\delta_1$: $\frac{d}{dt}(\int_0^1 r(t, x)\,dx + a(t) + b(t)) = 0$ for all $t > 0$. -/
+theorem hasDerivAt_integral_add_atoms_of_kimuraForwardPDE
+    {M : ℝ → ℝ} {r : ℝ → ℝ → ℝ} {a b : ℝ → ℝ}
+    (hM : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 M x)
+    (hr_time : ContDiffOn ℝ 1 (Function.uncurry r) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (r t) x)
+    (hr_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ r s x) t + TauCeti.PDE.kimuraForwardOp M (r t) x = 0)
+    {t : ℝ} (ht : 0 < t) (ha : HasDerivAt a (-TauCeti.PDE.kimuraFlux M (r t) 0) t)
+    (hb : HasDerivAt b (TauCeti.PDE.kimuraFlux M (r t) 1) t) :
+    HasDerivAt (fun s ↦ (∫ x in (0 : ℝ)..1, r s x) + a s + b s) 0 t := by
+  simpa only [mul_one] using hasDerivAt_integral_mul_add_atoms_of_kimuraForwardPDE
+    (θ := fun _ : ℝ ↦ 1) hM (fun _ _ ↦ contDiffAt_const)
+    (fun x _ ↦ by simp [TauCeti.PDE.kimuraBackwardOp_apply]) hr_time hr_space hr_pde ht ha hb
+
+/-- Integrated total-mass conservation (Eq. (1.2)) for $r(t, x)\,dx + a(t)\,\delta_0 +
+b(t)\,\delta_1$ for all $t \ge 0$. -/
+theorem integral_add_atoms_eq_of_kimuraForwardPDE
+    {M : ℝ → ℝ} {r : ℝ → ℝ → ℝ} {a b : ℝ → ℝ}
+    (hM : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 M x)
+    (hr_cont0 : ContinuousOn (Function.uncurry r) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_time : ContDiffOn ℝ 1 (Function.uncurry r) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (r t) x)
+    (hr_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ r s x) t + TauCeti.PDE.kimuraForwardOp M (r t) x = 0)
+    (ha_cont : ContinuousOn a (Ici (0 : ℝ))) (hb_cont : ContinuousOn b (Ici (0 : ℝ)))
+    (ha : ∀ t : ℝ, 0 < t → HasDerivAt a (-TauCeti.PDE.kimuraFlux M (r t) 0) t)
+    (hb : ∀ t : ℝ, 0 < t → HasDerivAt b (TauCeti.PDE.kimuraFlux M (r t) 1) t) {t : ℝ} (ht : 0 ≤ t) :
+    (∫ x in (0 : ℝ)..1, r t x) + a t + b t = (∫ x in (0 : ℝ)..1, r 0 x) + a 0 + b 0 := by
+  simpa only [mul_one] using integral_mul_add_atoms_eq_of_kimuraForwardPDE
+    (θ := fun _ : ℝ ↦ 1) hM (fun _ _ ↦ contDiffAt_const)
+    (fun x _ ↦ by simp [TauCeti.PDE.kimuraBackwardOp_apply])
+    hr_cont0 hr_time hr_space hr_pde ha_cont hb_cont ha hb ht
+
+/-- Time-dependent $\theta_{\eta,\beta}$-moment conservation (Eq. (1.3)–(1.4)) for selection
+drift $M = \mathrm{kimuraSelectionDrift}\;\eta\;\beta$ with boundary fixation atoms
+$a(t)\,\delta_0 + b(t)\,\delta_1$ ($\theta_{\eta,\beta}(0) = 0$, $\theta_{\eta,\beta}(1) = 1$). -/
+theorem hasDerivAt_integral_fixationProb_mul_add_atoms_of_kimuraForwardPDE
+    (η β : ℝ) {r : ℝ → ℝ → ℝ} {a b : ℝ → ℝ}
+    (hr_time : ContDiffOn ℝ 1 (Function.uncurry r) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (r t) x)
+    (hr_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ r s x) t +
+        TauCeti.PDE.kimuraForwardOp (TauCeti.PDE.kimuraSelectionDrift η β) (r t) x = 0)
+    {t : ℝ} (ht : 0 < t)
+    (ha : HasDerivAt a (-TauCeti.PDE.kimuraFlux (TauCeti.PDE.kimuraSelectionDrift η β) (r t) 0) t)
+    (hb : HasDerivAt b (TauCeti.PDE.kimuraFlux (TauCeti.PDE.kimuraSelectionDrift η β) (r t) 1) t) :
+    HasDerivAt (fun s ↦
+      (∫ x in (0 : ℝ)..1, r s x * TauCeti.PDE.kimuraFixationProb η β x) + b s) 0 t := by
+  simpa only [TauCeti.PDE.kimuraFixationProb_zero, mul_zero, add_zero,
+    TauCeti.PDE.kimuraFixationProb_one, mul_one] using
+    hasDerivAt_integral_mul_add_atoms_of_kimuraForwardPDE
+      (fun _ _ ↦ (TauCeti.PDE.contDiff_kimuraSelectionDrift η β).contDiffAt)
+      (fun _ _ ↦ ((TauCeti.PDE.contDiff_kimuraFixationProb η β).of_le
+        (by simp : (2 : ℕ∞ω) ≤ (∞ : ℕ∞ω))).contDiffAt)
+      (fun x _ ↦ TauCeti.PDE.kimuraBackwardOp_kimuraFixationProb η β x)
+      hr_time hr_space hr_pde ht ha hb
+
+/-- Integrated $\theta_{\eta,\beta}$-moment conservation (Eq. (1.3)–(1.4)) for selection drift
+with interior density $r(t, x)$ and boundary fixation atoms $a(t)\,\delta_0 + b(t)\,\delta_1$. -/
+theorem integral_fixationProb_mul_add_atoms_eq_of_kimuraForwardPDE
+    (η β : ℝ) {r : ℝ → ℝ → ℝ} {a b : ℝ → ℝ}
+    (hr_cont0 : ContinuousOn (Function.uncurry r) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_time : ContDiffOn ℝ 1 (Function.uncurry r) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (r t) x)
+    (hr_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ r s x) t +
+        TauCeti.PDE.kimuraForwardOp (TauCeti.PDE.kimuraSelectionDrift η β) (r t) x = 0)
+    (ha_cont : ContinuousOn a (Ici (0 : ℝ))) (hb_cont : ContinuousOn b (Ici (0 : ℝ)))
+    (ha : ∀ t : ℝ, 0 < t →
+      HasDerivAt a (-TauCeti.PDE.kimuraFlux (TauCeti.PDE.kimuraSelectionDrift η β) (r t) 0) t)
+    (hb : ∀ t : ℝ, 0 < t →
+      HasDerivAt b (TauCeti.PDE.kimuraFlux (TauCeti.PDE.kimuraSelectionDrift η β) (r t) 1) t)
+    {t : ℝ} (ht : 0 ≤ t) :
+    (∫ x in (0 : ℝ)..1, r t x * TauCeti.PDE.kimuraFixationProb η β x) + b t =
+      (∫ x in (0 : ℝ)..1, r 0 x * TauCeti.PDE.kimuraFixationProb η β x) + b 0 := by
+  simpa only [TauCeti.PDE.kimuraFixationProb_zero, mul_zero, add_zero,
+    TauCeti.PDE.kimuraFixationProb_one, mul_one] using
+    integral_mul_add_atoms_eq_of_kimuraForwardPDE
+      (fun _ _ ↦ (TauCeti.PDE.contDiff_kimuraSelectionDrift η β).contDiffAt)
+      (fun _ _ ↦ ((TauCeti.PDE.contDiff_kimuraFixationProb η β).of_le
+        (by simp : (2 : ℕ∞ω) ≤ (∞ : ℕ∞ω))).contDiffAt)
+      (fun x _ ↦ TauCeti.PDE.kimuraBackwardOp_kimuraFixationProb η β x)
+      hr_cont0 hr_time hr_space hr_pde ha_cont hb_cont ha hb ht
+
+/-- Time-dependent pure-drift expectation conservation ($M \equiv 0$, $\theta(x) = x$, Eq. (1.3))
+for interior density $r(t, x)$ and boundary fixation atoms $a(t)\,\delta_0 + b(t)\,\delta_1$. -/
+theorem hasDerivAt_integral_id_mul_add_atoms_of_kimuraForwardPDE_pureDrift
+    {r : ℝ → ℝ → ℝ} {a b : ℝ → ℝ}
+    (hr_time : ContDiffOn ℝ 1 (Function.uncurry r) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (r t) x)
+    (hr_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ r s x) t + TauCeti.PDE.kimuraForwardOp (fun _ ↦ 0) (r t) x = 0)
+    {t : ℝ} (ht : 0 < t) (ha : HasDerivAt a (-TauCeti.PDE.kimuraFlux (fun _ ↦ 0) (r t) 0) t)
+    (hb : HasDerivAt b (TauCeti.PDE.kimuraFlux (fun _ ↦ 0) (r t) 1) t) :
+    HasDerivAt (fun s ↦ (∫ x in (0 : ℝ)..1, r s x * x) + b s) 0 t := by
+  have hM : TauCeti.PDE.kimuraSelectionDrift 0 0 = fun _ ↦ 0 :=
+    funext TauCeti.PDE.kimuraSelectionDrift_zero
+  rw [← hM] at hr_pde ha hb
+  simpa only [TauCeti.PDE.kimuraFixationProb_pureDrift] using
+    hasDerivAt_integral_fixationProb_mul_add_atoms_of_kimuraForwardPDE 0 0 hr_time hr_space
+      hr_pde ht ha hb
+
+/-- Integrated pure-drift expectation conservation ($M \equiv 0$, $\theta(x) = x$, Eq. (1.3))
+for interior density $r(t, x)$ and boundary fixation atoms $a(t)\,\delta_0 + b(t)\,\delta_1$. -/
+theorem integral_id_mul_add_atoms_eq_of_kimuraForwardPDE_pureDrift
+    {r : ℝ → ℝ → ℝ} {a b : ℝ → ℝ}
+    (hr_cont0 : ContinuousOn (Function.uncurry r) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_time : ContDiffOn ℝ 1 (Function.uncurry r) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))
+    (hr_space : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (r t) x)
+    (hr_pde : ∀ t : ℝ, 0 < t → ∀ x ∈ Ioo (0 : ℝ) 1,
+      deriv (fun s ↦ r s x) t + TauCeti.PDE.kimuraForwardOp (fun _ ↦ 0) (r t) x = 0)
+    (ha_cont : ContinuousOn a (Ici (0 : ℝ))) (hb_cont : ContinuousOn b (Ici (0 : ℝ)))
+    (ha : ∀ t : ℝ, 0 < t → HasDerivAt a (-TauCeti.PDE.kimuraFlux (fun _ ↦ 0) (r t) 0) t)
+    (hb : ∀ t : ℝ, 0 < t → HasDerivAt b (TauCeti.PDE.kimuraFlux (fun _ ↦ 0) (r t) 1) t)
+    {t : ℝ} (ht : 0 ≤ t) :
+    (∫ x in (0 : ℝ)..1, r t x * x) + b t = (∫ x in (0 : ℝ)..1, r 0 x * x) + b 0 := by
+  have hM : TauCeti.PDE.kimuraSelectionDrift 0 0 = fun _ ↦ 0 :=
+    funext TauCeti.PDE.kimuraSelectionDrift_zero
+  rw [← hM] at hr_pde ha hb
+  simpa only [TauCeti.PDE.kimuraFixationProb_pureDrift] using
+    integral_fixationProb_mul_add_atoms_eq_of_kimuraForwardPDE 0 0 hr_cont0 hr_time hr_space
+      hr_pde ha_cont hb_cont ha hb ht
+
+/-- Non-vacuity witness for time-dependent classical zero-flux conservation: for
+$M(x) = (1 - x) - 2x$, $f(t, x) = 2(1 - x) + e^{-3t}(x^2 - \frac{4}{3}x + \frac{1}{3}) \ge 0$
+solves $\partial_t f + \mathcal{K}_M f = 0$ with zero boundary flux and $\int_0^1 f(t,x)\,dx = 1$.
+-/
+theorem classicalConservation_nonvacuity_witness :
+    let M : ℝ → ℝ := TauCeti.PDE.kimuraMutationDrift 1 2
+    let f : ℝ → ℝ → ℝ := fun t x ↦
+      2 * (1 - x) + Real.exp (-3 * t) * (x ^ 2 - 4 / 3 * x + 1 / 3)
+    (∀ t : ℝ, 0 ≤ t → ∀ x ∈ Icc (0 : ℝ) 1, 0 ≤ f t x) ∧
+      (∀ t : ℝ, 0 < t → ∀ x : ℝ,
+        deriv (fun s ↦ f s x) t + TauCeti.PDE.kimuraForwardOp M (f t) x = 0) ∧
+      (∀ t : ℝ, TauCeti.PDE.kimuraFlux M (f t) 0 = 0 ∧
+        TauCeti.PDE.kimuraFlux M (f t) 1 = 0) ∧
+      (∀ t : ℝ, 0 < t → HasDerivAt (fun s ↦ ∫ x in (0 : ℝ)..1, f s x) 0 t) ∧
+      (∀ t : ℝ, 0 ≤ t → ∫ x in (0 : ℝ)..1, f t x = 1) := by
+  let M : ℝ → ℝ := TauCeti.PDE.kimuraMutationDrift 1 2
+  let g : ℝ → ℝ := fun x ↦ x ^ 2 - 4 / 3 * x + 1 / 3
+  let f : ℝ → ℝ → ℝ := fun t x ↦ 2 * (1 - x) + Real.exp (-3 * t) * g x
+  have hg_cd : ContDiff ℝ ∞ g :=
+    ((contDiff_id.pow 2).sub (contDiff_const.mul contDiff_id)).add contDiff_const
+  have hf_cd : ContDiff ℝ ∞ (Function.uncurry f) :=
+    (contDiff_const.mul (contDiff_const.sub contDiff_snd)).add
+      (((contDiff_const.mul contDiff_fst).exp).mul (hg_cd.comp contDiff_snd))
+  have hnn : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ Icc (0 : ℝ) 1, 0 ≤ f t x := fun t ht x hx ↦ by
+    have hexp_le : Real.exp (-3 * t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+    have hexp_nn : 0 ≤ Real.exp (-3 * t) := (Real.exp_pos _).le
+    have hmul : -(2 / 3 : ℝ) ≤ Real.exp (-3 * t) * (1 / 3 - x) := by nlinarith [hx.1, hx.2]
+    rw [show f t x = (1 - x) * (2 + Real.exp (-3 * t) * (1 / 3 - x)) by dsimp only [f, g]; ring]
+    exact mul_nonneg (sub_nonneg.mpr hx.2) (by linarith)
+  have hf'_x : ∀ t x : ℝ, HasDerivAt (f t) (-2 + Real.exp (-3 * t) * (2 * x - 4 / 3)) x :=
+    fun t x ↦ by
+      have h1 : HasDerivAt (fun y : ℝ ↦ 2 * (1 - y)) (-2) x := by
+        simpa using ((hasDerivAt_id x).const_sub 1).const_mul (2 : ℝ)
+      have h2 : HasDerivAt (fun y : ℝ ↦ Real.exp (-3 * t) * g y)
+          (Real.exp (-3 * t) * (2 * x - 4 / 3)) x := by
+        have hx1 : HasDerivAt (fun y : ℝ ↦ 4 / 3 * y) (4 / 3) x := by
+          simpa using (hasDerivAt_id x).const_mul (4 / 3 : ℝ)
+        exact (((((hasDerivAt_pow 2 x).sub hx1).add
+          (hasDerivAt_const x (1 / 3 : ℝ))).const_mul (Real.exp (-3 * t)))).congr_deriv
+          (by ring)
+      exact h1.add h2
+  have hprod_deriv : ∀ t x : ℝ,
+      deriv (fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * f t z) x =
+        (1 - 2 * x) * f t x +
+          TauCeti.PDE.kimuraDiffCoeff x * (-2 + Real.exp (-3 * t) * (2 * x - 4 / 3)) :=
+    fun t x ↦ ((TauCeti.PDE.hasDerivAt_kimuraDiffCoeff x).mul (hf'_x t x)).deriv
+  have hflux : ∀ t : ℝ, TauCeti.PDE.kimuraFlux M (f t) 0 = 0 ∧
+      TauCeti.PDE.kimuraFlux M (f t) 1 = 0 := fun t ↦ by
+    constructor <;>
+      (rw [TauCeti.PDE.kimuraFlux_apply, hprod_deriv]
+       simp only [M, TauCeti.PDE.kimuraMutationDrift_apply, TauCeti.PDE.kimuraDiffCoeff_apply, f, g]
+       ring)
+  have hpde : ∀ t : ℝ, 0 < t → ∀ x : ℝ,
+      deriv (fun s ↦ f s x) t + TauCeti.PDE.kimuraForwardOp M (f t) x = 0 := fun t _ x ↦ by
+    have hexp_dt : HasDerivAt (fun s : ℝ ↦ Real.exp (-3 * s)) (-3 * Real.exp (-3 * t)) t := by
+      have ha : HasDerivAt (fun s : ℝ ↦ -3 * s) (-3) t := by
+        simpa using (hasDerivAt_id t).const_mul (-3 : ℝ)
+      exact ha.exp.congr_deriv (by ring)
+    have hdt : deriv (fun s ↦ f s x) t = -3 * Real.exp (-3 * t) * g x :=
+      ((hasDerivAt_const t (2 * (1 - x))).add (hexp_dt.mul_const (g x))).congr_deriv (by ring)
+        |>.deriv
+    have h12 : HasDerivAt (fun y : ℝ ↦ 1 - 2 * y) (-2) x :=
+      (((show HasDerivAt (fun y : ℝ ↦ y) 1 x from hasDerivAt_id x).const_mul (2 : ℝ)).const_sub
+        1).congr_deriv (by norm_num)
+    have hf''_x : HasDerivAt (fun y ↦ -2 + Real.exp (-3 * t) * (2 * y - 4 / 3))
+        (Real.exp (-3 * t) * 2) x :=
+      ((((show HasDerivAt (fun y : ℝ ↦ y) 1 x from hasDerivAt_id x).const_mul (2 : ℝ)).sub_const
+        (4 / 3 : ℝ)).const_mul (Real.exp (-3 * t))).const_add (-2 : ℝ) |>.congr_deriv (by ring)
+    have hd2 : deriv (fun y ↦ deriv (fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * f t z) y) x =
+        (-2 * f t x + (1 - 2 * x) * (-2 + Real.exp (-3 * t) * (2 * x - 4 / 3))) +
+          ((1 - 2 * x) * (-2 + Real.exp (-3 * t) * (2 * x - 4 / 3)) +
+            TauCeti.PDE.kimuraDiffCoeff x * (Real.exp (-3 * t) * 2)) := by
+      rw [funext (hprod_deriv t)]
+      exact ((h12.mul (hf'_x t x)).add
+        ((TauCeti.PDE.hasDerivAt_kimuraDiffCoeff x).mul hf''_x)).deriv
+    have hM' : HasDerivAt M (-3) x := by
+      rw [show M = fun z : ℝ ↦ 1 - 3 * z from funext fun z ↦ by
+        simp only [M, TauCeti.PDE.kimuraMutationDrift_apply]; ring]
+      exact (((show HasDerivAt (fun z : ℝ ↦ z) 1 x from hasDerivAt_id x).const_mul
+        (3 : ℝ)).const_sub 1).congr_deriv (by norm_num)
+    have hMd : deriv (fun z ↦ M z * f t z) x =
+        -3 * f t x + M x * (-2 + Real.exp (-3 * t) * (2 * x - 4 / 3)) :=
+      (hM'.mul (hf'_x t x)).deriv
+    rw [TauCeti.PDE.kimuraForwardOp_apply, hd2, hMd, hdt]
+    simp only [M, TauCeti.PDE.kimuraMutationDrift_apply, TauCeti.PDE.kimuraDiffCoeff_apply, f, g]
+    ring
+  have hmass0 : ∫ x in (0 : ℝ)..1, f 0 x = 1 := by
+    rw [show f 0 = fun x ↦ x ^ 2 - 10 / 3 * x + 7 / 3 from funext fun x ↦ by
+        simp only [f, g, mul_zero, Real.exp_zero, one_mul]; ring,
+      intervalIntegral.integral_add
+        (f := fun x : ℝ ↦ x ^ 2 - 10 / 3 * x) (g := fun _ : ℝ ↦ 7 / 3)
+        (((continuous_pow 2).sub (continuous_const.mul continuous_id)).intervalIntegrable 0 1)
+        (continuous_const.intervalIntegrable 0 1),
+      intervalIntegral.integral_sub (f := fun x : ℝ ↦ x ^ 2) (g := fun x : ℝ ↦ 10 / 3 * x)
+        ((continuous_pow 2).intervalIntegrable 0 1)
+        ((continuous_const.mul continuous_id).intervalIntegrable 0 1),
+      integral_pow, intervalIntegral.integral_const_mul, integral_id,
+      intervalIntegral.integral_const]
+    norm_num
+  have hM_cd : ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 M x :=
+    fun _ _ ↦ (TauCeti.PDE.contDiff_kimuraMutationDrift 1 2).contDiffAt
+  have hf_time : ContDiffOn ℝ 1 (Function.uncurry f) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1) :=
+    (hf_cd.of_le (by simp)).contDiffOn.mono (Set.subset_univ _)
+  have hf_sp : ∀ t : ℝ, 0 < t → ∀ x ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (f t) x := fun s _ _ _ ↦
+    (hf_cd.comp (contDiff_const.prodMk contDiff_id)).of_le
+      (by simp : (2 : ℕ∞ω) ≤ (∞ : ℕ∞ω)) |>.contDiffAt
+  exact ⟨hnn, hpde, hflux,
+    fun _ ht ↦ hasDerivAt_integral_of_kimuraForwardPDE hM_cd hf_time hf_sp
+      (fun s hs x _ ↦ hpde s hs x) (fun s _ ↦ (hflux s).1) (fun s _ ↦ (hflux s).2) ht,
+    fun _ ht ↦ integral_eq_one_of_kimuraForwardPDE hM_cd
+      (hf_cd.continuous.continuousOn.mono (Set.subset_univ _)) hf_time hf_sp
+      (fun s hs x _ ↦ hpde s hs x) (fun s _ ↦ (hflux s).1) (fun s _ ↦ (hflux s).2) hmass0 ht⟩
+
+/-- Explicit elementary non-vacuity witness for pure-drift ($M \equiv 0$) mass and expectation
+conservation with boundary fixation atoms: $r(t, x) = e^{-2t}$, $a(t) = b(t) = \frac{1}{2}(1 -
+e^{-2t})$ solves $\partial_t r + \mathcal{K}_0 r = 0$ with $a'(t) = -\mathcal{J}_0(r(t))(0)$,
+$b'(t) = \mathcal{J}_0(r(t))(1)$, unit total mass $\int_0^1 r(t,x)\,dx + a(t) + b(t) = 1$, and
+conserved expectation $\int_0^1 r(t,x)\,x\,dx + b(t) = \frac{1}{2}$ for all $t \ge 0$. -/
+theorem pureDrift_atoms_nonvacuity_witness :
+    let r : ℝ → ℝ → ℝ := fun t _ ↦ Real.exp (-2 * t)
+    let a : ℝ → ℝ := fun t ↦ (1 - Real.exp (-2 * t)) / 2
+    let b : ℝ → ℝ := fun t ↦ (1 - Real.exp (-2 * t)) / 2
+    (∀ t : ℝ, 0 ≤ t → ∀ x ∈ Icc (0 : ℝ) 1, 0 ≤ r t x) ∧
+      (∀ t : ℝ, 0 ≤ t → 0 ≤ a t ∧ 0 ≤ b t) ∧
+      (∀ t : ℝ, 0 < t → ∀ x : ℝ,
+        deriv (fun s ↦ r s x) t + TauCeti.PDE.kimuraForwardOp (fun _ ↦ 0) (r t) x = 0) ∧
+      (∀ t : ℝ, 0 < t →
+        HasDerivAt a (-TauCeti.PDE.kimuraFlux (fun _ ↦ 0) (r t) 0) t ∧
+        HasDerivAt b (TauCeti.PDE.kimuraFlux (fun _ ↦ 0) (r t) 1) t) ∧
+      (∀ t : ℝ, 0 < t →
+        HasDerivAt (fun s ↦ (∫ x in (0 : ℝ)..1, r s x) + a s + b s) 0 t ∧
+        HasDerivAt (fun s ↦ (∫ x in (0 : ℝ)..1, r s x * x) + b s) 0 t) ∧
+      (∀ t : ℝ, 0 ≤ t →
+        (∫ x in (0 : ℝ)..1, r t x) + a t + b t = 1 ∧
+        (∫ x in (0 : ℝ)..1, r t x * x) + b t = 1 / 2) := by
+  let r : ℝ → ℝ → ℝ := fun t _ ↦ Real.exp (-2 * t)
+  let a : ℝ → ℝ := fun t ↦ (1 - Real.exp (-2 * t)) / 2
+  let b : ℝ → ℝ := fun t ↦ (1 - Real.exp (-2 * t)) / 2
+  have hexp_deriv :
+      ∀ t : ℝ, HasDerivAt (fun s : ℝ ↦ Real.exp (-2 * s)) (-2 * Real.exp (-2 * t)) t := fun t ↦ by
+    have ha : HasDerivAt (fun s : ℝ ↦ -2 * s) (-2) t := by
+      simpa using (hasDerivAt_id t).const_mul (-2 : ℝ)
+    exact ha.exp.congr_deriv (by ring)
+  have hr_cd : ContDiff ℝ ∞ (Function.uncurry r) := (contDiff_const.mul contDiff_fst).exp
+  have hflux_eq : ∀ t x : ℝ, TauCeti.PDE.kimuraFlux (fun _ ↦ 0) (r t) x =
+      -(1 - 2 * x) * Real.exp (-2 * t) := fun t x ↦ by
+    have hd := (TauCeti.PDE.hasDerivAt_kimuraDiffCoeff x).mul_const (Real.exp (-2 * t))
+    rw [TauCeti.PDE.kimuraFlux_apply, show (fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * r t z) =
+        fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * Real.exp (-2 * t) from rfl,
+      hd.deriv, zero_mul, add_zero]; ring
+  have hpde : ∀ t : ℝ, 0 < t → ∀ x : ℝ,
+      deriv (fun s ↦ r s x) t + TauCeti.PDE.kimuraForwardOp (fun _ ↦ 0) (r t) x = 0 := by
+    intro t _ x
+    have hd2 : deriv (fun y ↦ deriv (fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * r t z) y) x =
+        -2 * Real.exp (-2 * t) := by
+      rw [show (fun y ↦ deriv (fun z ↦ TauCeti.PDE.kimuraDiffCoeff z * r t z) y) =
+          fun y ↦ (1 - 2 * y) * Real.exp (-2 * t) from funext fun y ↦
+            ((TauCeti.PDE.hasDerivAt_kimuraDiffCoeff y).mul_const (Real.exp (-2 * t))).deriv]
+      have ha : HasDerivAt (fun y : ℝ ↦ 1 - 2 * y) (-2) x :=
+        (((show HasDerivAt (fun y : ℝ ↦ y) 1 x from hasDerivAt_id x).const_mul (2 : ℝ)).const_sub
+          1).congr_deriv (by norm_num)
+      exact (ha.mul_const (Real.exp (-2 * t))).deriv
+    rw [TauCeti.PDE.kimuraForwardOp_apply, hd2,
+      show deriv (fun z : ℝ ↦ (0 : ℝ) * r t z) x = 0 by simp, (hexp_deriv t).deriv]; ring
+  have hflux_bal : ∀ t : ℝ, 0 < t →
+      HasDerivAt a (-TauCeti.PDE.kimuraFlux (fun _ ↦ 0) (r t) 0) t ∧
+      HasDerivAt b (TauCeti.PDE.kimuraFlux (fun _ ↦ 0) (r t) 1) t := fun t _ ↦
+    let hda := (((hexp_deriv t).const_sub 1).div_const 2).congr_deriv (by ring)
+    ⟨hda.congr_deriv (by rw [hflux_eq t 0]; ring), hda.congr_deriv (by rw [hflux_eq t 1]; ring)⟩
+  have hr_time : ContDiffOn ℝ 1 (Function.uncurry r) (Ioi (0 : ℝ) ×ˢ Icc (0 : ℝ) 1) :=
+    (hr_cd.of_le (by simp)).contDiffOn.mono (Set.subset_univ _)
+  refine ⟨fun t _ x _ ↦ (Real.exp_pos _).le, fun t ht ↦ ?_, hpde, hflux_bal, fun t ht ↦
+    ⟨hasDerivAt_integral_add_atoms_of_kimuraForwardPDE (fun _ _ ↦ contDiffAt_const) hr_time
+      (fun _ _ _ _ ↦ contDiffAt_const) (fun s hs x _ ↦ hpde s hs x) ht
+      (hflux_bal t ht).1 (hflux_bal t ht).2,
+    hasDerivAt_integral_id_mul_add_atoms_of_kimuraForwardPDE_pureDrift hr_time
+      (fun _ _ _ _ ↦ contDiffAt_const) (fun s hs x _ ↦ hpde s hs x) ht
+      (hflux_bal t ht).1 (hflux_bal t ht).2⟩,
+    fun t _ ↦ ⟨by dsimp only [a, b]; simp [intervalIntegral.integral_const]; ring, by
+      dsimp only [a, b]
+      rw [show (fun x ↦ r t x * x) = fun x ↦ Real.exp (-2 * t) * x from rfl,
+        intervalIntegral.integral_const_mul, integral_id]; ring⟩⟩
+  have hle : Real.exp (-2 * t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  exact ⟨by dsimp only [a]; linarith, by dsimp only [b]; linarith⟩
+
+/-- Time-derivative mass and $\theta_{\eta,\beta}$-moment conservation (Eq. (1.2)–(1.3)) for the
+global measure-valued weak solution of Case 1 (natural selection $M = \mathrm{kimuraSelectionDrift}
+\;\eta\;\beta$, including pure drift $\eta = \beta = 0$), non-vacuous for any initial
+probability measure $f_0$ supported in $[0, 1]$. -/
+theorem kimura_selection_weakSolution_conservation_hasDerivAt
+    (η β : ℝ) (f₀ : Measure ℝ) [IsProbabilityMeasure f₀] (hf₀_supp : f₀ (Set.Icc 0 1)ᶜ = 0) :
+    ∃ (f : ℝ → Measure ℝ),
+      TauCeti.PDE.IsKimuraWeakSolution (TauCeti.PDE.kimuraSelectionDrift η β) f₀ f ∧
+      (∀ t : ℝ, 0 ≤ t → (f t Set.univ).toReal = 1) ∧
+      (∀ t : ℝ, 0 ≤ t →
+        ∫ x, TauCeti.PDE.kimuraFixationProb η β x ∂(f t) =
+          ∫ x, TauCeti.PDE.kimuraFixationProb η β x ∂f₀) ∧
+      (∀ t : ℝ, 0 < t → HasDerivAt (fun s ↦ (f s Set.univ).toReal) 0 t) ∧
+      (∀ t : ℝ, 0 < t →
+        HasDerivAt (fun s ↦ ∫ x, TauCeti.PDE.kimuraFixationProb η β x ∂(f s)) 0 t) := by
+  obtain ⟨f, _, _, _, hweak, _, _, hmass, hmom, _⟩ :=
+    TauCeti.PDE.chalubSouza_kimura_prob η β f₀ hf₀_supp
+  refine ⟨f, hweak, fun t ht ↦ by simp [hmass t ht], hmom, fun t ht ↦ ?_, fun t ht ↦ ?_⟩
+  · refine (hasDerivAt_const t (1 : ℝ)).congr_of_eventuallyEq ?_
+    filter_upwards [isOpen_Ioi.mem_nhds ht] with s hs
+    simp [hmass s hs.le]
+  · refine (hasDerivAt_const t
+        (∫ x, TauCeti.PDE.kimuraFixationProb η β x ∂f₀)).congr_of_eventuallyEq ?_
+    filter_upwards [isOpen_Ioi.mem_nhds ht] with s hs
+    exact hmom s hs.le
+
 end ClassicalConservation
 
 /-! ### 2. Case 1: Selection-Drift Well-Posedness and Sign Counterexample -/
 
 section CaseOne
 
-/-- Theorem 1.2 (`\label{thm}`) for Case 1 (natural selection $M(x) = x(1 - x)(\eta x + \beta)$):
+/-- Theorem 1.2 for Case 1 (natural selection $M(x) = x(1 - x)(\eta x + \beta)$):
 for any initial probability measure $f_0$ supported in $[0, 1]$, there exists an essentially unique
 global measure-valued weak solution $f$ conserving mass and the $\theta_{\eta,\beta}$-moment,
 decomposing into a smooth classical interior part $r(t, x)$ and monotone boundary point masses
@@ -210,7 +851,7 @@ theorem kimura_selection_wellPosed (η β : ℝ) (f₀ : Measure ℝ) [IsProbabi
         ∀ᵐ t ∂(Measure.restrict volume (Set.Ici 0)), f' t = f t) :=
   TauCeti.PDE.chalubSouza_kimura_prob η β f₀ hf₀_supp
 
-/-- Theorem 1.2 (`\label{thm}`) for Case 1 (pure drift $M(x) = 0$): specialization to zero
+/-- Theorem 1.2 for Case 1 (pure drift $M(x) = 0$): specialization to zero
 selection ($\eta = \beta = 0$) where total probability and expectation $\int x\,df_t(x)$ are
 conserved and the boundary weights converge exponentially to $1 - \int x\,df_0$ and
 $\int x\,df_0$. -/
@@ -248,7 +889,7 @@ theorem kimura_pureDrift_wellPosed (f₀ : Measure ℝ) [IsProbabilityMeasure f�
   TauCeti.PDE.chalubSouza_kimura_pureDrift f₀ hf₀_supp
 
 /-- Classical smooth steady-state counterexample (under standard Lean axioms) showing the
-sign error in Definition `\ref{def:weakSolution}` (`\frac{M(x)}{x(x-1)}`, which gives
+sign error in Definition 1.1 (`\frac{M(x)}{x(x-1)}`, which gives
 `TauCeti.PDE.IsKimuraWrongSignWeakSolution`):
 for mutation drift `M = TauCeti.PDE.kimuraMutationDrift 1 2` ($M(x) = (1 - x) - 2x$), the smooth
 probability density $f_\infty(x) = 2(1 - x)$ on $[0, 1]$ satisfies:
@@ -515,7 +1156,7 @@ end CaseOne
 
 section CaseTwo
 
-/-- Case 2 unique steady state (`\eqref{equ:SteadyMO}`): for $\gamma > 0$, a Borel probability
+/-- Case 2 unique steady state (Eq. (1.7)): for $\gamma > 0$, a Borel probability
 measure $\mu$ supported on $[0, 1]$ is a weak steady state for one-way mutation
 $M(x) = \gamma(1 - x)$ (`TauCeti.PDE.kimuraMutationDrift γ 0`) if and only if $\mu = \delta_1$. -/
 theorem kimura_oneWayMutation_weakSteadyState_iff {γ : ℝ} (hγ : 0 < γ) {μ : Measure ℝ} :
@@ -615,7 +1256,7 @@ private lemma deriv_beta_cutoff_product {γ μ : ℝ} (φ : ℝ → ℝ) (hφ : 
     TauCeti.PDE.kimuraMutationDrift_apply, hxpow, h1xpow]
   ring
 
-/-- Case 3 steady-state existence (`\eqref{MutationS}`): for any $\gamma, \mu > 0$, the canonical
+/-- Case 3 steady-state existence (Eq. (1.9)): for any $\gamma, \mu > 0$, the canonical
 Beta distribution `ProbabilityTheory.betaMeasure γ μ` (whose density on $(0, 1)$ is
 $B(\gamma, \mu)^{-1} x^{\gamma - 1} (1 - x)^{\mu - 1}$) is a weak steady state of the Kimura
 equation with two-way mutation drift `TauCeti.PDE.kimuraMutationDrift γ μ`. -/
@@ -818,7 +1459,7 @@ theorem kimura_twoWayMutation_moment_eq_betaMeasure {γ μ : ℝ} (hγ : 0 < γ)
     rw [ih, ← hrec_β] at hrec_ν
     exact mul_left_cancel₀ hpos hrec_ν
 
-/-- Uniqueness of the Case 3 steady state (`\eqref{MutationS}`): for any $\gamma, \mu > 0$, any
+/-- Uniqueness of the Case 3 steady state (Eq. (1.9)): for any $\gamma, \mu > 0$, any
 weak steady state $\nu$ of `kimuraMutationDrift γ μ` equals `ProbabilityTheory.betaMeasure γ μ`,
 proved via compact-support moment determinacy
 (`TauCeti.Measure.ext_of_forall_integral_pow_eq_of_support`) under standard Lean axioms. -/
@@ -832,7 +1473,7 @@ theorem kimura_twoWayMutation_weakSteadyState_unique {γ μ : ℝ} (hγ : 0 < γ
   exact TauCeti.Measure.ext_of_forall_integral_pow_eq_of_support isCompact_Icc hν.compl_Icc
     hbeta.compl_Icc (kimura_twoWayMutation_moment_eq_betaMeasure hγ hμ hν)
 
-/-- Exact characterization of Case 3 weak steady states (`\eqref{MutationS}`): for
+/-- Exact characterization of Case 3 weak steady states (Eq. (1.9)): for
 $\gamma, \mu > 0$, a Borel measure $\nu$ is a weak steady state of `kimuraMutationDrift γ μ` if and
 only if $\nu = \mathrm{betaMeasure}\;\gamma\;\mu$. -/
 theorem kimura_twoWayMutation_weakSteadyState_iff {γ μ : ℝ} (hγ : 0 < γ) (hμ : 0 < μ)

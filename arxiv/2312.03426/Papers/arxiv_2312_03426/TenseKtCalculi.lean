@@ -46,9 +46,9 @@ Lyon et al. (`arXiv:2312.03426`, published DOI `10.18778/0138-0680.2025.02`):
 
 ## Source correspondence
 
-- `main.tex` (§2.6, rules `(rf)`, `(rp)`, `(◇)`, `(◆)` of `D(Kt)`):
+- `main_BSL.tex` (§2.6, lines 1825–1856, rules `(rf)`, `(rp)`, `(◇)`, `(◆)` of `D(Kt)`):
   `DKtDeriv`, `KtDisplayDeriv`, `KtDisplayEquiv`, `DKtDeriv.sound`.
-- `main.tex` (§2.7):
+- `main_BSL.tex` (§2.7, lines 1864–1963):
   `LKtSeq`, `LKtDeriv`, `LKtDeriv.sound`.
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ Lyon et al. (`arXiv:2312.03426`, published DOI `10.18778/0138-0680.2025.02`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -221,7 +221,7 @@ end KtDisplayEquiv
 namespace DKtDeriv
 
 /-- Transport a $\mathsf{D(Kt)}$ derivation along a display equivalence. -/
-noncomputable def of_ktDisplayEquiv {P : Type u} {S₁ S₂ : KtNestedSeq P}
+noncomputable def ofKtDisplayEquiv {P : Type u} {S₁ S₂ : KtNestedSeq P}
     (h : KtDisplayEquiv S₁ S₂) (d : DKtDeriv S₁) : DKtDeriv S₂ :=
   h.toDKtDeriv d
 
@@ -312,14 +312,14 @@ namespace LKtSeq
 
 /-- Sequent composition $\Lambda_1 \odot \Lambda_2$ combining relational atoms and labeled
 formulas. -/
-def seqComp {P : Type u} {L : Type v} (Λ₁ Λ₂ : LKtSeq P L) : LKtSeq P L :=
+@[expose] def seqComp {P : Type u} {L : Type v} (Λ₁ Λ₂ : LKtSeq P L) : LKtSeq P L :=
   ⟨Λ₁.rel + Λ₂.rel, Λ₁.forms + Λ₂.forms⟩
 
 @[simp] lemma seqComp_rel {P : Type u} {L : Type v} (Λ₁ Λ₂ : LKtSeq P L) :
-    (seqComp Λ₁ Λ₂).rel = Λ₁.rel + Λ₂.rel := rfl
+    (seqComp Λ₁ Λ₂).rel = Λ₁.rel + Λ₂.rel := by rfl
 
 @[simp] lemma seqComp_forms {P : Type u} {L : Type v} (Λ₁ Λ₂ : LKtSeq P L) :
-    (seqComp Λ₁ Λ₂).forms = Λ₁.forms + Λ₂.forms := rfl
+    (seqComp Λ₁ Λ₂).forms = Λ₁.forms + Λ₂.forms := by rfl
 
 /-- Sequent composition is commutative. -/
 lemma seqComp_comm {P : Type u} {L : Type v} (Λ₁ Λ₂ : LKtSeq P L) :
@@ -332,7 +332,7 @@ lemma seqComp_assoc {P : Type u} {L : Type v} (Λ₁ Λ₂ Λ₃ : LKtSeq P L) :
   ext <;> simp [Multiset.add_assoc]
 
 /-- Finite set of all labels occurring in relational atoms `Λ.rel`. -/
-noncomputable def relLabels {P : Type u} {L : Type v} (Λ : LKtSeq P L) : Finset L :=
+@[expose] noncomputable def relLabels {P : Type u} {L : Type v} (Λ : LKtSeq P L) : Finset L :=
   have := Classical.decEq L
   Λ.rel.toFinset.image Prod.fst ∪ Λ.rel.toFinset.image Prod.snd
 
@@ -426,7 +426,7 @@ lemma activeLabels_zero_singleton {P : Type u} {L : Type v} (w : L) (A : KtFormu
   simp [OccursIn]
 
 /-- Multiset $\Gamma \restriction w$ of all formulas in `Λ.forms` annotated with label `w`. -/
-noncomputable def formsAt {P : Type u} {L : Type v} (Λ : LKtSeq P L) (w : L) :
+@[expose] noncomputable def formsAt {P : Type u} {L : Type v} (Λ : LKtSeq P L) (w : L) :
     Multiset (KtFormula P) :=
   have := Classical.decEq L
   (Λ.forms.filter fun p ↦ p.1 = w).map Prod.snd
@@ -434,7 +434,7 @@ noncomputable def formsAt {P : Type u} {L : Type v} (Λ : LKtSeq P L) (w : L) :
 /-- Definitional expansion of `LKtSeq.formsAt`. -/
 lemma formsAt_def {P : Type u} {L : Type v} (Λ : LKtSeq P L) (w : L) :
     have := Classical.decEq L
-    Λ.formsAt w = (Λ.forms.filter fun p ↦ p.1 = w).map Prod.snd := rfl
+    Λ.formsAt w = (Λ.forms.filter fun p ↦ p.1 = w).map Prod.snd := by rfl
 
 @[simp]
 lemma formsAt_mk_zero {P : Type u} {L : Type v} (R : Multiset (L × L)) (w : L) :
@@ -478,7 +478,7 @@ lemma formsAt_add {P : Type u} {L : Type v} (R : Multiset (L × L))
 /-- `formsAt` does not depend on the relational component `rel`. -/
 lemma formsAt_rel_indep {P : Type u} {L : Type v} (R₁ R₂ : Multiset (L × L))
     (Γ : Multiset (L × KtFormula P)) (w : L) :
-    (⟨R₁, Γ⟩ : LKtSeq P L).formsAt w = (⟨R₂, Γ⟩ : LKtSeq P L).formsAt w := rfl
+    (⟨R₁, Γ⟩ : LKtSeq P L).formsAt w = (⟨R₂, Γ⟩ : LKtSeq P L).formsAt w := by rfl
 
 @[simp]
 lemma mem_formsAt_iff {P : Type u} {L : Type v} {Λ : LKtSeq P L} {w : L} {A : KtFormula P} :

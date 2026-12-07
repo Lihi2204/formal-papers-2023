@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -34,7 +34,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes the explicit $(\mu_1, \mu_2)$ parameterization of the Lyapunov boundary
 matrix $\Psi_{\mu_1, \mu_2}$, the optimization of the decay rate
 $\lambda(\mu_1) = \min\{f(\mu_1), g(\mu_1)\}$, and the time-varying-delay benchmark from
-Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`) under standard Lean
+Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v3`) under standard Lean
 axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ axioms.
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   * Section 4.1(5) (lines 1138--1209): `mu1UpperBound`, `mu2Companion`, `det_psiMatrix_eq`,
     `quadForm2_psiMatrix_mu2Companion_nonpos`, `exists_gap_psiMatrix_mu2Companion`.
   * Section 3.2 (Proposition 3.1, Eq. (3.8), Claims 2--3, lines

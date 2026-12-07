@@ -25,8 +25,8 @@ This module formalizes Section 5 of `arXiv:2301.05049`:
   range `r*` preserving `Vis(T, P^∞)` satisfies
   `r* = max_{i ∈ P} sup_{x ∈ VorVis(p_i, P^∞)} dist(p_i, x)`.
 * **Theorem 5 (`main.tex:733-735`)**: Computing `r*` can be solved in `O(n + (m^2 + k_c) log n)`
-  time by first computing `VorVis(T, P^∞)` and then scanning its contiguous segments alongside the
-  sorted terrain vertices in `O(n + |VorVis|)` time.
+  time and `O(n + m^2 + k_c)` space by first computing `VorVis(T, P^∞)` and then scanning its
+  contiguous segments alongside the sorted terrain vertices in `O(n + |VorVis|)` time.
 
 ## Main definitions
 
@@ -522,17 +522,57 @@ private theorem dist_le_endpoints_or_interior_vertices (T : Terrain n) (i : Fin 
           rw [← heq_a]; exact hRa
   exact le_trans h1 (max_le hl_le hr_le)
 
+/-- Two-pointer edge index for a point `x` separated from vertices `< idx` and `≥ idx`. -/
+def edgeAtPtr (idx n : ℕ) : ℕ :=
+  if idx = 0 then 0 else min (idx - 1) (n - 2)
+
+private theorem point_eq_edgeAtPtr (T : Terrain n) {idx : ℕ} {x : ℝ}
+    (hx : x ∈ T.domain) (hidx : idx ≤ n)
+    (hprev : ∀ v : Fin n, v.1 < idx → T.x v ≤ x)
+    (hnext : ∀ v : Fin n, idx ≤ v.1 → x ≤ T.x v) :
+    let e := edgeAtPtr idx n
+    ∃ hk : e + 1 < n,
+      T.x ⟨e, by omega⟩ ≤ x ∧ x ≤ T.x ⟨e + 1, hk⟩ ∧
+      T.point x = mkPoint x (T.edgeLine e hk x) := by
+  have hn := T.hn
+  have hk : edgeAtPtr idx n + 1 < n := by
+    unfold edgeAtPtr; split_ifs <;> omega
+  have hlo : T.x ⟨edgeAtPtr idx n, by omega⟩ ≤ x := by
+    unfold edgeAtPtr
+    split_ifs with h0
+    · rw [show (⟨0, by omega⟩ : Fin n) = T.firstIdx from Fin.ext T.firstIdx_val.symm,
+        ← T.xMin_eq]
+      exact (T.mem_domain_iff.mp hx).1
+    · exact hprev ⟨min (idx - 1) (n - 2), by omega⟩ (by simp; omega)
+  have hhi : x ≤ T.x ⟨edgeAtPtr idx n + 1, hk⟩ := by
+    by_cases h0 : idx = 0
+    · have heq : (⟨edgeAtPtr idx n + 1, hk⟩ : Fin n) = ⟨1, by omega⟩ := by
+        ext; change edgeAtPtr idx n + 1 = 1; unfold edgeAtPtr; split_ifs; omega
+      rw [heq]; exact hnext ⟨1, by omega⟩ (by simp [h0])
+    · by_cases hlt : idx - 1 < n - 2
+      · have heq : (⟨edgeAtPtr idx n + 1, hk⟩ : Fin n) = ⟨idx, by omega⟩ := by
+          ext; change edgeAtPtr idx n + 1 = idx; unfold edgeAtPtr; split_ifs; omega
+        rw [heq]; exact hnext ⟨idx, by omega⟩ (by simp)
+      · have heq : (⟨edgeAtPtr idx n + 1, hk⟩ : Fin n) = T.lastIdx := by
+          ext; change edgeAtPtr idx n + 1 = T.lastIdx.1
+          rw [T.lastIdx_val]; unfold edgeAtPtr; split_ifs; omega
+        rw [heq, ← T.xMax_eq]; exact (T.mem_domain_iff.mp hx).2
+  refine ⟨hk, hlo, hhi, ?_⟩
+  rw [point2D_ext_iff]
+  exact ⟨by simp [T.point_zero, mkPoint_zero],
+    by simp [T.point_one, mkPoint_one, T.height_eq_edgeLine hk hlo hhi]⟩
+
 /-- Advance vertex pointer `idx` across all vertices with `T.x idx < r`, updating running maximum
 `acc` with `dist (T.vertices i) (T.vertices idx)` for every vertex strictly inside `(l, r)`. -/
 noncomputable def scanVertsInSeg (T : Terrain n) (opt : Option (Fin n)) (l r : ℝ) :
-    ℕ → ℕ → ℝ → TimeM ℕ (ℕ × ℝ)
+    ℕ → ℕ → ℝ → TimeSpaceM (ℕ × ℝ)
   | 0, idx, acc => pure (idx, acc)
   | fuel + 1, idx, acc =>
       if hidx : idx < n then
         by
           classical
           exact if T.x ⟨idx, hidx⟩ < r then
-            TimeM.tick 1 >>= fun _ ↦
+            TimeSpaceM.tick 1 >>= fun _ ↦
               let acc' := match opt with
                 | none => acc
                 | some i =>
@@ -557,23 +597,26 @@ private theorem scanVertsInSeg_spec (T : Terrain n) (opt : Option (Fin n)) (l r 
           dist (T.vertices i) (T.vertices v) ≤ res.ret.2) ∧
         (res.ret.2 = acc ∨ ∃ v : Fin n, l < T.x v ∧ T.x v < r ∧
           res.ret.2 = dist (T.vertices i) (T.vertices v))) ∧
-      (opt = none → res.ret.2 = acc) := by
+      (opt = none → res.ret.2 = acc) ∧
+      ∀ cur, res.heap cur = (cur, cur) := by
   intro fuel
   induction fuel with
   | zero =>
     intro idx acc hfuel hle hprev_r
     have hidx_eq : idx = n := by omega
     subst hidx_eq
-    simp only [scanVertsInSeg, TimeM.time_pure, TimeM.ret_pure, Nat.sub_self, le_rfl, true_and]
+    simp only [scanVertsInSeg, TimeSpaceM.time_pure, TimeSpaceM.ret_pure, TimeSpaceM.heap_pure,
+      Nat.sub_self, le_rfl, true_and]
     exact ⟨hprev_r, fun v hv ↦ by omega, fun i _ ↦ ⟨fun v hv _ _ ↦ by omega, Or.inl trivial⟩,
-      fun _ ↦ trivial⟩
+      fun _ ↦ trivial, fun _ ↦ trivial⟩
   | succ fuel ih =>
     intro idx acc hfuel hle hprev_r
     unfold scanVertsInSeg
     by_cases hidx : idx < n
     · simp only [hidx, ↓reduceDIte]
       by_cases hxr : T.x ⟨idx, hidx⟩ < r
-      · simp only [hxr, ↓reduceIte, TimeM.time_bind, TimeM.time_tick, TimeM.ret_bind]
+      · simp only [hxr, ↓reduceIte, TimeSpaceM.time_bind, TimeSpaceM.time_tick,
+          TimeSpaceM.ret_bind]
         set acc' := match opt with
           | none => acc
           | some i =>
@@ -594,7 +637,7 @@ private theorem scanVertsInSeg_spec (T : Terrain n) (opt : Option (Fin n)) (l r 
         have hrec := ih (idx + 1) acc' (by omega) (by omega) hprev_r'
         dsimp only at hrec
         refine ⟨by omega, by omega, hrec.2.2.1, hrec.2.2.2.1, hrec.2.2.2.2.1,
-          le_trans hacc_le hrec.2.2.2.2.2.1, fun i hopt ↦ ?_, fun hnone ↦ ?_⟩
+          le_trans hacc_le hrec.2.2.2.2.2.1, fun i hopt ↦ ?_, fun hnone ↦ ?_, fun cur ↦ ?_⟩
         · have hrec_i := hrec.2.2.2.2.2.2.1 i hopt
           constructor
           · intro v hv hlv hvr
@@ -615,36 +658,48 @@ private theorem scanVertsInSeg_spec (T : Terrain n) (opt : Option (Fin n)) (l r 
                 · exact Or.inr ⟨⟨idx, hidx⟩, hlv, hxr, h⟩
               · exact Or.inl rfl
             · exact Or.inr hex
-        · rw [hrec.2.2.2.2.2.2.2 hnone]; simp [acc', hnone]
-      · simp only [hxr, ↓reduceIte, TimeM.time_pure, TimeM.ret_pure, Nat.sub_self, le_rfl, true_and]
+        · rw [hrec.2.2.2.2.2.2.2.1 hnone]; simp [acc', hnone]
+        · simp only [TimeSpaceM.heap_bind, TimeSpaceM.heap_tick]
+          rw [hrec.2.2.2.2.2.2.2.2 cur]; simp only [max_self]
+      · simp only [hxr, ↓reduceIte, TimeSpaceM.time_pure, TimeSpaceM.ret_pure,
+          TimeSpaceM.heap_pure, Nat.sub_self, le_rfl, true_and]
         have hge_all : ∀ v : Fin n, idx ≤ v.1 → r ≤ T.x v := by
           intro v hv
           exact le_trans (not_lt.mp hxr)
             (T.x_strictMono.monotone (show (⟨idx, hidx⟩ : Fin n) ≤ v from hv))
         exact ⟨hle, hprev_r, hge_all, fun i _ ↦ ⟨fun v hv _ hvr ↦
-          absurd hvr (not_lt_of_ge (hge_all v hv)), Or.inl trivial⟩, fun _ ↦ trivial⟩
-    · simp only [hidx, ↓reduceDIte, TimeM.time_pure, TimeM.ret_pure, Nat.sub_self, le_rfl, true_and]
+          absurd hvr (not_lt_of_ge (hge_all v hv)), Or.inl trivial⟩,
+          fun _ ↦ trivial, fun _ ↦ trivial⟩
+    · simp only [hidx, ↓reduceDIte, TimeSpaceM.time_pure, TimeSpaceM.ret_pure,
+        TimeSpaceM.heap_pure, Nat.sub_self, le_rfl, true_and]
       have hidx_eq : idx = n := by omega
       subst hidx_eq
       exact ⟨le_rfl, hprev_r, fun v hv ↦ by omega,
-        fun i _ ↦ ⟨fun v hv _ _ ↦ by omega, Or.inl trivial⟩, fun _ ↦ trivial⟩
+        fun i _ ↦ ⟨fun v hv _ _ ↦ by omega, Or.inl trivial⟩, fun _ ↦ trivial, fun _ ↦ trivial⟩
 
-/-- Two-pointer `O(n + |segs|)` scan across sorted Voronoi segments and sorted terrain vertices. -/
+/-- Two-pointer `O(n + |segs|)` scan across sorted Voronoi segments and sorted terrain vertices,
+evaluating endpoint heights in `O(1)` via `edgeAtPtr` and `T.edgeLine`. -/
 noncomputable def scanMinVisRangeAux (T : Terrain n) :
-    ℕ → ℝ → List (ℝ × ℝ × Option (Fin n)) → TimeM ℕ ℝ
+    ℕ → ℝ → List (ℝ × ℝ × Option (Fin n)) → TimeSpaceM ℝ
   | _, acc, [] => pure acc
   | idx, acc, (l, r, opt) :: rest =>
-      TimeM.tick 1 >>= fun _ ↦
+      TimeSpaceM.tick 1 >>= fun _ ↦
+        let eL := edgeAtPtr idx n
+        let pL := if hk : eL + 1 < n then mkPoint l (T.edgeLine eL hk l) else mkPoint l 0
         let acc1 := match opt with
           | none => acc
-          | some i =>
-              max acc (max (dist (T.vertices i) (T.point l)) (dist (T.vertices i) (T.point r)))
+          | some i => max acc (dist (T.vertices i) pL)
         T.scanVertsInSeg opt l r (n - idx) idx acc1 >>= fun (idx', acc2) ↦
-          T.scanMinVisRangeAux idx' acc2 rest
+          let eR := edgeAtPtr idx' n
+          let pR := if hk : eR + 1 < n then mkPoint r (T.edgeLine eR hk r) else mkPoint r 0
+          let acc3 := match opt with
+            | none => acc2
+            | some i => max acc2 (dist (T.vertices i) pR)
+          T.scanMinVisRangeAux idx' acc3 rest
 
 /-- Linearly scan a `VorVis` segment decomposition to compute the maximum owner distance `r*`. -/
 noncomputable def scanMinVisRange (T : Terrain n)
-    (segs : List (ℝ × ℝ × Option (Fin n))) : TimeM ℕ ℝ :=
+    (segs : List (ℝ × ℝ × Option (Fin n))) : TimeSpaceM ℝ :=
   T.scanMinVisRangeAux 0 0 segs
 
 private theorem scanMinVisRangeAux_spec (T : Terrain n) :
@@ -653,19 +708,21 @@ private theorem scanMinVisRangeAux_spec (T : Terrain n) :
       IsContiguousDecomp a T.xMax segs →
       idx ≤ n →
       (∀ v : Fin n, v.1 < idx → T.x v ≤ a) →
+      (∀ v : Fin n, idx ≤ v.1 → a ≤ T.x v) →
       let res := T.scanMinVisRangeAux idx acc segs
       res.time ≤ segs.length + (n - idx) ∧
       acc ≤ res.ret ∧
       (∀ seg ∈ segs, ∀ i : Fin n, seg.2.2 = some i →
         ∀ t ∈ Set.Icc seg.1 seg.2.1, dist (T.vertices i) (T.point t) ≤ res.ret) ∧
       (res.ret = acc ∨ ∃ seg ∈ segs, ∃ i : Fin n, seg.2.2 = some i ∧
-        ∃ t ∈ Set.Icc seg.1 seg.2.1, res.ret = dist (T.vertices i) (T.point t)) := by
+        ∃ t ∈ Set.Icc seg.1 seg.2.1, res.ret = dist (T.vertices i) (T.point t)) ∧
+      ∀ cur, res.heap cur = (cur, cur) := by
   intro segs
   induction segs with
   | nil =>
     intro a idx acc _ hdecomp; cases hdecomp
   | cons seg rest ih =>
-    intro a idx acc ha hdecomp hidx hprev
+    intro a idx acc ha hdecomp hidx hprev hnext
     rcases seg with ⟨l, r, opt⟩
     have hlr_info : l = a ∧ l < r ∧ (rest = [] → r = T.xMax) ∧
         (rest ≠ [] → IsContiguousDecomp r T.xMax rest) := by
@@ -693,9 +750,13 @@ private theorem scanMinVisRangeAux_spec (T : Terrain n) :
         exact le_of_lt (hdecomp_le hd)
     have hl_dom : l ∈ T.domain := T.mem_domain_iff.mpr ⟨ha, le_trans (le_of_lt hlr) hr_le_max⟩
     have hr_dom : r ∈ T.domain := T.mem_domain_iff.mpr ⟨le_trans ha (le_of_lt hlr), hr_le_max⟩
+    obtain ⟨hkL, _, _, hpL_eq⟩ := T.point_eq_edgeAtPtr hl_dom hidx hprev hnext
+    set pL := if hk : edgeAtPtr idx n + 1 < n then
+      mkPoint l (T.edgeLine (edgeAtPtr idx n) hk l) else mkPoint l 0
+    have hpL : pL = T.point l := by simp only [pL, hkL, ↓reduceDIte]; exact hpL_eq.symm
     set acc1 := match opt with
       | none => acc
-      | some i => max acc (max (dist (T.vertices i) (T.point l)) (dist (T.vertices i) (T.point r)))
+      | some i => max acc (dist (T.vertices i) pL)
     have hacc_le1 : acc ≤ acc1 := by
       dsimp only [acc1]; cases opt <;> [exact le_rfl; exact le_max_left ..]
     have hsv := T.scanVertsInSeg_spec opt l r (n - idx) idx acc1 le_rfl hidx
@@ -704,74 +765,90 @@ private theorem scanMinVisRangeAux_spec (T : Terrain n) :
     set idx' := (T.scanVertsInSeg opt l r (n - idx) idx acc1).ret.1
     set acc2 := (T.scanVertsInSeg opt l r (n - idx) idx acc1).ret.2
     have hacc1_le2 : acc1 ≤ acc2 := hsv.2.2.2.2.2.1
+    obtain ⟨hkR, _, _, hpR_eq⟩ := T.point_eq_edgeAtPtr hr_dom hsv.2.2.1
+      (fun v hv ↦ le_of_lt (hsv.2.2.2.1 v hv)) hsv.2.2.2.2.1
+    set pR := if hk : edgeAtPtr idx' n + 1 < n then
+      mkPoint r (T.edgeLine (edgeAtPtr idx' n) hk r) else mkPoint r 0
+    have hpR : pR = T.point r := by simp only [pR, hkR, ↓reduceDIte]; exact hpR_eq.symm
+    set acc3 := match opt with
+      | none => acc2
+      | some i => max acc2 (dist (T.vertices i) pR)
+    have hacc2_le3 : acc2 ≤ acc3 := by
+      dsimp only [acc3]; cases opt <;> [exact le_rfl; exact le_max_left ..]
     have hseg_dom : ∀ i : Fin n, opt = some i →
-        ∀ t ∈ Set.Icc l r, dist (T.vertices i) (T.point t) ≤ acc2 := by
+        ∀ t ∈ Set.Icc l r, dist (T.vertices i) (T.point t) ≤ acc3 := by
       intro i hopt t ht
       refine T.dist_le_endpoints_or_interior_vertices i hl_dom hr_dom ht.1 ht.2 ?_ ?_ ?_
-      · exact le_trans (by
-          simp only [acc1, hopt]
-          exact le_trans (le_max_left ..) (le_max_right ..)) hacc1_le2
-      · exact le_trans (by
-          simp only [acc1, hopt]
-          exact le_trans (le_max_right ..) (le_max_right ..)) hacc1_le2
+      · have h1 : dist (T.vertices i) (T.point l) ≤ acc1 := by
+          simp only [acc1, hopt, hpL]; exact le_max_right ..
+        exact le_trans h1 (le_trans hacc1_le2 hacc2_le3)
+      · have h1 : dist (T.vertices i) (T.point r) ≤ acc3 := by
+          simp only [acc3, hopt, hpR]; exact le_max_right ..
+        exact h1
       · intro v hlv hvr
         have hidx_le : idx ≤ v.1 := by
           by_contra hlt
           exact absurd hlv (not_lt_of_ge (hprev v (by omega)))
-        exact (hsv.2.2.2.2.2.2.1 i hopt).1 v hidx_le hlv hvr
-    have hacc2_real : acc2 = acc ∨
-        ∃ i : Fin n, opt = some i ∧ ∃ t ∈ Set.Icc l r, acc2 = dist (T.vertices i) (T.point t) := by
+        exact le_trans ((hsv.2.2.2.2.2.2.1 i hopt).1 v hidx_le hlv hvr) hacc2_le3
+    have hacc3_real : acc3 = acc ∨
+        ∃ i : Fin n, opt = some i ∧ ∃ t ∈ Set.Icc l r, acc3 = dist (T.vertices i) (T.point t) := by
       cases opt with
-      | none => exact Or.inl ((hsv.2.2.2.2.2.2.2 rfl).trans rfl)
+      | none => exact Or.inl (hsv.2.2.2.2.2.2.2.1 rfl)
       | some i =>
-        rcases (hsv.2.2.2.2.2.2.1 i rfl).2 with h1 | ⟨v, hlv, hvr, hv_eq⟩
-        · rw [h1]; dsimp only [acc1]
-          rcases max_cases acc (max (dist (T.vertices i) (T.point l))
-              (dist (T.vertices i) (T.point r))) with ⟨h, _⟩ | ⟨h, _⟩
-          · exact Or.inl h
-          · rw [h]
-            rcases max_cases (dist (T.vertices i) (T.point l))
-                (dist (T.vertices i) (T.point r)) with ⟨h', _⟩ | ⟨h', _⟩
-            · exact Or.inr ⟨i, rfl, l, ⟨le_rfl, le_of_lt hlr⟩, h'⟩
-            · exact Or.inr ⟨i, rfl, r, ⟨le_of_lt hlr, le_rfl⟩, h'⟩
-        · exact Or.inr ⟨i, rfl, T.x v, ⟨le_of_lt hlv, le_of_lt hvr⟩,
-            by rw [T.point_vertex]; exact hv_eq⟩
+        dsimp only [acc3]
+        rcases max_cases acc2 (dist (T.vertices i) pR) with ⟨h3, _⟩ | ⟨h3, _⟩
+        · rw [h3]
+          rcases (hsv.2.2.2.2.2.2.1 i rfl).2 with h1 | ⟨v, hlv, hvr, hv_eq⟩
+          · rw [h1]; dsimp only [acc1]
+            rcases max_cases acc (dist (T.vertices i) pL) with ⟨h, _⟩ | ⟨h, _⟩
+            · exact Or.inl h
+            · exact Or.inr ⟨i, rfl, l, ⟨le_rfl, le_of_lt hlr⟩, by rw [← hpL]; exact h⟩
+          · exact Or.inr ⟨i, rfl, T.x v, ⟨le_of_lt hlv, le_of_lt hvr⟩,
+              by rw [T.point_vertex]; exact hv_eq⟩
+        · exact Or.inr ⟨i, rfl, r, ⟨le_of_lt hlr, le_rfl⟩, by rw [← hpR]; exact h3⟩
     cases rest with
     | nil =>
-      simp only [scanMinVisRangeAux, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure,
-        TimeM.ret_bind, TimeM.ret_pure, List.length_singleton, List.mem_singleton]
+      simp only [scanMinVisRangeAux, TimeSpaceM.time_bind, TimeSpaceM.time_tick,
+        TimeSpaceM.time_pure, TimeSpaceM.ret_bind, TimeSpaceM.ret_pure, List.length_singleton,
+        List.mem_singleton]
       change 1 + ((T.scanVertsInSeg opt l r (n - idx) idx acc1).time + 0) ≤ _ ∧ _
-      refine ⟨by omega, le_trans hacc_le1 hacc1_le2, ?_, ?_⟩
+      refine ⟨by omega, le_trans hacc_le1 (le_trans hacc1_le2 hacc2_le3), ?_, ?_, fun cur ↦ ?_⟩
       · rintro seg' rfl i hopt t ht; exact hseg_dom i hopt t ht
-      · rcases hacc2_real with h | ⟨i, hopt, t, ht, heq⟩
+      · rcases hacc3_real with h | ⟨i, hopt, t, ht, heq⟩
         · exact Or.inl h
         · exact Or.inr ⟨(l, r, opt), rfl, i, hopt, t, ht, heq⟩
+      · simp only [TimeSpaceM.heap_bind, TimeSpaceM.heap_tick, TimeSpaceM.heap_pure]
+        rw [hsv.2.2.2.2.2.2.2.2 cur]; simp only [max_self]
     | cons s' sr =>
-      have hrec := ih r idx' acc2 (le_trans ha (le_of_lt hlr)) (hcons_r (by simp)) hsv.2.2.1
-        (fun v hv ↦ le_of_lt (hsv.2.2.2.1 v hv))
+      have hrec := ih r idx' acc3 (le_trans ha (le_of_lt hlr)) (hcons_r (by simp)) hsv.2.2.1
+        (fun v hv ↦ le_of_lt (hsv.2.2.2.1 v hv)) hsv.2.2.2.2.1
       dsimp only at hrec
       unfold scanMinVisRangeAux
-      simp only [TimeM.time_bind, TimeM.time_tick, TimeM.ret_bind, List.length_cons]
+      simp only [TimeSpaceM.time_bind, TimeSpaceM.time_tick, TimeSpaceM.ret_bind, List.length_cons]
       change 1 + ((T.scanVertsInSeg opt l r (n - idx) idx acc1).time +
-        (T.scanMinVisRangeAux idx' acc2 (s' :: sr)).time) ≤ _ ∧ _
+        (T.scanMinVisRangeAux idx' acc3 (s' :: sr)).time) ≤ _ ∧ _
       refine ⟨by have hlen_s : (s' :: sr).length = sr.length + 1 := rfl; omega,
-        le_trans (le_trans hacc_le1 hacc1_le2) hrec.2.1, ?_, ?_⟩
+        le_trans (le_trans hacc_le1 (le_trans hacc1_le2 hacc2_le3)) hrec.2.1, ?_, ?_, fun cur ↦ ?_⟩
       · intro seg' hmem i hopt t ht
         rcases List.mem_cons.mp hmem with rfl | hmem'
         · exact le_trans (hseg_dom i hopt t ht) hrec.2.1
         · exact hrec.2.2.1 seg' hmem' i hopt t ht
-      · rcases hrec.2.2.2 with heq | ⟨seg', hmem, i, hopt, t, ht, hdist⟩
+      · rcases hrec.2.2.2.1 with heq | ⟨seg', hmem, i, hopt, t, ht, hdist⟩
         · rw [heq]
-          rcases hacc2_real with h | ⟨i, hopt, t, ht, hdist⟩
+          rcases hacc3_real with h | ⟨i, hopt, t, ht, hdist⟩
           · exact Or.inl h
           · exact Or.inr ⟨(l, r, opt), List.mem_cons_self .., i, hopt, t, ht, hdist⟩
         · exact Or.inr ⟨seg', List.mem_cons_of_mem _ hmem, i, hopt, t, ht, hdist⟩
+      · simp only [TimeSpaceM.heap_bind, TimeSpaceM.heap_tick]
+        rw [hsv.2.2.2.2.2.2.2.2 cur, hrec.2.2.2.2 cur]; simp only [max_self]
 
-/-- Complete `O(n + (m^2 + k_c) log n)`-time algorithm computing `r* = T.minVisRange P`
-(`arXiv:2301.05049`, Section 5, **Theorem 5**). -/
-noncomputable def computeMinVisRange (T : Terrain n) (pList : List (Fin n)) : TimeM ℕ ℝ :=
+/-- Complete `O(n + (m^2 + k_c) log n)`-time, `O(n + m^2 + k_c)`-space algorithm computing
+`r* = T.minVisRange P` (`arXiv:2301.05049`, Section 5, **Theorem 5**). -/
+noncomputable def computeMinVisRange (T : Terrain n) (pList : List (Fin n)) : TimeSpaceM ℝ :=
   T.computeVorVis pList >>= fun segs ↦
-    T.scanMinVisRange segs
+    T.scanMinVisRange segs >>= fun rStar ↦
+      TimeSpaceM.free segs.length >>= fun _ ↦
+        pure rStar
 
 /-- Helper: every point in `[a, b]` outside the finite endpoint set of a contiguous decomposition
 lies in the open interior `(seg.1, seg.2.1)` of some segment `seg ∈ segs`. -/
@@ -799,25 +876,35 @@ private theorem exists_seg_Ioo_of_isContiguousDecomp {α : Type*} {a b : ℝ}
         exact ⟨seg', List.mem_cons_of_mem _ hmem, hy'⟩
 
 /-- **Theorem 5** (`main.tex:733-735`): The problem of computing the minimum visibility range `r*`
-such that `Vis(T, P^{r*}) = Vis(T, P^∞)` can be solved in `O(n + (m^2 + k_c) log n)` time. -/
+such that `Vis(T, P^{r*}) = Vis(T, P^∞)` can be solved in `O(n + (m^2 + k_c) log n)` time and
+`O(n + m^2 + k_c)` space. -/
 theorem theorem_minVisRange_algorithm (T : Terrain n) (pList : List (Fin n))
     (hnodup : pList.Nodup) (hgp : T.GeneralPosition pList.toFinset) :
     let P := pList.toFinset
     let res := T.computeMinVisRange pList
     res.ret = T.minVisRange P ∧
+    res.liveSpace = 0 ∧
+    res.peakSpace ≤ 35 * n + 68 * T.colVisComplexity P + 122 * P.card ^ 2 + 2 ∧
     res.time ≤ 4815 * n +
-      (112 * Nat.clog 2 n + 174) * T.colVisComplexity P +
-      (300 * Nat.clog 2 n + 397) * P.card ^ 2 + (4 * Nat.clog 2 n + 21) := by
+      (116 * Nat.clog 2 n + 174) * T.colVisComplexity P +
+      (307 * Nat.clog 2 n + 397) * P.card ^ 2 + (5 * Nat.clog 2 n + 21) := by
   set P := pList.toFinset
   have hvv := T.theorem_vorVis_algorithm pList hnodup hgp.noThreeCollinear
   dsimp only at hvv
   set segs := (T.computeVorVis pList).ret
   have hsc := T.scanMinVisRangeAux_spec segs T.xMin 0 0 le_rfl hvv.1 (Nat.zero_le n)
-    (fun _ h ↦ by omega)
+    (fun _ h ↦ by omega) (fun v _ ↦ T.xMin_le_x v)
   dsimp only at hsc
+  have hlive_eq : (T.computeMinVisRange pList).liveSpace =
+      ((T.computeMinVisRange pList).heap 0).1 := rfl
+  have hpeak_eq : (T.computeMinVisRange pList).peakSpace =
+      ((T.computeMinVisRange pList).heap 0).2 := rfl
+  dsimp only
+  rw [hlive_eq, hpeak_eq]
   unfold computeMinVisRange scanMinVisRange
-  simp only [TimeM.time_bind, TimeM.ret_bind]
-  refine ⟨?_, ?_⟩
+  simp only [TimeSpaceM.time_bind, TimeSpaceM.time_free, TimeSpaceM.time_pure,
+    TimeSpaceM.ret_bind, TimeSpaceM.ret_pure]
+  refine ⟨?_, ?_, ?_, ?_⟩
   · set ans := (T.scanMinVisRangeAux 0 0 segs).ret
     by_cases hP : P.Nonempty
     · rw [T.lemma_minVisRange hP hgp]
@@ -830,7 +917,7 @@ theorem theorem_minVisRange_algorithm (T : Terrain n) (pList : List (Fin n))
         obtain ⟨i₀, hi₀⟩ := hP
         exact le_trans (T.sSup_dist_nonneg i₀ _ (hsub_dom i₀)) (Finset.le_sup' f hi₀)
       have hans_le : ans ≤ R := by
-        rcases hsc.2.2.2 with h0 | ⟨seg, hseg, i, hopt, t, ht, hdist⟩
+        rcases hsc.2.2.2.1 with h0 | ⟨seg, hseg, i, hopt, t, ht, hdist⟩
         · rw [h0]; exact hR_nn
         · rw [hdist]
           have hlr : seg.1 < seg.2.1 := by
@@ -963,7 +1050,7 @@ theorem theorem_minVisRange_algorithm (T : Terrain n) (pList : List (Fin n))
       exact le_antisymm hans_le hR_le
     · have hP_emp : P = ∅ := Finset.not_nonempty_iff_eq_empty.mp hP
       rw [hP_emp, T.minVisRange_empty]
-      rcases hsc.2.2.2 with h0 | ⟨seg, hseg, i, hopt, t, ht, _⟩
+      rcases hsc.2.2.2.1 with h0 | ⟨seg, hseg, i, hopt, t, ht, _⟩
       · exact h0
       · exfalso
         have hlr : seg.1 < seg.2.1 := by
@@ -987,10 +1074,23 @@ theorem theorem_minVisRange_algorithm (T : Terrain n) (pList : List (Fin n))
         have hiP : i ∈ P :=
           (T.mem_voronoiViewshed_iff.mp (T.vorVisOwner_eq_some_iff.mp hmid_own)).1
         rw [hP_emp] at hiP; exact Finset.notMem_empty i hiP
-  · change (T.computeVorVis pList).time + (T.scanMinVisRangeAux 0 0 segs).time ≤ _
+  · simp only [TimeSpaceM.heap_bind, TimeSpaceM.heap_free, TimeSpaceM.heap_pure]
+    have hvv_live : ((T.computeVorVis pList).heap 0).1 = segs.length := hvv.2.2.2.1
+    have hsc_h : ∀ cur, (T.scanMinVisRangeAux 0 0 segs).heap cur = (cur, cur) := hsc.2.2.2.2
+    rw [hsc_h ((T.computeVorVis pList).heap 0).1, hvv_live]
+    exact Nat.sub_self segs.length
+  · simp only [TimeSpaceM.heap_bind, TimeSpaceM.heap_free, TimeSpaceM.heap_pure]
+    have hvv_peak : ((T.computeVorVis pList).heap 0).2 ≤
+        35 * n + 68 * T.colVisComplexity P + 122 * P.card ^ 2 + 2 := hvv.2.2.2.2.1
+    have hvv_live : ((T.computeVorVis pList).heap 0).1 = segs.length := hvv.2.2.2.1
+    have hsc_h : ∀ cur, (T.scanMinVisRangeAux 0 0 segs).heap cur = (cur, cur) := hsc.2.2.2.2
+    have hseg_len : segs.length ≤ 4 * T.colVisComplexity P + 7 * P.card ^ 2 + 1 := hvv.2.2.1
+    rw [hsc_h ((T.computeVorVis pList).heap 0).1, hvv_live]
+    exact max_le hvv_peak (max_le (by omega) (by omega))
+  · change (T.computeVorVis pList).time + ((T.scanMinVisRangeAux 0 0 segs).time + (0 + 0)) ≤ _
     have h1 : (T.computeVorVis pList).time ≤ 4814 * n +
-        (112 * Nat.clog 2 n + 170) * T.colVisComplexity P +
-        (300 * Nat.clog 2 n + 390) * P.card ^ 2 + (4 * Nat.clog 2 n + 20) := hvv.2.2.2
+        (116 * Nat.clog 2 n + 170) * T.colVisComplexity P +
+        (307 * Nat.clog 2 n + 390) * P.card ^ 2 + (5 * Nat.clog 2 n + 20) := hvv.2.2.2.2.2
     have h2 : segs.length ≤ 4 * T.colVisComplexity P + 7 * P.card ^ 2 + 1 := hvv.2.2.1
     have h3 : (T.scanMinVisRangeAux 0 0 segs).time ≤ segs.length + n := by
       simpa using hsc.1

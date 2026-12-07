@@ -128,8 +128,13 @@ theorem delete_insert_of_notMem {σ : VfcxStore} {x : String} (hx : x ∉ σ.dom
 def wb (K : Arch) (σ : VfcxStore) : Prop :=
   ∀ x z, σ.lookup x = some z → K.inRange z
 
+/-- Unpack `VfcxStore.wb` at a bound entry. -/
+theorem wb.inRange {K : Arch} {σ : VfcxStore} (h : σ.wb K) {x : String} {z : ℤ}
+    (hx : σ.lookup x = some z) : K.inRange z :=
+  h x z hx
+
 theorem wb_empty (K : Arch) : empty.wb K := by
-  intro x z h; simp at h
+  cases K; intro x z h; simp at h
 
 theorem wb_insert {K : Arch} {σ : VfcxStore} {x : String} {z : ℤ}
     (hwb : σ.wb K) (hz : K.inRange z) : (σ.insert x z).wb K := by
@@ -520,6 +525,11 @@ def forZs (K : Arch) : List String → VfcxStore → (VfcxStore → Prop) → Pr
   | [], σ, k => k σ
   | x :: xs, σ, k => ∀ z, K.inRange z → forZs K xs (σ.insert x z) k
 
+/-- Pick fresh in-range integer symbols for each variable in `xs : Finset String`
+(`for_Zs` on `xs: stringset`, `main.tex:484`). -/
+def forZsSet (K : Arch) (xs : Finset String) (σ : VfcxStore) (k : VfcxStore → Prop) : Prop :=
+  forZs K xs.toList σ k
+
 /-- Pick fresh in-range integer symbols for each variable in `xs` already in `σ.dom`
 (used when havocing modified variables at a loop header). -/
 def forZsInDom (K : Arch) : List String → VfcxStore → (VfcxStore → Prop) → Prop
@@ -551,6 +561,48 @@ theorem forZs_apply {K : Arch} {xs : List String} {σ σ' : VfcxStore} {k : Vfcx
         exact heq y (by simp [hyx, hy])
     · intro y hy
       exact hdom y (List.mem_cons_of_mem x hy)
+
+/-- Introducer for `forZs`: sufficient pointwise condition for proving `forZs K xs σ k`. -/
+theorem forZs_of_forall {K : Arch} {xs : List String} {σ : VfcxStore} {k : VfcxStore → Prop}
+    (hwb : σ.wb K)
+    (hk : ∀ σ', σ'.wb K → (∀ y, y ∉ xs → σ'.lookup y = σ.lookup y) →
+      (∀ y ∈ xs, y ∈ σ'.dom) → k σ') :
+    forZs K xs σ k := by
+  induction xs generalizing σ with
+  | nil => exact hk σ hwb (fun _ _ => rfl) (fun _ h => by cases h)
+  | cons x xs' ih =>
+    intro z hz
+    apply ih (σ.wb_insert hwb hz)
+    intro σ' hwb' heq' hdom'
+    refine hk σ' hwb' (fun y hy => ?_) (fun y hy => ?_)
+    · simp only [List.mem_cons, not_or] at hy
+      rw [heq' y hy.2, VfcxStore.lookup_insert_of_ne _ hy.1]
+    · simp only [List.mem_cons] at hy
+      rcases hy with rfl | hy'
+      · by_cases hx : y ∈ xs'
+        · exact hdom' y hx
+        · have hlu := heq' y hx
+          rw [VfcxStore.lookup_insert_self] at hlu
+          exact (σ'.mem_dom_iff y).mpr (by simp [hlu])
+      · exact hdom' y hy'
+
+/-- Eliminator for `forZsSet`: instantiating `forZsSet K xs σ k` with any well-bounded store `σ'`
+matching `σ` outside `xs` and binding every `x ∈ xs`. -/
+theorem forZsSet_apply {K : Arch} {xs : Finset String} {σ σ' : VfcxStore} {k : VfcxStore → Prop}
+    (h : forZsSet K xs σ k) (hwb : σ'.wb K)
+    (heq : ∀ y, y ∉ xs → σ'.lookup y = σ.lookup y)
+    (hdom : ∀ y ∈ xs, y ∈ σ'.dom) : k σ' :=
+  forZs_apply h hwb (fun y hy => heq y (by simpa using hy))
+    (fun y hy => hdom y (by simpa using hy))
+
+/-- Introducer for `forZsSet`: proving `forZsSet K xs σ k` from any well-bounded extension `σ'`. -/
+theorem forZsSet_of_forall {K : Arch} {xs : Finset String} {σ : VfcxStore} {k : VfcxStore → Prop}
+    (hwb : σ.wb K)
+    (hk : ∀ σ', σ'.wb K → (∀ y, y ∉ xs → σ'.lookup y = σ.lookup y) →
+      (∀ y ∈ xs, y ∈ σ'.dom) → k σ') :
+    forZsSet K xs σ k :=
+  forZs_of_forall hwb fun σ' hwb' heq hdom =>
+    hk σ' hwb' (fun y hy => heq y (by simpa using hy)) (fun y hy => hdom y (by simpa using hy))
 
 /-- Eliminator for `forZsInDom`: instantiating `forZsInDom K xs σ k` with any well-bounded
 store `σ'` having the same domain as `σ` and agreeing with `σ` outside `xs`. -/
@@ -621,16 +673,16 @@ def vfcxSymExecStmt (K : Arch) (q : VfcxExpr) :
 
 /-- Correct symbolic execution of a VeriFast Cx function with arguments `xs`, precondition `p`,
 body `s`, and postcondition `q` (`def:vfcx_symexec.exec_func_correct`, `main.tex:475-485`). -/
-def vfcxSymExecFuncCorrect (K : Arch) (xs : List String)
+def vfcxSymExecFuncCorrect (K : Arch) (xs : Finset String)
     (p : VfcxExpr) (s : VfcxStmt) (q : VfcxExpr) : Prop :=
-  forZs K xs VfcxStore.empty fun σ =>
+  forZsSet K xs VfcxStore.empty fun σ =>
     produce p σ (vfcxSymExecStmt K q s σ fun _ => False)
 
 /-- Correct symbolic execution of a VeriFast Cx program (`main` taking no arguments with
 precondition `p = true`, body `s`, and postcondition `q`;
 `def:vfcx_symexec.exec_prog_correct`, `main.tex:487-496`). -/
 def vfcxSymExecProgCorrect (K : Arch) (s : VfcxStmt) (q : VfcxExpr) : Prop :=
-  vfcxSymExecFuncCorrect K [] (.eBool true) s q
+  vfcxSymExecFuncCorrect K ∅ (.eBool true) s q
 
 @[simp] theorem modVars_skip : modVars .sSkip = [] := by rfl
 
@@ -675,8 +727,7 @@ def vfcxSymExecProgCorrect (K : Arch) (s : VfcxStmt) (q : VfcxExpr) : Prop :=
 
 /-- Relating `vfcxSymExecProgCorrect` to `vfcxSymExecFuncCorrect` on empty arguments. -/
 theorem vfcxSymExecProgCorrect_eq_func (K : Arch) (s : VfcxStmt) (q : VfcxExpr) :
-    vfcxSymExecProgCorrect K s q ↔ vfcxSymExecFuncCorrect K [] (.eBool true) s q := by
-  rfl
+    vfcxSymExecProgCorrect K s q ↔ vfcxSymExecFuncCorrect K ∅ (.eBool true) s q := by rfl
 
 @[simp] theorem forZs_nil (K : Arch) (σ : VfcxStore) (k : VfcxStore → Prop) :
     forZs K [] σ k = k σ := by rfl
@@ -684,6 +735,12 @@ theorem vfcxSymExecProgCorrect_eq_func (K : Arch) (s : VfcxStmt) (q : VfcxExpr) 
 @[simp] theorem forZs_cons (K : Arch) (x : String) (xs : List String) (σ : VfcxStore)
     (k : VfcxStore → Prop) :
     forZs K (x :: xs) σ k = ∀ z, K.inRange z → forZs K xs (σ.insert x z) k := by rfl
+
+@[simp] theorem forZsSet_empty (K : Arch) (σ : VfcxStore) (k : VfcxStore → Prop) :
+    forZsSet K ∅ σ k = k σ := by
+  cases K
+  dsimp [forZsSet]
+  rw [Finset.toList_empty, forZs_nil _ σ k]
 
 @[simp] theorem forZsInDom_nil (K : Arch) (σ : VfcxStore) (k : VfcxStore → Prop) :
     forZsInDom K [] σ k = k σ := by rfl
@@ -695,17 +752,16 @@ theorem vfcxSymExecProgCorrect_eq_func (K : Arch) (s : VfcxStmt) (q : VfcxExpr) 
       else forZsInDom K xs σ k := by rfl
 
 /-- Characterization of `vfcxSymExecFuncCorrect`. -/
-theorem vfcxSymExecFuncCorrect_iff (K : Arch) (xs : List String)
+theorem vfcxSymExecFuncCorrect_iff (K : Arch) (xs : Finset String)
     (p : VfcxExpr) (s : VfcxStmt) (q : VfcxExpr) :
     vfcxSymExecFuncCorrect K xs p s q ↔
-      forZs K xs VfcxStore.empty fun σ =>
-        vfcxEvalProp σ p → vfcxSymExecStmt K q s σ fun _ => False := by
-  rfl
+      forZsSet K xs VfcxStore.empty fun σ =>
+        vfcxEvalProp σ p → vfcxSymExecStmt K q s σ fun _ => False := by rfl
 
 /-- Characterization of `vfcxSymExecProgCorrect`. -/
 theorem vfcxSymExecProgCorrect_iff (K : Arch) (s : VfcxStmt) (q : VfcxExpr) :
     vfcxSymExecProgCorrect K s q ↔ vfcxSymExecStmt K q s VfcxStore.empty fun _ => False := by
-  simp [vfcxSymExecProgCorrect, vfcxSymExecFuncCorrect, produce]
+  cases K; simp [vfcxSymExecProgCorrect, vfcxSymExecFuncCorrect, produce]
 
 @[simp] theorem vfcxSymExecStmt_skip (K : Arch) (q : VfcxExpr) (σ : VfcxStore)
     (k : VfcxStore → Prop) : vfcxSymExecStmt K q .sSkip σ k = k σ := by rfl
@@ -746,7 +802,7 @@ theorem vfcxSymExecProgCorrect_iff (K : Arch) (s : VfcxStmt) (q : VfcxExpr) :
 @[simp] theorem vfcxSymExecStmt_return (K : Arch) (q e : VfcxExpr) (σ : VfcxStore)
     (k : VfcxStore → Prop) :
     vfcxSymExecStmt K q (.sReturn e) σ k =
-      (∃ z, vfcxEvalInt K σ e = some z ∧ vfcxEvalProp (VfcxStore.empty.insert "result" z) q) := by
-  rfl
+      (∃ z, vfcxEvalInt K σ e = some z ∧
+        vfcxEvalProp (VfcxStore.empty.insert "result" z) q) := by rfl
 
 end Papers.arxiv_2308_15567

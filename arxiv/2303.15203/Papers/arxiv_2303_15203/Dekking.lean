@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, Anatoly Zavyalov,
-   "Transduction of Automatic Sequences and Applications", arXiv:2303.15203 (v1),
-   https://arxiv.org/abs/2303.15203v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Transduction of Automatic Sequences and Applications", arXiv:2303.15203 (v2),
+   https://arxiv.org/abs/2303.15203v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Computability.AutomaticSequence.ReadingDirection
 /-!
 # Dekking's Theorem, Implementation, and Complexity
 
-This module formalizes Sections 3 and 4 of Shallit and Zavyalov (`arXiv:2303.15203v1`):
+This module formalizes Sections 3 and 4 of Shallit and Zavyalov (`arXiv:2303.15203v2`):
 
 - **Section 3 (Dekking's construction and closure of `k`-automatic sequences under `1`-uniform
   transductions)**: the word action `wordEndomap`, the orbit map `dekkingPhi`, ultimate

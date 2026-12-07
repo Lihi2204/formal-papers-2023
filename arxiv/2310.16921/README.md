@@ -1,16 +1,18 @@
 # On the connection between least squares, regularization, and classical shadows
 
-Lean 4 formalization of **Zhihui Zhu, Joseph M. Lukens, and Brian T. Kirby**, *"On the connection between least squares, regularization, and classical shadows"*, `arXiv:2310.16921v2` (*Quantum* 8, 1455 (2024)), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Zhihui Zhu, Joseph M. Lukens, and Brian T. Kirby**, *"On the connection between least squares, regularization, and classical shadows"*, `arXiv:2310.16921v4` (*Quantum* 8, 1455 (2024)), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record two minor boundary and parameter-scaling discrepancies encountered while formalizing Zhihui Zhu, Joseph M. Lukens, and Brian T. Kirby, *"On the connection between least squares, regularization, and classical shadows"*, `arXiv:2310.16921v2` (`ClassicalShadow-LS-RevTeX_arXivV2.tex`), together with the repaired Lean 4 statements and machine-checked counterexamples on concrete single-qubit (`Fin 2`, `D = 2`) POVMs.
+The notes below record two minor boundary and parameter-scaling discrepancies encountered while formalizing Zhihui Zhu, Joseph M. Lukens, and Brian T. Kirby, *"On the connection between least squares, regularization, and classical shadows"*, `arXiv:2310.16921v4` (`ClassicalShadow-LS-RevTeX_arXivV2.tex`), together with the repaired Lean 4 statements and machine-checked counterexamples on concrete single-qubit (`Fin 2`, `D = 2`) POVMs.
 
 ---
 
 ### 1. Strict Positivity `μ > 0` for Regularized Least Squares Invertibility (Section 3.1, Eq. 12)
 
-- **Source location (`arXiv:2310.16921v2`)**: Section 3.1 ("RLS Estimation"), Equation (12) (lines 675–682 of `ClassicalShadow-LS-RevTeX_arXivV2.tex`).
+- **Source location (`arXiv:2310.16921v4`)**: Section 3.1 ("RLS Estimation"), Equation (12) (lines 675–682 of `ClassicalShadow-LS-RevTeX_arXivV2.tex`).
 - **Source statement**: For a given `μ ≥ 0`,
   `ρ̂ = argmin_{ρ'} { ‖p̂ - 𝒜(ρ')‖₂² + μ ‖ρ'‖_F² } = (𝒜† 𝒜 + μ I)⁻¹ 𝒜†(p̂)`,
   accompanied by the remark that *"With the introduced ℓ₂ regularization, 𝒜† 𝒜 + μ I is invertible"*.
@@ -23,7 +25,7 @@ The notes below record two minor boundary and parameter-scaling discrepancies en
 
 ### 2. Regularization Parameter Scaling Under Multishot POVM Duplication (Section 4.4)
 
-- **Source location (`arXiv:2310.16921v2`)**: Section 4.4 ("Feature 3: Multishot Measurements", lines 1023–1024 of `ClassicalShadow-LS-RevTeX_arXivV2.tex`).
+- **Source location (`arXiv:2310.16921v4`)**: Section 4.4 ("Feature 3: Multishot Measurements", lines 1023–1024 of `ClassicalShadow-LS-RevTeX_arXivV2.tex`).
 - **Source statement**: *"In the context of multishot measurements, where empirical frequencies are computed by averaging across all outcomes [Eq. (2)], the shadows in Eqs. (12, 14) could always be viewed as single-shot results but duplicated POVMs, by converting L and M to effective values L_eff = 1 and M_eff = M L."*
 - **Note**: Duplicating each of the `M` POVMs `L` times (`M_eff = M L`) multiplies both the unnormalized Gram operator `𝒜† 𝒜` and the adjoint sum `𝒜†(p̂)` by `L` (`𝒜_dup† 𝒜_dup = L · 𝒜† 𝒜` and `𝒜_dup†(e_dup) = L · 𝒜†(p̂)`). For CS (`Eq. 14`, where `ℳ` is an expectation independent of `M`) and unregularized LS (`Eq. 10`), the factor of `L` cancels identically. For RLS (`Eq. 12`) with `μ > 0`, however, `(𝒜_dup† 𝒜_dup + μ I)⁻¹ 𝒜_dup†(e_dup) = (L 𝒜† 𝒜 + μ I)⁻¹ (L 𝒜†(p̂)) = (𝒜† 𝒜 + (μ / L) I)⁻¹ 𝒜†(p̂)`, so exact equivalence with the multishot RLS estimator `(𝒜† 𝒜 + μ I)⁻¹ 𝒜†(p̂)` requires scaling the regularization parameter to `μ_eff = L μ` (leaving `μ` unscaled changes the effective regularization penalty from `μ` to `μ / L`).
 - **Lean repair & counterexample**:
@@ -35,14 +37,14 @@ The notes below record two minor boundary and parameter-scaling discrepancies en
 - **Title**: *On the connection between least squares, regularization, and classical shadows*
 - **Author(s)**: Zhihui Zhu, Joseph M. Lukens, Brian T. Kirby
 - **Copyright**: Copyright © 2023 Zhihui Zhu, Joseph M. Lukens, Brian T. Kirby (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.16921 (`arXiv:2310.16921v2`); DOI: https://doi.org/10.22331/q-2024-08-29-1455; Quantum 8, 1455 (2024)
+- **Source**: https://arxiv.org/abs/2310.16921 (`arXiv:2310.16921v4`); DOI: https://doi.org/10.22331/q-2024-08-29-1455; Quantum 8, 1455 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification
 
-All mathematical definitions, equations, lemmas, and theorems in `arXiv:2310.16921v2` are formalized inside `namespace Papers.arxiv_2310_16921` and proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems:
+All mathematical definitions, equations, lemmas, and theorems in `arXiv:2310.16921v4` are formalized inside `namespace Papers.arxiv_2310_16921` and proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems:
 
 - **Section 2.1 — POVM Measurements & Linear Measurement Operators (`Defs.lean`)**:
   - Quantum states and measurements are stated directly on canonical shared carriers (`Matrix.IsDensityMatrix`, `Matrix.IsPOVM`, `Matrix.IsEffect`, `Matrix.frobeniusInnerProductSpace`, `Convexity.StdSimplex`, `TauCeti.Probability.multinomialMeasure`, `Matrix.unitaryGroup`).
@@ -76,4 +78,4 @@ Numerical Monte Carlo simulation plots for `n = 5` qubits in Figures 2–6 illus
 | `Papers/arxiv-2310.16921/ClassicalShadows.lean` | Shadow channel `ℳ`, CS estimator, two-stage random-POVM + multinomial law, unbiasedness, distribution mismatch, multishot duplication |
 | `Papers/arxiv-2310.16921/MultishotMSE.lean` | Multinomial second moments, Theorem 1 (multishot CS MSE), real-valued Hermitian specialization, `L = 1` shadow-norm reduction |
 | `Papers/arxiv-2310.16921/HaarShadows.lean` | Haar unitary rank-1 shadow channel & inverse (Eqs. 16–18), spectrum `{D, -1, …, -1}`, Haar `L = 1` MSE, intended-domain qubit witnesses & formalization notes counterexamples |
-| `## Formalization Notes` | Formalization notes and verified counterexamples for two minor boundary/scaling discrepancies in `arXiv:2310.16921v2` |
+| `## Formalization Notes` | Formalization notes and verified counterexamples for two minor boundary/scaling discrepancies in `arXiv:2310.16921v4` |

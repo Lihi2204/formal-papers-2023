@@ -1,5 +1,7 @@
 # On a Subset Metric (`arXiv:2302.13433`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Richard Castro, Zhibin Chang, Ethan Ha, Evan Hall, and Hiren Maharaj, *On a Subset Metric*.
 
 ## Formalization Notes
@@ -28,7 +30,7 @@ All references below are to the compiled LaTeX source `main.tex` (lines 1–605 
 - **Title**: *On a Subset Metric*
 - **Author(s)**: Richard Castro, Zhibin Chang, Ethan Ha, Evan Hall, Hiren Maharaj
 - **Copyright**: Copyright © 2023 Richard Castro, Zhibin Chang, Ethan Ha, Evan Hall, Hiren Maharaj (retained under CC BY 4.0).
-- **Source**: [arXiv:2302.13433](https://arxiv.org/abs/2302.13433) (`https://arxiv.org/abs/2302.13433`, staged 2023-02-26 source `main.tex` and `SOURCE_LICENSE.txt`); arXiv math.MG (2023)
+- **Source**: [arXiv:2302.13433v1](https://arxiv.org/abs/2302.13433) (`https://arxiv.org/abs/2302.13433`, staged 2023-02-26 source `main.tex` and `SOURCE_LICENSE.txt`); arXiv math.MG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) ([https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv-2302.13433.lean`, `Papers/arxiv-2302.13433/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint, including the hypothesis refinements and counterexamples documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.

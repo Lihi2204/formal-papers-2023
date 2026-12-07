@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas L. Athey, Daniel J. Tward, Ulrich
    Mueller, Laurent Younes, Joshua T. Vogelstein, Michael I. Miller, "Preserving Derivative
-   Information while Transforming Neuronal Curves", arXiv:2303.09649 (v1),
+   Information while Transforming Neuronal Curves", arXiv:2303.09649 (v2),
    https://arxiv.org/abs/2303.09649. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.Compact
 This module formalizes Proposition 2 (`[Comparable Bounds for Zeroth and First Order Mapping]`,
 `\label{eq:compare0}` and `\label{eq:compare1}` in `2-erroranalysis.tex`, and
 `\label{sup-eq:compare0}` and `\label{sup-eq:compare1}` in `supplement.tex`) of Athey et al.,
-*Preserving Derivative Information while Transforming Neuronal Curves* (`arXiv:2303.09649v1`),
+*Preserving Derivative Information while Transforming Neuronal Curves* (`arXiv:2303.09649v2`),
 in full **continuous, piecewise $C^4$** generality (`IsPiecewiseC4`) together with its global
 $C^4$ specialization and simultaneous exact attainment witness (`supplement.tex`, line 257).
 

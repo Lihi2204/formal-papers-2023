@@ -1,5 +1,7 @@
 # Convex subgraphs and spanning trees of the square cycles (`arXiv:2302.09283v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Akihiro Munemasa and Yuuho Tanaka, *Convex subgraphs and spanning trees of
 the square cycles* (`arXiv:2302.09283v1`).
 

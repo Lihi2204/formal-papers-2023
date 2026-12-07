@@ -16,7 +16,9 @@ module
 -/
 
 public import Papers.arxiv_2311_11774.Moments
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -42,17 +44,19 @@ formalized in Lean under standard Lean axioms.
   `Papers.arxiv_2311_11774.tendsto_varianceFunctional_nhdsLT`,
   `Papers.arxiv_2311_11774.leftLimAt_varianceFunctional_eq`,
   `Papers.arxiv_2311_11774.jumpAt_varianceFunctional_eq`: pathwise derivative, one-sided
-  limits, and jump formula `\eqref{eq:DeltaV}`.
+  limits, and jump formula (Proof of Proposition 2, line 174).
 * `Papers.arxiv_2311_11774.moment1_sub_incoming_eq`,
   `Papers.arxiv_2311_11774.integral_norm_sum_incoming_diff_sq`,
   `Papers.arxiv_2311_11774.integral_inner_initial_sub_incoming_diff`,
   `Papers.arxiv_2311_11774.expectation_moment1_sub_incoming_bounds`,
   `Papers.arxiv_2311_11774.expectation_incoming_sub_prev_moment1_bound`: arrival jump
-  expectation estimates `\eqref{eq:m_1-X_k}`–`\eqref{eq:Ineq3}`.
+  expectation estimates (Proof of Proposition 2, lines 176–188).
 * `Papers.arxiv_2311_11774.continuousWithinAt_expectedVariance_Ici`,
   `Papers.arxiv_2311_11774.tendsto_expectedVariance_nhdsLT`,
   `Papers.arxiv_2311_11774.leftLimAt_expectedVariance_eq`,
   `Papers.arxiv_2311_11774.hasDerivAt_expectedVariance`,
+  `Papers.arxiv_2311_11774.continuousOn_deriv_expectedVariance`,
+  `Papers.arxiv_2311_11774.contDiffOn_expectedVariance`,
   `Papers.arxiv_2311_11774.deriv_expectedVariance_le_neg_mul`,
   `Papers.arxiv_2311_11774.deriv_expectedVariance_ge_neg_two_mul`,
   `Papers.arxiv_2311_11774.jumpAt_expectedVariance_bounds`,
@@ -63,13 +67,13 @@ formalized in Lean under standard Lean axioms.
 Compiled source:
 `A_discrete_Opinion_model_for_increasing_population.tex`
 (`arXiv:2311.11774`, Section 3.2, lines 151–195):
-- , , :
+- Eq. (8) and Proposition 2 (lines 153–159):
   `expectedVariance`, `coeffC`, `tendsto_coeffC_one`, `deriv_expectedVariance_le_neg_mul`,
   `jumpAt_expectedVariance_bounds`, `proposition_2`.
--  (lines 162–175): `hasDerivAt_varianceFunctional`,
+- Proof of Proposition 2 (lines 162–175): `hasDerivAt_varianceFunctional`,
   `continuousWithinAt_varianceFunctional_Ici`, `tendsto_varianceFunctional_nhdsLT`,
   `leftLimAt_varianceFunctional_eq`, `jumpAt_varianceFunctional_eq`.
-- – (lines 176–188): `moment1_sub_incoming_eq`,
+- Proof of Proposition 2 (lines 176–188): `moment1_sub_incoming_eq`,
   `integral_norm_sum_incoming_diff_sq`, `integral_inner_initial_sub_incoming_diff`,
   `expectation_moment1_sub_incoming_bounds`, `expectation_incoming_sub_prev_moment1_bound`.
 
@@ -271,7 +275,7 @@ theorem leftLimAt_varianceFunctional_eq {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : �
   ODE.leftLimAt_eq_of_tendsto (tendsto_varianceFunctional_nhdsLT hN₀ ht hψ hx ω hk)
 
 /-- Pathwise jump identity for the empirical variance functional at arrival time `t k` (`k ≥ 1`)
-(`\eqref{eq:DeltaV}`, line 174):
+(Proof of Proposition 2, line 174):
 $$\Delta_j \mathcal{V}(\{x(t_k)\})
   = \frac{1}{N_0 + k} \|X_k - m_1(t_k)\|^2
   + \frac{N_0 + k - 1}{(N_0 + k)^3} \|X_k - m_1(t_{k-1})\|^2
@@ -508,7 +512,7 @@ private lemma integral_sum_incoming_sub_sq {X : ℕ → Ω → EuclideanSpace �
       integrable_inner_incoming_sub hX (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hj).1
 
 omit [MeasurableSpace Ω] in
-/-- Algebraic decomposition of $m_1(t_k) - X_k$ (`\eqref{eq:m_1-X_k}`, line 176):
+/-- Algebraic decomposition of $m_1(t_k) - X_k$ (Proof of Proposition 2, line 176):
 $$m_1(t_k) - X_k = \frac{1}{N_0 + k}
   \left(\sum_{j=1}^{N_0} x_j^0 + \sum_{j=1}^{k-1} (X_j - X_k) - N_0 X_k\right).$$ -/
 theorem moment1_sub_incoming_eq {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ}
@@ -553,7 +557,7 @@ theorem moment1_sub_incoming_eq {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → �
           rw [hsmul_N]
           abel
 
-/-- Second-moment identity for pairwise incoming opinion differences (`\eqref{eq:|X_j-X_k|^2}`,
+/-- Second-moment identity for pairwise incoming opinion differences (Proof of Proposition 2,
 line 180):
 $$\mathbb{E}\!\left[\left\|\sum_{j=1}^{k-1} (X_j - X_k)\right\|^2\right] = k(k - 1)\sigma^2.$$ -/
 theorem integral_norm_sum_incoming_diff_sq {X : ℕ → Ω → EuclideanSpace ℝ (Fin d)}
@@ -624,7 +628,7 @@ theorem integral_norm_sum_incoming_diff_sq {X : ℕ → Ω → EuclideanSpace �
   rw [hY2_val]
   ring
 
-/-- Cross-term expectation identity (`\eqref{eq:cross_term}`, line 182):
+/-- Cross-term expectation identity (Proof of Proposition 2, line 182):
 $$\mathbb{E}\!\left[\left\langle \sum_{j=1}^{N_0} x_j^0 - N_0 X_k,\,
   \sum_{j=1}^{k-1} (X_j - X_k)\right\rangle\right] = N_0 (k - 1) \sigma^2.$$ -/
 theorem integral_inner_initial_sub_incoming_diff {X : ℕ → Ω → EuclideanSpace ℝ (Fin d)}
@@ -711,7 +715,7 @@ theorem integral_inner_initial_sub_incoming_diff {X : ℕ → Ω → EuclideanSp
   ring
 
 /-- Upper and lower expectation bounds for $\frac{1}{N_0 + k} \mathbb{E}[\|m_1(t_k) - X_k\|^2]$
-(`\eqref{eq:Ineq1}` and `\eqref{eq:Ineq2}`, lines 185–186). -/
+(Proof of Proposition 2, lines 185–186). -/
 theorem expectation_moment1_sub_incoming_bounds {N₀ : ℕ} (hN₀ : 1 ≤ N₀)
     {t : ℕ → ℝ} (ht : ODE.IsImpulsiveGrid t) {ψ : ℝ → ℝ}
     {x₀ : ℕ → EuclideanSpace ℝ (Fin d)} {X : ℕ → Ω → EuclideanSpace ℝ (Fin d)}
@@ -847,7 +851,8 @@ theorem expectation_moment1_sub_incoming_bounds {N₀ : ℕ} (hN₀ : 1 ≤ N₀
   have hrem_nn : 0 ≤ C₁ / ((N₀ + k : ℝ) ^ 3) := div_nonneg hC1_nn (by positivity)
   linarith
 
-/-- Expectation bound for the pre-arrival first-moment discrepancy (`\eqref{eq:Ineq3}`, line 188):
+/-- Expectation bound for the pre-arrival first-moment discrepancy
+(Proof of Proposition 2, line 188):
 $$\frac{N_0 + k - 1}{(N_0 + k)^3} \mathbb{E}\!\left[\|X_k - m_1(t_{k-1})\|^2\right]
   \le \frac{C_2}{(N_0 + k)^2}$$
 with $C_2 := 2\sigma^2 + \left\|\sum_{j=1}^{N_0} (x_j^0 - m)\right\|^2$. -/
@@ -1228,7 +1233,58 @@ theorem differentiableAt_expectedVariance {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t :
     DifferentiableAt ℝ (expectedVariance P N₀ t x) s :=
   (hasDerivAt_expectedVariance hN₀ ht hψ hx hx_meas hX k hs).differentiableAt
 
-/-- Interior differential upper bound (`\eqref{eq:Variance_dissipation}`, line 155):
+/-- Continuity of the derivative of `expectedVariance P N₀ t x` on interior intervals
+$(t_k, t_{k+1})$. -/
+theorem continuousOn_deriv_expectedVariance {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ}
+    (ht : ODE.IsImpulsiveGrid t) {ψ : ℝ → ℝ} {ψ_min ψ_max : ℝ}
+    (hψ : IsLipschitzBoundedWeight ψ ψ_min ψ_max)
+    {x₀ : ℕ → EuclideanSpace ℝ (Fin d)} {X : ℕ → Ω → EuclideanSpace ℝ (Fin d)}
+    {x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)} {m : EuclideanSpace ℝ (Fin d)} {σ : ℝ}
+    (hx : IsClassicalSolution N₀ t ψ x₀ X x) (hx_meas : IsMeasurableOpinionProcess N₀ t x)
+    (hX : HasIIDIncomingOpinions P X m σ) (k : ℕ) :
+    ContinuousOn (deriv (expectedVariance P N₀ t x)) (Set.Ioo (t k) (t (k + 1))) := by
+  have hψ_max_pos : 0 < ψ_max := hψ.1.trans_le ((hψ.2.1 0 le_rfl).1.trans (hψ.2.1 0 le_rfl).2)
+  have hψ_nn : ∀ r : ℝ, 0 ≤ r → 0 ≤ ψ r := fun r hr ↦ hψ.1.le.trans (hψ.2.1 r hr).1
+  refine ContinuousOn.congr (f := fun s ↦ ∫ ω, dissipation N₀ t ψ x ω s ∂P) (fun s₀ hs₀ ↦ ?_)
+    (fun s hs ↦ (hasDerivAt_expectedVariance hN₀ ht hψ hx hx_meas hX k hs).deriv)
+  have hIoo_nhds : Set.Ioo (t k) (t (k + 1)) ∈ 𝓝 s₀ := isOpen_Ioo.mem_nhds hs₀
+  refine ContinuousAt.continuousWithinAt (tendsto_integral_filter_of_dominated_convergence
+    (fun ω ↦ 2 * ψ_max * initialPlusIncomingEnergy N₀ x₀ X k ω) ?_ ?_
+    ((integrable_initialPlusIncomingEnergy hX k).const_mul (2 * ψ_max)) ?_)
+  · filter_upwards [hIoo_nhds] with s hs
+    exact (measurable_dissipation hψ hx_meas ((ht.nonneg k).trans hs.1.le)).aestronglyMeasurable
+  · filter_upwards [hIoo_nhds] with s hs
+    refine Eventually.of_forall fun ω ↦ ?_
+    have hnonpos := dissipation_nonpos hψ_nn N₀ t x ω s
+    have hlower := dissipation_ge_neg_two_mul_variance hN₀ t hψ x ω s
+    have hv_le := varianceFunctional_le_initialPlusIncomingEnergy hN₀ ht hψ hx ω ⟨hs.1.le, hs.2⟩
+    rw [Real.norm_eq_abs, abs_of_nonpos hnonpos]
+    nlinarith
+  · refine Eventually.of_forall fun ω ↦ ?_
+    have hg_tend := ((continuousOn_dissipation hψ hx ω k) s₀
+      ⟨hs₀.1.le, hs₀.2.le⟩).continuousAt
+        (mem_of_superset hIoo_nhds fun _ h ↦ ⟨h.1.le, h.2.le⟩)
+    rw [dissipation_eq_of_mem_Ico ht ⟨hs₀.1.le, hs₀.2⟩]
+    exact hg_tend.congr' (by
+      filter_upwards [hIoo_nhds] with s hs
+      exact (dissipation_eq_of_mem_Ico ht ⟨hs.1.le, hs.2⟩).symm)
+
+/-- $C^1$ regularity of `expectedVariance P N₀ t x` on each $(t_k, t_{k+1})$. -/
+theorem contDiffOn_expectedVariance {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ}
+    (ht : ODE.IsImpulsiveGrid t) {ψ : ℝ → ℝ} {ψ_min ψ_max : ℝ}
+    (hψ : IsLipschitzBoundedWeight ψ ψ_min ψ_max)
+    {x₀ : ℕ → EuclideanSpace ℝ (Fin d)} {X : ℕ → Ω → EuclideanSpace ℝ (Fin d)}
+    {x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)} {m : EuclideanSpace ℝ (Fin d)} {σ : ℝ}
+    (hx : IsClassicalSolution N₀ t ψ x₀ X x) (hx_meas : IsMeasurableOpinionProcess N₀ t x)
+    (hX : HasIIDIncomingOpinions P X m σ) (k : ℕ) :
+    ContDiffOn ℝ 1 (expectedVariance P N₀ t x) (Set.Ioo (t k) (t (k + 1))) :=
+  (contDiffOn_one_iff_derivWithin isOpen_Ioo.uniqueDiffOn).mpr
+    ⟨fun _ hs ↦
+        (differentiableAt_expectedVariance hN₀ ht hψ hx hx_meas hX k hs).differentiableWithinAt,
+      (continuousOn_deriv_expectedVariance hN₀ ht hψ hx hx_meas hX k).congr
+        fun _ hs ↦ derivWithin_of_isOpen isOpen_Ioo hs⟩
+
+/-- Interior differential upper bound (Proposition 2, line 155):
 $$\frac{d}{ds} \mathbb{E}[\mathcal{V}(\{x(s)\})] \le -\psi_* \mathbb{E}[\mathcal{V}(\{x(s)\})],
   \qquad s \in (t_k, t_{k+1}).$$ -/
 theorem deriv_expectedVariance_le_neg_mul {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ}
@@ -1265,7 +1321,7 @@ theorem deriv_expectedVariance_ge_neg_two_mul {N₀ : ℕ} (hN₀ : 1 ≤ N₀) 
     dissipation_ge_neg_two_mul_variance hN₀ t hψ x ω s
 
 /-- Jump discontinuity bounds for $\mathbb{E}[\mathcal{V}(\{x(t_k)\})]$ at arrival time $t_k$
-($k \ge 1$) (`\eqref{eq:Upper_Lower_bound}`, line 157), with constant
+($k \ge 1$) (Proposition 2, line 157), with constant
 $C = C_1 + C_2$ independent of $k$. -/
 theorem jumpAt_expectedVariance_bounds {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ}
     (ht : ODE.IsImpulsiveGrid t) {ψ : ℝ → ℝ} {ψ_min ψ_max : ℝ}
@@ -1293,53 +1349,30 @@ theorem jumpAt_expectedVariance_bounds {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : �
     integrable_varianceFunctional hN₀ ht hψ hx hx_meas hX (ht.nonneg k)
   have hint_Vlim : Integrable (fun ω ↦ ODE.leftLimAt (varianceFunctional N₀ t x ω) (t k)) P :=
     integrable_leftLimAt_varianceFunctional hN₀ ht hψ hx hx_meas hX hk
-  have hint_term1 : Integrable (fun ω ↦ ‖X k ω - moment1 N₀ t x ω (t k)‖ ^ 2) P := by
-    have hmeas : AEStronglyMeasurable (fun ω ↦ ‖X k ω - moment1 N₀ t x ω (t k)‖ ^ 2) P :=
-      (((hX.2.1 k hk).sub (measurable_moment1 hx_meas (ht.nonneg k))).norm.pow_const
-        2).aestronglyMeasurable
-    have hdom : Integrable
-        (fun ω ↦ 2 * ‖X k ω - m‖ ^ 2 + 2 * ‖moment1 N₀ t x ω (t k) - m‖ ^ 2) P := by
+  have hint_sub : ∀ s : ℝ, 0 ≤ s →
+      Integrable (fun ω ↦ ‖X k ω - moment1 N₀ t x ω s‖ ^ 2) P := by
+    intro s hs
+    have hmeas : AEStronglyMeasurable (fun ω ↦ ‖X k ω - moment1 N₀ t x ω s‖ ^ 2) P :=
+      (((hX.2.1 k hk).sub (measurable_moment1 hx_meas hs)).norm.pow_const 2).aestronglyMeasurable
+    have hdom : Integrable (fun ω ↦ 2 * ‖X k ω - m‖ ^ 2 + 2 * ‖moment1 N₀ t x ω s - m‖ ^ 2) P := by
       refine ((integrable_norm_sub_sq_incoming hX hk).const_mul 2).add ?_
-      have hmeas_m1 : AEStronglyMeasurable (fun ω ↦ ‖moment1 N₀ t x ω (t k) - m‖ ^ 2) P :=
-        (((measurable_moment1 hx_meas (ht.nonneg k)).sub measurable_const).norm.pow_const
+      have hmeas_m1 : AEStronglyMeasurable (fun ω ↦ ‖moment1 N₀ t x ω s - m‖ ^ 2) P :=
+        (((measurable_moment1 hx_meas hs).sub measurable_const).norm.pow_const
           2).aestronglyMeasurable
-      refine ((integrable_meanSquareErrorToMean hN₀ ht hψ hx hx_meas hX (ht.nonneg k)).mono'
+      refine ((integrable_meanSquareErrorToMean hN₀ ht hψ hx hx_meas hX hs).mono'
         hmeas_m1 (Eventually.of_forall fun ω ↦ ?_)).const_mul 2
       rw [Real.norm_of_nonneg (sq_nonneg _),
-        meanSquareErrorToMean_eq_varianceFunctional_add hN₀ t x m ω (t k)]
-      linarith [varianceFunctional_nonneg N₀ t x ω (t k)]
+        meanSquareErrorToMean_eq_varianceFunctional_add hN₀ t x m ω s]
+      linarith [varianceFunctional_nonneg N₀ t x ω s]
     refine hdom.mono' hmeas (Eventually.of_forall fun ω ↦ ?_)
     rw [Real.norm_of_nonneg (sq_nonneg _)]
-    have htri : ‖X k ω - moment1 N₀ t x ω (t k)‖ ≤
-        ‖X k ω - m‖ + ‖moment1 N₀ t x ω (t k) - m‖ := by
-      simpa using norm_sub_le (X k ω - m) (moment1 N₀ t x ω (t k) - m)
-    nlinarith [norm_nonneg (X k ω - moment1 N₀ t x ω (t k)),
-      norm_nonneg (X k ω - m), norm_nonneg (moment1 N₀ t x ω (t k) - m),
-      sq_nonneg (‖X k ω - m‖ - ‖moment1 N₀ t x ω (t k) - m‖)]
-  have hint_term2 : Integrable (fun ω ↦ ‖X k ω - moment1 N₀ t x ω (t (k - 1))‖ ^ 2) P := by
-    have hmeas : AEStronglyMeasurable
-        (fun ω ↦ ‖X k ω - moment1 N₀ t x ω (t (k - 1))‖ ^ 2) P :=
-      (((hX.2.1 k hk).sub (measurable_moment1 hx_meas (ht.nonneg (k - 1)))).norm.pow_const
-        2).aestronglyMeasurable
-    have hdom : Integrable
-        (fun ω ↦ 2 * ‖X k ω - m‖ ^ 2 + 2 * ‖moment1 N₀ t x ω (t (k - 1)) - m‖ ^ 2) P := by
-      refine ((integrable_norm_sub_sq_incoming hX hk).const_mul 2).add ?_
-      have hmeas_m1 : AEStronglyMeasurable (fun ω ↦ ‖moment1 N₀ t x ω (t (k - 1)) - m‖ ^ 2) P :=
-        (((measurable_moment1 hx_meas (ht.nonneg (k - 1))).sub measurable_const).norm.pow_const
-          2).aestronglyMeasurable
-      refine ((integrable_meanSquareErrorToMean hN₀ ht hψ hx hx_meas hX
-        (ht.nonneg (k - 1))).mono' hmeas_m1 (Eventually.of_forall fun ω ↦ ?_)).const_mul 2
-      rw [Real.norm_of_nonneg (sq_nonneg _),
-        meanSquareErrorToMean_eq_varianceFunctional_add hN₀ t x m ω (t (k - 1))]
-      linarith [varianceFunctional_nonneg N₀ t x ω (t (k - 1))]
-    refine hdom.mono' hmeas (Eventually.of_forall fun ω ↦ ?_)
-    rw [Real.norm_of_nonneg (sq_nonneg _)]
-    have htri : ‖X k ω - moment1 N₀ t x ω (t (k - 1))‖ ≤
-        ‖X k ω - m‖ + ‖moment1 N₀ t x ω (t (k - 1)) - m‖ := by
-      simpa using norm_sub_le (X k ω - m) (moment1 N₀ t x ω (t (k - 1)) - m)
-    nlinarith [norm_nonneg (X k ω - moment1 N₀ t x ω (t (k - 1))),
-      norm_nonneg (X k ω - m), norm_nonneg (moment1 N₀ t x ω (t (k - 1)) - m),
-      sq_nonneg (‖X k ω - m‖ - ‖moment1 N₀ t x ω (t (k - 1)) - m‖)]
+    have htri : ‖X k ω - moment1 N₀ t x ω s‖ ≤ ‖X k ω - m‖ + ‖moment1 N₀ t x ω s - m‖ := by
+      simpa using norm_sub_le (X k ω - m) (moment1 N₀ t x ω s - m)
+    nlinarith [norm_nonneg (X k ω - moment1 N₀ t x ω s),
+      norm_nonneg (X k ω - m), norm_nonneg (moment1 N₀ t x ω s - m),
+      sq_nonneg (‖X k ω - m‖ - ‖moment1 N₀ t x ω s - m‖)]
+  have hint_term1 := hint_sub (t k) (ht.nonneg k)
+  have hint_term2 := hint_sub (t (k - 1)) (ht.nonneg (k - 1))
   have hjump_int :
       ODE.jumpAt (expectedVariance P N₀ t x) (t k) =
         (1 / (N₀ + k : ℝ)) * ∫ ω, ‖moment1 N₀ t x ω (t k) - X k ω‖ ^ 2 ∂P +
@@ -1397,19 +1430,19 @@ theorem jumpAt_expectedVariance_bounds {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : �
   rw [hjump_int, hsplit]
   refine ⟨by linarith, by linarith⟩
 
-/-- **Proposition 2 (, Section 3.2, lines 155–159).**
-For any classical solution of `\eqref{eq:main}`–`\eqref{eq:IC}` with i.i.d. incoming opinions of
-mean $m$ and scalar variance $\sigma^2 > 0$, the expected empirical variance
+/-- **Proposition 2 (Section 3.2, lines 155–159).**
+For any classical solution of the opinion system (Eqs. (2)–(3)) with i.i.d. incoming opinions
+of mean $m$ and scalar variance $\sigma^2 > 0$, the expected empirical variance
 $y(s) := \mathbb{E}[\mathcal{V}(\{x(s)\})]$ satisfies:
 1. right-continuity at every arrival node $t_k$ ($k \ge 0$),
 2. existence of left-hand limits at every arrival node $t_{k+1}$ ($k \ge 0$),
-3. differentiability on $(t_k, t_{k+1})$ with $\dot{y}(s) \le -\psi_* y(s)$
-   (`\eqref{eq:Variance_dissipation}`),
+3. $C^1$ regularity on $(t_k, t_{k+1})$ (differentiability and continuity of $\dot{y}$,
+   i.e. `ContDiffOn ℝ 1`) with $\dot{y}(s) \le -\psi_* y(s)$,
 4. existence of a constant $C \ge 0$ independent of $k$ such that for every $k \ge 1$,
    $$\frac{1}{N_0 + k}\bigl(c_k \sigma^2 - y(t_k^-)\bigr)
      \le \Delta_j y(t_k)
      \le \frac{1}{N_0 + k}\bigl(c_k \sigma^2 - y(t_k^-)\bigr) + \frac{C}{(N_0 + k)^2}$$
-   (`\eqref{eq:Upper_Lower_bound}`), with $c_k \to 1$ as $k \to \infty$. -/
+   (Proposition 2, line 157), with $c_k \to 1$ as $k \to \infty$. -/
 theorem proposition_2 {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ} (ht : ODE.IsImpulsiveGrid t)
     {ψ : ℝ → ℝ} {ψ_min ψ_max : ℝ} (hψ : IsLipschitzBoundedWeight ψ ψ_min ψ_max)
     {x₀ : ℕ → EuclideanSpace ℝ (Fin d)} {X : ℕ → Ω → EuclideanSpace ℝ (Fin d)}
@@ -1418,6 +1451,8 @@ theorem proposition_2 {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ} (ht : 
     (hX : HasIIDIncomingOpinions P X m σ) :
     (∀ k : ℕ, ContinuousWithinAt (expectedVariance P N₀ t x) (Set.Ici (t k)) (t k)) ∧
     (∀ k : ℕ, ∃ L : ℝ, Tendsto (expectedVariance P N₀ t x) (𝓝[<] (t (k + 1))) (𝓝 L)) ∧
+    (∀ k : ℕ, ContDiffOn ℝ 1 (expectedVariance P N₀ t x) (Set.Ioo (t k) (t (k + 1)))) ∧
+    (∀ k : ℕ, ContinuousOn (deriv (expectedVariance P N₀ t x)) (Set.Ioo (t k) (t (k + 1)))) ∧
     (∀ k : ℕ, ∀ s ∈ Set.Ioo (t k) (t (k + 1)),
       DifferentiableAt ℝ (expectedVariance P N₀ t x) s ∧
         deriv (expectedVariance P N₀ t x) s ≤ -ψ_min * expectedVariance P N₀ t x s) ∧
@@ -1430,11 +1465,13 @@ theorem proposition_2 {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ} (ht : 
           (coeffC N₀ k * σ ^ 2 - ODE.leftLimAt (expectedVariance P N₀ t x) (t k)) +
             C / ((N₀ + k : ℝ) ^ 2)) ∧
     Tendsto (coeffC N₀) atTop (𝓝 1) := by
-  refine ⟨?_, ?_, ?_, ?_, tendsto_coeffC_one N₀⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, tendsto_coeffC_one N₀⟩
   · exact fun k ↦ continuousWithinAt_expectedVariance_Ici hN₀ ht hψ hx hx_meas hX k
   · intro k
     exact ⟨∫ ω, ODE.leftLimAt (varianceFunctional N₀ t x ω) (t (k + 1)) ∂P,
       tendsto_expectedVariance_nhdsLT hN₀ ht hψ hx hx_meas hX (Nat.le_add_left 1 k)⟩
+  · exact fun k ↦ contDiffOn_expectedVariance hN₀ ht hψ hx hx_meas hX k
+  · exact fun k ↦ continuousOn_deriv_expectedVariance hN₀ ht hψ hx hx_meas hX k
   · intro k s hs
     exact ⟨differentiableAt_expectedVariance hN₀ ht hψ hx hx_meas hX k hs,
       deriv_expectedVariance_le_neg_mul hN₀ ht hψ hx hx_meas hX k hs⟩

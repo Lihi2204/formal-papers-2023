@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaozhou Li, "Efficient Time Discretization
    for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods", arXiv:2312.09592
-   (v1), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -32,7 +32,7 @@ import Mathlib.Topology.Algebra.Polynomial
 
 Formalizes the space-time coupling theory, evaluation-count comparisons, and Section 5 benchmark
 PDEs of Xiaozhou Li, *Efficient Time Discretization for Exploring Spatial Superconvergence of
-Discontinuous Galerkin Methods* (`arXiv:2312.09592v1`), under standard Lean axioms:
+Discontinuous Galerkin Methods* (`arXiv:2312.09592v2`), under standard Lean axioms:
 1. **Remark 4.1 (`\label{eq:non1}`)**: `implicitSDGRadauQuadTerm`, `radauSubinterval`,
    `integral_radauSubinterval_piecewiseConst_eq`, `IsImplicitSDGSweep`, and
    `implicitSDGSweep_fixedPoint_iff_radauCollocation`.
@@ -49,7 +49,7 @@ Discontinuous Galerkin Methods* (`arXiv:2312.09592v1`), under standard Lean axio
    `burgers_sin_characteristics_strictMono`, and `burgersBenchmark_sin_classicalSolution`.
 
 ## Formalization notes
-* In `TimeDG_PP2023.tex` (`arXiv:2312.09592v1`, Section 5.2, line 684, `\label{eq:var}`), the
+* In `TimeDG_PP2023.tex` (`arXiv:2312.09592v2`, Section 5.2, line 684, `\label{eq:var}`), the
   displayed equation omits the source term $f(x, t)$ described on line 688; at $(0, 0)$,
   $u_t + (a u)_x = 2\pi \neq 0$ (`not_varAdvectionExact_homogeneous_pde`).
 -/

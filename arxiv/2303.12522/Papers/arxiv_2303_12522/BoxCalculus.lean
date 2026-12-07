@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.Pi
 
 This module provides the hyperrectangle geometry, face periodicity predicates, directional
 integration by parts, Schwarz partial-derivative commutation, and parametric box differentiation
-used in the higher-dimensional Fisher-information identity of Section 6 (`\label{eq_dim}`) in
+used in the higher-dimensional Fisher-information identity of Section 6 (System (43)) in
 Bies and Cieślak (`arXiv:2303.12522`).
 
 ## Main declarations
@@ -42,7 +42,7 @@ Bies and Cieślak (`arXiv:2303.12522`).
 ## Source correspondence
 
 * `main.tex`:
-  * Section 6 (`\label{eq_dim}`): supporting periodic box calculus.
+  * Section 6 (System (43)): supporting periodic box calculus.
 
 -/
 

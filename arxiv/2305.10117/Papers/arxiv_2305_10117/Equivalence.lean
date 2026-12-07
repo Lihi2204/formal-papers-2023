@@ -23,9 +23,9 @@ import Mathlib.Tactic.Ring
 This module proves the equivalence theorems of Section 3 of Masetti (`arXiv:2305.10117v1`):
 
 1. **Invariant-measure equivalence (`arrivalMeasureConjecture_iff_collatzConjecture`)**:
-   - Any finitely additive `PNat.collatzStep`-invariant set function $\mu$ on $\mathbb{N}^+$ induces
-     a sequence $a_n = \mu(\{n\})$ satisfying `IsColInvariantSeq a`.
-   - `ArrivalMeasureConjecture` holds if and only if `NumberTheory.CollatzConjecture` holds. If a
+   - Any finitely additive `PaperLib.PNat.collatzStep`-invariant set function $\mu$ on
+     $\mathbb{N}^+$ induces a sequence $a_n = \mu(\{n\})$ satisfying `IsColInvariantSeq a`.
+   - `ArrivalMeasureConjecture` holds if and only if `PaperLib.Nat.CollatzConjecture` holds. If a
      starting state $k \in \mathbb{N}^+$ never reaches $1$, either its forward orbit enters a
      non-trivial cycle $C \subseteq \mathbb{N}^+ \setminus \{1\}$ (giving the finite invariant mass
      $a_n = \mathbbm{1}_{n \in C}$) or its forward orbit is injective (giving the finite invariant
@@ -35,22 +35,26 @@ This module proves the equivalence theorems of Section 3 of Masetti (`arXiv:2305
    - In `ℝ≥0∞`, $a_{k,n}^{\infty} = \mathrm{encard}\{i \ge 0 : d_{k,i} = n\}$ satisfies the
      unweighted recurrence Eq. (6), satisfies $a_{k,n}^{\infty} \ne 0 \iff \exists i, d_{k,i} = n$,
      and `ArrivalConjecture` ($\forall k, a_{k,1}^{\infty} \ne 0$) is equivalent to
-     `NumberTheory.CollatzConjecture`.
+     `PaperLib.Nat.CollatzConjecture`.
    - Along the $1 \to 4 \to 2 \to 1$ cycle, no finite nonnegative real solution to Eq. (6) exists
-     for $k = 5$ or $k = 1$ (`no_nonneg_real_unweighted_arrival_solution`).
+     for $k = 5$ or $k = 1$ (`no_nonneg_real_unweighted_arrival_solution_five`,
+     `no_nonneg_real_unweighted_arrival_solution_one`).
 3. **Weighted arrival equivalence (`weightedArrival_one_ne_zero_iff_collatzConjecture`)**:
-   - For any strictly positive real weights $w_b, w_f > 0$ with $w_b + w_f < 1$,
+   - For any strictly positive real weights $w_b, w_f > 0$ with $\max(w_b, w_f) < 1$ (i.e.,
+     $w_b < 1$ and $w_f < 1$),
      $(\forall k \in \mathbb{N}^+, a_{k,1}(w_b, w_f) \ne 0) \iff$
-     `NumberTheory.CollatzConjecture`.
+     `PaperLib.Nat.CollatzConjecture`.
 
 ## Main declarations
 
 - `Papers.arxiv_2305_10117.isColInvariantSeq_of_additive_invariant`:
-  finitely additive `PNat.collatzStep`-invariant measures induce `IsColInvariantSeq`.
+  finitely additive `PaperLib.PNat.collatzStep`-invariant measures induce `IsColInvariantSeq`.
+- `Papers.arxiv_2305_10117.isColInvariantSeq_cycle_one_four_two`:
+  nonzero nonnegative witness for `IsColInvariantSeq`.
 - `Papers.arxiv_2305_10117.isColInvariantSeq_pos_departureSeq`:
   positivity propagation along forward trajectories.
 - `Papers.arxiv_2305_10117.arrivalMeasureConjecture_iff_collatzConjecture`:
-  `ArrivalMeasureConjecture ↔ NumberTheory.CollatzConjecture`.
+  `ArrivalMeasureConjecture ↔ PaperLib.Nat.CollatzConjecture`.
 - `Papers.arxiv_2305_10117.unweightedArrival_eq_recurrence`,
   `Papers.arxiv_2305_10117.unweightedArrival_ne_zero_iff`,
   `Papers.arxiv_2305_10117.arrivalConjecture_iff_collatzConjecture`.
@@ -87,50 +91,52 @@ namespace Papers.arxiv_2305_10117
 
 /-! ### 1. Finitely Additive Invariant Measures and Positivity Propagation -/
 
-/-- Any finitely additive set function `μ : Set ℕ+ → ℝ` invariant under `PNat.collatzStep`
+/-- Any finitely additive set function `μ : Set ℕ+ → ℝ` invariant under `PaperLib.PNat.collatzStep`
 induces a singleton mass sequence `a n := μ {n}` satisfying `IsColInvariantSeq`. -/
 theorem isColInvariantSeq_of_additive_invariant (μ : Set ℕ+ → ℝ)
     (hadd : ∀ A B : Set ℕ+, Disjoint A B → μ (A ∪ B) = μ A + μ B)
-    (hinv : ∀ E : Set ℕ+, μ E = μ (PNat.collatzStep ⁻¹' E)) :
+    (hinv : ∀ E : Set ℕ+, μ E = μ (PaperLib.PNat.collatzStep ⁻¹' E)) :
     IsColInvariantSeq (fun n ↦ μ {n}) := by
+  rw [isColInvariantSeq_def]
   intro n
-  dsimp only
   rw [hinv {n}]
   by_cases hpred : HasOddThirdPred n
-  · have hpre : PNat.collatzStep ⁻¹' {n} = {2 * n} ∪ {oddThirdPred n} := by
+  · have hpre : PaperLib.PNat.collatzStep ⁻¹' {n} = {2 * n} ∪ {oddThirdPred n} := by
       ext m
       simp only [mem_preimage, mem_singleton_iff, mem_union, collatzStep_eq_iff, hpred, true_and]
     have hdisj : Disjoint {2 * n} {oddThirdPred n} :=
       disjoint_singleton.mpr (two_mul_ne_oddThirdPred hpred)
     rw [hpre, hadd _ _ hdisj, ite_eq_left hpred]
-  · have hpre : PNat.collatzStep ⁻¹' {n} = {2 * n} := by
+  · have hpre : PaperLib.PNat.collatzStep ⁻¹' {n} = {2 * n} := by
       ext m
       simp only [mem_preimage, mem_singleton_iff, collatzStep_eq_iff, hpred, false_and, or_false]
     rw [hpre, ite_eq_right hpred, add_zero]
 
-/-- Positivity propagation along a single step of `PNat.collatzStep` for any nonnegative
+/-- Positivity propagation along a single step of `PaperLib.PNat.collatzStep` for any nonnegative
 `Col`-invariant sequence. -/
 theorem isColInvariantSeq_pos_collatzStep {a : ℕ+ → ℝ} (hnonneg : ∀ n : ℕ+, 0 ≤ a n)
     (hinv : IsColInvariantSeq a) {n : ℕ+} (hn : 0 < a n) :
-    0 < a (PNat.collatzStep n) := by
+    0 < a (PaperLib.PNat.collatzStep n) := by
+  rw [isColInvariantSeq_def] at hinv
   rcases Nat.even_or_odd (n : ℕ) with hev | hodd
-  · have h2 : 2 * PNat.collatzStep n = n := by
+  · have h2 : 2 * PaperLib.PNat.collatzStep n = n := by
       apply PNat.eq
-      have hstep : ((PNat.collatzStep n : ℕ+) : ℕ) = (n : ℕ) / 2 :=
-        PNat.collatzStep_of_even hev
+      have hstep : ((PaperLib.PNat.collatzStep n : ℕ+) : ℕ) = (n : ℕ) / 2 :=
+        PaperLib.PNat.collatzStep_of_even hev
       obtain ⟨q, hq⟩ := hev
       simp only [PNat.mul_coe, PNat.val_ofNat, hstep]
       omega
-    have hrec := hinv (PNat.collatzStep n)
+    have hrec := hinv (PaperLib.PNat.collatzStep n)
     rw [h2] at hrec
-    have htail : 0 ≤ if HasOddThirdPred (PNat.collatzStep n) then
-        a (oddThirdPred (PNat.collatzStep n)) else 0 := by
+    have htail : 0 ≤ if HasOddThirdPred (PaperLib.PNat.collatzStep n) then
+        a (oddThirdPred (PaperLib.PNat.collatzStep n)) else 0 := by
       split_ifs
       · exact hnonneg _
       · exact le_rfl
     linarith
   · have hnot : ¬ Even (n : ℕ) := Nat.not_even_iff_odd.mpr hodd
-    have hstep : PNat.collatzStep n = 3 * n + 1 := PNat.eq (PNat.collatzStep_of_odd hnot)
+    have hstep : PaperLib.PNat.collatzStep n = 3 * n + 1 :=
+      PNat.eq (PaperLib.PNat.collatzStep_of_odd hnot)
     have hpred : HasOddThirdPred (3 * n + 1) := hasOddThirdPred_three_mul_add_one hodd
     have hrec := hinv (3 * n + 1)
     rw [ite_eq_left hpred, oddThirdPred_three_mul_add_one hodd] at hrec
@@ -154,21 +160,21 @@ private def biInfiniteOrbit (k : ℕ+) : ℤ → ℕ+
   | Int.negSucc j => (2 : ℕ+) ^ (j + 1) * k
 
 private lemma biInfiniteOrbit_step (k : ℕ+) (t : ℤ) :
-    PNat.collatzStep (biInfiniteOrbit k t) = biInfiniteOrbit k (t + 1) := by
+    PaperLib.PNat.collatzStep (biInfiniteOrbit k t) = biInfiniteOrbit k (t + 1) := by
   cases t with
   | ofNat i =>
-    change PNat.collatzStep (departureSeq k i) = departureSeq k (i + 1)
+    change PaperLib.PNat.collatzStep (departureSeq k i) = departureSeq k (i + 1)
     exact (departureSeq_succ k i).symm
   | negSucc j =>
     cases j with
     | zero =>
-      change PNat.collatzStep ((2 : ℕ+) ^ 1 * k) = departureSeq k 0
+      change PaperLib.PNat.collatzStep ((2 : ℕ+) ^ 1 * k) = departureSeq k 0
       rw [pow_one, departureSeq_zero]
       exact collatzStep_two_mul k
     | succ j =>
       have hsucc : (Int.negSucc (j + 1) : ℤ) + 1 = Int.negSucc j := by omega
       rw [hsucc]
-      change PNat.collatzStep ((2 : ℕ+) ^ (j + 2) * k) = (2 : ℕ+) ^ (j + 1) * k
+      change PaperLib.PNat.collatzStep ((2 : ℕ+) ^ (j + 2) * k) = (2 : ℕ+) ^ (j + 1) * k
       have hpow : (2 : ℕ+) ^ (j + 2) * k = 2 * ((2 : ℕ+) ^ (j + 1) * k) := by
         rw [pow_succ', mul_assoc]
       rw [hpow]
@@ -213,13 +219,13 @@ private lemma biInfiniteOrbit_fiber_finite {k : ℕ+} (hinj : Function.Injective
 private lemma isColInvariantSeq_biInfiniteOrbit {k : ℕ+}
     (hinj : Function.Injective (departureSeq k)) :
     IsColInvariantSeq (fun n ↦ ({t : ℤ | biInfiniteOrbit k t = n}.ncard : ℝ)) := by
+  rw [isColInvariantSeq_def]
   intro n
-  dsimp only
   have hfin_n : {t : ℤ | biInfiniteOrbit k t = n}.Finite := biInfiniteOrbit_fiber_finite hinj n
   have hfin_2n : {t : ℤ | biInfiniteOrbit k t = 2 * n}.Finite :=
     biInfiniteOrbit_fiber_finite hinj (2 * n)
   have hshift : {t : ℤ | biInfiniteOrbit k t = n}.ncard =
-      {t : ℤ | PNat.collatzStep (biInfiniteOrbit k t) = n}.ncard := by
+      {t : ℤ | PaperLib.PNat.collatzStep (biInfiniteOrbit k t) = n}.ncard := by
     refine Set.ncard_congr (fun t _ ↦ t - 1) ?_ ?_ ?_
     · intro t ht
       rw [Set.mem_ofPred_eq, biInfiniteOrbit_step, sub_add_cancel]
@@ -234,7 +240,7 @@ private lemma isColInvariantSeq_biInfiniteOrbit {k : ℕ+}
   by_cases hpred : HasOddThirdPred n
   · have hfin_o : {t : ℤ | biInfiniteOrbit k t = oddThirdPred n}.Finite :=
       biInfiniteOrbit_fiber_finite hinj (oddThirdPred n)
-    have hunion : {t : ℤ | PNat.collatzStep (biInfiniteOrbit k t) = n} =
+    have hunion : {t : ℤ | PaperLib.PNat.collatzStep (biInfiniteOrbit k t) = n} =
         {t : ℤ | biInfiniteOrbit k t = 2 * n} ∪
         {t : ℤ | biInfiniteOrbit k t = oddThirdPred n} := by
       ext t
@@ -245,7 +251,7 @@ private lemma isColInvariantSeq_biInfiniteOrbit {k : ℕ+}
       intro t ht1 ht2
       exact two_mul_ne_oddThirdPred hpred (ht1.symm.trans ht2)
     rw [hunion, Set.ncard_union_eq hdisj hfin_2n hfin_o, ite_eq_left hpred, Nat.cast_add]
-  · have hunion : {t : ℤ | PNat.collatzStep (biInfiniteOrbit k t) = n} =
+  · have hunion : {t : ℤ | PaperLib.PNat.collatzStep (biInfiniteOrbit k t) = n} =
         {t : ℤ | biInfiniteOrbit k t = 2 * n} := by
       ext t
       simp only [Set.mem_ofPred_eq, collatzStep_eq_iff, hpred, false_and, or_false]
@@ -256,7 +262,7 @@ private lemma isColInvariantSeq_cycle {c : ℕ+} {p : ℕ} (hp : 1 ≤ p)
     IsColInvariantSeq (fun n ↦
       if n ∈ ((Finset.range p).image (departureSeq c) : Finset ℕ+) then (1 : ℝ) else 0) := by
   let C : Finset ℕ+ := (Finset.range p).image (departureSeq c)
-  have hmaps : ∀ x ∈ C, PNat.collatzStep x ∈ C := by
+  have hmaps : ∀ x ∈ C, PaperLib.PNat.collatzStep x ∈ C := by
     intro x hx
     rw [Finset.mem_image] at hx
     obtain ⟨j, hj, rfl⟩ := hx
@@ -267,7 +273,7 @@ private lemma isColInvariantSeq_cycle {c : ℕ+} {p : ℕ} (hp : 1 ≤ p)
     · have heq : j + 1 = p := by omega
       rw [heq, hper]
       exact ⟨0, Finset.mem_range.mpr (by omega), rfl⟩
-  have hsurj : ∀ y ∈ C, ∃ x ∈ C, PNat.collatzStep x = y := by
+  have hsurj : ∀ y ∈ C, ∃ x ∈ C, PaperLib.PNat.collatzStep x = y := by
     intro y hy
     rw [Finset.mem_image] at hy
     obtain ⟨j, hj, rfl⟩ := hy
@@ -283,7 +289,9 @@ private lemma isColInvariantSeq_cycle {c : ℕ+} {p : ℕ} (hp : 1 ≤ p)
       refine ⟨departureSeq c j, ?_, ?_⟩
       · exact Finset.mem_image.mpr ⟨j, Finset.mem_range.mpr (by omega), rfl⟩
       · exact (departureSeq_succ c j).symm
-  have hinj_on : ∀ x₁ ∈ C, ∀ x₂ ∈ C, PNat.collatzStep x₁ = PNat.collatzStep x₂ → x₁ = x₂ := by
+  have hinj_on :
+      ∀ x₁ ∈ C, ∀ x₂ ∈ C, PaperLib.PNat.collatzStep x₁ = PaperLib.PNat.collatzStep x₂ →
+        x₁ = x₂ := by
     have hiter_id : ∀ x ∈ C, departureSeq x p = x := by
       intro x hx
       rw [Finset.mem_image] at hx
@@ -295,6 +303,7 @@ private lemma isColInvariantSeq_cycle {c : ℕ+} {p : ℕ} (hp : 1 ≤ p)
     have hp_split : p = (p - 1) + 1 := by omega
     rw [hp_split, departureSeq_add, departureSeq_succ, departureSeq_zero] at hid1 hid2
     rw [← hid1, ← hid2, hstep]
+  rw [isColInvariantSeq_def]
   intro n
   change (if n ∈ C then (1 : ℝ) else 0) =
     (if 2 * n ∈ C then (1 : ℝ) else 0) +
@@ -325,15 +334,28 @@ private lemma isColInvariantSeq_cycle {c : ℕ+} {p : ℕ} (hp : 1 ≤ p)
       rw [ite_eq_left hpred, ite_eq_right hnoto]
     · rw [ite_eq_right hpred]
 
+/-- Non-vacuity and non-collapse witness for `IsColInvariantSeq`: the indicator of the
+$1 \to 4 \to 2 \to 1$ cycle is nonnegative, nonzero (taking value `1` at `n = 1`), and
+`Col`-invariant. -/
+theorem isColInvariantSeq_cycle_one_four_two :
+    ∃ a : ℕ+ → ℝ, (∀ n : ℕ+, 0 ≤ a n) ∧ IsColInvariantSeq a ∧ a 1 ≠ 0 := by
+  let C : Finset ℕ+ := (Finset.range 3).image (departureSeq 1)
+  refine ⟨fun n ↦ if n ∈ C then (1 : ℝ) else 0, ?_, ?_, ?_⟩
+  · intro n; dsimp only; split_ifs <;> norm_num
+  · exact isColInvariantSeq_cycle (c := 1) (p := 3) (by omega) departureSeq_one_three
+  · have h1C : (1 : ℕ+) ∈ C :=
+      Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by omega), rfl⟩
+    simp [h1C]
+
 /-! ### 3. Main Equivalence Theorems -/
 
 /-- **Main Theorem 1**: Conjecture 2 (`ArrivalMeasureConjecture`) is equivalent to the Collatz
-conjecture (`NumberTheory.CollatzConjecture`). -/
+conjecture (`PaperLib.Nat.CollatzConjecture`). -/
 theorem arrivalMeasureConjecture_iff_collatzConjecture :
-    ArrivalMeasureConjecture ↔ NumberTheory.CollatzConjecture := by
+    ArrivalMeasureConjecture ↔ PaperLib.Nat.CollatzConjecture := by
+  rw [PaperLib.Nat.collatzConjecture_iff_pnat, arrivalMeasureConjecture_def]
   constructor
   · intro hmeas
-    rw [NumberTheory.collatzConjecture_iff]
     by_contra hnot
     push Not at hnot
     obtain ⟨k, hnever⟩ := hnot
@@ -470,10 +492,10 @@ theorem unweightedArrival_ne_zero_iff (k n : ℕ+) :
     simp [Set.nonempty_iff_ne_empty.mp hnonempty] at heq
 
 /-- **Main Theorem 2**: Conjecture 3 (`ArrivalConjecture`) is equivalent to the Collatz
-conjecture (`NumberTheory.CollatzConjecture`). -/
+conjecture (`PaperLib.Nat.CollatzConjecture`). -/
 theorem arrivalConjecture_iff_collatzConjecture :
-    ArrivalConjecture ↔ NumberTheory.CollatzConjecture := by
-  rw [arrivalConjecture_def, NumberTheory.collatzConjecture_iff]
+    ArrivalConjecture ↔ PaperLib.Nat.CollatzConjecture := by
+  rw [arrivalConjecture_def, PaperLib.Nat.collatzConjecture_iff_pnat]
   refine forall_congr' fun k ↦ ?_
   exact unweightedArrival_ne_zero_iff k 1
 
@@ -545,14 +567,14 @@ theorem no_nonneg_real_unweighted_arrival_solution_one :
   rw [h2_2] at h2
   linarith [hnonneg 8]
 
-/-- **Main Theorem 3**: For any strictly positive real weights `wb, wf > 0` with `wb + wf < 1`,
-non-vanishing of `weightedArrival wb wf k 1` for all `k : ℕ+` is equivalent to the Collatz
-conjecture (`NumberTheory.CollatzConjecture`). -/
+/-- **Main Theorem 3**: For any strictly positive real weights `wb, wf > 0` with `max wb wf < 1`
+(i.e. `wb < 1` and `wf < 1`), non-vanishing of `weightedArrival wb wf k 1` for all `k : ℕ+` is
+equivalent to the Collatz conjecture (`PaperLib.Nat.CollatzConjecture`). -/
 theorem weightedArrival_one_ne_zero_iff_collatzConjecture {wb wf : ℝ} (hwb : 0 < wb)
-    (hwf : 0 < wf) (hw : wb + wf < 1) :
+    (hwf : 0 < wf) (hw : max wb wf < 1) :
     (∀ k : ℕ+, weightedArrival (wb : ℂ) (wf : ℂ) k 1 ≠ 0) ↔
-      NumberTheory.CollatzConjecture := by
-  rw [NumberTheory.collatzConjecture_iff]
+      PaperLib.Nat.CollatzConjecture := by
+  rw [PaperLib.Nat.collatzConjecture_iff_pnat]
   refine forall_congr' fun k ↦ ?_
   exact weightedArrival_ne_zero_iff hwb hwf hw k 1
 

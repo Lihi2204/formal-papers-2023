@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Irregular Hitchin Systems, Type IIB Hypersurfaces, and Notation Dictionary
 
 Formalizes the irregular Hitchin parameter data, Type IIB quasi-homogeneous hypersurface scaling
-weights, and the literature naming dictionary from `arXiv:2311.12123v1`. See
+weights, and the literature naming dictionary from `arXiv:2311.12123v2`. See
 `Papers.arxiv_2311_12123.IrregularGrading` for the inner order-$n$ grading automorphisms of
 $\mathfrak{sl}_N(\mathbb{C})$ and their graded Cartan coefficient matrices.
 
@@ -43,7 +43,7 @@ $\mathfrak{sl}_N(\mathbb{C})$ and their graded Cartan coefficient matrices.
 * Intended-domain datum witnesses: `witness644`, `witness866`, `witness345`, `witness424`,
   `witness424_spec`.
 
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 
 * `subsec:hitchin_review` (`eq:Higgsexpori`, `eq:bmnpq`): `IrregularHitchinDatum`, `ofPBN`,
   `ofPBN_roundTrip`, `mkTypeI`, `mkTypeII`, `mkMaximal`, `mkTypeIMaximal`.

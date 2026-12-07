@@ -1,5 +1,7 @@
 # Chaos persists in large-scale multi-agent learning despite adaptive learning rates (`arXiv:2306.01032v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Four minor hypothesis/formula discrepancies in `arXiv:2306.01032v2` are formally witnessed by counterexamples and repaired in the corresponding theorems (see below for details):

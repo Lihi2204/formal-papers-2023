@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,10 +42,9 @@ differentiability of `coinfField`, factorization of the Jacobian characteristic 
 
 ## Source correspondence
 
-* Paper: `arXiv:2309.12385v1` (`Template3.tex`).
-* Section `\label{sec-coinfection}` (`Template3.tex:700-848`): `\label{omega}`,
-  `\label{prop-las-dfe}`.
-* Appendix `\label{appendix:A6}` (`Template3.tex:1449-1466`).
+* Paper: `arXiv:2309.12385v2` (`Template3.tex`).
+* Section 3 (`Template3.tex:700-848`): Eq. (3.2), Proposition 3.
+* Appendix A.6 (`Template3.tex:1449-1466`).
 
 ## Formalization Notes
 
@@ -643,7 +642,7 @@ theorem spectralRadius_coinfNextGen
   rw [max_eq_left hsub_le, max_eq_right zero_le, ← ENNReal.ofReal_max,
     coinfR0_def, zikvRz_def]
 
-/-! ### 3. Local Sensitivity Indices (`\label{sec:R0indices}`, Appendix `\label{appendix:A6}`) -/
+/-! ### 3. Local Sensitivity Indices (Section 3.2, Appendix A.6) -/
 
 /-- Derivative of `hivRh` with respect to HIV transmission rate `β_h`. -/
 theorem hasDerivAt_hivRh_beta_h (Λ β_h σ₁ μ : ℝ) :
@@ -768,7 +767,7 @@ private lemma hasDerivAt_zikvRz_of_kappa {a₁ a₂ p : ℝ} {k : ℝ → ℝ}
   rw [hS_eq]; field_simp [hkp, hS_pos.ne']
 
 /-- Derivative of `zikvRz` with respect to sexual ZIKV transmission rate `β_z`
-(Appendix `\label{appendix:A6}`, `Template3.tex:1454-1459`). -/
+(Appendix A.6, `Template3.tex:1454-1459`). -/
 theorem hasDerivAt_zikvRz_beta_z {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hr2 : 0 < (zikvRz1 Λ β_z μ μ_z δ_z) ^ 2 + zikvRz2Bar Λ β_m μ μ_z δ_z Λ_m α_m μ_m) :
     HasDerivAt (fun b ↦ zikvRz Λ β_m b μ μ_z δ_z Λ_m α_m μ_m)
@@ -787,7 +786,7 @@ theorem hasDerivAt_zikvRz_beta_z {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ
   rw [← zikvRz2_def, zikvRz1_def]; field_simp [hμ, hκ, hr₂_pos.ne']; ring
 
 /-- Normalized sensitivity index of `zikvRz` with respect to `β_z` equals `R_{z_1} / R_{z_2}`
-(`\label{sec:R0indices}`, Appendix `\label{appendix:A6}`). -/
+(Section 3.2, Appendix A.6). -/
 theorem sensitivityIndex_zikvRz_beta_z {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 ≤ Λ) (hβ_z : 0 ≤ β_z) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z) (hδ_z : 0 ≤ δ_z)
     (hr2 : 0 < (zikvRz1 Λ β_z μ μ_z δ_z) ^ 2 + zikvRz2Bar Λ β_m μ μ_z δ_z Λ_m α_m μ_m) :
@@ -1182,7 +1181,7 @@ private lemma perm_fin8_eq_one_or_swap {σ : Equiv.Perm (Fin 8)}
   · exact absurd (hb.trans h1.symm) (hne (by decide))
 
 /-- Factored characteristic polynomial of the `8 × 8` Jacobian `coinfJacobian` evaluated at the
-disease-free equilibrium `coinfDFE` (`\label{characteristic}`, `Template3.tex:812-837`). -/
+disease-free equilibrium `coinfDFE` (Eq. (3.7), `Template3.tex:812-837`). -/
 theorem charpoly_coinfJacobian_dfe
     {Λ β_m β_z β_h σ₁ σ₂ μ μ_z μ_h μ_hz δ_z ω₁ ω₂ ε Λ_m α_m μ_m : ℝ}
     (hμ : μ ≠ 0) (hσμ : σ₁ + μ ≠ 0) (hμ_m : μ_m ≠ 0) (hκ₁ : μ_z + δ_z + μ ≠ 0) :

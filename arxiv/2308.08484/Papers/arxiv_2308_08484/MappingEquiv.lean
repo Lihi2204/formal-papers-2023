@@ -577,7 +577,7 @@ private theorem exists_deformationMapping_contract_leaf {T₁ T₂ : EdgeMergeTr
           hdrop_leaf T₂ M.hK₂ hcK hc.2.1 hleaf hdeg3
         let hiso' : TreeIso (T₁.restrict (M.K₁.erase c₁) hK₁').toRootedTree
             (T₂.restrict (M.K₂.erase c) hK₂').toRootedTree := by
-          refine TreeIso.of_isAncestor_iff M.iso.toFun M.iso.invFun ?_ ?_ ?_ ?_ ?_ ?_
+          refine TreeIso.ofIsAncestorIff M.iso.toFun M.iso.invFun ?_ ?_ ?_ ?_ ?_ ?_
           · intro v hv
             rw [restrict_verts, Finset.mem_erase] at hv ⊢
             refine ⟨fun h ↦ hv.1 (by
@@ -1019,7 +1019,7 @@ private theorem exists_deformationMapping_contract_leaf {T₁ T₂ : EdgeMergeTr
           exact h1.trans h2.symm
         let hiso' : TreeIso (T₁.restrict ((M.K₁.erase c₁).erase q₁) hK₁').toRootedTree
             (T₂.restrict ((M.K₂.erase c).erase q) hK₂').toRootedTree := by
-          refine TreeIso.of_isAncestor_iff M.iso.toFun M.iso.invFun ?_ ?_ ?_ ?_ ?_ ?_
+          refine TreeIso.ofIsAncestorIff M.iso.toFun M.iso.invFun ?_ ?_ ?_ ?_ ?_ ?_
           · intro v hv
             rw [restrict_verts, Finset.mem_erase, Finset.mem_erase] at hv ⊢
             refine ⟨fun h ↦ hv.1 (M.iso.injOn (by rw [restrict_verts]; exact hv.2.2)

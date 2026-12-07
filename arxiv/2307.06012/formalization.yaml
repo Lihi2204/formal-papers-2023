@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2307.06012"
     source_category: "arxiv"
     arxiv: "2307.06012"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2023-07-12"
     updated_date: "2023-07-25"
     doi: "10.1016/j.topol.2013.04.015"
@@ -47,9 +47,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Narad Rampersad, Jeffrey Shallit,
-   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v1),
+   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v3),
    https://arxiv.org/abs/2302.00405. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 8 (*Counting*) and the first half of Section 9 (*New results*) of
 Narad Rampersad and Jeffrey Shallit, *Rudin-Shapiro Sums Via Automata Theory and Logic*
-(`arXiv:2302.00405v1`), under standard Lean axioms:
+(`arXiv:2302.00405v3`), under standard Lean axioms:
 
 1. **Injectivity and exact range of `(s(n), t(n), a(n))`**: every $n \in \mathbb{N}$ is uniquely
    determined by $(s(n), t(n), a(n))$, characterizing all attained triples $(x, y, \varepsilon)$.
@@ -66,7 +66,7 @@ Narad Rampersad and Jeffrey Shallit, *Rudin-Shapiro Sums Via Automata Theory and
 
 ## Formalization Notes
 
-- **`rssums3.tex:1190` (`arXiv:2302.00405v1`, Section 9, Theorem 24, part (a) at $m = 0$)**:
+- **`rssums3.tex:1190` (`arXiv:2302.00405v3`, Section 9, Theorem 24, part (a) at $m = 0$)**:
   Part (a) states that for $n \in [0, 4^m / 2)$, $0$ appears as a value of $t(n)$ exactly
   $2^{m - 1}$ times, omitting $m \ge 1$ in prose (whereas the accompanying `counta1` and `counta2`
   formulas on lines 1201–1204 explicitly include `x > 1`, i.e., $4^m > 1 \iff m \ge 1$). At

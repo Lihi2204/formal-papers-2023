@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongzhichao Wan, Jieao Zhu, Linglong Dai,
    "Can Continuous Aperture MIMO Achieve Much Better Performance than Discrete MIMO?",
-   arXiv:2301.08411 (v1), https://arxiv.org/abs/2301.08411. Public domain dedication under CC0
+   arXiv:2301.08411 (v3), https://arxiv.org/abs/2301.08411. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -26,7 +26,7 @@ import TauCeti.Analysis.InnerProductSpace.Spectrum
 /-!
 # Section 2 (2.2–2.4): Continuous and Discrete MIMO Electromagnetic Channel Models
 
-This module formalizes Sections 2.2–2.4 of Wan–Zhu–Dai (`arXiv:2301.08411v1`) under standard Lean
+This module formalizes Sections 2.2–2.4 of Wan–Zhu–Dai (`arXiv:2301.08411v3`) under standard Lean
 axioms, building on `Papers.arxiv_2301_08411.GreenFunction`:
 
 1. **Continuous transceiver integral operator** (`kernelE`, `sourceToRxOp`, `transceiverOp`):

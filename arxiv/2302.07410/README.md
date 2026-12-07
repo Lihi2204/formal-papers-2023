@@ -1,5 +1,7 @@
 # Overlap Times in the $GI^B/GI/\infty$ Queue (`arXiv:2302.07410v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Overlap Times in the $GI^B/GI/\infty$ Queue* by Sergio D. Palomo and Jamol Pender (`arXiv:2302.07410v1`). Every definition, intermediate lemma, theorem, and corollary in the compiled paper is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with canonical product-space inhabitation theorems, non-degenerate queue witnesses, and formal counterexamples documenting three statement discrepancies in Section 4 (see `## Formalization Notes` below).
 
 ## Source & Attribution

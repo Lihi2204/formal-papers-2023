@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Defazio, Konstantin Mishchenko,
-   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v1),
+   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v5),
    https://arxiv.org/abs/2301.07733. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.SubgradientImage
 
 Formalization of Dual Averaging with D-Adaptation (`alg:mainalg`), the modified regularized
 AdaGrad-Norm stepsize (`eq:g-lr`), and the core theoretical lemmas and distance lower bounds in
-`opt2022.tex` (`arXiv:2301.07733v1`).
+`opt2022.tex` (`arXiv:2301.07733v5`).
 
 ## Main declarations
 

@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 # Separation Model for Unlabeled Row-Coverage Cutting Planes
 
 Formalizes the constraint-programming separation model (`\label{cut_gen}`, Section 3.3) of
-Patel, Desaulniers, and Lodi (`arXiv:2308.11477v1`), proving that every unlabeled row induces a
+Patel, Desaulniers, and Lodi (`arXiv:2308.11477v2`), proving that every unlabeled row induces a
 feasible separation solution and conversely every feasible separation solution is realized by an
 explicit unlabeled feature vector `v : F → ℝ` whose row-coverage sum (`\ref{beta}`) equals the
 separation objective (`\ref{sep_obj1}`).
@@ -46,7 +46,7 @@ separation objective (`\ref{sep_obj1}`).
 
 ## Source correspondence
 
-Formalizes `DTreeCGNew.tex` (`arXiv:2308.11477v1`, Section 3.3
+Formalizes `DTreeCGNew.tex` (`arXiv:2308.11477v2`, Section 3.3
 `\label{sec:sepmasterrow}`, Table 4 `\label{tab:cutgennotations}`, eqs. (6)–(7), and model
 `\label{cut_gen}` eqs. (8a)–(8e)).
 

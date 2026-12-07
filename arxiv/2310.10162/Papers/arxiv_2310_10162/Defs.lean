@@ -25,7 +25,7 @@ property* (`arXiv:2310.10162v1`), inside `namespace Papers.«arxiv-2310.10162»`
    `HasPropertyP1`, `HasStrongPropertyP1`, `hasPropertyP1_iff_hasPropP1Star`,
    `HasNoComponentLinearStructure`, and `HasNoComponentLinearStructureField`.
 2. **Canonical 4-concatenation and the dual bent condition**:
-   `splitLastTwo`, `concat4` (`\label{eq:ANF_4conc}`), `walshHadamardInt_concat4`, and
+   `splitLastTwo`, `concat4` (Eq. (1.1)), `walshHadamardInt_concat4`, and
    `isBentZMod2_concat4_iff` ([HPZ2019, Theorem III.1]).
 3. **The $(\mathcal{A}_m)$ property on additive groups and finite fields**:
    `HasAmProperty`, `HasAmProperty.pi4`, `HasAmProperty.congr`, and `HasAmProperty.toVecPerm`.
@@ -235,7 +235,7 @@ lemma dotProduct_splitLastTwo_symm {n : ℕ} (a x : Fin n → ZMod 2) (a₁ a₂
 
 /-- Canonical 4-concatenation $f_1 \mathbin{\|} f_2 \mathbin{\|} f_3 \mathbin{\|} f_4 \in
 \mathcal{B}_{n+2}$ of four Boolean functions $f_1, f_2, f_3, f_4 \in \mathcal{B}_n$, matching
-Equation `(1.1)` (`\label{eq:ANF_4conc}`). -/
+Equation (1.1) (`final_v3_dual-bent_CCDS-BFA_submission.tex:197`). -/
 @[expose]
 def concat4 {n : ℕ} (f₁ f₂ f₃ f₄ : (Fin n → ZMod 2) → ZMod 2)
     (z : Fin (n + 2) → ZMod 2) : ZMod 2 :=

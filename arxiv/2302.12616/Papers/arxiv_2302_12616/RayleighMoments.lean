@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Yashvanth, Chandra R. Murthy, "Does an
-   IRS Degrade Out-of-Band Performance?", arXiv:2302.12616 (v1),
+   IRS Degrade Out-of-Band Performance?", arXiv:2302.12616 (v2),
    https://arxiv.org/abs/2302.12616, DOI: https://doi.org/10.1109/SPAWC53906.2023.10304535.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ This module collects the pushforward modulus laws, $L^p$ integrability propertie
 moments of the scalar and $N$-dimensional proper complex Gaussian Rayleigh fading channel laws
 `complexGaussianLaw` ($\mathcal{CN}(0, \beta)$) and `complexGaussianVecLaw`
 ($\mathcal{CN}(\mathbf{0}, \beta \mathbf{I}_N)$) used in Appendices A and B of L. Yashvanth and
-C. R. Murthy, *"Does an IRS Degrade Out-of-Band Performance?"* (`arXiv:2302.12616v1`).
+C. R. Murthy, *"Does an IRS Degrade Out-of-Band Performance?"* (`arXiv:2302.12616v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ C. R. Murthy, *"Does an IRS Degrade Out-of-Band Performance?"* (`arXiv:2302.1261
 
 ## Source correspondence
 
-- `IRS_arxiv_june.tex` (`arXiv:2302.12616v1`):
+- `IRS_arxiv_june.tex` (`arXiv:2302.12616v2`):
   - Appendix A (`\label{sec:app-1}`), line 273: `integral_norm_sq_complexGaussianLaw`,
     `integral_norm_complexGaussianLaw`, `integral_norm_mul_norm_eval_complexGaussianVecLaw`.
   - Appendix B (`\label{sec:ccdf_proof}`), lines 304–317: `map_norm_sq_complexGaussianLaw_of_pos`,

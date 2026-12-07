@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.16782v1`: Multiplicative Rectifying Curves
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below refer to the compiled source `Manuscript-Aydin,Has,Yilmaz.tex` (`arXiv:2307.16782v1`). Each note is backed by a compiling counterexample on genuine multiplicative Euclidean space curves in `Papers.arxiv_2307_16782` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

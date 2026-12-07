@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Order.Antisymmetrization
 
 This module formalizes filters and ultrafilters on the terminal fiber of a doctrine and the
 quotient doctrine `P/∇` of a primary doctrine `P` over a filter `∇ ⊆ P(⊤)` from Francesca
-Guffanti's *Rich doctrines and Henkin's Theorem* (`arXiv:2310.08374v1`) under standard Lean axioms:
+Guffanti's *Rich doctrines and Henkin's Theorem* (`arXiv:2310.08374v2`) under standard Lean axioms:
 
 1. **Terminal-fiber filters and ultrafilters**: bridge from
    `PaperLib.Order.Semilattice.Implicative` (`Order.PFilter`, `Order.PFilter.span`,

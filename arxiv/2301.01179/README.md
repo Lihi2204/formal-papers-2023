@@ -1,5 +1,7 @@
 # A Fast Multipole Method for Axisymmetric Domains
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael J. Carley, *"A Fast Multipole Method for axisymmetric domains"* (`arXiv:2301.01179v1`, submitted 2023-01-03).
 
 ## Source & Attribution

@@ -1,5 +1,7 @@
 # Anti-Crossings Occurrence as Exponentially Closing Gaps in Quantum Annealing
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical framework, MaxCut anti-crossing / no-anti-crossing theorems, and perturbative validation results from Arthur Braida, Simon Martiel, and Ioan Todinca, *"Anti-crossings occurrence as exponentially closing gaps in Quantum Annealing"* (`arXiv:2304.12872`, DOI `10.1103/PhysRevA.109.022415`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the analytical framework, MaxCut anti-crossing / no-anti
 - **Title**: *Anti-crossings occurrence as exponentially closing gaps in Quantum Annealing*
 - **Author(s)**: Arthur Braida, Simon Martiel, Ioan Todinca
 - **Copyright**: Copyright © 2023 Arthur Braida, Simon Martiel, Ioan Todinca (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.12872 (`arXiv:2304.12872`); DOI: https://doi.org/10.1103/PhysRevA.109.022415
+- **Source**: https://arxiv.org/abs/2304.12872 (`arXiv:2304.12872v2`); DOI: https://doi.org/10.1103/PhysRevA.109.022415
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

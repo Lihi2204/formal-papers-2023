@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Du, Philip B. Zhang, "Enumerations of
    some pattern-avoiding Fishburn permutations", arXiv:2302.13767,
-   https://arxiv.org/abs/2302.13767v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.13767v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.Data.Finset.Powerset
 # Prefix Decomposition and Collapse Equivalence for `F_n(321, 21354)`
 
 First module for Subsection 4.2 of Yujie Du and Philip B. Zhang, *On enumeration of
-pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v1`, staged in
+pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v3`, staged in
 `Fishburn.tex`), defining the prefix and barred-prefix classes of
 `F_n(321, 21354)`, enumerating the full-prefix and top slices, proving the prefix-collapse
 bijection to `F_{n - i + 2}^{<(k - i + 2) 1 \bar{2}>}`, and providing shared combinatorial helpers
@@ -36,7 +36,7 @@ for the `i = 2` case analysis.
 
 ## Source correspondence
 
-- `Fishburn.tex` (`arXiv:2302.13767v1`), Subsection 4.2:
+- `Fishburn.tex` (`arXiv:2302.13767v3`), Subsection 4.2:
   prefix classes and reductions in the proof of Theorem  (lines 963–1048).
 
 ## Formalization Notes

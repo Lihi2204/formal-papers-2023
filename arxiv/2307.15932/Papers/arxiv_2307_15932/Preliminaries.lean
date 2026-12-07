@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev,
    "Solution to the Uniformly Fully Inert Subgroups Problem for Abelian Groups",
-   arXiv:2307.15932, https://arxiv.org/abs/2307.15932v1. Original paper copyright (c) 2023 the
+   arXiv:2307.15932, https://arxiv.org/abs/2307.15932v3. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov and Peter V. Danchev,
 "Solution to the Uniformly Fully Inert Subgroups Problem for Abelian Groups",
-arXiv:2307.15932 (arXiv:2307.15932v1), https://arxiv.org/abs/2307.15932v1,
+arXiv:2307.15932 (arXiv:2307.15932v3), https://arxiv.org/abs/2307.15932v3,
 https://doi.org/10.48550/arXiv.2307.15932. Original paper copyright (c) 2023 Andrey R. Chekhlov
 and Peter V. Danchev, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
@@ -33,7 +33,7 @@ import PaperLib.GroupTheory.Subgroup.InertSharpness
 
 This module formalizes Section 1 (*Preliminaries*) and the opening definition of Section 2 of
 Andrey R. Chekhlov and Peter V. Danchev, *Solution to the Uniformly Fully Inert Subgroups Problem
-for Abelian Groups* (`arXiv:2307.15932v1`), inside `namespace Papers.arxiv_2307_15932`:
+for Abelian Groups* (`arXiv:2307.15932v3`), inside `namespace Papers.arxiv_2307_15932`:
 
 - All groups in the paper are written additively and are abelian (`[AddCommGroup G]`).
 - Building on the shared subgroup predicates `AddSubgroup.IsFullyInvariant`,
@@ -69,7 +69,7 @@ for Abelian Groups* (`arXiv:2307.15932v1`), inside `namespace Papers.arxiv_2307_
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.15932v1`):
+- `main.tex` (`arXiv:2307.15932v3`):
   - Section 1, lines 197–208 (fully invariant, characteristic, (uniformly) fully/characteristically
     inert, and commensurable subgroups): imported from
     `PaperLib.GroupTheory.Subgroup.InertSubgroup` (`AddSubgroup.IsFullyInvariant`,

@@ -21,7 +21,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2306.12846v2"
     source_category: "arxiv"
-    arxiv: "2306.12846v2"
+    arxiv: "2306.12846"
+    arxiv_version: "v2"
     doi: "10.1007/s10468-023-10242-w"
     venue: "Algebras and Representation Theory"
 

@@ -29,29 +29,29 @@ import Mathlib.Data.Fintype.Card
 
 Defines `mwlDecider`, proves its correctness `mwlDecider_eq_true_iff` against `MWLEquiv`,
 establishes polynomial-time computability of every stage of `mwlDecider` via `ArrayMachine`
-combinators and `ComputableInPolyTime.iterate_unary`, and deduces Theorem `thm:main5`
-(`lasserrePlusEquiv_inP`).
+combinators and `ComputableInPolyTime.iterate_unary`, and deduces Theorem 1.4 (`thm:main5`:
+`lasserrePlusEquiv_inP`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».mwlDecider`: Boolean decider for `MWLEquiv t p.1.2 p.2.2`.
-* `Papers.«arxiv-2302.10538».mwlDecider_eq_true_iff`: exact equivalence with `MWLEquiv`.
-* `Papers.«arxiv-2302.10538».mwlDecider_polyTime`: `ComputableInPolyTime` certificate for
+* `Papers.arxiv_2302_10538.mwlDecider`: Boolean decider for `MWLEquiv t p.1.2 p.2.2`.
+* `Papers.arxiv_2302_10538.mwlDecider_eq_true_iff`: exact equivalence with `MWLEquiv`.
+* `Papers.arxiv_2302_10538.mwlDecider_polyTime`: `ComputableInPolyTime` certificate for
   `mwlDecider t`.
-* `Papers.«arxiv-2302.10538».lasserrePlusEquiv_inP`: Theorem `thm:main5` (`InP` membership of
+* `Papers.arxiv_2302_10538.lasserrePlusEquiv_inP`: Theorem 1.4 (`thm:main5`, `InP` membership of
   `LasserrePlusEquiv t` for all `t ≥ 1`).
 
 ## Source correspondence
 
-Corresponds to Theorem `thm:main5` in Section 8 (`sec:polytime`) of
-`lasserre-arxiv.tex` (`arXiv:2302.10538`).
+Corresponds to Theorem 1.4 (`thm:main5`, Section 1.1) and Section 5 (`sec:polytime`) of
+`final-theoretics.tex` (`arXiv:2302.10538v3`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -61,7 +61,7 @@ section DeciderAndCorrectness
 
 /-- Boolean decider for `MWLEquiv t p.1.2 p.2.2` on
 `SimpleGraph.FinGraph × SimpleGraph.FinGraph`. -/
-noncomputable def mwlDecider (t : ℕ)
+@[expose] noncomputable def mwlDecider (t : ℕ)
     (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph) : Bool :=
   let n₁ := nOf p.1; let n₂ := nOf p.2
   if decide (n₁ = n₂) then

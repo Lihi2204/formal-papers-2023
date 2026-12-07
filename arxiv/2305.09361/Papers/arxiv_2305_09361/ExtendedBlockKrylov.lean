@@ -34,7 +34,7 @@ and Ratnani, *A model reduction method for large-scale linear multidimensional d
    `tensorQRR_isUpperTriangular`, `tensorQR_orth_and_mul`,
    `isUnit_tensorQRR_of_linearIndependent`, `tensorQR_of_orth`, and invertibility of diagonal
    blocks `isUnit_two_block_upperTriangular`.
-3. **Tensor Extended Block Arnoldi Recursion** (Algorithm 4 `\label{ETBAA}`):
+3. **Tensor Extended Block Arnoldi Recursion** (Algorithm 4):
    block Modified Gram–Schmidt sweep via Einstein product (`etbaaMGSRes`, `etbaaMGSCoeff`,
    `etbaaMGSFinalRes`), paired basis blocks `etbaaPair`, `etbaaR0`, `etbaaWork`, `etbaaHBlock`,
    `etbaaHSubBlock`, stacked basis `etbaaBasis`, block upper-Hessenberg tensor `etbaaHBar`,

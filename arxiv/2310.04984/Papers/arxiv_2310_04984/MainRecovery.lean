@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Berk, Simone Brugiapaglia, Yaniv
    Plan, Matthew Scott, Xia Sheng, Ozgur Yilmaz, "Model-adapted Fourier sampling for generative
-   compressed sensing", arXiv:2310.04984 (v1), https://arxiv.org/abs/2310.04984. Original paper
+   compressed sensing", arXiv:2310.04984 (v2), https://arxiv.org/abs/2310.04984. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Main Nonuniform and Model-Adapted Fourier Recovery Theorems
 
 Formalizes the main theorems of Berk, Brugiapaglia, Plan, Scott, Sheng, and Yilmaz
-(`arXiv:2310.04984v1`):
+(`arXiv:2310.04984v2`):
 
 - **Union-bound RIP concentration on $\Delta(\mathrm{range}(G) - \mathrm{range}(G))$**:
   `subsampled_precond_expansion_rip`, combining the finite subspace covering of
@@ -33,8 +33,8 @@ Formalizes the main theorems of Berk, Brugiapaglia, Plan, Scott, Sheng, and Yilm
   coherence-adapted distribution $p_j^* = \alpha_j^2 / \|\boldsymbol{\alpha}\|_2^2$ reduces the
   sample complexity to
   $m \ge C \|\boldsymbol{\alpha}\|_2^2 (k d \log(n / k) + \log(2 / \varepsilon))$.
-- **Uniform-Sampling Special Case (Remark C.1)**: `subsampledCoherenceReal_uniformProb_sq` and
-  `uniform_sampling_recovery_corollary`, recovering the $n \|\boldsymbol{\alpha}\|_\infty^2$
+- **Uniform-Sampling Special Case (`supp.tex` Remark 3)**: `subsampledCoherenceReal_uniformProb_sq`
+  and `uniform_sampling_recovery_corollary`, recovering the $n \|\boldsymbol{\alpha}\|_\infty^2$
   bound as a corollary.
 - **Formalization Notes Counterexamples and Joint Non-Vacuity Witness**:
   `erratum_recovery_without_prior_membership_counterexample`,
@@ -50,7 +50,7 @@ Formalizes the main theorems of Berk, Brugiapaglia, Plan, Scott, Sheng, and Yilm
   of Theorem C.1 (model-adapted sampling probability $\boldsymbol{p}^*$).
 - `Papers.arxiv_2310_04984.canonical_adapted_recovery`: specialization to the canonical product
   sampling space `samplingMeasure`.
-- `Papers.arxiv_2310_04984.uniform_sampling_recovery_corollary`: Remark C.1 (uniform sampling
+- `Papers.arxiv_2310_04984.uniform_sampling_recovery_corollary`: Remark 3 (uniform sampling
   corollary with complexity $n \|\boldsymbol{\alpha}\|_\infty^2$).
 - `Papers.arxiv_2310_04984.erratum_recovery_without_prior_membership_counterexample` and
   `Papers.arxiv_2310_04984.erratum_subsampled_preconditioner_repeated_row_counterexample`:
@@ -61,8 +61,8 @@ Formalizes the main theorems of Berk, Brugiapaglia, Plan, Scott, Sheng, and Yilm
 
 ## Source correspondence
 
-- `ms.tex`: Theorem 2.1, Statement 2.1, and Remark 2.1.
-- `supp.tex`: Theorem C.1 and Remark C.1.
+- `ms.tex`: Theorem 2.1, Statement 2.1, and Remark 1.
+- `supp.tex`: Theorem C.1 and Remark 3.
 -/
 
 public section
@@ -175,6 +175,35 @@ private lemma exp_union_bound_le {L m μ ε : ℝ} (hε0 : 0 < ε) (hε2 : ε �
   have hexp_arg : L - m / (54 * μ ^ 2) ≤ Real.log ε := by linarith
   exact (Real.exp_le_exp.mpr hexp_arg).trans_eq (Real.exp_log hε0)
 
+private lemma one_le_m_of_hm_bound {k d n m : ℕ} (hk : 2 ≤ k) (hd : 1 ≤ d)
+    (hkn : 2 * k ≤ n) {μ ε : ℝ} (hμ : 1 ≤ μ) (hε0 : 0 < ε) (hε2 : ε ≤ 2)
+    (hm_bound : 810 * μ ^ 2 * ((k : ℝ) * (d : ℝ) * Real.log ((n : ℝ) / (k : ℝ)) +
+      Real.log (2 / ε)) ≤ (m : ℝ)) :
+    1 ≤ m := by
+  have hk_pos : (0 : ℝ) < k := Nat.cast_pos.mpr (by omega)
+  have hk_ge2 : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+  have hd_ge1 : (1 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hnk_ge2 : (2 : ℝ) ≤ (n : ℝ) / (k : ℝ) := by
+    rw [le_div_iff₀ hk_pos]
+    exact_mod_cast hkn
+  have hlog_nk : (1 / 2 : ℝ) ≤ Real.log ((n : ℝ) / (k : ℝ)) := by
+    have h1 : Real.log 2 ≤ Real.log ((n : ℝ) / (k : ℝ)) :=
+      Real.log_le_log (by norm_num) hnk_ge2
+    linarith [Real.log_two_gt_d9]
+  have hlog_2e : 0 ≤ Real.log (2 / ε) := Real.log_nonneg ((one_le_div hε0).mpr hε2)
+  have hμ_sq : 1 ≤ μ ^ 2 := by nlinarith
+  have hm_real : (1 : ℝ) ≤ (m : ℝ) := by
+    have hkd : (1 : ℝ) ≤ (k : ℝ) * (d : ℝ) * Real.log ((n : ℝ) / (k : ℝ)) := by
+      have h1 : (2 : ℝ) ≤ (k : ℝ) * (d : ℝ) := by nlinarith
+      nlinarith
+    have hbr : (1 : ℝ) ≤ (k : ℝ) * (d : ℝ) * Real.log ((n : ℝ) / (k : ℝ)) + Real.log (2 / ε) := by
+      linarith
+    have h810 : (810 : ℝ) ≤ 810 * μ ^ 2 *
+        ((k : ℝ) * (d : ℝ) * Real.log ((n : ℝ) / (k : ℝ)) + Real.log (2 / ε)) := by
+      nlinarith
+    linarith
+  exact_mod_cast hm_real
+
 end Helpers
 
 /-! ### 2. High-probability RIP on `Δ(range(G) - range(G))` -/
@@ -183,26 +212,29 @@ section ExpansionRIP
 
 /-- **High-probability RIP on the piecewise linear expansion**: for a $(k, d, n)$-generative
 network $G$ with $2 k \le n$, a unitary matrix $F \in \mathbb{C}^{n \times n}$, a sampling matrix
-$S \in \mathbb{R}^{m \times n}$ ($m \ge 1$) with probability vector $\boldsymbol{p} \in
-\Delta^{n-1}$ and finite subsampled coherence $\mu = \mu_{\mathcal{T}}(F, \boldsymbol{p})$
-($\mathcal{T} = \mathrm{range}(G) - \mathrm{range}(G)$), and $0 < \varepsilon \le 2$, if
+$S \in \mathbb{R}^{m \times n}$ with probability vector $\boldsymbol{p} \in \Delta^{n-1}$ and
+finite subsampled coherence $\mu = \mu_{\mathcal{T}}(F, \boldsymbol{p})$
+($\mathcal{T} = \mathrm{range}(G) - \mathrm{range}(G)$), and $\varepsilon > 0$, if
 $$m \ge 810\,\mu^2 \left(k d \log\!\left(\frac{n}{k}\right) + \log\!\left(\frac{2}{\varepsilon}
 \right)\right),$$
 then $\frac{1}{\sqrt{m}} S D F$ satisfies the RIP with constant $1/3$ on $\Delta(\mathcal{T})$
 with probability at least $1 - \varepsilon$. -/
 theorem subsampled_precond_expansion_rip {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {k d n m : ℕ}
-    (G : GenerativeNetwork k d n) (hkn : 2 * k ≤ n) (hm : 1 ≤ m)
+    (G : GenerativeNetwork k d n) (hkn : 2 * k ≤ n)
     (F : Matrix (Fin n) (Fin n) ℂ) (hF : F ∈ Matrix.unitaryGroup (Fin n) ℂ)
     (S : Ω → Matrix (Fin m) (Fin n) ℝ) (p : Fin n → ℝ)
     (hS_meas : AEMeasurable S P) (hS : IsSamplingMatrix P S p)
     (hp_fin : subsampledCoherence G.diffCone F p ≠ ⊤)
-    {ε : ℝ} (hε0 : 0 < ε) (hε2 : ε ≤ 2)
+    {ε : ℝ} (hε0 : 0 < ε)
     (hm_bound : 810 * (subsampledCoherenceReal G.diffCone F p) ^ 2 *
       ((k : ℝ) * (d : ℝ) * Real.log ((n : ℝ) / (k : ℝ)) + Real.log (2 / ε)) ≤ (m : ℝ)) :
     P.real {s | ¬ HasRIPOn (((Real.sqrt (m : ℝ))⁻¹ : ℂ) •
       (realMatToComplex (S s) * realMatToComplex (precondDiag p) * F))
       (piecewiseLinearExpansion G.diffCone) (1 / 3)} ≤ ε := by
+  by_cases hε_ge : 1 ≤ ε
+  · exact measureReal_le_one.trans hε_ge
+  have hε2 : ε ≤ 2 := by linarith
   by_cases hne : ∃ x ∈ piecewiseLinearExpansion G.diffCone, x ≠ 0
   · obtain ⟨hp_simplex, _, _⟩ := (isSamplingMatrix_def P S p).mp hS
     set μ := subsampledCoherenceReal G.diffCone F p
@@ -221,6 +253,7 @@ theorem subsampled_precond_expansion_rip {Ω : Type*} [MeasurableSpace Ω]
       have hkn_eq : k = n := G.dims_zero.symm.trans G.dims_last
       have hk2 := G.two_le_k
       omega
+    have hm : 1 ≤ m := one_le_m_of_hm_bound G.two_le_k hd hkn hμ_ge1 hε0 hε2 hm_bound
     obtain ⟨S_sub, hS_pos, hScov, hSdim, hSlog⟩ :=
       G.exists_subspace_cover_expansion_undersampled hkn
     let BadSub : Submodule ℝ (EuclideanSpace ℝ (Fin n)) → Set Ω := fun V ↦
@@ -277,7 +310,7 @@ theorem subsampled_precond_expansion_rip {Ω : Type*} [MeasurableSpace Ω]
           exact ENNReal.toReal_mono hp_fin (subsampledCoherence_submodule_le hV_sub F p)
         have htail := subsampled_precond_subspace_rip_tail hm F hF S p hS_meas hS V hV_fin
           (by norm_num : (0 : ℝ) < 1 / 3)
-        have hdim_le : 4 * (Module.finrank ℝ V : ℝ) ≤ 8 * (k : ℝ) := by
+        have hdim_le : 2 * (Module.finrank ℝ V : ℝ) ≤ 8 * (k : ℝ) := by
           have hdim_nat : Module.finrank ℝ V ≤ 2 * k := hSdim V hV
           have hdim_real : (Module.finrank ℝ V : ℝ) ≤ 2 * (k : ℝ) := by exact_mod_cast hdim_nat
           linarith
@@ -307,7 +340,7 @@ theorem subsampled_precond_expansion_rip {Ω : Type*} [MeasurableSpace Ω]
           rw [h1, h2]
           linarith
         calc P.real (BadSub V)
-          _ ≤ 4 * (Module.finrank ℝ V : ℝ) *
+          _ ≤ 2 * (Module.finrank ℝ V : ℝ) *
                 Real.exp (-(m : ℝ) * (1 / 3 : ℝ) ^ 2 /
                   (6 * (subsampledCoherenceReal (V : Set (EuclideanSpace ℝ (Fin n))) F p) ^ 2)) :=
               htail
@@ -368,7 +401,7 @@ theorem subsampled_precond_expansion_rip {Ω : Type*} [MeasurableSpace Ω]
 
 end ExpansionRIP
 
-/-! ### 3. Main recovery theorems (Theorem C.1, Theorem 2.1, and Remark C.1) -/
+/-! ### 3. Main recovery theorems (Theorem C.1, Theorem 2.1, and Remark 3) -/
 
 section MainTheorems
 
@@ -376,26 +409,25 @@ section MainTheorems
 with $2 k \le n$, a unitary matrix $F \in \mathbb{C}^{n \times n}$, a sampling probability vector
 $\boldsymbol{p} \in \Delta^{n-1}$ with finite subsampled coherence $\mu_{\mathcal{T}}(F,
 \boldsymbol{p})$ ($\mathcal{T} = \mathrm{range}(G) - \mathrm{range}(G)$), and a random
-row-selection map $\omega : \Omega \to [m]^n$ whose row-selection matrix $S(\omega)$ is a sampling
-matrix with distribution $\boldsymbol{p}$. For $0 < \varepsilon \le 2$, if
+sampling matrix $S : \Omega \to \mathbb{R}^{m \times n}$ with distribution $\boldsymbol{p}$.
+For $\varepsilon > 0$, if
 $$m \ge 810\,\mu_{\mathcal{T}}(F, \boldsymbol{p})^2 \left(k d \log\!\left(\frac{n}{k}\right) +
 \log\!\left(\frac{2}{\varepsilon}\right)\right),$$
 then with probability at least $1 - \varepsilon$, every signal $\boldsymbol{x}_0 \in \mathbb{R}^n$,
 noise $\boldsymbol{\eta} \in \mathbb{C}^m$, metric projection $\Pi_{\mathcal{V}}\boldsymbol{x}_0
 \in \mathcal{V} = \mathrm{range}(G)$, and $\hat{\varepsilon}$-approximate minimizer
-$\hat{\boldsymbol{x}} \in \mathcal{V}$ satisfy
+$\hat{\boldsymbol{x}} \in \mathcal{V}$ over $\mathcal{V}$ satisfy
 $$\|\hat{\boldsymbol{x}} - \boldsymbol{x}_0\|_2 \le \|\boldsymbol{x}^\perp\|_2 +
 \frac{3}{\sqrt{m}} \|S D F \boldsymbol{x}^\perp\|_2 + 3 \|\tilde{D} \boldsymbol{\eta}\|_2 +
 \frac{3}{2} \hat{\varepsilon}.$$ -/
 theorem generative_nonuniform_recovery {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {k d n m : ℕ}
-    (G : GenerativeNetwork k d n) (hkn : 2 * k ≤ n) (hm : 1 ≤ m)
+    (G : GenerativeNetwork k d n) (hkn : 2 * k ≤ n)
     (F : Matrix (Fin n) (Fin n) ℂ) (hF : F ∈ Matrix.unitaryGroup (Fin n) ℂ)
-    (ω : Ω → Fin m → Fin n) (p : Fin n → ℝ)
-    (hS_meas : AEMeasurable (fun s ↦ rowSelectionMatrix (ω s)) P)
-    (hS : IsSamplingMatrix P (fun s ↦ rowSelectionMatrix (ω s)) p)
+    (S : Ω → Matrix (Fin m) (Fin n) ℝ) (p : Fin n → ℝ)
+    (hS_meas : AEMeasurable S P) (hS : IsSamplingMatrix P S p)
     (hp_fin : subsampledCoherence G.diffCone F p ≠ ⊤)
-    {ε : ℝ} (hε0 : 0 < ε) (hε2 : ε ≤ 2)
+    {ε : ℝ} (hε0 : 0 < ε)
     (hm_bound : 810 * (subsampledCoherenceReal G.diffCone F p) ^ 2 *
       ((k : ℝ) * (d : ℝ) * Real.log ((n : ℝ) / (k : ℝ)) + Real.log (2 / ε)) ≤ (m : ℝ)) :
     P.real {s | ¬ ∀ (x₀ : EuclideanSpace ℝ (Fin n)) (η : EuclideanSpace ℂ (Fin m))
@@ -403,37 +435,150 @@ theorem generative_nonuniform_recovery {Ω : Type*} [MeasurableSpace Ω]
       xProj ∈ G.rangeCone → (∀ v ∈ G.rangeCone, ‖x₀ - xProj‖ ≤ ‖x₀ - v‖) →
       ∀ (xHat : EuclideanSpace ℝ (Fin n)), xHat ∈ G.rangeCone →
       ∀ {εHat : ℝ},
-      precondMeasurementResidual F (ω s) (fun j ↦ precondDiag p j j) x₀ η xHat ≤
-        precondMeasurementResidual F (ω s) (fun j ↦ precondDiag p j j) x₀ η xProj + εHat →
-      let S := rowSelectionMatrix (ω s)
+      precondResidual F (S s) (fun j ↦ precondDiag p j j) x₀ η xHat ≤
+        sInf (precondResidual F (S s) (fun j ↦ precondDiag p j j) x₀ η '' G.rangeCone) + εHat →
       let D := precondDiag p
-      let Dtilde := S * D * moorePenroseRowSelection (ω s)
+      let Dtilde := S s * D * moorePenrose (S s)
       let xPerp := x₀ - xProj
       ‖xHat - x₀‖ ≤
         ‖xPerp‖ +
           (3 / Real.sqrt (m : ℝ)) *
-            ‖complexMulVec (realMatToComplex S * realMatToComplex D * F) (ofRealVec xPerp)‖ +
+            ‖complexMulVec (realMatToComplex (S s) * realMatToComplex D * F)
+              (ofRealVec xPerp)‖ +
           3 * ‖complexMulVec (realMatToComplex Dtilde) η‖ +
           (3 / 2) * εHat} ≤ ε := by
-  have hrip_tail :=
-    subsampled_precond_expansion_rip G hkn hm F hF
-      (fun s ↦ rowSelectionMatrix (ω s)) p hS_meas hS hp_fin hε0 hε2 hm_bound
-  refine (measureReal_mono ?_).trans hrip_tail
-  intro s hs_not
-  rw [Set.mem_ofPred_eq] at hs_not ⊢
-  intro hRIP_exp
-  apply hs_not
-  intro x₀ η xProj hxProj _ xHat hxHat εHat hopt
-  have hRIP_diff :
-      HasRIPOn (((Real.sqrt (m : ℝ))⁻¹ : ℂ) •
-        (realMatToComplex (rowSelectionMatrix (ω s)) *
-          realMatToComplex (Matrix.diagonal fun j ↦ precondDiag p j j) * F))
-        (G.rangeCone - G.rangeCone) (1 / 3) := by
-    rw [← precondDiag_eq_diagonal p, ← GenerativeNetwork.diffCone_def]
-    exact hRIP_exp.mono (subset_piecewiseLinearExpansion fun _ hx _ hc ↦ G.diffCone_smul hx hc)
-  have hrec := rip_yields_recovery hm (fun _ hx _ hc ↦ G.rangeCone_smul hx hc) F (ω s)
-    (fun j ↦ precondDiag p j j) hRIP_diff x₀ η hxProj hxHat hopt
-  simpa only [← precondDiag_eq_diagonal p] using hrec
+  by_cases hε_ge : 1 ≤ ε
+  · exact measureReal_le_one.trans hε_ge
+  have hε2 : ε ≤ 2 := by linarith
+  by_cases hne : ∃ x ∈ piecewiseLinearExpansion G.diffCone, x ≠ 0
+  · obtain ⟨hp_simplex, _, _⟩ := (isSamplingMatrix_def P S p).mp hS
+    set μ := subsampledCoherenceReal G.diffCone F p
+    have hμ_ge1_enn : 1 ≤ subsampledCoherence G.diffCone F p :=
+      one_le_subsampledCoherence hF hp_simplex hne
+    have hμ_ge1 : 1 ≤ μ := by
+      have h1 := ENNReal.toReal_mono hp_fin hμ_ge1_enn
+      rw [ENNReal.toReal_one, ← subsampledCoherenceReal_def] at h1
+      exact h1
+    have hd : 1 ≤ d := by
+      by_contra hd0
+      have hd_zero : d = 0 := by omega
+      subst hd_zero
+      have hkn_eq : k = n := G.dims_zero.symm.trans G.dims_last
+      have hk2 := G.two_le_k
+      omega
+    have hm : 1 ≤ m := one_le_m_of_hm_bound G.two_le_k hd hkn hμ_ge1 hε0 hε2 hm_bound
+    have hrip_tail :=
+      subsampled_precond_expansion_rip G hkn F hF S p hS_meas hS hp_fin hε0 hm_bound
+    have hae_row := ae_exists_rowSelectionMatrix S p hS_meas hS
+    let BadRIP : Set Ω :=
+      {s | ¬ HasRIPOn (((Real.sqrt (m : ℝ))⁻¹ : ℂ) •
+        (realMatToComplex (S s) * realMatToComplex (precondDiag p) * F))
+        (piecewiseLinearExpansion G.diffCone) (1 / 3)}
+    let NotRow : Set Ω := {s | ¬ ∃ ω : Fin m → Fin n, S s = rowSelectionMatrix ω}
+    have hsub :
+        {s | ¬ ∀ (x₀ : EuclideanSpace ℝ (Fin n)) (η : EuclideanSpace ℂ (Fin m))
+          (xProj : EuclideanSpace ℝ (Fin n)),
+          xProj ∈ G.rangeCone → (∀ v ∈ G.rangeCone, ‖x₀ - xProj‖ ≤ ‖x₀ - v‖) →
+          ∀ (xHat : EuclideanSpace ℝ (Fin n)), xHat ∈ G.rangeCone →
+          ∀ {εHat : ℝ},
+          precondResidual F (S s) (fun j ↦ precondDiag p j j) x₀ η xHat ≤
+            sInf (precondResidual F (S s) (fun j ↦ precondDiag p j j) x₀ η '' G.rangeCone) +
+              εHat →
+          let D := precondDiag p
+          let Dtilde := S s * D * moorePenrose (S s)
+          let xPerp := x₀ - xProj
+          ‖xHat - x₀‖ ≤
+            ‖xPerp‖ +
+              (3 / Real.sqrt (m : ℝ)) *
+                ‖complexMulVec (realMatToComplex (S s) * realMatToComplex D * F)
+                  (ofRealVec xPerp)‖ +
+              3 * ‖complexMulVec (realMatToComplex Dtilde) η‖ +
+              (3 / 2) * εHat} ⊆ BadRIP ∪ NotRow := by
+      intro s hs_not
+      by_cases hrow : ∃ ω : Fin m → Fin n, S s = rowSelectionMatrix ω
+      · refine Or.inl ?_
+        rw [Set.mem_ofPred_eq]
+        intro hRIP_exp
+        rw [Set.mem_ofPred_eq] at hs_not
+        apply hs_not
+        obtain ⟨ω, hω⟩ := hrow
+        intro x₀ η xProj hxProj _ xHat hxHat εHat hopt
+        have hRIP_diff :
+            HasRIPOn (((Real.sqrt (m : ℝ))⁻¹ : ℂ) •
+              (realMatToComplex (rowSelectionMatrix ω) *
+                realMatToComplex (Matrix.diagonal fun j ↦ precondDiag p j j) * F))
+              (G.rangeCone - G.rangeCone) (1 / 3) := by
+          rw [← hω, ← precondDiag_eq_diagonal p, ← GenerativeNetwork.diffCone_def]
+          exact hRIP_exp.mono
+            (subset_piecewiseLinearExpansion fun _ hx _ hc ↦ G.diffCone_smul hx hc)
+        have hopt' :
+            precondMeasurementResidual F ω (fun j ↦ precondDiag p j j) x₀ η xHat ≤
+              sInf (precondMeasurementResidual F ω (fun j ↦ precondDiag p j j) x₀ η ''
+                G.rangeCone) + εHat := by
+          simpa [hω, precondResidual_rowSelectionMatrix] using hopt
+        have hrec := rip_yields_recovery_of_sInf hm (fun _ hx _ hc ↦ G.rangeCone_smul hx hc)
+          F ω (fun j ↦ precondDiag p j j) hRIP_diff x₀ η hxProj hxHat hopt'
+        simpa only [hω, ← precondDiag_eq_diagonal p, ← moorePenrose_rowSelectionMatrix] using hrec
+      · exact Or.inr hrow
+    have hnotrow_zero : P.real NotRow = 0 := by
+      have hP : P NotRow = 0 := ae_iff.mp hae_row
+      simp [Measure.real, hP]
+    calc P.real {s | ¬ _}
+      _ ≤ P.real (BadRIP ∪ NotRow) := measureReal_mono hsub
+      _ ≤ P.real BadRIP + P.real NotRow := measureReal_union_le _ _
+      _ = P.real BadRIP := by rw [hnotrow_zero, add_zero]
+      _ ≤ ε := hrip_tail
+  · push Not at hne
+    have hrange_zero : ∀ x ∈ G.rangeCone, x = 0 := fun x hx ↦
+      hne x (subset_piecewiseLinearExpansion (fun _ hy _ hc ↦ G.diffCone_smul hy hc)
+        (G.rangeCone_subset_diffCone hx))
+    have hempty :
+        {s | ¬ ∀ (x₀ : EuclideanSpace ℝ (Fin n)) (η : EuclideanSpace ℂ (Fin m))
+          (xProj : EuclideanSpace ℝ (Fin n)),
+          xProj ∈ G.rangeCone → (∀ v ∈ G.rangeCone, ‖x₀ - xProj‖ ≤ ‖x₀ - v‖) →
+          ∀ (xHat : EuclideanSpace ℝ (Fin n)), xHat ∈ G.rangeCone →
+          ∀ {εHat : ℝ},
+          precondResidual F (S s) (fun j ↦ precondDiag p j j) x₀ η xHat ≤
+            sInf (precondResidual F (S s) (fun j ↦ precondDiag p j j) x₀ η '' G.rangeCone) +
+              εHat →
+          let D := precondDiag p
+          let Dtilde := S s * D * moorePenrose (S s)
+          let xPerp := x₀ - xProj
+          ‖xHat - x₀‖ ≤
+            ‖xPerp‖ +
+              (3 / Real.sqrt (m : ℝ)) *
+                ‖complexMulVec (realMatToComplex (S s) * realMatToComplex D * F)
+                  (ofRealVec xPerp)‖ +
+              3 * ‖complexMulVec (realMatToComplex Dtilde) η‖ +
+              (3 / 2) * εHat} = ∅ := by
+      ext s
+      rw [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_not]
+      intro x₀ η xProj hxProj _ xHat hxHat εHat hopt
+      have hxProj0 : xProj = 0 := hrange_zero xProj hxProj
+      have hxHat0 : xHat = 0 := hrange_zero xHat hxHat
+      subst hxProj0 hxHat0
+      have himg_eq :
+          precondResidual F (S s) (fun j ↦ precondDiag p j j) x₀ η '' G.rangeCone =
+            {precondResidual F (S s) (fun j ↦ precondDiag p j j) x₀ η 0} := by
+        ext r
+        constructor
+        · rintro ⟨v, hv, rfl⟩
+          simp [hrange_zero v hv]
+        · intro hr
+          rw [Set.mem_singleton_iff] at hr
+          exact ⟨0, G.zero_mem_rangeCone, hr.symm⟩
+      rw [himg_eq, csInf_singleton] at hopt
+      have hεHat_nonneg : 0 ≤ εHat := by linarith
+      have hnonneg1 : 0 ≤ (3 / Real.sqrt (m : ℝ)) *
+          ‖complexMulVec (realMatToComplex (S s) * realMatToComplex (precondDiag p) * F)
+            (ofRealVec (x₀ - 0))‖ := by positivity
+      have hnonneg2 : 0 ≤ 3 * ‖complexMulVec
+          (realMatToComplex (S s * precondDiag p * moorePenrose (S s))) η‖ := by positivity
+      have hnorm_eq : ‖(0 : EuclideanSpace ℝ (Fin n)) - x₀‖ = ‖x₀ - 0‖ := by
+        rw [zero_sub, sub_zero, norm_neg]
+      linarith
+    rw [hempty, measureReal_empty]
+    exact hε0.le
 
 /-- **Main Result / Coherence-Adapted Fourier Sampling (Theorem 2.1 and second part of
 Theorem C.1)**: choosing the coherence-adapted probability distribution
@@ -443,13 +588,12 @@ $$m \ge 810\,\|\boldsymbol{\alpha}\|_2^2 \left(k d \log\!\left(\frac{n}{k}\right
 \log\!\left(\frac{2}{\varepsilon}\right)\right).$$ -/
 theorem generative_nonuniform_recovery_adapted {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {k d n m : ℕ}
-    (G : GenerativeNetwork k d n) (hkn : 2 * k ≤ n) (hm : 1 ≤ m)
+    (G : GenerativeNetwork k d n) (hkn : 2 * k ≤ n)
     (F : Matrix (Fin n) (Fin n) ℂ) (hF : F ∈ Matrix.unitaryGroup (Fin n) ℂ)
-    (ω : Ω → Fin m → Fin n)
-    (hS_meas : AEMeasurable (fun s ↦ rowSelectionMatrix (ω s)) P)
-    (hS : IsSamplingMatrix P (fun s ↦ rowSelectionMatrix (ω s))
-      (optimalSamplingProb G.diffCone F))
-    {ε : ℝ} (hε0 : 0 < ε) (hε2 : ε ≤ 2)
+    (S : Ω → Matrix (Fin m) (Fin n) ℝ)
+    (hS_meas : AEMeasurable S P)
+    (hS : IsSamplingMatrix P S (optimalSamplingProb G.diffCone F))
+    {ε : ℝ} (hε0 : 0 < ε)
     (hm_bound : 810 * ‖coherenceVec G.diffCone F‖ ^ 2 *
       ((k : ℝ) * (d : ℝ) * Real.log ((n : ℝ) / (k : ℝ)) + Real.log (2 / ε)) ≤ (m : ℝ)) :
     P.real {s | ¬ ∀ (x₀ : EuclideanSpace ℝ (Fin n)) (η : EuclideanSpace ℂ (Fin m))
@@ -457,24 +601,24 @@ theorem generative_nonuniform_recovery_adapted {Ω : Type*} [MeasurableSpace Ω]
       xProj ∈ G.rangeCone → (∀ v ∈ G.rangeCone, ‖x₀ - xProj‖ ≤ ‖x₀ - v‖) →
       ∀ (xHat : EuclideanSpace ℝ (Fin n)), xHat ∈ G.rangeCone →
       ∀ {εHat : ℝ},
-      precondMeasurementResidual F (ω s)
+      precondResidual F (S s)
         (fun j ↦ precondDiag (optimalSamplingProb G.diffCone F) j j) x₀ η xHat ≤
-        precondMeasurementResidual F (ω s)
-          (fun j ↦ precondDiag (optimalSamplingProb G.diffCone F) j j) x₀ η xProj + εHat →
+        sInf (precondResidual F (S s)
+          (fun j ↦ precondDiag (optimalSamplingProb G.diffCone F) j j) x₀ η '' G.rangeCone) +
+          εHat →
       let pStar := optimalSamplingProb G.diffCone F
-      let S := rowSelectionMatrix (ω s)
       let D := precondDiag pStar
-      let Dtilde := S * D * moorePenroseRowSelection (ω s)
+      let Dtilde := S s * D * moorePenrose (S s)
       let xPerp := x₀ - xProj
       ‖xHat - x₀‖ ≤
         ‖xPerp‖ +
           (3 / Real.sqrt (m : ℝ)) *
-            ‖complexMulVec (realMatToComplex S * realMatToComplex D * F) (ofRealVec xPerp)‖ +
+            ‖complexMulVec (realMatToComplex (S s) * realMatToComplex D * F)
+              (ofRealVec xPerp)‖ +
           3 * ‖complexMulVec (realMatToComplex Dtilde) η‖ +
           (3 / 2) * εHat} ≤ ε := by
   obtain ⟨hp_simplex, _, _⟩ :=
-    (isSamplingMatrix_def P (fun s ↦ rowSelectionMatrix (ω s))
-      (optimalSamplingProb G.diffCone F)).mp hS
+    (isSamplingMatrix_def P S (optimalSamplingProb G.diffCone F)).mp hS
   have hα_ne : coherenceVec G.diffCone F ≠ 0 := by
     intro h0
     have hsum := ((mem_probSimplex_iff _).mp hp_simplex).2
@@ -490,17 +634,17 @@ theorem generative_nonuniform_recovery_adapted {Ω : Type*} [MeasurableSpace Ω]
       810 * (subsampledCoherenceReal G.diffCone F (optimalSamplingProb G.diffCone F)) ^ 2 *
         ((k : ℝ) * (d : ℝ) * Real.log ((n : ℝ) / (k : ℝ)) + Real.log (2 / ε)) ≤ (m : ℝ) := by
     rwa [hμ_eq]
-  exact generative_nonuniform_recovery G hkn hm F hF ω
-    (optimalSamplingProb G.diffCone F) hS_meas hS hp_fin hε0 hε2 hm_bound'
+  exact generative_nonuniform_recovery G hkn F hF S
+    (optimalSamplingProb G.diffCone F) hS_meas hS hp_fin hε0 hm_bound'
 
 /-- **Canonical product-space instantiation of Theorem 2.1**: instantiates
 `generative_nonuniform_recovery_adapted` on the canonical discrete product probability space
 `(Fin m → Fin n, samplingMeasure pStar hp m)` whenever `coherenceVec G.diffCone F ≠ 0`. -/
 theorem canonical_adapted_recovery {k d n m : ℕ}
-    (G : GenerativeNetwork k d n) (hkn : 2 * k ≤ n) (hm : 1 ≤ m)
+    (G : GenerativeNetwork k d n) (hkn : 2 * k ≤ n)
     (F : Matrix (Fin n) (Fin n) ℂ) (hF : F ∈ Matrix.unitaryGroup (Fin n) ℂ)
     (hα_ne : coherenceVec G.diffCone F ≠ 0)
-    {ε : ℝ} (hε0 : 0 < ε) (hε2 : ε ≤ 2)
+    {ε : ℝ} (hε0 : 0 < ε)
     (hm_bound : 810 * ‖coherenceVec G.diffCone F‖ ^ 2 *
       ((k : ℝ) * (d : ℝ) * Real.log ((n : ℝ) / (k : ℝ)) + Real.log (2 / ε)) ≤ (m : ℝ)) :
     let pStar := optimalSamplingProb G.diffCone F
@@ -512,7 +656,8 @@ theorem canonical_adapted_recovery {k d n m : ℕ}
         ∀ (xHat : EuclideanSpace ℝ (Fin n)), xHat ∈ G.rangeCone →
         ∀ {εHat : ℝ},
         precondMeasurementResidual F ω (fun j ↦ precondDiag pStar j j) x₀ η xHat ≤
-          precondMeasurementResidual F ω (fun j ↦ precondDiag pStar j j) x₀ η xProj + εHat →
+          sInf (precondMeasurementResidual F ω (fun j ↦ precondDiag pStar j j) x₀ η ''
+            G.rangeCone) + εHat →
         let S := rowSelectionMatrix ω
         let D := precondDiag pStar
         let Dtilde := S * D * moorePenroseRowSelection ω
@@ -527,8 +672,10 @@ theorem canonical_adapted_recovery {k d n m : ℕ}
   have hS_meas : AEMeasurable (fun ω : Fin m → Fin n ↦ rowSelectionMatrix ω)
       (samplingMeasure pStar hpStar m) :=
     Measurable.of_discrete.aemeasurable
-  exact generative_nonuniform_recovery_adapted G hkn hm F hF id hS_meas
-    (isSamplingMatrix_canonical pStar hpStar m) hε0 hε2 hm_bound
+  simpa only [precondResidual_rowSelectionMatrix, moorePenrose_rowSelectionMatrix] using
+    generative_nonuniform_recovery_adapted G hkn F hF
+      (fun ω : Fin m → Fin n ↦ rowSelectionMatrix ω) hS_meas
+      (isSamplingMatrix_canonical pStar hpStar m) hε0 hm_bound
 
 /-- The uniform probability vector $\boldsymbol{p}_{\mathrm{unif}} = (1/n, \dots, 1/n)$. -/
 noncomputable def uniformProb (n : ℕ) : Fin n → ℝ :=
@@ -548,8 +695,8 @@ theorem uniformProb_mem_simplex {n : ℕ} (hn : 1 ≤ n) : uniformProb n ∈ pro
   refine ⟨fun _ ↦ inv_nonneg.mpr hn_pos.le, ?_⟩
   simp [hn_pos.ne']
 
-/-- **Remark C.1**: under uniform sampling $\boldsymbol{p}_{\mathrm{unif}} = (1/n, \dots, 1/n)$,
-the squared subsampled coherence equals $n \|\boldsymbol{\alpha}\|_\infty^2$. -/
+/-- **Remark 3 (`supp.tex:42-45`)**: under uniform sampling $\boldsymbol{p}_{\mathrm{unif}} =
+(1/n, \dots, 1/n)$, the squared subsampled coherence equals $n \|\boldsymbol{\alpha}\|_\infty^2$. -/
 theorem subsampledCoherenceReal_uniformProb_sq {n : ℕ} (hn : 1 ≤ n)
     (T : Set (EuclideanSpace ℝ (Fin n))) (F : Matrix (Fin n) (Fin n) ℂ) :
     (subsampledCoherenceReal T F (uniformProb n)) ^ 2 =
@@ -584,18 +731,18 @@ theorem subsampledCoherenceReal_uniformProb_sq {n : ℕ} (hn : 1 ≤ n)
       exact (le_div_iff₀ hsqrt_pos).mp hsup_le
   rw [hμ_eq, mul_pow, Real.sq_sqrt hn_pos.le]
 
-/-- **Uniform-sampling corollary (Remark C.1)**: applying `generative_nonuniform_recovery` with
-$\boldsymbol{p} = \boldsymbol{p}_{\mathrm{unif}}$ yields recovery from
+/-- **Uniform-sampling corollary (`supp.tex` Remark 3)**: applying `generative_nonuniform_recovery`
+with $\boldsymbol{p} = \boldsymbol{p}_{\mathrm{unif}}$ yields recovery from
 $m \ge 810 \, n \|\boldsymbol{\alpha}\|_\infty^2 (k d \log(n / k) + \log(2 / \varepsilon))$
 uniformly random measurements. -/
 theorem uniform_sampling_recovery_corollary {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {k d n m : ℕ}
-    (G : GenerativeNetwork k d n) (hkn : 2 * k ≤ n) (hm : 1 ≤ m)
+    (G : GenerativeNetwork k d n) (hkn : 2 * k ≤ n)
     (F : Matrix (Fin n) (Fin n) ℂ) (hF : F ∈ Matrix.unitaryGroup (Fin n) ℂ)
-    (ω : Ω → Fin m → Fin n)
-    (hS_meas : AEMeasurable (fun s ↦ rowSelectionMatrix (ω s)) P)
-    (hS : IsSamplingMatrix P (fun s ↦ rowSelectionMatrix (ω s)) (uniformProb n))
-    {ε : ℝ} (hε0 : 0 < ε) (hε2 : ε ≤ 2)
+    (S : Ω → Matrix (Fin m) (Fin n) ℝ)
+    (hS_meas : AEMeasurable S P)
+    (hS : IsSamplingMatrix P S (uniformProb n))
+    {ε : ℝ} (hε0 : 0 < ε)
     (hm_bound : 810 *
       ((n : ℝ) *
         (Finset.univ.sup' ⟨⟨0, G.one_le_n⟩, Finset.mem_univ _⟩
@@ -606,17 +753,17 @@ theorem uniform_sampling_recovery_corollary {Ω : Type*} [MeasurableSpace Ω]
       xProj ∈ G.rangeCone → (∀ v ∈ G.rangeCone, ‖x₀ - xProj‖ ≤ ‖x₀ - v‖) →
       ∀ (xHat : EuclideanSpace ℝ (Fin n)), xHat ∈ G.rangeCone →
       ∀ {εHat : ℝ},
-      precondMeasurementResidual F (ω s) (fun j ↦ precondDiag (uniformProb n) j j) x₀ η xHat ≤
-        precondMeasurementResidual F (ω s)
-          (fun j ↦ precondDiag (uniformProb n) j j) x₀ η xProj + εHat →
-      let S := rowSelectionMatrix (ω s)
+      precondResidual F (S s) (fun j ↦ precondDiag (uniformProb n) j j) x₀ η xHat ≤
+        sInf (precondResidual F (S s)
+          (fun j ↦ precondDiag (uniformProb n) j j) x₀ η '' G.rangeCone) + εHat →
       let D := precondDiag (uniformProb n)
-      let Dtilde := S * D * moorePenroseRowSelection (ω s)
+      let Dtilde := S s * D * moorePenrose (S s)
       let xPerp := x₀ - xProj
       ‖xHat - x₀‖ ≤
         ‖xPerp‖ +
           (3 / Real.sqrt (m : ℝ)) *
-            ‖complexMulVec (realMatToComplex S * realMatToComplex D * F) (ofRealVec xPerp)‖ +
+            ‖complexMulVec (realMatToComplex (S s) * realMatToComplex D * F)
+              (ofRealVec xPerp)‖ +
           3 * ‖complexMulVec (realMatToComplex Dtilde) η‖ +
           (3 / 2) * εHat} ≤ ε := by
   have hp_fin : subsampledCoherence G.diffCone F (uniformProb n) ≠ ⊤ :=
@@ -626,7 +773,7 @@ theorem uniform_sampling_recovery_corollary {Ω : Type*} [MeasurableSpace Ω]
       810 * (subsampledCoherenceReal G.diffCone F (uniformProb n)) ^ 2 *
         ((k : ℝ) * (d : ℝ) * Real.log ((n : ℝ) / (k : ℝ)) + Real.log (2 / ε)) ≤ (m : ℝ) := by
     rwa [subsampledCoherenceReal_uniformProb_sq G.one_le_n]
-  exact generative_nonuniform_recovery G hkn hm F hF ω (uniformProb n) hS_meas hS hp_fin hε0 hε2
+  exact generative_nonuniform_recovery G hkn F hF S (uniformProb n) hS_meas hS hp_fin hε0
     hm_bound'
 
 end MainTheorems
@@ -730,7 +877,7 @@ theorem erratum_recovery_without_prior_membership_counterexample :
       zero_add, hnorm_xHat]
     norm_num
 
-/-- **Counterexample for `ms.tex` Remark 2.1**: when sampling with replacement
+/-- **Counterexample for `ms.tex` Remark 1 (`ms.tex:140-143`)**: when sampling with replacement
 repeats row `0` twice (`ω : Fin 2 → Fin 2 := fun _ ↦ 0`) with $D = 2 I_2$,
 $\tilde{D} = S D S^+$ has diagonal entry $(S D S^+)_{0,0} = 1 \neq 2 = (S\,\mathrm{Diag}(D))_0$. -/
 theorem erratum_subsampled_preconditioner_repeated_row_counterexample :

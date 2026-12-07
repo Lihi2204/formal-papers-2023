@@ -1,5 +1,7 @@
 # From Multivalued to Boolean Functions: Preservation of Soft Nested Canalization (`arXiv:2305.13766`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, theorems, examples, biological regulatory-rule classifications, and combinatorial counting bounds of `arXiv:2305.13766`, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -106,7 +108,7 @@ The notes below record statement and table discrepancies noted while formalizing
 - **Title**: *From multivalued to Boolean functions: preservation of soft nested canalization*
 - **Author(s)**: Élisabeth Remy, Paul Ruet
 - **Copyright**: Copyright © 2024 Élisabeth Remy, Paul Ruet (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.13766 (`arXiv:2305.13766`); DOI: https://doi.org/10.1016/j.tcs.2023.114277; Theoretical Computer Science (Rank #230)
+- **Source**: https://arxiv.org/abs/2305.13766 (`arXiv:2305.13766v2`); DOI: https://doi.org/10.1016/j.tcs.2023.114277; Theoretical Computer Science (Rank #230)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

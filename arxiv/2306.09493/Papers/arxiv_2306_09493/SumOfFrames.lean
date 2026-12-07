@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Divya Jindal, Jyoti, and Lalit Kumar Vashisht, "Sums of Frames from the Weyl--Heisenberg Group
-and Applications to Frame Algorithm", arXiv:2306.09493 (v1), https://arxiv.org/abs/2306.09493
+and Applications to Frame Algorithm", arXiv:2306.09493 (v2), https://arxiv.org/abs/2306.09493
 (also published in Advances in Pure and Applied Mathematics, 2026, DOI:
 10.21494/ISTE.OP.2026.1441). Original paper copyright (c) 2023 the authors, licensed under CC BY
 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Papers.arxiv_2306_09493.HilbertFrameSums
 Formalization of tight-frame reconstruction (`\label{tightthm}`) from Section 1 and all main
 theorems of Section 3 (`\label{sfn}`, `\label{te}`, `\label{dual}`, `\label{operator}`,
 `\label{bddseq}`) of Divya Jindal, Jyoti, and Lalit Kumar Vashisht, *Sums of Frames from the
-Weyl--Heisenberg Group and Applications to Frame Algorithm*, `arXiv:2306.09493v1`.
+Weyl--Heisenberg Group and Applications to Frame Algorithm*, `arXiv:2306.09493v2`.
 
 ## Main declarations
 

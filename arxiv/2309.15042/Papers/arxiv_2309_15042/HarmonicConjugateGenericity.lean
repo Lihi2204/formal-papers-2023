@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. Pandis, "Some results of topological
-   genericity", arXiv:2309.15042v1, https://arxiv.org/abs/2309.15042v1, DOI:
+   genericity", arXiv:2309.15042v2, https://arxiv.org/abs/2309.15042v2, DOI:
    https://doi.org/10.1007/s00025-024-02200-9. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 This module formalizes the harmonic-conjugate topological genericity theorems in C. Pandis,
 *Some results of topological genericity* (`main.tex`,
-lines 639–763, `arXiv:2309.15042v1`):
+lines 639–763, `arXiv:2309.15042v2`):
 
 1. **Duren's witness in $\bigcap_{p < 1} h^p(\mathbb{D})$**:
    `durenWitnessBelow : HarmonicHardySpaceBelow 1` bundles `durenWitnessRe` in the intersection
@@ -91,7 +91,7 @@ All declarations live in `namespace Papers.arxiv_2309_15042`:
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.15042v1`), Section 3:
+In `main.tex` (`arXiv:2309.15042v2`), Section 3:
 - Definition 3.1 (lines 642–645): `conjNotInHarmonicHardy`.
 - Proposition 3.1 and proof (lines 651–727): `durenWitnessBelow`,
   `durenWitnessBelow_mem_conjNotInHarmonicHardy`, `satisfiesBound_conj_iff_bddAbove_Ioo`,

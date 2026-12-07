@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Qinshuang Wei, Zhenyu Gao, John-Paul Clarke, and Ufuk Topcu,
    "Risk-aware Urban Air Mobility Network Design with Overflow Redundancy",
-   arXiv:2306.05581 (v1), https://arxiv.org/abs/2306.05581.
+   arXiv:2306.05581 (v2), https://arxiv.org/abs/2306.05581.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of the backup vertiport and corridor infrastructure, detour-ratio qualification,
 and extended network graph (using `DirectedMultigraph`) from Section 3.3 of Wei, Gao, Clarke,
-and Topcu (`arXiv:2306.05581v1`).
+and Topcu (`arXiv:2306.05581v2`).
 
 The link-disrupted and node-disrupted reformulated incidence, capacity, adjacency, and
 demand-indicator matrices live in `Papers.arxiv_2306_05581.ExtendedNetworkMatrices`.

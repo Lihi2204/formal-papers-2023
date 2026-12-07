@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prathamesh Mayekar, Jonathan Scarlett,
    Vincent Y. F. Tan, "Communication-Constrained Bandits under Additive Gaussian Noise",
-   arXiv:2304.12680 (v1), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
+   arXiv:2304.12680 (v2), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Probability.Independence.Integration
 
 This module develops the shifted-start cumulative pull count `shiftedPullCount`, shifted centered
 reward sum `shiftedRewardSum`, and exponential supermartingale Chernoff tail bounds used to prove
-Lemma 2.2 (`\ref{l:UCB}`) in Mayekar, Scarlett, and Tan (`arXiv:2304.12680v1`).
+Lemma 2.2 (`\ref{l:UCB}`) in Mayekar, Scarlett, and Tan (`arXiv:2304.12680v2`).
 
 ## Main declarations
 

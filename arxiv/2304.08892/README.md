@@ -1,13 +1,15 @@
-# Parallel Greedy Spanners (`arXiv:2304.08892v1`)
+# Parallel Greedy Spanners (`arXiv:2304.08892v4`)
 
-Lean 4 (`v4.36.0`) formalization of Bernhard Haeupler, D Ellis Hershkowitz, and Zihan Tan, *Parallel Greedy Spanners* (`arXiv:2304.08892v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorem axioms.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Bernhard Haeupler, D Ellis Hershkowitz, and Zihan Tan, *Parallel Greedy Spanners* (`arXiv:2304.08892v4`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorem axioms.
 
 ## Source & Attribution
 
 - **Title**: *Parallel Greedy Spanners*
 - **Author(s)**: Bernhard Haeupler, D Ellis Hershkowitz, Zihan Tan
 - **Copyright**: Copyright © 2023 Bernhard Haeupler, D Ellis Hershkowitz, Zihan Tan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.08892 (`arXiv:2304.08892v1`)
+- **Source**: https://arxiv.org/abs/2304.08892 (`arXiv:2304.08892v4`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,9 +45,9 @@ All declarations live in `namespace Papers.arxiv_2304_08892` across `Papers/arxi
 
 ## Formalization Notes
 
-All headline results of the paper — Theorem 1 (`main.tex:228-230`), Theorem 2 (`main.tex:363-369`), Theorem 4 (`main.tex:621-623`), Theorem 5 (`main.tex:640-645`), and Lemmas 1–5 — hold unconditionally as stated in `arXiv:2304.08892v1` and are proved with exact matching leading constants (including leading coefficient `1` in `t_pg_arboricity_bound` and `parallel_greedy_spanner_sparse`, and explicit universal constants `flowRoutingConst = 100`, `expanderDecompConst = 40000`, `pgArboricityConst = 200000000`).
+All headline results of the paper — Theorem 1 (`main.tex:228-230`), Theorem 2 (`main.tex:363-369`), Theorem 4 (`main.tex:621-623`), Theorem 5 (`main.tex:640-645`), and Lemmas 1–5 — hold unconditionally as stated in `arXiv:2304.08892v4` and are proved with exact matching leading constants (including leading coefficient `1` in `t_pg_arboricity_bound` and `parallel_greedy_spanner_sparse`, and explicit universal constants `flowRoutingConst = 100`, `expanderDecompConst = 40000`, `pgArboricityConst = 200000000`).
 
-During formalization of Section 4.2 (`arXiv:2304.08892v1`, `main.tex:404-469`), two intermediate statements required minor quantitative adjustments to be valid; both literal discrepancies are documented by compiling counterexample theorems under standard Lean axioms, and their sharpened repairs suffice unconditionally for all downstream results in the paper:
+During formalization of Section 4.2 (`arXiv:2304.08892v4`, `main.tex:404-469`), two intermediate statements required minor quantitative adjustments to be valid; both literal discrepancies are documented by compiling counterexample theorems under standard Lean axioms, and their sharpened repairs suffice unconditionally for all downstream results in the paper:
 
 1. **Linkedness upper bound in Theorem 3 (`main.tex:404-409, 454-458`)**:
    - In the potential-function analysis at `main.tex:454`, each edge (including added self-loops) carries potential $\ln(w(e)) \cdot 4 h s n^{4/s}$, so adding $\ell \cdot |\bar C| \le \ell \cdot h s |C|$ self-loops increases the potential by at most $4 h s n^{4/s} \cdot h s |C| \cdot \ell \ln n$, whereas `main.tex:457` omits the factor $4 h s n^{4/s}$ and states the linkedness hypothesis as $\ell \le 1 / (100 \phi \log n)$.

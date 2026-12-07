@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2310_04471.Defs
+public import PaperLib.Optimization.Combinatorial.ColoredBinPacking
+
+import Papers.arxiv_2310_04471.Defs
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Card
@@ -28,7 +30,7 @@ import Mathlib.Tactic.NormNum
 
 Formalization of the benchmark instance coloring constructions and optimality-preserving BPP
 reductions in Section 8 of da Silva, Borges, and Schouery,
-*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v1`):
+*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v2`):
 
 1. **BPP packing bridge and recoloring (`sn-article.tex:559-562, 618`)**: `IsBppPacking`,
    `CBPPPacking.toIsBppPacking`, `bppPackingToCBPP`, and `withColor`.
@@ -40,7 +42,7 @@ reductions in Section 8 of da Silva, Borges, and Schouery,
    (`q2hColor_hasNonAdjColorPerm`), tight heavy color on odd bins (`q2hColor_odd_tightColor`),
    and preservation of BPP optimality (`q2hColor_preserves_opt`).
 4. **QN distinct-color reduction (`sn-article.tex:618`)**: `qn_hasNonAdjColorPerm_of_injective`,
-   `qn_isPattern_iff_bpp`, and exact bin-list-preserving bijection `qn_cbpp_equiv_bpp`.
+   `qn_isPattern_iff_bpp`, and exact bin-list-preserving bijection `qnCbppEquivBpp`.
 5. **Exact 3-partition optimality (`FalkenauerT` / `Random25to50`, `sn-article.tex:549, 555`)**:
    achieving `bins.length = m = inst.l1Bound` under `Q2H`, `Uniform`, and `QN` colorings, with
    parametric non-vacuity witnesses for `W = 1000` (`FalkenauerT`) and `W = 1001`
@@ -61,7 +63,7 @@ reductions in Section 8 of da Silva, Borges, and Schouery,
   `Papers.arxiv_2310_04471.q2hColor_preserves_opt`.
 - `Papers.arxiv_2310_04471.qn_hasNonAdjColorPerm_of_injective`,
   `Papers.arxiv_2310_04471.qn_isPattern_iff_bpp`,
-  `Papers.arxiv_2310_04471.qn_cbpp_equiv_bpp`.
+  `Papers.arxiv_2310_04471.qnCbppEquivBpp`.
 - `Papers.arxiv_2310_04471.threePartition_cbpp_optimal`,
   `Papers.arxiv_2310_04471.threePartition_q2h_optimal`,
   `Papers.arxiv_2310_04471.threePartition_uniform_optimal`,
@@ -77,7 +79,7 @@ reductions in Section 8 of da Silva, Borges, and Schouery,
   `q2hColor_counts`, `q2hColor_hasNonAdjColorPerm`, `q2hColor_odd_tightColor`,
   `q2hColor_preserves_opt`.
 - `sn-article.tex:618` (Section 8.3, QN Coloring): `qn_hasNonAdjColorPerm_of_injective`,
-  `qn_isPattern_iff_bpp`, `qn_cbpp_equiv_bpp`.
+  `qn_isPattern_iff_bpp`, `qnCbppEquivBpp`.
 
 ## Formalization Notes
 
@@ -772,7 +774,7 @@ theorem q2hColor_odd_tightColor {ι : Type*} (w : ι → ℝ) {bins : List (Fins
   omega
 
 /-- Lift a feasible BPP packing into a feasible CBPP packing under the `Q2H` coloring. -/
-noncomputable def q2hColor_cbppPacking {ι κ : Type*} [Fintype ι] (inst : CBPPInstance ι κ)
+noncomputable def q2hColorCbppPacking {ι κ : Type*} [Fintype ι] (inst : CBPPInstance ι κ)
     {bins : List (Finset ι)} (hbins : IsBppPacking inst.capacity inst.weight bins) :
     CBPPPacking (withColor inst (q2hColor inst.weight bins)) :=
   { bins := bins
@@ -784,10 +786,10 @@ noncomputable def q2hColor_cbppPacking {ι κ : Type*} [Fintype ι] (inst : CBPP
       exact ⟨hbins.weight_le B hB,
         q2hColor_hasNonAdjColorPerm inst.weight hbins.pairwiseDisjoint hB⟩ }
 
-/-- Definitional formula for `q2hColor_cbppPacking`. -/
+/-- Definitional formula for `q2hColorCbppPacking`. -/
 theorem q2hColor_cbppPacking_def {ι κ : Type*} [Fintype ι] (inst : CBPPInstance ι κ)
     {bins : List (Finset ι)} (hbins : IsBppPacking inst.capacity inst.weight bins) :
-    q2hColor_cbppPacking inst hbins =
+    q2hColorCbppPacking inst hbins =
       { bins := bins
         nonempty := hbins.nonempty
         pairwiseDisjoint := hbins.pairwiseDisjoint
@@ -796,14 +798,14 @@ theorem q2hColor_cbppPacking_def {ι κ : Type*} [Fintype ι] (inst : CBPPInstan
           rw [CBPPInstance.isPattern_iff, withColor_weight, withColor_capacity, withColor_color]
           exact ⟨hbins.weight_le B hB,
             q2hColor_hasNonAdjColorPerm inst.weight hbins.pairwiseDisjoint hB⟩ } := by
-  unfold q2hColor_cbppPacking; rfl
+  unfold q2hColorCbppPacking; rfl
 
-/-- `q2hColor_cbppPacking` preserves the exact bin list `bins`. -/
+/-- `q2hColorCbppPacking` preserves the exact bin list `bins`. -/
 @[simp]
 theorem q2hColor_cbppPacking_bins {ι κ : Type*} [Fintype ι] (inst : CBPPInstance ι κ)
     {bins : List (Finset ι)} (hbins : IsBppPacking inst.capacity inst.weight bins) :
-    (q2hColor_cbppPacking inst hbins).bins = bins := by
-  unfold q2hColor_cbppPacking; rfl
+    (q2hColorCbppPacking inst hbins).bins = bins := by
+  unfold q2hColorCbppPacking; rfl
 
 /-- **Q2H preserves BPP optimality (`sn-article.tex:561`)**: any BPP-optimal packing `bins` lifts
 to a CBPP-optimal packing under `q2hColor` with the exact same bin list `bins`. -/
@@ -815,7 +817,7 @@ theorem q2hColor_preserves_opt {ι κ : Type*} [Fintype ι] (inst : CBPPInstance
       S.bins = bins ∧
       ∀ S' : CBPPPacking (withColor inst (q2hColor inst.weight bins)),
         S.bins.length ≤ S'.bins.length := by
-  refine ⟨q2hColor_cbppPacking inst hbins, rfl, fun S' ↦ ?_⟩
+  refine ⟨q2hColorCbppPacking inst hbins, rfl, fun S' ↦ ?_⟩
   rw [q2hColor_cbppPacking_bins]
   exact hopt S'.bins (CBPPPacking.toIsBppPacking S')
 
@@ -853,7 +855,7 @@ theorem qn_isPattern_iff_bpp {ι κ : Type*} [Fintype ι] (inst : CBPPInstance �
 
 /-- **QN exact CBPP/BPP equivalence (`sn-article.tex:618`)**: when `inst.color` is injective,
 `CBPPPacking inst` is in exact bin-list-preserving bijection with feasible BPP packings. -/
-def qn_cbpp_equiv_bpp {ι κ : Type*} [Fintype ι] (inst : CBPPInstance ι κ)
+def qnCbppEquivBpp {ι κ : Type*} [Fintype ι] (inst : CBPPInstance ι κ)
     (hc : Function.Injective inst.color) :
     CBPPPacking inst ≃
       { bins : List (Finset ι) // IsBppPacking inst.capacity inst.weight bins } :=
@@ -864,10 +866,10 @@ def qn_cbpp_equiv_bpp {ι κ : Type*} [Fintype ι] (inst : CBPPInstance ι κ)
     right_inv := fun b ↦ Subtype.ext
       (bppPackingToCBPP_bins inst b.2 (fun B _ ↦ qn_hasNonAdjColorPerm_of_injective hc B)) }
 
-/-- Definitional formula for `qn_cbpp_equiv_bpp`. -/
+/-- Definitional formula for `qnCbppEquivBpp`. -/
 theorem qn_cbpp_equiv_bpp_def {ι κ : Type*} [Fintype ι] (inst : CBPPInstance ι κ)
     (hc : Function.Injective inst.color) :
-    qn_cbpp_equiv_bpp inst hc =
+    qnCbppEquivBpp inst hc =
       { toFun := fun S ↦ ⟨S.bins, CBPPPacking.toIsBppPacking S⟩
         invFun := fun b ↦
           bppPackingToCBPP inst b.2 (fun B _ ↦ qn_hasNonAdjColorPerm_of_injective hc B)
@@ -875,22 +877,22 @@ theorem qn_cbpp_equiv_bpp_def {ι κ : Type*} [Fintype ι] (inst : CBPPInstance 
         right_inv := fun b ↦ Subtype.ext
           (bppPackingToCBPP_bins inst b.2
             (fun B _ ↦ qn_hasNonAdjColorPerm_of_injective hc B)) } := by
-  unfold qn_cbpp_equiv_bpp; rfl
+  unfold qnCbppEquivBpp; rfl
 
-/-- `qn_cbpp_equiv_bpp` preserves the bin list in the forward direction. -/
+/-- `qnCbppEquivBpp` preserves the bin list in the forward direction. -/
 @[simp]
 theorem qn_cbpp_equiv_bpp_apply {ι κ : Type*} [Fintype ι] (inst : CBPPInstance ι κ)
     (hc : Function.Injective inst.color) (S : CBPPPacking inst) :
-    (qn_cbpp_equiv_bpp inst hc S).1 = S.bins := by
-  unfold qn_cbpp_equiv_bpp; rfl
+    (qnCbppEquivBpp inst hc S).1 = S.bins := by
+  unfold qnCbppEquivBpp; rfl
 
-/-- `qn_cbpp_equiv_bpp` preserves the bin list in the backward direction. -/
+/-- `qnCbppEquivBpp` preserves the bin list in the backward direction. -/
 @[simp]
 theorem qn_cbpp_equiv_bpp_symm_bins {ι κ : Type*} [Fintype ι] (inst : CBPPInstance ι κ)
     (hc : Function.Injective inst.color)
     (b : { bins : List (Finset ι) // IsBppPacking inst.capacity inst.weight bins }) :
-    ((qn_cbpp_equiv_bpp inst hc).symm b).bins = b.1 := by
-  unfold qn_cbpp_equiv_bpp; rfl
+    ((qnCbppEquivBpp inst hc).symm b).bins = b.1 := by
+  unfold qnCbppEquivBpp; rfl
 
 /-- Existence of a CBPP packing realizing a given bin list under `QN` coincides with BPP
 feasibility. -/
@@ -901,7 +903,7 @@ theorem qn_cbpp_exists_iff_bpp {ι κ : Type*} [Fintype ι] (inst : CBPPInstance
   · rintro ⟨S, rfl⟩
     exact CBPPPacking.toIsBppPacking S
   · intro hb
-    exact ⟨(qn_cbpp_equiv_bpp inst hc).symm ⟨bins, hb⟩, qn_cbpp_equiv_bpp_symm_bins _ _ _⟩
+    exact ⟨(qnCbppEquivBpp inst hc).symm ⟨bins, hb⟩, qn_cbpp_equiv_bpp_symm_bins _ _ _⟩
 
 end QNColoring
 

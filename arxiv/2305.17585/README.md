@@ -1,5 +1,7 @@
 # Curious Multisection Identities by Index Factorization (`arXiv:2305.17585`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every compiled definition, proposition, corollary, example, remark, application, and appendix proof in C. Vignat and M. Milgram's paper on multisection identities by index factorization, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -25,8 +27,8 @@ The notes below record seven mathematical discrepancies identified in the compil
 
 - **Printed statement**: For $\mu \ge 1$ and the Lambert series $f(q) = \sum_{n \ge 1} n^\mu \frac{q^n}{1 - q^n}$ and $g(q) = \sum_{n \ge 1} n^\mu \frac{q^n}{1 + q^n}$, line 855 prints
   $$f(q) = \sum_{j, k \ge 0} 2^{2j+k} \left[g\!\left(q^{2^{j+k}}\right) - 2^{\mu+1} g\!\left(q^{2^{j+k+1}}\right)\right].$$
-- **Note**: The prefactor $2^{2j+k}$ is the $\mu = 1$ case from Corollary 5.1.1; tracking the homogeneous degree $n^\mu$ through Proposition 5.1 produces $2^{(\mu+1)j + k}$. For $\mu = 2$ and $q = 1/2$, the coefficient of $q^2$ (and the value at $q = 1/2$) disagrees with the literal formula.
-- **Formalization**: Refuted at $\mu = 2$ by `Papers.arxiv_2305_17585.cor5_1_2_literal_counterexample` and repaired with the factor $2^{(\mu+1)j + k}$ in `cor5_1_2`, `cor5_1_2_tsum`, and `cor5_1_2_real` (`Papers/arxiv_2305_17585/TruncatedAndDouble.lean`).
+- **Note**: The prefactor $2^{2j+k}$ is the $\mu = 1$ case from Corollary 5.1.1; tracking the homogeneous degree $n^\mu$ through Proposition 5.1 produces $2^{(\mu+1)j + k}$. For $\mu = 2$ and $q = 1/16$ (and likewise at $q = 1/2$), the literal double series converges to a value strictly smaller in real part than $f(q)$.
+- **Formalization**: Refuted at $\mu = 2, q = 1/16$ by `Papers.arxiv_2305_17585.cor5_1_2_literal_counterexample` and repaired with the factor $2^{(\mu+1)j + k}$ in `cor5_1_2`, `cor5_1_2_tsum`, and `cor5_1_2_real` (`Papers/arxiv_2305_17585/TruncatedAndDouble.lean`).
 
 ### 4. Section 6.1.1, Teixeira proof index bound and alternating sign (`main.tex:925, 952`)
 
@@ -39,14 +41,14 @@ The notes below record seven mathematical discrepancies identified in the compil
 ### 5. Section 8.2, base-$3$ logarithm sign and even-degree polygamma signs (`main.tex:1308, 1345–1348`)
 
 - **Printed statements**:
-  1. In `\eqref{Ls3C}` (`main.tex:1308`), the leading minus sign from the Taylor expansion `\eqref{Lex2}` (`main.tex:1301`) is omitted from the reordered right-hand side.
-  2. In `\eqref{Leven}` (`main.tex:1345–1348`), substituting $x \mapsto i x$ and $k \mapsto 2k$ into `\eqref{Ls3e2p}` is written with $(-1)^p$ on the left-hand side and $+x^{2k}$ inside the logarithm on the right-hand side, rather than $(-1)^{kp}$ and $(-1)^{k+1} x^{2k}$.
+  1. In Eq. (8.12) (`main.tex:1308`), the leading minus sign from the Taylor expansion Eq. (8.11) (`main.tex:1301`) is omitted from the reordered right-hand side.
+  2. In Eq. (8.17) (`main.tex:1345–1348`), substituting $x \mapsto i x$ and $k \mapsto 2k$ into Eq. (8.14) is written with $(-1)^p$ on the left-hand side and $+x^{2k}$ inside the logarithm on the right-hand side, rather than $(-1)^{kp}$ and $(-1)^{k+1} x^{2k}$.
 - **Note**:
-  1. For `\eqref{Ls3C}` at $k = 2, x = 1$, every term on the left-hand side is $\ln(1 - 1/m^2) < 0$, whereas every term on the literal right-hand side is strictly positive.
-  2. For `\eqref{Leven}` at $k = 2, x = 1/2$, the literal left-hand side is real while the literal right-hand side logarithm argument equals $-(x \pi / \sinh(\pi x))(x \pi / \sin(\pi x)) < 0$, giving imaginary part $\pi / 4 \ne 0$.
+  1. For Eq. (8.12) at $k = 2, x = 1$, every term on the left-hand side is $\ln(1 - 1/m^2) < 0$, whereas every term on the literal right-hand side is strictly positive.
+  2. For Eq. (8.17) at $k = 2, x = 1/2$, the literal left-hand side is real while the literal right-hand side logarithm argument equals $-(x \pi / \sinh(\pi x))(x \pi / \sin(\pi x)) < 0$, giving imaginary part $\pi / 4 \ne 0$.
 - **Formalization**:
-  1. `\eqref{Ls3C}` is shown not to hold as stated by `eq_Ls3C_literal_counterexample` and repaired in `tsum_log_baseThree_reordered` and `tsum_log_baseThree_reordered_real` (`Papers/arxiv_2305_17585/AppsDieckmann.lean`).
-  2. `\eqref{Leven}` is shown not to hold as stated by `eq_Leven_literal_counterexample` and repaired in `hasSum_polygamma_baseThree_even` (with the companion identity for $a(m) = 1 + x^{2k}/m^{2k}$ proved in `hasSum_polygamma_baseThree_even_plus`) (`Papers/arxiv_2305_17585/AppsPolygamma.lean`).
+  1. Eq. (8.12) is shown not to hold as stated by `eq_Ls3C_literal_counterexample` and repaired in `tsum_log_baseThree_reordered` and `tsum_log_baseThree_reordered_real` (`Papers/arxiv_2305_17585/AppsDieckmann.lean`).
+  2. Eq. (8.17) is shown not to hold as stated by `eq_Leven_literal_counterexample` and repaired in `hasSum_polygamma_baseThree_even` (with the companion identity for Eq. (8.18), $a(m) = 1 + x^{2k}/m^{2k}$, proved in `hasSum_polygamma_baseThree_even_plus`) (`Papers/arxiv_2305_17585/AppsPolygamma.lean`).
 
 ### 6. Proposition 9.1, evaluation of $f(-1/2, z)$ (`main.tex:1652`)
 
@@ -66,7 +68,7 @@ The notes below record seven mathematical discrepancies identified in the compil
 - **Title**: *Curious multisection identities by index factorization* (preprint TeX title: *A curious multisection identity by index factorization*)
 - **Author(s)**: C. Vignat, M. Milgram
 - **Copyright**: Copyright © 2023 C. Vignat, M. Milgram (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.17585 (`arXiv:2305.17585`); Journal of Integer Sequences, Vol. 27 (2024), Article 24.5.5
+- **Source**: https://arxiv.org/abs/2305.17585 (`arXiv:2305.17585v2`); Journal of Integer Sequences, Vol. 27 (2024), Article 24.5.5
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -80,7 +82,6 @@ The notes below record seven mathematical discrepancies identified in the compil
 
 | Module | Paper Section(s) | Main Contents |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2305_17585.lean` | Umbrella | Re-exports all 15 paper modules |
 | `Papers/arxiv_2305_17585/IndexFactorization.lean` | Section 1 | Base-$b$ valuation decomposition $m = (bn - r) b^j$, canonical bijections, valuation partition, and finite-cutoff multiset dualities ($C_b, D_b, E_b$) |
 | `Papers/arxiv_2305_17585/MultisectionCore.lean` | Sections 2–3 | General weighted $(\varphi, \chi)$ multisection proofs (Proposition 3.1) and exact finite-block $q$-telescoping (`qBlockFinset`) |
 | `Papers/arxiv_2305_17585/MultisectionConvergence.lean` | Sections 2, 4–5 | Base-$2$ and base-$b$ $q$-multisection convergence proofs (Propositions 2.1–2.2), truncated multisections (Proposition 4.1), and double-indexed multisections (Proposition 5.1) |
@@ -97,9 +98,9 @@ The notes below record seven mathematical discrepancies identified in the compil
 | `Papers/arxiv_2305_17585/AppsBernoulliAndTheta.lean` | Section 8.7 | Bernoulli polynomial exponential identity with summation-by-parts interpretation, and recurring Jacobi $\vartheta_2/\vartheta_3$ series |
 | `Papers/arxiv_2305_17585/AdditionalIdentities.lean` | Section 9 | Dissection identities for vertical Gamma ratios, digamma sums, and quadratic-denominator Gamma products (Propositions 9.1–9.2) |
 
-## Supporting Reusable Library Module
+## Supporting Reusable Library Modules
 
-The formalization builds on `Mathlib`, `TauCeti`, and one paper-independent reusable module added in `PaperLib`:
+The formalization builds on `Mathlib`, `TauCeti`, and `PaperLib` (including `PaperLib.Analysis.SpecialFunctions.GammaFactorization.Basic`, `PaperLib.Analysis.SpecialFunctions.HyperbolicCotangent`, `PaperLib.Analysis.SpecialFunctions.Polygamma`, `PaperLib.Analysis.MacdonaldPolynomialsAt.QPochhammer`, `PaperLib.NumberTheory.ModularForms.JacobiTheta.RealTheta`, and `PaperLib.NumberTheory.QSeries.ThetaAsymptotics`):
 
 - `PaperLib.Analysis.SpecialFunctions.GammaFactorization.Basic`: balanced Euler–Gamma product factorization, Dieckmann's $n$-th power Gamma product, quadratic-denominator Gamma product, and hyperbolic sine/cosine product evaluations.
 

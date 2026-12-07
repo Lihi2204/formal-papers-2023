@@ -1,5 +1,7 @@
 # Resilient Scheduling of Control Software Updates in Radial Power Distribution Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All discrepancies below refer to the compiled LaTeX source `main.tex` of Kin Cheong Sou and Henrik Sandberg, *Resilient Scheduling of Control Software Updates in Radial Power Distribution Systems* (`arXiv:2307.12277v1`). Every counterexample and amended theorem is proved strictly under **standard Lean axioms**.

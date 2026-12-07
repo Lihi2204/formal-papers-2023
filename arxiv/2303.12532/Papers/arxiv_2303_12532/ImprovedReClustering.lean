@@ -58,17 +58,15 @@ Support Vector Machines* (`arXiv:2303.12532`), using standard Lean axioms:
 - `further-improvements.tex:303-325`:
   `theorem7_ircm_feasible_upper_bound`, `theorem7_of_ircmTrace`.
 
-## Formalization notes
+## Formalization Notes
 
 - In Algorithm 2 (`further-improvements.tex:121-136`), `IRCMTrace` follows the paper's prose
   explanation (`further-improvements.tex:47-53`, `83-84`): discarded clusters are uncut clusters
   beyond `Δ^t` (`added_subset`), sign flips compare consecutive iterates `t` and `t + 1`
   (`J_succ`), and distance reactivation checks points `x^ℓ ∈ 𝒞_j` (`reactivatedDist_eq`).
-- The proof of Theorem 7 (`further-improvements.tex:324`) refers to Theorem 4.
-
-## Formalization Notes
-
-None.
+- The paper's proof of Theorem 7 (`further-improvements.tex:324`) refers to Theorem 5; in Lean,
+  `theorem7_ircm_feasible_upper_bound` proves Theorem 7 directly from Theorem 4
+  (`theorem4_rcm_feasible_upper_bound`).
 -/
 
 public section

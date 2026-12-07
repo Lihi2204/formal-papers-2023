@@ -1,5 +1,7 @@
 # Existence of Traveling Waves in a Nicholson Blowflies Model with Delayed Diffusion Term (`arXiv:2304.04847v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Mathematical discrepancies identified in the compiled LaTeX source
@@ -66,7 +68,7 @@ together with standard-Lean-axioms counterexample/disproof theorems in
 - `Papers.arxiv_2304_04847.claim_7_disproof_repaired`: standard-Lean-axioms refutation of the $C^1$-repaired, $U_e$-scaled quasi-lower version under all standing and local hypotheses (`p > 0`, `δ > 0`, `a > 0`, `1 < p/δ ≤ exp 1`, `c > 2√δ`, small `r₁ = cτ₁ > 0`) for all $T \ge T_0$.
 - `Papers.arxiv_2304_04847.claim_7_disproof_sampleParams_all_T`: standard-Lean-axioms refutation of `underlinePhiCorr` on `sampleParams` for **every** $T > 0$.
 - `Papers.arxiv_2304_04847.claim_7_standing_nonvacuity`: concrete non-vacuity witness confirming all standing and local hypotheses of Claim 6, Claim 7, and Corollary 3.11 hold simultaneously on `sampleParams`.
-- **Corollary 3.11 (`main.tex:388–390`) remains true and is proved in full**: Rather than relying on the refuted cubic-bridge profile of Claim 7, `TravelingWaveExistence.lean` constructs a valid $C^1$ monotone exponential quasi-lower solution `altQuasiLower` using the full delayed characteristic root `etaNu1` and pairs it with `quasiUpperPhi P.Uₑ (etaNu1 ...)` via Theorem 3.5 (`theorem_3_5_quasi`), proving `corollary_3_11` (for $c > 2\sqrt{p}$) and `travelingWave_existence_above_threshold` (for $c > 2\sqrt{p - \delta}$) unconditionally under standard Lean axioms.
+- **Corollary 3.11 (`main.tex:388–390`) remains true and is proved in full (no unformalized downstream results depend on Claim 7)**: Rather than relying on the refuted cubic-bridge profile of Claim 7, `TravelingWaveExistence.lean` constructs a valid $C^1$ monotone exponential quasi-lower solution `Papers.arxiv_2304_04847.altQuasiLower` using the full delayed characteristic root `Papers.arxiv_2304_04847.etaNu1` and pairs it with `quasiUpperPhi P.Uₑ (etaNu1 ...)` via Theorem 3.5 (`theorem_3_5_quasi`), proving `Papers.arxiv_2304_04847.corollary_3_11` (for $c > 2\sqrt{p}$) and `Papers.arxiv_2304_04847.travelingWave_existence_above_threshold` (down to $c > 2\sqrt{p - \delta}$) unconditionally under standard Lean axioms.
 
 ## Source & Attribution
 
@@ -89,13 +91,9 @@ All Lean 4 proofs are **zero-`sorry`** and depend strictly on **standard Lean ax
 Every formalizable definition, lemma, proposition, theorem, corollary, and PDE verification from `main.tex` (`arXiv:2304.04847v1`) is formalized inside `namespace Papers.arxiv_2304_04847` (`Papers/arxiv_2304_04847.lean`):
 
 - **Amended claims**: Literal `Lemma 3.7` (`main.tex:242–253`) and the `Bridge Claim` (`main.tex:332–350`) have counterexamples formalized in their literal forms and proved in amended forms (`lemma_3_7_repaired`, `bridge_claim_pos_eta`).
-- **Refuted key result (`Claim 7`) & independent replacement for `Corollary 3.11`**: `Claim 7` (`main.tex:352–387`) has a counterexample formalized in both literal and $C^1$-amended forms (see `## Refuted Key Results` and `## Formalization Notes`), while **Corollary 3.11** (`main.tex:388–390`) is proved in full under standard Lean axioms (`corollary_3_11` and generalized `travelingWave_existence_above_threshold`) via an alternative valid $C^1$ monotone exponential quasi-lower profile `altQuasiLower` and the full delayed characteristic branch `etaNu1`.
+- **Disproved `Claim 7` & independent replacement for `Corollary 3.11`**: `Claim 7` (`main.tex:352–387`) has a counterexample formalized in both literal and $C^1$-amended forms (see `## Formalization Notes`), while **Corollary 3.11** (`main.tex:388–390`) is proved in full under standard Lean axioms (`corollary_3_11` and generalized `travelingWave_existence_above_threshold`) via an alternative valid $C^1$ monotone exponential quasi-lower profile `altQuasiLower` and the full delayed characteristic branch `etaNu1`.
 
 ---
-
-## Refuted Key Results
-
-- **Claim 7 (, `main.tex:352–387`, `arXiv:2304.04847v1`)** — **Refuted** under standard Lean axioms in both literal (`Papers.arxiv_2304_04847.claim_7_disproof_literal_small_delay`, `Papers.arxiv_2304_04847.claim_7_disproof_literalScaled`, `Papers.arxiv_2304_04847.underlinePhiLit_waveEval_pos_left`) and $C^1$-repaired, $U_e$-scaled (`Papers.arxiv_2304_04847.claim_7_disproof_repaired`, `Papers.arxiv_2304_04847.claim_7_disproof_sampleParams_all_T`) formulations, with standing-hypothesis non-vacuity witness `Papers.arxiv_2304_04847.claim_7_standing_nonvacuity` (see [Formalization Notes](#formalization-notes)). Downstream results not formalized (depend on refuted Claim 7): None — **Corollary 3.11** (`main.tex:388–390`) is independently true and is proved in full under standard Lean axioms by `Papers.arxiv_2304_04847.corollary_3_11` (and `Papers.arxiv_2304_04847.travelingWave_existence_above_threshold` down to $c > 2\sqrt{p - \delta}$) using `Papers.arxiv_2304_04847.altQuasiLower` and `Papers.arxiv_2304_04847.etaNu1`.
 
 ## Repaired Discrepancies
 

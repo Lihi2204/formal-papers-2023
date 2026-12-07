@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alexey Semenov, Alexander Shen, Nikolay
 Vereshchagin, "Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)",
-arXiv:2303.13185 (v1), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
+arXiv:2303.13185 (v2), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import PaperLib.Computability.KolmogorovComplexity.Symmetry
 Formalization of epigraph geometry and the three Kolmogorov curves (plus Endnote 13) from
 Section 4 (*Равносильность трёх подходов*, lines 577–614) of Alexey Semenov, Alexander Shen, and
 Nikolay Vereshchagin, *Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)*
-(`arXiv:2303.13185v1`), under standard Lean axioms:
+(`arXiv:2303.13185v2`), under standard Lean axioms:
 
 - **Plane epigraphs and $\ell_\infty$ $r$-neighborhood covering**:
   `Papers.«arxiv-2303.13185».upperGraph` on `ℕ → EReal` and

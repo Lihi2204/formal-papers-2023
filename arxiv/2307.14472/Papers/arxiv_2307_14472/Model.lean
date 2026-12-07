@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Piotr Bialas, Zdzislaw Burda, Desmond A.
-   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v1),
+   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v3),
    https://arxiv.org/abs/2307.14472, DOI: https://doi.org/10.1103/PhysRevE.108.064108. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -40,7 +40,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 # Finite-Volume Zeta-Urn Model, Partition Function, and Gibbs Ensemble
 
 Formalizes the finite-volume zeta-urn ensemble of *R\'enyi Entropy of Zeta-Urns*
-(`arXiv:2307.14472v1`): micro-states (`Composition S` of length `N`), logarithmic energy `E_σ`,
+(`arXiv:2307.14472v3`): micro-states (`Composition S` of length `N`), logarithmic energy `E_σ`,
 power-law weights `w(s) = s^{-β}`, partition function `Z_{S,N}(β)` bridged to
 `MeasureTheory.gibbsPartition`, convexity of `log Z_{S,N}(β)`, Gibbs probability distribution
 `zetaUrnPMF` bridged to `MeasureTheory.gibbsMeasure`, and Helmholtz free energy `zetaUrnFreeEnergy`.
@@ -56,7 +56,7 @@ power-law weights `w(s) = s^{-β}`, partition function `Z_{S,N}(β)` bridged to
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.14472v1`):
+* `main.tex` (`arXiv:2307.14472v3`):
   - Eq. `(6)` (`L112-L116`), `F(β) = -(1/β) log Z(β)` (`L122`): `zetaUrnPMF`,
     `zetaUrnFreeEnergy`.
   - Eqs. `(\ref{Esig})`--`(\ref{ps})` (`L141-L197`): `ZetaUrnState`, `card_zetaUrnState`,

@@ -93,8 +93,8 @@ theorem bindOpt_outputProb_mono [DecidableEq β]
   | leaf x => cases x with | none => exact le_rfl | some a => exact hle a
   | node q onF onT ihF ihT =>
     simp only [bindOpt_node, outputProb_node]
-    exact add_le_add (mul_le_mul_of_nonneg_left ihF (sub_nonneg.mpr (hν q).2))
-      (mul_le_mul_of_nonneg_left ihT (hν q).1)
+    exact add_le_add (mul_le_mul_of_nonneg_left ihF (sub_nonneg.mpr (hν q).right))
+      (mul_le_mul_of_nonneg_left ihT (hν q).left)
 
 theorem bindOpt_expectedTotalQueries_mono
     (T : QueryTree Q (Option α)) {K₁ K₂ : α → QueryTree Q (Option β)}
@@ -105,8 +105,9 @@ theorem bindOpt_expectedTotalQueries_mono
   | leaf x => cases x with | none => exact le_rfl | some a => exact hle a
   | node q onF onT ihF ihT =>
     simp only [bindOpt_node, expectedTotalQueries_node]
-    exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left ihF (sub_nonneg.mpr (hν q).2)))
-      (mul_le_mul_of_nonneg_left ihT (hν q).1)
+    exact add_le_add
+      (add_le_add le_rfl (mul_le_mul_of_nonneg_left ihF (sub_nonneg.mpr (hν q).right)))
+      (mul_le_mul_of_nonneg_left ihT (hν q).left)
 
 theorem bindOpt_expectedQueryCount_mono [DecidableEq Q]
     (T : QueryTree Q (Option α)) {K₁ K₂ : α → QueryTree Q (Option β)}
@@ -117,8 +118,9 @@ theorem bindOpt_expectedQueryCount_mono [DecidableEq Q]
   | leaf x => cases x with | none => exact le_rfl | some a => exact hle a
   | node q onF onT ihF ihT =>
     simp only [bindOpt_node, expectedQueryCount_node]
-    exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left ihF (sub_nonneg.mpr (hν q).2)))
-      (mul_le_mul_of_nonneg_left ihT (hν q).1)
+    exact add_le_add
+      (add_le_add le_rfl (mul_le_mul_of_nonneg_left ihF (sub_nonneg.mpr (hν q).right)))
+      (mul_le_mul_of_nonneg_left ihT (hν q).left)
 
 /-- Exact output probability formula for `QueryTree.bindOpt`. -/
 theorem bindOpt_outputProb [Fintype α] [DecidableEq α] [DecidableEq β]

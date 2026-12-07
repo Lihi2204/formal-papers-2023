@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Pishtiwan Othman Sabir, Ravi P. Agarwal,
    Shabaz Jalil MohammedFaeq, Pshtiwan Othman Mohammed, Nejmeddine Chorfi, Thabet Abdeljawad,
    "Hankel determinant for a general subclass of m-fold symmetric bi-univalent functions defined
-   by Ruscheweyh operator", arXiv:2304.11695 (v1), https://arxiv.org/abs/2304.11695. Original
+   by Ruscheweyh operator", arXiv:2304.11695 (v2), https://arxiv.org/abs/2304.11695. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ and non-vacuity via both the identity map and non-identity $m$-fold binomial fun
 
 ## Source correspondence
 
-In `Hankel-Sabir-etal-2023.tex` (`arXiv:2304.11695v1`):
+In `Hankel-Sabir-etal-2023.tex` (`arXiv:2304.11695v2`):
 
 * Section 1, L236: `mFoldRuscheweyhOp`, `taylorCoeffZero_mFoldRuscheweyhOp_mul_add_one`.
 * Section 2, Definition 2.1 (L274–290, eqs. (2.1)–(2.2)): `IsRuscheweyhMFoldBiUnivalent`.

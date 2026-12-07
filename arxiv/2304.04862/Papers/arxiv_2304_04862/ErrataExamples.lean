@@ -41,11 +41,11 @@ positive-definiteness hypotheses simultaneously under standard Lean axioms.
   `twoClusterDelta`, `twoClusterUHigh`, `twoClusterAssign`,
   `norm_clusterBias_twoClusterDelta_zero`, `norm_clusterBias_twoClusterDelta_one`,
   `canonicalResidualSumSq_twoClusterDelta`.
-- Disproof 1 (eq. (39), line 686): `stationaryWeightWitness`, `stationaryWeightWitness_pos`,
-  `deriv_canonicalObj_stationaryWeightWitness`, `eq39_lhs_stationaryWeightWitness_ne_zero`.
+- Disproof 1 (eq. (37), line 686): `stationaryWeightWitness`, `stationaryWeightWitness_pos`,
+  `deriv_canonicalObj_stationaryWeightWitness`, `eq37_lhs_stationaryWeightWitness_ne_zero`.
 - Disproof 2 (line 693): `not_tendsto_spectralRegLoss_alphaChoice_zero`,
   `not_spectralRegLoss_alphaChoice_isBigO_sq_log_sq`.
-- Disproof 3 (eq. (42), line 707): `not_gamma_alphaChoice_div_sqrt_sub_one_isBigO_id`,
+- Disproof 3 (eq. (39), line 707): `not_gamma_alphaChoice_div_sqrt_sub_one_isBigO_id`,
   `not_biFidelityPoint_sub_alphaChoice_isLittleO_id`.
 - Non-degenerate intended-domain witness (`NBar = 4`, `N = 2`, `K = 2`, `D = 2`): `squareUBar`,
   `squareUHigh`, `squareAdj`, `squareLap`, `squarePhi`, `squareLam`,
@@ -59,7 +59,7 @@ positive-definiteness hypotheses simultaneously under standard Lean axioms.
   witness `squareUBar`, `squareUHigh`, `squareAdj`, `squareLap`, `squarePhi`, `squareLam`, and
   `square_hessianMatrix_posDef`.
 - Appendix C (`appx_canonical`, lines 684--709):
-  1. Eq. (39) (line 686) omits a factor of $\gamma$: at `stationaryWeightWitness` and
+  1. Eq. (37) (lines 685--687) omits a factor of $\gamma$: at `stationaryWeightWitness` and
      $\alpha = 1$, `deriv (canonicalObj 2 4 stationaryWeightWitness) 1 = 0` holds while the
      unfactored expression $2\gamma_2(1)((2-1)\gamma_2(1)-1)C_{\mathrm{sum}} + \omega/2$ is
      nonzero.
@@ -67,7 +67,7 @@ positive-definiteness hypotheses simultaneously under standard Lean axioms.
      as $\omega \to 0^+$; in fact $\mathsf{J}_{\mathrm{reg}}^{\mathrm{spec}}(\alpha(\omega)) =
      (\ln\omega)^2/(16M) \to +\infty$, refuting both the limit $0$ and the
      $O(\omega^2 \ln^2 \omega)$ bound.
-  3. Eq. (42) (line 707) writes $\|\bm{w}^i - \bm{u}^i\| = \|\bm{b}^{C(i)}\|\omega^{1/2}(1 +
+  3. Eq. (39) (lines 706--708) writes $\|\bm{w}^i - \bm{u}^i\| = \|\bm{b}^{C(i)}\|\omega^{1/2}(1 +
      O(\omega))$; for $M \ge 2$, $\gamma_M(\alpha(\omega))/\omega^{1/2} - 1 =
      \Theta(\omega^{1/2})$ is not $O(\omega)$, and on `twoClusterUBar`/`twoClusterDelta` the
      additive remainder is $\Theta(\omega)$, not $o(\omega)$.
@@ -165,7 +165,7 @@ theorem canonicalResidualSumSq_twoClusterDelta : canonicalResidualSumSq twoClust
   rw [canonicalResidualSumSq_def, Fin.sum_univ_two,
     norm_clusterBias_twoClusterDelta_zero, norm_clusterBias_twoClusterDelta_one]; norm_num
 
-/-! ### 2. Disproof 1: Stationary-Point Equation (Eq. (39), Line 686) -/
+/-! ### 2. Disproof 1: Stationary-Point Equation (Eq. (37), Lines 685--687) -/
 
 /-- Regularization weight $\omega = 16 \gamma_2(1)^2 (1 - \gamma_2(1))$ making $\alpha = 1$ an
 exact stationary point of `canonicalObj 2 4 ω`. -/
@@ -190,9 +190,9 @@ theorem deriv_canonicalObj_stationaryWeightWitness :
   rw [deriv_canonicalObj_eq_zero_iff (by norm_num),
     canonicalResidualSumSq_twoClusterDelta, stationaryWeightWitness_def]; ring
 
-/-- The unfactored equation printed in Appendix C, eq. (39) (line 686), which drops one factor of
-$\gamma$, fails at this exact stationary point. -/
-theorem eq39_lhs_stationaryWeightWitness_ne_zero :
+/-- The unfactored equation printed in Appendix C, eq. (37) (lines 685--687), which drops one
+factor of $\gamma$, fails at this exact stationary point. -/
+theorem eq37_lhs_stationaryWeightWitness_ne_zero :
     2 * gamma 2 1 * (((2 : ℝ) - 1) * gamma 2 1 - 1) * canonicalResidualSumSq twoClusterDelta +
       stationaryWeightWitness * (1 / (2 : ℝ)) ≠ 0 := by
   rw [canonicalResidualSumSq_twoClusterDelta, stationaryWeightWitness_def]
@@ -202,6 +202,12 @@ theorem eq39_lhs_stationaryWeightWitness_ne_zero :
       16 * (gamma 2 1) ^ 2 * (1 - gamma 2 1) * (1 / (2 : ℝ)) =
     -(8 * gamma 2 1 * (1 - gamma 2 1) ^ 2) := by ring
   rw [hfac]; exact neg_ne_zero.mpr (by positivity)
+
+/-- Compatibility alias for `eq37_lhs_stationaryWeightWitness_ne_zero` (Appendix C, eq. (37)). -/
+theorem eq39_lhs_stationaryWeightWitness_ne_zero :
+    2 * gamma 2 1 * (((2 : ℝ) - 1) * gamma 2 1 - 1) * canonicalResidualSumSq twoClusterDelta +
+      stationaryWeightWitness * (1 / (2 : ℝ)) ≠ 0 :=
+  eq37_lhs_stationaryWeightWitness_ne_zero
 
 /-! ### 3. Disproof 2: Unweighted Regularization Asymptotics (Line 693) -/
 
@@ -225,10 +231,10 @@ theorem not_spectralRegLoss_alphaChoice_isBigO_sq_log_sq {M : ℕ} [NeZero M] (�
       fun ω ↦ by rw [Real.rpow_one]; ring
   exact not_tendsto_spectralRegLoss_alphaChoice_zero (M := M) τ (hO.trans_tendsto hlog)
 
-/-! ### 4. Disproof 3: Relative Asymptotic Rate in Eq. (42) (Line 707) -/
+/-! ### 4. Disproof 3: Relative Asymptotic Rate in Eq. (39) (Lines 706--708) -/
 
 /-- For $M \ge 2$, $\gamma_M(\alpha(\omega)) / \omega^{1/2} - 1$ is not $O(\omega)$ as
-$\omega \to 0^+$ (refuting the $1 + O(\omega)$ relative error in eq. (42), line 707). -/
+$\omega \to 0^+$ (refuting the $1 + O(\omega)$ relative error in eq. (39), lines 706--708). -/
 theorem not_gamma_alphaChoice_div_sqrt_sub_one_isBigO_id {M : ℕ} (hM : 2 ≤ M) :
     ¬ (fun ω : ℝ ↦ gamma M (alphaChoice ω) / ω ^ (1 / 2 : ℝ) - 1) =O[𝓝[>] 0] id := by
   intro hO; obtain ⟨C, hC⟩ := hO.bound
@@ -255,7 +261,7 @@ theorem not_gamma_alphaChoice_div_sqrt_sub_one_isBigO_id {M : ℕ} (hM : 2 ≤ M
 
 /-- On `twoClusterUBar`/`twoClusterDelta`, the additive remainder
 $\|\bm{w}^0(\alpha(\omega)) - \bm{u}^0\| - \|\bm{b}^0\| \omega^{1/2}$ is not $o(\omega)$ as
-$\omega \to 0^+$ (refuting eq. (42), line 707). -/
+$\omega \to 0^+$ (refuting eq. (39), lines 706--708). -/
 theorem not_biFidelityPoint_sub_alphaChoice_isLittleO_id :
     ¬ (fun ω ↦
         ‖biFidelityPoint twoClusterUBar twoClusterUHigh le_rfl

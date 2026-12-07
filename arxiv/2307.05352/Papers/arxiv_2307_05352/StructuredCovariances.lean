@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Baur, Benedikt Fesl, Wolfgang
    Utschick, "Leveraging Variational Autoencoders for Parameterized MMSE Estimation",
-   arXiv:2307.05352 (v1), https://arxiv.org/abs/2307.05352, DOI:
+   arXiv:2307.05352 (v3), https://arxiv.org/abs/2307.05352, DOI:
    https://doi.org/10.1109/TSP.2024.3439097. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 # Structured DFT Covariances, MIMO Vectorization, and VAE Training Objectives
 
 Formalizes the circulant and block-circulant Kronecker-DFT covariance parameterizations from
-Sections III-B, IV, and IV-A of `arXiv:2307.05352v1`.
+Sections III-B, IV, and IV-A of `arXiv:2307.05352v3`.
 
 ## Main declarations
 

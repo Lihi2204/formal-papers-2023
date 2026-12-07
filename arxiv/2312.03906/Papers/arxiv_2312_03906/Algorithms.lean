@@ -15,6 +15,7 @@ public import Papers.arxiv_2312_03906.CorrelationDecay
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Papers.arxiv_2312_03906.SharpContraction
 
 /-!
 # Recursive Marginal Approximation Algorithm (`ApproxProb`)
@@ -35,8 +36,7 @@ work-counter upper bound.
 
 ## Source correspondence
 
-- `sections/algorithms.tex`: Algorithm 1 (`\label{algo:prob}`,
-  lines 14–45) and Lemma `\label{probability approximation}` (lines 53–75).
+- `sections/algorithms.tex`: Algorithm 1 (`ApproxProb`, lines 14–45) and Lemma 16 (lines 53–75).
 -/
 
 public section
@@ -929,25 +929,28 @@ private lemma marginalProb_eq_recursionMap_of_list {V : Type*} [Fintype V] [Deci
     rw [marginalProb_def]
     split_ifs <;> simp [h0]
 
-/-- **Lemma (Probability Approximation)** (`\label{probability approximation}`,
-`sections/algorithms.tex:53–75`): for `0 ≤ α ≤ 1/2`, feasible `β`, maximum degree `≤ Δ`, `v ∈ U`,
-and `β v = none`, the estimate returned by `approxProb` satisfies
-`|approxProb - marginalProb| ≤`
-`(corrDecayRatioFactor Δ (allowedUpper α N + 1) (alphaFloor α N + 1)) ^ k`. -/
-theorem approxProb_error_bound {V : Type*} [Fintype V] [DecidableEq V]
+/-- **Lemma (Probability Approximation from Explicit Gradient Bound)**
+(Lemma 16, `sections/algorithms.tex:53–75`):
+for `0 ≤ α ≤ 1/2`, feasible `β`, maximum degree `≤ Δ`, `v ∈ U`, `β v = none`, and a uniform
+gradient bound `‖∇ f_{n,b}(z)‖₁ ≤ c` across all subgraphs and feasible marginals,
+`|approxProb - marginalProb| ≤ c ^ k`. -/
+theorem approxProb_error_bound_of_gradBound {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (U : Finset V) (k : ℕ) (v : V)
     {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1 / 2) (nStar N Δ : ℕ) {β : V → Option ℕ}
     (hβ : IsFeasibleAssign G U (allowedUpper α N) N β) (hΔ : ∀ w, G.degree w ≤ Δ)
-    (hv : v ∈ U) (hvn : β v = none) :
+    (hv : v ∈ U) (hvn : β v = none)
+    {c : ℝ} (hc0 : 0 ≤ c)
+    (hgrad : ∀ {U' : Finset V} {b : ℕ} {β' : V → Option ℕ} {vs : List V}
+      {z : ∀ j : Fin vs.length, (Fin (j.1 + 1) → ℕ) → ℝ} {n : ℕ},
+      b ≤ allowedUpper α N →
+      IsFeasibleAssign G U' (allowedUpper α N) N β' →
+      vs.Nodup → (∀ u ∈ vs, β' u = none) → vs.length ≤ Δ →
+      IsFeasibleMarginalDist G U' α N β' vs z → IsPrefixAlphaInvariant α N z →
+      n ≤ min (allowedUpper α N) (N - b) →
+      gradL1Norm (allowedUpper α N) N b vs.length z n ≤ c) :
     |approxProb G U k v α nStar N β -
-        marginalProb G U (allowedUpper α N) N β v nStar| ≤
-      (corrDecayRatioFactor Δ (allowedUpper α N + 1) (alphaFloor α N + 1)) ^ k := by
+        marginalProb G U (allowedUpper α N) N β v nStar| ≤ c ^ k := by
   let M := allowedUpper α N
-  let A := alphaFloor α N
-  let c := corrDecayRatioFactor Δ (M + 1) (A + 1)
-  have hAM : A ≤ M := alphaFloor_le_allowedUpper hα1 N
-  have hc0 : 0 ≤ c :=
-    corrDecayRatioFactor_nonneg Δ (Nat.add_le_add_right hAM 1) (Nat.succ_pos A)
   induction k generalizing U v nStar β with
   | zero =>
     rw [pow_zero, abs_sub_le_iff]
@@ -978,17 +981,16 @@ theorem approxProb_error_bound {V : Type*} [Fintype V] [DecidableEq V]
         trueMarginals_isPrefixAlphaInvariant (G := G) (U.erase v) hα0 hα1 N β vs hnd hvsU hvsβ
       have hy_feas := approxProb_inner_isFeasibleMarginalDist G U k' v hα0 hα1 N β
       have hy_inv := approxProb_inner_isPrefixAlphaInvariant G U k' v hα0 hα1 N β
-      have hcontr := recursionMap_contraction hα0 hα1 hbM hβ_erase hnd hvsβ
-        hy_feas hy_inv hx_feas hx_inv nStar
+      have hd_le : vs.length ≤ Δ :=
+        (filter_neighbors_length_le G U β v).trans (hΔ v)
+      have hcontr := recursionMap_contraction_of_gradBound hα0 hα1 hbM hβ_erase
+        hy_feas hy_inv hx_feas hx_inv (n := nStar) hc0 fun hz hz_inv hn' ↦
+          hgrad hbM hβ_erase hnd hvsβ hd_le hz hz_inv hn'
       have happrox_eq :
           approxProb G U (k' + 1) v α nStar N β = recursionMap M N b vs.length y nStar :=
         approxProb_succ_of_feasible G k' v α nStar N hβ
       have hmarg_eq : marginalProb G U M N β v nStar = recursionMap M N b vs.length x nStar :=
         marginalProb_eq_recursionMap_of_list hMN hβ hv hvn hnM vs hnd hmem
-      have hd_le : vs.length ≤ Δ :=
-        (filter_neighbors_length_le G U β v).trans (hΔ v)
-      have hratio_le : corrDecayRatioFactor vs.length (M + 1) (A + 1) ≤ c :=
-        corrDecayRatioFactor_mono_degree hd_le (Nat.add_le_add_right hAM 1) (Nat.succ_pos A)
       have hsup_le : supNormDiff vs.length M y x ≤ c ^ k' := by
         rw [supNormDiff_def]
         split_ifs with hlen
@@ -1014,9 +1016,8 @@ theorem approxProb_error_bound {V : Type*} [Fintype V] [DecidableEq V]
         · exact pow_nonneg hc0 k'
       rw [happrox_eq, hmarg_eq]
       refine le_trans hcontr ?_
-      have h1 : corrDecayRatioFactor vs.length (M + 1) (A + 1) * supNormDiff vs.length M y x ≤
-          c * c ^ k' :=
-        mul_le_mul hratio_le hsup_le (supNormDiff_nonneg vs.length M y x) hc0
+      have h1 : c * supNormDiff vs.length M y x ≤ c * c ^ k' :=
+        mul_le_mul_of_nonneg_left hsup_le hc0
       simpa [pow_succ'] using h1
     · have hn_gt : M < nStar := Nat.lt_of_not_ge hnM
       have hnot_min : ¬ nStar ≤ min M (N - maxNeighborConstraint G U β v) := by
@@ -1030,6 +1031,56 @@ theorem approxProb_error_bound {V : Type*} [Fintype V] [DecidableEq V]
         marginalProb_eq_zero_of_gt v hv hn_gt
       rw [ha0, hm0, sub_self, abs_zero]
       exact pow_nonneg hc0 (k' + 1)
+
+/-- **Lemma 16 (Probability Approximation)** (`sections/algorithms.tex:53–75`):
+for `0 ≤ α ≤ 1/2`, feasible `β`, maximum degree `≤ Δ`, `v ∈ U`, and `β v = none`, the estimate
+`|approxProb - marginalProb| ≤`
+`(corrDecayRatioFactor Δ (allowedUpper α N + 1) (alphaFloor α N + 1)) ^ k`. -/
+theorem approxProb_error_bound {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (U : Finset V) (k : ℕ) (v : V)
+    {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1 / 2) (nStar N Δ : ℕ) {β : V → Option ℕ}
+    (hβ : IsFeasibleAssign G U (allowedUpper α N) N β) (hΔ : ∀ w, G.degree w ≤ Δ)
+    (hv : v ∈ U) (hvn : β v = none) :
+    |approxProb G U k v α nStar N β -
+        marginalProb G U (allowedUpper α N) N β v nStar| ≤
+      (corrDecayRatioFactor Δ (allowedUpper α N + 1) (alphaFloor α N + 1)) ^ k := by
+  let M := allowedUpper α N
+  let A := alphaFloor α N
+  have hAM : A ≤ M := alphaFloor_le_allowedUpper hα1 N
+  have hc0 : 0 ≤ corrDecayRatioFactor Δ (M + 1) (A + 1) :=
+    corrDecayRatioFactor_nonneg Δ (Nat.add_le_add_right hAM 1) (Nat.succ_pos A)
+  refine approxProb_error_bound_of_gradBound G U k v hα0 hα1 nStar N Δ hβ hΔ hv hvn hc0
+    fun {U' b β' vs z n} hb hβ' hnd hvsβ hd_le hz hz_inv hn ↦ ?_
+  have hgrad := gradL1Norm_le_corrDecayRatioFactor hα0 hα1 hb hβ' hnd hvsβ hz hz_inv
+    (hn.trans (min_le_left _ _))
+  have hmono := corrDecayRatioFactor_mono_degree hd_le
+    (Nat.add_le_add_right hAM 1) (Nat.succ_pos A)
+  exact le_trans hgrad hmono
+
+/-- **Uniform Probability Approximation for All `N ≥ 2`** (`sections/algorithms.tex:53–75`):
+for any `Δ` and `α ∈ (alphaThreshold Δ, 1 / 2]`, there exists a uniform constant `c ∈ [0, 1)`
+such that for every `N ≥ 2` and every graph of maximum degree `≤ Δ`,
+`|approxProb - marginalProb| ≤ c ^ k`. -/
+theorem approxProb_error_bound_uniform (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α)
+    (hα1 : α ≤ 1 / 2) :
+    ∃ c : ℝ, 0 ≤ c ∧ c < 1 ∧
+      ∀ {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+        (U : Finset V) (k : ℕ) (v : V) (nStar N : ℕ) {β : V → Option ℕ},
+        2 ≤ N →
+        IsFeasibleAssign G U (allowedUpper α N) N β → (∀ w, G.degree w ≤ Δ) →
+        v ∈ U → β v = none →
+        |approxProb G U k v α nStar N β -
+            marginalProb G U (allowedUpper α N) N β v nStar| ≤ c ^ k := by
+  have hα0 : 0 ≤ α := by
+    by_cases hΔ : Δ = 0
+    · subst hΔ; rw [alphaThreshold_zero] at hα; exact hα.le
+    · exact (lt_trans (alphaThreshold_pos (Nat.pos_of_ne_zero hΔ)) hα).le
+  obtain ⟨c, hc0, hc1, hc_grad⟩ := exists_uniform_gradL1Norm_lt Δ hα hα1
+  refine ⟨c, hc0, hc1, ?_⟩
+  intro V _ _ G _ U k v nStar N β hN2 hβ hΔ hv hvn
+  exact approxProb_error_bound_of_gradBound G U k v hα0 hα1 nStar N Δ hβ hΔ hv hvn hc0
+    fun hb hβ' hnd hvsβ hd_le hz hz_inv hn ↦
+      hc_grad hN2 hb hβ' hnd hvsβ hd_le hz hz_inv hn
 
 /-- **Work Complexity of Algorithm 1 (`ApproxProb`)** (`sections/algorithms.tex:74`):
 when `0 ≤ α` and every vertex of `G` has degree at most `Δ`, the work count of

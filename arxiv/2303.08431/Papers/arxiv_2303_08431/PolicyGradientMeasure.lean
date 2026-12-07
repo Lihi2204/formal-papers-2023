@@ -23,7 +23,7 @@ Defines the canonical joint product probability space `ZOSampleSpace` / `zoSampl
 Algorithm 1, proves mutual independence and marginal
 laws across outer iterations and inner batches, defines `radialRetract` for global measurability of
 localized gradients, and establishes deterministic one-step noisy policy-gradient contraction for
-Theorem 4.8 of `arXiv:2303.08431v1`.
+Theorem 4.8 of `arXiv:2303.08431v5`.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Theorem 4.8 of `arXiv:2303.08431v1`.
 ## Source correspondence
 
 * `arxiv.tex`, Section 3
-  and Section 4.2 (`\label{thm: conv of algo}`, lines 678--730), `arXiv:2303.08431v1`.
+  and Section 4.2 (`\label{thm: conv of algo}`, lines 678--730), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2305.01781v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Alexander Fominyh, *"A method for finding a solution to the nonsmooth
 differential inclusion of a special structure"* (`arXiv:2305.01781v1`, `2023-05-02`), carried out
 entirely inside `namespace Papers.arxiv_2305_01781` under standard Lean axioms (`propext`,

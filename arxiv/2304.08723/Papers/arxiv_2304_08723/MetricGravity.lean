@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stephen Ebert, Christian Ferko, Zhengdi
    Sun, "Root-$T \overline{T}$ Deformed Boundary Conditions in Holography", arXiv:2304.08723
-   (v1), https://arxiv.org/abs/2304.08723, DOI: https://doi.org/10.1103/PhysRevD.107.126022.
+   (v3), https://arxiv.org/abs/2304.08723, DOI: https://doi.org/10.1103/PhysRevD.107.126022.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.LinearAlgebra.QuadraticForm.Signature
 
 This module formalizes Section 4.1 (metric formalism, Ba\~nados geometries, root-$T\overline{T}$
 deformed boundary metric, horizon area, energy spectrum, and superluminal propagation) and
-Section 5 (Cardy entropy scaling) of Ebert, Ferko, and Sun (`arXiv:2304.08723v1`).
+Section 5 (Cardy entropy scaling) of Ebert, Ferko, and Sun (`arXiv:2304.08723v3`).
 
 ## Source correspondence
 - `arxiv_v3.tex`: equations (1325)--(1575) and (2016)--(2023).

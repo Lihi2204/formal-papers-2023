@@ -25,7 +25,7 @@ Formalization of the Schur–Cohn asymptotic convergence theorem on `explicitSch
 the uniform strict stability theorem on `explicitStableTriangle`, and the transient overshoot
 counterexample `(-1 / 50, -199 / 5000)` from Section 3.2 of J. S. C. Prentice, *"Stability
 analysis of an implicit and explicit numerical method for Volterra integro-differential
-equations with kernel $K(x, y(t), t)$"* (`arXiv:2306.12600v1`), under standard Lean axioms.
+equations with kernel $K(x, y(t), t)$"* (`arXiv:2306.12600v2`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yalin Rao, Vivekananda Roy, "Necessary and
    sufficient conditions for posterior propriety for generalized linear mixed models",
-   arXiv:2302.00665 (v1), https://arxiv.org/abs/2302.00665v1. Original paper copyright (c) 2023
+   arXiv:2302.00665 (v2), https://arxiv.org/abs/2302.00665v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Papers.arxiv_2302_00665.Sufficiency
 
 This module formalizes Section 3 and its Appendix proofs from Yalin Rao and
 Vivekananda Roy, *"Necessary and sufficient conditions for posterior propriety for generalized
-linear mixed models"* (`arXiv:2302.00665v1`), establishing necessary conditions for posterior
+linear mixed models"* (`arXiv:2302.00665v2`), establishing necessary conditions for posterior
 propriety under an improper uniform prior $\pi(\beta) \propto 1$ on fixed effects:
 
 1. **Binomial GLMMs (Section 3.1, Theorems 3 and 4)**:
@@ -59,7 +59,7 @@ propriety under an improper uniform prior $\pi(\beta) \propto 1$ on fixed effect
 
 ## Source correspondence
 
-Anchored to `glmmpropriety_final.tex` (`arXiv:2302.00665v1`):
+Anchored to `glmmpropriety_final.tex` (`arXiv:2302.00665v2`):
 - Section 3.1 (, lines 493–549) and Appendix (lines 1184–1290):
   `nece1_binomial`, `nece2_binomial`, `cor_nece1_binary`, `cor_nece2_binary`.
 - Section 3.2 (, lines 550–603) and Appendix (lines 1291–1319):

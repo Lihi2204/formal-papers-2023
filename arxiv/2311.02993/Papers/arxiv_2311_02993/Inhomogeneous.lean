@@ -52,17 +52,17 @@ symmetric parameter specialization, and a concrete genuinely inhomogeneous non-v
 ## Source correspondence
 
 - `main.tex` (arXiv:2311.02993):
-  - Section 5 (`\label{nsfeq2}`, Theorem 2): all declarations in this module.
+  - Section 5 (Eq. (16), Theorem 2): all declarations in this module.
   - Section 6: `inhomogExactSol_isSolution` for arbitrary finite `ι`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` regarding the $\Gamma(\gamma_j - \alpha)$ denominator
-and $L_j^{\gamma_j - \alpha - 1}$ exponent in `\label{streq4}`, and the implicit compatibility
+and $L_j^{\gamma_j - \alpha - 1}$ exponent in Eq. (21), and the implicit compatibility
 and amplitude-solvability hypotheses in Theorem 2.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -76,7 +76,7 @@ variable {ι : Type*}
 /-- Admissibility conditions for parameters of the inhomogeneous nonlinear stationary fractional
 star-graph problem: $1 < \alpha < 2$, and on every bond $j$, $m_j > 0$, $m_j \neq 1$,
 $0 < \gamma_j^* - \alpha < 1$, $L_j > 0$, and $\lambda_j > 0$. -/
-def IsAdmissibleInhomogParams (α : ℝ) (β m L lam : ι → ℝ) : Prop :=
+@[expose] def IsAdmissibleInhomogParams (α : ℝ) (β m L lam : ι → ℝ) : Prop :=
   1 < α ∧ α < 2 ∧ ∀ j : ι, 0 < m j ∧ m j ≠ 1 ∧ 0 < gammaStar α (β j) (m j) - α ∧
     gammaStar α (β j) (m j) - α < 1 ∧ 0 < L j ∧ 0 < lam j
 
@@ -92,7 +92,7 @@ theorem IsAdmissibleInhomogParams.toHomog {α : ℝ} {β m L lam : ι → ℝ}
 
 /-- Transcendental amplitude equation for the inhomogeneous bond profile:
 $\Gamma(\gamma - \alpha)(\lambda A^m + b) - \Gamma(\gamma) A = 0$. -/
-def SatisfiesAmplitudeEq (α β m lam b A : ℝ) : Prop :=
+@[expose] def SatisfiesAmplitudeEq (α β m lam b A : ℝ) : Prop :=
   Real.Gamma (gammaExp α β m - α) * (lam * A ^ m + b) -
     Real.Gamma (gammaExp α β m) * A = 0
 
@@ -271,7 +271,7 @@ theorem exists_pos_satisfiesAmplitudeEq_of_lt_one {α β m lam b : ℝ}
     linarith [hA_eq]
 
 /-- Inhomogeneous forcing exponent $\nu_j = \gamma_j^* = \frac{\beta_j + m_j \alpha}{1 - m_j}$. -/
-noncomputable def inhomogNu (α : ℝ) (β m : ι → ℝ) (j : ι) : ℝ :=
+@[expose] noncomputable def inhomogNu (α : ℝ) (β m : ι → ℝ) (j : ι) : ℝ :=
   gammaStar α (β j) (m j)
 
 lemma inhomogNu_def (α : ℝ) (β m : ι → ℝ) (j : ι) :
@@ -279,7 +279,7 @@ lemma inhomogNu_def (α : ℝ) (β m : ι → ℝ) (j : ι) :
 
 /-- Exact power-law bond profile $y_j(x) = A_j x^{\frac{\beta_j + \alpha}{1 - m_j}}$ for the
 inhomogeneous equation. -/
-noncomputable def inhomogExactSol (A : ι → ℝ) (α : ℝ) (β m : ι → ℝ) (j : ι) (x : ℝ) : ℝ :=
+@[expose] noncomputable def inhomogExactSol (A : ι → ℝ) (α : ℝ) (β m : ι → ℝ) (j : ι) (x : ℝ) : ℝ :=
   A j * x ^ (gammaExp α (β j) (m j) - 1)
 
 lemma inhomogExactSol_def (A : ι → ℝ) (α : ℝ) (β m : ι → ℝ) (j : ι) (x : ℝ) :
@@ -297,7 +297,7 @@ theorem inhomogExactSol_pos {A : ι → ℝ} (hA : ∀ j, 0 < A j) (α : ℝ) (�
 /-- Weight-continuity compatibility condition for the inhomogeneous exact solution:
 $\lambda_j^{\frac{1}{m_j - 1}} A_j L_j^{\gamma_j - 1} =
 \lambda_k^{\frac{1}{m_k - 1}} A_k L_k^{\gamma_k - 1}$ for all $j, k$. -/
-def InhomogWeightCompat (α : ℝ) (β m L lam A : ι → ℝ) : Prop :=
+@[expose] def InhomogWeightCompat (α : ℝ) (β m L lam A : ι → ℝ) : Prop :=
   ∀ j k : ι,
     (lam j) ^ (1 / (m j - 1)) * A j * (L j) ^ (gammaExp α (β j) (m j) - 1) =
       (lam k) ^ (1 / (m k - 1)) * A k * (L k) ^ (gammaExp α (β k) (m k) - 1)
@@ -311,7 +311,7 @@ def InhomogWeightCompat (α : ℝ) (β m L lam A : ι → ℝ) : Prop :=
 /-- Repaired generalized Kirchhoff compatibility condition for the inhomogeneous exact solution
 (using the true derivative order $\alpha - 1$ factor $\frac{\Gamma(\gamma_j)}{\Gamma(\gamma_j -
 \alpha + 1)} L_j^{\gamma_j - \alpha}$). -/
-def InhomogKirchhoffCompat [Fintype ι] [DecidableEq ι] (j₀ : ι)
+@[expose] def InhomogKirchhoffCompat [Fintype ι] [DecidableEq ι] (j₀ : ι)
     (α : ℝ) (β m L lam A : ι → ℝ) : Prop :=
   (lam j₀) ^ (m j₀ / (m j₀ - 1)) * A j₀ *
       (Real.Gamma (gammaExp α (β j₀) (m j₀)) /
@@ -339,7 +339,7 @@ def InhomogKirchhoffCompat [Fintype ι] [DecidableEq ι] (j₀ : ι)
 /-- Solution predicate for the inhomogeneous nonlinear fractional star-graph BVP on `ι` with
 incoming bond `j₀`, including interior Riemann–Liouville integrability, $C^2$ regularity of
 $I_{0,x}^{2 - \alpha} y_j$, and real-power domain positivity $y_j(x) > 0$ on $(0, L_j)$. -/
-def IsInhomogeneousStarSolution [Fintype ι] [DecidableEq ι] (j₀ : ι)
+@[expose] def IsInhomogeneousStarSolution [Fintype ι] [DecidableEq ι] (j₀ : ι)
     (α : ℝ) (β m L lam b nu : ι → ℝ) (y : ι → ℝ → ℝ) : Prop :=
   (∀ j : ι, MemWeightedContinuousOn (gammaStar α (β j) (m j) - α) 0 (L j) (y j)) ∧
   (∀ j : ι, ∀ x ∈ Ioo 0 (L j),
@@ -381,7 +381,7 @@ theorem IsInhomogeneousStarSolution.hasGeneralizedKirchhoffFlux [Fintype ι] [De
   h.2.2.2.1
 
 /-- Three-bond specialization (`Fin 3`, incoming bond `0`) of `IsInhomogeneousStarSolution`. -/
-def IsInhomogeneousStarSolutionThree
+@[expose] def IsInhomogeneousStarSolutionThree
     (α : ℝ) (β m L lam b nu : Fin 3 → ℝ) (y : Fin 3 → ℝ → ℝ) : Prop :=
   (∀ j : Fin 3, MemWeightedContinuousOn (gammaStar α (β j) (m j) - α) 0 (L j) (y j)) ∧
   (∀ j : Fin 3, ∀ x ∈ Ioo 0 (L j),

@@ -1,12 +1,14 @@
 # How to Measure Statistical Evidence and Its Strength: Bayes Factors or Relative Belief Ratios?
 
-Lean 4 formalization of Luai Al-Labadi, Ayman Alzaatreh, and Michael Evans, *How to Measure Statistical Evidence and Its Strength: Bayes Factors or Relative Belief Ratios?* (`arXiv:2301.08994v1`, version `arXiv:2301.08994v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Luai Al-Labadi, Ayman Alzaatreh, and Michael Evans, *How to Measure Statistical Evidence and Its Strength: Bayes Factors or Relative Belief Ratios?* (`arXiv:2301.08994v2`, version `arXiv:2301.08994v2`).
 
 All declarations are housed inside `namespace Papers.arxiv_2301_08994` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-During formalization of Luai Al-Labadi, Ayman Alzaatreh, and Michael Evans, *How to Measure Statistical Evidence and Its Strength: Bayes Factors or Relative Belief Ratios?* (`arXiv:2301.08994v1`, `main.tex`), four localized algebraic or inequality discrepancies were identified in intermediate or secondary displayed formulas. Each discrepancy has a verified Lean 4 counterexample satisfying all standing hypotheses of the paper together with a sharp amended theorem, while all qualitative conclusions of the paper remain intact.
+During formalization of Luai Al-Labadi, Ayman Alzaatreh, and Michael Evans, *How to Measure Statistical Evidence and Its Strength: Bayes Factors or Relative Belief Ratios?* (`arXiv:2301.08994v2`, `main.tex`), four localized algebraic or inequality discrepancies were identified in intermediate or secondary displayed formulas. Each discrepancy has a verified Lean 4 counterexample satisfying all standing hypotheses of the paper together with a sharp amended theorem, while all qualitative conclusions of the paper remain intact.
 
 ### 1. Linear Contamination Bayes Factor Expectation (`Corollary 1`, lines 729–743)
 
@@ -56,7 +58,7 @@ During formalization of Luai Al-Labadi, Ayman Alzaatreh, and Michael Evans, *How
 - **Title**: *How to Measure Statistical Evidence and Its Strength: Bayes Factors or Relative Belief Ratios?*
 - **Author(s)**: Luai Al-Labadi, Ayman Alzaatreh, Michael Evans
 - **Copyright**: Copyright © 2023 Luai Al-Labadi, Ayman Alzaatreh, Michael Evans (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.08994 (`arXiv:2301.08994v1`); arXiv math.ST (2023)
+- **Source**: https://arxiv.org/abs/2301.08994 (`arXiv:2301.08994v2`); arXiv math.ST (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -76,5 +78,5 @@ During formalization of Luai Al-Labadi, Ayman Alzaatreh, and Michael Evans, *How
 
 ## Mathematical Scope & Verification Notes
 
-- Every mathematical proposition, corollary, example, and structural identity in `main.tex` (`arXiv:2301.08994v1`) is formalized on Mathlib, TauCeti, and PaperLib measure-theoretic, probability-kernel, differential, and statistical carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- Every mathematical proposition, corollary, example, and structural identity in `main.tex` (`arXiv:2301.08994v2`) is formalized on Mathlib, TauCeti, and PaperLib measure-theoretic, probability-kernel, differential, and statistical carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Four localized algebraic or inequality discrepancies in the compiled source text (`Corollary 1`, `Proposition 9` / `Corollary 2`, the intermediate Student-$t$ ratio in `Section 2.6`, and the second lower bound in `Proposition 12`) are accompanied by explicit counterexample theorems on finite or Euclidean models and sharp amended theorems; see `## Formalization Notes` for full details.

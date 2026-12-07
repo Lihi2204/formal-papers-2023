@@ -907,59 +907,134 @@ theorem isPrimalOptimal_iff_exists_isDhglKKT {S : SymMatrix p} {D : Finset (Fin 
 theorem exists_isDhglKKT_of_hasDualSlaterCQ {S : SymMatrix p} {D : Finset (Fin p)}
     {lam₁ lam₂ lam₃ lam₄ lam₅ : ℝ}
     (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 ≤ lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅)
-    (h₂₃ : 0 < lam₂ + lam₃) (h₄₅ : 0 < lam₄ + lam₅)
     (hslater : HasDualSlaterCQ S D lam₁ lam₂ lam₃ lam₄ lam₅) :
     ∃ (Θ Z : SymMatrix p) (V : Matrix (Fin p) (Fin p) ℝ) (Y Ω : SymMatrix p),
       IsDhglKKT S D lam₁ lam₂ lam₃ lam₄ lam₅ Θ Z V Y Ω := by
+  classical
   obtain ⟨YBar, ΩBar, ΘBar, hYBar_C, hΩBar_eq, hΩBar_pd, hΘBar_coe, hdhgl_eq⟩ :=
     exists_dualBar_and_dhglPenalty_eq h₁ h₂ h₃ h₄ h₅ hslater
-  let c : ℝ := min (lam₂ + lam₃) (lam₄ + lam₅); have hc : 0 < c := lt_min h₂₃ h₄₅
+  let good : Finset (Fin p) := Finset.univ.filter fun j ↦
+    0 < hubWeight1 D lam₂ lam₄ j + hubWeight2 D lam₃ lam₅ j
+  let c : ℝ := if h : good.Nonempty then
+    good.inf' h (fun j ↦ hubWeight1 D lam₂ lam₄ j + hubWeight2 D lam₃ lam₅ j) else 1
+  have hc : 0 < c := by
+    dsimp only [c]; split_ifs with h
+    · exact (Finset.lt_inf'_iff h).mpr fun j hj ↦ (Finset.mem_filter.mp hj).2
+    · exact zero_lt_one
   let B : ℝ := glPenalty lam₁ ΘBar; have hB : 0 ≤ B := glPenalty_nonneg h₁ ΘBar
+  let R : ℝ := (p : ℝ) * (‖ΘBar‖ + B / c); have hR : 0 ≤ R := by positivity
   let g : Matrix (Fin p) (Fin p) ℝ → ℝ := fun V ↦
     glPenalty lam₁ (ΘBar - symSumCLM p V) + hubGroupPenalty D lam₂ lam₃ lam₄ lam₅ V
   have hg_cont : Continuous g :=
     ((continuous_glPenalty lam₁).comp (continuous_const.sub (symSumCLM p).continuous)).add
       (continuous_hubGroupPenalty D lam₂ lam₃ lam₄ lam₅)
   obtain ⟨VBar, _, hVBar_min⟩ :=
-    (isCompact_closedBall (0 : Matrix (Fin p) (Fin p) ℝ) (B / c)).exists_isMinOn
-      ⟨0, Metric.mem_closedBall_self (div_nonneg hB hc.le)⟩ hg_cont.continuousOn
+    (isCompact_closedBall (0 : Matrix (Fin p) (Fin p) ℝ) R).exists_isMinOn
+      ⟨0, Metric.mem_closedBall_self hR⟩ hg_cont.continuousOn
   let ZBar : SymMatrix p := ΘBar - symSumCLM p VBar
   have hg_le_all (Z : SymMatrix p) (V : Matrix (Fin p) (Fin p) ℝ) (hZV : ΘBar = Z + symSumCLM p V) :
       g VBar ≤ glPenalty lam₁ Z + hubGroupPenalty D lam₂ lam₃ lam₄ lam₅ V := by
     by_cases hle : glPenalty lam₁ Z + hubGroupPenalty D lam₂ lam₃ lam₄ lam₅ V ≤ B
-    · let V' : Matrix (Fin p) (Fin p) ℝ := offDiagMatrix V
-      have hoffZ : offDiagMatrix (((ΘBar - symSumCLM p V' : SymMatrix p) :
-          Matrix (Fin p) (Fin p) ℝ)) = offDiagMatrix (Z : Matrix (Fin p) (Fin p) ℝ) := by
-        rw [show ΘBar - symSumCLM p V' = Z + symSumCLM p (V - V') by rw [hZV, map_sub]; abel]
-        ext i j; by_cases hij : i = j <;> simp [V', hij]
-      have hgV' : g V' = glPenalty lam₁ Z + hubGroupPenalty D lam₂ lam₃ lam₄ lam₅ V :=
-        congrArg₂ (· + ·) (by rw [glPenalty_def, glPenalty_def, hoffZ])
-          (by simp [hubGroupPenalty_def, psiPenalty_def, phiPenalty_def, V'])
-      have hV'_norm : ‖V'‖ ≤ B / c := by
+    · let V' : Matrix (Fin p) (Fin p) ℝ := Matrix.of fun i j ↦
+        if i = j then 0 else if j ∈ good then V i j
+        else if i ∈ good then (ΘBar : Matrix (Fin p) (Fin p) ℝ) i j - V j i
+        else (1 / 2 : ℝ) * (ΘBar : Matrix (Fin p) (Fin p) ℝ) i j
+      have hw1_nn (j : Fin p) : 0 ≤ hubWeight1 D lam₂ lam₄ j := hubWeight1_nonneg h₂ h₄ j
+      have hw2_nn (j : Fin p) : 0 ≤ hubWeight2 D lam₃ lam₅ j := hubWeight2_nonneg h₃ h₅ j
+      have hhub_eq : hubGroupPenalty D lam₂ lam₃ lam₄ lam₅ V' =
+          hubGroupPenalty D lam₂ lam₃ lam₄ lam₅ V := by
+        rw [hubGroupPenalty_def, hubGroupPenalty_def, psiPenalty_def, psiPenalty_def,
+          phiPenalty_def, phiPenalty_def]
+        refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun j _ ↦ ?_)
+          (Finset.sum_congr rfl fun j _ ↦ ?_)
+        · by_cases hj : j ∈ good
+          · rw [show offDiagColCLM j V' = offDiagColCLM j V by
+              ext i; by_cases hij : i = j <;> simp [V', hij, hj]]
+          · have hsum0 : hubWeight1 D lam₂ lam₄ j + hubWeight2 D lam₃ lam₅ j ≤ 0 := by
+              simpa [good] using hj
+            rw [show hubWeight1 D lam₂ lam₄ j = 0 by linarith [hw1_nn j, hw2_nn j]]; simp
+        · by_cases hj : j ∈ good
+          · rw [show offDiagColCLM j V' = offDiagColCLM j V by
+              ext i; by_cases hij : i = j <;> simp [V', hij, hj]]
+          · have hsum0 : hubWeight1 D lam₂ lam₄ j + hubWeight2 D lam₃ lam₅ j ≤ 0 := by
+              simpa [good] using hj
+            rw [show hubWeight2 D lam₃ lam₅ j = 0 by linarith [hw1_nn j, hw2_nn j]]; simp
+      have hgl_le : glPenalty lam₁ (ΘBar - symSumCLM p V') ≤ glPenalty lam₁ Z := by
+        rw [glPenalty_def, glPenalty_def, Matrix.entryL1Norm_def, Matrix.entryL1Norm_def]
+        refine mul_le_mul_of_nonneg_left
+          (Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_) h₁
+        by_cases hij : i = j
+        · simp [hij]
+        · simp only [offDiagMatrix_apply, hij, ↓reduceIte, Submodule.coe_sub, coe_symSumCLM_apply,
+            Matrix.sub_apply, Matrix.add_apply, Matrix.transpose_apply]
+          by_cases hj : j ∈ good <;> by_cases hi : i ∈ good
+          · have hZij : (Z : Matrix (Fin p) (Fin p) ℝ) i j =
+                (ΘBar : Matrix (Fin p) (Fin p) ℝ) i j - (V i j + V j i) := by
+              have h := congrFun (congrFun (congrArg Subtype.val hZV) i) j
+              simp only [Submodule.coe_add, coe_symSumCLM_apply, Matrix.add_apply,
+                Matrix.transpose_apply] at h; linarith
+            simp [V', hij, Ne.symm hij, hj, hi, hZij]
+          · simp [V', hij, Ne.symm hij, hj, hi, selfAdjoint.coe_apply_comm ΘBar i j]
+          · simp [V', hij, Ne.symm hij, hj, hi]
+          · have h0 : (ΘBar : Matrix (Fin p) (Fin p) ℝ) i j -
+                ((1 / 2 : ℝ) * (ΘBar : Matrix (Fin p) (Fin p) ℝ) i j +
+                  (1 / 2 : ℝ) * (ΘBar : Matrix (Fin p) (Fin p) ℝ) j i) = 0 := by
+              rw [selfAdjoint.coe_apply_comm ΘBar i j]; ring
+            simp only [V', Matrix.of_apply, hij, Ne.symm hij, hj, hi, ↓reduceIte]
+            rw [h0, abs_zero]; exact abs_nonneg _
+      have hV_good {i j : Fin p} (hij : i ≠ j) (hj : j ∈ good) : |V i j| ≤ B / c := by
         rw [le_div_iff₀ hc]
-        have hsum_col : ‖V'‖ ≤ ∑ j : Fin p, ‖offDiagColCLM j V‖ := by
-          simpa [V', offDiagMatrix_idem] using norm_offDiagMatrix_le_sum_col (offDiagMatrix V)
-        have hc_hub : c * (∑ j : Fin p, ‖offDiagColCLM j V‖) ≤
+        have hc_le : c ≤ hubWeight1 D lam₂ lam₄ j + hubWeight2 D lam₃ lam₅ j := by
+          dsimp only [c]; rw [dite_eq_left ⟨j, hj⟩]; exact Finset.inf'_le _ hj
+        have hcol_le : |V i j| ≤ ‖offDiagColCLM j V‖ := by
+          simpa [offDiagColCLM_apply, hij, Real.norm_eq_abs] using
+            PiLp.norm_apply_le (offDiagColCLM j V) i
+        have hterm_le : hubWeight1 D lam₂ lam₄ j * (∑ k : Fin p, |offDiagColCLM j V k|) +
+            hubWeight2 D lam₃ lam₅ j * ‖offDiagColCLM j V‖ ≤
             hubGroupPenalty D lam₂ lam₃ lam₄ lam₅ V := by
-          rw [Finset.mul_sum, hubGroupPenalty_def, psiPenalty_def, phiPenalty_def,
-            ← Finset.sum_add_distrib]
-          refine Finset.sum_le_sum fun j _ ↦ ?_
-          have hc_j : c ≤ hubWeight1 D lam₂ lam₄ j + hubWeight2 D lam₃ lam₅ j := by
-            simp only [hubWeight1_apply, hubWeight2_apply, c]
-            split_ifs <;> [exact min_le_right _ _; exact min_le_left _ _]
-          calc c * ‖offDiagColCLM j V‖
-              ≤ (hubWeight1 D lam₂ lam₄ j + hubWeight2 D lam₃ lam₅ j) * ‖offDiagColCLM j V‖ :=
-                mul_le_mul_of_nonneg_right hc_j (norm_nonneg _)
-            _ ≤ hubWeight1 D lam₂ lam₄ j * (∑ i : Fin p, |offDiagColCLM j V i|) +
-                  hubWeight2 D lam₃ lam₅ j * ‖offDiagColCLM j V‖ := by
-                rw [add_mul]; exact add_le_add
-                  (mul_le_mul_of_nonneg_left (norm_euclidean_le_l1 _) (hubWeight1_nonneg h₂ h₄ j))
-                  le_rfl
-        linarith [mul_le_mul_of_nonneg_left hsum_col hc.le, glPenalty_nonneg h₁ Z]
-      exact (hVBar_min (by simpa [Metric.mem_closedBall, dist_zero_right] using hV'_norm)).trans_eq
-        hgV'
+          rw [hubGroupPenalty_def, psiPenalty_def, phiPenalty_def]
+          exact add_le_add (Finset.single_le_sum (f := fun k ↦ hubWeight1 D lam₂ lam₄ k *
+              ∑ r : Fin p, |offDiagColCLM k V r|)
+              (fun k _ ↦ mul_nonneg (hw1_nn k) (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))
+              (Finset.mem_univ j))
+            (Finset.single_le_sum (f := fun k ↦ hubWeight2 D lam₃ lam₅ k * ‖offDiagColCLM k V‖)
+              (fun k _ ↦ mul_nonneg (hw2_nn k) (norm_nonneg _)) (Finset.mem_univ j))
+        have h1' : (hubWeight1 D lam₂ lam₄ j + hubWeight2 D lam₃ lam₅ j) * ‖offDiagColCLM j V‖ ≤
+            hubGroupPenalty D lam₂ lam₃ lam₄ lam₅ V := by
+          rw [add_mul]
+          exact (add_le_add (mul_le_mul_of_nonneg_left (norm_euclidean_le_l1 _) (hw1_nn j))
+            le_rfl).trans hterm_le
+        calc |V i j| * c = c * |V i j| := mul_comm _ _
+          _ ≤ (hubWeight1 D lam₂ lam₄ j + hubWeight2 D lam₃ lam₅ j) * ‖offDiagColCLM j V‖ :=
+              mul_le_mul hc_le hcol_le (abs_nonneg _) (add_nonneg (hw1_nn j) (hw2_nn j))
+          _ ≤ hubGroupPenalty D lam₂ lam₃ lam₄ lam₅ V := h1'
+          _ ≤ B := by linarith [glPenalty_nonneg h₁ Z]
+      have hV'_norm : ‖V'‖ ≤ R := by
+        refine (sq_le_sq₀ (norm_nonneg _) hR).mp ?_
+        rw [← real_inner_self_eq_norm_sq, inner_matrix_apply, ← show
+          (∑ _i : Fin p, ∑ _j : Fin p, (‖ΘBar‖ + B / c) ^ 2) = R ^ 2 by
+            dsimp only [R]; simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+              nsmul_eq_mul]; ring]
+        refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_; rw [← sq]
+        have hent : |V' i j| ≤ ‖ΘBar‖ + B / c := by
+          change |if i = j then 0 else if j ∈ good then V i j else
+            if i ∈ good then (ΘBar : Matrix (Fin p) (Fin p) ℝ) i j - V j i
+            else (1 / 2 : ℝ) * (ΘBar : Matrix (Fin p) (Fin p) ℝ) i j| ≤ ‖ΘBar‖ + B / c
+          split_ifs with hij hj hi
+          · rw [abs_zero]; positivity
+          · exact (hV_good hij hj).trans (by linarith [norm_nonneg ΘBar])
+          · have hθ := abs_entry_le_norm (ΘBar : Matrix (Fin p) (Fin p) ℝ) i j
+            rw [norm_coe_symMatrix] at hθ
+            exact (abs_sub _ _).trans (add_le_add hθ (hV_good (Ne.symm hij) hi))
+          · rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+            have hθ := abs_entry_le_norm (ΘBar : Matrix (Fin p) (Fin p) ℝ) i j
+            rw [norm_coe_symMatrix] at hθ
+            linarith [div_nonneg hB hc.le, abs_nonneg ((ΘBar : Matrix (Fin p) (Fin p) ℝ) i j)]
+        exact sq_le_sq.mpr (by rw [abs_of_nonneg (by positivity : 0 ≤ ‖ΘBar‖ + B / c)]; exact hent)
+      exact (hVBar_min (by simpa [Metric.mem_closedBall, dist_zero_right] using hV'_norm)).trans
+        (by dsimp only [g]; linarith)
     · push Not at hle
-      exact (hVBar_min (Metric.mem_closedBall_self (div_nonneg hB hc.le))).trans
+      exact (hVBar_min (Metric.mem_closedBall_self hR)).trans
         (by simpa [g, B] using hle.le)
   have hg_eq : g VBar = ⟪ΘBar, YBar⟫_ℝ := by
     rw [← hdhgl_eq]; refine le_antisymm ?_

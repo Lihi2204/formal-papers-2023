@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joonhun Lee, Myeongho Jeon, Myungjoo Kang,
-   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v1),
+   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v3),
    https://arxiv.org/abs/2305.15196. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module proves the unit-interval layer-cake risk contraction inequality and 
 multi-source domain generalization target risk bounds (both the sharpened `(1 / 2)`-weighted form
 and the unit-weighted form, together with optimal simplex-weight attainment) from Section 2 of
 Joonhun Lee, Myeongho Jeon, Myungjoo Kang, and Kyunghyun Park, *Feature-aligned N-BEATS with
-Sinkhorn divergence* (`arXiv:2305.15196v1`).
+Sinkhorn divergence* (`arXiv:2305.15196v3`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Sinkhorn divergence* (`arXiv:2305.15196v1`).
 
 ## Source correspondence
 
-From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
+From `iclr2024_final.tex` (`arXiv:2305.15196v3`):
 * Proposition 2.1 (lines 154–161): `abs_domainRisk_sub_le_half_tildeHDivergence`,
   `domain_generalization_risk_bound`, `domain_generalization_risk_bound_unit`,
   `domain_generalization_risk_bound_joint`, `exists_argmin_domain_generalization_risk_bound`,

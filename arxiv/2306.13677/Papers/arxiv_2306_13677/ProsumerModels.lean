@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Lang Tong, "Dynamic Net
-   Metering for Energy Communities", arXiv:2306.13677 (v1), https://arxiv.org/abs/2306.13677v1,
+   Metering for Energy Communities", arXiv:2306.13677 (v3), https://arxiv.org/abs/2306.13677v3,
    DOI: https://doi.org/10.1109/TEMPR.2024.3354162. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 This module formalizes Section VI (`num_v1.tex` lines 4–9) and Appendix B
 (`AppendixGeneralization.tex` lines 1–6) of Ahmed S. Alahmed and Lang Tong, *Dynamic Net Metering
-for Energy Communities* (`arXiv:2306.13677v1`), under standard Lean axioms:
+for Energy Communities* (`arXiv:2306.13677v3`), under standard Lean axioms:
 
 1. **Section VI Piecewise Quadratic Household Utility (`num_v1.tex`)**:
    `piecewiseQuadUtility`, `piecewiseQuadMarginal`, global derivative
@@ -70,7 +70,7 @@ for Energy Communities* (`arXiv:2306.13677v1`), under standard Lean axioms:
 
 ## Formalization Notes
 
-* `num_v1.tex` line 6 (`arXiv:2306.13677v1`): inside `\label{eq:UtilityForm}`, the first branch
+* `num_v1.tex` line 6 (`arXiv:2306.13677v3`): inside `\label{eq:UtilityForm}`, the first branch
   writes `\alpha_{ik}/\beta_{ik}` instead of `\alpha_{itk}/\beta_{itk}` (whereas line 7 writes
   `\alpha_{itk}/\beta_{itk}`). `piecewiseQuadUtility` parameterizes each `(i, t, k)` term cleanly
   by `(\alpha, \beta)`.

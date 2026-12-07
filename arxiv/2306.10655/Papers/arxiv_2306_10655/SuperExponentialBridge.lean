@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 N. S. Witte, "An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
-its Probabilistic Origins", arXiv:2306.10655v4, https://arxiv.org/abs/2306.10655. Original
+its Probabilistic Origins", arXiv:2306.10655v2, https://arxiv.org/abs/2306.10655. Original
 paper copyright (c) 2023 N. S. Witte, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,13 +22,13 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import TauCeti.MeasureTheory.Integral.RpowLaplace
 
 /-!
-# Generating-Function Bridge, Discrete Gronwall, and `tCoeff` Growth Bounds (`arXiv:2306.10655v4`)
+# Generating-Function Bridge, Discrete Gronwall, and `tCoeff` Growth Bounds (`arXiv:2306.10655v2`)
 
 Formalization of the generating-function bridge between Sections 2–3 (`tCoeff`, `fCoeff`,
 `ppeSeries`, `logDerivX`), the discrete Gronwall-Bellman inequalities, and the two-sided
 Gamma-comparison and root-growth bounds for `tCoeff` from N. S. Witte, *An Infinite Product of the
 Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Origins*
-(`2f1_products_v-4.tex`, `arXiv:2306.10655v4`, lines 630–1046 and
+(`2f1_products_v-4.tex`, `arXiv:2306.10655v2`, lines 630–1046 and
 1272–1313).
 
 ## Main declarations
@@ -51,7 +51,7 @@ Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Orig
 
 ## Source correspondence
 
-Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v4`):
+Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v2`):
 - `\label{AGF<-tGF}`, `\label{f1<-t}`--`\label{f6<-t}`,
   `\label{fCoeff<-dCoeff}`: `tPowerSeries_inv_eq_ppeSeries_fCoeff`,
   `neg_natCast_mul_tCoeff_eq_sum_dCoeff`, `dCoeff_recur`,

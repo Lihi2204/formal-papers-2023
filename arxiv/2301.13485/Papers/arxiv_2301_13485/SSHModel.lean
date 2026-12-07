@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ayan Banerjee, Rimika Jaiswal, Madhusudan
    Manjunath, Awadhesh Narayan, "A Tropical Geometric Approach To Exceptional Points",
-   arXiv:2301.13485 (v1), https://arxiv.org/abs/2301.13485v1, DOI:
+   arXiv:2301.13485 (v3), https://arxiv.org/abs/2301.13485v3, DOI:
    https://doi.org/10.1073/pnas.2302572120. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 # Tropical Analysis of the Non-Hermitian Su-Schrieffer-Heeger Model
 
 This module formalizes the non-Hermitian Su-Schrieffer-Heeger (SSH) chain analysis of
-`arXiv:2301.13485v1` under standard Lean axioms, together with counterexamples to Eq. (9)'s
+`arXiv:2301.13485v3` under standard Lean axioms, together with counterexamples to Eq. (10)'s
 odd-`N` unguarded linear-term omission (`N = 3`) and reciprocal-intercell specialization at
 `t₁ = γ` (`N = 5`), plus the unidirectional non-reciprocal chain theorem: open and
 corner-perturbed SSH Hamiltonians, `ε`-linear characteristic polynomial expansion, parity,
@@ -31,10 +31,10 @@ and 1D right-edge NHSE kernel.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2301.13485v1`):
-  * Lines 169–173 (Fig. 3) and 200–224 (Eqs. (6)–(7)): `sshOpenMatrix`, `sshHamiltonian`,
+* `main.tex` (`arXiv:2301.13485v3`):
+  * Lines 169–173 (Fig. 3) and 200–224 (Eqs. (7)–(8)): `sshOpenMatrix`, `sshHamiltonian`,
     `nonReciprocalSSHOpenMatrix`, `nonReciprocalSSHHamiltonian`.
-  * Lines 226–242 (Eqs. (8)–(9), Fig. 3b, 3d): `charpoly_sshHamiltonian`,
+  * Lines 226–242 (Eqs. (9)–(10), Fig. 3b, 3d): `charpoly_sshHamiltonian`,
     `charpoly_sshOpenMatrix_parity`, `charpoly_sshOpenMatrix_even_odd`,
     `charpoly_sshOpenMatrix_t2_zero`, `addVal_puiseuxCharpoly_ssh_coeff_zero_even`,
     `addVal_puiseuxCharpoly_ssh_coeff_zero_odd`, `puiseuxTropicalEval_sshHamiltonian_even`,
@@ -48,11 +48,11 @@ and 1D right-edge NHSE kernel.
 
 ## Formalization Notes
 
-* `main.tex` (`arXiv:2301.13485v1`), line 171 (Fig. 3c, 3e) and
-  lines 228–245 (Eqs. (8)–(9)): (1) Eq. (9) writes the odd-`N` (`N = 2k + 1`) tropicalization as
+* `main.tex` (`arXiv:2301.13485v3`), line 171 (Fig. 3c, 3e) and
+  lines 228–245 (Eqs. (9)–(10)): (1) Eq. (10) writes the odd-`N` (`N = 2k + 1`) tropicalization as
   `min{1, ω, ..., Nω}` without requiring non-vanishing open-chain linear coefficient
   `coeff 1 ≠ 0`; at `N = 3, t₁ = 1, t₂ = 1, γ = √2`, `coeff 1 = 0` yields `min 1 (3ω)` and EP-3
-  (`sshHamiltonian_three_missing_linear_term_counterexample`). (2) For Eq. (7) with reciprocal
+  (`sshHamiltonian_three_missing_linear_term_counterexample`). (2) For Eq. (8) with reciprocal
   inter-cell hopping `t₂ ≠ 0` (`γ₂ = 0`), setting `t₁ = γ` leaves `(N - 1) / 2` decoupled `2 × 2`
   blocks of eigenvalues `± t₂` (`sshHamiltonian 5 1 1 1` has `charpoly = X^5 - 2 X^3 + X - 4 ε`,
   nonzero `λ³` and `λ¹` terms, no tropical root at `1 / 5`, and EP order `1`; see

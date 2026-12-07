@@ -42,7 +42,7 @@ Littlewood–Offord problem* (`arXiv:2304.02268`).
 
 Corresponds to `main.tex` (`arXiv:2304.02268`):
 * Section 1 (`main.tex:599`): `diracSpectralMeasure`.
-* Section 3 (`main.tex:1123-1175`, labels `1155u`, `667`, `667oo`, `4bbn`, `4bb`):
+* Section 3 (`main.tex:1123-1175`, equations `(50)`–`(55)`):
   `rankOneMatrix`, `weightGramMatrix`, `tDotA`, `distToIntLattice`, `lcdCondition`,
   `essentialLCD`.
 

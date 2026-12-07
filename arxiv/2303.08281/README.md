@@ -1,5 +1,7 @@
 # A Bisection Method to Solve the Elvis Problem with Convex Bounded Velocity Sets (`arXiv:2303.08281`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the generalized Elvis minimal-time problem, optimality conditions, and bisection algorithm from Clinten A. Graham, Frederic Marazzato, and Peter R. Wolenski, *A bisection method to solve the Elvis problem with convex bounded velocity sets* (`arXiv:2303.08281`, March 14, 2023). All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes

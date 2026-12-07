@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasmin Fiedler, Christian Weiß, "Weak
-   Poissonian box correlations of higher order", arXiv:2312.11105 (v1),
+   Poissonian box correlations of higher order", arXiv:2312.11105 (v2),
    https://arxiv.org/abs/2312.11105. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Exact and upper circular and nearest-integer gap counts, four-gap sharpness when
 omitted, $O(\log N / N)$ extreme discrepancy, $(k, \beta)$-Poissonian box correlations for
 $0 < \beta < 1$, and failure of $(k, 1)$-Poissonian correlations for base-$b$ van der Corput
 sequences (`NumberTheory.Discrepancy.radicalInverse b` for $b \ge 2$) from Fiedler and Weiß,
-*"Weak Poissonian box correlations of higher order"* (`arXiv:2312.11105v1`), formalized under
+*"Weak Poissonian box correlations of higher order"* (`arXiv:2312.11105v2`), formalized under
 standard Lean axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2312.11105v1`, Sections 1 and 3):
+* `main.tex` (`arXiv:2312.11105v2`, Sections 1 and 3):
   - Line 179 and Section 3 van der Corput example (lines 463–472):
     `hasAtMostCircleGaps_radicalInverse_range`,
     `hasAtMostCircleGaps_radicalInverse_two_range`,

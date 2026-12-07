@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2308.01583v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Xiaoyu Liu and Xinhua Xiong, *Values and recurrence relations for
 integrals of powers of arctan and logarithm and associated Euler-like sums*
 (`1-6.05.tex`, `arXiv:2308.01583v1`).

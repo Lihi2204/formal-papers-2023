@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haibo Li, "Subspace projection
-   regularization for large-scale Bayesian linear inverse problems", arXiv:2310.18618 (v1),
+   regularization for large-scale Bayesian linear inverse problems", arXiv:2310.18618 (v2),
    https://arxiv.org/abs/2310.18618. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 This module formalizes the `N⁻¹`-weighted canonical angle and subspace-distance theory of
 Haibo Li, *Subspace projection regularization for large-scale Bayesian linear inverse problems*
-(`arXiv:2310.18618v1`) under standard Lean axioms:
+(`arXiv:2310.18618v2`) under standard Lean axioms:
 
 1. **Weighted cosine similarity, maximum canonical angle, and subspace distance**: coordinate-space
    `N⁻¹`-weighted cosine similarity `weightedCosSim`, minimax maximum canonical angle

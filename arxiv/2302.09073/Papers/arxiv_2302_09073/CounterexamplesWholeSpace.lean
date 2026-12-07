@@ -24,14 +24,15 @@ witnessing the whole-space `(S_+)` and Section 7 repairs documented in
 Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`):
 
 6. `prop_s_plus_unrepaired_counterexample`: failure of whole-space `(S_+)` convergence for
-   `J'_{s, G}` alone (`Proposition \ref{s+}`, `main.tex:633-639`) via mass-preserving shifted
+   `J'_{s, G}` alone (`Proposition 2.16`, `main.tex:633-639`) via mass-preserving shifted
    dilations in `W^{1/2, G}(ℝ^3)`.
 7. `lempx_unrepaired_counterexample`: missing factor `(max 1 h_1^+)^{1 / h_2^-}` in variable
-   exponent power composition (`Lemma \ref{lempx}`, `main.tex:1244-1248`).
+   exponent power composition (`Lemma 7.2`, `main.tex:1244-1248`).
 8. `thmv_nonpos_weight_no_nontrivial_solution` and `thmv_critical_exponent_not_slow_growth`:
-   nonexistence of nontrivial weak solutions when `b ≤ 0` a.e. and failure of slow growth
-   `\widehat{A}_x ≺≺ \widehat{G}_x^*` at the critical endpoint `\delta^+ p^+ = g^-_*` in
-   `Theorem \ref{thmv}` (`main.tex:389-398, 1307-1314`).
+   nonexistence of nontrivial weak solutions when `b ≤ 0` a.e., and failure of slow growth
+   `\widehat{A}_x ≺\prec \widehat{G}_x^*` at the critical endpoint `\delta^+ p^+ = g^-_*`
+   (blocking the source proof's direct call to compact embedding `Theorem 1.3` on
+   `L^{\delta(\cdot)p(\cdot)}`, while Section 7 itself holds at `\delta^+ p^+ ≤ g^-_*`).
 -/
 
 namespace Papers.arxiv_2302_09073
@@ -42,9 +43,9 @@ open scoped ENNReal NNReal Real RealInnerProductSpace
 noncomputable section
 public section
 
-/-! ### 6. Counterexample to un-repaired `Proposition \ref{s+}` on `ℝ^3` -/
+/-! ### 6. Counterexample to un-repaired `Proposition 2.16` on `ℝ^3` -/
 
-/-- Counterexample to un-repaired `Proposition \ref{s+}` (`main.tex:633-639`) on unbounded `ℝ³`:
+/-- Counterexample to un-repaired `Proposition 2.16` (`main.tex:633-639`) on unbounded `ℝ³`:
 for `s = 1 / 2`, `g^- = g^+ = 2`, and `a ≡ 1` (`G(x,y,t) = |t|^2 / 2`), all standing hypotheses
 hold, yet shifted mass-preserving dilations yield a sequence `v_k` in `W^{1/2, G}(ℝ³)` converging
 weakly to `0` with `⟨J'_{1/2, G}(v_k), v_k - 0⟩ → 0` while `v_k` does *not* converge strongly to
@@ -616,9 +617,9 @@ theorem prop_s_plus_unrepaired_counterexample :
     linarith [hlo, hup, hn_sq, hV₁_pos]
   exact ⟨a, h14, hbf, ha1, hg5, hmono, _hG_fact, v, hw, hfderiv_lim, hnot_strong⟩
 
-/-! ### 7. Counterexample to un-repaired `Lemma \ref{lempx}` -/
+/-! ### 7. Counterexample to un-repaired `Lemma 7.2` -/
 
-/-- Counterexample to un-repaired `Lemma \ref{lempx}` (`main.tex:1244-1248`): for `h₁ ≡ 9` and
+/-- Counterexample to un-repaired `Lemma 7.2` (`main.tex:1244-1248`): for `h₁ ≡ 9` and
 `h₂ ≡ 2` on `ℝ³` under the normalized modular `\widehat{B}_x(t) = (h₂(x))^{-1} |t|^{h₂(x)}`,
 a ball `B` of measure `18` yields `u = 1_B ∈ L^{18}(ℝ³)` with `‖u‖_{L^{18}} = 1` so
 `‖u‖^{h₁^-}_{L^{18}} + ‖u‖^{h₁^+}_{L^{18}} = 2`, whereas `‖|u|^{h₁}‖_{L^{h₂}} = 3 > 2`. -/
@@ -714,11 +715,11 @@ theorem lempx_unrepaired_counterexample :
   have hu9 : ‖u‖ ^ (9 : ℝ) ≤ 1 := Real.rpow_le_one (norm_nonneg u) hu_norm_le1 (by norm_num)
   linarith
 
-/-! ### 8. Counterexamples to un-repaired `Theorem \ref{thmv}` -/
+/-! ### 8. Counterexamples to un-repaired `Theorem 1.6` -/
 
-/-- Counterexample to un-repaired `Theorem \ref{thmv}` (`main.tex:389-398, 1307-1314`) when the
+/-- Counterexample to un-repaired `Theorem 1.6` (`main.tex:389-398, 1307-1314`) when the
 weight `b ∈ L^{\delta'(\cdot)}(ℝ^d)` is nonpositive a.e. (e.g. `b ≡ 0`): testing the weak
-Euler--Lagrange identity `\eqref{2eq70}` with `v = u` forces `u = 0` a.e., so *no* nontrivial
+Euler--Lagrange identity `(7.1)` with `v = u` forces `u = 0` a.e., so *no* nontrivial
 weak solution exists. -/
 theorem thmv_nonpos_weight_no_nontrivial_solution {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -804,11 +805,13 @@ theorem thmv_nonpos_weight_no_nontrivial_solution {d : ℕ} {s : ℝ}
     (mul_eq_zero.1 hx).resolve_left hVG_ne
   exact norm_eq_zero.1 ((h.isGenNFunction_univ.diagTrace.isNFunction x).eq_zero_iff.1 hΦ0)
 
-/-- Counterexample to the critical endpoint `\delta^+ p^+ = g^-_*` permitted by `\le` in
-`Theorem \ref{thmv}` (`main.tex:389`): for `d = 3`, `s = 1 / 2`, `g^- = g^+ = 2` (`g^-_* = 3`),
+/-- Proof-internal obstruction at the critical endpoint `\delta^+ p^+ = g^-_*` permitted by `\le`
+in `Theorem 1.6` (`main.tex:389`): for `d = 3`, `s = 1 / 2`, `g^- = g^+ = 2` (`g^-_* = 3`),
 `a ≡ 1`, `p ≡ 3 / 2 < g^-`, and `\delta ≡ 2` (`\delta^+ p^+ = 3 = g^-_*`), the target N-function
 `\widehat{A}_x(t) = (1 / 3) |t|^3` is NOT essentially slower-growing than `\widehat{G}_x^*`,
-blocking the compact embedding step in `Lemma \ref{lemv1}` and `Lemma \ref{lemps}`. -/
+blocking a direct appeal to compact embedding `Theorem 1.3` on `L^{\delta(\cdot)p(\cdot)}`
+(while `Lemma 7.4`, `Lemma 7.5`, and `Theorem 1.6` still hold at `\delta^+ p^+ ≤ g^-_*` via
+`varPower_q_pointwise_dom` and `b = b_k + r_k` truncation). -/
 theorem thmv_critical_exponent_not_slow_growth :
     let a : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ → ℝ :=
       fun _ _ t ↦ t ^ ((2 : ℝ) - 2)

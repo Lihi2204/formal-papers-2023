@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Exact Many-Body Dynamics in the Wavelet Basis (§3.1 & §3.2)
 
 Formalizes Section 3.1 (`\label{timeout}`, Eq. 396) and the completion of Section 3.2 of Etienne
-Granet, *"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v1`, under standard Lean
+Granet, *"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v2`, under standard Lean
 axioms:
 
 1. **Lemma 2 (`\label{andreief}`, L513–518)**: instantiations `andreief_finset`,
@@ -43,7 +43,7 @@ axioms:
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`):
+In `main.tex` (`arXiv:2303.17494v2`):
 * §3.1 (`\label{timeout}`, Eq. 396): `expectation_wavelet_expansion`,
   `expectation_wavelet_expansion_of_const`.
 * §3.2, Lemma 2 (`\label{andreief}`, L513–518): `andreief_finset`, `andreief_wavelet`,

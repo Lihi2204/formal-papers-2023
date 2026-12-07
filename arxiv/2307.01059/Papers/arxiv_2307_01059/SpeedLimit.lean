@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tan Van Vu, Tomotaka Kuwahara, Keiji Saito,
    "Optimal light cone for macroscopic particle transport in long-range systems: A quantum speed
-   limit approach", arXiv:2307.01059 (v1), https://arxiv.org/abs/2307.01059, DOI:
+   limit approach", arXiv:2307.01059 (v2), https://arxiv.org/abs/2307.01059, DOI:
    https://doi.org/10.22331/q-2024-09-25-1483. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
 Formalization of the integer lattice shell bound, zeta shell sum bounds, site-concentration and
 Mott-probability von Neumann flow equations, Theorems 1 and 2, macroscopic probability and Markov
-derivations, and a joint interacting non-vacuity witness from `arXiv:2307.01059v1`, proved under
+derivations, and a joint interacting non-vacuity witness from `arXiv:2307.01059v2`, proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -51,7 +51,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2307.01059v1`), Theorems 1--2, Eqs. (4)--(8), and Appendix
+Corresponds to `main.tex` (`arXiv:2307.01059v2`), Theorems 1--2, Eqs. (4)--(8), and Appendix
 `\label{app:method}`.
 
 ## Formalization Notes

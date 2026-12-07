@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Christian Moya, Guang Lin, Tianqiao Zhao,
-   Meng Yue, and Amirhossein Mollaali, "On Approximating the Dynamic Response of Synchronous
+   Adapted (AI-generated Lean 4 formalization) from: Christian Moya, Amirhossein Mollaali,
+   Guang Lin, and Meng Yue, "On Approximating the Dynamic Response of Synchronous
    Generators via Operator Learning: A Step Towards Building Deep Operator-based Power Grid
-   Simulators", arXiv:2301.12538 (v1), https://arxiv.org/abs/2301.12538. Original paper
+   Simulators", arXiv:2301.12538 (v2), https://arxiv.org/abs/2301.12538. Original paper
    copyright (c) 2023-2026 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -12,20 +12,20 @@ module
 -/
 
 public import PaperLib.NumericalAnalysis.NeuralNetwork.SigmoidUniversal
-public import Mathlib.Analysis.ODE.Gronwall
 public import Papers.arxiv_2301_12538.NonautonomousODE
 public import Papers.arxiv_2301_12538.ResidualDeepONet
 
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.ODE.Gronwall
 
 /-!
 # Error Analysis for Residual Deep Operator Numerical Schemes
 
 This module formalizes under standard Lean axioms the error analysis of the residual Deep
-Operator Network (DeepONet) numerical scheme from Section 4.3 of Moya, Lin, Zhao, Yue, and
-Mollaali (*On Approximating the Dynamic Response of Synchronous Generators via Operator Learning: A
-Step Towards Building Deep Operator-based Power Grid Simulators*, `arXiv:2301.12538v1`):
+Operator Network (DeepONet) numerical scheme from Section 4.3 of Moya, Mollaali, Lin, and Yue
+(*On Approximating the Dynamic Response of Synchronous Generators via Operator Learning: A Step
+Towards Building Deep Operator-based Power Grid Simulators*, `arXiv:2301.12538v2`):
 
 1. **Input-discretization error bound (`input_discretization_error_bound`)**: single-step Grönwall
    estimates (`step_input_error_le_sharp`, `step_input_error_le`, `localSolutionOp_input_error_le`)
@@ -88,7 +88,7 @@ Step Towards Building Deep Operator-based Power Grid Simulators*, `arXiv:2301.12
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_12538
 
@@ -308,7 +308,7 @@ theorem localSolutionOp_input_error_le
 
 /-- Maximum per-step input discretization error across a time partition `P`:
 `\mathcal{E} := \max_n \{L h_n \kappa_n \exp (L h_n)\}`. -/
-noncomputable def maxStepInputError {T h : ℝ} (P : TimePartition T h) (L : ℝ)
+@[expose] noncomputable def maxStepInputError {T h : ℝ} (P : TimePartition T h) (L : ℝ)
     (κ : Fin P.numSteps → ℝ) : ℝ :=
   Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, P.numSteps_pos⟩⟩)
     (fun n : Fin P.numSteps ↦ L * P.stepSize n * κ n * Real.exp (L * P.stepSize n))
@@ -363,10 +363,9 @@ theorem input_discretization_error_bound
       xTilde n.succ =
         localSolutionOp f (P.stepSize n) (xTilde n.castSucc) (yLocal n) lam (P.stepSize n))
     (k : Fin (P.numSteps + 1)) :
-    let r := Real.exp (L * h);
     ‖solutionOp f T x₀ y lam (P.node k) - xTilde k‖ ≤
-      (1 - r ^ k.val) / (1 - r) * maxStepInputError P L κ := by
-  intro r
+      (1 - Real.exp (L * h) ^ k.val) / (1 - Real.exp (L * h)) * maxStepInputError P L κ := by
+  let r := Real.exp (L * h)
   have hr_gt_one : 1 < r := Real.one_lt_exp_iff.mpr (mul_pos hL P.h_pos)
   have hr_ne_one : r ≠ 1 := hr_gt_one.ne'
   have hr_nonneg : 0 ≤ r := (Real.exp_pos _).le
@@ -441,7 +440,7 @@ section MultiOutputUniversalApprox
 /-- Canonical single-hidden-layer multi-output feedforward neural network (`ℝ^d → ℝ^N → ℝ^m`)
 with hidden weight matrix `W₁ ∈ ℝ^{N × d}`, hidden bias vector `b₁ ∈ ℝ^N`, readout weight matrix
 `W₂ ∈ ℝ^{m × N}`, and readout bias vector `b₂ ∈ ℝ^m`. -/
-def singleHiddenLayerVec {d N m : ℕ} (W₁ : Matrix (Fin N) (Fin d) ℝ) (b₁ : Fin N → ℝ)
+@[expose] def singleHiddenLayerVec {d N m : ℕ} (W₁ : Matrix (Fin N) (Fin d) ℝ) (b₁ : Fin N → ℝ)
     (W₂ : Matrix (Fin m) (Fin N) ℝ) (b₂ : Fin m → ℝ) : NeuralNetwork.ANN :=
   ⟨d, m, NeuralNetwork.ANNChain.cons ⟨W₁, b₁⟩ (NeuralNetwork.ANNChain.single ⟨W₂, b₂⟩)⟩
 
@@ -464,7 +463,7 @@ lemma outDim_singleHiddenLayerVec {d N m : ℕ} (W₁ : Matrix (Fin N) (Fin d) �
 
 /-- Vector realization `EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m)` of a general
 feedforward network `Φ` with `Φ.inDim = d` and `Φ.outDim = m`. -/
-def evalEuclidVec (Φ : NeuralNetwork.ANN) (a : ℝ → ℝ) {d m : ℕ}
+@[expose] def evalEuclidVec (Φ : NeuralNetwork.ANN) (a : ℝ → ℝ) {d m : ℕ}
     (hin : Φ.inDim = d) (hout : Φ.outDim = m)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (Φ.realizeAt a hin hout x.ofLp)
@@ -625,7 +624,7 @@ theorem exists_singleHiddenLayer_sigmoid_vec_approx_compact {d m : ℕ}
 
 /-- Split a concatenated branch input vector `v ∈ ℝ^{n_x + m n_y + n_p}` into its state,
 flattened sensor-observation, and generator-parameter components. -/
-def splitBranchVec {nx m ny np : ℕ}
+@[expose] def splitBranchVec {nx m ny np : ℕ}
     (v : EuclideanSpace ℝ (Fin (nx + m * ny + np))) :
     EuclideanSpace ℝ (Fin nx) × EuclideanSpace ℝ (Fin (m * ny)) ×
       EuclideanSpace ℝ (Fin np) :=
@@ -833,11 +832,11 @@ theorem exists_residual_nn_approx_compact {nx ny m np : ℕ}
     ∃ (N : ℕ) (W₁ : Matrix (Fin N) (Fin (nx + m * ny + np)) ℝ) (b₁ : Fin N → ℝ)
       (W₂ : Matrix (Fin nx) (Fin N) ℝ) (b₂ : Fin nx → ℝ),
       ∀ v ∈ K,
-        let p := splitBranchVec (nx := nx) (m := m) (ny := ny) (np := np) v
-        let φ := localSolutionOp f hn p.1 (reconstructY p.2.1) p.2.2 hn -
-          localSolutionOp fApprox hn p.1 (reconstructY p.2.1) p.2.2 hn
         ‖evalEuclidVec (d := nx + m * ny + np) (m := nx)
-          (singleHiddenLayerVec W₁ b₁ W₂ b₂) Real.sigmoid rfl rfl v - φ‖ < ε := by
+          (singleHiddenLayerVec W₁ b₁ W₂ b₂) Real.sigmoid rfl rfl v -
+          (fun p ↦ localSolutionOp f hn p.1 (reconstructY p.2.1) p.2.2 hn -
+            localSolutionOp fApprox hn p.1 (reconstructY p.2.1) p.2.2 hn)
+            (splitBranchVec (nx := nx) (m := m) (ny := ny) (np := np) v)‖ < ε := by
   have hc1 := (continuous_localSolutionOp_param f hhn hL hf_cont hf_lip_x reconstructY
     hrec_cont).comp (continuous_splitBranchVec (nx := nx) (m := m) (ny := ny) (np := np))
   have hc2 := (continuous_localSolutionOp_param fApprox hhn hLApprox hfApprox_cont
@@ -855,7 +854,7 @@ variable {nx ny np : ℕ}
 
 /-- Fixed-horizon flow map representation `Φ(z, yLocal, lam, τ)` of the local solution operator
 on `[0, h]`, realized via `ODE.nonautFlow` over the fixed step-size envelope `[0, h]`. -/
-noncomputable def localFlowMap
+@[expose] noncomputable def localFlowMap
     (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin nx))
     (h : ℝ) (z : EuclideanSpace ℝ (Fin nx))
@@ -988,14 +987,15 @@ variable {nx : ℕ}
 /-- General geometric-sum error bound for the residual numerical scheme, valid for all `LΦ ≥ 0`
 (including the critical case `LΦ = 1`): if `xTilde (n + 1) = Φ n (xTilde n)` with `LΦ`-Lipschitz
 step operators `Φ n` and `xHat (n + 1) = Φ_approx n (xHat n) + R n (xHat n)` with combined
-residual approximation error `‖Φ_approx n z + R n z - Φ n z‖ ≤ ε` and `xHat 0 = xTilde 0`, then
-`‖xHat n - xTilde n‖ ≤ (∑ j ∈ Finset.range n, LΦ ^ j) * ε` for all `n : ℕ`. -/
+residual approximation error `‖Φ_approx n (xHat n) + R n (xHat n) - Φ n (xHat n)‖ ≤ ε` and
+`xHat 0 = xTilde 0`, then `‖xHat n - xTilde n‖ ≤ (∑ j ∈ Finset.range n, LΦ ^ j) * ε` for all
+`n : ℕ`. -/
 theorem residual_scheme_error_bound_sum
     (Φ Φ_approx R : ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx))
     {LΦ ε : ℝ} (hLΦ : 0 ≤ LΦ)
     (hΦ_lip : ∀ n : ℕ, ∀ z₁ z₂, ‖Φ n z₁ - Φ n z₂‖ ≤ LΦ * ‖z₁ - z₂‖)
-    (hres_approx : ∀ n : ℕ, ∀ z, ‖Φ_approx n z + R n z - Φ n z‖ ≤ ε)
     (xTilde xHat : ℕ → EuclideanSpace ℝ (Fin nx))
+    (hres_approx : ∀ n : ℕ, ‖Φ_approx n (xHat n) + R n (xHat n) - Φ n (xHat n)‖ ≤ ε)
     (hx_init : xHat 0 = xTilde 0)
     (hxTilde_step : ∀ n : ℕ, xTilde (n + 1) = Φ n (xTilde n))
     (hxHat_step : ∀ n : ℕ, xHat (n + 1) = Φ_approx n (xHat n) + R n (xHat n))
@@ -1010,16 +1010,17 @@ theorem residual_scheme_error_bound_sum
     abel
   rw [hsplit]
   linarith [norm_add_le (Φ_approx k (xHat k) + R k (xHat k) - Φ k (xHat k))
-    (Φ k (xHat k) - Φ k (xTilde k)), hres_approx k (xHat k), hΦ_lip k (xHat k) (xTilde k)]
+    (Φ k (xHat k) - Φ k (xTilde k)), hres_approx k, hΦ_lip k (xHat k) (xTilde k)]
 
 /-- Finite-horizon version of `residual_scheme_error_bound_sum` requiring Lipschitz and residual
-approximation hypotheses only on active steps `n < M`. -/
+approximation hypotheses only on active steps `n < M` along `xHat`. -/
 theorem residual_scheme_error_bound_sum_fin {M : ℕ}
     (Φ Φ_approx R : ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx))
     {LΦ ε : ℝ} (hLΦ : 0 ≤ LΦ)
     (hΦ_lip : ∀ n : Fin M, ∀ z₁ z₂, ‖Φ n.val z₁ - Φ n.val z₂‖ ≤ LΦ * ‖z₁ - z₂‖)
-    (hres_approx : ∀ n : Fin M, ∀ z, ‖Φ_approx n.val z + R n.val z - Φ n.val z‖ ≤ ε)
     (xTilde xHat : ℕ → EuclideanSpace ℝ (Fin nx))
+    (hres_approx : ∀ n : Fin M,
+      ‖Φ_approx n.val (xHat n.val) + R n.val (xHat n.val) - Φ n.val (xHat n.val)‖ ≤ ε)
     (hx_init : xHat 0 = xTilde 0)
     (hxTilde_step : ∀ n : Fin M, xTilde (n.val + 1) = Φ n.val (xTilde n.val))
     (hxHat_step : ∀ n : Fin M,
@@ -1039,7 +1040,7 @@ theorem residual_scheme_error_bound_sum_fin {M : ℕ}
   rw [hsplit]
   linarith [norm_add_le (Φ_approx idx.val (xHat idx.val) + R idx.val (xHat idx.val) -
     Φ idx.val (xHat idx.val)) (Φ idx.val (xHat idx.val) - Φ idx.val (xTilde idx.val)),
-    hres_approx idx (xHat idx.val), hΦ_lip idx (xHat idx.val) (xTilde idx.val)]
+    hres_approx idx, hΦ_lip idx (xHat idx.val) (xTilde idx.val)]
 
 /-- Critical unit-Lipschitz (`LΦ = 1`) residual scheme error bound:
 `‖xHat n - xTilde n‖ ≤ (n : ℝ) * ε`. -/
@@ -1047,41 +1048,42 @@ theorem residual_scheme_error_bound_at_one
     (Φ Φ_approx R : ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx))
     {ε : ℝ}
     (hΦ_lip : ∀ n : ℕ, ∀ z₁ z₂, ‖Φ n z₁ - Φ n z₂‖ ≤ 1 * ‖z₁ - z₂‖)
-    (hres_approx : ∀ n : ℕ, ∀ z, ‖Φ_approx n z + R n z - Φ n z‖ ≤ ε)
     (xTilde xHat : ℕ → EuclideanSpace ℝ (Fin nx))
+    (hres_approx : ∀ n : ℕ, ‖Φ_approx n (xHat n) + R n (xHat n) - Φ n (xHat n)‖ ≤ ε)
     (hx_init : xHat 0 = xTilde 0)
     (hxTilde_step : ∀ n : ℕ, xTilde (n + 1) = Φ n (xTilde n))
     (hxHat_step : ∀ n : ℕ, xHat (n + 1) = Φ_approx n (xHat n) + R n (xHat n))
     (n : ℕ) :
     ‖xHat n - xTilde n‖ ≤ (n : ℝ) * ε := by
-  have h := residual_scheme_error_bound_sum Φ Φ_approx R zero_le_one hΦ_lip hres_approx
-    xTilde xHat hx_init hxTilde_step hxHat_step n
+  have h := residual_scheme_error_bound_sum Φ Φ_approx R zero_le_one hΦ_lip xTilde xHat
+    hres_approx hx_init hxTilde_step hxHat_step n
   simpa using h
 
 /-- Residual scheme error bound accounting separately for baseline solver error
-`‖Φ_approx n z - Φ_exact_approx n z‖ ≤ δApprox` and residual network approximation error
-`‖R n z - (Φ n z - Φ_exact_approx n z)‖ ≤ ε`, yielding
+`‖Φ_approx n (xHat n) - Φ_exact_approx n (xHat n)‖ ≤ δApprox` and residual network approximation
+error `‖R n (xHat n) - (Φ n (xHat n) - Φ_exact_approx n (xHat n))‖ ≤ ε`, yielding
 `‖xHat n - xTilde n‖ ≤ (∑ j ∈ Finset.range n, LΦ ^ j) * (ε + δApprox)`. -/
 theorem residual_scheme_error_bound_with_solver
     (Φ Φ_exact_approx Φ_approx R :
       ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx))
     {LΦ δApprox ε : ℝ} (hLΦ : 0 ≤ LΦ)
     (hΦ_lip : ∀ n : ℕ, ∀ z₁ z₂, ‖Φ n z₁ - Φ n z₂‖ ≤ LΦ * ‖z₁ - z₂‖)
-    (hsolver : ∀ n : ℕ, ∀ z, ‖Φ_approx n z - Φ_exact_approx n z‖ ≤ δApprox)
-    (hres : ∀ n : ℕ, ∀ z, ‖R n z - (Φ n z - Φ_exact_approx n z)‖ ≤ ε)
     (xTilde xHat : ℕ → EuclideanSpace ℝ (Fin nx))
+    (hsolver : ∀ n : ℕ, ‖Φ_approx n (xHat n) - Φ_exact_approx n (xHat n)‖ ≤ δApprox)
+    (hres : ∀ n : ℕ, ‖R n (xHat n) - (Φ n (xHat n) - Φ_exact_approx n (xHat n))‖ ≤ ε)
     (hx_init : xHat 0 = xTilde 0)
     (hxTilde_step : ∀ n : ℕ, xTilde (n + 1) = Φ n (xTilde n))
     (hxHat_step : ∀ n : ℕ, xHat (n + 1) = Φ_approx n (xHat n) + R n (xHat n))
     (n : ℕ) :
     ‖xHat n - xTilde n‖ ≤ (∑ j ∈ Finset.range n, LΦ ^ j) * (ε + δApprox) := by
-  refine residual_scheme_error_bound_sum Φ Φ_approx R hLΦ hΦ_lip (fun k z ↦ ?_)
-    xTilde xHat hx_init hxTilde_step hxHat_step n
-  have hsplit : Φ_approx k z + R k z - Φ k z =
-      (R k z - (Φ k z - Φ_exact_approx k z)) + (Φ_approx k z - Φ_exact_approx k z) := by
+  refine residual_scheme_error_bound_sum Φ Φ_approx R hLΦ hΦ_lip xTilde xHat (fun k ↦ ?_)
+    hx_init hxTilde_step hxHat_step n
+  have hsplit : Φ_approx k (xHat k) + R k (xHat k) - Φ k (xHat k) =
+      (R k (xHat k) - (Φ k (xHat k) - Φ_exact_approx k (xHat k))) +
+        (Φ_approx k (xHat k) - Φ_exact_approx k (xHat k)) := by
     abel
   rw [hsplit]
-  exact (norm_add_le _ _).trans (add_le_add (hres k z) (hsolver k z))
+  exact (norm_add_le _ _).trans (add_le_add (hres k) (hsolver k))
 
 /-- Closed-form residual scheme error bound when `0 < LΦ` and `LΦ ≠ 1`:
 `‖xHat n - xTilde n‖ ≤ (1 - LΦ ^ n) / (1 - LΦ) * ε`. -/
@@ -1089,15 +1091,15 @@ theorem lemma_error_bound_II
     (Φ Φ_approx R : ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx))
     {LΦ ε : ℝ} (hLΦ_pos : 0 < LΦ) (hLΦ_ne : LΦ ≠ 1)
     (hΦ_lip : ∀ n : ℕ, ∀ z₁ z₂, ‖Φ n z₁ - Φ n z₂‖ ≤ LΦ * ‖z₁ - z₂‖)
-    (hres_approx : ∀ n : ℕ, ∀ z, ‖Φ_approx n z + R n z - Φ n z‖ ≤ ε)
     (xTilde xHat : ℕ → EuclideanSpace ℝ (Fin nx))
+    (hres_approx : ∀ n : ℕ, ‖Φ_approx n (xHat n) + R n (xHat n) - Φ n (xHat n)‖ ≤ ε)
     (hx_init : xHat 0 = xTilde 0)
     (hxTilde_step : ∀ n : ℕ, xTilde (n + 1) = Φ n (xTilde n))
     (hxHat_step : ∀ n : ℕ, xHat (n + 1) = Φ_approx n (xHat n) + R n (xHat n))
     (n : ℕ) :
     ‖xHat n - xTilde n‖ ≤ (1 - LΦ ^ n) / (1 - LΦ) * ε := by
-  have h := residual_scheme_error_bound_sum Φ Φ_approx R hLΦ_pos.le hΦ_lip hres_approx
-    xTilde xHat hx_init hxTilde_step hxHat_step n
+  have h := residual_scheme_error_bound_sum Φ Φ_approx R hLΦ_pos.le hΦ_lip xTilde xHat
+    hres_approx hx_init hxTilde_step hxHat_step n
   rwa [geom_sum_eq_one_sub hLΦ_ne n] at h
 
 end ResidualSchemeError
@@ -1132,18 +1134,16 @@ theorem cumulative_error_bound_general
     {LΦ ε : ℝ} (hLΦ : 0 < LΦ)
     (hΦ_lip : ∀ n : Fin P.numSteps, ∀ z₁ z₂, ‖Φ n.val z₁ - Φ n.val z₂‖ ≤ LΦ * ‖z₁ - z₂‖)
     (Φ_approx R : ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx))
-    (hres_approx : ∀ n : Fin P.numSteps, ∀ z,
-      ‖Φ_approx n.val z + R n.val z - Φ n.val z‖ ≤ ε)
     (xHat : ℕ → EuclideanSpace ℝ (Fin nx))
+    (hres_approx : ∀ n : Fin P.numSteps,
+      ‖Φ_approx n.val (xHat n.val) + R n.val (xHat n.val) - Φ n.val (xHat n.val)‖ ≤ ε)
     (hxHat₀ : xHat 0 = x₀)
     (hxHat_step : ∀ n : Fin P.numSteps,
       xHat (n.val + 1) = Φ_approx n.val (xHat n.val) + R n.val (xHat n.val))
     (k : Fin (P.numSteps + 1)) :
-    let r := Real.exp (L * h);
     ‖solutionOp f T x₀ y lam (P.node k) - xHat k.val‖ ≤
-      (1 - r ^ k.val) / (1 - r) * maxStepInputError P L κ +
+      (1 - Real.exp (L * h) ^ k.val) / (1 - Real.exp (L * h)) * maxStepInputError P L κ +
         (∑ j ∈ Finset.range k.val, LΦ ^ j) * ε := by
-  intro r
   let xTilde : ℕ → EuclideanSpace ℝ (Fin nx) := deepONetScheme Φ x₀
   have hxTilde_fin_step : ∀ n : Fin P.numSteps,
       xTilde n.succ.val =
@@ -1155,8 +1155,8 @@ theorem cumulative_error_bound_general
   have h1 := input_discretization_error_bound f P hL x₀ y lam hy_cont hf_lip_x hf_lip_y
     yLocal hyLocal_cont κ hκ_nonneg hy_approx (fun j : Fin (P.numSteps + 1) ↦ xTilde j.val)
     rfl hxTilde_fin_step k
-  have h2 := residual_scheme_error_bound_sum_fin Φ Φ_approx R hLΦ.le hΦ_lip hres_approx
-    xTilde xHat hxHat₀ (fun n ↦ rfl) hxHat_step k
+  have h2 := residual_scheme_error_bound_sum_fin Φ Φ_approx R hLΦ.le hΦ_lip xTilde xHat
+    hres_approx hxHat₀ (fun n ↦ rfl) hxHat_step k
   have htri : ‖solutionOp f T x₀ y lam (P.node k) - xHat k.val‖ ≤
       ‖solutionOp f T x₀ y lam (P.node k) - xTilde k.val‖ +
         ‖xTilde k.val - xHat k.val‖ :=
@@ -1189,20 +1189,19 @@ theorem cumulative_error_bound
     {LΦ ε : ℝ} (hLΦ_pos : 0 < LΦ) (hLΦ_ne : LΦ ≠ 1)
     (hΦ_lip : ∀ n : Fin P.numSteps, ∀ z₁ z₂, ‖Φ n.val z₁ - Φ n.val z₂‖ ≤ LΦ * ‖z₁ - z₂‖)
     (Φ_approx R : ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx))
-    (hres_approx : ∀ n : Fin P.numSteps, ∀ z,
-      ‖Φ_approx n.val z + R n.val z - Φ n.val z‖ ≤ ε)
     (xHat : ℕ → EuclideanSpace ℝ (Fin nx))
+    (hres_approx : ∀ n : Fin P.numSteps,
+      ‖Φ_approx n.val (xHat n.val) + R n.val (xHat n.val) - Φ n.val (xHat n.val)‖ ≤ ε)
     (hxHat₀ : xHat 0 = x₀)
     (hxHat_step : ∀ n : Fin P.numSteps,
       xHat (n.val + 1) = Φ_approx n.val (xHat n.val) + R n.val (xHat n.val))
     (k : Fin (P.numSteps + 1)) :
-    let r := Real.exp (L * h);
     ‖solutionOp f T x₀ y lam (P.node k) - xHat k.val‖ ≤
-      (1 - r ^ k.val) / (1 - r) * maxStepInputError P L κ +
+      (1 - Real.exp (L * h) ^ k.val) / (1 - Real.exp (L * h)) * maxStepInputError P L κ +
         (1 - LΦ ^ k.val) / (1 - LΦ) * ε := by
   have h := cumulative_error_bound_general f P hL x₀ y lam hy_cont hf_lip_x hf_lip_y
     yLocal hyLocal_cont κ hκ_nonneg hy_approx Φ hΦ_step hLΦ_pos hΦ_lip Φ_approx R
-    hres_approx xHat hxHat₀ hxHat_step k
+    xHat hres_approx hxHat₀ hxHat_step k
   rwa [geom_sum_eq_one_sub hLΦ_ne k.val] at h
 
 /-- End-to-end ODE-flow specialization of the cumulative error bound theorem: deriving the
@@ -1220,25 +1219,24 @@ theorem cumulative_error_bound_of_ode_lip
     (hf_lip_x : ∀ x₁ x₂ y', ‖f x₁ y' lam - f x₂ y' lam‖ ≤ L * ‖x₁ - x₂‖)
     (hf_lip_y : ∀ x y₁ y₂, ‖f x y₁ lam - f x y₂ lam‖ ≤ L * ‖y₁ - y₂‖)
     (yLocal : Fin P.numSteps → ℝ → EuclideanSpace ℝ (Fin ny))
-    (hyLocal_cont : ∀ n : Fin P.numSteps, ContinuousOn (yLocal n) (Set.Icc 0 h))
+    (hyLocal_cont : ∀ n : Fin P.numSteps, ContinuousOn (yLocal n) (Set.Icc 0 (P.stepSize n)))
     (κ : Fin P.numSteps → ℝ) (hκ_nonneg : ∀ n : Fin P.numSteps, 0 ≤ κ n)
     (hy_approx : ∀ n : Fin P.numSteps, ∀ s ∈ Set.Icc 0 (P.stepSize n),
       ‖y (P.node n.castSucc + s) - yLocal n s‖ ≤ κ n)
     (Φ_approx R : ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx))
     {ε : ℝ}
-    (hres_approx : ∀ n : Fin P.numSteps, ∀ z,
-      ‖Φ_approx n.val z + R n.val z -
-        localSolutionOp f (P.stepSize n) z (yLocal n) lam (P.stepSize n)‖ ≤ ε)
     (xHat : ℕ → EuclideanSpace ℝ (Fin nx))
+    (hres_approx : ∀ n : Fin P.numSteps,
+      ‖Φ_approx n.val (xHat n.val) + R n.val (xHat n.val) -
+        localSolutionOp f (P.stepSize n) (xHat n.val) (yLocal n) lam (P.stepSize n)‖ ≤ ε)
     (hxHat₀ : xHat 0 = x₀)
     (hxHat_step : ∀ n : Fin P.numSteps,
       xHat (n.val + 1) = Φ_approx n.val (xHat n.val) + R n.val (xHat n.val))
     (k : Fin (P.numSteps + 1)) :
-    let r := Real.exp (L * h);
     ‖solutionOp f T x₀ y lam (P.node k) - xHat k.val‖ ≤
-      (1 - r ^ k.val) / (1 - r) * maxStepInputError P L κ +
-        (1 - r ^ k.val) / (1 - r) * ε := by
-  intro r
+      (1 - Real.exp (L * h) ^ k.val) / (1 - Real.exp (L * h)) * maxStepInputError P L κ +
+        (1 - Real.exp (L * h) ^ k.val) / (1 - Real.exp (L * h)) * ε := by
+  let r := Real.exp (L * h)
   have hr_gt_one : 1 < r := Real.one_lt_exp_iff.mpr (mul_pos hL P.h_pos)
   have hr_pos : 0 < r := Real.exp_pos _
   have hr_ne_one : r ≠ 1 := hr_gt_one.ne'
@@ -1258,90 +1256,93 @@ theorem cumulative_error_bound_of_ode_lip
     rw [hΦ_step n z₁, hΦ_step n z₂]
     have hcont : ContinuousOn
         (fun p : ℝ × EuclideanSpace ℝ (Fin nx) ↦ f p.2 (yLocal n p.1) lam)
-        (Set.Icc 0 h ×ˢ Set.univ) :=
+        (Set.Icc 0 (P.stepSize n) ×ˢ Set.univ) :=
       hf_joint.continuousOn.comp
-        ((continuousOn_snd : ContinuousOn Prod.snd (Set.Icc 0 h ×ˢ Set.univ)).prodMk
+        ((continuousOn_snd : ContinuousOn Prod.snd
+            (Set.Icc 0 (P.stepSize n) ×ˢ Set.univ)).prodMk
           ((hyLocal_cont n).comp continuousOn_fst fun _ hp ↦ hp.1))
         fun _ _ ↦ Set.mem_univ _
-    exact norm_localSolutionOp_sub_le f ⟨P.stepSize_nonneg n, P.stepSize_le_h n⟩ hL.le
+    have hstep_lip := norm_localSolutionOp_sub_le f ⟨P.stepSize_nonneg n, le_rfl⟩ hL.le
       z₁ z₂ (yLocal n) lam hcont (fun _ _ w₁ w₂ ↦ hf_lip_x w₁ w₂ _)
-  have hyLocal_sub : ∀ n : Fin P.numSteps,
-      ContinuousOn (yLocal n) (Set.Icc 0 (P.stepSize n)) := fun n ↦
-    (hyLocal_cont n).mono (Set.Icc_subset_Icc_right (P.stepSize_le_h n))
-  have hres : ∀ n : Fin P.numSteps, ∀ z,
-      ‖Φ_approx n.val z + R n.val z - Φ n.val z‖ ≤ ε := by
-    intro n z
-    rw [hΦ_step n z]
-    exact hres_approx n z
+    exact hstep_lip.trans
+      (mul_le_mul_of_nonneg_right
+        (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (P.stepSize_le_h n) hL.le))
+        (norm_nonneg _))
+  have hres : ∀ n : Fin P.numSteps,
+      ‖Φ_approx n.val (xHat n.val) + R n.val (xHat n.val) - Φ n.val (xHat n.val)‖ ≤ ε := by
+    intro n
+    rw [hΦ_step n (xHat n.val)]
+    exact hres_approx n
   exact cumulative_error_bound f P hL x₀ y lam hy_cont hf_lip_x hf_lip_y
-    yLocal hyLocal_sub κ hκ_nonneg hy_approx Φ hΦ_step hr_pos hr_ne_one hΦ_lip
-    Φ_approx R hres xHat hxHat₀ hxHat_step k
+    yLocal hyLocal_cont κ hκ_nonneg hy_approx Φ hΦ_step hr_pos hr_ne_one hΦ_lip
+    Φ_approx R xHat hres hxHat₀ hxHat_step k
 
 /-- Specialization of `cumulative_error_bound_of_ode_lip` to `deepONetScheme` driven by
-`residualDeepONetStepOp`. -/
+`residualDeepONetStepOp` over per-step sensor discretizations `S n` in `[0, h_n]`. -/
 theorem cumulative_error_bound_deepONetScheme {m q : ℕ} {withSensorLocs : Bool}
     (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin nx))
-    {T h L : ℝ} (P : TimePartition T h) (S : SensorDiscretization m h) (hL : 0 < L)
+    {T h L : ℝ} (P : TimePartition T h)
+    (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n)) (hL : 0 < L)
     (x₀ : EuclideanSpace ℝ (Fin nx)) (y : ℝ → EuclideanSpace ℝ (Fin ny))
     (lam : EuclideanSpace ℝ (Fin np))
     (hy_cont : ContinuousOn y (Set.Icc 0 T))
     (hf_lip_x : ∀ x₁ x₂ y', ‖f x₁ y' lam - f x₂ y' lam‖ ≤ L * ‖x₁ - x₂‖)
     (hf_lip_y : ∀ x y₁ y₂, ‖f x y₁ lam - f x y₂ lam‖ ≤ L * ‖y₁ - y₂‖)
     (yLocal : Fin P.numSteps → ℝ → EuclideanSpace ℝ (Fin ny))
-    (hyLocal_cont : ∀ n : Fin P.numSteps, ContinuousOn (yLocal n) (Set.Icc 0 h))
+    (hyLocal_cont : ∀ n : Fin P.numSteps, ContinuousOn (yLocal n) (Set.Icc 0 (P.stepSize n)))
     (κ : Fin P.numSteps → ℝ) (hκ_nonneg : ∀ n : Fin P.numSteps, 0 ≤ κ n)
     (hy_approx : ∀ n : Fin P.numSteps, ∀ s ∈ Set.Icc 0 (P.stepSize n),
       ‖y (P.node n.castSucc + s) - yLocal n s‖ ≤ κ n)
     (approxStepOp : ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx))
     (D : LocalDeepONet nx ny m np q withSensorLocs)
     {ε : ℝ}
-    (hres_approx : ∀ n : Fin P.numSteps, ∀ z,
-      ‖approxStepOp n.val z +
-        D.eval z (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-          S.loc lam (P.stepSize n) -
-        localSolutionOp f (P.stepSize n) z (yLocal n) lam (P.stepSize n)‖ ≤ ε)
+    (hres_approx : ∀ n : Fin P.numSteps,
+      ‖approxStepOp n.val
+          (deepONetScheme (residualDeepONetStepOp approxStepOp D P S y lam) x₀ n.val) +
+        D.eval (deepONetScheme (residualDeepONetStepOp approxStepOp D P S y lam) x₀ n.val)
+          (flattenSensors (sampleSensors (S n) y (P.node n.castSucc)))
+          (S n).loc lam (P.stepSize n) -
+        localSolutionOp f (P.stepSize n)
+          (deepONetScheme (residualDeepONetStepOp approxStepOp D P S y lam) x₀ n.val)
+          (yLocal n) lam (P.stepSize n)‖ ≤ ε)
     (k : Fin (P.numSteps + 1)) :
-    let r := Real.exp (L * h);
     ‖solutionOp f T x₀ y lam (P.node k) -
       deepONetScheme (residualDeepONetStepOp approxStepOp D P S y lam) x₀ k.val‖ ≤
-      (1 - r ^ k.val) / (1 - r) * maxStepInputError P L κ +
-        (1 - r ^ k.val) / (1 - r) * ε := by
+      (1 - Real.exp (L * h) ^ k.val) / (1 - Real.exp (L * h)) * maxStepInputError P L κ +
+        (1 - Real.exp (L * h) ^ k.val) / (1 - Real.exp (L * h)) * ε := by
+  let xHat := deepONetScheme (residualDeepONetStepOp approxStepOp D P S y lam) x₀
   let R : ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx) := fun n z ↦
     if hn : n < P.numSteps then
       let idx : Fin P.numSteps := ⟨n, hn⟩
-      D.eval z (flattenSensors (sampleSensors S y (P.node idx.castSucc)))
-        S.loc lam (P.stepSize idx)
+      D.eval z (flattenSensors (sampleSensors (S idx) y (P.node idx.castSucc)))
+        (S idx).loc lam (P.stepSize idx)
     else
       0
-  have hres' : ∀ n : Fin P.numSteps, ∀ z,
-      ‖approxStepOp n.val z + R n.val z -
-        localSolutionOp f (P.stepSize n) z (yLocal n) lam (P.stepSize n)‖ ≤ ε := by
-    intro n z
-    have hRn : R n.val z =
-        D.eval z (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-          S.loc lam (P.stepSize n) := by
+  have hres' : ∀ n : Fin P.numSteps,
+      ‖approxStepOp n.val (xHat n.val) + R n.val (xHat n.val) -
+        localSolutionOp f (P.stepSize n) (xHat n.val) (yLocal n) lam (P.stepSize n)‖ ≤ ε := by
+    intro n
+    have hRn : R n.val (xHat n.val) =
+        D.eval (xHat n.val) (flattenSensors (sampleSensors (S n) y (P.node n.castSucc)))
+          (S n).loc lam (P.stepSize n) := by
       simp only [R, n.isLt, ↓reduceDIte, Fin.eta]
     rw [hRn]
-    exact hres_approx n z
+    exact hres_approx n
   have hxHat_step : ∀ n : Fin P.numSteps,
-      deepONetScheme (residualDeepONetStepOp approxStepOp D P S y lam) x₀ (n.val + 1) =
-        approxStepOp n.val
-          (deepONetScheme (residualDeepONetStepOp approxStepOp D P S y lam) x₀ n.val) +
-        R n.val
-          (deepONetScheme (residualDeepONetStepOp approxStepOp D P S y lam) x₀ n.val) := by
+      xHat (n.val + 1) = approxStepOp n.val (xHat n.val) + R n.val (xHat n.val) := by
     intro n
+    dsimp only [xHat]
     rw [deepONetScheme_succ, residualDeepONetStepOp_lt]
     have hRn : R n.val
         (deepONetScheme (residualDeepONetStepOp approxStepOp D P S y lam) x₀ n.val) =
         D.eval (deepONetScheme (residualDeepONetStepOp approxStepOp D P S y lam) x₀ n.val)
-          (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-          S.loc lam (P.stepSize n) := by
+          (flattenSensors (sampleSensors (S n) y (P.node n.castSucc)))
+          (S n).loc lam (P.stepSize n) := by
       simp only [R, n.isLt, ↓reduceDIte, Fin.eta]
     rw [hRn]
   exact cumulative_error_bound_of_ode_lip f P hL x₀ y lam hy_cont hf_lip_x hf_lip_y
-    yLocal hyLocal_cont κ hκ_nonneg hy_approx approxStepOp R hres'
-    (deepONetScheme (residualDeepONetStepOp approxStepOp D P S y lam) x₀) rfl hxHat_step k
+    yLocal hyLocal_cont κ hκ_nonneg hy_approx approxStepOp R xHat hres' rfl hxHat_step k
 
 end CumulativeErrorBound
 
@@ -1382,7 +1383,7 @@ theorem exists_cumulative_error_witness :
       (Φ_approx R : ℕ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
       (xHat : ℕ → EuclideanSpace ℝ (Fin 1)),
       ContinuousOn y (Set.Icc 0 (2 * (1 / 2 : ℝ))) ∧
-      (∀ n : Fin P.numSteps, ContinuousOn (yLocal n) (Set.Icc 0 (1 / 2 : ℝ))) ∧
+      (∀ n : Fin P.numSteps, ContinuousOn (yLocal n) (Set.Icc 0 (P.stepSize n))) ∧
       (∀ n : Fin P.numSteps, 0 ≤ κ n) ∧
       (∀ n : Fin P.numSteps, ∀ s ∈ Set.Icc 0 (P.stepSize n),
         ‖y (P.node n.castSucc + s) - yLocal n s‖ ≤ κ n) ∧
@@ -1393,12 +1394,12 @@ theorem exists_cumulative_error_witness :
       xHat 0 = x₀ ∧
       (∀ n : Fin P.numSteps,
         xHat (n.val + 1) = Φ_approx n.val (xHat n.val) + R n.val (xHat n.val)) ∧
-      let r := Real.exp (1 * (1 / 2 : ℝ));
-      let kLast : Fin (P.numSteps + 1) := ⟨P.numSteps, Nat.lt_succ_self P.numSteps⟩;
-      ‖solutionOp linearDecayField (2 * (1 / 2 : ℝ)) x₀ y lam (P.node kLast) -
-        xHat kLast.val‖ ≤
-        (1 - r ^ kLast.val) / (1 - r) * maxStepInputError P 1 κ +
-          (1 - r ^ kLast.val) / (1 - r) * (1 / 4 : ℝ) := by
+      ‖solutionOp linearDecayField (2 * (1 / 2 : ℝ)) x₀ y lam
+          (P.node ⟨P.numSteps, Nat.lt_succ_self P.numSteps⟩) - xHat P.numSteps‖ ≤
+        (1 - Real.exp (1 * (1 / 2 : ℝ)) ^ P.numSteps) / (1 - Real.exp (1 * (1 / 2 : ℝ))) *
+          maxStepInputError P 1 κ +
+        (1 - Real.exp (1 * (1 / 2 : ℝ)) ^ P.numSteps) / (1 - Real.exp (1 * (1 / 2 : ℝ))) *
+          (1 / 4 : ℝ) := by
   let P := TimePartition.uniform 2 (by norm_num) (1 / 2 : ℝ) (by norm_num)
   let x₀ : EuclideanSpace ℝ (Fin 1) := 0
   let y : ℝ → EuclideanSpace ℝ (Fin 1) := fun t ↦ WithLp.toLp 2 fun _ : Fin 1 ↦ t
@@ -1435,8 +1436,8 @@ theorem exists_cumulative_error_witness :
   exact cumulative_error_bound_of_ode_lip linearDecayField P one_pos x₀ y lam
     hy_cont.continuousOn (fun x₁ x₂ y' ↦ linearDecayField_lip_x x₁ x₂ y' lam)
     (fun x y₁ y₂ ↦ linearDecayField_lip_y x y₁ y₂ lam) yLocal (fun _ ↦ continuousOn_const) κ
-    (fun _ ↦ by norm_num) hy_approx Φ_approx R hres_approx xHat rfl (fun _ ↦ rfl)
-    ⟨P.numSteps, Nat.lt_succ_self P.numSteps⟩
+    (fun _ ↦ by norm_num) hy_approx Φ_approx R xHat (fun n ↦ hres_approx n (xHat n.val))
+    rfl (fun _ ↦ rfl) ⟨P.numSteps, Nat.lt_succ_self P.numSteps⟩
 
 end Witness
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.CategoryTheory.Logic.Doctrine
 This module formalizes the construction of adding a constant of sort `X` to a Lawvere doctrine
 `P : Cᵒᵖ ⥤ PartOrd`, together with its universal property and preservation of all additional
 doctrine structures, following Section 2 of Francesca Guffanti, "Rich doctrines and Henkin's
-Theorem" (`arXiv:2310.08374v1`).
+Theorem" (`arXiv:2310.08374v2`).
 
 Given a doctrine `P` and an object `X : P.C`, the Kleisli category `AddConstCat P X` of the
 reader comonad `X ⨯ -` inherits finite products and carries a new constant

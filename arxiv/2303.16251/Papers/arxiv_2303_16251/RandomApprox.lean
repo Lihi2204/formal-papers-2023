@@ -41,14 +41,13 @@ demonstrating sharpness of the expanded feasible-input hypotheses in `arXiv:2303
 
 ## Source correspondence
 
-* `\label{sec:apx:main}` (`random.tex:109–206`) and `\label{app:apx:mainProof}`
-  (`appendix.tex:934–971`): `mracKD`, `mracKL`, and `\label{thm:apx:main}`.
+* Section V.B (`random.tex:109–206`) and Appendix D (`appendix.tex:934–971`):
+  `mracKD`, `mracKL`, and Theorem 2.
 
 ## Formalization notes
 
-* In `\label{thm:apx:main}` (`random.tex:109–156`) and `\label{app:apx:mainProof}`
-  (`appendix.tex:770–794, 854–871, 925–930`), bounding $|\check{\sigma}(u) - \check{\sigma}(v)|$
-  over draws in $\Upsilon_\lambda$ and
+* In Theorem 2 (`random.tex:109–156`) and Appendix D (`appendix.tex:770–794, 854–871, 925–930`),
+  bounding $|\check{\sigma}(u) - \check{\sigma}(v)|$ over draws in $\Upsilon_\lambda$ and
   $|\check{\sigma}(u) - \check{\sigma}(0)| = |\check{\sigma}(u)|$ requires activation growth on
   `insert 0 (feasibleInputSet Υlam B)` rather than `feasibleInputSet Υ B` or
   `feasibleInputSet Υlam B` without `0`. Repaired theorems assume growth on

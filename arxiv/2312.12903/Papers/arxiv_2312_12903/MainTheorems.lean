@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifei Duan, Yongqiang Cai, "A Minimal
-   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v1),
+   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v2),
    https://arxiv.org/abs/2312.12903. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 Formalization of Lemma 7, Lemma 8, Theorem 2 Part 1, and Theorem 3 from Yifei Duan and Yongqiang
 Cai,
 *A Minimal Control Family of Dynamical Systems for Universal Approximation*
-(`arXiv:2312.12903v1`, `root.tex`). (Theorem 2 Part 2 for
+(`arXiv:2312.12903v2`, `root.tex`). (Theorem 2 Part 2 for
 diagonal and restricted affine-invariant families is formalized in `DiagAffineUAP.lean`.)
 
 ## Main declarations
@@ -44,7 +44,7 @@ diagonal and restricted affine-invariant families is formalized in `DiagAffineUA
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2312.12903v1`):
+* `root.tex` (`arXiv:2312.12903v2`):
   - Lemma 7 (`root.tex:643-664`):
     `exists_line_not_isAffine1D_of_not_isAffineScalar`.
   - Theorem 2, Part 1 (`root.tex:232-235`, `670-683`):

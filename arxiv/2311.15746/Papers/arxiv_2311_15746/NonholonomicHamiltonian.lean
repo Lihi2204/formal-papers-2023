@@ -41,15 +41,15 @@ fiberwise quadratic Legendre inversion, and the repaired Hamiltonian reduction t
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`,
-Section `\label{SecToHamilton}`):
-- `\label{PropHamiltonian}` and `\eqref{EqHamilton}`: `IsNonholonomicHamiltonOn`,
+Section 2):
+- Proposition 2.2 and Eq. (2.8): `IsNonholonomicHamiltonOn`,
   `grad_restrictedLagrangian_injective_of_posDef`, `existsUnique_legendre_quadratic`,
   `legendreHamiltonian`, repaired in `isLagrangeDalembertSolvedOn_iff_isNonholonomicHamiltonOn`.
 
 ## Formalization Notes
 
 In `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 2),
-`\label{PropHamiltonian}` (`\eqref{EqHamilton}`) omits the hypothesis
+Proposition 2.2 (Eq. (2.8)) omits the hypothesis
 $\partial L / \partial \dot{q}^{m+j} = 0$. When $\partial L / \partial \dot{q}^{m+j} \neq 0$,
 differentiating the Legendre transform along $X_i$ picks up the matching mismatch in $X_i H + X_i L$
 (`frameDeriv_legendreHamiltonian_general`). The equivalence holds under
@@ -57,9 +57,11 @@ $\forall x\, v\, t\, j,\; \partial L / \partial \dot{q}^{m+j} = 0$
 (`isLagrangeDalembertSolvedOn_iff_isNonholonomicHamiltonOn`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
+
+open PaperLib
 
 namespace Nonholonomic
 
@@ -87,7 +89,7 @@ private lemma partialDeriv_eq_deriv_single {n : ℕ} {g : (Fin n → ℝ) → �
 
 section GeneralizedHamiltonian
 
-/-- Generalized Hamiltonian equations (`\eqref{EqHamilton}`) for $H(q, p, t)$ on $\mathcal{D}^*$. -/
+/-- Generalized Hamiltonian equations (Eq. (2.8)) for $H(q, p, t)$ on $\mathcal{D}^*$. -/
 def IsNonholonomicHamiltonOn {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (H : (Fin (m + k) → ℝ) → (Fin m → ℝ) → ℝ → ℝ)
     (q : ℝ → Fin (m + k) → ℝ) (p : ℝ → Fin m → ℝ) (s : Set ℝ) : Prop :=
@@ -110,9 +112,9 @@ theorem isNonholonomicHamiltonOn_def {m k : ℕ} (f : (Fin (m + k) → ℝ) → 
           (-frameDeriv f (fun x ↦ H x (p t) t) (q t) i) t) ∧
         (∀ j : Fin k, HasDerivAt (fun τ ↦ q τ (Fin.natAdd m j))
           (∑ i : Fin m, f (q t) j i * Dynamics.partialDeriv i (fun u ↦ H (q t) u t) (p t)) t)) :=
-  rfl
+  by rfl
 
-@[simp, grind =] theorem isNonholonomicHamiltonOn_iff {m k : ℕ}
+@[grind =] theorem isNonholonomicHamiltonOn_iff {m k : ℕ}
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (H : (Fin (m + k) → ℝ) → (Fin m → ℝ) → ℝ → ℝ)
     (q : ℝ → Fin (m + k) → ℝ) (p : ℝ → Fin m → ℝ) (s : Set ℝ) :
@@ -124,7 +126,7 @@ theorem isNonholonomicHamiltonOn_def {m k : ℕ} (f : (Fin (m + k) → ℝ) → 
           (-frameDeriv f (fun x ↦ H x (p t) t) (q t) i) t) ∧
         (∀ j : Fin k, HasDerivAt (fun τ ↦ q τ (Fin.natAdd m j))
           (∑ i : Fin m, f (q t) j i * Dynamics.partialDeriv i (fun u ↦ H (q t) u t) (p t)) t) :=
-  Iff.rfl
+  by rfl
 
 /-- Solutions of `IsNonholonomicHamiltonOn` are differentiable in `q` and satisfy the
 nonholonomic velocity constraints. -/
@@ -141,36 +143,36 @@ theorem IsNonholonomicHamiltonOn.differentiableAt_and_isConstrainedVelocity {m k
           Dynamics.partialDeriv i (fun u ↦ H (q t) u t) (p t))) t := by
     rw [hasDerivAt_pi]
     refine Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_) <;> [simpa using hqi i; simpa using hqj j]
-  refine ⟨hpi.differentiableAt, fun j ↦ ?_⟩
+  refine ⟨hpi.differentiableAt, (isConstrainedVelocity_iff f (q t) (deriv q t)).mpr fun j ↦ ?_⟩
   simp [congrFun hpi.deriv]
 
 /-- Position projection `q : Fin (m + k) → ℝ` of phase coordinates `qp : Fin (m + k + m) → ℝ`. -/
 def qPart {m k : ℕ} (qp : Fin (m + k + m) → ℝ) : Fin (m + k) → ℝ := fun r ↦ qp (Fin.castAdd m r)
 
 theorem qPart_def {m k : ℕ} (qp : Fin (m + k + m) → ℝ) :
-    qPart qp = fun r ↦ qp (Fin.castAdd m r) := rfl
+    qPart qp = fun r ↦ qp (Fin.castAdd m r) := by rfl
 
 @[simp, grind =] theorem qPart_apply {m k : ℕ} (qp : Fin (m + k + m) → ℝ) (r : Fin (m + k)) :
-    qPart qp r = qp (Fin.castAdd m r) := rfl
+    qPart qp r = qp (Fin.castAdd m r) := by rfl
 
 /-- Momentum projection `p : Fin m → ℝ` of phase coordinates `qp : Fin (m + k + m) → ℝ`. -/
 def pPart {m k : ℕ} (qp : Fin (m + k + m) → ℝ) : Fin m → ℝ := fun i ↦ qp (Fin.natAdd (m + k) i)
 
 theorem pPart_def {m k : ℕ} (qp : Fin (m + k + m) → ℝ) :
-    pPart qp = fun i ↦ qp (Fin.natAdd (m + k) i) := rfl
+    pPart qp = fun i ↦ qp (Fin.natAdd (m + k) i) := by rfl
 
 @[simp, grind =] theorem pPart_apply {m k : ℕ} (qp : Fin (m + k + m) → ℝ) (i : Fin m) :
-    pPart qp i = qp (Fin.natAdd (m + k) i) := rfl
+    pPart qp i = qp (Fin.natAdd (m + k) i) := by rfl
 
 /-- Join position `q : Fin (m + k) → ℝ` and momentum `p : Fin m → ℝ` into phase-space
 coordinates on $\mathcal{D}^* \cong \mathbb{R}^{m + k + m}$. -/
 def joinQP {m k : ℕ} (q : Fin (m + k) → ℝ) (p : Fin m → ℝ) : Fin (m + k + m) → ℝ := Fin.addCases q p
 
 theorem joinQP_def {m k : ℕ} (q : Fin (m + k) → ℝ) (p : Fin m → ℝ) :
-    joinQP q p = Fin.addCases q p := rfl
+    joinQP q p = Fin.addCases q p := by rfl
 
 @[simp, grind =] theorem joinQP_apply {m k : ℕ} (q : Fin (m + k) → ℝ) (p : Fin m → ℝ)
-    (r : Fin (m + k + m)) : joinQP q p r = Fin.addCases (motive := fun _ ↦ ℝ) q p r := rfl
+    (r : Fin (m + k + m)) : joinQP q p r = Fin.addCases (motive := fun _ ↦ ℝ) q p r := by rfl
 
 @[simp] theorem qPart_joinQP {m k : ℕ} (q : Fin (m + k) → ℝ) (p : Fin m → ℝ) :
     qPart (joinQP q p) = q := by ext r; simp
@@ -191,13 +193,13 @@ def IsNonholonomicHamiltonAutoOn {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin 
 theorem isNonholonomicHamiltonAutoOn_def {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (H : (Fin (m + k + m) → ℝ) → ℝ) (qp : ℝ → Fin (m + k + m) → ℝ) (s : Set ℝ) :
     IsNonholonomicHamiltonAutoOn f H qp s = IsNonholonomicHamiltonOn f (fun q p _ ↦ H (joinQP q p))
-      (fun τ ↦ qPart (qp τ)) (fun τ ↦ pPart (qp τ)) s := rfl
+      (fun τ ↦ qPart (qp τ)) (fun τ ↦ pPart (qp τ)) s := by rfl
 
-@[simp, grind =] theorem isNonholonomicHamiltonAutoOn_iff {m k : ℕ}
+@[grind =] theorem isNonholonomicHamiltonAutoOn_iff {m k : ℕ}
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (H : (Fin (m + k + m) → ℝ) → ℝ)
     (qp : ℝ → Fin (m + k + m) → ℝ) (s : Set ℝ) :
     IsNonholonomicHamiltonAutoOn f H qp s ↔ IsNonholonomicHamiltonOn f (fun q p _ ↦ H (joinQP q p))
-      (fun τ ↦ qPart (qp τ)) (fun τ ↦ pPart (qp τ)) s := Iff.rfl
+      (fun τ ↦ qPart (qp τ)) (fun τ ↦ pPart (qp τ)) s := by rfl
 
 /-- Velocity Hessian matrix of $L|_{\mathcal{D}}(q, v_{\mathcal{D}}, t)$ with entries
 $\frac{\partial^2 L_{\mathcal{D}}}{\partial v_{\mathcal{D}}^i \partial v_{\mathcal{D}}^j}$. -/
@@ -212,14 +214,14 @@ theorem velHessianRestricted_def {m k : ℕ} (L : (Fin (m + k) → ℝ) → (Fin
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (q : Fin (m + k) → ℝ) (vD : Fin m → ℝ)
     (t : ℝ) : velHessianRestricted L f q vD t = Matrix.of fun i j ↦
       Dynamics.partialDeriv i
-        (Dynamics.partialDeriv j (fun w ↦ restrictedLagrangian L f q w t)) vD := rfl
+        (Dynamics.partialDeriv j (fun w ↦ restrictedLagrangian L f q w t)) vD := by rfl
 
 @[simp, grind =] theorem velHessianRestricted_apply {m k : ℕ}
     (L : (Fin (m + k) → ℝ) → (Fin (m + k) → ℝ) → ℝ → ℝ)
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (q : Fin (m + k) → ℝ) (vD : Fin m → ℝ)
     (t : ℝ) (i j : Fin m) : velHessianRestricted L f q vD t i j =
       Dynamics.partialDeriv i
-        (Dynamics.partialDeriv j (fun w ↦ restrictedLagrangian L f q w t)) vD := rfl
+        (Dynamics.partialDeriv j (fun w ↦ restrictedLagrangian L f q w t)) vD := by rfl
 
 /-- If the velocity Hessian of $L|_{\mathcal{D}}$ is everywhere positive definite, then
 $v_{\mathcal{D}} \mapsto \nabla_{v_{\mathcal{D}}} L_{\mathcal{D}}$ is strictly monotone. -/
@@ -381,14 +383,15 @@ theorem legendreHamiltonian_def {m k : ℕ} (L : (Fin (m + k) → ℝ) → (Fin 
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (vD : (Fin (m + k) → ℝ) → (Fin m → ℝ) → ℝ → Fin m → ℝ)
     (q : Fin (m + k) → ℝ) (p : Fin m → ℝ) (t : ℝ) : legendreHamiltonian L f vD q p t =
-      dotProduct p (vD q p t) - restrictedLagrangian L f q (vD q p t) t := rfl
+      dotProduct p (vD q p t) - restrictedLagrangian L f q (vD q p t) t := by rfl
 
 @[simp, grind =] theorem legendreHamiltonian_apply {m k : ℕ}
     (L : (Fin (m + k) → ℝ) → (Fin (m + k) → ℝ) → ℝ → ℝ)
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (vD : (Fin (m + k) → ℝ) → (Fin m → ℝ) → ℝ → Fin m → ℝ)
     (q : Fin (m + k) → ℝ) (p : Fin m → ℝ) (t : ℝ) : legendreHamiltonian L f vD q p t =
-      dotProduct p (vD q p t) - L q (distVelocity f q (vD q p t)) t := rfl
+      dotProduct p (vD q p t) - L q (distVelocity f q (vD q p t)) t := by
+  rw [legendreHamiltonian_def, restrictedLagrangian_def]
 
 /-- Momentum partial derivative of the generalized Legendre Hamiltonian:
 $\frac{\partial H}{\partial p_i}(q, p, t) = v_{\mathcal{D}}^i(q, p, t)$. -/
@@ -407,12 +410,15 @@ theorem partialDeriv_legendreHamiltonian {m k : ℕ}
     differentiableAt_pi.mp hvD
   have h1 : DifferentiableAt ℝ (fun u ↦ dotProduct u (vD q u t)) p :=
     DifferentiableAt.fun_sum fun r _ ↦ (differentiableAt_apply r p).fun_mul (hvD_comp r)
-  have hres : DifferentiableAt ℝ (fun w ↦ restrictedLagrangian L f q w t) (vD q p t) :=
-    hL.comp (vD q p t) (hasFDerivAt_distVelocity f q (vD q p t)).differentiableAt
+  have hres : DifferentiableAt ℝ (fun w ↦ restrictedLagrangian L f q w t) (vD q p t) := by
+    rw [show (fun w ↦ restrictedLagrangian L f q w t) = (fun w ↦ L q w t) ∘ distVelocity f q from
+      funext fun w ↦ restrictedLagrangian_def L f q w t]
+    exact hL.comp (vD q p t) (hasFDerivAt_distVelocity f q (vD q p t)).differentiableAt
   have h2 : DifferentiableAt ℝ (fun u ↦ restrictedLagrangian L f q (vD q u t) t) p := by
     simpa [Function.comp_def] using hres.comp p hvD
   have hfn : (fun u ↦ legendreHamiltonian L f vD q u t) =
-      fun u ↦ dotProduct u (vD q u t) - restrictedLagrangian L f q (vD q u t) t := rfl
+      fun u ↦ dotProduct u (vD q u t) - restrictedLagrangian L f q (vD q u t) t :=
+    funext fun u ↦ legendreHamiltonian_def L f vD q u t
   rw [hfn, Dynamics.partialDeriv_sub i h1 h2]
   have hd1 : Dynamics.partialDeriv i (fun u ↦ dotProduct u (vD q u t)) p =
       vD q p t i + ∑ r : Fin m, p r * Dynamics.partialDeriv i (fun u ↦ vD q u t r) p := by
@@ -469,12 +475,12 @@ theorem frameDeriv_legendreHamiltonian_general {m k : ℕ}
   have hvD_line : ∀ r : Fin m, HasDerivAt (fun τ ↦ vD (γ τ) p t r) (dvD r) 0 := fun r ↦ by
     have hr : HasFDerivAt (fun x ↦ vD x p t r) (fderiv ℝ (fun x ↦ vD x p t r) q) (γ 0) := by
       rw [hγ0]; exact (hvD_comp r).hasFDerivAt
-    exact hr.comp_hasDerivAt 0 hγ
+    simpa only [dvD, frameDeriv_apply, Function.comp_def] using hr.comp_hasDerivAt 0 hγ
   have hf_line : ∀ j : Fin k, ∀ r : Fin m,
       HasDerivAt (fun τ ↦ f (γ τ) j r) (frameDeriv f (fun x ↦ f x j r) q i) 0 := fun j r ↦ by
     have hr : HasFDerivAt (fun x ↦ f x j r) (fderiv ℝ (fun x ↦ f x j r) q) (γ 0) := by
       rw [hγ0]; exact (hf j r).hasFDerivAt
-    exact hr.comp_hasDerivAt 0 hγ
+    simpa only [frameDeriv_apply, Function.comp_def] using hr.comp_hasDerivAt 0 hγ
   have hw : HasDerivAt (fun τ ↦ distVelocity f (γ τ) (vD (γ τ) p t)) w 0 := by
     rw [hasDerivAt_pi]; refine Fin.addCases (fun r ↦ ?_) (fun j ↦ ?_)
     · have hcast : (fun τ ↦ distVelocity f (γ τ) (vD (γ τ) p t) (Fin.castAdd k r)) =
@@ -513,13 +519,13 @@ theorem frameDeriv_legendreHamiltonian_general {m k : ℕ}
         rw [hfn]; exact DifferentiableAt.fun_sum fun r _ ↦ (hf j r).fun_mul (hvD_comp r)
     have hLx : DifferentiableAt ℝ (fun x ↦ L x (distVelocity f x (vD x p t)) t) q := by
       simpa [Function.comp_def] using hL.comp q (differentiableAt_id.prodMk hdist_diff)
-    exact h1.fun_sub hLx
+    simpa only [legendreHamiltonian_def, restrictedLagrangian_def] using h1.fun_sub hLx
   have hH_comp : HasDerivAt (fun τ ↦ legendreHamiltonian L f vD (γ τ) p t)
       (frameDeriv f (fun x ↦ legendreHamiltonian L f vD x p t) q i) 0 := by
     have hH_γ : HasFDerivAt (fun x ↦ legendreHamiltonian L f vD x p t)
         (fderiv ℝ (fun x ↦ legendreHamiltonian L f vD x p t) q) (γ 0) := by
       rw [hγ0]; exact hH_diff.hasFDerivAt
-    exact hH_γ.comp_hasDerivAt 0 hγ
+    simpa only [frameDeriv_apply, Function.comp_def] using hH_γ.comp_hasDerivAt 0 hγ
   have hLx : fderiv ℝ L₂ (q, v₀) (v, 0) = frameDeriv f (fun x ↦ L x v₀ t) q i := by
     have hmap : HasFDerivAt (fun x : Fin (m + k) → ℝ ↦ (x, v₀))
         ((ContinuousLinearMap.id ℝ (Fin (m + k) → ℝ)).prod (0 : (Fin (m + k) → ℝ) →L[ℝ] _)) q :=
@@ -548,7 +554,10 @@ theorem frameDeriv_legendreHamiltonian_general {m k : ℕ}
         ∑ j : Fin k, Dynamics.partialDeriv (Fin.natAdd m j) (fun u ↦ L q u t) v₀ * dfj j :=
       Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
     rw [hc1, hc2, add_assoc]
-  have heq := hH_comp.unique hH_line; rw [heval] at heq; rw [heq]; simp only [dfj, v₀]; ring
+  have hH_line' : HasDerivAt (fun τ ↦ legendreHamiltonian L f vD (γ τ) p t)
+      (∑ r : Fin m, p r * dvD r - fderiv ℝ L₂ (q, v₀) (v, w)) 0 := by
+    simpa only [legendreHamiltonian_def, restrictedLagrangian_def] using hH_line
+  have heq := hH_comp.unique hH_line'; rw [heval] at heq; rw [heq]; simp only [dfj, v₀]; ring
 
 /-- When $\partial L / \partial \dot{q}^{m+j} = 0$, the Legendre Hamiltonian satisfies
 $X_i H = -X_i L$. -/
@@ -571,7 +580,7 @@ theorem frameDeriv_legendreHamiltonian {m k : ℕ}
   rw [frameDeriv_legendreHamiltonian_general hvD hf hL hinv i]
   simp only [hdep, zero_mul, Finset.sum_const_zero, sub_zero]
 
-/-- Repaired `\label{PropHamiltonian}`: on an open time domain `s`, when
+/-- Repaired Proposition 2.2: on an open time domain `s`, when
 $\partial L / \partial \dot{q}^{m+j} = 0$ and `vD` inverts the fiberwise Legendre map
 $v_{\mathcal{D}} \mapsto (P\langle X_i \rangle)_i$, solved Lagrange--d'Alembert equations with
 $p_i = P\langle X_i \rangle$ are equivalent to
@@ -612,7 +621,7 @@ theorem isLagrangeDalembertSolvedOn_iff_isNonholonomicHamiltonOn {m k : ℕ}
         -frameDeriv f (fun x ↦ L x (distVelocity f (q t) (vD (q t) (p t) t)) t) (q t) i :=
     fun t ht i ↦ frameDeriv_legendreHamiltonian (hvD_q t ht) (hf t ht) (hL t ht) (hright t ht)
       (fun j ↦ hdep (q t) (distVelocity f (q t) (vD (q t) (p t) t)) t j) i
-  rw [isLagrangeDalembertSolvedOn_iff_eqEulerLagrange hdep]
+  rw [isLagrangeDalembertSolvedOn_iff_eqEulerLagrange hdep, isGeneralizedEulerLagrangeOn_iff]
   constructor
   · rintro ⟨hEL, hp⟩ t ht
     obtain ⟨hqt, hcon, hframe⟩ := hEL t ht
@@ -630,7 +639,8 @@ theorem isLagrangeDalembertSolvedOn_iff_isNonholonomicHamiltonOn {m k : ℕ}
     · rw [hdH_p t ht i, hcast i]; exact hcomp_q (Fin.castAdd k i)
     · rw [hdH_q t ht i, hv_eq, neg_neg]
       exact (hframe i).congr_of_eventuallyEq ((hs.eventually_mem ht).mono fun τ hτ ↦ hp τ hτ i)
-    · simp_rw [hdH_p t ht, hcast, ← hcon j]; exact hcomp_q (Fin.natAdd m j)
+    · simp_rw [hdH_p t ht, hcast, ← (isConstrainedVelocity_iff _ _ _).mp hcon j]
+      exact hcomp_q (Fin.natAdd m j)
   · intro hHam
     have hvel : ∀ t ∈ s, distVelocity f (q t) (vD (q t) (p t) t) = deriv q t := fun t ht ↦ by
       obtain ⟨hqt, hcon⟩ := hHam.differentiableAt_and_isConstrainedVelocity ht

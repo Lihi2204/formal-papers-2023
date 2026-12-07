@@ -31,7 +31,7 @@ the three model level-1 Leibniz algebras $\mu_{hy}$, $\mu_{he}$, $\mu_{sy}$ toge
 moment operators, criticality, and values $F_n([\mu_{hy}]) = 4$, $F_n([\mu_{he}]) = 12$,
 $F_n([\mu_{sy}]) = 20$, and the classification of level-1 Leibniz algebras (`[KO2013]`) used in
 Theorem 4.7 of Zhiqi Chen, Saiyu Wang, and Hui Zhang,
-*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v1`), proved in Lean with
+*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v3`), proved in Lean with
 standard axioms.
 
 ## Main declarations

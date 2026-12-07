@@ -19,23 +19,20 @@ import Mathlib.Data.Multiset.Filter
 # Bunched Implications Logic BI: Labeled-to-Bunched Translation `LTOB`
 
 This module formalizes the labeled-to-bunched (`LTOB`) reverse translation analysis from
-`\label{sec:translating-bunches}` (`\label{def:BI-TranslationThm-LTOB}`, and the failure and
-contravariance discussion following
-`\label{fig:gbi-example-one}`) of Lyon et al. (`arXiv:2312.03426`), verified under standard Lean
-axioms:
+Section 3.6 (Definition 20, and the failure and contravariance discussion following Figure 16) of
+Lyon et al. (`arXiv:2312.03426`), verified under standard Lean axioms:
 
 - The atomic label predicate `BILabel.IsAtomic` ($\mathcal{L}^0_L = L \cup \{\mathrm{m},
   \mathrm{a}, \varpi\}$) and the partition of labels into compound and atomic labels.
 - Multiset additive conjunction `IsConjOf`, antecedent extraction `GBISeq.formulasAt`, and the
   inductive reverse translation relation `LTOBRel` (and sequent relation `LTOBSeqRel`)
-  formalizing Definition `\label{def:BI-TranslationThm-LTOB}`.
-- The worked translation `ltobRel_example` on `ltobExampleSeq` from Example
-  `\label{ex:example-ltob-with-tp}`, together with uniqueness of the resulting bunch.
-- Failure witnesses on `ltobFailureSeq` (the premise of `(I_{\mathfrak{a}})` in
-  `\label{fig:gbi-example-one}`): root ambiguity (`ltobFailureSeq_ambiguous_root`,
-  `ltobFailureSeq_nonunique`), a minimal finite acyclic non-uniqueness witness
-  (`ltobRel_nonunique_example`), and self-loop non-termination (`ltobFailureSeq_has_selfLoop`,
-  `not_ltobRel_selfLoop`).
+  formalizing Definition 20 (`main_BSL.tex:4176-4195`).
+- The worked translation `ltobRel_example` on `ltobExampleSeq` from Example 7
+  (`main_BSL.tex:4198-4227`), together with uniqueness of the resulting bunch.
+- Failure witnesses on `ltobFailureSeq` (the premise of `(I_{\mathfrak{a}})` in Figure 16):
+  root ambiguity (`ltobFailureSeq_ambiguous_root`, `ltobFailureSeq_nonunique`), a minimal finite
+  acyclic non-uniqueness witness (`ltobRel_nonunique_example`), and self-loop non-termination
+  (`ltobFailureSeq_has_selfLoop`, `not_ltobRel_selfLoop`).
 - A concrete `ResourceMonoid` on `Fin 5` (`contravarianceResourceMonoid`) witnessing that
   $w_1 \otimes w_2 \sqsubseteq w$ does not imply comparability between $w$ and either $w_1$ or
   $w_2$ (`contravarianceResourceMonoid_witness`, `exists_resourceMonoid_mul_le_incomparable`).
@@ -61,12 +58,12 @@ axioms:
 
 ## Source correspondence
 
-- `main.tex`:
+- `main_BSL.tex` (§3.6, lines 4176–4195):
   `BILabel.IsAtomic`, `IsConjOf`, `GBISeq.formulasAt`, `GBISeq.NoConstraintTo`, `LTOBRel`,
   `LTOBSeqRel`.
-- `main.tex`: `ltobExampleSeq`, `ltobExampleBunch`,
+- `main_BSL.tex` (§3.6, lines 4198–4227): `ltobExampleSeq`, `ltobExampleBunch`,
   `ltobRel_example`, `ltobSeqRel_example`, `ltobRel_example_unique`.
-- `main.tex` (`\label{fig:gbi-example-one}` and the subsequent failure/contravariance analysis):
+- `main_BSL.tex` (§3.6, lines 3770–4056, 4288–4309):
   `ltobFailureSeq`, `ltobFailureSeq_ambiguous_root`, `ltobFailureSeq_nonunique`,
   `ltobAmbiguousSeq`, `ltobRel_nonunique_example`, `ltobFailureSeq_has_selfLoop`,
   `not_ltobRel_selfLoop`, `contravarianceResourceMonoid`,
@@ -263,8 +260,7 @@ def GBISeq.NoConstraintTo (s : GBISeq P L) (ℓ : BILabel L) : Prop :=
 /-- Definitional characterization of `GBISeq.NoConstraintTo`. -/
 @[simp]
 theorem GBISeq.noConstraintTo_iff (s : GBISeq P L) (ℓ : BILabel L) :
-    s.NoConstraintTo ℓ ↔ ∀ c ∈ s.cons, c.2 ≠ ℓ := by
-  rfl
+    s.NoConstraintTo ℓ ↔ ∀ c ∈ s.cons, c.2 ≠ ℓ := by rfl
 
 /-- Having no constraint targeting `ℓ` is equivalent to none of the three constraint-matching
 clauses of `LTOBRel` (multiplicative, additive, or atomic jump) applying at `ℓ`. -/
@@ -287,7 +283,7 @@ theorem GBISeq.noConstraintTo_iff_noClause (s : GBISeq P L) (ℓ : BILabel L) :
     · exact hj ⟨ℓ', hat, hc⟩
 
 /-- Relational formalization of the label-to-bunch translation $\mathrm{ltob}(s, \ell)$ from
-Definition `\label{def:BI-TranslationThm-LTOB}`, capturing all four clauses (multiplicative
+Definition 20 (`main_BSL.tex:4176-4195`), capturing all four clauses (multiplicative
 decomposition, additive decomposition, atomic jump, and the otherwise base cases for
 $\mathrm{m}$, $\mathrm{a}$, and formula conjunctions). -/
 inductive LTOBRel (s : GBISeq P L) : BILabel L → Bunch P → Prop where
@@ -338,8 +334,7 @@ def LTOBSeqRel (s : GBISeq P L) (Γ : Bunch P) (A : BIFormula P) : Prop :=
 /-- Definitional characterization of `LTOBSeqRel`. -/
 @[simp]
 theorem ltobSeqRel_iff (s : GBISeq P L) (Γ : Bunch P) (A : BIFormula P) :
-    LTOBSeqRel s Γ A ↔ ∃ ℓ : BILabel L, (A, ℓ) ∈ s.suc ∧ LTOBRel s ℓ Γ := by
-  rfl
+    LTOBSeqRel s Γ A ↔ ∃ ℓ : BILabel L, (A, ℓ) ∈ s.suc ∧ LTOBRel s ℓ Γ := by rfl
 
 end LTOBRelation
 
@@ -349,9 +344,9 @@ section WorkedExample
 
 variable {P : Type u}
 
-/-- The labeled sequent traced in Example `\label{ex:example-ltob-with-tp}` (the sequent at the
-bottom of the $(\land_l)$ rule, equivalently the premise of $(\ast_l)$, in
-`\label{fig:gbi-example-one}` and `gbiExampleDeriv`). -/
+/-- The labeled sequent traced in Example 7 (`main_BSL.tex:4198-4227`; the sequent at the
+bottom of the $(\land_l)$ rule, equivalently the premise of $(\ast_l)$, in Figure 16 and
+`gbiExampleDeriv`). -/
 def ltobExampleSeq (p q r : P) : GBISeq P ℕ where
   cons :=
     (.mApp (.letter 3) (.letter 4), .letter 1) ::ₘ
@@ -385,7 +380,7 @@ theorem ltobExampleSeq_suc (p q r : P) :
   rfl
 
 /-- Target bunch $(\varnothing_{\mathfrak{m}}, ((p -\!\ast (q \supset r) \land p -\!\ast q), p))$
-produced by `LTOBRel` on `ltobExampleSeq` in Example `\label{ex:example-ltob-with-tp}`. -/
+produced by `LTOBRel` on `ltobExampleSeq` in Example 7 (`main_BSL.tex:4198-4227`). -/
 def ltobExampleBunch (p q r : P) : Bunch P :=
   .mComb .mEmpty
     (.mComb
@@ -405,16 +400,16 @@ theorem ltobExampleBunch_def (p q r : P) :
 private lemma ltobExampleSeq_formulasAt_3 (p q r : P) :
     (ltobExampleSeq p q r).formulasAt (.letter 3) =
       {.aAnd (.mImp (.atom p) (.aImp (.atom q) (.atom r))) (.mImp (.atom p) (.atom q))} := by
-  have h43 : (BILabel.letter 4 : BILabel ℕ) ≠ .letter 3 := by decide
+  have h43 : (BILabel.letter 4 : BILabel ℕ) ≠ .letter 3 := by simp
   rw [ltobExampleSeq, GBISeq.formulasAt_cons_ant_eq, GBISeq.formulasAt_singleton_ant_ne _ _ h43]
   rfl
 
 private lemma ltobExampleSeq_formulasAt_4 (p q r : P) :
     (ltobExampleSeq p q r).formulasAt (.letter 4) = {.atom p} := by
-  have h34 : (BILabel.letter 3 : BILabel ℕ) ≠ .letter 4 := by decide
+  have h34 : (BILabel.letter 3 : BILabel ℕ) ≠ .letter 4 := by simp
   rw [ltobExampleSeq, GBISeq.formulasAt_cons_ant_ne _ _ h34, GBISeq.formulasAt_singleton_ant_eq]
 
-/-- Steps 1–7 of Example `\label{ex:example-ltob-with-tp}`: translating `ltobExampleSeq` at
+/-- Steps 1–7 of Example 7 (`main_BSL.tex:4198-4227`): translating `ltobExampleSeq` at
 $\ell_2$ yields `ltobExampleBunch`. -/
 theorem ltobRel_example (p q r : P) :
     LTOBRel (ltobExampleSeq p q r) (.letter 2)
@@ -431,13 +426,13 @@ theorem ltobRel_example (p q r : P) :
     simp [ltobExampleSeq_cons]
   have hnoM : (ltobExampleSeq p q r).NoConstraintTo .mUnit := by
     intro c hc; simp only [ltobExampleSeq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hc
-    rcases hc with rfl | rfl | rfl <;> decide
+    rcases hc with rfl | rfl | rfl <;> simp
   have hno3 : (ltobExampleSeq p q r).NoConstraintTo (.letter 3) := by
     intro c hc; simp only [ltobExampleSeq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hc
-    rcases hc with rfl | rfl | rfl <;> decide
+    rcases hc with rfl | rfl | rfl <;> simp
   have hno4 : (ltobExampleSeq p q r).NoConstraintTo (.letter 4) := by
     intro c hc; simp only [ltobExampleSeq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hc
-    rcases hc with rfl | rfl | rfl <;> decide
+    rcases hc with rfl | rfl | rfl <;> simp
   -- Step 1 -> 2: m(l_0, l_1) <= l_2
   refine LTOBRel.mApp hcons2 ?_ ?_
   · -- Step 2 -> 3 -> 4: m <= l_0, then ltob(m) = \varnothing_m
@@ -445,13 +440,13 @@ theorem ltobRel_example (p q r : P) :
   · -- Step 4 -> 5: m(l_3, l_4) <= l_1
     refine LTOBRel.mApp hcons1 ?_ ?_
     · -- Step 5 -> 6: formula at l_3
-      exact LTOBRel.form hno3 (by decide) (by decide)
+      exact LTOBRel.form hno3 (by simp) (by simp)
         (ltobExampleSeq_formulasAt_3 p q r ▸ IsConjOf.single _)
     · -- Step 6 -> 7: formula at l_4
-      exact LTOBRel.form hno4 (by decide) (by decide)
+      exact LTOBRel.form hno4 (by simp) (by simp)
         (ltobExampleSeq_formulasAt_4 p q r ▸ IsConjOf.single _)
 
-/-- Sequent-level translation for Example `\label{ex:example-ltob-with-tp}`. -/
+/-- Sequent-level translation for Example 7 (`main_BSL.tex:4198-4227`). -/
 theorem ltobSeqRel_example (p q r : P) :
     LTOBSeqRel (ltobExampleSeq p q r) (ltobExampleBunch p q r) (.atom r) :=
   ⟨.letter 2, by simp [ltobExampleSeq_suc], by
@@ -474,8 +469,8 @@ private lemma ltobRel_example_at_0 (p q r : P) {Γ : Bunch P}
     simp only [ltobExampleSeq_cons, Multiset.mem_cons, Multiset.mem_singleton,
       Prod.mk.injEq] at hc
     rcases hc with ⟨_, h0⟩ | ⟨_, h0⟩ | ⟨rfl, _⟩
-    · exact absurd h0 (by decide)
-    · exact absurd h0 (by decide)
+    · exact absurd h0 (by simp)
+    · exact absurd h0 (by simp)
     · exact ltobRel_example_at_mUnit p q r h'
   | form hno _ _ _ =>
     exact absurd rfl (hno (.mUnit, .letter 0) (by simp [ltobExampleSeq_cons]))
@@ -511,8 +506,8 @@ private lemma ltobRel_example_at_1 (p q r : P) {Γ : Bunch P}
       Prod.mk.injEq] at hc
     rcases hc with ⟨h0, _⟩ | ⟨_, h0⟩ | ⟨_, h0⟩
     · cases h0; rw [ltobRel_example_at_3 p q r h₁, ltobRel_example_at_4 p q r h₂]
-    · exact absurd h0 (by decide)
-    · exact absurd h0 (by decide)
+    · exact absurd h0 (by simp)
+    · exact absurd h0 (by simp)
   | aApp hc _ _ =>
     simp [ltobExampleSeq_cons] at hc
   | jump hc hat _ =>
@@ -520,8 +515,8 @@ private lemma ltobRel_example_at_1 (p q r : P) {Γ : Bunch P}
       Prod.mk.injEq] at hc
     rcases hc with ⟨rfl, _⟩ | ⟨_, h0⟩ | ⟨_, h0⟩
     · exact False.elim hat
-    · exact absurd h0 (by decide)
-    · exact absurd h0 (by decide)
+    · exact absurd h0 (by simp)
+    · exact absurd h0 (by simp)
   | form hno _ _ _ =>
     exact absurd rfl (hno (.mApp (.letter 3) (.letter 4), .letter 1)
       (by simp [ltobExampleSeq_cons]))
@@ -537,19 +532,19 @@ theorem ltobRel_example_unique (p q r : P) (Γ : Bunch P) :
       simp only [ltobExampleSeq_cons, Multiset.mem_cons, Multiset.mem_singleton,
         Prod.mk.injEq] at hc
       rcases hc with ⟨_, h0⟩ | ⟨h0, _⟩ | ⟨_, h0⟩
-      · exact absurd h0 (by decide)
+      · exact absurd h0 (by simp)
       · cases h0
         rw [ltobRel_example_at_0 p q r h₁, ltobRel_example_at_1 p q r h₂, ltobExampleBunch_def]
-      · exact absurd h0 (by decide)
+      · exact absurd h0 (by simp)
     | aApp hc _ _ =>
       simp [ltobExampleSeq_cons] at hc
     | jump hc hat _ =>
       simp only [ltobExampleSeq_cons, Multiset.mem_cons, Multiset.mem_singleton,
         Prod.mk.injEq] at hc
       rcases hc with ⟨_, h0⟩ | ⟨rfl, _⟩ | ⟨_, h0⟩
-      · exact absurd h0 (by decide)
+      · exact absurd h0 (by simp)
       · exact False.elim hat
-      · exact absurd h0 (by decide)
+      · exact absurd h0 (by simp)
     | form hno _ _ _ =>
       exact absurd rfl (hno (.mApp (.letter 0) (.letter 1), .letter 2)
         (by simp [ltobExampleSeq_cons]))
@@ -565,8 +560,8 @@ section FailureWitnesses
 
 variable {P : Type u} {L : Type v}
 
-/-- The exact premise sequent of the $(I_{\mathfrak{a}})$ rule in `\label{fig:gbi-example-one}`
-(and `gbiExampleDeriv`), containing both multiple constraints targeting $\ell_2$ (including
+/-- The exact premise sequent of the $(I_{\mathfrak{a}})$ rule in Figure 16 (`main_BSL.tex`,
+and `gbiExampleDeriv`), containing both multiple constraints targeting $\ell_2$ (including
 $\ell_1 \leqslant \ell_2$ and $\mathfrak{m}(\ell_0, \ell_1) \leqslant \ell_2$) and the self-loop
 $\mathfrak{a}(\ell_1, \ell_1) \leqslant \ell_1$. -/
 def ltobFailureSeq (p q r : P) : GBISeq P ℕ where
@@ -633,7 +628,7 @@ theorem ltobFailureSeq_ambiguous_root (p q r : P) :
   · simp [ltobFailureSeq_cons]
   · simp
   · simp [ltobFailureSeq_cons]
-  · decide
+  · simp
 
 /-- On `ltobFailureSeq` itself, `LTOBRel` already yields two distinct bunches at $\ell_2$ by
 choosing either the jump $\ell_1 \leqslant \ell_2$ or the decomposition
@@ -647,36 +642,36 @@ theorem ltobFailureSeq_nonunique (p q r : P) :
   have hnoM : (ltobFailureSeq p q r).NoConstraintTo .mUnit := by
     intro c hc
     simp only [ltobFailureSeq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hc
-    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
   have hno5 : (ltobFailureSeq p q r).NoConstraintTo (.letter 5) := by
     intro c hc
     simp only [ltobFailureSeq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hc
-    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
   have hno4 : (ltobFailureSeq p q r).NoConstraintTo (.letter 4) := by
     intro c hc
     simp only [ltobFailureSeq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hc
-    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
   have h5 : LTOBRel (ltobFailureSeq p q r) (.letter 5)
       (.form (.mImp (.atom p) (.aImp (.atom q) (.atom r)))) := by
     have hf5 : (ltobFailureSeq p q r).formulasAt (.letter 5) =
         {.mImp (.atom p) (.aImp (.atom q) (.atom r))} := by
-      have h15 : (BILabel.letter 1 : BILabel ℕ) ≠ .letter 5 := by decide
-      have h65 : (BILabel.letter 6 : BILabel ℕ) ≠ .letter 5 := by decide
-      have h45 : (BILabel.letter 4 : BILabel ℕ) ≠ .letter 5 := by decide
+      have h15 : (BILabel.letter 1 : BILabel ℕ) ≠ .letter 5 := by simp
+      have h65 : (BILabel.letter 6 : BILabel ℕ) ≠ .letter 5 := by simp
+      have h45 : (BILabel.letter 4 : BILabel ℕ) ≠ .letter 5 := by simp
       rw [ltobFailureSeq, GBISeq.formulasAt_cons_ant_ne _ _ h15,
         GBISeq.formulasAt_cons_ant_ne _ _ h15, GBISeq.formulasAt_cons_ant_eq,
         GBISeq.formulasAt_cons_ant_ne _ _ h65, GBISeq.formulasAt_singleton_ant_ne _ _ h45]
       rfl
-    exact LTOBRel.form hno5 (by decide) (by decide) (hf5 ▸ IsConjOf.single _)
+    exact LTOBRel.form hno5 (by simp) (by simp) (hf5 ▸ IsConjOf.single _)
   have h4 : LTOBRel (ltobFailureSeq p q r) (.letter 4) (.form (.atom p)) := by
     have hf4 : (ltobFailureSeq p q r).formulasAt (.letter 4) = {.atom p} := by
-      have h14 : (BILabel.letter 1 : BILabel ℕ) ≠ .letter 4 := by decide
-      have h54 : (BILabel.letter 5 : BILabel ℕ) ≠ .letter 4 := by decide
-      have h64 : (BILabel.letter 6 : BILabel ℕ) ≠ .letter 4 := by decide
+      have h14 : (BILabel.letter 1 : BILabel ℕ) ≠ .letter 4 := by simp
+      have h54 : (BILabel.letter 5 : BILabel ℕ) ≠ .letter 4 := by simp
+      have h64 : (BILabel.letter 6 : BILabel ℕ) ≠ .letter 4 := by simp
       rw [ltobFailureSeq, GBISeq.formulasAt_cons_ant_ne _ _ h14,
         GBISeq.formulasAt_cons_ant_ne _ _ h14, GBISeq.formulasAt_cons_ant_ne _ _ h54,
         GBISeq.formulasAt_cons_ant_ne _ _ h64, GBISeq.formulasAt_singleton_ant_eq]
-    exact LTOBRel.form hno4 (by decide) (by decide) (hf4 ▸ IsConjOf.single _)
+    exact LTOBRel.form hno4 (by simp) (by simp) (hf4 ▸ IsConjOf.single _)
   have h1 : LTOBRel (ltobFailureSeq p q r) (.letter 1)
       (.mComb (.form (.mImp (.atom p) (.aImp (.atom q) (.atom r)))) (.form (.atom p))) :=
     LTOBRel.mApp (by simp [ltobFailureSeq_cons]) h5 h4
@@ -716,14 +711,14 @@ theorem ltobRel_nonunique_example (p : P) :
       LTOBRel (ltobAmbiguousSeq p) (.letter 2) Γ₂ := by
   have hnoM : (ltobAmbiguousSeq p).NoConstraintTo .mUnit := by
     intro c hc; simp only [ltobAmbiguousSeq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hc
-    rcases hc with rfl | rfl | rfl <;> decide
+    rcases hc with rfl | rfl | rfl <;> simp
   have hno1 : (ltobAmbiguousSeq p).NoConstraintTo (.letter 1) := by
     intro c hc; simp only [ltobAmbiguousSeq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hc
-    rcases hc with rfl | rfl | rfl <;> decide
+    rcases hc with rfl | rfl | rfl <;> simp
   have h1 : LTOBRel (ltobAmbiguousSeq p) (.letter 1) (.form (.atom p)) := by
     have hf1 : (ltobAmbiguousSeq p).formulasAt (.letter 1) = {.atom p} := by
       rw [ltobAmbiguousSeq, GBISeq.formulasAt_singleton_ant_eq]
-    exact LTOBRel.form hno1 (by decide) (by decide) (hf1 ▸ IsConjOf.single _)
+    exact LTOBRel.form hno1 (by simp) (by simp) (hf1 ▸ IsConjOf.single _)
   have h0 : LTOBRel (ltobAmbiguousSeq p) (.letter 0) .mEmpty :=
     LTOBRel.jump (by simp [ltobAmbiguousSeq_cons]) (by simp) (LTOBRel.mUnit hnoM)
   refine ⟨.form (.atom p), .mComb .mEmpty (.form (.atom p)), ?_,
@@ -812,7 +807,7 @@ def contravarianceResourceMonoid : ResourceMonoid (Fin 5) where
   add := contravarianceAdd
   zero := 0
   top := 4
-  le := contravarianceLe
+  leSet := {p : Fin 5 × Fin 5 | contravarianceLe p.1 p.2}
   mul_assoc := by decide
   mul_comm := by decide
   one_mul := by decide

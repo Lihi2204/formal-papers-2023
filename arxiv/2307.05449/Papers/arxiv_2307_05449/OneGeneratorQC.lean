@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zohreh Aliabadi, Cem Güneri, Tekgül
    Kalaycı, "On the hull and complementarity of one generator quasi-cyclic codes and
-   four-circulant codes", arXiv:2307.05449 (v1), https://arxiv.org/abs/2307.05449. Original
+   four-circulant codes", arXiv:2307.05449 (v2), https://arxiv.org/abs/2307.05449. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,11 +14,11 @@ module
 public import Papers.arxiv_2307_05449.QuasiCyclicPairing
 
 /-!
-# Section 3 (Part 1a): 1-Generator Quasi-Cyclic Codes and Hull Dimension (`arXiv:2307.05449v1`)
+# Section 3 (Part 1a): 1-Generator Quasi-Cyclic Codes and Hull Dimension (`arXiv:2307.05449v2`)
 
 This module formalizes the first part of Section 3 of Zohreh Aliabadi,
 Cem Güneri, and Tekgül Kalaycı, *"On the hull and complementarity of one generator quasi-cyclic
-codes and four-circulant codes"* (`arXiv:2307.05449v1`):
+codes and four-circulant codes"* (`arXiv:2307.05449v2`):
 
 1. **1-generator `ℓ`-QC codes (`C = ⟨(a₁(x), …, a_ℓ(x))⟩ ⊆ R_m^ℓ`)**:
    - `oneGenRmSubmodule`, `oneGenQCCode`, `isQCCode_oneGenQCCode`
@@ -27,17 +27,17 @@ codes and four-circulant codes"* (`arXiv:2307.05449v1`):
    - Least-degree monic annihilator property (`dvd_oneGenParityPoly_iff_forall_dvd_mul`)
    - Dimension formula `dim C = m - deg g(x) = deg h(x)` (`finrank_oneGenQCCode`) and maximal
      1-generator QC codes (`IsMaximalOneGenQC`)
-2. **Theorem 3.1 (`\label{1GHULL}`, `hullDim_oneGenQCCode_general`, `hullDim_oneGenQCCode`,
+2. **Theorem 3.1 (`hullDim_oneGenQCCode_general`, `hullDim_oneGenQCCode`,
    `hullDim_oneGenQCCode_of_isMaximal`)**:
    For `C = ⟨(a₁(x), …, a_ℓ(x))⟩`, `h(x) = (x^m - 1) / gcd(a₁(x), …, a_ℓ(x), x^m - 1)`, and
    `u(x) = gcd(∑_{r=1}^ℓ a_r(x) a_r(x^{m-1}), h(x))`, the hull dimension satisfies
    `h(C) = deg u(x)`, together with the constituent Case 1 / Case 2 / Case 3 orthogonality lemma
    from the paper's proof (`span_singleton_le_euclideanDual_span_singleton_iff`).
-3. **Corollary 3.2 (`\label{1GENLCD}`, `isLCD_oneGenQCCode_iff`)**:
+3. **Corollary 3.2 (`isLCD_oneGenQCCode_iff`)**:
    `C` is LCD if and only if `gcd(∑_{r=1}^ℓ a_r(x) a_r(x^{m-1}), h(x)) = 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_05449
 
@@ -139,7 +139,7 @@ theorem range_oneGenParamMap (m : ℕ) (a : Fin l → F[X]) :
 /-- **1-generator `ℓ`-QC code (`Section 3, p. 4`)**: the `F`-linear code in `(Fin m × Fin l) → F`
 corresponding under `qcPolyEquiv F m l` to the cyclic `Rm F m`-submodule
 `⟨(a₁(x), …, a_ℓ(x))⟩ ⊆ (Rm F m)^ℓ`. -/
-def oneGenQCCode (m : ℕ) [NeZero m] {l : ℕ} (a : Fin l → F[X]) :
+@[expose] def oneGenQCCode (m : ℕ) [NeZero m] {l : ℕ} (a : Fin l → F[X]) :
     TauCeti.LinearCode F (Fin m × Fin l) :=
   Submodule.map (qcPolyEquiv F m l).symm.toLinearMap
     ((oneGenRmSubmodule m a).restrictScalars F)
@@ -303,7 +303,7 @@ theorem ker_oneGenParamMap (m : ℕ) [NeZero m] (a : Fin l → F[X]) :
   simpa using h1
 
 /-- `Rm F m` is a finite-dimensional `F`-vector space (`m ≠ 0`). -/
-instance instModuleFiniteRm (m : ℕ) [NeZero m] :
+scoped instance instModuleFiniteRm (m : ℕ) [NeZero m] :
     Module.Finite F (Rm F m) :=
   Module.Finite.equiv (TauCeti.cyclicQuotLinearEquiv F m)
 
@@ -387,7 +387,7 @@ variable {F : Type*} [Field F] {m l : ℕ}
 
 /-- The hull polynomial `P(x) = ∑_{r=1}^ℓ a_r(x) a_r(x^{m-1})` of a 1-generator `ℓ`-QC code
 `C = ⟨(a₁(x), …, a_ℓ(x))⟩` (`Theorem 3.1, p. 4`). -/
-def oneGenHullPoly (m : ℕ) {l : ℕ} (a : Fin l → F[X]) : F[X] :=
+@[expose] def oneGenHullPoly (m : ℕ) {l : ℕ} (a : Fin l → F[X]) : F[X] :=
   ∑ r : Fin l, a r * polyInvSubst m (a r)
 
 /-- Definitional unfolding of `oneGenHullPoly`. -/
@@ -395,7 +395,7 @@ theorem oneGenHullPoly_def (m : ℕ) {l : ℕ} (a : Fin l → F[X]) :
     oneGenHullPoly m a = ∑ r : Fin l, a r * polyInvSubst m (a r) := rfl
 
 /-- The monic GCD `u(x) = gcd(∑_{r=1}^ℓ a_r(x) a_r(x^{m-1}), h(x))` appearing in Theorem 3.1. -/
-def oneGenHullGcd (m : ℕ) {l : ℕ} (a : Fin l → F[X]) : F[X] :=
+@[expose] def oneGenHullGcd (m : ℕ) {l : ℕ} (a : Fin l → F[X]) : F[X] :=
   let _ := Classical.decEq F
   normalize (EuclideanDomain.gcd (oneGenHullPoly m a) (oneGenParityPoly m a))
 
@@ -692,7 +692,7 @@ theorem gcdWithXMPowSubOne_oneGenHullPoly_eq_mul (m : ℕ) [NeZero m] (a : Fin l
   exact Polynomial.eq_of_monic_of_associated hw_mon hgu_mon
     (associated_of_dvd_dvd hw_dvd_gu hgu_dvd_w)
 
-/-- **Theorem 3.1 (`\label{hull 1-gen}`, `arXiv:2307.05449v1`, Section 3, p. 4)**:
+/-- **Theorem 3.1 (`arXiv:2307.05449v2`, Section 3, p. 4)**:
 Let `C = ⟨(a₁(x), …, a_ℓ(x))⟩` be a 1-generator `ℓ`-QC code of length `mℓ` over `F` with
 `h(x) = (x^m - 1) / gcd(a₁(x), …, a_ℓ(x), x^m - 1)` and
 `u(x) = gcd(∑_{r=1}^ℓ a_r(x) a_r(x^{m-1}), h(x))`. Under the standing assumption `(m : F) ≠ 0`
@@ -738,7 +738,7 @@ theorem span_singleton_le_euclideanDual_span_singleton_iff (v w : Fin l → F) :
     obtain ⟨c, rfl⟩ := hy
     rw [smul_dotProduct, dotProduct_comm, hvw, smul_zero]
 
-/-- **Corollary 3.2 (`\label{1GENLCD}`, `arXiv:2307.05449v1`, Section 3, p. 5)**:
+/-- **Corollary 3.2 (`arXiv:2307.05449v2`, Section 3, p. 5)**:
 Let `C = ⟨(a₁(x), …, a_ℓ(x))⟩` be a 1-generator `ℓ`-QC code of length `mℓ` over `F` with
 `(m : F) ≠ 0`. Then `C` is LCD if and only if
 `gcd(∑_{r=1}^ℓ a_r(x) a_r(x^{m-1}), h(x)) = 1`. -/

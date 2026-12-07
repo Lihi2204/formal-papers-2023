@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florent Barret, Niccolò Torri,
    "Hydrodynamic limit of the Schelling model with spontaneous Glauber and Kawasaki dynamics",
-   arXiv:2302.09866v2, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
+   arXiv:2302.09866v4, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ precompactness and weak-`L²` / Mazur subdifferential closure yielding existence
 solutions (Section 6.2.1, `\label{prop:existence_sol_PDE}`), three explicit pairwise-distinct
 homogeneous solutions from the threshold datum `2ρ(T)` (Section 6.2.2, `\label{rem:non-unique}`),
 and the monotone lower/upper Duhamel iteration bracketing every mild solution (Section 6.2.2,
-`\label{rem:monotone}`), in `arXiv:2302.09866v2`. All results are proved under standard Lean axioms.
+`\label{rem:monotone}`), in `arXiv:2302.09866v4`. All results are proved under standard Lean axioms.
 
 ## Main declarations
 

@@ -25,7 +25,7 @@ Lie-Yamaguti algebras, relative Rota-Baxter operators of nonzero weights, and th
 `LieYamaguti.IsRelativeRotaBaxterOp`, `LieYamaguti.IsNijenhuisOp`, `LieYamaguti.RBOHom`,
 `LieYamaguti.RBOEquiv`, `LieYamaguti.FourDimNonLie`, and `LieYamaguti.Cochain`, under standard
 Lean axioms. The repaired Nomizu affine-connection example (`main.tex` lines 445-453) and its
-closed-manifold `S²` witness live in `Papers/arxiv-2304.06324/Nomizu.lean`.
+closed-manifold `S²` witness live in `Papers/arxiv_2304_06324/Nomizu.lean`.
 
 ## Main declarations
 
@@ -49,21 +49,19 @@ closed-manifold `S²` witness live in `Papers/arxiv-2304.06324/Nomizu.lean`.
 
 ## Source correspondence
 
-- `main.tex` lines 425-585 (`\label{LY}`-`\label{fundamental}`,
-  `\label{defi:representation}`, `\label{RLYb}`-`\label{lef}`,
-  `\label{cohomology1}`-`\label{cohomology4}`).
-- `main.tex` lines 587-782 (`\label{*1}`-`\label{*3}`,
-  `\label{homomorphism}`, `\label{v1}`-`\label{crosshomo3}`).
+- `main.tex` lines 425-585 (Section 2: Definition 2.1, Example 2.2, Definitions 2.4-2.9,
+  Remark 2.5, Lemma 2.6, Example 2.7, Proposition 2.8).
+- `main.tex` lines 587-782 (Section 3: center and derived ideal, Definitions 3.1-3.4,
+  Propositions 3.5-3.9, Theorem 3.7, Example 3.10).
 
 ## Formalization notes
 
 - Affine-connection brackets (`main.tex` lines 445-453) require `HasParallelTorsion` and
-  `HasParallelCurvature` (formalized in `Papers/arxiv-2304.06324/Nomizu.lean`).
-- Center/derived ideal (`main.tex` lines 591-593) use `∧` and `⊔`, and `D(x, y) u` (line 607) lands
+  `HasParallelCurvature` (formalized in `Papers/arxiv_2304_06324/Nomizu.lean`).
+- Center/derived ideal (`main.tex` lines 591-593) use `∩` and `+`, and `D(x, y) u` (line 607) lands
   in `C(H)`. Nijenhuis lift (lines 710-747) uses `[[-Id, T], [0, 0]]` (`[[Id, T], [0, 0]]` when `H`
   is abelian); projections (lines 749-782) use `LY.derived.toSubmodule ≤ T_sub` and
-  `span {e₁, e₃}`, `span {e₂, e₃}`. See `Papers/arxiv-2304.06324/README.md`
-  (`## Formalization Notes`).
+  `span {e₁, e₃}`, `span {e₂, e₃}`. See `README.md` (`## Formalization Notes`).
 -/
 
 public section

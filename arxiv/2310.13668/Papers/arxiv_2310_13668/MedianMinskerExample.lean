@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christof Schötz, "Variance Inequalities for
-   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v1),
+   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v4),
    https://arxiv.org/abs/2310.13668. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.InnerProductSpace.Orthonormal.Coordinates
 Formalization of the high-dimensional sphere / Beta-distribution median lower bound example
 (`sec_varineq_hadamard_median.tex`, lines 631–696) and the counterexample to the intermediate
 bowtie inclusion claimed at lines 648 and 655 of Christof Schötz, *Variance Inequalities for
-Transformed Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v1`.
+Transformed Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v4`.
 -/
 
 public section

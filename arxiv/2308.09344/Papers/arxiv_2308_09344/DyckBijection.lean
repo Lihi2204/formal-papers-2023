@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Bao, Giulio Cerbai, Yunseo
    Choi, Katelyn Gan, Owen Zhang, "On a conjecture on pattern-avoiding machines",
-   arXiv:2308.09344 (v1), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
+   arXiv:2308.09344 (v2), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ Constructs the complement-conjugated Rotem bijection between `123`-avoiding perm
 `132*` correspond under this bijection to contiguous `dudu` factors, and deduces the explicit
 bijection and equinumerosity between `(132, 321)`-sortable permutations and `dudu`-avoiding Dyck
 words, following Section 3.1 of Bao, Cerbai, Choi, Gan, and Zhang, *On a conjecture on
-pattern-avoiding machines* (`arXiv:2308.09344v1`), under standard Lean axioms.
+pattern-avoiding machines* (`arXiv:2308.09344v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ pattern-avoiding machines* (`arXiv:2308.09344v1`), under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to the Rotem-bijection and `dudu`-avoidance portion of Section 3.1 (`\label{Dyck}`,
-lines 738–783) of `arXiv:2308.09344v1`:
+lines 738–783) of `arXiv:2308.09344v2`:
 
 - Reformulated complement-conjugated Rotem sequence and bar-diagram Dyck path bijection
   (`\label{Dyck}`, lines 738–752): `rotemSeq`, `rotemSeq_zero`, `rotemSeq_succ`, `rotemDyckWord`,

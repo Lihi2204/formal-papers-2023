@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 This module formalizes the bilateral generalized shift $B_T((x_k)_{k \in \mathbb{Z}}) =
 (T x_{k+1})_{k \in \mathbb{Z}}$ on $\ell^p(\mathbb{Z}, X)$ ($1 \le p < \infty$) and
 $c_0(\mathbb{Z}, X)$ and proves the Menet–Papathanasiou characterizations under standard Lean
-axioms (`arXiv:2312.13934v1`, Section 5): $B_T$ is weakly mixing iff $T$ is weakly mixing (and,
+axioms (`arXiv:2312.13934v2`, Section 5): $B_T$ is weakly mixing iff $T$ is weakly mixing (and,
 for separable Banach spaces $X$, hypercyclic iff weakly mixing iff $T$ is weakly mixing, `[mp]`
 Corollary 2.8) and $B_T$ is mixing iff $T$ is mixing (`[mp]` Corollary 3.2).
 
@@ -51,7 +51,7 @@ Corollary 2.8) and $B_T$ is mixing iff $T$ is mixing (`[mp]` Corollary 3.2).
   `Papers.arxiv_2312_13934.isTopologicallyMixing_generalizedShiftC0_iff`.
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Section 5,
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Section 5,
 lines 882–900), proving directly under standard Lean axioms the generalized-shift
 hypercyclicity/weak-mixing equivalence (`[mp]`, Corollary 2.8) and mixing equivalence (`[mp]`,
 Corollary 3.2). Salas's theorem (`I + B_0`) lives in `SalasShift.lean`.

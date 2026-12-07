@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Kato Smoothing and Boundary Observability for the Linear KdV--KdV System
 
 This module establishes Proposition 2.4 from Capistrano-Filho, Chentouf,
-Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`), proved under standard Lean axioms (building
+Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v3`), proved under standard Lean axioms (building
 on the `GraphSpace` Sobolev lift and classical energy/Morawetz bounds from `LinearTraces` and the
 nonautonomous evolution family from `CauchyWellPosedness`).
 
@@ -50,7 +50,7 @@ nonautonomous evolution family from `CauchyWellPosedness`).
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   * Proposition 2.4:
     * Eq. (2.11): `kdv_kato_energy_le`.
     * Eq. (2.12): `kdv_kato_trace_le_totalEnergy`, `kdv_kato_trace_le`.

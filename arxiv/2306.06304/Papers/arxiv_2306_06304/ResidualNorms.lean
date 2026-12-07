@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santiago Badia, Wei Li, Alberto F. Martín,
    "Finite element interpolated neural networks for solving forward and inverse problems",
-   arXiv:2306.06304, https://arxiv.org/abs/2306.06304v2, DOI:
+   arXiv:2306.06304, https://arxiv.org/abs/2306.06304v4, DOI:
    https://doi.org/10.1016/j.cma.2023.116505. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Normed.Module.FiniteDimension
 
 Discrete variational well-posedness, residual dual norms, mass and Riesz projection operators,
 spectrally equivalent preconditioning, and boundary-imposition comparisons for finite element
-interpolated neural networks (FEINNs) following Badia, Li, and Martín (`arXiv:2306.06304v2`):
+interpolated neural networks (FEINNs) following Badia, Li, and Martín (`arXiv:2306.06304v4`):
 
 1. **Discrete Petrov–Galerkin and Galerkin well-posedness (§2.2)**: equal finite dimension of trial
    and test spaces, automatic discrete adjoint nondegeneracy, unique discrete weak solutions

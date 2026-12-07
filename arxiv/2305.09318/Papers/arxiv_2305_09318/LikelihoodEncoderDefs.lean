@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han,
-   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v1),
+   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v2),
    https://arxiv.org/abs/2305.09318. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Single-letter Bayes conditioning, conditional mutual information bridges, random codebook
 ensemble $\mathcal{C}^{(n)}$, likelihood encoder $\mathbf{F}_{M \mid X^n Z^n K}$, stochastic
 decoder $\mathbf{G}_{Y^n \mid Z^n M K}$, and auxiliary distribution $\mathbf{Q}_{X^n Y^n Z^n M K}$
-from Niu–Gündüz–Bai–Han (`arXiv:2305.09318v1`, Section IV, lines 371–450).
+from Niu–Gündüz–Bai–Han (`arXiv:2305.09318v2`, Section IV, lines 371–450).
 
 ## Main declarations
 

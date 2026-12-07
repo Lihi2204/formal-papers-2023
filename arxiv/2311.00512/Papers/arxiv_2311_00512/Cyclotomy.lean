@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Cyclotomy and Primitive Elements in Finite Fields
 
 This module formalizes the cyclotomy preliminaries from Section 3 (and Remark 2.5) of Davis,
-Huczynska, Johnson, and Polhill (arXiv:2311.00512v1):
+Huczynska, Johnson, and Polhill (arXiv:2311.00512v3):
 
 1. **Primitive elements (`IsPrimitiveElement`)**: existence in every finite field
    (`exists_isPrimitiveElement`), unit-order and discrete-log characterizations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcus Stålhammar, Cristiane Morais Smith,
-   "Fractal Nodal Band Structures", arXiv:2304.09188 (v1), https://arxiv.org/abs/2304.09188v1,
+   "Fractal Nodal Band Structures", arXiv:2304.09188 (v4), https://arxiv.org/abs/2304.09188v4,
    DOI: https://doi.org/10.1103/PhysRevResearch.5.043043. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ lemniscate equipotential contours
 $\mathrm{Re}[F(x,y,d)]^2 + \mathrm{Im}[F(x,y,d)]^2 = r^2$,
 the $|d - 1|$-fold discrete rotational symmetry of Multibrot iterates for integer $d \ge 2$, and the
 damped Newton iteration $z_{n+1} = z_n - a\,p(z_n)/p'(z_n)$ from Sections 2 and 5 of
-Stålhammar and Morais Smith (`arXiv:2304.09188v1`).
+Stålhammar and Morais Smith (`arXiv:2304.09188v4`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Stålhammar and Morais Smith (`arXiv:2304.09188v1`).
 
 ## Source correspondence
 
-* `Main_Resub.tex` (`arXiv:2304.09188v1`):
+* `Main_Resub.tex` (`arXiv:2304.09188v4`):
   - Eq. (1) -> `multibrotIter`, `multibrotIter_zero_step`,
     `multibrotIter_succ_step`, `multibrotIter_one_step`, `multibrotIter_two_step`
   - Eq. (2) -> `multibrotLemniscate`, `mem_multibrotLemniscate_iff`,

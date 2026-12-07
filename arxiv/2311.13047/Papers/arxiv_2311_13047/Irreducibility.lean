@@ -35,7 +35,7 @@ $\Psi_k(X) = X^k - \sum_{j=0}^{k-1} X^j$ from Section 2.1 of Batte and Luca (`ar
   and $\mathbb{Q}$, and $[\mathbb{Q}(\alpha(k)) : \mathbb{Q}] = k$.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Finset Complex IntermediateField
 

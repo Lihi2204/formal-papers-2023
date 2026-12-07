@@ -70,13 +70,13 @@ neural networks under respecting causality* (`arXiv:2304.02282v1`).
 ## Source correspondence
 
 * `Eskin_PINN_2023.tex`, Section 4.3 (lines 768–806):
-  * `\label{eq75}`: `petrovKudrinResidual₁`, `petrovKudrinResidual₂`, `SatisfiesPetrovKudrin`,
+  * Eq. (75): `petrovKudrinResidual₁`, `petrovKudrinResidual₂`, `SatisfiesPetrovKudrin`,
     `satisfiesPetrovKudrin_of_implicit`, `exists_smooth_petrovKudrin_solution_nhds_init`,
     `petrovKudrin_nonlinear_benchmark_witness`.
-  * `\label{eq76}`: `SatisfiesPetrovKudrinIC`, `existsUnique_petrovKudrinInitE`,
+  * Eq. (76): `SatisfiesPetrovKudrinIC`, `existsUnique_petrovKudrinInitE`,
     `petrovKudrinInitE`, `contDiff_petrovKudrinInitE`, `hasDerivAt_petrovKudrinInitE_zero`,
     `hasDerivAt_deriv_petrovKudrinInitE_zero`, `iteratedDeriv_two_petrovKudrinInitE_zero`.
-  * `\label{eq77}`: `petrovKudrinTheta`, `petrovKudrinArg`, `SatisfiesPetrovKudrinImplicit`,
+  * Eq. (77): `petrovKudrinTheta`, `petrovKudrinArg`, `SatisfiesPetrovKudrinImplicit`,
     `satisfiesPetrovKudrinImplicit_zero_iff_ic`, `petrovKudrinAxisE`,
     `satisfiesPetrovKudrinImplicit_rho_zero_iff`, `petrovKudrinWaveF`, `petrovKudrinWaveG`,
     `petrovKudrinJacA`, `petrovKudrinJacB`, `one_le_petrovKudrinJacA_zero_theta`,

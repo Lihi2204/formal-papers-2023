@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Pasini, "Embeddings and hyperplanes
-   of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$", arXiv:2306.17079 (v1),
+   of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$", arXiv:2306.17079 (v2),
    https://arxiv.org/abs/2306.17079. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 This file completes the proofs of Theorem 1.4, Corollary 1.5,
 Section 5 (Lemmas 5.1–5.3, `\label{V0}`–`\label{V2}`), Theorem 1.6, and
 Corollary 1.7 of Antonio Pasini, *Embeddings and hyperplanes of the Lie
-incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v1`), together with concrete
+incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v2`), together with concrete
 intended-domain witnesses over `GaloisField 2 2` (`n = 2`) and `ℂ` (`n = 3`), under standard Lean
 axioms.
 

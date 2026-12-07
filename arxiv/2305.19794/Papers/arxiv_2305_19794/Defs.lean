@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daizhan Cheng, "From DK-STP to Non-square
-   General Linear Algebras and General Linear Groups", arXiv:2305.19794v1,
+   General Linear Algebras and General Linear Groups", arXiv:2305.19794v2,
    https://arxiv.org/abs/2305.19794. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 # Classical and Dimension-Keeping Semi-Tensor Products
 
 Formalizes Sections 1–2.2 and Appendix-1 notations of Daizhan Cheng, *From DK-STP to Non-square
-General Linear Algebras and General Linear Groups*, `arXiv:2305.19794v1`
+General Linear Algebras and General Linear Groups*, `arXiv:2305.19794v2`
 (`DKSTP-2.tex`, lines 146–443 and 2901–3037), under standard Lean
 axioms, reusing `Matrix.allOnesVec`, `Matrix.semiTensor`, `Matrix.semiTensorVec`, and
 `Matrix.semiTensorDot` from `PaperLib.LinearAlgebra.SemiTensorProduct.{Basic,VectorAction}`.

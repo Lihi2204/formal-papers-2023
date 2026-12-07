@@ -363,10 +363,10 @@ finite syntactic variable support `support` and proof that its semantics depends
 structure AtomicConstraint (Var Val : Type*) where
   /-- Variables occurring in this constraint. -/
   support : Finset Var
-  /-- Semantic satisfaction predicate on valuations `Var → Val`. -/
-  holds : (Var → Val) → Prop
+  /-- Semantic model set on valuations `Var → Val`. -/
+  models : Set (Var → Val)
   /-- Semantic support soundness: truth depends only on variables in `support`. -/
-  dependsOn_support : DependsOn {ρ | holds ρ} (support : Set Var)
+  dependsOn_support : DependsOn models (support : Set Var)
 
 /-- A relational invariant represented as a finite conjunction of atomic constraints over an
 ambient variable set `ambientVars` (`main.tex:270–272`). -/
@@ -383,7 +383,7 @@ structure ConstraintFormula (Var Val : Type*) where
 constraint. -/
 def ConstraintFormula.models {Var Val : Type*} (I : ConstraintFormula Var Val) :
     Set (Var → Val) :=
-  {ρ | ∀ c ∈ I.constraints, c.holds ρ}
+  {ρ | ∀ c ∈ I.constraints, ρ ∈ c.models}
 
 /-- Undirected variable co-occurrence graph of a `ConstraintFormula`: two distinct variables are
 adjacent iff they co-occur in some constraint of `I`. -/
@@ -408,9 +408,9 @@ def ConstraintFormula.restrictTo {Var Val : Type*} [DecidableEq Var]
 /-- Membership characterization for `(I.restrictTo S).models`. -/
 theorem ConstraintFormula.mem_models_restrictTo_iff {Var Val : Type*} [DecidableEq Var]
     (I : ConstraintFormula Var Val) (S : Finset Var) (ρ : Var → Val) :
-    ρ ∈ (I.restrictTo S).models ↔ ∀ c ∈ I.constraints, c.support ⊆ S → c.holds ρ := by
-  simp only [ConstraintFormula.models, ConstraintFormula.restrictTo, Set.mem_ofPred_eq,
-    List.mem_filter, decide_eq_true_eq, and_imp]
+    ρ ∈ (I.restrictTo S).models ↔ ∀ c ∈ I.constraints, c.support ⊆ S → ρ ∈ c.models := by
+  change (∀ c ∈ (I.restrictTo S).constraints, ρ ∈ c.models) ↔ _
+  simp only [ConstraintFormula.restrictTo, List.mem_filter, decide_eq_true_eq, and_imp]
 
 /-- The model set of `I.restrictTo S` depends only on variables in `S`. -/
 theorem ConstraintFormula.dependsOn_restrictTo {Var Val : Type*} [DecidableEq Var]
@@ -418,7 +418,7 @@ theorem ConstraintFormula.dependsOn_restrictTo {Var Val : Type*} [DecidableEq Va
     DependsOn (I.restrictTo S).models (S : Set Var) := by
   rw [dependsOn_iff]
   intro ρ₁ ρ₂ heq
-  simp only [ConstraintFormula.mem_models_restrictTo_iff]
+  simp only [I.mem_models_restrictTo_iff]
   constructor
   · intro h c hc hsub
     have := c.dependsOn_support.mem_iff fun v hv ↦ heq v (hsub hv)
@@ -582,7 +582,7 @@ theorem ZoneConstraint.dependsOn_vars {Var : Type*} [DecidableEq Var] (zc : Zone
 def ZoneConstraint.toAtomic {Var : Type*} [DecidableEq Var] (zc : ZoneConstraint Var) :
     AtomicConstraint Var ℤ where
   support := zc.vars
-  holds := zc.eval
+  models := {ρ | zc.eval ρ}
   dependsOn_support := zc.dependsOn_vars
 
 /-- A Zone invariant over ambient variables `ambientVars`, represented as a finite conjunction
@@ -617,8 +617,9 @@ theorem ZoneInvariant.models_toConstraintFormula {Var : Type*} [DecidableEq Var]
     (Z : ZoneInvariant Var) :
     Z.toConstraintFormula.models = Z.models := by
   ext ρ
-  simp [ZoneInvariant.toConstraintFormula, ConstraintFormula.models, ZoneInvariant.models,
-    ZoneConstraint.toAtomic]
+  change (∀ c ∈ Z.constraints.map ZoneConstraint.toAtomic, ρ ∈ c.models) ↔
+    ∀ zc ∈ Z.constraints, zc.eval ρ
+  simp [ZoneConstraint.toAtomic]
 
 /-- The four program variables `w, x, y, z` from Figure 1 (`main.tex:280`). -/
 inductive Fig1Var : Type
@@ -765,12 +766,15 @@ def fig1FalseDep (u v : Fig1Var) : Prop :=
 
 /-- Figure 1(b) false branch under minimal comparison (`\xmark`, `main.tex:369, 393–395`):
 Algorithm 1 terminates in `0` iterations returning `{x, y, z}`, and minimal comparison finds
-the changed components equivalent (carry-over precision eliminated). -/
+the restricted changed components of `I_f` and `Ĩ_f` equivalent (carry-over precision
+eliminated). -/
 theorem fig1_false_minimal_comparison :
     let f := reachClosure fig1AllVars fig1FalseDep
     let st := commonVarSetState fig1AllVars f f {.x, .y} {.x, .y}
     st.s1 = {.x, .y, .z} ∧ st.s2 = {.x, .y, .z} ∧ st.iterations = 0 ∧
-      PrecisionEquiv fig1FalseChanged.models fig1FalseChanged.models := by
+      PrecisionEquiv (fig1OrigFalse.toConstraintFormula.restrictTo st.s1).models
+        (fig1ImprFalse.toConstraintFormula.restrictTo st.s2).models ∧
+      (fig1OrigFalse.toConstraintFormula.restrictTo st.s1).models = fig1FalseChanged.models := by
   intro f st
   have hf : f {.x, .y} = {.x, .y, .z} := by
     ext v
@@ -805,8 +809,42 @@ theorem fig1_false_minimal_comparison :
   have hst : st = initState f f {.x, .y} {.x, .y} := by
     change commonVarSetState fig1AllVars f f {.x, .y} {.x, .y} = _
     rw [commonVarSetState_eq_runFuel, runFuel_eq_of_eq h0 (Nat.zero_le _), runFuel_zero]
+  have horig : (fig1OrigFalse.toConstraintFormula.restrictTo {.x, .y, .z}).models =
+      fig1FalseChanged.models := by
+    ext ρ
+    rw [ConstraintFormula.mem_models_restrictTo_iff]
+    simp only [fig1OrigFalse, fig1FalseChanged, ZoneInvariant.toConstraintFormula,
+      ZoneInvariant.models, Set.mem_ofPred_eq, List.mem_map, List.mem_cons,
+      List.not_mem_nil, or_false, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂,
+      ZoneConstraint.toAtomic, ZoneConstraint.vars]
+    constructor
+    · intro h zc hzc
+      rcases hzc with rfl | rfl
+      · exact h _ (Or.inl rfl) (by decide)
+      · exact h _ (Or.inr rfl) (by decide)
+    · rintro h zc (rfl | rfl) _
+      · exact h _ (Or.inl rfl)
+      · exact h _ (Or.inr rfl)
+  have himpr : (fig1ImprFalse.toConstraintFormula.restrictTo {.x, .y, .z}).models =
+      fig1FalseChanged.models := by
+    ext ρ
+    rw [ConstraintFormula.mem_models_restrictTo_iff]
+    simp only [fig1ImprFalse, fig1FalseChanged, ZoneInvariant.toConstraintFormula,
+      ZoneInvariant.models, Set.mem_ofPred_eq, List.mem_map, List.mem_cons,
+      List.not_mem_nil, or_false, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂,
+      ZoneConstraint.toAtomic, ZoneConstraint.vars]
+    constructor
+    · intro h zc hzc
+      rcases hzc with rfl | rfl
+      · exact h _ (Or.inl rfl) (by decide)
+      · exact h _ (Or.inr (Or.inl rfl)) (by decide)
+    · rintro h zc (rfl | rfl | rfl) hsub
+      · exact h _ (Or.inl rfl)
+      · exact h _ (Or.inr rfl)
+      · exact absurd hsub (by decide)
   rw [hst]
-  simp [hf, precisionEquiv_iff]
+  simp only [initState_s1, initState_s2, initState_iterations, hf, precisionEquiv_iff, true_and]
+  exact ⟨horig.trans himpr.symm, horig⟩
 
 /-- Directed variable dependency for `I_t` (`fig1OrigTrue`): `y → x` from `y ≤ x`, with `w` and
 `z` not pulled in by `{x, y}` (`main.tex:302–303, 547–552`). -/

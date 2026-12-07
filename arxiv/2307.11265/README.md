@@ -1,5 +1,7 @@
 # Unique Common Fixed Point Results for Four Weakly Commuting Maps in $G$-Metric Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All entries below refer to the compiled LaTeX source `main.tex` of `arXiv:2307.11265v1` (`CC BY 4.0`). Compiling counterexamples on genuine $G$-metric spaces and sharp amended theorems are formalized in `Papers/arxiv_2307_11265/ErrataCounterexamples.lean`.

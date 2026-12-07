@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Andre Luiz P. de Lima, Andrew K. Harter,
 Michael J. Martin, and Anatoly Zlotnik, "Optimal Ensemble Control of Matter-Wave Splitting in
-Bose-Einstein Condensates", arXiv:2309.08807 (v1), https://arxiv.org/abs/2309.08807.
+Bose-Einstein Condensates", arXiv:2309.08807 (v2), https://arxiv.org/abs/2309.08807.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -35,7 +35,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 This module formalizes the continuum ensemble performance index $I_e$ and fidelity $1 - I_e$ of
 Section V (`\eqref{eq:performance_index}`) together with Riemann-sum convergence and the analytical
-two-level ($N^+ = 1$) non-robustness witness for `arXiv:2309.08807v1`, under standard Lean axioms.
+two-level ($N^+ = 1$) non-robustness witness for `arXiv:2309.08807v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ two-level ($N^+ = 1$) non-robustness witness for `arXiv:2309.08807v1`, under sta
 ## Source correspondence
 
 Corresponds to Section III and Section V (`\label{sec:results}`,
-`\eqref{eq:performance_index}`) of `arXiv:2309.08807v1`:
+`\eqref{eq:performance_index}`) of `arXiv:2309.08807v2`:
 - Continuum ensemble error $I_e$ and fidelity $1 - I_e$: `ensemblePerformanceIndex`,
   `ensembleFidelity`, `tendsto_sampledSquarePulseCost_ensemblePerformanceIndex`,
   `twoLevelNominalSplitter`.

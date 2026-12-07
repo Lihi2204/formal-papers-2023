@@ -23,7 +23,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2302.05568v1"
     source_category: "arxiv"
-    arxiv: "2302.05568v1"
+    arxiv: "2302.05568"
+    arxiv_version: "v1"
     submitted_date: "2023-02-10"
 
 classification:

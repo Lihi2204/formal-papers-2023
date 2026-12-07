@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "Stable Densities, Fractional Integrals and the Mittag-Leffler Function",
-arXiv:2304.00526v1 (2023), https://arxiv.org/abs/2304.00526v1. Original paper copyright (c) 2023
+arXiv:2304.00526v3 (2023), https://arxiv.org/abs/2304.00526v3. Original paper copyright (c) 2023
 Nomvelo Karabo Sibisi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ This module formalizes the Section 2.2/2.3 special-function and convolution iden
 with Theorem 1 (Gamma-scale mixture representation of the four-parameter Prabhakar kernel) and the
 unrestricted real and complex Laplace transforms of the Prabhakar and Mittag-Leffler kernels in
 Nomvelo Karabo Sibisi, *Stable Densities, Fractional Integrals and the Mittag-Leffler Function*
-(`arXiv:2304.00526v1`), under standard Lean axioms.
+(`arXiv:2304.00526v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ Nomvelo Karabo Sibisi, *Stable Densities, Fractional Integrals and the Mittag-Le
 
 ## Formalization Notes
 
-* **Boundary value at $x = 0$ in `\label{thm:ML4par}` (`arXiv:2304.00526v1`)**:
+* **Boundary value at $x = 0$ in `\label{thm:ML4par}` (`arXiv:2304.00526v3`)**:
   The statement of Theorem 1 writes $(x \ge 0)$ for the pointwise identity
   $M_{\alpha, \gamma + \theta/\alpha}^{\beta - \alpha \gamma}(x \mid \lambda) =
   x^{\beta + \theta - 1} E_{\alpha, \beta + \theta}^{\gamma + \theta/\alpha}(-\lambda x^\alpha)$.
@@ -85,7 +85,7 @@ Nomvelo Karabo Sibisi, *Stable Densities, Fractional Integrals and the Mittag-Le
   diverges to $+\infty$ as $x \to 0^+$. Accordingly, Theorem 1 is proved in full parameter
   generality on $(0, \infty)$ (`rlMixture_fourParam_eq_prabhakarKernelNeg`) and extended to
   $[0, \infty)$ whenever $1 < \beta + \theta$.
-* **Boundary $\mathrm{Re}(s) = 0$ in `\label{eq:LaplaceML}` (`arXiv:2304.00526v1`)**:
+* **Boundary $\mathrm{Re}(s) = 0$ in `\label{eq:LaplaceML}` (`arXiv:2304.00526v3`)**:
   Equation `\label{eq:LaplaceML}` writes $\mathrm{Re}(s) \ge 0$ for the unilateral Laplace
   transform of $E_\alpha(-\lambda x^\alpha)$; at $\lambda = 0$ and $s = 0$ the integral
   $\int_0^\infty 1\,dx$ diverges and $0^{\alpha - 1} / 0^\alpha$ is indeterminate. The identity

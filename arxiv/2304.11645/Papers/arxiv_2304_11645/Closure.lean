@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Fang and Xiying Yuan,
-   "Turán problems for linear forests and cliques", arXiv:2304.11645v1,
-   https://arxiv.org/abs/2304.11645v1. Original paper copyright (c) 2023 Tao Fang and Xiying Yuan,
+   "Turán problems for linear forests and cliques", arXiv:2304.11645v2,
+   https://arxiv.org/abs/2304.11645v2. Original paper copyright (c) 2023 Tao Fang and Xiying Yuan,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -15,10 +15,10 @@ import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 
 /-!
-# Closure and Strong-Closure Lemmas for `arXiv:2304.11645v1`
+# Closure and Strong-Closure Lemmas for `arXiv:2304.11645v2`
 
 This module formalizes Lemmas 2.4 and 2.5 from Section 2 of Tao Fang and Xiying Yuan,
-*"Turán problems for linear forests and cliques"* (`arXiv:2304.11645v1`), under standard Lean
+*"Turán problems for linear forests and cliques"* (`arXiv:2304.11645v2`), under standard Lean
 axioms.
 
 ## Main declarations

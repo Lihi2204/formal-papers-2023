@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Sun, "Some Ramsey-type results",
-   arXiv:2305.01909 (v1), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
+   arXiv:2305.01909 (v2), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Tactic.TFAE
 Characterizations of finite graph families $\mathcal{H}$ whose connected $\mathcal{H}$-free graphs
 have uniformly bounded domination number, connected domination number, cut-vertex count
 ($\mathrm{adh}(v) \ge 2$), or locally disconnected vertex count ($c(N(v)) \ge 2$), for Jin Sun,
-*"Some Ramsey-type results"* (`arXiv:2305.01909v1`).
+*"Some Ramsey-type results"* (`arXiv:2305.01909v2`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ have uniformly bounded domination number, connected domination number, cut-verte
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2305.01909v1`):
+Corresponds to `main.tex` (`arXiv:2305.01909v2`):
 - `main.tex:203-209, 376-397`: characterization of bounded
   $\#\{v \in V(G) : c(N(v)) \ge 2\}$ on connected $\mathcal{H}$-free graphs
   (`bounded_connected_neighborComp_ge_two_iff`).

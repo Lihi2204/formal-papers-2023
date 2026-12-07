@@ -1,10 +1,12 @@
 # Time-Domain Channel Estimation for Extremely Large MIMO THz Communication Systems Under Dual-Wideband Fading Conditions
 
-Lean 4 formalization of the mathematical channel models, spatial-wideband delay bounds, matrix factorizations, and alternating direction method of multipliers (ADMM) subproblem identities from `arXiv:2310.14745v1`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical channel models, spatial-wideband delay bounds, matrix factorizations, and alternating direction method of multipliers (ADMM) subproblem identities from `arXiv:2310.14745v2`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The following minor discrepancies were identified in `manuscript.tex` (`arXiv:2310.14745v1`) during formalization. Items 1–3 and 5 are accompanied by compiling counterexamples in [`Papers/arxiv_2310_14745/ErrataExamples.lean`](Papers/arxiv_2310_14745/ErrataExamples.lean), and all are resolved cleanly in the main formalization modules.
+The following minor discrepancies were identified in `manuscript.tex` (`arXiv:2310.14745v2`) during formalization. Items 1–3 and 5 are accompanied by compiling counterexamples in [`Papers/arxiv_2310_14745/ErrataExamples.lean`](Papers/arxiv_2310_14745/ErrataExamples.lean), and all are resolved cleanly in the main formalization modules.
 
 1. **Proposition 1 delay-indicator vector dimension and noise matrix shape (Section III-A, Proposition 1, Eq. (14); `manuscript.tex:207, 210`)**:
    - *Source statement*: Eq. (14) (`manuscript.tex:207`) writes $\mathbf{E} \triangleq \mathbf{I}_T \otimes [e_{1,1,1}, \ldots, e_{M,N,L_p}]^{\mathrm{T}} \in \{0,1\}^{MNL_pKT \times T}$ with scalar entries $e_{m,n,\ell} \in \{0,1\}$, and `manuscript.tex:210` writes $\mathbf{N} \in \mathbb{C}^{M \times N}$.
@@ -36,14 +38,14 @@ The following minor discrepancies were identified in `manuscript.tex` (`arXiv:23
 - **Title**: *Time-Domain Channel Estimation for Extremely Large MIMO THz Communication Systems Under Dual-Wideband Fading Conditions*
 - **Author(s)**: Evangelos Vlachos, Aryan Kaushik, Yonina C. Eldar, George C. Alexandropoulos
 - **Copyright**: Copyright © 2023 Evangelos Vlachos, Aryan Kaushik, Yonina C. Eldar, George C. Alexandropoulos (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.14745 (`arXiv:2310.14745v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2310.14745 (`arXiv:2310.14745v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all analytical propositions, algebraic matrix factorizations, propagation-delay inequalities, and optimization reformulations in Sections II–III of `arXiv:2310.14745v1` under standard Lean axioms:
+This formalization covers all analytical propositions, algebraic matrix factorizations, propagation-delay inequalities, and optimization reformulations in Sections II–III of `arXiv:2310.14745v2` under standard Lean axioms:
 
 1. **Wideband Channel Model & Combined TX-RX Beam-Squint Bounds (`ChannelModel.lean`)**:
    - Multi-path Saleh–Valenzuela baseband channel gains $h_{m,n,\ell} = \bar{\alpha}_\ell c_{m,n,\ell}$, continuous-time normalized-$\mathrm{sinc}$ response `continuousChannelResponse` (`normalizedSinc`), per-antenna channel vectors $\mathbf{h}_m$, and the block-diagonal effective channel matrix $\mathbf{H} = \mathrm{blkdiag}(\mathbf{h}_1^{\mathrm{T}}, \ldots, \mathbf{h}_M^{\mathrm{T}})$ (Eq. (4) and Eq. (12)).
@@ -62,7 +64,7 @@ This formalization covers all analytical propositions, algebraic matrix factoriz
 4. **Source Discrepancies & Counterexamples (`ErrataExamples.lean`)**:
    - Compiling Lean counterexamples documenting minor index, gradient, and projection discrepancies in `manuscript.tex`; see [Formalization Notes](#formalization-notes).
 
-Section IV of `arXiv:2310.14745v1` presents Monte-Carlo MATLAB simulation plots (convergence curves and NMSE comparisons against SNR and training length) rather than formal mathematical claims and is not formalized.
+Section IV of `arXiv:2310.14745v2` presents Monte-Carlo MATLAB simulation plots (convergence curves and NMSE comparisons against SNR and training length) rather than formal mathematical claims and is not formalized.
 
 ## Module Map
 

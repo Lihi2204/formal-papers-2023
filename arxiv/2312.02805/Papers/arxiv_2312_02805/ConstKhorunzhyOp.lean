@@ -34,8 +34,8 @@ and `μ_w`-integrability `integrable_constKhorunzhy_integrand`, proved under sta
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2312.02805v1`), Section 4.4:
-* Operator `F_z` (Eq. (4.20)) and its `x`-independent slice for `G_N` (Theorem 2.7 / Eq. (4.31)).
+`main.tex` (`arXiv:2312.02805v1`), Section 4.1:
+* Operator `F_z` (Eq. (4.32)) and its `x`-independent slice for `G_N` (Theorem 2.9 / Eq. (4.45)).
 -/
 
 public section

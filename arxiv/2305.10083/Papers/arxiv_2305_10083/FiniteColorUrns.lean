@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Papers.arxiv_2305_10083.StickBreakingLimit
 # Finite-Color Urn Schemes, Block-Diagonal Reinforcement, and Three-Color Classification
 
 This module formalizes finite-color measure-valued Pólya urn sequences ($\mathrm{MVPS}$) in Sariev
-and Savov (`arXiv:2305.10083v1`) with atomic initial probability measures and nonnegative matrix
+and Savov (`arXiv:2305.10083v4`) with atomic initial probability measures and nonnegative matrix
 replacement kernels, establishing:
 
 1. **Finite-color base measures and matrix replacement kernels**: `urnProbMeasure`,
@@ -77,8 +77,8 @@ replacement kernels, establishing:
 
 ## Source correspondence
 
-- `\label{example:abs_cont:k-color}` in
-  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v1`):
+- Section 3.2, Example 3.11 ($k$-color urn, lines 270–321) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `urnProbMeasure`, `urnWeightBaseMeasure`, `urnMatrixKernel`,
   `IsMVPS.urn_prob_eq_sum_predictive`, `IsMVPS.urn_matrix_eq_zero_of_weight_eq_zero`,
   `IsMVPS.urnMatrixKernel_absolutelyContinuous_of_pos`, `IsBlockDiagonalUrnMatrix`,
@@ -235,6 +235,7 @@ every row sum $\sum_j a_{i,j}$ is strictly positive. -/
 theorem isReplacementKernel_urnMatrixKernel {a : ι → ι → ℝ} (ha_nonneg : ∀ i j, 0 ≤ a i j)
     (ha_row : ∀ i, 0 < ∑ j : ι, a i j) :
     IsReplacementKernel (urnMatrixKernel a) := by
+  rw [isReplacementKernel_iff]
   refine ⟨fun i ↦ ?_, fun i ↦ ⟨fun h0 ↦ ?_⟩⟩
   · rw [urnMatrixKernel_apply]
     exact isFiniteMeasure_urnProbMeasure (a i)
@@ -309,7 +310,7 @@ theorem IsMVPS.urn_prob_eq_sum_predictive
       (mvpsPredictiveKernel θ (urnProbMeasure p) (urnMatrixKernel a) 1
         (prefixTuple X 1 ω)).real {i} = g (X 0 ω) := by
     have hpre : prefixTuple X 1 ω = fun _ : Fin 1 ↦ X 0 ω :=
-      funext fun k ↦ by fin_cases k; rfl
+      funext fun k ↦ by fin_cases k; exact prefixTuple_apply X 1 ω 0
     rw [hpre, mvpsPredictiveKernel_one_real_apply h.theta_pos (urnProbMeasure p)
       h.isReplacementKernel.isFiniteMeasure (X 0 ω) {i},
       urnProbMeasure_real_singleton (hp_nonneg i),
@@ -423,7 +424,7 @@ lemma isBlockDiagonalUrnMatrix_def (p : ι → ℝ) (m : ℝ) (c : Setoid ι) (a
   rfl
 
 omit [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
-@[simp, grind =]
+@[grind =]
 lemma isBlockDiagonalUrnMatrix_iff {p : ι → ℝ} {m : ℝ} {c : Setoid ι} {a : ι → ι → ℝ} :
     IsBlockDiagonalUrnMatrix p m c a ↔
       0 < m ∧ ∀ i j : ι,
@@ -491,6 +492,7 @@ private lemma exists_partition_of_setoid [Finite ι] (c : Setoid ι) :
       else ∅
     else ∅
   have hD_part : IsCountableMeasurablePartition D := by
+    rw [isCountableMeasurablePartition_iff]
     refine ⟨fun _ ↦ MeasurableSet.of_discrete, fun k₁ k₂ hne ↦ ?_, ?_⟩
     · wlog hlt : k₁ < k₂ generalizing k₁ k₂
       · exact (this k₂ k₁ hne.symm (lt_of_le_of_ne (not_lt.mp hlt) hne.symm)).symm
@@ -569,7 +571,8 @@ theorem IsMVPS.exchangeable_urn_iff_block_diagonal
         urnProbMeasure_real_singleton (hp_pos j).le, hall i j, mul_div_cancel_left₀ _ hrow.ne']
   rw [hrank1_iff]
   refine or_congr_right ⟨?_, ?_⟩
-  · rintro ⟨⟨m, hm_pos, hm_ae⟩, D, hD, hRD_ae⟩
+  · rintro ⟨hbal, D, hD, hRD_ae⟩
+    rcases isBalancedKernel_iff.mp hbal with ⟨m, hm_pos, hm_ae⟩
     have hm_all : ∀ i : ι, ∑ l : ι, a i l = m := fun i ↦ by
       have hi := (ae_urnProbMeasure_iff hp_pos).mp hm_ae i
       rwa [urnMatrixKernel_real_univ (ha_nonneg i)] at hi
@@ -594,8 +597,9 @@ theorem IsMVPS.exchangeable_urn_iff_block_diagonal
     · rw [indicator_of_notMem hij, indicator_of_notMem hij]
       ring
   · rintro ⟨m, c, hblk⟩
-    have hbal : IsBalancedKernel ν R := ⟨m, hblk.1, Filter.Eventually.of_forall fun i ↦ by
-      rw [urnMatrixKernel_real_univ (ha_nonneg i), hblk.row_sum_eq hp_pos i]⟩
+    have hbal : IsBalancedKernel ν R := isBalancedKernel_iff.mpr ⟨m, hblk.1,
+      Filter.Eventually.of_forall fun i ↦ by
+        rw [urnMatrixKernel_real_univ (ha_nonneg i), hblk.row_sum_eq hp_pos i]⟩
     obtain ⟨D, hD, hD_cells⟩ := exists_partition_of_setoid c
     refine ⟨hbal, D, hD, Filter.Eventually.of_forall fun i ↦ ?_⟩
     obtain ⟨k, hDk⟩ := hD_cells i
@@ -661,7 +665,7 @@ theorem IsMVPS.exchangeable_urn_pos_subtype_block_diagonal
   have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
   have : IsMarkovKernel (normalizeKernel R) := h.isReplacementKernel.isMarkovKernel_normalizeKernel
   by_cases hbal : IsBalancedKernel ν R
-  · obtain ⟨m, hm_pos, hm_ae⟩ := hbal
+  · obtain ⟨m, hm_pos, hm_ae⟩ := isBalancedKernel_iff.mp hbal
     obtain ⟨D, hD, hRD_ae, _⟩ := h.exists_partition_of_exchangeable_of_countable hexch
     let c : Setoid {i : ι // 0 < p i} :=
       Setoid.ker fun i : {i : ι // 0 < p i} ↦ partitionLabel D hD i.1

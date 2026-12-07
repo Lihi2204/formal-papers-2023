@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhan Jiang, "The doubly asymmetric simple
    exclusion process, the colored Boolean process, and the restricted random growth model",
-   arXiv:2312.09427 (arXiv:2312.09427v1), https://arxiv.org/abs/2312.09427v1. Original paper
+   arXiv:2312.09427 (arXiv:2312.09427v2), https://arxiv.org/abs/2312.09427v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ Formalizes the two-stage algebraic and real Markov-chain lumping hierarchy
 $\mathrm{DASEP}(n, p, q) \to \mathrm{CBP}(n, p, q) \to \mathrm{RRG}(n, p, q)$, the closed-form
 primitive stationary polynomials of $\mathrm{CBP}(n, p, q)$ and $\mathrm{RRG}(n, p, q)$, and the
 steady-state proportionality theorems for $\mathrm{DASEP}(n, p, q)$ from
-`dasep.tex` (`arXiv:2312.09427v1`, Sections 1–3), proved under
+`dasep.tex` (`arXiv:2312.09427v2`, Sections 1–3), proved under
 standard Lean axioms.
 
 ## Main declarations (in `Papers.arxiv_2312_09427`)
@@ -45,7 +45,7 @@ standard Lean axioms.
   `sum_partPermSet_dasepStationaryPoly_eval_div_eq`.
 
 ## Source correspondence
-`dasep.tex` (`arXiv:2312.09427v1`, Sections 1–3):
+`dasep.tex` (`arXiv:2312.09427v2`, Sections 1–3):
 * Section 1 (`dasep.tex:102–118`), Theorem 1.4, Corollary 1.7.
 * Section 2, Theorem 2.3, Proposition 2.4, Corollary 2.5, Theorem 2.6.
 * Section 3, Example 3.1, Remark 3.2 & Figure 3,

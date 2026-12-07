@@ -1,11 +1,13 @@
-# On a Conjecture on Pattern-Avoiding Machines (`arXiv:2308.09344v1`)
+# On a Conjecture on Pattern-Avoiding Machines (`arXiv:2308.09344v2`)
 
-Lean 4 formalization of **Christopher Bao, Giulio Cerbai, Yunseo Choi, Katelyn Gan, and Owen Zhang**, *"On a conjecture on pattern-avoiding machines"*, `arXiv:2308.09344v1` (2023), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Christopher Bao, Giulio Cerbai, Yunseo Choi, Katelyn Gan, and Owen Zhang**, *"On a conjecture on pattern-avoiding machines"*, `arXiv:2308.09344v2` (2023), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Source audited: Christopher Bao, Giulio Cerbai, Yunseo Choi, Katelyn Gan, and Owen Zhang,
-*"On a conjecture on pattern-avoiding machines"*, `arXiv:2308.09344v1`
+*"On a conjecture on pattern-avoiding machines"*, `arXiv:2308.09344v2`
 (`paper_single_file.tex`).
 
 ### 1. Lemma 4.3 (`paper_single_file.tex:817–822`): Omitted $n \neq 3$ Condition
@@ -70,14 +72,14 @@ Source audited: Christopher Bao, Giulio Cerbai, Yunseo Choi, Katelyn Gan, and Ow
 - **Title**: *On a conjecture on pattern-avoiding machines*
 - **Author(s)**: Christopher Bao, Giulio Cerbai, Yunseo Choi, Katelyn Gan, Owen Zhang
 - **Copyright**: Copyright © 2023 Christopher Bao, Giulio Cerbai, Yunseo Choi, Katelyn Gan, Owen Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.09344 (`arXiv:2308.09344v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2308.09344 (`arXiv:2308.09344v2`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification
 
-All definitions, lemmas, propositions, theorems, corollaries, and bijective constructions of `arXiv:2308.09344v1` are formalized inside `namespace Papers.arxiv_2308_09344` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems and zero conditional hypotheses on the proved results:
+All definitions, lemmas, propositions, theorems, corollaries, and bijective constructions of `arXiv:2308.09344v2` are formalized inside `namespace Papers.arxiv_2308_09344` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems and zero conditional hypotheses on the proved results:
 
 1. **The $(132, 321)$-machine and Theorem 1.1**:
    - Characterizes $(132, 321)$-sortable permutations as $\mathrm{Sort}_n(132, 321) = \mathrm{Av}_n(123, 132^*)$ via left-to-right minimum persistence in the $(132, 321)$-stack (`sort132_321_eq_avoids_perm123_perm132Star`).
@@ -90,7 +92,7 @@ All definitions, lemmas, propositions, theorems, corollaries, and bijective cons
 
 3. **Future Directions (Section 5)**:
    - The open Wilf-equivalence $|\mathrm{Sort}_n(132, 213)| = |\mathrm{Sort}_n(213, 312)|$ of Baril, Cerbai, Khalil, and Vajnovszki (2021) is stated in `PaperLib.Combinatorics.PermutationPattern.StackSorting` as `Equiv.Perm.BarilCerbaiKhalilVajnovszkiConjecture` (verified for $n \le 4$).
-   - Conjecture 5.1 of `arXiv:2308.09344v1` is formalized as `BaoCerbaiChoiGanZhangConjecture`: its first-entry refinement holds for $n \le 4$ (`firstEntry_equidist_le_four`) and implies `BarilCerbaiKhalilVajnovszkiConjecture` (`firstEntry_equidist_imp_barilCerbaiKhalilVajnovszkiConjecture`), whereas the combined two-clause statement fails at $n = 4$ on the maximum-position clause (`not_baoCerbaiChoiGanZhangConjecture`; see `## Formalization Notes`).
+   - Conjecture 5.1 of `arXiv:2308.09344v2` is formalized as `BaoCerbaiChoiGanZhangConjecture`: its first-entry refinement holds for $n \le 4$ (`firstEntry_equidist_le_four`) and implies `BarilCerbaiKhalilVajnovszkiConjecture` (`firstEntry_equidist_imp_barilCerbaiKhalilVajnovszkiConjecture`), whereas the combined two-clause statement fails at $n = 4$ on the maximum-position clause (`not_baoCerbaiChoiGanZhangConjecture`; see `## Formalization Notes`).
 
 ## Module Map
 

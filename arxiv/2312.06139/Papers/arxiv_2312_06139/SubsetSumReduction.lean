@@ -59,8 +59,8 @@ Legrain, and Rousseau, *Notification Timing for On-Demand Personnel Scheduling*
 * Illustrative reduction example and Gantt schedules: `pdes.tex`, Section 2.6, Figure 2.
 * Block schedule definition and reduction intuition: `pdes.tex`, Sections 2.6–2.7.
 * Properties of block schedules, structural bump propositions, lemmas, corollaries, and main
-  reduction theorem: `pdes.tex`, Section 2.8 (`\label{proper:1}`, `\label{prop:1}`–`\label{prop:4}`,
-  `\label{cor:1}`–`\label{cor:3}`, `\label{lem:1}`–`\label{lem:3}`) and
+  reduction theorem: `pdes.tex`, Section 2.8 (Propositions 2.2–2.6, Corollaries 2.2–2.4,
+  Lemmas 2.1–2.3, Theorem 2.2) and
   `appendix.tex`, Proofs of Propositions 2–6, Corollaries 1–3, Lemmas 1–3, and Theorem 2.
 
 ## Formalization Notes
@@ -160,8 +160,9 @@ theorem SubsetSumInstance.monotone_prefixSum (S : SubsetSumInstance) :
 
 /-- Every prefix sum is bounded above by `S.totalSum`. -/
 theorem SubsetSumInstance.prefixSum_le_totalSum (S : SubsetSumInstance) (k : ℕ) :
-    S.prefixSum k ≤ S.totalSum :=
-  Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
+    S.prefixSum k ≤ S.totalSum := by
+  rw [S.prefixSum_def, S.totalSum_def]
+  exact Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
 
 /-- Total number of employees `M = N + ∑ a_j + 1` in the reduced NTP instance. -/
 def SubsetSumInstance.numEmployees (S : SubsetSumInstance) : ℕ := S.N + S.totalSum + 1
@@ -186,7 +187,8 @@ def critIdx (S : SubsetSumInstance) (k : Fin S.N) : Fin S.numEmployees :=
 
 /-- The first critical employee (when `0 < S.N`) has seniority index `0`. -/
 @[simp] theorem critIdx_zero (S : SubsetSumInstance) (hN : 0 < S.N) :
-    critIdx S ⟨0, hN⟩ = ⟨0, S.numEmployees_pos⟩ := by ext; simp
+    critIdx S ⟨0, hN⟩ = ⟨0, S.numEmployees_pos⟩ := by
+  ext; simp [critIdx, S.prefixSum_zero]
 
 /-- Step identity between consecutive critical indices: `i_{k+1} = i_k + a_k + 1`. -/
 theorem val_critIdx_succ (S : SubsetSumInstance) {k : ℕ} (hk : k + 1 < S.N) :
@@ -243,11 +245,13 @@ def critOrLastIdx (S : SubsetSumInstance) (k : Fin (S.N + 1)) : Fin S.numEmploye
 
 /-- `critOrLastIdx` agrees with `critIdx` on `Fin.castSucc k`. -/
 @[simp] theorem critOrLastIdx_castSucc (S : SubsetSumInstance) (k : Fin S.N) :
-    critOrLastIdx S k.castSucc = critIdx S k := by ext; simp
+    critOrLastIdx S k.castSucc = critIdx S k := by
+  ext; rw [val_critOrLastIdx S k.castSucc, val_critIdx S k]; rfl
 
 /-- At `Fin.last S.N`, `critOrLastIdx` equals `lastEmp S`. -/
 @[simp] theorem critOrLastIdx_last (S : SubsetSumInstance) :
-    critOrLastIdx S (Fin.last S.N) = lastEmp S := by ext; simp
+    critOrLastIdx S (Fin.last S.N) = lastEmp S := by
+  ext; rw [val_critOrLastIdx S (Fin.last S.N), val_lastEmp S]; simp
 
 /-- Step formula `val (critOrLastIdx S ⟨k + 1, _⟩) = val (critIdx S k) + S.a k + 1`. -/
 theorem val_critOrLastIdx_succ (S : SubsetSumInstance) (k : Fin S.N) :
@@ -823,7 +827,8 @@ theorem potentialBumpsBy_crit_le (S : SubsetSumInstance) {s : Fin (reducedNTP S)
 
 /-- `lastEmp S` incurs `0` potential bumps under any schedule. -/
 theorem potentialBumpsBy_lastEmp (S : SubsetSumInstance) (s : Fin (reducedNTP S).M → ℕ) :
-    potentialBumpsBy (reducedNTP S) s (lastEmp S) = 0 := by simp
+    potentialBumpsBy (reducedNTP S) s (lastEmp S) = 0 := by
+  simp [potentialBumpsBy_apply, lastEmp_potentialBumpSet_eq_empty S s]
 
 /-- Under any seniority-respecting schedule on `reducedNTP S`, total potential bumps equal the sum
 of potential bumps caused by the critical employees. -/

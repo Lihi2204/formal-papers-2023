@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Definitions for Inexact Proximal Methods on Weakly Convex Functions
 
 Core definitions, variational-analytic constructions, and algorithm structures for
-`arXiv:2307.15596v1` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
+`arXiv:2307.15596v2` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
 Boris S. Mordukhovich, Vo Thanh Phat, and Dat Ba Tran), formalized on canonical `Mathlib`,
 `TauCeti`, and `PaperLib` carriers.
 
@@ -41,7 +41,7 @@ Boris S. Mordukhovich, Vo Thanh Phat, and Dat Ba Tran), formalized on canonical 
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2307.15596v1`):
+Anchored to `main.tex` (`arXiv:2307.15596v2`):
 
 - `SatisfiesDescent`: Definition `descent condition` (`main.tex:198-202`).
 - `IsWeaklyConvex`: Definition `weakly convex def` (`main.tex:247-249`).

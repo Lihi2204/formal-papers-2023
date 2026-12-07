@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Suresh Manjanath Hegde, Shashanka
-   Kulamarva, "A Graph-Theoretic Model for a Generic Three-Jug Puzzle", arXiv:2308.13868 (v1),
+   Kulamarva, "A Graph-Theoretic Model for a Generic Three-Jug Puzzle", arXiv:2308.13868 (v4),
    https://arxiv.org/abs/2308.13868. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2308_13868.Algorithm
 # Worked Examples and Diagram Verification
 
 This module formalizes and verifies the concrete examples and TikZ figures in Hegde and
-Kulamarva (`arXiv:2308.13868v1`, Sections 1--2), together with a non-solvable instance:
+Kulamarva (`arXiv:2308.13868v4`, Sections 1--2), together with a non-solvable instance:
 
 1. **Figure 1 (`\label{fig:ThreeJug}`, Section 1)**: the classic `(10, 7, 3)` puzzle starting at
    `(10, 0, 0)` (`(0, 0)` in `G_Q`), verifying the exact 9-pour directed path
@@ -43,7 +43,7 @@ Kulamarva (`arXiv:2308.13868v1`, Sections 1--2), together with a non-solvable in
 
 ## Source correspondence
 
-- `ThreeJug.tex` (`arXiv:2308.13868v1`):
+- `ThreeJug.tex` (`arXiv:2308.13868v4`):
   - Section 1, Figure 1: `fig1Puzzle`, `fig1Path`,
     `fig1Path_isDirectedPathFromTo`, `fig1Puzzle_edist_eq_nine`,
     `fig1Puzzle_hasEqualHalvesSolution`.

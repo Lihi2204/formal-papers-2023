@@ -58,7 +58,7 @@ Anchored to `main.tex` (Section 3, lines 167–222):
   `corollary_3_4`, `corollary_3_5`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_11990
 
@@ -128,7 +128,7 @@ variable {n : ℕ} [NeZero n]
 
 /-- Piecewise coefficient $M_j$ of $k_j$ in the expansion of
 $\alpha x_i + \beta (p_i \cdots p_{i+b-1}) x_{i+b}$. -/
-def mainTermCoeff (q : ℤ) (p : ZMod n → ℤ) (α β : ℤ) (i b j : ℕ) : ℚ :=
+@[expose] def mainTermCoeff (q : ℤ) (p : ZMod n → ℤ) (α β : ℤ) (i b j : ℕ) : ℚ :=
   if i ≤ j ∧ j < i + b then
     (fragProd p (i : ℤ) (j - i) : ℚ) *
       ((α : ℚ) * unitTerm q p (n + i - 1 - j) +

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hùng Việt Chu, "A Threshold for the Best Two-term Underapproximation by Egyptian Fractions",
-arXiv:2306.12564 (v3), https://arxiv.org/abs/2306.12564v3. Original paper copyright (c) 2023 the
+arXiv:2306.12564 (v2), https://arxiv.org/abs/2306.12564v2. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -14,11 +14,11 @@ public import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Data.Nat.Factorial.Basic
 
 /-!
-# Stepwise Underapproximation by the Greedy Egyptian Algorithm (`arXiv:2306.12564v3`)
+# Stepwise Underapproximation by the Greedy Egyptian Algorithm (`arXiv:2306.12564v2`)
 
 This module formalizes Section 4 of Hùng Việt Chu,
 *"A Threshold for the Best Two-term Underapproximation by Egyptian Fractions"*
-(`arXiv:2306.12564v3`), comparing the greedy step fraction `1 / a_m` against the optimal
+(`arXiv:2306.12564v2`), comparing the greedy step fraction `1 / a_m` against the optimal
 numerator-`N` underapproximation `N / b_m` of the `m`-th greedy remainder `e_m`. Every declaration
 in this module is proved under standard Lean axioms.
 
@@ -47,7 +47,7 @@ in this module is proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `Egyptian_v3.tex` (`arXiv:2306.12564v3`):
+- `Egyptian_v3.tex` (`arXiv:2306.12564v2`):
   - Section 1 / Section 4, Theorem `\ref{mk}`:
     `Papers.arxiv_2306_12564.mk`, `Papers.arxiv_2306_12564.mk_tfae`.
   - Section 4, Corollary after Theorem `\ref{mk}`:

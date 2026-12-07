@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2308.10336`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Begüm Ateşli, Oğul Esen, Manuel de León, and Cristina Sardón, *On Non-autonomous Hamiltonian Dynamics, Dual Spaces, and Kinetic Lifts* (`arXiv:2308.10336`, math.DG, 2023), in Lean 4 inside `namespace Papers.arxiv_2308_10336`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization of Begüm Ateşli, Oğul Esen, Manuel de León, and Cristina Sard�
 - **Title**: *On Non-autonomous Hamiltonian Dynamics, Dual Spaces, and Kinetic Lifts*
 - **Author(s)**: Begüm Ateşli, Oğul Esen, Manuel de León, Cristina Sardón
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2308.10336 (`arXiv:2308.10336`); arXiv math.DG (2023)
+- **Source**: https://arxiv.org/abs/2308.10336 (`arXiv:2308.10336v1`); arXiv math.DG (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and this `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

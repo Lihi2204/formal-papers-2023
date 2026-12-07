@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,12 +33,12 @@ import Papers.arxiv_2310_02899.MicrocanonicalKernel
 import Papers.arxiv_2310_02899.SimplexBasic
 
 /-!
-# Classification of Infinite-Volume Gibbs States (`arXiv:2310.02899v1`)
+# Classification of Infinite-Volume Gibbs States (`arXiv:2310.02899v2`)
 
 Connects the mixture convergence theorems (`MixtureWeakFull`, `LDPConcentration`,
 `HalfConstrainedAndFullLDP`) with the locally uniform convergence of microcanonical expectations
 (`FundamentalInequality`) via generalized dominated convergence (`KLAndWeakEquiv`) to prove the
-main infinite-volume Gibbs state classification theorems of `arXiv:2310.02899v1` under standard
+main infinite-volume Gibbs state classification theorems of `arXiv:2310.02899v2` under standard
 Lean axioms:
 
 - `thm:partial limiting point` (`main.tex:449-453`, `1375-1377`):
@@ -54,7 +54,7 @@ Lean axioms:
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - `thm:partial limiting point` (`main.tex:449-453`, `1375-1377`):
   `limitingStates_gibbsMeasure_subset`.

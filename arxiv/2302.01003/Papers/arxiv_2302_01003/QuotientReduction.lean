@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v1),
-https://arxiv.org/abs/2302.01003v1. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
+Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v2),
+https://arxiv.org/abs/2302.01003v2. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -27,7 +27,7 @@ This module formalizes the dimension-$1$ base case, the invariant orbit subspace
 $d$-step iterative stabilization, the abstract quotient dimension-reduction equivalence, and a
 computable rational quotient reduction backed by `Matrix.computeQuotientAction` under standard Lean
 axioms, corresponding to Section 3 (, lines 334–405) of Ruiwen Dong,
-*Termination of linear loops under commutative updates* (`arXiv:2302.01003v1`).
+*Termination of linear loops under commutative updates* (`arXiv:2302.01003v2`).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ axioms, corresponding to Section 3 (, lines 334–405) of Ruiwen Dong,
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2302.01003v1`):
+Read against `main.tex` (`arXiv:2302.01003v2`):
 * Section 3 (, lines 336–340): `HaveSameSign1D`, `ArePositiveScalars1D`,
   `containedInClosedHalfspace_setOrbit_dualCone_dim_one_iff`.
 * Section 3 (, lines 354–378): `orbitSubspace`, `stepSubspace`,

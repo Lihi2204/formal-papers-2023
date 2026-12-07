@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feras Al Taha, Kiran Rokade, and Francesca
    Parise, "Gradient Dynamics in Linear Quadratic Network Games with Time-Varying Connectivity
-   and Population Fluctuation", arXiv:2309.07871 (v1), https://arxiv.org/abs/2309.07871. Original
+   and Population Fluctuation", arXiv:2309.07871 (v2), https://arxiv.org/abs/2309.07871. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import Mathlib.Probability.Moments.SubGaussian
 # Linear Quadratic Games over Time-Varying Networks: Convergence and $\varepsilon$-Nash Guarantees
 
 This module formalizes Section 3 (`\label{sec:dyn_net}`) of Al Taha, Rokade, and Parise
-(`arXiv:2309.07871v1`), establishing almost sure convergence of diminishing-step projected gradient
+(`arXiv:2309.07871v2`), establishing almost sure convergence of diminishing-step projected gradient
 dynamics over independent random network realizations $A^k$ and finite-sample high-probability
 $\varepsilon$-Nash equilibrium guarantees for the expected-network equilibrium:
 
@@ -61,7 +61,7 @@ $\varepsilon$-Nash equilibrium guarantees for the expected-network equilibrium:
 
 ## Source correspondence
 
-Anchored to `ms.tex` (`arXiv:2309.07871v1`):
+Anchored to `ms.tex` (`arXiv:2309.07871v2`):
 
 * `\label{a:step_size}`: `IsLQStepSizeAssump`, `isLQStepSizeAssump_def`,
   `isLQStepSizeAssump_iff`, `IsLQStepSizeAssump.isRobbinsMonroStepSize`,

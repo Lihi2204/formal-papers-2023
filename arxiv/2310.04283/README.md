@@ -1,22 +1,24 @@
 # Error Propagation of Inexact Hotelling's Deflation for Principal Component Analysis
 
-Lean 4 (`v4.36.0`) formalization of **arXiv:2310.04283v1** (*On the Error-Propagation of Inexact Hotelling's Deflation for Principal Component Analysis*). All definitions, lemmas, propositions, theorems, corollaries, spherical probability bounds, counterexamples, and non-vacuity witnesses are verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2310_04283`, reusing matrix-eigenvalue, Ky Fan / Courant–Fischer variational, inner-product, and spherical-measure foundations from Mathlib and TauCeti.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of **arXiv:2310.04283v2** (*On the Error-Propagation of Inexact Hotelling's Deflation for Principal Component Analysis*). All definitions, lemmas, propositions, theorems, corollaries, spherical probability bounds, counterexamples, and non-vacuity witnesses are verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2310_04283`, reusing matrix-eigenvalue, Ky Fan / Courant–Fischer variational, inner-product, and spherical-measure foundations from Mathlib and TauCeti.
 
 ## Source & Attribution
 
 - **Title**: *On the Error-Propagation of Inexact Hotelling's Deflation for Principal Component Analysis*
 - **Author(s)**: Fangshuo Liao, Junhyung Lyle Kim, Cruz Barnum, Anastasios Kyrillidis
 - **Copyright**: Copyright © 2023 Fangshuo Liao, Junhyung Lyle Kim, Cruz Barnum, Anastasios Kyrillidis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.04283 (`arXiv:2310.04283v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2310.04283 (`arXiv:2310.04283v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
-- **Scope and axioms**: Every theoretical claim in `example_paper.tex` (`arXiv:2310.04283v1`) — across Sections 1–4 and Appendices A–D — is formalized and proved with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+- **Scope and axioms**: Every theoretical claim in `example_paper.tex` (`arXiv:2310.04283v2`) — across Sections 1–4 and Appendices A–D — is formalized and proved with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - **Figures and empirical experiments**: All four included PDF figures (`DeflationSpecClst.pdf`, `MatDiffAlign.pdf`, `inner_inner_compare.pdf`, `inner_norm_compare.pdf`) depict empirical plots rather than mathematical definitions or theorem proofs. The underlying similarity-graph, normalized Laplacian, and clustering mutual-information definitions from Appendix D (experimental details and mutual information metric) are formalized (`rbfWeight`, `normalizedLaplacian`, `clusteringMutualInfo`); numerical MNIST experiment curves are empirical measurements outside formal proof scope.
-- **Repaired source discrepancies and non-vacuity**: Nine minor statement/formula discrepancies found in `arXiv:2310.04283v1` are logged with sharp repaired formulations (and explicit compiling Lean counterexamples for each refuted literal inequality) in [Formalization Notes](#formalization-notes), with all downstream results proved on the sharp hypotheses. Joint intended-domain non-vacuity is established on concrete 3-dimensional spectral instances (`exampleSpectrumSetupFinThree_agnostic_witness` and `exampleSpectrumSetupFinThree_powerIter_witness`) exhibiting strictly positive sub-routine errors `0 < ‖δ_k‖₂` at every step.
+- **Repaired source discrepancies and non-vacuity**: Nine minor statement/formula discrepancies found in `arXiv:2310.04283v2` are logged with sharp repaired formulations (and explicit compiling Lean counterexamples for each refuted literal inequality) in [Formalization Notes](#formalization-notes), with all downstream results proved on the sharp hypotheses. Joint intended-domain non-vacuity is established on concrete 3-dimensional spectral instances (`exampleSpectrumSetupFinThree_agnostic_witness` and `exampleSpectrumSetupFinThree_powerIter_witness`) exhibiting strictly positive sub-routine errors `0 < ‖δ_k‖₂` at every step.
 
 ## Module Architecture
 
@@ -65,7 +67,7 @@ lake exe axioms --module Papers.arxiv_2310_04283.PowerIterationMain --module Pap
 
 ## Formalization Notes
 
-All entries below document mathematical discrepancies verified in `example_paper.tex` (`arXiv:2310.04283v1`), *On the Error-Propagation of Inexact Hotelling's Deflation for Principal Component Analysis* by Fangshuo Liao, Junhyung Lyle Kim, Cruz Barnum, and Anastasios Kyrillidis. Every entry includes the sharp repaired or instantiated formulation proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2310_04283`, together with a compiling Lean counterexample for each refuted literal inequality.
+All entries below document mathematical discrepancies verified in `example_paper.tex` (`arXiv:2310.04283v2`), *On the Error-Propagation of Inexact Hotelling's Deflation for Principal Component Analysis* by Fangshuo Liao, Junhyung Lyle Kim, Cruz Barnum, and Anastasios Kyrillidis. Every entry includes the sharp repaired or instantiated formulation proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2310_04283`, together with a compiling Lean counterexample for each refuted literal inequality.
 
 ---
 

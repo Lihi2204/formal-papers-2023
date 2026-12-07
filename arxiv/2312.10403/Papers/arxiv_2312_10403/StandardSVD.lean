@@ -21,9 +21,9 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 /-!
 # Standard SVD Properties, Schatten Norms, and Ill-Posed Linear Systems
 
-This module formalizes Section 1 (Eqs. (1.1)–(1.2)) and Section 2 (`\label{sec2}`,
-Theorem 2.1 `\label{pnorm}`, Theorem 2.2 Eckart–Young–Mirsky, Theorem 2.3 `\label{LS}`, and
-Eq. (2.7) `\label{fil_sol}`) of Haibo Li, *Generalizing the SVD of a matrix under non-standard
+This module formalizes Section 1 (Eqs. (1.1)–(1.2)) and Section 2
+(Theorem 2.1, Theorem 2.2 Eckart–Young–Mirsky, Theorem 2.3 (Eq. (2.5)), and
+Eq. (2.6)) of Haibo Li, *Generalizing the SVD of a matrix under non-standard
 inner product and its applications to linear ill-posed problems* (`arXiv:2312.10403v1`), under
 standard Lean axioms.
 
@@ -43,11 +43,12 @@ standard Lean axioms.
   rank-`k` SVD approximant and the Eckart–Young–Mirsky spectral optimality theorem (Theorem 2.2).
 * `svdLeastSquaresSol`, `svdLeastSquaresSol_eq_sum_range_rank`,
   `svdLeastSquaresSol_eq_pinv_mulVec`, `isLeastSquaresSol_svdLeastSquaresSol`,
-  `norm_svdLeastSquaresSol_le`, `existsUnique_svdLeastSquaresSol`: SVD expansion of the unique
+  `norm_svdLeastSquaresSol_le`, `isLeastSquaresSol_min_norm_iff_eq_svdLeastSquaresSol`,
+  `existsUnique_svdLeastSquaresSol`: SVD expansion of the unique
   minimum-`2`-norm Euclidean least-squares solution (Theorem 2.3).
 * `svdTikhonovSol`, `svdTikhonovSol_eq_sum_range_rank`, `toLp_svdTikhonovSol_eq_tikhonovMatrix`,
   `isLeast_tikhonovObjective_svdTikhonovSol`, `tikhonovObjective_eq_svdTikhonovSol_iff`: filtered
-  SVD expansion of the Tikhonov regularized solution (Eq. (2.7)).
+  SVD expansion of the Tikhonov regularized solution (Eq. (2.6)).
 -/
 
 public section
@@ -689,7 +690,7 @@ theorem eckartYoungMirsky_spectral {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
 
 end EckartYoungMirsky
 
-/-! ### 4. SVD Least-Squares and Tikhonov Regularized Solutions (Theorem 2.3 & Eq. (2.7)) -/
+/-! ### 4. SVD Least-Squares and Tikhonov Regularized Solutions (Theorem 2.3 & Eq. (2.6)) -/
 
 section LeastSquaresAndTikhonov
 
@@ -726,7 +727,7 @@ theorem svdLeastSquaresSol_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   split_ifs <;> simp
 
-/-- Truncated sum over `Fin A.rank` matching Eq. (2.6):
+/-- Truncated sum over `Fin A.rank` matching Eq. (2.5):
 `x_LS = ∑_{i=1}^r (uᵢᵀ b / σᵢ) vᵢ`. -/
 theorem svdLeastSquaresSol_eq_sum_range_rank {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) :
@@ -839,7 +840,7 @@ theorem norm_svdLeastSquaresSol_le {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) 
     norm_nonneg y]
 
 /-- Identification of `svdLeastSquaresSol A b` with the Moore–Penrose pseudoinverse action
-`A.pinv *ᵥ b` (Theorem 2.3, Eq. (2.6)). -/
+`A.pinv *ᵥ b` (Theorem 2.3, Eq. (2.5)). -/
 theorem svdLeastSquaresSol_eq_pinv_mulVec {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) :
     svdLeastSquaresSol A b = A.pinv *ᵥ b := by
@@ -850,22 +851,46 @@ theorem svdLeastSquaresSol_eq_pinv_mulVec {m n : ℕ} (A : Matrix (Fin m) (Fin n
     (A.norm_eq_norm_pinv_iff_eq hls).mp (le_antisymm hle hge)
   simpa [Matrix.toEuclideanLin, Matrix.toLpLin_apply] using congrArg WithLp.ofLp heq
 
-/-- **Theorem 2.3.** `x_LS = svdLeastSquaresSol A b = A.pinv *ᵥ b` is the unique
-minimum-`2`-norm Euclidean least-squares solution to `min_x ‖Ax - b‖₂`. -/
+/-- Characterization of the minimum-`2`-norm Euclidean least-squares solution: `x` minimizes
+`‖Ax - b‖₂` with minimum `‖x‖₂` if and only if `x = WithLp.toLp 2 (svdLeastSquaresSol A b)`
+(Theorem 2.3, Eq. (2.5)). -/
+theorem isLeastSquaresSol_min_norm_iff_eq_svdLeastSquaresSol {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
+    (A.IsLeastSquaresSol (WithLp.toLp 2 b) x ∧
+      ∀ y : EuclideanSpace ℝ (Fin n), A.IsLeastSquaresSol (WithLp.toLp 2 b) y → ‖x‖ ≤ ‖y‖) ↔
+      x = WithLp.toLp 2 (svdLeastSquaresSol A b) := by
+  have hpinv :
+      (WithLp.toLp 2 (svdLeastSquaresSol A b) : EuclideanSpace ℝ (Fin n)) =
+        A.pinv.toEuclideanLin (WithLp.toLp 2 b) := by
+    simpa [Matrix.toEuclideanLin, Matrix.toLpLin_apply] using
+      congrArg (WithLp.toLp 2) (svdLeastSquaresSol_eq_pinv_mulVec A b)
+  constructor
+  · rintro ⟨hx_ls, hx_min⟩
+    have hle : ‖x‖ ≤ ‖(WithLp.toLp 2 (svdLeastSquaresSol A b) : EuclideanSpace ℝ (Fin n))‖ :=
+      hx_min _ (isLeastSquaresSol_svdLeastSquaresSol A b)
+    have hge : ‖(WithLp.toLp 2 (svdLeastSquaresSol A b) : EuclideanSpace ℝ (Fin n))‖ ≤ ‖x‖ :=
+      norm_svdLeastSquaresSol_le A b hx_ls
+    have heq : x = A.pinv.toEuclideanLin (WithLp.toLp 2 b) :=
+      (A.norm_eq_norm_pinv_iff_eq hx_ls).mp (by rw [← hpinv]; exact le_antisymm hle hge)
+    exact heq.trans hpinv.symm
+  · rintro rfl
+    exact ⟨isLeastSquaresSol_svdLeastSquaresSol A b, fun _ hy ↦ norm_svdLeastSquaresSol_le A b hy⟩
+
+/-- **Theorem 2.3.** The rank-deficient least-squares problem `min_{x ∈ S} ‖x‖₂`,
+`S = {x : ‖Ax - b‖₂ = min}`, has a unique solution (equal to `svdLeastSquaresSol A b` and
+`A.pinv *ᵥ b` by `isLeastSquaresSol_min_norm_iff_eq_svdLeastSquaresSol`). -/
 theorem existsUnique_svdLeastSquaresSol {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) :
     ∃! x : EuclideanSpace ℝ (Fin n),
       A.IsLeastSquaresSol (WithLp.toLp 2 b) x ∧
-        (∀ y : EuclideanSpace ℝ (Fin n), A.IsLeastSquaresSol (WithLp.toLp 2 b) y → ‖x‖ ≤ ‖y‖) ∧
-        x = WithLp.toLp 2 (svdLeastSquaresSol A b) := by
-  refine ⟨WithLp.toLp 2 (svdLeastSquaresSol A b),
-    ⟨isLeastSquaresSol_svdLeastSquaresSol A b,
-      fun y hy ↦ norm_svdLeastSquaresSol_le A b hy, rfl⟩,
-    fun y ⟨_, _, hy⟩ ↦ hy⟩
+        ∀ y : EuclideanSpace ℝ (Fin n), A.IsLeastSquaresSol (WithLp.toLp 2 b) y → ‖x‖ ≤ ‖y‖ :=
+  ⟨WithLp.toLp 2 (svdLeastSquaresSol A b),
+    ⟨isLeastSquaresSol_svdLeastSquaresSol A b, fun _ hy ↦ norm_svdLeastSquaresSol_le A b hy⟩,
+    fun x hx ↦ (isLeastSquaresSol_min_norm_iff_eq_svdLeastSquaresSol A b x).mp hx⟩
 
 /-- The filtered SVD expansion
 `x_λ = ∑_{σᵢ > 0} (σᵢ² / (σᵢ² + λ)) (uᵢᵀ b / σᵢ) vᵢ`
-of the standard-form Tikhonov regularized solution (Eq. (2.7)). -/
+of the standard-form Tikhonov regularized solution (Eq. (2.6)). -/
 @[expose] noncomputable def svdTikhonovSol {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (lam : ℝ) : Fin n → ℝ :=
   let D := Matrix.canonicalThinSVD A
@@ -902,7 +927,7 @@ theorem svdTikhonovSol_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   split_ifs <;> simp
 
-/-- Truncated sum over `Fin A.rank` matching Eq. (2.7):
+/-- Truncated sum over `Fin A.rank` matching Eq. (2.6):
 `x_λ = ∑_{i=1}^r (σᵢ² / (σᵢ² + λ)) (uᵢᵀ b / σᵢ) vᵢ`. -/
 theorem svdTikhonovSol_eq_sum_range_rank {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (lam : ℝ) :
@@ -930,7 +955,7 @@ theorem svdTikhonovSol_eq_sum_range_rank {m n : ℕ} (A : Matrix (Fin m) (Fin n)
   exact ⟨⟨j, hjr⟩, Finset.mem_univ _, Fin.ext rfl⟩
 
 /-- Identification of `svdTikhonovSol A b lam` (`0 < lam`) with the Tikhonov regularized operator
-`(A.tikhonovMatrix lam).toEuclideanLin (WithLp.toLp 2 b)` (Eq. (2.7)). -/
+`(A.tikhonovMatrix lam).toEuclideanLin (WithLp.toLp 2 b)` (Eq. (2.6)). -/
 theorem toLp_svdTikhonovSol_eq_tikhonovMatrix {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) {lam : ℝ} (hlam : 0 < lam) :
     WithLp.toLp 2 (svdTikhonovSol A b lam) =
@@ -973,7 +998,7 @@ theorem toLp_svdTikhonovSol_eq_tikhonovMatrix {m n : ℕ} (A : Matrix (Fin m) (F
   exact congrFun hvec c
 
 /-- `svdTikhonovSol A b lam` (`0 < lam`) is a global minimizer of the standard-form Tikhonov
-regularization objective `‖Ax - b‖₂² + λ ‖x‖₂²` (Eqs. (1.7) & (2.7)). -/
+regularization objective `‖Ax - b‖₂² + λ ‖x‖₂²` (Eqs. (1.6) & (2.6)). -/
 theorem isLeast_tikhonovObjective_svdTikhonovSol {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) {lam : ℝ} (hlam : 0 < lam) :
     IsLeast (Set.range (A.tikhonovObjective (WithLp.toLp 2 b) lam))
@@ -982,7 +1007,7 @@ theorem isLeast_tikhonovObjective_svdTikhonovSol {m n : ℕ} (A : Matrix (Fin m)
   exact A.isLeast_tikhonovObjective (WithLp.toLp 2 b) hlam
 
 /-- Uniqueness of `svdTikhonovSol A b lam` (`0 < lam`) as the global minimizer of the
-standard-form Tikhonov objective `‖Ax - b‖₂² + λ ‖x‖₂²` (Eqs. (1.7) & (2.7)). -/
+standard-form Tikhonov objective `‖Ax - b‖₂² + λ ‖x‖₂²` (Eqs. (1.6) & (2.6)). -/
 theorem tikhonovObjective_eq_svdTikhonovSol_iff {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) {lam : ℝ} (hlam : 0 < lam) (x : EuclideanSpace ℝ (Fin n)) :
     A.tikhonovObjective (WithLp.toLp 2 b) lam x =

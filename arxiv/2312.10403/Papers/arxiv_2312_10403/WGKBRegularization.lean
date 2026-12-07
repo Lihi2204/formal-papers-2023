@@ -28,11 +28,11 @@ Lean axioms.
   `IsSPRSol A M b (colSubmodule (wgkbQMat A M b k))` and Krylov-subspace SPR solution.
 * `IsDiscrepancyStop`, `exists_wlsqrDiscrepancyStop`, `wlsqrDiscrepancyStop`,
   `isDiscrepancyStop_wlsqrDiscrepancyStop`, `wlsqrDiscrepancyStop_minimal`, `wlsqrEarlyStop`,
-  `wlsqrEarlyStop_spec`: Morozov discrepancy principle (`\label{discrepancy}`, line 670) and
-  Algorithm 3 (`\label{alg3}`, early-stopped WLSQR), together with the L-curve log-log pair
+  `wlsqrEarlyStop_spec`: Morozov discrepancy principle (Eq. (5.3), line 670) and
+  Algorithm 3 (early-stopped WLSQR), together with the L-curve log-log pair
   `wlsqrLCurvePoint`.
 * `wlsqrIterate_eq_inv_mulVec_cholesky_lsqr`, `isSPRSol_cholesky_krylov_mulVec_wlsqrIterate`:
-  Theorem 5.2 (`\label{thm5.1}`, lines 703–725), proving `x_k = L⁻¹ x̄_k` where `M = Lᵀ L` and
+  Theorem 5.2 (lines 703–725), proving `x_k = L⁻¹ x̄_k` where `M = Lᵀ L` and
   `x̄_k` is the `k`-th standard LSQR / Krylov SPR solution of `min ‖(A L⁻¹) x̄ - b‖₂`.
 * `exists_joint_simpson_fredholm_regularization_witness`,
   `exists_nondiagonal_spd_wsvd_wlsqr_witness`: joint intended-domain non-vacuity checks combining
@@ -180,7 +180,7 @@ theorem existsUnique_isSPRSol_wgkb {m n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} 
 
 /-! ### 2. Morozov Discrepancy Principle & Algorithm 3 -/
 
-/-- Morozov's discrepancy principle (DP) stopping predicate (`\label{discrepancy}`, Eq. (5.4),
+/-- Morozov's discrepancy principle (DP) stopping predicate (Eq. (5.3),
 line 670): step `k` (`1 ≤ k`) satisfies `φ̄_k ≤ τ ‖e‖₂ < φ̄_{k-1}` (where `φ̄_k = ‖A x_k - b‖₂` in
 our 0-based indexing matching `x_0 = 0`, `‖A x_0 - b‖₂ = ‖b‖₂ = φ̄_0`). -/
 def IsDiscrepancyStop {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (M : Matrix (Fin n) (Fin n) ℝ)
@@ -260,7 +260,7 @@ theorem exists_wlsqrDiscrepancyStop {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     have hbad := le_trans (hmono k (j - 1) hk_le_pred) hk_le
     linarith
 
-/-- Noncomputable first discrepancy stopping index `k₁` (`\label{discrepancy}`, line 670). -/
+/-- Noncomputable first discrepancy stopping index `k₁` (Eq. (5.3), line 670). -/
 noncomputable def wlsqrDiscrepancyStop {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (M : Matrix (Fin n) (Fin n) ℝ) (b : Fin m → ℝ) (tau normE : ℝ) : ℕ := by
   classical
@@ -305,7 +305,7 @@ theorem wlsqrDiscrepancyStop_eq_zero_of_not_exists {m n : ℕ} (A : Matrix (Fin 
   exact dite_eq_right_of_eq_false (eq_false hnot)
 
 /-- The L-curve log-log coordinate `(log ‖A x_k - b‖₂, log ‖x_k‖_M) = (log φ̄_k, log ‖x_k‖_M)`
-for a nonzero residual and iterate (Section 5, Eq. (5.5), line 675). -/
+for a nonzero residual and iterate (Section 5, Eq. (5.4), line 675). -/
 @[expose] noncomputable def wlsqrLCurvePoint {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (M : Matrix (Fin n) (Fin n) ℝ) (b : Fin m → ℝ) (k : ℕ) : ℝ × ℝ :=
   (Real.log (wlsqrPhiBar A M b k), Real.log (weightedNorm M (wlsqrIterate A M b k)))
@@ -325,7 +325,7 @@ theorem wlsqrLCurvePoint_fst_eq {m n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM
       Real.log (euclidNorm (A *ᵥ wlsqrIterate A M b k - b)) := by
   rw [wlsqrLCurvePoint_def, euclidNorm_mulVec_wlsqrIterate_sub_eq_phiBar hM A hb hnb]
 
-/-- **Algorithm 3 (`\label{alg3}`, WLSQR with early stopping)**: the iterate
+/-- **Algorithm 3 (WLSQR with early stopping)**: the iterate
 `x_{k₁} = wlsqrIterate A M b k₁` at the discrepancy stopping index `k₁ = wlsqrDiscrepancyStop`. -/
 @[expose] noncomputable def wlsqrEarlyStop {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (M : Matrix (Fin n) (Fin n) ℝ) (b : Fin m → ℝ) (tau normE : ℝ) : Fin n → ℝ :=
@@ -356,7 +356,7 @@ theorem wlsqrEarlyStop_spec {m n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : M
 
 /-! ### 3. Theorem 5.2: Cholesky-Preconditioned LSQR Equivalence -/
 
-/-- **Theorem 5.2 (`\label{thm5.1}`, iterate equivalence, lines 703–705)**: if `M = Lᵀ * L` with
+/-- **Theorem 5.2 (iterate equivalence, lines 703–705)**: if `M = Lᵀ * L` with
 `IsUnit L`, then the `k`-th WLSQR iterate of `(A, M, b)` satisfies `x_k = L⁻¹ *ᵥ x̄_k`, where
 `x̄_k = wlsqrIterate (A * L⁻¹) 1 b k` is the `k`-th standard LSQR iterate of
 `min ‖(A * L⁻¹) x̄ - b‖₂`. -/
@@ -414,7 +414,7 @@ theorem wlsqrIterate_eq_inv_mulVec_cholesky_lsqr {m n : ℕ} {M L : Matrix (Fin 
         rw [hρb, hρ_eq, hα1]
   exact (hstep k).1
 
-/-- **Theorem 5.2 (`\label{thm5.1}`, Krylov SPR / LSQR characterization, lines 706–725)**:
+/-- **Theorem 5.2 (Krylov SPR / LSQR characterization, lines 706–725)**:
 under `M = Lᵀ * L` (`IsUnit L`), `b ≠ 0`, and `WGKBNonBreakdown A M b k`, `x̄_k = L *ᵥ x_k` is the
 unique `k`-th standard LSQR Krylov SPR solution in `𝒦_k((A L⁻¹)ᵀ (A L⁻¹), (A L⁻¹)ᵀ b)`, and
 `L⁻¹` maps that Krylov subspace onto `𝒦_k(M⁻¹ Aᵀ A, M⁻¹ Aᵀ b)`. -/
@@ -477,7 +477,7 @@ theorem isSPRSol_cholesky_krylov_mulVec_wlsqrIterate {m n : ℕ} {M L : Matrix (
       exact ⟨(Kbar ^ j) (Abarᵀ *ᵥ b), ⟨j, hj, rfl⟩, hpow j⟩
   exact ⟨hnb_bar, hspr_bar, hmap⟩
 
-/-! ### 4. Section 6 Simpson Erratum Counterexample & Joint Intended-Domain Witnesses -/
+/-! ### 4. Section 6 Simpson Quadrature Counterexample & Joint Intended-Domain Witnesses -/
 
 /-- Counterexample witnessing Section 6 (line 798): using `h = (t₂ - t₁) / n` (where
 `n = 2 l + 1`) instead of `h = (t₂ - t₁) / (2 l)` yields composite Simpson weights that fail to

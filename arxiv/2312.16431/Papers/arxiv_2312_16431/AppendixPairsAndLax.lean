@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "A higher-order
    generalization of an $A_4^{(1)}$-surface type $q$-Painlev\'e equation with
    $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry",
-   arXiv:2312.16431 (v1), https://arxiv.org/abs/2312.16431. Original paper copyright (c) 2023
+   arXiv:2312.16431 (v3), https://arxiv.org/abs/2312.16431. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,7 +40,7 @@ Formalization of Appendix B intro and subsections B.1–B.3 (`\label{section:con
 `\eqref{eqns:Weyl_phi}`) of Nobutaka Nakazono,
 *"A higher-order generalization of an $A_4^{(1)}$-surface type $q$-Painlev\'e equation with
 $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry"*,
-`arXiv:2312.16431v1`.
+`arXiv:2312.16431v3`.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry"*
 - `oneLPairCond_even_iff_1d`, `evenX`, `evenY`, `evenT`, `evenPair_x_eq`, `evenPair_x_mul_x_eq`,
   `evenPair_y_eq`, `evenPair_t_shift`, `evenPair_source_formula_counterexample`: even $(1, 2h)$-pair
   reduction and $\mathbb{C}$-counterexample to the unadjusted exponent formulas in
-  `arXiv:2312.16431v1` (lines 1752, 1757).
+  `arXiv:2312.16431v3` (lines 1752, 1757).
 - `oneLPairCond_odd_iff_1d`, `oddX`, `oddY`, `oddC`, `oddT`, `oddPair_x_eq`,
   `oddPair_x_shifted_eq`, `oddPair_y_eq`, `oddPair_t_shift`: odd $(1, 2h+1)$-pair reduction.
 
@@ -76,7 +76,7 @@ $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry"*
 
 ## Formalization Notes
 
-- Appendix B.3.1 (`arXiv:2312.16431v1`, lines 1752 and 1757): expanding the $(2h - 1)$-factor
+- Appendix B.3.1 (`arXiv:2312.16431v3`, lines 1752 and 1757): expanding the $(2h - 1)$-factor
   product $p^3 \alpha^{(1)}(0)^2 \kappa(l)^2 \prod_{k=1}^{2h-1} (-p^2 \alpha^{(1)}(0)^2
   \kappa(l+k)^2 (y_{l+k}+1)/y_{l+k}^2)$ yields the prefactor
   $-p^{4h+1} \alpha^{(1)}(0)^{4h} \prod_{k=0}^{2h-1} \kappa(l+k)^2$ (`evenT`), rather than the

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Masha Naslidnyk, Motonobu Kanagawa, Toni
    Karvonen, Maren Mahsereci, "Comparing Scale Parameter Estimators for Gaussian Process
    Interpolation with the Brownian Motion Prior: Leave-One-Out Cross Validation and Maximum
-   Likelihood", arXiv:2307.07466 (v1), https://arxiv.org/abs/2307.07466, DOI:
+   Likelihood", arXiv:2307.07466 (v3), https://arxiv.org/abs/2307.07466, DOI:
    https://doi.org/10.1137/23M1586884. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2307_07466.Defs
 # Explicit Brownian Motion Posterior Moments and Closed-Form Scale Estimators
 
 This module formalizes Section 3.1 and Section 7.1 (`\label{sec:explicit-post-mean-cov}`,
-`main.tex:1069-1151`) of `arXiv:2307.07466v1`: positive definiteness and explicit tridiagonal
+`main.tex:1069-1151`) of `arXiv:2307.07466v3`: positive definiteness and explicit tridiagonal
 band inverse of the Brownian motion Gram matrix on ordered positive nodes
 $0 = x_0 < x_1 < \dots < x_N$, piecewise-linear posterior mean $m_N(x)$ and Brownian-bridge
 posterior covariance $k_N(x, x')$, leave-one-out posterior moments $m_{\setminus n}(x_n)$ and
@@ -49,7 +49,7 @@ $\hat{\sigma}_{\mathrm{ICV}}^2$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.07466v1`):
+* `main.tex` (`arXiv:2307.07466v3`):
   * Section 3.1 (`main.tex:388-400`) and Section 7.1 (`main.tex:1069-1151`): tridiagonal
     inverse, and Section 7.4 explicit ICV expression.
 

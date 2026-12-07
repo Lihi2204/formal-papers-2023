@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2312.05414"
-  description: "Lean 4 formalization of \"Fisher zeros and critical behavior for the Ising model on Sierpinski gasket\" (arXiv:2312.05414v1)."
+  description: "Lean 4 formalization of \"Fisher zeros and critical behavior for the Ising model on Sierpinski gasket\" (arXiv:2312.05414v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2312.05414"
     source_category: "arxiv"
     arxiv: "2312.05414"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-12-08"
     updated_date: "2024-06-01"
 

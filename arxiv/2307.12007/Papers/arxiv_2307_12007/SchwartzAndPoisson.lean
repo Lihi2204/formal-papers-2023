@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subham De, "Meromorphic Continuation Of
-   Global Zeta Function For Number Fields", arXiv:2307.12007 (v1),
-   https://arxiv.org/abs/2307.12007v1, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
+   Global Zeta Function For Number Fields", arXiv:2307.12007 (v3),
+   https://arxiv.org/abs/2307.12007v3, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import TauCeti.NumberTheory.LFunctions.Theta.Inversion
 # Adelic Schwartz–Bruhat Space, Fourier Transform, and Plancherel Isometry
 
 This module formalizes Section 1.6 of Subham De,
-*Meromorphic Continuation Of Global Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in Lean
+*Meromorphic Continuation Of Global Zeta Function For Number Fields* (`arXiv:2307.12007v3`), in Lean
 with standard Lean axioms. Section 3 (Poisson summation and Tate's adelic Riemann–Roch theorem) is
 formalized in `Papers.arxiv_2307_12007.PoissonAndRiemannRoch` (`PoissonAndRiemannRoch.lean`).
 
@@ -70,7 +70,7 @@ formalized in `Papers.arxiv_2307_12007.PoissonAndRiemannRoch` (`PoissonAndRieman
 
 ## Source correspondence
 
-* Section 1.6 (`arXiv:2307.12007v1`, lines 450–476):
+* Section 1.6 (`arXiv:2307.12007v3`, lines 450–476):
   - Remark 1.6.1: `denseRange_adelicSchwartzToL2`.
   - Definition 1.6.1: `adelicFourierIntegral`, `adelicFourierIntegral_eq_adelicFourierFun`.
   - Remark 1.6.2: `adelicFourierEquiv`, `adelicFourierPlancherel`,

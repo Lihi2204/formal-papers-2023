@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nourredine Houari and Faouzi Haddouchi,
    "Solvability of a sixth-order boundary value problem with multi-point and multi-term
-   integral boundary conditions", arXiv:2311.02755 (v1), https://arxiv.org/abs/2311.02755.
+   integral boundary conditions", arXiv:2311.02755 (v2), https://arxiv.org/abs/2311.02755.
    Original paper copyright (c) 2023 Nourredine Houari and Faouzi Haddouchi, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -66,7 +66,7 @@ the strict-inequality typo in `(H3)` and the $L^p$/$L^q$ metric mismatch in Theo
 
 ## Source correspondence
 
-All labels refer to `main.tex` (`arXiv:2311.02755v1`):
+All labels refer to `main.tex` (`arXiv:2311.02755v2`):
 - Section 2, Theorem 2.2 (Hölder inequality, lines 117–120):
   `Papers.arxiv_2311_02755.holder_inequality_unitIcc`,
   `Papers.arxiv_2311_02755.holder_inequality_one_top_unitIcc`.

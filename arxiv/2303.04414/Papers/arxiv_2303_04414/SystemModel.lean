@@ -9,7 +9,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Malong Ke, Zhen Gao, Mingyu Zhou, Dezhi
    Zheng, Derrick Wing Kwan Ng, H. Vincent Poor, "Next-Generation URLLC with Massive Devices: A
    Unified Semi-Blind Detection Framework for Sourced and Unsourced Random Access",
-   arXiv:2303.04414 (v1), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
+   arXiv:2303.04414 (v2), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.Basic
 Canonical formalization of the uplink massive random access (MRA) system model, spatial channel
 model, unitary angular-domain discrete Fourier transform, active submatrix reduction, unsourced
 common-codebook reformulation, coherent pseudoinverse data detection, and phase/permutation
-ambiguity invariance from Sections II–IV of arXiv:2303.04414v1.
+ambiguity invariance from Sections II–IV of arXiv:2303.04414v2.
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ ambiguity invariance from Sections II–IV of arXiv:2303.04414v1.
 
 `Eq_rxSlot`, `Eq_rxFrame`, `Eq_chModel`, `Eq_chSupp`, `Eq_dataDet`, `Eq_rxFrameAng`,
 `Eq_rxUnsourced`, `Eq_rxAngAct`, and phase/permutation invariance in `manuscript.tex`
-(`arXiv:2303.04414v1`). Source discrepancies: none for the declarations in this module.
+(`arXiv:2303.04414v2`). Source discrepancies: none for the declarations in this module.
 -/
 
 public section

@@ -13,10 +13,11 @@ module
 -/
 
 public import Papers.arxiv_2303_15459.VariationalCore
-public import Papers.arxiv_2303_15459.VariationalBump
 public import Papers.arxiv_2303_15459.VariationalRobinBVP
 public import Papers.arxiv_2303_15459.VariationalVariation
 
+import Papers.arxiv_2303_15459.VariationalOpenZero
+import Papers.arxiv_2303_15459.VariationalBump
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import TauCeti.Analysis.Calculus.Gradient
@@ -32,7 +33,8 @@ reconstruction, compatibility, uniqueness, and the unit-disk non-vacuity witness
 1. **Least-squares functionals & Gauss–Green IBP** (`VariationalCore`): `functionalJI`,
    `functionalJB`, `weightedFunctionalJ`, `functionalJ`, `reconFunctional`, `matCol`,
    Frobenius-norm splitting, and Gauss–Green integration by parts.
-2. **Bump-test vanishing** (`VariationalBump`): interior and boundary fundamental lemmas.
+2. **Bump-test vanishing** (`VariationalOpenZero`, `VariationalBump`): interior and boundary
+   fundamental lemmas.
 3. **Weighted & constant-`α` Robin–Poisson BVPs** (`VariationalRobinBVP`, `VariationalVariation`):
    `IsWeightedRobinSolution`, `IsConstantRobinSolution`,
    `weightedFunctionalJ_variation_identity`, and global optimality.

@@ -97,8 +97,7 @@ theorem partitionFixedStepProb_succ {l : ℕ} (mu : LengthPartition l) (n : ℕ)
     (lam nu : LengthPartition l) :
     partitionFixedStepProb mu (n + 1) lam nu =
       ∑' rho : LengthPartition l,
-        partitionFixedStepProb mu n lam rho * partitionProb rho mu nu := by
-  rfl
+        partitionFixedStepProb mu n lam rho * partitionProb rho mu nu := by rfl
 
 private def fixedStepSupportFinset {l : ℕ} (mu : LengthPartition l) :
     ℕ → LengthPartition l → Finset (LengthPartition l)
@@ -424,7 +423,7 @@ end MarkovChains
 section HighestWeight
 
 /-- Partition $\nu$ is an aggregation result of $\lambda$ and $\mu$ with the highest
-probability weight (`\label{Sec_7.3}`, Definition 7.1) if $[\lambda] + [\mu] \to [\nu]$ and
+probability weight (Section 7.2, Definition 7.1) if $[\lambda] + [\mu] \to [\nu]$ and
 $P^\rho_{\lambda,\mu} \le P^\nu_{\lambda,\mu}$ for every partition $\rho$. -/
 def IsHighestWeightResult {l : ℕ} (lam mu nu : LengthPartition l) : Prop :=
   PartitionAggregatesTo lam mu nu ∧
@@ -528,7 +527,7 @@ theorem isHighestWeightResult_table_eight_row4 :
   rw [hoth rho (by simp [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14]), q8]
   norm_num
 
-/-- Counterexample to the unrestricted fifth row of Table `\label{table:11}`: for
+/-- Counterexample to the unrestricted fifth row of Table 8: for
 $\lambda = [2, 2, 2, 1]$ ($l = 4$), $(\lambda_1 \ge \lambda_2 \ge \lambda_3 \ge \lambda_4 + 1)$
 holds, yet $P^{[2,2,2,2]}_{[2,2,2,1],[1,1,1,1]} < P^{[3,2,2,1]}_{[2,2,2,1],[1,1,1,1]}$. -/
 theorem table_eight_row5_counterexample :

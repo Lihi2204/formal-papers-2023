@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bodo Manthey, Jesse van Rhijn,
-   "Approximation Ineffectiveness of a Tour-Untangling Heuristic", arXiv:2302.11264 (v1),
+   "Approximation Ineffectiveness of a Tour-Untangling Heuristic", arXiv:2302.11264 (v3),
    https://arxiv.org/abs/2302.11264. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import PaperLib.Geometry.Euclidean.AnnulusTrilateration
 
 This module formalizes Section 3's seven-point noncrossing extension counterexample
 (Theorem 3.1, lines 452–553) of Bodo Manthey and Jesse van Rhijn,
-*"Approximation Ineffectiveness of a Tour-Untangling Heuristic"* (`arXiv:2302.11264v1`), together
+*"Approximation Ineffectiveness of a Tour-Untangling Heuristic"* (`arXiv:2302.11264v3`), together
 with compiling Lean counterexamples and repaired bounds for proof discrepancies in Section 3, in
 Lean with standard axioms:
 
@@ -50,7 +50,7 @@ Lean with standard axioms:
 
 ## Source correspondence
 
-* `main.tex`, Section 3 (`Average Case`, `arXiv:2302.11264v1`):
+* `main.tex`, Section 3 (`Average Case`, `arXiv:2302.11264v3`):
   - Theorem 3.1 (lines 452–553): `theorem_counterexample`.
   - Lines 473 and 547–548 (`d(x, u) = L - 1/(4√3) + o(1)`): `counterexample_dist_center_far`.
   - Lines 863–866 (strip width `α (1 - 2c) / n` with `k = ⌊n / α⌋`):
@@ -61,7 +61,7 @@ Lean with standard axioms:
 ## Formalization Notes
 
 * Line 473 (and lines 483, 547–548) of `main.tex`
-  (`arXiv:2302.11264v1`) states `d(x, u) = L - 1/(4√3) + o(1)` instead of `L - 1/2 + o(1)`
+  (`arXiv:2302.11264v3`) states `d(x, u) = L - 1/(4√3) + o(1)` instead of `L - 1/2 + o(1)`
   (`counterexample_dist_center_far`); the inequality `< 6L - 3 + o(1)` remains true for large `L`
   since `6L - 3.5 - 1/2 + 1/√3 = 6L - 4 + 1/√3 < 6L - 3`.
 * Lines 863–866 state `k = ⌊n / α⌋` strips of width `α (1 - 2c) / n`, which under-covers `C₆` when

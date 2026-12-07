@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pierre-David Letourneau, Dalton Jones, Matthew Morse, M. Harper Langston, "An Efficient Framework
 for Global Non-Convex Polynomial Optimization over the Hypercube", arXiv:2308.16731
-(arXiv:2308.16731v1), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
+(arXiv:2308.16731v2), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the univariate tail-moment truncation bound, Curto–Fialkow flat moment
 specialization, non-flat Hankel sharpness witness, and Hankel-plus-Toeplitz Chebyshev moment
-matrices from Appendix B.2 of Letourneau, Jones, Morse, and Langston (`arXiv:2308.16731v1`):
+matrices from Appendix B.2 of Letourneau, Jones, Morse, and Langston (`arXiv:2308.16731v2`):
 
 1. **Tail-moment truncation lemma and non-flat Hankel sharpness**
    (`maxAbsPolyCoeff`, `abs_integral_poly_sub_setIntegral_Icc_le_sharp`,
@@ -72,7 +72,7 @@ matrices from Appendix B.2 of Letourneau, Jones, Morse, and Langston (`arXiv:230
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.16731v1`):
+* `main.tex` (`arXiv:2308.16731v2`):
   - `\label{sec:algdetails}` (unnumbered Lemma under *Constraint simplification*):
     `abs_integral_poly_sub_setIntegral_Icc_le_sharp`, `abs_integral_poly_sub_setIntegral_Icc_le`,
     `exists_atomic_tail_truncation_of_isFlatMomentMatrix`, `hankelMatrix_nonflat_counterexample`.

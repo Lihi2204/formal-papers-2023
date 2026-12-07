@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Wang, "Locally Optimal Eigenvectors of
-   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v1. Original paper
+   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes projective sign equivalence on `Fin n → ℝ` and the stationary-point
 counting results of Section 4 in Lei Wang, *"Locally Optimal Eigenvectors of Regular Simplex
-Tensors"* (`arXiv:2303.00274v1`):
+Tensors"* (`arXiv:2303.00274v2`):
 
 - **Projective sign quotient**: `projSignSetoid`, `ProjectiveVec`, `toProjectiveVec`,
   `IsProjectiveStationary`, and the 2-to-1 fiber identity `two_mul_ncard_projectiveStationary`.
@@ -37,7 +37,7 @@ Tensors"* (`arXiv:2303.00274v1`):
   - For `m = 4` and `n ≥ 3` with `¬ (3 ∣ n)`, exact finiteness and projective count
     `(3 ^ (n - 1) - 1) / 2` (raw count `3 ^ (n - 1) - 1`).
 - **Source discrepancies**:
-  In `arXiv:2303.00274v1`, `\label{Theorem_structureofall}`(iv) (`HOS_tri.tex:1106-1115`) states
+  In `arXiv:2303.00274v2`, `\label{Theorem_structureofall}`(iv) (`HOS_tri.tex:1106-1115`) states
   `K_{m,n} = (3 ^ (n - 1) - 1) / 2` unconditionally for all `n ≥ 3` and even `m ≥ 4` (with `6`
   for `n = 3, m ≥ 6`). Two statement discrepancies occur when `3 ∣ n` or `m ≥ 6, n ≥ 4`:
   1. For `(n, m) = (6, 4)`, the projective stationary set (and hence the projective real

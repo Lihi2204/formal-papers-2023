@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Section 2: Fixed-Cadence Biclique Finder and Hitting-Set Core Machine
 
-This module proves **Proposition 4 (`\label{obs:hitting-set-case}`)**: \textsc{BFVD} can be
+This module proves **Proposition 3 (`main.tex:456–464`)**: \textsc{BFVD} can be
 decided in $O^*(2^d \cdot (\max(1, i + j))^k)$ time (hence $O^*(4^d \cdot (\max(1, i + j))^k)$
 time, which coincides with $O^*(4^d \cdot (i + j)^k)$ on all valid instances $1 \le i \le j$),
 establishing fixed-parameter tractability with respect to $d + i + j + k$.
@@ -48,8 +48,7 @@ establishing fixed-parameter tractability with respect to $d + i + j + k$.
   search tree.
 * `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_hittingSet_sharp`: sharp
   $O^*(2^d \cdot (\max(1, i + j))^k)$ bound.
-* `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_hittingSet`: Proposition 4
-  (`\label{obs:hitting-set-case}`).
+* `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_hittingSet`: Proposition 3 (`main.tex:456–464`).
 * `Papers.«arxiv-2308.00501».bfvd_mem_FPT_dkij`:
   `BFVD ∈ FPT encBFVD (fun x => graphDegeneracy x.graph + x.i + x.j + x.k)`.
 -/
@@ -542,7 +541,7 @@ theorem hsFollow_spec {G : Graph} {i j n d k : ℕ}
     obtain ⟨ds, hlen, hlt, hok⟩ := htree k [] List.nodup_nil (fun _ h => by cases h) (by simpa)
     exact ⟨ds, hlen, hlt, hok⟩
 
-/-! ### Flat single-loop machine for Proposition 4 -/
+/-! ### Flat single-loop machine for Proposition 3 -/
 
 /-- State type of the flat single-loop hitting-set machine:
 `((digits, idx, D), ((scanTick, scanR), (scanMask, bicAcc, found)))`. -/

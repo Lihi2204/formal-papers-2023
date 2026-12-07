@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Pradovera, "Toward a certified
-   greedy Loewner framework with minimal sampling", arXiv:2303.01015v2,
-   https://arxiv.org/abs/2303.01015v2, DOI: https://doi.org/10.1007/s10444-023-10091-7. Original
+   greedy Loewner framework with minimal sampling", arXiv:2303.01015v3,
+   https://arxiv.org/abs/2303.01015v3, DOI: https://doi.org/10.1007/s10444-023-10091-7. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.Frobenius
 
 This module formalizes the meromorphic pole-order uniform spectral-norm conditioning bound,
 explicit instantiations on biorthogonal pencils and a higher-order Jordan block, and the
-sharpness counterexamples and asymptotic `δ` regimes (`arXiv:2303.01015v2`, Subsection 3.1 and
+sharpness counterexamples and asymptotic `δ` regimes (`arXiv:2303.01015v3`, Subsection 3.1 and
 Section 6):
 
 1. **Meromorphic pole orders and spectral-norm uniform bound**:
@@ -73,7 +73,7 @@ All local declarations live in `namespace Papers.arxiv_2303_01015`:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2303.01015v2` (`paper.tex`),
+Corresponds to `arXiv:2303.01015v3` (`paper.tex`),
 Subsection 3.1 and Section 6, under standard Lean axioms.
 
 ## Formalization Notes

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Kagey, William Keehn, "Counting
-   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v1),
-   https://arxiv.org/abs/2311.13072v1. Original paper copyright (c) 2023 the author(s), licensed
+   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v2),
+   https://arxiv.org/abs/2311.13072v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Rectangular Torus Tiling Tables and Illustrations
 
 This module formalizes the rectangular-torus tiling evaluations of Peter Kagey and William Keehn,
-*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v1`), under
+*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v2`), under
 standard Lean axioms:
 
 1. **Closed-form fixed-point sums and Burnside evaluators** (`torusFxptId`, `torusFxptRot180`,
@@ -59,7 +59,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `Subsections/Tables/nXmTorus.tex` (`arXiv:2311.13072v1`,
+- `Subsections/Tables/nXmTorus.tex` (`arXiv:2311.13072v2`,
   Appendix A.4):
   - Proposition A.4.1.1 (`\label{tabl:nXmTorus_rr_f__rr_f}`, OEIS A222188):
     `prop_nXmTorus_rr_f_rr_f`.
@@ -75,14 +75,14 @@ standard Lean axioms:
   - Proposition A.4.3.2 (`\label{tabl:nXmTorus_rr__id}`, OEIS A368308): `prop_nXmTorus_rr_id`.
   - Proposition A.4.4.1 (`\label{tabl:nXmTorus_id__id}`, OEIS A184271): `prop_nXmTorus_id_id`.
 - `Subsections/AppendixIllustrations/nXmTorus.tex`
-  (`arXiv:2311.13072v1`, Appendix B.4):
+  (`arXiv:2311.13072v2`, Appendix B.4):
   - Illustrations B.4.1.1–B.4.4.1 (`nXmTorus.tex:1-66`): `illustrations_B_4_counts`,
     `counterexample_illus_nXmTorus_id_id_3x2`.
 
 ## Formalization Notes
 
 In Appendix B.4, Illustration B.4.4.1 (`Subsections/AppendixIllustrations/nXmTorus.tex:61-65`,
-`arXiv:2311.13072v1`), the figure caption prints `15` tilings of the $3 \times 2$ torus up to
+`arXiv:2311.13072v2`), the figure caption prints `15` tilings of the $3 \times 2$ torus up to
 toroidal shifts when $\mathcal{O}^{\mathbbm{1}}_{\mathbbm{1}}(T) = 2$, whereas the true count is
 `14` (matching Proposition A.4.4.1 and the 14 tilings depicted in the figure itself). This caption
 discrepancy is verified and repaired in `counterexample_illus_nXmTorus_id_id_3x2` and

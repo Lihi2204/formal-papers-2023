@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksander J. Cianciara, Zachary Coleman,
    S. James Gates, Youngik Tom Lee, Ziyang Zhang, "$\cal N$=2 SUSY and the
-   Hexipentisteriruncicantitruncated 7-Simplex", arXiv:2304.09830 (v1),
-   https://arxiv.org/abs/2304.09830v1. Original paper copyright (c) 2023 the author(s), licensed
+   Hexipentisteriruncicantitruncated 7-Simplex", arXiv:2304.09830 (v2),
+   https://arxiv.org/abs/2304.09830v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 /-!
 # Polytopic Faces of Permutahedra and $k$-Face Classification
 
-This module formalizes Section 5 of `arXiv:2304.09830v1` under standard Lean axioms:
+This module formalizes Section 5 of `arXiv:2304.09830v2` under standard Lean axioms:
 1. Euclidean permutahedron `permutahedronPoint`, `permutahedronPolytope`, exposed faces,
    factorial-product vertex cardinality, and face-partition injectivity.
 2. Induced-subgraph isomorphisms for 2-block facets (`twoBlockFaceInduceIso`), order-4 hexagon

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Boetius, Stefan Leue, Tobias Sutter,
    "A Robust Optimisation Perspective on Counterexample-Guided Repair of Neural Networks",
-   arXiv:2301.11342 (v1), https://arxiv.org/abs/2301.11342v1. Original paper copyright (c) 2023
+   arXiv:2301.11342 (v2), https://arxiv.org/abs/2301.11342v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Problem Formulation: Robust Optimisation, Verification, and Counterexample-Guided Repair
 
-This module formalizes Section 3 of Boetius, Leue, and Sutter (`arXiv:2301.11342v1`), casting
+This module formalizes Section 3 of Boetius, Leue, and Sutter (`arXiv:2301.11342v2`), casting
 neural network verification and repair as optimisation problems and defining counterexample-guided
 repair (CGR).
 

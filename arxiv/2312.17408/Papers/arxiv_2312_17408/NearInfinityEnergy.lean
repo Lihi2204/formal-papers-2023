@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization of the near-infinity multiplier energy absorption step and bootstrap closure bound
 in Subsection 6.3 (`supersonic.tex`, lines 740–755) of Yannis Angelopoulos,
-*Supersonic flow past an airfoil* (`arXiv:2312.17408v1`,
+*Supersonic flow past an airfoil* (`arXiv:2312.17408v2`,
 `supersonic.tex`).
 
 Combining the characteristic rectangle energy identity (`dynEnergy_rectangle_identity`),
@@ -50,7 +50,7 @@ inequality and close the smallness absorption step.
 
 ## Formalization Notes
 
-- In `arXiv:2312.17408v1` (`supersonic.tex`, Subsection 6.3,
+- In `arXiv:2312.17408v2` (`supersonic.tex`, Subsection 6.3,
   lines 737 and 741–743), the paper prints $\check{X}$ where $X = \mu \check{X}$ is required in
   the energy density $Q_\mu(L\psi, X\psi)$ and wave-source multiplier
   $(1 + 2\mu)(L\Psi_i) + 2(X\Psi_i)$.

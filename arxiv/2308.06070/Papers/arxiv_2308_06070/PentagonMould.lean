@@ -154,7 +154,7 @@ theorem exists_fortress_unique_adj_of_pentagon_mould {V : Type*} [Fintype V]
   have hb_inj : Function.Injective b := by
     intro i j hij
     by_contra hne
-    exact Finset.disjoint_left.mp (M.disjoint_ψ hG hne) (hb_mem i) (hij ▸ hb_mem j)
+    exact Finset.disjoint_left.mp (M.disjoint_ψ hcf hind hne) (hb_mem i) (hij ▸ hb_mem j)
   let S : Finset V := Finset.univ.image b
   have hS_card : S.card = 5 := by
     rw [Finset.card_image_of_injective _ hb_inj, Finset.card_univ, Fintype.card_fin]
@@ -177,9 +177,9 @@ theorem exists_fortress_unique_adj_of_pentagon_mould {V : Type*} [Fintype V]
         Finset.mem_univ, true_and]
       constructor
       · rintro ⟨hadj, j, rfl⟩
-        exact ⟨j, (M.adj_of_mem_ψ_iff hG h3s (hb_mem i) (hb_mem j)).mp hadj, rfl⟩
+        exact ⟨j, (M.adj_of_mem_ψ_iff hcf hind h3s (hb_mem i) (hb_mem j)).mp hadj, rfl⟩
       · rintro ⟨j, hadj, rfl⟩
-        exact ⟨(M.adj_of_mem_ψ_iff hG h3s (hb_mem i) (hb_mem j)).mpr hadj, j, rfl⟩
+        exact ⟨(M.adj_of_mem_ψ_iff hcf hind h3s (hb_mem i) (hb_mem j)).mpr hadj, j, rfl⟩
     rw [hEq, Finset.card_image_of_injective _ hb_inj, SimpleGraph.card_neighborFinset_eq_degree,
       SimpleGraph.degree_andrasfaiGraph (by omega : 1 ≤ 2) i]
   have hsum_S_deg : ∑ v ∈ S, G.degree v = 5 * s := by
@@ -311,9 +311,9 @@ theorem exists_fortress_unique_adj_of_pentagon_mould {V : Type*} [Fintype V]
       obtain ⟨qⱼ, hqⱼ⟩ := (Finset.mem_filter.mp hjI).2
       rw [Finset.mem_inter] at hqᵢ hqⱼ
       have hij : (SimpleGraph.andrasfaiGraph 2).Adj i j :=
-        (M.adj_of_mem_ψ_iff hG h3s (hb_mem i) (hb_mem j)).mp hadj
+        (M.adj_of_mem_ψ_iff hcf hind h3s (hb_mem i) (hb_mem j)).mp hadj
       have hadj' : G.Adj qᵢ qⱼ :=
-        (M.adj_of_mem_ψ_iff hG h3s hqᵢ.1 hqⱼ.1).mpr hij
+        (M.adj_of_mem_ψ_iff hcf hind h3s hqᵢ.1 hqⱼ.1).mpr hij
       exact hQ_ind hqᵢ.2 hqⱼ.2 hadj'.ne hadj'
   have hQ_disj_Ib : Disjoint Q (I.image b) :=
     hQ_disj_S.mono_right (Finset.image_subset_image (Finset.subset_univ I))
@@ -338,7 +338,8 @@ theorem exists_fortress_unique_adj_of_pentagon_mould {V : Type*} [Fintype V]
       intro i hi j hj _ hadj
       have hbi : b i ∈ X.1 := (Finset.mem_filter.mp hi).2 (hb_mem i)
       have hbj : b j ∈ X.1 := (Finset.mem_filter.mp hj).2 (hb_mem j)
-      have hGadj : G.Adj (b i) (b j) := (M.adj_of_mem_ψ_iff hG h3s (hb_mem i) (hb_mem j)).mpr hadj
+      have hGadj : G.Adj (b i) (b j) :=
+        (M.adj_of_mem_ψ_iff hcf hind h3s (hb_mem i) (hb_mem j)).mpr hadj
       exact X.2.1 hbi hbj hGadj.ne hGadj
     have hJ_le : J.card ≤ 2 :=
       SimpleGraph.card_le_of_isIndepSet_andrasfaiGraph (by omega : 1 ≤ 2) hJ_ind
@@ -353,8 +354,8 @@ theorem exists_fortress_unique_adj_of_pentagon_mould {V : Type*} [Fintype V]
         intro hsub
         exact (Finset.mem_compl.mp hi) (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hsub⟩)
       have hnot_ne : ¬ (M.ψ i ∩ X.1).Nonempty := by
-        rw [M.inter_ψ_nonempty_iff_disjoint_φ hG h3s X i,
-          ← M.ψ_subset_iff_disjoint_φ hG h3s X i]
+        rw [M.inter_ψ_nonempty_iff_disjoint_φ hcf hind h3s X i,
+          ← M.ψ_subset_iff_disjoint_φ hcf hind h3s X i]
         exact hnot_sub
       rw [Finset.not_nonempty_iff_eq_empty, Finset.inter_comm,
         ← Finset.disjoint_iff_inter_eq_empty] at hnot_ne
@@ -364,7 +365,7 @@ theorem exists_fortress_unique_adj_of_pentagon_mould {V : Type*} [Fintype V]
       intro i _
       exact hQ_disj_ψ i
     have hdisj_ψ : Set.PairwiseDisjoint ((Jᶜ : Finset (Fin 5)) : Set (Fin 5)) M.ψ :=
-      fun i _ j _ hij ↦ M.disjoint_ψ hG hij
+      fun i _ j _ hij ↦ M.disjoint_ψ hcf hind hij
     have hJc_biUnion_card : (Jᶜ.biUnion M.ψ).card = Jᶜ.card * (3 * s - n) := by
       rw [Finset.card_biUnion hdisj_ψ]
       have hconst : ∀ i ∈ Jᶜ, (M.ψ i).card = 3 * s - n := fun i _ ↦ (M.ψ_isNIndepSet i).card_eq
@@ -467,11 +468,11 @@ theorem exists_fortress_unique_adj_of_pentagon_mould {V : Type*} [Fintype V]
     refine ⟨Zv, i₀, ?_, ?_⟩
     · dsimp only
       rw [fortress_adj_iff_disjoint hs_pos, disjoint_comm,
-        ← M.inter_ψ_nonempty_iff_disjoint_φ hG h3s Zv i₀]
+        ← M.inter_ψ_nonempty_iff_disjoint_φ hcf hind h3s Zv i₀]
       exact ⟨b i₀, Finset.mem_inter.mpr ⟨hb_mem i₀, hwZ⟩⟩
     · intro j hj
       rw [fortress_adj_iff_disjoint hs_pos, disjoint_comm,
-        ← M.ψ_subset_iff_disjoint_φ hG h3s Zv j] at hj
+        ← M.ψ_subset_iff_disjoint_φ hcf hind h3s Zv j] at hj
       have hbj : b j ∈ Z := hj (hb_mem j)
       have hcj : j ∈ Finset.univ.filter (fun i : Fin 5 ↦ c ∈ (M.φ i).1) :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ j, (hc_in_φ j).mp hbj⟩
@@ -485,13 +486,13 @@ theorem exists_fortress_unique_adj_of_pentagon_mould {V : Type*} [Fintype V]
     refine ⟨Xv, i₀, ?_, ?_⟩
     · dsimp only
       rw [fortress_adj_iff_disjoint hs_pos, disjoint_comm,
-        ← M.inter_ψ_nonempty_iff_disjoint_φ hG h3s Xv i₀]
+        ← M.inter_ψ_nonempty_iff_disjoint_φ hcf hind h3s Xv i₀]
       have hbi₀ : b i₀ ∈ Qplus :=
         Finset.mem_union_right Q (Finset.mem_image.mpr ⟨i₀, by simp [hI_eq], rfl⟩)
       exact ⟨b i₀, Finset.mem_inter.mpr ⟨hb_mem i₀, hbi₀⟩⟩
     · intro j hj
       rw [fortress_adj_iff_disjoint hs_pos, disjoint_comm,
-        ← M.inter_ψ_nonempty_iff_disjoint_φ hG h3s Xv j] at hj
+        ← M.inter_ψ_nonempty_iff_disjoint_φ hcf hind h3s Xv j] at hj
       obtain ⟨x, hx⟩ := hj
       rw [Finset.mem_inter] at hx
       rcases Finset.mem_union.mp hx.2 with hxQ | hxI
@@ -503,6 +504,6 @@ theorem exists_fortress_unique_adj_of_pentagon_mould {V : Type*} [Fintype V]
         rw [hI_eq, Finset.mem_singleton] at hkI
         subst hkI
         by_contra hne
-        exact Finset.disjoint_left.mp (M.disjoint_ψ hG hne) hx.1 (hb_mem k)
+        exact Finset.disjoint_left.mp (M.disjoint_ψ hcf hind hne) hx.1 (hb_mem k)
 
 end Papers.arxiv_2308_06070

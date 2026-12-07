@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian P. C. Lim, "An unitary
    representation of inhomogeneous ${\rm SL}(2,\mathbb{C})$ using surfaces in $\mathbb{R}^4$",
-   arXiv:2303.00156 (v1), https://arxiv.org/abs/2303.00156. Original paper copyright (c) 2023
+   arXiv:2303.00156 (v4), https://arxiv.org/abs/2303.00156. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ Formalizes planar rectangular surfaces in $\mathbb{R}^4$, the infimum characteri
 space-like and time-like planes (Definition `d.ts.1`, Remark `r.s.1`, Eqs. `e.inf.1`, `e.inf.2`),
 Lorentz invariance of space-like and time-like planes, and the hyperbolic boost parametrizations
 (Eq. `e.a.1`) from Section 3 of Adrian P. C. Lim, *An unitary representation of inhomogeneous
-$\mathrm{SL}(2, \mathbb{C})$ using surfaces in $\mathbb{R}^4$* (`arXiv:2303.00156v1`), under
+$\mathrm{SL}(2, \mathbb{C})$ using surfaces in $\mathbb{R}^4$* (`arXiv:2303.00156v4`), under
 standard Lean axioms.
 -/
 

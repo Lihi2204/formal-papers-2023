@@ -79,7 +79,7 @@ theorem RootedTree.isAncestor_total_of_isAncestor (T : RootedTree V) {a b v : V}
 
 /-- Any root-preserving bijection between rooted trees that preserves `IsAncestor` is a
 `TreeIso`. -/
-@[expose] def TreeIso.of_isAncestor_iff {R₁ : RootedTree V} {R₂ : RootedTree W}
+@[expose] def TreeIso.ofIsAncestorIff {R₁ : RootedTree V} {R₂ : RootedTree W}
     (f : V → W) (g : W → V)
     (hmap : ∀ v ∈ R₁.verts, f v ∈ R₂.verts)
     (hinv : ∀ w ∈ R₂.verts, g w ∈ R₁.verts)
@@ -129,7 +129,7 @@ theorem RootedTree.isAncestor_total_of_isAncestor (T : RootedTree V) {a b v : V}
         rwa [hright _ hp₂] at this
       exact hle1.antisymm hle2
 
-/-- Forward map of `TreeIso.of_isAncestor_iff` is `f`. -/
+/-- Forward map of `TreeIso.ofIsAncestorIff` is `f`. -/
 @[simp]
 theorem TreeIso.of_isAncestor_iff_toFun {R₁ : RootedTree V} {R₂ : RootedTree W}
     (f : V → W) (g : W → V)
@@ -140,9 +140,9 @@ theorem TreeIso.of_isAncestor_iff_toFun {R₁ : RootedTree V} {R₂ : RootedTree
     (hroot : f R₁.root = R₂.root)
     (hanc : ∀ u ∈ R₁.verts, ∀ v ∈ R₁.verts, R₂.IsAncestor (f u) (f v) ↔ R₁.IsAncestor u v)
     (v : V) :
-    (TreeIso.of_isAncestor_iff f g hmap hinv hleft hright hroot hanc).toFun v = f v := rfl
+    (TreeIso.ofIsAncestorIff f g hmap hinv hleft hright hroot hanc).toFun v = f v := rfl
 
-/-- Inverse map of `TreeIso.of_isAncestor_iff` is `g`. -/
+/-- Inverse map of `TreeIso.ofIsAncestorIff` is `g`. -/
 @[simp]
 theorem TreeIso.of_isAncestor_iff_invFun {R₁ : RootedTree V} {R₂ : RootedTree W}
     (f : V → W) (g : W → V)
@@ -153,7 +153,7 @@ theorem TreeIso.of_isAncestor_iff_invFun {R₁ : RootedTree V} {R₂ : RootedTre
     (hroot : f R₁.root = R₂.root)
     (hanc : ∀ u ∈ R₁.verts, ∀ v ∈ R₁.verts, R₂.IsAncestor (f u) (f v) ↔ R₁.IsAncestor u v)
     (w : W) :
-    (TreeIso.of_isAncestor_iff f g hmap hinv hleft hright hroot hanc).invFun w = g w := rfl
+    (TreeIso.ofIsAncestorIff f g hmap hinv hleft hright hroot hanc).invFun w = g w := rfl
 
 /-- `T.restrictRooted T.verts` equals `T.toRootedTree` in `parentIn`. -/
 theorem RootedTree.parentIn_verts_self (T : RootedTree V) {v : V} (hv : v ∈ T.verts) :
@@ -190,7 +190,7 @@ theorem EdgeMergeTree.delCost_verts_self (T : EdgeMergeTree V) : T.delCost T.ver
 /-- For `K = {T.root}`, `delCost` equals `T.totalPersistence`. -/
 theorem EdgeMergeTree.delCost_singleton_root (T : EdgeMergeTree V) :
     T.delCost {T.root} = T.totalPersistence := by
-  rw [delCost_eq_sub]
+  rw [T.delCost_eq_sub]
   simp
 
 /-- Shrinking the kept subset `K' ⊆ K` can only enlarge canonical path sets for surviving vertices
@@ -271,7 +271,7 @@ theorem EdgeMergeTree.validSubset_replace_vertex (T : EdgeMergeTree V) {K : Fins
   have hba : b ≠ a := fun h ↦ hbK (h ▸ haK)
   let hiso : TreeIso (T.restrictRooted K hK.subset hK.root_mem)
       (T.restrictRooted K' hsub' hr') := by
-    refine TreeIso.of_isAncestor_iff f g ?_ ?_ ?_ ?_ ?_ ?_
+    refine TreeIso.ofIsAncestorIff f g ?_ ?_ ?_ ?_ ?_ ?_
     · intro v hv
       rw [restrictRooted_verts] at hv ⊢
       by_cases hva : v = a
@@ -334,7 +334,7 @@ theorem EdgeMergeTree.validSubset_replace_vertex (T : EdgeMergeTree V) {K : Fins
     · right
       have hdeg := hiso.deg_eq (by rw [restrictRooted_verts]; exact hK.root_mem)
       have hfr : hiso.toFun T.root = T.root := by
-        simp [hiso, TreeIso.of_isAncestor_iff, f, har.symm]
+        simp [hiso, TreeIso.ofIsAncestorIff, f, har.symm]
       rw [hfr] at hdeg
       exact hdeg.trans h1
   · intro w hw hwr
@@ -362,10 +362,10 @@ theorem EdgeMergeTree.validSubset_replace_vertex (T : EdgeMergeTree V) {K : Fins
     have hgw_Tleaf : T.IsLeaf (hiso.invFun w) := hK.leaf_preserving _ hgw hgw_leaf
     by_cases hwb : w = b
     · subst hwb
-      have hga : hiso.invFun w = a := by simp [hiso, TreeIso.of_isAncestor_iff, g]
+      have hga : hiso.invFun w = a := by simp [hiso, TreeIso.ofIsAncestorIff, g]
       rw [hga] at hgw_Tleaf
       exact hleaf hgw_Tleaf
-    · have hgw_eq : hiso.invFun w = w := by simp [hiso, TreeIso.of_isAncestor_iff, g, hwb]
+    · have hgw_eq : hiso.invFun w = w := by simp [hiso, TreeIso.ofIsAncestorIff, g, hwb]
       rwa [hgw_eq] at hgw_Tleaf
 
 /-- The `TreeIso` induced by replacing a single vertex `a ∈ K` with `b ∉ K`. -/
@@ -376,7 +376,7 @@ noncomputable def EdgeMergeTree.replaceVertexTreeIso (T : EdgeMergeTree V) {K : 
     (hanc_r : ∀ x ∈ K.erase a, T.IsAncestor b x ↔ T.IsAncestor a x)
     (hK' : T.ValidSubset (insert b (K.erase a))) :
     TreeIso (T.restrict K hK).toRootedTree (T.restrict (insert b (K.erase a)) hK').toRootedTree :=
-  TreeIso.of_isAncestor_iff (fun x ↦ if x = a then b else x) (fun y ↦ if y = b then a else y)
+  TreeIso.ofIsAncestorIff (fun x ↦ if x = a then b else x) (fun y ↦ if y = b then a else y)
     (fun v hv ↦ by
       rw [restrict_verts] at hv ⊢
       by_cases hva : v = a

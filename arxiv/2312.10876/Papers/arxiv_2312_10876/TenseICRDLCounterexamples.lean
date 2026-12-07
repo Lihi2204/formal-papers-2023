@@ -19,11 +19,11 @@ This module provides concrete finite algebraic models for Section 3 of Calomino,
 Zuluaga Botero, *An alternative definition of tense operators on residuated lattices*
 (`arXiv:2312.10876v1`):
 
-- `SixElemRemark1`: the 6-element lattice of Remark 8 (`\label{rem1}`); records both the
+- `SixElemRemark1`: the 6-element lattice of Remark 8; records both the
   discrepancy witnesses showing the published `G, H, F, P` table violates `(T1)` and `(T5)` and
   the valid identity-operator `StrongTenseICRDLAlgebra` structure on the same 6-element lattice
   showing it is not a Bakhshi tense residuated lattice (`F a ≠ ¬G(¬a)` and `P c ≠ ¬H(¬c)`).
-- `FourChainRemark2`: the 4-element chain of Remark 9 (`\label{rem2}`) with `G = H = 1`, which is
+- `FourChainRemark2`: the 4-element chain of Remark 9 with `G = H = 1`, which is
   a Bakhshi tense residuated lattice but not a tense ICRDL-algebra (`G 0 = 1 ≠ 0`, `H 0 = 1 ≠ 0`).
 - `ThreeChainCounterexample`: the 3-element Heyting chain with `G = H = F = P = id`, proving that
   the `(2) ⇒ (1)` direction of Theorem 16 fails for conditions `(A1)` and `(A2)`.
@@ -39,18 +39,18 @@ Zuluaga Botero, *An alternative definition of tense operators on residuated latt
 
 Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 3:
 
-- Remark 8 (`\label{rem1}`, lines 180–230): `SixElemRemark1`.
-- Remark 9 (`\label{rem2}`, lines 232–254): `FourChainRemark2`.
+- Remark 8 (lines 180–230): `SixElemRemark1`.
+- Remark 9 (lines 232–254): `FourChainRemark2`.
 - Theorem 16 (lines 354–373): `ThreeChainCounterexample.regular_tenseBoolean_and_not_A1A2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10876
 
 open ICRDLAlgebra
 
-/-! ### Remark 8 (`\label{rem1}`): 6-Element Separating Lattice -/
+/-! ### Remark 8: 6-Element Separating Lattice -/
 
 /-- The 6-element Heyting algebra `0 < a, b < c; a < d; c, d < 1` with `* = ⊓`. -/
 inductive SixElemRemark1 : Type
@@ -60,6 +60,7 @@ inductive SixElemRemark1 : Type
 namespace SixElemRemark1
 
 /-- Order relation on `SixElemRemark1`. -/
+@[expose]
 def le : SixElemRemark1 → SixElemRemark1 → Prop
   | zero, _ => True
   | _, one => True
@@ -72,6 +73,7 @@ instance instDecidableRelLe : DecidableRel le := fun x y ↦ by
   cases x <;> cases y <;> unfold le <;> infer_instance
 
 /-- Join on `SixElemRemark1`. -/
+@[expose]
 def sup : SixElemRemark1 → SixElemRemark1 → SixElemRemark1
   | zero, y => y
   | x, zero => x
@@ -87,6 +89,7 @@ def sup : SixElemRemark1 → SixElemRemark1 → SixElemRemark1
   | _, _ => one
 
 /-- Meet on `SixElemRemark1` (also the monoidal product `* = ⊓`). -/
+@[expose]
 def inf : SixElemRemark1 → SixElemRemark1 → SixElemRemark1
   | one, y => y
   | x, one => x
@@ -102,6 +105,7 @@ def inf : SixElemRemark1 → SixElemRemark1 → SixElemRemark1
   | _, _ => zero
 
 /-- Heyting implication table on `SixElemRemark1`. -/
+@[expose]
 def himp : SixElemRemark1 → SixElemRemark1 → SixElemRemark1
   | zero, _ => one
   | a, zero | a, b => b
@@ -152,18 +156,22 @@ instance instICRDLAlgebra : ICRDLAlgebra SixElemRemark1 where
   one_eq_top := rfl
 
 /-- Candidate operator `G` from the printed six-element operator table. -/
+@[expose]
 def pubG : SixElemRemark1 → SixElemRemark1
   | zero => zero | a => a | b => zero | c => c | d => d | one => one
 
 /-- Candidate operator `H` from the printed six-element operator table. -/
+@[expose]
 def pubH : SixElemRemark1 → SixElemRemark1
   | zero => zero | a => zero | b => b | c => c | d => zero | one => one
 
 /-- Candidate operator `F` from the printed six-element operator table. -/
+@[expose]
 def pubF : SixElemRemark1 → SixElemRemark1
   | zero => zero | a => c | b => b | c => c | d => one | one => one
 
 /-- Candidate operator `P` from the printed six-element operator table. -/
+@[expose]
 def pubP : SixElemRemark1 → SixElemRemark1 := id
 
 /-- Discrepancy witness: the printed operator table violates `(T1)` at `x = b, y = b`, since
@@ -210,7 +218,7 @@ theorem id_not_bakhshi_F_P :
 
 end SixElemRemark1
 
-/-! ### Remark 9 (`\label{rem2}`): 4-Element Chain Separation -/
+/-! ### Remark 9: 4-Element Chain Separation -/
 
 /-- The 4-element chain `0 < a < b < 1` equipped with Łukasiewicz product
 (`b * b = a`, `a * a = a * b = 0`). -/
@@ -221,10 +229,12 @@ inductive FourChainRemark2 : Type
 namespace FourChainRemark2
 
 /-- Linear order on `FourChainRemark2`: `zero < a < b < one`. -/
+@[expose]
 def rank : FourChainRemark2 → Nat
   | zero => 0 | a => 1 | b => 2 | one => 3
 
 /-- Monoidal product table on the 4-element Łukasiewicz chain. -/
+@[expose]
 def mul : FourChainRemark2 → FourChainRemark2 → FourChainRemark2
   | one, y => y
   | x, one => x
@@ -232,6 +242,7 @@ def mul : FourChainRemark2 → FourChainRemark2 → FourChainRemark2
   | _, _ => zero
 
 /-- Residual implication table on the 4-element Łukasiewicz chain. -/
+@[expose]
 def himp : FourChainRemark2 → FourChainRemark2 → FourChainRemark2
   | zero, _ => one
   | a, zero => b
@@ -293,10 +304,12 @@ inductive ThreeChainCounterexample : Type
 namespace ThreeChainCounterexample
 
 /-- Numeric rank `zero ↦ 0, mid ↦ 1, one ↦ 2`. -/
+@[expose]
 def rank : ThreeChainCounterexample → Nat
   | zero => 0 | mid => 1 | one => 2
 
 /-- Heyting implication on the 3-element chain. -/
+@[expose]
 def himp : ThreeChainCounterexample → ThreeChainCounterexample → ThreeChainCounterexample
   | x, y => if rank x ≤ rank y then one else y
 

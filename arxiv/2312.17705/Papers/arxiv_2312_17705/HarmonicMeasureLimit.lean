@@ -838,8 +838,8 @@ def walkEdge (w : BridgeWalk) (k : Fin w.n) : Set ℂ :=
   {z : ℂ | w.t k.castSucc ≤ z.re ∧ z.re ≤ w.t k.succ ∧ z.im = w.interp z.re}
 
 theorem walkEdge_def (w : BridgeWalk) (k : Fin w.n) :
-    walkEdge w k = {z : ℂ | w.t k.castSucc ≤ z.re ∧ z.re ≤ w.t k.succ ∧ z.im = w.interp z.re} := by
-  rfl
+    walkEdge w k = {z : ℂ | w.t k.castSucc ≤ z.re ∧ z.re ≤ w.t k.succ ∧ z.im = w.interp z.re} :=
+  by rfl
 
 @[simp]
 theorem mem_walkEdge_iff {w : BridgeWalk} {k : Fin w.n} {z : ℂ} :
@@ -1008,8 +1008,8 @@ noncomputable def bisectionStrategy2 (w : BridgeWalk) : Measure (Fin w.n) :=
 
 theorem bisectionStrategy2_def (w : BridgeWalk) :
     bisectionStrategy2 w =
-      Measure.sum fun k : Fin w.n => ENNReal.ofReal (edgeHarmonicWeight w k) • Measure.dirac k := by
-  rfl
+      Measure.sum fun k : Fin w.n => ENNReal.ofReal (edgeHarmonicWeight w k) • Measure.dirac k :=
+  by rfl
 
 /-- Under Strategy 2, the probability of selecting edge `k` equals `edgeHarmonicWeight w k`. -/
 @[simp]

@@ -76,7 +76,7 @@ Formalizes Section 2 ("The spaces", lines 169–215) of Klaas Pieter Hart,
   and `SplitDoubleArrow.proj`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_08491
 
@@ -103,12 +103,13 @@ private lemma fst_surjective (X : Set unitInterval) :
 
 /-- The canonical continuous projection `SplitDoubleArrow X → unitInterval` sending `(x, i)` to
 `x`. -/
-noncomputable def proj (X : Set unitInterval) : C(SplitDoubleArrow X, unitInterval) where
+@[expose] noncomputable def proj (X : Set unitInterval) : C(SplitDoubleArrow X, unitInterval) where
   toFun := fst
   continuous_toFun := by exact (fst_monotone X).continuous_of_surjective (fst_surjective X)
 
 /-- Definitional formula for `SplitDoubleArrow.proj`. -/
-theorem proj_def (X : Set unitInterval) : (proj X : SplitDoubleArrow X → unitInterval) = fst := rfl
+theorem proj_def (X : Set unitInterval) :
+    (proj X : SplitDoubleArrow X → unitInterval) = fst := rfl
 /-- Pointwise evaluation of `SplitDoubleArrow.proj`. -/
 @[simp, grind =] theorem proj_apply (X : Set unitInterval) (p : SplitDoubleArrow X) :
     proj X p = p.fst := rfl
@@ -241,15 +242,15 @@ noncomputable def mapOfSubset {X Y : Set unitInterval} (hXY : X ⊆ Y) :
 /-- Definitional formula for `SplitDoubleArrow.mapOfSubset` on underlying coordinates. -/
 theorem mapOfSubset_def {X Y : Set unitInterval} (hXY : X ⊆ Y) (p : SplitDoubleArrow X) :
     (mapOfSubset hXY p).1 =
-      toLex (p.fst, @ite _ (p.fst ∈ Y \ {0, 1}) (Classical.propDecidable _) false p.snd) := rfl
+      toLex (p.fst, @ite _ (p.fst ∈ Y \ {0, 1}) (Classical.propDecidable _) false p.snd) := by rfl
 /-- Coordinate evaluation of `SplitDoubleArrow.mapOfSubset`. -/
 theorem mapOfSubset_apply {X Y : Set unitInterval} (hXY : X ⊆ Y) (p : SplitDoubleArrow X) :
     (mapOfSubset hXY p).fst = p.fst ∧
       (mapOfSubset hXY p).snd =
-        @ite _ (p.fst ∈ Y \ {0, 1}) (Classical.propDecidable _) false p.snd := ⟨rfl, rfl⟩
+        @ite _ (p.fst ∈ Y \ {0, 1}) (Classical.propDecidable _) false p.snd := by exact ⟨rfl, rfl⟩
 /-- First coordinate of `SplitDoubleArrow.mapOfSubset hXY p`. -/
 @[simp, grind =] theorem fst_mapOfSubset {X Y : Set unitInterval} (hXY : X ⊆ Y)
-    (p : SplitDoubleArrow X) : (mapOfSubset hXY p).fst = p.fst := rfl
+    (p : SplitDoubleArrow X) : (mapOfSubset hXY p).fst = p.fst := by rfl
 
 /-- Second coordinate of `SplitDoubleArrow.mapOfSubset hXY p` when `p.fst ∈ Y \ {0, 1}`. -/
 @[simp, grind =] theorem snd_mapOfSubset_of_mem {X Y : Set unitInterval} (hXY : X ⊆ Y)
@@ -321,7 +322,7 @@ section EmbedOfSubset
 
 /-- The canonical continuous inclusion `C(A, SplitDoubleArrow X)` of an unsplit subset
 `A ⊆ X \ {0, 1}`, sending `a ↦ (a.1, false)`. -/
-def embedOfSubset {X A : Set unitInterval} (hAX : A ⊆ X \ {0, 1}) :
+@[expose] def embedOfSubset {X A : Set unitInterval} (hAX : A ⊆ X \ {0, 1}) :
     C(A, SplitDoubleArrow X) where
   toFun a := lower X (fun h0 ↦ (hAX a.2).2 (Or.inl h0))
   continuous_toFun := by
@@ -436,7 +437,8 @@ noncomputable def unitIntervalOrderIso :
 
 /-- Forward evaluation of `SplitDoubleArrow.unitIntervalOrderIso`. -/
 @[simp, grind =] theorem unitIntervalOrderIso_apply
-    (p : SplitDoubleArrow (Set.Ioo (0 : unitInterval) 1)) : unitIntervalOrderIso p = p.fst := rfl
+    (p : SplitDoubleArrow (Set.Ioo (0 : unitInterval) 1)) :
+    unitIntervalOrderIso p = p.fst := by rfl
 /-- First coordinate of `SplitDoubleArrow.unitIntervalOrderIso.symm x`. -/
 @[simp, grind =] theorem fst_unitIntervalOrderIso_symm_apply (x : unitInterval) :
     (unitIntervalOrderIso.symm x).fst = x := unitIntervalOrderIso.apply_symm_apply x
@@ -448,10 +450,11 @@ noncomputable def unitIntervalHomeomorph :
   unitIntervalOrderIso.toHomeomorph
 /-- Definitional relation between `unitIntervalHomeomorph` and `unitIntervalOrderIso`. -/
 theorem unitIntervalHomeomorph_def :
-    unitIntervalHomeomorph = unitIntervalOrderIso.toHomeomorph := rfl
+    unitIntervalHomeomorph = unitIntervalOrderIso.toHomeomorph := by rfl
 /-- Forward evaluation of `SplitDoubleArrow.unitIntervalHomeomorph`. -/
 @[simp, grind =] theorem unitIntervalHomeomorph_apply
-    (p : SplitDoubleArrow (Set.Ioo (0 : unitInterval) 1)) : unitIntervalHomeomorph p = p.fst := rfl
+    (p : SplitDoubleArrow (Set.Ioo (0 : unitInterval) 1)) :
+    unitIntervalHomeomorph p = p.fst := by rfl
 /-- First coordinate of `SplitDoubleArrow.unitIntervalHomeomorph.symm x`. -/
 @[simp, grind =] theorem fst_unitIntervalHomeomorph_symm_apply (x : unitInterval) :
     (unitIntervalHomeomorph.symm x).fst = x := unitIntervalHomeomorph.apply_symm_apply x

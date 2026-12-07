@@ -17,7 +17,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.NumberTheory.Height.NumberField
 
 /-!
-# Proof of Theorem `\label{Main}`: Pell Numbers as Differences of Two Repdigits (`arXiv:2310.08422`)
+# Proof of Theorem 1: Pell Numbers as Differences of Two Repdigits (`arXiv:2310.08422`)
 
 This module proves Section 3 of Bilizimbéyé Edjeou and Bernadette Faye, *"Pell and Pell-Lucas
 Numbers as difference of two repdigits"* (`arXiv:2310.08422v1`): for every positive integer
@@ -43,7 +43,7 @@ Dujella–Pethő reductions against convergents `q₇₀(τ₁)` (`n - m ≤ 35`
 
 ## Source correspondence
 
-* `main.tex`, Section 3:
+* `main.tex`, Section 3 (Theorem 1):
   `Papers.arxiv_2310_08422.pell_repdigit_diff_iff`,
   `Papers.arxiv_2310_08422.pell_mem_of_isPellRepdigitDiff`,
   `Papers.arxiv_2310_08422.pell_repdigit_diff_witnesses`.
@@ -51,8 +51,8 @@ Dujella–Pethő reductions against convergents `q₇₀(τ₁)` (`n - m ≤ 35`
 ## Formalization Notes
 
 * Section 3 contains three minor intermediate slips handled directly without changing
-  `\label{Main}`: the missing factor `2 √2` vs `1 / (2 √2)` in `\label{eq:7}`/`\label{eq:10}`,
-  the `a = 0.1` vs `0.981` parameter slip before `\label{eq:9}`, and the `q_{67}/q_{68}`,
+  Theorem 1: the missing factor `2 √2` vs `1 / (2 √2)` in Equations (13) and (16),
+  the `a = 0.1` vs `0.981` parameter slip before Equation (15), and the `q_{67}/q_{68}`,
   `q_{42}/q_{44}` convergent index shift in Section 3. The final reduction `k < 65` joins smoothly
   with the verified `k ≤ 65` check in `LogBounds`.
 -/
@@ -1019,7 +1019,7 @@ private theorem pell_k_lt_65 {k a₁ a₂ n m : ℕ} (hk : 66 ≤ k) (ha₁1 : 1
   have hk65 : k < 65 := by exact_mod_cast hdp'
   omega
 
-/-! ### Main Theorem `\label{Main}` and Concrete Witnesses -/
+/-! ### Main Theorem (Theorem 1) and Concrete Witnesses -/
 
 /-- **Characterization of Pell numbers expressible as differences of two repdigits**: for every
 positive integer `k ≥ 1`, `P_k` is expressible as a difference of two base-`10` repdigits

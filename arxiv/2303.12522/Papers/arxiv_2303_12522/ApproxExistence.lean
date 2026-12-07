@@ -13,7 +13,6 @@ module
 
 public import PaperLib.Analysis.PDE.NeumannEvolution.Compactness
 public import Papers.arxiv_2303_12522.Defs
-public import Papers.arxiv_2303_12522.ApproxLocalExistence
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -21,13 +20,14 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.MetricSpace.Contracting
+import Papers.arxiv_2303_12522.ApproxLocalExistence
 import TauCeti.MeasureTheory.Function.L2Space
 import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
 # Existence and Strict Positivity of Half-Galerkin Approximate Solutions (`arXiv:2303.12522`)
 
-This module formalizes Section 4.1, Proposition 4.2 (`\label{aproxex}`) of Bies and Cieślak,
+This module formalizes Section 4.1, Proposition 4.2 of Bies and Cieślak,
 *Global-in-time regular unique solutions with positive temperature to the 1d thermoelasticity*
 (`arXiv:2303.12522`): for every Galerkin truncation order $n \in \mathbb{N}$ and regular
 initial data $(u_0, v_0, \theta_0)$ with $\theta_0 \ge \tilde{\theta} > 0$, there exists a
@@ -37,12 +37,12 @@ $\theta_n(t, x) \ge \hat{\theta}_n > 0$ a.e.
 
 ## Main declarations
 
-* `Papers.«arxiv-2303.12522».exists_approx_solution_1d`: Proposition 4.2 (`\label{aproxex}`).
+* `Papers.«arxiv-2303.12522».exists_approx_solution_1d`: Proposition 4.2.
 
 ## Source correspondence
 
 * `main.tex`:
-  * Proposition `\label{aproxex}`: `exists_approx_solution_1d`.
+  * Proposition 4.2: `exists_approx_solution_1d`.
 
 -/
 
@@ -845,7 +845,7 @@ private lemma isApproxSolution1D_of_heatSol {a b T μ : ℝ} (hab : a < b) {n : 
   refine integral_congr_ae ((hf_ae t (Ioo_subset_Icc_self htI)).mono fun x hx ↦ ?_)
   dsimp only at hx ⊢; rw [hx]; ring
 
-/-- **Proposition 4.2 (`\label{aproxex}`):** Global-in-time existence, $L^2(0, T; H^2(a, b))$
+/-- **Proposition 4.2:** Global-in-time existence, $L^2(0, T; H^2(a, b))$
 spatial regularity, and uniform strict positivity of half-Galerkin approximate solutions. -/
 theorem exists_approx_solution_1d {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
     {u₀ : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}

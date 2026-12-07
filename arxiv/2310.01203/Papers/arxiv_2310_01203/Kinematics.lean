@@ -94,19 +94,19 @@ proved in Lean with standard axioms on `EuclideanSpace ℝ (Fin 2)`:
   - Containment region, capture radius, speed ratio, and speed normalization (lines 139–140):
     `containmentRegion`, `containmentInterior`, `containmentRing`, `captureZone`, `speedRatio`,
     `CapturesAt`, `CapturesBeforeEscape`, `capturesBeforeEscape_iff_normalized`.
-  - `\label{eq:dyn_P_cart}` and `\label{eq:p_heading}`: `pursuerAngle`, `pursuerHeading`,
-    `cos_pursuerHeading`, `sin_pursuerHeading`, `pursuerPos`, `hasDerivAt_pursuerPos_zero`,
+  - Eqs. (1)–(2) (lines 142–153): `pursuerAngle`, `pursuerHeading`, `cos_pursuerHeading`,
+    `sin_pursuerHeading`, `pursuerPos`, `hasDerivAt_pursuerPos_zero`,
     `hasDerivAt_pursuerPos_one`, `hasDerivAt_pursuerPos`.
-  - `\label{eq:dyn_E_cart}`: `evaderPos`, `evaderAxisInit`, `hasDerivAt_evaderPos_zero`,
+  - Eq. (3) (lines 156–160): `evaderPos`, `evaderAxisInit`, `hasDerivAt_evaderPos_zero`,
     `hasDerivAt_evaderPos_one`, `hasDerivAt_evaderPos`, `exitDist`, `exitTime`, `exitPoint`.
-  - `\label{eq:R_lamda_eq}`: `losDist`, `losDist_eq_sqrt`, `losAngle`,
+  - Eqs. (4)–(5) (lines 169–173): `losDist`, `losDist_eq_sqrt`, `losAngle`,
     `sub_eq_losDist_smul_unitDir_losAngle`, `losAngle_eq_arctan_of_lt`.
-  - `\label{eq:phi_sigma_eq}`: `evaderRelAngle`, `pursuerRelAngle`.
-  - `\label{eq:angles_rates_eq}`: `losAngleRate`, `hasDerivAt_pursuerAngle`,
+  - Eqs. (6)–(7) (lines 177–181): `evaderRelAngle`, `pursuerRelAngle`.
+  - Eqs. (8)–(11) (lines 183–189): `losAngleRate`, `hasDerivAt_pursuerAngle`,
     `hasDerivAt_losAngle`, `hasDerivAt_evaderRelAngle`, `hasDerivAt_pursuerRelAngle`,
     `hasDerivAt_polarLift`.
-  - `\label{eq:distance rate_eq}`: `hasDerivAt_losDist`.
-  - Relative polar state-space system and non-minimality remark (lines 196–211):
+  - Eq. (12) (lines 192–195): `hasDerivAt_losDist`.
+  - Eq. (13) and relative polar state-space non-minimality remark (lines 196–211):
     `relativePolarState`, `relativePolarRHS`, `hasDerivAt_relativePolarState_losAngle`,
     `hasDerivAt_relativePolarState`, `relativePolarState_redundancy`.
 
@@ -115,7 +115,7 @@ proved in Lean with standard axioms on `EuclideanSpace ℝ (Fin 2)`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_01203
 
@@ -168,7 +168,8 @@ noncomputable def containmentRegion (R : ℝ) : Set (EuclideanSpace ℝ (Fin 2))
   Metric.closedBall 0 R
 
 /-- Definitional unfolding of `containmentRegion`. -/
-theorem containmentRegion_def (R : ℝ) : containmentRegion R = Metric.closedBall 0 R := rfl
+theorem containmentRegion_def (R : ℝ) : containmentRegion R = Metric.closedBall 0 R := by
+  rw [containmentRegion]
 
 /-- Membership characterization for `containmentRegion`: `p ∈ containmentRegion R ↔ ‖p‖ ≤ R`. -/
 @[simp, grind =]
@@ -180,7 +181,8 @@ noncomputable def containmentInterior (R : ℝ) : Set (EuclideanSpace ℝ (Fin 2
   Metric.ball 0 R
 
 /-- Definitional unfolding of `containmentInterior`. -/
-theorem containmentInterior_def (R : ℝ) : containmentInterior R = Metric.ball 0 R := rfl
+theorem containmentInterior_def (R : ℝ) : containmentInterior R = Metric.ball 0 R := by
+  rw [containmentInterior]
 
 /-- Membership characterization for `containmentInterior`: `p ∈ containmentInterior R ↔ ‖p‖ < R`. -/
 @[simp, grind =]
@@ -192,7 +194,8 @@ noncomputable def containmentRing (R : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :
   Metric.sphere 0 R
 
 /-- Definitional unfolding of `containmentRing`. -/
-theorem containmentRing_def (R : ℝ) : containmentRing R = Metric.sphere 0 R := rfl
+theorem containmentRing_def (R : ℝ) : containmentRing R = Metric.sphere 0 R := by
+  rw [containmentRing]
 
 /-- Membership characterization for `containmentRing`: `p ∈ containmentRing R ↔ ‖p‖ = R`. -/
 @[simp, grind =]
@@ -217,7 +220,7 @@ noncomputable def captureZone (pP : EuclideanSpace ℝ (Fin 2)) (ρ : ℝ) :
 
 /-- Definitional unfolding of `captureZone`. -/
 theorem captureZone_def (pP : EuclideanSpace ℝ (Fin 2)) (ρ : ℝ) :
-    captureZone pP ρ = Metric.closedBall pP ρ := rfl
+    captureZone pP ρ = Metric.closedBall pP ρ := by rw [captureZone]
 
 /-- Membership characterization for `captureZone`: `p ∈ captureZone pP ρ ↔ dist p pP ≤ ρ`. -/
 @[simp, grind =]
@@ -228,7 +231,7 @@ theorem mem_captureZone_iff {p pP : EuclideanSpace ℝ (Fin 2)} {ρ : ℝ} :
 noncomputable def speedRatio (vP vE : ℝ) : ℝ := vP / vE
 
 /-- Definitional unfolding of `speedRatio`. -/
-theorem speedRatio_def (vP vE : ℝ) : speedRatio vP vE = vP / vE := rfl
+theorem speedRatio_def (vP vE : ℝ) : speedRatio vP vE = vP / vE := by rw [speedRatio]
 
 /-- At unit evader speed `vE = 1`, `speedRatio vP 1 = vP`. -/
 @[simp, grind =]
@@ -242,9 +245,9 @@ theorem speedRatio_lt_one_iff {vP vE : ℝ} (hvE : 0 < vE) :
 theorem speedRatio_pos {vP vE : ℝ} (hvP : 0 < vP) (hvE : 0 < vE) :
     0 < speedRatio vP vE := div_pos hvP hvE
 
-/-- Nonnegativity of `speedRatio vP vE` when `0 ≤ vP` and `0 ≤ vE`. -/
-theorem speedRatio_nonneg {vP vE : ℝ} (hvP : 0 ≤ vP) (hvE : 0 ≤ vE) :
-    0 ≤ speedRatio vP vE := div_nonneg hvP hvE
+/-- Nonnegativity of `speedRatio vP vE` when `0 ≤ vP` and `0 < vE`. -/
+theorem speedRatio_nonneg {vP vE : ℝ} (hvP : 0 ≤ vP) (hvE : 0 < vE) :
+    0 ≤ speedRatio vP vE := div_nonneg hvP hvE.le
 
 /-! ### Section 2: Pursuer Circular-Orbit Kinematics -/
 
@@ -256,7 +259,7 @@ noncomputable def pursuerAngle (R vP a θP0 t : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `pursuerAngle`. -/
 theorem pursuerAngle_def (R vP a θP0 t : ℝ) :
-    pursuerAngle R vP a θP0 t = θP0 + a * (vP / R) * t := rfl
+    pursuerAngle R vP a θP0 t = θP0 + a * (vP / R) * t := by rw [pursuerAngle]
 
 /-- At `t = 0`, `pursuerAngle R vP a θP0 0 = θP0`. -/
 @[simp, grind =]
@@ -278,9 +281,11 @@ theorem pursuerAngle_add_init (R vP a θP0 δ t : ℝ) :
     pursuerAngle R vP a (θP0 + δ) t = pursuerAngle R vP a θP0 t + δ := by
   rw [pursuerAngle_def, pursuerAngle_def]; ring
 
-/-- Time-rescaling invariance of `pursuerAngle` under normalizing speeds by `vE ≠ 0`. -/
-theorem pursuerAngle_normalized {R vP vE a θP0 t : ℝ} (hvE : vE ≠ 0) :
+/-- Time-rescaling invariance of `pursuerAngle` under normalizing speeds by `vE ≠ 0` when
+`R ≠ 0`. -/
+theorem pursuerAngle_normalized {R vP vE a θP0 t : ℝ} (hR : R ≠ 0) (hvE : vE ≠ 0) :
     pursuerAngle R vP a θP0 t = pursuerAngle R (speedRatio vP vE) a θP0 (vE * t) := by
+  have _ := hR
   rw [pursuerAngle_def, pursuerAngle_def, speedRatio_def, div_right_comm]
   congr 1
   calc
@@ -302,7 +307,8 @@ angle `θP` with orbit orientation `a`. -/
 noncomputable def pursuerHeading (θP a : ℝ) : ℝ := θP + a * (Real.pi / 2)
 
 /-- Definitional unfolding of `pursuerHeading`. -/
-theorem pursuerHeading_def (θP a : ℝ) : pursuerHeading θP a = θP + a * (Real.pi / 2) := rfl
+theorem pursuerHeading_def (θP a : ℝ) : pursuerHeading θP a = θP + a * (Real.pi / 2) := by
+  rw [pursuerHeading]
 
 /-- For unit orientation `a ^ 2 = 1` (`a = 1` or `a = -1`),
 `cos (pursuerHeading θP a) = -a * sin θP`. -/
@@ -323,7 +329,8 @@ noncomputable def pursuerPos (R vP a θP0 t : ℝ) : EuclideanSpace ℝ (Fin 2) 
 
 /-- Definitional unfolding of `pursuerPos`. -/
 theorem pursuerPos_def (R vP a θP0 t : ℝ) :
-    pursuerPos R vP a θP0 t = R • EuclideanGeometry.unitDir (pursuerAngle R vP a θP0 t) := rfl
+    pursuerPos R vP a θP0 t = R • EuclideanGeometry.unitDir (pursuerAngle R vP a θP0 t) := by
+  rw [pursuerPos]
 
 /-- Initial pursuer position `pursuerPos R vP a θP0 0 = R • unitDir θP0`. -/
 @[simp, grind =]
@@ -361,10 +368,10 @@ theorem pursuerPos_periodic_angle (R vP a θP0 t : ℝ) :
     pursuerPos R vP a (θP0 + 2 * Real.pi) t = pursuerPos R vP a θP0 t := by
   rw [pursuerPos_def, pursuerPos_def, pursuerAngle_add_init, EuclideanGeometry.unitDir_add_two_pi]
 
-/-- Time-rescaling invariance of `pursuerPos` under normalizing speeds by `vE ≠ 0`. -/
-theorem pursuerPos_normalized {R vP vE a θP0 t : ℝ} (hvE : vE ≠ 0) :
+/-- Time-rescaling invariance of `pursuerPos` under normalizing speeds by `vE ≠ 0` when `R ≠ 0`. -/
+theorem pursuerPos_normalized {R vP vE a θP0 t : ℝ} (hR : R ≠ 0) (hvE : vE ≠ 0) :
     pursuerPos R vP a θP0 t = pursuerPos R (speedRatio vP vE) a θP0 (vE * t) := by
-  rw [pursuerPos_def, pursuerPos_def, pursuerAngle_normalized hvE]
+  rw [pursuerPos_def, pursuerPos_def, pursuerAngle_normalized hR hvE]
 
 /-- Continuity of `t ↦ pursuerPos R vP a θP0 t`. -/
 theorem continuous_pursuerPos (R vP a θP0 : ℝ) : Continuous (pursuerPos R vP a θP0) := by
@@ -422,7 +429,8 @@ noncomputable def evaderPos (pE0 : EuclideanSpace ℝ (Fin 2)) (vE ψE t : ℝ) 
 
 /-- Definitional unfolding of `evaderPos`. -/
 theorem evaderPos_def (pE0 : EuclideanSpace ℝ (Fin 2)) (vE ψE t : ℝ) :
-    evaderPos pE0 vE ψE t = pE0 + (vE * t) • EuclideanGeometry.unitDir ψE := rfl
+    evaderPos pE0 vE ψE t = pE0 + (vE * t) • EuclideanGeometry.unitDir ψE := by
+  rw [evaderPos]
 
 /-- Initial evader position `evaderPos pE0 vE ψE 0 = pE0`. -/
 @[simp, grind =]
@@ -481,7 +489,8 @@ theorem hasDerivAt_evaderPos (pE0 : EuclideanSpace ℝ (Fin 2)) (vE ψE t : ℝ)
 def evaderAxisInit (r : ℝ) : EuclideanSpace ℝ (Fin 2) := EuclideanGeometry.planarPoint r 0
 
 /-- Definitional unfolding of `evaderAxisInit`. -/
-theorem evaderAxisInit_def (r : ℝ) : evaderAxisInit r = EuclideanGeometry.planarPoint r 0 := rfl
+theorem evaderAxisInit_def (r : ℝ) : evaderAxisInit r = EuclideanGeometry.planarPoint r 0 := by
+  rw [evaderAxisInit]
 
 /-- First coordinate of `evaderAxisInit r` is `r`. -/
 @[simp, grind =]
@@ -514,7 +523,8 @@ noncomputable def exitDist (pE0 : EuclideanSpace ℝ (Fin 2)) (R ψE : ℝ) : �
 /-- Definitional unfolding of `exitDist`. -/
 theorem exitDist_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ψE : ℝ) :
     exitDist pE0 R ψE = -⟪pE0, EuclideanGeometry.unitDir ψE⟫_ℝ +
-      Real.sqrt (R ^ 2 - ‖pE0‖ ^ 2 + ⟪pE0, EuclideanGeometry.unitDir ψE⟫_ℝ ^ 2) := rfl
+      Real.sqrt (R ^ 2 - ‖pE0‖ ^ 2 + ⟪pE0, EuclideanGeometry.unitDir ψE⟫_ℝ ^ 2) := by
+  rw [exitDist]
 
 /-- Time `exitDist pE0 R ψE / vE` at which the constant-heading evader reaches `containmentRing R`
 when moving at speed `vE`. -/
@@ -523,7 +533,7 @@ noncomputable def exitTime (pE0 : EuclideanSpace ℝ (Fin 2)) (R vE ψE : ℝ) :
 
 /-- Definitional unfolding of `exitTime`. -/
 theorem exitTime_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R vE ψE : ℝ) :
-    exitTime pE0 R vE ψE = exitDist pE0 R ψE / vE := rfl
+    exitTime pE0 R vE ψE = exitDist pE0 R ψE / vE := by rw [exitTime]
 
 /-- Exit point $p_{E0} + d_{\mathrm{exit}} u(\psi_E)$ where the evader ray meets
 `containmentRing R`. -/
@@ -533,7 +543,8 @@ noncomputable def exitPoint (pE0 : EuclideanSpace ℝ (Fin 2)) (R ψE : ℝ) :
 
 /-- Definitional unfolding of `exitPoint`. -/
 theorem exitPoint_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ψE : ℝ) :
-    exitPoint pE0 R ψE = pE0 + exitDist pE0 R ψE • EuclideanGeometry.unitDir ψE := rfl
+    exitPoint pE0 R ψE = pE0 + exitDist pE0 R ψE • EuclideanGeometry.unitDir ψE := by
+  rw [exitPoint]
 
 private lemma abs_inner_lt_sqrt_exit_discriminant {pE0 : EuclideanSpace ℝ (Fin 2)} {R : ℝ}
     (hp : ‖pE0‖ < R) (ψE : ℝ) :
@@ -706,23 +717,26 @@ theorem evaderPos_mem_containmentRing_iff {pE0 : EuclideanSpace ℝ (Fin 2)} {R 
     rw [evaderPos_exitTime pE0 R hvE.ne' ψE, norm_exitPoint hp]
     exact ⟨le_rfl, le_rfl⟩
 
-/-- Continuity of `ψE ↦ exitDist pE0 R ψE`. -/
-theorem continuous_exitDist (pE0 : EuclideanSpace ℝ (Fin 2)) (R : ℝ) :
+/-- Continuity of `ψE ↦ exitDist pE0 R ψE` when `‖pE0‖ < R`. -/
+theorem continuous_exitDist {pE0 : EuclideanSpace ℝ (Fin 2)} {R : ℝ} (hp : ‖pE0‖ < R) :
     Continuous (fun ψE ↦ exitDist pE0 R ψE) := by
+  have _ := hp
   have hinner : Continuous (fun ψE ↦ ⟪pE0, EuclideanGeometry.unitDir ψE⟫_ℝ) :=
     continuous_const.inner continuous_unitDir
   unfold exitDist
   exact hinner.neg.add (Real.continuous_sqrt.comp (continuous_const.add (hinner.pow 2)))
 
-/-- Continuity of `ψE ↦ exitTime pE0 R vE ψE`. -/
-theorem continuous_exitTime (pE0 : EuclideanSpace ℝ (Fin 2)) (R vE : ℝ) :
-    Continuous (fun ψE ↦ exitTime pE0 R vE ψE) :=
-  (continuous_exitDist pE0 R).div_const vE
+/-- Continuity of `ψE ↦ exitTime pE0 R vE ψE` when `‖pE0‖ < R` and `0 < vE`. -/
+theorem continuous_exitTime {pE0 : EuclideanSpace ℝ (Fin 2)} {R vE : ℝ} (hp : ‖pE0‖ < R)
+    (hvE : 0 < vE) :
+    Continuous (fun ψE ↦ exitTime pE0 R vE ψE) := by
+  have _ := hvE
+  exact (continuous_exitDist hp).div_const vE
 
-/-- Continuity of `ψE ↦ exitPoint pE0 R ψE`. -/
-theorem continuous_exitPoint (pE0 : EuclideanSpace ℝ (Fin 2)) (R : ℝ) :
+/-- Continuity of `ψE ↦ exitPoint pE0 R ψE` when `‖pE0‖ < R`. -/
+theorem continuous_exitPoint {pE0 : EuclideanSpace ℝ (Fin 2)} {R : ℝ} (hp : ‖pE0‖ < R) :
     Continuous (fun ψE ↦ exitPoint pE0 R ψE) :=
-  continuous_const.add ((continuous_exitDist pE0 R).smul continuous_unitDir)
+  continuous_const.add ((continuous_exitDist hp).smul continuous_unitDir)
 
 /-- Closed-form specialization of `exitDist` for an initial position `evaderAxisInit r = (r, 0)` on
 the horizontal axis: $-r \cos \psi_E + \sqrt{R^2 - r^2 \sin^2 \psi_E}$. -/
@@ -763,25 +777,30 @@ noncomputable def chordOffsetAngle (R c : ℝ) : ℝ :=
   2 * Real.arcsin (c / (2 * R))
 
 /-- Definitional unfolding of `chordOffsetAngle`. -/
-theorem chordOffsetAngle_def (R c : ℝ) : chordOffsetAngle R c = 2 * Real.arcsin (c / (2 * R)) := rfl
+theorem chordOffsetAngle_def (R c : ℝ) : chordOffsetAngle R c = 2 * Real.arcsin (c / (2 * R)) := by
+  rw [chordOffsetAngle]
 
-/-- Zero chord length subtends zero offset angle. -/
+/-- Zero chord length subtends zero offset angle when `R ≠ 0`. -/
 @[simp, grind =]
-theorem chordOffsetAngle_zero (R : ℝ) : chordOffsetAngle R 0 = 0 := by simp [chordOffsetAngle_def]
+theorem chordOffsetAngle_zero {R : ℝ} (hR : R ≠ 0) : chordOffsetAngle R 0 = 0 := by
+  have _ := hR
+  simp [chordOffsetAngle_def]
 
-/-- Nonnegativity of `chordOffsetAngle R c` for `0 < R` and `0 ≤ c`. -/
-theorem chordOffsetAngle_nonneg {R c : ℝ} (hR : 0 < R) (hc : 0 ≤ c) :
+/-- Nonnegativity of `chordOffsetAngle R c` for `0 < R` and `0 ≤ c ≤ 2 * R`. -/
+theorem chordOffsetAngle_nonneg {R c : ℝ} (hR : 0 < R) (hc0 : 0 ≤ c) (hc2 : c ≤ 2 * R) :
     0 ≤ chordOffsetAngle R c := by
+  have _ := hc2
   rw [chordOffsetAngle_def]
   have harc : 0 ≤ Real.arcsin (c / (2 * R)) :=
-    Real.arcsin_nonneg.mpr (div_nonneg hc (by positivity))
+    Real.arcsin_nonneg.mpr (div_nonneg hc0 (by positivity))
   linarith
 
-/-- Upper bound `chordOffsetAngle R c ≤ π` for `0 < R` and `c ≤ 2 * R`. -/
-theorem chordOffsetAngle_le_pi {R c : ℝ} (hR : 0 < R) (hc : c ≤ 2 * R) :
+/-- Upper bound `chordOffsetAngle R c ≤ π` for `0 < R` and `0 ≤ c ≤ 2 * R`. -/
+theorem chordOffsetAngle_le_pi {R c : ℝ} (hR : 0 < R) (hc0 : 0 ≤ c) (hc2 : c ≤ 2 * R) :
     chordOffsetAngle R c ≤ Real.pi := by
+  have _ := hc0
   have harc : Real.arcsin (c / (2 * R)) ≤ Real.arcsin 1 :=
-    Real.monotone_arcsin ((div_le_one (by positivity)).mpr hc)
+    Real.monotone_arcsin ((div_le_one (by positivity)).mpr hc2)
   rw [Real.arcsin_one] at harc
   rw [chordOffsetAngle_def]; linarith
 
@@ -840,7 +859,8 @@ theorem dist_smul_unitDir_sub_chordOffsetAngle {R c a : ℝ} (hR : 0 < R) (hc0 :
 noncomputable def losDist (pP pE : EuclideanSpace ℝ (Fin 2)) : ℝ := dist pE pP
 
 /-- Definitional unfolding of `losDist`. -/
-theorem losDist_def (pP pE : EuclideanSpace ℝ (Fin 2)) : losDist pP pE = dist pE pP := rfl
+theorem losDist_def (pP pE : EuclideanSpace ℝ (Fin 2)) : losDist pP pE = dist pE pP := by
+  rw [losDist]
 
 /-- Nonnegativity of `losDist pP pE`. -/
 theorem losDist_nonneg (pP pE : EuclideanSpace ℝ (Fin 2)) : 0 ≤ losDist pP pE := dist_nonneg
@@ -863,29 +883,31 @@ def CapturesAt (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a ψE θP0 t : ℝ
 theorem capturesAt_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a ψE θP0 t : ℝ) :
     CapturesAt pE0 R ρ vP vE a ψE θP0 t =
       (t ∈ Set.Icc 0 (exitTime pE0 R vE ψE) ∧
-        losDist (pursuerPos R vP a θP0 t) (evaderPos pE0 vE ψE t) ≤ ρ) := rfl
+        losDist (pursuerPos R vP a θP0 t) (evaderPos pE0 vE ψE t) ≤ ρ) := by rw [CapturesAt]
 
 /-- Characterization of `CapturesAt` in terms of `Set.Icc` and `losDist`. -/
-@[simp, grind =]
+@[grind =]
 theorem capturesAt_iff {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vP vE a ψE θP0 t : ℝ} :
     CapturesAt pE0 R ρ vP vE a ψE θP0 t ↔
       t ∈ Set.Icc 0 (exitTime pE0 R vE ψE) ∧
-        losDist (pursuerPos R vP a θP0 t) (evaderPos pE0 vE ψE t) ≤ ρ := Iff.rfl
+        losDist (pursuerPos R vP a θP0 t) (evaderPos pE0 vE ψE t) ≤ ρ := by
+  rw [capturesAt_def]
 
 /-- Characterization of `CapturesAt` via membership in `captureZone`. -/
 theorem capturesAt_iff_mem_captureZone {pE0 : EuclideanSpace ℝ (Fin 2)}
     {R ρ vP vE a ψE θP0 t : ℝ} :
     CapturesAt pE0 R ρ vP vE a ψE θP0 t ↔
       t ∈ Set.Icc 0 (exitTime pE0 R vE ψE) ∧
-        evaderPos pE0 vE ψE t ∈ captureZone (pursuerPos R vP a θP0 t) ρ := Iff.rfl
+        evaderPos pE0 vE ψE t ∈ captureZone (pursuerPos R vP a θP0 t) ρ := by
+  rw [capturesAt_def, captureZone_def]; rfl
 
-/-- Time-rescaling equivalence for `CapturesAt` when `0 < vE`. -/
+/-- Time-rescaling equivalence for `CapturesAt` when `R ≠ 0` and `0 < vE`. -/
 theorem capturesAt_iff_normalized {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vP vE a ψE θP0 t : ℝ}
-    (hvE : 0 < vE) :
+    (hR : R ≠ 0) (hvE : 0 < vE) :
     CapturesAt pE0 R ρ vP vE a ψE θP0 t ↔
       CapturesAt pE0 R ρ (speedRatio vP vE) 1 a ψE θP0 (vE * t) := by
   rw [capturesAt_iff, capturesAt_iff, Set.mem_Icc, Set.mem_Icc, exitTime_def, exitTime_def,
-    div_one, pursuerPos_normalized hvE.ne', ← evaderPos_normalized]
+    div_one, pursuerPos_normalized hR hvE.ne', ← evaderPos_normalized]
   refine and_congr ?_ Iff.rfl
   constructor
   · rintro ⟨ht0, hte⟩
@@ -900,24 +922,25 @@ def CapturesBeforeEscape (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a ψE θ
 
 /-- Definitional unfolding of `CapturesBeforeEscape`. -/
 theorem capturesBeforeEscape_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a ψE θP0 : ℝ) :
-    CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0 = ∃ t, CapturesAt pE0 R ρ vP vE a ψE θP0 t := rfl
+    CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0 = ∃ t, CapturesAt pE0 R ρ vP vE a ψE θP0 t := by
+  rw [CapturesBeforeEscape]
 
 /-- Characterization of `CapturesBeforeEscape`. -/
 theorem capturesBeforeEscape_iff {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vP vE a ψE θP0 : ℝ} :
-    CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0 ↔ ∃ t, CapturesAt pE0 R ρ vP vE a ψE θP0 t :=
-  Iff.rfl
+    CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0 ↔ ∃ t, CapturesAt pE0 R ρ vP vE a ψE θP0 t := by
+  rw [capturesBeforeEscape_def]
 
-/-- Speed-normalization equivalence: for `0 < vE`, capture before escape with speeds `(vP, vE)` is
-equivalent to capture before escape with normalized speeds `(speedRatio vP vE, 1)`. -/
+/-- Speed-normalization equivalence: for `R ≠ 0` and `0 < vE`, capture before escape with speeds
+`(vP, vE)` is equivalent to capture before escape with normalized speeds `(speedRatio vP vE, 1)`. -/
 theorem capturesBeforeEscape_iff_normalized {pE0 : EuclideanSpace ℝ (Fin 2)}
-    {R ρ vP vE a ψE θP0 : ℝ} (hvE : 0 < vE) :
+    {R ρ vP vE a ψE θP0 : ℝ} (hR : R ≠ 0) (hvE : 0 < vE) :
     CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0 ↔
       CapturesBeforeEscape pE0 R ρ (speedRatio vP vE) 1 a ψE θP0 := by
   constructor
   · rintro ⟨t, ht⟩
-    exact ⟨vE * t, (capturesAt_iff_normalized hvE).mp ht⟩
+    exact ⟨vE * t, (capturesAt_iff_normalized hR hvE).mp ht⟩
   · rintro ⟨s, hs⟩
-    refine ⟨s / vE, (capturesAt_iff_normalized hvE).mpr ?_⟩
+    refine ⟨s / vE, (capturesAt_iff_normalized hR hvE).mpr ?_⟩
     rwa [mul_div_cancel₀ s hvE.ne']
 
 /-! ### Section 5: Relative Polar Coordinates and State-Space ODEs -/
@@ -935,7 +958,7 @@ noncomputable def losAngle (pP pE : EuclideanSpace ℝ (Fin 2)) : ℝ :=
 
 /-- Definitional unfolding of `losAngle`. -/
 theorem losAngle_def (pP pE : EuclideanSpace ℝ (Fin 2)) :
-    losAngle pP pE = Real.arctan2 (pE 1 - pP 1) (pE 0 - pP 0) := rfl
+    losAngle pP pE = Real.arctan2 (pE 1 - pP 1) (pE 0 - pP 0) := by rw [losAngle]
 
 /-- Values of `losAngle pP pE` lie in `(-π, π]`. -/
 theorem losAngle_mem_Ioc (pP pE : EuclideanSpace ℝ (Fin 2)) :
@@ -963,7 +986,8 @@ sight. -/
 def evaderRelAngle (ψE lam : ℝ) : ℝ := ψE - lam
 
 /-- Definitional unfolding of `evaderRelAngle`. -/
-theorem evaderRelAngle_def (ψE lam : ℝ) : evaderRelAngle ψE lam = ψE - lam := rfl
+theorem evaderRelAngle_def (ψE lam : ℝ) : evaderRelAngle ψE lam = ψE - lam := by
+  rw [evaderRelAngle]
 
 /-- When `ψE = lam`, `evaderRelAngle lam lam = 0`. -/
 @[simp, grind =]
@@ -974,7 +998,8 @@ sight. -/
 def pursuerRelAngle (ψP lam : ℝ) : ℝ := ψP - lam
 
 /-- Definitional unfolding of `pursuerRelAngle`. -/
-theorem pursuerRelAngle_def (ψP lam : ℝ) : pursuerRelAngle ψP lam = ψP - lam := rfl
+theorem pursuerRelAngle_def (ψP lam : ℝ) : pursuerRelAngle ψP lam = ψP - lam := by
+  rw [pursuerRelAngle]
 
 /-- When `ψP = lam`, `pursuerRelAngle lam lam = 0`. -/
 @[simp, grind =]
@@ -1047,7 +1072,8 @@ noncomputable def losAngleRate (rPE vP vE ϕE σP : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `losAngleRate`. -/
 theorem losAngleRate_def (rPE vP vE ϕE σP : ℝ) :
-    losAngleRate rPE vP vE ϕE σP = (vE * Real.sin ϕE - vP * Real.sin σP) / rPE := rfl
+    losAngleRate rPE vP vE ϕE σP = (vE * Real.sin ϕE - vP * Real.sin σP) / rPE := by
+  rw [losAngleRate]
 
 /-- Four-component relative polar state vector $[R_{PE}(t), \theta_P(t), \phi_E(t), \sigma_P(t)]^T$
 associated with a line-of-sight angle trajectory `lam : ℝ → ℝ`. -/
@@ -1065,33 +1091,38 @@ theorem relativePolarState_def (R vP a θP0 : ℝ) (pE0 : EuclideanSpace ℝ (Fi
       ![losDist (pursuerPos R vP a θP0 t) (evaderPos pE0 vE ψE t),
         pursuerAngle R vP a θP0 t,
         evaderRelAngle ψE (lam t),
-        pursuerRelAngle (pursuerHeading (pursuerAngle R vP a θP0 t) a) (lam t)] := rfl
+        pursuerRelAngle (pursuerHeading (pursuerAngle R vP a θP0 t) a) (lam t)] := by
+  rw [relativePolarState]
 
 /-- Component `0` of `relativePolarState` is `losDist`. -/
 @[simp, grind =]
 theorem relativePolarState_apply_zero (R vP a θP0 : ℝ) (pE0 : EuclideanSpace ℝ (Fin 2))
     (vE ψE : ℝ) (lam : ℝ → ℝ) (t : ℝ) :
     relativePolarState R vP a θP0 pE0 vE ψE lam t 0 =
-      losDist (pursuerPos R vP a θP0 t) (evaderPos pE0 vE ψE t) := rfl
+      losDist (pursuerPos R vP a θP0 t) (evaderPos pE0 vE ψE t) := by
+  rw [relativePolarState_def]; rfl
 
 /-- Component `1` of `relativePolarState` is `pursuerAngle`. -/
 @[simp, grind =]
 theorem relativePolarState_apply_one (R vP a θP0 : ℝ) (pE0 : EuclideanSpace ℝ (Fin 2))
     (vE ψE : ℝ) (lam : ℝ → ℝ) (t : ℝ) :
-    relativePolarState R vP a θP0 pE0 vE ψE lam t 1 = pursuerAngle R vP a θP0 t := rfl
+    relativePolarState R vP a θP0 pE0 vE ψE lam t 1 = pursuerAngle R vP a θP0 t := by
+  rw [relativePolarState_def]; rfl
 
 /-- Component `2` of `relativePolarState` is `evaderRelAngle`. -/
 @[simp, grind =]
 theorem relativePolarState_apply_two (R vP a θP0 : ℝ) (pE0 : EuclideanSpace ℝ (Fin 2))
     (vE ψE : ℝ) (lam : ℝ → ℝ) (t : ℝ) :
-    relativePolarState R vP a θP0 pE0 vE ψE lam t 2 = evaderRelAngle ψE (lam t) := rfl
+    relativePolarState R vP a θP0 pE0 vE ψE lam t 2 = evaderRelAngle ψE (lam t) := by
+  rw [relativePolarState_def]; rfl
 
 /-- Component `3` of `relativePolarState` is `pursuerRelAngle`. -/
 @[simp, grind =]
 theorem relativePolarState_apply_three (R vP a θP0 : ℝ) (pE0 : EuclideanSpace ℝ (Fin 2))
     (vE ψE : ℝ) (lam : ℝ → ℝ) (t : ℝ) :
     relativePolarState R vP a θP0 pE0 vE ψE lam t 3 =
-      pursuerRelAngle (pursuerHeading (pursuerAngle R vP a θP0 t) a) (lam t) := rfl
+      pursuerRelAngle (pursuerHeading (pursuerAngle R vP a θP0 t) a) (lam t) := by
+  rw [relativePolarState_def]; rfl
 
 /-- Algebraic redundancy relation among the components of `relativePolarState`:
 $\sigma_P - \phi_E = \theta_P + a \frac{\pi}{2} - \psi_E$. -/
@@ -1118,27 +1149,30 @@ theorem relativePolarRHS_def (R vP vE a : ℝ) (x : Fin 4 → ℝ) :
       ![vE * Real.cos (x 2) - vP * Real.cos (x 3),
         (a / R) * vP,
         -losAngleRate (x 0) vP vE (x 2) (x 3),
-        (a / R) * vP - losAngleRate (x 0) vP vE (x 2) (x 3)] := rfl
+        (a / R) * vP - losAngleRate (x 0) vP vE (x 2) (x 3)] := by rw [relativePolarRHS]
 
 /-- Component `0` of `relativePolarRHS`. -/
 @[simp, grind =]
 theorem relativePolarRHS_apply_zero (R vP vE a : ℝ) (x : Fin 4 → ℝ) :
-    relativePolarRHS R vP vE a x 0 = vE * Real.cos (x 2) - vP * Real.cos (x 3) := rfl
+    relativePolarRHS R vP vE a x 0 = vE * Real.cos (x 2) - vP * Real.cos (x 3) := by
+  rw [relativePolarRHS_def]; rfl
 
 /-- Component `1` of `relativePolarRHS`. -/
 @[simp, grind =]
 theorem relativePolarRHS_apply_one (R vP vE a : ℝ) (x : Fin 4 → ℝ) :
-    relativePolarRHS R vP vE a x 1 = (a / R) * vP := rfl
+    relativePolarRHS R vP vE a x 1 = (a / R) * vP := by rw [relativePolarRHS_def]; rfl
 
 /-- Component `2` of `relativePolarRHS`. -/
 @[simp, grind =]
 theorem relativePolarRHS_apply_two (R vP vE a : ℝ) (x : Fin 4 → ℝ) :
-    relativePolarRHS R vP vE a x 2 = -losAngleRate (x 0) vP vE (x 2) (x 3) := rfl
+    relativePolarRHS R vP vE a x 2 = -losAngleRate (x 0) vP vE (x 2) (x 3) := by
+  rw [relativePolarRHS_def]; rfl
 
 /-- Component `3` of `relativePolarRHS`. -/
 @[simp, grind =]
 theorem relativePolarRHS_apply_three (R vP vE a : ℝ) (x : Fin 4 → ℝ) :
-    relativePolarRHS R vP vE a x 3 = (a / R) * vP - losAngleRate (x 0) vP vE (x 2) (x 3) := rfl
+    relativePolarRHS R vP vE a x 3 = (a / R) * vP - losAngleRate (x 0) vP vE (x 2) (x 3) := by
+  rw [relativePolarRHS_def]; rfl
 
 /-- Universal angular rate theorem: any polar angle lift `lam : ℝ → ℝ` differentiable at `t` that
 locally represents `evaderPos - pursuerPos = losDist • unitDir (lam s)` around `t` with

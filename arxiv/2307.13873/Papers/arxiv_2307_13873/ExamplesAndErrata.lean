@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.Matrix.Trace.FinTwo
 /-!
 # Worked Examples, Formalization Counterexamples, and Joint Non-Vacuity Witnesses
 
-Formalizes all ten compiled examples from `arXiv:2307.13873v1`, provides compiling
+Formalizes all ten compiled examples from `arXiv:2307.13873v7`, provides compiling
 canonical-carrier counterexamples for statement discrepancies noted in
 `Papers/arxiv_2307_13873/README.md`, and exhibits non-degenerate joint-satisfiability witnesses for
 the headline criteria across `SL_2`, `ESL_2`, `GL_2`, `𝔽_{p^2}`, and higher matrix roots. All
@@ -48,7 +48,7 @@ proofs use only standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.13873v1`):
+- `main.tex` (`arXiv:2307.13873v7`):
   - Example 1 (lines 1084–1110): `example1_fibonacci`, `example1_rotation_zmod3`.
   - Example 2 (lines 1112–1114): `example2_both_cosets_zmod11`.
   - Example 3 (lines 1117–1132): `example3_only_ESL2_int`.

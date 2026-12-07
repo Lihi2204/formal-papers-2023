@@ -1,14 +1,16 @@
-# Mellin Definition of the Fractional Laplacian (`arXiv:2305.04251v1`)
+# Mellin Definition of the Fractional Laplacian (`arXiv:2305.04251v2`)
 
-Lean 4 formalization of Gianni Pagnini and Claudio Runfola, *Mellin definition of the fractional Laplacian* (`arXiv:2305.04251v1`, `main.tex`, submitted `2023-05-07`, announced `2023-05-09`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Gianni Pagnini and Claudio Runfola, *Mellin definition of the fractional Laplacian* (`arXiv:2305.04251v2`, `main.tex`, submitted `2023-05-07`, announced `2023-05-09`).
 
 ## Formalization Notes
 
-The notes below record four statement discrepancies observed while formalizing Gianni Pagnini and Claudio Runfola, *Mellin definition of the fractional Laplacian* (`arXiv:2305.04251v1`, `main.tex`, `2023-05-07`).
+The notes below record four statement discrepancies observed while formalizing Gianni Pagnini and Claudio Runfola, *Mellin definition of the fractional Laplacian* (`arXiv:2305.04251v2`, `main.tex`, `2023-05-07`).
 
 ### 1. Exponent in Ormerod's Integral Identity and Poles of Theorem 4 (`main.tex`, lines 621–644)
 
-- **Source location**: `arXiv:2305.04251v1` (`main.tex`, Section 3.1, lines 621–622, Theorem 4, eq. (3.3); lines 634–644, eq. (3.4), citing Ormerod 1979, eq. (3)).
+- **Source location**: `arXiv:2305.04251v2` (`main.tex`, Section 3.1, lines 621–622, Theorem 4, eq. (3.3); lines 634–644, eq. (3.4), citing Ormerod 1979, eq. (3)).
 - **Note**:
   1. Equation (3.4) prints the radial integral identity as
      $$\int_0^\infty f(r)\, r^{s-1}\, dr = \pi^{\frac{n}{2} - s} \frac{\Gamma(s/2)}{\Gamma[(n - s)/2]} \int_0^\infty (\mathcal{F}' f)(r)\, r^{n - s}\, dr,$$
@@ -21,7 +23,7 @@ The notes below record four statement discrepancies observed while formalizing G
 
 ### 2. Pole Exclusion $s \neq \alpha$ in Theorem 1 (`main.tex`, lines 407–419)
 
-- **Source location**: `arXiv:2305.04251v1` (`main.tex`, Section 2, lines 407–419, Theorem 1, eq. (2.1)).
+- **Source location**: `arXiv:2305.04251v2` (`main.tex`, Section 2, lines 407–419, Theorem 1, eq. (2.1)).
 - **Note**: Theorem 1 states
   $$\mathcal{M}(\mathcal{L}_\alpha f)(s) = -2^\alpha \frac{\Gamma(s/2)\,\Gamma\left[\frac{n - (s - \alpha)}{2}\right]}{\Gamma\left(\frac{n - s}{2}\right)\,\Gamma\left(\frac{s - \alpha}{2}\right)}\, \mathcal{M} f(s - \alpha)$$
   for all $s \in \mathbb{C}$ with $0 < \operatorname{Re}(s) < n$, omitting the restriction $s \neq \alpha$ when $\alpha < n$. At $s = \alpha$ (which lies inside the strip $0 < \operatorname{Re}(s) < n$ whenever $\alpha < n$), $\Gamma((s - \alpha)/2)$ has a simple pole at $0$ that cancels the simple pole of the meromorphic continuation $\mathcal{M} f(s - \alpha)$ at $s - \alpha = 0$ (where $f(0) \neq 0$), so the literal quotient on the right-hand side evaluates to $0$ in Lean's totalized division while the true Mellin transform $\mathcal{M}(\mathcal{L}_\alpha f)(\alpha)$ is finite and non-zero.
@@ -30,7 +32,7 @@ The notes below record four statement discrepancies observed while formalizing G
 
 ### 3. Removable Singularity Exclusion $s \neq \alpha - 1$ in Corollary 1 (`main.tex`, lines 430–439)
 
-- **Source location**: `arXiv:2305.04251v1` (`main.tex`, Section 2, lines 430–439, Corollary 1, eq. (2.2)).
+- **Source location**: `arXiv:2305.04251v2` (`main.tex`, Section 2, lines 430–439, Corollary 1, eq. (2.2)).
 - **Note**: Corollary 1 states
   $$\mathcal{M}(\mathcal{D}_x^\alpha f)(s) = -\frac{\Gamma(s)\cos(\frac{\pi}{2} s)}{\Gamma(s - \alpha)\cos[\frac{\pi}{2}(s - \alpha)]}\, \mathcal{M} f(s - \alpha)$$
   for all $s \in \mathbb{C}$ with $0 < \operatorname{Re}(s) < 1$ and $0 < \alpha < 2$. When $1 < \alpha < 2$, the point $s = \alpha - 1$ lies inside the strip $0 < \operatorname{Re}(s) < 1$, and at $s = \alpha - 1$ the denominator factor $\cos[\frac{\pi}{2}(s - \alpha)] = \cos(-\pi/2)$ vanishes, so the literal right-hand side evaluates to $0$ in Lean whereas $\mathcal{M}(\mathcal{D}_x^\alpha f)(\alpha - 1)$ is non-zero.
@@ -39,7 +41,7 @@ The notes below record four statement discrepancies observed while formalizing G
 
 ### 4. Dimensional Scaling Exponent $t^{-n/\alpha}$ vs. $t^{-1/\alpha}$ in Section 4 (`main.tex`, line 1013)
 
-- **Source location**: `arXiv:2305.04251v1` (`main.tex`, Section 4, line 1013, self-similar ansatz for the $n$-dimensional space-fractional diffusion equation eq. (4.1)).
+- **Source location**: `arXiv:2305.04251v2` (`main.tex`, Section 4, line 1013, self-similar ansatz for the $n$-dimensional space-fractional diffusion equation eq. (4.1)).
 - **Note**: For the $n$-dimensional space-fractional diffusion equation $\partial_t P = \mathcal{L}_\alpha P$ on $\mathbb{R}^n$, line 1013 prints the self-similar scaling ansatz with prefactor $t^{-1/\alpha}$, i.e., $P(x; t) = t^{-1/\alpha} \mathcal{P}(|x| t^{-1/\alpha})$, rather than $t^{-n/\alpha} \mathcal{P}(\|x\| t^{-1/\alpha})$. Because the change of variables $x = t^{1/\alpha} y$ on $\mathbb{R}^n$ has Jacobian determinant $t^{n/\alpha}$, the prefactor $t^{-1/\alpha}$ preserves unit probability mass only in dimension $n = 1$ and gives total mass $t^{(n-1)/\alpha} \neq 1$ for $n \ge 2$ and $t \neq 1$.
 - **Lean counterexample**: `Papers.arxiv_2305_04251.levyStableFundamental_printed_scaling_mass_ne` in [`SpaceFractionalDiffusion.lean`](Papers/arxiv_2305_04251/SpaceFractionalDiffusion.lean) proves in dimension $n = 2$ with $\alpha = 1$ and $t = 2$ that the true fundamental solution $P_1(x; 2) = 2^{-2} \mathcal{P}_1(\|x\| 2^{-1})$ has total integral $1$, whereas the printed ansatz $2^{-1} \mathcal{P}_1(\|x\| 2^{-1})$ has total integral $2 \neq 1$.
 - **Formalized statement**: `Papers.arxiv_2305_04251.levyStableFundamental_scaling` (with prefactor $t^{-n/\alpha}$) and `Papers.arxiv_2305_04251.levyStableFundamental_one_dim_scaling` (the $n = 1$ specialization with $t^{-1/\alpha}$) in [`SpaceFractionalDiffusion.lean`](Papers/arxiv_2305_04251/SpaceFractionalDiffusion.lean).
@@ -49,7 +51,7 @@ The notes below record four statement discrepancies observed while formalizing G
 - **Title**: *Mellin definition of the fractional Laplacian*
 - **Author(s)**: Gianni Pagnini, Claudio Runfola
 - **Copyright**: Copyright © 2023 Gianni Pagnini, Claudio Runfola (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.04251v1 (`arXiv:2305.04251v1`); arXiv math.CA (2023)
+- **Source**: https://arxiv.org/abs/2305.04251v2 (`arXiv:2305.04251v2`); arXiv math.CA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -81,4 +83,4 @@ The notes below record four statement discrepancies observed while formalizing G
 
 ## Source Notes
 
-See `## Formalization Notes` for four minor exponent, pole-exclusion, and dimensional scaling notes on `arXiv:2305.04251v1` (`main.tex`, `2023-05-07`), each accompanied by a compiling Lean counterexample and the sharp amended statement.
+See `## Formalization Notes` for four minor exponent, pole-exclusion, and dimensional scaling notes on `arXiv:2305.04251v2` (`main.tex`, `2023-05-07`), each accompanied by a compiling Lean counterexample and the sharp amended statement.

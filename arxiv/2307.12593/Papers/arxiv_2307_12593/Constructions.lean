@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lidija Stanovnik, Miha Moškon, Miha Mraz,
-   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v1),
+   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v2),
    https://arxiv.org/abs/2307.12593, DOI: https://doi.org/10.1007/s10623-023-01344-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic.IntervalCases
 # Classical Constructions of Non-Overlapping Codes
 
 This module formalizes the first four classical families of non-overlapping codes surveyed in
-Section 2 (`lines 139–194`) of Stanovnik, Moškon, and Mraz (`arXiv:2307.12593v1`), proved under
+Section 2 (`lines 139–194`) of Stanovnik, Moškon, and Mraz (`arXiv:2307.12593v2`), proved under
 standard Lean axioms; Barcucci et al.'s colored Motzkin-word construction (`Construction 5`) is in
 `Papers.arxiv_2307_12593.MotzkinWords` and `Papers.arxiv_2307_12593.BarcucciConstruction`.
 

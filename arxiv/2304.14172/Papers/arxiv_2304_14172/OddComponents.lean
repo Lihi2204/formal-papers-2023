@@ -171,7 +171,7 @@ theorem crossEdgeCount_singletonXOddComps_eq_one [Finite V] {G : SimpleGraph V} 
     rw [Int.ModEq] at hodd; omega
   omega
 
-/-- Claim 3.2(i) (`\label{claim0}` of `arXiv:2304.14172v3`, singleton `Y`-vertex form): if `D`
+/-- Claim 3.2(i) (`arxiv.tex:420-427` of `arXiv:2304.14172v3`, singleton `Y`-vertex form): if `D`
 is a non-singleton odd component whose vertex set is `{y}` with `y ∈ Y`, then `D` has no edges
 to `B` and `k` is odd. -/
 theorem nonSingletonOddComps_singleton_Y [Finite V] {G : SimpleGraph V} {X Y : Set V}
@@ -208,7 +208,7 @@ theorem nonSingletonOddComps_singleton_Y [Finite V] {G : SimpleGraph V} {X Y : S
   have hodd_k : Odd k := Nat.odd_iff.mpr (by omega)
   exact ⟨hdisj, hce0, hodd_k⟩
 
-/-- Claim 3.2(i) (`\label{claim0}` of `arXiv:2304.14172v3`): if a non-singleton odd
+/-- Claim 3.2(i) (`arxiv.tex:420-427` of `arXiv:2304.14172v3`): if a non-singleton odd
 component `D` satisfies `|V(D)| = 1`, then `k` is odd and `e_G(D, B) = 0`. -/
 theorem nonSingletonOddComps_ncard_eq_one [Finite V] {G : SimpleGraph V} {X Y : Set V}
     (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) {k : ℕ}
@@ -272,7 +272,7 @@ theorem crossEdgeCount_B_compVerts_eq_ncard_inter [Finite V] {G : SimpleGraph V}
   congr 1; ext u
   simp
 
-/-- Claim 3.2(ii) (`\label{claim0}` of `arXiv:2304.14172v3`): for every non-singleton odd
+/-- Claim 3.2(ii) (`arxiv.tex:420-427` of `arXiv:2304.14172v3`): for every non-singleton odd
 component `D`, `e_G(B, D) ≤ |V(D)|`. -/
 theorem crossEdgeCount_B_compVerts_le_ncard [Finite V] {G : SimpleGraph V} {X Y : Set V}
     (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) {k : ℕ}
@@ -317,7 +317,7 @@ theorem exists_adj_mem_Y_of_mem_nonSingletonOddComps [Finite V] {G : SimpleGraph
       exact (ConnectedComponent.sound hadj.reachable).symm.trans hvD
     exact ⟨w, hwD, hXY.mem_of_mem_adj hvX hadjG, hadjG⟩
 
-/-- Claim 3.2(iii) (`\label{claim0}` of `arXiv:2304.14172v3`): every vertex `v` in a
+/-- Claim 3.2(iii) (`arxiv.tex:420-427` of `arXiv:2304.14172v3`): every vertex `v` in a
 non-singleton odd component `D` with a neighbor in `B` lies in `X` and has a `Y`-neighbor inside
 `D`. -/
 theorem nonSingletonOddComps_mem_X_and_exists_Y_neighbor [Finite V] {G : SimpleGraph V}
@@ -402,7 +402,7 @@ theorem crossEdgeCount_B_remNonSingletonVerts_eq_sum [Finite V] {G : SimpleGraph
   have h0 := hB.crossEdgeCount_eq_zero_of_even hXY hcov heven hDeven hvD
   simpa [SimpleGraph.crossEdgeCount_def] using h0
 
-/-- Expanded deficit identity (Eq. (5), `\label{eq6}` of `arXiv:2304.14172v3`) for a biased
+/-- Expanded deficit identity (Eq. (5), `arxiv.tex:445-449` of `arXiv:2304.14172v3`) for a biased
 barrier `(A, B)`: `δ(A, B) = 2|A ∩ X| + k|A ∩ Y| - k|B| + e_G(B, U \ U₀) - |𝒞 \ 𝒞₁|`. -/
 theorem partialParityDelta_eq_six [Finite V] {G : SimpleGraph V} {X Y : Set V}
     (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) {k : ℕ}
@@ -484,7 +484,7 @@ theorem partialParityDelta_eq_six [Finite V] {G : SimpleGraph V} {X Y : Set V}
   rw [SimpleGraph.partialParityDelta_def, hsumA, hsumB, hdegB, hce_U]
   omega
 
-/-- Strict negativity of the expanded deficit expression (Eq. (5), `\label{eq6}` of
+/-- Strict negativity of the expanded deficit expression (Eq. (5), `arxiv.tex:445-449` of
 `arXiv:2304.14172v3`) for any biased barrier `(A, B)`. -/
 theorem barrier_eq_six_lt_zero [Finite V] {G : SimpleGraph V} {X Y : Set V}
     (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) {k : ℕ}

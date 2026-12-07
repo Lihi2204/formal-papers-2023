@@ -16,6 +16,8 @@ module
 
 public import Papers.arxiv_2305_00176.Basic
 
+import Mathlib.Tactic.LinearCombination
+
 /-!
 # Canonical Rank and Stabilizer Invariance (`Lemma 2.1` and `Lemma 2.2`)
 
@@ -56,17 +58,21 @@ Corresponds to `main.tex` (`arXiv:2305.00176v1`):
 
 ## Formalization Notes
 
-* Lemma 2.1 (`main.tex:201-217`) and Lemma 2.2 (`main.tex:260-263`) state only `s = m - n ≥ 1`
-  without explicitly stating `n ≥ 1`; when `n = 0` and `m = 1`, `(J_1 ⊕ J_0, 0)` is
-  indecomposable but `1 ≤ r ≤ 0` is empty. We state `0 < n` (`n ≥ 1`) explicitly.
-* In the proof of Lemma 2.2 (`main.tex:302`), the leading-entry transformation is written
-  `(b'_{n-r}, c'_{n-r}) = (b_{n-r} w_0, c_{n-r} w_0^{-1})` omitting the `x_0^{-1}` and `x_0`
-  factors from the upper-left diagonal entry `x_0 ≠ 0` of `X ∈ Stab(J_m ⊕ J_n)`. The exact
-  transformation `(b_{n-r} w_0 x_0^{-1}, c_{n-r} x_0 w_0^{-1})` is proved in
+* Lemma 2.1 (`main.tex:201-217`) states only `s = m - n ≥ 1` without explicitly stating `n ≥ 1`;
+  when `n = 0` and `m = 1`, `(J_1 ⊕ J_0, 0)` is indecomposable
+  (`indecomposable_twoJordanBlock_one_zero` in `Appendix.lean`), so `1 ≤ r ≤ 0` is empty. Thus
+  `exists_canonicalRank_witness_of_isIndecomposablePair` adds `hn : 0 < n` (`n ≥ 1`). By contrast,
+  Lemma 2.2 (`main.tex:260-263`) holds unconditionally for all `n < m` (`canonicalRank_conj_eq`)
+  because `canonicalRank` evaluates to `0` when `n = 0`.
+* In the proofs of Lemma 2.2 (`main.tex:302`) and Theorem 3.1 (`main.tex:385`), the leading-entry
+  transformation is written `(b'_{n-r}, c'_{n-r}) = (b_{n-r} w_0, c_{n-r} w_0^{-1})`, omitting the
+  `x_0^{-1}` and `x_0` factors from the upper-left diagonal entry `x_0 ≠ 0` of `X ∈ Stab(J_m ⊕ J_n)`
+  (see `leading_coeffs_literal_counterexample` in `Appendix.lean`). The exact transformation
+  `(b_{n-r} w_0 x_0^{-1}, c_{n-r} x_0 w_0^{-1})` is proved in
   `stabilizerSubgroup_conj_leading_coeffs` and preserves `(b'_{n-r}, c'_{n-r}) ≠ (0, 0)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_00176
 
@@ -79,6 +85,11 @@ section ShearTransformations
 /-- Unit impulse sequence `1` at `0` and `0` elsewhere. -/
 def deltaZero {R : Type*} [Zero R] [One R] (k : ℕ) : R :=
   if k = 0 then 1 else 0
+
+/-- Definitional expansion of `deltaZero`. -/
+theorem deltaZero_def {R : Type*} [Zero R] [One R] (k : ℕ) :
+    deltaZero (R := R) k = if k = 0 then 1 else 0 := by
+  unfold deltaZero; rfl
 
 @[simp]
 theorem polyMul_deltaZero_left {R : Type*} [Semiring R] (p : ℕ → R) (k : ℕ) :
@@ -134,6 +145,11 @@ def upperShearMat (m n : ℕ) {R : Type*} [Semiring R] (y : ℕ → R) :
     Matrix (Fin (m + n)) (Fin (m + n)) R :=
   shortFormMatrix m n deltaZero y 0 deltaZero
 
+/-- Definitional expansion of `upperShearMat`. -/
+theorem upperShearMat_def (m n : ℕ) {R : Type*} [Semiring R] (y : ℕ → R) :
+    upperShearMat m n y = shortFormMatrix m n deltaZero y 0 deltaZero := by
+  unfold upperShearMat; rfl
+
 theorem upperShearMat_mul_neg {m n : ℕ} {R : Type*} [Ring R] (hnm : n ≤ m) (y : ℕ → R) :
     upperShearMat m n y * upperShearMat m n (-y) = 1 := by
   rw [upperShearMat, upperShearMat, shortFormMatrix_mul hnm, ← shortFormMatrix_one m n R]
@@ -159,6 +175,17 @@ def upperShearUnit {m n : ℕ} {R : Type*} [Ring R] (hnm : n ≤ m) (y : ℕ →
     have h := upperShearMat_mul_neg hnm (-y)
     rwa [neg_neg] at h
 
+/-- Underlying matrix of `upperShearUnit`. -/
+@[simp]
+theorem upperShearUnit_val {m n : ℕ} {R : Type*} [Ring R] (hnm : n ≤ m) (y : ℕ → R) :
+    (upperShearUnit hnm y).val = upperShearMat m n y := by
+  dsimp [upperShearUnit]
+
+/-- Inverse matrix of `upperShearUnit`. -/
+theorem upperShearUnit_inv {m n : ℕ} {R : Type*} [Ring R] (hnm : n ≤ m) (y : ℕ → R) :
+    (upperShearUnit hnm y).inv = upperShearMat m n (-y) := by
+  dsimp [upperShearUnit]
+
 theorem upperShearUnit_mem_stabilizerSubgroup {m n : ℕ} {R : Type*} [Ring R] (hnm : n ≤ m)
     (y : ℕ → R) :
     upperShearUnit hnm y ∈ stabilizerSubgroup (twoJordanBlock m n R) := by
@@ -174,6 +201,11 @@ theorem upperShearUnit_mem_stabilizerSubgroup {m n : ℕ} {R : Type*} [Ring R] (
 def lowerShearMat (m n : ℕ) {R : Type*} [Semiring R] (z : ℕ → R) :
     Matrix (Fin (m + n)) (Fin (m + n)) R :=
   shortFormMatrix m n deltaZero 0 z deltaZero
+
+/-- Definitional expansion of `lowerShearMat`. -/
+theorem lowerShearMat_def (m n : ℕ) {R : Type*} [Semiring R] (z : ℕ → R) :
+    lowerShearMat m n z = shortFormMatrix m n deltaZero 0 z deltaZero := by
+  unfold lowerShearMat; rfl
 
 theorem lowerShearMat_mul_neg {m n : ℕ} {R : Type*} [Ring R] (hnm : n ≤ m) (z : ℕ → R) :
     lowerShearMat m n z * lowerShearMat m n (-z) = 1 := by
@@ -199,6 +231,17 @@ def lowerShearUnit {m n : ℕ} {R : Type*} [Ring R] (hnm : n ≤ m) (z : ℕ →
   inv_val := by
     have h := lowerShearMat_mul_neg hnm (-z)
     rwa [neg_neg] at h
+
+/-- Underlying matrix of `lowerShearUnit`. -/
+@[simp]
+theorem lowerShearUnit_val {m n : ℕ} {R : Type*} [Ring R] (hnm : n ≤ m) (z : ℕ → R) :
+    (lowerShearUnit hnm z).val = lowerShearMat m n z := by
+  dsimp [lowerShearUnit]
+
+/-- Inverse matrix of `lowerShearUnit`. -/
+theorem lowerShearUnit_inv {m n : ℕ} {R : Type*} [Ring R] (hnm : n ≤ m) (z : ℕ → R) :
+    (lowerShearUnit hnm z).inv = lowerShearMat m n (-z) := by
+  dsimp [lowerShearUnit]
 
 theorem lowerShearUnit_mem_stabilizerSubgroup {m n : ℕ} {R : Type*} [Ring R] (hnm : n ≤ m)
     (z : ℕ → R) :
@@ -282,6 +325,11 @@ theorem lowerShearUnit_conj_coeffs {m n : ℕ} {R : Type*} [CommRing R] (hnm : n
 /-- Sequence supported at a single index `t` with value `val`. -/
 def singleSeq {R : Type*} [Zero R] (t : ℕ) (val : R) (i : ℕ) : R :=
   if i = t then val else 0
+
+/-- Definitional expansion of `singleSeq`. -/
+theorem singleSeq_def {R : Type*} [Zero R] (t : ℕ) (val : R) (i : ℕ) :
+    singleSeq t val i = if i = t then val else 0 := by
+  unfold singleSeq; rfl
 
 theorem polyMul_singleSeq_left {R : Type*} [Semiring R] (t : ℕ) (val : R) (f : ℕ → R) (k : ℕ) :
     polyMul (singleSeq t val) f k = if t ≤ k then val * f (k - t) else 0 := by
@@ -520,7 +568,7 @@ end ShearTransformations
 
 section Lemma2_1
 
-/-- **Lemma 2.1 (`\label{B indecom form}` of Hua, `arXiv:2305.00176v1`).**
+/-- **Lemma 2.1 (`main.tex:201-217`, Hua, `arXiv:2305.00176v1`).**
 Let `0 < n < m` (`s = m - n ≥ 1`) over a field `K`, and let `B ∈ nilpotentCommutator (J_m ⊕ J_n)`
 be such that `(J_m ⊕ J_n, B)` is indecomposable. Then there exists an integer `r` with
 `1 ≤ r ≤ n` such that:
@@ -662,7 +710,7 @@ section CanonicalRankAndLemma2_2
 if `(J_m ⊕ J_n, B)` is indecomposable, it equals the integer `r ∈ {1, ..., n}` of Lemma 2.1
 (where `n - r` is the minimal index `< n` with `(b_{n-r}, c_{n-r}) ≠ (0, 0)`); if
 `(J_m ⊕ J_n, B)` is decomposable, it is defined to be `0`. -/
-noncomputable def canonicalRank {m n : ℕ} {K : Type*} [Field K] (hmn : n < m)
+@[expose] noncomputable def canonicalRank {m n : ℕ} {K : Type*} [Field K] (hmn : n < m)
     (B : Matrix (Fin (m + n)) (Fin (m + n)) K) : ℕ := by
   classical
   exact if IsIndecomposablePair (twoJordanBlock m n K) B then
@@ -1027,57 +1075,61 @@ theorem stabilizerSubgroup_conj_leading_coeffs {m n r : ℕ} {K : Type*} [Field 
   exact ⟨hx₀, hw₀, fun k hk ↦ (h_le k hk).1, fun k hk ↦ (h_le k (Nat.le_of_lt hk)).2 hk,
     hb_lead, hc_lead⟩
 
-/-- **Lemma 2.2 (`\label{rank inv}` of Hua, `arXiv:2305.00176v1`).**
-For `0 < n < m` (`s = m - n ≥ 1`) over a field `K`, `B ∈ nilpotentCommutator (J_m ⊕ J_n)`, and
+/-- **Lemma 2.2 (`main.tex:260-263`, Hua, `arXiv:2305.00176v1`).**
+For `n < m` (`s = m - n ≥ 1`) over a field `K`, `B ∈ nilpotentCommutator (J_m ⊕ J_n)`, and
 `X ∈ stabilizerSubgroup (J_m ⊕ J_n)`, the conjugate `X⁻¹ * B * X` has the same canonical rank
 as `B`. -/
-theorem canonicalRank_conj_eq {m n : ℕ} {K : Type*} [Field K] (hn : 0 < n) (hmn : n < m)
+theorem canonicalRank_conj_eq {m n : ℕ} {K : Type*} [Field K] (hmn : n < m)
     {B : Matrix (Fin (m + n)) (Fin (m + n)) K}
     (hB : B ∈ nilpotentCommutator (twoJordanBlock m n K))
     {X : (Matrix (Fin (m + n)) (Fin (m + n)) K)ˣ}
     (hX : X ∈ stabilizerSubgroup (twoJordanBlock m n K)) :
     canonicalRank hmn (X.inv * B * X.val) = canonicalRank hmn B := by
-  have hsim : AreSimilarPairs (twoJordanBlock m n K) B
-      (twoJordanBlock m n K) (X.inv * B * X.val) :=
-    ⟨X, hX, rfl⟩
-  by_cases hind : IsIndecomposablePair (twoJordanBlock m n K) B
-  · have hind' : IsIndecomposablePair (twoJordanBlock m n K) (X.inv * B * X.val) :=
-      (hsim.isIndecomposablePair_iff).mp hind
-    obtain ⟨hr1, hrn, hne, hvan, had⟩ :=
-      canonicalRank_spec_of_isIndecomposablePair hn hmn hB hind
-    set r := canonicalRank hmn B
-    obtain ⟨hx₀, hw₀, _, hvan', hb_lead, hc_lead⟩ :=
-      stabilizerSubgroup_conj_leading_coeffs hn hmn hr1 hrn hB hvan had hX
-    have hne' : coeffB (Nat.le_of_lt hmn) (X.inv * B * X.val) (n - r) ≠ 0 ∨
-        coeffC (Nat.le_of_lt hmn) (X.inv * B * X.val) (n - r) ≠ 0 := by
-      rcases hne with hb | hc
-      · left
-        rw [hb_lead]
-        exact mul_ne_zero (mul_ne_zero hb hw₀) (inv_ne_zero hx₀)
-      · right
-        rw [hc_lead]
-        exact mul_ne_zero (mul_ne_zero hc hx₀) (inv_ne_zero hw₀)
-    classical
-    have hex' : ∃ k < n,
-        coeffB (Nat.le_of_lt hmn) (X.inv * B * X.val) k ≠ 0 ∨
-          coeffC (Nat.le_of_lt hmn) (X.inv * B * X.val) k ≠ 0 :=
-      ⟨n - r, by omega, hne'⟩
-    have hfind' : Nat.find hex' = n - r := by
-      apply le_antisymm
-      · exact Nat.find_min' hex' ⟨by omega, hne'⟩
-      · by_contra hlt
-        have hlt' : Nat.find hex' < n - r := Nat.not_le.mp hlt
-        rcases (Nat.find_spec hex').2 with hb | hc
-        · exact hb (hvan' _ hlt').1
-        · exact hc (hvan' _ hlt').2
-    simp only [canonicalRank, ↓reduceDIte, hex', hfind']
-    split_ifs
-    omega
-  · have hdec : IsDecomposablePair (twoJordanBlock m n K) B := not_not.mp hind
-    have hdec' : IsDecomposablePair (twoJordanBlock m n K) (X.inv * B * X.val) :=
-      (hsim.isDecomposablePair_iff).mp hdec
-    rw [canonicalRank_eq_zero_of_isDecomposablePair hmn hdec',
-      canonicalRank_eq_zero_of_isDecomposablePair hmn hdec]
+  by_cases hn : 0 < n
+  · have hsim : AreSimilarPairs (twoJordanBlock m n K) B
+        (twoJordanBlock m n K) (X.inv * B * X.val) :=
+      ⟨X, hX, rfl⟩
+    by_cases hind : IsIndecomposablePair (twoJordanBlock m n K) B
+    · have hind' : IsIndecomposablePair (twoJordanBlock m n K) (X.inv * B * X.val) :=
+        (hsim.isIndecomposablePair_iff).mp hind
+      obtain ⟨hr1, hrn, hne, hvan, had⟩ :=
+        canonicalRank_spec_of_isIndecomposablePair hn hmn hB hind
+      set r := canonicalRank hmn B
+      obtain ⟨hx₀, hw₀, _, hvan', hb_lead, hc_lead⟩ :=
+        stabilizerSubgroup_conj_leading_coeffs hn hmn hr1 hrn hB hvan had hX
+      have hne' : coeffB (Nat.le_of_lt hmn) (X.inv * B * X.val) (n - r) ≠ 0 ∨
+          coeffC (Nat.le_of_lt hmn) (X.inv * B * X.val) (n - r) ≠ 0 := by
+        rcases hne with hb | hc
+        · left
+          rw [hb_lead]
+          exact mul_ne_zero (mul_ne_zero hb hw₀) (inv_ne_zero hx₀)
+        · right
+          rw [hc_lead]
+          exact mul_ne_zero (mul_ne_zero hc hx₀) (inv_ne_zero hw₀)
+      classical
+      have hex' : ∃ k < n,
+          coeffB (Nat.le_of_lt hmn) (X.inv * B * X.val) k ≠ 0 ∨
+            coeffC (Nat.le_of_lt hmn) (X.inv * B * X.val) k ≠ 0 :=
+        ⟨n - r, by omega, hne'⟩
+      have hfind' : Nat.find hex' = n - r := by
+        apply le_antisymm
+        · exact Nat.find_min' hex' ⟨by omega, hne'⟩
+        · by_contra hlt
+          have hlt' : Nat.find hex' < n - r := Nat.not_le.mp hlt
+          rcases (Nat.find_spec hex').2 with hb | hc
+          · exact hb (hvan' _ hlt').1
+          · exact hc (hvan' _ hlt').2
+      simp only [canonicalRank, ↓reduceDIte, hex', hfind']
+      split_ifs
+      omega
+    · have hdec : IsDecomposablePair (twoJordanBlock m n K) B := not_not.mp hind
+      have hdec' : IsDecomposablePair (twoJordanBlock m n K) (X.inv * B * X.val) :=
+        (hsim.isDecomposablePair_iff).mp hdec
+      rw [canonicalRank_eq_zero_of_isDecomposablePair hmn hdec',
+        canonicalRank_eq_zero_of_isDecomposablePair hmn hdec]
+  · have hn0 : n = 0 := by omega
+    subst hn0
+    simp [canonicalRank]
 
 end CanonicalRankAndLemma2_2
 

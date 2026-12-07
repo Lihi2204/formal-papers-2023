@@ -18,7 +18,7 @@ public import Papers.arxiv_2305_00838.Defs
 
 This module formalizes Section 3 (`\label{sec:analysis}`, lines 264–510) of Stefanny Ramirez,
 Maaike Odijk, and Dario Bauso, *Cascading failures: dynamics, stability and control*
-(`arXiv:2305.00838v1`), analyzing positive invariance, equilibrium existence/uniqueness, and
+(`arXiv:2305.00838v2`), analyzing positive invariance, equilibrium existence/uniqueness, and
 asymptotic stability of the orthant-transformed error dynamics:
 
 1. **Offset vector nonnegativity (Lemma 1)**: sufficient conditions `(13)`–`(14)`
@@ -73,7 +73,7 @@ asymptotic stability of the orthant-transformed error dynamics:
 
 ## Source correspondence
 
-- `templateArxiv.tex` (`arXiv:2305.00838v1`), Section 3:
+- `templateArxiv.tex` (`arXiv:2305.00838v2`), Section 3:
   - Lemma 1 (`\label{trm:bk}`, lines
     277–329): `offsetVec_nonneg_of_mem_orthantSet`,
     `offsetVec_nonneg_of_signMatrix_mulVec_mem_orthantSet`,

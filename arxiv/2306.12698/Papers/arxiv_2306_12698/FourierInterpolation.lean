@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Leblanc, Mathias Hofer, Siddharth
    Sivankutty, Hervé Rigneault, Laurent Jacques, "Interferometric lensless imaging: rank-one
-   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v1),
-   https://arxiv.org/abs/2306.12698v1, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
+   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v3),
+   https://arxiv.org/abs/2306.12698v3, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -83,11 +83,11 @@ $\mathrm{RIP}_{\ell_2/\ell_2}$ witnesses under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `paper.tex` (`arXiv:2306.12698v1`):
+Corresponds to `paper.tex` (`arXiv:2306.12698v3`):
 - Section IV-A: Assumptions A.1–A.3, spatial and frequency grids
   $\mathcal{G}_N$ and $\hat{\mathcal{G}}_N$ (`paper.tex:595-602`), continuous-to-discrete
-  interferometric equivalence `\label{eq:equiv-cont-discrt-interfero}`, and zero-mean
-  Frobenius-to-$\ell_2$ equivalence `\label{eq:equiv-frob-l2}`.
+  interferometric equivalence Eq. (19), and zero-mean
+  Frobenius-to-$\ell_2$ equivalence Eq. (20).
 - Section IV-A and IV-B: existence of
   conjugate-symmetric 2-D DFT visibility sets satisfying $\mathrm{RIP}_{\ell_2/\ell_2}$.
 
@@ -99,9 +99,12 @@ Corresponds to `paper.tex` (`arXiv:2306.12698v1`):
   forces $\mathcal{F}[f^\circ] \equiv 0$ by analytic continuation
   (`realFourierTransform2D_eq_zero_of_isBoundedFOV_of_isBandlimitedImage`, with continuous tent
   window counterexample `exists_boundedFOV_pos_not_isBandlimitedImage`). Modeling $f^\circ$ as the
-  finite-FOV truncated trigonometric polynomial `trigInterp2D` satisfies `IsBoundedFOV`, exact grid
+  finite-FOV truncated trigonometric polynomial `trigInterp2D` (for odd $N_1$, avoiding the
+  even-$N_1$ frontier grid point $-L/2$ where $w = 0$ and ensuring every grid frequency has a
+  conjugate partner inside $\hat{\mathcal{G}}_N$) satisfies `IsBoundedFOV`, exact grid
   interpolation `trigInterp2D_spatialGridPoint`, and both continuous-to-discrete identities
-  `\label{eq:equiv-cont-discrt-interfero}` and `\label{eq:equiv-frob-l2}` non-vacuously.
+  Eq. (19) and Eq. (20) non-vacuously; all discrete RIP and recovery theorems hold for all
+  $N_1 > 0$.
 -/
 
 public section
@@ -417,6 +420,7 @@ theorem HasOnGridDistinctVisibilities.hasDistinctOnGridVisibilities {Q : ℕ}
     {p : Fin Q → Plane2D} {lam z L : ℝ} {N₁ : ℕ}
     (h : HasOnGridDistinctVisibilities p lam z L N₁) :
     HasDistinctOnGridVisibilities (⟨0, h.gridSize_pos⟩, ⟨0, h.gridSize_pos⟩) (visGridIndex h) := by
+  rw [hasDistinctOnGridVisibilities_iff]
   refine ⟨visGridIndex_self h, fun j k hjk hdc ↦ ?_, fun p₁ p₂ hp₁ hp₂ heq ↦ ?_⟩
   · have h0 : visibility p lam z j k = 0 := by
       rw [← freqGridPoint_visGridIndex h j k, hdc, freqGridPoint_dc L h.gridSize_pos]
@@ -504,7 +508,9 @@ theorem realFourierTransform2D_eq_zero_of_isBoundedFOV_of_isBandlimitedImage
   set g : Plane2D → ℝ := vignettedImage w f
   rcases hw_bdd with ⟨M, hM0, hMbdd⟩
   rcases isBandlimitedImage_iff.mp hbl with ⟨-, -, hL_pos, hN₁_pos, hband⟩
-  have hsupp : Function.support g ⊆ fovSquare L := hw.support_mul_subset f
+  have hsupp : Function.support g ⊆ fovSquare L := by
+    have hg_eq : g = fun x ↦ w x * f x := by ext x; exact vignettedImage_apply w f x
+    exact hg_eq ▸ hw.support_mul_subset f
   let F : ℂ → Plane2D → ℂ := fun ζ x ↦
     (g x : ℂ) * Complex.exp (-Complex.I * (2 * Real.pi) *
       (ζ * (x 0 : ℂ) + (χ 1 : ℂ) * (x 1 : ℂ)))
@@ -632,7 +638,7 @@ private lemma notMem_frontier_fovSquare_of_abs_lt {L : ℝ} {x : Plane2D}
   let U : Set Plane2D := ⋂ i : Fin 2, (fun y : Plane2D ↦ |y i|) ⁻¹' Set.Iio (L / 2)
   have hU_open : IsOpen U := isOpen_iInter_of_finite fun i ↦
     isOpen_Iio.preimage (continuous_abs.comp (PiLp.continuous_apply 2 _ i))
-  have hU_sub : U ⊆ fovSquare L := fun y hy i ↦ by
+  have hU_sub : U ⊆ fovSquare L := fun y hy ↦ mem_fovSquare_iff.mpr fun i ↦ by
     rcases abs_lt.mp (Set.mem_iInter.mp hy i) with ⟨hyl, hyu⟩; exact ⟨by linarith, hyu.le⟩
   exact hfr.2 (mem_interior.mpr ⟨U, hU_sub, hU_open, Set.mem_iInter.mpr hx⟩)
 
@@ -662,7 +668,8 @@ theorem exists_boundedFOV_pos_not_isBandlimitedImage :
     by_contra hle; push Not at hle; exact ht (max_eq_left (by linarith))
   have hw_fov : IsBoundedFOV w 1 1 1 1 := by
     rw [isBoundedFOV_iff, show (1 : ℝ) * 1 * 1 / 1 = 1 by norm_num]
-    refine ⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one, fun x hx i ↦ ?_, fun x hxfr ↦ ?_⟩
+    refine ⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one,
+      fun x hx ↦ mem_fovSquare_iff.mpr fun i ↦ ?_, fun x hxfr ↦ ?_⟩
     · rw [Function.mem_support] at hx
       have hi : |x i| < 1 / 2 := by
         fin_cases i
@@ -679,8 +686,10 @@ theorem exists_boundedFOV_pos_not_isBandlimitedImage :
     fun N₁ hbl ↦ ?_⟩
   have hL1 : (1 : ℝ) * 1 * 1 / 1 = 1 := by norm_num
   have hbl' : IsBandlimitedImage w f (1 * 1 * 1 / 1) N₁ := hL1.symm ▸ hbl
+  have hvf_eq : (fun x ↦ w x * f x) = vignettedImage w f := by
+    ext x; exact (vignettedImage_apply w f x).symm
   have hzero := realFourierTransform2D_eq_zero_of_isBoundedFOV_of_isBandlimitedImage hw_fov
-    (hw_cont.mul hf_cont).aestronglyMeasurable
+    (hvf_eq ▸ (hw_cont.mul hf_cont).aestronglyMeasurable)
     ⟨1, zero_le_one, fun x ↦ by
       simp only [vignettedImage_apply, f, mul_one, abs_of_nonneg (hw_nonneg x)]
       exact hw_le_one x⟩ hbl' 0
@@ -690,9 +699,10 @@ theorem exists_boundedFOV_pos_not_isBandlimitedImage :
     have hb : Integrable bound volume :=
       (integrableOn_const (hs := (volume_fovSquare_lt_top 1).ne)).integrable_indicator
         (measurableSet_fovSquare 1)
-    have hsupp1 : Function.support (vignettedImage w f) ⊆ fovSquare 1 :=
-      hL1 ▸ hw_fov.support_mul_subset f
-    refine hb.mono' (hw_cont.mul hf_cont).aestronglyMeasurable (Eventually.of_forall fun x ↦ ?_)
+    have hsupp1 : Function.support (vignettedImage w f) ⊆ fovSquare 1 := by
+      simpa [← hvf_eq, hL1] using hw_fov.support_mul_subset f
+    refine hb.mono' (hvf_eq ▸ (hw_cont.mul hf_cont).aestronglyMeasurable)
+      (Eventually.of_forall fun x ↦ ?_)
     by_cases hx : x ∈ fovSquare 1
     · rw [Real.norm_eq_abs, vignettedImage_apply]
       dsimp only [f, bound]
@@ -706,7 +716,7 @@ theorem exists_boundedFOV_pos_not_isBandlimitedImage :
     rw [integral_pos_iff_support_of_nonneg_ae
       (Eventually.of_forall fun x ↦ by simp [vignettedImage_apply, f, hw_nonneg x]) hint_g]
     have hopen : IsOpen {x : Plane2D | 0 < vignettedImage w f x} :=
-      isOpen_Ioi.preimage (hw_cont.mul hf_cont)
+      hvf_eq ▸ isOpen_Ioi.preimage (hw_cont.mul hf_cont)
     exact (hopen.measure_pos volume ⟨0, hw0⟩).trans_le
       (measure_mono fun _ hx ↦ ne_of_gt hx)
   exact hpos_int.ne' hzero
@@ -734,7 +744,7 @@ theorem spatialGridPoint_mem_fovSquare {L : ℝ} (hL : 0 ≤ L) (N₁ : ℕ) (s 
       have hb : (2 : ℝ) * |(gridSignedCoord N₁ k : ℤ)| ≤ (N₁ : ℝ) := by
         exact_mod_cast two_mul_abs_gridSignedCoord_le N₁ k
       rw [div_mul_eq_mul_div, div_le_div_iff₀ hN₁_pos zero_lt_two]; nlinarith
-    intro i; fin_cases i
+    rw [mem_fovSquare_iff]; intro i; fin_cases i
     · change -L / 2 ≤ (L / (N₁ : ℝ)) * (gridSignedCoord N₁ s.1 : ℝ) ∧
         (L / (N₁ : ℝ)) * (gridSignedCoord N₁ s.1 : ℝ) ≤ L / 2
       rcases abs_le.mp (hcoord s.1) with ⟨hl, hu⟩; exact ⟨by linarith, hu⟩
@@ -765,7 +775,8 @@ parameters $c, \lambda, z, d > 0$. -/
 theorem isBoundedFOV_fovOpenIndicator {c lam z d : ℝ}
     (hc : 0 < c) (hlam : 0 < lam) (hz : 0 < z) (hd : 0 < d) :
     IsBoundedFOV (fovOpenIndicator (c * lam * z / d)) c lam z d := by
-  refine ⟨hc, hlam, hz, hd, fun x hx i ↦ ?_, fun x hxfr ↦ ?_⟩
+  rw [isBoundedFOV_iff]
+  refine ⟨hc, hlam, hz, hd, fun x hx ↦ mem_fovSquare_iff.mpr fun i ↦ ?_, fun x hxfr ↦ ?_⟩
   · rw [Function.mem_support, fovOpenIndicator_def] at hx
     split_ifs at hx with hlt
     · rcases abs_lt.mp (hlt i) with ⟨hl, hu⟩; exact ⟨by linarith, hu.le⟩
@@ -1297,7 +1308,8 @@ private def primeQuadVisMap (p : ℕ) [NeZero p] (j k : Fin p) : Fin p × Fin p 
 private lemma primeQuadVisMap_props {p : ℕ} [NeZero p] (hp : p.Prime) (hp3 : 3 ≤ p) :
     HasDistinctOnGridVisibilities (⟨0, by omega⟩, ⟨0, by omega⟩) (primeQuadVisMap p) ∧
       IsConjSymmVisMap (dftConjIdx2D p) (primeQuadVisMap p) := by
-  refine ⟨⟨fun j ↦ ?_, fun j k hjk hdc ↦ ?_, fun p₁ p₂ hp₁ _hp₂ heq ↦ ?_⟩, fun j k _ ↦ ?_⟩
+  refine ⟨hasDistinctOnGridVisibilities_iff.mpr
+    ⟨fun j ↦ ?_, fun j k hjk hdc ↦ ?_, fun p₁ p₂ hp₁ _hp₂ heq ↦ ?_⟩, fun j k _ ↦ ?_⟩
   · ext <;> simp [primeQuadVisMap, zmodToFin]
   · have h1 : (((primeQuadVisMap p j k).1).1 : ZMod p) = 0 := by
       have := congrArg Prod.fst hdc; simp [this]

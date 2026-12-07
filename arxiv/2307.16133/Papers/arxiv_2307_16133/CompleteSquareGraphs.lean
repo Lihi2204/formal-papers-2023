@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qingwen Wang, Ying Jiang, Shiguang Feng,
    Lvzhou Li, "Universal approach to deterministic spatial search via alternating quantum
-   walks", arXiv:2307.16133, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
+   walks", arXiv:2307.16133v4, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Complete-Square Graphs `K_n □ Q_2` (Applications, `main.tex:378`)
 
-Formalizes the complete-square graph analysis of Wang, Jiang, Feng, and Li (`arXiv:2307.16133`,
+Formalizes the complete-square graph analysis of Wang, Jiang, Feng, and Li (`arXiv:2307.16133v4`,
 `main.tex:378`):
 
 * Connectedness, vertex-transitivity, and exact integer Laplacian spectrum (`≤ 6` distinct
@@ -29,7 +29,7 @@ Formalizes the complete-square graph analysis of Wang, Jiang, Feng, and Li (`arX
 * Proof (`completeSquareGraph_hits_half_split`) that for **every** `n ≥ 1`, the Definition 1
   spectral partition tree of `K_n □ Q_2` hits a non-final `1/2` split, plus
   `completeSquareGraph_even_no_nonhalf_reflection` for all even `n ≥ 2`.
-* Concrete Eq. (16) fixed-time counterexample on `Q_2 = C_4`
+* Concrete Eq. (7) fixed-time counterexample on `Q_2 = C_4`
   (`squareGraph_eq16_fixed_time_counterexample`).
 * Direct deterministic `p = 7` solution on `Q_2` (`squareGraph_deterministic_search`) and direct
   deterministic `O(√(4n))` search on `K_n □ Q_2` for every odd `n ≥ 1`
@@ -69,14 +69,14 @@ local instance instDecidableRelCompleteSquareGraph (n : ℕ) :
 theorem connected_squareGraph : squareGraph.Connected :=
   connected_rookGraph (by omega) (by omega)
 
-theorem isVertexTransitive_squareGraph : IsVertexTransitive squareGraph :=
+theorem isVertexTransitive_squareGraph : squareGraph.IsVertexTransitive :=
   isVertexTransitive_rookGraph 2 2
 
 theorem connected_completeSquareGraph {n : ℕ} (hn : 0 < n) : (completeSquareGraph n).Connected :=
   connected_boxProd (connected_completeGraph hn) connected_squareGraph
 
 theorem isVertexTransitive_completeSquareGraph (n : ℕ) :
-    IsVertexTransitive (completeSquareGraph n) :=
+    (completeSquareGraph n).IsVertexTransitive :=
   isVertexTransitive_boxProd (isVertexTransitive_completeGraph n) isVertexTransitive_squareGraph
 
 /-- Exact Laplacian spectrum of `Q_2 = K_2 □ K_2`: `{0 (1), 2 (2), 4 (1)}`. -/
@@ -491,8 +491,8 @@ theorem completeSquareGraph_even_no_nonhalf_reflection {n : ℕ} (hn : 2 ≤ n) 
         · exact hz1 (sub_eq_zero.mp h1)
         · exact hzm1 (eq_neg_of_add_eq_zero_left h2)
 
-/-- **Fixed-time Eq. (16) counterexample on `Q_2 = C_4` (`main.tex:290, 378`)**:
-On `Q_2` (`|Λ_0| = 4`, `|Λ_1| = 2`, `gcd(Λ_0) = 2`), the paper's literal Eq. (16) schedule with
+/-- **Fixed-time Eq. (7) counterexample on `Q_2 = C_4` (`main.tex:287-290, 378`)**:
+On `Q_2` (`|Λ_0| = 4`, `|Λ_1| = 2`, `gcd(Λ_0) = 2`), the paper's literal Eq. (7) schedule with
 `t = π / gcd(Λ_0) = π / 2` cannot prepare `|w_1⟩` from `|m⟩` for any `(p, γ, θ)`. -/
 theorem squareGraph_eq16_fixed_time_counterexample :
     ∃ lam : Fin 2 × Fin 2 → ℤ,
@@ -840,7 +840,7 @@ private lemma q2_collapse_step {V : Type*} [Fintype V] [DecidableEq V]
     push_cast; ring
   rw [hzero, Complex.exp_zero, one_smul]
 
-/-- **Direct deterministic search on `Q_2 = C_4` (`p = 7`)**: repairs the Eq. (16) obstruction on
+/-- **Direct deterministic search on `Q_2 = C_4` (`p = 7`)**: repairs the Eq. (7) obstruction on
 `Q_2` with marked-vertex-independent schedules of exact length `p = 7` and probability `1`. -/
 theorem squareGraph_deterministic_search :
     ∃ (γ : ℝ) (θ t : Fin 7 → ℝ),
@@ -864,15 +864,15 @@ theorem squareGraph_deterministic_search :
   have hc2 : S2.card = 2 := by simp only [S2]; rw [hP (· = 2)]; norm_num
   have hc4 : S4.card = 1 := by simp only [S4]; rw [hP (· = 4)]; norm_num
   have hw0 : subsetWeight α S0 = 1 / 4 := by
-    have h := isVertexTransitive_squareGraph.subsetWeight_eq_card_div hlam m₀
+    have h := IsVertexTransitive.subsetWeight_eq_card_div isVertexTransitive_squareGraph hlam m₀
       (S := S0) (fun i j hij ↦ by simp [S0, hij])
     rw [hc0, Fintype.card_prod, Fintype.card_fin] at h; norm_num at h ⊢; exact h
   have hw2 : subsetWeight α S2 = 1 / 2 := by
-    have h := isVertexTransitive_squareGraph.subsetWeight_eq_card_div hlam m₀
+    have h := IsVertexTransitive.subsetWeight_eq_card_div isVertexTransitive_squareGraph hlam m₀
       (S := S2) (fun i j hij ↦ by simp [S2, hij])
     rw [hc2, Fintype.card_prod, Fintype.card_fin] at h; norm_num at h ⊢; exact h
   have hw4 : subsetWeight α S4 = 1 / 4 := by
-    have h := isVertexTransitive_squareGraph.subsetWeight_eq_card_div hlam m₀
+    have h := IsVertexTransitive.subsetWeight_eq_card_div isVertexTransitive_squareGraph hlam m₀
       (S := S4) (fun i j hij ↦ by simp [S4, hij])
     rw [hc4, Fintype.card_prod, Fintype.card_fin] at h; norm_num at h ⊢; exact h
   let u₀ := subsetState η α S0
@@ -1216,16 +1216,16 @@ private lemma completeSquareGraph_odd_ge3_search {n : ℕ} (hn3 : 3 ≤ n) (hodd
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
   have : Nonempty (Fin n × (Fin 2 × Fin 2)) := ⟨m₀⟩
   have hw0 : subsetWeight α S0 = 1 / (4 * (n : ℝ)) := by
-    have h := (isVertexTransitive_completeSquareGraph n).subsetWeight_eq_card_div hlam m₀
-      (S := S0) (fun i j hij ↦ by simp [S0, hij])
+    have h := IsVertexTransitive.subsetWeight_eq_card_div (isVertexTransitive_completeSquareGraph n)
+      hlam m₀ (S := S0) (fun i j hij ↦ by simp [S0, hij])
     rw [hc0, hN_card] at h; simpa using h
   have hw2 : subsetWeight α S2 = 2 / (4 * (n : ℝ)) := by
-    have h := (isVertexTransitive_completeSquareGraph n).subsetWeight_eq_card_div hlam m₀
-      (S := S2) (fun i j hij ↦ by simp [S2, hij])
+    have h := IsVertexTransitive.subsetWeight_eq_card_div (isVertexTransitive_completeSquareGraph n)
+      hlam m₀ (S := S2) (fun i j hij ↦ by simp [S2, hij])
     rw [hc2, hN_card] at h; simpa using h
   have hw4 : subsetWeight α S4 = 1 / (4 * (n : ℝ)) := by
-    have h := (isVertexTransitive_completeSquareGraph n).subsetWeight_eq_card_div hlam m₀
-      (S := S4) (fun i j hij ↦ by simp [S4, hij])
+    have h := IsVertexTransitive.subsetWeight_eq_card_div (isVertexTransitive_completeSquareGraph n)
+      hlam m₀ (S := S4) (fun i j hij ↦ by simp [S4, hij])
     rw [hc4, hN_card] at h; simpa using h
   let u₀ := subsetState η α S0
   let u₂ := subsetState η α S2

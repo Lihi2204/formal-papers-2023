@@ -140,7 +140,14 @@ private lemma mongeAmpereDet_of_grad_fderiv {u : EuclideanSpace ℝ (Fin 2) → 
     PaperLib.PDE.mongeAmpereDet u x =
       L₀ (EuclideanSpace.single 0 1) * L₁ (EuclideanSpace.single 1 1) -
         L₀ (EuclideanSpace.single 1 1) * L₁ (EuclideanSpace.single 0 1) := by
-  rw [← det_jacobianMatrix2_gradient, show gradient u = m from funext hm, Matrix.det_fin_two]
+  have hdiff : DifferentiableAt ℝ (gradient u) x := by
+    have h0 := (h₀.congr_of_eventuallyEq (Filter.Eventually.of_forall hg₀)).differentiableAt
+    have h1 := (h₁.congr_of_eventuallyEq (Filter.Eventually.of_forall hg₁)).differentiableAt
+    have hpi : DifferentiableAt ℝ (fun y i ↦ m y i) x :=
+      differentiableAt_pi.mpr (Fin.forall_fin_two.mpr ⟨h0, h1⟩)
+    exact (funext hm) ▸
+      ((EuclideanSpace.equiv (Fin 2) ℝ).symm.toContinuousLinearMap.differentiableAt.comp x hpi)
+  rw [← det_jacobianMatrix2_gradient hdiff, show gradient u = m from funext hm, Matrix.det_fin_two]
   have hf0 := (h₀.congr_of_eventuallyEq (Filter.Eventually.of_forall hg₀)).fderiv
   have hf1 := (h₁.congr_of_eventuallyEq (Filter.Eventually.of_forall hg₁)).fderiv
   simp only [jacobianMatrix2_apply, hf0, hf1]
@@ -415,7 +422,11 @@ theorem initialGuess_det_jacobian {x₁m x₁M x₂m x₂M : ℝ} (hx₁ : x₁m
       -((y₁M - y₁m) * (y₂M - y₂m)) / ((x₁M - x₁m) * (x₂M - x₂m)) := by
   have hdx : x₁M - x₁m ≠ 0 := sub_ne_zero.mpr hx₁.symm
   have hdy : x₂M - x₂m ≠ 0 := sub_ne_zero.mpr hx₂.symm
-  rw [initialGuess_eq_gradient hx₁ hx₂, det_jacobianMatrix2_gradient,
+  have hdiff : DifferentiableAt ℝ
+      (gradient (initialGuessPotential x₁m x₁M x₂m x₂M y₁m y₁M y₂m y₂M)) x :=
+    (((contDiff_initialGuessPotential x₁m x₁M x₂m x₂M y₁m y₁M y₂m y₂M).of_le
+      le_top).contDiffAt.gradient_right (m := 1) le_rfl).differentiableAt one_ne_zero
+  rw [initialGuess_eq_gradient hx₁ hx₂, det_jacobianMatrix2_gradient hdiff,
     mongeAmpereDet_quad_of_eq ((1 / 2 : ℝ) * ((y₁M - y₁m) / (x₁M - x₁m)))
       (-((1 / 2 : ℝ) * ((y₂M - y₂m) / (x₂M - x₂m)))) 0
       ((x₁M * y₁m - x₁m * y₁M) / (x₁M - x₁m)) ((x₂M * y₂M - x₂m * y₂m) / (x₂M - x₂m))
@@ -481,7 +492,11 @@ theorem initialGuessPotential_isHyperbolicMASolution {x₁m x₁M x₂m x₂M y�
     ((contDiff_initialGuessPotential _ _ _ _ _ _ _ _).of_le le_top).contDiffOn,
     fun _ _ ↦ ((contDiff_initialGuessPotential _ _ _ _ _ _ _ _).of_le le_top).contDiffAt,
     fun _ _ ↦ (Real.sqrt_pos.mpr hpos).ne', fun x _ ↦ ?_, ?_⟩
-  · rw [← det_jacobianMatrix2_gradient, ← initialGuess_eq_gradient hx₁.ne hx₂.ne,
+  · have hdiff : DifferentiableAt ℝ
+        (gradient (initialGuessPotential x₁m x₁M x₂m x₂M y₁m y₁M y₂m y₂M)) x :=
+      (((contDiff_initialGuessPotential x₁m x₁M x₂m x₂M y₁m y₁M y₂m y₂M).of_le
+        le_top).contDiffAt.gradient_right (m := 1) le_rfl).differentiableAt one_ne_zero
+    rw [← det_jacobianMatrix2_gradient hdiff, ← initialGuess_eq_gradient hx₁.ne hx₂.ne,
       initialGuess_det_jacobian hx₁.ne hx₂.ne, Real.sq_sqrt hpos.le]; ring
   · rw [frontier_openBoxRect_eq_frontier_boxRect hx₁ hx₂,
       frontier_openBoxRect_eq_frontier_boxRect hy₁ hy₂,

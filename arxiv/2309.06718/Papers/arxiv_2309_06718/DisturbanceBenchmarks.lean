@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Wang, Xiangru Xu, "Immersion and
    Invariance-based Disturbance Observer and Its Application to Safe Control", arXiv:2309.06718
-   (v1), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Section V Multi-Harmonic Disturbance, Counterexamples, and Repaired Sharp Bounds
 
 Concrete analysis of the Section V multi-harmonic disturbance
-$w(t) = 5 \sin t + 2 \cos(2 t) + 4 \sin(3 t) + 3 \cos(4 t)$ for `arXiv:2309.06718v1`, including the
+$w(t) = 5 \sin t + 2 \cos(2 t) + 4 \sin(3 t) + 3 \cos(4 t)$ for `arXiv:2309.06718v2`, including the
 exact Chebyshev polynomial representation $w(t) = P(\sin t)$, global extremum bounds,
 counterexamples disproving the claimed bounds $\omega_0 = 8$ (Example 1) and
 $\omega_0 = 11$ (Example 2), and integer-sharp repaired Assumption 1 certificates `(10, 26)` and
@@ -40,7 +40,7 @@ $\omega_0 = 11$ (Example 2), and integer-sharp repaired Assumption 1 certificate
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2309.06718v1`), Section V (lines 610 and 656):
+From `main.tex` (`arXiv:2309.06718v2`), Section V (lines 610 and 656):
 * Example 1 scalar disturbance $w(t) = 5 \sin t + 2 \cos(2 t) + 4 \sin(3 t) + 3 \cos(4 t)$
   (line 610): `exDisturbanceScalar`, `ex1Disturbance`, `satisfiesDisturbanceBound_ex1Disturbance`.
 * Example 2 force disturbance $F_d(t) = [w(t), w(t)]^\top$ (line 656): `ex2Disturbance`,
@@ -48,7 +48,7 @@ From `main.tex` (`arXiv:2309.06718v1`), Section V (lines 610 and 656):
 
 ## Formalization notes
 
-In `main.tex` (`arXiv:2309.06718v1`), Section V:
+In `main.tex` (`arXiv:2309.06718v2`), Section V:
 1. Line 610 claims that $w(t)$ satisfies Assumption 1 (`SatisfiesDisturbanceBound`) with
    $\omega_0 = 8, \omega_1 = 26$. While $w(t) \le 8$ holds globally (`example1_disturbance_le_8`),
    at $t_0 = 7\pi/4 \ge 0$ one has $w(7\pi/4) = -\frac{9\sqrt{2}}{2} - 3 < -9$, so $|w(7\pi/4)| > 9$

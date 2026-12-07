@@ -14,9 +14,12 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2302_07847.Transformations
-public import Papers.arxiv_2302_07847.RangeAndInvertibility
+public import Papers.arxiv_2302_07847.Defs
+public import PaperLib.Analysis.HilbertCStarModule.L2
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+import Papers.arxiv_2302_07847.Transformations
+import Papers.arxiv_2302_07847.RangeAndInvertibility
+import PaperLib.Analysis.HilbertCStarModule.Surjectivity
 
 /-!
 # Noncommutative Infinite-Dimensional Intended-Domain Witnesses (`arXiv:2302.07847`)
@@ -45,7 +48,7 @@ frames jointly satisfy the hypotheses of Theorems 1–4 and Proposition 4 withou
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder CStarAlgebra InnerProductSpace
 open Filter Topology
@@ -57,7 +60,7 @@ open CStarModule
 section NoncommutativeWitnesses
 
 /-- `2 × 2` diagonal matrix over `ℂ` inside `CStarMatrix (Fin 2) (Fin 2) ℂ`. -/
-def diagCStarMatrix (a b : ℂ) : CStarMatrix (Fin 2) (Fin 2) ℂ :=
+@[expose] def diagCStarMatrix (a b : ℂ) : CStarMatrix (Fin 2) (Fin 2) ℂ :=
   CStarMatrix.ofMatrix (Matrix.of fun i j ↦ if i = j then (if i = 0 then a else b) else 0)
 
 @[simp, grind =]
@@ -148,8 +151,8 @@ private lemma summable_of_nonneg_le_smul {A : Type*} [NonUnitalCStarAlgebra A] [
 
 /-- Right multiplication by `M : A` on `L2 ℕ A A`, yielding an `A`-adjointable endomorphism
 whose adjoint is right multiplication by `star M`. -/
-noncomputable def rightMulL2 {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-    (M : A) : AdjointableEnd A (L2 ℕ A A) :=
+@[expose] noncomputable def rightMulL2 {A : Type*} [CStarAlgebra A] [PartialOrder A]
+    [StarOrderedRing A] (M : A) : AdjointableEnd A (L2 ℕ A A) :=
   let act : A → L2 ℕ A A → L2 ℕ A A := fun N x ↦ ⟨fun i ↦ x i * N, by
     have hbd : ∀ i : ℕ, ⟪x i * N, x i * N⟫_A ≤ ‖N‖ ^ 2 • ⟪x i, x i⟫_A := by
       intro i
@@ -217,8 +220,8 @@ private lemma isPosInvertible_rightMulL2_diag {a b : ℝ} (ha : 0 < a) (hb : 0 <
       simp
 
 /-- Coordinate projection `x ↦ L2.single k (x k)` on `L2 ℕ A A`. -/
-noncomputable def coordProjL2 {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-    (k : ℕ) : AdjointableEnd A (L2 ℕ A A) :=
+@[expose] noncomputable def coordProjL2 {A : Type*} [CStarAlgebra A] [PartialOrder A]
+    [StarOrderedRing A] (k : ℕ) : AdjointableEnd A (L2 ℕ A A) :=
   AdjointableMap.ofIsAdjointPair (fun x ↦ L2.single k (x k)) (fun x ↦ L2.single k (x k))
     fun x y ↦ by rw [L2.inner_single_left, L2.inner_single_right]
 
@@ -864,6 +867,7 @@ private theorem noncommutative_controlledFrame_joint_witness_core :
 positive invertible operators `C, C'`, diagonal `K`, invertible `Q`, and the coordinate
 frame `coordProjL2` jointly inhabit Theorems 1–4 and Proposition 4 without vacuity. -/
 theorem noncommutative_controlledFrame_joint_witness :
+    (
     let A := CStarMatrix (Fin 2) (Fin 2) ℂ
     let H := L2 ℕ A A
     let C : AdjointableEnd A H := rightMulL2 (diagCStarMatrix 2 3)
@@ -895,7 +899,8 @@ theorem noncommutative_controlledFrame_joint_witness :
     IsControlledStarKOperatorFrame C C' K (fun k ↦ T k * Q) ∧
     IsControlledStarKOperatorFrame C C' K (fun k ↦ T k * Q.symm) ∧
     Set.range (K * K) ⊆ Set.range K ∧
-    IsControlledStarKOperatorFrame C C' (K * K) T :=
+    IsControlledStarKOperatorFrame C C' (K * K) T
+    ) :=
   noncommutative_controlledFrame_joint_witness_core
 
 private noncomputable def reflectionAutomorphism :
@@ -1071,6 +1076,7 @@ private theorem noncommutative_transfer_joint_witness_core :
 intertwiner `θ` commuting with `T_k, T_k^*, C, C', K, K^*`, transferring the frame bounds
 `φ A_bd ≠ 0, φ B_bd ≠ 0` and frame operator along Theorem 3. -/
 theorem noncommutative_transfer_joint_witness :
+    (
     let A := CStarMatrix (Fin 2) (Fin 2) ℂ
     let H := L2 ℕ A A
     let P : A := diagCStarMatrix 1 (-1)
@@ -1102,7 +1108,8 @@ theorem noncommutative_transfer_joint_witness :
       (∀ x : H, θ (C' x) = C' (θ x)) ∧
       (∀ x : H, θ (K x) = K (θ x)) ∧
       (∀ x : H, θ (K.adjoint x) = K.adjoint (θ x)) ∧
-      IsControlledStarKOperatorFrameWith C C' K T A_bd B_bd) := by
+      IsControlledStarKOperatorFrameWith C C' K T A_bd B_bd)
+    ) := by
   intro A H P φ C C' K T A_bd B_bd
   obtain ⟨hφ_ne, ι, θ, hθ_surj, hθ_ip, hrest⟩ := noncommutative_transfer_joint_witness_core
   exact ⟨hφ_ne, ι, θ, hθ_surj, hθ_ip, hrest⟩

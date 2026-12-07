@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryo Okano, Masaaki Imaizumi,
    "Distribution-on-Distribution Regression with Wasserstein Metric: Multivariate Gaussian
-   Case", arXiv:2307.06137 (v1), https://arxiv.org/abs/2307.06137. Original paper copyright (c)
+   Case", arXiv:2307.06137 (v3), https://arxiv.org/abs/2307.06137. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ integral bounds for subsets of the unit ball in a finite-dimensional Euclidean s
 the image of a multivariate polynomial map of bounded total degree, proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-In `arXiv:2307.06137v1`, the low-rank regression model of Section 3.2.2 and Theorem 2
+In `arXiv:2307.06137v3`, the low-rank regression model of Section 3.2.2 and Theorem 2
 (`draft_arXiv.tex:845-855`) parameterizes predicted tangent vectors as degree-$4$ multivariate
 polynomials of $p \le 6 K (d_1 + d_2)$ scalar parameters. Replacing the faulty norm-like volume
 ratio step in Appendix A (Theorem 2 proof, `draft_arXiv.tex:1266-1306`) with this

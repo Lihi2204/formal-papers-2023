@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Burgarth, Paolo Facchi, Robin
-   Hillier, Marilena Ligabò, "Taming the Rotating Wave Approximation", arXiv:2301.02269 (v1),
-   https://arxiv.org/abs/2301.02269v1, DOI: https://doi.org/10.22331/q-2024-02-21-1262. Original
+   Hillier, Marilena Ligabò, "Taming the Rotating Wave Approximation", arXiv:2301.02269 (v2),
+   https://arxiv.org/abs/2301.02269v2, DOI: https://doi.org/10.22331/q-2024-02-21-1262. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ formalized counterexample to the preprint's `n + 2` formula), and proves `U₂(t
 
 ## Source correspondence
 
-Formalizes `RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v1`):
+Formalizes `RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v2`):
 - Appendix, Section 1.1 (`lines 366–403`): `U₁(t)`, `U₂(t)`, `i dUⱼ/dt = Hⱼ(t) Uⱼ`, and `H₁(t)`.
 - Appendix, Section 1.2 (`lines 407–482`): even/odd powers `H₂^{2j}`, `H₂^{2j+1}`, explicit
   `U₂(t)(e_j ⊗ φ_n)` coefficients `a_n(t), b_n(t), c_n(t), d_n(t)`, and Lemma `lemma:U2`.
@@ -488,7 +488,7 @@ noncomputable def u2CoeffA (lam Δ t : ℝ) (n : ℕ) : ℂ :=
       ((Real.sin (t * jcEigRad lam Δ n) / jcEigRad lam Δ n : ℝ) : ℂ)
 
 /-- Repaired matrix element `b_n(t)` of `U₂(t) (e₁ ⊗ φ_n)` on `e₂ ⊗ φ_{n+1}` (using `n + 1` in
-`jcEigRad lam Δ n`, correcting `n + 2` in `arXiv:2301.02269v1`, line 455). -/
+`jcEigRad lam Δ n`, correcting `n + 2` in `arXiv:2301.02269v2`, line 455). -/
 noncomputable def u2CoeffB (lam Δ t : ℝ) (n : ℕ) : ℂ :=
   -(Complex.I * (lam : ℂ) * (Real.sqrt ((n : ℝ) + 1) : ℂ)) *
     ((Real.sin (t * jcEigRad lam Δ n) / jcEigRad lam Δ n : ℝ) : ℂ)

@@ -1,5 +1,7 @@
 # Bialgebra Structures on Flat Lie Algebras and Their Poisson–Lie Groups (`arXiv:2310.12966v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A `sorry`-free Lean 4 (`v4.36.0`) formalization of Amine Bahayou, *Bialgebra Structures on Flat Lie Algebras and Their Poisson--Lie Groups* (`arXiv:2310.12966v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All definitions, structural theorems, invariant bivector and trivector decompositions, Big Bracket and Maurer–Cartan formulations, `1`-cocycle normal form, co-Jacobi splitting theorem, Yang–Baxter locus characterization, explicit flat Poisson–Lie group integration, and Section 8 low-dimensional examples are formally proved, together with public standard-Lean-axioms counterexamples and sharp repairs for four minor source discrepancies (see `## Formalization Notes`).
 
 ## Source & Attribution

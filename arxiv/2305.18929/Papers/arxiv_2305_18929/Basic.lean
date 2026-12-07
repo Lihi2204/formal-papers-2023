@@ -11,10 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
 public import PaperLib.Optimization.FirstOrder.Smoothness
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
+import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
@@ -58,29 +59,27 @@ Foundational definitions and auxiliary lemmas, formalized under standard Lean ax
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`):
 
-* Section 1.2 (`\eqref{eq:clip}`) and Section 1.4 (`Example 1.1`, lines 221–223): `clip`,
+* Section 1.2 (Equation (5), line 164) and Section 1.4 (Example 1.1, lines 221–223): `clip`,
   `clipGDIter`, `clipGD_divergence_example`.
-* Section 4 (`alg:Clip21-Avg`, `lem:clip`, `lem:a^i`, `thm:Clip21-Avg`) and Appendix E (proofs of
-  `lem:a^i` and `thm:Clip21-Avg`): `clip_smul_eq_smul_clip`, `norm_clip_sub_eq_zero`,
-  `norm_clip_sub_eq_sub`, `norm_clip_sub_sq_eq_mul`, `clip21AvgWorker`, `clip21Avg`,
-  `norm_clip21AvgWorker_sub_le`, `clip21AvgWorker_eq_of_norm_le`, `clip21AvgWorker_eq_of_ceil_le`,
-  `norm_clip21Avg_sub_le`, `clip21Avg_eq_of_forall_ceil_le`.
-* Appendix D (`\eqref{eq:Young}`, `\eqref{eq:ssss}`, `\eqref{eq:ssss_ineq}`,
-  `lemma:descent_li2021page`, `lemma:trick_stepsize_EF21`, `lemma:trick_stepsize_clippedEF21`):
-  `norm_add_sq_le_young`, `norm_grad_sq_le_two_mul_sub`,
-  `not_apply_le_add_inner_rev_add_div_norm_sq`, `descent_inexact_step`,
-  `stepsize_quadratic_bound`, `stepsize_sqrt_linear_bound`.
+* Section 4 (Algorithm 1, Lemma 4.1, Lemma 4.2, Theorem 4.3, lines 318–369) and Appendix E
+  (lines 933–955): `clip_smul_eq_smul_clip`, `norm_clip_sub_eq_zero`, `norm_clip_sub_eq_sub`,
+  `norm_clip_sub_sq_eq_mul`, `clip21AvgWorker`, `clip21Avg`, `norm_clip21AvgWorker_sub_le`,
+  `clip21AvgWorker_eq_of_norm_le`, `clip21AvgWorker_eq_of_ceil_le`, `norm_clip21Avg_sub_le`,
+  `clip21Avg_eq_of_forall_ceil_le`.
+* Appendix D (Equation (17), Lemma D.1 Equation (18), Lemma D.2 Equation (19), Lemma D.3
+  Equation (20), Lemma D.4, Lemma D.5, lines 877–927): `norm_add_sq_le_young`,
+  `norm_grad_sq_le_two_mul_sub`, `not_apply_le_add_inner_rev_add_div_norm_sq`,
+  `descent_inexact_step`, `stepsize_quadratic_bound`, `stepsize_sqrt_linear_bound`.
 
 ## Formalization Notes
 
-* Equation `\eqref{eq:ssss_ineq}` (line 892 of `Clip21-neurIPS.tex`) contains an unused sign
-  typographical error in the inner product (`\langle \nabla f(y), y - x \rangle` instead of
-  `\langle \nabla f(y), x - y \rangle`); `not_apply_le_add_inner_rev_add_div_norm_sq` records the
-  counterexample to the literal sign while
+* Lemma D.2, Equation (19) (line 892 of `Clip21-neurIPS.tex`) contains an unused sign
+  typographical error in the inner product (`⟨∇ f(y), y - x⟩` instead of `⟨∇ f(y), x - y⟩`);
+  `not_apply_le_add_inner_rev_add_div_norm_sq` records the counterexample to the literal sign while
   `TauCeti.HasLipschitzGrad.apply_le_add_inner_add_div_norm_sq` provides the standard inequality.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -206,7 +205,7 @@ def clipFactor (τ : ℝ) (u : E) : ℝ :=
 
 /-- Unfolding formula for `clipFactor`. -/
 theorem clipFactor_def (τ : ℝ) (u : E) :
-    clipFactor τ u = if ‖u‖ ≤ τ then 1 else τ / ‖u‖ := rfl
+    clipFactor τ u = if ‖u‖ ≤ τ then 1 else τ / ‖u‖ := by rfl
 
 /-- When `‖u‖ ≤ τ`, `clipFactor τ u = 1`. -/
 theorem clipFactor_of_norm_le {τ : ℝ} {u : E} (hu : ‖u‖ ≤ τ) : clipFactor τ u = 1 :=
@@ -286,7 +285,7 @@ def clipGDIter {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Com
 @[simp, grind =]
 theorem clipGDIter_zero {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) :
-    clipGDIter f γ τ x₀ 0 = x₀ := rfl
+    clipGDIter f γ τ x₀ 0 = x₀ := by rfl
 
 /-- Unfolding formula for `clipGDIter` at `k + 1`. -/
 @[simp, grind =]
@@ -294,7 +293,7 @@ theorem clipGDIter_succ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     [CompleteSpace E] {n : ℕ} (f : Fin n → E → ℝ) (γ τ : ℝ) (x₀ : E) (k : ℕ) :
     clipGDIter f γ τ x₀ (k + 1) =
       let x := clipGDIter f γ τ x₀ k
-      x - γ • ((n : ℝ)⁻¹ • ∑ i : Fin n, clip τ (gradient (f i) x)) := rfl
+      x - γ • ((n : ℝ)⁻¹ • ∑ i : Fin n, clip τ (gradient (f i) x)) := by rfl
 
 private lemma hasLipschitzGrad_const_mul_half_sq {c : ℝ} (hc : 0 ≤ c) :
     TauCeti.HasLipschitzGrad c (fun x : ℝ ↦ c / 2 * x ^ 2) (fun x : ℝ ↦ c * x) := by
@@ -313,7 +312,7 @@ private lemma hasLipschitzGrad_neg_const_mul_half_sq {c : ℝ} (hc : 0 ≤ c) :
   have h := (hasLipschitzGrad_const_mul_half_sq hc).neg
   have hf_eq : -(fun x : ℝ ↦ c / 2 * x ^ 2) = fun x : ℝ ↦ -(c / 2) * x ^ 2 := by
     ext x; simp
-  have hg_eq : -(fun x : ℝ ↦ c * x) = fun x : ℝ ↦ -(c * x) := rfl
+  have hg_eq : -(fun x : ℝ ↦ c * x) = fun x : ℝ ↦ -(c * x) := by rfl
   rwa [hf_eq, hg_eq] at h
 
 /-- **Counterexample to distributed `Clip-GD` convergence (`n > 1`)**: for any
@@ -415,14 +414,14 @@ def clip21AvgWorker (τ : ℝ) (a vInit : E) : ℕ → E
 /-- Unfolding formula for `clip21AvgWorker` at `0`. -/
 @[simp, grind =]
 theorem clip21AvgWorker_zero (τ : ℝ) (a vInit : E) :
-    clip21AvgWorker τ a vInit 0 = vInit + clip τ (a - vInit) := rfl
+    clip21AvgWorker τ a vInit 0 = vInit + clip τ (a - vInit) := by rfl
 
 /-- Unfolding formula for `clip21AvgWorker` at `k + 1`. -/
 @[simp, grind =]
 theorem clip21AvgWorker_succ (τ : ℝ) (a vInit : E) (k : ℕ) :
     clip21AvgWorker τ a vInit (k + 1) =
       let vPrev := clip21AvgWorker τ a vInit k
-      vPrev + clip τ (a - vPrev) := rfl
+      vPrev + clip τ (a - vPrev) := by rfl
 
 /-- Distributed `Clip21-Avg` average estimator `v_k = (n : ℝ)⁻¹ • ∑ i : Fin n, v_k^i`. -/
 def clip21Avg {n : ℕ} (τ : ℝ) (a vInit : Fin n → E) (k : ℕ) : E :=
@@ -430,7 +429,7 @@ def clip21Avg {n : ℕ} (τ : ℝ) (a vInit : Fin n → E) (k : ℕ) : E :=
 
 /-- Unfolding formula for `clip21Avg`. -/
 theorem clip21Avg_def {n : ℕ} (τ : ℝ) (a vInit : Fin n → E) (k : ℕ) :
-    clip21Avg τ a vInit k = (n : ℝ)⁻¹ • ∑ i : Fin n, clip21AvgWorker τ (a i) (vInit i) k := rfl
+    clip21Avg τ a vInit k = (n : ℝ)⁻¹ • ∑ i : Fin n, clip21AvgWorker τ (a i) (vInit i) k := by rfl
 
 private lemma norm_sub_add_clip_le {τ : ℝ} (hτ : 0 ≤ τ) (a v : E) :
     ‖v + clip τ (a - v) - a‖ ≤ max 0 (‖v - a‖ - τ) := by
@@ -583,7 +582,7 @@ theorem not_apply_le_add_inner_rev_add_div_norm_sq :
       ¬ (f x ≤ f y + ⟪gradient f y, y - x⟫ + L / 2 * ‖x - y‖ ^ 2) := by
   let f : ℝ → ℝ := fun t ↦ (1 : ℝ) / 2 * t ^ 2
   have hf_raw := hasLipschitzGrad_const_mul_half_sq zero_le_one
-  have hf_eq : (fun t : ℝ ↦ (1 : ℝ) / 2 * t ^ 2) = f := rfl
+  have hf_eq : (fun t : ℝ ↦ (1 : ℝ) / 2 * t ^ 2) = f := by rfl
   rw [hf_eq] at hf_raw
   have hf : TauCeti.HasLipschitzGrad 1 f (gradient f) := by
     have hg : gradient f = fun t : ℝ ↦ 1 * t := funext (HasLipschitzGrad.gradient_eq hf_raw)
@@ -750,7 +749,7 @@ def uniformFinPMF (K : ℕ) (hK : 0 < K) : PMF (Fin K) :=
 /-- Evaluation of `uniformFinPMF K hK`. -/
 @[simp]
 theorem uniformFinPMF_apply {K : ℕ} (hK : 0 < K) (k : Fin K) :
-    uniformFinPMF K hK k = (K : ℝ≥0∞)⁻¹ := rfl
+    uniformFinPMF K hK k = (K : ℝ≥0∞)⁻¹ := by rfl
 
 /-- Expectation over `uniformFinPMF K hK` equals the empirical average `(K : ℝ)⁻¹ * ∑ k, h k`. -/
 theorem integral_uniformFinPMF {K : ℕ} (hK : 0 < K) (h : Fin K → ℝ) :

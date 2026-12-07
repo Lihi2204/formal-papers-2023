@@ -19,7 +19,7 @@ import Papers.arxiv_2311_13047.BinetError
 /-!
 # Exponential Approximation for Small $n < 2^{k/2}$
 
-This module formalizes Section 3.3 (`\eqref{eq3.9}`–`\eqref{eq3.14}`) of Batte and Luca
+This module formalizes Section 3.3 (Eq. (3.10)–(3.15)) of Batte and Luca
 (`arXiv:2311.13047v1`), bounding $|L_n^{(k)} - 3 \cdot 2^{n - 2}|$ by
 $3 \cdot 2^{n - 2} \cdot \frac{36}{2^{k / 2}}$ whenever $k \ge 2$, $n \ge k + 1$, and
 $n < 2^{k/2}$.
@@ -27,11 +27,11 @@ $n < 2^{k/2}$.
 ## Main declarations
 
 - `Papers.arxiv_2311_13047.small_n_three_mul_two_pow_approx`: Section 3.3 approximation
-  `\eqref{eq3.14}` for $k \ge 2$, $n \ge k + 1$, and $n^2 < 2^k$.
+  Eq. (3.15) for $k \ge 2$, $n \ge k + 1$, and $n^2 < 2^k$.
 
 ## Source correspondence
 
-- Section 3.3, `\eqref{eq3.9}`–`\eqref{eq3.14}`: `small_n_three_mul_two_pow_approx`.
+- Section 3.3, Eq. (3.10)–(3.15): `small_n_three_mul_two_pow_approx`.
 -/
 
 public section
@@ -320,7 +320,7 @@ private lemma small_n_error_terms_sum_lt {k n : ℕ} (hk : 2 ≤ k) (hn : k + 1 
   rwa [show 36 * B = 3 * (2 : ℝ) ^ (n - 2) * (36 / (2 : ℝ) ^ ((k : ℝ) / 2)) by
     dsimp [B]; ring] at hsum
 
-/-- Section 3.3 exponential approximation `\eqref{eq3.14}`: for $k \ge 2$, $n \ge k + 1$, and
+/-- Section 3.3 exponential approximation Eq. (3.15): for $k \ge 2$, $n \ge k + 1$, and
 $n < 2^{k/2}$ (equivalently $n^2 < 2^k$),
 $$\left|L_n^{(k)} - 3 \cdot 2^{n - 2}\right| < 3 \cdot 2^{n - 2} \cdot \frac{36}{2^{k / 2}}.$$ -/
 theorem small_n_three_mul_two_pow_approx {k n : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n)

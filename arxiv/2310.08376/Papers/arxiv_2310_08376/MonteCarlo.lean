@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clemens Etl, Mauro Ballicchia, Mihail
    Nedjalkov, Josef Weinbub, "Wigner transport in linear electromagnetic fields",
-   arXiv:2310.08376 (v1), https://arxiv.org/abs/2310.08376, DOI:
+   arXiv:2310.08376 (v2), https://arxiv.org/abs/2310.08376, DOI:
    https://doi.org/10.1088/1751-8121/ad29a8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ sampling density `P_{X_n}` and estimator `X_n` of Eqs. `\label{expVal1}`–`\lab
 simplex × phase-space normalization and unbiasedness, and Algorithm 3.1 / Figure 3
 `\label{algorithm:algoBW}`) of Clemens Etl, Mauro Ballicchia, Mihail
 Nedjalkov, and Josef Weinbub, *Wigner transport in linear electromagnetic fields*
-(`arXiv:2310.08376v1`).
+(`arXiv:2310.08376v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Nedjalkov, and Josef Weinbub, *Wigner transport in linear electromagnetic fields
 
 ## Source correspondence
 
-* Section 3.1 (`\label{distribution}`, lines 672–770 of `arXiv:2310.08376v1`).
+* Section 3.1 (`\label{distribution}`, lines 672–770 of `arXiv:2310.08376v2`).
 
 ## Formalization notes
 

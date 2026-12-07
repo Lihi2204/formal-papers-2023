@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanshen Xiao, Jun Wan, Srinivas Devadas,
    "Geometry of Sensitivity: Twice Sampling and Hybrid Clipping in Differential Privacy with
-   Optimal Gaussian Noise and Application to Deep Learning", arXiv:2309.02672 (v1),
-   https://arxiv.org/abs/2309.02672v1. Original paper copyright (c) 2023 the author(s), licensed
+   Optimal Gaussian Noise and Application to Deep Learning", arXiv:2309.02672 (v2),
+   https://arxiv.org/abs/2309.02672v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Probability.Kernel.Composition.RadonNikodym
 # Preliminaries: Differential Privacy, Rényi Divergence, Sensitivity, and Clipping
 
 This module formalizes the foundational definitions and preliminary results from Section 2 of
-arXiv:2309.02672v1 under standard Lean axioms, together with the multivariate Gaussian Rényi
+arXiv:2309.02672v2 under standard Lean axioms, together with the multivariate Gaussian Rényi
 differential privacy reduction to the sensitivity set from the opening of Section 3 and the
 coordinate-wise $\ell_\infty$ clipping operator from Appendix I:
 

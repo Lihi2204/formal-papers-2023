@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. L. Freitas,
-   "Solution of the Basel problem using the Feynman integral trick", arXiv:2312.04608 (v1),
+   "Solution of the Basel problem using the Feynman integral trick", arXiv:2312.04608 (v2),
    https://arxiv.org/abs/2312.04608. Original paper copyright (c) 2023 F. L. Freitas,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 # Series-Integral Bridge for the Basel Problem and Apostol's Double Integral
 
 This module develops the elementary power-series and improper-integral identities used in
-arXiv:2312.04608v1 to connect the reciprocal-squares series $\sum_{n=1}^\infty \frac{1}{n^2}$ to
+arXiv:2312.04608v2 to connect the reciprocal-squares series $\sum_{n=1}^\infty \frac{1}{n^2}$ to
 the one-dimensional logarithmic integral $-\int_0^\infty \ln(1 - e^{-x})\,\mathrm{d}x$, together
 with Apostol's two-dimensional unit-square integral representation
 $\int_0^1 \int_0^1 \frac{\mathrm{d}x\,\mathrm{d}y}{1 - xy}$ recalled in the introduction. All

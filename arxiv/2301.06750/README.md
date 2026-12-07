@@ -1,5 +1,7 @@
 # Sum-free sets in $\mathbb{Z}_5^n$ (`arXiv:2301.06750v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vsevolod F. Lev, *Sum-free sets in $\mathbb{Z}_5^n$* (`arXiv:2301.06750v2`, submitted 2023-01-17, revised 2023-03-02).
 
 ## Source & Attribution

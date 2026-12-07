@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Min Fu, Weidong Mei, Rui Zhang,
    "Multi-Active/Passive-IRS Enabled Wireless Information and Power Transfer: Active IRS
-   Deployment and Performance Analysis", arXiv:2301.05469 (v1),
-   https://arxiv.org/abs/2301.05469v1. Original paper copyright (c) 2023 the author(s), licensed
+   Deployment and Performance Analysis", arXiv:2301.05469 (v2),
+   https://arxiv.org/abs/2301.05469v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the qualitative properties of the WIT optimal AIRS deployment index `l₁⋆`
 (half-array localization and monotonicity/anti-monotonicity in `Np` across Cases I and III) and
 the large-`Np` asymptotic scaling and monotonicity of the received SNR `γ(l)` for
-`arXiv:2301.05469v1` under standard Lean axioms.
+`arXiv:2301.05469v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ the large-`Np` asymptotic scaling and monotonicity of the received SNR `γ(l)` f
 ## Source correspondence
 
 Corresponds to Sections III.A (asymptotic scaling) and III.C (optimal deployment properties) of
-`Deployment_CL_final.tex` (`arXiv:2301.05469v1`):
+`Deployment_CL_final.tex` (`arXiv:2301.05469v2`):
 * Equation (13): `gammaOpt_strictMono_Np`, `gammaOpt_mono_Np`,
   `tendsto_gammaOpt_ratio_left`, `tendsto_gammaOpt_ratio_right`, `tendsto_gammaOpt_ratio_mid`,
   `gammaOpt_asymptotic_mid_paperEq_counterexample`, `gammaOpt_le_asymptotic_left`,
@@ -61,7 +61,7 @@ Corresponds to Sections III.A (asymptotic scaling) and III.C (optimal deployment
 ## Formalization Notes
 
 * Equation (13) (`\label{Eq:SNR-Np}`, line 229 of `Deployment_CL_final.tex`,
-  `arXiv:2301.05469v1`): the second branch writes $\gamma(l) \to C_a N_a (N_p \kappa_I)^{2(J-l)} /
+  `arXiv:2301.05469v2`): the second branch writes $\gamma(l) \to C_a N_a (N_p \kappa_I)^{2(J-l)} /
   \sigma^2$ for all $l \ge (J + 1)/2$. While the $\mathcal{O}(N_p^{2(J-l)})$ order holds for all
   $l \ge (J + 1)/2$ (`gammaOpt_le_asymptotic_right`, `gammaOpt_isBigO_right`) and the ratio limit
   $1$ holds for strict inequality $l > (J + 1)/2$ (`tendsto_gammaOpt_ratio_right`), at the exact

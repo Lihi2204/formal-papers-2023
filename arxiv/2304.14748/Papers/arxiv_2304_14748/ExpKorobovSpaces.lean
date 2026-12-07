@@ -38,8 +38,8 @@ Subsection 5.2 of Geng and Wang (`arXiv:2304.14748`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Section 5, Subsection 5.2):
-* `\label{2.2-0}` (`main.tex:1536-1573`): `IsExpKorobovParams`, `expKorobovUnivariateWeight`,
+From `main.tex` (`arXiv:2304.14748v1`, Section 5, Subsection 5.2):
+* Eq. (5.4) (`main.tex:1536-1573`): `IsExpKorobovParams`, `expKorobovUnivariateWeight`,
   `expKorobovWeight`, `ExpKorobovUnivariateSpace`, `ExpKorobovSpace`,
   `summable_expKorobovWeight_inv_sq`, `tsum_expKorobovWeight_inv_sq`, `expKorobovKernel_eq_prod`.
 -/
@@ -397,6 +397,148 @@ theorem expKorobovKernel_eq_prod {ω₀ : ℝ} {a b : ℕ → ℝ} (hp : IsExpKo
   simp_rw [h1d]
   rw [← tsum_expKorobov_mFourier_eq_prod hp d x y]
   exact tsum_congr fun h ↦ by simp [Complex.ofReal_inv]
+
+/-- Symmetry of `expKorobovWeight`:
+`expKorobovWeight d ω₀ a b (-h) = expKorobovWeight d ω₀ a b h`. -/
+theorem expKorobovWeight_symm (d : ℕ) (ω₀ : ℝ) (a b : ℕ → ℝ) (h : Fin d → ℤ) :
+    expKorobovWeight d ω₀ a b (-h) = expKorobovWeight d ω₀ a b h := by
+  simp [expKorobovWeight_def, expKorobovUnivariateWeight_def]
+
+private lemma summable_nat_add_one_mul_rpow {ω₀ α β : ℝ} (hω₀ : 0 < ω₀) (hω₁ : ω₀ < 1)
+    (hα : 0 < α) (hβ : 0 < β) :
+    Summable fun n : ℕ ↦ (n + 1 : ℝ) * ω₀ ^ (α * (n + 1 : ℝ) ^ β) := by
+  set c : ℝ := α * Real.log ω₀⁻¹
+  have hc : 0 < c := mul_pos hα (Real.log_pos ((one_lt_inv₀ hω₀).mpr hω₁))
+  set k : ℕ := Nat.ceil (3 / β)
+  have hk_ge : (3 : ℝ) ≤ β * (k : ℝ) := by
+    have h1 : 3 / β ≤ (k : ℝ) := Nat.le_ceil (3 / β)
+    linarith [(div_le_iff₀ hβ).mp h1, mul_comm (k : ℝ) β]
+  set C : ℝ := (k.factorial : ℝ) / c ^ k
+  have hsum2 : Summable fun n : ℕ ↦ C * ((n + 1 : ℝ) ^ 2)⁻¹ := by
+    have hbase : Summable fun n : ℕ ↦ 1 / |(n : ℝ) + 1| ^ (2 : ℝ) :=
+      (Real.summable_one_div_nat_add_rpow 1 (2 : ℝ)).mpr (by norm_num)
+    refine (hbase.congr fun n ↦ ?_).mul_left C
+    have hpos : (0 : ℝ) ≤ (n : ℝ) + 1 := by positivity
+    rw [abs_of_nonneg hpos]
+    norm_num
+  refine hsum2.of_nonneg_of_le (fun _ ↦ by positivity) fun n ↦ ?_
+  have hn1 : (1 : ℝ) ≤ (n + 1 : ℝ) := by linarith [Nat.cast_nonneg (α := ℝ) n]
+  set u : ℝ := c * (n + 1 : ℝ) ^ β
+  have hu : 0 ≤ u := by positivity
+  have hexp_ge : u ^ k / (k.factorial : ℝ) ≤ Real.exp u := by
+    have hsum_le := Real.sum_le_exp_of_nonneg hu (k + 1)
+    have hterm : u ^ k / (k.factorial : ℝ) ≤
+        ∑ i ∈ Finset.range (k + 1), u ^ i / (i.factorial : ℝ) :=
+      Finset.single_le_sum (f := fun i ↦ u ^ i / (i.factorial : ℝ))
+        (fun i _ ↦ by positivity) (Finset.mem_range.mpr (Nat.lt_succ_self k))
+    exact hterm.trans hsum_le
+  have hpow_ge : (n + 1 : ℝ) ^ 3 ≤ ((n + 1 : ℝ) ^ β) ^ k := by
+    rw [← Real.rpow_natCast ((n + 1 : ℝ) ^ β) k, ← Real.rpow_mul (by positivity),
+      ← Real.rpow_natCast (n + 1 : ℝ) 3]
+    exact Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num; exact hk_ge)
+  have hterm_le : ω₀ ^ (α * (n + 1 : ℝ) ^ β) = (Real.exp u)⁻¹ := by
+    have hω_eq : ω₀ = Real.exp (-Real.log ω₀⁻¹) := by
+      rw [Real.exp_neg, Real.exp_log (inv_pos.mpr hω₀), inv_inv]
+    conv_lhs => rw [hω_eq, ← Real.exp_mul]
+    rw [← Real.exp_neg]
+    congr 1; dsimp [u, c]; ring
+  rw [hterm_le]
+  have hpos_term : 0 < c ^ k * (n + 1 : ℝ) ^ 3 / (k.factorial : ℝ) := by positivity
+  have hle3 : (Real.exp u)⁻¹ ≤ C * ((n + 1 : ℝ) ^ 3)⁻¹ := by
+    calc (Real.exp u)⁻¹
+        ≤ (u ^ k / (k.factorial : ℝ))⁻¹ := inv_anti₀ (by positivity) hexp_ge
+      _ ≤ (c ^ k * (n + 1 : ℝ) ^ 3 / (k.factorial : ℝ))⁻¹ := by
+          refine inv_anti₀ hpos_term ?_
+          rw [show u ^ k = c ^ k * ((n + 1 : ℝ) ^ β) ^ k from mul_pow _ _ _]
+          exact div_le_div_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hpow_ge (pow_nonneg hc.le k)) (Nat.cast_nonneg _)
+      _ = C * ((n + 1 : ℝ) ^ 3)⁻¹ := by
+          dsimp [C]
+          field_simp [pow_ne_zero k hc.ne', (by positivity : (n + 1 : ℝ) ^ 3 ≠ 0)]
+  calc (n + 1 : ℝ) * (Real.exp u)⁻¹
+      ≤ (n + 1 : ℝ) * (C * ((n + 1 : ℝ) ^ 3)⁻¹) := mul_le_mul_of_nonneg_left hle3 (by positivity)
+    _ = C * ((n + 1 : ℝ) ^ 2)⁻¹ := by
+        field_simp [(by positivity : (n + 1 : ℝ) ≠ 0)]
+
+private lemma summable_expKorobovUnivariate_mul_abs {ω₀ α β : ℝ} (hω₀ : 0 < ω₀) (hω₁ : ω₀ < 1)
+    (hα : 0 < α) (hβ : 0 < β) :
+    Summable fun m : ℤ ↦ ω₀ ^ (α * |(m : ℝ)| ^ β) * |(m : ℝ)| := by
+  rw [summable_int_iff_summable_nat_and_neg]
+  refine ⟨?_, ?_⟩
+  · rw [← summable_nat_add_iff 1]
+    exact (summable_nat_add_one_mul_rpow hω₀ hω₁ hα hβ).congr fun n ↦ by
+      have hpos : (0 : ℝ) ≤ (n : ℝ) + 1 := by positivity
+      simp [abs_of_nonneg hpos, mul_comm]
+  · rw [← summable_nat_add_iff 1]
+    exact (summable_nat_add_one_mul_rpow hω₀ hω₁ hα hβ).congr fun n ↦ by
+      have hpos : (0 : ℝ) ≤ (n : ℝ) + 1 := by positivity
+      have habs : |((-(n + 1 : ℕ) : ℤ) : ℝ)| = (n : ℝ) + 1 := by
+        push_cast; rw [abs_neg, abs_of_nonneg hpos]
+      rw [habs, mul_comm]
+
+private lemma summable_prod_nonneg_of :
+    ∀ (d : ℕ) (f : Fin d → ℤ → ℝ),
+      (∀ k m, 0 ≤ f k m) →
+      (∀ k, Summable (f k)) →
+      Summable fun h : Fin d → ℤ ↦ ∏ k : Fin d, f k (h k)
+  | 0, _, _, _ => Summable.of_finite
+  | d + 1, f, hnn, hf => by
+    have htail : Summable fun h' : Fin d → ℤ ↦ ∏ k : Fin d, f k.succ (h' k) :=
+      summable_prod_nonneg_of d (fun k ↦ f k.succ) (fun k m ↦ hnn k.succ m) (fun k ↦ hf k.succ)
+    let e : (ℤ × (Fin d → ℤ)) ≃ (Fin (d + 1) → ℤ) :=
+      Fin.consEquiv fun _ : Fin (d + 1) ↦ ℤ
+    have hprod_sum : Summable fun p : ℤ × (Fin d → ℤ) ↦
+        f 0 p.1 * ∏ k : Fin d, f k.succ (p.2 k) :=
+      Summable.mul_of_nonneg (hf 0) htail (hnn 0)
+        (fun _ ↦ Finset.prod_nonneg fun k _ ↦ hnn k.succ _)
+    refine e.summable_iff.mp (hprod_sum.congr fun ⟨m, h'⟩ ↦ ?_)
+    dsimp only [Function.comp_def]
+    rw [Fin.prod_univ_succ]
+    simp [e]
+
+/-- Hölder increment summability for `expKorobovWeight` (with $\gamma = 1/2$) under
+`IsExpKorobovParams ω₀ a b`, ensuring continuous sample paths for the centered periodic Gaussian
+process on $C([0,1]^d, \mathbb{R})$. -/
+theorem expKorobovWeight_holder_summable {ω₀ : ℝ} {a b : ℕ → ℝ}
+    (hp : IsExpKorobovParams ω₀ a b) (d : ℕ) :
+    ∃ γ : ℝ, 0 < γ ∧ γ ≤ 1 ∧
+      Summable fun h : Fin d → ℤ ↦
+        (expKorobovWeight d ω₀ a b h ^ 2)⁻¹ * ∑ j : Fin d, |(h j : ℝ)| ^ (2 * γ) := by
+  refine ⟨1 / 2, by norm_num, by norm_num, ?_⟩
+  simp_rw [show (2 * (1 / 2 : ℝ)) = 1 by norm_num, Real.rpow_one, Finset.mul_sum]
+  refine summable_sum fun j _ ↦ ?_
+  let f : Fin d → ℤ → ℝ := fun k m ↦
+    if k = j then ω₀ ^ (a k.1 * |(m : ℝ)| ^ (b k.1)) * |(m : ℝ)|
+    else ω₀ ^ (a k.1 * |(m : ℝ)| ^ (b k.1))
+  have hf_nn : ∀ k m, 0 ≤ f k m := fun k m ↦ by
+    dsimp only [f]
+    split_ifs
+    · exact mul_nonneg (Real.rpow_pos_of_pos hp.ω₀_pos _).le (abs_nonneg _)
+    · exact (Real.rpow_pos_of_pos hp.ω₀_pos _).le
+  have hf_sum : ∀ k, Summable (f k) := fun k ↦ by
+    dsimp only [f]
+    split_ifs
+    · exact summable_expKorobovUnivariate_mul_abs hp.ω₀_pos hp.ω₀_lt_one
+        (hp.a_pos k.1) (hp.b_pos k.1)
+    · simpa only [expKorobovUnivariateWeight_inv_sq hp.ω₀_pos] using
+        summable_expKorobovUnivariateWeight_inv_sq hp.ω₀_pos hp.ω₀_lt_one
+          (hp.a_pos k.1) (hp.b_pos k.1)
+  refine (summable_prod_nonneg_of d f hf_nn hf_sum).congr fun h ↦ ?_
+  rw [expKorobovWeight_inv_sq_eq_prod hp.ω₀_pos]
+  have hsplit := (Finset.mul_prod_erase (Finset.univ : Finset (Fin d))
+    (fun k : Fin d ↦ ω₀ ^ (a k.1 * |(h k : ℝ)| ^ (b k.1))) (Finset.mem_univ j)).symm
+  have hsplitR := (Finset.mul_prod_erase (Finset.univ : Finset (Fin d))
+    (fun k : Fin d ↦ f k (h k)) (Finset.mem_univ j)).symm
+  rw [hsplit, hsplitR, mul_assoc, mul_comm _ (|(h j : ℝ)|), ← mul_assoc]
+  have hrest :
+      ∏ k ∈ Finset.univ.erase j, f k (h k) =
+      ∏ k ∈ Finset.univ.erase j, ω₀ ^ (a k.1 * |(h k : ℝ)| ^ (b k.1)) := by
+    refine Finset.prod_congr rfl fun k hk ↦ ?_
+    have hne : k ≠ j := Finset.ne_of_mem_erase hk
+    simp [f, hne]
+  have hj_eq : f j (h j) = ω₀ ^ (a j.1 * |(h j : ℝ)| ^ (b j.1)) * |(h j : ℝ)| := by
+    simp [f]
+  rw [hrest, hj_eq]
 
 end ExpKorobovSpaceDef
 

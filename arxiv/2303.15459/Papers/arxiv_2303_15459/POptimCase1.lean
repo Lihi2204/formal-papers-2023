@@ -129,63 +129,67 @@ theorem case1_isPKKT_iff (d f p₁₁ p₂₂ p₁₂ : ℝ) :
     linarith
 
 /-- Positive diagonal root `(1 / 2) * (d + √(d² + 4 f²))` in Case 1. -/
-def case1_diagRootPos (d f : ℝ) : ℝ :=
+def case1DiagRootPos (d f : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (d + Real.sqrt (d ^ 2 + 4 * f ^ 2))
 
+/-- Function-level unfolding equality for `case1DiagRootPos`. -/
 theorem case1_diagRootPos_def :
-    case1_diagRootPos = fun d f : ℝ ↦
+    case1DiagRootPos = fun d f : ℝ ↦
       (1 / 2 : ℝ) * (d + Real.sqrt (d ^ 2 + 4 * f ^ 2)) := by
-  funext d f; rw [case1_diagRootPos]
+  funext d f; rw [case1DiagRootPos]
 
+/-- Pointwise evaluation of `case1DiagRootPos`. -/
 @[simp, grind =]
 theorem case1_diagRootPos_apply (d f : ℝ) :
-    case1_diagRootPos d f = 2⁻¹ * (d + Real.sqrt (d ^ 2 + 4 * f ^ 2)) := by
-  rw [case1_diagRootPos, one_div]
+    case1DiagRootPos d f = 2⁻¹ * (d + Real.sqrt (d ^ 2 + 4 * f ^ 2)) := by
+  rw [case1DiagRootPos, one_div]
 
 /-- Negative diagonal root `(1 / 2) * (d - √(d² + 4 f²))` in Case 1. -/
-def case1_diagRootNeg (d f : ℝ) : ℝ :=
+def case1DiagRootNeg (d f : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (d - Real.sqrt (d ^ 2 + 4 * f ^ 2))
 
+/-- Function-level unfolding equality for `case1DiagRootNeg`. -/
 theorem case1_diagRootNeg_def :
-    case1_diagRootNeg = fun d f : ℝ ↦
+    case1DiagRootNeg = fun d f : ℝ ↦
       (1 / 2 : ℝ) * (d - Real.sqrt (d ^ 2 + 4 * f ^ 2)) := by
-  funext d f; rw [case1_diagRootNeg]
+  funext d f; rw [case1DiagRootNeg]
 
+/-- Pointwise evaluation of `case1DiagRootNeg`. -/
 @[simp, grind =]
 theorem case1_diagRootNeg_apply (d f : ℝ) :
-    case1_diagRootNeg d f = 2⁻¹ * (d - Real.sqrt (d ^ 2 + 4 * f ^ 2)) := by
-  rw [case1_diagRootNeg, one_div]
+    case1DiagRootNeg d f = 2⁻¹ * (d - Real.sqrt (d ^ 2 + 4 * f ^ 2)) := by
+  rw [case1DiagRootNeg, one_div]
 
 /-- Sum of the two Case 1 diagonal roots equals `d`. -/
 theorem case1_diagRootPos_add_neg (d f : ℝ) :
-    case1_diagRootPos d f + case1_diagRootNeg d f = d := by
+    case1DiagRootPos d f + case1DiagRootNeg d f = d := by
   simp only [case1_diagRootPos_apply, case1_diagRootNeg_apply]; ring
 
 /-- Product of the two Case 1 diagonal roots equals `-f²`. -/
 theorem case1_diagRootPos_mul_neg (d f : ℝ) :
-    case1_diagRootPos d f * case1_diagRootNeg d f = -(f ^ 2) := by
+    case1DiagRootPos d f * case1DiagRootNeg d f = -(f ^ 2) := by
   simp only [case1_diagRootPos_apply, case1_diagRootNeg_apply]
   have hsq : Real.sqrt (d ^ 2 + 4 * f ^ 2) ^ 2 = d ^ 2 + 4 * f ^ 2 :=
     Real.sq_sqrt (by positivity)
   linear_combination -(1 / 4 : ℝ) * hsq
 
-/-- Positive diagonal root `(case1_diagRootPos d f, d - case1_diagRootPos d f, 0)` satisfies
+/-- Positive diagonal root `(case1DiagRootPos d f, d - case1DiagRootPos d f, 0)` satisfies
 `IsPKKT` at `λ = 1`. -/
 theorem case1_diagRootPos_isPKKT (d f : ℝ) :
-    IsPKKT d d 0 f (case1_diagRootPos d f) (d - case1_diagRootPos d f) 0 1 := by
+    IsPKKT d d 0 f (case1DiagRootPos d f) (d - case1DiagRootPos d f) 0 1 := by
   rw [isPKKT_iff]
   refine ⟨by ring, by ring, by ring, ?_⟩
-  rw [show d - case1_diagRootPos d f = case1_diagRootNeg d f by
+  rw [show d - case1DiagRootPos d f = case1DiagRootNeg d f by
     linarith [case1_diagRootPos_add_neg d f], sq, zero_mul, sub_zero]
   exact case1_diagRootPos_mul_neg d f
 
-/-- Negative diagonal root `(case1_diagRootNeg d f, d - case1_diagRootNeg d f, 0)` satisfies
+/-- Negative diagonal root `(case1DiagRootNeg d f, d - case1DiagRootNeg d f, 0)` satisfies
 `IsPKKT` at `λ = 1`. -/
 theorem case1_diagRootNeg_isPKKT (d f : ℝ) :
-    IsPKKT d d 0 f (case1_diagRootNeg d f) (d - case1_diagRootNeg d f) 0 1 := by
+    IsPKKT d d 0 f (case1DiagRootNeg d f) (d - case1DiagRootNeg d f) 0 1 := by
   rw [isPKKT_iff]
   refine ⟨by ring, by ring, by ring, ?_⟩
-  rw [show d - case1_diagRootNeg d f = case1_diagRootPos d f by
+  rw [show d - case1DiagRootNeg d f = case1DiagRootPos d f by
     linarith [case1_diagRootPos_add_neg d f], sq, zero_mul, sub_zero, mul_comm]
   exact case1_diagRootPos_mul_neg d f
 
@@ -226,12 +230,12 @@ theorem case1_isGlobalMin_iff {d f p₁₁ p₂₂ p₁₂ : ℝ} (hf : f ≠ 0)
 
 /-- Positive diagonal root attains the global minimum `(1 / 2) * d² + f²` in Case 1. -/
 theorem case1_diagRootPos_isGlobalMin {d f : ℝ} (hf : f ≠ 0) :
-    symMat2 (case1_diagRootPos d f) (d - case1_diagRootPos d f) 0 ∈
+    symMat2 (case1DiagRootPos d f) (d - case1DiagRootPos d f) 0 ∈
         {P : Matrix (Fin 2) (Fin 2) ℝ | P.IsSymm ∧ P.det = -(f ^ 2)} ∧
       IsMinOn (objFs (symMat2 d d 0))
         {P : Matrix (Fin 2) (Fin 2) ℝ | P.IsSymm ∧ P.det = -(f ^ 2)}
-        (symMat2 (case1_diagRootPos d f) (d - case1_diagRootPos d f) 0) ∧
-      objFs (symMat2 d d 0) (symMat2 (case1_diagRootPos d f) (d - case1_diagRootPos d f) 0) =
+        (symMat2 (case1DiagRootPos d f) (d - case1DiagRootPos d f) 0) ∧
+      objFs (symMat2 d d 0) (symMat2 (case1DiagRootPos d f) (d - case1DiagRootPos d f) 0) =
         (1 / 2 : ℝ) * d ^ 2 + f ^ 2 := by
   have hpk := case1_diagRootPos_isPKKT d f
   rw [isPKKT_iff] at hpk
@@ -240,32 +244,32 @@ theorem case1_diagRootPos_isGlobalMin {d f : ℝ} (hf : f ≠ 0) :
 
 /-- Negative diagonal root attains the global minimum `(1 / 2) * d² + f²` in Case 1. -/
 theorem case1_diagRootNeg_isGlobalMin {d f : ℝ} (hf : f ≠ 0) :
-    symMat2 (case1_diagRootNeg d f) (d - case1_diagRootNeg d f) 0 ∈
+    symMat2 (case1DiagRootNeg d f) (d - case1DiagRootNeg d f) 0 ∈
         {P : Matrix (Fin 2) (Fin 2) ℝ | P.IsSymm ∧ P.det = -(f ^ 2)} ∧
       IsMinOn (objFs (symMat2 d d 0))
         {P : Matrix (Fin 2) (Fin 2) ℝ | P.IsSymm ∧ P.det = -(f ^ 2)}
-        (symMat2 (case1_diagRootNeg d f) (d - case1_diagRootNeg d f) 0) ∧
-      objFs (symMat2 d d 0) (symMat2 (case1_diagRootNeg d f) (d - case1_diagRootNeg d f) 0) =
+        (symMat2 (case1DiagRootNeg d f) (d - case1DiagRootNeg d f) 0) ∧
+      objFs (symMat2 d d 0) (symMat2 (case1DiagRootNeg d f) (d - case1DiagRootNeg d f) 0) =
         (1 / 2 : ℝ) * d ^ 2 + f ^ 2 := by
   have hpk := case1_diagRootNeg_isPKKT d f
   rw [isPKKT_iff] at hpk
   have hmin := (case1_isGlobalMin_iff (d := d) hf).mpr ⟨by ring, hpk.2.2.2⟩
   exact ⟨hmin.1, hmin.2, case1_objFs_eq_of_trace_eq (by ring) hpk.2.2.2⟩
 
-/-- Specialization of Case 1 to `Dₛ = 0` (`d = 0`): `case1_diagRootPos 0 f = |f|` and
-`case1_diagRootNeg 0 f = -|f|`, both attaining global minimum `f²`. -/
+/-- Specialization of Case 1 to `Dₛ = 0` (`d = 0`): `case1DiagRootPos 0 f = |f|` and
+`case1DiagRootNeg 0 f = -|f|`, both attaining global minimum `f²`. -/
 theorem case1_zero_matrix_isGlobalMin {f : ℝ} (hf : f ≠ 0) :
-    case1_diagRootPos 0 f = |f| ∧
-      case1_diagRootNeg 0 f = -|f| ∧
+    case1DiagRootPos 0 f = |f| ∧
+      case1DiagRootNeg 0 f = -|f| ∧
       IsMinOn (objFs (symMat2 0 0 0))
         {P : Matrix (Fin 2) (Fin 2) ℝ | P.IsSymm ∧ P.det = -(f ^ 2)}
         (symMat2 |f| (-|f|) 0) ∧
       objFs (symMat2 0 0 0) (symMat2 |f| (-|f|) 0) = f ^ 2 := by
-  have hpos : case1_diagRootPos 0 f = |f| := by
+  have hpos : case1DiagRootPos 0 f = |f| := by
     rw [case1_diagRootPos_apply, show (0 : ℝ) ^ 2 + 4 * f ^ 2 = (2 * f) ^ 2 by ring,
       Real.sqrt_sq_eq_abs, abs_mul, abs_two]
     ring
-  have hneg : case1_diagRootNeg 0 f = -|f| := by linarith [case1_diagRootPos_add_neg 0 f]
+  have hneg : case1DiagRootNeg 0 f = -|f| := by linarith [case1_diagRootPos_add_neg 0 f]
   obtain ⟨_, hmin, hval⟩ := case1_diagRootPos_isGlobalMin (d := 0) hf
   rw [hpos, zero_sub] at hmin hval
   exact ⟨hpos, hneg, hmin, by linarith⟩

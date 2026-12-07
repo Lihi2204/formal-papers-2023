@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Useful Analytical, Variance, Concentration, and Convex-Hull Relations
 
-Formalizes Appendix A.1 (`\label{app:apx:useful}`) and Remark 2 of `arXiv:2303.16251v1`:
+Formalizes Appendix A.1 (`appendix.tex:3–156`) and Remark 2 of `arXiv:2303.16251v1`:
 norm-difference bounds for differently scaled functions, exact and upper sample-average variance
 identities in $L^2(\mathcal{B}, \bar\mu_{\mathcal{B}})$, one-sided and strict high-probability
 McDiarmid concentration bounds on product probability spaces, and Maurey's Hilbert-space convex-hull
@@ -33,35 +33,32 @@ combinations of ridge neurons.
 
 * `Papers.arxiv_2303_16251.norm_smul_sub_smul_le`,
   `Papers.arxiv_2303_16251.l2UnifNorm_smul_sub_smul_le`: norm difference for functions with
-  different scalar coefficients (`\label{eq:appApx:normDiffCoef}`).
+  different scalar coefficients (Eq. (31)).
 * `Papers.arxiv_2303_16251.sampleAvgFun`,
   `Papers.arxiv_2303_16251.integral_l2UnifNorm_sq_sampleAvgFun_sub`,
   `Papers.arxiv_2303_16251.integral_l2UnifNorm_sq_sampleAvgFun_sub_le`,
   `Papers.arxiv_2303_16251.integral_l2UnifNorm_sampleAvgFun_sub_le`: sample-average variance
-  identity and expected $L^2(\mathcal{B}, \bar\mu_{\mathcal{B}})$ variation bounds
-  (`\label{eq:appApx:varBnd}`).
+  identity and expected $L^2(\mathcal{B}, \bar\mu_{\mathcal{B}})$ variation bounds (Eq. (32)).
 * `Papers.arxiv_2303_16251.mcdiarmid_sub_integral_ge_le`,
   `Papers.arxiv_2303_16251.mcdiarmid_sub_integral_ge_lt`,
   `Papers.arxiv_2303_16251.one_sub_lt_measureReal_le_of_hasBoundedDifferences`: McDiarmid's
-  inequality and strict high-probability upper tail bound (`\label{sec:app:McDInq}`,
-  `\label{eq:appApx:McDIneq}`).
+  inequality and strict high-probability upper tail bound (Appendix A.1, Eq. (33)).
 * `Papers.arxiv_2303_16251.exists_avg_dist_sq_le_of_lt_of_mem_closure_convexHull`,
   `Papers.arxiv_2303_16251.exists_mem_convexHull_norm_sub_sq_le`,
   `Papers.arxiv_2303_16251.exists_baseApprox_sum_abs_le_of_convexComb`: Maurey's convex-hull
-  approximation lemma (`\label{lem:appApx:convComb}`) and convex-combination coefficient bound
-  (`random.tex:207–220`).
+  approximation lemma (Lemma 3) and convex-combination coefficient bound (`random.tex:207–220`).
 
 ## Source correspondence
 
-* `\label{eq:appApx:normDiffCoef}` (`appendix.tex:65–75`, `arXiv:2303.16251v1`):
+* Eq. (31) (`appendix.tex:65–75`, `arXiv:2303.16251v1`):
   `norm_smul_sub_smul_le`, `l2UnifNorm_smul_sub_smul_le`.
-* `\label{eq:appApx:varBnd}` (`appendix.tex:77–101`): `sampleAvgFun`,
+* Eq. (32) (`appendix.tex:77–101`): `sampleAvgFun`,
   `integral_l2UnifNorm_sq_sampleAvgFun_sub`, `integral_l2UnifNorm_sq_sampleAvgFun_sub_le`,
   `integral_l2UnifNorm_sampleAvgFun_sub_le`.
-* `\label{sec:app:McDInq}`, `\label{eq:appApx:McDIneq}` (`appendix.tex:103–118`):
+* Appendix A.1, Eq. (33) (`appendix.tex:103–118`):
   `mcdiarmid_sub_integral_ge_le`, `mcdiarmid_sub_integral_ge_lt`,
   `one_sub_lt_measureReal_le_of_hasBoundedDifferences`.
-* `\label{lem:appApx:convComb}` (`appendix.tex:120–156`) and Remark 2 (`random.tex:207–220`):
+* Lemma 3 (`appendix.tex:120–156`) and Remark 2 (`random.tex:207–220`):
   `exists_avg_dist_sq_le_of_lt_of_mem_closure_convexHull`,
   `exists_mem_convexHull_norm_sub_sq_le`, `exists_baseApprox_sum_abs_le_of_convexComb`.
 
@@ -345,8 +342,10 @@ theorem integral_l2UnifNorm_sampleAvgFun_sub_le {Ω : Type*} [MeasurableSpace Ω
   have hK0 : 0 ≤ K := le_max_left 0 M
   have hH_meas : Measurable H := measurable_l2UnifNorm_sampleAvgFun_sub ν B hF_meas
   have hH_bd : ∀ ω, H ω ≤ 2 * K := fun ω ↦
-    l2UnifNorm_le_of_abs_le hB (by positivity) fun x hx ↦
-      abs_sampleAvgFun_sub_integral_le ν hR
+    l2UnifNorm_le_of_abs_le hB (by positivity)
+      (((measurable_sampleAvgFun_uncurry hF_meas).comp (measurable_const.prodMk measurable_id)).sub
+        hF_meas.stronglyMeasurable.integral_prod_left.measurable).aestronglyMeasurable
+      fun x hx ↦ abs_sampleAvgFun_sub_integral_le ν hR
         (fun ω' ↦ (hF_bd ω' x hx).trans (le_max_right 0 M)) ω
   have hH_int : Integrable H π :=
     (integrable_const (2 * K)).mono' hH_meas.aestronglyMeasurable

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2302.00145v6`
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Controllability of discrete-time linear systems on solvable Lie groups**
 (`arXiv:2302.00145v6`).
 
@@ -21,7 +23,7 @@ example of `arXiv:2302.00145v6` is formalized and proved faithfully under **stan
 compiled claims in `arXiv:2302.00145v6` are mathematically false as stated under the paper's
 hypotheses (`Proposition compactsubgroup`, its immediate `Corollary`, and `Example heisenberg`); for
 each, explicit public disproof theorems, standing-hypothesis non-vacuity witnesses, and verified
-sharp repairs are proved and recorded in `## Refuted Key Results` and `## Formalization Notes` below.
+sharp repairs are proved and recorded in `## Formalization Notes` below.
 
 Version `v6` (`2024-06-09`) revised Section 3.2 by adding explicit derivative hypotheses
 $-a h'(0) \neq g'(0)(d - 1)$ and $h'(0) \neq 0$ to `Proposition opennessofR` (`main.tex:956-957`),
@@ -35,18 +37,6 @@ sharply repaired below)—are formalized and proved under standard Lean axioms (
 `Classical.choice`, `Quot.sound`) via the verified repairs for `Proposition compactsubgroup`, while
 `AffineCounterexample.lean` proves sharpness of `Proposition opennessofR` against accessibility
 alone.
-
-## Refuted Key Results
-
-- Proposition 4 (`compactsubgroup`, `main.tex:241-255`, `arXiv:2302.00145v6`): disproved by `Papers.arxiv_2302_00145.proposition_compactsubgroup_false` (witnessed by `Papers.arxiv_2302_00145.torus_catMap_counterexample`); sharp compact repairs proved in `CompactRepairs.lean` and Section 4 proved via global Malcev coordinates in `NilpotentExp.lean` (all downstream claims proved).
-- Corollary 5 (`main.tex:259-261`, `arXiv:2302.00145v6`): disproved by `Papers.arxiv_2302_00145.corollary_compact_aut_eigenvalues_false`; sharp centerless repair proved in `Papers.arxiv_2302_00145.corollary_compact_aut_eigenvalues_of_center_eq_bot` (all downstream claims proved).
-- Example 35 (`heisenberg`, `main.tex:1087-1108`, `arXiv:2302.00145v6`): disproved by `Papers.arxiv_2302_00145.heisenbergExampleSystem_not_isOpen_reachable` and `Papers.arxiv_2302_00145.heisenbergExampleSystem_not_isControllable` (standing-hypothesis witness `Papers.arxiv_2302_00145.heisenbergExampleSystem_valid`); sharp repaired controllable system proved in `Papers.arxiv_2302_00145.heisenbergRepairedSystem_isControllable` (terminal example; all downstream claims proved).
-
-No downstream results are omitted (zero downstream claims depend irreversibly on refuted
-Proposition 4, Corollary 5, or Example 35): Section 4 invokes `Proposition compactsubgroup` only
-inside connected, simply connected nilpotent Lie groups where triviality of compact subgroups holds
-unconditionally via Malcev coordinates (`isCompact_subgroup_iff_eq_bot_of_nilpotent`), while
-Corollary 5 and Example 35 are terminal.
 
 ## Module Map
 
@@ -88,7 +78,11 @@ modules:
 Each item below records a mathematical discrepancy identified during formalization of
 `arXiv:2302.00145v6` (`main.tex`), backed by a compiling
 counterexample on genuine Lie-group carriers satisfying all standing hypotheses of the paper,
-together with verified sharp repairs.
+together with verified sharp repairs. No downstream results are omitted: Section 4 invokes
+`Proposition compactsubgroup` only inside connected, simply connected nilpotent Lie groups where
+triviality of compact subgroups holds unconditionally via Malcev coordinates
+(`isCompact_subgroup_iff_eq_bot_of_nilpotent`), while the `Corollary` (`main.tex:259–261`) and
+`Example heisenberg` (`main.tex:1087–1108`) are terminal.
 
 ### 1. Compact invariant Lie subgroups and eigenvalues of compact Lie group automorphisms
 **Compiled locations**: `Proposition compactsubgroup` (`main.tex:241–255`) and the immediately

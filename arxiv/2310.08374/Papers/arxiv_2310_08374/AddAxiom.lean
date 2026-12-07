@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import PaperLib.CategoryTheory.Logic.Doctrine
 # Adding an Axiom, Topologies, and Double-Negation Booleanization
 
 This module formalizes two doctrine constructions from Francesca Guffanti's *Rich doctrines and
-Henkin's Theorem* (`arXiv:2310.08374v1`) under standard Lean axioms:
+Henkin's Theorem* (`arXiv:2310.08374v2`) under standard Lean axioms:
 
 1. **Adding an axiom** (`addAxiom`, `addAxiomHom`, `addAxiomDesc`): given a primary doctrine `P`
    and a closed formula `φ ∈ P(⊤)`, the doctrine `P_φ` has fibers

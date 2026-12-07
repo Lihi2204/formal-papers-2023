@@ -1,5 +1,7 @@
 # A Lightweight Encryption Method for Privacy-Preserving in Process Mining
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Mohsen Kazemian and Markus Helfert, *"A lightweight Encryption Method For Privacy-Preserving in Process Mining"* (`arXiv:2304.03579v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace `Papers.arxiv_2304_03579`.
 
 ## Source & Attribution

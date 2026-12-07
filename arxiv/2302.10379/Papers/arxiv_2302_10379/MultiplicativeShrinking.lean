@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mumtaz Hussain, Junjie Shi, "An
-   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v1.
+   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module combines the one-dimensional simultaneous shrinking Hausdorff dimens
 bound from `MultiplicativeCover` to establish the two-sided Hausdorff dimension bounds for the
 multiplicative inhomogeneous exponentially shrinking Diophantine set
 $\mathcal{M}_d^{\boldsymbol{\theta}}(\tau)$ in Section 3 of *An exponentially shrinking problem* by
-Mumtaz Hussain and Junjie Shi (`arXiv:2302.10379v1`):
+Mumtaz Hussain and Junjie Shi (`arXiv:2302.10379v2`):
 
 1. **Consecutive logarithmic growth index-shift identity**: shifting the ratio index by one step
    identifies $\liminf_{j \to \infty} \frac{\log q_j}{\log q_{j-1}}$ with

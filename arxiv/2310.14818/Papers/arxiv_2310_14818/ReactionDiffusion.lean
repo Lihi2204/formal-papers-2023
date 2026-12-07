@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mike R Jeffrey, "Elementary catastrophes
    underlying bifurcations of vector fields and PDEs", arXiv:2310.14818,
-   https://arxiv.org/abs/2310.14818v1, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
+   https://arxiv.org/abs/2310.14818v2, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.MvPolynomial.Jacobian
 # Reaction-Diffusion Model, Steady States, and $\mathcal{B}$-Determinants
 
 This module formalizes the first half of Section `\label{sec:pde}` of Mike R. Jeffrey,
-*Elementary catastrophes underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v1`),
+*Elementary catastrophes underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v2`),
 under standard Lean axioms: `\label{pde00}`, the line 287 shift to `\label{pde2}`, `C^∞`
 regularity, zero-diffusion divergence-free curl dynamics and steady-state stability, polynomial
 Jacobian/`\mathcal{B}`/`\mathcal{G}`

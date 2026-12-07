@@ -43,8 +43,8 @@ system in Sections 2.3 and 3.1 of Malvina Vamvakari, *On $q$-Order Statistics*
     `Papers.arxiv_2311_12634.orderStatistic_last_le_iff`,
     `Papers.arxiv_2311_12634.measureReal_orderStatistic_zero_le`,
     `Papers.arxiv_2311_12634.orderStatistic_pair_le_iff`: unconditional event-partition
-    identities for `TauCeti.orderStatistic` corresponding to `\label{qdistrib}`, and
-    `\label{qdistribjointkr}`.
+    identities for `TauCeti.orderStatistic` corresponding to Lemma 3.2 and
+    Lemma 3.7.
   - `Papers.arxiv_2311_12634.orderStatistic_pair_le_eq_max_sub`,
     `Papers.arxiv_2311_12634.orderStatistic_qOrderedClosed_chamber_eq_biUnion`,
     `Papers.arxiv_2311_12634.orderStatistic_qOrdered_chamber_eq_biUnion`: exact event identities
@@ -55,15 +55,15 @@ system in Sections 2.3 and 3.1 of Malvina Vamvakari, *On $q$-Order Statistics*
     `Papers.arxiv_2311_12634.orderStatisticJointQDensity`,
     `Papers.arxiv_2311_12634.IsMultivariateQContinuousOn.orderStatisticVector_density_eq`,
     `orderStatisticVector_isMultivariateQContinuousOn` on `IsMultivariateQContinuousOn`,
-    and `Papers.arxiv_2311_12634.uniformPermOrderWitness`: Proposition `\label{jointdensityorder}`
+    and `Papers.arxiv_2311_12634.uniformPermOrderWitness`: Proposition 3.10
     and its explicit uniform-permutation joint $q$-density witness.
 * **Errata counterexamples for Section 3.1**:
   - `Papers.arxiv_2311_12634.qdistrib_dependence_inconsistent`: proof that the dependence
-    relations `\label{qdep1}` and `\label{qdep2}` are inconsistent via the law of total probability
+    relations Eqs. (31) and (32) are inconsistent via the law of total probability
     whenever `P(Y₀ ≤ y) > 0` and `P(Y₁ ≤ y) ≠ P(Y₁ ≤ q * y)`.
   - `Papers.arxiv_2311_12634.qorder_uniform_marginals_impossible`: proof that no probability
-    measure admits non-ordered $q$-uniform marginals on `[0, q^i t]` satisfying `\label{qdep1}`
-    and `\label{qdep2}` when `ν ≥ 2`.
+    measure admits non-ordered $q$-uniform marginals on `[0, q^i t]` satisfying Eqs. (31)
+    and (32) when `ν ≥ 2`.
 
 ## Source correspondence
 
@@ -78,19 +78,19 @@ From `Vamvakari.tex` (Sections 2.3 and 3.1, lines 253--308,
   `Papers.arxiv_2311_12634.multivariateBlockMarginalQDensity`,
   `Papers.arxiv_2311_12634.multivariateBlockCondQDensity`, and
   `IsMultivariateQContinuousOn.multivariateBlockCondQDensity_eq_cond_prob`.
-* Definition `\label{qorderstat}`,
-  `\label{qdep1}`--`\label{qdep3}` (lines 415--464):
+* Definition 3.1,
+  Eqs. (31)--(33) (lines 415--464):
   `Papers.arxiv_2311_12634.qorderedSet`, `Papers.arxiv_2311_12634.qorderedClosedSet`,
   `Papers.arxiv_2311_12634.qdistrib_dependence_inconsistent`,
   `Papers.arxiv_2311_12634.qorder_uniform_marginals_impossible`.
-* Lemmas `\label{qdistrib}` (lines 467--546), `\label{qdistrib2}` (lines 689--727),
-  `\label{qdistribjointkr}` (lines 776--848):
+* Lemma 3.2 (lines 467--546), Lemma 3.5 (lines 689--727),
+  Lemma 3.7 (lines 776--848):
   `Papers.arxiv_2311_12634.orderStatistic_le_iff_exists_finset`,
   `Papers.arxiv_2311_12634.orderStatistic_last_le_iff`,
   `Papers.arxiv_2311_12634.measureReal_orderStatistic_zero_le`,
   `Papers.arxiv_2311_12634.orderStatistic_pair_le_iff`,
   `Papers.arxiv_2311_12634.orderStatistic_pair_le_eq_max_sub`.
-* Proposition `\label{jointdensityorder}`, `\label{multjointorder}` (lines 958--984):
+* Proposition 3.10, Eq. (69) (lines 958--984):
   `Papers.arxiv_2311_12634.orderStatisticVector`,
   `Papers.arxiv_2311_12634.orderStatisticJointQDensity`,
   `Papers.arxiv_2311_12634.IsMultivariateQContinuousOn.orderStatisticVector_density_eq`,
@@ -104,27 +104,27 @@ From `Vamvakari.tex` (Sections 2.3 and 3.1, lines 253--308,
   $f(x_1, \ldots, x_k)$; formalized with the joint $k$-variate density numerator.
 * Lines 431--464:
   1. Line 432 defines nested intervals $R_{Y_i} := [0, q^{i-1} \beta] = \bigcup_{j=i}^\nu R_j$,
-     and Lemma `\label{qdistrib}` assumes each $Y_i$ has $q$-distribution function $F_{Y_i}$ on
-     $R_{Y_i}$ of the same functional form satisfying `\label{qdep1}`, and
-     `\label{qdep3}`. For $\nu \ge 2$, `\label{qdep1}` and `\label{qdep2}` are mutually
+     and Lemma 3.2 assumes each $Y_i$ has $q$-distribution function $F_{Y_i}$ on
+     $R_{Y_i}$ of the same functional form satisfying Eqs. (31), (32), and
+     (33). For $\nu \ge 2$, Eqs. (31) and (32) are mutually
      inconsistent by the law of total probability whenever $P(Y_{i_1} \le y) > 0$ and
      $P(Y_{i_2} \le y) \ne P(Y_{i_2} \le qy)$
      (`Papers.arxiv_2311_12634.qdistrib_dependence_inconsistent`), which in particular rules out
      $q$-uniform marginals $Y_i \sim U_q(0, q^{i-1}t)$ at $y = qt$
-     (`Papers.arxiv_2311_12634.qorder_uniform_marginals_impossible`). Moreover, `\label{qdep3}`
+     (`Papers.arxiv_2311_12634.qorder_uniform_marginals_impossible`). Moreover, Eq. (33)
      (line 463) writes an undefined subscript $Y_{i_m, q}$ and exponent $q^{i_m - (m - r)} y$
      (whereas line 637 writes $q^{i_m - (m - r - 1)} y$).
   2. Line 978 omits the conditioning variables $Y_{i_2}, \dots, Y_{i_{\nu-1}}$ in the final
      conditional factor (`Y_{i_1} \le y_{(1)} | ...` prints `y_{(\nu)}`).
 * Lines 467--848: because the
-  assumed dependence axioms-- are mutually inconsistent for
-  $\nu \ge 2$, the product formulas `\label{max}`, and `\label{jointkr}` are vacuously true
-  under--. We formalize the genuine unconditional event-partition
+  assumed dependence axioms (Eqs. (31)--(33)) are mutually inconsistent for
+  $\nu \ge 2$, the product formulas in Lemmas 3.2, 3.5, and 3.7 are vacuously true
+  under Eqs. (31)--(33). We formalize the genuine unconditional event-partition
   identities on `TauCeti.orderStatistic` in full generality alongside the explicit inconsistency
   proofs.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_12634
 
@@ -255,7 +255,7 @@ theorem IsMultivariateQContinuousOn.lintegral_eq_one {q β : ℝ} {k : ℕ} {Ω 
   rw [ENNReal.ofReal_mul hnn]
 
 /-- Multivariate cumulative distribution probability at a grid tuple `fun i ↦ β * q ^ (m i)`
-(`Vamvakari.tex` Eq. `\label{inteq}`):
+(`Vamvakari.tex` Eq. (18)):
 `P.real {ω | ∀ i, X i ω ≤ β * q ^ (m i)} =`
 `∑' n, ∏ i, ((1 - q) * (β * q ^ (m i)) * q ^ (n i)) * f (fun i ↦ (β * q ^ (m i)) * q ^ (n i))`. -/
 theorem IsMultivariateQContinuousOn.measureReal_pi_Iic_grid {q β : ℝ} {k : ℕ} {Ω : Type*}
@@ -345,7 +345,7 @@ theorem IsMultivariateQContinuousOn.measureReal_pi_Iic_grid {q β : ℝ} {k : �
     ← ENNReal.ofReal_tsum_of_nonneg hnn hsumm, ENNReal.toReal_ofReal (tsum_nonneg hnn)]
 
 /-- Probability of a finite multivariate half-open grid box
-`∏ i, (β * q ^ (m₁ i), β * q ^ (m₂ i)]` for `m₂ ≤ m₁` (`Vamvakari.tex` Eq. `\label{multdef}`). -/
+`∏ i, (β * q ^ (m₁ i), β * q ^ (m₂ i)]` for `m₂ ≤ m₁` (`Vamvakari.tex` Eq. (17)). -/
 theorem IsMultivariateQContinuousOn.measureReal_pi_Ioc_grid {q β : ℝ} {k : ℕ} {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} {X : Fin k → Ω → ℝ}
     {f : (Fin k → ℝ) → ℝ} (h : IsMultivariateQContinuousOn q β P X f)
@@ -391,6 +391,7 @@ theorem IsMultivariateQContinuousOn.measureReal_pi_Ioc_grid {q β : ℝ} {k : �
 /-- Block marginal $q$-density of a multivariate $q$-density `f` on the trailing `(k - r)`
 coordinates indexed by `e : Fin k ≃ Fin r ⊕ Fin m`: sums over the leading `Fin r` Fermat grid
 points (`Vamvakari.tex` line 275). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def multivariateBlockMarginalQDensity (q β : ℝ) {k r m : ℕ}
     (e : Fin k ≃ Fin r ⊕ Fin m) (f : (Fin k → ℝ) → ℝ) (y : Fin m → ℝ) : ℝ :=
   ∑' n : Fin r → ℕ,
@@ -407,8 +408,9 @@ theorem multivariateBlockMarginalQDensity_def (q β : ℝ) {k r m : ℕ}
   rfl
 
 /-- Conditional $q$-density of the first block `x : Fin r → ℝ` given the second block
-`y : Fin m → ℝ` (`Vamvakari.tex` Eq. `\label{multdependqdens}`, repaired with the full $k$-variate
+`y : Fin m → ℝ` (`Vamvakari.tex` Eq. (21), repaired with the full $k$-variate
 joint density in the numerator): `f(x, y) / g(y)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def multivariateBlockCondQDensity {k r m : ℕ} (e : Fin k ≃ Fin r ⊕ Fin m)
     (f : (Fin k → ℝ) → ℝ) (g : (Fin m → ℝ) → ℝ) (x : Fin r → ℝ) (y : Fin m → ℝ) : ℝ :=
   f (fun j ↦ Sum.elim x y (e j)) / g y
@@ -573,7 +575,7 @@ private lemma block_split_measureReal_grid {q β : ℝ} {k r m : ℕ} {Ω : Type
   rw [hpre, ← map_measureReal_apply_of_aemeasurable h.1 hS_meas, measureReal_def, hsum_enn,
     htsum_eq, ← ENNReal.ofReal_mul hnn_m, ENNReal.toReal_ofReal (mul_nonneg hnn_m hg_nn)]
 
-/-- Block conditional $q$-density ratio identity (`Vamvakari.tex` Eq. `\label{multdependqdens}`):
+/-- Block conditional $q$-density ratio identity (`Vamvakari.tex` Eq. (21)):
 at grid blocks `x i = β * q ^ (n₁ i)` and `y j = β * q ^ (n₂ j)` with positive marginal
 $q$-density `g y ≠ 0`, `multivariateBlockCondQDensity e f g x y` equals the conditional shell
 probability divided by `∏ i, (1 - q) * x i`, as well as the ratio of joint and marginal
@@ -678,7 +680,7 @@ section OrderStatisticEvents
 
 /-- The $k$-th order statistic `TauCeti.orderStatistic` satisfies `X_{(k)} ≤ y` iff there is a
 subset `S` of `Fin ν` of cardinality at least `k + 1` on which `X i ≤ y` and on whose complement
-`y < X i` (`Vamvakari.tex` Eq. `\label{general1}`). -/
+`y < X i` (`Vamvakari.tex` Eq. (40)). -/
 theorem orderStatistic_le_iff_exists_finset {ν : ℕ} (k : Fin ν) (x : Fin ν → ℝ) (y : ℝ) :
     TauCeti.orderStatistic k x ≤ y ↔
       ∃ S : Finset (Fin ν), (k : ℕ) + 1 ≤ S.card ∧ (∀ i ∈ S, x i ≤ y) ∧ ∀ i ∈ Sᶜ, y < x i := by
@@ -700,7 +702,7 @@ theorem orderStatistic_le_iff_exists_finset {ν : ℕ} (k : Fin ν) (x : Fin ν 
     rwa [heq]
 
 /-- Event-partition decomposition for `P(X_{(k)} ≤ y)` over subsets of size at least `k + 1`
-(0-based index `k : Fin ν`, corresponding to `(k + 1)`-st order statistic in `\label{general1}`). -/
+(0-based index `k : Fin ν`, corresponding to `(k + 1)`-st order statistic in Eq. (40)). -/
 theorem measureReal_orderStatistic_le {ν : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] {Y : Fin ν → Ω → ℝ} (hY : ∀ i : Fin ν, Measurable (Y i))
     (k : Fin ν) (y : ℝ) :
@@ -843,9 +845,9 @@ theorem orderStatistic_pair_le_eq_max_sub {ν : ℕ} {Ω : Type*} [MeasurableSpa
       exact hnot fun i ↦ ⟨hall i, hmax i⟩
   rw [hdiff, measureReal_sdiff hsub hB_meas]
 
-/-- The strictly $q$-ordered chamber in `(0, β)^ν` (`\label{qordered}`, line 966):
+/-- The strictly $q$-ordered chamber in `(0, β)^ν` (Eq. (27)):
 `0 < y 0 < q * y 1 < y 1 < ... < q * y (ν - 1) < y (ν - 1) < β`. -/
-def qorderedSet (q β : ℝ) (ν : ℕ) : Set (Fin ν → ℝ) :=
+@[expose, nolint defsWithUnderscore] def qorderedSet (q β : ℝ) (ν : ℕ) : Set (Fin ν → ℝ) :=
   {y : Fin ν → ℝ | (∀ i : Fin ν, 0 < y i ∧ y i < β) ∧
     ∀ (i : Fin ν) (hi : i.1 + 1 < ν), y i < q * y ⟨i.1 + 1, hi⟩}
 
@@ -855,11 +857,11 @@ theorem qorderedSet_def (q β : ℝ) (ν : ℕ) :
       {y : Fin ν → ℝ | (∀ i : Fin ν, 0 < y i ∧ y i < β) ∧
         ∀ (i : Fin ν) (hi : i.1 + 1 < ν), y i < q * y ⟨i.1 + 1, hi⟩} := rfl
 
-/-- The grid-closed $q$-ordered chamber in `(0, β]^ν` (`\label{qordered}`, line 420):
+/-- The grid-closed $q$-ordered chamber in `(0, β]^ν` (Eq. (27)):
 `0 < y 0 ≤ q * y 1 < y 1 ≤ ... ≤ q * y (ν - 1) < y (ν - 1) ≤ β`, which includes the actual
 grid tuples `(β * q ^ (n i))` with `StrictAnti n` even when `n (ν - 1) = 0` or `n` has
 consecutive indices `n i = n (i + 1) + 1`. -/
-def qorderedClosedSet (q β : ℝ) (ν : ℕ) : Set (Fin ν → ℝ) :=
+@[expose, nolint defsWithUnderscore] def qorderedClosedSet (q β : ℝ) (ν : ℕ) : Set (Fin ν → ℝ) :=
   {y : Fin ν → ℝ | (∀ i : Fin ν, 0 < y i ∧ y i ≤ β) ∧
     ∀ (i : Fin ν) (hi : i.1 + 1 < ν), y i ≤ q * y ⟨i.1 + 1, hi⟩}
 
@@ -1028,12 +1030,13 @@ theorem qOrdered_chamber_pairwise_disjoint {q β : ℝ} (hq0 : 0 < q) (hq1 : q <
 
 end OrderStatisticEvents
 
-/-! ### Proposition `\label{jointdensityorder}`: joint $q$-density of $q$-ordered statistics -/
+/-! ### Proposition 3.10: joint $q$-density of $q$-ordered statistics -/
 
 section JointDensityOrder
 
 /-- The ordered vector of $q$-order statistics `(Y_{(0)}, ..., Y_{(ν-1)})` defined directly
 via `TauCeti.orderStatistic`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def orderStatisticVector {ν : ℕ} {Ω : Type*} (Y : Fin ν → Ω → ℝ) :
     Fin ν → Ω → ℝ :=
   fun k ω ↦ TauCeti.orderStatistic k (fun i ↦ Y i ω)
@@ -1042,11 +1045,12 @@ noncomputable def orderStatisticVector {ν : ℕ} {Ω : Type*} (Y : Fin ν → �
 theorem orderStatisticVector_def {ν : ℕ} {Ω : Type*} (Y : Fin ν → Ω → ℝ) (k : Fin ν) (ω : Ω) :
     orderStatisticVector Y k ω = TauCeti.orderStatistic k (fun i ↦ Y i ω) := rfl
 
-/-- Proposition `\label{jointdensityorder}`: joint $q$-density of the $q$-ordered vector
+/-- Proposition 3.10: joint $q$-density of the $q$-ordered vector
 `orderStatisticVector Y` on the $q$-ordered chamber `qorderedClosedSet q β ν`, summing
 `f ∘ (y ∘ σ⁻¹)` over all permutations `σ : Equiv.Perm (Fin ν)` (which agrees with the chain-rule
 factorization `f_{Y_{i_ν}}(y_{(ν)}) ∏_{j} f_{Y_{i_j}|...}(y_{(j)}|...)` wherever all marginal
 densities are positive). Outside `qorderedClosedSet q β ν`, it evaluates to `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orderStatisticJointQDensity (q β : ℝ) {ν : ℕ} (f : (Fin ν → ℝ) → ℝ)
     (y : Fin ν → ℝ) : ℝ := by
   classical
@@ -1332,7 +1336,7 @@ theorem IsMultivariateQContinuousOn.orderStatisticVector_isMultivariateQContinuo
     measure_iUnion hdisjU fun _ ↦ MeasurableSet.singleton _]
   exact tsum_congr fun n ↦ hsing n.1
 
-/-- Non-vacuity and intended-domain joint witness for Proposition `\label{jointdensityorder}`:
+/-- Non-vacuity and intended-domain joint witness for Proposition 3.10:
 an explicit uniform permutation mixture on $q$-ordered grid points yields a density whose
 `orderStatisticJointQDensity` equals $\beta^{-\nu}$ throughout `qorderedClosedSet q β ν`. -/
 theorem uniformPermOrderWitness {q β : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hβ : 0 < β) (ν : ℕ) :
@@ -1395,9 +1399,9 @@ end JointDensityOrder
 
 section ErrataCounterexamples
 
-/-- Erratum witness for `\label{sets}`, `\label{qdep3}`:
+/-- Erratum witness for Eqs. (28)--(30) and Eq. (33):
 under any probability measure `P` and `AEMeasurable` variables `Y₀, Y₁ : Ω → ℝ`, the conditioning
-relations `\label{qdep1}` (`P(Y₁ ≤ y ∧ Y₀ ≤ y) = P(Y₀ ≤ y) * P(Y₁ ≤ q * y)`) and `\label{qdep2}`
+relations Eq. (31) (`P(Y₁ ≤ y ∧ Y₀ ≤ y) = P(Y₀ ≤ y) * P(Y₁ ≤ q * y)`) and Eq. (32)
 (`P(Y₁ ≤ y ∧ y < Y₀) = P(y < Y₀) * P(Y₁ ≤ y)`) force
 `P(Y₀ ≤ y) * (P(Y₁ ≤ y) - P(Y₁ ≤ q * y)) = 0` by the law of total probability. -/
 theorem qdistrib_dependence_inconsistent {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -1440,7 +1444,7 @@ theorem qdistrib_dependence_inconsistent {Ω : Type*} [MeasurableSpace Ω] (P : 
 
 /-- Corollary of `qdistrib_dependence_inconsistent`: if `Y₀, Y₁` have non-degenerate $q$-uniform
 marginals `qUniformMeasure q t` and `qUniformMeasure q (q * t)` (with `0 < q < 1`, `0 < t`),
-they cannot simultaneously satisfy and at `y = q * t`. -/
+they cannot simultaneously satisfy Eqs. (31) and (32) at `y = q * t`. -/
 theorem qorder_uniform_marginals_impossible {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] {q t : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (ht : 0 < t)
     {Y₀ Y₁ : Ω → ℝ} (h₀ : HasLaw Y₀ (qUniformMeasure q t) P)

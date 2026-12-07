@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kananart Kuwaranancharoen, Shreyas
-   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v1),
+   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v2),
    https://arxiv.org/abs/2305.13134, DOI: https://doi.org/10.1080/02331934.2024.2402923.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ invariance of strong convexity, quadratic-function gradient and strong convexity
 the Section 3.3 affine-isometry reduction to canonical minimizer coordinates
 $x_1^* = (-r, \mathbf{0})$ and $x_2^* = (r, \mathbf{0})$, and the angle, distance, symmetry,
 and continuity toolbox used across the outer, inner, boundary, and correspondence analyses
-of `arXiv:2305.13134v1`.
+of `arXiv:2305.13134v2`.
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano,
    "Instantaneous Frequency Estimation in Unbalanced Systems Using Affine Differential Geometry",
-   arXiv:2310.12299 (v1), https://arxiv.org/abs/2310.12299.
+   arXiv:2310.12299 (v2), https://arxiv.org/abs/2310.12299.
    Copyright (c) 2023 Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano.
    Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/;
    legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -19,7 +19,7 @@ public import Papers.arxiv_2310_12299.CaseStudies
 
 This module formalizes the theoretical derivation of the affine instantaneous frequency estimator
 for three-phase unbalanced ac voltages (`\label{sec.theory}`, and
-`\label{sub:vt}`) from Alshawabkeh, Tzounas, Molina-García, and Milano (`arXiv:2310.12299v1`).
+`\label{sub:vt}`) from Alshawabkeh, Tzounas, Molina-García, and Milano (`arXiv:2310.12299v2`).
 Single-phase derivative-quadrature lifts (`\label{sub:single}`–`\label{eq:single:ex}`) live in
 `SinglePhaseEstimation`.
 
@@ -82,7 +82,7 @@ Single-phase derivative-quadrature lifts (`\label{sub:single}`–`\label{eq:sing
 
 ## Source correspondence
 
-- `freqaffine.tex` (`arXiv:2310.12299v1`):
+- `freqaffine.tex` (`arXiv:2310.12299v2`):
   - `\label{sec.theory}`, `\label{eq:flux}`:
     `affineWronskian_of_deriv_eq`,
     `signedAffineSpeed_of_deriv_eq`,

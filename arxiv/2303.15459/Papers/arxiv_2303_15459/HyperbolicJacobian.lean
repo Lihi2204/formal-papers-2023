@@ -33,9 +33,10 @@ without pulling in domain convexity or PDE machinery (under standard Lean axioms
   `Papers.arxiv_2303_15459.jacobianMatrix2_def`,
   `Papers.arxiv_2303_15459.jacobianMatrix2_apply`,
   `Papers.arxiv_2303_15459.jacobianMatrix2_apply_of_differentiableAt`,
-  `Papers.arxiv_2303_15459.jacobianMatrix2_eq_toMatrix_fderiv`, and
+* `Papers.arxiv_2303_15459.jacobianMatrix2_eq_toMatrix_fderiv`, and
   `Papers.arxiv_2303_15459.det_jacobianMatrix2`: `2 × 2` Jacobian matrix of `m : ℝ² → ℝ²`,
-  basis-matrix identification with `fderiv ℝ m x`, and unconditional determinant equality.
+  basis-matrix identification with `fderiv ℝ m x`, and determinant equality at differentiable
+  points.
 * `Papers.arxiv_2303_15459.frobenius_norm_sq_eq_sum`,
   `Papers.arxiv_2303_15459.frobenius_norm_sq_eq_trace_mul_transpose`, and
   `Papers.arxiv_2303_15459.frobenius_norm_sq_fin2`: Frobenius norm squared via entrywise
@@ -111,26 +112,13 @@ theorem jacobianMatrix2_eq_toMatrix_fderiv
   rw [jacobianMatrix2_apply_of_differentiableAt hm]
   simp [LinearMap.toMatrix_apply, EuclideanSpace.basisFun_apply]
 
-/-- Unconditionally, the determinant of `jacobianMatrix2 m x` equals `(fderiv ℝ m x).det`. -/
+/-- At a differentiable point `x`, the determinant of `jacobianMatrix2 m x` equals
+`(fderiv ℝ m x).det`. -/
 theorem det_jacobianMatrix2
-    (m : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
-    (x : EuclideanSpace ℝ (Fin 2)) :
+    {m : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    {x : EuclideanSpace ℝ (Fin 2)} (hm : DifferentiableAt ℝ m x) :
     (jacobianMatrix2 m x).det = (fderiv ℝ m x).det := by
-  by_cases hm : DifferentiableAt ℝ m x
-  · rw [jacobianMatrix2_eq_toMatrix_fderiv hm, LinearMap.det_toMatrix]
-  · have hfd : fderiv ℝ m x = 0 := fderiv_zero_of_not_differentiableAt hm
-    have hnot_all : ¬ ∀ i : Fin 2, DifferentiableAt ℝ (fun y ↦ m y i) x := by
-      intro hall
-      have hpi : DifferentiableAt ℝ (fun y i ↦ m y i) x := differentiableAt_pi.mpr hall
-      exact hm ((EuclideanSpace.equiv (Fin 2) ℝ).symm.differentiableAt.comp x hpi)
-    push Not at hnot_all
-    obtain ⟨i₀, hi₀⟩ := hnot_all
-    have hrow : jacobianMatrix2 m x i₀ = 0 := by
-      ext j
-      rw [jacobianMatrix2_apply, fderiv_zero_of_not_differentiableAt hi₀]
-      rfl
-    rw [Matrix.det_eq_zero_of_row_eq_zero i₀ (fun j ↦ congrFun hrow j), hfd]
-    simp [ContinuousLinearMap.det, LinearMap.det_zero]
+  rw [jacobianMatrix2_eq_toMatrix_fderiv hm, LinearMap.det_toMatrix]
 
 end Jacobian
 

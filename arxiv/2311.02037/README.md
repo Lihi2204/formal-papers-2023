@@ -1,6 +1,8 @@
-# Formalization of `arXiv:2311.02037v1`
+# Formalization of `arXiv:2311.02037v2`
 
-Lean 4 formalization of *An Efficient Framework for Global Non-Convex Polynomial Optimization with Algebraic Constraints* (`arXiv:2311.02037v1`, November 2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *An Efficient Framework for Global Non-Convex Polynomial Optimization with Algebraic Constraints* (`arXiv:2311.02037v2`, November 2023).
 
 ## Formalization Notes
 
@@ -19,14 +21,14 @@ Lean 4 formalization of *An Efficient Framework for Global Non-Convex Polynomial
 - **Title**: *An Efficient Framework for Global Non-Convex Polynomial Optimization with Algebraic Constraints*
 - **Author(s)**: Mitchell Tong Harris, Pierre-David Letourneau, Dalton Jones, M. Harper Langston
 - **Copyright**: Copyright © 2023 Mitchell Tong Harris, Pierre-David Letourneau, Dalton Jones, M. Harper Langston (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.02037 (`arXiv:2311.02037v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2311.02037 (`arXiv:2311.02037v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
-All mathematical results in Sections 2, 3.1, 4 (analytical problem setups, local-minima classifications, and exact global minima), and Appendix A of `arXiv:2311.02037v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. Reusable compact-interval truncated moment realization results are contributed in `PaperLib.Optimization.SumOfSquares.IntervalMoment`, and all paper-specific definitions and theorems live inside `namespace Papers.arxiv_2311_02037`. Empirical numerical solver experiments (`Julia` / `Ipopt` wall-clock timings and empirical solve percentages in Tables 2–3 and Figures 2–3, 5–6) are empirical benchmarks outside formal proof scope.
+All mathematical results in Sections 2, 3.1, 4 (analytical problem setups, local-minima classifications, and exact global minima), and Appendix A of `arXiv:2311.02037v2` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. Reusable compact-interval truncated moment realization results are contributed in `PaperLib.Optimization.SumOfSquares.IntervalMoment`, and all paper-specific definitions and theorems live inside `namespace Papers.arxiv_2311_02037`. Empirical numerical solver experiments (`Julia` / `Ipopt` wall-clock timings and empirical solve percentages in Tables 2–3 and Figures 2–3, 5–6) are empirical benchmarks outside formal proof scope.
 
 ## Module Structure & Paper Correspondence
 

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2310_04471.Defs
+public import PaperLib.Optimization.Combinatorial.ColoredBinPacking
+
+import Papers.arxiv_2310_04471.Defs
 
 import Mathlib.Tactic.Linarith
 
@@ -23,7 +25,7 @@ import Mathlib.Tactic.Linarith
 # Auxiliary Algorithm (`alg:MoveItem`) for Linear-Time Destination Bin Search
 
 Formalization of Section 4 (Algorithm 1, `alg:MoveItem`) of da Silva, Borges, and Schouery,
-*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v1`),
+*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v2`),
 verified under standard Lean axioms:
 
 1. **Relaxed two-pointer pass (`auxMoveRelaxed`)**: advances a single monotone 1-based pointer
@@ -40,7 +42,8 @@ verified under standard Lean axioms:
    (`auxMoveFix_corrCount_le_three`), exact largest valid 1-based bin optimality
    (`auxMoveOne_correct`, `auxMoveAlg_correct`), pattern preservation upon item insertion
    (`auxMoveOne_isPattern_insert`, `auxMoveOne_isPattern_insert_of_disjoint`), and combined
-   linear time complexity `≤ 4 * items.length + 2 * bins.length` (`auxMoveAlg_steps_le`).
+   two-sided linear time complexity `items.length + bins.length ≤ totalSteps ≤ 4 * items.length +`
+   `2 * bins.length` (`auxMoveAlg_steps_ge`, `auxMoveAlg_steps_le`, `auxMoveAlg_steps_theta`).
 
 ## Main declarations
 
@@ -49,13 +52,15 @@ verified under standard Lean axioms:
   `Papers.arxiv_2310_04471.auxMoveRelaxedSteps`,
   `Papers.arxiv_2310_04471.auxMoveRelaxed_mono`,
   `Papers.arxiv_2310_04471.auxMoveRelaxed_spec`,
-  `Papers.arxiv_2310_04471.auxMoveRelaxed_steps_le`.
+  `Papers.arxiv_2310_04471.auxMoveRelaxed_steps_le`,
+  `Papers.arxiv_2310_04471.auxMoveRelaxed_steps_ge`.
 - `Papers.arxiv_2310_04471.auxMovePrev`,
   `Papers.arxiv_2310_04471.auxMovePrevSteps`,
   `Papers.arxiv_2310_04471.auxMovePrev_lt`,
   `Papers.arxiv_2310_04471.auxMovePrev_tight_ne`,
   `Papers.arxiv_2310_04471.auxMovePrev_skip_tight`,
-  `Papers.arxiv_2310_04471.auxMovePrev_steps_le`.
+  `Papers.arxiv_2310_04471.auxMovePrev_steps_le`,
+  `Papers.arxiv_2310_04471.auxMovePrevSteps_eq`.
 - `Papers.arxiv_2310_04471.AuxFixResult`,
   `Papers.arxiv_2310_04471.auxMoveFixRound`,
   `Papers.arxiv_2310_04471.auxMoveFix`,
@@ -67,11 +72,13 @@ verified under standard Lean axioms:
   `Papers.arxiv_2310_04471.auxMoveOne_correct`,
   `Papers.arxiv_2310_04471.auxMoveOne_isPattern_insert`,
   `Papers.arxiv_2310_04471.auxMoveAlg_correct`,
-  `Papers.arxiv_2310_04471.auxMoveAlg_steps_le`.
+  `Papers.arxiv_2310_04471.auxMoveAlg_steps_le`,
+  `Papers.arxiv_2310_04471.auxMoveAlg_steps_ge`,
+  `Papers.arxiv_2310_04471.auxMoveAlg_steps_theta`.
 
 ## Source correspondence
 
-- `sn-article.tex:124-185` (Section 4, Algorithm 1 `\label{alg:MoveItem}`):
+- `sn-article.tex:124-185` (Section 4, Algorithm 1 `alg:MoveItem`):
   `auxMoveRelaxed`, `auxMovePrev`, `auxMoveFix`, `auxMoveOne`, `auxMoveAlg`,
   `auxMoveAlgMoves`, and all correctness and complexity theorems.
 
@@ -414,6 +421,21 @@ theorem auxMoveRelaxed_steps_le (inst : CBPPInstance ι κ) (items : List ι)
     auxMoveRelaxedSteps inst items bins ≤ items.length + bins.length := by
   exact auxMoveRelaxedAux_steps_le inst bins 0 items (Nat.zero_le _)
 
+private lemma auxMoveRelaxedAux_steps_ge (inst : CBPPInstance ι κ) (bins : List (Finset ι)) :
+    ∀ (last : ℕ) (items : List ι), items.length ≤ (auxMoveRelaxedAux inst bins last items).2
+  | _, [] => by simp [auxMoveRelaxedAux]
+  | last, i :: rest => by
+    simp only [auxMoveRelaxedAux, List.length_cons]
+    have ih := auxMoveRelaxedAux_steps_ge inst bins (advancePtr inst bins i last) rest
+    omega
+
+/-- Matching linear lower bound for the relaxed two-pointer pass:
+`items.length ≤ auxMoveRelaxedSteps inst items bins`. -/
+theorem auxMoveRelaxed_steps_ge (inst : CBPPInstance ι κ) (items : List ι)
+    (bins : List (Finset ι)) :
+    items.length ≤ auxMoveRelaxedSteps inst items bins :=
+  auxMoveRelaxedAux_steps_ge inst bins 0 items
+
 end Phase1Relaxed
 
 section Phase2Prev
@@ -470,6 +492,11 @@ theorem auxMovePrev_steps_le (inst : CBPPInstance ι κ) (bins : List (Finset ι
     auxMovePrevSteps inst bins ≤ bins.length := by
   change (auxMovePrevAux inst bins bins.length).2 ≤ bins.length
   rw [auxMovePrevAux_steps]
+
+/-- Exact step count for computing `auxMovePrev`: `auxMovePrevSteps inst bins = bins.length`. -/
+theorem auxMovePrevSteps_eq (inst : CBPPInstance ι κ) (bins : List (Finset ι)) :
+    auxMovePrevSteps inst bins = bins.length :=
+  auxMovePrevAux_steps inst bins bins.length
 
 private lemma auxMovePrevAux_prefix (inst : CBPPInstance ι κ) (bins : List (Finset ι)) :
     ∀ (m n : ℕ) (hmn : m ≤ n),
@@ -1343,6 +1370,26 @@ theorem auxMoveAlg_steps_le (inst : CBPPInstance ι κ) (items : List ι)
         (auxMoveRelaxed inst items bins)).2 ≤
       4 * items.length + 2 * bins.length
   omega
+
+/-- Matching linear lower bound for the three-phase Auxiliary Algorithm:
+`items.length + bins.length ≤ totalSteps`. -/
+theorem auxMoveAlg_steps_ge (inst : CBPPInstance ι κ) (items : List ι)
+    (bins : List (Finset ι)) (exclBin : ι → ℕ) :
+    items.length + bins.length ≤ (auxMoveAlg inst items bins exclBin).totalSteps := by
+  rw [AuxAlgResult.totalSteps_apply]
+  have h1 := auxMoveRelaxed_steps_ge inst items bins
+  have h2 := auxMovePrevSteps_eq inst bins
+  change items.length + bins.length ≤
+    auxMoveRelaxedSteps inst items bins + auxMovePrevSteps inst bins + _
+  omega
+
+/-- Combined two-sided `Θ(|I| + |B|)` step bound for the Auxiliary Algorithm
+(`sn-article.tex:128, 184`). -/
+theorem auxMoveAlg_steps_theta (inst : CBPPInstance ι κ) (items : List ι)
+    (bins : List (Finset ι)) (exclBin : ι → ℕ) :
+    items.length + bins.length ≤ (auxMoveAlg inst items bins exclBin).totalSteps ∧
+      (auxMoveAlg inst items bins exclBin).totalSteps ≤ 4 * items.length + 2 * bins.length :=
+  ⟨auxMoveAlg_steps_ge inst items bins exclBin, auxMoveAlg_steps_le inst items bins exclBin⟩
 
 /-- Nonzero move pairs `(i, r)` (`1 ≤ r ≤ bins.length`) produced by `auxMoveAlg`. -/
 noncomputable def auxMoveAlgMoves (inst : CBPPInstance ι κ) (items : List ι)

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Shirandami, "Dense forests
-   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v1),
+   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v2),
    https://arxiv.org/abs/2303.14719, DOI: https://doi.org/10.1007/s00209-023-03331-5. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ Complete, `sorry`-free Lean 4 formalization under standard Lean axioms of the un
 subgroup `T(x) ∈ GL_{d+1}(ℝ)`, rotated unions `⋃ j, Y_j F`, the compiling Erratum 4
 counterexamples to literal right-sheared grid unions, and the unified unipotent projective-distance
 measure bound on compact cubes from Victor Shirandami, *Dense Forests Constructed from Grids*
-(`arXiv:2303.14719v1`, `main.tex`, lines 144–178).
+(`arXiv:2303.14719v2`, `main.tex`, lines 144–178).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ measure bound on compact cubes from Victor Shirandami, *Dense Forests Constructe
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2303.14719v1`, lines 144–178):
+Anchored to `main.tex` (`arXiv:2303.14719v2`, lines 144–178):
 - Equation `\label{rotated sets}` (lines 149–152): `rotatedSetUnion`,
   `rotatedSetUnion_gridUnion_eq_iUnion`.
 - Unipotent shear matrix `T(x)` (lines 153–162): `unipotentShearMat`, `unipotentShearGL`.

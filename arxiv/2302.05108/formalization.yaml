@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2302.05108"
     source_category: "arxiv"
     arxiv: "2302.05108"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-02-10"
     updated_date: "2023-11-27"
     venue: "Stud. Appl. Math. 151(2023) 883-922"

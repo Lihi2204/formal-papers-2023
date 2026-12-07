@@ -62,9 +62,9 @@ simplex volume coboundary lemma from Sections 2 and 3 of Vassily Olegovich Mantu
 
 ## Source correspondence
 
-- `\eqref{eq:cocycle}` (`DW-photography-3.tex`, lines 546--549):
+- Cocycle condition eq. (1) (`DW-photography-3.tex`, lines 546--549):
   `IsGroupCocycle`, `isGroupCocycle_iff_inhomogeneousCochains_d_eq_zero`.
-- `\label{volume}` (`DW-photography-3.tex`, lines 586--595):
+- Lemma 3.1 (`DW-photography-3.tex`, lines 586--595):
   `signedSimplexVolume`, `abs_signedSimplexVolume_eq_simplexVolume`,
   `signedVolume_projected_boundary_sum_eq_zero`,
   `signedVolume_projected_simplex_boundary_sum_eq_zero`, `signedArea_projected_tetrahedron_eq_zero`,
@@ -80,7 +80,7 @@ simplex volume coboundary lemma from Sections 2 and 3 of Vassily Olegovich Mantu
 ## Formalization Notes
 
 - Displayed 3-cocycle equations (`DW-photography-3.tex`, lines 609--612) omit the alternating
-  signs from `\eqref{eq:cocycle}` ("up to a sign");
+  signs from the 3-cocycle condition (eq. (1), "up to a sign");
   `not_forall_addGroupCocycle_three_unsigned_pachner23_eq`,
   `not_forall_addGroupCocycle_three_unsigned_pachner14_eq`,
   `signedVolumeCocycle_three_unsigned_pachner23_counterexample`, and
@@ -892,7 +892,7 @@ theorem signedVolumeCocycle_isAddGroupCocycle (n : ℕ) :
 
 end SignedSimplexVolume
 
-section ErrataAndExamples
+section CocycleDisplaysAndExamples
 
 private lemma partialSumVertices_three_one
     (g : Fin 3 → Multiplicative (EuclideanSpace ℝ (Fin 3))) :
@@ -1012,7 +1012,7 @@ private lemma zmodTwoSigned3Cocycle_isAddGroupCocycle :
   revert a b c d
   decide
 
-/-- **Errata counterexample (`DW-photography-3.tex:610`)**: even over finite groups
+/-- **Counterexample (`DW-photography-3.tex:610`)**: even over finite groups
 `[Group G] [Fintype G]`, the literal signless 2-3 display
 $\alpha[g|h|k] + \alpha[gh|k|l] + \alpha[g|h|kl] = \alpha[g|hk|l] + \alpha[h|k|l]$ fails for an
 additive 3-cocycle; the exact identity is `isAddGroupCocycle_three_pachner23_eq`. -/
@@ -1028,7 +1028,7 @@ theorem not_forall_addGroupCocycle_three_unsigned_pachner23_eq :
   revert hbad
   decide
 
-/-- **Errata counterexample (`DW-photography-3.tex:612`)**: even over finite groups
+/-- **Counterexample (`DW-photography-3.tex:612`)**: even over finite groups
 `[Group G] [Fintype G]`, the literal signless 1-4 display
 $\alpha[g|h|k] = \alpha[g|h|kl] + \alpha[gh|k|l] + \alpha[g|hk|l] + \alpha[h|k|l]$ fails for an
 additive 3-cocycle; the exact alternating identity is `isAddGroupCocycle_three_pachner14_eq`. -/
@@ -1118,6 +1118,6 @@ theorem zmodTwoTypeICocycle_nontrivial :
       1 := by
   decide
 
-end ErrataAndExamples
+end CocycleDisplaysAndExamples
 
 end Papers.arxiv_2309_01735

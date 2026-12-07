@@ -1,7 +1,9 @@
-# Provably Fast Convergence of Independent Natural Policy Gradient for Markov Potential Games (`arXiv:2310.09727v1`)
+# Provably Fast Convergence of Independent Natural Policy Gradient for Markov Potential Games (`arXiv:2310.09727v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Authors**: Youbang Sun, Tao Liu, Ruida Zhou, P. R. Kumar, Shahin Shahrampour
-- **Preprint**: [arXiv:2310.09727v1](https://arxiv.org/abs/2310.09727) (`cs.LG`, `math.OC`, 2023)
+- **Preprint**: [arXiv:2310.09727v2](https://arxiv.org/abs/2310.09727) (`cs.LG`, `math.OC`, 2023)
 - **Root Module**: `Papers.arxiv_2310_09727` (`Papers/arxiv_2310_09727.lean`)
 
 ## Source & Attribution
@@ -9,14 +11,14 @@
 - **Title**: *Provably Fast Convergence of Independent Natural Policy Gradient for Markov Potential Games*
 - **Author(s)**: Youbang Sun, Tao Liu, Ruida Zhou, P. R. Kumar, Shahin Shahrampour
 - **Copyright**: Copyright © 2023 Youbang Sun, Tao Liu, Ruida Zhou, P. R. Kumar, Shahin Shahrampour (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.09727 (`arXiv:2310.09727v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2310.09727 (`arXiv:2310.09727v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This package formalizes in Lean 4 (`v4.36.0`) the mathematical definitions, assumptions, lemmas, propositions, theorems, and corollaries of Sun, Liu, Zhou, Kumar, and Shahrampour (*Provably Fast Convergence of Independent Natural Policy Gradient for Markov Potential Games*, `arXiv:2310.09727v1`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). (Section 4 and Appendix E figures in the source preprint are empirical convergence plots illustrating the theoretical bounds rather than formal mathematical claims; the $2 \times 2$ matrix game of Appendix E is formalized in `PotentialGames.lean`.)
+This package formalizes in Lean 4 (`v4.36.0`) the mathematical definitions, assumptions, lemmas, propositions, theorems, and corollaries of Sun, Liu, Zhou, Kumar, and Shahrampour (*Provably Fast Convergence of Independent Natural Policy Gradient for Markov Potential Games*, `arXiv:2310.09727v2`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). (Section 4 and Appendix E figures in the source preprint are empirical convergence plots illustrating the theoretical bounds rather than formal mathematical claims; the $2 \times 2$ matrix game of Appendix E is formalized in `PotentialGames.lean`.)
 
 In addition to all main theoretical results—the $\mathcal{O}(1/K)$ ergodic Nash-equilibrium gap convergence rates for static potential games (`pg_thm`), Markov potential games (`npg_thm`), asymptotically positive suboptimality gaps (`npg_thm_lim`, `npg_thm_lim_of_isolated`), and the general Markov potential game formulation (`thm_gen_mpg`, `thm_gen_mpg_of_isolated`) together with explicit $\mathcal{O}(1/\varepsilon)$ iteration complexities—this formalization includes:
 - Unconditional non-degenerate intended-domain joint non-vacuity witnesses (`witnessGame` and `witnessInitPolicy` in `Papers/arxiv_2310_09727/Witnesses.lean`), verifying that all hypotheses of `npg_thm`, `npg_thm_lim_of_isolated`, and `thm_gen_mpg_of_isolated` are simultaneously inhabited on a multi-state, non-identical-reward, nontrivial-transition Markov potential game initialized at an interior non-equilibrium policy.
@@ -70,7 +72,7 @@ All declarations below live inside `namespace Papers.arxiv_2310_09727`.
 
 ## Formalization Notes
 
-Two minor Case-1 mathematical discrepancies encountered in `neurips_2023.tex` (`arXiv:2310.09727v1`) were formalized via concrete counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and sharply repaired:
+Two minor Case-1 mathematical discrepancies encountered in `neurips_2023.tex` (`arXiv:2310.09727v2`) were formalized via concrete counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and sharply repaired:
 
 ### 1. Affine vs. Linear Structure in the Proof of Lemma 6
 

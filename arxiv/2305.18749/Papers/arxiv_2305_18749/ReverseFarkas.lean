@@ -20,9 +20,9 @@ x \in C\}` on a real locally convex topological vector space `X`.
 
 ## Main declarations
 
-* `Papers.arxiv_2305_18749.lemma1`: weak-$*$ closures of `\mathrm{cone}\,\Delta` and
-  `\mathrm{barr}\, B` (`\overline{\mathrm{cone}}\,\Delta = \mathrm{epi}\,\delta_B^\star` and
-  `\overline{\mathrm{barr}}\, B = \overline{\mathrm{cone}}\,\Omega`).
+* `Papers.arxiv_2305_18749.lemma1`, `Papers.arxiv_2305_18749.lemma1_empty_false`: weak-$*$
+  closures of `\mathrm{cone}\,\Delta` and `\mathrm{barr}\, B` under `[Nonempty I]`, plus an
+  empty-index counterexample showing Lemma 4.1(i) fails when `I = \emptyset`.
 * `Papers.arxiv_2305_18749.lemma2`: `closure (charCone C f_) = \mathrm{epi}\,\delta_A^\star` when
   `A = solutionSet C f_` is nonempty (for arbitrary, possibly empty, index set `I`).
 * `Papers.arxiv_2305_18749.lemma3`:
@@ -35,29 +35,39 @@ x \in C\}` on a real locally convex topological vector space `X`.
   at a point of `A`.
 * `Papers.arxiv_2305_18749.corol1`, `Papers.arxiv_2305_18749.corol1_of_farkasMinkowski`:
   rectified unperturbed reverse Farkas lemma (asymptotic and Farkas–Minkowski forms).
-* `Papers.arxiv_2305_18749.thm1b`: non-asymptotic stable reverse Farkas lemma under closedness
-  of `\mathrm{epi}\, f^\star + K`.
-* `Papers.arxiv_2305_18749.corol0`: unperturbed non-asymptotic reverse Farkas lemma.
+* `Papers.arxiv_2305_18749.thm1b`, `Papers.arxiv_2305_18749.thm1b_finset`,
+  `Papers.arxiv_2305_18749.thm1b_empty_false`: non-asymptotic stable reverse Farkas lemma
+  (`J ∈ \mathcal{J}` under `[Nonempty I]`, arbitrary-`I` variant allowing `J = \emptyset`, and
+  empty-index counterexample).
+* `Papers.arxiv_2305_18749.corol0`, `Papers.arxiv_2305_18749.corol0_finset`,
+  `Papers.arxiv_2305_18749.corol0_empty_false`: unperturbed non-asymptotic reverse Farkas lemma.
 * `Papers.arxiv_2305_18749.rem3`: Farkas–Minkowski plus closedness of
   `\mathrm{epi}\, f^\star + \overline{K}` entails closedness of `\mathrm{epi}\, f^\star + K`.
 
 ## Source correspondence
 
 `main.tex` (Section 4, lines 1551–1833):
-* `\label{lemma1}`: `Papers.arxiv_2305_18749.lemma1`.
-* `\label{lemma2}`: `Papers.arxiv_2305_18749.lemma2`.
-* `\label{lemma3}`: `Papers.arxiv_2305_18749.lemma3`.
-* `\label{thm1}`: `Papers.arxiv_2305_18749.thm1`.
-* `\label{lemma4}`: `Papers.arxiv_2305_18749.lemma4`.
-* `\label{corol1}`: `Papers.arxiv_2305_18749.corol1`,
+* Lemma 4.1 (lines 1556–1564): `Papers.arxiv_2305_18749.lemma1`.
+* Lemma 4.2 (lines 1613–1618): `Papers.arxiv_2305_18749.lemma2`.
+* Lemma 4.3 (lines 1639–1645): `Papers.arxiv_2305_18749.lemma3`.
+* Theorem 4.4 (lines 1662–1675): `Papers.arxiv_2305_18749.thm1`.
+* Lemma 4.5 (lines 1690–1694): `Papers.arxiv_2305_18749.lemma4`.
+* Corollary 4.6 (lines 1710–1717): `Papers.arxiv_2305_18749.corol1`,
   `Papers.arxiv_2305_18749.corol1_of_farkasMinkowski`.
-* `\label{thm1b}`: `Papers.arxiv_2305_18749.thm1b`.
-* `\label{corol0}`: `Papers.arxiv_2305_18749.corol0`.
-* `\label{rem3}`: `Papers.arxiv_2305_18749.rem3`.
+* Theorem 4.7 (lines 1719–1744): `Papers.arxiv_2305_18749.thm1b`,
+  `Papers.arxiv_2305_18749.thm1b_finset`.
+* Corollary 4.8 (lines 1788–1811): `Papers.arxiv_2305_18749.corol0`,
+  `Papers.arxiv_2305_18749.corol0_finset`.
+* Remark 4.2 (lines 1816–1832): `Papers.arxiv_2305_18749.rem3`.
 
 ## Formalization Notes
 
-None.
+* Lemma 4.1(i), Theorem 4.7, and Corollary 4.8 fail when `I = \emptyset` (since
+  `\overline{\mathrm{cone}}\,\Delta = \{0\} \ne \mathrm{epi}\,\delta_X^\star` and no nonempty
+  finite subset `J ∈ \mathcal{J}` of `I` exists), proved in `lemma1_empty_false`,
+  `thm1b_empty_false`, and `corol0_empty_false`. The main declarations `lemma1`, `thm1b`, and
+  `corol0` make the implicit `[Nonempty I]` hypothesis explicit, while `thm1b_finset` and
+  `corol0_finset` hold for arbitrary `I` by allowing `J : Finset I` to be empty.
 -/
 
 public section
@@ -315,7 +325,7 @@ theorem lemma3 {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
   rw [← lemma2 hCcl hCc hf_ hAne, closure_add_closure] at hepi_sum
   exact hepi_sum.symm
 
-/-- Theorem 1 (`\label{thm1}`, Characterization of the stable reverse Farkas Lemma): under
+/-- Theorem 4.4 (`thm1`, Characterization of the stable reverse Farkas Lemma): under
 `A ∩ dom f ≠ ∅`, `f x - x^* x ≥ s` on `A` if and only if
 `(x^*, -s) ∈ closure (epi f^\star + charCone C f_)`. -/
 theorem thm1 {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
@@ -330,14 +340,14 @@ theorem thm1 {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
 
 end AsymptoticReverseFarkas
 
-/-! ### Lemma 4, Corollary 1, Non-asymptotic Theorems, and Remark 3 -/
+/-! ### Lemma 4.5, Corollary 4.6, Non-asymptotic Theorems, and Remark 4.2 -/
 
 section NonasymptoticReverseFarkas
 
 variable {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
   [IsTopologicalAddGroup X] [ContinuousSMul ℝ X] [LocallyConvexSpace ℝ X]
 
-/-- Lemma 4: if `\sigma` is Farkas–Minkowski and `f` is finite and continuous at
+/-- Lemma 4.5 (`lemma4`): if `\sigma` is Farkas–Minkowski and `f` is finite and continuous at
 some point of `A`, then `epi f^\star + charCone C f_ = epi (f + \delta_A)^\star` and
 `epi f^\star + charCone C f_` is weak-$*$ × `ℝ` closed. -/
 theorem lemma4 {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
@@ -370,7 +380,7 @@ theorem lemma4 {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
   rw [← hsum_eq]
   exact isClosed_epigraph_fenchelConjugate_weakDual _
 
-/-- Corollary 1 (`\label{corol1}`, part 1): under `A ∩ dom f ≠ ∅`, `f x ≥ s` on `A` if and only if
+/-- Corollary 4.6 (`corol1`, part 1): under `A ∩ dom f ≠ ∅`, `f x ≥ s` on `A` if and only if
 `(0, -s) ∈ closure (epi f^\star + charCone C f_)`. -/
 theorem corol1 {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
     (hCcl : IsClosed C) (hCc : Convex ℝ C) (hf_ : ∀ i, IsLscConvexProper (f_ i))
@@ -385,7 +395,7 @@ theorem corol1 {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
     rw [show (0 : WeakDual ℝ X) x = 0 from rfl, EReal.coe_zero, sub_zero]
   exact hLHS.symm.trans h0
 
-/-- Corollary 1 (`\label{corol1}`, part 2): when `\sigma` is Farkas–Minkowski and `f` is finite and
+/-- Corollary 4.6 (`corol1`, part 2): when `\sigma` is Farkas–Minkowski and `f` is finite and
 continuous at some point of `A`, `f x ≥ s` on `A` if and only if
 `(0, -s) ∈ epi f^\star + charCone C f_`. -/
 theorem corol1_of_farkasMinkowski {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
@@ -399,7 +409,7 @@ theorem corol1_of_farkasMinkowski {C : Set X} {f_ : I → X → EReal} {f : X �
   have h := corol1 hCcl hCc hf_ hf ⟨x₀, hx₀A, hfx₀⟩ s
   rwa [(lemma4 hFM hCcl hCc hf_ hf ⟨x₀, hx₀A, hfx₀, hfcont⟩).2.closure_eq] at h
 
-/-- Theorem 2 / Non-asymptotic stable reverse Farkas Lemma: assuming `I` is
+/-- Theorem 4.7 (`thm1b`, Non-asymptotic stable reverse Farkas Lemma): assuming `I` is
 nonempty, `A ∩ dom f ≠ ∅`, and `epi f^\star + charCone C f_` is weak-$*$ × `ℝ` closed, the
 linearly perturbed reverse convex inequality, dual KKT decomposition, and finite-multiplier
 Lagrangian bound are equivalent. -/
@@ -581,7 +591,7 @@ theorem thm1b [Nonempty I] {C : Set X} {f_ : I → X → EReal} {f : X → EReal
       _ = f x - (xStar x : EReal) := add_zero _
   tfae_finish
 
-/-- Corollary 2: unperturbed non-asymptotic reverse Farkas lemma when `I` is
+/-- Corollary 4.8 (`corol0`): unperturbed non-asymptotic reverse Farkas lemma when `I` is
 nonempty, `A ∩ dom f ≠ ∅`, and `epi f^\star + charCone C f_` is weak-$*$ × `ℝ` closed. -/
 theorem corol0 [Nonempty I] {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
     (hCcl : IsClosed C) (hCc : Convex ℝ C) (hf_ : ∀ i, IsLscConvexProper (f_ i))
@@ -628,11 +638,199 @@ theorem corol0 [Nonempty I] {C : Set X} {f_ : I → X → EReal} {f : X → ERea
     rw [show (0 : WeakDual ℝ X) x = 0 from rfl, EReal.coe_zero, sub_zero]
   tfae_finish
 
+/-- Variant of Theorem 4.7 (`thm1b`) without `[Nonempty I]`, allowing `J : Finset I` to be
+empty. -/
+theorem thm1b_finset {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
+    (hCcl : IsClosed C) (hCc : Convex ℝ C) (hf_ : ∀ i, IsLscConvexProper (f_ i))
+    (hf : IsLscConvexProper f) (hdom : ∃ x₀ ∈ solutionSet C f_, f x₀ ≠ ⊤)
+    (hcl : IsClosed ({p : WeakDual ℝ X × ℝ |
+      fenchelConjugate (weakDualPairing ℝ X).flip f p.1 ≤ (p.2 : EReal)} + charCone C f_))
+    (xStar : WeakDual ℝ X) (s : ℝ) :
+    List.TFAE [
+      ∀ x ∈ solutionSet C f_, (s : EReal) ≤ f x - (xStar x : EReal),
+      ∃ (J : Finset I) (lam : I → ℝ) (u_ : I → WeakDual ℝ X) (u v : WeakDual ℝ X),
+        (∀ j ∈ J, 0 ≤ lam j ∧
+          fenchelConjugate (weakDualPairing ℝ X).flip (f_ j) (u_ j) ≠ ⊤) ∧
+        fenchelConjugate (weakDualPairing ℝ X).flip f u ≠ ⊤ ∧
+        v ∈ barrierCone (weakDualPairing ℝ X).flip C ∧
+        xStar = u + v + ∑ j ∈ J, lam j • u_ j ∧
+        fenchelConjugate (weakDualPairing ℝ X).flip f u +
+          fenchelConjugate (weakDualPairing ℝ X).flip (erealIndicator C) v +
+          ∑ j ∈ J, (lam j : EReal) *
+            fenchelConjugate (weakDualPairing ℝ X).flip (f_ j) (u_ j) ≤ ((-s : ℝ) : EReal),
+      ∃ (J : Finset I) (lam : I → ℝ),
+        (∀ j ∈ J, 0 ≤ lam j) ∧
+        ∀ x ∈ C, (s : EReal) ≤ f x - (xStar x : EReal) + ∑ j ∈ J, (lam j : EReal) * f_ j x
+    ] := by
+  have h23_empty : ∀ {u v : WeakDual ℝ X},
+      fenchelConjugate (weakDualPairing ℝ X).flip f u ≠ ⊤ →
+      v ∈ barrierCone (weakDualPairing ℝ X).flip C →
+      xStar = u + v →
+      fenchelConjugate (weakDualPairing ℝ X).flip f u +
+        fenchelConjugate (weakDualPairing ℝ X).flip (erealIndicator C) v ≤ ((-s : ℝ) : EReal) →
+      ∀ x ∈ C, (s : EReal) ≤ f x - (xStar x : EReal) := by
+    intro u v hu hv hxStar hineq x hxC
+    rcases eq_or_ne (f x) ⊤ with hfx_top | hfx_top
+    · rw [hfx_top, EReal.top_sub_coe]; exact le_top
+    have hu_bound : u x ≤ (f x).toReal +
+        (fenchelConjugate (weakDualPairing ℝ X).flip f u).toReal := by
+      have hfy := le_toReal_add_toReal_fenchelConjugate (weakDualPairing ℝ X).flip hfx_top hu
+        (x := x) (y := u)
+      simpa only [weakDualPairing_flip_apply] using hfy
+    have hv_bound :
+        v x ≤ (fenchelConjugate (weakDualPairing ℝ X).flip (erealIndicator C) v).toReal := by
+      rw [mem_barrierCone_iff] at hv
+      have hfy := le_toReal_add_toReal_fenchelConjugate (weakDualPairing ℝ X).flip
+        (f := erealIndicator C) (x := x) (y := v)
+        (by simp [erealIndicator_of_mem hxC]) hv
+      simpa only [weakDualPairing_flip_apply, erealIndicator_of_mem hxC, EReal.toReal_zero,
+        zero_add] using hfy
+    have hu_bot := hf.isProper.fenchelConjugate_ne_bot (weakDualPairing ℝ X).flip u
+    have hv_bot := (isProper_erealIndicator_iff.2 ⟨x, hxC⟩).fenchelConjugate_ne_bot
+      (weakDualPairing ℝ X).flip v
+    have hv_top := mem_barrierCone_iff.1 hv
+    rw [← EReal.coe_toReal hu hu_bot, ← EReal.coe_toReal hv_top hv_bot, ← EReal.coe_add,
+      EReal.coe_le_coe_iff] at hineq
+    have hxStar_eval : xStar x = u x + v x := by
+      have hx_eq := congrArg (fun φ : WeakDual ℝ X ↦ weakDualPairing ℝ X φ x) hxStar
+      simpa only [map_add, LinearMap.add_apply, weakDualPairing_apply] using hx_eq
+    have hreal : s ≤ (f x).toReal - xStar x := by linarith
+    rw [← EReal.coe_toReal hfx_top (hf.isProper.ne_bot x), ← EReal.coe_sub, EReal.coe_le_coe_iff]
+    exact hreal
+  by_cases hI : Nonempty I
+  · have htfae := thm1b hCcl hCc hf_ hf hdom hcl xStar s
+    tfae_have 1 → 2 := by
+      intro h1
+      obtain ⟨J, -, lam, u_, u, v, hlam, hu, hv, hx, hle⟩ := (htfae.out 1 2).1 h1
+      exact ⟨J, lam, u_, u, v, hlam, hu, hv, hx, hle⟩
+    tfae_have 2 → 3 := by
+      rintro ⟨J, lam, u_, u, v, hlam, hu, hv, hx, hle⟩
+      rcases J.eq_empty_or_nonempty with rfl | hJ
+      · simp only [Finset.sum_empty, add_zero] at hx hle
+        exact ⟨∅, fun _ ↦ 0, fun j hj ↦ (Finset.notMem_empty j hj).elim, fun x hxC ↦ by
+          simpa only [Finset.sum_empty, add_zero] using h23_empty hu hv hx hle x hxC⟩
+      · have h23 := (htfae.out 2 3).1
+        obtain ⟨J', -, lam', hlam', hbound⟩ :=
+          h23 ⟨J, hJ, lam, u_, u, v, hlam, hu, hv, hx, hle⟩
+        exact ⟨J', lam', hlam', hbound⟩
+    tfae_have 3 → 1 := by
+      rintro ⟨J, lam, hlam, hineq⟩ x hxA
+      have hxC : x ∈ C := (mem_solutionSet_iff.1 hxA).1
+      have hxB : ∀ i : I, f_ i x ≤ 0 := (mem_solutionSet_iff.1 hxA).2
+      have hsum_nonpos : ∑ j ∈ J, (lam j : EReal) * f_ j x ≤ 0 := by
+        calc
+          ∑ j ∈ J, (lam j : EReal) * f_ j x ≤ ∑ _j ∈ J, (0 : EReal) :=
+            Finset.sum_le_sum fun j hj ↦
+              EReal.mul_nonpos_iff.2 (.inl ⟨EReal.coe_nonneg.2 (hlam j hj), hxB j⟩)
+          _ = 0 := Finset.sum_const_zero
+      calc
+        (s : EReal) ≤ f x - (xStar x : EReal) + ∑ j ∈ J, (lam j : EReal) * f_ j x := hineq x hxC
+        _ ≤ f x - (xStar x : EReal) + 0 := add_le_add le_rfl hsum_nonpos
+        _ = f x - (xStar x : EReal) := add_zero _
+    tfae_finish
+  · have hEmpty : IsEmpty I := not_nonempty_iff.1 hI
+    have hepi_empty : epiUnion f_ = ∅ := by
+      ext p; simp only [mem_epiUnion_iff, mem_empty_iff_false, iff_false]
+      rintro ⟨i, -⟩; exact hEmpty.elim i
+    have hhull_bot : PointedCone.hull ℝ (epiUnion f_) = ⊥ := by
+      rw [hepi_empty]; exact eq_bot_iff.2 (Submodule.span_le.2 (empty_subset _))
+    have hK_eq : charCone C f_ = {p : WeakDual ℝ X × ℝ |
+        fenchelConjugate (weakDualPairing ℝ X).flip (erealIndicator C) p.1 ≤ (p.2 : EReal)} := by
+      rw [charCone_eq_add, hhull_bot, Submodule.bot_coe, Set.add_singleton]
+      simp only [add_zero, image_id']
+    tfae_have 1 → 2 := by
+      intro h1
+      have hmem : (xStar, -s) ∈ {p : WeakDual ℝ X × ℝ |
+          fenchelConjugate (weakDualPairing ℝ X).flip f p.1 ≤ (p.2 : EReal)} + charCone C f_ := by
+        rw [← hcl.closure_eq]
+        exact (thm1 hCcl hCc hf_ hf hdom xStar s).1 h1
+      rw [hK_eq, Set.mem_add] at hmem
+      rcases hmem with ⟨⟨u, r⟩, hur, ⟨v, p⟩, hvp, hsum_pt⟩
+      have hu_top : fenchelConjugate (weakDualPairing ℝ X).flip f u ≠ ⊤ :=
+        ne_top_of_le_ne_top (EReal.coe_ne_top r) hur
+      have hv_barr : v ∈ barrierCone (weakDualPairing ℝ X).flip C := by
+        rw [mem_barrierCone_iff]
+        exact ne_top_of_le_ne_top (EReal.coe_ne_top p) hvp
+      have hfst : xStar = u + v := by
+        simpa only [Prod.fst_add] using (congrArg Prod.fst hsum_pt).symm
+      have hsnd : -s = r + p := by
+        simpa only [Prod.snd_add] using (congrArg Prod.snd hsum_pt).symm
+      have hsum_le : fenchelConjugate (weakDualPairing ℝ X).flip f u +
+          fenchelConjugate (weakDualPairing ℝ X).flip (erealIndicator C) v ≤
+            ((-s : ℝ) : EReal) := by
+        calc
+          fenchelConjugate (weakDualPairing ℝ X).flip f u +
+              fenchelConjugate (weakDualPairing ℝ X).flip (erealIndicator C) v
+              ≤ (r : EReal) + (p : EReal) := add_le_add hur hvp
+          _ = ((-s : ℝ) : EReal) := by rw [← EReal.coe_add, ← hsnd]
+      exact ⟨∅, fun _ ↦ 0, fun j ↦ hEmpty.elim j, u, v,
+        fun j hj ↦ (Finset.notMem_empty j hj).elim, hu_top, hv_barr, by simpa using hfst,
+        by simpa using hsum_le⟩
+    tfae_have 2 → 3 := by
+      rintro ⟨J, lam, u_, u, v, _, hu, hv, hx, hle⟩
+      have hJ_empty : J = ∅ := Finset.eq_empty_of_isEmpty J
+      subst hJ_empty
+      simp only [Finset.sum_empty, add_zero] at hx hle
+      exact ⟨∅, fun _ ↦ 0, fun j hj ↦ (Finset.notMem_empty j hj).elim, fun x hxC ↦ by
+        simpa only [Finset.sum_empty, add_zero] using h23_empty hu hv hx hle x hxC⟩
+    tfae_have 3 → 1 := by
+      rintro ⟨J, lam, _, hineq⟩ x hxA
+      have hJ_empty : J = ∅ := Finset.eq_empty_of_isEmpty J
+      subst hJ_empty
+      simpa only [Finset.sum_empty, add_zero] using hineq x (mem_solutionSet_iff.1 hxA).1
+    tfae_finish
+
+/-- Variant of Corollary 4.8 (`corol0`) without `[Nonempty I]`, allowing `J : Finset I` to be
+empty. -/
+theorem corol0_finset {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
+    (hCcl : IsClosed C) (hCc : Convex ℝ C) (hf_ : ∀ i, IsLscConvexProper (f_ i))
+    (hf : IsLscConvexProper f) (hdom : ∃ x₀ ∈ solutionSet C f_, f x₀ ≠ ⊤)
+    (hcl : IsClosed ({p : WeakDual ℝ X × ℝ |
+      fenchelConjugate (weakDualPairing ℝ X).flip f p.1 ≤ (p.2 : EReal)} + charCone C f_))
+    (s : ℝ) :
+    List.TFAE [
+      ∀ x ∈ solutionSet C f_, (s : EReal) ≤ f x,
+      ((0 : WeakDual ℝ X), -s) ∈ {p : WeakDual ℝ X × ℝ |
+        fenchelConjugate (weakDualPairing ℝ X).flip f p.1 ≤ (p.2 : EReal)} + charCone C f_,
+      ∃ (J : Finset I) (lam : I → ℝ) (u_ : I → WeakDual ℝ X) (u v : WeakDual ℝ X),
+        (∀ j ∈ J, 0 ≤ lam j ∧
+          fenchelConjugate (weakDualPairing ℝ X).flip (f_ j) (u_ j) ≠ ⊤) ∧
+        fenchelConjugate (weakDualPairing ℝ X).flip f u ≠ ⊤ ∧
+        v ∈ barrierCone (weakDualPairing ℝ X).flip C ∧
+        u + v + ∑ j ∈ J, lam j • u_ j = 0 ∧
+        fenchelConjugate (weakDualPairing ℝ X).flip f u +
+          fenchelConjugate (weakDualPairing ℝ X).flip (erealIndicator C) v +
+          ∑ j ∈ J, (lam j : EReal) *
+            fenchelConjugate (weakDualPairing ℝ X).flip (f_ j) (u_ j) ≤ ((-s : ℝ) : EReal),
+      ∃ (J : Finset I) (lam : I → ℝ),
+        (∀ j ∈ J, 0 ≤ lam j) ∧
+        ∀ x ∈ C, (s : EReal) ≤ f x + ∑ j ∈ J, (lam j : EReal) * f_ j x
+    ] := by
+  have htfae := thm1b_finset hCcl hCc hf_ hf hdom hcl 0 s
+  have h10 : (∀ x ∈ solutionSet C f_, (s : EReal) ≤ f x) ↔
+      ∀ x ∈ solutionSet C f_, (s : EReal) ≤ f x - (((0 : WeakDual ℝ X) x : ℝ) : EReal) := by
+    refine forall₂_congr fun x _ ↦ ?_
+    rw [show (0 : WeakDual ℝ X) x = 0 from rfl, EReal.coe_zero, sub_zero]
+  tfae_have 1 ↔ 2 := by
+    rw [← hcl.closure_eq]
+    exact corol1 hCcl hCc hf_ hf hdom s
+  tfae_have 1 ↔ 3 := by
+    refine h10.trans ((htfae.out 1 2).trans ?_)
+    exact exists_congr fun _ ↦ exists₄_congr fun _ _ _ _ ↦
+      and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
+        and_congr_left fun _ ↦ eq_comm
+  tfae_have 1 ↔ 4 := by
+    refine h10.trans ((htfae.out 1 3).trans ?_)
+    refine exists_congr fun _ ↦ exists_congr fun _ ↦
+      and_congr_right fun _ ↦ forall₂_congr fun x _ ↦ ?_
+    rw [show (0 : WeakDual ℝ X) x = 0 from rfl, EReal.coe_zero, sub_zero]
+  tfae_finish
+
 end NonasymptoticReverseFarkas
 
 section Remark3
 
-/-- Remark 3: if `\sigma` is Farkas–Minkowski and `epi f^\star + closure K` is
+/-- Remark 4.2 (`rem3`): if `\sigma` is Farkas–Minkowski and `epi f^\star + closure K` is
 weak-$*$ × `ℝ` closed, then `epi f^\star + K` is weak-$*$ × `ℝ` closed. -/
 theorem rem3 {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
     {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
@@ -645,6 +843,132 @@ theorem rem3 {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
   rwa [(isFarkasMinkowski_iff.1 hFM).2.closure_eq] at hcl
 
 end Remark3
+
+/-! ### Empty-index counterexamples for Lemma 4.1, Theorem 4.7, and Corollary 4.8 -/
+
+section EmptyIndexCounterexamples
+
+/-- Counterexample to Lemma 4.1(i) (`lemma1`) when `I` is empty: `B = \mathbb{R}`, so
+`((0 : WeakDual ℝ ℝ), (1 : ℝ)) ∈ \mathrm{epi}\,\delta_B^\star`, whereas
+`\overline{\mathrm{cone}}\,\Delta = \{0\}`. -/
+theorem lemma1_empty_false :
+    ¬ ∀ (I : Type) (f_ : I → ℝ → EReal),
+      (∀ i, IsLscConvexProper (f_ i)) → (inequalitySolutionSet f_).Nonempty →
+        closure (PointedCone.hull ℝ (epiUnion f_) : Set (WeakDual ℝ ℝ × ℝ)) =
+          {p : WeakDual ℝ ℝ × ℝ |
+            fenchelConjugate (weakDualPairing ℝ ℝ).flip
+              (erealIndicator (inequalitySolutionSet f_)) p.1 ≤ (p.2 : EReal)} ∧
+          closure (barrierCone (weakDualPairing ℝ ℝ).flip (inequalitySolutionSet f_)) =
+            closure (PointedCone.hull ℝ (domUnion f_) : Set (WeakDual ℝ ℝ)) := by
+  intro hall
+  have hBne : (inequalitySolutionSet (Empty.elim : Empty → ℝ → EReal)).Nonempty :=
+    ⟨0, mem_inequalitySolutionSet_iff.2 fun i ↦ i.elim⟩
+  have h := (hall Empty Empty.elim (fun i ↦ i.elim) hBne).1
+  have hepi_empty : epiUnion (Empty.elim : Empty → ℝ → EReal) = ∅ := by
+    ext p; simp only [mem_epiUnion_iff, mem_empty_iff_false, iff_false]
+    rintro ⟨i, -⟩; exact i.elim
+  have hhull_bot : PointedCone.hull ℝ (epiUnion (Empty.elim : Empty → ℝ → EReal)) = ⊥ := by
+    rw [hepi_empty]; exact eq_bot_iff.2 (Submodule.span_le.2 (empty_subset _))
+  have hB_univ : inequalitySolutionSet (Empty.elim : Empty → ℝ → EReal) = univ := by
+    ext x; simp [mem_inequalitySolutionSet_iff]
+  rw [hhull_bot, Submodule.bot_coe, closure_singleton, hB_univ, erealIndicator_univ,
+    epigraph_fenchelConjugate_zero_weakDualPairing] at h
+  have hmem : ((0 : WeakDual ℝ ℝ), (1 : ℝ)) ∈ {(0 : WeakDual ℝ ℝ)} ×ˢ Ici (0 : ℝ) :=
+    ⟨rfl, zero_le_one⟩
+  rw [← h, mem_singleton_iff, Prod.mk.injEq] at hmem
+  exact one_ne_zero hmem.2
+
+private lemma charCone_singleton_zero_empty :
+    charCone ({(0 : ℝ)} : Set ℝ) (Empty.elim : Empty → ℝ → EReal) =
+      (univ : Set (WeakDual ℝ ℝ)) ×ˢ Ici (0 : ℝ) := by
+  have hepi_empty : epiUnion (Empty.elim : Empty → ℝ → EReal) = ∅ := by
+    ext p; simp only [mem_epiUnion_iff, mem_empty_iff_false, iff_false]
+    rintro ⟨i, -⟩; exact i.elim
+  have hhull_bot : PointedCone.hull ℝ (epiUnion (Empty.elim : Empty → ℝ → EReal)) = ⊥ := by
+    rw [hepi_empty]; exact eq_bot_iff.2 (Submodule.span_le.2 (empty_subset _))
+  rw [charCone_eq_add, hhull_bot, Submodule.bot_coe, Set.add_singleton]
+  simp only [add_zero, image_id']
+  ext ⟨φ, r⟩
+  simp only [mem_ofPred_eq, mem_prod, mem_univ, mem_Ici, true_and]
+  have hconj : fenchelConjugate (weakDualPairing ℝ ℝ).flip (erealIndicator {(0 : ℝ)}) φ = 0 := by
+    refine le_antisymm (fenchelConjugate_le _ fun x ↦ ?_) ?_
+    · by_cases hx : x = 0
+      · subst hx; simp
+      · rw [erealIndicator_of_notMem (show x ∉ ({0} : Set ℝ) by simpa using hx)]
+        simp
+    · have h0 := sub_le_fenchelConjugate (weakDualPairing ℝ ℝ).flip (erealIndicator {(0 : ℝ)}) 0 φ
+      rw [weakDualPairing_flip_apply, map_zero, EReal.coe_zero,
+        erealIndicator_of_mem (mem_singleton (0 : ℝ)), sub_zero] at h0
+      exact h0
+  rw [hconj, EReal.coe_nonneg]
+
+private lemma isClosed_epigraph_zero_add_charCone_singleton_zero :
+    IsClosed ({p : WeakDual ℝ ℝ × ℝ |
+        fenchelConjugate (weakDualPairing ℝ ℝ).flip (0 : ℝ → EReal) p.1 ≤ (p.2 : EReal)} +
+      charCone ({(0 : ℝ)} : Set ℝ) (Empty.elim : Empty → ℝ → EReal)) := by
+  rw [epigraph_fenchelConjugate_zero_weakDualPairing, charCone_singleton_zero_empty]
+  have heq : ({(0 : WeakDual ℝ ℝ)} ×ˢ Ici (0 : ℝ)) + ((univ : Set (WeakDual ℝ ℝ)) ×ˢ Ici (0 : ℝ)) =
+      (univ : Set (WeakDual ℝ ℝ)) ×ˢ Ici (0 : ℝ) := by
+    ext ⟨φ, r⟩
+    simp only [Set.mem_add, mem_prod, mem_singleton_iff, mem_Ici, mem_univ, true_and, Prod.exists]
+    constructor
+    · rintro ⟨_, r₁, ⟨rfl, hr₁⟩, φ₂, r₂, hr₂, hsum⟩
+      have h2 := congrArg Prod.snd hsum
+      dsimp only [Prod.snd_add] at h2
+      linarith
+    · intro hr
+      exact ⟨0, 0, ⟨rfl, le_rfl⟩, φ, r, hr, by ext <;> simp⟩
+  rw [heq]
+  exact isClosed_univ.prod isClosed_Ici
+
+/-- Counterexample to Theorem 4.7 (`thm1b`) when `I` is empty: for `C = \{0\}`, `f = 0`,
+`x^\ast = 0`, and `s = 0`, all standing and local hypotheses hold and `(i)` is true, yet `(ii)`
+and `(iii)` fail because `I = \emptyset` admits no nonempty finite subset `J ∈ \mathcal{J}`. -/
+theorem thm1b_empty_false :
+    ¬ ∀ (I : Type) (C : Set ℝ) (f_ : I → ℝ → EReal) (f : ℝ → EReal),
+      IsClosed C → Convex ℝ C → (∀ i, IsLscConvexProper (f_ i)) → IsLscConvexProper f →
+      (∃ x₀ ∈ solutionSet C f_, f x₀ ≠ ⊤) →
+      IsClosed ({p : WeakDual ℝ ℝ × ℝ |
+        fenchelConjugate (weakDualPairing ℝ ℝ).flip f p.1 ≤ (p.2 : EReal)} + charCone C f_) →
+      ∀ (xStar : WeakDual ℝ ℝ) (s : ℝ),
+        (∀ x ∈ solutionSet C f_, (s : EReal) ≤ f x - (xStar x : EReal)) →
+          ∃ J : Finset I, J.Nonempty ∧ ∃ (lam : I → ℝ),
+            (∀ j ∈ J, 0 ≤ lam j) ∧
+            ∀ x ∈ C, (s : EReal) ≤ f x - (xStar x : EReal) + ∑ j ∈ J, (lam j : EReal) * f_ j x := by
+  intro hall
+  have h := hall Empty {(0 : ℝ)} Empty.elim (0 : ℝ → EReal) isClosed_singleton
+    (convex_singleton 0) (fun i ↦ i.elim) isLscConvexProper_zero
+    ⟨0, mem_solutionSet_iff.2 ⟨rfl, fun i ↦ i.elim⟩, EReal.zero_ne_top⟩
+    isClosed_epigraph_zero_add_charCone_singleton_zero 0 0 fun x _ ↦ by
+      change (0 : EReal) ≤ 0 - (((0 : WeakDual ℝ ℝ) x : ℝ) : EReal)
+      have h0 : (0 : WeakDual ℝ ℝ) x = 0 := rfl
+      rw [h0, EReal.coe_zero, sub_zero]
+  rcases h with ⟨J, ⟨j, -⟩, -⟩
+  exact j.elim
+
+/-- Counterexample to Corollary 4.8 (`corol0`) when `I` is empty: for `C = \{0\}`, `f = 0`, and
+`s = 0`, `(i)` holds, yet `(iii)` and `(iv)` fail because `I = \emptyset` admits no nonempty
+finite subset `J ∈ \mathcal{J}`. -/
+theorem corol0_empty_false :
+    ¬ ∀ (I : Type) (C : Set ℝ) (f_ : I → ℝ → EReal) (f : ℝ → EReal),
+      IsClosed C → Convex ℝ C → (∀ i, IsLscConvexProper (f_ i)) → IsLscConvexProper f →
+      (∃ x₀ ∈ solutionSet C f_, f x₀ ≠ ⊤) →
+      IsClosed ({p : WeakDual ℝ ℝ × ℝ |
+        fenchelConjugate (weakDualPairing ℝ ℝ).flip f p.1 ≤ (p.2 : EReal)} + charCone C f_) →
+      ∀ s : ℝ,
+        (∀ x ∈ solutionSet C f_, (s : EReal) ≤ f x) →
+          ∃ J : Finset I, J.Nonempty ∧ ∃ (lam : I → ℝ),
+            (∀ j ∈ J, 0 ≤ lam j) ∧
+            ∀ x ∈ C, (s : EReal) ≤ f x + ∑ j ∈ J, (lam j : EReal) * f_ j x := by
+  intro hall
+  have h := hall Empty {(0 : ℝ)} Empty.elim (0 : ℝ → EReal) isClosed_singleton
+    (convex_singleton 0) (fun i ↦ i.elim) isLscConvexProper_zero
+    ⟨0, mem_solutionSet_iff.2 ⟨rfl, fun i ↦ i.elim⟩, EReal.zero_ne_top⟩
+    isClosed_epigraph_zero_add_charCone_singleton_zero 0 fun _ _ ↦ le_rfl
+  rcases h with ⟨J, ⟨j, -⟩, -⟩
+  exact j.elim
+
+end EmptyIndexCounterexamples
 
 end Papers.arxiv_2305_18749
 

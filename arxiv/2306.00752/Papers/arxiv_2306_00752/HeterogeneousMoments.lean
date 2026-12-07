@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Karim Lounici, Grégoire Pacreau, "Robust covariance estimation with missing values and cell-wise
-contamination", arXiv:2306.00752 (v1), https://arxiv.org/abs/2306.00752. Original paper copyright
+contamination", arXiv:2306.00752 (v3), https://arxiv.org/abs/2306.00752. Original paper copyright
 (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Heterogeneous Missingness Weak-Variance Quadratic-Form Bounds (Appendix F.2)
 
 Formalization of Lemma 4 (`main.tex:883-928`, the second lemma of Appendix F.2
-`\label{proof:heterogeneous}`) in `arXiv:2306.00752v1`, establishing the directional fourth-moment
+`\label{proof:heterogeneous}`) in `arXiv:2306.00752v3`, establishing the directional fourth-moment
 weak-variance bounds for `diag(Y Yᵀ)` and `off(Y Yᵀ)` under heterogeneous MAR missingness, together
 with the Gaussian scaling counterexample (`not_integral_inner_diagPart_outerProd_sq_le_linear_norm`)
 refuting the missing exponent on `‖Σ‖` in `main.tex:887`, proved under standard Lean axioms.

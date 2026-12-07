@@ -1,6 +1,8 @@
-# Formalization of `arXiv:2303.11402v1`
+# Formalization of `arXiv:2303.11402v2`
 
-Lean 4 formalization of *Phase transition in percolation games on rooted Galton-Watson trees* (`arXiv:2303.11402v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Phase transition in percolation games on rooted Galton-Watson trees* (`arXiv:2303.11402v2`).
 
 ## Formalization Notes
 
@@ -13,7 +15,7 @@ None.
 - **Title**: *Phase transition in percolation games on rooted Galton-Watson trees*
 - **Author(s)**: Sayar Karmakar, Moumanti Podder, Souvik Roy, Soumyarup Sadhukhan
 - **Copyright**: Copyright © 2023 Sayar Karmakar, Moumanti Podder, Souvik Roy, Soumyarup Sadhukhan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.11402 (`arXiv:2303.11402v1`); arXiv math.PR (2023-03-20)
+- **Source**: https://arxiv.org/abs/2303.11402 (`arXiv:2303.11402v2`); arXiv math.PR (2023-03-20)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -28,7 +30,7 @@ All declarations live in `namespace Papers.arxiv_2303_11402` and are built direc
 
 | Module | Source Coverage | Key Declarations |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2303_11402.lean`](Papers/arxiv_2303_11402/) | Full compiled paper (`arXiv:2303.11402v1`) | Top-level umbrella exporting all 9 submodules |
+| [`Papers/arxiv_2303_11402.lean`](Papers/arxiv_2303_11402/) | Full compiled paper (`arXiv:2303.11402v2`) | Top-level umbrella exporting all 9 submodules |
 | [`Defs.lean`](Papers/arxiv_2303_11402/Defs.lean) | §1.2, §2 (including Lemma 2.1), §2.1 | `MemGameParams`, `labelMeasure`, `bondPlayStep`, `bondWin`, `bondLose`, `bondDraw`, `bondDuration`, `iUnion_bondWinBy_eq_bondWin`, `bondDraw_eq_compl` |
 | [`SiteGame.lean`](Papers/arxiv_2303_11402/SiteGame.lean) | §1.2, §3 | `sitePlayStep`, `siteWin`, `siteLose`, `siteDraw`, `siteDuration`, `sitePlayOutcome_eq_bondPlayOutcome`, `iUnion_siteWinBy_eq_siteWin` |
 | [`Measures.lean`](Papers/arxiv_2303_11402/Measures.lean) | §1.2–§1.3, §2 (Lemma 2.1), §3 | `bondGameMeasure`, `siteGameMeasure`, `gwGameMap`, `bondWinByProb_tendsto`, `siteWinByProb_tendsto` |

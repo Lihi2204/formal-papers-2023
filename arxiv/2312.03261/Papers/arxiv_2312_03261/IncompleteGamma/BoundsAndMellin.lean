@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,13 +50,13 @@ $\nu = -1, z = 1/2$.
 
 ## Source correspondence
 
-* Equation (3), Proposition 1, Example 1, and Example 3 of `arXiv:2312.03261v1`:
+* Equation (3), Proposition 1, Example 1, and Example 3 of `arXiv:2312.03261v2`:
   imaginary-boundary estimates, Mellin transform identity (9) for $x^{-\nu}\Gamma(\nu, x)$, and
   Mellin transform identity for $e^x \Gamma(\nu, x)$.
 
 ## Formalization notes
 
-* In Example 3 (`main.tex`, line 469 of `arXiv:2312.03261v1`), the cited Mellin transform condition
+* In Example 3 (`main.tex`, line 469 of `arXiv:2312.03261v2`), the cited Mellin transform condition
   $0 < \mathrm{Re}(z) < 1 - \mathrm{Re}(\nu)$ omits the origin-integrability requirement
   $\mathrm{Re}(z + \nu) > 0$ when $\mathrm{Re}(\nu) < 0$. The sharp convergence strip is
   $\max(0, -\mathrm{Re}(\nu)) < \mathrm{Re}(z) < 1 - \mathrm{Re}(\nu)$, witnessed by
@@ -880,7 +880,7 @@ theorem exists_norm_upperIncompleteGamma_rightHalfPlane_le (s : ℂ) :
 
 /-! ### 2. Gradshteyn--Ryzhik 6.455.1 Mellin Transform of `x ^ (-ν) * Γ(ν, x)` -/
 
-/-- Gradshteyn--Ryzhik 6.455.1 (`arXiv:2312.03261v1`, Equation (9)): for $\mathrm{Re}(z) > 0$ and
+/-- Gradshteyn--Ryzhik 6.455.1 (`arXiv:2312.03261v2`, Equation (9)): for $\mathrm{Re}(z) > 0$ and
 $\mathrm{Re}(z - \nu) > 0$, $x \mapsto x^{-\nu} \Gamma(\nu, x)$ has Mellin transform
 $\Gamma(z) / (z - \nu)$ at $z$. -/
 theorem hasMellin_cpow_neg_mul_upperIncompleteGamma {ν z : ℂ}
@@ -1079,7 +1079,7 @@ private lemma exp_mul_upperIncompleteGamma_ofReal_eq_integral {ν : ℂ}
     _ = ((x : ℂ) + (t : ℂ)) ^ (ν - 1) * Complex.exp (-t) := by
           congr 2; ring
 
-/-- Repaired Oberhettinger 5.26 (`arXiv:2312.03261v1`, Example 3, line 469):
+/-- Repaired Oberhettinger 5.26 (`arXiv:2312.03261v2`, Example 3, line 469):
 for $\max(0, -\mathrm{Re}\,\nu) < \mathrm{Re}\,z < 1 - \mathrm{Re}\,\nu$, the function
 $x \mapsto e^x \Gamma(\nu, x)$ has Mellin transform
 $\frac{\pi \Gamma(z)}{\Gamma(1 - \nu)\sin(\pi(\nu + z))}$ at $z$. -/
@@ -1363,7 +1363,7 @@ theorem mellin_exp_mul_upperIncompleteGamma {ν z : ℂ}
       Real.pi * Complex.Gamma z / (Complex.Gamma (1 - ν) * Complex.sin (Real.pi * (ν + z))) :=
   (hasMellin_exp_mul_upperIncompleteGamma hz hz1).2
 
-/-- Divergence counterexample (`arXiv:2312.03261v1`, Example 3, line 469): at $\nu = -1$ and
+/-- Divergence counterexample (`arXiv:2312.03261v2`, Example 3, line 469): at $\nu = -1$ and
 $z = 1/2$, the paper's unguarded strip condition $0 < \mathrm{Re}(z) < 1 - \mathrm{Re}(\nu)$ holds
 ($0 < 1/2 < 2$), yet $\mathrm{Re}(z + \nu) = -1/2 < 0$, so $x \mapsto e^x \Gamma(-1, x)$ is not
 Mellin-convergent at $z = 1/2$. -/

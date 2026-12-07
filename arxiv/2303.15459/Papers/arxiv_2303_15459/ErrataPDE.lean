@@ -12,11 +12,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_15459.POptimAlgebra
 public import Papers.arxiv_2303_15459.VariationalPDE
 public import Papers.arxiv_2303_15459.TestProblemsBox
 public import PaperLib.Analysis.ParabolicEllipticSchauder.UnitBallDomain
 
+import Papers.arxiv_2303_15459.POptimAlgebra
 import PaperLib.Analysis.ParabolicEllipticSchauder.NeumannSpaces
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
@@ -105,7 +105,7 @@ private lemma jacobianMatrix2_saddle_xy (x : E2) :
 
 /-- Counterexample for omitting `· n̂` on `α ∇ m₁` in the spatially weighted Robin boundary
 condition at `main.tex:612`: on the unit disk `D = unitBallNeumannDomain 2` with the classical
-hyperbolic Monge–Ampère solution `u(x) = x₁ x₂`, `m = ∇ u`, `P = symMat2 0 0 1`, `b = m`, and
+hyperbolic Monge–Ampère solution `u(x) = x₁ x₂`, `m = ∇ u`, `P = Matrix.of ![![0, 1], ![1, 0]]`,
 spatially varying weight `α(x) = 1 / 4 + x₁² / 4 ∈ (0, 1)`, `m` achieves
 `weightedFunctionalJ D α m P b = 0` and satisfies `IsWeightedRobinSolution D α P b m`, yet at
 `x₀ = (1, 0) ∈ ∂D` (with outward normal `n̂ = (1, 0)` and `α(x₀) = 1 / 2`) the gradient
@@ -113,11 +113,11 @@ spatially varying weight `α(x) = 1 / 4 + x₁² / 4 ∈ (0, 1)`, `m` achieves
 so `(1 - α) m₁ n̂ + α ∇ m₁` is not any scalar multiple of `n̂` and cannot match
 `((1 - α) b₁ + α ⟪p₁, n̂⟫) n̂`. -/
 theorem erratum_variable_alpha_robin_bc_tangential :
-    let D : GaussGreenBundle 2 := TauCeti.PDE.unitBallNeumannDomain 2
+    (let D : GaussGreenBundle 2 := TauCeti.PDE.unitBallNeumannDomain 2
     let α : E2 → ℝ := fun x ↦ (1 / 4 : ℝ) + (1 / 4 : ℝ) * x 0 ^ 2
     let u : E2 → ℝ := fun x ↦ x 0 * x 1
     let m : E2 → E2 := gradient u
-    let P : E2 → M2 := fun _ ↦ symMat2 0 0 1
+    let P : E2 → M2 := fun _ ↦ Matrix.of ![![0, 1], ![1, 0]]
     let b : E2 → E2 := m
     let x₀ : E2 := e2 1 0
     TauCeti.PDE.IsSmoothNeumannDomain (1 / 2) D ∧
@@ -136,7 +136,7 @@ theorem erratum_variable_alpha_robin_bc_tangential :
         ⟪gradient (fun y ↦ m y 0) x₀, D.outwardNormal x₀⟫_ℝ • D.outwardNormal x₀ ≠ 0 ∧
       ∀ c : ℝ,
         ((1 - α x₀) * m x₀ 0) • D.outwardNormal x₀ + α x₀ • gradient (fun y ↦ m y 0) x₀ ≠
-          c • D.outwardNormal x₀ := by
+          c • D.outwardNormal x₀) := by
   intro D α u m P b x₀
   have hD : TauCeti.PDE.IsSmoothNeumannDomain (1 / 2) D :=
     TauCeti.PDE.isSmoothNeumannDomain_unitBallNeumannDomain
@@ -164,7 +164,7 @@ theorem erratum_variable_alpha_robin_bc_tangential :
     rw [isHyperbolicMASolution_iff]
     refine ⟨hD.isOpen, hconn, hD.isOpen, hconn, (hu_cd.of_le le_top).contDiffOn,
       fun _ _ ↦ (hu_cd.of_le le_top).contDiffAt, fun _ _ ↦ one_ne_zero, fun x _ ↦ ?_, ?_⟩
-    · rw [← det_jacobianMatrix2_gradient]
+    · rw [← det_jacobianMatrix2_gradient (hm_cd.differentiable (by norm_num) x)]
       change (jacobianMatrix2 m x).det + (1 : ℝ) ^ 2 = 0
       rw [jacobianMatrix2_saddle_xy, det_symMat2]
       norm_num
@@ -184,12 +184,14 @@ theorem erratum_variable_alpha_robin_bc_tangential :
       nlinarith [norm_nonneg x]
     dsimp [α]
     exact ⟨by nlinarith [sq_nonneg (x 0)], by nlinarith⟩
+  have hP_sym : ∀ x, P x = symMat2 0 0 1 := fun _ ↦ by
+    dsimp [P]
+    rw [symMat2_def]
   have hJ0 : weightedFunctionalJ D α m P b = 0 := by
     rw [weightedFunctionalJ_apply]
     have hI : (∫ x in D.interiorSet, α x * ‖jacobianMatrix2 m x - P x‖ ^ 2) = 0 :=
       setIntegral_eq_zero_of_forall_eq_zero fun x _ ↦ by
-        rw [show P x = symMat2 0 0 1 from rfl, ← jacobianMatrix2_saddle_xy x, sub_self, norm_zero,
-          sq, mul_zero, mul_zero]
+        rw [hP_sym x, ← jacobianMatrix2_saddle_xy x, sub_self, norm_zero, sq, mul_zero, mul_zero]
     have hB : (∫ x in D.boundarySet, (1 - α x) * ‖m x - b x‖ ^ 2 ∂D.boundaryMeasure) = 0 :=
       setIntegral_eq_zero_of_forall_eq_zero fun x _ ↦ by simp [b]
     rw [hI, hB]
@@ -229,7 +231,7 @@ theorem erratum_variable_alpha_robin_bc_tangential :
   have hsol : IsWeightedRobinSolution D α P b m := by
     refine isWeightedRobinSolution_iff.mpr ⟨hD.isOpen, hD.isBounded, hconn, hD.isGaussGreen,
       hm_cd.contDiffOn, fun _ _ ↦ (hm_cd.of_le one_le_two).contDiffAt, contDiff_const.contDiffOn,
-      continuousOn_const, fun _ _ ↦ symMat2_isSymm 0 0 1, hα_cd.contDiffOn,
+      continuousOn_const, fun x _ ↦ hP_sym x ▸ symMat2_isSymm 0 0 1, hα_cd.contDiffOn,
       hα_cd.continuous.continuousOn, hα_bd,
       (hm_cd.of_le one_le_two).continuous.continuousOn, fun k ↦ ?_⟩
     match k with

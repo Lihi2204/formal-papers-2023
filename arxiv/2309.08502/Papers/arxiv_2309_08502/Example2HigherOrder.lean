@@ -28,7 +28,7 @@ import Papers.arxiv_2309_08502.MainTheorems
 
 This module complements `Papers.arxiv_2309_08502.Examples` for Section 3, Example 2
 (`JSSK2023v4.tex`, lines 301–314) of Jitender Singh and Sanjeev Kumar, *Irreducibility via
-location of zeros* (`arXiv:2309.08502v1`), proving full complex zero separation under the paper's
+location of zeros* (`arXiv:2309.08502v2`), proving full complex zero separation under the paper's
 exact exponent bound `2 * (m + ℓ) + j ≤ k`, unconditional irreducibility for `ℓ = 2`, and
 unconditional irreducibility for all `ℓ ≥ 2` when `m = j + 1`.
 
@@ -710,7 +710,7 @@ private lemma eval_example2Poly_comp_ell2 {p j m k d : ℕ} (hj : 2 < j) (hm : j
   ring
 
 /-- Unconditional irreducibility of `example2Poly p 2 j m k d ε` in `ℤ[X]` under the exact
-parameter hypotheses of Section 3, Example 2 (`arXiv:2309.08502v1`, lines 301–314) for `ℓ = 2`:
+parameter hypotheses of Section 3, Example 2 (`arXiv:2309.08502v2`, lines 301–314) for `ℓ = 2`:
 prime `p ≥ 1 + d`, `j > 2`, `m ≥ j + 1`, `k ≥ 2 * (m + 2) + j`, `d ≥ 1`, and `ε ∈ {1, -1}`. -/
 theorem irreducible_example2Poly_of_ell_eq_two {p j m k d : ℕ} {ε : ℤ} (hp : p.Prime)
     (hj : 2 < j) (hm : j + 1 ≤ m) (hk : 2 * (m + 2) + j ≤ k) (hd1 : 1 ≤ d) (hpd : 1 + d ≤ p)
@@ -1108,7 +1108,7 @@ theorem irreducible_example2Poly_of_ell_eq_two {p j m k d : ℕ} {ε : ℤ} (hp 
 
 /-- Unconditional irreducibility of `example2Poly p ℓ j (j + 1) k d ε` in `ℤ[X]` for all
 `ℓ ≥ 2` when `m = j + 1`, under the exact parameter hypotheses of Section 3, Example 2
-(`arXiv:2309.08502v1`, lines 301–314): prime `p ≥ 1 + d`, `ℓ ≥ 2`, `j > ℓ`,
+(`arXiv:2309.08502v2`, lines 301–314): prime `p ≥ 1 + d`, `ℓ ≥ 2`, `j > ℓ`,
 `k ≥ 2 * (j + 1 + ℓ) + j`, `d ≥ 1`, and `ε ∈ {1, -1}`. -/
 theorem irreducible_example2Poly_of_m_eq_j_add_one {p ℓ j k d : ℕ} {ε : ℤ} (hp : p.Prime)
     (hℓ : 2 ≤ ℓ) (hj : ℓ < j) (hk : 2 * (j + 1 + ℓ) + j ≤ k) (hd1 : 1 ≤ d) (hpd : 1 + d ≤ p)

@@ -16,16 +16,16 @@ public import Papers.arxiv_2304_08684.IntermittentFilter
 import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
-# Section 5 Filter-Off Trigger Erratum Counterexamples and Repaired Witness
+# Section 5 Filter-Off Trigger Counterexamples and Repaired Witness
 
 Formal counterexamples and sign-repaired witness on `EuclideanSpace ℝ (Fin 1)` for Section 5
-(eq. `\eqref{trigger:filter_off}` and Theorem 1) of:
+(Eq. (15b) at `main.tex:492` and Theorem 6 at `main.tex:513-525`) of:
 Pio Ong and Aaron D. Ames, *"Intermittent Safety Filters for Event-Triggered Safety Maneuvers with
 Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
 
 ## Main declarations
 
-* **Shared 1D erratum system**:
+* **Shared 1D counterexample and witness system**:
   `Papers.arxiv_2304_08684.erratumUnitVec`,
   `Papers.arxiv_2304_08684.erratumUnitVec_def`,
   `Papers.arxiv_2304_08684.erratumBarrier`,
@@ -47,12 +47,12 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
 
 ## Formalization Notes
 
-* **`arXiv:2304.08684v1` Section 5, eq. `\eqref{trigger:filter_off}`**:
-  The printed off-trigger function `\Xi_\off(x) = \Xi_\on(x) - c` triggers when `\Xi_\on(x) ≤ c`
-  instead of `\Xi_\on(x) ≥ c`, causing both non-existence of `t_0^\off` from states with
-  `\Xi_\on(x_0) > c` (`literalFilterOffTrigger_nonexistence_counterexample`) and Zeno collapse
-  `t_i^\off = t_i^\on = 1` with zero off-period MIET (`literalFilterOffTrigger_counterexample`).
-  Under the sign-repaired trigger `filterOffTriggerFn` (`c - \Xi_\on(x)`), the same 1D system
+* **`arXiv:2304.08684v1` Section 5, Eq. (15b) (`main.tex:489-494`)**:
+  The printed off-trigger function `Ξ_off(x) = Ξ_on(x) - c` triggers when `Ξ_on(x) ≤ c`
+  instead of `Ξ_on(x) ≥ c`, causing both non-existence of `t_0^off` from states with
+  `Ξ_on(x_0) > c` (`literalFilterOffTrigger_nonexistence_counterexample`) and Zeno collapse
+  `t_i^off = t_i^on = 1` with zero off-period MIET (`literalFilterOffTrigger_counterexample`).
+  Under the sign-repaired trigger `filterOffTriggerFn` (`c - Ξ_on(x)`), the same 1D system
   exhibits a periodic switching trajectory with uniform off-period MIET `τ = 1`, divergent
   switching times, and global safety (`repairedFilterOffTrigger_witness`).
 -/
@@ -63,7 +63,7 @@ open Filter Metric Set Topology
 
 namespace Papers.arxiv_2304_08684
 
-/-! ### Shared 1D Erratum System and Helper Lemmas -/
+/-! ### Shared 1D Counterexample System and Helper Lemmas -/
 
 section SharedErratumSystem
 
@@ -144,8 +144,8 @@ theorem erratumNomControl_def :
 theorem erratumNomControl_apply (x : EuclideanSpace ℝ (Fin 1)) :
     erratumNomControl x = 0 := by rfl
 
-/-- Safety-promoting QP filter (`\eqref{eq:filter_inc}`) for the 1D erratum system with `dBar = 0`,
-`b = 1`, and `kNom = erratumNomControl`. -/
+/-- Safety-promoting QP filter (Eq. (16), `main.tex:496-499`) for the 1D counterexample system
+with `dBar = 0`, `b = 1`, and `kNom = erratumNomControl`. -/
 noncomputable def erratumFilter (x : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin 1) :=
   safetyPromotingFilter (fun _ ↦ erratumUnitVec)
     (fun _ ↦ ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1)))
@@ -249,21 +249,21 @@ private lemma erratumFilterOnTrigger_lipschitz :
 
 end SharedErratumSystem
 
-/-! ### Source Erratum Counterexamples and Sign-Repaired Periodic Witness -/
+/-! ### Section 5 Counterexamples and Sign-Repaired Periodic Witness -/
 
 section CounterexamplesAndWitness
 
-/-- **Source Erratum Counterexample, Part 1 (`arXiv:2304.08684v1` Section 5, eq.
-`\eqref{trigger:filter_off}` and Theorem 1)**:
+/-- **Section 5 Sign-Discrepancy Counterexample, Part 1 (`arXiv:2304.08684v1` Section 5, Eq. (15b)
+at `main.tex:492` and Theorem 6 at `main.tex:513-525`)**:
 On `EuclideanSpace ℝ (Fin 1)` with `f = erratumFlow`, `h = erratumBarrier`, `dBar = 0`, `α r = r`,
 `kNom = erratumNomControl`, `b = 1`, `c = 1`, `hBar = 2`, and `k = erratumFilter`:
-1. Every standing and local hypothesis of Theorem 1 holds;
+1. Every standing and local hypothesis of Theorem 6 holds;
 2. Starting at `x 0 = (-2 : ℝ) • erratumUnitVec ∈ Dynamics.safeSet erratumBarrier`, the closed-loop
    trajectory `x t = (-2 - t) • erratumUnitVec` of `erratumFilter` satisfies
    `HasDerivAt x (erratumFlow (x t) (erratumFilter (x t)) + 0) t` for all `t : ℝ`, yet
    `literalFilterOffTriggerFn erratumFlow erratumNomControl erratumBarrier 0 α 1 (x t) = 1 + t > 0`
    for all `t ≥ 0`;
-3. Consequently, no off-trigger time `tOff` exists, refuting Theorem 1's first claim under the
+3. Consequently, no off-trigger time `tOff` exists, refuting Theorem 6's first claim under the
    literal printed sign. -/
 theorem literalFilterOffTrigger_nonexistence_counterexample :
     let α : ℝ → ℝ := fun r ↦ r
@@ -317,10 +317,10 @@ theorem literalFilterOffTrigger_nonexistence_counterexample :
     erratumFilter_minimizer, erratumFilter_isSafetyPromotingControl, erratumFlow_nom_bdd,
     erratumFilterOnTrigger_lipschitz, hx0_safe, hx_deriv, hlit_pos, hno_tOff⟩
 
-/-- **Source Erratum Counterexample, Part 2 (`arXiv:2304.08684v1` Section 5, eq.
-`\eqref{trigger:filter_off}` and Theorem 1)**:
+/-- **Section 5 Sign-Discrepancy Counterexample, Part 2 (`arXiv:2304.08684v1` Section 5, Eq. (15b)
+at `main.tex:492` and Theorem 6 at `main.tex:513-525`)**:
 On the same 1D system (`erratumFlow`, `erratumBarrier`, `erratumNomControl`, `erratumFilter`):
-1. Every standing and local hypothesis of Theorem 1 holds;
+1. Every standing and local hypothesis of Theorem 6 holds;
 2. Starting at `x (tOn 0) = -erratumUnitVec ∈ Dynamics.safeSet erratumBarrier`, the trajectory
    `x t = (t - 1) • erratumUnitVec` with `tOn i = if i = 0 then 0 else 1` and
    `tOff i = if i = 0 then 0 else 1` is an exact infinite-switch

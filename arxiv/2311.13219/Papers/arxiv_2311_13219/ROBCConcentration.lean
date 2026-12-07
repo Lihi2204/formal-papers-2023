@@ -63,10 +63,10 @@ bilinear cone `bilinearCone n`:
 
 ## Source correspondence
 
-Corresponds to `Adversarial_PhaseLift.tex`, Section 3.2 (Theorem 4
-`\label{l_17}`, Corollary 1 `\label{co1}`, Lemma 3 `\label{X}`, Equations `\label{l_X1}` and
-`\label{l_X2}`), Section 3.3 (Equations `\label{prf_thm4_1}` and `\label{prf_thm4_2}`), and
-Section 6.1 (Lemma 8 `\label{X2}`) of `arXiv:2311.13219v1`.
+Corresponds to `Adversarial_PhaseLift.tex`, Section 3.2 (Theorem 4 at
+`Adversarial_PhaseLift.tex:450`, Corollary 1 at `Adversarial_PhaseLift.tex:461`, Lemma 3 at
+`Adversarial_PhaseLift.tex:473`, Eq. (13)-(14)), Section 3.3 (Eq. (19)-(20)), and Section 6.1
+(Lemma 8 at `Adversarial_PhaseLift.tex:1141`) of `arXiv:2311.13219v1`.
 
 ## Formalization Notes
 
@@ -1394,6 +1394,24 @@ theorem corollary1_cone_l1_lower_bound {m n : ℕ} {γ : ℝ}
   refine (hasROBC_of_euclidean_sphere_cover_and_upperNuclearRIP
     hN_cover (by dsimp [δ]; norm_num) hrip hnet_all).mono_const ?_
   dsimp [c_net, δ, ε]; linarith
+
+/-- **Upper nuclear-norm RIP implies upper `\ell_1/\ell_2`-RIP on low-rank symmetric matrices**:
+combining a lower `\ell_1/\ell_2` bound on rank-`≤ k` symmetric matrices with
+`HasUpperNuclearRIP a C₀` yields `HasL1L2RIP a k c₁ (C₀ * √k)`. -/
+theorem hasL1L2RIP_of_lower_and_hasUpperNuclearRIP {m n k : ℕ} {a : Fin m → Fin n → ℝ}
+    {c₁ C₀ : ℝ} (hC₀ : 0 ≤ C₀)
+    (hlower : ∀ X : Matrix (Fin n) (Fin n) ℝ, X.IsSymm → X.rank ≤ k →
+      c₁ * frobeniusNorm X ≤ (1 / (m : ℝ)) * measureL1 a X)
+    (hupper : HasUpperNuclearRIP a C₀) :
+    HasL1L2RIP a k c₁ (C₀ * Real.sqrt k) := by
+  rw [hasL1L2RIP_iff]; rw [hasUpperNuclearRIP_iff] at hupper
+  intro X hX hrank
+  refine ⟨hlower X hX hrank, ?_⟩
+  calc (1 / (m : ℝ)) * measureL1 a X
+      ≤ C₀ * Matrix.traceNorm X := hupper X hX
+    _ ≤ C₀ * (Real.sqrt k * frobeniusNorm X) :=
+        mul_le_mul_of_nonneg_left (traceNorm_le_sqrt_rank_mul_frobeniusNorm hX hrank) hC₀
+    _ = C₀ * Real.sqrt k * frobeniusNorm X := by ring
 
 end Papers.arxiv_2311_13219
 end

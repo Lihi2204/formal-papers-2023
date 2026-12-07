@@ -78,9 +78,9 @@ This module formalizes the second half of Section 2 of Gangyong Lee, *The ration
     `isRationallyComplete_atPrimeProdZMod`, `minimal_isRationallyComplete_atPrimeProdZMod`.
   - Line-342 remark (lines 342–343): `isRelDense_range_inl_zmod_int`,
     `not_isEssential_range_inl_zmod`, `not_isRelDense_range_inl_zmod_zmod`.
-  - Theorem 2.16 (`\label{qiemqi}`, lines 373–383): `rationalHull_isQuasiContinuous`,
+  - Theorem 2.16 (lines 373–383): `rationalHull_isQuasiContinuous`,
     `rationalHull_isQuasiInjective`.
-  - Remark 2.17 (`\label{qiemqi2}`, lines 388–392): `rationalHull_isExtending`,
+  - Remark 2.17 (lines 388–392): `rationalHull_isExtending`,
     `bijective_rationalHullEmbed_of_injective`, `equivRationalHullOfInjective`.
   - Example 2.18(i) (lines 398–399): `rationalHullIntEquivRat`, `injective_rationalHull_int`,
     `isQuasiInjective_rationalHull_int`, `not_isQuasiInjective_int`.

@@ -12,6 +12,7 @@ See README.md. -/
 public import Papers.arxiv_2309_09999.ExtremumMPG
 
 import PaperLib.Combinatorics.StructuralDecomposition.PlanarMapSurgery
+import Papers.arxiv_2309_09999.Exactness
 import Papers.arxiv_2309_09999.CycleSeparation
 
 /-!
@@ -40,44 +41,44 @@ lemma zmod2_or_split (z : ZMod 2) : z = 0 ∨ z = 1 := by
 structure FourCyclePreSide [Finite V] {G : SimpleGraph V} (M : PlanarMap G)
     (R : Quotient (SameCycle.setoid M.facePerm) → ZMod 2) (a b c d : V) where
   /-- Vertex subset lying on this side (including the `4`-cycle boundary). -/
-  V_side : Set V
-  /-- Vertex rotation permutation on darts of the induced subgraph `G.induce V_side`. -/
-  rot : Perm (G.induce V_side).Dart
-  /-- Face permutation on darts of the induced subgraph `G.induce V_side`. -/
-  facePerm : Perm (G.induce V_side).Dart
-  facePerm_eq : facePerm = rot * (G.induce V_side).dartSymmPerm
-  rot_fst : ∀ u : (G.induce V_side).Dart, (rot u).fst = u.fst
-  sameCycle_of_fst_eq : ∀ u₁ u₂ : (G.induce V_side).Dart,
+  vSide : Set V
+  /-- Vertex rotation permutation on darts of the induced subgraph `G.induce vSide`. -/
+  rot : Perm (G.induce vSide).Dart
+  /-- Face permutation on darts of the induced subgraph `G.induce vSide`. -/
+  facePerm : Perm (G.induce vSide).Dart
+  facePerm_eq : facePerm = rot * (G.induce vSide).dartSymmPerm
+  rot_fst : ∀ u : (G.induce vSide).Dart, (rot u).fst = u.fst
+  sameCycle_of_fst_eq : ∀ u₁ u₂ : (G.induce vSide).Dart,
     u₁.fst = u₂.fst → rot.SameCycle u₁ u₂
-  conn2 : (G.induce V_side).IsVertexConnected 2
+  conn2 : (G.induce vSide).IsVertexConnected 2
   /-- Boundary dart `a → b` along the separating `4`-cycle. -/
-  d_ab : (G.induce V_side).Dart
+  dAb : (G.induce vSide).Dart
   /-- Boundary dart `b → c` along the separating `4`-cycle. -/
-  d_bc : (G.induce V_side).Dart
+  dBc : (G.induce vSide).Dart
   /-- Boundary dart `c → d` along the separating `4`-cycle. -/
-  d_cd : (G.induce V_side).Dart
+  dCd : (G.induce vSide).Dart
   /-- Boundary dart `d → a` along the separating `4`-cycle. -/
-  d_da : (G.induce V_side).Dart
-  d_ab_fst : d_ab.fst.1 = a
-  d_ab_snd : d_ab.snd.1 = b
-  d_bc_fst : d_bc.fst.1 = b
-  d_bc_snd : d_bc.snd.1 = c
-  d_cd_fst : d_cd.fst.1 = c
-  d_cd_snd : d_cd.snd.1 = d
-  d_da_fst : d_da.fst.1 = d
-  d_da_snd : d_da.snd.1 = a
-  fp1 : facePerm d_ab = d_bc
-  fp2 : facePerm d_bc = d_cd
-  fp3 : facePerm d_cd = d_da
-  fp4 : facePerm d_da = d_ab
-  inner_pow3 : ∀ u : (G.induce V_side).Dart, ¬ facePerm.SameCycle u d_ab → (facePerm ^ 3) u = u
-  lt_card : Nat.card V_side < Nat.card V
-  V_side_eq : V_side = {a, b, c, d} ∪
+  dDa : (G.induce vSide).Dart
+  d_ab_fst : dAb.fst.1 = a
+  d_ab_snd : dAb.snd.1 = b
+  d_bc_fst : dBc.fst.1 = b
+  d_bc_snd : dBc.snd.1 = c
+  d_cd_fst : dCd.fst.1 = c
+  d_cd_snd : dCd.snd.1 = d
+  d_da_fst : dDa.fst.1 = d
+  d_da_snd : dDa.snd.1 = a
+  fp1 : facePerm dAb = dBc
+  fp2 : facePerm dBc = dCd
+  fp3 : facePerm dCd = dDa
+  fp4 : facePerm dDa = dAb
+  inner_pow3 : ∀ u : (G.induce vSide).Dart, ¬ facePerm.SameCycle u dAb → (facePerm ^ 3) u = u
+  lt_card : Nat.card vSide < Nat.card V
+  V_side_eq : vSide = {a, b, c, d} ∪
     {x : V | x ∉ ({a, b, c, d} : Set V) ∧ ∃ u : G.Dart, u.fst = x ∧ R (Quotient.mk _ u) = 0}
-  card_rot : TauCeti.orbitCount rot = Nat.card V_side
+  card_rot : TauCeti.orbitCount rot = Nat.card vSide
   card_face_eq : TauCeti.orbitCount facePerm =
     Nat.card {q : Quotient (SameCycle.setoid M.facePerm) | R q = 0} + 1
-  dart_eq_add : Nat.card (G.induce V_side).Dart =
+  dart_eq_add : Nat.card (G.induce vSide).Dart =
     Nat.card {z : G.Dart | R (Quotient.mk _ z) = 0} + 4
 
 lemma build_four_cycle_pre [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
@@ -1028,9 +1029,9 @@ lemma build_four_cycle_pre [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     have hcard := Nat.card_congr (Equiv.ofBijective χ ⟨hinj, hsurj⟩)
     rw [Nat.card_sum, Nat.card_fin] at hcard; exact hcard.symm
   exact ⟨{
-    V_side := V₁, rot := ρ₁, facePerm := φ₁, facePerm_eq := hface_eq, rot_fst := hρ₁_fst,
-    sameCycle_of_fst_eq := hρ₁_sameCycle, conn2 := h2_V₁, d_ab := d_ab₁, d_bc := d_bc₁,
-    d_cd := d_cd₁, d_da := d_da₁, d_ab_fst := rfl, d_ab_snd := rfl, d_bc_fst := rfl,
+    vSide := V₁, rot := ρ₁, facePerm := φ₁, facePerm_eq := hface_eq, rot_fst := hρ₁_fst,
+    sameCycle_of_fst_eq := hρ₁_sameCycle, conn2 := h2_V₁, dAb := d_ab₁, dBc := d_bc₁,
+    dCd := d_cd₁, dDa := d_da₁, d_ab_fst := rfl, d_ab_snd := rfl, d_bc_fst := rfl,
     d_bc_snd := rfl, d_cd_fst := rfl, d_cd_snd := rfl, d_da_fst := rfl, d_da_snd := rfl,
     fp1 := hnext₁_ab, fp2 := hnext₁_bc, fp3 := hnext₁_cd, fp4 := hnext₁_da,
     inner_pow3 := hinner_pow3, lt_card := hlt₁, V_side_eq := rfl, card_rot := hcard_rot,

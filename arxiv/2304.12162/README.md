@@ -1,7 +1,9 @@
 # `arxiv-2304.12162`: *Preconditioner Design via the Bregman Divergence*
 
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of *Preconditioner Design via the Bregman
-Divergence* (`arXiv:2304.12162v1`) by Andreas Bock and Martin S. Andersen, checked with zero
+Divergence* (`arXiv:2304.12162v7`) by Andreas Bock and Martin S. Andersen, checked with zero
 `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) and zero
 megatheorems.
 
@@ -10,7 +12,7 @@ megatheorems.
 - **Title**: *Preconditioner Design via the Bregman Divergence*
 - **Author(s)**: Andreas Bock, Martin S. Andersen
 - **Copyright**: Copyright © 2023 Andreas Bock, Martin S. Andersen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.12162 (`arXiv:2304.12162v1`); arXiv math.NA (2023)
+- **Source**: https://arxiv.org/abs/2304.12162 (`arXiv:2304.12162v7`); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ megatheorems.
 ## Scope
 
 Every formalizable compiled mathematical definition, lemma, proposition, theorem, corollary,
-remark, and structural construction in `arXiv:2304.12162v1` (`main.tex` through `appendix.tex`,
+remark, and structural construction in `arXiv:2304.12162v7` (`main.tex` through `appendix.tex`,
 covering Definitions 1–2, Lemmas 1–2, Corollaries 1–5, Propositions 1–5, Theorems 1–6, Remarks 1–2,
 and Sections 1.2, 2, 3.1, 3.2, 4, 5, 6.1, and 6.3) is formalized inside
 `namespace Papers.arxiv_2304_12162` under **standard Lean axioms** (`propext`,
@@ -113,7 +115,7 @@ optimality properties are formalized mathematically in `SplittingAndExperiments.
 
 This section records the nine mathematical statement and proof discrepancies observed while
 formalizing Andreas Bock and Martin S. Andersen, *Preconditioner Design via the Bregman
-Divergence* (`arXiv:2304.12162v1`), together with the corresponding counterexample theorems and
+Divergence* (`arXiv:2304.12162v7`), together with the corresponding counterexample theorems and
 sharp repaired statements formalized in Lean 4 under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), followed by minor typographical slips in compiled displays.
 

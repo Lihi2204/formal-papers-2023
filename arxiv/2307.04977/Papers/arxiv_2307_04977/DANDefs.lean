@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Xie, Hengtao He, Shenghui Song, Yonina
    C. Eldar, "Model-Driven Sensing-Node Selection and Power Allocation for Tracking Maneuvering
-   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v1),
+   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v2),
    https://arxiv.org/abs/2307.04977. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2307_04977.MMSurrogate
 import Mathlib.Analysis.Matrix.Order
 
 /-!
-# Alternating Optimization and DAN Layer Definitions (`arXiv:2307.04977v1`, Section III)
+# Alternating Optimization and DAN Layer Definitions (`arXiv:2307.04977v2`, Section III)
 
 Formalizes the Alternating Optimization (AO) decoupling and monotone-descent property for the
 joint sensing-node selection and power-allocation problem, the
@@ -25,7 +25,7 @@ and `DAN_illu_test4.pdf`), the regret functional `danRegret`, the claimed consta
 `danC2`, and shared recurrence/series bounds used by the Theorem 1 refutation
 and repaired convex convergence proof of Lei Xie, Hengtao He, Shenghui Song, and Yonina C. Eldar,
 *Model-Driven Sensing-Node Selection and Power Allocation for Tracking Maneuvering Targets in
-Perceptive Mobile Networks*, `arXiv:2307.04977v1`.
+Perceptive Mobile Networks*, `arXiv:2307.04977v2`.
 
 All results are proved under standard Lean axioms.
 
@@ -46,7 +46,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2307.04977v1`):
+Compiled `main.tex` (`arXiv:2307.04977v2`):
 - Section III (`main.tex:602-630`): Alternating Optimization updates `\label{subj2}` and
   `\label{subj1}`.
 - Section III-B (`main.tex:1075-1257`) & `DAN_illu_test4.pdf`: DAN momentum/step-size layer

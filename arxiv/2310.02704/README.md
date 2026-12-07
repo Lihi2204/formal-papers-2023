@@ -1,5 +1,7 @@
 # Extending Isabelle/HOL's Code Generator with Support for the Go Programming Language (`arXiv:2310.02704`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Extending Isabelle/HOL's Code Generator with support for the Go programming language*

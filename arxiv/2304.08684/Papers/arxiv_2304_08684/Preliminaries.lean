@@ -24,18 +24,18 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Preliminaries: Safety Filters, Event-Triggered Control, and Sample-and-Hold Lifting
 
-Formalization of Section 2 ("Preliminaries", equations `\eqref{sys:nonlinear}`–`\eqref{eq:trigger}`
-and sample-and-hold impulsive lifting) of:
+Formalization of Section 2 ("Preliminaries", Eqs. (1)–(6) at `main.tex:204-255`, Eq. (7) at
+`main.tex:274-279`, and sample-and-hold impulsive lifting at `main.tex:259-270`) of:
 Pio Ong and Aaron D. Ames, *"Intermittent Safety Filters for Event-Triggered Safety Maneuvers with
 Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
 
 ## Main declarations
 
-* **Regular-value safe-set boundary and interior equalities (`\eqref{eq:safeset}`)**:
+* **Regular-value safe-set boundary and interior equalities (Eqs. (2a)–(2c), `main.tex:211-217`)**:
   `Papers.arxiv_2304_08684.interior_safeSet_eq_of_regular`,
   `Papers.arxiv_2304_08684.frontier_safeSet_eq_of_regular`.
 * **Controlled nonlinear trajectories, barrier condition, and Euclidean QP safety filter
-  (`\eqref{sys:nonlinear}`, `\eqref{eq:barr_cond}`, `\eqref{eq:filter}`)**:
+  (Eq. (1), Eq. (3), Eq. (4), `main.tex:204-228`)**:
   `Papers.arxiv_2304_08684.IsControlledTrajectory`,
   `Papers.arxiv_2304_08684.isControlledTrajectory_def`,
   `Papers.arxiv_2304_08684.isControlledTrajectory_iff`,
@@ -45,7 +45,7 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
   `Papers.arxiv_2304_08684.euclideanSafetyFilter_cbfCondition`,
   `Papers.arxiv_2304_08684.euclideanSafetyFilter_minimizer`,
   `Papers.arxiv_2304_08684.eq_euclideanSafetyFilter_of_minimizer`.
-* **Intermittent switched nonlinear trajectories (`\eqref{sys:intermittent}`)**:
+* **Intermittent switched nonlinear trajectories (Eq. (5), `main.tex:234-238`)**:
   `Papers.arxiv_2304_08684.IsIntermittentTrajectory`,
   `Papers.arxiv_2304_08684.isIntermittentTrajectory_def`,
   `Papers.arxiv_2304_08684.isIntermittentTrajectory_iff`,
@@ -58,7 +58,7 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
   `Papers.arxiv_2304_08684.IsIntermittentTrajectory.continuousOn_tail`,
   `Papers.arxiv_2304_08684.IsIntermittentTrajectory.exists_phase_mem`.
 * **Event-trigger rule, impulsive arcs, and sample-and-hold lifting
-  (`\eqref{eq:trigger}`, Section 2.2–2.3)**:
+  (Eq. (6), `main.tex:253-255`; Section 2.2–2.3, `main.tex:251-270`)**:
   `Papers.arxiv_2304_08684.IsEventTrigger`,
   `Papers.arxiv_2304_08684.isEventTrigger_def`,
   `Papers.arxiv_2304_08684.isEventTrigger_iff`,
@@ -81,10 +81,11 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
 
 ## Formalization Notes
 
-None in Section 2.
+* Eq. (6) (`main.tex:254`) omits `\min` in its displayed right-hand side; matching Eqs. (11a),
+  (13), (14a), and (15a), `IsEventTrigger` formalizes the intended minimum (`IsLeast`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 
@@ -177,7 +178,7 @@ section ControlledSystemAndFilter
 
 /-- Solution trajectory `x : ℝ → E` of the closed-loop disturbed nonlinear control system
 `x'(t) = f (x t) (k (x t)) + d t` on `[a, b]`. -/
-def IsControlledTrajectory {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsControlledTrajectory {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → U → E) (k : E → U) (d : ℝ → E) (a b : ℝ) (x : ℝ → E) : Prop :=
   a ≤ b ∧ ContinuousOn x (Icc a b) ∧
     ∀ t ∈ Ioo a b, HasDerivAt x (f (x t) (k (x t)) + d t) t
@@ -278,7 +279,7 @@ theorem mem_safeSet_of_isControlledTrajectory
 
 /-- Minimum-norm Euclidean QP safety filter on `EuclideanSpace ℝ (Fin n)` with input space
 `EuclideanSpace ℝ (Fin m)` for a control-affine system `f(x, u) = f₀ x + g x u`. -/
-noncomputable def euclideanSafetyFilter {n m : ℕ}
+@[expose] noncomputable def euclideanSafetyFilter {n m : ℕ}
     (f₀ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (h : EuclideanSpace ℝ (Fin n) → ℝ) (dBar : ℝ) (α : ℝ → ℝ)
@@ -346,7 +347,7 @@ section IntermittentSystem
 between safety-filtered feedback `k` on `[tOn i, tOff i)` (`(i : ℕ∞) ≤ N`) and nominal feedback
 `kNom` on `[tOff i, tOn (i + 1))` (`(i : ℕ∞) < N`), remaining under nominal control on
 `[tOff n, ∞)` when `N = n` is finite. -/
-def IsIntermittentTrajectory {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsIntermittentTrajectory {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → U → E) (k kNom : E → U) (d : ℝ → E)
     (N : ℕ∞) (tOn tOff : ℕ → ℝ) (x : ℝ → E) : Prop :=
   ContinuousOn x (Ici (tOn 0)) ∧
@@ -520,9 +521,9 @@ end IntermittentSystem
 
 section EventTriggerAndSampleAndHold
 
-/-- Event-trigger time characterization `b = min {t ≥ a | Φ (y t) ≤ 0}` (`\eqref{eq:trigger}`)
-formalized via `IsLeast`. -/
-def IsEventTrigger {E : Type*} (Φ : E → ℝ) (y : ℝ → E) (a b : ℝ) : Prop :=
+/-- Event-trigger time characterization `b = min {t ≥ a | Φ (y t) ≤ 0}` (Eq. (6),
+`main.tex:253-255`) formalized via `IsLeast`. -/
+@[expose] def IsEventTrigger {E : Type*} (Φ : E → ℝ) (y : ℝ → E) (a b : ℝ) : Prop :=
   IsLeast {t : ℝ | a ≤ t ∧ Φ (y t) ≤ 0} b
 
 /-- Definitional unfolding of `IsEventTrigger`. -/
@@ -560,12 +561,13 @@ theorem unique {E : Type*} {Φ : E → ℝ} {y : ℝ → E} {a b₁ b₂ : ℝ}
 
 end IsEventTrigger
 
-/-- Impulsive trajectory arc family `(t, x)` with `N : ℕ∞` jump events (`\eqref{sys:impulse}`) for
-flow vector field `F : E → E`, jump map `G : E → U → E`, impulsive feedback `K : E → U`, and
-disturbance `d : ℝ → E`. Each active flow interval `[t i, t (i + 1)]` (`(i : ℕ∞) < N`) solves
-`x_i'(s) = F (x_i s) + d s` with reset `x_{i+1}(t_{i+1}) = G (x_i(t_{i+1})) (K (x_i(t_{i+1})))`;
-if `N = (n : ℕ)` is finite, `x n` evolves continuously along the flow ODE on `[t n, ∞)`. -/
-def IsImpulsiveArc {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-- Impulsive trajectory arc family `(t, x)` with `N : ℕ∞` jump events (Eq. (7),
+`main.tex:274-279`) for flow vector field `F : E → E`, jump map `G : E → U → E`, impulsive feedback
+`K : E → U`, and disturbance `d : ℝ → E`. Each active flow interval `[t i, t (i + 1)]`
+(`(i : ℕ∞) < N`) solves `x_i'(s) = F (x_i s) + d s` with reset
+`x_{i+1}(t_{i+1}) = G (x_i(t_{i+1})) (K (x_i(t_{i+1})))`; if `N = (n : ℕ)` is finite, `x n`
+evolves continuously along the flow ODE on `[t n, ∞)`. -/
+@[expose] def IsImpulsiveArc {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : E → E) (G : E → U → E) (K : E → U) (d : ℝ → E)
     (N : ℕ∞) (t : ℕ → ℝ) (x : ℕ → ℝ → E) : Prop :=
   (∀ i : ℕ, (i : ℕ∞) < N →
@@ -712,7 +714,7 @@ theorem exists_Icc_mem_of_tendsto {t : ℕ → ℝ} (ht_mono : ∀ i : ℕ, t i 
 
 /-- Augmented impulsive flow vector field `(y, v) ↦ (Fsh y v, 0)` for a sample-and-hold system
 `y' = Fsh y v`. -/
-def sampleAndHoldFlow {E U : Type*} [Zero U] (Fsh : E → U → E) : E × U → E × U :=
+@[expose] def sampleAndHoldFlow {E U : Type*} [Zero U] (Fsh : E → U → E) : E × U → E × U :=
   fun z ↦ (Fsh z.1 z.2, 0)
 
 /-- Evaluation of `sampleAndHoldFlow`. -/
@@ -722,7 +724,7 @@ theorem sampleAndHoldFlow_apply {E U : Type*} [Zero U] (Fsh : E → U → E) (y 
 
 /-- Augmented impulsive reset map `((y, v), Δv) ↦ (y, v + Δv)` for sample-and-hold input
 updates. -/
-def sampleAndHoldJump {E U : Type*} [Add U] : (E × U) → U → (E × U) :=
+@[expose] def sampleAndHoldJump {E U : Type*} [Add U] : (E × U) → U → (E × U) :=
   fun z dv ↦ (z.1, z.2 + dv)
 
 /-- Evaluation of `sampleAndHoldJump`. -/

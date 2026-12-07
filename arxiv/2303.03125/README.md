@@ -1,5 +1,7 @@
 # A Simple 2-Approximation for Maximum-Leaf Spanning Tree (`arXiv:2303.03125v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of I-Cheng Liao and Hsueh-I Lu, *"A Simple 2-Approximation for Maximum-Leaf Spanning Tree"* (`arXiv:2303.03125v1`, DOI: `10.1142/S0129054123420029`), covering both the graph-theoretic 2-approximation analysis (Sections 2–3, including Lemmas 1–4, Equations (1)–(3), and the Figure 4 tightness construction) and the linear-time $O(m)$ Word RAM implementation (Section 4 and Theorem 1), verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

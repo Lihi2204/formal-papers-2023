@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,17 +10,20 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2306_00196.DiscreteOptimality
+public import Papers.arxiv_2306_00196.LeaderFollower
+public import Papers.arxiv_2306_00196.SingleArmRelaxation
+
+import Papers.arxiv_2306_00196.DiscreteOptimality
 
 /-!
 # Sufficient Conditions for Finite Synchronization Time
 
-This module formalizes Propositions 2–5, the block tail bound `\eqref{eq:synctime-tail-bd}`, and
-Remark 1 from Appendix C of `arXiv:2306.00196v1` (reusing
+This module formalizes Propositions 2–5, the block tail bound Eq. (22), and
+Remark 1 from Appendix C of `arXiv:2306.00196v3` (reusing
 Proposition 1, `nonempty_inter_uniqueClosedClass_of_isUnichainMDP`, from `SingleArmRelaxation`):
 
 1. **Finite-horizon positive synchronization probability (Proposition 2), block tail bound
-(`\eqref{eq:synctime-tail-bd}`),
+(Eq. (22)),
    and reachability characterization (Remark 1)**: `syncTime_lt_coe_iff`, `coe_le_syncTime_iff`,
    `setOf_add_le_syncTime_eq`, `markovChainKernel_coe_mul_le_syncTime_le_pow`,
    `meanSyncTime_le_mul_inv_one_sub_iSup`,
@@ -63,7 +66,7 @@ Proposition 1, `nonempty_inter_uniqueClosedClass_of_isUnichainMDP`, from `Single
 ## Source correspondence
 
 * `sufficient-conditions-neurips23f.tex`: Appendix C
-  (`\label{lem:pos-prob-synchronize-suffices}`, `\eqref{eq:synctime-tail-bd}`, Remark 1).
+  (Proposition 2, Eq. (22), Remark 1).
 
 ## Formalization Notes
 
@@ -243,6 +246,7 @@ variable {S : Type*}
 /-- Synchronous action-coupled step relation on state pairs `(s, sHat) : S × S`: the leader state
 `sHat = p.2` selects an action `a : Fin 2` with `0 < π sHat a`, and both `s = p.1` and
 `sHat = p.2` transition to `q.1` and `q.2` with positive probability under action `a`. -/
+@[expose]
 def LFStep (P : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ) (p q : S × S) : Prop :=
   ∃ a : Fin 2, 0 < π p.2 a ∧ 0 < P p.1 a q.1 ∧ 0 < P p.2 a q.2
 
@@ -418,6 +422,7 @@ end MatrixReachabilityAndLFStep
 section AllOneAllZeroPolicies
 
 /-- The all-one policy $\pi_1$, deterministically applying action `1` in every state. -/
+@[expose]
 noncomputable def allOnePolicy (S : Type*) : Matrix S (Fin 2) ℝ :=
   deterministicPolicyMatrix (fun _ : S ↦ (1 : Fin 2))
 
@@ -440,6 +445,7 @@ theorem mdpPolicyTransitionMatrix_allOnePolicy_apply {S : Type*}
   mdpPolicyTransitionMatrix_deterministicPolicyMatrix P (fun _ : S ↦ (1 : Fin 2)) s s'
 
 /-- The all-zero policy $\pi_0$, deterministically applying action `0` in every state. -/
+@[expose]
 noncomputable def allZeroPolicy (S : Type*) : Matrix S (Fin 2) ℝ :=
   deterministicPolicyMatrix (fun _ : S ↦ (0 : Fin 2))
 

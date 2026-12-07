@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Somayeh Aghashahi, Zolfa Zeinalpour-Yazdi,
    Aliakbar Tadaion, Mahdi Boloursaz Mashhadi, Ahmed Elzanaty, "MU-Massive MIMO with Multiple
-   RISs: SINR Maximization and Asymptotic Analysis", arXiv:2303.04272 (v1),
-   https://arxiv.org/abs/2303.04272v1, DOI: https://doi.org/10.1109/LWC.2023.3256187. Original
+   RISs: SINR Maximization and Asymptotic Analysis", arXiv:2303.04272 (v2),
+   https://arxiv.org/abs/2303.04272v2, DOI: https://doi.org/10.1109/LWC.2023.3256187. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 /-!
 # BS-UE-ZF Beamforming and Finite-Antenna RIS Phase Optimization
 
-This module formalizes the finite-antenna portion of Section III-A of `arXiv:2303.04272v1`
+This module formalizes the finite-antenna portion of Section III-A of `arXiv:2303.04272v2`
 (*MU-Massive MIMO with Multiple RISs: SINR Maximization and Asymptotic Analysis*), covering BS-UE
 zero-forcing (ZF) beamforming, unit-power column normalization, and RIS phase optimization under
 standard Lean axioms:
@@ -60,25 +60,38 @@ The asymptotic analysis as $M \to \infty$ (Proposition 1 and Corollary 1) is for
   (`prob_v_k`).
 - `Papers.arxiv_2303_04272.optimalSingleUePhase` /
   `Papers.arxiv_2303_04272.optimalSingleUePhase_achieves_max`: Eq. (8) (`eq_phi_opt`).
+- `Papers.arxiv_2303_04272.bsUeZf_normalized_vs_unnormalized_witness`: finite-$M$ non-vacuity
+  and RIS phase-dependence witness comparing unnormalized collapse vs. unit-power normalization.
 
 ## Source correspondence
 
-- Section III-A (`Zeinalpour_WCL2022-1976.tex:433-466`, `arXiv:2303.04272v1`):
-  -  (lines 435–443) ↔ `bsUeChannelMatrix`, `bsUeZfMatrix`,
+- Section III-A (`Zeinalpour_WCL2022-1976.tex:433-466`, `arXiv:2303.04272v2`):
+  - Eq. (5) (lines 435–443) ↔ `bsUeChannelMatrix`, `bsUeZfMatrix`,
     `bsUeChannelMatrix_mul_bsUeZfMatrix`, `card_le_of_isUnit_bsUeGram`,
     `bsUeZf_zero_interference_blocked`, `bsUeZf_zero_interference_direct`,
-    `bsUeZf_blockedSINR_eq_one_div`, `bsUeZf_normalized_blockedSINR_eq`
-  -  (lines 444–452) ↔ `bsUeQVec`, `bsUeZf_sinr_eq_qVec`,
+    `bsUeZf_blockedSINR_eq_one_div`, `bsUeZf_normalized_blockedSINR_eq`,
+    `bsUeZf_normalized_vs_unnormalized_witness`
+  - Eq. (6) (lines 444–452) ↔ `bsUeQVec`, `bsUeZf_sinr_eq_qVec`,
     `bsUeZf_blockedSINR_eq_qVec`
-  -  (lines 454–462) ↔ `bsUeSumOuterProd`,
+  - Eq. (7) (lines 454–462) ↔ `bsUeSumOuterProd`,
     `sum_norm_sq_vecPairing_eq_quadForm_re`, `sum_norm_sq_vecPairing_le_maxEigenvalue`,
     `exists_unit_vec_eq_maxEigenvalue`, `sum_norm_sq_vecPairing_eq_maxEigenvalue_of_eigenvector`
-  -  (lines 463–466) ↔ `optimalSingleUePhase`,
+  - Eq. (8) (lines 463–466) ↔ `optimalSingleUePhase`,
     `norm_risPhaseVec_pairing_sq_le`, `optimalSingleUePhase_achieves_max`
 
 ## Formalization Notes
 
-None.
+- Section III-A (`Zeinalpour_WCL2022-1976.tex:438-466`, `arXiv:2303.04272v2`): Under the literal
+  unnormalized ZF matrix $\mathbf{W}_{\mathrm{ZF}} = \mathbf{Q}_1^H (\mathbf{Q}_1
+  \mathbf{Q}_1^H)^{-1}$ in Eq. (5), $\mathbf{g}_{k,\ell}^H \mathbf{w}_{b,k,\ell} = 1$, so
+  $\mathrm{SINR}_{b,k,\ell} = 1 / \sigma_{k,\ell}^2$ identically independent of $\mathbf{\Phi}_k$
+  (`bsUeZf_blockedSINR_eq_one_div`). Alongside the verbatim algebraic factorization
+  (`bsUeZf_blockedSINR_eq_qVec`) and single-step updates (Eqs. (7)–(8)), we formalize the
+  unit-power column-normalized beamformers `bsUeZfNormalizedBlockedBeamformer` and
+  `bsUeZfNormalizedDirectBeamformer`, whose finite-$M$ blocked-UE SINR equals
+  $1 / (\mathrm{Re}((\mathbf{Q}_1 \mathbf{Q}_1^H)^{-1}_{(k,\ell),(k,\ell)}) \sigma_{k,\ell}^2)$
+  (`bsUeZf_normalized_blockedSINR_eq`, witnessed at finite $M$ in
+  `bsUeZf_normalized_vs_unnormalized_witness`).
 -/
 
 public section
@@ -729,6 +742,11 @@ noncomputable def bsUeMaxEigenvalue {L_k N : ℕ} (hN : 0 < N) (q : Fin L_k → 
   Finset.sup' Finset.univ ⟨⟨0, hN⟩, Finset.mem_univ _⟩
     (bsUeSumOuterProd_isHermitian q).eigenvalues
 
+theorem bsUeMaxEigenvalue_def {L_k N : ℕ} (hN : 0 < N) (q : Fin L_k → Fin N → ℂ) :
+    bsUeMaxEigenvalue hN q =
+      Finset.sup' Finset.univ ⟨⟨0, hN⟩, Finset.mem_univ _⟩
+        (bsUeSumOuterProd_isHermitian q).eigenvalues := by rfl
+
 /-- Rayleigh-quotient upper bound for the sum-SINR problem: for every $\mathbf{v} \in \mathbb{C}^N$
 with $\sum_i |v_i|^2 \le 1$, $\sum_\ell |\mathbf{v}^H \mathbf{q}_\ell|^2 \le \lambda_{\max}$. -/
 theorem sum_norm_sq_vecPairing_le_maxEigenvalue {L_k N : ℕ} (hN : 0 < N)
@@ -871,5 +889,96 @@ theorem optimalSingleUePhase_bsUeZf_spec {K U_d M N : ℕ} {L : Fin K → ℕ}
         (bsUeQVec H φ h_b h_d k ℓ)‖ ^ 2 := by
   rw [bsUeQVec_def, optimalSingleUePhase_achieves_max]
   exact norm_risPhaseVec_pairing_sq_le _ _ φ_cand
+
+/-- Concrete finite-$M$ non-vacuity and phase-dependence witness ($K = 1, N = 2, U_d = 1, M = 3$):
+1. Both phase profiles $\phi^{(0)} = [0, 0]$ and $\phi^{(1)} = [0, \pi]$ yield nonsingular Gram
+   matrices $\mathbf{Q}_1 \mathbf{Q}_1^H$.
+2. With literal unnormalized $\mathbf{W}_{\mathrm{ZF}}$, $\mathrm{SINR}_{b,0,0} = 1$ at both
+   phase profiles (phase-invariant collapse).
+3. With unit-power column-normalized beamformers, $\mathrm{SINR}_{b,0,0}$ equals $5$ at
+   $\phi^{(0)}$ and $1$ at $\phi^{(1)}$, witnessing non-vacuity and genuine RIS phase dependence.
+-/
+theorem bsUeZf_normalized_vs_unnormalized_witness :
+    let H : Fin 1 → Matrix (Fin 3) (Fin 2) ℂ := fun _ ↦ !![1, 1; 1, 0; 0, 0]
+    let h_b : ∀ _ : Fin 1, Fin 1 → Fin 2 → ℂ := fun _ _ ↦ ![1, 1]
+    let h_d : Fin 1 → Fin 3 → ℂ := fun _ ↦ ![0, 0, 1]
+    let φ0 : Fin 1 → Fin 2 → ℝ := fun _ ↦ ![0, 0]
+    let φ1 : Fin 1 → Fin 2 → ℝ := fun _ ↦ ![0, Real.pi]
+    let Q0 := bsUeChannelMatrix H φ0 h_b h_d
+    let Q1 := bsUeChannelMatrix H φ1 h_b h_d
+    IsUnit (Q0 * Q0ᴴ).det ∧
+    IsUnit (Q1 * Q1ᴴ).det ∧
+    blockedSINR (H 0) (φ0 0) (h_b 0 0)
+      (bsUeZfBlockedBeamformer H φ0 h_b h_d) (bsUeZfDirectBeamformer H φ0 h_b h_d) 1 0 0 = 1 ∧
+    blockedSINR (H 0) (φ1 0) (h_b 0 0)
+      (bsUeZfBlockedBeamformer H φ1 h_b h_d) (bsUeZfDirectBeamformer H φ1 h_b h_d) 1 0 0 = 1 ∧
+    blockedSINR (H 0) (φ0 0) (h_b 0 0)
+      (bsUeZfNormalizedBlockedBeamformer H φ0 h_b h_d)
+      (bsUeZfNormalizedDirectBeamformer H φ0 h_b h_d) 1 0 0 = 5 ∧
+    blockedSINR (H 0) (φ1 0) (h_b 0 0)
+      (bsUeZfNormalizedBlockedBeamformer H φ1 h_b h_d)
+      (bsUeZfNormalizedDirectBeamformer H φ1 h_b h_d) 1 0 0 = 1 := by
+  intro H h_b h_d φ0 φ1 Q0 Q1
+  have hpi : risPhaseFactor Real.pi = -1 := by
+    rw [risPhaseFactor_def, mul_comm, Complex.exp_pi_mul_I]
+  have hG0 : Q0 * Q0ᴴ = Matrix.diagonal (fun idx : UeIdx (fun _ : Fin 1 ↦ 1) 1 ↦
+      match idx with | Sum.inl _ => (5 : ℂ) | Sum.inr _ => (1 : ℂ)) := by
+    ext a b
+    rcases a with ⟨k, ℓ⟩ | u <;> rcases b with ⟨k', ℓ'⟩ | v
+    · fin_cases k; fin_cases ℓ; fin_cases k'; fin_cases ℓ'
+      simp [Q0, H, h_b, φ0, Matrix.mul_apply, Matrix.conjTranspose_apply,
+        Fin.sum_univ_three, Fin.sum_univ_two]
+      norm_num
+    · fin_cases k; fin_cases ℓ; fin_cases v
+      simp [Q0, H, h_b, h_d, φ0, Matrix.mul_apply, Matrix.conjTranspose_apply,
+        Fin.sum_univ_three, Fin.sum_univ_two]
+    · fin_cases u; fin_cases k'; fin_cases ℓ'
+      simp [Q0, H, h_b, h_d, φ0, Matrix.mul_apply, Matrix.conjTranspose_apply,
+        Fin.sum_univ_three, Fin.sum_univ_two]
+    · fin_cases u; fin_cases v
+      simp [Q0, h_d, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three]
+  have hG1 : Q1 * Q1ᴴ = 1 := by
+    ext a b
+    rcases a with ⟨k, ℓ⟩ | u <;> rcases b with ⟨k', ℓ'⟩ | v
+    · fin_cases k; fin_cases ℓ; fin_cases k'; fin_cases ℓ'
+      simp [Q1, H, h_b, φ1, hpi, Matrix.mul_apply, Matrix.conjTranspose_apply,
+        Fin.sum_univ_three, Fin.sum_univ_two]
+    · fin_cases k; fin_cases ℓ; fin_cases v
+      simp [Q1, H, h_b, h_d, φ1, hpi, Matrix.mul_apply, Matrix.conjTranspose_apply,
+        Fin.sum_univ_three, Fin.sum_univ_two]
+    · fin_cases u; fin_cases k'; fin_cases ℓ'
+      simp [Q1, H, h_b, h_d, φ1, hpi, Matrix.mul_apply, Matrix.conjTranspose_apply,
+        Fin.sum_univ_three, Fin.sum_univ_two]
+    · fin_cases u; fin_cases v
+      simp [Q1, h_d, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three]
+  have hdet0 : IsUnit (Q0 * Q0ᴴ).det := by
+    rw [hG0, Matrix.det_diagonal, isUnit_iff_ne_zero, Finset.prod_ne_zero_iff]
+    intro idx _
+    cases idx <;> norm_num
+  have hdet1 : IsUnit (Q1 * Q1ᴴ).det := by
+    rw [hG1, Matrix.det_one]
+    exact isUnit_one
+  have hinv0 : (Q0 * Q0ᴴ)⁻¹ (Sum.inl ⟨0, 0⟩) (Sum.inl ⟨0, 0⟩) = (5 : ℂ)⁻¹ := by
+    have hmul : (Q0 * Q0ᴴ) * Matrix.diagonal (fun idx : UeIdx (fun _ : Fin 1 ↦ 1) 1 ↦
+        match idx with | Sum.inl _ => (5 : ℂ)⁻¹ | Sum.inr _ => (1 : ℂ)) = 1 := by
+      rw [hG0, Matrix.diagonal_mul_diagonal]
+      ext i j
+      by_cases hij : i = j
+      · subst hij; cases i <;> simp
+      · simp [hij]
+    rw [Matrix.inv_eq_right_inv hmul]
+    simp
+  have hinv1 : (Q1 * Q1ᴴ)⁻¹ (Sum.inl ⟨0, 0⟩) (Sum.inl ⟨0, 0⟩) = 1 := by
+    have h1 : (1 : Matrix (UeIdx (fun _ : Fin 1 ↦ 1) 1) _ ℂ)⁻¹ = 1 :=
+      Matrix.inv_eq_right_inv (mul_one _)
+    rw [hG1, h1]
+    simp
+  refine ⟨hdet0, hdet1, ?_, ?_, ?_, ?_⟩
+  · simpa using (bsUeZf_blockedSINR_eq_one_div H φ0 h_b h_d 1 0 0 hdet0).2
+  · simpa using (bsUeZf_blockedSINR_eq_one_div H φ1 h_b h_d 1 0 0 hdet1).2
+  · rw [(bsUeZf_normalized_blockedSINR_eq H φ0 h_b h_d 1 zero_lt_one 0 0 hdet0).2, hinv0]
+    norm_num
+  · rw [(bsUeZf_normalized_blockedSINR_eq H φ1 h_b h_d 1 zero_lt_one 0 0 hdet1).2, hinv1]
+    norm_num
 
 end Papers.arxiv_2303_04272

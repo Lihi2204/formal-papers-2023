@@ -1,12 +1,14 @@
-# Size-Ramsey Numbers of Structurally Sparse Graphs (`arXiv:2307.12028v1`)
+# Size-Ramsey Numbers of Structurally Sparse Graphs (`arXiv:2307.12028v2`)
 
-Lean 4 formalization of *Size‐Ramsey Numbers of Structurally Sparse Graphs* by Nemanja Draganić, Marc Kaufmann, David Munhá Correia, Kalina Petrova, and Raphael Steiner (`arXiv:2307.12028v1`, published in *Random Structures & Algorithms*, DOI `10.1002/rsa.70059`), formalized under standard Lean axioms together with two peer-reviewed published external `PaperLib` megatheorems disclosed below.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Size‐Ramsey Numbers of Structurally Sparse Graphs* by Nemanja Draganić, Marc Kaufmann, David Munhá Correia, Kalina Petrova, and Raphael Steiner (`arXiv:2307.12028v2`, published in *Random Structures & Algorithms*, DOI `10.1002/rsa.70059`), formalized under standard Lean axioms together with two peer-reviewed published external `PaperLib` megatheorems disclosed below.
 
 ## Formalization Notes
 
-**Paper**: Nemanja Draganić, Marc Kaufmann, David Munhá Correia, Kalina Petrova, and Raphael Steiner, *Size‐Ramsey Numbers of Structurally Sparse Graphs*, `arXiv:2307.12028v1` (`https://arxiv.org/abs/2307.12028`), published in *Random Structures & Algorithms* (`https://doi.org/10.1002/rsa.70059`).
+**Paper**: Nemanja Draganić, Marc Kaufmann, David Munhá Correia, Kalina Petrova, and Raphael Steiner, *Size‐Ramsey Numbers of Structurally Sparse Graphs*, `arXiv:2307.12028v2` (`https://arxiv.org/abs/2307.12028`), published in *Random Structures & Algorithms* (`https://doi.org/10.1002/rsa.70059`).
 
-All mathematical results in `main.tex` (`arXiv:2307.12028v1`) hold after two minor statement adjustments noted below. Both adjustments leave all downstream proofs and main theorems (Corollary 2.2, Lemma 3.5, Lemma 3.6, Lemma 3.7, Theorem 1.1, Theorem 1.2, and the planar graph bound) intact. Every counterexample listed below is proved in `namespace Papers.arxiv_2307_12028` using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All mathematical results in `main.tex` (`arXiv:2307.12028v2`) hold after two minor statement adjustments noted below. Both adjustments leave all downstream proofs and main theorems (Corollary 2.2, Lemma 3.5, Lemma 3.6, Lemma 3.7, Theorem 1.1, Theorem 1.2, and the planar graph bound) intact. Every counterexample listed below is proved in `namespace Papers.arxiv_2307_12028` using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -47,13 +49,13 @@ All mathematical results in `main.tex` (`arXiv:2307.12028v1`) hold after two min
 
 ## Source & Attribution
 
-- **Title**: *Size‐Ramsey Numbers of Structurally Sparse Graphs* (`arXiv:2307.12028v1` header: *\vspace{-0.85 cm} Size-Ramsey numbers of structurally sparse graphs*)
+- **Title**: *Size‐Ramsey Numbers of Structurally Sparse Graphs* (`arXiv:2307.12028v2` header: *\vspace{-0.85 cm} Size-Ramsey numbers of structurally sparse graphs*)
 - **Author(s)**: Nemanja Draganić, Marc Kaufmann, David Munhá Correia, Kalina Petrova, Raphael Steiner
 - **Copyright**: Copyright © 2023–2026 Nemanja Draganić, Marc Kaufmann, David Munhá Correia, Kalina Petrova, Raphael Steiner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.12028 (`arXiv:2307.12028v1`), published in *Random Structures & Algorithms*, DOI: https://doi.org/10.1002/rsa.70059
+- **Source**: https://arxiv.org/abs/2307.12028 (`arXiv:2307.12028v2`), published in *Random Structures & Algorithms*, DOI: https://doi.org/10.1002/rsa.70059
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint `arXiv:2307.12028v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint `arXiv:2307.12028v2`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Architecture
 
@@ -70,7 +72,7 @@ All mathematical results in `main.tex` (`arXiv:2307.12028v1`) hold after two min
 - `KrssEmbedding.lean`: Deterministic and random-graph blow-up embedding into $T \boxtimes K_s$ via closed-ball congestion and multi-level regularity inheritance (Lemma 3.7).
 - `MainTheorems.lean`: Proof of Lemma 3.6 ($\hat{r}_k(H) = O(\tau s^2 (\log s / s)^{1/\Delta})$ for $s = \Omega(e^{\sqrt{\log n}})$, including non-asymptotic $s = 1$ boundary analysis), Theorem 1.1 (Parts 1 and 2), Theorem 1.2 (proper minor-closed classes), and the planar graph corollary.
 
-## Source-to-Lean Mapping Table (`main.tex`, `arXiv:2307.12028v1`)
+## Source-to-Lean Mapping Table (`main.tex`, `arXiv:2307.12028v2`)
 
 | Paper Item & Label (`main.tex` lines) | Lean Declaration(s) in `Papers.arxiv_2307_12028` | Notes |
 |:--- |:--- |:--- |

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuming Chen, Daniel Sanz-Alonso, Rebecca
-   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961,
+   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961v1,
    https://arxiv.org/abs/2301.11961, DOI: https://doi.org/10.1088/1361-6420/acff14. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.Sum
 Formalizes full-order and reduced-order state-space model (SSM) realizations, autonomous ODE
 flows, explicit Euler and fourth-order Runge–Kutta (RK4) integrators, uniform spatial
 discretization grids, and canonical product-measure existence from Chen, Sanz-Alonso, and Willett,
-*Reduced-Order Autodifferentiable Ensemble Kalman Filters* (`arXiv:2301.11961`, Section 2).
+*Reduced-Order Autodifferentiable Ensemble Kalman Filters* (`arXiv:2301.11961v1`, Section 2).
 
 ## Main declarations
 
@@ -51,18 +51,16 @@ discretization grids, and canonical product-measure existence from Chen, Sanz-Al
 
 ## Source correspondence
 
-Labels refer to `ROAD-EnKF.tex`:
-- `\label{sec:problemformulation}`, `\label{ssec:settingmotivation}`:
-  `\label{eq:ref_model_state}`, `\label{eq:main_PDE_flow}`.
-- `\label{ssec:rom}`: `\label{eq:param_model_state}`,
-  `\label{eq:combined_model_init}`.
+Corresponds to `ROAD-EnKF.tex`:
+- Section 2, Subsection 2.1 (lines 136–138; Eq. (2.1)–Eq. (2.2), lines 186–191).
+- Subsection 2.2 (lines 199–202, 258–260).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix MeasureTheory TauCeti.Probability
 open scoped ENNReal MatrixOrder ProbabilityTheory RealInnerProductSpace
@@ -128,12 +126,12 @@ variable {dx dy : Type u} {Ω : Type*} (T Tf : ℕ) (x₀ : Ω → EuclideanSpac
   (ξ : ℕ → Ω → EuclideanSpace ℝ dx) (η : ℕ → Ω → EuclideanSpace ℝ dy)
 
 lemma ssmNoiseFamily_def : ssmNoiseFamily T Tf x₀ ξ η = fun idx ↦ match idx with
-    | Sum.inl () => x₀ | Sum.inr (Sum.inl t) => ξ t.1 | Sum.inr (Sum.inr t) => η t.1 := rfl
-@[simp, grind =] lemma ssmNoiseFamily_inl : ssmNoiseFamily T Tf x₀ ξ η (Sum.inl ()) = x₀ := rfl
+    | Sum.inl () => x₀ | Sum.inr (Sum.inl t) => ξ t.1 | Sum.inr (Sum.inr t) => η t.1 := by rfl
+@[simp, grind =] lemma ssmNoiseFamily_inl : ssmNoiseFamily T Tf x₀ ξ η (Sum.inl ()) = x₀ := by rfl
 @[simp, grind =] lemma ssmNoiseFamily_inr_inl (t : ↥(Finset.Icc 1 (T + Tf))) :
-    ssmNoiseFamily T Tf x₀ ξ η (Sum.inr (Sum.inl t)) = ξ t.1 := rfl
+    ssmNoiseFamily T Tf x₀ ξ η (Sum.inr (Sum.inl t)) = ξ t.1 := by rfl
 @[simp, grind =] lemma ssmNoiseFamily_inr_inr (t : ↥(Finset.Icc 1 T)) :
-    ssmNoiseFamily T Tf x₀ ξ η (Sum.inr (Sum.inr t)) = η t.1 := rfl
+    ssmNoiseFamily T Tf x₀ ξ η (Sum.inr (Sum.inr t)) = η t.1 := by rfl
 end NoiseFamilyAPI
 
 /-- Stochastic realization of a full-order SSM `M` on `(Ω, P)` across observation horizon `T` and
@@ -152,7 +150,7 @@ def IsFullOrderSSMRealization.{u} {du dy : Type u} {Ω : Type*}
         y t = fun ω ↦ (M.H t).toEuclideanLin (u t ω) + η t ω) ∧
     iIndepFun (ssmNoiseFamily T Tf (u 0) ξ η) P
 
-@[simp, grind =] lemma isFullOrderSSMRealization_iff.{u} {du dy : Type u} {Ω : Type*}
+@[grind =] lemma isFullOrderSSMRealization_iff.{u} {du dy : Type u} {Ω : Type*}
     [Fintype du] [Fintype dy] [DecidableEq du] [DecidableEq dy] [MeasurableSpace Ω]
     (M : FullOrderSSM du dy) (T Tf : ℕ) (P : Measure Ω)
     (u ξ : ℕ → Ω → EuclideanSpace ℝ du) (y η : ℕ → Ω → EuclideanSpace ℝ dy) :
@@ -352,30 +350,35 @@ end CausalGaussianPushforward
 section ODEFlowAndSpatialGrid
 
 /-- Predicate asserting that `F : E → E` is a time-`Δs` flow map of $\frac{\mathrm{d}u}{\mathrm{d}s}
-= f(u)$ on a real normed space `E`. -/
+= f(u)$ over the finite interval between `0` and `Δs` on a real normed space `E`. -/
 def IsODEFlowMap {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → E) (Δs : ℝ) (F : E → E) : Prop :=
-  ∀ u₀ : E, ∃ γ : ℝ → E, γ 0 = u₀ ∧ (∀ s : ℝ, HasDerivAt γ (f (γ s)) s) ∧ γ Δs = F u₀
+  ∀ u₀ : E, ∃ γ : ℝ → E, γ 0 = u₀ ∧
+    (∀ s ∈ Set.uIcc 0 Δs, HasDerivWithinAt γ (f (γ s)) (Set.uIcc 0 Δs) s) ∧ γ Δs = F u₀
 
-@[simp, grind =] lemma isODEFlowMap_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[grind =] lemma isODEFlowMap_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → E) (Δs : ℝ) (F : E → E) : IsODEFlowMap f Δs F ↔
-      ∀ u₀ : E, ∃ γ : ℝ → E, γ 0 = u₀ ∧ (∀ s : ℝ, HasDerivAt γ (f (γ s)) s) ∧ γ Δs = F u₀ :=
+      ∀ u₀ : E, ∃ γ : ℝ → E, γ 0 = u₀ ∧
+        (∀ s ∈ Set.uIcc 0 Δs, HasDerivWithinAt γ (f (γ s)) (Set.uIcc 0 Δs) s) ∧
+        γ Δs = F u₀ :=
   Iff.rfl
 
 /-- Exact time-`Δs` flow map $u_0 \mapsto u_0 + \Delta_s \cdot v$ for constant $f(u) = v$. -/
 theorem isODEFlowMap_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (v : E) (Δs : ℝ) : IsODEFlowMap (fun _ ↦ v) Δs (fun u₀ ↦ u₀ + Δs • v) :=
   fun u₀ ↦ ⟨fun s ↦ u₀ + s • v, by simp,
-    fun s ↦ by simpa using ((hasDerivAt_id s).smul_const v).const_add u₀, rfl⟩
+    fun s _ ↦ HasDerivAt.hasDerivWithinAt
+      (by simpa using ((hasDerivAt_id s).smul_const v).const_add u₀),
+    rfl⟩
 
 /-- Exact time-`Δs` flow map $u_0 \mapsto e^{\lambda \Delta_s} u_0$ for $f(u) = \lambda u$. -/
 theorem isODEFlowMap_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (lam Δs : ℝ) :
     IsODEFlowMap (fun u : E ↦ lam • u) Δs (fun u₀ ↦ Real.exp (lam * Δs) • u₀) := by
   intro u₀
-  refine ⟨fun s ↦ Real.exp (lam * s) • u₀, by simp, fun s ↦ ?_, rfl⟩
+  refine ⟨fun s ↦ Real.exp (lam * s) • u₀, by simp, fun s _ ↦ ?_, rfl⟩
   have hlin : HasDerivAt (fun r : ℝ ↦ lam * r) lam s := by
     simpa using (hasDerivAt_id s).const_mul lam
-  simpa [mul_comm, mul_smul] using hlin.exp.smul_const u₀
+  exact HasDerivAt.hasDerivWithinAt (by simpa [mul_comm, mul_smul] using hlin.exp.smul_const u₀)
 
 /-- Exact time-`Δs` flow map $u_0 \mapsto \mathrm{diag}(e^{d_i \Delta_s})\,u_0$ for diagonal linear
 vector field $f(u) = \mathrm{diag}(d)\,u$ on `EuclideanSpace ℝ ι`. -/
@@ -391,7 +394,7 @@ theorem isODEFlowMap_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι] (d : ι
       ((Matrix.diagonal c).toEuclideanLin v).ofLp i = c i * v.ofLp i := fun c v i ↦ by
     have hv := congr_fun (Matrix.ofLp_toLpLin (p := 2) (q := 2) (Matrix.diagonal c) v) i
     rwa [Matrix.toLin'_apply, Matrix.mulVec_diagonal] at hv
-  refine ⟨γ, by ext i; simp [hγ], fun s ↦ ?_, by ext i; rw [hγ, hdiag]⟩
+  refine ⟨γ, by ext i; simp [hγ], fun s _ ↦ ?_, by ext i; rw [hγ, hdiag]⟩
   have hsum : HasDerivAt γ (∑ i ∈ Finset.univ,
       (d i * (Real.exp (d i * s) * u₀ i)) • EuclideanSpace.single i (1 : ℝ)) s := by
     refine HasDerivAt.fun_sum fun i _ ↦ ?_
@@ -401,15 +404,16 @@ theorem isODEFlowMap_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι] (d : ι
         (d i * (Real.exp (d i * s) * u₀ i)) s := by
       simpa [mul_assoc, mul_left_comm, mul_comm] using hlin.exp.mul_const (u₀ i)
     exact hcoef.smul_const (EuclideanSpace.single i (1 : ℝ))
+  refine (HasDerivAt.hasDerivWithinAt ?_)
   convert hsum using 1; ext i; rw [hdiag d (γ s) i, hγ]; simp [Pi.single_apply]
 
 /-- Single forward Euler step $u + h \cdot f(u)$ with step size `h`. -/
 def eulerStep {E : Type*} [AddCommGroup E] [Module ℝ E] (f : E → E) (h : ℝ) (u : E) : E :=
   u + h • f u
 lemma eulerStep_def {E : Type*} [AddCommGroup E] [Module ℝ E] (f : E → E) (h : ℝ) :
-    eulerStep f h = fun u ↦ u + h • f u := rfl
+    eulerStep f h = fun u ↦ u + h • f u := by rfl
 @[simp, grind =] lemma eulerStep_apply {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (f : E → E) (h : ℝ) (u : E) : eulerStep f h u = u + h • f u := rfl
+    (f : E → E) (h : ℝ) (u : E) : eulerStep f h u = u + h • f u := by rfl
 
 /-- On the scalar linear test equation $u' = a u$, `eulerStep` multiplies by $1 + a h$. -/
 theorem eulerStep_linear_real (a h u₀ : ℝ) :
@@ -425,7 +429,7 @@ lemma rk4Step_def {E : Type*} [AddCommGroup E] [Module ℝ E] (f : E → E) (h :
     rk4Step f h u =
       let k₁ := f u; let k₂ := f (u + (h / 2) • k₁)
       let k₃ := f (u + (h / 2) • k₂); let k₄ := f (u + h • k₃)
-      u + (h / 6) • (k₁ + (2 : ℝ) • k₂ + (2 : ℝ) • k₃ + k₄) := rfl
+      u + (h / 6) • (k₁ + (2 : ℝ) • k₂ + (2 : ℝ) • k₃ + k₄) := by rfl
 @[simp, grind =] lemma rk4Step_zero_step {E : Type*} [AddCommGroup E] [Module ℝ E]
     (f : E → E) (u : E) : rk4Step f 0 u = u := by simp [rk4Step_def]
 
@@ -438,11 +442,11 @@ theorem rk4Step_linear_real (a h u₀ : ℝ) :
 
 /-- `k`-fold composition `step^[k] u` of a one-step numerical integrator across substeps. -/
 def iterateStep {E : Type*} (step : E → E) (k : ℕ) (u : E) : E := step^[k] u
-lemma iterateStep_def {E : Type*} (step : E → E) (k : ℕ) : iterateStep step k = step^[k] := rfl
+lemma iterateStep_def {E : Type*} (step : E → E) (k : ℕ) : iterateStep step k = step^[k] := by rfl
 @[simp, grind =] lemma iterateStep_zero {E : Type*} (step : E → E) (u : E) :
-    iterateStep step 0 u = u := rfl
+    iterateStep step 0 u = u := by rfl
 @[simp, grind =] lemma iterateStep_one {E : Type*} (step : E → E) (u : E) :
-    iterateStep step 1 u = step u := rfl
+    iterateStep step 1 u = step u := by rfl
 lemma iterateStep_succ {E : Type*} (step : E → E) (k : ℕ) (u : E) :
     iterateStep step (k + 1) u = step (iterateStep step k u) :=
   Function.iterate_succ_apply' step k u
@@ -460,15 +464,15 @@ theorem iterateStep_rk4Step_linear_real (a h : ℝ) (k : ℕ) (u₀ : ℝ) :
 
 /-- Spatial mesh spacing $\Delta x = \frac{\mathsf{L}}{M - 1}$ on $[0, \mathsf{L}]$. -/
 noncomputable def gridStep (L : ℝ) (M : ℕ) : ℝ := L / ((M : ℝ) - 1)
-lemma gridStep_def (L : ℝ) (M : ℕ) : gridStep L M = L / ((M : ℝ) - 1) := rfl
+lemma gridStep_def (L : ℝ) (M : ℕ) : gridStep L M = L / ((M : ℝ) - 1) := by rfl
 
 /-- Uniform spatial discretization grid $x_i = i \cdot \Delta x$ indexed by `i : Fin M`. -/
 noncomputable def uniformSpatialGrid (L : ℝ) (M : ℕ) (i : Fin M) : ℝ :=
   (i.val : ℝ) * gridStep L M
 lemma uniformSpatialGrid_def (L : ℝ) (M : ℕ) :
-    uniformSpatialGrid L M = fun i : Fin M ↦ (i.val : ℝ) * gridStep L M := rfl
+    uniformSpatialGrid L M = fun i : Fin M ↦ (i.val : ℝ) * gridStep L M := by rfl
 @[simp, grind =] lemma uniformSpatialGrid_apply (L : ℝ) (M : ℕ) (i : Fin M) :
-    uniformSpatialGrid L M i = (i.val : ℝ) * gridStep L M := rfl
+    uniformSpatialGrid L M i = (i.val : ℝ) * gridStep L M := by rfl
 
 /-- Left boundary node identity $x_0 = 0$ of `uniformSpatialGrid`. -/
 theorem uniformSpatialGrid_zero (L : ℝ) {M : ℕ} (hM : 0 < M) :
@@ -530,10 +534,10 @@ noncomputable def ReducedOrderSSM.combinedObsOp {dz du dy : Type*} [Fintype du] 
   (M.H t).toEuclideanLin (M.D z)
 lemma ReducedOrderSSM.combinedObsOp_def {dz du dy : Type*} [Fintype du] [DecidableEq du]
     (M : ReducedOrderSSM dz du dy) (t : ℕ) :
-    M.combinedObsOp t = fun z ↦ (M.H t).toEuclideanLin (M.D z) := rfl
+    M.combinedObsOp t = fun z ↦ (M.H t).toEuclideanLin (M.D z) := by rfl
 @[simp, grind =] lemma ReducedOrderSSM.combinedObsOp_apply {dz du dy : Type*}
     [Fintype du] [DecidableEq du] (M : ReducedOrderSSM dz du dy) (t : ℕ)
-    (z : EuclideanSpace ℝ dz) : M.combinedObsOp t z = (M.H t).toEuclideanLin (M.D z) := rfl
+    (z : EuclideanSpace ℝ dz) : M.combinedObsOp t z = (M.H t).toEuclideanLin (M.D z) := by rfl
 
 private lemma measurable_combinedObsOp {dz du dy : Type*} [Fintype du] [DecidableEq du] [Finite dy]
     {M : ReducedOrderSSM dz du dy} (hD : Measurable M.D) (t : ℕ) :
@@ -562,7 +566,7 @@ def IsReducedOrderSSMRealization (M : ReducedOrderSSM dz du dy) (T Tf : ℕ) (P 
         y t = fun ω ↦ (M.H t).toEuclideanLin (u t ω) + η t ω) ∧
     iIndepFun (ssmNoiseFamily T Tf (z 0) ζ η) P
 
-@[simp, grind =] lemma isReducedOrderSSMRealization_iff (M : ReducedOrderSSM dz du dy) (T Tf : ℕ)
+@[grind =] lemma isReducedOrderSSMRealization_iff (M : ReducedOrderSSM dz du dy) (T Tf : ℕ)
     (P : Measure Ω) (z ζ : ℕ → Ω → EuclideanSpace ℝ dz) (u : ℕ → Ω → EuclideanSpace ℝ du)
     (y η : ℕ → Ω → EuclideanSpace ℝ dy) :
     IsReducedOrderSSMRealization M T Tf P z ζ u y η ↔
@@ -587,7 +591,7 @@ def IsCombinedSSMRealization (M : ReducedOrderSSM dz du dy) (T Tf : ℕ) (P : Me
         y t = fun ω ↦ M.combinedObsOp t (z t ω) + η t ω) ∧
     iIndepFun (ssmNoiseFamily T Tf (z 0) ζ η) P
 
-@[simp, grind =] lemma isCombinedSSMRealization_iff (M : ReducedOrderSSM dz du dy) (T Tf : ℕ)
+@[grind =] lemma isCombinedSSMRealization_iff (M : ReducedOrderSSM dz du dy) (T Tf : ℕ)
     (P : Measure Ω) (z ζ : ℕ → Ω → EuclideanSpace ℝ dz) (y η : ℕ → Ω → EuclideanSpace ℝ dy) :
     IsCombinedSSMRealization M T Tf P z ζ y η ↔
       HasLaw (z 0) M.initLaw P ∧
@@ -645,24 +649,24 @@ def FullOrderSSM.toReducedOrderSSM {du dy : Type*} (M : FullOrderSSM du dy) :
   { G := M.F, S := M.Q, D := id, H := M.H, R := M.R, initLaw := M.initLaw }
 lemma FullOrderSSM.toReducedOrderSSM_def {du dy : Type*} (M : FullOrderSSM du dy) :
     M.toReducedOrderSSM =
-      { G := M.F, S := M.Q, D := id, H := M.H, R := M.R, initLaw := M.initLaw } := rfl
+      { G := M.F, S := M.Q, D := id, H := M.H, R := M.R, initLaw := M.initLaw } := by rfl
 @[simp, grind =] lemma FullOrderSSM.toReducedOrderSSM_G {du dy : Type*} (M : FullOrderSSM du dy) :
-    M.toReducedOrderSSM.G = M.F := rfl
+    M.toReducedOrderSSM.G = M.F := by rfl
 @[simp, grind =] lemma FullOrderSSM.toReducedOrderSSM_S {du dy : Type*} (M : FullOrderSSM du dy) :
-    M.toReducedOrderSSM.S = M.Q := rfl
+    M.toReducedOrderSSM.S = M.Q := by rfl
 @[simp, grind =] lemma FullOrderSSM.toReducedOrderSSM_D {du dy : Type*} (M : FullOrderSSM du dy) :
-    M.toReducedOrderSSM.D = id := rfl
+    M.toReducedOrderSSM.D = id := by rfl
 @[simp, grind =] lemma FullOrderSSM.toReducedOrderSSM_H {du dy : Type*} (M : FullOrderSSM du dy) :
-    M.toReducedOrderSSM.H = M.H := rfl
+    M.toReducedOrderSSM.H = M.H := by rfl
 @[simp, grind =] lemma FullOrderSSM.toReducedOrderSSM_R {du dy : Type*} (M : FullOrderSSM du dy) :
-    M.toReducedOrderSSM.R = M.R := rfl
+    M.toReducedOrderSSM.R = M.R := by rfl
 @[simp, grind =] lemma FullOrderSSM.toReducedOrderSSM_initLaw {du dy : Type*}
-    (M : FullOrderSSM du dy) : M.toReducedOrderSSM.initLaw = M.initLaw := rfl
+    (M : FullOrderSSM du dy) : M.toReducedOrderSSM.initLaw = M.initLaw := by rfl
 
 /-- For an embedded full-order SSM, `combinedObsOp t` equals `(M.H t).toEuclideanLin`. -/
 @[simp, grind =] theorem FullOrderSSM.combinedObsOp_toReducedOrderSSM {du dy : Type*}
     [Fintype du] [DecidableEq du] (M : FullOrderSSM du dy) (t : ℕ) :
-    M.toReducedOrderSSM.combinedObsOp t = ⇑(M.H t).toEuclideanLin := rfl
+    M.toReducedOrderSSM.combinedObsOp t = ⇑(M.H t).toEuclideanLin := by rfl
 
 /-- Realization equivalence between a full-order SSM and `IsCombinedSSMRealization` of
 `M.toReducedOrderSSM`. -/
@@ -671,7 +675,7 @@ theorem isCombinedSSMRealization_toReducedOrderSSM_iff.{u} {du dy : Type u} {Ω 
     (M : FullOrderSSM du dy) (T Tf : ℕ) (P : Measure Ω)
     (u ξ : ℕ → Ω → EuclideanSpace ℝ du) (y η : ℕ → Ω → EuclideanSpace ℝ dy) :
     IsCombinedSSMRealization M.toReducedOrderSSM T Tf P u ξ y η ↔
-      IsFullOrderSSMRealization M T Tf P u ξ y η := Iff.rfl
+      IsFullOrderSSMRealization M T Tf P u ξ y η := by rfl
 
 /-- Realization equivalence between a full-order SSM and `IsReducedOrderSSMRealization` of
 `M.toReducedOrderSSM` with `u` serving as both latent and decoded state. -/

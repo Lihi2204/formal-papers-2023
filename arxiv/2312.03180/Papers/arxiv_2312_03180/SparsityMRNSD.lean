@@ -95,7 +95,7 @@ non-negative mappings* by Elizabeth Newman, Jack Michael Solomon, and Matthias C
   `deadzone_mono_of_le`, `spMrnsdLineObj`, `mulVec_spMrnsdCandidate`, `IsSpMrnsdOptimalStep`,
   `exists_isSpMrnsdOptimalStep`, `spMrnsd_larger_step_and_sparser_fin_two`,
   `spMrnsd_smaller_step_fin_two`.
-- Section 3.1 (`\label{alg:sparsemrnsd}`, lines 238–249): `spMrnsdStepSize`, `spMrnsdStep`,
+- Section 3.1 (Algorithm 2, lines 238–249): `spMrnsdStepSize`, `spMrnsdStep`,
   `spMrnsdIter`, `spMrnsdStep_mem_nonnegOrthant`, `primalObj_spMrnsdStep_le`,
   `antitone_primalObj_spMrnsdIter`, `spMrnsdStep_apply_eq_zero_of_eq_zero`,
   `antitone_nnzVec_spMrnsdIter`, `spMrnsdStep_zero_lam`.
@@ -107,7 +107,7 @@ non-negative mappings* by Elizabeth Newman, Jack Michael Solomon, and Matthias C
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal Matrix RealInnerProductSpace Topology
 
@@ -125,7 +125,7 @@ noncomputable def shiftedExpMap (ε z : EuclideanSpace ℝ K) : EuclideanSpace �
   NNLS.expMap z - ε
 
 lemma shiftedExpMap_def (ε z : EuclideanSpace ℝ K) :
-    shiftedExpMap ε z = NNLS.expMap z - ε := rfl
+    shiftedExpMap ε z = NNLS.expMap z - ε := by rfl
 
 @[simp, grind =]
 lemma shiftedExpMap_apply (ε z : EuclideanSpace ℝ K) (k : K) :
@@ -259,7 +259,7 @@ noncomputable def spMrnsdCandidate (lam : ℝ) (x s : EuclideanSpace ℝ K)
   EuclideanSpace.softThreshold (α * lam) (x + α • s)
 
 lemma spMrnsdCandidate_def (lam : ℝ) (x s : EuclideanSpace ℝ K) (α : ℝ) :
-    spMrnsdCandidate lam x s α = EuclideanSpace.softThreshold (α * lam) (x + α • s) := rfl
+    spMrnsdCandidate lam x s α = EuclideanSpace.softThreshold (α * lam) (x + α • s) := by rfl
 
 @[simp, grind =]
 lemma spMrnsdCandidate_apply (lam : ℝ) (x s : EuclideanSpace ℝ K) (α : ℝ) (k : K) :
@@ -301,12 +301,12 @@ def spMrnsdFeasibleSteps (lam : ℝ) (x s : EuclideanSpace ℝ K) : Set ℝ :=
 
 lemma spMrnsdFeasibleSteps_def (lam : ℝ) (x s : EuclideanSpace ℝ K) :
     spMrnsdFeasibleSteps lam x s =
-      {α : ℝ | 0 ≤ α ∧ ∀ k : K, s.ofLp k < -lam → α ≤ -x.ofLp k / (s.ofLp k + lam)} := rfl
+      {α : ℝ | 0 ≤ α ∧ ∀ k : K, s.ofLp k < -lam → α ≤ -x.ofLp k / (s.ofLp k + lam)} := by rfl
 
 @[simp, grind =]
 lemma mem_spMrnsdFeasibleSteps_iff {lam : ℝ} {x s : EuclideanSpace ℝ K} {α : ℝ} :
     α ∈ spMrnsdFeasibleSteps lam x s ↔
-      0 ≤ α ∧ ∀ k : K, s.ofLp k < -lam → α ≤ -x.ofLp k / (s.ofLp k + lam) := Iff.rfl
+      0 ≤ α ∧ ∀ k : K, s.ofLp k < -lam → α ≤ -x.ofLp k / (s.ofLp k + lam) := by rfl
 
 lemma zero_mem_spMrnsdFeasibleSteps (lam : ℝ) {x : EuclideanSpace ℝ K}
     (hx : x ∈ ProperCone.nonnegOrthant K) (s : EuclideanSpace ℝ K) :
@@ -327,7 +327,7 @@ noncomputable def spMrnsdBoundaryBound (lam : ℝ) (x s : EuclideanSpace ℝ K) 
 
 lemma spMrnsdBoundaryBound_def (lam : ℝ) (x s : EuclideanSpace ℝ K) :
     spMrnsdBoundaryBound lam x s =
-      ⨅ k : {k : K // s.ofLp k < -lam}, ENNReal.ofReal (-x.ofLp k.1 / (s.ofLp k.1 + lam)) := rfl
+      ⨅ k : {k : K // s.ofLp k < -lam}, ENNReal.ofReal (-x.ofLp k.1 / (s.ofLp k.1 + lam)) := by rfl
 
 @[simp, grind =]
 lemma spMrnsdBoundaryBound_zero_lam (x s : EuclideanSpace ℝ K) :
@@ -536,7 +536,7 @@ noncomputable def spMrnsdLineObj (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m)
 
 lemma spMrnsdLineObj_def (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
     (x s : EuclideanSpace ℝ K) (α : ℝ) :
-    spMrnsdLineObj A b lam x s α = NNLS.primalObj A b (spMrnsdCandidate lam x s α) := rfl
+    spMrnsdLineObj A b lam x s α = NNLS.primalObj A b (spMrnsdCandidate lam x s α) := by rfl
 
 lemma spMrnsdLineObj_nonneg (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
     (x s : EuclideanSpace ℝ K) (α : ℝ) :
@@ -573,13 +573,13 @@ def IsSpMrnsdOptimalStep (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam : 
 lemma isSpMrnsdOptimalStep_def (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
     (x s : EuclideanSpace ℝ K) (αStar : ℝ) :
     IsSpMrnsdOptimalStep A b lam x s αStar =
-      IsMinOn (spMrnsdLineObj A b lam x s) (spMrnsdFeasibleSteps lam x s) αStar := rfl
+      IsMinOn (spMrnsdLineObj A b lam x s) (spMrnsdFeasibleSteps lam x s) αStar := by rfl
 
 @[simp, grind =]
 lemma isSpMrnsdOptimalStep_iff {A : Matrix m K ℝ} {b : EuclideanSpace ℝ m} {lam : ℝ}
     {x s : EuclideanSpace ℝ K} {αStar : ℝ} :
     IsSpMrnsdOptimalStep A b lam x s αStar ↔
-      IsMinOn (spMrnsdLineObj A b lam x s) (spMrnsdFeasibleSteps lam x s) αStar := Iff.rfl
+      IsMinOn (spMrnsdLineObj A b lam x s) (spMrnsdFeasibleSteps lam x s) αStar := by rfl
 
 private lemma spMrnsdCandidate_eq_affine_of_large {lam : ℝ} (hlam : 0 ≤ lam)
     {x s : EuclideanSpace ℝ K} (hx : x ∈ ProperCone.nonnegOrthant K)
@@ -762,7 +762,7 @@ lemma spMrnsdStepSize_def (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam :
       classical
       exact if h : x ∈ ProperCone.nonnegOrthant K ∧ 0 ≤ lam ∧ NNLS.mrnsdDir A b x ≠ 0 then
         (exists_isSpMrnsdOptimalStep A b h.2.1 h.1 (NNLS.mrnsdDir A b x)).choose
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 lemma spMrnsdStepSize_of_mrnsdDir_eq_zero {A : Matrix m K ℝ} {b : EuclideanSpace ℝ m}
@@ -856,7 +856,7 @@ noncomputable def spMrnsdStep (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (l
 lemma spMrnsdStep_def (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
     (x : EuclideanSpace ℝ K) :
     spMrnsdStep A b lam x =
-      spMrnsdCandidate lam x (NNLS.mrnsdDir A b x) (spMrnsdStepSize A b lam x) := rfl
+      spMrnsdCandidate lam x (NNLS.mrnsdDir A b x) (spMrnsdStepSize A b lam x) := by rfl
 
 @[simp, grind =]
 lemma spMrnsdStep_apply (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
@@ -936,12 +936,12 @@ lemma spMrnsdIter_def (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ
 
 @[simp, grind =]
 lemma spMrnsdIter_zero (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
-    (x₀ : EuclideanSpace ℝ K) : spMrnsdIter A b lam x₀ 0 = x₀ := rfl
+    (x₀ : EuclideanSpace ℝ K) : spMrnsdIter A b lam x₀ 0 = x₀ := by rfl
 
 @[simp, grind =]
 lemma spMrnsdIter_succ (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
     (x₀ : EuclideanSpace ℝ K) (t : ℕ) :
-    spMrnsdIter A b lam x₀ (t + 1) = spMrnsdStep A b lam (spMrnsdIter A b lam x₀ t) := rfl
+    spMrnsdIter A b lam x₀ (t + 1) = spMrnsdStep A b lam (spMrnsdIter A b lam x₀ t) := by rfl
 
 /-- Non-negativity preservation along the entire spMRNSD trajectory `spMrnsdIter`. -/
 theorem spMrnsdIter_mem_nonnegOrthant {A : Matrix m K ℝ} {b : EuclideanSpace ℝ m}

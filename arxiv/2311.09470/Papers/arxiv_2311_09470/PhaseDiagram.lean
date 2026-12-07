@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maxime Clenet, François Massol, Jamal
-   Najim, "Impact of a block structure on the Lotka-Volterra model", arXiv:2311.09470 (v1),
+   Najim, "Impact of a block structure on the Lotka-Volterra model", arXiv:2311.09470 (v4),
    https://arxiv.org/abs/2311.09470. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Co-Feasibility Phase Diagram, Size Bounds, and Variance-Ellipse Regimes
 
-Formalization of the algebraic phase-diagram characterizations of Section 4 of `arXiv:2311.09470v1`:
+Formalization of the algebraic phase-diagram characterizations of Section 4 of `arXiv:2311.09470v4`:
 * Critical-regime `κ`-matrix characterization `\label{eq:cond_kappa}` (`L851–863`) and homogeneous
   reduction `κ > √2`.
 * Symmetric intra/inter-block phase transition (Remark 7, `L866–876`), with a sharp `max`

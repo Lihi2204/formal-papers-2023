@@ -11,8 +11,10 @@ statements and proofs translated and formalized in Lean 4; no endorsement by the
 author is implied. See README.md. -/
 
 public import PaperLib.NumberTheory.Padics.DigitPeriodicity
+public import Papers.arxiv_2307_11990.BaseAdic
 public import Papers.arxiv_2307_11990.MainResults
 
+import Mathlib.Data.ZMod.Basic
 import TauCeti.NumberTheory.Padics.PadicIntegers
 
 /-!
@@ -26,8 +28,10 @@ of terms of rational cycles for the generalized 3x+1 problem"* (`arXiv:2307.1199
    $T_k(x) = (x + k) / q$, together with the specialized integrality corollary
    $p^l x_i - p^{\sigma(i, i + b)} x_{i + b} \in \mathbb{Z}$.
 2. Canonical $p$-adic digit tail agreement for pairs of $p$-adic integers differing by a rational
-   integer, applied to two-type rational cycles, together with two explicit counterexamples
-   demonstrating the necessity of the side-conditions omitted in the informal prose of Section 5.
+   integer, applied to two-type rational cycles (both in $\mathbb{Z}_p$ for prime $p$ and in
+   arbitrary base $|p| > 1$ for general $p \in \mathbb{Z}$), together with two explicit
+   counterexamples demonstrating the necessity of the side-conditions omitted in the informal prose
+   of Section 5.
 3. Complete formal verification of the worked $q = 2, p = 11, n = 7$ example, including the
    rational cycle terms, the four integer linear combination families, and all seven rows of the
    displayed $11$-adic digit table.
@@ -47,9 +51,11 @@ All declarations in this module live in `namespace Papers.arxiv_2307_11990`:
 - `ratToPadicInt`, `padicInt_digit_eventually_eq_of_sub_intCast_of_not_mem_range`,
   `padicInt_digit_eventually_eq_of_sub_intCast_nonneg`,
   `padicInt_digit_eventually_eq_of_sub_intCast_neg`, `not_dvd_denom_twoTypeMul`,
-  `not_dvd_den_pow_mul_cycleTerm`, `twoType_padicDigit_eventually_eq`:
+  `not_dvd_den_pow_mul_cycleTerm`, `twoType_padicDigit_eventually_eq`,
+  `baseAdicAppr`, `baseAdicDigit`, `baseAdicDigit_eq_padicInt_digit`,
+  `twoType_baseAdicDigit_eventually_eq`:
   embedding of $p$-integral rationals into $\mathbb{Z}_p$, eventual base-$p$ digit agreement under
-  integer shifts, and $p$-adic tail agreement for two-type rational cycles.
+  integer shifts, and $p$-adic / base-$|p|$ tail agreement for two-type rational cycles.
 - `ceOppIsS`, `ceOppK`, `counterexample_opposite_sign_digits_ne`, `ceZeroIsS`, `ceZeroK`,
   `counterexample_zero_s_count_norm_gt_one`:
   sharpness counterexamples for the two side-conditions omitted in the informal $p$-adic statement.
@@ -76,7 +82,8 @@ Anchored to `main.tex` (Section 5, lines 250–283):
   `stepS`, `stepT`, `twoTypeMul`, `totalSCount`, `fragSCount`, `twoType_linearComb_isInt`.
 - $p$-adic digit tail agreement for $p^l x_i$ and $p^{\sigma(i, i + b)} x_{i + b}$ (line 250):
   `padicInt_digit_eventually_eq_of_sub_intCast_of_not_mem_range`,
-  `twoType_padicDigit_eventually_eq`.
+  `twoType_padicDigit_eventually_eq`, `baseAdicDigit_eq_padicInt_digit`,
+  `twoType_baseAdicDigit_eventually_eq`.
 - Concrete $q = 2, p = 11, n = 7$ example and $11$-adic digit table (lines 250–263):
   `sec5IsS`, `sec5K`, `sec5_totalSCount`, `sec5_denom`, `sec5_cycleTerm`,
   `sec5_unitTerm_diffs`, `sec5_linearComb_isInt`, `sec5_ratToPadicInt_appr_ten`,
@@ -91,7 +98,7 @@ Anchored to `main.tex` (Section 5, lines 250–283):
   `p5_pow_cycleTerm_zero`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_11990
 
@@ -102,7 +109,7 @@ section TwoType
 variable {n : ℕ}
 
 /-- The $S$-type affine map $S_k(x) = (p x + k) / q$. -/
-def stepS (q p k : ℤ) (x : ℚ) : ℚ :=
+@[expose] def stepS (q p k : ℤ) (x : ℚ) : ℚ :=
   ((p : ℚ) * x + (k : ℚ)) / (q : ℚ)
 
 /-- Definitional unfolding of `stepS`. -/
@@ -111,7 +118,7 @@ theorem stepS_def (q p k : ℤ) (x : ℚ) :
   rfl
 
 /-- The $T$-type affine map $T_k(x) = (x + k) / q$. -/
-def stepT (q k : ℤ) (x : ℚ) : ℚ :=
+@[expose] def stepT (q k : ℤ) (x : ℚ) : ℚ :=
   (x + (k : ℚ)) / (q : ℚ)
 
 /-- Definitional unfolding of `stepT`. -/
@@ -121,7 +128,7 @@ theorem stepT_def (q k : ℤ) (x : ℚ) :
 
 /-- Multiplier function taking value $p$ at $S$-positions (`isS j = true`) and $1$ at $T$-positions
 (`isS j = false`). -/
-def twoTypeMul (p : ℤ) (isS : ZMod n → Bool) (j : ZMod n) : ℤ :=
+@[expose] def twoTypeMul (p : ℤ) (isS : ZMod n → Bool) (j : ZMod n) : ℤ :=
   if isS j then p else 1
 
 /-- Definitional unfolding of `twoTypeMul`. -/
@@ -150,7 +157,7 @@ theorem step_twoTypeMul_eq_ite (q p : ℤ) (isS : ZMod n → Bool) (k : ZMod n �
   · simp [stepS_def]
 
 /-- Total number $m$ of $S$-steps in a length-$n$ two-type composition. -/
-def totalSCount [NeZero n] (isS : ZMod n → Bool) : ℕ :=
+@[expose] def totalSCount [NeZero n] (isS : ZMod n → Bool) : ℕ :=
   (Finset.univ.filter (fun j : ZMod n ↦ isS j = true)).card
 
 /-- Definitional unfolding of `totalSCount`. -/
@@ -160,7 +167,7 @@ theorem totalSCount_def [NeZero n] (isS : ZMod n → Bool) :
 
 /-- Number $\sigma(i, i + b)$ of $S$-steps in the length-$b$ fragment
 $B_i B_{i+1} \dots B_{i+b-1}$. -/
-def fragSCount (isS : ZMod n → Bool) (i : ℤ) (b : ℕ) : ℕ :=
+@[expose] def fragSCount (isS : ZMod n → Bool) (i : ℤ) (b : ℕ) : ℕ :=
   ((Finset.range b).filter (fun (t : ℕ) ↦ isS ((i + (t : ℤ) : ℤ) : ZMod n) = true)).card
 
 /-- Definitional unfolding of `fragSCount`. -/
@@ -275,6 +282,7 @@ section PadicDigits
 
 /-- Embed a rational number whose reduced denominator is not divisible by $p$ into
 $\mathbb{Z}_p$. -/
+@[expose]
 noncomputable def ratToPadicInt {p : ℕ} [Fact p.Prime] (r : ℚ) (hr : ¬ p ∣ r.den) : ℤ_[p] :=
   ⟨(r : ℚ_[p]), Padic.norm_rat_le_one hr⟩
 
@@ -542,16 +550,96 @@ theorem twoType_padicDigit_eventually_eq {n p : ℕ} [NeZero n] [hp : Fact p.Pri
     exact hmul.symm
   exact padicInt_digit_eventually_eq_of_sub_intCast_of_not_mem_range hsub hy_not_int
 
+/-- **Section 5 general-base $p$-adic digit tail agreement**: for any integer $p$ with $|p| > 1$
+and $(p, q) = 1$, a two-type composition with $m > 0$ and nonzero cycle denominator, if
+$p^l U_0 - U_b \in \mathbb{Z}$ and $x_i \notin \mathbb{Z}$, then the canonical base-$|p|$ digits
+of $p^l x_i$ and $p^{\sigma(i, i + b)} x_{i + b}$ agree from some place value onward. -/
+theorem twoType_baseAdicDigit_eventually_eq {n : ℕ} [NeZero n] {q p : ℤ} (hp : 1 < p.natAbs)
+    {isS : ZMod n → Bool} {k : ZMod n → ℤ} {l b : ℕ}
+    (hcop : IsCoprime p q) (hm : 0 < totalSCount isS)
+    (hden : denom q (twoTypeMul p isS) ≠ 0)
+    (hU : ∃ m : ℤ,
+      (m : ℚ) = (p : ℚ) ^ l * unitTerm q (twoTypeMul p isS) 0 -
+        unitTerm q (twoTypeMul p isS) b)
+    (i : ℤ)
+    (hx : ¬ ∃ m : ℤ, (m : ℚ) = cycleTerm q (twoTypeMul p isS) k i) :
+    ∃ N : ℕ, ∀ d ≥ N,
+      baseAdicDigit p.natAbs ((p : ℚ) ^ l * cycleTerm q (twoTypeMul p isS) k i) d =
+      baseAdicDigit p.natAbs
+        ((p : ℚ) ^ fragSCount isS i b * cycleTerm q (twoTypeMul p isS) k (i + (b : ℤ))) d := by
+  have hcop_abs : IsCoprime (p.natAbs : ℤ) q := by
+    rcases Int.natAbs_eq p with hp_eq | hp_eq
+    · rw [← hp_eq]; exact hcop
+    · rw [show (p.natAbs : ℤ) = -p by omega]; exact hcop.neg_left
+  have hnot_D : IsCoprime (p.natAbs : ℤ) (denom q (twoTypeMul p isS)) := by
+    rw [denom_twoTypeMul]
+    obtain ⟨u, v, huv⟩ := hcop_abs.pow_right (n := n)
+    obtain ⟨w, hw⟩ := Int.natAbs_dvd.2 (dvd_pow_self p hm.ne')
+    exact ⟨u + v * w, v, by linear_combination huv - v * hw⟩
+  have hcop_den : ∀ e j, Nat.Coprime p.natAbs
+      (((p : ℚ) ^ e * cycleTerm q (twoTypeMul p isS) k j).den) := by
+    intro e j
+    set r := cycleTerm q (twoTypeMul p isS) k j
+    have hdvd1 : (((p : ℚ) ^ e * r).den : ℤ) ∣ (r.den : ℤ) := by
+      have hmul : (p : ℚ) ^ e * r = (((p ^ e * r.num : ℤ) : ℚ) / (r.den : ℚ)) := by
+        conv_lhs => rw [← Rat.num_div_den r]
+        push_cast
+        ring
+      rw [hmul]
+      simpa [Rat.divInt_eq_div] using Rat.den_dvd (p ^ e * r.num) (r.den : ℤ)
+    rcases hnot_D with ⟨u, v, huv⟩
+    rcases hdvd1.trans (cycleTerm_den_dvd_denom hden j) with ⟨c, hc⟩
+    refine Nat.coprime_of_dvd fun t ht ht_p ht_r ↦ ?_
+    have h1 : (t : ℤ) ∣ 1 := by
+      rw [← huv, hc]
+      exact dvd_add (dvd_mul_of_dvd_right (Int.natCast_dvd_natCast.2 ht_p) u)
+        (dvd_mul_of_dvd_right (dvd_mul_of_dvd_left (Int.natCast_dvd_natCast.2 ht_r) c) v)
+    have hle := Nat.le_of_dvd zero_lt_one (Int.natCast_dvd_natCast.1 h1)
+    exact absurd hle (Nat.not_le_of_gt ht.one_lt)
+  rcases twoType_linearComb_isInt (k := k) hden hU i with ⟨z, hz⟩
+  have hy_not : ¬ ∃ a : ℤ,
+      (a : ℚ) = (p : ℚ) ^ fragSCount isS i b *
+        cycleTerm q (twoTypeMul p isS) k (i + (b : ℤ)) := by
+    rintro ⟨a, ha⟩
+    have hq_ne : q ≠ 0 := by
+      rintro rfl
+      rw [isCoprime_zero_right] at hcop
+      have := Int.isUnit_iff_natAbs_eq.1 hcop
+      omega
+    have hden_y : (cycleTerm q (twoTypeMul p isS) k (i + (b : ℤ))).den = 1 := by
+      set cy := cycleTerm q (twoTypeMul p isS) k (i + (b : ℤ))
+      have hy_int : p ^ fragSCount isS i b * cy.num = a * (cy.den : ℤ) := by
+        have h := congrArg (fun t : ℚ ↦ t * (cy.den : ℚ)) ha.symm
+        rw [mul_assoc, Rat.mul_den_eq_num] at h
+        exact_mod_cast h
+      have hdvd_nat : cy.den ∣ p.natAbs ^ fragSCount isS i b := by
+        have hd : (cy.den : ℤ) ∣ p ^ fragSCount isS i b * cy.num := ⟨a, by rw [hy_int, mul_comm]⟩
+        have hn : cy.den ∣ p.natAbs ^ fragSCount isS i b * cy.num.natAbs := by
+          simpa [Int.natAbs_mul, Int.natAbs_pow] using Int.natAbs_dvd_natAbs.2 hd
+        exact cy.reduced.symm.dvd_of_dvd_mul_right hn
+      have hunit : IsUnit (cy.den : ℤ) :=
+        hnot_D.pow_left.isUnit_of_dvd'
+          (by exact_mod_cast hdvd_nat) (cycleTerm_den_dvd_denom hden _)
+      simpa using Int.isUnit_iff_natAbs_eq.1 hunit
+    have hden_x : (cycleTerm q (twoTypeMul p isS) k i).den = 1 := by
+      rw [corollary_3_4 hq_ne (isCoprime_twoTypeMul isS hcop) hden (i + (b : ℤ)) i, hden_y]
+    refine hx ⟨(cycleTerm q (twoTypeMul p isS) k i).num, ?_⟩
+    have hmul := Rat.mul_den_eq_num (cycleTerm q (twoTypeMul p isS) k i)
+    rw [hden_x, Nat.cast_one, mul_one] at hmul
+    exact hmul.symm
+  exact baseAdicDigit_eventually_eq_of_sub_intCast hp (hcop_den l i)
+    (hcop_den (fragSCount isS i b) (i + (b : ℤ))) hz.symm hy_not
+
 /-! #### Counterexamples for omitted Section 5 side-conditions -/
 
 /-- $S$-mask for the opposite-sign integer cycle counterexample ($q = 2, p = 3, n = 2$). -/
-def ceOppIsS : ZMod 2 → Bool := fun j ↦ decide (j = 0)
+@[expose] def ceOppIsS : ZMod 2 → Bool := fun j ↦ decide (j = 0)
 
 /-- Definitional unfolding of `ceOppIsS`. -/
 theorem ceOppIsS_def (j : ZMod 2) : ceOppIsS j = decide (j = 0) := rfl
 
 /-- Shift tuple $k = (-5, 3)$ for the opposite-sign integer cycle counterexample. -/
-def ceOppK : ZMod 2 → ℤ := fun j ↦ if j = 0 then -5 else 3
+@[expose] def ceOppK : ZMod 2 → ℤ := fun j ↦ if j = 0 then -5 else 3
 
 /-- Definitional unfolding of `ceOppK`. -/
 theorem ceOppK_def (j : ZMod 2) : ceOppK j = if j = 0 then -5 else 3 := rfl
@@ -640,13 +728,13 @@ theorem counterexample_opposite_sign_digits_ne :
     norm_num
 
 /-- All-$T$ mask ($m = 0$) for the $p \mid q^n - 1$ counterexample ($q = -2, p = 3, n = 2$). -/
-def ceZeroIsS : ZMod 2 → Bool := fun _ ↦ false
+@[expose] def ceZeroIsS : ZMod 2 → Bool := fun _ ↦ false
 
 /-- Definitional unfolding of `ceZeroIsS`. -/
 theorem ceZeroIsS_def (j : ZMod 2) : ceZeroIsS j = false := rfl
 
 /-- Shift tuple $k = (0, 1)$ for the $m = 0$ counterexample. -/
-def ceZeroK : ZMod 2 → ℤ := fun j ↦ if j = 0 then 0 else 1
+@[expose] def ceZeroK : ZMod 2 → ℤ := fun j ↦ if j = 0 then 0 else 1
 
 /-- Definitional unfolding of `ceZeroK`. -/
 theorem ceZeroK_def (j : ZMod 2) : ceZeroK j = if j = 0 then 0 else 1 := rfl
@@ -697,7 +785,7 @@ section Section5Example
 
 /-- $S$-mask for the worked Section 5 example ($n = 7$): $B_4 = S_5$, $B_6 = S_3$, and
 $B_0 = B_1 = B_2 = B_3 = B_5 = T_0$. -/
-def sec5IsS : ZMod 7 → Bool :=
+@[expose] def sec5IsS : ZMod 7 → Bool :=
   fun j ↦ decide (j = 4 ∨ j = 6)
 
 /-- Definitional unfolding of `sec5IsS`. -/
@@ -727,7 +815,7 @@ theorem sec5IsS_five : sec5IsS 5 = false := rfl
 theorem sec5IsS_six : sec5IsS 6 = true := rfl
 
 /-- Shift tuple $k = (0, 0, 0, 0, 5, 0, 3)$ on `ZMod 7` for the worked Section 5 example. -/
-def sec5K : ZMod 7 → ℤ :=
+@[expose] def sec5K : ZMod 7 → ℤ :=
   fun j ↦ if j = 4 then 5 else if j = 6 then 3 else 0
 
 /-- Definitional unfolding of `sec5K`. -/
@@ -905,6 +993,29 @@ theorem padicInt_digit_eq_appr_div_mod {p : ℕ} [hp : Fact p.Prime] (x : ℤ_[p
     exact padicInt_appr_eq_of_lt_of_dvd_sub (Nat.mod_lt _ (pow_pos hp.out.pos (j + 1))) hdvd
   rw [PadicInt.digit_eq_appr_div, hmod, pow_succ, Nat.mod_mul_right_div_self]
 
+/-- For prime $p \nmid r.\mathrm{den}$, `baseAdicAppr p r k` agrees with
+`(ratToPadicInt r hr).appr k`. -/
+theorem baseAdicAppr_eq_padicInt_appr {p : ℕ} [hp : Fact p.Prime] {r : ℚ} (hr : ¬ p ∣ r.den)
+    (k : ℕ) :
+    baseAdicAppr p r k = (ratToPadicInt r hr).appr k := by
+  have hcop : Nat.Coprime p r.den := (Nat.Prime.coprime_iff_not_dvd hp.out).2 hr
+  have : NeZero (p ^ k) := ⟨(pow_pos hp.out.pos k).ne'⟩
+  have hlt : baseAdicAppr p r k < p ^ k := ZMod.val_lt _
+  have hdvd : (p : ℤ) ^ k ∣ (r.den : ℤ) * (baseAdicAppr p r k : ℤ) - r.num :=
+    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1
+      (by push_cast; exact sub_eq_zero.2 (baseAdicAppr_mul_den hp.out.one_lt hcop k))
+  rcases hdvd with ⟨c, hc⟩
+  have hd_not : ¬ (p : ℤ) ∣ (r.den : ℤ) := fun h ↦ hr (Int.natCast_dvd_natCast.1 h)
+  exact (padicInt_appr_of_rat_mul_eq hr hlt hd_not (Rat.num_div_den r).symm hc).symm
+
+/-- For prime $p \nmid r.\mathrm{den}$, `baseAdicDigit p r d` agrees with
+`(ratToPadicInt r hr).digit d`. -/
+theorem baseAdicDigit_eq_padicInt_digit {p : ℕ} [hp : Fact p.Prime] {r : ℚ} (hr : ¬ p ∣ r.den)
+    (d : ℕ) :
+    baseAdicDigit p r d = (ratToPadicInt r hr).digit d := by
+  rw [baseAdicDigit_def, baseAdicAppr_eq_padicInt_appr, ← PadicInt.digit_eq_appr_div]
+  exact Nat.mod_eq_of_lt ((ratToPadicInt r hr).digit_lt d)
+
 /-- For every integer $a$, $11$ does not divide the reduced denominator of $a / 7$. -/
 theorem not_dvd_eleven_den_div_seven (a : ℤ) : ¬ 11 ∣ ((a : ℚ) / 7).den := by
   have hdvd : (((a : ℚ) / 7).den : ℤ) ∣ 7 := by
@@ -1042,7 +1153,7 @@ section StandardCollatz
 
 /-- The accelerated $3x + 1$ Collatz step on $\mathbb{Z}$: $x / 2$ if $x$ is even, and
 $(3 x + 1) / 2$ if $x$ is odd. -/
-def collatzStep (x : ℤ) : ℤ :=
+@[expose] def collatzStep (x : ℤ) : ℤ :=
   if Even x then x / 2 else (3 * x + 1) / 2
 
 /-- Definitional unfolding of `collatzStep`. -/
@@ -1052,7 +1163,7 @@ theorem collatzStep_def (x : ℤ) :
 
 /-- Shift tuple for a standard $3x + 1$ two-type composition: $k_j = 1$ at $S$-positions and
 $k_j = 0$ at $T$-positions. -/
-def collatzK {n : ℕ} (isS : ZMod n → Bool) (j : ZMod n) : ℤ :=
+@[expose] def collatzK {n : ℕ} (isS : ZMod n → Bool) (j : ZMod n) : ℤ :=
   if isS j then 1 else 0
 
 /-- Definitional unfolding of `collatzK`. -/
@@ -1061,25 +1172,25 @@ theorem collatzK_def {n : ℕ} (isS : ZMod n → Bool) (j : ZMod n) :
   rfl
 
 /-- Mask for $P_1 = T$ ($n = 1$, $x_0 = 0$). -/
-def p1IsS : ZMod 1 → Bool := fun _ ↦ false
+@[expose] def p1IsS : ZMod 1 → Bool := fun _ ↦ false
 
 /-- Definitional unfolding of `p1IsS`. -/
 theorem p1IsS_def (j : ZMod 1) : p1IsS j = false := rfl
 
 /-- Mask for $P_2 = S$ ($n = 1$, $x_0 = -1$). -/
-def p2IsS : ZMod 1 → Bool := fun _ ↦ true
+@[expose] def p2IsS : ZMod 1 → Bool := fun _ ↦ true
 
 /-- Definitional unfolding of `p2IsS`. -/
 theorem p2IsS_def (j : ZMod 1) : p2IsS j = true := rfl
 
 /-- Mask for $P_3 = T \circ S$ ($n = 2$, $x_0 = 1$). -/
-def p3IsS : ZMod 2 → Bool := fun j ↦ decide (j = 1)
+@[expose] def p3IsS : ZMod 2 → Bool := fun j ↦ decide (j = 1)
 
 /-- Definitional unfolding of `p3IsS`. -/
 theorem p3IsS_def (j : ZMod 2) : p3IsS j = decide (j = 1) := rfl
 
 /-- Mask for $P_4 = T \circ S \circ S$ ($n = 3$, $x_0 = -5$). -/
-def p4IsS : ZMod 3 → Bool := fun j ↦ decide (j = 1 ∨ j = 2)
+@[expose] def p4IsS : ZMod 3 → Bool := fun j ↦ decide (j = 1 ∨ j = 2)
 
 /-- Definitional unfolding of `p4IsS`. -/
 theorem p4IsS_def (j : ZMod 3) : p4IsS j = decide (j = 1 ∨ j = 2) := rfl
@@ -1087,7 +1198,7 @@ theorem p4IsS_def (j : ZMod 3) : p4IsS j = decide (j = 1 ∨ j = 2) := rfl
 /-- Mask for
 $P_5 = T \circ T \circ T \circ S \circ S \circ S \circ T \circ S \circ S \circ S \circ S$
 ($n = 11$, $x_0 = -17$). -/
-def p5IsS : ZMod 11 → Bool :=
+@[expose] def p5IsS : ZMod 11 → Bool :=
   fun j ↦ decide (j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10)
 
 /-- Definitional unfolding of `p5IsS`. -/
@@ -1183,23 +1294,34 @@ private lemma p5_unitTerm_zero_add_one_not_int :
   rw [exists_int_linearComb_unitTerm_iff hden, p5_denom]
   norm_num
 
-/-- Refutation of the converse of `theorem_3_1`: for $P_5$ ($q = 2, n = 11$) and
-$(\alpha, \beta, b) = (1, 1, 1)$, every $i$ with $0 \le i < i + 1 < 11$ yields an integer
-$\alpha x_i + \beta (p_i \cdots p_{i + b - 1}) x_{i + b}$, yet $\alpha U_0 + \beta U_b$ is not an
-integer. -/
+/-- Refutation of the converse of `theorem_3_1`: even under the paper's standing hypotheses
+($n > 1$, $q \neq 0$, $p_j \neq 0$, $(p_j, q) = 1$, $q^n - p_0 \cdots p_{n-1} \neq 0$,
+$\alpha, \beta \neq 0$, $0 < b < n$), $P_5$ ($q = 2, n = 11$) with $(\alpha, \beta, b) = (1, 1, 1)$
+satisfies $\alpha x_i + \beta (p_i \cdots p_{i + b - 1}) x_{i + b} \in \mathbb{Z}$ for all
+$0 \le i < i + b < 11$, yet $\alpha U_0 + \beta U_b \notin \mathbb{Z}$. -/
 theorem theorem_3_1_converse_false :
     ¬ ∀ {n : ℕ} [NeZero n] {q : ℤ} {p k : ZMod n → ℤ},
-        denom q p ≠ 0 →
+        1 < n → q ≠ 0 → (∀ j, p j ≠ 0) → (∀ j, IsCoprime (p j) q) → denom q p ≠ 0 →
         ∀ {α β : ℤ} {b : ℕ},
+          α ≠ 0 → β ≠ 0 → 0 < b → b < n →
           (∀ {i : ℕ}, i < i + b → i + b < n →
             ∃ m : ℤ, (m : ℚ) =
               (α : ℚ) * cycleTerm q p k (i : ℤ) +
-                (β : ℚ) * (fragProd p (i : ℤ) b : ℚ) * cycleTerm q p k ((i : ℤ) + (b : ℤ))) →
+                (β : ℚ) * (fragProd p (i : ℤ) b : ℚ) *
+                  cycleTerm q p k ((i : ℤ) + (b : ℤ))) →
           ∃ m : ℤ, (m : ℚ) = (α : ℚ) * unitTerm q p 0 + (β : ℚ) * unitTerm q p b := by
   intro hconv
+  have hp0 : ∀ j : ZMod 11, twoTypeMul 3 p5IsS j ≠ 0 := by
+    intro j
+    rw [twoTypeMul_def]
+    split_ifs <;> decide
+  have hcop : ∀ j : ZMod 11, IsCoprime (twoTypeMul 3 p5IsS j) 2 :=
+    isCoprime_twoTypeMul p5IsS ⟨1, -1, by norm_num⟩
   have hden : denom 2 (twoTypeMul 3 p5IsS) ≠ 0 := by rw [p5_denom]; norm_num
   have hU :=
-    hconv (p := twoTypeMul 3 p5IsS) (k := collatzK p5IsS) hden (α := 1) (β := 1) (b := 1)
+    hconv (p := twoTypeMul 3 p5IsS) (k := collatzK p5IsS)
+      (by decide) (by decide) hp0 hcop hden
+      (α := 1) (β := 1) (b := 1) (by decide) (by decide) (by decide) (by decide)
       (fun {i} _ _ ↦ by
         rcases p5_cycleTerm_isInt (i : ℤ) with ⟨m₁, hm₁⟩
         rcases p5_cycleTerm_isInt ((i : ℤ) + (1 : ℕ)) with ⟨m₂, hm₂⟩
@@ -1208,23 +1330,33 @@ theorem theorem_3_1_converse_false :
         simp only [Int.cast_one, one_mul])
   exact p5_unitTerm_zero_add_one_not_int hU
 
-/-- Refutation of the converse of `corollary_3_2`: for $P_5$ ($q = 2, n = 11$) and
-$(\alpha, \beta, b) = (1, 1, 1)$, every $i \in \mathbb{Z}$ yields an integer
-$\alpha x_i + \beta (p_i \cdots p_{i + b - 1}) x_{i + b}$, yet $\alpha U_0 + \beta U_b$ is not an
-integer. -/
+/-- Refutation of the converse of `corollary_3_2`: even under the paper's standing hypotheses
+($n > 1$, $q \neq 0$, $p_j \neq 0$, $(p_j, q) = 1$, $q^n - p_0 \cdots p_{n-1} \neq 0$,
+$\alpha, \beta \neq 0$, $0 < b < n$), $P_5$ ($q = 2, n = 11$) with $(\alpha, \beta, b) = (1, 1, 1)$
+satisfies $\alpha x_i + \beta (p_i \cdots p_{i + b - 1}) x_{i + b} \in \mathbb{Z}$ for all
+$i \in \mathbb{Z}$, yet $\alpha U_0 + \beta U_b \notin \mathbb{Z}$. -/
 theorem corollary_3_2_converse_false :
     ¬ ∀ {n : ℕ} [NeZero n] {q : ℤ} {p k : ZMod n → ℤ},
-        denom q p ≠ 0 →
+        1 < n → q ≠ 0 → (∀ j, p j ≠ 0) → (∀ j, IsCoprime (p j) q) → denom q p ≠ 0 →
         ∀ {α β : ℤ} {b : ℕ},
+          α ≠ 0 → β ≠ 0 → 0 < b → b < n →
           (∀ i : ℤ,
             ∃ m : ℤ, (m : ℚ) =
               (α : ℚ) * cycleTerm q p k i +
                 (β : ℚ) * (fragProd p i b : ℚ) * cycleTerm q p k (i + (b : ℤ))) →
           ∃ m : ℤ, (m : ℚ) = (α : ℚ) * unitTerm q p 0 + (β : ℚ) * unitTerm q p b := by
   intro hconv
+  have hp0 : ∀ j : ZMod 11, twoTypeMul 3 p5IsS j ≠ 0 := by
+    intro j
+    rw [twoTypeMul_def]
+    split_ifs <;> decide
+  have hcop : ∀ j : ZMod 11, IsCoprime (twoTypeMul 3 p5IsS j) 2 :=
+    isCoprime_twoTypeMul p5IsS ⟨1, -1, by norm_num⟩
   have hden : denom 2 (twoTypeMul 3 p5IsS) ≠ 0 := by rw [p5_denom]; norm_num
   have hU :=
-    hconv (p := twoTypeMul 3 p5IsS) (k := collatzK p5IsS) hden (α := 1) (β := 1) (b := 1)
+    hconv (p := twoTypeMul 3 p5IsS) (k := collatzK p5IsS)
+      (by decide) (by decide) hp0 hcop hden
+      (α := 1) (β := 1) (b := 1) (by decide) (by decide) (by decide) (by decide)
       (fun i ↦ by
         rcases p5_cycleTerm_isInt i with ⟨m₁, hm₁⟩
         rcases p5_cycleTerm_isInt (i + (1 : ℕ)) with ⟨m₂, hm₂⟩
@@ -1236,7 +1368,7 @@ theorem corollary_3_2_converse_false :
 /-! #### Iterated compositions $P_i^k$ ($k \ge 1$) -/
 
 /-- The $k$-fold periodic repetition of a length-$n$ mask `isS` to a mask on `ZMod (k * n)`. -/
-def repeatMask {n : ℕ} (k : ℕ) (isS : ZMod n → Bool) (j : ZMod (k * n)) : Bool :=
+@[expose] def repeatMask {n : ℕ} (k : ℕ) (isS : ZMod n → Bool) (j : ZMod (k * n)) : Bool :=
   isS ((j.val : ℤ) : ZMod n)
 
 /-- Definitional unfolding of `repeatMask`. -/

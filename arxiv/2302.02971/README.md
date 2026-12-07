@@ -1,5 +1,7 @@
 # U-Clip: On-Average Unbiased Stochastic Gradient Clipping (`arXiv:2302.02971v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *U-Clip: On-Average Unbiased Stochastic Gradient Clipping* by Bryn Elesedy and Marcus Hutter (`arXiv:2302.02971v1`), verified completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope & Overview

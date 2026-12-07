@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuesheng Xu,
    "Successive Affine Learning for Deep Neural Networks",
-   arXiv:2305.07996 (v1), https://arxiv.org/abs/2305.07996. Original paper copyright (c) 2023 the
+   arXiv:2305.07996 (v2), https://arxiv.org/abs/2305.07996. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 # Gaussian Smoothing, Regularized Subspace Learning, and Optimal Activation Combinations
 
 Formalizes Sections 6, 7, and 8 (`\eqref{D-Smoothing}`) of Yuesheng Xu, *"Successive Affine
-Learning for Deep Neural Networks"* (`arXiv:2305.07996v1`):
+Learning for Deep Neural Networks"* (`arXiv:2305.07996v2`):
 1. **Gaussian smoothing & discrete quadrature**: `gaussianKernel`, `scaledGaussianKernel`,
    `gaussianSmooth1D`, `contDiff_gaussianKernel`, `contDiff_scaledGaussianKernel`,
    `contDiff_tensorGaussianKernel`, `differentiable_gaussianSmooth1D`, approximate-identity limits

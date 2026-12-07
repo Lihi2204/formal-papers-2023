@@ -144,19 +144,19 @@ def map (f : α → β) (s : SeqStrategy Q α) : SeqStrategy Q β where
 /-- Lifts a single-oracle strategy `s : SeqStrategy Unit α` to query `q : Q` repeatedly. -/
 def liftSingleQuery (q : Q) (s : SeqStrategy Unit α) : SeqStrategy Q α where
   step := fun hist ↦
-    match s.step (hist.map fun p ↦ ((), p.2)) with
+    match s.step (hist.map fun p ↦ ((), p.snd)) with
     | Sum.inl _ => Sum.inl q
     | Sum.inr a => Sum.inr a
 
 private lemma evalTreeAux_liftSingleQuery (q : Q) (s : SeqStrategy Unit α) :
     ∀ (n : ℕ) (hist : List (Q × Bool)),
       (liftSingleQuery q s).evalTreeAux hist n =
-        (s.evalTreeAux (hist.map fun p ↦ ((), p.2)) n).mapQuery (fun _ ↦ q)
+        (s.evalTreeAux (hist.map fun p ↦ ((), p.snd)) n).mapQuery (fun _ ↦ q)
   | 0, hist => by
     rw [evalTreeAux_zero, evalTreeAux_zero, QueryTree.mapQuery_leaf]
   | n + 1, hist => by
     rw [evalTreeAux_succ, evalTreeAux_succ]
-    cases hst : s.step (hist.map fun p ↦ ((), p.2)) with
+    cases hst : s.step (hist.map fun p ↦ ((), p.snd)) with
     | inr a =>
       have hstep : (liftSingleQuery q s).step hist = Sum.inr a := by simp [liftSingleQuery, hst]
       rw [hstep, QueryTree.mapQuery_leaf]
@@ -335,7 +335,7 @@ private lemma bind_lower_sandwich [DecidableEq β] [DecidableEq Q]
       ((s.bind k).evalTreeAux hist _).expectedTotalQueries_nonneg hν,
       ((s.bind k).evalTreeAux hist _).expectedQueryCount_nonneg hν q₀⟩
   | n₁ + 1, n₂, hist, q₀, hsp => by
-    rcases (splitHist_append_inl s hist [] [] hist hsp).2.1 with ⟨q, hsq⟩
+    obtain ⟨_, ⟨q, hsq⟩, _⟩ := splitHist_append_inl s hist [] [] hist hsp
     rw [List.nil_append] at hsq
     have hstep_bind : (s.bind k).step hist = Sum.inl q := by simp [bind, hsp, hsq]
     have hs_eq : s.evalTreeAux hist (n₁ + 1) =
@@ -360,7 +360,7 @@ private lemma bind_lower_sandwich [DecidableEq β] [DecidableEq Q]
         ((s.evalTreeAux (hist ++ [(q, r)]) n₁).bindOpt fun a ↦
             (k a).evalTree n₂).expectedQueryCount ν q₀ ≤
           ((s.bind k).evalTreeAux (hist ++ [(q, r)]) (n₁ + n₂)).expectedQueryCount ν q₀ := by
-      have happ := (splitHist_append_inl s hist [(q, r)] [] hist hsp).2.2
+      obtain ⟨_, _, happ⟩ := splitHist_append_inl s hist [(q, r)] [] hist hsp
       rw [List.nil_append] at happ
       cases hr' : s.step (hist ++ [(q, r)]) with
       | inl q' =>
@@ -390,19 +390,20 @@ private lemma bind_lower_sandwich [DecidableEq β] [DecidableEq Q]
           exact ⟨fun b ↦ (k a).evalTree_outputProb_mono hν b hle_n,
             (k a).evalTree_expectedTotalQueries_mono hν hle_n,
             (k a).evalTree_expectedQueryCount_mono hν q₀ hle_n⟩
-    have hF := branch false; have hT := branch true
-    have h1ν : 0 ≤ 1 - ν q := sub_nonneg.mpr (hν q).2
-    have h0ν : 0 ≤ ν q := (hν q).1
+    obtain ⟨hF_out, hF_tot, hF_cnt⟩ := branch false
+    obtain ⟨hT_out, hT_tot, hT_cnt⟩ := branch true
+    have h1ν : 0 ≤ 1 - ν q := sub_nonneg.mpr (hν q).right
+    have h0ν : 0 ≤ ν q := (hν q).left
     refine ⟨fun b ↦ ?_, ?_, ?_⟩
     · simp only [QueryTree.outputProb_node]
-      exact add_le_add (mul_le_mul_of_nonneg_left (hF.1 b) h1ν)
-        (mul_le_mul_of_nonneg_left (hT.1 b) h0ν)
+      exact add_le_add (mul_le_mul_of_nonneg_left (hF_out b) h1ν)
+        (mul_le_mul_of_nonneg_left (hT_out b) h0ν)
     · simp only [QueryTree.expectedTotalQueries_node]
-      exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hF.2.1 h1ν))
-        (mul_le_mul_of_nonneg_left hT.2.1 h0ν)
+      exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hF_tot h1ν))
+        (mul_le_mul_of_nonneg_left hT_tot h0ν)
     · simp only [QueryTree.expectedQueryCount_node]
-      exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hF.2.2 h1ν))
-        (mul_le_mul_of_nonneg_left hT.2.2 h0ν)
+      exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hF_cnt h1ν))
+        (mul_le_mul_of_nonneg_left hT_cnt h0ν)
 
 private lemma bind_upper_sandwich [DecidableEq β] [DecidableEq Q]
     (s : SeqStrategy Q α) (k : α → SeqStrategy Q β) {ν : Q → ℝ}
@@ -420,7 +421,7 @@ private lemma bind_upper_sandwich [DecidableEq β] [DecidableEq Q]
     simp only [evalTreeAux_zero, QueryTree.bindOpt_leaf_none]
     exact ⟨fun _ ↦ le_rfl, le_rfl, le_rfl⟩
   | N + 1, hist, q₀, hsp => by
-    rcases (splitHist_append_inl s hist [] [] hist hsp).2.1 with ⟨q, hsq⟩
+    obtain ⟨_, ⟨q, hsq⟩, _⟩ := splitHist_append_inl s hist [] [] hist hsp
     rw [List.nil_append] at hsq
     have hstep_bind : (s.bind k).step hist = Sum.inl q := by simp [bind, hsp, hsq]
     have hs_eq : s.evalTreeAux hist (N + 1) =
@@ -445,18 +446,19 @@ private lemma bind_upper_sandwich [DecidableEq β] [DecidableEq Q]
         ((s.bind k).evalTreeAux (hist ++ [(q, r)]) N).expectedQueryCount ν q₀ ≤
           ((s.evalTreeAux (hist ++ [(q, r)]) N).bindOpt fun a ↦
               (k a).evalTree (N + 1)).expectedQueryCount ν q₀ := by
-      have happ := (splitHist_append_inl s hist [(q, r)] [] hist hsp).2.2
+      obtain ⟨_, _, happ⟩ := splitHist_append_inl s hist [(q, r)] [] hist hsp
       rw [List.nil_append] at happ
       cases hr' : s.step (hist ++ [(q, r)]) with
       | inl q' =>
         have hsp_r : s.splitHist [] (hist ++ [(q, r)]) = Sum.inl (hist ++ [(q, r)]) := by
           rw [happ]; simp [splitHist, hsq, hr']
-        have ih := bind_upper_sandwich s k hν N (hist ++ [(q, r)]) q₀ hsp_r
-        exact ⟨fun b ↦ (ih.1 b).trans (QueryTree.bindOpt_outputProb_mono _ hν b fun a ↦
+        obtain ⟨ih_out, ih_tot, ih_cnt⟩ :=
+          bind_upper_sandwich s k hν N (hist ++ [(q, r)]) q₀ hsp_r
+        exact ⟨fun b ↦ (ih_out b).trans (QueryTree.bindOpt_outputProb_mono _ hν b fun a ↦
           (k a).evalTree_outputProb_mono hν b (Nat.le_succ N)),
-          ih.2.1.trans (QueryTree.bindOpt_expectedTotalQueries_mono _ hν fun a ↦
+          ih_tot.trans (QueryTree.bindOpt_expectedTotalQueries_mono _ hν fun a ↦
             (k a).evalTree_expectedTotalQueries_mono hν (Nat.le_succ N)),
-          ih.2.2.trans (QueryTree.bindOpt_expectedQueryCount_mono _ hν q₀ fun a ↦
+          ih_cnt.trans (QueryTree.bindOpt_expectedQueryCount_mono _ hν q₀ fun a ↦
             (k a).evalTree_expectedQueryCount_mono hν q₀ (Nat.le_succ N))⟩
       | inr a =>
         have hsp_r : s.splitHist [] (hist ++ [(q, r)]) = Sum.inr (a, []) := by
@@ -475,19 +477,20 @@ private lemma bind_upper_sandwich [DecidableEq β] [DecidableEq Q]
           exact ⟨fun b ↦ (k a).evalTree_outputProb_mono hν b (Nat.le_succ _),
             (k a).evalTree_expectedTotalQueries_mono hν (Nat.le_succ _),
             (k a).evalTree_expectedQueryCount_mono hν q₀ (Nat.le_succ _)⟩
-    have hF := branch false; have hT := branch true
-    have h1ν : 0 ≤ 1 - ν q := sub_nonneg.mpr (hν q).2
-    have h0ν : 0 ≤ ν q := (hν q).1
+    obtain ⟨hF_out, hF_tot, hF_cnt⟩ := branch false
+    obtain ⟨hT_out, hT_tot, hT_cnt⟩ := branch true
+    have h1ν : 0 ≤ 1 - ν q := sub_nonneg.mpr (hν q).right
+    have h0ν : 0 ≤ ν q := (hν q).left
     refine ⟨fun b ↦ ?_, ?_, ?_⟩
     · simp only [QueryTree.outputProb_node]
-      exact add_le_add (mul_le_mul_of_nonneg_left (hF.1 b) h1ν)
-        (mul_le_mul_of_nonneg_left (hT.1 b) h0ν)
+      exact add_le_add (mul_le_mul_of_nonneg_left (hF_out b) h1ν)
+        (mul_le_mul_of_nonneg_left (hT_out b) h0ν)
     · simp only [QueryTree.expectedTotalQueries_node]
-      exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hF.2.1 h1ν))
-        (mul_le_mul_of_nonneg_left hT.2.1 h0ν)
+      exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hF_tot h1ν))
+        (mul_le_mul_of_nonneg_left hT_tot h0ν)
     · simp only [QueryTree.expectedQueryCount_node]
-      exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hF.2.2 h1ν))
-        (mul_le_mul_of_nonneg_left hT.2.2 h0ν)
+      exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hF_cnt h1ν))
+        (mul_le_mul_of_nonneg_left hT_cnt h0ν)
 
 private lemma ennreal_iSup_of_monotone_add {f g : ℕ → ℝ≥0∞}
     (hf : Monotone f) (hg : Monotone g) :
@@ -660,13 +663,15 @@ theorem ennrealOutputProb_bind [Fintype α] [DecidableEq α] [DecidableEq β]
       (fun a n ↦ ((k a).evalTree n).outputProb_nonneg hν (some b))
       (fun a ↦ (k a).evalTree_outputProb_mono hν b)
       (fun N ↦ by
-        have hup := (bind_upper_sandwich s k hν N [] q₀ hsp0).1 b
-        rw [← evalTree_def, ← evalTree_def, QueryTree.bindOpt_outputProb] at hup
-        simpa using hup)
+        obtain ⟨hup, _, _⟩ := bind_upper_sandwich s k hν N [] q₀ hsp0
+        have hupb := hup b
+        rw [← evalTree_def, ← evalTree_def, QueryTree.bindOpt_outputProb] at hupb
+        simpa using hupb)
       (fun n₁ n₂ ↦ by
-        have hlo := (bind_lower_sandwich s k hν n₁ n₂ [] q₀ hsp0).1 b
-        rw [← evalTree_def, ← evalTree_def, QueryTree.bindOpt_outputProb] at hlo
-        simpa using hlo)
+        obtain ⟨hlo, _, _⟩ := bind_lower_sandwich s k hν n₁ n₂ [] q₀ hsp0
+        have hlob := hlo b
+        rw [← evalTree_def, ← evalTree_def, QueryTree.bindOpt_outputProb] at hlob
+        simpa using hlob)
     simpa [ennrealOutputProb_def] using h
 
 /-- Real-valued output-distribution composition law for `SeqStrategy.bind`. -/
@@ -714,10 +719,10 @@ theorem ennrealExpectedTotalQueries_bind [Fintype α] [DecidableEq α]
       (fun a n ↦ ((k a).evalTree n).expectedTotalQueries_nonneg hν)
       (fun a ↦ (k a).evalTree_expectedTotalQueries_mono hν)
       (fun N ↦ by
-        have hup := (bind_upper_sandwich s k hν N [] q₀ hsp0).2.1
+        obtain ⟨_, hup, _⟩ := bind_upper_sandwich s k hν N [] q₀ hsp0
         rwa [← evalTree_def, ← evalTree_def, QueryTree.bindOpt_expectedTotalQueries] at hup)
       (fun n₁ n₂ ↦ by
-        have hlo := (bind_lower_sandwich s k hν n₁ n₂ [] q₀ hsp0).2.1
+        obtain ⟨_, hlo, _⟩ := bind_lower_sandwich s k hν n₁ n₂ [] q₀ hsp0
         rwa [← evalTree_def, ← evalTree_def, QueryTree.bindOpt_expectedTotalQueries] at hlo)
     simpa [ennrealExpectedTotalQueries_def] using h
 
@@ -779,10 +784,10 @@ theorem ennrealExpectedQueryCount_bind [Fintype α] [DecidableEq α] [DecidableE
       (fun a n ↦ ((k a).evalTree n).expectedQueryCount_nonneg hν q)
       (fun a ↦ (k a).evalTree_expectedQueryCount_mono hν q)
       (fun N ↦ by
-        have hup := (bind_upper_sandwich s k hν N [] q hsp0).2.2
+        obtain ⟨_, _, hup⟩ := bind_upper_sandwich s k hν N [] q hsp0
         rwa [← evalTree_def, ← evalTree_def, QueryTree.bindOpt_expectedQueryCount] at hup)
       (fun n₁ n₂ ↦ by
-        have hlo := (bind_lower_sandwich s k hν n₁ n₂ [] q hsp0).2.2
+        obtain ⟨_, _, hlo⟩ := bind_lower_sandwich s k hν n₁ n₂ [] q hsp0
         rwa [← evalTree_def, ← evalTree_def, QueryTree.bindOpt_expectedQueryCount] at hlo)
     simpa [ennrealExpectedQueryCount_def] using h
 

@@ -11,18 +11,19 @@ module
 -/
 
 public import PaperLib.NumberTheory.MultipleZeta.AlternatingEvenBlock
-public import Papers.arxiv_2309_06925.Basic
+public import PaperLib.NumberTheory.MultipleZeta.MotivicDescent
 
+import Papers.arxiv_2309_06925.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 
 /-!
-# Section 2: Repeated Single Alternating Euler Sums (`arXiv:2309.06925v1`)
+# Section 2: Repeated Single Alternating Euler Sums (`arXiv:2309.06925v3`)
 
-This module formalizes Proposition 2.3 (`prop-singleES`) of Ce Xu and Jianqiang Zhao,
-*On some unramified families of motivic Euler sums* (`arXiv:2309.06925v1`).
+This module formalizes Proposition 2.3 of Ce Xu and Jianqiang Zhao,
+*On some unramified families of motivic Euler sums* (`arXiv:2309.06925v3`).
 
 ## Main declarations
 
@@ -34,11 +35,9 @@ This module formalizes Proposition 2.3 (`prop-singleES`) of Ce Xu and Jianqiang 
 
 ## Source correspondence
 
-Corresponds to Section 2 of `main.tex` (`arXiv:2309.06925v1`):
-- Proposition 2.3 (`\label{prop-singleES}`), `(2.3)` (`\label{equ:zbarmd}`):
-  `prop_singleES_unramified`
-- Proposition 2.3 (`\label{prop-singleES}`), `(2.4)` (`\label{equ:2sd}`):
-  `prop_singleES_even`
+Corresponds to Section 2 of `main.tex` (`arXiv:2309.06925v3`):
+- Proposition 2.3, `(2.3)`: `prop_singleES_unramified`
+- Proposition 2.3, `(2.4)`: `prop_singleES_even`
 
 ## Formalization notes
 
@@ -49,7 +48,7 @@ and the $(s, d) = (2, 1)$ counterexample is recorded in `OneBarTwoOne.lean` and
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 

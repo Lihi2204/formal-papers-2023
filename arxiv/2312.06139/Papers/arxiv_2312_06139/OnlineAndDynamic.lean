@@ -57,25 +57,25 @@ under standard Lean axioms.
 
 * Online vs. offline comparison and adversarial theorem: `pdes.tex`, Section 2.9
   and `appendix.tex`, Proof of Theorem 4.
-* Two-stage stochastic model `MIP_{DNTP-S}`: `dntp.tex`, Section 3 (`\label{desc_dntp}`,
-  `\label{eqws2}`–`\label{eqws13}`).
-* Single-scenario full-information model `MIP_{NTP2}`: `appendix.tex`
-  (`\label{eqwo1}`–`\label{eqwo11}`).
+* Two-stage stochastic model `MIP_{DNTP-S}`: `dntp.tex`, Section 3.1, Equations (12)–(25).
+* Single-scenario full-information model `MIP_{NTP2}`: `appendix.tex`, Section EC.3,
+  Equations (39)–(51).
 * Policy Function Approximations (`NA`, `NAW(η, w)`, `ONP` Algorithm 1): `dntp.tex`, Section 3.2.
 
 ## Formalization Notes
 
-* In `dntp.tex`, constraint `\eqref{eqws9}` writes the batch-concurrency bound as equality
-  `s_i + 1 = s_{i+W}` rather than inequality `s_i + 1 ≤ s_{i+W}` (as in `\eqref{eqwo9}`);
-  waiting additional epochs between batches satisfies the per-epoch cap `≤ W` yet violates
-  equality (`eqws9_equality_counterexample`).
+* In `dntp.tex`, the batch-concurrency constraint (Equation (14)) writes equality
+  `s_i + 1 = s_{i+W}` rather than inequality `s_i + 1 ≤ s_{i+W}` (as in `appendix.tex`,
+  Equation (45)); waiting additional epochs between batches satisfies the per-epoch cap `≤ W`
+  yet violates equality (`eqws9_equality_counterexample`).
 * In `dntp.tex`, `MIP_{DNTP-S}` omits `zBar_{iω} + zHat_{iω} ≤ 1`. Without mutual exclusivity,
   setting both binary indicators to `1` turns `(1 - zBar_{iω} + zHat_{iω})` into `1` in
-  `\eqref{eqws5}`, disabling the bump constraint and undercounting bumps at zero cost
+  Equation (20), disabling the bump constraint and undercounting bumps at zero cost
   (`dntps_mutual_exclusivity_counterexample`).
-* In `appendix.tex`, adding `\eqref{eqwo13}` (`s_{i+1} - s_i ≤ H(1 - z_i)` when `r_i ≤ r_{i+1}`)
-  forces simultaneous notifications across equal-delay employees, conflicting with the concurrency
-  cap `\eqref{eqwo9}` and falsely inducing shift vacancies (`mipNTP2_eqwo13_counterexample`).
+* In `appendix.tex`, adding the adjacent-delay constraint (Equation (49),
+  `s_{i+1} - s_i ≤ H(1 - z_i)` when `r_i ≤ r_{i+1}`) forces simultaneous notifications across
+  equal-delay employees, conflicting with the concurrency cap (Equation (45)) and falsely
+  inducing shift vacancies (`mipNTP2_eqwo13_counterexample`).
 -/
 
 public section

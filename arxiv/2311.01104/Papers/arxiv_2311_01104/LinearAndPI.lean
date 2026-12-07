@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiacai Liu, Wenye Li, Dachao Lin, Ke Wei,
    Zhihua Zhang, "On the Convergence of Projected Policy Gradient for Any Constant Step Sizes",
-   arXiv:2311.01104 (v1), https://arxiv.org/abs/2311.01104v1. Original paper copyright (c) 2023
+   arXiv:2311.01104 (v6), https://arxiv.org/abs/2311.01104v6. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ Global $\gamma$-rate linear convergence and exact finite-iteration convergence o
 gradient (PPG) under non-adaptive geometrically increasing step sizes, exact equivalence of the
 prototype update, PPG, and projected Q-ascent (PQA) to policy iteration above an adaptive
 policy-dependent step-size threshold, and a concrete two-state two-action Markov decision process
-verifying joint satisfiability of all hypotheses from Section 5 of `arXiv:2311.01104v1` under
+verifying joint satisfiability of all hypotheses from Section 5 of `arXiv:2311.01104v6` under
 standard Lean axioms.
 
 ## Main declarations
@@ -45,7 +45,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `5.LinearPI.tex` (`arXiv:2311.01104v1`):
+Corresponds to `5.LinearPI.tex` (`arXiv:2311.01104v6`):
 - Section 5.1: Theorem `\ref{thm:ketmp02}`, Proposition
   `\ref{proposition: non-adaptive PPG recover gamma-rate}`, and Remark 5.1 / `\eqref{RHS lb}`;
 - Section 5.2: Theorem `\ref{theorem: PPG and PQD are PI}`, Corollary `\ref{corollary: PPG is PI}`,

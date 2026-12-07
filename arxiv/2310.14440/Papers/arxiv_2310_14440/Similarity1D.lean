@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose Escorcia, Erwin Suazo, "On explicit
    soliton solutions and blow-up for coupled variable coefficient nonlinear Schr\"{o}dinger
-   equations", arXiv:2310.14440 (v1), https://arxiv.org/abs/2310.14440. Original paper copyright
+   equations", arXiv:2310.14440 (v2), https://arxiv.org/abs/2310.14440. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ focusing Manakov systems, the characteristic second-order linear ODE under the a
 substitution, and the multiparameter Riccati ODE solution with its Abel–Wronskian identity and
 `𝓝[≠] 0` initial-value limits, under standard Lean axioms.
 ## Source correspondence
-- `main2.tex` (`arXiv:2310.14440v1`): Section 3, Theorem 1
+- `main2.tex` (`arXiv:2310.14440v2`): Section 3, Theorem 1
   (`\ref{Th1}`, `\ref{vcNLS1}`–`\ref{vcNLS2}`, `\ref{form1}`–`\ref{Cassical 2}`) and Section 7
   (`\ref{mu}`–`\ref{kappa0}`). Source discrepancies: None. -/
 

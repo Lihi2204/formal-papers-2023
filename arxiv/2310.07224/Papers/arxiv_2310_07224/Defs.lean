@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jake Roth, Ying Cui, "On $O(n)$ Algorithms
-   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v1),
+   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v2),
    https://arxiv.org/abs/2310.07224, DOI: https://doi.org/10.1007/s12532-024-00273-9. Original
    paper Copyright (c) 2024 Jake Roth, Ying Cui, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import PaperLib.Optimization.GameTheory.VariationalInequality
 
 Foundational objects, variational identities, order-structure partitions, and closed-form edge cases
 for Euclidean projection onto the top-$k$-sum constraint from Jake Roth and Ying Cui, *On $O(n)$
-Algorithms for Projection onto the Top-$k$-sum Constraint* (`arXiv:2310.07224v1`):
+Algorithms for Projection onto the Top-$k$-sum Constraint* (`arXiv:2310.07224v2`):
 
 1. **Ambient vectors, coordinate permutations, and nonincreasing rearrangement**: indicator vectors
    `onesVec` and `topOnesVec`, isometric coordinate action `permVec`, and nonincreasing
@@ -51,7 +51,7 @@ Algorithms for Projection onto the Top-$k$-sum Constraint* (`arXiv:2310.07224v1`
 
 ## Source correspondence
 
-Read against `topksum.tex` (`arXiv:2310.07224v1`):
+Read against `topksum.tex` (`arXiv:2310.07224v2`):
 
 - Section 1 (`\label{eq:maxksum_projection}`, discrete uniform superquantile discussion):
   `sortedVec`, `topKSum`, `topKSumBall`, `projTopKSumBall`, `topKSum_le_mul_add_sum_max`,

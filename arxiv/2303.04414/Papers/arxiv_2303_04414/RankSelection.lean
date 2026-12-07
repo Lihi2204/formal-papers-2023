@@ -9,7 +9,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Malong Ke, Zhen Gao, Mingyu Zhou, Dezhi
    Zheng, Derrick Wing Kwan Ng, H. Vincent Poor, "Next-Generation URLLC with Massive Devices: A
    Unified Semi-Blind Detection Framework for Sourced and Unsourced Random Access",
-   arXiv:2303.04414 (v1), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
+   arXiv:2303.04414 (v2), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Matrix.Frobenius
 /-!
 # SVD-Based Rank Selection and Noiseless Signal Rank
 
-Formalization of Section V-A ("SVD-Based Rank Selection") of arXiv:2303.04414v1 under standard
+Formalization of Section V-A ("SVD-Based Rank Selection") of arXiv:2303.04414v2 under standard
 Lean axioms: the rank bounds and exact rank `K_a` of the noiseless received signal
 `Z = H_act X_act` (Proposition 1), an explicit counterexample showing linear independence cannot
 be omitted even for distinct BPSK active rows with a common pilot column, the complex rectangular
@@ -57,7 +57,7 @@ the adjacent singular value ratio estimator (`Eq_rankSel`).
 ## Source correspondence
 
 Proposition 1, `InEq_rank1`, `InEq_rank2`, `Eq_rankSel`, and the SVD subspace decomposition in
-Section V-A (`SubSec_rankSel`) of `manuscript.tex` (`arXiv:2303.04414v1`). Source discrepancies:
+Section V-A (`SubSec_rankSel`) of `manuscript.tex` (`arXiv:2303.04414v2`). Source discrepancies:
 none
 (Remark 3 notes the heuristic argmax `Eq_rankSel` requires a strict spectral gap at finite SNR).
 -/

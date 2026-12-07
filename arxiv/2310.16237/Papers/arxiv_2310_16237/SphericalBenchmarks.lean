@@ -11,9 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2310_16237.ContinuousThermodynamics
 public import Papers.arxiv_2310_16237.CubedSphereAtlas
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -28,13 +28,13 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Spherical TRSW Benchmarks, Intended-Domain Non-Vacuity, and Source-Errata Counterexamples
 
 Formalizes spherical benchmarks for the rotating thermal shallow water (TRSW) equations on
-`sphereSurface a` (`a > 0`) from `arXiv:2310.16237` (`arXiv:2310.16237v1`), under standard Lean
-axioms. Covers Section 5.1 (nonlinear thermal Williamson-2 steady state and Earth non-vacuity),
+`sphereSurface a` (`a > 0`) from `arXiv:2310.16237v3`, under standard Lean axioms. Covers
+Section 5.1 (nonlinear thermal Williamson-2 steady state and Earth non-vacuity),
 Section 5.2 (modified Galewsky initial condition), and spherical counterexamples for continuous
 errata (`rawPotential` drift, printed `a f u_0` depth, and non-Gaussian Galewsky perturbation).
 -/
 
-@[expose] public section
+public section
 
 open Function Matrix MeasureTheory Measure Set TangentialCalculus
 open scoped ENNReal Matrix Topology
@@ -73,13 +73,13 @@ def williamsonSteadyBuoyancy (a g u₀ H c Ωrot : ℝ) (x : Fin 3 → ℝ) : �
   g * (1 + c * H / (williamsonSteadyDepth a g u₀ H Ωrot x) ^ 2)
 /-- First coordinate of `zonalSolidBodyVel`. -/
 @[simp, grind =] theorem zonalSolidBodyVel_apply_zero (a u₀ : ℝ) (x : Fin 3 → ℝ) :
-    zonalSolidBodyVel a u₀ x 0 = -(u₀ / a) * x 1 := rfl
+    zonalSolidBodyVel a u₀ x 0 = -(u₀ / a) * x 1 := by rfl
 /-- Second coordinate of `zonalSolidBodyVel`. -/
 @[simp, grind =] theorem zonalSolidBodyVel_apply_one (a u₀ : ℝ) (x : Fin 3 → ℝ) :
-    zonalSolidBodyVel a u₀ x 1 = (u₀ / a) * x 0 := rfl
+    zonalSolidBodyVel a u₀ x 1 = (u₀ / a) * x 0 := by rfl
 /-- Third coordinate of `zonalSolidBodyVel`. -/
 @[simp, grind =] theorem zonalSolidBodyVel_apply_two (a u₀ : ℝ) (x : Fin 3 → ℝ) :
-    zonalSolidBodyVel a u₀ x 2 = 0 := rfl
+    zonalSolidBodyVel a u₀ x 2 = 0 := by rfl
 /-- `zonalSolidBodyVel` is everywhere orthogonal to `sphereUnitNormal`. -/
 @[simp] theorem dotProduct_zonalSolidBodyVel_sphereUnitNormal (a u₀ : ℝ) (x : Fin 3 → ℝ) :
     dotProduct (zonalSolidBodyVel a u₀ x) (sphereUnitNormal x) = 0 := by

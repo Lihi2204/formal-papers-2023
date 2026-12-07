@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xintai Chen, Biqian Feng, Yongpeng Wu,
    Derrick Wing Kwan Ng, Robert Schober, "Joint Beamforming and Antenna Movement Design for
-   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v1),
-   https://arxiv.org/abs/2308.06720v1. Original paper copyright (c) 2023 the author(s), licensed
+   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v2),
+   https://arxiv.org/abs/2308.06720v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ This module proves finite-constraint Slater Lagrange multiplier existence
 (`PaperLib.Optimization.NonlinearProgramming.SlaterDuality`) and
 `Optimization.inner_gradient_nonpos_of_isMaxOn_convex`
 (`PaperLib.Optimization.SuccessiveConvex.Basic`), used in the Problem (11) CSSCA convergence
-proof (`Papers.arxiv_2308_06720.Problem11Convergence`, `arXiv:2308.06720v1`, Section IV-C).
+proof (`Papers.arxiv_2308_06720.Problem11Convergence`, `arXiv:2308.06720v2`, Section IV-C).
 -/
 
 public section

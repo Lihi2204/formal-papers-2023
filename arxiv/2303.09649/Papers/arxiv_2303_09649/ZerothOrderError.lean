@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas L. Athey, Daniel J. Tward, Ulrich
    Mueller, Laurent Younes, Joshua T. Vogelstein, Michael I. Miller, "Preserving Derivative
-   Information while Transforming Neuronal Curves", arXiv:2303.09649 (v1),
+   Information while Transforming Neuronal Curves", arXiv:2303.09649 (v2),
    https://arxiv.org/abs/2303.09649. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module formalizes Proposition 1 (`[Zeroth Order Mapping Error Bound]`, `\la
 `2-erroranalysis.tex` and `\label{sup-eq:error2}` in `supplement.tex`), the affine-exactness and
 identity-vanishing properties (`2-erroranalysis.tex`, lines 2--3 and 29), and the one-sided
 derivative characterization of first-order splines (`methods.tex`, lines 5--8) from Athey et al.,
-*Preserving Derivative Information while Transforming Neuronal Curves* (`arXiv:2303.09649v1`).
+*Preserving Derivative Information while Transforming Neuronal Curves* (`arXiv:2303.09649v2`).
 
 ## Mathematical overview
 

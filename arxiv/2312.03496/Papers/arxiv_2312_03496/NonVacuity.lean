@@ -37,6 +37,10 @@ concrete 1D domain `unitIntervalOpens = (0, 1)` with observation subdomain
   `WeightedH20Space` (`Nontrivial`), closed proper nontrivial conforming subspaces `Vh`, `Gh`,
   `Mh` (`Z_h ⊂ Z`, `M_h ⊂ G_h`), and `existsUnique_inverseSaddle`,
   `existsUnique_robustInverseSaddle`, and `existsUnique_discreteInverseSaddle`.
+- `exists_nondegenerate_inverse_instability_witness`: unconditional witness on `(0, 1)` with
+  observation subdomain `(1 / 4, 3 / 4)` instantiating both continuous and discrete uniform
+  instability under `1 / γ < β` (`not_uniformStability_of_inv_gamma_lt_beta`,
+  `not_discreteUniformStability_of_inv_gamma_lt_beta`).
 -/
 
 public section
@@ -436,6 +440,107 @@ theorem exists_nondegenerate_inverse_witness :
       existsUnique_robustInverseSaddle unitIntervalOpens obsIntervalOpens
         obsIntervalOpens_subset_unitIntervalOpens hreg 1 2 two_pos ud fp,
       existsUnique_discreteInverseSaddle 1 2 hVh_cl hGh_cl hMh_cl hZh hMG two_pos ud fp⟩⟩
+
+/-- **Unconditional non-degenerate instability witness for `1 / γ < β`** on `(0, 1)` with
+observation subdomain `(1/4, 3/4)`: exhibits nonzero data `u_d = (sin (π x))|_Γ` (`f_p = 0`,
+`γ = 1`) for which both the continuous (`not_uniformStability_of_inv_gamma_lt_beta`) and discrete
+(`not_discreteUniformStability_of_inv_gamma_lt_beta`) uniform stability bounds fail as `β → ∞`
+with `1 / γ < β`. -/
+theorem exists_nondegenerate_inverse_instability_witness (M : ℝ) :
+    let hreg : ∃ C, EllipticH2Regularity unitIntervalOpens C :=
+      ⟨3, ellipticH2Regularity_unitIntervalOpens⟩
+    ∃ u₀ : H2ZeroTraceSpace unitIntervalOpens,
+      let ud : Lp ℝ 2 (volume.restrict (obsIntervalOpens : Set (EuclideanSpace ℝ (Fin 1)))) :=
+        wkp2RestrGammaL obsIntervalOpens_subset_unitIntervalOpens u₀.1
+      let fp : Lp ℝ 2 (volume.restrict (unitIntervalOpens : Set (EuclideanSpace ℝ (Fin 1)))) := 0
+      ud ≠ 0 ∧
+      (∃ (β : ℝ) (_hβ : Fact (0 < β)) (_hβinv : Fact (0 < β⁻¹)), (1 : ℝ) / 1 < β ∧
+        ∃ (u : WeightedH20Space unitIntervalOpens obsIntervalOpens
+            obsIntervalOpens_subset_unitIntervalOpens hreg β)
+          (f : ControlSpace unitIntervalOpens β)
+          (lam : MultiplierSpace unitIntervalOpens β),
+          IsInverseSaddleSolution unitIntervalOpens obsIntervalOpens β 1 ud fp u f lam ∧
+          M * (‖ud‖ + β * ‖fp‖) <
+            ‖WithLp.toLp 2 ((WithLp.toLp 2 (u, f) :
+              InversePrimalSpace unitIntervalOpens obsIntervalOpens
+                obsIntervalOpens_subset_unitIntervalOpens hreg β), lam)‖) ∧
+      (∃ (β : ℝ) (_hβ : Fact (0 < β)) (_hβinv : Fact (0 < β⁻¹)), (1 : ℝ) / 1 < β ∧
+        ∃ (Vh : Submodule ℝ (WeightedH20Space unitIntervalOpens obsIntervalOpens
+            obsIntervalOpens_subset_unitIntervalOpens hreg β))
+          (Gh : Submodule ℝ (ControlSpace unitIntervalOpens β))
+          (Mh : Submodule ℝ (MultiplierSpace unitIntervalOpens β)),
+          IsClosed (Vh : Set (WeightedH20Space unitIntervalOpens obsIntervalOpens
+            obsIntervalOpens_subset_unitIntervalOpens hreg β)) ∧
+          IsClosed (Gh : Set (ControlSpace unitIntervalOpens β)) ∧
+          IsClosed (Mh : Set (MultiplierSpace unitIntervalOpens β)) ∧
+          (∀ uf ∈ discreteKernel unitIntervalOpens obsIntervalOpens
+              (hΓΩ := obsIntervalOpens_subset_unitIntervalOpens) (hreg := hreg) β Vh Gh Mh,
+            (uf.1.1, uf.2.1) ∈ continuousKernel unitIntervalOpens obsIntervalOpens
+              obsIntervalOpens_subset_unitIntervalOpens hreg β) ∧
+          (∀ muh : Mh, ∃ gh : Gh, gh.1.toLp = muh.1.toLp) ∧
+          ∃ (uh : Vh) (fh : Gh) (lamh : Mh),
+            IsDiscreteInverseSaddleSolution unitIntervalOpens obsIntervalOpens
+              β 1 Vh Gh Mh ud fp uh fh lamh ∧
+            M * (‖ud‖ + β * ‖fp‖) <
+              ‖WithLp.toLp 2 ((WithLp.toLp 2 (uh, fh) :
+                DiscreteInversePrimalSpace Vh Gh), lamh)‖) := by
+  intro hreg
+  obtain ⟨u₀, hu0_ae⟩ := exists_sine_mode_h2ZeroTrace 1
+  refine ⟨u₀, ?_⟩
+  intro ud fp
+  have hud_ne : ud ≠ 0 := by
+    intro h0
+    have heq : ud = ((Lp.memLp (TauCeti.Wkp.valueL 2 u₀.1)).mono_measure
+        (Measure.restrict_mono obsIntervalOpens_subset_unitIntervalOpens le_rfl)).toLp
+          (TauCeti.Wkp.valueL 2 u₀.1) :=
+      wkp2RestrGammaL_apply obsIntervalOpens_subset_unitIntervalOpens u₀.1
+    have hcoe_ud : (ud : EuclideanSpace ℝ (Fin 1) → ℝ) =ᵐ[volume.restrict
+        (obsIntervalOpens : Set (EuclideanSpace ℝ (Fin 1)))]
+        (TauCeti.Wkp.value 2 (u₀ : TauCeti.Wkp volume unitIntervalOpens 2 2) :
+          EuclideanSpace ℝ (Fin 1) → ℝ) := by
+      rw [heq, ← TauCeti.Wkp.valueL_apply]
+      exact ((Lp.memLp (TauCeti.Wkp.valueL 2 u₀.1)).mono_measure
+        (Measure.restrict_mono obsIntervalOpens_subset_unitIntervalOpens le_rfl)).coeFn_toLp
+    have hcoe_zero : (ud : EuclideanSpace ℝ (Fin 1) → ℝ) =ᵐ[volume.restrict
+        (obsIntervalOpens : Set (EuclideanSpace ℝ (Fin 1)))] fun _ ↦ (0 : ℝ) := by
+      rw [h0]
+      exact Lp.coeFn_zero ℝ 2 _
+    have hac : volume.restrict (obsIntervalOpens : Set (EuclideanSpace ℝ (Fin 1))) ≪
+        volume.restrict (unitIntervalOpens : Set (EuclideanSpace ℝ (Fin 1))) :=
+      Measure.absolutelyContinuous_of_le
+        (Measure.restrict_mono obsIntervalOpens_subset_unitIntervalOpens le_rfl)
+    have hu0_obs : (TauCeti.Wkp.value 2 (u₀ : TauCeti.Wkp volume unitIntervalOpens 2 2) :
+        EuclideanSpace ℝ (Fin 1) → ℝ) =ᵐ[volume.restrict
+          (obsIntervalOpens : Set (EuclideanSpace ℝ (Fin 1)))]
+        fun x ↦ Real.sin (((1 : ℕ) : ℝ) * Real.pi * x 0) :=
+      hac.ae_le hu0_ae
+    have hae_sin : ∀ᵐ x ∂volume.restrict (obsIntervalOpens : Set (EuclideanSpace ℝ (Fin 1))),
+        Real.sin (Real.pi * x 0) = (0 : ℝ) := by
+      filter_upwards [hcoe_ud, hcoe_zero, hu0_obs] with x hx1 hx2 hx3
+      simp only [Nat.cast_one, one_mul] at hx3
+      rw [← hx3, ← hx1, hx2]
+    let x_half : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 / 2 : ℝ)
+    have hx_half_0 : x_half 0 = 1 / 2 := by simp [x_half]
+    have hx_half : x_half ∈ (obsIntervalOpens : Set (EuclideanSpace ℝ (Fin 1))) := by
+      rw [SetLike.mem_coe, mem_obsIntervalOpens_iff, hx_half_0]; norm_num
+    have hcont1 : Continuous (fun x : EuclideanSpace ℝ (Fin 1) ↦ Real.sin (Real.pi * x 0)) :=
+      Real.continuous_sin.comp (continuous_const.mul (EuclideanSpace.proj (0 : Fin 1)).continuous)
+    have hne_pt : Real.sin (Real.pi * x_half 0) ≠ 0 := by
+      rw [hx_half_0, mul_one_div, Real.sin_pi_div_two]; norm_num
+    have hpos : 0 < volume ({y : EuclideanSpace ℝ (Fin 1) | Real.sin (Real.pi * y 0) ≠ 0} ∩
+        (obsIntervalOpens : Set (EuclideanSpace ℝ (Fin 1)))) :=
+      ((isOpen_ne_fun hcont1 continuous_const).inter obsIntervalOpens.isOpen).measure_pos volume
+        ⟨x_half, hne_pt, hx_half⟩
+    rw [ae_restrict_iff' obsIntervalOpens.isOpen.measurableSet, ae_iff] at hae_sin
+    have hset : {y : EuclideanSpace ℝ (Fin 1) | Real.sin (Real.pi * y 0) ≠ 0} ∩
+        (obsIntervalOpens : Set (EuclideanSpace ℝ (Fin 1))) =
+        {y | ¬ (y ∈ (obsIntervalOpens : Set (EuclideanSpace ℝ (Fin 1))) →
+          Real.sin (Real.pi * y 0) = 0)} := by
+      ext y; simp only [mem_inter_iff, mem_ofPred_eq, not_imp]; exact and_comm
+    exact hpos.ne' (hset ▸ hae_sin)
+  exact ⟨hud_ne,
+    not_uniformStability_of_inv_gamma_lt_beta hreg u₀ hud_ne M,
+    not_discreteUniformStability_of_inv_gamma_lt_beta hreg u₀ hud_ne M⟩
 
 end Papers.arxiv_2312_03496
 

@@ -27,34 +27,34 @@ import Papers.arxiv_2302_10538.LasserreMinors
 /-!
 # Inductive Generation of $\mathcal{OP}$ and $\mathcal{L}_1 = \mathcal{OP}$
 
-This module formalizes the outerplanar edge-subdivision lemma (`lem:op-helper`), inductive
-generation of bilabelled graphs in $\mathcal{OP}$ (`lem:generation`), coincidence
-$\mathcal{L}_1 = \mathcal{OP}$ (`cor:op`), and coincidence of underlying simple graphs of
-$\mathcal{L}_1$ with outerplanar graphs (`lem:op`).
+This module formalizes the outerplanar edge-subdivision lemma (Lemma 4.25 / `lem:op-helper`),
+inductive generation of bilabelled graphs in $\mathcal{OP}$ (Lemma 4.26 / `lem:generation`),
+coincidence $\mathcal{L}_1 = \mathcal{OP}$ (Theorem 4.27 / `cor:op`), and coincidence of
+underlying simple graphs of $\mathcal{L}_1$ with outerplanar graphs (Theorem 4.21 / `lem:op`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».exists_subdivideEdge_isOuterplanar`: edge subdivision preserves
-  outerplanarity (`lem:op-helper`).
-* `Papers.«arxiv-2302.10538».op_generation`: inductive decomposition of $\mathcal{OP}$
-  (`lem:generation`).
-* `Papers.«arxiv-2302.10538».inLasserre_one_iff_inOP`: $\mathcal{L}_1 = \mathcal{OP}$
-  (`cor:op`).
-* `Papers.«arxiv-2302.10538».underlyingLasserre_one_iff_isOuterplanar`: underlying simple graphs of
-  $\mathcal{L}_1$ coincide with outerplanar graphs (`lem:op`).
+* `Papers.arxiv_2302_10538.exists_subdivideEdge_isOuterplanar`: edge subdivision preserves
+  outerplanarity (Lemma 4.25 / `lem:op-helper`).
+* `Papers.arxiv_2302_10538.op_generation`: inductive decomposition of $\mathcal{OP}$
+  (Lemma 4.26 / `lem:generation`).
+* `Papers.arxiv_2302_10538.inLasserre_one_iff_inOP`: $\mathcal{L}_1 = \mathcal{OP}$
+  (Theorem 4.27 / `cor:op`).
+* `Papers.arxiv_2302_10538.underlyingLasserre_one_iff_isOuterplanar`: underlying simple graphs of
+  $\mathcal{L}_1$ coincide with outerplanar graphs (Theorem 4.21 / `lem:op`).
 
 ## Source correspondence
 
-Corresponds to Section `sec:t-equals-one` (`lem:op`) and Appendix `app:t-equals-one`
-(`lem:op-helper`, `lem:generation`, `cor:op`) of
-`lasserre-arxiv.tex` (`arXiv:2302.10538`).
+Corresponds to Section 4.4 (`sec:t-equals-one`: Theorem 4.21 / `lem:op`, Lemma 4.25 /
+`lem:op-helper`, Lemma 4.26 / `lem:generation`, Theorem 4.27 / `cor:op`) of
+`final-theoretics.tex` (`arXiv:2302.10538v3`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 

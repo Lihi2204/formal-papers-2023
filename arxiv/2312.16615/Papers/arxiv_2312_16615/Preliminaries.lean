@@ -24,7 +24,7 @@ equations, perpendicular-foot clamping (Note 2.1), Voronoi positivity and bounda
 properties together with counterexamples to the unguarded general formulation (Proposition 2.2),
 and base-line Voronoi interval adjacency (Remark 2.3) from Section 2 of Biteng, Caguiat, Deb,
 Roychowdhury, and Villanueva, *Constrained quantization for a uniform distribution*
-(`arXiv:2312.16615v1`).
+(`arXiv:2312.16615v2`).
 
 ## Main declarations
 

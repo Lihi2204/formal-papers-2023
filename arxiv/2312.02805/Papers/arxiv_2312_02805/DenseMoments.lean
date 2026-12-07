@@ -31,9 +31,8 @@ of empirical spectral moments (`arXiv:2312.02805v1`), proved under standard Lean
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2312.02805v1`), Section 2.1
-(`\label{theorem:dense}`, Proposition 2.2(a) `\label{moments:zhu}`) via combinatorial trace
-expansion on centered adjacency matrices.
+`main.tex` (`arXiv:2312.02805v1`), Section 2.1 (`Theorem 1.1`, `Proposition 1.2(a)`) via
+combinatorial trace expansion on centered adjacency matrices.
 -/
 
 public section

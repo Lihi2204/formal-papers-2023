@@ -1,5 +1,7 @@
 # Picture Fuzzy Interactional Bonferroni Mean Operators via Strict Triangular Norms and Applications to Multi-Criteria Decision Making
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lantian Liu, Xinxing Wu, and Guanrong Chen, *Picture Fuzzy Interactional Bonferroni Mean Operators via Strict Triangular Norms and Applications to Multi-Criteria Decision Making* (`arXiv:2301.01192v1`, IEEE Transactions on Fuzzy Systems, 2023, DOI `10.1109/TFUZZ.2023.3234589`).
 
 All definitions and theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms. All paper-specific declarations live inside `namespace Papers.arxiv_2301_01192` across the six modules under `Papers/arxiv_2301_01192/`.

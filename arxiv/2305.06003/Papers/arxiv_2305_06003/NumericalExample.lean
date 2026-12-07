@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jintao Sun, Michael Cantoni, "On Riccati
-   contraction in time-varying linear-quadratic control", arXiv:2305.06003 (v1),
+   contraction in time-varying linear-quadratic control", arXiv:2305.06003 (v2),
    https://arxiv.org/abs/2305.06003. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Numerical Example of Lifted Riccati Contraction (Section 4)
 
 This module formalizes the concrete $2$-state, $1$-input time-varying linear-quadratic control
-example from Section 4 (`\label{sec:example}`) of `arXiv:2305.06003v1`:
+example from Section 4 (`\label{sec:example}`) of `arXiv:2305.06003v2`:
 $$Q_k = \begin{bmatrix} 10 & 4 \\ 4 & 7 \end{bmatrix} + \alpha^k \sin(\omega k)
   \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}, \quad
   R_k = 5 + 4 \alpha^k \sin(\omega k),$$

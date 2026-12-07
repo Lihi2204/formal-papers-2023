@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Praveen Dennis Xavier, "Towards a dual
-   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v1),
-   https://arxiv.org/abs/2309.09391v1. Original paper copyright (c) 2023 the author(s), licensed
+   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v2),
+   https://arxiv.org/abs/2309.09391v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Bijection Between Radial Spin Connections and Vielbeins
 
-Formalizes Section 6 (`\label{cl2}`, Theorem 2 `\label{th2}`) of `arXiv:2309.09391v1`,
+Formalizes Section 6 (`\label{cl2}`, Theorem 2 `\label{th2}`) of `arXiv:2309.09391v2`,
 establishing the bijection between `C^∞` skew-adjoint Fock–Schwinger torsionless spin
 connections on a star-convex open neighborhood `U ∋ 0` and `C^∞` invertible vielbeins
 satisfying the radial gauge conditions `\eqref{one}`–`\eqref{three}`.
@@ -44,7 +44,7 @@ satisfying the radial gauge conditions `\eqref{one}`–`\eqref{three}`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2309.09391v1`), Section 6 (`\label{cl2}`,
+* `main.tex` (`arXiv:2309.09391v2`), Section 6 (`\label{cl2}`,
   Theorem 2 `\label{th2}`, eqs. `\eqref{one}`–`\eqref{three}`, `\eqref{yuz}`).
 
 ## Formalization Notes

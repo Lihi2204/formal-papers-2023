@@ -760,6 +760,24 @@ theorem lemma_5_eq_paper_when_r_eq_p_add_one {d : ℕ} (hd : 0 < d) {p : ℝ} (h
   have h := lemma_5_repaired (r := p + 1) hd hp (by linarith) (by linarith) hρ
   simpa only [add_sub_cancel_right] using h
 
+/-- Literal Eq. (18) (`main.tex:291`) holds on the full range `1 ≤ p ≤ r` with `2 ≤ r ≤ p + 1`
+and `d ≥ 1`. -/
+theorem lemma_5_valid_domain {d : ℕ} (hd : 0 < d) {p r : ℝ}
+    (hp : 1 ≤ p) (hpr : p ≤ r) (hr : 2 ≤ r) (hr_le : r ≤ p + 1)
+    {ρ : Matrix (Fin d) (Fin d) ℂ} (hρ : IsDensityMatrix ρ) :
+    schattenNorm p (ρ - maximallyMixedState d) ^ r ≤
+      (d : ℝ) ^ ((r - p) / p) * schattenNorm r ρ ^ r -
+        (d : ℝ) ^ ((r - p) / p) / (d : ℝ) ^ p := by
+  have hrep := lemma_5_repaired hd hp hpr hr hρ
+  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hd_pos : (0 : ℝ) < d := by linarith
+  have hpow : (d : ℝ) ^ (r - 1) ≤ (d : ℝ) ^ p :=
+    Real.rpow_le_rpow_of_exponent_le hd1 (by linarith)
+  have hdiv : (d : ℝ) ^ ((r - p) / p) / (d : ℝ) ^ p ≤
+      (d : ℝ) ^ ((r - p) / p) / (d : ℝ) ^ (r - 1) :=
+    div_le_div_of_nonneg_left (Real.rpow_nonneg hd_pos.le _) (Real.rpow_pos_of_pos hd_pos _) hpow
+  linarith
+
 /-- **Counterexample 1 to literal Lemma 5 (`main.tex:288-295`, Eq. (18))**:
 For every `d ≥ 2`, `1 ≤ p`, and `r > p + 1`, the maximally mixed state `ρ = 𝟙_d / d` violates
 Eq. (18) because the LHS is `0` while the RHS is strictly negative. -/

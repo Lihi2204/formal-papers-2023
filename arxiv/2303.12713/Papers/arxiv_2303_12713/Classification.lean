@@ -10,10 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_12713.TruthTable
 public import Papers.arxiv_2303_12713.ColumnRepresentation
+public import PaperLib.LinearAlgebra.Matrix.ApproximateRankBounds
+public import PaperLib.LinearAlgebra.Matrix.HadamardMatrix.Conjecture
 public import Mathlib.Data.List.TFAE
+public import Mathlib.LinearAlgebra.Span.Basic
 
+import Papers.arxiv_2303_12713.TruthTable
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -37,31 +40,38 @@ columns have equal modulus coordinates* (`arXiv:2303.12713v1`), under standard L
   $\mathrm{span}_{\mathbb{R}}(RC_m)$.
 - `isHadamard_row_zero_tfae`, `isHadamard_row_zero_iff_pm_one_mem_span`,
   `isHadamardesque_pm_one_mem_span_iff_hasZeroOneCount`,
-  `isHadamard_row_zero_iff_hasZeroOneCount_mem_span`: three-way classification of
-  first-row-normalized $m \times m$ Hadamard matrices via $m$-Hadamardesque structure,
+  `isHadamard_row_zero_iff_hasZeroOneCount_mem_span`,
+  `isHadamard_iff_exists_colSigns_hasZeroOneCount_mem_span`: three-way classification of
+  first-row-normalized $m \times m$ Hadamard matrices and column-sign characterization of general
+  $m \times m$ Hadamard matrices via $m$-Hadamardesque structure,
   $\mathrm{span}_{\mathbb{R}}(RC_m)$, and `HasZeroOneCount m`.
-- `negSylvesterTwo_isHadamard_and_not_isHadamardesque`: counterexample $-H_2$ showing that omitting
-  first-row sign normalization breaks $m$-Hadamardesque membership.
+- `negSylvesterTwo_isHadamard_and_not_isHadamardesque`,
+  `not_isHadamard_iff_isHadamardesque_unnormalized`: counterexample $-H_2$ showing that omitting
+  first-row sign normalization breaks $m$-Hadamardesque membership and the unnormalized Theorem 2.19
+  equivalence.
 - `existsHadamard_iff_exists_zeroOne_mem_span_ctComplementRows`,
   `hadamardConjecture_iff_forall_exists_zeroOne_mem_span_ctComplementRows`: equivalence between
-  `Matrix.ExistsHadamard m` (and `Matrix.HadamardConjecture`) and existence of a $\{0, 1\}$-vector
-  of weight $m$ in $\mathrm{span}_{\mathbb{R}}(RC_m)$.
+  `PaperLib.Matrix.ExistsHadamard m` (and `PaperLib.Matrix.HadamardConjecture`) and existence of a
+  $\{0, 1\}$-vector of weight $m$ in $\mathrm{span}_{\mathbb{R}}(RC_m)$.
 - `remarkMatrix4x5`: explicit $4 \times 5$ $4$-Hadamardesque matrix with entries outside $\{\pm 1\}$
   whose Column Representation Vector $(1, 0, 0, 1, 0, 1, 1, 0)$ has $4$ ones and lies in
   $\mathrm{span}_{\mathbb{R}}(RC_4)$.
 - `isPartialHadamard_row_zero_iff`, `isPartialHadamard_row_zero_injective_cols_iff`,
+  `negTruthTableThree_isPartialHadamard_and_not_isHadamardesque`,
   `doubledSylvesterFour_counterexample`, `doubledPartialSixSixteen_counterexample`: general and
-  distinct-column partial Hadamard classifications together with repeated-column counterexamples.
+  distinct-column partial Hadamard classifications together with unnormalized and repeated-column
+  counterexamples.
 - `rowPairwiseDotProduct_eq_iff_sub_mem_span_ctComplementRows`: two $m$-Hadamardesque matrices
   share the same pairwise row dot products if and only if the difference of their Column
   Representation Vectors lies in $\mathrm{span}_{\mathbb{R}}(RC_m)$.
 
 ## Source correspondence
 
-- `main.tex` (`\label{thm_ortho}`, Theorem 2.18, L524–L533):
+- `main.tex` (Theorem 2.18, L524–L533):
   `pairwise_orthogonal_rows_iff_mem_span_ctComplementRows`.
 - `main.tex` (Abstract L84, Section 1 L187–L190, Theorem 2.19,
   L537–L554): `isHadamard_row_zero_tfae`,
+  `isHadamard_iff_exists_colSigns_hasZeroOneCount_mem_span`,
   `existsHadamard_iff_exists_zeroOne_mem_span_ctComplementRows`,
   `hadamardConjecture_iff_forall_exists_zeroOne_mem_span_ctComplementRows`.
 - `main.tex` (Remark 2.20, L555–L567):
@@ -79,9 +89,13 @@ columns have equal modulus coordinates* (`arXiv:2303.12713v1`), under standard L
    entries necessarily has initial row equal to $(1, \ldots, 1)$ (compare Remark 2.3, L239–L242).
    Without normalizing the initial row to $+1$, $-H_2 = -\mathrm{sylvesterMatrix}\,1$ is a $2 \times
    2$ Hadamard matrix that is not $2$-Hadamardesque
-   (`negSylvesterTwo_isHadamard_and_not_isHadamardesque`). Including first-row normalization yields
-   the exact matrix-level equivalences, while column sign normalization yields the unconditional
-   existence equivalences `existsHadamard_iff_exists_zeroOne_mem_span_ctComplementRows` and
+   (`negSylvesterTwo_isHadamard_and_not_isHadamardesque`,
+   `not_isHadamard_iff_isHadamardesque_unnormalized`), and $-T_3$ is a $3 \times 4$ distinct-column
+   partial Hadamard matrix that is not $3$-Hadamardesque
+   (`negTruthTableThree_isPartialHadamard_and_not_isHadamardesque`). Including first-row
+   normalization yields the exact matrix-level equivalences, while column sign normalization yields
+   `isHadamard_iff_exists_colSigns_hasZeroOneCount_mem_span` and the unconditional existence
+   equivalences `existsHadamard_iff_exists_zeroOne_mem_span_ctComplementRows` and
    `hadamardConjecture_iff_forall_exists_zeroOne_mem_span_ctComplementRows`.
 2. **Matrix dimensions and repeated-column multiplicities in Corollary 2.21 (`L572–L575`)**:
    L572 writes "$m \times m$" while L573–L574 refers to "$n$ ones and $2^{m-1} - n$ zeros" for a
@@ -236,6 +250,20 @@ theorem negSylvesterTwo_isHadamard_and_not_isHadamardesque :
       simp [sylvesterMatrix_zero_row_apply]
     linarith
 
+/-- Literal unnormalized `(1) ↔ (2)` and `(1) ↔ (3)` fail already at order $m = 2$, witnessed by
+$-H_2$. -/
+theorem not_isHadamard_iff_isHadamardesque_unnormalized :
+    (¬ ∀ M : Matrix (Fin 2) (Fin 2) ℝ,
+      M.IsHadamard ↔
+        (IsHadamardesque M ∧ (∀ i j : Fin 2, M i j = 1 ∨ M i j = -1) ∧
+          colRepVec M ∈ Submodule.span ℝ (ctComplementRows 2))) ∧
+    (¬ ∀ M : Matrix (Fin 2) (Fin 2) ℝ,
+      M.IsHadamard ↔
+        (IsHadamardesque M ∧ HasZeroOneCount 2 (colRepVec M) ∧
+          colRepVec M ∈ Submodule.span ℝ (ctComplementRows 2))) := by
+  obtain ⟨hH, hnot⟩ := negSylvesterTwo_isHadamard_and_not_isHadamardesque
+  exact ⟨fun h ↦ hnot ((h _).mp hH).1, fun h ↦ hnot ((h _).mp hH).1⟩
+
 /-- Every Hadamard matrix of positive order $m$ can be column-sign-normalized to a Hadamard matrix
 of order $m$ whose initial row consists entirely of $1$'s. -/
 theorem exists_isHadamard_row_zero_eq_one_of_isHadamard {m : ℕ} (hm : 0 < m)
@@ -246,13 +274,43 @@ theorem exists_isHadamard_row_zero_eq_one_of_isHadamard {m : ℕ} (hm : 0 < m)
     isHadamard_mul_col_signs hH (fun j ↦ hent ⟨0, hm⟩ j), fun j ↦ ?_⟩
   rcases hent ⟨0, hm⟩ j with hj | hj <;> simp [Matrix.of_apply, hj]
 
+/-- Column-sign characterization of general $m \times m$ Hadamard matrices ($m \ge 1$) without
+assuming first-row normalization on $M$: $M$ is Hadamard if and only if multiplying each column
+$j$ by some sign $s_j \in \{1, -1\}$ produces an $m$-Hadamardesque matrix whose Column
+Representation Vector satisfies `HasZeroOneCount m` and lies in $\mathrm{span}_{\mathbb{R}}(RC_m)$.
+-/
+theorem isHadamard_iff_exists_colSigns_hasZeroOneCount_mem_span {m : ℕ} (hm : 0 < m)
+    {M : Matrix (Fin m) (Fin m) ℝ} :
+    M.IsHadamard ↔
+      ∃ s : Fin m → ℝ, (∀ j, s j = 1 ∨ s j = -1) ∧
+        let M' : Matrix (Fin m) (Fin m) ℝ := Matrix.of fun i j ↦ s j * M i j
+        IsHadamardesque M' ∧ HasZeroOneCount m (colRepVec M') ∧
+          colRepVec M' ∈ Submodule.span ℝ (ctComplementRows m) := by
+  constructor
+  · intro hH
+    have hent := (isHadamard_iff_entries_and_pairwise_row_ortho.mp hH).1
+    refine ⟨fun j ↦ M ⟨0, hm⟩ j, fun j ↦ hent ⟨0, hm⟩ j, ?_⟩
+    have hH' : (Matrix.of fun i j ↦ M ⟨0, hm⟩ j * M i j).IsHadamard :=
+      isHadamard_mul_col_signs hH (fun j ↦ hent ⟨0, hm⟩ j)
+    have hrow0 : ∀ j : Fin m, (Matrix.of fun i j ↦ M ⟨0, hm⟩ j * M i j) ⟨0, hm⟩ j = 1 := fun j ↦ by
+      rcases hent ⟨0, hm⟩ j with hj | hj <;> simp [Matrix.of_apply, hj]
+    exact (isHadamard_row_zero_iff_hasZeroOneCount_mem_span hm).mp ⟨hH', hrow0⟩
+  · rintro ⟨s, hs, hM', hv, hspan⟩
+    have hH' : (Matrix.of fun i j ↦ s j * M i j).IsHadamard :=
+      ((isHadamard_row_zero_iff_hasZeroOneCount_mem_span hm).mpr ⟨hM', hv, hspan⟩).1
+    have hmul := isHadamard_mul_col_signs hH' hs
+    have heq : (Matrix.of fun i j ↦ s j * (Matrix.of fun i j ↦ s j * M i j) i j) = M := by
+      ext i j
+      rcases hs j with hj | hj <;> simp [hj]
+    rwa [heq] at hmul
+
 /-- For $m \ge 1$, a Hadamard matrix of order $m$ exists if and only if $\mathrm{span}_{\mathbb{R}}
 (RC_m)$ contains a $\{0, 1\}$-vector with $m$ ones and $2^{m-1} - m$ zeros. -/
 theorem existsHadamard_iff_exists_zeroOne_mem_span_ctComplementRows {m : ℕ} (hm : 0 < m) :
-    Matrix.ExistsHadamard m ↔
+    PaperLib.Matrix.ExistsHadamard m ↔
       ∃ v : Fin (2 ^ (m - 1)) → ℝ,
         HasZeroOneCount m v ∧ v ∈ Submodule.span ℝ (ctComplementRows m) := by
-  rw [Matrix.existsHadamard_iff]
+  rw [PaperLib.Matrix.existsHadamard_iff]
   constructor
   · rintro ⟨H, hH⟩
     obtain ⟨H', hH', hrow0⟩ := exists_isHadamard_row_zero_eq_one_of_isHadamard hm hH
@@ -266,20 +324,20 @@ theorem existsHadamard_iff_exists_zeroOne_mem_span_ctComplementRows {m : ℕ} (h
 /-- Specialization of `existsHadamard_iff_exists_zeroOne_mem_span_ctComplementRows` to $m \ge 2$. -/
 theorem existsHadamard_iff_exists_zeroOne_mem_span_ctComplementRows_of_two_le {m : ℕ}
     (hm : 2 ≤ m) :
-    Matrix.ExistsHadamard m ↔
+    PaperLib.Matrix.ExistsHadamard m ↔
       ∃ v : Fin (2 ^ (m - 1)) → ℝ,
         HasZeroOneCount m v ∧ v ∈ Submodule.span ℝ (ctComplementRows m) :=
   existsHadamard_iff_exists_zeroOne_mem_span_ctComplementRows (Nat.zero_lt_of_lt hm)
 
-/-- Combinatorial lattice-point reformulation of `Matrix.HadamardConjecture`: the Hadamard
+/-- Combinatorial lattice-point reformulation of `PaperLib.Matrix.HadamardConjecture`: the Hadamard
 Conjecture holds if and only if for every $n \ge 1$, $\mathrm{span}_{\mathbb{R}}(RC_{4n})$ contains
 a $\{0, 1\}$-vector in $\mathbb{R}^{2^{4n - 1}}$ with $4n$ ones and $2^{4n - 1} - 4n$ zeros. -/
 theorem hadamardConjecture_iff_forall_exists_zeroOne_mem_span_ctComplementRows :
-    Matrix.HadamardConjecture ↔
+    PaperLib.Matrix.HadamardConjecture ↔
       ∀ n : ℕ, 0 < n →
         ∃ v : Fin (2 ^ (4 * n - 1)) → ℝ,
           HasZeroOneCount (4 * n) v ∧ v ∈ Submodule.span ℝ (ctComplementRows (4 * n)) := by
-  rw [Matrix.hadamardConjecture_iff]
+  rw [PaperLib.Matrix.hadamardConjecture_iff]
   refine forall_congr' fun n ↦ imp_congr_right fun hn ↦ ?_
   exact existsHadamard_iff_exists_zeroOne_mem_span_ctComplementRows (by omega)
 
@@ -427,6 +485,36 @@ theorem isPartialHadamard_row_zero_injective_cols_iff_of_two_le {m n : ℕ} (hm 
       (IsHadamardesque M ∧ HasZeroOneCount n (colRepVec M) ∧
         colRepVec M ∈ Submodule.span ℝ (ctComplementRows m)) :=
   isPartialHadamard_row_zero_injective_cols_iff (Nat.zero_lt_of_lt hm) hpm
+
+/-- Rectangular ($3 \times 4$, distinct-column) counterexample for omitted first-row $+1$
+normalization in Corollary 2.21: `-truthTable 3` has $\{\pm 1\}$ entries, pairwise distinct
+columns, and is partial Hadamard, yet is not $3$-Hadamardesque because its top-row entries equal
+$-1$. -/
+theorem negTruthTableThree_isPartialHadamard_and_not_isHadamardesque :
+    (∀ i j, (-truthTable 3) i j = 1 ∨ (-truthTable 3) i j = -1) ∧
+      IsPartialHadamard (-truthTable 3) ∧
+      Function.Injective (fun j : Fin 4 ↦ fun i : Fin 3 ↦ (-truthTable 3) i j) ∧
+      ¬ IsHadamardesque (-truthTable 3) := by
+  have hpm : ∀ i j, (-truthTable 3) i j = 1 ∨ (-truthTable 3) i j = -1 := by
+    intro i j
+    rcases truthTable_entry_eq_one_or_neg_one 3 i j with h | h <;> simp [h]
+  have hortho : Pairwise fun i₁ i₂ : Fin 3 ↦
+      dotProduct ((-truthTable 3) i₁) ((-truthTable 3) i₂) = 0 := by
+    intro i₁ i₂ hne
+    have hdot := pairwise_orthogonal_rows_truthTable 3 hne
+    simpa [dotProduct] using hdot
+  have hinj : Function.Injective (fun j : Fin 4 ↦ fun i : Fin 3 ↦ (-truthTable 3) i j) := by
+    intro j₁ j₂ heq
+    apply truthTable_col_injective 3
+    ext i
+    have hi := congrFun heq i
+    simpa using neg_inj.mp hi
+  refine ⟨hpm, isPartialHadamard_iff.mpr ⟨hpm, hortho⟩, hinj, fun hM ↦ ?_⟩
+  have hpos : 0 < (-truthTable 3) 0 0 :=
+    isHadamardesque_top_pos (by decide : 0 < 3) hM 0
+  have hval : (-truthTable 3) 0 0 = -1 := by
+    rw [Matrix.neg_apply, truthTable_row_zero rfl 0]
+  linarith
 
 private def doubledSylvesterPrefix (k m : ℕ) (hm_le : m ≤ 2 ^ k) :
     Matrix (Fin m) (Fin (2 * 2 ^ k)) ℝ :=

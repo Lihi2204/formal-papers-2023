@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge Paulin Fuente, Carlos Manuel López
    Arellano, Jaime Manuel Cabrera, "Singular Lagrangians and the Faddeev-Jackiw Formalism in
-   Classical Mechanics", arXiv:2311.09407 (v1), https://arxiv.org/abs/2311.09407, DOI:
+   Classical Mechanics", arXiv:2311.09407 (v2), https://arxiv.org/abs/2311.09407, DOI:
    https://doi.org/10.1007/s10773-024-05626-7. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ Formalization under standard Lean axioms of the second half of Section 2.2 (*Pen
 springs*, equations `\label{27}` through `\label{31}`, and the reduced equations of
 motion) of Jorge Paulin Fuente, Carlos Manuel López Arellano, and Jaime Manuel Cabrera, *Singular
 Lagrangians and the Faddeev-Jackiw Formalism in Classical Mechanics*
-(`Main.tex`, `arXiv:2311.09407v1`).
+(`Main.tex`, `arXiv:2311.09407v2`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Lagrangians and the Faddeev-Jackiw Formalism in Classical Mechanics*
 
 ## Source correspondence
 
-From `Main.tex` (`arXiv:2311.09407v1`, Section 2.2, lines 335–393):
+From `Main.tex` (`arXiv:2311.09407v2`, Section 2.2, lines 335–393):
 - `\label{27}`–`\label{28}`: `faddeevJackiwLagrangian_pendulumSprings1`,
   `pendulumSpringsPotential1`, `pendulumSpringsPotential1_eq_bnwLift`.
 - `\label{29}`: `pendulumSpringsBlockA`, `pendulumSpringsSymplectic1`,
@@ -79,7 +79,7 @@ From `Main.tex` (`arXiv:2311.09407v1`, Section 2.2, lines 335–393):
 
 ## Formalization Notes
 
-1. `\label{29}` (`Main.tex`, `arXiv:2311.09407v1`, lines 345–358):
+1. `\label{29}` (`Main.tex`, `arXiv:2311.09407v2`, lines 345–358):
    both entry `(2, 5)` (`(θ, λ)`) and entry `(5, 2)` (`(λ, θ)`) of $f^{(1)}$ are printed with a
    minus sign as $-2kl(y\cos\theta - x\sin\theta)$, whereas $f^{(1)}_{2, 5} =
    \partial_\theta \Omega^{(0)}_1 = +2kl(y\cos\theta - x\sin\theta)$

@@ -18,7 +18,7 @@ import Papers.arxiv_2312_14881.Defs
 /-!
 # Interval Colorability of Complete Multipartite Graphs (`arXiv:2312.14881`, Section 3)
 
-Formalizes Section 3 (`May_30_Interval_Coloring.tex:203-433`) of `arXiv:2312.14881v1`:
+Formalizes Section 3 (`May_30_Interval_Coloring.tex:203-433`) of `arXiv:2312.14881v2`:
 - Casselgren--Petrosyan's `⌈r / 2⌉` upper bound on `K_{n_1, ..., n_r}` and the `r ≤ 4` corollary,
 - Casselgren--Petrosyan's open conjecture `μ_int(G) ≤ 2` for complete multipartite graphs,
 - Sequential edge colorings (`sequentialBlockColor`) and the interval colorability of `K_{s, t}`,
@@ -28,7 +28,7 @@ Formalizes Section 3 (`May_30_Interval_Coloring.tex:203-433`) of `arXiv:2312.148
 
 ## Source correspondence
 
-Corresponds to Section 3 (`May_30_Interval_Coloring.tex:203-433`) of `arXiv:2312.14881v1`:
+Corresponds to Section 3 (`May_30_Interval_Coloring.tex:203-433`) of `arXiv:2312.14881v2`:
 - `\label{thm:multipartite-r/2}` (`May_30_Interval_Coloring.tex:208-211`):
   `intervalColoringImpropriety_completeMultipartite_le_ceil_half`,
   `intervalColoringImpropriety_completeMultipartite_le_two_of_le_four`.

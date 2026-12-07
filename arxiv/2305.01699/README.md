@@ -1,5 +1,7 @@
 # On the Growth of Lebesgue Constants for Degree One Fekete Points in terms of the Dimension (`arXiv:2305.01699`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Len Bos, *"On the Growth of Lebesgue Constants for Degree One Fekete Points in terms of the Dimension"* (`arXiv:2305.01699`). Every definition, lemma, proposition, example, and remark in the paper is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -27,7 +29,7 @@ Notes on minor typographical and proof-step discrepancies encountered while form
 - **Title**: *On the Growth of Lebesgue Constants for Degree One Fekete Points in terms of the Dimension*
 - **Author(s)**: Len Bos
 - **Copyright**: Copyright © 2023 Len Bos (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.01699 (`arXiv:2305.01699`); arXiv math.NA (2023)
+- **Source**: https://arxiv.org/abs/2305.01699 (`arXiv:2305.01699v1`); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

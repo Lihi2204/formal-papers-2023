@@ -8,7 +8,14 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2303_15478.FloorGenerating
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import PaperLib.Data.Int.Lucas
+
+import Papers.arxiv_2303_15478.FloorGenerating
 
 /-!
 # Linear Floor Binomial Sums and Generating Functions
@@ -28,7 +35,7 @@ classical counterparts.
 * `four_mul_sum_range_choose_mul_div_two_mul_pow`, `sum_range_choose_mul_div_two_mul_pow`,
   `sum_Icc_choose_mul_div_two_mul_pow`, `sum_Icc_choose_mul_div_two_cast`,
   `sum_Icc_choose_mul_div_two`, `sum_Icc_neg_one_pow_mul_choose_mul_div_two`,
-  `sum_Icc_choose_mul_two_pow_mul_div_two`: Theorem `\label{thm_bin}` and
+  `sum_Icc_choose_mul_two_pow_mul_div_two`: Theorem 13 (Equation (23)) and
   scalar corollaries.
 * `sum_Icc_choose_mul_div_two_mul_fib_add`, `sum_Icc_choose_mul_div_two_mul_lucas_add`,
   `sum_Icc_choose_mul_div_two_mul_fib_two_mul_add_of_odd`,

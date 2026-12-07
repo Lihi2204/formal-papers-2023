@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose M. Peña, "On the Probability of
-   Immunity", arXiv:2309.11942 (v1), https://arxiv.org/abs/2309.11942v1. Original paper copyright
+   Immunity", arXiv:2309.11942 (v2), https://arxiv.org/abs/2309.11942v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Core Definitions and Principal-Stratum Identities for the Probability of Immunity
 
 This module sets up the binary potential-outcomes model of Jose M. Peña, *On the Probability of
-Immunity* (`arXiv:2309.11942v1`, Section 1): a binary exposure $X \in \{x, x'\}$ (`Bool`), binary
+Immunity* (`arXiv:2309.11942v2`, Section 1): a binary exposure $X \in \{x, x'\}$ (`Bool`), binary
 potential outcomes $Y_x, Y_{x'} \in \{y, y'\}$ (`Y true`, `Y false`), counterfactual consistency
 via `ProbabilityTheory.realizedOutcome`, the four principal-stratum response types (immune, doomed,
 benefited, harmed), observational, interventional, and conditional probabilities, and the
@@ -45,13 +45,13 @@ and $p(\text{harm})$.
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2309.11942v1`, Section 1).
+Source: `main.tex` (`arXiv:2309.11942v2`, Section 1).
 
 - Section 1 (`main.tex:69-70`): `immuneSet`, `doomedSet`, `benefitedSet`, `harmedSet`,
   `probImmunity`, `probDoom`, `probBenefit`, `probHarm`.
-- `\label{eq:MandP}` (`main.tex:72-75`): `ate_eq_probBenefit_sub_probHarm`,
+- Eq. (1) (`main.tex:72-75`): `ate_eq_probBenefit_sub_probHarm`,
   `probBenefit_eq_ate_of_probHarm_eq_zero`, `ate_eq_avgTreatmentEffect_indicator`.
-- `\label{eq:pyx}` and `\label{eq:pyxp}` (`main.tex:81-87`):
+- Eqs. (2) and (3) (`main.tex:81-87`):
   `probYx_eq_probImmunity_add_probBenefit`, `probYxp_eq_probImmunity_add_probHarm`,
   `probBenefit_eq_probYx_of_probImmunity_eq_zero`,
   `probHarm_eq_probYxp_of_probImmunity_eq_zero`, `probImmunity_eq_zero_of_probYxp_eq_zero`.

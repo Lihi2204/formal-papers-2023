@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
 
 /-!
-# Joint Non-Vacuity Witnesses and Formal Errata Disproofs (`arXiv:2311.00512v1`)
+# Joint Non-Vacuity Witnesses and Formal Errata Disproofs (`arXiv:2311.00512v3`)
 
 This module provides, strictly under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
@@ -191,7 +191,7 @@ end NonVacuity
 
 section Erratum1
 
-/-- **Erratum 1 concrete disproof (`main.tex:70`, `arXiv:2311.00512v1`)**:
+/-- **Erratum 1 concrete disproof (`main.tex:70`, `arXiv:2311.00512v3`)**:
 for `n = 9, r = 2` (realized by `xSet` on `𝔽₈₁` with `v = 81, k = 20, l = 1, μ = 6`), the
 literal formula `-n + r + 3 * r^2` evaluates to `5` (`≠ 1`), and no regular PDS in any finite
 additive group can have parameters `(81, 20, 5, 6)`. -/
@@ -204,7 +204,7 @@ theorem erratum1_nls_formula_false_concrete :
   have hcnt := hD.counting_eq
   norm_num at hcnt
 
-/-- **Erratum 1 general disproof (`main.tex:70`, `arXiv:2311.00512v1`)**:
+/-- **Erratum 1 general disproof (`main.tex:70`, `arXiv:2311.00512v3`)**:
 for all `n : ℕ` and `2 ≤ r`, any regular PDS with parameters `(n^2, r*(n+1), l, r^2 + r)`
 in a finite additive group must satisfy `(l : ℤ) = r^2 + 3*r - n`, and in particular
 `(l : ℤ) ≠ -n + r + 3*r^2` (since the two formulas differ by `2 * r * (r - 1) > 0`). -/
@@ -246,7 +246,7 @@ end Erratum1
 
 section Erratum2
 
-/-- **Erratum 2 concrete disproof on `ZMod 4` (`main.tex:285-290`, `arXiv:2311.00512v1`)**:
+/-- **Erratum 2 concrete disproof on `ZMod 4` (`main.tex:285-290`, `arXiv:2311.00512v3`)**:
 for `D = {1, 3} ⊆ ZMod 4` (`(4, 2, 0, 2)`-Type II PDS), `Finset.dualPDSPos D 2 0 2` is uniquely a
 `(4, 2, 0, 2)`-PDS, refuting both:
 1. the literal `k*` value using `γ = k - λ` (`Δ_lit = 12`,
@@ -299,7 +299,7 @@ theorem erratum2_dualPDS_literal_false_zmod_four :
   norm_num
 
 /-- **Erratum 2 concrete disproof on the paper's `p = 3, m = 2` Denniston PDS
-(`main.tex:285-290`, `arXiv:2311.00512v1`)**:
+(`main.tex:285-290`, `arXiv:2311.00512v3`)**:
 for `D = dennistonSet 3 F E α` (`v = 729, k = 168, l = 27, μ = 42`), `Finset.dualPDSPos` is
 uniquely a `(729, 560, 433, 420)`-PDS, refuting both the literal `k*` formula (`Δ_lit = 789`)
 and the literal `λ*` formula (`v^2 / √Δ` and missing parentheses even with `Δ = 729`). -/
@@ -363,7 +363,7 @@ end Erratum2
 
 section Erratum3
 
-/-- **Erratum 3 universal disproof (`main.tex:283, 298-301, 410-413`, `arXiv:2311.00512v1`)**:
+/-- **Erratum 3 universal disproof (`main.tex:283, 298-301, 410-413`, `arXiv:2311.00512v3`)**:
 for every odd prime `p` and `m ≥ 2`, the literal positive-eigenvalue dual `Finset.dualPDSPos`
 (`+√Δ` in `main.tex:283`) NEVER realizes the `r = m - 1` Denniston PDS parameters claimed in
 `main.tex:298-301, 410-413` (it is the `-√Δ` branch `Finset.dualPDSNeg` that yields them, per

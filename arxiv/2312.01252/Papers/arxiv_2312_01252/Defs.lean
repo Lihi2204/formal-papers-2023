@@ -9,11 +9,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.SimpleGraph.SemiRegularTree.Extremality
+public import PaperLib.Combinatorics.SimpleGraph.SemiRegularTree.Basic
 public import PaperLib.Geometry.Euclidean.SteinerTree.Basic
-public import PaperLib.Geometry.Euclidean.SteinerTree.Interiority
-public import PaperLib.Geometry.Euclidean.SteinerTree.Uniqueness
 
+import PaperLib.Combinatorics.SimpleGraph.SemiRegularTree.Extremality
+import PaperLib.Geometry.Euclidean.SteinerTree.Interiority
+import PaperLib.Geometry.Euclidean.SteinerTree.Uniqueness
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.LinearAlgebra.AffineSpace.Independent
 
@@ -706,10 +707,9 @@ theorem simplexPartitionNumber_le_of_partition {E : Type*} [PseudoMetricSpace E]
     simplexPartitionNumber P ≤ parts.card :=
   Nat.sInf_le ⟨parts, hparts, rfl⟩
 
-/-- A finite point configuration `P ⊆ E` forms the vertices of a *regular, unit simplicial complex*
-if `P` is the vertex union of a downward-closed geometric simplicial complex `K` of unit regular
-simplices (`conv(σ₁) ∩ conv(σ₂) = conv(σ₁ ∩ σ₂)`) in which adjacent vertices lie at distance `1`
-and non-adjacent vertices lie at orthogonal-simplex distance `√2` (Sections 1 and Appendix A,
+/-- A finite point configuration `P ⊆ E` forms the vertices of a *regular, unit simplicial
+complex* if `P` is the vertex union of a downward-closed geometric simplicial complex `K` of unit
+regular simplices (`conv(σ₁) ∩ conv(σ₂) = conv(σ₁ ∩ σ₂)`) (Sections 1 and Appendix A,
 `arxiv.tex:104-105, 837-845, 862`). -/
 @[expose]
 def IsRegularUnitSimplicialComplex {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -720,14 +720,11 @@ def IsRegularUnitSimplicialComplex {E : Type*} [NormedAddCommGroup E] [InnerProd
     (∀ σ₁ ∈ K, ∀ σ₂ ∈ K,
       convexHull ℝ (σ₁ : Set E) ∩ convexHull ℝ (σ₂ : Set E) =
         convexHull ℝ ((by classical exact σ₁ ∩ σ₂ : Finset E) : Set E)) ∧
-    (by classical exact K.biUnion id) = P ∧
-    ∀ x ∈ P, ∀ y ∈ P, x ≠ y →
-      (∃ σ ∈ K, x ∈ σ ∧ y ∈ σ ∧ dist x y = 1) ∨
-      ((¬ ∃ σ ∈ K, x ∈ σ ∧ y ∈ σ) ∧ dist x y = Real.sqrt 2)
+    (by classical exact K.biUnion id) = P
 
 /-! ### 4. Section 2 Preliminaries and Theorem 2.5 Discrepancy Witness -/
 
-/-- **Theorem 2.1 (`\label{onetwenty}`, `arxiv.tex:154-157`)**: in an optimal Steiner tree `T`,
+/-- **Theorem 2.1 (`arxiv.tex:154-157`)**: in an optimal Steiner tree `T`,
 any two distinct edges incident to a common vertex `v` include an angle of at least `2π / 3`
 (`120°`). -/
 theorem thm_2_1_angle_ge_two_pi_div_three {E : Type*} [NormedAddCommGroup E]
@@ -736,7 +733,7 @@ theorem thm_2_1_angle_ge_two_pi_div_three {E : Type*} [NormedAddCommGroup E]
     2 * Real.pi / 3 ≤ ∠ (u : E) (v : E) (w : E) :=
   T.two_pi_div_three_le_angle hopt.1 hvu hvw huw
 
-/-- **Corollary 2.2 (`\label{coplanar}`, `arxiv.tex:159-162`)**: in an optimal Steiner tree `T`
+/-- **Corollary 2.2 (`arxiv.tex:159-162`)**: in an optimal Steiner tree `T`
 on a nonempty terminal set `P`, every Steiner point has degree `3` and is coplanar with its three
 neighbors. -/
 theorem cor_2_2_degree_three_and_coplanar {E : Type*} [NormedAddCommGroup E]
@@ -747,7 +744,7 @@ theorem cor_2_2_degree_three_and_coplanar {E : Type*} [NormedAddCommGroup E]
   ⟨T.vertexDegree_eq_three_of_notMem hP hopt hsP,
     T.coplanar_insert_neighbors_of_isCandidateOptimal (hopt.isCandidateOptimal hP) hsP⟩
 
-/-- **Theorem 2.3 (`\label{thm: at most n-2 St pts}`, `arxiv.tex:166-168`)**: in an optimal
+/-- **Theorem 2.3 (`arxiv.tex:166-168`)**: in an optimal
 Steiner tree on `P` (`2 ≤ P.card`), there are at most `P.card - 2` Steiner points. -/
 theorem thm_2_3_card_steinerPoints_le {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {P : Finset E} (hP : 2 ≤ P.card) (T : SteinerTree P)
@@ -755,7 +752,7 @@ theorem thm_2_3_card_steinerPoints_le {E : Type*} [NormedAddCommGroup E]
     T.steinerPoints.card ≤ P.card - 2 :=
   T.card_steinerPoints_le_of_isOptimal hP hopt
 
-/-- **Theorem 2.4 (`\label{convexhull}`, `arxiv.tex:172-175`)**: in an optimal Steiner tree on a
+/-- **Theorem 2.4 (`arxiv.tex:172-175`)**: in an optimal Steiner tree on a
 nonempty terminal set `P`, all Steiner points lie within `convexHull ℝ (P : Set E)`. -/
 theorem thm_2_4_steinerPoints_subset_convexHull {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {P : Finset E} (hP : P.Nonempty) (T : SteinerTree P)
@@ -763,7 +760,7 @@ theorem thm_2_4_steinerPoints_subset_convexHull {E : Type*} [NormedAddCommGroup 
     (T.steinerPoints : Set E) ⊆ convexHull ℝ (P : Set E) :=
   T.steinerPoints_subset_convexHull hP hopt.1
 
-/-- **Theorem 2.5 (Repaired, Non-Degenerate Realizations; `\label{unique}`, `arxiv.tex:177-180`)**:
+/-- **Theorem 2.5 (Repaired, Non-Degenerate Realizations; `arxiv.tex:177-180`)**:
 for a fixed degree-`3` tree topology `G` on `↥P ⊕ S`, any minimal realization `x₁` whose edges all
 have nonzero Euclidean length is the unique minimal realization of `G`. -/
 theorem thm_2_5_unique_minTopology_of_nondegenerate {E : Type*} [NormedAddCommGroup E]
@@ -775,7 +772,7 @@ theorem thm_2_5_unique_minTopology_of_nondegenerate {E : Type*} [NormedAddCommGr
     x₂ = x₁ :=
   eq_of_isMinTopology_of_nondegenerate hP hG hdeg hx₁ hx₂ hnondeg
 
-/-- **Theorem 2.5 (Repaired, Affinely Independent Terminals; `\label{unique}`)**:
+/-- **Theorem 2.5 (Repaired, Affinely Independent Terminals; `arxiv.tex:177-180`)**:
 when the terminal set `P` is affinely independent (including `regularSimplexTerminals d`), every
 degree-`3` tree topology `G` on `↥P ⊕ S` admits a unique minimal realization `x : S → E`, even
 allowing collapsed edges. -/
@@ -1105,45 +1102,79 @@ theorem nonvacuity_thm_2_5_regularSimplex_four :
 /-- **Gilbert–Pollak Steiner Ratio Conjecture (`arxiv.tex:118-120`)**:
 the minimum Steiner ratio over all planar point configurations with at least two points is
 `√3 / 2`. -/
+@[expose]
 def GilbertPollakConjecture : Prop :=
   ∀ P : Finset (EuclideanSpace ℝ (Fin 2)), 2 ≤ P.card → Real.sqrt 3 / 2 ≤ steinerRatio P
 
-/-- **Conjecture 1.2 ("Simplex is the Best", `\label{conj: simplex is the best}`,
-`arxiv.tex:124-126`)**:
+theorem gilbertPollakConjecture_iff :
+    GilbertPollakConjecture ↔
+      ∀ P : Finset (EuclideanSpace ℝ (Fin 2)), 2 ≤ P.card → Real.sqrt 3 / 2 ≤ steinerRatio P :=
+  Iff.rfl
+
+/-- **Conjecture 1.2 ("Simplex is the Best", `arxiv.tex:124-126`)**:
 for every `d ≥ 1`, the `d + 1` vertices of a `d`-dimensional regular simplex minimize the Steiner
 ratio over all configurations of `d + 1` points in any Euclidean space. -/
+@[expose]
 def SimplexIsTheBestConjecture : Prop :=
   ∀ (d n : ℕ) (P : Finset (EuclideanSpace ℝ (Fin n))),
     1 ≤ d → P.card = d + 1 → steinerRatio (regularSimplexTerminals (d + 1)) ≤ steinerRatio P
 
-/-- **Conjecture 1.3 ("Simplex is the Best for Graph Embeddings",
-`\label{conj: simplex is the best graph embed}`, `arxiv.tex:131-133`)**:
+theorem simplexIsTheBestConjecture_iff :
+    SimplexIsTheBestConjecture ↔
+      ∀ (d n : ℕ) (P : Finset (EuclideanSpace ℝ (Fin n))),
+        1 ≤ d → P.card = d + 1 →
+          steinerRatio (regularSimplexTerminals (d + 1)) ≤ steinerRatio P :=
+  Iff.rfl
+
+/-- **Conjecture 1.3 ("Simplex is the Best for Graph Embeddings", `arxiv.tex:131-133`)**:
 over all finite simple graphs `G` with `m ≥ 1` edges, the characteristic-vector edge embedding of
 the star graph `K_{1, m}` minimizes the optimal Euclidean Steiner tree cost. -/
+@[expose]
 def SimplexIsTheBestGraphEmbedConjecture : Prop :=
   ∀ (m n : ℕ) (G : _root_.SimpleGraph (Fin n)),
     1 ≤ m → (by classical exact G.edgeFinset.card) = m →
       infSteinerCost (graphEdgeTerminals (starGraph m)) ≤
         infSteinerCost (graphEdgeTerminals G)
 
+theorem simplexIsTheBestGraphEmbedConjecture_iff :
+    SimplexIsTheBestGraphEmbedConjecture ↔
+      ∀ (m n : ℕ) (G : _root_.SimpleGraph (Fin n)),
+        1 ≤ m → (by classical exact G.edgeFinset.card) = m →
+          infSteinerCost (graphEdgeTerminals (starGraph m)) ≤
+            infSteinerCost (graphEdgeTerminals G) :=
+  Iff.rfl
+
 /-- **Conjecture 4.1 ("Optimal Topology of Steiner Trees of the Regular Simplex",
-`\label{conj: top of regular simplex}`, `arxiv.tex:348-350`)**:
+`arxiv.tex:348-350`)**:
 for `2 ≤ 2^k < d ≤ 2^{k+1}`, every optimal Steiner tree of the regular `d`-simplex has topology
 isomorphic to the unrooted graph `(BinaryTree.goodBinaryOfLeaves k d).toUnrootedGraph` of the
 unique good binary tree of height `k + 1` on `d` leaves. -/
+@[expose]
 def OptimalTopologyRegularSimplexConjecture : Prop :=
   ∀ (k d : ℕ), 1 ≤ k → 2 ^ k < d → d ≤ 2 ^ (k + 1) →
     ∀ T : SteinerTree (regularSimplexTerminals d), T.IsOptimal →
       Nonempty (T.graph ≃g (BinaryTree.goodBinaryOfLeaves k d).toUnrootedGraph)
 
+theorem optimalTopologyRegularSimplexConjecture_iff :
+    OptimalTopologyRegularSimplexConjecture ↔
+      ∀ (k d : ℕ), 1 ≤ k → 2 ^ k < d → d ≤ 2 ^ (k + 1) →
+        ∀ T : SteinerTree (regularSimplexTerminals d), T.IsOptimal →
+          Nonempty (T.graph ≃g (BinaryTree.goodBinaryOfLeaves k d).toUnrootedGraph) :=
+  Iff.rfl
+
 /-- **Conjecture A.1 ("Euclidean Steiner Tree for Regular Simplicial Complexes",
-`\label{con: simplicial complex Steiner trees}`, `arxiv.tex:837-843`)**:
+`arxiv.tex:837-843`)**:
 for all `r ∈ (0, 1)` and `α ∈ (0, 1 / r - 1)`, there exist `s > 0`, `β > 0`, and `M ≥ 1` such that
 for every regular unit simplicial complex `P ⊆ ℝ^n` on `m = P.card ≥ M` vertices:
 * **Completeness**: if `P` can be partitioned into at most `r m` unit regular simplices, then `P`
   admits a Euclidean Steiner tree of cost at most `s m`;
 * **Soundness**: if `P` cannot be partitioned into fewer than `(1 + α) r m` unit regular
-  simplices, then every Euclidean Steiner tree of `P` has cost at least `(1 + β) s m`. -/
+  simplices, then every Euclidean Steiner tree of `P` has cost at least `(1 + β) s m`.
+
+Note: under this literal phrasing (including the singleton convention `arxiv.tex:845`), the
+conjecture is provably false (`simplicialComplexSteinerTreesConjecture_disproof`). See
+`GraphEdgeSimplicialComplexSteinerTreesConjecture` for the weakened conjecture actually used in
+Theorem A.2. -/
 @[expose]
 def SimplicialComplexSteinerTreesConjecture : Prop :=
   ∀ r α : ℝ, 0 < r → r < 1 → 0 < α → α < 1 / r - 1 →
@@ -1154,5 +1185,253 @@ def SimplicialComplexSteinerTreesConjecture : Prop :=
             infSteinerCost P ≤ s * (P.card : ℝ)) ∧
           ((1 + α) * r * (P.card : ℝ) ≤ (simplexPartitionNumber P : ℝ) →
             (1 + β) * s * (P.card : ℝ) ≤ infSteinerCost P)
+
+theorem simplicialComplexSteinerTreesConjecture_iff :
+    SimplicialComplexSteinerTreesConjecture ↔
+      ∀ r α : ℝ, 0 < r → r < 1 → 0 < α → α < 1 / r - 1 →
+        ∃ (s β : ℝ) (M : ℕ), 0 < s ∧ 0 < β ∧ 1 ≤ M ∧
+          ∀ (n : ℕ) (P : Finset (EuclideanSpace ℝ (Fin n))),
+            IsRegularUnitSimplicialComplex P → M ≤ P.card →
+              ((simplexPartitionNumber P : ℝ) ≤ r * (P.card : ℝ) →
+                infSteinerCost P ≤ s * (P.card : ℝ)) ∧
+              ((1 + α) * r * (P.card : ℝ) ≤ (simplexPartitionNumber P : ℝ) →
+                (1 + β) * s * (P.card : ℝ) ≤ infSteinerCost P) :=
+  Iff.rfl
+
+/-- **Disproof of Literal Conjecture A.1 (`arxiv.tex:837-845`)**:
+under the literal statement `SimplicialComplexSteinerTreesConjecture` over arbitrary
+`IsRegularUnitSimplicialComplex P`, taking `r = 1 / 2`, `α = 1 / 2`, and `M` equispaced points
+`0, δ, …, (M - 1) * δ` in `ℝ¹` with `δ = min (1 / (2 * M)) (s / 2)` yields a `0`-dimensional
+regular unit simplicial complex of size `M` with all pairwise distances `< 1` (hence
+`simplexPartitionNumber P = M ≥ (1 + α) r M`) whose path Steiner tree has cost
+`≤ (s / 2) * M < (1 + β) * s * M`, contradicting Soundness. -/
+theorem simplicialComplexSteinerTreesConjecture_disproof :
+    ¬ SimplicialComplexSteinerTreesConjecture := by
+  classical
+  intro hconj
+  obtain ⟨s, β, M, hs, hβ, hM1, hbounds⟩ :=
+    hconj (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  let δ : ℝ := min (1 / (2 * (M : ℝ))) (s / 2)
+  have hM_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hM1
+  have hδ_pos : 0 < δ := lt_min (by positivity) (by positivity)
+  have hδ_le1 : δ ≤ 1 / (2 * (M : ℝ)) := min_le_left _ _
+  have hδ_le2 : δ ≤ s / 2 := min_le_right _ _
+  let pt : Fin M → EuclideanSpace ℝ (Fin 1) :=
+    fun i ↦ EuclideanSpace.single (0 : Fin 1) ((i : ℝ) * δ)
+  let P : Finset (EuclideanSpace ℝ (Fin 1)) := Finset.univ.image pt
+  have hpt_dist : ∀ i j : Fin M, dist (pt i) (pt j) = |(i : ℝ) - (j : ℝ)| * δ := by
+    intro i j
+    have hdiff : pt i - pt j =
+        EuclideanSpace.single (0 : Fin 1) (((i : ℝ) - (j : ℝ)) * δ) := by
+      ext k
+      fin_cases k
+      simp [pt, sub_mul]
+    rw [dist_eq_norm, hdiff, PiLp.norm_single, Real.norm_eq_abs, abs_mul,
+      abs_of_pos hδ_pos]
+  have hpt_inj : Function.Injective pt := by
+    intro i j hij
+    have h0 := congrArg (fun x : EuclideanSpace ℝ (Fin 1) ↦ x 0) hij
+    simp only [pt, EuclideanSpace.single, PiLp.single_apply, ↓reduceIte] at h0
+    have hmul := mul_right_cancel₀ hδ_pos.ne' h0
+    exact Fin.ext (Nat.cast_injective (R := ℝ) hmul)
+  have hcard : P.card = M := by
+    rw [Finset.card_image_of_injective _ hpt_inj, Finset.card_fin]
+  have hcomplex : IsRegularUnitSimplicialComplex P := by
+    let K : Finset (Finset (EuclideanSpace ℝ (Fin 1))) := P.image fun x ↦ ({x} : Finset _)
+    refine ⟨K, ?_, ?_, ?_, ?_⟩
+    · intro σ hσ
+      obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hσ
+      exact isUnitRegularSimplex_singleton x
+    · intro σ hσ τ hτ_ne hτσ
+      obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hσ
+      rw [Finset.subset_singleton_iff] at hτσ
+      rcases hτσ with rfl | rfl
+      · exact absurd hτ_ne Finset.not_nonempty_empty
+      · exact hσ
+    · intro σ₁ hσ₁ σ₂ hσ₂
+      obtain ⟨x₁, _, rfl⟩ := Finset.mem_image.mp hσ₁
+      obtain ⟨x₂, _, rfl⟩ := Finset.mem_image.mp hσ₂
+      by_cases hx : x₁ = x₂
+      · subst hx; simp
+      · simp only [Finset.coe_singleton, convexHull_singleton]
+        ext y
+        simp only [Set.mem_inter_iff, Set.mem_singleton_iff]
+        refine ⟨fun ⟨h1, h2⟩ ↦ (hx (h1.symm.trans h2)).elim, fun hy ↦ ?_⟩
+        exfalso
+        have hy' : y ∈ convexHull ℝ (∅ : Set (EuclideanSpace ℝ (Fin 1))) := by
+          convert hy
+          ext z
+          simp [hx]
+        simp at hy'
+    · ext x; simp [K]
+  have hdist_lt : ∀ x ∈ P, ∀ y ∈ P, dist x y < 1 := by
+    intro x hx y hy
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hy
+    rw [hpt_dist]
+    have hi : (i : ℝ) < (M : ℝ) := by exact_mod_cast i.isLt
+    have hj : (j : ℝ) < (M : ℝ) := by exact_mod_cast j.isLt
+    have habs : |(i : ℝ) - (j : ℝ)| < (M : ℝ) := by
+      rw [abs_lt]
+      constructor <;> linarith [Nat.cast_nonneg (α := ℝ) i.val, Nat.cast_nonneg (α := ℝ) j.val]
+    have hmul_lt : |(i : ℝ) - (j : ℝ)| * δ < (M : ℝ) * δ :=
+      mul_lt_mul_of_pos_right habs hδ_pos
+    have hMδ : (M : ℝ) * δ ≤ 1 / 2 := by
+      calc (M : ℝ) * δ ≤ (M : ℝ) * (1 / (2 * (M : ℝ))) :=
+            mul_le_mul_of_nonneg_left hδ_le1 hM_pos.le
+        _ = 1 / 2 := by field_simp [hM_pos.ne']
+    linarith
+  have hpart_ge : (1 + (1 / 2 : ℝ)) * (1 / 2) * (P.card : ℝ) ≤
+      (simplexPartitionNumber P : ℝ) := by
+    obtain ⟨parts, hparts, hparts_card⟩ :=
+      exists_isUnitSimplexPartition_eq_simplexPartitionNumber P
+    have hS_card : ∀ S ∈ parts, S.card = 1 := by
+      intro S hS
+      have hunit := hparts.1 S hS
+      obtain ⟨x, hx⟩ := hunit.1
+      have hS_eq : S = {x} := by
+        ext y
+        refine ⟨fun hy ↦ Finset.mem_singleton.mpr ?_, fun hy ↦ (Finset.mem_singleton.mp hy) ▸ hx⟩
+        by_contra hne
+        have hxP : x ∈ P :=
+          hparts.2.2 ▸ (@Finset.mem_biUnion _ _ _ _ (Classical.decEq _) _).mpr ⟨S, hS, hx⟩
+        have hyP : y ∈ P :=
+          hparts.2.2 ▸ (@Finset.mem_biUnion _ _ _ _ (Classical.decEq _) _).mpr ⟨S, hS, hy⟩
+        have h1 : dist x y = 1 := hunit.2 x hx y hy (fun h ↦ hne h.symm)
+        linarith [hdist_lt x hxP y hyP]
+      rw [hS_eq, Finset.card_singleton]
+    have hP_le_parts : P.card ≤ parts.card := by
+      calc P.card = (@Finset.biUnion _ _ (Classical.decEq _) parts id).card := by
+            rw [hparts.2.2]
+        _ ≤ ∑ S ∈ parts, S.card := @Finset.card_biUnion_le _ _ (Classical.decEq _) parts id
+        _ = ∑ _ ∈ parts, 1 := Finset.sum_congr rfl hS_card
+        _ = parts.card := by simp
+    have hM_le_part : P.card ≤ simplexPartitionNumber P := hparts_card ▸ hP_le_parts
+    have hM_le_real : (P.card : ℝ) ≤ (simplexPartitionNumber P : ℝ) := by
+      exact_mod_cast hM_le_part
+    have hP_nonneg : (0 : ℝ) ≤ (P.card : ℝ) := Nat.cast_nonneg _
+    nlinarith
+  have hsound := (hbounds 1 P hcomplex (by omega)).2 hpart_ge
+  let G : _root_.SimpleGraph (Fin M) :=
+    _root_.SimpleGraph.fromRel fun i j : Fin M ↦ i.val + 1 = j.val
+  have hG_reach0 : ∀ k : ℕ, (hk : k < M) → G.Reachable ⟨0, hM1⟩ ⟨k, hk⟩ := by
+    intro k
+    induction k with
+    | zero => intro _; exact _root_.SimpleGraph.Reachable.refl _
+    | succ k ih =>
+      intro hk
+      have hk_lt : k < M := Nat.lt_of_succ_lt hk
+      have hadj : G.Adj ⟨k, hk_lt⟩ ⟨k + 1, hk⟩ := by
+        rw [_root_.SimpleGraph.fromRel_adj]
+        refine ⟨fun h ↦ by have hv := congrArg Fin.val h; dsimp at hv; omega, Or.inl rfl⟩
+      exact (ih hk_lt).trans hadj.reachable
+  have hG_conn : G.Connected :=
+    { preconnected := fun i j ↦ (hG_reach0 i.val i.isLt).symm.trans (hG_reach0 j.val j.isLt)
+      nonempty := ⟨⟨0, hM1⟩⟩ }
+  obtain ⟨T, _, hT_cost⟩ := exists_steinerTree_le_edge_sum G hG_conn pt fun p hp ↦ by
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hp
+    exact ⟨i, rfl⟩
+  have hedge_len : ∀ (inst : Fintype G.edgeSet),
+      ∀ e ∈ @_root_.SimpleGraph.edgeFinset _ G inst, edgeLength pt e = δ := by
+    intro inst e he
+    induction e using Sym2.ind with
+    | _ i j =>
+      rw [@_root_.SimpleGraph.mem_edgeFinset _ G s(i, j) inst, _root_.SimpleGraph.mem_edgeSet,
+        _root_.SimpleGraph.fromRel_adj] at he
+      rw [edgeLength_mk, hpt_dist]
+      have habs : |(i : ℝ) - (j : ℝ)| = 1 := by
+        rcases he.2 with h | h
+        · have hcast : (i : ℝ) + 1 = (j : ℝ) := by exact_mod_cast h
+          rw [show (i : ℝ) - (j : ℝ) = -1 by linarith, abs_neg, abs_one]
+        · have hcast : (j : ℝ) + 1 = (i : ℝ) := by exact_mod_cast h
+          rw [show (i : ℝ) - (j : ℝ) = 1 by linarith, abs_one]
+      rw [habs, one_mul]
+  have hedge_card : ∀ (inst : Fintype G.edgeSet),
+      (@_root_.SimpleGraph.edgeFinset _ G inst).card ≤ M := by
+    intro inst
+    let φ : Fin M → Sym2 (Fin M) := fun k ↦ s(k, ⟨min (k.val + 1) (M - 1), by omega⟩)
+    have hsub : @_root_.SimpleGraph.edgeFinset _ G inst ⊆ Finset.univ.image φ := by
+      intro e he
+      induction e using Sym2.ind with
+      | _ i j =>
+        rw [@_root_.SimpleGraph.mem_edgeFinset _ G s(i, j) inst, _root_.SimpleGraph.mem_edgeSet,
+          _root_.SimpleGraph.fromRel_adj] at he
+        rcases he.2 with h | h
+        · refine Finset.mem_image.mpr ⟨i, Finset.mem_univ i, ?_⟩
+          have hj_eq : (⟨min (i.val + 1) (M - 1), by omega⟩ : Fin M) = j :=
+            Fin.ext (by dsimp; omega)
+          simp [φ, hj_eq]
+        · refine Finset.mem_image.mpr ⟨j, Finset.mem_univ j, ?_⟩
+          have hi_eq : (⟨min (j.val + 1) (M - 1), by omega⟩ : Fin M) = i :=
+            Fin.ext (by dsimp; omega)
+          simp [φ, hi_eq, Sym2.eq_swap]
+    exact (Finset.card_le_card hsub).trans
+      ((Finset.card_image_le).trans (by simp))
+  have hedge_sum_le : ∀ (inst : Fintype G.edgeSet),
+      ∑ e ∈ @_root_.SimpleGraph.edgeFinset _ G inst, edgeLength pt e ≤ (M : ℝ) * (s / 2) := by
+    intro inst
+    calc ∑ e ∈ @_root_.SimpleGraph.edgeFinset _ G inst, edgeLength pt e
+        = ∑ _ ∈ @_root_.SimpleGraph.edgeFinset _ G inst, δ :=
+            Finset.sum_congr rfl (hedge_len inst)
+      _ = ((@_root_.SimpleGraph.edgeFinset _ G inst).card : ℝ) * δ := by
+            rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (M : ℝ) * δ :=
+          mul_le_mul_of_nonneg_right (by exact_mod_cast hedge_card inst) hδ_pos.le
+      _ ≤ (M : ℝ) * (s / 2) := mul_le_mul_of_nonneg_left hδ_le2 hM_pos.le
+  have hcost_le : T.cost ≤ (M : ℝ) * (s / 2) := hT_cost.trans (hedge_sum_le _)
+  have hinf_le : infSteinerCost P ≤ (M : ℝ) * (s / 2) :=
+    (infSteinerCost_le_cost T).trans hcost_le
+  rw [hcard] at hsound
+  have hgap_pos : 0 < (1 / 2 + β) * (s * (M : ℝ)) :=
+    mul_pos (by linarith) (mul_pos hs hM_pos)
+  linarith [show (1 + β) * s * (M : ℝ) - (M : ℝ) * (s / 2) = (1 / 2 + β) * (s * (M : ℝ)) by ring]
+
+/-- Gap property for `unitGraphEdgeTerminals G` over finite triangle-free graphs `G` at fixed
+parameters `r, α` (`arxiv.tex:104-112, 862, 888`). -/
+@[expose]
+def GraphEdgeSteinerGapProperty (r α : ℝ) : Prop :=
+  ∃ (s β : ℝ) (M : ℕ), 0 < s ∧ 0 < β ∧ 1 ≤ M ∧
+    ∀ (n : ℕ) (G : _root_.SimpleGraph (Fin n)),
+      G.CliqueFree 3 → M ≤ (unitGraphEdgeTerminals G).card →
+        ((simplexPartitionNumber (unitGraphEdgeTerminals G) : ℝ) ≤
+            r * ((unitGraphEdgeTerminals G).card : ℝ) →
+          infSteinerCost (unitGraphEdgeTerminals G) ≤
+            s * ((unitGraphEdgeTerminals G).card : ℝ)) ∧
+        ((1 + α) * r * ((unitGraphEdgeTerminals G).card : ℝ) ≤
+            (simplexPartitionNumber (unitGraphEdgeTerminals G) : ℝ) →
+          (1 + β) * s * ((unitGraphEdgeTerminals G).card : ℝ) ≤
+            infSteinerCost (unitGraphEdgeTerminals G))
+
+theorem graphEdgeSteinerGapProperty_iff (r α : ℝ) :
+    GraphEdgeSteinerGapProperty r α ↔
+      ∃ (s β : ℝ) (M : ℕ), 0 < s ∧ 0 < β ∧ 1 ≤ M ∧
+        ∀ (n : ℕ) (G : _root_.SimpleGraph (Fin n)),
+          G.CliqueFree 3 → M ≤ (unitGraphEdgeTerminals G).card →
+            ((simplexPartitionNumber (unitGraphEdgeTerminals G) : ℝ) ≤
+                r * ((unitGraphEdgeTerminals G).card : ℝ) →
+              infSteinerCost (unitGraphEdgeTerminals G) ≤
+                s * ((unitGraphEdgeTerminals G).card : ℝ)) ∧
+            ((1 + α) * r * ((unitGraphEdgeTerminals G).card : ℝ) ≤
+                (simplexPartitionNumber (unitGraphEdgeTerminals G) : ℝ) →
+              (1 + β) * s * ((unitGraphEdgeTerminals G).card : ℝ) ≤
+                infSteinerCost (unitGraphEdgeTerminals G)) :=
+  Iff.rfl
+
+/-- **Weakened Conjecture A.1 for Embedded Triangle-Free Graph Complexes
+(`arxiv.tex:104-112, 862, 888`)**:
+restricting Conjecture A.1 (`SimplicialComplexSteinerTreesConjecture`) to embedded point
+configurations `unitGraphEdgeTerminals G` of finite triangle-free graphs `G` (whose pairwise
+distinct distances all lie in `{1, √2}`, avoiding the arbitrary-metric counterexamples to literal
+Conjecture A.1). -/
+@[expose]
+def GraphEdgeSimplicialComplexSteinerTreesConjecture : Prop :=
+  ∀ r α : ℝ, 0 < r → r < 1 → 0 < α → α < 1 / r - 1 →
+    GraphEdgeSteinerGapProperty r α
+
+theorem graphEdgeSimplicialComplexSteinerTreesConjecture_iff :
+    GraphEdgeSimplicialComplexSteinerTreesConjecture ↔
+      ∀ r α : ℝ, 0 < r → r < 1 → 0 < α → α < 1 / r - 1 →
+        GraphEdgeSteinerGapProperty r α :=
+  Iff.rfl
 
 end Papers.arxiv_2312_01252

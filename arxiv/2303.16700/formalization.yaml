@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2303.16700"
-  description: "Lean 4 formalization of \"Disjointness graphs of segments in R^2 are almost all hamiltonian\" (arXiv:2303.16700v1)."
+  description: "Lean 4 formalization of \"Disjointness graphs of segments in R^2 are almost all hamiltonian\" (arXiv:2303.16700v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2303.16700"
     source_category: "arxiv"
     arxiv: "2303.16700"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv math.CO"
 
 related_formalizations:

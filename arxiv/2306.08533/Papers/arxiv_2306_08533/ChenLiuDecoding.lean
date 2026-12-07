@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong-fu Chou, "Early-Stopped Technique for
-   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v1),
+   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v4),
    https://arxiv.org/abs/2306.08533. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,7 +23,7 @@ and Chien root recovery, Chen--Liu early-stopping conditions (`Condition 1` and 
 for both standard and characteristic-$2$ binary Berlekamp--Massey algorithms, and a concrete
 $\mathrm{GF}(2^3)$ counterexample demonstrating why a shortened `(t - l_u - 1)`-step window is
 insufficient, following Section 2 of Hong-fu Chou, *Early-Stopped Technique for BCH Decoding
-Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v1`), under standard Lean
+Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v4`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -58,7 +58,7 @@ axioms.
 ## Source correspondence
 
 Formalizes Section 2 (five-step BCH decoder outline and `Condition 1` / `Condition 2`, lines
-88–104) of `esbm010821.tex` (`arXiv:2306.08533v1`).
+88–104) of `esbm010821.tex` (`arXiv:2306.08533v4`).
 
 ## Formalization Notes
 

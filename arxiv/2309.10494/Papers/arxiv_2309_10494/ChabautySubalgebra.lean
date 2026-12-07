@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tattwamasi Amrutam, Yair Hartman, Hanna
-   Oppelmayer, "On the amenable subalgebras of group von Neumann algebras", arXiv:2309.10494v2,
+   Oppelmayer, "On the amenable subalgebras of group von Neumann algebras", arXiv:2309.10494v3,
    https://arxiv.org/abs/2309.10494v2, DOI: https://doi.org/10.1016/j.jfa.2024.110718. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see

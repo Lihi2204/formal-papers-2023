@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Chehade, Shuzhou Wang, Zhenhua Wang,
    "Suzuki Type Estimates for Exponentiated Sums and Generalized Lie-Trotter Formulas in
-   JB-Algebras", arXiv:2306.13168 (v1), https://arxiv.org/abs/2306.13168v1, DOI:
+   JB-Algebras", arXiv:2306.13168 (v3), https://arxiv.org/abs/2306.13168v3, DOI:
    https://doi.org/10.1016/j.laa.2023.10.004. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -66,26 +66,26 @@ JB-algebras (`Papers.arxiv_2306_13168.jbAlgebra_norm_exp_sum_sub_trotterProduct_
 ## Source correspondence
 
 * `main.tex`:
-  - `\label{Tjsuzuki1}` — `Papers.arxiv_2306_13168.jbAlgebra_norm_exp_sum_sub_trotterProduct_le`
-  - Generalized and two-factor Lie–Trotter corollary following `\label{Tjsuzuki1}` —
+  - Theorem 3.1 — `Papers.arxiv_2306_13168.jbAlgebra_norm_exp_sum_sub_trotterProduct_le`
+  - Corollary 3.2 (generalized and two-factor Lie–Trotter formulas) —
     `Papers.arxiv_2306_13168.jbAlgebra_tendsto_trotterProduct`,
     `Papers.arxiv_2306_13168.jbAlgebra_tendsto_trotterProduct_two`
-  - `\label{Tjsuzuki2}` (i) and (ii) —
+  - Theorem 3.3 (i) and (ii) —
     `Papers.arxiv_2306_13168.jbAlgebra_norm_exp_sum_sub_symmTrotterProduct_le_sq`,
     `Papers.arxiv_2306_13168.jbAlgebra_norm_exp_sum_sub_symmTrotterProduct_le`,
     `Papers.arxiv_2306_13168.jbAlgebra_suzuki_symm_estimates`
-  - Symmetrized Lie–Trotter corollary following `\label{Tjsuzuki2}` —
+  - Corollary 3.5 (symmetrized Lie–Trotter formula) —
     `Papers.arxiv_2306_13168.jbAlgebra_tendsto_symmTrotterProduct`
 
 ## Formalization Notes
 
-All theorems in this module—including `\label{Tjsuzuki2}`, which uses `JBAlgebra.norm_quadOp_le`
+All theorems in this module—including Theorem 3.3, which uses `JBAlgebra.norm_quadOp_le`
 derived from the fully proved Shirshov–Cohn theorem `JBAlgebra.shirshovCohn` in
 `PaperLib.Analysis.JordanBanach.ShirshovCohn`—are proved unconditionally under standard Lean
 axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -235,7 +235,7 @@ private lemma summable_norm_of_pos_majorant {E : Type*} [NormedAddCommGroup E] {
 /-- Graded quadratic Cauchy series expanding `symmTrotterStep ℝ x n` for `x : Fin (k + 1) → A`:
 defined by `expTerm ℝ ((n : ℝ)⁻¹ • x 0)` at `k = 0`, and by applying `quadCauchy ℝ` with
 `expTerm ℝ ((2 * (n : ℝ))⁻¹ • x (Fin.last (k + 1)))` to the preceding series at `k + 1`. -/
-def symmTrotterSeries {A : Type*} [JordanBanachAlgebra ℝ A] :
+@[expose] def symmTrotterSeries {A : Type*} [JordanBanachAlgebra ℝ A] :
     {k : ℕ} → (Fin (k + 1) → A) → ℕ → ℕ → A
   | 0, x, n, p => expTerm ℝ ((n : ℝ)⁻¹ • x 0) p
   | k + 1, x, n, p =>
@@ -384,7 +384,7 @@ theorem norm_symmTrotterStep_sub_expPartialSum_le {A : Type*} [JordanBanachAlgeb
 
 /-- Forward iterated quadratic operator chain
 `U_{exp(x_{m-1}/(2n))} ⋯ U_{exp(x_0/(2n))}(z)` on `z : A`. -/
-def fwdQuadChain {A : Type*} [JordanBanachAlgebra ℝ A] :
+@[expose] def fwdQuadChain {A : Type*} [JordanBanachAlgebra ℝ A] :
     {m : ℕ} → (Fin m → A) → ℕ → A → A
   | 0, _, _, z => z
   | m + 1, x, n, z =>
@@ -426,7 +426,7 @@ theorem fwdQuadChain_one {A : Type*} [JordanBanachAlgebra ℝ A] {m : ℕ}
 
 /-- Inverse iterated quadratic operator chain
 `U_{exp(-x_0/(2n))} U_{exp(-x_1/(2n))} ⋯ U_{exp(-x_{m-1}/(2n))}(z)` on `z : A`. -/
-def invQuadChain {A : Type*} [JordanBanachAlgebra ℝ A] :
+@[expose] def invQuadChain {A : Type*} [JordanBanachAlgebra ℝ A] :
     {m : ℕ} → (Fin m → A) → ℕ → A → A
   | 0, _, _, z => z
   | _ + 1, x, n, z =>
@@ -475,7 +475,7 @@ theorem fwdQuadChain_invQuadChain {A : Type*} [JordanBanachAlgebra ℝ A] {m : �
 
 /-- Parameterized graded quadratic Cauchy series expanding
 `invQuadChain y n (exp ℝ ((n : ℝ)⁻¹ • c))` for an arbitrary inner vector `c : A`. -/
-def invQuadChainSeries {A : Type*} [JordanBanachAlgebra ℝ A] :
+@[expose] def invQuadChainSeries {A : Type*} [JordanBanachAlgebra ℝ A] :
     {k : ℕ} → (Fin k → A) → ℕ → A → ℕ → A
   | 0, _, n, c, p => expTerm ℝ ((n : ℝ)⁻¹ • c) p
   | _ + 1, y, n, c, p =>
@@ -559,7 +559,7 @@ private lemma tsum_invQuadChainSeries {A : Type*} [JordanBanachAlgebra ℝ A] {k
 
 /-- Graded quadratic Cauchy series expanding
 `invQuadChain x n (exp ℝ ((n : ℝ)⁻¹ • ∑ j, x j))`. -/
-def invQuadSeries {A : Type*} [JordanBanachAlgebra ℝ A] {m : ℕ}
+@[expose] def invQuadSeries {A : Type*} [JordanBanachAlgebra ℝ A] {m : ℕ}
     (x : Fin m → A) (n p : ℕ) : A :=
   invQuadChainSeries x n (∑ j, x j) p
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adam Doliwa, "B\"{a}cklund transformations
-   as integrable discretization. The geometric approach", arXiv:2308.15959 (v1),
-   https://arxiv.org/abs/2308.15959v1, DOI: https://doi.org/10.46298/ocnmp.12215. Original paper
+   as integrable discretization. The geometric approach", arXiv:2308.15959 (v3),
+   https://arxiv.org/abs/2308.15959v3, DOI: https://doi.org/10.46298/ocnmp.12215. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -66,7 +66,7 @@ KP equation.
 
 ## Source correspondence
 
-* `OCNMP_Special_1_Doliwa.tex` (`arXiv:2308.15959v1`):
+* `OCNMP_Special_1_Doliwa.tex` (`arXiv:2308.15959v3`):
   - Section 2.4, `\label{eq:Mout-N}`: `IsDiscreteMoutardSystem`, `discreteMoutardSystem_antisymm`.
   - Section 2.4, `\label{eq:nonl-BQL-f}`: `discreteMoutardSystem_compatibility`.
   - Section 2.4, `\label{eq:tau}`: `exists_tau_of_discreteMoutardCompatibility`,

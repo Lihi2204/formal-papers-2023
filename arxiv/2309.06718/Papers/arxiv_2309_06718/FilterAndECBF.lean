@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Wang, Xiangru Xu, "Immersion and
    Invariance-based Disturbance Observer and Its Application to Safe Control", arXiv:2309.06718
-   (v1), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Section IV modified disturbance-estimation filter, global integrating-factor trajectory existence,
 filtering-error norm envelope bound (Lemma 1), recursive exponential control barrier function (ECBF)
 hierarchy $h_0, \dots, h_{\iota-1}$, augmented top-level barrier $h_\iota$, and calculus
-infrastructure for `arXiv:2309.06718v1`, proved under standard Lean axioms.
+infrastructure for `arXiv:2309.06718v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ infrastructure for `arXiv:2309.06718v1`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2309.06718v1`), Section IV
+From `main.tex` (`arXiv:2309.06718v2`), Section IV
 (`\label{sec:dobcbf}`, lines 468–529):
 * Modified low-pass filter `\label{commandfilter1}` (eq. (20)), filtering error
   `\label{filteringerror}` (eq. (21)), and global integrating-factor trajectory existence:

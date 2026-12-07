@@ -17,7 +17,7 @@ public import Papers.arxiv_2301_13587.PushoutObstructions
 
 Formalizes Corollary 3.3, the mapping cylinder construction `M_f`, Definition 3.5, and Theorem 3.6
 of Goyal and Santhanam, *Cofibration category structures on the category of graphs*
-(`arXiv:2301.13587v1`).
+(`arXiv:2301.13587v2`).
 
 ## Main Results
 
@@ -46,7 +46,7 @@ of Goyal and Santhanam, *Cofibration category structures on the category of grap
   `\times`-homotopy equivalences.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_13587
 
@@ -55,14 +55,14 @@ open CategoryTheory CategoryTheory.Limits
 namespace FinSymGraph
 
 /-- Restrict the codomain of `f : A ⟶ B` after a relative fold deleting `b ∉ range f`. -/
-def restrictCodomain {A B : FinSymGraph} (f : A ⟶ B) {b : B.V} (hb : ∀ a, f a ≠ b) :
+@[expose] def restrictCodomain {A B : FinSymGraph} (f : A ⟶ B) {b : B.V} (hb : ∀ a, f a ≠ b) :
     A ⟶ B.deleteVertex b where
   toFun a := ⟨f a, hb a⟩
   map_rel' h := (deleteVertex_adj _ _ _ _).mpr (map_adj f h)
 
 /-- Restrict both domain and codomain of an injective `f : A ⟶ B` after a restricted fold
 deleting `a` in `A` and `f a` in `B`. -/
-def restrictDomainCodomain {A B : FinSymGraph} (f : A ⟶ B) (hinj : Function.Injective f)
+@[expose] def restrictDomainCodomain {A B : FinSymGraph} (f : A ⟶ B) (hinj : Function.Injective f)
     (a : A.V) : A.deleteVertex a ⟶ B.deleteVertex (f a) where
   toFun x := ⟨f x.1, fun h ↦ x.2 (hinj h)⟩
   map_rel' h := (deleteVertex_adj _ _ _ _).mpr (map_adj f ((deleteVertex_adj _ _ _ _).mp h))
@@ -70,7 +70,7 @@ def restrictDomainCodomain {A B : FinSymGraph} (f : A ⟶ B) (hinj : Function.In
 /-- A fold `(b, b')` in `B` is relative or restricted with respect to `f : A ⟶ B` when either
 `b ∉ range f` (relative fold) or `b = f a`, `b' = f a'`, and `a` folds to `a'` in `A`
 (restricted fold). -/
-def IsRelativeOrRestrictedFold {A B : FinSymGraph} (f : A ⟶ B) (b b' : B.V) : Prop :=
+@[expose] def IsRelativeOrRestrictedFold {A B : FinSymGraph} (f : A ⟶ B) (b b' : B.V) : Prop :=
   (∀ a : A.V, f a ≠ b) ∨ (∃ a a' : A.V, f a = b ∧ f a' = b' ∧ FoldsTo A a a')
 
 /-- Inductive fold sequence reducing the codomain of an induced embedding `f : A ⟶ B` to a
@@ -94,11 +94,11 @@ inductive QuasiCofibrationSeq : ∀ {A B : FinSymGraph}, (A ⟶ B) → Prop
 An induced embedding `f : A ⟶ B` is a *quasi-cofibration* if `B` folds down to its stiff
 subgraph via a sequence of relative and restricted folds with respect to `A`, with no other
 folds possible at any stage. -/
-def IsQuasiCofibration {A B : FinSymGraph} (f : A ⟶ B) : Prop :=
+@[expose] def IsQuasiCofibration {A B : FinSymGraph} (f : A ⟶ B) : Prop :=
   IsInducedEmbedding f ∧ QuasiCofibrationSeq f
 
 /-- The class `C` of quasi-cofibrations in `FinSymGraph`. -/
-def quasiCofibrations : MorphismProperty FinSymGraph :=
+@[expose] def quasiCofibrations : MorphismProperty FinSymGraph :=
   fun _ _ f ↦ IsQuasiCofibration f
 
 /-- When `A` is stiff, no restricted folds can occur in `QuasiCofibrationSeq f`, so `f` reduces
@@ -159,7 +159,7 @@ theorem isStiff_completeGraph2 : (completeGraph 2).IsStiff := by
   exact (completeGraph_adj 2 j j).mp hmem rfl
 
 /-- Canonical 2-coloring homomorphism `C_6 ⟶ K_2` sending `i ↦ i mod 2`. -/
-def cycle6ToComplete2 : cycleGraph 6 (by omega) ⟶ completeGraph 2 where
+@[expose] def cycle6ToComplete2 : cycleGraph 6 (by omega) ⟶ completeGraph 2 where
   toFun i := ⟨i.1 % 2, Nat.mod_lt _ (by omega)⟩
   map_rel' {i j} h := by
     change (⟨i.1 % 2, _⟩ : Fin 2) ≠ ⟨j.1 % 2, _⟩
@@ -173,10 +173,12 @@ def cycle6ToComplete2 : cycleGraph 6 (by omega) ⟶ completeGraph 2 where
 `×`-homotopy equivalence. -/
 theorem not_exists_factorization_cycle6_complete2 :
     ¬ ∃ (B : FinSymGraph) (f : cycleGraph 6 (by omega) ⟶ B) (g : B ⟶ completeGraph 2),
-      IsQuasiCofibration f ∧ IsXHomotopyEquiv g ∧ f ≫ g = cycle6ToComplete2 :=
-  not_exists_factorization_through_quasiCofibration cycle6ToComplete2
+      IsQuasiCofibration f ∧ IsXHomotopyEquiv g ∧ f ≫ g = cycle6ToComplete2 := by
+  rintro ⟨B, f, g, hq, hg, hcomp⟩
+  exact not_exists_factorization_through_quasiCofibration cycle6ToComplete2
     isStiff_cycleGraph6 isStiff_completeGraph2
     (by change Fintype.card (Fin 2) < Fintype.card (Fin 6); simp)
+    ⟨B, f, g, hq, hg, hcomp⟩
 
 /-- **Theorem 3.6 (`arXiv:2301.13587`, Theorem 3.6)**:
 There is no cofibration category structure on `FinSymGraph` whose weak equivalences are the
@@ -208,7 +210,7 @@ theorem isQuasiCofibration_id_cycleGraph6 :
 
 /-- The looped cone over a graph `A` on `Option A.V`, with apex `none` adjacent to every vertex
 (including itself). -/
-def coneGraph (A : FinSymGraph) : FinSymGraph where
+@[expose] def coneGraph (A : FinSymGraph) : FinSymGraph where
   V := Option A.V
   graph := ⟨fun x y ↦ x = none ∨ y = none ∨ ∃ u v, x = some u ∧ y = some v ∧ A.Adj u v⟩
   symm _ _ h := by
@@ -218,7 +220,7 @@ def coneGraph (A : FinSymGraph) : FinSymGraph where
     · exact Or.inr (Or.inr ⟨v, u, rfl, rfl, A.symm hadj⟩)
 
 /-- Canonical inclusion `A ⟶ coneGraph A` sending `a ↦ some a`. -/
-def coneIncl (A : FinSymGraph) : A ⟶ coneGraph A where
+@[expose] def coneIncl (A : FinSymGraph) : A ⟶ coneGraph A where
   toFun := some
   map_rel' h := Or.inr (Or.inr ⟨_, _, rfl, rfl, h⟩)
 
@@ -233,7 +235,7 @@ theorem isInducedEmbedding_coneIncl (A : FinSymGraph) : IsInducedEmbedding (cone
     exact hadj
 
 /-- Canonical terminal morphism `G ⟶ loopPoint`. -/
-def toLoopPoint (G : FinSymGraph) : G ⟶ loopPoint where
+@[expose] def toLoopPoint (G : FinSymGraph) : G ⟶ loopPoint where
   toFun _ := ()
   map_rel' _ := trivial
 
@@ -302,23 +304,23 @@ theorem cofibration_isInducedEmbedding
 /-! ### Mapping Cylinder `M_f` -/
 
 /-- Canonical bottom inclusion `A ⟶ A × I_1` sending `a ↦ (a, 0)`. -/
-def cylIn0 (A : FinSymGraph) : A ⟶ A.prod (intervalGraph 1) where
+@[expose] def cylIn0 (A : FinSymGraph) : A ⟶ A.prod (intervalGraph 1) where
   toFun a := (a, (0 : Fin 2))
   map_rel' h := ⟨h, ⟨by omega, by omega⟩⟩
 
 /-- The mapping cylinder `M_f` of a graph morphism `f : A ⟶ B`, constructed as the pushout of
 `A ⟶ A × I_1` (`a ↦ (a, 0)`) and `f : A ⟶ B`. -/
-noncomputable def mappingCylinder {A B : FinSymGraph} (f : A ⟶ B) : FinSymGraph :=
+@[expose] noncomputable def mappingCylinder {A B : FinSymGraph} (f : A ⟶ B) : FinSymGraph :=
   pushout (cylIn0 A) f
 
 /-- Canonical inclusion `A ⟶ mappingCylinder f` sending `a ↦ [(a, 1)]`. -/
-noncomputable def mappingCylinderIncl {A B : FinSymGraph} (f : A ⟶ B) :
+@[expose] noncomputable def mappingCylinderIncl {A B : FinSymGraph} (f : A ⟶ B) :
     A ⟶ mappingCylinder f where
   toFun a := pushoutInl (cylIn0 A) f (a, Fin.last 1)
   map_rel' h := map_adj (pushoutInl (cylIn0 A) f) ⟨h, ⟨by omega, by omega⟩⟩
 
 /-- Canonical projection `mappingCylinder f ⟶ B` induced by `(a, t) ↦ f a` and `𝟙 B`. -/
-noncomputable def mappingCylinderProj {A B : FinSymGraph} (f : A ⟶ B) :
+@[expose] noncomputable def mappingCylinderProj {A B : FinSymGraph} (f : A ⟶ B) :
     mappingCylinder f ⟶ B :=
   quotientLift _ (sumDesc (prodFst A (intervalGraph 1) ≫ f) (𝟙 B)) fun _ _ ⟨a, hx, hy⟩ ↦ by
     subst hx hy
@@ -426,7 +428,7 @@ theorem isXHomotopyEquiv_mappingCylinderProj {A B : FinSymGraph} (f : A ⟶ B) :
 /-! ### Unconditional Theorem 3.6: No Cofibration Category Structure on `(FinSymGraph, W_×)` -/
 
 /-- Path graph on `Fin (N + 1)` (`0 — 1 — ⋯ — N`) with a single self-loop at `Fin.last N`. -/
-def loopTailGraph (N : ℕ) : FinSymGraph where
+@[expose] def loopTailGraph (N : ℕ) : FinSymGraph where
   V := Fin (N + 1)
   graph := ⟨fun i j ↦ i.1 + 1 = j.1 ∨ j.1 + 1 = i.1 ∨ (i = Fin.last N ∧ j = Fin.last N)⟩
   symm _ _ h := by
@@ -518,7 +520,7 @@ theorem isXHomotopyEquiv_toLoopPoint_loopTailGraph (N : ℕ) :
   exact hreq ▸ hr
 
 /-- Graph obtained from `G` by attaching a 5-cycle `C_5` to every vertex of `G`. -/
-def attachC5All (G : FinSymGraph) : FinSymGraph where
+@[expose] def attachC5All (G : FinSymGraph) : FinSymGraph where
   V := G.V × Fin 5
   graph := ⟨fun u v ↦
     (u.2 = 0 ∧ v.2 = 0 ∧ G.Adj u.1 v.1) ∨
@@ -529,7 +531,7 @@ def attachC5All (G : FinSymGraph) : FinSymGraph where
     · exact Or.inr ⟨h1.symm, h2.symm⟩
 
 /-- Canonical inclusion `G ⟶ attachC5All G` sending `v ↦ (v, 0)`. -/
-def attachC5AllIncl (G : FinSymGraph) : G ⟶ attachC5All G where
+@[expose] def attachC5AllIncl (G : FinSymGraph) : G ⟶ attachC5All G where
   toFun v := (v, 0)
   map_rel' h := Or.inl ⟨rfl, rfl, h⟩
 

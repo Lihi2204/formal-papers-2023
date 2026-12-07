@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dimitrios Tyrovolas, Sotiris A. Tegos,
    Vasilis K. Papanikolaou, Yue Xiao, Prodromos-Vasileios Mekikis, Panagiotis D. Diamantoulakis,
    Sotiris Ioannidis, Christos K. Liaskos, George K. Karagiannidis, "Zero-Energy Reconfigurable
-   Intelligent Surfaces (zeRIS)", arXiv:2305.07686 (v1), https://arxiv.org/abs/2305.07686.
+   Intelligent Surfaces (zeRIS)", arXiv:2305.07686 (v3), https://arxiv.org/abs/2305.07686.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,9 +13,7 @@ module
 -/
 
 public import Papers.arxiv_2305_07686.ChannelModel
-public import Papers.arxiv_2305_07686.DistributionTheory
 public import Papers.arxiv_2305_07686.OutageApproximations
-public import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -24,6 +22,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.IntermediateValue
+import Papers.arxiv_2305_07686.DistributionTheory
+import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
 
 /-!
 # Zero-Energy Reconfigurable Intelligent Surfaces: Optimization and Deployment Asymmetry
@@ -51,8 +51,8 @@ standard Lean axioms.
   `ZeRISLink.swapPlacement_def`, `ZeRISLink.swapPlacement_pathLoss`,
   `ZeRISLink.swapPlacement_snr`, `ZeRISLink.swapPlacement_gain`, `admissibleLink_swapPlacement`,
   `ZeRISLink.swapPlacement_swapPlacement`, `bsSide_ueSide_harvestThresh_asymmetry`,
-  `table1BSLink_l2_lt_l1`, `table1BSLink_harvestThresh_asymmetry`, and
-  `bsSide_ueSide_tsOutage_asymmetry`.
+  `table1BSLink_l2_lt_l1`, `table1BSLink_harvestThresh_asymmetry`,
+  `bsSide_ueSide_tsOutage_asymmetry`, and `table1BSLink_tsOutage_asymmetry`.
 
 ## Source correspondence
 
@@ -73,7 +73,7 @@ standard Lean axioms.
   `table1UELink` optimum `τ_U*`.
 -/
 
-@[expose] public section
+public section
 
 open Real Set Filter
 open scoped BigOperators Topology
@@ -194,6 +194,7 @@ theorem bsTSOutageApprox_strictMono_of_lt {link : ZeRISLink} (hlink : Admissible
 
 /-- Optimal BS-side TS splitting factor `τ_B* = (N P_e + P_circ) / (N P_e + N² ζ P_t G_t ℓ₁)`
 solving `N = w₃(τ)`. -/
+@[expose]
 noncomputable def bsTSOptTau (link : ZeRISLink) : ℝ :=
   ((link.N : ℝ) * link.Pe + link.Pcirc) /
     ((link.N : ℝ) * link.Pe + (link.N : ℝ) ^ 2 * link.zeta * link.Pt * link.Gt * link.l1)
@@ -287,6 +288,7 @@ theorem esRateThresh_strictMono {link : ZeRISLink} (hlink : AdmissibleLink link)
 /-- Continuous optimal BS-side ES absorbing element count
 `N_{1,B}* = (-P_e + √(P_e² + 4 ζ P_t G_t ℓ₁ (N P_e + P_circ))) / (2 ζ P_t G_t ℓ₁)` solving
 `N₁ = w₅(N - N₁)`. -/
+@[expose]
 noncomputable def bsESOptN1 (link : ZeRISLink) : ℝ :=
   let c := link.zeta * link.Pt * link.Gt * link.l1
   (-link.Pe + √(link.Pe ^ 2 + 4 * c * ((link.N : ℝ) * link.Pe + link.Pcirc))) / (2 * c)
@@ -425,6 +427,7 @@ theorem psRateThresh_strictMono {link : ZeRISLink} (hlink : AdmissibleLink link)
 
 /-- Optimal UE-side PS factor `ρ_U* = 1 / (1 + σ² ζ (2 ^ R_thr - 1) / ((N P_e + P_circ) G_r ℓ₂))`
 solving `w₁(ρ) = w₂(ρ)`. -/
+@[expose]
 noncomputable def uePSOptRho (link : ZeRISLink) (Rthr : ℝ) : ℝ :=
   1 / (1 + link.sigma2 * link.zeta * ((2 : ℝ) ^ Rthr - 1) /
     (((link.N : ℝ) * link.Pe + link.Pcirc) * link.Gr * link.l2))
@@ -543,6 +546,7 @@ theorem uePSOutageApprox_eq_min {link : ZeRISLink} (hlink : AdmissibleLink link)
 /-- Corrected UE-side TS optimal-splitting trade-off function
 `g(τ) = τ - (N P_e + P_circ) G_r ℓ₂ / (N P_e G_r ℓ₂ + ζ σ² (2^{R/(1 - τ)} - 1))`, whose unique zero
 on `(0, 1)` satisfies `w₃(τ) = w₄(τ)`. -/
+@[expose]
 noncomputable def ueTSTradeoffFn (link : ZeRISLink) (Rthr tau : ℝ) : ℝ :=
   tau - (((link.N : ℝ) * link.Pe + link.Pcirc) * link.Gr * link.l2) /
     ((link.N : ℝ) * link.Pe * link.Gr * link.l2 +
@@ -625,14 +629,12 @@ theorem ueTS_thresh_eq_iff {link : ZeRISLink} (hlink : AdmissibleLink link)
     linarith
 
 /-- Existence and uniqueness of `τ_U* ∈ (0, 1)` solving `w₃(τ) = w₄(τ)` (equivalently
-`ueTSTradeoffFn link Rthr τ = 0`) for an admissible link when `0 < R_thr` and `0 < P_circ`. -/
+`ueTSTradeoffFn link Rthr τ = 0`) for an admissible link when `0 < R_thr` and
+`0 < N P_e + P_circ`. -/
 theorem exists_unique_ueTSOptTau {link : ZeRISLink} (hlink : AdmissibleLink link)
-    {Rthr : ℝ} (hR : 0 < Rthr) (hPcirc : 0 < link.Pcirc) :
+    {Rthr : ℝ} (hR : 0 < Rthr) (hP : 0 < (link.N : ℝ) * link.Pe + link.Pcirc) :
     ∃! tau : ℝ, tau ∈ Ioo 0 1 ∧ tsHarvestThresh link tau = tsRateThresh link tau Rthr := by
   let g : ℝ → ℝ := fun tau ↦ tsHarvestThresh link tau - tsRateThresh link tau Rthr
-  have hP0 : 0 < (link.N : ℝ) * link.Pe + link.Pcirc := by
-    have h1 : 0 ≤ (link.N : ℝ) * link.Pe := mul_nonneg (Nat.cast_nonneg link.N) hlink.Pe_nonneg
-    linarith
   have hg_cont : ContinuousOn g (Ioo 0 1) := by
     intro tau htau
     have h1 : ContinuousAt (tsHarvestThresh link) tau := by
@@ -654,7 +656,7 @@ theorem exists_unique_ueTSOptTau {link : ZeRISLink} (hlink : AdmissibleLink link
       fun_prop (disch := first | exact hs1 | exact hs2 | norm_num)
     exact (h1.sub h2).continuousWithinAt
   have hg_anti : StrictAntiOn g (Ioo 0 1) := fun t1 ht1 t2 ht2 h12 ↦ by
-    have hw3 := tsHarvestThresh_strictAnti hlink hP0 ⟨ht1.1, ht1.2.le⟩ ⟨ht2.1, ht2.2.le⟩ h12
+    have hw3 := tsHarvestThresh_strictAnti hlink hP ⟨ht1.1, ht1.2.le⟩ ⟨ht2.1, ht2.2.le⟩ h12
     have hw4 := tsRateThresh_strictMono hlink hR ⟨ht1.1.le, ht1.2⟩ ⟨ht2.1.le, ht2.2⟩ h12
     dsimp [g]; linarith
   have hlim0 : Tendsto g (𝓝[>] 0) atTop := by
@@ -685,7 +687,7 @@ theorem exists_unique_ueTSOptTau {link : ZeRISLink} (hlink : AdmissibleLink link
         simpa only [Function.comp_def, mul_assoc] using hcomp
       have hdiv_top : Tendsto (fun t : ℝ ↦ ((1 - t) * (link.N : ℝ) * link.Pe + link.Pcirc) /
           (t * link.zeta * link.Pt * link.Gt * link.l1)) (𝓝[>] 0) atTop := by
-        simpa only [div_eq_mul_inv] using hnum.pos_mul_atTop hP0 hden_inv
+        simpa only [div_eq_mul_inv] using hnum.pos_mul_atTop hP hden_inv
       have hfn : tsHarvestThresh link = fun t : ℝ ↦
           √(((1 - t) * (link.N : ℝ) * link.Pe + link.Pcirc) /
             (t * link.zeta * link.Pt * link.Gt * link.l1)) :=
@@ -775,40 +777,46 @@ theorem exists_unique_ueTSOptTau {link : ZeRISLink} (hlink : AdmissibleLink link
   · exact absurd (hg_anti (hIcc_sub htau_mem) ht'_mem hgt) (by rw [hgt', hgtau]; exact lt_irrefl 0)
 
 /-- Unique optimal UE-side TS splitting factor `τ_U* ∈ (0, 1)` solving `w₃(τ) = w₄(τ)`,
-defaulting to `0` if `¬ AdmissibleLink link`, `R_thr ≤ 0`, or `P_circ ≤ 0`. -/
+defaulting to `0` if `¬ AdmissibleLink link`, `R_thr ≤ 0`, or `N P_e + P_circ ≤ 0`. -/
 noncomputable def ueTSOptTau (link : ZeRISLink) (Rthr : ℝ) : ℝ := by
   classical
-  exact if h : AdmissibleLink link ∧ 0 < Rthr ∧ 0 < link.Pcirc then
+  exact if h : AdmissibleLink link ∧ 0 < Rthr ∧ 0 < (link.N : ℝ) * link.Pe + link.Pcirc then
     (exists_unique_ueTSOptTau h.1 h.2.1 h.2.2).choose
   else 0
 
-/-- Specification of `ueTSOptTau` when `AdmissibleLink link`, `0 < R_thr`, and `0 < P_circ`. -/
+/-- Specification of `ueTSOptTau` when `AdmissibleLink link`, `0 < R_thr`, and
+`0 < N P_e + P_circ`. -/
 theorem ueTSOptTau_spec {link : ZeRISLink} (hlink : AdmissibleLink link)
-    {Rthr : ℝ} (hR : 0 < Rthr) (hPcirc : 0 < link.Pcirc) :
+    {Rthr : ℝ} (hR : 0 < Rthr) (hP0 : 0 < (link.N : ℝ) * link.Pe + link.Pcirc) :
     ueTSOptTau link Rthr ∈ Ioo 0 1 ∧
       tsHarvestThresh link (ueTSOptTau link Rthr) = tsRateThresh link (ueTSOptTau link Rthr) Rthr ∧
       ueTSTradeoffFn link Rthr (ueTSOptTau link Rthr) = 0 := by
   classical
-  have hcond : AdmissibleLink link ∧ 0 < Rthr ∧ 0 < link.Pcirc := ⟨hlink, hR, hPcirc⟩
-  have hdef : ueTSOptTau link Rthr = (exists_unique_ueTSOptTau hlink hR hPcirc).choose := by
+  have hcond : AdmissibleLink link ∧ 0 < Rthr ∧ 0 < (link.N : ℝ) * link.Pe + link.Pcirc :=
+    ⟨hlink, hR, hP0⟩
+  have hdef : ueTSOptTau link Rthr = (exists_unique_ueTSOptTau hlink hR hP0).choose := by
     rw [ueTSOptTau]; exact dite_eq_left hcond
   rw [hdef]
-  have hspec := (exists_unique_ueTSOptTau hlink hR hPcirc).choose_spec.1
-  have hP : 0 < (1 - (exists_unique_ueTSOptTau hlink hR hPcirc).choose) *
+  have hspec := (exists_unique_ueTSOptTau hlink hR hP0).choose_spec.1
+  have hP : 0 < (1 - (exists_unique_ueTSOptTau hlink hR hP0).choose) *
       (link.N : ℝ) * link.Pe + link.Pcirc := by
-    have h1 : 0 ≤ (1 - (exists_unique_ueTSOptTau hlink hR hPcirc).choose) *
-        (link.N : ℝ) * link.Pe :=
-      mul_nonneg (mul_nonneg (sub_nonneg.mpr hspec.1.2.le) (Nat.cast_nonneg link.N))
-        hlink.Pe_nonneg
-    linarith
+    have h1mt : 0 < 1 - (exists_unique_ueTSOptTau hlink hR hP0).choose := sub_pos.mpr hspec.1.2
+    rcases lt_or_eq_of_le hlink.Pcirc_nonneg with hPc | hPc
+    · have h1 : 0 ≤ (1 - (exists_unique_ueTSOptTau hlink hR hP0).choose) *
+          (link.N : ℝ) * link.Pe :=
+        mul_nonneg (mul_nonneg h1mt.le (Nat.cast_nonneg link.N)) hlink.Pe_nonneg
+      linarith
+    · have hNPe : 0 < (link.N : ℝ) * link.Pe := by linarith
+      rw [← hPc, add_zero, mul_assoc]
+      exact mul_pos h1mt hNPe
   have hden : 0 < (link.N : ℝ) * link.Pe * link.Gr * link.l2 +
       link.zeta * link.sigma2 * ((2 : ℝ) ^ (Rthr /
-        (1 - (exists_unique_ueTSOptTau hlink hR hPcirc).choose)) - 1) := by
+        (1 - (exists_unique_ueTSOptTau hlink hR hP0).choose)) - 1) := by
     have h1 : 0 ≤ (link.N : ℝ) * link.Pe * link.Gr * link.l2 :=
       mul_nonneg (mul_nonneg (mul_nonneg (Nat.cast_nonneg link.N) hlink.Pe_nonneg)
         hlink.Gr_pos.le) hlink.l2_pos.le
     have h2 : 0 < link.zeta * link.sigma2 * ((2 : ℝ) ^ (Rthr /
-        (1 - (exists_unique_ueTSOptTau hlink hR hPcirc).choose)) - 1) :=
+        (1 - (exists_unique_ueTSOptTau hlink hR hP0).choose)) - 1) :=
       mul_pos (mul_pos hlink.zeta_pos hlink.sigma2_pos)
         (sub_pos.mpr (Real.one_lt_rpow one_lt_two (div_pos hR (sub_pos.mpr hspec.1.2))))
     linarith
@@ -817,27 +825,25 @@ theorem ueTSOptTau_spec {link : ZeRISLink} (hlink : AdmissibleLink link)
 
 /-- Uniqueness characterization of `ueTSOptTau`. -/
 theorem ueTSOptTau_eq {link : ZeRISLink} (hlink : AdmissibleLink link)
-    {Rthr tau : ℝ} (hR : 0 < Rthr) (hPcirc : 0 < link.Pcirc)
+    {Rthr tau : ℝ} (hR : 0 < Rthr) (hP : 0 < (link.N : ℝ) * link.Pe + link.Pcirc)
     (htau : tau ∈ Ioo 0 1) (heq : tsHarvestThresh link tau = tsRateThresh link tau Rthr) :
     tau = ueTSOptTau link Rthr := by
   classical
-  have hcond : AdmissibleLink link ∧ 0 < Rthr ∧ 0 < link.Pcirc := ⟨hlink, hR, hPcirc⟩
-  have hdef : ueTSOptTau link Rthr = (exists_unique_ueTSOptTau hlink hR hPcirc).choose := by
+  have hcond : AdmissibleLink link ∧ 0 < Rthr ∧ 0 < (link.N : ℝ) * link.Pe + link.Pcirc :=
+    ⟨hlink, hR, hP⟩
+  have hdef : ueTSOptTau link Rthr = (exists_unique_ueTSOptTau hlink hR hP).choose := by
     rw [ueTSOptTau]; exact dite_eq_left hcond
   rw [hdef]
-  exact (exists_unique_ueTSOptTau hlink hR hPcirc).choose_spec.2 tau ⟨htau, heq⟩
+  exact (exists_unique_ueTSOptTau hlink hR hP).choose_spec.2 tau ⟨htau, heq⟩
 
 /-- Global optimality of `τ_U* = ueTSOptTau link Rthr`: for every `τ ∈ (0, 1)`,
 `ueTSOutageApprox link (τ_U*) R_thr m Ω ≤ ueTSOutageApprox link τ R_thr m Ω`. -/
 theorem ueTSOutageApprox_eq_min {link : ZeRISLink} (hlink : AdmissibleLink link)
-    {Rthr m Omega tau : ℝ} (hR : 0 < Rthr) (hPcirc : 0 < link.Pcirc)
+    {Rthr m Omega tau : ℝ} (hR : 0 < Rthr) (hP : 0 < (link.N : ℝ) * link.Pe + link.Pcirc)
     (hm : 0 < m) (hOmega : 0 < Omega) (htau0 : 0 < tau) (htau1 : tau < 1) :
     ueTSOutageApprox link (ueTSOptTau link Rthr) Rthr m Omega ≤
       ueTSOutageApprox link tau Rthr m Omega := by
-  obtain ⟨hmem, heq, _⟩ := ueTSOptTau_spec hlink hR hPcirc
-  have hP0 : 0 < (link.N : ℝ) * link.Pe + link.Pcirc := by
-    have hNPe : 0 ≤ (link.N : ℝ) * link.Pe := mul_nonneg (Nat.cast_nonneg link.N) hlink.Pe_nonneg
-    linarith
+  obtain ⟨hmem, heq, _⟩ := ueTSOptTau_spec hlink hR hP
   have hscale : 0 < nakagamiSumScale m Omega := nakagamiSumScale_pos hm hOmega
   have hmax : max (tsHarvestThresh link (ueTSOptTau link Rthr))
         (tsRateThresh link (ueTSOptTau link Rthr) Rthr) ≤
@@ -848,7 +854,7 @@ theorem ueTSOutageApprox_eq_min {link : ZeRISLink} (hlink : AdmissibleLink link)
       rw [← heq]
       rcases eq_or_lt_of_le hle with rfl | hlt
       · exact le_rfl
-      · exact (tsHarvestThresh_strictAnti hlink hP0 ⟨htau0, htau1.le⟩
+      · exact (tsHarvestThresh_strictAnti hlink hP ⟨htau0, htau1.le⟩
           ⟨hmem.1, hmem.2.le⟩ hlt).le
     · refine le_trans ?_ (le_max_right _ _)
       rcases eq_or_lt_of_le hle with rfl | hlt
@@ -862,6 +868,7 @@ theorem ueTSOutageApprox_eq_min {link : ZeRISLink} (hlink : AdmissibleLink link)
 /-- Paper Remark 5 (eq. 42) trade-off expression: the paper writes
 `τ - (ζ σ² + (N P_e + P_circ) G_r ℓ₂) / (N P_e + 2^{R_thr/(1-τ)} ζ σ²)` instead of
 `τ - (N P_e + P_circ) G_r ℓ₂ / (N P_e G_r ℓ₂ + ζ σ² (2^{R_thr/(1-τ)} - 1))`. -/
+@[expose]
 noncomputable def ueTSTradeoffFnPaperEq41 (link : ZeRISLink) (Rthr tau : ℝ) : ℝ :=
   tau - (link.zeta * link.sigma2 + ((link.N : ℝ) * link.Pe + link.Pcirc) * link.Gr * link.l2) /
     ((link.N : ℝ) * link.Pe + (2 : ℝ) ^ (Rthr / (1 - tau)) * link.zeta * link.sigma2)
@@ -913,9 +920,9 @@ theorem ueTSTradeoffFnPaperEq41_pos_at_table1UELink_opt :
       (ueTSOptTau table1UELink ((346 : ℝ) / 100)) := by
   have hlink : AdmissibleLink table1UELink := admissibleLink_table1UELink
   have hR : (0 : ℝ) < (346 : ℝ) / 100 := by norm_num
-  have hPc : (0 : ℝ) < table1UELink.Pcirc := by
+  have hP : (0 : ℝ) < (table1UELink.N : ℝ) * table1UELink.Pe + table1UELink.Pcirc := by
     rw [table1UELink_def]; norm_num
-  obtain ⟨hmem, heq, htrue0⟩ := ueTSOptTau_spec hlink hR hPc
+  obtain ⟨hmem, heq, htrue0⟩ := ueTSOptTau_spec hlink hR hP
   set tau : ℝ := ueTSOptTau table1UELink ((346 : ℝ) / 100)
   have htau0 : 0 < tau := hmem.1
   have htau1 : tau < 1 := hmem.2
@@ -1019,6 +1026,7 @@ theorem ueTSTradeoffFnPaperEq41_pos_at_table1UELink_opt :
 
 /-- Swapping BS-zeRIS and zeRIS-UE hop path losses (`ℓ₁ ↔ ℓ₂`), leaving all other parameters
 unchanged. -/
+@[expose]
 def ZeRISLink.swapPlacement (link : ZeRISLink) : ZeRISLink where
   N := link.N
   Pt := link.Pt
@@ -1068,7 +1076,7 @@ theorem admissibleLink_swapPlacement {link : ZeRISLink} (hlink : AdmissibleLink 
 @[simp]
 theorem ZeRISLink.swapPlacement_swapPlacement (link : ZeRISLink) :
     link.swapPlacement.swapPlacement = link := by
-  ext <;> rfl
+  cases link; rfl
 
 /-- When `ℓ₂ < ℓ₁` (i.e., moving the zeRIS from the BS side to the UE side weakens the first-hop
 energy-harvesting channel while preserving the end-to-end product `ℓ₁ ℓ₂`), the PS, TS, and ES
@@ -1177,18 +1185,177 @@ theorem table1BSLink_harvestThresh_asymmetry :
   bsSide_ueSide_harvestThresh_asymmetry admissibleLink_table1BSLink table1BSLink_l2_lt_l1
     (by rw [table1BSLink_def]; norm_num)
 
-/-- When `N` elements are sufficient to prevent energy outage on the BS side (`w₃(τ) < N`) yet
-insufficient under the swapped UE-side link (`N ≤ w₃_swap(τ)`), the BS-side TS outage approximation
-is strictly below the UE-side deterministic outage `1` whenever `0 ≤ R_thr`. -/
-theorem bsSide_ueSide_tsOutage_asymmetry {link : ZeRISLink}
-    {tau Rthr m Omega : ℝ}
+/-- When `N` elements prevent energy outage on the BS side (`w₃(τ) < N`) while on the swapped
+UE-side link the rate threshold is strictly below the harvested-energy threshold
+(`w₄(τ) < w₃_swap(τ)`), the BS-side TS outage approximation is strictly below the UE-side TS
+outage approximation under admissible parameters. -/
+theorem bsSide_ueSide_tsOutage_asymmetry {link : ZeRISLink} (hlink : AdmissibleLink link)
+    {tau Rthr m Omega : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1) (hR : 0 ≤ Rthr)
+    (hm : 0 < m) (hOmega : 0 < Omega)
     (h1 : tsHarvestThresh link tau < (link.N : ℝ))
-    (h2 : (link.N : ℝ) ≤ tsHarvestThresh link.swapPlacement tau) :
+    (h2 : tsRateThresh link tau Rthr < tsHarvestThresh link.swapPlacement tau) :
     bsTSOutageApprox link tau Rthr m Omega <
-      bsTSOutageApprox link.swapPlacement tau Rthr m Omega := by
-  have hNswap : (link.swapPlacement.N : ℝ) ≤ tsHarvestThresh link.swapPlacement tau := h2
-  rw [bsTSOutageApprox_def, bsTSOutageApprox_def, ite_eq_right (not_le_of_gt h1),
-    ite_eq_left hNswap]
-  exact TauCeti.regularizedGamma_lt_one _ _
+      ueTSOutageApprox link.swapPlacement tau Rthr m Omega := by
+  have hden_pos : 0 < tau * link.zeta * link.Pt * link.Gt * link.l1 := by
+    simpa only [mul_assoc] using mul_pos htau0
+      (mul_pos (mul_pos (mul_pos hlink.zeta_pos hlink.Pt_pos) hlink.Gt_pos) hlink.l1_pos)
+  have h2R : 0 ≤ (2 : ℝ) ^ (Rthr / (1 - tau)) - 1 :=
+    sub_nonneg.mpr (Real.one_le_rpow one_le_two (div_nonneg hR (sub_pos.mpr htau1).le))
+  have hk : 0 < nakagamiSumShape link.N m := nakagamiSumShape_pos hlink.N_pos hm
+  have htheta : 0 < nakagamiSumScale m Omega := nakagamiSumScale_pos hm hOmega
+  have hrate_eq : tsRateThresh link.swapPlacement tau Rthr = tsRateThresh link tau Rthr := by
+    rw [tsRateThresh_def, tsRateThresh_def, ZeRISLink.swapPlacement_snr,
+      ZeRISLink.swapPlacement_gain, ZeRISLink.swapPlacement_pathLoss]
+  have hmax : max (tsHarvestThresh link.swapPlacement tau)
+      (tsRateThresh link.swapPlacement tau Rthr) = tsHarvestThresh link.swapPlacement tau := by
+    rw [hrate_eq]
+    exact max_eq_left h2.le
+  have hN_eq : link.swapPlacement.N = link.N := rfl
+  rw [bsTSOutageApprox_def, ueTSOutageApprox_def, ite_eq_right (not_le_of_gt h1), hN_eq, hmax]
+  exact TauCeti.strictMonoOn_regularizedGamma hk
+    (div_nonneg (tsRateThresh_nonneg link tau Rthr) htheta.le)
+    (div_nonneg (tsHarvestThresh_nonneg link.swapPlacement tau) htheta.le)
+    (div_lt_div_of_pos_right h2 htheta)
+
+/-- Concrete Table I witness (`τ = 1 / 2`, `R_thr = 1`, `m = 2`, `Ω = 1`) for the BS-side vs.
+UE-side TS outage asymmetry `bsTSOutageApprox < ueTSOutageApprox`. -/
+theorem table1BSLink_tsOutage_asymmetry :
+    bsTSOutageApprox table1BSLink (1 / 2) 1 2 1 <
+      ueTSOutageApprox table1BSLink.swapPlacement (1 / 2) 1 2 1 := by
+  have hGt_gt : (5 : ℝ) / 2 < table1BSLink.Gt := by
+    rw [table1BSLink_def]
+    dsimp only
+    have hrpow : ((5 : ℝ) / 2) ^ (5 : ℕ) < ((10 : ℝ) ^ ((4 : ℝ) / 10)) ^ (5 : ℕ) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
+      norm_num
+    have hnn : 0 ≤ (10 : ℝ) ^ ((4 : ℝ) / 10) := by positivity
+    exact (pow_lt_pow_iff_left₀ (by norm_num) hnn (by norm_num : (5 : ℕ) ≠ 0)).mp hrpow
+  have hGt_lt : table1BSLink.Gt < 4 := by
+    rw [table1BSLink_def]
+    have h1 : (10 : ℝ) ^ ((4 : ℝ) / 10) ≤ (10 : ℝ) ^ ((1 : ℝ) / 2) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+    have h2 : (10 : ℝ) ^ ((1 : ℝ) / 2) < 4 := by
+      rw [← Real.sqrt_eq_rpow]
+      exact (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+    exact h1.trans_lt h2
+  have hl1_eq : table1BSLink.l1 = (10 : ℝ) ^ (-3 : ℤ) / 400 := by
+    rw [table1BSLink_def, linkPathLoss_def]; norm_num
+  have h40_gt : (6 : ℝ) < √40 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
+  have h40_lt : √40 < 7 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+  have hrpow40_eq : (40 : ℝ) ^ (-(5 / 2 : ℝ)) = 1 / ((40 : ℝ) ^ 2 * √40) := by
+    rw [Real.rpow_neg (by norm_num), show (5 / 2 : ℝ) = (2 : ℕ) + (1 / 2 : ℝ) by norm_num,
+      Real.rpow_add (by norm_num), Real.rpow_natCast, ← Real.sqrt_eq_rpow, one_div]
+  have hl2_gt : (10 : ℝ) ^ (-3 : ℤ) / 11200 < table1BSLink.l2 := by
+    rw [table1BSLink_def]
+    dsimp only
+    rw [linkPathLoss_def, hrpow40_eq]
+    have hmul : (40 : ℝ) ^ 2 * √40 < 11200 := by nlinarith
+    have hpos : 0 < (40 : ℝ) ^ 2 * √40 := by positivity
+    have hinv : (1 : ℝ) / 11200 < 1 / ((40 : ℝ) ^ 2 * √40) :=
+      one_div_lt_one_div_of_lt hpos hmul
+    nlinarith [show (0 : ℝ) < (10 : ℝ) ^ (-3 : ℤ) by positivity]
+  have hl2_lt : table1BSLink.l2 < (10 : ℝ) ^ (-3 : ℤ) / 9600 := by
+    rw [table1BSLink_def]
+    dsimp only
+    rw [linkPathLoss_def, hrpow40_eq]
+    have hmul : (9600 : ℝ) < (40 : ℝ) ^ 2 * √40 := by nlinarith
+    have hinv : 1 / ((40 : ℝ) ^ 2 * √40) < (1 : ℝ) / 9600 :=
+      one_div_lt_one_div_of_lt (by norm_num) hmul
+    nlinarith [show (0 : ℝ) < (10 : ℝ) ^ (-3 : ℤ) by positivity]
+  have hnum_eq : (1 - (1 / 2 : ℝ)) * (table1BSLink.N : ℝ) * table1BSLink.Pe +
+      table1BSLink.Pcirc = (50275 : ℝ) / 1_000_000 := by
+    rw [table1BSLink_def]; norm_num
+  have h1 : tsHarvestThresh table1BSLink (1 / 2) < (table1BSLink.N : ℝ) := by
+    rw [tsHarvestThresh_def]
+    refine (Real.sqrt_lt' (Nat.cast_pos.mpr admissibleLink_table1BSLink.N_pos)).mpr ?_
+    have hden_pos : 0 < (1 / 2 : ℝ) * table1BSLink.zeta * table1BSLink.Pt *
+        table1BSLink.Gt * table1BSLink.l1 := by
+      have hz := admissibleLink_table1BSLink.zeta_pos
+      have hPt := admissibleLink_table1BSLink.Pt_pos
+      have hGt := admissibleLink_table1BSLink.Gt_pos
+      have hl1 := admissibleLink_table1BSLink.l1_pos
+      positivity
+    have hden_gt : (325 : ℝ) / 320_000_000 <
+        (1 / 2 : ℝ) * table1BSLink.zeta * table1BSLink.Pt * table1BSLink.Gt * table1BSLink.l1 := by
+      have hz : table1BSLink.zeta = (65 : ℝ) / 100 := by rw [table1BSLink_def]
+      have hPt : table1BSLink.Pt = (1 : ℝ) / 2 := by rw [table1BSLink_def]
+      rw [hz, hPt, hl1_eq]
+      nlinarith
+    rw [div_lt_iff₀ hden_pos, hnum_eq]
+    have hN : (table1BSLink.N : ℝ) = 275 := by rw [table1BSLink_def]; norm_num
+    rw [hN]
+    nlinarith
+  have hw4_lt : tsRateThresh table1BSLink (1 / 2) 1 < 40 := by
+    rw [tsRateThresh_def]
+    refine (Real.sqrt_lt' (by norm_num)).mpr ?_
+    have hsnr : table1BSLink.snr = 5 * (10 : ℝ) ^ (9 : ℕ) := by
+      rw [ZeRISLink.snr_def, table1BSLink_def]; norm_num
+    have hgain : (5 : ℝ) / 2 < table1BSLink.gain := by
+      rw [ZeRISLink.gain_def, show table1BSLink.Gr = 1 by rw [table1BSLink_def], mul_one]
+      exact hGt_gt
+    have hpl : (10 : ℝ) ^ (-6 : ℤ) / 4_480_000 < table1BSLink.pathLoss := by
+      rw [ZeRISLink.pathLoss_def, hl1_eq]
+      have h10 : (10 : ℝ) ^ (-3 : ℤ) * (10 : ℝ) ^ (-3 : ℤ) = (10 : ℝ) ^ (-6 : ℤ) := by norm_num
+      nlinarith [show (0 : ℝ) < (10 : ℝ) ^ (-3 : ℤ) by positivity]
+    have hden_pos : 0 < table1BSLink.snr * table1BSLink.gain * table1BSLink.pathLoss := by
+      have h1 := admissibleLink_table1BSLink.snr_pos
+      have h2 := admissibleLink_table1BSLink.gain_pos
+      have h3 := admissibleLink_table1BSLink.pathLoss_pos
+      positivity
+    have hden_gt : (1 : ℝ) / 400 <
+        table1BSLink.snr * table1BSLink.gain * table1BSLink.pathLoss := by
+      have hpl_pos : 0 < table1BSLink.pathLoss := admissibleLink_table1BSLink.pathLoss_pos
+      have h1 : 5 * (10 : ℝ) ^ (9 : ℕ) * ((5 : ℝ) / 2) *
+          ((10 : ℝ) ^ (-6 : ℤ) / 4_480_000) = (125 : ℝ) / 44_800 := by norm_num
+      have h2 : 5 * (10 : ℝ) ^ (9 : ℕ) * ((5 : ℝ) / 2) * ((10 : ℝ) ^ (-6 : ℤ) / 4_480_000) <
+          table1BSLink.snr * table1BSLink.gain * table1BSLink.pathLoss := by
+        rw [hsnr]
+        have h_1 : 5 * (10 : ℝ) ^ (9 : ℕ) * ((5 : ℝ) / 2) <
+            5 * (10 : ℝ) ^ (9 : ℕ) * table1BSLink.gain := by nlinarith
+        have h_2 : 5 * (10 : ℝ) ^ (9 : ℕ) * ((5 : ℝ) / 2) *
+            ((10 : ℝ) ^ (-6 : ℤ) / 4_480_000) <
+            5 * (10 : ℝ) ^ (9 : ℕ) * table1BSLink.gain *
+            ((10 : ℝ) ^ (-6 : ℤ) / 4_480_000) := by nlinarith
+        have h_3 : 5 * (10 : ℝ) ^ (9 : ℕ) * table1BSLink.gain *
+            ((10 : ℝ) ^ (-6 : ℤ) / 4_480_000) <
+            5 * (10 : ℝ) ^ (9 : ℕ) * table1BSLink.gain * table1BSLink.pathLoss := by
+          refine mul_lt_mul_of_pos_left hpl ?_
+          have hg := admissibleLink_table1BSLink.gain_pos
+          positivity
+        exact h_2.trans h_3
+      linarith
+    have htop : (2 : ℝ) ^ ((1 : ℝ) / (1 - 1 / 2)) - 1 = 3 := by norm_num
+    rw [htop, div_lt_iff₀ hden_pos]
+    nlinarith
+  have hw3_swap_gt : (40 : ℝ) < tsHarvestThresh table1BSLink.swapPlacement (1 / 2) := by
+    rw [tsHarvestThresh_def, ZeRISLink.swapPlacement_def]
+    refine Real.lt_sqrt_of_sq_lt ?_
+    have hden_pos : 0 < (1 / 2 : ℝ) * table1BSLink.zeta * table1BSLink.Pt *
+        table1BSLink.Gt * table1BSLink.l2 := by
+      have hz := admissibleLink_table1BSLink.zeta_pos
+      have hPt := admissibleLink_table1BSLink.Pt_pos
+      have hGt := admissibleLink_table1BSLink.Gt_pos
+      have hl2 := admissibleLink_table1BSLink.l2_pos
+      positivity
+    have hden_lt : (1 / 2 : ℝ) * table1BSLink.zeta * table1BSLink.Pt *
+        table1BSLink.Gt * table1BSLink.l2 < (1 : ℝ) / 10_000_000 := by
+      have hz : table1BSLink.zeta = (65 : ℝ) / 100 := by rw [table1BSLink_def]
+      have hPt : table1BSLink.Pt = (1 : ℝ) / 2 := by rw [table1BSLink_def]
+      have hl2_pos : 0 < table1BSLink.l2 := admissibleLink_table1BSLink.l2_pos
+      have hGt_pos : 0 < table1BSLink.Gt := admissibleLink_table1BSLink.Gt_pos
+      have h_a : (1 / 2 : ℝ) * table1BSLink.zeta * table1BSLink.Pt * table1BSLink.Gt *
+          table1BSLink.l2 < (1 / 2 : ℝ) * ((65 : ℝ) / 100) * (1 / 2) * 4 *
+          table1BSLink.l2 := by
+        rw [hz, hPt]
+        nlinarith
+      have h_b : (1 / 2 : ℝ) * ((65 : ℝ) / 100) * (1 / 2) * 4 * table1BSLink.l2 <
+          (1 / 2 : ℝ) * ((65 : ℝ) / 100) * (1 / 2) * 4 * ((10 : ℝ) ^ (-3 : ℤ) / 9600) := by
+        nlinarith
+      linarith [show (1 / 2 : ℝ) * ((65 : ℝ) / 100) * (1 / 2) * 4 *
+          ((10 : ℝ) ^ (-3 : ℤ) / 9600) < (1 : ℝ) / 10_000_000 by norm_num]
+    rw [lt_div_iff₀ hden_pos, hnum_eq]
+    nlinarith
+  exact bsSide_ueSide_tsOutage_asymmetry admissibleLink_table1BSLink (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) h1 (hw4_lt.trans hw3_swap_gt)
 
 end Papers.arxiv_2305_07686

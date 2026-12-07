@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Burroni, Justin Domke, Daniel
-   Sheldon, "Sample Average Approximation for Black-Box VI", arXiv:2304.06803 (v1),
-   https://arxiv.org/abs/2304.06803v1. Original paper copyright (c) 2023 the author(s), licensed
+   Sheldon, "Sample Average Approximation for Black-Box VI", arXiv:2304.06803 (v2),
+   https://arxiv.org/abs/2304.06803v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Probability.Moments.Variance
 # ELBO Identities, Strong Wolfe Ascent, and Mak–Morton–Wood SAA Bounds
 
 Formalizes the stochastic optimization and variational inference results from Sections 2–3 of
-*Sample Average Approximation for Black-Box VI* (`arXiv:2304.06803v1`):
+*Sample Average Approximation for Black-Box VI* (`arXiv:2304.06803v2`):
 
 1. **ELBO–KL identity and reparameterization**: exact bridge between `elbo` and Mathlib's
    `InformationTheory.klDiv` against the exact posterior, Gibbs upper bound `elbo ≤ log Z_x` with

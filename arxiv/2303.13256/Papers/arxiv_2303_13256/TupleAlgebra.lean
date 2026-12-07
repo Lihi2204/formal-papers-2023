@@ -290,6 +290,7 @@ def sizeFunction {σ : SimpleType B} (t : TypeInterp key σ) : SizeCarrier key �
 
 /-- Remark 1 (`main.tex:1202–1207`): for any base sort `ι`, `C_ι = ℕ × unit` is order-isomorphic
 to `ℕ` under both `>` and `≥`. -/
+@[expose]
 def baseCostEquivNat (ι : B) : CostCarrier key (.base ι) ≃ ℕ where
   toFun c := c.cost
   invFun n := ⟨n, PUnit.unit⟩
@@ -297,6 +298,16 @@ def baseCostEquivNat (ι : B) : CostCarrier key (.base ι) ≃ ℕ where
     rcases c with ⟨n, ⟨⟩⟩
     rfl
   right_inv _ := rfl
+
+@[simp]
+theorem baseCostEquivNat_apply (ι : B) (c : CostCarrier key (.base ι)) :
+    baseCostEquivNat key ι c = c.cost :=
+  rfl
+
+@[simp]
+theorem baseCostEquivNat_symm_apply (ι : B) (n : ℕ) :
+    (baseCostEquivNat key ι).symm n = ⟨n, PUnit.unit⟩ :=
+  rfl
 
 @[simp]
 theorem baseCostEquivNat_gt_iff (ι : B) (c₁ c₂ : CostCarrier key (.base ι)) :
@@ -598,17 +609,35 @@ theorem interp_type_sound (J : CostSizeTupleAlgebra.{u, v, z} sig) (α : Valuati
 
 /-- Definition 8 (`def:subst-lift`, `main.tex:1343–1346`): a substitution `γ` is zero-cost under
 valuation `α` if `⟦γ(x)⟧_α^J` is a zero-cost tuple for every variable `x`. -/
+@[expose]
 def Subst.IsZeroCost (J : CostSizeTupleAlgebra.{u, v, z} sig) (α : Valuation J V)
     (γ : Subst sig V) : Prop :=
   ∀ {ι : B} (x : V ι), IsZeroCostTuple J.key (interp J α (γ.toFun x))
 
+theorem Subst.isZeroCost_iff {J : CostSizeTupleAlgebra.{u, v, z} sig} {α : Valuation J V}
+    {γ : Subst sig V} :
+    γ.IsZeroCost J α ↔
+      ∀ {ι : B} (x : V ι), IsZeroCostTuple J.key (interp J α (γ.toFun x)) :=
+  Iff.rfl
+
+theorem Subst.id_isZeroCost (J : CostSizeTupleAlgebra.{u, v, z} sig) (α : Valuation J V) :
+    (Subst.id (sig := sig) (V := V)).IsZeroCost J α :=
+  fun x ↦ α.zero_cost x
+
 /-- Definition 8 (`def:subst-lift`, `main.tex:1346–1348`): lifted valuation `α^γ = ⟦γ(·)⟧_α^J`
 associated with a zero-cost substitution `γ`. -/
+@[expose]
 def Valuation.substLift {J : CostSizeTupleAlgebra.{u, v, z} sig} (α : Valuation J V)
     (γ : Subst sig V) (hγ : γ.IsZeroCost J α) :
     Valuation J V where
   toFun x := interp J α (γ.toFun x)
   zero_cost x := hγ x
+
+@[simp]
+theorem Valuation.substLift_toFun {J : CostSizeTupleAlgebra.{u, v, z} sig} (α : Valuation J V)
+    (γ : Subst sig V) (hγ : γ.IsZeroCost J α) {ι : B} (x : V ι) :
+    (α.substLift γ hγ).toFun x = interp J α (γ.toFun x) :=
+  rfl
 
 /-- Lemma 5 (`lemma:sbst:lemma`, `main.tex:1349–1351`): if `γ` is a zero-cost substitution under
 valuation `α`, then `⟦sγ⟧_α^J = ⟦s⟧_{α^γ}^J` for every term `s`. -/
@@ -766,10 +795,28 @@ def IsConstructorTRS (R : TRS sig V) : Prop :=
 
 /-- Reset the numeric cost of a base-sort tuple `⟨(n, U), s⟩` to `0`, leaving arrow-type tuples
 unchanged. -/
+@[expose]
 def zeroBaseCost (key : InterpKey.{u, z} B) :
     ∀ {σ : SimpleType B}, TypeInterp key σ → TypeInterp key σ
   | .base _, ⟨⟨_, u⟩, sz⟩ => ⟨⟨0, u⟩, sz⟩
   | .arrow _ _, v => v
+
+theorem zeroBaseCost_base (key : InterpKey.{u, z} B) {ι : B} (n : ℕ) (u : PUnit)
+    (sz : SizeCarrier key (.base ι)) :
+    zeroBaseCost key (⟨⟨n, u⟩, sz⟩ : TypeInterp key (.base ι)) = ⟨⟨0, u⟩, sz⟩ :=
+  rfl
+
+@[simp]
+theorem zeroBaseCost_mkBaseTuple (key : InterpKey.{u, z} B) {ι : B} (m : ℕ)
+    (xs : key.carrier ι) :
+    zeroBaseCost key (mkBaseTuple key m xs) = mkBaseTuple key 0 xs :=
+  rfl
+
+@[simp]
+theorem zeroBaseCost_arrow (key : InterpKey.{u, z} B) {ι : B} {τ : SimpleType B}
+    (v : TypeInterp key (.arrow ι τ)) :
+    zeroBaseCost key v = v :=
+  rfl
 
 /-- `zeroBaseCost` preserves `.size` and `.cost.size` and satisfies `v ≽ zeroBaseCost v`. -/
 theorem tupleGe_zeroBaseCost (key : InterpKey.{u, z} B) {σ : SimpleType B}
@@ -821,6 +868,7 @@ private theorem isZeroCostTuple_zeroBaseCost_base (key : InterpKey.{u, z} B) {ι
 /-- Normal-form-aware term interpretation `interpNF R J α s`: resets the numeric cost of any
 base-sort `R`-normal-form subterm to `0` while preserving all size and functional-cost
 components. -/
+@[expose]
 noncomputable def interpNF (R : TRS sig V) (J : CostSizeTupleAlgebra.{u, v, z} sig)
     (α : Valuation J V) :
     ∀ {σ : SimpleType B}, Term sig V σ → TypeInterp J.key σ
@@ -834,6 +882,46 @@ noncomputable def interpNF (R : TRS sig V) (J : CostSizeTupleAlgebra.{u, v, z} s
       classical
       let raw := semApp J.key (interpNF R J α s) (interpNF R J α t)
       exact if IsNormalForm R (.app s t) then zeroBaseCost J.key raw else raw
+
+@[simp]
+theorem interpNF_var (R : TRS sig V) (J : CostSizeTupleAlgebra.{u, v, z} sig)
+    (α : Valuation J V) {ι : B} (x : V ι) :
+    interpNF R J α (.var x) = α.toFun x :=
+  rfl
+
+@[simp]
+theorem interpNF_sym_of_isNormalForm {R : TRS sig V} {J : CostSizeTupleAlgebra.{u, v, z} sig}
+    (α : Valuation J V) {f : F} (hf : IsNormalForm R (.sym f)) :
+    interpNF R J α (.sym f) = zeroBaseCost J.key (J.symInterp f) := by
+  dsimp [interpNF]
+  simp [hf]
+
+@[simp]
+theorem interpNF_sym_of_not_isNormalForm {R : TRS sig V} {J : CostSizeTupleAlgebra.{u, v, z} sig}
+    (α : Valuation J V) {f : F} (hf : ¬ IsNormalForm R (.sym f)) :
+    interpNF R J α (.sym f) = J.symInterp f := by
+  dsimp [interpNF]
+  simp [hf]
+
+@[simp]
+theorem interpNF_app_of_isNormalForm {R : TRS sig V} {J : CostSizeTupleAlgebra.{u, v, z} sig}
+    (α : Valuation J V) {ι : B} {τ : SimpleType B}
+    {s : Term sig V (.arrow ι τ)} {t : Term sig V (.base ι)}
+    (hst : IsNormalForm R (.app s t)) :
+    interpNF R J α (.app s t) =
+      zeroBaseCost J.key (semApp J.key (interpNF R J α s) (interpNF R J α t)) := by
+  dsimp [interpNF]
+  simp [hst]
+
+@[simp]
+theorem interpNF_app_of_not_isNormalForm {R : TRS sig V} {J : CostSizeTupleAlgebra.{u, v, z} sig}
+    (α : Valuation J V) {ι : B} {τ : SimpleType B}
+    {s : Term sig V (.arrow ι τ)} {t : Term sig V (.base ι)}
+    (hst : ¬ IsNormalForm R (.app s t)) :
+    interpNF R J α (.app s t) =
+      semApp J.key (interpNF R J α s) (interpNF R J α t) := by
+  dsimp [interpNF]
+  simp [hst]
 
 private theorem interpNF_eq_zeroBaseCost_of_isNormalForm {R : TRS sig V}
     {J : CostSizeTupleAlgebra.{u, v, z} sig} (α : Valuation J V)

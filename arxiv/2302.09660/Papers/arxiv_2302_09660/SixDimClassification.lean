@@ -16,14 +16,14 @@ public import Papers.arxiv_2302_09660.LowDimClassification
 /-!
 # Positive Six-Dimensional Examples: $\mathfrak{n}_1(2, 2)$ and $\mathfrak{so}(3, 1)$
 
-This module completes the Section 3 low-dimensional classification (`main.tex:564-580`, Table 4
-`main.tex:866-881`) of Ait Brik and Boucetta (`arXiv:2302.09660v1`) for the two 6-dimensional
+This module completes the Section 3 low-dimensional classification (`main.tex:590-605`, Table 4
+`main.tex:892-907`) of Ait Brik and Boucetta (`arXiv:2302.09660v1`) for the two 6-dimensional
 indecomposable quadratic Lie algebras depicted as admitting $k$-symplectic structures in the paper:
 
 * **$\mathfrak{n}_1(2, 2)$ (`LieAlgN1`, 2-step nilpotent double extension)**:
   - Carries the explicit 1-symplectic structure `n1OneSymplecticStructure` on its center
-    $Z(\mathfrak{n}_1(2, 2))$ (`main.tex:567-568`) and the explicit 2-symplectic structure
-    `n1TwoSymplecticStructure` on $\mathrm{span}\{e_1, e_2, e_4, e_3 + e_6\}$ (`main.tex:564-566`).
+    $Z(\mathfrak{n}_1(2, 2))$ (`main.tex:593-594`) and the explicit 2-symplectic structure
+    `n1TwoSymplecticStructure` on $\mathrm{span}\{e_1, e_2, e_4, e_3 + e_6\}$ (`main.tex:590-592`).
   - Admits no 5-symplectic structure (`isEmpty_fiveSymplecticStructure_n1`), yielding the sharp
     characterization `nonempty_kSymplecticStructure_n1_iff` ($k \in \{1, 2\}$).
 * **$\mathfrak{so}(3, 1)$ (`SO31LieAlgebra`, Lorentz Lie algebra)**:
@@ -33,12 +33,12 @@ indecomposable quadratic Lie algebras depicted as admitting $k$-symplectic struc
   - Possesses no 5-dimensional real Lie subalgebra (`not_finrank_eq_five_lieSubalgebra_so31`), hence
     admits no 5-symplectic structure (`isEmpty_fiveSymplecticStructure_so31`), and admits no
     1-symplectic structure (`isEmpty_oneSymplecticStructure_so31`).
-  - Carries the explicit 2-symplectic structure `so31TwoSymplecticStructure` (`main.tex:575-578`),
+  - Carries the explicit 2-symplectic structure `so31TwoSymplecticStructure` (`main.tex:601-604`),
     yielding the sharp characterization `nonempty_kSymplecticStructure_so31_iff` ($k = 2$).
 
 ## Source correspondence
 
-* Section 3 (`main.tex:564-580`) and Table 4 (`main.tex:866-881`).
+* Section 3 (`main.tex:590-605`) and Table 4 (`main.tex:892-907`).
 
 ## Formalization Notes
 
@@ -52,6 +52,9 @@ noncomputable section
 namespace Papers.arxiv_2302_09660
 
 open LieAlgebra Matrix Module
+open scoped Papers.arxiv_2302_09660
+
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-! ### Dimension 6: 2-step nilpotent $\mathfrak{n}_1(2, 2)$ -/
 
@@ -62,7 +65,7 @@ def n1SkewDeriv : skewDerivations (AbelianLieSpace.matrixForm nNeutralMatrixM) :
       simp [nNeutralMatrixM_def, Matrix.mulVec, dotProduct, Fin.sum_univ_four]; ring
 
 /-- Indecomposable 6-dimensional 2-step nilpotent quadratic Lie algebra `𝔫₁(2, 2)`
-(`main.tex:564-568, 881`). -/
+(`main.tex:590-594, 907`). -/
 abbrev LieAlgN1 : Type :=
   DoubleExt (AbelianLieSpace.matrixForm nNeutralMatrixM) n1SkewDeriv
 
@@ -78,55 +81,61 @@ instance instIsNilpotentLieAlgN1 : LieRing.IsNilpotent LieAlgN1 := by
 def n1DualBasis (i : Fin 6) : Module.Dual ℝ LieAlgN1 where
   toFun x :=
     match i with
-    | 0 => x.coordE
+    | 0 => DoubleExt.coordE x
     | 1 => x.mid.vec 0
     | 2 => x.mid.vec 1
     | 3 => x.mid.vec 2
     | 4 => x.mid.vec 3
-    | 5 => x.coordBar
-  map_add' x y := by fin_cases i <;> rfl
-  map_smul' c x := by fin_cases i <;> rfl
+    | 5 => DoubleExt.coordBar x
+  map_add' x y := by fin_cases i <;> simp
+  map_smul' c x := by fin_cases i <;> simp
 
 private lemma lieAlgN1_bracket_coords (x y : LieAlgN1) :
-    (⁅x, y⁆).coordE = x.mid.vec 1 * y.mid.vec 3 - x.mid.vec 3 * y.mid.vec 1 ∧
-      (⁅x, y⁆).mid.vec 0 = x.coordBar * y.mid.vec 1 - y.coordBar * x.mid.vec 1 ∧
+    DoubleExt.coordE ⁅x, y⁆ = x.mid.vec 1 * y.mid.vec 3 - x.mid.vec 3 * y.mid.vec 1 ∧
+      (⁅x, y⁆).mid.vec 0 = DoubleExt.coordBar x * y.mid.vec 1 -
+        DoubleExt.coordBar y * x.mid.vec 1 ∧
       (⁅x, y⁆).mid.vec 1 = 0 ∧
-      (⁅x, y⁆).mid.vec 2 = x.coordBar * y.mid.vec 3 - y.coordBar * x.mid.vec 3 ∧
+      (⁅x, y⁆).mid.vec 2 = DoubleExt.coordBar x * y.mid.vec 3 -
+        DoubleExt.coordBar y * x.mid.vec 3 ∧
       (⁅x, y⁆).mid.vec 3 = 0 ∧
-      (⁅x, y⁆).coordBar = 0 := by
+      DoubleExt.coordBar ⁅x, y⁆ = 0 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, DoubleExt.coordBar_lie x y⟩
-  · simp [DoubleExt.coordE_lie, n1SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec,
-      nNeutralMatrixM_def,
+  · rw [DoubleExt.coordE_lie]
+    simp [n1SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, nNeutralMatrixM_def,
       Matrix.mulVec, dotProduct, Fin.sum_univ_four]
     ring
-  · simp [n1SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, dotProduct,
-      Fin.sum_univ_four, trivial_lie_zero]
-  · simp [n1SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, dotProduct,
-      Fin.sum_univ_four, trivial_lie_zero]
-  · simp [n1SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, dotProduct,
-      Fin.sum_univ_four, trivial_lie_zero]
-  · simp [n1SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, dotProduct,
-      Fin.sum_univ_four, trivial_lie_zero]
+  · rw [DoubleExt.mid_lie]
+    simp [n1SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, dotProduct, Fin.sum_univ_four,
+      trivial_lie_zero]
+  · rw [DoubleExt.mid_lie]
+    simp [n1SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, dotProduct, Fin.sum_univ_four,
+      trivial_lie_zero]
+  · rw [DoubleExt.mid_lie]
+    simp [n1SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, dotProduct, Fin.sum_univ_four,
+      trivial_lie_zero]
+  · rw [DoubleExt.mid_lie]
+    simp [n1SkewDeriv, AbelianLieSpace.coe_matrixSkewDeriv_vec, dotProduct, Fin.sum_univ_four,
+      trivial_lie_zero]
 
-/-- Explicit 1-symplectic structure `(Z(𝔫₁(2, 2)), θ)` on `𝔫₁(2, 2)` (`main.tex:567-568`) with
+/-- Explicit 1-symplectic structure `(Z(𝔫₁(2, 2)), θ)` on `𝔫₁(2, 2)` (`main.tex:593-594`) with
 `θ = e₁* ∧ e₃* - e₁* ∧ e₆* + e₂* ∧ e₅* + e₂* ∧ e₆* + e₄* ∧ e₅*`. -/
 def n1OneSymplecticStructure : KSymplecticStructure 1 LieAlgN1 := by
   let ω := n1DualBasis
   let θ := wedgeDual (ω 0) (ω 2) - wedgeDual (ω 0) (ω 5) + wedgeDual (ω 1) (ω 4) +
     wedgeDual (ω 1) (ω 5) + wedgeDual (ω 3) (ω 4)
   have hZ_iff : ∀ x : LieAlgN1, x ∈ LieAlgebra.center ℝ LieAlgN1 ↔
-      x.mid.vec 1 = 0 ∧ x.mid.vec 3 = 0 ∧ x.coordBar = 0 := by
+      x.mid.vec 1 = 0 ∧ x.mid.vec 3 = 0 ∧ DoubleExt.coordBar x = 0 := by
     intro x
     rw [LieModule.mem_maxTrivSubmodule]
     constructor
     · intro hx
-      have h1 := (lieAlgN1_bracket_coords ⟨0, ⟨![0, 0, 0, 1]⟩, 0⟩ x).1
-      have h2 := (lieAlgN1_bracket_coords ⟨0, ⟨![0, 1, 0, 0]⟩, 0⟩ x).1
-      have h3 := (lieAlgN1_bracket_coords ⟨0, ⟨![0, 1, 0, 0]⟩, 0⟩ x).2.1
-      rw [hx ⟨0, ⟨![0, 0, 0, 1]⟩, 0⟩] at h1
-      rw [hx ⟨0, ⟨![0, 1, 0, 0]⟩, 0⟩] at h2 h3
+      have h1 := (lieAlgN1_bracket_coords (DoubleExt.ofMid ⟨![0, 0, 0, 1]⟩) x).1
+      have h2 := (lieAlgN1_bracket_coords (DoubleExt.ofMid ⟨![0, 1, 0, 0]⟩) x).1
+      have h3 := (lieAlgN1_bracket_coords (DoubleExt.ofMid ⟨![0, 1, 0, 0]⟩) x).2.1
+      rw [hx (DoubleExt.ofMid ⟨![0, 0, 0, 1]⟩)] at h1
+      rw [hx (DoubleExt.ofMid ⟨![0, 1, 0, 0]⟩)] at h2 h3
       exact ⟨by simpa using h1, (by simpa using h2 : 0 = x.mid.vec 3).symm,
-        by simp at h3; linarith⟩
+        by linarith [show (0 : ℝ) = -x.coordBar by simpa using h3]⟩
     · rintro ⟨hx1, hx3, hxBar⟩ y
       obtain ⟨hE, hm0, hm1, hm2, hm3, hb⟩ := lieAlgN1_bracket_coords y x
       refine DoubleExt.ext (by simp [hE, hx1, hx3]) ?_ hb
@@ -137,17 +146,17 @@ def n1OneSymplecticStructure : KSymplecticStructure 1 LieAlgN1 := by
       · simpa [hx3, hxBar] using hm2
       · exact hm3
   let eZ : (Fin 3 → ℝ) ≃ₗ[ℝ] LieAlgebra.center ℝ LieAlgN1 :=
-    { toFun c := ⟨⟨c 0, ⟨![c 1, 0, c 2, 0]⟩, 0⟩, (hZ_iff _).mpr ⟨rfl, rfl, rfl⟩⟩
-      map_add' a b := Subtype.ext (DoubleExt.ext rfl
+    { toFun c := ⟨DoubleExt.mk (c 0) ⟨![c 1, 0, c 2, 0]⟩ 0, (hZ_iff _).mpr ⟨rfl, rfl, rfl⟩⟩
+      map_add' a b := Subtype.ext (DoubleExt.ext (by simp)
         (AbelianLieSpace.ext (funext fun j ↦ by fin_cases j <;> simp)) (by simp))
-      map_smul' r a := Subtype.ext (DoubleExt.ext rfl
+      map_smul' r a := Subtype.ext (DoubleExt.ext (by simp)
         (AbelianLieSpace.ext (funext fun j ↦ by fin_cases j <;> simp)) (by simp))
-      invFun z := ![z.1.coordE, z.1.mid.vec 0, z.1.mid.vec 2]
-      left_inv c := by ext j; fin_cases j <;> rfl
+      invFun z := ![DoubleExt.coordE z.1, z.1.mid.vec 0, z.1.mid.vec 2]
+      left_inv c := by ext j; fin_cases j <;> simp
       right_inv z := by
         obtain ⟨hz1, hz3, hzBar⟩ := (hZ_iff z.1).mp z.2
         apply Subtype.ext
-        refine DoubleExt.ext rfl ?_ hzBar.symm
+        refine DoubleExt.ext (by simp) ?_ (by simp [hzBar])
         ext j; fin_cases j <;> simp [hz1, hz3] }
   refine
     { rankFactor := 3
@@ -163,7 +172,7 @@ def n1OneSymplecticStructure : KSymplecticStructure 1 LieAlgN1 := by
         fin_cases i
         refine
           { isAlt u := by simp [θ]
-            cocycle_cyclic u v w := by
+            cocycle_cyclic := LinearMap.BilinForm.isLieTwoCocycle_iff.mpr fun u v w ↦ by
               obtain ⟨uE, um0, um1, um2, um3, ub⟩ := lieAlgN1_bracket_coords u v
               obtain ⟨vE, vm0, vm1, vm2, vm3, vb⟩ := lieAlgN1_bracket_coords v w
               obtain ⟨wE, wm0, wm1, wm2, wm3, wb⟩ := lieAlgN1_bracket_coords w u
@@ -177,12 +186,12 @@ def n1OneSymplecticStructure : KSymplecticStructure 1 LieAlgN1 := by
         intro x hx
         rw [Submodule.mem_iInf] at hx
         have h0 := LinearMap.mem_ker.mp (hx 0)
-        have t0 := LinearMap.congr_fun h0 ⟨1, 0, 0⟩
-        have t1 := LinearMap.congr_fun h0 ⟨0, ⟨![1, 0, 0, 0]⟩, 0⟩
-        have t2 := LinearMap.congr_fun h0 ⟨0, ⟨![0, 1, 0, 0]⟩, 0⟩
-        have t3 := LinearMap.congr_fun h0 ⟨0, ⟨![0, 0, 1, 0]⟩, 0⟩
-        have t4 := LinearMap.congr_fun h0 ⟨0, ⟨![0, 0, 0, 1]⟩, 0⟩
-        have t5 := LinearMap.congr_fun h0 ⟨0, 0, 1⟩
+        have t0 := LinearMap.congr_fun h0 DoubleExt.eVec
+        have t1 := LinearMap.congr_fun h0 (DoubleExt.ofMid ⟨![1, 0, 0, 0]⟩)
+        have t2 := LinearMap.congr_fun h0 (DoubleExt.ofMid ⟨![0, 1, 0, 0]⟩)
+        have t3 := LinearMap.congr_fun h0 (DoubleExt.ofMid ⟨![0, 0, 1, 0]⟩)
+        have t4 := LinearMap.congr_fun h0 (DoubleExt.ofMid ⟨![0, 0, 0, 1]⟩)
+        have t5 := LinearMap.congr_fun h0 DoubleExt.barVec
         refine DoubleExt.ext
           (by simp [θ, ω, n1DualBasis] at t0 t1 t2 t3 t4 t5 ⊢; linarith) ?_
           (by simp [θ, ω, n1DualBasis] at t0 t1 t2 t3 t4 t5 ⊢; linarith)
@@ -196,7 +205,7 @@ def n1OneSymplecticStructure : KSymplecticStructure 1 LieAlgN1 := by
         simp [θ, ω, n1DualBasis, hu1, hu3, huBar, hv1, hv3, hvBar] }
 
 /-- Explicit 2-symplectic structure `(span{e₁, e₂, e₄, e₃ + e₆}, θ₁, θ₂)` on `𝔫₁(2, 2)`
-(`main.tex:564-566`). -/
+(`main.tex:590-592`). -/
 def n1TwoSymplecticStructure : KSymplecticStructure 2 LieAlgN1 := by
   let ω := n1DualBasis
   let θ₁ := wedgeDual (ω 0) (ω 2) - wedgeDual (ω 0) (ω 4) - wedgeDual (ω 0) (ω 5) +
@@ -205,7 +214,7 @@ def n1TwoSymplecticStructure : KSymplecticStructure 2 LieAlgN1 := by
     (2 : ℝ) • wedgeDual (ω 1) (ω 4) - wedgeDual (ω 2) (ω 3) + wedgeDual (ω 2) (ω 5) -
     wedgeDual (ω 3) (ω 5)
   let hLie : LieSubalgebra ℝ LieAlgN1 :=
-    { carrier := {x | x.mid.vec 3 = 0 ∧ x.mid.vec 1 = x.coordBar}
+    { carrier := {x | x.mid.vec 3 = 0 ∧ x.mid.vec 1 = DoubleExt.coordBar x}
       zero_mem' := ⟨rfl, rfl⟩
       add_mem' hx hy := ⟨by simp [hx.1, hy.1], by simp [hx.2, hy.2]⟩
       smul_mem' c _ hx := ⟨by simp [hx.1], by simp [hx.2]⟩
@@ -213,21 +222,21 @@ def n1TwoSymplecticStructure : KSymplecticStructure 2 LieAlgN1 := by
         obtain ⟨-, -, hm1, -, hm3, hb⟩ := lieAlgN1_bracket_coords u v
         exact ⟨hm3, hm1.trans hb.symm⟩ }
   let eH : (Fin 4 → ℝ) ≃ₗ[ℝ] hLie :=
-    { toFun c := ⟨⟨c 0, ⟨![c 1, c 3, c 2, 0]⟩, c 3⟩, ⟨rfl, rfl⟩⟩
-      map_add' a b := Subtype.ext (DoubleExt.ext rfl
-        (AbelianLieSpace.ext (funext fun j ↦ by fin_cases j <;> simp)) rfl)
-      map_smul' r a := Subtype.ext (DoubleExt.ext rfl
-        (AbelianLieSpace.ext (funext fun j ↦ by fin_cases j <;> simp)) rfl)
-      invFun z := ![z.1.coordE, z.1.mid.vec 0, z.1.mid.vec 2, z.1.coordBar]
-      left_inv c := by ext j; fin_cases j <;> rfl
+    { toFun c := ⟨DoubleExt.mk (c 0) ⟨![c 1, c 3, c 2, 0]⟩ (c 3), ⟨rfl, rfl⟩⟩
+      map_add' a b := Subtype.ext (DoubleExt.ext (by simp)
+        (AbelianLieSpace.ext (funext fun j ↦ by fin_cases j <;> simp)) (by simp))
+      map_smul' r a := Subtype.ext (DoubleExt.ext (by simp)
+        (AbelianLieSpace.ext (funext fun j ↦ by fin_cases j <;> simp)) (by simp))
+      invFun z := ![DoubleExt.coordE z.1, z.1.mid.vec 0, z.1.mid.vec 2, DoubleExt.coordBar z.1]
+      left_inv c := by ext j; fin_cases j <;> simp
       right_inv z := by
         apply Subtype.ext
-        refine DoubleExt.ext rfl ?_ rfl
+        refine DoubleExt.ext (by simp) ?_ (by simp)
         ext j
         fin_cases j
-        · rfl
+        · simp
         · exact z.2.2.symm
-        · rfl
+        · simp
         · exact z.2.1.symm }
   refine
     { rankFactor := 2
@@ -243,7 +252,7 @@ def n1TwoSymplecticStructure : KSymplecticStructure 2 LieAlgN1 := by
         fin_cases i
         · refine
             { isAlt u := by simp [θ₁]
-              cocycle_cyclic u v w := by
+              cocycle_cyclic := LinearMap.BilinForm.isLieTwoCocycle_iff.mpr fun u v w ↦ by
                 obtain ⟨uE, -, um1, um2, um3, ub⟩ := lieAlgN1_bracket_coords u v
                 obtain ⟨vE, -, vm1, vm2, vm3, vb⟩ := lieAlgN1_bracket_coords v w
                 obtain ⟨wE, -, wm1, wm2, wm3, wb⟩ := lieAlgN1_bracket_coords w u
@@ -254,7 +263,7 @@ def n1TwoSymplecticStructure : KSymplecticStructure 2 LieAlgN1 := by
                 ring }
         · refine
             { isAlt u := by simp [θ₂]
-              cocycle_cyclic u v w := by
+              cocycle_cyclic := LinearMap.BilinForm.isLieTwoCocycle_iff.mpr fun u v w ↦ by
                 obtain ⟨uE, um0, um1, um2, um3, ub⟩ := lieAlgN1_bracket_coords u v
                 obtain ⟨vE, vm0, vm1, vm2, vm3, vb⟩ := lieAlgN1_bracket_coords v w
                 obtain ⟨wE, wm0, wm1, wm2, wm3, wb⟩ := lieAlgN1_bracket_coords w u
@@ -270,14 +279,14 @@ def n1TwoSymplecticStructure : KSymplecticStructure 2 LieAlgN1 := by
         rw [Submodule.mem_iInf] at hx
         have h0 := LinearMap.mem_ker.mp (hx 0)
         have h1 := LinearMap.mem_ker.mp (hx 1)
-        have a0 := LinearMap.congr_fun h0 ⟨1, 0, 0⟩
-        have a2 := LinearMap.congr_fun h0 ⟨0, ⟨![0, 1, 0, 0]⟩, 0⟩
-        have a3 := LinearMap.congr_fun h0 ⟨0, ⟨![0, 0, 1, 0]⟩, 0⟩
-        have a4 := LinearMap.congr_fun h0 ⟨0, ⟨![0, 0, 0, 1]⟩, 0⟩
-        have a5 := LinearMap.congr_fun h0 ⟨0, 0, 1⟩
-        have b1 := LinearMap.congr_fun h1 ⟨0, ⟨![1, 0, 0, 0]⟩, 0⟩
-        have b2 := LinearMap.congr_fun h1 ⟨0, ⟨![0, 1, 0, 0]⟩, 0⟩
-        have b4 := LinearMap.congr_fun h1 ⟨0, ⟨![0, 0, 0, 1]⟩, 0⟩
+        have a0 := LinearMap.congr_fun h0 DoubleExt.eVec
+        have a2 := LinearMap.congr_fun h0 (DoubleExt.ofMid ⟨![0, 1, 0, 0]⟩)
+        have a3 := LinearMap.congr_fun h0 (DoubleExt.ofMid ⟨![0, 0, 1, 0]⟩)
+        have a4 := LinearMap.congr_fun h0 (DoubleExt.ofMid ⟨![0, 0, 0, 1]⟩)
+        have a5 := LinearMap.congr_fun h0 DoubleExt.barVec
+        have b1 := LinearMap.congr_fun h1 (DoubleExt.ofMid ⟨![1, 0, 0, 0]⟩)
+        have b2 := LinearMap.congr_fun h1 (DoubleExt.ofMid ⟨![0, 1, 0, 0]⟩)
+        have b4 := LinearMap.congr_fun h1 (DoubleExt.ofMid ⟨![0, 0, 0, 1]⟩)
         refine DoubleExt.ext
           (by simp [θ₁, θ₂, ω, n1DualBasis] at a0 a2 a3 a4 a5 b1 b2 b4 ⊢; linarith) ?_
           (by simp [θ₁, θ₂, ω, n1DualBasis] at a0 a2 a3 a4 a5 b1 b2 b4 ⊢; linarith)
@@ -296,7 +305,7 @@ def n1TwoSymplecticStructure : KSymplecticStructure 2 LieAlgN1 := by
             hu.1, hu.2, hv.1, hv.2]
           ring }
 
-/-- `𝔫₁(2, 2)` admits no 5-symplectic structure (`main.tex:564`). -/
+/-- `𝔫₁(2, 2)` admits no 5-symplectic structure (`main.tex:590`). -/
 theorem isEmpty_fiveSymplecticStructure_n1 :
     IsEmpty (KSymplecticStructure 5 LieAlgN1) := by
   refine ⟨fun S ↦ ?_⟩
@@ -305,9 +314,9 @@ theorem isEmpty_fiveSymplecticStructure_n1 :
   have hab : IsLieAbelian LieAlgN1 :=
     isLieAbelian_of_dim_sub_one_symplectic
       (DoubleExt.metric (AbelianLieSpace.matrixForm nNeutralMatrixM) n1SkewDeriv) hdim S
-  let x₁ : LieAlgN1 := ⟨0, ⟨![0, 1, 0, 0]⟩, 0⟩
-  let x₂ : LieAlgN1 := ⟨0, ⟨![0, 0, 0, 1]⟩, 0⟩
-  have h0 : (⁅x₁, x₂⁆).coordE = 0 := by rw [trivial_lie_zero]; rfl
+  let x₁ : LieAlgN1 := DoubleExt.ofMid ⟨![0, 1, 0, 0]⟩
+  let x₂ : LieAlgN1 := DoubleExt.ofMid ⟨![0, 0, 0, 1]⟩
+  have h0 : DoubleExt.coordE ⁅x₁, x₂⁆ = 0 := by rw [trivial_lie_zero]; simp
   have h1 := (lieAlgN1_bracket_coords x₁ x₂).1
   rw [h0] at h1
   simp [x₁, x₂] at h1
@@ -342,7 +351,7 @@ theorem nonempty_kSymplecticStructure_n1_iff (k : ℕ) :
 /-! ### Dimension 6: Lorentz Lie algebra $\mathfrak{so}(3, 1)$ -/
 
 /-- Carrier of the 6-dimensional Lorentz Lie algebra `𝔰𝔬(3, 1)` in the Table 4 basis
-`(e₁, …, e₆)` (`main.tex:866-871`). -/
+`(e₁, …, e₆)` (`main.tex:892-897`). -/
 @[ext]
 structure SO31LieAlgebra where
   /-- Coordinate vector in `Fin 6 → ℝ`. -/
@@ -400,7 +409,7 @@ instance : FiniteDimensional ℝ SO31LieAlgebra :=
 lemma finrank_eq : Module.finrank ℝ SO31LieAlgebra = 6 := by
   rw [equivFun.finrank_eq, Module.finrank_fin_fun]
 
-/-- Lie bracket of `𝔰𝔬(3, 1)` matching Table 4 (`main.tex:866-871`). -/
+/-- Lie bracket of `𝔰𝔬(3, 1)` matching Table 4 (`main.tex:892-897`). -/
 instance : Bracket SO31LieAlgebra SO31LieAlgebra where
   bracket u v :=
     ⟨![u.vec 1 * v.vec 2 - u.vec 2 * v.vec 1 - u.vec 3 * v.vec 4 + u.vec 4 * v.vec 3,
@@ -429,7 +438,7 @@ instance : LieRing SO31LieAlgebra where
 instance : LieAlgebra ℝ SO31LieAlgebra where
   lie_smul c x y := by ext i; fin_cases i <;> simp <;> ring
 
-/-- Invariant signature-(3,3) metric `diag(1, 1, 1, -1, -1, -1)` on `𝔰𝔬(3, 1)` (`main.tex:867-869`).
+/-- Invariant signature-(3,3) metric `diag(1, 1, 1, -1, -1, -1)` on `𝔰𝔬(3, 1)` (`main.tex:893-895`).
 -/
 def metric : LinearMap.BilinForm ℝ SO31LieAlgebra where
   toFun u :=
@@ -586,7 +595,7 @@ def dualBasis (i : Fin 6) : Module.Dual ℝ SO31LieAlgebra where
 
 end SO31LieAlgebra
 
-/-- `𝔰𝔬(3, 1)` possesses no 5-dimensional real Lie subalgebra (`main.tex:578`). -/
+/-- `𝔰𝔬(3, 1)` possesses no 5-dimensional real Lie subalgebra (`main.tex:604`). -/
 theorem not_finrank_eq_five_lieSubalgebra_so31 (H : LieSubalgebra ℝ SO31LieAlgebra) :
     Module.finrank ℝ H ≠ 5 := by
   intro hdim5
@@ -733,7 +742,7 @@ theorem not_finrank_eq_five_lieSubalgebra_so31 (H : LieSubalgebra ℝ SO31LieAlg
     omega
 
 /-- Explicit 2-symplectic structure `(span{e₃, e₄, e₁ + e₅, e₂ + e₆}, θ₁, θ₂)` on `𝔰𝔬(3, 1)`
-(`main.tex:575-578`). -/
+(`main.tex:601-604`). -/
 def so31TwoSymplecticStructure : KSymplecticStructure 2 SO31LieAlgebra := by
   let ω := SO31LieAlgebra.dualBasis
   let θ₁ := -wedgeDual (ω 0) (ω 1) - wedgeDual (ω 0) (ω 3) + wedgeDual (ω 1) (ω 2) +
@@ -820,7 +829,7 @@ def so31TwoSymplecticStructure : KSymplecticStructure 2 SO31LieAlgebra := by
             hu.1, hu.2, hv.1, hv.2]
           ring }
 
-/-- `𝔰𝔬(3, 1)` admits no 1-symplectic structure (`main.tex:574`). -/
+/-- `𝔰𝔬(3, 1)` admits no 1-symplectic structure (`main.tex:600`). -/
 theorem isEmpty_oneSymplecticStructure_so31 :
     IsEmpty (KSymplecticStructure 1 SO31LieAlgebra) := by
   refine ⟨fun S ↦ ?_⟩
@@ -838,7 +847,7 @@ theorem isEmpty_oneSymplecticStructure_so31 :
   rw [LieSubmodule.bot_toSubmodule, Submodule.mem_bot] at he0_mem
   exact SO31LieAlgebra.stdBasis.ne_zero 0 he0_mem
 
-/-- `𝔰𝔬(3, 1)` admits no 5-symplectic structure (`main.tex:578`). -/
+/-- `𝔰𝔬(3, 1)` admits no 5-symplectic structure (`main.tex:604`). -/
 theorem isEmpty_fiveSymplecticStructure_so31 :
     IsEmpty (KSymplecticStructure 5 SO31LieAlgebra) := by
   refine ⟨fun S ↦ ?_⟩

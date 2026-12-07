@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Burroni, Justin Domke, Daniel
-   Sheldon, "Sample Average Approximation for Black-Box VI", arXiv:2304.06803 (v1),
-   https://arxiv.org/abs/2304.06803v1. Original paper copyright (c) 2023 the author(s), licensed
+   Sheldon, "Sample Average Approximation for Black-Box VI", arXiv:2304.06803 (v2),
+   https://arxiv.org/abs/2304.06803v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import TauCeti.Probability.Distributions.Gaussian.Density
 # Definitions for Sample Average Approximation in Black-Box Variational Inference
 
 Core definitions and definitional API lemmas for *Sample Average Approximation for Black-Box VI*
-(`arXiv:2304.06803v1`), built directly on canonical `Mathlib`, `TauCeti`, and `PaperLib`
+(`arXiv:2304.06803v2`), built directly on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers (`ProbabilityTheory.multivariateGaussian`,
 `TauCeti.Probability.multivariateGaussianPDFReal`, `TauCeti.PosDiagLowerTriangular`,
 `TauCeti.choleskyReconstruction`, and `ProbabilityTheory.saaIndexedObjective`).

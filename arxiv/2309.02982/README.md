@@ -1,5 +1,7 @@
 # Deformations and Simultaneous Resolution of Determinantal Surfaces
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Brian Makonzi, *"Deformations and Simultaneous Resolution of Determinantal
 Surfaces"* (`arXiv:2309.02982v2`, Q. J. Math. 2025, DOI `10.1093/qmath/haaf044`).
 

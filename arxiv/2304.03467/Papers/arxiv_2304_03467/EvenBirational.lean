@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Higher-order
    generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlev\'e equations",
-   arXiv:2304.03467 (v1), https://arxiv.org/abs/2304.03467v1. Original paper copyright (c) 2023
+   arXiv:2304.03467 (v5), https://arxiv.org/abs/2304.03467v5. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 This module constructs the multivariate rational function field
 $K(a_0, \dots, a_{2N-1}, b, f_1, \dots, f_{2N})$ and the birational $K$-automorphisms
 $s_1, \dots, s_{2N-1}, w_1, r, \pi$ underlying the extended affine Weyl group representations
-in Sections 3.1 and 3.2 of Nakazono (`arXiv:2304.03467v1`), together with their explicit
+in Sections 3.1 and 3.2 of Nakazono (`arXiv:2304.03467v5`), together with their explicit
 actions on coordinates, $q = \prod_{j=0}^{2N-1} a_j$, and the shift coefficient $C$.
 
 ## Main declarations
@@ -41,7 +41,7 @@ actions on coordinates, $q = \prod_{j=0}^{2N-1} a_j$, and the shift coefficient 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.03467v1`, Sections 3.1 & 3.2):
+- `main.tex` (`arXiv:2304.03467v5`, Sections 3.1 & 3.2):
   - `\label{eqns:WA1_para_f}` ($N = 1$), `\label{eqns:WA2N-1_f}`:
     explicit generator formulas `evenBiratS`, `evenBiratW1`, `evenBiratR`, `evenBiratPi` and
     their coordinate-action and conjugation theorems.

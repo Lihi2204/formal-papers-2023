@@ -1,18 +1,20 @@
-# Constrained Quantization for a Uniform Distribution (`arXiv:2312.16615v1`)
+# Constrained Quantization for a Uniform Distribution (`arXiv:2312.16615v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external axioms or megatheorems, of:
 
-> Pigar Biteng, Mathieu Caguiat, Dipok Deb, Mrinal Kanti Roychowdhury, and Beatriz Vela Villanueva, *Constrained quantization for a uniform distribution*, `arXiv:2312.16615v1` (`math.PR`, 2023).
+> Pigar Biteng, Mathieu Caguiat, Dipok Deb, Mrinal Kanti Roychowdhury, and Beatriz Vela Villanueva, *Constrained quantization for a uniform distribution*, `arXiv:2312.16615v2` (`math.PR`, 2023).
 
 ## Formalization Notes
 
-**Paper**: Pigar Biteng, Mathieu Caguiat, Dipok Deb, Mrinal Kanti Roychowdhury, and Beatriz Vela Villanueva, *Constrained quantization for a uniform distribution*, `arXiv:2312.16615v1` (`math.PR`, 2023), https://arxiv.org/abs/2312.16615.
+**Paper**: Pigar Biteng, Mathieu Caguiat, Dipok Deb, Mrinal Kanti Roychowdhury, and Beatriz Vela Villanueva, *Constrained quantization for a uniform distribution*, `arXiv:2312.16615v2` (`math.PR`, 2023), https://arxiv.org/abs/2312.16615.
 
-All quantitative formulas, optimal $n$-point configurations ($n \ge 1$), constrained quantization errors $V_n(P)$, intermediate polynomial and rational integral expressions, examples ($n = 6, 7$), Figure 1 configurations ($1 \le n \le 9$), and asymptotic limits ($V_\infty(P) = 1/4$, $D(P) = 1$, and quantization coefficient $1/12$) in Sections 3 and 4 of `arXiv:2312.16615v1` hold unconditionally as stated. Below we record one minor statement discrepancy in the general preliminary Proposition 2 (Section 2), together with a geometric scope note on Remark 3 (Section 2) and a typographical integrand note on Lemma 7 (Section 3).
+All quantitative formulas, optimal $n$-point configurations ($n \ge 1$), constrained quantization errors $V_n(P)$, intermediate polynomial and rational integral expressions, examples ($n = 6, 7$), Figure 1 configurations ($1 \le n \le 9$), and asymptotic limits ($V_\infty(P) = 1/4$, $D(P) = 1$, and quantization coefficient $1/12$) in Sections 3 and 4 of `arXiv:2312.16615v2` hold unconditionally as stated. Below we record one minor statement discrepancy in the general preliminary Proposition 2 (Section 2), together with a geometric scope note on Remark 3 (Section 2) and a typographical integrand note on Lemma 7 (Section 3).
 
 ---
 
-### 1. Proposition 2 (`main.tex`, lines 281–284, `arXiv:2312.16615v1`)
+### 1. Proposition 2 (`main.tex`, lines 281–284, `arXiv:2312.16615v2`)
 
 - **Compiled source statement**:
   > *"Let $P$ be a continuous Borel probability measure. Let $\alpha_n$ be an optimal set of $n$-points for $n \in \mathbb{N}$. Then, (i) $P(M(a \mid \alpha_n)) > 0$, and (ii) $P(\partial M(a \mid \alpha_n)) = 0$ for $a \in \alpha_n$, where $\partial M(a \mid \alpha_n)$ represents the boundary of the Voronoi region $M(a \mid \alpha_n)$."*
@@ -41,7 +43,7 @@ All quantitative formulas, optimal $n$-point configurations ($n \ge 1$), constra
 - **Title**: *Constrained quantization for a uniform distribution*
 - **Author(s)**: Pigar Biteng, Mathieu Caguiat, Dipok Deb, Mrinal Kanti Roychowdhury, Beatriz Vela Villanueva
 - **Copyright**: Copyright © 2023 Pigar Biteng, Mathieu Caguiat, Dipok Deb, Mrinal Kanti Roychowdhury, Beatriz Vela Villanueva (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.16615 (`arXiv:2312.16615v1`); arXiv `math.PR` (2023)
+- **Source**: https://arxiv.org/abs/2312.16615 (`arXiv:2312.16615v2`); arXiv `math.PR` (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,7 +56,7 @@ For each integer $n \ge 1$, the $n$-th constrained quantization error is
 $$V_n(P) = \inf \left\{ \int_{\mathbb{R}^2} \min_{a \in \alpha} d(x, a)^2 \, dP(x) : \alpha \subseteq S,\; 1 \le \mathrm{card}(\alpha) \le n \right\},$$
 and any finite subset $\alpha \subseteq S$ of cardinality at most $n$ achieving $V_n(P)$ is an optimal set of $n$-points for $P$.
 
-Every section of `arXiv:2312.16615v1` is formalized unconditionally under standard Lean axioms:
+Every section of `arXiv:2312.16615v2` is formalized unconditionally under standard Lean axioms:
 
 1. **General constrained quantization and equilateral geometry (Sections 1–2)**:
    - General distortion error $V(P; \alpha)$, $n$-th constrained quantization error $V_n(P)$, asymptotic limit $V_\infty(P) = \lim_{n \to \infty} V_n(P)$, existence of optimal $n$-point sets for compact constraints under finite second moment, constrained quantization dimension $D(P)$, and $\kappa$-dimensional constrained quantization coefficient.
@@ -67,7 +69,7 @@ Every section of `arXiv:2312.16615v1` is formalized unconditionally under standa
 
 ## Module Mapping
 
-| Paper Section | Items in `arXiv:2312.16615v1` | Lean Module |
+| Paper Section | Items in `arXiv:2312.16615v2` | Lean Module |
 |:--- |:--- |:--- |
 | Umbrella | Full re-export and overview | `Papers/arxiv_2312_16615.lean` |
 | Sections 1–2 (setup) | Eq. (1), $D(P)$, quantization coefficient, $\triangle OAB$, uniform measure $P$, density $f$, reflection symmetry | `Papers/arxiv_2312_16615/Defs.lean` |

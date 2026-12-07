@@ -10,11 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.RingTheory.Artinian.Defs
+public import Mathlib.RingTheory.Noetherian.Defs
+public import Mathlib.Topology.Spectral.Basic
+public import PaperLib.RingTheory.FinitisticDimension.Perfect
 public import Papers.arxiv_2304_07692.ConnectednessAndContinuity
-public import Papers.arxiv_2304_07692.Separation
 
 import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.RingTheory.Finiteness.Basic
+import Mathlib.RingTheory.Noetherian.Basic
+import Papers.arxiv_2304_07692.Separation
+import TauCeti.RingTheory.Jacobson.Semiprimary
 
 /-!
 # Formalized Counterexamples and Scope Discrepancies (`arXiv:2304.07692v1`)
@@ -26,14 +34,14 @@ Amartya Goswami, *Topological properties of some classes of submodules* (`arXiv:
 
 ## Formalization notes
 
-1. **Theorems 2.2, 2.3, and 2.18**:
+1. **Theorems 2.2, 2.3, and 2.17**:
    `not_compactSpace_of_maximalClass_subset_finsupp_nat_rat`,
    `not_compactSpace_properClass_finsupp_nat_rat`, and
    `not_spectralSpace_properClass_finsupp_nat_rat` show that for $M = \bigoplus_{n \in \mathbb{N}}
    \mathbb{Q}$ over $\mathbb{Q}$, any proper class $D$ containing $\mathrm{maximalClass}(\mathbb{Q},
    M)$ fails to have a quasi-compact structure space, and $\mathrm{properClass}(M)$ is not
    spectral.
-2. **Corollary 2.4(3) and Corollary 2.4(4)**:
+2. **Theorem 2.2 (`fgProperClass`) and Corollary 2.4 (`extraordinaryClass`)**:
    `not_compactSpace_fgProperClass_mvPolynomial_nat_rat` gives a counterexample over
    $R = M = \mathbb{Q}[X_0, X_1, \dots]$ for finitely generated proper submodules, and
    `not_compactSpace_extraordinaryClass_two_gen_perfect` shows that over the commutative
@@ -47,16 +55,18 @@ Amartya Goswami, *Topological properties of some classes of submodules* (`arXiv:
    `not_quasiSober_minimalAndPrimeClass_rat_prod` shows that for $M = \mathbb{Q} \times \mathbb{Q}$
    over $\mathbb{Q}$, `StructureSpace (minimalAndPrimeClass ℚ (ℚ × ℚ))` is not quasi-sober,
    whereas `minPrimeClass` is always quasi-sober (`quasiSober_minPrimeClass`).
-5. **Proposition 2.24(2) and Proposition 2.24(3)**:
+5. **Proposition 2.24(2), Proposition 2.24(3), and Section 2 top-module remark**:
    `not_range_pullbackMap_eq_subbasisClosed_ker_int_zmod4` (via $\mathbb{Z} \twoheadrightarrow
    \mathbb{Z}/4\mathbb{Z}$) and `not_denseRange_pullbackMap_int` (via $\mathrm{id}_{\mathbb{Z}}$)
-   witness the missing pushforward and $0 \in D'$ conditions.
+   witness the missing pushforward and $0 \in D'$ conditions, while
+   `not_subbasisClosed_union_eq_inf_topModule` witnesses the need for $N, N' \in \mathcal{D}(M)$
+   in $\mathcal{C}(N) \cup \mathcal{C}(N') = \mathcal{C}(N \cap N')$ for top modules.
 6. **Universally quantified refutations and non-vacuity witnesses**:
    The final two sections refute the unguarded universal statements under all standing and local
    hypotheses and inhabit the repaired hypotheses on non-degenerate modules.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07692
 
@@ -76,7 +86,7 @@ namespace Papers.arxiv_2304_07692
 
 open Submodule Topology TopologicalSpace
 
-/-! ### 1. Theorems 2.2, 2.3, and 2.18: Infinite-dimensional vector space over $\mathbb{Q}$ -/
+/-! ### 1. Theorems 2.2, 2.3, and 2.17: Infinite-dimensional vector space over $\mathbb{Q}$ -/
 
 section InfiniteDimCounterexample
 
@@ -171,7 +181,7 @@ theorem not_compactSpace_properClass_finsupp_nat_rat :
   not_compactSpace_of_maximalClass_subset_finsupp_nat_rat
     maximalClass_subset_properClass isProperClass_properClass
 
-/-- **Counterexample to unguarded Theorem 2.18**: for $M = \bigoplus_{n \in \mathbb{N}} \mathbb{Q}$
+/-- **Counterexample to unguarded Theorem 2.17**: for $M = \bigoplus_{n \in \mathbb{N}} \mathbb{Q}$
 over $\mathbb{Q}$, the structure space of proper submodules is not spectral. -/
 theorem not_spectralSpace_properClass_finsupp_nat_rat :
     ¬ SpectralSpace (StructureSpace (properClass ℚ InfRatVec)) :=
@@ -179,7 +189,7 @@ theorem not_spectralSpace_properClass_finsupp_nat_rat :
 
 end InfiniteDimCounterexample
 
-/-! ### 2. Corollary 2.4(3): Finitely generated ideals of $\mathbb{Q}[X_0, X_1, \dots]$ -/
+/-! ### 2. Theorem 2.2: Finitely generated ideals of $\mathbb{Q}[X_0, X_1, \dots]$ -/
 
 section MvPolynomialCounterexample
 
@@ -273,7 +283,7 @@ private lemma iInter_initialVarsSubmodule_empty :
     rw [Finset.prod_eq_zero hi (by simp [evalPt, hne, hdi_ne]), mul_zero]
   simp [evalPt] at heval_L
 
-/-- **Counterexample to unguarded Corollary 2.4(3)**: for the cyclic (hence finitely generated)
+/-- **Counterexample to unguarded Theorem 2.2**: for the cyclic (hence finitely generated)
 module $M = R = \mathbb{Q}[X_0, X_1, \dots]$ over the non-Noetherian ring
 $R = \mathbb{Q}[X_0, X_1, \dots]$, the structure space of finitely generated proper submodules
 is not quasi-compact. -/
@@ -300,7 +310,7 @@ theorem not_compactSpace_fgProperClass_mvPolynomial_nat_rat :
 
 end MvPolynomialCounterexample
 
-/-! ### 3. Corollary 2.4(4): Extraordinary submodules of $R \times R$ over a perfect ring -/
+/-! ### 3. Corollary 2.4: Extraordinary submodules of $R \times R$ over a perfect ring -/
 
 section ExtraordinaryPerfectCounterexample
 
@@ -505,7 +515,7 @@ private lemma extraCoatom3_isCoatom : IsCoatom extraCoatom3 := by
       ext <;> simp
     exact tszeProd_eq_top_of_basis h10 h01
 
-/-- **Counterexample to unguarded Corollary 2.4(4)**: for $R = \mathbb{Q} \ltimes \bigoplus_{n \in
+/-- **Counterexample to unguarded Corollary 2.4**: for $R = \mathbb{Q} \ltimes \bigoplus_{n \in
 \mathbb{N}} \mathbb{Q}$ (a commutative left-perfect ring) and the finitely generated module
 $M = R \times R$, the structure space of extraordinary submodules is not quasi-compact. -/
 theorem not_compactSpace_extraordinaryClass_two_gen_perfect :
@@ -864,7 +874,274 @@ theorem not_denseRange_pullbackMap_int :
 
 end PullbackCounterexamples
 
-/-! ### 7. Universally Quantified Refutations of Unguarded Source Statements -/
+/-! ### 7. Top-module intersection remark (`main.tex:136`) -/
+
+section TopModuleCounterexample
+
+private lemma span_two_int_ne_top : Ideal.span {(2 : ℤ)} ≠ ⊤ :=
+  span_int_ne_top (Or.inl rfl)
+
+private lemma one_mk_zmod2_ne_zero :
+    (Ideal.Quotient.mk (Ideal.span {(2 : ℤ)}) (1 : ℤ)) ≠ 0 := by
+  intro h
+  rw [Ideal.Quotient.eq_zero_iff_mem] at h
+  exact span_two_int_ne_top (Ideal.eq_top_iff_one _ |>.mpr h)
+
+private lemma zmod2_elem_eq_zero_or_one (x : ℤ ⧸ Ideal.span {(2 : ℤ)}) :
+    x = 0 ∨ x = Ideal.Quotient.mk (Ideal.span {(2 : ℤ)}) (1 : ℤ) := by
+  obtain ⟨k, rfl⟩ := Ideal.Quotient.mk_surjective x
+  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
+  · left
+    rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton]
+    exact ⟨k / 2, by omega⟩
+  · right
+    rw [eq_comm, Ideal.Quotient.eq, Ideal.mem_span_singleton]
+    exact ⟨-(k / 2), by omega⟩
+
+private lemma zmod2_rat_prod_isPrime_P1 :
+    let twoZ : Ideal ℤ := Ideal.span {(2 : ℤ)}
+    ((⊤ : Submodule ℤ (ℤ ⧸ twoZ)).prod (⊥ : Submodule ℤ ℚ)).IsPrime := by
+  intro twoZ
+  refine Submodule.isPrime_iff.mpr ⟨fun htop ↦ ?_, fun {r m} hrm ↦ ?_⟩
+  · have hmem : ((0 : ℤ ⧸ twoZ), (1 : ℚ)) ∈
+        (⊤ : Submodule ℤ (ℤ ⧸ twoZ)).prod (⊥ : Submodule ℤ ℚ) := htop.symm ▸ mem_top
+    simp at hmem
+  · have h2 : (r : ℚ) * m.2 = 0 := by
+      simpa [zsmul_eq_mul] using (Submodule.mem_prod.mp hrm).2
+    rcases mul_eq_zero.mp h2 with hr | hm2
+    · have hr0 : r = 0 := Int.cast_eq_zero.mp hr
+      subst hr0
+      right
+      rw [Submodule.mem_colon_univ_iff]
+      intro x
+      simp
+    · left
+      exact Submodule.mem_prod.mpr ⟨trivial, by simpa using hm2⟩
+
+private lemma zmod2_rat_prod_isPrime_P2 :
+    let twoZ : Ideal ℤ := Ideal.span {(2 : ℤ)}
+    ((⊥ : Submodule ℤ (ℤ ⧸ twoZ)).prod (⊤ : Submodule ℤ ℚ)).IsPrime := by
+  intro twoZ
+  refine Submodule.isPrime_iff.mpr ⟨fun htop ↦ ?_, fun {r m} hrm ↦ ?_⟩
+  · have hmem : (Ideal.Quotient.mk twoZ (1 : ℤ), (0 : ℚ)) ∈
+        (⊥ : Submodule ℤ (ℤ ⧸ twoZ)).prod (⊤ : Submodule ℤ ℚ) := htop.symm ▸ mem_top
+    simp only [Submodule.mem_prod, Submodule.mem_bot, Submodule.mem_top, and_true] at hmem
+    exact one_mk_zmod2_ne_zero hmem
+  · simp only [Submodule.mem_prod, Submodule.mem_bot, Submodule.mem_top, and_true,
+      Prod.smul_fst] at hrm ⊢
+    rcases zmod2_elem_eq_zero_or_one m.1 with hm0 | hm1
+    · exact Or.inl hm0
+    · right
+      rw [Submodule.mem_colon_univ_iff]
+      intro x
+      simp only [Submodule.mem_prod, Submodule.mem_bot, Submodule.mem_top, and_true,
+        Prod.smul_fst]
+      rcases zmod2_elem_eq_zero_or_one x.1 with hx0 | hx1
+      · simp [hx0]
+      · rw [hm1] at hrm
+        rw [hx1, hrm]
+
+private lemma zmod2_rat_prod_mem_primeClass_eq {P : Submodule ℤ ((ℤ ⧸ Ideal.span {(2 : ℤ)}) × ℚ)}
+    (hP : P ∈ primeClass ℤ ((ℤ ⧸ Ideal.span {(2 : ℤ)}) × ℚ)) :
+    P = (⊤ : Submodule ℤ _).prod (⊥ : Submodule ℤ ℚ) ∨
+      P = (⊥ : Submodule ℤ _).prod (⊤ : Submodule ℤ ℚ) := by
+  let twoZ : Ideal ℤ := Ideal.span {(2 : ℤ)}
+  let oneZ : ℤ ⧸ twoZ := Ideal.Quotient.mk twoZ (1 : ℤ)
+  by_cases hbot : P.colon Set.univ = ⊥
+  · left
+    have h2zero : (2 : ℤ) • (oneZ, (0 : ℚ)) = (0 : (ℤ ⧸ twoZ) × ℚ) := by
+      ext
+      · change Ideal.Quotient.mk twoZ ((2 : ℤ) * 1) = 0
+        rw [Ideal.Quotient.eq_zero_iff_mem, mul_one]
+        exact Ideal.subset_span rfl
+      · simp
+    have h2_not_colon : (2 : ℤ) ∉ P.colon Set.univ := by
+      rw [hbot]
+      simp
+    have h10 : (oneZ, (0 : ℚ)) ∈ P :=
+      (hP.mem_or_mem (h2zero ▸ P.zero_mem)).resolve_right h2_not_colon
+    refine le_antisymm ?_ ?_
+    · rintro ⟨x, y⟩ hxy
+      simp only [Submodule.mem_prod, Submodule.mem_top, Submodule.mem_bot, true_and]
+      by_contra hy0
+      have h0y : ((0 : ℤ ⧸ twoZ), y) ∈ P := by
+        rcases zmod2_elem_eq_zero_or_one x with hx | hx
+        · exact hx ▸ hxy
+        · have hsub := P.sub_mem hxy h10
+          rw [hx] at hsub
+          simpa [oneZ, twoZ] using hsub
+      have hrat : ∀ q : ℚ, ((0 : ℤ ⧸ twoZ), q) ∈ P := fun q ↦ by
+        obtain ⟨a, b, hb, hab⟩ : ∃ a b : ℤ, b ≠ 0 ∧ (b : ℚ) * q = (a : ℚ) * y :=
+          ⟨(q / y).num, (q / y).den, Int.natCast_ne_zero.mpr (q / y).den_nz, by
+            calc ((q / y).den : ℚ) * q
+                = ((q / y).den : ℚ) * ((q / y) * y) := by rw [div_mul_cancel₀ _ hy0]
+              _ = ((q / y) * ((q / y).den : ℚ)) * y := by ring
+              _ = ((q / y).num : ℚ) * y := by rw [Rat.mul_den_eq_num]⟩
+        have hsm : b • ((0 : ℤ ⧸ twoZ), q) = a • ((0 : ℤ ⧸ twoZ), y) := by
+          ext
+          · simp
+          · simp [zsmul_eq_mul, hab]
+        have hbmem : b • ((0 : ℤ ⧸ twoZ), q) ∈ P := hsm ▸ P.smul_mem a h0y
+        have hb_not : b ∉ P.colon Set.univ := by
+          rw [hbot]
+          simpa using hb
+        exact (hP.mem_or_mem hbmem).resolve_right hb_not
+      apply hP.ne_top
+      rw [eq_top_iff]
+      rintro ⟨u, v⟩ _
+      have hu0 : (u, (0 : ℚ)) ∈ P := by
+        rcases zmod2_elem_eq_zero_or_one u with hu | hu
+        · exact hu ▸ P.zero_mem
+        · exact hu ▸ h10
+      simpa using P.add_mem hu0 (hrat v)
+    · rintro ⟨x, y⟩ hmem
+      have hy : y = 0 := (Submodule.mem_bot ℤ).mp (Submodule.mem_prod.mp hmem).2
+      subst hy
+      rcases zmod2_elem_eq_zero_or_one x with hx | hx
+      · exact hx ▸ P.zero_mem
+      · exact hx ▸ h10
+  · right
+    obtain ⟨n, hnP, hn0⟩ : ∃ n ∈ P.colon Set.univ, n ≠ 0 := by
+      rw [eq_bot_iff, IsConcreteLE.not_le_iff_exists] at hbot
+      obtain ⟨n, hnP, hn0⟩ := hbot
+      exact ⟨n, hnP, by simpa using hn0⟩
+    have h0q : ∀ q : ℚ, ((0 : ℤ ⧸ twoZ), q) ∈ P := fun q ↦ by
+      have hmul : n • ((0 : ℤ ⧸ twoZ), (n : ℚ)⁻¹ * q) = ((0 : ℤ ⧸ twoZ), q) := by
+        ext
+        · simp
+        · simp [zsmul_eq_mul, hn0]
+      exact hmul ▸ Submodule.mem_colon_univ_iff.mp hnP _
+    have h10_not : (oneZ, (0 : ℚ)) ∉ P := by
+      intro h10
+      apply hP.ne_top
+      rw [eq_top_iff]
+      rintro ⟨u, v⟩ _
+      have hu0 : (u, (0 : ℚ)) ∈ P := by
+        rcases zmod2_elem_eq_zero_or_one u with hu | hu
+        · exact hu ▸ P.zero_mem
+        · exact hu ▸ h10
+      simpa using P.add_mem hu0 (h0q v)
+    refine le_antisymm ?_ ?_
+    · rintro ⟨x, y⟩ hxy
+      simp only [Submodule.mem_prod, Submodule.mem_bot, Submodule.mem_top, and_true]
+      rcases zmod2_elem_eq_zero_or_one x with hx | hx
+      · exact hx
+      · have hsub := P.sub_mem hxy (h0q y)
+        rw [hx] at hsub
+        exact absurd (by simpa [oneZ, twoZ] using hsub) h10_not
+    · rintro ⟨x, y⟩ hmem
+      have hx : x = 0 := (Submodule.mem_bot ℤ).mp (Submodule.mem_prod.mp hmem).1
+      subst hx
+      exact h0q y
+
+/-- **Counterexample to unguarded top-module intersection equality (`main.tex:136`)**: for the top
+$\mathbb{Z}$-module $M = (\mathbb{Z}/2\mathbb{Z}) \times \mathbb{Q}$ (`IsTopModule ℤ M`), the
+submodules $N = \langle(1, 1)\rangle$ and $N' = \langle(1, 2)\rangle$ satisfy
+$\mathcal{C}(N) \cup \mathcal{C}(N') = \emptyset$, whereas $P_2 = \{0\} \times \mathbb{Q} \in
+\mathcal{C}(N \sqcap N')$ (indeed $\mathcal{C}(N \sqcap N') = \{P_2\}$), so
+$\mathcal{C}(N) \cup \mathcal{C}(N') \neq \mathcal{C}(N \sqcap N')$. -/
+theorem not_subbasisClosed_union_eq_inf_topModule :
+    let twoZ : Ideal ℤ := Ideal.span {(2 : ℤ)}
+    let M := (ℤ ⧸ twoZ) × ℚ
+    let N : Submodule ℤ M :=
+      Submodule.span ℤ {(Ideal.Quotient.mk twoZ (1 : ℤ), (1 : ℚ))}
+    let N' : Submodule ℤ M :=
+      Submodule.span ℤ {(Ideal.Quotient.mk twoZ (1 : ℤ), (2 : ℚ))}
+    IsTopModule ℤ M ∧
+      StructureSpace.subbasisClosed (primeClass ℤ M) N ∪
+          StructureSpace.subbasisClosed (primeClass ℤ M) N' ≠
+        StructureSpace.subbasisClosed (primeClass ℤ M) (N ⊓ N') := by
+  intro twoZ M N N'
+  let P₁ : Submodule ℤ M := (⊤ : Submodule ℤ (ℤ ⧸ twoZ)).prod (⊥ : Submodule ℤ ℚ)
+  let P₂ : Submodule ℤ M := (⊥ : Submodule ℤ (ℤ ⧸ twoZ)).prod (⊤ : Submodule ℤ ℚ)
+  have hP₁ : P₁ ∈ primeClass ℤ M := zmod2_rat_prod_isPrime_P1
+  have hP₂ : P₂ ∈ primeClass ℤ M := zmod2_rat_prod_isPrime_P2
+  have htop : IsTopModule ℤ M := by
+    intro A B
+    let S := StructureSpace.subbasisClosed (primeClass ℤ M) A ∪
+      StructureSpace.subbasisClosed (primeClass ℤ M) B
+    have hcases : (⟨P₁, hP₁⟩ ∈ S ∧ ⟨P₂, hP₂⟩ ∈ S) ∨
+        (⟨P₁, hP₁⟩ ∈ S ∧ ⟨P₂, hP₂⟩ ∉ S) ∨
+        (⟨P₁, hP₁⟩ ∉ S ∧ ⟨P₂, hP₂⟩ ∈ S) ∨
+        (⟨P₁, hP₁⟩ ∉ S ∧ ⟨P₂, hP₂⟩ ∉ S) := by tauto
+    rcases hcases with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · refine ⟨⊥, Set.ext fun P ↦ ?_⟩
+      simp only [StructureSpace.mem_subbasisClosed_iff, bot_le, iff_true]
+      rcases zmod2_rat_prod_mem_primeClass_eq P.property with h | h
+      · exact (StructureSpace.ext (show P.val =
+          (⟨P₁, hP₁⟩ : StructureSpace (primeClass ℤ M)).val from h)) ▸ h1
+      · exact (StructureSpace.ext (show P.val =
+          (⟨P₂, hP₂⟩ : StructureSpace (primeClass ℤ M)).val from h)) ▸ h2
+    · refine ⟨P₁, Set.ext fun P ↦ ?_⟩
+      simp only [StructureSpace.mem_subbasisClosed_iff]
+      rcases zmod2_rat_prod_mem_primeClass_eq P.property with h | h
+      · have heq : P = ⟨P₁, hP₁⟩ := StructureSpace.ext h
+        subst heq
+        exact ⟨fun _ ↦ le_rfl, fun _ ↦ h1⟩
+      · have heq : P = ⟨P₂, hP₂⟩ := StructureSpace.ext h
+        subst heq
+        refine ⟨fun hmem ↦ absurd hmem h2, fun hle ↦ ?_⟩
+        have h10 : (Ideal.Quotient.mk twoZ (1 : ℤ), (0 : ℚ)) ∈ P₁ :=
+          Submodule.mem_prod.mpr ⟨trivial, rfl⟩
+        exact absurd ((Submodule.mem_bot ℤ).mp (Submodule.mem_prod.mp (hle h10)).1)
+          one_mk_zmod2_ne_zero
+    · refine ⟨P₂, Set.ext fun P ↦ ?_⟩
+      simp only [StructureSpace.mem_subbasisClosed_iff]
+      rcases zmod2_rat_prod_mem_primeClass_eq P.property with h | h
+      · have heq : P = ⟨P₁, hP₁⟩ := StructureSpace.ext h
+        subst heq
+        refine ⟨fun hmem ↦ absurd hmem h1, fun hle ↦ ?_⟩
+        have h01 : ((0 : ℤ ⧸ twoZ), (1 : ℚ)) ∈ P₂ :=
+          Submodule.mem_prod.mpr ⟨rfl, trivial⟩
+        exact absurd ((Submodule.mem_bot ℤ).mp (Submodule.mem_prod.mp (hle h01)).2) one_ne_zero
+      · have heq : P = ⟨P₂, hP₂⟩ := StructureSpace.ext h
+        subst heq
+        exact ⟨fun _ ↦ le_rfl, fun _ ↦ h2⟩
+    · refine ⟨⊤, Set.ext fun P ↦ ?_⟩
+      simp only [StructureSpace.mem_subbasisClosed_iff, top_le_iff]
+      rcases zmod2_rat_prod_mem_primeClass_eq P.property with h | h
+      · have heq : P = ⟨P₁, hP₁⟩ := StructureSpace.ext h
+        subst heq
+        exact ⟨fun hmem ↦ absurd hmem h1, fun htopP ↦ absurd htopP hP₁.ne_top⟩
+      · have heq : P = ⟨P₂, hP₂⟩ := StructureSpace.ext h
+        subst heq
+        exact ⟨fun hmem ↦ absurd hmem h2, fun htopP ↦ absurd htopP hP₂.ne_top⟩
+  refine ⟨htop, fun heq ↦ ?_⟩
+  have hinf_le : N ⊓ N' ≤ P₂ := by
+    rintro ⟨x, y⟩ ⟨hxN, hxN'⟩
+    obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hxN
+    obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp hxN'
+    have hy : (a : ℚ) = 2 * (b : ℚ) := by
+      have ha2 : (a : ℚ) = y := by
+        have h := congrArg Prod.snd ha
+        rw [Prod.smul_snd, zsmul_eq_mul, mul_one] at h
+        exact h
+      have hb2 : (b : ℚ) * 2 = y := by
+        have h := congrArg Prod.snd hb
+        rw [Prod.smul_snd, zsmul_eq_mul] at h
+        exact h
+      linarith
+    have hab : a = 2 * b := Int.cast_injective (α := ℚ) (by push_cast; exact hy)
+    have hx1 : x = a • Ideal.Quotient.mk twoZ (1 : ℤ) :=
+      (congrArg Prod.fst ha).symm
+    have hx0 : x = 0 := by
+      rw [hx1, hab]
+      change Ideal.Quotient.mk twoZ ((2 * b : ℤ) * 1) = 0
+      rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton]
+      exact ⟨b, by ring⟩
+    exact Submodule.mem_prod.mpr ⟨(Submodule.mem_bot ℤ).mpr hx0, trivial⟩
+  have hP₂_mem : (⟨P₂, hP₂⟩ : StructureSpace (primeClass ℤ M)) ∈
+      StructureSpace.subbasisClosed (primeClass ℤ M) (N ⊓ N') := hinf_le
+  rw [← heq] at hP₂_mem
+  rcases hP₂_mem with hNP₂ | hN'P₂
+  · exact one_mk_zmod2_ne_zero
+      ((Submodule.mem_bot ℤ).mp (Submodule.mem_prod.mp (hNP₂ (Submodule.subset_span rfl))).1)
+  · exact one_mk_zmod2_ne_zero
+      ((Submodule.mem_bot ℤ).mp (Submodule.mem_prod.mp (hN'P₂ (Submodule.subset_span rfl))).1)
+
+end TopModuleCounterexample
+
+/-! ### 8. Universally Quantified Refutations of Unguarded Source Statements -/
 
 section UniversallyQuantifiedRefutations
 
@@ -930,7 +1207,14 @@ theorem not_forall_isArtinian_of_isNoetherian_of_discreteTopology :
   obtain ⟨hdisc, hnot⟩ := discreteTopology_minPrimeClass_int_and_not_isArtinian_int
   exact hnot (h ℤ ℤ (minPrimeClass ℤ ℤ) isProperClass_minPrimeClass hdisc)
 
-/-- Refutation of unguarded Theorem 2.18: `StructureSpace (properClass R M)` need
+/-- Refutation of unguarded Corollary 2.15(3) under the literal "minimal and prime" wording of
+Definition 1.1 bullet 11 (`minimalAndPrimeClass`). -/
+theorem not_forall_quasiSober_minimalAndPrimeClass :
+    ¬ (∀ (R M : Type) [CommRing R] [AddCommGroup M] [Module R M],
+      QuasiSober (StructureSpace (minimalAndPrimeClass R M))) :=
+  fun h ↦ not_quasiSober_minimalAndPrimeClass_rat_prod (h ℚ (ℚ × ℚ))
+
+/-- Refutation of unguarded Theorem 2.17: `StructureSpace (properClass R M)` need
 not be spectral when $M$ is not finitely generated. -/
 theorem not_forall_spectralSpace_properClass :
     ¬ (∀ (R M : Type) [CommRing R] [AddCommGroup M] [Module R M],
@@ -1010,12 +1294,12 @@ theorem not_forall_denseRange_pullbackMap_iff :
 
 end UniversallyQuantifiedRefutations
 
-/-! ### 8. Non-Vacuity Witnesses for Repaired Hypotheses -/
+/-! ### 9. Non-Vacuity Witnesses for Repaired Hypotheses -/
 
 section NonVacuityWitnesses
 
 /-- Non-vacuity witness for repaired Theorem 2.2
-(`compactSpace_of_moduleFinite_of_maximalClass_subset`), Corollary 2.4, and Theorem 2.18
+(`compactSpace_of_moduleFinite_of_maximalClass_subset`), Corollary 2.4, and Theorem 2.17
 (`spectralSpace_properClass_of_moduleFinite`) on $\mathbb{Z}/4\mathbb{Z}$. -/
 theorem nonvacuity_moduleFinite_zmod_four :
     let R := ZMod 4
@@ -1066,7 +1350,7 @@ theorem nonvacuity_isNoetherian_int :
   exact inferInstance
 
 /-- Non-vacuity witness for repaired Proposition 2.24(2)
-(`homeomorphSubbasisClosedKer_of_surjective`) and Proposition 2.24(3)
+(`homeomorphSubbasisClosedKerOfSurjective`) and Proposition 2.24(3)
 (`denseRange_pullbackMap_iff`) on $\mathbb{Z} \twoheadrightarrow \mathbb{Z}/2\mathbb{Z}$. -/
 theorem nonvacuity_surjective_mkQ_int_zmod2 :
     let twoZ : Submodule ℤ ℤ := Submodule.span ℤ {(2 : ℤ)}
@@ -1093,6 +1377,24 @@ theorem nonvacuity_surjective_mkQ_int_zmod2 :
   have hmap_bot : twoZ.map φ = ⊥ :=
     eq_bot_iff.mpr fun _ ⟨x, hx, hxy⟩ ↦ hxy ▸ (Submodule.Quotient.mk_eq_zero twoZ).mpr hx
   rwa [hmap_bot]
+
+/-- Non-vacuity witness for `IsTopModule` and `IsTopModuleFor` on the non-degenerate module
+$\mathbb{Z}$ over $\mathbb{Z}$. -/
+theorem nonvacuity_isTopModule_int : IsTopModule ℤ ℤ := by
+  intro N N'
+  refine ⟨N ⊓ N', Set.ext fun P ↦ ?_⟩
+  simp only [Set.mem_union, StructureSpace.mem_subbasisClosed_iff]
+  refine ⟨fun h ↦ h.elim (fun hNP ↦ inf_le_left.trans hNP) (fun hNP' ↦ inf_le_right.trans hNP'),
+    fun hinf ↦ ?_⟩
+  by_contra hnot
+  rw [not_or] at hnot
+  obtain ⟨x, hxN, hxP⟩ := IsConcreteLE.not_le_iff_exists.mp hnot.1
+  obtain ⟨y, hyN', hyP⟩ := IsConcreteLE.not_le_iff_exists.mp hnot.2
+  have hxy_inf : x • y ∈ N ⊓ N' :=
+    ⟨by rw [smul_eq_mul, mul_comm, ← smul_eq_mul]; exact N.smul_mem y hxN, N'.smul_mem x hyN'⟩
+  rcases P.property.mem_or_mem (hinf hxy_inf) with hyP' | hxcolon
+  · exact hyP hyP'
+  · exact hxP (by simpa using Submodule.mem_colon_univ_iff.mp hxcolon 1)
 
 end NonVacuityWitnesses
 

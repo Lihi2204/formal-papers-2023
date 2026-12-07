@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alaeddine Zahir, Khalide Jbilou, Ahmed
    Ratnani, "A low-rank non-convex norm method for multiview graph clustering", arXiv:2312.11157
-   (v1), https://arxiv.org/abs/2312.11157. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2312.11157. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Tactic.FinCases
 Core definitions and foundational properties for Consensus Graph-Based Multi-View Clustering Using
 Low-Rank Non-Convex Norm (`CGMVC-NC`) and Consensus Graph Learning (`CGL`), from Alaeddine Zahir,
 Khalide Jbilou, and Ahmed Ratnani, *"A low-rank non-convex norm method for multiview graph
-clustering"* (`arXiv:2312.11157v1`):
+clustering"* (`arXiv:2312.11157v2`):
 
 1. **Multi-view sample collections and pairwise squared Euclidean distances**:
    `MultiviewSamples`, `sampleCol`, `MultiviewSamples.sample`, and `pairSqDist`.
@@ -75,7 +75,7 @@ clustering"* (`arXiv:2312.11157v1`):
 ## Source correspondence
 
 Corresponds to Sections 3, 4.1–4.2, and Eqs. (8), (12)–(13) of
-`Main.tex` (`arXiv:2312.11157v1`):
+`Main.tex` (`arXiv:2312.11157v2`):
 
 - Section 4.1 (`Data`): `MultiviewSamples`, `sampleCol`, `pairSqDist`.
 - Section 4.2 (`Graph construction`): `gaussianSimilarity`, `cosineSimilarity`,

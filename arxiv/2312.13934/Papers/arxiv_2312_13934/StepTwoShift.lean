@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 /-!
 # Golden-Ratio Threshold for the Two-Step Shift $B_0 (I + B_0)$
 
-This module formalizes the fourth item of Section 6 of `arXiv:2312.13934v1` under
+This module formalizes the fourth item of Section 6 of `arXiv:2312.13934v2` under
 standard Lean axioms: on the directed graph on $\mathbb{N}$ with outgoing edges $j \to j + 1$ and
 $j \to j + 2$, the unweighted backward shift $(B f)(j) = f(j + 1) + f(j + 2)$ coincides with
 $B_0 (I + B_0)$ where $B_0$ is the unilateral backward shift on $\mathbb{N}$, its $n$-fold iterate
@@ -74,7 +74,7 @@ $\ell^p(\mathbb{N}, \mu)$ ($1 \le p < \infty$) and $c_0(\mathbb{N}, \mu)$:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Section 6, final
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Section 6, final
 example on $B_0 (I + B_0)$ and critical threshold $q_0 = (1 + \sqrt{5})/2$).
 
 ## Formalization Notes

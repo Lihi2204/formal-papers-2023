@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aekta Aggarwal, Veerappa Gowda G. D., Sudarshan Kumar K, "A well-balanced second-order finite
-volume approximation for a coupled system of granular flow", arXiv:2310.13971 (v1),
+volume approximation for a coupled system of granular flow", arXiv:2310.13971 (v2),
 https://arxiv.org/abs/2310.13971. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,12 +23,12 @@ import Mathlib.Tactic.Ring
 Provides compiling Lean counterexamples for the compiled-source discrepancies recorded in
 `README.md#formalization-notes`, together with concrete non-degenerate intended-domain
 joint-satisfiability witnesses for Theorem 1 (`secondOrder_stability`, `adaptive_stability`) and
-Theorems 2 and 3 (`arXiv:2310.13971v1`):
+Theorems 2 and 3 (`arXiv:2310.13971v2`):
 
 1. **Branch overlap in discontinuous flux $H$**:
    - `erratum_hflux_branch_overlap`: exhibits $a = 0, b = 0, c = 0, d = 1, e_1 = 0, e_2 = 1$
      satisfying both Branch 1 (`-a ≥ 0 ∧ -c ≥ 0`) and Branch 5 (`b < d ∧ -a ≥ 0 ∧ -c ≤ 0`) of
-     `\eqref{hflux}`, yet yielding distinct values `0 ≠ -1`.
+     the discontinuous flux $H$ (Section 2.1, lines 383–391), yet yielding distinct values `0 ≠ -1`.
 2. **RK step-2 $u$-update formula and exchange-source sign**:
    - `erratum_rk2_u_formula_mismatch`: on $\Omega = (0, 1)$ ($M = 10, \Delta x = 1/10,
      \Delta t = 1/40, \theta = 0$) with nonnegative open-table data $u_0 \equiv 0$,
@@ -76,6 +76,9 @@ Theorems 2 and 3 (`arXiv:2310.13971v1`):
      ($K = 10, M = 20, \Delta x = 1/20, \Delta t = 1/100, \lambda = 1/5, \theta = 1/2, f \equiv 1$)
      jointly satisfying all hypotheses of `secondOrder_wellBalanced_u`,
      `secondOrder_not_wellBalanced_v`, and `adaptive_wellBalanced`.
+   - `adaptiveDomainStageU2D_reflectY`: proves exact $y \leftrightarrow 1 - y$ reflection
+     symmetry of the 2D boundary-wired stage update `adaptiveDomainStageU2D` on symmetric
+     open-table data.
 
 ## Main declarations
 
@@ -85,22 +88,23 @@ Theorems 2 and 3 (`arXiv:2310.13971v1`):
   `erratum_theorem2_vstar_km1_sign`, `erratum_exchange2d_negative_radicand`,
   `erratum_musclSlopeY2D_index_typo`, `erratum_fluxHx2D_arg_order`,
   `erratum_cellIndicator2D_stray_n_and_range`, `erratum_partiallyOpenBottomFluxY2D_overlap`,
-  `intendedDomain_witness_theorem1`, `intendedDomain_witness_theorem2_3`.
+  `intendedDomain_witness_theorem1`, `intendedDomain_witness_theorem2_3`,
+  `adaptiveDomainStageU2D_reflectY`.
 
 ## Source correspondence
 
-- `arxive.tex` (`arXiv:2310.13971v1`), Sections 2–6:
-  `\eqref{hflux}`, RK step-1/step-2 (lines 481–498), Theorem 1, Theorem 2
-  (`\label{NW}`, `\eqref{eqd}`, `\eqref{v*}`), and Section 6 (`D\beta` line 1562,
-  `\eqref{eq:hflux2d}`, `\eqref{eq:vso_a}`, `\Theta_{i,k}^n` line 1701, Case 2 bottom flux lines
-  1894–1896); `README.md#formalization-notes`.
+- `arxive.tex` (`arXiv:2310.13971v2`), Sections 2–6:
+  discontinuous flux $H$ (lines 383–391), RK step-1/step-2 (lines 481–498), Theorem 1
+  (lines 569–586), Theorem 2 (lines 780–799, 951–1008), and Section 6 (`D\beta` line 1562,
+  2D fluxes lines 1641–1642, 2D $v$-update line 1669, `\Theta_{i,k}^n` line 1701, Case 2 bottom
+  flux lines 1894–1896); `README.md#formalization-notes`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_13971
 
@@ -458,12 +462,15 @@ $(4 + 1/2, 5)$, `fluxHx2D 0 (1/10) Bx u v 4 5 = -1` whereas the swapped-argument
 theorem erratum_fluxHx2D_arg_order :
     let h : ℝ := 1 / 10
     let dt : ℝ := 1 / 40
-    let u : ℤ → ℤ → ℝ := fun i _ ↦
-      if i ≤ 0 then 0 else if i ≤ 6 then (i : ℝ) / 20 else if i ≤ 9 then (10 - (i : ℝ)) / 10 else 0
+    let u : ℤ → ℤ → ℝ := fun i k ↦
+      (if i ≤ 0 ∨ 10 ≤ i then 0 else if i ≤ 5 then (i : ℝ) / 20 else (10 - (i : ℝ)) / 20) *
+      (if k ≤ 0 ∨ 10 ≤ k then 0 else if k ≤ 3 then (k : ℝ) / 4 else if k ≤ 6 then 1 else
+        (10 - (k : ℝ)) / 4)
     let v : ℤ → ℤ → ℝ := fun i k ↦
       if 1 ≤ i ∧ i ≤ 9 ∧ 1 ≤ k ∧ k ≤ 9 then (if i ≤ 4 then 1 else 2) else 0
     let Bx : ℤ → ℤ → ℝ := fun _ _ ↦ 0
     (∀ j, u 0 j = 0 ∧ u 10 j = 0) ∧
+    (∀ i, u i 0 = 0 ∧ u i 10 = 0) ∧
     (∀ j l, 0 ≤ u j l) ∧
     (∀ j l, 0 ≤ v j l) ∧
     (∀ j l, (dt / h) * v j l ≤ 1 / 2) ∧
@@ -472,70 +479,136 @@ theorem erratum_fluxHx2D_arg_order :
     fluxH (cellAvgAlpha2D h u 4 5) (cellAvgAlpha2D h u 5 5) (v 4 5) (v 5 5) (Bx 4 5) (Bx 5 5) =
       -2 := by
   dsimp only
-  set u : ℤ → ℤ → ℝ := fun i _ ↦
-    if i ≤ 0 then 0 else if i ≤ 6 then (i : ℝ) / 20 else if i ≤ 9 then (10 - (i : ℝ)) / 10 else 0
+  set fx : ℤ → ℝ := fun i ↦
+    if i ≤ 0 ∨ 10 ≤ i then 0 else if i ≤ 5 then (i : ℝ) / 20 else (10 - (i : ℝ)) / 20
+  set fy : ℤ → ℝ := fun k ↦
+    if k ≤ 0 ∨ 10 ≤ k then 0 else if k ≤ 3 then (k : ℝ) / 4 else if k ≤ 6 then 1 else
+      (10 - (k : ℝ)) / 4
+  set u : ℤ → ℤ → ℝ := fun i k ↦ fx i * fy k
   set v : ℤ → ℤ → ℝ := fun i k ↦
     if 1 ≤ i ∧ i ≤ 9 ∧ 1 ≤ k ∧ k ≤ 9 then (if i ≤ 4 then 1 else 2) else 0
   set Bx : ℤ → ℤ → ℝ := fun _ _ ↦ 0
-  have hu_step : ∀ j : ℤ, |u j 0 - u (j - 1) 0| ≤ 1 / 10 := fun j ↦ by
-    dsimp only [u]
-    have hcas : j ≤ 0 ∨ j = 1 ∨ (2 ≤ j ∧ j ≤ 6) ∨ j = 7 ∨ (8 ≤ j ∧ j ≤ 9) ∨ j = 10 ∨ 11 ≤ j :=
-      by omega
+  have hfx_nn : ∀ i, 0 ≤ fx i := fun i ↦ by
+    dsimp only [fx]
+    split_ifs with h1 h2
+    · exact le_rfl
+    · have : (0 : ℝ) ≤ (i : ℝ) := Int.cast_nonneg_iff.mpr (by omega)
+      positivity
+    · have hi : (i : ℝ) ≤ (9 : ℤ) := Int.cast_le.mpr (by omega)
+      norm_num at hi; linarith
+  have hfx_bd : ∀ i, fx i ≤ 1 / 4 := fun i ↦ by
+    dsimp only [fx]
+    split_ifs with h1 h2
+    · norm_num
+    · have : (i : ℝ) ≤ 5 := Int.cast_le.mpr h2
+      linarith
+    · have hi : ((6 : ℤ) : ℝ) ≤ (i : ℝ) := Int.cast_le.mpr (by omega)
+      norm_num at hi; linarith
+  have hfy_nn : ∀ k, 0 ≤ fy k := fun k ↦ by
+    dsimp only [fy]
+    split_ifs with h1 h2 h3
+    · exact le_rfl
+    · have : (0 : ℝ) ≤ (k : ℝ) := Int.cast_nonneg_iff.mpr (by omega)
+      positivity
+    · norm_num
+    · have hk : (k : ℝ) ≤ (9 : ℤ) := Int.cast_le.mpr (by omega)
+      norm_num at hk; linarith
+  have hfy_bd : ∀ k, fy k ≤ 1 := fun k ↦ by
+    dsimp only [fy]
+    split_ifs with h1 h2 h3
+    · norm_num
+    · have : (k : ℝ) ≤ 3 := Int.cast_le.mpr h2
+      linarith
+    · norm_num
+    · have hk : ((7 : ℤ) : ℝ) ≤ (k : ℝ) := Int.cast_le.mpr (by omega)
+      norm_num at hk; linarith
+  have hfx_diff : ∀ j : ℤ, |fx j - fx (j - 1)| ≤ 1 / 20 := fun j ↦ by
+    dsimp only [fx]
+    have hcas : j ≤ 0 ∨ j = 1 ∨ (2 ≤ j ∧ j ≤ 5) ∨ j = 6 ∨
+        (7 ≤ j ∧ j ≤ 9) ∨ j = 10 ∨ 11 ≤ j := by omega
     rcases hcas with hj | rfl | ⟨h1, h2⟩ | rfl | ⟨h1, h2⟩ | rfl | hj
     · have hj1 : j - 1 ≤ 0 := by omega
       simp [hj, hj1]
     · norm_num
-    · have h1' : ¬(j ≤ 0) := by omega
-      have h2' : ¬(j - 1 ≤ 0) := by omega
-      have h3' : j - 1 ≤ 6 := by omega
-      simp only [h1', h2, h2', h3', ↓reduceIte, Int.cast_sub, Int.cast_one]
-      norm_num [show ((j : ℝ) / 20 - ((j : ℝ) - 1) / 20) = 1 / 20 by ring]
+    · have ha : ¬(j ≤ 0 ∨ 10 ≤ j) := by omega
+      have hb : ¬(j - 1 ≤ 0 ∨ 10 ≤ j - 1) := by omega
+      have hc : j - 1 ≤ 5 := by omega
+      simp only [ha, h2, hb, hc, ↓reduceIte, Int.cast_sub, Int.cast_one]
+      norm_num [show (j : ℝ) / 20 - ((j : ℝ) - 1) / 20 = 1 / 20 by ring]
     · norm_num
-    · have h1' : ¬(j ≤ 0) := by omega
-      have h2' : ¬(j ≤ 6) := by omega
-      have h3' : ¬(j - 1 ≤ 0) := by omega
-      have h4' : ¬(j - 1 ≤ 6) := by omega
-      have h5' : j - 1 ≤ 9 := by omega
-      simp only [h1', h2', h2, h3', h4', h5', ↓reduceIte, Int.cast_sub, Int.cast_one]
-      norm_num [show (10 - (j : ℝ)) / 10 - (10 - ((j : ℝ) - 1)) / 10 = -(1 / 10) by ring]
+    · have ha : ¬(j ≤ 0 ∨ 10 ≤ j) := by omega
+      have hb : ¬(j ≤ 5) := by omega
+      have hc : ¬(j - 1 ≤ 0 ∨ 10 ≤ j - 1) := by omega
+      have hd : ¬(j - 1 ≤ 5) := by omega
+      simp only [ha, hb, hc, hd, ↓reduceIte, Int.cast_sub, Int.cast_one]
+      norm_num [show (10 - (j : ℝ)) / 20 - (10 - ((j : ℝ) - 1)) / 20 = -(1 / 20) by ring]
     · norm_num
-    · have h1' : ¬(j ≤ 0) := by omega
-      have h2' : ¬(j ≤ 6) := by omega
-      have h3' : ¬(j ≤ 9) := by omega
-      have h4' : ¬(j - 1 ≤ 0) := by omega
-      have h5' : ¬(j - 1 ≤ 6) := by omega
-      have h6' : ¬(j - 1 ≤ 9) := by omega
-      simp [h1', h2', h3', h4', h5', h6']
-  have hdx : ∀ j l, |discreteSlopeX2D (1 / 10) u j l| ≤ 1 := fun j l ↦ by
-    rw [discreteSlopeX2D_def, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 10),
-      div_le_one (by norm_num : (0 : ℝ) < 1 / 10)]
-    exact hu_step j
-  have hdy : ∀ j l, discreteSlopeY2D (1 / 10) u j l = 0 := fun j l ↦ by
-    simp [discreteSlopeY2D_def, u]
+    · have ha : 10 ≤ j := by omega
+      have hb : 10 ≤ j - 1 := by omega
+      simp [ha, hb]
+  have hfy_diff : ∀ l : ℤ, |fy l - fy (l - 1)| ≤ 1 / 4 := fun l ↦ by
+    dsimp only [fy]
+    have hcas : l ≤ 0 ∨ l = 1 ∨ (2 ≤ l ∧ l ≤ 3) ∨ l = 4 ∨ (5 ≤ l ∧ l ≤ 6) ∨
+        l = 7 ∨ (8 ≤ l ∧ l ≤ 9) ∨ l = 10 ∨ 11 ≤ l := by omega
+    rcases hcas with hl | rfl | ⟨h1, h2⟩ | rfl | ⟨h1, h2⟩ | rfl | ⟨h1, h2⟩ | rfl | hl
+    · have hl1 : l - 1 ≤ 0 := by omega
+      simp [hl, hl1]
+    · norm_num
+    · have ha : ¬(l ≤ 0 ∨ 10 ≤ l) := by omega
+      have hb : ¬(l - 1 ≤ 0 ∨ 10 ≤ l - 1) := by omega
+      have hc : l - 1 ≤ 3 := by omega
+      simp only [ha, h2, hb, hc, ↓reduceIte, Int.cast_sub, Int.cast_one]
+      norm_num [show (l : ℝ) / 4 - ((l : ℝ) - 1) / 4 = 1 / 4 by ring]
+    · norm_num
+    · have ha : ¬(l ≤ 0 ∨ 10 ≤ l) := by omega
+      have hb : ¬(l ≤ 3) := by omega
+      have hc : ¬(l - 1 ≤ 0 ∨ 10 ≤ l - 1) := by omega
+      have hd : ¬(l - 1 ≤ 3) := by omega
+      have he : l - 1 ≤ 6 := by omega
+      rw [ite_eq_right ha, ite_eq_right hb, ite_eq_left h2,
+        ite_eq_right hc, ite_eq_right hd, ite_eq_left he]
+      norm_num
+    · norm_num
+    · have ha : ¬(l ≤ 0 ∨ 10 ≤ l) := by omega
+      have hb : ¬(l ≤ 3) := by omega
+      have hc : ¬(l ≤ 6) := by omega
+      have hd : ¬(l - 1 ≤ 0 ∨ 10 ≤ l - 1) := by omega
+      have he : ¬(l - 1 ≤ 3) := by omega
+      have hf : ¬(l - 1 ≤ 6) := by omega
+      simp only [ha, hb, hc, hd, he, hf, ↓reduceIte, Int.cast_sub, Int.cast_one]
+      norm_num [show (10 - (l : ℝ)) / 4 - (10 - ((l : ℝ) - 1)) / 4 = -(1 / 4) by ring]
+    · norm_num
+    · have ha : 10 ≤ l := by omega
+      have hb : 10 ≤ l - 1 := by omega
+      simp [ha, hb]
+  have hdx : ∀ j l, |discreteSlopeX2D (1 / 10) u j l| ≤ 1 / 2 := fun j l ↦ by
+    rw [discreteSlopeX2D_def, show u j l - u (j - 1) l = (fx j - fx (j - 1)) * fy l by
+      dsimp only [u]; ring, abs_div, abs_mul,
+      abs_of_pos (by norm_num : (0 : ℝ) < 1 / 10), abs_of_nonneg (hfy_nn l)]
+    have hmul : |fx j - fx (j - 1)| * fy l ≤ (1 / 20) * 1 :=
+      mul_le_mul (hfx_diff j) (hfy_bd l) (hfy_nn l) (by norm_num)
+    linarith
+  have hdy : ∀ j l, |discreteSlopeY2D (1 / 10) u j l| ≤ 5 / 8 := fun j l ↦ by
+    rw [discreteSlopeY2D_def, show u j l - u j (l - 1) = fx j * (fy l - fy (l - 1)) by
+      dsimp only [u]; ring, abs_div, abs_mul,
+      abs_of_pos (by norm_num : (0 : ℝ) < 1 / 10), abs_of_nonneg (hfx_nn j)]
+    have hmul : fx j * |fy l - fy (l - 1)| ≤ (1 / 4) * (1 / 4) :=
+      mul_le_mul (hfx_bd j) (hfy_diff l) (abs_nonneg _) (by norm_num)
+    linarith
   have hα45 : cellAvgAlpha2D (1 / 10) u 4 5 = 1 / 2 := by
     rw [cellAvgAlpha2D_def, discreteSlopeX2D_def, discreteSlopeX2D_def]
-    simp only [u]; norm_num
+    simp only [u, fx, fy]; norm_num
   have hα55 : cellAvgAlpha2D (1 / 10) u 5 5 = 1 / 2 := by
     rw [cellAvgAlpha2D_def, discreteSlopeX2D_def, discreteSlopeX2D_def]
-    simp only [u]; norm_num
-  have hu0 : ∀ j, u 0 j = 0 := fun _ ↦ by simp [u]
-  have hu10 : ∀ j, u 10 j = 0 := fun _ ↦ by simp [u]
-  have hu_nn : ∀ j l, 0 ≤ u j l := fun j l ↦ by
-    dsimp only [u]
-    split_ifs with h1 h2 h3
-    · exact le_rfl
-    · have hj : (0 : ℝ) ≤ (j : ℝ) := Int.cast_nonneg_iff.mpr (by omega)
-      positivity
-    · have : (j : ℝ) ≤ 9 := Int.cast_le.mpr h3
-      linarith
-    · exact le_rfl
-  refine ⟨fun j ↦ ⟨hu0 j, hu10 j⟩, hu_nn, fun j l ↦ by split_ifs <;> norm_num,
+    simp only [u, fx, fy]; norm_num
+  refine ⟨fun j ↦ ⟨by simp, by simp⟩, fun i ↦ ⟨by simp, by simp⟩,
+    fun j l ↦ mul_nonneg (hfx_nn j) (hfy_nn l),
+    fun j l ↦ by split_ifs <;> norm_num,
     fun j l ↦ by split_ifs <;> norm_num, ?_, ?_, ?_⟩
   · intro j l
-    rw [hdy j l, zero_pow two_ne_zero, add_zero]
-    have hsq := pow_le_pow_left₀ (abs_nonneg _) (hdx j l) 2
-    rw [sq_abs] at hsq
-    linarith [hsq]
+    have hx := abs_le.mp (hdx j l)
+    have hy := abs_le.mp (hdy j l)
+    nlinarith
   · rw [fluxHx2D_def, musclLeftX2D_def, musclRightX2D_def, musclLeftX2D_def, musclRightX2D_def,
       musclLeftX2D_def, musclRightX2D_def]
     simp only [musclLeft_zero, musclRight_zero, hα45, v, Bx,
@@ -892,6 +965,189 @@ theorem intendedDomain_witness_theorem2_3 :
     exact ⟨h, hvK_ne⟩
   · intro i
     exact adaptive_wellBalanced_unitSource hdx (1 / 100) (1 / 2) hK i
+
+/-- Exact $y \leftrightarrow 1 - y$ reflection symmetry ($k \leftrightarrow M - k$ on vertices and
+$k \leftrightarrow M + 1 - k$ on cells) of the open-table 2D stage update
+`adaptiveDomainStageU2D` with constant indicator `Θ = c`. -/
+theorem adaptiveDomainStageU2D_reflectY {M : ℕ} {i k : ℤ}
+    (hi : 1 ≤ i ∧ i < (M : ℤ)) (hk : 1 ≤ k ∧ k < (M : ℤ))
+    (h dt θ c : ℝ) (u v : ℤ → ℤ → ℝ)
+    (hu : ∀ a b, u a ((M : ℤ) - b) = u a b)
+    (hv : ∀ a b, v a ((M : ℤ) + 1 - b) = v a b) :
+    adaptiveDomainStageU2D M .openTable h dt θ (fun _ _ ↦ c) u v i ((M : ℤ) - k) =
+      adaptiveDomainStageU2D M .openTable h dt θ (fun _ _ ↦ c) u v i k := by
+  have hminmod_comm : ∀ x y z : ℝ, minmod3 x y z = minmod3 z y x := fun x y z ↦ by
+    by_cases hp : 0 < x ∧ 0 < y ∧ 0 < z
+    · simp [minmod3_def, hp]; ac_rfl
+    · by_cases hn : x < 0 ∧ y < 0 ∧ z < 0
+      · have hp' : ¬(0 < z ∧ 0 < y ∧ 0 < x) := fun h ↦ hp ⟨h.2.2, h.2.1, h.1⟩
+        simp [minmod3_def, hp, hn, hp']; ac_rfl
+      · have hp' : ¬(0 < z ∧ 0 < y ∧ 0 < x) := fun h ↦ hp ⟨h.2.2, h.2.1, h.1⟩
+        have hn' : ¬(z < 0 ∧ y < 0 ∧ x < 0) := fun h ↦ hn ⟨h.2.2, h.2.1, h.1⟩
+        simp [minmod3_def, hp, hn, hp', hn']
+  have hk' : 1 ≤ (M : ℤ) - k ∧ (M : ℤ) - k < (M : ℤ) := ⟨by omega, by omega⟩
+  have hmc : ∀ a b,
+      maskCell2D M (fun _ _ ↦ c) a ((M : ℤ) + 1 - b) = maskCell2D M (fun _ _ ↦ c) a b := by
+    intro a b; simp only [maskCell2D_def]; split_ifs <;> first | omega | rfl
+  have hma : ∀ a b,
+      maskXEdge2D M (fun _ _ ↦ c) a ((M : ℤ) - b) = maskXEdge2D M (fun _ _ ↦ c) a b := by
+    intro a b; simp only [maskXEdge2D_def]; split_ifs <;> first | omega | rfl
+  have hmb : ∀ a b,
+      maskYEdge2D M (fun _ _ ↦ c) a ((M : ℤ) + 1 - b) = maskYEdge2D M (fun _ _ ↦ c) a b := by
+    intro a b; simp only [maskYEdge2D_def]; split_ifs <;> first | omega | rfl
+  have hα : ∀ a b, discreteSlopeX2D h u a ((M : ℤ) - b) = discreteSlopeX2D h u a b := by
+    intro a b; simp [discreteSlopeX2D_def, hu]
+  have hβ : ∀ a b, discreteSlopeY2D h u a ((M : ℤ) + 1 - b) = -discreteSlopeY2D h u a b := by
+    intro a b
+    have h1 : u a ((M : ℤ) + 1 - b) = u a (b - 1) := by
+      have := hu a (b - 1)
+      rwa [show (M : ℤ) - (b - 1) = (M : ℤ) + 1 - b by ring] at this
+    have h2 : u a ((M : ℤ) + 1 - b - 1) = u a b := by
+      have := hu a b
+      rwa [show (M : ℤ) + 1 - b - 1 = (M : ℤ) - b by ring]
+    rw [discreteSlopeY2D_def, discreteSlopeY2D_def, h1, h2]; ring
+  have hLα : ∀ a,
+      adaptiveLeftX2D θ (maskXEdge2D M (fun _ _ ↦ c)) (discreteSlopeX2D h u) a ((M : ℤ) - k) =
+        adaptiveLeftX2D θ (maskXEdge2D M (fun _ _ ↦ c)) (discreteSlopeX2D h u) a k := by
+    intro a
+    simp only [adaptiveLeftX2D_def, adaptiveLeft_def, musclSlope_def, hα, hma]
+  have hRα : ∀ a,
+      adaptiveRightX2D θ (maskXEdge2D M (fun _ _ ↦ c)) (discreteSlopeX2D h u) a ((M : ℤ) - k) =
+        adaptiveRightX2D θ (maskXEdge2D M (fun _ _ ↦ c)) (discreteSlopeX2D h u) a k := by
+    intro a
+    simp only [adaptiveRightX2D_def, adaptiveRight_def, musclSlope_def, hα, hma]
+  have hmusclY_v : ∀ a b,
+      musclSlope θ (fun l ↦ v a l) ((M : ℤ) + 1 - b) = -musclSlope θ (fun l ↦ v a l) b := by
+    intro a b
+    have h1 : v a ((M : ℤ) + 1 - b - 1) = v a (b + 1) := by
+      have := hv a (b + 1)
+      rwa [show (M : ℤ) + 1 - (b + 1) = (M : ℤ) + 1 - b - 1 by ring] at this
+    have h2 : v a ((M : ℤ) + 1 - b + 1) = v a (b - 1) := by
+      have := hv a (b - 1)
+      rwa [show (M : ℤ) + 1 - (b - 1) = (M : ℤ) + 1 - b + 1 by ring] at this
+    rw [musclSlope_def, musclSlope_def, hv a b, h1, h2]
+    rw [show v a b - v a (b + 1) = -(v a (b + 1) - v a b) by ring,
+        show (v a (b - 1) - v a (b + 1)) / 2 = -((v a (b + 1) - v a (b - 1)) / 2) by ring,
+        show v a (b - 1) - v a b = -(v a b - v a (b - 1)) by ring,
+        minmod3_neg, hminmod_comm]
+    ring
+  have hmusclY_β : ∀ a b,
+      musclSlope θ (fun l ↦ discreteSlopeY2D h u a l) ((M : ℤ) + 1 - b) =
+        musclSlope θ (fun l ↦ discreteSlopeY2D h u a l) b := by
+    intro a b
+    have h1 : discreteSlopeY2D h u a ((M : ℤ) + 1 - b - 1) = -discreteSlopeY2D h u a (b + 1) := by
+      have := hβ a (b + 1)
+      rwa [show (M : ℤ) + 1 - (b + 1) = (M : ℤ) + 1 - b - 1 by ring] at this
+    have h2 : discreteSlopeY2D h u a ((M : ℤ) + 1 - b + 1) = -discreteSlopeY2D h u a (b - 1) := by
+      have := hβ a (b - 1)
+      rwa [show (M : ℤ) + 1 - (b - 1) = (M : ℤ) + 1 - b + 1 by ring] at this
+    rw [musclSlope_def, musclSlope_def, hβ a b, h1, h2]
+    rw [show -discreteSlopeY2D h u a b - -discreteSlopeY2D h u a (b + 1) =
+          discreteSlopeY2D h u a (b + 1) - discreteSlopeY2D h u a b by ring,
+        show (-discreteSlopeY2D h u a (b - 1) - -discreteSlopeY2D h u a (b + 1)) / 2 =
+          (discreteSlopeY2D h u a (b + 1) - discreteSlopeY2D h u a (b - 1)) / 2 by ring,
+        show -discreteSlopeY2D h u a (b - 1) - -discreteSlopeY2D h u a b =
+          discreteSlopeY2D h u a b - discreteSlopeY2D h u a (b - 1) by ring,
+        hminmod_comm]
+  have hLβ :
+      adaptiveLeftY2D θ (maskYEdge2D M (fun _ _ ↦ c)) (discreteSlopeY2D h u) i ((M : ℤ) - k) =
+        -adaptiveRightY2D θ (maskYEdge2D M (fun _ _ ↦ c)) (discreteSlopeY2D h u) i (k + 1) := by
+    rw [adaptiveLeftY2D_def, adaptiveRightY2D_def, adaptiveLeft_def, adaptiveRight_def]
+    have hk1 : (M : ℤ) - k = (M : ℤ) + 1 - (k + 1) := by ring
+    rw [hk1, hmb, hβ, hmusclY_β]; ring
+  have hRβ :
+      adaptiveRightY2D θ (maskYEdge2D M (fun _ _ ↦ c)) (discreteSlopeY2D h u) i
+          ((M : ℤ) - k + 1) =
+        -adaptiveLeftY2D θ (maskYEdge2D M (fun _ _ ↦ c)) (discreteSlopeY2D h u) i k := by
+    rw [adaptiveRightY2D_def, adaptiveLeftY2D_def, adaptiveRight_def, adaptiveLeft_def]
+    have hk1 : (M : ℤ) - k + 1 = (M : ℤ) + 1 - k := by ring
+    rw [hk1, hmb, hβ, hmusclY_β]; ring
+  have hLx_v : ∀ a,
+      adaptiveLeftX2D θ (maskCell2D M (fun _ _ ↦ c)) v a ((M : ℤ) - k) +
+          adaptiveLeftX2D θ (maskCell2D M (fun _ _ ↦ c)) v a ((M : ℤ) - k + 1) =
+        adaptiveLeftX2D θ (maskCell2D M (fun _ _ ↦ c)) v a k +
+          adaptiveLeftX2D θ (maskCell2D M (fun _ _ ↦ c)) v a (k + 1) := by
+    intro a
+    have hm1 : ∀ b,
+        adaptiveLeftX2D θ (maskCell2D M (fun _ _ ↦ c)) v a ((M : ℤ) + 1 - b) =
+          adaptiveLeftX2D θ (maskCell2D M (fun _ _ ↦ c)) v a b := by
+      intro b
+      simp only [adaptiveLeftX2D_def, adaptiveLeft_def, musclSlope_def, hv _ b, hmc]
+    have ha1 := hm1 (k + 1)
+    have ha2 := hm1 k
+    rw [show (M : ℤ) + 1 - (k + 1) = (M : ℤ) - k by ring] at ha1
+    rw [show (M : ℤ) + 1 - k = (M : ℤ) - k + 1 by ring] at ha2
+    rw [ha1, ha2, add_comm]
+  have hRx_v : ∀ a,
+      adaptiveRightX2D θ (maskCell2D M (fun _ _ ↦ c)) v a ((M : ℤ) - k) +
+          adaptiveRightX2D θ (maskCell2D M (fun _ _ ↦ c)) v a ((M : ℤ) - k + 1) =
+        adaptiveRightX2D θ (maskCell2D M (fun _ _ ↦ c)) v a k +
+          adaptiveRightX2D θ (maskCell2D M (fun _ _ ↦ c)) v a (k + 1) := by
+    intro a
+    have hm1 : ∀ b,
+        adaptiveRightX2D θ (maskCell2D M (fun _ _ ↦ c)) v a ((M : ℤ) + 1 - b) =
+          adaptiveRightX2D θ (maskCell2D M (fun _ _ ↦ c)) v a b := by
+      intro b
+      simp only [adaptiveRightX2D_def, adaptiveRight_def, musclSlope_def, hv _ b, hmc]
+    have ha1 := hm1 (k + 1)
+    have ha2 := hm1 k
+    rw [show (M : ℤ) + 1 - (k + 1) = (M : ℤ) - k by ring] at ha1
+    rw [show (M : ℤ) + 1 - k = (M : ℤ) - k + 1 by ring] at ha2
+    rw [ha1, ha2, add_comm]
+  have hLy_v : ∀ a,
+      adaptiveLeftY2D θ (maskCell2D M (fun _ _ ↦ c)) v a ((M : ℤ) - k) =
+        adaptiveRightY2D θ (maskCell2D M (fun _ _ ↦ c)) v a (k + 1) := by
+    intro a
+    rw [adaptiveLeftY2D_def, adaptiveRightY2D_def, adaptiveLeft_def, adaptiveRight_def]
+    rw [show (M : ℤ) - k = (M : ℤ) + 1 - (k + 1) by ring, hmc, hv, hmusclY_v]; ring
+  have hRy_v : ∀ a,
+      adaptiveRightY2D θ (maskCell2D M (fun _ _ ↦ c)) v a ((M : ℤ) - k + 1) =
+        adaptiveLeftY2D θ (maskCell2D M (fun _ _ ↦ c)) v a k := by
+    intro a
+    rw [adaptiveRightY2D_def, adaptiveLeftY2D_def, adaptiveRight_def, adaptiveLeft_def]
+    rw [show (M : ℤ) - k + 1 = (M : ℤ) + 1 - k by ring, hmc, hv, hmusclY_v]; ring
+  have hfluxG_symm : ∀ aL aR bL bR vLx vRx vLy vRy : ℝ,
+      fluxG2D aL aR (-bR) (-bL) vLx vRx vRy vLy = fluxG2D aL aR bL bR vLx vRx vLy vRy := by
+    intro aL aR bL bR vLx vRx vLy vRy
+    have hmax_neg : ∀ x : ℝ, |max (-x) 0| = |min x 0| := fun x ↦ by
+      rcases le_total x 0 with hx | hx
+      · rw [min_eq_left hx, max_eq_left (neg_nonneg.mpr hx), abs_neg]
+      · rw [min_eq_right hx, max_eq_right (neg_nonpos.mpr hx)]
+    have hmin_neg : ∀ x : ℝ, |min (-x) 0| = |max x 0| := fun x ↦ by
+      rcases le_total x 0 with hx | hx
+      · rw [max_eq_right hx, min_eq_right (neg_nonneg.mpr hx)]
+      · rw [max_eq_left hx, min_eq_left (neg_nonpos.mpr hx), abs_neg]
+    have hsq : tildeFluxSq2D (-bR) (-bL) = tildeFluxSq2D bL bR := by
+      rw [tildeFluxSq2D_def, tildeFluxSq2D_def, hmax_neg, hmin_neg, max_comm]
+    rw [fluxG2D_def, fluxG2D_def, hsq, hmax_neg, hmin_neg, max_comm
+      ((Real.sqrt (|min bR 0| ^ 2 + tildeFluxSq2D aL aR) - 1) * vRy)
+      ((Real.sqrt (|max bL 0| ^ 2 + tildeFluxSq2D aL aR) - 1) * vLy)]
+  rw [adaptiveDomainStageU2D_def, adaptiveDomainStageU2D_def]
+  simp only [hi.1, hi.2, hk.1, hk.2, hk'.1, hk'.2, and_self, ↓reduceIte]
+  rw [hu i k, hLα i, hRα (i + 1), hLβ, hRβ, hLx_v i, hRx_v (i + 1),
+    hLy_v i, hLy_v (i + 1), hRy_v i, hRy_v (i + 1), hfluxG_symm]
+
+example :
+    let u : ℤ → ℤ → ℝ := fun i k ↦
+      if k = 1 ∨ k = 5 then
+        if i = 1 then 1 / 10
+        else if i = 2 then 3 / 10
+        else if i = 3 ∨ i = 4 then 6 / 10
+        else if i = 5 then 3 / 10
+        else 0
+      else 0
+    adaptiveDomainStageU2D 6 .openTable 1 (1 / 4) (1 / 2)
+        (fun _ _ ↦ 1) u (fun _ _ ↦ 1) 2 1 =
+      adaptiveDomainStageU2D 6 .openTable 1 (1 / 4) (1 / 2)
+        (fun _ _ ↦ 1) u (fun _ _ ↦ 1) 2 5 := by
+  intro u
+  have hu : ∀ a b, u a ((6 : ℕ) - b) = u a b := by
+    intro a b
+    simp only [u, Nat.cast_ofNat]
+    have hiff : (6 - b = 1 ∨ 6 - b = 5) ↔ (b = 1 ∨ b = 5) := by omega
+    simp only [hiff]
+  simpa using (adaptiveDomainStageU2D_reflectY (M := 6) (i := 2) (k := 1)
+    (by omega) (by omega) 1 (1 / 4) (1 / 2) 1 u (fun _ _ ↦ 1) hu (fun _ _ ↦ rfl)).symm
 
 end NonVacuity
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aritram Dhar, Avi Mukhopadhyay, "A
    bijective proof of an identity of Berkovich and Uncu", arXiv:2309.07785,
-   https://arxiv.org/abs/2309.07785v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2309.07785v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2309_07785.BerkovichUncu
 
 This module formalizes Section 4 (, Examples 4.1–4.4, –)
 of Aritram Dhar and Avi Mukhopadhyay, *"A bijective proof of an identity of Berkovich and Uncu"*
-(`arXiv:2309.07785v1`), under standard Lean axioms.
+(`arXiv:2309.07785v3`), under standard Lean axioms.
 
 For each of the four worked examples, both directions of the correspondence
 $\pi_d \rightleftarrows (T_a, \pi)$ are verified in full detail:
@@ -69,7 +69,7 @@ $\pi_d \rightleftarrows (T_a, \pi)$ are verified in full detail:
 
 ## Source correspondence
 
-Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v1`)
+Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v3`)
 
 * Section 4 (, lines 350–476):
   - Example 4.1 (, lines 352–423): `eg1Strict`–`eg1_berkovichUncuBijection_symm`.
@@ -80,7 +80,7 @@ Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v1`)
 ## Formalization Notes
 
 None in the main claims of Section 4; in the reverse-direction prose of Example 4.4
-(, line 460 of `arXiv:2309.07785v1`), the printed value `"b_3 = 3"` is a minor
+(, line 460 of `arXiv:2309.07785v3`), the printed value `"b_3 = 3"` is a minor
 typographical slip for `b_3 = 5` (confirmed by the forward paragraph `b_3 = 5`, the accompanying
 diagram showing five $\mathcal{B}_3$ cells, and the adjacent equation `d_3 = b_2 + b_3 = 6`). The
 true value `b_3 = 5` is verified in `eg4_doublyCoveredCount` and `eg4_diagramBlockCount_three`.

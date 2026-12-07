@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Sun, "Some Ramsey-type results",
-   arXiv:2305.01909 (v1), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
+   arXiv:2305.01909 (v2), https://arxiv.org/abs/2305.01909. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # General-Graph Characterizations of Bounded Vertex-Parameter Counts
 
-Extends the connected forbidden-subgraph characterizations of `arXiv:2305.01909v1` to general
+Extends the connected forbidden-subgraph characterizations of `arXiv:2305.01909v2` to general
 (possibly disconnected) finite simple graphs by bounding both the number of active connected
 components via disjoint copies of $P_3$ and $K_3$ and the per-component vertex count via the
 connected characterizations at parameter $4n$.
@@ -33,7 +33,7 @@ connected characterizations at parameter $4n$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2305.01909v1`):
+Corresponds to `main.tex` (`arXiv:2305.01909v2`):
 - `main.tex:490-508`: general-graph characterization of uniformly bounded
   $\#\{v \in V(G) : \deg(v) \ge 2\}$ (`bounded_deg_ge_two_iff`), including component-wise
   extraction of induced $P_3$ or $K_3$ and reduction to parameter $4n$.

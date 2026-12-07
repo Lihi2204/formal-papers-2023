@@ -54,14 +54,14 @@ Foundational definitions and properties from Section 2 of Dastbasteh and Shivji
 ## Source correspondence
 
 * `AdditiveCyclicCodes_Dastbasteh-Shivji.tex` (`arXiv:2301.00753v1`):
-  Section 2, Equation, and Section 4 parameter `e`.
+  Section 2, Eq. (2.1), and Section 4 parameter `e`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Matrix
 
@@ -246,7 +246,7 @@ theorem coord_ext {x y : F} (h0 : coordZero p F ω x = coordZero p F ω y)
 /-- Coordinatewise `ZMod p`-linear equivalence between `Fin n → F` and
 `(Fin n → ZMod p) × (Fin n → ZMod p)` sending
 `u ↦ (fun i ↦ coordZero (u i), fun i ↦ coordOne (u i))`. -/
-noncomputable def quadraticCoordEquiv (n : ℕ) :
+@[expose] noncomputable def quadraticCoordEquiv (n : ℕ) :
     (Fin n → F) ≃ₗ[ZMod p] ((Fin n → ZMod p) × (Fin n → ZMod p)) where
   toFun u := (fun i ↦ coordZero p F ω (u i), fun i ↦ coordOne p F ω (u i))
   invFun uv i := algebraMap (ZMod p) F (uv.1 i) + algebraMap (ZMod p) F (uv.2 i) * ω
@@ -260,17 +260,17 @@ noncomputable def quadraticCoordEquiv (n : ℕ) :
 
 @[simp]
 theorem quadraticCoordEquiv_apply_fst (n : ℕ) (u : Fin n → F) (i : Fin n) :
-    (quadraticCoordEquiv p F ω n u).1 i = coordZero p F ω (u i) := rfl
+    (quadraticCoordEquiv p F ω n u).1 i = coordZero p F ω (u i) := by rfl
 
 @[simp]
 theorem quadraticCoordEquiv_apply_snd (n : ℕ) (u : Fin n → F) (i : Fin n) :
-    (quadraticCoordEquiv p F ω n u).2 i = coordOne p F ω (u i) := rfl
+    (quadraticCoordEquiv p F ω n u).2 i = coordOne p F ω (u i) := by rfl
 
 @[simp]
 theorem quadraticCoordEquiv_symm_apply (n : ℕ)
     (uv : (Fin n → ZMod p) × (Fin n → ZMod p)) (i : Fin n) :
     (quadraticCoordEquiv p F ω n).symm uv i =
-      algebraMap (ZMod p) F (uv.1 i) + algebraMap (ZMod p) F (uv.2 i) * ω := rfl
+      algebraMap (ZMod p) F (uv.1 i) + algebraMap (ZMod p) F (uv.2 i) * ω := by rfl
 
 section
 include hb
@@ -321,7 +321,7 @@ theorem symplecticForm_apply (u v : Fin n → F) :
 theorem symplecticForm_eq_tauCeti (u v : Fin n → F) :
     symplecticForm p F ω n u v =
       TauCeti.symplecticForm (quadraticCoordEquiv p F ω n v) (quadraticCoordEquiv p F ω n u) :=
-  rfl
+  by rfl
 
 /-- `symplecticForm` is alternating (`⟨u, u⟩_s = 0`). -/
 theorem isAlt_symplecticForm :
@@ -366,7 +366,7 @@ theorem symplecticForm_cyclicShift (u v : Fin n → F) :
       coordZero p F ω (u i) * coordOne p F ω (v i))
 
 /-- The **symplectic dual** `C^{⊥_s}` of an additive code `C ≤ (Fin n → F)`. -/
-noncomputable def symplecticDual (C : Submodule (ZMod p) (Fin n → F)) :
+@[expose] noncomputable def symplecticDual (C : Submodule (ZMod p) (Fin n → F)) :
     Submodule (ZMod p) (Fin n → F) :=
   C.orthogonalBilin (symplecticForm p F ω n)
 
@@ -486,11 +486,11 @@ theorem finrank_add_finrank_symplecticDual (C : Submodule (ZMod p) (Fin n → F)
   exact hrk
 
 /-- An additive code `C ≤ (Fin n → F)` is **symplectic self-orthogonal** if `C ≤ C^{⊥_s}`. -/
-def IsSymplecticSelfOrthogonal (C : Submodule (ZMod p) (Fin n → F)) : Prop :=
+@[expose] def IsSymplecticSelfOrthogonal (C : Submodule (ZMod p) (Fin n → F)) : Prop :=
   C ≤ symplecticDual p F ω n C
 
 /-- An additive code `C ≤ (Fin n → F)` is **symplectic self-dual** if `C = C^{⊥_s}`. -/
-def IsSymplecticSelfDual (C : Submodule (ZMod p) (Fin n → F)) : Prop :=
+@[expose] def IsSymplecticSelfDual (C : Submodule (ZMod p) (Fin n → F)) : Prop :=
   C = symplecticDual p F ω n C
 
 theorem isSymplecticSelfOrthogonal_iff {C : Submodule (ZMod p) (Fin n → F)} :
@@ -511,7 +511,7 @@ theorem IsSymplecticSelfDual.finrank_eq {C : Submodule (ZMod p) (Fin n → F)}
 
 /-- The **nearly self-orthogonality parameter**
 `e(C) = dim_{𝔽_p}(C) - dim_{𝔽_p}(C ∩ C^{⊥_s})`. -/
-noncomputable def nearlySelfOrthogonalParam (C : Submodule (ZMod p) (Fin n → F)) : ℕ :=
+@[expose] noncomputable def nearlySelfOrthogonalParam (C : Submodule (ZMod p) (Fin n → F)) : ℕ :=
   Module.finrank (ZMod p) C -
     Module.finrank (ZMod p) (C ⊓ symplecticDual p F ω n C : Submodule (ZMod p) (Fin n → F))
 
@@ -551,14 +551,14 @@ section ExtendedMinDist
 
 /-- Extended minimum Hamming distance in `WithTop ℕ`, equal to `(Set.hammingMinDist C : WithTop ℕ)`
 when `C` is nontrivial and `⊤` when `C` is subsingleton (in particular `{0}`). -/
-noncomputable def extendedMinDist {α : Type*} [Zero α] {n : ℕ}
+@[expose] noncomputable def extendedMinDist {α : Type*} [Zero α] {n : ℕ}
     (C : Set (Fin n → α)) : WithTop ℕ := by
   classical
   exact ⨅ x ∈ C, ⨅ (_ : x ≠ 0), (hammingNorm x : WithTop ℕ)
 
 theorem extendedMinDist_def {α : Type*} [Zero α] {n : ℕ} (C : Set (Fin n → α)) :
     extendedMinDist C =
-      by classical exact ⨅ x ∈ C, ⨅ (_ : x ≠ 0), (hammingNorm x : WithTop ℕ) := rfl
+      by classical exact ⨅ x ∈ C, ⨅ (_ : x ≠ 0), (hammingNorm x : WithTop ℕ) := by rfl
 
 theorem extendedMinDist_of_nontrivial {α : Type*} [instDec : DecidableEq α] [AddGroup α] {n : ℕ}
     {C : AddSubgroup (Fin n → α)} (hC : (C : Set (Fin n → α)).Nontrivial) :

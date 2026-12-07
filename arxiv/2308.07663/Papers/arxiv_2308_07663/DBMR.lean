@@ -3,7 +3,7 @@ module
 Adapted (AI-generated Lean 4 formalization) from:
 Robert M. Polzin, Ilja Klebanov, Nikolas Nüsken, Péter Koltai,
 "Coherent set identification via direct low rank maximum likelihood estimation",
-arXiv:2308.07663 (v1), https://arxiv.org/abs/2308.07663.
+arXiv:2308.07663 (v3), https://arxiv.org/abs/2308.07663.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.InformationTheory.KullbackLeibler.KLFun
 # Likelihood-Based Estimation and Direct Bayesian Model Reduction (DBMR)
 
 Formalizes Section 4 (4.1–4.2, Problem 2, Algorithm 2, Remark 4, Lemma 5, Remarks 6–7) of
-`arXiv:2308.07663v1` (*Coherent set identification via direct low rank maximum likelihood
+`arXiv:2308.07663v3` (*Coherent set identification via direct low rank maximum likelihood
 estimation*, Polzin, Klebanov, Nüsken, Koltai) under standard Lean axioms (`bibliography.tex`,
 lines 296, 549–760).
 Main decls: `fullDataLikelihood`, `dbmrOutputFinset`, `dbmrOutputAssignment`, `mulLogEReal`,

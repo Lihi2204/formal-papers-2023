@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fan Tian, Misha E. Kilmer, Eric Miller,
    Abani Patra, "Tensor BM-Decomposition for Compression and Analysis of Video Data",
-   arXiv:2306.09201 (v1), https://arxiv.org/abs/2306.09201v1. Original paper copyright (c) 2023 the
+   arXiv:2306.09201 (v3), https://arxiv.org/abs/2306.09201v3. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ algorithm) and Supplement Section 1 (block Gauss–Seidel monotonicity, stationa
 BMD-ALS limits, global finite-length convergence via semialgebraic Kurdyka–Łojasiewicz theory under
 bounded iterates and positive-definite normal equations, and a border-BM-rank-`1` divergence
 counterexample when boundedness is omitted) of Fan Tian, Misha E. Kilmer, Eric Miller, and Abani
-Patra, *Tensor BM-Decomposition for Compression and Analysis of Video Data* (`arXiv:2306.09201v1`).
+Patra, *Tensor BM-Decomposition for Compression and Analysis of Video Data* (`arXiv:2306.09201v3`).
 All results are proved under standard Lean axioms.
 
 ## Main declarations

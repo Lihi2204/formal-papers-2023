@@ -1,7 +1,9 @@
-# Termination of Linear Loops under Commutative Updates (`arXiv:2302.01003v1`)
+# Termination of Linear Loops under Commutative Updates (`arXiv:2302.01003v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete Lean 4 formalization of Ruiwen Dong, *Termination of linear loops under commutative
-updates* (`arXiv:2302.01003v1`).
+updates* (`arXiv:2302.01003v2`).
 
 ## Source & Attribution
 
@@ -9,7 +11,7 @@ updates* (`arXiv:2302.01003v1`).
 - **Author**: Ruiwen Dong
 - **Copyright**: Copyright © 2023 Ruiwen Dong (retained under the Creative Commons license below)
 - **Source**: [https://arxiv.org/abs/2302.01003](https://arxiv.org/abs/2302.01003)
-  (`arXiv:2302.01003v1`); staged LaTeX source in `main.tex`
+  (`arXiv:2302.01003v2`); staged LaTeX source in `main.tex`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
   (full legal text at

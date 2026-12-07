@@ -1,10 +1,12 @@
 # `Papers/arxiv_2304_08238`: Gradient Estimates and Liouville Theorems for $\Delta_p v + a v^q = 0$
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`; zero
 `megatheorem`s and zero conditional conjecture hypotheses) of every definition, intermediate lemma,
 theorem, corollary, and remark in Jie He, Youde Wang, and Guodong Wei, *Gradient estimate for
 solutions of the equation $\Delta_p v + a v^q = 0$ on a complete Riemannian manifold*
-(`main.tex`, `arXiv:2304.08238v2`, updated 2023-09-17; `v1` submitted
+(`main.tex`, `arXiv:2304.08238v5`, updated 2023-09-17; `v1` submitted
 2023-04-17; published in *Mathematische Zeitschrift*, 2024, DOI `10.1007/s00209-024-03446-3`).
 
 > **Note on Theorem 1.3 (see `## Formalization Notes`):** Theorem 1.3 omits the side condition
@@ -23,7 +25,7 @@ solutions of the equation $\Delta_p v + a v^q = 0$ on a complete Riemannian mani
 - **Title**: *Gradient estimate for solutions of the equation $\Delta_p v + a v^q = 0$ on a complete Riemannian manifold*
 - **Author(s)**: Jie He, Youde Wang, Guodong Wei
 - **Copyright**: Copyright © 2024 Jie He, Youde Wang, Guodong Wei (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.08238 (`arXiv:2304.08238v2`, updated 2023-09-17; `v1` submitted 2023-04-17); DOI: https://doi.org/10.1007/s00209-024-03446-3; Mathematische Zeitschrift
+- **Source**: https://arxiv.org/abs/2304.08238 (`arXiv:2304.08238v5`, updated 2023-09-17; `v1` submitted 2023-04-17); DOI: https://doi.org/10.1007/s00209-024-03446-3; Mathematische Zeitschrift
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -80,7 +82,7 @@ dimension $\nu = \mathrm{saloffCosteDim}\,n$.
 
 ## Formalization Notes
 
-- **Side condition $a \ne 0$ in Theorem 1.3 (`main.tex:254-256`, proof lines `1077-1090`, specifically line `1089`, `arXiv:2304.08238v2`)**:
+- **Side condition $a \ne 0$ in Theorem 1.3 (`main.tex:254-256`, proof lines `1077-1090`, specifically line `1089`, `arXiv:2304.08238v5`)**:
   - **Source statement and proof**: Theorem 1.3 states that if $(M, g)$ is a complete non-compact
     Riemannian manifold with nonnegative Ricci curvature and $(a, p, q)$ satisfies Eq. (1.4) or
     Eq. (1.5) of Theorem 1.1, then $\Delta_p v + a v^q = 0$ admits no positive solutions. Line

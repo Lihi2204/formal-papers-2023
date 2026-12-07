@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Dmitrii A. Serkov, "On a construction of a partially
    non-anticipative multiselector and its applications to dynamic optimization
-   problems", arXiv:2305.00306 (v1), https://arxiv.org/abs/2305.00306.
+   problems", arXiv:2305.00306 (v2), https://arxiv.org/abs/2305.00306.
    Copyright (c) 2023 Dmitrii A. Serkov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -23,7 +23,7 @@ filtration $\mathcal{T} = \{[0, \tau] \mid \tau \in [0, 3]\}$ demonstrating orde
 algebraic sharpness properties of the single-set non-anticipative projection operator
 $\langle \cdot \rangle_H$, formalizing Sections 5.1 and 5.2 of Dmitrii A. Serkov, *On a
 construction of a partially non-anticipative multiselector and its applications to dynamic
-optimization problems* (`arXiv:2305.00306v1`):
+optimization problems* (`arXiv:2305.00306v2`):
 
 1. **Non-isotonicity in the observation set**: on a three-disturbance, three-trajectory carrier in
    $\mathbb{R}^{[0, 3]}$, $[0, 1] \subseteq [0, 2]$ holds while neither
@@ -88,7 +88,7 @@ All declarations reside in the `Papers.arxiv_2305_00306` namespace:
 
 ## Source correspondence
 
-Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v1`) and
+Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v2`) and
 companion figure files `pic1.tex` and `pic2.tex`:
 
 - Section 5.1, Example 1 (`\label{ex1}`, lines 1142–1183):

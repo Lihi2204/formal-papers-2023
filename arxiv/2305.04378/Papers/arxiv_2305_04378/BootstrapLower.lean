@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blanquicett, Janko Gravner, David
    Sivakoff, Luke Wilson, "Two-dimensional supercritical growth dynamics with one-dimensional
-   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v1, DOI:
+   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v2, DOI:
    https://doi.org/10.1214/25-aap2198. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ This module completes the lower bound for threshold-$r$ cross-neighborhood boots
 
 ## Source correspondence
 
-`lng2.tex` (`arXiv:2305.04378v1`):
+`lng2.tex` (`arXiv:2305.04378v2`):
 - `\label{lemma-bp-lb-key}` (lines 1275–1367): `lemma_bp_lb_key_generalD`, `lemma_bp_lb_key`.
 - `\label{lemma-bp-lower}` (lines 1216–1220, 1369–1379):
   `periodic_density_tendsto_zero_bootstrapZeroSet`, `lemma_bp_lower_isBoxSpanned`,

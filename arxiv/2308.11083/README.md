@@ -1,5 +1,7 @@
 # Formalization of *An Improved Drift Theorem for Balanced Allocations*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Paper: *An Improved Drift Theorem for Balanced Allocations*, by Dimitrios Los and Thomas Sauerwald (`main.tex`; `arXiv:2308.11083v1`, ACM Transactions on Algorithms, Publication Date `2024-10-11`, DOI `10.1145/3673900`).

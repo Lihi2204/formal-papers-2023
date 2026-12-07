@@ -105,7 +105,7 @@ Elizabeth Newman, Jack Michael Solomon, and Matthias Chung (`arXiv:2312.03180v1`
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Kronecker Matrix RealInnerProductSpace
 
@@ -191,7 +191,7 @@ noncomputable def relResidual [Fintype m] [Fintype K] (A : Matrix m K ℝ)
 
 lemma relResidual_def [Fintype m] [Fintype K] (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m)
     (x : EuclideanSpace ℝ K) :
-    relResidual A b x = ‖WithLp.toLp 2 (A *ᵥ x.ofLp) - b‖ / ‖b‖ := rfl
+    relResidual A b x = ‖WithLp.toLp 2 (A *ᵥ x.ofLp) - b‖ / ‖b‖ := by rfl
 
 /-- Non-negativity of `relResidual A b x`. -/
 lemma relResidual_nonneg [Fintype m] [Fintype K] (A : Matrix m K ℝ) (b : EuclideanSpace ℝ m)
@@ -224,7 +224,7 @@ noncomputable def relError [Fintype n] [Fintype K] (G : Matrix n K ℝ)
 
 lemma relError_def [Fintype n] [Fintype K] (G : Matrix n K ℝ) (yTrue : EuclideanSpace ℝ n)
     (x : EuclideanSpace ℝ K) :
-    relError G yTrue x = ‖yTrue - dictSynthesize G x‖ / ‖yTrue‖ := rfl
+    relError G yTrue x = ‖yTrue - dictSynthesize G x‖ / ‖yTrue‖ := by rfl
 
 /-- Non-negativity of `relError G yTrue x`. -/
 lemma relError_nonneg [Fintype n] [Fintype K] (G : Matrix n K ℝ) (yTrue : EuclideanSpace ℝ n)
@@ -246,7 +246,7 @@ noncomputable def relSparsity [Fintype n] [Fintype K] (yTrue : n → ℝ) (x : K
   (nnzVec x : ℝ) / (nnzVec yTrue : ℝ)
 
 lemma relSparsity_def [Fintype n] [Fintype K] (yTrue : n → ℝ) (x : K → ℝ) :
-    relSparsity yTrue x = (nnzVec x : ℝ) / (nnzVec yTrue : ℝ) := rfl
+    relSparsity yTrue x = (nnzVec x : ℝ) / (nnzVec yTrue : ℝ) := by rfl
 
 /-- Non-negativity of `relSparsity yTrue x`. -/
 lemma relSparsity_nonneg [Fintype n] [Fintype K] (yTrue : n → ℝ) (x : K → ℝ) :
@@ -274,7 +274,7 @@ noncomputable def nnzMatrix [Fintype m] [Fintype n] (C : Matrix m n ℝ) : ℕ :
   nnzVec (fun p : m × n ↦ C p.1 p.2)
 
 lemma nnzMatrix_def [Fintype m] [Fintype n] (C : Matrix m n ℝ) :
-    nnzMatrix C = nnzVec (fun p : m × n ↦ C p.1 p.2) := rfl
+    nnzMatrix C = nnzVec (fun p : m × n ↦ C p.1 p.2) := by rfl
 
 @[simp, grind =]
 lemma nnzMatrix_zero [Fintype m] [Fintype n] : nnzMatrix (0 : Matrix m n ℝ) = 0 := by
@@ -343,7 +343,7 @@ noncomputable def matrixDensity [Fintype m] [Fintype n] (C : Matrix m n ℝ) : �
   (nnzMatrix C : ℝ) / (Fintype.card m * Fintype.card n : ℝ)
 
 lemma matrixDensity_def [Fintype m] [Fintype n] (C : Matrix m n ℝ) :
-    matrixDensity C = (nnzMatrix C : ℝ) / (Fintype.card m * Fintype.card n : ℝ) := rfl
+    matrixDensity C = (nnzMatrix C : ℝ) / (Fintype.card m * Fintype.card n : ℝ) := by rfl
 
 /-- Non-negativity of `matrixDensity C`. -/
 lemma matrixDensity_nonneg [Fintype m] [Fintype n] (C : Matrix m n ℝ) :
@@ -380,7 +380,7 @@ noncomputable def tikhonovImageObj [Fintype m] [Fintype n] [Fintype ℓ] (C : Ma
 
 lemma tikhonovImageObj_def [Fintype m] [Fintype n] [Fintype ℓ] (C : Matrix m n ℝ)
     (L : Matrix ℓ n ℝ) (b : EuclideanSpace ℝ m) (μ : ℝ) (y : EuclideanSpace ℝ n) :
-    tikhonovImageObj C L b μ y = NNLS.primalObj C b y + μ * ‖WithLp.toLp 2 (L *ᵥ y.ofLp)‖ ^ 2 :=
+    tikhonovImageObj C L b μ y = NNLS.primalObj C b y + μ * ‖WithLp.toLp 2 (L *ᵥ y.ofLp)‖ ^ 2 := by
   rfl
 
 @[simp, grind =]
@@ -413,15 +413,15 @@ noncomputable def tikhonovAugMatrix (C : Matrix m n ℝ) (L : Matrix ℓ n ℝ) 
 
 lemma tikhonovAugMatrix_def (C : Matrix m n ℝ) (L : Matrix ℓ n ℝ) (μ : ℝ) :
     tikhonovAugMatrix C L μ =
-      Matrix.of (Sum.elim (fun i j ↦ C i j) (fun i j ↦ Real.sqrt (2 * μ) * L i j)) := rfl
+      Matrix.of (Sum.elim (fun i j ↦ C i j) (fun i j ↦ Real.sqrt (2 * μ) * L i j)) := by rfl
 
 @[simp, grind =]
 lemma tikhonovAugMatrix_apply_inl (C : Matrix m n ℝ) (L : Matrix ℓ n ℝ) (μ : ℝ) (i : m)
-    (j : n) : tikhonovAugMatrix C L μ (Sum.inl i) j = C i j := rfl
+    (j : n) : tikhonovAugMatrix C L μ (Sum.inl i) j = C i j := by rfl
 
 @[simp, grind =]
 lemma tikhonovAugMatrix_apply_inr (C : Matrix m n ℝ) (L : Matrix ℓ n ℝ) (μ : ℝ) (k : ℓ)
-    (j : n) : tikhonovAugMatrix C L μ (Sum.inr k) j = Real.sqrt (2 * μ) * L k j := rfl
+    (j : n) : tikhonovAugMatrix C L μ (Sum.inr k) j = Real.sqrt (2 * μ) * L k j := by rfl
 
 /-- Zero-padded augmented right-hand side $\begin{bmatrix} b \\ 0 \end{bmatrix}$ for generalized
 Tikhonov NNLS reduction. -/
@@ -429,15 +429,15 @@ def tikhonovAugRhs (b : EuclideanSpace ℝ m) : EuclideanSpace ℝ (m ⊕ ℓ) :
   WithLp.toLp 2 (Sum.elim b.ofLp 0)
 
 lemma tikhonovAugRhs_def (b : EuclideanSpace ℝ m) :
-    (tikhonovAugRhs b : EuclideanSpace ℝ (m ⊕ ℓ)) = WithLp.toLp 2 (Sum.elim b.ofLp 0) := rfl
+    (tikhonovAugRhs b : EuclideanSpace ℝ (m ⊕ ℓ)) = WithLp.toLp 2 (Sum.elim b.ofLp 0) := by rfl
 
 @[simp, grind =]
 lemma tikhonovAugRhs_apply_inl (b : EuclideanSpace ℝ m) (i : m) :
-    ((tikhonovAugRhs b : EuclideanSpace ℝ (m ⊕ ℓ)).ofLp (Sum.inl i)) = b.ofLp i := rfl
+    ((tikhonovAugRhs b : EuclideanSpace ℝ (m ⊕ ℓ)).ofLp (Sum.inl i)) = b.ofLp i := by rfl
 
 @[simp, grind =]
 lemma tikhonovAugRhs_apply_inr (b : EuclideanSpace ℝ m) (k : ℓ) :
-    ((tikhonovAugRhs b : EuclideanSpace ℝ (m ⊕ ℓ)).ofLp (Sum.inr k)) = 0 := rfl
+    ((tikhonovAugRhs b : EuclideanSpace ℝ (m ⊕ ℓ)).ofLp (Sum.inr k)) = 0 := by rfl
 
 @[simp, grind =]
 lemma tikhonovAugMatrix_mulVec_inl [Fintype n] (C : Matrix m n ℝ) (L : Matrix ℓ n ℝ) (μ : ℝ)
@@ -569,12 +569,12 @@ def IsFiniteDiffRow {α : Type*} (r : α → ℝ) : Prop :=
 
 lemma isFiniteDiffRow_def {α : Type*} (r : α → ℝ) :
     IsFiniteDiffRow r =
-      (∃ j₁ j₂ : α, j₁ ≠ j₂ ∧ r j₁ = 1 ∧ r j₂ = -1 ∧ ∀ j, j ≠ j₁ → j ≠ j₂ → r j = 0) := rfl
+      (∃ j₁ j₂ : α, j₁ ≠ j₂ ∧ r j₁ = 1 ∧ r j₂ = -1 ∧ ∀ j, j ≠ j₁ → j ≠ j₂ → r j = 0) := by rfl
 
 @[simp, grind =]
 lemma isFiniteDiffRow_iff {α : Type*} {r : α → ℝ} :
     IsFiniteDiffRow r ↔
-      ∃ j₁ j₂ : α, j₁ ≠ j₂ ∧ r j₁ = 1 ∧ r j₂ = -1 ∧ ∀ j, j ≠ j₁ → j ≠ j₂ → r j = 0 := Iff.rfl
+      ∃ j₁ j₂ : α, j₁ ≠ j₂ ∧ r j₁ = 1 ∧ r j₂ = -1 ∧ ∀ j, j ≠ j₁ → j ≠ j₂ → r j = 0 := by rfl
 
 private lemma isFiniteDiffRow_ite {α : Type*} [DecidableEq α] {j₁ j₂ : α} (hne : j₁ ≠ j₂) :
     IsFiniteDiffRow (fun p : α ↦ if p = j₁ then (1 : ℝ) else if p = j₂ then -1 else 0) :=
@@ -645,20 +645,20 @@ def pixelSmoother (M N : ℕ) :
 lemma pixelSmoother_def (M N : ℕ) :
     pixelSmoother M N = Matrix.of fun r p ↦ match r with
       | Sum.inl (i, j) => if p = (i, j.succ) then 1 else if p = (i, j.castSucc) then -1 else 0
-      | Sum.inr (i, j) => if p = (i.succ, j) then 1 else if p = (i.castSucc, j) then -1 else 0 :=
+      | Sum.inr (i, j) => if p = (i.succ, j) then 1 else if p = (i.castSucc, j) then -1 else 0 := by
   rfl
 
 @[simp, grind =]
 lemma pixelSmoother_apply_inl (M N : ℕ) (i : Fin (M + 1)) (j : Fin N)
     (p : Fin (M + 1) × Fin (N + 1)) :
     pixelSmoother M N (Sum.inl (i, j)) p =
-      if p = (i, j.succ) then 1 else if p = (i, j.castSucc) then -1 else 0 := rfl
+      if p = (i, j.succ) then 1 else if p = (i, j.castSucc) then -1 else 0 := by rfl
 
 @[simp, grind =]
 lemma pixelSmoother_apply_inr (M N : ℕ) (i : Fin M) (j : Fin (N + 1))
     (p : Fin (M + 1) × Fin (N + 1)) :
     pixelSmoother M N (Sum.inr (i, j)) p =
-      if p = (i.succ, j) then 1 else if p = (i.castSucc, j) then -1 else 0 := rfl
+      if p = (i.succ, j) then 1 else if p = (i.castSucc, j) then -1 else 0 := by rfl
 
 /-- Exact row count `(M + 1) * N + M * (N + 1)` of `pixelSmoother M N`. -/
 theorem pixelSmoother_row_card (M N : ℕ) :
@@ -719,49 +719,53 @@ theorem pixelSmoother_mulVec_eq_zero_iff (M N : ℕ) (y : Fin (M + 1) × Fin (N 
     rw [hy]
     exact mulVec_const_eq_zero_of_isFiniteDiffRow (isFiniteDiffRow_pixelSmoother M N) c
 
-/-- **Patch border smoother**: 2D finite-difference operator computing differences between adjacent
-pixels across horizontal and vertical patch boundaries on an
+/-- **Patch border smoother**: 2D finite-difference operator computing differences between all
+adjacent pixels straddling horizontal and vertical patch boundaries on an
 `((mp + 1)(p + 1)) × ((nq + 1)(q + 1))` block-partitioned image. -/
 def patchBorderSmoother (mp p nq q : ℕ) :
-    Matrix ((Fin (mp + 1) × Fin nq) ⊕ (Fin mp × Fin (nq + 1)))
+    Matrix (((Fin (mp + 1) × Fin (p + 1)) × Fin nq) ⊕
+        (Fin mp × (Fin (nq + 1) × Fin (q + 1))))
       ((Fin (mp + 1) × Fin (p + 1)) × (Fin (nq + 1) × Fin (q + 1))) ℝ :=
   Matrix.of fun r idx ↦ match r with
-    | Sum.inl (b₁, b₂) =>
-      if idx = ((b₁, 0), (b₂.succ, 0)) then 1
-      else if idx = ((b₁, 0), (b₂.castSucc, Fin.last q)) then -1 else 0
-    | Sum.inr (b₁, b₂) =>
-      if idx = ((b₁.succ, 0), (b₂, 0)) then 1
-      else if idx = ((b₁.castSucc, Fin.last p), (b₂, 0)) then -1 else 0
+    | Sum.inl ((b₁, u₁), b₂) =>
+      if idx = ((b₁, u₁), (b₂.succ, 0)) then 1
+      else if idx = ((b₁, u₁), (b₂.castSucc, Fin.last q)) then -1 else 0
+    | Sum.inr (b₁, (b₂, u₂)) =>
+      if idx = ((b₁.succ, 0), (b₂, u₂)) then 1
+      else if idx = ((b₁.castSucc, Fin.last p), (b₂, u₂)) then -1 else 0
 
 lemma patchBorderSmoother_def (mp p nq q : ℕ) :
     patchBorderSmoother mp p nq q =
       Matrix.of fun r idx ↦ match r with
-        | Sum.inl (b₁, b₂) =>
-          if idx = ((b₁, 0), (b₂.succ, 0)) then 1
-          else if idx = ((b₁, 0), (b₂.castSucc, Fin.last q)) then -1 else 0
-        | Sum.inr (b₁, b₂) =>
-          if idx = ((b₁.succ, 0), (b₂, 0)) then 1
-          else if idx = ((b₁.castSucc, Fin.last p), (b₂, 0)) then -1 else 0 := rfl
+        | Sum.inl ((b₁, u₁), b₂) =>
+          if idx = ((b₁, u₁), (b₂.succ, 0)) then 1
+          else if idx = ((b₁, u₁), (b₂.castSucc, Fin.last q)) then -1 else 0
+        | Sum.inr (b₁, (b₂, u₂)) =>
+          if idx = ((b₁.succ, 0), (b₂, u₂)) then 1
+          else if idx = ((b₁.castSucc, Fin.last p), (b₂, u₂)) then -1 else 0 := by rfl
 
 @[simp, grind =]
-lemma patchBorderSmoother_apply_inl (mp p nq q : ℕ) (b₁ : Fin (mp + 1)) (b₂ : Fin nq)
-    (idx : (Fin (mp + 1) × Fin (p + 1)) × (Fin (nq + 1) × Fin (q + 1))) :
-    patchBorderSmoother mp p nq q (Sum.inl (b₁, b₂)) idx =
-      if idx = ((b₁, 0), (b₂.succ, 0)) then 1
-      else if idx = ((b₁, 0), (b₂.castSucc, Fin.last q)) then -1 else 0 := rfl
+lemma patchBorderSmoother_apply_inl (mp p nq q : ℕ) (b₁ : Fin (mp + 1)) (u₁ : Fin (p + 1))
+    (b₂ : Fin nq) (idx : (Fin (mp + 1) × Fin (p + 1)) × (Fin (nq + 1) × Fin (q + 1))) :
+    patchBorderSmoother mp p nq q (Sum.inl ((b₁, u₁), b₂)) idx =
+      if idx = ((b₁, u₁), (b₂.succ, 0)) then 1
+      else if idx = ((b₁, u₁), (b₂.castSucc, Fin.last q)) then -1 else 0 := by rfl
 
 @[simp, grind =]
 lemma patchBorderSmoother_apply_inr (mp p nq q : ℕ) (b₁ : Fin mp) (b₂ : Fin (nq + 1))
-    (idx : (Fin (mp + 1) × Fin (p + 1)) × (Fin (nq + 1) × Fin (q + 1))) :
-    patchBorderSmoother mp p nq q (Sum.inr (b₁, b₂)) idx =
-      if idx = ((b₁.succ, 0), (b₂, 0)) then 1
-      else if idx = ((b₁.castSucc, Fin.last p), (b₂, 0)) then -1 else 0 := rfl
+    (u₂ : Fin (q + 1)) (idx : (Fin (mp + 1) × Fin (p + 1)) × (Fin (nq + 1) × Fin (q + 1))) :
+    patchBorderSmoother mp p nq q (Sum.inr (b₁, (b₂, u₂))) idx =
+      if idx = ((b₁.succ, 0), (b₂, u₂)) then 1
+      else if idx = ((b₁.castSucc, Fin.last p), (b₂, u₂)) then -1 else 0 := by rfl
 
-/-- Exact row count `(mp + 1) * nq + (nq + 1) * mp` of `patchBorderSmoother mp p nq q`. -/
-theorem patchBorderSmoother_row_card (mp nq : ℕ) :
-    Fintype.card ((Fin (mp + 1) × Fin nq) ⊕ (Fin mp × Fin (nq + 1))) =
-      (mp + 1) * nq + (nq + 1) * mp := by
-  simp [mul_comm]
+/-- Exact row count `(p + 1) * ((mp + 1) * nq) + (q + 1) * ((nq + 1) * mp)` of
+`patchBorderSmoother mp p nq q`. -/
+theorem patchBorderSmoother_row_card (mp p nq q : ℕ) :
+    Fintype.card (((Fin (mp + 1) × Fin (p + 1)) × Fin nq) ⊕
+        (Fin mp × (Fin (nq + 1) × Fin (q + 1)))) =
+      (p + 1) * ((mp + 1) * nq) + (q + 1) * ((nq + 1) * mp) := by
+  simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
+  ring
 
 /-- Exact column count `((mp + 1) * (p + 1)) * ((nq + 1) * (q + 1))` of
 `patchBorderSmoother mp p nq q`. -/
@@ -774,11 +778,11 @@ theorem patchBorderSmoother_col_card (mp p nq q : ℕ) :
 @[simp, grind =]
 theorem patchBorderSmoother_mulVec_inl (mp p nq q : ℕ)
     (y : (Fin (mp + 1) × Fin (p + 1)) × (Fin (nq + 1) × Fin (q + 1)) → ℝ)
-    (b₁ : Fin (mp + 1)) (b₂ : Fin nq) :
-    (patchBorderSmoother mp p nq q *ᵥ y) (Sum.inl (b₁, b₂)) =
-      y ((b₁, 0), (b₂.succ, 0)) - y ((b₁, 0), (b₂.castSucc, Fin.last q)) := by
-  have hne : ((b₁, (0 : Fin (p + 1))), (b₂.succ, (0 : Fin (q + 1)))) ≠
-      ((b₁, 0), (b₂.castSucc, Fin.last q)) := fun h ↦
+    (b₁ : Fin (mp + 1)) (u₁ : Fin (p + 1)) (b₂ : Fin nq) :
+    (patchBorderSmoother mp p nq q *ᵥ y) (Sum.inl ((b₁, u₁), b₂)) =
+      y ((b₁, u₁), (b₂.succ, 0)) - y ((b₁, u₁), (b₂.castSucc, Fin.last q)) := by
+  have hne : ((b₁, u₁), (b₂.succ, (0 : Fin (q + 1)))) ≠
+      ((b₁, u₁), (b₂.castSucc, Fin.last q)) := fun h ↦
     b₂.castSucc_lt_succ.ne' (congrArg (fun x ↦ x.2.1) h)
   exact dotProduct_ite_diff hne y
 
@@ -786,19 +790,20 @@ theorem patchBorderSmoother_mulVec_inl (mp p nq q : ℕ)
 @[simp, grind =]
 theorem patchBorderSmoother_mulVec_inr (mp p nq q : ℕ)
     (y : (Fin (mp + 1) × Fin (p + 1)) × (Fin (nq + 1) × Fin (q + 1)) → ℝ)
-    (b₁ : Fin mp) (b₂ : Fin (nq + 1)) :
-    (patchBorderSmoother mp p nq q *ᵥ y) (Sum.inr (b₁, b₂)) =
-      y ((b₁.succ, 0), (b₂, 0)) - y ((b₁.castSucc, Fin.last p), (b₂, 0)) := by
-  have hne : ((b₁.succ, (0 : Fin (p + 1))), (b₂, (0 : Fin (q + 1)))) ≠
-      ((b₁.castSucc, Fin.last p), (b₂, 0)) := fun h ↦
+    (b₁ : Fin mp) (b₂ : Fin (nq + 1)) (u₂ : Fin (q + 1)) :
+    (patchBorderSmoother mp p nq q *ᵥ y) (Sum.inr (b₁, (b₂, u₂))) =
+      y ((b₁.succ, 0), (b₂, u₂)) - y ((b₁.castSucc, Fin.last p), (b₂, u₂)) := by
+  have hne : ((b₁.succ, (0 : Fin (p + 1))), (b₂, u₂)) ≠
+      ((b₁.castSucc, Fin.last p), (b₂, u₂)) := fun h ↦
     b₁.castSucc_lt_succ.ne' (congrArg (fun x ↦ x.1.1) h)
   exact dotProduct_ite_diff hne y
 
 /-- Every row of `patchBorderSmoother mp p nq q` is a finite-difference row. -/
 theorem isFiniteDiffRow_patchBorderSmoother (mp p nq q : ℕ)
-    (r : (Fin (mp + 1) × Fin nq) ⊕ (Fin mp × Fin (nq + 1))) :
+    (r : ((Fin (mp + 1) × Fin (p + 1)) × Fin nq) ⊕
+      (Fin mp × (Fin (nq + 1) × Fin (q + 1)))) :
     IsFiniteDiffRow (patchBorderSmoother mp p nq q r) := by
-  rcases r with ⟨b₁, b₂⟩ | ⟨b₁, b₂⟩
+  rcases r with ⟨⟨b₁, u₁⟩, b₂⟩ | ⟨b₁, ⟨b₂, u₂⟩⟩
   · exact isFiniteDiffRow_ite (α := (Fin (mp + 1) × Fin (p + 1)) ×
         (Fin (nq + 1) × Fin (q + 1))) fun h ↦
       b₂.castSucc_lt_succ.ne' (congrArg (fun x ↦ x.2.1) h)
@@ -808,7 +813,8 @@ theorem isFiniteDiffRow_patchBorderSmoother (mp p nq q : ℕ)
 
 /-- Exact nonzero entry count of `patchBorderSmoother mp p nq q`. -/
 theorem nnzMatrix_patchBorderSmoother (mp p nq q : ℕ) :
-    nnzMatrix (patchBorderSmoother mp p nq q) = 2 * ((mp + 1) * nq + (nq + 1) * mp) := by
+    nnzMatrix (patchBorderSmoother mp p nq q) =
+      2 * ((p + 1) * ((mp + 1) * nq) + (q + 1) * ((nq + 1) * mp)) := by
   rw [nnzMatrix_eq_two_mul_card_of_isFiniteDiffRow (isFiniteDiffRow_patchBorderSmoother mp p nq q),
     patchBorderSmoother_row_card]
 
@@ -816,6 +822,17 @@ theorem nnzMatrix_patchBorderSmoother (mp p nq q : ℕ) :
 theorem patchBorderSmoother_mulVec_const_eq_zero (mp p nq q : ℕ) (c : ℝ) :
     patchBorderSmoother mp p nq q *ᵥ (fun _ ↦ c) = 0 :=
   mulVec_const_eq_zero_of_isFiniteDiffRow (isFiniteDiffRow_patchBorderSmoother mp p nq q) c
+
+/-- Non-trivial boundary sensitivity across local index `u₁ = 1` on a `2 × 4` image of two `2 × 2`
+patches (`mp = 0, p = 1, nq = 1, q = 1`). -/
+theorem patchBorderSmoother_two_patch_seam_witness :
+    let L := patchBorderSmoother 0 1 1 1
+    let y : (Fin 1 × Fin 2) × (Fin 2 × Fin 2) → ℝ :=
+      fun idx ↦ if idx = ((0, 1), (1, 0)) then 1 else 0
+    Fintype.card (((Fin 1 × Fin 2) × Fin 1) ⊕ (Fin 0 × (Fin 2 × Fin 2))) = 2 ∧
+      (L *ᵥ y) (Sum.inl ((0, 1), 0)) = 1 := by
+  refine ⟨patchBorderSmoother_row_card 0 1 1 1, ?_⟩
+  simp [patchBorderSmoother_mulVec_inl]
 
 /-- **Patch smoother**: 2D finite-difference operator computing differences between corresponding
 local pixels `(u₁, u₂)` of horizontally and vertically adjacent patches. -/
@@ -838,7 +855,7 @@ lemma patchSmoother_def (mp p nq q : ℕ) :
           else if idx = ((b₁, u₁), (b₂.castSucc, u₂)) then -1 else 0
         | ((u₁, u₂), Sum.inr (b₁, b₂)) =>
           if idx = ((b₁.succ, u₁), (b₂, u₂)) then 1
-          else if idx = ((b₁.castSucc, u₁), (b₂, u₂)) then -1 else 0 := rfl
+          else if idx = ((b₁.castSucc, u₁), (b₂, u₂)) then -1 else 0 := by rfl
 
 @[simp, grind =]
 lemma patchSmoother_apply_inl (mp p nq q : ℕ) (u₁ : Fin (p + 1)) (u₂ : Fin (q + 1))
@@ -846,7 +863,7 @@ lemma patchSmoother_apply_inl (mp p nq q : ℕ) (u₁ : Fin (p + 1)) (u₂ : Fin
     (idx : (Fin (mp + 1) × Fin (p + 1)) × (Fin (nq + 1) × Fin (q + 1))) :
     patchSmoother mp p nq q ((u₁, u₂), Sum.inl (b₁, b₂)) idx =
       if idx = ((b₁, u₁), (b₂.succ, u₂)) then 1
-      else if idx = ((b₁, u₁), (b₂.castSucc, u₂)) then -1 else 0 := rfl
+      else if idx = ((b₁, u₁), (b₂.castSucc, u₂)) then -1 else 0 := by rfl
 
 @[simp, grind =]
 lemma patchSmoother_apply_inr (mp p nq q : ℕ) (u₁ : Fin (p + 1)) (u₂ : Fin (q + 1))
@@ -854,7 +871,7 @@ lemma patchSmoother_apply_inr (mp p nq q : ℕ) (u₁ : Fin (p + 1)) (u₂ : Fin
     (idx : (Fin (mp + 1) × Fin (p + 1)) × (Fin (nq + 1) × Fin (q + 1))) :
     patchSmoother mp p nq q ((u₁, u₂), Sum.inr (b₁, b₂)) idx =
       if idx = ((b₁.succ, u₁), (b₂, u₂)) then 1
-      else if idx = ((b₁.castSucc, u₁), (b₂, u₂)) then -1 else 0 := rfl
+      else if idx = ((b₁.castSucc, u₁), (b₂, u₂)) then -1 else 0 := by rfl
 
 /-- Exact row count `((p + 1) * (q + 1)) * ((mp + 1) * nq + (nq + 1) * mp)` of
 `patchSmoother mp p nq q`. -/
@@ -954,12 +971,14 @@ noncomputable def bandedToeplitz1D (N bw : ℕ) (σ : ℝ) : Matrix (Fin N) (Fin
 
 lemma bandedToeplitz1D_def (N bw : ℕ) (σ : ℝ) :
     bandedToeplitz1D N bw σ = Matrix.of fun i j ↦
-      if Nat.dist i.1 j.1 < bw then Real.exp (-(Nat.dist i.1 j.1 : ℝ) / (2 * σ ^ 2)) else 0 := rfl
+      if Nat.dist i.1 j.1 < bw then Real.exp (-(Nat.dist i.1 j.1 : ℝ) / (2 * σ ^ 2)) else 0 := by
+  rfl
 
 @[simp, grind =]
 lemma bandedToeplitz1D_apply (N bw : ℕ) (σ : ℝ) (i j : Fin N) :
     bandedToeplitz1D N bw σ i j =
-      if Nat.dist i.1 j.1 < bw then Real.exp (-(Nat.dist i.1 j.1 : ℝ) / (2 * σ ^ 2)) else 0 := rfl
+      if Nat.dist i.1 j.1 < bw then Real.exp (-(Nat.dist i.1 j.1 : ℝ) / (2 * σ ^ 2)) else 0 := by
+  rfl
 
 /-- Entrywise non-negativity of `bandedToeplitz1D`. -/
 lemma bandedToeplitz1D_nonneg (N bw : ℕ) (σ : ℝ) (i j : Fin N) :
@@ -1075,12 +1094,12 @@ noncomputable def gaussianBlur2D (N bw : ℕ) (σ : ℝ) :
   bandedToeplitz1D N bw σ ⊗ₖ bandedToeplitz1D N bw σ
 
 lemma gaussianBlur2D_def (N bw : ℕ) (σ : ℝ) :
-    gaussianBlur2D N bw σ = bandedToeplitz1D N bw σ ⊗ₖ bandedToeplitz1D N bw σ := rfl
+    gaussianBlur2D N bw σ = bandedToeplitz1D N bw σ ⊗ₖ bandedToeplitz1D N bw σ := by rfl
 
 @[simp, grind =]
 lemma gaussianBlur2D_apply (N bw : ℕ) (σ : ℝ) (p q : Fin N × Fin N) :
     gaussianBlur2D N bw σ p q =
-      bandedToeplitz1D N bw σ p.1 q.1 * bandedToeplitz1D N bw σ p.2 q.2 := rfl
+      bandedToeplitz1D N bw σ p.1 q.1 * bandedToeplitz1D N bw σ p.2 q.2 := by rfl
 
 /-- Entrywise non-negativity of `gaussianBlur2D`. -/
 lemma gaussianBlur2D_nonneg (N bw : ℕ) (σ : ℝ) (p q : Fin N × Fin N) :
@@ -1254,13 +1273,13 @@ def superresMatrix {M : ℕ} {lowIdx highIdx : Type*} [Fintype highIdx]
 
 lemma superresMatrix_def {M : ℕ} {lowIdx highIdx : Type*} [Fintype highIdx]
     (R : Matrix lowIdx highIdx ℝ) (S : Fin M → Matrix highIdx highIdx ℝ) :
-    superresMatrix R S = Matrix.of fun p j ↦ (R * S p.1) p.2 j := rfl
+    superresMatrix R S = Matrix.of fun p j ↦ (R * S p.1) p.2 j := by rfl
 
 @[simp, grind =]
 lemma superresMatrix_apply {M : ℕ} {lowIdx highIdx : Type*} [Fintype highIdx]
     (R : Matrix lowIdx highIdx ℝ) (S : Fin M → Matrix highIdx highIdx ℝ)
     (p : Fin M × lowIdx) (j : highIdx) :
-    superresMatrix R S p j = (R * S p.1) p.2 j := rfl
+    superresMatrix R S p j = (R * S p.1) p.2 j := by rfl
 
 /-- Evaluation of `superresMatrix R S *ᵥ y` at frame `k` and low-resolution pixel `i`. -/
 @[simp, grind =]
@@ -1277,11 +1296,11 @@ def superresRhs {M : ℕ} {lowIdx : Type*} (bSeq : Fin M → EuclideanSpace ℝ 
   WithLp.toLp 2 (fun p ↦ (bSeq p.1).ofLp p.2)
 
 lemma superresRhs_def {M : ℕ} {lowIdx : Type*} (bSeq : Fin M → EuclideanSpace ℝ lowIdx) :
-    superresRhs bSeq = WithLp.toLp 2 (fun p ↦ (bSeq p.1).ofLp p.2) := rfl
+    superresRhs bSeq = WithLp.toLp 2 (fun p ↦ (bSeq p.1).ofLp p.2) := by rfl
 
 @[simp, grind =]
 lemma superresRhs_apply {M : ℕ} {lowIdx : Type*} (bSeq : Fin M → EuclideanSpace ℝ lowIdx)
-    (p : Fin M × lowIdx) : (superresRhs bSeq).ofLp p = (bSeq p.1).ofLp p.2 := rfl
+    (p : Fin M × lowIdx) : (superresRhs bSeq).ofLp p = (bSeq p.1).ofLp p.2 := by rfl
 
 /-- Squared residual identity for the stacked superresolution system. -/
 theorem norm_sq_superresMatrix_sub_superresRhs {M : ℕ} {lowIdx highIdx : Type*}
@@ -1360,13 +1379,13 @@ def twoByTwoSubsampleSel : Fin 2 ↪ Fin 2 × Fin 2 where
 
 lemma twoByTwoSubsampleSel_def :
     twoByTwoSubsampleSel = ⟨fun r ↦ if r = 0 then (0, 0) else (1, 1), fun r₁ r₂ h ↦ by
-      fin_cases r₁ <;> fin_cases r₂ <;> simp_all⟩ := rfl
+      fin_cases r₁ <;> fin_cases r₂ <;> simp_all⟩ := by rfl
 
 @[simp, grind =]
-lemma twoByTwoSubsampleSel_zero : twoByTwoSubsampleSel 0 = (0, 0) := rfl
+lemma twoByTwoSubsampleSel_zero : twoByTwoSubsampleSel 0 = (0, 0) := by rfl
 
 @[simp, grind =]
-lemma twoByTwoSubsampleSel_one : twoByTwoSubsampleSel 1 = (1, 1) := rfl
+lemma twoByTwoSubsampleSel_one : twoByTwoSubsampleSel 1 = (1, 1) := by rfl
 
 /-- The `2 × 4` missing-pixel subsampling operator on `Fin 2 × Fin 2` is underdetermined and has
 density `1 / 4`. -/

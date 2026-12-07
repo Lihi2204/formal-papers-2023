@@ -41,10 +41,10 @@ axioms.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2312.02805v1`), Section 2.2 & Section 4.4:
-* Analytic fixed-point family `φ^*_z` (Theorem 2.7 `\label{pap1-Resolventtheorem}`, Eq. (2.9))
-  and extension from large `η = Im(z)` to all `ℂ⁺` (Proposition 4.7
-  `\label{pap1-Banachconcentration}` and Claim 4.9 `\label{pap1-claimbound}`).
+`main.tex` (`arXiv:2312.02805v1`), Section 2.2 & Section 4:
+* Analytic fixed-point family `φ^*_z` (Theorem 2.9, Eq. (2.14))
+  and extension from large `η = Im(z)` to all `ℂ⁺` (Section 4.1 Proposition 1.7
+  and Section 4.2 Claim 2.2).
 -/
 
 public section

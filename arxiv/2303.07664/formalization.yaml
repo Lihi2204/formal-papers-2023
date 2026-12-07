@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2303.07664"
     source_category: "arxiv"
     arxiv: "2303.07664"
+    arxiv_version: "v2"
     submitted_date: "2023-03-14"
     updated_date: "2024-08-12"
     venue: "SCIENTIA, Series A: Mathematical Sciences, Vol. 35 (2025) 27 - 35"

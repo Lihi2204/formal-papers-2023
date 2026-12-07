@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 # Extended Gauss-Newton Method, Born Modeling, Step Length, and Double Sketching
 
 This module formalizes Sections 3.1–3.6 (including Figure 1 `imagepoint`) of Ali Gholami,
-*An extended Gauss-Newton method for full waveform inversion* (`arXiv:2302.04124v1`):
+*An extended Gauss-Newton method for full waveform inversion* (`arXiv:2302.04124v2`):
 
 - **Section 3.1 (Equations (19)–(23))**:
   - Relaxed Extended Gauss-Newton (EGN) Sylvester matrix equation
@@ -45,16 +45,20 @@ This module formalizes Sections 3.1–3.6 (including Figure 1 `imagepoint`) of A
     scattering paths (`extendedBornDataMatrix_apply_decomp`), and least-squares normal-equation
     equivalences (`isMinOn_extendedBornMisfit_iff_sylvester`,
     `isMinOn_bornMisfit_iff_gaussNewton`).
-- **Section 3.3 (Fresnel-Zone Stencil Averaging)**:
-  - Entrywise cross-correlation formula `egnDirectionDeblur_apply` and Fresnel-zone stencil
-    averaging (`fresnelAverage`, `fresnelAverage_singleton`, `fresnelAverage_isHermitian_symm`).
-- **Section 3.4 (Equations (26)–(27))**:
+- **Section 3.3 (Equation (26), Fresnel-Zone Weighted Half-Offset Extraction)**:
+  - Entrywise cross-correlation formula `egnDirectionDeblur_apply`, general weighted symmetric
+    half-offset cross-correlation operator (`fresnelSearchDirection`, `fresnelWeightedAverage`,
+    `fresnelSearchDirection_eq_fresnelWeightedAverage_deblur`), zero-offset specialization
+    (`fresnelWeightedAverage_zero_offset`), and uniform row-stencil specialization
+    (`fresnelAverage`, `fresnelAverage_singleton`, `fresnelAverage_eq_col_average_of_isHermitian`,
+    `sum_card_mul_fresnelAverage`, `sum_card_mul_fresnelAverage_of_isHermitian`).
+- **Section 3.4 (Equations (27)–(28))**:
   - Line-search model update (`modelUpdate`), exact derivative of `α ↦ E(m + α δm)`
     (`hasDerivAt_misfitObjective_line`), real-projected fixed-point step-length map
     (`stepLengthPhi`, `hasDerivAt_misfitObjective_line_eq_zero_iff`), fixed-point iteration
     (`stepLengthIter`), and recovery of Pratt's linearized Gauss-Newton step length at the
     first iterate (`stepLengthIter_one_eq_pratt`).
-- **Sections 3.5–3.6 (Equations (28)–(29))**:
+- **Sections 3.5–3.6 (Equations (29)–(30))**:
   - Randomized double-sketching operators (`sketchedReceiverGreen`, `sketchedSourceWavefield`,
     `sketchedResidual`), exact recovery under left-coisometric sketches, unbiasedness in
     expectation (`MeasureTheory.integral`), and wave-equation solve counts
@@ -73,7 +77,7 @@ section Section31EGNSystem
 variable {n r s : Type*} [Fintype n] [Fintype r] [Fintype s]
 
 /-- Left-hand side `Sᴴ * S * Δm * Uᴴ * U` of the Extended Gauss-Newton Sylvester matrix equation
-(`2022_EGN.tex`, Section 3.1, eq. `Extended_GN`). -/
+(`EGN_final_2024.tex`, Section 3.1, eq. `Extended_GN`). -/
 def egnSylvesterLHS (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δm : Matrix n n ℂ) : Matrix n n ℂ :=
   Sᴴ * S * Δm * Uᴴ * U
 
@@ -82,7 +86,7 @@ theorem egnSylvesterLHS_def (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δm : Mat
   unfold egnSylvesterLHS; rfl
 
 /-- Right-hand side `Sᴴ * Δd * U` of the Extended Gauss-Newton Sylvester matrix equation
-(`2022_EGN.tex`, Section 3.1, eq. `Extended_GN`). -/
+(`EGN_final_2024.tex`, Section 3.1, eq. `Extended_GN`). -/
 def egnSylvesterRHS (S : Matrix r n ℂ) (Δd : Matrix r s ℂ) (U : Matrix s n ℂ) : Matrix n n ℂ :=
   Sᴴ * Δd * U
 
@@ -91,9 +95,9 @@ theorem egnSylvesterRHS_def (S : Matrix r n ℂ) (Δd : Matrix r s ℂ) (U : Mat
     egnSylvesterRHS S Δd U = Sᴴ * Δd * U := by
   unfold egnSylvesterRHS; rfl
 
-/-- **Diagonal specialization of Equation (19)** (`2022_EGN.tex`, Section 3.1, line 247):
-restricting `Δm = diagonal δm` in the EGN Sylvester equation and comparing diagonal entries
-is equivalent to solving the standard Gauss-Newton system `H_GN δm = -∇E`. -/
+/-- **Diagonal specialization of Equation (19)** (`EGN_final_2024.tex`, Section 3.1,
+lines 231–240): restricting `Δm = diagonal δm` in the EGN Sylvester equation and comparing
+diagonal entries is equivalent to solving the standard Gauss-Newton system `H_GN δm = -∇E`. -/
 theorem egnSylvester_diagonal_iff_gaussNewton [DecidableEq n]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ)
     (B : Matrix n s ℂ) (D : Matrix r s ℂ) (m : n → ℝ) (δm : n → ℂ) :
@@ -107,7 +111,7 @@ theorem egnSylvester_diagonal_iff_gaussNewton [DecidableEq n]
   refine forall_congr' fun j => ?_
   simp only [egnSylvesterLHS_def, egnSylvesterRHS_def, Matrix.mul_assoc]
 
-/-- Damped receiver-space Hessian `H_r = S * Sᴴ + μ_S I` (`2022_EGN.tex`, eq. `Hessians`). -/
+/-- Damped receiver-space Hessian `H_r = S * Sᴴ + μ_S I` (`EGN_final_2024.tex`, eq. `Hessians`). -/
 def receiverSpaceHessian [DecidableEq r] (S : Matrix r n ℂ) (μS : ℝ) : Matrix r r ℂ :=
   S * Sᴴ + (μS : ℂ) • (1 : Matrix r r ℂ)
 
@@ -116,7 +120,7 @@ theorem receiverSpaceHessian_def [DecidableEq r] (S : Matrix r n ℂ) (μS : ℝ
     receiverSpaceHessian S μS = S * Sᴴ + (μS : ℂ) • (1 : Matrix r r ℂ) := by
   unfold receiverSpaceHessian; rfl
 
-/-- Damped source-space Hessian `H_s = U * Uᴴ + μ_U I` (`2022_EGN.tex`, eq. `Hessians`). -/
+/-- Damped source-space Hessian `H_s = U * Uᴴ + μ_U I` (`EGN_final_2024.tex`, eq. `Hessians`). -/
 def sourceSpaceHessian [DecidableEq s] (U : Matrix s n ℂ) (μU : ℝ) : Matrix s s ℂ :=
   U * Uᴴ + (μU : ℂ) • (1 : Matrix s s ℂ)
 
@@ -147,7 +151,8 @@ theorem isUnit_sourceSpaceHessian [DecidableEq s] (U : Matrix s n ℂ) {μU : �
   rw [sourceSpaceHessian_def]
   exact isUnit_mul_conjTranspose_add_smul_one U hμU
 
-/-- Deblurred extended data residual `Δdᵉ = H_r⁻¹ * Δd * H_s⁻¹` (`2022_EGN.tex`, eq. `deblur`). -/
+/-- Deblurred extended data residual `Δdᵉ = H_r⁻¹ * Δd * H_s⁻¹`
+(`EGN_final_2024.tex`, eq. `deblur`). -/
 noncomputable def deblurredResidual [DecidableEq r] [DecidableEq s]
     (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δd : Matrix r s ℂ) (μS μU : ℝ) : Matrix r s ℂ :=
   (receiverSpaceHessian S μS)⁻¹ * Δd * (sourceSpaceHessian U μU)⁻¹
@@ -159,7 +164,7 @@ theorem deblurredResidual_def [DecidableEq r] [DecidableEq s]
   unfold deblurredResidual; rfl
 
 /-- Normal-equation closed form of the damped EGN search direction
-`Δm = (Sᴴ S + μ_S I)⁻¹ Sᴴ Δd U (Uᴴ U + μ_U I)⁻¹` (`2022_EGN.tex`, eq. `dm_ext`). -/
+`Δm = (Sᴴ S + μ_S I)⁻¹ Sᴴ Δd U (Uᴴ U + μ_U I)⁻¹` (`EGN_final_2024.tex`, eq. `dm_ext`). -/
 noncomputable def egnDirectionNormal [DecidableEq n]
     (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δd : Matrix r s ℂ) (μS μU : ℝ) : Matrix n n ℂ :=
   (Sᴴ * S + (μS : ℂ) • (1 : Matrix n n ℂ))⁻¹ * Sᴴ * Δd * U *
@@ -173,7 +178,7 @@ theorem egnDirectionNormal_def [DecidableEq n]
   unfold egnDirectionNormal; rfl
 
 /-- Data-space deblurring form of the damped EGN search direction
-`Δm = Sᴴ Δdᵉ U` (`2022_EGN.tex`, eq. `Delta_m`). -/
+`Δm = Sᴴ Δdᵉ U` (`EGN_final_2024.tex`, eq. `Delta_m`). -/
 noncomputable def egnDirectionDeblur [DecidableEq r] [DecidableEq s]
     (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δd : Matrix r s ℂ) (μS μU : ℝ) : Matrix n n ℂ :=
   Sᴴ * deblurredResidual S U Δd μS μU * U
@@ -183,7 +188,7 @@ theorem egnDirectionDeblur_def [DecidableEq r] [DecidableEq s]
     egnDirectionDeblur S U Δd μS μU = Sᴴ * deblurredResidual S U Δd μS μU * U := by
   unfold egnDirectionDeblur; rfl
 
-/-- **Equivalence of Equations (20) and (21)** (`2022_EGN.tex`, eqs. `dm_ext` & `Delta_m`):
+/-- **Equivalence of Equations (20) and (21)** (`EGN_final_2024.tex`, eqs. `dm_ext` & `Delta_m`):
 for `μ_S, μ_U > 0`, Guttman's push-through identity transforms the `N × N` normal-equation inverse
 into data-space deblurring `Sᴴ H_r⁻¹ Δd H_s⁻¹ U`. -/
 theorem egnDirectionNormal_eq_egnDirectionDeblur [DecidableEq n] [DecidableEq r] [DecidableEq s]
@@ -206,9 +211,9 @@ theorem egnDirectionNormal_eq_egnDirectionDeblur [DecidableEq n] [DecidableEq r]
     _ = Sᴴ * ((S * Sᴴ + (μS : ℂ) • 1)⁻¹ * Δd * (U * Uᴴ + (μU : ℂ) • 1)⁻¹) * U := by
           simp only [Matrix.mul_assoc]
 
-/-- **Unique solvability of the damped EGN Sylvester equation** (`2022_EGN.tex`, line 259):
-for `μ_S, μ_U > 0`, `(Sᴴ S + μ_S I) Δm (Uᴴ U + μ_U I) = Sᴴ Δd U` holds if and only if
-`Δm = egnDirectionNormal S U Δd μS μU`. -/
+/-- **Unique solvability of the damped EGN Sylvester equation** (`EGN_final_2024.tex`,
+lines 245–248): for `μ_S, μ_U > 0`, `(Sᴴ S + μ_S I) Δm (Uᴴ U + μ_U I) = Sᴴ Δd U` holds if and
+only if `Δm = egnDirectionNormal S U Δd μS μU`. -/
 theorem egnDirectionNormal_solves_damped_sylvester [DecidableEq n]
     (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δd : Matrix r s ℂ) {μS μU : ℝ}
     (hμS : 0 < μS) (hμU : 0 < μU) (Δm : Matrix n n ℂ) :
@@ -424,7 +429,7 @@ section Section32ExtendedBorn
 variable {n r s : Type*} [Fintype n]
 
 /-- Standard Born linearized forward modeling operator `S * diagonal δm * Uᴴ`
-(`2022_EGN.tex`, Section 3.2, eq. `Extended_Born1`). -/
+(`EGN_final_2024.tex`, Section 3.2, eq. `Extended_Born1`). -/
 def bornDataMatrix [DecidableEq n] (S : Matrix r n ℂ) (U : Matrix s n ℂ) (δm : n → ℂ) :
     Matrix r s ℂ :=
   S * Matrix.diagonal δm * Uᴴ
@@ -433,7 +438,7 @@ theorem bornDataMatrix_def [DecidableEq n] (S : Matrix r n ℂ) (U : Matrix s n 
     bornDataMatrix S U δm = S * Matrix.diagonal δm * Uᴴ := by
   unfold bornDataMatrix; rfl
 
-/-- Extended Born modeling operator `S * Δm * Uᴴ` (`2022_EGN.tex`, Section 3.2,
+/-- Extended Born modeling operator `S * Δm * Uᴴ` (`EGN_final_2024.tex`, Section 3.2,
 eq. `Extended_Born`). -/
 def extendedBornDataMatrix (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δm : Matrix n n ℂ) :
     Matrix r s ℂ :=
@@ -449,7 +454,7 @@ theorem bornDataMatrix_eq_extendedBornDataMatrix_diagonal [DecidableEq n]
   rw [extendedBornDataMatrix_def, bornDataMatrix_def]
 
 /-- Entrywise expansion of standard Born modeling: only zero-offset reflections `j = k`
-contribute (`2022_EGN.tex`, Section 3.2, line 286, Figure 1 `imagepoint`). -/
+contribute (`EGN_final_2024.tex`, Section 3.2, line 274, Figure 1 `imagepoint`). -/
 theorem bornDataMatrix_apply [DecidableEq n]
     (S : Matrix r n ℂ) (U : Matrix s n ℂ) (δm : n → ℂ) (i_r : r) (i_s : s) :
     bornDataMatrix S U δm i_r i_s = ∑ j : n, S i_r j * δm j * star (U i_s j) := by
@@ -457,8 +462,8 @@ theorem bornDataMatrix_apply [DecidableEq n]
     Matrix.conjTranspose_apply, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
     ↓reduceIte]
 
-/-- **Ray-path decomposition of Extended Born modeling** (`2022_EGN.tex`, Section 3.2,
-lines 294–295, Figure 1 `imagepoint`): separates zero-offset scattering (`j = k`, weighted by
+/-- **Ray-path decomposition of Extended Born modeling** (`EGN_final_2024.tex`, Section 3.2,
+lines 282–283, Figure 1 `imagepoint`): separates zero-offset scattering (`j = k`, weighted by
 `Δm j j`) from nonzero subsurface-offset scattering (`j ≠ k`, weighted by `Δm j k`). -/
 theorem extendedBornDataMatrix_apply_decomp [DecidableEq n]
     (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δm : Matrix n n ℂ) (i_r : r) (i_s : s) :
@@ -475,9 +480,10 @@ theorem extendedBornDataMatrix_apply_decomp [DecidableEq n]
   exact (Finset.add_sum_erase Finset.univ (fun k => S i_r j * Δm j k * star (U i_s k))
     (Finset.mem_univ j)).symm
 
-/-- **Least-squares normal-equation equivalence for Extended Born modeling** (`2022_EGN.tex`,
-Section 3.2, line 289): `Δm` minimizes `(1/2) ‖S Δm Uᴴ - Δd‖_F²` over `Matrix n n ℂ` if and
-only if `Δm` solves the unregularized EGN Sylvester equation `Sᴴ S Δm Uᴴ U = Sᴴ Δd U`. -/
+/-- **Least-squares normal-equation equivalence for Extended Born modeling** (`EGN_final_2024.tex`,
+Section 3.2, eq. `Extended_Born`, line 278): `Δm` minimizes `(1/2) ‖S Δm Uᴴ - Δd‖_F²` over
+`Matrix n n ℂ` if and only if `Δm` solves the unregularized EGN Sylvester equation
+`Sᴴ S Δm Uᴴ U = Sᴴ Δd U`. -/
 theorem isMinOn_extendedBornMisfit_iff_sylvester [Fintype r] [Fintype s]
     (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δd : Matrix r s ℂ) (Δm : Matrix n n ℂ) :
     IsMinOn (fun X : Matrix n n ℂ =>
@@ -543,8 +549,8 @@ theorem isMinOn_extendedBornMisfit_iff_sylvester [Fintype r] [Fintype s]
     have hnonneg : 0 ≤ frobNormSq (S * (X - Δm) * Uᴴ) := frobNormSq_nonneg _
     linarith
 
-/-- **Least-squares normal-equation equivalence for Standard Born modeling** (`2022_EGN.tex`,
-Section 3.2, line 282, eq. `Extended_Born1`): `δm : n → ℂ` minimizes
+/-- **Least-squares normal-equation equivalence for Standard Born modeling** (`EGN_final_2024.tex`,
+Section 3.2, line 270, eq. `Extended_Born1`): `δm : n → ℂ` minimizes
 `(1/2) ‖S diagonal(δm) Uᴴ - Δd‖_F²` if and only if `[Sᴴ S diagonal(δm) Uᴴ U]_jj = [Sᴴ Δd U]_jj`
 for all `j`. -/
 theorem isMinOn_bornMisfit_iff_diag_eq [Fintype r] [Fintype s] [DecidableEq n]
@@ -644,7 +650,7 @@ theorem isMinOn_bornMisfit_iff_diag_eq [Fintype r] [Fintype s] [DecidableEq n]
     linarith
 
 /-- Corollary for FWI: `δm : n → ℂ` minimizes the standard Born linearized misfit if and only if
-`δm` solves the Gauss-Newton system `H_GN δm = -∇E` (`2022_EGN.tex`, Section 3.2, line 282). -/
+`δm` solves `H_GN δm = -∇E` (`EGN_final_2024.tex`, Section 3.2, lines 270–271). -/
 theorem isMinOn_bornMisfit_iff_gaussNewton [Fintype r] [Fintype s] [DecidableEq n]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ)
     (B : Matrix n s ℂ) (D : Matrix r s ℂ) (m : n → ℝ) (δm : n → ℂ) :
@@ -662,8 +668,8 @@ section Section33FresnelExtraction
 
 variable {n r s : Type*} [Fintype n] [Fintype r] [Fintype s]
 
-/-- Entrywise cross-correlation formula for `Δm = Sᴴ Δdᵉ U` (`2022_EGN.tex`, Section 3.3,
-line 312): each `(j, k)` entry can be computed independently without forming the full `N × N`
+/-- Entrywise cross-correlation formula for `Δm = Sᴴ Δdᵉ U` (`EGN_final_2024.tex`, Section 3.3,
+lines 330–331): each `(j, k)` entry can be computed independently without forming the full `N × N`
 matrix. -/
 theorem egnDirectionDeblur_apply [DecidableEq r] [DecidableEq s]
     (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δd : Matrix r s ℂ) (μS μU : ℝ) (j k : n) :
@@ -674,8 +680,152 @@ theorem egnDirectionDeblur_apply [DecidableEq r] [DecidableEq s]
     Finset.sum_mul]
   rw [Finset.sum_comm]
 
-/-- Fresnel-zone stencil averaging operator extracting a real model update `δm` from the
-extended search direction `Δm` (`2022_EGN.tex`, Section 3.3, lines 314–315). -/
+/-- **Equation (26)** (`EGN_final_2024.tex`, Section 3.3, eq. `model_update`, lines 339–342):
+general weighted symmetric half-offset Fresnel-zone cross-correlation operator computing the
+reduced search direction `δm(x)` from source wavefields `u(ω, x - h; x_s)`, radiation pattern
+`radPat ω = ∂A(m)/∂m`, adjoint receiver wavefields `v(ω, x + h; x_s)`, and half-offset weight
+function `φ(h)`, summed over sources `s`, frequencies `ω ∈ Ω`, and half-offsets `h ∈ H`. -/
+noncomputable def fresnelSearchDirection
+    {X W : Type*} [AddCommGroup X]
+    (Ω : Finset W) (H : Finset X) (φ : X → ℝ)
+    (radPat : W → (X → ℂ) → (X → ℂ))
+    (u v : W → s → X → ℂ) (x : X) : ℝ :=
+  Complex.re
+    (∑ i : s, ∑ ω ∈ Ω, ∑ h ∈ H,
+      (φ h : ℂ) * star (radPat ω (u ω i) (x - h)) * v ω i (x + h))
+
+omit [Fintype n] [Fintype r] in
+theorem fresnelSearchDirection_def
+    {X W : Type*} [AddCommGroup X]
+    (Ω : Finset W) (H : Finset X) (φ : X → ℝ)
+    (radPat : W → (X → ℂ) → (X → ℂ))
+    (u v : W → s → X → ℂ) (x : X) :
+    fresnelSearchDirection Ω H φ radPat u v x =
+      Complex.re
+        (∑ i : s, ∑ ω ∈ Ω, ∑ h ∈ H,
+          (φ h : ℂ) * star (radPat ω (u ω i) (x - h)) * v ω i (x + h)) := by
+  unfold fresnelSearchDirection; rfl
+
+/-- Weighted multi-frequency symmetric half-offset Fresnel-zone extraction from a family of
+extended search direction matrices `Δm_ω`:
+`∑_{ω ∈ Ω} ∑_{h ∈ H} φ(h) Re(Δm_ω(x + h, x - h))`
+(`EGN_final_2024.tex`, Section 3.3, eq. `model_update`, lines 339–356). -/
+noncomputable def fresnelWeightedAverage
+    {X W : Type*} [AddCommGroup X]
+    (Ω : Finset W) (H : Finset X) (φ : X → ℝ)
+    (Δm : W → Matrix X X ℂ) (x : X) : ℝ :=
+  ∑ ω ∈ Ω, ∑ h ∈ H, φ h * (Δm ω (x + h) (x - h)).re
+
+omit [Fintype n] [Fintype r] [Fintype s] in
+theorem fresnelWeightedAverage_def
+    {X W : Type*} [AddCommGroup X]
+    (Ω : Finset W) (H : Finset X) (φ : X → ℝ)
+    (Δm : W → Matrix X X ℂ) (x : X) :
+    fresnelWeightedAverage Ω H φ Δm x =
+      ∑ ω ∈ Ω, ∑ h ∈ H, φ h * (Δm ω (x + h) (x - h)).re := by
+  unfold fresnelWeightedAverage; rfl
+
+/-- **On-the-fly equivalence for Equation (26)** (`EGN_final_2024.tex`, Section 3.3,
+lines 339–356): for the frequency-domain Helmholtz operator `A_ω(m) = Δ_ω + ω² diag(m)`
+(`∂A_ω/∂m` scaling by `ω²`), forward source wavefield `u_s(ω) = A_ω(m)⁻¹ b_s(ω)`, and
+deblurred adjoint receiver wavefield `v_s(ω) = S_ωᴴ δd_sᵉ(ω)`, the weighted symmetric
+half-offset cross-correlation `fresnelSearchDirection` equals `fresnelWeightedAverage` of the
+damped EGN extended matrices `Δm_ω = S_ωᴴ Δd_ωᵉ U_ω`. -/
+theorem fresnelSearchDirection_eq_fresnelWeightedAverage_deblur
+    {X : Type*} [Fintype X] [AddCommGroup X] [DecidableEq X] [DecidableEq r] [DecidableEq s]
+    (P : ℝ → Matrix r X ℂ) (Δ : ℝ → Matrix X X ℂ)
+    (B : ℝ → Matrix X s ℂ) (D : ℝ → Matrix r s ℂ)
+    (m : X → ℝ) (μS μU : ℝ) (Ω : Finset ℝ) (H : Finset X) (φ : X → ℝ) (x : X) :
+    let S : ℝ → Matrix r X ℂ := fun ω => receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m
+    let U : ℝ → Matrix s X ℂ := fun ω => sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m
+    let Δd : ℝ → Matrix r s ℂ := fun ω => dataResidualMatrix (P ω) (Δ ω) (ω : ℂ) (B ω) (D ω) m
+    let Δd_e : ℝ → Matrix r s ℂ := fun ω => deblurredResidual (S ω) (U ω) (Δd ω) μS μU
+    let radPat : ℝ → (X → ℂ) → (X → ℂ) := fun ω f y => ((ω : ℂ) ^ 2) * f y
+    let u : ℝ → s → X → ℂ := fun ω i => wavefield (Δ ω) (ω : ℂ) (fun k => B ω k i) m
+    let v : ℝ → s → X → ℂ := fun ω i => (S ω)ᴴ *ᵥ (fun i_r => Δd_e ω i_r i)
+    fresnelSearchDirection Ω H φ radPat u v x =
+      fresnelWeightedAverage Ω H φ
+        (fun ω => egnDirectionDeblur (S ω) (U ω) (Δd ω) μS μU) x := by
+  intro S U Δd Δd_e radPat u v
+  rw [fresnelSearchDirection_def, fresnelWeightedAverage_def]
+  simp only [Complex.re_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun ω _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun h _ => ?_
+  have hmul :
+      ∑ i : s, ((φ h : ℂ) * star (radPat ω (u ω i) (x - h)) * v ω i (x + h)).re =
+        φ h * (∑ i : s, star (radPat ω (u ω i) (x - h)) * v ω i (x + h)).re := by
+    rw [Complex.re_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [mul_assoc, Complex.re_ofReal_mul]
+  rw [hmul]
+  congr 1
+  have hterm : ∀ i : s,
+      star (radPat ω (u ω i) (x - h)) * v ω i (x + h) =
+        (∑ i_r : r, star (S ω i_r (x + h)) * Δd_e ω i_r i) * U ω i (x - h) := by
+    intro i
+    have hU : star (radPat ω (u ω i) (x - h)) = U ω i (x - h) := by
+      dsimp [radPat, U, u]
+      rw [sourceWavefieldMatrix_apply]
+      simp [RCLike.star_def]
+    have hv : v ω i (x + h) = ∑ i_r : r, star (S ω i_r (x + h)) * Δd_e ω i_r i := by
+      simp [v, Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply]
+    rw [hU, hv, mul_comm]
+  simp_rw [hterm]
+  rw [egnDirectionDeblur_apply]
+  congr 1
+  simp only [Finset.sum_mul]
+  rw [Finset.sum_comm]
+
+omit [Fintype n] [Fintype r] [Fintype s] in
+/-- **Zero-offset delta-weight specialization of Equation (26)** (`EGN_final_2024.tex`,
+Section 5, lines 524–526): taking `H = {0}` with `φ 0 = 1` extracts the diagonal real part
+`∑_{ω ∈ Ω} (Δm_ω x x).re`. -/
+theorem fresnelWeightedAverage_zero_offset
+    {X W : Type*} [AddCommGroup X]
+    (Ω : Finset W) (φ : X → ℝ) (hφ : φ 0 = 1)
+    (Δm : W → Matrix X X ℂ) (x : X) :
+    fresnelWeightedAverage Ω {0} φ Δm x = ∑ ω ∈ Ω, (Δm ω x x).re := by
+  simp [fresnelWeightedAverage_def, hφ]
+
+omit [Fintype n] [Fintype r] [Fintype s] in
+/-- Symmetry of `fresnelWeightedAverage` for Hermitian extended matrices `Δm_ω`: swapping `x + h`
+and `x - h` preserves the real part pointwise. -/
+theorem fresnelWeightedAverage_eq_of_isHermitian
+    {X W : Type*} [AddCommGroup X]
+    (Ω : Finset W) (H : Finset X) (φ : X → ℝ)
+    (Δm : W → Matrix X X ℂ) (hherm : ∀ ω ∈ Ω, (Δm ω).IsHermitian) (x : X) :
+    fresnelWeightedAverage Ω H φ Δm x =
+      ∑ ω ∈ Ω, ∑ h ∈ H, φ h * (Δm ω (x - h) (x + h)).re := by
+  rw [fresnelWeightedAverage_def]
+  refine Finset.sum_congr rfl fun ω hω => Finset.sum_congr rfl fun h _ => ?_
+  have hjk := congrFun (congrFun (hherm ω hω) (x - h)) (x + h)
+  rw [Matrix.conjTranspose_apply, RCLike.star_def] at hjk
+  have hre : (Δm ω (x + h) (x - h)).re = (Δm ω (x - h) (x + h)).re := by
+    have hre1 := congrArg Complex.re hjk
+    simpa [Complex.conj_re] using hre1
+  rw [hre]
+
+omit [Fintype n] [Fintype r] [Fintype s] in
+/-- Symmetry of `fresnelWeightedAverage` under symmetric half-offset set `-h ∈ H ↔ h ∈ H` and
+even weight `φ(-h) = φ(h)`. -/
+theorem fresnelWeightedAverage_eq_of_symm
+    {X W : Type*} [AddCommGroup X]
+    (Ω : Finset W) (H : Finset X) (φ : X → ℝ)
+    (hH : ∀ h : X, -h ∈ H ↔ h ∈ H) (hφ : ∀ h : X, φ (-h) = φ h)
+    (Δm : W → Matrix X X ℂ) (x : X) :
+    fresnelWeightedAverage Ω H φ Δm x =
+      ∑ ω ∈ Ω, ∑ h ∈ H, φ h * (Δm ω (x - h) (x + h)).re := by
+  rw [fresnelWeightedAverage_def]
+  refine Finset.sum_congr rfl fun ω _ => ?_
+  refine Finset.sum_bij (fun h _ => -h) (fun h hh => (hH h).mpr hh)
+    (fun _ _ _ _ heq => neg_injective heq)
+    (fun h hh => ⟨-h, (hH h).mpr hh, neg_neg h⟩) fun h _ => ?_
+  rw [hφ h, sub_neg_eq_add, ← sub_eq_add_neg x h]
+
+/-- Uniform unweighted single-frequency row-stencil specialization of Fresnel-zone averaging
+for a matrix `Δm` (`EGN_final_2024.tex`, Section 3.3, lines 334–339). -/
 noncomputable def fresnelAverage (stencil : n → Finset n) (Δm : Matrix n n ℂ) (j : n) : ℝ :=
   ((stencil j).card : ℝ)⁻¹ * ∑ k ∈ stencil j, (Δm j k).re
 
@@ -692,22 +842,40 @@ theorem fresnelAverage_singleton (Δm : Matrix n n ℂ) (j : n) :
     fresnelAverage (fun _ => {j}) Δm j = (Δm j j).re := by
   simp [fresnelAverage_def]
 
-/-- For a Hermitian extended matrix `Δm` (`Δmᴴ = Δm`) and a symmetric stencil relation
-`k ∈ stencil j ↔ j ∈ stencil k`, the stencil-weighted sum of `fresnelAverage` is invariant under
-transposing the stencil indices. -/
-theorem sum_card_mul_fresnelAverage_of_isHermitian
+omit [Fintype n] [Fintype r] [Fintype s] in
+/-- At a single frequency `Ω = {ω₀}`, zero-offset singleton `fresnelAverage` coincides with the
+zero-offset specialization of `fresnelWeightedAverage`. -/
+theorem fresnelAverage_singleton_eq_fresnelWeightedAverage
+    {X W : Type*} [AddCommGroup X]
+    (ω₀ : W) (Δm : W → Matrix X X ℂ) (x : X) :
+    fresnelAverage (fun _ => {x}) (Δm ω₀) x =
+      fresnelWeightedAverage {ω₀} {0} (fun _ => 1) Δm x := by
+  rw [fresnelAverage_singleton, fresnelWeightedAverage_zero_offset _ _ rfl, Finset.sum_singleton]
+
+omit [Fintype n] in
+/-- For a Hermitian extended matrix `Δm` (`Δmᴴ = Δm`), row-stencil averaging equals
+column-stencil averaging at every point `j`. -/
+theorem fresnelAverage_eq_col_average_of_isHermitian
     (stencil : n → Finset n) (Δm : Matrix n n ℂ)
-    (hherm : Δm.IsHermitian)
+    (hherm : Δm.IsHermitian) (j : n) :
+    fresnelAverage stencil Δm j =
+      ((stencil j).card : ℝ)⁻¹ * ∑ k ∈ stencil j, (Δm k j).re := by
+  rw [fresnelAverage_def]
+  congr 1
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have hjk := congrFun (congrFun hherm k) j
+  rw [Matrix.conjTranspose_apply, RCLike.star_def] at hjk
+  have hre1 := congrArg Complex.re hjk
+  simp only [Complex.conj_re] at hre1
+  exact hre1
+
+/-- For a symmetric stencil relation `k ∈ stencil j ↔ j ∈ stencil k`, the stencil-weighted sum
+of `fresnelAverage` is invariant under swapping stencil indices. -/
+theorem sum_card_mul_fresnelAverage
+    (stencil : n → Finset n) (Δm : Matrix n n ℂ)
     (hsym : ∀ j k : n, k ∈ stencil j ↔ j ∈ stencil k) :
     ∑ j : n, ((stencil j).card : ℝ) * fresnelAverage stencil Δm j =
       ∑ k : n, ∑ j ∈ stencil k, (Δm j k).re := by
-  have hre : ∀ j k : n, (Δm j k).re = (Δm k j).re := by
-    intro j k
-    have hjk := congrFun (congrFun hherm k) j
-    rw [Matrix.conjTranspose_apply, RCLike.star_def] at hjk
-    have hre1 := congrArg Complex.re hjk
-    simp only [Complex.conj_re] at hre1
-    exact hre1
   have hcard : ∀ j : n,
       ((stencil j).card : ℝ) * fresnelAverage stencil Δm j = ∑ k ∈ stencil j, (Δm j k).re := by
     intro j
@@ -731,13 +899,23 @@ theorem sum_card_mul_fresnelAverage_of_isHermitian
     simp only [hsym]
   exact hswap (fun j k => (Δm j k).re)
 
+/-- Backward-compatible Hermitian specialization of `sum_card_mul_fresnelAverage`. -/
+theorem sum_card_mul_fresnelAverage_of_isHermitian
+    (stencil : n → Finset n) (Δm : Matrix n n ℂ)
+    (hherm : Δm.IsHermitian)
+    (hsym : ∀ j k : n, k ∈ stencil j ↔ j ∈ stencil k) :
+    ∑ j : n, ((stencil j).card : ℝ) * fresnelAverage stencil Δm j =
+      ∑ k : n, ∑ j ∈ stencil k, (Δm j k).re := by
+  have _ := hherm
+  exact sum_card_mul_fresnelAverage stencil Δm hsym
+
 end Section33FresnelExtraction
 
 section Section34StepLength
 
 variable {n r s : Type*} [Fintype n] [Fintype r] [Fintype s]
 
-/-- Line-search model update `m_{k+1} = m_k + α • δm` (`2022_EGN.tex`, eq. (6), line 187). -/
+/-- Line-search model update `m_{k+1} = m_k + α • δm` (`EGN_final_2024.tex`, eq. (6), line 170). -/
 def modelUpdate (m δm : n → ℝ) (α : ℝ) : n → ℝ :=
   m + α • δm
 
@@ -752,8 +930,8 @@ theorem modelUpdate_zero (m δm : n → ℝ) :
     modelUpdate m δm 0 = m := by
   simp [modelUpdate_def]
 
-/-- Real-projected fixed-point step-length map `φ(α)` (`2022_EGN.tex`, Section 3.4,
-eq. `fixedpoint`, line 325), taking `RCLike.re` on both complex Frobenius inner products so
+/-- Real-projected fixed-point step-length map `φ(α)` (`EGN_final_2024.tex`, Section 3.4,
+eq. `fixedpoint`, line 370), taking `RCLike.re` on both complex Frobenius inner products so
 `φ(α) : ℝ`. -/
 noncomputable def stepLengthPhi [DecidableEq n]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -781,8 +959,8 @@ theorem stepLengthPhi_def [DecidableEq n]
           (sourceWavefieldMatrix Δ ω B (modelUpdate m δm α)) (fun j => (δm j : ℂ)))) := by
   unfold stepLengthPhi; rfl
 
-/-- Fixed-point iteration `α_{l+1} = φ(α_l)` starting from `α_0 = 0` (`2022_EGN.tex`,
-Section 3.4, eq. `FPT`, line 336). -/
+/-- Fixed-point iteration `α_{l+1} = φ(α_l)` starting from `α_0 = 0` (`EGN_final_2024.tex`,
+Section 3.4, eq. `FPT`, line 383). -/
 noncomputable def stepLengthIter [DecidableEq n]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
     (D : Matrix r s ℂ) (m δm : n → ℝ) : ℕ → ℝ
@@ -804,8 +982,8 @@ theorem stepLengthIter_succ [DecidableEq n]
       stepLengthPhi P Δ ω B D m δm (stepLengthIter P Δ ω B D m δm l) := by
   simp [stepLengthIter]
 
-/-- **Exact line-search derivative along `α ↦ m + α • δm`** (`2022_EGN.tex`, Section 3.4,
-line 324): whenever `A(m)` and `A(m + α • δm)` are invertible, `t ↦ E(m + t • δm)` is
+/-- **Exact line-search derivative along `α ↦ m + α • δm`** (`EGN_final_2024.tex`, Section 3.4,
+line 369): whenever `A(m)` and `A(m + α • δm)` are invertible, `t ↦ E(m + t • δm)` is
 differentiable at `α` with derivative
 `Re ⟨-(S(α) diag(δm) U(α)ᴴ), Δd - α • (S(0) diag(δm) U(α)ᴴ)⟩_F`. -/
 theorem hasDerivAt_misfitObjective_line [DecidableEq n]
@@ -904,8 +1082,8 @@ theorem hasDerivAt_misfitObjective_line [DecidableEq n]
             rw [← dataResidualMatrix_def, hsec, ← sub_eq_add_neg, hreal_smul]
   exact hsum_vec.trans (by rw [hgrad_frob, hres_secant])
 
-/-- **Line-search stationarity fixed-point equivalence** (`2022_EGN.tex`, Section 3.4,
-eq. `fixedpoint`, line 325): when the denominator of `φ(α)` is nonzero,
+/-- **Line-search stationarity fixed-point equivalence** (`EGN_final_2024.tex`, Section 3.4,
+eq. `fixedpoint`, line 370): when the denominator of `φ(α)` is nonzero,
 `deriv (fun t => E(m + t • δm)) α = 0` if and only if `α = stepLengthPhi P Δ ω B D m δm α`. -/
 theorem hasDerivAt_misfitObjective_line_eq_zero_iff [DecidableEq n]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -949,7 +1127,7 @@ theorem hasDerivAt_misfitObjective_line_eq_zero_iff [DecidableEq n]
     linarith
 
 /-- **Recovery of Pratt's (1998) Gauss-Newton step length at the first fixed-point iterate**
-(`2022_EGN.tex`, Section 3.4, line 338): starting from `α_0 = 0`,
+(`EGN_final_2024.tex`, Section 3.4, line 387): starting from `α_0 = 0`,
 `α_1 = - Re ⟨δm, ∇E(m)⟩ / ‖S(m) diag(δm) U(m)ᴴ‖_F²`. -/
 theorem stepLengthIter_one_eq_pratt [DecidableEq n]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -991,8 +1169,8 @@ section Section35And36RandomizedEGN
 
 variable {n r s p q : Type*} [Fintype n] [Fintype r] [Fintype s] [Fintype p] [Fintype q]
 
-/-- Sketched receiver-side Green function matrix `S_Π = Π_rᴴ * S` (`2022_EGN.tex`,
-Section 3.5, line 347). -/
+/-- Sketched receiver-side Green function matrix `S_Π = Π_rᴴ * S` (`EGN_final_2024.tex`,
+Section 3.5, line 397). -/
 def sketchedReceiverGreen (PiR : Matrix r p ℂ) (S : Matrix r n ℂ) : Matrix p n ℂ :=
   PiRᴴ * S
 
@@ -1001,8 +1179,8 @@ theorem sketchedReceiverGreen_def (PiR : Matrix r p ℂ) (S : Matrix r n ℂ) :
     sketchedReceiverGreen PiR S = PiRᴴ * S := by
   unfold sketchedReceiverGreen; rfl
 
-/-- Sketched source-side wavefield matrix `U_Π = Π_sᴴ * U` (`2022_EGN.tex`,
-Section 3.5, line 347). -/
+/-- Sketched source-side wavefield matrix `U_Π = Π_sᴴ * U` (`EGN_final_2024.tex`,
+Section 3.5, line 397). -/
 def sketchedSourceWavefield (PiS : Matrix s q ℂ) (U : Matrix s n ℂ) : Matrix q n ℂ :=
   PiSᴴ * U
 
@@ -1011,8 +1189,8 @@ theorem sketchedSourceWavefield_def (PiS : Matrix s q ℂ) (U : Matrix s n ℂ) 
     sketchedSourceWavefield PiS U = PiSᴴ * U := by
   unfold sketchedSourceWavefield; rfl
 
-/-- Doubly-sketched data residual matrix `Δd_Π = Π_rᴴ * Δd * Π_s` (`2022_EGN.tex`,
-Section 3.5, line 347). -/
+/-- Doubly-sketched data residual matrix `Δd_Π = Π_rᴴ * Δd * Π_s` (`EGN_final_2024.tex`,
+Section 3.5, line 398). -/
 def sketchedResidual (PiR : Matrix r p ℂ) (PiS : Matrix s q ℂ) (Δd : Matrix r s ℂ) :
     Matrix p q ℂ :=
   PiRᴴ * Δd * PiS
@@ -1023,8 +1201,8 @@ theorem sketchedResidual_def (PiR : Matrix r p ℂ) (PiS : Matrix s q ℂ) (Δd 
   unfold sketchedResidual; rfl
 
 omit [Fintype p] [Fintype q] in
-/-- Sketched extended Born operator (`2022_EGN.tex`, Section 3.5, eq. `Extended_GNr`, line 351):
-`S_Π * Δm * U_Πᴴ = Π_rᴴ * (S * Δm * Uᴴ) * Π_s`. -/
+/-- Sketched extended Born operator (`EGN_final_2024.tex`, Section 3.5, eq. `Extended_GNr`,
+line 401): `S_Π * Δm * U_Πᴴ = Π_rᴴ * (S * Δm * Uᴴ) * Π_s`. -/
 theorem extendedBornDataMatrix_sketched
     (PiR : Matrix r p ℂ) (PiS : Matrix s q ℂ)
     (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δm : Matrix n n ℂ) :
@@ -1123,7 +1301,7 @@ private noncomputable def mulLeftRightCLM {a b c d : Type*} [Fintype b] [Fintype
 section
 attribute [local instance low] instTopologicalSpaceMatrix Matrix.instUniformSpace
 
-/-- **Unbiasedness of sketched receiver Gramian** (`2022_EGN.tex`, Section 3.5, line 345):
+/-- **Unbiasedness of sketched receiver Gramian** (`EGN_final_2024.tex`, Section 3.5, line 395):
 if `𝔼[Π_r Π_rᴴ] = I`, then `𝔼[S_Πᴴ S_Π] = Sᴴ S`. -/
 theorem integral_sketchedReceiverGreen_gram {Ω : Type*} [MeasureSpace Ω] [DecidableEq r]
     (PiR : Ω → Matrix r p ℂ) (S : Matrix r n ℂ)
@@ -1144,7 +1322,7 @@ theorem integral_sketchedReceiverGreen_gram {Ω : Type*} [MeasureSpace Ω] [Deci
     change Sᴴ * (1 : Matrix r r ℂ) * S = Sᴴ * S
     simp)
 
-/-- **Unbiasedness of sketched source Gramian** (`2022_EGN.tex`, Section 3.5, line 345):
+/-- **Unbiasedness of sketched source Gramian** (`EGN_final_2024.tex`, Section 3.5, line 395):
 if `𝔼[Π_s Π_sᴴ] = I`, then `𝔼[U_Πᴴ U_Π] = Uᴴ U`. -/
 theorem integral_sketchedSourceWavefield_gram {Ω : Type*} [MeasureSpace Ω] [DecidableEq s]
     (PiS : Ω → Matrix s q ℂ) (U : Matrix s n ℂ)
@@ -1166,7 +1344,7 @@ theorem integral_sketchedSourceWavefield_gram {Ω : Type*} [MeasureSpace Ω] [De
     change Uᴴ * (1 : Matrix s s ℂ) * U = Uᴴ * U
     simp)
 
-/-- **Unbiasedness of doubly-sketched EGN right-hand side** (`2022_EGN.tex`, Section 3.5,
+/-- **Unbiasedness of doubly-sketched EGN right-hand side** (`EGN_final_2024.tex`, Section 3.5,
 eq. `Extended_GNr`): when independent receiver and source sketches satisfy
 `𝔼[Π_r Π_rᴴ Δd Π_s Π_sᴴ] = Δd`, `𝔼[S_Πᴴ Δd_Π U_Π] = Sᴴ Δd U`. -/
 theorem integral_egnSylvesterRHS_sketched {Ω : Type*} [MeasureSpace Ω]
@@ -1199,18 +1377,29 @@ theorem integral_egnSylvesterRHS_sketched {Ω : Type*} [MeasureSpace Ω]
 end
 
 /-- Total wave-equation solves per iteration in deterministic EGN (`N_s` forward solves for
-`H_s` and data residuals plus `N_r` backward solves for `H_r`, `2022_EGN.tex`, Section 3.6,
-lines 358–359). -/
+`H_s` and data residuals plus `N_r` backward solves for `H_r`, `EGN_final_2024.tex`, Section 3.6,
+lines 408–409). -/
 def deterministicEGNSolves (Ns Nr : ℕ) : ℕ :=
   Ns + Nr
 
+omit [Fintype n] [Fintype r] [Fintype s] [Fintype p] [Fintype q] in
+theorem deterministicEGNSolves_def (Ns Nr : ℕ) :
+    deterministicEGNSolves Ns Nr = Ns + Nr := by
+  unfold deterministicEGNSolves; rfl
+
 /-- Total wave-equation solves per iteration in receiver-sketched randomized EGN (`N_s` forward
-solves plus `N_p` backward solves for sketched `H_r`, `2022_EGN.tex`, Section 3.6, line 361). -/
+solves plus `N_p` backward solves for sketched `H_r`, `EGN_final_2024.tex`, Section 3.6,
+line 410). -/
 def randomizedEGNSolves (Ns Np : ℕ) : ℕ :=
   Ns + Np
 
+omit [Fintype n] [Fintype r] [Fintype s] [Fintype p] [Fintype q] in
+theorem randomizedEGNSolves_def (Ns Np : ℕ) :
+    randomizedEGNSolves Ns Np = Ns + Np := by
+  unfold randomizedEGNSolves; rfl
+
 /-- Receiver sketching reduces the total wave-equation solve count by `N_r - N_p` whenever
-`N_p ≤ N_r` (`2022_EGN.tex`, Section 3.6, lines 360–361). -/
+`N_p ≤ N_r` (`EGN_final_2024.tex`, Section 3.6, lines 409–410). -/
 theorem deterministicEGNSolves_sub_randomizedEGNSolves (Ns Nr Np : ℕ) :
     deterministicEGNSolves Ns Nr - randomizedEGNSolves Ns Np = Nr - Np := by
   simp only [deterministicEGNSolves, randomizedEGNSolves]

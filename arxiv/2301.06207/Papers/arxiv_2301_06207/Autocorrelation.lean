@@ -30,8 +30,7 @@ verified under standard Lean axioms:
      `bernasconiFn_range_subset_partialSumSet`, $\mathrm{lc}_{\mathcal{B}}(f^{\text{bern}}_{N,R})
      \le (N - R + 1) R^2$ (`thm_bernasconi_lc`), and the $R = N$ Bernasconi specialization
      `thm_bernasconi_lc_self`.
-2. **Value-indicator IP formulations `\eqref{ip_only_indicators}`, `\eqref{ip_indicators}`, and
-   Corollary 11**:
+2. **Value-indicator IP formulations (VING IP (10), VIQ IP (11)) and Corollary 11**:
    - No-good IP `OnlyIndicatorsIPFeasible` with $\mathcal{O}((N - R + 1) R^2)$ variables and
      exponentially many constraints (`onlyIndicatorsIPNumVars_le`,
      `exp_le_onlyIndicatorsIPNumConstraints`).
@@ -39,19 +38,20 @@ verified under standard Lean axioms:
      `indicatorIPObj_eq_bernasconiFn_of_indicatorIPFeasible`), $\mathcal{O}((N - R + 1) R^2)$ size
      bounds (`thm_indicators_ip`, `thm_indicators_ip_isBigO`), and LP objective nonnegativity
      (`indicatorIPObj_nonneg`).
-3. **Boundary erratum counterexample and unconditional non-vacuity witness**:
-   - Case-1 boundary counterexample `not_thm_indicators_ip_bound_N_sub_R` showing that dropping
-     `+ 1` from `(N - R + 1) * R ^ 2` fails at $R = N$ for every constant $C$ and $N \ge 3$.
+3. **Boundary counterexample and unconditional non-vacuity witness**:
+   - Boundary counterexamples `not_thm_indicators_ip_bound_N_sub_R` and
+     `not_onlyIndicatorsIPNumVars_bound_N_sub_R` showing that dropping `+ 1` from
+     `(N - R + 1) * R ^ 2` fails at $R = N$ for every constant $C$ and $N \ge 3$.
    - Unconditional non-vacuity witness `nonvacuity_indicator_ip` on the $(N, R) = (5, 3)$
      instance.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_06207
 
 open scoped BigOperators
-open Optimization.PseudoBoolean
+open PaperLib.Optimization.PseudoBoolean
 
 /-! ### Section 3.3: Value Indicator Sets $L_{i,d}$, Functions $g_{i,d,\ell}$, and Theorem 10 -/
 
@@ -273,21 +273,19 @@ end ValueIndicatorsAndTheorem10
 
 section IndicatorIPModels
 
-/-- Objective function `\eqref{ip_only_indicators_obj}` / `\eqref{ip_indicators_obj}` of the
-value-indicator IP formulations:
+/-- Objective function (10a) / (11a) of the value-indicator IP formulations:
 $\sum_{(i, d) \in \mathcal{ID}} \sum_{\ell \in L_{i,d}} \ell^2 z_{i,d,\ell}$. -/
 def indicatorIPObj (N R : ℕ) (z : ℕ → ℕ → ℤ → ℝ) : ℝ :=
   ∑ p ∈ domainID N R, ∑ ℓ ∈ lagValueSet N R p.1 p.2, (ℓ : ℝ) ^ 2 * z p.1 p.2 ℓ
 
-/-- Feasibility predicate for the no-good value-indicator IP formulation
-`\eqref{ip_only_indicators}` (VING). -/
+/-- Feasibility predicate for the no-good value-indicator IP formulation (10) (VING). -/
 def OnlyIndicatorsIPFeasible (N R : ℕ) (x : Fin N → Bool) (z : ℕ → ℕ → ℤ → ℝ) : Prop :=
   (∀ p ∈ domainID N R, ∀ ℓ ∈ lagValueSet N R p.1 p.2,
     SatisfiesNoGood (lagIndicatorFn N R p.1 p.2 ℓ) (fun j ↦ (x j).toReal) (z p.1 p.2 ℓ)) ∧
   (∀ p ∈ domainID N R, ∀ ℓ ∈ lagValueSet N R p.1 p.2, z p.1 p.2 ℓ = 0 ∨ z p.1 p.2 ℓ = 1)
 
-/-- Exactness of the no-good constraints in formulation `\eqref{ip_only_indicators}`:
-$(x, z)$ is feasible for `\eqref{ip_only_indicators}` iff
+/-- Exactness of the no-good constraints in formulation (10) (VING):
+$(x, z)$ is feasible for (10) iff
 $z_{i,d,\ell} = g_{i,d,\ell}(x)$ for all $(i, d) \in \mathcal{ID}$ and $\ell \in L_{i,d}$. -/
 theorem onlyIndicatorsIPFeasible_iff (N R : ℕ) (x : Fin N → Bool) (z : ℕ → ℕ → ℤ → ℝ) :
     OnlyIndicatorsIPFeasible N R x z ↔
@@ -337,8 +335,8 @@ theorem onlyIndicatorsIPObj_image_eq_range_bernasconiFn (N R : ℕ) :
     exact ⟨x, fun i d ℓ ↦ lagIndicatorFn N R i d ℓ x, hfeas,
       indicatorIPObj_eq_of_onlyIndicatorsIPFeasible hfeas⟩
 
-/-- Exact equivalence of objective value sets between `\eqref{ip_only_indicators}` and the spin
-problem `\eqref{model_bernasconi}`. -/
+/-- Exact equivalence of objective value sets between the VING IP (10) and the spin
+problem (7). -/
 theorem onlyIndicatorsIPObj_image_eq_spinObj (N R : ℕ) :
     {v : ℝ | ∃ (x : Fin N → Bool) (z : ℕ → ℕ → ℤ → ℝ),
       OnlyIndicatorsIPFeasible N R x z ∧ indicatorIPObj N R z = v} =
@@ -347,12 +345,12 @@ theorem onlyIndicatorsIPObj_image_eq_spinObj (N R : ℕ) :
     bernasconiSpinObj_image_eq_range_bernasconiFn]
 
 /-- Total number of variables $N + \sum_{(i,d) \in \mathcal{ID}} |L_{i,d}|$ in
-`\eqref{ip_only_indicators}`. -/
+the VING IP (10). -/
 def onlyIndicatorsIPNumVars (N R : ℕ) : ℕ :=
   N + ∑ p ∈ domainID N R, (lagValueSet N R p.1 p.2).card
 
 /-- Total number of no-good linear inequalities
-$2^N \sum_{(i,d) \in \mathcal{ID}} |L_{i,d}|$ in `\eqref{ip_only_indicators}`. -/
+$2^N \sum_{(i,d) \in \mathcal{ID}} |L_{i,d}|$ in the VING IP (10). -/
 def onlyIndicatorsIPNumConstraints (N R : ℕ) : ℕ :=
   (∑ p ∈ domainID N R, (lagValueSet N R p.1 p.2).card) * 2 ^ N
 
@@ -402,25 +400,23 @@ theorem exp_le_onlyIndicatorsIPNumConstraints {N R : ℕ} (_hN : 2 ≤ N)
     _ ≤ (∑ p ∈ domainID N R, (lagValueSet N R p.1 p.2).card) * 2 ^ N :=
       Nat.mul_le_mul_right (2 ^ N) hsum
 
-/-- Pairwise product-indicator linear inequalities `\eqref{ip_indicators_quad1}`–
-`\eqref{ip_indicators_quad4}` enforcing $y_{i,j} = 1 \iff x_i = x_j$. -/
+/-- Pairwise product-indicator linear inequalities (11b)–(11e) enforcing
+$y_{i,j} = 1 \iff x_i = x_j$. -/
 def SatisfiesQuadIndicator (xi xj yij : ℝ) : Prop :=
   1 - yij ≤ xi + xj ∧
     yij - 1 ≤ xi - xj ∧
     yij - 1 ≤ -xi + xj ∧
     xi + xj ≤ yij + 1
 
-/-- For $x_i, x_j \in \{0, 1\}$ and $y_{i,j} \in \{0, 1\}$, constraints
-`\eqref{ip_indicators_quad1}`–`\eqref{ip_indicators_quad4}` hold iff $y_{i,j} = 1 \iff x_i =
-  x_j$. -/
+/-- For $x_i, x_j \in \{0, 1\}$ and $y_{i,j} \in \{0, 1\}$, constraints (11b)–(11e) hold iff
+$y_{i,j} = 1 \iff x_i = x_j$. -/
 theorem satisfiesQuadIndicator_toReal_iff_eq_ite (bi bj : Bool) {yij : ℝ}
     (hy : yij = 0 ∨ yij = 1) :
     SatisfiesQuadIndicator bi.toReal bj.toReal yij ↔ yij = if bi = bj then 1 else 0 := by
   rcases hy with rfl | rfl <;> cases bi <;> cases bj <;>
     unfold SatisfiesQuadIndicator <;> norm_num
 
-/-- For $x_i, x_j \in \{0, 1\}$ and $y_{i,j} \in \{0, 1\}$, constraints
-`\eqref{ip_indicators_quad1}`–`\eqref{ip_indicators_quad4}` hold iff
+/-- For $x_i, x_j \in \{0, 1\}$ and $y_{i,j} \in \{0, 1\}$, constraints (11b)–(11e) hold iff
 $2 y_{i,j} - 1 = (2 x_i - 1)(2 x_j - 1)$. -/
 theorem satisfiesQuadIndicator_toReal_iff (bi bj : Bool) {yij : ℝ}
     (hy : yij = 0 ∨ yij = 1) :
@@ -430,7 +426,7 @@ theorem satisfiesQuadIndicator_toReal_iff (bi bj : Bool) {yij : ℝ}
     unfold SatisfiesQuadIndicator <;> simp only [boolToSpin_false, boolToSpin_true] <;> norm_num
 
 /-- The finite set of ordered index pairs $(i, j)$ with $i < j < i + R$ used in the hybrid
-VIQ formulation `\eqref{ip_indicators}`. -/
+VIQ formulation (11). -/
 def viqPairs (N R : ℕ) : Finset (Fin N × Fin N) :=
   Finset.univ.filter fun p ↦ p.1.1 < p.2.1 ∧ p.2.1 < p.1.1 + R
 
@@ -456,8 +452,7 @@ theorem card_viqPairs_le (N R : ℕ) : (viqPairs N R).card ≤ N * (R - 1) := by
     (viqPairs N R).card ≤ T.card := Finset.card_le_card_of_injOn f hmap hinj
     _ = N * (R - 1) := by simp [T]
 
-/-- Feasibility predicate for the quadratic-size value-indicator IP formulation
-`\eqref{ip_indicators}` (VIQ). -/
+/-- Feasibility predicate for the quadratic-size value-indicator IP formulation (11) (VIQ). -/
 def IndicatorIPFeasible (N R : ℕ) (x : Fin N → Bool)
     (y : Fin N → Fin N → ℝ) (z : ℕ → ℕ → ℤ → ℝ) : Prop :=
   (∀ i j : Fin N, i.1 < j.1 → j.1 < i.1 + R →
@@ -512,7 +507,7 @@ private lemma eq_ite_of_sum_eq_one_of_sum_mul_eq {S : Finset ℤ} {f : ℤ → �
   · simp [hne, Ne.symm hne]
 
 /-- First part of **Corollary 11**:
-for any feasible solution $(x, y, z)$ of `\eqref{ip_indicators}`,
+for any feasible solution $(x, y, z)$ of the VIQ IP (11),
 $z_{i,d,\ell} = g_{i,d,\ell}(x)$ for all $(i, d) \in \mathcal{ID}$ and $\ell \in L_{i,d}$. -/
 theorem eq_lagIndicatorFn_of_indicatorIPFeasible {N R : ℕ} {x : Fin N → Bool}
     {y : Fin N → Fin N → ℝ} {z : ℕ → ℕ → ℤ → ℝ}
@@ -545,8 +540,8 @@ theorem eq_lagIndicatorFn_of_indicatorIPFeasible {N R : ℕ} {x : Fin N → Bool
   exact eq_ite_of_sum_eq_one_of_sum_mul_eq (hzbin p hp) (hconv p hp) hsum_z ℓ hℓ
 
 /-- Second part of **Corollary 11**:
-for any feasible solution $(x, y, z)$ of `\eqref{ip_indicators}`, the IP objective
-`\eqref{ip_indicators_obj}` equals $f^{\text{bern}}_{N,R}(x)$. -/
+for any feasible solution $(x, y, z)$ of the VIQ IP (11), the IP objective (11a)
+equals $f^{\text{bern}}_{N,R}(x)$. -/
 theorem indicatorIPObj_eq_bernasconiFn_of_indicatorIPFeasible {N R : ℕ} {x : Fin N → Bool}
     {y : Fin N → Fin N → ℝ} {z : ℕ → ℕ → ℤ → ℝ}
     (h : IndicatorIPFeasible N R x y z) :
@@ -557,7 +552,7 @@ theorem indicatorIPObj_eq_bernasconiFn_of_indicatorIPFeasible {N R : ℕ} {x : F
   rw [eq_lagIndicatorFn_of_indicatorIPFeasible h hp hℓ]
 
 /-- Canonical pairwise agreement indicator $y_{i,j}(x) = \mathbf{1}[x_i = x_j]$ witnessing
-feasibility of `\eqref{ip_indicators}`. -/
+feasibility of the VIQ IP (11). -/
 def canonicalPairIndicator {N : ℕ} (x : Fin N → Bool) (i j : Fin N) : ℝ :=
   if x i = x j then 1 else 0
 
@@ -605,12 +600,12 @@ theorem indicatorIPObj_image_eq_spinObj (N R : ℕ) :
 
 /-- Total number of variables
 $N + |\{(i,j) : i < j < i + R\}| + \sum_{(i,d) \in \mathcal{ID}} |L_{i,d}|$ in
-`\eqref{ip_indicators}`. -/
+the VIQ IP (11). -/
 def indicatorIPNumVars (N R : ℕ) : ℕ :=
   N + (viqPairs N R).card + ∑ p ∈ domainID N R, (lagValueSet N R p.1 p.2).card
 
 /-- Total number of linear constraints $4 |\{(i,j) : i < j < i + R\}| + 2 |\mathcal{ID}|$ in
-`\eqref{ip_indicators}`. -/
+the VIQ IP (11). -/
 def indicatorIPNumConstraints (N R : ℕ) : ℕ :=
   4 * (viqPairs N R).card + 2 * (domainID N R).card
 
@@ -763,7 +758,7 @@ theorem indicatorIPNumConstraints_self_le (N : ℕ) :
 
 /-- **Corollary 11**:
 For all $1 \le R \le N$ (and in particular for $N \ge 3$), the integer program
-`\eqref{ip_indicators}` correctly models `\eqref{model_bernasconi}` and has at most
+(11) (VIQ) correctly models the spin problem (7) and has at most
 $3 (N - R + 1) R^2$ variables and $6 (N - R + 1) R^2$ constraints. -/
 theorem thm_indicators_ip (N R : ℕ) (hR1 : 1 ≤ R) (hRN : R ≤ N) :
     (∀ (x : Fin N → Bool) (y : Fin N → Fin N → ℝ) (z : ℕ → ℕ → ℤ → ℝ),
@@ -841,7 +836,7 @@ theorem thm_indicators_ip_self_isBigO :
       Real.norm_of_nonneg (pow_nonneg (Nat.cast_nonneg _) _)]
     exact_mod_cast indicatorIPNumConstraints_self_le N
 
-/-- Nonnegativity of the objective of `\eqref{ip_indicators}` on any point $z \ge 0$ of the LP
+/-- Nonnegativity of the objective of the VIQ IP (11) on any point $z \ge 0$ of the LP
 relaxation. -/
 theorem indicatorIPObj_nonneg {N R : ℕ} {z : ℕ → ℕ → ℤ → ℝ}
     (hz : ∀ p ∈ domainID N R, ∀ ℓ ∈ lagValueSet N R p.1 p.2, 0 ≤ z p.1 p.2 ℓ) :
@@ -852,9 +847,13 @@ theorem indicatorIPObj_nonneg {N R : ℕ} {z : ℕ → ℕ → ℤ → ℝ}
 
 end IndicatorIPModels
 
-/-! ### Case-1 Boundary Counterexample and Unconditional Non-Vacuity Witness -/
+/-! ### Boundary Counterexample and Unconditional Non-Vacuity Witness -/
 
-section BoundaryErratumAndNonvacuity
+section BoundaryAndNonvacuity
+
+theorem onlyIndicatorsIPNumVars_self_ge (N : ℕ) :
+    N ≤ onlyIndicatorsIPNumVars N N := by
+  unfold onlyIndicatorsIPNumVars; omega
 
 theorem indicatorIPNumVars_self_ge (N : ℕ) :
     N ≤ indicatorIPNumVars N N := by
@@ -866,9 +865,9 @@ theorem indicatorIPNumConstraints_self_ge (N : ℕ) :
   rw [card_domainID_self]
   omega
 
-/-- Concrete Case-1 boundary witness for the literal `(N - R) * R ^ 2` bound in Corollary 11:
-at $R = N \ge 3$, $(N - R) R^2 = 0$ whereas both `indicatorIPNumVars N N ≥ N > 0` and
-`indicatorIPNumConstraints N N ≥ 2 * (N - 1) > 0`. -/
+/-- Concrete boundary witness for the literal `(N - R) * R ^ 2` bound in Corollary 11:
+at $R = N \ge 3$, $(N - R) R^2 = 0$ whereas `onlyIndicatorsIPNumVars N N ≥ N > 0`,
+`indicatorIPNumVars N N ≥ N > 0`, and `indicatorIPNumConstraints N N ≥ 2 * (N - 1) > 0`. -/
 theorem boundary_counterexample_indicators_ip_self (C N : ℕ) (hN : 3 ≤ N) :
     let R := N
     (N - R) * R ^ 2 = 0 ∧
@@ -882,8 +881,19 @@ theorem boundary_counterexample_indicators_ip_self (C N : ℕ) (hN : 3 ≤ N) :
     lt_of_lt_of_le (by omega : 0 < 2 * (N - 1)) (indicatorIPNumConstraints_self_ge N)
   refine ⟨hzero, ?_, ?_⟩ <;> simp [hzero, hv, hc]
 
+/-- Negation of the literal `(N - R) * R ^ 2` variable bound for the VING IP (10)
+(`Binary-Linearizations.tex:436`) when $R = N \ge 3$ is included. -/
+theorem not_onlyIndicatorsIPNumVars_bound_N_sub_R :
+    ¬ ∃ C : ℕ, ∀ N R : ℕ, 3 ≤ N → 1 ≤ R → R ≤ N →
+      onlyIndicatorsIPNumVars N R ≤ C * ((N - R) * R ^ 2) := by
+  rintro ⟨C, hC⟩
+  have h := hC 3 3 le_rfl (by decide) le_rfl
+  have hv := onlyIndicatorsIPNumVars_self_ge 3
+  simp at h
+  omega
+
 /-- Negation of the literal `(N - R) * R ^ 2` bound in Corollary 11
-when $R = N \ge 3$ is included (Case-1 boundary omission of `+ 1`). -/
+when $R = N \ge 3$ is included (boundary omission of `+ 1`). -/
 theorem not_thm_indicators_ip_bound_N_sub_R :
     ¬ ∃ C : ℕ, ∀ N R : ℕ, 3 ≤ N → 1 ≤ R → R ≤ N →
       indicatorIPNumVars N R ≤ C * ((N - R) * R ^ 2) ∧
@@ -940,6 +950,6 @@ theorem nonvacuity_indicator_ip :
     norm_num
   exact ⟨hspin, hving, hviq, hobj_spin, hobj_fn, hpos⟩
 
-end BoundaryErratumAndNonvacuity
+end BoundaryAndNonvacuity
 
 end Papers.arxiv_2301_06207

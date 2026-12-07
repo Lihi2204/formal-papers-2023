@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -39,7 +39,7 @@ Fundamental Inequality (`fundamental_inequality_repaired`, `main.tex:296-300`, `
 continuity of limiting grand-canonical local expectations
 (`continuousOn_grandCanonicalInf_local_integral`), and locally uniform convergence of local
 microcanonical expectations (`thm:locally uniform convergence expectations`, `main.tex:402-406`)
-for `arXiv:2310.02899v1`, proved under standard Lean axioms.
+for `arXiv:2310.02899v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ for `arXiv:2310.02899v1`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - `thm:fundamental inequality` (`main.tex:296-300`, `859-908`):
   `microCutACProb`, `klDiv_microCutACProb_le`, `microCutSingWeight_le`,

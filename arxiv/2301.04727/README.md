@@ -1,18 +1,20 @@
-# Quantum Algorithms for Shapley Value Calculation (`arXiv:2301.04727v1`)
+# Quantum Algorithms for Shapley Value Calculation (`arXiv:2301.04727v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the definitions, lemmas, theorems, quantum circuit constructions,
 complexity analyses, and worked numerical examples of:
 
 > Iain Burge, Michel Barbeau, and Joaquin Garcia-Alfaro,
 > *Quantum Algorithms for Shapley Value Calculation* (arXiv metadata title: *A Quantum Algorithm
-> for Shapley Value Estimation*), `arXiv:2301.04727v1` (2023),
+> for Shapley Value Estimation*), `arXiv:2301.04727v4` (2023),
 > 2023 IEEE International Conference on Quantum Computing and Engineering (QCE),
 > DOI: `10.1109/QCE57702.2023.00024`.
 
 ## Formalization Notes
 
 All formalization notes below are minor, repairable typographical or indexing discrepancies in
-`main.tex` (`arXiv:2301.04727v1`). Every stated theorem and main
+`main.tex` (`arXiv:2301.04727v4`). Every stated theorem and main
 construction in the paper holds once repaired, and each discrepancy is formally refuted on
 canonical carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 `namespace Papers.arxiv_2301_04727`.
@@ -97,7 +99,7 @@ canonical carriers under standard Lean axioms (`propext`, `Classical.choice`, `Q
 - **Title**: *A Quantum Algorithm for Shapley Value Estimation* (*Quantum Algorithms for Shapley Value Calculation*)
 - **Author(s)**: Iain Burge, Michel Barbeau, Joaquin Garcia-Alfaro
 - **Copyright**: Copyright © 2023 Iain Burge, Michel Barbeau, Joaquin Garcia-Alfaro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.04727 (`arXiv:2301.04727v1`); DOI: https://doi.org/10.1109/QCE57702.2023.00024; arXiv cs.ET (2023)
+- **Source**: https://arxiv.org/abs/2301.04727 (`arXiv:2301.04727v4`); DOI: https://doi.org/10.1109/QCE57702.2023.00024; arXiv cs.ET (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -105,7 +107,7 @@ canonical carriers under standard Lean axioms (`propext`, `Classical.choice`, `Q
 ## Mathematical Scope
 
 All mathematical definitions, lemmas, theorems, explicit unitary circuits, error and complexity
-bounds, and worked examples in `main.tex` (`arXiv:2301.04727v1`)
+bounds, and worked examples in `main.tex` (`arXiv:2301.04727v4`)
 are formalized inside `namespace Papers.arxiv_2301_04727` using standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 - Cooperative games & Shapley uniqueness: `GameTheory.CooperativeGame`, `GameTheory.shapleyValue`,

@@ -8,9 +8,11 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
+public import Mathlib.Data.Nat.Fib.Basic
+public import PaperLib.Data.Nat.Zeckendorf
 public import PaperLib.NumberTheory.MultipleZeta.HarmonicPolylog
-public import Papers.arxiv_2303_15478.FloorGenerating
 
+import Papers.arxiv_2303_15478.FloorGenerating
 import PaperLib.NumberTheory.LucasLehmer.LucasNumber
 import PaperLib.NumberTheory.MultipleZeta.MultiplePolylog
 import Mathlib.Analysis.Calculus.SmoothSeries
@@ -79,19 +81,19 @@ Section 2 of Adegoke, Frontczak, and Goy (`arXiv:2303.15478v1`, lines 463–552)
   `hasSum_three_sub_five_neg_one_pow_div_four_pow_lucas`,
   `hasSum_three_sub_five_neg_one_pow_div_four_pow_lucas_succ`,
   `tsum_three_sub_five_neg_one_pow_div_four_pow_lucas_succ_ne_zero`: Fibonacci and Lucas parity
-  floor series from Example 6, including the exact `4` evaluation and `≠ 0` counterexamples for
+  floor series from Example 4, including the exact `4` evaluation and `≠ 0` counterexamples for
   `n ≥ 1` Lucas series.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.15478v1`):
-  * Section 2, Lemma and Remark 4 (lines 464–500).
-  * Section 2, Lemma and Remark 5 (lines 501–527).
-  * Section 2, Lemma 6 and Example 6 (lines 528–552).
+  * Section 2, Lemma 6 (Equation (17)) and Remark 4 (lines 464–500).
+  * Section 2, Lemma 7 (Equation (18)) and Remark 5 (lines 501–527).
+  * Section 2, Lemma 8 (Equation (19)) and Example 4 (lines 528–552).
 
 ## Formalization Notes
 
-* Section 2, Lemma (`\label{eq.x8nwnxn}`, `main.tex` lines 464–469): the statement claims
+* Section 2, Lemma 6 (Equation (17), `main.tex` lines 464–469): the statement claims
   convergence for all `m ∈ ℤ` and `|z| ≤ 1`, and Remark 4 (`main.tex` line 496) evaluates at
   `z = e^{2πi} = 1` for `m`. For `m ≤ 1` at `z = 1` (e.g., `k = 1`, `m = 1`, `z = 1`), the series
   collapses to the shifted harmonic series `∑_{n = 0}^∞ 1 / (n + 2)` and diverges
@@ -99,14 +101,20 @@ Section 2 of Adegoke, Frontczak, and Goy (`arXiv:2303.15478v1`, lines 463–552)
   `tendsto_sum_range_div_one_mul_pow_div_pow_sub_one_atTop`). On `‖z‖ < 1` it holds for all
   `m ∈ ℤ`, and on `x ∈ [-1, 1]` partial sums converge for `m ≥ 2` (unconditionally for `x ∈ [0, 1]`
   or `m ≥ 3`).
-* Section 2, Lemma 6 (`main.tex` lines 534–537): the statement asserts that
+* Section 2, Lemma 7 (Equation (18), `main.tex` lines 501–509): printed for `|z| < 1`, the
+  right-hand side contains `log z` (singular at `z = 0` and branch-dependent off `(0, ∞)`) and
+  `Li_2(1 - z^k)`, `Li_3(1 - z^k)` whose power-series definition (`main.tex` line 470) requires
+  `|1 - z^k| < 1`. Restricting to real `z ∈ (0, 1)` ensures `z > 0` and `1 - z^k ∈ (0, 1)`, so all
+  logarithms and polylogarithms are real-valued and convergent, and covers Remark 5 at `z = 1 / √2`
+  (`hasSum_harmonic_div_mul_pow_div_succ_sq`, `tsum_harmonic_div_mul_pow_div_succ_sq`).
+* Section 2, Lemma 8 (`main.tex` lines 534–537): the statement asserts that
   `∑_{n = 0}^∞ (-1)^n a_{⌊n / k⌋} = 0` for all convergent sequences `(a_n)` and positive even `k`.
   The partial sums actually vanish at even cutoffs `2 M` and equal `a_{⌊(2 M) / k⌋}` at odd
   cutoffs `2 M + 1`, so the series converges to `0` if and only if `a_n → 0`
   (`tendsto_sum_range_neg_one_pow_mul_div_zero_iff`). For `a_n ≡ 1` and `k = 2`, `(a_n)` converges
   to `1` while the partial sums oscillate between `0` and `1`
   (`not_tendsto_sum_range_neg_one_pow_const_one_div_two`).
-* Section 2, Example 6 (`main.tex` lines 545–550): both `n ≥ 1` Lucas identities omit the `n = 0`
+* Section 2, Example 4 (`main.tex` lines 545–550): both `n ≥ 1` Lucas identities omit the `n = 0`
   term because `L_0 = 2 ≠ 0 = F_0`. Starting at `n = 0` gives `0`
   (`hasSum_one_sub_three_neg_one_pow_div_two_pow_lucas`,
   `hasSum_three_sub_five_neg_one_pow_div_four_pow_lucas`), whereas starting at `n = 1` gives `4 ≠ 0`
@@ -867,7 +875,7 @@ theorem polylog_three_one_eq_harmonic_floor_series :
   field_simp [h2sub_ne]
   ring
 
-/-! ### Alternating floor partial sums for even divisors (`\label{lem6}`, lines 534–537) -/
+/-! ### Alternating floor partial sums for even divisors (Lemma 8, lines 534–537) -/
 
 private theorem two_mul_add_one_div_of_even {k : ℕ} (hk_pos : 1 ≤ k) (hk_even : Even k) (M : ℕ) :
     (2 * M + 1) / k = (2 * M) / k := by
@@ -953,7 +961,7 @@ theorem not_tendsto_sum_range_neg_one_pow_const_one_div_two :
   have h10 : (1 : ℝ) = 0 := tendsto_nhds_unique tendsto_const_nhds ha0
   norm_num at h10
 
-/-! ### Fibonacci and Lucas parity floor series (Example 6, lines 542–552) -/
+/-! ### Fibonacci and Lucas parity floor series (Example 4, lines 542–552) -/
 
 private theorem fib_cast_le_two_mul_goldenRatio_pow (n : ℕ) :
     (Nat.fib n : ℝ) ≤ 2 * φ ^ n := by

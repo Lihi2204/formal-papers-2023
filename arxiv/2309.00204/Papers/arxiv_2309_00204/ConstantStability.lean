@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Miller, Alexander K. Y. Tam, Robert
    Marangell, Martin Wechselberger, Bronwyn H. Bradshaw-Hajek, "Analytic shock-fronted solutions
-   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v1),
+   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v2),
    https://arxiv.org/abs/2309.00204. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 
 This module formalizes the Section 2.4 introduction and Section 2.4.1 of Miller, Tam, Marangell,
 Wechselberger, and Bradshaw-Hajek, *Analytic shock-fronted solutions to a reaction--diffusion
-equation with negative diffusivity* (`arXiv:2309.00204v1`), under standard Lean axioms.
+equation with negative diffusivity* (`arXiv:2309.00204v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ equation with negative diffusivity* (`arXiv:2309.00204v1`), under standard Lean 
 
 ## Source correspondence
 
-* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v1`):
+* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v2`):
   - Section 2.4 intro: eq. `equation:linearised`.
   - Section 2.4.1 (`subsubsection:Stabillity_constant`): eqs. `equation:linear_const`,
     `equation:constant_lambda_condition_0`, `equation:reaction_derivative`,

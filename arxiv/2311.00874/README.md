@@ -1,5 +1,7 @@
 # Huber Loss-Based Penalty Approach to Problems with Linear Constraints (`arXiv:2311.00874v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical claims, displays, and proof steps in the compiled source `final_revised2.tex` (`arXiv:2311.00874v1`: Angelia Nedić and Tatiana Tatarenko, *"Huber Loss-Based Penalty Approach to Problems with Linear Constraints"*) that do not hold as stated or are under-specified as written under the paper's standing assumptions, together with the verified Lean 4 counterexamples and adjusted formulations in `Papers.arxiv_2311_00874`.

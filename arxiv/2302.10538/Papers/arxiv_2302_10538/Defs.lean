@@ -24,33 +24,34 @@ import Mathlib.Logic.Relation
 /-!
 # Graph Isomorphism Relaxations, Matrix Families, and Clique Membership in $\mathcal{L}_t$
 
-This module builds on `Papers.«arxiv-2302.10538».Bilabelled` to define atomic relation types,
+This module builds on `Papers.arxiv_2302_10538.Bilabelled` to define atomic relation types,
 partial isomorphisms, the level-$t$ Lasserre and Sherali--Adams relaxations of graph isomorphism,
 matrix families ($\mathcal{S}_+$, real $\mathcal{S}_+$, $\mathcal{DNN}$), and level-$t$
-$\mathcal{K}$-isomorphism, together with Observation `obs:lt-clique` ($K_{3t}$ underlies a graph
-in $\mathcal{L}_t$) and complement invariance (`rem:complements`).
+$\mathcal{K}$-isomorphism, together with Observation 4.2 (`obs:lt-clique`, $K_{3t}$ underlies a
+graph in $\mathcal{L}_t$) and complement invariance (Remark 3.4 / `rem:complements`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».clique3t_mem_underlyingLasserre`: for `t ≥ 1`, $K_{3t}$ underlies a
+* `Papers.arxiv_2302_10538.clique3t_mem_underlyingLasserre`: for `t ≥ 1`, $K_{3t}$ underlies a
   bilabelled graph in $\mathcal{L}_t$.
-* `Papers.«arxiv-2302.10538».SameRelType`, `IsPartialIso`: equality and adjacency preservation on
+* `Papers.arxiv_2302_10538.SameRelType`, `IsPartialIso`: equality and adjacency preservation on
   vertex tuples and finite relations.
-* `Papers.«arxiv-2302.10538».LasserreSol`, `LasserreEquiv`, `LasserrePlusEquiv`: level-$t$
+* `Papers.arxiv_2302_10538.LasserreSol`, `LasserreEquiv`, `LasserrePlusEquiv`: level-$t$
   Lasserre relaxation of $\mathrm{ISO}(G, H)$ with and without non-negativity constraints.
-* `Papers.«arxiv-2302.10538».SheraliAdamsSol`, `SheraliAdamsEquiv`,
+* `Papers.arxiv_2302_10538.SheraliAdamsSol`, `SheraliAdamsEquiv`,
   `lasserreSol_to_sheraliAdamsSol`: level-$t$ Sherali--Adams relaxation and restriction from
   Lasserre solutions.
-* `Papers.«arxiv-2302.10538».IsSPlus`, `IsRealSPlus`, `IsDNN`, `KIsomorphismMatrix`,
+* `Papers.arxiv_2302_10538.IsSPlus`, `IsRealSPlus`, `IsDNN`, `KIsomorphismMatrix`,
   `KIsomorphic`, `kIsomorphic_compl_iff`: matrix families and level-$t$ $\mathcal{K}$-isomorphism.
 
 ## Source correspondence
 
-Corresponds to Sections 2.4, 3.1, 4 (Observation `obs:lt-clique`), and Remark `rem:complements` of
-`final-theoretics.tex` (`arXiv:2302.10538`).
+Corresponds to Section 2.4 (Definition 2.7 / `def:lasserre`), Section 3.1 (Definition 3.3 /
+`def:K-isomorphic`, Remark 3.4 / `rem:complements`), and Section 4 (Observation 4.2 /
+`obs:lt-clique`) of `final-theoretics.tex` (`arXiv:2302.10538v3`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -308,7 +309,7 @@ section SystemsAndMatrices
 
 /-- Two tuples `(g₁,...,g_m) ∈ V^m` and `(h₁,...,h_m) ∈ W^m` have the same atomic relation type
 between `G` and `H`. -/
-def SameRelType {V W : Type*} {m : ℕ} (G : SimpleGraph V) (H : SimpleGraph W)
+@[expose] def SameRelType {V W : Type*} {m : ℕ} (G : SimpleGraph V) (H : SimpleGraph W)
     (g : Fin m → V) (h : Fin m → W) : Prop :=
   ∀ i j : Fin m, (g i = g j ↔ h i = h j) ∧ (G.Adj (g i) (g j) ↔ H.Adj (h i) (h j))
 
@@ -343,7 +344,7 @@ lemma sameRelType_compl_iff {V W : Type*} {m : ℕ} (G : SimpleGraph V) (H : Sim
 
 /-- A finite set `I ⊆ V × W` is a partial isomorphism from `G` to `H` if equalities and adjacencies
 of first projections match those of second projections. -/
-def IsPartialIso {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W)
+@[expose] def IsPartialIso {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W)
     (I : Finset (V × W)) : Prop :=
   ∀ p ∈ I, ∀ q ∈ I, (p.1 = q.1 ↔ p.2 = q.2) ∧ (G.Adj p.1 q.1 ↔ H.Adj p.2 q.2)
 
@@ -389,7 +390,7 @@ structure LasserreSol (t : ℕ) {V W : Type*} [Fintype V] [Fintype W]
   empty_eq_one : val ∅ = 1
 
 /-- Level-`t` Lasserre feasibility `G ≃_t^L H`. -/
-def LasserreEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
+@[expose] def LasserreEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   let _ : Fintype V := Fintype.ofFinite V
   let _ : Fintype W := Fintype.ofFinite W
@@ -398,7 +399,7 @@ def LasserreEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
   Nonempty (LasserreSol t G H)
 
 /-- Level-`t` Lasserre feasibility with non-negativity constraints `G ≃_t^{L^+} H`. -/
-def LasserrePlusEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
+@[expose] def LasserrePlusEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   let _ : Fintype V := Fintype.ofFinite V
   let _ : Fintype W := Fintype.ofFinite W
@@ -448,7 +449,7 @@ structure SheraliAdamsSol (t : ℕ) {V W : Type*} [Fintype V] [Fintype W]
   empty_eq_one : val ∅ = 1
 
 /-- Level-`t` Sherali--Adams feasibility `G ≃_t^{SA} H`. -/
-def SheraliAdamsEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
+@[expose] def SheraliAdamsEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   let _ : Fintype V := Fintype.ofFinite V
   let _ : Fintype W := Fintype.ofFinite W
@@ -466,6 +467,7 @@ lemma sheraliAdamsEquiv_def (t : ℕ) {V W : Type*} [Finite V] [Finite W]
        Nonempty (SheraliAdamsSol t G H)) := rfl
 
 /-- Restrict a level-`t` Lasserre solution (`t ≥ 1`) to a level-`t` Sherali--Adams solution. -/
+@[expose]
 def lasserreSol_to_sheraliAdamsSol {t : ℕ} (ht : 1 ≤ t) {V W : Type*} [Fintype V] [Fintype W]
     [DecidableEq V] [DecidableEq W] {G : SimpleGraph V} {H : SimpleGraph W}
     (y : LasserreSol t G H) : SheraliAdamsSol t G H where
@@ -488,7 +490,7 @@ lemma LasserreEquiv.toSheraliAdams {t : ℕ} (ht : 1 ≤ t) {V W : Type*} [Finit
   exact ⟨lasserreSol_to_sheraliAdamsSol ht h.some⟩
 
 /-- The family $\mathcal{S}_+$ of complex Hermitian positive semidefinite matrices. -/
-def IsSPlus {ι : Type*} (M : Matrix ι ι ℂ) : Prop :=
+@[expose] def IsSPlus {ι : Type*} (M : Matrix ι ι ℂ) : Prop :=
   M.PosSemidef
 
 lemma isSPlus_def {ι : Type*} (M : Matrix ι ι ℂ) :
@@ -499,7 +501,7 @@ lemma isSPlus_iff {ι : Type*} {M : Matrix ι ι ℂ} :
     IsSPlus M ↔ M.PosSemidef := Iff.rfl
 
 /-- The family of real entrywise positive semidefinite matrices embedded in $\mathbb{C}$. -/
-def IsRealSPlus {ι : Type*} (M : Matrix ι ι ℂ) : Prop :=
+@[expose] def IsRealSPlus {ι : Type*} (M : Matrix ι ι ℂ) : Prop :=
   M.PosSemidef ∧ ∀ i j : ι, (M i j).im = 0
 
 lemma isRealSPlus_def {ι : Type*} (M : Matrix ι ι ℂ) :
@@ -511,7 +513,7 @@ lemma isRealSPlus_iff {ι : Type*} {M : Matrix ι ι ℂ} :
 
 /-- The family $\mathcal{DNN}$ of doubly non-negative matrices (positive semidefinite and
 entrywise real non-negative). -/
-def IsDNN {ι : Type*} (M : Matrix ι ι ℂ) : Prop :=
+@[expose] def IsDNN {ι : Type*} (M : Matrix ι ι ℂ) : Prop :=
   M.PosSemidef ∧ ∀ i j : ι, (M i j).im = 0 ∧ 0 ≤ (M i j).re
 
 lemma isDNN_def {ι : Type*} (M : Matrix ι ι ℂ) :
@@ -561,7 +563,7 @@ structure KIsomorphismMatrix (K : ∀ {ι : Type u}, [Fintype ι] → Matrix ι 
 
 /-- Two finite graphs `G` and `H` are level-`t` $\mathcal{K}$-isomorphic
 ($G \cong_\mathcal{K}^t H$). -/
-def KIsomorphic (K : ∀ {ι : Type u}, [Fintype ι] → Matrix ι ι ℂ → Prop)
+@[expose] def KIsomorphic (K : ∀ {ι : Type u}, [Fintype ι] → Matrix ι ι ℂ → Prop)
     (t : ℕ) {V W : Type u} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   let _ : Fintype V := Fintype.ofFinite V

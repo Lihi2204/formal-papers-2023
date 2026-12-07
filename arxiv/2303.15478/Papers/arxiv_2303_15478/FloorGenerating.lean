@@ -65,7 +65,7 @@ formalization of `arXiv:2303.15478v1`.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.15478v1`):
-  * Section 1 (`\label{binet}`, lines 88–118) — `gibonacci`, `gibonacci_def`, `gibonacci_zero`,
+  * Section 1 (Equation (1), lines 88–118) — `gibonacci`, `gibonacci_def`, `gibonacci_zero`,
     `gibonacci_one`, `gibonacci_add_two`, `gibonacci_zero_one_eq_fib`,
     `gibonacci_two_one_eq_lucas`, `gibonacci_succ_eq`,
     `hasSum_div_two_add_one_mul_gibonacci_div_two_pow`,
@@ -74,9 +74,9 @@ formalization of `arXiv:2303.15478v1`.
     `tsum_div_two_add_one_mul_fib_div_two_pow`,
     `hasSum_div_two_add_one_mul_lucas_div_two_pow`,
     `tsum_div_two_add_one_mul_lucas_div_two_pow`.
-  * Section 2, negative-divisor floor and ceiling remarks, `\label{eq.ax69bx3}` — unified
+  * Section 2, negative-divisor floor and ceiling remarks, Lemma 4 (Equation (12)) — unified
     `[RCLike 𝕜]` generating functions and floor/ceiling quotient identities.
-  * Section 4, `\label{example2}` & Section 5, `\label{F+}` — `hasSum_nat_div_sq_mul_pow`,
+  * Section 4, Corollary 25 & Section 5, Equation (35) — `hasSum_nat_div_sq_mul_pow`,
     `tsum_nat_div_sq_mul_pow`, `hasSum_neg_one_pow_mul_nat_div_sq_mul_pow`,
     `tsum_neg_one_pow_mul_nat_div_sq_mul_pow`, `hasSum_neg_one_pow_div_mul_pow`,
     `tsum_neg_one_pow_div_mul_pow`.

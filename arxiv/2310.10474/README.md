@@ -1,5 +1,7 @@
 # Optimal Transport for Some Symmetric, Multidimensional Integer Partitions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Daniel Owusu Adu and Daniel Keliher, *"Optimal transport for some symmetric, multidimensional integer partitions"* (`arXiv:2310.10474v1`).
 
 ## Formalization Notes

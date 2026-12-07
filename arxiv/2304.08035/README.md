@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2304.08035v1`
+# Formalization of `arXiv:2304.08035v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Subhankar Mondal and M. Thamban Nair, *A source identification problem in
-a bi-parabolic equation: convergence rates and some optimal results* (`arXiv:2304.08035v1`,
+a bi-parabolic equation: convergence rates and some optimal results* (`arXiv:2304.08035v2`,
 `2023-04-17` preprint).
 
 All declarations live in `namespace Papers.arxiv_2304_08035` and are proved under standard Lean
@@ -12,7 +14,7 @@ megatheorems, and zero open-conjecture hypotheses.
 
 Statement discrepancies observed between the compiled TeX of Subhankar Mondal and M. Thamban
 Nair, *A source identification problem in a bi-parabolic equation: convergence rates and some
-optimal results* (`main.tex`, `arXiv:2304.08035v1`, `2023-04-17`
+optimal results* (`main.tex`, `arXiv:2304.08035v2`, `2023-04-17`
 preprint), and their repaired formal statements in `namespace Papers.arxiv_2304_08035`. Every
 counterexample below is proved under standard Lean axioms on genuine weak $H^1_0(\Omega)$
 Dirichlet Laplacian eigensystems over $\Omega = (0, 1)^2$ (`unitSquareDomain`) or general
@@ -23,7 +25,7 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
 ### 1. Example 3.3: Differentiability Corner at $t = \pi/2$
 
 - **Source location**: Section 3, Example 3.3 (`main.tex`,
-  `arXiv:2304.08035v1`, lines 350–356), citing Assumption 3.1 (lines 339–345).
+  `arXiv:2304.08035v2`, lines 350–356), citing Assumption 3.1 (lines 339–345).
 - **Note**: Example 3.3 defines $\psi \colon [0, \pi] \to \mathbb{R}$ piecewise by
   $\psi(t) = \frac{1}{48\sqrt{2}} \cos t$ for $t \in [0, \pi/2]$ and $\psi(t) = \cos t$ for
   $t \in [\pi/2, \pi]$. Although $\psi$ is continuous at $\pi/2$ (both pieces vanish there), its
@@ -53,7 +55,7 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
 
 ### 2. Lemma 4.6(ii) and (iii): Limit Codomain and Zero-Data Degeneracy
 
-- **Source location**: Subsection 4.2, Lemma 4.6 (`main.tex`, `arXiv:2304.08035v1`, lines 640–647).
+- **Source location**: Subsection 4.2, Lemma 4.6 (`main.tex`, `arXiv:2304.08035v2`, lines 640–647).
 - **Discrepancies**:
   1. **Lemma 4.6(ii)**: The limit as $\alpha \to +\infty$ is printed as
      $\lim_{\alpha \to +\infty} \zeta(\alpha) = h^\delta$, mixing the scalar value $\zeta(\alpha)
@@ -75,7 +77,7 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
 
 ### 3. Theorem 4.7(i)–(ii): Strict Upper Threshold and Missing $\delta \le 1$ Hypothesis
 
-- **Source location**: Subsection 4.2, Theorem 4.7 (`main.tex`, `arXiv:2304.08035v1`,
+- **Source location**: Subsection 4.2, Theorem 4.7 (`main.tex`, `arXiv:2304.08035v2`,
   lines 650–662, 689, 773, 789).
 - **Discrepancies**:
   1. **Non-strict upper threshold $\xi \delta^\sigma \le \|h^\delta\|_{L^2(\Omega)}$**: Because
@@ -121,7 +123,7 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
 
 ### 4. Theorem 5.1(i)–(ii): Factor of $2^{\frac{2}{p+2}}$ for the Two-Point Modulus
 
-- **Source location**: Section 5, Theorem 5.1 (`main.tex`, `arXiv:2304.08035v1`,
+- **Source location**: Section 5, Theorem 5.1 (`main.tex`, `arXiv:2304.08035v2`,
   lines 877, 900–947).
 - **Note**: On line 877, the paper defines the two-point modulus of continuity
   \[
@@ -173,7 +175,7 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
 - **Copyright**: Copyright © 2023 Subhankar Mondal, M. Thamban Nair (retained under the terms of
   CC BY 4.0)
 - **Source Preprint**: [https://arxiv.org/abs/2304.08035](https://arxiv.org/abs/2304.08035)
-  (`arXiv:2304.08035v1`, `2023-04-17`; arXiv `math.AP` (2023), `main.tex` and `SOURCE_LICENSE.txt`)
+  (`arXiv:2304.08035v2`, `2023-04-17`; arXiv `math.AP` (2023), `main.tex` and `SOURCE_LICENSE.txt`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   https://creativecommons.org/licenses/by/4.0/ (legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -206,7 +208,7 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
   family on the unit square $\Omega = (0, 1)^2$ (`unitSquareDomain`) with both the piecewise
   sign-changing profile of Example 3.3 (`examplePsi`) and a smooth $C^\infty$ polynomial profile
   (`smoothSignChangePsi`).
-- **Source discrepancies**: Four statement discrepancies in `arXiv:2304.08035v1`—concerning the
+- **Source discrepancies**: Four statement discrepancies in `arXiv:2304.08035v2`—concerning the
   differentiability corner at $\pi/2$ in Example 3.3, the limit codomain and zero-data degeneracy
   in Lemma 4.6, the strictness and $\delta \le 1$ hypotheses in Theorem 4.7, and the two-point
   factor $2^{\frac{2}{p+2}}$ in Theorem 5.1—are documented with compiling counterexamples and

@@ -1,6 +1,8 @@
-# Non-Hausdorff $T_1$ Properties (`arXiv:2312.08328v1`)
+# Non-Hausdorff $T_1$ Properties (`arXiv:2312.08328v2`)
 
-Lean 4 formalization of *Non-Hausdorff $T_1$ Properties* by Steven Clontz (`arXiv:2312.08328v1`),
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Non-Hausdorff $T_1$ Properties* by Steven Clontz (`arXiv:2312.08328v2`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -8,7 +10,7 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 - **Title**: *Non-Hausdorff $T_1$ Properties*
 - **Author(s)**: Steven Clontz
 - **Copyright**: Copyright © 2023 Steven Clontz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.08328 (`arXiv:2312.08328v1`); arXiv math.GN (2023)
+- **Source**: https://arxiv.org/abs/2312.08328 (`arXiv:2312.08328v2`); arXiv math.GN (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 ## Scope & Foundations
 
 All definitions, lemmas, propositions, theorems, corollaries, counterexample constructions, and the
-Figure 1 summary diagram in `arXiv:2312.08328v1` (`main.tex` and `content.tex`) are formalized in
+Figure 1 summary diagram in `arXiv:2312.08328v2` (`main.tex` and `content.tex`) are formalized in
 `namespace Papers.arxiv_2312_08328` on canonical `Mathlib` and `PaperLib` separation carriers
 (`T2Space`, `TopologicalSpace.K1HausdorffSpace`, `TopologicalSpace.KCSpace`,
 `UWeakHausdorffSpace` / `WeakHausdorffSpace`, `TopologicalSpace.UK2HausdorffSpace` /

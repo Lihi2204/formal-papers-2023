@@ -90,7 +90,7 @@ spaces* (`arXiv:2311.05127v2`, Sections 1 and 3), proved unconditionally under s
     `ncard_radialProj_plane_fin_four_zmod_fifty_three`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_05127
 

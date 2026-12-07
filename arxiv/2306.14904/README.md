@@ -1,5 +1,7 @@
 # Determining Smallest Path Size of Multiplication Transducers Without a Restricted Digit Set (`arXiv:2306.14904`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Aditya Mittal and Karthik Mittal, *"Determining Smallest Path Size of Multiplication Transducers Without a Restricted Digit Set"* (`arXiv:2306.14904`), verified solely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All definitions and theorems live in `namespace Papers.arxiv_2306_14904`, building directly on `Cslib.LTS`, `Cslib.Automata.Transducer`, Mathlib's `Digraph`, `Nat.ofDigits` / `Nat.digits`, and `Nat.log`. All compiled mathematical statements in Sections 1, 3, and 4.1 are formalized: Corollary 2 holds as stated for all $n \ge 3$ and $b \ge 2$, while Conjecture 1, Theorem 1, and Corollary 1 are formalized in sharp repaired form alongside compiling counterexamples to the literal discrepancies noted in `## Formalization Notes`.
@@ -9,7 +11,7 @@ All definitions and theorems live in `namespace Papers.arxiv_2306_14904`, buildi
 - **Title**: *Determining Smallest Path Size of Multiplication Transducers Without a Restricted Digit Set*
 - **Author(s)**: Aditya Mittal, Karthik Mittal
 - **Copyright**: Copyright © 2023 Aditya Mittal, Karthik Mittal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.14904 (`arXiv:2306.14904`)
+- **Source**: https://arxiv.org/abs/2306.14904 (`arXiv:2306.14904v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

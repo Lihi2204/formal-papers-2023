@@ -1,12 +1,14 @@
 # Finding cliques and dense subgraphs using edge queries
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in Endre Csóka and András Pongrácz, *"Finding cliques and dense subgraphs using edge queries"* (`arXiv:2310.06826`, DOI: `10.1016/j.disc.2026.115226`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 - **Title**: *Finding cliques and dense subgraphs using edge queries*
 - **Author(s)**: Endre Csóka, András Pongrácz
-- **Source**: https://arxiv.org/abs/2310.06826 (`arXiv:2310.06826`, DOI: `10.1016/j.disc.2026.115226`)
+- **Source**: https://arxiv.org/abs/2310.06826 (`arXiv:2310.06826v2`, DOI: `10.1016/j.disc.2026.115226`)
 
 ### 1. Graphon Reformulation in Remark 6 (`ECs_AP_cliques.tex`, lines 367–381)
 

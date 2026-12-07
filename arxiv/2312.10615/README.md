@@ -1,5 +1,7 @@
 # A Symmetric Multigrid-Preconditioned Krylov Subspace Solver for Stokes Equations
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical algorithms, discrete domain operators, smoother symmetry theorems, recursive V-cycle preconditioner symmetry, and preconditioned SQMR algebraic identities from Tao and Sifakis (`arXiv:2312.10615`).
 
 ## Formalization Notes
@@ -41,7 +43,7 @@ All mathematical results in Yutian Tao and Eftychios Sifakis, *A Symmetric Multi
 - **Title**: *A Symmetric Multigrid-Preconditioned Krylov Subspace Solver for Stokes Equations*
 - **Author(s)**: Yutian Tao, Eftychios Sifakis
 - **Copyright**: Copyright © 2023 Yutian Tao, Eftychios Sifakis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.10615 (`arXiv:2312.10615`); DOI: https://doi.org/10.1016/j.camwa.2024.08.018; Computers & Mathematics with Applications Volume 172 , 15 October
+- **Source**: https://arxiv.org/abs/2312.10615 (`arXiv:2312.10615v3`); DOI: https://doi.org/10.1016/j.camwa.2024.08.018; Computers & Mathematics with Applications Volume 172 , 15 October
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

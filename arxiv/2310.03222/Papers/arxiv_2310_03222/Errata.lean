@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Frieze, Wesley Pegden, "The Bright
-   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v2,
+   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v1,
    DOI: https://doi.org/10.37236/12651. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Probability.ProductMeasure
 # Statement-Discrepancy Counterexamples
 
 This module formalizes three counterexamples documenting omitted hypotheses in the literal
-statements of `arXiv:2310.03222v2` (*"The Bright Side of Simple Heuristics for the TSP"* by Alan
+statements of `arXiv:2310.03222v1` (*"The Bright Side of Simple Heuristics for the TSP"* by Alan
 Frieze and Wesley Pegden).
 
 ## Main declarations
@@ -41,21 +41,21 @@ Frieze and Wesley Pegden).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.03222v2`):
+* `main.tex` (`arXiv:2310.03222v1`):
   - `main.tex:194-205`: `counterexample_warnke_missing_c_le_d`.
   - `main.tex:172-174`: `counterexample_theorem2_missing_one_lt_d`,
     `counterexample_theorem2_missing_isFiniteMeasure`.
 
 ## Formalization Notes
 
-* `main.tex:194-205` (`arXiv:2310.03222v2`): omits `∀ k, c k ≤ d k` from Lutz
+* `main.tex:194-205` (`arXiv:2310.03222v1`): omits `∀ k, c k ≤ d k` from Lutz
   Warnke, *"On the method of typical bounded differences"*, Combinatorics, Probability and
   Computing 25(2) (2016), Theorem 2, p. 272 (`0 < c_k ≤ d_k`); refuted by
   `counterexample_warnke_missing_c_le_d`.
-* `main.tex:172-174` (`arXiv:2310.03222v2`): omits `1 < d` (stated in prose at
+* `main.tex:172-174` (`arXiv:2310.03222v1`): omits `1 < d` (stated in prose at
   `main.tex:148, 156, 243` and used in `main.tex:239-246`); refuted for `d = 1 / 2` on a compact
   probability metric space by `counterexample_theorem2_missing_one_lt_d`.
-* `main.tex:172-174` (`arXiv:2310.03222v2`): under `\eqref{e.ahlfors}`, omits
+* `main.tex:172-174` (`arXiv:2310.03222v1`): under `\eqref{e.ahlfors}`, omits
   `[IsFiniteMeasure μ]` (used implicitly in `\eqref{e.ballbound}` at `main.tex:232-236`); refuted
   for `d = 2 > 1` on a bounded Borel metric space by
   `counterexample_theorem2_missing_isFiniteMeasure`.

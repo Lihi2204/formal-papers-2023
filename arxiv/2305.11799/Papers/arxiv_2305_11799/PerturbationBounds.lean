@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 Formalizes the quadratic Dirichlet form expansion `a_t = ‖∇·‖² + t B + t² R_t`, matching
 `O(t²)` upper and lower variational bounds for `μ₂(Ω_t)` (`t < 0`), the left derivative
 `(μ₂(Ω_t))'_-(0) = -α₁`, and the shape-functional left derivative `F'_-(0) = -16 α₁ < 0`, for
-Section 5 of `arXiv:2305.11799v1` under standard Lean axioms.
+Section 5 of `arXiv:2305.11799v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Section 5 of `arXiv:2305.11799v1` under standard Lean axioms.
 ## Source correspondence
 
 Rigorizes Section 5 (`main.tex:966-1003`) of `main.tex`
-(`arXiv:2305.11799v1`).
+(`arXiv:2305.11799v4`).
 
 ## Formalization Notes
 

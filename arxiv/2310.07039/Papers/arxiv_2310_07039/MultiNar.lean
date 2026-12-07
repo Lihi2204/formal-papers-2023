@@ -32,12 +32,12 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Probability.Independence.Basic
 
 /-!
-# Multi-Dimensional Recursive Dynamics and Online Learning (`Corollary \ref{lem:mult online}`)
+# Multi-Dimensional Recursive Dynamics and Online Learning (Corollary 6.3)
 
 Multi-dimensional Lipschitz interpolation range bounds, noiseless (`multiNarOutput`,
 `multiNarState`) and noisy (`multiNarxOutput`, `multiNarxState`) vector-valued autoregressive
 exogenous plants, canonical `PiLp` state-space equivalence `multiNarPiLpEquiv`, and causal
-multi-dimensional online $L^1$/$\ell^q$ convergence (`Corollary \ref{lem:mult online}`).
+multi-dimensional online $L^1$/$\ell^q$ convergence (Corollary 6.3).
 
 ## Main declarations
 
@@ -55,19 +55,18 @@ multi-dimensional online $L^1$/$\ell^q$ convergence (`Corollary \ref{lem:mult on
   prediction-error convergence on general pseudometric input spaces under `IsMultiNoise`.
 - `Papers.arxiv_2310_07039.lem_mult_online`, `Papers.arxiv_2310_07039.lem_mult_online_piLp`,
   `Papers.arxiv_2310_07039.lem_mult_online_noisy`: multi-dimensional recursive-plant online
-  convergence in $\ell^1$ and $\ell^q$ (`1 ≤ q`) output norms (`Corollary \ref{lem:mult online}`).
+  convergence in $\ell^1$ and $\ell^q$ (`1 ≤ q`) output norms (Corollary 6.3).
 
 ## Source correspondence
 
-- `\label{sec: online control}` (`autosam.tex:695-698`): `multiNarOutput`, `multiNarState`.
-- `\label{def:KILmulti}`,
-  `\label{lem:mult online}` (`autosam.tex:715-762`, incl. Remark at `741-743` and footnote 7 at
-  `745`): `lem_mult_online`, `lem_mult_online_piLp`, `lem_mult_online_noisy`,
+- Section 6 (`autosam.tex:691-698`): `multiNarOutput`, `multiNarState`.
+- Definition 6.1, Corollary 6.3 (`autosam.tex:715-762`, incl. Remark 6.2 at `741-743` and
+  footnote 7 at `745`): `lem_mult_online`, `lem_mult_online_piLp`, `lem_mult_online_noisy`,
   `multi_online_l1_convergence`.
 
 ## Formalization Notes
 
-In `Corollary \ref{lem:mult online}` (`autosam.tex:747`), placing $\sup_{f \in \overline{Lip}}$
+In Corollary 6.3 (`autosam.tex:747`), placing $\sup_{f \in \overline{Lip}}$
 inside $\lim_{n \to \infty}$ fails even for $l = 1$ (`Errata.lean`,
 `multi_online_uniform_sup_counterexample`); convergence holds pointwise for each fixed
 $f \in \overline{\mathrm{Lip}}(L^*, \mathfrak{d}, M^*)$ (`lem_mult_online`).
@@ -436,7 +435,7 @@ theorem multiNar_exists_totallyBounded_stateSet {Ω : Type*} {mΩ : MeasurableSp
 
 end PlantCarriers
 
-/-! ### Multi-Dimensional Online Learning Convergence (`Corollary \ref{lem:mult online}`) -/
+/-! ### Multi-Dimensional Online Learning Convergence (Corollary 6.3) -/
 
 section MultiOnlineLearning
 
@@ -497,14 +496,16 @@ private lemma aestronglyMeasurable_coord_online_err {Ω X : Type*} [PseudoMetric
     (measurable_pi_apply j).comp ((he_meas k).mono (ℱ.le (k + 1)) le_rfl)
   have hceil : AEMeasurable (fun ω ↦
       lipschitzCeiling (Finset.range (n + 1)) (rangeSucc_nonempty n)
-        (fun i ↦ x i ω) (fun i ↦ f_ext (x i ω) + e i ω j) L (x (n + 1) ω)) P :=
-    aemeasurable_finset_inf' (Finset.range (n + 1)) (rangeSucc_nonempty n) _ fun i _ ↦
+        (fun i ↦ x i ω) (fun i ↦ f_ext (x i ω) + e i ω j) L (x (n + 1) ω)) P := by
+    simp only [lipschitzCeiling_def]
+    exact aemeasurable_finset_inf' (Finset.range (n + 1)) (rangeSucc_nonempty n) _ fun i _ ↦
       ((hf_ext_m.comp (hx_m i)).add (he_m i)).aemeasurable.add
         ((aemeasurable_const (b := L)).mul ((hx_m (n + 1)).aemeasurable.dist (hx_m i).aemeasurable))
   have hfloor : AEMeasurable (fun ω ↦
       lipschitzFloor (Finset.range (n + 1)) (rangeSucc_nonempty n)
-        (fun i ↦ x i ω) (fun i ↦ f_ext (x i ω) + e i ω j) L (x (n + 1) ω)) P :=
-    aemeasurable_finset_sup' (Finset.range (n + 1)) (rangeSucc_nonempty n) _ fun i _ ↦
+        (fun i ↦ x i ω) (fun i ↦ f_ext (x i ω) + e i ω j) L (x (n + 1) ω)) P := by
+    simp only [lipschitzFloor_def]
+    exact aemeasurable_finset_sup' (Finset.range (n + 1)) (rangeSucc_nonempty n) _ fun i _ ↦
       ((hf_ext_m.comp (hx_m i)).add (he_m i)).aemeasurable.sub
         ((aemeasurable_const (b := L)).mul ((hx_m (n + 1)).aemeasurable.dist (hx_m i).aemeasurable))
   have haem : AEMeasurable (fun ω ↦ |f_ext (x (n + 1) ω) -

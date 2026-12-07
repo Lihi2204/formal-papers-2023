@@ -9,8 +9,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richeek Das, Aaron Jerry Ninan, Adithya
    Bhaskar, Ajit Rajwade, "Performance Bounds for LASSO under Multiplicative Noise: Applications
-   to Pooled RT-PCR Testing", arXiv:2305.17429v1 (staged May 27, 2023 source),
-   https://arxiv.org/abs/2305.17429v1, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
+   to Pooled RT-PCR Testing", arXiv:2305.17429v2 (staged May 27, 2023 source),
+   https://arxiv.org/abs/2305.17429v2, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.Concentration.GaussianLinearForm
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import Papers.arxiv_2305_17429.Model
 
+import PaperLib.Probability.Concentration.GaussianLinearForm
 import PaperLib.Statistics.HighDimensional.SubgaussianProcess
 import TauCeti.Probability.Independence.DisjointBlocks
 
@@ -29,7 +29,7 @@ import TauCeti.Probability.Independence.DisjointBlocks
 # Linearized Gaussian Concentration for Multiplicative Log-Normal RT-PCR Lasso
 
 Linearized Gaussian laws and conditional concentration inequalities from Das–Ninan–Bhaskar–Rajwade
-(`arXiv:2305.17429v1`), *Performance Bounds for LASSO under Multiplicative LogNormal Noise:
+(`arXiv:2305.17429v2`), *Performance Bounds for LASSO under Multiplicative LogNormal Noise:
 Applications to Pooled RT-PCR Testing*, `supplemental.tex` Sec. 3:
 
 1. **Measurability and product-law disintegration**:
@@ -67,15 +67,15 @@ Applications to Pooled RT-PCR Testing*, `supplemental.tex` Sec. 3:
 
 Corresponds to `supplemental.tex` (Sec. 3):
 
-* `\label{eq:noisemodelR}`: `Papers.arxiv_2305_17429.hasLaw_dotProduct_rtPcrLinearizedObs`.
-* `\label{1stbound}`, `\label{2ndbound}`:
+* `Supplemental Eq. (8)`: `Papers.arxiv_2305_17429.hasLaw_dotProduct_rtPcrLinearizedObs`.
+* `Supplemental Eq. (21)`, `Supplemental Eq. (22)`:
   `Papers.arxiv_2305_17429.rtPcrLinearized_dotProduct_upper_tail`,
   `Papers.arxiv_2305_17429.rtPcrLinearized_dotProduct_abs_tail`.
-* `\label{eq:r2ax2}`:
+* `Supplemental Eq. (31)`:
   `Papers.arxiv_2305_17429.rtPcrLinearized_goodNoise_prob_ge`,
   `Papers.arxiv_2305_17429.rtPcrLinearized_quadForm_le_of_goodNoise`,
   `Papers.arxiv_2305_17429.rtPcrLinearized_quadForm_tail`.
-* `\label{lemma:ryax}`, `\label{eq:ryaxmod}`:
+* `Supplemental Lemma 2`, `Supplemental Eq. (35)`:
   `Papers.arxiv_2305_17429.rtPcrLinearized_ryax_upper_tail`,
   `Papers.arxiv_2305_17429.rtPcrLinearized_ryax_abs_tail`,
   `Papers.arxiv_2305_17429.rtPcrLinearized_ryax_upper_tail_const`,
@@ -83,8 +83,8 @@ Corresponds to `supplemental.tex` (Sec. 3):
 
 ## Formalization Notes
 
-* `\label{1stbound}`,
-  `\label{eq:ryaxmod}`: non-strict `≥` on the tail events fails when the conditional variance
+* `Supplemental Eq. (21)`,
+  `Supplemental Eq. (35)`: non-strict `≥` on the tail events fails when the conditional variance
   vanishes (`xStar = 0`, `r = 0`, `σ = 0`, or `A *ᵥ xStar = 0`); strict `<` holds unconditionally.
 -/
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2302.11668`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of *Graphs with minimum fractional domatic number* by Maximilien Gadouleau, Nathaniel Harms, George B. Mertzios, and Viktor Zamaraev.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of *Graphs with minimum fractional domatic number* by Ma
 - **Title**: *Graphs with minimum fractional domatic number*
 - **Author(s)**: Maximilien Gadouleau, Nathaniel Harms, George B. Mertzios, Viktor Zamaraev
 - **Copyright**: Copyright © 2023 Maximilien Gadouleau, Nathaniel Harms, George B. Mertzios, Viktor Zamaraev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.11668 (`arXiv:2302.11668`, `main-rev.tex`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2302.11668 (`arXiv:2302.11668v2`, `main-rev.tex`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

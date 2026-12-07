@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Higher-order
    generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlev\'e equations",
-   arXiv:2304.03467 (v1), https://arxiv.org/abs/2304.03467v1. Original paper copyright (c) 2023
+   arXiv:2304.03467 (v5), https://arxiv.org/abs/2304.03467v5. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Even Periodic Reduction: Extended Affine Weyl Representations and Theorem 1
 
 This module formalizes Sections 3.1 and 3.2 and proves Theorem 1 of Nakazono
-(`arXiv:2304.03467v1`, `main.tex`, lines 1032–1451), deriving the
+(`arXiv:2304.03467v5`, `main.tex`, lines 1032–1451), deriving the
 higher-order $q$-Painlev\'e system $q\mathrm{P}^{(2N)}(A_6^{(1)})$ from birational representations
 of $\widetilde{W}((A_1 \times A_1)^{(1)})$ (for $N = 1$) and
 $\widetilde{W}((A_{2N-1} \rtimes A_1)^{(1)})$ (for all $N \ge 1$).
@@ -50,7 +50,7 @@ $\widetilde{W}((A_{2N-1} \rtimes A_1)^{(1)})$ (for all $N \ge 1$).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.03467v1`):
+- `main.tex` (`arXiv:2304.03467v5`):
   - Theorem 1 (`\label{theorem:symmetry_n=even}`, lines 328–330): `theorem_symmetry_n_even`,
     `theorem_symmetry_n_even_N1`.
   - Section 3.1 (`\label{lemma:n=2_f_Weyl}`, JNS2015 Remark, `\eqref{eqn:T0_f_n=2}`,

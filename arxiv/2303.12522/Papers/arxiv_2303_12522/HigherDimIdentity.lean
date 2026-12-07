@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 # Higher-Dimensional Formal Fisher-Information Identity (`arXiv:2303.12522`)
 
 This module formalizes the higher-dimensional formal Fisher-information identity stated in
-Section 6 (`\label{eq_dim}`) of Bies and Cieślak (*Global-in-time regular unique solutions with
+Section 6 (System (43)) of Bies and Cieślak (*Global-in-time regular unique solutions with
 positive temperature to the 1d thermoelasticity*, `arXiv:2303.12522`), verified on periodic
 hyperrectangles $B = \prod_{i=1}^d [a_i, b_i] \subset \mathbb{R}^d$.
 
@@ -32,7 +32,7 @@ hyperrectangles $B = \prod_{i=1}^d [a_i, b_i] \subset \mathbb{R}^d$.
   $[0, T] \times B$.
 * `Papers.«arxiv-2303.12522».isPeriodicSmoothSolutionND_const_temp`: nontrivial equilibrium
   witness $u \equiv 0$, $\theta \equiv \theta_c > 0$.
-* `Papers.«arxiv-2303.12522».higher_dim_fisher_identity`: Section 6 Proposition (`\label{eq_dim}`),
+* `Papers.«arxiv-2303.12522».higher_dim_fisher_identity`: Proposition 6.1 (System (43)),
   time derivative of $\int_B (|\nabla\theta|^2/\theta + |\mathrm{div} u_t|^2 +
   |\nabla\mathrm{div} u|^2)\,dx$ along smooth periodic solutions to the $d$-dimensional
   minimal thermoelasticity system.
@@ -40,7 +40,7 @@ hyperrectangles $B = \prod_{i=1}^d [a_i, b_i] \subset \mathbb{R}^d$.
 ## Source correspondence
 
 * `main.tex`:
-  * System `\label{eq_dim}` and Section 6 Proposition: `higher_dim_fisher_identity`.
+  * System (43) and Section 6 Proposition: `higher_dim_fisher_identity`.
 
 -/
 
@@ -52,7 +52,7 @@ open scoped ContDiff ENNReal InnerProductSpace Interval Real Topology
 /-! ### Smooth Periodic Solutions and Higher-Dimensional Fisher Identity -/
 
 /-- Smooth periodic regular solution `(u, θ)` on `[0, T] × boxSet a b` for the higher-dimensional
-system (`Section 6`, `\label{eq_dim}`). -/
+system (Section 6, System (43)). -/
 @[expose] def IsPeriodicSmoothSolutionND {d : ℕ} (a b : Fin d → ℝ) (T μ : ℝ)
     (u : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (θ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
@@ -350,7 +350,7 @@ private lemma integral_div_u_sp_deriv_eq {d : ℕ} {a b : Fin d → ℝ}
   exact Finset.sum_congr rfl fun i _ ↦
     setIntegral_congr_fun (isCompact_boxSet a b).measurableSet fun y _ ↦ mul_comm _ _
 
-/-- **Section 6 Proposition (`\label{eq_dim}`):** Exact time-derivative identity for the
+/-- **Proposition 6.1 (System (43)):** Exact time-derivative identity for the
 higher-dimensional Fisher-information functional
 $$F_d(t) = \int_B \frac{|\nabla\theta|^2}{\theta}\,dx + \int_B |\mathrm{div}(u_t)|^2\,dx
   + \int_B |\nabla \mathrm{div} u|^2\,dx$$

@@ -11,17 +11,15 @@ See README.md. -/
 
 public import Papers.arxiv_2301_00228.BoundaryAndSync
 public import Papers.arxiv_2301_00228.D2Q5LatticeBoltzmann
-public import Papers.arxiv_2301_00228.ContinuumElasticity
 
 /-!
 # Coupled Plane-Strain Lattice Boltzmann Time-Stepping Scheme and Wave-Speed Realization
 
 End-to-end discrete Lattice Boltzmann time-stepping loop, consistency-error guarantees, periodic
 torus Laplacian bridge, and continuum-to-discrete elastic wave-speed realization unifying the
-continuum plane strain wave equations (`ContinuumElasticity`), the D2Q5 coupled LBM
-parameterization (`D2Q5LatticeBoltzmann`), and the Newmark/boundary/synchronization update
-(`BoundaryAndSync`), matching Figure `fig:algorithm` and Section 3 of Schlüter, Müller, Yan,
-Faust, and Müller (`arXiv:2301.00228v1`).
+continuum plane strain wave speeds (`PaperLib`), the D2Q5 coupled LBM parameterization
+(`D2Q5LatticeBoltzmann`), and the Newmark/boundary/synchronization update (`BoundaryAndSync`),
+matching Figure 3 and Section 3 of Schlüter, Müller, Yan, Faust, and Müller (`arXiv:2301.00228v1`).
 
 ## Main declarations
 
@@ -29,7 +27,7 @@ Faust, and Müller (`arXiv:2301.00228v1`).
   `Papers.arxiv_2301_00228.initGridState`, `Papers.arxiv_2301_00228.initGridState_def`,
   `Papers.arxiv_2301_00228.initGridState_consistencyError_eq_zero`:
   interior wave-speed Navier–Cauchy / boundary acceleration and equilibrium initialization
-  (`fig:algorithm`, equation (8)), proving zero initial consistency error at every node.
+  (Figure 3, Eq. (8)), proving zero initial consistency error at every node.
 - `Papers.arxiv_2301_00228.coupledAlgorithmStep`,
   `Papers.arxiv_2301_00228.coupledAlgorithmStep_def`,
   `Papers.arxiv_2301_00228.coupledMultiStep`,
@@ -38,7 +36,7 @@ Faust, and Müller (`arXiv:2301.00228v1`).
   `Papers.arxiv_2301_00228.boundaryStep_consistencyError_eq_zero`,
   `Papers.arxiv_2301_00228.syncStep_consistencyError_eq_zero`,
   `Papers.arxiv_2301_00228.coupledMultiStep_sync_consistencyError_eq_zero`:
-  single and multi-step time loop following `fig:algorithm` with periodic synchronization every
+  single and multi-step time loop following Figure 3 with periodic synchronization every
   `syncPeriod` steps, proving zero boundary consistency error at every step and zero global
   consistency error after every synchronized step and every `syncPeriod`-divisible run.
 - `Papers.arxiv_2301_00228.periodic_discreteLaplacian2D_eq_neg_periodicLaplacian2D`,
@@ -50,24 +48,23 @@ Faust, and Müller (`arXiv:2301.00228v1`).
 ## Source correspondence
 
 Corresponds to `templateArxiv.tex` (`arXiv:2301.00228v1`),
-Section 3 (`fig:algorithm`, `eq:wave-eqs`, `eq:conditions-parameters`, lines 262–330, 394–483,
-565):
-- Algorithm and initialization (`\label{fig:algorithm}`, equation (8), lines 277–318):
+Section 3 (Figure 3, Eqs. (9a)–(9b), Eq. (24), `templateArxiv.tex:262-330, 394-483, 565`):
+- Algorithm and initialization (Figure 3, Eq. (8), `templateArxiv.tex:277-318`):
   `computeGridAcc`, `initGridState`, `initGridState_consistencyError_eq_zero`,
   `coupledAlgorithmStep`, `coupledMultiStep`.
-- Boundary reconciliation and periodic synchronization (lines 394–483, 565):
+- Boundary reconciliation and periodic synchronization (`templateArxiv.tex:394-483, 565`):
   `boundaryStep_consistencyError_eq_zero`, `syncStep_consistencyError_eq_zero`,
   `coupledMultiStep_sync_consistencyError_eq_zero`.
-- Coupled wave-speed realization (`eq:wave-eqs`, `eq:conditions-parameters`, lines 262–275):
+- Coupled wave-speed realization (Eqs. (9a)–(9b), Eq. (24), `templateArxiv.tex:262-275`):
   `periodic_discreteLaplacian2D_eq_neg_periodicLaplacian2D`,
   `coupledLBM_reproduces_elastic_wave_speeds`.
 
 ## Formalization notes
 
 All proofs in this module rely only on standard Lean axioms. For collegial notes on source-equation
-conventions and minor typographical discrepancies in `fig:algorithm` (such as `∇ × u` for `∇ · u`
-in the initialization box on line 288 and the omitted $\nabla^\perp$ / $\mathbf{e}_z$ notation on
-line 293), see `Papers/arxiv_2301_00228/README.md` (`## Formalization Notes`).
+conventions and minor typographical discrepancies in Figure 3 (such as `∇ × u` for `∇ · u`
+in the initialization box on `templateArxiv.tex:288` and the omitted $\nabla^\perp$ / $\mathbf{e}_z$
+notation on `templateArxiv.tex:293`), see `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -93,8 +90,7 @@ theorem computeGridAcc_def {Node : Type*} (lat : DiscreteElasticLattice Node)
     (P : PlaneStrainLBMParams) (st : PlaneStrainGridState Node) (k : Node) :
     computeGridAcc lat P st k =
       if lat.isBoundary k then lat.boundaryAcc k st.u st.uDot
-      else P.cDil ^ 2 • lat.fdGrad st.phi k - P.cShear ^ 2 • lat.fdRotGrad st.psi k := by
-  rfl
+      else P.cDil ^ 2 • lat.fdGrad st.phi k - P.cShear ^ 2 • lat.fdRotGrad st.psi k := by rfl
 
 /-- Equilibrium initialization of `PlaneStrainGridState` from initial displacement `u0` and initial
 velocity `uDot0`: computes $\psi_0 = \nabla_h \times \mathbf{u}_0$ and
@@ -299,8 +295,7 @@ noncomputable def coupledMultiStep {Node : Type*} (latStep : ℕ → DiscreteEla
 theorem coupledMultiStep_zero {Node : Type*} (latStep : ℕ → DiscreteElasticLattice Node)
     (P : PlaneStrainLBMParams) (predNode : Node → D2Q5Dir → Option Node)
     (syncPeriod : ℕ) (st : PlaneStrainGridState Node) :
-    coupledMultiStep latStep P predNode syncPeriod 0 st = st := by
-  rfl
+    coupledMultiStep latStep P predNode syncPeriod 0 st = st := by rfl
 
 /-- Successor-step unfolding of `coupledMultiStep`. -/
 theorem coupledMultiStep_succ {Node : Type*} (latStep : ℕ → DiscreteElasticLattice Node)
@@ -309,8 +304,7 @@ theorem coupledMultiStep_succ {Node : Type*} (latStep : ℕ → DiscreteElasticL
     coupledMultiStep latStep P predNode syncPeriod (m + 1) st =
       coupledAlgorithmStep (latStep m) P predNode
         (decide (0 < syncPeriod ∧ syncPeriod ∣ (m + 1)))
-        (coupledMultiStep latStep P predNode syncPeriod m st) := by
-  rfl
+        (coupledMultiStep latStep P predNode syncPeriod m st) := by rfl
 
 /-- Whenever `0 < syncPeriod`, `0 < steps`, and `syncPeriod ∣ steps`, the state after `steps`
 iterations of `coupledMultiStep` has identically zero consistency error at every lattice node. -/

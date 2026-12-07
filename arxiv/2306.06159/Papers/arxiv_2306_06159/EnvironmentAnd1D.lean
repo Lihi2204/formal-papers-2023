@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 # One-Dimensional Classification, Environment Cardinalities, and `GL_n` Estimates
 
 Formalizes Sections 3 (Footnote 5), 3.1–3.2, 4.1–4.2, 4.4, and Appendix C of Berglund–He–Heyes–
-Hirst–Jejjala–Lukas, *New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v1`),
+Hirst–Jejjala–Lukas, *New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v2`),
 under standard Lean axioms:
 
 1. **One-Dimensional Classification (`Footnote 5`, `main.tex:250-252`)**:
@@ -47,7 +47,7 @@ under standard Lean axioms:
 
 Formalizes `main.tex` (Section 3, Footnote 5, Sections 3.1–3.2,
 4.1–4.2, 4.4; lines 250–369, 380–391) and `appendices.tex`
-(Appendix C, `\label{sec:env}`, `\label{sec:GLnZ}`, Table 3, Footnote 7) of `arXiv:2306.06159v1`.
+(Appendix C, `\label{sec:env}`, `\label{sec:GLnZ}`, Table 3, Footnote 7) of `arXiv:2306.06159v2`.
 
 ## Formalization notes
 

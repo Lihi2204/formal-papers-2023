@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: István Blahota, "Approximation by a special
    de la Vallée Poussin type matrix transform mean of Walsh-Fourier series", arXiv:2304.06003
-   (v1), https://arxiv.org/abs/2304.06003v1. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2304.06003v2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -15,11 +15,11 @@ public import Papers.arxiv_2304_06003.Auxiliary
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
-# Rate of Approximation by Matrix Transform de la Vallée Poussin Means (`arXiv:2304.06003v1`)
+# Rate of Approximation by Matrix Transform de la Vallée Poussin Means (`arXiv:2304.06003v2`)
 
 This module formalizes Section 5 ("The rate of the approximation") of István Blahota,
 *"Approximation by a special de la Vallée Poussin type matrix transform mean of Walsh-Fourier
-series"* (`arXiv:2304.06003v1`), proving the norm approximation bounds in terms of the $L_p$
+series"* (`arXiv:2304.06003v2`), proving the norm approximation bounds in terms of the $L_p$
 modulus of continuity $\omega_p(f, 2^{-n})$ for both non-decreasing and non-increasing weight
 sequences (Theorem 1 and Remark 2) and deducing the $O(2^{-n\alpha})$ approximation rate on
 Walsh–Lipschitz classes $\mathrm{Lip}(\alpha, p, G)$ (Corollary 1).
@@ -47,7 +47,7 @@ Walsh–Lipschitz classes $\mathrm{Lip}(\alpha, p, G)$ (Corollary 1).
 
 ## Source correspondence
 
-* `B_dLVP2n_2023.06.13_arxiv.tex` (`arXiv:2304.06003v1`), Section 5:
+* `B_dLVP2n_2023.06.13_arxiv.tex` (`arXiv:2304.06003v2`), Section 5:
   Theorem 1 (`\label{thm-main}`, equations `\eqref{c1}` and `\eqref{c2}`), Remark 1,
   Corollary 1, and Remark 2.
 
@@ -204,7 +204,7 @@ private theorem sum_range_two_pow_eq_sum_Icc (T : ℕ → ℕ → ℝ) (n : ℕ)
       omega
   rw [hIcc, Finset.sum_image (fun a _ b _ hab ↦ Nat.add_left_cancel hab)]
 
-/-- Norm estimate for the first decomposition piece `I_{1, n}` (Section 5 of `arXiv:2304.06003v1`):
+/-- Norm estimate for the first decomposition piece `I_{1, n}` (Section 5 of `arXiv:2304.06003v2`):
 under the row-sum condition `\sum_{k=2^n}^{2^{n+1}-1} t_{k, 2^{n+1}-1} = 1`,
 `I_{1, n} ≤ \omega_p(f, 2^{-n})` for all `1 ≤ p ≤ ∞`. -/
 theorem lpNorm_integral_decompKernel1_sub_le (T : ℕ → ℕ → ℝ) (n : ℕ)
@@ -632,7 +632,7 @@ private theorem lpNorm_matrixValleePoussinMean_sub_le_pieces (T : ℕ → ℕ �
           modulusOfContinuity p f ((2 : ℝ)⁻¹ ^ n) := by
           linarith
 
-/-- Theorem 1, case (a) (`\label{thm-main}` in `arXiv:2304.06003v1`): if `f ∈ L_p(G)`
+/-- Theorem 1, case (a) (`\label{thm-main}` in `arXiv:2304.06003v2`): if `f ∈ L_p(G)`
 (`1 ≤ p ≤ ∞`) and for each `n ≥ 1` the row entries `{t_{k, 2^{n+1}-1} : 2^n ≤ k ≤ 2^{n+1}-1}`
 are nonnegative, sum to `1`, are non-decreasing in `k`, and satisfy
 `t_{2^{n+1}-1, 2^{n+1}-1} = O(1 / (2^{n+1} - 1))`, then there exists `c > 0` such that
@@ -692,7 +692,7 @@ theorem norm_matrixValleePoussinMean_sub_le_of_monotoneOn (T : ℕ → ℕ → �
   refine mul_le_mul_of_nonneg_right ?_ hmod_nn
   linarith
 
-/-- Theorem 1, case (b) and Remark 2 (`\label{thm-main}` in `arXiv:2304.06003v1`): if `f ∈ L_p(G)`
+/-- Theorem 1, case (b) and Remark 2 (`\label{thm-main}` in `arXiv:2304.06003v2`): if `f ∈ L_p(G)`
 (`1 ≤ p ≤ ∞`) and for each `n ≥ 1` the row entries `{t_{k, 2^{n+1}-1} : 2^n ≤ k ≤ 2^{n+1}-1}`
 are nonnegative, sum to `1`, and are non-increasing in `k`, then
 `‖\sigma_{2^n, 2^{n+1}-1}^T(f) - f‖_p ≤ (47 / 30) \omega_p(f, 2^{-n})` for all `n ≥ 1`. -/
@@ -713,7 +713,7 @@ theorem norm_matrixValleePoussinMean_sub_le_forty_seven_div_thirty (T : ℕ → 
   refine mul_le_mul_of_nonneg_right ?_ hmod_nn
   linarith
 
-/-- Theorem 1 (`\label{thm-main}` in `arXiv:2304.06003v1`): for any `f ∈ L_p(G)` (`1 ≤ p ≤ ∞`)
+/-- Theorem 1 (`\label{thm-main}` in `arXiv:2304.06003v2`): for any `f ∈ L_p(G)` (`1 ≤ p ≤ ∞`)
 and nonnegative weights `{t_{k, 2^{n+1}-1} : 2^n ≤ k ≤ 2^{n+1}-1}` summing to `1` for each
 `n ≥ 1`, if either (a) the weights are non-decreasing in `k` and
 `t_{2^{n+1}-1, 2^{n+1}-1} = O(1 / (2^{n+1} - 1))`, or (b) the weights are non-increasing in `k`,
@@ -745,7 +745,7 @@ private theorem inv_two_pow_rpow_eq (n : ℕ) (α : ℝ) :
     rw [inv_pow, ← Real.rpow_natCast (2 : ℝ) n, ← Real.rpow_neg (by positivity)]
   rw [h1, ← Real.rpow_mul (by positivity)]
 
-/-- Corollary 1 (`\label{s}` in `arXiv:2304.06003v1`), expressed with `((2⁻¹)^n)^α`: under the
+/-- Corollary 1 (`\label{s}` in `arXiv:2304.06003v2`), expressed with `((2⁻¹)^n)^α`: under the
 hypotheses of Theorem 1, if `f ∈ \mathrm{Lip}(\alpha, p, G)` (`1 ≤ p ≤ ∞`), then
 `‖\sigma_{2^n, 2^{n+1}-1}^T(f) - f‖_p = O(((2⁻¹)^n)^α)` as `n → ∞`. -/
 theorem isBigO_norm_matrixValleePoussinMean_sub_of_inWalshLipschitz_inv_pow (T : ℕ → ℕ → ℝ)
@@ -794,7 +794,7 @@ theorem isBigO_norm_matrixValleePoussinMean_sub_of_inWalshLipschitz_inv_pow (T :
           (mul_le_mul_of_nonneg_right (le_max_left C₁ 0) hnn_rhs)) hc_pos.le
     _ = c * max C₁ 0 * ((2 : ℝ)⁻¹ ^ n) ^ α := by ring
 
-/-- Corollary 1 (`\label{s}` in `arXiv:2304.06003v1`): under the hypotheses of Theorem 1, if
+/-- Corollary 1 (`\label{s}` in `arXiv:2304.06003v2`): under the hypotheses of Theorem 1, if
 `f ∈ \mathrm{Lip}(\alpha, p, G)` (`1 ≤ p ≤ ∞`), then
 `‖\sigma_{2^n, 2^{n+1}-1}^T(f) - f‖_p = O(2^{-n\alpha})` as `n → ∞`. -/
 theorem isBigO_norm_matrixValleePoussinMean_sub_of_inWalshLipschitz (T : ℕ → ℕ → ℝ)

@@ -1,10 +1,12 @@
-# Algorithms for Euclidean-regularised Optimal Transport (`arXiv:2307.00321v1`)
+# Algorithms for Euclidean-regularised Optimal Transport (`arXiv:2307.00321v2`)
 
-Lean 4 formalization of the mathematical definitions, algorithms, and complexity theorems in Dmitry A. Pasechnyuk, Michael Persiianov, Pavel Dvurechensky, and Alexander Gasnikov, *Algorithms for Euclidean-regularised Optimal Transport* (`arXiv:2307.00321v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, algorithms, and complexity theorems in Dmitry A. Pasechnyuk, Michael Persiianov, Pavel Dvurechensky, and Alexander Gasnikov, *Algorithms for Euclidean-regularised Optimal Transport* (`arXiv:2307.00321v2`).
 
 ## Formalization Notes
 
-The notes below record mathematical and algorithmic discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2307.00321v1`) during formalization, together with the amended statements and compiling counterexamples in `Papers/arxiv_2307_00321/`. Theorem numbers follow the compiled LNCS numbering (`Theorem 3.1`–`Theorem 3.8`).
+The notes below record mathematical and algorithmic discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2307.00321v2`) during formalization, together with the amended statements and compiling counterexamples in `Papers/arxiv_2307_00321/`. Theorem numbers follow the compiled LNCS numbering (`Theorem 3.1`–`Theorem 3.8`).
 
 ### 1. Lemma 1 (Section 3.2): Dual Coordinate Oscillation Bound $R$
 
@@ -61,7 +63,7 @@ The notes below record mathematical and algorithmic discrepancies identified in 
 - **Title**: *Algorithms for Euclidean-regularised Optimal Transport*
 - **Author(s)**: Dmitry A. Pasechnyuk, Michael Persiianov, Pavel Dvurechensky, Alexander Gasnikov
 - **Copyright**: Copyright © 2023 Dmitry A. Pasechnyuk, Michael Persiianov, Pavel Dvurechensky, Alexander Gasnikov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.00321 (`arXiv:2307.00321v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2307.00321 (`arXiv:2307.00321v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -70,7 +72,7 @@ The notes below record mathematical and algorithmic discrepancies identified in 
 
 - Every theorem, lemma, proposition, and counterexample in `Papers/arxiv_2307_00321/` is proved in Lean 4 **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms, including direct proofs of the cited primal-dual convergence theorems (Dvurechensky et al. 2018 Theorem 3, Guminov et al. 2021 Theorem 3 for $b = 2$, and Song et al. 2022 Corollary 1 for $b = 2$).
 - Section 4 (Numerical experiments, Figures 1–3) reports empirical MNIST benchmark plots and is outside the mathematical theorem scope.
-- Discrepancies identified in `main.tex` (`arXiv:2307.00321v1`) are documented with repairs and compiling counterexamples in `## Formalization Notes`.
+- Discrepancies identified in `main.tex` (`arXiv:2307.00321v2`) are documented with repairs and compiling counterexamples in `## Formalization Notes`.
 
 ## Module Map
 

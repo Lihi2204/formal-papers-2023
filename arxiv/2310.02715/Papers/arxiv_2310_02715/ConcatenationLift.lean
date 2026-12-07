@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander A. Davydov, Stefano Marcugini,
    Fernanda Pambianco, "Further results on covering codes with radius R and codimension tR + 1",
-   arXiv:2310.02715 (v1), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
+   arXiv:2310.02715 (v2), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.InformationTheory.Coding.GeneratorParityCheck
 
 This module formalizes the $q^m$-concatenating lift construction ($QM_1$, Proposition 4.1) and its
 length-function consequences from Section 4 of Davydov, Marcugini, and Pambianco
-(`arXiv:2310.02715v1`) under standard Lean axioms:
+(`arXiv:2310.02715v2`) under standard Lean axioms:
 
 1. **Homogeneous Vandermonde vectors over $\mathrm{PG}(1, F)$**: `homogVandermonde R p` on
    `PG F 1`, proving that any injective family of at most `R` points in $\mathrm{PG}(1, F)$ yields
@@ -64,7 +64,7 @@ length-function consequences from Section 4 of Davydov, Marcugini, and Pambianco
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.02715v1`):
+* `main.tex` (`arXiv:2310.02715v2`):
   * Lines 838–845 (`\label{prop5_lift_r=Rt+1}`, Construction $QM_1$):
     `homogVandermonde`, `linearIndependent_homogVandermonde`, `exists_isCoveringCode_of_le`,
     `exists_isCoveringCode_qm1_sharp`, `exists_isCoveringCode_qm1`,

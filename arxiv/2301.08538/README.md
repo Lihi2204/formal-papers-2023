@@ -1,5 +1,7 @@
 # Finite Presentation of Finitely Determined Modules (`arXiv:2301.08538v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eero Hyry and Markus Klemetti, *"Finite presentation of finitely determined modules"*, `arXiv:2301.08538v1` (dated January 19, 2023; published in *Communications in Algebra*, DOI `10.1080/00927872.2023.2234034`).
 
 ## Formalization Notes

@@ -12,8 +12,9 @@ module
 public import Papers.arxiv_2304_06316.RankInequalities
 public import Papers.arxiv_2304_06316.CircleMethodExplicitBounds
 public import Papers.arxiv_2304_06316.CircleMethodTailBounds
-public import Papers.arxiv_2304_06316.ParameterBounds
-public import Papers.arxiv_2304_06316.BesselLaplace
+
+import Papers.arxiv_2304_06316.ParameterBounds
+import Papers.arxiv_2304_06316.BesselLaplace
 
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Asymptotics
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.OrderDeriv
@@ -22,10 +23,10 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# Repaired Lemma `\ref{b-main}` and Theorem `\ref{ineq-M3}` (Rank Unimodality)
+# Repaired Lemma 4.1 and Theorem 1.3 (Rank Unimodality)
 
-This module proves the repaired secondary-term bounds replacing Lemma `\ref{b-main}` (`L861–879`,
-`L1184`) and establishes Theorem `\ref{ineq-M3}` (`L253–259`, `L1181–1187`) of
+This module proves the repaired secondary-term bounds replacing Lemma 4.1 (`L861–879`,
+`L1184`) and establishes Theorem 1.3 (`L253–259`, `L1181–1187`) of
 `main.tex` (`arXiv:2304.06316v1`) under standard Lean axioms:
 
 1. **Secondary Bessel Exponent `deltaSec`**:
@@ -33,13 +34,13 @@ This module proves the repaired secondary-term bounds replacing Lemma `\ref{b-ma
    non-leading Bessel argument in `kCrankModCount_sub_eq_decomp` is bounded by
    `\pi \sqrt{2 \cdot \mathrm{deltaSec}(c, k) \cdot (24n - k) / 3}` with
    `0 < deltaSec c k < deltaZero c k`.
-2. **Repaired Lemma `\ref{b-main}` (`repaired_b_main`)**:
+2. **Repaired Lemma 4.1 (`repaired_b_main`)**:
    Individual repaired bounds `repairedTildeT0`, `repairedTildeBranch`,
    `abs_diffSigmaOneBeta_le`, `abs_diffSigmaTwoBetaPlus_le`, `abs_diffSigmaTwoBetaMinus_le`,
    `abs_diffSigmaTwoBetaPlus_one_sub_diffMainT1_le`, combined with the explicit circle-method
    error bounds `norm_crankS2_le`–`norm_crankHatS2Err_le` into `secCoeff`, `errCoeff`, and
    `repaired_b_main`.
-3. **Constructive Threshold `thresholdInequalityN` and Theorem `\ref{ineq-M3}`**:
+3. **Constructive Threshold `thresholdInequalityN` and Theorem 1.3**:
    `thresholdInequalityN`, `thresholdInequalityN_def`, `kCrankModCount_gt_of_lt_general`, and
    `kCrankModCount_gt_of_lt` (`M_k(a, c; n) > M_k(b, c; n)` for `0 ≤ a < b ≤ (c - 1) / 2` and
    `n > thresholdInequalityN a b c k`).
@@ -94,7 +95,7 @@ theorem deltaSec_pos {c k : ℕ} (hck : (2 ≤ c ∧ 4 ≤ k) ∨ (4 ≤ c ∧ 3
   have h0 : 0 < deltaZero c k := deltaZero_pos hck
   exact lt_of_lt_of_le (by linarith) (le_max_left _ _)
 
-/-- Strict separation `deltaSec c k < deltaZero c k` in the Theorem `\ref{ineq-M3}` parameter
+/-- Strict separation `deltaSec c k < deltaZero c k` in the Theorem 1.3 parameter
 range (`Odd c` and either `2 ≤ c, 5 ≤ k ≤ 12` or `4 ≤ c, k = 3`). -/
 theorem deltaSec_lt_deltaZero {c k : ℕ} (hc_odd : Odd c)
     (hck : (2 ≤ c ∧ 5 ≤ k ∧ k ≤ 12) ∨ (4 ≤ c ∧ k = 3)) :
@@ -323,7 +324,7 @@ private lemma sigmaTwo_pge2_besselArg_le_sec {c p k n : ℕ} {δ : ℝ} (hp2 : 2
         rw [hhalf, mul_assoc, ← Real.sqrt_mul (by norm_num)]; congr 2; ring
     _ ≤ Real.pi * Real.sqrt (2 * deltaSec c k * (24 * (n : ℝ) - (k : ℝ)) / 3) := by gcongr
 
-/-! ### 2. Repaired Lemma `\ref{b-main}` Bounds -/
+/-! ### 2. Repaired Lemma 4.1 Bounds -/
 
 /-- Repaired `\tilde{T}_0` bound for `diffSigmaOneBeta` using `deltaSec c k`. -/
 noncomputable def repairedTildeT0 (k c n : ℕ) : ℝ :=
@@ -396,7 +397,7 @@ private lemma norm_sumB_le_aux {a c p : ℕ} (k : ℕ) (m₁ m₂ : ℤ) (hodd :
     (hsum.trans (sum_inv_abs_sin_modNegInv_le hodd hc3 hp1 hcp hcop)) (norm_nonneg _) zero_le_one
   linarith
 
-/-- Repaired Lemma `\ref{b-main}` bound on `|S_\beta(a, b, c; n)|` (`L864`) for all
+/-- Repaired Lemma 4.1 bound on `|S_\beta(a, b, c; n)|` (`L864`) for all
 `1 ≤ \beta ≤ (c - 1) / 2`, valid for both prime and composite odd moduli `c`. -/
 theorem abs_diffSigmaOneBeta_le {a b : ℤ} {c k β n : ℕ} (hc_odd : Odd c)
     (hck : (2 ≤ c ∧ 5 ≤ k ∧ k ≤ 12) ∨ (4 ≤ c ∧ k = 3)) (hβ1 : 1 ≤ β) (hβc : β ≤ (c - 1) / 2)
@@ -608,7 +609,7 @@ private lemma abs_diffSigmaTwoBetaBranch_le_aux {a b : ℤ} {c k β n : ℕ}
         ((n : ℝ) ^ (1 / 2 : ℝ) * (((k * c + 1 : ℕ) : ℝ) * B)) := by gcongr
     _ = _ := by dsimp [B, X]; ring
 
-/-- Repaired Lemma `\ref{b-main}` bound on `|T_\beta^+(a, b, c; n)|` (`L868`) for
+/-- Repaired Lemma 4.1 bound on `|T_\beta^+(a, b, c; n)|` (`L868`) for
 `2 ≤ \beta ≤ (c - 1) / 2`. -/
 theorem abs_diffSigmaTwoBetaPlus_le {a b : ℤ} {c k β n : ℕ} (hc_odd : Odd c)
     (hck : (2 ≤ c ∧ 5 ≤ k ∧ k ≤ 12) ∨ (4 ≤ c ∧ k = 3)) (hβ2 : 2 ≤ β) (hβc : β ≤ (c - 1) / 2)
@@ -638,7 +639,7 @@ theorem abs_diffSigmaTwoBetaPlus_le {a b : ℤ} {c k β n : ℕ} (hc_odd : Odd c
     rw [Nat.cast_one, div_one]; gcongr
   · exact sigmaTwo_pge2_besselArg_le_sec (by omega) hδ_le hk12 hn
 
-/-- Repaired Lemma `\ref{b-main}` bound on `|T_\beta^-(a, b, c; n)|` (`L868`, `L875`) for all
+/-- Repaired Lemma 4.1 bound on `|T_\beta^-(a, b, c; n)|` (`L868`, `L875`) for all
 `1 ≤ \beta ≤ (c - 1) / 2`. -/
 theorem abs_diffSigmaTwoBetaMinus_le {a b : ℤ} {c k β n : ℕ} (hc_odd : Odd c)
     (hck : (2 ≤ c ∧ 5 ≤ k ∧ k ≤ 12) ∨ (4 ≤ c ∧ k = 3)) (hβ1 : 1 ≤ β) (hβc : β ≤ (c - 1) / 2)
@@ -666,7 +667,7 @@ theorem abs_diffSigmaTwoBetaMinus_le {a b : ℤ} {c k β n : ℕ} (hc_odd : Odd 
     rw [Nat.cast_one, div_one]; gcongr
   · exact sigmaTwo_pge2_besselArg_le_sec (by omega) hδ_le hk12 hn
 
-/-- Repaired Lemma `\ref{b-main}` bound on `|T_1^+(a, b, c; n) - T_1|` (`L871`). -/
+/-- Repaired Lemma 4.1 bound on `|T_1^+(a, b, c; n) - T_1|` (`L871`). -/
 theorem abs_diffSigmaTwoBetaPlus_one_sub_diffMainT1_le {a b : ℤ} {c k n : ℕ} (hc_odd : Odd c)
     (hck : (2 ≤ c ∧ 5 ≤ k ∧ k ≤ 12) ∨ (4 ≤ c ∧ k = 3)) (hn : 1 ≤ n) :
     |diffSigmaTwoBetaPlus k a b c 1 n - diffMainT1 k a b c n| ≤ repairedTildeBranch k c n := by
@@ -918,7 +919,7 @@ theorem errCoeff_nonneg {c k : ℕ} (hc3 : 3 ≤ c) (hk1 : 1 ≤ k) : 0 ≤ errC
     explicitErrT7_def, explicitErrT8_def, explicitErrT9_def]
   positivity
 
-/-- Repaired Lemma `\ref{b-main}` (`L861–879`, `L1184`): explicit constructive upper bound on
+/-- Repaired Lemma 4.1 (`L861–879`, `L1184`): explicit constructive upper bound on
 `|(M_k(a, c; n) - M_k(b, c; n)) - T_1|` in terms of the strictly smaller secondary Bessel exponent
 `deltaSec c k < deltaZero c k` and the polynomial error `errCoeff c k * n ^ ((4 - k) / 8)`. -/
 theorem repaired_b_main {a b : ℤ} {c k n : ℕ} (hc_odd : Odd c)
@@ -1042,9 +1043,9 @@ theorem repaired_b_main {a b : ℤ} {c k n : ℕ} (hc_odd : Odd c)
   rw [hsplit, ← hM_eq]
   linarith [abs_add_le (s1 + sRest) sErr, abs_add_le s1 sRest]
 
-/-! ### 3. Constructive Threshold `thresholdInequalityN` and Theorem `\ref{ineq-M3}` -/
+/-! ### 3. Constructive Threshold `thresholdInequalityN` and Theorem 1.3 -/
 
-/-- Explicit constructive threshold $N_{a, b, c, k}$ for Theorem `\ref{ineq-M3}` (`L254`, `L258`),
+/-- Explicit constructive threshold $N_{a, b, c, k}$ for Theorem 1.3 (`L254`, `L258`),
 derived from Poisson-integral Bessel bounds on `diffMainT1` and `repaired_b_main`. -/
 noncomputable def thresholdInequalityN (a b : ℤ) (c k : ℕ) : ℕ :=
   let α₀ := Real.pi * Real.sqrt (2 * deltaZero c k / 3)
@@ -1183,7 +1184,7 @@ theorem kCrankModCount_gt_of_lt_general {a b : ℤ} {c k : ℕ}
   exact_mod_cast (sub_pos.mp (by linarith [(abs_le.mp hrem).1] :
     0 < (kCrankModCount k a c n : ℝ) - (kCrankModCount k b c n : ℝ)))
 
-/-- Theorem `\ref{ineq-M3}` (`main.tex:253–259`): for `0 ≤ a < b ≤ (c - 1) / 2`, odd `c` and `k`
+/-- Theorem 1.3 (`main.tex:253–259`): for `0 ≤ a < b ≤ (c - 1) / 2`, odd `c` and `k`
 with either `c ≥ 2, 5 ≤ k ≤ 12` or `c ≥ 4, k = 3`, and every `n > thresholdInequalityN a b c k`,
 we have `M_k(a, c; n) > M_k(b, c; n)`. (The paper assumes `Odd k` because monotonicity of
 `I_{k/2}` at `L836` is verified only for odd `k ≤ 12`; `strictMonoOn_besselI` removes that

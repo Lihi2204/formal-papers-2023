@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk Tasche, "Sparse joint shift in
-   multinomial classification", arXiv:2303.16971 (v1), https://arxiv.org/abs/2303.16971, DOI:
+   multinomial classification", arXiv:2303.16971 (v3), https://arxiv.org/abs/2303.16971, DOI:
    https://doi.org/10.3934/fods.2024012. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Function.ConditionalLExpectation
 # Factorizable Density and Posterior-Ratio Identities
 
 Formalizes the class-conditional absolute continuity and density decomposition results from
-Tasche (2022) used throughout `arXiv:2303.16971v1`: `cond_trim_ac_of_sup_ac`, the product-density
+Tasche (2022) used throughout `arXiv:2303.16971v3`: `cond_trim_ac_of_sup_ac`, the product-density
 representation on `σ(H ∪ A)`, its sub-`σ`-algebra marginalization, and the
 class-posterior ratio formula.
 
@@ -37,7 +37,7 @@ class-posterior ratio formula.
 
 ## Source correspondence
 
-* `SparseJointShift.tex` (`arXiv:2303.16971v1`):
+* `SparseJointShift.tex` (`arXiv:2303.16971v3`):
   Eqs. `\label{eq:hi}`, and Section 4.1 / Appendix B
   preliminary density identities.
 

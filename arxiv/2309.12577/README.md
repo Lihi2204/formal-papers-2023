@@ -1,10 +1,12 @@
 # Distributed Optimal Control and Application to Consensus of Multi-Agent Systems
 
-Formalization in Lean 4 of `Optimal-Consensus0922.tex` (`arXiv:2309.12577v1`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` matrix, graph, and discrete-time control carriers.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of `Optimal-Consensus0922.tex` (`arXiv:2309.12577v2`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` matrix, graph, and discrete-time control carriers.
 
 ## Formalization Notes
 
-All notes below concern compiled text in `Optimal-Consensus0922.tex` (`arXiv:2309.12577v1`, CC BY 4.0) and are backed by compiling genuine-carrier counterexamples under **standard Lean axioms** in [`ErrataCounterexamples.lean`](Papers/arxiv_2309_12577/ErrataCounterexamples.lean) and [`SimulationExamples.lean`](Papers/arxiv_2309_12577/SimulationExamples.lean).
+All notes below concern compiled text in `Optimal-Consensus0922.tex` (`arXiv:2309.12577v2`, CC BY 4.0) and are backed by compiling genuine-carrier counterexamples under **standard Lean axioms** in [`ErrataCounterexamples.lean`](Papers/arxiv_2309_12577/ErrataCounterexamples.lean) and [`SimulationExamples.lean`](Papers/arxiv_2309_12577/SimulationExamples.lean).
 
 1. **Global error matrix dimension in Eq. (6) (Section 2.2)**:
    - *Source text*: Writes `\tilde{A} = I_N \otimes A` for the dynamics of the stacked neighbor-error vector `e(k)`.
@@ -48,7 +50,7 @@ All notes below concern compiled text in `Optimal-Consensus0922.tex` (`arXiv:230
 - **Title**: *Distributed Optimal Control and Application to Consensus of Multi-Agent Systems*
 - **Author(s)**: Liping Zhang, Juanjuan Xu, Huanshui Zhang, Lihua Xie
 - **Copyright**: Copyright © 2023 Liping Zhang, Juanjuan Xu, Huanshui Zhang, Lihua Xie (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.12577 (`arXiv:2309.12577`, `arXiv:2309.12577v1`, submitted 2023-09-21); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2309.12577 (`arXiv:2309.12577`, `arXiv:2309.12577v2`, submitted 2023-09-21); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

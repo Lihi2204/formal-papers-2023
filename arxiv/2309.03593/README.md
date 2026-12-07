@@ -1,5 +1,7 @@
 # Quantum Graph-State Synthesis with SAT (`arXiv:2309.03593`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sebastiaan Brand, Tim Coopmans, and Alfons Laarman, *Quantum Graph-State Synthesis with SAT* (`arXiv:2309.03593v1`, 14th Pragmatics of SAT international workshop, POS 2023).
 
 All mathematical definitions, quantum circuit correspondences, Bouchet's (1991, §4) local-complementation diameter bound (`bouchet_lc_length_bound`, proved unconditionally with no external hypothesis), the LC+VD completeness threshold (`lcvd_completeness_threshold`, `lcvd_completeness_threshold_steps`), binary comparison CNF encodings, syntactic CNF bounded model checking (BMC) soundness and completeness theorems (formalized over `Cslib.Logic.PL.CNF` clause lists rather than semantic `Prop` predicates), and the decision reduction of LC+VD graph-state synthesis to `Cslib.Complexity.SAT` (Sections 2–3 and Appendix A) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The empirical SAT-solver runtime evaluations and plots in Section 4 (Glucose 4 and Kissat experiments on random graphs and the 14-node quantum network) are computational benchmarks outside the scope of this formalization.

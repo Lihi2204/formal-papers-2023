@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elod P. Csirmaz, Laszlo Csirmaz,
-   "Synchronizing Many Filesystems in Near Linear Time", arXiv:2302.09666 (v1),
+   "Synchronizing Many Filesystems in Near Linear Time", arXiv:2302.09666 (v2),
    https://arxiv.org/abs/2302.09666. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2302_09666.Defs
 # Canonical Command Sets, Applicability, Ordering, and Initial Segments
 
 Structural and semantic theory of canonical command sets, canonical sequences, and initial
-segments from `arXiv:2302.09666v1`, proved under standard Lean axioms.
+segments from `arXiv:2302.09666v2`, proved under standard Lean axioms.
 
 ## Main declarations
 * `hasTreeProperty_iff_branch`, `execPath_cases`, `UndirectedExecWalk`, `CommStep`,

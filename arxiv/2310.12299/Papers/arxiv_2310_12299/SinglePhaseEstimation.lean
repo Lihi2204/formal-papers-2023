@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano,
    "Instantaneous Frequency Estimation in Unbalanced Systems Using Affine Differential Geometry",
-   arXiv:2310.12299 (v1), https://arxiv.org/abs/2310.12299.
+   arXiv:2310.12299 (v2), https://arxiv.org/abs/2310.12299.
    Copyright (c) 2023 Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano.
    Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/;
    legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Single-Phase Derivative-Quadrature Lift and Frequency Estimation
 
 This module formalizes Section III-B of Alshawabkeh,
-Tzounas, Molina-García, and Milano (`arXiv:2310.12299v1`), lifting a scalar single-phase ac voltage
+Tzounas, Molina-García, and Milano (`arXiv:2310.12299v2`), lifting a scalar single-phase ac voltage
 $v : \mathbb{R} \to \mathbb{R}$ to the planar trajectory $\mathbf{v}(t) = (v(t), \dot{v}(t))$ and
 proving stationary recovery, orientation erratum witnesses, $C^3$ slow-modulation tracking bounds,
 and the concrete benchmark signal bound `\label{eq:single:ex}`.
@@ -50,7 +50,7 @@ and the concrete benchmark signal bound `\label{eq:single:ex}`.
 
 ## Source correspondence
 
-- `freqaffine.tex` (`arXiv:2310.12299v1`):
+- `freqaffine.tex` (`arXiv:2310.12299v2`):
   - `\label{sub:single}`, `\label{eq:omega_o}`:
     `singlePhaseDerivativeLift`,
     `singlePhaseDerivativeLift_cos`,

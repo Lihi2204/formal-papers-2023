@@ -1,5 +1,7 @@
 # Formalization of *ST-Distributive and ST-Modular Lattices* (`arXiv:2312.03098v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of M. R. Emamy-K. and Gustavo A. Meléndez Ríos, *"ST-distributive and ST-modular Lattices"* (`arXiv:2312.03098v1`).
 
 ## Formalization Notes

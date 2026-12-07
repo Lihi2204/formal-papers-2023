@@ -17,9 +17,9 @@ import Mathlib.Tactic.FinCases
 /-!
 # Minimum Degree Two Chains: Universal Vertices and the Family $\mathcal{H}_2^1$
 
-Formalization of Theorem `\label{thmlscc21}` and Lemma `\label{lemcase1}` from Subsection 4.3 of
+Formalization of Theorem 11 and Lemma 1 from Subsection 4.3 of
 "Singleton Coalition Graph Chains" by Davood Bakhshesh, Michael A. Henning, and Dinabandhu Pradhan
-(`arXiv:2304.07606`), proved under standard Lean axioms.
+(`arXiv:2304.07606v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -31,11 +31,11 @@ Formalization of Theorem `\label{thmlscc21}` and Lemma `\label{lemcase1}` from S
 
 ## Source correspondence
 
-Corresponds to Subsection 4.3 (lines 717--764) of `arXiv:2304.07606`
+Corresponds to Subsection 4.3 (lines 717--764) of `arXiv:2304.07606v1`
 (`Singleton_Coalition_15_April_2023.tex`):
-- `\label{thmlscc21}`: `isMaxFiniteSCChain_one_of_minDegree_two_universal`,
+- Theorem 11 (lines 723--726): `isMaxFiniteSCChain_one_of_minDegree_two_universal`,
   `sccLength_eq_one_of_minDegree_two_universal`.
-- `\label{lemcase1}`: `scChain_of_isInH21`.
+- Lemma 1 (lines 737--748): `scChain_of_isInH21`.
 
 ## Formalization Notes
 

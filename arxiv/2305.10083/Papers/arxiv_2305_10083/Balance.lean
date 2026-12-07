@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Probability.Kernel.CompProdEqIff
 # Balance Dichotomy, Markov-Kernel Reformulation, and Kernel Symmetry Identities
 
 This module establishes the balance theory and Markov-kernel symmetry identities in Sariev and
-Savov (`arXiv:2305.10083v1`) for measure-valued Pólya urn sequences (MVPS) on standard Borel spaces:
+Savov (`arXiv:2305.10083v4`) for measure-valued Pólya urn sequences (MVPS) on standard Borel spaces:
 
 1. **Rescaling and base-kernel reformulation**: for any $m > 0$, $\mathrm{MVPS}(\theta, \nu, R)$ is
    unconditionally equivalent to $\mathrm{MVPS}(\theta / m, \nu, m^{-1} R)$ (`scaleKernel
@@ -70,25 +70,23 @@ Savov (`arXiv:2305.10083v1`) for measure-valued Pólya urn sequences (MVPS) on s
 
 ## Source correspondence
 
-- `\label{result:general:balance:remark}` in
-  `manuscript_submit_arxiv.tex`:
+- Section 3.1, Remark 3.3 (lines 214–216) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `isMVPS_iff_div_scaleKernel`, `IsMVPS.div_scaleKernel_iff_and_ae_measureReal_univ_eq_one`,
   `IsBalancedMVPS.exists_div_scaleKernel_and_ae_measureReal_univ_eq_one`,
   `IsMVPS.of_forall_measureReal_univ_eq`, `IsMVPS.of_isBalancedKernel_normalize`,
   `IsMVPS.normalize_of_exchangeable_of_ae_measureReal_univ_eq`, `IsMVPS.of_iIndepFun_baseKernel`.
-- `\label{result:general:balance}` and the remark following
-  `\label{result:balance:conditional_distribution}` in
-  `manuscript_submit_arxiv.tex`:
+- Section 3.1, Theorem 3.2 (lines 210–212) and Remark 3.6 (lines 228–230) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `IsMVPS.iIndepFun_and_identDistrib_of_exchangeable_of_not_isBalancedKernel`,
   `IsMVPS.isBalancedKernel_or_iIndepFun_of_exchangeable`,
   `IsMVPS.trivial_and_iIndepFun_of_exchangeable_of_isRegularCondDist`.
-- `\label{result:general:balance_probability}` in
-  `manuscript_submit_arxiv.tex`:
+- Section 3.1, Corollary 3.4 (lines 218–220) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `IsMVPS.exists_isMarkovKernel_of_exchangeable`,
   `IsMVPS.exists_isMarkovKernel_and_ae_eq_normalizeKernel_of_exchangeable`.
-- `\label{proof:general:balance:condition1a}`, and
-  `\label{proof:general:equality}` in
-  `manuscript_submit_arxiv.tex`:
+- Section 4, Equations (4.6) and (4.28) (lines 468 and 734) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `IsMVPS.compProd_symm_of_exchangeable`, `IsMVPS.ae_iter_compProd_symm_of_exchangeable`,
   `IsMVPS.exists_ae_univ_kernel_eq_on_fiber_of_exchangeable`.
 
@@ -97,7 +95,7 @@ Savov (`arXiv:2305.10083v1`) for measure-valued Pólya urn sequences (MVPS) on s
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -144,8 +142,9 @@ theorem IsBalancedMVPS.exists_div_scaleKernel_and_ae_measureReal_univ_eq_one
       IsMVPS P X (θ / m) ν (scaleKernel (ENNReal.ofReal m⁻¹) R) ∧
       (∀ᵐ x ∂ν, (scaleKernel (ENNReal.ofReal m⁻¹) R x).real Set.univ = 1) ∧
       (∀ᵐ x ∂ν, scaleKernel (ENNReal.ofReal m⁻¹) R x = normalizeKernel R x) := by
-  rcases h.2 with ⟨m, hm_pos, hm⟩
-  exact ⟨m, hm_pos, h.1.div_scaleKernel_iff_and_ae_measureReal_univ_eq_one hm_pos hm⟩
+  rcases isBalancedMVPS_iff.mp h with ⟨hMVPS, hbal⟩
+  rcases isBalancedKernel_iff.mp hbal with ⟨m, hm_pos, hm⟩
+  exact ⟨m, hm_pos, hMVPS.div_scaleKernel_iff_and_ae_measureReal_univ_eq_one hm_pos hm⟩
 
 /-- Every coordinate $X_n$ of an exchangeable $\mathrm{MVPS}(\theta, \nu, R)$ has marginal
 distribution $\nu$ under $P$. -/
@@ -190,6 +189,7 @@ theorem IsMVPS.of_forall_measureReal_univ_eq
     IsMVPS P X (θ / m) ν (normalizeKernel R) := by
   have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
   have : IsMarkovKernel (normalizeKernel R) := h.isReplacementKernel.isMarkovKernel_normalizeKernel
+  rw [isMVPS_iff]
   refine ⟨h.isProbabilityMeasure_P, div_pos h.theta_pos hm_pos, ‹_›,
     isReplacementKernel_of_isMarkovKernel _, h.measurable_coord, h.hasLaw_zero, fun n hn B hB ↦ ?_⟩
   filter_upwards [h.condExp_eq hn hB] with ω hω
@@ -206,10 +206,12 @@ theorem IsMVPS.of_isBalancedKernel_normalize
     IsMVPS P X (θ / m) ν (normalizeKernel R) := by
   have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
   have : IsMarkovKernel (normalizeKernel R) := h.isReplacementKernel.isMarkovKernel_normalizeKernel
+  rw [isMVPS_iff]
   refine ⟨h.isProbabilityMeasure_P, div_pos h.theta_pos hm_pos, ‹_›,
     isReplacementKernel_of_isMarkovKernel _, h.measurable_coord, h.hasLaw_zero, fun n hn B hB ↦ ?_⟩
-  have hae_all : ∀ᵐ ω ∂P, ∀ i : Fin n, (R (prefixTuple X n ω i)).real Set.univ = m :=
-    ae_all_iff.mpr fun i ↦ ae_of_ae_map (h.measurable_coord i).aemeasurable (by rwa [hmarg i])
+  have hae_all : ∀ᵐ ω ∂P, ∀ i : Fin n, (R (prefixTuple X n ω i)).real Set.univ = m := by
+    simp_rw [prefixTuple_apply]
+    exact ae_all_iff.mpr fun i ↦ ae_of_ae_map (h.measurable_coord i).aemeasurable (by rwa [hmarg i])
   filter_upwards [h.condExp_eq hn hB, hae_all] with ω hω hall
   rw [hω, (mvpsPredictiveKernel_real_eq_of_measureReal_univ_eq h.theta_pos hm_pos ν
     h.isReplacementKernel hall B).symm]
@@ -254,7 +256,11 @@ theorem IsMVPS.of_normalizeKernel_ae_eq_baseKernel [StandardBorelSpace 𝕏]
   have hae_all : ∀ᵐ xs ∂P.map (prefixTuple X n), ∀ i : Fin n, normalizeKernel R (xs i) = ν := by
     rw [ae_all_iff]; intro i
     have hmap_i : (P.map (prefixTuple X n)).map (fun xs : Fin n → 𝕏 ↦ xs i) = ν := by
-      rw [Measure.map_map (measurable_pi_apply i) (h.measurable_prefixTuple n)]; exact hmarg i
+      rw [Measure.map_map (measurable_pi_apply i) (h.measurable_prefixTuple n)]
+      have hcomp : (fun xs : Fin n → 𝕏 ↦ xs i) ∘ prefixTuple X n = X i.1 :=
+        funext fun ω ↦ prefixTuple_apply X n ω i
+      rw [hcomp]
+      exact hmarg i
     exact ae_of_ae_map (measurable_pi_apply i).aemeasurable (by rwa [hmap_i])
   have hk_ae : mvpsPredictiveKernel θ ν R n =ᵐ[P.map (prefixTuple X n)]
       mvpsPredictiveKernel θ ν (Kernel.const 𝕏 ν) n := by
@@ -1130,7 +1136,7 @@ private lemma unbalanced_nonconst_absurd {θ : ℝ} (hθ : 0 < θ)
         fun ⟨_, ⟨hzG, _⟩, hzc⟩ ↦ ⟨hzG, hzc⟩⟩
     rw [h_iUnion, measure_iUnion_null_iff]
     exact fun K ↦ hν_compl_zero (K + K₀) (hK₀.trans (Nat.cast_le.mpr (Nat.le_add_left K₀ K)))
-  exact ⟨c, hc_pos, mem_ae_iff.mpr (measure_mono_null (fun z hzc ↦ by
+  exact isBalancedKernel_iff.mpr ⟨c, hc_pos, mem_ae_iff.mpr (measure_mono_null (fun z hzc ↦ by
     by_cases hzG : z ∈ G
     · exact Or.inl ⟨hzG, hzc⟩
     · exact Or.inr hzG) (measure_union_null hν_compl_all hG_null))⟩
@@ -1235,7 +1241,7 @@ theorem IsMVPS.exists_isMarkovKernel_of_exchangeable [StandardBorelSpace 𝕏]
     ∃ (θ' : ℝ) (R' : Kernel 𝕏 𝕏), IsMarkovKernel R' ∧ IsMVPS P X θ' ν R' := by
   have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
   by_cases hbal : IsBalancedKernel ν R
-  · rcases hbal with ⟨m, hm_pos, hm_ae⟩
+  · rcases isBalancedKernel_iff.mp hbal with ⟨m, hm_pos, hm_ae⟩
     exact ⟨θ / m, normalizeKernel R, h.isReplacementKernel.isMarkovKernel_normalizeKernel,
       h.normalize_of_exchangeable_of_ae_measureReal_univ_eq hexch hm_pos hm_ae⟩
   · exact ⟨θ, Kernel.const 𝕏 ν, inferInstance, h.of_iIndepFun_baseKernel
@@ -1253,7 +1259,7 @@ theorem IsMVPS.exists_isMarkovKernel_and_ae_eq_normalizeKernel_of_exchangeable
       ∀ᵐ x ∂ν, R' x = normalizeKernel R x := by
   have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
   by_cases hbal : IsBalancedKernel ν R
-  · rcases hbal with ⟨m, hm_pos, hm_ae⟩
+  · rcases isBalancedKernel_iff.mp hbal with ⟨m, hm_pos, hm_ae⟩
     exact ⟨θ / m, normalizeKernel R, h.isReplacementKernel.isMarkovKernel_normalizeKernel,
       h.normalize_of_exchangeable_of_ae_measureReal_univ_eq hexch hm_pos hm_ae,
       Eventually.of_forall fun _ ↦ rfl⟩

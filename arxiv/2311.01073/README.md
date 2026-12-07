@@ -1,10 +1,12 @@
-# Fourier Analysis of Signals on Directed Acyclic Graphs (DAG) Using Graph Zero-Padding (`arXiv:2311.01073v1`)
+# Fourier Analysis of Signals on Directed Acyclic Graphs (DAG) Using Graph Zero-Padding (`arXiv:2311.01073v3`)
 
-Lean 4 formalization of the mathematical definitions, graph Fourier transform and filter identities, connected and general directed acyclic graph (DAG) zero-padding theorems, weighted DAG extensions, polynomial Chinese Remainder Theorem boundary characterization, and worked examples from Ljubiša Stanković, Miloš Daković, Ali Bagheri Bardi, Miloš Brajović, and Isidora Stanković, *Fourier Analysis of Signals on Directed Acyclic Graphs (DAG) Using Graph Zero-Padding* (`arXiv:2311.01073v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, graph Fourier transform and filter identities, connected and general directed acyclic graph (DAG) zero-padding theorems, weighted DAG extensions, polynomial Chinese Remainder Theorem boundary characterization, and worked examples from Ljubiša Stanković, Miloš Daković, Ali Bagheri Bardi, Miloš Brajović, and Isidora Stanković, *Fourier Analysis of Signals on Directed Acyclic Graphs (DAG) Using Graph Zero-Padding* (`arXiv:2311.01073v3`).
 
 ## Formalization Notes
 
-All notes below refer to the compiled LaTeX source of Ljubiša Stanković, Miloš Daković, Ali Bagheri Bardi, Miloš Brajović, and Isidora Stanković, *Fourier Analysis of Signals on Directed Acyclic Graphs (DAG) Using Graph Zero-Padding* (`arXiv:2311.01073v1`, `GraphZeroPadding_V12_DSP_Arxiv.tex`). Machine-checked Lean 4 counterexamples are proved in [`Papers/arxiv-2311.01073/ExamplesAndErrata.lean`](Papers/arxiv_2311_01073/ExamplesAndErrata.lean).
+All notes below refer to the compiled LaTeX source of Ljubiša Stanković, Miloš Daković, Ali Bagheri Bardi, Miloš Brajović, and Isidora Stanković, *Fourier Analysis of Signals on Directed Acyclic Graphs (DAG) Using Graph Zero-Padding* (`arXiv:2311.01073v3`, `GraphZeroPadding_V12_DSP_Arxiv.tex`). Machine-checked Lean 4 counterexamples are proved in [`Papers/arxiv-2311.01073/ExamplesAndErrata.lean`](Papers/arxiv_2311_01073/ExamplesAndErrata.lean).
 
 ### 1. Source Removal Placement and Inter-Layer Edges in Algorithm 1 (Section 6, lines 420–428)
 
@@ -36,7 +38,7 @@ All notes below refer to the compiled LaTeX source of Ljubiša Stanković, Milo�
 - **Title**: *Fourier Analysis of Signals on Directed Acyclic Graphs (DAG) Using Graph Zero-Padding*
 - **Author(s)**: Ljubiša Stanković, Miloš Daković, Ali Bagheri Bardi, Miloš Brajović, Isidora Stanković
 - **Copyright**: Copyright © 2023 Ljubiša Stanković, Miloš Daković, Ali Bagheri Bardi, Miloš Brajović, Isidora Stanković (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.01073 (`arXiv:2311.01073`, `arXiv:2311.01073v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2311.01073 (`arXiv:2311.01073`, `arXiv:2311.01073v3`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -68,4 +70,4 @@ All notes below refer to the compiled LaTeX source of Ljubiša Stanković, Milo�
 
 ## Scope
 
-- **Scope**: Formalizes all mathematical definitions, algebraic and spectral graph signal processing theorems, connected and general DAG zero-padding constructions, weighted DAG extensions, polynomial boundary CRT characterizations, and worked 8-vertex examples in Sections 2–6 of `arXiv:2311.01073v1`. Empirical eigenvalue scatter plots and Monte Carlo simulation tables for $N = 7, 8, 20$ and the USA temperature network in Sections 5 and 6 (Table 1 and Figs. 6, 11–13) are numerical experiments rather than mathematical theorems, and are not part of the formalized claims.
+- **Scope**: Formalizes all mathematical definitions, algebraic and spectral graph signal processing theorems, connected and general DAG zero-padding constructions, weighted DAG extensions, polynomial boundary CRT characterizations, and worked 8-vertex examples in Sections 2–6 of `arXiv:2311.01073v3`. Empirical eigenvalue scatter plots and Monte Carlo simulation tables for $N = 7, 8, 20$ and the USA temperature network in Sections 5 and 6 (Table 1 and Figs. 6, 11–13) are numerical experiments rather than mathematical theorems, and are not part of the formalized claims.

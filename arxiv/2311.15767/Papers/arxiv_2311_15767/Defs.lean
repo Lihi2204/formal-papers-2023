@@ -62,7 +62,7 @@ on cones* (`arXiv:2311.15767`), built on `Mathlib` and
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,6 +79,7 @@ variable (𝕂 : Type*) {ℱ 𝒢 : Type*}
 
 /-- Positive homogeneity of a map `ψ : ℱ → 𝒢` on a `𝕂`-module: `ψ ((r : 𝕂) • f) = (r : 𝕂) • ψ f`
 for all `r : ℝ` with `0 ≤ r` and all `f : ℱ`. -/
+@[expose]
 def IsPosHomogeneous [RCLike 𝕂] [SMul 𝕂 ℱ] [SMul 𝕂 𝒢] (ψ : ℱ → 𝒢) : Prop :=
   ∀ (r : ℝ), 0 ≤ r → ∀ f : ℱ, ψ ((r : 𝕂) • f) = (r : 𝕂) • ψ f
 
@@ -87,6 +88,7 @@ theorem isPosHomogeneous_iff [RCLike 𝕂] [SMul 𝕂 ℱ] [SMul 𝕂 𝒢] (ψ 
   Iff.rfl
 
 /-- Positive homogeneity of a map `ψ : ℱ → 𝒢` restricted to a subset `C ⊆ ℱ`. -/
+@[expose]
 def IsPosHomogeneousOn [RCLike 𝕂] [SMul 𝕂 ℱ] [SMul 𝕂 𝒢] (C : Set ℱ) (ψ : ℱ → 𝒢) : Prop :=
   ∀ (r : ℝ), 0 ≤ r → ∀ f ∈ C, (r : 𝕂) • f ∈ C → ψ ((r : 𝕂) • f) = (r : 𝕂) • ψ f
 
@@ -97,6 +99,7 @@ theorem isPosHomogeneousOn_iff [RCLike 𝕂] [SMul 𝕂 ℱ] [SMul 𝕂 𝒢] (C
 
 /-- Full `𝕂`-homogeneity of a map `ψ : ℱ → 𝒢`: `ψ (c • f) = c • ψ f` for all `c : 𝕂` and
 `f : ℱ`. -/
+@[expose]
 def IsHomogeneous [SMul 𝕂 ℱ] [SMul 𝕂 𝒢] (ψ : ℱ → 𝒢) : Prop :=
   ∀ (c : 𝕂) (f : ℱ), ψ (c • f) = c • ψ f
 
@@ -105,6 +108,7 @@ theorem isHomogeneous_iff [SMul 𝕂 ℱ] [SMul 𝕂 𝒢] (ψ : ℱ → 𝒢) :
   Iff.rfl
 
 /-- Full `𝕂`-homogeneity of a map `ψ : ℱ → 𝒢` restricted to a subset `C ⊆ ℱ`. -/
+@[expose]
 def IsHomogeneousOn [SMul 𝕂 ℱ] [SMul 𝕂 𝒢] (C : Set ℱ) (ψ : ℱ → 𝒢) : Prop :=
   ∀ (c : 𝕂), ∀ f ∈ C, c • f ∈ C → ψ (c • f) = c • ψ f
 
@@ -146,6 +150,7 @@ theorem isHomogeneous_of_linear [Semiring 𝕂] [AddCommGroup ℱ] [Module 𝕂 
 
 /-- Real convexity of a subset `F` of a `𝕂`-vector space: `(a : 𝕂) • f + (b : 𝕂) • g ∈ F`
 for all `f, g ∈ F` and nonnegative reals `a, b` with `a + b = 1`. -/
+@[expose]
 def IsRealConvex (𝕂 : Type*) [RCLike 𝕂] {ℱ : Type*} [AddCommGroup ℱ] [Module 𝕂 ℱ]
     (F : Set ℱ) : Prop :=
   ∀ ⦃f⦄, f ∈ F → ∀ ⦃g⦄, g ∈ F → ∀ (a b : ℝ), 0 ≤ a → 0 ≤ b → a + b = 1 →
@@ -179,6 +184,7 @@ theorem isRealConvex_iff_convex {𝕂 ℱ : Type*} [RCLike 𝕂] [AddCommGroup �
 
 /-- A subset `C` of a `𝕂`-vector space is a cone if `((r : 𝕂) • f) ∈ C` for all `f ∈ C` and
 `r : ℝ` with `0 < r`. -/
+@[expose]
 def IsCone (𝕂 : Type*) [RCLike 𝕂] {ℱ : Type*} [SMul 𝕂 ℱ] (C : Set ℱ) : Prop :=
   ∀ ⦃f⦄, f ∈ C → ∀ (r : ℝ), 0 < r → (r : 𝕂) • f ∈ C
 
@@ -188,14 +194,15 @@ theorem isCone_iff (𝕂 : Type*) [RCLike 𝕂] {ℱ : Type*} [SMul 𝕂 ℱ] (C
 
 /-- The cone `𝒞_t = { f ∈ ℱ | ‖f‖ ≤ t * ‖T f‖ }` determined by a linear map `T : ℱ → ℋ` and
 inflation factor `t > 0`. -/
+@[expose]
 def inflationCone {ℱ ℋ : Type*} [NormedAddCommGroup ℱ] [NormedAddCommGroup ℋ]
     (T : ℱ → ℋ) (t : ℝ) : Set ℱ :=
   { f : ℱ | ‖f‖ ≤ t * ‖T f‖ }
 
 theorem inflationCone_def {ℱ ℋ : Type*} [NormedAddCommGroup ℱ] [NormedAddCommGroup ℋ]
     (T : ℱ → ℋ) (t : ℝ) :
-    inflationCone T t = { f : ℱ | ‖f‖ ≤ t * ‖T f‖ } :=
-  rfl
+    inflationCone T t = { f : ℱ | ‖f‖ ≤ t * ‖T f‖ } := by
+  rw [inflationCone]
 
 @[simp]
 theorem mem_inflationCone_iff {ℱ ℋ : Type*} [NormedAddCommGroup ℱ] [NormedAddCommGroup ℋ]
@@ -231,6 +238,7 @@ structure InfoMapping (n : ℕ) (𝕂 ℱ : Type*) (Λ : Set (ℱ → 𝕂)) whe
   mem_pool : ∀ (j : Fin n) (y : Fin j → 𝕂), selector j y ∈ Λ
 
 /-- Evaluate the first `k` adaptive measurements (`hk : k ≤ n`) of `N` on `f : ℱ`. -/
+@[expose]
 def InfoMapping.evalPrefix {n : ℕ} {Λ : Set (ℱ → 𝕂)} (N : InfoMapping n 𝕂 ℱ Λ) (f : ℱ) :
     (k : ℕ) → k ≤ n → (Fin k → 𝕂)
   | 0, _ => Fin.elim0
@@ -239,6 +247,7 @@ def InfoMapping.evalPrefix {n : ℕ} {Λ : Set (ℱ → 𝕂)} (N : InfoMapping 
       fun i ↦ if hi : i.1 < k then prev ⟨i.1, hi⟩ else N.selector ⟨k, hk⟩ prev f
 
 /-- Full adaptive information vector `N(f) : Fin n → 𝕂`. -/
+@[expose]
 def InfoMapping.eval {n : ℕ} {Λ : Set (ℱ → 𝕂)} (N : InfoMapping n 𝕂 ℱ Λ) (f : ℱ) :
     Fin n → 𝕂 :=
   N.evalPrefix f n le_rfl
@@ -256,13 +265,17 @@ theorem InfoMapping.evalPrefix_zero {n : ℕ} {Λ : Set (ℱ → 𝕂)} (N : Inf
 theorem InfoMapping.evalPrefix_succ_lt {n : ℕ} {Λ : Set (ℱ → 𝕂)} (N : InfoMapping n 𝕂 ℱ Λ)
     (f : ℱ) {k : ℕ} (hk : k + 1 ≤ n) (i : Fin (k + 1)) (hi : i.1 < k) :
     N.evalPrefix f (k + 1) hk i = N.evalPrefix f k (Nat.le_of_succ_le hk) ⟨i.1, hi⟩ := by
-  simp [InfoMapping.evalPrefix, hi]
+  change (if h : i.1 < k then N.evalPrefix f k (Nat.le_of_succ_le hk) ⟨i.1, h⟩
+    else N.selector ⟨k, hk⟩ (N.evalPrefix f k (Nat.le_of_succ_le hk)) f) = _
+  simp [hi]
 
 theorem InfoMapping.evalPrefix_succ_last {n : ℕ} {Λ : Set (ℱ → 𝕂)} (N : InfoMapping n 𝕂 ℱ Λ)
     (f : ℱ) {k : ℕ} (hk : k + 1 ≤ n) :
     N.evalPrefix f (k + 1) hk (Fin.last k) =
       N.selector ⟨k, hk⟩ (N.evalPrefix f k (Nat.le_of_succ_le hk)) f := by
-  simp [InfoMapping.evalPrefix]
+  change (if h : k < k then N.evalPrefix f k (Nat.le_of_succ_le hk) ⟨k, h⟩
+    else N.selector ⟨k, hk⟩ (N.evalPrefix f k (Nat.le_of_succ_le hk)) f) = _
+  simp
 
 theorem InfoMapping.evalPrefix_castLE {n : ℕ} {Λ : Set (ℱ → 𝕂)} (N : InfoMapping n 𝕂 ℱ Λ)
     (f : ℱ) {k m : ℕ} (hkm : k ≤ m) (hm : m ≤ n) (i : Fin k) :
@@ -302,6 +315,7 @@ theorem InfoMapping.eval_apply {n : ℕ} {Λ : Set (ℱ → 𝕂)} (N : InfoMapp
 
 /-- A non-adaptive `n`-measurement information mapping built from a fixed tuple `L : Fin n → ℱ → 𝕂`
 of functionals in `Λ`. -/
+@[expose]
 def InfoMapping.nonAdaptive {n : ℕ} {Λ : Set (ℱ → 𝕂)} (L : Fin n → (ℱ → 𝕂))
     (hL : ∀ j, L j ∈ Λ) : InfoMapping n 𝕂 ℱ Λ where
   selector j _ := L j
@@ -316,12 +330,13 @@ theorem InfoMapping.nonAdaptive_eval {n : ℕ} {Λ : Set (ℱ → 𝕂)} (L : Fi
 
 /-- Predicate expressing that `N : InfoMapping n 𝕂 ℱ Λ` is non-adaptive (its selector at step
 `j` does not depend on prior measurement outcomes). -/
+@[expose]
 def InfoMapping.IsNonAdaptive {n : ℕ} {Λ : Set (ℱ → 𝕂)} (N : InfoMapping n 𝕂 ℱ Λ) : Prop :=
   ∀ (j : Fin n) (y₁ y₂ : Fin j → 𝕂), N.selector j y₁ = N.selector j y₂
 
 theorem InfoMapping.isNonAdaptive_iff {n : ℕ} {Λ : Set (ℱ → 𝕂)} (N : InfoMapping n 𝕂 ℱ Λ) :
     N.IsNonAdaptive ↔ ∀ (j : Fin n) (y₁ y₂ : Fin j → 𝕂), N.selector j y₁ = N.selector j y₂ :=
-  Iff.rfl
+  ⟨id, id⟩
 
 theorem InfoMapping.isNonAdaptive_nonAdaptive {n : ℕ} {Λ : Set (ℱ → 𝕂)} (L : Fin n → (ℱ → 𝕂))
     (hL : ∀ j, L j ∈ Λ) :
@@ -359,6 +374,7 @@ structure Alg (n : ℕ) (𝕂 ℱ 𝒢 : Type*) (Λ : Set (ℱ → 𝕂)) where
   recovery : (Fin n → 𝕂) → 𝒢
 
 /-- Evaluation of `A : Alg n 𝕂 ℱ 𝒢 Λ` on `f : ℱ`. -/
+@[expose]
 def Alg.eval {n : ℕ} {Λ : Set (ℱ → 𝕂)} (A : Alg n 𝕂 ℱ 𝒢 Λ) (f : ℱ) : 𝒢 :=
   A.recovery (A.info.eval f)
 
@@ -373,6 +389,7 @@ theorem Alg.eval_apply {n : ℕ} {Λ : Set (ℱ → 𝕂)} (A : Alg n 𝕂 ℱ �
 
 /-- An algorithm is non-adaptive and homogeneous (`A ∈ 𝒜_n^*`) when its information mapping is
 non-adaptive and `A.eval` is `𝕂`-homogeneous (matching `𝒜_n^*` in Theorem 1). -/
+@[expose]
 def Alg.IsNonAdaptiveHom [SMul 𝕂 ℱ] [SMul 𝕂 𝒢]
     {n : ℕ} {Λ : Set (ℱ → 𝕂)} (A : Alg n 𝕂 ℱ 𝒢 Λ) : Prop :=
   A.info.IsNonAdaptive ∧ IsHomogeneous 𝕂 A.eval
@@ -380,9 +397,10 @@ def Alg.IsNonAdaptiveHom [SMul 𝕂 ℱ] [SMul 𝕂 𝒢]
 theorem Alg.isNonAdaptiveHom_iff [SMul 𝕂 ℱ] [SMul 𝕂 𝒢]
     {n : ℕ} {Λ : Set (ℱ → 𝕂)} (A : Alg n 𝕂 ℱ 𝒢 Λ) :
     A.IsNonAdaptiveHom ↔ A.info.IsNonAdaptive ∧ IsHomogeneous 𝕂 A.eval :=
-  Iff.rfl
+  ⟨id, id⟩
 
 /-- An algorithm is non-adaptive and positively homogeneous. -/
+@[expose]
 def Alg.IsNonAdaptivePosHom [RCLike 𝕂] [SMul 𝕂 ℱ] [SMul 𝕂 𝒢]
     {n : ℕ} {Λ : Set (ℱ → 𝕂)} (A : Alg n 𝕂 ℱ 𝒢 Λ) : Prop :=
   A.info.IsNonAdaptive ∧ IsPosHomogeneous 𝕂 A.eval
@@ -390,52 +408,56 @@ def Alg.IsNonAdaptivePosHom [RCLike 𝕂] [SMul 𝕂 ℱ] [SMul 𝕂 𝒢]
 theorem Alg.isNonAdaptivePosHom_iff [RCLike 𝕂] [SMul 𝕂 ℱ] [SMul 𝕂 𝒢]
     {n : ℕ} {Λ : Set (ℱ → 𝕂)} (A : Alg n 𝕂 ℱ 𝒢 Λ) :
     A.IsNonAdaptivePosHom ↔ A.info.IsNonAdaptive ∧ IsPosHomogeneous 𝕂 A.eval :=
-  Iff.rfl
+  ⟨id, id⟩
 
 /-- Worst-case error `err(A, S, F) = sup_{f ∈ F} ‖S f - A f‖_𝒢` in `ℝ≥0∞`. -/
+@[expose]
 def worstCaseErr [NormedAddCommGroup 𝒢] (A : ℱ → 𝒢) (S : ℱ → 𝒢) (F : Set ℱ) : ℝ≥0∞ :=
   ⨆ f ∈ F, (‖S f - A f‖₊ : ℝ≥0∞)
 
 theorem worstCaseErr_def [NormedAddCommGroup 𝒢] (A : ℱ → 𝒢) (S : ℱ → 𝒢) (F : Set ℱ) :
-    worstCaseErr A S F = ⨆ f ∈ F, (‖S f - A f‖₊ : ℝ≥0∞) :=
-  rfl
+    worstCaseErr A S F = ⨆ f ∈ F, (‖S f - A f‖₊ : ℝ≥0∞) := by
+  rw [worstCaseErr]
 
 theorem worstCaseErr_eq_recoveryError [NormedAddCommGroup 𝒢]
     {Λ : Set (ℱ → 𝕂)} {n : ℕ} (N : InfoMapping n 𝕂 ℱ Λ) (φ : (Fin n → 𝕂) → 𝒢)
     (S : ℱ → 𝒢) (F : Set ℱ) :
     worstCaseErr (Alg.mk N φ).eval S F = recoveryError S N.eval F φ := by
-  simp only [worstCaseErr_def, recoveryError_def, Alg.eval_apply, eDist_eq_eNorm_sub]
+  simp only [worstCaseErr_def, recoveryError_def, Alg.eval_apply, eDist_eq_eNorm_sub, N.eval_def]
   rfl
 
 /-- Relative error `err̃(A, S) = sup_{f ≠ 0} ‖S f - A f‖_𝒢 / ‖f‖_ℱ` in `ℝ≥0∞`. -/
+@[expose]
 def relErr [NormedAddCommGroup ℱ] [NormedAddCommGroup 𝒢] (A : ℱ → 𝒢) (S : ℱ → 𝒢) : ℝ≥0∞ :=
   ⨆ (f : ℱ) (_ : f ≠ 0), (‖S f - A f‖₊ : ℝ≥0∞) / (‖f‖₊ : ℝ≥0∞)
 
 theorem relErr_def [NormedAddCommGroup ℱ] [NormedAddCommGroup 𝒢] (A : ℱ → 𝒢) (S : ℱ → 𝒢) :
-    relErr A S = ⨆ (f : ℱ) (_ : f ≠ 0), (‖S f - A f‖₊ : ℝ≥0∞) / (‖f‖₊ : ℝ≥0∞) :=
-  rfl
+    relErr A S = ⨆ (f : ℱ) (_ : f ≠ 0), (‖S f - A f‖₊ : ℝ≥0∞) / (‖f‖₊ : ℝ≥0∞) := by
+  rw [relErr]
 
 /-- Diameter of information `diam(N, S, F) = sup { ‖S f - S g‖_𝒢 | f, g ∈ F, N f = N g }`
 expressed via `NumericalAnalysis.OptimalRecovery.infoEDiam`. -/
+@[expose]
 def diamInfo [NormedAddCommGroup 𝒢] {n : ℕ} (N : ℱ → (Fin n → 𝕂)) (S : ℱ → 𝒢)
     (F : Set ℱ) : ℝ≥0∞ :=
   infoEDiam S N F
 
 theorem diamInfo_def [NormedAddCommGroup 𝒢] {n : ℕ} (N : ℱ → (Fin n → 𝕂)) (S : ℱ → 𝒢)
     (F : Set ℱ) :
-    diamInfo N S F = infoEDiam S N F :=
-  rfl
+    diamInfo N S F = infoEDiam S N F := by
+  rw [diamInfo]
 
 /-- Radius of information `rad(N, S, F) = inf_{φ} err(φ ∘ N, S, F)` expressed via
 `NumericalAnalysis.OptimalRecovery.intrinsicRecoveryError`. -/
+@[expose]
 def radInfo [NormedAddCommGroup 𝒢] {n : ℕ} (N : ℱ → (Fin n → 𝕂)) (S : ℱ → 𝒢)
     (F : Set ℱ) : ℝ≥0∞ :=
   intrinsicRecoveryError S N F
 
 theorem radInfo_def [NormedAddCommGroup 𝒢] {n : ℕ} (N : ℱ → (Fin n → 𝕂)) (S : ℱ → 𝒢)
     (F : Set ℱ) :
-    radInfo N S F = intrinsicRecoveryError S N F :=
-  rfl
+    radInfo N S F = intrinsicRecoveryError S N F := by
+  rw [radInfo]
 
 /-- Direct supremum-of-pairs characterization of `diamInfo N S F`. -/
 theorem diamInfo_eq_iSup_pairs [NormedAddCommGroup 𝒢] {n : ℕ} (N : ℱ → (Fin n → 𝕂))
@@ -456,16 +478,18 @@ theorem diamInfo_eq_iSup_pairs [NormedAddCommGroup 𝒢] {n : ℕ} (N : ℱ → 
       (mem_targetValueSet_iff.mpr ⟨g, hg, hNfg.symm, rfl⟩)
 
 /-- The `n`-th minimal worst-case error `err(n, S, F, Λ)` over `𝒜_n`. -/
+@[expose]
 def minErr [NormedAddCommGroup 𝒢] (n : ℕ) (S : ℱ → 𝒢) (F : Set ℱ)
     (Λ : Set (ℱ → 𝕂)) : ℝ≥0∞ :=
   ⨅ A : Alg n 𝕂 ℱ 𝒢 Λ, worstCaseErr A.eval S F
 
 theorem minErr_def [NormedAddCommGroup 𝒢] (n : ℕ) (S : ℱ → 𝒢) (F : Set ℱ)
     (Λ : Set (ℱ → 𝕂)) :
-    minErr n S F Λ = ⨅ A : Alg n 𝕂 ℱ 𝒢 Λ, worstCaseErr A.eval S F :=
-  rfl
+    minErr n S F Λ = ⨅ A : Alg n 𝕂 ℱ 𝒢 Λ, worstCaseErr A.eval S F := by
+  rw [minErr]
 
 /-- The `n`-th minimal worst-case error over homogeneous non-adaptive algorithms `𝒜_n^*`. -/
+@[expose]
 def minHomNonAdapErr [SMul 𝕂 ℱ] [NormedAddCommGroup 𝒢] [SMul 𝕂 𝒢]
     (n : ℕ) (S : ℱ → 𝒢) (F : Set ℱ) (Λ : Set (ℱ → 𝕂)) : ℝ≥0∞ :=
   ⨅ (A : Alg n 𝕂 ℱ 𝒢 Λ) (_ : A.IsNonAdaptiveHom), worstCaseErr A.eval S F
@@ -477,14 +501,15 @@ theorem minHomNonAdapErr_def [SMul 𝕂 ℱ] [NormedAddCommGroup 𝒢] [SMul �
   rfl
 
 /-- The `n`-th minimal relative error `err̃(n, S, Λ)` on `ℱ`. -/
+@[expose]
 def minRelErr [NormedAddCommGroup ℱ] [NormedAddCommGroup 𝒢] (n : ℕ) (S : ℱ → 𝒢)
     (Λ : Set (ℱ → 𝕂)) : ℝ≥0∞ :=
   ⨅ A : Alg n 𝕂 ℱ 𝒢 Λ, relErr A.eval S
 
 theorem minRelErr_def [NormedAddCommGroup ℱ] [NormedAddCommGroup 𝒢] (n : ℕ) (S : ℱ → 𝒢)
     (Λ : Set (ℱ → 𝕂)) :
-    minRelErr n S Λ = ⨅ A : Alg n 𝕂 ℱ 𝒢 Λ, relErr A.eval S :=
-  rfl
+    minRelErr n S Λ = ⨅ A : Alg n 𝕂 ℱ 𝒢 Λ, relErr A.eval S := by
+  rw [minRelErr]
 
 end FixedAlgorithms
 
@@ -529,6 +554,7 @@ theorem IsLinearProblem.midpoint_sub_mem [RCLike 𝕂] [AddCommGroup ℱ] [Modul
 /-- A problem `(S : ℱ → 𝒢, F, Λ)` is *uniformly solvable* if for every `ε > 0` there exist
 `n : ℕ` and an `n`-measurement algorithm `A : Alg n 𝕂 ℱ 𝒢 Λ` with `worstCaseErr A.eval S F ≤ ε`.
 -/
+@[expose]
 def IsUniformlySolvable [NormedAddCommGroup 𝒢]
     (S : ℱ → 𝒢) (F : Set ℱ) (Λ : Set (ℱ → 𝕂)) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ (n : ℕ) (A : Alg n 𝕂 ℱ 𝒢 Λ),
@@ -539,9 +565,10 @@ theorem isUniformlySolvable_iff [NormedAddCommGroup 𝒢]
     IsUniformlySolvable S F Λ ↔
       ∀ ε : ℝ, 0 < ε → ∃ (n : ℕ) (A : Alg n 𝕂 ℱ 𝒢 Λ),
         worstCaseErr A.eval S F ≤ ENNReal.ofReal ε :=
-  Iff.rfl
+  ⟨id, id⟩
 
 /-- The `ε`-complexity `comp(ε, S, F, Λ) = min { n ∈ ℕ | ∃ A ∈ 𝒜_n, err(A) ≤ ε }` in `ℕ∞`. -/
+@[expose]
 def infoComp [NormedAddCommGroup 𝒢]
     (ε : ℝ) (S : ℱ → 𝒢) (F : Set ℱ) (Λ : Set (ℱ → 𝕂)) : ℕ∞ :=
   ⨅ (n : ℕ) (_ : ∃ A : Alg n 𝕂 ℱ 𝒢 Λ, worstCaseErr A.eval S F ≤ ENNReal.ofReal ε), (n : ℕ∞)
@@ -550,8 +577,8 @@ theorem infoComp_def [NormedAddCommGroup 𝒢]
     (ε : ℝ) (S : ℱ → 𝒢) (F : Set ℱ) (Λ : Set (ℱ → 𝕂)) :
     infoComp ε S F Λ =
       ⨅ (n : ℕ) (_ : ∃ A : Alg n 𝕂 ℱ 𝒢 Λ, worstCaseErr A.eval S F ≤ ENNReal.ofReal ε),
-        (n : ℕ∞) :=
-  rfl
+        (n : ℕ∞) := by
+  rw [infoComp]
 
 theorem infoComp_anti [NormedAddCommGroup 𝒢]
     (S : ℱ → 𝒢) (F : Set ℱ) (Λ : Set (ℱ → 𝕂)) {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂) :
@@ -627,6 +654,7 @@ variable {𝕂 ℱ 𝒢 : Type*}
 
 /-- Recursive measurement stream `evalStream nextMeas f n : List 𝕂` producing the first `n`
 measurement outcomes on `f : ℱ`. -/
+@[expose]
 def evalStream (nextMeas : List 𝕂 → (ℱ → 𝕂)) (f : ℱ) : ℕ → List 𝕂
   | 0 => []
   | n + 1 =>
@@ -635,14 +663,14 @@ def evalStream (nextMeas : List 𝕂 → (ℱ → 𝕂)) (f : ℱ) : ℕ → Lis
 
 @[simp]
 theorem evalStream_zero (nextMeas : List 𝕂 → (ℱ → 𝕂)) (f : ℱ) :
-    evalStream nextMeas f 0 = [] :=
-  rfl
+    evalStream nextMeas f 0 = [] := by
+  rw [evalStream]
 
 @[simp]
 theorem evalStream_succ (nextMeas : List 𝕂 → (ℱ → 𝕂)) (f : ℱ) (n : ℕ) :
     evalStream nextMeas f (n + 1) =
-      evalStream nextMeas f n ++ [nextMeas (evalStream nextMeas f n) f] :=
-  rfl
+      evalStream nextMeas f n ++ [nextMeas (evalStream nextMeas f n) f] := by
+  rw [evalStream]
 
 @[simp]
 theorem length_evalStream (nextMeas : List 𝕂 → (ℱ → 𝕂)) (f : ℱ) (n : ℕ) :
@@ -667,15 +695,17 @@ with adaptive measurement rule `nextMeas : List 𝕂 → Λ` and Boolean continu
 structure VarInfoMapping (𝕂 ℱ : Type*) (Λ : Set (ℱ → 𝕂)) (F : Set ℱ) where
   /-- Measurement functional chosen after observing `y : List 𝕂`. -/
   nextMeas : List 𝕂 → (ℱ → 𝕂)
-  /-- Every chosen measurement functional lies in `Λ`. -/
-  mem_pool : ∀ y : List 𝕂, nextMeas y ∈ Λ
   /-- Continuation rule (`true` = continue, `false` = stop). -/
   stop : List 𝕂 → Bool
+  /-- Every chosen measurement functional performed when continuing (`stop y = true`) lies in
+  `Λ`. -/
+  mem_pool : ∀ y : List 𝕂, stop y = true → nextMeas y ∈ Λ
   /-- Termination on every input `f ∈ F`. -/
   terminates : ∀ f ∈ F, ∃ n : ℕ, stop (evalStream nextMeas f n) = false
 
 /-- Number of measurements `cost(N, f)` performed by `N` on `f : ℱ` (well-defined on `F`,
 defaulting to `0` if non-terminating outside `F`). -/
+@[expose]
 def VarInfoMapping.cost {Λ : Set (ℱ → 𝕂)} {F : Set ℱ}
     (N : VarInfoMapping 𝕂 ℱ Λ F) (f : ℱ) : ℕ := by
   classical
@@ -720,6 +750,7 @@ theorem VarInfoMapping.cost_eq_iff {Λ : Set (ℱ → 𝕂)} {F : Set ℱ}
     · exact absurd hm (by rw [N.stop_evalStream_lt_cost hf h2]; decide)
 
 /-- Information vector `N(f) : List 𝕂` returned by `N` on `f : ℱ`. -/
+@[expose]
 def VarInfoMapping.eval {Λ : Set (ℱ → 𝕂)} {F : Set ℱ}
     (N : VarInfoMapping 𝕂 ℱ Λ F) (f : ℱ) : List 𝕂 :=
   evalStream N.nextMeas f (N.cost f)
@@ -753,6 +784,7 @@ structure VarAlg (𝕂 ℱ 𝒢 : Type*) (Λ : Set (ℱ → 𝕂)) (F : Set ℱ)
   recovery : List 𝕂 → 𝒢
 
 /-- Cost `cost(A, f) = cost(A.info, f)` at input `f`. -/
+@[expose]
 def VarAlg.cost {Λ : Set (ℱ → 𝕂)} {F : Set ℱ} (A : VarAlg 𝕂 ℱ 𝒢 Λ F) (f : ℱ) : ℕ :=
   A.info.cost f
 
@@ -766,10 +798,11 @@ def VarAlg.setCost {Λ : Set (ℱ → 𝕂)} {F : Set ℱ} (A : VarAlg 𝕂 ℱ 
 
 theorem VarAlg.setCost_def {Λ : Set (ℱ → 𝕂)} {F : Set ℱ}
     (A : VarAlg 𝕂 ℱ 𝒢 Λ F) (F₀ : Set ℱ) :
-    A.setCost F₀ = ⨆ f ∈ F₀, (A.cost f : ℕ∞) :=
-  rfl
+    A.setCost F₀ = ⨆ f ∈ F₀, (A.cost f : ℕ∞) := by
+  simp only [VarAlg.setCost, A.cost_def]
 
 /-- Output `A(f) = φ(N(f))` of a variable-cardinality algorithm. -/
+@[expose]
 def VarAlg.eval {Λ : Set (ℱ → 𝕂)} {F : Set ℱ} (A : VarAlg 𝕂 ℱ 𝒢 Λ F) (f : ℱ) : 𝒢 :=
   A.recovery (A.info.eval f)
 
@@ -778,6 +811,7 @@ theorem VarAlg.eval_def {Λ : Set (ℱ → 𝕂)} {F : Set ℱ} (A : VarAlg 𝕂
   rfl
 
 /-- `A ∈ 𝒜^+` is `ε`-approximating for `S` on `F` iff `‖S f - A f‖_𝒢 ≤ ε` for all `f ∈ F`. -/
+@[expose]
 def IsEpsApprox [NormedAddCommGroup 𝒢] {Λ : Set (ℱ → 𝕂)} {F : Set ℱ}
     (A : VarAlg 𝕂 ℱ 𝒢 Λ F) (S : ℱ → 𝒢) (ε : ℝ) : Prop :=
   ∀ f ∈ F, ‖S f - A.eval f‖ ≤ ε
@@ -785,10 +819,11 @@ def IsEpsApprox [NormedAddCommGroup 𝒢] {Λ : Set (ℱ → 𝕂)} {F : Set ℱ
 theorem isEpsApprox_iff [NormedAddCommGroup 𝒢] {Λ : Set (ℱ → 𝕂)} {F : Set ℱ}
     (A : VarAlg 𝕂 ℱ 𝒢 Λ F) (S : ℱ → 𝒢) (ε : ℝ) :
     IsEpsApprox A S ε ↔ ∀ f ∈ F, ‖S f - A.eval f‖ ≤ ε :=
-  Iff.rfl
+  ⟨id, id⟩
 
 /-- `(S, F, Λ)` is *weakly solvable* if for every `ε > 0` there exists an `ε`-approximating
 algorithm `A ∈ 𝒜^+`. -/
+@[expose]
 def IsWeaklySolvable [NormedAddCommGroup 𝒢]
     (S : ℱ → 𝒢) (F : Set ℱ) (Λ : Set (ℱ → 𝕂)) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ A : VarAlg 𝕂 ℱ 𝒢 Λ F, IsEpsApprox A S ε

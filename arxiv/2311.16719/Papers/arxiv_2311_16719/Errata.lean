@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Gu, Alexander V. Gheorghiu, David J.
    Pym, "Proof-theoretic Semantics for the Logic of Bunched Implications", arXiv:2311.16719
-   (v1), https://arxiv.org/abs/2311.16719v1. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2311.16719v2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2311_16719.BaseSemantics
 
 Formalization of the literal natural base `paperNaturalBase` specified in Figure 5 (`fig:baseN`)
 and line 1884 of *Proof-theoretic Semantics for the Logic of Bunched Implications*
-(`arXiv:2311.16719v1`), together with machine-checked counterexamples under standard Lean axioms
+(`arXiv:2311.16719v2`), together with machine-checked counterexamples under standard Lean axioms
 showing why `bot-elim` requires an ambient contextual bunch `U(·)` and why the context schemas
 `Δ, Λ, Λ', U` in `fig:baseN` must range over all `Bunches(At)` and `CtxBunch At` rather than
 `Bunches(Ξ)` alone:

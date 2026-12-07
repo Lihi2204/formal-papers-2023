@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "Stable Densities, Fractional Integrals and the Mittag-Leffler Function",
-arXiv:2304.00526v1 (2023), https://arxiv.org/abs/2304.00526v1. Original paper copyright (c) 2023
+arXiv:2304.00526v3 (2023), https://arxiv.org/abs/2304.00526v3. Original paper copyright (c) 2023
 Nomvelo Karabo Sibisi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Papers.arxiv_2304_00526.LaplaceUniqueness
 # Boundary Behavior, Section 2.2 Counterexamples, and Non-Vacuity Witnesses
 
 This module documents the analytical boundary behavior in Nomvelo Karabo Sibisi, *Stable Densities,
-Fractional Integrals and the Mittag-Leffler Function* (`arXiv:2304.00526v1`), together with
+Fractional Integrals and the Mittag-Leffler Function* (`arXiv:2304.00526v3`), together with
 concrete intended-domain non-vacuity witnesses under standard Lean axioms:
 
 1. **Boundary trichotomy at $x = 0$ in Theorem 1**: behavior of the

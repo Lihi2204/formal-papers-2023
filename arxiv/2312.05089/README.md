@@ -1,5 +1,7 @@
 # Analyticity and Supershift with Irregular Sampling (`arXiv:2312.05089`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, propositions, examples, lemmas, remarks, theorems, and
 conjecture in F. Colombo, I. Sabadini, D. C. Struppa, and A. Yger, *Analyticity and supershift
 with irregular sampling* (`arXiv:2312.05089`).

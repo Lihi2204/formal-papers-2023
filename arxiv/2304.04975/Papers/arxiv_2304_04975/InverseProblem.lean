@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexei Rybkin, Efim Pelinovsky, Noah
    Palmer, "Inverse problem for the nonlinear long wave runup on a plane sloping beach",
-   arXiv:2304.04975 (v1), https://arxiv.org/abs/2304.04975v1. Original paper copyright (c) 2023
+   arXiv:2304.04975 (v2), https://arxiv.org/abs/2304.04975v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Explicit Inverse Tsunami Run-up Recovery Algorithm
 
-Formalizes Section 4 (*Inverse problem*) of Rybkin, Pelinovsky, and Palmer (`arXiv:2304.04975v1`),
+Formalizes Section 4 (*Inverse problem*) of Rybkin, Pelinovsky, and Palmer (`arXiv:2304.04975v2`),
 reconstructing $\eta_0(x)$ from the observed shoreline trajectory $x_0(t)$ under $u_0(x) = 0$:
 
 * `shoreline_abel_eq_of_zero_velocity` (`\label{abel}`, line 346): $\psi_0(\sigma) =
@@ -487,7 +487,7 @@ theorem step3_explicit_initial_eta {η₀ γ x₀ : ℝ → ℝ} {T₁ R : ℝ}
   have hstep := step3_implicit_initial_eta hmonoX hσ; dsimp only at hstep
   rw [hstep.2.1, hψ_rec σ hσ, hX_eq σ hσ]
 
-/-- **Complete end-to-end inverse tsunami run-up recovery theorem** (`arXiv:2304.04975v1`,
+/-- **Complete end-to-end inverse tsunami run-up recovery theorem** (`arXiv:2304.04975v2`,
 Section 4): reconstructs $\Psi$, $\psi_0$, and $\eta_0$ identically without auxiliary continuity
 assumptions. -/
 theorem inverse_tsunami_runup_recovery {η φ ψ : ℝ → ℝ → ℝ} {η₀ γ x₀ : ℝ → ℝ}

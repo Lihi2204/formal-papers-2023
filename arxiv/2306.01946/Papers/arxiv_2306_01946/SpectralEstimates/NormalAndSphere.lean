@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk A Lorenz, Felix Schneppe, Lionel
    Tondji, "Linearly convergent adjoint free solution of least squares problems by random
-   descent", arXiv:2306.01946v2, https://arxiv.org/abs/2306.01946, DOI:
+   descent", arXiv:2306.01946v3, https://arxiv.org/abs/2306.01946, DOI:
    https://doi.org/10.1088/1361-6420/ad08ed. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Normal and Uniform-Sphere Preconditioner Eigenvalue Estimates
 
 Formalization of the Gamma-function eigenvalue lower and upper bounds of Lemma
-`\label{lem:ev-estimates-M-normal-dist}` in Section 3.2 of `arXiv:2306.01946v2`:
+`\label{lem:ev-estimates-M-normal-dist}` in Section 3.2 of `arXiv:2306.01946v3`:
 
 1. **Standard Gaussian (`rdPrecondMatrix_stdGaussian_eigen_estimates`)**: for `2 < d` and
    `Aᵀ * A = U * diagonal lam * Uᵀ` with `U ∈ orthogonalGroup (Fin d) ℝ` and `∀ j, 0 < lam j`,

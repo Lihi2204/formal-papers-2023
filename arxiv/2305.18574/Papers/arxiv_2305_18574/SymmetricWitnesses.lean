@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Riad Youmbai and Gang Chen,
 "On the number of primitive and quasi-primitive irreducible characters in finite groups",
-arXiv:2305.18574 (v1), https://arxiv.org/abs/2305.18574v1.
+arXiv:2305.18574 (v2), https://arxiv.org/abs/2305.18574v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -67,7 +67,7 @@ quasi-primitivity results for finite groups over `ℂ`:
 ## Source correspondence
 
 * Riad Youmbai and Gang Chen, *On the number of primitive and quasi-primitive irreducible
-  characters in finite groups*, `arXiv:2305.18574v1`:
+  characters in finite groups*, `arXiv:2305.18574v2`:
   - Section 3 (Final Remarks, lines 196–199, converse of Theorem `\ref{1149b}` and
     $\mathrm{Irr}_{\mathrm{pri}}(G) \subseteq \mathrm{Irr}_{\mathrm{qua}}(G) \subseteq
     \mathrm{Irr}_{G'}(G)$): `Papers.arxiv_2305_18574.symFourStandardChar`,

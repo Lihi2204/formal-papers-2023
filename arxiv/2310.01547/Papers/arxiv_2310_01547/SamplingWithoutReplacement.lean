@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 
 Formalizes the finite-population sampling without replacement (WoR) setup, background concentration
 facts, and high-probability empirical-mean/variance concentration from Shekhar and Ramdas (2023,
-arXiv:2310.01547v1, §6.3 and Appendix F):
+arXiv:2310.01547v2, §6.3 and Appendix F):
 - Finite `[0, 1]` population mean `worPopMean`, variance `worPopVar`, uniform permutation
   observations `worObs`, WoR PrPl-EB CI (`worWeightedMean`, `worPrplWidth`, `worPrplCI`), WoR
   betting CI (`worCondMean`, `worBettingWealth`, `worSymmBettingWealth`, `worBettingCI`),

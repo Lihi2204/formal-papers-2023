@@ -78,15 +78,14 @@ axioms on `EuclideanSpace ℝ (Fin 2)`:
 ## Source correspondence
 
 * `ContainmentRingMoraACC24.tex`:
-  - `\label{eq:time_eq}`–`\label{eq:psi_e}`: `aimAngle`, `aimChordDist`, `aimHeading`, `travelTime`,
+  - Eqs. (14)–(20) (lines 229–268): `aimAngle`, `aimChordDist`, `aimHeading`, `travelTime`,
     `pursuerArcDist`, `pcInitialAngle`, `pcRange`, `capturesBeforeEscape_zero_iff`.
-  - `\label{eq:tc_equal}`, `\label{fig:epc_distance}`: `excOffsetAngle`, `excFinalAngle`,
+  - Eqs. (21)–(24) and Fig. 4 (lines 271–302): `excOffsetAngle`, `excFinalAngle`,
     `excInitialAngle`, `excRange`, `excTerminalDistRate`,
     `hasDerivAt_losDist_excInitialAngle_exitTime`,
     `exists_earlier_strict_capture_of_excTerminalDistRate_pos`,
     `benchmark_exc_earlier_capture`.
-  - `\label{eq:EI}`,
-    `\label{fig:comp_tan_vs_epc}`: `tacPerpVec`, `tacDiscriminant`, `tacDist`,
+  - Eqs. (25)–(35) and Fig. 6 (lines 312–375): `tacPerpVec`, `tacDiscriminant`, `tacDist`,
     `tacDist_quadratic_eq`, `tacPursuerPoint`, `tacChordLen`, `tacOffsetAngle`, `tacFinalAngle`,
     `tacInitialAngle`, `tacRange`, `tacPursuerPoint_eq_smul_unitDir_tacFinalAngle`,
     `capturesBeforeEscape_tacInitialAngle`, `benchmark_tac_vs_exc_comparison`,
@@ -95,24 +94,23 @@ axioms on `EuclideanSpace ℝ (Fin 2)`:
 ## Formalization Notes
 
 * **Clockwise vs. counter-clockwise sign in initial and final pursuer angles**
-  (`arXiv:2310.01203v1`, Section III-A, line 220 and `\label{eq:P1Pf}`): Section III-A specifies
-  clockwise motion
-  (`a = -1` in `\label{eq:p_heading}` and `\label{eq:angles_rates_eq}`, $\dot{\theta}_P = -v_P/R$),
-  for which `\label{eq:P1Pf}`, and `\label{eq:tc_equal}` write positive arc
-  length $R(\theta_{P0} - \theta_{Pf})$, whereas `\label{eq:IC_pc}`, and `\label{eq:TC_pc}`
-  write minus signs
-  corresponding to counter-clockwise motion (`a = 1`). Introducing `-a` unifies `a ^ 2 = 1`; see
-  `erratum_pointCapture_literal_cw_fails` and `erratum_excInitialAngle_literal_cw_fails`.
+  (`arXiv:2310.01203v1`, Section III-A, line 220 and Eq. (17) at line 248): Section III-A
+  specifies clockwise motion (`a = -1` in Eq. (2) at line 151 and Eq. (11) at line 188,
+  $\dot{\theta}_P = -v_P/R$), for which Eq. (17) (line 248) and Eq. (21) (line 273) write positive
+  arc length $R(\theta_{P0} - \theta_{Pf})$, whereas Eqs. (19), (23), (24), (34), and (35) (lines
+  259, 283, 288, 357, 362) write minus signs corresponding to counter-clockwise motion (`a = 1`).
+  Introducing `-a` unifies `a ^ 2 = 1`; see `erratum_pointCapture_literal_cw_fails` and
+  `erratum_excInitialAngle_literal_cw_fails`.
 * **Missing square on $\sin \psi_E$ in the tangent-capture radicand** (`arXiv:2310.01203v1`,
-  Section III-A3): Solving
+  Section III-A3, Eq. (32), lines 331–339): Solving
   $\overline{EI}^2 + (2 x_E \cos \psi_E)\overline{EI} +
   (x_E^2 + \rho^2 - 2 x_E \rho \sin \psi_E - R^2) = 0$ gives reduced discriminant
-  $-x_E^2 \sin^2 \psi_E + 2 x_E \rho \sin \psi_E - \rho^2 + R^2$, whereas `\label{eq:EI}` omits the
-  exponent `2` on the first $\sin \psi_E$; see `tacDiscriminant`, `tacDist`, and
+  $-x_E^2 \sin^2 \psi_E + 2 x_E \rho \sin \psi_E - \rho^2 + R^2$, whereas Eq. (32) (line 338)
+  omits the exponent `2` on the first $\sin \psi_E$; see `tacDiscriminant`, `tacDist`, and
   `erratum_tacDist_literal_unsquared_sin_fails`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_01203
 
@@ -184,12 +182,8 @@ private lemma sin_eight_pi_div_five_bounds :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hsin_nn : 0 ≤ Real.sin (2 * Real.pi / 5) :=
     Real.sin_nonneg_of_nonneg_of_le_pi (by positivity) (by linarith [Real.pi_pos])
-  have hlo : (19 / 20 : ℝ) < Real.sin (2 * Real.pi / 5) := by
-    have hsq : (19 / 20 : ℝ) ^ 2 < Real.sin (2 * Real.pi / 5) ^ 2 := by rw [hsin2_sq]; linarith
-    nlinarith
-  have hhi : Real.sin (2 * Real.pi / 5) < 31 / 32 := by
-    have hsq : Real.sin (2 * Real.pi / 5) ^ 2 < (31 / 32 : ℝ) ^ 2 := by rw [hsin2_sq]; linarith
-    nlinarith
+  have hlo : (19 / 20 : ℝ) < Real.sin (2 * Real.pi / 5) := by nlinarith
+  have hhi : Real.sin (2 * Real.pi / 5) < 31 / 32 := by nlinarith
   exact ⟨hsin_eq, by linarith, by linarith⟩
 
 /-! ### Section 1: Aim-Point Angle, Law of Cosines, and Inverse Evader Heading -/
@@ -201,7 +195,8 @@ noncomputable def aimAngle (pE0 : EuclideanSpace ℝ (Fin 2)) (R ψE : ℝ) : �
 
 /-- Definitional unfolding of `aimAngle`. -/
 theorem aimAngle_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ψE : ℝ) :
-    aimAngle pE0 R ψE = Real.arctan2 (exitPoint pE0 R ψE 1) (exitPoint pE0 R ψE 0) := rfl
+    aimAngle pE0 R ψE = Real.arctan2 (exitPoint pE0 R ψE 1) (exitPoint pE0 R ψE 0) := by
+  rw [aimAngle]
 
 /-- Values of `aimAngle pE0 R ψE` lie in `(-π, π]`. -/
 theorem aimAngle_mem_Ioc (pE0 : EuclideanSpace ℝ (Fin 2)) (R ψE : ℝ) :
@@ -234,7 +229,8 @@ noncomputable def aimChordDist (R r θF : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `aimChordDist`. -/
 theorem aimChordDist_def (R r θF : ℝ) :
-    aimChordDist R r θF = Real.sqrt (R ^ 2 + r ^ 2 - 2 * R * r * Real.cos θF) := rfl
+    aimChordDist R r θF = Real.sqrt (R ^ 2 + r ^ 2 - 2 * R * r * Real.cos θF) := by
+  rw [aimChordDist]
 
 /-- At the center `r = 0`, `aimChordDist R 0 θF = |R|`. -/
 @[simp, grind =] theorem aimChordDist_zero_right (R θF : ℝ) : aimChordDist R 0 θF = |R| := by
@@ -262,15 +258,9 @@ theorem aimChordDist_pos {R r : ℝ} (hr0 : 0 ≤ r) (hr : r < R) (θF : ℝ) :
 theorem exitDist_evaderAxisInit_eq_aimChordDist {R r : ℝ} (hr0 : 0 ≤ r) (hr : r < R) (ψE : ℝ) :
     exitDist (evaderAxisInit r) R ψE = aimChordDist R r (aimAngle (evaderAxisInit r) R ψE) := by
   have hp : ‖evaderAxisInit r‖ < R := by rw [norm_evaderAxisInit, abs_of_nonneg hr0]; exact hr
-  calc
-    exitDist (evaderAxisInit r) R ψE =
-        ‖exitDist (evaderAxisInit r) R ψE • EuclideanGeometry.unitDir ψE‖ := by
-      rw [norm_smul, Real.norm_of_nonneg (exitDist_pos hp ψE).le,
-        EuclideanGeometry.norm_unitDir, mul_one]
-    _ = dist (exitPoint (evaderAxisInit r) R ψE) (evaderAxisInit r) := by
-      rw [dist_eq_norm, exitPoint_def, add_sub_cancel_left]
-    _ = aimChordDist R r (aimAngle (evaderAxisInit r) R ψE) := by
-      rw [exitPoint_eq_smul_unitDir_aimAngle hp, dist_smul_unitDir_evaderAxisInit]
+  rw [← dist_smul_unitDir_evaderAxisInit, ← exitPoint_eq_smul_unitDir_aimAngle hp, exitPoint_def,
+    dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg (exitDist_pos hp ψE).le,
+    EuclideanGeometry.norm_unitDir, mul_one]
 
 /-- Constant evader heading $\psi_E = \mathrm{arctan2}(R \sin \theta_F, R \cos \theta_F - r)$ from
 `evaderAxisInit r = (r, 0)` toward `R • unitDir θF`. -/
@@ -279,7 +269,7 @@ noncomputable def aimHeading (R r θF : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `aimHeading`. -/
 theorem aimHeading_def (R r θF : ℝ) :
-    aimHeading R r θF = Real.arctan2 (R * Real.sin θF) (R * Real.cos θF - r) := rfl
+    aimHeading R r θF = Real.arctan2 (R * Real.sin θF) (R * Real.cos θF - r) := by rw [aimHeading]
 
 /-- Values of `aimHeading R r θF` lie in `(-π, π]`. -/
 theorem aimHeading_mem_Ioc (R r θF : ℝ) :
@@ -412,17 +402,19 @@ theorem unitDir_aimHeading_eq_pi_add_arccos {R r θF : ℝ} (hr0 : 0 < r) (hr : 
 noncomputable def travelTime (d v : ℝ) : ℝ := d / v
 
 /-- Definitional unfolding of `travelTime`. -/
-theorem travelTime_def (d v : ℝ) : travelTime d v = d / v := rfl
+theorem travelTime_def (d v : ℝ) : travelTime d v = d / v := by rw [travelTime]
 
-/-- Zero distance requires zero travel time. -/
-@[simp, grind =] theorem travelTime_zero (v : ℝ) : travelTime 0 v = 0 := zero_div v
+/-- Zero distance requires zero travel time when `v ≠ 0`. -/
+@[simp, grind =] theorem travelTime_zero {v : ℝ} (hv : v ≠ 0) : travelTime 0 v = 0 := by
+  have _ := hv; exact zero_div v
 
 /-- Travel time at unit speed `v = 1` equals distance `d`. -/
 @[simp, grind =] theorem travelTime_one (d : ℝ) : travelTime d 1 = d := div_one d
 
 /-- Expressing `exitTime` via `travelTime`. -/
 theorem exitTime_eq_travelTime (pE0 : EuclideanSpace ℝ (Fin 2)) (R vE ψE : ℝ) :
-    exitTime pE0 R vE ψE = travelTime (exitDist pE0 R ψE) vE := rfl
+    exitTime pE0 R vE ψE = travelTime (exitDist pE0 R ψE) vE := by
+  rw [exitTime_def, travelTime_def]
 
 /-- Orientation-signed circular arc length $d = -a R (\theta_{P0} - \theta_{Pf})$ travelled by the
 pursuer from `θP0` to `θPf` along `containmentRing R`. -/
@@ -430,7 +422,7 @@ noncomputable def pursuerArcDist (R a θP0 θPf : ℝ) : ℝ := -a * R * (θP0 -
 
 /-- Definitional unfolding of `pursuerArcDist`. -/
 theorem pursuerArcDist_def (R a θP0 θPf : ℝ) :
-    pursuerArcDist R a θP0 θPf = -a * R * (θP0 - θPf) := rfl
+    pursuerArcDist R a θP0 θPf = -a * R * (θP0 - θPf) := by rw [pursuerArcDist]
 
 /-- Zero angular displacement yields zero arc distance. -/
 @[simp, grind =] theorem pursuerArcDist_self (R a θ : ℝ) : pursuerArcDist R a θ θ = 0 := by
@@ -468,12 +460,15 @@ noncomputable def pcInitialAngle (pE0 : EuclideanSpace ℝ (Fin 2)) (R vP vE a �
 /-- Definitional unfolding of `pcInitialAngle`. -/
 theorem pcInitialAngle_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R vP vE a ψE : ℝ) :
     pcInitialAngle pE0 R vP vE a ψE =
-      aimAngle pE0 R ψE - a * (speedRatio vP vE * exitDist pE0 R ψE / R) := rfl
+      aimAngle pE0 R ψE - a * (speedRatio vP vE * exitDist pE0 R ψE / R) := by
+  rw [pcInitialAngle]
 
-/-- At `vP = 0`, `pcInitialAngle pE0 R 0 vE a ψE = aimAngle pE0 R ψE`. -/
+/-- At `vP = 0`, `pcInitialAngle pE0 R 0 vE a ψE = aimAngle pE0 R ψE` when `R ≠ 0` and
+`vE ≠ 0`. -/
 @[simp, grind =] theorem pcInitialAngle_zero_speed (pE0 : EuclideanSpace ℝ (Fin 2))
-    (R vE a ψE : ℝ) : pcInitialAngle pE0 R 0 vE a ψE = aimAngle pE0 R ψE := by
-  simp [pcInitialAngle_def, speedRatio_def]
+    {R vE : ℝ} (a ψE : ℝ) (hR : R ≠ 0) (hvE : vE ≠ 0) :
+    pcInitialAngle pE0 R 0 vE a ψE = aimAngle pE0 R ψE := by
+  have _ := hR; have _ := hvE; simp [pcInitialAngle_def, speedRatio_def]
 
 /-- Angular range $\frac{\gamma \overline{EF}}{R}$ between `pcInitialAngle` and `aimAngle`. -/
 noncomputable def pcRange (pE0 : EuclideanSpace ℝ (Fin 2)) (R vP vE ψE : ℝ) : ℝ :=
@@ -481,15 +476,18 @@ noncomputable def pcRange (pE0 : EuclideanSpace ℝ (Fin 2)) (R vP vE ψE : ℝ)
 
 /-- Definitional unfolding of `pcRange`. -/
 theorem pcRange_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R vP vE ψE : ℝ) :
-    pcRange pE0 R vP vE ψE = speedRatio vP vE * exitDist pE0 R ψE / R := rfl
+    pcRange pE0 R vP vE ψE = speedRatio vP vE * exitDist pE0 R ψE / R := by rw [pcRange]
 
-/-- At `vP = 0`, `pcRange pE0 R 0 vE ψE = 0`. -/
-@[simp, grind =] theorem pcRange_zero_speed (pE0 : EuclideanSpace ℝ (Fin 2)) (R vE ψE : ℝ) :
-    pcRange pE0 R 0 vE ψE = 0 := by simp [pcRange_def, speedRatio_def]
+/-- At `vP = 0`, `pcRange pE0 R 0 vE ψE = 0` when `R ≠ 0` and `vE ≠ 0`. -/
+@[simp, grind =] theorem pcRange_zero_speed (pE0 : EuclideanSpace ℝ (Fin 2))
+    {R vE : ℝ} (ψE : ℝ) (hR : R ≠ 0) (hvE : vE ≠ 0) :
+    pcRange pE0 R 0 vE ψE = 0 := by
+  have _ := hR; have _ := hvE; simp [pcRange_def, speedRatio_def]
 
 /-- Relationship `pcInitialAngle = aimAngle - a * pcRange`. -/
 theorem pcInitialAngle_eq_sub_mul_pcRange (pE0 : EuclideanSpace ℝ (Fin 2)) (R vP vE a ψE : ℝ) :
-    pcInitialAngle pE0 R vP vE a ψE = aimAngle pE0 R ψE - a * pcRange pE0 R vP vE ψE := rfl
+    pcInitialAngle pE0 R vP vE a ψE = aimAngle pE0 R ψE - a * pcRange pE0 R vP vE ψE := by
+  rw [pcInitialAngle_def, pcRange_def]
 
 /-- Positivity of `pcRange` when `‖pE0‖ < R`, `0 < vP`, and `0 < vE`. -/
 theorem pcRange_pos {pE0 : EuclideanSpace ℝ (Fin 2)} {R vP vE : ℝ} (hp : ‖pE0‖ < R)
@@ -520,15 +518,15 @@ theorem pursuerPos_pcInitialAngle_exitTime {pE0 : EuclideanSpace ℝ (Fin 2)} {R
 theorem capturesAt_pcInitialAngle_exitTime {pE0 : EuclideanSpace ℝ (Fin 2)} {R vE : ℝ}
     (vP a ψE : ℝ) (hp : ‖pE0‖ < R) (hvE : 0 < vE) :
     CapturesAt pE0 R 0 vP vE a ψE (pcInitialAngle pE0 R vP vE a ψE) (exitTime pE0 R vE ψE) := by
-  refine ⟨⟨(exitTime_pos hp hvE ψE).le, le_rfl⟩, ?_⟩
+  rw [capturesAt_iff]; refine ⟨⟨(exitTime_pos hp hvE ψE).le, le_rfl⟩, ?_⟩
   rw [pursuerPos_pcInitialAngle_exitTime vP a ψE hp hvE, evaderPos_exitTime pE0 R hvE.ne' ψE,
     losDist_self]
 
 /-- Point capture before escape (`ρ = 0`) is achieved from `pcInitialAngle`. -/
 theorem capturesBeforeEscape_pcInitialAngle {pE0 : EuclideanSpace ℝ (Fin 2)} {R vE : ℝ}
     (vP a ψE : ℝ) (hp : ‖pE0‖ < R) (hvE : 0 < vE) :
-    CapturesBeforeEscape pE0 R 0 vP vE a ψE (pcInitialAngle pE0 R vP vE a ψE) :=
-  ⟨exitTime pE0 R vE ψE, capturesAt_pcInitialAngle_exitTime vP a ψE hp hvE⟩
+    CapturesBeforeEscape pE0 R 0 vP vE a ψE (pcInitialAngle pE0 R vP vE a ψE) := by
+  rw [capturesBeforeEscape_iff]; exact ⟨_, capturesAt_pcInitialAngle_exitTime vP a ψE hp hvE⟩
 
 /-- Exact characterization of point capture (`ρ = 0`): for `‖pE0‖ < R` and `0 < vE`, capture before
 escape holds if and only if `θP0` differs from `pcInitialAngle pE0 R vP vE a ψE` by an integer
@@ -539,7 +537,8 @@ theorem capturesBeforeEscape_zero_iff {pE0 : EuclideanSpace ℝ (Fin 2)} {R vP v
       ∃ k : ℤ, θP0 = pcInitialAngle pE0 R vP vE a ψE + k * (2 * Real.pi) := by
   have hR : 0 < R := lt_of_le_of_lt (norm_nonneg pE0) hp
   constructor
-  · rintro ⟨t, ht_mem, hdist⟩
+  · rw [capturesBeforeEscape_iff]; rintro ⟨t, ht⟩; rw [capturesAt_iff] at ht
+    obtain ⟨ht_mem, hdist⟩ := ht
     have heq_pos : evaderPos pE0 vE ψE t = pursuerPos R vP a θP0 t :=
       losDist_eq_zero_iff.mp (le_antisymm hdist (losDist_nonneg _ _))
     have hring : evaderPos pE0 vE ψE t ∈ containmentRing R := by
@@ -556,8 +555,8 @@ theorem capturesBeforeEscape_zero_iff {pE0 : EuclideanSpace ℝ (Fin 2)} {R vP v
         pursuerAngle R vP a (pcInitialAngle pE0 R vP vE a ψE) (exitTime pE0 R vE ψE) =
         θP0 - pcInitialAngle pE0 R vP vE a ψE := by rw [pursuerAngle_def, pursuerAngle_def]; ring
     linarith
-  · rintro ⟨k, rfl⟩
-    refine ⟨exitTime pE0 R vE ψE, ⟨(exitTime_pos hp hvE ψE).le, le_rfl⟩, ?_⟩
+  · rintro ⟨k, rfl⟩; rw [capturesBeforeEscape_iff]; refine ⟨exitTime pE0 R vE ψE, ?_⟩
+    rw [capturesAt_iff]; refine ⟨⟨(exitTime_pos hp hvE ψE).le, le_rfl⟩, ?_⟩
     have hang : pursuerAngle R vP a (pcInitialAngle pE0 R vP vE a ψE + k * (2 * Real.pi))
         (exitTime pE0 R vE ψE) = aimAngle pE0 R ψE + k * (2 * Real.pi) := by
       rw [pursuerAngle_add_init, pursuerAngle_pcInitialAngle_exitTime pE0 vP a ψE hR hvE]
@@ -592,11 +591,12 @@ theorem erratum_pointCapture_literal_cw_fails :
 noncomputable def excOffsetAngle (R ρ : ℝ) : ℝ := chordOffsetAngle R ρ
 
 /-- Definitional unfolding of `excOffsetAngle`. -/
-theorem excOffsetAngle_def (R ρ : ℝ) : excOffsetAngle R ρ = chordOffsetAngle R ρ := rfl
+theorem excOffsetAngle_def (R ρ : ℝ) : excOffsetAngle R ρ = chordOffsetAngle R ρ := by
+  rw [excOffsetAngle]
 
-/-- Zero capture radius produces zero `excOffsetAngle`. -/
-@[simp, grind =] theorem excOffsetAngle_zero (R : ℝ) : excOffsetAngle R 0 = 0 :=
-  chordOffsetAngle_zero R
+/-- Zero capture radius produces zero `excOffsetAngle` when `R ≠ 0`. -/
+@[simp, grind =] theorem excOffsetAngle_zero {R : ℝ} (hR : R ≠ 0) : excOffsetAngle R 0 = 0 :=
+  chordOffsetAngle_zero hR
 
 /-- Final pursuer angle $\theta_{Pf} = \theta_F - a \, \phi$ at `exitTime` under exit point
 capture. -/
@@ -605,11 +605,12 @@ noncomputable def excFinalAngle (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ a ψE :
 
 /-- Definitional unfolding of `excFinalAngle`. -/
 theorem excFinalAngle_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ a ψE : ℝ) :
-    excFinalAngle pE0 R ρ a ψE = aimAngle pE0 R ψE - a * excOffsetAngle R ρ := rfl
+    excFinalAngle pE0 R ρ a ψE = aimAngle pE0 R ψE - a * excOffsetAngle R ρ := by rw [excFinalAngle]
 
-/-- At `ρ = 0`, `excFinalAngle` reduces to `aimAngle`. -/
+/-- At `ρ = 0`, `excFinalAngle` reduces to `aimAngle` when `R ≠ 0`. -/
 @[simp, grind =] theorem excFinalAngle_zero_radius (pE0 : EuclideanSpace ℝ (Fin 2))
-    (R a ψE : ℝ) : excFinalAngle pE0 R 0 a ψE = aimAngle pE0 R ψE := by simp [excFinalAngle_def]
+    {R : ℝ} (a ψE : ℝ) (hR : R ≠ 0) : excFinalAngle pE0 R 0 a ψE = aimAngle pE0 R ψE := by
+  simp [excFinalAngle_def, hR]
 
 /-- Initial pursuer angle $\theta_{P0} = \theta_F - a \frac{\gamma \overline{EF}}{R} -
 2 a \arcsin \frac{\rho}{2 R}$ for exit point capture. -/
@@ -620,12 +621,13 @@ noncomputable def excInitialAngle (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE
 theorem excInitialAngle_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a ψE : ℝ) :
     excInitialAngle pE0 R ρ vP vE a ψE =
       aimAngle pE0 R ψE - a * (speedRatio vP vE * exitDist pE0 R ψE / R) -
-        a * excOffsetAngle R ρ := rfl
+        a * excOffsetAngle R ρ := by rw [excInitialAngle]
 
-/-- At `ρ = 0`, `excInitialAngle` reduces to `pcInitialAngle`. -/
+/-- At `ρ = 0`, `excInitialAngle` reduces to `pcInitialAngle` when `R ≠ 0`. -/
 @[simp, grind =] theorem excInitialAngle_zero_radius (pE0 : EuclideanSpace ℝ (Fin 2))
-    (R vP vE a ψE : ℝ) : excInitialAngle pE0 R 0 vP vE a ψE = pcInitialAngle pE0 R vP vE a ψE := by
-  simp [excInitialAngle_def, pcInitialAngle_def]
+    {R : ℝ} (vP vE a ψE : ℝ) (hR : R ≠ 0) :
+    excInitialAngle pE0 R 0 vP vE a ψE = pcInitialAngle pE0 R vP vE a ψE := by
+  simp [excInitialAngle_def, pcInitialAngle_def, hR]
 
 /-- Angular range $\frac{\gamma \overline{EF}}{R} + 2 \arcsin \frac{\rho}{2 R}$ for exit point
 capture. -/
@@ -635,11 +637,13 @@ noncomputable def excRange (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE ψE : 
 /-- Definitional unfolding of `excRange`. -/
 theorem excRange_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE ψE : ℝ) :
     excRange pE0 R ρ vP vE ψE =
-      speedRatio vP vE * exitDist pE0 R ψE / R + excOffsetAngle R ρ := rfl
+      speedRatio vP vE * exitDist pE0 R ψE / R + excOffsetAngle R ρ := by rw [excRange]
 
-/-- At `ρ = 0`, `excRange` reduces to `pcRange`. -/
-@[simp, grind =] theorem excRange_zero_radius (pE0 : EuclideanSpace ℝ (Fin 2)) (R vP vE ψE : ℝ) :
-    excRange pE0 R 0 vP vE ψE = pcRange pE0 R vP vE ψE := by simp [excRange_def, pcRange_def]
+/-- At `ρ = 0`, `excRange` reduces to `pcRange` when `R ≠ 0`. -/
+@[simp, grind =] theorem excRange_zero_radius (pE0 : EuclideanSpace ℝ (Fin 2))
+    {R : ℝ} (vP vE ψE : ℝ) (hR : R ≠ 0) :
+    excRange pE0 R 0 vP vE ψE = pcRange pE0 R vP vE ψE := by
+  simp [excRange_def, pcRange_def, hR]
 
 /-- Relationship `excInitialAngle = aimAngle - a * excRange`. -/
 theorem excInitialAngle_eq_sub_mul_excRange (pE0 : EuclideanSpace ℝ (Fin 2))
@@ -678,8 +682,8 @@ theorem capturesAt_excInitialAngle_exitTime {pE0 : EuclideanSpace ℝ (Fin 2)} {
     (vP ψE : ℝ) (hp : ‖pE0‖ < R) (hρ0 : 0 ≤ ρ) (hρ2 : ρ ≤ 2 * R) (hvE : 0 < vE)
     (ha : a ^ 2 = 1) :
     CapturesAt pE0 R ρ vP vE a ψE (excInitialAngle pE0 R ρ vP vE a ψE)
-      (exitTime pE0 R vE ψE) :=
-  ⟨⟨(exitTime_pos hp hvE ψE).le, le_rfl⟩,
+      (exitTime pE0 R vE ψE) := by
+  rw [capturesAt_iff]; exact ⟨⟨(exitTime_pos hp hvE ψE).le, le_rfl⟩,
     (losDist_excInitialAngle_exitTime vP ψE hp hρ0 hρ2 hvE ha).le⟩
 
 /-- Exit point capture achieves `CapturesBeforeEscape` whenever `‖pE0‖ < R`, `0 ≤ ρ ≤ 2 * R`,
@@ -687,8 +691,9 @@ theorem capturesAt_excInitialAngle_exitTime {pE0 : EuclideanSpace ℝ (Fin 2)} {
 theorem capturesBeforeEscape_excInitialAngle {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vE a : ℝ}
     (vP ψE : ℝ) (hp : ‖pE0‖ < R) (hρ0 : 0 ≤ ρ) (hρ2 : ρ ≤ 2 * R) (hvE : 0 < vE)
     (ha : a ^ 2 = 1) :
-    CapturesBeforeEscape pE0 R ρ vP vE a ψE (excInitialAngle pE0 R ρ vP vE a ψE) :=
-  ⟨exitTime pE0 R vE ψE, capturesAt_excInitialAngle_exitTime vP ψE hp hρ0 hρ2 hvE ha⟩
+    CapturesBeforeEscape pE0 R ρ vP vE a ψE (excInitialAngle pE0 R ρ vP vE a ψE) := by
+  rw [capturesBeforeEscape_iff]
+  exact ⟨_, capturesAt_excInitialAngle_exitTime vP ψE hp hρ0 hρ2 hvE ha⟩
 
 /-- Counterexample on `R = 1`, `r = 2 / 5`, `ρ = 1 / 2`, `vP = 1 / 2`, `vE = 1`, `a = -1`
 (clockwise), `ψE = 0`: the literal minus-sign exit-point-capture initial angle
@@ -697,7 +702,8 @@ theorem capturesBeforeEscape_excInitialAngle {pE0 : EuclideanSpace ℝ (Fin 2)} 
 theorem erratum_excInitialAngle_literal_cw_fails :
     ¬ CapturesBeforeEscape (evaderAxisInit (2 / 5)) 1 (1 / 2) (1 / 2) 1 (-1) 0
         (0 - (1 / 2) * (3 / 5) / 1 - 2 * Real.arcsin (1 / 4)) := by
-  rintro ⟨t, ht_mem, hdist⟩
+  rw [capturesBeforeEscape_iff]; rintro ⟨t, ht⟩; rw [capturesAt_iff] at ht
+  obtain ⟨ht_mem, hdist⟩ := ht
   have hexit : exitTime (evaderAxisInit (2 / 5)) 1 1 0 = 3 / 5 := by
     rw [exitTime_def, exitDist_evaderAxisInit]; norm_num
   rw [hexit, Set.mem_Icc] at ht_mem
@@ -720,8 +726,7 @@ theorem erratum_excInitialAngle_literal_cw_fails :
         (by dsimp [δ]; linarith [Real.two_le_pi, ht_mem.2]) (by dsimp [δ]; linarith [ht_mem.1]))
   let θ := pursuerAngle 1 (1 / 2) (-1) (0 - (1 / 2) * (3 / 5) / 1 - 2 * Real.arcsin (1 / 4)) t
   have hθ_eq : θ = -(2 * u + δ) := by
-    change (0 - (1 / 2) * (3 / 5) / 1 - 2 * u) + (-1) * ((1 / 2) / 1) * t =
-      -(2 * u + (3 / 10 + t / 2)); ring
+    dsimp [θ, δ]; rw [pursuerAngle_def]; ring
   have hcos_θ_lt : Real.cos θ < 25 / 32 := by
     rw [hθ_eq, Real.cos_neg, Real.cos_add, hcos_β]; nlinarith [Real.cos_le_one δ]
   let xE : ℝ := 2 / 5 + t
@@ -757,7 +762,8 @@ theorem excTerminalDistRate_def (R ρ vP vE a : ℝ) (pE0 : EuclideanSpace ℝ (
       (ρ / (2 * R)) * vE * (⟪exitPoint pE0 R ψE, EuclideanGeometry.unitDir ψE⟫_ℝ / R) +
         Real.sqrt (1 - (ρ / (2 * R)) ^ 2) *
           (a * vE * ((exitPoint pE0 R ψE 0 * Real.sin ψE -
-            exitPoint pE0 R ψE 1 * Real.cos ψE) / R) - vP) := rfl
+            exitPoint pE0 R ψE 1 * Real.cos ψE) / R) - vP) := by
+  rw [excTerminalDistRate]
 
 /-- Planar cross-product identity along the horizontal axis:
 `exitPoint (evaderAxisInit r) R ψE 0 * sin ψE - exitPoint (evaderAxisInit r) R ψE 1 * cos ψE =
@@ -819,8 +825,10 @@ theorem hasDerivAt_losDist_excInitialAngle_exitTime {pE0 : EuclideanSpace ℝ (F
   have hρ_eq : ρ = 2 * R * Real.sin u := by rw [hsin_u]; field_simp [hR.ne']
   have hcos2u : Real.cos (2 * u) = 1 - 2 * Real.sin u ^ 2 := by
     rw [Real.cos_two_mul']; linear_combination Real.cos_sq_add_sin_sq u
-  have hang_tc : pursuerAngle R vP a θ0 tc = θF - a * (2 * u) :=
-    pursuerAngle_excInitialAngle_exitTime pE0 ρ vP a ψE hR hvE
+  have hang_tc : pursuerAngle R vP a θ0 tc = θF - a * (2 * u) := by
+    dsimp [θ0, tc]
+    rw [pursuerAngle_excInitialAngle_exitTime pE0 ρ vP a ψE hR hvE,
+      excFinalAngle_def, excOffsetAngle_def, chordOffsetAngle_def]
   have hlos_tc : losDist (pursuerPos R vP a θ0 tc) (evaderPos pE0 vE ψE tc) = ρ :=
     losDist_excInitialAngle_exitTime vP ψE hp hρ0.le hρ2 hvE ha
   have hexit_polar := exitPoint_eq_smul_unitDir_aimAngle hp ψE
@@ -897,7 +905,7 @@ theorem exists_earlier_strict_capture_of_excTerminalDistRate_pos {pE0 : Euclidea
     linarith [div_nonpos_of_nonneg_of_nonpos (show 0 ≤ f t₂ - f tc by linarith [hf_tc])
       (sub_neg.mpr ht₂_lt).le]
   have hcont : Continuous f := by
-    change Continuous fun s ↦ dist (evaderPos pE0 vE ψE s) (pursuerPos R vP a θ0 s)
+    simp only [f, losDist_def]
     exact (continuous_evaderPos pE0 vE ψE).dist (continuous_pursuerPos R vP a θ0)
   obtain ⟨t₁, ht₁_mem, hft₁⟩ :=
     intermediate_value_Ioo' ht₂_pos.le hcont.continuousOn ⟨hft₂_lt, hf0_gt⟩
@@ -955,7 +963,7 @@ noncomputable def tacPerpVec (ρ a ψE : ℝ) : EuclideanSpace ℝ (Fin 2) :=
 /-- Definitional unfolding of `tacPerpVec`. -/
 theorem tacPerpVec_def (ρ a ψE : ℝ) :
     tacPerpVec ρ a ψE =
-      (-a * ρ) • EuclideanGeometry.planarPoint (-Real.sin ψE) (Real.cos ψE) := rfl
+      (-a * ρ) • EuclideanGeometry.planarPoint (-Real.sin ψE) (Real.cos ψE) := by rw [tacPerpVec]
 
 /-- Zero capture radius gives `tacPerpVec 0 a ψE = 0`. -/
 @[simp, grind =] theorem tacPerpVec_zero_radius (a ψE : ℝ) : tacPerpVec 0 a ψE = 0 := by
@@ -988,7 +996,8 @@ noncomputable def tacDiscriminant (r R ρ a ψE : ℝ) : ℝ :=
 /-- Definitional unfolding of `tacDiscriminant`. -/
 theorem tacDiscriminant_def (r R ρ a ψE : ℝ) :
     tacDiscriminant r R ρ a ψE =
-      -r ^ 2 * Real.sin ψE ^ 2 - 2 * a * r * ρ * Real.sin ψE - ρ ^ 2 + R ^ 2 := rfl
+      -r ^ 2 * Real.sin ψE ^ 2 - 2 * a * r * ρ * Real.sin ψE - ρ ^ 2 + R ^ 2 := by
+  rw [tacDiscriminant]
 
 /-- At `r = 0`, `tacDiscriminant 0 R ρ a ψE = R ^ 2 - ρ ^ 2`. -/
 @[simp, grind =] theorem tacDiscriminant_zero_left (R ρ a ψE : ℝ) :
@@ -1024,7 +1033,8 @@ noncomputable def tacDist (r R ρ a ψE : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `tacDist`. -/
 theorem tacDist_def (r R ρ a ψE : ℝ) :
-    tacDist r R ρ a ψE = -r * Real.cos ψE + Real.sqrt (tacDiscriminant r R ρ a ψE) := rfl
+    tacDist r R ρ a ψE = -r * Real.cos ψE + Real.sqrt (tacDiscriminant r R ρ a ψE) := by
+  rw [tacDist]
 
 /-- Strict positivity of `tacDist` whenever `0 ≤ r`, `0 ≤ ρ`, `r + ρ < R`, and `a ^ 2 = 1`. -/
 theorem tacDist_pos_of_add_lt {r R ρ a : ℝ} (hr0 : 0 ≤ r) (hρ0 : 0 ≤ ρ)
@@ -1074,7 +1084,7 @@ noncomputable def tacPursuerPoint (r R ρ a ψE : ℝ) : EuclideanSpace ℝ (Fin
 theorem tacPursuerPoint_def (r R ρ a ψE : ℝ) :
     tacPursuerPoint r R ρ a ψE =
       evaderAxisInit r + tacDist r R ρ a ψE • EuclideanGeometry.unitDir ψE +
-        tacPerpVec ρ a ψE := rfl
+        tacPerpVec ρ a ψE := by rw [tacPursuerPoint]
 
 private lemma norm_loop_point_sq (r d ρ a ψE : ℝ) (ha : a ^ 2 = 1) :
     ‖evaderAxisInit r + d • EuclideanGeometry.unitDir ψE + tacPerpVec ρ a ψE‖ ^ 2 =
@@ -1117,7 +1127,8 @@ noncomputable def tacDistLiteral (r R ρ ψE : ℝ) : ℝ :=
 theorem tacDistLiteral_def (r R ρ ψE : ℝ) :
     tacDistLiteral r R ρ ψE =
       -r * Real.cos ψE +
-        Real.sqrt (-r ^ 2 * Real.sin ψE + 2 * r * ρ * Real.sin ψE - ρ ^ 2 + R ^ 2) := rfl
+        Real.sqrt (-r ^ 2 * Real.sin ψE + 2 * r * ρ * Real.sin ψE - ρ ^ 2 + R ^ 2) := by
+  rw [tacDistLiteral]
 
 /-- Counterexample on `R = 1`, `r = 2 / 5`, `ρ = 1 / 2`, `ψE = 8 * π / 5`: the unsquared-sine
 formula `tacDistLiteral` fails the loop-closure quadratic equation and produces a point strictly
@@ -1167,7 +1178,8 @@ noncomputable def tacChordLen (r R ρ a ψE : ℝ) : ℝ :=
 /-- Definitional unfolding of `tacChordLen`. -/
 theorem tacChordLen_def (r R ρ a ψE : ℝ) :
     tacChordLen r R ρ a ψE =
-      Real.sqrt ((exitDist (evaderAxisInit r) R ψE - tacDist r R ρ a ψE) ^ 2 + ρ ^ 2) := rfl
+      Real.sqrt ((exitDist (evaderAxisInit r) R ψE - tacDist r R ρ a ψE) ^ 2 + ρ ^ 2) := by
+  rw [tacChordLen]
 
 /-- Nonnegativity of `tacChordLen`. -/
 theorem tacChordLen_nonneg (r R ρ a ψE : ℝ) : 0 ≤ tacChordLen r R ρ a ψE := Real.sqrt_nonneg _
@@ -1209,7 +1221,8 @@ noncomputable def tacOffsetAngle (r R ρ a ψE : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `tacOffsetAngle`. -/
 theorem tacOffsetAngle_def (r R ρ a ψE : ℝ) :
-    tacOffsetAngle r R ρ a ψE = chordOffsetAngle R (tacChordLen r R ρ a ψE) := rfl
+    tacOffsetAngle r R ρ a ψE = chordOffsetAngle R (tacChordLen r R ρ a ψE) := by
+  rw [tacOffsetAngle]
 
 /-- Final pursuer angle $\theta_{Pf} = \theta_F - 2 a \arcsin \frac{c}{2 R}$ at tangent capture. -/
 noncomputable def tacFinalAngle (r R ρ a ψE : ℝ) : ℝ :=
@@ -1218,7 +1231,7 @@ noncomputable def tacFinalAngle (r R ρ a ψE : ℝ) : ℝ :=
 /-- Definitional unfolding of `tacFinalAngle`. -/
 theorem tacFinalAngle_def (r R ρ a ψE : ℝ) :
     tacFinalAngle r R ρ a ψE =
-      aimAngle (evaderAxisInit r) R ψE - a * tacOffsetAngle r R ρ a ψE := rfl
+      aimAngle (evaderAxisInit r) R ψE - a * tacOffsetAngle r R ρ a ψE := by rw [tacFinalAngle]
 
 /-- Initial pursuer angle $\theta_{P0} = \theta_F - a \frac{\gamma \overline{EI}}{R} -
 2 a \arcsin \frac{c}{2 R}$ for tangent capture. -/
@@ -1230,7 +1243,8 @@ noncomputable def tacInitialAngle (r R ρ vP vE a ψE : ℝ) : ℝ :=
 theorem tacInitialAngle_def (r R ρ vP vE a ψE : ℝ) :
     tacInitialAngle r R ρ vP vE a ψE =
       aimAngle (evaderAxisInit r) R ψE -
-        a * (speedRatio vP vE * tacDist r R ρ a ψE / R) - a * tacOffsetAngle r R ρ a ψE := rfl
+        a * (speedRatio vP vE * tacDist r R ρ a ψE / R) - a * tacOffsetAngle r R ρ a ψE := by
+  rw [tacInitialAngle]
 
 /-- Angular range $\frac{\gamma \overline{EI}}{R} + 2 \arcsin \frac{c}{2 R}$ for tangent capture. -/
 noncomputable def tacRange (r R ρ vP vE a ψE : ℝ) : ℝ :=
@@ -1239,7 +1253,7 @@ noncomputable def tacRange (r R ρ vP vE a ψE : ℝ) : ℝ :=
 /-- Definitional unfolding of `tacRange`. -/
 theorem tacRange_def (r R ρ vP vE a ψE : ℝ) :
     tacRange r R ρ vP vE a ψE =
-      speedRatio vP vE * tacDist r R ρ a ψE / R + tacOffsetAngle r R ρ a ψE := rfl
+      speedRatio vP vE * tacDist r R ρ a ψE / R + tacOffsetAngle r R ρ a ψE := by rw [tacRange]
 
 /-- Relationship `tacInitialAngle = aimAngle - a * tacRange`. -/
 theorem tacInitialAngle_eq_sub_mul_tacRange (r R ρ vP vE a ψE : ℝ) :
@@ -1335,8 +1349,8 @@ theorem tacPursuerPoint_eq_smul_unitDir_tacFinalAngle {r R ρ a ψE : ℝ} (hr :
   have hdetQ_nn : 0 ≤ -a * detQ := by
     rw [hdetQ_val]
     exact mul_nonneg (sq_nonneg R) (Real.sin_nonneg_of_nonneg_of_le_pi
-      (chordOffsetAngle_nonneg hR (tacChordLen_nonneg _ _ _ _ _))
-      (chordOffsetAngle_le_pi hR hc_le))
+      (chordOffsetAngle_nonneg hR (tacChordLen_nonneg _ _ _ _ _) hc_le)
+      (chordOffsetAngle_le_pi hR (tacChordLen_nonneg _ _ _ _ _) hc_le))
   have heq_a : -a * detP = -a * detQ :=
     eq_of_sq_eq_of_nonneg (tacPursuerPoint_cross_nonneg hr hρ0 ha hdisc) hdetQ_nn
       (by linear_combination a ^ 2 * hdet_sq)
@@ -1381,7 +1395,7 @@ theorem capturesAt_tacInitialAngle {r R ρ vP vE a ψE : ℝ} (hr0 : 0 ≤ r) (h
   have hr_abs : |r| < R := by rw [abs_of_nonneg hr0]; linarith
   have hdisc := (tacDiscriminant_pos_of_add_lt hr0 hρ0 hrR ha ψE).le
   have hd_pos := tacDist_pos_of_add_lt hr0 hρ0 hrR ha ψE
-  refine ⟨⟨div_nonneg hd_pos.le hvE.le, ?_⟩, ?_⟩
+  rw [capturesAt_iff]; refine ⟨⟨div_nonneg hd_pos.le hvE.le, ?_⟩, ?_⟩
   · rw [exitTime_def]; exact div_le_div_of_nonneg_right hle hvE.le
   · rw [pursuerPos_tacInitialAngle hr_abs hρ0 hvE ha hdisc, evaderPos_def,
       mul_div_cancel₀ _ hvE.ne', losDist_tacPursuerPoint_foot hρ0 ha]
@@ -1392,8 +1406,8 @@ theorem capturesBeforeEscape_tacInitialAngle {r R ρ vP vE a ψE : ℝ} (hr0 : 0
     (hρ0 : 0 ≤ ρ) (hrR : r + ρ < R) (hvE : 0 < vE) (ha : a ^ 2 = 1)
     (hle : tacDist r R ρ a ψE ≤ exitDist (evaderAxisInit r) R ψE) :
     CapturesBeforeEscape (evaderAxisInit r) R ρ vP vE a ψE
-      (tacInitialAngle r R ρ vP vE a ψE) :=
-  ⟨tacDist r R ρ a ψE / vE, capturesAt_tacInitialAngle hr0 hρ0 hrR hvE ha hle⟩
+      (tacInitialAngle r R ρ vP vE a ψE) := by
+  rw [capturesBeforeEscape_iff]; exact ⟨_, capturesAt_tacInitialAngle hr0 hρ0 hrR hvE ha hle⟩
 
 private lemma sq_bounds_of_neg_Ioo {x a b : ℝ} (hlo : a < x) (hhi : x < b) (hb : b ≤ 0) :
     b ^ 2 < x ^ 2 ∧ x ^ 2 < a ^ 2 := ⟨by nlinarith, by nlinarith⟩
@@ -1428,9 +1442,9 @@ private lemma benchmark_tac_geometry_bounds :
         Real.sqrt (tacDiscriminant (2 / 5) 1 (1 / 2) (-1) (8 * Real.pi / 5)) := by
     rw [exitDist_evaderAxisInit, tacDist_def]; ring
   have hdiff_lo : (11 / 25 : ℝ) < exitDist (evaderAxisInit (2 / 5)) 1 (8 * Real.pi / 5) -
-      tacDist (2 / 5) 1 (1 / 2) (-1) (8 * Real.pi / 5) := by rw [hdiff_AB]; linarith
+      tacDist (2 / 5) 1 (1 / 2) (-1) (8 * Real.pi / 5) := by linarith
   have hdiff_hi : exitDist (evaderAxisInit (2 / 5)) 1 (8 * Real.pi / 5) -
-      tacDist (2 / 5) 1 (1 / 2) (-1) (8 * Real.pi / 5) < 93 / 200 := by rw [hdiff_AB]; linarith
+      tacDist (2 / 5) 1 (1 / 2) (-1) (8 * Real.pi / 5) < 93 / 200 := by linarith
   have hd_sq_lo := pow_lt_pow_left₀ hdiff_lo (by norm_num) two_ne_zero
   have hd_sq_hi := pow_lt_pow_left₀ hdiff_hi (by linarith) two_ne_zero
   obtain ⟨hc_lo, hc_hi⟩ := sqrt_Ioo

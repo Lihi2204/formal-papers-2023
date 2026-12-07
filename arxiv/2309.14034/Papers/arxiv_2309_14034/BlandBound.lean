@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yann Disser, Nils Mosis, "A unified worst
-   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v1),
+   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v2),
    https://arxiv.org/abs/2309.14034. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2309_14034.BlandOddPhases
 /-!
 # Bland Odd Canonical Phases, Exponential Bound, and Observations 15–16
 
-This module completes Section 3 of Disser and Mosis (`arXiv:2309.14034v1`):
+This module completes Section 3 of Disser and Mosis (`arXiv:2309.14034v2`):
 * **Lemma 13** (`bland_applies_odd_can_phases`): Bland's
   pivot rule executes all 7 odd canonical phases from `canonicalPolicy n hn x` to `x + 1`.
 * **Theorem 14** (`bland_exp_on_B`): from `π₀`, Bland's pivot rule visits

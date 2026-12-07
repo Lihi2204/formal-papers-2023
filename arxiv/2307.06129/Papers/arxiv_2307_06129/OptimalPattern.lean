@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Yumeng Zhang, Bruno Clerckx,
    "Channel Estimation for Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Group-Connected Architectures", arXiv:2307.06129 (v1), https://arxiv.org/abs/2307.06129v1.
+   Group-Connected Architectures", arXiv:2307.06129 (v3), https://arxiv.org/abs/2307.06129v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import PaperLib.LinearAlgebra.Matrix.CirculantDFT
 
 Formalization of Theorem 1 (`V5.tex:298-338`, equation `(13)`), its DFT and Hadamard matrix
 instantiations, the inverse-free pseudoinverse simplification, Section III-C (`V5.tex:340-344`,
-pilot overhead and MSE scaling), and joint intended-domain non-vacuity for `arXiv:2307.06129v1`
+pilot overhead and MSE scaling), and joint intended-domain non-vacuity for `arXiv:2307.06129v3`
 under standard Lean axioms (`sorry`-free).
 
 ## Main declarations

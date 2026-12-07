@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, Anatoly Zavyalov,
-   "Transduction of Automatic Sequences and Applications", arXiv:2303.15203 (v1),
-   https://arxiv.org/abs/2303.15203v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Transduction of Automatic Sequences and Applications", arXiv:2303.15203 (v2),
+   https://arxiv.org/abs/2303.15203v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import TauCeti.Data.Nat.Digits
 # Factorial as a Sum of Three Squares via Transduction
 
 Formalization of Section 5.1 of Jeffrey Shallit and Anatoly Zavyalov, *Transduction of Automatic
-Sequences and Applications* (`arXiv:2303.15203v1`), under standard Lean axioms:
+Sequences and Applications* (`arXiv:2303.15203v2`), under standard Lean axioms:
 
 1. **Three-square characterization (`S₃` and `threesq`)**: `S3 := {n | n.IsSumThreeSquares}`,
    Gauss–Legendre exceptional characterization `nat_notMem_S3_iff`, `nu2` and odd-part residue

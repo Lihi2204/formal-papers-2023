@@ -1,5 +1,7 @@
 # On Collatz Conjecture for Binary Polynomials (`arXiv:2308.01181`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Luis H. Gallardo and Olivier Rahavandrainy's preprint *On Collatz Conjecture for binary polynomials* (`arXiv:2308.01181`), built over `(ZMod 2)[X]` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
 
 ## Formalization Notes

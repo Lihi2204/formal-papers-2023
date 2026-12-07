@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2311.03819`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Pasquale Cascarano, Alessandro Benfenati, Ulugbek S. Kamilov, and
 Xiaojian Xu, *"Constrained Regularization by Denoising with Automatic Parameter Selection"*
 (`arXiv:2311.03819`).
@@ -187,7 +189,7 @@ assumptions and the corresponding repaired Lean formulation.
 
 * **Title**: Constrained Regularization by Denoising with Automatic Parameter Selection
 * **Authors / Creators**: Pasquale Cascarano, Alessandro Benfenati, Ulugbek S. Kamilov, and Xiaojian Xu
-* **Source**: [`arXiv:2311.03819`](https://arxiv.org/abs/2311.03819) (2023-11-07; `SOURCE_LICENSE.txt` records `CC BY 4.0`; `arxiv_metadata.json` is absent in the staged source, and no explicit `vN` version tag appears in the compiled LaTeX files)
+* **Source**: [`arXiv:2311.03819v2`](https://arxiv.org/abs/2311.03819) (2023-11-07; `SOURCE_LICENSE.txt` records `CC BY 4.0`; `arxiv_metadata.json` is absent in the staged source, and no explicit `vN` version tag appears in the compiled LaTeX files)
 * **Retained Copyright Notice**: Copyright © 2023 Pasquale Cascarano, Alessandro Benfenati, Ulugbek S. Kamilov, and Xiaojian Xu, retained under CC BY 4.0
 * **Source License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 * **Disclaimer of Warranties**: The original work is provided as-is without warranties of any kind (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).

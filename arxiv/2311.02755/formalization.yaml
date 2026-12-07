@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv_2311_02755"
-  description: "Lean 4 formalization of Nourredine Houari and Faouzi Haddouchi, *\"Solvability of a sixth-order boundary value problem with multi-point and multi-term integral boundary conditions\"* (`arXiv:2311.02755v1`), covering all definitions, lemmas, main existence/uniqueness theorems, and illustrative examples from `main.tex` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms."
+  description: "Lean 4 formalization of Nourredine Houari and Faouzi Haddouchi, *\"Solvability of a sixth-order boundary value problem with multi-point and multi-term integral boundary conditions\"* (`arXiv:2311.02755v2`), covering all definitions, lemmas, main existence/uniqueness theorems, and illustrative examples from `main.tex` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2311.02755"
     source_category: "arxiv"
     arxiv: "2311.02755"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
 
 classification:

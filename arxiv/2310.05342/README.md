@@ -1,5 +1,7 @@
 # Uniform Accuracy of IMEX-BDF Schemes for Linear Hyperbolic Relaxation Systems (`arXiv:2310.05342v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Uniform accuracy of implicit-explicit backward differentiation formulas (IMEX-BDF) for linear hyperbolic relaxation systems* by Zhiting Ma, Juntao Huang, and Wen-An Yong (`arXiv:2310.05342v1`, published in *Mathematics of Computation*, DOI `10.1090/mcom/4111`), verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s.
 
 ## Formalization Notes

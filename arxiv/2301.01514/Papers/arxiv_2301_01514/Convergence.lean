@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Zheng, Emilie Chouzenoux, Laurent
    Duval, "PENDANTSS: PEnalized Norm-ratios Disentangling Additive Noise, Trend and Sparse
-   Spikes", arXiv:2301.01514 (v1), https://arxiv.org/abs/2301.01514v1, DOI:
+   Spikes", arXiv:2301.01514 (v2), https://arxiv.org/abs/2301.01514v2, DOI:
    https://doi.org/10.1109/LSP.2023.3251891. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ Formalization of Theorem 1 (global convergence of TR-BC-VMFB to a critical point
 nonsmooth Kurdyka–Łojasiewicz property), a sharpness counterexample for unbounded trajectories,
 and the Section IV-B specialization to box and unit-simplex constraints with closed-form updates
 from Paul Zheng, Emilie Chouzenoux, and Laurent Duval, *PENDANTSS: PEnalized Norm-ratios
-Disentangling Additive Noise, Trend and Sparse Spikes* (`arXiv:2301.01514v1`).
+Disentangling Additive Noise, Trend and Sparse Spikes* (`arXiv:2301.01514v2`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Disentangling Additive Noise, Trend and Sparse Spikes* (`arXiv:2301.01514v1`).
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2301.01514v1`) and
+Anchored to `main.tex` (`arXiv:2301.01514v2`) and
 `supplementary_final.tex`:
 
 * `main.tex`, Section III-B & Section III-C (`main.tex:297–361`), Algorithm 1, Eqs. (14), (17),

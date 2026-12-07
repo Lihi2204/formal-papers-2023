@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -25,10 +25,10 @@ import Papers.arxiv_2303_06265.BodyApprox
 import Papers.arxiv_2303_06265.InnerParallel
 
 /-!
-# Alexandrov's Theorem via $C^{1,1}$ Approximation (`arXiv:2303.06265v1`)
+# Alexandrov's Theorem via $C^{1,1}$ Approximation (`arXiv:2303.06265v2`)
 
 This module formalizes Section 4 of Daniel Azagra, Anthony Cappello, and Piotr Hajłasz,
-*A geometric approach to second-order differentiability of convex functions* (`arXiv:2303.06265v1`),
+*A geometric approach to second-order differentiability of convex functions* (`arXiv:2303.06265v2`),
 proving Alexandrov's second-order differentiability theorem for convex functions on $\mathbb{R}^n$
 by combining local $C^{1,1}$ upper approximation (Corollary `\label{T14}`), Rademacher's theorem,
 Lebesgue density points, and quadratic touching regularity (Lemma `\label{T19}`).
@@ -53,7 +53,7 @@ statement omits the unused convexity hypothesis on `g`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`):
+Corresponds to `main.tex` (`arXiv:2303.06265v2`):
 - Lemma `\label{T11}` and equation `\eqref{eq16}` (Section 4, lines 613–655):
   `Papers.arxiv_2303_06265.ae_hasSecondOrderTaylorAt_of_le_isC11On`, with classical Hessian
   matrix `Papers.arxiv_2303_06265.hessianMatrix` and Peano Taylor expansion

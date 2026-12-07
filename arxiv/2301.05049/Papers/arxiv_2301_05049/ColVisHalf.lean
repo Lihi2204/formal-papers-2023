@@ -602,7 +602,9 @@ theorem colVisHalf_time (T : Terrain n) (rs : RayShooter n) (pList : List (Fin n
     (T.colVisHalf rs pList).time =
       (mkMembershipArray n pList).time +
         (T.colVisHalfPrefix rs (mkMembershipArray n pList).ret n le_rfl).time := by
-  simp [colVisHalf]
+  change (mkMembershipArray n pList >>= fun inP ↦
+    T.colVisHalfPrefix rs inP n le_rfl >>= fun st ↦ pure (st.V, st.evs)).time = _
+  simp [TimeM.time_bind]
 
 theorem colVisHalf_ret (T : Terrain n) (rs : RayShooter n) (pList : List (Fin n)) :
     (T.colVisHalf rs pList).ret =

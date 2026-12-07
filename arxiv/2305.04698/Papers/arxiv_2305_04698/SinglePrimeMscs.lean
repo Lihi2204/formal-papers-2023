@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abhishek Roy, Sudhan Majhi, "Direct
    Constructions of Multiple Shift Complementary Sets of Flexible Lengths", arXiv:2305.04698
-   (v1), https://arxiv.org/abs/2305.04698. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2305.04698. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Mathlib.GroupTheory.Perm.Basic
 # Single-Prime Multiple Shift Complementary Sets and Type-II Z-Complementary Sets
 
 Formalization of the single-prime construction from Section III (`Construction`) of
-`arXiv:2305.04698v1` ("Direct Constructions of Multiple Shift Complementary Sets of Flexible
+`arXiv:2305.04698v2` ("Direct Constructions of Multiple Shift Complementary Sets of Flexible
 Lengths" by Abhishek Roy and Sudhan Majhi):
 
 1. **Tail-coordinate embedding and phase functions**: defines the tail-coordinate embedding
@@ -70,9 +70,10 @@ Lengths" by Abhishek Roy and Sudhan Majhi):
 ## Source correspondence
 
 Corresponds to `Abhishek_MSCS_v7.tex` (Section III):
-* `\label{thm_main}`: `Papers.arxiv_2305_04698.thm_main`.
-* `\label{cor_1}`: `Papers.arxiv_2305_04698.cor_1`.
-* Remark 1 (Type-II ZCS property): `Papers.arxiv_2305_04698.remark_typeII_zcs`.
+* Theorem 1 (`Abhishek_MSCS_v7.tex:336-347`): `Papers.arxiv_2305_04698.thm_main`.
+* Corollary 1 (`Abhishek_MSCS_v7.tex:420-426`): `Papers.arxiv_2305_04698.cor_1`.
+* Remark 1 (Type-II ZCS property; `Abhishek_MSCS_v7.tex:442-444`):
+  `Papers.arxiv_2305_04698.remark_typeII_zcs`.
 
 ## Formalization Notes
 

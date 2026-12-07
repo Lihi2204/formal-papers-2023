@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Masha Naslidnyk, Motonobu Kanagawa, Toni
    Karvonen, Maren Mahsereci, "Comparing Scale Parameter Estimators for Gaussian Process
    Interpolation with the Brownian Motion Prior: Leave-One-Out Cross Validation and Maximum
-   Likelihood", arXiv:2307.07466 (v1), https://arxiv.org/abs/2307.07466, DOI:
+   Likelihood", arXiv:2307.07466 (v3), https://arxiv.org/abs/2307.07466, DOI:
    https://doi.org/10.1137/23M1586884. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.ContinuousMap.Compact
 
 This module formalizes Section 4.1, the deterministic half of
 Section 4.3, Section 7.2,
-and the deterministic half of Section 7.4 of `arXiv:2307.07466v1`:
+and the deterministic half of Section 7.4 of `arXiv:2307.07466v3`:
 
 1. **Asymptotic rates in $C^{l, \alpha}([0, T])$ under $\|\mathcal{P}_N\| = \mathcal{O}(N^{-1})$**:
    all bounds in `\label{res:holder-spaces}`, and
@@ -64,7 +64,7 @@ and the deterministic half of Section 7.4 of `arXiv:2307.07466v1`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.07466v1`):
+* `main.tex` (`arXiv:2307.07466v3`):
   * `\label{res:holder-spaces}` (`main.tex:581-594`), `\label{res:holder-spaces-ml}`
     (`main.tex:603-614`), Remark (`main.tex:640-649`), `\label{res:holder-spaces-icv}`
     (`main.tex:797-807`), Section 7.2.1–7.2.4 (`main.tex:1158-1252`), and Section 7.4

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lidija Stanovnik, Miha Moškon, Miha Mraz,
-   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v1),
+   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v2),
    https://arxiv.org/abs/2307.12593, DOI: https://doi.org/10.1007/s10623-023-01344-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Proposition 1 (`\label{proposition:fimmel}`, lines 239–243, citing Fimmel
 et al.) and Theorem 5 (Section 5, lines 813–844) of Stanovnik, Moškon, and Mraz
-(`arXiv:2307.12593v1`), giving:
+(`arXiv:2307.12593v2`), giving:
 - the exact characterization of maximal three-letter non-overlapping codes for $q \ge 2$, and
 - the exact closed-form count of distinct maximal four-letter $q$-ary non-overlapping codes for
   $q \ge 3$.

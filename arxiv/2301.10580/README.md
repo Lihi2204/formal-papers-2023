@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2301.10580`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory from Stefano Benati, Justo Puerto, Antonio M.
 Rodríguez-Chía, and Francisco Temprano, *"A Mathematical Programming approach to Overlapping
 community detection by cluster's Shapley value"* (`arXiv:2301.10580v1`, compiled source

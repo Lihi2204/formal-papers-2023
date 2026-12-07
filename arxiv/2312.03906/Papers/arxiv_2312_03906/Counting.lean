@@ -20,10 +20,12 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Deterministic Counting Algorithm (`ApproxZ`)
 
-Formalizes Algorithm 2 (`ApproxZ`) and Theorem `\label{counting algorithm}`
+Formalizes Algorithm 2 (`ApproxZ`) and Theorem 17 (`sections/algorithms.tex:109–114`)
 from Section 5 of Gamarnik--Smedira (`arXiv:2312.03906v1`) under standard Lean axioms, together
 with the arbitrary-precision counting guarantee `approxZ_eps`, the $1 \pm 1/m$ specialization
-`approxZ_one_div_m`, and the integer-$\alpha N$ variant `approxZ_eps_of_int`.
+`approxZ_one_div_m` (both valid for every $N \ge 2$ without any threshold $N_0$), the
+integer-$\alpha N$ variant `approxZ_eps_of_int`, and the degenerate $N = 1$ exactness lemma
+`approxZ_one_exact`.
 
 ## Main declarations
 
@@ -33,19 +35,19 @@ with the arbitrary-precision counting guarantee `approxZ_eps`, the $1 \pm 1/m$ s
   `|V| * ((Δ + 2) * (N + 1) ^ (Δ + 1)) ^ (k + 1) + 1`.
 - `approxZ_ratio_bounds_of_err`: telescoping multiplicative approximation guarantee whenever the
   marginal error satisfies `c ^ k ≤ δ / (⌊(1 - α) N⌋ + 1)`.
-- `approxZ_eps`, `approxZ_one_div_m`, `approxZ_eps_of_int`: quasi-polynomial-time deterministic
-  counting theorems for arbitrary `ε > 0`, `ε = 1 / m`, and integer `α N`.
+- `approxZ_eps`, `approxZ_one_div_m`, `approxZ_eps_of_int`, `approxZ_one_exact`:
+  quasi-polynomial-time deterministic counting theorems for arbitrary `ε > 0` and `ε = 1 / m`
+  (all `N ≥ 2`), integer `α N`, and exactness at `N = 1`.
 
 ## Source correspondence
 
-- `sections/algorithms.tex`: Algorithm 2 (`\label{algo:count}`,
-  lines 82–103) and Theorem `\label{counting algorithm}` (lines 109–127).
+- `sections/algorithms.tex`: Algorithm 2 (`ApproxZ`, lines 82–103) and Theorem 17 (lines 109–127).
 
 ## Formalization Notes
 
-- Theorem `\label{counting algorithm}` (`sections/algorithms.tex:112, 125`) omits the leading
+- Theorem 17 (`sections/algorithms.tex:112, 125`) omits the leading
   `1 +` in its upper bound (`O(1 / m)` instead of `1 + O(1 / m)`); `approxZ_one_div_m` proves the
-  repaired `1 + 1 / m` upper bound.
+  repaired `1 + 1 / m` upper bound for every `N ≥ 2` (and `approxZ_one_exact` covers `N = 1`).
 -/
 
 public section
@@ -215,15 +217,15 @@ private lemma one_add_pow_le_one_add_two_mul {m : ℕ} {δ : ℝ} (hδ0 : 0 ≤ 
     linarith
   exact le_trans hpow (le_trans (hexp ▸ hexp_inv) hinv_le)
 
-/-- Telescoping error bound for `approxZ`: whenever the marginal approximation error is at most
-`δ / (⌊(1 - α) N⌋ + 1)` with `0 ≤ δ ≤ 1` and `m * δ ≤ 1 / 2`, `approxZ / Z` lies in
-`[1 - m * δ, 1 + 2 * m * δ]`. -/
-theorem approxZ_ratio_bounds_of_err {V : Type*} [Fintype V] [DecidableEq V]
+private lemma approxZ_ratio_bounds_of_prob_err {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1 / 2)
-    (N Δ : ℕ) (hΔ : ∀ w, G.degree w ≤ Δ) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1)
+    (N : ℕ) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1)
     (hmδ : (Fintype.card V : ℝ) * δ ≤ 1 / 2)
-    (hk : (corrDecayRatioFactor Δ (allowedUpper α N + 1) (alphaFloor α N + 1)) ^ k ≤
-      δ / ((allowedUpper α N : ℝ) + 1)) :
+    (hprob : ∀ (β : V → Option ℕ) (v : V),
+      IsFeasibleAssign G Finset.univ (allowedUpper α N) N β → β v = none →
+      |approxProb G Finset.univ k v α 0 N β -
+          marginalProb G Finset.univ (allowedUpper α N) N β v 0| ≤
+        δ / ((allowedUpper α N : ℝ) + 1)) :
     let Z : ℝ := partitionFn G Finset.univ (allowedUpper α N) N (fun _ ↦ none)
     0 < Z ∧
       1 - (Fintype.card V : ℝ) * δ ≤ approxZ G k α N / Z ∧
@@ -283,17 +285,14 @@ theorem approxZ_ratio_bounds_of_err {V : Type*} [Fintype V] [DecidableEq V]
       omega
   have hbound : ∀ i : Fin vs.length, 1 - δ ≤ x i / y i ∧ x i / y i ≤ 1 + δ := by
     intro i
-    have herr := approxProb_error_bound G Finset.univ k vs[i.1] hα0 hα1 0 N Δ (hβi i) hΔ
-      (Finset.mem_univ _) (hnone i)
-    have hMpos : (0 : ℝ) < (M : ℝ) + 1 := by positivity
+    have herr := hprob (prefixZeroAssign (fun _ ↦ none) (vs.take i.1)) vs[i.1] (hβi i) (hnone i)
     have herr_y : |y i - x i| ≤ δ * y i := by
       calc
-        |y i - x i| ≤ (corrDecayRatioFactor Δ (M + 1) (alphaFloor α N + 1)) ^ k := herr
-        _ ≤ δ / ((M : ℝ) + 1) := hk
+        |y i - x i| ≤ δ / ((M : ℝ) + 1) := herr
         _ = δ * (1 / ((M : ℝ) + 1)) := by ring
         _ ≤ δ * y i := mul_le_mul_of_nonneg_left (hy_lb i) hδ0
     have hdiv : |x i / y i - 1| ≤ δ := by
-      have hyne : (y i) ≠ 0 := (hypos i).ne'
+      have hyne : y i ≠ 0 := (hypos i).ne'
       have hrew : x i / y i - 1 = -(y i - x i) / y i := by field_simp; ring
       rw [hrew, abs_div, abs_neg, abs_of_pos (hypos i)]
       exact (div_le_iff₀ (hypos i)).mpr herr_y
@@ -312,10 +311,30 @@ theorem approxZ_ratio_bounds_of_err {V : Type*} [Fintype V] [DecidableEq V]
     exact one_add_pow_le_one_add_two_mul hδ0 hmδ
   exact ⟨hZpos, le_trans hlow hratio.1, le_trans hratio.2 hhigh⟩
 
+/-- Telescoping error bound for `approxZ`: whenever the marginal approximation error is at most
+`δ / (⌊(1 - α) N⌋ + 1)` with `0 ≤ δ ≤ 1` and `m * δ ≤ 1 / 2`, `approxZ / Z` lies in
+`[1 - m * δ, 1 + 2 * m * δ]`. -/
+theorem approxZ_ratio_bounds_of_err {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1 / 2)
+    (N Δ : ℕ) (hΔ : ∀ w, G.degree w ≤ Δ) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1)
+    (hmδ : (Fintype.card V : ℝ) * δ ≤ 1 / 2)
+    (hk : (corrDecayRatioFactor Δ (allowedUpper α N + 1) (alphaFloor α N + 1)) ^ k ≤
+      δ / ((allowedUpper α N : ℝ) + 1)) :
+    let Z : ℝ := partitionFn G Finset.univ (allowedUpper α N) N (fun _ ↦ none)
+    0 < Z ∧
+      1 - (Fintype.card V : ℝ) * δ ≤ approxZ G k α N / Z ∧
+      approxZ G k α N / Z ≤ 1 + 2 * ((Fintype.card V : ℝ) * δ) := by
+  refine approxZ_ratio_bounds_of_prob_err G k hα0 hα1 N hδ0 hδ1 hmδ fun β v hβ hv ↦ ?_
+  exact le_trans
+    (approxProb_error_bound G Finset.univ k v hα0 hα1 0 N Δ hβ hΔ (Finset.mem_univ v) hv) hk
+
 private lemma approxZ_eps_of_contraction {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1 / 2)
     {N Δ : ℕ} (hN2 : 2 ≤ N) (hΔ : ∀ w, G.degree w ≤ Δ) {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1)
-    (hc_bound : corrDecayRatioFactor Δ (allowedUpper α N + 1) (alphaFloor α N + 1) ≤ c)
+    (hprob_bound : ∀ (k : ℕ) (β : V → Option ℕ) (v : V),
+      IsFeasibleAssign G Finset.univ (allowedUpper α N) N β → β v = none →
+      |approxProb G Finset.univ k v α 0 N β -
+          marginalProb G Finset.univ (allowedUpper α N) N β v 0| ≤ c ^ k)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ k : ℕ,
       (k : ℝ) ≤ (if c = 0 then 1 / Real.log 4
@@ -449,12 +468,13 @@ private lemma approxZ_eps_of_contraction {V : Type*} [Fintype V] [DecidableEq V]
           div_le_div_of_nonneg_left hδpos.le (by positivity) hM_le
         linarith
   obtain ⟨k, hk_log, hk_pow⟩ := hk_choice
-  have hc_pow : (corrDecayRatioFactor Δ (allowedUpper α N + 1) (alphaFloor α N + 1)) ^ k ≤
-      δ / ((allowedUpper α N : ℝ) + 1) := by
-    have hnn := corrDecayRatioFactor_nonneg Δ
-      (Nat.add_le_add_right (alphaFloor_le_allowedUpper hα1 N) 1) (Nat.succ_pos _)
-    exact le_trans (pow_le_pow_left₀ hnn hc_bound k) hk_pow
-  have hratio := approxZ_ratio_bounds_of_err G k hα0 hα1 N Δ hΔ hδpos.le hδ1 hmδ_half hc_pow
+  have hprob_err : ∀ (β : V → Option ℕ) (v : V),
+      IsFeasibleAssign G Finset.univ (allowedUpper α N) N β → β v = none →
+      |approxProb G Finset.univ k v α 0 N β -
+          marginalProb G Finset.univ (allowedUpper α N) N β v 0| ≤
+        δ / ((allowedUpper α N : ℝ) + 1) :=
+    fun β v hβ hv ↦ le_trans (hprob_bound k β v hβ hv) hk_pow
+  have hratio := approxZ_ratio_bounds_of_prob_err G k hα0 hα1 N hδpos.le hδ1 hmδ_half hprob_err
   refine ⟨k, hk_log, hratio.1, ?_, ?_, ?_⟩
   · linarith [hratio.2.1]
   · linarith [hratio.2.2]
@@ -618,15 +638,15 @@ private lemma approxZ_eps_of_contraction {V : Type*} [Fintype V] [DecidableEq V]
     exact le_trans hrhs_final hexp_mon
 
 /-- Arbitrary-precision deterministic counting theorem via Algorithm 2 (`ApproxZ`): for any
-degree bound `Δ` and `α ∈ (alphaThreshold Δ, 1 / 2]`, there exist `N₀ ≥ 2` and `K > 0` such
-that for every finite graph `G` of maximum degree `≤ Δ`, every `N ≥ N₀`, and every `ε > 0`,
+degree bound `Δ` and `α ∈ (alphaThreshold Δ, 1 / 2]`, there exists `K > 0` such
+that for every finite graph `G` of maximum degree `≤ Δ`, every `N ≥ 2`, and every `ε > 0`,
 some depth `k ≤ K * log(max(|V|, 2) * N / min(ε, 1))` produces a `(1 ± ε)`-approximation to
 `Z(G, α, N)` in `N ^ (K * (Δ + 1) * log(max(|V|, 2) * N / min(ε, 1)))` work. -/
 theorem approxZ_eps (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α) (hα1 : α ≤ 1 / 2) :
-    ∃ N₀ : ℕ, 2 ≤ N₀ ∧ ∃ K : ℝ, 0 < K ∧
+    ∃ K : ℝ, 0 < K ∧
       ∀ {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
         (∀ w, G.degree w ≤ Δ) →
-        ∀ (N : ℕ), N₀ ≤ N → ∀ {ε : ℝ}, 0 < ε →
+        ∀ (N : ℕ), 2 ≤ N → ∀ {ε : ℝ}, 0 < ε →
           ∃ k : ℕ,
             (k : ℝ) ≤ K * Real.log (max (Fintype.card V : ℝ) 2 * (N : ℝ) / min ε 1) ∧
             let Z : ℝ := partitionFn G Finset.univ (allowedUpper α N) N (fun _ ↦ none)
@@ -642,7 +662,7 @@ theorem approxZ_eps (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α) (hα1 :
       rw [alphaThreshold_zero] at hα
       exact hα.le
     · exact (lt_trans (alphaThreshold_pos (Nat.pos_of_ne_zero hΔ)) hα).le
-  obtain ⟨N₀', _, c, hc0, hc1, hc_bound⟩ := exists_N0_corrDecayRatioFactor_lt hα hα1
+  obtain ⟨c, hc0, hc1, hc_bound⟩ := approxProb_error_bound_uniform Δ hα hα1
   let K₀ : ℝ := if c = 0 then 1 / Real.log 4 else 2 / (-Real.log c) + 2 / Real.log 4
   let K : ℝ := 3 + 2 / Real.log 2 + 3 * K₀
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -657,12 +677,11 @@ theorem approxZ_eps (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α) (hα1 :
   have hK_pos : 0 < K := by dsimp only [K]; positivity
   have h32_nn : 0 ≤ 3 + 2 / Real.log 2 := by positivity
   have hK₀_le_K : K₀ ≤ K := by dsimp only [K]; linarith [h32_nn, hK₀_pos]
-  refine ⟨max N₀' 2, le_max_right _ _, K, hK_pos, ?_⟩
-  intro V _ _ G _ hΔ N hN ε hε
-  have hN₀' : N₀' ≤ N := le_trans (le_max_left _ _) hN
-  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  refine ⟨K, hK_pos, ?_⟩
+  intro V _ _ G _ hΔ N hN2 ε hε
   obtain ⟨k, hk_log, hZ, hlow, hhigh, hwork⟩ :=
-    approxZ_eps_of_contraction G hα0 hα1 hN2 hΔ hc0 hc1 (hc_bound N hN₀' Δ le_rfl) hε
+    approxZ_eps_of_contraction G hα0 hα1 hN2 hΔ hc0 hc1
+      (fun k' β v hβ hvn ↦ hc_bound G Finset.univ k' v 0 N hN2 hβ hΔ (Finset.mem_univ v) hvn) hε
   have hXpos : 0 < Real.log (max (Fintype.card V : ℝ) 2 * (N : ℝ) / min ε 1) := by
     have hε₀pos : 0 < min ε 1 := lt_min hε one_pos
     have hε₀1 : min ε 1 ≤ 1 := min_le_right ε 1
@@ -676,16 +695,16 @@ theorem approxZ_eps (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α) (hα1 :
     le_trans hk_log (mul_le_mul_of_nonneg_right hK₀_le_K hXpos.le)
   exact ⟨k, hk_log', hZ, hlow, hhigh, hwork⟩
 
-/-- **Theorem (Counting Algorithm)** (`\label{counting algorithm}`,
-`sections/algorithms.tex:109–127`, repaired upper bound `1 + 1 / m`): for any graph `G` with
-`m ≥ 1` vertices and maximum degree `≤ Δ`, any `α ∈ (alphaThreshold Δ, 1 / 2]`, and `N ≥ N₀`,
+/-- **Theorem 17 (Counting Algorithm)** (`sections/algorithms.tex:109–127`,
+repaired upper bound `1 + 1 / m`): for any graph `G` with
+`m ≥ 1` vertices and maximum degree `≤ Δ`, any `α ∈ (alphaThreshold Δ, 1 / 2]`, and any `N ≥ 2`,
 Algorithm 2 (`ApproxZ`) with depth `k ≤ K * log(m * N)` outputs an estimate satisfying
 `1 - 1 / m ≤ approxZ / Z ≤ 1 + 1 / m` in `N ^ (K * (Δ + 1) * log(m * N))` work. -/
 theorem approxZ_one_div_m (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α) (hα1 : α ≤ 1 / 2) :
-    ∃ N₀ : ℕ, 2 ≤ N₀ ∧ ∃ K : ℝ, 0 < K ∧
+    ∃ K : ℝ, 0 < K ∧
       ∀ {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
         (∀ w, G.degree w ≤ Δ) → 1 ≤ Fintype.card V →
-        ∀ (N : ℕ), N₀ ≤ N →
+        ∀ (N : ℕ), 2 ≤ N →
           ∃ k : ℕ,
             (k : ℝ) ≤ K * Real.log ((Fintype.card V : ℝ) * (N : ℝ)) ∧
             let Z : ℝ := partitionFn G Finset.univ (allowedUpper α N) N (fun _ ↦ none)
@@ -694,18 +713,17 @@ theorem approxZ_one_div_m (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α) (
             approxZ G k α N / Z ≤ 1 + 1 / (Fintype.card V : ℝ) ∧
             (approxZWork G k α N : ℝ) ≤
               (N : ℝ) ^ (K * ((Δ : ℝ) + 1) * Real.log ((Fintype.card V : ℝ) * (N : ℝ))) := by
-  obtain ⟨N₀, hN₀, K, hK, heps⟩ := approxZ_eps Δ hα hα1
-  refine ⟨N₀, hN₀, 2 * K, by linarith, ?_⟩
-  intro V _ _ G _ hΔ hm1 N hN
+  obtain ⟨K, hK, heps⟩ := approxZ_eps Δ hα hα1
+  refine ⟨2 * K, by linarith, ?_⟩
+  intro V _ _ G _ hΔ hm1 N hN2
   let m : ℕ := Fintype.card V
   have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm1
   have hm1R : (1 : ℝ) ≤ m := by exact_mod_cast hm1
-  have hN2 : 2 ≤ N := le_trans hN₀ hN
   have hN2R : (2 : ℝ) ≤ N := by exact_mod_cast hN2
   have hNpos : (0 : ℝ) < N := by linarith
   have hε : 0 < (1 : ℝ) / (m : ℝ) := by positivity
   have hε1 : (1 : ℝ) / (m : ℝ) ≤ 1 := div_le_one_of_le₀ hm1R hm_pos.le
-  obtain ⟨k, hk_log, hZ, hlow, hhigh, hwork⟩ := heps G hΔ N hN hε
+  obtain ⟨k, hk_log, hZ, hlow, hhigh, hwork⟩ := heps G hΔ N hN2 hε
   have hmin : min ((1 : ℝ) / (m : ℝ)) 1 = 1 / (m : ℝ) := min_eq_left hε1
   have hm2 : max (m : ℝ) 2 ≤ 2 * (m : ℝ) := max_le (by linarith) (by linarith)
   have harg_le : max (m : ℝ) 2 * (N : ℝ) / min ((1 : ℝ) / (m : ℝ)) 1 ≤
@@ -739,7 +757,7 @@ theorem approxZ_one_div_m (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α) (
       _ = 2 * K * ((Δ : ℝ) + 1) * Real.log ((m : ℝ) * (N : ℝ)) := by ring
 
 /-- When `α N` is an exact integer (`α * N = alphaFloor α N`), Algorithm 2 (`ApproxZ`) achieves
-a `(1 ± ε)`-approximation for *every* `N ≥ 2` without needing a threshold `N₀`. -/
+a `(1 ± ε)`-approximation for *every* `N ≥ 2` (special case of `approxZ_eps`). -/
 theorem approxZ_eps_of_int (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α) (hα1 : α ≤ 1 / 2) :
     ∃ K : ℝ, 0 < K ∧
       ∀ {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
@@ -754,46 +772,62 @@ theorem approxZ_eps_of_int (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α) 
             (approxZWork G k α N : ℝ) ≤
               (N : ℝ) ^ (K * ((Δ : ℝ) + 1) *
                 Real.log (max (Fintype.card V : ℝ) 2 * (N : ℝ) / min ε 1)) := by
-  have hα0 : 0 < α := by
-    by_cases hΔ : Δ = 0
-    · subst hΔ; rwa [alphaThreshold_zero] at hα
-    · exact lt_trans (alphaThreshold_pos (Nat.pos_of_ne_zero hΔ)) hα
-  let c : ℝ := corrDecayFactor Δ α
-  have hc0 : 0 ≤ c := by
-    dsimp only [c]
-    simpa [corrDecayFactor_zero] using corrDecayFactor_mono_degree (Nat.zero_le Δ) hα0 hα1
-  have hc1 : c < 1 := corrDecayFactor_lt_one_of_gt hα hα1
-  let K₀ : ℝ := if c = 0 then 1 / Real.log 4 else 2 / (-Real.log c) + 2 / Real.log 4
-  let K : ℝ := 3 + 2 / Real.log 2 + 3 * K₀
-  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hlog4_pos : 0 < Real.log 4 := Real.log_pos (by norm_num)
-  have hK₀_pos : 0 < K₀ := by
-    dsimp only [K₀]
-    split_ifs with hc
-    · positivity
-    · have hcpos : 0 < c := lt_of_le_of_ne hc0 (Ne.symm hc)
-      have hneg : 0 < -Real.log c := neg_pos.mpr (Real.log_neg hcpos hc1)
-      positivity
-  have hK_pos : 0 < K := by dsimp only [K]; positivity
-  have h32_nn : 0 ≤ 3 + 2 / Real.log 2 := by positivity
-  have hK₀_le_K : K₀ ≤ K := by dsimp only [K]; linarith [h32_nn, hK₀_pos]
-  refine ⟨K, hK_pos, ?_⟩
-  intro V _ _ G _ hΔ N hN2 hint ε hε
-  have hc_bound := corrDecayRatioFactor_le_corrDecayFactor_of_int Δ hα0 hα1 (by omega) hint
-  obtain ⟨k, hk_log, hZ, hlow, hhigh, hwork⟩ :=
-    approxZ_eps_of_contraction G hα0.le hα1 hN2 hΔ hc0 hc1 hc_bound hε
-  have hXpos : 0 < Real.log (max (Fintype.card V : ℝ) 2 * (N : ℝ) / min ε 1) := by
-    have hε₀pos : 0 < min ε 1 := lt_min hε one_pos
-    have hε₀1 : min ε 1 ≤ 1 := min_le_right ε 1
-    have hN2R : (2 : ℝ) ≤ N := by exact_mod_cast hN2
-    have hm2 : (2 : ℝ) ≤ max (Fintype.card V : ℝ) 2 := le_max_right _ _
-    have h4 : (4 : ℝ) ≤ max (Fintype.card V : ℝ) 2 * (N : ℝ) / min ε 1 := by
-      rw [le_div_iff₀ hε₀pos]
-      nlinarith
-    exact Real.log_pos (by linarith)
-  have hk_log' : (k : ℝ) ≤ K * Real.log (max (Fintype.card V : ℝ) 2 * (N : ℝ) / min ε 1) :=
-    le_trans hk_log (mul_le_mul_of_nonneg_right hK₀_le_K hXpos.le)
-  exact ⟨k, hk_log', hZ, hlow, hhigh, hwork⟩
+  obtain ⟨K, hK, heps⟩ := approxZ_eps Δ hα hα1
+  exact ⟨K, hK, fun G _ hΔ N hN2 _ ε hε ↦ heps G hΔ N hN2 hε⟩
+
+/-- Degenerate `N = 1` case for `0 < α ≤ 1 / 2`: `⌊(1 - α) · 1⌋ = 0`, so `Z(G, α, 1) = 1`
+and `approxZ G 0 α 1 = 1` exactly in `|V| + 1` operations. -/
+theorem approxZ_one_exact {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] {α : ℝ} (hα0 : 0 < α) (_hα1 : α ≤ 1 / 2) :
+    partitionFn G Finset.univ (allowedUpper α 1) 1 (fun _ ↦ none) = 1 ∧
+      approxZ G 0 α 1 = 1 ∧
+      approxZWork G 0 α 1 = Fintype.card V + 1 := by
+  have hM0 : allowedUpper α 1 = 0 := by
+    rw [allowedUpper_def, Nat.cast_one, mul_one]
+    exact Nat.floor_eq_zero.mpr (by linarith)
+  have hZ : partitionFn G Finset.univ (allowedUpper α 1) 1 (fun _ ↦ none) = 1 := by
+    rw [hM0, partitionFn_def, Finset.card_eq_one]
+    refine ⟨fun _ ↦ 0, Finset.eq_singleton_iff_unique_mem.mpr ⟨?_, ?_⟩⟩
+    · rw [mem_relaxedIndepSetFinset_iff, isRelaxedIndepSet_def]
+      refine ⟨fun _ _ ↦ le_rfl, fun _ hv ↦ absurd (Finset.mem_univ _) hv,
+        fun _ _ _ _ _ ↦ by omega, fun _ _ _ hc ↦ by cases hc⟩
+    · intro x hx
+      rw [mem_relaxedIndepSetFinset_iff, isRelaxedIndepSet_def] at hx
+      ext v
+      exact Nat.eq_zero_of_le_zero (hx.1 v (Finset.mem_univ v))
+  let vs : List V := (Finset.univ : Finset V).toList
+  have hlen : vs.length = Fintype.card V := by simp [vs, Finset.length_toList]
+  have hβ₀ : IsFeasibleAssign G Finset.univ (allowedUpper α 1) 1 (fun _ ↦ none) := by
+    rw [isFeasibleAssign_def]
+    exact ⟨(fun _ _ _ h ↦ by cases h), (fun _ _ _ _ _ _ _ h₁ _ ↦ by cases h₁)⟩
+  have happrox : approxZ G 0 α 1 = 1 := by
+    rw [approxZ_eq_prod_inv]
+    refine Finset.prod_eq_one fun i _ ↦ ?_
+    have hfeas : IsFeasibleAssign G Finset.univ (allowedUpper α 1) 1
+        (prefixZeroAssign (fun _ ↦ none) (vs.take i.1)) :=
+      isFeasibleAssign_prefixZeroAssign (allowedUpper_le hα0.le 1) hβ₀ (vs.take i.1)
+    rw [approxProb_zero]
+    dsimp only
+    have hmin0 : min (allowedUpper α 1)
+        (1 - maxNeighborConstraint G Finset.univ
+          (prefixZeroAssign (fun _ ↦ none) (vs.take i.1)) vs[i.1]) = 0 := by
+      rw [hM0]; exact min_eq_left (Nat.zero_le _)
+    rw [hmin0, ite_eq_right (not_or.mpr ⟨not_not.mpr hfeas, not_not.mpr le_rfl⟩)]
+    norm_num
+  have hwork : approxZWork G 0 α 1 = Fintype.card V + 1 := by
+    rw [approxZWork_def, approxZWithWork]
+    dsimp only
+    rw [approxZLoopWithWork_snd_eq_sum]
+    have hsum : ∑ i : Fin vs.length,
+        approxProbWork G Finset.univ 0 vs[i.1] α 0 1
+          (prefixZeroAssign (fun _ ↦ none) (vs.take i.1)) = vs.length := by
+      have hconst : ∀ i : Fin vs.length,
+          approxProbWork G Finset.univ 0 vs[i.1] α 0 1
+            (prefixZeroAssign (fun _ ↦ none) (vs.take i.1)) = 1 := fun i ↦
+        approxProbWork_zero _ _ _ _ _ _ _
+      simp [hconst]
+    rw [hsum, hlen, add_comm]
+  exact ⟨hZ, happrox, hwork⟩
 
 end CountingTheorems
 

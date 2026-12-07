@@ -1,22 +1,24 @@
-# Applications of Ramanujan's Work on Eisenstein Series (`arXiv:2304.13978v1`)
+# Applications of Ramanujan's Work on Eisenstein Series (`arXiv:2304.13978v2`)
 
-This directory contains a Lean 4 formalization of the mathematical definitions, propositions, lemmas, theorems, corollaries, remarks, and worked numerical examples of Masato Kobayashi, *"Applications of Ramanujan's work on Eisenstein series"*, `arXiv:2304.13978v1` (2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of the mathematical definitions, propositions, lemmas, theorems, corollaries, remarks, and worked numerical examples of Masato Kobayashi, *"Applications of Ramanujan's work on Eisenstein series"*, `arXiv:2304.13978v2` (2023).
 
 ## Source & Attribution
 
 - **Title**: *Applications of Ramanujan's work on Eisenstein series*
 - **Author(s)**: Masato Kobayashi
 - **Copyright**: Copyright © 2023 Masato Kobayashi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.13978 (`arXiv:2304.13978v1`); arXiv math.NT (2023)
+- **Source**: https://arxiv.org/abs/2304.13978 (`arXiv:2304.13978v2`); arXiv math.NT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint `arXiv:2304.13978v1`. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint `arXiv:2304.13978v2`. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Scope & Overview
 
 All declarations in `Papers/arxiv-2304.13978/` reside in `namespace Papers.arxiv_2304_13978` and are exported via the umbrella module `Papers/arxiv-2304.13978.lean`. Every theorem in this formalization is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, external megatheorems, or conditional conjecture hypotheses.
 
-Minor typographical discrepancies in displayed auxiliary formulas and index conditions in `arXiv:2304.13978v1` (such as $\mathcal{Q} = z^4(1-x)$ vs. $z^4(1-x)^2$ in Proposition 2.8 and the shifted subscript $s - r$ and odd-$r+s$ parity in Theorem 2.17) are documented under [Formalization Notes](#formalization-notes) below alongside both their repaired theorems and compiling counterexamples.
+Minor typographical discrepancies in displayed auxiliary formulas and index conditions in `arXiv:2304.13978v2` (such as $\mathcal{Q} = z^4(1-x)$ vs. $z^4(1-x)^2$ in Proposition 2.8 and the shifted subscript $s - r$ and odd-$r+s$ parity in Theorem 2.17) are documented under [Formalization Notes](#formalization-notes) below alongside both their repaired theorems and compiling counterexamples.
 
 ## Module Structure
 
@@ -38,11 +40,11 @@ Supporting paper-independent background on analytic Ramanujan theta functions an
 
 ## Formalization Notes
 
-While formalizing `arXiv:2304.13978v1` (`main.tex`, compiled lines `1–2707`), we recorded seven minor typographical slips in displayed auxiliary formulas and index conditions. None affect the paper's main convolution sums or special-value theorems, whose statements hold verbatim. Below we document each discrepancy alongside its repaired Lean statement and a compiling counterexample on the paper's intended carriers inside `namespace Papers.arxiv_2304_13978`.
+While formalizing `arXiv:2304.13978v2` (`main.tex`, compiled lines `1–2707`), we recorded seven minor typographical slips in displayed auxiliary formulas and index conditions. None affect the paper's main convolution sums or special-value theorems, whose statements hold verbatim. Below we document each discrepancy alongside its repaired Lean statement and a compiling counterexample on the paper's intended carriers inside `namespace Papers.arxiv_2304_13978`.
 
 ### 1. Section 2.2, Remark (2) — Weight $s = 1$ in the Odd-Divisor Formula for $\widehat{\sigma}$ (`main.tex`, lines 1484–1485)
 
-* **Compiled source (`arXiv:2304.13978v1`, `main.tex:1484-1485`)**: Alongside $\widetilde{\sigma}_s(n) = \sum_{d \mid n,\, d\text{ odd}} d^s - \sum_{d \mid n,\, d\text{ even}} d^s$, the display writes
+* **Compiled source (`arXiv:2304.13978v2`, `main.tex:1484-1485`)**: Alongside $\widetilde{\sigma}_s(n) = \sum_{d \mid n,\, d\text{ odd}} d^s - \sum_{d \mid n,\, d\text{ even}} d^s$, the display writes
   $$\widehat{\sigma}(n) = \sum_{\substack{d \mid n \\ d\text{ odd}}} d^s.$$
 * **Mathematical note**: By definition (`main.tex:1445,1452-1453`), $\widehat{\sigma}_s(n) = \sum_{d \mid n} (-1)^{n/d - 1} d^s$ and $\widehat{\sigma}(n) = \widehat{\sigma}_1(n)$. For $s = 1$, $\widehat{\sigma}_1(n) = \sum_{d \mid n,\, d\text{ odd}} d$ holds for every $n \ge 0$, whereas for $s \neq 1$ neither $\widehat{\sigma}_1(n)$ nor $\widehat{\sigma}_s(n)$ equals $\sum_{d \mid n,\, d\text{ odd}} d^s$ in general (for instance, at $s = 2$, $\widehat{\sigma}_1(3) = 4 \neq 10 = 1^2 + 3^2$, and $\widehat{\sigma}_2(2) = -1^2 + 2^2 = 3 \neq 1$).
 * **Lean declarations (`Papers/arxiv-2304.13978/DivisorSums.lean`)**:
@@ -51,7 +53,7 @@ While formalizing `arXiv:2304.13978v1` (`main.tex`, compiled lines `1–2707`), 
 
 ### 2. Section 2.2, Proposition 2.8 — Missing Square on $(1 - x)^2$ in $\mathcal{Q}$ (`main.tex`, line 1513)
 
-* **Compiled source (`arXiv:2304.13978v1`, `main.tex:1513`)**: Proposition 2.8 displays $\mathcal{Q} = z^4(1 - x)$, whereas fourteen lines later (`main.tex:1527`) the text writes the intended formula $\mathcal{Q}(q) = z^4(1 - x)^2$ (matching H. Hahn, *Rocky Mountain J. Math.* 37 (2007), p. 1595).
+* **Compiled source (`arXiv:2304.13978v2`, `main.tex:1513`)**: Proposition 2.8 displays $\mathcal{Q} = z^4(1 - x)$, whereas fourteen lines later (`main.tex:1527`) the text writes the intended formula $\mathcal{Q}(q) = z^4(1 - x)^2$ (matching H. Hahn, *Rocky Mountain J. Math.* 37 (2007), p. 1595).
 * **Mathematical note**: At $x = 1/2$ in the elliptic domain ($|x| < 1$, $q(1/2) = e^{-\pi}$, $|q| < 1$), $z(1/2) = {}_2F_1(1/2, 1/2; 1; 1/2) \neq 0$, so $\mathcal{Q}(q(1/2)) = \frac{1}{4} z(1/2)^4 \neq \frac{1}{2} z(1/2)^4 = z(1/2)^4(1 - 1/2)$.
 * **Lean declarations (`Papers/arxiv-2304.13978/HahnEisenstein.lean`)**:
   * Repaired identity $\mathcal{Q}(q(x)) = z(x)^4(1 - x)^2$: `Papers.arxiv_2304_13978.hahnQ_ellipticNome`.
@@ -59,7 +61,7 @@ While formalizing `arXiv:2304.13978v1` (`main.tex`, compiled lines `1–2707`), 
 
 ### 3. Section 2.3, Remark — $\mathcal{Q}'$ Written as $\mathcal{E}'$ (`main.tex`, line 1638)
 
-* **Compiled source (`arXiv:2304.13978v1`, `main.tex:1638`)**: Comparing Ramanujan's and Hahn's differential systems, the display writes $24 q Q' = 8(PQ - R)$ beside $8 q \mathcal{E}' = 8(\mathcal{P}\mathcal{Q} - \mathcal{R})$.
+* **Compiled source (`arXiv:2304.13978v2`, `main.tex:1638`)**: Comparing Ramanujan's and Hahn's differential systems, the display writes $24 q Q' = 8(PQ - R)$ beside $8 q \mathcal{E}' = 8(\mathcal{P}\mathcal{Q} - \mathcal{R})$.
 * **Mathematical note**: By Proposition 2.8 and $\mathcal{R} = \mathcal{E}\mathcal{Q}$, one has $8 q \mathcal{Q}' = 8(\mathcal{P}\mathcal{Q} - \mathcal{R})$, whereas $8 q \mathcal{E}' = 4(\mathcal{E}\mathcal{P} - \mathcal{Q})$ has leading $q$-term $192 q$ while the displayed expression $8(\mathcal{P}\mathcal{Q} - \mathcal{R})$ has leading $q$-term $-128 q \neq 192 q$ on $|q| < 1$.
 * **Lean declarations (`Papers/arxiv-2304.13978/TriangularPentagonal.lean`)**:
   * Repaired differential identities: `Papers.arxiv_2304_13978.eight_mul_q_mul_deriv_hahnQ` and `Papers.arxiv_2304_13978.eight_mul_q_mul_deriv_hahnE`.
@@ -67,7 +69,7 @@ While formalizing `arXiv:2304.13978v1` (`main.tex`, compiled lines `1–2707`), 
 
 ### 4. Section 2.4, Definitions of $\Phi_{r,s}$ and $\widetilde{\Phi}_{r,s}$ and Theorem 2.17 — Shifted Divisor Subscript $s - r$ and Index Conditions ($0 \le r \le s$ vs. $1 \le r \le s$, $r + s$ Odd) (`main.tex`, lines 1827–1833, 1844–1850, and 1872–1879)
 
-* **Compiled source (`arXiv:2304.13978v1`, `main.tex:1827-1879`)**:
+* **Compiled source (`arXiv:2304.13978v2`, `main.tex:1827-1879`)**:
   1. Lines 1829–1833 write $\Phi_{r,s}(q) = \sum_{m, n = 1}^\infty m^r n^s q^{mn} \bigl(= (q \frac{d}{dq})^r \sum_{n=1}^\infty \sigma_s(n) q^n\bigr)$, and lines 1849–1850 define $\widetilde{\Phi}_{r,s}(q) = (q \frac{d}{dq})^r \sum_{n=1}^\infty \widetilde{\sigma}_s(n) q^n$.
   2. Line 1827 and the general polynomiality clause of Theorem 2.17 (line 1872) state the index conditions "$s \ge r \ge 0$, $r + s$ is even".
 * **Mathematical note**:
@@ -79,7 +81,7 @@ While formalizing `arXiv:2304.13978v1` (`main.tex`, compiled lines `1–2707`), 
 
 ### 5. Section 2.4, Proof of Corollary 2.18 — Missing Factor $-4$ in $Q(-e^{-\pi})$ (`main.tex`, line 1942)
 
-* **Compiled source (`arXiv:2304.13978v1`, `main.tex:1942`)**: In the proof of Corollary 2.18, the auxiliary recall display writes
+* **Compiled source (`arXiv:2304.13978v2`, `main.tex:1942`)**: In the proof of Corollary 2.18, the auxiliary recall display writes
   $$Q(-e^{-\pi}) = -4 Q(e^{-2\pi}) = \frac{3\pi^2}{4\Gamma^8(\tfrac{3}{4})}.$$
 * **Mathematical note**: Because $Q(e^{-2\pi}) = \frac{3\pi^2}{4\Gamma^8(3/4)} > 0$, multiplying by $-4$ gives $Q(-e^{-\pi}) = -4 Q(e^{-2\pi}) = -\frac{3\pi^2}{\Gamma^8(3/4)}$. Line 1935 already records the resulting value $\mathcal{Q}(-e^{-\pi}) = \frac{\pi^2}{\Gamma^8(3/4)}$ accurately (since $Q = 4\mathcal{E}^2 - 3\mathcal{Q}$ and $\mathcal{E}(-e^{-\pi}) = 0$), so all four identities in Corollary 2.18 hold as stated.
 * **Lean declarations (`Papers/arxiv-2304.13978/HahnLambertMoments.lean` and `Papers/arxiv-2304.13978/Section24Counterexamples.lean`)**:
@@ -88,7 +90,7 @@ While formalizing `arXiv:2304.13978v1` (`main.tex`, compiled lines `1–2707`), 
 
 ### 6. Section 3 — Weight-$s$ Prime-Power Factor $\sigma_s(2^m)$ (`main.tex`, lines 2143–2145)
 
-* **Compiled source (`arXiv:2304.13978v1`, `main.tex:2143-2145`)**: For $N = 2^m n$ with $n$ odd, the motivating display writes
+* **Compiled source (`arXiv:2304.13978v2`, `main.tex:2143-2145`)**: For $N = 2^m n$ with $n$ odd, the motivating display writes
   $$\sigma_s(N) = \sigma_s(2^m n) = \sigma_s(2^m)\sigma_s(n) = (2^{m+1} - 1)\sigma_s(n).$$
 * **Mathematical note**: Coprime multiplicativity $\sigma_s(2^m n) = \sigma_s(2^m)\sigma_s(n)$ holds for all weights $s$, while the geometric sum $\sigma_s(2^m) = \sum_{j=0}^m 2^{js}$ satisfies $(2^s - 1)\sigma_s(2^m) = 2^{s(m+1)} - 1$, simplifying to $2^{m+1} - 1$ when $s = 1$ (whereas for $s = 3, m = 1, n = 1$, $\sigma_3(2) = 9 \neq 3$).
 * **Lean declarations (`Papers/arxiv-2304.13978/DivisorSums.lean`)**:
@@ -97,7 +99,7 @@ While formalizing `arXiv:2304.13978v1` (`main.tex`, compiled lines `1–2707`), 
 
 ### 7. Section 4, Proof of Theorem 4.7 — Omitted Factor $9^{1/4} = \sqrt{3}$ in Intermediate Display (`main.tex`, line 2609)
 
-* **Compiled source (`arXiv:2304.13978v1`, `main.tex:2609`)**: For $k = 9, n = 4$, and $q = e^{-2\pi/3}$, the proof of Theorem 4.7 writes $\varepsilon(q^3) = (l'_{9,4} - 1) q \psi(q^9)$ (compare `main.tex:2546` in the proof of Theorem 4.5, which writes $(l'_{9,1} 9^{1/4} - 1) q \psi(q^9)$). Similarly, the section's introductory sentence (`main.tex:2436`) writes $\varepsilon_0(e^{2\pi})$ in prose for $\varepsilon_0(e^{-2\pi})$.
+* **Compiled source (`arXiv:2304.13978v2`, `main.tex:2609`)**: For $k = 9, n = 4$, and $q = e^{-2\pi/3}$, the proof of Theorem 4.7 writes $\varepsilon(q^3) = (l'_{9,4} - 1) q \psi(q^9)$ (compare `main.tex:2546` in the proof of Theorem 4.5, which writes $(l'_{9,1} 9^{1/4} - 1) q \psi(q^9)$). Similarly, the section's introductory sentence (`main.tex:2436`) writes $\varepsilon_0(e^{2\pi})$ in prose for $\varepsilon_0(e^{-2\pi})$.
 * **Mathematical note**: By the definition $l'_{9,4} = \frac{\psi(q)}{9^{1/4} q \psi(q^9)}$ (`main.tex:2489`), the identity is $\varepsilon(q^3) = (9^{1/4} l'_{9,4} - 1) q \psi(q^9) = (\sqrt{3}\,l'_{9,4} - 1) q \psi(q^9)$. Because $\sqrt{3}\,l'_{9,4} - 1 = 2 + \sqrt{3} + \frac{1}{2}(\sqrt{2} + \sqrt{6}) 3^{3/4}$ is the exact numerator printed in Theorem 4.7 (`main.tex:2596-2603`), Theorem 4.7 itself holds verbatim.
 * **Lean declarations (`Papers/arxiv-2304.13978/ThetaEvaluations.lean`)**:
   * Theorem 4.7 (proved verbatim): `Papers.arxiv_2304_13978.unsignedPentagonal_zero_exp_neg_two_pi`.

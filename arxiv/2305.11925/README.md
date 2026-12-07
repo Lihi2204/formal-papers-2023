@@ -1,5 +1,7 @@
 # C-Class Functions and Fixed Points for Weakly Contractive Mappings in Rectangular $b$-Metric Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Mohamed Rossafi, Abdelkarim Kari, and Arsalan Hojjat Ansari, *"C-class functions and fixed points for weakly contractive mappings in rectangular $b$-metric spaces"* (`arXiv:2305.11925`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -56,7 +58,7 @@ This note records statement discrepancies identified while formalizing Mohamed R
 - **Title**: *C-class functions and fixed points for weakly contractive mappings in rectangular b-metric spaces*
 - **Author(s)**: Mohamed Rossafi, Abdelkarim Kari, Arsalan Hojjat Ansari
 - **Copyright**: Copyright © 2023 Mohamed Rossafi, Abdelkarim Kari, Arsalan Hojjat Ansari (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.11925 (`arXiv:2305.11925`); arXiv math.GN (2023)
+- **Source**: https://arxiv.org/abs/2305.11925 (`arXiv:2305.11925v1`); arXiv math.GN (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

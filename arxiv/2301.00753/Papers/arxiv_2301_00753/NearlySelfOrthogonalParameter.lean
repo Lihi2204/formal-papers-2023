@@ -18,7 +18,7 @@ public import Papers.arxiv_2301_00753.SelfOrthogonalClassification
 Formalization of Section 4 (`AdditiveCyclicCodes_Dastbasteh-Shivji.tex`, lines 581–629) of
 Dastbasteh and Shivji (`arXiv:2301.00753v1`):
 
-1. **Theorem 4.8 (`\label{e parameter}`, Eq. `\ref{e computation}`)**: Explicit formula for the
+1. **Theorem 4.8 (Eq. (4.2))**: Explicit formula for the
    nearly self-orthogonality parameter `e(C) = dim_{𝔽_p}(C) - dim_{𝔽_p}(C ∩ C^{⊥_s})` as the sum
    of per-component defects `polyNearlySelfOrthogonalParam_eq_sum`.
 2. **Parity of `e(C)` (lines 626–629)**: Any self-reciprocal irreducible factor `f* = f` either
@@ -28,7 +28,7 @@ Dastbasteh and Shivji (`arXiv:2301.00753v1`):
    (`even_polyNearlySelfOrthogonalParam`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial Submodule
 
@@ -42,7 +42,7 @@ section NearlySelfOrthogonalParameter
 
 /-- Nearly self-orthogonality parameter `e(C) = dim_{𝔽_p}(C) - dim_{𝔽_p}(C ∩ C^{⊥_s})`
 for an additive cyclic code `C ≤ PolyQuot F n`. -/
-noncomputable def polyNearlySelfOrthogonalParam {p n : ℕ} [Fact p.Prime] [NeZero n]
+@[expose] noncomputable def polyNearlySelfOrthogonalParam {p n : ℕ} [Fact p.Prime] [NeZero n]
     {F : Type*} [Field F] [Algebra (ZMod p) F] {ω : F} [QuadraticBasis p F ω]
     (C : Submodule (ZMod p)[X] (PolyQuot F n)) : ℕ :=
   Module.finrank (ZMod p) (submoduleToZModSubmodule C) -
@@ -53,7 +53,7 @@ theorem polyNearlySelfOrthogonalParam_def {p n : ℕ} [Fact p.Prime] [NeZero n]
     (C : Submodule (ZMod p)[X] (PolyQuot F n)) :
     polyNearlySelfOrthogonalParam (ω := ω) C =
       Module.finrank (ZMod p) (submoduleToZModSubmodule C) -
-        Module.finrank (ZMod p) (submoduleToZModSubmodule (C ⊓ polySympDual (ω := ω) C)) := rfl
+        Module.finrank (ZMod p) (submoduleToZModSubmodule (C ⊓ polySympDual (ω := ω) C)) := by rfl
 
 private theorem canonicalIrredSubcode_cast_idx {p n : ℕ} [Fact p.Prime]
     (F : Type*) [Field F] [Algebra (ZMod p) F] (ω : F)
@@ -221,11 +221,13 @@ theorem dualIrredSubcodeIndex_map_val_eq_self_of_deg_one {p n : ℕ} [Fact p.Pri
 /-- Per-factor defect `dim_{𝔽_p}(C_f) - dim_{𝔽_p}(C_f ∩ C^{⊥_s} ∩ N_f)` in Theorem 4.8:
 - `2 * deg f` when `recipIrredFactor f = f` and `C_f = N_f` (set `B₁`),
 - `deg f` when `recipIrredFactor f = f` and `C_f = ⟨(s + ω) u_f⟩` with `s* ≢ s mod f` (set `B₂`),
-- `2 * deg f` when `recipIrredFactor f ≠ f` and `C_f = N_f` (contributing to `B₃` or `B₄`),
-- `deg f` when `recipIrredFactor f ≠ f` and `C_f` has 1 generator with `C_{f*} ≠ ⊥` and
-  `C_f ≠ (polySympDual C) ⊓ N_f` (contributing to `B₃` or `B₅`),
+- `2 * deg f` when `recipIrredFactor f ≠ f` with `C_f = N_f` and `C_{f*} = N_{f*}`
+  (contributing `2|Z_κ|` to each half of `4|Z_κ|` in `B₄`),
+- `deg f` when `recipIrredFactor f ≠ f` and either `C_f = N_f` with `C_{f*}` a proper nonzero
+  subcode (`B₃`), or `C_f` has 1 generator with `C_{f*} ≠ ⊥` and `C_f ≠ (polySympDual C) ⊓ N_f`
+  (contributing `|Z_γ|` in `B₃` or `|Z_σ|` in `B₅`),
 - `0` otherwise. -/
-noncomputable def componentDefect {p n : ℕ} [Fact p.Prime] (hcop : Nat.Coprime n p)
+@[expose] noncomputable def componentDefect {p n : ℕ} [Fact p.Prime] (hcop : Nat.Coprime n p)
     {F : Type*} [Field F] [Algebra (ZMod p) F] {ω : F}
     (C : Submodule (ZMod p)[X] (PolyQuot F n)) (f : irredFactors p n) : ℕ := by
   classical
@@ -279,7 +281,7 @@ theorem componentDefect_def {p n : ℕ} [Fact p.Prime] (hcop : Nat.Coprime n p)
                   (dualIrredSubcodeIndex hcop f.2 (some s))) ∨
               (Cf = canonicalIrredSubcode p F ω n f.1 none ∧
                 Cfstar = canonicalIrredSubcode p F ω n (recipIrredFactor f.1) none) then 0
-          else f.1.natDegree := rfl
+          else f.1.natDegree := by rfl
 
 private theorem finrank_submodule_eq_sum_comp {p n : ℕ} [Fact p.Prime]
     (hcop : Nat.Coprime n p) {F : Type*} [Field F] [Algebra (ZMod p) F]
@@ -314,22 +316,20 @@ private theorem polyTripleCode_match_idx_eq_canonical {p n : ℕ} [Fact p.Prime]
     (f : (ZMod p)[X]) (idx : IrredSubcodeIndex p f) :
     polyTripleCode F ω n
       ((match idx with
-      | none => { g := 0, k := cofactor n f, h := 0 }
-      | some t => { g := cofactor n f, k := t.1 * cofactor n f, h := 0 }) :
+      | none => { g := cofactor n f, k := 0, h := 0 }
+      | some t => { g := t.1 * cofactor n f, k := cofactor n f, h := 0 }) :
         ComponentGenTriple p) =
     canonicalIrredSubcode p F ω n f idx := by
   have hb0 : fpSpan (p := p) (0 : PolyQuot F n) = ⊥ := by ext z; simp [fpSpan_def]
   cases idx with
   | none =>
     simp only [canonicalIrredSubcode_def, canonicalIrredGenElem_def, polyTripleCode_def,
-      componentGen_def, Polynomial.map_zero, map_zero, map_mul, mul_zero, zero_add, hb0,
+      componentGen_def, Polynomial.map_zero, map_zero, mul_zero, add_zero, hb0,
       sup_bot_eq]
   | some t =>
     simp only [canonicalIrredSubcode_def, canonicalIrredGenElem_def, polyTripleCode_def,
       componentGen_def, zmodPoly_smul_def, Polynomial.map_zero, map_zero, mul_zero,
       Polynomial.map_mul, map_add, map_mul, hb0, sup_bot_eq]
-    congr 1
-    ring
 
 private theorem dualComp_eq_bot_of_top {p n : ℕ} [Fact p.Prime] [NeZero n]
     (hcop : Nat.Coprime n p) {F : Type*} [Field F] [Algebra (ZMod p) F]
@@ -776,10 +776,10 @@ private theorem componentDefect_eq_finrank_sub {p n : ℕ} [Fact p.Prime] [NeZer
   · exact componentDefect_eq_finrank_sub_of_selfRecip (ω := ω) hcop C f hf_eq
   · exact componentDefect_eq_finrank_sub_of_ne_selfRecip (ω := ω) hcop C f hf_eq
 
-/-- **Theorem 4.8 (`\label{e parameter}`, Eq. `\ref{e computation}`)**:
+/-- **Theorem 4.8 (Eq. (4.2))**:
 For any additive cyclic code `C ≤ PolyQuot F n` (`Nat.Coprime n p`),
 `e(C) = ∑_{f ∈ irredFactors p n} componentDefect hcop C f`,
-which sums `2|Z_α|` (`B₁`), `|Z_β|` (`B₂`), `2|Z_γ|` (`B₃`, split as `2|Z_γ| + 0`),
+which sums `2|Z_α|` (`B₁`), `|Z_β|` (`B₂`), `2|Z_γ|` (`B₃`, split as `|Z_γ| + |Z_γ|`),
 `4|Z_κ|` (`B₄`, split as `2|Z_κ| + 2|Z_κ|`), and `2|Z_σ|` (`B₅`, split as `|Z_σ| + |Z_σ|`). -/
 theorem polyNearlySelfOrthogonalParam_eq_sum {p n : ℕ} [Fact p.Prime] [NeZero n]
     (hcop : Nat.Coprime n p) {F : Type*} [Field F] [Algebra (ZMod p) F]

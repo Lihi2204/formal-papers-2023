@@ -1,5 +1,7 @@
 # Generalized Degenerate Stirling Numbers Arising from Degenerate Boson Normal Ordering
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line numbers and theorem numbers refer to compiled content in `main.tex` (`arXiv:2305.04302v1`; note that `Remark 1` shares the `theorem` counter, so the compiled theorem environments are numbered `Theorem 2` through `Theorem 11`).

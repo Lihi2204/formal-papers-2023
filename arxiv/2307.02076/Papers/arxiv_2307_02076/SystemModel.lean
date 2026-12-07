@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kenneth M. Mayer, Laura Cottatellucci,
    Robert Schober, "Optimal Transmit Antenna Deployment and Power Allocation for Wireless Power
-   Supply in an Indoor Space", arXiv:2307.02076 (v1), https://arxiv.org/abs/2307.02076, DOI:
+   Supply in an Indoor Space", arXiv:2307.02076 (v2), https://arxiv.org/abs/2307.02076, DOI:
    https://doi.org/10.1109/OJCOMS.2024.3407861. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -51,7 +51,7 @@ weak convergence (repairing the paper's `L²` formulation).
 
 ## Source correspondence
 
-* `Text/System_Model.tex` (`arXiv:2307.02076v1`, Section II):
+* `Text/System_Model.tex` (`arXiv:2307.02076v2`, Section II):
   environment, transmit antenna model, LoS channel eq. `(eq: LOS Channel)`, transmit signal and
   received power operator eqs. `(eq: TS1 TX Signal)`–`(eq: f_xyz)`.
 * `Text/Methods.tex`: Lemma `\label{lemma: Omega set}` (repaired

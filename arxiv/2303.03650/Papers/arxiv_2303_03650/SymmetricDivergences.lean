@@ -41,11 +41,11 @@ projection bounds, strict bounds for $L \ne M$, and $\pi$-dual bisection; plus `
 
 ## Source correspondence
 `paper.tex` (`arXiv:2303.03650v4`), Section 3.3 (lines 914–971):
-* Definition 3.1 (`\label{def:JSdiv}`, lines 919–923): `jensenShannonDivGen`, `genKLDiv`,
+* Definition 3.1 (lines 919–923): `jensenShannonDivGen`, `genKLDiv`,
   `genJensenShannonDiv`, `genJensenShannonDiv_comm`, `genJensenShannonDiv_eq_genFDiv`.
-* Definition 3.2 (`\label{def:VLCdiv}`, lines 924–928): `vinczeLeCamDivGen`, `genVinczeLeCamDiv`,
+* Definition 3.2 (lines 924–928): `vinczeLeCamDivGen`, `genVinczeLeCamDiv`,
   `genVinczeLeCamDiv_comm`, `genVinczeLeCamDiv_eq_sum`, `genVinczeLeCamDiv_eq_genFDiv`.
-* Theorem 3.4 (`\label{thm:JSKL}`, `\label{eq:JSKL1}`, `\label{eq:JSKL2}`, lines 932–954):
+* Theorem 3.4 (Eqs. (3.9)–(3.10), lines 932–954):
   `isGenFStarProj_jensenShannonDivGen_iff`, `genJensenShannonDiv_le_half_add_genKLDiv`,
   `genJensenShannonDiv_proj_le_half_add_genKLDiv`,
   `genJensenShannonDiv_piDual_left_of_reversible`.
@@ -54,7 +54,7 @@ projection bounds, strict bounds for $L \ne M$, and $\pi$-dual bisection; plus `
   `genVinczeLeCamDiv_piDual_left_of_reversible`.
 
 ## Formalization notes
-* Under `\label{def:fdivML}`'s convention $0 \cdot f(a / 0) = 0$, if $L(x, y) > 0 = M(x, y)$
+* Under Eq. (2.1)'s convention $0 \cdot f(a / 0) = 0$ (line 215), if $L(x, y) > 0 = M(x, y)$
   ($x \ne y$, $\pi(x) > 0$), the $(x, y)$ summand of $D_h(L \Vert M)$ vanishes whereas
   $(L(x, y) + M(x, y)) / 2 > 0$. On `starReversibleFinThree` and `uniformReversibleFinThree`,
   $\Delta(L \Vert M) > D_{\chi^2}(L \Vert M) = D_{h_\Delta}(L \Vert M) = 0$ and
@@ -62,7 +62,7 @@ projection bounds, strict bounds for $L \ne M$, and $\pi$-dual bisection; plus `
   $D_{h_{\mathrm{JS}}}(L \Vert M) = 0$ (`starReversibleFinThree_boundary_counterexample`). Both
   $h$-divergence forms and upper bounds hold on `HasPosOffDiag` (and matching off-diagonal zeros).
 -/
-@[expose] public section
+public section
 open scoped BigOperators Matrix
 namespace Papers.arxiv_2303_03650
 /-! ### 1. Scalar Divergence Generators and Convexity on $(0, \infty)$ -/
@@ -86,7 +86,7 @@ noncomputable def jensenShannonDivGen (t : ℝ) : ℝ :=
 /-- Definitional expansion of `jensenShannonDivGen`. -/
 theorem jensenShannonDivGen_def (t : ℝ) : jensenShannonDivGen t =
     if 0 < t then t * Real.log t - (1 + t) * Real.log ((1 + t) / 2)
-    else if t = 0 then Real.log 2 else 0 := rfl
+    else if t = 0 then Real.log 2 else 0 := by rfl
 /-- Evaluation of `jensenShannonDivGen` on strictly positive arguments $0 < t$. -/
 @[simp, grind =] theorem jensenShannonDivGen_of_pos {t : ℝ} (ht : 0 < t) :
     jensenShannonDivGen t = t * Real.log t - (1 + t) * Real.log ((1 + t) / 2) := by
@@ -174,7 +174,7 @@ theorem zeroDiagBalancingRev_jensenShannonDivGen {X : Type*} [Fintype X] (π : X
 noncomputable def vinczeLeCamDivGen (t : ℝ) : ℝ := if 0 ≤ t then (t - 1) ^ 2 / (1 + t) else 0
 /-- Definitional expansion of `vinczeLeCamDivGen`. -/
 theorem vinczeLeCamDivGen_def (t : ℝ) :
-    vinczeLeCamDivGen t = if 0 ≤ t then (t - 1) ^ 2 / (1 + t) else 0 := rfl
+    vinczeLeCamDivGen t = if 0 ≤ t then (t - 1) ^ 2 / (1 + t) else 0 := by rfl
 /-- Evaluation of `vinczeLeCamDivGen` on nonnegative arguments $0 \le t$. -/
 @[simp, grind =] theorem vinczeLeCamDivGen_of_nonneg {t : ℝ} (ht : 0 ≤ t) :
     vinczeLeCamDivGen t = (t - 1) ^ 2 / (1 + t) := by simp [vinczeLeCamDivGen_def, ht]
@@ -260,7 +260,7 @@ noncomputable def genKLDiv (π : X → ℝ) (M L : Matrix X X ℝ) : ℝ :=
   genFDiv π InformationTheory.klFun M L
 /-- Definitional expansion of `genKLDiv`. -/
 theorem genKLDiv_def (π : X → ℝ) (M L : Matrix X X ℝ) :
-    genKLDiv π M L = genFDiv π InformationTheory.klFun M L := rfl
+    genKLDiv π M L = genFDiv π InformationTheory.klFun M L := by rfl
 /-- Self-divergence $D_{\mathrm{KL}}(L \Vert L) = 0$. -/
 @[simp, grind =] theorem genKLDiv_self (π : X → ℝ) (L : Matrix X X ℝ) : genKLDiv π L L = 0 :=
   genFDiv_self π InformationTheory.klFun_one L
@@ -298,7 +298,7 @@ noncomputable def genJensenShannonDiv (π : X → ℝ) (L M : Matrix X X ℝ) : 
   genFDivBar π InformationTheory.klFun L M + genFDivBar π InformationTheory.klFun M L
 /-- Definitional expansion of `genJensenShannonDiv`. -/
 theorem genJensenShannonDiv_def (π : X → ℝ) (L M : Matrix X X ℝ) : genJensenShannonDiv π L M =
-    genFDivBar π InformationTheory.klFun L M + genFDivBar π InformationTheory.klFun M L := rfl
+    genFDivBar π InformationTheory.klFun L M + genFDivBar π InformationTheory.klFun M L := by rfl
 /-- Unconditional symmetry $JS(L \Vert M) = JS(M \Vert L)$. -/
 theorem genJensenShannonDiv_comm (π : X → ℝ) (L M : Matrix X X ℝ) :
     genJensenShannonDiv π L M = genJensenShannonDiv π M L := add_comm _ _
@@ -308,8 +308,9 @@ theorem genJensenShannonDiv_comm (π : X → ℝ) (L M : Matrix X X ℝ) :
   rw [genJensenShannonDiv_def, genFDivBar_self π InformationTheory.klFun_one L, add_zero]
 /-- Nonnegativity $0 \le JS(L \Vert M)$ for Markov generators when $\pi \ge 0$. -/
 theorem genJensenShannonDiv_nonneg {π : X → ℝ} (hπ : ∀ x, 0 ≤ π x) {L M : Matrix X X ℝ}
-    (hL : L.IsMarkovGenerator) (hM : M.IsMarkovGenerator) : 0 ≤ genJensenShannonDiv π L M :=
-  add_nonneg
+    (hL : L.IsMarkovGenerator) (hM : M.IsMarkovGenerator) : 0 ≤ genJensenShannonDiv π L M := by
+  rw [genJensenShannonDiv_def, genFDivBar_def, genFDivBar_def]
+  exact add_nonneg
     (genFDiv_nonneg hπ hL ((hL.add hM).smul (by norm_num)) fun _ ht ↦
       InformationTheory.klFun_nonneg ht)
     (genFDiv_nonneg hπ hM ((hM.add hL).smul (by norm_num)) fun _ ht ↦
@@ -391,7 +392,7 @@ noncomputable def genVinczeLeCamDiv (π : X → ℝ) (L M : Matrix X X ℝ) : �
   2 * genFDivBar π chiSqDivGen L M
 /-- Definitional expansion of `genVinczeLeCamDiv`. -/
 theorem genVinczeLeCamDiv_def (π : X → ℝ) (L M : Matrix X X ℝ) :
-    genVinczeLeCamDiv π L M = 2 * genFDivBar π chiSqDivGen L M := rfl
+    genVinczeLeCamDiv π L M = 2 * genFDivBar π chiSqDivGen L M := by rfl
 private lemma chiSq_midpoint_summand_comm (a b : ℝ) :
     ((1 / 2 : ℝ) * (a + b)) * chiSqDivGen (a / ((1 / 2 : ℝ) * (a + b))) =
       ((1 / 2 : ℝ) * (b + a)) * chiSqDivGen (b / ((1 / 2 : ℝ) * (b + a))) := by
@@ -436,9 +437,11 @@ theorem genVinczeLeCamDiv_eq_sum (π : X → ℝ) {L M : Matrix X X ℝ}
   rw [genVinczeLeCamDiv_def, genFDivBar_self π chiSqDivGen_one L, mul_zero]
 /-- Nonnegativity $0 \le \Delta(L \Vert M)$ for Markov generators when $\pi \ge 0$. -/
 theorem genVinczeLeCamDiv_nonneg {π : X → ℝ} (hπ : ∀ x, 0 ≤ π x) {L M : Matrix X X ℝ}
-    (hL : L.IsMarkovGenerator) (hM : M.IsMarkovGenerator) : 0 ≤ genVinczeLeCamDiv π L M :=
-  mul_nonneg zero_le_two <| genFDiv_nonneg hπ hL ((hL.add hM).smul (by norm_num)) fun t _ ↦ by
-    rw [chiSqDivGen_def]; exact sq_nonneg (t - 1)
+    (hL : L.IsMarkovGenerator) (hM : M.IsMarkovGenerator) : 0 ≤ genVinczeLeCamDiv π L M := by
+  rw [genVinczeLeCamDiv_def, genFDivBar_def]
+  exact mul_nonneg zero_le_two <|
+    genFDiv_nonneg hπ hL ((hL.add hM).smul (by norm_num)) fun t _ ↦ by
+      rw [chiSqDivGen_def]; exact sq_nonneg (t - 1)
 private lemma genVinczeLeCamDiv_eq_genFDiv_aux (π : X → ℝ) {L M : Matrix X X ℝ}
     (hL : ∀ ⦃x y : X⦄, x ≠ y → 0 ≤ L x y) (hM : ∀ ⦃x y : X⦄, x ≠ y → 0 ≤ M x y)
     (hsupp : ∀ x y, x ≠ y → M x y = 0 → L x y = 0) :
@@ -680,7 +683,7 @@ def starReversibleFinThree : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun x y ↦ if x = y then (if x = 0 then -2 else -1) else if x = 0 ∨ y = 0 then 1 else 0
 /-- Definitional expansion of `starReversibleFinThree`. -/
 theorem starReversibleFinThree_def : starReversibleFinThree = Matrix.of fun x y : Fin 3 ↦
-    if x = y then (if x = 0 then -2 else -1) else if x = 0 ∨ y = 0 then 1 else 0 := rfl
+    if x = y then (if x = 0 then -2 else -1) else if x = 0 ∨ y = 0 then 1 else 0 := by rfl
 private lemma half_lt_log_two : (1 / 2 : ℝ) < Real.log 2 := by
   have h := Real.log_lt_sub_one_of_pos (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
   rw [one_div, Real.log_inv] at h; linarith

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Igor Balla, Eero Räty, Benny Sudakov,
    István Tomon, "Note on the second eigenvalue of regular graphs", arXiv:2311.07629,
-   https://arxiv.org/abs/2311.07629v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2311.07629v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ This module formalizes the positive-semidefinite matrix construction
 `M = (1 - α) I - β A + α J`, its entrywise Hadamard square `M ⊙ M` via the Schur product theorem,
 the spectral evaluation of `M ⊙ M` on the least adjacency eigenvector, and the resulting lower bound
 `λ_2 ≥ (ε / 4)^{1/3} d^{1/3} - 1` for `1 ≤ d ≤ (1/2 - ε) n` from Section 2 of Balla, Räty,
-Sudakov, and Tomon (*Note on the second eigenvalue of regular graphs*, `arXiv:2311.07629v1`).
+Sudakov, and Tomon (*Note on the second eigenvalue of regular graphs*, `arXiv:2311.07629v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Sudakov, and Tomon (*Note on the second eigenvalue of regular graphs*, `arXiv:23
 ## Source correspondence
 
 Corresponds to the Schur-product argument at the end of Section 2 (lines 175–190) of
-`arXiv:2311.07629v1`.
+`arXiv:2311.07629v2`.
 
 ## Formalization Notes
 

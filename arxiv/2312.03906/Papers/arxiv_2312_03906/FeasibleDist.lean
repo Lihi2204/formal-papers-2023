@@ -35,23 +35,21 @@ outcome and probability bounds from Section 3.2 of Gamarnik--Smedira (`arXiv:231
 - `linear_interpolation_probDist`, `linear_interpolation_marginalDist`: convex interpolation
   closure.
 - `feasibleProbDist_le_inv_alphaFloor_add_one`, `feasibleProbDist_le_inv_alpha_mul`:
-  Lemma `\label{outcome}` ($y_i \le 1/(\lfloor \alpha N \rfloor + 1) < 1/(\alpha N)$).
+  Lemma 7 ($y_i \le 1/(\lfloor \alpha N \rfloor + 1) < 1/(\alpha N)$).
 - `feasibleProbDist_sum_alphaFloor_bounds`, `feasibleProbDist_sum_alphaFloor_ge_ratio`: sharp
-  unconditional and integer-$\alpha N$ versions of Lemma `\label{probability}`.
+  unconditional and integer-$\alpha N$ versions of Lemma 8.
 
 ## Source correspondence
 
-- `sections/preliminaries.tex`: Definition
-  `\label{feasible marginal distribution}` (lines 62–74), Lemmas `\label{closure f}`
-  (lines 82–91), `\label{linear interpolations}` (lines 93–95), `\label{outcome}`
-  (lines 100–107), and `\label{probability}` (lines 110–119).
+- `sections/preliminaries.tex`: Definition 1 (lines 62–74), Lemma 5 (lines 82–91),
+  Lemma 6 (lines 93–95), Lemma 7 (lines 100–107), and Lemma 8 (lines 110–119).
 
-## Formalization Notes
+## Formalization notes
 
-- Definition `\label{feasible marginal distribution}` (`preliminaries.tex:63`) asks for
+- Definition 1 (`sections/preliminaries.tex:63`) asks for
   $w_k > 0$, whereas infeasible values $n > N - b$ have marginal probability $0$;
   `IsFeasibleProbDist` enforces $w_k \ge 0$ and vanishing above $\lfloor (1 - \alpha) N \rfloor$.
-- Lemma `\label{probability}` (`preliminaries.tex:113`) fails for non-integer $\alpha N$; we
+- Lemma 8 (`sections/preliminaries.tex:113`) fails for non-integer $\alpha N$; we
   prove both the sharp unconditional floor bound and the original bound when
   $\alpha N \in \mathbb{N}$.
 -/
@@ -265,7 +263,7 @@ lemma feasibleProbDist_const_on_alpha {α : ℝ} {N : ℕ} {w : ℕ → ℝ} (hw
     {k₁ k₂ : ℕ} (hk₁ : k₁ ≤ alphaFloor α N) (hk₂ : k₂ ≤ alphaFloor α N) : w k₁ = w k₂ :=
   hw.2.2.2.2 k₁ k₂ hk₁ hk₂
 
-/-- **Lemma (Outcome Bound)** (`\label{outcome}`, `sections/preliminaries.tex:100–107`):
+/-- **Lemma 7 (Outcome Bound)** (`sections/preliminaries.tex:100–107`):
 for any feasible probability distribution `w` with `α ≤ 1/2`, every entry satisfies
 $w_i \le \frac{1}{\lfloor \alpha N \rfloor + 1}$. -/
 theorem feasibleProbDist_le_inv_alphaFloor_add_one {α : ℝ} (hα : α ≤ 1 / 2) {N : ℕ}
@@ -365,7 +363,7 @@ theorem feasibleProbDist_inv_allowedUpper_add_one_le_zero {α : ℝ} {N : ℕ}
   exact (div_le_iff₀' hMpos).mpr hle_M
 
 /-- When `α * N` is an integer (`α * N = alphaFloor α N`) and `0 < N`, `α ≤ 1/2`, the original
-lower bound of Lemma `\label{probability}` holds:
+lower bound of Lemma 8 holds:
 $\frac{\alpha}{1 - \alpha} \le \sum_{i=0}^{\lfloor \alpha N \rfloor} w_i$. -/
 theorem feasibleProbDist_sum_alphaFloor_ge_ratio {α : ℝ} (hα1 : α ≤ 1 / 2)
     {N : ℕ} (hN : 0 < N) (hint : α * (N : ℝ) = (alphaFloor α N : ℝ))
@@ -428,7 +426,7 @@ lemma isFeasibleMarginalDist_def {V : Type*} [DecidableEq V] (G : SimpleGraph V)
 
 /-- Prefix $\alpha$-invariance: replacing any coordinate(s) in `[0, ⌊α N⌋]` by any other
 value(s) in `[0, ⌊α N⌋]` leaves `y j tup` unchanged, even when later coordinates exceed
-`⌊α N⌋`. Required for Lemma `\label{AB Same}` in the correlation-decay proof. -/
+`⌊α N⌋`. Required for Lemma 10 in the correlation-decay proof. -/
 def IsPrefixAlphaInvariant (α : ℝ) (N : ℕ) {d : ℕ}
     (y : ∀ j : Fin d, (Fin (j.1 + 1) → ℕ) → ℝ) : Prop :=
   ∀ j tup₁ tup₂,
@@ -960,7 +958,7 @@ lemma recursionNum_antitone {M N d : ℕ} {y : ∀ j : Fin d, (Fin (j.1 + 1) →
   intro j
   exact allowedRange_anti hn (hns j)
 
-/-- **Denominator Lower Bound** (`\label{denominator}`, `sections/correlation_decay.tex:59–62`):
+/-- **Lemma 11 (Denominator Lower Bound)** (`sections/correlation_decay.tex:59–62`):
 for `0 ≤ α ≤ 1/2`, `b ≤ ⌊(1 - α) N⌋`, and any feasible marginal distribution `y`,
 $L_b(\mathbf{y}) \ge \lfloor \alpha N \rfloor + 1 > \alpha N$. -/
 theorem recursionDenom_ge_alphaFloor_add_one {G : SimpleGraph V} {U : Finset V}
@@ -992,7 +990,7 @@ theorem recursionDenom_ge_alphaFloor_add_one {G : SimpleGraph V} {U : Finset V}
     _ ≤ ∑ m ∈ Finset.Icc 0 (min M (N - b)), recursionNum M N vs.length y m :=
         Finset.sum_le_sum_of_subset_of_nonneg hsub fun m _ _ ↦ recursionNum_nonneg hy.1 m
 
-/-- **Lemma (Closure under `f_{n,b}`)** (`\label{closure f}`, `sections/preliminaries.tex:82–91`):
+/-- **Lemma 5 (Closure under `f_{n,b}`)** (`sections/preliminaries.tex:82–91`):
 if `y` is a feasible marginal distribution (relative to feasible `β`) and `b ≤ ⌊(1 - α) N⌋`,
 then `n ↦ recursionMap (allowedUpper α N) N b vs.length y n` is a feasible probability
 distribution. -/

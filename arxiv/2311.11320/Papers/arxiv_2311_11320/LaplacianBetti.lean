@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Yumoto, Tatsuhiro Misumi, "Equivalence
-   of lattice operators and graph matrices", arXiv:2311.11320 (v1),
-   https://arxiv.org/abs/2311.11320v1, DOI: https://doi.org/10.1093/ptep/ptae009. Original paper
+   of lattice operators and graph matrices", arXiv:2311.11320 (v3),
+   https://arxiv.org/abs/2311.11320v3, DOI: https://doi.org/10.1093/ptep/ptae009. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ entry formulas for combinatorial Laplacians, real and complex Laplacian Betti id
 sharp 2-complex Hodge 1-Laplacian repair together with a four-vertex diamond counterexample to
 diagonal face-degree augmentation, all concrete four-vertex example matrices, and the massless
 free lattice scalar boson zero-mode theorem from Jun Yumoto and Tatsuhiro Misumi, *"Equivalence
-of lattice operators and graph matrices"* (`arXiv:2311.11320v1`), under standard Lean axioms.
+of lattice operators and graph matrices"* (`arXiv:2311.11320v3`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Even shorter proofs without new variables (`arXiv:2307.12098`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Adrián Rebola-Pardo, *Even shorter proofs without new variables*
 (`arXiv:2307.12098`), covering all definitions, lemmas, theorems, corollaries, proof systems,
 translations, the `O(n²)` WSR refutation of the pigeonhole problem, and both concrete examples,
@@ -10,7 +12,7 @@ proved unconditionally under standard Lean axioms.
 - **Title**: *Even shorter proofs without new variables*
 - **Author(s)**: Adrián Rebola-Pardo
 - **Copyright**: \Copyright{Adri\'an Rebola-Pardo}
-- **Source**: https://arxiv.org/abs/2307.12098 (`arXiv:2307.12098`)
+- **Source**: https://arxiv.org/abs/2307.12098 (`arXiv:2307.12098v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

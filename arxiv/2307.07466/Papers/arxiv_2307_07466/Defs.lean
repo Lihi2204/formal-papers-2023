@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Masha Naslidnyk, Motonobu Kanagawa, Toni
    Karvonen, Maren Mahsereci, "Comparing Scale Parameter Estimators for Gaussian Process
    Interpolation with the Brownian Motion Prior: Leave-One-Out Cross Validation and Maximum
-   Likelihood", arXiv:2307.07466 (v1), https://arxiv.org/abs/2307.07466, DOI:
+   Likelihood", arXiv:2307.07466 (v3), https://arxiv.org/abs/2307.07466, DOI:
    https://doi.org/10.1137/23M1586884. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # General GP Regression, Scale Parameter Estimators, and Interval Partitions
 
-This module formalizes Section 2 and Sections 3.1–3.2 of `arXiv:2307.07466v1`: Gaussian process
+This module formalizes Section 2 and Sections 3.1–3.2 of `arXiv:2307.07466v3`: Gaussian process
 (GP) interpolation bridged to `ProbabilityTheory.simpleKrigingPredMean` and
 `ProbabilityTheory.simpleKrigingPredCov`, maximum likelihood (ML), leave-one-out cross-validation
 (LOO-CV), and interior cross-validation (ICV) scale parameter estimators, global optimality of the
@@ -58,7 +58,7 @@ and interval partitions and quasi-uniformity on `[0, T]`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.07466v1`):
+* `main.tex` (`arXiv:2307.07466v3`):
   * Equations `\label{eq:scale-kernel}`, `\label{eq:rkhs-norm-recursion}`.
   * Section 3.2 unlabelled Definition (`main.tex:441-448`) and `\label{eq:quasi-uniformity-2}`.
 

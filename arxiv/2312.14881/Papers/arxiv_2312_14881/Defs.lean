@@ -35,7 +35,7 @@ Provides paper-level helper lemmas on canonical `SimpleGraph` and
 ## Source correspondence
 
 Supports the constructions and degree-`2` extension steps throughout
-`May_30_Interval_Coloring.tex` (`arXiv:2312.14881v1`).
+`May_30_Interval_Coloring.tex` (`arXiv:2312.14881v2`).
 
 ## Formalization Notes
 

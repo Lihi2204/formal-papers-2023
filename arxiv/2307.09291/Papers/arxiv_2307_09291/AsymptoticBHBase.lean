@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Jin, Emmanuel J. Candès, "Model-free
    selective inference under covariate shift via weighted conformal p-values", arXiv:2307.09291
-   (v1), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Probability.StrongLaw
 # Storey BH Threshold, Asymptotic P-Value Law, and Empirical P-Value CDF Convergence
 
 Foundational asymptotic Benjamini--Hochberg building blocks for Jin and Candès
-(`arXiv:2307.09291v1`), formalized under standard Lean axioms:
+(`arXiv:2307.09291v2`), formalized under standard Lean axioms:
 
 1. **Storey BH threshold representation (`\eqref{eq:BH_hat_tau}`, `appendix.tex:524-526`)**:
    equivalence of `storeyBHThreshold` with `bhThreshold (Fin m) q (bhCount q p)` and filter

@@ -1,5 +1,7 @@
 # Predictions Based on Pixel Data: Insights from PDEs and Finite Differences (`arXiv:2305.00723`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Elena Celledoni, James Jackaman, Davide Murari, and Brynjulf Owren,
 *Predictions Based on Pixel Data: Insights from PDEs and Finite Differences*
 (`arXiv:2305.00723`, `https://arxiv.org/abs/2305.00723`).
@@ -167,7 +169,7 @@ formalized statements:
 - **Title**: *Predictions Based on Pixel Data: Insights from PDEs and Finite Differences*
 - **Authors**: Elena Celledoni, James Jackaman, Davide Murari, Brynjulf Owren
 - **Copyright**: Copyright © 2023 Elena Celledoni, James Jackaman, Davide Murari, Brynjulf Owren.
-- **Source**: `arXiv:2305.00723` (`https://arxiv.org/abs/2305.00723`), compiled from
+- **Source**: `arXiv:2305.00723v2` (`https://arxiv.org/abs/2305.00723`), compiled from
   `main.tex`.
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   `https://creativecommons.org/licenses/by/4.0/` (`http://creativecommons.org/licenses/by/4.0/`),

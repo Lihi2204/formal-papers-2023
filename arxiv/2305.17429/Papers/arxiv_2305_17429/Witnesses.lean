@@ -9,8 +9,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richeek Das, Aaron Jerry Ninan, Adithya
    Bhaskar, Ajit Rajwade, "Performance Bounds for LASSO under Multiplicative Noise: Applications
-   to Pooled RT-PCR Testing", arXiv:2305.17429v1 (staged May 27, 2023 source),
-   https://arxiv.org/abs/2305.17429v1, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
+   to Pooled RT-PCR Testing", arXiv:2305.17429v2 (staged May 27, 2023 source),
+   https://arxiv.org/abs/2305.17429v2, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,10 +23,10 @@ public import Papers.arxiv_2305_17429.Recovery
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Compressive and Deterministic Intended-Domain Witnesses for `arXiv:2305.17429v1`
+# Compressive and Deterministic Intended-Domain Witnesses for `arXiv:2305.17429v2`
 
 Concrete intended-domain witnesses verifying that all hypotheses of the main results in
-Das–Ninan–Bhaskar–Rajwade (`arXiv:2305.17429v1`) are jointly satisfiable on genuine compressive
+Das–Ninan–Bhaskar–Rajwade (`arXiv:2305.17429v2`) are jointly satisfiable on genuine compressive
 Bernoulli-design and centered-Gaussian-noise probability spaces (`n < p`, `σ > 0`, nontrivial
 sparse nonnegative signals `x* ≠ 0`) as well as deterministic `{0, 1}` Hadamard surrogate designs:
 
@@ -60,13 +60,13 @@ sparse nonnegative signals `x* ≠ 0`) as well as deterministic `{0, 1}` Hadamar
 ## Source correspondence
 
 Intended-domain non-vacuity verification for `main_paper.tex`:
-* `\label{prop1}`, `\label{prop2}`:
+* `Proposition 1`, `Proposition 2`:
   `Papers.arxiv_2305_17429.rtPcrDualGradientBound_compressive_witness`.
-* `\label{lemma1}` + `\label{prop1}` + `\label{prop3}`:
+* `Lemma 2.1` + `Proposition 1` + `Proposition 3`:
   `Papers.arxiv_2305_17429.rtPcr_surrogate_lasso_compressive_witness`.
-* `\label{lemma1}` + `\label{prop2}` + `\label{prop3}`:
+* `Lemma 2.1` + `Proposition 2` + `Proposition 3`:
   `Papers.arxiv_2305_17429.rtPcr_surrogate_wlasso_compressive_witness`.
-* `\label{prop3}`: `Papers.arxiv_2305_17429.rtPcr_prop3_deterministic_witness`.
+* `Proposition 3`: `Papers.arxiv_2305_17429.rtPcr_prop3_deterministic_witness`.
 
 ## Formalization notes
 

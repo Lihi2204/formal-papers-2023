@@ -1,14 +1,16 @@
 # Stable Densities, Fractional Integrals and the Mittag-Leffler Function
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nomvelo Karabo Sibisi, *Stable Densities, Fractional Integrals and the
-Mittag-Leffler Function* (`arXiv:2304.00526v1`, 2023), verified under standard Lean axioms
+Mittag-Leffler Function* (`arXiv:2304.00526v3`, 2023), verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record boundary statement discrepancies observed while formalizing Nomvelo Karabo
 Sibisi, *Stable Densities, Fractional Integrals and the Mittag-Leffler Function*,
-`arXiv:2304.00526v1` (`MittagLeffler-RL.tex`). Each item cites the
+`arXiv:2304.00526v3` (`MittagLeffler-RL.tex`). Each item cites the
 exact compiled location in `MittagLeffler-RL.tex`, explains the analytical boundary behavior, and
 references the corresponding counterexample and amended theorem in `Papers.arxiv_2304_00526`
 proved under standard Lean axioms.
@@ -17,7 +19,7 @@ proved under standard Lean axioms.
 
 ### 1. Boundary Point $x = 0$ in Theorem 1 (`\label{thm:ML4par}`, lines 629–672) and `\label{eq:MLmixture}` (lines 854–859)
 
-- **Source statement (`arXiv:2304.00526v1`, `MittagLeffler-RL.tex` lines 632–635)**:
+- **Source statement (`arXiv:2304.00526v3`, `MittagLeffler-RL.tex` lines 632–635)**:
   Theorem 1 states $(x \ge 0)$ for the pointwise identity
   $$M^{\beta - \alpha \gamma}_{\alpha, \gamma + \theta / \alpha}(x \mid \lambda)
     = \mathcal{E}^{\gamma + \theta / \alpha}_{\alpha, \beta + \theta}(x \mid \lambda)
@@ -61,7 +63,7 @@ proved under standard Lean axioms.
 
 ### 2. Boundary $\alpha = 0$ in `\label{eq:ML}` (lines 339–342)
 
-- **Source statement (`arXiv:2304.00526v1`, `MittagLeffler-RL.tex` lines 339–342)**:
+- **Source statement (`arXiv:2304.00526v3`, `MittagLeffler-RL.tex` lines 339–342)**:
   Equation `\label{eq:ML}` writes
   $$E_\alpha(x) = \sum_{k=0}^\infty \frac{x^k}{\Gamma(\alpha k + 1)} \qquad \alpha \ge 0$$
   without restricting $|x| < 1$ at the boundary $\alpha = 0$.
@@ -78,7 +80,7 @@ proved under standard Lean axioms.
 
 ### 3. Boundary $\mathrm{Re}(s) = 0$ in `\label{eq:LaplaceML}` (lines 346–349)
 
-- **Source statement (`arXiv:2304.00526v1`, `MittagLeffler-RL.tex` lines 346–349)**:
+- **Source statement (`arXiv:2304.00526v3`, `MittagLeffler-RL.tex` lines 346–349)**:
   Equation `\label{eq:LaplaceML}` writes
   $$\int_0^\infty e^{-sx} E_\alpha(-\lambda x^\alpha)\,dx
     = \frac{s^{\alpha - 1}}{\lambda + s^\alpha} \qquad \mathrm{Re}(s) \ge 0$$
@@ -100,7 +102,7 @@ proved under standard Lean axioms.
 - **Title**: *Stable Densities, Fractional Integrals and the Mittag-Leffler Function*
 - **Author(s)**: Nomvelo Karabo Sibisi
 - **Copyright**: Copyright © 2023 Nomvelo Karabo Sibisi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.00526 (`arXiv:2304.00526v1`); arXiv math.PR (2023)
+- **Source**: https://arxiv.org/abs/2304.00526 (`arXiv:2304.00526v3`); arXiv math.PR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -129,7 +131,7 @@ discussion reviewing Sections 2–6) is formalized on canonical `Mathlib`, `TauC
 - Infinite divisibility via `ProbabilityTheory.IsInfinitelyDivisible` and
   `MeasureTheory.Measure.convolutionPower`.
 
-Boundary statement discrepancies in `arXiv:2304.00526v1` (at $x = 0$ in Theorem 1 when
+Boundary statement discrepancies in `arXiv:2304.00526v3` (at $x = 0$ in Theorem 1 when
 $\beta + \theta \le 1$, at $\alpha = 0$ for $|x| \ge 1$ in `\label{eq:ML}`, and at
 $\mathrm{Re}(s) = 0$ in `\label{eq:LaplaceML}`) are documented with compiling counterexamples in
 `## Formalization Notes` and `Papers/arxiv_2304_00526/ErrataCounterexamples.lean`.

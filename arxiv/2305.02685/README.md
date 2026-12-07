@@ -1,10 +1,12 @@
-# Testing for No Effect in Regression Problems: A Permutation Approach (`arXiv:2305.02685v1`)
+# Testing for No Effect in Regression Problems: A Permutation Approach (`arXiv:2305.02685v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing
 Michał G. Ciszewski, Jakob Söhl, Ton Leenen, Bart van Trigt, and Geurt Jongbloed,
-*"Testing for no effect in regression problems: a permutation approach"* (`arXiv:2305.02685v1`,
+*"Testing for no effect in regression problems: a permutation approach"* (`arXiv:2305.02685v3`,
 `main.tex`). All discrepancy analyses below are backed by
 compiling Lean 4 counterexamples and amended theorems proved under standard Lean axioms.
 
@@ -48,14 +50,14 @@ Both propositions hold under either of two natural repairs:
 - **Title**: *Testing for no effect in regression problems: a permutation approach*
 - **Author(s)**: Michał G. Ciszewski, Jakob Söhl, Ton Leenen, Bart van Trigt, Geurt Jongbloed
 - **Copyright**: Copyright © 2023 Michał G. Ciszewski, Jakob Söhl, Ton Leenen, Bart van Trigt, Geurt Jongbloed (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.02685 (`arXiv:2305.02685v1`); arXiv stat.ME (2023)
+- **Source**: https://arxiv.org/abs/2305.02685 (`arXiv:2305.02685v3`); arXiv stat.ME (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
-This directory contains a Lean 4 formalization of the mathematical theory, regression models, biomechanical application geometry, and analytical simulation comparisons in Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2305.02685v1`, `main.tex`), placed entirely inside `namespace Papers.arxiv_2305_02685` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a Lean 4 formalization of the mathematical theory, regression models, biomechanical application geometry, and analytical simulation comparisons in Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2305.02685v3`, `main.tex`), placed entirely inside `namespace Papers.arxiv_2305_02685` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Theoretical results & statement repairs**: Section 2's null hypothesis $H_0 : Y \perp (f(X))_{f \in \mathcal{F}}$, empirical risk minimization, $R^2$ bounds, repaired conditional permutation invariance propositions, exact and Monte Carlo permutation test level control ($\le \alpha$) under both $Y \perp X$ and $H_0$ with $\mathcal{F}$-evaluation-factorizing estimators, and small-sample exceedance witnesses are formalized with complete proofs. Because Propositions 1 and 2 do not hold as literally stated when conditioning on $(P_n^X, P_n^Y)$ under $H_0$ alone, explicit finite-support counterexamples and amended formulations are provided (see `## Formalization Notes`).
 - **Simulation study & application scope**: Section 3.1's 24-channel IMU time-series model (`fig11.jpg`), Fourier feature projection, Velocity-Accuracy (VA) index (Eq. (7)), Serve Tennis Test (STT) target-zone geometry (`fig12.jpg`), and Appendix A's regression classes ($\mathcal{F}_{\mathrm{LR}}$ and $\mathcal{F}_{\mathrm{NN}}$), simulation distributions, rank-correlation vanishing theorems, and equivalence with Pesarin's $T^*_\beta$ statistic are formalized mathematically. Empirical Monte Carlo rejection-rate estimates and athlete sensor recordings reported in the figures are experimental data rather than deductive theorems.

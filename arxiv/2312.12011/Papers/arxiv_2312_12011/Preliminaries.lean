@@ -26,7 +26,7 @@ import Mathlib.Tactic.FinCases
 Foundational enumerative definitions, generating-function factorizations, parity congruences,
 and dyadic binomial divisibility for Manjil P. Saikia, Abhishek Sarma, and James A. Sellers,
 *Arithmetic properties modulo powers of $2$ for overpartition $k$-tuples with odd parts*
-(`arXiv:2312.12011v1`, `main.tex`, Section 1 and Section 2 dyadic
+(`arXiv:2312.12011v2`, `main.tex`, Section 1 and Section 2 dyadic
 binomial lemma).
 
 ## Main declarations
@@ -66,7 +66,7 @@ binomial lemma).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.12011v1`):
+Corresponds to `main.tex` (`arXiv:2312.12011v2`):
 - Section 1 (`lines 146–196`):
   - `lines 146–147` ($\overline{p}(3) = 8$):
     `Papers.arxiv_2312_12011.overpartitionCount_three_eq_eight`.

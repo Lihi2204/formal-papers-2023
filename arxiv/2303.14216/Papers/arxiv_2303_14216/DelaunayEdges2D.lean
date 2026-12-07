@@ -27,7 +27,7 @@ Planar edge combinatorics, outward facet unit normals, canonical edge orientatio
 cotangent edge-weight formulas, and unconditional Delaunay edge-weight nonnegativity on 2D
 conforming simplicial meshes (`SimplicialMesh`) for Arjun Vijaywargiya and
 Guosheng Fu, *Two Finite Element Approaches for the Porous Medium Equation that are Positivity
-Preserving and Energy Stable* (`arXiv:2303.14216`, `main.tex`).
+Preserving and Energy Stable* (`arXiv:2303.14216v1`, `main.tex`).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ Preserving and Energy Stable* (`arXiv:2303.14216`, `main.tex`).
   $\omega_E \ge 0$ under the Delaunay circumsphere condition `SimplicialMesh.IsDelaunay`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_14216
 
@@ -162,7 +162,7 @@ def oppEdge (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) (i : Fin 3) :
 
 /-- Definitional unfolding of `oppEdge`. -/
 theorem oppEdge_def (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) (i : Fin 3) :
-    oppEdge K i = s(K.points (i + 1), K.points (i + 2)) := rfl
+    oppEdge K i = s(K.points (i + 1), K.points (i + 2)) := by rfl
 
 private lemma fin3_add_one_ne_self (i : Fin 3) : i + 1 ≠ i := by fin_cases i <;> decide
 private lemma fin3_add_two_ne_self (i : Fin 3) : i + 2 ≠ i := by fin_cases i <;> decide
@@ -189,10 +189,10 @@ noncomputable def elemEdges (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)
 /-- Definitional unfolding of `elemEdges`. -/
 theorem elemEdges_def (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) :
     elemEdges K = let _ := Classical.decEq (EuclideanSpace ℝ (Fin 2))
-      Finset.univ.image (oppEdge K) := rfl
+      Finset.univ.image (oppEdge K) := by rfl
 
 /-- Membership in `elemEdges K` via opposite vertex index `i : Fin 3`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_elemEdges_iff (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     e ∈ elemEdges K ↔ ∃ i : Fin 3, oppEdge K i = e := by
@@ -233,12 +233,12 @@ noncomputable def edgeLength (e : Sym2 (EuclideanSpace ℝ (Fin 2))) : ℝ :=
 
 /-- Definitional unfolding of `edgeLength`. -/
 theorem edgeLength_def (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
-    edgeLength e = Sym2.lift ⟨dist, fun _ _ ↦ dist_comm _ _⟩ e := rfl
+    edgeLength e = Sym2.lift ⟨dist, fun _ _ ↦ dist_comm _ _⟩ e := by rfl
 
 /-- Evaluation of `edgeLength` on `s(a, b)`. -/
 @[simp, grind =]
 theorem edgeLength_mk (a b : EuclideanSpace ℝ (Fin 2)) :
-    edgeLength s(a, b) = dist a b := rfl
+    edgeLength s(a, b) = dist a b := by rfl
 
 /-- The length of `oppEdge K i` equals the 1-simplex volume of `K.faceOpposite i`. -/
 theorem edgeLength_oppEdge_eq_faceOpposite_volume
@@ -266,12 +266,12 @@ noncomputable def edgeMidpoint (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
 /-- Definitional unfolding of `edgeMidpoint`. -/
 theorem edgeMidpoint_def (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     edgeMidpoint e = Sym2.lift
-      ⟨fun a b ↦ (1 / 2 : ℝ) • (a + b), fun a b ↦ by dsimp only; rw [add_comm]⟩ e := rfl
+      ⟨fun a b ↦ (1 / 2 : ℝ) • (a + b), fun a b ↦ by dsimp only; rw [add_comm]⟩ e := by rfl
 
 /-- Evaluation of `edgeMidpoint` on `s(a, b)`. -/
 @[simp, grind =]
 theorem edgeMidpoint_mk (a b : EuclideanSpace ℝ (Fin 2)) :
-    edgeMidpoint s(a, b) = (1 / 2 : ℝ) • (a + b) := rfl
+    edgeMidpoint s(a, b) = (1 / 2 : ℝ) • (a + b) := by rfl
 
 /-- The barycentric coordinates of `edgeMidpoint (oppEdge K i)` in `K`. -/
 @[simp]
@@ -322,7 +322,7 @@ noncomputable def outwardNormal (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fi
 
 /-- Definitional unfolding of `outwardNormal`. -/
 theorem outwardNormal_def (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) (i : Fin 3) :
-    outwardNormal K i = -(‖K.barycentricGrad i‖⁻¹) • K.barycentricGrad i := rfl
+    outwardNormal K i = -(‖K.barycentricGrad i‖⁻¹) • K.barycentricGrad i := by rfl
 
 /-- Every outward facet normal has unit Euclidean norm. -/
 @[simp]
@@ -517,19 +517,19 @@ noncomputable def edgeElems (mesh : SimplicialMesh Ω)
 
 /-- Definitional unfolding of `SimplicialMesh.edgeElems`. -/
 theorem edgeElems_def (mesh : SimplicialMesh Ω) (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
-    mesh.edgeElems e = mesh.elems.filter fun K ↦ e ∈ elemEdges K := rfl
+    mesh.edgeElems e = mesh.elems.filter fun K ↦ e ∈ elemEdges K := by rfl
 
 /-- Membership characterization for `SimplicialMesh.edgeElems`. -/
 @[simp, grind =]
 theorem mem_edgeElems_iff (mesh : SimplicialMesh Ω) (e : Sym2 (EuclideanSpace ℝ (Fin 2)))
     (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) :
     K ∈ mesh.edgeElems e ↔ K ∈ mesh.elems ∧ e ∈ elemEdges K := by
-  simp [edgeElems_def]
+  simp [mesh.edgeElems_def]
 
 /-- `mesh.edgeElems e` is a subset of `mesh.elems`. -/
 theorem edgeElems_subset (mesh : SimplicialMesh Ω) (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
-    mesh.edgeElems e ⊆ mesh.elems :=
-  Finset.filter_subset _ _
+    mesh.edgeElems e ⊆ mesh.elems := by
+  rw [mesh.edgeElems_def]; exact Finset.filter_subset _ _
 
 /-- `mesh.edgeElems e` is nonempty if and only if `e ∈ mesh.edges`. -/
 theorem edgeElems_nonempty_iff (mesh : SimplicialMesh Ω)
@@ -551,14 +551,14 @@ noncomputable def interiorEdges (mesh : SimplicialMesh Ω) :
 
 /-- Definitional unfolding of `SimplicialMesh.interiorEdges`. -/
 theorem interiorEdges_def (mesh : SimplicialMesh Ω) :
-    mesh.interiorEdges = mesh.edges.filter fun e ↦ (mesh.edgeElems e).card = 2 := rfl
+    mesh.interiorEdges = mesh.edges.filter fun e ↦ (mesh.edgeElems e).card = 2 := by rfl
 
 /-- Membership characterization for `SimplicialMesh.interiorEdges`. -/
 @[simp, grind =]
 theorem mem_interiorEdges_iff (mesh : SimplicialMesh Ω)
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     e ∈ mesh.interiorEdges ↔ e ∈ mesh.edges ∧ (mesh.edgeElems e).card = 2 := by
-  simp [interiorEdges_def]
+  simp [mesh.interiorEdges_def]
 
 /-- Boundary edges of `mesh` (edges incident to a single mesh element). -/
 noncomputable def boundaryEdges (mesh : SimplicialMesh Ω) :
@@ -567,30 +567,30 @@ noncomputable def boundaryEdges (mesh : SimplicialMesh Ω) :
 
 /-- Definitional unfolding of `SimplicialMesh.boundaryEdges`. -/
 theorem boundaryEdges_def (mesh : SimplicialMesh Ω) :
-    mesh.boundaryEdges = mesh.edges.filter fun e ↦ (mesh.edgeElems e).card = 1 := rfl
+    mesh.boundaryEdges = mesh.edges.filter fun e ↦ (mesh.edgeElems e).card = 1 := by rfl
 
 /-- Membership characterization for `SimplicialMesh.boundaryEdges`. -/
 @[simp, grind =]
 theorem mem_boundaryEdges_iff (mesh : SimplicialMesh Ω)
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     e ∈ mesh.boundaryEdges ↔ e ∈ mesh.edges ∧ (mesh.edgeElems e).card = 1 := by
-  simp [boundaryEdges_def]
+  simp [mesh.boundaryEdges_def]
 
 /-- `mesh.interiorEdges` is a subset of `mesh.edges`. -/
-theorem interiorEdges_subset (mesh : SimplicialMesh Ω) : mesh.interiorEdges ⊆ mesh.edges :=
-  Finset.filter_subset _ _
+theorem interiorEdges_subset (mesh : SimplicialMesh Ω) : mesh.interiorEdges ⊆ mesh.edges := by
+  rw [mesh.interiorEdges_def]; exact Finset.filter_subset _ _
 
 /-- `mesh.boundaryEdges` is a subset of `mesh.edges`. -/
-theorem boundaryEdges_subset (mesh : SimplicialMesh Ω) : mesh.boundaryEdges ⊆ mesh.edges :=
-  Finset.filter_subset _ _
+theorem boundaryEdges_subset (mesh : SimplicialMesh Ω) : mesh.boundaryEdges ⊆ mesh.edges := by
+  rw [mesh.boundaryEdges_def]; exact Finset.filter_subset _ _
 
 /-- `mesh.interiorEdges` and `mesh.boundaryEdges` are disjoint. -/
 theorem disjoint_interiorEdges_boundaryEdges (mesh : SimplicialMesh Ω) :
     Disjoint mesh.interiorEdges mesh.boundaryEdges := by
   rw [Finset.disjoint_left]
   intro e hi hb
-  rw [mem_interiorEdges_iff] at hi
-  rw [mem_boundaryEdges_iff] at hb
+  rw [mesh.mem_interiorEdges_iff] at hi
+  rw [mesh.mem_boundaryEdges_iff] at hb
   omega
 
 /-- Outward unit normal of triangle `K` along edge `e` (or `0` when `e ∉ elemEdges K`). -/
@@ -606,7 +606,8 @@ theorem edgeOutwardNormal_def (mesh : SimplicialMesh Ω)
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     mesh.edgeOutwardNormal K e =
       let _ := Classical.decEq (Sym2 (EuclideanSpace ℝ (Fin 2)))
-      ∑ i : Fin 3, if oppEdge K i = e then outwardNormal K i else 0 := rfl
+      ∑ i : Fin 3, if oppEdge K i = e then outwardNormal K i else 0 := by
+  exact (rfl : mesh.edgeOutwardNormal K e = _)
 
 /-- On `oppEdge K i`, `mesh.edgeOutwardNormal K` evaluates to `outwardNormal K i`. -/
 @[simp, grind =]
@@ -614,7 +615,7 @@ theorem edgeOutwardNormal_oppEdge (mesh : SimplicialMesh Ω)
     (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) (i : Fin 3) :
     mesh.edgeOutwardNormal K (oppEdge K i) = outwardNormal K i := by
   let _ := Classical.decEq (Sym2 (EuclideanSpace ℝ (Fin 2)))
-  rw [edgeOutwardNormal_def, Finset.sum_eq_single i]
+  rw [mesh.edgeOutwardNormal_def, Finset.sum_eq_single i]
   · simp
   · intro j _ hji
     simp [oppEdge_injective K |>.ne hji]
@@ -772,7 +773,7 @@ theorem edgeOrientElem_def (mesh : SimplicialMesh Ω)
       by
         classical
         exact if h : (mesh.edgeElems e).Nonempty then h.choose else mesh.elems_nonempty.choose :=
-  rfl
+  by rfl
 
 /-- For every `e ∈ mesh.edges`, `mesh.edgeOrientElem e` belongs to `mesh.edgeElems e`. -/
 theorem edgeOrientElem_mem_edgeElems (mesh : SimplicialMesh Ω)
@@ -796,7 +797,7 @@ theorem unitEdgeNormal_def (mesh : SimplicialMesh Ω)
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     mesh.unitEdgeNormal e =
       let _ := Classical.decPred (· ∈ mesh.edges)
-      if e ∈ mesh.edges then mesh.edgeOutwardNormal (mesh.edgeOrientElem e) e else 0 := rfl
+      if e ∈ mesh.edges then mesh.edgeOutwardNormal (mesh.edgeOrientElem e) e else 0 := by rfl
 
 /-- For every `e ∈ mesh.edges`, `‖mesh.unitEdgeNormal e‖ = 1`. -/
 theorem norm_unitEdgeNormal (mesh : SimplicialMesh Ω)
@@ -822,7 +823,7 @@ theorem edgeRelSign_def (mesh : SimplicialMesh Ω)
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     mesh.edgeRelSign K e =
       let _ := Classical.decEq (Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
-      if K = mesh.edgeOrientElem e then 1 else -1 := rfl
+      if K = mesh.edgeOrientElem e then 1 else -1 := by rfl
 
 /-- `mesh.edgeRelSign K e` always belongs to `{1, -1}`. -/
 theorem edgeRelSign_eq_one_or_neg_one (mesh : SimplicialMesh Ω)
@@ -830,7 +831,7 @@ theorem edgeRelSign_eq_one_or_neg_one (mesh : SimplicialMesh Ω)
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     mesh.edgeRelSign K e = 1 ∨ mesh.edgeRelSign K e = -1 := by
   classical
-  rw [edgeRelSign_def]; split_ifs <;> simp
+  rw [mesh.edgeRelSign_def]; split_ifs <;> simp
 
 /-- `(mesh.edgeRelSign K e) ^ 2 = 1`. -/
 @[simp]
@@ -846,7 +847,7 @@ theorem edgeRelSign_edgeOrientElem (mesh : SimplicialMesh Ω)
     (e : Sym2 (EuclideanSpace ℝ (Fin 2))) :
     mesh.edgeRelSign (mesh.edgeOrientElem e) e = 1 := by
   classical
-  simp [edgeRelSign_def]
+  simp [mesh.edgeRelSign_def]
 
 /-- For every `K ∈ mesh.edgeElems e`,
 `mesh.edgeOutwardNormal K e = mesh.edgeRelSign K e • mesh.unitEdgeNormal e`. -/
@@ -1013,13 +1014,13 @@ theorem totalEdgeWeight_nonneg_of_mem_interiorEdges (mesh : SimplicialMesh Ω)
     rw [dist_eq_norm, ← real_inner_self_eq_norm_sq, hpq, r2_orth_inner he₁ he₂ hperp]
     ring
   have ha_sub : a - m = -(L / 2) • e₁ := by
-    dsimp only [m, edgeMidpoint_mk, e₁]
+    dsimp only [m, e₁]; rw [edgeMidpoint_mk]
     rw [smul_smul]
     have hLne : L ≠ 0 := hL.ne'
     rw [show -(L / 2) * L⁻¹ = -(1 / 2 : ℝ) by field_simp]
     module
   have hb_sub : b - m = (L / 2) • e₁ := by
-    dsimp only [m, edgeMidpoint_mk, e₁]
+    dsimp only [m, e₁]; rw [edgeMidpoint_mk]
     rw [smul_smul]
     have hLne : L ≠ 0 := hL.ne'
     rw [show (L / 2) * L⁻¹ = (1 / 2 : ℝ) by field_simp]
@@ -1128,7 +1129,7 @@ theorem totalEdgeWeight_nonneg_of_mem_interiorEdges (mesh : SimplicialMesh Ω)
     (mesh.mem_vertices_iff c₂).mpr
       ⟨K₂, ((mesh.mem_edgeElems_iff s(a, b) K₂).mp hK₂m).1, i₂, rfl⟩
   have hDel_c₂ : K₁.circumradius ≤ dist o c₂ :=
-    hDel K₁ ((mesh.mem_edgeElems_iff s(a, b) K₁).mp hK₁m).1 c₂ hc₂_vert
+    (mesh.isDelaunay_iff.mp hDel) K₁ ((mesh.mem_edgeElems_iff s(a, b) K₁).mp hK₁m).1 c₂ hc₂_vert
   have hdiff_nonneg : 0 ≤ dist o c₂ ^ 2 - K₁.circumradius ^ 2 :=
     sub_nonneg.mpr (sq_le_sq' (by linarith [K₁.circumradius_nonneg]) hDel_c₂)
   have hidentity :

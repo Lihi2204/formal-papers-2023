@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovanni F. Gronchi, Giulio Baù, Clara
    Grassi, "Revisiting the computation of the critical points of the Keplerian distance",
-   arXiv:2305.13900 (v1), https://arxiv.org/abs/2305.13900v1. Original paper copyright (c) 2023
+   arXiv:2305.13900 (v2), https://arxiv.org/abs/2305.13900v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Calculus.FDeriv.Pi.Basic
 # Non-Degenerate Joint Witnesses for `arxiv-2305.13900`
 
 Verifies joint satisfiability of all major hypothesis bundles across Sections 2–7 of Gronchi, Baù,
-and Grassi (`arXiv:2305.13900v1`) on concrete, non-degenerate, intended-domain Keplerian and
+and Grassi (`arXiv:2305.13900v2`) on concrete, non-degenerate, intended-domain Keplerian and
 confocal planar configurations under standard Lean axioms:
 
 1. **Non-circular, non-coplanar 3D elliptic pair (`witnessOrbit1`, `witnessOrbit2`)**: shared

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,16 +22,14 @@ public import Mathlib.Order.ScottContinuity
 /-!
 # Basic Domain Theory: Directed Complete Posets, Exponentials, and Least Fixed Points
 
-Chapter 3, Sections 3.1–3.3 and 3.5 of Tom de Jong, *Domain Theory in Constructive and Predicative
-Univalent Foundations* (`arXiv:2301.12405v1`), formalized under standard Lean axioms:
-, , ,
-, , ,
-, ,
-, , ,
-, , ,
-, ,
-, ,
-, and .
+Chapter 3, Sections 3.2–3.3 and 3.5 (`mainmatter/basic-domain-theory.tex`) of Tom de Jong,
+*Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v8`),
+formalized under standard Lean axioms (`posets-are-sets`, `def:supremum`, `def:local-smallness`,
+`local-smallness-alt`, `Omega-as-pointed-dcpo`, `powersets-as-pointed-dcpos`,
+`dcpo-has-sups-of-chains`, `continuous-implies-monotone`, `image-is-directed`,
+`continuity-criterion`, `pointed-dcpos-sups`, `continuity-closure`, `isomorphism-is-strict`,
+`def:continuous-retract`, `locally-small-retract`, `binary-product-universal-property`,
+`continuous-in-both-arguments`, `exponential-universal-property`, `least-fixed-point`).
 -/
 
 @[expose] public section

@@ -58,7 +58,7 @@ piecewise formulas for the paper's Examples 1 and 2.
 
 ## Source correspondence
 
-* `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v1`):
+* `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v2`):
   - Triangular two-fold reduction theorems: `\label{thm.6}`, `\label{thm.8}`
     (lines 472–609).
   - Trapezoidal two-fold reduction theorems: `\label{thm.9}`, `\label{thm.11}`

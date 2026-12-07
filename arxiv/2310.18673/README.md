@@ -1,5 +1,7 @@
 # Internalizations of Decorated Bicategories via $\pi_2$-Indexings
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Juan Orendain and Ruben Maldonado, *Internalizations of decorated bicategories via $\pi_2$-indexings* (`arXiv:2310.18673`, published in *Applied Categorical Structures*, DOI `10.1007/s10485-024-09774-z`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of Juan Orendain and Ruben Maldonado, *Internalizations 
 - **Title**: *Internalizations of decorated bicategories via $\pi_2$-indexings*
 - **Author(s)**: Juan Orendain, Ruben Maldonado
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2310.18673 (`arXiv:2310.18673`); DOI: https://doi.org/10.1007/s10485-024-09774-z; Applied Categorical Structures (Rank #202)
+- **Source**: https://arxiv.org/abs/2310.18673 (`arXiv:2310.18673v2`); DOI: https://doi.org/10.1007/s10485-024-09774-z; Applied Categorical Structures (Rank #202)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

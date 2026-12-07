@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christof Schötz, "Variance Inequalities for
-   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v1),
+   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v4),
    https://arxiv.org/abs/2310.13668. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2310_13668.MedianUniqueCore
 
 Formalization of `thm:medianConcentration` and its geodesic extension-union corollaries
 (Section 6.2, `sec_varineq_hadamard_median.tex`) of Christof Schötz, *Variance Inequalities for
-Transformed Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v1`.
+Transformed Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v4`.
 -/
 
 public section

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gennian Ge, Zixiang Xu, Yixuan Zhang, "A
-   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v1),
+   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v2),
    https://arxiv.org/abs/2306.14682. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 /-!
 # General Upper Bound for $f(n, K_p)$ via the Lovász Local Lemma
 
-This module formalizes Section 2 (`sec:LLL`) of Ge, Xu, and Zhang (`arXiv:2306.14682v1`),
+This module formalizes Section 2 (`sec:LLL`) of Ge, Xu, and Zhang (`arXiv:2306.14682v2`),
 establishing Theorem 1.4 (`thm:LLL`): for every integer $p \ge 4$ with $p \equiv 0, 1 \pmod 4$,
 $$f(n, K_p) = O\left(n^{\frac{4(p-2)}{p(p-1)}}\right)$$
 as $n \to \infty$.
@@ -37,7 +37,7 @@ as $n \to \infty$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.14682v1`, Section 2 `sec:LLL`,
+- `main.tex` (`arXiv:2306.14682v2`, Section 2 `sec:LLL`,
   Theorem 1.4 `thm:LLL`).
 -/
 

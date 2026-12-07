@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2301.00466v1` — *A Gathering of Barbalat's Lemmas and Their (Unsung) Cousins*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of every definition,
 lemma, and mathematical remark in Zhiyong Sun, *A gathering of Barbalat's lemmas and their (unsung)
 cousins* (`arXiv:2301.00466v1`), proved unconditionally under standard Lean axioms (`propext`,

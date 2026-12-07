@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Yan, Moitrish Majumdar, Stefano Ruffo,
    Yuzuru Sato, Christian Beck, Rainer Klages, "Transition to anomalous dynamics in a simple
-   random map", arXiv:2308.09269 (v1), https://arxiv.org/abs/2308.09269, DOI:
+   random map", arXiv:2308.09269 (v2), https://arxiv.org/abs/2308.09269, DOI:
    https://doi.org/10.1063/5.0176310. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ Stationary expectation with respect to the invariant density $\rho_p$, dyadic in
 decomposition, exact closed-form $m$-th moments, mean and variance, and exact analytical position
 autocorrelation functions $\langle x_k x_0 \rangle$ and normalized correlation functions
 $\mathrm{nCF}(p, k)$ for small times $k = 1, 2, 3$ and the deterministic doubling-map limit
-$p = 1$ (`arXiv:2308.09269v1`, Sections 3.1–3.2 and Appendices C–D), under standard Lean axioms.
+$p = 1$ (`arXiv:2308.09269v2`, Sections 3.1–3.2 and Appendices C–D), under standard Lean axioms.
 
 ## Main declarations
 

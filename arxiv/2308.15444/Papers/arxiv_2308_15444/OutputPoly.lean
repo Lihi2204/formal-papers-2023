@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caroline Brosse, Oscar Defrain, Kazuhiro
    Kurita, Vincent Limouzy, Takeaki Uno, Kunihiro Wasa, "On the hardness of inclusion-wise
-   minimal separators enumeration", arXiv:2308.15444 (v1), https://arxiv.org/abs/2308.15444v1.
+   minimal separators enumeration", arXiv:2308.15444 (v2), https://arxiv.org/abs/2308.15444v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Computability.Complexity.PolynomialTime.Composition
 /-!
 # Output-Polynomial Enumeration, Separator Verification, and Polynomial Cutoff Simulation
 
-Formalizes the complexity-theoretic and combinatorial ingredients of `arXiv:2308.15444v1`:
+Formalizes the complexity-theoretic and combinatorial ingredients of `arXiv:2308.15444v2`:
 1. The cubic upper bound $\binom{n}{1} + \binom{n}{2} + \binom{n}{3} \le n^3$ on families of
    non-empty vertex subsets of size $< 4$ and its contrapositive above $n^3$.
 2. Polynomial-time decidability on `SimpleGraph.FinGraph` of vertex separation

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florent Barret, Niccolò Torri,
    "Hydrodynamic limit of the Schelling model with spontaneous Glauber and Kawasaki dynamics",
-   arXiv:2302.09866v2, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
+   arXiv:2302.09866v4, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 
 Formalizes Proposition 6.4 (`\label{prop:v_t-v_0}`) in Section 6.2.2 and the deterministic `[0, 1]`-
 density local well-posedness component of `\label{thm:convergence}` / `\label{eq:hydrlimit}` in
-`arXiv:2302.09866v2`:
+`arXiv:2302.09866v4`:
 
 1. **Local uniqueness and measure-zero threshold level sets**
    (`exists_local_unique_isSubdiffMildSolution`, `\label{prop:v_t-v_0}`): when `v₀ ∘ torusProj` is

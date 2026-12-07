@@ -13,6 +13,8 @@ module
 
 public import Papers.arxiv_2305_18929.Basic
 
+import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
+
 /-!
 # Press-Clip21-GD State Dynamics, Lyapunov Function, and Auxiliary Bounds
 
@@ -24,7 +26,7 @@ Islamov, Karray, and Richtárik, *"Clip21: Error Feedback for Gradient Clipping"
 
 1. **Deterministic contractive compression and `Press-Clip21-GD` iterates**:
    `IsContractiveCompressor`, `pressClip21State`, `pressClip21Vel`, `pressClip21PrevVel`,
-   `pressClip21AvgVel`, `pressClip21Iter`, and `pressClip21Lyapunov`.
+   `pressClip21AvgVel`, `pressClip21Iter`, `pressClip21Eta`, and `pressClip21Lyapunov`.
 2. **Residual, velocity, and stepsize auxiliary bounds**:
    per-worker residual recursion (`norm_grad_sub_pressClip21Vel_le`), average compressed-clipped
    discrepancy bound (`norm_avg_compress_clip_sub_le`), initial velocity bound
@@ -39,8 +41,9 @@ Islamov, Karray, and Richtárik, *"Clip21: Error Feedback for Gradient Clipping"
   predicate (`0 < α ≤ 1` and `‖C v - v‖ ^ 2 ≤ (1 - α) * ‖v‖ ^ 2`).
 * `Papers.arxiv_2305_18929.pressClip21State`, `Papers.arxiv_2305_18929.pressClip21Vel`,
   `Papers.arxiv_2305_18929.pressClip21PrevVel`, `Papers.arxiv_2305_18929.pressClip21AvgVel`,
-  `Papers.arxiv_2305_18929.pressClip21Iter`, `Papers.arxiv_2305_18929.pressClip21Lyapunov`:
-  `Press-Clip21-GD` state sequences and Lyapunov function.
+  `Papers.arxiv_2305_18929.pressClip21Iter`, `Papers.arxiv_2305_18929.pressClip21Eta`,
+  `Papers.arxiv_2305_18929.pressClip21Lyapunov`:
+  `Press-Clip21-GD` state sequences, guarded clipping factor, and Lyapunov function.
 * `Papers.arxiv_2305_18929.norm_grad_sub_pressClip21Vel_le`,
   `Papers.arxiv_2305_18929.norm_avg_compress_clip_sub_le`,
   `Papers.arxiv_2305_18929.norm_pressClip21AvgVel_zero_le`,
@@ -53,11 +56,10 @@ Islamov, Karray, and Richtárik, *"Clip21: Error Feedback for Gradient Clipping"
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`), Appendices Q–R:
 
-* Appendix Q (`alg:ClipPress21-GD`): `IsContractiveCompressor`, `pressClip21State`,
+* Appendix Q (Algorithm 4, lines 2235–2251): `IsContractiveCompressor`, `pressClip21State`,
   `pressClip21Vel`, `pressClip21PrevVel`, `pressClip21AvgVel`, `pressClip21Iter`,
-  `pressClip21Lyapunov`.
-* Appendix R.1 (`claim:diff_v_f_multi_compclip`, `claim:v_0_multi_compclip`,
-  `claim:v_k_multi_compclip`, `claim:stepsize_range_compclip`):
+  `pressClip21Eta`, `pressClip21Lyapunov`.
+* Appendix R.1 (Claims R.1–R.4, lines 2307–2418):
   `norm_grad_sub_pressClip21Vel_le`, `norm_pressClip21AvgVel_zero_le`,
   `norm_pressClip21AvgVel_le`, `four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le`,
   `four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le_of_le_one`,
@@ -65,15 +67,15 @@ From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`), Appendices Q–R:
 
 ## Formalization Notes
 
-* In `claim:stepsize_range_compclip` and `\eqref{eq:stepsize_compclip_clipped_EF21}` (lines 2270
-  and 2411 of `Clip21-neurIPS.tex`, `arXiv:2305.18929v1`), `2 β L_max` (or `√(2 β) L_max` in the
-  theorem display) appears in place of the sharp denominator `2 √β L_max`; for `0 < β ≤ 1`,
-  `2 β L_max ≤ 2 √β L_max` and `√(2 β) L_max ≤ 2 √β L_max`, so both published denominator forms
-  imply the bound (`four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le_of_le_one` and
+* In Claim R.4 and Theorem Q.1, Equation (88) (lines 2270 and 2411 of `Clip21-neurIPS.tex`,
+  `arXiv:2305.18929v1`), `2 β L_max` (or `√(2 β) L_max` in the theorem display) appears in place
+  of the sharp denominator `2 √β L_max`; for `0 < β ≤ 1`, `2 β L_max ≤ 2 √β L_max` and
+  `√(2 β) L_max ≤ 2 √β L_max`, so both published denominator forms imply the bound
+  (`four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le_of_le_one` and
   `four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le_of_sqrt_two_mul`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,21 +98,21 @@ def IsContractiveCompressor (C : E → E) (α : ℝ) : Prop :=
 /-- Defining condition for `IsContractiveCompressor`. -/
 theorem isContractiveCompressor_def (C : E → E) (α : ℝ) :
     IsContractiveCompressor C α =
-      (0 < α ∧ α ≤ 1 ∧ ∀ v : E, ‖C v - v‖ ^ 2 ≤ (1 - α) * ‖v‖ ^ 2) := rfl
+      (0 < α ∧ α ≤ 1 ∧ ∀ v : E, ‖C v - v‖ ^ 2 ≤ (1 - α) * ‖v‖ ^ 2) := by rfl
 
 /-- Characterization of `IsContractiveCompressor`. -/
-@[simp, grind =]
+@[grind =]
 theorem isContractiveCompressor_iff {C : E → E} {α : ℝ} :
     IsContractiveCompressor C α ↔
-      0 < α ∧ α ≤ 1 ∧ ∀ v : E, ‖C v - v‖ ^ 2 ≤ (1 - α) * ‖v‖ ^ 2 := Iff.rfl
+      0 < α ∧ α ≤ 1 ∧ ∀ v : E, ‖C v - v‖ ^ 2 ≤ (1 - α) * ‖v‖ ^ 2 := by rfl
 
 namespace IsContractiveCompressor
 
 /-- Positivity `0 < α` for an `α`-contractive compressor. -/
-theorem pos {C : E → E} {α : ℝ} (hC : IsContractiveCompressor C α) : 0 < α := hC.1
+theorem pos {C : E → E} {α : ℝ} (hC : IsContractiveCompressor C α) : 0 < α := by exact hC.1
 
 /-- Upper bound `α ≤ 1` for an `α`-contractive compressor. -/
-theorem le_one {C : E → E} {α : ℝ} (hC : IsContractiveCompressor C α) : α ≤ 1 := hC.2.1
+theorem le_one {C : E → E} {α : ℝ} (hC : IsContractiveCompressor C α) : α ≤ 1 := by exact hC.2.1
 
 /-- Nonnegativity `0 ≤ 1 - α` for an `α`-contractive compressor. -/
 theorem one_sub_nonneg {C : E → E} {α : ℝ} (hC : IsContractiveCompressor C α) : 0 ≤ 1 - α :=
@@ -122,7 +124,7 @@ theorem one_sub_lt_one {C : E → E} {α : ℝ} (hC : IsContractiveCompressor C 
 
 /-- Squared norm contraction bound `‖C v - v‖ ^ 2 ≤ (1 - α) * ‖v‖ ^ 2`. -/
 theorem norm_sub_sq_le {C : E → E} {α : ℝ} (hC : IsContractiveCompressor C α) (v : E) :
-    ‖C v - v‖ ^ 2 ≤ (1 - α) * ‖v‖ ^ 2 := hC.2.2 v
+    ‖C v - v‖ ^ 2 ≤ (1 - α) * ‖v‖ ^ 2 := by exact hC.2.2 v
 
 /-- Reversed squared norm contraction bound `‖v - C v‖ ^ 2 ≤ (1 - α) * ‖v‖ ^ 2`. -/
 theorem sub_norm_sq_le {C : E → E} {α : ℝ} (hC : IsContractiveCompressor C α) (v : E) :
@@ -144,6 +146,50 @@ theorem sub_norm_le {C : E → E} {α : ℝ} (hC : IsContractiveCompressor C α)
 end IsContractiveCompressor
 
 end ContractiveCompressor
+
+section PressClip21Eta
+
+/-- Guarded effective clipping factor `η = min {1, τ / B}` (evaluating to `1` when `B ≤ τ`,
+including `B = 0`, matching `multiNodeEta` and `dpClip21Eta`). -/
+def pressClip21Eta (τ B : ℝ) : ℝ :=
+  if B ≤ τ then 1 else τ / B
+
+/-- Unfolding formula for `pressClip21Eta`. -/
+theorem pressClip21Eta_def (τ B : ℝ) :
+    pressClip21Eta τ B = if B ≤ τ then 1 else τ / B := by rfl
+
+/-- When `B ≤ τ`, `pressClip21Eta τ B = 1`. -/
+theorem pressClip21Eta_of_le {τ B : ℝ} (hB : B ≤ τ) : pressClip21Eta τ B = 1 :=
+  ite_eq_left_iff.2 fun h ↦ absurd hB h
+
+/-- When `τ < B`, `pressClip21Eta τ B = τ / B`. -/
+theorem pressClip21Eta_of_lt {τ B : ℝ} (hB : τ < B) : pressClip21Eta τ B = τ / B :=
+  ite_eq_right_iff.2 fun h ↦ absurd h (not_le.2 hB)
+
+/-- Whenever `0 < B`, `pressClip21Eta τ B = min 1 (τ / B)`. -/
+theorem pressClip21Eta_eq_min {τ B : ℝ} (hB : 0 < B) :
+    pressClip21Eta τ B = min 1 (τ / B) := by
+  rw [pressClip21Eta_def]
+  split_ifs with hle
+  · exact (min_eq_left ((one_le_div hB).2 hle)).symm
+  · exact (min_eq_right ((div_le_one hB).2 (not_le.1 hle).le)).symm
+
+/-- For `τ > 0`, `0 < pressClip21Eta τ B`. -/
+theorem pressClip21Eta_pos {τ : ℝ} (hτ : 0 < τ) (B : ℝ) : 0 < pressClip21Eta τ B := by
+  rw [pressClip21Eta_def]
+  split_ifs with hle
+  · exact zero_lt_one
+  · exact div_pos hτ (hτ.trans (not_le.1 hle))
+
+/-- For `τ ≥ 0`, `pressClip21Eta τ B ≤ 1`. -/
+theorem pressClip21Eta_le_one {τ : ℝ} (hτ : 0 ≤ τ) (B : ℝ) : pressClip21Eta τ B ≤ 1 := by
+  rw [pressClip21Eta_def]
+  split_ifs with hle
+  · exact le_rfl
+  · have hB : 0 < B := hτ.trans_lt (not_le.1 hle)
+    exact (div_le_one hB).2 (not_le.1 hle).le
+
+end PressClip21Eta
 
 section PressClip21Defs
 
@@ -189,19 +235,19 @@ def pressClip21Lyapunov (f : Fin n → E → ℝ) (fInf : ℝ) (C : E → E) (γ
 
 @[simp, grind =]
 theorem pressClip21Iter_zero (f : Fin n → E → ℝ) (C : E → E) (γ τ : ℝ) (x₀ : E)
-    (vInit : Fin n → E) : pressClip21Iter f C γ τ x₀ vInit 0 = x₀ := rfl
+    (vInit : Fin n → E) : pressClip21Iter f C γ τ x₀ vInit 0 = x₀ := by rfl
 
 @[simp, grind =]
 theorem pressClip21Iter_succ (f : Fin n → E → ℝ) (C : E → E) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (k : ℕ) :
     pressClip21Iter f C γ τ x₀ vInit (k + 1) =
-      pressClip21Iter f C γ τ x₀ vInit k - γ • pressClip21AvgVel f C γ τ x₀ vInit k := rfl
+      pressClip21Iter f C γ τ x₀ vInit k - γ • pressClip21AvgVel f C γ τ x₀ vInit k := by rfl
 
 @[simp, grind =]
 theorem pressClip21Vel_zero (f : Fin n → E → ℝ) (C : E → E) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (i : Fin n) :
     pressClip21Vel f C γ τ x₀ vInit 0 i =
-      vInit i + C (clip τ (gradient (f i) x₀ - vInit i)) := rfl
+      vInit i + C (clip τ (gradient (f i) x₀ - vInit i)) := by rfl
 
 @[simp, grind =]
 theorem pressClip21Vel_succ (f : Fin n → E → ℝ) (C : E → E) (γ τ : ℝ) (x₀ : E)
@@ -209,7 +255,7 @@ theorem pressClip21Vel_succ (f : Fin n → E → ℝ) (C : E → E) (γ τ : ℝ
     pressClip21Vel f C γ τ x₀ vInit (k + 1) i =
       let vPrev := pressClip21Vel f C γ τ x₀ vInit k i
       let xNext := pressClip21Iter f C γ τ x₀ vInit k - γ • pressClip21AvgVel f C γ τ x₀ vInit k
-      vPrev + C (clip τ (gradient (f i) xNext - vPrev)) := rfl
+      vPrev + C (clip τ (gradient (f i) xNext - vPrev)) := by rfl
 
 /-- Step recurrence for `pressClip21Vel` written in terms of `pressClip21Iter (k + 1)`. -/
 theorem pressClip21Vel_succ_eq (f : Fin n → E → ℝ) (C : E → E) (γ τ : ℝ) (x₀ : E)
@@ -217,17 +263,17 @@ theorem pressClip21Vel_succ_eq (f : Fin n → E → ℝ) (C : E → E) (γ τ : 
     pressClip21Vel f C γ τ x₀ vInit (k + 1) i =
       pressClip21Vel f C γ τ x₀ vInit k i +
         C (clip τ (gradient (f i) (pressClip21Iter f C γ τ x₀ vInit (k + 1)) -
-          pressClip21Vel f C γ τ x₀ vInit k i)) := rfl
+          pressClip21Vel f C γ τ x₀ vInit k i)) := by rfl
 
 @[simp, grind =]
 theorem pressClip21PrevVel_zero (f : Fin n → E → ℝ) (C : E → E) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (i : Fin n) :
-    pressClip21PrevVel f C γ τ x₀ vInit 0 i = vInit i := rfl
+    pressClip21PrevVel f C γ τ x₀ vInit 0 i = vInit i := by rfl
 
 @[simp, grind =]
 theorem pressClip21PrevVel_succ (f : Fin n → E → ℝ) (C : E → E) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (k : ℕ) (i : Fin n) :
-    pressClip21PrevVel f C γ τ x₀ vInit (k + 1) i = pressClip21Vel f C γ τ x₀ vInit k i := rfl
+    pressClip21PrevVel f C γ τ x₀ vInit (k + 1) i = pressClip21Vel f C γ τ x₀ vInit k i := by rfl
 
 /-- Unified recurrence `v_k^i = v_{k-1}^i + C (clip τ (∇ f_i(x_k) - v_{k-1}^i))` for all
 `k ≥ 0`. -/
@@ -243,19 +289,19 @@ theorem pressClip21Vel_eq_prev_add (f : Fin n → E → ℝ) (C : E → E) (γ �
 theorem pressClip21AvgVel_def (f : Fin n → E → ℝ) (C : E → E) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (k : ℕ) :
     pressClip21AvgVel f C γ τ x₀ vInit k =
-      (n : ℝ)⁻¹ • ∑ i : Fin n, pressClip21Vel f C γ τ x₀ vInit k i := rfl
+      (n : ℝ)⁻¹ • ∑ i : Fin n, pressClip21Vel f C γ τ x₀ vInit k i := by rfl
 
 /-- Initial value formula for `pressClip21AvgVel` at `k = 0`. -/
 theorem pressClip21AvgVel_zero (f : Fin n → E → ℝ) (C : E → E) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) :
     pressClip21AvgVel f C γ τ x₀ vInit 0 =
-      (n : ℝ)⁻¹ • ∑ i : Fin n, (vInit i + C (clip τ (gradient (f i) x₀ - vInit i))) := rfl
+      (n : ℝ)⁻¹ • ∑ i : Fin n, (vInit i + C (clip τ (gradient (f i) x₀ - vInit i))) := by rfl
 
 /-- Step value formula for `pressClip21AvgVel` at `k + 1`. -/
 theorem pressClip21AvgVel_succ (f : Fin n → E → ℝ) (C : E → E) (γ τ : ℝ) (x₀ : E)
     (vInit : Fin n → E) (k : ℕ) :
     pressClip21AvgVel f C γ τ x₀ vInit (k + 1) =
-      (n : ℝ)⁻¹ • ∑ i : Fin n, pressClip21Vel f C γ τ x₀ vInit (k + 1) i := rfl
+      (n : ℝ)⁻¹ • ∑ i : Fin n, pressClip21Vel f C γ τ x₀ vInit (k + 1) i := by rfl
 
 /-- Defining formula for `pressClip21Lyapunov`. -/
 theorem pressClip21Lyapunov_def (f : Fin n → E → ℝ) (fInf : ℝ) (C : E → E) (γ τ β : ℝ)
@@ -264,7 +310,7 @@ theorem pressClip21Lyapunov_def (f : Fin n → E → ℝ) (fInf : ℝ) (C : E �
       let x := pressClip21Iter f C γ τ x₀ vInit k
       (n : ℝ)⁻¹ * (∑ i : Fin n, f i x) - fInf +
         (γ / ((n : ℝ) * β)) * ∑ i : Fin n,
-          ‖gradient (f i) x - pressClip21Vel f C γ τ x₀ vInit k i‖ ^ 2 := rfl
+          ‖gradient (f i) x - pressClip21Vel f C γ τ x₀ vInit k i‖ ^ 2 := by rfl
 
 /-- Initial value formula for `pressClip21Lyapunov` at `k = 0`. -/
 theorem pressClip21Lyapunov_zero (f : Fin n → E → ℝ) (fInf : ℝ) (C : E → E)
@@ -272,7 +318,7 @@ theorem pressClip21Lyapunov_zero (f : Fin n → E → ℝ) (fInf : ℝ) (C : E �
     pressClip21Lyapunov f fInf C γ τ β x₀ vInit 0 =
       (n : ℝ)⁻¹ * (∑ i : Fin n, f i x₀) - fInf +
         (γ / ((n : ℝ) * β)) * ∑ i : Fin n,
-          ‖gradient (f i) x₀ - pressClip21Vel f C γ τ x₀ vInit 0 i‖ ^ 2 := rfl
+          ‖gradient (f i) x₀ - pressClip21Vel f C γ τ x₀ vInit 0 i‖ ^ 2 := by rfl
 
 /-- Step value formula for `pressClip21Lyapunov` at `k + 1`. -/
 theorem pressClip21Lyapunov_succ (f : Fin n → E → ℝ) (fInf : ℝ) (C : E → E)
@@ -281,7 +327,7 @@ theorem pressClip21Lyapunov_succ (f : Fin n → E → ℝ) (fInf : ℝ) (C : E �
       let x := pressClip21Iter f C γ τ x₀ vInit (k + 1)
       (n : ℝ)⁻¹ * (∑ i : Fin n, f i x) - fInf +
         (γ / ((n : ℝ) * β)) * ∑ i : Fin n,
-          ‖gradient (f i) x - pressClip21Vel f C γ τ x₀ vInit (k + 1) i‖ ^ 2 := rfl
+          ‖gradient (f i) x - pressClip21Vel f C γ τ x₀ vInit (k + 1) i‖ ^ 2 := by rfl
 
 end PressClip21Defs
 
@@ -377,7 +423,7 @@ theorem norm_avg_compress_clip_sub_le {n : ℕ}
 `vInit = 0`, `B = max_i ‖∇ f_i(x₀)‖ > τ`, and `0 < γ ≤ 2 / L`. -/
 theorem norm_pressClip21AvgVel_zero_le {n : ℕ}
     (hne : (Finset.univ : Finset (Fin n)).Nonempty) {f : Fin n → E → ℝ}
-    {LObj fInf : ℝ} {x₀ : E}
+    {LObj fInf : ℝ} {x₀ : E} (hL_pos : 0 < LObj)
     (hf_diff : ∀ i : Fin n, DifferentiableAt ℝ (f i) x₀)
     (hfObj : TauCeti.HasLipschitzGrad LObj (fun y ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, f i y)
       (gradient (fun y ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, f i y)))
@@ -405,9 +451,6 @@ theorem norm_pressClip21AvgVel_zero_le {n : ℕ}
     have h1 := norm_add_le (gradient fObj x₀)
       ((n : ℝ)⁻¹ • ∑ i : Fin n, (C (clip τ (gradient (f i) x₀)) - gradient (f i) x₀))
     rw [← hv0_eq] at h1; linarith
-  have hL_pos : 0 < LObj := by
-    by_contra! hle
-    have hdiv : 2 / LObj ≤ 0 := div_nonpos_of_nonneg_of_nonpos zero_le_two hle; linarith
   have hF₀_nn : 0 ≤ fObj x₀ - fInf := sub_nonneg.2 (hlow x₀)
   have hF₀_le_φ₀ : fObj x₀ - fInf ≤ φ₀ := by
     dsimp only [φ₀]; rw [pressClip21Lyapunov_zero]
@@ -439,6 +482,7 @@ previous velocity and gradient bounds, and `0 < γ ≤ (1 - 1 / √2) / L`,
 `‖v_k‖ ≤ √(4 / γ * φ₀) + 2 * (B - (1 - √(1 - α)) * τ)`. -/
 theorem norm_pressClip21AvgVel_le {n : ℕ}
     (hne : (Finset.univ : Finset (Fin n)).Nonempty) {f : Fin n → E → ℝ} {LObj fInf : ℝ}
+    (hL_pos : 0 < LObj)
     (hfObj : TauCeti.HasLipschitzGrad LObj (fun y ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, f i y)
       (gradient (fun y ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, f i y)))
     {C : E → E} {α : ℝ} (hC : IsContractiveCompressor C α)
@@ -486,13 +530,6 @@ theorem norm_pressClip21AvgVel_le {n : ℕ}
     rw [← hvk_eq] at h1; linarith
   have hsqrt2_gt : 1 < Real.sqrt 2 :=
     lt_of_eq_of_lt Real.sqrt_one.symm (Real.sqrt_lt_sqrt zero_le_one one_lt_two)
-  have hnum_pos : 0 < 1 - 1 / Real.sqrt 2 := by
-    rw [sub_pos, div_lt_one (zero_lt_one.trans hsqrt2_gt)]; exact hsqrt2_gt
-  have hL_pos : 0 < LObj := by
-    by_contra! hle
-    have hdiv : (1 - 1 / Real.sqrt 2) / LObj ≤ 0 :=
-      div_nonpos_of_nonneg_of_nonpos hnum_pos.le hle
-    linarith
   have hLγ_le : LObj * γ ≤ 1 - 1 / Real.sqrt 2 := by
     rw [mul_comm]; exact (le_div_iff₀ hL_pos).1 hγ_le
   have hLγ_half : LObj * γ ≤ 1 / 2 := by
@@ -547,7 +584,7 @@ private lemma four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le_of_den_le {n : �
       let G₀ := Real.sqrt ((n : ℝ)⁻¹ * ∑ i : Fin n,
         (max 0 (‖gradient (f i) x₀‖ - τ) + Real.sqrt (1 - α) * τ) ^ 2)
       let num := (1 - Real.sqrt (1 - α)) * τ
-      γ ≤ num ^ 2 / (16 * LMax ^ 2 *
+      F₀ + G₀ = 0 ∨ γ ≤ num ^ 2 / (16 * LMax ^ 2 *
         (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (d * LMax))) ^ 2)) :
     4 * LMax * Real.sqrt (γ * pressClip21Lyapunov f fInf C γ τ β x₀ vInit 0) ≤
       (1 - Real.sqrt (1 - α)) * τ / 2 := by
@@ -556,7 +593,7 @@ private lemma four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le_of_den_le {n : �
   set G₀ := Real.sqrt ((n : ℝ)⁻¹ * ∑ i : Fin n,
     (max 0 (‖gradient (f i) x₀‖ - τ) + Real.sqrt (1 - α) * τ) ^ 2)
   set num := (1 - Real.sqrt (1 - α)) * τ
-  change γ ≤ num ^ 2 / (16 * LMax ^ 2 *
+  change F₀ + G₀ = 0 ∨ γ ≤ num ^ 2 / (16 * LMax ^ 2 *
     (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (d * LMax))) ^ 2) at hγ_le
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.2 (by simpa using hne.card_pos)
   have hsqrt_lt : Real.sqrt (1 - α) < 1 :=
@@ -565,62 +602,6 @@ private lemma four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le_of_den_le {n : �
   have hnum_pos : 0 < num := mul_pos (by linarith) hτ
   have hG₀_nn : 0 ≤ G₀ := Real.sqrt_nonneg _
   have hsqrt_β_pos : 0 < Real.sqrt β := Real.sqrt_pos.2 hβ_pos
-  have hpos : 0 < F₀ + 4 * (4 / Real.sqrt β) * ((1 - Real.sqrt (1 - α)) / 2) * τ /
-      ((4 : ℝ) ^ 2 * LMax) * G₀ := by
-    have hterm_nn : 0 ≤ F₀ + G₀ * num / (2 * Real.sqrt β * LMax) := by positivity
-    have hterm_ne : F₀ + G₀ * num / (2 * Real.sqrt β * LMax) ≠ 0 := by
-      intro heq
-      have hF0_eq : F₀ = 0 := by
-        have h1 : 0 ≤ G₀ * num / (2 * Real.sqrt β * LMax) := by positivity
-        linarith
-      have hG0_eq : G₀ = 0 := by
-        have h1 : G₀ * num / (2 * Real.sqrt β * LMax) = 0 := by linarith
-        rcases div_eq_zero_iff.1 h1 with hmul | hden
-        · exact (mul_eq_zero.1 hmul).resolve_right hnum_pos.ne'
-        · exact absurd hden (by positivity)
-      have hden0 : 16 * LMax ^ 2 *
-          (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (d * LMax))) ^ 2 = 0 := by
-        rw [hF0_eq, hG0_eq]; simp
-      rw [hden0, div_zero] at hγ_le; linarith
-    have hlt := lt_of_le_of_ne hterm_nn (Ne.symm hterm_ne)
-    convert hlt using 1; dsimp only [num]; ring
-  have hdiv_le : G₀ * num / (2 * Real.sqrt β * LMax) ≤ G₀ * num / (d * LMax) :=
-    div_le_div_of_nonneg_left (mul_nonneg hG₀_nn hnum_pos.le) (by positivity)
-      (mul_le_mul_of_nonneg_right hd_le hLMax.le)
-  have hden_le :
-      16 * LMax ^ 2 *
-        (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax))) ^ 2 ≤
-      16 * LMax ^ 2 * (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (d * LMax))) ^ 2 := by
-    have hsqrt_le : Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax)) ≤
-        Real.sqrt (F₀ + G₀ * num / (d * LMax)) :=
-      Real.sqrt_le_sqrt (add_le_add_right hdiv_le F₀)
-    gcongr
-  have hden_pos : 0 < 16 * LMax ^ 2 *
-      (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax))) ^ 2 := by
-    have hpos' : 0 < F₀ + G₀ * num / (2 * Real.sqrt β * LMax) := by
-      convert hpos using 1; dsimp only [num]; ring
-    have hs : 0 < Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax)) := by
-      linarith [Real.sqrt_nonneg F₀, Real.sqrt_pos.2 hpos']
-    positivity
-  have hγ_le_2sqrt : γ ≤ num ^ 2 / (16 * LMax ^ 2 *
-      (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax))) ^ 2) :=
-    hγ_le.trans (div_le_div_of_nonneg_left (sq_nonneg num) hden_pos hden_le)
-  have hγ_le' : γ ≤ 4 * ((1 - Real.sqrt (1 - α)) / 2) ^ 2 * τ ^ 2 /
-      ((4 : ℝ) ^ 2 * LMax ^ 2 * (Real.sqrt F₀ + Real.sqrt (F₀ +
-        4 * (4 / Real.sqrt β) * ((1 - Real.sqrt (1 - α)) / 2) * τ /
-          ((4 : ℝ) ^ 2 * LMax) * G₀)) ^ 2) := by
-    have hnum_eq : 4 * ((1 - Real.sqrt (1 - α)) / 2) ^ 2 * τ ^ 2 = num ^ 2 := by
-      dsimp only [num]; ring
-    have hden_eq : (4 : ℝ) ^ 2 * LMax ^ 2 * (Real.sqrt F₀ + Real.sqrt (F₀ +
-          4 * (4 / Real.sqrt β) * ((1 - Real.sqrt (1 - α)) / 2) * τ /
-            ((4 : ℝ) ^ 2 * LMax) * G₀)) ^ 2 =
-        16 * LMax ^ 2 *
-          (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax))) ^ 2 := by
-      dsimp only [num]; ring_nf
-    rw [hnum_eq, hden_eq]; exact hγ_le_2sqrt
-  have hbound := stepsize_sqrt_linear_bound (c₁ := 4) (c₂ := 4 / Real.sqrt β)
-    (c₃ := (1 - Real.sqrt (1 - α)) / 2) (F₀ := F₀) (G₀ := G₀) (τ := τ) (L := LMax) (γ := γ)
-    (by positivity) (by positivity) hc₃_pos hF₀ hG₀_nn hτ hLMax hpos hγ_pos.le hγ_le'
   have hGtilde : (n : ℝ)⁻¹ * ∑ i : Fin n,
       ‖gradient (f i) x₀ - pressClip21Vel f C γ τ x₀ vInit 0 i‖ ^ 2 ≤ G₀ ^ 2 := by
     rw [Real.sq_sqrt (by positivity)]
@@ -651,24 +632,89 @@ private lemma four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le_of_den_le {n : �
     have hmul : (γ / β) * Gtilde ≤ (γ / β) * G₀ ^ 2 :=
       mul_le_mul_of_nonneg_left hGtilde (div_nonneg hγ_pos.le hβ_pos.le)
     dsimp only [F₀]; linarith
-  have hsqrt_tri : Real.sqrt (γ * pressClip21Lyapunov f fInf C γ τ β x₀ vInit 0) ≤
-      Real.sqrt (γ * F₀) + (γ / Real.sqrt β) * G₀ := by
-    have h1 : Real.sqrt (γ * pressClip21Lyapunov f fInf C γ τ β x₀ vInit 0) ≤
-        Real.sqrt (γ * F₀ + (γ / Real.sqrt β * G₀) ^ 2) := by
-      refine Real.sqrt_le_sqrt ?_
-      have hsq : γ * (F₀ + (γ / β) * G₀ ^ 2) = γ * F₀ + (γ / Real.sqrt β * G₀) ^ 2 := by
-        have hdiv_sq : (γ / Real.sqrt β * G₀) ^ 2 =
-            γ ^ 2 / (Real.sqrt β) ^ 2 * G₀ ^ 2 := by ring
-        rw [hdiv_sq, Real.sq_sqrt hβ_pos.le]; ring
-      nlinarith [hφ₀_le, hγ_pos.le]
-    have h2 :=
-      sqrt_add_le_sqrt_add (mul_nonneg hγ_pos.le hF₀) (sq_nonneg (γ / Real.sqrt β * G₀))
-    rw [Real.sqrt_sq (by positivity)] at h2
-    exact h1.trans h2
-  have halg1 : 4 * LMax * (Real.sqrt (γ * F₀) + (γ / Real.sqrt β) * G₀) =
-      4 * LMax * Real.sqrt (γ * F₀) + (4 / Real.sqrt β) * LMax * G₀ * γ := by ring
-  have halg2 : ((1 - Real.sqrt (1 - α)) / 2) * τ = (1 - Real.sqrt (1 - α)) * τ / 2 := by ring
-  nlinarith [hsqrt_tri, hbound, halg1, halg2, hLMax]
+  rcases eq_or_lt_of_le (add_nonneg hF₀ hG₀_nn) with hFG0 | hFG_pos
+  · have hF0_eq : F₀ = 0 := by linarith
+    have hG0_eq : G₀ = 0 := by linarith
+    have hφ₀_le0 : pressClip21Lyapunov f fInf C γ τ β x₀ vInit 0 ≤ 0 := by
+      simpa [hF0_eq, hG0_eq] using hφ₀_le
+    have hsqrt0 : Real.sqrt (γ * pressClip21Lyapunov f fInf C γ τ β x₀ vInit 0) = 0 :=
+      Real.sqrt_eq_zero_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hγ_pos.le hφ₀_le0)
+    rw [hsqrt0, mul_zero]
+    exact div_nonneg hnum_pos.le zero_le_two
+  · have hγ_le_val : γ ≤ num ^ 2 / (16 * LMax ^ 2 *
+        (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (d * LMax))) ^ 2) :=
+      hγ_le.resolve_left hFG_pos.ne'
+    have hpos : 0 < F₀ + 4 * (4 / Real.sqrt β) * ((1 - Real.sqrt (1 - α)) / 2) * τ /
+        ((4 : ℝ) ^ 2 * LMax) * G₀ := by
+      have hterm_nn : 0 ≤ F₀ + G₀ * num / (2 * Real.sqrt β * LMax) := by positivity
+      have hterm_ne : F₀ + G₀ * num / (2 * Real.sqrt β * LMax) ≠ 0 := by
+        intro heq
+        have hF0_eq : F₀ = 0 := by
+          have h1 : 0 ≤ G₀ * num / (2 * Real.sqrt β * LMax) := by positivity
+          linarith
+        have hG0_eq : G₀ = 0 := by
+          have h1 : G₀ * num / (2 * Real.sqrt β * LMax) = 0 := by linarith
+          rcases div_eq_zero_iff.1 h1 with hmul | hden
+          · exact (mul_eq_zero.1 hmul).resolve_right hnum_pos.ne'
+          · exact absurd hden (by positivity)
+        linarith
+      have hlt := lt_of_le_of_ne hterm_nn (Ne.symm hterm_ne)
+      convert hlt using 1; dsimp only [num]; ring
+    have hdiv_le : G₀ * num / (2 * Real.sqrt β * LMax) ≤ G₀ * num / (d * LMax) :=
+      div_le_div_of_nonneg_left (mul_nonneg hG₀_nn hnum_pos.le) (by positivity)
+        (mul_le_mul_of_nonneg_right hd_le hLMax.le)
+    have hden_le :
+        16 * LMax ^ 2 *
+          (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax))) ^ 2 ≤
+        16 * LMax ^ 2 * (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (d * LMax))) ^ 2 := by
+      have hsqrt_le : Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax)) ≤
+          Real.sqrt (F₀ + G₀ * num / (d * LMax)) :=
+        Real.sqrt_le_sqrt (add_le_add_right hdiv_le F₀)
+      gcongr
+    have hden_pos : 0 < 16 * LMax ^ 2 *
+        (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax))) ^ 2 := by
+      have hpos' : 0 < F₀ + G₀ * num / (2 * Real.sqrt β * LMax) := by
+        convert hpos using 1; dsimp only [num]; ring
+      have hs : 0 < Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax)) := by
+        linarith [Real.sqrt_nonneg F₀, Real.sqrt_pos.2 hpos']
+      positivity
+    have hγ_le_2sqrt : γ ≤ num ^ 2 / (16 * LMax ^ 2 *
+        (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax))) ^ 2) :=
+      hγ_le_val.trans (div_le_div_of_nonneg_left (sq_nonneg num) hden_pos hden_le)
+    have hγ_le' : γ ≤ 4 * ((1 - Real.sqrt (1 - α)) / 2) ^ 2 * τ ^ 2 /
+        ((4 : ℝ) ^ 2 * LMax ^ 2 * (Real.sqrt F₀ + Real.sqrt (F₀ +
+          4 * (4 / Real.sqrt β) * ((1 - Real.sqrt (1 - α)) / 2) * τ /
+            ((4 : ℝ) ^ 2 * LMax) * G₀)) ^ 2) := by
+      have hnum_eq : 4 * ((1 - Real.sqrt (1 - α)) / 2) ^ 2 * τ ^ 2 = num ^ 2 := by
+        dsimp only [num]; ring
+      have hden_eq : (4 : ℝ) ^ 2 * LMax ^ 2 * (Real.sqrt F₀ + Real.sqrt (F₀ +
+            4 * (4 / Real.sqrt β) * ((1 - Real.sqrt (1 - α)) / 2) * τ /
+              ((4 : ℝ) ^ 2 * LMax) * G₀)) ^ 2 =
+          16 * LMax ^ 2 *
+            (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax))) ^ 2 := by
+        dsimp only [num]; ring_nf
+      rw [hnum_eq, hden_eq]; exact hγ_le_2sqrt
+    have hbound := stepsize_sqrt_linear_bound (c₁ := 4) (c₂ := 4 / Real.sqrt β)
+      (c₃ := (1 - Real.sqrt (1 - α)) / 2) (F₀ := F₀) (G₀ := G₀) (τ := τ) (L := LMax) (γ := γ)
+      (by positivity) (by positivity) hc₃_pos hF₀ hG₀_nn hτ hLMax hpos hγ_pos.le hγ_le'
+    have hsqrt_tri : Real.sqrt (γ * pressClip21Lyapunov f fInf C γ τ β x₀ vInit 0) ≤
+        Real.sqrt (γ * F₀) + (γ / Real.sqrt β) * G₀ := by
+      have h1 : Real.sqrt (γ * pressClip21Lyapunov f fInf C γ τ β x₀ vInit 0) ≤
+          Real.sqrt (γ * F₀ + (γ / Real.sqrt β * G₀) ^ 2) := by
+        refine Real.sqrt_le_sqrt ?_
+        have hsq : γ * (F₀ + (γ / β) * G₀ ^ 2) = γ * F₀ + (γ / Real.sqrt β * G₀) ^ 2 := by
+          have hdiv_sq : (γ / Real.sqrt β * G₀) ^ 2 =
+              γ ^ 2 / (Real.sqrt β) ^ 2 * G₀ ^ 2 := by ring
+          rw [hdiv_sq, Real.sq_sqrt hβ_pos.le]; ring
+        nlinarith [hφ₀_le, hγ_pos.le]
+      have h2 :=
+        sqrt_add_le_sqrt_add (mul_nonneg hγ_pos.le hF₀) (sq_nonneg (γ / Real.sqrt β * G₀))
+      rw [Real.sqrt_sq (by positivity)] at h2
+      exact h1.trans h2
+    have halg1 : 4 * LMax * (Real.sqrt (γ * F₀) + (γ / Real.sqrt β) * G₀) =
+        4 * LMax * Real.sqrt (γ * F₀) + (4 / Real.sqrt β) * LMax * G₀ * γ := by ring
+    have halg2 : ((1 - Real.sqrt (1 - α)) / 2) * τ = (1 - Real.sqrt (1 - α)) * τ / 2 := by ring
+    nlinarith [hsqrt_tri, hbound, halg1, halg2, hLMax]
 
 /-- Radical-linear stepsize bound with sharp denominator `2 * √β * LMax`, valid for all
 `β > 0`. -/
@@ -682,7 +728,7 @@ theorem four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le {n : ℕ}
       let G₀ := Real.sqrt ((n : ℝ)⁻¹ * ∑ i : Fin n,
         (max 0 (‖gradient (f i) x₀‖ - τ) + Real.sqrt (1 - α) * τ) ^ 2)
       let num := (1 - Real.sqrt (1 - α)) * τ
-      γ ≤ num ^ 2 / (16 * LMax ^ 2 *
+      F₀ + G₀ = 0 ∨ γ ≤ num ^ 2 / (16 * LMax ^ 2 *
         (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * Real.sqrt β * LMax))) ^ 2)) :
     4 * LMax * Real.sqrt (γ * pressClip21Lyapunov f fInf C γ τ β x₀ vInit 0) ≤
       (1 - Real.sqrt (1 - α)) * τ / 2 :=
@@ -701,7 +747,7 @@ theorem four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le_of_le_one {n : ℕ}
       let G₀ := Real.sqrt ((n : ℝ)⁻¹ * ∑ i : Fin n,
         (max 0 (‖gradient (f i) x₀‖ - τ) + Real.sqrt (1 - α) * τ) ^ 2)
       let num := (1 - Real.sqrt (1 - α)) * τ
-      γ ≤ num ^ 2 / (16 * LMax ^ 2 *
+      F₀ + G₀ = 0 ∨ γ ≤ num ^ 2 / (16 * LMax ^ 2 *
         (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (2 * β * LMax))) ^ 2)) :
     4 * LMax * Real.sqrt (γ * pressClip21Lyapunov f fInf C γ τ β x₀ vInit 0) ≤
       (1 - Real.sqrt (1 - α)) * τ / 2 := by
@@ -723,7 +769,7 @@ theorem four_mul_LMax_mul_sqrt_gamma_mul_lyapunov_zero_le_of_sqrt_two_mul {n : �
       let G₀ := Real.sqrt ((n : ℝ)⁻¹ * ∑ i : Fin n,
         (max 0 (‖gradient (f i) x₀‖ - τ) + Real.sqrt (1 - α) * τ) ^ 2)
       let num := (1 - Real.sqrt (1 - α)) * τ
-      γ ≤ num ^ 2 / (16 * LMax ^ 2 *
+      F₀ + G₀ = 0 ∨ γ ≤ num ^ 2 / (16 * LMax ^ 2 *
         (Real.sqrt F₀ + Real.sqrt (F₀ + G₀ * num / (Real.sqrt (2 * β) * LMax))) ^ 2)) :
     4 * LMax * Real.sqrt (γ * pressClip21Lyapunov f fInf C γ τ β x₀ vInit 0) ≤
       (1 - Real.sqrt (1 - α)) * τ / 2 := by

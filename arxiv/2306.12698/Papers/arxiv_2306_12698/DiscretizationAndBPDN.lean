@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Leblanc, Mathias Hofer, Siddharth
    Sivankutty, Hervé Rigneault, Laurent Jacques, "Interferometric lensless imaging: rank-one
-   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v1),
-   https://arxiv.org/abs/2306.12698v1, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
+   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v3),
+   https://arxiv.org/abs/2306.12698v3, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes the working assumptions, 1-D/2-D DFT discretization, matr
 $\mathcal{T}$ and Frobenius-to-$\ell_2$ equivalence, visibility sampling
 $\mathrm{RIP}_{\ell_2/\ell_2}$ and Section IV-B limitations, and $\mathrm{RIP}_{\ell_2/\ell_1}$
 instance-optimal recovery for $\mathrm{BPDN}_{\ell_1}$ and noiseless constrained Lasso from
-`arXiv:2306.12698v1` (Sections IV-A, IV-B, IV-D, IV-E, and Appendix B):
+`arXiv:2306.12698v3` (Sections IV-A, IV-B, IV-D, IV-E, and Appendix B):
 
 1. **Working Assumptions A.1–A.2 and 1-D/2-D DFT unitarity**: `fovSquare`, `IsBoundedFOV`,
    `IsBoundedFOV.support_mul_subset`, `IsBoundedFOV.mul_eq_zero_on_frontier`, `IsBoundedFOV.mul`,
@@ -76,16 +76,15 @@ instance-optimal recovery for $\mathrm{BPDN}_{\ell_1}$ and noiseless constrained
 
 ## Source correspondence
 
-Corresponds to `paper.tex`: Section IV-A (`\label{sec:work-hyp}`,
-Assumptions A.1–A.5, Eqs. (19)–(20)), Section IV-B, Section IV-D
-(`\label{sec:rec-anl}`, Proposition 1 `\label{prop:L2L1}`), Section IV-E, and Appendix B.
+Corresponds to `paper.tex`: Section IV-A (Assumptions A.1–A.5, Eqs. (19)–(20)), Section IV-B,
+Section IV-D (Proposition 1), Section IV-E, and Appendix B.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 open scoped BigOperators Matrix
@@ -100,9 +99,9 @@ def fovSquare (L : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | ∀ i : Fin 2, x i ∈ Set.Icc (-L / 2) (L / 2)}
 /-- Definitional unfolding of `fovSquare`. -/
 lemma fovSquare_def (L : ℝ) :
-    fovSquare L = {x | ∀ i : Fin 2, x i ∈ Set.Icc (-L / 2) (L / 2)} := rfl
+    fovSquare L = {x | ∀ i : Fin 2, x i ∈ Set.Icc (-L / 2) (L / 2)} := by rfl
 @[simp, grind =] lemma mem_fovSquare_iff {L : ℝ} {x : EuclideanSpace ℝ (Fin 2)} :
-    x ∈ fovSquare L ↔ ∀ i : Fin 2, x i ∈ Set.Icc (-L / 2) (L / 2) := Iff.rfl
+    x ∈ fovSquare L ↔ ∀ i : Fin 2, x i ∈ Set.Icc (-L / 2) (L / 2) := by rfl
 lemma zero_mem_fovSquare {L : ℝ} (hL : 0 ≤ L) : (0 : EuclideanSpace ℝ (Fin 2)) ∈ fovSquare L := by
   intro i; simp only [PiLp.zero_apply, Set.mem_Icc]; constructor <;> linarith
 /-- Bounded field-of-view hypothesis: $c, \lambda, z, d > 0$, $\mathrm{supp}(w) \subseteq
@@ -114,11 +113,11 @@ def IsBoundedFOV (w : Plane2D → ℝ) (c lam z d : ℝ) : Prop :=
 lemma isBoundedFOV_def (w : Plane2D → ℝ) (c lam z d : ℝ) :
     IsBoundedFOV w c lam z d = (0 < c ∧ 0 < lam ∧ 0 < z ∧ 0 < d ∧
       Function.support w ⊆ fovSquare (c * lam * z / d) ∧
-      ∀ x ∈ frontier (fovSquare (c * lam * z / d)), w x = 0) := rfl
+      ∀ x ∈ frontier (fovSquare (c * lam * z / d)), w x = 0) := by rfl
 @[simp, grind =] lemma isBoundedFOV_iff {w : Plane2D → ℝ} {c lam z d : ℝ} :
     IsBoundedFOV w c lam z d ↔ 0 < c ∧ 0 < lam ∧ 0 < z ∧ 0 < d ∧
       Function.support w ⊆ fovSquare (c * lam * z / d) ∧
-      ∀ x ∈ frontier (fovSquare (c * lam * z / d)), w x = 0 := Iff.rfl
+      ∀ x ∈ frontier (fovSquare (c * lam * z / d)), w x = 0 := by rfl
 /-- Under `IsBoundedFOV w c lam z d`, the FOV side length $L = c \lambda z / d$ is positive. -/
 lemma IsBoundedFOV.fovLength_pos {w : Plane2D → ℝ} {c lam z d : ℝ}
     (hw : IsBoundedFOV w c lam z d) : 0 < c * lam * z / d := by
@@ -151,12 +150,12 @@ lemma isBandlimitedImage_def (w f : Plane2D → ℝ) (L : ℝ) (N₁ : ℕ) :
     IsBandlimitedImage w f L N₁ = ((∃ B ≥ 0, ∀ x, |f x| ≤ B) ∧
       MeasureTheory.Integrable (vignettedImage w f) ∧ 0 < L ∧ 0 < N₁ ∧
       ∀ χ : Plane2D, (N₁ : ℝ) / L / 2 ≤ max |χ 0| |χ 1| →
-        realFourierTransform2D (vignettedImage w f) χ = 0) := rfl
+        realFourierTransform2D (vignettedImage w f) χ = 0) := by rfl
 @[simp, grind =] lemma isBandlimitedImage_iff {w f : Plane2D → ℝ} {L : ℝ} {N₁ : ℕ} :
     IsBandlimitedImage w f L N₁ ↔ (∃ B ≥ 0, ∀ x, |f x| ≤ B) ∧
       MeasureTheory.Integrable (vignettedImage w f) ∧ 0 < L ∧ 0 < N₁ ∧
       ∀ χ : Plane2D, (N₁ : ℝ) / L / 2 ≤ max |χ 0| |χ 1| →
-        realFourierTransform2D (vignettedImage w f) χ = 0 := Iff.rfl
+        realFourierTransform2D (vignettedImage w f) χ = 0 := by rfl
 /-- Under `IsBandlimitedImage w f L N₁`, the vignetted image $f^\circ = w \cdot f$ is integrable.
 -/
 lemma IsBandlimitedImage.integrable {w f : Plane2D → ℝ} {L : ℝ} {N₁ : ℕ}
@@ -172,10 +171,10 @@ noncomputable def dftMatrix1D (N₁ : ℕ) : Matrix (Fin N₁) (Fin N₁) ℂ :=
     Complex.exp (-Complex.I * (2 * Real.pi * (k.1 : ℝ) * (l.1 : ℝ) / (N₁ : ℝ)))
 /-- Definitional unfolding of `dftMatrix1D`. -/
 lemma dftMatrix1D_def (N₁ : ℕ) : dftMatrix1D N₁ = Matrix.of fun k l ↦ (Real.sqrt N₁ : ℂ)⁻¹ *
-      Complex.exp (-Complex.I * (2 * Real.pi * (k.1 : ℝ) * (l.1 : ℝ) / (N₁ : ℝ))) := rfl
+      Complex.exp (-Complex.I * (2 * Real.pi * (k.1 : ℝ) * (l.1 : ℝ) / (N₁ : ℝ))) := by rfl
 @[simp, grind =] lemma dftMatrix1D_apply (N₁ : ℕ) (k l : Fin N₁) : dftMatrix1D N₁ k l =
     (Real.sqrt N₁ : ℂ)⁻¹ *
-      Complex.exp (-Complex.I * (2 * Real.pi * (k.1 : ℝ) * (l.1 : ℝ) / (N₁ : ℝ))) := rfl
+      Complex.exp (-Complex.I * (2 * Real.pi * (k.1 : ℝ) * (l.1 : ℝ) / (N₁ : ℝ))) := by rfl
 /-- Symmetry of the 1-D DFT matrix: $\boldsymbol{F}_1^\top = \boldsymbol{F}_1$. -/
 @[simp, grind =] lemma transpose_dftMatrix1D (N₁ : ℕ) : (dftMatrix1D N₁)ᵀ = dftMatrix1D N₁ := by
   ext k l; simp only [Matrix.transpose_apply, dftMatrix1D_apply]; congr 2; ring
@@ -252,9 +251,9 @@ noncomputable def dftMatrix2D (N₁ : ℕ) : Matrix (Fin N₁ × Fin N₁) (Fin 
   Matrix.kroneckerMap (· * ·) (dftMatrix1D N₁) (dftMatrix1D N₁)
 /-- Definitional unfolding of `dftMatrix2D`. -/
 lemma dftMatrix2D_def (N₁ : ℕ) :
-    dftMatrix2D N₁ = Matrix.kroneckerMap (· * ·) (dftMatrix1D N₁) (dftMatrix1D N₁) := rfl
+    dftMatrix2D N₁ = Matrix.kroneckerMap (· * ·) (dftMatrix1D N₁) (dftMatrix1D N₁) := by rfl
 @[simp, grind =] lemma dftMatrix2D_apply (N₁ : ℕ) (p q : Fin N₁ × Fin N₁) :
-    dftMatrix2D N₁ p q = dftMatrix1D N₁ p.1 q.1 * dftMatrix1D N₁ p.2 q.2 := rfl
+    dftMatrix2D N₁ p q = dftMatrix1D N₁ p.1 q.1 * dftMatrix1D N₁ p.2 q.2 := by rfl
 /-- Symmetry of the 2-D DFT matrix: $\boldsymbol{F}^\top = \boldsymbol{F}$. -/
 @[simp, grind =] lemma transpose_dftMatrix2D (N₁ : ℕ) : (dftMatrix2D N₁)ᵀ = dftMatrix2D N₁ := by
   ext p q
@@ -286,7 +285,7 @@ theorem dftMatrix2D_mul_conjTranspose (N₁ : ℕ) : dftMatrix2D N₁ * (dftMatr
 /-- Shannon-Nyquist continuous-to-discrete interpolation scale factor $\varpi = L^2 / \sqrt{N}$. -/
 noncomputable def shannonScale (L : ℝ) (N : ℕ) : ℝ := L ^ 2 / Real.sqrt N
 /-- Definitional unfolding of `shannonScale`. -/
-lemma shannonScale_def (L : ℝ) (N : ℕ) : shannonScale L N = L ^ 2 / Real.sqrt N := rfl
+lemma shannonScale_def (L : ℝ) (N : ℕ) : shannonScale L N = L ^ 2 / Real.sqrt N := by rfl
 lemma shannonScale_pos {L : ℝ} {N : ℕ} (hL : L ≠ 0) (hN : 0 < N) : 0 < shannonScale L N :=
   div_pos (sq_pos_of_ne_zero hL) (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hN))
 end WorkingAssumptionsAndDFT
@@ -306,18 +305,18 @@ lemma hasDistinctOnGridVisibilities_def (dc : ι) (lBar : Fin Q → Fin Q → ι
     HasDistinctOnGridVisibilities dc lBar = ((∀ j : Fin Q, lBar j j = dc) ∧
       (∀ j k : Fin Q, j ≠ k → lBar j k ≠ dc) ∧
       (∀ p₁ p₂ : Fin Q × Fin Q, p₁.1 ≠ p₁.2 → p₂.1 ≠ p₂.2 →
-        lBar p₁.1 p₁.2 = lBar p₂.1 p₂.2 → p₁ = p₂)) := rfl
+        lBar p₁.1 p₁.2 = lBar p₂.1 p₂.2 → p₁ = p₂)) := by rfl
 @[simp, grind =] lemma hasDistinctOnGridVisibilities_iff {dc : ι} {lBar : Fin Q → Fin Q → ι} :
     HasDistinctOnGridVisibilities dc lBar ↔ (∀ j : Fin Q, lBar j j = dc) ∧
       (∀ j k : Fin Q, j ≠ k → lBar j k ≠ dc) ∧
       (∀ p₁ p₂ : Fin Q × Fin Q, p₁.1 ≠ p₁.2 → p₂.1 ≠ p₂.2 →
-        lBar p₁.1 p₁.2 = lBar p₂.1 p₂.2 → p₁ = p₂) := Iff.rfl
+        lBar p₁.1 p₁.2 = lBar p₂.1 p₂.2 → p₁ = p₂) := by rfl
 /-- Off-diagonal visibility index set $\overline{\mathcal{V}}_0 = \{\bar{l}(j, k) : j \ne k\}$. -/
 def offDiagVisIndexSet [DecidableEq ι] (lBar : Fin Q → Fin Q → ι) : Finset ι :=
   ((Finset.univ : Finset (Fin Q)).offDiag).image (fun jk ↦ lBar jk.1 jk.2)
 /-- Definitional unfolding of `offDiagVisIndexSet`. -/
 lemma offDiagVisIndexSet_def [DecidableEq ι] (lBar : Fin Q → Fin Q → ι) : offDiagVisIndexSet lBar =
-      ((Finset.univ : Finset (Fin Q)).offDiag).image (fun jk ↦ lBar jk.1 jk.2) := rfl
+      ((Finset.univ : Finset (Fin Q)).offDiag).image (fun jk ↦ lBar jk.1 jk.2) := by rfl
 @[simp, grind =]
 lemma mem_offDiagVisIndexSet_iff [DecidableEq ι] {lBar : Fin Q → Fin Q → ι} {q : ι} :
     q ∈ offDiagVisIndexSet lBar ↔ ∃ j k : Fin Q, j ≠ k ∧ lBar j k = q := by
@@ -346,10 +345,10 @@ def shapingOp (dc : ι) (lBar : Fin Q → Fin Q → ι) (u : ι → ℂ) : Matri
   Matrix.of fun j k ↦ if j = k then u dc else u (lBar j k)
 /-- Definitional unfolding of `shapingOp`. -/
 lemma shapingOp_def (dc : ι) (lBar : Fin Q → Fin Q → ι) (u : ι → ℂ) :
-    shapingOp dc lBar u = Matrix.of fun j k ↦ if j = k then u dc else u (lBar j k) := rfl
+    shapingOp dc lBar u = Matrix.of fun j k ↦ if j = k then u dc else u (lBar j k) := by rfl
 @[simp, grind =]
 lemma shapingOp_apply (dc : ι) (lBar : Fin Q → Fin Q → ι) (u : ι → ℂ) (j k : Fin Q) :
-    shapingOp dc lBar u j k = if j = k then u dc else u (lBar j k) := rfl
+    shapingOp dc lBar u j k = if j = k then u dc else u (lBar j k) := by rfl
 lemma shapingOp_diag (dc : ι) (lBar : Fin Q → Fin Q → ι) (u : ι → ℂ) (j : Fin Q) :
     shapingOp dc lBar u j j = u dc := by simp
 lemma shapingOp_offDiag (dc : ι) (lBar : Fin Q → Fin Q → ι) (u : ι → ℂ) {j k : Fin Q}
@@ -359,15 +358,15 @@ noncomputable def discreteInterferoMatrix (ϖ : ℝ) (dc : ι) (lBar : Fin Q →
     (u : ι → ℂ) : Matrix (Fin Q) (Fin Q) ℂ := (ϖ : ℂ) • shapingOp dc lBar u
 /-- Definitional unfolding of `discreteInterferoMatrix`. -/
 lemma discreteInterferoMatrix_def (ϖ : ℝ) (dc : ι) (lBar : Fin Q → Fin Q → ι) (u : ι → ℂ) :
-    discreteInterferoMatrix ϖ dc lBar u = (ϖ : ℂ) • shapingOp dc lBar u := rfl
+    discreteInterferoMatrix ϖ dc lBar u = (ϖ : ℂ) • shapingOp dc lBar u := by rfl
 @[simp, grind =] lemma discreteInterferoMatrix_apply (ϖ : ℝ) (dc : ι) (lBar : Fin Q → Fin Q → ι)
     (u : ι → ℂ) (j k : Fin Q) : discreteInterferoMatrix ϖ dc lBar u j k =
-      (ϖ : ℂ) * (if j = k then u dc else u (lBar j k)) := rfl
+      (ϖ : ℂ) * (if j = k then u dc else u (lBar j k)) := by rfl
 /-- Restricted squared $\ell_2$ norm $\|\boldsymbol{R}_{\mathcal{S}} \boldsymbol{u}\|_2^2$. -/
 noncomputable def restrictedCNormSq (S : Finset ι) (u : ι → ℂ) : ℝ := ∑ l ∈ S, ‖u l‖ ^ 2
 /-- Definitional unfolding of `restrictedCNormSq`. -/
 lemma restrictedCNormSq_def (S : Finset ι) (u : ι → ℂ) :
-    restrictedCNormSq S u = ∑ l ∈ S, ‖u l‖ ^ 2 := rfl
+    restrictedCNormSq S u = ∑ l ∈ S, ‖u l‖ ^ 2 := by rfl
 lemma restrictedCNormSq_nonneg (S : Finset ι) (u : ι → ℂ) : 0 ≤ restrictedCNormSq S u :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 @[simp, grind =]
@@ -414,7 +413,7 @@ def visMultiplicity [DecidableEq ι] (lBar : Fin Q → Fin Q → ι) (q : ι) : 
 /-- Definitional unfolding of `visMultiplicity`. -/
 lemma visMultiplicity_def [DecidableEq ι] (lBar : Fin Q → Fin Q → ι) (q : ι) :
     visMultiplicity lBar q =
-      (((Finset.univ : Finset (Fin Q)).offDiag).filter (fun jk ↦ lBar jk.1 jk.2 = q)).card := rfl
+      (((Finset.univ : Finset (Fin Q)).offDiag).filter (fun jk ↦ lBar jk.1 jk.2 = q)).card := by rfl
 /-- Visibility multiplicity identity: the off-diagonal squared Frobenius norm of
 $\mathcal{T}(u)$ equals $\sum_{q \in \overline{\mathcal{V}}_0} W_{q, q} |u_q|^2$. -/
 theorem sum_offDiag_norm_sq_eq_sum_visMultiplicity [DecidableEq ι]
@@ -444,10 +443,10 @@ noncomputable def visibilitySampleNormSq (F : Matrix ι ι ℂ) (V₀ : Finset �
 /-- Definitional unfolding of `visibilitySampleNormSq`. -/
 lemma visibilitySampleNormSq_def (F : Matrix ι ι ℂ) (V₀ : Finset ι) (v : ι → ℝ) :
     visibilitySampleNormSq F V₀ v =
-      (Fintype.card ι : ℝ) * ∑ l ∈ V₀, ‖(F *ᵥ fun i ↦ (v i : ℂ)) l‖ ^ 2 := rfl
+      (Fintype.card ι : ℝ) * ∑ l ∈ V₀, ‖(F *ᵥ fun i ↦ (v i : ℂ)) l‖ ^ 2 := by rfl
 lemma visibilitySampleNormSq_eq_card_mul_restrictedCNormSq (F : Matrix ι ι ℂ) (V₀ : Finset ι)
     (v : ι → ℝ) : visibilitySampleNormSq F V₀ v =
-      (Fintype.card ι : ℝ) * restrictedCNormSq V₀ (F *ᵥ fun i ↦ (v i : ℂ)) := rfl
+      (Fintype.card ι : ℝ) * restrictedCNormSq V₀ (F *ᵥ fun i ↦ (v i : ℂ)) := by rfl
 lemma visibilitySampleNormSq_nonneg (F : Matrix ι ι ℂ) (V₀ : Finset ι) (v : ι → ℝ) :
     0 ≤ visibilitySampleNormSq F V₀ v :=
   mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
@@ -466,11 +465,11 @@ def HasVisibilityRIP (F : Matrix ι ι ℂ) (V₀ : Finset ι) (K : ℕ) (δ : �
 lemma hasVisibilityRIP_def (F : Matrix ι ι ℂ) (V₀ : Finset ι) (K : ℕ) (δ : ℝ) :
     HasVisibilityRIP F V₀ K δ = (0 < δ ∧ V₀.Nonempty ∧ ∀ v : ι → ℝ, Matrix.IsSparseVec K v →
       (1 - δ) * Matrix.vecL2NormSq v ≤ (V₀.card : ℝ)⁻¹ * visibilitySampleNormSq F V₀ v ∧
-        (V₀.card : ℝ)⁻¹ * visibilitySampleNormSq F V₀ v ≤ (1 + δ) * Matrix.vecL2NormSq v) := rfl
+        (V₀.card : ℝ)⁻¹ * visibilitySampleNormSq F V₀ v ≤ (1 + δ) * Matrix.vecL2NormSq v) := by rfl
 @[simp, grind =] lemma hasVisibilityRIP_iff {F : Matrix ι ι ℂ} {V₀ : Finset ι} {K : ℕ} {δ : ℝ} :
     HasVisibilityRIP F V₀ K δ ↔ 0 < δ ∧ V₀.Nonempty ∧ ∀ v : ι → ℝ, Matrix.IsSparseVec K v →
       (1 - δ) * Matrix.vecL2NormSq v ≤ (V₀.card : ℝ)⁻¹ * visibilitySampleNormSq F V₀ v ∧
-        (V₀.card : ℝ)⁻¹ * visibilitySampleNormSq F V₀ v ≤ (1 + δ) * Matrix.vecL2NormSq v := Iff.rfl
+        (V₀.card : ℝ)⁻¹ * visibilitySampleNormSq F V₀ v ≤ (1 + δ) * Matrix.vecL2NormSq v := by rfl
 lemma HasVisibilityRIP.nonempty {F : Matrix ι ι ℂ} {V₀ : Finset ι} {K : ℕ} {δ : ℝ}
     (h : HasVisibilityRIP F V₀ K δ) : V₀.Nonempty := h.2.1
 lemma HasVisibilityRIP.mono {F : Matrix ι ι ℂ} {V₀ : Finset ι} {K₁ K₂ : ℕ} {δ : ℝ}
@@ -576,11 +575,11 @@ def HasRIPL2L1 (B : (ι → ℝ) →ₗ[ℝ] (Fin M → ℝ)) (k : ℕ) (m_k M_k
 lemma hasRIPL2L1_def (B : (ι → ℝ) →ₗ[ℝ] (Fin M → ℝ)) (k : ℕ) (m_k M_k : ℝ) :
     HasRIPL2L1 B k m_k M_k = (0 < m_k ∧ m_k < M_k ∧ ∀ v : ι → ℝ, Matrix.IsSparseVec k v →
       m_k * Matrix.vecL2Norm v ≤ (M : ℝ)⁻¹ * Matrix.vecL1Norm (B v) ∧
-        (M : ℝ)⁻¹ * Matrix.vecL1Norm (B v) ≤ M_k * Matrix.vecL2Norm v) := rfl
+        (M : ℝ)⁻¹ * Matrix.vecL1Norm (B v) ≤ M_k * Matrix.vecL2Norm v) := by rfl
 @[simp, grind =] lemma hasRIPL2L1_iff {B : (ι → ℝ) →ₗ[ℝ] (Fin M → ℝ)} {k : ℕ} {m_k M_k : ℝ} :
     HasRIPL2L1 B k m_k M_k ↔ 0 < m_k ∧ m_k < M_k ∧ ∀ v : ι → ℝ, Matrix.IsSparseVec k v →
       m_k * Matrix.vecL2Norm v ≤ (M : ℝ)⁻¹ * Matrix.vecL1Norm (B v) ∧
-        (M : ℝ)⁻¹ * Matrix.vecL1Norm (B v) ≤ M_k * Matrix.vecL2Norm v := Iff.rfl
+        (M : ℝ)⁻¹ * Matrix.vecL1Norm (B v) ≤ M_k * Matrix.vecL2Norm v := by rfl
 lemma HasRIPL2L1.m_pos {B : (ι → ℝ) →ₗ[ℝ] (Fin M → ℝ)} {k : ℕ} {m_k M_k : ℝ}
     (h : HasRIPL2L1 B k m_k M_k) : 0 < m_k := h.1
 lemma HasRIPL2L1.m_lt_M {B : (ι → ℝ) →ₗ[ℝ] (Fin M → ℝ)} {k : ℕ} {m_k M_k : ℝ}
@@ -607,29 +606,31 @@ lemma isBPDNL1Solution_def (B : (ι → ℝ) →ₗ[ℝ] (Fin M → ℝ)) (y_c :
     (f_tilde : ι → ℝ) :
     IsBPDNL1Solution B y_c ε f_tilde = (Matrix.vecL1Norm (y_c - B f_tilde) ≤ ε ∧
       ∀ v : ι → ℝ, Matrix.vecL1Norm (y_c - B v) ≤ ε →
-        Matrix.vecL1Norm f_tilde ≤ Matrix.vecL1Norm v) := rfl
+        Matrix.vecL1Norm f_tilde ≤ Matrix.vecL1Norm v) := by rfl
 @[simp, grind =]
 lemma isBPDNL1Solution_iff {B : (ι → ℝ) →ₗ[ℝ] (Fin M → ℝ)} {y_c : Fin M → ℝ} {ε : ℝ}
     {f_tilde : ι → ℝ} : IsBPDNL1Solution B y_c ε f_tilde ↔ Matrix.vecL1Norm (y_c - B f_tilde) ≤ ε ∧
       ∀ v : ι → ℝ, Matrix.vecL1Norm (y_c - B v) ≤ ε →
-        Matrix.vecL1Norm f_tilde ≤ Matrix.vecL1Norm v := Iff.rfl
+        Matrix.vecL1Norm f_tilde ≤ Matrix.vecL1Norm v := by rfl
 /-- $\mathrm{BPDN}_{\ell_1}$ constant $C_0 = \frac{2 + \sqrt{2}}{\gamma} \mathsf{M}_{K'} + 2$. -/
 noncomputable def bpdnConstC0 (M_K' γ : ℝ) : ℝ := ((2 + Real.sqrt 2) / γ) * M_K' + 2
 /-- Definitional unfolding of `bpdnConstC0`. -/
-lemma bpdnConstC0_def (M_K' γ : ℝ) : bpdnConstC0 M_K' γ = ((2 + Real.sqrt 2) / γ) * M_K' + 2 := rfl
+lemma bpdnConstC0_def (M_K' γ : ℝ) : bpdnConstC0 M_K' γ = ((2 + Real.sqrt 2) / γ) * M_K' + 2 := by
+  rfl
 /-- $\mathrm{BPDN}_{\ell_1}$ noise constant $D_0 = (2 + \sqrt{2}) / \gamma$. -/
 noncomputable def bpdnConstD0 (γ : ℝ) : ℝ := (2 + Real.sqrt 2) / γ
 /-- Definitional unfolding of `bpdnConstD0`. -/
-lemma bpdnConstD0_def (γ : ℝ) : bpdnConstD0 γ = (2 + Real.sqrt 2) / γ := rfl
+lemma bpdnConstD0_def (γ : ℝ) : bpdnConstD0 γ = (2 + Real.sqrt 2) / γ := by rfl
 /-- Reloaded constant $C_0 = 2(\sqrt{2} + 1)(\mathsf{M}_{K'} / \mathsf{m}_{K+K'}) + 2$. -/
 noncomputable def bpdnReloadedC0 (m_KK' M_K' : ℝ) : ℝ := 2 * (Real.sqrt 2 + 1) * (M_K' / m_KK') + 2
 /-- Definitional unfolding of `bpdnReloadedC0`. -/
 lemma bpdnReloadedC0_def (m_KK' M_K' : ℝ) :
-    bpdnReloadedC0 m_KK' M_K' = 2 * (Real.sqrt 2 + 1) * (M_K' / m_KK') + 2 := rfl
+    bpdnReloadedC0 m_KK' M_K' = 2 * (Real.sqrt 2 + 1) * (M_K' / m_KK') + 2 := by rfl
 /-- Reloaded noise constant $D_0 = 4(\sqrt{2} + 1) / \mathsf{m}_{K+K'}$. -/
 noncomputable def bpdnReloadedD0 (m_KK' : ℝ) : ℝ := 4 * (Real.sqrt 2 + 1) / m_KK'
 /-- Definitional unfolding of `bpdnReloadedD0`. -/
-lemma bpdnReloadedD0_def (m_KK' : ℝ) : bpdnReloadedD0 m_KK' = 4 * (Real.sqrt 2 + 1) / m_KK' := rfl
+lemma bpdnReloadedD0_def (m_KK' : ℝ) : bpdnReloadedD0 m_KK' = 4 * (Real.sqrt 2 + 1) / m_KK' := by
+  rfl
 lemma bpdnConstD0_eq_bpdnReloadedD0 {m_KK' : ℝ} (hm : m_KK' ≠ 0) :
     bpdnConstD0 ((2 * Real.sqrt 2)⁻¹ * m_KK') = bpdnReloadedD0 m_KK' := by
   have hsq2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr zero_lt_two).ne'
@@ -1059,13 +1060,13 @@ lemma isConstrainedLassoSolution_def (B : (ι → ℝ) →ₗ[ℝ] (Fin M → �
     (f_tilde : ι → ℝ) :
     IsConstrainedLassoSolution B y_c τ f_tilde = (Matrix.vecL1Norm f_tilde ≤ τ ∧
       ∀ v : ι → ℝ, Matrix.vecL1Norm v ≤ τ → (1 / 2 : ℝ) * Matrix.vecL2NormSq (y_c - B f_tilde) ≤
-          (1 / 2 : ℝ) * Matrix.vecL2NormSq (y_c - B v)) := rfl
+          (1 / 2 : ℝ) * Matrix.vecL2NormSq (y_c - B v)) := by rfl
 @[simp, grind =]
 lemma isConstrainedLassoSolution_iff {B : (ι → ℝ) →ₗ[ℝ] (Fin M → ℝ)} {y_c : Fin M → ℝ}
     {τ : ℝ} {f_tilde : ι → ℝ} :
     IsConstrainedLassoSolution B y_c τ f_tilde ↔ Matrix.vecL1Norm f_tilde ≤ τ ∧
       ∀ v : ι → ℝ, Matrix.vecL1Norm v ≤ τ → (1 / 2 : ℝ) * Matrix.vecL2NormSq (y_c - B f_tilde) ≤
-          (1 / 2 : ℝ) * Matrix.vecL2NormSq (y_c - B v) := Iff.rfl
+          (1 / 2 : ℝ) * Matrix.vecL2NormSq (y_c - B v) := by rfl
 /-- For noiseless $y^{\mathrm{c}} = \mathcal{B}(f)$ and $\tau \ge \|f\|_1$, any constrained Lasso
 solution satisfies $\mathcal{B}(\tilde{f}) = \mathcal{B}(f)$. -/
 theorem IsConstrainedLassoSolution.apply_eq

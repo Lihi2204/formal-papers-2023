@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander A. Davydov, Stefano Marcugini,
    Fernanda Pambianco, "Further results on covering codes with radius R and codimension tR + 1",
-   arXiv:2310.02715 (v1), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
+   arXiv:2310.02715 (v2), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Subsection 2.4 (`ConstructionBTrace`, `completionSet`) and the AMDS
 code-correspondence criterion (Section 3.2) of Davydov, Marcugini, and Pambianco
-(`arXiv:2310.02715v1`) under standard Lean axioms.
+(`arXiv:2310.02715v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ code-correspondence criterion (Section 3.2) of Davydov, Marcugini, and Pambianco
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.02715v1`, Section 2.4 lines 512–539,
+* `main.tex` (`arXiv:2310.02715v2`, Section 2.4 lines 512–539,
   Section 3.2 lines 830–832): `ConstructionBTrace`, `exists_constructionBTrace`, `completionSet`,
   `constructionB_code_isCoveringCode_and_isAMDS`.
 

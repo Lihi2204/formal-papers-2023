@@ -11,10 +11,10 @@ module
 -/
 
 public import PaperLib.Analysis.FractionalCalculus.ComplexRLIntegral
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.MetricSpace.Basic
 
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
@@ -48,7 +48,7 @@ Charalampos Charitos, Ioannis Papadoperakis, and Georgios Tsapogas,
   triangle inequality (Case B), and joint continuity on the open valid domain.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
@@ -88,7 +88,9 @@ lemma circlePt_div_norm (θ₁ θ₂ : CirclePt) : ‖θ₁.1 / θ₂.1‖ = 1 :
 $\partial \mathbb{D}^2$. -/
 noncomputable def cwArcLen (θ₁ θ₂ : CirclePt) : ℝ := Complex.argZeroTwoPi (θ₁.1 / θ₂.1)
 
-lemma cwArcLen_def (θ₁ θ₂ : CirclePt) : cwArcLen θ₁ θ₂ = Complex.argZeroTwoPi (θ₁.1 / θ₂.1) := rfl
+lemma cwArcLen_def (θ₁ θ₂ : CirclePt) :
+    cwArcLen θ₁ θ₂ = Complex.argZeroTwoPi (θ₁.1 / θ₂.1) := by
+  rfl
 
 theorem cwArcLen_nonneg (θ₁ θ₂ : CirclePt) : 0 ≤ cwArcLen θ₁ θ₂ := Complex.argZeroTwoPi_nonneg _
 
@@ -238,12 +240,12 @@ theorem continuousAt_cwArcLen {θ₁ θ₂ : CirclePt} (h : θ₁ ≠ θ₂) :
 /-! ### Oriented Clockwise Arcs and Subarcs Avoiding a Third Point -/
 
 /-- The closed clockwise arc from $\theta_1$ to $\theta_2$ on $\partial \mathbb{D}^2$. -/
-def cwArc (θ₁ θ₂ : CirclePt) : Set CirclePt :=
+@[expose] def cwArc (θ₁ θ₂ : CirclePt) : Set CirclePt :=
   {θ | cwArcLen θ₁ θ + cwArcLen θ θ₂ = cwArcLen θ₁ θ₂}
 
 /-- The open clockwise arc from $\theta_1$ to $\theta_2$ on $\partial \mathbb{D}^2$, excluding
 the endpoints $\theta_1$ and $\theta_2$. -/
-def openCwArc (θ₁ θ₂ : CirclePt) : Set CirclePt :=
+@[expose] def openCwArc (θ₁ θ₂ : CirclePt) : Set CirclePt :=
   cwArc θ₁ θ₂ \ {θ₁, θ₂}
 
 theorem mem_cwArc_iff {θ₁ θ₂ θ : CirclePt} :
@@ -352,12 +354,13 @@ noncomputable def arcLenAvoiding (θ₁ θ₂ θ₃ : CirclePt) : ℝ := by
 
 theorem arcAvoiding_def (θ₁ θ₂ θ₃ : CirclePt) :
     arcAvoiding θ₁ θ₂ θ₃ =
-      @ite _ (θ₃ ∈ cwArc θ₁ θ₂) (Classical.propDecidable _) (cwArc θ₂ θ₁) (cwArc θ₁ θ₂) := rfl
+      @ite _ (θ₃ ∈ cwArc θ₁ θ₂) (Classical.propDecidable _) (cwArc θ₂ θ₁) (cwArc θ₁ θ₂) := by
+  rfl
 
 theorem arcLenAvoiding_def (θ₁ θ₂ θ₃ : CirclePt) :
     arcLenAvoiding θ₁ θ₂ θ₃ =
       @ite _ (θ₃ ∈ cwArc θ₁ θ₂) (Classical.propDecidable _)
-        (cwArcLen θ₂ θ₁) (cwArcLen θ₁ θ₂) := rfl
+        (cwArcLen θ₂ θ₁) (cwArcLen θ₁ θ₂) := by rfl
 
 @[simp]
 theorem left_mem_arcAvoiding (θ₁ θ₂ θ₃ : CirclePt) : θ₁ ∈ arcAvoiding θ₁ θ₂ θ₃ := by
@@ -473,19 +476,19 @@ theorem continuousAt_arcLenAvoiding {θ₁ θ₂ θ₃ : CirclePt} (h₁₂ : θ
 
 /-- Weak cyclic clockwise order of four points $(\theta_1, \theta_2, \theta_3, \theta_4)$ on
 $\partial \mathbb{D}^2$: the four consecutive clockwise arc lengths sum to $2\pi$. -/
-def CyclicOrder4 (θ₁ θ₂ θ₃ θ₄ : CirclePt) : Prop :=
+@[expose] def CyclicOrder4 (θ₁ θ₂ θ₃ θ₄ : CirclePt) : Prop :=
   cwArcLen θ₁ θ₂ + cwArcLen θ₂ θ₃ + cwArcLen θ₃ θ₄ + cwArcLen θ₄ θ₁ = 2 * Real.pi
 
 /-- Strict cyclic clockwise order of four distinct points
 $(\theta_1, \theta_2, \theta_3, \theta_4)$ on $\partial \mathbb{D}^2$. -/
-def StrictCyclicOrder4 (θ₁ θ₂ θ₃ θ₄ : CirclePt) : Prop :=
+@[expose] def StrictCyclicOrder4 (θ₁ θ₂ θ₃ θ₄ : CirclePt) : Prop :=
   CyclicOrder4 θ₁ θ₂ θ₃ θ₄ ∧
     0 < cwArcLen θ₁ θ₂ ∧ 0 < cwArcLen θ₂ θ₃ ∧ 0 < cwArcLen θ₃ θ₄ ∧ 0 < cwArcLen θ₄ θ₁
 
 /-- Two pairs $\{\xi_1, \xi_2\}$ and $\{\eta_1, \eta_2\}$ alternate on $\partial \mathbb{D}^2$,
 appearing in strict cyclic clockwise order $(\xi_1, \eta_1, \xi_2, \eta_2)$ or
 $(\xi_1, \eta_2, \xi_2, \eta_1)$. -/
-def AlternatingOnCircle (ξ₁ ξ₂ η₁ η₂ : CirclePt) : Prop :=
+@[expose] def AlternatingOnCircle (ξ₁ ξ₂ η₁ η₂ : CirclePt) : Prop :=
   StrictCyclicOrder4 ξ₁ η₁ ξ₂ η₂ ∨ StrictCyclicOrder4 ξ₁ η₂ ξ₂ η₁
 
 theorem CyclicOrder4.rotate {θ₁ θ₂ θ₃ θ₄ : CirclePt} (h : CyclicOrder4 θ₁ θ₂ θ₃ θ₄) :

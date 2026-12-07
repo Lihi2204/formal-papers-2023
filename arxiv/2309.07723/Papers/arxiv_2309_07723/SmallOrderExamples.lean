@@ -21,7 +21,7 @@ import PaperLib.Algebra.Polynomial.JoukowskyLift
 
 This module formalizes the four explicit families and extremal small-degree uniqueness results for
 Salem numbers `α` whose small powers `α ^ n - 1` are algebraic units, from Toufik Zaïmi's preprint
-*On Salem numbers which are exceptional units* (`arXiv:2309.07723v1`,
+*On Salem numbers which are exceptional units* (`arXiv:2309.07723v2`,
 `main.tex`, lines 411–460).
 
 ## Main declarations

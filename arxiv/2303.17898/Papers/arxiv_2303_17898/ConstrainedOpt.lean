@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 François Rottenberg, "Information-Theoretic Study of Time-Domain Energy-Saving Techniques in
-Radio Access", arXiv:2303.17898 (v1), https://arxiv.org/abs/2303.17898v1. Original paper
+Radio Access", arXiv:2303.17898 (v2), https://arxiv.org/abs/2303.17898v2. Original paper
 copyright (c) 2023 François Rottenberg, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.Compact
 # Finite-Frame Peak-Power Constrained Allocation
 
 Formalization of the finite-frame peak-power constrained single-user optimization problem
-(`eq:basic_problem` under `(As5)`) for François Rottenberg (`arXiv:2303.17898v1`), under standard
+(`eq:basic_problem` under `(As5)`) for François Rottenberg (`arXiv:2303.17898v2`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ Lean axioms.
   (`prop:optimal`, `Appendix:proof_prop_optimal`).
 
 ## Formalization Notes
-- Statement discrepancy in `prop:optimal` (`arXiv:2303.17898v1`, `Section/Opt_allocation.tex` and
+- Statement discrepancy in `prop:optimal` (`arXiv:2303.17898v2`, `Section/Opt_allocation.tex` and
   `Section/Appendix.tex`): greedy clipping (`alg:max_constraint`) need not be globally optimal
   (`prop_optimal_counterexample`). Every peak-constrained minimizer is uniform on strictly
   interior slots (`two_level_of_peak_optimal`), and a two-level allocation attains the global

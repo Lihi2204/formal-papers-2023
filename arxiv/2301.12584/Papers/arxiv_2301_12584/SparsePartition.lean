@@ -62,8 +62,7 @@ our counterexample and sharp repair for the paper's overstated greedy leaf-count
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Appendix A.8 (`\label{appendix:sparse_input_extension}`, Corollary A.1
-  `\label{cor:sparse_inputs}`, lines 1590–1605).
+- `neurips_2023.tex`, Appendix A.8 (Corollary A.1, lines 1590–1605).
 
 ## Formalization Notes
 

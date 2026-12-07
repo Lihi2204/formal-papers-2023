@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: S. N. Storchak, "On the geometric
    representation of the path integral reduction Jacobian in the path integral for interacting
    systems: The case of dependent coordinates in the description of reduced motion on the orbit
-   space", arXiv:2302.06095 (v1), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
+   space", arXiv:2302.06095 (v2), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 # Adjoint Representation and Left-Invariant Derivatives
 
 This module formalizes the Lie-group and Lie-algebra calculus needed in the horizontal-lift-basis
-curvature computation of `arXiv:2302.06095v1` (Section 3 and Appendix B):
+curvature computation of `arXiv:2302.06095v2` (Section 3 and Appendix B):
 
 - Structure constants `structConst e γ α β` ($c^{\gamma}_{\alpha\beta}$) of a finite-dimensional
   real Lie group `G` in a basis `e` of `GroupLieAlgebra I_G G`, together with antisymmetry,
@@ -47,7 +47,7 @@ curvature computation of `arXiv:2302.06095v1` (Section 3 and Appendix B):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2302.06095v1`):
+- `main.tex` (`arXiv:2302.06095v2`):
   Section 3 (lines 488, 530), Appendix B (line 1652).
 
 ## Formalization notes

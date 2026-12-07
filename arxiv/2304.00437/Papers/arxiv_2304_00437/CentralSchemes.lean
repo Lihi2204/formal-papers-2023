@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jingcheng Lu and Eitan Tadmor, "Revisting high-resolution schemes with van Albada slope limiter",
-arXiv:2304.00437 (v1), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
+arXiv:2304.00437 (v2), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Central Finite-Volume Schemes: Staggered Conservation, Nessyahu–Tadmor, and Central-Upwind Fluxes
 
 Formalization of the fully discrete and semi-discrete second-order central finite-volume schemes
-reviewed in Section 2 and analyzed in Section 3.2 of Lu and Tadmor (arXiv:2304.00437v1):
+reviewed in Section 2 and analyzed in Section 3.2 of Lu and Tadmor (arXiv:2304.00437v2):
 
 1. **Staggered cell averages and conservation law integration**: exact staggered cell average
    `staggeredCellAverage`, integral conservation identity `staggeredCellAverage_conservation`
@@ -91,7 +91,7 @@ reviewed in Section 2 and analyzed in Section 3.2 of Lu and Tadmor (arXiv:2304.0
 
 ## Source correspondence
 
-Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v1):
+Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v2):
 - Section 2: `lxFStaggeredStep`,
   `lxFStaggeredStep_const`, `ntStep_zero_slopes`, `staggeredCellAverage`,
   `staggeredCellAverage_const`, `staggeredCellAverage_conservation`,

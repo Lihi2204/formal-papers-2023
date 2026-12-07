@@ -1,5 +1,7 @@
 # Stability Switching in Lotka–Volterra and Ricker-Type Predator–Prey Systems (`arXiv:2303.00967v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the analytical results in Shamika P. Kekulthotuwage Don, Kevin Burrage, Kate J. Helmstedt, and Pamela M. Burrage, *"Stability switching in Lotka–Volterra and Ricker–type predator–prey systems with arbitrary step size"* (`arXiv:2303.00967v1`).
 
 ## Formalization Notes

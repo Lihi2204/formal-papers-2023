@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Arpan Kanrar and Saikat Panja, "Cycle matrices: A combinatorial
    approach to the solutions of Quantum Yang-Baxter Equations",
-   arXiv:2303.09398 (v1), https://arxiv.org/abs/2303.09398v1.
+   arXiv:2303.09398 (v2), https://arxiv.org/abs/2303.09398v2.
    Copyright (c) 2023 Arpan Kanrar, Saikat Panja. Licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -18,7 +18,7 @@ public import Papers.arxiv_2303_09398.Basic
 
 This module formalizes the automorphism-coupled block constructions from Section 4 of Arpan Kanrar
 and Saikat Panja, *Cycle matrices: A combinatorial approach to the solutions of Quantum Yang-Baxter
-Equations* (`arXiv:2303.09398v1`), under standard Lean axioms:
+Equations* (`arXiv:2303.09398v2`), under standard Lean axioms:
 
 - **Coupled $2 \times 2$ union (`CycleMatrix.unionAut`)** and $5 \times 5$ benchmark
   (`CycleMatrix.exampleFiveUnionAut`).

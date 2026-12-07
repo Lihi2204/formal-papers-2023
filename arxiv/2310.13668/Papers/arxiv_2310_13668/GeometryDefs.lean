@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christof Schötz, "Variance Inequalities for
-   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v1),
+   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v4),
    https://arxiv.org/abs/2310.13668. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ This module defines the paper's metric-geometric predicates and sets on top of c
 and the bowtie complement $A(p, q, \eta)$.
 
 Reference: C. Schötz, *Variance Inequalities for Transformed Fréchet Means in Hadamard Spaces*,
-`arXiv:2310.13668v1` (Sections 1, 4–6).
+`arXiv:2310.13668v4` (Sections 1, 4–6).
 -/
 
 public section

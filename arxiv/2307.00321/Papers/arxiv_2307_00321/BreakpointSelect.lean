@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
    Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
-   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   Transport", arXiv:2307.00321 (v2), https://arxiv.org/abs/2307.00321. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Papers.arxiv_2307_00321.Common
 # Order-Statistic Breakpoint Root Solver and Verified Linear-Time Arithmetic Complexity
 
 Provides the algebraic 1D breakpoint solver underlying Equation (6) in Section 3.2 of
-Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321v1`), together with an explicitly
+Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321v2`), together with an explicitly
 operation-counted linear-time median-of-medians (BFPRT) breakpoint algorithm (`fastOrderStatRoot`)
 proved identical to `orderStatRoot` and requiring at most `O(m)` elementary `+`, `-`, `*`, `≤`
 operations and at most `1` division `/` (no built-in transcendental or sorting primitives).

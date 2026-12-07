@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dafa Li, "Simplifying the axiomatization
    for the ordered affine geometry via a theorem prover", arXiv:2301.11206,
-   https://arxiv.org/abs/2301.11206v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2301.11206v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,11 +18,11 @@ public import Papers.arxiv_2301_11206.OrderedAffineGeometry
 # Simplifying the Axiomatization for Ordered Affine Geometry via a Theorem Prover
 
 Paper: Dafa Li, *"Simplifying the axiomatization for the ordered affine geometry via a theorem
-prover"*, `arXiv:2301.11206v1` (*Journal of Geometry* 114, no. 2, paper no. 9, 2023).
+prover"*, `arXiv:2301.11206v2` (*Journal of Geometry* 114, no. 2, paper no. 9, 2023).
 
 ## Mathematical Scope
 
-This umbrella module re-exports the formalization of `arXiv:2301.11206v1` under standard Lean
+This umbrella module re-exports the formalization of `arXiv:2301.11206v2` under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external `megatheorem`s and all
 core axiomatic derivations in `Defs.lean` proved using zero axioms in Lean's kernel:
 
@@ -73,7 +73,7 @@ core axiomatic derivations in `Defs.lean` proved using zero axioms in Lean's ker
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.11206v1`):
+- `main.tex` (`arXiv:2301.11206v2`):
   - Section 1 (von Plato's primitives `Undir`, `ln`, `pt`, `par`, `rev`):
     `Papers.arxiv_2301_11206.OrderedAffineGeometry`
   - Section 2, eqs. (1)–(9) (`\label{I-6}`,

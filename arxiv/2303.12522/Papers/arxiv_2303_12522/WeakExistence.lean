@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Global Weak / Strong-Regularity Solution Existence (`arXiv:2303.12522`)
 
-This module formalizes Section 4.2, Theorem 4.4 (`\label{weakex}`, `\label{strcon}`) and
+This module formalizes Section 4.2, Theorem 4.4 (Eqs. (26), (32)) and
 Remark 4.5 of Bies and Cieślak (`arXiv:2303.12522`), constructing a global-in-time solution
 `IsWeakSolution1D` from any subsequence extracted by `exists_weak_compactness_subseq_of_approx`
 and deriving uniform Sobolev and `L^\infty` bounds for arbitrary weak solutions.
@@ -36,15 +36,17 @@ and deriving uniform Sobolev and `L^\infty` bounds for arbitrary weak solutions.
   momentum and entropy equations on any subsequence from `exists_weak_compactness_subseq_of_approx`
   to obtain `IsWeakSolution1D`, uniform `[0, T]` norm bounds `≤ C`, and `θ =ᵐ θ_raw`.
 * `Papers.«arxiv-2303.12522».exists_weak_solution_1d`: global-in-time existence of weak/strong
-  solutions (Theorem 4.4, `\label{weakex}`, `\label{strcon}`).
-* `Papers.«arxiv-2303.12522».weak_solution_uniform_sobolev_bounds` and
-  `Papers.«arxiv-2303.12522».weak_solution_linfty_bounds`: pointwise-in-time Sobolev bounds and
-  `L^\infty` exponential bounds on `u`, `u_t`, and `θ` for any `IsWeakSolution1D` (Remark 4.5).
+  solutions (Theorem 4.4, Eqs. (26), (32)).
+* `Papers.«arxiv-2303.12522».weak_solution_uniform_sobolev_bounds`,
+  `Papers.«arxiv-2303.12522».weak_solution_linfty_bounds`, and
+  `Papers.«arxiv-2303.12522».exists_weak_solution_linfty_bounds_uniform`: pointwise-in-time
+  Sobolev bounds and `L^\infty` exponential bounds on `u`, `u_t`, and `θ` for any
+  `IsWeakSolution1D` (Remark 4.5).
 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.2, Theorem 4.4 (`\label{weakex}`, `\label{strcon}`) and Remark 4.5.
+  * Section 4.2, Theorem 4.4 (Eqs. (26), (32)) and Remark 4.5.
 
 -/
 
@@ -534,9 +536,107 @@ private lemma weak_solution_entropy_eq {a b T μ C : ℝ} (hab : a < b) (hT : 0 
       rw [h1s, h2s, h3s, inner_zero_right, inner_zero_right, inner_zero_right, add_zero, mul_zero]
   exact tendsto_nhds_unique (hlhs_k.congr hev_int) hrhs_k
 
+private lemma weak_solution_of_compactness_limits_1d_ae {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
+    {u₀ : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}
+    {v₀ : W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    {θ₀ : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    (hdata : IsInitialDataRegular1D a b hab u₀ θ₀)
+    (ord : ℕ → ℕ) (φ : ℕ → ℕ)
+    (hord : Tendsto (fun k ↦ ord (φ k)) atTop atTop)
+    (c : ∀ n, ℝ → Fin (ord n) → ℝ)
+    (θ_n : ℕ → ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)
+    (θ_nt : ℕ → ℝ → Lp ℝ 2 (volume.restrict (Ioo a b)))
+    (happrox : ∀ n, IsApproxSolution1D a b T μ hab (ord n) u₀ v₀ θ₀ (c n) (θ_n n) (θ_nt n))
+    {C : ℝ}
+    (hbd : ∀ n,
+      (∀ t ∈ Icc 0 T,
+        ‖intervalSineGalerkinW1p0 hab (c n t)‖ ≤ C ∧
+        ‖intervalSineGalerkinW1p0 hab (fun k ↦ deriv (fun s ↦ c n s k) t)‖ ≤ C ∧
+        ‖intervalSineGalerkinWkpTwo hab (c n t)‖ ≤ C ∧
+        ‖W1p0.valueL (intervalSineGalerkinW1p0 hab
+          (fun k ↦ iteratedDeriv 2 (fun s ↦ c n s k) t))‖ ≤ C ∧
+        ‖θ_n n t‖ ≤ C) ∧
+      ∫ s in Ioo 0 T, ‖θ_nt n s‖ ^ 2 ≤ C ^ 2)
+    {u_raw : ℝ → Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}
+    {u_t_raw : ℝ → W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    {u_tt : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b))}
+    {θ_raw : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    {θ_t : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b))}
+    (hu_raw : AEStronglyMeasurable u_raw (volume.restrict (Ioo 0 T)) ∧
+      ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖u_raw t‖ ≤ C)
+    (hu_t_raw : AEStronglyMeasurable u_t_raw (volume.restrict (Ioo 0 T)) ∧
+      ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖u_t_raw t‖ ≤ C)
+    (hu_tt : AEStronglyMeasurable u_tt (volume.restrict (Ioo 0 T)) ∧
+      ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖u_tt t‖ ≤ C)
+    (hθ_raw : AEStronglyMeasurable θ_raw (volume.restrict (Ioo 0 T)) ∧
+      ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖θ_raw t‖ ≤ C)
+    (hθt_mem : MemLp θ_t 2 (volume.restrict (Ioo 0 T)))
+    (hz_ws : ∀ ψ : ℝ → H2Hilb a b, Integrable ψ (volume.restrict (Ioo 0 T)) →
+      Tendsto (fun k ↦ ∫ t in Ioo 0 T,
+        ⟪toH2Hilb a b (intervalSineGalerkinWkpTwo hab (c (φ k) t)), ψ t⟫_ℝ) atTop
+        (𝓝 (∫ t in Ioo 0 T, ⟪toH2Hilb a b (u_raw t), ψ t⟫_ℝ)))
+    (hut_ws : ∀ ψ : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2,
+      Integrable ψ (volume.restrict (Ioo 0 T)) →
+      Tendsto (fun k ↦ ∫ t in Ioo 0 T,
+        ⟪(intervalSineGalerkinW1p0 hab
+            (fun j ↦ deriv (fun s ↦ c (φ k) s j) t) :
+          W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2), ψ t⟫_ℝ) atTop
+        (𝓝 (∫ t in Ioo 0 T,
+          ⟪(u_t_raw t : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2), ψ t⟫_ℝ)))
+    (hutt_ws : ∀ ψ : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b)),
+      Integrable ψ (volume.restrict (Ioo 0 T)) →
+      Tendsto (fun k ↦ ∫ t in Ioo 0 T,
+        ⟪W1p0.valueL (intervalSineGalerkinW1p0 hab
+          (fun j ↦ iteratedDeriv 2 (fun s ↦ c (φ k) s j) t)), ψ t⟫_ℝ) atTop
+        (𝓝 (∫ t in Ioo 0 T, ⟪u_tt t, ψ t⟫_ℝ)))
+    (hθ_ws : ∀ ψ : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2,
+      Integrable ψ (volume.restrict (Ioo 0 T)) →
+      Tendsto (fun k ↦ ∫ t in Ioo 0 T, ⟪θ_n (φ k) t, ψ t⟫_ℝ) atTop
+        (𝓝 (∫ t in Ioo 0 T, ⟪θ_raw t, ψ t⟫_ℝ)))
+    (hθt_ws : ∀ ψ : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b)),
+      MemLp ψ 2 (volume.restrict (Ioo 0 T)) →
+      Tendsto (fun k ↦ ∫ t in Ioo 0 T, ⟪θ_nt (φ k) t, ψ t⟫_ℝ) atTop
+        (𝓝 (∫ t in Ioo 0 T, ⟪θ_t t, ψ t⟫_ℝ)))
+    (hθ_L2 : Tendsto (fun k ↦ ∫ t in Ioo 0 T,
+      ‖W1p.value (θ_n (φ k) t) - W1p.value (θ_raw t)‖ ^ 2) atTop (𝓝 0)) :
+    ∃ (u : ℝ → Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2)
+      (u_t : ℝ → W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2)
+      (θ : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2),
+      IsWeakSolution1D a b T μ hab u₀ v₀ θ₀ u u_t u_tt θ θ_t ∧
+      (∀ t ∈ Icc 0 T, ‖u t‖ ≤ C ∧ ‖u_t t‖ ≤ C ∧ ‖θ t‖ ≤ C) ∧
+      u =ᵐ[volume.restrict (Ioo 0 T)] u_raw ∧
+      u_t =ᵐ[volume.restrict (Ioo 0 T)] u_t_raw ∧
+      θ =ᵐ[volume.restrict (Ioo 0 T)] θ_raw := by
+  classical
+  have := isFiniteMeasure_Ioo_we a b
+  have := isFiniteMeasure_Ioo_we 0 T
+  obtain ⟨u, u_t, θ, hu_mem, hut_mem, hθ_mem, hu_ftc, hut_ftc, hθ_ftc, hu_h10, hu_cont, hu_zero,
+      hut_cont, hut_zero, hθ_cont, hθ_zero, hnorms, hu_ae, hut_ae, hθ_ae⟩ :=
+    lift_weak_limits_of_compactness_1d hab hT hdata ord φ hord c θ_n θ_nt happrox hbd
+      hu_raw hu_t_raw hu_tt hθ_raw hθt_mem hz_ws hut_ws hutt_ws hθ_ws hθt_ws
+  have hC_nn : 0 ≤ C := (norm_nonneg _).trans (hnorms 0 (left_mem_Icc.2 hT.le)).1
+  have hutt_mem : MemLp u_tt ⊤ (volume.restrict (Ioo 0 T)) := MemLp.of_bound hu_tt.1 C hu_tt.2
+  have hmom_pt : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ᵐ x ∂volume.restrict (Ioo a b),
+      (u_tt t : ℝ → ℝ) x - Wkp.iteratedGradient 1 (u t) x 1 =
+        μ * (W1p.gradient (θ t) : ℝ → ℝ) x :=
+    weak_solution_momentum_eq hab ord φ hord c θ_n θ_nt happrox
+      (fun n t ht ↦ ⟨(hbd n).1 t ht |>.2.2.1, (hbd n).1 t ht |>.2.2.2.1⟩)
+      hu_raw hu_tt hθ_raw hz_ws hutt_ws hθ_ws hu_ae hθ_ae
+  have hent_pde : ∀ ψ : ℝ → ℝ, ContDiff ℝ ⊤ ψ → ∀ᵐ t ∂volume.restrict (Ioo 0 T),
+      (∫ x in a..b, (θ_t t : ℝ → ℝ) x * ψ x) +
+        (∫ x in a..b, (W1p.gradient (θ t) : ℝ → ℝ) x * deriv ψ x) =
+        μ * ∫ x in a..b,
+          (W1p.value (θ t) : ℝ → ℝ) x * (W1p.gradient (u_t t).1 : ℝ → ℝ) x * ψ x :=
+    weak_solution_entropy_eq hab hT hC_nn ord φ c θ_n θ_nt happrox
+      (fun n t ht ↦ ⟨(hbd n).1 t ht |>.2.1, (hbd n).1 t ht |>.2.2.2.2⟩)
+      hu_t_raw hθ_raw hθt_mem hut_ws hθ_ws hθt_ws hθ_L2 hut_ae hθ_ae
+  exact ⟨u, u_t, θ, ⟨hdata, hu_mem, hut_mem, hutt_mem, hθ_mem, hθt_mem, hu_ftc, hut_ftc, hθ_ftc,
+    hmom_pt, hent_pde, hu_h10, hu_cont, hu_zero, hut_cont, hut_zero, hθ_cont, hθ_zero⟩,
+    hnorms, hu_ae, hut_ae, hθ_ae⟩
+
 /-- Construct a global `IsWeakSolution1D` solution `(u, u_t, θ)` from any subsequence extracted
-by `exists_weak_compactness_subseq_of_approx` (Section 4.2, Theorem 4.4 `\label{weakex}`,
-`\label{strcon}`). Also returns uniform `[0, T]` norm bounds `≤ C` and `θ =ᵐ θ_raw`. -/
+by `exists_weak_compactness_subseq_of_approx` (Section 4.2, Theorem 4.4 (Eqs. (26), (32))).
+Also returns uniform `[0, T]` norm bounds `≤ C` and `θ =ᵐ θ_raw`. -/
 theorem weak_solution_of_compactness_limits_1d {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
     {u₀ : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}
     {v₀ : W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
@@ -606,34 +706,12 @@ theorem weak_solution_of_compactness_limits_1d {a b T μ : ℝ} (hab : a < b) (h
       IsWeakSolution1D a b T μ hab u₀ v₀ θ₀ u u_t u_tt θ θ_t ∧
       (∀ t ∈ Icc 0 T, ‖u t‖ ≤ C ∧ ‖u_t t‖ ≤ C ∧ ‖θ t‖ ≤ C) ∧
       θ =ᵐ[volume.restrict (Ioo 0 T)] θ_raw := by
-  classical
-  have := isFiniteMeasure_Ioo_we a b
-  have := isFiniteMeasure_Ioo_we 0 T
-  obtain ⟨u, u_t, θ, hu_mem, hut_mem, hθ_mem, hu_ftc, hut_ftc, hθ_ftc, hu_h10, hu_cont, hu_zero,
-      hut_cont, hut_zero, hθ_cont, hθ_zero, hnorms, hu_ae, hut_ae, hθ_ae⟩ :=
-    lift_weak_limits_of_compactness_1d hab hT hdata ord φ hord c θ_n θ_nt happrox hbd
-      hu_raw hu_t_raw hu_tt hθ_raw hθt_mem hz_ws hut_ws hutt_ws hθ_ws hθt_ws
-  have hC_nn : 0 ≤ C := (norm_nonneg _).trans (hnorms 0 (left_mem_Icc.2 hT.le)).1
-  have hutt_mem : MemLp u_tt ⊤ (volume.restrict (Ioo 0 T)) := MemLp.of_bound hu_tt.1 C hu_tt.2
-  have hmom_pt : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ᵐ x ∂volume.restrict (Ioo a b),
-      (u_tt t : ℝ → ℝ) x - Wkp.iteratedGradient 1 (u t) x 1 =
-        μ * (W1p.gradient (θ t) : ℝ → ℝ) x :=
-    weak_solution_momentum_eq hab ord φ hord c θ_n θ_nt happrox
-      (fun n t ht ↦ ⟨(hbd n).1 t ht |>.2.2.1, (hbd n).1 t ht |>.2.2.2.1⟩)
-      hu_raw hu_tt hθ_raw hz_ws hutt_ws hθ_ws hu_ae hθ_ae
-  have hent_pde : ∀ ψ : ℝ → ℝ, ContDiff ℝ ⊤ ψ → ∀ᵐ t ∂volume.restrict (Ioo 0 T),
-      (∫ x in a..b, (θ_t t : ℝ → ℝ) x * ψ x) +
-        (∫ x in a..b, (W1p.gradient (θ t) : ℝ → ℝ) x * deriv ψ x) =
-        μ * ∫ x in a..b,
-          (W1p.value (θ t) : ℝ → ℝ) x * (W1p.gradient (u_t t).1 : ℝ → ℝ) x * ψ x :=
-    weak_solution_entropy_eq hab hT hC_nn ord φ c θ_n θ_nt happrox
-      (fun n t ht ↦ ⟨(hbd n).1 t ht |>.2.1, (hbd n).1 t ht |>.2.2.2.2⟩)
-      hu_t_raw hθ_raw hθt_mem hut_ws hθ_ws hθt_ws hθ_L2 hut_ae hθ_ae
-  exact ⟨u, u_t, θ, ⟨hdata, hu_mem, hut_mem, hutt_mem, hθ_mem, hθt_mem, hu_ftc, hut_ftc, hθ_ftc,
-    hmom_pt, hent_pde, hu_h10, hu_cont, hu_zero, hut_cont, hut_zero, hθ_cont, hθ_zero⟩,
-    hnorms, hθ_ae⟩
+  obtain ⟨u, u_t, θ, hsol, hnorms, _, _, hθ_ae⟩ :=
+    weak_solution_of_compactness_limits_1d_ae hab hT hdata ord φ hord c θ_n θ_nt happrox hbd
+      hu_raw hu_t_raw hu_tt hθ_raw hθt_mem hz_ws hut_ws hutt_ws hθ_ws hθt_ws hθ_L2
+  exact ⟨u, u_t, θ, hsol, hnorms, hθ_ae⟩
 
-/-- **Theorem 4.4 (`\label{weakex}`, `\label{strcon}`): Global-in-time existence of weak /
+/-- **Theorem 4.4 (Eqs. (26), (32)): Global-in-time existence of weak /
 strong-regularity solutions.** For any `T > 0`, `μ : ℝ`, and regular strictly positive initial data
 `(u₀, v₀, θ₀)`, there exists a solution `(u, u_t, u_tt, θ, θ_t)` in the sense of
 `IsWeakSolution1D`. -/
@@ -785,5 +863,343 @@ theorem weak_solution_linfty_bounds {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
       (mul_le_mul_of_nonneg_left hut_bd (sobolevIntervalConst_nonneg _))
   · exact (W1p.abs_intervalRepresentativeL_le_sobolevIntervalConst hab _ x).trans
       (mul_le_mul_of_nonneg_left hθ_bd (sobolevIntervalConst_nonneg _))
+
+private lemma ae_norm_le_on_Ioo_of_weak_limit {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] {T t₀ M : ℝ} (ht₀ : t₀ ∈ Ioc 0 T) (hM : 0 ≤ M)
+    {f_seq : ℕ → ℝ → H} {f : ℝ → H}
+    (hfseq_cont : ∀ k, ContinuousOn (f_seq k) (Icc 0 T))
+    (hf_meas : AEStronglyMeasurable f (volume.restrict (Ioo 0 T)))
+    (hf_int : Integrable f (volume.restrict (Ioo 0 T)))
+    (hseq_bd : ∀ k, ∀ s ∈ Icc 0 t₀, ‖f_seq k s‖ ≤ M)
+    (hws : ∀ ψ : ℝ → H, Integrable ψ (volume.restrict (Ioo 0 T)) →
+      Tendsto (fun k ↦ ∫ s in Ioo 0 T, ⟪f_seq k s, ψ s⟫_ℝ) atTop
+        (𝓝 (∫ s in Ioo 0 T, ⟪f s, ψ s⟫_ℝ))) :
+    ∀ᵐ s ∂volume.restrict (Ioo 0 t₀), ‖f s‖ ≤ M := by
+  let μ := volume.restrict (Ioo 0 T)
+  have : IsFiniteMeasure μ := isFiniteMeasure_Ioo_we 0 T
+  let g : ℝ → H := hf_meas.mk f
+  have hg_meas : StronglyMeasurable g := hf_meas.stronglyMeasurable_mk
+  have hfg : f =ᵐ[μ] g := hf_meas.ae_eq_mk
+  let S : Set ℝ := Ioo 0 t₀ ∩ {s | M < ‖g s‖}
+  have hS_meas : MeasurableSet S :=
+    measurableSet_Ioo.inter (measurableSet_lt measurable_const hg_meas.norm.measurable)
+  have hS_sub : S ⊆ Ioo 0 t₀ := Set.inter_subset_left
+  let ψ : ℝ → H := S.indicator (fun s ↦ ‖g s‖⁻¹ • g s)
+  have hψ_ae : AEStronglyMeasurable ψ μ :=
+    ((hg_meas.norm.measurable.inv.stronglyMeasurable.smul hg_meas).indicator
+      hS_meas).aestronglyMeasurable
+  have hψ_norm : ∀ s, ‖ψ s‖ ≤ 1 := fun s ↦ by
+    dsimp only [ψ]
+    by_cases hs : s ∈ S
+    · have hpos : 0 < ‖g s‖ := lt_of_le_of_lt hM hs.2
+      rw [Set.indicator_of_mem hs, norm_smul, Real.norm_eq_abs, abs_inv,
+        abs_of_pos hpos, inv_mul_cancel₀ hpos.ne']
+    · rw [Set.indicator_of_notMem hs, norm_zero]; exact zero_le_one
+  have hψ_int : Integrable ψ μ :=
+    Integrable.of_bound hψ_ae 1 (.of_forall hψ_norm)
+  have hseq_le : ∀ k, ∫ s in Ioo 0 T, ⟪f_seq k s, ψ s⟫_ℝ ≤ (μ S).toReal * M := fun k ↦ by
+    obtain ⟨C_k, hCk⟩ := isCompact_Icc.exists_bound_of_continuousOn (hfseq_cont k)
+    have hfk_meas : AEStronglyMeasurable (f_seq k) μ :=
+      ((hfseq_cont k).aestronglyMeasurable measurableSet_Icc).mono_measure
+        (Measure.restrict_mono Ioo_subset_Icc_self le_rfl)
+    have hi : Integrable (fun s ↦ ⟪f_seq k s, ψ s⟫_ℝ) μ := by
+      refine Integrable.of_bound (hfk_meas.inner hψ_ae) C_k ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+      rw [Real.norm_eq_abs]
+      exact (abs_real_inner_le_norm _ _).trans
+        (mul_le_of_le_one_right (norm_nonneg _) (hψ_norm s) |>.trans
+          (hCk s (Ioo_subset_Icc_self hs)))
+    have hi_rhs : Integrable (S.indicator (fun _ ↦ M)) μ :=
+      (integrable_const M).indicator hS_meas
+    have hmono : ∫ s in Ioo 0 T, ⟪f_seq k s, ψ s⟫_ℝ ≤
+        ∫ s in Ioo 0 T, S.indicator (fun _ ↦ M) s := by
+      refine integral_mono hi hi_rhs fun s ↦ ?_
+      by_cases hs : s ∈ S
+      · have hs_icc : s ∈ Icc 0 t₀ := Ioo_subset_Icc_self (hS_sub hs)
+        rw [Set.indicator_of_mem hs]
+        exact (real_inner_le_norm _ _).trans
+          ((mul_le_mul (hseq_bd k s hs_icc) (hψ_norm s) (norm_nonneg _) hM).trans_eq (mul_one M))
+      · have hψ0 : ψ s = 0 := Set.indicator_of_notMem hs _
+        rw [hψ0, inner_zero_right, Set.indicator_of_notMem hs]
+    refine hmono.trans_eq ?_
+    rw [MeasureTheory.integral_indicator hS_meas, setIntegral_const, smul_eq_mul,
+      Measure.real_def]
+  have hlim_le : ∫ s in Ioo 0 T, ⟪f s, ψ s⟫_ℝ ≤ (μ S).toReal * M :=
+    le_of_tendsto (hws ψ hψ_int) (.of_forall hseq_le)
+  have hfψ_int : Integrable (fun s ↦ ⟪f s, ψ s⟫_ℝ) μ := by
+    refine hf_int.norm.mono' (hf_meas.inner hψ_ae) (.of_forall fun s ↦ ?_)
+    rw [Real.norm_eq_abs]
+    exact (abs_real_inner_le_norm _ _).trans (mul_le_of_le_one_right (norm_nonneg _) (hψ_norm s))
+  have hdiff_int : Integrable (S.indicator (fun s ↦ ‖g s‖ - M)) μ := by
+    have heq : (fun s ↦ S.indicator (fun s ↦ ‖g s‖ - M) s) =ᵐ[μ]
+        (fun s ↦ ⟪f s, ψ s⟫_ℝ - S.indicator (fun _ ↦ M) s) := by
+      filter_upwards [hfg] with s hs
+      by_cases hmem : s ∈ S
+      · have hpos : 0 < ‖g s‖ := lt_of_le_of_lt hM hmem.2
+        rw [Set.indicator_of_mem hmem, Set.indicator_of_mem hmem, hs]
+        dsimp only [ψ]
+        rw [Set.indicator_of_mem hmem, inner_smul_right, real_inner_self_eq_norm_sq, sq,
+          ← mul_assoc, inv_mul_cancel₀ hpos.ne', one_mul]
+      · simp [ψ, hmem]
+    exact (hfψ_int.sub ((integrable_const M).indicator hS_meas)).congr heq.symm
+  have hdiff_nn : 0 ≤ᵐ[μ] S.indicator (fun s ↦ ‖g s‖ - M) := .of_forall fun s ↦ by
+    by_cases hs : s ∈ S
+    · rw [Set.indicator_of_mem hs]; exact sub_nonneg.mpr hs.2.le
+    · simp [Set.indicator_of_notMem hs]
+  have hdiff_le : ∫ s in Ioo 0 T, S.indicator (fun s ↦ ‖g s‖ - M) s ≤ 0 := by
+    have heq : ∫ s in Ioo 0 T, S.indicator (fun s ↦ ‖g s‖ - M) s =
+        (∫ s in Ioo 0 T, ⟪f s, ψ s⟫_ℝ) - (μ S).toReal * M := by
+      have hcon : (fun s ↦ S.indicator (fun s ↦ ‖g s‖ - M) s) =ᵐ[μ]
+          (fun s ↦ ⟪f s, ψ s⟫_ℝ - S.indicator (fun _ ↦ M) s) := by
+        filter_upwards [hfg] with s hs
+        by_cases hmem : s ∈ S
+        · have hpos : 0 < ‖g s‖ := lt_of_le_of_lt hM hmem.2
+          rw [Set.indicator_of_mem hmem, Set.indicator_of_mem hmem, hs]
+          dsimp only [ψ]
+          rw [Set.indicator_of_mem hmem, inner_smul_right, real_inner_self_eq_norm_sq, sq,
+            ← mul_assoc, inv_mul_cancel₀ hpos.ne', one_mul]
+        · simp [ψ, hmem]
+      rw [integral_congr_ae hcon,
+        integral_sub hfψ_int ((integrable_const M).indicator hS_meas),
+        MeasureTheory.integral_indicator hS_meas, setIntegral_const, smul_eq_mul,
+        Measure.real_def]
+    linarith
+  have hdiff_zero : ∫ s in Ioo 0 T, S.indicator (fun s ↦ ‖g s‖ - M) s = 0 :=
+    le_antisymm hdiff_le (integral_nonneg_of_ae hdiff_nn)
+  have hae_zero : S.indicator (fun s ↦ ‖g s‖ - M) =ᵐ[μ] 0 :=
+    (integral_eq_zero_iff_of_nonneg_ae hdiff_nn hdiff_int).mp hdiff_zero
+  have hae_sub : ∀ᵐ s ∂volume.restrict (Ioo 0 t₀), ‖g s‖ ≤ M := by
+    have h0 := ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_right ht₀.2) hae_zero
+    filter_upwards [h0, ae_restrict_mem measurableSet_Ioo] with s hs_z hs_oo
+    by_contra hlt
+    push Not at hlt
+    have hsS : s ∈ S := ⟨hs_oo, hlt⟩
+    rw [Set.indicator_of_mem hsS, Pi.zero_apply] at hs_z
+    linarith
+  have hfg_sub := ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_right ht₀.2) hfg
+  filter_upwards [hae_sub, hfg_sub] with s h1 h2
+  rwa [h2]
+
+private lemma norm_firstOrder_one_le_we {a b : ℝ}
+    (u : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2) :
+    ‖Wkp.firstOrder 1 u‖ ≤ ‖u‖ := by
+  have h1 : ‖Wkp.firstOrder 1 u‖ ^ 2 ≤ ‖u‖ ^ 2 := by
+    have hv : W1p.value (Wkp.firstOrder 1 u) =
+        Wkp.lowerOrder 0 (Wkp.lowerOrder 1 u) := by
+      rw [Wkp.value_firstOrder, Wkp.lowerOrder_zero (Wkp.lowerOrder 1 u),
+        Wkp.value_lowerOrder_one u]
+    have hg : W1p.gradient (Wkp.firstOrder 1 u) =
+        Wkp.iteratedGradient 0 (Wkp.lowerOrder 1 u) := by
+      rw [Wkp.firstOrder_one, Wkp.iteratedGradient_zero]
+    rw [W1p.norm_sq_eq_norm_value_sq_add_norm_gradient_sq, hv, hg,
+      ← Wkp.norm_sq_eq_norm_lowerOrder_sq_add_norm_iteratedGradient_sq 0 _,
+      Wkp.norm_sq_eq_norm_lowerOrder_sq_add_norm_iteratedGradient_sq 1 u]
+    linarith [sq_nonneg ‖Wkp.iteratedGradient 1 u‖]
+  exact le_of_sq_le_sq h1 (norm_nonneg _)
+
+/-- **Remark 4.5 (`T`-independent exponential `L^\infty` bounds):** For fixed regular positive
+initial data `(u₀, v₀, θ₀)`, there exist constants `C₁, C₂ ≥ 0` independent of `T > 0` such that
+for every `T > 0` there exists a weak solution `(u, u_t, u_tt, θ, θ_t)` on `[0, T]` satisfying the
+`L^\infty((a, b))` exponential bounds
+`‖u(t, ·)‖_{L^\infty}, ‖u_t(t, ·)‖_{L^\infty}, ‖θ(t, ·)‖_{L^\infty} ≤ C₁ exp(C₂ t)` for all
+`t ∈ [0, T]` and `x ∈ [a, b]`. -/
+theorem exists_weak_solution_linfty_bounds_uniform {a b μ : ℝ} (hab : a < b)
+    {u₀ : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}
+    {v₀ : W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    {θ₀ : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    (hdata : IsInitialDataRegular1D a b hab u₀ θ₀) :
+    ∃ C₁ C₂ : ℝ, 0 ≤ C₁ ∧ 0 ≤ C₂ ∧
+      ∀ {T : ℝ}, 0 < T →
+        ∃ (u : ℝ → Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2)
+          (u_t : ℝ → W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2)
+          (u_tt : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b)))
+          (θ : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)
+          (θ_t : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b))),
+          IsWeakSolution1D a b T μ hab u₀ v₀ θ₀ u u_t u_tt θ θ_t ∧
+          ∀ t ∈ Icc 0 T, ∀ x : Icc a b,
+            |W1p.intervalRepresentativeL hab (Wkp.firstOrder 1 (u t)) x| ≤ C₁ * Real.exp (C₂ * t) ∧
+            |W1p.intervalRepresentativeL hab (u_t t).1 x| ≤ C₁ * Real.exp (C₂ * t) ∧
+            |W1p.intervalRepresentativeL hab (θ t) x| ≤ C₁ * Real.exp (C₂ * t) := by
+  obtain ⟨B₁, hB₁, B₂, hB₂, hB_bd⟩ :=
+    uniform_pointwise_exp_bounds_approx_1d (v₀ := v₀) (μ := μ) hab hdata
+  let D₁ : ℝ := max B₁ (max ‖Wkp.firstOrder 1 u₀‖ (max ‖v₀‖ ‖θ₀‖))
+  have hD₁_nn : 0 ≤ D₁ := hB₁.trans (le_max_left _ _)
+  let C₁ : ℝ := sobolevIntervalConst (b - a) * D₁
+  refine ⟨C₁, B₂, mul_nonneg (sobolevIntervalConst_nonneg _) hD₁_nn, hB₂, fun {T} hT ↦ ?_⟩
+  have := isFiniteMeasure_Ioo_we a b
+  have := isFiniteMeasure_Ioo_we 0 T
+  obtain ⟨C, hC_nn, hC_bd⟩ := uniform_bounds_approx_1d (μ := μ) hab hT hdata
+  let ord : ℕ → ℕ := fun n ↦ n + 1
+  have hex : ∀ n : ℕ, ∃ (c : ℝ → Fin (ord n) → ℝ)
+      (θ_n : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)
+      (θ_nt : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b))),
+      IsApproxSolution1D a b T μ hab (ord n) u₀ v₀ θ₀ c θ_n θ_nt := fun n ↦ by
+    obtain ⟨c, θ_n, θ_nt, _, _, hapx, _⟩ := exists_approx_solution_1d hab hT hdata (ord n)
+    exact ⟨c, θ_n, θ_nt, hapx⟩
+  choose c θ_n θ_nt happrox using hex
+  have hbd : ∀ n,
+      (∀ t ∈ Icc 0 T,
+        ‖intervalSineGalerkinW1p0 hab (c n t)‖ ≤ C ∧
+        ‖intervalSineGalerkinW1p0 hab (fun k ↦ deriv (fun s ↦ c n s k) t)‖ ≤ C ∧
+        ‖intervalSineGalerkinWkpTwo hab (c n t)‖ ≤ C ∧
+        ‖W1p0.valueL (intervalSineGalerkinW1p0 hab
+          (fun k ↦ iteratedDeriv 2 (fun s ↦ c n s k) t))‖ ≤ C ∧
+        ‖θ_n n t‖ ≤ C) ∧
+      ∫ s in Ioo 0 T, ‖θ_nt n s‖ ^ 2 ≤ C ^ 2 := fun n ↦
+    ⟨fun t ht ↦
+      let h := (hC_bd (happrox n)).1 t ht
+      ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1⟩,
+     (hC_bd (happrox n)).2⟩
+  obtain ⟨φ, u_raw, u_t_raw, u_tt, θ_raw, θ_t, hφ, hu_raw, hu_t_raw, hu_tt, hθ_raw, hθt_pair,
+      hz_ws, hut_ws, hutt_ws, hθ_ws, hθt_ws, hθ_L2⟩ :=
+    exists_weak_compactness_subseq_of_approx hab hT ord c θ_n θ_nt happrox hC_nn hbd
+  have hord : Tendsto (fun k ↦ ord (φ k)) atTop atTop :=
+    Filter.tendsto_atTop_mono (fun k ↦ Nat.le_succ (φ k)) hφ.tendsto_atTop
+  obtain ⟨u, u_t, θ, hsol, _, hu_ae, hut_ae, hθ_ae⟩ :=
+    weak_solution_of_compactness_limits_1d_ae hab hT hdata ord φ hord c θ_n θ_nt happrox hbd
+      hu_raw hu_t_raw hu_tt hθ_raw hθt_pair.1 hz_ws hut_ws hutt_ws hθ_ws hθt_ws hθ_L2
+  refine ⟨u, u_t, u_tt, θ, θ_t, hsol, fun t ht x ↦ ?_⟩
+  rcases hsol with ⟨_, _, _, _, _, _, _, _, _, _, _, _, hu_cont, hu_zero,
+    hut_cont, hut_zero, hθ_cont, hθ_zero⟩
+  have hnorms_t : ‖Wkp.firstOrder 1 (u t)‖ ≤ D₁ * Real.exp (B₂ * t) ∧
+      ‖u_t t‖ ≤ D₁ * Real.exp (B₂ * t) ∧
+      ‖θ t‖ ≤ D₁ * Real.exp (B₂ * t) := by
+    rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
+    · rw [hu_zero, hut_zero, hθ_zero, mul_zero, Real.exp_zero, mul_one]
+      exact ⟨le_trans (le_max_left _ _) (le_max_right _ _),
+        le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _)),
+        le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))⟩
+    · have ht₀ : t ∈ Ioc 0 T := ⟨ht_pos, ht.2⟩
+      let M : ℝ := B₁ * Real.exp (B₂ * t)
+      have hM_nn : 0 ≤ M := by positivity
+      have hexp_mono : ∀ s ∈ Icc 0 t, B₁ * Real.exp (B₂ * s) ≤ M := fun s hs ↦
+        mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hs.2 hB₂)) hB₁
+      have hM_le : M ≤ D₁ * Real.exp (B₂ * t) :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_pos _).le
+      let foL : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2 →L[ℝ]
+          W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2 := Wkp.firstOrderL 1
+      let subL : W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2 →L[ℝ]
+          W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2 :=
+        (w1p0Submodule volume ⟨Ioo a b, isOpen_Ioo⟩ 2).subtypeL
+      let valL : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2 →L[ℝ]
+          Lp ℝ 2 (volume.restrict (Ioo a b)) := W1p.valueL
+      let val0L : W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2 →L[ℝ]
+          Lp ℝ 2 (volume.restrict (Ioo a b)) := W1p0.valueL
+      have hu_raw_fo_int : Integrable (fun s ↦ Wkp.firstOrder 1 (u_raw s))
+          (volume.restrict (Ioo 0 T)) := by
+        refine (MemLp.of_bound
+          ((foL.continuous.comp_aestronglyMeasurable hu_raw.1).congr
+            (.of_forall fun _ ↦ Wkp.firstOrderL_apply 1 _)) C ?_).integrable one_le_two
+        filter_upwards [hu_raw.2] with s hs
+        exact (norm_firstOrder_one_le_we (u_raw s)).trans hs
+      have hu_raw_fo_ws : ∀ ψ : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2,
+          Integrable ψ (volume.restrict (Ioo 0 T)) →
+          Tendsto (fun k ↦ ∫ s in Ioo 0 T,
+            ⟪Wkp.firstOrder 1 (intervalSineGalerkinWkpTwo hab (c (φ k) s)), ψ s⟫_ℝ) atTop
+            (𝓝 (∫ s in Ioo 0 T, ⟪Wkp.firstOrder 1 (u_raw s), ψ s⟫_ℝ)) := fun ψ hψ ↦ by
+        refine (hz_ws (fun s ↦ h2InlL a b (ψ s))
+          ((h2InlL a b).integrable_comp hψ)).congr' (Eventually.of_forall fun k ↦ ?_)
+            |>.trans_eq (congrArg 𝓝 ?_)
+        · refine integral_congr_ae (.of_forall fun s ↦ ?_)
+          dsimp only
+          rw [toH2Hilb_apply, h2InlL_apply, WithLp.prod_inner_apply, inner_zero_right, add_zero]
+        · refine integral_congr_ae (.of_forall fun s ↦ ?_)
+          dsimp only
+          rw [toH2Hilb_apply, h2InlL_apply, WithLp.prod_inner_apply, inner_zero_right, add_zero]
+      have hu_seq_cont : ∀ k, ContinuousOn
+          (fun s ↦ Wkp.firstOrder 1 (intervalSineGalerkinWkpTwo hab (c (φ k) s))) (Icc 0 T) := by
+        intro k
+        have hc : Continuous (fun s ↦ intervalSineGalerkinWkpTwo hab (c (φ k) s)) := by
+          simp_rw [intervalSineGalerkinWkpTwo_def]
+          exact continuous_finsetSum Finset.univ fun j _ ↦
+            ((continuous_apply j).comp (happrox (φ k)).1.continuous).smul continuous_const
+        exact (foL.continuous.comp hc).continuousOn.congr fun s _ ↦ (Wkp.firstOrderL_apply 1 _).symm
+      have hu_fo_bdd : ∀ᵐ s ∂volume.restrict (Ioo 0 t),
+          ‖Wkp.firstOrder 1 (u_raw s)‖ ≤ M :=
+        ae_norm_le_on_Ioo_of_weak_limit ht₀ hM_nn hu_seq_cont
+          ((foL.continuous.comp_aestronglyMeasurable hu_raw.1).congr
+            (.of_forall fun _ ↦ Wkp.firstOrderL_apply 1 _))
+          hu_raw_fo_int
+          (fun k s hs ↦ by
+            rw [Wkp.firstOrder_one, lowerOrder_intervalSineGalerkinWkpTwo]
+            exact ((hB_bd hT (happrox (φ k)) s ⟨hs.1, hs.2.trans ht.2⟩).1).trans
+              (hexp_mono s hs))
+          hu_raw_fo_ws
+      have hu_t_raw_int : Integrable u_t_raw (volume.restrict (Ioo 0 T)) :=
+        (MemLp.of_bound hu_t_raw.1 C hu_t_raw.2).integrable one_le_two
+      have hut_raw_ws : ∀ ψ : ℝ → W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2,
+          Integrable ψ (volume.restrict (Ioo 0 T)) →
+          Tendsto (fun k ↦ ∫ s in Ioo 0 T,
+            ⟪intervalSineGalerkinW1p0 hab (fun j ↦ deriv (fun r ↦ c (φ k) r j) s), ψ s⟫_ℝ)
+            atTop (𝓝 (∫ s in Ioo 0 T, ⟪u_t_raw s, ψ s⟫_ℝ)) := fun ψ hψ ↦
+        hut_ws (fun s ↦ (ψ s : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)) (subL.integrable_comp hψ)
+      have hut_seq_cont : ∀ k, ContinuousOn
+          (fun s ↦ intervalSineGalerkinW1p0 hab (fun j ↦ deriv (fun r ↦ c (φ k) r j) s))
+          (Icc 0 T) := by
+        intro k
+        have hc : Continuous
+            (fun s ↦ intervalSineGalerkinW1p0 hab (fun j ↦ deriv (fun r ↦ c (φ k) r j) s)) := by
+          simp_rw [intervalSineGalerkinW1p0_def]
+          exact continuous_finsetSum Finset.univ fun j _ ↦
+            (coeff_contDiff_deriv (happrox (φ k)).1 j).continuous.smul continuous_const
+        exact hc.continuousOn
+      have hut_bdd : ∀ᵐ s ∂volume.restrict (Ioo 0 t), ‖u_t_raw s‖ ≤ M :=
+        ae_norm_le_on_Ioo_of_weak_limit ht₀ hM_nn hut_seq_cont
+          hu_t_raw.1 hu_t_raw_int
+          (fun k s hs ↦ ((hB_bd hT (happrox (φ k)) s ⟨hs.1, hs.2.trans ht.2⟩).2.1).trans
+            (hexp_mono s hs))
+          hut_raw_ws
+      have hθ_raw_int : Integrable θ_raw (volume.restrict (Ioo 0 T)) :=
+        (MemLp.of_bound hθ_raw.1 C hθ_raw.2).integrable one_le_two
+      have hθ_bdd : ∀ᵐ s ∂volume.restrict (Ioo 0 t), ‖θ_raw s‖ ≤ M :=
+        ae_norm_le_on_Ioo_of_weak_limit ht₀ hM_nn
+          (fun k ↦ (happrox (φ k)).2.2.2.1)
+          hθ_raw.1 hθ_raw_int
+          (fun k s hs ↦ ((hB_bd hT (happrox (φ k)) s ⟨hs.1, hs.2.trans ht.2⟩).2.2).trans
+            (hexp_mono s hs))
+          hθ_ws
+      have hu_val_cont : ContinuousOn (fun s ↦ W1p.value (Wkp.firstOrder 1 (u s))) (Icc 0 t) :=
+        ((valL.continuous.comp_continuousOn hu_cont).mono (Icc_subset_Icc_right ht.2)).congr
+          fun s _ ↦ (W1p.valueL_apply _).symm
+      have hu_val_ae : (fun s ↦ valL (Wkp.firstOrder 1 (u_raw s))) =ᵐ[volume.restrict (Ioo 0 t)]
+          fun s ↦ W1p.value (Wkp.firstOrder 1 (u s)) := by
+        have hu_sub := ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_right ht.2) hu_ae
+        filter_upwards [hu_sub] with s hs
+        rw [W1p.valueL_apply, hs]
+      obtain ⟨v₁, hv₁_bd, hv₁_eq⟩ := exists_mem_closedBall_clm_eq_of_continuousOn_ae ht_pos
+        valL hu_val_cont hu_fo_bdd hu_val_ae t (right_mem_Icc.mpr ht_pos.le)
+      have hv₁_is : v₁ = Wkp.firstOrder 1 (u t) :=
+        W1p.ext_value ((W1p.valueL_apply v₁).symm.trans hv₁_eq)
+      have hut_val_ae : (fun s ↦ val0L (u_t_raw s)) =ᵐ[volume.restrict (Ioo 0 t)]
+          fun s ↦ W1p.value (u_t s).1 := by
+        have hut_sub := ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_right ht.2) hut_ae
+        filter_upwards [hut_sub] with s hs
+        rw [W1p0.valueL_apply, hs]
+      obtain ⟨v₂, hv₂_bd, hv₂_eq⟩ := exists_mem_closedBall_clm_eq_of_continuousOn_ae ht_pos
+        val0L (hut_cont.mono (Icc_subset_Icc_right ht.2)) hut_bdd hut_val_ae
+        t (right_mem_Icc.mpr ht_pos.le)
+      have hv₂_is : v₂ = u_t t :=
+        Subtype.ext (W1p.ext_value ((W1p0.valueL_apply v₂).symm.trans hv₂_eq))
+      have hθ_val_ae : (fun s ↦ valL (θ_raw s)) =ᵐ[volume.restrict (Ioo 0 t)]
+          fun s ↦ W1p.value (θ s) := by
+        have hθ_sub := ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_right ht.2) hθ_ae
+        filter_upwards [hθ_sub] with s hs
+        rw [W1p.valueL_apply, hs]
+      obtain ⟨v₃, hv₃_bd, hv₃_eq⟩ := exists_mem_closedBall_clm_eq_of_continuousOn_ae ht_pos
+        valL (hθ_cont.mono (Icc_subset_Icc_right ht.2)) hθ_bdd hθ_val_ae
+        t (right_mem_Icc.mpr ht_pos.le)
+      have hv₃_is : v₃ = θ t := W1p.ext_value ((W1p.valueL_apply v₃).symm.trans hv₃_eq)
+      exact ⟨(hv₁_is ▸ hv₁_bd).trans hM_le, (hv₂_is ▸ hv₂_bd).trans hM_le,
+        (hv₃_is ▸ hv₃_bd).trans hM_le⟩
+  refine ⟨?_, ?_, ?_⟩
+  · exact (W1p.abs_intervalRepresentativeL_le_sobolevIntervalConst hab _ x).trans
+      ((mul_le_mul_of_nonneg_left hnorms_t.1 (sobolevIntervalConst_nonneg _)).trans_eq
+        (by dsimp only [C₁]; ring))
+  · exact (W1p.abs_intervalRepresentativeL_le_sobolevIntervalConst hab _ x).trans
+      ((mul_le_mul_of_nonneg_left hnorms_t.2.1 (sobolevIntervalConst_nonneg _)).trans_eq
+        (by dsimp only [C₁]; ring))
+  · exact (W1p.abs_intervalRepresentativeL_le_sobolevIntervalConst hab _ x).trans
+      ((mul_le_mul_of_nonneg_left hnorms_t.2.2 (sobolevIntervalConst_nonneg _)).trans_eq
+        (by dsimp only [C₁]; ring))
 
 end Papers.arxiv_2303_12522

@@ -22,7 +22,7 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 This file formalizes Vershynin's non-asymptotic minimum singular value lower bound for random
 matrices with independent sub-Gaussian isotropic rows (`subgaussian_rows_min_singularValue`) and
 establishes positive definiteness and invertibility of the population regression second-moment
-matrix `popRegSecondMoment` from `arXiv:2303.08431v1`.
+matrix `popRegSecondMoment` from `arXiv:2303.08431v5`.
 
 ## Main declarations
 

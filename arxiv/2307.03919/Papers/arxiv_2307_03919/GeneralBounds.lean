@@ -73,7 +73,7 @@ Kumar Patel, *"Common terms of generalized Pell and Narayana's cows sequences"*
   and conjugate-norm estimates.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_03919
 
@@ -259,7 +259,7 @@ theorem mul_lt_of_kPellStdSeq_eq_narayana {k n m : ℕ} (hk : 2 ≤ k) (hn : k +
 
 /-- Three-term multiplicative linear form
 $\Lambda_1 = c_\psi^{-1} g_k(\gamma(k)) \gamma(k)^n \psi^{-(m+3)} - 1$. -/
-noncomputable def lambda1 (k n m : ℕ) : ℝ :=
+@[expose] noncomputable def lambda1 (k n m : ℕ) : ℝ :=
   cAlphaReal⁻¹ * Int.kPellBinetCoeff k (Int.kPellRoot k) *
     Int.kPellRoot k ^ (n : ℤ) * Real.supergoldenRatio ^ (-(m + 3 : ℤ)) - 1
 

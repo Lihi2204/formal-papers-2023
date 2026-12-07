@@ -1,10 +1,12 @@
 # Robust Target Localization in 2D: A Value-at-Risk Approach
 
-Formalization in Lean 4 of João Domingos and João Xavier, *Robust Target Localization in 2D: A Value-at-Risk Approach* (`arXiv:2307.00548v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of João Domingos and João Xavier, *Robust Target Localization in 2D: A Value-at-Risk Approach* (`arXiv:2307.00548v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All statements below refer to the arXiv preprint *Robust Target Localization in 2D: A Value-at-Risk Approach* (`arXiv:2307.00548v1`).
+All statements below refer to the arXiv preprint *Robust Target Localization in 2D: A Value-at-Risk Approach* (`arXiv:2307.00548v2`).
 
 ### 1. Circle parametrization requires non-negative range measurements `y_m ≥ 0`
 
@@ -35,14 +37,14 @@ All statements below refer to the arXiv preprint *Robust Target Localization in 
 - **Title**: *Robust Target Localization in 2D: A Value-at-Risk Approach*
 - **Author(s)**: João Domingos, João Xavier
 - **Copyright**: Copyright © 2023 João Domingos, João Xavier (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.00548 (`arXiv:2307.00548v1`); arXiv eess.SP (2023)
+- **Source**: https://arxiv.org/abs/2307.00548 (`arXiv:2307.00548v2`); arXiv eess.SP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- All mathematical definitions, theorems, lemmas, and algorithms in Sections 1–3 (`arXiv:2307.00548v1`, excluding empirical simulation benchmarks in Section 4) are formalized inside `namespace Papers.arxiv_2307_00548` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- All mathematical definitions, theorems, lemmas, and algorithms in Sections 1–3 (`arXiv:2307.00548v2`, excluding empirical simulation benchmarks in Section 4) are formalized inside `namespace Papers.arxiv_2307_00548` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Canonical shared types are used throughout: `EuclideanSpace ℝ (Fin D)`, `Tuple.descendingSort`, `TauCeti.orderStatistic`, `TauCeti.Probability.empiricalMeasureOfFintype`, `ProbabilityTheory.valueAtRisk` / `ProbabilityTheory.rvValueAtRisk`, `EuclideanGeometry.planarRotAffine`, and `EuclideanGeometry.focalEllipse` / `focalHyperbolaPos` / `focalHyperbolaNeg` (added to `PaperLib.Geometry.Euclidean.FocalConic`).
 - Formalization boundary notes:
   - Non-negativity of range measurements (`0 ≤ y_m`) is made explicit in the parametric circle representation (`nonDiffSphere_eq_circleParam`) and the discrete grid inclusion (`coe_rpteDiscreteMajorizer_subset`); `rpteMinimizers_subset_truncatedRangeMajorizer` requires only distinct anchor positions and holds for arbitrary real `y`.

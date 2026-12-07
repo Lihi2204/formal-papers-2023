@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John C. Mayer, Michael J. Moorman, Gabriel
    B. Quijano, Matthew C. Williams, "Counting Rotational Sets for Laminations of the Unit Disk
-   from First Principles", arXiv:2309.11660, https://arxiv.org/abs/2309.11660v1. Original paper
+   from First Principles", arXiv:2309.11660, https://arxiv.org/abs/2309.11660v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ Laminations of the Unit Disk from First Principles* (`arXiv:2309.11660`), built 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2309.11660v1`):
+- `main.tex` (`arXiv:2309.11660v2`):
   - Section 1.2–1.4 (Definitions 1–3 `\label{d-map}`, Proposition 4, Definition 5
     `\label{preimage0}`, Proposition 6 `\label{itin}`, Definitions 7–10): `Function.iterate`,
     `Dynamics.forwardOrbit`, `angleMulInt`, `baseItinerary_div_nat_coe`,

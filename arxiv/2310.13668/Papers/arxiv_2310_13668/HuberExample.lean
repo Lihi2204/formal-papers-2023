@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christof Schötz, "Variance Inequalities for
-   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v1),
+   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v4),
    https://arxiv.org/abs/2310.13668. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Papers.arxiv_2310_13668.MedianReductionHadamard
 
 Formalization of `exa:huber` and Remark (i) (`rem:exa:huber:convex`) in Section 6.1
 (`sec_varineq_hadamard_median.tex`) of Christof Schötz, *Variance Inequalities for Transformed
-Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v1`:
+Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v4`:
 
 * Exact variance equations in the unique (`z ≤ δ`) and median (`z ≥ δ`) regimes
   (`exa_huber_unique_regime`, `exa_huber_median_regime`).

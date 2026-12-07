@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 This module formalizes Appendix B (Lemma B.1, `\label{lem:optP}`) and the Section 6.1 two-state
 benchmark system of Robert D. McAllister and Peyman Mohajerin Esfahani, *Distributionally Robust
-Model Predictive Control: Closed-loop Guarantees and Scalable Algorithms*, `arXiv:2309.12758v1`
+Model Predictive Control: Closed-loop Guarantees and Scalable Algorithms*, `arXiv:2309.12758v2`
 (`paper.tex`, `1225-1262` and `1032-1116`), together with genuine counterexamples for Appendix B
 and a joint two-state DARE / $\mathcal{Q}$ non-vacuity benchmark, under standard Lean axioms.
 
@@ -58,7 +58,7 @@ and a joint two-state DARE / $\mathcal{Q}$ non-vacuity benchmark, under standard
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 
 - Appendix B, Lemma B.1 (`\label{lem:optP}`, `paper.tex:1229-1261`):
   `not_exists_lyapunov_terminal_of_unstabilizable_fin_one`,

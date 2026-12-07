@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaozhou Li, "Efficient Time Discretization
    for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods", arXiv:2312.09592
-   (v1), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -43,7 +43,7 @@ spatial $O(h^{2p+1})$ $L^2([a, b])$ superconvergence theorem (`\label{thm:pp}`) 
 post-processed semi-discrete discontinuous Galerkin approximations of periodic one-dimensional
 linear advection, together with its concrete specialization to the Section 3.1 / 5.1 benchmark
 equation (`\label{eq:ex1}`, `\label{eq:linear}`), from Xiaozhou Li, *Efficient Time Discretization
-for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods* (`arXiv:2312.09592v1`).
+for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods* (`arXiv:2312.09592v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods* (`arXi
 
 ## Source correspondence
 
-- `TimeDG_PP2023.tex` (`arXiv:2312.09592v1`, Section 3):
+- `TimeDG_PP2023.tex` (`arXiv:2312.09592v2`, Section 3):
   - Equations `(eq:ustar)`–`(eq:kerner)` and Cockburn–Luskin–Shu–Süli SIAC superconvergence
     (`\label{thm:pp}`, lines 180–185): `linearAdvection_postProcessed_l2_sq_error_le`,
     `linearAdvection_postProcessed_l2_error_le`.

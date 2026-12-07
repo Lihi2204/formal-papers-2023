@@ -36,7 +36,7 @@ lift `Φ(t) = log U(t)`.
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.3, proof of Lemma 4.7 (`\label{logarytmy}`, equation `\label{taueq}`): rigorous
+  * Section 4.3, proof of Lemma 4.7, Eq. (35): rigorous
     Sobolev/parabolic justification of the equation for `τ_n = log θ_n`.
 
 -/

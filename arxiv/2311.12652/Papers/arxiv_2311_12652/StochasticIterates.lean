@@ -22,7 +22,7 @@ Constructs the local stochastic compositional gradient and momentum-based embedd
 Lyapunov potential function, canonical iterated product probability spaces (`Measure.pi`,
 `Measure.prod`), prefix projections, recursive Algorithm 2 (`FedDRO`) iterates, one-step
 synchronization/local-SGD recursion identities, and client-drift unrolling from Section 4.2 and
-Appendix G of arXiv:2311.12652v1 under standard Lean axioms.
+Appendix F of arXiv:2311.12652v1 under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,11 +40,11 @@ Appendix G of arXiv:2311.12652v1 under standard Lean axioms.
 
 ## Source correspondence
 
-* Sec. 4.2, Alg. 2, Eqs. (6)–(7): `localStochGrad`, `localEmbeddingUpdate`,
+* Sec. 4.2, Alg. 2, Eqs. (7)–(8): `localStochGrad`, `localEmbeddingUpdate`,
   `FedDROBatchHSpace`, `FedDROBatchGSpace`, `FedDROStepSpace`, `FedDROHistSpace`,
   `fedDROStepMeasure`, `fedDROHistMeasure`, `fedDROHistPrefix`, `FedDROIterates`, `fedDROIterates`,
   `fedDROX`, `fedDROY`, `fedDROBarX`, `fedDROBarY`, `fedDROGradPhiStoch`.
-* App. G, Eqs. (12), (14)–(15), (18): `expectedLocalGrad`, `potentialFn`, `fedDROGradPhiCond`,
+* App. F, Eqs. (16), (19)–(21): `expectedLocalGrad`, `potentialFn`, `fedDROGradPhiCond`,
   `fedDROPotVal`, `sum_norm_fedDROX_succ_sub_sq_eq_sync`, `sum_norm_fedDROX_succ_sub_sq_le_sync`,
   `sum_norm_fedDROX_succ_sub_sq_eq_not_sync`, `fedDRODrift_unroll`.
 
@@ -53,7 +53,7 @@ Appendix G of arXiv:2311.12652v1 under standard Lean axioms.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators Gradient
@@ -69,14 +69,14 @@ local notation:max "ℝ^" n:max => EuclideanSpace ℝ (Fin n)
 section Estimators
 variable {d d_g b_h b_g : ℕ}
 /-- Local stochastic compositional gradient estimator $\nabla \Phi_k(x_k^t; \bar{\xi}_k^t)$. -/
-noncomputable def localStochGrad (batchGradH : Fin b_h → ℝ^d)
+@[expose] noncomputable def localStochGrad (batchGradH : Fin b_h → ℝ^d)
     (batchAdjJacG : Fin b_g → (ℝ^d_g →L[ℝ] ℝ^d)) (gradFY : ℝ^d_g) : ℝ^d :=
   clientAverage batchGradH + clientAverage (fun j ↦ batchAdjJacG j gradFY)
 /-- Unfolding lemma for `localStochGrad`. -/
 theorem localStochGrad_def (batchGradH : Fin b_h → ℝ^d)
     (batchAdjJacG : Fin b_g → (ℝ^d_g →L[ℝ] ℝ^d)) (gradFY : ℝ^d_g) :
     localStochGrad batchGradH batchAdjJacG gradFY =
-      clientAverage batchGradH + clientAverage (fun j ↦ batchAdjJacG j gradFY) := rfl
+      clientAverage batchGradH + clientAverage (fun j ↦ batchAdjJacG j gradFY) := by rfl
 /-- Conditional local gradient $\nabla h_k(x_k^t) + (\mathrm{D}g_k)^\dagger \nabla f(\bar{y}^t)$. -/
 noncomputable def expectedLocalGrad (h_k : ℝ^d → ℝ) (f : ℝ^d_g → ℝ) (g_k : ℝ^d → ℝ^d_g)
     (x_k : ℝ^d) (barY : ℝ^d_g) : ℝ^d :=
@@ -84,7 +84,7 @@ noncomputable def expectedLocalGrad (h_k : ℝ^d → ℝ) (f : ℝ^d_g → ℝ) 
 /-- Unfolding lemma for `expectedLocalGrad`. -/
 theorem expectedLocalGrad_def (h_k : ℝ^d → ℝ) (f : ℝ^d_g → ℝ) (g_k : ℝ^d → ℝ^d_g) (x_k : ℝ^d)
     (barY : ℝ^d_g) : expectedLocalGrad h_k f g_k x_k barY =
-      gradient h_k x_k + adjointJacobian g_k x_k (gradient f barY) := rfl
+      gradient h_k x_k + adjointJacobian g_k x_k (gradient f barY) := by rfl
 /-- Momentum-based hybrid SARAH/SGD local embedding estimator (Eq. 7). -/
 noncomputable def localEmbeddingUpdate (β : ℝ) (yPrev : ℝ^d_g)
     (batchGPrev batchGCurr : Fin b_g → ℝ^d_g) : ℝ^d_g :=
@@ -92,7 +92,7 @@ noncomputable def localEmbeddingUpdate (β : ℝ) (yPrev : ℝ^d_g)
 /-- Unfolding lemma for `localEmbeddingUpdate`. -/
 theorem localEmbeddingUpdate_def (β : ℝ) (yPrev : ℝ^d_g) (batchGPrev batchGCurr : Fin b_g → ℝ^d_g) :
     localEmbeddingUpdate β yPrev batchGPrev batchGCurr =
-      (1 - β) • (yPrev - clientAverage batchGPrev) + clientAverage batchGCurr := rfl
+      (1 - β) • (yPrev - clientAverage batchGPrev) + clientAverage batchGCurr := by rfl
 /-- Exact algebraic decomposition of `localEmbeddingUpdate` minus `gCurr`. -/
 theorem localEmbeddingUpdate_sub_eq (β : ℝ) (yPrev gPrev gCurr : ℝ^d_g)
     (batchGPrev batchGCurr : Fin b_g → ℝ^d_g) :
@@ -112,7 +112,7 @@ theorem potentialFn_def {Ω : Type*} [MeasurableSpace Ω] {K : ℕ} (μ : Measur
     (h : Fin K → ℝ^d → ℝ) (f : ℝ^d_g → ℝ) (g : Fin K → ℝ^d → ℝ^d_g) (x : Ω → Fin K → ℝ^d)
     (barY : Ω → ℝ^d_g) :
     potentialFn μ h f g x barY = (∫ ω, fedCompositeObj h f g (clientAverage (x ω)) ∂μ) +
-      (∫ ω, ‖barY ω - clientAverage (fun k ↦ g k (x ω k))‖ ^ 2 ∂μ) := rfl
+      (∫ ω, ‖barY ω - clientAverage (fun k ↦ g k (x ω k))‖ ^ 2 ∂μ) := by rfl
 end Estimators
 
 /-! ## Section 2: Canonical Iterated Product Probability Space for Algorithm 2 -/
@@ -125,11 +125,12 @@ abbrev FedDROBatchGSpace (K b_g : ℕ) (Ω_g : Type*) : Type _ := Fin K → Fin 
 abbrev FedDROStepSpace (K b_h b_g : ℕ) (Ω_h Ω_g : Type*) : Type _ :=
   (FedDROBatchHSpace K b_h Ω_h × FedDROBatchGSpace K b_g Ω_g) × FedDROBatchGSpace K b_g Ω_g
 /-- Recursive history sample space up to iteration $t$ for Algorithm 2. -/
-abbrev FedDROHistSpace (K b_h b_g : ℕ) (Ω_h : Type u₁) (Ω_g : Type u₂) : ℕ → Type (max u₁ u₂)
+abbrev FedDROHistSpace (K b_h b_g : ℕ) (Ω_h : Type u₁) (Ω_g : Type u₂) :
+    ℕ → Type (max u₁ u₂)
   | 0 => PUnit.{max u₁ u₂ + 1}
   | t + 1 => FedDROHistSpace K b_h b_g Ω_h Ω_g t × FedDROStepSpace K b_h b_g Ω_h Ω_g
 /-- Canonical product measurable space on `FedDROHistSpace`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def instMeasurableSpaceFedDROHistSpace {K b_h b_g : ℕ} {Ω_h : Type u₁} {Ω_g : Type u₂}
     [MeasurableSpace Ω_h] [MeasurableSpace Ω_g] :
     ∀ t : ℕ, MeasurableSpace (FedDROHistSpace K b_h b_g Ω_h Ω_g t)
@@ -145,31 +146,32 @@ noncomputable def fedDROBatchHMeasure : Measure (FedDROBatchHSpace K b_h Ω_h) :
   Measure.pi fun k ↦ Measure.pi fun _ : Fin b_h ↦ μ_h k
 /-- Unfolding lemma for `fedDROBatchHMeasure`. -/
 theorem fedDROBatchHMeasure_def :
-    fedDROBatchHMeasure b_h μ_h = Measure.pi fun k ↦ Measure.pi fun _ : Fin b_h ↦ μ_h k := rfl
+    fedDROBatchHMeasure b_h μ_h = Measure.pi fun k ↦ Measure.pi fun _ : Fin b_h ↦ μ_h k := by rfl
 /-- Product probability measure on `FedDROBatchGSpace` across clients and minibatch indices. -/
 noncomputable def fedDROBatchGMeasure : Measure (FedDROBatchGSpace K b_g Ω_g) :=
   Measure.pi fun k ↦ Measure.pi fun _ : Fin b_g ↦ μ_g k
 /-- Unfolding lemma for `fedDROBatchGMeasure`. -/
 theorem fedDROBatchGMeasure_def :
-    fedDROBatchGMeasure b_g μ_g = Measure.pi fun k ↦ Measure.pi fun _ : Fin b_g ↦ μ_g k := rfl
+    fedDROBatchGMeasure b_g μ_g = Measure.pi fun k ↦ Measure.pi fun _ : Fin b_g ↦ μ_g k := by rfl
 /-- Single-step product measure on `FedDROStepSpace`. -/
-noncomputable def fedDROStepMeasure : Measure (FedDROStepSpace K b_h b_g Ω_h Ω_g) :=
+@[expose] noncomputable def fedDROStepMeasure : Measure (FedDROStepSpace K b_h b_g Ω_h Ω_g) :=
   ((fedDROBatchHMeasure b_h μ_h).prod (fedDROBatchGMeasure b_g μ_g)).prod
     (fedDROBatchGMeasure b_g μ_g)
 /-- Unfolding lemma for `fedDROStepMeasure`. -/
 theorem fedDROStepMeasure_def : fedDROStepMeasure b_h b_g μ_h μ_g =
     ((fedDROBatchHMeasure b_h μ_h).prod (fedDROBatchGMeasure b_g μ_g)).prod
-      (fedDROBatchGMeasure b_g μ_g) := rfl
+      (fedDROBatchGMeasure b_g μ_g) := by rfl
 /-- Recursive product probability measure on `FedDROHistSpace` up to iteration $t$. -/
-noncomputable def fedDROHistMeasure : ∀ t : ℕ, Measure (FedDROHistSpace K b_h b_g Ω_h Ω_g t)
+@[expose] noncomputable def fedDROHistMeasure :
+    ∀ t : ℕ, Measure (FedDROHistSpace K b_h b_g Ω_h Ω_g t)
   | 0 => Measure.dirac PUnit.unit
   | t + 1 => (fedDROHistMeasure t).prod (fedDROStepMeasure b_h b_g μ_h μ_g)
 /-- Unfolding lemma for `fedDROHistMeasure` at $t = 0$. -/
 @[simp] theorem fedDROHistMeasure_zero :
-    fedDROHistMeasure b_h b_g μ_h μ_g 0 = Measure.dirac PUnit.unit := rfl
+    fedDROHistMeasure b_h b_g μ_h μ_g 0 = Measure.dirac PUnit.unit := by rfl
 /-- Unfolding lemma for `fedDROHistMeasure` at $t + 1$. -/
 @[simp] theorem fedDROHistMeasure_succ (t : ℕ) : fedDROHistMeasure b_h b_g μ_h μ_g (t + 1) =
-    (fedDROHistMeasure b_h b_g μ_h μ_g t).prod (fedDROStepMeasure b_h b_g μ_h μ_g) := rfl
+    (fedDROHistMeasure b_h b_g μ_h μ_g t).prod (fedDROStepMeasure b_h b_g μ_h μ_g) := by rfl
 /-- `fedDROBatchHMeasure` is a probability measure whenever each `μ_h k` is. -/
 theorem isProbabilityMeasure_fedDROBatchHMeasure [∀ k, IsProbabilityMeasure (μ_h k)] :
     IsProbabilityMeasure (fedDROBatchHMeasure b_h μ_h) := by
@@ -276,7 +278,7 @@ variable {K d d_g b_h b_g : ℕ} {Ω_h : Type u₁} {Ω_g : Type u₂} (f : ℝ^
   (x₀ : ℝ^d) (y₀ : ℝ^d_g)
 local notation "H_" => FedDROHistSpace K b_h b_g Ω_h Ω_g
 /-- Recursive iterates $(x^t, y^t)$ of Algorithm 2 (`FedDRO`) on `FedDROHistSpace`. -/
-noncomputable def fedDROIterates : ∀ t : ℕ, H_ t → FedDROIterates K d d_g
+@[expose] noncomputable def fedDROIterates : ∀ t : ℕ, H_ t → FedDROIterates K d d_g
   | 0, _ => ⟨fun _ ↦ x₀, fun _ ↦ y₀⟩
   | t + 1, (ω_hist, ((ξ_h, ζ_grad), ζ_emb)) =>
     let st := fedDROIterates t ω_hist
@@ -289,17 +291,17 @@ noncomputable def fedDROIterates : ∀ t : ℕ, H_ t → FedDROIterates K d d_g
     ⟨xNext, yNext⟩
 local notation "IT_" => fedDROIterates f gradHStoch gStoch adjJacGStoch η β I x₀ y₀
 /-- Client model parameters $x^t$ generated by Algorithm 2. -/
-noncomputable def fedDROX (t : ℕ) (ω : H_ t) : Fin K → ℝ^d := (IT_ t ω).x
+@[expose] noncomputable def fedDROX (t : ℕ) (ω : H_ t) : Fin K → ℝ^d := (IT_ t ω).x
 /-- Client embedding estimates $y^t$ generated by Algorithm 2. -/
-noncomputable def fedDROY (t : ℕ) (ω : H_ t) : Fin K → ℝ^d_g := (IT_ t ω).y
+@[expose] noncomputable def fedDROY (t : ℕ) (ω : H_ t) : Fin K → ℝ^d_g := (IT_ t ω).y
 /-- Client-averaged model parameter $\bar{x}^t = \frac{1}{K}\sum_k x_k^t$ of Algorithm 2. -/
-noncomputable def fedDROBarX (t : ℕ) (ω : H_ t) : ℝ^d :=
+@[expose] noncomputable def fedDROBarX (t : ℕ) (ω : H_ t) : ℝ^d :=
   clientAverage (fedDROX f gradHStoch gStoch adjJacGStoch η β I x₀ y₀ t ω)
 /-- Client-averaged inner embedding $\bar{y}^t = \frac{1}{K}\sum_k y_k^t$ of Algorithm 2. -/
-noncomputable def fedDROBarY (t : ℕ) (ω : H_ t) : ℝ^d_g :=
+@[expose] noncomputable def fedDROBarY (t : ℕ) (ω : H_ t) : ℝ^d_g :=
   clientAverage (fedDROY f gradHStoch gStoch adjJacGStoch η β I x₀ y₀ t ω)
 /-- Local stochastic compositional gradient $k \mapsto \nabla \Phi_k(x_k^t; \bar{\xi}_k^t)$. -/
-noncomputable def fedDROGradPhiStoch (t : ℕ) (ω' : H_ (t + 1)) : Fin K → ℝ^d := fun k ↦
+@[expose] noncomputable def fedDROGradPhiStoch (t : ℕ) (ω' : H_ (t + 1)) : Fin K → ℝ^d := fun k ↦
   localStochGrad (fun i ↦ gradHStoch k ((IT_ t ω'.1).x k) (ω'.2.1.1 k i))
     (fun j ↦ adjJacGStoch k ((IT_ t ω'.1).x k) (ω'.2.1.2 k j))
     (gradient f (clientAverage (IT_ t ω'.1).y))
@@ -338,33 +340,33 @@ local notation "gS_" =>
   fedDROGradPhiStoch (b_h := b_h) (b_g := b_g) f gradHStoch gStoch adjJacGStoch η β I x₀ y₀
 /-- Unfolding lemma for `fedDROX`. -/
 theorem fedDROX_def (t : ℕ) (ω : H_ t) :
-    X_ t ω = (fedDROIterates f gradHStoch gStoch adjJacGStoch η β I x₀ y₀ t ω).x := rfl
+    X_ t ω = (fedDROIterates f gradHStoch gStoch adjJacGStoch η β I x₀ y₀ t ω).x := by rfl
 /-- Unfolding lemma for `fedDROY`. -/
 theorem fedDROY_def (t : ℕ) (ω : H_ t) :
-    Y_ t ω = (fedDROIterates f gradHStoch gStoch adjJacGStoch η β I x₀ y₀ t ω).y := rfl
+    Y_ t ω = (fedDROIterates f gradHStoch gStoch adjJacGStoch η β I x₀ y₀ t ω).y := by rfl
 /-- Unfolding lemma for `fedDROBarX`. -/
-theorem fedDROBarX_def (t : ℕ) (ω : H_ t) : bX_ t ω = clientAverage (X_ t ω) := rfl
+theorem fedDROBarX_def (t : ℕ) (ω : H_ t) : bX_ t ω = clientAverage (X_ t ω) := by rfl
 /-- Unfolding lemma for `fedDROBarY`. -/
-theorem fedDROBarY_def (t : ℕ) (ω : H_ t) : bY_ t ω = clientAverage (Y_ t ω) := rfl
+theorem fedDROBarY_def (t : ℕ) (ω : H_ t) : bY_ t ω = clientAverage (Y_ t ω) := by rfl
 /-- Unfolding lemma for `fedDROGradPhiStoch`. -/
 theorem fedDROGradPhiStoch_def (t : ℕ) (ω' : H_ (t + 1)) (k : Fin K) :
     gS_ t ω' k = localStochGrad (fun i ↦ gradHStoch k (X_ t ω'.1 k) (ω'.2.1.1 k i))
-      (fun j ↦ adjJacGStoch k (X_ t ω'.1 k) (ω'.2.1.2 k j)) (gradient f (bY_ t ω'.1)) := rfl
+      (fun j ↦ adjJacGStoch k (X_ t ω'.1 k) (ω'.2.1.2 k j)) (gradient f (bY_ t ω'.1)) := by rfl
 /-- Unfolding lemma for `fedDROGradPhiCond`. -/
 theorem fedDROGradPhiCond_def {h : Fin K → ℝ^d → ℝ} {g : Fin K → ℝ^d → ℝ^d_g}
     (t : ℕ) (ω : H_ t) (k : Fin K) :
     fedDROGradPhiCond f gradHStoch gStoch adjJacGStoch η β I x₀ y₀ h g t ω k =
-      expectedLocalGrad (h k) f (g k) (X_ t ω k) (bY_ t ω) := rfl
+      expectedLocalGrad (h k) f (g k) (X_ t ω k) (bY_ t ω) := by rfl
 /-- Unfolding lemma for `fedDROPotVal`. -/
 theorem fedDROPotVal_def [MeasurableSpace Ω_h] [MeasurableSpace Ω_g]
     {μ_h : Fin K → Measure Ω_h} {μ_g : Fin K → Measure Ω_g}
     {h : Fin K → ℝ^d → ℝ} {g : Fin K → ℝ^d → ℝ^d_g} (t : ℕ) :
     fedDROPotVal b_h b_g f gradHStoch gStoch adjJacGStoch η β I x₀ y₀ μ_h μ_g h g t =
-      potentialFn (fedDROHistMeasure b_h b_g μ_h μ_g t) h f g (X_ t) (bY_ t) := rfl
+      potentialFn (fedDROHistMeasure b_h b_g μ_h μ_g t) h f g (X_ t) (bY_ t) := by rfl
 /-- Initial client parameter equals $x_0$. -/
-@[simp] theorem fedDROX_zero (ω : H_ 0) (k : Fin K) : X_ 0 ω k = x₀ := rfl
+@[simp] theorem fedDROX_zero (ω : H_ 0) (k : Fin K) : X_ 0 ω k = x₀ := by rfl
 /-- Initial client embedding estimate equals $y_0$. -/
-@[simp] theorem fedDROY_zero (ω : H_ 0) (k : Fin K) : Y_ 0 ω k = y₀ := rfl
+@[simp] theorem fedDROY_zero (ω : H_ 0) (k : Fin K) : Y_ 0 ω k = y₀ := by rfl
 /-- Initial averaged model parameter equals $x_0$ for $K > 0$. -/
 @[simp] theorem fedDROBarX_zero (hK : 0 < K) (ω : H_ 0) : bX_ 0 ω = x₀ := clientAverage_const hK x₀
 /-- Initial averaged embedding estimate equals $y_0$ for $K > 0$. -/

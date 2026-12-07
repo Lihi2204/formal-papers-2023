@@ -56,14 +56,14 @@ ensemble statistics, Kalman filter recursion, and unbiasedness foundations from 
 ## Source correspondence
 
 * `dave_template.tex` (Section 2.2, lines 271–330):
-  * `\label{eqn:kf_prop_eq}` and `\label{eqn:kf_k|k-1_eqs}` (Step 1 propagation):
+  * Eq. (2.15) and Eq. (2.17) (Step 1 propagation):
     `Papers.arxiv_2301_05504.enkfForecastMember`.
-  * `\label{eqn:kf_K}` (sample covariance and Kalman gain):
+  * Eq. (2.18) (sample covariance and Kalman gain):
     `ProbabilityTheory.ensembleCovarianceMatrix`, `ProbabilityTheory.kalmanFilterGain`,
     `Papers.arxiv_2301_05504.posDef_enkfInnovCov`,
     `Papers.arxiv_2301_05504.det_enkfInnovCov_pos`,
     `Papers.arxiv_2301_05504.isUnit_enkfInnovCov`.
-  * `\label{eqn:kf_update_eq}`, `\label{eqn:kf_innov}` (Step 2
+  * Eq. (2.16), Eq. (2.19)–(2.20) (Step 2
     perturbed measurements and innovations): `Papers.arxiv_2301_05504.enkfPerturbedMeas`,
     `Papers.arxiv_2301_05504.enkfInnovation`.
   * Step 3 analysis update and ensemble point estimate (lines 324–328):
@@ -84,7 +84,7 @@ ensemble statistics, Kalman filter recursion, and unbiasedness foundations from 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_05504
 
@@ -103,12 +103,12 @@ def enkfForecastMember {N : ℕ} {nx : Type*} (F : (nx → ℝ) → nx → ℝ)
 /-- Definitional unfolding of `enkfForecastMember`. -/
 lemma enkfForecastMember_def {N : ℕ} {nx : Type*} (F : (nx → ℝ) → nx → ℝ)
     (xPrev w : Fin N → nx → ℝ) :
-    enkfForecastMember F xPrev w = fun i ↦ F (xPrev i) + w i := rfl
+    enkfForecastMember F xPrev w = fun i ↦ F (xPrev i) + w i := by rfl
 
 /-- Pointwise evaluation of `enkfForecastMember F xPrev w i`. -/
 @[simp, grind =] lemma enkfForecastMember_apply {N : ℕ} {nx : Type*} (F : (nx → ℝ) → nx → ℝ)
     (xPrev w : Fin N → nx → ℝ) (i : Fin N) :
-    enkfForecastMember F xPrev w i = F (xPrev i) + w i := rfl
+    enkfForecastMember F xPrev w i = F (xPrev i) + w i := by rfl
 
 /-- Perturbed observation $y^{(i)}_k = y_k + v^{(i)}_k$ for ensemble member `i`. -/
 def enkfPerturbedMeas {N : ℕ} {ny : Type*} (y : ny → ℝ) (v : Fin N → ny → ℝ)
@@ -117,12 +117,12 @@ def enkfPerturbedMeas {N : ℕ} {ny : Type*} (y : ny → ℝ) (v : Fin N → ny 
 
 /-- Definitional unfolding of `enkfPerturbedMeas`. -/
 lemma enkfPerturbedMeas_def {N : ℕ} {ny : Type*} (y : ny → ℝ) (v : Fin N → ny → ℝ) :
-    enkfPerturbedMeas y v = fun i ↦ y + v i := rfl
+    enkfPerturbedMeas y v = fun i ↦ y + v i := by rfl
 
 /-- Pointwise evaluation of `enkfPerturbedMeas y v i`. -/
 @[simp, grind =] lemma enkfPerturbedMeas_apply {N : ℕ} {ny : Type*} (y : ny → ℝ)
     (v : Fin N → ny → ℝ) (i : Fin N) :
-    enkfPerturbedMeas y v i = y + v i := rfl
+    enkfPerturbedMeas y v i = y + v i := by rfl
 
 /-- EnKF measurement innovation $e^{(i)}_k = y^{(i)}_k - H \hat{x}^{(i)}_{k|k-1}$ for
 ensemble member `i`. -/
@@ -133,13 +133,13 @@ def enkfInnovation {N : ℕ} {nx ny : Type*} [Fintype nx] (H : Matrix ny nx ℝ)
 /-- Definitional unfolding of `enkfInnovation`. -/
 lemma enkfInnovation_def {N : ℕ} {nx ny : Type*} [Fintype nx] (H : Matrix ny nx ℝ)
     (y : ny → ℝ) (v : Fin N → ny → ℝ) (xHat : Fin N → nx → ℝ) :
-    enkfInnovation H y v xHat = fun i ↦ enkfPerturbedMeas y v i - H *ᵥ xHat i := rfl
+    enkfInnovation H y v xHat = fun i ↦ enkfPerturbedMeas y v i - H *ᵥ xHat i := by rfl
 
 /-- Pointwise evaluation of `enkfInnovation H y v xHat i`. -/
 @[simp, grind =] lemma enkfInnovation_apply {N : ℕ} {nx ny : Type*} [Fintype nx]
     (H : Matrix ny nx ℝ) (y : ny → ℝ) (v : Fin N → ny → ℝ) (xHat : Fin N → nx → ℝ)
     (i : Fin N) :
-    enkfInnovation H y v xHat i = enkfPerturbedMeas y v i - H *ᵥ xHat i := rfl
+    enkfInnovation H y v xHat i = enkfPerturbedMeas y v i - H *ᵥ xHat i := by rfl
 
 /-- EnKF analysis ensemble update
 $\hat{x}^{(i)}_{k|k} = \hat{x}^{(i)}_{k|k-1} + \hat{K}_k e^{(i)}_k$ using the sample Kalman
@@ -155,14 +155,14 @@ lemma enkfAnalysisEnsemble_def {N : ℕ} {nx ny : Type*} [Fintype nx] [Fintype n
     [DecidableEq ny] (H : Matrix ny nx ℝ) (R : Matrix ny ny ℝ) (xHat : Fin N → nx → ℝ)
     (y : ny → ℝ) (v : Fin N → ny → ℝ) :
     enkfAnalysisEnsemble H R xHat y v = fun i ↦ xHat i +
-      kalmanFilterGain H R (ensembleCovarianceMatrix xHat) *ᵥ enkfInnovation H y v xHat i := rfl
+      kalmanFilterGain H R (ensembleCovarianceMatrix xHat) *ᵥ enkfInnovation H y v xHat i := by rfl
 
 /-- Pointwise evaluation of `enkfAnalysisEnsemble H R xHat y v i`. -/
 @[simp, grind =] lemma enkfAnalysisEnsemble_apply {N : ℕ} {nx ny : Type*} [Fintype nx]
     [Fintype ny] [DecidableEq ny] (H : Matrix ny nx ℝ) (R : Matrix ny ny ℝ)
     (xHat : Fin N → nx → ℝ) (y : ny → ℝ) (v : Fin N → ny → ℝ) (i : Fin N) :
     enkfAnalysisEnsemble H R xHat y v i = xHat i +
-      kalmanFilterGain H R (ensembleCovarianceMatrix xHat) *ᵥ enkfInnovation H y v xHat i := rfl
+      kalmanFilterGain H R (ensembleCovarianceMatrix xHat) *ᵥ enkfInnovation H y v xHat i := by rfl
 
 /-- Combined one-step forecast-and-analysis EnKF update from prior ensemble `xPrev`, process
 noise `w`, observation `y`, and measurement perturbations `v`. -/
@@ -176,14 +176,14 @@ lemma enkfOneStep_def {N : ℕ} {nx ny : Type*} [Fintype nx] [Fintype ny] [Decid
     (F : (nx → ℝ) → nx → ℝ) (H : Matrix ny nx ℝ) (R : Matrix ny ny ℝ)
     (xPrev w : Fin N → nx → ℝ) (y : ny → ℝ) (v : Fin N → ny → ℝ) :
     enkfOneStep F H R xPrev w y v =
-      enkfAnalysisEnsemble H R (enkfForecastMember F xPrev w) y v := rfl
+      enkfAnalysisEnsemble H R (enkfForecastMember F xPrev w) y v := by rfl
 
 /-- Pointwise evaluation of `enkfOneStep F H R xPrev w y v i`. -/
 @[simp, grind =] lemma enkfOneStep_apply {N : ℕ} {nx ny : Type*} [Fintype nx] [Fintype ny]
     [DecidableEq ny] (F : (nx → ℝ) → nx → ℝ) (H : Matrix ny nx ℝ) (R : Matrix ny ny ℝ)
     (xPrev w : Fin N → nx → ℝ) (y : ny → ℝ) (v : Fin N → ny → ℝ) (i : Fin N) :
     enkfOneStep F H R xPrev w y v i =
-      enkfAnalysisEnsemble H R (enkfForecastMember F xPrev w) y v i := rfl
+      enkfAnalysisEnsemble H R (enkfForecastMember F xPrev w) y v i := by rfl
 
 /-- Bessel-corrected sample cross-covariance matrix $\frac{1}{N - 1} A(x) A(y)^\top$ between
 ensembles `x` and `y`. -/
@@ -195,7 +195,7 @@ noncomputable def enkfEnsembleAnomalyCrossCov {N : ℕ} {ι κ : Type*} (x : Fin
 lemma enkfEnsembleAnomalyCrossCov_def {N : ℕ} {ι κ : Type*} (x : Fin N → ι → ℝ)
     (y : Fin N → κ → ℝ) :
     enkfEnsembleAnomalyCrossCov x y =
-      ((N : ℝ) - 1)⁻¹ • (ensembleAnomalyMatrix x * (ensembleAnomalyMatrix y)ᵀ) := rfl
+      ((N : ℝ) - 1)⁻¹ • (ensembleAnomalyMatrix x * (ensembleAnomalyMatrix y)ᵀ) := by rfl
 
 /-- Entry `(a, b)` of `enkfEnsembleAnomalyCrossCov x y`. -/
 @[simp, grind =] lemma enkfEnsembleAnomalyCrossCov_apply {N : ℕ} {ι κ : Type*}

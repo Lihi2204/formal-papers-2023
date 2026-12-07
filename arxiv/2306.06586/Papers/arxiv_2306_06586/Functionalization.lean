@@ -50,41 +50,36 @@ odd-monomial family `g(r) = r^(2k + 1)` with exact IEQ recovery at `k = 0`.
 
 ## Source correspondence
 
-- `arXiv:2306.06586v1`, Section 3.1 (`\eqref{eq:IEF_formulation}`, `\eqref{eq:IEF_modified_energy}`,
-  `main.tex:405–435`): `iefProduct`, `iefModifiedEnergy`, `IsIEFFlowSolution`,
-  `isIEFFlowSolution_iff_isUnitGradientFlowSolution`,
+- `arXiv:2306.06586v1`, Section 3.1, eqs. (3.1a)–(3.1d), (3.2) (`main.tex:405–435`): `iefProduct`,
+  `iefModifiedEnergy`, `IsIEFFlowSolution`, `isIEFFlowSolution_iff_isUnitGradientFlowSolution`,
   `hasDerivAt_iefModifiedEnergy_of_isIEFFlowSolution`.
-- `arXiv:2306.06586v1`, Section 3.2 (`\eqref{eq:IEF_scheme}`,
-  `\eqref{eq:g_derivative_non_negative}`, `main.tex:436–530`): `IsIEFStep`,
+- `arXiv:2306.06586v1`, Section 3.2, eqs. (3.3a)–(3.3d), (3.4) (`main.tex:436–530`): `IsIEFStep`,
   `IsIEFStep.mu_eq_linear`,
   `iefModifiedEnergy_le_of_isIEFStep`, `IsIEFTrajectory`, `ief_cumulative_dissipation_le_sub`,
   `ief_cumulative_dissipation_le_init_of_nonneg`, `ief_cor32_monomial_k3_l2_counterexample`,
   `ief_cor32_unshifted_index_sinCos_counterexample`.
-- `arXiv:2306.06586v1`, Section 3.3 (`\label{subsec:IEF_example}`, `\eqref{eq:IEF_mono_r}`,
-  `\eqref{eq:IEF_scheme_poly}`, `\eqref{eq:IEF_poly_P}`,
-  `main.tex:531–599`): `iefMonomial`, `iefMonomialProd`, `bijOn_iefMonomialProd_Ici_zero`,
-  `iefMonomialAux`, `iefMonomialWeight`, `IsIEFMonomialStep`,
-  `isIEFStep_iefMonomial_iff_isIEFMonomialStep`,
+- `arXiv:2306.06586v1`, Section 3.3, eqs. (3.7), (3.8a)–(3.8d), (3.9) (`main.tex:531–599`):
+  `iefMonomial`, `iefMonomialProd`, `bijOn_iefMonomialProd_Ici_zero`, `iefMonomialAux`,
+  `iefMonomialWeight`, `IsIEFMonomialStep`, `isIEFStep_iefMonomial_iff_isIEFMonomialStep`,
   `isIEFStep_iefMonomial_zero_iff_isIEQStepWithWeight`,
   `ief_monomial_zero_cumulative_dissipation_le_init`.
 
 ## Formalization Notes
 
-- Statement discrepancy in `arXiv:2306.06586v1`, Corollary 3.2 (`\label{cor:mu_estimate_IEF}`,
-  `main.tex:515–529`): (1) telescoping gives `≤ -Ê^N + Ê^0` unconditionally
-  (`ief_cumulative_dissipation_le_sub`), whereas `-Ê^N + Ê^0 ≤ Ê^0` requires `0 ≤ Ê^N`
-  (`ief_cumulative_dissipation_le_init_of_nonneg`), automatic at `k = 0`
-  (`ief_monomial_zero_cumulative_dissipation_le_init`) but violated for `g(r) = r^7` (`k = 3`,
-  `main.tex:532, 795`) with `doubleWellPotential`, `A₁ = 55 / 64`, and `𝒢 = -I`
-  (`ief_cor32_monomial_k3_l2_counterexample`); (2) `\eqref{eq:IEF_scheme}` determines `μ^{n+1}` for
-  `0 ≤ n < N` rather than `μ^0` (`main.tex:483, 570–575`), and including `n = 0` with
-  `μ^0 = -Δ φ^0` on `φ^0 = sinCosMode2D` violates `≤ Ê^0` for both `𝒢 = -I` and `𝒢 = Δ`
+- Statement discrepancy in `arXiv:2306.06586v1`, Corollary 3.2 (`main.tex:515–529`): (1)
+  telescoping gives `≤ -Ê^N + Ê^0` unconditionally (`ief_cumulative_dissipation_le_sub`), whereas
+  `-Ê^N + Ê^0 ≤ Ê^0` requires `0 ≤ Ê^N` (`ief_cumulative_dissipation_le_init_of_nonneg`),
+  automatic at `k = 0` (`ief_monomial_zero_cumulative_dissipation_le_init`) but violated for
+  `g(r) = r^7` (`k = 3`, `main.tex:532, 795`) with `doubleWellPotential`, `A₁ = 55 / 64`, and
+  `𝒢 = -I` (`ief_cor32_monomial_k3_l2_counterexample`); (2) eqs. (3.3a)–(3.3d) determine
+  `μ^{n+1}` for `0 ≤ n < N` rather than `μ^0` (`main.tex:483, 570–575`), and including `n = 0`
+  with `μ^0 = -Δ φ^0` on `φ^0 = sinCosMode2D` violates `≤ Ê^0` for both `𝒢 = -I` and `𝒢 = Δ`
   (`ief_cor32_unshifted_index_sinCos_counterexample`).
 - Formalization notes on minor notation typos (`arXiv:2306.06586v1`, `main.tex:407, 458`):
   `main.tex:407` writes `A` once for `A₁`, and `main.tex:458` writes `δr / δQ` for `δr / δφ`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -103,6 +98,7 @@ variable {d : ℕ} {a b : EuclideanSpace ℝ (Fin d)}
   {φ μ r g dr_dφ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ} {t t₀ : ℝ}
 
 /-- Scalar product auxiliary function `s(r) = r * g(r)`. -/
+@[expose]
 def iefProduct (g : ℝ → ℝ) (r : ℝ) : ℝ := r * g r
 theorem iefProduct_def (g : ℝ → ℝ) : iefProduct g = fun r ↦ r * g r := rfl
 @[simp, grind =] theorem iefProduct_apply (g : ℝ → ℝ) (r : ℝ) : iefProduct g r = r * g r := rfl
@@ -119,6 +115,7 @@ theorem deriv_iefProduct {g : ℝ → ℝ} {r : ℝ} (hg : DifferentiableAt ℝ 
     deriv (iefProduct g) r = r * deriv g r + g r := (hasDerivAt_iefProduct hg.hasDerivAt).deriv
 
 /-- Modified free energy `(1 / 2) * ∫ ‖spatialGrad φ x‖² + ∫ g x * r x` on `euclideanBox a b`. -/
+@[expose]
 def iefModifiedEnergy (a b : EuclideanSpace ℝ (Fin d))
     (φ r g : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   (1 / 2) * (∫ x in euclideanBox a b, ‖spatialGrad φ x‖ ^ 2) + ∫ x in euclideanBox a b, g x * r x
@@ -160,6 +157,7 @@ theorem ief_chain_rule_factor {F g_aux r_aux : ℝ → ℝ} {A₁ φ₀ f₀ r' 
     (hF.add_const A₁)
 
 /-- Continuous four-equation Invariant Energy Functionalization gradient-flow system at time `t`. -/
+@[expose]
 def IsIEFFlowSolution (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (g_aux : ℝ → ℝ) (φ μ r g dr_dφ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) (t : ℝ) : Prop :=
   ∀ x, deriv (fun s ↦ φ s x) t = G (μ t) x ∧
@@ -306,6 +304,7 @@ variable {d N : ℕ} {a b : EuclideanSpace ℝ (Fin d)} {Δt : ℝ}
   {P φ μ r g : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
 
 /-- First-order semi-discrete Invariant Energy Functionalization scheme step. -/
+@[expose]
 def IsIEFStep (Δt : ℝ) (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (g_aux : ℝ → ℝ)
     (P_old φ_old r_old g_old φ_new μ_new r_new g_new : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
@@ -443,6 +442,7 @@ theorem iefModifiedEnergy_le_of_isIEFStep (hab : ∀ i, a i ≤ b i) (hΔt : 0 <
   linarith [mul_nonpos_of_nonneg_of_nonpos hΔt.le (hG.integral_mul_self_nonpos hμ_new hμ_new_per)]
 
 /-- Predicate asserting that `(P, φ, μ, r, g)` forms an `N`-step semi-discrete IEF trajectory. -/
+@[expose]
 def IsIEFTrajectory (Δt : ℝ) (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (g_aux : ℝ → ℝ) (P φ μ r g : ℕ → EuclideanSpace ℝ (Fin d) → ℝ) (N : ℕ) : Prop :=
   ∀ n < N, IsIEFStep Δt G g_aux
@@ -583,9 +583,11 @@ variable {d k N : ℕ} {a b : EuclideanSpace ℝ (Fin d)} {Δt A₁ : ℝ} {F f 
   {P φ μ r g : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
 
 /-- Odd-monomial IEF auxiliary function `iefMonomial k r = r ^ (2 * k + 1)` for `k : ℕ`. -/
+@[expose]
 def iefMonomial (k : ℕ) (r : ℝ) : ℝ := r ^ (2 * k + 1)
 theorem iefMonomial_def (k : ℕ) (r : ℝ) : iefMonomial k r = r ^ (2 * k + 1) := rfl
 /-- Even-power product auxiliary function `iefMonomialProd k r = r * iefMonomial k r`. -/
+@[expose]
 def iefMonomialProd (k : ℕ) (r : ℝ) : ℝ := r * iefMonomial k r
 theorem iefMonomialProd_def (k : ℕ) (r : ℝ) : iefMonomialProd k r = r * iefMonomial k r := rfl
 /-- Power identity `iefMonomialProd k r = r ^ (2 * k + 2)`. -/
@@ -648,11 +650,13 @@ theorem bijOn_iefMonomialProd_Ici_zero (k : ℕ) :
     Real.rpow_one]
 
 /-- Odd-monomial IEF scalar auxiliary variable `(F φ + A₁) ^ (1 / (2 * k + 2))`. -/
+@[expose]
 def iefMonomialAux (k : ℕ) (F : ℝ → ℝ) (A₁ φ : ℝ) : ℝ := (F φ + A₁) ^ (1 / (2 * k + 2 : ℝ))
 theorem iefMonomialAux_def (k : ℕ) (F : ℝ → ℝ) (A₁ φ : ℝ) :
     iefMonomialAux k F A₁ φ = (F φ + A₁) ^ (1 / (2 * k + 2 : ℝ)) := rfl
 /-- Odd-monomial IEF chain-rule weight
 `f φ / ((2 * k + 2) * (F φ + A₁) ^ ((2 * k + 1) / (2 * k + 2)))`. -/
+@[expose]
 def iefMonomialWeight (k : ℕ) (F f : ℝ → ℝ) (A₁ φ : ℝ) : ℝ :=
   f φ / ((2 * k + 2 : ℝ) * (F φ + A₁) ^ ((2 * k + 1 : ℝ) / (2 * k + 2 : ℝ)))
 theorem iefMonomialWeight_def (k : ℕ) (F f : ℝ → ℝ) (A₁ φ : ℝ) :
@@ -711,6 +715,7 @@ theorem hasDerivAt_iefMonomialAux (k : ℕ) {φ : ℝ} (hpos : 0 < F φ + A₁)
   field_simp [hm, hden]
 
 /-- Odd-monomial specialized semi-discrete IEF scheme step. -/
+@[expose]
 def IsIEFMonomialStep (k : ℕ) (Δt : ℝ)
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (P_old φ_old r_old g_old φ_new μ_new r_new g_new : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
@@ -929,20 +934,26 @@ theorem ief_cor32_monomial_k3_l2_counterexample :
     rw [hμ1_int, hE0]; linarith
 
 /-- **Sharpness of the shifted summation index (`μ (n + 1)` vs `μ n`) on non-constant smooth
-periodic fields**: on `euclideanBox 0 (twoPiVec 2)` with `φ₀ = sinCosMode2D` and exact initial
-chemical potential `μ₀ = unitChemicalPotential 0 φ₀ = -Δ φ₀`, there exist `0 < Δt` and `C^∞`
-`2π`-periodic `1`-step IEF trajectories for both `l2FlowOp` (`𝒢 = -I`) and `hMinusOneFlowOp`
-(`𝒢 = Δ`) at every monomial degree `k : ℕ` such that `0 ≤ Ê¹` and `0 < Ê⁰`, yet the unshifted
-`n = 0, 1` sums strictly exceed `Ê⁰` for both operators. -/
+periodic fields**: on `euclideanBox 0 (twoPiVec 2)` with `φ₀ = sinCosMode2D`, `F = 0`, `f = 0`,
+`A₁ = 1`, exact IEF initialization `(r 0, g 0, P 0)` via `iefMonomialAux k`, `iefMonomial k`, and
+`iefMonomialWeight k`, and exact initial chemical potential
+`μ₀ = unitChemicalPotential 0 φ₀ = -Δ φ₀`, there exist `0 < Δt` and `C^∞` `2π`-periodic `1`-step IEF
+trajectories for both `l2FlowOp` (`𝒢 = -I`) and `hMinusOneFlowOp` (`𝒢 = Δ`) at every monomial
+degree `k : ℕ` such that `0 ≤ Ê¹` and `0 < Ê⁰`, yet the unshifted `n = 0, 1` sums strictly exceed
+`Ê⁰` for both operators. -/
 theorem ief_cor32_unshifted_index_sinCos_counterexample (k : ℕ) :
     ∃ (Δt : ℝ) (P φ_l2 φ_h1 μ_l2 μ_h1 r g : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ),
       0 < Δt ∧ φ_l2 0 = sinCosMode2D ∧ φ_h1 0 = sinCosMode2D ∧
       μ_l2 0 = unitChemicalPotential 0 (φ_l2 0) ∧ μ_h1 0 = unitChemicalPotential 0 (φ_h1 0) ∧
+      (∀ x, r 0 x = iefMonomialAux k 0 1 (φ_l2 0 x) ∧
+        g 0 x = iefMonomial k (r 0 x) ∧
+        P 0 x = iefMonomialWeight k 0 0 1 (φ_l2 0 x)) ∧
       (∀ n ≤ 1, ContDiff ℝ (⊤ : ℕ∞) (φ_l2 n) ∧ IsBoxPeriodic 0 (twoPiVec 2) (φ_l2 n) ∧
         ContDiff ℝ (⊤ : ℕ∞) (φ_h1 n) ∧ IsBoxPeriodic 0 (twoPiVec 2) (φ_h1 n) ∧
         ContDiff ℝ (⊤ : ℕ∞) (μ_l2 n) ∧ IsBoxPeriodic 0 (twoPiVec 2) (μ_l2 n) ∧
         ContDiff ℝ (⊤ : ℕ∞) (μ_h1 n) ∧ IsBoxPeriodic 0 (twoPiVec 2) (μ_h1 n) ∧
-        ContDiff ℝ (⊤ : ℕ∞) (r n) ∧ ContDiff ℝ (⊤ : ℕ∞) (g n)) ∧
+        ContDiff ℝ (⊤ : ℕ∞) (r n) ∧ IsBoxPeriodic 0 (twoPiVec 2) (r n) ∧
+        ContDiff ℝ (⊤ : ℕ∞) (g n) ∧ IsBoxPeriodic 0 (twoPiVec 2) (g n)) ∧
       IsIEFTrajectory Δt l2FlowOp (iefMonomial k) P φ_l2 μ_l2 r g 1 ∧
       IsIEFTrajectory Δt hMinusOneFlowOp (iefMonomial k) P φ_h1 μ_h1 r g 1 ∧
       0 ≤ iefModifiedEnergy 0 (twoPiVec 2) (φ_l2 1) (r 1) (g 1) ∧
@@ -1000,15 +1011,18 @@ theorem ief_cor32_unshifted_index_sinCos_counterexample (k : ℕ) :
     exact add_nonneg (mul_nonneg (by norm_num) (integral_nonneg fun _ ↦ sq_nonneg _))
       (integral_nonneg fun _ ↦ by simp [g, r])
   refine ⟨Δt, P, φ_l2, φ_h1, μ_l2, μ_h1, r, g, hΔt_pos, rfl, rfl, hμ0_eq, hμ0_eq,
+    fun _ ↦ ⟨by simp [r, iefMonomialAux_def], by simp [g, r], by simp [P, iefMonomialWeight_def]⟩,
     ?_, ?_, ?_, hnn_E _, hnn_E _, by change 0 < iefModifiedEnergy _ _ sinCosMode2D _ _; linarith,
     ?_, ?_⟩
   · intro n _
     by_cases hn0 : n = 0 <;> simp only [φ_l2, φ_h1, μ_l2, μ_h1, r, g, hn0, ↓reduceIte]
     · exact ⟨contDiff_sinCosMode2D, isBoxPeriodic_sinCosMode2D,
         contDiff_sinCosMode2D, isBoxPeriodic_sinCosMode2D, (hcd_mul 2).1, (hcd_mul 2).2,
-        (hcd_mul 2).1, (hcd_mul 2).2, contDiff_const, contDiff_const⟩
+        (hcd_mul 2).1, (hcd_mul 2).2, contDiff_const, IsBoxPeriodic.const _ _ _,
+        contDiff_const, IsBoxPeriodic.const _ _ _⟩
     · exact ⟨(hcd_mul _).1, (hcd_mul _).2, (hcd_mul _).1, (hcd_mul _).2,
-        (hcd_mul _).1, (hcd_mul _).2, (hcd_mul _).1, (hcd_mul _).2, contDiff_const, contDiff_const⟩
+        (hcd_mul _).1, (hcd_mul _).2, (hcd_mul _).1, (hcd_mul _).2, contDiff_const,
+        IsBoxPeriodic.const _ _ _, contDiff_const, IsBoxPeriodic.const _ _ _⟩
   · intro n hn; obtain rfl : n = 0 := Nat.lt_one_iff.mp hn; intro x
     have hc : 1 + 2 * Δt ≠ 0 := by linarith
     change (c_l2 * sinCosMode2D x - sinCosMode2D x) / Δt = l2FlowOp (μ_l2 1) x ∧

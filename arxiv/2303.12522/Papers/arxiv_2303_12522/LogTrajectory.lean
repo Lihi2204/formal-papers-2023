@@ -44,7 +44,7 @@ integrability of `t ↦ θ_{n,t}(t) / θ_n(t)`.
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.3, proof of Lemma 4.7 (`\label{logarytmy}`): regularity of `τ_n = log θ_n` and
+  * Section 4.3, proof of Lemma 4.7: regularity of `τ_n = log θ_n` and
     `τ_{n,t} = θ_{n,t} / θ_n`.
 
 -/

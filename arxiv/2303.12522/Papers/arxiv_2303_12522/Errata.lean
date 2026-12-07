@@ -37,9 +37,9 @@ witnessing the three mathematical discrepancies documented under `## Formalizati
   causing all three claimed inequalities to fail when `μ < 0` even for smooth positive
   `θ₁, θ₂ ∈ H¹(a, b)` and `u_{1,t}, u_t ∈ H¹₀(a, b)`.
 * `Papers.«arxiv-2303.12522».erratum_section6_eq_dim_heat_laplacian`: at `main.tex` line 732
-  (Section 6, `\label{eq_dim}`), the higher-dimensional entropy equation prints `θ_t - θ_{xx}`
+  (Section 6, System (43)), the higher-dimensional entropy equation prints `θ_t - θ_{xx}`
   instead of `θ_t - Δθ`; a smooth periodic and homogeneous Neumann/Dirichlet solution in
-  dimension `d = 2` satisfies `\eqref{eq_dim}` with `Δθ` while failing `θ_t - θ_{x₀ x₀} =
+  dimension `d = 2` satisfies System (43) with `Δθ` while failing `θ_t - θ_{x₀ x₀} =
   μ θ div(u_t)`.
 * `Papers.«arxiv-2303.12522».erratum_section6_dirichlet_neumann_boundary_terms`: at `main.tex`
   lines 726–761 (Section 6 Proposition), even after repairing `θ_{xx} → Δθ`, the Fisher identity
@@ -51,7 +51,7 @@ witnessing the three mathematical discrepancies documented under `## Formalizati
 
 * `main.tex`:
   * Lines 684, 690, 697 (Section 5, `I₁`, `I₂`, `I₃` bounds): `erratum_section5_missing_abs_mu`.
-  * Line 732 (Section 6, `\label{eq_dim}`): `erratum_section6_eq_dim_heat_laplacian`.
+  * Line 732 (Section 6, System (43)): `erratum_section6_eq_dim_heat_laplacian`.
   * Lines 726–761 (Section 6 Proposition):
     `erratum_section6_dirichlet_neumann_boundary_terms`.
 
@@ -213,7 +213,7 @@ theorem erratum_section5_missing_abs_mu :
       dsimp only [θ₂]; rw [hI3_eq]; linarith [hI_pos]
     exact h1.trans_lt h2
 
-/-- Counterexample witnessing that the Section 6 higher-dimensional system (`\label{eq_dim}`,
+/-- Counterexample witnessing that the Section 6 higher-dimensional system (System (43),
 `main.tex` line 732) writes `θ_t - θ_{xx}` instead of `θ_t - Δθ`: on the unit square
 `[0, 1]² ⊂ ℝ²`, a smooth strictly positive temperature mode `θ(t, x) = 3 + exp(-(2π)² t)
 cos(2π x₁)` with `u ≡ 0` and `μ = 0` satisfies `IsPeriodicSmoothSolutionND` (with `Δθ`),

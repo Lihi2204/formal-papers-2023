@@ -26,7 +26,7 @@ import Mathlib.Tactic.Linarith
 # Termination, Correctness, Fixed-Point Equivalence, and Counterexamples for Algorithm 1
 
 This module analyzes Algorithm 1 (`CommonVarSet`,
-`main.tex:466–589`) and Equation (1) (`\label{probDef}`, `main.tex:456–462`) from Kenny Ballou and
+`main.tex:466–589`) and Equation (1) (`main.tex:456–462`) from Kenny Ballou and
 Elena Sherman, *"Minimally Comparing Relational Abstract Domains"* (`arXiv:2305.16212`).
 
 ## Main results

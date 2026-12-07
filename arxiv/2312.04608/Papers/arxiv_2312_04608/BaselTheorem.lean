@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. L. Freitas,
-   "Solution of the Basel problem using the Feynman integral trick", arXiv:2312.04608 (v1),
+   "Solution of the Basel problem using the Feynman integral trick", arXiv:2312.04608 (v2),
    https://arxiv.org/abs/2312.04608. Original paper copyright (c) 2023 F. L. Freitas,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).

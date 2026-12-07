@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2309.12670"
-  description: "Lean 4 formalization of \"Weak degeneracy of regular graphs\" (arXiv:2309.12670v1)."
+  description: "Lean 4 formalization of \"Weak degeneracy of regular graphs\" (arXiv:2309.12670v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,16 +13,17 @@ sources:
   - title: "Weak degeneracy of regular graphs"
     authors:
       - "Yuxuan Yang"
-    id: "https://arxiv.org/abs/2309.12670v1"
+    id: "https://arxiv.org/abs/2309.12670v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2309.12670v1"
+    url: "https://arxiv.org/abs/2309.12670v2"
     source_category: "arxiv"
-    arxiv: "2309.12670v1"
+    arxiv: "2309.12670"
+    arxiv_version: "v2"
     submitted_date: "2023-09-22"
     updated_date: "2023-09-28"
 

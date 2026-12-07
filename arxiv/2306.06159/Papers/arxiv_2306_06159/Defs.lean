@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,12 +17,12 @@ public import PaperLib.LinearAlgebra.Matrix.HermiteNormalForm
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
-# Shared Definitions for `arXiv:2306.06159v1`
+# Shared Definitions for `arXiv:2306.06159v2`
 
 Canonical definitions in `namespace Papers.«arxiv-2306.06159»` bridging matrix encodings of lattice
 polytopes, polar duality, valid primitive facet hyperplanes, fitness functions, genetic-algorithm
 operators, and `GL_n` environment estimates from Berglund–He–Heyes–Hirst–Jejjala–Lukas,
-*New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v1`), to the canonical toric
+*New Calabi--Yau Manifolds from Genetic Algorithms* (`arXiv:2306.06159v2`), to the canonical toric
 polytope and Hermite normal form carriers of `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Main declarations
@@ -39,7 +39,7 @@ polytope and Hermite normal form carriers of `Mathlib`, `TauCeti`, and `PaperLib
 ## Source correspondence
 
 Formalizes the core definitions from `main.tex` (Sections 2.1, 2.2,
-4.4) and `appendices.tex` (Appendices A, C) of `arXiv:2306.06159v1`:
+4.4) and `appendices.tex` (Appendices A, C) of `arXiv:2306.06159v2`:
 * Section 2.1 & Appendix A (`\label{sec:refpol}`, `\label{sec:appa}`): `primalPolytopeOfMatrix`,
   `polytopeOfMatrix`, `IsVertexMatrix`, `MatrixEquiv`, `numLatticePoints`, `numVertices`,
   `facetsOf`, `IsValidPrimitiveHyperplane`, `facetDistance`, `HasIP`.

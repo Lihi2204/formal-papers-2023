@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hironobu Yoshida, "Uniqueness of steady
    states of Gorini-Kossakowski-Sudarshan-Lindblad equations: a simple proof", arXiv:2309.00335
-   (v1), https://arxiv.org/abs/2309.00335v1, DOI: https://doi.org/10.1103/PhysRevA.109.022218.
+   (v4), https://arxiv.org/abs/2309.00335v4, DOI: https://doi.org/10.1103/PhysRevA.109.022218.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 # Steady-State Uniqueness for Spin-1/2 Quantum Master Equations
 
 This module formalizes the spin-1/2 applications of the algebraic steady-state uniqueness
-criterion of Yoshida (`arXiv:2309.00335v1`):
+criterion of Yoshida (`arXiv:2309.00335v4`):
 
 1. **Two-level system with gain and loss** (Subsection 4.1): generation of
    $\mathcal{B}(\mathbb{C}^2)$ from gain and loss Lindblad jump operators
@@ -62,7 +62,7 @@ criterion of Yoshida (`arXiv:2309.00335v1`):
 * Section 4.2 (`sec:TFIM`): open transverse-field Ising chain with boundary dephasing.
 * Section 4.3 (`sec:XYZ`) and Remark 8 (`eq:xyz_general`): periodic 1D XYZ chain, general
   connected-graph XYZ model, and 1D quantum compass model with bulk dephasing.
-* Formalized from `arXiv:2309.00335v1` (`uniqueness_Lindblad.tex`).
+* Formalized from `arXiv:2309.00335v4` (`uniqueness_Lindblad.tex`).
 
 ## Formalization Notes
 

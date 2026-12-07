@@ -31,14 +31,14 @@ through Risk-Tunable Control Barrier Functions* (`arXiv:2309.10251v1`), built on
    entry-by-entry identity `quadRotationMatrix_entries`, and `SO(3)` membership
    `quadRotationMatrix_mem_specialOrthogonalGroup`.
 2. **Double-integrator dynamics and small-angle acceleration**: `quadDynamicsA`,
-`quadDynamicsBRepaired`, `quadDynamicsBLiteral`,
-   `quadDynamics_repaired_eq`, `quadDynamics_literal_errata`, `quadDesiredAccel`,
-   `quadAttitudeFromAccel`, and `quadDesiredAccel_attitude_inversion`.
-3. **Super-ellipsoidal CBF, ECBF, and Proposition
-   `\ref{prop:ecbf}`**: `quadSuperEllipsoidCbf`, `quadEcbfP`, `quadEcbfTildeQ`, exact first and
-   second time derivatives (`hasDerivAt_quadSuperEllipsoidCbf`,
-   `hasDerivAt_deriv_quadSuperEllipsoidCbf`), `quadEcbfLossLiteral` vs. `quadEcbfLossRepaired`,
-   `prop_ecbf_repaired_iff`, `prop_ecbf_literal_counterexample`,
+   `quadDynamicsBRepaired`, `quadDynamicsBLiteral`, `quadDynamics_repaired_eq`,
+   `quadDynamics_literal_errata`, `quadDesiredAccel`, `quadAttitudeFromAccel`, and
+   `quadDesiredAccel_attitude_inversion`.
+3. **Super-ellipsoidal CBF, ECBF, and Proposition IV.1**: `quadSuperEllipsoidCbf`,
+   `quadEcbfP`, `quadEcbfTildeQ`, exact first and second time derivatives
+   (`hasDerivAt_quadSuperEllipsoidCbf`, `hasDerivAt_deriv_quadSuperEllipsoidCbf`),
+   `quadEcbfLossLiteral` vs. `quadEcbfLossRepaired`, `prop_ecbf_repaired_iff`,
+   `prop_ecbf_repaired_traj_iff`, `prop_ecbf_literal_counterexample`,
    `continuous_quadEcbfLossRepaired`, and `convexOn_quadEcbfLossRepaired`.
 4. **Quadrotor scenario program `(RCP^t_N)_q`**: `quadRcpCost`,
    `convexOn_quadRcpCost`, `strictConvexOn_quadRcpCost`, and `quadRcp_isConvexControlDesign`.
@@ -62,12 +62,12 @@ Anchored to `Draft-Safe-RL-Scenario.tex`:
   `Draft-Safe-RL-Scenario.tex:695–729`):
   `quadSuperEllipsoidCbf`, `quadEcbfP`, `quadEcbfTildeQ`, `hasDerivAt_quadSuperEllipsoidCbf`,
   `hasDerivAt_deriv_quadSuperEllipsoidCbf`, `quadEcbfLossLiteral`, `quadEcbfLossRepaired`,
-  `prop_ecbf_repaired_iff`, `prop_ecbf_literal_counterexample`,
+  `prop_ecbf_repaired_iff`, `prop_ecbf_repaired_traj_iff`, `prop_ecbf_literal_counterexample`,
   `continuous_quadEcbfLossRepaired`, `convexOn_quadEcbfLossRepaired`.
 - Quadrotor scenario program (Eq. (14),
   `Draft-Safe-RL-Scenario.tex:735–746`): `quadRcpCost`, `convexOn_quadRcpCost`,
   `strictConvexOn_quadRcpCost`, `quadRcp_isConvexControlDesign`.
-- Sample-complexity Table I (`\label{tab:sample}`, `Draft-Safe-RL-Scenario.tex:787–801`):
+- Sample-complexity Table I (`Draft-Safe-RL-Scenario.tex:787–801`):
   `table_sample_complexity_eps_01`, `table_sample_complexity_eps_005`,
   `table_sample_complexity_eps_001`, `table_sample_complexity_eps_0001`,
   `table_sample_complexity_literal_discrepancy`.
@@ -79,10 +79,10 @@ Anchored to `Draft-Safe-RL-Scenario.tex`:
   `1_{3×3}` instead of the identity `I_3` (`quadDynamics_literal_errata`).
 - `Draft-Safe-RL-Scenario.tex:712` (Proposition IV.1) writes
   `Q = K_2 P ṙ - K_1 h̄(r) + ṙ^T Q̃ ṙ` with a minus sign before `K_1 h̄(r)`, contradicting
-  Eq. (13) (`\label{eq:ecbf}`, `ḧ + K_1 h̄ + K_2 ḣ ≥ 0`), which requires `+ K_1 h̄(r)`
+  Eq. (13) (`ḧ + K_1 h̄ + K_2 ḣ ≥ 0`), which requires `+ K_1 h̄(r)`
   (`prop_ecbf_literal_counterexample`, `prop_ecbf_repaired_iff`).
-- `Draft-Safe-RL-Scenario.tex:746` writes `F, G ∈ ℝ^3` where `3 × 3` matrices `F, G ∈ ℝ^{3×3}`
-  are intended.
+- `Draft-Safe-RL-Scenario.tex:746` writes `F, G ∈ ℝ^3` where `3 × 3` matrices
+  `F, G ∈ ℝ^{3×3}` are intended.
 - `Draft-Safe-RL-Scenario.tex:795–798` (Table I) matches
   `Nat.ceil (sampleComplexityBoundRepaired ε (1/100) 2)` and contradicts
   `sampleComplexityBoundLiteral` (`table_sample_complexity_literal_discrepancy`).
@@ -105,7 +105,8 @@ noncomputable def quadRotationMatrix (φ θ ψ : ℝ) : Matrix (Fin 3) (Fin 3) �
 
 /-- Definitional unfolding of `quadRotationMatrix`. -/
 theorem quadRotationMatrix_def (φ θ ψ : ℝ) :
-    quadRotationMatrix φ θ ψ = Dynamics.rotMatZ ψ * Dynamics.rotMatX φ * Dynamics.rotMatY θ := by
+    quadRotationMatrix φ θ ψ =
+      Dynamics.rotMatZ ψ * Dynamics.rotMatX φ * Dynamics.rotMatY θ := by
   rfl
 
 /-- Entrywise evaluation of `quadRotationMatrix`. -/
@@ -115,7 +116,7 @@ theorem quadRotationMatrix_apply (φ θ ψ : ℝ) (i j : Fin 3) :
       (Dynamics.rotMatZ ψ * Dynamics.rotMatX φ * Dynamics.rotMatY θ) i j := by
   rfl
 
-/-- Explicit entry-by-entry formula for `\mathcal{R}_{wb}` matching `\label{eq:rotation}`. -/
+/-- Explicit entry-by-entry formula for `\mathcal{R}_{wb}` matching Eq. (9). -/
 theorem quadRotationMatrix_entries (φ θ ψ : ℝ) :
     quadRotationMatrix φ θ ψ =
       Matrix.of
@@ -183,7 +184,7 @@ theorem quadDynamicsBRepaired_apply (i : Fin 6) (j : Fin 3) :
     quadDynamicsBRepaired i j = if (i : ℕ) = (j : ℕ) + 3 then 1 else 0 := by
   rfl
 
-/-- Literally printed input matrix `B = [0; 1_{3×3}]` in `\label{eq:quad_dynamics}` with an
+/-- Literally printed input matrix `B = [0; 1_{3×3}]` in Eq. (10) with an
 all-ones bottom block. -/
 def quadDynamicsBLiteral : Matrix (Fin 6) (Fin 3) ℝ :=
   Matrix.of fun i _ ↦ if 3 ≤ (i : ℕ) then 1 else 0
@@ -211,13 +212,14 @@ theorem quadDynamics_repaired_eq (r v u : Fin 3 → ℝ) :
 /-- The literally printed input matrix `B = [0; 1_{3×3}]` couples all three acceleration channels
 to the sum `u 0 + u 1 + u 2`. -/
 theorem quadDynamicsBLiteral_mulVec (u : Fin 3 → ℝ) :
-    quadDynamicsBLiteral *ᵥ u = Fin.append (0 : Fin 3 → ℝ) (fun _ : Fin 3 ↦ u 0 + u 1 + u 2) := by
+    quadDynamicsBLiteral *ᵥ u =
+      Fin.append (0 : Fin 3 → ℝ) (fun _ : Fin 3 ↦ u 0 + u 1 + u 2) := by
   ext i
   fin_cases i <;>
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Fin.append, Fin.addCases, add_assoc]
 
-/-- Counterexample witnessing the errata in Eq. (10) (`\label{eq:quad_dynamics}`,
-`Draft-Safe-RL-Scenario.tex:538–553`): the literally printed all-ones block `B = [0; 1_{3×3}]`
+/-- Counterexample witnessing the printed mismatch in Eq. (10)
+(`Draft-Safe-RL-Scenario.tex:538–553`): the literally printed all-ones block `B = [0; 1_{3×3}]`
 fails to reproduce `[0; u]` on `u = ![1, 0, 0]`, and applying `A` to the literally printed state
 `x = [ṙ; r̈]` fails to yield the double-integrator derivative `[ṙ; u]`. -/
 theorem quadDynamics_literal_errata :
@@ -258,8 +260,8 @@ theorem quadDesiredAccel_apply (g m_q φd θd ψd : ℝ) (F : Fin 4 → ℝ) (i 
          (∑ j : Fin 4, F j) / m_q - g] : Fin 3 → ℝ) i := by
   rfl
 
-/-- Algebraic inversion of compiled Eq. (11) (`\label{ang-to-r}`,
-`Draft-Safe-RL-Scenario.tex:560–570`): desired roll `φd`, pitch `θd`, and total thrust `F_tot`
+/-- Algebraic inversion of compiled Eq. (11)
+(`Draft-Safe-RL-Scenario.tex:560–570`): desired roll `φd`, pitch `θd`, and total thrust `F_tot`
 recovered from desired acceleration `u` and yaw `ψd`. -/
 noncomputable def quadAttitudeFromAccel (g m_q ψd : ℝ) (u : Fin 3 → ℝ) : ℝ × ℝ × ℝ :=
   ((u 0 * Real.sin ψd - u 1 * Real.cos ψd) / g,
@@ -283,8 +285,8 @@ theorem quadAttitudeFromAccel_apply (g m_q ψd : ℝ) (u : Fin 3 → ℝ) :
        m_q * (u 2 + g)) := by
   rfl
 
-/-- Exact invertibility of compiled Eq. (11) (`\label{ang-to-r}`,
-`Draft-Safe-RL-Scenario.tex:560–570`): for nonzero gravity `g` and mass `m_q`, substituting the
+/-- Exact invertibility of compiled Eq. (11)
+(`Draft-Safe-RL-Scenario.tex:560–570`): for nonzero gravity `g` and mass `m_q`, substituting the
 roll and pitch angles from `quadAttitudeFromAccel` together with total rotor thrust
 `∑ i, F i = m_q * (u 2 + g)` into `quadDesiredAccel` recovers `u`. -/
 theorem quadDesiredAccel_attitude_inversion {g m_q ψd : ℝ} (hg : g ≠ 0) (hm : m_q ≠ 0)
@@ -314,7 +316,7 @@ theorem quadDesiredAccel_attitude_inversion {g m_q ψd : ℝ} (hg : g ≠ 0) (hm
 
 end QuadrotorDynamics
 
-/-! ### 3. Super-Ellipsoidal CBF, ECBF, and Proposition `\ref{prop:ecbf}` -/
+/-! ### 3. Super-Ellipsoidal CBF, ECBF, and Proposition IV.1 -/
 
 section SuperEllipsoidEcbf
 
@@ -486,7 +488,7 @@ theorem hasDerivAt_deriv_quadSuperEllipsoidCbf
     Matrix.head_cons, Matrix.tail_cons, Fin.isValue]
   ring
 
-/-- Literally printed ECBF loss function in Proposition `\ref{prop:ecbf}`
+/-- Literally printed ECBF loss function in Proposition IV.1
 (`Draft-Safe-RL-Scenario.tex:706–716`), containing `- K₁ * h̄(r)` inside `Q`. -/
 noncomputable def quadEcbfLossLiteral
     (r_obs : EuclideanSpace ℝ (Fin 3)) (a b c r_s K₁ K₂ : ℝ)
@@ -519,7 +521,7 @@ theorem quadEcbfLossLiteral_apply
           K₁ * quadSuperEllipsoidCbf r_obs a b c r_s d r) := by
   rfl
 
-/-- Repaired ECBF loss function matching Eq. (13) (`\label{eq:ecbf}`, `ḧ + K₁ h̄ + K₂ ḣ ≥ 0`,
+/-- Repaired ECBF loss function matching Eq. (13) (`ḧ + K₁ h̄ + K₂ ḣ ≥ 0`,
 `Draft-Safe-RL-Scenario.tex:701–703`), with `+ K₁ * h̄(r)` inside `Q`. -/
 noncomputable def quadEcbfLossRepaired
     (r_obs : EuclideanSpace ℝ (Fin 3)) (a b c r_s K₁ K₂ : ℝ)
@@ -552,7 +554,7 @@ theorem quadEcbfLossRepaired_apply
           K₁ * quadSuperEllipsoidCbf r_obs a b c r_s d r) := by
   rfl
 
-/-- **Repaired Proposition `\ref{prop:ecbf}`**: the ECBF inequality
+/-- **Repaired Proposition IV.1**: the ECBF inequality
 `ḧ + K₁ h̄ + K₂ ḣ ≥ 0` is equivalent to `quadEcbfLossRepaired ... ≤ 0`. -/
 theorem prop_ecbf_repaired_iff
     (r_obs : EuclideanSpace ℝ (Fin 3)) (a b c r_s K₁ K₂ : ℝ)
@@ -565,7 +567,36 @@ theorem prop_ecbf_repaired_iff
   rw [quadEcbfLossRepaired_apply]
   constructor <;> intro h <;> linarith
 
-/-- **Counterexample to the literal sign in Proposition `\ref{prop:ecbf}`**: for
+/-- **Repaired Proposition IV.1 (trajectory-derivative form)**: along any twice-differentiable
+trajectory `r` with `ṙ(s) = v(s)` and `v̇(t) = u(t)` (with `a, b, c ≠ 0`), the time-derivative
+ECBF condition `ḧ(t) + K₁ h̄(r(t)) + K₂ ḣ(t) ≥ 0` (Eq. (13)) is equivalent to
+`quadEcbfLossRepaired ... (r t) (v t) (u t) d ≤ 0`. -/
+theorem prop_ecbf_repaired_traj_iff
+    (r_obs : EuclideanSpace ℝ (Fin 3)) {a b c r_s K₁ K₂ d t : ℝ}
+    (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
+    {r v u : ℝ → EuclideanSpace ℝ (Fin 3)}
+    (hr : ∀ s : ℝ, ∀ i : Fin 3, HasDerivAt (fun τ ↦ r τ i) (v s i) s)
+    (hv : ∀ i : Fin 3, HasDerivAt (fun τ ↦ v τ i) (u t i) t) :
+    deriv (deriv (fun s ↦ quadSuperEllipsoidCbf r_obs a b c r_s d (r s))) t +
+        K₁ * quadSuperEllipsoidCbf r_obs a b c r_s d (r t) +
+        K₂ * deriv (fun s ↦ quadSuperEllipsoidCbf r_obs a b c r_s d (r s)) t ≥ 0 ↔
+      quadEcbfLossRepaired r_obs a b c r_s K₁ K₂ (r t) (v t) (u t) d ≤ 0 := by
+  have hderiv1 : (deriv fun s ↦ quadSuperEllipsoidCbf r_obs a b c r_s d (r s)) =
+      fun s ↦ inner ℝ (quadEcbfP r_obs a b c d (r s)) (v s) := by
+    ext s
+    exact (hasDerivAt_quadSuperEllipsoidCbf r_obs ha hb hc (hr s)).deriv
+  have hd1_t : deriv (fun s ↦ quadSuperEllipsoidCbf r_obs a b c r_s d (r s)) t =
+      inner ℝ (quadEcbfP r_obs a b c d (r t)) (v t) :=
+    congrFun hderiv1 t
+  have hd2_t : deriv (deriv (fun s ↦ quadSuperEllipsoidCbf r_obs a b c r_s d (r s))) t =
+      dotProduct (v t).ofLp (quadEcbfTildeQ r_obs a b c d (r t) *ᵥ (v t).ofLp) +
+        inner ℝ (quadEcbfP r_obs a b c d (r t)) (u t) := by
+    rw [hderiv1]
+    exact (hasDerivAt_deriv_quadSuperEllipsoidCbf r_obs ha hb hc (hr t) hv).deriv
+  rw [hd1_t, hd2_t]
+  exact prop_ecbf_repaired_iff r_obs a b c r_s K₁ K₂ (r t) (v t) (u t) d
+
+/-- **Counterexample to the literal sign in Proposition IV.1**: for
 `r_obs = 0`, `a = b = c = r_s = K₁ = K₂ = 1`, `d = 0`, and `r = v = u = 0`, the ECBF condition
 `ḧ + K₁ h̄ + K₂ ḣ = -1 < 0` fails and `quadEcbfLossRepaired = 1 > 0`, whereas
 `quadEcbfLossLiteral = -1 ≤ 0` holds. -/
@@ -632,7 +663,8 @@ def quadRcpCost (r r_goal : EuclideanSpace ℝ (Fin 3))
 theorem quadRcpCost_def (r r_goal : EuclideanSpace ℝ (Fin 3))
     (F G : Matrix (Fin 3) (Fin 3) ℝ) :
     quadRcpCost r r_goal F G = fun u ↦
-      dotProduct (r - r_goal).ofLp (F *ᵥ (r - r_goal).ofLp) + dotProduct u.ofLp (G *ᵥ u.ofLp) := by
+      dotProduct (r - r_goal).ofLp (F *ᵥ (r - r_goal).ofLp) +
+        dotProduct u.ofLp (G *ᵥ u.ofLp) := by
   rfl
 
 /-- Pointwise evaluation of `quadRcpCost`. -/
@@ -640,7 +672,8 @@ theorem quadRcpCost_def (r r_goal : EuclideanSpace ℝ (Fin 3))
 theorem quadRcpCost_apply (r r_goal : EuclideanSpace ℝ (Fin 3))
     (F G : Matrix (Fin 3) (Fin 3) ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
     quadRcpCost r r_goal F G u =
-      dotProduct (r - r_goal).ofLp (F *ᵥ (r - r_goal).ofLp) + dotProduct u.ofLp (G *ᵥ u.ofLp) := by
+      dotProduct (r - r_goal).ofLp (F *ᵥ (r - r_goal).ofLp) +
+        dotProduct u.ofLp (G *ᵥ u.ofLp) := by
   rfl
 
 private lemma symmetric_dotProduct_mulVec_comm {G : Matrix (Fin 3) (Fin 3) ℝ}
@@ -656,7 +689,8 @@ private lemma symmetric_dotProduct_mulVec_comm {G : Matrix (Fin 3) (Fin 3) ℝ}
     _ = dotProduct x (G *ᵥ y) := dotProduct_comm _ _
 
 private lemma quadratic_convex_comb_identity {G : Matrix (Fin 3) (Fin 3) ℝ}
-    (hG : G.IsHermitian) (u₁ u₂ : EuclideanSpace ℝ (Fin 3)) {α β : ℝ} (hαβ : α + β = 1) :
+    (hG : G.IsHermitian) (u₁ u₂ : EuclideanSpace ℝ (Fin 3)) {α β : ℝ}
+    (hαβ : α + β = 1) :
     α * dotProduct u₁.ofLp (G *ᵥ u₁.ofLp) + β * dotProduct u₂.ofLp (G *ᵥ u₂.ofLp) -
         dotProduct (α • u₁ + β • u₂).ofLp (G *ᵥ (α • u₁ + β • u₂).ofLp) =
       α * β * dotProduct (u₁ - u₂).ofLp (G *ᵥ (u₁ - u₂).ofLp) := by
@@ -737,8 +771,9 @@ theorem quadRcp_isConvexControlDesign {N : ℕ}
   have hDesign : IsConvexControlDesign U D (quadRcpCost r r_goal F G) L :=
     (isConvexControlDesign_iff U D (quadRcpCost r r_goal F G) L).mpr
       ⟨hU_conv, hU_closed, convexOn_quadRcpCost r r_goal F hG hU_conv,
-        fun d _ ↦ ⟨(continuous_quadEcbfLossRepaired r_obs a b c r_s K₁ K₂ r v d).continuousOn,
-          convexOn_quadEcbfLossRepaired r_obs a b c r_s K₁ K₂ r v d hU_conv⟩⟩
+        fun d _ ↦
+          ⟨(continuous_quadEcbfLossRepaired r_obs a b c r_s K₁ K₂ r v d).continuousOn,
+           convexOn_quadEcbfLossRepaired r_obs a b c r_s K₁ K₂ r v d hU_conv⟩⟩
   refine ⟨hDesign, convex_scenarioFeasibleSet hU_conv fun i ↦
     convexOn_quadEcbfLossRepaired r_obs a b c r_s K₁ K₂ r v (samples i) hU_conv⟩
 

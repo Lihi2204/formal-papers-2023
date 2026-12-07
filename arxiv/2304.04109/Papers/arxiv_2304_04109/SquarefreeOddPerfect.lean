@@ -10,11 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Data.Nat.Squarefree
-public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.OddEulerFactor
 import PaperLib.NumberTheory.ArithmeticFunction.OddPerfect.CyclotomicThree
 import PaperLib.NumberTheory.ArithmeticFunction.OddPerfect.SigmaValuation
@@ -42,8 +42,8 @@ standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.04109v1`):
-  - Lemma 2.1 (`\label{L2.1}`, lines 295–298): `lemma_2_1`
-  - Lemma 2.2 (`\label{L2.2}`, lines 299–302): `lemma_2_2`
+  - Lemma 2.1 (`main.tex:295–298`): `lemma_2_1`
+  - Lemma 2.2 (`main.tex:299–302`): `lemma_2_2`
 
 ## Formalization Notes
 
@@ -57,7 +57,7 @@ namespace Papers.arxiv_2304_04109
 open Finset
 open scoped ArithmeticFunction.sigma
 
-/-- Lemma 2.1 (`\label{L2.1}`, Sylvester 1888): there is no odd perfect number with fewer than
+/-- Lemma 2.1 (`main.tex:295–298`, Sylvester 1888): there is no odd perfect number with fewer than
 $3$ distinct prime divisors. -/
 theorem lemma_2_1 {n : ℕ} (ho : Odd n) (hp : n.Perfect) : 3 ≤ n.primeFactors.card :=
   Nat.three_le_card_primeFactors_of_odd_of_two_le_abundancyIndex ho hp.abundancyIndex_eq_two.ge
@@ -774,8 +774,8 @@ private lemma prod_cyclotomicThree_ratio_mod_six_eq_five_ge29_le {B : Finset ℕ
     have m5 := mul_le_mul m4 g5 p5 (by positivity)
     norm_num at m5 ⊢; linarith
 
-/-- Lemma 2.2 (`\label{L2.2}`, Steuerwald 1937; Kanold 1941): there is no odd perfect number of
-the form $n = p^{\alpha} c^2$ where $c$ is square-free. -/
+/-- Lemma 2.2 (`main.tex:299–302`, Steuerwald 1937; Kanold 1941): there is no odd perfect number
+of the form $n = p^{\alpha} c^2$ where $c$ is square-free. -/
 theorem lemma_2_2 {n p α c : ℕ} (ho : Odd n) (hp : n.Perfect) (hpr : p.Prime)
     (hc : Squarefree c) (hn : n = p ^ α * c ^ 2) : False := by
   obtain ⟨e, m, hcop, hmsq, hmodd, hm0, hp4, he_pos, hp3, hneq⟩ :=

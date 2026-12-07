@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2303.12532`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jan Pablo Burgard, Maria Eduarda Pinheiro, and Martin Schmidt,
 *Mixed-Integer Quadratic Optimization and Iterative Clustering Techniques for Semi-Supervised
 Support Vector Machines* (`arXiv:2303.12532v2`).
@@ -27,7 +29,6 @@ are formally proved in Lean 4 under **standard Lean axioms** (`propext`, `Classi
 
 ## Module Structure
 
-- `Papers/arxiv_2303_12532.lean` — public umbrella exporting all submodules.
 - `Papers/arxiv_2303_12532/Formulation.lean` — Section 2 (`miqp-formulation.tex`): Problems
   `(P1)`, `(P2)`, `(P3)` (`CS³VM`), Lemma 1, and Theorem 2 (including the closed-form valid
   big-$M$ bound, Equation (1)).
@@ -135,29 +136,36 @@ Support Vector Machines* (`arXiv:2303.12532v2`).
 
 - **Nonempty binary label classes**: In Lemma 1 (`lemma1_bound_optimal_cs3vm`), Theorem 2
   (`theorem2_valid_bigM_cs3vm`), Proposition 1 (`proposition1_valid_bigM_clustered`), Theorem 4
-  (`theorem4_rcm_feasible_upper_bound`), and Theorem 5 (`theorem5_updated_bigM_upper_bound`),
-  the bias bound `|b^*| \leq \|\omega^*\| \max_i \|x^i\| + 1` relies on both labeled classes
-  being present (`\exists i, y_i = 1` and `\exists i, y_i = -1`); otherwise `b` can be shifted
-  arbitrarily in one direction without increasing the objective. These standard binary-classification
-  assumptions are stated explicitly in the Lean theorems.
+  (`theorem4_rcm_feasible_upper_bound`), Theorem 5 (`theorem5_updated_bigM_upper_bound`),
+  Theorem 7 (`theorem7_ircm_feasible_upper_bound`, `theorem7_of_ircmTrace`), repaired `(P6)`
+  equivalence (`theorem_p6_repaired_equivalence`), and Algorithm 3
+  (`wircm_invariant_and_optimality`), the bias bound `|b^*| \leq \|\omega^*\| \max_i \|x^i\| + 1`
+  relies on both labeled classes being present (`\exists i, y_i = 1` and `\exists i, y_i = -1`);
+  otherwise `b` can be shifted arbitrarily in one direction without increasing the objective. These
+  standard binary-classification assumptions are stated explicitly in the Lean theorems.
 - **Cardinality target bound (`\tau \leq m`) and nonempty clusters**: In Theorem 2, Proposition 1,
-  and Theorem 4, the canonical feasible point `(\omega = 0, b = 1, \eta_1 = 0, \eta_2 = m - \tau, z = 1)`
-  requires `\eta_2 = m - \tau \geq 0`, i.e., `\tau \leq m` (the target positive count does not
-  exceed the number `m` of unlabeled points). Likewise, clustered formulations `(P4)` explicitly
-  assume every cluster is nonempty (`e_j \geq 1`).
+  and the `validBigM` upper-bound branches of Theorems 4 and 7, the canonical feasible point
+  `(\omega = 0, b = 1, \eta_1 = 0, \eta_2 = m - \tau, z = 1)` requires `\eta_2 = m - \tau \geq 0`,
+  i.e., `\tau \leq m` (the target positive count does not exceed the number `m` of unlabeled
+  points). Likewise, clustered formulations `(P4)` and `RCMTrace`/`IRCMTrace` explicitly assume
+  every cluster is nonempty (`e_j \geq 1`) and initial partitions are nonempty (`k^1 \geq 1`).
 
-### 3. Algorithm 2 (`IRCM`) trace clarifications and Lemma 8 numbering
+### 3. Algorithm 2 (`IRCM`) trace clarifications, merged centroids, and Lemma 8 numbering
 
 - **Uncut discarded clusters**: Consistent with the Section 4.1 prose, clusters discarded as far
   from the current hyperplane have all points strictly on one side and are therefore uncut.
-  `IRCMTrace` records this explicitly so that cluster reactivation and splitting preserve the
-  finite-termination bound in Theorem 6 (`theorem6_ircm_finite_termination_lt`,
+  `IRCMTrace` records this explicitly (`added_subset`) so that cluster reactivation and splitting
+  preserve the finite-termination bound in Theorem 6 (`theorem6_ircm_finite_termination_lt`,
   `theorem6_ircm_finite_termination`).
 - **Indexing of `J_{t+1}` and `G^t_j` notation**: To avoid the pseudocode forward reference to
   `(\omega^{t+1}, b^{t+1})` when defining the reactivated-cluster set, `IRCMTrace` indexes the
   reactivated set at step `t + 1` as `J (t + 1)` (terminating when `J T = \emptyset` and no
   cluster in `P T` is cut, connecting to Theorem 7 via `theorem7_of_ircmTrace`). The index typo
   in `G^t_j` is resolved to `x^\ell \in C_j`.
+- **Merged-cluster centroids in Theorem 7**: In `theorem7_of_ircmTrace`, each merged block `B`
+  combining discarded clusters with a residual cluster on the same side is represented in `(P4)`
+  by the merged cluster `q = B.biUnion id` with centroid `q.centroid ℝ xU` and weight `q.card`,
+  matching the exact `(P4)` clustered objective on the reduced partition.
 - **Lemma 8 counter**: Because the source LaTeX defines `lem` sharing its numbering counter with
   `thm`, the lemma in Section 5 compiles as **Lemma 8** (following Lemma 1 and Theorems 2–7).
   The corresponding Lean declarations retain the internal names `lemma2_p5_upper_bound`,

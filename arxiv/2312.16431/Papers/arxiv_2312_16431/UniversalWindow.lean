@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "A higher-order
    generalization of an $A_4^{(1)}$-surface type $q$-Painlev\'e equation with
    $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry",
-   arXiv:2312.16431 (v1), https://arxiv.org/abs/2312.16431. Original paper copyright (c) 2023
+   arXiv:2312.16431 (v3), https://arxiv.org/abs/2312.16431. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ specialization in `RatFunc K`, proves the coupling/difference equations for `(un
 establishes the involutive rational substitution property of `ratG` for Nobutaka Nakazono, *"A
 higher-order generalization of an $A_4^{(1)}$-surface type $q$-Painlev\'e equation with
 $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry"*,
-`arXiv:2312.16431v1`.
+`arXiv:2312.16431v3`.
 
 ## Main declarations
 

@@ -1,12 +1,14 @@
 # Formalization of arXiv:2306.16937
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Anas Mifrani, *A Counterexample and a Corrective to the Vector Extension of
 the Bellman Equations of a Markov Decision Process*.
 
 ## Formalization Notes
 
 All observations below apply strictly to the compiled text of
-`main.tex` (`arXiv:2306.16937`, dated `2023-06-29` in
+`main.tex` (`arXiv:2306.16937v3`, dated `2023-06-29` in
 `SOURCE_LICENSE.txt`; lines 1–803 before `\end{document}`).
 
 ### 1. Transposed Equality in Corollary 1 (`main.tex`, Section 3, line 205)

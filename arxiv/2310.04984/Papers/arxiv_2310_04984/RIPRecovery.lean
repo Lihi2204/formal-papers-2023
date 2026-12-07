@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Berk, Simone Brugiapaglia, Yaniv
    Plan, Matthew Scott, Xia Sheng, Ozgur Yilmaz, "Model-adapted Fourier sampling for generative
-   compressed sensing", arXiv:2310.04984 (v1), https://arxiv.org/abs/2310.04984. Original paper
+   compressed sensing", arXiv:2310.04984 (v2), https://arxiv.org/abs/2310.04984. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,6 +12,7 @@ module
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import PaperLib.LinearAlgebra.Matrix.GeneralizedInverse
 public import Papers.arxiv_2310_04984.CoherenceSampling
 public import Papers.arxiv_2310_04984.GenerativeNetworkConeCover
 
@@ -19,10 +20,10 @@ public import Papers.arxiv_2310_04984.GenerativeNetworkConeCover
 # Restricted Isometry Property and Preconditioned Subsampled Recovery
 
 Formalizes complex matrix-vector action on Euclidean spaces, the diagonal preconditioner $D$, the
-Moore--Penrose pseudoinverse $S^+$ of a row-selection matrix $S$ (together with Remark 2.1 when
-sampled rows are distinct and the unconditional commutation identity $\tilde{D} S = S D$), the
-Restricted Isometry Property (RIP) on cones, and the deterministic recovery error guarantee under
-the RIP.
+Moore--Penrose pseudoinverse $S^+$ of a row-selection matrix $S$ (together with Remark 1 when
+sampled rows are distinct, the entrywise preconditioner formula, and the unconditional commutation
+identity $\tilde{D} S = S D$), the Restricted Isometry Property (RIP) on cones, and the
+deterministic recovery error guarantee under the RIP.
 
 ## Main declarations
 
@@ -32,6 +33,7 @@ the RIP.
 - `Papers.arxiv_2310_04984.precondDiag` and
   `Papers.arxiv_2310_04984.moorePenroseRowSelection`: diagonal preconditioner $D$ and
   Moore--Penrose pseudoinverse $S^+$ of `rowSelectionMatrix ω`, with Moore--Penrose identities,
+  `Papers.arxiv_2310_04984.rowSelectionMatrix_mul_diagonal_mul_moorePenrose_apply`,
   `Papers.arxiv_2310_04984.rowSelectionMatrix_mul_diagonal_mul_moorePenrose_mul_self`, and
   `Papers.arxiv_2310_04984.diag_subsampled_preconditioner_of_injective`.
 - `Papers.arxiv_2310_04984.HasRIPOn` and `Papers.arxiv_2310_04984.HasRIPOn.norm_bounds`:
@@ -42,10 +44,8 @@ the RIP.
 
 ## Source correspondence
 
-- `ms.tex`: Remark `\label{rmk:characterization_of_subsampled_preconditioner}` and Statement
-  `\label{recovery_statement}`.
-- `supp.tex`: Definition `\label{rip}` and Lemma
-  `\label{rip_of_a_preconditioned_subsampled_matrix_yields_recovery}`.
+- `ms.tex`: Remark 1 (`ms.tex:140-143`) and Statement 2.1 (`ms.tex:131-138`).
+- `supp.tex`: Definition D.1 (`supp.tex:50-54`) and Lemma 1 (`supp.tex:59-66`).
 
 ## Formalization Notes
 
@@ -56,7 +56,7 @@ the RIP.
   $\hat{\boldsymbol{x}} - \Pi_{\mathcal{V}} \boldsymbol{x}_0 \in \mathcal{V} - \mathcal{V}$),
   and $\hat{\boldsymbol{x}} \in \mathcal{V}$ is left implicit in `ms.tex` while explicitly invoked
   in `supp.tex`.
-- Remark `\label{rmk:characterization_of_subsampled_preconditioner}` (`ms.tex`) states
+- Remark 1 (`ms.tex:140-143`) states
   $\mathrm{Diag}(\tilde{D}) = S\,\mathrm{Diag}(D)$ for $\tilde{D} = S D S^+$, which holds when $S$
   has distinct rows (`Function.Injective ω`), whereas sampling with replacement can repeat rows
   and scale the corresponding diagonal entries by the inverse row multiplicity while still
@@ -357,6 +357,31 @@ theorem transpose_moorePenrose_mul_rowSelectionMatrix {m n : ℕ} (ω : Fin m �
     simp
   · simp [h, Ne.symm h]
 
+/-- Entrywise formula for the subsampled preconditioner $\tilde{D} = S D S^+$ when
+$D = \mathrm{diag}(d)$: $\tilde{D}_{i_1, i_2} = \mathbf{1}_{\omega(i_1) = \omega(i_2)}
+d(\omega(i_1)) / c_{\omega(i_1)}$, showing that repeated rows divide diagonal entries by row
+multiplicity $c_{\omega(i_1)}$. -/
+theorem rowSelectionMatrix_mul_diagonal_mul_moorePenrose_apply {m n : ℕ}
+    (ω : Fin m → Fin n) (d : Fin n → ℝ) (i₁ i₂ : Fin m) :
+    (rowSelectionMatrix ω * Matrix.diagonal d * moorePenroseRowSelection ω) i₁ i₂ =
+      if ω i₁ = ω i₂ then d (ω i₁) / (rowMultiplicity ω (ω i₁) : ℝ) else 0 := by
+  have hSD (r : Fin n) :
+      (rowSelectionMatrix ω * Matrix.diagonal d) i₁ r =
+        if r = ω i₁ then d (ω i₁) else 0 := by
+    rw [Matrix.mul_apply, Finset.sum_eq_single (ω i₁)]
+    · by_cases hr : r = ω i₁
+      · subst hr; simp
+      · simp [Matrix.diagonal_apply_ne d (Ne.symm hr), hr]
+    · intro j _ hj; simp [hj]
+    · intro hmem; exact absurd (Finset.mem_univ (ω i₁)) hmem
+  rw [Matrix.mul_apply, Finset.sum_eq_single (ω i₁)]
+  · rw [hSD]
+    simp [div_eq_mul_inv]
+  · intro r _ hr
+    simp [hSD r, hr]
+  · intro hmem
+    exact absurd (Finset.mem_univ (ω i₁)) hmem
+
 /-- Unconditional preconditioner commutation $\tilde{D} S = S D$ for $\tilde{D} = S D S^+$ and
 any diagonal matrix $D = \mathrm{diag}(d)$, whether or not `ω` repeats rows. -/
 theorem rowSelectionMatrix_mul_diagonal_mul_moorePenrose_mul_self {m n : ℕ}
@@ -399,7 +424,7 @@ theorem moorePenroseRowSelection_eq_transpose_of_injective {m n : ℕ} {ω : Fin
     simp [hcard]
   · simp [h]
 
-/-- **Remark 2.1 (`rmk:characterization_of_subsampled_preconditioner`)**: when $S$ has distinct
+/-- **Remark 1 (`ms.tex:140-143`)**: when $S$ has distinct
 rows (`Function.Injective ω`), $\tilde{D} = S D S^+$ is diagonal with
 $\mathrm{Diag}(\tilde{D}) = S\,\mathrm{Diag}(D)$. -/
 theorem diag_subsampled_preconditioner_of_injective {m n : ℕ} {ω : Fin m → Fin n}
@@ -438,6 +463,35 @@ theorem diag_subsampled_preconditioner_of_injective {m n : ℕ} {ω : Fin m → 
   refine ⟨hmat, ?_⟩
   ext i
   rw [hmat, Matrix.diag_apply, Matrix.diagonal_apply_eq]
+
+/-- Alias for the canonical upstream Moore--Penrose `{1,2,3,4}`-inverse predicate
+`Matrix.IsMoorePenroseInverse` from `PaperLib.LinearAlgebra.Matrix.GeneralizedInverse`. -/
+abbrev IsMoorePenrose {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (B : Matrix (Fin n) (Fin m) ℝ) : Prop :=
+  Matrix.IsMoorePenroseInverse A B
+
+/-- Alias for the canonical upstream Moore--Penrose pseudoinverse `Matrix.pinv` from
+`PaperLib.LinearAlgebra.Matrix.GeneralizedInverse`. -/
+noncomputable abbrev moorePenrose {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
+    Matrix (Fin n) (Fin m) ℝ :=
+  Matrix.pinv A
+
+/-- `moorePenrose A` satisfies the four Moore--Penrose equations. -/
+theorem isMoorePenrose_moorePenrose {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
+    IsMoorePenrose A (moorePenrose A) :=
+  Matrix.isMoorePenroseInverse_pinv A
+
+/-- Characterization of `moorePenrose` on row-selection matrices:
+`(rowSelectionMatrix ω)⁺ = moorePenroseRowSelection ω`. -/
+theorem moorePenrose_rowSelectionMatrix {m n : ℕ} (ω : Fin m → Fin n) :
+    moorePenrose (rowSelectionMatrix ω) = moorePenroseRowSelection ω := by
+  refine Matrix.pinv_eq_iff_isMoorePenroseInverse.mpr
+    ⟨rowSelectionMatrix_mul_moorePenrose_mul_self ω,
+     moorePenrose_mul_rowSelectionMatrix_mul_self ω, ?_, ?_⟩
+  · rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
+    exact transpose_rowSelectionMatrix_mul_moorePenrose ω
+  · rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
+    exact transpose_moorePenrose_mul_rowSelectionMatrix ω
 
 end Preconditioner
 
@@ -571,7 +625,7 @@ theorem precondMeasurementResidual_def {m n : ℕ}
             complexMulVec (realMatToComplex (rowSelectionMatrix ω) * F) (ofRealVec x₀) + η)‖ := by
   rfl
 
-/-- **Lemma A.2 (`rip_of_a_preconditioned_subsampled_matrix_yields_recovery`)**: if
+/-- **Lemma 1 (`supp.tex:59-66`)**: if
 $\frac{1}{\sqrt{m}} S D F$ satisfies the RIP with constant $1/3$ on $\mathcal{V} - \mathcal{V}$,
 then any $\hat{\varepsilon}$-approximate minimizer $\hat{\boldsymbol{x}} \in \mathcal{V}$ satisfies
 $$\|\hat{\boldsymbol{x}} - \boldsymbol{x}_0\|_2 \le \|\boldsymbol{x}^\perp\|_2 +
@@ -761,6 +815,47 @@ theorem rip_yields_recovery_of_sInf {m n : ℕ} (hm : 1 ≤ m)
       precondMeasurementResidual F ω d x₀ η xProj + εHat :=
     hopt.trans (add_le_add_left hsInf_le εHat)
   exact rip_yields_recovery hm hV_cone F ω d hRIP x₀ η hxProj hxHat hopt'
+
+/-- Preconditioned subsampled measurement residual norm
+$\left\|\frac{1}{\sqrt{m}} S D F \boldsymbol{x} - \tilde{D} \boldsymbol{b}\right\|_2$
+for an arbitrary matrix $S \in \mathbb{R}^{m \times n}$, where $\tilde{D} = S D S^+$ and
+$\boldsymbol{b} = \frac{1}{\sqrt{m}} S F \boldsymbol{x}_0 + \boldsymbol{\eta}$. -/
+noncomputable def precondResidual {m n : ℕ}
+    (F : Matrix (Fin n) (Fin n) ℂ) (S : Matrix (Fin m) (Fin n) ℝ) (d : Fin n → ℝ)
+    (x₀ : EuclideanSpace ℝ (Fin n)) (η : EuclideanSpace ℂ (Fin m))
+    (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+  let c : ℂ := ((Real.sqrt (m : ℝ))⁻¹ : ℂ)
+  let D := Matrix.diagonal d
+  let Dtilde := S * D * moorePenrose S
+  let SDF := realMatToComplex S * realMatToComplex D * F
+  let b := c • complexMulVec (realMatToComplex S * F) (ofRealVec x₀) + η
+  ‖c • complexMulVec SDF (ofRealVec x) - complexMulVec (realMatToComplex Dtilde) b‖
+
+/-- Definitional unfolding of `precondResidual`. -/
+theorem precondResidual_def {m n : ℕ}
+    (F : Matrix (Fin n) (Fin n) ℂ) (S : Matrix (Fin m) (Fin n) ℝ) (d : Fin n → ℝ)
+    (x₀ : EuclideanSpace ℝ (Fin n)) (η : EuclideanSpace ℂ (Fin m))
+    (x : EuclideanSpace ℝ (Fin n)) :
+    precondResidual F S d x₀ η x =
+      ‖((Real.sqrt (m : ℝ))⁻¹ : ℂ) •
+          complexMulVec
+            (realMatToComplex S * realMatToComplex (Matrix.diagonal d) * F)
+            (ofRealVec x) -
+        complexMulVec
+          (realMatToComplex (S * Matrix.diagonal d * moorePenrose S))
+          (((Real.sqrt (m : ℝ))⁻¹ : ℂ) •
+            complexMulVec (realMatToComplex S * F) (ofRealVec x₀) + η)‖ := by
+  rfl
+
+/-- Agreement of `precondResidual` with `precondMeasurementResidual` on row-selection
+matrices. -/
+theorem precondResidual_rowSelectionMatrix {m n : ℕ}
+    (F : Matrix (Fin n) (Fin n) ℂ) (ω : Fin m → Fin n) (d : Fin n → ℝ)
+    (x₀ : EuclideanSpace ℝ (Fin n)) (η : EuclideanSpace ℂ (Fin m))
+    (x : EuclideanSpace ℝ (Fin n)) :
+    precondResidual F (rowSelectionMatrix ω) d x₀ η x =
+      precondMeasurementResidual F ω d x₀ η x := by
+  simp only [precondResidual_def, precondMeasurementResidual_def, moorePenrose_rowSelectionMatrix]
 
 end RIP
 

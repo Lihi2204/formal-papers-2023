@@ -57,7 +57,8 @@ correlated standard Gaussian random variables under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3.1 (Lemma 1 `\label{pdf_xy}` asymptotic boundary limit and Equations (7)–(9)) of
+* Section 3.1 (Lemma 1, `Adversarial_PhaseLift.tex:359` asymptotic boundary limit, Definition 3
+  at `Adversarial_PhaseLift.tex:408-414`, and Eq. (10) at `Adversarial_PhaseLift.tex:418`) of
   `arXiv:2311.13219v1`.
 
 ## Formalization Notes

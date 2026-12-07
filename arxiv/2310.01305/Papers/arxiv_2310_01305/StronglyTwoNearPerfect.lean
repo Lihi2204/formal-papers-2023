@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery,
-   and Joshua Zelinsky, "On 2-Near Perfect Numbers", arXiv:2310.01305 (v1),
-   https://arxiv.org/abs/2310.01305v1. Copyright (c) 2023 the authors, licensed
+   and Joshua Zelinsky, "On 2-Near Perfect Numbers", arXiv:2310.01305 (v3),
+   https://arxiv.org/abs/2310.01305v3. Copyright (c) 2023 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
    warranties (Section 5). Modifications: AI-generated Lean 4 formalization;
@@ -18,7 +18,7 @@ import Mathlib.Tactic.NormNum.Prime
 # Strongly $2$-Near Perfect Numbers and Complete Classification for $2^k p$
 
 This module formalizes Section 4 of Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery,
-and Joshua Zelinsky, *On 2-Near Perfect Numbers* (`arXiv:2310.01305v1`), in Lean with standard
+and Joshua Zelinsky, *On 2-Near Perfect Numbers* (`arXiv:2310.01305v3`), in Lean with standard
 axioms:
 - strongly pseudoperfect and strongly $2$-near-perfect predicates, complementary-divisor and
   simultaneous-subset characterizations, and counterexamples ($n = 36$ and $n = 84$) separating
@@ -92,7 +92,7 @@ axioms:
 
 ## Source correspondence
 
-- `arXiv:2310.01305v1`, Section 4 (Strongly 2 near perfect numbers):
+- `arXiv:2310.01305v3`, Section 4 (Strongly 2 near perfect numbers):
   - Introductory definitions, $\sigma(n) - d - n/d = 2n$ equivalence, and $< 10^6$ table
     (`main.tex:705–721`):
     `IsStronglyPseudoperfectWith`, `IsStronglyPseudoperfect`,
@@ -123,7 +123,7 @@ axioms:
 
 ## Formalization Notes
 
-- **Section 4 introductory prose (`arXiv:2310.01305v1`, `main.tex:705`)**:
+- **Section 4 introductory prose (`arXiv:2310.01305v3`, `main.tex:705`)**:
   The text defines $n$ to be strongly $2$-near-perfect if $n$ is strongly pseudoperfect and also
   $2$-near-perfect, and immediately states that this is equivalent to $n$ having a divisor $d$ such
   that $\sigma(n) - d - n/d = 2n$. That equivalence holds when a single divisor subset
@@ -138,7 +138,7 @@ axioms:
   (`exists_isStronglyPseudoperfect_and_isTwoNearPerfect_not_exists_divisor_sub_eq`). Every
   subsequent argument in Section 4 uses the complementary-divisor condition $d_1 d_2 = n$
   (`IsStronglyTwoNearPerfect`).
-- **Lemma 17 positive-exponent convention (`arXiv:2310.01305v1`, `main.tex:769`)**:
+- **Lemma 17 positive-exponent convention (`arXiv:2310.01305v3`, `main.tex:769`)**:
   Following the source paper's standing convention $\mathbb{N} = \mathbb{Z}_{\ge 1}$ (contrasted
   with "non-negative integers" in Section 3), Lemma 17 takes `1 ≤ b` (or `1 ≤ a`); over Lean's
   `ℕ = ℤ_{≥ 0}`, `(a, b) = (0, 0)` is the sole additional solution (`2 ∣ 4`, witnessed by

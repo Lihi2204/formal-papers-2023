@@ -37,7 +37,7 @@ This module formalizes under standard Lean axioms the Hessian-weighted BFGS quan
 relative secant error bound, trace-log-determinant potential inequality, and the summability of
 regularization parameters under both steepest-descent and quasi-Newton KKT multiplier choices from
 Section 4 and Section 4.1 of L. F. Prudente and D. R. Souza, *Global convergence of a BFGS-type
-algorithm for nonconvex multiobjective optimization problems* (`arXiv:2307.08429v1`).
+algorithm for nonconvex multiobjective optimization problems* (`arXiv:2307.08429v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ All declarations in this module live in `namespace Papers.arxiv_2307_08429`:
 
 ## Source correspondence
 
-Anchored to `BFGS-Global.tex` (`arXiv:2307.08429v1`):
+Anchored to `BFGS-Global.tex` (`arXiv:2307.08429v2`):
 
 - `\eqref{joaopessoa}` and Section 4 weighted BFGS quantities:
   `mbfgsSTilde`, `mbfgsYTilde`, `mbfgsGammaTilde`, `mbfgsBTilde`, `mbfgsATilde`,

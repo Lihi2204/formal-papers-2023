@@ -18,7 +18,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 Spectral diagonalization of the linearized inviscid Generalized Hughes Fourier symbol $A(\xi)$,
 forward-backward Fourier BVP solvability on $[0, T]$, uniform-in-$T$ exponential mode decay, and
-conjugate symmetry (`arXiv:2310.06449v1`).
+conjugate symmetry (`arXiv:2310.06449v2`).
 ## Main declarations
 * `thetaFreq`, `thetaLowerConst`, `exists_thetaFreq_bounds`: $\theta(\xi)$ and uniform ellipticity.
 * `linearSymbol`, `eigenMatrix`, `eigenMatrixInv`, `linearSymbol_eq_conj_diag`: diagonalization.
@@ -26,7 +26,8 @@ conjugate symmetry (`arXiv:2310.06449v1`).
   `linearFourier_solves_ode_and_bvp`: forward-backward Fourier BVP solution and uniqueness.
 * `linearDecayRate`, `linearFourier_pointwise_decay`: uniform-in-$T$ exponential mode decay.
 ## Source correspondence
-`PaperStabGMP.tex` (`arXiv:2310.06449v1`): `\label{matA}`, `\label{rezident}`.
+`PaperStabGMP.tex` (`arXiv:2310.06449v2`): Eq. (1.26) (`PaperStabGMP.tex:283`),
+Lemma 2.3 (`PaperStabGMP.tex:732`).
 ## Formalization Notes
 Repairs $2\theta(\xi)$ in column 2 of $P(\xi)^{-1}$ (`eigenMatrix_mul_source_ne_one`) and
 $4\bar{\rho}^2\xi_1^2$ plus unit $\hat{\varphi}_T$ weight (`linearFourierPhi_source_terminal_ne`).

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ This module develops the Riemannian metric Lie-derivative calculus, the basis-in
 Hilbert–Schmidt norm of continuous bilinear forms on finite-dimensional real inner product spaces,
 its quadratic and Rayleigh-quotient bounds, global continuity of the metric Lie-derivative norm on
 smooth Riemannian manifolds, and the flat Euclidean coordinate specializations for Section 6 of
-Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
+Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v3`
 (`lyapunov.tex`).
 
 ## Main declarations
@@ -72,18 +72,18 @@ Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
 
 ## Source correspondence
 
-* Section 6 (`\label{eq:normv}`, lines 1047–1064 of `arXiv:2301.12543v2`):
+* Section 6 (metric-norm equation, lines 1150–1170 of `arXiv:2301.12543v3`):
   `metricLieDeriv`, `metricLieDeriv_eq_leviCivita`, `metricLieDeriv_eq_mvfderiv_inner_sub`,
   `hasDerivAt_inner_mfderiv_flowOf`, `hasDerivAt_inner_mfderiv_flowOf_zero`,
   `hasDerivAt_inner_mfderiv_flowOf_of_isComplete`,
   `hasDerivAt_norm_sq_mfderiv_flowOf_of_isComplete`.
-* Section 6 (`\label{eq:norma}`, lines 1144–1161 of
-  `arXiv:2301.12543v2`): `hilbertSchmidtNorm`, `hilbertSchmidtNorm_eq_sqrt_sum`,
+* Section 6 (Hilbert–Schmidt norm bound, Eq. (51), lines 1246–1265 of
+  `arXiv:2301.12543v3`): `hilbertSchmidtNorm`, `hilbertSchmidtNorm_eq_sqrt_sum`,
   `continuous_hilbertSchmidtNorm`, `abs_apply_self_le_hilbertSchmidtNorm`,
   `continuous_hilbertSchmidtNorm_metricLieDeriv`,
   `abs_metricLieDeriv_div_two_mul_norm_sq_le_of_ne_zero`,
   `abs_metricLieDeriv_div_two_mul_norm_sq_le`, `abs_half_metricLieDeriv_self_le`.
-* Section 6 (`\label{eq:norme}`, lines 1173–1210 of `arXiv:2301.12543v2`):
+* Section 6 (Euclidean coordinate formulas, lines 1299–1336 of `arXiv:2301.12543v3`):
   `norm_euclideanSpace_eq_sqrt_sum`, `hilbertSchmidtNorm_euclideanSpace_eq_sqrt_sum`,
   `metricLieDeriv_euclideanSpace_apply`, `half_metricLieDeriv_euclideanSpace_self`,
   `half_hilbertSchmidtNorm_metricLieDeriv_euclideanSpace`.

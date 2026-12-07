@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zohreh Aliabadi, Cem Güneri, Tekgül
    Kalaycı, "On the hull and complementarity of one generator quasi-cyclic codes and
-   four-circulant codes", arXiv:2307.05449 (v1), https://arxiv.org/abs/2307.05449. Original
+   four-circulant codes", arXiv:2307.05449 (v2), https://arxiv.org/abs/2307.05449. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,15 +11,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.LinearCombination
 public import Papers.arxiv_2307_05449.DoubleCirculant
 
 /-!
-# Section 4: Four-Circulant Codes (`arXiv:2307.05449v1`)
+# Section 4: Four-Circulant Codes (`arXiv:2307.05449v2`)
 
 This module formalizes Section 4 of Zohreh Aliabadi, Cem Güneri, and Tekgül Kalaycı,
 *"On the hull and complementarity of one generator quasi-cyclic codes and four-circulant codes"*
-(`arXiv:2307.05449v1`):
+(`arXiv:2307.05449v2`):
 
 1. **Four-circulant (FC) codes (`Section 4, p. 8`, Equation (10))**:
    - Polynomial and `Rm F m` generator rows `fcPolyRow1`, `fcPolyRow2`, `fcGenRow1`, `fcGenRow2`
@@ -29,7 +29,7 @@ This module formalizes Section 4 of Zohreh Aliabadi, Cem Güneri, and Tekgül Ka
    - Constituent `2 × 4` generator matrices (Equation (11)) and Gram identity
      `G(α, α⁻¹) G(α⁻¹, α)ᵀ = A(α) I₂` (`fcConstituentMatrix`,
      `fcConstituentMatrix_mul_transpose`, Equations (12)–(13))
-2. **Theorem 4.1 (`\label{4CHULL}`, `Section 4, p. 8`)**:
+2. **Theorem 4.1 (`Section 4, p. 8`)**:
    For a four-circulant code `C` of length `4m` over `F` with defining polynomials `a₁(x), a₂(x)`
    and `u(x) = gcd(1 + a₁(x) a₁(x^{m-1}) + a₂(x) a₂(x^{m-1}), x^m - 1)` (`fcHullGcd`), the hull
    dimension is `h(C) = 2 deg u(x)` (`hullDim_fourCirculantCode`). In particular, a four-circulant
@@ -38,7 +38,7 @@ This module formalizes Section 4 of Zohreh Aliabadi, Cem Güneri, and Tekgül Ka
 3. **Corollary 4.2 (`Section 4, p. 9`)**:
    `C` is LCD if and only if `gcd(1 + a₁(x) a₁(x^{m-1}) + a₂(x) a₂(x^{m-1}), x^m - 1) = 1`
    (`isLCD_fourCirculantCode_iff`).
-4. **Theorem 4.3 (`\label{FCLCP}`, `Section 4, p. 9`)**:
+4. **Theorem 4.3 (`Section 4, p. 9`)**:
    For two four-circulant codes `C` and `D` of length `4m` over `F` with defining polynomials
    `(a₁(x), a₂(x))` and `(b₁(x), b₂(x))`, and `c₁(x) = b₁(x) - a₁(x)`, `c₂(x) = b₂(x) - a₂(x)`,
    `(C, D)` is an LCP of codes if and only if
@@ -49,7 +49,7 @@ This module formalizes Section 4 of Zohreh Aliabadi, Cem Güneri, and Tekgül Ka
    Explicit witnesses for LCD, positive even hull dimension, and LCP four-circulant codes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_05449
 
@@ -363,7 +363,7 @@ theorem mem_euclideanDual_fourCirculantCode_iff (m : ℕ) [NeZero m] (a₁ a₂ 
   · rintro ⟨h1, h2⟩ k₁ k₂
     rw [h1, h2, mul_zero, mul_zero, add_zero, map_zero]
 
-/-- **Theorem 4.1 (`\label{4CHULL}`, `arXiv:2307.05449v1`, Section 4, p. 8)**:
+/-- **Theorem 4.1 (`arXiv:2307.05449v2`, Section 4, p. 8)**:
 Let `C` be a four-circulant code of length `4m` over `F` with defining polynomials `a₁(x), a₂(x)`
 and `u(x) = gcd(1 + a₁(x) a₁(x^{m-1}) + a₂(x) a₂(x^{m-1}), x^m - 1)` (`fcHullGcd m a₁ a₂`).
 Then `h(C) = 2 deg u(x)`. -/
@@ -433,7 +433,7 @@ theorem not_odd_hullDim_fourCirculantCode (m : ℕ) [NeZero m] (a₁ a₂ : F[X]
     ¬ Odd (fourCirculantCode m a₁ a₂).hullDim :=
   Nat.not_odd_iff_even.mpr (even_hullDim_fourCirculantCode m a₁ a₂)
 
-/-- **Corollary 4.2 (`arXiv:2307.05449v1`, Section 4, p. 9)**:
+/-- **Corollary 4.2 (`arXiv:2307.05449v2`, Section 4, p. 9)**:
 The four-circulant code `C` with defining polynomials `a₁(x), a₂(x)` is LCD if and only if
 `gcd(1 + a₁(x) a₁(x^{m-1}) + a₂(x) a₂(x^{m-1}), x^m - 1) = 1`. -/
 theorem isLCD_fourCirculantCode_iff (m : ℕ) [NeZero m] (a₁ a₂ : F[X]) :
@@ -453,7 +453,7 @@ section FourCirculantLCP
 
 variable {F : Type*} [Field F]
 
-/-- **Theorem 4.3 (`\label{FCLCP}`, `arXiv:2307.05449v1`, Section 4, p. 9)**:
+/-- **Theorem 4.3 (`arXiv:2307.05449v2`, Section 4, p. 9)**:
 Let `C` and `D` be four-circulant codes of length `4m` over `F` with defining polynomials
 `(a₁(x), a₂(x))` and `(b₁(x), b₂(x))`, and let `c₁(x) = b₁(x) - a₁(x)` and
 `c₂(x) = b₂(x) - a₂(x)`. Then `(C, D)` is an LCP of codes if and only if
@@ -620,7 +620,7 @@ theorem fourCirculantCode_zero_isLCD_and_isLCP (m : ℕ) [NeZero m] :
       (Polynomial.natDegree_eq_zero_of_isUnit (isUnit_iff_dvd_one.mpr hd))
   exact ⟨hhull, hlcd, hlcp⟩
 
-/-- **Table 6 Witness (`\label{BINFCLCD}`, `arXiv:2307.05449v1`, Section 4, p. 9)**:
+/-- **Table 6 Witness (`arXiv:2307.05449v2`, Section 4, p. 9)**:
 Over `𝔽₂` (`ZMod 2`), for `m = 3` and `(a₁(X), a₂(X)) = (X + 1, X^2 + X)`, the binary
 four-circulant code `fourCirculantCode 3 a₁ a₂` of length `12` and dimension `6` is LCD. -/
 theorem table6_m3_binary_fc_isLCD :
@@ -638,7 +638,7 @@ theorem table6_m3_binary_fc_isLCD :
   exact gcdWithXMPowSubOne_eq_of_toRm_eq_and_bezout monic_one hPR dvd_rfl (one_dvd _)
     (by ring : (1 : (ZMod 2)[X]) * 1 + 0 * (X ^ 3 - 1) = 1)
 
-/-- **Table 7 Witness (`\label{TERFCLCD}`, `arXiv:2307.05449v1`, Section 4, p. 9)**:
+/-- **Table 7 Witness (`arXiv:2307.05449v2`, Section 4, p. 9)**:
 Over `𝔽₃` (`ZMod 3`), for `m = 4` and `(a₁(X), a₂(X)) = (2 X^3 + X^2 + 1, 2 X^3 + 1)`, the ternary
 four-circulant code `fourCirculantCode 4 a₁ a₂` of length `16` and dimension `8` is LCD. -/
 theorem table7_m4_ternary_fc_isLCD :

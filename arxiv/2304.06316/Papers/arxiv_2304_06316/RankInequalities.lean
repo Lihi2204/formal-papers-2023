@@ -9,9 +9,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_06316.CircleMethodExplicitBounds
-public import Papers.arxiv_2304_06316.CircleMethodTailBounds
-public import Papers.arxiv_2304_06316.BesselLaplace
+public import Papers.arxiv_2304_06316.AnalyticSeries
+public import Papers.arxiv_2304_06316.CircleMethodDecomposition
+
+import Papers.arxiv_2304_06316.CircleMethodExplicitBounds
+import Papers.arxiv_2304_06316.CircleMethodTailBounds
+import Papers.arxiv_2304_06316.BesselLaplace
+import Papers.arxiv_2304_06316.ParameterBounds
 
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Asymptotics
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.OrderDeriv
@@ -21,12 +25,12 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# Cosine-Difference Decomposition and Literal Disproofs of Lemma `\ref{b-main}`
+# Cosine-Difference Decomposition and Literal Disproofs of Lemma 4.1
 
 This module covers the cosine-difference decomposition (`L812–857`), constructive Poisson-integral
-bounds for `Real.besselI`, and literal disproofs of Lemma `\ref{b-main}` (`L861–879`, `L1184`) of
+bounds for `Real.besselI`, and literal disproofs of Lemma 4.1 (`L861–879`, `L1184`) of
 `main.tex` (`arXiv:2304.06316v1`) under standard Lean axioms. The
-repaired Lemma `\ref{b-main}` and Theorem `\ref{ineq-M3}` (`L253–259`) are proved in
+repaired Lemma 4.1 and Theorem 1.3 (`L253–259`) are proved in
 `Papers.«arxiv-2304.06316».RankUnimodality`.
 
 1. **Cosine-Difference Decomposition (`L812–857`)**:
@@ -34,13 +38,13 @@ repaired Lemma `\ref{b-main}` and Theorem `\ref{ineq-M3}` (`L253–259`) are pro
    `diffMainT1`, `diffMainT1_eq_summand_one`, `kCrankModCount_sub_eq_decomp`.
 2. **Constructive Poisson-Integral Bounds for `Real.besselI`**:
    `besselI_le_of_poisson`, `besselI_ge_of_poisson`.
-3. **Literal Disproofs of Lemma `\ref{b-main}` (`L861–879`, `L1184`)**:
+3. **Literal Disproofs of Lemma 4.1 (`L861–879`, `L1184`)**:
    `literalTildeT0`–`literalTildeT3`, `not_b_main_literal_T2`,
    `not_b_main_literal_T0_composite`, `not_b_main_literal_T3_dominates`.
 
 ## Formalization notes
 
-Lemma `\ref{b-main}` (`L861–879`) and `L1184` contain three discrepancies:
+Lemma 4.1 (`L861–879`) and `L1184` contain three discrepancies:
 (1) in `\tilde{T}_2`, `(p = 1, r \ge 1)` terms can exceed `\delta_0 / 6` (at odd `k = 11, c = 5`,
 `2 \delta^+ / 3 = 107/900 > 227/3600 = \delta_0 / 6`, `not_b_main_literal_T2`);
 (2) in `\tilde{T}_0`, composite odd moduli `c` have `\gcd(\beta, c) > 1` reducing to
@@ -448,9 +452,9 @@ theorem besselI_ge_of_poisson {ν x η : ℝ} (hν : 1 / 2 ≤ ν) (hx : 0 < x) 
     _ ≤ (x / 2) ^ ν / (Real.Gamma (ν + 1 / 2) * Real.sqrt Real.pi) *
           ∫ s in (-1 : ℝ)..1, f s := by gcongr; linarith
 
-/-! ### 3. Literal Disproofs of Lemma `\ref{b-main}` -/
+/-! ### 3. Literal Disproofs of Lemma 4.1 -/
 
-/-- Literal $\tilde{T}_0$ bound in Lemma `\ref{b-main}` (`L864`). -/
+/-- Literal $\tilde{T}_0$ bound in Lemma 4.1 (`L864`). -/
 noncomputable def literalTildeT0 (k c n : ℕ) : ℝ :=
   16 * (k : ℝ) ^ ((k : ℝ) / 4) * (1 + Real.log (((c : ℝ) - 1) / 2)) * (n : ℝ) ^ (1 / 2 : ℝ) /
       ((c : ℝ) * (24 * (n : ℝ) - (k : ℝ)) ^ ((k : ℝ) / 4) * (1 - Real.pi ^ 2 / 24)) *
@@ -466,7 +470,7 @@ theorem literalTildeT0_def (k c n : ℕ) :
         Real.besselI ((k : ℝ) / 2)
           (Real.pi * Real.sqrt ((k : ℝ) * (24 * (n : ℝ) - (k : ℝ))) / (6 * (c : ℝ))) := by rfl
 
-/-- Literal $\tilde{T}_1$ bound in Lemma `\ref{b-main}` (`L868`). -/
+/-- Literal $\tilde{T}_1$ bound in Lemma 4.1 (`L868`). -/
 noncomputable def literalTildeT1 (k c n : ℕ) : ℝ :=
   2 * (k : ℝ) * (24 : ℝ) ^ ((k : ℝ) / 4) * Real.pi * deltaZero c k ^ ((k : ℝ) / 4) /
       (3 * (24 * (n : ℝ) - (k : ℝ)) ^ ((k : ℝ) / 4)) *
@@ -487,7 +491,7 @@ theorem literalTildeT1_def (k c n : ℕ) :
           Real.besselI ((k : ℝ) / 2)
             (Real.pi * Real.sqrt (2 * deltaZero c k * (24 * (n : ℝ) - (k : ℝ)) / 3))) := by rfl
 
-/-- Literal $\tilde{T}_2$ bound in Lemma `\ref{b-main}` (`L871`). -/
+/-- Literal $\tilde{T}_2$ bound in Lemma 4.1 (`L871`). -/
 noncomputable def literalTildeT2 (k c n : ℕ) : ℝ :=
   2 * (k : ℝ) * (24 : ℝ) ^ ((k : ℝ) / 4) * Real.pi * deltaZero c k ^ ((k : ℝ) / 4) *
       (n : ℝ) ^ (1 / 2 : ℝ) / (3 * (24 * (n : ℝ) - (k : ℝ)) ^ ((k : ℝ) / 4)) *
@@ -502,7 +506,7 @@ theorem literalTildeT2_def (k c n : ℕ) :
         Real.besselI ((k : ℝ) / 2)
           (Real.pi * Real.sqrt (deltaZero c k * (24 * (n : ℝ) - (k : ℝ)) / 6)) := by rfl
 
-/-- Literal $\tilde{T}_3$ bound in Lemma `\ref{b-main}` (`L875`). -/
+/-- Literal $\tilde{T}_3$ bound in Lemma 4.1 (`L875`). -/
 noncomputable def literalTildeT3 (k c n : ℕ) : ℝ :=
   2 * (k : ℝ) * (24 : ℝ) ^ ((k : ℝ) / 4) * Real.pi * deltaZero c k ^ ((k : ℝ) / 4) *
       (n : ℝ) ^ (1 / 2 : ℝ) / (3 * (24 * (n : ℝ) - (k : ℝ)) ^ ((k : ℝ) / 4)) *
@@ -581,7 +585,7 @@ theorem exp_gap_beats_sqrt {C₁ C₂ γ : ℝ} {k n : ℕ} (hC₁ : 0 < C₁) (
         mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left
           (Real.sqrt_le_sqrt (by linarith)) hγ.le)) hC₁.le
 
-/-- Literal disproof of Lemma `\ref{b-main}` (`L871`, `\tilde{T}_2`) at odd `k = 11` (`5 ≤ k ≤ 12`),
+/-- Literal disproof of Lemma 4.1 (`L871`, `\tilde{T}_2`) at odd `k = 11` (`5 ≤ k ≤ 12`),
 odd `c = 5`, `a = 0, b = 1, β = 1`: the `(p = 1, r = 1)` term has exponent `107/600`, giving
 Bessel argument `\pi \sqrt{(107/900)(24n - 11)}` which dominates `\tilde{T}_2`'s
 `\pi \sqrt{(227/3600)(24n - 11)}`. -/
@@ -880,7 +884,7 @@ private lemma sumB_one_three_three_neg_thirtyThree :
     exact_mod_cast (by positivity : Real.sqrt 3 / 2 ≠ 0)
   field_simp [hsq3]; ring
 
-/-- Literal disproof of Lemma `\ref{b-main}` (`L864`, `\tilde{T}_0`) for composite modulus
+/-- Literal disproof of Lemma 4.1 (`L864`, `\tilde{T}_0`) for composite modulus
 `c = 9` at `k = 3, a = 0, b = 1, β = 3, n = 33`: since `\gcd(3, 9) = 3`, `S_3` reduces to
 `c_1 = 3` and `p = 3` enters with Bessel argument `\mu(33)/3 > \mu(33)/9`. -/
 theorem not_b_main_literal_T0_composite :
@@ -1019,7 +1023,7 @@ theorem not_b_main_literal_T0_composite :
     exact mul_lt_mul_of_pos_right hprod hr263_pos
   nlinarith only [hdiff_lb, hT0_ub, hr263_pos]
 
-/-- Literal disproof of Lemma `\ref{b-main}` (`L875`, `\tilde{T}_3`, and `L1184`) at
+/-- Literal disproof of Lemma 4.1 (`L875`, `\tilde{T}_3`, and `L1184`) at
 `k = 5, a = 0, b = 1, c = 5`: the extraneous `n^{1/2}` factor in `\tilde{T}_3` makes
 `diffMainT1 5 0 1 5 n ≤ literalTildeT3 5 5 n` for all `n ≥ 1`. -/
 theorem not_b_main_literal_T3_dominates :

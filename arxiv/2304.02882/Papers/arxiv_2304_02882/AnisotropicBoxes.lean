@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin B. Bruce, Malabika Pramanik,
-   "Two-point patterns determined by curves", arXiv:2304.02882 (2025-08-20),
+   "Two-point patterns determined by curves", arXiv:2304.02882v1 (2025-08-20),
    https://arxiv.org/abs/2304.02882, DOI: https://doi.org/10.1007/s00208-025-03254-y. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -46,16 +46,16 @@ anisotropic Hausdorff contents `anisoContent` and `anisoContentFrom`.
 
 All anchors refer to `main.tex`:
 
-- `\label{def of D^*}`, `\label{def ell_Q}` (Section 2.2.3, lines 484–495):
+- Eq. (2.19) and Eq. (2.21) (Section 2.2.3, lines 484–495):
   `AnisoBox`, `AnisoBox.toSet`, `AnisoBox.length`, `AnisoBox.sideLen`, `AnisoBox.descendants`.
-- `\label{rescaling map}`, `\label{push-forward measure}` (Section 2.2.3,
+- Eq. (2.22) and Eq. (2.24) (Section 2.2.3,
   lines 496–506): `AnisoBox.rescale`, `anisoBlowUp`, `isProbabilityMeasure_anisoBlowUp`,
   `anisoBlowUp_apply`, `support_anisoBlowUp_subset_closedUnitCube`,
   `support_anisoBlowUp_subset_rescale_image`.
-- `\label{definition S, N}` (Section 8.1, lines 1026–1028): `anisoMax`, `anisoSum`.
-- `\label{positivity}` (Section 8.1, lines 1031–1033; Appendix 10.3.1, lines 1400–1433):
+- Eq. (8.1) (Section 8.1, lines 1026–1028): `anisoMax`, `anisoSum`.
+- Lemma 8.1 (Section 8.1, lines 1031–1033; Appendix 10.3.1, lines 1400–1433):
   `anisoContent_pos_of_lt_dimH`.
-- `\label{reversed inequality}` (Section 8.1, lines 1042–1044; Appendix 10.3.2, lines 1435–1444):
+- Lemma 8.2 (Section 8.1, lines 1042–1044; Appendix 10.3.2, lines 1435–1444):
   `anisoContent_eq_anisoContentFrom_of_subset_box`.
 
 ## Formalization Notes
@@ -68,7 +68,7 @@ This fails when `Q'.level < 0` (`ℓ(Q') > 1`), since `a_i ∈ 2^{-n_i j} ℤ` n
 suffices for the Frostman bound on probability blow-ups (since `ℓ(Q') > 1` is trivial for `s ≥ 0`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology MeasureTheory
@@ -82,11 +82,11 @@ section Exponents
 variable {d : ℕ}
 
 /-- The maximum entry `N[n] = max_i n_i` of an exponent tuple `n : Fin d → ℕ`. -/
-def anisoMax (n : Fin d → ℕ) : ℕ := Finset.univ.sup n
+@[expose] def anisoMax (n : Fin d → ℕ) : ℕ := Finset.univ.sup n
 theorem anisoMax_def (n : Fin d → ℕ) : anisoMax n = Finset.univ.sup n := rfl
 
 /-- The sum `S[n] = ∑ i, n_i` of an exponent tuple `n : Fin d → ℕ`. -/
-def anisoSum (n : Fin d → ℕ) : ℕ := ∑ i : Fin d, n i
+@[expose] def anisoSum (n : Fin d → ℕ) : ℕ := ∑ i : Fin d, n i
 theorem anisoSum_def (n : Fin d → ℕ) : anisoSum n = ∑ i : Fin d, n i := rfl
 
 /-- Every coordinate entry is bounded above by `anisoMax n`. -/
@@ -125,7 +125,7 @@ instance instCountableAnisoBox (d : ℕ) : Countable (AnisoBox d) :=
     fun _ _ h ↦ AnisoBox.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
 
 /-- The closed unit cube `[0, 1]^d` in `EuclideanSpace ℝ (Fin d)`. -/
-def closedUnitCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] def closedUnitCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i : Fin d, x i ∈ Icc (0 : ℝ) 1}
 theorem closedUnitCube_def (d : ℕ) :
     closedUnitCube d = {x : EuclideanSpace ℝ (Fin d) | ∀ i : Fin d, x i ∈ Icc (0 : ℝ) 1} := rfl
@@ -143,23 +143,25 @@ section AnisoBoxBasic
 variable {d : ℕ}
 
 /-- The anisotropic length `ℓ(Q) = 2^{-Q.level}` of a box `Q`. -/
-noncomputable def AnisoBox.length (Q : AnisoBox d) : ℝ := (2 : ℝ) ^ (-Q.level)
+@[expose] noncomputable def AnisoBox.length (Q : AnisoBox d) : ℝ := (2 : ℝ) ^ (-Q.level)
 theorem AnisoBox.length_def (Q : AnisoBox d) : Q.length = (2 : ℝ) ^ (-Q.level) := rfl
 theorem AnisoBox.length_pos (Q : AnisoBox d) : 0 < Q.length := by
-  rw [AnisoBox.length_def]; positivity
+  rw [AnisoBox.length_def Q]; positivity
 
 /-- The `i`-th side length `2^{-n_i * Q.level}` of a box `Q` with exponent tuple `n`. -/
-noncomputable def AnisoBox.sideLen (n : Fin d → ℕ) (Q : AnisoBox d) (i : Fin d) : ℝ :=
+@[expose] noncomputable def AnisoBox.sideLen (n : Fin d → ℕ) (Q : AnisoBox d) (i : Fin d) : ℝ :=
   (2 : ℝ) ^ (-(n i : ℤ) * Q.level)
 theorem AnisoBox.sideLen_def (n : Fin d → ℕ) (Q : AnisoBox d) (i : Fin d) :
     Q.sideLen n i = (2 : ℝ) ^ (-(n i : ℤ) * Q.level) := rfl
 theorem AnisoBox.sideLen_pos (n : Fin d → ℕ) (Q : AnisoBox d) (i : Fin d) :
-    0 < Q.sideLen n i := by rw [AnisoBox.sideLen_def]; positivity
+    0 < Q.sideLen n i := by rw [AnisoBox.sideLen_def n Q i]; positivity
 theorem AnisoBox.sideLen_eq_length_pow (n : Fin d → ℕ) (Q : AnisoBox d) (i : Fin d) :
     Q.sideLen n i = Q.length ^ n i := by
-  rw [AnisoBox.sideLen_def, AnisoBox.length_def, ← zpow_natCast, ← zpow_mul]; congr 1; ring
+  rw [AnisoBox.sideLen_def n Q i, AnisoBox.length_def Q, ← zpow_natCast, ← zpow_mul]
+  congr 1; ring
 
 /-- The lower-left corner (origin) `a_i = Q.coord i * 2^{-n_i * Q.level}` of a box `Q`. -/
+@[expose]
 noncomputable def AnisoBox.origin (n : Fin d → ℕ) (Q : AnisoBox d) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun i ↦ (Q.coord i : ℝ) * Q.sideLen n i)
 theorem AnisoBox.origin_def (n : Fin d → ℕ) (Q : AnisoBox d) :
@@ -169,6 +171,7 @@ theorem AnisoBox.origin_def (n : Fin d → ℕ) (Q : AnisoBox d) :
 
 /-- The geometric center `c_Q` of a box `Q`, with `i`-th coordinate
 `Q.origin n i + Q.sideLen n i / 2`. -/
+@[expose]
 noncomputable def AnisoBox.center (n : Fin d → ℕ) (Q : AnisoBox d) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun i ↦ Q.origin n i + Q.sideLen n i / 2)
 theorem AnisoBox.center_def (n : Fin d → ℕ) (Q : AnisoBox d) :
@@ -177,7 +180,7 @@ theorem AnisoBox.center_def (n : Fin d → ℕ) (Q : AnisoBox d) :
     Q.center n i = Q.origin n i + Q.sideLen n i / 2 := rfl
 
 /-- The half-open box set `∏ i, [origin_i, origin_i + sideLen_i)` in `EuclideanSpace ℝ (Fin d)`. -/
-def AnisoBox.toSet (n : Fin d → ℕ) (Q : AnisoBox d) : Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] def AnisoBox.toSet (n : Fin d → ℕ) (Q : AnisoBox d) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i : Fin d, x i ∈ Ico (Q.origin n i) (Q.origin n i + Q.sideLen n i)}
 theorem AnisoBox.toSet_def (n : Fin d → ℕ) (Q : AnisoBox d) :
     Q.toSet n = {x | ∀ i : Fin d, x i ∈ Ico (Q.origin n i) (Q.origin n i + Q.sideLen n i)} := rfl
@@ -250,7 +253,7 @@ theorem AnisoBox.volume_toSet (n : Fin d → ℕ) (Q : AnisoBox d) :
     AnisoBox.length_def, ← zpow_natCast, ← zpow_mul]; congr 1; ring
 
 /-- The unique level-`j` anisotropic box containing a point `x ∈ EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def AnisoBox.ofPoint (n : Fin d → ℕ) (j : ℤ)
+@[expose] noncomputable def AnisoBox.ofPoint (n : Fin d → ℕ) (j : ℤ)
     (x : EuclideanSpace ℝ (Fin d)) : AnisoBox d :=
   ⟨j, fun i ↦ ⌊x i * (2 : ℝ) ^ ((n i : ℤ) * j)⌋⟩
 theorem AnisoBox.ofPoint_def (n : Fin d → ℕ) (j : ℤ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -300,7 +303,7 @@ theorem AnisoBox.eq_ofPoint_of_mem {n : Fin d → ℕ} {Q : AnisoBox d} {x : Euc
 
 /-- The unique ancestor of `Q` at coarser level `k ≤ Q.level` (defined for all `k : ℤ` via
 Euclidean floor division by `2 ^ (n i * (Q.level - k).toNat)`). -/
-def AnisoBox.ancestor (n : Fin d → ℕ) (Q : AnisoBox d) (k : ℤ) : AnisoBox d :=
+@[expose] def AnisoBox.ancestor (n : Fin d → ℕ) (Q : AnisoBox d) (k : ℤ) : AnisoBox d :=
   ⟨k, fun i ↦ Q.coord i / ((2 : ℤ) ^ (n i * (Q.level - k).toNat))⟩
 theorem AnisoBox.ancestor_def (n : Fin d → ℕ) (Q : AnisoBox d) (k : ℤ) :
     Q.ancestor n k = ⟨k, fun i ↦ Q.coord i / ((2 : ℤ) ^ (n i * (Q.level - k).toNat))⟩ := rfl
@@ -364,7 +367,7 @@ theorem AnisoBox.dichotomy (n : Fin d → ℕ) (Q₁ Q₂ : AnisoBox d) :
 
 /-- The `Finset` of `T`-th generation descendants `ch_T(Q)` of a box `Q`, with level
 `Q.level + T` and coordinate offsets `0 ≤ r_i < 2 ^ (n_i * T)`. -/
-def AnisoBox.descendants (n : Fin d → ℕ) (Q : AnisoBox d) (T : ℕ) : Finset (AnisoBox d) :=
+@[expose] def AnisoBox.descendants (n : Fin d → ℕ) (Q : AnisoBox d) (T : ℕ) : Finset (AnisoBox d) :=
   (Fintype.piFinset fun i : Fin d ↦
       Finset.Ico (Q.coord i * (2 : ℤ) ^ (n i * T))
         ((Q.coord i + 1) * (2 : ℤ) ^ (n i * T))).image (fun c ↦ ⟨Q.level + (T : ℤ), c⟩)
@@ -463,7 +466,7 @@ variable {d : ℕ}
 
 /-- The affine rescaling homeomorphism `T_Q` mapping `Q.toSet n` onto `[0, 1)^d`, with
 `(Q.rescale n x) i = 2^{n_i * Q.level} * (x i - Q.origin n i)`. -/
-noncomputable def AnisoBox.rescale (n : Fin d → ℕ) (Q : AnisoBox d) :
+@[expose] noncomputable def AnisoBox.rescale (n : Fin d → ℕ) (Q : AnisoBox d) :
     EuclideanSpace ℝ (Fin d) ≃ₜ EuclideanSpace ℝ (Fin d) where
   toFun x := WithLp.toLp 2 fun i ↦ (2 : ℝ) ^ ((n i : ℤ) * Q.level) * (x i - Q.origin n i)
   invFun y := WithLp.toLp 2 fun i ↦ Q.origin n i + (2 : ℝ) ^ (-(n i : ℤ) * Q.level) * y i
@@ -529,7 +532,7 @@ theorem AnisoBox.rescale_image_closure_toSet (n : Fin d → ℕ) (Q : AnisoBox d
       by linarith [mul_le_mul_of_nonneg_left h2 hpos.le]⟩⟩
 
 /-- The image box `T_Q(Q')` for `Q.level ≤ Q'.level`, with level `Q'.level - Q.level`. -/
-def AnisoBox.rescaleBox (n : Fin d → ℕ) (Q Q' : AnisoBox d) : AnisoBox d :=
+@[expose] def AnisoBox.rescaleBox (n : Fin d → ℕ) (Q Q' : AnisoBox d) : AnisoBox d :=
   ⟨Q'.level - Q.level,
     fun i ↦ Q'.coord i - Q.coord i * (2 : ℤ) ^ (n i * (Q'.level - Q.level).toNat)⟩
 theorem AnisoBox.rescaleBox_def (n : Fin d → ℕ) (Q Q' : AnisoBox d) :
@@ -573,7 +576,7 @@ theorem AnisoBox.rescale_image_toSet_box (n : Fin d → ℕ) {Q Q' : AnisoBox d}
   rw [mul_add, hpow1] at h2'; exact ⟨by linarith, by linarith⟩
 
 /-- The preimage box `T_Q⁻¹(Q')` for `0 ≤ Q'.level`, with level `Q.level + Q'.level`. -/
-def AnisoBox.unrescaleBox (n : Fin d → ℕ) (Q Q' : AnisoBox d) : AnisoBox d :=
+@[expose] def AnisoBox.unrescaleBox (n : Fin d → ℕ) (Q Q' : AnisoBox d) : AnisoBox d :=
   ⟨Q.level + Q'.level, fun i ↦ Q.coord i * (2 : ℤ) ^ (n i * Q'.level.toNat) + Q'.coord i⟩
 theorem AnisoBox.unrescaleBox_def (n : Fin d → ℕ) (Q Q' : AnisoBox d) :
     Q.unrescaleBox n Q' = ⟨Q.level + Q'.level,
@@ -635,7 +638,7 @@ theorem exists_anisoBox_rescale_preimage_not_anisoBox :
 
 /-- The blow-up measure `ν^Q = (ν(Q))⁻¹ • (ν|_Q).map T_Q` of a measure `ν` with respect to an
 anisotropic dyadic box `Q`. -/
-noncomputable def anisoBlowUp (n : Fin d → ℕ) (Q : AnisoBox d)
+@[expose] noncomputable def anisoBlowUp (n : Fin d → ℕ) (Q : AnisoBox d)
     (ν : Measure (EuclideanSpace ℝ (Fin d))) : Measure (EuclideanSpace ℝ (Fin d)) :=
   (ν (Q.toSet n))⁻¹ • (ν.restrict (Q.toSet n)).map (Q.rescale n)
 theorem anisoBlowUp_def (n : Fin d → ℕ) (Q : AnisoBox d)
@@ -693,7 +696,7 @@ section AnisoContent
 variable {d : ℕ}
 
 /-- The `s`-dimensional anisotropic dyadic Hausdorff content `ℋ^s_{𝒟*}(E)`. -/
-noncomputable def anisoContent (n : Fin d → ℕ) (s : ℝ)
+@[expose] noncomputable def anisoContent (n : Fin d → ℕ) (s : ℝ)
     (E : Set (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
   ⨅ (C : Set (AnisoBox d)) (_ : E ⊆ ⋃ Q ∈ C, Q.toSet n),
     ∑' Q : C, ENNReal.ofReal (Q.1.length ^ s)
@@ -703,7 +706,7 @@ theorem anisoContent_def (n : Fin d → ℕ) (s : ℝ) (E : Set (EuclideanSpace 
 
 /-- The level-restricted `s`-dimensional anisotropic dyadic Hausdorff content `ℋ^s_{𝒟_J*}(E)`
 using only boxes of level `≥ J`. -/
-noncomputable def anisoContentFrom (n : Fin d → ℕ) (J : ℤ) (s : ℝ)
+@[expose] noncomputable def anisoContentFrom (n : Fin d → ℕ) (J : ℤ) (s : ℝ)
     (E : Set (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
   ⨅ (C : Set (AnisoBox d)) (_ : ∀ Q ∈ C, J ≤ Q.level) (_ : E ⊆ ⋃ Q ∈ C, Q.toSet n),
     ∑' Q : C, ENNReal.ofReal (Q.1.length ^ s)

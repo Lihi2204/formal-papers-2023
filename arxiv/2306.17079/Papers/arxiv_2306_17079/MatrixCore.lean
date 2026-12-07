@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Pasini, "Embeddings and hyperplanes
-   of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$", arXiv:2306.17079 (v1),
+   of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$", arXiv:2306.17079 (v2),
    https://arxiv.org/abs/2306.17079. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.Tactic.FinCases
 
 This file formalizes Section 3.0 (the matrix and saturation-form core) and Subsection 4.1
 (the case $n \ge 3$ of Section 4) of Antonio Pasini, *Embeddings and hyperplanes of the Lie
-incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v1`), under standard Lean axioms.
+incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v2`), under standard Lean axioms.
 
 ## Main declarations
 

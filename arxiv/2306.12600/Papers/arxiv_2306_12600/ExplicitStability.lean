@@ -34,7 +34,7 @@ explicit stability region `explicitStabilityRegion`, Schur–Cohn / strict stabi
 practical stability predicate, off-curve instability dichotomy, and interior/generic boundedness
 from Sections 3.2 and 6 of J. S. C. Prentice, *"Stability analysis of an implicit and explicit
 numerical method for Volterra integro-differential equations with kernel $K(x, y(t), t)$"*
-(`arXiv:2306.12600v1`), together with cross-section bridges linking `AlgorithmCore`,
+(`arXiv:2306.12600v2`), together with cross-section bridges linking `AlgorithmCore`,
 `TestEquation`, and `ImplicitStabilityRegion`, under standard Lean axioms.
 
 ## Main declarations

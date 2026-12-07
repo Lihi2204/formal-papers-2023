@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas H. Barbara, Ruigang Wang, Ian R.
    Manchester, "Learning Over Contracting and Lipschitz Closed-Loops for Partially-Observed
-   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v1),
+   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v2),
    https://arxiv.org/abs/2304.06193. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,10 +14,10 @@ public import Papers.arxiv_2304_06193.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
-# Nonlinear Youla Architecture, Assumptions A1–A5, and Closed-Loop Systems (`arXiv:2304.06193v1`)
+# Nonlinear Youla Architecture, Assumptions A1–A5, and Closed-Loop Systems (`arXiv:2304.06193v2`)
 
 Formalizes Sections II, III-A–III-C, IV-A, and the Appendix representation setup of Barbara,
-Wang, and Manchester (`arXiv:2304.06193v1`, 2023) under standard Lean axioms: plant and cost
+Wang, and Manchester (`arXiv:2304.06193v2`, 2023) under standard Lean axioms: plant and cost
 objectives, base/Youla/general dynamic controllers, closed-loop systems, Assumptions A1–A5,
 innovation-injection properties, `ControllerRepresents`, zero-disturbance coordinate equivalence,
 and `assumptionA5_implies_assumptionA1`.

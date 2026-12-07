@@ -1,5 +1,7 @@
 # Two Novel Numerical Methods for Gradient Flows: Generalizations of the Invariant Energy Quadratization Method
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yukun Yue, *"Two novel numerical methods for gradient flows: generalizations of the Invariant Energy Quadratization method"* (`arXiv:2306.06586v1`).
 
 ## Formalization Notes
@@ -40,8 +42,12 @@ All notes below refer to compiled `main.tex` (`arXiv:2306.06586v1`).
 
 - **Section 1 prose (`main.tex:153`)**: The introductory sentence writes $\mathcal{G} = I$ for the $L^2$ gradient-flow operator, whereas eq. (2.3) (`main.tex:251`), Corollary 2.4 (`main.tex:337`), eq. (3.2) (`main.tex:434`), Corollary 3.2 (`main.tex:525`), and the Allen–Cahn system eq. (4.2a) (`main.tex:618`) use the dissipative sign $\mathcal{G} = -I$ (and $-M I$ with $M \ge 0$). `GradientFlow.lean` formalizes `l2FlowOp μ = -μ` and proves `not_isDissipativeBoxOp_id` for $+I$.
 - **Softplus second derivative (`main.tex:349`)**: Printed with a minus sign as $c''(r) = -\frac{e^r}{(1 + e^r)^2}$; `Convexification.lean` (`deriv_deriv_softplus`, `deriv_deriv_softplus_pos`, `deriv_deriv_softplus_le_quarter`) proves $c''(r) = +\frac{e^r}{(1 + e^r)^2} \in (0, 1/4]$.
-- **Section 3 notation (`main.tex:407, 458`)**: Line 407 writes $A$ once for $A_1$, and line 458 writes $\frac{\delta r}{\delta Q}(\phi^n)$ for $\frac{\delta r}{\delta \phi}(\phi^n)$.
+- **Sections 2–3 notation (`main.tex:273, 407, 458`)**: Line 407 writes $A$ once for $A_1$, and lines 273 and 458 write $\frac{\delta r}{\delta Q}(\phi^n)$ for $\frac{\delta r}{\delta \phi}(\phi^n)$.
 - **Section 5 SAV/C-SAV notation (`main.tex:993, 997, 1000, 1043`)**: Eq. (5.1b) prints $\sqrt{E_1(\phi^n)} + A_2$ instead of $\sqrt{E_1(\phi^n) + A_2}$, eq. (5.1c) prints $c'(r(\phi))$ instead of $2\sqrt{E_1(\phi^n) + A_2}$ (the $c(r) = r^2$ specialization), line 1000 writes $F^n = F(\phi^n)$ where eqs. (5.2b)–(5.2c) use the variational derivative $f(\phi) = \delta F / \delta \phi$, and line 1043 writes $\frac{1}{2}|\nabla\phi^n|^2$ for the $L^2(\Omega)$ Dirichlet integral $\frac{1}{2}\int_\Omega \|\nabla\phi^n\|^2\,dx$. `CSAV.lean` uses the consistent Shen–Xu–Yang denominator (`isCSAVStep_sq_iff_isSAVStep`) and parameterizes `IsCSAVStep` by a general field $F^n$ with specializations for both $f \circ \phi^n$ and $F \circ \phi^n$.
+
+### 4. Spatial Domain and Periodic Boundary Conditions
+
+- Sections 1–3 and 5 (`main.tex:143–153, 247–251, 311–319, 429–434, 500–512, 983–1043`) leave the spatial domain $\Omega$ and boundary conditions tacit while integrating by parts without boundary terms. Matching the periodic setting of Section 4 (`main.tex:603, 637`), the continuous and semi-discrete modules model $\Omega$ as a $d$-dimensional periodic box `euclideanBox a b` with `IsBoxPeriodic a b` fields (`GradientFlow.lean`).
 
 ## Source & Attribution
 
@@ -51,18 +57,17 @@ All notes below refer to compiled `main.tex` (`arXiv:2306.06586v1`).
 - **Source**: https://arxiv.org/abs/2306.06586 (`arXiv:2306.06586v1`); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 - All Lean declarations live in `namespace Papers.arxiv_2306_06586` and are verified with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Formalizes every continuous PDE reformulation, semi-discrete linear scheme, Schur-complement reduction, coupled block-matrix system, unconditional unique linear solvability result, continuous and discrete modified-energy dissipation law, cumulative chemical-potential bound, concrete function family (quadratic IEQ, Softplus, exponential, polynomial, and odd monomials), Cahn–Hilliard mass conservation property, and C-SAV extension across Sections 1–5 of `arXiv:2306.06586v1`.
 - Empirical floating-point error tables and simulation figures in Section 4 (`Tables 1–2` and `Figures 1–7`) report numerical experiment measurements rather than mathematical theorems and are outside theorem scope; the corresponding Allen–Cahn and Cahn–Hilliard PDEs, periodic finite-difference schemes, discrete stability/mass-conservation theorems, and the `40 × 40` periodic initial-value instantiation on `[0, 2π]²` are formalized.
-- See `## Formalization Notes` for statement clarifications on Corollaries 2.4 and 3.2 (with compiling counterexamples) and minor typographical normalizations.
+- See `## Formalization Notes` for statement clarifications on Corollaries 2.4 and 3.2 (with compiling counterexamples), minor typographical normalizations, and the periodic-box domain specification.
 
 ## Module Map
 
-- [`Papers/arxiv_2306_06586.lean`](Papers/arxiv_2306_06586/): top-level umbrella importing all paper modules.
 - [`Papers/arxiv_2306_06586/GradientFlow.lean`](Papers/arxiv_2306_06586/GradientFlow.lean): Section 1 free-energy functionals, chemical potentials, dissipative periodic box operators (`L²` and `H⁻¹`), continuous gradient-flow energy dissipation, continuous and semi-discrete IEQ, 1D `L`-smoothness, and Section 4 Allen–Cahn and Cahn–Hilliard PDEs.
 - [`Papers/arxiv_2306_06586/Convexification.lean`](Papers/arxiv_2306_06586/Convexification.lean): Section 2 Invariant Energy Convexification (IEC) continuous reformulation, semi-discrete scheme, Schur-complement elimination, Theorem 2.2 modified-energy stability, concave `L = 0` variant, Corollary 2.4 cumulative dissipation estimates and sharpness counterexamples, IEQ recovery (`c(r) = r²`, `L = 2`, `α = 1`), Softplus (`L = 1/4`) calculus, and local `L`-smoothness of `exp` and `r^k`.
 - [`Papers/arxiv_2306_06586/Functionalization.lean`](Papers/arxiv_2306_06586/Functionalization.lean): Section 3 Invariant Energy Functionalization (IEF) continuous reformulation, semi-discrete scheme, Schur elimination, Theorem 3.1 modified-energy stability, Corollary 3.2 cumulative dissipation estimates and sharpness counterexamples, and odd-monomial family `g(r) = r^(2k + 1)` with IEQ recovery at `k = 0`.
@@ -77,12 +82,12 @@ All notes below refer to compiled `main.tex` (`arXiv:2306.06586v1`).
 | Section 1, eqs. (1.1a)–(1.1b) | `freeEnergy`, `unitFreeEnergy`, `chemicalPotential`, `IsDissipativeBoxOp`, `IsGradientFlowSolution`, `hasDerivAt_freeEnergy_of_isGradientFlowSolution` |
 | Section 1, eqs. (1.2)–(1.3) (IEQ) | `ieqAux`, `ieqWeight`, `IsIEQFlowSolution`, `isIEQFlowSolution_iff_isUnitGradientFlowSolution`, `IsIEQStep`, `ieqModifiedEnergy_le_of_isIEQStep` |
 | Section 2.1, eqs. (2.1)–(2.3) (IEC continuous) | `IsLSmooth1D`, `IsIECConvexifierOn`, `iecModifiedEnergy`, `IsIECFlowSolution`, `isIECFlowSolution_iff_isUnitGradientFlowSolution`, `hasDerivAt_iecModifiedEnergy_of_isIECFlowSolution` |
-| Section 2.2, eqs. (2.4)–(2.5), Theorem 2.2, Remark 2.3 | `IsIECStep`, `isIECStep_iff_schurEliminated`, `iecModifiedEnergy_le_of_isIECStep`, `iecModifiedEnergy_le_of_concave`, `iecBlockMatrix`, `isUnit_iecBlockMatrix`, `existsUnique_iecBlockMatrix_mulVec` |
+| Section 2.2, eqs. (2.4)–(2.5), Remark 2.1, Theorem 2.2, Remark 2.3 | `IsIECStep`, `isIECStep_iff_schurEliminated`, `iecModifiedEnergy_le_of_isIECStep`, `iecModifiedEnergy_le_of_concave`, `iecBlockMatrix`, `isUnit_iecBlockMatrix`, `existsUnique_iecBlockMatrix_mulVec` |
 | Section 2.2, Corollary 2.4 | `IsIECTrajectory`, `iec_cumulative_dissipation_le_sub`, `iec_cumulative_dissipation_le_init_of_nonneg`, `iec_cor24_unshifted_index_counterexample`, `iec_cor24_signed_convexifier_counterexample` |
 | Section 2.3, eqs. (2.7)–(2.8), Algorithm 1 | `isIECStep_sq_one_two_iff_isIEQStepWithWeight`, `deriv_deriv_softplus`, `isLSmooth1D_softplus`, `softplusAux`, `softplusWeight`, `alg1SoftplusTrajectory`, `alg1SoftplusTrajectory_energy_antitone` |
 | Section 3.1, eqs. (3.1)–(3.2) (IEF continuous) | `iefProduct`, `iefModifiedEnergy`, `IsIEFFlowSolution`, `isIEFFlowSolution_iff_isUnitGradientFlowSolution`, `hasDerivAt_iefModifiedEnergy_of_isIEFFlowSolution` |
 | Section 3.2, eqs. (3.3)–(3.5), Theorem 3.1 | `IsIEFStep`, `IsIEFStep.mu_eq_linear`, `iefModifiedEnergy_le_of_isIEFStep`, `iefBlockMatrix`, `isUnit_iefBlockMatrix`, `existsUnique_iefBlockMatrix_mulVec` |
 | Section 3.2, Corollary 3.2 | `IsIEFTrajectory`, `ief_cumulative_dissipation_le_sub`, `ief_cumulative_dissipation_le_init_of_nonneg`, `ief_cor32_monomial_k3_l2_counterexample`, `ief_cor32_unshifted_index_sinCos_counterexample` |
-| Section 3.3, eqs. (3.6)–(3.8), Algorithm 2 | `iefMonomial`, `iefMonomialProd`, `iefMonomialAux`, `iefMonomialWeight`, `IsIEFMonomialStep`, `isIEFStep_iefMonomial_zero_iff_isIEQStepWithWeight`, `alg2MonomialTrajectory`, `alg2MonomialTrajectory_energy_antitone` |
+| Section 3.3, eqs. (3.7)–(3.9), Algorithm 2 | `iefMonomial`, `iefMonomialProd`, `iefMonomialAux`, `iefMonomialWeight`, `IsIEFMonomialStep`, `isIEFStep_iefMonomial_zero_iff_isIEQStepWithWeight`, `alg2MonomialTrajectory`, `alg2MonomialTrajectory_energy_antitone` |
 | Section 4, eqs. (4.1)–(4.3), (4.5) | `doubleWellPotential`, `doubleWellDeriv`, `IsAllenCahnSolution`, `IsCahnHilliardSolution`, `hasDerivAt_mass_cahnHilliardFlowOp_eq_zero`, `sec4InitialPhi40`, `sec4_benchmark_grid40_instantiation` |
 | Section 5.1–5.2, eqs. (5.1)–(5.3) (SAV & C-SAV) | `bulkEnergy`, `savScalarAux`, `IsSAVStep`, `savModifiedEnergy_le_of_isSAVStep`, `csavScalarAux`, `IsCSAVFlowSolution`, `isCSAVFlowSolution_iff_isUnitGradientFlowSolution`, `IsCSAVStep`, `csavModifiedEnergy_le_of_isCSAVStep`, `isCSAVStep_sq_iff_isSAVStep` |

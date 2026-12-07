@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,10 +27,10 @@ import TauCeti.MeasureTheory.Integral.PiSystem
 /-!
 # Truncated Exponentials, Shifted Laguerre Generators, and Shift-Cyclic Spans on $L^2(0, \infty)$
 
-Formalization of Proposition 3.1 (`\label{prop L2}`, `main.tex:295–296`) and shifted Laguerre
+Formalization of Proposition 3.1 (`main.tex:295–296`) and shifted Laguerre
 generators $f_{\delta, n}(\zeta) = \frac{(\zeta - \delta)^n}{n!} e_\delta(\zeta)$ from Section 3 of
 Y. Liang and J. R. Partington, *Cyclic nearly invariant subspaces for semigroups of isometries*
-(`main.tex`, lines 291–318, arXiv:2309.08306v1), under standard
+(`main.tex`, lines 291–318, arXiv:2309.08306v2), under standard
 Lean axioms.
 
 ## Main declarations
@@ -44,8 +44,8 @@ Lean axioms.
   `Papers.arxiv_2309_08306.topologicalClosure_span_halfLineTruncExp_eq_sup`.
 
 ## Source correspondence
-`main.tex` (arXiv:2309.08306v1), Section 3 (lines 291–312):
-Proposition 3.1 (`\label{prop L2}`, lines 295–296).
+`main.tex` (arXiv:2309.08306v2), Section 3 (lines 291–312):
+Proposition 3.1 (lines 295–296).
 -/
 
 public section

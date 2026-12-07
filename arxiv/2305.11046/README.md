@@ -1,16 +1,18 @@
 # Difference of Submodular Minimization via DC Programming
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **"Difference of Submodular Minimization via DC Programming"** by Marwa El
-Halabi, George Orfanides, and Tim Hoheisel (`arXiv:2305.11046v1`, ICML 2023, PMLR 202).
+Halabi, George Orfanides, and Tim Hoheisel (`arXiv:2305.11046v2`, ICML 2023, PMLR 202).
 
 ## Formalization Notes
 
 Formalization notes for Marwa El Halabi, George Orfanides, and Tim Hoheisel, *"Difference of
-Submodular Minimization via DC Programming"*, `arXiv:2305.11046v1` (ICML 2023, PMLR 202).
+Submodular Minimization via DC Programming"*, `arXiv:2305.11046v2` (ICML 2023, PMLR 202).
 
 ### 1. Proposition G.4 (`appendix-proofs.tex`, lines 555–565): Parameter Restriction `α > 1 / 2` When Dividing by `2α - 1`
 
-- **Source statement (`arXiv:2305.11046v1`, `appendix-proofs.tex:555-557`)**:
+- **Source statement (`arXiv:2305.11046v2`, `appendix-proofs.tex:555-557`)**:
   Definition G.2 (`appendix-proofs.tex:497-506`) defines an $\alpha$-submodular set function for
   arbitrary $\alpha > 0$ (noting in line 505 that non-negative functions have $\alpha \in (0, 1]$).
   Proposition G.4 then states without further restriction on $\alpha$:
@@ -75,14 +77,14 @@ Submodular Minimization via DC Programming"*, `arXiv:2305.11046v1` (ICML 2023, P
 - **Title**: *Difference of Submodular Minimization via DC Programming*
 - **Author(s)**: Marwa El Halabi, George Orfanides, Tim Hoheisel
 - **Copyright**: Copyright © 2023 Marwa El Halabi, George Orfanides, Tim Hoheisel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.11046 (`arXiv:2305.11046v1`); Proceedings of the 40th International Conference on Machine Learning, Honolulu, Hawaii, USA. PMLR 202, 2023.
+- **Source**: https://arxiv.org/abs/2305.11046 (`arXiv:2305.11046v2`); Proceedings of the 40th International Conference on Machine Learning, Honolulu, Hawaii, USA. PMLR 202, 2023.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2305.11046v1` (note that `\newcommand{\red}[1]{}` and `\usepackage[disable]{todonotes}` in `DSM_DC.tex` omit `\red{...}` blocks and `\mtodo{...}` notes from the compiled paper, as noted in the authors' footnote on `preliminaries.tex:174-179`).
+- **Formalized version**: `arXiv:2305.11046v2` (note that `\newcommand{\red}[1]{}` and `\usepackage[disable]{todonotes}` in `DSM_DC.tex` omit `\red{...}` blocks and `\mtodo{...}` notes from the compiled paper, as noted in the authors' footnote on `preliminaries.tex:174-179`).
 - **Mathematical coverage**: Formalizes all compiled mathematical definitions, algorithms, lemmas, propositions, theorems, corollaries, remarks, concrete counterexamples, and the mathematical DS models of both Section 5 applications (Speech Corpus Selection `(1, β)`-weak DR-modularity and Feature Selection mutual-information DS decomposition). Empirical runtime measurements, hyperparameter sweeps, and objective-vs-iteration plots in Section 5 (`experiments.tex`) and Appendices B and C (`appendix-exps.tex`) are non-theorem experimental evaluations outside formal theorem scope.
 - **Statement notes**: One parameter-domain note on Proposition G.4 (division by `2 * α - 1` requiring `1 / 2 < α`) and two implicit-convention clarifications (the `0 < barRho` / `(tx, ty) ∈ (0, 1)` denominator guard in Theorem 3.1(d) / Theorem D.2(e), and the standing `H ∅ = 0` normalization in Proposition G.5) are documented in `## Formalization Notes`.
 

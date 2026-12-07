@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akira Horiguchi, Li Ma, Botond T. Szabó,
    "Sampling depth trade-off in function estimation under a two-level design", arXiv:2310.02968
-   (v1), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2310_02968.Misspecified
 
 Frequentist Sobolev-ball minimax lower bounds for the subject-specific hierarchical Bayes
 posterior mean estimator `postMeanF` under misspecified working prior eigenvalues `zeta` and
-`tzeta` in `arXiv:2310.02968v1`, covering both `β = α` with arbitrary `βtilde > 0` and
+`tzeta` in `arXiv:2310.02968v3`, covering both `β = α` with arbitrary `βtilde > 0` and
 `βtilde = αtilde` with arbitrary `β > 0` across the population-dominated and subject-dominated
 regimes, under standard Lean axioms.
 

@@ -96,18 +96,17 @@ Using Hierarchical TSP with Customized Cost Matrix* (`arXiv:2302.02102`,
     `Papers.arxiv_2302_02102.HasInnerDiffOne`, `Papers.arxiv_2302_02102.ZoneId`,
     `Papers.arxiv_2302_02102.IsSameMajorZone`, `Papers.arxiv_2302_02102.IsInnerAdjacent`,
     `Papers.arxiv_2302_02102.IsMajorAdjacent`, `Papers.arxiv_2302_02102.SatisfiesAdjacentRule`.
-  - Figure 1 (`\label{fig_zone_seq}`, lines 123–128) and Section 3.2/3.3 instance data
+  - Figure 1 (lines 123–128) and Section 3.2/3.3 instance data
     (lines 132, 149–152, 256): `Papers.arxiv_2302_02102.DeliveryInstance`.
 
 ## Formalization Notes
 
-None. Section 3.1 leaves tie-breaking among equidistant labeled stops unspecified when filling
-missing zone IDs; `Papers.arxiv_2302_02102.nearestLabeledStop` chooses an arbitrary travel-time
-minimizer
+Section 3.1 leaves tie-breaking among equidistant labeled stops unspecified when filling missing
+zone IDs; `Papers.arxiv_2302_02102.nearestLabeledStop` chooses an arbitrary travel-time minimizer
 over the nonempty finite reference set.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_02102
 
@@ -121,11 +120,18 @@ structure MajorZone where
   area : String
   /-- Integer major-zone index after the hyphen (e.g. `2` in `"A-2"`). -/
   index : ℤ
-  deriving DecidableEq, Repr
+  deriving Repr
+
+instance instDecidableEqMajorZone : DecidableEq MajorZone := fun a b ↦
+  if h1 : a.area = b.area then
+    if h2 : a.index = b.index then isTrue (MajorZone.ext h1 h2)
+    else isFalse fun h ↦ h2 (congrArg MajorZone.index h)
+  else isFalse fun h ↦ h1 (congrArg MajorZone.area h)
 
 namespace MajorZone
 
 /-- Canonical string code `"{area}-{index}"` of a `MajorZone`. -/
+@[expose]
 def code (m : MajorZone) : String :=
   s!"{m.area}-{m.index}"
 
@@ -142,6 +148,7 @@ end MajorZone
 
 /-- Two major zones have a "difference of one" when they lie in the same area and their integer
 indices differ by `1`. -/
+@[expose]
 def HasMajorDiffOne (m₁ m₂ : MajorZone) : Prop :=
   m₁.area = m₂.area ∧ Int.natAbs (m₁.index - m₂.index) = 1
 
@@ -176,7 +183,7 @@ lemma hasMajorDiffOne_comm (m₁ m₂ : MajorZone) :
 
 /-- `HasMajorDiffOne` is irreflexive. -/
 lemma HasMajorDiffOne.irrefl (m : MajorZone) : ¬ HasMajorDiffOne m m := by
-  rw [hasMajorDiffOne_iff]
+  rw [hasMajorDiffOne_iff m m]
   simp
 
 /-- Major zones with a difference of one are distinct. -/
@@ -193,11 +200,18 @@ structure InnerZone where
   num : ℤ
   /-- Character component of the inner zone ID (e.g. `'A'` in `"2A"`). -/
   letter : Char
-  deriving DecidableEq, Repr
+  deriving Repr
+
+instance instDecidableEqInnerZone : DecidableEq InnerZone := fun a b ↦
+  if h1 : a.num = b.num then
+    if h2 : a.letter = b.letter then isTrue (InnerZone.ext h1 h2)
+    else isFalse fun h ↦ h2 (congrArg InnerZone.letter h)
+  else isFalse fun h ↦ h1 (congrArg InnerZone.num h)
 
 namespace InnerZone
 
 /-- Canonical string code `"{num}{letter}"` of an `InnerZone`. -/
+@[expose]
 def code (z : InnerZone) : String :=
   s!"{z.num}{z.letter}"
 
@@ -214,6 +228,7 @@ end InnerZone
 
 /-- Manhattan grid distance between two inner zone IDs using numeric difference and Unicode code
 point difference: `|z₁.num - z₂.num| + |ord(z₁.letter) - ord(z₂.letter)|`. -/
+@[expose]
 def innerZoneDist (z₁ z₂ : InnerZone) : ℕ :=
   Int.natAbs (z₁.num - z₂.num) + Int.natAbs ((z₁.letter.toNat : ℤ) - (z₂.letter.toNat : ℤ))
 
@@ -227,7 +242,7 @@ lemma innerZoneDist_def (z₁ z₂ : InnerZone) :
 /-- Distance from an inner zone to itself is zero. -/
 @[simp]
 lemma innerZoneDist_self (z : InnerZone) : innerZoneDist z z = 0 := by
-  rw [innerZoneDist_def]
+  rw [innerZoneDist_def z z]
   simp
 
 /-- Zero `innerZoneDist` forces equality of inner zones. -/
@@ -279,6 +294,7 @@ lemma innerZoneDist_triangle (z₁ z₂ z₃ : InnerZone) :
   omega
 
 /-- Two inner zones have a "difference of one" when `innerZoneDist z₁ z₂ = 1`. -/
+@[expose]
 def HasInnerDiffOne (z₁ z₂ : InnerZone) : Prop :=
   innerZoneDist z₁ z₂ = 1
 
@@ -342,7 +358,7 @@ lemma hasInnerDiffOne_comm (z₁ z₂ : InnerZone) :
 
 /-- Irreflexivity of `HasInnerDiffOne`. -/
 lemma HasInnerDiffOne.irrefl (z : InnerZone) : ¬ HasInnerDiffOne z z := by
-  rw [hasInnerDiffOne_iff, innerZoneDist_self]
+  rw [hasInnerDiffOne_iff z z, innerZoneDist_self z]
   decide
 
 /-- Inner zones with a difference of one are distinct. -/
@@ -359,11 +375,18 @@ structure ZoneId where
   major : MajorZone
   /-- Inner zone component after the dot. -/
   inner : InnerZone
-  deriving DecidableEq, Repr
+  deriving Repr
+
+instance instDecidableEqZoneId : DecidableEq ZoneId := fun a b ↦
+  if h1 : a.major = b.major then
+    if h2 : a.inner = b.inner then isTrue (ZoneId.ext h1 h2)
+    else isFalse fun h ↦ h2 (congrArg ZoneId.inner h)
+  else isFalse fun h ↦ h1 (congrArg ZoneId.major h)
 
 namespace ZoneId
 
 /-- Canonical string representation `"{major.code}.{inner.code}"` of a `ZoneId`. -/
+@[expose]
 def code (z : ZoneId) : String :=
   s!"{z.major.code}.{z.inner.code}"
 
@@ -379,6 +402,7 @@ lemma code_mk (major : MajorZone) (inner : InnerZone) :
 end ZoneId
 
 /-- Property 1 (same major zone): two zone IDs share the same `MajorZone`. -/
+@[expose]
 def IsSameMajorZone (z₁ z₂ : ZoneId) : Prop :=
   z₁.major = z₂.major
 
@@ -413,6 +437,7 @@ lemma IsSameMajorZone.trans {z₁ z₂ z₃ : ZoneId} (h₁₂ : IsSameMajorZone
 
 /-- Property 2 (inner-zone adjacency): two zone IDs lie in the same major zone and their inner
 zones have a difference of one. -/
+@[expose]
 def IsInnerAdjacent (z₁ z₂ : ZoneId) : Prop :=
   z₁.major = z₂.major ∧ HasInnerDiffOne z₁.inner z₂.inner
 
@@ -453,6 +478,7 @@ lemma IsInnerAdjacent.isSameMajorZone {z₁ z₂ : ZoneId} (h : IsInnerAdjacent 
 
 /-- Property 3 (major-zone adjacency): two zone IDs have distinct major zones whose major zone
 IDs have a difference of one. -/
+@[expose]
 def IsMajorAdjacent (z₁ z₂ : ZoneId) : Prop :=
   z₁.major ≠ z₂.major ∧ HasMajorDiffOne z₁.major z₂.major
 
@@ -484,7 +510,7 @@ lemma IsMajorAdjacent.symm {z₁ z₂ : ZoneId} (h : IsMajorAdjacent z₁ z₂) 
 
 /-- Irreflexivity of `IsMajorAdjacent`. -/
 lemma IsMajorAdjacent.irrefl (z : ZoneId) : ¬ IsMajorAdjacent z z := fun h ↦
-  h.1 rfl
+  h.1 (rfl : z.major = z.major)
 
 /-- Major-adjacent zone IDs are distinct. -/
 lemma IsMajorAdjacent.ne {z₁ z₂ : ZoneId} (h : IsMajorAdjacent z₁ z₂) : z₁ ≠ z₂ := fun heq ↦
@@ -497,6 +523,7 @@ lemma IsMajorAdjacent.not_isSameMajorZone {z₁ z₂ : ZoneId} (h : IsMajorAdjac
 
 /-- Combined zone-transition adjacency rule: two consecutive zone IDs satisfy either inner-zone
 adjacency within the same major zone or major-zone adjacency across a major-zone boundary. -/
+@[expose]
 def SatisfiesAdjacentRule (z₁ z₂ : ZoneId) : Prop :=
   IsInnerAdjacent z₁ z₂ ∨ IsMajorAdjacent z₁ z₂
 
@@ -536,28 +563,28 @@ lemma SatisfiesAdjacentRule.ne {z₁ z₂ : ZoneId} (h : SatisfiesAdjacentRule z
 section Examples
 
 /-- Inner zone `"1A"`. -/
-def innerZone1A : InnerZone := ⟨1, 'A'⟩
+@[expose] def innerZone1A : InnerZone := ⟨1, 'A'⟩
 
 /-- Inner zone `"1B"`. -/
-def innerZone1B : InnerZone := ⟨1, 'B'⟩
+@[expose] def innerZone1B : InnerZone := ⟨1, 'B'⟩
 
 /-- Inner zone `"2A"`. -/
-def innerZone2A : InnerZone := ⟨2, 'A'⟩
+@[expose] def innerZone2A : InnerZone := ⟨2, 'A'⟩
 
 /-- Inner zone `"2B"`. -/
-def innerZone2B : InnerZone := ⟨2, 'B'⟩
+@[expose] def innerZone2B : InnerZone := ⟨2, 'B'⟩
 
 /-- Zone ID `"A-2.2A"`. -/
-def zoneA2Dot2A : ZoneId := ⟨⟨"A", 2⟩, innerZone2A⟩
+@[expose] def zoneA2Dot2A : ZoneId := ⟨⟨"A", 2⟩, innerZone2A⟩
 
 /-- Zone ID `"A-2.1A"`. -/
-def zoneA2Dot1A : ZoneId := ⟨⟨"A", 2⟩, innerZone1A⟩
+@[expose] def zoneA2Dot1A : ZoneId := ⟨⟨"A", 2⟩, innerZone1A⟩
 
 /-- Zone ID `"A-1.1A"`. -/
-def zoneA1Dot1A : ZoneId := ⟨⟨"A", 1⟩, innerZone1A⟩
+@[expose] def zoneA1Dot1A : ZoneId := ⟨⟨"A", 1⟩, innerZone1A⟩
 
 /-- Zone ID `"P-13.1A"`. -/
-def zoneP13Dot1A : ZoneId := ⟨⟨"P", 13⟩, innerZone1A⟩
+@[expose] def zoneP13Dot1A : ZoneId := ⟨⟨"P", 13⟩, innerZone1A⟩
 
 /-- `"1A"` and `"1B"` have a difference of one. -/
 lemma hasInnerDiffOne_1A_1B : HasInnerDiffOne innerZone1A innerZone1B := by
@@ -595,6 +622,7 @@ end Examples
 section FirstAppearanceZones
 
 /-- Auxiliary seen-list accumulator recursion for `firstAppearanceZones`. -/
+@[expose]
 def firstAppearanceZonesAux {α : Type*} [DecidableEq α] (seen : List α) :
     List α → List α
   | [] => []
@@ -604,6 +632,7 @@ def firstAppearanceZonesAux {α : Type*} [DecidableEq α] (seen : List α) :
 
 /-- Deduplicates a list by keeping the **first** occurrence of each distinct element in
 left-to-right order (unlike `List.dedup`, which keeps the last occurrence). -/
+@[expose]
 def firstAppearanceZones {α : Type*} [DecidableEq α] (l : List α) : List α :=
   firstAppearanceZonesAux [] l
 
@@ -998,8 +1027,9 @@ structure DeliveryInstance where
   stopCoord : Fin (numStops + 1) → EuclideanSpace ℝ (Fin 2)
   /-- Planned service time for each customer stop `s : Fin numStops`. -/
   plannedServiceTime : Fin numStops → ℝ
-  /-- Package dimensions `(depth, width, height)` for each customer stop `s : Fin numStops`. -/
-  packageDims : Fin numStops → ℝ × ℝ × ℝ
+  /-- Package dimensions `(depth, width, height)` for each package delivered at customer stop
+  `s : Fin numStops`. -/
+  packageDims : Fin numStops → List (ℝ × ℝ × ℝ)
 
 section DeliveryInstanceAPI
 
@@ -1007,6 +1037,7 @@ namespace DeliveryInstance
 
 /-- The finset of stop indices (in `Fin (I.numStops + 1)`, hence excluding depot `0`) belonging
 to delivery zone `z : Fin I.numZones`. -/
+@[expose]
 def zoneStopSet (I : DeliveryInstance) (z : Fin I.numZones) :
     Finset (Fin (I.numStops + 1)) :=
   (Finset.univ.filter fun s : Fin I.numStops ↦ I.stopZone s = z).image Fin.succ
@@ -1033,11 +1064,13 @@ lemma mem_zoneStopSet_iff (I : DeliveryInstance) (z : Fin I.numZones)
 lemma succ_mem_zoneStopSet_iff (I : DeliveryInstance) (z : Fin I.numZones)
     (s : Fin I.numStops) :
     s.succ ∈ I.zoneStopSet z ↔ I.stopZone s = z := by
+  rw [mem_zoneStopSet_iff I]
   simp
 
 /-- The depot index `0` never belongs to any zone's customer stop set. -/
 lemma zero_notMem_zoneStopSet (I : DeliveryInstance) (z : Fin I.numZones) :
     (0 : Fin (I.numStops + 1)) ∉ I.zoneStopSet z := by
+  rw [mem_zoneStopSet_iff I]
   simp
 
 /-- Distinct zones have disjoint customer stop sets. -/
@@ -1095,6 +1128,7 @@ lemma sum_card_zoneStopSet (I : DeliveryInstance) :
 
 /-- Euclidean centroid of all customer stops in zone `z`. Note: if `I.zoneStopSet z` is empty,
 scalar multiplication by `(0 : ℝ)⁻¹ = 0` yields `0`. -/
+@[expose]
 noncomputable def zoneCentroid (I : DeliveryInstance) (z : Fin I.numZones) :
     EuclideanSpace ℝ (Fin 2) :=
   ((I.zoneStopSet z).card : ℝ)⁻¹ • ∑ s ∈ I.zoneStopSet z, I.stopCoord s
@@ -1115,6 +1149,7 @@ lemma zoneCentroid_const (I : DeliveryInstance) {z : Fin I.numZones}
   rw [← Nat.cast_smul_eq_nsmul ℝ, ← mul_smul, inv_mul_cancel₀ hcard, one_smul]
 
 /-- Predicate expressing that every zone in `I` contains at least one customer stop. -/
+@[expose]
 def IsNonemptyZones (I : DeliveryInstance) : Prop :=
   ∀ z : Fin I.numZones, (I.zoneStopSet z).Nonempty
 
@@ -1127,7 +1162,7 @@ lemma isNonemptyZones_def (I : DeliveryInstance) :
 @[simp, grind =]
 lemma isNonemptyZones_iff (I : DeliveryInstance) :
     I.IsNonemptyZones ↔ ∀ z : Fin I.numZones, (I.zoneStopSet z).Nonempty :=
-  Iff.rfl
+  Iff.of_eq (isNonemptyZones_def I)
 
 /-- Every zone in a `DeliveryInstance` satisfying `IsNonemptyZones` has strictly positive stop
 count. -/
@@ -1140,6 +1175,7 @@ end DeliveryInstance
 /-! #### Non-Degenerate 3-Zone, 6-Stop Witness -/
 
 /-- Zone IDs for the 3-zone witness `sampleDeliveryInstance`. -/
+@[expose]
 def sampleZoneId (z : Fin 3) : ZoneId :=
   match z.1 with
   | 0 => zoneA2Dot2A
@@ -1147,6 +1183,7 @@ def sampleZoneId (z : Fin 3) : ZoneId :=
   | _ => zoneA1Dot1A
 
 /-- Customer-stop-to-zone map for the 6-stop witness `sampleDeliveryInstance`. -/
+@[expose]
 def sampleStopZone (s : Fin 6) : Fin 3 :=
   match s.1 with
   | 0 => 0
@@ -1156,6 +1193,7 @@ def sampleStopZone (s : Fin 6) : Fin 3 :=
   | _ => 2
 
 /-- Planar coordinates for the depot and 6 customer stops of `sampleDeliveryInstance`. -/
+@[expose]
 noncomputable def sampleStopCoord (i : Fin 7) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun k : Fin 2 ↦
     match i.1, k.1 with
@@ -1177,6 +1215,7 @@ noncomputable def sampleStopCoord (i : Fin 7) : EuclideanSpace ℝ (Fin 2) :=
 /-- Non-degenerate 3-zone, 6-customer-stop `DeliveryInstance` witness using the zone IDs
 `"A-2.2A"`, `"A-2.1A"`, and `"A-1.1A"`, two distinct stops per zone, positive travel times,
 non-collinear planar stop coordinates, positive service times, and positive package dimensions. -/
+@[expose]
 noncomputable def sampleDeliveryInstance : DeliveryInstance where
   numZones := 3
   numStops := 6
@@ -1186,7 +1225,7 @@ noncomputable def sampleDeliveryInstance : DeliveryInstance where
     (Int.natAbs ((i : ℤ) - (j : ℤ)) : ℝ)
   stopCoord := sampleStopCoord
   plannedServiceTime := fun s ↦ (s.1 : ℝ) * 15 + 30
-  packageDims := fun s ↦ (10 + (s.1 : ℝ), 8, 6)
+  packageDims := fun s ↦ [(10 + (s.1 : ℝ), 8, 6)]
 
 /-- Every zone in `sampleDeliveryInstance` is nonempty. -/
 theorem isNonemptyZones_sampleDeliveryInstance : sampleDeliveryInstance.IsNonemptyZones := by
@@ -1236,6 +1275,11 @@ theorem sampleDeliveryInstance_centroids (z : Fin sampleDeliveryInstance.numZone
   rw [DeliveryInstance.zoneCentroid_def, DeliveryInstance.card_zoneStopSet,
     DeliveryInstance.sum_zoneStopSet]
   exact sampleStopCentroid_eq ⟨z.1, z.2⟩
+
+/-- Explicit package-dimension list of `sampleDeliveryInstance` at customer stop `s`. -/
+lemma sampleDeliveryInstance_packageDims_eq (s : Fin sampleDeliveryInstance.numStops) :
+    sampleDeliveryInstance.packageDims s = [(10 + (s.1 : ℝ), 8, 6)] :=
+  rfl
 
 end DeliveryInstanceAPI
 

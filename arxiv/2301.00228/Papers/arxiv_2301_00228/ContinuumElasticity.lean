@@ -50,12 +50,14 @@ theorem planarPartial_ofReal (j : Fin 2) (f : EuclideanSpace ℝ (Fin 2) → ℝ
     (x : EuclideanSpace ℝ (Fin 2)) :
     planarPartial j (fun y ↦ (f y : ℂ)) x = (realPartial j f x : ℂ) := by
   rw [planarPartial_def, realPartial_def]
-  by_cases hf : DifferentiableAt ℝ f x
-  · have h := (Complex.ofRealCLM.hasFDerivAt.comp x hf.hasFDerivAt).fderiv
+  match Classical.em (DifferentiableAt ℝ f x) with
+  | Or.inl hf =>
+    have h := (Complex.ofRealCLM.hasFDerivAt.comp x hf.hasFDerivAt).fderiv
     change fderiv ℝ ((Complex.ofRealCLM : ℝ → ℂ) ∘ f) x (planarBasis j) = _; rw [h]; rfl
-  · have hnd : ¬ DifferentiableAt ℝ (fun y ↦ (f y : ℂ)) x := fun hc ↦
-      hf (Complex.reCLM.differentiableAt.comp x hc)
-    rw [fderiv_zero_of_not_differentiableAt hf, fderiv_zero_of_not_differentiableAt hnd]; simp
+  | Or.inr hnf =>
+    have hnd : ¬ DifferentiableAt ℝ (fun y ↦ (f y : ℂ)) x := fun hc ↦
+      hnf (Complex.reCLM.differentiableAt.comp x hc)
+    rw [fderiv_zero_of_not_differentiableAt hnf, fderiv_zero_of_not_differentiableAt hnd]; simp
 /-- Bridge connecting `realPartial` to `NumericalAnalysis.LatticeBoltzmann.coordPartial`. -/
 theorem realPartial_eq_coordPartial (j : Fin 2) (f : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : realPartial j f x = coordPartial f j x := by

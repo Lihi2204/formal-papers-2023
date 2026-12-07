@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vishnu Murali, Ashutosh Trivedi, Majid
    Zamani, "Co-Buchi Barrier Certificates for Discrete-time Dynamical Systems",
-   arXiv:2311.07695, https://arxiv.org/abs/2311.07695. Original paper copyright (c) 2023 the
+   arXiv:2311.07695v1, https://arxiv.org/abs/2311.07695. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 # Synchronous Product Construction and Verification against $k$-UCAs, UCAs, and NBAs
 
 This module formalizes Section 4 of Murali, Trivedi, and Zamani,
-*Co-Büchi Barrier Certificates for Discrete-time Dynamical Systems* (`arXiv:2311.07695`,
+*Co-Büchi Barrier Certificates for Discrete-time Dynamical Systems* (`arXiv:2311.07695v1`,
 `main.tex:348-423`).
 
 ## Main definitions
@@ -63,10 +63,11 @@ def productSystem (S : DiscreteSystem X) (L : X → Symbol) (A : NA.Buchi Q Symb
   init_subset := by
     rintro ⟨x, q⟩ ⟨hx, _⟩
     exact ⟨S.init_subset hx, trivial⟩
-  rel p₁ p₂ := p₂.1 = S.step p₁.1 ∧ A.Tr p₁.2 (L p₁.1) p₂.2
+  rel := { p : (X × Q) × (X × Q) | p.2.1 = S.step p.1.1 ∧ A.Tr p.1.2 (L p.1.1) p.2.2 }
   rel_mapsTo := by
-    rintro ⟨x, q⟩ ⟨x', q'⟩ ⟨hx, _⟩ ⟨rfl, _⟩
-    exact ⟨S.step_mapsTo hx, trivial⟩
+    rintro ⟨x, q⟩ ⟨x', q'⟩ ⟨hx, _⟩ ⟨hx', _⟩
+    dsimp only at hx'
+    exact ⟨hx' ▸ S.step_mapsTo hx, trivial⟩
 
 /-- The product accepting set `\hX_{Acc} = \Xx × Q_{Acc}` (`main.tex:367`). -/
 def productAcceptSet (S : DiscreteSystem X) (A : NA.Buchi Q Symbol) : Set (X × Q) :=
@@ -178,12 +179,16 @@ theorem IsProductCoBuchiBarrier.toNondetCoBuchiBarrier {S : DiscreteSystem X} {L
     rintro ⟨x, q⟩ ⟨hx, hqAcc⟩
     exact hB.exceed_pos x hx q hqAcc
   step_not_mem := by
-    rintro ⟨x, q⟩ ⟨hx, _⟩ ⟨x', q'⟩ ⟨rfl, htr⟩ ℓ hℓ hnot
+    rintro ⟨x, q⟩ ⟨hx, _⟩ ⟨x', q'⟩ ⟨hx', htr⟩ ℓ hℓ hnot
+    dsimp only at hx'
+    subst hx'
     have hqNot : q' ∉ A.accept := fun hqAcc ↦ hnot ⟨S.step_mapsTo hx, hqAcc⟩
     have hle := hB.step_not_acc x hx ℓ hℓ q q' htr hqNot
     linarith
   step_mem := by
-    rintro ⟨x, q⟩ ⟨hx, _⟩ ⟨x', q'⟩ ⟨rfl, htr⟩ ℓ hℓ ⟨_, hqAcc⟩
+    rintro ⟨x, q⟩ ⟨hx, _⟩ ⟨x', q'⟩ ⟨hx', htr⟩ ℓ hℓ ⟨_, hqAcc⟩
+    dsimp only at hx'
+    subst hx'
     have hle := hB.step_acc x hx ℓ hℓ q q' htr hqAcc
     linarith
 

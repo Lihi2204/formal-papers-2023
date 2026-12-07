@@ -3,8 +3,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Antal Joós,
-"Covering the Crosspolytope with Crosspolytopes", arXiv:2305.00569 (v1),
-https://arxiv.org/abs/2305.00569v1. Original paper copyright (c) 2023 Antal Joós,
+"Covering the Crosspolytope with Crosspolytopes", arXiv:2305.00569 (v2),
+https://arxiv.org/abs/2305.00569v2. Original paper copyright (c) 2023 Antal Joós,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -22,7 +22,7 @@ public import PaperLib.Geometry.Convex.HomotheticCovering.CrossPolytopeFacets
 Formalization of the small-cardinality covering functional theorems, facet-projection inclusion,
 interior covering number, and Hadwiger's covering conjecture for the $d$-dimensional unit
 crosspolytope $K^d = \{x \in \mathbb{R}^d : \|x\|_1 \le 1\}$ from Antal Joós,
-"Covering the Crosspolytope with Crosspolytopes" (`arXiv:2305.00569v1`).
+"Covering the Crosspolytope with Crosspolytopes" (`arXiv:2305.00569v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ crosspolytope $K^d = \{x \in \mathbb{R}^d : \|x\|_1 \le 1\}$ from Antal Joós,
   `Papers.arxiv_2305_00569.verticesAndAntipodalCenters_subset_biUnion_self`,
   `Papers.arxiv_2305_00569.verticesAndAntipodalCenters_covered_at_quarter`.
 
-## Source correspondence (`arXiv:2305.00569v1`)
+## Source correspondence (`arXiv:2305.00569v2`)
 
 - Remarks 1 and 2 (`main.tex`, lines 198–204):
   `Papers.arxiv_2305_00569.half_minkowskiChordDist_unitCrossPolytope_le_of_segment_subset`,

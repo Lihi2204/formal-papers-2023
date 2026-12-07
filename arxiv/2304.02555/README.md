@@ -1,5 +1,7 @@
 # Top-Down Lower Bounds for Depth-Four Circuits
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`) formalization of *Top-Down Lower Bounds for Depth-Four Circuits* by Mika Göös, Artur Riazanov, Anastasia Sofronova, and Dmitry Sokolov (`arXiv:2304.02555v2`). Every definition, lemma, claim, and theorem in `depth-4.tex` — including a full unconditional proof of Rao's Spread Lemma (`lem:satisfy`) and the main $2^{n^{1/3 - o(1)}}$ depth-4 parity lower bound (`thm:main`) for arbitrary unbounded fan-in DAG circuits — is verified with zero `sorry` under standard Lean axioms.
 
 ## Source & Attribution

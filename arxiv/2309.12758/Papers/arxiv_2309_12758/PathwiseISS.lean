@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 
 Formalization of Section 3.3 / 4.3 (`Theorem 3.4`, `\label{thm:iss}`) of Robert D. McAllister and
 Peyman Mohajerin Esfahani, *Distributionally Robust Model Predictive Control: Closed-loop Guarantees
-and Scalable Algorithms*, `arXiv:2309.12758v1` (`paper.tex:478-484, 784-837`), under standard Lean
+and Scalable Algorithms*, `arXiv:2309.12758v2` (`paper.tex:478-484, 784-837`), under standard Lean
 axioms. Both disjuncts of Assumption 3.2 (`Bornology.IsBounded (feasibleSet ...)` and
 `Xf = Set.univ`) are established directly without external stability axioms.
 
@@ -36,7 +36,7 @@ axioms. Both disjuncts of Assumption 3.2 (`Bornology.IsBounded (feasibleSet ...)
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 - Section 3.3 (`478-484`) and Section 4.3 (`784-837`): `theorem_iss`, `theorem_iss_uniform`.
 
 ## Formalization notes

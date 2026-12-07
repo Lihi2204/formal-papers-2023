@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Oshin, Hassan Almubarak, Evangelos A.
-   Theodorou, "Differentiable Robust Model Predictive Control", arXiv:2308.08426v2,
-   https://arxiv.org/abs/2308.08426v2. Original paper copyright (c) 2023 the author(s), licensed
+   Theodorou, "Differentiable Robust Model Predictive Control", arXiv:2308.08426v3,
+   https://arxiv.org/abs/2308.08426v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Basic
 
 Formalization of tube-based MPC, quadratic ancillary tracking costs, robust tube invariance, and
 discrete barrier states (DBaS) from Section 2 of Oshin, Almubarak, and Theodorou, *Differentiable
-Robust Model Predictive Control* (`arXiv:2308.08426v2`), verified under standard Lean axioms:
+Robust Model Predictive Control* (`arXiv:2308.08426v3`), verified under standard Lean axioms:
 
 1. **Uncertain dynamics and MPC formulations**: additive uncertain dynamics `uncertainStep`,
    rollout `uncertainTrajectory` via `Dynamics.stateRollout`, finite-horizon cost
@@ -108,7 +108,7 @@ In `sections/2_tube_mpc.tex`:
 
 ## Formalization Notes
 
-In `sections/2_tube_mpc.tex` (, `arXiv:2308.08426v2`):
+In `sections/2_tube_mpc.tex` (, `arXiv:2308.08426v3`):
 - The prose states that $\mathbb{X} = \{x \mid h(x) > 0\}$ is forward invariant if and only if
   the barrier state $b_k$ remains bounded for all time when starting in $\mathbb{X}$. Because
   $1/\zeta$ and $-\log\zeta$ diverge as $\zeta \to 0^+$, safe trajectories approaching

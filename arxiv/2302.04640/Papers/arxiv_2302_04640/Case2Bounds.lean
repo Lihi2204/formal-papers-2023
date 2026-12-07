@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "Prefixes of the Fibonacci
-   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023
+   word", arXiv:2302.04640, https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,8 +12,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit,
-"Prefixes of the Fibonacci word", arXiv:2302.04640 (v1),
-https://arxiv.org/abs/2302.04640v1. Original paper copyright (c) 2023 the
+"Prefixes of the Fibonacci word", arXiv:2302.04640 (v2),
+https://arxiv.org/abs/2302.04640v2. Original paper copyright (c) 2023 the
 author(s), licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -39,7 +39,7 @@ properties, bilateral Binet identities on `Int.fib` and `Int.lucas`, crossover-p
 characterizations at `j' = ⌈i / 2⌉`, odd/even subcase identities, and the quantitative lower bound
 `φ^2 - 3 / √n ≤ max (f(i, j)) (g(i, j))` (`case2_bound`) for prefix lengths
 `n = F_i - F_j - 1 ∈ B_1` from Section 3 of Jeffrey Shallit, *Prefixes of the Fibonacci word*
-(`arXiv:2302.04640v1`), all proved under standard Lean axioms.
+(`arXiv:2302.04640v2`), all proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -76,7 +76,7 @@ characterizations at `j' = ⌈i / 2⌉`, odd/even subcase identities, and the qu
 ## Source correspondence
 
 Corresponds to Section 3, Case 2 (`n ∈ B_1`, lines 366–476, Figure 2 ) of
-`arXiv:2302.04640v1` (`mprop6.tex`):
+`arXiv:2302.04640v2` (`mprop6.tex`):
 - Section 3, lines 371–377 — `case2F`, `case2G`, `case2Rho`, `case2F_le_case2G_iff_nonneg`.
 - Section 3, lines 379–413 — `case2F_add_one_sub`, `case2F_le_succ`, `case2F_mono`,
   `case2G_add_one_sub`, `case2G_anti`, `case2Rho_add_one_sub`, `case2Rho_le_succ`.

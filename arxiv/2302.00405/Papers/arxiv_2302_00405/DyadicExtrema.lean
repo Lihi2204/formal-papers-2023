@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Narad Rampersad, Jeffrey Shallit,
-   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v1),
+   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v3),
    https://arxiv.org/abs/2302.00405. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 5 (*More lemmas*) and the interval-extrema theorem of Section 4
 (*Proofs of results*) of Narad Rampersad and Jeffrey Shallit, *Rudin-Shapiro Sums Via Automata
-Theory and Logic* (`arXiv:2302.00405v1`), under standard Lean axioms:
+Theory and Logic* (`arXiv:2302.00405v3`), under standard Lean axioms:
 
 1. **Dyadic block recurrences** (`rssums3.tex:609-647`, Theorem 7, `\label{eq17}`–`\label{eq20}`):
    low-half and high-half shift identities for $s(n + 2^{2k})$, $s(n + 2^{2k + 1})$,

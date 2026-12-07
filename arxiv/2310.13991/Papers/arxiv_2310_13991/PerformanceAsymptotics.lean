@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ethungshan Shitiri, Ho-Shin Cho, "An
    $M$-ary Concentration Shift Keying with Common Detection Thresholds For Multitransmitter
-   Molecular Communication", arXiv:2310.13991 (v1), https://arxiv.org/abs/2310.13991v1, DOI:
+   Molecular Communication", arXiv:2310.13991 (v2), https://arxiv.org/abs/2310.13991v2, DOI:
    https://doi.org/10.1109/JIOT.2024.3359999. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2310_13991.ErrorProbability
 This module formalizes end-to-end Gaussian decoding-error equivalences, strict boundary tail-error
 decrease across threshold indices $\tau_0, \ldots, \tau_{M-2}$, and long-symbol-period
 ($t_{\mathrm{sym}} \to \infty$) steady-state convergence for CSK-CT from Shitiri and Cho
-(`arXiv:2310.13991v1`, Sections IV-B2, V-B, and VI) under standard Lean axioms.
+(`arXiv:2310.13991v2`, Sections IV-B2, V-B, and VI) under standard Lean axioms.
 
 ## Main declarations
 

@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2307_09922.PosetCausality
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
@@ -30,7 +30,7 @@ linear results) of Josh A. Taylor, *Information Structures in AC/DC Grids* (`arX
    and assigns its control input to the upstream subgrid.
 3. **Linear AC/DC model (`LinearACDCParams`, `linStateMatrix`, `linInputMatrix`)**: swing-equation
    AC bus dynamics, capacitive DC bus dynamics, inductive-resistive DC line dynamics
-   (`\ref{linmod}`), full state partitioning across converters, poset-causality under any DAG
+   (eq. (4)), full state partitioning across converters, poset-causality under any DAG
    subgrid orientation (`linearModel_posetCausal`, Lemma 1), and coordinated / leader-follower
    specializations (`oneAC_multipleDC_coordinated`, `oneDC_multipleAC_coordinated`,
    `oneAC_oneDC_leaderFollower`, Corollaries 1 and 2).
@@ -59,10 +59,10 @@ linear results) of Josh A. Taylor, *Information Structures in AC/DC Grids* (`arX
   `ACDCGridNetwork.subgridGraph`, `ACDCGridNetwork.subgridGraph_isBipartite`,
   `ACDCGridNetwork.IsConsistentOrientation`, `exists_consistentOrientation`,
   `ACDCGridNetwork.subgrid_le_imp_network_reachable`.
-- `ACDCPSCC.tex` Section 3.2 (`\label{sec:part}`, Definitions 1 and 2):
+- `ACDCPSCC.tex` Section 3.2 (Definitions 1 and 2):
   `IsOneWayPartitionACToDC`, `IsOneWayPartitionDCToAC`, `IsOneWayPartition`, `IsFullPartition`,
   `ACDCGridNetwork.converterTailSubgrid`.
-- `ACDCPSCC.tex` Section 4 (`\label{sec:lin}`, eq. `\ref{linmod}`): `LinearACDCParams`,
+- `ACDCPSCC.tex` Section 4 (eq. (4)): `LinearACDCParams`,
   `LinStateIdx`, `linStateMatrix`, `linInputMatrix`, `linExternalInput`,
   `linearModel_fullPartition`.
 - `ACDCPSCC.tex` Section 6:
@@ -74,7 +74,7 @@ linear results) of Josh A. Taylor, *Information Structures in AC/DC Grids* (`arX
 None.
 -/
 
-@[expose] public section
+public section
 
 open Function Matrix Relation SimpleGraph
 
@@ -120,26 +120,26 @@ abbrev Subgrid : Type _ :=
   N.acGraph.ConnectedComponent ⊕ N.dcGraph.ConnectedComponent
 
 /-- The AC subgrid $\mathcal{M}^{\mathrm{A}}(i)$ containing AC bus `i : VA`. -/
-def acSubgrid (i : VA) : N.Subgrid :=
+@[expose] def acSubgrid (i : VA) : N.Subgrid :=
   Sum.inl (N.acGraph.connectedComponentMk i)
 
 /-- The DC subgrid $\mathcal{M}^{\mathrm{D}}(j)$ containing DC bus `j : VD`. -/
-def dcSubgrid (j : VD) : N.Subgrid :=
+@[expose] def dcSubgrid (j : VD) : N.Subgrid :=
   Sum.inr (N.dcGraph.connectedComponentMk j)
 
 /-- The subgrid $\mathcal{M}(u)$ containing a bus `u : VA ⊕ VD`. -/
-def busSubgrid : VA ⊕ VD → N.Subgrid
+@[expose] def busSubgrid : VA ⊕ VD → N.Subgrid
   | Sum.inl i => N.acSubgrid i
   | Sum.inr j => N.dcSubgrid j
 
 /-- The tail (upstream) subgrid of converter `c`, to which its control variable is assigned. -/
-def converterTailSubgrid (c : ιC) : N.Subgrid :=
+@[expose] def converterTailSubgrid (c : ιC) : N.Subgrid :=
   match N.dir c with
   | .acToDc => N.acSubgrid (N.acBus c)
   | .dcToAc => N.dcSubgrid (N.dcBus c)
 
 /-- The head (downstream) subgrid of converter `c`. -/
-def converterHeadSubgrid (c : ιC) : N.Subgrid :=
+@[expose] def converterHeadSubgrid (c : ιC) : N.Subgrid :=
   match N.dir c with
   | .acToDc => N.dcSubgrid (N.dcBus c)
   | .dcToAc => N.acSubgrid (N.acBus c)
@@ -157,7 +157,7 @@ theorem dcSubgrid_eq_of_adj {j₁ j₂ : VD} (h : N.dcGraph.Adj j₁ j₂) :
 /-- The simple undirected subgrid coupling graph on `N.Subgrid`, where an AC subgrid `k` and a DC
 subgrid `l` are adjacent iff at least one converter in `ιC` connects a bus in `k` to a bus in `l`.
 -/
-def subgridGraph : SimpleGraph N.Subgrid where
+@[expose] def subgridGraph : SimpleGraph N.Subgrid where
   Adj u v := ∃ c : ιC,
     (N.acSubgrid (N.acBus c) = u ∧ N.dcSubgrid (N.dcBus c) = v) ∨
       (N.dcSubgrid (N.dcBus c) = u ∧ N.acSubgrid (N.acBus c) = v)
@@ -215,7 +215,7 @@ theorem subgridGraph_adj_converter (c : ιC) :
 
 /-- A converter orientation `N.dir` is *consistent* with an acyclic orientation `ρ` of
 `N.subgridGraph` if every converter `c` is directed along `ρ.toDigraph`. -/
-def IsConsistentOrientation (ρ : N.subgridGraph.AcyclicOrientation) : Prop :=
+@[expose] def IsConsistentOrientation (ρ : N.subgridGraph.AcyclicOrientation) : Prop :=
   ∀ c : ιC, ρ.toDigraph.Adj (N.converterTailSubgrid c) (N.converterHeadSubgrid c)
 
 variable {N} in
@@ -228,7 +228,7 @@ theorem IsConsistentOrientation.converter_lt {ρ : N.subgridGraph.AcyclicOrienta
 
 /-- Single-step directed traversal in the full AC/DC network: an undirected AC line step, an
 undirected DC line step, or a directed converter step. -/
-def NetworkStep (u v : VA ⊕ VD) : Prop :=
+@[expose] def NetworkStep (u v : VA ⊕ VD) : Prop :=
   (∃ i₁ i₂, u = Sum.inl i₁ ∧ v = Sum.inl i₂ ∧ N.acGraph.Adj i₁ i₂) ∨
   (∃ j₁ j₂, u = Sum.inr j₁ ∧ v = Sum.inr j₂ ∧ N.dcGraph.Adj j₁ j₂) ∨
   (∃ c : ιC,
@@ -373,14 +373,14 @@ section StatePartitions
 
 /-- One-way partition from AC bus `i` to DC bus `j` (`ij ∈ C`, Definition 1): the evolution
 `fA x y u i` of AC state `x i` does not depend on DC state `y j`. -/
-def IsOneWayPartitionACToDC {VA VD SA SD U : Type*}
+@[expose] def IsOneWayPartitionACToDC {VA VD SA SD U : Type*}
     (fA : (VA → SA) → (VD → SD) → U → (VA → SA)) (i : VA) (j : VD) : Prop :=
   ∀ (x : VA → SA) (y y' : VD → SD) (u : U),
     (∀ k ≠ j, y k = y' k) → fA x y u i = fA x y' u i
 
 /-- One-way partition from DC bus `j` to AC bus `i` (`ji ∈ C`, Definition 1): the evolution
 `fD x y u j` of DC state `y j` does not depend on AC state `x i`. -/
-def IsOneWayPartitionDCToAC {VA VD SA SD U : Type*}
+@[expose] def IsOneWayPartitionDCToAC {VA VD SA SD U : Type*}
     (fD : (VA → SA) → (VD → SD) → U → (VD → SD)) (i : VA) (j : VD) : Prop :=
   ∀ (x x' : VA → SA) (y : VD → SD) (u : U),
     (∀ k ≠ i, x k = x' k) → fD x y u j = fD x' y u j
@@ -388,14 +388,14 @@ def IsOneWayPartitionDCToAC {VA VD SA SD U : Type*}
 /-- Definition 1 (One-way partition): either the evolution of AC state `x i` does not depend on
 DC state `y j` ($ij \in \mathcal{C}$), or the evolution of DC state `y j` does not depend on AC
 state `x i` ($ji \in \mathcal{C}$). -/
-def IsOneWayPartition {VA VD SA SD U : Type*}
+@[expose] def IsOneWayPartition {VA VD SA SD U : Type*}
     (fA : (VA → SA) → (VD → SD) → U → (VA → SA))
     (fD : (VA → SA) → (VD → SD) → U → (VD → SD)) (i : VA) (j : VD) : Prop :=
   IsOneWayPartitionACToDC fA i j ∨ IsOneWayPartitionDCToAC fD i j
 
 /-- Definition 2 (Full partition): the evolution of AC state `x i` does not depend on DC state
 `y j`, AND the evolution of DC state `y j` does not depend on AC state `x i`. -/
-def IsFullPartition {VA VD SA SD U : Type*}
+@[expose] def IsFullPartition {VA VD SA SD U : Type*}
     (fA : (VA → SA) → (VD → SD) → U → (VA → SA))
     (fD : (VA → SA) → (VD → SD) → U → (VD → SD)) (i : VA) (j : VD) : Prop :=
   IsOneWayPartitionACToDC fA i j ∧ IsOneWayPartitionDCToAC fD i j
@@ -413,7 +413,7 @@ end StatePartitions
 
 section LinearModel
 
-/-- Physical parameters of the linear AC/DC power system model (`\ref{linmod}`, Section 4). -/
+/-- Physical parameters of the linear AC/DC power system model (eq. (4), Section 4). -/
 structure LinearACDCParams (VA VD ιED ιC : Type*) where
   /-- AC bus rotor inertia $J_i$. -/
   J : VA → ℝ
@@ -437,7 +437,7 @@ structure LinearACDCParams (VA VD ιED ιC : Type*) where
 /-- Compatibility of `LinearACDCParams` with `ACDCGridNetwork N`: AC susceptances vanish off
 `N.acGraph`, DC lines belong to `N.dcGraph`, and inertias, capacitances, and inductances are
 nonzero. -/
-def LinearACDCParams.IsCompatible {VA VD ιED ιC : Type*}
+@[expose] def LinearACDCParams.IsCompatible {VA VD ιED ιC : Type*}
     (P : LinearACDCParams VA VD ιED ιC) (N : ACDCGridNetwork VA VD ιC) : Prop :=
   (∀ i j, ¬ N.acGraph.Adj i j → P.B i j = 0) ∧
   (∀ e : ιED, N.dcGraph.Adj (P.dcSrc e) (P.dcDst e)) ∧
@@ -445,7 +445,7 @@ def LinearACDCParams.IsCompatible {VA VD ιED ιC : Type*}
   (∀ k : VD, P.C k ≠ 0) ∧
   (∀ e : ιED, P.L e ≠ 0)
 
-/-- State index type for the linear AC/DC model (`\ref{linmod}`):
+/-- State index type for the linear AC/DC model (eq. (4)):
 - `.inl (.inl i)`: AC voltage angle $\theta_i$
 - `.inl (.inr i)`: AC frequency $\omega_i$
 - `.inr (.inl k)`: DC bus voltage $v_k$
@@ -454,7 +454,7 @@ abbrev LinStateIdx (VA VD ιED : Type*) : Type _ :=
   (VA ⊕ VA) ⊕ (VD ⊕ ιED)
 
 /-- Subgrid assignment of each state variable in `LinStateIdx VA VD ιED`. -/
-def linStateSubgrid {VA VD ιED ιC : Type*}
+@[expose] def linStateSubgrid {VA VD ιED ιC : Type*}
     (N : ACDCGridNetwork VA VD ιC) (P : LinearACDCParams VA VD ιED ιC) :
     LinStateIdx VA VD ιED → N.Subgrid
   | .inl (.inl i) => N.acSubgrid i
@@ -462,8 +462,8 @@ def linStateSubgrid {VA VD ιED ιC : Type*}
   | .inr (.inl k) => N.dcSubgrid k
   | .inr (.inr e) => N.dcSubgrid (P.dcSrc e)
 
-/-- The state matrix $A_{\mathrm{lin}}$ of the linear AC/DC system (`\ref{linmod}`). -/
-noncomputable def linStateMatrix {VA VD ιED ιC : Type*}
+/-- The state matrix $A_{\mathrm{lin}}$ of the linear AC/DC system (eq. (4)). -/
+@[expose] noncomputable def linStateMatrix {VA VD ιED ιC : Type*}
     [Fintype VA] [DecidableEq VA] [DecidableEq VD] [DecidableEq ιED]
     (N : ACDCGridNetwork VA VD ιC) [DecidableRel N.acGraph.Adj]
     (P : LinearACDCParams VA VD ιED ιC) :
@@ -513,9 +513,9 @@ variable {VA VD ιED ιC : Type*} [Fintype VA] [DecidableEq VA] [DecidableEq VD]
 end LinStateMatrixSimp
 
 /-- The converter control input matrix $B_{\mathrm{lin}}$ of the linear AC/DC system
-(`\ref{linmod}`), mapping converter current injections $\zeta_c$ (`c : ιC`) to AC frequency and
+(eq. (4)), mapping converter current injections $\zeta_c$ (`c : ιC`) to AC frequency and
 DC bus voltage derivatives. -/
-noncomputable def linInputMatrix {VA VD ιED ιC : Type*}
+@[expose] noncomputable def linInputMatrix {VA VD ιED ιC : Type*}
     [DecidableEq VA] [DecidableEq VD]
     (N : ACDCGridNetwork VA VD ιC) (P : LinearACDCParams VA VD ιED ιC) :
     Matrix (LinStateIdx VA VD ιED) ιC ℝ
@@ -533,14 +533,14 @@ noncomputable def linInputMatrix {VA VD ιED ιC : Type*}
       else 0
   | _, _ => 0
 
-/-- External generation/load disturbance vector in (`\ref{linmod}`). -/
-noncomputable def linExternalInput {VA VD ιED ιC : Type*}
+/-- External generation/load disturbance vector in (eq. (4)). -/
+@[expose] noncomputable def linExternalInput {VA VD ιED ιC : Type*}
     (P : LinearACDCParams VA VD ιED ιC) (P_gen : VA → ℝ) :
     LinStateIdx VA VD ιED → ℝ
   | .inl (.inr i) => P_gen i / P.J i
   | _ => 0
 
-/-- Full state partition of (`\ref{linmod}`): the AC state derivatives $(\dot{\theta}_i,
+/-- Full state partition of (eq. (4)): the AC state derivatives $(\dot{\theta}_i,
 \dot{\omega}_i)$ have zero dependence on DC states $(v, i^{\mathrm{D}})$, and the DC state
 derivatives $(\dot{v}_k, \dot{i}_e)$ have zero dependence on AC states $(\theta, \omega)$. -/
 theorem linearModel_fullPartition {VA VD ιED ιC : Type*}
@@ -663,7 +663,7 @@ theorem linearModel_inBlockIncidence {VA VD ιED ιC : Type*}
       · rfl
     · rfl
 
-/-- Lemma 1: System (`\ref{linmod}`) is poset-causal whenever $(\mathcal{P},
+/-- Lemma 1: System (eq. (4)) is poset-causal whenever $(\mathcal{P},
 \mathcal{G})$ is a DAG (i.e. `N.IsConsistentOrientation ρ` holds for an acyclic orientation `ρ`
 of the subgrid graph), so $P_{22}(s) \in I_{P_{22}}(\Phi)$. -/
 theorem linearModel_posetCausal {VA VD ιED ιC : Type*}
@@ -779,7 +779,7 @@ theorem oneAC_multipleDC_coordinated {VA VD ιC : Type*}
           exact False.elim (ρ.not_adj_symm hdir_arc hadj)
         · simp [ACDCGridNetwork.acSubgrid] at h2
 
-/-- Corollary 1b (`\label{coordlin}`, MTDC grid): An AC/DC grid with one connected DC subgrid and
+/-- Corollary 1b (Corollary 1, MTDC grid): An AC/DC grid with one connected DC subgrid and
 multiple AC subgrids (each connected to the DC subgrid) has a coordinated poset when converters
 point out of the DC subgrid, and a dual-coordinated poset when converters point into the DC
 subgrid. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manabendra Sharma, Gustavo S. Vicente,
    Leila L. Graef, Rudnei O. Ramos, Anzhong Wang, "Quantum geometric formulation of Brans-Dicke
-   theory for Bianchi I spacetime", arXiv:2309.01080 (v1), https://arxiv.org/abs/2309.01080v1,
+   theory for Bianchi I spacetime", arXiv:2309.01080 (v3), https://arxiv.org/abs/2309.01080v3,
    DOI: https://doi.org/10.1103/PhysRevD.111.043501. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 # Classical Bianchi I Brans-Dicke Dynamics
 
 This module formalizes Section 3.2 of Sharma, Vicente, Graef, Ramos, and Wang,
-`arXiv:2309.01080v1`:
+`arXiv:2309.01080v3`:
 
 * The gauge-fixed Hamiltonian `classicalHamiltonian` obtained from `bianchiISmearedHamiltonian`
   under `N = √(p₁ p₂ p₃)`.
@@ -75,7 +75,7 @@ This module formalizes Section 3.2 of Sharma, Vicente, Graef, Ramos, and Wang,
 
 ## Source correspondence
 
-* `BDT_v4.tex` (`arXiv:2309.01080v1`, Sec. 3.2):
+* `BDT_v4.tex` (`arXiv:2309.01080v3`, Sec. 3.2):
   - `Eq. 3.11` with `N = \sqrt{p_1 p_2 p_3}`: `classicalHamiltonian`,
     `classicalHamiltonian_eq_smeared`, `classicalHamiltonian_eq_integral`.
   - `Eqs. 3.14–3.17`: `poissonBracket_*_eq_fderiv`,

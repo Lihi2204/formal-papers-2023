@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Praveen Dennis Xavier, "Towards a dual
-   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v1),
-   https://arxiv.org/abs/2309.09391v1. Original paper copyright (c) 2023 the author(s), licensed
+   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v2),
+   https://arxiv.org/abs/2309.09391v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import TauCeti.Analysis.ODE.Gronwall
 
 Formalizes the constructive integration of the radial vielbein ODE `\eqref{egc}`,
 `d/dt e^a_μ(tx) = (1/2) e^ν_a(tx) d/dt g_{νμ}(tx)`, with `e^a_μ(0) = δ^a_μ`, from Section 7 of
-`arXiv:2309.09391v1`.
+`arXiv:2309.09391v2`.
 
 Along each ray `t ↦ t • x`, a smooth positive-definite metric `g(t • x)` factors via its positive
 matrix square root `S(x, t) = √(g(t • x))` and an orthogonal Dyson-series rotation
@@ -57,7 +57,7 @@ solves `\eqref{egc}`, recovers `E(x, t)ᵀ E(x, t) = g(t • x)`, satisfies radi
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2309.09391v1`), Section 7 (`\label{cl3}`,
+* `main.tex` (`arXiv:2309.09391v2`), Section 7 (`\label{cl3}`,
   lines 546–560, eqs. `\eqref{me}` and `\eqref{egc}`).
 
 ## Formalization Notes

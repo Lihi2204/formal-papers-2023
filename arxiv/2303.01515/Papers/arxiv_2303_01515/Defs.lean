@@ -235,46 +235,83 @@ theorem smoothReluVec_apply {ι : Type*} (δ : ℝ)
     smoothReluVec δ x i = smoothRelu δ (x i) := by
   rfl
 
-/-- Iterated hidden layers `x ↦ φ(Wₖ(⋯ φ(W₁ x) ⋯))` of a bias-free CNN on
-`EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def cnnHiddenLayers {d : ℕ} (δ : ℝ)
-    (layers : List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
-  layers.foldl (fun y W ↦ smoothReluVec δ (W y)) x
+/-- Chain of bias-free linear hidden layers with arbitrary per-layer Euclidean widths
+`d_in → ⋯ → d_out` (`eq:g_chp4` of Chapter 4; `eq:h`, `eq:g_chp5` of Chapter 5). -/
+inductive CnnHidden : ℕ → ℕ → Type
+  | nil {d : ℕ} : CnnHidden d d
+  | cons {d₁ d₂ d₃ : ℕ}
+      (W : EuclideanSpace ℝ (Fin d₁) →L[ℝ] EuclideanSpace ℝ (Fin d₂))
+      (tail : CnnHidden d₂ d₃) : CnnHidden d₁ d₃
 
-theorem cnnHiddenLayers_def {d : ℕ} (δ : ℝ)
-    (layers : List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (x : EuclideanSpace ℝ (Fin d)) :
-    cnnHiddenLayers δ layers x = layers.foldl (fun y W ↦ smoothReluVec δ (W y)) x := by
+/-- Convert a uniform-width list of hidden linear layers into a `CnnHidden d d` chain. -/
+def CnnHidden.ofList {d : ℕ} :
+    List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) → CnnHidden d d
+  | [] => .nil
+  | W :: layers => .cons W (CnnHidden.ofList layers)
+
+/-- Definitional equation for `CnnHidden.ofList`. -/
+theorem CnnHidden.ofList_def {d : ℕ}
+    (layers : List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))) :
+    CnnHidden.ofList layers =
+      match layers with
+      | [] => .nil
+      | W :: tail => .cons W (CnnHidden.ofList tail) := by
+  cases layers <;> rfl
+
+@[simp]
+theorem CnnHidden.ofList_nil {d : ℕ} :
+    CnnHidden.ofList (d := d) [] = .nil := by
   rfl
+
+@[simp]
+theorem CnnHidden.ofList_cons {d : ℕ}
+    (W : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+    (layers : List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))) :
+    CnnHidden.ofList (W :: layers) = .cons W (CnnHidden.ofList layers) := by
+  rfl
+
+/-- Iterated hidden layers `x ↦ φ(Wₖ(⋯ φ(W₁ x) ⋯))` of a bias-free CNN with arbitrary
+per-layer widths `d₁ → ⋯ → d₂`. -/
+noncomputable def cnnHiddenLayers {d₁ d₂ : ℕ} (δ : ℝ) :
+    CnnHidden d₁ d₂ → EuclideanSpace ℝ (Fin d₁) → EuclideanSpace ℝ (Fin d₂)
+  | .nil, x => x
+  | .cons W layers, x => cnnHiddenLayers δ layers (smoothReluVec δ (W x))
+
+/-- Definitional equation for `cnnHiddenLayers`. -/
+theorem cnnHiddenLayers_def {d₁ d₂ : ℕ} (δ : ℝ)
+    (layers : CnnHidden d₁ d₂) (x : EuclideanSpace ℝ (Fin d₁)) :
+    cnnHiddenLayers δ layers x =
+      match layers with
+      | .nil => x
+      | .cons W tail => cnnHiddenLayers δ tail (smoothReluVec δ (W x)) := by
+  cases layers <;> rfl
 
 @[simp]
 theorem cnnHiddenLayers_nil {d : ℕ} (δ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    cnnHiddenLayers δ [] x = x := by
+    cnnHiddenLayers δ .nil x = x := by
   rfl
 
 @[simp]
-theorem cnnHiddenLayers_cons {d : ℕ} (δ : ℝ)
-    (W : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (layers : List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (x : EuclideanSpace ℝ (Fin d)) :
-    cnnHiddenLayers δ (W :: layers) x = cnnHiddenLayers δ layers (smoothReluVec δ (W x)) := by
+theorem cnnHiddenLayers_cons {d₁ d₂ d₃ : ℕ} (δ : ℝ)
+    (W : EuclideanSpace ℝ (Fin d₁) →L[ℝ] EuclideanSpace ℝ (Fin d₂))
+    (layers : CnnHidden d₂ d₃) (x : EuclideanSpace ℝ (Fin d₁)) :
+    cnnHiddenLayers δ (.cons W layers) x = cnnHiddenLayers δ layers (smoothReluVec δ (W x)) := by
   rfl
 
-/-- Vanilla bias-free multi-layer CNN `W_out ∘ φ ∘ W_{l-1} ∘ ⋯ ∘ φ ∘ W_in`
-(`eq:g_chp4` in Chapter 4; `eq:h`, `eq:g_chp5` in Chapter 5). -/
+/-- Vanilla bias-free multi-layer CNN `W_out ∘ φ ∘ W_{l-1} ∘ ⋯ ∘ φ ∘ W_in` with arbitrary
+per-layer hidden widths (`eq:g_chp4` in Chapter 4; `eq:h`, `eq:g_chp5` in Chapter 5). -/
 noncomputable def vanillaCnn {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {d : ℕ} (δ : ℝ)
-    (W_in : E →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (hidden : List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (W_out : EuclideanSpace ℝ (Fin d) →L[ℝ] F) (x : E) : F :=
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {d_in d_out : ℕ} (δ : ℝ)
+    (W_in : E →L[ℝ] EuclideanSpace ℝ (Fin d_in))
+    (hidden : CnnHidden d_in d_out)
+    (W_out : EuclideanSpace ℝ (Fin d_out) →L[ℝ] F) (x : E) : F :=
   W_out (cnnHiddenLayers δ hidden (smoothReluVec δ (W_in x)))
 
 theorem vanillaCnn_def {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {d : ℕ} (δ : ℝ)
-    (W_in : E →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (hidden : List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (W_out : EuclideanSpace ℝ (Fin d) →L[ℝ] F) (x : E) :
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {d_in d_out : ℕ} (δ : ℝ)
+    (W_in : E →L[ℝ] EuclideanSpace ℝ (Fin d_in))
+    (hidden : CnnHidden d_in d_out)
+    (W_out : EuclideanSpace ℝ (Fin d_out) →L[ℝ] F) (x : E) :
     vanillaCnn δ W_in hidden W_out x =
       W_out (cnnHiddenLayers δ hidden (smoothReluVec δ (W_in x))) := by
   rfl

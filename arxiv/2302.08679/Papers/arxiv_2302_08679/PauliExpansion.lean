@@ -20,10 +20,10 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# General Rank-`n` Pauli Expansion and Verbatim Rank-2 Eq. (17) (Section 2.2)
+# General Rank-`n` Pauli Expansion and Verbatim Rank-2 Eq. (21) (Section 2.2)
 
 This module proves the exact `2^(2n)`-term Jordan–Wigner Pauli expansion of arbitrary rank-`n`
-factorized UCC operators and specializes it verbatim to Eq. (17) for rank-2
+factorized UCC operators and specializes it verbatim to Eq. (21) for rank-2
 UCCD factors from Luogen Xu and James K. Freericks,
 *Efficient application of the factorized form of the unitary coupled-cluster ansatz for the
 variational quantum eigensolver algorithm by using linear combination of unitaries*
@@ -38,7 +38,7 @@ variational quantum eigensolver algorithm by using linear combination of unitari
 * `Papers.arxiv_2302_08679.rankNXYString`, `rankNIZString`, `rankNXYSign`, `rankNIZSign`:
   exact Pauli strings and signs of the `2^(2n-1)` `XY` terms and `2^(2n-1)` `IZ` terms.
 * `Papers.arxiv_2302_08679.doubleFourSite`: explicit 4-active-orbital Pauli string constructor
-  matching Eq. (17) (`main.tex:172–176`).
+  matching Eq. (21) (`main.tex:172–176`).
 
 ## Main results
 
@@ -49,7 +49,7 @@ variational quantum eigensolver algorithm by using linear combination of unitari
 * `Papers.arxiv_2302_08679.jwRankN_uccFactor_eq_sum`: exact `2^(2n)`-term Pauli expansion of
   `exp(θ (A - A†))` for arbitrary rank `n ≥ 1`.
 * `Papers.arxiv_2302_08679.jwUCCD_eq_eq17`: verbatim 16-term rank-2 UCCD expansion
-  (`\label{eq:su2jw}`, `main.tex:169–177`).
+  (Eq. (21), `main.tex:169–177`).
 -/
 
 public section
@@ -57,6 +57,9 @@ public section
 namespace Papers.arxiv_2302_08679
 
 open Matrix
+open Cslib.Quantum (pauliY)
+open PaperLib.QuantumInformation
+  (piKronecker piKronecker_apply piKronecker_one piKronecker_mul)
 
 /-- Hamming weight of a Boolean string on `Fin m`. -/
 def boolWeight {m : ℕ} (b : Fin m → Bool) : ℕ :=
@@ -130,7 +133,7 @@ def rankNIZSign {n : ℕ} (zBits : Fin (2 * n) → Bool) : ℂ :=
   (-1 : ℂ) ^ boolWeight (fun r : Fin n ↦ zBits ⟨r.val, by omega⟩)
 
 /-- Explicit 4-active-orbital Pauli string with optional Jordan–Wigner `Z`-strings on
-`{m | l < m < k ∨ j < m < i}`, matching Eq. (17) (`main.tex:172–176`). -/
+`{m | l < m < k ∨ j < m < i}`, matching Eq. (21) (`main.tex:172–176`). -/
 def doubleFourSite {N : ℕ} (l k j i : Fin N) (pl pk pj pi : PauliLetter)
     (withZ : Bool) : Fin N → PauliLetter :=
   fun m ↦
@@ -254,11 +257,11 @@ private theorem pauliRaise_mul_pauliZ_pow (k : ℕ) :
   | succ k ih =>
     rw [pow_succ, ← mul_assoc, ih, pauliRaise_mul_Z]
 
-private theorem jwExcitation_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → Fin N)
+private theorem jwExcitation_eq_piKronecker {N n : ℕ} (active : Fin (2 * n) → Fin N)
     (hact : StrictMono active) :
     (jwCAR N).excitationOp (occOfActive active) (virOfActive active) =
       ((-1 : ℂ) ^ (n * (n - 1) / 2) * ((2 : ℂ) ^ (2 * n))⁻¹) •
-        tensorMat (fun m ↦
+        piKronecker (fun m ↦
           if h : ∃ t : Fin (2 * n), active t = m then
             if h.choose.val < n then
               Cslib.Quantum.pauliX + Complex.I • pauliY
@@ -271,16 +274,16 @@ private theorem jwExcitation_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
   let descList : List (Fin (2 * n)) :=
     List.ofFn (fun i : Fin (2 * n) ↦ (⟨2 * n - 1 - i.val, by omega⟩ : Fin (2 * n)))
   have hprod_eq : (jwCAR N).excitationOp (occOfActive active) (virOfActive active) =
-      (descList.map fun t ↦ tensorMat (siteFactor t)).prod := by
+      (descList.map fun t ↦ piKronecker (siteFactor t)).prod := by
     have hcr : (jwCAR N).createProd (List.ofFn (virOfActive active)) =
         ((List.ofFn (fun r : Fin n ↦ (⟨2 * n - 1 - r.val, by omega⟩ : Fin (2 * n)))).map
-          fun t ↦ tensorMat (siteFactor t)).prod := by
+          fun t ↦ piKronecker (siteFactor t)).prod := by
       rw [(jwCAR N).createProd_eq_list_prod, List.map_ofFn, List.map_ofFn]
       congr 1
       apply List.ext_getElem
       · simp
       · intro i hi _
-        simp only [List.getElem_ofFn, Function.comp_apply, jwCAR_create, jwCreate_eq_tensorMat]
+        simp only [List.getElem_ofFn, Function.comp_apply, jwCAR_create, jwCreate_eq_piKronecker]
         congr 1; funext m
         have hlti : i < n := by simp only [List.length_ofFn] at hi; exact hi
         have hnotlt : ¬(2 * n - 1 - i < n) := by omega
@@ -290,7 +293,7 @@ private theorem jwExcitation_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
         · by_cases hlt' : active ⟨2 * n - 1 - i, by omega⟩ < m <;> simp [hm, hlt']
     have hann : (jwCAR N).annihilateProd (List.ofFn (occOfActive active)) =
         ((List.ofFn (fun r : Fin n ↦ (⟨n - 1 - r.val, by omega⟩ : Fin (2 * n)))).map
-          fun t ↦ tensorMat (siteFactor t)).prod := by
+          fun t ↦ piKronecker (siteFactor t)).prod := by
       rw [(jwCAR N).annihilateProd_eq_list_prod, List.map_reverse, List.map_ofFn, List.map_ofFn]
       congr 1
       apply List.ext_getElem
@@ -298,7 +301,7 @@ private theorem jwExcitation_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
       · intro i hi _
         rw [List.getElem_reverse]
         simp only [List.length_ofFn, List.getElem_ofFn, Function.comp_apply, jwCAR_annihilate,
-          jwAnnihilate_eq_tensorMat]
+          jwAnnihilate_eq_piKronecker]
         congr 1; funext m
         have hlti : i < n := by simp only [List.length_reverse, List.length_ofFn] at hi; exact hi
         have hlt : n - 1 - i < n := by omega
@@ -319,10 +322,10 @@ private theorem jwExcitation_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
           simp only [descList, List.getElem_ofFn, List.length_ofFn, Fin.mk.injEq]
           omega
     rw [(jwCAR N).excitationOp_eq, hcr, hann, hsplit, List.map_append, List.prod_append]
-  have hmap_comp : (descList.map fun t ↦ tensorMat (siteFactor t)) =
-      (descList.map siteFactor).map tensorMat := by
+  have hmap_comp : (descList.map fun t ↦ piKronecker (siteFactor t)) =
+      (descList.map siteFactor).map piKronecker := by
     rw [List.map_map]; rfl
-  rw [hprod_eq, hmap_comp, list_prod_tensorMat]
+  rw [hprod_eq, hmap_comp, list_prod_piKronecker]
   have hsite_eval : ∀ (m : Fin N),
       ((descList.map siteFactor).map fun M ↦ M m).prod =
         if h : ∃ t : Fin (2 * n), active t = m then
@@ -464,7 +467,7 @@ private theorem jwExcitation_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
       rw [hfilt, pauliZ_pow]
       simp [jwZStringMask]
   ext y x
-  simp only [tensorMat_apply, Matrix.smul_apply, smul_eq_mul, hsite_eval]
+  simp only [piKronecker_apply, Matrix.smul_apply, smul_eq_mul, hsite_eval]
   let S : Finset (Fin N) := Finset.univ.image active
   rw [← Finset.prod_mul_prod_compl S, ← Finset.prod_mul_prod_compl S, ← mul_assoc]
   congr 1
@@ -529,8 +532,8 @@ theorem jwRankN_generator_eq_sum {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n
         ∑ yBits ∈ Finset.univ.filter (fun b : Fin (2 * n) → Bool ↦ Odd (boolWeight b)),
           rankNXYSign yBits • pauliStringMat (rankNXYString active yBits) := by
   classical
-  have hE := jwExcitation_eq_tensorMat active hact
-  have hexpand : tensorMat (fun m ↦
+  have hE := jwExcitation_eq_piKronecker active hact
+  have hexpand : piKronecker (fun m ↦
       if h : ∃ t : Fin (2 * n), active t = m then
         if h.choose.val < n then Cslib.Quantum.pauliX + Complex.I • pauliY
         else Cslib.Quantum.pauliX - Complex.I • pauliY
@@ -558,10 +561,10 @@ theorem jwRankN_generator_eq_sum {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n
         · simp [A, B, hlt]
         · simp [A, B, hlt, sub_eq_add_neg]
       · rw [dite_eq_right hex, dite_eq_right hex]
-    rw [hfn, tensorMat_split_active active hact.injective A B bg]
+    rw [hfn, piKronecker_split_active active hact.injective A B bg]
     refine Finset.sum_congr rfl fun yBits _ => ?_
     ext y x
-    simp only [tensorMat_apply, Matrix.smul_apply, smul_eq_mul, pauliStringMat_eq_tensorMat,
+    simp only [piKronecker_apply, Matrix.smul_apply, smul_eq_mul, pauliStringMat_eq_piKronecker,
       rankNXYString]
     let S : Finset (Fin N) := Finset.univ.image active
     rw [← Finset.prod_mul_prod_compl S, ← Finset.prod_mul_prod_compl S, ← mul_assoc]
@@ -582,7 +585,7 @@ theorem jwRankN_generator_eq_sum {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n
         rw [dite_eq_left hex, dite_eq_left hex, hact.injective hex.choose_spec]
         cases hy : yBits t
         · simp [A]
-        · by_cases hlt : t.val < n <;> simp [B, hlt]
+        · by_cases hlt : t.val < n <;> simp [B, hlt, -Cslib.Quantum.pauliY_apply]
       rw [Finset.prod_congr rfl fun t _ => hterm t, Finset.prod_mul_distrib]
       congr 1
       have hprodI : (∏ t : Fin (2 * n),
@@ -669,14 +672,14 @@ theorem jwRankN_generator_eq_sum {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n
   rw [hpow, mul_inv, pow_add]
   ring
 
-private theorem jwNumberProd_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → Fin N)
+private theorem jwNumberProd_eq_piKronecker {N n : ℕ} (active : Fin (2 * n) → Fin N)
     (hact : StrictMono active) (flip : Bool) :
     (if flip then (jwCAR N).holeProd (List.ofFn (virOfActive active)) *
         (jwCAR N).numberProd (List.ofFn (occOfActive active))
      else (jwCAR N).numberProd (List.ofFn (virOfActive active)) *
         (jwCAR N).holeProd (List.ofFn (occOfActive active))) =
       (((2 : ℂ) ^ (2 * n))⁻¹) •
-        tensorMat (fun m ↦
+        piKronecker (fun m ↦
           if h : ∃ t : Fin (2 * n), active t = m then
             if (h.choose.val < n) ^^ flip then
               (1 : Matrix Bool Bool ℂ) + Cslib.Quantum.pauliZ
@@ -684,13 +687,13 @@ private theorem jwNumberProd_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
           else 1) := by
   classical
   have hnum_mat (k : Fin N) : (jwCAR N).numberOp k =
-      ((2 : ℂ)⁻¹) • tensorMat (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
+      ((2 : ℂ)⁻¹) • piKronecker (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
         ((1 : Matrix Bool Bool ℂ) - Cslib.Quantum.pauliZ)) := by
     rw [jwNumber_eq]
     have h12 : (1 / 2 : ℂ) = (2 : ℂ)⁻¹ := by ring
     rw [h12]; congr 1
     ext y x
-    simp only [Matrix.sub_apply, pauliZOp_eq, singleSiteOp_eq, tensorMat_apply]
+    simp only [Matrix.sub_apply, pauliZOp_eq, qubitEmbedMat_eq_piKronecker, piKronecker_apply]
     rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k),
       ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k)]
     simp only [Function.update_self, Matrix.sub_apply]
@@ -698,7 +701,7 @@ private theorem jwNumberProd_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
         (1 : Matrix Bool Bool ℂ) (y k) (x k) *
           ∏ m ∈ Finset.univ.erase k, (1 : Matrix Bool Bool ℂ) (y m) (x m) := by
       rw [Finset.mul_prod_erase Finset.univ (fun m => (1 : Matrix Bool Bool ℂ) (y m) (x m))
-        (Finset.mem_univ k), ← tensorMat_apply, tensorMat_one]
+        (Finset.mem_univ k), ← piKronecker_apply, piKronecker_one]
     have h2 : (∏ m ∈ Finset.univ.erase k,
         Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k Cslib.Quantum.pauliZ m (y m) (x m)) =
         ∏ m ∈ Finset.univ.erase k, (1 : Matrix Bool Bool ℂ) (y m) (x m) :=
@@ -710,7 +713,7 @@ private theorem jwNumberProd_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
       Finset.prod_congr rfl fun m hm => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hm)]
     rw [h2, h3, h1, sub_mul]
   have hhole_mat (k : Fin N) : (1 : Matrix (Fin N → Bool) (Fin N → Bool) ℂ) - (jwCAR N).numberOp k =
-      ((2 : ℂ)⁻¹) • tensorMat (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
+      ((2 : ℂ)⁻¹) • piKronecker (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
         ((1 : Matrix Bool Bool ℂ) + Cslib.Quantum.pauliZ)) := by
     rw [jwNumber_eq]
     have hcomb : (1 : Matrix (Fin N → Bool) (Fin N → Bool) ℂ) -
@@ -718,7 +721,7 @@ private theorem jwNumberProd_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
       ext y x; simp; ring
     rw [hcomb]; congr 1
     ext y x
-    simp only [Matrix.add_apply, pauliZOp_eq, singleSiteOp_eq, tensorMat_apply]
+    simp only [Matrix.add_apply, pauliZOp_eq, qubitEmbedMat_eq_piKronecker, piKronecker_apply]
     rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k),
       ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k)]
     simp only [Function.update_self, Matrix.add_apply]
@@ -726,7 +729,7 @@ private theorem jwNumberProd_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
         (1 : Matrix Bool Bool ℂ) (y k) (x k) *
           ∏ m ∈ Finset.univ.erase k, (1 : Matrix Bool Bool ℂ) (y m) (x m) := by
       rw [Finset.mul_prod_erase Finset.univ (fun m => (1 : Matrix Bool Bool ℂ) (y m) (x m))
-        (Finset.mem_univ k), ← tensorMat_apply, tensorMat_one]
+        (Finset.mem_univ k), ← piKronecker_apply, piKronecker_one]
     have h2 : (∏ m ∈ Finset.univ.erase k,
         Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k Cslib.Quantum.pauliZ m (y m) (x m)) =
         ∏ m ∈ Finset.univ.erase k, (1 : Matrix Bool Bool ℂ) (y m) (x m) :=
@@ -738,15 +741,15 @@ private theorem jwNumberProd_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
       Finset.prod_congr rfl fun m hm => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hm)]
     rw [h2, h3, h1, add_mul]
   have hlist_site (l : List (Fin N)) (hl : l.Nodup) (f : Fin N → Matrix Bool Bool ℂ) :
-      (l.map fun k ↦ ((2 : ℂ)⁻¹) • tensorMat (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ))
+      (l.map fun k ↦ ((2 : ℂ)⁻¹) • piKronecker (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ))
           k (f k))).prod =
-        (((2 : ℂ) ^ l.length)⁻¹) • tensorMat (fun m ↦ if m ∈ l then f m else 1) := by
+        (((2 : ℂ) ^ l.length)⁻¹) • piKronecker (fun m ↦ if m ∈ l then f m else 1) := by
     induction l with
-    | nil => simp [tensorMat_one]
+    | nil => simp [piKronecker_one]
     | cons a as ih =>
       rw [List.nodup_cons] at hl
       simp only [List.map_cons, List.prod_cons, List.length_cons, ih hl.2, smul_mul_assoc,
-        mul_smul_comm, smul_smul, tensorMat_mul]
+        mul_smul_comm, smul_smul, piKronecker_mul]
       congr 1
       · rw [pow_succ', mul_inv, mul_comm]
       · congr 1; funext m
@@ -777,26 +780,26 @@ private theorem jwNumberProd_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
   · simp only [Bool.false_eq_true, ↓reduceIte, Bool.xor_false]
     rw [(jwCAR N).numberProd_eq_list_prod, (jwCAR N).holeProd_eq_list_prod]
     have h1 : ((List.ofFn (virOfActive active)).map (jwCAR N).numberOp).prod =
-        (((2 : ℂ) ^ n)⁻¹) • tensorMat (fun m ↦
+        (((2 : ℂ) ^ n)⁻¹) • piKronecker (fun m ↦
           if m ∈ List.ofFn (virOfActive active) then
             (1 : Matrix Bool Bool ℂ) - Cslib.Quantum.pauliZ else 1) := by
       have hmap : (List.ofFn (virOfActive active)).map (jwCAR N).numberOp =
           (List.ofFn (virOfActive active)).map (fun k ↦ ((2 : ℂ)⁻¹) •
-            tensorMat (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
+            piKronecker (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
               ((1 : Matrix Bool Bool ℂ) - Cslib.Quantum.pauliZ))) :=
         List.map_congr_left fun k _ => hnum_mat k
       rw [hmap, hlist_site _ hvir_nodup, List.length_ofFn]
     have h2 : ((List.ofFn (occOfActive active)).map fun k ↦ 1 - (jwCAR N).numberOp k).prod =
-        (((2 : ℂ) ^ n)⁻¹) • tensorMat (fun m ↦
+        (((2 : ℂ) ^ n)⁻¹) • piKronecker (fun m ↦
           if m ∈ List.ofFn (occOfActive active) then
             (1 : Matrix Bool Bool ℂ) + Cslib.Quantum.pauliZ else 1) := by
       have hmap : (List.ofFn (occOfActive active)).map (fun k ↦ 1 - (jwCAR N).numberOp k) =
           (List.ofFn (occOfActive active)).map (fun k ↦ ((2 : ℂ)⁻¹) •
-            tensorMat (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
+            piKronecker (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
               ((1 : Matrix Bool Bool ℂ) + Cslib.Quantum.pauliZ))) :=
         List.map_congr_left fun k _ => hhole_mat k
       rw [hmap, hlist_site _ hocc_nodup, List.length_ofFn]
-    rw [h1, h2, smul_mul_assoc, mul_smul_comm, smul_smul, tensorMat_mul]
+    rw [h1, h2, smul_mul_assoc, mul_smul_comm, smul_smul, piKronecker_mul]
     congr 1
     · rw [← mul_inv, ← pow_add, two_mul]
     · congr 1; funext m
@@ -824,26 +827,26 @@ private theorem jwNumberProd_eq_tensorMat {N n : ℕ} (active : Fin (2 * n) → 
   · simp only [↓reduceIte, Bool.xor_true]
     rw [(jwCAR N).numberProd_eq_list_prod, (jwCAR N).holeProd_eq_list_prod]
     have h1 : ((List.ofFn (virOfActive active)).map fun k ↦ 1 - (jwCAR N).numberOp k).prod =
-        (((2 : ℂ) ^ n)⁻¹) • tensorMat (fun m ↦
+        (((2 : ℂ) ^ n)⁻¹) • piKronecker (fun m ↦
           if m ∈ List.ofFn (virOfActive active) then
             (1 : Matrix Bool Bool ℂ) + Cslib.Quantum.pauliZ else 1) := by
       have hmap : (List.ofFn (virOfActive active)).map (fun k ↦ 1 - (jwCAR N).numberOp k) =
           (List.ofFn (virOfActive active)).map (fun k ↦ ((2 : ℂ)⁻¹) •
-            tensorMat (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
+            piKronecker (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
               ((1 : Matrix Bool Bool ℂ) + Cslib.Quantum.pauliZ))) :=
         List.map_congr_left fun k _ => hhole_mat k
       rw [hmap, hlist_site _ hvir_nodup, List.length_ofFn]
     have h2 : ((List.ofFn (occOfActive active)).map (jwCAR N).numberOp).prod =
-        (((2 : ℂ) ^ n)⁻¹) • tensorMat (fun m ↦
+        (((2 : ℂ) ^ n)⁻¹) • piKronecker (fun m ↦
           if m ∈ List.ofFn (occOfActive active) then
             (1 : Matrix Bool Bool ℂ) - Cslib.Quantum.pauliZ else 1) := by
       have hmap : (List.ofFn (occOfActive active)).map (jwCAR N).numberOp =
           (List.ofFn (occOfActive active)).map (fun k ↦ ((2 : ℂ)⁻¹) •
-            tensorMat (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
+            piKronecker (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k
               ((1 : Matrix Bool Bool ℂ) - Cslib.Quantum.pauliZ))) :=
         List.map_congr_left fun k _ => hnum_mat k
       rw [hmap, hlist_site _ hocc_nodup, List.length_ofFn]
-    rw [h1, h2, smul_mul_assoc, mul_smul_comm, smul_smul, tensorMat_mul]
+    rw [h1, h2, smul_mul_assoc, mul_smul_comm, smul_smul, piKronecker_mul]
     congr 1
     · rw [← mul_inv, ← pow_add, two_mul]
     · congr 1; funext m
@@ -926,12 +929,12 @@ theorem jwRankN_projector_eq_sum {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n
         ∑ zBits ∈ Finset.univ.filter (fun b : Fin (2 * n) → Bool ↦ Even (boolWeight b)),
           rankNIZSign zBits • pauliStringMat (rankNIZString active zBits) := by
   classical
-  have h0 := jwNumberProd_eq_tensorMat active hact false
-  have h1 := jwNumberProd_eq_tensorMat active hact true
+  have h0 := jwNumberProd_eq_piKronecker active hact false
+  have h1 := jwNumberProd_eq_piKronecker active hact true
   simp only [Bool.false_eq_true, ↓reduceIte, Bool.xor_false] at h0
   simp only [↓reduceIte, Bool.xor_true] at h1
   have hexp (flip : Bool) :
-      tensorMat (fun m ↦
+      piKronecker (fun m ↦
         if h : ∃ t : Fin (2 * n), active t = m then
           if (h.choose.val < n) ^^ flip then
             (1 : Matrix Bool Bool ℂ) + Cslib.Quantum.pauliZ
@@ -956,10 +959,10 @@ theorem jwRankN_projector_eq_sum {N n : ℕ} (hn : 1 ≤ n) (active : Fin (2 * n
       · rw [dite_eq_left hex, dite_eq_left hex]
         cases flip <;> by_cases hlt : hex.choose.val < n <;> simp [A, B, hlt, sub_eq_add_neg]
       · rw [dite_eq_right hex, dite_eq_right hex]
-    rw [hfn, tensorMat_split_active active hact.injective A B (fun _ ↦ 1)]
+    rw [hfn, piKronecker_split_active active hact.injective A B (fun _ ↦ 1)]
     refine Finset.sum_congr rfl fun zBits _ => ?_
     ext y x
-    simp only [tensorMat_apply, Matrix.smul_apply, smul_eq_mul, pauliStringMat_eq_tensorMat,
+    simp only [piKronecker_apply, Matrix.smul_apply, smul_eq_mul, pauliStringMat_eq_piKronecker,
       rankNIZString]
     let S : Finset (Fin N) := Finset.univ.image active
     rw [← Finset.prod_mul_prod_compl S, ← Finset.prod_mul_prod_compl S, ← mul_assoc]
@@ -1127,14 +1130,14 @@ private theorem boolWeight_four_lo (a b c d : Bool) :
       (if a then 1 else 0) + (if b then 1 else 0) := by
   cases a <;> cases b <;> cases c <;> cases d <;> decide
 
-/-- **Verbatim rank-2 UCCD Jordan–Wigner expansion** (`\label{eq:su2jw}`, `main.tex:169–177`):
+/-- **Verbatim rank-2 UCCD Jordan–Wigner expansion** (Eq. (21), `main.tex:169–177`):
 for any `N` and strictly ordered orbitals `l < k < j < i` in `Fin N`, the 16-term Pauli expansion
-of `exp(θ (a_i† a_j† a_k a_l - a_l† a_k† a_j a_i))` matches Eq. (17) term for term, including
+of `exp(θ (a_i† a_j† a_k a_l - a_l† a_k† a_j a_i))` matches Eq. (21) term for term, including
 intermediate Jordan–Wigner `Z`-strings `⨂_{l < a < k} Z_a ⨂_{j < b < i} Z_b`. -/
 theorem jwUCCD_eq_eq17 {N : ℕ} {l k j i : Fin N} (hlk : l < k) (hkj : k < j) (hji : j < i)
     (θ : ℝ) :
     let zMid : Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
-      tensorMat fun m ↦
+      piKronecker fun m ↦
         if (l < m ∧ m < k) ∨ (j < m ∧ m < i) then Cslib.Quantum.pauliZ else 1
     let pXY (pl pk pj pi : PauliLetter) : Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
       pauliStringMat (doubleFourSite l k j i pl pk pj pi true)
@@ -1295,14 +1298,14 @@ theorem jwUCCD_eq_eq17 {N : ℕ} {l k j i : Fin N} (hlk : l < k) (hkj : k < j) (
       rw [Finset.sum_filter, ← Fintype.sum_equiv e4.symm _ _ fun _ => rfl]
       simp only [Fintype.sum_prod_type, Fintype.sum_bool, e4, Equiv.coe_fn_symm_mk]
       have hI : pauliStringMat (doubleFourSite l k j i .I .I .I .I false) = 1 := by
-        rw [pauliStringMat_eq_tensorMat, ← tensorMat_one]
+        rw [pauliStringMat_eq_piKronecker, ← piKronecker_one]
         congr 1; funext m; simp [doubleFourSite]
       simp only [hIZ_str, rankNIZSign, boolWeight_four, boolWeight_four_lo, pIZ]
       norm_num
       simp only [hEv3, hEv4, ↓reduceIte, hI]
       abel
   · intro pl pk pj pi
-    simp only [pXY, pIZ, zMid, pauliStringMat_eq_tensorMat, tensorMat_mul]
+    simp only [pXY, pIZ, zMid, pauliStringMat_eq_piKronecker, piKronecker_mul]
     congr 1; funext m
     by_cases hml : m = l
     · subst hml; simp [doubleFourSite, lt_asymm (lt_trans hlk hkj)]

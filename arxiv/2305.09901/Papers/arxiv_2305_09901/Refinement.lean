@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yushen Huang, Ertai Luo, Stanley Bak, Yifan
    Sun, "On the Difficulty of Intersection Checking with Polynomial Zonotopes", arXiv:2305.09901
-   (v1), https://arxiv.org/abs/2305.09901. Public domain dedication under CC0 1.0
+   (v2), https://arxiv.org/abs/2305.09901. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Overapproximate-and-Split Refinement, Non-Monotonicity, and Chebyshev Unboundedness
 
 Formalizes the zonotope overapproximation, domain-splitting operator, non-monotonicity
-counterexample, and Chebyshev unboundedness lower bound from Section 4 of `arXiv:2305.09901v1`:
+counterexample, and Chebyshev unboundedness lower bound from Section 4 of `arXiv:2305.09901v2`:
 - **Zonotope overapproximation**: `PolynomialZonotope.zonotopeApprox` shifts the center by half of
   each even-exponent dependent generator and retains half-length generators for even terms and
   full-length generators for odd terms, enclosing the original polynomial zonotope.
@@ -66,7 +66,7 @@ counterexample, and Chebyshev unboundedness lower bound from Section 4 of `arXiv
 ## Source correspondence
 
 - `polynomial_zonotope_refinement.tex`
-  (Section 4, `arXiv:2305.09901v1`):
+  (Section 4, `arXiv:2305.09901v2`):
   - Definition 4: `PolynomialZonotope.zonotopeApprox`,
     `PolynomialZonotope.subset_zonotopeApprox`,
     `PolynomialZonotope.toSetLp_subset_zonotopeApprox`.

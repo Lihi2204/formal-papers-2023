@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge R. Bolaños-Servín, "Asymptotic
-   equivalence of a subclass of WCLT non degenerate GKSL generator", arXiv:2305.10514 (v1),
-   https://arxiv.org/abs/2305.10514v1. Original paper copyright (c) 2023 the author(s), licensed
+   equivalence of a subclass of WCLT non degenerate GKSL generator", arXiv:2305.10514 (v2),
+   https://arxiv.org/abs/2305.10514v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2305_10514.WCLTGenerators
 # Asymptotic Equivalence of WCLT and Circulant GKSL Generators
 
 This module formalizes Section 6 and the eigenvalue distribution corollaries of Bolaños-Servín
-(`arXiv:2305.10514v1`):
+(`arXiv:2305.10514v2`):
 - **Circulant QMS generator** $\mathcal{L}_C^{(n)}(x) = \tilde{\Phi}^{(n)}(x) - s^{(n)} x$,
   proved to satisfy `IsCirculantQMSGenerator` (Definition 5(2)) and `Matrix.IsQDSGenerator`, with
   cyclic-diagonal block representation $I_n \otimes Q^{(n)}$, $Q^{(n)} = C^{(n)} - s^{(n)} I_n$.

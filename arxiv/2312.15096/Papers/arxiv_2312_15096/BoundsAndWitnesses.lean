@@ -33,7 +33,7 @@ main positive theorems across the formalization.
   `staircaseConfig w` into a finished nonnegative configuration takes at least
   `(X_C + Y_C + Z_C) / 10` moves.
 * `witness_lemma_moves_a_d_and_no_higher`, `witness_operations_a_to_d`, `witness_pillar_shove`,
-  `witness_lemma_common_non_cut`, `witness_high_component_theorems`,
+  `witness_operationE_move`, `witness_lemma_common_non_cut`, `witness_high_component_theorems`,
   `witness_lemma_clear_low_component`, `witness_operationH_repaired_move`: concrete non-degenerate
   joint-hypothesis non-vacuity witnesses for the headline theorems.
 -/
@@ -1011,11 +1011,108 @@ theorem witness_operationH_repaired_move :
       (∀ q : Coord, InClearingNeighborhood C P q → q ∈ C) ∧
       (P.x, P.y, 0) ∈ lowCompCubes C L ∧
       IsConnected (C.erase (P.x, P.y, 0)) := by
-  obtain ⟨hval, ⟨R, L, hR, hclear, hP, h200L, hallN⟩, _⟩ :=
-    counterexample_operationH_literal_increases_potential
+  obtain ⟨hval, R, L, hR, hclear, hP, h200L, hallN⟩ := opHCounterexample_clear_low_props
   obtain ⟨hcard, h000, hnc⟩ := opHCounterexample_card_origin_erase
   exact ⟨opHCounterexample, R, L, ⟨2, 0, 1, 1, le_rfl⟩, hval, hcard, h000,
     hR, hclear, hP, rfl, rfl, hallN, h200L, hnc⟩
+
+/-- Joint-hypothesis witness for `operationE_move` (`enum:pillar_f`, `main.tex:337-341`),
+including a locked head `P.zt = P'.zb + 1` where unlocking precedes the pillar shove. -/
+theorem witness_operationE_move :
+    ∃ (C : Finset Coord) (P : Subpillar),
+      IsValidConfig C ∧ IsSubpillar C P ∧ IsNonCutSet C P.cubes ∧
+      ¬ AppliesA C P ∧ AppliesE C P := by
+  let C : Finset Coord :=
+    {(0, 0, 0), (1, 0, 0), (2, 0, 0), (2, 0, 1), (2, 0, 2), (1, 0, 2),
+     (0, 0, 1), (0, 0, 2), (0, 0, 3)}
+  let P : Subpillar := ⟨0, 0, 1, 3, by decide⟩
+  let P' : Subpillar := ⟨1, 0, 2, 2, le_rfl⟩
+  have hconn : IsConnected C := by
+    have hL : C = ([(0, 0, 0), (1, 0, 0), (2, 0, 0), (2, 0, 1), (2, 0, 2), (1, 0, 2),
+        (0, 0, 2), (0, 0, 3), (0, 0, 2), (0, 0, 1)] : List Coord).toFinset := by decide
+    rw [hL]; exact isConnected_of_list_decide (by decide) (by decide)
+  have hval : IsValidConfig C :=
+    isValidConfig_iff.mpr ⟨hconn, by decide, isNonneg_iff.mpr (by decide)⟩
+  have hPsub : IsSubpillar C P := by
+    rw [isSubpillar_iff]
+    intro ⟨cx, cy, cz⟩ hc
+    rw [Subpillar.mem_cubes_iff] at hc
+    dsimp [P] at hc
+    have : (cx, cy, cz) ∈ ([(0, 0, 1), (0, 0, 2), (0, 0, 3)] : List Coord) := by
+      simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq]
+      omega
+    exact (by decide : ∀ x ∈ ([(0, 0, 1), (0, 0, 2), (0, 0, 3)] : List Coord), x ∈ C) _ this
+  have hPnc : IsNonCutSet C P.cubes := by
+    rw [isNonCutSet_iff]; right
+    have hPeq : P.cubes = ([(0, 0, 1), (0, 0, 2), (0, 0, 3)] : List Coord).toFinset := by
+      ext ⟨cx, cy, cz⟩
+      rw [Subpillar.mem_cubes_iff]
+      simp only [P, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq]
+      omega
+    have hs : C \ P.cubes =
+        ([(0, 0, 0), (1, 0, 0), (2, 0, 0), (2, 0, 1), (2, 0, 2), (1, 0, 2)] :
+          List Coord).toFinset := by
+      rw [hPeq]; decide
+    rw [hs]; exact isConnected_of_list_decide (by decide) (by decide)
+  have hP'p : IsMaxSubpillar C P' := isPillar_iff.mpr ⟨by
+    intro ⟨cx, cy, cz⟩ hc
+    rw [Subpillar.mem_cubes_iff] at hc
+    dsimp [P'] at hc
+    have : (cx, cy, cz) = (1, 0, 2) := by ext <;> dsimp <;> omega
+    rw [this]; decide, by decide, by decide⟩
+  have hside1 : IsSide P.x P.y P'.x P'.y := by rw [isSide_iff]; dsimp [P, P']; norm_num
+  have hP'adj : IsSideAdjSubpillar C P P' :=
+    isSideAdjPillar_iff_overlap.mpr ⟨hP'p, hside1, by dsimp [P, P']; omega⟩
+  have huniq : ∀ Q : Subpillar, IsSideAdjSubpillar C P Q → Q.x = 1 → Q.y = 0 → Q = P' := by
+    intro Q hQ hQx hQy
+    obtain ⟨hQp, _, hov⟩ := isSideAdjPillar_iff_overlap.mp hQ
+    have hQmem := hQp.subset Q.bottom_mem_cubes
+    have hQb : Q.zb = 2 := by
+      have : ∀ c ∈ C, c.1 = 1 → c.2.1 = 0 → c.2.2 = 0 ∨ c.2.2 = 2 := by decide
+      rcases this _ hQmem hQx hQy with h0 | h2
+      · exfalso
+        dsimp only at h0
+        exact (by decide : (1, 0, 1) ∉ C) (hQp.subset ((Subpillar.mem_cubes_iff Q _).mpr
+          ⟨hQx.symm, hQy.symm, by dsimp [P] at hov ⊢; omega, by dsimp [P] at hov ⊢; omega⟩))
+      · exact h2
+    have hQt : Q.zt = 2 := by
+      by_contra hne
+      have hgt : 2 < Q.zt := by omega
+      exact (by decide : (1, 0, 3) ∉ C) (hQp.subset ((Subpillar.mem_cubes_iff Q _).mpr
+        ⟨hQx.symm, hQy.symm, by dsimp; omega, hgt⟩))
+    cases Q; dsimp [P'] at hQx hQy hQb hQt ⊢; congr
+  have hQ_is_10 : ∀ Q : Subpillar, IsSideAdjSubpillar C P Q → Q.x = 1 ∧ Q.y = 0 := by
+    intro Q hQ
+    obtain ⟨hQp, hsideQ, _⟩ := isSideAdjPillar_iff_overlap.mp hQ
+    have hs := (isSide_iff _ _ _ _).mp hsideQ
+    have hbox : ∀ c ∈ C, 0 ≤ c.1 ∧ c.2.1 = 0 := by decide
+    have hmem := hbox _ (hQp.subset Q.bottom_mem_cubes)
+    dsimp [P] at hs hmem ⊢
+    rcases abs_cases (0 - Q.x) with ⟨_, _⟩ | ⟨_, _⟩ <;>
+      rcases abs_cases (0 - Q.y) with ⟨_, _⟩ | ⟨_, _⟩ <;> omega
+  have hnoA : ¬ AppliesA C P := by
+    intro hA
+    obtain ⟨Q, hQtop, hlt⟩ := appliesA_iff.mp hA
+    obtain ⟨hQadj, _⟩ := isTopmostAdjPillar_iff.mp hQtop
+    have hQside := hQ_is_10 Q hQadj
+    have hQP' := huniq Q hQadj hQside.1 hQside.2
+    subst hQP'
+    dsimp [P, P'] at hlt; omega
+  have hE : AppliesE C P := by
+    rw [appliesE_iff]
+    refine ⟨?_, P', hP'adj, by dsimp [P, P']; omega, ?_, 0, 1,
+      by rw [isSide_iff]; dsimp [P]; norm_num,
+      by intro h; simp only [Prod.mk.injEq] at h; dsimp [P'] at h; omega, ?_⟩
+    · intro x' y' _ Q₁ Q₂ hQ₁ hQ₂ _ _ _ _
+      have ha1 := hQ_is_10 Q₁ hQ₁
+      have ha2 := hQ_is_10 Q₂ hQ₂
+      exact (huniq Q₁ hQ₁ ha1.1 ha1.2).trans (huniq Q₂ hQ₂ ha2.1 ha2.2).symm
+    · intro Q hQ _
+      have h10 := hQ_is_10 Q hQ
+      rw [huniq Q hQ h10.1 h10.2]
+    · intro hm
+      exact (by decide : ∀ c ∈ C, c.2.1 = 0) _ hm |> fun h ↦ by dsimp at h; omega
+  exact ⟨C, P, hval, hPsub, hPnc, hnoA, hE⟩
 
 end
 

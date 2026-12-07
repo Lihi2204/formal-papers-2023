@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dinesh Krishnamoorthy, "An Improved Data
    Augmentation Scheme for Model Predictive Control Policy Approximation", arXiv:2303.05607
-   (v1), https://arxiv.org/abs/2303.05607v1, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
+   (v2), https://arxiv.org/abs/2303.05607v2, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Pi
 
 Core definitions and first- and second-order optimality interfaces for the discrete-time
 finite-horizon model predictive control (MPC) problem and its standard parametric nonlinear
-program (NLP) transcription in `arXiv:2303.05607v1`:
+program (NLP) transcription in `arXiv:2303.05607v2`:
 
 1. **Parametric nonlinear program (`ParametricNLP`)**: specialization of
    `Optimization.ParametricNLP` to `EuclideanSpace ℝ (Fin _)`, with uncurried maps, regularity
@@ -41,7 +41,7 @@ program (NLP) transcription in `arXiv:2303.05607v1`:
 
 ## Source correspondence
 
-Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v1`,
+Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v2`,
 lines 121–203): `\label{Eq:MPC}` (`MPCProblem` and its rollout/feasibility/cost/value/policy
 bridges and `singleShootingNLP`), `\label{asm:UniqueMinima}` (`ParametricNLP` and KKT/LICQ/SSOSC
 predicates and local minimizer theorems).
@@ -49,7 +49,7 @@ predicates and local minimizer theorems).
 ## Formalization notes
 
 See `Papers/arxiv_2303_05607/README.md` (`## Formalization Notes`) for mathematical notes on
-statement conditions in `arXiv:2303.05607v1`.
+statement conditions in `arXiv:2303.05607v2`.
 -/
 
 @[expose] public section

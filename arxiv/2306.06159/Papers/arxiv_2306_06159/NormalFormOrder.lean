@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2306_06159.Defs
 
 Formalizes the vertex-facet pairing matrix, row-major lexicographic order on integer matrices,
 Step 2 lexicographic maximization, and Step 3 column selection sort from Appendix B of Berglund–
-He–Heyes–Hirst–Jejjala–Lukas (`arXiv:2306.06159v1`) under standard Lean axioms.
+He–Heyes–Hirst–Jejjala–Lukas (`arXiv:2306.06159v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ He–Heyes–Hirst–Jejjala–Lukas (`arXiv:2306.06159v1`) under standard Lean 
 ## Source correspondence
 
 Formalizes `appendices.tex`, Section `\label{sec:NF}` (Appendix B,
-Steps 1–3) of `arXiv:2306.06159v1`.
+Steps 1–3) of `arXiv:2306.06159v2`.
 
 ## Formalization notes
 

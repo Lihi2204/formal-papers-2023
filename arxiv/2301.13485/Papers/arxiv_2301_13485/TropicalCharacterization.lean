@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ayan Banerjee, Rimika Jaiswal, Madhusudan
    Manjunath, Awadhesh Narayan, "A Tropical Geometric Approach To Exceptional Points",
-   arXiv:2301.13485 (v1), https://arxiv.org/abs/2301.13485v1, DOI:
+   arXiv:2301.13485 (v3), https://arxiv.org/abs/2301.13485v3, DOI:
    https://doi.org/10.1073/pnas.2302572120. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 /-!
 # Tropical Characterization of Exceptional Points, Amoeba Tentacles, and Non-Archimedean Amoebas
 
-This module proves the main propositions and Methods-section dualities of `arXiv:2301.13485v1`
+This module proves the main propositions and Methods-section dualities of `arXiv:2301.13485v3`
 under standard Lean axioms:
 
 1. **Tropical characterization of exceptional point order and degenerate points**:
@@ -57,7 +57,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2301.13485v1`):
+* `main.tex` (`arXiv:2301.13485v3`):
   * Lines 120–134 (Tropicalization, bend locus, and exceptional point order proposition):
     `puiseuxTropicalEval`, `IsPuiseuxTropicalRoot`,
     `isPuiseuxTropicalRoot_iff_not_differentiableAt`,

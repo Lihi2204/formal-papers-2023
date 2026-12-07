@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basharat Rashid, Majed Haddad, Shahid
    Mehraj Shah, "Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap
-   Channel with Incomplete CSI", arXiv:2306.09209 (v1), https://arxiv.org/abs/2306.09209.
+   Channel with Incomplete CSI", arXiv:2306.09209 (v2), https://arxiv.org/abs/2306.09209.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module establishes pure-strategy Bayesian equilibrium uniqueness on average-power strategy
 simplices via budget saturation and tangent-hyperplane diagonal strict concavity on the tight
-budget simplex `budgetSimplexSet` for Rashid, Haddad, and Shah (`arXiv:2306.09209v1`), under
+budget simplex `budgetSimplexSet` for Rashid, Haddad, and Shah (`arXiv:2306.09209v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -49,7 +49,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.09209v1`):
+Anchored to `main.tex` (`arXiv:2306.09209v2`):
 - Theorem 1 & Lemma 1 (lines 119–150, 224–235) and `\label{eq:26}` (lines 270–275):
   `isBayesianEquilibriumOn_avgPowerStrategySet_iff_budgetSimplexSet`,
   `existsUnique_isBayesianEquilibriumOn_avgPower_of_tight_dsc`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Product-Coordinate Conditional Entropy `HFmin` and Entropy Difference `differenceprop`
 
-This module formalizes the second half of Section 2 (`arXiv:2305.19338v1`):
+This module formalizes the second half of Section 2 (`arXiv:2305.19338v2`):
 
 * `Papers.arxiv_2305_19338.HFmin`: product-coordinate conditional entropy formula
   `H(Xᵢ Yᵢ | X_{<i}, Y_{<i}) = 𝔼_{(x,y) ∼ μ_{k,m}(i) × μ_{k,m}(i)}[g_{kᵢ,mᵢ}(x/kᵢ, y/kᵢ)]`.
@@ -31,7 +31,7 @@ This module formalizes the second half of Section 2 (`arXiv:2305.19338v1`):
 
 ## Source correspondence
 
-* Section 2 (`arXiv:2305.19338v1`, lines 307–311, 347–424): `HFmin`, `differenceprop`.
+* Section 2 (`arXiv:2305.19338v2`, lines 307–311, 347–424): `HFmin`, `differenceprop`.
 
 ## Formalization Notes
 

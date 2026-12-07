@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Habib Ammari, Silvio Barandun, Bryn Davies,
    Erik Orvehed Hiltunen, Thea Kosche, Ping Liu, "Exponentially localised interface eigenmodes
-   in finite chains of resonators", arXiv:2312.09667 (v1), https://arxiv.org/abs/2312.09667.
+   in finite chains of resonators", arXiv:2312.09667 (v2), https://arxiv.org/abs/2312.09667.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Eigenpairs of Corner-Perturbed 2-Toeplitz and Defect Capacitance Matrices
 
-This module proves the Section 3 spectral characterizations of arXiv:2312.09667v1 under standard
+This module proves the Section 3 spectral characterizations of arXiv:2312.09667v2 under standard
 Lean axioms, together with formal counterexamples for the boundary cases recorded in
 `README.md#formalization-notes`:
 

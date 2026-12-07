@@ -1,5 +1,7 @@
 # `arxiv-2308.02319` — On the Number of Irreducible Representations of $\mathfrak{su}(3)$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`) formalization of:
 
 > Walter Bridges, Kathrin Bringmann, and Johann Franke, *On the number of irreducible representations of $\mathfrak{su}(3)$*, *Acta Arithmetica* (2024), DOI `10.4064/aa230813-9-4` (`arXiv:2308.02319`).
@@ -37,7 +39,7 @@ Source file: `main.tex` (Walter Bridges, Kathrin Bringmann, and Johann Franke, *
 - **Title**: *On the number of irreducible representations of $\mathfrak{su}(3)$*
 - **Author(s)**: Walter Bridges, Kathrin Bringmann, Johann Franke
 - **Copyright**: Copyright © 2024 Walter Bridges, Kathrin Bringmann, Johann Franke (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.02319 (`arXiv:2308.02319`); DOI: https://doi.org/10.4064/aa230813-9-4; Acta Arithmetica (Rank #212)
+- **Source**: https://arxiv.org/abs/2308.02319 (`arXiv:2308.02319v1`); DOI: https://doi.org/10.4064/aa230813-9-4; Acta Arithmetica (Rank #212)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

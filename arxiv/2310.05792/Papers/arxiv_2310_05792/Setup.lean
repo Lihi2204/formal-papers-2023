@@ -23,7 +23,7 @@ import Papers.arxiv_2310_05792.ProbTVBounds
 This module formalizes the performative risk objective, stationarity predicate, one-point
 zeroth-order gradient estimator, and standing regularity and Markovian mixing assumptions from
 Haitong Liu, Qiang Li, and Hoi-To Wai, *Two-timescale Derivative Free Optimization for
-Performative Prediction with Markovian Data* (`arXiv:2310.05792v1`).
+Performative Prediction with Markovian Data* (`arXiv:2310.05792v4`).
 
 Parameters lie in the canonical Euclidean space `EuclideanSpace ℝ (Fin d)`, observations take
 values in a measurable sample space `(Z : Type*) [MeasurableSpace Z]`, and total variation
@@ -52,7 +52,7 @@ distances use the canonical `[0, 1]`-normalized `ProbabilityTheory.probTvDist`.
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `introduction.tex`, performative risk objective: `perfRisk`, `decoupledPerfRisk`.
 * `problem_setup.tex`, stationary condition (line 6), Eq. (1) (line 57), and line 63:

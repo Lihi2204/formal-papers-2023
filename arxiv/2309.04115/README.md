@@ -1,5 +1,7 @@
 # Two-sorted Modal Logic for Formal and Rough Concepts (`arXiv:2309.04115v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line citations below refer to the compiled LaTeX source `main.tex` of Prosenjit Howlader and Churn-Jung Liau, *Two-sorted Modal Logic for Formal and Rough Concepts*, `arXiv:2309.04115v1`.

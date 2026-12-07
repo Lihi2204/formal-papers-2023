@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuming Chen, Daniel Sanz-Alonso, Rebecca
-   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961,
+   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961v1,
    https://arxiv.org/abs/2301.11961, DOI: https://doi.org/10.1088/1361-6420/acff14. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ Formalizes sequential Bayesian prediction-analysis density recursions, normalizi
 decomposition of the marginal observation log-likelihood, multivariate Gaussian
 observation-likelihood pushforward and convolution identities ($C \succeq 0, R \succ 0$), and an
 intended-domain reduced-order witness from Chen, Sanz-Alonso, and Willett, *Reduced-Order
-Autodifferentiable Ensemble Kalman Filters* (`arXiv:2301.11961`, Sections 3.1–3.2).
+Autodifferentiable Ensemble Kalman Filters* (`arXiv:2301.11961v1`, Sections 3.1–3.2).
 
 ## Main declarations
 
@@ -45,16 +45,16 @@ Autodifferentiable Ensemble Kalman Filters* (`arXiv:2301.11961`, Sections 3.1–
 
 ## Source correspondence
 
-Labels refer to `ROAD-EnKF.tex`:
-- `\label{ssec:filtering}`: `\label{eq:forecast}`, `\label{eq:likecharacterization}`.
-- `\label{ssec:enkf_loglike}`: `\label{eq:forecastdist}`, `\label{eq:EnKF_loglike}`.
+Corresponds to `ROAD-EnKF.tex`:
+- Subsection 3.1: Eq. (3.1), Eq. (3.4).
+- Subsection 3.2: Eq. (3.7), Eq. (3.9).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped ENNReal MatrixOrder RealInnerProductSpace
@@ -167,11 +167,11 @@ noncomputable def bayesForecastDensity (G : EuclideanSpace ℝ dz → EuclideanS
 lemma bayesForecastDensity_def (G : EuclideanSpace ℝ dz → EuclideanSpace ℝ dz)
     (S : Matrix dz dz ℝ) (pPrev : EuclideanSpace ℝ dz → ℝ) :
     bayesForecastDensity G S pPrev =
-      fun z ↦ ∫ zPrev, multivariateGaussianPDFReal (G zPrev) S z * pPrev zPrev ∂volume := rfl
+      fun z ↦ ∫ zPrev, multivariateGaussianPDFReal (G zPrev) S z * pPrev zPrev ∂volume := by rfl
 @[simp, grind =] lemma bayesForecastDensity_apply (G : EuclideanSpace ℝ dz → EuclideanSpace ℝ dz)
     (S : Matrix dz dz ℝ) (pPrev : EuclideanSpace ℝ dz → ℝ) (z : EuclideanSpace ℝ dz) :
     bayesForecastDensity G S pPrev z =
-      ∫ zPrev, multivariateGaussianPDFReal (G zPrev) S z * pPrev zPrev ∂volume := rfl
+      ∫ zPrev, multivariateGaussianPDFReal (G zPrev) S z * pPrev zPrev ∂volume := by rfl
 
 /-- Pointwise nonnegativity of `bayesForecastDensity` for nonnegative `pPrev`. -/
 theorem bayesForecastDensity_nonneg (G : EuclideanSpace ℝ dz → EuclideanSpace ℝ dz)
@@ -208,7 +208,7 @@ noncomputable def bayesMarginalLikelihood (obsOp : EuclideanSpace ℝ dz → Euc
 lemma bayesMarginalLikelihood_def (obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy)
     (R : Matrix dy dy ℝ) (y : EuclideanSpace ℝ dy) (pPred : EuclideanSpace ℝ dz → ℝ) :
     bayesMarginalLikelihood obsOp R y pPred =
-      ∫ z, multivariateGaussianPDFReal (obsOp z) R y * pPred z ∂volume := rfl
+      ∫ z, multivariateGaussianPDFReal (obsOp z) R y * pPred z ∂volume := by rfl
 
 /-- Bayesian analysis-step posterior density
 $p_\theta(z_t \mid y_{1:t}) = \mathcal{E}_t(\theta)^{-1}\,\mathcal{N}(y; \mathcal{H}(z), R)\,
@@ -222,13 +222,13 @@ lemma bayesAnalysisDensity_def (obsOp : EuclideanSpace ℝ dz → EuclideanSpace
     (R : Matrix dy dy ℝ) (y : EuclideanSpace ℝ dy) (pPred : EuclideanSpace ℝ dz → ℝ) :
     bayesAnalysisDensity obsOp R y pPred =
       fun z ↦ (bayesMarginalLikelihood obsOp R y pPred)⁻¹ *
-        (multivariateGaussianPDFReal (obsOp z) R y * pPred z) := rfl
+        (multivariateGaussianPDFReal (obsOp z) R y * pPred z) := by rfl
 @[simp, grind =] lemma bayesAnalysisDensity_apply
     (obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy) (R : Matrix dy dy ℝ)
     (y : EuclideanSpace ℝ dy) (pPred : EuclideanSpace ℝ dz → ℝ) (z : EuclideanSpace ℝ dz) :
     bayesAnalysisDensity obsOp R y pPred z =
       (bayesMarginalLikelihood obsOp R y pPred)⁻¹ *
-        (multivariateGaussianPDFReal (obsOp z) R y * pPred z) := rfl
+        (multivariateGaussianPDFReal (obsOp z) R y * pPred z) := by rfl
 
 private lemma integrable_obsLikelihood_mul {obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy}
     {R : Matrix dy dy ℝ} (hR : R.PosDef) (hObs : Measurable obsOp)
@@ -349,34 +349,35 @@ noncomputable def ssmJointMarginalObsDensity (M : ReducedOrderSSM dz du dy)
 
 @[simp, grind =] lemma seqFilterDensity_zero (M : ReducedOrderSSM dz du dy)
     (p₀ : EuclideanSpace ℝ dz → ℝ) (y : ℕ → EuclideanSpace ℝ dy) :
-    seqFilterDensity M p₀ y 0 = p₀ := rfl
+    seqFilterDensity M p₀ y 0 = p₀ := by rfl
 @[simp, grind =] lemma seqForecastDensity_zero (M : ReducedOrderSSM dz du dy)
     (p₀ : EuclideanSpace ℝ dz → ℝ) (y : ℕ → EuclideanSpace ℝ dy) :
-    seqForecastDensity M p₀ y 0 = p₀ := rfl
+    seqForecastDensity M p₀ y 0 = p₀ := by rfl
 @[simp, grind =] lemma seqForecastDensity_succ (M : ReducedOrderSSM dz du dy)
     (p₀ : EuclideanSpace ℝ dz → ℝ) (y : ℕ → EuclideanSpace ℝ dy) (t : ℕ) :
     seqForecastDensity M p₀ y (t + 1) =
-      bayesForecastDensity M.G M.S (seqFilterDensity M p₀ y t) := rfl
+      bayesForecastDensity M.G M.S (seqFilterDensity M p₀ y t) := by rfl
 lemma seqNormalizingConst_def (M : ReducedOrderSSM dz du dy) (p₀ : EuclideanSpace ℝ dz → ℝ)
     (y : ℕ → EuclideanSpace ℝ dy) (t : ℕ) : seqNormalizingConst M p₀ y t =
-      bayesMarginalLikelihood (M.combinedObsOp t) (M.R t) (y t) (seqForecastDensity M p₀ y t) := rfl
+      bayesMarginalLikelihood (M.combinedObsOp t) (M.R t) (y t) (seqForecastDensity M p₀ y t) :=
+  by rfl
 @[simp, grind =] lemma seqFilterDensity_succ (M : ReducedOrderSSM dz du dy)
     (p₀ : EuclideanSpace ℝ dz → ℝ) (y : ℕ → EuclideanSpace ℝ dy) (t : ℕ) :
     seqFilterDensity M p₀ y (t + 1) =
       bayesAnalysisDensity (M.combinedObsOp (t + 1)) (M.R (t + 1)) (y (t + 1))
-        (seqForecastDensity M p₀ y (t + 1)) := rfl
+        (seqForecastDensity M p₀ y (t + 1)) := by rfl
 @[simp, grind =] lemma seqUnnormalizedFilterDensity_zero (M : ReducedOrderSSM dz du dy)
     (p₀ : EuclideanSpace ℝ dz → ℝ) (y : ℕ → EuclideanSpace ℝ dy) :
-    seqUnnormalizedFilterDensity M p₀ y 0 = p₀ := rfl
+    seqUnnormalizedFilterDensity M p₀ y 0 = p₀ := by rfl
 @[simp, grind =] lemma seqUnnormalizedFilterDensity_succ (M : ReducedOrderSSM dz du dy)
     (p₀ : EuclideanSpace ℝ dz → ℝ) (y : ℕ → EuclideanSpace ℝ dy) (t : ℕ)
     (z : EuclideanSpace ℝ dz) : seqUnnormalizedFilterDensity M p₀ y (t + 1) z =
       multivariateGaussianPDFReal (M.combinedObsOp (t + 1) z) (M.R (t + 1)) (y (t + 1)) *
-        bayesForecastDensity M.G M.S (seqUnnormalizedFilterDensity M p₀ y t) z := rfl
+        bayesForecastDensity M.G M.S (seqUnnormalizedFilterDensity M p₀ y t) z := by rfl
 lemma ssmJointMarginalObsDensity_def (M : ReducedOrderSSM dz du dy)
     (p₀ : EuclideanSpace ℝ dz → ℝ) (T : ℕ) (y : ℕ → EuclideanSpace ℝ dy) :
     ssmJointMarginalObsDensity M p₀ T y =
-      ∫ zT, seqUnnormalizedFilterDensity M p₀ y T zT ∂volume := rfl
+      ∫ zT, seqUnnormalizedFilterDensity M p₀ y T zT ∂volume := by rfl
 
 private lemma seqFilterDensity_mass_props {M : ReducedOrderSSM dz du dy}
     {p₀ : EuclideanSpace ℝ dz → ℝ} {y : ℕ → EuclideanSpace ℝ dy} {T : ℕ}
@@ -391,8 +392,9 @@ private lemma seqFilterDensity_mass_props {M : ReducedOrderSSM dz du dy}
     obtain ⟨hfn, hfi, hf1⟩ := ih fun s hs ↦ hR s (Finset.mem_Icc.mpr
       ⟨(Finset.mem_Icc.mp hs).1, Nat.le_succ_of_le (Finset.mem_Icc.mp hs).2⟩)
     have hRt1 := hR (t + 1) (Finset.mem_Icc.mpr ⟨Nat.succ_pos t, le_rfl⟩)
-    have hObs : Measurable (M.combinedObsOp (t + 1)) :=
-      (M.H (t + 1)).toEuclideanLin.toContinuousLinearMap.measurable.comp hD
+    have hObs : Measurable (M.combinedObsOp (t + 1)) := by
+      rw [ReducedOrderSSM.combinedObsOp_def]
+      exact (M.H (t + 1)).toEuclideanLin.toContinuousLinearMap.measurable.comp hD
     exact ⟨bayesAnalysisDensity_nonneg _ _ _ (bayesForecastDensity_nonneg M.G M.S hfn),
       integrable_bayesAnalysisDensity hRt1 hObs (y (t + 1))
         (integrable_bayesForecastDensity hS hG hfn hfi hf1),
@@ -426,9 +428,12 @@ theorem seqNormalizingConst_pos {M : ReducedOrderSSM dz du dy}
     (fun s hs ↦ hR s (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hs).1,
       Nat.le_trans (Finset.mem_Icc.mp hs).2 hkT⟩))
     hG hD hp₀_nonneg hp₀_int hp₀_one
-  exact bayesMarginalLikelihood_pos (hR (k + 1) ht)
-    ((M.H (k + 1)).toEuclideanLin.toContinuousLinearMap.measurable.comp hD)
-    (y (k + 1)) (bayesForecastDensity_nonneg M.G M.S hfn)
+  have hObs : Measurable (M.combinedObsOp (k + 1)) := by
+    rw [ReducedOrderSSM.combinedObsOp_def]
+    exact (M.H (k + 1)).toEuclideanLin.toContinuousLinearMap.measurable.comp hD
+  rw [seqNormalizingConst_def, seqForecastDensity_succ]
+  exact bayesMarginalLikelihood_pos (hR (k + 1) ht) hObs (y (k + 1))
+    (bayesForecastDensity_nonneg M.G M.S hfn)
     (integrable_bayesForecastDensity hS hG hfn hfi hf1)
     (integral_bayesForecastDensity_eq_one hS hG hfn hfi hf1)
 

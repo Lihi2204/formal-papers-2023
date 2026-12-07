@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John C. Mayer, Michael J. Moorman, Gabriel
    B. Quijano, Matthew C. Williams, "Counting Rotational Sets for Laminations of the Unit Disk
-   from First Principles", arXiv:2309.11660, https://arxiv.org/abs/2309.11660v1. Original paper
+   from First Principles", arXiv:2309.11660, https://arxiv.org/abs/2309.11660v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Formalizes the concrete Section 3.3 cubic (`d = 3`, rotation number `1 / 3`) rot
 maximal two-orbit pairings, circle laminations, pullback laminations, closed-form count evaluations,
 and the subset-versus-multiset counterexample for the placement collection $P$ from
 Mayer–Moorman–Quijano–Williams, *Counting Rotational Sets for Laminations of the Unit Disk from
-First Principles* (`arXiv:2309.11660v1`, `arXiv:2309.11660`), under standard Lean axioms.
+First Principles* (`arXiv:2309.11660v2`, `arXiv:2309.11660`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ First Principles* (`arXiv:2309.11660v1`, `arXiv:2309.11660`), under standard Lea
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2309.11660v1`):
+- `main.tex` (`arXiv:2309.11660v2`):
   - Section 3.1 (Theorem 21 `\label{count}`, Lemma 22 subset-vs-multiset placement collection
     $P$): `subsetPlacements`, `card_rotationalSets_ne_subsetPlacements_example`,
     `card_rotationalSets_three_one_three_one`, `card_rotationalSets_three_one_three_two`,

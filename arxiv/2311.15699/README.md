@@ -1,12 +1,14 @@
 # On the Structure of Permutation Invariant Parking (`arXiv:2311.15699`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the combinatorics of permutation invariant parking assortments, degrees,
 characteristics, almost-constant enumerations, and invariant solution sets.
 
 ## Formalization Notes
 
 Formalized source: Douglas M. Chen, *"On the Structure of Permutation Invariant Parking"*,
-`arXiv:2311.15699` (staged LaTeX e-print `paper.tex`, initial
+`arXiv:2311.15699v1` (staged LaTeX e-print `paper.tex`, initial
 submission 2023-11-27 with 2024 bibliography entries; `SOURCE_LICENSE.txt` does not specify an
 explicit `vN` revision tag).
 

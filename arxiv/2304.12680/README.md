@@ -1,16 +1,18 @@
 # Communication-Constrained Bandits under Additive Gaussian Noise
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 of:
 
 > **Prathamesh Mayekar, Jonathan Scarlett, Vincent Y. F. Tan**, *Communication-Constrained Bandits
-> under Additive Gaussian Noise*, `arXiv:2304.12680v1` (`cs.LG`, `cs.IT`, `math.IT`, `stat.ML`),
+> under Additive Gaussian Noise*, `arXiv:2304.12680v2` (`cs.LG`, `cs.IT`, `math.IT`, `stat.ML`),
 > April 2023.
 
 ## Formalization Notes
 
 The following two repairable issues were found in the compiled source
-`main.tex` (`arXiv:2304.12680v1`). In both cases we commit an
+`main.tex` (`arXiv:2304.12680v2`). In both cases we commit an
 explicit counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 prove the adjusted formulation, and prove every downstream theorem (Theorem 3.1 and Corollary 3.2) in full
 generality.
@@ -84,7 +86,7 @@ generality.
 - **Author(s)**: Prathamesh Mayekar, Jonathan Scarlett, Vincent Y. F. Tan
 - **Copyright**: Copyright © 2023 Prathamesh Mayekar, Jonathan Scarlett, Vincent Y. F. Tan
   (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.12680 (`arXiv:2304.12680v1`); staged from
+- **Source**: https://arxiv.org/abs/2304.12680 (`arXiv:2304.12680v2`); staged from
   `main.tex`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`,
   https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -98,7 +100,7 @@ generality.
 ## Overview
 
 Every compiled definition, algorithm, lemma, theorem, corollary, and supporting information-theoretic
-fact in `main.tex` (`arXiv:2304.12680v1`, Sections 2–4 and
+fact in `main.tex` (`arXiv:2304.12680v2`, Sections 2–4 and
 Appendices A–B) is formalized in `namespace Papers.arxiv_2304_12680`.
 
 - **Unconditional power constraint and minimax regret**: The unconditional power constraint

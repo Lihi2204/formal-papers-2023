@@ -54,16 +54,16 @@ Formalizes the bottom-up Pareto-front algorithm of Lopuhaä-Zwakenberg and Stoel
 - `camready_heavy.tex` (`arXiv:2304.05812v1`, Section 6.1–6.2, Appendix E):
   - Eqs. (4)–(5) (L527–528): `CdAttackTree.totalCost_subtree_eq_add`,
     `CdAttackTree.totalDamage_subtree_eq_add`
-  - `\label{page:cu}` (L574–584): `CdAttackTree.incompleteDetPF`, `incompleteDetPF_bas`,
-    `incompleteDetPF_or`, `incompleteDetPF_and`
-  - `\label{lem:aux1}` & `\label{thm:aux}` (deterministic case, L1356–1401, L1437–1458):
+  - Section 6.1 (`C_U^D` definition, L574–584): `CdAttackTree.incompleteDetPF`,
+    `incompleteDetPF_bas`, `incompleteDetPF_or`, `incompleteDetPF_and`
+  - Lemma 2 & Theorem 10 (deterministic case, L1356–1401, L1437–1458):
     `CdAttackTree.range_evalSubtreeTriple_{bas,or,and}`,
     `CdAttackTree.paretoMin_incompleteDetPF_eq`,
     `CdAttackTree.incompleteDetPF_eq_minU_of_ne_bas`,
     `CdAttackTree.incompleteDetPF_eq_minU_of_pos_cost`
-  - `\label{thm:DgC-tree}` (L586–589): `CdAttackTree.dgc_eq_sup_incompleteDetPF`
-  - `\label{thm:CDPF-tree}` (L591–593): `CdAttackTree.cdpf_eq_paretoMin_proj_incompleteDetPF`
-  - `\label{ex:bank2.1}`, Section 6.1 diagram (L547–566, L595–619):
+  - Theorem 3 (L586–589): `CdAttackTree.dgc_eq_sup_incompleteDetPF`
+  - Theorem 4 (L591–593): `CdAttackTree.cdpf_eq_paretoMin_proj_incompleteDetPF`
+  - Example 3, Section 6.1 diagram (L547–566, L595–619):
     `factoryCD_combAndSet_dr`, `factoryCD_dr_lt`, `factoryCD_incompleteDetPF_{pb,fd,ca,dr,ps}`,
     `factoryCD_cdpf_via_incompleteDetPF`, `factoryCD_incompleteDetPF_two_ps`,
     `factoryCD_dgc_two_via_incompleteDetPF`
@@ -77,11 +77,10 @@ recursive formula for `C_U^D(v)` retains both `⟨0, 0, false⟩` and `⟨0, d(v
 agrees with `minU U (Set.range (evalSubtreeTriple v))` up to `paretoMin` at BAS leaves
 (`paretoMin_incompleteDetPF_eq`), and matches identically at all internal nodes
 (`incompleteDetPF_eq_minU_of_ne_bas`) and whenever all BAS costs are positive
-(`incompleteDetPF_eq_minU_of_pos_cost`). Both `thm:DgC-tree` and `thm:CDPF-tree` hold
-unconditionally.
+(`incompleteDetPF_eq_minU_of_pos_cost`). Both Theorem 3 and Theorem 4 hold unconditionally.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_05812
 
@@ -312,13 +311,15 @@ private lemma subtree_totalCost_eq (C : CdAttackTree V) (v : V)
     [Fintype (C.tree.subtreeNodes v)] (x : (C.tree.subtree v).Attack) :
     (C.subtree v).totalCost x =
       ∑ b : (C.tree.subtree v).Bas,
-        if x b then C.cost ⟨b.1.1, (show C.tree.nodeType b.1.1 = .bas from b.2)⟩ else 0 := rfl
+        if x b then C.cost ⟨b.1.1, (show C.tree.nodeType b.1.1 = .bas from b.2)⟩ else 0 :=
+  CdAttackTree.totalCost_def (C.subtree v) x
 
 private lemma subtree_totalDamage_eq [Finite V] (C : CdAttackTree V) (v : V)
     [Fintype (C.tree.subtreeNodes v)] (x : (C.tree.subtree v).Attack) :
     (C.subtree v).totalDamage x =
       ∑ w : C.tree.subtreeNodes v,
-        if (C.tree.subtree v).structureFun x w then C.damage w.1 else 0 := rfl
+        if (C.tree.subtree v).structureFun x w then C.damage w.1 else 0 :=
+  CdAttackTree.totalDamage_def (C.subtree v) x
 
 /-- Additive decomposition of total sub-AT cost across two distinct children in a treelike AT:
 `ĉ_v(x) = ĉ_{v₁}(x₁) + ĉ_{v₂}(x₂)`. -/
@@ -433,7 +434,7 @@ lemma evalSubtreeTriple_def (C : CdAttackTree V) (v : V) (x : (C.tree.subtree v)
     C.evalSubtreeTriple v x =
       let _ : Fintype (C.tree.subtreeNodes v) := Fintype.ofFinite _
       ⟨(C.subtree v).totalCost x, (C.subtree v).totalDamage x,
-        (C.tree.subtree v).structureFun x (C.tree.subtree v).root⟩ := rfl
+        (C.tree.subtree v).structureFun x (C.tree.subtree v).root⟩ := by rfl
 
 private lemma evalSubtreeTriple_cost (C : CdAttackTree V) (v : V)
     [inst : Fintype (C.tree.subtreeNodes v)] (x : (C.tree.subtree v).Attack) :
@@ -450,11 +451,11 @@ private lemma evalSubtreeTriple_damage (C : CdAttackTree V) (v : V)
 @[simp]
 theorem evalSubtreeTriple_reached (C : CdAttackTree V) (v : V) (x : (C.tree.subtree v).Attack) :
     (C.evalSubtreeTriple v x).reached =
-      (C.tree.subtree v).structureFun x (C.tree.subtree v).root := rfl
+      (C.tree.subtree v).structureFun x (C.tree.subtree v).root := by rfl
 
 /-- The range of `C.evalSubtreeTriple v` is finite. -/
 theorem range_evalSubtreeTriple_finite (C : CdAttackTree V) (v : V) :
-    (Set.range (C.evalSubtreeTriple v)).Finite := Set.finite_range _
+    (Set.range (C.evalSubtreeTriple v)).Finite := Set.finite_range (C.evalSubtreeTriple v)
 
 /-- At a basic attack step `v`, `Set.range (C.evalSubtreeTriple v)` consists of `(0, 0, false)` and
 `(c(v), d(v), true)`. -/
@@ -478,7 +479,8 @@ theorem range_evalSubtreeTriple_bas (C : CdAttackTree V) {v : V} (hv : C.tree.no
       rw [show (C.tree.subtree v).root = v0 from rfl,
         AttackTree.structureFun_bas x (show (C.tree.subtree v).nodeType v0 = .bas from hv)]
     have hcost : (C.subtree v).totalCost x = if x b0 then C.cost ⟨v, hv⟩ else 0 := by
-      rw [subtree_totalCost_eq]; simp only [hunivB, Finset.sum_singleton]; cases x b0 <;> rfl
+      rw [subtree_totalCost_eq]; simp only [hunivB, Finset.sum_singleton]
+      cases h : x b0 <;> simp [b0, v0]
     have hdmg : (C.subtree v).totalDamage x = if x b0 then C.damage v else 0 := by
       rw [subtree_totalDamage_eq]; simp only [hunivV, Finset.sum_singleton]
       change (if (C.tree.subtree v).structureFun x (C.tree.subtree v).root then
@@ -535,7 +537,8 @@ private lemma evalSubtreeTriple_gate_eq (C : CdAttackTree V) (htree : C.tree.IsT
     · rw [evalSubtreeTriple_damage, DTrip.combOr_damage, evalSubtreeTriple_damage,
         evalSubtreeTriple_damage, ← hreached]
       exact hdmg
-    · exact hreached
+    · rw [DTrip.combOr_reached]
+      exact hreached
   · have hreached : (C.tree.subtree v).structureFun x (C.tree.subtree v).root =
         ((C.evalSubtreeTriple v₁
             (AttackTree.subtreeAttackEquiv htree hv_ne hne hch x).1).reached &&
@@ -549,7 +552,8 @@ private lemma evalSubtreeTriple_gate_eq (C : CdAttackTree V) (htree : C.tree.IsT
     · rw [evalSubtreeTriple_damage, DTrip.combAnd_damage, evalSubtreeTriple_damage,
         evalSubtreeTriple_damage, ← hreached]
       exact hdmg
-    · exact hreached
+    · rw [DTrip.combAnd_reached]
+      exact hreached
 
 /-- Gate decomposition of `EA_v(A_v)` at an `OR`-gate:
 `EA_v(A_v) = EA_{v₁}(A_{v₁}) ▽_{d(v)} EA_{v₂}(A_{v₂})`. -/
@@ -667,7 +671,7 @@ noncomputable def incompleteDetPF [Finite V] (C : CdAttackTree V) (U : WithTop N
 
 /-- Definitional unfolding of `CdAttackTree.incompleteDetPF`. -/
 lemma incompleteDetPF_def [Finite V] (C : CdAttackTree V) (U : WithTop NNReal) (v : V) :
-    C.incompleteDetPF U v = incompleteDetPFAux C U v := rfl
+    C.incompleteDetPF U v = incompleteDetPFAux C U v := by rfl
 
 /-- Base case of `incompleteDetPF` at a basic attack step `v`. -/
 theorem incompleteDetPF_bas [Finite V] (C : CdAttackTree V) (U : WithTop NNReal) {v : V}
@@ -676,7 +680,7 @@ theorem incompleteDetPF_bas [Finite V] (C : CdAttackTree V) (U : WithTop NNReal)
       if (C.cost ⟨v, hv⟩ : WithTop NNReal) ≤ U then
         {⟨0, 0, false⟩, ⟨C.cost ⟨v, hv⟩, C.damage v, true⟩}
       else {⟨0, 0, false⟩} := by
-  rw [incompleteDetPF_def, incompleteDetPFAux, WellFounded.fix_eq, dite_eq_left hv]
+  rw [C.incompleteDetPF_def, incompleteDetPFAux, WellFounded.fix_eq, dite_eq_left hv]
 
 private lemma incompleteDetPF_gate_adj [Finite V] (C : CdAttackTree V) (U : WithTop NNReal)
     {v v₁ v₂ : V} (hv_ne : C.tree.nodeType v ≠ .bas) (hne : v₁ ≠ v₂)
@@ -801,8 +805,10 @@ theorem incompleteDetPF_subset_filterBudget (C : CdAttackTree V) (htree : C.tree
       have ht' := DTrip.minU_subset_filterBudget _ _ ht
       rw [DTrip.mem_filterBudget_iff, DTrip.mem_combOrSet_iff] at ht' ⊢
       rcases ht' with ⟨⟨t₁, ht₁, t₂, ht₂, rfl⟩, hcU⟩
-      exact ⟨⟨t₁, (ih v₁ (TransGen.single ((hch v₁).mpr (.inl rfl))) ht₁).1, t₂,
-        (ih v₂ (TransGen.single ((hch v₂).mpr (.inr rfl))) ht₂).1, rfl⟩, hcU⟩
+      exact ⟨⟨t₁, (DTrip.mem_filterBudget_iff.mp
+          (ih v₁ (TransGen.single ((hch v₁).mpr (.inl rfl))) ht₁)).1,
+        t₂, (DTrip.mem_filterBudget_iff.mp
+          (ih v₂ (TransGen.single ((hch v₂).mpr (.inr rfl))) ht₂)).1, rfl⟩, hcU⟩
     | and =>
       obtain ⟨v₁, v₂, hne, hch⟩ := AttackTree.exists_two_children_adj hbin (by rw [hv]; decide)
       rw [incompleteDetPF_and_adj C U hv hne hch, range_evalSubtreeTriple_and C htree hv hne hch]
@@ -810,8 +816,10 @@ theorem incompleteDetPF_subset_filterBudget (C : CdAttackTree V) (htree : C.tree
       have ht' := DTrip.minU_subset_filterBudget _ _ ht
       rw [DTrip.mem_filterBudget_iff, DTrip.mem_combAndSet_iff] at ht' ⊢
       rcases ht' with ⟨⟨t₁, ht₁, t₂, ht₂, rfl⟩, hcU⟩
-      exact ⟨⟨t₁, (ih v₁ (TransGen.single ((hch v₁).mpr (.inl rfl))) ht₁).1, t₂,
-        (ih v₂ (TransGen.single ((hch v₂).mpr (.inr rfl))) ht₂).1, rfl⟩, hcU⟩
+      exact ⟨⟨t₁, (DTrip.mem_filterBudget_iff.mp
+          (ih v₁ (TransGen.single ((hch v₁).mpr (.inl rfl))) ht₁)).1,
+        t₂, (DTrip.mem_filterBudget_iff.mp
+          (ih v₂ (TransGen.single ((hch v₂).mpr (.inr rfl))) ht₂)).1, rfl⟩, hcU⟩
 
 private lemma minU_incompleteDetPF_self (C : CdAttackTree V) (htree : C.tree.IsTreelike)
     (hbin : C.tree.IsBinary) (U : WithTop NNReal) (v : V) :
@@ -819,7 +827,9 @@ private lemma minU_incompleteDetPF_self (C : CdAttackTree V) (htree : C.tree.IsT
   rw [DTrip.minU_def]
   congr 1
   ext t
-  exact ⟨fun ht ↦ ht.1, fun ht ↦ ⟨ht, (C.incompleteDetPF_subset_filterBudget htree hbin U v ht).2⟩⟩
+  rw [DTrip.mem_filterBudget_iff]
+  exact ⟨fun ht ↦ ht.1, fun ht ↦ ⟨ht, (DTrip.mem_filterBudget_iff.mp
+    (C.incompleteDetPF_subset_filterBudget htree hbin U v ht)).2⟩⟩
 
 /-- Up to outer Pareto minimization, `incompleteDetPF` recovers `m_U(EA_v(A_v))` at every node `v`
 unconditionally (even when some BAS has cost `0`): `umin (C_U^D(v)) = m_U(EA_v(A_v))`. -/
@@ -936,7 +946,7 @@ theorem dgc_eq_sup_incompleteDetPF (C : CdAttackTree V) (htree : C.tree.IsTreeli
     obtain ⟨t, htmin, _⟩ := exists_mem_paretoMin_le
       (X := DTrip.filterBudget U' (Set.range (C.evalSubtreeTriple C.tree.root)))
       (DTrip.filterBudget_finite (C.range_evalSubtreeTriple_finite C.tree.root))
-      ⟨⟨_, rfl⟩, by rw [ht0_cost]; exact bot_le⟩
+      (DTrip.mem_filterBudget_iff.mpr ⟨⟨_, rfl⟩, by rw [ht0_cost]; exact bot_le⟩)
     rw [← DTrip.minU_def, ← hmin_eq] at htmin
     exact ⟨t.damage, t.cost, t.reached, paretoMin_subset _ htmin⟩
   rw [dgc_def]
@@ -945,25 +955,30 @@ theorem dgc_eq_sup_incompleteDetPF (C : CdAttackTree V) (htree : C.tree.IsTreeli
   · rintro d ⟨x, hxU, rfl⟩
     let t := C.evalSubtreeTriple C.tree.root (AttackTree.rootAttackEquiv C.tree x)
     have ht_pair := evalSubtreeTriple_root_toAttrPair C x
-    have ht_cost : t.cost = C.totalCost x := congrArg AttrPair.cost ht_pair
-    have ht_dmg : t.damage = C.totalDamage x := congrArg AttrPair.damage ht_pair
+    have ht_cost : t.cost = C.totalCost x := by
+      simpa [DTrip.toAttrPair_cost, CdAttackTree.evalAttr_cost] using congrArg AttrPair.cost ht_pair
+    have ht_dmg : t.damage = C.totalDamage x := by
+      simpa [DTrip.toAttrPair_damage, CdAttackTree.evalAttr_damage] using
+        congrArg AttrPair.damage ht_pair
     obtain ⟨t', ht'min, ht'le⟩ := exists_mem_paretoMin_le
       (X := DTrip.filterBudget U' (Set.range (C.evalSubtreeTriple C.tree.root)))
       (DTrip.filterBudget_finite (C.range_evalSubtreeTriple_finite C.tree.root))
-      ⟨⟨_, rfl⟩, by rw [ht_cost]; exact WithTop.coe_le_coe.mpr hxU⟩
+      (DTrip.mem_filterBudget_iff.mpr ⟨⟨_, rfl⟩, by rw [ht_cost]; exact WithTop.coe_le_coe.mpr hxU⟩)
     rw [← DTrip.minU_def, ← hmin_eq] at ht'min
     have hd_le : C.totalDamage x ≤ t'.damage := ht_dmg ▸ ((DTrip.le_iff t' t).mp ht'le).2.1
     exact hd_le.trans (le_csSup hfin₂.bddAbove ⟨t'.cost, t'.reached, paretoMin_subset _ ht'min⟩)
   · rintro d ⟨c, b, hmem⟩
-    rcases hsub_fb hmem with ⟨⟨x', hx'⟩, hcU⟩
+    rcases DTrip.mem_filterBudget_iff.mp (hsub_fb hmem) with ⟨⟨x', hx'⟩, hcU⟩
     let x := (AttackTree.rootAttackEquiv C.tree).symm x'
     have hpair := evalSubtreeTriple_root_toAttrPair C x
     rw [(AttackTree.rootAttackEquiv C.tree).apply_symm_apply x', hx'] at hpair
     refine le_csSup hfin₁.bddAbove ⟨x, ?_, ?_⟩
     · have hc := congrArg AttrPair.cost hpair
-      simpa using hc.symm.trans_le (WithTop.coe_le_coe.mp hcU)
+      rw [DTrip.toAttrPair_cost, CdAttackTree.evalAttr_cost] at hc
+      exact hc.symm.trans_le (WithTop.coe_le_coe.mp hcU)
     · have hd := congrArg AttrPair.damage hpair
-      simpa using hd.symm
+      rw [DTrip.toAttrPair_damage, CdAttackTree.evalAttr_damage] at hd
+      exact hd.symm
 
 /-- For a binary treelike cd-AT, `CDPF` equals `umin (π (C_∞^D(R_T)))`. -/
 theorem cdpf_eq_paretoMin_proj_incompleteDetPF (C : CdAttackTree V) (htree : C.tree.IsTreelike)

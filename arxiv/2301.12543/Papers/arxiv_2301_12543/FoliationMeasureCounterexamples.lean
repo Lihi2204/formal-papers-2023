@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -10,12 +10,13 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_12543.NormalizedField
+public import Papers.arxiv_2301_12543.Defs
 public import Papers.arxiv_2301_12543.CatSuspension
 public import TauCeti.Geometry.Manifold.Riemannian.Sum.Basic
 
 import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 import Papers.arxiv_2301_12543.Counterexamples
+import Papers.arxiv_2301_12543.NormalizedField
 import TauCeti.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.Flow.Related
 import TauCeti.Geometry.Manifold.VectorField.LieBracket
@@ -26,7 +27,7 @@ import TauCeti.Geometry.Manifold.VectorField.Related
 
 Compact smooth Riemannian manifold counterexamples documenting the strict-positivity and linear
 independence hypotheses needed for Propositions 7.2 and 7.3 of Massimo Marino and Doriano
-Brogioli, `arXiv:2301.12543v2` (`lyapunov.tex`), proved under
+Brogioli, `arXiv:2301.12543v3` (`lyapunov.tex`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -44,14 +45,14 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 7, Propositions 7.2–7.3 (`\label{prop:geo:foliation:CLF}`, lines 1316–1332 and 1443–1456
-  of `arXiv:2301.12543v2`).
+* Section 7, Propositions 7.2–7.3 (lines 1442–1458 and 1569–1582
+  of `arXiv:2301.12543v3`).
 
 ## Formalization notes
 
 See `Papers/arxiv_2301_12543/README.md` (`## Formalization Notes`) for the omitted
 `μ.IsOpenPosMeasure` and linear independence hypotheses in Propositions 7.2 and 7.3 of
-`arXiv:2301.12543v2`.
+`arXiv:2301.12543v3`.
 -/
 
 public section

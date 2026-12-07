@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Johannes G. Borgqvist, Fredrik Ohlsson,
 Xingjian Zhou, Ruth E. Baker, "Construction of integrable generalised travelling wave models and
-analytical solutions using Lie symmetries", arXiv:2310.08296 (v1),
+analytical solutions using Lie symmetries", arXiv:2310.08296 (v2),
 https://arxiv.org/abs/2310.08296. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes Section 3.2 (`thm:analytical_solution`, Remark 1, Eqs. `e
 `eq:analytical_solution`, lines 267–286) and Supplementary Material Section 4 (lines 582–606) of
 Johannes G. Borgqvist, Fredrik Ohlsson, Xingjian Zhou, and Ruth E. Baker, *Construction of
 integrable generalised travelling wave models and analytical solutions using Lie symmetries*
-(`arXiv:2310.08296v1`):
+(`arXiv:2310.08296v2`):
 
 1. **Analytical sigmoid family and parameter roots (Theorem 1)**:
    Defines `carryingCapacity`, `analyticalSolution`, and `IsParameterRoot` ($0 = F_{zG}(\omega) -

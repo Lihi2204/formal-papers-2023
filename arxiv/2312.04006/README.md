@@ -1,10 +1,12 @@
-# `arXiv:2312.04006v1`: A representation theorem for set-valued submartingales
+# `arXiv:2312.04006v2`: A representation theorem for set-valued submartingales
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source
 `Tuyen_2023_V6_final.tex` of Luc T. Tuyen and Vu T. Luan,
-*"A representation theorem for set-valued submartingales"* (`arXiv:2312.04006v1`, 2023-12-06).
+*"A representation theorem for set-valued submartingales"* (`arXiv:2312.04006v2`, 2023-12-06).
 
 ### 1. Bochner $L^2$ Stochastic Integral Representation in M-Type 2 Banach Spaces (`Tuyen_2023_V6_final.tex:206, 220, 250`)
 
@@ -55,7 +57,7 @@ All references below are to the compiled LaTeX source
 - **Title**: *A representation theorem for set-valued submartingales*
 - **Author(s)**: Luc Tri Tuyen, Vu Thai Luan (listed in the TeX source as Luc T. Tuyen, Vu T. Luan)
 - **Copyright**: Copyright © 2023 Luc Tri Tuyen, Vu Thai Luan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.04006 (`arXiv:2312.04006v1`, 2023-12-06); arXiv math.PR (2023)
+- **Source**: https://arxiv.org/abs/2312.04006 (`arXiv:2312.04006v2`, 2023-12-06); arXiv math.PR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

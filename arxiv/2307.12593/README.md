@@ -1,40 +1,42 @@
-# In Search of Maximum Non-Overlapping Codes (`arXiv:2307.12593v1`)
+# In Search of Maximum Non-Overlapping Codes (`arXiv:2307.12593v2`)
 
-Lean 4 formalization of Lidija Stanovnik, Miha Moškon, and Miha Mraz, *"In search of maximum non-overlapping codes"* (`arXiv:2307.12593v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Lidija Stanovnik, Miha Moškon, and Miha Mraz, *"In search of maximum non-overlapping codes"* (`arXiv:2307.12593v2`).
 
 ## Source & Attribution
 
 - **Title**: *In search of maximum non-overlapping codes*
 - **Author(s)**: Lidija Stanovnik, Miha Moškon, Miha Mraz
 - **Copyright**: Copyright © 2023 Lidija Stanovnik, Miha Moškon, Miha Mraz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.12593 (`arXiv:2307.12593v1`); DOI: https://doi.org/10.1007/s10623-023-01344-z; arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2307.12593 (`arXiv:2307.12593v2`); DOI: https://doi.org/10.1007/s10623-023-01344-z; arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- All mathematical definitions (Definitions 1–9), constructions (Constructions 1–6), theorems, propositions, and lemmas (numbered 1–21 under the shared LaTeX counter: Propositions 1, 2, 4, 5, 7, 9–14, 18, 21; Theorems 3, 6, 8, 15, 16, 19, 20; Lemma 17), corollaries (Corollaries 1–4), examples (Examples 1–4), remarks (Remarks 1–3), and conjectures (Conjecture 1 and Blackburn's conjecture) from Sections 2–6 of `arXiv:2307.12593v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `PaperLib.Combinatorics.Words.NonOverlappingCode`, `PaperLib.Combinatorics.Words.Bifix`, `List.wordsOfLength`, `DyckWord`, `Nat.choose`, and `ℚ` carriers.
+- All mathematical definitions (Definitions 1–9), constructions (Constructions 1–6), theorems, propositions, and lemmas (numbered 1–21 under the shared LaTeX counter: Propositions 1, 2, 4, 5, 7, 9–14, 18, 21; Theorems 3, 6, 8, 15, 16, 19, 20; Lemma 17), corollaries (Corollaries 1–4), examples (Examples 1–4), remarks (Remarks 1–3), and conjectures (Conjecture 1 and Blackburn's conjecture) from Sections 2–6 of `arXiv:2307.12593v2` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `PaperLib.Combinatorics.Words.NonOverlappingCode`, `PaperLib.Combinatorics.Words.Bifix`, `List.wordsOfLength`, `DyckWord`, `Nat.choose`, and `ℚ` carriers.
 - Conjecture 1 (`StanovnikMoskonMrazConjecture1`) and Blackburn's conjecture (`List.BlackburnNonOverlappingConjectureAt`, `List.BlackburnNonOverlappingConjecture` from `PaperLib.Combinatorics.Words.NonOverlappingCode`) are formalized as named `Prop` predicates, and Remark 3 (`blackburnConjecture_of_conjecture1`, `blackburnNonOverlappingConjecture_of_conjecture1`) is proved as an explicit implication from `StanovnikMoskonMrazConjecture1`.
 - Section 6 and Appendix A also report numerical search tables (`Table 1` for $2 \le q \le 6$ and $3 \le n \le 16$, `Table 2` for $q = 2$ and $17 \le n \le 30$, and `Table 3` for $3 \le q \le 6$ and $5 \le n \le 16$) and multi-threaded pseudocode (`Algorithm 1`–`6`) implementing the SQN optimization problem; the underlying theoretical foundations of the optimization formulation and upper-half reduction (Propositions 10–14, Theorem 15, Corollary 4) are formalized in full, while the empirical lookup tables and imperative pseudocode routines themselves are not tabulated.
 - Four minor discrepancies in the compiled source (the index range $2n + 1$ vs. $2n - 1$ in Proposition 2, Lemma 17 at $j = 2$, transposed numerical values in Remark 2, and omitted half-length bounds, variable typo, and $q \ge 3$ requirement in Construction 5) are documented with formal counterexamples and verified repairs under `## Formalization Notes` below.
 
 ## Formalization Notes
 
-1. **Index Bound in Lemma 17 (`main.tex:853–871`, `arXiv:2307.12593v1`)**:
+1. **Index Bound in Lemma 17 (`main.tex:853–871`, `arXiv:2307.12593v2`)**:
    Lemma 17 assumes positive integers $q, n, m \le n/2$ and $2 \le j \le n$, defines
    $$f(j) = (n - m - 1)\left(\frac{(n-1)q - m}{n}\right)^{n-j+1} \prod_{i=2}^{j-2} \frac{n-i}{i} + \frac{n - q - m}{n} \sum_{i=0}^{n-j} \binom{n-1}{i} \left(\frac{(n-1)q - m}{n}\right)^i,$$
    and claims $f(j) \ge f(j + 1)$. Because $2 \le j \le n$ permits $n = 2$ (and $m = 1 \le 2/2$), at $j = 2$ we have $f(2) - f(3) = (n - m - 2)\left(\frac{(n-1)q - m}{n}\right)^{n-1} < 0$ when $n = 2, m = 1, q \ge 2$; furthermore, the proof's identity $\binom{n-1}{n-j} = (n-1)\prod_{i=2}^{j-1}\frac{n-i}{i}$ and lower bound $n - m - 1 \ge \frac{n-2}{2} \ge \frac{n-(j-1)}{j-1}$ apply on $3 \le j \le n$ (and `main.tex:864` prints $\frac{n-j}{nj}$ as a minor slip for $\frac{n-(j-1)}{n(j-1)}$). The counterexample $(q, n, m, j) = (2, 2, 1, 2)$ giving $f(2) = -1/2 < 0 = f(3)$ is proved in `Papers.arxiv_2307_12593.nhalvesF_j2_counterexample`, and the repaired monotonicity on $3 \le j \le n$ (the exact range used in Proposition 18, `main.tex:923`) is proved unconditionally for all $q \ge 1$, $1 \le m \le n/2$, and $3 \le j \le n$ in `Papers.arxiv_2307_12593.nhalvesF_antitone`.
 
-2. **Transposed Numerical Values in Remark 2 (`main.tex:885–890`, `arXiv:2307.12593v1`)**:
+2. **Transposed Numerical Values in Remark 2 (`main.tex:885–890`, `arXiv:2307.12593v2`)**:
    For $n = 11$ and $q = 16$, Remark 2 writes that $\ell = 14$ yields $576\,650\,390\,625$ codewords and $\ell = 15$ yields $578\,509\,309\,952$ codewords. Those two numbers are transposed:
    $$(16 - 14) \cdot 14^{10} = 578\,509\,309\,952 > 576\,650\,390\,625 = (16 - 15) \cdot 15^{10}.$$
    With the corrected values, the example indeed confirms that $\ell = \lfloor 160 / 11 \rfloor = 14$ yields strictly more codewords than $\ell = \lceil 160 / 11 \rceil = 15$. Both exact evaluations and the inequality are verified in `Papers.arxiv_2307_12593.remark2_n11_q16_values`.
 
-3. **Omitted Index Bounds, Variable Typo, and $q \ge 3$ Condition in Construction 5 (`main.tex:216–222`, `arXiv:2307.12593v1`)**:
+3. **Omitted Index Bounds, Variable Typo, and $q \ge 3$ Condition in Construction 5 (`main.tex:216–222`, `arXiv:2307.12593v2`)**:
    The printed definitions omit the half-length index bounds from Barcucci et al. (2016) ($0 \le i \le \lfloor n / 2 \rfloor$ in $A_q(n)$, $0 \le i < \lfloor n / 2 \rfloor$ in $B_q(n)$, $\lfloor (n + 1) / 2 \rfloor \le j$ in $C_q(n)$), print $\beta \in \mathcal{M}_{q-2}(i)$ in $B_q(n)$ (`main.tex:220`) as a slip for $\alpha \in \mathcal{M}_{q-2}(i)$, and omit the $q \ge 3$ condition for maximality of $CBFS_q(n)$. Without the index bounds, the literal printed formula fails non-overlappingness at $(q, n) = (2, 6)$ (`101010`) and $(q, n) = (3, 5)$ (`10210`), proved in `Papers.arxiv_2307_12593.not_isNonOverlappingCode_barcucciCodeLiteral_zero_six` and `Papers.arxiv_2307_12593.not_isNonOverlappingCode_barcucciCodeLiteral_one_five`; at $q = 2, n = 7$, the restored $CBFS_2(7)$ is non-overlapping (size $4$) yet not maximal (`1011100` can be adjoined), proved in `Papers.arxiv_2307_12593.not_isMaximalNonOverlappingCode_barcucciCode_zero_seven` and `Papers.arxiv_2307_12593.not_isMaximalNonOverlappingCode_cbfsCode_two_seven`. Restoring the Barcucci et al. bounds and $\alpha \in \mathcal{M}_{q-2}(i)$ yields `Papers.arxiv_2307_12593.barcucciCode` and `Papers.arxiv_2307_12593.cbfsCode`, proved non-overlapping for all $q \ge 2, n \ge 2$ (`Papers.arxiv_2307_12593.isNonOverlappingCode_barcucciCode`, `Papers.arxiv_2307_12593.isNonOverlappingCode_cbfsCode`) and maximal for all $q \ge 3, n \ge 2$ (`Papers.arxiv_2307_12593.isMaximalNonOverlappingCode_barcucciCode`, `Papers.arxiv_2307_12593.isMaximalNonOverlappingCode_cbfsCode`).
 
-4. **Index Range in Proposition 2 (`main.tex:272–281`, `arXiv:2307.12593v1`)**:
+4. **Index Range in Proposition 2 (`main.tex:272–281`, `arXiv:2307.12593v2`)**:
    Proposition 2 defines the extended set $X \coloneqq \bigcup_{i=1}^{2n+1} X_i$ with $X_{2i-1} \coloneqq L_i$, $X_{2i} \coloneqq R_i$, and $X_{2n+1} \coloneqq C$. Because Construction 6 defines the partition pairs $(L_i, R_i)$ only for $1 \le i \le n - 1$, the indices $2i - 1$ and $2i$ cover $1, \dots, 2n - 2$, so the printed upper bound $2n + 1$ and top index $X_{2n+1} \coloneqq C$ are shifted by $2$ relative to $2n - 1$. In the formalization, `Papers.arxiv_2307_12593.fimmelLevel` and `Papers.arxiv_2307_12593.fimmelExtendedSet` repair the index range to `Finset.Icc 1 (2 * n - 1)` with $X_{2n-1} \coloneqq C$, and `Papers.arxiv_2307_12593.no_proper_prefix_eq_proper_suffix_fimmelExtendedSet` proves the non-overlapping prefix/suffix property explicitly for nonempty proper prefixes and suffixes ($1 \le p < |w|, |w'|$).
 
 ## Module Structure & Source Correspondence

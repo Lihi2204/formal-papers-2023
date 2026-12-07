@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alberto De Marchi, "Mixed-integer linearity in nonlinear optimization: a trust region approach",
-arXiv:2310.17285 (v1), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
+arXiv:2310.17285 (v3), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
 De Marchi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,12 +19,12 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
-# Problem Setup, Standing Assumptions, PL-Geometry, and Criticality (`arXiv:2310.17285v1`)
+# Problem Setup, Standing Assumptions, PL-Geometry, and Criticality (`arXiv:2310.17285v3`)
 
 This module formalizes the mixed-integer linear feasible set, standing assumptions `(A1)`–`(A3)`,
 partial-localization balls and neighborhoods, optimality definitions, criticality measures, and
 B-stationarity from Sections 1–2 (and Section 3.1) of Alberto De Marchi, *Mixed-integer linearity in
-nonlinear optimization: a trust region approach* (`arXiv:2310.17285v1`):
+nonlinear optimization: a trust region approach* (`arXiv:2310.17285v3`):
 
 - Mixed-integer linear feasible sets `mixedIntSet Pbar I`, fixed-integer slices `realSlice`,
   polyhedral specializations via `TauCeti.IsConvexPolyhedron`, standing assumptions
@@ -62,7 +62,7 @@ nonlinear optimization: a trust region approach* (`arXiv:2310.17285v1`):
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2310.17285v1`):
+Corresponds to `manuscript.tex` (`arXiv:2310.17285v3`):
 - Equation `\eqref{eq:P}`, Assumptions `\ref{ass:dfLipschitz}`–`\ref{ass:zbounded}`:
   `mixedIntSet`, `isClosed_mixedIntSet_of_isConvexPolyhedron`,
   `isClosed_realSlice_of_isConvexPolyhedron`, `convex_realSlice_of_isConvexPolyhedron`,

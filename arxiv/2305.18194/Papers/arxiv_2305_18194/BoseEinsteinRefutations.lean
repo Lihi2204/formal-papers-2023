@@ -20,20 +20,20 @@ import Mathlib.Tactic.Ring
 # Refutations of Section 4 ($\mathcal{R}(p, q)$-Bose--Einstein Model)
 
 Formal standard-Lean-axioms disproofs (`theorem refute_*`) of the false identities and
-distributional claims in Section 4 (`main.tex:819-1184`) of `arXiv:2305.18194v1`. Every disproof
-retains **all** standing Section 1 hypotheses (`RpqSystem` with $0 < q < p \le 1$, characteristic
-scales $\tau_1, \tau_2 > 0$ coupled to $\mathcal{R}$ via
-$[n]_{\mathcal{R}(p,q)} = [n]_{\tau_1,\tau_2}$, analyticity, Laurent convergence,
-$\mathcal{R}(1, 1) = 0$, and positivity) together with all Section 4 local hypotheses:
+distributional claims in Section 4 (`main.tex:819-1184`) of `arXiv:2305.18194v1`. Every
+disproof retains **all** standing Section 1--4 hypotheses (`RpqCoupledSystem`: `RpqSystem`
+with $0 < q < p \le 1$, analyticity, Laurent convergence, $\mathcal{R}(1, 1) = 0$, and positivity,
+together with characteristic scales $\tau_1, \tau_2 > 0$ coupled to $\mathcal{R}$ via
+$[n]_{\mathcal{R}(p,q)} = [n]_{\tau_1,\tau_2}$) together with all Section 4 local hypotheses:
 
-- `refute_thm_4_1`, `refute_thm_4_1_charalambides`: Theorem 4.1 \eqref{rpqmusk}
+- `refute_thm_4_1`, `refute_thm_4_1_charalambides`: Theorem 4.1 Eq. (44)
   (`main.tex:819-827`) on `jsRpqSystem (2/3) (1/3)` and `charalambidesRpqSystem (1/2)`.
 - `refute_thm_4_2_sum_law`, `refute_thm_4_2`, `refute_thm_4_2_charalambides`: geometric sum law
   (`main.tex:855`) and conditional Theorem 4.2 (`main.tex:843-846, 880`) on full
   $\sum_{i=0}^k W_i = n$.
-- `refute_thm_4_3_i`, `refute_thm_4_3_ii`: Theorem 4.3(i)--(ii) \eqref{i1s}, \eqref{ii1s}.
-- `refute_thm_4_4_i`, `refute_thm_4_4_ii`, `refute_thm_4_4_iii`: Theorem 4.4(i)--(iii) \eqref{ia},
-  \eqref{iia}, \eqref{iiia}.
+- `refute_thm_4_3_i`, `refute_thm_4_3_ii`: Theorem 4.3(i)--(ii) (Eq. (47) and `main.tex:895-900`).
+- `refute_thm_4_4_i`, `refute_thm_4_4_ii`, `refute_thm_4_4_iii`: Theorem 4.4(i)--(iii)
+  (`main.tex:939-955`).
 - `refute_thm_4_5_mean`, `refute_thm_4_5_var`, `refute_thm_4_5_weighted_snd`, `refute_thm_4_5_cov`:
   all four moment identities in Theorem 4.5 (`main.tex:1019-1039`) against `pqBoseEinsteinPMF` on
   `jsRpqSystem (2/3) (1/3)` (universally quantifying over `x₁ : ℕ` in `refute_thm_4_5_var`).
@@ -77,85 +77,102 @@ private lemma sum_finThree_two {α : Type*} [AddCommMonoid α] (f : (Fin 3 → F
   rw [← (Fin.consEquiv (fun _ : Fin 3 ↦ Fin 2)).sum_comp, Fintype.sum_prod_type, Fin.sum_univ_two]
   simp only [Fin.consEquiv, Equiv.coe_fn_mk, sum_finTwo_two, hcons]
 
-private lemma pqBinom_eval_2_1 (p q : ℝ) : pqBinom p q 2 1 = p + q := by
-  rw [pqBinom_succ_succ, Nat.sub_zero, pow_one, pqBinom_zero_right, mul_one, pow_one,
-    pqBinom_self, mul_one]
-private lemma pqBinom_eval_3_1 (p q : ℝ) : pqBinom p q 3 1 = p ^ 2 + q * (p + q) := by
-  rw [pqBinom_succ_succ, Nat.sub_zero, pqBinom_zero_right, mul_one, pow_one, pqBinom_eval_2_1]
-private lemma pqBinom_eval_3_2 (p q : ℝ) : pqBinom p q 3 2 = p * (p + q) + q ^ 2 := by
-  rw [pqBinom_succ_succ, show (2 : ℕ) - 1 = 1 from rfl, pow_one, pqBinom_eval_2_1,
-    pqBinom_self, mul_one]
+private lemma pqBinom_eval_2_1 (p q : ℝ) : QCalculus.pqBinom p q 2 1 = p + q := by
+  rw [QCalculus.pqBinom_succ_succ, Nat.sub_zero, pow_one, QCalculus.pqBinom_self,
+    QCalculus.pqBinom_zero_right]
+  ring
+private lemma pqBinom_eval_3_1 (p q : ℝ) : QCalculus.pqBinom p q 3 1 = p ^ 2 + q * (p + q) := by
+  rw [QCalculus.pqBinom_succ_succ', Nat.sub_zero, QCalculus.pqBinom_zero_right, mul_one, pow_one,
+    pqBinom_eval_2_1, add_comm]
+private lemma pqBinom_eval_3_2 (p q : ℝ) : QCalculus.pqBinom p q 3 2 = p * (p + q) + q ^ 2 := by
+  rw [QCalculus.pqBinom_succ_succ', show (2 : ℕ) - 1 = 1 from rfl, pow_one, pqBinom_eval_2_1,
+    QCalculus.pqBinom_self, mul_one, add_comm]
 private lemma pqBinom_eval_4_1 (p q : ℝ) :
-    pqBinom p q 4 1 = p ^ 3 + q * (p ^ 2 + q * (p + q)) := by
-  rw [pqBinom_succ_succ, Nat.sub_zero, pqBinom_zero_right, mul_one, pow_one, pqBinom_eval_3_1]
+    QCalculus.pqBinom p q 4 1 = p ^ 3 + q * (p ^ 2 + q * (p + q)) := by
+  rw [QCalculus.pqBinom_succ_succ', Nat.sub_zero, QCalculus.pqBinom_zero_right, mul_one, pow_one,
+    pqBinom_eval_3_1, add_comm]
 private lemma pqBinom_eval_4_2 (p q : ℝ) :
-    pqBinom p q 4 2 = p ^ 2 * (p ^ 2 + q * (p + q)) + q ^ 2 * (p * (p + q) + q ^ 2) := by
-  rw [pqBinom_succ_succ, show (3 : ℕ) - 1 = 2 from rfl, pqBinom_eval_3_1, pqBinom_eval_3_2]
+    QCalculus.pqBinom p q 4 2 =
+      p ^ 2 * (p ^ 2 + q * (p + q)) + q ^ 2 * (p * (p + q) + q ^ 2) := by
+  rw [QCalculus.pqBinom_succ_succ', show (3 : ℕ) - 1 = 2 from rfl, pqBinom_eval_3_1,
+    pqBinom_eval_3_2, add_comm]
 
-private lemma rpqFixedDualNumber_js (p q : ℝ) (hq_pos : 0 < q) (hq_lt_p : q < p)
-    (hp_le : p ≤ 1) (m : ℕ) :
-    rpqFixedDualNumber (jsRpqSystem p q hq_pos hq_lt_p hp_le) m =
-      (p⁻¹ ^ m - q⁻¹ ^ m) / (p - q) := by
-  change (((p : ℂ) ^ (-(m : ℤ)) - (q : ℂ) ^ (-(m : ℤ))) / ((p : ℂ) - q)).re = _
-  have hcast : (((p : ℂ) ^ (-(m : ℤ)) - (q : ℂ) ^ (-(m : ℤ))) / ((p : ℂ) - q)) =
-      (((p⁻¹ ^ m - q⁻¹ ^ m) / (p - q) : ℝ) : ℂ) := by
-    simp only [zpow_neg, zpow_natCast, ← inv_pow]; push_cast; rfl
-  rw [hcast, Complex.ofReal_re]
+private lemma pqInt_eval_js (m : ℕ) :
+    QCalculus.pqInt (2 / 3 : ℝ) (1 / 3 : ℝ) m =
+      ((2 / 3 : ℝ) ^ m - (1 / 3 : ℝ) ^ m) / (2 / 3 - 1 / 3) :=
+  QCalculus.pqInt_eq_sub_div (by norm_num) m
 
-private noncomputable def jsWitness : RpqSystem :=
+private lemma pqInt_eval_js_inv (m : ℕ) :
+    QCalculus.pqInt (2 / 3 : ℝ)⁻¹ (1 / 3 : ℝ)⁻¹ m =
+      ((2 / 3 : ℝ)⁻¹ ^ m - (1 / 3 : ℝ)⁻¹ ^ m) / ((2 / 3 : ℝ)⁻¹ - (1 / 3 : ℝ)⁻¹) :=
+  QCalculus.pqInt_eq_sub_div (by norm_num) m
+
+private lemma pqInt_eval_js_inv_norm (m : ℕ) :
+    QCalculus.pqInt (3 / 2 : ℝ) (3 : ℝ) m =
+      ((3 / 2 : ℝ) ^ m - (3 : ℝ) ^ m) / (3 / 2 - 3) :=
+  QCalculus.pqInt_eq_sub_div (by norm_num) m
+
+private noncomputable def jsWitness : RpqCoupledSystem :=
   jsRpqSystem (2 / 3) (1 / 3) (by norm_num) (by norm_num) (by norm_num)
-private lemma jsWitness_p : jsWitness.p = 2 / 3 := rfl
-private lemma jsWitness_q : jsWitness.q = 1 / 3 := rfl
-private lemma jsWitness_τ₁ : jsWitness.τ₁ = 2 / 3 := rfl
-private lemma jsWitness_τ₂ : jsWitness.τ₂ = 1 / 3 := rfl
+private lemma jsWitness_p : jsWitness.p = 2 / 3 := by simp [jsWitness]
+private lemma jsWitness_q : jsWitness.q = 1 / 3 := by simp [jsWitness]
+private lemma jsWitness_τ₁ : jsWitness.τ₁ = 2 / 3 := by simp [jsWitness]
+private lemma jsWitness_τ₂ : jsWitness.τ₂ = 1 / 3 := by simp [jsWitness]
 private lemma jsWitness_p_lt_one : jsWitness.p < 1 := by norm_num [jsWitness_p]
 private lemma jsWitness_τ₂_le_τ₁ : jsWitness.τ₂ ≤ jsWitness.τ₁ := by
   norm_num [jsWitness_τ₁, jsWitness_τ₂]
-private lemma jsWitness_rpqNumber (m : ℕ) : rpqNumber jsWitness m = pqNumber (2 / 3) (1 / 3) m :=
+private lemma jsWitness_rpqNumber (m : ℕ) :
+    rpqNumber jsWitness.toRpqSystem m = QCalculus.pqInt (2 / 3) (1 / 3) m :=
   rpqNumber_jsRpqSystem (2 / 3) (1 / 3) _ _ _ m
 private lemma jsWitness_rpqFactorial (m : ℕ) :
-    rpqFactorial jsWitness m = pqFactorial (2 / 3) (1 / 3) m :=
+    rpqFactorial jsWitness.toRpqSystem m = QCalculus.pqFactorial (2 / 3) (1 / 3) m :=
   rpqFactorial_jsRpqSystem (2 / 3) (1 / 3) _ _ _ m
-private lemma jsWitness_rpqBinom (a b : ℕ) : rpqBinom jsWitness a b = pqBinom (2 / 3) (1 / 3) a b :=
+private lemma jsWitness_rpqBinom (a b : ℕ) :
+    rpqBinom jsWitness.toRpqSystem a b = QCalculus.pqBinom (2 / 3) (1 / 3) a b :=
   rpqBinom_jsRpqSystem (2 / 3) (1 / 3) _ _ _ a b
 private lemma jsWitness_rpqDescFactorial (x i : ℕ) :
-    rpqDescFactorial jsWitness x i = pqDescFactorial (2 / 3) (1 / 3) x i :=
+    rpqDescFactorial jsWitness.toRpqSystem x i = pqDescFactorial (2 / 3) (1 / 3) x i :=
   rpqDescFactorial_jsRpqSystem (2 / 3) (1 / 3) _ _ _ x i
 private lemma jsWitness_rpqFixedDualNumber (m : ℕ) :
-    rpqFixedDualNumber jsWitness m = ((2 / 3 : ℝ)⁻¹ ^ m - (1 / 3 : ℝ)⁻¹ ^ m) / (2 / 3 - 1 / 3) :=
-  rpqFixedDualNumber_js (2 / 3) (1 / 3) _ _ _ m
+    rpqFixedDualNumber jsWitness.toRpqSystem m =
+      ((2 / 3 : ℝ)⁻¹ ^ m - (1 / 3 : ℝ)⁻¹ ^ m) / (2 / 3 - 1 / 3) :=
+  rpqFixedDualNumber_jsRpqSystem (2 / 3) (1 / 3) _ _ _ m
 private lemma jsWitness_rpqFixedDualNumber_ne (m : ℕ) (hm : 1 ≤ m) :
-    rpqFixedDualNumber jsWitness m ≠ 0 := by
+    rpqFixedDualNumber jsWitness.toRpqSystem m ≠ 0 := by
   rw [jsWitness_rpqFixedDualNumber]
   exact div_ne_zero (sub_ne_zero.mpr (pow_lt_pow_left₀ (by norm_num) (by norm_num)
     (Nat.pos_iff_ne_zero.mp hm)).ne) (by norm_num)
-private lemma jsWitness_rpqFixedDualBinom_2_1 : rpqFixedDualBinom jsWitness 2 1 = 9 / 2 := by
-  have hb : rpqFixedDualBinom jsWitness 2 1 =
-      (1 * rpqFixedDualNumber jsWitness 1 * rpqFixedDualNumber jsWitness 2) /
-        ((1 * rpqFixedDualNumber jsWitness 1) * (1 * rpqFixedDualNumber jsWitness 1)) := rfl
-  rw [hb, jsWitness_rpqFixedDualNumber, jsWitness_rpqFixedDualNumber]; norm_num
+private lemma jsWitness_rpqFixedDualBinom_2_1 :
+    rpqFixedDualBinom jsWitness.toRpqSystem 2 1 = 9 / 2 := by
+  rw [rpqFixedDualBinom_def]
+  simp only [show (1 : ℕ) ≤ 2 by decide, ↓reduceIte, show (2 : ℕ) - 1 = 1 from rfl,
+    rpqFixedDualFactorial_succ, rpqFixedDualFactorial_zero, jsWitness_rpqFixedDualNumber]
+  norm_num
 
-private noncomputable def charWitness : RpqSystem :=
+private noncomputable def charWitness : RpqCoupledSystem :=
   charalambidesRpqSystem (1 / 2) (by norm_num) (by norm_num)
-private lemma charWitness_p : charWitness.p = 1 := rfl
-private lemma charWitness_q : charWitness.q = 1 / 2 := rfl
-private lemma charWitness_τ₁ : charWitness.τ₁ = 1 := rfl
-private lemma charWitness_τ₂ : charWitness.τ₂ = 1 / 2 := rfl
+private lemma charWitness_p : charWitness.p = 1 := by simp [charWitness]
+private lemma charWitness_q : charWitness.q = 1 / 2 := by simp [charWitness]
+private lemma charWitness_τ₁ : charWitness.τ₁ = 1 := by simp [charWitness]
+private lemma charWitness_τ₂ : charWitness.τ₂ = 1 / 2 := by simp [charWitness]
 private lemma charWitness_τ₂_le_τ₁ : charWitness.τ₂ ≤ charWitness.τ₁ := by
   norm_num [charWitness_τ₁, charWitness_τ₂]
 private lemma charWitness_rpqFixedDualNumber (m : ℕ) :
-    rpqFixedDualNumber charWitness m = ((1 : ℝ)⁻¹ ^ m - (1 / 2 : ℝ)⁻¹ ^ m) / (1 - 1 / 2) :=
-  rpqFixedDualNumber_js 1 (1 / 2) _ _ _ m
+    rpqFixedDualNumber charWitness.toRpqSystem m =
+      ((1 : ℝ)⁻¹ ^ m - (1 / 2 : ℝ)⁻¹ ^ m) / (1 - 1 / 2) := by
+  rw [charWitness, charalambidesRpqSystem_eq]
+  exact rpqFixedDualNumber_jsRpqSystem 1 (1 / 2) _ _ _ m
 private lemma charWitness_rpqFixedDualNumber_ne (m : ℕ) (hm : 1 ≤ m) :
-    rpqFixedDualNumber charWitness m ≠ 0 := by
+    rpqFixedDualNumber charWitness.toRpqSystem m ≠ 0 := by
   rw [charWitness_rpqFixedDualNumber]
   exact div_ne_zero (sub_ne_zero.mpr (pow_lt_pow_left₀ (by norm_num) (by norm_num)
     (Nat.pos_iff_ne_zero.mp hm)).ne) (by norm_num)
-private lemma charWitness_rpqFixedDualBinom_2_1 : rpqFixedDualBinom charWitness 2 1 = 3 := by
-  have hb : rpqFixedDualBinom charWitness 2 1 =
-      (1 * rpqFixedDualNumber charWitness 1 * rpqFixedDualNumber charWitness 2) /
-        ((1 * rpqFixedDualNumber charWitness 1) * (1 * rpqFixedDualNumber charWitness 1)) := rfl
-  rw [hb, charWitness_rpqFixedDualNumber, charWitness_rpqFixedDualNumber]; norm_num
+private lemma charWitness_rpqFixedDualBinom_2_1 :
+    rpqFixedDualBinom charWitness.toRpqSystem 2 1 = 3 := by
+  rw [rpqFixedDualBinom_def]
+  simp only [show (1 : ℕ) ≤ 2 by decide, ↓reduceIte, show (2 : ℕ) - 1 = 1 from rfl,
+    rpqFixedDualFactorial_succ, rpqFixedDualFactorial_zero, charWitness_rpqFixedDualNumber]
+  norm_num
 
 private lemma tsum_pqBoseEinsteinPMF_mul {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (k n : ℕ)
     (g : (Fin k → ℕ) → ℝ) :
@@ -226,24 +243,25 @@ private lemma toReal_map_sum_geomProdPMF (k n : ℕ) {τ₁ τ₂ θ : ℝ} (hτ
   rw [ENNReal.toReal_sum fun _ _ ↦ PMF.apply_ne_top _ _,
     Finset.sum_image (fun u _ v _ huv ↦ by ext i; exact congrFun huv i)]
 
-/-- **Formal disproof of Theorem 4.1 \eqref{rpqmusk}** (`main.tex:819-827`,
+/-- **Formal disproof of Theorem 4.1 Eq. (44)** (`main.tex:819-827`,
 `arXiv:2305.18194v1`): on `jsRpqSystem (2/3) (1/3)` ($0 < q < p < 1$) at $k = 1, n = 1$,
-the compiled mass function sums to $8/81 \ne 1$ under both `pqBinom S.p⁻¹ S.q⁻¹` and
+the compiled mass function sums to $8/81 \ne 1$ under both `QCalculus.pqBinom S.p⁻¹ S.q⁻¹` and
 `rpqFixedDualBinom S`. -/
 theorem refute_thm_4_1 :
-    ¬ (∀ (S : RpqSystem) (k n : ℕ), S.p < 1 → 1 ≤ k → 1 ≤ n →
-      (∀ m : ℕ, 1 ≤ m → rpqFixedDualNumber S m ≠ 0) →
+    ¬ (∀ (S : RpqCoupledSystem) (k n : ℕ), S.p < 1 → 1 ≤ k → 1 ≤ n →
+      (∀ m : ℕ, 1 ≤ m → rpqFixedDualNumber S.toRpqSystem m ≠ 0) →
       let Φ : (Fin k → Fin (n + 1)) → ℝ := fun x ↦
         S.τ₁ ^ (-(weightedDescSum (fun j ↦ (x j : ℕ)) : ℤ) + 2 * (k : ℤ) * n +
             (((k + 1).choose 2 : ℕ) : ℤ)) *
           S.τ₂ ^ (weightedDescSum (fun j ↦ (x j : ℕ)))
       (∑ x : Fin k → Fin (n + 1) with (∑ j : Fin k, (x j : ℕ)) ≤ n,
-        Φ x / pqBinom S.p⁻¹ S.q⁻¹ (k + n) n = 1) ∨
+        Φ x / QCalculus.pqBinom S.p⁻¹ S.q⁻¹ (k + n) n = 1) ∨
       (∑ x : Fin k → Fin (n + 1) with (∑ j : Fin k, (x j : ℕ)) ≤ n,
-        Φ x / rpqFixedDualBinom S (k + n) n = 1)) := by
+        Φ x / rpqFixedDualBinom S.toRpqSystem (k + n) n = 1)) := by
   intro h
-  have hb : pqBinom (2 / 3)⁻¹ (1 / 3)⁻¹ (1 + 1) 1 = 9 / 2 := by
-    rw [show (1 : ℕ) + 1 = 2 from rfl, pqBinom_eval_2_1]; norm_num
+  have hb : QCalculus.pqBinom (2 / 3 : ℝ)⁻¹ (1 / 3 : ℝ)⁻¹ (1 + 1) 1 = 9 / 2 := by
+    change QCalculus.pqBinom (2 / 3 : ℝ)⁻¹ (1 / 3 : ℝ)⁻¹ 2 1 = 9 / 2
+    rw [pqBinom_eval_2_1]; norm_num
   rcases h jsWitness 1 1 jsWitness_p_lt_one (by decide) (by decide)
     jsWitness_rpqFixedDualNumber_ne with hfn | hfn
   on_goal 1 => rw [jsWitness_p, jsWitness_q, hb] at hfn
@@ -253,23 +271,23 @@ theorem refute_thm_4_1 :
     rw [jsWitness_τ₁, jsWitness_τ₂, Finset.sum_filter, sum_finOne_fun, Fin.sum_univ_two] at hfn
     simp only [weightedDescSum_def, Fin.sum_univ_one] at hfn; norm_num [zpow_neg] at hfn
 
-/-- **Charalambides $p = 1$ disproof of Theorem 4.1 \eqref{rpqmusk}** (`main.tex:819-827`,
+/-- **Charalambides $p = 1$ disproof of Theorem 4.1 Eq. (44)** (`main.tex:819-827`,
 `arXiv:2305.18194v1`): specifically on `charalambidesRpqSystem q` ($p = 1, 0 < q < 1$), at
 $q = 1/2, k = 1, n = 1$, the compiled mass function sums to $1/2 \ne 1$. -/
 theorem refute_thm_4_1_charalambides :
     ¬ (∀ (q : ℝ) (hq0 : 0 < q) (hq1 : q < 1) (k n : ℕ), 1 ≤ k → 1 ≤ n →
       let S := charalambidesRpqSystem q hq0 hq1
-      (∀ m : ℕ, 1 ≤ m → rpqFixedDualNumber S m ≠ 0) →
+      (∀ m : ℕ, 1 ≤ m → rpqFixedDualNumber S.toRpqSystem m ≠ 0) →
       let Φ : (Fin k → Fin (n + 1)) → ℝ := fun x ↦
         S.τ₁ ^ (-(weightedDescSum (fun j ↦ (x j : ℕ)) : ℤ) + 2 * (k : ℤ) * n +
             (((k + 1).choose 2 : ℕ) : ℤ)) *
           S.τ₂ ^ (weightedDescSum (fun j ↦ (x j : ℕ)))
       (∑ x : Fin k → Fin (n + 1) with (∑ j : Fin k, (x j : ℕ)) ≤ n,
-        Φ x / pqBinom S.p⁻¹ S.q⁻¹ (k + n) n = 1) ∨
+        Φ x / QCalculus.pqBinom S.p⁻¹ S.q⁻¹ (k + n) n = 1) ∨
       (∑ x : Fin k → Fin (n + 1) with (∑ j : Fin k, (x j : ℕ)) ≤ n,
-        Φ x / rpqFixedDualBinom S (k + n) n = 1)) := by
+        Φ x / rpqFixedDualBinom S.toRpqSystem (k + n) n = 1)) := by
   intro h
-  have hb : pqBinom (1 : ℝ)⁻¹ (1 / 2)⁻¹ (1 + 1) 1 = 3 := by
+  have hb : QCalculus.pqBinom (1 : ℝ)⁻¹ (1 / 2)⁻¹ (1 + 1) 1 = 3 := by
     rw [show (1 : ℕ) + 1 = 2 from rfl, pqBinom_eval_2_1]; norm_num
   rcases h (1 / 2) (by norm_num) (by norm_num) 1 1 (by decide) (by decide)
       charWitness_rpqFixedDualNumber_ne with hfn | hfn
@@ -278,14 +296,14 @@ theorem refute_thm_4_1_charalambides :
       (charWitness.τ₁ ^ (-(weightedDescSum (fun j ↦ (x j : ℕ)) : ℤ) + 2 * (1 : ℤ) * 1 +
           (((1 + 1).choose 2 : ℕ) : ℤ)) *
         charWitness.τ₂ ^ (weightedDescSum (fun j ↦ (x j : ℕ)))) /
-        pqBinom charWitness.p⁻¹ charWitness.q⁻¹ (1 + 1) 1) = 1 at hfn
+        QCalculus.pqBinom charWitness.p⁻¹ charWitness.q⁻¹ (1 + 1) 1) = 1 at hfn
     rw [charWitness_p, charWitness_q, hb] at hfn
   on_goal 2 =>
     change (∑ x : Fin 1 → Fin 2 with (∑ j : Fin 1, (x j : ℕ)) ≤ 1,
       (charWitness.τ₁ ^ (-(weightedDescSum (fun j ↦ (x j : ℕ)) : ℤ) + 2 * (1 : ℤ) * 1 +
           (((1 + 1).choose 2 : ℕ) : ℤ)) *
         charWitness.τ₂ ^ (weightedDescSum (fun j ↦ (x j : ℕ)))) /
-        rpqFixedDualBinom charWitness (1 + 1) 1) = 1 at hfn
+        rpqFixedDualBinom charWitness.toRpqSystem (1 + 1) 1) = 1 at hfn
     rw [charWitness_rpqFixedDualBinom_2_1] at hfn
   all_goals
     rw [charWitness_τ₁, charWitness_τ₂, Finset.sum_filter, sum_finOne_fun, Fin.sum_univ_two] at hfn
@@ -295,10 +313,11 @@ theorem refute_thm_4_1_charalambides :
 on `jsRpqSystem (2/3) (1/3)` ($0 < q < p < 1$) at $\theta = 1/2, k = 1, n = 1$, the true sum
 probability $P(U_2 = 1) = 9/32$, whereas `main.tex:855` gives $1/8$. -/
 theorem refute_thm_4_2_sum_law :
-    ¬ (∀ (S : RpqSystem) (hτ : S.τ₂ ≤ S.τ₁) (θ : ℝ) (hθ₀ : 0 < θ) (hθ₁ : θ < 1)
+    ¬ (∀ (S : RpqCoupledSystem) (hτ : S.τ₂ ≤ S.τ₁) (θ : ℝ) (hθ₀ : 0 < θ) (hθ₁ : θ < 1)
       (k n : ℕ), S.p < 1 → 1 ≤ k → 1 ≤ n →
       (((geomProdPMF k S.hτ₂_pos hτ hθ₀ hθ₁).map (fun w ↦ ∑ i : Fin (k + 1), w i)) n).toReal =
-        rpqBinom S (k + n) n * θ ^ n * ∏ i : Fin (k + 1), (S.τ₁ ^ i.1 - θ * S.τ₂ ^ i.1)) := by
+        rpqBinom S.toRpqSystem (k + n) n * θ ^ n *
+          ∏ i : Fin (k + 1), (S.τ₁ ^ i.1 - θ * S.τ₂ ^ i.1)) := by
   intro h
   have h1 := h jsWitness jsWitness_τ₂_le_τ₁ (1 / 2) (by norm_num) (by norm_num) 1 1
     jsWitness_p_lt_one (by decide) (by decide)
@@ -312,11 +331,11 @@ theorem refute_thm_4_2_sum_law :
 /-- **Formal disproof of Theorem 4.2** (`main.tex:843-846, 880`, `arXiv:2305.18194v1`):
 using the full conditioning event $\sum_{i=0}^k W_i = n$ on `geomProdPMF`, for
 `jsRpqSystem (2/3) (1/3)` ($0 < q < p < 1$) at $\theta = 1/2, k = 1, n = 1, w = (0)$, the true
-conditional mass is $1/3$ whereas \eqref{rpqmusk} gives $16/243$. -/
+conditional mass is $1/3$ whereas Eq. (44) gives $16/243$. -/
 theorem refute_thm_4_2 :
-    ¬ (∀ (S : RpqSystem) (hτ : S.τ₂ ≤ S.τ₁) (θ : ℝ) (hθ₀ : 0 < θ) (hθ₁ : θ < 1)
+    ¬ (∀ (S : RpqCoupledSystem) (hτ : S.τ₂ ≤ S.τ₁) (θ : ℝ) (hθ₀ : 0 < θ) (hθ₁ : θ < 1)
       (k n : ℕ), S.p < 1 → 1 ≤ k → 1 ≤ n →
-      (∀ m : ℕ, 1 ≤ m → rpqFixedDualNumber S m ≠ 0) →
+      (∀ m : ℕ, 1 ≤ m → rpqFixedDualNumber S.toRpqSystem m ≠ 0) →
       ∀ (hex : ∃ z ∈ {w : Fin (k + 1) → ℕ | ∑ i : Fin (k + 1), w i = n},
           z ∈ (geomProdPMF k S.hτ₂_pos hτ hθ₀ hθ₁).support)
         (w : Fin k → ℕ), (∑ j : Fin k, w j) ≤ n →
@@ -326,10 +345,10 @@ theorem refute_thm_4_2 :
             S.τ₂ ^ weightedDescSum x
         ((((geomProdPMF k S.hτ₂_pos hτ hθ₀ hθ₁).filter
             {w : Fin (k + 1) → ℕ | ∑ i : Fin (k + 1), w i = n} hex).map Fin.init) w).toReal =
-          Φ w / pqBinom S.p⁻¹ S.q⁻¹ (k + n) n ∨
+          Φ w / QCalculus.pqBinom S.p⁻¹ S.q⁻¹ (k + n) n ∨
         ((((geomProdPMF k S.hτ₂_pos hτ hθ₀ hθ₁).filter
             {w : Fin (k + 1) → ℕ | ∑ i : Fin (k + 1), w i = n} hex).map Fin.init) w).toReal =
-          Φ w / rpqFixedDualBinom S (k + n) n) := by
+          Φ w / rpqFixedDualBinom S.toRpqSystem (k + n) n) := by
   intro h
   have hex : ∃ z ∈ {w : Fin (1 + 1) → ℕ | ∑ i : Fin (1 + 1), w i = 1},
       z ∈ (geomProdPMF 1 jsWitness.hτ₂_pos jsWitness_τ₂_le_τ₁
@@ -341,15 +360,16 @@ theorem refute_thm_4_2 :
           (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)).filter
           {w : Fin (1 + 1) → ℕ | ∑ i : Fin (1 + 1), w i = 1} hex).map Fin.init) ![0]).toReal =
         1 / 3 := by
-    trans ((pqBoseEinsteinPMF (inv_pos.mpr jsWitness.hp_pos)
-        (inv_pos.mpr jsWitness.hq_pos).le 1 1) ![0]).toReal
-    · congr 2; exact pq_geom_filter_map_eq_boseEinstein jsWitness.hp_pos jsWitness.hq_pos
-        jsWitness.hq_lt_p.le (by norm_num) (by norm_num) 1 1 hex
-    rw [toReal_pqBoseEinsteinPMF_apply, pqBoseEinsteinWeight_def, jsWitness_p, jsWitness_q]
+    trans ((pqBoseEinsteinPMF (inv_pos.mpr jsWitness.hτ₁_pos)
+        (inv_pos.mpr jsWitness.hτ₂_pos).le 1 1) ![0]).toReal
+    · congr 2; exact pq_geom_filter_map_eq_boseEinstein jsWitness.hτ₁_pos jsWitness.hτ₂_pos
+        jsWitness_τ₂_le_τ₁ (by norm_num) (by norm_num) 1 1 hex
+    rw [toReal_pqBoseEinsteinPMF_apply, pqBoseEinsteinWeight_def, jsWitness_τ₁, jsWitness_τ₂]
     simp only [Fin.sum_univ_one, Matrix.cons_val_zero, weightedDescSum_def]
-    norm_num [pqBinom_eval_2_1]
-  have hb : pqBinom (2 / 3)⁻¹ (1 / 3)⁻¹ (1 + 1) 1 = 9 / 2 := by
-    rw [show (1 : ℕ) + 1 = 2 from rfl, pqBinom_eval_2_1]; norm_num
+    norm_num [pqBinom_eval_2_1, pqInt_eval_js_inv, pqInt_eval_js_inv_norm]
+  have hb : QCalculus.pqBinom (2 / 3 : ℝ)⁻¹ (1 / 3 : ℝ)⁻¹ (1 + 1) 1 = 9 / 2 := by
+    change QCalculus.pqBinom (2 / 3 : ℝ)⁻¹ (1 / 3 : ℝ)⁻¹ 2 1 = 9 / 2
+    rw [pqBinom_eval_2_1]; norm_num
   rcases h jsWitness jsWitness_τ₂_le_τ₁ (1 / 2) (by norm_num) (by norm_num) 1 1
     jsWitness_p_lt_one (by decide) (by decide) jsWitness_rpqFixedDualNumber_ne hex ![0]
     (by simp) with hfn | hfn
@@ -362,80 +382,81 @@ theorem refute_thm_4_2 :
 /-- **Charalambides $p = 1$ disproof of Theorem 4.2** (`main.tex:843-846, 880`,
 `arXiv:2305.18194v1`): specifically on `charalambidesRpqSystem q` ($p = 1, 0 < q < 1$), at
 $q = 1/2, \theta = 1/2, k = 1, n = 1, w = (1)$, the true conditional mass is $2/3$ whereas
-\eqref{rpqmusk} gives $1/6$. -/
+Eq. (44) gives $1/6$. -/
 theorem refute_thm_4_2_charalambides :
     ¬ (∀ (q : ℝ) (hq0 : 0 < q) (hq1 : q < 1) (θ : ℝ) (hθ₀ : 0 < θ) (hθ₁ : θ < 1)
       (k n : ℕ), 1 ≤ k → 1 ≤ n →
       let S := charalambidesRpqSystem q hq0 hq1
-      (∀ m : ℕ, 1 ≤ m → rpqFixedDualNumber S m ≠ 0) →
+      (∀ m : ℕ, 1 ≤ m → rpqFixedDualNumber S.toRpqSystem m ≠ 0) →
       ∀ (hex : ∃ z ∈ {w : Fin (k + 1) → ℕ | ∑ i : Fin (k + 1), w i = n},
-          z ∈ (geomProdPMF k S.hτ₂_pos hq1.le hθ₀ hθ₁).support)
+          z ∈ (geomProdPMF k hq0 hq1.le hθ₀ hθ₁).support)
         (w : Fin k → ℕ), (∑ j : Fin k, w j) ≤ n →
         let Φ : (Fin k → ℕ) → ℝ := fun x ↦
           S.τ₁ ^ (-(weightedDescSum x : ℤ) + 2 * (k : ℤ) * n +
               (((k + 1).choose 2 : ℕ) : ℤ)) *
             S.τ₂ ^ weightedDescSum x
-        ((((geomProdPMF k S.hτ₂_pos hq1.le hθ₀ hθ₁).filter
+        ((((geomProdPMF k hq0 hq1.le hθ₀ hθ₁).filter
             {w : Fin (k + 1) → ℕ | ∑ i : Fin (k + 1), w i = n} hex).map Fin.init) w).toReal =
-          Φ w / pqBinom S.p⁻¹ S.q⁻¹ (k + n) n ∨
-        ((((geomProdPMF k S.hτ₂_pos hq1.le hθ₀ hθ₁).filter
+          Φ w / QCalculus.pqBinom S.p⁻¹ S.q⁻¹ (k + n) n ∨
+        ((((geomProdPMF k hq0 hq1.le hθ₀ hθ₁).filter
             {w : Fin (k + 1) → ℕ | ∑ i : Fin (k + 1), w i = n} hex).map Fin.init) w).toReal =
-          Φ w / rpqFixedDualBinom S (k + n) n) := by
+          Φ w / rpqFixedDualBinom S.toRpqSystem (k + n) n) := by
   intro h
   have hex : ∃ z ∈ {w : Fin (1 + 1) → ℕ | ∑ i : Fin (1 + 1), w i = 1},
-      z ∈ (geomProdPMF 1 charWitness.hτ₂_pos charWitness_τ₂_le_τ₁
+      z ∈ (geomProdPMF 1 (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) ≤ 1)
         (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)).support :=
     ⟨![1, 0], by simp [Fin.sum_univ_two],
-      mem_support_geomProdPMF 1 charWitness.hτ₂_pos charWitness_τ₂_le_τ₁ _ _ ![1, 0]⟩
+      mem_support_geomProdPMF 1 _ _ _ _ ![1, 0]⟩
   have hlhs :
-      ((((geomProdPMF 1 charWitness.hτ₂_pos charWitness_τ₂_le_τ₁
+      ((((geomProdPMF 1 (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) ≤ 1)
           (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)).filter
           {w : Fin (1 + 1) → ℕ | ∑ i : Fin (1 + 1), w i = 1} hex).map Fin.init) ![1]).toReal =
         2 / 3 := by
-    trans ((pqBoseEinsteinPMF (inv_pos.mpr charWitness.hp_pos)
-        (inv_pos.mpr charWitness.hq_pos).le 1 1) ![1]).toReal
-    · congr 2; exact pq_geom_filter_map_eq_boseEinstein charWitness.hp_pos charWitness.hq_pos
-        charWitness.hq_lt_p.le (by norm_num) (by norm_num) 1 1 hex
-    rw [toReal_pqBoseEinsteinPMF_apply, pqBoseEinsteinWeight_def, charWitness_p, charWitness_q]
+    trans ((pqBoseEinsteinPMF (inv_pos.mpr (by norm_num : (0 : ℝ) < 1))
+        (inv_pos.mpr (by norm_num : (0 : ℝ) < 1 / 2)).le 1 1) ![1]).toReal
+    · congr 2; exact pq_geom_filter_map_eq_boseEinstein (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num) 1 1 hex
+    rw [toReal_pqBoseEinsteinPMF_apply, pqBoseEinsteinWeight_def]
     simp only [Fin.sum_univ_one, Matrix.cons_val_zero, weightedDescSum_def]
-    norm_num [pqBinom_eval_2_1]
-  have hb : pqBinom (1 : ℝ)⁻¹ (1 / 2)⁻¹ (1 + 1) 1 = 3 := by
+    rw [show (1 : ℕ) + 1 = 2 from rfl, pqBinom_eval_2_1]
+    norm_num
+  have hb : QCalculus.pqBinom (1 : ℝ)⁻¹ (1 / 2)⁻¹ (1 + 1) 1 = 3 := by
     rw [show (1 : ℕ) + 1 = 2 from rfl, pqBinom_eval_2_1]; norm_num
   rcases h (1 / 2) (by norm_num) (by norm_num) (1 / 2) (by norm_num) (by norm_num) 1 1
       (by decide) (by decide) charWitness_rpqFixedDualNumber_ne hex ![1] (by simp) with hfn | hfn
   on_goal 1 =>
-    change ((((geomProdPMF 1 charWitness.hτ₂_pos charWitness_τ₂_le_τ₁ _ _).filter
+    change ((((geomProdPMF 1 _ _ _ _).filter
         {w : Fin (1 + 1) → ℕ | ∑ i : Fin (1 + 1), w i = 1} hex).map Fin.init) ![1]).toReal =
       (charWitness.τ₁ ^ (-(weightedDescSum (![1] : Fin 1 → ℕ) : ℤ) + 2 * (1 : ℤ) * 1 +
           (((1 + 1).choose 2 : ℕ) : ℤ)) *
         charWitness.τ₂ ^ weightedDescSum (![1] : Fin 1 → ℕ)) /
-        pqBinom charWitness.p⁻¹ charWitness.q⁻¹ (1 + 1) 1 at hfn
+        QCalculus.pqBinom charWitness.p⁻¹ charWitness.q⁻¹ (1 + 1) 1 at hfn
     rw [charWitness_p, charWitness_q, hb] at hfn
   on_goal 2 =>
-    change ((((geomProdPMF 1 charWitness.hτ₂_pos charWitness_τ₂_le_τ₁ _ _).filter
+    change ((((geomProdPMF 1 _ _ _ _).filter
         {w : Fin (1 + 1) → ℕ | ∑ i : Fin (1 + 1), w i = 1} hex).map Fin.init) ![1]).toReal =
       (charWitness.τ₁ ^ (-(weightedDescSum (![1] : Fin 1 → ℕ) : ℤ) + 2 * (1 : ℤ) * 1 +
           (((1 + 1).choose 2 : ℕ) : ℤ)) *
         charWitness.τ₂ ^ weightedDescSum (![1] : Fin 1 → ℕ)) /
-        rpqFixedDualBinom charWitness (1 + 1) 1 at hfn
+        rpqFixedDualBinom charWitness.toRpqSystem (1 + 1) 1 at hfn
     rw [charWitness_rpqFixedDualBinom_2_1] at hfn
   all_goals
     rw [hlhs, charWitness_τ₁, charWitness_τ₂] at hfn
     simp only [weightedDescSum_def, Fin.sum_univ_one] at hfn; norm_num at hfn
 
-/-- **Formal disproof of Theorem 4.3(i) \eqref{i1s}** (`main.tex:890-894`,
+/-- **Formal disproof of Theorem 4.3(i) Eq. (47)** (`main.tex:890-894`,
 `arXiv:2305.18194v1`): on `jsRpqSystem (2/3) (1/3)` ($0 < q < p < 1$) at $k = 2, r = 1, n = 1$,
 the compiled marginal formula sums to $98415/3584 \ne 1$ and evaluates at $x = (0)$ to
 $19683/896 > 1$, disagreeing with the exact marginal of `pqBoseEinsteinFinPMF` at both
 $(p, q)$ ($6/7$) and $(p^{-1}, q^{-1})$ ($3/7$). -/
 theorem refute_thm_4_3_i :
-    ¬ (∀ (S : RpqSystem) (k r n : ℕ), 1 ≤ r → ∀ (hrk : r < k), 1 ≤ n → S.p < 1 →
+    ¬ (∀ (S : RpqCoupledSystem) (k r n : ℕ), 1 ≤ r → ∀ (hrk : r < k), 1 ≤ n → S.p < 1 →
       let Φ₁ : (Fin r → Fin (n + 1)) → ℝ := fun x ↦
         S.τ₂ ^ (∑ j : Fin r, (k - j.1) * (x j : ℕ)) /
           S.τ₁ ^ ((∑ j : Fin r, (k - j.1) * (x j : ℕ)) + 2 * k * n + (k + 1).choose 2)
       let rhs : (Fin r → Fin (n + 1)) → ℝ := fun x ↦
-        Φ₁ x * rpqBinom S (k - r + n - ∑ j : Fin r, (x j : ℕ))
-          (n - ∑ j : Fin r, (x j : ℕ)) / rpqBinom S (k + n) n
+        Φ₁ x * rpqBinom S.toRpqSystem (k - r + n - ∑ j : Fin r, (x j : ℕ))
+          (n - ∑ j : Fin r, (x j : ℕ)) / rpqBinom S.toRpqSystem (k + n) n
       (∑ x : Fin r → Fin (n + 1) with (∑ j : Fin r, (x j : ℕ)) ≤ n, rhs x = 1) ∨
       (∀ x : Fin r → Fin (n + 1), (∑ j : Fin r, (x j : ℕ)) ≤ n →
         (((pqBoseEinsteinFinPMF S.hp_pos S.hq_pos.le k n).map
@@ -452,7 +473,7 @@ theorem refute_thm_4_3_i :
   · dsimp only at hsum
     rw [jsWitness_τ₁, jsWitness_τ₂, Finset.sum_filter, sum_finOne_fun, Fin.sum_univ_two] at hsum
     simp only [jsWitness_rpqBinom, Fin.sum_univ_one] at hsum
-    norm_num [pqBinom_eval_2_1, pqBinom_eval_3_1] at hsum
+    norm_num [pqBinom_eval_2_1, pqBinom_eval_3_1, pqInt_eval_js] at hsum
   all_goals
     have h0 := hfn ![0] (by simp)
     dsimp only at h0
@@ -463,16 +484,17 @@ theorem refute_thm_4_3_i :
     rw [sum_finTwo_two] at h0
     simp only [hp0, toReal_pqBoseEinsteinFinPMF_apply, pqBoseEinsteinWeight_def, jsWitness_p,
       jsWitness_q, weightedDescSum_def, Fin.sum_univ_one] at h0
-    norm_num [Fin.sum_univ_two, pqBinom_eval_2_1, pqBinom_eval_3_1] at h0
+    norm_num [Fin.sum_univ_two, pqBinom_eval_2_1, pqBinom_eval_3_1, pqInt_eval_js,
+      pqInt_eval_js_inv, pqInt_eval_js_inv_norm] at h0
 
-/-- **Formal disproof of Theorem 4.3(ii) \eqref{ii1s}** (`main.tex:895-900`,
+/-- **Formal disproof of Theorem 4.3(ii)** (`main.tex:895-900`,
 `arXiv:2305.18194v1`): on `jsRpqSystem (2/3) (1/3)` ($0 < q < p < 1$) at $k = 3, r = 1,
 m = 2, n = 1$, conditioned on $X_1 = 0$, the compiled conditional formula evaluates at
 $x_2 = 0$ to $(3/2)^{12} / (7/9) > 1$, disagreeing with unit sum and with `pqBoseEinsteinFinPMF`
 at $(p, q)$ ($2/3$) and $(p^{-1}, q^{-1})$ ($1/3$). -/
 theorem refute_thm_4_3_ii :
-    ¬ (∀ (S : RpqSystem) (k r m n : ℕ) (hr : 1 ≤ r) (hrm : r < m) (hmk : m ≤ k) (hn : 1 ≤ n),
-      S.p < 1 → ∀ (xPrefix : Fin r → Fin (n + 1)),
+    ¬ (∀ (S : RpqCoupledSystem) (k r m n : ℕ) (hr : 1 ≤ r) (hrm : r < m) (hmk : m ≤ k)
+      (hn : 1 ≤ n), S.p < 1 → ∀ (xPrefix : Fin r → Fin (n + 1)),
         let yr : ℕ := ∑ j : Fin r, (xPrefix j : ℕ)
         yr ≤ n →
         let prefProj : (Fin k → Fin (n + 1)) → (Fin r → Fin (n + 1)) :=
@@ -485,8 +507,8 @@ theorem refute_thm_4_3_ii :
               2 * k * n + (k + 1).choose 2)
         let rhs : (Fin (m - r) → Fin (n - yr + 1)) → ℝ := fun xMid ↦
           let ym : ℕ := yr + ∑ j : Fin (m - r), (xMid j : ℕ)
-          Φ₂ xMid * rpqBinom S (k - m + (n - ym)) (n - ym) /
-            rpqBinom S (k - r + (n - yr)) (n - yr)
+          Φ₂ xMid * rpqBinom S.toRpqSystem (k - m + (n - ym)) (n - ym) /
+            rpqBinom S.toRpqSystem (k - r + (n - yr)) (n - yr)
         (∑ xMid : Fin (m - r) → Fin (n - yr + 1) with
           (∑ j : Fin (m - r), (xMid j : ℕ)) ≤ n - yr, rhs xMid = 1) ∨
         (∀ xMid : Fin (m - r) → Fin (n - yr + 1),
@@ -512,7 +534,7 @@ theorem refute_thm_4_3_ii :
     rw [jsWitness_τ₁, jsWitness_τ₂, Finset.sum_filter, sum_finOne_fun] at hsum
     erw [Fin.sum_univ_two] at hsum
     simp only [jsWitness_rpqBinom] at hsum
-    norm_num [hch, pqBinom_eval_2_1, pqBinom_eval_3_1] at hsum
+    norm_num [hch, pqBinom_eval_2_1, pqBinom_eval_3_1, pqInt_eval_js] at hsum
   all_goals
     have h0 := hfn ![0] (by simp)
     dsimp only at h0
@@ -520,15 +542,16 @@ theorem refute_thm_4_3_ii :
     simp only [Finset.sum_filter, h_p00, sum_finThree_two, toReal_pqBoseEinsteinFinPMF_apply,
       pqBoseEinsteinWeight_def, jsWitness_p, jsWitness_q, weightedDescSum_def,
       Fin.sum_univ_one, funext_iff] at h0
-    norm_num [hch, Fin.sum_univ_three, pqBinom_eval_2_1, pqBinom_eval_3_1, pqBinom_eval_4_1] at h0
+    norm_num [hch, Fin.sum_univ_three, pqBinom_eval_2_1, pqBinom_eval_3_1, pqBinom_eval_4_1,
+      pqInt_eval_js, pqInt_eval_js_inv, pqInt_eval_js_inv_norm] at h0
 
-/-- **Formal disproof of Theorem 4.4(i) \eqref{ia}** (`main.tex:939-943`,
+/-- **Formal disproof of Theorem 4.4(i)** (`main.tex:939-943`,
 `arXiv:2305.18194v1`): on `jsRpqSystem (2/3) (1/3)` ($0 < q < p < 1$) at $r = 2, k = 2, n = 1,
 m = (1, 1)$, the compiled mass function sums to $13/7 \ne 1$ and evaluates at $y = (0, 0)$ to
 $9/7 > 1$, disagreeing with `pqBoseEinsteinFinPMF` at $(p, q)$ ($4/7$) and $(p^{-1}, q^{-1})$
 ($1/7$). -/
 theorem refute_thm_4_4_i :
-    ¬ (∀ (S : RpqSystem) (r k n : ℕ) (m : Fin r → ℕ),
+    ¬ (∀ (S : RpqCoupledSystem) (r k n : ℕ) (m : Fin r → ℕ),
       S.p < 1 → 1 ≤ r → 1 ≤ n → (∀ j : Fin r, 1 ≤ m j) → (∑ j : Fin r, m j) = k →
       let blockStart : Fin r → ℕ := fun j ↦ ∑ i : Fin r, if i < j then m i else 0
       let blockSum : (Fin k → Fin (n + 1)) → Fin r → ℕ := fun x j ↦
@@ -539,7 +562,8 @@ theorem refute_thm_4_4_i :
       let rhs : (Fin r → Fin (n + 1)) → ℝ := fun y ↦
         S.τ₁ ^ (∑ j : Fin r, ((n : ℤ) - zOf y j - sOf j) * ((m j : ℤ) - 1)) *
           S.τ₂ ^ (∑ j : Fin r, ((k : ℤ) - sOf j + 1) * (y j : ℕ)) *
-          (∏ j : Fin r, rpqBinom S (m j + (y j : ℕ) - 1) (y j : ℕ)) / rpqBinom S (k + n) n
+          (∏ j : Fin r, rpqBinom S.toRpqSystem (m j + (y j : ℕ) - 1) (y j : ℕ)) /
+          rpqBinom S.toRpqSystem (k + n) n
       (∑ y : Fin r → Fin (n + 1) with (∑ j : Fin r, (y j : ℕ)) ≤ n, rhs y = 1) ∨
       (∀ y : Fin r → Fin (n + 1), (∑ j : Fin r, (y j : ℕ)) ≤ n →
         let μ := pqBoseEinsteinFinPMF S.hp_pos S.hq_pos.le k n
@@ -556,7 +580,7 @@ theorem refute_thm_4_4_i :
   · dsimp only at hsum
     rw [jsWitness_τ₁, jsWitness_τ₂, Finset.sum_filter, sum_finTwo_two] at hsum
     simp only [jsWitness_rpqBinom, prefixSum_def] at hsum
-    norm_num [m, Fin.sum_univ_two, Fin.prod_univ_two, pqBinom_eval_3_1] at hsum
+    norm_num [m, Fin.sum_univ_two, Fin.prod_univ_two, pqBinom_eval_3_1, pqInt_eval_js] at hsum
   all_goals
     have h0 := hfn ![0, 0] (by simp)
     dsimp only at h0
@@ -565,14 +589,15 @@ theorem refute_thm_4_4_i :
     simp only [jsWitness_rpqBinom, toReal_pqBoseEinsteinFinPMF_apply, pqBoseEinsteinWeight_def,
       jsWitness_p, jsWitness_q, Fin.forall_fin_two, prefixSum_def, Fin.sum_univ_two,
       Fin.prod_univ_two, weightedDescSum_def] at h0
-    norm_num [m, pqBinom_eval_3_1] at h0
+    norm_num [m, pqBinom_eval_3_1, pqInt_eval_js, pqInt_eval_js_inv,
+      pqInt_eval_js_inv_norm] at h0
 
-/-- **Formal disproof of Theorem 4.4(ii) \eqref{iia}** (`main.tex:944-948`,
+/-- **Formal disproof of Theorem 4.4(ii)** (`main.tex:944-948`,
 `arXiv:2305.18194v1`): on `jsRpqSystem (2/3) (1/3)` ($0 < q < p < 1$) at $r = 2, \nu = 1,
 k = 2, n = 1, m = (1, 1)$, the compiled marginal formula sums to $10/7 \ne 1$ and evaluates at
 $y = (0)$ to $9/7 > 1$, disagreeing with both $(p, q)$ ($6/7$) and $(p^{-1}, q^{-1})$ ($3/7$). -/
 theorem refute_thm_4_4_ii :
-    ¬ (∀ (S : RpqSystem) (r ν k n : ℕ) (_hν : 1 ≤ ν) (hνr : ν < r) (m : Fin r → ℕ),
+    ¬ (∀ (S : RpqCoupledSystem) (r ν k n : ℕ) (_hν : 1 ≤ ν) (hνr : ν < r) (m : Fin r → ℕ),
       S.p < 1 → 1 ≤ n → (∀ j : Fin r, 1 ≤ m j) → (∑ j : Fin r, m j) = k →
       let blockStart : Fin r → ℕ := fun j ↦ ∑ i : Fin r, if i < j then m i else 0
       let blockSum : (Fin k → Fin (n + 1)) → Fin r → ℕ := fun x j ↦
@@ -586,8 +611,9 @@ theorem refute_thm_4_4_ii :
               ((m (Fin.castLE hνr.le j) : ℤ) - 1)) *
           S.τ₂ ^ (∑ j : Fin ν,
             ((k : ℤ) - prefixSum m (Fin.castLE hνr.le j) + 1) * (y j : ℕ)) *
-          (∏ j : Fin ν, rpqBinom S (m (Fin.castLE hνr.le j) + (y j : ℕ) - 1) (y j : ℕ)) *
-          rpqBinom S (k - sν + n - zν) (n - zν) / rpqBinom S (k + n) n
+          (∏ j : Fin ν, rpqBinom S.toRpqSystem (m (Fin.castLE hνr.le j) + (y j : ℕ) - 1)
+            (y j : ℕ)) *
+          rpqBinom S.toRpqSystem (k - sν + n - zν) (n - zν) / rpqBinom S.toRpqSystem (k + n) n
       (∑ y : Fin ν → Fin (n + 1) with (∑ j : Fin ν, (y j : ℕ)) ≤ n, rhs y = 1) ∨
       (∀ y : Fin ν → Fin (n + 1), (∑ j : Fin ν, (y j : ℕ)) ≤ n →
         let μ := pqBoseEinsteinFinPMF S.hp_pos S.hq_pos.le k n
@@ -605,7 +631,7 @@ theorem refute_thm_4_4_ii :
   · dsimp only at hsum
     rw [jsWitness_τ₁, jsWitness_τ₂, Finset.sum_filter, sum_finOne_fun, Fin.sum_univ_two] at hsum
     simp only [jsWitness_rpqBinom, prefixSum_def, Fin.sum_univ_one, Fin.prod_univ_one] at hsum
-    norm_num [m, Fin.sum_univ_two, pqBinom_eval_2_1, pqBinom_eval_3_1] at hsum
+    norm_num [m, Fin.sum_univ_two, pqBinom_eval_2_1, pqBinom_eval_3_1, pqInt_eval_js] at hsum
   all_goals
     have h0 := hfn ![0] (by simp)
     dsimp only at h0
@@ -614,15 +640,16 @@ theorem refute_thm_4_4_ii :
     simp only [jsWitness_rpqBinom, toReal_pqBoseEinsteinFinPMF_apply, pqBoseEinsteinWeight_def,
       jsWitness_p, jsWitness_q, Fin.forall_fin_one, prefixSum_def, Fin.sum_univ_one,
       Fin.prod_univ_one, weightedDescSum_def] at h0
-    norm_num [m, Fin.sum_univ_two, pqBinom_eval_2_1, pqBinom_eval_3_1] at h0
+    norm_num [m, Fin.sum_univ_two, pqBinom_eval_2_1, pqBinom_eval_3_1, pqInt_eval_js,
+      pqInt_eval_js_inv, pqInt_eval_js_inv_norm] at h0
 
-/-- **Formal disproof of Theorem 4.4(iii) \eqref{iiia}** (`main.tex:949-955`,
+/-- **Formal disproof of Theorem 4.4(iii)** (`main.tex:949-955`,
 `arXiv:2305.18194v1`): on `jsRpqSystem (2/3) (1/3)` ($0 < q < p < 1$) at $r = 2, \nu = 1,
 l = 2$ (the paper's upper block index), $K = 2, m = (1, 1), n = 1, y_1 = 0$, the compiled
 conditional formula sums to $4/3 \ne 1$ and evaluates at $y_2 = 0$ to $1$, disagreeing with
 both $(p, q)$ ($2/3$) and $(p^{-1}, q^{-1})$ ($1/3$). -/
 theorem refute_thm_4_4_iii :
-    ¬ (∀ (S : RpqSystem) (r ν l K n : ℕ) (_hν : 1 ≤ ν) (hνl : ν < l) (hlr : l ≤ r)
+    ¬ (∀ (S : RpqCoupledSystem) (r ν l K n : ℕ) (_hν : 1 ≤ ν) (hνl : ν < l) (hlr : l ≤ r)
       (m : Fin r → ℕ), S.p < 1 → 1 ≤ n → (∀ j : Fin r, 1 ≤ m j) → (∑ j : Fin r, m j) = K →
       ∀ (yPref : Fin ν → Fin (n + 1)),
         let zν : ℕ := ∑ j : Fin ν, (yPref j : ℕ)
@@ -640,9 +667,10 @@ theorem refute_thm_4_4_iii :
                 ((m ⟨ν + j.1, by omega⟩ : ℤ) - 1)) *
             S.τ₂ ^ (∑ j : Fin (l - ν), ((K : ℤ) - sOf (ν + j.1) + 1) * (yTail j : ℕ)) *
             (∏ j : Fin (l - ν),
-              rpqBinom S (m ⟨ν + j.1, by omega⟩ + (yTail j : ℕ) - 1) (yTail j : ℕ)) *
-            rpqBinom S (K - sOf (l - 1) + n - zOf yTail (l - 1)) (n - zOf yTail (l - 1)) /
-            rpqBinom S (K - sOf (ν - 1) + n - zν) (n - zν)
+              rpqBinom S.toRpqSystem (m ⟨ν + j.1, by omega⟩ + (yTail j : ℕ) - 1) (yTail j : ℕ)) *
+            rpqBinom S.toRpqSystem (K - sOf (l - 1) + n - zOf yTail (l - 1))
+              (n - zOf yTail (l - 1)) /
+            rpqBinom S.toRpqSystem (K - sOf (ν - 1) + n - zν) (n - zν)
         (∑ yTail : Fin (l - ν) → Fin (n - zν + 1) with
           (∑ j : Fin (l - ν), (yTail j : ℕ)) ≤ n - zν, rhs yTail = 1) ∨
         (∀ yTail : Fin (l - ν) → Fin (n - zν + 1),
@@ -678,7 +706,7 @@ theorem refute_thm_4_4_iii :
     rw [jsWitness_τ₁, jsWitness_τ₂, Finset.sum_filter, sum_finOne_fun] at hsum
     erw [Fin.sum_univ_two] at hsum
     simp only [jsWitness_rpqBinom, Nat.sub_self, show (2 : ℕ) - 1 = 1 from rfl, hs0] at hsum
-    norm_num [m, Fin.sum_univ_two, pqBinom_eval_2_1] at hsum
+    norm_num [m, Fin.sum_univ_two, pqBinom_eval_2_1, pqInt_eval_js] at hsum
   all_goals
     have h0 := hfn ![0] (by simp)
     dsimp only at h0
@@ -687,28 +715,31 @@ theorem refute_thm_4_4_iii :
     simp only [jsWitness_rpqBinom, toReal_pqBoseEinsteinFinPMF_apply, pqBoseEinsteinWeight_def,
       jsWitness_p, jsWitness_q, Fin.forall_fin_one, Fin.sum_univ_one, Nat.sub_self,
       show (2 : ℕ) - 1 = 1 from rfl, hs1, hs0, weightedDescSum_def] at h0
-    norm_num [m, Fin.sum_univ_two, pqBinom_eval_2_1, pqBinom_eval_3_1] at h0
+    norm_num [m, Fin.sum_univ_two, pqBinom_eval_2_1, pqBinom_eval_3_1, pqInt_eval_js,
+      pqInt_eval_js_inv, pqInt_eval_js_inv_norm] at h0
 
-/-- **Formal disproof of Theorem 4.5 mean \eqref{rpqbuska}** (`main.tex:1021-1023`,
+/-- **Formal disproof of Theorem 4.5 mean Eq. (68)** (`main.tex:1021-1023`,
 `arXiv:2305.18194v1`): on `jsRpqSystem (2/3) (1/3)` ($0 < q < p < 1$) at $k = 2, n = 2,
 i_1 = 1$, the compiled formula gives $512/137781$, disagreeing with `pqBoseEinsteinPMF` at
-$(p, q)$ ($1/5$) and at $(p^{-1}, q^{-1})$ ($12/5$ for `pqNumber`, $-54/5$ for
+$(p, q)$ ($1/5$) and at $(p^{-1}, q^{-1})$ ($12/5$ for `QCalculus.pqInt`, $-54/5$ for
 `rpqFixedDualNumber`). -/
 theorem refute_thm_4_5_mean :
-    ¬ (∀ (S : RpqSystem) (k n i₁ : ℕ), S.p < 1 → (_hk : 2 ≤ k) → 1 ≤ n → 1 ≤ i₁ → i₁ ≤ n →
+    ¬ (∀ (S : RpqCoupledSystem) (k n i₁ : ℕ), S.p < 1 → (_hk : 2 ≤ k) → 1 ≤ n → 1 ≤ i₁ →
+      i₁ ≤ n →
       let rhs : ℝ :=
         S.τ₁ ^ (2 * k * n + (k + 1).choose 2) * S.τ₂ ^ (k * i₁) *
-          rpqDescFactorial S n i₁ * rpqFactorial S i₁ /
-          (S.τ₁ ^ (k * i₁) * rpqDescFactorial S (k + i₁) i₁)
+          rpqDescFactorial S.toRpqSystem n i₁ * rpqFactorial S.toRpqSystem i₁ /
+          (S.τ₁ ^ (k * i₁) * rpqDescFactorial S.toRpqSystem (k + i₁) i₁)
       (∑' x : Fin k → ℕ,
         ((pqBoseEinsteinPMF S.hp_pos S.hq_pos.le k n) x).toReal *
-          rpqDescFactorial S (x ⟨0, by omega⟩) i₁ = rhs) ∨
+          rpqDescFactorial S.toRpqSystem (x ⟨0, by omega⟩) i₁ = rhs) ∨
       (∑' x : Fin k → ℕ,
         ((pqBoseEinsteinPMF (inv_pos.mpr S.hp_pos) (inv_pos.mpr S.hq_pos).le k n) x).toReal *
           pqDescFactorial S.p⁻¹ S.q⁻¹ (x ⟨0, by omega⟩) i₁ = rhs) ∨
       (∑' x : Fin k → ℕ,
         ((pqBoseEinsteinPMF (inv_pos.mpr S.hp_pos) (inv_pos.mpr S.hq_pos).le k n) x).toReal *
-          (∏ j ∈ Finset.range i₁, rpqFixedDualNumber S (x ⟨0, by omega⟩ - j)) = rhs)) := by
+          (∏ j ∈ Finset.range i₁, rpqFixedDualNumber S.toRpqSystem (x ⟨0, by omega⟩ - j)) =
+        rhs)) := by
   intro h
   rcases h jsWitness 2 2 1 jsWitness_p_lt_one (by decide) (by decide) (by decide) (by decide) with
     hfn | hfn | hfn
@@ -717,8 +748,8 @@ theorem refute_thm_4_5_mean :
     rw [tsum_pqBoseEinsteinPMF_mul, sum_finTwo_three] at hfn
     simp only [toReal_pqBoseEinsteinFinPMF_apply, pqBoseEinsteinWeight_def, jsWitness_p,
       jsWitness_q, jsWitness_τ₁, jsWitness_τ₂, jsWitness_rpqDescFactorial, jsWitness_rpqFactorial,
-      pqDescFactorial_one, pqFactorial_succ, pqFactorial_zero, pqNumber_def,
-      weightedDescSum_def] at hfn
+      pqDescFactorial_one, QCalculus.pqFactorial_succ, QCalculus.pqFactorial_zero, pqInt_eval_js,
+      pqInt_eval_js_inv, weightedDescSum_def] at hfn
     norm_num [Fin.sum_univ_two, pqBinom_eval_4_2] at hfn
 
 private lemma pow_three_halves_ne (x k : ℕ) (c : ℝ)
@@ -734,19 +765,20 @@ private lemma pow_three_halves_ne (x k : ℕ) (c : ℝ)
 quantifying universally over EVERY $x_1 \in \mathbb{N}$ (the unbound variable in
 $\tau_1^{1 - x_1}$), the compiled RHS $(70 (3/2)^{x_1} - 8) / 735$ never equals the true
 variance under `pqBoseEinsteinPMF` at $(p, q)$ ($4/25$) or at $(p^{-1}, q^{-1})$ ($96/25$ for
-`pqNumber`, $1944/25$ for `rpqFixedDualNumber`). -/
+`QCalculus.pqInt`, $1944/25$ for `rpqFixedDualNumber`). -/
 theorem refute_thm_4_5_var (x₁ : ℕ) :
-    ¬ (∀ (S : RpqSystem) (k n : ℕ), S.p < 1 → (_hk : 2 ≤ k) → 2 ≤ n →
+    ¬ (∀ (S : RpqCoupledSystem) (k n : ℕ), S.p < 1 → (_hk : 2 ≤ k) → 2 ≤ n →
       let rhs : ℝ :=
-        S.τ₂ ^ (2 * k + 1) * rpqDescFactorial S n 2 * rpqFactorial S 2 /
-            rpqDescFactorial S (k + 2) 2 +
-          S.τ₁ ^ (1 - (x₁ : ℤ)) * S.τ₂ ^ k * rpqNumber S n / rpqNumber S (k + 1) -
-          S.τ₂ ^ (2 * k) * (rpqNumber S n) ^ 2 / (rpqNumber S (k + 1)) ^ 2
+        S.τ₂ ^ (2 * k + 1) * rpqDescFactorial S.toRpqSystem n 2 * rpqFactorial S.toRpqSystem 2 /
+            rpqDescFactorial S.toRpqSystem (k + 2) 2 +
+          S.τ₁ ^ (1 - (x₁ : ℤ)) * S.τ₂ ^ k * rpqNumber S.toRpqSystem n /
+            rpqNumber S.toRpqSystem (k + 1) -
+          S.τ₂ ^ (2 * k) * (rpqNumber S.toRpqSystem n) ^ 2 / (rpqNumber S.toRpqSystem (k + 1)) ^ 2
       let μ₁ := pqBoseEinsteinPMF S.hp_pos S.hq_pos.le k n
       let μ₂ := pqBoseEinsteinPMF (inv_pos.mpr S.hp_pos) (inv_pos.mpr S.hq_pos).le k n
-      let f₁ : (Fin k → ℕ) → ℝ := fun x ↦ rpqNumber S (x ⟨0, by omega⟩)
-      let f₂ : (Fin k → ℕ) → ℝ := fun x ↦ pqNumber S.p⁻¹ S.q⁻¹ (x ⟨0, by omega⟩)
-      let f₃ : (Fin k → ℕ) → ℝ := fun x ↦ rpqFixedDualNumber S (x ⟨0, by omega⟩)
+      let f₁ : (Fin k → ℕ) → ℝ := fun x ↦ rpqNumber S.toRpqSystem (x ⟨0, by omega⟩)
+      let f₂ : (Fin k → ℕ) → ℝ := fun x ↦ QCalculus.pqInt S.p⁻¹ S.q⁻¹ (x ⟨0, by omega⟩)
+      let f₃ : (Fin k → ℕ) → ℝ := fun x ↦ rpqFixedDualNumber S.toRpqSystem (x ⟨0, by omega⟩)
       (∑' x : Fin k → ℕ, (μ₁ x).toReal *
         (f₁ x - ∑' y : Fin k → ℕ, (μ₁ y).toReal * f₁ y) ^ 2 = rhs) ∨
       (∑' x : Fin k → ℕ, (μ₂ x).toReal *
@@ -762,8 +794,9 @@ theorem refute_thm_4_5_var (x₁ : ℕ) :
     simp_rw [tsum_pqBoseEinsteinPMF_mul] at hfn; rw [pmfVar_eq_expect_sq_sub] at hfn
     simp only [sum_finTwo_three, toReal_pqBoseEinsteinFinPMF_apply, pqBoseEinsteinWeight_def,
       jsWitness_p, jsWitness_q, jsWitness_τ₁, jsWitness_τ₂, jsWitness_rpqNumber,
-      jsWitness_rpqFactorial, jsWitness_rpqDescFactorial, pqDescFactorial_two, pqFactorial_succ,
-      pqFactorial_zero, pqNumber_def, weightedDescSum_def, hpow] at hfn
+      jsWitness_rpqFactorial, jsWitness_rpqDescFactorial, pqDescFactorial_two,
+      QCalculus.pqFactorial_succ, QCalculus.pqFactorial_zero, pqInt_eval_js, pqInt_eval_js_inv,
+      weightedDescSum_def, hpow] at hfn
     norm_num [Fin.sum_univ_two, pqBinom_eval_4_2] at hfn
   · exact pow_three_halves_ne x₁ 1 (314 / 175) (by norm_num) (by norm_num) (by linarith)
   · exact pow_three_halves_ne x₁ 9 (7076 / 175) (by norm_num) (by norm_num) (by linarith)
@@ -772,25 +805,28 @@ theorem refute_thm_4_5_var (x₁ : ℕ) :
 /-- **Formal disproof of Theorem 4.5 weighted second moment** (`main.tex:1030`,
 `arXiv:2305.18194v1`): on `jsRpqSystem (2/3) (1/3)` ($0 < q < p < 1$) at $k = 2, n = 2,
 i_2 = 1$, the compiled formula evaluates to $1024/137781$, disagreeing with `pqBoseEinsteinPMF`
-at $(p, q)$ ($13/35$) and at $(p^{-1}, q^{-1})$ ($24/35$ for `pqNumber`, $-108/35$ for
+at $(p, q)$ ($13/35$) and at $(p^{-1}, q^{-1})$ ($24/35$ for `QCalculus.pqInt`, $-108/35$ for
 `rpqFixedDualNumber`). -/
 theorem refute_thm_4_5_weighted_snd :
-    ¬ (∀ (S : RpqSystem) (k n i₂ : ℕ), S.p < 1 → (_hk : 2 ≤ k) → 2 ≤ n → 1 ≤ i₂ → i₂ ≤ n →
+    ¬ (∀ (S : RpqCoupledSystem) (k n i₂ : ℕ), S.p < 1 → (_hk : 2 ≤ k) → 2 ≤ n → 1 ≤ i₂ →
+      i₂ ≤ n →
       let rhs : ℝ :=
         S.τ₁ ^ ((1 - (k : ℤ)) * i₂ + 2 * k * n + (k + 1).choose 2) *
-          S.τ₂ ^ ((k - 1) * i₂) * rpqFactorial S i₂ * rpqDescFactorial S n i₂ /
-          rpqDescFactorial S (k + i₂) i₂
+          S.τ₂ ^ ((k - 1) * i₂) * rpqFactorial S.toRpqSystem i₂ *
+          rpqDescFactorial S.toRpqSystem n i₂ /
+          rpqDescFactorial S.toRpqSystem (k + i₂) i₂
       let μ₁ := pqBoseEinsteinPMF S.hp_pos S.hq_pos.le k n
       let μ₂ := pqBoseEinsteinPMF (inv_pos.mpr S.hp_pos) (inv_pos.mpr S.hq_pos).le k n
       (∑' x : Fin k → ℕ, (μ₁ x).toReal *
         (S.τ₁ ^ (-((i₂ * x ⟨0, by omega⟩ : ℕ) : ℤ)) * S.τ₂ ^ (i₂ * x ⟨0, by omega⟩) *
-          rpqDescFactorial S (x ⟨1, by omega⟩) i₂) = rhs) ∨
+          rpqDescFactorial S.toRpqSystem (x ⟨1, by omega⟩) i₂) = rhs) ∨
       (∑' x : Fin k → ℕ, (μ₂ x).toReal *
         (S.τ₁ ^ (-((i₂ * x ⟨0, by omega⟩ : ℕ) : ℤ)) * S.τ₂ ^ (i₂ * x ⟨0, by omega⟩) *
           pqDescFactorial S.p⁻¹ S.q⁻¹ (x ⟨1, by omega⟩) i₂) = rhs) ∨
       (∑' x : Fin k → ℕ, (μ₂ x).toReal *
         (S.τ₁ ^ (-((i₂ * x ⟨0, by omega⟩ : ℕ) : ℤ)) * S.τ₂ ^ (i₂ * x ⟨0, by omega⟩) *
-          ∏ j ∈ Finset.range i₂, rpqFixedDualNumber S (x ⟨1, by omega⟩ - j)) = rhs)) := by
+          ∏ j ∈ Finset.range i₂, rpqFixedDualNumber S.toRpqSystem (x ⟨1, by omega⟩ - j)) =
+        rhs)) := by
   intro h
   rcases h jsWitness 2 2 1 jsWitness_p_lt_one (by decide) (by decide) (by decide) (by decide) with
     hfn | hfn | hfn
@@ -799,35 +835,36 @@ theorem refute_thm_4_5_weighted_snd :
     rw [tsum_pqBoseEinsteinPMF_mul, sum_finTwo_three] at hfn
     simp only [toReal_pqBoseEinsteinFinPMF_apply, pqBoseEinsteinWeight_def, jsWitness_p,
       jsWitness_q, jsWitness_τ₁, jsWitness_τ₂, jsWitness_rpqDescFactorial, jsWitness_rpqFactorial,
-      pqDescFactorial_one, pqFactorial_succ, pqFactorial_zero, pqNumber_def,
-      weightedDescSum_def] at hfn
+      pqDescFactorial_one, QCalculus.pqFactorial_succ, QCalculus.pqFactorial_zero, pqInt_eval_js,
+      pqInt_eval_js_inv, weightedDescSum_def] at hfn
     norm_num [Fin.sum_univ_two, pqBinom_eval_4_2, zpow_neg] at hfn
 
 /-- **Formal disproof of Theorem 4.5 covariance** (`main.tex:1035-1038`,
 `arXiv:2305.18194v1`): on `jsRpqSystem (2/3) (1/3)` ($0 < q < p < 1$) at $k = 2, n = 2$,
 the compiled formula evaluates to $-1/178605$, disagreeing with `pqBoseEinsteinPMF` at $(p, q)$
-($-6/175$) and at $(p^{-1}, q^{-1})$ ($-268/175$ for `pqNumber`, $-5427/175$ for
+($-6/175$) and at $(p^{-1}, q^{-1})$ ($-268/175$ for `QCalculus.pqInt`, $-5427/175$ for
 `rpqFixedDualNumber`). -/
 theorem refute_thm_4_5_cov :
-    ¬ (∀ (S : RpqSystem) (k n : ℕ), S.p < 1 → (_hk : 2 ≤ k) → 2 ≤ n →
-      let nabla : ℝ := S.τ₂ * rpqNumber S (n - 1) * rpqNumber S (k + 1) -
-        S.τ₁ * rpqNumber S n * rpqNumber S (k + 2)
-      let rhs : ℝ := S.τ₂ ^ (2 * k - 1) * rpqNumber S n * nabla /
+    ¬ (∀ (S : RpqCoupledSystem) (k n : ℕ), S.p < 1 → (_hk : 2 ≤ k) → 2 ≤ n →
+      let nabla : ℝ := S.τ₂ * rpqNumber S.toRpqSystem (n - 1) * rpqNumber S.toRpqSystem (k + 1) -
+        S.τ₁ * rpqNumber S.toRpqSystem n * rpqNumber S.toRpqSystem (k + 2)
+      let rhs : ℝ := S.τ₂ ^ (2 * k - 1) * rpqNumber S.toRpqSystem n * nabla /
         (S.τ₂ ^ (2 * (k : ℤ) * (1 - n) - ((k + 1).choose 2 : ℤ)) *
-          (rpqNumber S (k + 1)) ^ 2 * rpqNumber S (k + 2))
+          (rpqNumber S.toRpqSystem (k + 1)) ^ 2 * rpqNumber S.toRpqSystem (k + 2))
       let μ₁ := pqBoseEinsteinPMF S.hp_pos S.hq_pos.le k n
       let μ₂ := pqBoseEinsteinPMF (inv_pos.mpr S.hp_pos) (inv_pos.mpr S.hq_pos).le k n
-      let f₁ : (Fin k → ℕ) → ℝ := fun x ↦ rpqNumber S (x ⟨0, by omega⟩)
+      let f₁ : (Fin k → ℕ) → ℝ := fun x ↦ rpqNumber S.toRpqSystem (x ⟨0, by omega⟩)
       let g₁ : (Fin k → ℕ) → ℝ := fun x ↦
-        S.τ₁ ^ (-(x ⟨0, by omega⟩ : ℤ)) * S.τ₂ ^ (x ⟨0, by omega⟩) * rpqNumber S (x ⟨1, by omega⟩)
-      let f₂ : (Fin k → ℕ) → ℝ := fun x ↦ pqNumber S.p⁻¹ S.q⁻¹ (x ⟨0, by omega⟩)
+        S.τ₁ ^ (-(x ⟨0, by omega⟩ : ℤ)) * S.τ₂ ^ (x ⟨0, by omega⟩) *
+          rpqNumber S.toRpqSystem (x ⟨1, by omega⟩)
+      let f₂ : (Fin k → ℕ) → ℝ := fun x ↦ QCalculus.pqInt S.p⁻¹ S.q⁻¹ (x ⟨0, by omega⟩)
       let g₂ : (Fin k → ℕ) → ℝ := fun x ↦
         S.τ₁ ^ (-(x ⟨0, by omega⟩ : ℤ)) * S.τ₂ ^ (x ⟨0, by omega⟩) *
-          pqNumber S.p⁻¹ S.q⁻¹ (x ⟨1, by omega⟩)
-      let f₃ : (Fin k → ℕ) → ℝ := fun x ↦ rpqFixedDualNumber S (x ⟨0, by omega⟩)
+          QCalculus.pqInt S.p⁻¹ S.q⁻¹ (x ⟨1, by omega⟩)
+      let f₃ : (Fin k → ℕ) → ℝ := fun x ↦ rpqFixedDualNumber S.toRpqSystem (x ⟨0, by omega⟩)
       let g₃ : (Fin k → ℕ) → ℝ := fun x ↦
         S.τ₁ ^ (-(x ⟨0, by omega⟩ : ℤ)) * S.τ₂ ^ (x ⟨0, by omega⟩) *
-          rpqFixedDualNumber S (x ⟨1, by omega⟩)
+          rpqFixedDualNumber S.toRpqSystem (x ⟨1, by omega⟩)
       (∑' x : Fin k → ℕ, (μ₁ x).toReal *
         ((f₁ x - ∑' y : Fin k → ℕ, (μ₁ y).toReal * f₁ y) *
           (g₁ x - ∑' y : Fin k → ℕ, (μ₁ y).toReal * g₁ y)) = rhs) ∨
@@ -843,8 +880,8 @@ theorem refute_thm_4_5_cov :
   all_goals
     simp_rw [tsum_pqBoseEinsteinPMF_mul] at hfn; rw [pmfCov_eq_expect_mul_sub] at hfn
     simp only [sum_finTwo_three, toReal_pqBoseEinsteinFinPMF_apply, pqBoseEinsteinWeight_def,
-      jsWitness_p, jsWitness_q, jsWitness_τ₁, jsWitness_τ₂, jsWitness_rpqNumber, pqNumber_def,
-      weightedDescSum_def] at hfn
+      jsWitness_p, jsWitness_q, jsWitness_τ₁, jsWitness_τ₂, jsWitness_rpqNumber, pqInt_eval_js,
+      pqInt_eval_js_inv, weightedDescSum_def] at hfn
     norm_num [Fin.sum_univ_two, pqBinom_eval_4_2, zpow_neg] at hfn
 
 /-- **Formal disproof of Section 4.2 PMF** (`main.tex:1120-1122`, `arXiv:2305.18194v1`):
@@ -855,11 +892,12 @@ theorem refute_sec_4_2_pmf :
       ∑ x : Fin k → Fin (n + 1) with (∑ j : Fin k, (x j : ℕ)) ≤ n,
         p ^ (-(weightedDescSum (fun j ↦ (x j : ℕ)) : ℤ) + 2 * (k : ℤ) * n +
             (((k + 1).choose 2 : ℕ) : ℤ)) *
-          q ^ (weightedDescSum (fun j ↦ (x j : ℕ))) / pqBinom p⁻¹ q⁻¹ (k + n) n = 1) := by
+          q ^ (weightedDescSum (fun j ↦ (x j : ℕ))) / QCalculus.pqBinom p⁻¹ q⁻¹ (k + n) n = 1) := by
   intro h
   have h1 := h (2 / 3) (1 / 3) (by norm_num) (by norm_num) (by norm_num) 1 1 (by decide) (by decide)
-  have hb : pqBinom (2 / 3 : ℝ)⁻¹ (1 / 3 : ℝ)⁻¹ (1 + 1) 1 = 9 / 2 := by
-    rw [show (1 : ℕ) + 1 = 2 from rfl, pqBinom_eval_2_1]; norm_num
+  have hb : QCalculus.pqBinom (2 / 3 : ℝ)⁻¹ (1 / 3 : ℝ)⁻¹ (1 + 1) 1 = 9 / 2 := by
+    change QCalculus.pqBinom (2 / 3 : ℝ)⁻¹ (1 / 3 : ℝ)⁻¹ 2 1 = 9 / 2
+    rw [pqBinom_eval_2_1]; norm_num
   rw [hb, Finset.sum_filter, sum_finOne_fun, Fin.sum_univ_two] at h1
   simp only [weightedDescSum_def, Fin.sum_univ_one] at h1; norm_num [zpow_neg] at h1
 
@@ -870,7 +908,7 @@ theorem refute_sec_4_2_mean :
     ¬ (∀ (p q : ℝ) (hp : 0 < p) (hq : 0 < q), q < p → p < 1 →
       ∀ (k n i₁ : ℕ) (_hk : 2 ≤ k), 1 ≤ n → 1 ≤ i₁ → i₁ ≤ n →
       let rhs : ℝ :=
-        q ^ (k * i₁) * pqDescFactorial p q n i₁ * pqFactorial p q i₁ /
+        q ^ (k * i₁) * pqDescFactorial p q n i₁ * QCalculus.pqFactorial p q i₁ /
           pqDescFactorial p q (k + i₁) i₁
       let μ₁ := pqBoseEinsteinPMF hp hq.le k n
       let μ₂ := pqBoseEinsteinPMF (inv_pos.mpr hp) (inv_pos.mpr hq).le k n
@@ -882,7 +920,8 @@ theorem refute_sec_4_2_mean :
     (by decide) (by decide) (by decide) (by decide) with hdir | hdual | hinv <;>
     (rw [tsum_pqBoseEinsteinPMF_mul, sum_finTwo_three] at *
      simp only [toReal_pqBoseEinsteinFinPMF_apply, pqBoseEinsteinWeight_def, pqDescFactorial_one,
-       pqFactorial_succ, pqFactorial_zero, pqNumber_def, weightedDescSum_def] at *
+       QCalculus.pqFactorial_succ, QCalculus.pqFactorial_zero, pqInt_eval_js, pqInt_eval_js_inv,
+       weightedDescSum_def] at *
      norm_num [Fin.sum_univ_two, pqBinom_eval_4_2] at *)
 
 /-- **Formal disproof of Section 4.2 covariance** (`main.tex:1182-1184`,
@@ -893,17 +932,19 @@ theorem refute_sec_4_2_cov :
     ¬ (∀ (p q : ℝ) (hp : 0 < p) (hq : 0 < q), q < p → p < 1 →
       ∀ (k n : ℕ) (_hk : 2 ≤ k), 2 ≤ n →
       let nabla : ℝ :=
-        q * pqNumber p q (n - 1) * pqNumber p q (k + 1) - pqNumber p q n * pqNumber p q (k + 2)
+        q * QCalculus.pqInt p q (n - 1) * QCalculus.pqInt p q (k + 1) -
+          QCalculus.pqInt p q n * QCalculus.pqInt p q (k + 2)
       let rhs : ℝ :=
-        q ^ (2 * k - 1) * pqNumber p q n * nabla /
-          ((pqNumber p q (k + 1)) ^ 2 * pqNumber p q (k + 2))
+        q ^ (2 * k - 1) * QCalculus.pqInt p q n * nabla /
+          ((QCalculus.pqInt p q (k + 1)) ^ 2 * QCalculus.pqInt p q (k + 2))
       let μ₁ := pqBoseEinsteinPMF hp hq.le k n
       let μ₂ := pqBoseEinsteinPMF (inv_pos.mpr hp) (inv_pos.mpr hq).le k n
-      let f₁ : (Fin k → ℕ) → ℝ := fun x ↦ pqNumber p q (x ⟨0, by omega⟩)
-      let g₁ : (Fin k → ℕ) → ℝ := fun x ↦ q ^ x ⟨0, by omega⟩ * pqNumber p q (x ⟨1, by omega⟩)
-      let f₂ : (Fin k → ℕ) → ℝ := fun x ↦ pqNumber p⁻¹ q⁻¹ (x ⟨0, by omega⟩)
+      let f₁ : (Fin k → ℕ) → ℝ := fun x ↦ QCalculus.pqInt p q (x ⟨0, by omega⟩)
+      let g₁ : (Fin k → ℕ) → ℝ :=
+        fun x ↦ q ^ x ⟨0, by omega⟩ * QCalculus.pqInt p q (x ⟨1, by omega⟩)
+      let f₂ : (Fin k → ℕ) → ℝ := fun x ↦ QCalculus.pqInt p⁻¹ q⁻¹ (x ⟨0, by omega⟩)
       let g₂ : (Fin k → ℕ) → ℝ := fun x ↦
-        q ^ x ⟨0, by omega⟩ * pqNumber p⁻¹ q⁻¹ (x ⟨1, by omega⟩)
+        q ^ x ⟨0, by omega⟩ * QCalculus.pqInt p⁻¹ q⁻¹ (x ⟨1, by omega⟩)
       (∑' x : Fin k → ℕ, (μ₁ x).toReal *
         ((f₁ x - ∑' y : Fin k → ℕ, (μ₁ y).toReal * f₁ y) *
           (g₁ x - ∑' y : Fin k → ℕ, (μ₁ y).toReal * g₁ y)) = rhs) ∨
@@ -919,7 +960,7 @@ theorem refute_sec_4_2_cov :
     (simp_rw [tsum_pqBoseEinsteinPMF_mul] at *
      rw [pmfCov_eq_expect_mul_sub] at *
      simp only [sum_finTwo_three, toReal_pqBoseEinsteinFinPMF_apply, pqBoseEinsteinWeight_def,
-       pqNumber_def, weightedDescSum_def] at *
+       pqInt_eval_js, pqInt_eval_js_inv, weightedDescSum_def] at *
      norm_num [Fin.sum_univ_two, pqBinom_eval_4_2] at *)
 
 end Papers.arxiv_2305_18194

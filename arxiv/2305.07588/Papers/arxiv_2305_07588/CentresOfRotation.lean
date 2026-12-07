@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joannes Vermant, Klara Stokes, "Structural
-   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v1),
-   https://arxiv.org/abs/2305.07588v1. Original paper copyright (c) 2023 the author(s), licensed
+   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v3),
+   https://arxiv.org/abs/2305.07588v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Centres of Rotation for Planar Bar-Joint Frameworks
 
 Formalizes Section 4.1.3 (`Centres of rotation`, L1087–1154) of Vermant and Stokes
-(`arXiv:2305.07588v1`), establishing the projective correspondence between points of
+(`arXiv:2305.07588v3`), establishing the projective correspondence between points of
 $\mathbb{R}P^2$ and $1$-dimensional subalgebras of $\mathfrak{e}(2)$, the repaired collinearity
 characterization (Erratum #3), its compiling counterexample for equal points, and the centre of
 rotation collinearity corollary for planar bar-joint infinitesimal motions.
@@ -54,7 +54,7 @@ rotation collinearity corollary for planar bar-joint infinitesimal motions.
 
 ## Source correspondence
 
-Section 4.1.3 (`Centres of rotation`) of `arXiv:2305.07588v1`
+Section 4.1.3 (`Centres of rotation`) of `arXiv:2305.07588v3`
 (`First_revision27August2024.tex`, L1087–1154):
 
 * Point-stabilizer and translation $1$-dimensional subalgebras (L1090–1106):
@@ -70,7 +70,7 @@ Section 4.1.3 (`Centres of rotation`) of `arXiv:2305.07588v1`
 
 ## Formalization Notes
 
-* Lemma (`arXiv:2305.07588v1`, L1107–1109): the statement claims that $x, y, z \in \mathbb{R}P^2$
+* Lemma (`arXiv:2305.07588v3`, L1107–1109): the statement claims that $x, y, z \in \mathbb{R}P^2$
   are collinear iff $\dim(\mathfrak{h}_x + \mathfrak{h}_y + \mathfrak{h}_z) = 2$. When
   $x = y = z$, the three points are collinear (they lie on any projective line through $x$) yet
   $\dim(\mathfrak{h}_x + \mathfrak{h}_y + \mathfrak{h}_z) = 1 \ne 2$
@@ -653,7 +653,7 @@ theorem areProjectivelyCollinear_iff_finrank_centerLieSubspace_eq_two {x y z : �
   rw [areProjectivelyCollinear_iff_finrank_centerLieSubspace_le_two]
   omega
 
-/-- Counterexample for Erratum #3 (`arXiv:2305.07588v1`, Section 4.1.3, L1107–1109): for
+/-- Counterexample for Erratum #3 (`arXiv:2305.07588v3`, Section 4.1.3, L1107–1109): for
 $x = [0, 0, 1] \in \mathbb{R}P^2$, the triple $(x, x, x)$ is projectively collinear yet
 $\dim(\mathfrak{h}_x + \mathfrak{h}_x + \mathfrak{h}_x) = 1 \ne 2$. -/
 theorem centres_of_rotation_equal_points_counterexample :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "A Probabilistic Perspective on Feller, Pollard and the Complete
-Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v1,
+Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v2,
 https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 Nomvelo Karabo Sibisi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 This module formalizes the spectral densities and analytic branch-cut estimates for Section 6 of
 Nomvelo Karabo Sibisi, *A Probabilistic Perspective on Feller, Pollard and the Complete
-Monotonicity of the Mittag-Leffler Function* (`arXiv:2301.01466v1`).
+Monotonicity of the Mittag-Leffler Function* (`arXiv:2301.01466v2`).
 
 It defines the Stieltjes inversion spectral densities $r_{\alpha, \beta}^\gamma(u \mid \lambda)$,
 $r_\alpha(u \mid \lambda)$, and $s_{\alpha, \beta}^\gamma(u \mid t)$ along the lower lip
@@ -62,7 +62,7 @@ All declarations below are in `Papers.arxiv_2301_01466`:
 
 ## Source correspondence
 
-In `MittagLeffler.tex` (`arXiv:2301.01466v1`, Section 6):
+In `MittagLeffler.tex` (`arXiv:2301.01466v2`, Section 6):
 * `\label{eq:Rabg}`: `spectralDensityR`, `spectralDensityR_def`, `spectralDensityR_of_pos`,
   `spectralDensityR_of_nonpos`, `spectralDensityR_zero`, `measurable_spectralDensityR`,
   `one_add_cos_pi_mul_pos`, `lam_add_cexp_mem_slitPlane`, `lam_add_cexp_norm_ge`,

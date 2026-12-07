@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.NormNum
 # Swap-Items Neighborhood, Lemma 2, and Tie-Breaking Erratum
 
 Formalization of Section 6.2.2 of da Silva, Borges, and Schouery,
-*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v1`):
+*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v2`):
 
 1. **Valid swap moves and execution**: `IsValidSwap` (ordered `w_i ≤ w_j`), symmetric
    `IsValidSwapSym`, and `applySwap` constructing the post-swap `CBPPPacking` while preserving
@@ -1304,7 +1304,7 @@ private lemma tieBreak_resVec_167 {i j : Fin 5}
   rw [he, List.map_singleton, resCap_tieBreak_B2, h1, h6] at hp
   exact resVec_eq_of_perm_three hp (by norm_num) (by norm_num)
 
-/-- **Case-1 Erratum Counterexample (`sn-article.tex:350`)**: On `swapTieBreakInst` and
+/-- **Tie-Breaking Discrepancy Counterexample (`sn-article.tex:350`)**: On `swapTieBreakInst` and
 `swapTieBreakPacking`, the ordering `[0, 3, 1, 2, 4]` satisfies the literal input condition of
 Algorithm 5 (non-decreasing weight, ties broken by **non-increasing** residual capacity).
 Yet `swapItemRun` outputs a swap achieving residual vector `[1, 6, 7]`, whereas the valid swap

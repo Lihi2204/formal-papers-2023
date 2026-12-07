@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuesheng Xu,
    "Successive Affine Learning for Deep Neural Networks",
-   arXiv:2305.07996 (v1), https://arxiv.org/abs/2305.07996. Original paper copyright (c) 2023 the
+   arXiv:2305.07996 (v2), https://arxiv.org/abs/2305.07996. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 This module formalizes Section 5 (together with discrete SAL and the $1 + l$ hybrid MGDL--SAL
 model from Section 3, and counterexamples for source statement discrepancies) of Yuesheng Xu,
-*"Successive Affine Learning for Deep Neural Networks"* (`arXiv:2305.07996v1`):
+*"Successive Affine Learning for Deep Neural Networks"* (`arXiv:2305.07996v2`):
 
 1. **Discrete SAL and $1 + l$ hybrid MGDL--SAL models**: `discreteSALOptError`, `discreteSALObj`,
    `IsDiscreteSALSequence`, `discreteSAL_residual_antitone`, `exists_discreteSAL_step_minimizer`,

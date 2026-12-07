@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.ExpDecay
 Defines the vertical-line Mellin-Barnes Meijer $G$-function on the universal logarithmic covering
 (`u : ℂ`, representing $x = e^u$) using the canonical kernel `Complex.meijerGKernel`, bridges its
 principal branch `u = Complex.log x` to canonical `Complex.meijerG`, proves contour independence on
-pole-free strips, formalizes the Example 5 Gamma-ratio kernel $g(z)$ of `arXiv:2312.03261v1`,
+pole-free strips, formalizes the Example 5 Gamma-ratio kernel $g(z)$ of `arXiv:2312.03261v2`,
 establishes its analytic, residue, and sharp Stirling growth properties, and proves the repaired
 Meijer $G$ identity for $h(s, x)$. Specialization to Example 3, counterexamples to the printed
 Meijer $G$ formula, and Theorem 1 bridge results live in `Papers.«arxiv-2312.03261».Example5`. All
@@ -48,7 +48,7 @@ results are proved under standard Lean axioms.
 
 ## Source correspondence & errata
 
-* Example 5 (`main.tex`, lines 554–586, Equations (19)–(20)) of `arXiv:2312.03261v1`.
+* Example 5 (`main.tex`, lines 554–586, Equations (19)–(20)) of `arXiv:2312.03261v2`.
 * Lines 566–569: $|g(z)| < C e^{b|\mathrm{Im}z|/2}$ fails at $b = \pi(m - n)$ when the Stirling
   exponent $2\sum\mathrm{Re}(\alpha_j) - 2\sum\mathrm{Re}(\beta_j) + m - n - 1 > 0$; it holds for
   every $b' > \pi(m - n)$ and at $b = \pi(m - n)$ when that exponent is $\le 0$.
@@ -349,7 +349,7 @@ private lemma exists_norm_Gamma_pair_bounds (α : ℂ) {a : ℝ} (ha : 0 ≤ a) 
 /-! ### Section 3: Example 5 Gamma-Ratio Kernel and Properties -/
 
 /-- Normalizing constant `A = ∏_{j=1}^n Γ(α_j)⁻² ∏_{j=1}^m Γ(β_j)²` of Example 5
-(`arXiv:2312.03261v1`, line 564). -/
+(`arXiv:2312.03261v2`, line 564). -/
 def gammaRatioConst {n m : ℕ} (α : Fin n → ℂ) (β : Fin m → ℂ) : ℂ :=
   (∏ j : Fin n, (Complex.Gamma (α j))⁻¹ ^ 2) * (∏ j : Fin m, (Complex.Gamma (β j)) ^ 2)
 
@@ -359,7 +359,7 @@ theorem gammaRatioConst_def {n m : ℕ} (α : Fin n → ℂ) (β : Fin m → ℂ
       (∏ j : Fin n, (Complex.Gamma (α j))⁻¹ ^ 2) *
         (∏ j : Fin m, (Complex.Gamma (β j)) ^ 2) := by rfl
 
-/-- The Example 5 Gamma-ratio kernel (`arXiv:2312.03261v1`, Equation (19)):
+/-- The Example 5 Gamma-ratio kernel (`arXiv:2312.03261v2`, Equation (19)):
 `g(z) = (A / z) * (∏_{j=1}^n Γ(α_j + z/2) Γ(α_j - z/2)) /
   (∏_{j=1}^m Γ(β_j + z/2) Γ(β_j - z/2))`. -/
 def gammaRatioKernel {n m : ℕ} (α : Fin n → ℂ) (β : Fin m → ℂ) (z : ℂ) : ℂ :=
@@ -589,7 +589,7 @@ theorem exists_norm_gammaRatioKernel_stirling_le {n m : ℕ} (α : Fin n → ℂ
           gcongr
       _ ≤ _ := by gcongr; exact le_max_right _ _
 
-/-- **Repaired exponential growth bound for Example 5** (`arXiv:2312.03261v1`, line 568):
+/-- **Repaired exponential growth bound for Example 5** (`arXiv:2312.03261v2`, line 568):
 holds for every `b' > π * (m - n)`. -/
 theorem exists_norm_gammaRatioKernel_le_exp_of_gt {n m : ℕ} (α : Fin n → ℂ) (β : Fin m → ℂ)
     {a b' : ℝ} (ha : 0 ≤ a) (hα : ∀ j : Fin n, a < 2 * (α j).re)
@@ -612,7 +612,7 @@ theorem exists_norm_gammaRatioKernel_le_exp_of_gt {n m : ℕ} (α : Fin n → �
       _ ≤ C₀ * K * Real.exp (b' * |z.im| / 2) := by gcongr; exact hpoly |z.im| (abs_nonneg z.im)
   linarith [Real.exp_pos (b' * |z.im| / 2)]
 
-/-- **Sharp boundary growth bound for Example 5** (`arXiv:2312.03261v1`, line 568):
+/-- **Sharp boundary growth bound for Example 5** (`arXiv:2312.03261v2`, line 568):
 when `2 * ∑ Re(α_j) - 2 * ∑ Re(β_j) + m - n - 1 ≤ 0`, the bound holds at `b = π * (m - n)`. -/
 theorem exists_norm_gammaRatioKernel_le_exp_exact {n m : ℕ} (α : Fin n → ℂ) (β : Fin m → ℂ)
     {a : ℝ} (ha : 0 ≤ a) (hα : ∀ j : Fin n, a < 2 * (α j).re)
@@ -638,7 +638,7 @@ private lemma real_sinh_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ Real.sinh t := b
   rw [Real.sinh_eq]; linarith [Real.exp_le_exp.mpr (show -t ≤ t by linarith)]
 
 /-- **Counterexample to the unguarded boundary rate `b = π(m - n)` in Example 5**
-(`arXiv:2312.03261v1`, line 568): at `n = 1, m = 0, α = ![2], β = Fin.elim0`, no constant `C > 0`
+(`arXiv:2312.03261v2`, line 568): at `n = 1, m = 0, α = ![2], β = Fin.elim0`, no constant `C > 0`
 satisfies `‖g(z)‖ < C * exp((-π) * |z.im| / 2)` on `|z.re| < 4`, `1 < |z.im|`. -/
 theorem not_gammaRatioKernel_bound_at_alpha_two :
     ∀ C : ℝ, 0 < C → ∃ z : ℂ, |z.re| < 4 ∧ 1 < |z.im| ∧
@@ -738,7 +738,7 @@ theorem meijerGParamsB_def {n m : ℕ} (α : Fin n → ℂ) (β : Fin m → ℂ)
       else if h2 : i.1 < n + 2 then α ⟨i.1 - 2, by omega⟩ - s / 2
       else 1 - β ⟨i.1 - (n + 2), by omega⟩ - s / 2 := by rfl
 
-/-- Paper's printed upper parameter vector (`arXiv:2312.03261v1`, line 581, with last entry `0`
+/-- Paper's printed upper parameter vector (`arXiv:2312.03261v2`, line 581, with last entry `0`
 instead of `1`). -/
 def meijerGPrintedParamsA {n m : ℕ} (α : Fin n → ℂ) (β : Fin m → ℂ) (s : ℂ) :
     Fin (n + m + 1) → ℂ := fun i ↦
@@ -754,7 +754,7 @@ theorem meijerGPrintedParamsA_def {n m : ℕ} (α : Fin n → ℂ) (β : Fin m �
       else if h2 : i.1 < n + m then β ⟨i.1 - n, by omega⟩ - s / 2
       else -s / 2 := by rfl
 
-/-- Paper's printed lower parameter vector (`arXiv:2312.03261v1`, line 582, with second entry
+/-- Paper's printed lower parameter vector (`arXiv:2312.03261v2`, line 582, with second entry
 `1 - s/2` instead of `-s/2`). -/
 def meijerGPrintedParamsB {n m : ℕ} (α : Fin n → ℂ) (β : Fin m → ℂ) (s : ℂ) :
     Fin (n + m + 2) → ℂ := fun i ↦
@@ -793,7 +793,7 @@ private lemma prod_fin_ite_ge {N a b : ℕ} (h : N = a + b) (f : Fin N → ℂ) 
   rw [prod_fin_cast_split h, prod_eq_one fun j _ ↦ by simp [show ¬ a ≤ j.1 by omega], one_mul]
   exact prod_congr rfl fun j _ ↦ by simp
 
-/-- **Exact integrand identity for Example 5** (repaired Equation (20) of `arXiv:2312.03261v1`):
+/-- **Exact integrand identity for Example 5** (repaired Equation (20) of `arXiv:2312.03261v2`):
 for `w - s / 2 ∉ -ℕ`,
 `Γ(w) * g(2w - s) = (A / 2) * Complex.meijerGKernel (n + 2) n a_corr b_corr w`. -/
 theorem gamma_mul_gammaRatioKernel_eq_half_mul_meijerGKernel {n m : ℕ}

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shelby Cox, Mark Curiel, "The tropical
-   polytope is the set of all weighted tropical Fermat-Weber points", arXiv:2310.07732v1,
+   polytope is the set of all weighted tropical Fermat-Weber points", arXiv:2310.07732v2,
    https://arxiv.org/abs/2310.07732. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.Exposed
 
 This module formalizes the polyhedral and tropical-convexity background (`sec:background`) of
 Shelby Cox and Mark Curiel, *The tropical polytope is the set of all weighted tropical
-Fermat–Weber points* (`arXiv:2310.07732v1`, under standard Lean axioms):
+Fermat–Weber points* (`arXiv:2310.07732v2`, under standard Lean axioms):
 `weightedFWSignomial`, `normalComplex`, `projNormalComplex`, `zeroSumNormalComplex`,
 `dualSubdivision`, `lem_barycenter` (`lem:barycenter`), `cayleySubdivision`, `cayleyFiberSection`,
 `thm_cayley_trick` (`thm:cayley-trick`), `ex_cayley_trick` (`fig:cayley-trick`),

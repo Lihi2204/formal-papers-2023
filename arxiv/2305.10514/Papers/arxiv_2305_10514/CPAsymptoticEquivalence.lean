@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge R. Bolaños-Servín, "Asymptotic
-   equivalence of a subclass of WCLT non degenerate GKSL generator", arXiv:2305.10514 (v1),
-   https://arxiv.org/abs/2305.10514v1. Original paper copyright (c) 2023 the author(s), licensed
+   equivalence of a subclass of WCLT non degenerate GKSL generator", arXiv:2305.10514 (v2),
+   https://arxiv.org/abs/2305.10514v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,7 +15,7 @@ public import Papers.arxiv_2305_10514.CPToeplitzCirculant
 /-!
 # Asymptotic Equivalence of CP Toeplitz and CP Circulant Operators
 
-This module formalizes the remaining results of Section 4 of Bolaños-Servín (`arXiv:2305.10514v1`):
+This module formalizes the remaining results of Section 4 of Bolaños-Servín (`arXiv:2305.10514v2`):
 - **Lemma 14(1)–(3)** (`\label{suma-HS}` and Equation (12) / `\label{cp-lim}`): Exact
   Hilbert–Schmidt norm formulas for the cyclic-diagonal block differences
   $(T_{-j}^{(n)} \oplus T_{n-j}^{(n)}) - C^{(n)}$, their sum over $j = 1, \dots, n - 1$, and

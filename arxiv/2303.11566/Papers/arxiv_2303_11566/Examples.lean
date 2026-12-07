@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Quanyan Zhu, "Detection in
    Human-sensor Systems under Quantum Prospect Theory using Bayesian Persuasion Frameworks",
-   arXiv:2303.11566 (v1), https://arxiv.org/abs/2303.11566. Original paper copyright (c) 2023
+   arXiv:2303.11566 (v2), https://arxiv.org/abs/2303.11566. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,12 +20,12 @@ import Mathlib.Analysis.InnerProductSpace.Trace
 
 This module formalizes the Section 4 sure-thing principle
 violation and the Section 3 Proposition 1 refutations of Hu
-and Zhu (`arXiv:2303.11566v1`):
+and Zhu (`arXiv:2303.11566v2`):
 
 1. `prisoners_dilemma_stp_violation` and `prisoners_dilemma_tensor_stp_violation`: concrete
    realizations on $\mathbb{C}^3$ and in the paper's tensor-product prospect space
    $\mathbb{C}^2 \otimes_{\mathbb{C}} \mathbb{C}^5$ ($d = 2$, $K = 5$) of the Section 4
-   Prisoner's Dilemma scenario (`\label{fig:violation_of_sure_thing_principle}`, $u_{00} = 20,
+   Prisoner's Dilemma scenario (Figure 2, `main.tex:345-351`, $u_{00} = 20,
    u_{01} = 5, u_{10} = 10, u_{11} = 25$, $\epsilon = 1$), constructing a unit prospect state,
    an orthogonal decomposition into cooperative ($H_0$) and defective ($H_1$) components, and a
    projective decision operator $P$ with known-state defection probabilities $0.26$ and $0.39$,
@@ -53,9 +53,9 @@ and Zhu (`arXiv:2303.11566v1`):
 
 - `stdBasis2`, `stdBasis3`: standard orthonormal basis vectors of $\mathbb{C}^2$
   (`EuclideanSpace ℂ (Fin 2)`) and $\mathbb{C}^3$ (`EuclideanSpace ℂ (Fin 3)`).
-- `prisoners_dilemma_stp_violation`, `prisoners_dilemma_tensor_stp_violation`: violations of the
-  sure-thing principle in the Prisoner's Dilemma
-  on $\mathbb{C}^3$ and on $\mathbb{C}^2 \otimes_{\mathbb{C}} \mathbb{C}^5$ via `prospectState`.
+- `prisoners_dilemma_stp_violation`, `prisoners_dilemma_tensor_stp_violation`,
+  `prisoners_dilemma_tensor_qlrt_stp_violation`: violations of the sure-thing principle in the
+  Prisoner's Dilemma on $\mathbb{C}^3$ and on $\mathbb{C}^2 \otimes_{\mathbb{C}} \mathbb{C}^5$.
 - `strict_qlrt_not_globally_optimal_counterexample`, `strict_qlrt_not_projective_optimal`,
   `strict_qlrt_not_isOptimalReceiverMeasurement`,
   `strict_qlrt_not_isOptimalReceiverMeasurement_optimistic`: non-degenerate ($\rho_1 \ne \rho_0$)
@@ -65,10 +65,10 @@ and Zhu (`arXiv:2303.11566v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.11566v1`):
-  - `\label{fig:violation_of_sure_thing_principle}`: `prisoners_dilemma_stp_violation`,
-    `prisoners_dilemma_tensor_stp_violation`
-  - `\label{prop:human_decision_rule}`: `strict_qlrt_not_globally_optimal_counterexample`,
+- `main.tex` (`arXiv:2303.11566v2`):
+  - Section 4, Figure 2 (`main.tex:345-351`): `prisoners_dilemma_stp_violation`,
+    `prisoners_dilemma_tensor_stp_violation`, `prisoners_dilemma_tensor_qlrt_stp_violation`
+  - Proposition 1 (`main.tex:288-314`): `strict_qlrt_not_globally_optimal_counterexample`,
     `strict_qlrt_not_projective_optimal`, `strict_qlrt_not_isOptimalReceiverMeasurement`,
     `strict_qlrt_not_isOptimalReceiverMeasurement_optimistic`
 
@@ -80,7 +80,7 @@ See `Papers/arxiv_2303_11566/README.md` (`## Formalization Notes`) for the detai
 `strict_qlrt_not_isOptimalReceiverMeasurement_optimistic`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_11566
 
@@ -93,10 +93,18 @@ section BasisDefinitions
 noncomputable def stdBasis2 (i : Fin 2) : EuclideanSpace ℂ (Fin 2) :=
   EuclideanSpace.single i (1 : ℂ)
 
+/-- Unfolding identity for `stdBasis2`. -/
+lemma stdBasis2_def (i : Fin 2) :
+    stdBasis2 i = EuclideanSpace.single i (1 : ℂ) := (rfl)
+
 /-- Standard orthonormal basis vector $|i\rangle$ ($i \in \{0, 1, 2\}$) of $\mathbb{C}^3$
 (`EuclideanSpace ℂ (Fin 3)`). -/
 noncomputable def stdBasis3 (i : Fin 3) : EuclideanSpace ℂ (Fin 3) :=
   EuclideanSpace.single i (1 : ℂ)
+
+/-- Unfolding identity for `stdBasis3`. -/
+lemma stdBasis3_def (i : Fin 3) :
+    stdBasis3 i = EuclideanSpace.single i (1 : ℂ) := (rfl)
 
 end BasisDefinitions
 
@@ -141,7 +149,7 @@ end QutritHelpers
 section PrisonersDilemma
 
 /-- Section 4 Prisoner's Dilemma violation of the sure-thing principle
-(`\label{fig:violation_of_sure_thing_principle}`, $d = 2$, $u_{00} = 20$, $u_{01} = 5$,
+(Figure 2, `main.tex:345-351`, $d = 2$, $u_{00} = 20$, $u_{01} = 5$,
 $u_{10} = 10$, $u_{11} = 25$, $\epsilon = 1$): there exists a unit-norm prospect state
 $|\Phi\rangle$ decomposed into orthogonal cooperative ($H_0$) and defective ($H_1$) components
 $\Phi_0, \Phi_1$ and a projective decision operator $P$ whose conditional defection probabilities
@@ -153,6 +161,7 @@ theorem prisoners_dilemma_stp_violation :
     ∃ (Φ : EuclideanSpace ℂ (Fin 3)) (Φk : Fin 2 → EuclideanSpace ℂ (Fin 3))
       (P : EuclideanSpace ℂ (Fin 3) →ₗ[ℂ] EuclideanSpace ℂ (Fin 3)),
       ‖Φ‖ = 1 ∧
+      (∃ c : Fin 2 → ℂ, (∀ k, Φk k = c k • stdBasis3 k.castSucc) ∧ ∑ k, ‖c k‖ ^ 2 = 1) ∧
       Φ = Φk 0 + Φk 1 ∧
       ⟪Φk 0, Φk 1⟫_ℂ = 0 ∧
       IsStarProjection P ∧
@@ -285,13 +294,18 @@ theorem prisoners_dilemma_stp_violation :
   have hq_pos : (1 : ℝ) / 1000 < attractionFactor P Φ Φk := by
     rw [hq_eq, hcross]
     linarith
-  refine ⟨Φ, Φk, P, hΦ_norm, rfl, hΦ_orth, hP_proj, hp0, hp1, hq_pos, ?_⟩
+  have hc_witness :
+      ∃ c : Fin 2 → ℂ, (∀ k, Φk k = c k • stdBasis3 k.castSucc) ∧ ∑ k, ‖c k‖ ^ 2 = 1 := by
+    refine ⟨fun _ ↦ (shalf : ℂ), fun k ↦ by fin_cases k <;> rfl, ?_⟩
+    rw [Fin.sum_univ_two, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+    linear_combination hshalf_sq + hshalf_sq
+  refine ⟨Φ, Φk, P, hΦ_norm, hc_witness, rfl, hΦ_orth, hP_proj, hp0, hp1, hq_pos, ?_⟩
   change max ((⟪e3 0, P (e3 0)⟫_ℂ).re) ((⟪e3 1, P (e3 1)⟫_ℂ).re) < decisionProb P Φ
   rw [hp0, hp1, max_eq_right (by norm_num), hdec, hutil, hcross]
   linarith
 
 /-- Section 4 Prisoner's Dilemma violation of the sure-thing principle
-(`\label{fig:violation_of_sure_thing_principle}`, $d = 2$, $K = 5$ matching `main.tex:345`,
+(Figure 2, `main.tex:345-351`, $d = 2$, $K = 5$ matching `main.tex:345`,
 $u_{00} = 20$, $u_{01} = 5$, $u_{10} = 10$, $u_{11} = 25$, $\epsilon = 1$) realized directly in
 the paper's tensor-product prospect space
 $\mathbb{C}^2 \otimes_{\mathbb{C}} \mathbb{C}^5$ using `prospectState`: there exist a unit
@@ -310,10 +324,12 @@ theorem prisoners_dilemma_tensor_stp_violation :
       (∀ s, ‖ψ s‖ = 1) ∧
       Orthonormal ℂ φ ∧
       (∀ s, ∑ k, ‖a s k‖ ^ 2 = 1) ∧
+      (∀ k : Fin 5, k ≠ 0 → k ≠ 1 → a () k = 0) ∧
       ‖prospectState ψ φ a ()‖ = 1 ∧
       IsStarProjection P ∧
       decisionProb P (ψ () ⊗ₜ[ℂ] φ 0) = 26 / 100 ∧
       decisionProb P (ψ () ⊗ₜ[ℂ] φ 1) = 39 / 100 ∧
+      utilityFactor P (fun k ↦ a () k • (ψ () ⊗ₜ[ℂ] φ k)) ∈ Set.Icc (26 / 100 : ℝ) (39 / 100) ∧
       (1 : ℝ) / 1000 <
         attractionFactor P (prospectState ψ φ a ())
           (fun k ↦ a () k • (ψ () ⊗ₜ[ℂ] φ k)) ∧
@@ -464,7 +480,362 @@ theorem prisoners_dilemma_tensor_stp_violation :
   have hnot_mem : decisionProb P (prospectState ψ φ a ()) ∉ Set.Icc (26 / 100 : ℝ) (39 / 100) := by
     intro hmem
     linarith [hmem.2, hdec, hprod]
-  exact ⟨ψ, φ, a, P, hψ_norm, hφ_orth, ha_norm, hΦ_norm, hP_proj, hp0, hp1, hq_pos, hnot_mem⟩
+  have ha_supp : ∀ k : Fin 5, k ≠ 0 → k ≠ 1 → a () k = 0 := fun k hk0 hk1 ↦ by
+    simp [a, hk0, hk1]
+  have hutil_mem :
+      utilityFactor P (fun k ↦ a () k • (ψ () ⊗ₜ[ℂ] φ k)) ∈ Set.Icc (26 / 100 : ℝ) (39 / 100) := by
+    rw [hutil]
+    norm_num
+  exact ⟨ψ, φ, a, P, hψ_norm, hφ_orth, ha_norm, ha_supp, hΦ_norm, hP_proj, hp0, hp1,
+    hutil_mem, hq_pos, hnot_mem⟩
+
+private lemma qlrtProjector_rankOne_eq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [FiniteDimensional ℂ E] {u w : E} (hu : ⟪u, u⟫_ℂ = 1) (hw : ⟪w, w⟫_ℂ = 1)
+    (huw : ⟪u, w⟫_ℂ = 0) {τ : ℝ} (hτ : 0 ≤ τ)
+    (hρ₁ : ((InnerProductSpace.rankOne ℂ u u : E →ₗ[ℂ] E)).IsSymmetric)
+    (hρ₀ : ((InnerProductSpace.rankOne ℂ w w : E →ₗ[ℂ] E)).IsSymmetric) :
+    qlrtProjector hρ₁ hρ₀ τ = (InnerProductSpace.rankOne ℂ u u : E →ₗ[ℂ] E) := by
+  let ρ₁ : E →ₗ[ℂ] E := (InnerProductSpace.rankOne ℂ u u : E →ₗ[ℂ] E)
+  let ρ₀ : E →ₗ[ℂ] E := (InnerProductSpace.rankOne ℂ w w : E →ₗ[ℂ] E)
+  have hwu : ⟪w, u⟫_ℂ = 0 := by rw [← inner_conj_symm, huw, map_zero]
+  have hρ₁_apply : ∀ v : E, ρ₁ v = ⟪u, v⟫_ℂ • u := fun _ ↦ rfl
+  have hρ₀_apply : ∀ v : E, ρ₀ v = ⟪w, v⟫_ℂ • w := fun _ ↦ rfl
+  have hDu : likelihoodDiff ρ₁ ρ₀ τ u = ((1 : ℝ) : ℂ) • u := by
+    rw [likelihoodDiff_def, LinearMap.sub_apply, LinearMap.smul_apply, hρ₁_apply, hρ₀_apply,
+      hu, hwu, Complex.ofReal_one, one_smul, zero_smul, smul_zero, sub_zero]
+  have hDw : likelihoodDiff ρ₁ ρ₀ τ w = ((-τ : ℝ) : ℂ) • w := by
+    rw [likelihoodDiff_def, LinearMap.sub_apply, LinearMap.smul_apply, hρ₁_apply, hρ₀_apply,
+      huw, hw, one_smul, zero_smul, zero_sub, Complex.ofReal_neg, neg_smul]
+  have hPu : qlrtProjector hρ₁ hρ₀ τ u = u :=
+    qlrtProjector_apply_of_eigenvector_pos hρ₁ hρ₀ τ one_pos hDu
+  have hPw : qlrtProjector hρ₁ hρ₀ τ w = 0 :=
+    qlrtProjector_apply_of_eigenvector_nonpos hρ₁ hρ₀ τ (by linarith only [hτ]) hDw
+  refine LinearMap.ext fun x ↦ ?_
+  let z : E := x - ⟪u, x⟫_ℂ • u - ⟪w, x⟫_ℂ • w
+  have huz : ⟪u, z⟫_ℂ = 0 := by
+    simp only [z, inner_sub_right, inner_smul_right, hu, huw, mul_one, mul_zero, sub_self]
+  have hwz : ⟪w, z⟫_ℂ = 0 := by
+    simp only [z, inner_sub_right, inner_smul_right, hwu, hw, mul_zero, mul_one, sub_zero, sub_self]
+  have hDz : likelihoodDiff ρ₁ ρ₀ τ z = ((0 : ℝ) : ℂ) • z := by
+    rw [likelihoodDiff_def, LinearMap.sub_apply, LinearMap.smul_apply, hρ₁_apply, hρ₀_apply,
+      huz, hwz]
+    simp only [zero_smul, smul_zero, sub_zero, Complex.ofReal_zero]
+  have hPz : qlrtProjector hρ₁ hρ₀ τ z = 0 :=
+    qlrtProjector_apply_of_eigenvector_nonpos hρ₁ hρ₀ τ le_rfl hDz
+  have hx : x = ⟪u, x⟫_ℂ • u + ⟪w, x⟫_ℂ • w + z := by dsimp [z]; abel
+  conv_lhs => rw [hx]
+  rw [map_add, map_add, map_smul, map_smul, hPu, hPw, hPz, smul_zero, add_zero, add_zero]
+  rfl
+
+private lemma humanWeightedRisk_shifted_loss_eq {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] (ρ₁ ρ₀ P : E →ₗ[ℂ] E) (p₀ p₁ : ℝ)
+    (Φ : E) (hden : p₀ * (⟪Φ, ρ₀ Φ⟫_ℂ).re + p₁ * (⟪Φ, ρ₁ Φ⟫_ℂ).re ≠ 0) :
+    humanWeightedRisk (prospectWeight 1) (-5) 10 5 (-10) ρ₁ ρ₀ P p₀ p₁ Φ =
+      15 - humanWeightedRisk (prospectWeight 1) 20 5 10 25 ρ₁ ρ₀ P p₀ p₁ Φ := by
+  have hsum : posteriorNormal ρ₀ ρ₁ p₀ p₁ Φ + posteriorAbnormal ρ₀ ρ₁ p₀ p₁ Φ = 1 :=
+    posteriorNormal_add_posteriorAbnormal_eq_one ρ₀ ρ₁ p₀ p₁ Φ hden
+  simp only [humanWeightedRisk_def, prospectWeight_one_exp]
+  linear_combination 15 * hsum
+
+/-- Section 4 Prisoner's Dilemma violation of the sure-thing principle derived directly from
+QLRT receiver optimality (`isOptimalReceiverMeasurement_qlrtProjector_prospectWeight_one`) with
+$\epsilon = 1$, $d = 2$, $K = 5$, and shifted reward-to-loss payoffs
+$(u_{00}, u_{01}, u_{10}, u_{11}) = (-5, 10, 5, -10) = 15 - (20, 5, 10, 25)$ matching the
+Section 4 payoff differences $u_{01} - u_{00} = 15$ and $u_{10} - u_{11} = 15$: there exist
+distinct density operators $\rho_1 \ne \rho_0$ and a prospect state `prospectState ψ φ a ()` on
+$\mathbb{C}^2 \otimes_{\mathbb{C}} \mathbb{C}^5$ whose optimal linear-weight QLRT projector
+$P = P^*_{\tau^*}$ satisfies `IsOptimalReceiverMeasurement`, maximizes the literal Section 4
+reward objective $(20, 5, 10, 25)$, achieves conditional defection probabilities $0.26$ and
+$0.39$, has attraction factor $> 0.001$, and yields
+$\mathbb{P}(a = 1 \mid \Phi) \notin [0.26, 0.39]$. -/
+theorem prisoners_dilemma_tensor_qlrt_stp_violation :
+    ∃ (ψ : Unit → EuclideanSpace ℂ (Fin 2))
+      (φ : Fin 5 → EuclideanSpace ℂ (Fin 5))
+      (a : Unit → Fin 5 → ℂ)
+      (ρ₁ ρ₀ : (EuclideanSpace ℂ (Fin 2) ⊗[ℂ] EuclideanSpace ℂ (Fin 5)) →ₗ[ℂ]
+        (EuclideanSpace ℂ (Fin 2) ⊗[ℂ] EuclideanSpace ℂ (Fin 5)))
+      (hρ₁ : QuantumInformation.IsDensityOperator ρ₁)
+      (hρ₀ : QuantumInformation.IsDensityOperator ρ₀)
+      (Φ : EuclideanSpace ℂ (Fin 2) ⊗[ℂ] EuclideanSpace ℂ (Fin 5))
+      (P : (EuclideanSpace ℂ (Fin 2) ⊗[ℂ] EuclideanSpace ℂ (Fin 5)) →ₗ[ℂ]
+        (EuclideanSpace ℂ (Fin 2) ⊗[ℂ] EuclideanSpace ℂ (Fin 5))),
+      Φ = prospectState ψ φ a () ∧
+      P = qlrtProjector hρ₁.isPositive.isSymmetric hρ₀.isPositive.isSymmetric
+        (linearOptimalThreshold (-5) 10 5 (-10) ρ₁ ρ₀ (1 / 2) (1 / 2) Φ) ∧
+      (∀ s, ‖ψ s‖ = 1) ∧
+      Orthonormal ℂ φ ∧
+      (∀ s, ∑ k, ‖a s k‖ ^ 2 = 1) ∧
+      (∀ k : Fin 5, k ≠ 0 → k ≠ 1 → a () k = 0) ∧
+      ‖Φ‖ = 1 ∧
+      ρ₁ ≠ ρ₀ ∧
+      IsValidPrior (1 / 2) (1 / 2) ∧
+      0 < (1 / 2 : ℝ) * (⟪Φ, ρ₁ Φ⟫_ℂ).re ∧
+      0 < linearOptimalThreshold (-5) 10 5 (-10) ρ₁ ρ₀ (1 / 2) (1 / 2) Φ ∧
+      IsStarProjection P ∧
+      IsOptimalReceiverMeasurement (prospectWeight 1) (-5) 10 5 (-10) ρ₁ ρ₀ P
+        (1 / 2) (1 / 2) Φ ∧
+      (∀ P' : (EuclideanSpace ℂ (Fin 2) ⊗[ℂ] EuclideanSpace ℂ (Fin 5)) →ₗ[ℂ]
+        (EuclideanSpace ℂ (Fin 2) ⊗[ℂ] EuclideanSpace ℂ (Fin 5)),
+        P'.IsPositive → (1 - P').IsPositive →
+        humanWeightedRisk (prospectWeight 1) 20 5 10 25 ρ₁ ρ₀ P' (1 / 2) (1 / 2) Φ ≤
+          humanWeightedRisk (prospectWeight 1) 20 5 10 25 ρ₁ ρ₀ P (1 / 2) (1 / 2) Φ) ∧
+      decisionProb P (ψ () ⊗ₜ[ℂ] φ 0) = 26 / 100 ∧
+      decisionProb P (ψ () ⊗ₜ[ℂ] φ 1) = 39 / 100 ∧
+      utilityFactor P (fun k ↦ a () k • (ψ () ⊗ₜ[ℂ] φ k)) ∈ Set.Icc (26 / 100 : ℝ) (39 / 100) ∧
+      (1 : ℝ) / 1000 < attractionFactor P Φ (fun k ↦ a () k • (ψ () ⊗ₜ[ℂ] φ k)) ∧
+      decisionProb P Φ ∉ Set.Icc (26 / 100 : ℝ) (39 / 100) := by
+  let ψ : Unit → EuclideanSpace ℂ (Fin 2) := fun _ ↦ stdBasis2 0
+  let φ : Fin 5 → EuclideanSpace ℂ (Fin 5) := fun i ↦ EuclideanSpace.single i (1 : ℂ)
+  let shalf : ℝ := Real.sqrt (1 / 2)
+  let a : Unit → Fin 5 → ℂ := fun _ k ↦ if k = 0 ∨ k = 1 then (shalf : ℂ) else 0
+  let b₀ : ℝ := Real.sqrt (26 / 100)
+  let b₁ : ℝ := Real.sqrt (39 / 100)
+  let b₂ : ℝ := Real.sqrt (35 / 100)
+  let c : ℝ := Real.sqrt (65 / 100)
+  let E := EuclideanSpace ℂ (Fin 2) ⊗[ℂ] EuclideanSpace ℂ (Fin 5)
+  let t00 : E := stdBasis2 0 ⊗ₜ[ℂ] φ 0
+  let t01 : E := stdBasis2 0 ⊗ₜ[ℂ] φ 1
+  let t10 : E := stdBasis2 1 ⊗ₜ[ℂ] φ 0
+  let u : E := (b₀ : ℂ) • t00 + (b₁ : ℂ) • t01 + (b₂ : ℂ) • t10
+  let w : E := ((b₁ / c : ℝ) : ℂ) • t00 - ((b₀ / c : ℝ) : ℂ) • t01
+  let ρ₁ : E →ₗ[ℂ] E := (InnerProductSpace.rankOne ℂ u u : E →ₗ[ℂ] E)
+  let ρ₀ : E →ₗ[ℂ] E := (InnerProductSpace.rankOne ℂ w w : E →ₗ[ℂ] E)
+  have hshalf_sq : shalf ^ 2 = 1 / 2 := Real.sq_sqrt (by norm_num)
+  have hb₀_sq : b₀ ^ 2 = 26 / 100 := Real.sq_sqrt (by norm_num)
+  have hb₁_sq : b₁ ^ 2 = 39 / 100 := Real.sq_sqrt (by norm_num)
+  have hb₂_sq : b₂ ^ 2 = 35 / 100 := Real.sq_sqrt (by norm_num)
+  have hc_sq : c ^ 2 = 65 / 100 := Real.sq_sqrt (by norm_num)
+  have hc_pos : 0 < c := Real.sqrt_pos.mpr (by norm_num)
+  have he2_inner : ∀ i j : Fin 2, ⟪stdBasis2 i, stdBasis2 j⟫_ℂ = if i = j then 1 else 0 :=
+    fun i j ↦ by simp [stdBasis2, EuclideanSpace.inner_single_left, PiLp.single_apply]
+  have hφ_inner : ∀ i j : Fin 5, ⟪φ i, φ j⟫_ℂ = if i = j then 1 else 0 := fun i j ↦ by
+    simp [φ, EuclideanSpace.inner_single_left, PiLp.single_apply]
+  have hψ_orth : Orthonormal ℂ stdBasis2 := orthonormal_iff_ite.mpr he2_inner
+  have hφ_orth : Orthonormal ℂ φ := orthonormal_iff_ite.mpr hφ_inner
+  have hψ_norm : ∀ s, ‖ψ s‖ = 1 := fun _ ↦ hψ_orth.1 0
+  have ha_norm : ∀ s, ∑ k, ‖a s k‖ ^ 2 = 1 := fun _ ↦ by
+    have hshalf_nn : 0 ≤ shalf := Real.sqrt_nonneg _
+    rw [Fin.sum_univ_five]
+    simp only [a, Fin.isValue, true_or, or_true, reduceIte, Complex.norm_real,
+      Real.norm_of_nonneg hshalf_nn, show ¬((2 : Fin 5) = 0 ∨ (2 : Fin 5) = 1) by decide,
+      show ¬((3 : Fin 5) = 0 ∨ (3 : Fin 5) = 1) by decide,
+      show ¬((4 : Fin 5) = 0 ∨ (4 : Fin 5) = 1) by decide, norm_zero, ne_eq,
+      OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
+    linear_combination hshalf_sq + hshalf_sq
+  have hΦ_norm : ‖prospectState ψ φ a ()‖ = 1 :=
+    norm_prospectState_eq_one () (hψ_norm ()) hφ_orth (ha_norm ())
+  have ht_inner : ∀ (i₁ i₂ : Fin 2) (j₁ j₂ : Fin 5),
+      ⟪stdBasis2 i₁ ⊗ₜ[ℂ] φ j₁, stdBasis2 i₂ ⊗ₜ[ℂ] φ j₂⟫_ℂ =
+        if i₁ = i₂ ∧ j₁ = j₂ then 1 else 0 := fun i₁ i₂ j₁ j₂ ↦ by
+    rw [TensorProduct.inner_tmul, he2_inner, hφ_inner]
+    split_ifs <;> simp_all
+  have hu_t00 : ⟪t00, u⟫_ℂ = (b₀ : ℂ) := by
+    simp only [u, t00, t01, t10, inner_add_right, inner_smul_right]
+    rw [ht_inner 0 0 0 0, ht_inner 0 0 0 1, ht_inner 0 1 0 0]
+    simp
+  have hu_t01 : ⟪t01, u⟫_ℂ = (b₁ : ℂ) := by
+    simp only [u, t00, t01, t10, inner_add_right, inner_smul_right]
+    rw [ht_inner 0 0 1 0, ht_inner 0 0 1 1, ht_inner 0 1 1 0]
+    simp
+  have hu_t10 : ⟪t10, u⟫_ℂ = (b₂ : ℂ) := by
+    simp only [u, t00, t01, t10, inner_add_right, inner_smul_right]
+    rw [ht_inner 1 0 0 0, ht_inner 1 0 0 1, ht_inner 1 1 0 0]
+    simp
+  have hu_inner : ⟪u, u⟫_ℂ = 1 := by
+    have hlhs : ⟪u, u⟫_ℂ =
+        (b₀ : ℂ) * ⟪t00, u⟫_ℂ + (b₁ : ℂ) * ⟪t01, u⟫_ℂ + (b₂ : ℂ) * ⟪t10, u⟫_ℂ := by
+      simp only [u, inner_add_left, inner_smul_left, Complex.conj_ofReal]
+    rw [hlhs, hu_t00, hu_t01, hu_t10]
+    exact_mod_cast (by linear_combination hb₀_sq + hb₁_sq + hb₂_sq :
+      b₀ * b₀ + b₁ * b₁ + b₂ * b₂ = 1)
+  have hu_norm : ‖u‖ = 1 := by
+    have hsq : ‖u‖ ^ 2 = 1 := by
+      rw [← Complex.ofReal_inj]
+      push_cast
+      change (RCLike.ofReal ‖u‖) ^ 2 = 1
+      rw [← inner_self_eq_norm_sq_to_K, hu_inner]
+    nlinarith [norm_nonneg u]
+  have hw_t00 : ⟪t00, w⟫_ℂ = ((b₁ / c : ℝ) : ℂ) := by
+    simp only [w, t00, t01, inner_sub_right, inner_smul_right]
+    rw [ht_inner 0 0 0 0, ht_inner 0 0 0 1]
+    simp
+  have hw_t01 : ⟪t01, w⟫_ℂ = ((-(b₀ / c) : ℝ) : ℂ) := by
+    simp only [w, t00, t01, inner_sub_right, inner_smul_right]
+    rw [ht_inner 0 0 1 0, ht_inner 0 0 1 1]
+    simp
+  have hw_t10 : ⟪t10, w⟫_ℂ = 0 := by
+    simp only [w, t00, t01, t10, inner_sub_right, inner_smul_right]
+    rw [ht_inner 1 0 0 0, ht_inner 1 0 0 1]
+    simp
+  have hw_inner : ⟪w, w⟫_ℂ = 1 := by
+    have hlhs : ⟪w, w⟫_ℂ =
+        ((b₁ / c : ℝ) : ℂ) * ⟪t00, w⟫_ℂ - ((b₀ / c : ℝ) : ℂ) * ⟪t01, w⟫_ℂ := by
+      simp only [w, inner_sub_left, inner_smul_left, Complex.conj_ofReal]
+    rw [hlhs, hw_t00, hw_t01]
+    have hreal : (b₁ / c) * (b₁ / c) - (b₀ / c) * (-(b₀ / c)) = 1 := by
+      have hc_ne : c ≠ 0 := hc_pos.ne'
+      field_simp [hc_ne]
+      linear_combination hb₀_sq + hb₁_sq - hc_sq
+    exact_mod_cast hreal
+  have hw_norm : ‖w‖ = 1 := by
+    have hsq : ‖w‖ ^ 2 = 1 := by
+      rw [← Complex.ofReal_inj]
+      push_cast
+      change (RCLike.ofReal ‖w‖) ^ 2 = 1
+      rw [← inner_self_eq_norm_sq_to_K, hw_inner]
+    nlinarith [norm_nonneg w]
+  have huw_inner : ⟪u, w⟫_ℂ = 0 := by
+    have hlhs : ⟪u, w⟫_ℂ =
+        (b₀ : ℂ) * ⟪t00, w⟫_ℂ + (b₁ : ℂ) * ⟪t01, w⟫_ℂ + (b₂ : ℂ) * ⟪t10, w⟫_ℂ := by
+      simp only [u, inner_add_left, inner_smul_left, Complex.conj_ofReal]
+    rw [hlhs, hw_t00, hw_t01, hw_t10]
+    push_cast
+    ring
+  have hwu_inner : ⟪w, u⟫_ℂ = 0 := by
+    rw [← inner_conj_symm, huw_inner, map_zero]
+  have hρ₁ : QuantumInformation.IsDensityOperator ρ₁ :=
+    QuantumInformation.isDensityOperator_rankOne hu_norm
+  have hρ₀ : QuantumInformation.IsDensityOperator ρ₀ :=
+    QuantumInformation.isDensityOperator_rankOne hw_norm
+  have hρ_ne : ρ₁ ≠ ρ₀ := fun h ↦ by
+    have h0 := congr_arg (fun T : E →ₗ[ℂ] E ↦ ⟪u, T u⟫_ℂ) h
+    simp only [ρ₁, ρ₀, ContinuousLinearMap.coe_coe, InnerProductSpace.rankOne_apply,
+      hu_inner, hwu_inner, one_smul, zero_smul, inner_zero_right] at h0
+    exact one_ne_zero h0
+  have hΦ_eq : prospectState ψ φ a () = (shalf : ℂ) • t00 + (shalf : ℂ) • t01 := by
+    rw [prospectState_def, Fin.sum_univ_five]
+    simp only [a, ψ, t00, t01, Fin.isValue, true_or, or_true, reduceIte,
+      show ¬((2 : Fin 5) = 0 ∨ (2 : Fin 5) = 1) by decide,
+      show ¬((3 : Fin 5) = 0 ∨ (3 : Fin 5) = 1) by decide,
+      show ¬((4 : Fin 5) = 0 ∨ (4 : Fin 5) = 1) by decide, zero_smul, add_zero]
+  have hu_Φ : ⟪u, prospectState ψ φ a ()⟫_ℂ = ((shalf * (b₀ + b₁) : ℝ) : ℂ) := by
+    have h0 : ⟪u, t00⟫_ℂ = (b₀ : ℂ) := by
+      rw [← inner_conj_symm, hu_t00, Complex.conj_ofReal]
+    have h1 : ⟪u, t01⟫_ℂ = (b₁ : ℂ) := by
+      rw [← inner_conj_symm, hu_t01, Complex.conj_ofReal]
+    rw [hΦ_eq, inner_add_right, inner_smul_right, inner_smul_right, h0, h1]
+    push_cast
+    ring
+  have hw_Φ : ⟪w, prospectState ψ φ a ()⟫_ℂ = ((shalf * (b₁ - b₀) / c : ℝ) : ℂ) := by
+    have h0 : ⟪w, t00⟫_ℂ = ((b₁ / c : ℝ) : ℂ) := by
+      rw [← inner_conj_symm, hw_t00, Complex.conj_ofReal]
+    have h1 : ⟪w, t01⟫_ℂ = ((-(b₀ / c) : ℝ) : ℂ) := by
+      rw [← inner_conj_symm, hw_t01, Complex.conj_ofReal]
+    rw [hΦ_eq, inner_add_right, inner_smul_right, inner_smul_right, h0, h1]
+    push_cast
+    ring
+  have hinner₁_val : (⟪prospectState ψ φ a (), ρ₁ (prospectState ψ φ a ())⟫_ℂ).re =
+      (shalf * (b₀ + b₁)) ^ 2 := by
+    have hΦu : ⟪prospectState ψ φ a (), u⟫_ℂ = ((shalf * (b₀ + b₁) : ℝ) : ℂ) := by
+      rw [← inner_conj_symm, hu_Φ, Complex.conj_ofReal]
+    change (⟪prospectState ψ φ a (), ⟪u, prospectState ψ φ a ()⟫_ℂ • u⟫_ℂ).re =
+      (shalf * (b₀ + b₁)) ^ 2
+    rw [inner_smul_right, hu_Φ, hΦu, ← Complex.ofReal_mul, Complex.ofReal_re]
+    ring
+  have hinner₀_val : (⟪prospectState ψ φ a (), ρ₀ (prospectState ψ φ a ())⟫_ℂ).re =
+      (shalf * (b₁ - b₀) / c) ^ 2 := by
+    have hΦw : ⟪prospectState ψ φ a (), w⟫_ℂ = ((shalf * (b₁ - b₀) / c : ℝ) : ℂ) := by
+      rw [← inner_conj_symm, hw_Φ, Complex.conj_ofReal]
+    change (⟪prospectState ψ φ a (), ⟪w, prospectState ψ φ a ()⟫_ℂ • w⟫_ℂ).re =
+      (shalf * (b₁ - b₀) / c) ^ 2
+    rw [inner_smul_right, hw_Φ, hΦw, ← Complex.ofReal_mul, Complex.ofReal_re]
+    ring
+  have hshalf_pos : 0 < shalf := Real.sqrt_pos.mpr (by norm_num)
+  have hb₀_pos : 0 < b₀ := Real.sqrt_pos.mpr (by norm_num)
+  have hb₁_pos : 0 < b₁ := Real.sqrt_pos.mpr (by norm_num)
+  have hb₀_lt_b₁ : b₀ < b₁ := by
+    have hb₀_nn : 0 ≤ b₀ := hb₀_pos.le
+    nlinarith
+  have hpos₁ : 0 < (1 / 2 : ℝ) *
+      (⟪prospectState ψ φ a (), ρ₁ (prospectState ψ φ a ())⟫_ℂ).re := by
+    rw [hinner₁_val]
+    positivity
+  have hpos₀ : 0 < (1 / 2 : ℝ) *
+      (⟪prospectState ψ φ a (), ρ₀ (prospectState ψ φ a ())⟫_ℂ).re := by
+    rw [hinner₀_val]
+    have hdiff : 0 < shalf * (b₁ - b₀) / c :=
+      div_pos (mul_pos hshalf_pos (sub_pos.mpr hb₀_lt_b₁)) hc_pos
+    positivity
+  let τ : ℝ :=
+    ((1 / 2 : ℝ) * (⟪prospectState ψ φ a (), ρ₀ (prospectState ψ φ a ())⟫_ℂ).re * (10 - (-5))) /
+      ((1 / 2 : ℝ) * (⟪prospectState ψ φ a (), ρ₁ (prospectState ψ φ a ())⟫_ℂ).re * (5 - (-10)))
+  have hτ_pos : 0 < τ := by
+    dsimp [τ]
+    exact div_pos (mul_pos hpos₀ (by norm_num)) (mul_pos hpos₁ (by norm_num))
+  have hprior : IsValidPrior (1 / 2) (1 / 2) := ⟨by norm_num, by norm_num, by norm_num⟩
+  have hprod : (31 : ℝ) / 100 < b₀ * b₁ := by
+    have hb_prod_sq : (b₀ * b₁) ^ 2 = (26 / 100) * (39 / 100) := by
+      calc
+        (b₀ * b₁) ^ 2 = b₀ ^ 2 * b₁ ^ 2 := by ring
+        _ = (26 / 100) * (39 / 100) := by rw [hb₀_sq, hb₁_sq]
+    have hb_nonneg : 0 ≤ b₀ * b₁ := mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    nlinarith
+  have hρ₁_apply : ∀ v : E, ρ₁ v = ⟪u, v⟫_ℂ • u := fun _ ↦ rfl
+  let P : E →ₗ[ℂ] E := qlrtProjector hρ₁.isPositive.isSymmetric hρ₀.isPositive.isSymmetric τ
+  have hP_eq : P = ρ₁ :=
+    qlrtProjector_rankOne_eq hu_inner hw_inner huw_inner hτ_pos.le
+      hρ₁.isPositive.isSymmetric hρ₀.isPositive.isSymmetric
+  have hp0_val : decisionProb P (ψ () ⊗ₜ[ℂ] φ 0) = 26 / 100 := by
+    have h0 : ⟪u, t00⟫_ℂ = (b₀ : ℂ) := by
+      rw [← inner_conj_symm, hu_t00, Complex.conj_ofReal]
+    rw [hP_eq, decisionProb_def, show ψ () ⊗ₜ[ℂ] φ 0 = t00 from rfl, hρ₁_apply t00,
+      inner_smul_right, h0, hu_t00, ← Complex.ofReal_mul, Complex.ofReal_re, ← sq, hb₀_sq]
+  have hp1_val : decisionProb P (ψ () ⊗ₜ[ℂ] φ 1) = 39 / 100 := by
+    have h1 : ⟪u, t01⟫_ℂ = (b₁ : ℂ) := by
+      rw [← inner_conj_symm, hu_t01, Complex.conj_ofReal]
+    rw [hP_eq, decisionProb_def, show ψ () ⊗ₜ[ℂ] φ 1 = t01 from rfl, hρ₁_apply t01,
+      inner_smul_right, h1, hu_t01, ← Complex.ofReal_mul, Complex.ofReal_re, ← sq, hb₁_sq]
+  have hutil_val : utilityFactor P (fun k ↦ a () k • (ψ () ⊗ₜ[ℂ] φ k)) = 65 / 200 := by
+    have hshalf_nn : 0 ≤ shalf := Real.sqrt_nonneg _
+    rw [utilityFactor_prospectState, Fin.sum_univ_five]
+    simp only [a, Fin.isValue, true_or, or_true, reduceIte, Complex.norm_real,
+      Real.norm_of_nonneg hshalf_nn, show ¬((2 : Fin 5) = 0 ∨ (2 : Fin 5) = 1) by decide,
+      show ¬((3 : Fin 5) = 0 ∨ (3 : Fin 5) = 1) by decide,
+      show ¬((4 : Fin 5) = 0 ∨ (4 : Fin 5) = 1) by decide, norm_zero, ne_eq,
+      OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul, add_zero]
+    rw [hshalf_sq, hp0_val, hp1_val]
+    norm_num
+  have hdec_val : decisionProb P (prospectState ψ φ a ()) = 65 / 200 + b₀ * b₁ := by
+    rw [hP_eq, decisionProb_def, hinner₁_val]
+    calc
+      (shalf * (b₀ + b₁)) ^ 2 = shalf ^ 2 * (b₀ ^ 2 + b₁ ^ 2 + 2 * (b₀ * b₁)) := by ring
+      _ = (1 / 2) * (26 / 100 + 39 / 100 + 2 * (b₀ * b₁)) := by
+        rw [hshalf_sq, hb₀_sq, hb₁_sq]
+      _ = 65 / 200 + b₀ * b₁ := by ring
+  have hopt :
+      IsOptimalReceiverMeasurement (prospectWeight 1) (-5) 10 5 (-10) ρ₁ ρ₀ P
+        (1 / 2) (1 / 2) (prospectState ψ φ a ()) :=
+    isOptimalReceiverMeasurement_qlrtProjector_prospectWeight_one hρ₁ hρ₀
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) hprior hpos₁
+  have hden_ne :
+      (1 / 2 : ℝ) * (⟪prospectState ψ φ a (), ρ₀ (prospectState ψ φ a ())⟫_ℂ).re +
+        (1 / 2 : ℝ) * (⟪prospectState ψ φ a (), ρ₁ (prospectState ψ φ a ())⟫_ℂ).re ≠ 0 := by
+    linarith [hpos₀, hpos₁]
+  have hrew :
+      ∀ P' : E →ₗ[ℂ] E, P'.IsPositive → (1 - P').IsPositive →
+        humanWeightedRisk (prospectWeight 1) 20 5 10 25 ρ₁ ρ₀ P' (1 / 2) (1 / 2)
+            (prospectState ψ φ a ()) ≤
+          humanWeightedRisk (prospectWeight 1) 20 5 10 25 ρ₁ ρ₀ P (1 / 2) (1 / 2)
+            (prospectState ψ φ a ()) := by
+    intro P' hP'₀ hP'₁
+    have hle := hopt.2.2.2 P' hP'₀ hP'₁
+    rw [humanWeightedRisk_shifted_loss_eq ρ₁ ρ₀ P (1 / 2) (1 / 2) _ hden_ne,
+      humanWeightedRisk_shifted_loss_eq ρ₁ ρ₀ P' (1 / 2) (1 / 2) _ hden_ne] at hle
+    linarith
+  have ha_supp : ∀ k : Fin 5, k ≠ 0 → k ≠ 1 → a () k = 0 := fun k hk0 hk1 ↦ by
+    simp [a, hk0, hk1]
+  have hutil_mem :
+      utilityFactor P (fun k ↦ a () k • (ψ () ⊗ₜ[ℂ] φ k)) ∈ Set.Icc (26 / 100 : ℝ) (39 / 100) := by
+    rw [hutil_val]
+    norm_num
+  refine ⟨ψ, φ, a, ρ₁, ρ₀, hρ₁, hρ₀, prospectState ψ φ a (), P, rfl, rfl, hψ_norm, hφ_orth,
+    ha_norm, ha_supp, hΦ_norm, hρ_ne, hprior, hpos₁, hτ_pos, ?_, hopt, hrew, hp0_val, hp1_val,
+    hutil_mem, ?_, ?_⟩
+  · exact isStarProjection_qlrtProjector hρ₁.isPositive.isSymmetric hρ₀.isPositive.isSymmetric _
+  · rw [attractionFactor_def, hdec_val, hutil_val]; linarith only [hprod]
+  · intro hmem
+    have hle : decisionProb P (prospectState ψ φ a ()) ≤ 39 / 100 := hmem.2
+    linarith only [hle, hdec_val, hprod]
 
 end PrisonersDilemma
 
@@ -896,7 +1267,7 @@ private lemma hP'_ex_pessimistic_lt :
   linarith
 
 /-- Non-degenerate $\mathbb{C}^3$ counterexample refuting unguarded Proposition 1
-(`prop:human_decision_rule`, `Papers/arxiv_2303_11566/README.md`, `## Formalization Notes`):
+(Proposition 1, `main.tex:288-314`, `Papers/arxiv_2303_11566/README.md`, `## Formalization Notes`):
 under all standing assumptions of the paper, with strictly positive-definite distinct density
 operators
 $\rho_1 = \frac{2}{100}|0\rangle\langle 0| + \frac{97}{100}|1\rangle\langle 1| +
@@ -942,7 +1313,7 @@ theorem strict_qlrt_not_globally_optimal_counterexample :
   intro τ _
   linarith [hP'_ex_pessimistic_lt, hqlrt_ex_pessimistic_gt τ]
 
-/-- Refutation of projective optimality in Proposition 1 (`\label{prop:human_decision_rule}`,
+/-- Refutation of projective optimality in Proposition 1 (`main.tex:288-314`,
 `Papers/arxiv_2303_11566/README.md`, `## Formalization Notes`): even when restricted solely to
 orthogonal projections (`IsStarProjection`), for every threshold $\tau \ge 0$ the strict
 positive-eigenvalue QLRT projector $P^*_\tau$ fails to minimize the pessimistic ($\epsilon = 1/2$)
@@ -972,7 +1343,7 @@ theorem strict_qlrt_not_projective_optimal :
   exact not_le_of_gt (hstrict τ hτ) (hopt P' hP')
 
 /-- Direct refutation of unguarded `IsOptimalReceiverMeasurement` for $\epsilon = 1/2$
-(`\label{prop:human_decision_rule}`, `Papers/arxiv_2303_11566/README.md`,
+(Proposition 1, `main.tex:288-314`, `Papers/arxiv_2303_11566/README.md`,
 `## Formalization Notes`): for the non-degenerate density pair $\rho_1 \ne \rho_0$ and **every**
 threshold $\tau \ge 0$, `qlrtProjector` fails `IsOptimalReceiverMeasurement` because the rank-$1$
 orthogonal projection $P' = |v\rangle\langle v|$ satisfies both `P'.IsPositive` and
@@ -995,12 +1366,12 @@ theorem strict_qlrt_not_isOptimalReceiverMeasurement :
   rcases strict_qlrt_not_globally_optimal_counterexample with
     ⟨ρ₁, ρ₀, Φ, hρ₁, hρ₀, hne, hker₁, hker₀, hΦ, hprior, hden, _, P', hP', _, hstrict⟩
   refine ⟨ρ₁, ρ₀, Φ, hρ₁, hρ₀, hne, hker₁, hker₀, hΦ, hprior, hden, fun τ hτ hopt ↦ ?_⟩
-  have hle := hopt.2.2 P' (IsStarProjection.isPositive hP')
+  have hle := hopt.2.2.2 P' (IsStarProjection.isPositive hP')
     (IsStarProjection.isPositive_one_sub hP')
   exact not_le_of_gt (hstrict τ hτ) hle
 
 /-- Refutation of unguarded `IsOptimalReceiverMeasurement` in the optimistic weighting regime
-$\epsilon = 2 > 1$ (`\label{prop:human_decision_rule}`, `main.tex:269`,
+$\epsilon = 2 > 1$ (Proposition 1, `main.tex:269, 288-314`,
 `Papers/arxiv_2303_11566/README.md`, `## Formalization Notes`): on the same strictly
 positive-definite distinct density pair $\rho_1 \ne \rho_0$ and $|\Phi\rangle = |1\rangle$ with
 payoffs $u_{00} = u_{11} = -1 < 0$, $u_{01} = u_{10} = 10 > 0$, and $w(z; 2) = z^2$, for
@@ -1040,7 +1411,7 @@ theorem strict_qlrt_not_isOptimalReceiverMeasurement_optimistic :
         norm_num
   refine ⟨ρ₁_ex, ρ₀_ex, e3 1, hρ₁_ex_dens, hρ₀_ex_dens, hρ_ex_ne, hρ₁_ex_ker, hρ₀_ex_ker,
     norm_e3 1, ⟨by norm_num, by norm_num, by norm_num⟩, hΦ_ex_den, fun τ _ hopt ↦ ?_⟩
-  have hle := hopt.2.2 P'_ex (IsStarProjection.isPositive hP'_ex_proj)
+  have hle := hopt.2.2.2 P'_ex (IsStarProjection.isPositive hP'_ex_proj)
     (IsStarProjection.isPositive_one_sub hP'_ex_proj)
   linarith [hP'_risk, hqlrt_risk_gt τ]
 

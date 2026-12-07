@@ -1,20 +1,22 @@
-# Semi-Analytical Solutions of Shallow Water Waves with Idealised Bottom Topographies (`arXiv:2301.02957v1`)
+# Semi-Analytical Solutions of Shallow Water Waves with Idealised Bottom Topographies (`arXiv:2301.02957v3`)
 
-Lean 4 formalization of all theoretical results in Chang Liu and Antwan D. Clark, *Semi-analytical solutions of shallow water waves with idealised bottom topographies* (`arXiv:2301.02957v1`, *Geophysical & Astrophysical Fluid Dynamics*, 2023, Volume 117, Issue 1, Pages 35–58), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of all theoretical results in Chang Liu and Antwan D. Clark, *Semi-analytical solutions of shallow water waves with idealised bottom topographies* (`arXiv:2301.02957v3`, *Geophysical & Astrophysical Fluid Dynamics*, 2023, Volume 117, Issue 1, Pages 35–58), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Semi-Analytical Solutions of Shallow Water Waves with Idealised Bottom Topographies*
 - **Author(s)**: Chang Liu, Antwan D. Clark
 - **Copyright**: Copyright © 2023 Chang Liu, Antwan D. Clark (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.02957 (`arXiv:2301.02957v1`); DOI: https://doi.org/10.1080/03091929.2023.2169283; Geophysical & Astrophysical Fluid Dynamics, 2023, Volume 117, Issue 1, Pages 35-58
+- **Source**: https://arxiv.org/abs/2301.02957 (`arXiv:2301.02957v3`); DOI: https://doi.org/10.1080/03091929.2023.2169283; Geophysical & Astrophysical Fluid Dynamics, 2023, Volume 117, Issue 1, Pages 35-58
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Content
 
-Every theoretical statement in Sections 2, 3, and 4 of `arXiv:2301.02957v1` (`GAFD-2022-0015-main.tex`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Every theoretical statement in Sections 2, 3, and 4 of `arXiv:2301.02957v3` (`GAFD-2022-0015-main.tex`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 2 — Adomian Decomposition Formulation**:
   - Classical partial differentiability (`HasSWEDerivsAt`), governing non-dimensional 2D rotating shallow water equations (`IsSWESolutionOn`, `IsSWESolution`, `(1a)`–`(1c)`), idealised parabolic bottom topography `D(x, y) = D₀ (1 - x² / L² - y² / l²)` (`idealBottom`, `(2)`), initial conditions (`SatisfiesSWEInitial`, `(3a)`–`(3c)`), Adomian polynomials (`adomianPoly`, `(6)`), recursive ADM iterates (`admStep`, `admSeq`, `admU`, `admV`, `admH`, `(5a)`–`(5c)`), partial sums (`admPartialSum`, `(7)`), and time-domain / global series decomposition (`IsADMDecompositionOn`, `IsADMDecomposition`, `(4)`).

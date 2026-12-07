@@ -47,11 +47,11 @@ All declarations reside in `namespace Papers.arxiv_2303_02122`:
 
 ## Source correspondence
 
-- `arXiv:2303.02122v1`, Section 2 (, `main.tex:419–480`):
-  - Lemma 2 (, `main.tex:422–434`): `hasCorsonProperty_of_hasPropertyEPrime`.
-  - Lemma 4 (, `main.tex:450–457`):
+- `arXiv:2303.02122v1`, Section 2 (`main.tex:419–480`):
+  - Lemma 2 (`main.tex:422–434`): `hasCorsonProperty_of_hasPropertyEPrime`.
+  - Lemma 4 (`main.tex:450–457`):
     `weakStarClosure_eq_normClosure_of_seqClosure_eq`.
-  - Lemma 5 (, `main.tex:461–472`):
+  - Lemma 5 (`main.tex:461–472`):
     `metrizableSpace_of_isSeparable_isClosed_dualUnitBall`.
   - First case of Theorem 3 (`main.tex:479`):
     `exists_subseq_tendsto_of_seqClosure_eq_normClosure`.

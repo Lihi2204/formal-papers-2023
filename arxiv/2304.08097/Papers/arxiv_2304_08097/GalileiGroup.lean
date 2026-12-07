@@ -17,8 +17,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Papers.arxiv_2304_08097.CliffordBasic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Papers.arxiv_2304_08097.CliffordBasic
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
@@ -31,7 +31,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # Galilei Group and Covariance of the Free 3D Schrödinger Equation
 
-Formalization of the first half of Section 3 (`\label{sectionlevy}`, lines 180–216) of Arindam
+Formalization of the first half of Section 3 (`main.tex`, lines 180–216) of Arindam
 Chakraborty, *Bi-orthogonal spinors associated to $\mathcal{T}$-pseudo-Hermitian Rashba
 Hamiltonian : Time reversal in Clifford Algebra $Cl_3(\mathbb{R})$ and Pseudo-Supersymmetry*
 (`arXiv:2304.08097v1`), under standard Lean axioms.
@@ -41,8 +41,8 @@ Hamiltonian : Time reversal in Clifford Algebra $Cl_3(\mathbb{R})$ and Pseudo-Su
 - `partialX`, `partialT`, `laplacian3`: spatial and temporal partial derivatives and the 3D
   Euclidean Laplacian.
 - `GalileiTransform`, `galileiAct`, `HomogeneousGalilei`, `homogeneousGalileiSubgroup`,
-  `spacetimeTranslationSubgroup`, `galileiTransform_equiv_semidirect`,
-  `homogeneousGalilei_equiv_semidirect`: Definition 3 and Remark 2 on $G(1,3)$, $HG(1,3)$, and
+  `spacetimeTranslationSubgroup`, `galileiTransformEquivSemidirect`,
+  `homogeneousGalileiEquivSemidirect`: Definition 3 and Remark 2 on $G(1,3)$, $HG(1,3)$, and
   their semidirect product decompositions.
 - `IsFreeSchrodingerSolution`, `galileiPhase`, `galileiTransformWave`,
   `galileiTransformWave_probDensity`, `galileiPhaseTransform_timeDeriv`,
@@ -520,7 +520,7 @@ def galileiSemidirectAction :
     abel
 
 /-- Explicit semidirect product isomorphism `G(1, 3) ≃* (ℝ³ × ℝ) ⋊ HG(1, 3)`. -/
-def galileiTransform_equiv_semidirect :
+def galileiTransformEquivSemidirect :
     GalileiTransform ≃*
       SemidirectProduct (Multiplicative ((Fin 3 → ℝ) × ℝ)) HomogeneousGalilei
         galileiSemidirectAction where
@@ -553,7 +553,7 @@ def boostRotationAction :
     ext1 v; exact Multiplicative.toAdd.injective (by simp [Matrix.mulVec_mulVec])
 
 /-- Explicit semidirect product isomorphism `HG(1, 3) ≃* ℝ³ ⋊ SO(3)`. -/
-def homogeneousGalilei_equiv_semidirect :
+def homogeneousGalileiEquivSemidirect :
     HomogeneousGalilei ≃*
       SemidirectProduct (Multiplicative (Fin 3 → ℝ)) (Matrix.specialOrthogonalGroup (Fin 3) ℝ)
         boostRotationAction where

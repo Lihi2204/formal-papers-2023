@@ -1,10 +1,12 @@
 # A Sharp Ramsey Theorem for Ordered Hypergraph Matchings (`arXiv:2309.04813`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A Sharp Ramsey Theorem for Ordered Hypergraph Matchings* by Lisa Sauermann and Dmitrii Zakharov.
 
 ## Formalization Notes
 
-All references below are to the compiled journal source `journal_version.tex` (*Advances in Combinatorics* 2025:6, `arXiv:2309.04813v2`, `DOI: 10.19086/aic.2025.6`).
+All references below are to the compiled journal source `journal_version.tex` (*Advances in Combinatorics* 2025:6, `arXiv:2309.04813v4`, `DOI: 10.19086/aic.2025.6`).
 
 ### 1. Integer-shift threshold condition in Definition 4.2 (Section 4)
 
@@ -37,7 +39,7 @@ Both counterexamples in [`Papers/arxiv_2309_04813/BlowUp.lean`](Papers/arxiv_230
 - **Title**: *A Sharp Ramsey Theorem for Ordered Hypergraph Matchings*
 - **Authors**: Lisa Sauermann and Dmitrii Zakharov
 - **Copyright**: Copyright © 2023 Lisa Sauermann and Dmitrii Zakharov (retained by the author(s) under CC BY 4.0)
-- **Source**: [arXiv:2309.04813v2](https://arxiv.org/abs/2309.04813v2) (`journal_version.tex`), published in *Advances in Combinatorics* 2025:6, 18 pp., DOI: [`10.19086/aic.2025.6`](https://doi.org/10.19086/aic.2025.6)
+- **Source**: [arXiv:2309.04813v4](https://arxiv.org/abs/2309.04813v4) (`journal_version.tex`), published in *Advances in Combinatorics* 2025:6, 18 pp., DOI: [`10.19086/aic.2025.6`](https://doi.org/10.19086/aic.2025.6)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Both the source work and this formalization are provided without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2309_04813.lean`, `Papers/arxiv_2309_04813/**/*.lean`, and `README.md`) is an AI-generated adaptation derived from the source paper above, translating and formalizing its mathematical definitions, constructions, statements, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

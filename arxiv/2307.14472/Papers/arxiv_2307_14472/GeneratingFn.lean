@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Piotr Bialas, Zdzislaw Burda, Desmond A.
-   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v1),
+   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v3),
    https://arxiv.org/abs/2307.14472, DOI: https://doi.org/10.1103/PhysRevE.108.064108. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Formalizes the analytic generating function `K_β(α)`, the critical inverse-density curve
 `r_c(β)`, and the inverse-density mapping
 `rMap β α = -1 / K_β'(α) = Li_β(e^{-α}) / Li_{β-1}(e^{-α})`
-from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v1`):
+from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v3`):
 
 * `generatingFun β α := Real.log (Real.polylog β (Real.exp (-α)))` (`Eq. (kalpha)`),
   first derivative `K_β'(α) = -Li_{β-1}(e^{-α}) / Li_β(e^{-α})`, and `α → 0⁺` limit for `β > 1`.
@@ -54,7 +54,7 @@ from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.14472v1`):
+* `main.tex` (`arXiv:2307.14472v3`):
   - Eqs. `(\ref{kalpha})`--`(\ref{pr1})` (`L264-L296`): `generatingFun`, `rMap`.
   - Eq. `(\ref{rc})` (`L297-L301`): `critR`, `image_rMap_Ioi`.
   - Section 3 (`L540-L558`) and Appendix (`L572-L600`): `deriv_critR_pos`, `deriv_rMap_alpha_pos`.

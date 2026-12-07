@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiashuo Jiang, "Constant Approximation for
    Network Revenue Management with Markovian-Correlated Customer Arrivals", arXiv:2305.05829
-   (v1), https://arxiv.org/abs/2305.05829v1. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2305.05829v3. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ This module formalizes the high-variance Markovian arrival embedding (`sec:Other
 `sec:Corremodel`) and the LP duality + ADP comparison portion of Appendix B (`sec:pf3`, `lp:UF`,
 `lp:DualUF`, `lp:ADP-HV`, repaired `eqn:043101`–`eqn:043104`) of Jiashuo Jiang's *"Constant
 Approximation for Network Revenue Management with Markovian-Correlated Customer Arrivals"*
-(`arXiv:2305.05829v1`) under standard Lean axioms:
+(`arXiv:2305.05829v3`) under standard Lean axioms:
 
 1. **High-variance correlated model (`HVModel`)**: arrival-count distribution `D` with `D 0 = 0`,
    survival rates `ρ_t`, type distributions `λ_{·, t}`, Markov embedding `hvNRMInstance` with

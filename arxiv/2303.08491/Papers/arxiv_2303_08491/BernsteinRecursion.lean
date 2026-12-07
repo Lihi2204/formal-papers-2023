@@ -63,7 +63,7 @@ Klaas Pieter Hart, *Many subalgebras of $\mathcal{P}(\omega)/\mathit{fin}$*
     `bernsteinFamilyV`, `bernsteinFamilyA`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_08491
 
@@ -73,7 +73,7 @@ open scoped Cardinal Topology
 /-! ### 1. Rationals in `[0, 1]` -/
 
 /-- The subset of rational points in `unitInterval`. -/
-def ratUnitInterval : Set unitInterval :=
+@[expose] def ratUnitInterval : Set unitInterval :=
   {x : unitInterval | ∃ q : ℚ, (q : ℝ) = (x : ℝ)}
 
 /-- Definitional unfolding of `ratUnitInterval`. -/
@@ -121,7 +121,7 @@ theorem card_ratUnitInterval_lt_continuum : #ratUnitInterval < 𝔠 :=
 /-! ### 2. Continuum-fold enumerations -/
 
 /-- Maps in `CocountableIntervalMap` whose moved-point image `f[S(f)]` has cardinality `𝔠`. -/
-def UncountableImageF : Type :=
+@[expose] def UncountableImageF : Type :=
   {f : CocountableIntervalMap // #f.imageS = 𝔠}
 
 /-- Definitional unfolding of `UncountableImageF`. -/
@@ -130,7 +130,7 @@ lemma uncountableImageF_def :
   rfl
 
 /-- Underlying `CocountableIntervalMap` of an element of `UncountableImageF`. -/
-def UncountableImageF.toMap (f : UncountableImageF) : CocountableIntervalMap :=
+@[expose] def UncountableImageF.toMap (f : UncountableImageF) : CocountableIntervalMap :=
   f.1
 
 /-- Definitional unfolding of `UncountableImageF.toMap`. -/
@@ -162,7 +162,7 @@ private lemma not_countable_univ_unitInterval : ¬ (univ : Set unitInterval).Cou
   exact not_lt_of_ge hle Cardinal.aleph0_lt_continuum
 
 /-- Uncountable closed subsets of `unitInterval`. -/
-def UncountableClosed : Type :=
+@[expose] def UncountableClosed : Type :=
   {F : Set unitInterval // IsClosed F ∧ ¬ F.Countable}
 
 /-- Definitional unfolding of `UncountableClosed`. -/
@@ -171,7 +171,7 @@ lemma uncountableClosed_def :
   rfl
 
 /-- Underlying subset of `unitInterval` of an element of `UncountableClosed`. -/
-def UncountableClosed.carrier (F : UncountableClosed) : Set unitInterval :=
+@[expose] def UncountableClosed.carrier (F : UncountableClosed) : Set unitInterval :=
   F.1
 
 /-- Definitional unfolding of `UncountableClosed.carrier`. -/
@@ -229,7 +229,7 @@ noncomputable def enumF : Cardinal.continuum.{0}.ord.ToType → UncountableImage
 
 /-- Definitional unfolding of `enumF`. -/
 lemma enumF_def :
-    enumF = fun β ↦ exists_surjective_uncountableImageF.choose (pairEquiv β).1 :=
+    enumF = fun β ↦ exists_surjective_uncountableImageF.choose (pairEquiv β).1 := by
   rfl
 
 /-- `enumF` surjects onto `UncountableImageF`. -/
@@ -274,7 +274,7 @@ noncomputable def enumClosed : Cardinal.continuum.{0}.ord.ToType → Uncountable
 
 /-- Definitional unfolding of `enumClosed`. -/
 lemma enumClosed_def :
-    enumClosed = fun β ↦ exists_surjective_uncountableClosed.choose (pairEquiv β).1 :=
+    enumClosed = fun β ↦ exists_surjective_uncountableClosed.choose (pairEquiv β).1 := by
   rfl
 
 /-- `enumClosed` surjects onto `UncountableClosed`. -/
@@ -314,7 +314,7 @@ lemma bernsteinFamilyPrev_def (t : Cardinal.continuum.{0}.ord.ToType)
     bernsteinFamilyPrev t prev =
       ratUnitInterval ∪
         range (fun p : {s : Cardinal.continuum.{0}.ord.ToType // s < t} × Fin 4 ↦
-          prev p.1.1 p.1.2 p.2) :=
+          prev p.1.1 p.1.2 p.2) := by
   rfl
 
 private lemma card_bernsteinFamilyPrev_lt_continuum (t : Cardinal.continuum.{0}.ord.ToType)
@@ -436,7 +436,7 @@ noncomputable def bernsteinFamilyStep (t : Cardinal.continuum.{0}.ord.ToType)
 /-- Definitional unfolding of `bernsteinFamilyStep`. -/
 lemma bernsteinFamilyStep_def (t : Cardinal.continuum.{0}.ord.ToType)
     (prev : ∀ s : Cardinal.continuum.{0}.ord.ToType, s < t → Fin 4 → unitInterval) :
-    bernsteinFamilyStep t prev = (bernsteinFamilyStep_exists t prev).choose :=
+    bernsteinFamilyStep t prev = (bernsteinFamilyStep_exists t prev).choose := by
   rfl
 
 /-- Transfinite sequence of quadruples `(a_t, b_t, u_t, v_t)` constructed along
@@ -447,7 +447,7 @@ noncomputable def bernsteinFamilySeq :
 
 /-- Definitional unfolding of `bernsteinFamilySeq`. -/
 lemma bernsteinFamilySeq_def :
-    bernsteinFamilySeq = WellFoundedLT.fix bernsteinFamilyStep :=
+    bernsteinFamilySeq = WellFoundedLT.fix bernsteinFamilyStep := by
   rfl
 
 /-- Unfolding equation for `bernsteinFamilySeq`. -/
@@ -514,7 +514,7 @@ theorem bernsteinFamilySeq_notMem_rat (t : Cardinal.continuum.{0}.ord.ToType) (i
 
 /-- The auxiliary Bernstein set `V ⊆ (0, 1)` collecting the image points `u_{α,β}` and
 second closed-set witnesses `v_{α,β}`. -/
-noncomputable def bernsteinFamilyV : Set unitInterval :=
+@[expose] noncomputable def bernsteinFamilyV : Set unitInterval :=
   {x : unitInterval | ∃ t : Cardinal.continuum.{0}.ord.ToType,
     x = bernsteinFamilySeq t 2 ∨ x = bernsteinFamilySeq t 3}
 
@@ -533,7 +533,8 @@ lemma mem_bernsteinFamilyV_iff {x : unitInterval} :
   Iff.rfl
 
 /-- The family `{A_α : α ∈ 𝔠}` of Bernstein subsets of `(0, 1)`. -/
-noncomputable def bernsteinFamilyA (α : Cardinal.continuum.{0}.ord.ToType) : Set unitInterval :=
+@[expose] noncomputable def bernsteinFamilyA (α : Cardinal.continuum.{0}.ord.ToType) :
+    Set unitInterval :=
   {x : unitInterval | ∃ β : Cardinal.continuum.{0}.ord.ToType,
     x = bernsteinFamilySeq (pairEquiv.symm (α, β)) 0 ∨
       x = bernsteinFamilySeq (pairEquiv.symm (α, β)) 1}

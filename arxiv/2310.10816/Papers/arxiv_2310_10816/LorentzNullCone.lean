@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sergei Drozdov, "Egan conjecture holds",
-arXiv:2310.10816 (arXiv:2310.10816v1, 2023-10-16), https://arxiv.org/abs/2310.10816v1.
+arXiv:2310.10816 (arXiv:2310.10816v2, 2023-10-16), https://arxiv.org/abs/2310.10816v2.
 Original paper copyright © 2023 Sergei Drozdov, licensed under Creative Commons Attribution 4.0
 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ (legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (see Section 5
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Lorentzian Null-Cone Trace Inequality and Three-Dimensional Equality
 
 This module formalizes the Lorentzian null-cone trace lemma from Sergei Drozdov's proof of Egan's
-conjecture (`arXiv:2310.10816v1`, Section 2, Steps 5–6):
+conjecture (`arXiv:2310.10816v2`, Section 2, Steps 5–6):
 
 1. **Lorentzian metric diagonal (`lorentzMetricDiag`,
    `lorentzSignDiag_mul_lorentzSingularDiag`)**: signature-`(1, n - 1)` diagonal matrix

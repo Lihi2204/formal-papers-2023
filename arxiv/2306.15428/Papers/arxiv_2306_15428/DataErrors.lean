@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Damaris Zurell, Karoline
    Wiesner, "Evaluating The Impact Of Species Specialisation On Ecological Network Robustness
-   Using Analytic Methods", arXiv:2306.15428 (v1), https://arxiv.org/abs/2306.15428. Original
+   Using Analytic Methods", arXiv:2306.15428 (v2), https://arxiv.org/abs/2306.15428. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Analytic prediction of the effect of random edge additions (false positives) and
 removals (false negatives) on secondary species degree distributions and ecological network
 robustness, following Section 6 of C. Jones, D. Zurell, and K. Wiesner, *Evaluating The Impact Of
 Species Specialisation On Ecological Network Robustness Using Analytic Methods*,
-`arXiv:2306.15428v1`.
+`arXiv:2306.15428v2`.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Species Specialisation On Ecological Network Robustness Using Analytic Methods*,
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2306.15428v1`), Section 6 (lines 294-337):
+From `main.tex` (`arXiv:2306.15428v2`), Section 6 (lines 294-337):
 
 - Lines 298-305: `missingEdges`, `addEdgesGraph`, `probDegAdd`, `degDistAddRec`,
   `card_missingEdges_sdiff`, `sum_degDistAddRec_eq_one`, `probDegAdd_eq_degDistAddRec`.

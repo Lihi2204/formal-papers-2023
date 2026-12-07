@@ -12,9 +12,9 @@ module
 
 public import PaperLib.Geometry.Horofunction.Visual
 public import PaperLib.Geometry.Metric.CatZeroIsometry
-public import PaperLib.Topology.Path.Variation
 public import Papers.arxiv_2311_05968.EuclideanStripMetric
 
+import PaperLib.Topology.Path.Variation
 import Mathlib.Analysis.Convex.Between
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.SpecialFunctions.Log.Basic

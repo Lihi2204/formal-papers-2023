@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeow Meng Chee, Quoc Tung Le, Hoang Ta, "On
    the Asymptotic Nonnegative Rank of Matrices and its Applications in Information Theory",
-   arXiv:2308.07187 (v1), https://arxiv.org/abs/2308.07187v1. Original paper copyright (c) 2023
+   arXiv:2308.07187 (v3), https://arxiv.org/abs/2308.07187v3. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Order.Lattice.Nat
 # Foundations for Asymptotic Nonnegative Rank and Matrix Congruence
 
 This module introduces the core definitions and structural API for the formalization of
-Chee–Le–Ta (`arXiv:2308.07187v1`):
+Chee–Le–Ta (`arXiv:2308.07187v3`):
 
 1. **Nonnegative matrices and operations**: `NonnegMatrix`, `toNonnegMatrix`, `zeroMat`, `idMat`,
    block direct sum (`directSumMat`, `NonnegMatrix.directSum`, `⊕ₘ`), Kronecker product
@@ -49,7 +49,7 @@ Chee–Le–Ta (`arXiv:2308.07187v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2308.07187v1`):
+Corresponds to `main.tex` (`arXiv:2308.07187v3`):
 - Subsection `\label{subsec:nation}` and `\label{eq:define_asymptotic_nrank}`: `NonnegMatrix`,
   `directSumMat`, `kronMat`, `glPlus`, `matrixSupport`, `nonnegRank`, `asympNonnegRank`.
 - Section `\label{sec3:spectrum_nonnegative_matrices}`: `MatrixCong`, `NonnegMatrixCong`,

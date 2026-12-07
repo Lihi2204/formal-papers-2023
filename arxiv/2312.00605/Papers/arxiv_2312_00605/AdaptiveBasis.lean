@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Wong, "Edge modes, extended TQFT,
-   and measurement based quantum computation", arXiv:2312.00605 (v1),
-   https://arxiv.org/abs/2312.00605v1, DOI: https://doi.org/10.1007/JHEP06(2025)205. Original
+   and measurement based quantum computation", arXiv:2312.00605 (v4),
+   https://arxiv.org/abs/2312.00605v4, DOI: https://doi.org/10.1007/JHEP06(2025)205. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import PaperLib.LinearAlgebra.QuantumInformation.FinitePauliGroup
 
 Formalization of Section 2.1 (Eq. 469–488), Section 7.2 (Eq. 1310–1366), and Appendix B
 (Eq. 1531–1599, Fig. `adaptskn.pdf`) of Gabriel Wong's *"Edge modes, extended TQFT, and
-measurement based quantum computation"* (`arXiv:2312.00605v1`) under standard Lean axioms:
+measurement based quantum computation"* (`arXiv:2312.00605v4`) under standard Lean axioms:
 1. `eulerZXProd`, `exists_eulerZXProd_eq`: alternating `rotX * rotZ` `SU(2)` products (`N ≥ 2`).
 2. `xyObs`, `xyKet`, `xyObs_xyKet`: XY-plane observable, rotated basis, and Pauli commutation.
 3. `xyProjWires01`, `xyBlockGate_eq`, `xyAdaptedKet2`, `mpsBraEval_xyRef`: gate teleportation.

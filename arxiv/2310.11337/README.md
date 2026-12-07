@@ -1,5 +1,7 @@
 # On the Northcott property for infinite extensions (`arXiv:2310.11337v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Martin Widmer, *"On the Northcott property for infinite extensions"*, `arXiv:2310.11337v1` (https://arxiv.org/abs/2310.11337), published in *Essential Number Theory* **2** (2023), 1–14 (https://doi.org/10.2140/ent.2023.2.1).
 
 ## Source & Attribution

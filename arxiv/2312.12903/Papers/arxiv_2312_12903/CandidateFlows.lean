@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifei Duan, Yongqiang Cai, "A Minimal
-   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v1),
+   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v2),
    https://arxiv.org/abs/2312.12903. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalization of Section 3.1 (`\label{sec:proof}`, "Candidate flow maps") of Yifei Duan and
 Yongqiang Cai, *A Minimal Control Family of Dynamical Systems for Universal Approximation*
-(`arXiv:2312.12903v1`, `root.tex`, lines 268–541):
+(`arXiv:2312.12903v2`, `root.tex`, lines 268–541):
 
 1. Explicit flow-map formulas for linear, constant, and $\pm\mathrm{ReLU}$ vector fields
    (Table 1), together with linear conjugation and translation laws
@@ -65,7 +65,7 @@ Yongqiang Cai, *A Minimal Control Family of Dynamical Systems for Universal Appr
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2312.12903v1`):
+* `root.tex` (`arXiv:2312.12903v2`):
   - Eqs. (13)–(14) (`root.tex:282-287`): `flowMap_conj`, `flowMap_translate`.
   - Table 1 (`root.tex:288-305`): `flowMap_linear`, `flowMap_const`,
     `flowMap_reluVec`, `flowMap_neg_reluVec`.
@@ -84,7 +84,7 @@ Yongqiang Cai, *A Minimal Control Family of Dynamical Systems for Universal Appr
 
 ## Formalization Notes
 
-* In `root.tex` (`arXiv:2312.12903v1`), Lemma 3
+* In `root.tex` (`arXiv:2312.12903v2`), Lemma 3
   (`\label{th:T_as_flowmap}`, line 461) writes $\max(1, \alpha)|a w_d| < 1$ for general $T^{(j)}$,
   whereas line 458 requires $1 + a w_j > 0$ and $1 + \alpha a w_j > 0$. When $j \neq d$, the bound
   must use $w_j$ ($\max(1, \alpha)|a w_j| < 1$); `not_twoPiecewiseLinear_approx_with_last_index`

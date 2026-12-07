@@ -1,5 +1,7 @@
 # Difference Independence of the Euler Gamma Function (`arXiv:2303.02767`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Qiongyan Wang and Xiao Yao, *Difference independence of the Euler gamma function*, `arXiv:2303.02767v1` (`main.tex`).

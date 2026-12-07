@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ Formalization of the Tennekes vortex core rotation period and boundary circulati
 Saffman thin-core vortex radius, the vortex rotation lifetime scale function and its unique global
 maximum, and the Heisenberg energy-time integration cutoff from Section 5 of S. V. Talalov,
 *"The turbulence development at its initial stage: a scenario based on the idea of vortices decay"*,
-`arXiv:2303.05908v1`, proved under standard Lean axioms.
+`arXiv:2303.05908v3`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,19 +53,21 @@ maximum, and the Heisenberg energy-time integration cutoff from Section 5 of S. 
 
 ## Source correspondence
 
-- `arXiv:2303.05908v1` (`Talalov_2023_revised2.tex`, Section 5):
+- `arXiv:2303.05908v3` (`Talalov_2023_revised2.tex`, Section 5):
   - Tennekes core-rotation identities $T = 2\pi / \omega$,
     $\Gamma = 2\pi \mathsf{a} v_a = 2\pi \mathsf{a}^2 \omega$, and
-    $\mathsf{t^v} = 4\pi^2 \mathsf{a}^2 / \Gamma$:
+    $\mathsf{t^v} = 4\pi^2 \mathsf{a}^2 / \Gamma$ (`Talalov_2023_revised2.tex:548-556`):
     `Papers.arxiv_2303_05908.vortexRotationPeriod`,
     `Papers.arxiv_2303_05908.coreBoundaryCirculation`,
     `Papers.arxiv_2303_05908.coreRotationCirculation`,
     `Papers.arxiv_2303_05908.coreBoundaryCirculation_mul_eq_coreRotationCirculation`,
     `Papers.arxiv_2303_05908.rotationLifetime`,
     `Papers.arxiv_2303_05908.vortexRotationPeriod_eq_rotationLifetime`.
-  - `\label{core_radius}`: `Papers.arxiv_2303_05908.saffmanCoreRadius`,
+  - Eq. (31) (`Talalov_2023_revised2.tex:564-567`):
+    `Papers.arxiv_2303_05908.saffmanCoreRadius`,
     `Papers.arxiv_2303_05908.saffmanVelocity_eq_ringSpeed`.
-  - `\label{tau_F}` and `\label{tau_max}`: `Papers.arxiv_2303_05908.lifetimeScaleParam`,
+  - Lifetime display $F(\eta)$ (`Talalov_2023_revised2.tex:569-572`) and Eq. (32)
+    (`Talalov_2023_revised2.tex:575-579`): `Papers.arxiv_2303_05908.lifetimeScaleParam`,
     `Papers.arxiv_2303_05908.lifetimeOfScale`,
     `Papers.arxiv_2303_05908.rotationLifetime_saffmanCoreRadius_eq`,
     `Papers.arxiv_2303_05908.maxVortexLifetime`,
@@ -73,7 +75,8 @@ maximum, and the Heisenberg energy-time integration cutoff from Section 5 of S. 
     `Papers.arxiv_2303_05908.lifetimeOfScale_le_max`,
     `Papers.arxiv_2303_05908.lifetimeOfScale_eq_max_iff`,
     `Papers.arxiv_2303_05908.maxVortexLifetime_pos`.
-  - `\label{Delta_t}`: `Papers.arxiv_2303_05908.lifetimeUpperCutoff`,
+  - Eq. (33) (`Talalov_2023_revised2.tex:588-595`):
+    `Papers.arxiv_2303_05908.lifetimeUpperCutoff`,
     `Papers.arxiv_2303_05908.lifetimeUpperCutoff_eq_max`,
     `Papers.arxiv_2303_05908.lifetimeUpperCutoff_pos`.
 

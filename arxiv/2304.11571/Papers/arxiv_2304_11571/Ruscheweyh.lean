@@ -5,7 +5,7 @@ module
    Abbas Kareem Wanas, Pshtiwan Othman Mohammed, Nejmeddine Chorfi, and Dumitru Baleanu.
    Title: "Some m-Fold Symmetric Bi-Univalent Function Classes and Their Associated
    Taylor-Maclaurin Coefficient Bounds", arXiv:2304.11571 (v1, 2023-04-23),
-   https://arxiv.org/abs/2304.11571v1.
+   https://arxiv.org/abs/2304.11571v4.
    Copyright © 2023 Hari Mohan Srivastava, Pishtiwan Othman Sabir, Sevtap Sümer Eker,
    Abbas Kareem Wanas, Pshtiwan Othman Mohammed, Nejmeddine Chorfi, and Dumitru Baleanu.
    Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
@@ -24,7 +24,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 This module develops the analytic and Taylor-series foundations on the open unit disc
 `Metric.ball (0 : ℂ) 1` for Srivastava, Sabir, Eker, Wanas, Mohammed, Chorfi, and Baleanu,
 *Some $m$-Fold Symmetric Bi-Univalent Function Classes and Their Associated Taylor-Maclaurin
-Coefficient Bounds* (`arXiv:2304.11571v1`):
+Coefficient Bounds* (`arXiv:2304.11571v4`):
 
 1. **Normalized Carathéodory class $\mathcal{P}$ and Carathéodory coefficient bound**: strict
    positivity characterization on `Metric.ball (0 : ℂ) 1` and the bound
@@ -88,7 +88,7 @@ Coefficient Bounds* (`arXiv:2304.11571v1`):
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2304.11571v1`):
+In `main.tex` (`arXiv:2304.11571v4`):
 
 - Equation `\label{1.2}` (lines 135–141): `isNormalizedCaratheodory_iff_re_pos`.
 - Lemma 1 (`\label{lem1}`, line 243): `norm_taylorCoeffZero_le_two_of_isNormalizedCaratheodory`.

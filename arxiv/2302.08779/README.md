@@ -1,5 +1,7 @@
 # On the Convergence Result of the Gradient-Push Algorithm on Directed Graphs with Constant Stepsize
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Woocheol Choi, Doheon Kim, and Seok-Bae Yun, *"On the convergence result of
 the gradient-push algorithm on directed graphs with constant stepsize"*, `arXiv:2302.08779v2`
 (`math.OC`, 2023; v2 revised 2025).

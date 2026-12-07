@@ -1,10 +1,12 @@
 # Equilibration of Coordinating Imitation and Best-Response Dynamics
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of:
 
 - **Title**: *Equilibration of Coordinating Imitation and Best-Response Dynamics*
 - **Authors**: Nazanin Hasheminejad, Pouria Ramazi
-- **Preprint**: [`arXiv:2306.03243v1`](https://arxiv.org/abs/2306.03243)
+- **Preprint**: [`arXiv:2306.03243v3`](https://arxiv.org/abs/2306.03243)
 - **Journal Publication**: *IEEE Control Systems Letters*, vol. 7, pp. 3078–3083, 2023 ([DOI: `10.1109/LCSYS.2023.3292049`](https://doi.org/10.1109/LCSYS.2023.3292049))
 - **Lean Namespace**: `Papers.arxiv_2306_03243`
 
@@ -12,7 +14,7 @@ Formalization in Lean 4 of:
 
 - **Paper Title**: *Equilibration of Coordinating Imitation and Best-Response Dynamics*
 - **Authors**: Nazanin Hasheminejad, Pouria Ramazi
-- **Source Version**: [`arXiv:2306.03243v1`](https://arxiv.org/abs/2306.03243) (*IEEE Control Systems Letters*, vol. 7, pp. 3078–3083, 2023)
+- **Source Version**: [`arXiv:2306.03243v3`](https://arxiv.org/abs/2306.03243) (*IEEE Control Systems Letters*, vol. 7, pp. 3078–3083, 2023)
 
 ### 1. Statement Discrepancy in Appendix Lemma `lem_SectionReduction_in_general_paths`
 
@@ -31,19 +33,19 @@ Formalization in Lean 4 of:
 - **Title**: *Equilibration of Coordinating Imitation and Best-Response Dynamics*
 - **Author(s)**: Nazanin Hasheminejad, Pouria Ramazi
 - **Copyright**: Copyright © 2023 Nazanin Hasheminejad, Pouria Ramazi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.03243 (`arXiv:2306.03243v1`); DOI: https://doi.org/10.1109/LCSYS.2023.3292049; IEEE Control Systems Letters, vol. 7, pp. 3078-3083, 2023
+- **Source**: https://arxiv.org/abs/2306.03243 (`arXiv:2306.03243v3`); DOI: https://doi.org/10.1109/LCSYS.2023.3292049; IEEE Control Systems Letters, vol. 7, pp. 3078-3083, 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, intermediate lemmas, propositions, and main theorems of `arXiv:2306.03243v1` (Section 2, Section 3, and the Appendix) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or external axiomatized pillars:
+All definitions, intermediate lemmas, propositions, and main theorems of `arXiv:2306.03243v3` (Section 2, Section 3, and the Appendix) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or external axiomatized pillars:
 
 - **Model & Symmetries**: Heterogeneous $2 \times 2$ opponent-coordination payoff matrices ($\min\{R_i, P_i\} > \max\{T_i, S_i\}$), mixed populations of imitators and myopic best-responders with tie-retention, asynchronous trajectories under persistent activation sequences, strategy-swap ($\mathtt{A} \leftrightarrow \mathtt{B}$) and graph-isomorphism invariance, Appendix impossibility lemma (`lem_impossible`), and eventual periodicity extraction (`lem_periodic_activation_seq`).
 - **Linear Graphs & Rings**: Left/right border agents, sections and section-count potential (`lem_numberOfSectionsDoesNotIncrease`), one-way border movement (`lem_leftBordersOnlyMoveLeft`), equilibration of linear graphs (`prop_equlibrationOfPathStructuredPopulations`), and equilibration of ring networks (`prop_ring_equilibrates`, proved directly for all $n \in \mathbb{N}$ via border-movement and utility-comparison analysis).
 - **Starlike & Sparse Trees**: Maximal non-branching branch decomposition, golden-branch overlap theorem, equilibration of starlike networks (`lem_starlike_branchingAgent`, `prop_starlike`), and the main equilibration theorem for sparse trees (`th_sparseThree`).
-- **Formalization notes Repair**: In the Appendix of `arXiv:2306.03243v1`, Lemma `lem_SectionReduction_in_general_paths` literally asserts section-count non-increase on the *interior* $(2, \dots, m-1)$ of an admitted linear graph $(1, \dots, m)$ when endpoints $1$ and $m$ do not switch. As documented in `## Formalization Notes`, we formalize an explicit counterexample (`exists_counterexample_interior_sectionReduction`) showing that the interior section count can increase, and we prove the amended lemma (`lem_SectionReduction_in_general_paths`) on the full admitted linear graph $(1, \dots, m)$, matching the paper's proof and all downstream applications in Section 3.
+- **Formalization notes Repair**: In the Appendix of `arXiv:2306.03243v3`, Lemma `lem_SectionReduction_in_general_paths` literally asserts section-count non-increase on the *interior* $(2, \dots, m-1)$ of an admitted linear graph $(1, \dots, m)$ when endpoints $1$ and $m$ do not switch. As documented in `## Formalization Notes`, we formalize an explicit counterexample (`exists_counterexample_interior_sectionReduction`) showing that the interior section count can increase, and we prove the amended lemma (`lem_SectionReduction_in_general_paths`) on the full admitted linear graph $(1, \dots, m)$, matching the paper's proof and all downstream applications in Section 3.
 
 ## Module Map
 

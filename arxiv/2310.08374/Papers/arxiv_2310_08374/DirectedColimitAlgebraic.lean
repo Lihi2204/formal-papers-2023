@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2310_08374.DirectedColimit
 
 This module formalizes the algebraic and propositional part of Proposition `prop:addit_struct`
 (Section 3 and Appendix A.1 of Francesca Guffanti, "Rich doctrines and Henkin's Theorem",
-`arXiv:2310.08374v1`), proving that directed colimits of doctrines preserve and reflect all seven
+`arXiv:2310.08374v2`), proving that directed colimits of doctrines preserve and reflect all seven
 algebraic and propositional doctrine structures:
 
 1. Primary (`Doctrine.IsPrimary`): `directedColimit_isPrimary`, `directedColimit_top_mk`,

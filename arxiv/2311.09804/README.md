@@ -1,5 +1,7 @@
 # Average Jaccard Index of Random Graphs (`arXiv:2311.09804`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Average Jaccard index of random graphs* by Qunqiang Feng, Shuai Guo, and
 Zhishui Hu (`arXiv:2311.09804`), built on the canonical finite Erdős–Rényi random graph measure
 `G(Fin n, p) := SimpleGraph.binomialRandom (Fin n) p` under standard Lean axioms (`propext`,
@@ -72,7 +74,7 @@ Feng, Shuai Guo, and Zhishui Hu, `arXiv:2311.09804`, publication date 2024-02-26
 - **Title**: *Average Jaccard index of random graphs*
 - **Author(s)**: Qunqiang Feng, Shuai Guo, Zhishui Hu
 - **Copyright**: Copyright © 2024 Qunqiang Feng, Shuai Guo, Zhishui Hu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.09804 (`arXiv:2311.09804`, publication date 2024-02-26;
+- **Source**: https://arxiv.org/abs/2311.09804 (`arXiv:2311.09804v1`, publication date 2024-02-26;
   the local source metadata records `arXiv:2311.09804` without an explicit `vN` revision suffix);
   DOI: https://doi.org/10.1017/jpr.2023.112; *Journal of Applied Probability*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)

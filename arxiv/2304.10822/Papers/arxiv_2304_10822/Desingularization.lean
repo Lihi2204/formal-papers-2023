@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Bonetto and Hildeberto Jardón-Kojakhmetov, "A topological perspective on singular canards
-for critical sets with transverse intersections", arXiv:2304.10822 (v2),
-https://arxiv.org/abs/2304.10822v2. Original paper copyright (c) 2023 the authors, licensed under
+for critical sets with transverse intersections", arXiv:2304.10822 (v1),
+https://arxiv.org/abs/2304.10822v1. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Odd-Power Desingularization and Cylindrical Blow-Up
 
 This module formalizes the odd-power desingularization procedure and weighted cylindrical blow-up
-for degenerate critical varieties from Bonetto and Jardón-Kojakhmetov (`arXiv:2304.10822v2`,
+for degenerate critical varieties from Bonetto and Jardón-Kojakhmetov (`arXiv:2304.10822v1`,
 Subsection 2.1).
 
 ## Main declarations
@@ -57,15 +57,15 @@ Subsection 2.1).
 
 ## Source correspondence
 
-* Section 2.1 (`sec:degeneracy`): Lemma on odd-power rescaling, equations `(eq:simple_system)` and
-  `(eq:motion_circle)`, Figure 3 (`fig:regularisation`), and the concluding remark on even powers.
+* Section 2.1: Lemma 2.13 (odd-power rescaling), Equations (2) and (3),
+  Figure 3, and the concluding remark on even powers.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_10822.Desingularization
 
@@ -137,7 +137,7 @@ section CylindricalBlowup
 
 /-- Denominator `k * cos(2ψ) - k - 1` of the desingularized angular vector field on the blown-up
 circle. -/
-noncomputable def blowupCircleDenom (k : ℕ) (ψ : ℝ) : ℝ :=
+@[expose] noncomputable def blowupCircleDenom (k : ℕ) (ψ : ℝ) : ℝ :=
   (k : ℝ) * Real.cos (2 * ψ) - k - 1
 
 /-- Unfolding lemma for `blowupCircleDenom`. -/
@@ -146,7 +146,7 @@ theorem blowupCircleDenom_def (k : ℕ) (ψ : ℝ) :
 
 /-- Desingularized angular vector field
 `((2k + 1) sin ψ (cos^(2k + 1) ψ + sin ψ)) / (k cos(2ψ) - k - 1)` on the blown-up circle. -/
-noncomputable def blowupCircleVF (k : ℕ) (ψ : ℝ) : ℝ :=
+@[expose] noncomputable def blowupCircleVF (k : ℕ) (ψ : ℝ) : ℝ :=
   ((2 * k + 1 : ℝ) * Real.sin ψ * (Real.cos ψ ^ (2 * k + 1) + Real.sin ψ)) /
     blowupCircleDenom k ψ
 
@@ -158,7 +158,7 @@ theorem blowupCircleVF_def (k : ℕ) (ψ : ℝ) :
 
 /-- Radial coefficient `(cos ψ (cos^(2k + 1) ψ + sin ψ)) / (cos^2 ψ + (2k + 1) sin^2 ψ)` in the
 weighted cylindrical blow-up of `\dot x = x ^ (2k + 1) + ε`, `\dot ε = 0`. -/
-noncomputable def blowupRadialVF (k : ℕ) (ψ : ℝ) : ℝ :=
+@[expose] noncomputable def blowupRadialVF (k : ℕ) (ψ : ℝ) : ℝ :=
   Real.cos ψ * (Real.cos ψ ^ (2 * k + 1) + Real.sin ψ) /
     (Real.cos ψ ^ 2 + (2 * k + 1 : ℝ) * Real.sin ψ ^ 2)
 
@@ -624,7 +624,7 @@ theorem pwLinear_comp_cancel {a b x : ℝ} (ha : a ∈ Set.Ioo 0 Real.pi)
 /-- Explicit orientation-preserving homeomorphism of `[0, π]` mapping `0 ↦ 0`,
 `interiorEq k ↦ interiorEq 0 (= 3π / 4)`, and `π ↦ π`, realizing the topological equivalence
 between `blowupCircleVF k` and the regular system `blowupCircleVF 0`. -/
-noncomputable def circleConjugacy (k : ℕ) :
+@[expose] noncomputable def circleConjugacy (k : ℕ) :
     Set.Icc (0 : ℝ) Real.pi ≃ₜ Set.Icc (0 : ℝ) Real.pi where
   toFun x := ⟨pwLinear (interiorEq k) (interiorEq 0) x.1,
     pwLinear_mem_Icc (interiorEq_mem_Ioo k) (interiorEq_mem_Ioo 0) x.2⟩
@@ -716,14 +716,16 @@ section CompanionNormalForms
 
 /-- Desingularized angular vector field on `[0, π]` for `\dot x = x ^ (2k + 1) - ε`, `\dot ε = 0`,
 related to `blowupCircleVF k` via `ψ ↦ π - ψ`. -/
-noncomputable def blowupCircleVFMinus (k : ℕ) (ψ : ℝ) : ℝ := -blowupCircleVF k (Real.pi - ψ)
+@[expose] noncomputable def blowupCircleVFMinus (k : ℕ) (ψ : ℝ) : ℝ :=
+  -blowupCircleVF k (Real.pi - ψ)
 
 theorem blowupCircleVFMinus_def (k : ℕ) (ψ : ℝ) :
     blowupCircleVFMinus k ψ = -blowupCircleVF k (Real.pi - ψ) := rfl
 
 /-- Radial coefficient in the weighted cylindrical blow-up of `\dot x = x ^ (2k + 1) - ε`,
 `\dot ε = 0`. -/
-noncomputable def blowupRadialVFMinus (k : ℕ) (ψ : ℝ) : ℝ := blowupRadialVF k (Real.pi - ψ)
+@[expose] noncomputable def blowupRadialVFMinus (k : ℕ) (ψ : ℝ) : ℝ :=
+  blowupRadialVF k (Real.pi - ψ)
 
 theorem blowupRadialVFMinus_def (k : ℕ) (ψ : ℝ) :
     blowupRadialVFMinus k ψ = blowupRadialVF k (Real.pi - ψ) := rfl
@@ -821,7 +823,7 @@ theorem hasDerivAt_blowupCircleVFMinus_interior_pos (k : ℕ) :
     hasDerivAt_blowupCircleVFMinus_of ((sub_sub_cancel Real.pi (interiorEq k)).symm ▸ hd)⟩
 
 /-- Orientation-reversing involution `ψ ↦ π - ψ` on `[0, π]`. -/
-noncomputable def reflectIcc : Set.Icc (0 : ℝ) Real.pi ≃ₜ Set.Icc (0 : ℝ) Real.pi where
+@[expose] noncomputable def reflectIcc : Set.Icc (0 : ℝ) Real.pi ≃ₜ Set.Icc (0 : ℝ) Real.pi where
   toFun x := ⟨Real.pi - x.1, ⟨sub_nonneg.mpr x.2.2, sub_le_self _ x.2.1⟩⟩
   invFun x := ⟨Real.pi - x.1, ⟨sub_nonneg.mpr x.2.2, sub_le_self _ x.2.1⟩⟩
   left_inv x := Subtype.ext (sub_sub_cancel Real.pi x.1)
@@ -831,7 +833,7 @@ noncomputable def reflectIcc : Set.Icc (0 : ℝ) Real.pi ≃ₜ Set.Icc (0 : ℝ
 
 /-- Explicit orientation-preserving homeomorphism of `[0, π]` conjugating `blowupCircleVFMinus k`
 to `blowupCircleVFMinus 0`. -/
-noncomputable def circleConjugacyMinus (k : ℕ) :
+@[expose] noncomputable def circleConjugacyMinus (k : ℕ) :
     Set.Icc (0 : ℝ) Real.pi ≃ₜ Set.Icc (0 : ℝ) Real.pi :=
   (reflectIcc.trans (circleConjugacy k)).trans reflectIcc
 
@@ -894,7 +896,7 @@ theorem surjective_odd_pow (k : ℕ) : Function.Surjective (fun x : ℝ ↦ x ^ 
 
 /-- Explicit orientation-preserving homeomorphism `x ↦ x ^ (2k + 1)` on `ℝ` realizing the
 topological equivalence between `\dot x = x ^ (2k + 1)` and `\dot x = x`. -/
-noncomputable def oddPowHomeomorph (k : ℕ) : ℝ ≃ₜ ℝ :=
+@[expose] noncomputable def oddPowHomeomorph (k : ℕ) : ℝ ≃ₜ ℝ :=
   ((Odd.strictMono_pow (⟨k, rfl⟩ : Odd (2 * k + 1))).orderIsoOfSurjective
     (fun x : ℝ ↦ x ^ (2 * k + 1)) (surjective_odd_pow k)).toHomeomorph
 

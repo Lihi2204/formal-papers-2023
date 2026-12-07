@@ -1,8 +1,10 @@
-# Formalization of *Revisiting the computation of the critical points of the Keplerian distance* (`arXiv:2305.13900v1`)
+# Formalization of *Revisiting the computation of the critical points of the Keplerian distance* (`arXiv:2305.13900v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All line numbers below refer to the compiled source `kepdist_new.tex` of `arXiv:2305.13900v1`. Each item records a statement discrepancy in the preprint under its standing hypotheses together with a compiling Lean 4 counterexample and adjusted formulation under standard Lean axioms.
+All line numbers below refer to the compiled source `kepdist_new.tex` of `arXiv:2305.13900v2`. Each item records a statement discrepancy in the preprint under its standing hypotheses together with a compiling Lean 4 counterexample and adjusted formulation under standard Lean axioms.
 
 ### 1. Missing `r₂` factor in the Section 6.1 parabolic-circular cubic (`kepdist_new.tex:1499`)
 
@@ -26,18 +28,18 @@ All line numbers below refer to the compiled source `kepdist_new.tex` of `arXiv:
 - **Title**: *Revisiting the computation of the critical points of the Keplerian distance*
 - **Author(s)**: Giovanni F. Gronchi, Giulio Baù, Clara Grassi
 - **Copyright**: Copyright © 2023 Giovanni F. Gronchi, Giulio Baù, Clara Grassi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.13900 (`arXiv:2305.13900v1`); arXiv math-ph (2023)
+- **Source**: https://arxiv.org/abs/2305.13900 (`arXiv:2305.13900v2`); arXiv math-ph (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This repository formalizes the mathematical definitions, algebraic reductions, analytic reliability tests, optimal distance bounds, and planar critical-point theorems of `arXiv:2305.13900v1` (`kepdist_new.tex`) in Lean 4 with zero `sorry`s under standard Lean axioms.
+This repository formalizes the mathematical definitions, algebraic reductions, analytic reliability tests, optimal distance bounds, and planar critical-point theorems of `arXiv:2305.13900v2` (`kepdist_new.tex`) in Lean 4 with zero `sorry`s under standard Lean axioms.
 
 - **Conditional result**: The sharp `≤ 10` critical-point bound for two geometrically distinct non-circular coplanar confocal ellipses (`card_planar_two_ellipses_criticalPoints_le_ten_of_conjecture`) explicitly assumes the open conjecture `EuclideanGeometry.ConfocalEllipsesTenCriticalPointsConjecture` (defined in `PaperLib/Geometry/Euclidean/ConfocalConics.lean`), matching Section 7 of the paper. Both the `≤ 12` bound (`card_planar_two_ellipses_criticalPoints_le_twelve`) and the `10`-critical-point lower-bound witness (`ten_le_ncard_torusCriticalPoints_tenCritOrbits`) are proved unconditionally under standard Lean axioms.
 - **Empirical outputs**: The near-Earth-asteroid runtime/error benchmarks and empirical root/contour figures in Section 6 (Table 1, Figures 1–2) and Table 3 / Figure 3 of Section 7 report outputs of external numerical Fortran runs rather than mathematical theorems and are not formalized as numerical tables; all underlying mathematical reliability checks (`weierstrass_check_eccCriticalPoint`, `morse_check_torusEccDistSq`, `keplerDmin_le_uniformSampleGridMin`, `keplerDmin_circular_le_gvOptimalBound`, `keplerDmin_le_gnMaxDeltaNodBound`) and the Table 2 orbital elements (`table2PlanarOrbit1`, `table2PlanarOrbit2`) are formalized.
-- **Statement discrepancies**: Two literal display/prose omissions in `arXiv:2305.13900v1` (the missing `r₂` factor in the Section 6.1 cubic and the omitted orthogonality condition in the opening sentence of Section 7) are documented with compiling counterexamples and amended formulations in `## Formalization Notes`.
+- **Statement discrepancies**: Two literal display/prose omissions in `arXiv:2305.13900v2` (the missing `r₂` factor in the Section 6.1 cubic and the omitted orthogonality condition in the opening sentence of Section 7) are documented with compiling counterexamples and amended formulations in `## Formalization Notes`.
 
 ## Conditional Hypotheses
 

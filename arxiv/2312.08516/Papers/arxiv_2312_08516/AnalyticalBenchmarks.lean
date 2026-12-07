@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luigi Brugnano, Gianmarco Gurioli, Felice
    Iavernaro, "A shooting-Newton procedure for solving fractional terminal value problems",
-   arXiv:2312.08516v1, https://arxiv.org/abs/2312.08516, DOI:
+   arXiv:2312.08516v5, https://arxiv.org/abs/2312.08516, DOI:
    https://doi.org/10.1016/j.amc.2024.129164. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes the closed-form analytical solutions, Volterra integral representations, terminal
 variational determinant positivity, and exact single-iteration shooting-Newton convergence for the
-three analytical benchmark problems in `arXiv:2312.08516v1` under standard Lean axioms:
+three analytical benchmark problems in `arXiv:2312.08516v5` under standard Lean axioms:
 
 - Non-autonomous scalar nonlinear Caputo fractional terminal value problem of order `α = 3 / 10`
   on `[0, 1]` with `|y|^{3 / 2}` nonlinearity, quasi-polynomial solution
@@ -62,7 +62,7 @@ three analytical benchmark problems in `arXiv:2312.08516v1` under standard Lean 
 
 ## Source correspondence
 
-- `ShootingNewton5.tex` (`arXiv:2312.08516v1`, Section 4):
+- `ShootingNewton5.tex` (`arXiv:2312.08516v5`, Section 4):
   - Example 1 (`\label{prob1}`, `\label{tabex1}`, lines 697–728):
     `example1Field`, `example1Sol`, `example1Sol_ofLp_eq_sq`,
     `isNonautoCaputoTVPSolution_example1`, `isNonautoVolterraIVPSolution_example1`.

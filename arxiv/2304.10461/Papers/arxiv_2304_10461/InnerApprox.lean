@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Polina Alexeenko, Vasileios Charisopoulos,
    "Reducing Aggregate Electric Vehicle Battery Capacity through Sharing", arXiv:2304.10461
-   (v1), https://arxiv.org/abs/2304.10461. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2304.10461. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -62,7 +62,7 @@ shortfall-minimizing allocation rules.
   `(P-SI)`)
 - `results.tex:41-64`
 - `results.tex:73-82`
-- Paper version: `arXiv:2304.10461v1`.
+- Paper version: `arXiv:2304.10461v2`.
 
 ## Formalization notes
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason M. Klusowski, Jonathan W. Siegel,
-   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v1),
+   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v3),
    https://arxiv.org/abs/2307.07679, DOI: https://doi.org/10.1109/tit.2025.3564227.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # Inner Product Bound for `k > n`
 
 Formalizes the `k > n` inner product bound in Section 3.4 of Klusowski and Siegel
-(`arXiv:2307.07679v1`):
+(`arXiv:2307.07679v3`):
 1. `pVec` and `pVec_def`: auxiliary difference vector `p_k = h_k - (γ_k / γ_{k-1}) h_{k-1}`.
 2. `integral_deriv_eq_derivWithin_Icc`: equivalence on `[0, a] ⊆ [0, 1]` between the
    `deriv φ` and `derivWithin φ (Icc 0 1)` integrals appearing in the hypothesis.
@@ -40,7 +40,7 @@ Every result in this module is proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-`matching-pursuit.tex` (`arXiv:2307.07679v1`):
+`matching-pursuit.tex` (`arXiv:2307.07679v3`):
 * Proposition for `k > n` in Section 3.4 (lines 882–936).
 -/
 

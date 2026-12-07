@@ -22,7 +22,7 @@ import TauCeti.RingTheory.MvPolynomial.RegularSequence
 Formalizes the unconditional base-case regularity formula (Lemma `\ref{3.0}`, `[AF18, Corollary
 4.15]`) and the power-colon identity (Lemma `\ref{s-1}`, `[BC23, Lemma 2.1]`) from Section 3 of
 Jiawen Shan and Dancheng Lu, *Regularity of powers of path ideals of line graphs*
-(`arXiv:2305.00670v1`, `main.tex`; published version DOI
+(`arXiv:2305.00670v3`, `main.tex`; published version DOI
 `10.1080/00927872.2024.2367170`), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 

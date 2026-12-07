@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,8 +13,9 @@ module
 
 public import PaperLib.Analysis.KineticTransport.GalileanGroup
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Normed.Operator.Banach
-public import Mathlib.Topology.MetricSpace.Contracting
+
+import Mathlib.Analysis.Normed.Operator.Banach
+import Mathlib.Topology.MetricSpace.Contracting
 
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
@@ -34,14 +35,14 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Non-Homogeneous Kolmogorov Drift, Commutator, and Connecting Trajectory
 
-Formalization of Section 5 (equations `(5.1)`–`(5.17)` and Lemma `5.4`) of
-Manfredini–Pagliarani–Polidoro (`arXiv:2309.16350v1`):
+Formalization of Section 5 (Eqs. (77)–(94) and Lemma `17`) of
+Manfredini–Pagliarani–Polidoro (`arXiv:2309.16350v2`):
 1. Block Kolmogorov drift `BlockDrift`, rank-$d$ non-degeneracy `BlockDrift.NonDegenerate`,
    continuous linear inverse `BlockDrift.invB₁₂`, and `galileanBlockDrift` / `langevinBlockDrift`.
 2. Non-homogeneous Hörmander commutator `commutator_YB_ZB` (`eq:commutator2`).
 3. Six-step trajectory `trajZ₂`–`trajZ₆`, remainder series `remainderSeries`, closed-form
    expansion `z₆_eq`, and velocity-corrected connecting map `connectMap`.
-4. Counterexample `erratum_lem_connect_counterexample` to the printed bound in Lemma `5.4`
+4. Counterexample `erratum_lem_connect_counterexample` to the printed bound in Lemma `17`
    (`lem:connect`) and sharp repaired existence theorem `exists_connectMap_eq`.
 
 All declarations live in `Papers.arxiv_2309_16350` and depend only on standard Lean axioms.
@@ -479,7 +480,8 @@ variable {d : ℕ}
   expZB B (B.B₂₂ w) (-(τ ^ (θ + 1))) (trajZ₅ B θ w τ z)
 
 /-- Higher-order exponential remainder series
-$\sum_{n=0}^{\infty} \frac{(-1)^n \tau^{\theta n}}{(n+2)!} B^{n+2}(0, w)$ in `(5.15)`. -/
+$\sum_{n=0}^{\infty} \frac{(-1)^n \tau^{\theta n}}{(n+2)!} B^{n+2}(0, w)$ in Eq. (91)
+(`eq:gamma_k1_ter_non`). -/
 @[expose] def remainderSeries (B : BlockDrift d) (θ : ℝ) (w : EuclideanSpace ℝ (Fin d)) (τ : ℝ) :
     EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) :=
   ∑' n : ℕ, (((-1 : ℝ) ^ n * τ ^ (θ * (n : ℝ))) / ((n + 2).factorial : ℝ)) •
@@ -587,14 +589,14 @@ theorem z₆_eq (B : BlockDrift d) {θ τ : ℝ} (hθ : 0 < θ) (hτ : 0 ≤ τ)
   · simp only [trajZ₆, expZB_ξ, hz₅_expanded, Prod.snd_sub, Prod.snd_add, Prod.smul_snd,
       neg_smul]; abel_nf
 
-/-- Velocity-correcting direction $w'(\tau, w)$ defined in `(5.16)`. -/
+/-- Velocity-correcting direction $w'(\tau, w)$ defined in Eq. (92) (`eq:def_g1`). -/
 @[expose] def wPrime (B : BlockDrift d) (θ : ℝ) (w : EuclideanSpace ℝ (Fin d)) (τ : ℝ) :
     EuclideanSpace ℝ (Fin d) := (remainderSeries B θ w τ).2
 theorem wPrime_def (B : BlockDrift d) (θ : ℝ) (w : EuclideanSpace ℝ (Fin d)) (τ : ℝ) :
     wPrime B θ w τ = (remainderSeries B θ w τ).2 := rfl
 
 /-- Velocity-corrected connecting map $g_{w,\tau}(z) = e^{\tau^{2\theta+1} Z_{B, w'}}(z_6)$
-defined in `(5.16)`. -/
+defined in Eq. (92) (`eq:def_g1`). -/
 @[expose] def connectMap (B : BlockDrift d) (θ : ℝ) (w : EuclideanSpace ℝ (Fin d)) (τ : ℝ)
     (z : KineticTransport.KolmogorovGroup B.toCLM) : KineticTransport.KolmogorovGroup B.toCLM :=
   expZB B (wPrime B θ w τ) (τ ^ (2 * θ + 1)) (trajZ₆ B θ w τ z)
@@ -615,7 +617,7 @@ end ConnectingTrajectory
 /-! ### 4. Erratum Counterexample and Sharp Repaired Connecting Lemma (`lem:connect`) -/
 
 /-- Counterexample in $d = 1$, $\vartheta = 1$ with $B_{12} = 10 I_1$ showing that the literal
-bound $|\tau| \le \frac{2}{\|B_{12}\|} |h|^{\frac{1}{\vartheta + 1}}$ printed in Lemma `5.4`
+bound $|\tau| \le \frac{2}{\|B_{12}\|} |h|^{\frac{1}{\vartheta + 1}}$ printed in Lemma `17`
 (`lem:connect`) fails due to the missing $\frac{1}{\vartheta + 1}$ exponent on $\|B_{12}\|^{-1}$.
 -/
 theorem erratum_lem_connect_counterexample :
@@ -830,7 +832,7 @@ private lemma fixedPoint_connect_eq {d : ℕ} (B : BlockDrift d) (hB : B.NonDege
   · dsimp only; rw [← hB12_fix]; abel_nf
   · rfl
 
-/-- Sharp repaired Lemma `5.4` (`lem:connect`): for any rank-$d$ non-degenerate block drift $B$
+/-- Sharp repaired Lemma `17` (`lem:connect`): for any rank-$d$ non-degenerate block drift $B$
 and $\vartheta > 0$, every sufficiently small spatial displacement $h \in \mathbb{R}^d$ is
 realized by the velocity-corrected connecting map $g_{w,\tau}$ with $\|w\| = 1$ and
 $0 \le \tau \le 2 \|B_{12}^{-1}\|^{\frac{1}{\vartheta + 1}} \|h\|^{\frac{1}{\vartheta + 1}}$. -/

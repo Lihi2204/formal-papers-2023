@@ -20,9 +20,9 @@ Section II (Theorem 1) of Giuseppe Serra, Photios A. Stavrou, and Marios Kountou
 of Rate-Distortion-Perception Function under $f$-Divergence Perception Constraints*
 (`arXiv:2305.04604v1`), proved entirely under standard Lean axioms:
 
-1. **Single-letter converse** (`rdpf_le_operationalRDPF`): via the coordinate channels
-   `coordChannel`, time-sharing average channel `avgChannel`, convexity of `mutualInfo` and
-   `D_div p ·`, and the discrete Gibbs inequality `sum_mutualInfo_coordChannel_le_log_card`.
+1. **Single-letter converse** (`rdpf_le_operationalRDPF`): via `toReal_pi_apply`, the coordinate
+   channels `coordChannel`, time-sharing average channel `avgChannel`, convexity of `mutualInfo`
+   and `D_div p ·`, and the discrete Gibbs inequality `sum_mutualInfo_coordChannel_le_log_card`.
 2. **Zero-rate equality** (`operationalRDPF_eq_rdpf_zero`): whenever a deterministic constant
    reconstruction is `(D, P)`-feasible, the operational and information-theoretic RDPFs vanish.
 3. **Boundary counterexample for zero-entropy sources** (`thm1_counterexample_fRdpf_eq_zero`,

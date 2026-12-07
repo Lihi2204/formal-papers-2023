@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amit Acharya, "A Hidden Convexity in
    Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent
-   plasticity", arXiv:2310.03201 (v1), https://arxiv.org/abs/2310.03201v1. Original paper
+   plasticity", arXiv:2310.03201 (v3), https://arxiv.org/abs/2310.03201v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Convex.Subdifferential
 
 This module formalizes the finite-dimensional motivation and conceptual duality results in Amit
 Acharya, *A Hidden Convexity in Continuum Mechanics, with application to classical,
-continuous-time, rate-(in)dependent plasticity* (`arXiv:2310.03201v1`), under standard Lean axioms:
+continuous-time, rate-(in)dependent plasticity* (`arXiv:2310.03201v3`), under standard Lean axioms:
 pre-dual Lagrangian stationarity and concavity of
 $S_H(\lambda) = \inf_U (H(U) - \lambda \cdot G(U))$ for arbitrary nonlinear $G$; dual variational
 equations for nonlinear algebraic systems $A(x) = 0$ versus least-squares normal equations on

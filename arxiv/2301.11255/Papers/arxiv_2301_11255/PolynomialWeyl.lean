@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -26,7 +26,7 @@ Lemma 2.2 (bounded real polynomial maps are constant on cosets), Definition 2.3 
 on $\mathbb{Z}^d$ and cosets modulo $1$), and Theorem 2.4 (multivariate Weyl equidistribution vs.
 periodicity dichotomy for polynomial maps $\mathbb{Z}^d \to \mathbb{R}/\mathbb{Z}$ on cosets of
 finite-index subgroups) from Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon, *Periodicity of
-joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis 2024:13).
+joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis 2024:13).
 
 ## Main declarations
 
@@ -38,16 +38,16 @@ joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis 2024:13
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- **Section 2**: `\label{def:poly}`, `\eqref{eq:equidstirbuted}`,
-  `\label{thm:weyl_equidist_zd}`.
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- **Section 2**: Definition 2.1 (`main.tex:364-373`), Lemma 2.2 (`main.tex:377-379`),
+  Definition 2.3 and Eq. (4) (`main.tex:383-395`), Theorem 2.4 (`main.tex:401-403`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11255
 
@@ -62,9 +62,9 @@ variable {Γ₁ Γ₂ Γ₃ : Type*} [AddCommGroup Γ₁] [AddCommGroup Γ₂] [
 /-- The discrete derivative `D_v f(w) = f(w) - f(w - v)` in direction `v : Γ₁`. -/
 def discreteDeriv (v : Γ₁) (f : Γ₁ → Γ₂) (w : Γ₁) : Γ₂ := f w - f (w - v)
 theorem discreteDeriv_def (v : Γ₁) (f : Γ₁ → Γ₂) :
-    discreteDeriv v f = fun w ↦ f w - f (w - v) := rfl
+    discreteDeriv v f = fun w ↦ f w - f (w - v) := by rfl
 @[simp, grind =] theorem discreteDeriv_apply (v : Γ₁) (f : Γ₁ → Γ₂) (w : Γ₁) :
-    discreteDeriv v f w = f w - f (w - v) := rfl
+    discreteDeriv v f w = f w - f (w - v) := by rfl
 
 theorem discreteDeriv_comm (v₁ v₂ : Γ₁) (f : Γ₁ → Γ₂) :
     discreteDeriv v₁ (discreteDeriv v₂ f) = discreteDeriv v₂ (discreteDeriv v₁ f) := by
@@ -120,9 +120,9 @@ def IsPolyMapRel (Γ₃ : AddSubgroup Γ₁) : ℕ → (Γ₁ → Γ₂) → Pro
   | r + 1, P => ∀ v ∈ Γ₃, IsPolyMapRel Γ₃ r (discreteDeriv v P)
 
 @[simp, grind =] theorem isPolyMapRel_zero {H : AddSubgroup Γ₁} {P : Γ₁ → Γ₂} :
-    IsPolyMapRel H 0 P ↔ ∀ v ∈ H, discreteDeriv v P = 0 := Iff.rfl
+    IsPolyMapRel H 0 P ↔ ∀ v ∈ H, discreteDeriv v P = 0 := by exact Iff.rfl
 @[simp, grind =] theorem isPolyMapRel_succ {H : AddSubgroup Γ₁} {r : ℕ} {P : Γ₁ → Γ₂} :
-    IsPolyMapRel H (r + 1) P ↔ ∀ v ∈ H, IsPolyMapRel H r (discreteDeriv v P) := Iff.rfl
+    IsPolyMapRel H (r + 1) P ↔ ∀ v ∈ H, IsPolyMapRel H r (discreteDeriv v P) := by exact Iff.rfl
 theorem isPolyMapRel_zero_iff {H : AddSubgroup Γ₁} {P : Γ₁ → Γ₂} :
     IsPolyMapRel H 0 P ↔ IsSubgroupPeriodic H P :=
   ⟨fun h v hv ↦ discreteDeriv_eq_zero_iff_mem_funcStabilizer.mp (h v hv),
@@ -130,16 +130,16 @@ theorem isPolyMapRel_zero_iff {H : AddSubgroup Γ₁} {P : Γ₁ → Γ₂} :
 
 /-- `P : Γ₁ → Γ₂` is a **polynomial map of degree at most `r`** (w.r.t. `⊤`). -/
 def IsPolyMap (r : ℕ) (P : Γ₁ → Γ₂) : Prop := IsPolyMapRel ⊤ r P
-theorem isPolyMap_def (r : ℕ) (P : Γ₁ → Γ₂) : IsPolyMap r P = IsPolyMapRel ⊤ r P := rfl
+theorem isPolyMap_def (r : ℕ) (P : Γ₁ → Γ₂) : IsPolyMap r P = IsPolyMapRel ⊤ r P := by rfl
 @[simp, grind =] theorem isPolyMap_iff {r : ℕ} {P : Γ₁ → Γ₂} :
-    IsPolyMap r P ↔ IsPolyMapRel ⊤ r P := Iff.rfl
+    IsPolyMap r P ↔ IsPolyMapRel ⊤ r P := by exact Iff.rfl
 
 /-- `P : Γ₁ → Γ₂` is a **polynomial map with respect to `Γ₃`** (of some degree `r : ℕ`). -/
 def IsAnyPolyMapRel (Γ₃ : AddSubgroup Γ₁) (P : Γ₁ → Γ₂) : Prop := ∃ r : ℕ, IsPolyMapRel Γ₃ r P
 theorem isAnyPolyMapRel_def (Γ₃ : AddSubgroup Γ₁) (P : Γ₁ → Γ₂) :
-    IsAnyPolyMapRel Γ₃ P = ∃ r : ℕ, IsPolyMapRel Γ₃ r P := rfl
+    IsAnyPolyMapRel Γ₃ P = ∃ r : ℕ, IsPolyMapRel Γ₃ r P := by rfl
 @[simp, grind =] theorem isAnyPolyMapRel_iff {Γ₃ : AddSubgroup Γ₁} {P : Γ₁ → Γ₂} :
-    IsAnyPolyMapRel Γ₃ P ↔ ∃ r : ℕ, IsPolyMapRel Γ₃ r P := Iff.rfl
+    IsAnyPolyMapRel Γ₃ P ↔ ∃ r : ℕ, IsPolyMapRel Γ₃ r P := by exact Iff.rfl
 
 theorem isPolyMapRel_zero_func (H : AddSubgroup Γ₁) (r : ℕ) : IsPolyMapRel H r (0 : Γ₁ → Γ₂) := by
   induction r with
@@ -312,7 +312,7 @@ noncomputable def zdBoxCoset {d : ℕ} (Γ : AddSubgroup (Fin d → ℤ)) (v : F
   @Finset.filter (Fin d → ℤ) (fun w ↦ w - v ∈ Γ) (Classical.decPred _) (zdBox d n)
 theorem zdBoxCoset_def {d : ℕ} (Γ : AddSubgroup (Fin d → ℤ)) (v : Fin d → ℤ) (n : ℕ) :
     zdBoxCoset Γ v n =
-      @Finset.filter (Fin d → ℤ) (fun w ↦ w - v ∈ Γ) (Classical.decPred _) (zdBox d n) := rfl
+      @Finset.filter (Fin d → ℤ) (fun w ↦ w - v ∈ Γ) (Classical.decPred _) (zdBox d n) := by rfl
 @[simp, grind =] theorem mem_zdBoxCoset_iff {d : ℕ} {Γ : AddSubgroup (Fin d → ℤ)}
     {v w : Fin d → ℤ} {n : ℕ} : w ∈ zdBoxCoset Γ v n ↔ w ∈ zdBox d n ∧ w - v ∈ Γ :=
   @Finset.mem_filter _ (fun w ↦ w - v ∈ Γ) (Classical.decPred _) (zdBox d n) w
@@ -327,11 +327,11 @@ def IsEquidistributedZd {d : ℕ} (f : (Fin d → ℤ) → UnitAddCircle) : Prop
 theorem isEquidistributedZd_def {d : ℕ} (f : (Fin d → ℤ) → UnitAddCircle) :
     IsEquidistributedZd f = ∀ g : C(UnitAddCircle, ℝ), Filter.Tendsto
       (fun n : ℕ ↦ ((zdBox d n).card : ℝ)⁻¹ * ∑ v ∈ zdBox d n, g (f v))
-      Filter.atTop (nhds (∫ t : UnitAddCircle, g t ∂AddCircle.haarAddCircle)) := rfl
+      Filter.atTop (nhds (∫ t : UnitAddCircle, g t ∂AddCircle.haarAddCircle)) := by rfl
 @[simp, grind =] theorem isEquidistributedZd_iff {d : ℕ} {f : (Fin d → ℤ) → UnitAddCircle} :
     IsEquidistributedZd f ↔ ∀ g : C(UnitAddCircle, ℝ), Filter.Tendsto
       (fun n : ℕ ↦ ((zdBox d n).card : ℝ)⁻¹ * ∑ v ∈ zdBox d n, g (f v))
-      Filter.atTop (nhds (∫ t : UnitAddCircle, g t ∂AddCircle.haarAddCircle)) := Iff.rfl
+      Filter.atTop (nhds (∫ t : UnitAddCircle, g t ∂AddCircle.haarAddCircle)) := by exact Iff.rfl
 
 /-- Bridge between Haar integration on `UnitAddCircle` and interval integration on `[0, 1]`. -/
 theorem integral_haarAddCircle_eq_intervalIntegral (g : C(UnitAddCircle, ℝ)) :
@@ -350,12 +350,13 @@ theorem isEquidistributedOnCoset_def {d : ℕ} (Γ : AddSubgroup (Fin d → ℤ)
     (f : (Fin d → ℤ) → UnitAddCircle) :
     IsEquidistributedOnCoset Γ v f = ∀ g : C(UnitAddCircle, ℝ), Filter.Tendsto
       (fun n : ℕ ↦ ((zdBoxCoset Γ v n).card : ℝ)⁻¹ * ∑ w ∈ zdBoxCoset Γ v n, g (f w))
-      Filter.atTop (nhds (∫ t : UnitAddCircle, g t ∂AddCircle.haarAddCircle)) := rfl
+      Filter.atTop (nhds (∫ t : UnitAddCircle, g t ∂AddCircle.haarAddCircle)) := by rfl
 @[simp, grind =] theorem isEquidistributedOnCoset_iff {d : ℕ} {Γ : AddSubgroup (Fin d → ℤ)}
     {v : Fin d → ℤ} {f : (Fin d → ℤ) → UnitAddCircle} :
     IsEquidistributedOnCoset Γ v f ↔ ∀ g : C(UnitAddCircle, ℝ), Filter.Tendsto
       (fun n : ℕ ↦ ((zdBoxCoset Γ v n).card : ℝ)⁻¹ * ∑ w ∈ zdBoxCoset Γ v n, g (f w))
-      Filter.atTop (nhds (∫ t : UnitAddCircle, g t ∂AddCircle.haarAddCircle)) := Iff.rfl
+      Filter.atTop (nhds (∫ t : UnitAddCircle, g t ∂AddCircle.haarAddCircle)) := by
+  exact Iff.rfl
 
 theorem isEquidistributedOnCoset_top_iff {d : ℕ} (v : Fin d → ℤ)
     (f : (Fin d → ℤ) → UnitAddCircle) :
@@ -371,11 +372,11 @@ def IsPeriodicOnCoset {d : ℕ} (Γ : AddSubgroup (Fin d → ℤ)) (v : Fin d �
 theorem isPeriodicOnCoset_def {d : ℕ} (Γ : AddSubgroup (Fin d → ℤ)) (v : Fin d → ℤ) {α : Type*}
     (f : (Fin d → ℤ) → α) :
     IsPeriodicOnCoset Γ v f = ∃ L : AddSubgroup (Fin d → ℤ), L ≤ Γ ∧ L.FiniteIndex ∧
-      ∀ w : Fin d → ℤ, w - v ∈ Γ → ∀ l ∈ L, f (w + l) = f w := rfl
+      ∀ w : Fin d → ℤ, w - v ∈ Γ → ∀ l ∈ L, f (w + l) = f w := by rfl
 @[simp, grind =] theorem isPeriodicOnCoset_iff {d : ℕ} {Γ : AddSubgroup (Fin d → ℤ)}
     {v : Fin d → ℤ} {α : Type*} {f : (Fin d → ℤ) → α} :
     IsPeriodicOnCoset Γ v f ↔ ∃ L : AddSubgroup (Fin d → ℤ), L ≤ Γ ∧ L.FiniteIndex ∧
-      ∀ w : Fin d → ℤ, w - v ∈ Γ → ∀ l ∈ L, f (w + l) = f w := Iff.rfl
+      ∀ w : Fin d → ℤ, w - v ∈ Γ → ∀ l ∈ L, f (w + l) = f w := by exact Iff.rfl
 
 /-- If `g : (Fin d → ℤ) → ℝ` takes values in `[0, 1)` on `v + Γ` and is equidistributed modulo
 `1` on `v + Γ`, then for every `ε ∈ (0, 1)` there exists `w ∈ v + Γ` with `1 - ε < g w`. -/

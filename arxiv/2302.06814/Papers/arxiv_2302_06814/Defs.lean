@@ -288,6 +288,12 @@ def RealFormula.IsTarski {n : ℕ} (φ : RealFormula n) : Prop :=
   ∀ p ∈ φ.polys, ∃ q : MvPolynomial (Fin n) ℤ,
     MvPolynomial.map (Int.castRingHom ℝ) q = p
 
+/-- Unfolding characterization of `RealFormula.IsTarski`. -/
+theorem RealFormula.isTarski_iff {n : ℕ} {φ : RealFormula n} :
+    φ.IsTarski ↔
+      ∀ p ∈ φ.polys, ∃ q : MvPolynomial (Fin n) ℤ,
+        MvPolynomial.map (Int.castRingHom ℝ) q = p := Iff.rfl
+
 /-- Translate a `Cslib.Logic.RealArithmetic.Formula` directly into a `RealFormula` with
 integer-coefficient polynomials. -/
 noncomputable def RealFormula.ofCslib {n : ℕ} :
@@ -538,7 +544,7 @@ theorem isVirtualSubstitution_iff {n : ℕ} (Φ : RealFormula (n + 1)) (t : Test
     (F : RealFormula n) :
     IsVirtualSubstitution Φ t F ↔
       ∀ a : Fin n → ℝ, t.guard.Holds a →
-        (F.Holds a ↔ ∀ᶠ x in t.pointFilter a, Φ.Holds (Fin.snoc a x)) := Iff.rfl
+        (F.Holds a ↔ ∀ᶠ x in t.pointFilter a, Φ.Holds (Fin.snoc a x)) := by rfl
 
 /-- Specialization of Definition 1 (`defn:virtual-substitution`) to an exact algebraic
 test-point `r : (Fin n → ℝ) → ℝ`: under the guard `γ`, `F` holds at `a` iff `Φ(a, r a)` holds. -/

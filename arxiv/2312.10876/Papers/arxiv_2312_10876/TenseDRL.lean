@@ -22,16 +22,16 @@ This module formalizes Section 4 of Calomino, Pelaitay, and Zuluaga Botero,
 - `DRLAlgebra`: centered integral involutive residuated distributive lattices satisfying the
   Leibniz condition `(LC)`: `(x * y) ⊓ c = ((x ⊓ c) * y) ⊔ (x * (y ⊓ c))`, canonically carrying
   `InvolutionLattice.DeMorganAlgebra` (`DRLAlgebra.instDeMorganAlgebra`).
-- Lemma 17 (`\label{lem: technical DRL}`, lines 401–432): the two centering identities
+- Lemma 17 (lines 401–432): the two centering identities
   `((x ⊔ c) * (y ⊔ c)) ⊔ c = (x * y) ⊔ c` and
   `~((x ⊔ c) * ~(~y ⊔ c)) ⊓ ~((y ⊔ c) * ~(~x ⊔ c)) = ~(x * y) ⊔ c`.
-- `TenseDRLAlgebra` (Definition 18, `\label{def: tDRL}`, lines 437–448): DRL-algebras equipped
+- `TenseDRLAlgebra` (Definition 18, lines 437–448): DRL-algebras equipped
   with unary operators `G, H` satisfying `(t0)`–`(t5)`, with `F x := ~G(~x)` and `P x := ~H(~x)`.
 - Remark 19 (lines 450–452): `TenseDeMorganAlgebra` and the canonical reduct instance
   `TenseDRLAlgebra.instTenseDeMorganAlgebra`.
-- Lemma 20 (`\label{Algunos ahorros}`, lines 456–471): equivalence of `(t5)` with `(t6)`, `(t7)`,
+- Lemma 20 (lines 456–471): equivalence of `(t5)` with `(t6)`, `(t7)`,
   and the past-dualized `(t8)`: `F x * G y ≤ F (x * y)` and `P x * H y ≤ P (x * y)`.
-- Proposition 21 (`\label{propiedades tDRLc}`, lines 476–490): centering preservation `(c1)`–`(c3)`.
+- Proposition 21 (lines 476–490): centering preservation `(c1)`–`(c3)`.
 
 ## Main declarations
 
@@ -54,21 +54,21 @@ Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 4
 
 - Centered involutive DRL-algebra (lines 384–396, 450–452, 752): `DRLAlgebra`,
   `DRLAlgebra.instDeMorganAlgebra`.
-- Lemma 17 (`\label{lem: technical DRL}`, lines 401–432):
+- Lemma 17 (lines 401–432):
   `DRLAlgebra.sup_center_mul_sup_center_sup_center`,
   `DRLAlgebra.inv_mul_inv_sup_center_inf`.
-- Definition 18 (`\label{def: tDRL}`, lines 437–448): `TenseDRLAlgebra`.
+- Definition 18 (lines 437–448): `TenseDRLAlgebra`.
 - Remark 19 (lines 450–452): `TenseDeMorganAlgebra`,
   `TenseDRLAlgebra.instTenseDeMorganAlgebra`.
-- Lemma 20 (`\label{Algunos ahorros}`, lines 456–471): `TenseDRLAlgebra.t5_iff_t6`,
+- Lemma 20 (lines 456–471): `TenseDRLAlgebra.t5_iff_t6`,
   `TenseDRLAlgebra.t5_iff_t7`, `TenseDRLAlgebra.t5_iff_t8`, `TenseDRLAlgebra.t5_iff_t6_t7_t8`.
-- Proposition 21 (`\label{propiedades tDRLc}`, lines 476–490):
+- Proposition 21 (lines 476–490):
   `TenseDRLAlgebra.F_center`, `TenseDRLAlgebra.P_center`,
   `TenseDRLAlgebra.G_sup_center`, `TenseDRLAlgebra.H_sup_center`,
   `TenseDRLAlgebra.F_inf_center`, `TenseDRLAlgebra.P_inf_center`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10876
 
@@ -301,9 +301,11 @@ section Basic
 variable {A : Type*} [TenseDeMorganAlgebra A]
 
 /-- Dual existential future operator `F x := ~G(~x)` on a tense De Morgan algebra. -/
+@[expose]
 def F (x : A) : A := InvolutionLattice.inv (G (InvolutionLattice.inv x))
 
 /-- Dual existential past operator `P x := ~H(~x)` on a tense De Morgan algebra. -/
+@[expose]
 def P (x : A) : A := InvolutionLattice.inv (H (InvolutionLattice.inv x))
 
 /-- Definitional unfolding of `TenseDeMorganAlgebra.F`. -/
@@ -372,9 +374,11 @@ instance instTenseDeMorganAlgebra : TenseDeMorganAlgebra A where
   H_sup_le := H_sup_le
 
 /-- Dual existential future operator `F x := ~G(~x)` on a tense DRL-algebra. -/
+@[expose]
 def F (x : A) : A := inv (G (inv x))
 
 /-- Dual existential past operator `P x := ~H(~x)` on a tense DRL-algebra. -/
+@[expose]
 def P (x : A) : A := inv (H (inv x))
 
 /-- Definitional unfolding of `TenseDRLAlgebra.F`. -/
@@ -555,7 +559,7 @@ theorem H_inf_P_le (x y : A) : H x ⊓ P y ≤ P (x ⊓ y) := by
 
 end Properties
 
-/-! ### Lemma 20 (`\label{Algunos ahorros}`): Equivalent Forms of `(t5)` -/
+/-! ### Lemma 20: Equivalent Forms of `(t5)` -/
 
 section EquivalentT5
 
@@ -670,7 +674,7 @@ theorem H_mul_P_le {A : Type*} [TenseDRLAlgebra A] (x y : A) :
 
 /-- Every `TenseDRLAlgebra` is canonically a `StrongTenseICRDLAlgebra` (and hence a
 `TenseICRDLAlgebra`) with `F x = ~G(~x)` and `P x = ~H(~x)`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toStrongTenseICRDLAlgebra (A : Type*) [TenseDRLAlgebra A] : StrongTenseICRDLAlgebra A where
   G := G
   H := H

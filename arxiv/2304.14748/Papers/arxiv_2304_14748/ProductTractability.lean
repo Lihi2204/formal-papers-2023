@@ -39,7 +39,7 @@ product-weight periodic smoothness spaces `PeriodicSobolevSpace d (ω d)`.
 ## Source correspondence
 
 From `main.tex` (`arXiv:2304.14748`, Section 5, Subsection 5.1):
-* Abstract product-weight tractability engine supporting Theorems 5.1, 5.2, and Remark 5.4.
+* Abstract product-weight tractability engine supporting Theorems 5.1, 5.2, and Remark 5.3.
 -/
 
 public section

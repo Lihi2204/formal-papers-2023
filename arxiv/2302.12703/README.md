@@ -1,5 +1,7 @@
 # Reflexive Polytopes and Discrete Polymatroids (`arXiv:2302.12703v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Jürgen Herzog and Takayuki Hibi**, *Reflexive polytopes and discrete polymatroids*, `arXiv:2302.12703v1`.
 
 ## Formalization Notes
@@ -25,6 +27,8 @@ Source: Jürgen Herzog and Takayuki Hibi, *Reflexive polytopes and discrete poly
 - **Note**: Following Herzog and Hibi, *Discrete polymatroids*, J. Algebraic Combin. 16 (2002), pp. 257–258 (as well as Lemma 1.1 at `main.tex:297`, which requires $\rho(X) = |X| + 1$ for every $X \in \mathcal{A}$ whereas $\rho(\emptyset) = 0$ at `main.tex:365`, and part `(a)` at `main.tex:304`, which writes $\mathcal{A} \cup \{\emptyset\}$), every $\rho$-closed and $\rho$-inseparable subset is nonempty ($\emptyset \notin \mathcal{A}$). Because $\emptyset \in \mathcal{L}$ for every bounded sublattice $\mathcal{L}$, literal equality $\mathcal{A} = \mathcal{L}$ never holds (`Papers.arxiv_2302_12703.empty_notMem_closedInseparable`, `Papers.arxiv_2302_12703.not_eq_closedInseparable_top_one`, and `Papers.arxiv_2302_12703.not_exists_closedInseparable_eq_of_isBoundedSublattice` in `Counterexamples.lean`).
 - **Formalized repair (`Classification.lean`)**: There exists a unique discrete polymatroid $P$ on $[d]$ whose independence polytope is reflexive up to shift and whose closed-inseparable family satisfies $\mathcal{A} \cup \{\emptyset\} = \mathcal{L}$ (`existsUnique_discretePolymatroid_of_boundedSublattice`), equivalently $\mathcal{A} = \mathcal{L} \setminus \{\emptyset\}$ (`existsUnique_discretePolymatroid_closedInseparable_eq_sdiff`).
 
+All downstream results in the paper (Example 2.2, ) depend only on the repaired construction `ofSublattice` / `sublatticeRank` and are formalized in `Examples.lean` (zero compiled results are omitted).
+
 ## Source & Attribution
 
 - **Title**: *Reflexive polytopes and discrete polymatroids*
@@ -37,16 +41,7 @@ Source: Jürgen Herzog and Takayuki Hibi, *Reflexive polytopes and discrete poly
 
 ## Scope & Coverage
 
-All definitions, intermediate lemmas, main theorems, examples, and cited discrete-polymatroid prerequisites in `arXiv:2302.12703v1` (Sections 1–2, plus the open question at line 404 noted in `Examples.lean`) are formalized inside `namespace Papers.arxiv_2302_12703`. Two statement discrepancies in Theorem 1.2 are formally refuted under standard Lean axioms and replaced by sharp amended theorems (see `## Refuted Key Results` and [Formalization Notes](#formalization-notes)).
-
-## Refuted Key Results
-
-Two statement discrepancies in Theorem 1.2 (, `main.tex`, lines 302–307, `arXiv:2302.12703v1`) are refuted under standard Lean axioms and repaired in `Classification.lean` (see [Formalization Notes](#formalization-notes) for full mathematical details):
-
-- **Theorem 1.2(a) (, `main.tex:302–304`, `arXiv:2302.12703v1`)**: Refuted in general by `Papers.arxiv_2302_12703.not_forall_isBoundedSublattice_closedInseparable` (witnessed by `Papers.arxiv_2302_12703.productTwoSquare` on $d = 2$) and even under polymatroid connectedness by `Papers.arxiv_2302_12703.not_forall_isBoundedSublattice_closedInseparable_of_connected` (witnessed by `Papers.arxiv_2302_12703.connectedThreeCounterexample` on $d = 3$), because disjoint $\rho$-closed and $\rho$-inseparable sets $A, B$ with $\rho(A \cup B) = \rho(A) + \rho(B)$ fail union closure. Repaired in `Classification.lean` (`IsDiscretePolymatroid.infClosed_insert_empty_closedInseparable`, `IsDiscretePolymatroid.closedInseparable_union_mem_of_inter_nonempty`, and `IsDiscretePolymatroid.isBoundedSublattice_closedInseparable_iff`).
-- **Theorem 1.2(b) (, `main.tex:306`, `arXiv:2302.12703v1`)**: Literal equality $\mathcal{A} = \mathcal{L}$ is refuted by `Papers.arxiv_2302_12703.empty_notMem_closedInseparable`, `Papers.arxiv_2302_12703.not_eq_closedInseparable_top_one`, and `Papers.arxiv_2302_12703.not_exists_closedInseparable_eq_of_isBoundedSublattice`, since $\emptyset \in \mathcal{L}$ whereas $\emptyset \notin \mathcal{A}$. Repaired in `Classification.lean` (`existsUnique_discretePolymatroid_of_boundedSublattice` with $\mathcal{A} \cup \{\emptyset\} = \mathcal{L}$ and `existsUnique_discretePolymatroid_closedInseparable_eq_sdiff` with $\mathcal{A} = \mathcal{L} \setminus \{\emptyset\}$).
-
-All downstream results in the paper (Example 2.2, ) depend only on the repaired construction `ofSublattice` / `sublatticeRank` and are formalized in `Examples.lean` (zero compiled results are omitted).
+All definitions, intermediate lemmas, main theorems, examples, and cited discrete-polymatroid prerequisites in `arXiv:2302.12703v1` (Sections 1–2, plus the open question at line 404 noted in `Examples.lean`) are formalized inside `namespace Papers.arxiv_2302_12703`. Two statement discrepancies in Theorem 1.2 are formally refuted under standard Lean axioms and replaced by sharp amended theorems (see [Formalization Notes](#formalization-notes)).
 
 ## Module Map
 

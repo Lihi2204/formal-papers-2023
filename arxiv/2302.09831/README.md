@@ -1,5 +1,7 @@
 # Escaping Limit Cycles: Global Convergence for Constrained Nonconvex-Nonconcave Minimax Problems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithms, convergence theorems, lower bounds, and closed-form polynomial dynamical examples from **arXiv:2302.09831**. All declarations are isolated inside `namespace Papers.arxiv_2302_09831` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -56,7 +58,7 @@ The notes below record minor mathematical discrepancies identified in the compil
 - **Title**: *Escaping limit cycles: Global convergence for constrained nonconvex-nonconcave minimax problems*
 - **Author(s)**: Thomas Pethick, Puya Latafat, Panagiotis Patrinos, Olivier Fercoq, Volkan Cevher
 - **Copyright**: Copyright © 2023 Thomas Pethick, Puya Latafat, Panagiotis Patrinos, Olivier Fercoq, Volkan Cevher (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.09831 (`arXiv:2302.09831`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2302.09831 (`arXiv:2302.09831v1`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

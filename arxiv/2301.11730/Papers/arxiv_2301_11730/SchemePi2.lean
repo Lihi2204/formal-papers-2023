@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanislav Kruglik, Son Hoang Dau, Han Mao
    Kiah, Huaxiong Wang, "Two-Server Private Information Retrieval with Optimized Download Rate
-   and Result Verification", arXiv:2301.11730 (v1), https://arxiv.org/abs/2301.11730v1. Original
+   and Result Verification", arXiv:2301.11730 (v3), https://arxiv.org/abs/2301.11730v3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import Mathlib.Algebra.GroupWithZero.Units.Fintype
 import Mathlib.Data.Fin.Basic
 
 /-!
-# Scheme $\Pi_2$: Computational Publicly Verifiable Two-Server PIR (`arXiv:2301.11730v1`)
+# Scheme $\Pi_2$: Computational Publicly Verifiable Two-Server PIR (`arXiv:2301.11730v3`)
 
 This module formalizes Section 3.2 (Scheme $\Pi_2$ and Theorem 2) of
-Kruglik–Dau–Kiah–Wang (`arXiv:2301.11730v1`) under standard Lean axioms.
+Kruglik–Dau–Kiah–Wang (`arXiv:2301.11730v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Kruglik–Dau–Kiah–Wang (`arXiv:2301.11730v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-- `full_version.tex`, Section 3.2 (`arXiv:2301.11730v1`),
+- `full_version.tex`, Section 3.2 (`arXiv:2301.11730v3`),
   lines 387–476 (Scheme $\Pi_2$, eqs. (7)–(9), and Theorem 2).
 
 ## Formalization Notes

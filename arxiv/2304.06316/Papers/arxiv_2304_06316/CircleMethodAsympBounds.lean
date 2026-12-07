@@ -10,7 +10,14 @@ module
 -/
 
 public import Mathlib.Analysis.Asymptotics.Defs
-public import Papers.arxiv_2304_06316.CircleMethodSalieBounds
+public import Papers.arxiv_2304_06316.CircleMethodDecomposition
+
+import Papers.arxiv_2304_06316.AnalyticSeries
+import Papers.arxiv_2304_06316.CircleMethodExplicitBounds
+import Papers.arxiv_2304_06316.CircleMethodSalieBounds
+import Papers.arxiv_2304_06316.GeneratingSeries
+import Papers.arxiv_2304_06316.ParameterBounds
+import Papers.arxiv_2304_06316.SalieBounds
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Normed.Group.Tannery
@@ -18,11 +25,11 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
-# Asymptotic $O(n^\varepsilon)$ Circle-Method Bounds and Proposition `\ref{asym}`
+# Asymptotic $O(n^\varepsilon)$ Circle-Method Bounds and Proposition 3.2
 
 Completes the unconditional $O(n^\varepsilon)$ remainder bounds on `crankS2` and `crankTerr` for
 all `1 ≤ k ≤ 12` (extending `CircleMethodExplicitBounds` to `k = 1` via incomplete Salié sums and
-Farey denominator splitting) and assembles Proposition `\ref{asym}` (`main.tex:517–525`,
+Farey denominator splitting) and assembles Proposition 3.2 (`main.tex:517–525`,
 `arXiv:2304.06316v1`) under standard Lean axioms: `norm_crankS2_le_rpow`, `norm_crankTerr_le_rpow`,
 `kCrankRootCoeff_asymp_bound`, `kCrankRootCoeff_asymp`.
 -/
@@ -1418,9 +1425,9 @@ theorem norm_crankTerr_le_rpow {k a c : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12) (
       exact norm_sum_filter_Icc_le_mul (fun p ↦ ¬ c ∣ p) hA_pos.le (fun _ ↦ by positivity) hp_bd
     exact rpow_neg_one_divisor_finish hn hε hA_pos.le hsum_le
 
-/-! ### 4. Proposition `\ref{asym}` (`main.tex:517–525`) -/
+/-! ### 4. Proposition 3.2 (`main.tex:517–525`) -/
 
-/-- Quantitative Proposition `\ref{asym}` (`main.tex:517–525`): for `1 ≤ k ≤ 12`, odd `c`,
+/-- Quantitative Proposition 3.2 (`main.tex:517–525`): for `1 ≤ k ≤ 12`, odd `c`,
 `0 < a < c` coprime, and `ε > 0`, there exists `C > 0` such that
 `‖A_k(a/c; n) - (rootSigmaOneMain k a c n + rootSigmaTwoMain k a c n)‖ ≤ C * n^ε` for all
 `n ≥ 1`. -/
@@ -1446,7 +1453,7 @@ theorem kCrankRootCoeff_asymp_bound {k a c : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 
     (crankS2Tail k a c n) (crankHatS1Err k a c n) (crankHatS2Err k a c n)
   linarith [h1 n hn, h2 n hn, h3 n hn, h4 n hn, h5 n hn, h6 n hn]
 
-/-- Verbatim Proposition `\ref{asym}` (`main.tex:517–525`): asymptotic Bessel-sum expansion of
+/-- Verbatim Proposition 3.2 (`main.tex:517–525`): asymptotic Bessel-sum expansion of
 $A_k(a/c; n)$ with $O(n^\varepsilon)$ error for `1 ≤ k ≤ 12`, odd `c`, `0 < a < c` coprime, and
 `ε > 0`. -/
 theorem kCrankRootCoeff_asymp {k a c : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12) (hodd : Odd c)

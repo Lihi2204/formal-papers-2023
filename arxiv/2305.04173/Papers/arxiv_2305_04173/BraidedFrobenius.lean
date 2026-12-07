@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahico Saito, Emanuele Zappala,
-   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v3, https://arxiv.org/abs/2305.04173v3.
+   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v5, https://arxiv.org/abs/2305.04173v5.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Algebra.HopfAlgebra.Antipode
 This module formalizes the Hopf heap braided algebra construction on `X ⊗[k] X` for a commutative
 and cocommutative Hopf algebra `X` equipped with a cointegral (`TauCeti.IsLeftCointegral` /
 `TauCeti.IsRightCointegral`, Section 2.4 of Masahico Saito and Emanuele Zappala,
-*Yang-Baxter Hochschild Cohomology*, `arXiv:2305.04173v3`), under standard Lean axioms:
+*Yang-Baxter Hochschild Cohomology*, `arXiv:2305.04173v5`), under standard Lean axioms:
 
 1. **Hopf heap ternary operation and Yang–Baxter operator**: `hopfHeapTernary`, `hopfHeapYB`,
    `hopfHeapYBInv`, Sweedler formula `hopfHeapYB_tmul_repr`, two-sided invertibility

@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2311_15746.NoncanonicalPoisson
+public import PaperLib.Dynamics.Hamiltonian.NoncanonicalPoisson.Basic
 public import Papers.arxiv_2311_15746.KeplerModel
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -38,23 +38,23 @@ surface algebraic identity, and benchmark trajectory invariants.
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3):
-- `\label{ThBounded}`: `cylHamiltonian_neg_imp_koranyi_le`, `thBounded_cyl`,
+- Theorem 3.1: `cylHamiltonian_neg_imp_koranyi_le`, `thBounded_cyl`,
   `thBounded_cyl_koranyiNormSymm`.
-- `\label{PropSecondOrder}` & `\label{EqIntegralRelation}`: `firstIntegralF1`,
+- Theorem 3.3 & Eq. (3.2): `firstIntegralF1`,
   `firstIntegralF2`, `firstIntegralF3`, `firstIntegralF1_sq_add_firstIntegralF2_sq`.
-- `\label{EqSurfProof1}`: `eqSurfProof1`.
-- `\label{FigTrajectory}`: `figTrajectoryInit`, `figTrajectory_invariants`.
+- Eq. (3.6): `eqSurfProof1`.
+- Figure 2: `figTrajectoryInit`, `figTrajectory_invariants`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
-open Set
+open PaperLib Set
 open scoped Topology
 
 namespace HeisenbergKepler
@@ -197,7 +197,7 @@ lemma firstIntegralF1_def (k : ℝ) (u : Fin 5 → ℝ) :
           Real.cos (2 * u 1) +
         (4 * u 3 * u 4 * u 2 / u 0 - (u 4) ^ 2 +
             k * (u 0) ^ 2 / √((u 0) ^ 4 + 16 * (u 2) ^ 2)) *
-          Real.sin (2 * u 1) := rfl
+          Real.sin (2 * u 1) := by rfl
 
 /-- Second quadratic first integral `F₂` of the cylindrical Kepler system:
 `-(p_R p_S r - 2 p_R^2 z + 2 p_S^2 z / r^2) sin(2θ) +
@@ -215,7 +215,7 @@ lemma firstIntegralF2_def (k : ℝ) (u : Fin 5 → ℝ) :
           Real.sin (2 * u 1) +
         (4 * u 3 * u 4 * u 2 / u 0 - (u 4) ^ 2 +
             k * (u 0) ^ 2 / √((u 0) ^ 4 + 16 * (u 2) ^ 2)) *
-          Real.cos (2 * u 1) := rfl
+          Real.cos (2 * u 1) := by rfl
 
 /-- Third quadratic first integral `F₃` of the cylindrical Kepler system:
 `(2 z p_R - r p_S)^2 + 4 z^2 (p_S^2 / r^2 + 2 k / √(r^4 + 16 z^2))`. -/
@@ -226,7 +226,7 @@ noncomputable def firstIntegralF3 (k : ℝ) (u : Fin 5 → ℝ) : ℝ :=
 lemma firstIntegralF3_def (k : ℝ) (u : Fin 5 → ℝ) :
     firstIntegralF3 k u =
       (2 * u 2 * u 3 - u 0 * u 4) ^ 2 +
-        4 * (u 2) ^ 2 * ((u 4) ^ 2 / (u 0) ^ 2 + 2 * k / √((u 0) ^ 4 + 16 * (u 2) ^ 2)) := rfl
+        4 * (u 2) ^ 2 * ((u 4) ^ 2 / (u 0) ^ 2 + 2 * k / √((u 0) ^ 4 + 16 * (u 2) ^ 2)) := by rfl
 
 /-- Nonnegativity of `firstIntegralF3` whenever `0 ≤ k`. -/
 theorem firstIntegralF3_nonneg {k : ℝ} (hk : 0 ≤ k) (u : Fin 5 → ℝ) :
@@ -280,7 +280,7 @@ theorem eqSurfProof1 (k : ℝ) {u : Fin 5 → ℝ} (hu : u 0 ≠ 0) :
 benchmark orbit with Cartesian initial values `(1, 0, 0, 0, 1/10)`. -/
 noncomputable def figTrajectoryInit : Fin 5 → ℝ := ![1, 0, 0, 0, 1 / 10]
 
-lemma figTrajectoryInit_def : figTrajectoryInit = ![1, 0, 0, 0, 1 / 10] := rfl
+lemma figTrajectoryInit_def : figTrajectoryInit = ![1, 0, 0, 0, 1 / 10] := by rfl
 
 /-- `cylToCart figTrajectoryInit` equals the Cartesian initial state `(1, 0, 0, 0, 1/10)`. -/
 theorem cylToCart_figTrajectoryInit :

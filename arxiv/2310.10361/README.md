@@ -1,5 +1,7 @@
 # Linear System of Hypersurfaces Passing Through a Galois Orbit (`arXiv:2310.10361`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) of Shamil Asgarli, Dragos Ghioca, and Zinovy Reichstein, *Linear system of
 hypersurfaces passing through a Galois orbit* (`arXiv:2310.10361`, compiled source
@@ -52,7 +54,7 @@ DOI: `10.1007/s40993-024-00573-y`).
 - **Title**: *Linear system of hypersurfaces passing through a Galois orbit*
 - **Author(s)**: Shamil Asgarli, Dragos Ghioca, Zinovy Reichstein
 - **Copyright**: Copyright © 2023 Shamil Asgarli, Dragos Ghioca, Zinovy Reichstein (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.10361v8 (`arXiv:2310.10361v8`); DOI: https://doi.org/10.1007/s40993-024-00573-y; *Research in Number Theory*
+- **Source**: https://arxiv.org/abs/2310.10361v3 (`arXiv:2310.10361v3`); DOI: https://doi.org/10.1007/s40993-024-00573-y; *Research in Number Theory*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

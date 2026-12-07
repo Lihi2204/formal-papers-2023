@@ -1,10 +1,12 @@
 # A Worst-Case Approximate Analysis of Peak Age-of-Information Via Robust Queueing Approach
 
-Lean 4 formalization of Zhongdong Liu, Yu Sang, Bin Li, and Bo Ji, *A Worst-Case Approximate Analysis of Peak Age-of-Information Via Robust Queueing Approach*, `arXiv:2302.06719v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Zhongdong Liu, Yu Sang, Bin Li, and Bo Ji, *A Worst-Case Approximate Analysis of Peak Age-of-Information Via Robust Queueing Approach*, `arXiv:2302.06719v2`.
 
 ## Formalization Notes
 
-All references below are to `main.tex` (`arXiv:2302.06719v1`).
+All references below are to `main.tex` (`arXiv:2302.06719v2`).
 
 ### 1. Domain of $m^{1/\alpha}$ at $m = -1/2$ in Theorem 2
 
@@ -27,7 +29,7 @@ All references below are to `main.tex` (`arXiv:2302.06719v1`).
 - **Title**: *A Worst-Case Approximate Analysis of Peak Age-of-Information Via Robust Queueing Approach*
 - **Author(s)**: Zhongdong Liu, Yu Sang, Bin Li, Bo Ji
 - **Copyright**: Copyright © 2023 Zhongdong Liu, Yu Sang, Bin Li, Bo Ji (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.06719 (`arXiv:2302.06719v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2302.06719 (`arXiv:2302.06719v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

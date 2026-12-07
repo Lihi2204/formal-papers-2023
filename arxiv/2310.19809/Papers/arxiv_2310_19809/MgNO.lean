@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juncai He, Xinliang Liu, Jinchao Xu, "MgNO:
-   Efficient Parameterization of Linear Operators via Multigrid", arXiv:2310.19809 (v1),
-   https://arxiv.org/abs/2310.19809v1. Original paper copyright (c) 2023 the author(s), licensed
+   Efficient Parameterization of Linear Operators via Multigrid", arXiv:2310.19809 (v3),
+   https://arxiv.org/abs/2310.19809v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,13 +14,13 @@ public import Papers.arxiv_2310_19809.Defs
 public import Papers.arxiv_2310_19809.Conv2D
 
 /-!
-# Discrete MgNO Architecture, Complexity Bounds, and Boundary Preservation (`arXiv:2310.19809v1`)
+# Discrete MgNO Architecture, Complexity Bounds, and Boundary Preservation (`arXiv:2310.19809v3`)
 
 This module formalizes the discretized Multigrid Neural Operator (`MgNO`) architecture, its total
 parameter and inference complexity bounds, and boundary-preserving discretization theorems across
 homogeneous Dirichlet, homogeneous Neumann, and periodic boundary conditions for Juncai He,
 Xinliang Liu, and Jinchao Xu, *MgNO: Efficient Parameterization of Linear Operators via Multigrid*
-(`arXiv:2310.19809v1`), under standard Lean axioms.
+(`arXiv:2310.19809v3`), under standard Lean axioms.
 
 ## Main declarations
 

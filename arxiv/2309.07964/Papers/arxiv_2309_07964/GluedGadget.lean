@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Greg Bodwin, Lily Wang, "Improved Shortest Path Restoration Lemmas for Multiple Edge
-   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v1),
-   https://arxiv.org/abs/2309.07964v1. Original paper copyright (c) 2023 the author(s), licensed
+   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v2),
+   https://arxiv.org/abs/2309.07964v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,7 +13,7 @@ public import Papers.arxiv_2309_07964.BlockGadget
 public import Papers.arxiv_2309_07964.WalkPartitions
 
 /-!
-# Glued Multi-Block Lower-Bound Gadget (`arXiv:2309.07964v1`, Section 3)
+# Glued Multi-Block Lower-Bound Gadget (`arXiv:2309.07964v2`, Section 3)
 
 Series-glued lower-bound graphs formed from `k` repaired block gadgets `H(m_j, M + 1)`
 identified at spine endpoints, the canonical chord-avoiding spine replacement path
@@ -37,7 +37,7 @@ lower bound `\label{lem:halfarc}`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2309.07964v1`, Section 3):
+Corresponds to `main.tex` (`arXiv:2309.07964v2`, Section 3):
 - Section 3 multi-`k` glued construction and `\label{lem:halfarc}`: `gluedGraph`,
   `gluedCanonicalWalk`, `gluedHalfArcIdx`, `gluedHalfArc_faults_ge`.
 

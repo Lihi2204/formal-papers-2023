@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravshan Ashurov, Yusuf Fayziev, Muattar
    Khudoykulova, "Forward and Inverse Problems for Subdiffusion Equation with Time-Dependent
-   Coefficients", arXiv:2304.00998 (v1), https://arxiv.org/abs/2304.00998. Original paper copyright
+   Coefficients", arXiv:2304.00998 (v2), https://arxiv.org/abs/2304.00998. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ $\|\cdot\|_\tau$ (Section 2), Definitions 1.1 and 1.3 of strong solutions to the
 inverse Riemann–Liouville subdiffusion problems with time-dependent coefficients, the Fourier-mode
 projection onto the eigenbasis $\{v_k\}_{k \in \mathbb{N}}$, the exact Kilbas–Saigo Fourier-mode
 solution formulas and Section 4 overdetermination identity, and the compiled-source statement
-discrepancy in equation `(1.8)` (`\label{fk}`) for `arXiv:2304.00998v1`.
+discrepancy in equation `(1.8)` (`\label{fk}`) for `arXiv:2304.00998v2`.
 
 ## Main declarations
 

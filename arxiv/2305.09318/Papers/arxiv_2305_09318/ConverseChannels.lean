@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han,
-   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v1),
+   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v2),
    https://arxiv.org/abs/2305.09318. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ $U = (T, M, K, Z^n)$, distortion and perception preservation under time mixing, 
 multi-letter mutual-information chains Equation (5)
 ($n I(X_T; U \mid Z_T) \le \log_2 M$) and Equation (6)
 ($n I(Y_T; U \mid Z_T) \le \log_2(M M_0)$ under i.i.d. $(Y^n, Z^n)$) from Niu–Gündüz–Bai–Han
-(`arXiv:2305.09318v1`, Section V, lines 538–604).
+(`arXiv:2305.09318v2`, Section V, lines 538–604).
 
 ## Main declarations
 

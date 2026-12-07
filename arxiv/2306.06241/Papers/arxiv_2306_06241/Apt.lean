@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgenii Reznichenko, "Almost
-   paratopological groups", arXiv:2306.06241v1, https://arxiv.org/abs/2306.06241. Original paper
+   paratopological groups", arXiv:2306.06241v2, https://arxiv.org/abs/2306.06241. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Topology.WithTopology
 # Almost Paratopological Groups
 
 This module formalizes the first half of Section 4 (`apt.tex`) of Evgenii Reznichenko, *Almost
-paratopological groups* (`arXiv:2306.06241v1`):
+paratopological groups* (`arXiv:2306.06241v2`):
 
 - Definition of almost paratopological groups (`IsAlmostParatopologicalGroup`);
 - Theorem 5: stability under subgroups, arbitrary products, paratopological groups, Hausdorff

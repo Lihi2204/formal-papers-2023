@@ -17,7 +17,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Sections 3.3 and 3.4: General 4th-Order 3D Symmetric Tensors and Ternary Quartic Inequalities
 
-Formalizes Sections 3.3 and 3.4 of Song and Liu (`arXiv:2312.01683v1`, `main.tex:549-663`):
+Formalizes Sections 3.3 and 3.4 of Song and Liu (`arXiv:2312.01683v3`, `main.tex:549-663`):
 - **Section 3.3 (`main.tex:552-589`)**: Diagonal rescaling `rescale4D3`, equivalence of
   (strict) copositivity between `T` and `rescale4D3 T`, and **Theorems 3.9, 3.10, and 3.11**
   (`t_{iiii} > 0`).

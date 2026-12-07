@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,9 +18,9 @@ public import Papers.arxiv_2301_12405.FoundationsBasic
 /-!
 # Logic, Decidability, Univalent Universes, Smallness, and Resizing
 
-Chapter 2, Sections 2.6bis–2.9 (`univalent-foundations.tex`, lines 1289–2061) of Tom de Jong,
-*Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v1`),
-formalized under standard Lean axioms.
+Chapter 2, Sections 2.7–2.10 (`mainmatter/univalent-foundations.tex`, lines 1289–2061) of
+Tom de Jong, *Domain Theory in Constructive and Predicative Univalent Foundations*
+(`arXiv:2301.12405v8`), formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,29 +34,28 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-- ,  → `Powerset`, `isHSet_powerset`,
+- §2.7.1 (`def:powerset`, `powerset-is-set`) → `Powerset`, `isHSet_powerset`,
   `unionPowerset`, `interPowerset`, `emptyPowerset`, `singletonPowerset`, `powersetOrderIsoSet`
-- , , ,
-  , ,  →
+- §2.7.2 (`item:decidable`, `decidable-iff`, `Hedberg-Theorem`, `semidecidable-criterion`) →
   `DecidableType`, `WeaklyDecidableType`, `HasDecidableEqType`, `hedberg_theorem`,
   `isSemidecidable_iff_exists_nat_vec`
-- , , ,
-  , ,
-   → `IsNonemptyType`, `OmegaNotNot`, `ExcludedMiddleType`,
+- §2.7.3 (`Nonemptiness`, `def:(w)em`, `em-and-wem-equivalent-formulations`, `def:LPO`,
+  `def:axiom-of-choice`) → `IsNonemptyType`, `OmegaNotNot`, `ExcludedMiddleType`,
   `excludedMiddle_tfae_1_to_6`, `weakExcludedMiddleTypeEquivEqBotOrTop`,
   `weakExcludedMiddleTypeEquivDecEq`, `weakExcludedMiddleTypeEquivTwoToOmegaNotNot`,
   `lpoProp_iff_semidecidable_decidable`, `AxiomOfChoiceIn`, `CountableChoiceIn`
-- , , ,
-   → `IsUnivalentTarski`, `isUnivalentTarski_omega`,
-  `TarskiPathSpaceCode`, `nonDepFunExt_of_isUnivalentTarski`,
-  `propExt_and_funExt_of_isUnivalentTarski`, `isUnivalentTarski_iff_singleton`,
+- §2.8 (`def:univalence`, `univalent-iff-contractibility`, `universe-embeddings-are-embeddings`,
+  `lift-is-embedding`) → `IsUnivalentTarski`, `isUnivalentTarski_omega`,
+  `TarskiPathSpaceCode`, `TarskiSigmaCode`, `nonDepFunExt_of_isUnivalentTarski`,
+  `depFunExt_of_isUnivalentTarski`, `propExt_and_funExt_of_isUnivalentTarski`,
+  `omega_depFunExt`, `isUnivalentTarski_iff_singleton`,
   `isEmbeddingMap_of_isUniverseEmbedding`, `isEmbeddingMap_omegaLift`
-- , , ,
-  , ,  →
+- §2.9 (`def:smallness`, `is-small-is-prop`, `is-small-univalence`, `small-maps-lemmas`,
+  `is-small-retract`) →
   `SmallTypeData`, `IsLocallySmallEq`, `subsingleton_tarskiSmall_iff_univalent`,
+  `not_isUnivalentTarski_universal`, `not_tarskiSmall_omegaNotNot_of_isUnivalentTarski`,
   `small_iff_isSmallMap_to_punit`, `isSmallMap_iff_small_domain`, `smallTypeData_of_retract`
-- , , ,
-  ,  →
+- §2.10 (`item-prop-res`, `Omega-prop-resizing-iff`, `em-implies-Omegaresizing`) →
   `PropositionalResizing`, `OmegaResizing`, `OmegaNotNotResizing`,
   `propositionalResizing_of_omegaResizing`, `omegaResizingData_of_propositionalResizingData`,
   `omegaResizingData_of_excludedMiddle`, `omegaNotNotResizingData_of_weakExcludedMiddle`
@@ -639,22 +638,86 @@ theorem nonDepFunExt_of_isUnivalentTarski.{u', u, w} {U : Type u'} {τ : U → T
     isLeftCancellable_of_invertibleData inv (hk₁.trans (ps.fst_diag_comp f).symm)
   exact (ps.snd_diag_comp f).symm.trans
     ((ap (fun (m : A → τ ps.code) (x : A) ↦ (ps.equiv.toFun (m x)).1.2) hk_eq).symm.trans hk₂)
+/-- Sigma-type code in `(U, τ)` over `a : U` and `b : τ a → U`: a code `code : U` decoding to
+`Σ x : τ a, τ (b x)` together with section/readback operations. -/
+structure TarskiSigmaCode.{u', u} {U : Type u'} (τ : U → Type u) (a : U) (b : τ a → U) :
+    Type (max u' (u + 1)) where
+  /-- Code in `U` representing `Σ x : τ a, τ (b x)`. -/
+  code : U
+  /-- Equivalence identifying `τ code` with `Σ x : τ a, τ (b x)`. -/
+  equiv : τ code ≃ Σ x : τ a, τ (b x)
+  /-- Embed a dependent function into `{ m : τ a → τ code // (fun x ↦ (equiv (m x)).1) = id }`. -/
+  mkSec : (∀ x : τ a, τ (b x)) → { m : τ a → τ code // (fun x ↦ (equiv.toFun (m x)).1) = id }
+  /-- Pointwise equality of dependent functions yields pointwise equality of section maps. -/
+  mkSec_pointwise : ∀ f g : ∀ x : τ a, τ (b x), (∀ x, f x = g x) →
+    ∀ x, (mkSec f).1 x = (mkSec g).1 x
+  /-- Extract a dependent function from a section map. -/
+  readSec : { m : τ a → τ code // (fun x ↦ (equiv.toFun (m x)).1) = id } → ∀ x : τ a, τ (b x)
+  /-- `readSec` is left inverse to `mkSec`. -/
+  readSec_mkSec : ∀ f : ∀ x : τ a, τ (b x), readSec (mkSec f) = f
+/-- Any code `s : U` literally decoding to `Σ x : τ a, τ (b x)` yields `TarskiSigmaCode` without
+`funext`. -/
+def TarskiSigmaCode.ofDecodeEq.{u', u} {U : Type u'} {τ : U → Type u} {a s : U} {b : τ a → U}
+    (hs : τ s = Σ x : τ a, τ (b x)) : TarskiSigmaCode.{u', u} τ a b :=
+  let eqv : τ s ≃ Σ x : τ a, τ (b x) :=
+    ⟨cast hs, cast hs.symm,
+     fun z ↦ by
+       have hL : ∀ (S : Type u) (hS : S = Σ x : τ a, τ (b x)) (x : S),
+           cast hS.symm (cast hS x) = x := by rintro _ rfl _; rfl
+       exact hL (τ s) hs z,
+     fun z ↦ by
+       have hR : ∀ (S : Type u) (hS : S = Σ x : τ a, τ (b x)) (y : Σ x : τ a, τ (b x)),
+           cast hS (cast hS.symm y) = y := by rintro _ rfl _; rfl
+       exact hR (τ s) hs z⟩
+  let hfst (f : ∀ x : τ a, τ (b x)) :
+      (fun x ↦ (eqv.toFun (cast hs.symm ⟨x, f x⟩)).1) = id := by
+    have h1 : ∀ (S : Type u) (hS : S = Σ x : τ a, τ (b x)),
+        (fun x ↦ (cast hS (cast hS.symm ⟨x, f x⟩)).1) = id := by rintro _ rfl; rfl
+    exact h1 (τ s) hs
+  { code := s
+    equiv := eqv
+    mkSec := fun f ↦ ⟨fun x ↦ cast hs.symm ⟨x, f x⟩, hfst f⟩
+    mkSec_pointwise := fun f g H x ↦ by
+      have h2 : ∀ (S : Type u) (hS : S = Σ x : τ a, τ (b x)),
+          cast hS.symm ⟨x, f x⟩ = cast hS.symm ⟨x, g x⟩ := by
+        rintro _ rfl; exact ap (Sigma.mk x) (H x)
+      exact h2 (τ s) hs
+    readSec := fun w x ↦
+      transport (fun z ↦ τ (b z)) (congrArg (fun k : τ a → τ a ↦ k x) w.2) (eqv.toFun (w.1 x)).2
+    readSec_mkSec := fun f ↦ by
+      have h3 : ∀ (S : Type u) (hS : S = Σ x : τ a, τ (b x))
+          (h1 : (fun x ↦ (cast hS (cast hS.symm ⟨x, f x⟩)).1) = id),
+          (fun x ↦ transport (fun z ↦ τ (b z)) (congrArg (fun k : τ a → τ a ↦ k x) h1)
+            (cast hS (cast hS.symm ⟨x, f x⟩)).2) = f := by
+        rintro _ rfl h1; cases Subsingleton.elim h1 rfl; rfl
+      exact h3 (τ s) hs (hfst f) }
+/-- Non-vacuous `TarskiSigmaCode` on `(Omega.{u}, Omega.El)` for `P : Omega.{u}` and
+`Q : P.El → Omega.{u}`. -/
+noncomputable def omegaSigmaCode.{u} (P : Omega.{u}) (Q : P.El → Omega.{u}) :
+    TarskiSigmaCode.{u + 1, u} Omega.El P Q where
+  code := Omega.mkProp.{u} (∃ x : P.El, (Q x).Hold)
+  equiv :=
+    let _ : Subsingleton (Σ x : P.El, (Q x).El) :=
+      ⟨fun ⟨x₁, y₁⟩ ⟨x₂, y₂⟩ ↦ by
+        cases Subsingleton.elim x₁ x₂; exact congrArg (Sigma.mk x₁) (Subsingleton.elim y₁ y₂)⟩
+    ⟨fun u ↦ ⟨u.down.down.choose, ULift.up ⟨u.down.down.choose_spec⟩⟩,
+     fun w ↦ ULift.up ⟨⟨w.1, w.2.down.down⟩⟩,
+     fun _ ↦ Subsingleton.elim _ _, fun _ ↦ Subsingleton.elim _ _⟩
+  mkSec f := ⟨fun x ↦ ULift.up ⟨⟨x, (f x).down.down⟩⟩, funext fun _ ↦ Subsingleton.elim _ _⟩
+  mkSec_pointwise _ _ _ _ := Subsingleton.elim _ _
+  readSec w x := ULift.up ⟨Subsingleton.elim (w.1 x).down.down.choose x ▸
+    (Classical.choose_spec (w.1 x).down.down)⟩
+  readSec_mkSec _ := funext fun _ ↦ Subsingleton.elim _ _
 /-- Constructive derivation of dependent function extensionality for `f, g : ∀ x : τ a, τ (b x)`
-from `IsUnivalentTarski τ` when `Σ x : τ a, τ (b x)` is decoded by `s : U`. -/
+from `IsUnivalentTarski τ`, `sc : TarskiSigmaCode τ a b`, and `ps : TarskiPathSpaceCode τ sc.code`,
+proved without `funext`. -/
 theorem depFunExt_of_isUnivalentTarski.{u', u} {U : Type u'} {τ : U → Type u}
-    (h : IsUnivalentTarski τ) {a s : U} {b : τ a → U}
-    (hs : τ s = Σ x : τ a, τ (b x)) (ps : TarskiPathSpaceCode.{u', u, u} τ s)
+    (h : IsUnivalentTarski τ) {a : U} {b : τ a → U}
+    (sc : TarskiSigmaCode.{u', u} τ a b) (ps : TarskiPathSpaceCode.{u', u, u} τ sc.code)
     (f g : ∀ x : τ a, τ (b x)) (H : ∀ x : τ a, f x = g x) : f = g := by
-  have haux : ∀ (S : Type u), S = (Σ x : τ a, τ (b x)) →
-      (∀ m₁ m₂ : τ a → S, (∀ x, m₁ x = m₂ x) → m₁ = m₂) → f = g := by
-    rintro _ rfl hnd
-    let Sec := { m : τ a → Σ x : τ a, τ (b x) // (fun x ↦ (m x).1) = id }
-    let readSec : Sec → (∀ x : τ a, τ (b x)) :=
-      fun w x ↦ transport (fun z ↦ τ (b z)) (congrArg (fun k : τ a → τ a ↦ k x) w.2) (w.1 x).2
-    let sf : Sec := ⟨fun x ↦ ⟨x, f x⟩, rfl⟩
-    let sg : Sec := ⟨fun x ↦ ⟨x, g x⟩, rfl⟩
-    exact @ap Sec _ readSec sf sg (Subtype.ext (hnd sf.1 sg.1 fun x ↦ ap (Sigma.mk x) (H x)))
-  exact haux (τ s) hs (nonDepFunExt_of_isUnivalentTarski h ps)
+  have hnd := nonDepFunExt_of_isUnivalentTarski h ps (A := τ a)
+  have heq : sc.mkSec f = sc.mkSec g := Subtype.ext (hnd _ _ (sc.mkSec_pointwise f g H))
+  exact (sc.readSec_mkSec f).symm.trans ((ap sc.readSec heq).trans (sc.readSec_mkSec g))
 /-- Official function extensionality `IsEquivMap (@happly (τ a) (fun x ↦ τ (b x)) f g)` from
 dependent homotopy-to-equality extensionality on `(U, τ)`. -/
 theorem isEquivMap_happly_of_depFunExt_tarski.{u', u} {U : Type u'} {τ : U → Type u}
@@ -688,6 +751,11 @@ theorem omega_propExt_and_funExt.{u} :
   let ⟨hpe, hfe⟩ := propExt_and_funExt_of_isUnivalentTarski isUnivalentTarski_omega
     fun Q ↦ omegaPathSpaceCode.{u, u} Q
   ⟨fun f g ↦ hpe f g, hfe⟩
+/-- Non-vacuous instantiation of `depFunExt_of_isUnivalentTarski` on `(Omega.{u}, Omega.El)`. -/
+theorem omega_depFunExt.{u} (P : Omega.{u}) (Q : P.El → Omega.{u})
+    (f g : ∀ x : P.El, (Q x).El) (H : ∀ x : P.El, f x = g x) : f = g :=
+  depFunExt_of_isUnivalentTarski isUnivalentTarski_omega (omegaSigmaCode P Q)
+    (omegaPathSpaceCode _) f g H
 /-- A Tarski universe `(U, τ)` is univalent iff `Σ b : U, τ a ≃ τ b` is a singleton for all `a`. -/
 theorem isUnivalentTarski_iff_singleton.{u', u} {U : Type u'} {τ : U → Type u} :
     IsUnivalentTarski τ ↔ ∀ a : U, IsSingleton (Σ b : U, τ a ≃ τ b) := by
@@ -790,6 +858,39 @@ theorem subsingleton_tarskiSmall_iff_univalent.{u', u} {U : Type u'} {τ : U →
     ⟨fun w ↦ ⟨w.1, w.2.symm⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
     (isSubsingleton_iff.mpr (h a)), ⟨⟨a, Equiv.refl (τ a)⟩⟩⟩,
    fun h a ↦ subsingleton_tarskiSmall_of_univalent h (τ a)⟩
+/-- Under Lean 4's UIP, no univalent Tarski universe `(V, τV)` can classify all types in
+`Type v`. -/
+theorem not_isUnivalentTarski_universal.{v', v} {V : Type v'} {τV : V → Type v}
+    (hV : IsUnivalentTarski τV) (cls : ∀ Y : Type v, TarskiSmallData τV Y) : False := by
+  obtain ⟨b, e⟩ := cls TwoType.{v}
+  let boolNot : Bool ≃ Bool := ⟨Bool.not, Bool.not, Bool.not_not, Bool.not_not⟩
+  let swap : TwoType.{v} ≃ TwoType.{v} :=
+    twoTypeEquivBool.trans (boolNot.trans twoTypeEquivBool.symm)
+  let e' : τV b ≃ τV b := e.trans (swap.trans e.symm)
+  obtain ⟨⟨p, hp⟩⟩ := (hV b b e').2
+  have hp' : Equiv.refl (τV b) = e' := by simpa [Subsingleton.elim p rfl] using hp
+  exact twoZero_ne_twoOne (e.symm.injective (by
+    simpa [e', swap, boolNot] using
+      congrArg (fun k : τV b ≃ τV b ↦ k (e.symm twoZero)) hp'))
+/-- Under Lean 4's UIP, no univalent Tarski universe `(V, τV)` can contain a code for
+`OmegaNotNot.{v}` (constructive refutation via `P ↦ ¬ P`). -/
+theorem not_tarskiSmall_omegaNotNot_of_isUnivalentTarski.{v', v} {V : Type v'} {τV : V → Type v}
+    (hV : IsUnivalentTarski τV) : IsEmpty (TarskiSmallData τV OmegaNotNot.{v}) := ⟨fun ⟨b, e⟩ ↦ by
+  let neg (P : OmegaNotNot.{v}) : OmegaNotNot.{v} :=
+    OmegaNotNot.mkOfNotNot ⟨¬ P.Hold⟩ fun hnn hP ↦ hnn fun hn ↦ hn hP
+  have neg_neg (P : OmegaNotNot.{v}) : neg (neg P) = P :=
+    OmegaNotNot.ext ⟨fun hn ↦ (P.elim fun np ↦ False.elim (hn fun h ↦
+        PEmpty.elim (np (ULift.up ⟨h⟩)))).down.down,
+      fun hP hn ↦ hn hP⟩
+  let negEquiv : OmegaNotNot.{v} ≃ OmegaNotNot.{v} := ⟨neg, neg, neg_neg, neg_neg⟩
+  let e' : τV b ≃ τV b := e.trans (negEquiv.trans e.symm)
+  obtain ⟨⟨p, hp⟩⟩ := (hV b b e').2
+  have hp' : Equiv.refl (τV b) = e' := by simpa [Subsingleton.elim p rfl] using hp
+  have hbot : e.symm ⊥ = e' (e.symm ⊥) := congrArg (fun k : τV b ≃ τV b ↦ k (e.symm ⊥)) hp'
+  have htop : (⊥ : OmegaNotNot.{v}) = neg ⊥ :=
+    e.symm.injective (by simpa [e', negEquiv] using hbot)
+  exact OmegaNotNot.not_hold_bot (htop ▸ fun h : (⊥ : OmegaNotNot.{v}).Hold ↦
+    OmegaNotNot.not_hold_bot h)⟩
 /-- Propositional extensionality makes `{ Q : Omega.{v} // Nonempty (Q.El ≃ P) }` a subsingleton. -/
 instance instSubsingletonOmegaSmallSubtype.{v, u} (P : Type u) :
     Subsingleton { Q : Omega.{v} // Nonempty (Q.El ≃ P) } :=
@@ -895,13 +996,10 @@ def smallTypeData_el_of_omegaResizingData.{u, v} (h : OmegaResizingData.{u, v}) 
 theorem propositionalResizing_of_omegaResizing.{u, v} (h : OmegaResizing.{u, v}) :
     PropositionalResizing.{u, v} := fun P _ ↦ by
   obtain ⟨s⟩ := nonempty_smallTypeData_iff_small.mpr h
-  refine nonempty_smallTypeData_iff_small.mp
-    ⟨(smallTypeData_el_of_omegaResizingData ⟨s⟩ (Omega.ofSubsingleton P)).ofEquiv ?_⟩
-  by_cases hP : Nonempty P
-  · exact ⟨fun _ ↦ Classical.choice hP, fun _ ↦ .up ⟨hP⟩,
-      fun _ ↦ rfl, fun _ ↦ Subsingleton.elim _ _⟩
-  · exact ⟨fun u ↦ (hP u.down.down).elim, fun p ↦ (hP ⟨p⟩).elim, fun u ↦ (hP u.down.down).elim,
-      fun p ↦ (hP ⟨p⟩).elim⟩
+  exact nonempty_smallTypeData_iff_small.mp
+    ⟨(smallTypeData_el_of_omegaResizingData ⟨s⟩ (Omega.ofSubsingleton P)).ofEquiv
+      ⟨fun u ↦ Classical.choice u.down.down, fun p ↦ .up ⟨⟨p⟩⟩,
+       fun _ ↦ Subsingleton.elim _ _, fun _ ↦ Subsingleton.elim _ _⟩⟩
 /-- Explicit constructive equivalence `Omega.{v} ≃ Omega.{u}` from mutual propositional resizing. -/
 def omegaEquivOfPropositionalResizingData.{u, v} (ruv : PropositionalResizingData.{u, v})
     (rvu : PropositionalResizingData.{v, u}) : Omega.{v} ≃ Omega.{u} :=

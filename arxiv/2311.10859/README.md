@@ -1,7 +1,9 @@
 # A Quadratic Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vasconcelos, Vlatakis-Gkaragkounis, Mertikopoulos, Piliouras, and Jordan,
-*A Quadratic Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games* (`arXiv:2311.10859v1`,
+*A Quadratic Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games* (`arXiv:2311.10859v2`,
 Quantum 9, 1737 (2025)).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ Quantum 9, 1737 (2025)).
 - **Title**: *A Quadratic Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games*
 - **Author(s)**: Francisca Vasconcelos, Emmanouil-Vasileios Vlatakis-Gkaragkounis, Panayotis Mertikopoulos, Georgios Piliouras, Michael I. Jordan
 - **Copyright**: Copyright © 2023 Francisca Vasconcelos, Emmanouil-Vasileios Vlatakis-Gkaragkounis, Panayotis Mertikopoulos, Georgios Piliouras, Michael I. Jordan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.10859 (`arXiv:2311.10859v1`); DOI: https://doi.org/10.22331/q-2025-05-06-1737; Quantum 9, 1737 (2025)
+- **Source**: https://arxiv.org/abs/2311.10859 (`arXiv:2311.10859v2`); DOI: https://doi.org/10.22331/q-2025-05-06-1737; Quantum 9, 1737 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -21,7 +23,7 @@ Quantum 9, 1737 (2025)).
 ## Scope
 
 - **Axiom profile**: Every theorem in this formalization (and in the reusable `PaperLib.InformationTheory.Quantum.Pinsker` prerequisite) is proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms and no megatheorems.
-- **Coverage**: All compiled mathematical definitions, algorithms, lemmas, propositions, theorems, and corollaries of `arXiv:2311.10859v1` (Sections 1–4 and Appendices A–D) are formalized. Section 5 (`experiments.tex`, numerical simulations) and Section 6 (`conclusion.tex`, prose discussion) contain no mathematical theorems. Conjecture 1 (`conj:mainconj`, lower bound on OMMP iterations) is stated as the closed proposition `Papers.arxiv_2311_10859.OMMPLowerBoundConjecture`.
+- **Coverage**: All compiled mathematical definitions, algorithms, lemmas, propositions, theorems, and corollaries of `arXiv:2311.10859v2` (Sections 1–4 and Appendices A–D) are formalized. Section 5 (`experiments.tex`, numerical simulations) and Section 6 (`conclusion.tex`, prose discussion) contain no mathematical theorems. Conjecture 1 (`conj:mainconj`, lower bound on OMMP iterations) is stated as the closed proposition `Papers.arxiv_2311_10859.OMMPLowerBoundConjecture`.
 - **Formalization notes**: Four minor local sign and constant discrepancies in the compiled source are documented with counterexamples and repaired statements in [Formalization Notes](#formalization-notes); all downstream convergence and complexity theorems hold in full.
 
 ## Module Map
@@ -59,14 +61,14 @@ Quantum 9, 1737 (2025)).
 ## Formalization Notes
 
 During formalization of Vasconcelos, Vlatakis-Gkaragkounis, Mertikopoulos, Piliouras, and Jordan,
-*A Quadratic Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games* (`arXiv:2311.10859v1`,
+*A Quadratic Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games* (`arXiv:2311.10859v2`,
 Quantum 9, 1737 (2025)), four minor local discrepancies were identified in the compiled LaTeX
 source. Each discrepancy is locally repairable without affecting the main convergence and
 iteration-complexity results; counterexamples and repaired theorems are formalized under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Strong-to-weak VI implication sign convention (`prelims.tex:153-155`,
-   `proofs_prelims.tex:486-505`, `arXiv:2311.10859v1`)**:
+   `proofs_prelims.tex:486-505`, `arXiv:2311.10859v2`)**:
    Lemma `thm:strong_weak` states that if $\mathcal{F}$ is monotone
    ($\langle \mathcal{F}(X) - \mathcal{F}(Y), X - Y \rangle \ge 0$), then every strong solution to
    the maximization variational inequality ($\langle \Psi - \Psi^*, \mathcal{F}(\Psi^*) \rangle \le 0$)
@@ -86,7 +88,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
      monotone and anti-monotone.
 
 2. **Frobenius maximum Bregman divergence from $\Phi_0$ (`convergence.tex:303-312`,
-   `arXiv:2311.10859v1`)**:
+   `arXiv:2311.10859v2`)**:
    The proposition in Section 4.6 states
    $\max_{X \in \mathcal{C}} \mathcal{BD}_h(\Phi_0 \| X) = 2$ for the squared Frobenius norm
    regularizer $h(X) = \frac{1}{2}\|X\|_F^2$ and maximally mixed initialization
@@ -104,7 +106,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
      preserving the $\mathcal{O}(2^d/\epsilon)$ OMEG complexity bound.
 
 3. **Von Neumann Bregman divergence argument order and exact maximum (`convergence.tex:276, 280, 314`,
-   `arXiv:2311.10859v1`)**:
+   `arXiv:2311.10859v2`)**:
    In `convergence.tex:276, 280`, the telescoping term from `convergence.tex:207, 216` is written
    with reversed arguments $\mathcal{BD}_h(\Phi_0 \| Z)$ instead of $\mathcal{BD}_h(Z \| \Phi_0)$,
    and `convergence.tex:314` gives the maximum for $d$-qubit players as $\log(4^d - 1)$. When the
@@ -120,7 +122,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
    $\mathcal{O}(d/\epsilon)$ OMMWU iteration-complexity bounds remain valid.
 
 4. **Sign conventions in intermediate proximal and error displays (`prelims.tex:412, 421-424,
-   432-435, 627`, `introduction.tex:91`, `convergence.tex:31-40, 59, 95`, `arXiv:2311.10859v1`)**:
+   432-435, 627`, `introduction.tex:91`, `convergence.tex:31-40, 59, 95`, `arXiv:2311.10859v2`)**:
    The mirror/proximal step formulas in `prelims.tex:412, 421-424, 432-435` and `convergence.tex:59, 95`
    write $\arg\min \{\langle D, Z - P \rangle + \eta^{-1}\mathcal{BD}_h(Z \| P)\}$, while
    `alg:SCMMP` (`prelims.tex:627`) and `alg:OMMWU` (`introduction.tex:91`) write

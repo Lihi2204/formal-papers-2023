@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven Clontz, "Non-Hausdorff $T_1$
-   Properties", arXiv:2312.08328 (v1), https://arxiv.org/abs/2312.08328. Original paper copyright
+   Properties", arXiv:2312.08328 (v2), https://arxiv.org/abs/2312.08328. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import Papers.arxiv_2312_08328.WeakHausdorff
 # Summary Diagram and Complete Separation Table for Non-Hausdorff $T_1$ Properties
 
 This module formalizes the concluding summary diagram (`\label{fig-summary}`, `content.tex:886-916`)
-of Steven Clontz, *Non-Hausdorff $T_1$ Properties* (`arXiv:2312.08328v1`), proved under standard
+of Steven Clontz, *Non-Hausdorff $T_1$ Properties* (`arXiv:2312.08328v2`), proved under standard
 Lean axioms.
 
 Figure 1 displays ten topological separation axioms—$T_2$, $k_1\mathrm{H}$, $\mathrm{KC}$,
@@ -79,7 +79,7 @@ universe u
 /-! ### 1. The Ten Separation Properties of Figure 1 and Their Canonical Interpretations -/
 
 /-- Enumeration of the ten topological separation axioms displayed in the summary diagram of
-`arXiv:2312.08328v1`. -/
+`arXiv:2312.08328v2`. -/
 inductive PropertyTag : Type
   /-- Hausdorff ($T_2$). -/
   | t2 : PropertyTag

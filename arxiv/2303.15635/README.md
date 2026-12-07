@@ -1,5 +1,7 @@
 # Spectral Turán Problems for Intersecting Even Cycles (`arXiv:2303.15635`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dheer Noal Desai, *Spectral Turán problems for intersecting even cycles* (`main.tex`).
 
 All definitions, lemmas, theorems, remarks, external Turán bounds, minor-free applications, and source-statement counterexamples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
@@ -59,7 +61,7 @@ This file records compiled statement discrepancies observed in Dheer Noal Desai,
 - **Title**: *Spectral Turán problems for intersecting even cycles*
 - **Author(s)**: Dheer Noal Desai
 - **Copyright**: Copyright © 2024 Dheer Noal Desai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.15635 (`arXiv:2303.15635`); DOI: https://doi.org/10.1016/j.laa.2023.11.018; Linear Algebra and its Applications (Rank #116)
+- **Source**: https://arxiv.org/abs/2303.15635 (`arXiv:2303.15635v2`); DOI: https://doi.org/10.1016/j.laa.2023.11.018; Linear Algebra and its Applications (Rank #116)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

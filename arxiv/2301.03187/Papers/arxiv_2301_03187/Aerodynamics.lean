@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Oussama Sifour, Soulaimane Berkane, and Abdelhamid Tayebi, "Modeling of Four-Winged Micro
-Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187.
+Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Quasi-Steady Aerodynamics of Four-Winged Micro Ornithopters
 
-This module formalizes Section 4 and Appendix A of `arXiv:2301.03187v1`:
+This module formalizes Section 4 and Appendix A of `arXiv:2301.03187v2`:
 
 1. **Wing geometry**: polynomial leading- and trailing-edge representations
    `WingPolynomialContour`, `leadingEdge`, `trailingEdge`,
@@ -79,7 +79,7 @@ This module formalizes Section 4 and Appendix A of `arXiv:2301.03187v1`:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2301.03187v1`):
+From `main.tex` (`arXiv:2301.03187v2`):
 - Section 4.1 (`\label{eq1}`, lines 158–173): `WingPolynomialContour`,
   `leadingEdge`, `trailingEdge`, `chordLength`,
   `leadingEdgePoly`, `trailingEdgePoly`.

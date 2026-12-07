@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masato Kobayashi, "Applications of
-   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v1),
+   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v2),
    https://arxiv.org/abs/2304.13978. Original paper copyright (c) 2023 Masato Kobayashi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Combinatorics.Enumerative.Pentagonal.Basic
 This module formalizes Section 2.2, Lemma `\label{l1}` from Section 2.4, and the base definitions
 and differential recurrences of $\psi_n(q)$ and $\varepsilon_n(q)$ from Sections 2.3–2.4 of Masato
 Kobayashi, *Applications of Ramanujan's work on Eisenstein series*
-(`main.tex`, `arXiv:2304.13978v1`):
+(`main.tex`, `arXiv:2304.13978v2`):
 
 1. **Hahn's Eisenstein-type series $\mathcal{P}, \mathcal{E}, \mathcal{Q}, \mathcal{R}$**: defined
    directly by their normalized divisor-sum $q$-series on $\mathbb{C}$, bridged on

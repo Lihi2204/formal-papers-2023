@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of Section 5.2 (`\eqref{eq:taylor}`–`\eqref{eq:adaptive}`, Algor
 `\label{alg:NT}`) and Appendix D (Frank-Wolfe oracle `\eqref{FW_oracle}`, adaptive and fully
 adaptive step-sizes `\eqref{eq:adaptive_fw}`–`\eqref{eq:fadaptive}`) of Robert D. McAllister and
 Peyman Mohajerin Esfahani, *Distributionally Robust Model Predictive Control: Closed-loop Guarantees
-and Scalable Algorithms*, `arXiv:2309.12758v1`, under standard Lean axioms.
+and Scalable Algorithms*, `arXiv:2309.12758v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ and Scalable Algorithms*, `arXiv:2309.12758v1`, under standard Lean axioms.
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 - Section 5.2 (`984-1024`): `\eqref{eq:taylor}`–`\eqref{eq:adaptive}`,
   Algorithm 1 (`\label{alg:NT}`).
 - Appendix D (`1327-1356`): Frank-Wolfe oracle `\eqref{FW_oracle}`, adaptive and fully adaptive

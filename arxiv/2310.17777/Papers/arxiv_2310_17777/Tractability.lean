@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onyekachi Emenike, Fred J. Hickernell,
    Peter Kritzer, "A unified treatment of tractability for approximation problems defined on
-   Hilbert spaces", arXiv:2310.17777, https://arxiv.org/abs/2310.17777v1, DOI:
+   Hilbert spaces", arXiv:2310.17777, https://arxiv.org/abs/2310.17777v2, DOI:
    https://doi.org/10.1016/j.jco.2024.101856. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -56,7 +56,7 @@ existence, parameter closures, and optimal parameter sets
 
 ## Source correspondence
 
-* `Submission_231023_arxiv.tex` (`arXiv:2310.17777v1`): Subsection
+* `Submission_231023_arxiv.tex` (`arXiv:2310.17777v2`): Subsection
   2.3 (`sec:tractability`, `thm_main_tract2`, `eq:tractiff4`, lines 431–553).
 
 ## Formalization Notes

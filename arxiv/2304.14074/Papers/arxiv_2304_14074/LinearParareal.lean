@@ -60,30 +60,30 @@ Equation" (`arXiv:2304.14074v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `Parareal_for_CH.tex` (`arXiv:2304.14074v1`, Section 3,
-  lines 167–411):
-  * `\ref{contra_lemma}`: `contra_lemma`
-  * `\ref{contra_lemma2}`: `abs_gFun_div_pow_sub_lt_one`, `contra_lemma2`,
+* `Parareal_for_CH.tex` (`arXiv:2304.14074v1`, Section 3, `Parareal_for_CH.tex:167–411`):
+  * Lemma 3.1 (`Parareal_for_CH.tex:187–202`): `contra_lemma`
+  * Lemma 3.2 (`Parareal_for_CH.tex:213–221`): `abs_gFun_div_pow_sub_lt_one`, `contra_lemma2`,
     `abs_gFun_step_pow_sub_lt_one`
-  * `\ref{mat_inv}`: `mat_inv`
-  * `\ref{mat_power}`: `mat_power`, `mat_power_firstCol`
-  * `\ref{mat_norm}`: `mat_row_sum`, `mat_norm`
+  * Lemma 3.3 (`Parareal_for_CH.tex:226–246`): `mat_inv`
+  * Lemma 3.4 (`Parareal_for_CH.tex:267–284`): `mat_power`, `mat_power_firstCol`
+  * Lemma 3.5 (`Parareal_for_CH.tex:288–292`): `mat_row_sum`, `mat_norm`
   * Algorithms `PA-I`, `PA-II`, `PA-III`: `paICoarseOp`, `paIFineOp`, `paIExact`, `paIIter`,
     `paIError`, `paIICoarseOp`, `paIIFineOp`, `paIIExact`, `paIIIter`, `paIIError`,
     `paIIICoarseOp`, `paIIIFineOp`, `paIIIExact`, `paIIIIter`, `paIIIError`
-  * `\ref{thm1}`: `thm1_paI_stability`
-  * `\ref{thm2}`: `thm2_paI_convergence`, `paIError_eq_zero_of_le`
-  * `\ref{thm3}`: `thm3_paII_stability`
-  * `\ref{thm4}`: `thm4_paII_convergence`, `paIIError_eq_zero_of_le`
-  * `\ref{thm5}`: `thm5_paIII_stability`
-  * `\ref{thm6}`: `thm6_paIII_convergence`, `paIIIError_eq_zero_of_le`
+  * Theorem 3.6 (`Parareal_for_CH.tex:296–298`): `thm1_paI_stability`
+  * Theorem 3.7 (`Parareal_for_CH.tex:315–317`): `thm2_paI_convergence`, `paIError_eq_zero_of_le`
+  * Theorem 3.8 (`Parareal_for_CH.tex:386–388`): `thm3_paII_stability`
+  * Theorem 3.9 (`Parareal_for_CH.tex:392–394`): `thm4_paII_convergence`, `paIIError_eq_zero_of_le`
+  * Theorem 3.10 (`Parareal_for_CH.tex:399–401`): `thm5_paIII_stability`
+  * Theorem 3.11 (`Parareal_for_CH.tex:405–407`): `thm6_paIII_convergence`,
+    `paIIIError_eq_zero_of_le`
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_14074
 
@@ -207,13 +207,13 @@ noncomputable def paICoarseOp (Nx : ℕ) (h ΔT ε : ℝ) :
 
 /-- Definitional unfolding of `paICoarseOp`. -/
 theorem paICoarseOp_def (Nx : ℕ) (h ΔT ε : ℝ) :
-    paICoarseOp Nx h ΔT ε = fun u ↦ (coarseAmplification Nx h ΔT ε 1).toEuclideanLin u :=
+    paICoarseOp Nx h ΔT ε = fun u ↦ (coarseAmplification Nx h ΔT ε 1).toEuclideanLin u := by
   rfl
 
 /-- Evaluation of `paICoarseOp`. -/
 @[simp, grind =]
 theorem paICoarseOp_apply (Nx : ℕ) (h ΔT ε : ℝ) (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    paICoarseOp Nx h ΔT ε u = (coarseAmplification Nx h ΔT ε 1).toEuclideanLin u :=
+    paICoarseOp Nx h ΔT ε u = (coarseAmplification Nx h ΔT ε 1).toEuclideanLin u := by
   rfl
 
 /-- Fine propagator for `PA-I` acting on `EuclideanSpace ℝ (Fin (Nx - 2))` via `P_{J_1}`. -/
@@ -223,13 +223,13 @@ noncomputable def paIFineOp (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) :
 
 /-- Definitional unfolding of `paIFineOp`. -/
 theorem paIFineOp_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) :
-    paIFineOp Nx h ΔT ε J = fun u ↦ (fineAmplification Nx h ΔT ε J 1).toEuclideanLin u :=
+    paIFineOp Nx h ΔT ε J = fun u ↦ (fineAmplification Nx h ΔT ε J 1).toEuclideanLin u := by
   rfl
 
 /-- Evaluation of `paIFineOp`. -/
 @[simp, grind =]
 theorem paIFineOp_apply (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    paIFineOp Nx h ΔT ε J u = (fineAmplification Nx h ΔT ε J 1).toEuclideanLin u :=
+    paIFineOp Nx h ΔT ε J u = (fineAmplification Nx h ΔT ε J 1).toEuclideanLin u := by
   rfl
 
 /-- Exact fine trajectory for `PA-I` starting from `u₀`. -/
@@ -240,20 +240,20 @@ noncomputable def paIExact (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 /-- Definitional unfolding of `paIExact`. -/
 theorem paIExact_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) :
     paIExact Nx h ΔT ε J u₀ =
-      seqTraj (fun _ ↦ paIFineOp Nx h ΔT ε J) u₀ :=
+      seqTraj (fun _ ↦ paIFineOp Nx h ΔT ε J) u₀ := by
   rfl
 
 /-- Initial slice `paIExact ... 0 = u₀`. -/
 @[simp, grind =]
 theorem paIExact_zero (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    paIExact Nx h ΔT ε J u₀ 0 = u₀ :=
+    paIExact Nx h ΔT ε J u₀ 0 = u₀ := by
   rfl
 
 /-- Step recurrence for `paIExact`. -/
 @[simp, grind =]
 theorem paIExact_succ (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2)))
     (n : ℕ) :
-    paIExact Nx h ΔT ε J u₀ (n + 1) = paIFineOp Nx h ΔT ε J (paIExact Nx h ΔT ε J u₀ n) :=
+    paIExact Nx h ΔT ε J u₀ (n + 1) = paIFineOp Nx h ΔT ε J (paIExact Nx h ΔT ε J u₀ n) := by
   rfl
 
 /-- Discrete Parareal iterates `U_n^k` for `PA-I`. -/
@@ -266,14 +266,14 @@ noncomputable def paIIter (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 theorem paIIter_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) :
     paIIter Nx h ΔT ε J u₀ =
       pararealIter (fun _ ↦ paICoarseOp Nx h ΔT ε) (fun _ ↦ paIFineOp Nx h ΔT ε J) u₀
-        (seqTraj (fun _ ↦ paICoarseOp Nx h ΔT ε) u₀) :=
+        (seqTraj (fun _ ↦ paICoarseOp Nx h ΔT ε) u₀) := by
   rfl
 
 /-- Zeroth iteration of `PA-I` coincides with the coarse initialization trajectory. -/
 @[simp, grind =]
 theorem paIIter_zero (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2)))
     (n : ℕ) :
-    paIIter Nx h ΔT ε J u₀ 0 n = seqTraj (fun _ ↦ paICoarseOp Nx h ΔT ε) u₀ n :=
+    paIIter Nx h ΔT ε J u₀ 0 n = seqTraj (fun _ ↦ paICoarseOp Nx h ΔT ε) u₀ n := by
   rfl
 
 /-- Initial time slice of every `PA-I` iteration equals `u₀`. -/
@@ -304,7 +304,7 @@ theorem paIError_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpac
     (k n : ℕ) :
     paIError Nx h ΔT ε J u₀ k n =
       NumericalAnalysis.Parareal.pararealError
-        (fun _ ↦ paICoarseOp Nx h ΔT ε) (fun _ ↦ paIFineOp Nx h ΔT ε J) u₀ k n :=
+        (fun _ ↦ paICoarseOp Nx h ΔT ε) (fun _ ↦ paIFineOp Nx h ΔT ε J) u₀ k n := by
   rfl
 
 /-- Evaluation of `paIError` as the difference between the fine trajectory and `PA-I` iterate. -/
@@ -334,13 +334,13 @@ noncomputable def paIICoarseOp (Nx : ℕ) (h ΔT ε : ℝ) :
 
 /-- Definitional unfolding of `paIICoarseOp`. -/
 theorem paIICoarseOp_def (Nx : ℕ) (h ΔT ε : ℝ) :
-    paIICoarseOp Nx h ΔT ε = fun u ↦ (coarseAmplification Nx h ΔT ε 2).toEuclideanLin u :=
+    paIICoarseOp Nx h ΔT ε = fun u ↦ (coarseAmplification Nx h ΔT ε 2).toEuclideanLin u := by
   rfl
 
 /-- Evaluation of `paIICoarseOp`. -/
 @[simp, grind =]
 theorem paIICoarseOp_apply (Nx : ℕ) (h ΔT ε : ℝ) (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    paIICoarseOp Nx h ΔT ε u = (coarseAmplification Nx h ΔT ε 2).toEuclideanLin u :=
+    paIICoarseOp Nx h ΔT ε u = (coarseAmplification Nx h ΔT ε 2).toEuclideanLin u := by
   rfl
 
 /-- Fine propagator for `PA-II` acting on `EuclideanSpace ℝ (Fin (Nx - 2))` via `P_{J_2}`. -/
@@ -350,13 +350,13 @@ noncomputable def paIIFineOp (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) :
 
 /-- Definitional unfolding of `paIIFineOp`. -/
 theorem paIIFineOp_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) :
-    paIIFineOp Nx h ΔT ε J = fun u ↦ (fineAmplification Nx h ΔT ε J 2).toEuclideanLin u :=
+    paIIFineOp Nx h ΔT ε J = fun u ↦ (fineAmplification Nx h ΔT ε J 2).toEuclideanLin u := by
   rfl
 
 /-- Evaluation of `paIIFineOp`. -/
 @[simp, grind =]
 theorem paIIFineOp_apply (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    paIIFineOp Nx h ΔT ε J u = (fineAmplification Nx h ΔT ε J 2).toEuclideanLin u :=
+    paIIFineOp Nx h ΔT ε J u = (fineAmplification Nx h ΔT ε J 2).toEuclideanLin u := by
   rfl
 
 /-- Exact fine trajectory for `PA-II` starting from `u₀`. -/
@@ -367,20 +367,20 @@ noncomputable def paIIExact (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 /-- Definitional unfolding of `paIIExact`. -/
 theorem paIIExact_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) :
     paIIExact Nx h ΔT ε J u₀ =
-      seqTraj (fun _ ↦ paIIFineOp Nx h ΔT ε J) u₀ :=
+      seqTraj (fun _ ↦ paIIFineOp Nx h ΔT ε J) u₀ := by
   rfl
 
 /-- Initial slice `paIIExact ... 0 = u₀`. -/
 @[simp, grind =]
 theorem paIIExact_zero (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    paIIExact Nx h ΔT ε J u₀ 0 = u₀ :=
+    paIIExact Nx h ΔT ε J u₀ 0 = u₀ := by
   rfl
 
 /-- Step recurrence for `paIIExact`. -/
 @[simp, grind =]
 theorem paIIExact_succ (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2)))
     (n : ℕ) :
-    paIIExact Nx h ΔT ε J u₀ (n + 1) = paIIFineOp Nx h ΔT ε J (paIIExact Nx h ΔT ε J u₀ n) :=
+    paIIExact Nx h ΔT ε J u₀ (n + 1) = paIIFineOp Nx h ΔT ε J (paIIExact Nx h ΔT ε J u₀ n) := by
   rfl
 
 /-- Discrete Parareal iterates `U_n^k` for `PA-II`. -/
@@ -393,14 +393,14 @@ noncomputable def paIIIter (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 theorem paIIIter_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) :
     paIIIter Nx h ΔT ε J u₀ =
       pararealIter (fun _ ↦ paIICoarseOp Nx h ΔT ε) (fun _ ↦ paIIFineOp Nx h ΔT ε J) u₀
-        (seqTraj (fun _ ↦ paIICoarseOp Nx h ΔT ε) u₀) :=
+        (seqTraj (fun _ ↦ paIICoarseOp Nx h ΔT ε) u₀) := by
   rfl
 
 /-- Zeroth iteration of `PA-II` coincides with the coarse initialization trajectory. -/
 @[simp, grind =]
 theorem paIIIter_zero (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2)))
     (n : ℕ) :
-    paIIIter Nx h ΔT ε J u₀ 0 n = seqTraj (fun _ ↦ paIICoarseOp Nx h ΔT ε) u₀ n :=
+    paIIIter Nx h ΔT ε J u₀ 0 n = seqTraj (fun _ ↦ paIICoarseOp Nx h ΔT ε) u₀ n := by
   rfl
 
 /-- Initial time slice of every `PA-II` iteration equals `u₀`. -/
@@ -431,7 +431,7 @@ theorem paIIError_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpa
     (k n : ℕ) :
     paIIError Nx h ΔT ε J u₀ k n =
       NumericalAnalysis.Parareal.pararealError
-        (fun _ ↦ paIICoarseOp Nx h ΔT ε) (fun _ ↦ paIIFineOp Nx h ΔT ε J) u₀ k n :=
+        (fun _ ↦ paIICoarseOp Nx h ΔT ε) (fun _ ↦ paIIFineOp Nx h ΔT ε J) u₀ k n := by
   rfl
 
 /-- Evaluation of `paIIError` as the difference between the fine trajectory and `PA-II` iterate. -/
@@ -461,18 +461,18 @@ noncomputable def paIIICoarseOp (Nx : ℕ) (h ΔT ε : ℝ) :
 
 /-- Definitional unfolding of `paIIICoarseOp`. -/
 theorem paIIICoarseOp_def (Nx : ℕ) (h ΔT ε : ℝ) :
-    paIIICoarseOp Nx h ΔT ε = fun u ↦ (coarseAmplification Nx h ΔT ε 1).toEuclideanLin u :=
+    paIIICoarseOp Nx h ΔT ε = fun u ↦ (coarseAmplification Nx h ΔT ε 1).toEuclideanLin u := by
   rfl
 
 /-- Evaluation of `paIIICoarseOp`. -/
 @[simp, grind =]
 theorem paIIICoarseOp_apply (Nx : ℕ) (h ΔT ε : ℝ) (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    paIIICoarseOp Nx h ΔT ε u = (coarseAmplification Nx h ΔT ε 1).toEuclideanLin u :=
+    paIIICoarseOp Nx h ΔT ε u = (coarseAmplification Nx h ΔT ε 1).toEuclideanLin u := by
   rfl
 
 /-- `PA-III` shares the same coarse propagator `P_1` as `PA-I`. -/
 theorem paIIICoarseOp_eq_paICoarseOp (Nx : ℕ) (h ΔT ε : ℝ) :
-    paIIICoarseOp Nx h ΔT ε = paICoarseOp Nx h ΔT ε :=
+    paIIICoarseOp Nx h ΔT ε = paICoarseOp Nx h ΔT ε := by
   rfl
 
 /-- Fine propagator for `PA-III` acting on `EuclideanSpace ℝ (Fin (Nx - 2))` via `P_{J_2}`. -/
@@ -482,18 +482,18 @@ noncomputable def paIIIFineOp (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) :
 
 /-- Definitional unfolding of `paIIIFineOp`. -/
 theorem paIIIFineOp_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) :
-    paIIIFineOp Nx h ΔT ε J = fun u ↦ (fineAmplification Nx h ΔT ε J 2).toEuclideanLin u :=
+    paIIIFineOp Nx h ΔT ε J = fun u ↦ (fineAmplification Nx h ΔT ε J 2).toEuclideanLin u := by
   rfl
 
 /-- Evaluation of `paIIIFineOp`. -/
 @[simp, grind =]
 theorem paIIIFineOp_apply (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    paIIIFineOp Nx h ΔT ε J u = (fineAmplification Nx h ΔT ε J 2).toEuclideanLin u :=
+    paIIIFineOp Nx h ΔT ε J u = (fineAmplification Nx h ΔT ε J 2).toEuclideanLin u := by
   rfl
 
 /-- `PA-III` shares the same fine propagator `P_{J_2}` as `PA-II`. -/
 theorem paIIIFineOp_eq_paIIFineOp (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) :
-    paIIIFineOp Nx h ΔT ε J = paIIFineOp Nx h ΔT ε J :=
+    paIIIFineOp Nx h ΔT ε J = paIIFineOp Nx h ΔT ε J := by
   rfl
 
 /-- Exact fine trajectory for `PA-III` starting from `u₀`. -/
@@ -504,26 +504,26 @@ noncomputable def paIIIExact (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 /-- Definitional unfolding of `paIIIExact`. -/
 theorem paIIIExact_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) :
     paIIIExact Nx h ΔT ε J u₀ =
-      seqTraj (fun _ ↦ paIIIFineOp Nx h ΔT ε J) u₀ :=
+      seqTraj (fun _ ↦ paIIIFineOp Nx h ΔT ε J) u₀ := by
   rfl
 
 /-- Initial slice `paIIIExact ... 0 = u₀`. -/
 @[simp, grind =]
 theorem paIIIExact_zero (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    paIIIExact Nx h ΔT ε J u₀ 0 = u₀ :=
+    paIIIExact Nx h ΔT ε J u₀ 0 = u₀ := by
   rfl
 
 /-- Step recurrence for `paIIIExact`. -/
 @[simp, grind =]
 theorem paIIIExact_succ (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2)))
     (n : ℕ) :
-    paIIIExact Nx h ΔT ε J u₀ (n + 1) = paIIIFineOp Nx h ΔT ε J (paIIIExact Nx h ΔT ε J u₀ n) :=
+    paIIIExact Nx h ΔT ε J u₀ (n + 1) = paIIIFineOp Nx h ΔT ε J (paIIIExact Nx h ΔT ε J u₀ n) := by
   rfl
 
 /-- `PA-III` has the same exact fine trajectory as `PA-II`. -/
 theorem paIIIExact_eq_paIIExact (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
     (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    paIIIExact Nx h ΔT ε J u₀ = paIIExact Nx h ΔT ε J u₀ :=
+    paIIIExact Nx h ΔT ε J u₀ = paIIExact Nx h ΔT ε J u₀ := by
   rfl
 
 /-- Discrete Parareal iterates `U_n^k` for `PA-III`. -/
@@ -536,14 +536,14 @@ noncomputable def paIIIIter (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 theorem paIIIIter_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2))) :
     paIIIIter Nx h ΔT ε J u₀ =
       pararealIter (fun _ ↦ paIIICoarseOp Nx h ΔT ε) (fun _ ↦ paIIIFineOp Nx h ΔT ε J) u₀
-        (seqTraj (fun _ ↦ paIIICoarseOp Nx h ΔT ε) u₀) :=
+        (seqTraj (fun _ ↦ paIIICoarseOp Nx h ΔT ε) u₀) := by
   rfl
 
 /-- Zeroth iteration of `PA-III` coincides with the coarse initialization trajectory. -/
 @[simp, grind =]
 theorem paIIIIter_zero (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSpace ℝ (Fin (Nx - 2)))
     (n : ℕ) :
-    paIIIIter Nx h ΔT ε J u₀ 0 n = seqTraj (fun _ ↦ paIIICoarseOp Nx h ΔT ε) u₀ n :=
+    paIIIIter Nx h ΔT ε J u₀ 0 n = seqTraj (fun _ ↦ paIIICoarseOp Nx h ΔT ε) u₀ n := by
   rfl
 
 /-- Initial time slice of every `PA-III` iteration equals `u₀`. -/
@@ -574,7 +574,7 @@ theorem paIIIError_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) (u₀ : EuclideanSp
     (k n : ℕ) :
     paIIIError Nx h ΔT ε J u₀ k n =
       NumericalAnalysis.Parareal.pararealError
-        (fun _ ↦ paIIICoarseOp Nx h ΔT ε) (fun _ ↦ paIIIFineOp Nx h ΔT ε J) u₀ k n :=
+        (fun _ ↦ paIIICoarseOp Nx h ΔT ε) (fun _ ↦ paIIIFineOp Nx h ΔT ε J) u₀ k n := by
   rfl
 
 /-- Evaluation of `paIIIError` as the fine trajectory minus the `PA-III` iterate. -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,17 +10,20 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2306_00196.DiscreteOptimality
+public import Papers.arxiv_2306_00196.SingleArmRelaxation
+public import Papers.arxiv_2306_00196.VirtualAdvice
+
+import Papers.arxiv_2306_00196.DiscreteOptimality
 
 /-!
 # Heterogeneous Restless Bandits: `LP-Het` Relaxation, `FTVA` Coupling, and Disagreement Rate
 
 This module formalizes Appendix H.1 and the disagreement-rate bound in Appendix H.2 of
-`arXiv:2306.00196v1`, extending the single-armed LP relaxation (`\eqref{eq:lp-single-het}`), the
+`arXiv:2306.00196v3`, extending the single-armed LP relaxation (Eq. (LP-Het)), the
 `Follow-the-Virtual-Advice` (`FTVA`) coupled Markov chain, and the $O(\sqrt{N})$ disagreement-rate
 bound to $N$ heterogeneous arms partitioned into $K$ types:
 
-1. **Heterogeneous setup and `LP-Het` (`\eqref{eq:lp-single-het}`)**: `hetMaxAbsReward`,
+1. **Heterogeneous setup and `LP-Het` (Eq. (LP-Het))**: `hetMaxAbsReward`,
    `typeFraction`, `IsHetSingleArmLPFeasible`, `hetSingleArmLPObj`, `IsHetSingleArmLPOptimal`,
    `IsHetNArmStationaryJointDist`, `hetNArmAverageReward`, `hetEmpiricalArmOccupancy`, and
    `hetNArmAverageReward_le_hetSingleArmLPObj_of_isHetSingleArmLPOptimal`.
@@ -29,6 +32,10 @@ bound to $N$ heterogeneous arms partitioned into $K$ types:
    `hetFTVAJointMatrix`, `IsHetFTVAStationaryDist`, `exists_isHetFTVAStationaryDist`,
    `hetAvgDisagreeRate`, `hetAvgDisagreeRate_sq_le_sum_var`, `hetAvgDisagreeRate_sq_le`,
    `hetAvgDisagreeRate_le_half_sqrt`, and `sum_arm_active_eq_budget_of_sum_typeFraction`.
+3. **Heterogeneous Cesàro time-average relaxation (`LP-Het`)**:
+   `hetNArmFiniteHorizonAvgReward`, `IsHetNArmTrajectoryDist`,
+   `eventually_hetNArmFiniteHorizonAvgReward_le_hetSingleArmLPObj_add`, and
+   `tendsto_hetNArmFiniteHorizonAvgReward_le_hetSingleArmLPObj_of_isHetSingleArmLPOptimal`.
 
 ## Main declarations
 
@@ -54,16 +61,16 @@ bound to $N$ heterogeneous arms partitioned into $K$ types:
 ## Source correspondence
 
 * `heterogeneous-proof-neurips23f.tex`: Appendix H.1
-  (`\eqref{eq:lp-single-het}`, `\eqref{eq:expect-budget-constraint-het}`,
-  `\eqref{eq:flow-balance-equation-het}`, `\eqref{eq:non-negative-constraint-het}`,
-  `\eqref{eq:single-arm-opt-def}`) and Appendix H.2 (disagreement-rate bound).
+  (Eq. (LP-Het), Eq. (41),
+  Eq. (42), Eq. (44),
+  Eq. (8)) and Appendix H.2 (disagreement-rate bound).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -73,32 +80,29 @@ namespace Papers.arxiv_2306_00196
 /-! ### Part 1: Heterogeneous $N$-Armed Restless Bandit Problem and `LP-Het` -/
 
 section HetMaxAbsReward
-variable {S : Type*}
+variable {S : Type*} [Fintype S]
 
-/-- Maximum absolute single-arm reward $r_{\max} = \sup_{k, s, a} |r_k(s, a)|$ across all $K$ arm
-types. -/
-noncomputable def hetMaxAbsReward {K : ℕ} (r : Fin K → S → Fin 2 → ℝ) : ℝ :=
-  ⨆ (k : Fin K) (s : S) (a : Fin 2), |r k s a|
-lemma hetMaxAbsReward_def {K : ℕ} (r : Fin K → S → Fin 2 → ℝ) :
-    hetMaxAbsReward r = ⨆ (k : Fin K) (s : S) (a : Fin 2), |r k s a| := rfl
+/-- Maximum absolute single-arm reward $r_{\max} = \max_{k, s, a} |r_k(s, a)|$ across all $K$ arm
+types, defined via `ℝ≥0` supremum over `Fin K × S × Fin 2`. -/
+@[expose] def hetMaxAbsReward {K : ℕ} (r : Fin K → S → Fin 2 → ℝ) : ℝ :=
+  ((Finset.univ.sup (fun p : Fin K × S × Fin 2 ↦ ‖r p.1 p.2.1 p.2.2‖₊) : NNReal) : ℝ)
+
+lemma hetMaxAbsReward_def {K : ℕ} (r : Fin K → S → Fin 2 → ℝ) : hetMaxAbsReward r =
+    ((Finset.univ.sup (fun p : Fin K × S × Fin 2 ↦ ‖r p.1 p.2.1 p.2.2‖₊) : NNReal) : ℝ) := rfl
 
 /-- `hetMaxAbsReward r` is always nonnegative. -/
 theorem hetMaxAbsReward_nonneg {K : ℕ} (r : Fin K → S → Fin 2 → ℝ) : 0 ≤ hetMaxAbsReward r := by
-  rw [hetMaxAbsReward_def]
-  exact Real.iSup_nonneg fun k ↦ Real.iSup_nonneg fun s ↦ Real.iSup_nonneg fun a ↦ abs_nonneg _
-
-variable [Finite S]
+  rw [hetMaxAbsReward_def]; exact NNReal.coe_nonneg _
 
 /-- Every single-arm reward $|r_k(s, a)|$ is bounded above by `hetMaxAbsReward r`. -/
 theorem abs_le_hetMaxAbsReward {K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
     (k : Fin K) (s : S) (a : Fin 2) : |r k s a| ≤ hetMaxAbsReward r := by
   rw [hetMaxAbsReward_def]
-  let f1 : Fin 2 → ℝ := fun a' ↦ |r k s a'|
-  let f2 : S → ℝ := fun s' ↦ ⨆ a' : Fin 2, |r k s' a'|
-  let f3 : Fin K → ℝ := fun k' ↦ ⨆ (s' : S) (a' : Fin 2), |r k' s' a'|
-  exact (le_ciSup (f := f1) (Set.toFinite _).bddAbove a).trans
-    ((le_ciSup (f := f2) (Set.toFinite _).bddAbove s).trans
-      (le_ciSup (f := f3) (Set.toFinite _).bddAbove k))
+  have hle : ‖r k s a‖₊ ≤
+      Finset.univ.sup (fun p : Fin K × S × Fin 2 ↦ ‖r p.1 p.2.1 p.2.2‖₊) :=
+    Finset.le_sup (f := fun p : Fin K × S × Fin 2 ↦ ‖r p.1 p.2.1 p.2.2‖₊)
+      (Finset.mem_univ (k, s, a))
+  simpa [Real.norm_eq_abs] using NNReal.coe_le_coe.mpr hle
 
 /-- The difference between any two single-arm rewards is at most `2 * hetMaxAbsReward r`. -/
 theorem sub_le_two_mul_hetMaxAbsReward {K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
@@ -114,7 +118,7 @@ end HetMaxAbsReward
 section TypeFraction
 
 /-- Empirical fraction $\beta_k = |\{i \in [N] : k(i) = k\}| / N$ of arms of type `k`. -/
-noncomputable def typeFraction {N K : ℕ} (armType : Fin N → Fin K) (k : Fin K) : ℝ :=
+@[expose] noncomputable def typeFraction {N K : ℕ} (armType : Fin N → Fin K) (k : Fin K) : ℝ :=
   ((Finset.univ.filter fun i : Fin N ↦ armType i = k).card : ℝ) / (N : ℝ)
 lemma typeFraction_def {N K : ℕ} (armType : Fin N → Fin K) : typeFraction armType =
     fun k ↦ ((Finset.univ.filter fun i : Fin N ↦ armType i = k).card : ℝ) / (N : ℝ) := rfl
@@ -159,7 +163,7 @@ variable {S : Type*} [Fintype S]
 /-- Feasibility of a type-indexed family of state-action occupancy vectors
 `y : Fin K → S × Fin 2 → ℝ` for the heterogeneous single-armed linear programming relaxation
 `LP-Het` with type weights `β` and active-action budget fraction `α`. -/
-def IsHetSingleArmLPFeasible {K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ) (β : Fin K → ℝ)
+@[expose] def IsHetSingleArmLPFeasible {K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ) (β : Fin K → ℝ)
     (α : ℝ) (y : Fin K → S × Fin 2 → ℝ) : Prop :=
   (∑ k : Fin K, ∑ s : S, β k * y k (s, 1) = α) ∧ (∀ k : Fin K, ∀ s : S,
       ∑ s' : S, ∑ a : Fin 2, y k (s', a) * P k s' a s = ∑ a : Fin 2, y k (s, a)) ∧
@@ -202,7 +206,7 @@ theorem IsHetSingleArmLPFeasible.isSingleArmLPFeasible {K : ℕ}
     ⟨rfl, hy.flow_balance k, hy.sum_eq_one k, hy.nonneg k⟩
 
 /-- Objective value $\sum_{k \in [K]} \sum_{s, a} \beta_k r_k(s, a) y_k(s, a)$ of `LP-Het`. -/
-def hetSingleArmLPObj {K : ℕ} (r : Fin K → S → Fin 2 → ℝ) (β : Fin K → ℝ)
+@[expose] def hetSingleArmLPObj {K : ℕ} (r : Fin K → S → Fin 2 → ℝ) (β : Fin K → ℝ)
     (y : Fin K → S × Fin 2 → ℝ) : ℝ :=
   ∑ k : Fin K, ∑ p : S × Fin 2, β k * r k p.1 p.2 * y k p
 lemma hetSingleArmLPObj_def {K : ℕ} (r : Fin K → S → Fin 2 → ℝ) (β : Fin K → ℝ)
@@ -220,7 +224,7 @@ theorem hetSingleArmLPObj_eq_sum_singleArmLPObj {K : ℕ} (r : Fin K → S → F
   rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun a _ ↦ by ring
 
 /-- Optimality of a state-action occupancy family `yStar` for `LP-Het`. -/
-def IsHetSingleArmLPOptimal {K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
+@[expose] def IsHetSingleArmLPOptimal {K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
     (r : Fin K → S → Fin 2 → ℝ) (β : Fin K → ℝ) (α : ℝ) (yStar : Fin K → S × Fin 2 → ℝ) : Prop :=
   IsHetSingleArmLPFeasible P β α yStar ∧ ∀ y : Fin K → S × Fin 2 → ℝ,
     IsHetSingleArmLPFeasible P β α y → hetSingleArmLPObj r β y ≤ hetSingleArmLPObj r β yStar
@@ -252,7 +256,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Stationary joint state-action distribution of a heterogeneous $N$-armed policy with hard
 per-step budget `B` and per-arm stationary flow balance under `P (armType i)`. -/
-def IsHetNArmStationaryJointDist {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
+@[expose] def IsHetNArmStationaryJointDist {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
     (armType : Fin N → Fin K) (B : ℕ) (μ : (Fin N → S) × (Fin N → Fin 2) → ℝ) : Prop :=
   (∀ x, 0 ≤ μ x) ∧ (∑ x, μ x = 1) ∧ (∀ x, 0 < μ x → ∑ i : Fin N, (x.2 i).val = B) ∧
     (∀ i : Fin N, ∀ s : S,
@@ -275,7 +279,7 @@ lemma isHetNArmStationaryJointDist_def {N K : ℕ} (P : Fin K → S → Fin 2 �
 
 /-- Long-run average reward per arm $V_N^\pi$ of a heterogeneous $N$-armed policy under joint
 state-action distribution `μ`. -/
-noncomputable def hetNArmAverageReward {N K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
+@[expose] noncomputable def hetNArmAverageReward {N K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
     (armType : Fin N → Fin K) (μ : (Fin N → S) × (Fin N → Fin 2) → ℝ) : ℝ :=
   (1 / (N : ℝ)) * ∑ i : Fin N, ∑ p : S × Fin 2, armMarginal μ i p * r (armType i) p.1 p.2
 lemma hetNArmAverageReward_def {N K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
@@ -286,7 +290,7 @@ lemma hetNArmAverageReward_def {N K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
 
 /-- Type-wise empirical state-action occupancy measure induced by a heterogeneous $N$-armed joint
 distribution `μ`. -/
-noncomputable def hetEmpiricalArmOccupancy {N K : ℕ} (armType : Fin N → Fin K)
+@[expose] noncomputable def hetEmpiricalArmOccupancy {N K : ℕ} (armType : Fin N → Fin K)
     (μ : (Fin N → S) × (Fin N → Fin 2) → ℝ) (k : Fin K) (p : S × Fin 2) : ℝ :=
   (1 / ((Finset.univ.filter fun i : Fin N ↦ armType i = k).card : ℝ)) *
     ∑ i ∈ Finset.univ.filter (fun i : Fin N ↦ armType i = k), armMarginal μ i p
@@ -390,6 +394,115 @@ theorem hetSingleArmLPObj_hetEmpiricalArmOccupancy {N K : ℕ} (r : Fin K → S 
     congr 1; exact Finset.sum_congr rfl fun i hi ↦ by rw [(Finset.mem_filter.mp hi).2]
   simp_rw [hinner, ← Finset.mul_sum]; rw [Finset.sum_comm]
 
+private noncomputable def hetEmpiricalOrFallback {N K : ℕ} (armType : Fin N → Fin K)
+    (μ : (Fin N → S) × (Fin N → Fin 2) → ℝ) (yFallback : Fin K → S × Fin 2 → ℝ)
+    (k : Fin K) (p : S × Fin 2) : ℝ :=
+  if (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty then
+    hetEmpiricalArmOccupancy armType μ k p
+  else yFallback k p
+
+private lemma typeFraction_eq_zero_of_not_nonempty {N K : ℕ} (armType : Fin N → Fin K)
+    {k : Fin K} (hk : ¬ (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty) :
+    typeFraction armType k = 0 := by
+  rw [Finset.not_nonempty_iff_eq_empty] at hk
+  simp [typeFraction_apply, hk]
+
+private lemma hetSingleArmLPObj_hetEmpiricalOrFallback {N K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
+    (armType : Fin N → Fin K) (μ : (Fin N → S) × (Fin N → Fin 2) → ℝ)
+    (yFallback : Fin K → S × Fin 2 → ℝ) :
+    hetSingleArmLPObj r (typeFraction armType) (hetEmpiricalOrFallback armType μ yFallback) =
+      hetNArmAverageReward r armType μ := by
+  rw [← hetSingleArmLPObj_hetEmpiricalArmOccupancy r armType μ]
+  refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun p _ ↦ ?_
+  by_cases hk : (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty
+  · simp [hetEmpiricalOrFallback, hk]
+  · simp only [typeFraction_eq_zero_of_not_nonempty armType hk, zero_mul]
+
+private lemma hetEmpiricalOrFallback_budget_sum_nonneg {N K B : ℕ}
+    {P : Fin K → S → Fin 2 → S → ℝ} {armType : Fin N → Fin K} {α : ℝ}
+    {μ : (Fin N → S) × (Fin N → Fin 2) → ℝ} {yFallback : Fin K → S × Fin 2 → ℝ} (hN : 0 < N)
+    (hB : (B : ℝ) = α * (N : ℝ)) (hμProb : IsProbDist μ)
+    (hμBud : ∀ x, 0 < μ x → ∑ i : Fin N, (x.2 i).val = B)
+    (hy : IsHetSingleArmLPFeasible P (typeFraction armType) α yFallback) :
+    (∑ k : Fin K, ∑ s : S,
+        typeFraction armType k * hetEmpiricalOrFallback armType μ yFallback k (s, 1) = α) ∧
+      (∀ k : Fin K, ∑ p : S × Fin 2, hetEmpiricalOrFallback armType μ yFallback k p = 1) ∧
+      (∀ k : Fin K, ∀ p : S × Fin 2, 0 ≤ hetEmpiricalOrFallback armType μ yFallback k p) := by
+  have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  refine ⟨?_, fun k ↦ ?_, fun k p ↦ ?_⟩
+  · rw [Finset.sum_comm]
+    have hsum_k (s : S) :
+        ∑ k : Fin K, typeFraction armType k * hetEmpiricalOrFallback armType μ yFallback k (s, 1) =
+          (1 / (N : ℝ)) * ∑ i : Fin N, armMarginal μ i (s, 1) := by
+      calc ∑ k : Fin K,
+              typeFraction armType k * hetEmpiricalOrFallback armType μ yFallback k (s, 1)
+          = ∑ k : Fin K, typeFraction armType k * hetEmpiricalArmOccupancy armType μ k (s, 1) := by
+            refine Finset.sum_congr rfl fun k _ ↦ ?_
+            by_cases hk : (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty
+            · simp [hetEmpiricalOrFallback, hk]
+            · simp only [typeFraction_eq_zero_of_not_nonempty armType hk, zero_mul]
+        _ = (1 / (N : ℝ)) * ∑ i : Fin N, armMarginal μ i (s, 1) := by
+            simp_rw [typeFraction_mul_hetEmpiricalArmOccupancy, ← Finset.mul_sum]; congr 1
+            exact Finset.sum_fiberwise_of_maps_to (fun i _ ↦ Finset.mem_univ (armType i)) _
+    simp_rw [hsum_k, ← Finset.mul_sum]; rw [Finset.sum_comm]
+    simp_rw [sum_state_armMarginal, Finset.sum_filter]; rw [Finset.sum_comm]
+    have hact_sum :
+        ∑ x : (Fin N → S) × (Fin N → Fin 2), ∑ i : Fin N, (if x.2 i = 1 then μ x else 0) =
+          (B : ℝ) := by
+      calc ∑ x : (Fin N → S) × (Fin N → Fin 2), ∑ i : Fin N, (if x.2 i = 1 then μ x else 0)
+          = ∑ x : (Fin N → S) × (Fin N → Fin 2), μ x * ∑ i : Fin N, ((x.2 i).val : ℝ) := by
+            refine Finset.sum_congr rfl fun x _ ↦ ?_
+            rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
+            rw [fin_two_val_cast_eq_ite_het (x.2 i)]; split_ifs <;> ring
+        _ = ∑ x : (Fin N → S) × (Fin N → Fin 2), μ x * (B : ℝ) := by
+            refine Finset.sum_congr rfl fun x _ ↦ ?_
+            rcases eq_or_lt_of_le (hμProb.nonneg x) with hx0 | hx_pos
+            · rw [← hx0, zero_mul, zero_mul]
+            · rw [← Nat.cast_sum, hμBud x hx_pos]
+        _ = (B : ℝ) := by rw [← Finset.sum_mul, hμProb.sum_eq_one, one_mul]
+    rw [hact_sum, hB]; field_simp [hN_ne]
+  · by_cases hk : (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty
+    · have hcard_ne : ((Finset.univ.filter fun i : Fin N ↦ armType i = k).card : ℝ) ≠ 0 :=
+        Nat.cast_ne_zero.mpr (Finset.card_pos.mpr hk).ne'
+      simp only [hetEmpiricalOrFallback, hk, ite_true]
+      simp_rw [hetEmpiricalArmOccupancy_apply, ← Finset.mul_sum]
+      rw [Finset.sum_comm]
+      simp_rw [sum_armMarginal, hμProb.sum_eq_one, Finset.sum_const, nsmul_eq_mul, mul_one]
+      exact one_div_mul_cancel hcard_ne
+    · simp only [hetEmpiricalOrFallback, hk, ite_false]; exact hy.sum_eq_one k
+  · by_cases hk : (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty
+    · simp only [hetEmpiricalOrFallback, hk, ite_true, hetEmpiricalArmOccupancy_apply]
+      refine mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ ↦ ?_)
+      rw [armMarginal_apply]; exact Finset.sum_nonneg fun x _ ↦ hμProb.nonneg x
+    · simp only [hetEmpiricalOrFallback, hk, ite_false]; exact hy.nonneg k p
+
+private lemma isHetSingleArmLPFeasible_hetEmpiricalOrFallback {N K B : ℕ}
+    {P : Fin K → S → Fin 2 → S → ℝ} {armType : Fin N → Fin K} {α : ℝ}
+    {μ : (Fin N → S) × (Fin N → Fin 2) → ℝ} {yFallback : Fin K → S × Fin 2 → ℝ} (hN : 0 < N)
+    (hB : (B : ℝ) = α * (N : ℝ)) (hμ : IsHetNArmStationaryJointDist P armType B μ)
+    (hy : IsHetSingleArmLPFeasible P (typeFraction armType) α yFallback) :
+    IsHetSingleArmLPFeasible P (typeFraction armType) α
+      (hetEmpiricalOrFallback armType μ yFallback) := by
+  obtain ⟨hnn, hsum1, hbud, hflow⟩ := hμ
+  obtain ⟨h1, h3, h4⟩ :=
+    hetEmpiricalOrFallback_budget_sum_nonneg hN hB ⟨hnn, hsum1⟩ hbud hy
+  refine (isHetSingleArmLPFeasible_iff ..).mpr ⟨h1, fun k s ↦ ?_, h3, h4⟩
+  by_cases hk : (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty
+  · simp only [hetEmpiricalOrFallback, hk, ite_true, hetEmpiricalArmOccupancy_apply]
+    have hswap : ∑ s' : S, ∑ a : Fin 2,
+          ((1 / ((Finset.univ.filter fun i : Fin N ↦ armType i = k).card : ℝ)) *
+            ∑ i ∈ Finset.univ.filter (fun i : Fin N ↦ armType i = k),
+              armMarginal μ i (s', a)) * P k s' a s =
+        (1 / ((Finset.univ.filter fun i : Fin N ↦ armType i = k).card : ℝ)) *
+          ∑ i ∈ Finset.univ.filter (fun i : Fin N ↦ armType i = k),
+            ∑ s' : S, ∑ a : Fin 2, armMarginal μ i (s', a) * P k s' a s := by
+      simp_rw [mul_assoc, ← Finset.mul_sum, Finset.sum_mul]; congr 1
+      exact (Finset.sum_congr rfl fun s' _ ↦ Finset.sum_comm).trans Finset.sum_comm
+    rw [hswap, ← Finset.mul_sum, Finset.sum_comm (s := Finset.univ (α := Fin 2))]
+    exact congrArg _
+      (Finset.sum_congr rfl fun i hi ↦ by rw [← (Finset.mem_filter.mp hi).2, hflow i s])
+  · simp only [hetEmpiricalOrFallback, hk, ite_false]; exact hy.flow_balance k s
+
 /-- Heterogeneous LP relaxation upper bound ($V_1^{\mathrm{rel}} \ge V_N^*$): for any valid
 heterogeneous $N$-armed stationary joint distribution `μ` with $B = \alpha N$ and any optimal
 `LP-Het` solution `yStar`, the per-arm average reward is bounded above by the `LP-Het` optimal
@@ -397,12 +510,12 @@ value. -/
 theorem hetNArmAverageReward_le_hetSingleArmLPObj_of_isHetSingleArmLPOptimal {N K B : ℕ}
     {P : Fin K → S → Fin 2 → S → ℝ} {r : Fin K → S → Fin 2 → ℝ} {armType : Fin N → Fin K} {α : ℝ}
     {μ : (Fin N → S) × (Fin N → Fin 2) → ℝ} {yStar : Fin K → S × Fin 2 → ℝ} (hN : 0 < N)
-    (hType : ∀ k : Fin K, (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty)
     (hB : (B : ℝ) = α * (N : ℝ)) (hμ : IsHetNArmStationaryJointDist P armType B μ)
     (hyStar : IsHetSingleArmLPOptimal P r (typeFraction armType) α yStar) :
     hetNArmAverageReward r armType μ ≤ hetSingleArmLPObj r (typeFraction armType) yStar := by
-  rw [← hetSingleArmLPObj_hetEmpiricalArmOccupancy r armType μ]
-  exact hyStar.le_obj (isHetSingleArmLPFeasible_hetEmpiricalArmOccupancy hN hType hB hμ)
+  rw [← hetSingleArmLPObj_hetEmpiricalOrFallback r armType μ yStar]
+  exact hyStar.le_obj
+    (isHetSingleArmLPFeasible_hetEmpiricalOrFallback hN hB hμ hyStar.isHetSingleArmLPFeasible)
 end HetNArmRelaxation
 
 /-! ### Part 2: Heterogeneous `FTVA` Coupling and Disagreement-Rate Bound -/
@@ -412,7 +525,7 @@ variable {S : Type*}
 
 /-- Conditional distribution $\prod_{i=1}^N \bar{\pi}_{k(i)}(\widehat{a}_i \mid \widehat{s}_i)$ of
 the virtual action vector `aHat` given virtual states `sHat` under type-indexed policies `π`. -/
-def hetVirtualActionDist {N K : ℕ} (π : Fin K → Matrix S (Fin 2) ℝ)
+@[expose] def hetVirtualActionDist {N K : ℕ} (π : Fin K → Matrix S (Fin 2) ℝ)
     (armType : Fin N → Fin K) (sHat : Fin N → S) (aHat : Fin N → Fin 2) : ℝ :=
   ∏ i : Fin N, π (armType i) (sHat i) (aHat i)
 lemma hetVirtualActionDist_def {N K : ℕ} (π : Fin K → Matrix S (Fin 2) ℝ)
@@ -434,7 +547,7 @@ theorem isProbDist_hetVirtualActionDist {N K : ℕ} {π : Fin K → Matrix S (Fi
 
 /-- Heterogeneous product virtual state distribution
 $\prod_{i=1}^N \nu_{k(i)}(\widehat{s}_i)$. -/
-def hetProdStateDist {N K : ℕ} (ν : Fin K → S → ℝ) (armType : Fin N → Fin K)
+@[expose] def hetProdStateDist {N K : ℕ} (ν : Fin K → S → ℝ) (armType : Fin N → Fin K)
     (sHat : Fin N → S) : ℝ :=
   ∏ i : Fin N, ν (armType i) (sHat i)
 lemma hetProdStateDist_def {N K : ℕ} (ν : Fin K → S → ℝ) (armType : Fin N → Fin K) :
@@ -445,7 +558,7 @@ lemma hetProdStateDist_def {N K : ℕ} (ν : Fin K → S → ℝ) (armType : Fin
 
 /-- Heterogeneous product virtual state-action distribution
 $\prod_{i=1}^N \nu_{k(i)}(\widehat{s}_i) \bar{\pi}_{k(i)}(\widehat{a}_i \mid \widehat{s}_i)$. -/
-def hetProdStateActionDist {N K : ℕ} (ν : Fin K → S → ℝ) (π : Fin K → Matrix S (Fin 2) ℝ)
+@[expose] def hetProdStateActionDist {N K : ℕ} (ν : Fin K → S → ℝ) (π : Fin K → Matrix S (Fin 2) ℝ)
     (armType : Fin N → Fin K) (saHat : (Fin N → S) × (Fin N → Fin 2)) : ℝ :=
   ∏ i : Fin N, (ν (armType i) (saHat.1 i) * π (armType i) (saHat.1 i) (saHat.2 i))
 lemma hetProdStateActionDist_def {N K : ℕ} (ν : Fin K → S → ℝ)
@@ -467,7 +580,7 @@ theorem hetProdStateActionDist_eq_mul {N K : ℕ} (ν : Fin K → S → ℝ)
     Finset.prod_mul_distrib]
 
 /-- Instantaneous disagreement rate $d(\widehat{\mathbf{s}})$ under heterogeneous policies `π`. -/
-def hetInstDisagreeRate {N K : ℕ} (π : Fin K → Matrix S (Fin 2) ℝ)
+@[expose] def hetInstDisagreeRate {N K : ℕ} (π : Fin K → Matrix S (Fin 2) ℝ)
     (armType : Fin N → Fin K) (B : ℕ) (sHat : Fin N → S) : ℝ :=
   ∑ aHat : Fin N → Fin 2,
     hetVirtualActionDist π armType sHat aHat * |∑ i : Fin N, ((aHat i).val : ℝ) - (B : ℝ)|
@@ -526,7 +639,7 @@ section HetCoupledStepAndJointMatrix
 variable {S : Type*} [DecidableEq S]
 
 /-- Heterogeneous $N$-arm product coupled state transition kernel under `FTVA`. -/
-def hetFTVACoupledStateStep {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
+@[expose] def hetFTVACoupledStateStep {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
     (armType : Fin N → Fin K) (s : Fin N → S) (a : Fin N → Fin 2)
     (sHat : Fin N → S) (aHat : Fin N → Fin 2) (s' sHat' : Fin N → S) : ℝ :=
   ∏ i : Fin N, coupledArmStep (P (armType i)) (s i) (a i) (sHat i) (aHat i) (s' i) (sHat' i)
@@ -543,7 +656,7 @@ lemma hetFTVACoupledStateStep_def {N K : ℕ} (P : Fin K → S → Fin 2 → S �
 
 /-- One-step transition matrix of the joint real-and-virtual state Markov chain
 $(\mathbf{S}(t), \widehat{\mathbf{S}}(t))$ under heterogeneous `FTVA`. -/
-def hetFTVAJointMatrix {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
+@[expose] def hetFTVAJointMatrix {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
     (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2)) :
     Matrix ((Fin N → S) × (Fin N → S)) ((Fin N → S) × (Fin N → S)) ℝ :=
@@ -685,7 +798,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- Predicate characterizing a stationary joint state distribution `μ` of
 `hetFTVAJointMatrix P π armType sel` whose virtual state marginal is
 `hetProdStateDist ν armType`. -/
-def IsHetFTVAStationaryDist {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
+@[expose] def IsHetFTVAStationaryDist {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
     (π : Fin K → Matrix S (Fin 2) ℝ) (ν : Fin K → S → ℝ) (armType : Fin N → Fin K)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (μ : (Fin N → S) × (Fin N → S) → ℝ) : Prop :=
@@ -862,7 +975,7 @@ variable {S : Type*} [Fintype S]
 
 /-- Long-run average disagreement rate $\mathbb{E}[d(\widehat{\mathbf{S}}(\infty))]$ under
 heterogeneous policies `π` and stationary state marginals `ν`. -/
-def hetAvgDisagreeRate {N K : ℕ} (ν : Fin K → S → ℝ) (π : Fin K → Matrix S (Fin 2) ℝ)
+@[expose] def hetAvgDisagreeRate {N K : ℕ} (ν : Fin K → S → ℝ) (π : Fin K → Matrix S (Fin 2) ℝ)
     (armType : Fin N → Fin K) (B : ℕ) : ℝ :=
   ∑ sHat : Fin N → S, hetProdStateDist ν armType sHat * hetInstDisagreeRate π armType B sHat
 lemma hetAvgDisagreeRate_def {N K : ℕ} (ν : Fin K → S → ℝ) (π : Fin K → Matrix S (Fin 2) ℝ)
@@ -1063,5 +1176,308 @@ theorem sum_arm_active_eq_budget_of_sum_typeFraction {N K B : ℕ} (ν : Fin K �
           rw [← mul_assoc, mul_one_div_cancel hN_ne, one_mul]
       _ = (B : ℝ) := by rw [h1]; linarith [hB]
 end HetDisagreementRateBound
+
+/-! ### Part 3: Heterogeneous Cesàro Time-Average Formulation and General Policy Upper Bound -/
+
+section HetNArmCesaroRelaxation
+variable {S : Type*} [Fintype S] [DecidableEq S]
+
+private lemma tendsto_finset_sum_het {ι α : Type*} (s : Finset ι) {l : Filter α}
+    {f : ι → α → ℝ} {a : ι → ℝ} (hf : ∀ i ∈ s, Tendsto (f i) l (𝓝 (a i))) :
+    Tendsto (fun x ↦ ∑ i ∈ s, f i x) l (𝓝 (∑ i ∈ s, a i)) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [tendsto_const_nhds]
+  | insert i s hi ih =>
+    simp only [Finset.sum_insert hi]
+    exact (hf i (Finset.mem_insert_self i s)).add
+      (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
+
+/-- Finite-horizon heterogeneous $N$-armed Cesàro time-average reward
+$\frac{1}{T} \sum_{t=0}^{T-1} \frac{1}{N} \sum_{i=1}^N \mathbb{E}[r_{k(i)}(S_i(t), A_i(t))]$. -/
+@[expose] noncomputable def hetNArmFiniteHorizonAvgReward {N K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
+    (armType : Fin N → Fin K) (μ : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ) (T : ℕ) : ℝ :=
+  (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, hetNArmAverageReward r armType (μ t)
+
+lemma hetNArmFiniteHorizonAvgReward_def {N K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
+    (armType : Fin N → Fin K) (μ : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ) (T : ℕ) :
+    hetNArmFiniteHorizonAvgReward r armType μ T =
+      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, hetNArmAverageReward r armType (μ t) := rfl
+
+/-- The finite-horizon heterogeneous Cesàro time-average reward equals `hetNArmAverageReward`
+evaluated at `cesaroAvgDist μ T`. -/
+theorem hetNArmFiniteHorizonAvgReward_eq_hetNArmAverageReward_cesaroAvgDist {N K : ℕ}
+    (r : Fin K → S → Fin 2 → ℝ) (armType : Fin N → Fin K)
+    (μ : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ) (T : ℕ) :
+    hetNArmFiniteHorizonAvgReward r armType μ T =
+      hetNArmAverageReward r armType (cesaroAvgDist μ T) := by
+  simp only [hetNArmFiniteHorizonAvgReward_def, hetNArmAverageReward_def]
+  have h1 :
+      ∑ t ∈ Finset.range T, (1 / (N : ℝ)) *
+          ∑ i : Fin N, ∑ p : S × Fin 2, armMarginal (μ t) i p * r (armType i) p.1 p.2 =
+        (1 / (N : ℝ)) * ∑ i : Fin N, ∑ p : S × Fin 2,
+          (∑ t ∈ Finset.range T, armMarginal (μ t) i p) * r (armType i) p.1 p.2 := by
+    rw [← Finset.mul_sum]; congr 1; rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun p _ ↦ (Finset.sum_mul ..).symm
+  rw [h1, mul_left_comm]; congr 1; rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
+  have hmarg : armMarginal (cesaroAvgDist μ T) i p =
+      (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, armMarginal (μ t) i p := by
+    simp_rw [armMarginal_apply, cesaroAvgDist_apply, ← Finset.mul_sum]; rw [Finset.sum_comm]
+  rw [hmarg, mul_assoc]
+
+/-- Valid discrete-time heterogeneous $N$-armed policy trajectory law
+`μ : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ`. -/
+@[expose] def IsHetNArmTrajectoryDist {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
+    (armType : Fin N → Fin K) (B : ℕ) (μ : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ) : Prop :=
+  (∀ t : ℕ, IsProbDist (μ t)) ∧
+    (∀ t : ℕ, ∀ x : (Fin N → S) × (Fin N → Fin 2),
+      0 < μ t x → ∑ i : Fin N, (x.2 i).val = B) ∧
+    (∀ t : ℕ, ∀ i : Fin N, ∀ s : S,
+      (∑ x : (Fin N → S) × (Fin N → Fin 2) with x.1 i = s, μ (t + 1) x) =
+        ∑ s' : S, ∑ a : Fin 2, armMarginal (μ t) i (s', a) * P (armType i) s' a s)
+
+lemma isHetNArmTrajectoryDist_def {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
+    (armType : Fin N → Fin K) (B : ℕ) (μ : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ) :
+    IsHetNArmTrajectoryDist P armType B μ =
+      ((∀ t : ℕ, IsProbDist (μ t)) ∧
+        (∀ t : ℕ, ∀ x : (Fin N → S) × (Fin N → Fin 2),
+          0 < μ t x → ∑ i : Fin N, (x.2 i).val = B) ∧
+        (∀ t : ℕ, ∀ i : Fin N, ∀ s : S,
+          (∑ x : (Fin N → S) × (Fin N → Fin 2) with x.1 i = s, μ (t + 1) x) =
+            ∑ s' : S, ∑ a : Fin 2, armMarginal (μ t) i (s', a) * P (armType i) s' a s)) := rfl
+
+private lemma sum_action_armMarginal_eq_state_het {N : ℕ}
+    (ν : (Fin N → S) × (Fin N → Fin 2) → ℝ) (i : Fin N) (s : S) :
+    ∑ a : Fin 2, armMarginal ν i (s, a) =
+      ∑ x : (Fin N → S) × (Fin N → Fin 2) with x.1 i = s, ν x := by
+  simp_rw [armMarginal_apply, Finset.sum_filter]; rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_; by_cases hs : x.1 i = s <;> simp [hs]
+
+/-- Every `IsHetNArmStationaryJointDist P armType B μ` defines a constant
+`IsHetNArmTrajectoryDist`. -/
+theorem isHetNArmTrajectoryDist_const {N K B : ℕ} {P : Fin K → S → Fin 2 → S → ℝ}
+    {armType : Fin N → Fin K} {μ : (Fin N → S) × (Fin N → Fin 2) → ℝ}
+    (hμ : IsHetNArmStationaryJointDist P armType B μ) :
+    IsHetNArmTrajectoryDist P armType B (fun _ ↦ μ) := by
+  refine ⟨fun _ ↦ ⟨hμ.1, hμ.2.1⟩, fun _ ↦ hμ.2.2.1, fun _ i s ↦ ?_⟩
+  rw [← sum_action_armMarginal_eq_state_het, hμ.2.2.2 i s]
+
+private lemma isProbDist_cesaroAvgDist_het {Ω : Type*} [Fintype Ω] {μ : ℕ → Ω → ℝ}
+    (hμ : ∀ t, IsProbDist (μ t)) {T : ℕ} (hT : 0 < T) : IsProbDist (cesaroAvgDist μ T) := by
+  refine ⟨fun x ↦ mul_nonneg (by positivity) (Finset.sum_nonneg fun t _ ↦ (hμ t).nonneg x), ?_⟩
+  simp_rw [cesaroAvgDist_apply, ← Finset.mul_sum]; rw [Finset.sum_comm]
+  simp_rw [(hμ _).sum_eq_one, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
+  exact one_div_mul_cancel (Nat.cast_ne_zero.mpr hT.ne')
+
+private lemma abs_hetEmpiricalArmOccupancy_cesaroAvgDist_flow_error_le {N K B : ℕ}
+    {P : Fin K → S → Fin 2 → S → ℝ} {armType : Fin N → Fin K}
+    {μ : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ} (hμ : IsHetNArmTrajectoryDist P armType B μ)
+    {T : ℕ} (hT : 0 < T) (k : Fin K)
+    (hk : (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty) (s : S) :
+    |∑ s' : S, ∑ a : Fin 2,
+          hetEmpiricalArmOccupancy armType (cesaroAvgDist μ T) k (s', a) * P k s' a s -
+        ∑ a : Fin 2, hetEmpiricalArmOccupancy armType (cesaroAvgDist μ T) k (s, a)| ≤
+      1 / (T : ℝ) := by
+  let S_k := Finset.univ.filter fun i : Fin N ↦ armType i = k
+  have hcard_ne : (S_k.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Finset.card_pos.mpr hk).ne'
+  let stateMarg (t : ℕ) (i : Fin N) : ℝ :=
+    ∑ x : (Fin N → S) × (Fin N → Fin 2) with x.1 i = s, μ t x
+  have hmarg_avg (i : Fin N) (sa : S × Fin 2) :
+      armMarginal (cesaroAvgDist μ T) i sa =
+        (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, armMarginal (μ t) i sa := by
+    simp_rw [armMarginal_apply, cesaroAvgDist_apply, ← Finset.mul_sum]; rw [Finset.sum_comm]
+  have hstep : ∀ i ∈ S_k,
+      (∑ s' : S, ∑ a : Fin 2, armMarginal (cesaroAvgDist μ T) i (s', a) * P k s' a s) -
+          ∑ a : Fin 2, armMarginal (cesaroAvgDist μ T) i (s, a) =
+        (1 / (T : ℝ)) * (stateMarg T i - stateMarg 0 i) := fun i hi ↦ by
+    have hki : armType i = k := (Finset.mem_filter.mp hi).2
+    simp_rw [hmarg_avg]
+    have h1 : ∑ s' : S, ∑ a : Fin 2,
+          ((1 / (T : ℝ)) * ∑ t ∈ Finset.range T, armMarginal (μ t) i (s', a)) * P k s' a s =
+        (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,
+          ∑ s' : S, ∑ a : Fin 2, armMarginal (μ t) i (s', a) * P k s' a s := by
+      simp_rw [Finset.mul_sum, Finset.sum_mul, mul_assoc]
+      rw [(Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm]
+    have h2 : ∑ a : Fin 2, (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, armMarginal (μ t) i (s, a) =
+        (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ∑ a : Fin 2, armMarginal (μ t) i (s, a) := by
+      rw [← Finset.mul_sum, Finset.sum_comm]
+    rw [h1, h2, ← mul_sub, ← Finset.sum_sub_distrib]; congr 1
+    have hterm : ∀ t ∈ Finset.range T,
+        (∑ s' : S, ∑ a : Fin 2, armMarginal (μ t) i (s', a) * P k s' a s) -
+            ∑ a : Fin 2, armMarginal (μ t) i (s, a) =
+          stateMarg (t + 1) i - stateMarg t i := fun t _ ↦ by
+      rw [← hki, ← hμ.2.2 t i s, sum_action_armMarginal_eq_state_het]
+    rw [Finset.sum_congr rfl hterm]; exact Finset.sum_range_sub (fun t ↦ stateMarg t i) T
+  have havg :
+      (∑ s' : S, ∑ a : Fin 2,
+            hetEmpiricalArmOccupancy armType (cesaroAvgDist μ T) k (s', a) * P k s' a s) -
+          ∑ a : Fin 2, hetEmpiricalArmOccupancy armType (cesaroAvgDist μ T) k (s, a) =
+        (1 / (S_k.card : ℝ)) * ∑ i ∈ S_k, (1 / (T : ℝ)) * (stateMarg T i - stateMarg 0 i) := by
+    have hs1 : ∑ s' : S, ∑ a : Fin 2,
+          hetEmpiricalArmOccupancy armType (cesaroAvgDist μ T) k (s', a) * P k s' a s =
+        (1 / (S_k.card : ℝ)) * ∑ i ∈ S_k,
+          ∑ s' : S, ∑ a : Fin 2, armMarginal (cesaroAvgDist μ T) i (s', a) * P k s' a s := by
+      simp_rw [hetEmpiricalArmOccupancy_apply, Finset.mul_sum, Finset.sum_mul, mul_assoc]
+      rw [(Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm]
+    have hs2 : ∑ a : Fin 2, hetEmpiricalArmOccupancy armType (cesaroAvgDist μ T) k (s, a) =
+        (1 / (S_k.card : ℝ)) *
+          ∑ i ∈ S_k, ∑ a : Fin 2, armMarginal (cesaroAvgDist μ T) i (s, a) := by
+      simp_rw [hetEmpiricalArmOccupancy_apply, ← Finset.mul_sum]; rw [Finset.sum_comm]
+    rw [hs1, hs2, ← mul_sub, ← Finset.sum_sub_distrib]
+    exact congrArg _ (Finset.sum_congr rfl fun i hi ↦ hstep i hi)
+  have hbound : ∀ i : Fin N, |stateMarg T i - stateMarg 0 i| ≤ 1 := fun i ↦ by
+    have h01 (t : ℕ) : 0 ≤ stateMarg t i ∧ stateMarg t i ≤ 1 := by
+      refine ⟨Finset.sum_nonneg fun x _ ↦ (hμ.1 t).nonneg x, ?_⟩
+      dsimp only [stateMarg]; rw [← (hμ.1 t).sum_eq_one, Finset.sum_filter]
+      exact Finset.sum_le_sum fun x _ ↦ by split_ifs <;> simp [(hμ.1 t).nonneg x]
+    rw [abs_sub_le_iff]; constructor <;> linarith [(h01 T).1, (h01 T).2, (h01 0).1, (h01 0).2]
+  rw [havg, abs_mul, abs_of_pos (by positivity)]
+  calc (1 / (S_k.card : ℝ)) * |∑ i ∈ S_k, (1 / (T : ℝ)) * (stateMarg T i - stateMarg 0 i)|
+      ≤ (1 / (S_k.card : ℝ)) * ∑ i ∈ S_k, |(1 / (T : ℝ)) * (stateMarg T i - stateMarg 0 i)| :=
+        mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
+    _ ≤ (1 / (S_k.card : ℝ)) * ∑ _i ∈ S_k, (1 / (T : ℝ)) := by
+        refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ ?_) (by positivity)
+        rw [abs_mul, abs_of_pos (by positivity)]
+        simpa using mul_le_mul_of_nonneg_left (hbound i) (by positivity : (0 : ℝ) ≤ 1 / (T : ℝ))
+    _ = 1 / (T : ℝ) := by simp [hcard_ne]
+
+/-- **Heterogeneous Cesàro relaxation upper bound (`LP-Het`):** for any valid heterogeneous
+$N$-armed trajectory law `μ : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ` with hard budget $B = \alpha N$
+and any optimal `LP-Het` occupancy `yStar`, the finite-horizon Cesàro time-average reward is
+eventually bounded above by `hetSingleArmLPObj r (typeFraction armType) yStar + ε`. -/
+theorem eventually_hetNArmFiniteHorizonAvgReward_le_hetSingleArmLPObj_add {N K B : ℕ}
+    (hN : 0 < N) {P : Fin K → S → Fin 2 → S → ℝ} (r : Fin K → S → Fin 2 → ℝ)
+    {armType : Fin N → Fin K} {α : ℝ} (hB : (B : ℝ) = α * (N : ℝ))
+    {μ : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ} (hμ : IsHetNArmTrajectoryDist P armType B μ)
+    {yStar : Fin K → S × Fin 2 → ℝ}
+    (hyStar : IsHetSingleArmLPOptimal P r (typeFraction armType) α yStar)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ T : ℕ in atTop,
+      hetNArmFiniteHorizonAvgReward r armType μ T ≤
+        hetSingleArmLPObj r (typeFraction armType) yStar + ε := by
+  by_contra hnot
+  have hfreq : ∃ᶠ T : ℕ in atTop,
+      hetSingleArmLPObj r (typeFraction armType) yStar + ε <
+        hetNArmFiniteHorizonAvgReward r armType μ T :=
+    (Filter.not_eventually.mp hnot).mono fun _ h ↦ not_le.mp h
+  obtain ⟨φ, hφ_mono, hφ_prop⟩ := Filter.extraction_of_frequently_atTop hfreq
+  let seq : ℕ → Fin K → S × Fin 2 → ℝ :=
+    fun k ↦ hetEmpiricalOrFallback armType (cesaroAvgDist μ (φ (k + 1))) yStar
+  have hK : IsCompact (Set.pi Set.univ fun _ : Fin K ↦
+      Set.pi Set.univ fun _ : S × Fin 2 ↦ Set.Icc (0 : ℝ) 1) :=
+    isCompact_univ_pi fun _ ↦ isCompact_univ_pi fun _ ↦ isCompact_Icc
+  have hseq_feas (k : ℕ) :
+      (∑ m : Fin K, ∑ s : S, typeFraction armType m * seq k m (s, 1) = α) ∧
+      (∀ m : Fin K, ∑ p : S × Fin 2, seq k m p = 1) ∧
+      (∀ m : Fin K, ∀ p : S × Fin 2, 0 ≤ seq k m p) := by
+    have hTk : 0 < φ (k + 1) := lt_of_le_of_lt (Nat.zero_le _) (hφ_mono (Nat.zero_lt_succ k))
+    have hprobAvg := isProbDist_cesaroAvgDist_het hμ.1 hTk
+    have hbudAvg : ∀ x, 0 < cesaroAvgDist μ (φ (k + 1)) x → ∑ i : Fin N, (x.2 i).val = B :=
+      fun x hx ↦ by
+        rw [cesaroAvgDist_apply] at hx
+        have hex : ∃ t ∈ Finset.range (φ (k + 1)), 0 < μ t x := by
+          by_contra hnone; push Not at hnone
+          have hmul : (1 / ((φ (k + 1) : ℕ) : ℝ)) *
+              ∑ t ∈ Finset.range (φ (k + 1)), μ t x ≤ 0 :=
+            mul_nonpos_of_nonneg_of_nonpos (by positivity) (Finset.sum_nonpos fun t ht ↦ hnone t ht)
+          linarith
+        obtain ⟨t, _, ht_pos⟩ := hex
+        exact hμ.2.1 t x ht_pos
+    exact hetEmpiricalOrFallback_budget_sum_nonneg hN hB hprobAvg hbudAvg
+      hyStar.isHetSingleArmLPFeasible
+  have hmem : ∀ k : ℕ, seq k ∈ Set.pi Set.univ fun _ : Fin K ↦
+      Set.pi Set.univ fun _ : S × Fin 2 ↦ Set.Icc (0 : ℝ) 1 := fun k m _ p _ ↦
+    ⟨(hseq_feas k).2.2 m p, by
+      rw [← (hseq_feas k).2.1 m]
+      exact Finset.single_le_sum (fun q _ ↦ (hseq_feas k).2.2 m q) (Finset.mem_univ p)⟩
+  obtain ⟨yInf, _, ψ, hψ_mono, hyInf_lim⟩ := hK.tendsto_subseq hmem
+  have hyInf_pt : ∀ m p, Tendsto (fun k ↦ seq (ψ k) m p) atTop (𝓝 (yInf m p)) :=
+    fun m p ↦ tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hyInf_lim m) p
+  have hψ_ge : ∀ k : ℕ, k + 1 ≤ φ (ψ k + 1) := fun k ↦ by
+    have h1 : (ψ k + 1 : ℕ) ≤ φ (ψ k + 1) := hφ_mono.id_le (ψ k + 1)
+    have h2 : k ≤ ψ k := hψ_mono.id_le k
+    omega
+  have hyInf_feas : IsHetSingleArmLPFeasible P (typeFraction armType) α yInf := by
+    rw [isHetSingleArmLPFeasible_iff]
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · have hlim : Tendsto (fun k ↦
+          ∑ m : Fin K, ∑ s : S, typeFraction armType m * seq (ψ k) m (s, 1)) atTop
+          (𝓝 (∑ m : Fin K, ∑ s : S, typeFraction armType m * yInf m (s, 1))) :=
+        tendsto_finset_sum_het _ fun m _ ↦ tendsto_finset_sum_het _ fun s _ ↦
+          tendsto_const_nhds.mul (hyInf_pt m (s, 1))
+      exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr fun k ↦ (hseq_feas (ψ k)).1.symm)
+    · intro m s
+      have herr : Tendsto (fun k ↦
+          (∑ s' : S, ∑ a : Fin 2, seq (ψ k) m (s', a) * P m s' a s) -
+            ∑ a : Fin 2, seq (ψ k) m (s, a)) atTop (𝓝 0) := by
+        have hbd : Tendsto (fun k : ℕ ↦ (1 : ℝ) / ((φ (ψ k + 1) : ℕ) : ℝ)) atTop (𝓝 0) :=
+          tendsto_one_div_atTop_nhds_zero_nat.comp
+            (tendsto_atTop_atTop.mpr fun b ↦ ⟨b, fun k hk ↦ by have := hψ_ge k; omega⟩)
+        refine squeeze_zero_norm (fun k ↦ ?_) hbd
+        rw [Real.norm_eq_abs]
+        by_cases hm : (Finset.univ.filter fun i : Fin N ↦ armType i = m).Nonempty
+        · have hTk : 0 < φ (ψ k + 1) := by have := hψ_ge k; omega
+          simpa only [seq, hetEmpiricalOrFallback, hm, ite_true] using
+            abs_hetEmpiricalArmOccupancy_cesaroAvgDist_flow_error_le hμ hTk m hm s
+        · have hzero : (∑ s' : S, ∑ a : Fin 2, seq (ψ k) m (s', a) * P m s' a s) -
+              ∑ a : Fin 2, seq (ψ k) m (s, a) = 0 := by
+            simp only [seq, hetEmpiricalOrFallback, hm, ite_false]
+            rw [hyStar.isHetSingleArmLPFeasible.flow_balance m s, sub_self]
+          rw [hzero, abs_zero]; positivity
+      have hlim : Tendsto (fun k ↦
+          (∑ s' : S, ∑ a : Fin 2, seq (ψ k) m (s', a) * P m s' a s) -
+            ∑ a : Fin 2, seq (ψ k) m (s, a)) atTop
+          (𝓝 ((∑ s' : S, ∑ a : Fin 2, yInf m (s', a) * P m s' a s) -
+            ∑ a : Fin 2, yInf m (s, a))) := Tendsto.sub
+        (tendsto_finset_sum_het _ fun s' _ ↦ tendsto_finset_sum_het _ fun a _ ↦
+          (hyInf_pt m (s', a)).mul_const _)
+        (tendsto_finset_sum_het _ fun a _ ↦ hyInf_pt m (s, a))
+      exact sub_eq_zero.mp (tendsto_nhds_unique hlim herr)
+    · intro m
+      have hlim : Tendsto (fun k ↦ ∑ p : S × Fin 2, seq (ψ k) m p) atTop
+          (𝓝 (∑ p : S × Fin 2, yInf m p)) :=
+        tendsto_finset_sum_het _ fun p _ ↦ hyInf_pt m p
+      exact tendsto_nhds_unique hlim
+        (tendsto_const_nhds.congr fun k ↦ ((hseq_feas (ψ k)).2.1 m).symm)
+    · intro m p
+      exact ge_of_tendsto (hyInf_pt m p) (Eventually.of_forall fun k ↦ (hseq_feas (ψ k)).2.2 m p)
+  have hobj_lim : Tendsto (fun k ↦ hetSingleArmLPObj r (typeFraction armType) (seq (ψ k))) atTop
+      (𝓝 (hetSingleArmLPObj r (typeFraction armType) yInf)) :=
+    tendsto_finset_sum_het _ fun m _ ↦ tendsto_finset_sum_het _ fun p _ ↦
+      tendsto_const_nhds.mul (hyInf_pt m p)
+  have hge : hetSingleArmLPObj r (typeFraction armType) yStar + ε ≤
+      hetSingleArmLPObj r (typeFraction armType) yInf := by
+    refine ge_of_tendsto hobj_lim (Eventually.of_forall fun k ↦ ?_)
+    have hval := hφ_prop (ψ k + 1)
+    rw [hetNArmFiniteHorizonAvgReward_eq_hetNArmAverageReward_cesaroAvgDist,
+      ← hetSingleArmLPObj_hetEmpiricalOrFallback r armType _ yStar] at hval
+    exact hval.le
+  linarith [hyStar.le_obj hyInf_feas]
+
+/-- **Heterogeneous Cesàro limit upper bound ($V_N^\pi \le V_1^{\mathrm{rel}}$):**
+if the finite-horizon Cesàro time-average reward of any valid heterogeneous $N$-armed trajectory
+law `μ` with hard budget $B = \alpha N$ converges to `V`, then
+`V ≤ hetSingleArmLPObj r (typeFraction armType) yStar`. -/
+theorem tendsto_hetNArmFiniteHorizonAvgReward_le_hetSingleArmLPObj_of_isHetSingleArmLPOptimal
+    {N K B : ℕ} (hN : 0 < N) {P : Fin K → S → Fin 2 → S → ℝ} (r : Fin K → S → Fin 2 → ℝ)
+    {armType : Fin N → Fin K} {α : ℝ} (hB : (B : ℝ) = α * (N : ℝ))
+    {μ : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ} (hμ : IsHetNArmTrajectoryDist P armType B μ)
+    {yStar : Fin K → S × Fin 2 → ℝ}
+    (hyStar : IsHetSingleArmLPOptimal P r (typeFraction armType) α yStar) {V : ℝ}
+    (hV : Tendsto (hetNArmFiniteHorizonAvgReward r armType μ) atTop (𝓝 V)) :
+    V ≤ hetSingleArmLPObj r (typeFraction armType) yStar := by
+  by_contra hlt
+  push Not at hlt
+  let ε := (V - hetSingleArmLPObj r (typeFraction armType) yStar) / 2
+  have hε : 0 < ε := by dsimp only [ε]; linarith
+  have hev := eventually_hetNArmFiniteHorizonAvgReward_le_hetSingleArmLPObj_add
+    hN r hB hμ hyStar hε
+  have hle : V ≤ hetSingleArmLPObj r (typeFraction armType) yStar + ε := le_of_tendsto hV hev
+  dsimp only [ε] at hle; linarith
+
+end HetNArmCesaroRelaxation
 
 end Papers.arxiv_2306_00196

@@ -1,5 +1,7 @@
 # How Much Data is Needed for Channel Knowledge Map Construction?
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, spatial channel prediction estimators, nearest-neighbor
 distance distributions, analytical average mean square error (AMSE) formulas, and local parameter
 estimation error analysis from **Xiaoli Xu and Yong Zeng**, *How Much Data is Needed for Channel

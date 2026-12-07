@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurence Boxer, "Limiting Sets in Digital
-   Topology", arXiv:2302.01383 (v1), https://arxiv.org/abs/2302.01383v1. Original paper copyright
+   Topology", arXiv:2302.01383 (v3), https://arxiv.org/abs/2302.01383v3. Original paper copyright
    (c) 2023 Laurence Boxer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 # Simple Closed Curves and Limiting Sets on Digital Cycles
 
 This module formalizes Section 6 (*Simple closed curves*) of Laurence Boxer, *"Limiting Sets in
-Digital Topology"*, `arXiv:2302.01383v1`, under standard Lean axioms.
+Digital Topology"*, `arXiv:2302.01383v3`, under standard Lean axioms.
 
 Working on canonical cycle graphs `SimpleGraph.cycleGraph v` over `Fin v` and the integer line
 `Combinatorics.Grid.cuAdjGraph 1 1`, we formalize the displacement bound $D(v)$, cycle rotations
@@ -58,7 +58,7 @@ sufficient condition across all cycle lengths $v \ge 4$.
 
 ## Source correspondence
 
-- **Threshold $D(v)$, rotations $r_d$, and flip map** (`arXiv:2302.01383v1`, lines 1053–1074):
+- **Threshold $D(v)$, rotations $r_d$, and flip map** (`arXiv:2302.01383v3`, lines 1053–1074):
   `cycleBoundD`, `SimpleGraph.cycleRotate`, `isDigitalIso_cycleRotate`, `cycleFlip`,
   `isDigitalIso_cycleFlip`.
 - **Theorem 6.1** (, lines 1075–1085): `cycleGraph_continuous_trichotomy`,
@@ -80,7 +80,7 @@ sufficient condition across all cycle lengths $v \ge 4$.
 
 ## Formalization Notes
 
-- In `arXiv:2302.01383v1`, Theorem 6.5 (lines 1143–1189) states that if $A = \{x_i, x_j, x_k\}$ is
+- In `arXiv:2302.01383v3`, Theorem 6.5 (lines 1143–1189) states that if $A = \{x_i, x_j, x_k\}$ is
   a $3$-point subset of $C_v$ whose pairwise unique shorter arcs $R_{ij}, R_{ik}, R_{jk}$ cover
   $C_v$ and $0 \le m \le \min\{D(v), \mathrm{length}(R_{ij})/2, \mathrm{length}(R_{ik})/2,
   \mathrm{length}(R_{jk})/2\}$, then $(C_v, \kappa)$ is $(A, m, m)$-limited. On line 1163 the proof

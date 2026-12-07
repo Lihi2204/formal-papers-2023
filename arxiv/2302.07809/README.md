@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2302.07809v2`
+# Formalization of `arXiv:2302.07809v1`
 
-Lean 4 formalization of Constantin Bacuta, Daniel Hayes, and Tyler O'Grady, *Notes on Finite Element Discretization for a Model Convection-Diffusion Problem* (`arXiv:2302.07809v2`, `NotesArxivFE4CD-V2.tex`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Constantin Bacuta, Daniel Hayes, and Tyler O'Grady, *Notes on Finite Element Discretization for a Model Convection-Diffusion Problem* (`arXiv:2302.07809v1`, `NotesArxivFE4CD-V2.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Notes on Finite Element Discretization for a Model Convection-Diffusion Problem*
 - **Author(s)**: Constantin Bacuta, Daniel Hayes, Tyler O'Grady
 - **Copyright**: Copyright © 2023 Constantin Bacuta, Daniel Hayes, Tyler O'Grady (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.07809 (`arXiv:2302.07809`, formalized version: `arXiv:2302.07809v2`); arXiv math.NA
+- **Source**: https://arxiv.org/abs/2302.07809 (`arXiv:2302.07809`, formalized version: `arXiv:2302.07809v1`); arXiv math.NA
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical coverage**: All compiled definitions, formulations, propositions, theorems, corollaries, matrix reductions, discrete inf–sup estimates, Green's function stability bounds, and $L^2$ interpolation bounds from Sections 1–4, Section 6 (data splitting `f = (f - \overline{f}) + \overline{f}`), and Appendix Sections 7.1–7.2 of `NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v2`) are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` Sobolev and finite-element carriers.
+- **Mathematical coverage**: All compiled definitions, formulations, propositions, theorems, corollaries, matrix reductions, discrete inf–sup estimates, Green's function stability bounds, and $L^2$ interpolation bounds from Sections 1–4, Section 6 (data splitting `f = (f - \overline{f}) + \overline{f}`), and Appendix Sections 7.1–7.2 of `NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v1`) are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` Sobolev and finite-element carriers.
 - **Statement discrepancies & repairs**: Four source statement discrepancies found in `NotesArxivFE4CD-V2.tex` (Section 4.3 Eq. (4.22) and line-922 intermediate calculation, Section 4.4 Eq. (4.26) missing `\varepsilon \lesssim h` hypothesis, and the final index of `F_{SD}`) have compiling counterexample theorems, sharp repairs, and non-vacuity witnesses documented in [Formalization Notes](#formalization-notes).
 - **Excluded empirical / commented sections**: Section 5 (`Numerical experiments`: Figures 1–10, `fig:LinearDino`, `fig:LinearvsSPLS`, and numerical tables `table:Test1`, `table:Test1.5`, `table:Test1.5P2`, `table:Test2`, `table:Test3`) consists of empirical simulation outputs and qualitative commentary, while the commented-out `lemma:op` block in Section 2 is uncompiled; the mathematical mechanisms discussed in Section 5–6 (odd/even reduced-system decoupling, bubble stabilization, data splitting, and zero-mean $L^2$ interpolation) are formalized.
 
@@ -40,7 +42,7 @@ Lean 4 formalization of Constantin Bacuta, Daniel Hayes, and Tyler O'Grady, *Not
 
 ## Formalization Notes
 
-**Source**: Constantin Bacuta, Daniel Hayes, Tyler O'Grady, *Notes on Finite Element Discretization for a Model Convection-Diffusion Problem*, `arXiv:2302.07809v2` (`NotesArxivFE4CD-V2.tex`).
+**Source**: Constantin Bacuta, Daniel Hayes, Tyler O'Grady, *Notes on Finite Element Discretization for a Model Convection-Diffusion Problem*, `arXiv:2302.07809v1` (`NotesArxivFE4CD-V2.tex`).
 
 All counterexamples, repairs, and non-vacuity witnesses below are formalized in Lean 4 inside `namespace Papers.arxiv_2302_07809` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 

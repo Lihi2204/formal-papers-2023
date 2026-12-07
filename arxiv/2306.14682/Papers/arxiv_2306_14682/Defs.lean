@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gennian Ge, Zixiang Xu, Yixuan Zhang, "A
-   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v1),
+   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v2),
    https://arxiv.org/abs/2306.14682. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Data.Finset.Basic
 
 This module defines the graph-code extremal quantities $D_{\mathcal{H}}(n)$ and
 $d_{\mathcal{H}}(n)$ together with the odd-color-class edge-coloring invariant $f(n, H)$
-introduced in Section 1 of Ge, Xu, and Zhang (`arXiv:2306.14682v1`), proves Alon's parity
+introduced in Section 1 of Ge, Xu, and Zhang (`arXiv:2306.14682v2`), proves Alon's parity
 reduction lower-bounding $d_H(n)$ by $2^{-f(n, H)}$ for any nonempty-edge graph $H$, and states
 the two open conjectures from Section 1 (Gowers's clique-difference conjecture and the
 subpolynomial upper bound conjecture for $f(n, K_p)$ when $p \equiv 0, 1 \pmod 4$).
@@ -52,7 +52,7 @@ subpolynomial upper bound conjecture for $f(n, K_p)$ when $p \equiv 0, 1 \pmod 4
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.14682v1`, Section 1):
+- `main.tex` (`arXiv:2306.14682v2`, Section 1):
   $\mathcal{H}$-codes, $D_{\mathcal{H}}(n)$, $d_{\mathcal{H}}(n)$, Conjecture 1,
   `ques:main` ($f(n, H)$), Alon's graph-code parity connection, and Conjecture 2 (`conj:cliques`).
 -/

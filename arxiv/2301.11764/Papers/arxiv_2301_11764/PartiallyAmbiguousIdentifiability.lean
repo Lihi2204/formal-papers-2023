@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diego Cifuentes, Jan Draisma, Oskar
    Henriksson, Annachiara Korchmaros, Kaie Kubjas, "3D genome reconstruction from partially
-   phased Hi-C data", arXiv:2301.11764 (v1), https://arxiv.org/abs/2301.11764v1, DOI:
+   phased Hi-C data", arXiv:2301.11764 (v2), https://arxiv.org/abs/2301.11764v2, DOI:
    https://doi.org/10.1007/s11538-024-01263-7. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ unambiguous anchor beads under both noiseless and noisy power-law partial contac
 negative rational exponents $\alpha < 0$, unconditional generic finiteness and the unique
 identifiability conjecture for seven anchors at $\alpha = -2$, and general right-hand-side real and
 complex cleared-denominator fiber finiteness for Cifuentes, Draisma, Henriksson, Korchmaros, and
-Kubjas, *3D genome reconstruction from partially phased Hi-C data* (`arXiv:2301.11764v1`), proved
+Kubjas, *3D genome reconstruction from partially phased Hi-C data* (`arXiv:2301.11764v2`), proved
 under standard Lean axioms.
 
 ## Main declarations

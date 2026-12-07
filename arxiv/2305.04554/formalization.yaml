@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2305.04554"
     source_category: "arxiv"
     arxiv: "2305.04554"
+    arxiv_version: "v1"
     venue: "MATCH Commun. Math. Comput. Chem. 86 (2021) 703-713"
 
 related_formalizations:

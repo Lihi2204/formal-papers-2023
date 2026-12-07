@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shamil Asgarli, Michael Hartglass, Daniel
    Ostrov, Byron Walden, "A Fair Shake: How close can the sum of $n$-sided dice be to a uniform
-   distribution?", arXiv:2304.08501 (v1), https://arxiv.org/abs/2304.08501v1. Original paper
+   distribution?", arXiv:2304.08501 (v2), https://arxiv.org/abs/2304.08501v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 # Notation, Sum Distributions, Generating Polynomials, and PMF Bridges for $n$-Sided Dice
 
 This module formalizes the foundational notation and identities from Sections 1 and 2 of
-Asgarli, Hartglass, Ostrov, and Walden (`arXiv:2304.08501v1`):
+Asgarli, Hartglass, Ostrov, and Walden (`arXiv:2304.08501v2`):
 
 - Side-weight vectors $p : \mathrm{Fin}\,n \to \mathbb{R}$ (with index $i$ representing die face
   $i + 1 \in \{1, \dots, n\}$), symmetry `IsSymmetricDie`, two-dice sum weights

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiquan Ren, "Differential Calculus on
    Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology",
-   arXiv:2310.13449 (v1, arXiv:2310.13449v1), https://arxiv.org/abs/2310.13449. Original paper
+   arXiv:2310.13449 (v1, arXiv:2310.13449v2), https://arxiv.org/abs/2310.13449. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ Formalization of Example 4.6(1)–(5) (`\label{ex-8.111}`, lines 1664–1758), t
 isomorphism bridge to `TauCeti.orderedSimplicialChainComplex`, and Section 6.2 (`\subsection{
 Localizations of persistent homology}`, lines 2258–2305) of Shiquan Ren, *Differential Calculus on
 Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology*
-(`arXiv:2310.13449v1`, `main.tex`). All results are proved under
+(`arXiv:2310.13449v2`, `main.tex`). All results are proved under
 standard Lean axioms.
 
 ## Main declarations

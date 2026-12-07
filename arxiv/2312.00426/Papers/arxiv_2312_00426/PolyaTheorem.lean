@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federico Zullo, "Integral representations
-   and zeros of the Lommel function and the hypergeometric $_1F_2$ function", arXiv:2312.00426v1,
-   https://arxiv.org/abs/2312.00426v1. Original paper copyright (c) 2023 the author(s), licensed
+   and zeros of the Lommel function and the hypergeometric $_1F_2$ function", arXiv:2312.00426v3,
+   https://arxiv.org/abs/2312.00426v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import TauCeti.Analysis.Analytic.Order
 import TauCeti.Analysis.Complex.Conformal.Hurwitz
 
 /-!
-# Pólya's Theorem, Szegő's Shifted Integral `W_θ`, and Antitone Positivity (`arXiv:2312.00426v1`)
+# Pólya's Theorem, Szegő's Shifted Integral `W_θ`, and Antitone Positivity (`arXiv:2312.00426v3`)
 
 Formalization of Pólya's theorem (`\ref{ThP}`, `\ref{P}`), Szegő's shifted cosine--sine
 integral extension `W_θ` (`Lommel.tex:495-502`, `\ref{genint}`), and positivity of `polyaV`

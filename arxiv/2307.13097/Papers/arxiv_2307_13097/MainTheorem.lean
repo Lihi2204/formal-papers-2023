@@ -28,7 +28,7 @@ $\varphi^L_{p,q}(A)$, the scaling-limit transfer to the generalised Carlen–Lie
 $\Upsilon^K_{p,s}(A) = \mathrm{Re}\,\mathrm{tr}((K + H^* A^p H)^s)$ across all five parameter
 regimes, the $(p, s) \leftrightarrow (-p, -s)$ inversion duality at $K = 0$, and non-commuting
 $2 \times 2$ positive definite witnesses in Section 4 (`lines 470–609`) of Frank Hansen,
-*Geometric properties for a class of deformed trace functions* (`arXiv:2307.13097v1`,
+*Geometric properties for a class of deformed trace functions* (`arXiv:2307.13097v5`,
 `main.tex`), proved under standard Lean axioms over an `RCLike`
 scalar field `𝕜`.
 

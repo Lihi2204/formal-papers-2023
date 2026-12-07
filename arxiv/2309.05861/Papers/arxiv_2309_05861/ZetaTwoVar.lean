@@ -36,7 +36,7 @@ This module formalizes the definition, convergence, holomorphy, congruence serie
 divisor reduction, and even-degree binary form correspondence for the two-variable zeta series
 $Z_{A, B}(s_1, s_2)$ from Eun Hye Lee and Ramin Takloo-Bighash, *"A two variable zeta function
 associated to the space of binary forms of degree $d$"* (`main.tex`,
-`arXiv:2309.05861v1`), in Lean with standard axioms.
+`arXiv:2309.05861v3`), in Lean with standard axioms.
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ associated to the space of binary forms of degree $d$"* (`main.tex`,
 ## Source correspondence
 
 Corresponds to Section 1 and Section 2 (lines 104–140) of
-`main.tex` (`arXiv:2309.05861v1`):
+`main.tex` (`arXiv:2309.05861v3`):
 * Series `\eqref{zetaAB}`: `zetaTwoVar`, `zetaTwoVar_def`.
 * Congruence series representation (lines 110–116): `zetaTwoVar_eq_tsum_countQuadCongruence`,
   `zetaTwoVar_eq_tsum_tsum_countQuadCongruence`.
@@ -77,7 +77,7 @@ Corresponds to Section 1 and Section 2 (lines 104–140) of
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2309.05861v1`, Section 2):
+In `main.tex` (`arXiv:2309.05861v3`, Section 2):
 * Line 123 writes `d \mid B` in the outer summation index where `\delta \mid B` is intended.
 * Line 134 writes
   $$\sum_{\delta \mid B} \frac{1}{\delta^{s_1 + s_2 - 1}}

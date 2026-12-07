@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifei Duan, Yongqiang Cai, "A Minimal
-   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v1),
+   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v2),
    https://arxiv.org/abs/2312.12903. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Geometry.Manifold.SmoothIsotopy.Trans
 
 Formalization of the ambient Whitney graph diffeomorphism approximation pillar from Section 4.5 of
 Yifei Duan and Yongqiang Cai, *A Minimal Control Family of Dynamical Systems for Universal
-Approximation* (`arXiv:2312.12903v1`, `root.tex:947-950`, citing
+Approximation* (`arXiv:2312.12903v2`, `root.tex:947-950`, citing
 `\cite[P.26]{Hirsch1976Differential}`): for $d \ge \max(2 n_x + 1, n_y)$, any continuous map
 $f \in C(\mathcal{K}, \mathbb{R}^{n_y})$ on a compact set $\mathcal{K} \subset \mathbb{R}^{n_x}$
 can be uniformly approximated on $\mathcal{K}$ by $\beta \circ \Phi \circ \alpha$ for linear
@@ -46,7 +46,7 @@ and an orientation-preserving diffeomorphism $\Phi \in \mathrm{Diff}_0(\mathbb{R
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2312.12903v1`, Section 4.5, `root.tex:947-950`):
+* `root.tex` (`arXiv:2312.12903v2`, Section 4.5, `root.tex:947-950`):
   `exists_linear_diffZero_approx_continuousOn`.
 
 ## Formalization Notes

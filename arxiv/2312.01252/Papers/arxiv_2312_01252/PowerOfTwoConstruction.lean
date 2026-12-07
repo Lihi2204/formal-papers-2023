@@ -30,7 +30,7 @@ standard Lean axioms:
   `steinerPointAllZeros_closed_form`, plus `steinerPointAllZeros_unrolled_off_by_one_disproof`;
 * **Conjecture 5.11 (`arxiv.tex:714-716`)**: `PowerOfTwoSimplexOptimalityConjecture` and
   `IteratedDoublingGeneralOptimalityConjecture`;
-* **Proposition 5.12 (`\label{limit}`, `arxiv.tex:721-747`)**: exact Steiner-ratio recurrence
+* **Proposition 5.12 (`arxiv.tex:721-747`)**: exact Steiner-ratio recurrence
   `prop_5_16_steinerRatio_recurrence`, conditional limit evaluation
   `prop_5_16_limiting_steinerRatio`, unconditional convergence `prop_5_16_tendsto_steinerRatio`,
   and strict monotonicity on `baseFourSimplexTree` (`prop_5_16_strictAnti_baseFourSimplexTree`).
@@ -114,7 +114,7 @@ theorem isDoublable_iterateDoubleSimplexTree {d : ℕ} (k : ℕ)
     IsDoublableSimplexTree (iterateDoubleSimplexTree k T hT) :=
   (castSimplexTree_isDoublable_iff (doubleDim_eq d k) _).mpr (iterateDoubleAux T hT k).2
 
-/-- **Corollary 5.10 (`\label{cor: twice rep}`, `arxiv.tex:631-633`)**:
+/-- **Corollary 5.10 (`arxiv.tex:631-633`)**:
 for any `d ≥ 3`, `k ≥ 0`, and any optimal Steiner tree `T` of the regular `d`-simplex, repeating
 the doubling procedure `k` times yields a full, candidate-optimal Steiner tree of the regular
 `(2^k * d)`-simplex. -/
@@ -824,29 +824,283 @@ theorem steinerPointAllZeros_unrolled_off_by_one_disproof :
   rw [h_eq, hsum_s32] at hsum_v
   linarith
 
+private lemma doubleDim_four_eq (n : ℕ) : doubleDim 4 n = 2 ^ (n + 2) := by
+  rw [doubleDim_eq, show 2 ^ (n + 2) = 2 ^ n * 4 by rw [pow_add]; norm_num]
+
+private def euclidCast {m₁ m₂ : ℕ} (h : m₁ = m₂)
+    (x : EuclideanSpace ℝ (Fin m₁)) : EuclideanSpace ℝ (Fin m₂) :=
+  h ▸ x
+
+private lemma euclidCast_apply {m₁ m₂ : ℕ} (h : m₁ = m₂)
+    (x : EuclideanSpace ℝ (Fin m₁)) (i : Fin m₂) :
+    euclidCast h x i = x ⟨i.val, h ▸ i.isLt⟩ := by
+  subst h; rfl
+
+private lemma mem_steinerPoints_castSimplexTree {m₁ m₂ : ℕ} (h : m₁ = m₂)
+    (T : SteinerTree (regularSimplexTerminals m₁)) (x : EuclideanSpace ℝ (Fin m₂)) :
+    x ∈ (castSimplexTree h T).steinerPoints ↔ euclidCast h.symm x ∈ T.steinerPoints := by
+  subst h; rfl
+
+private lemma castSimplexTree_castSimplexTree {m₁ m₂ m₃ : ℕ}
+    (h₁ : m₁ = m₂) (h₂ : m₂ = m₃) (T : SteinerTree (regularSimplexTerminals m₁)) :
+    castSimplexTree h₂ (castSimplexTree h₁ T) = castSimplexTree (h₁.trans h₂) T := by
+  subst h₁; subst h₂; rfl
+
+private lemma steinerPointAllZeros_split_eq (n j : ℕ) (hj1 : 1 ≤ j) (hjn : j ≤ n + 1)
+    (h1 : doubleDim 4 n = 2 ^ (n + 2)) (h2 : 2 * doubleDim 4 n = 2 ^ (n + 3)) :
+    euclidCast h2.symm (steinerPointAllZeros (n + 3) j) =
+      splitPoint (euclidCast h1.symm (steinerPointAllZeros (n + 2) j)) := by
+  ext m
+  rw [euclidCast_apply, splitPoint_apply, euclidCast_apply]
+  rcases j with _ | _ | j₀
+  · omega
+  · change (steinerPointAllZeros (n + 3) 1).ofLp ⟨m.val, _⟩ =
+      (steinerPointAllZeros (n + 2) 1).ofLp ⟨m.val / 2, _⟩ / 2
+    rw [steinerPointAllZeros]
+    rfl
+  · have hne : j₀ + 2 ≠ n + 2 := by omega
+    change steinerPointAllZeros (n + 3) (j₀ + 2) ⟨m.val, _⟩ = _
+    rw [steinerPointAllZeros]
+    simp only [hne, ↓reduceIte]
+    rfl
+
+private lemma iterateDoubleAux_steinerPointAllZeros (n : ℕ) :
+    let hBase := isDoublable_and_cost_baseFourSimplexTree.1
+    let T_n := (iterateDoubleAux baseFourSimplexTree hBase n).1
+    let hT_n := (iterateDoubleAux baseFourSimplexTree hBase n).2
+    (∀ j, 1 ≤ j → j ≤ n + 1 →
+      euclidCast (doubleDim_four_eq n).symm (steinerPointAllZeros (n + 2) j) ∈ T_n.steinerPoints) ∧
+    (hT_n.steinerNeighbor ⟨0, by rw [doubleDim_four_eq]; positivity⟩ :
+        EuclideanSpace ℝ (Fin (doubleDim 4 n))) =
+      euclidCast (doubleDim_four_eq n).symm (steinerPointAllZeros (n + 2) (n + 1)) ∧
+    dist (simplexVertex (doubleDim 4 n) ⟨0, by rw [doubleDim_four_eq]; positivity⟩)
+      (hT_n.steinerNeighbor ⟨0, by rw [doubleDim_four_eq]; positivity⟩ :
+        EuclideanSpace ℝ (Fin (doubleDim 4 n))) = Real.sqrt (2 / 3) := by
+  induction n with
+  | zero =>
+    dsimp only [iterateDoubleAux, doubleDim]
+    have hsp4 := isDoublable_and_cost_baseFourSimplexTree.2.1
+    have hBase := isDoublable_and_cost_baseFourSimplexTree.1
+    have hs40_mem : steinerPointFour0 ∈ baseFourSimplexTree.steinerPoints := by
+      rw [hsp4]; exact Finset.mem_insert_self _ _
+    have hadj04 : baseFourSimplexTree.graph.Adj
+        ⟨simplexVertex 4 0,
+          baseFourSimplexTree.subset_vertices (simplexVertex_mem_regularSimplexTerminals 4 0)⟩
+        ⟨steinerPointFour0, (baseFourSimplexTree.mem_steinerPoints.mp hs40_mem).1⟩ := by
+      let e6 : Fin 6 ≃ ↥baseFourSimplexTree.vertices := Equiv.ofBijective
+        (fun k ↦ ⟨fourVertexMap k, Finset.mem_image_of_mem _ (Finset.mem_univ k)⟩)
+        ⟨fun a b h ↦ fourVertexMap_injective (congrArg Subtype.val h), fun v ↦ by
+          obtain ⟨k, _, hk⟩ := Finset.mem_image.mp v.2
+          exact ⟨k, Subtype.ext hk⟩⟩
+      change fourIndexGraph.Adj
+        (e6.symm ⟨simplexVertex 4 0, _⟩) (e6.symm ⟨steinerPointFour0, _⟩)
+      have he0 : e6.symm ⟨simplexVertex 4 0,
+          baseFourSimplexTree.subset_vertices (simplexVertex_mem_regularSimplexTerminals 4 0)⟩ =
+          (0 : Fin 6) := e6.symm_apply_eq.mpr rfl
+      have he4 : e6.symm ⟨steinerPointFour0,
+          (baseFourSimplexTree.mem_steinerPoints.mp hs40_mem).1⟩ =
+          (4 : Fin 6) := e6.symm_apply_eq.mpr rfl
+      rw [he0, he4, fourIndexGraph_adj_iff]
+      exact Finset.mem_insert_self _ _
+    have hsn0 : (hBase.steinerNeighbor 0 : EuclideanSpace ℝ (Fin 4)) = steinerPointFour0 :=
+      congrArg Subtype.val (hBase.eq_steinerNeighbor_of_adj hadj04).symm
+    have hd0 : dist (simplexVertex 4 0) steinerPointFour0 = Real.sqrt (2 / 3) := by
+      have hs6_pos : 0 < Real.sqrt 6 := Real.sqrt_pos.mpr (by norm_num)
+      have h26 : Real.sqrt (2 / 3) = 2 / Real.sqrt 6 := by
+        rw [eq_div_iff hs6_pos.ne', ← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2 / 3),
+          show (2 / 3 * 6 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+      rw [EuclideanSpace.dist_eq, h26, ← Real.sqrt_sq (div_pos (by norm_num) hs6_pos).le]
+      congr 1
+      rw [Fin.sum_univ_four]
+      simp [simplexVertex_apply, Real.dist_eq, sq_abs]
+      field_simp [hs6_pos.ne']
+      ring_nf
+      rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 6)]
+      norm_num
+    have hs40_eq : euclidCast (doubleDim_four_eq 0).symm (steinerPointAllZeros 2 1) =
+        steinerPointFour0 := by
+      ext i
+      rw [euclidCast_apply, steinerPointAllZeros]
+      rfl
+    have hzero : (⟨0, by decide⟩ : Fin 4) = 0 := Fin.ext rfl
+    refine ⟨fun j hj1 hj2 ↦ ?_, ?_, ?_⟩
+    · have hj : j = 1 := by omega
+      subst hj
+      change euclidCast (doubleDim_four_eq 0).symm (steinerPointAllZeros 2 1) ∈
+        baseFourSimplexTree.steinerPoints
+      rw [hs40_eq]
+      exact hs40_mem
+    · change (hBase.steinerNeighbor ⟨0, by decide⟩ : EuclideanSpace ℝ (Fin 4)) =
+        euclidCast (doubleDim_four_eq 0).symm (steinerPointAllZeros 2 1)
+      rw [hzero, hs40_eq]
+      exact hsn0
+    · change dist (simplexVertex 4 ⟨0, by decide⟩)
+          (hBase.steinerNeighbor ⟨0, by decide⟩ : EuclideanSpace ℝ (Fin 4)) = Real.sqrt (2 / 3)
+      rw [hzero, hsn0]
+      exact hd0
+  | succ n ih =>
+    obtain ⟨ih_mem, ih_sn, ih_dist⟩ := ih
+    dsimp only [iterateDoubleAux, doubleDim]
+    set hBase := isDoublable_and_cost_baseFourSimplexTree.1
+    set T_n := (iterateDoubleAux baseFourSimplexTree hBase n).1
+    set hT_n := (iterateDoubleAux baseFourSimplexTree hBase n).2
+    set T_next := doubleSimplexTree T_n hT_n
+    set hT_next := (isDoublable_and_cost_doubleSimplexTree T_n hT_n).1
+    have hsp_next : T_next.steinerPoints =
+        T_n.steinerPoints.image splitPoint ∪ Finset.univ.image hT_n.doubledFermatPoint :=
+      (isDoublable_and_cost_doubleSimplexTree T_n hT_n).2.1
+    have h0_lt_n : 0 < doubleDim 4 n := by rw [doubleDim_four_eq]; positivity
+    have h0_lt_next : 0 < 2 * doubleDim 4 n := by omega
+    have hsn_next : (hT_next.steinerNeighbor ⟨0, h0_lt_next⟩ :
+        EuclideanSpace ℝ (Fin (2 * doubleDim 4 n))) =
+        hT_n.doubledFermatPoint ⟨0, h0_lt_n⟩ := by
+      have := doubleSimplexTree_steinerNeighbor T_n hT_n ⟨0, h0_lt_next⟩
+      simpa [T_next, hT_next] using this
+    have h2_eq : 2 * doubleDim 4 n = 2 ^ (n + 3) := doubleDim_four_eq (n + 1)
+    have hfermat_eq : euclidCast h2_eq.symm
+        (steinerPointAllZeros (n + 3) (n + 2)) =
+        hT_n.doubledFermatPoint ⟨0, h0_lt_n⟩ := by
+      have hgeom := hT_n.doubledFermatPoint_geometry ⟨0, h0_lt_n⟩
+      set c := splitPoint (simplexVertex (doubleDim 4 n) ⟨0, h0_lt_n⟩)
+      set s' := splitPoint
+        (hT_n.steinerNeighbor ⟨0, h0_lt_n⟩ : EuclideanSpace ℝ (Fin (doubleDim 4 n)))
+      have hdist_cs' : dist c s' = 1 / Real.sqrt 3 := by
+        rw [dist_splitPoint, ih_dist]
+        have hs2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+        have hs3_pos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+        rw [div_eq_div_iff hs2_pos.ne' hs3_pos.ne', one_mul,
+          ← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2 / 3),
+          show (2 / 3 * 3 : ℝ) = 2 by norm_num]
+      have hunit : unitVec c s' = Real.sqrt 3 • (s' - c) := by
+        rw [unitVec_eq_smul_sub, hdist_cs', one_div, inv_inv]
+      have hfermat_comb : hT_n.doubledFermatPoint ⟨0, h0_lt_n⟩ =
+          (1 / Real.sqrt 2) • s' + (1 - 1 / Real.sqrt 2) • c := by
+        rw [hgeom.1, hunit, smul_smul]
+        have hsqrt6 : (1 / Real.sqrt 6) * Real.sqrt 3 = 1 / Real.sqrt 2 := by
+          have hs2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+          have hs6_pos : 0 < Real.sqrt 6 := Real.sqrt_pos.mpr (by norm_num)
+          rw [mul_comm, ← div_eq_mul_one_div, div_eq_div_iff hs6_pos.ne' hs2_pos.ne',
+            ← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 3),
+            show (3 * 2 : ℝ) = 6 by norm_num, one_mul]
+        rw [hsqrt6]
+        ext i
+        simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
+        ring
+      have hs'_eq : s' = euclidCast h2_eq.symm (steinerPointAllZeros (n + 3) (n + 1)) := by
+        rw [steinerPointAllZeros_split_eq n (n + 1) (by omega) le_rfl
+          (doubleDim_four_eq n) h2_eq]
+        dsimp only [s']
+        rw [ih_sn]
+      ext m
+      rw [euclidCast_apply]
+      change steinerPointAllZeros (n + 3) (n + 2) ⟨m.val, _⟩ = _
+      rw [steinerPointAllZeros]
+      simp only [↓reduceIte]
+      change (1 / Real.sqrt 2) * steinerPointAllZeros (n + 3) (n + 1) ⟨m.val, _⟩ +
+          (if m.val < 2 then 1 / 2 - 1 / (2 * Real.sqrt 2) else 0) = _
+      rw [hfermat_comb, PiLp.add_apply, PiLp.smul_apply, PiLp.smul_apply, smul_eq_mul, smul_eq_mul,
+        hs'_eq, euclidCast_apply]
+      have hc_apply : c m = if m.val < 2 then 1 / 2 else 0 := by
+        dsimp only [c]
+        rw [splitPoint_apply, simplexVertex_apply]
+        have hiff : (⟨m.val / 2, by omega⟩ : Fin (doubleDim 4 n)) = ⟨0, h0_lt_n⟩ ↔ m.val < 2 := by
+          rw [Fin.ext_iff]; dsimp; omega
+        simp only [hiff]
+        split_ifs <;> ring
+      rw [hc_apply]
+      split_ifs <;> ring
+    have hd_next : dist (simplexVertex (2 * doubleDim 4 n) ⟨0, h0_lt_next⟩)
+        (hT_next.steinerNeighbor ⟨0, h0_lt_next⟩ :
+          EuclideanSpace ℝ (Fin (2 * doubleDim 4 n))) = Real.sqrt (2 / 3) := by
+      rw [hsn_next]
+      exact (hT_n.doubledFermatPoint_geometry ⟨0, h0_lt_n⟩).2.1
+    refine ⟨fun j hj1 hj2 ↦ ?_, ?_, ?_⟩
+    · by_cases htop : j = n + 2
+      · subst htop
+        change euclidCast h2_eq.symm (steinerPointAllZeros (n + 3) (n + 2)) ∈ T_next.steinerPoints
+        rw [hfermat_eq, hsp_next]
+        exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨⟨0, h0_lt_n⟩, Finset.mem_univ _, rfl⟩)
+      · have hjn : j ≤ n + 1 := by omega
+        change euclidCast h2_eq.symm (steinerPointAllZeros (n + 3) j) ∈ T_next.steinerPoints
+        rw [steinerPointAllZeros_split_eq n j hj1 hjn (doubleDim_four_eq n) h2_eq, hsp_next]
+        exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ (ih_mem j hj1 hjn))
+    · change (hT_next.steinerNeighbor ⟨0, h0_lt_next⟩ :
+          EuclideanSpace ℝ (Fin (2 * doubleDim 4 n))) =
+        euclidCast h2_eq.symm (steinerPointAllZeros (n + 3) (n + 2))
+      exact hsn_next.trans hfermat_eq.symm
+    · change dist (simplexVertex (2 * doubleDim 4 n) ⟨0, h0_lt_next⟩)
+          (hT_next.steinerNeighbor ⟨0, h0_lt_next⟩ :
+            EuclideanSpace ℝ (Fin (2 * doubleDim 4 n))) = Real.sqrt (2 / 3)
+      exact hd_next
+
+private lemma powerOfTwoSimplexTree_eq_cast (n : ℕ) (hk : 2 ≤ n + 2) :
+    powerOfTwoSimplexTree (n + 2) hk =
+      castSimplexTree (doubleDim_four_eq n)
+        (iterateDoubleAux baseFourSimplexTree
+          isDoublable_and_cost_baseFourSimplexTree.1 n).1 := by
+  have aux : ∀ m (hm : m = n) (h₁ : doubleDim 4 m = 2 ^ m * 4)
+      (h₂ : 2 ^ m * 4 = 2 ^ (n + 2)),
+      castSimplexTree h₂ (castSimplexTree h₁
+        (iterateDoubleAux baseFourSimplexTree
+          isDoublable_and_cost_baseFourSimplexTree.1 m).1) =
+        castSimplexTree (doubleDim_four_eq n)
+          (iterateDoubleAux baseFourSimplexTree
+            isDoublable_and_cost_baseFourSimplexTree.1 n).1 := by
+    rintro _ rfl h₁ h₂
+    rw [castSimplexTree_castSimplexTree]
+  exact aux (n + 2 - 2) (Nat.add_sub_cancel n 2) _ _
+
+/-- For every `k ≥ 2` and `1 ≤ j ≤ k - 1`, the explicit coordinate vector
+`steinerPointAllZeros k j` belongs to `(powerOfTwoSimplexTree k hk).steinerPoints` (linking
+Section 5.3's coordinate formulas `arxiv.tex:674-709` directly to the tree-doubling construction
+`powerOfTwoSimplexTree`). -/
+theorem steinerPointAllZeros_mem_steinerPoints {k j : ℕ} (hk : 2 ≤ k)
+    (hj1 : 1 ≤ j) (hjk : j ≤ k - 1) :
+    steinerPointAllZeros k j ∈ (powerOfTwoSimplexTree k hk).steinerPoints := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  rw [powerOfTwoSimplexTree_eq_cast n hk, mem_steinerPoints_castSimplexTree]
+  exact (iterateDoubleAux_steinerPointAllZeros n).1 j hj1 (by omega)
+
 /-! ### 3. Conjecture 5.11 and Proposition 5.12 (Asymptotic Steiner Ratio) -/
 
 /-- **Conjecture 5.11 (Power-of-Two Case; `arxiv.tex:714-715`)**:
 the power-of-two tree-doubling construction `powerOfTwoSimplexTree k hk` (`k ≥ 2`, together with the
 single segment on `regularSimplexTerminals 2` for `k = 1`) yields an optimal Steiner tree for every
 regular `2^k`-simplex. -/
+@[expose]
 def PowerOfTwoSimplexOptimalityConjecture : Prop :=
   ∀ (k : ℕ) (hk : 2 ≤ k), (powerOfTwoSimplexTree k hk).IsOptimal
+
+theorem powerOfTwoSimplexOptimalityConjecture_iff :
+    PowerOfTwoSimplexOptimalityConjecture ↔
+      ∀ (k : ℕ) (hk : 2 ≤ k), (powerOfTwoSimplexTree k hk).IsOptimal := Iff.rfl
 
 /-- **Conjecture 5.11 (General `d ≥ 3` Iterated Doubling Case; `arxiv.tex:715-716`)**:
 for every `d ≥ 3` and `k ≥ 0`, iterating `doubleSimplexTree` `k` times from an optimal Steiner tree
 of `regularSimplexTerminals d` yields an optimal Steiner tree of
 `regularSimplexTerminals (2^k * d)`. -/
+@[expose]
 def IteratedDoublingGeneralOptimalityConjecture : Prop :=
   ∀ (d : ℕ) (hd : 3 ≤ d) (k : ℕ) (T : SteinerTree (regularSimplexTerminals d))
     (hopt : T.IsOptimal),
     (iterateDoubleSimplexTree k T (isDoublableSimplexTree_of_isOptimal hd T hopt)).IsOptimal
 
+theorem iteratedDoublingGeneralOptimalityConjecture_iff :
+    IteratedDoublingGeneralOptimalityConjecture ↔
+      ∀ (d : ℕ) (hd : 3 ≤ d) (k : ℕ) (T : SteinerTree (regularSimplexTerminals d))
+        (hopt : T.IsOptimal),
+        (iterateDoubleSimplexTree k T (isDoublableSimplexTree_of_isOptimal hd T hopt)).IsOptimal :=
+  Iff.rfl
+
 /-- Steiner ratio `T.cost / infSpanningTreeCost P` of an individual Steiner tree `T`
 (`arxiv.tex:723`). -/
+@[expose]
 def treeSteinerRatio {E : Type*} [PseudoMetricSpace E] {P : Finset E}
     (T : SteinerTree P) : ℝ :=
   T.cost / infSpanningTreeCost P
+
+theorem treeSteinerRatio_eq {E : Type*} [PseudoMetricSpace E] {P : Finset E}
+    (T : SteinerTree P) : treeSteinerRatio T = T.cost / infSpanningTreeCost P := rfl
 
 @[simp]
 theorem treeSteinerRatio_castSimplexTree {m₁ m₂ : ℕ} (h : m₁ = m₂)
@@ -854,7 +1108,7 @@ theorem treeSteinerRatio_castSimplexTree {m₁ m₂ : ℕ} (h : m₁ = m₂)
     treeSteinerRatio (castSimplexTree h T) = treeSteinerRatio T := by
   subst h; rfl
 
-/-- **Equation (`*`) of Proposition 5.12 (`\label{eq:recursive}`, `arxiv.tex:730`)**:
+/-- **Equation (`*`) of Proposition 5.12 (`arxiv.tex:730`)**:
 for any doublable Steiner tree `T₀` of the regular `d`-simplex and `ℓ k := treeSteinerRatio T_k`,
 `ℓ (k + 1) = (ℓ k * (d * 2^k - 1) - (d * 2^k) / √6 + d * 2^(k + 1) * √(2 / 3)) /
   ((d * 2^(k + 1) - 1) * √2)`. -/
@@ -868,12 +1122,8 @@ theorem prop_5_16_steinerRatio_recurrence {d : ℕ}
         (((d : ℝ) * (2 : ℝ) ^ (k + 1) - 1) * Real.sqrt 2) := by
   intro ℓ
   have hd3 := hT₀.three_le
-  have h1_k : 1 ≤ 2 ^ k * d := by
-    have : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
-    nlinarith
-  have h1_k1 : 1 ≤ 2 ^ (k + 1) * d := by
-    have : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow (k + 1) 2 (by decide)
-    nlinarith
+  have h1_k : 1 ≤ 2 ^ k * d := Nat.mul_pos (Nat.one_le_pow k 2 (by decide)) (by omega)
+  have h1_k1 : 1 ≤ 2 ^ (k + 1) * d := Nat.mul_pos (Nat.one_le_pow (k + 1) 2 (by decide)) (by omega)
   have hℓ_eq : ∀ m : ℕ, (hm1 : 1 ≤ 2 ^ m * d) →
       ℓ m = (iterateDoubleAux T₀ hT₀ m).1.cost /
         (((d : ℝ) * (2 : ℝ) ^ m - 1) * Real.sqrt 2) := by
@@ -906,7 +1156,7 @@ theorem prop_5_16_steinerRatio_recurrence {d : ℕ}
   rw [hcancel, pow_succ' (2 : ℝ) k]
   ring
 
-/-- **Proposition 5.12 (`\label{limit}`, `arxiv.tex:721-724`)**:
+/-- **Proposition 5.12 (`arxiv.tex:721-724`)**:
 for any doublable (and in particular any optimal, `d ≥ 3`) Steiner tree `T₀` of the regular
 `d`-simplex, let `T_k := iterateDoubleSimplexTree k T₀ hT₀` and `ℓ_k := treeSteinerRatio T_k`. If
 `lim_{k → ∞} ℓ_k = L` exists, then `L = √3 / (√2 * (2√2 - 1))`. -/
@@ -985,10 +1235,8 @@ theorem prop_5_16_limiting_steinerRatio {d : ℕ}
     rw [h23, hs6_eq]
     have hs2_ne : Real.sqrt 2 ≠ 0 := hs2_pos.ne'
     have hs3_ne : Real.sqrt 3 ≠ 0 := hs3_pos.ne'
-    field_simp
-    ring_nf
-    rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
-    ring
+    field_simp; ring_nf
+    rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; ring
   have hL_lin : L * ((2 * Real.sqrt 2 - 1) / 2) = Real.sqrt 3 / (2 * Real.sqrt 2) := by
     linear_combination hfp + hrad
   have h2s2_ne : 2 * Real.sqrt 2 - 1 ≠ 0 := by linarith
@@ -1050,8 +1298,7 @@ theorem prop_5_16_tendsto_steinerRatio {d : ℕ}
         rw [div_mul_eq_mul_div, mul_div_mul_right _ _ h2s2_ne, hs6_eq, h23]
         have hs2_ne : Real.sqrt 2 ≠ 0 := hs2_pos.ne'
         have hs3_ne : Real.sqrt 3 ≠ 0 := hs3_pos.ne'
-        field_simp
-        ring_nf
+        field_simp; ring_nf
         rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
         ring
       rw [pow_succ' (2 : ℝ) k, pow_succ' (1 / Real.sqrt 2) k]
@@ -1099,8 +1346,7 @@ theorem prop_5_16_tendsto_steinerRatio {d : ℕ}
     congr 1
     have hfrac : (1 / 2 : ℝ) ^ k / ((d : ℝ) - (1 / 2 : ℝ) ^ k) =
         1 / ((d : ℝ) * (2 : ℝ) ^ k - 1) := by
-      rw [one_div_pow]
-      field_simp [hp_pos.ne', hD_pos.ne']
+      rw [one_div_pow]; field_simp [hp_pos.ne', hD_pos.ne']
     rw [hfrac, mul_one_div]
   rw [hrew]
   have hr1 : Filter.Tendsto (fun k : ℕ ↦ (1 / Real.sqrt 2) ^ k) Filter.atTop (nhds 0) :=
@@ -1147,44 +1393,30 @@ theorem prop_5_16_strictAnti_baseFourSimplexTree :
     rw [isDoublable_and_cost_baseFourSimplexTree.2.2,
       infSpanningTreeCost_regularSimplexTerminals (by decide : 1 ≤ 4)]
     norm_num
-  have hs2_gt : (7 / 5 : ℝ) < Real.sqrt 2 := by
-    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 7 / 5)]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-  have hs2_lt : Real.sqrt 2 < 10 / 7 := by
-    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 10 / 7)]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-  have hs3_gt : (17 / 10 : ℝ) < Real.sqrt 3 := by
-    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 17 / 10)]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-  have hs3_lt : Real.sqrt 3 < 26 / 15 := by
-    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 26 / 15)]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hs2_gt : (7 / 5 : ℝ) < Real.sqrt 2 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have hs2_lt : Real.sqrt 2 < 10 / 7 := Real.sqrt_lt' (by norm_num) |>.mpr (by norm_num)
+  have hs3_gt : (17 / 10 : ℝ) < Real.sqrt 3 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have hs3_lt : Real.sqrt 3 < 26 / 15 := Real.sqrt_lt' (by norm_num) |>.mpr (by norm_num)
   have hL_den : Real.sqrt 2 * (2 * Real.sqrt 2 - 1) = 4 - Real.sqrt 2 := by
-    have : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-    nlinarith
+    have : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num); nlinarith
   have hL_gt : 13 / 20 < L_lim := by
     dsimp only [L_lim]; rw [hL_den, lt_div_iff₀ (by linarith)]; linarith
   have hL_lt : L_lim < 17 / 25 := by
     dsimp only [L_lim]; rw [hL_den, div_lt_iff₀ (by linarith)]; linarith
   have h3ℓ0_eq : ℓ 0 * 3 = 1 / Real.sqrt 2 + Real.sqrt 3 := by
     rw [hℓ0, hs6_eq]; field_simp [hs2_pos.ne']
-  have hinv_gt : 7 / 10 < 1 / Real.sqrt 2 := by
-    rw [div_lt_div_iff₀ (by norm_num) hs2_pos]; linarith
-  have hinv_lt : 1 / Real.sqrt 2 < 5 / 7 := by
-    rw [div_lt_div_iff₀ hs2_pos (by norm_num)]; linarith
+  have hinv_gt : 7 / 10 < 1 / Real.sqrt 2 := by rw [div_lt_div_iff₀ (by norm_num) hs2_pos]; linarith
+  have hinv_lt : 1 / Real.sqrt 2 < 5 / 7 := by rw [div_lt_div_iff₀ hs2_pos (by norm_num)]; linarith
   let C₀ : ℝ := ℓ 0 * ((4 : ℝ) - 1) - L_lim * (4 : ℝ)
-  have hC₀_gt : -8 / 25 < C₀ := by
-    dsimp only [C₀]; linarith [h3ℓ0_eq, hinv_gt, hs3_gt, hL_lt]
-  have hC₀_neg : C₀ < 0 := by
-    dsimp only [C₀]; linarith [h3ℓ0_eq, hinv_lt, hs3_lt, hL_gt]
+  have hC₀_gt : -8 / 25 < C₀ := by dsimp only [C₀]; linarith [h3ℓ0_eq, hinv_gt, hs3_gt, hL_lt]
+  have hC₀_neg : C₀ < 0 := by dsimp only [C₀]; linarith [h3ℓ0_eq, hinv_lt, hs3_lt, hL_gt]
   have hclosed' : ∀ k : ℕ, ℓ k = L_lim +
       (L_lim + C₀ * (1 / Real.sqrt 2) ^ k) / ((4 : ℝ) * (2 : ℝ) ^ k - 1) := fun k ↦ by
     simpa only [ℓ, L_lim, C₀, Nat.cast_ofNat] using hclosed k
   have hr_pos : 0 < 1 / Real.sqrt 2 := div_pos one_pos hs2_pos
   have hr_lt1 : 1 / Real.sqrt 2 < 1 := by linarith
   have hgt_all : ∀ k : ℕ, L_lim < ℓ k := by
-    intro k
-    rw [hclosed' k]
+    intro k; rw [hclosed' k]
     have hD_pos : (0 : ℝ) < (4 : ℝ) * (2 : ℝ) ^ k - 1 := by
       have : (1 : ℝ) ≤ (2 : ℝ) ^ k := one_le_pow₀ (by norm_num); linarith
     have hrk_le1 : (1 / Real.sqrt 2) ^ k ≤ 1 := pow_le_one₀ hr_pos.le hr_lt1.le

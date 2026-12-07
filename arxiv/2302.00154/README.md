@@ -1,5 +1,7 @@
 # Three Essays on Machin's Type Formulas (`arXiv:2302.00154v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Armengol Gasull, Florian Luca, and Juan L. Varona, *Three essays on
 Machin's type formulas*, *Indagationes Mathematicae* (N.S.) **34** (2023), 1373–1396
 (`arXiv:2302.00154v2`), inside `namespace Papers.arxiv_2302_00154`.

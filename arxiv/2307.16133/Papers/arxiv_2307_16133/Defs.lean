@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qingwen Wang, Ying Jiang, Shiguang Feng,
    Lvzhou Li, "Universal approach to deterministic spatial search via alternating quantum
-   walks", arXiv:2307.16133, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
+   walks", arXiv:2307.16133v4, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 public import PaperLib.Combinatorics.SpectralGraph.HeatKernel
+public import PaperLib.NumberTheory.PseudoCographsPolar.PseudoCograph
 
 import Mathlib.Algebra.GCDMonoid.Finset
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -29,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 Core operators and basic algebraic properties for the formalization of
 Wang, Jiang, Feng, and Li, *Universal approach to deterministic spatial search via alternating
-quantum walks* (`arXiv:2307.16133`, `main.tex`).
+quantum walks* (`arXiv:2307.16133v4`, `main.tex`).
 
 ## Main definitions
 
@@ -52,7 +53,7 @@ quantum walks* (`arXiv:2307.16133`, `main.tex`).
 * `Papers.arxiv_2307_16133.walkOp_rankOneOp`: `exp(-iθ |u⟩⟨u|) = I - (1 - exp(-iθ)) |u⟩⟨u|`
   for every unit vector `u`.
 * `Papers.arxiv_2307_16133.conj_phaseOp_eq_phaseOp`: unitary conjugation identity
-  `A (I - (1 - exp(-iθ)) |u⟩⟨u|) Aᴴ = I - (1 - exp(-iθ)) |Au⟩⟨Au|` (`main.tex:303`, Eq. (19)).
+  `A (I - (1 - exp(-iθ)) |u⟩⟨u|) Aᴴ = I - (1 - exp(-iθ)) |Au⟩⟨Au|` (`main.tex:303`).
 * `Papers.arxiv_2307_16133.altWalkProd_conjTranspose_eq_altSearchProd`: time-reversal adjoint
   of `altWalkProd` yields `altSearchProd` (`main.tex:374`).
 * `Papers.arxiv_2307_16133.walkOp_lapMatrix_iso`: graph-isomorphism equivariance of the
@@ -486,7 +487,7 @@ theorem norm_toEuclideanLin_of_unitary {V : Type*} [Fintype V] [DecidableEq V]
     exact_mod_cast h
   nlinarith [norm_nonneg (Matrix.toEuclideanLin A u), norm_nonneg u]
 
-/-- **Eq. (19) (`main.tex:303`)**: Conjugating `phaseOp u θ` by a unitary matrix `A` yields
+/-- **Unnumbered Eq. (`main.tex:303`)**: Conjugating `phaseOp u θ` by a unitary matrix `A` yields
 `phaseOp (A u) θ`. -/
 theorem conj_phaseOp_eq_phaseOp {V : Type*} [Fintype V] [DecidableEq V]
     {A : Matrix V V ℂ} (hA : A * Aᴴ = 1) (hA' : Aᴴ * A = 1)
@@ -896,22 +897,23 @@ theorem exists_not_two_mul_setGcd_dvd {S : Finset ℤ} (hne : (S.filter (· ≠ 
   omega
 
 /-- A simple graph `G` is **vertex-transitive** if its automorphism group acts transitively on its
-vertex set (`main.tex:221`). -/
-def IsVertexTransitive {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∀ u v : V, ∃ φ : G ≃g G, φ u = v
+vertex set (`main.tex:221`), reusing `PaperLib`'s `SimpleGraph.IsVertexTransitive`. -/
+abbrev IsVertexTransitive {V : Type*} (G : SimpleGraph V) : Prop :=
+  SimpleGraph.IsVertexTransitive G
 
-/-- Unpacking `IsVertexTransitive`: any two vertices are related by a graph automorphism. -/
+/-- Unpacking `SimpleGraph.IsVertexTransitive`: any two vertices are related by an automorphism. -/
 theorem IsVertexTransitive.exists_iso {V : Type*} {G : SimpleGraph V}
-    (hG : IsVertexTransitive G) (u v : V) : ∃ φ : G ≃g G, φ u = v :=
+    (hG : SimpleGraph.IsVertexTransitive G) (u v : V) : ∃ φ : G ≃g G, φ u = v :=
   hG u v
 
-/-- Equivalence characterization of `IsVertexTransitive`. -/
+/-- Equivalence characterization of `SimpleGraph.IsVertexTransitive`. -/
 theorem isVertexTransitive_iff {V : Type*} (G : SimpleGraph V) :
-    IsVertexTransitive G ↔ ∀ u v : V, ∃ φ : G ≃g G, φ u = v := by rfl
+    SimpleGraph.IsVertexTransitive G ↔ ∀ u v : V, ∃ φ : G ≃g G, φ u = v :=
+  SimpleGraph.isVertexTransitive_iff
 
-/-- Graph isomorphisms preserve `IsVertexTransitive`. -/
+/-- Graph isomorphisms preserve `SimpleGraph.IsVertexTransitive`. -/
 theorem IsVertexTransitive.of_iso {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
-    (e : G ≃g H) (hG : IsVertexTransitive G) : IsVertexTransitive H := by
+    (e : G ≃g H) (hG : SimpleGraph.IsVertexTransitive G) : SimpleGraph.IsVertexTransitive H := by
   intro u v
   obtain ⟨φ, hφ⟩ := hG (e.symm u) (e.symm v)
   exact ⟨(e.symm.trans φ).trans e, by simp [hφ]⟩

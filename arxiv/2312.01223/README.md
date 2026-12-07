@@ -1,5 +1,7 @@
 # Saturation results around the Erdős–Szekeres problem
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gábor Damásdi, Zichao Dong, Manfred Scheucher, and Ji Zeng, *Saturation results around the Erdős–Szekeres problem* (`arXiv:2312.01223v3`, DOI `10.1016/j.ejc.2025.104236`), built inside `namespace Papers.arxiv_2312_01223` on shared canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Source & Attribution

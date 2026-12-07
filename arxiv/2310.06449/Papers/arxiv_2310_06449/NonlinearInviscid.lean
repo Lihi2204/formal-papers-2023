@@ -18,9 +18,9 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 /-!
 # Nonlinear Inviscid Stability on $\mathbb{R}^2 \times [0, T]$ (Theorem 1.2)
 
-Complete proof of Theorem 1.2 (`\label{thmStab}` / `\label{aiaiaia}`, `PaperStabGMP.tex:322-340`),
+Complete proof of Theorem 1.2 (`PaperStabGMP.tex:322-340`),
 lifting corollary to `IsGHSystemSol`, and explicit non-zero smooth Gaussian initial/terminal data
-witnesses under standard Lean axioms (`arXiv:2310.06449v1`, Sections 1.2.2 and 3).
+witnesses under standard Lean axioms (`arXiv:2310.06449v2`, Sections 1.2.2 and 3).
 -/
 
 public section
@@ -392,7 +392,7 @@ private lemma aestronglyMeasurable_phi_of_grad {Φ : Plane → ℂ} {g : Plane �
     rw [plane_norm_sq]; push_cast; ring_nf; rw [I_sq]; ring
   rw [halg, ← mul_assoc, inv_mul_cancel₀ hnsq_ne, one_mul]
 
-/-! ### Generalized and standard Theorem 1.2 (`\label{thmStab}` / `\label{aiaiaia}`) -/
+/-! ### Generalized and standard Theorem 1.2 (`PaperStabGMP.tex:322-340`) -/
 
 /-- Parameterized nonlinear inviscid forward-backward stability on $\mathbb{R}^2 \times [0, T]$
 for arbitrary $\psi^2$ coefficient `cPsiSq` (`PaperStabGMP.tex:322-340`). -/
@@ -648,11 +648,11 @@ theorem nonlinearInviscid_gen_stability {ρm ρbar : ℝ} (hρ₀ : 0 < ρbar) (
         exact (ite_eq_right_iff.mpr fun h ↦ absurd h ht).symm
     exact Prod.ext heq_f.1 heq_f.2
 
-/-- **Theorem 1.2** (`\label{thmStab}` / `\label{aiaiaia}`, `PaperStabGMP.tex:322-340`):
+/-- **Theorem 1.2** (`PaperStabGMP.tex:322-340`):
 Nonlinear inviscid stability for the forward-backward perturbation system `IsPerturbationSol`
 ($\sigma = 0$) when $0 < \bar{\rho} < \rho_m / 2$, with spatial real-analyticity on $(0, T)$ and
-uniform-in-$T$ $L^2(\mathbb{R}^2)$ / $L^\infty(\mathbb{R}^2)$ algebraic decay rates `\eqref{NL2}`
-and `\eqref{NLinf}`. -/
+uniform-in-$T$ $L^2(\mathbb{R}^2)$ / $L^\infty(\mathbb{R}^2)$ algebraic decay rates
+Eqs. (1.28)–(1.29). -/
 theorem nonlinearInviscid_stability {ρm ρbar : ℝ} (hρ₀ : 0 < ρbar) (hρ : ρbar < ρm / 2) :
     ∃ ε₀ > 0, ∃ K > 0, ∃ R_uniq > 0, ∀ {T : ℝ}, 0 < T → ∀ {ψ₀ φT : Plane → ℝ},
       Continuous ψ₀ → Integrable ψ₀ volume →

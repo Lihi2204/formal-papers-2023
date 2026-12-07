@@ -798,7 +798,7 @@ noncomputable def boundedDriftWitness : BoundedDriftModel params4 where
   hu_pos := by norm_num
   ℓ := 24
   hℓ_nonneg := by norm_num
-  T_max := 100000 * 31557600
+  tMax := 100000 * 31557600
   hT_pos := by norm_num
   syncStart := fun i => (i : ℝ) * (10000 * 31557600)
   hsync_zero_nonneg := by norm_num

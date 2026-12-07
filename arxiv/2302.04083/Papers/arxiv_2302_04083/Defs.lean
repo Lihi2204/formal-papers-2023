@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 Finite-sum stochastic optimization problem, sharpness-aware local perturbation, inner local SAM
 iterates, single and multiple gossip averaging steps, and full decentralized federated rollouts for
-`arXiv:2302.04083v1` (*Improving the Model Consistency of Decentralized Federated Learning*).
+`arXiv:2302.04083v2` (*Improving the Model Consistency of Decentralized Federated Learning*).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ iterates, single and multiple gossip averaging steps, and full decentralized fed
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2302.04083v1`):
+From `main.tex` (`arXiv:2302.04083v2`):
 
 * Equation `\label{dec}` (`main.tex:239-245`): `avgFun`, `localObj`, `globalObj`,
   `IsLowerBoundedBy`, `isLowerBoundedBy_of_isMinOn`.

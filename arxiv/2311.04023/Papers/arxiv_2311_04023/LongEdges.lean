@@ -42,7 +42,7 @@ annulus-crossing phase of weight-dependent random connection models* (`arXiv:231
 ## Source correspondence
 
 - `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex`
-  (Section 3, `arXiv:2311.04023v2`):
+  (Section 3, `arXiv:2311.04023v3`):
   - Lemma 1 ($H(\lambda, c)$ does not depend on $c > 0$): `hasLongEdgesAt_congr`,
     `hasLongEdgesAt_iff_hasLongEdges`.
   - Thinning inequality $(\lambda / \lambda')^2 \, \mathbb{P}_{\lambda'}(L(r, 1)) \le
@@ -137,7 +137,7 @@ private lemma exists_nat_mul_longEdgeProbReal_ge {d : ℕ} (M : GeneralizedWDRCM
     _ = (s.card : ℝ) * longEdgeProbReal M lam r c' := by
           rw [Finset.sum_const, nsmul_eq_mul]
 
-/-- **Lemma 1** (`arXiv:2311.04023v2`, Section 3): for every generalized WDRCM `M` and every
+/-- **Lemma 1** (`arXiv:2311.04023v3`, Section 3): for every generalized WDRCM `M` and every
 intensity $\lambda \ge 0$, the property $H(\lambda, c)$ does not depend on $c > 0$. -/
 theorem hasLongEdgesAt_congr {d : ℕ} (M : GeneralizedWDRCM d) (lam : ℝ≥0)
     {c c' : ℝ} (hc : 0 < c) (hc' : 0 < c') :
@@ -254,7 +254,7 @@ private lemma edgeUniformMeasure_preimage_longEdge_eq_infinitePi {d : ℕ} (M : 
     (Measure.infinitePi (fun _ : Sym2 ξ.pts ↦ μ₀)) S_W
   rw [Measure.map_infinitePi_infinitePi_of_inj (Sym2.map.injective hf_inj)]
 
-/-- Classical WDRCM $p$-thinning inequality (Section 3 of `arXiv:2311.04023v2`):
+/-- Classical WDRCM $p$-thinning inequality (Section 3 of `arXiv:2311.04023v3`):
 for $0 < \lambda \le \lambda'$ and any $r, c \in \mathbb{R}$,
 $$\left(\frac{\lambda}{\lambda'}\right)^2 \mathbb{P}_{\lambda'}(L(r, c)) \le
   \mathbb{P}_\lambda(L(r, c)).$$ -/
@@ -533,7 +533,7 @@ theorem longEdgeProbReal_classical_thinning_le {d : ℕ} (C : ClassicalWDRCM d)
   rw [longEdgeProbReal_def, longEdgeProbReal_def, Measure.real, Measure.real]
   linarith
 
-/-- **Lemma 2** (`lem:H_does_not_depend_on_lambda` of `arXiv:2311.04023v2`):
+/-- **Lemma 2** (`lem:H_does_not_depend_on_lambda` of `arXiv:2311.04023v3`):
 for a classical WDRCM `C`, the property $H(\lambda)$ does not depend on $\lambda > 0$. -/
 theorem hasLongEdges_classical_congr {d : ℕ} (C : ClassicalWDRCM d)
     {lam lam' : ℝ≥0} (hlam : 0 < lam) (hlam' : 0 < lam') :

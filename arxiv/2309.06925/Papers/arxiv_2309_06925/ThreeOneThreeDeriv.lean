@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module establishes Goncharov coaction derivations on $\zeta_1^{\mathfrak{m}}(3_m)$ and the
 $r \equiv 3 \pmod 6$ derivation formula for $\sum_{a+b=m,\, 2 \nmid b}
 \zeta^{\mathfrak{m}}(3_a, 1, 3_b)$ in Section 6 of Ce Xu and Jianqiang Zhao, *On some unramified
-families of motivic Euler sums* (`arXiv:2309.06925v1`).
+families of motivic Euler sums* (`arXiv:2309.06925v3`).
 
 ## Main declarations
 
@@ -38,9 +38,8 @@ families of motivic Euler sums* (`arXiv:2309.06925v1`).
 
 ## Source correspondence
 
-Corresponds to Subsubsection 6.2.1 (`\label{sec:D_6n+3-1bar2k1}`, `\label{equ:type(i)Contr313}`)
-of `main.tex` (`arXiv:2309.06925v1`):
-- Equations `(6.3)` (`\label{equ:D_r1bar2k1}`) and `(6.6)` (`\label{equ:type(i)Contr313}`):
+Corresponds to Subsubsection 6.2.1 of `main.tex` (`arXiv:2309.06925v3`):
+- Equations `(6.3)` and `(6.6)`:
   `deriv_mod_three_sumMotivicThreeOneThree`, `deriv_mod_three_one_three`
 
 ## Formalization notes
@@ -48,7 +47,7 @@ of `main.tex` (`arXiv:2309.06925v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 

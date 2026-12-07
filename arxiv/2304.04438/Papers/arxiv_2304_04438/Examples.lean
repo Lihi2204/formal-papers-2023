@@ -39,7 +39,7 @@ Deconinck and Karel Dekimpe, *Nielsen numbers of affine $n$-valued maps on nilma
    ($\neg \mathrm{IsMulCommutative}(\mathrm{Heis}_3(\mathbb{R}))$) with $R(h) = 12$ and $N(h) = 12$.
 -/
 
-@[expose] public section
+public section
 
 open ContinuousMap ENNReal Filter Function Manifold Set TopologicalSpace Topology PaperLib.Topology
 open CoveringOrbitConfigurationSpace
@@ -88,7 +88,7 @@ abbrev Torus2 : Type := NilmanifoldSpace TorusLattice
 noncomputable abbrev torusProj : TorusCover → Torus2 := nilmanifoldProj TorusLattice
 
 /-- Point $(t, s) \in \mathbb{R}^2$ in `TorusCover`. -/
-noncomputable def mkVec2 (t s : ℝ) : TorusCover :=
+@[expose] noncomputable def mkVec2 (t s : ℝ) : TorusCover :=
   Multiplicative.ofAdd (WithLp.toLp 2 ![t, s])
 
 /-- Projected point $p(t, s) \in T^2$. -/
@@ -135,7 +135,7 @@ private lemma half_not_int : ¬ ∃ a : ℤ, (-1 / 2 : ℝ) = (a : ℝ) := by
   omega
 
 /-- Diagonal Lie-group endomorphism $(t, s) \mapsto (a t, b s)$ on `TorusCover`. -/
-noncomputable def diagEnd2 (a b : ℝ) : TorusCover →* TorusCover where
+@[expose] noncomputable def diagEnd2 (a b : ℝ) : TorusCover →* TorusCover where
   toFun x := mkVec2 (a * (Multiplicative.toAdd x).ofLp 0) (b * (Multiplicative.toAdd x).ofLp 1)
   map_one' := by
     change mkVec2 (a * 0) (b * 0) = 1
@@ -206,14 +206,14 @@ end TorusSetup
 section Example1
 
 /-- Translation vectors $g_1 = (0, 0)$, $g_2 = (1/2, 0)$, $g_3 = (0, 1/2)$ of Example 1. -/
-noncomputable def example1Trans : Fin 3 → TorusCover
+@[expose] noncomputable def example1Trans : Fin 3 → TorusCover
   | ⟨0, _⟩ => mkVec2 0 0
   | ⟨1, _⟩ => mkVec2 (1 / 2) 0
   | ⟨2, _⟩ => mkVec2 0 (1 / 2)
 
 /-- Linear parts $\varphi_1 = \varphi_2 = \mathrm{diag}(1/2, -1)$, $\varphi_3 = \mathrm{diag}(-1,
 -1)$ of Example 1 (`main.tex`, lines 1702–1732). -/
-noncomputable def example1End : Fin 3 → (TorusCover →* TorusCover)
+@[expose] noncomputable def example1End : Fin 3 → (TorusCover →* TorusCover)
   | ⟨0, _⟩ => diagEnd2 (1 / 2) (-1)
   | ⟨1, _⟩ => diagEnd2 (1 / 2) (-1)
   | ⟨2, _⟩ => diagEnd2 (-1) (-1)
@@ -222,7 +222,7 @@ theorem continuous_example1End (i : Fin 3) : Continuous (example1End i) := by
   fin_cases i <;> exact continuous_diagEnd2 _ _
 
 /-- Basic lifting $\bar{f}^* : \mathbb{R}^2 \to F_3(\mathbb{R}^2, \mathbb{Z}^2)$ of Example 1. -/
-noncomputable def example1Lift : C(TorusCover, orbitConfigSpace torusProj 3) :=
+@[expose] noncomputable def example1Lift : C(TorusCover, orbitConfigSpace torusProj 3) :=
   ⟨fun x ↦ ⟨fun i ↦ example1Trans i * example1End i x, fun i j hEq ↦ by
       by_contra hne
       let t := (Multiplicative.toAdd x).ofLp 0
@@ -316,7 +316,7 @@ theorem example1Lift_equivariant (γ : TorusLattice) (x : TorusCover) :
 
 /-- **Example 1** (`main.tex`, lines 1678–1680): the $3$-valued affine map $f : T^2 \to D_3(T^2)$
 sending $p(t, s)$ to $\{p(t/2, -s), p((t+1)/2, -s), p(-t, -s + 1/2)\}$. -/
-noncomputable def example1Map : nValuedMap Torus2 3 :=
+@[expose] noncomputable def example1Map : nValuedMap Torus2 3 :=
   descendOrbitLift TorusLattice example1Lift example1Lift_equivariant
 
 /-- **Complete Verification of Example 1** (`main.tex`, lines 1676–1761):
@@ -592,7 +592,7 @@ theorem example2Lift_equivariant (γ : TorusLattice) (x : TorusCover) :
 
 /-- **Example 2** (`main.tex`, lines 1765–1766): the modified $3$-valued affine map
 $g : T^2 \to D_3(T^2)$ sending $p(t, s)$ to $\{p(t/2, -s), p((t+1)/2, -s), p(t, -s + 1/2)\}$. -/
-noncomputable def example2Map : nValuedMap Torus2 3 :=
+@[expose] noncomputable def example2Map : nValuedMap Torus2 3 :=
   descendOrbitLift TorusLattice example2Lift example2Lift_equivariant
 
 /-- **Complete Verification of Example 2** (`main.tex`, lines 1762–1835):
@@ -880,7 +880,7 @@ theorem thm_example2_torus :
 
 end Example2
 
-/-! ### 4. Non-Abelian Heisenberg Nilmanifold Witness (`R2-Vac`) -/
+/-! ### 4. Non-Abelian Heisenberg Nilmanifold Witness -/
 
 section HeisenbergWitness
 
@@ -1065,7 +1065,7 @@ noncomputable def heisenbergAffineMap :
     nValuedMap (NilmanifoldSpace TauCeti.HeisenbergGroup.intSubgroup) 2 :=
   descendOrbitLift TauCeti.HeisenbergGroup.intSubgroup heisLift heisLift_equivariant
 
-/-- **Non-Abelian Heisenberg Nilmanifold Witness** (`R2-Vac`): `heisenbergAffineMap` is an affine
+/-- **Non-Abelian Heisenberg Nilmanifold Witness**: `heisenbergAffineMap` is an affine
 $2$-valued map on the non-abelian $3$-dimensional Heisenberg nilmanifold
 $\mathrm{Heis}_3(\mathbb{Z}) \backslash \mathrm{Heis}_3(\mathbb{R})$ with finite nonzero
 Reidemeister and Nielsen numbers $R(h) = 12$ and $N(h) = 12$. -/

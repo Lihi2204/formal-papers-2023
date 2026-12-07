@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Bonetto and Hildeberto Jardón-Kojakhmetov, "A topological perspective on singular canards
-for critical sets with transverse intersections", arXiv:2304.10822 (v2),
-https://arxiv.org/abs/2304.10822v2. Original paper copyright (c) 2023 the authors, licensed under
+for critical sets with transverse intersections", arXiv:2304.10822 (v1),
+https://arxiv.org/abs/2304.10822v1. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
@@ -76,7 +76,7 @@ varieties `𝒞 = {p ∈ ℝ² | X₀(p) = 0} = V(A) ∩ V(B)`.
 
 ## Source correspondence
 
-- `sections/stratification.tex` (Section 2, `arXiv:2304.10822v2`):
+- `sections/stratification.tex` (Section 2, `arXiv:2304.10822v1`):
   - Planar polynomial vector field `X₀ = (A, B)` and critical variety `𝒞 = V(A) ∩ V(B)`:
     `Papers.arxiv_2304_10822.PlanarPolyVF`, `Papers.arxiv_2304_10822.zeroLocus`,
     `Papers.arxiv_2304_10822.criticalVariety`.
@@ -98,7 +98,7 @@ varieties `𝒞 = {p ∈ ℝ² | X₀(p) = 0} = V(A) ∩ V(B)`.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set Topology
 open scoped ContDiff Manifold
@@ -108,7 +108,7 @@ namespace Papers.arxiv_2304_10822
 /-! ### 1. Planar polynomial evaluation, vector fields, and zero loci -/
 
 /-- Evaluate a real bivariate polynomial `f ∈ ℝ[X₀, X₁]` at a planar point `p = (x, y) ∈ ℝ²`. -/
-def evalPlane (p : ℝ × ℝ) (f : MvPolynomial (Fin 2) ℝ) : ℝ :=
+@[expose] def evalPlane (p : ℝ × ℝ) (f : MvPolynomial (Fin 2) ℝ) : ℝ :=
   MvPolynomial.eval ![p.1, p.2] f
 
 /-- Defining formula for `evalPlane`. -/
@@ -177,7 +177,7 @@ structure PlanarPolyVF where
   B : MvPolynomial (Fin 2) ℝ
 
 /-- Evaluate a planar polynomial vector field `X₀ = (A, B)` at `p ∈ ℝ²`. -/
-def PlanarPolyVF.eval (X₀ : PlanarPolyVF) (p : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] def PlanarPolyVF.eval (X₀ : PlanarPolyVF) (p : ℝ × ℝ) : ℝ × ℝ :=
   (evalPlane p X₀.A, evalPlane p X₀.B)
 
 /-- Defining formula for `PlanarPolyVF.eval`. -/
@@ -196,7 +196,7 @@ theorem PlanarPolyVF.eval_snd (X₀ : PlanarPolyVF) (p : ℝ × ℝ) :
   rfl
 
 /-- The real affine zero locus `V(f) = {p ∈ ℝ² | f(p) = 0}` of a planar polynomial `f`. -/
-def zeroLocus (f : MvPolynomial (Fin 2) ℝ) : Set (ℝ × ℝ) :=
+@[expose] def zeroLocus (f : MvPolynomial (Fin 2) ℝ) : Set (ℝ × ℝ) :=
   {p | evalPlane p f = 0}
 
 /-- Defining formula for `zeroLocus`. -/
@@ -239,7 +239,7 @@ theorem zeroLocus_eq_of_associated {f g : MvPolynomial (Fin 2) ℝ} (h : Associa
   subset_antisymm (zeroLocus_subset_of_dvd h.dvd) (zeroLocus_subset_of_dvd h.symm.dvd)
 
 /-- The critical variety `𝒞 = {p ∈ ℝ² | X₀(p) = 0}` of a planar polynomial vector field `X₀`. -/
-def criticalVariety (X₀ : PlanarPolyVF) : Set (ℝ × ℝ) :=
+@[expose] def criticalVariety (X₀ : PlanarPolyVF) : Set (ℝ × ℝ) :=
   {p | X₀.eval p = 0}
 
 /-- Defining formula for `criticalVariety`. -/
@@ -489,7 +489,7 @@ theorem isSingularPerturbation_only_if {X₀ : PlanarPolyVF} (h : IsSingularPert
 /-! ### 4. Two-dimensional exterior product, polynomial gradient, and tangent lines -/
 
 /-- The planar exterior product (2×2 determinant) `u ∧ v = u₁ v₂ - u₂ v₁` on `ℝ²`. -/
-def wedge2 (u v : ℝ × ℝ) : ℝ :=
+@[expose] def wedge2 (u v : ℝ × ℝ) : ℝ :=
   u.1 * v.2 - u.2 * v.1
 
 /-- Defining formula for `wedge2`. -/
@@ -583,7 +583,7 @@ theorem wedge2_eq_zero_iff_collinear {u v : ℝ × ℝ} (hv : v ≠ 0) :
 
 /-- The formal polynomial gradient `∇f(p) = (∂f/∂x (p), ∂f/∂y (p))` of a bivariate polynomial `f`
 at `p ∈ ℝ²`. -/
-noncomputable def polyGrad (f : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def polyGrad (f : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (evalPlane p (MvPolynomial.pderiv 0 f), evalPlane p (MvPolynomial.pderiv 1 f))
 
 /-- Defining formula for `polyGrad`. -/
@@ -647,7 +647,8 @@ theorem polyGrad_finset_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
 
 /-- The linear functional `v ↦ ∇f(p) · v` representing the Fréchet derivative of `evalPlane · f`
 at `p`. -/
-noncomputable def evalPlaneDeriv (f : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) : (ℝ × ℝ) →L[ℝ] ℝ :=
+@[expose] noncomputable def evalPlaneDeriv (f : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) :
+    (ℝ × ℝ) →L[ℝ] ℝ :=
   (polyGrad f p).1 • ContinuousLinearMap.fst ℝ ℝ ℝ +
     (polyGrad f p).2 • ContinuousLinearMap.snd ℝ ℝ ℝ
 
@@ -701,7 +702,7 @@ theorem hasFDerivAt_evalPlane (f : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) :
       simpa only [evalPlane_mul, evalPlane_X_one] using hf.fun_mul (hasFDerivAt_snd (p := p))
 
 /-- The canonical tangent vector `(-∂f/∂y (p), ∂f/∂x (p))` orthogonal to `∇f(p)`. -/
-noncomputable def polyTangentVec (f : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def polyTangentVec (f : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (-(polyGrad f p).2, (polyGrad f p).1)
 
 /-- Defining formula for `polyTangentVec`. -/
@@ -730,7 +731,7 @@ theorem polyTangentVec_ne_zero_iff (f : MvPolynomial (Fin 2) ℝ) (p : ℝ × �
     exact h (Prod.ext h'.2 h'.1)
 
 /-- The tangent line `T_p V(f) = span_ℝ {(-∂f/∂y (p), ∂f/∂x (p))}` to the curve `V(f)` at `p`. -/
-noncomputable def polyTangentLine (f : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) :
+@[expose] noncomputable def polyTangentLine (f : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) :
     Submodule ℝ (ℝ × ℝ) :=
   Submodule.span ℝ {polyTangentVec f p}
 
@@ -785,7 +786,7 @@ theorem isSmoothPoint_def (f : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) :
   Iff.rfl
 
 /-- The singular locus `Σ V(f) = {p ∈ ℝ² | f(p) = 0 ∧ ∇f(p) = 0}` of a planar polynomial `f`. -/
-def singularLocus (f : MvPolynomial (Fin 2) ℝ) : Set (ℝ × ℝ) :=
+@[expose] def singularLocus (f : MvPolynomial (Fin 2) ℝ) : Set (ℝ × ℝ) :=
   {p | evalPlane p f = 0 ∧ polyGrad f p = 0}
 
 /-- Defining formula for `singularLocus`. -/
@@ -800,7 +801,7 @@ theorem mem_singularLocus {f : MvPolynomial (Fin 2) ℝ} {p : ℝ × ℝ} :
 
 /-- Two algebraic curves `V(f)` and `V(g)` intersect transversely at `p` (intersection number 1
 at `p`) if `f(p) = 0`, `g(p) = 0`, and `∇f(p) ∧ ∇g(p) ≠ 0`. -/
-def IsTransverseAt (f g : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) : Prop :=
+@[expose] def IsTransverseAt (f g : MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) : Prop :=
   evalPlane p f = 0 ∧ evalPlane p g = 0 ∧ wedge2 (polyGrad f p) (polyGrad g p) ≠ 0
 
 /-- Defining characterization of `IsTransverseAt`. -/
@@ -944,7 +945,8 @@ theorem IsTransverseAt.isolated_inter {f g : MvPolynomial (Fin 2) ℝ} {p : ℝ 
 
 /-- A family of `N` planar algebraic curves `V(F i)` intersects pairwise transversely at `p` if
 every pair of distinct curves `V(F i)` and `V(F j)` (`i ≠ j`) intersects transversely at `p`. -/
-def IsPairwiseTransverseAt {N : ℕ} (F : Fin N → MvPolynomial (Fin 2) ℝ) (p : ℝ × ℝ) : Prop :=
+@[expose] def IsPairwiseTransverseAt {N : ℕ} (F : Fin N → MvPolynomial (Fin 2) ℝ)
+    (p : ℝ × ℝ) : Prop :=
   ∀ i j : Fin N, i ≠ j → IsTransverseAt (F i) (F j) p
 
 /-- Defining characterization of `IsPairwiseTransverseAt`. -/

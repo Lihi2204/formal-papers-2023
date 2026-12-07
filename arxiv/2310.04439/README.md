@@ -1,5 +1,7 @@
 # Fibonacci Cycles and Fixed Points (`arXiv:2310.04439v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified in the compiled source `main.tex` (*Fibonacci Cycles and Fixed Points*, Walter A. Kehowski, `arXiv:2310.04439v1`) during formalization in Lean 4, together with the exact repairs formalized and compiling counterexamples in `Papers/arxiv-2310.04439/Errata.lean`.

@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 Formalization of Section 6.3 (`(38)`–`(49)`) of `arXiv:2303.18030v1` on the large-parameter
 staggered regime `b = -a` as `a → +∞`, together with formal counterexample theorems for the
-four verified typographical discrepancies in the source manuscript.
+five verified typographical discrepancies in the source manuscript.
 
 ## Main declarations
 
@@ -40,7 +40,8 @@ four verified typographical discrepancies in the source manuscript.
   `tendsto_vortexCirculationA_div`, `tendsto_vortexCirculationB_div`,
   `tendsto_vortexCirculation_ratio`: vanishing aspect ratio and equal-circulation subharmonic
   pairing limit `(47)`–`(49)`.
-- `Papers.arxiv_2303_18030.erratum_line662_desingularizedVelB_counterexample`,
+- `Papers.arxiv_2303_18030.line628_discComplexVelocity_split_a_counterexample`,
+  `erratum_line662_desingularizedVelB_counterexample`,
   `erratum_line830_asymptote_slope_counterexample`,
   `erratum_line967_staggered_sign_counterexample`,
   `erratum_line1391_appendix_mu1_label_counterexample`: counterexamples for
@@ -49,8 +50,8 @@ four verified typographical discrepancies in the source manuscript.
 ## Source correspondence
 
 - `multiple_vortices_submitted.tex` (`arXiv:2303.18030v1`),
-  Section 6.3 (, , , Eqs. `(38)`–`(49)`) and
-  source discrepancies at lines 662, 830, 967, and 1391.
+  Section 6.3 (Eqs. `(38)`–`(49)`) and source discrepancies at lines 628, 662, 830, 967, and
+  1391.
 -/
 
 public section
@@ -410,12 +411,13 @@ theorem tendsto_lambda4_sub_lambda5_add_two_sq :
   refine h.congr fun a ↦ ?_
   ring
 
-/-- Exact formula `λ₆(a, -a) = -4 a³ log a` (Eq. (38)). -/
-theorem lambda6_symm_eq (a : ℝ) :
+/-- Exact formula `λ₆(a, -a) = -4 a³ log a` for `0 < a` (Eq. (38)). -/
+theorem lambda6_symm_eq (a : ℝ) (ha : 0 < a) :
     lambda6 a (-a) = -4 * a ^ 3 * Real.log a := by
   have hlog : Real.log (a ^ 2) = 2 * Real.log a := by
     rw [Real.log_pow]
     norm_num
+  have _ := ha
   simp only [lambda6_apply, hlog]
   ring
 
@@ -898,7 +900,34 @@ theorem tendsto_vortexCirculation_ratio :
 
 end LargeParameterStaggered
 
-section SourceErrataCounterexamples
+section SourceDiscrepancyCounterexamples
+
+/-- Counterexample to the misprinted `+ B ζ / (1 - ζ b)` term in Eq. (24) at line 628 of
+`multiple_vortices_submitted.tex`: at the admissible parameters `(a, b, A, B) = (-2, 3, 1, 1)`
+and `ζ = 1/2`, `discComplexVelocity` has `- (B * ζ / (1 - b * ζ)) = 1`, whereas the printed
+`+ (B * ζ / (1 - b * ζ))` differs by `-2` (overall velocity differs by `1`). -/
+theorem line628_discComplexVelocity_split_a_counterexample :
+    IsAdmissibleParams (-2) 3 ∧
+      discComplexVelocity (-2) 3 1 1 (1 / 2 : ℂ) ≠
+        -(1 / 2 : ℂ) *
+          ((Real.log (‖(1 / 2 : ℂ)‖ ^ 2) : ℂ) + (1 : ℂ) / (starRingEnd ℂ (1 / 2 : ℂ) - (-2 : ℂ)) +
+            (1 : ℂ) / (starRingEnd ℂ (1 / 2 : ℂ) - (3 : ℂ)) +
+            (1 : ℂ) / (-2 : ℂ) +
+            ((1 : ℂ) / (-2 : ℂ) ^ 2) * (1 / ((1 / 2 : ℂ) - 1 / (-2 : ℂ))) +
+            (1 : ℂ) * (1 / 2 : ℂ) / (1 - (3 : ℂ) * (1 / 2 : ℂ))) := by
+  refine ⟨?_, ?_⟩
+  · rw [isAdmissibleParams_iff]
+    norm_num
+  · simp only [discComplexVelocity_apply]
+    intro h
+    set L : ℂ := (Real.log (‖(1 / 2 : ℂ)‖ ^ 2) : ℂ)
+    have hconj : starRingEnd ℂ (1 / 2 : ℂ) = 1 / 2 := by
+      simp only [map_div₀, map_one, map_ofNat]
+    rw [hconj] at h
+    have hdiff := sub_eq_zero.mpr h
+    norm_num at hdiff
+    ring_nf at hdiff
+    norm_num at hdiff
 
 /-- Counterexample to the misprinted second denominator `1 - b^2` in Eq. (27b) at line 662 of
 `multiple_vortices_submitted.tex`: at the admissible parameters `(a, b, A, B) = (-2, 3, 1, 0)`,
@@ -961,6 +990,6 @@ theorem erratum_line1391_appendix_mu1_label_counterexample :
   · simp only [mu1_apply, mu2_apply]
     norm_num
 
-end SourceErrataCounterexamples
+end SourceDiscrepancyCounterexamples
 
 end Papers.arxiv_2303_18030

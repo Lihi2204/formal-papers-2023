@@ -57,11 +57,25 @@ noncomputable def randomUnitaryChannel {d m : ℕ}
   ((m : ℂ)⁻¹) • ∑ j : Fin m,
     (U j : Matrix (Fin d) (Fin d) ℂ) * ρ * (U j : Matrix (Fin d) (Fin d) ℂ)ᴴ
 
-/-- A map `Λ : B(ℂ^d) → B(ℂ^d)` is `ε`-randomizing with respect to the Schatten `p`-norm if
-`‖Λ(ρ) - 𝟙_d / d‖_p ≤ ε / d^((p - 1)/p)` for every quantum state `ρ` (`main.tex:114-118`,
-Eq. (5)). -/
+/-- A map `Λ : B(ℂ^d) → B(ℂ^d)` is completely positive and trace-preserving (CPT)
+(`main.tex:111-118`): it is `ℂ`-linear, trace-preserving (`tr(Λ(A)) = tr(A)`), and completely
+positive (`(id_k ⊗ Λ)(M)` is positive semidefinite for every `k : ℕ` and positive semidefinite
+block matrix `M`). -/
+structure IsCPT {d : ℕ} (Λ : Matrix (Fin d) (Fin d) ℂ → Matrix (Fin d) (Fin d) ℂ) : Prop where
+  map_add : ∀ A B : Matrix (Fin d) (Fin d) ℂ, Λ (A + B) = Λ A + Λ B
+  map_smul : ∀ (c : ℂ) (A : Matrix (Fin d) (Fin d) ℂ), Λ (c • A) = c • Λ A
+  trace_preserving : ∀ A : Matrix (Fin d) (Fin d) ℂ, (Λ A).trace = A.trace
+  completely_positive : ∀ (k : ℕ) (M : Matrix (Fin k × Fin d) (Fin k × Fin d) ℂ),
+    M.PosSemidef →
+    Matrix.PosSemidef (fun (p q : Fin k × Fin d) =>
+      Λ (fun a b => M (p.1, a) (q.1, b)) p.2 q.2)
+
+/-- A map `Λ : B(ℂ^d) → B(ℂ^d)` is `ε`-randomizing with respect to the Schatten `p`-norm if it is
+a CPT map and `‖Λ(ρ) - 𝟙_d / d‖_p ≤ ε / d^((p - 1)/p)` for every quantum state `ρ`
+(`main.tex:114-118`, Eq. (5)). -/
 def IsEpsRandomizing (p ε : ℝ) {d : ℕ}
     (Λ : Matrix (Fin d) (Fin d) ℂ → Matrix (Fin d) (Fin d) ℂ) : Prop :=
+  IsCPT Λ ∧
   ∀ ρ : Matrix (Fin d) (Fin d) ℂ, IsDensityMatrix ρ →
     schattenNorm p (Λ ρ - maximallyMixedState d) ≤ ε / (d : ℝ) ^ ((p - 1) / p)
 
@@ -134,9 +148,45 @@ theorem randomUnitaryChannel_eq {d m : ℕ}
 theorem isEpsRandomizing_iff (p ε : ℝ) {d : ℕ}
     (Λ : Matrix (Fin d) (Fin d) ℂ → Matrix (Fin d) (Fin d) ℂ) :
     IsEpsRandomizing p ε Λ ↔
+      IsCPT Λ ∧
       ∀ ρ : Matrix (Fin d) (Fin d) ℂ, IsDensityMatrix ρ →
         schattenNorm p (Λ ρ - maximallyMixedState d) ≤ ε / (d : ℝ) ^ ((p - 1) / p) := by
   exact Iff.rfl
+
+theorem IsCPT.posSemidef {d : ℕ}
+    {Λ : Matrix (Fin d) (Fin d) ℂ → Matrix (Fin d) (Fin d) ℂ} (hΛ : IsCPT Λ)
+    {ρ : Matrix (Fin d) (Fin d) ℂ} (hρ : ρ.PosSemidef) :
+    (Λ ρ).PosSemidef := by
+  let M : Matrix (Fin 1 × Fin d) (Fin 1 × Fin d) ℂ := ρ.submatrix Prod.snd Prod.snd
+  have hM : M.PosSemidef := hρ.submatrix Prod.snd
+  have hcp := hΛ.completely_positive 1 M hM
+  let M' : Matrix (Fin 1 × Fin d) (Fin 1 × Fin d) ℂ :=
+    fun p q => Λ (fun a b => M (p.1, a) (q.1, b)) p.2 q.2
+  have hsub : (M'.submatrix (fun a : Fin d => ((0 : Fin 1), a))
+      (fun a : Fin d => ((0 : Fin 1), a))).PosSemidef :=
+    hcp.submatrix (fun a : Fin d => ((0 : Fin 1), a))
+  have heq : M'.submatrix (fun a : Fin d => ((0 : Fin 1), a))
+      (fun a : Fin d => ((0 : Fin 1), a)) = Λ ρ := by
+    ext a b
+    rfl
+  rwa [heq] at hsub
+
+theorem IsCPT.isDensityMatrix {d : ℕ}
+    {Λ : Matrix (Fin d) (Fin d) ℂ → Matrix (Fin d) (Fin d) ℂ} (hΛ : IsCPT Λ)
+    {ρ : Matrix (Fin d) (Fin d) ℂ} (hρ : IsDensityMatrix ρ) :
+    IsDensityMatrix (Λ ρ) :=
+  ⟨hΛ.posSemidef hρ.posSemidef, (hΛ.trace_preserving ρ).trans hρ.trace_eq_one⟩
+
+theorem IsEpsRandomizing.cpt {p ε : ℝ} {d : ℕ}
+    {Λ : Matrix (Fin d) (Fin d) ℂ → Matrix (Fin d) (Fin d) ℂ}
+    (hΛ : IsEpsRandomizing p ε Λ) : IsCPT Λ :=
+  hΛ.1
+
+theorem IsEpsRandomizing.schattenNorm_le {p ε : ℝ} {d : ℕ}
+    {Λ : Matrix (Fin d) (Fin d) ℂ → Matrix (Fin d) (Fin d) ℂ}
+    (hΛ : IsEpsRandomizing p ε Λ) {ρ : Matrix (Fin d) (Fin d) ℂ} (hρ : IsDensityMatrix ρ) :
+    schattenNorm p (Λ ρ - maximallyMixedState d) ≤ ε / (d : ℝ) ^ ((p - 1) / p) :=
+  hΛ.2 ρ hρ
 
 theorem isPureStateEpsNet_iff (d : ℕ) (ε : ℝ) (N : Finset (EuclideanSpace ℂ (Fin d))) :
     IsPureStateEpsNet d ε N ↔
@@ -254,6 +304,79 @@ theorem isDensityMatrix_randomUnitaryChannel {d m : ℕ} (hm : 0 < m)
       fun j => (hterm j).trace_eq_one
     simp [htr, inv_mul_cancel₀ hm0]
 
+/-- Every nonempty random unitary channel (`0 < m`) is a completely positive and
+trace-preserving (CPT) map (`main.tex:111-125`). -/
+theorem isCPT_randomUnitaryChannel {d m : ℕ} (hm : 0 < m)
+    (U : Fin m → Matrix.unitaryGroup (Fin d) ℂ) :
+    IsCPT (randomUnitaryChannel U) where
+  map_add := randomUnitaryChannel_add U
+  map_smul := randomUnitaryChannel_smul U
+  trace_preserving A := by
+    have hm0 : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+    simp only [randomUnitaryChannel, Matrix.trace_smul, Matrix.trace_sum, smul_eq_mul]
+    have htr : ∀ j : Fin m,
+        ((U j : Matrix (Fin d) (Fin d) ℂ) * A *
+          (U j : Matrix (Fin d) (Fin d) ℂ)ᴴ).trace = A.trace := fun j => by
+      rw [Matrix.trace_mul_cycle]
+      have hunit : (U j : Matrix (Fin d) (Fin d) ℂ)ᴴ * (U j : Matrix (Fin d) (Fin d) ℂ) = 1 :=
+        Matrix.mem_unitaryGroup_iff'.mp (U j).property
+      rw [hunit, Matrix.one_mul]
+    simp only [htr, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [← mul_assoc, inv_mul_cancel₀ hm0, one_mul]
+  completely_positive k M hM := by
+    let V : Fin m → Matrix (Fin k × Fin d) (Fin k × Fin d) ℂ := fun j p q =>
+      if p.1 = q.1 then (U j : Matrix (Fin d) (Fin d) ℂ) p.2 q.2 else 0
+    have hterm : ∀ j : Fin m, (V j * M * (V j)ᴴ).PosSemidef :=
+      fun j => hM.mul_mul_conjTranspose_same (V j)
+    have hsum : (∑ j : Fin m, V j * M * (V j)ᴴ).PosSemidef := by
+      classical
+      refine Finset.induction_on (Finset.univ : Finset (Fin m)) ?_ ?_
+      · simpa using Matrix.PosSemidef.zero (n := Fin k × Fin d) (R := ℂ)
+      · intro a s ha ih
+        rw [Finset.sum_insert ha]
+        exact (hterm a).add ih
+    have heq : (fun p q : Fin k × Fin d =>
+        randomUnitaryChannel U (fun a b => M (p.1, a) (q.1, b)) p.2 q.2) =
+        ((m : ℝ)⁻¹ : ℝ) • ∑ j : Fin m, V j * M * (V j)ᴴ := by
+      ext p q
+      rcases p with ⟨i, a⟩
+      rcases q with ⟨i', a'⟩
+      simp only [randomUnitaryChannel, Matrix.smul_apply, Matrix.sum_apply, Complex.real_smul,
+        smul_eq_mul]
+      congr 1
+      · simp
+      · refine Finset.sum_congr rfl fun j _ => ?_
+        have hLHS : ((U j : Matrix (Fin d) (Fin d) ℂ) *
+            (Matrix.of fun a b => M (i, a) (i', b)) *
+            (U j : Matrix (Fin d) (Fin d) ℂ)ᴴ) a a' =
+            ∑ b : Fin d, (∑ y : Fin d, (U j : Matrix (Fin d) (Fin d) ℂ) a y * M (i, y) (i', b)) *
+              star ((U j : Matrix (Fin d) (Fin d) ℂ) a' b) := by
+          simp [Matrix.mul_apply, Matrix.conjTranspose_apply]
+        have hRHS : (V j * M * (V j)ᴴ) (i, a) (i', a') =
+            ∑ b : Fin d, (∑ y : Fin d, (U j : Matrix (Fin d) (Fin d) ℂ) a y * M (i, y) (i', b)) *
+              star ((U j : Matrix (Fin d) (Fin d) ℂ) a' b) := by
+          simp_rw [Matrix.mul_apply]
+          simp only [Fintype.sum_prod_type]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun b _ => ?_
+          have hx : ∀ x : Fin k,
+              (∑ x₀ : Fin k, ∑ y : Fin d,
+                V j (i, a) (x₀, y) * M (x₀, y) (x, b)) =
+              ∑ y : Fin d, (U j : Matrix (Fin d) (Fin d) ℂ) a y * M (i, y) (x, b) := fun x => by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun y _ => ?_
+            simp [V]
+          simp_rw [hx]
+          have hct : ∀ x : Fin k, (V j)ᴴ (x, b) (i', a') =
+              if i' = x then star ((U j : Matrix (Fin d) (Fin d) ℂ) a' b) else 0 := fun x => by
+            rw [Matrix.conjTranspose_apply]
+            by_cases h : i' = x <;> simp [V, h]
+          simp_rw [hct]
+          simp
+        exact hLHS.trans hRHS.symm
+    rw [heq]
+    exact hsum.smul (inv_nonneg.mpr (Nat.cast_nonneg m))
+
 /-! ### Schatten norm API and convexity reduction to pure states -/
 
 theorem schattenNorm_sum_le {ι : Type*} {d : ℕ} {p : ℝ} (hp : 1 ≤ p)
@@ -348,12 +471,12 @@ theorem densityMatrix_eq_convex_pureStates {d : ℕ} {ρ : Matrix (Fin d) (Fin d
 /-- Checking the `ε`-randomizing condition for a random unitary channel on pure states implies it
 for all density matrices (`main.tex:114-125`). -/
 theorem isEpsRandomizing_randomUnitaryChannel_of_pureStates {d m : ℕ} {p ε : ℝ}
-    (hp : 1 ≤ p) (U : Fin m → Matrix.unitaryGroup (Fin d) ℂ)
+    (hp : 1 ≤ p) (hm : 0 < m) (U : Fin m → Matrix.unitaryGroup (Fin d) ℂ)
     (hpure : ∀ ψ : EuclideanSpace ℂ (Fin d), ‖ψ‖ = 1 →
       schattenNorm p (randomUnitaryChannel U (pureState ψ) - maximallyMixedState d) ≤
         ε / (d : ℝ) ^ ((p - 1) / p)) :
     IsEpsRandomizing p ε (randomUnitaryChannel U) := by
-  intro ρ hρ
+  refine ⟨isCPT_randomUnitaryChannel hm U, fun ρ hρ => ?_⟩
   obtain ⟨lam, v, hlam_nonneg, hlam_sum, hv_norm, rfl⟩ := densityMatrix_eq_convex_pureStates hρ
   have hp0 : 0 < p := lt_of_lt_of_le zero_lt_one hp
   have hdecomp :

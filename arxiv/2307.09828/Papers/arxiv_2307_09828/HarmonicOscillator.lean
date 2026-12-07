@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Meljanac, S. Mignemi, "Realizations of
-   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v1),
+   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v2),
    https://arxiv.org/abs/2307.09828. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
 # One-dimensional harmonic oscillator in the Yang-Poisson model
 
 This module formalizes the one-dimensional harmonic oscillator dynamics in the classical
-Yang-Poisson model on canonical phase space (`arXiv:2307.09828v1`, Section 4).
+Yang-Poisson model on canonical phase space (`arXiv:2307.09828v2`, Section 4).
 
 ## Main declarations
 

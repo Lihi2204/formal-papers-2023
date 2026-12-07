@@ -32,7 +32,7 @@ import Papers.arxiv_2306_12378.YoungInequalities
 # Normed Ring Structures and Titchmarsh-Type Zero-Divisor Theorems
 
 Formalizes Section 4.1 of Trinh Tuan, *"Boundedness in $L_p$ spaces for the Hartley-Fourier
-convolutions operator and their applications"*, `arXiv:2306.12378v2`, under standard Lean axioms:
+convolutions operator and their applications"*, `arXiv:2306.12378v3`, under standard Lean axioms:
 * Non-associative normed ring `L1HartleyFourier` (Definition 3 & Theorem 4.1), repaired mixed
   and even-factor associativity laws, and commutative non-unital Banach algebra `L1Hartley`.
 * Holomorphic strip extensions on `stripOne` and Titchmarsh-type zero-divisor theorems

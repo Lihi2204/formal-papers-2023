@@ -58,7 +58,7 @@ Cost Matrix* (`arXiv:2302.02102`, `main.tex`).
     `Papers.arxiv_2302_02102.DeliveryInstance.modifiedZoneTravelTime`,
     `Papers.arxiv_2302_02102.DeliveryInstance.zoneAvgTravelTime_le_modifiedZoneTravelTime`,
     `DeliveryInstance.tourCost_modifiedZoneTravelTime_eq_of_isInnerAdjacent`.
-* **Zone Tour-TSP (`\label{eq:Tour_TSP}`, Eqs. 2a–2g) and optimal zone sequence**:
+* **Zone Tour-TSP (Eqs. 2a–2g) and optimal zone sequence**:
   - `Papers.arxiv_2302_02102.IsZoneTourFeasible`, `Papers.arxiv_2302_02102.IsValidZoneSequence`,
     `Papers.arxiv_2302_02102.anchorZoneCycle`,
     `Papers.arxiv_2302_02102.isDirectedCycle_anchorZoneCycle_iff`,
@@ -81,7 +81,7 @@ Cost Matrix* (`arXiv:2302.02102`, `main.tex`).
     (`lines 148–152`): `Papers.arxiv_2302_02102.DeliveryInstance.locationStopSet`,
     `Papers.arxiv_2302_02102.DeliveryInstance.avgPairTravelTime`,
     `Papers.arxiv_2302_02102.DeliveryInstance.zoneAvgTravelTime`.
-  - Tour-TSP cutset ILP formulation (`\label{eq:Tour_TSP}`, `lines 156–169`):
+  - Tour-TSP cutset ILP formulation (Eqs. 2a–2g, `lines 156–169`):
     `Papers.arxiv_2302_02102.IsZoneTourFeasible` (backed by
     `Optimization.TravelingSalesman.IsTourILPFeasible`).
   - Zone cost matrix modification heuristics 1–3 and grid-searched hyperparameters
@@ -96,10 +96,12 @@ Cost Matrix* (`arXiv:2302.02102`, `main.tex`).
 
 ## Formalization Notes
 
-None.
+Section 3.2 (`line 182`) refers to Euclidean distances from the depot to each zone without
+specifying how stop coordinates are aggregated per zone; `InDepotTopH` measures the Euclidean
+distance from `stopCoord 0` to `zoneCentroid z` (`zoneCentroidDistFromDepot`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_02102
 
@@ -112,6 +114,7 @@ section KClosestSelection
 /-- Tie-invariant rank predicate: `x` lies in `S` and strictly fewer than `k` elements of `S`
 have strictly smaller `score` than `x`. When `score` is injective on `S`, this selects precisely the
 `min k S.card` elements of `S` with smallest `score`. -/
+@[expose]
 def IsAmongKClosestBy {α : Type*} (S : Finset α) (score : α → ℝ) (k : ℕ) (x : α) : Prop :=
   x ∈ S ∧ Nat.card {y : α // y ∈ S ∧ score y < score x} < k
 
@@ -186,6 +189,7 @@ lemma IsAmongKClosestBy.le_of_not {α : Type*} {S : Finset α} {score : α → �
 
 /-- Predicate expressing that `M` is an exact-size `min k S.card` subset of `S` whose elements all
 have `score` at most those in `S` outside `M`. -/
+@[expose]
 def IsKSmallestSubset {α : Type*} (S : Finset α) (score : α → ℝ) (k : ℕ) (M : Finset α) :
     Prop :=
   M ⊆ S ∧ M.card = min k S.card ∧ ∀ a ∈ M, ∀ b ∈ S, b ∉ M → score a ≤ score b
@@ -388,6 +392,7 @@ namespace DeliveryInstance
 
 /-- Stop finset associated with each zone-level vertex `u : Fin (I.numZones + 1)`: `{0}` for the
 depot `INIT` (`u = 0`) and `I.zoneStopSet z` for zone `u = z.succ`. -/
+@[expose]
 def locationStopSet (I : DeliveryInstance) (u : Fin (I.numZones + 1)) :
     Finset (Fin (I.numStops + 1)) :=
   Fin.cases {0} I.zoneStopSet u
@@ -436,6 +441,7 @@ lemma biUnion_locationStopSet_eq_univ (I : DeliveryInstance) :
   | succ s => exact ⟨(I.stopZone s).succ, by simp⟩
 
 /-- Average pairwise travel time from stop set `A` to stop set `B`. -/
+@[expose]
 noncomputable def avgPairTravelTime (I : DeliveryInstance)
     (A B : Finset (Fin (I.numStops + 1))) : ℝ :=
   (∑ a ∈ A, ∑ b ∈ B, I.stopTravelTime a b) / ((A.card : ℝ) * (B.card : ℝ))
@@ -449,8 +455,9 @@ lemma avgPairTravelTime_def (I : DeliveryInstance) (A B : Finset (Fin (I.numStop
 /-- If `I.stopTravelTime` is nonnegative, then `avgPairTravelTime` is nonnegative. -/
 lemma avgPairTravelTime_nonneg (I : DeliveryInstance)
     (ht : ∀ a b, 0 ≤ I.stopTravelTime a b) (A B : Finset (Fin (I.numStops + 1))) :
-    0 ≤ I.avgPairTravelTime A B :=
-  div_nonneg (Finset.sum_nonneg fun a _ ↦ Finset.sum_nonneg fun b _ ↦ ht a b)
+    0 ≤ I.avgPairTravelTime A B := by
+  rw [avgPairTravelTime_def I]
+  exact div_nonneg (Finset.sum_nonneg fun a _ ↦ Finset.sum_nonneg fun b _ ↦ ht a b)
     (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
 
 /-- Lower bound on `avgPairTravelTime` when every pairwise travel time is at least `c`. -/
@@ -488,6 +495,7 @@ lemma avgPairTravelTime_le_of_forall_le (I : DeliveryInstance)
 /-- Zone-level travel time matrix `t : Matrix (Fin (I.numZones + 1)) (Fin (I.numZones + 1)) ℝ`,
 defined as `0` on the diagonal `u = v` and as the average pairwise travel time between
 `I.locationStopSet u` and `I.locationStopSet v` for `u ≠ v`. -/
+@[expose]
 noncomputable def zoneAvgTravelTime (I : DeliveryInstance) :
     Matrix (Fin (I.numZones + 1)) (Fin (I.numZones + 1)) ℝ :=
   Matrix.of fun u v ↦
@@ -508,6 +516,7 @@ lemma zoneAvgTravelTime_apply (I : DeliveryInstance) (u v : Fin (I.numZones + 1)
 /-- Self-travel-time on the diagonal vanishes in `zoneAvgTravelTime`. -/
 lemma zoneAvgTravelTime_self (I : DeliveryInstance) (u : Fin (I.numZones + 1)) :
     I.zoneAvgTravelTime u u = 0 := by
+  rw [zoneAvgTravelTime_apply I]
   simp
 
 /-- Travel time from the depot `0` to zone `z.succ` is the average travel time from `0` to all
@@ -515,14 +524,16 @@ stops in `I.zoneStopSet z`. -/
 lemma zoneAvgTravelTime_zero_succ (I : DeliveryInstance) (z : Fin I.numZones) :
     I.zoneAvgTravelTime 0 z.succ =
       (∑ s ∈ I.zoneStopSet z, I.stopTravelTime 0 s) / (I.zoneStopSet z).card := by
-  simp [zoneAvgTravelTime_apply, avgPairTravelTime_def, (Fin.succ_ne_zero z).symm]
+  rw [zoneAvgTravelTime_apply I]
+  simp [avgPairTravelTime_def I, (Fin.succ_ne_zero z).symm]
 
 /-- Travel time from zone `z.succ` to the depot `0` is the average travel time from all stops in
 `I.zoneStopSet z` to `0`. -/
 lemma zoneAvgTravelTime_succ_zero (I : DeliveryInstance) (z : Fin I.numZones) :
     I.zoneAvgTravelTime z.succ 0 =
       (∑ s ∈ I.zoneStopSet z, I.stopTravelTime s 0) / (I.zoneStopSet z).card := by
-  simp [zoneAvgTravelTime_apply, avgPairTravelTime_def, Fin.succ_ne_zero z]
+  rw [zoneAvgTravelTime_apply I]
+  simp [avgPairTravelTime_def I, Fin.succ_ne_zero z]
 
 /-- Travel time between distinct zones `z₁ ≠ z₂` is the average travel time over all stop pairs
 in `I.zoneStopSet z₁ × I.zoneStopSet z₂`. -/
@@ -532,7 +543,8 @@ lemma zoneAvgTravelTime_succ_succ (I : DeliveryInstance) {z₁ z₂ : Fin I.numZ
       (∑ a ∈ I.zoneStopSet z₁, ∑ b ∈ I.zoneStopSet z₂, I.stopTravelTime a b) /
         (((I.zoneStopSet z₁).card : ℝ) * ((I.zoneStopSet z₂).card : ℝ)) := by
   have hne' : z₁.succ ≠ z₂.succ := fun h ↦ hne (Fin.succ_inj.mp h)
-  simp [zoneAvgTravelTime_apply, avgPairTravelTime_def, hne']
+  rw [zoneAvgTravelTime_apply I]
+  simp [avgPairTravelTime_def I, hne']
 
 /-- Nonnegativity of `I.zoneAvgTravelTime` under nonnegative `I.stopTravelTime`. -/
 lemma zoneAvgTravelTime_nonneg (I : DeliveryInstance)
@@ -580,6 +592,7 @@ structure ZoneHeuristicParams where
 
 /-- Finalized grid-search hyperparameters from Section 3.2 (`line 187`): `h = 9`, `α = 1.04`,
 `β = 3.8`, `γ = 2.5`. -/
+@[expose]
 def paperDefaultZoneParams : ZoneHeuristicParams :=
   ⟨9, 1.04, 3.8, 2.5⟩
 
@@ -587,6 +600,7 @@ namespace DeliveryInstance
 
 /-- Euclidean distance from the initial delivery station (`stopCoord 0`) to the centroid of zone
 `z`. -/
+@[expose]
 noncomputable def zoneCentroidDistFromDepot (I : DeliveryInstance) (z : Fin I.numZones) : ℝ :=
   dist (I.stopCoord 0) (I.zoneCentroid z)
 
@@ -598,6 +612,7 @@ lemma zoneCentroidDistFromDepot_def (I : DeliveryInstance) (z : Fin I.numZones) 
 /-- Heuristic 1 exemption predicate: zone `z` lies within either the `h` closest zones from the
 initial station regarding travel times `t_{0, z}` or the `h` closest zones regarding Euclidean
 distances. -/
+@[expose]
 def InDepotTopH (I : DeliveryInstance) (h : ℕ) (z : Fin I.numZones) : Prop :=
   IsAmongKClosestBy Finset.univ (fun w : Fin I.numZones ↦ I.zoneAvgTravelTime 0 w.succ) h z ∨
     IsAmongKClosestBy Finset.univ I.zoneCentroidDistFromDepot h z
@@ -615,7 +630,7 @@ lemma inDepotTopH_iff (I : DeliveryInstance) (h : ℕ) (z : Fin I.numZones) :
     I.InDepotTopH h z ↔
       IsAmongKClosestBy Finset.univ (fun w : Fin I.numZones ↦ I.zoneAvgTravelTime 0 w.succ) h z ∨
         IsAmongKClosestBy Finset.univ I.zoneCentroidDistFromDepot h z :=
-  Iff.rfl
+  Iff.of_eq (inDepotTopH_def I h z)
 
 /-- If `I.numZones ≤ h`, every zone satisfies `InDepotTopH I h z`. -/
 lemma inDepotTopH_of_numZones_le {I : DeliveryInstance} {h : ℕ} (hle : I.numZones ≤ h)
@@ -626,10 +641,12 @@ lemma inDepotTopH_of_numZones_le {I : DeliveryInstance} {h : ℕ} (hle : I.numZo
 /-- No zone satisfies `InDepotTopH I 0 z`. -/
 lemma not_inDepotTopH_zero (I : DeliveryInstance) (z : Fin I.numZones) :
     ¬ I.InDepotTopH 0 z := by
+  rw [inDepotTopH_iff I]
   simp
 
 /-- Customized zone travel-time matrix applying Heuristics 1–3 (`lines 181–185`) with parameters
 `p : ZoneHeuristicParams` to `I.zoneAvgTravelTime`. -/
+@[expose]
 noncomputable def modifiedZoneTravelTime (I : DeliveryInstance) (p : ZoneHeuristicParams) :
     Matrix (Fin (I.numZones + 1)) (Fin (I.numZones + 1)) ℝ :=
   let _ : DecidablePred (I.InDepotTopH p.h) := Classical.decPred _
@@ -652,12 +669,35 @@ noncomputable def modifiedZoneTravelTime (I : DeliveryInstance) (p : ZoneHeurist
           v)
       u
 
+private lemma modifiedZoneTravelTime_apply_eq (I : DeliveryInstance) (p : ZoneHeuristicParams)
+    (u v : Fin (I.numZones + 1)) :
+    I.modifiedZoneTravelTime p u v =
+      (let _ : DecidablePred (I.InDepotTopH p.h) := Classical.decPred _
+      Fin.cases
+        (Fin.cases 0
+          (fun z ↦
+            if I.InDepotTopH p.h z then I.zoneAvgTravelTime 0 z.succ
+            else I.zoneAvgTravelTime 0 z.succ * p.α)
+          v)
+        (fun z₁ ↦
+          Fin.cases (I.zoneAvgTravelTime z₁.succ 0)
+            (fun z₂ ↦
+              if z₁ = z₂ then 0
+              else if ¬ IsSameMajorZone (I.zoneId z₁) (I.zoneId z₂) then
+                I.zoneAvgTravelTime z₁.succ z₂.succ * p.β
+              else if ¬ HasInnerDiffOne (I.zoneId z₁).inner (I.zoneId z₂).inner then
+                I.zoneAvgTravelTime z₁.succ z₂.succ * p.γ
+              else I.zoneAvgTravelTime z₁.succ z₂.succ)
+            v)
+        u) :=
+  rfl
+
 /-- Diagonal entries of `modifiedZoneTravelTime` vanish. -/
 @[simp]
 lemma modifiedZoneTravelTime_self (I : DeliveryInstance) (p : ZoneHeuristicParams)
     (u : Fin (I.numZones + 1)) :
     I.modifiedZoneTravelTime p u u = 0 := by
-  unfold modifiedZoneTravelTime
+  rw [modifiedZoneTravelTime_apply_eq I]
   induction u using Fin.cases with
   | zero => simp
   | succ z => simp
@@ -666,8 +706,8 @@ lemma modifiedZoneTravelTime_self (I : DeliveryInstance) (p : ZoneHeuristicParam
 lemma modifiedZoneTravelTime_zero_succ_of_inTopH (I : DeliveryInstance) (p : ZoneHeuristicParams)
     {z : Fin I.numZones} (hz : I.InDepotTopH p.h z) :
     I.modifiedZoneTravelTime p 0 z.succ = I.zoneAvgTravelTime 0 z.succ := by
-  unfold modifiedZoneTravelTime
-  simp only [Matrix.of_apply, Fin.cases_zero, Fin.cases_succ, ite_eq_left_iff]
+  rw [modifiedZoneTravelTime_apply_eq I]
+  simp only [Fin.cases_zero, Fin.cases_succ, ite_eq_left_iff]
   intro hnot
   exact False.elim (hnot hz)
 
@@ -675,8 +715,8 @@ lemma modifiedZoneTravelTime_zero_succ_of_inTopH (I : DeliveryInstance) (p : Zon
 lemma modifiedZoneTravelTime_zero_succ_of_not_inTopH (I : DeliveryInstance)
     (p : ZoneHeuristicParams) {z : Fin I.numZones} (hz : ¬ I.InDepotTopH p.h z) :
     I.modifiedZoneTravelTime p 0 z.succ = I.zoneAvgTravelTime 0 z.succ * p.α := by
-  unfold modifiedZoneTravelTime
-  simp only [Matrix.of_apply, Fin.cases_zero, Fin.cases_succ, ite_eq_right_iff]
+  rw [modifiedZoneTravelTime_apply_eq I]
+  simp only [Fin.cases_zero, Fin.cases_succ, ite_eq_right_iff]
   intro h
   exact False.elim (hz h)
 
@@ -685,7 +725,7 @@ lemma modifiedZoneTravelTime_zero_succ_of_not_inTopH (I : DeliveryInstance)
 lemma modifiedZoneTravelTime_succ_zero (I : DeliveryInstance) (p : ZoneHeuristicParams)
     (z : Fin I.numZones) :
     I.modifiedZoneTravelTime p z.succ 0 = I.zoneAvgTravelTime z.succ 0 := by
-  unfold modifiedZoneTravelTime
+  rw [modifiedZoneTravelTime_apply_eq I]
   simp
 
 /-- Inter-zone entry across distinct major zones is penalized by `p.β` (Heuristic 2). -/
@@ -694,8 +734,8 @@ lemma modifiedZoneTravelTime_succ_succ_of_not_sameMajor (I : DeliveryInstance)
     (hmaj : ¬ IsSameMajorZone (I.zoneId z₁) (I.zoneId z₂)) :
     I.modifiedZoneTravelTime p z₁.succ z₂.succ = I.zoneAvgTravelTime z₁.succ z₂.succ * p.β := by
   have hne : z₁ ≠ z₂ := fun heq ↦ hmaj (heq ▸ IsSameMajorZone.refl _)
-  unfold modifiedZoneTravelTime
-  simp only [Matrix.of_apply, Fin.cases_succ, hne, ↓reduceIte, hmaj, not_false_eq_true]
+  rw [modifiedZoneTravelTime_apply_eq I]
+  simp only [Fin.cases_succ, hne, ↓reduceIte, hmaj, not_false_eq_true]
 
 /-- Inter-zone entry within the same major zone with inner difference `≠ 1` (for `z₁ ≠ z₂`) is
 penalized by `p.γ` (Heuristic 3). -/
@@ -704,8 +744,8 @@ lemma modifiedZoneTravelTime_succ_succ_of_sameMajor_not_diffOne (I : DeliveryIns
     (hmaj : IsSameMajorZone (I.zoneId z₁) (I.zoneId z₂))
     (hdiff : ¬ HasInnerDiffOne (I.zoneId z₁).inner (I.zoneId z₂).inner) :
     I.modifiedZoneTravelTime p z₁.succ z₂.succ = I.zoneAvgTravelTime z₁.succ z₂.succ * p.γ := by
-  unfold modifiedZoneTravelTime
-  simp only [Matrix.of_apply, Fin.cases_succ, hne, ↓reduceIte, hmaj, not_true_eq_false, hdiff,
+  rw [modifiedZoneTravelTime_apply_eq I]
+  simp only [Fin.cases_succ, hne, ↓reduceIte, hmaj, not_true_eq_false, hdiff,
     not_false_eq_true]
 
 /-- Inner-adjacent inter-zone entry (`IsInnerAdjacent`) is unmodified (for `z₁ ≠ z₂`, which follows
@@ -855,8 +895,8 @@ end CustomizedCostMatrix
 
 section ZoneTourTSP
 
-/-- Zone-level Tour-TSP ILP feasibility on `Fin (I.numZones + 1)` (`\label{eq:Tour_TSP}`,
-Eqs. 2b–2g). -/
+/-- Zone-level Tour-TSP ILP feasibility on `Fin (I.numZones + 1)` (Eqs. 2b–2g, `lines 162–167`). -/
+@[expose]
 def IsZoneTourFeasible (I : DeliveryInstance)
     (x : Matrix (Fin (I.numZones + 1)) (Fin (I.numZones + 1)) ℝ) : Prop :=
   Optimization.TravelingSalesman.IsTourILPFeasible x
@@ -872,10 +912,11 @@ lemma isZoneTourFeasible_def (I : DeliveryInstance)
 lemma isZoneTourFeasible_iff (I : DeliveryInstance)
     {x : Matrix (Fin (I.numZones + 1)) (Fin (I.numZones + 1)) ℝ} :
     IsZoneTourFeasible I x ↔ Optimization.TravelingSalesman.IsTourILPFeasible x :=
-  Iff.rfl
+  Iff.of_eq (isZoneTourFeasible_def I x)
 
 /-- A zone sequence `zoneSeq : List (Fin I.numZones)` is valid when it visits each of the
 `I.numZones` delivery zones exactly once (`Nodup` and length `I.numZones`). -/
+@[expose]
 def IsValidZoneSequence (I : DeliveryInstance) (zoneSeq : List (Fin I.numZones)) : Prop :=
   zoneSeq.Nodup ∧ zoneSeq.length = I.numZones
 
@@ -888,7 +929,7 @@ lemma isValidZoneSequence_def (I : DeliveryInstance) (zoneSeq : List (Fin I.numZ
 @[simp, grind =]
 lemma isValidZoneSequence_iff (I : DeliveryInstance) {zoneSeq : List (Fin I.numZones)} :
     IsValidZoneSequence I zoneSeq ↔ zoneSeq.Nodup ∧ zoneSeq.length = I.numZones :=
-  Iff.rfl
+  Iff.of_eq (isValidZoneSequence_def I zoneSeq)
 
 /-- A list `zoneSeq : List (Fin I.numZones)` satisfies `IsValidZoneSequence` if and only if it is
 a permutation of `List.finRange I.numZones`. -/
@@ -915,6 +956,7 @@ lemma IsValidZoneSequence.mem {I : DeliveryInstance} {zoneSeq : List (Fin I.numZ
 
 /-- Anchors a list of zone indices `zoneSeq : List (Fin n)` at the initial station `0` to form
 `(0, s₁, ..., sₙ) : List (Fin (n + 1))`. -/
+@[expose]
 def anchorZoneCycle (n : ℕ) (zoneSeq : List (Fin n)) : List (Fin (n + 1)) :=
   0 :: zoneSeq.map Fin.succ
 
@@ -1422,7 +1464,7 @@ theorem heuristic3_gamma_penalty_witness :
       stopTravelTime := Matrix.of fun i j ↦ (Int.natAbs ((i : ℤ) - (j : ℤ)) : ℝ)
       stopCoord := fun _ ↦ 0
       plannedServiceTime := fun _ ↦ 30
-      packageDims := fun _ ↦ (10, 8, 6)
+      packageDims := fun _ ↦ [(10, 8, 6)]
     }
     I.modifiedZoneTravelTime paperDefaultZoneParams (0 : Fin 2).succ (1 : Fin 2).succ =
       I.zoneAvgTravelTime (0 : Fin 2).succ (1 : Fin 2).succ * 2.5 := by

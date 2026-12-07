@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshimasa Matsuno, "Multiphase solutions
    and their reductions for a nonlocal nonlinear Schr\"odinger equation with focusing
-   nonlinearity", arXiv:2302.05108 (v1), https://arxiv.org/abs/2302.05108v1. Original paper
+   nonlinearity", arXiv:2302.05108 (v2), https://arxiv.org/abs/2302.05108v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ determinant identity `(B.3)`, and Lemma 2.2 (`(2.11)`–`(2.12)`).
 
 ## Source correspondence
 
-- `preprintR.tex` (`arXiv:2302.05108v1`):
+- `preprintR.tex` (`arXiv:2302.05108v2`):
   Sections 2.1–2.2 (`(2.6)`–`(2.16)`), Proposition 2.1.
 
 ## Formalization Notes

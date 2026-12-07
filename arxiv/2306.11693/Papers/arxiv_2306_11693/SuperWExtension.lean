@@ -19,7 +19,7 @@ public import Papers.arxiv_2306_11693.SoftCurrentAlgebra
 This module formalizes the $\mathcal{N}=2$ supersymmetric extension of $\widetilde{W}_\infty$ in
 Section 4.1 (`\label{super-w-section}`, `\eqref{structure}`, and Corollary 4.1 `\eqref{{G,G}}`,
 `\eqref{G-OPE}`) of Pavel Drozdov and Taro Kimura, *Structure of deformed $w_{1+\infty}$ symmetry
-and topological generalization in Celestial CFT* (`arXiv:2306.11693v4`) under standard Lean axioms.
+and topological generalization in Celestial CFT* (`arXiv:2306.11693v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,10 +42,10 @@ and topological generalization in Celestial CFT* (`arXiv:2306.11693v4`) under st
 
 ## Source correspondence
 
-* Section 4.1 (`\label{super-w-section}`, `\eqref{structure}`, `arXiv:2306.11693v4`,
+* Section 4.1 (`\label{super-w-section}`, `\eqref{structure}`, `arXiv:2306.11693v2`,
   lines 494--501): `N2Sector`, `n2SectorParity`, `n2BracketCompatible`,
   `n2BracketCompatible_structure`, `halfIntegerSpin_weight_diff`.
-* Section 4.1 Corollary 4.1 (`\eqref{{G,G}}`, `\eqref{G-OPE}`, `arXiv:2306.11693v4`,
+* Section 4.1 Corollary 4.1 (`\eqref{{G,G}}`, `\eqref{G-OPE}`, `arXiv:2306.11693v2`,
   lines 503--540): `fermionicOPESingularTerm`, `fermionicOPESingular`, `fermionicModeCoeff`,
   `fermionicModeCoeff_const_eq`, `twoDCommutatorZero_fermionicOPESingular_add_regular`,
   `twoDCommutatorRadial_fermionicOPESingular_add_regular`,

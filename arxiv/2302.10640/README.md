@@ -1,5 +1,7 @@
 # An Elementary Formal Proof of the Group Law on Weierstrass Elliptic Curves in any Characteristic (`arXiv:2302.10640v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`) formalization of all definitions, constructions, intermediate lemmas, propositions, remarks, and theorems from David Kurniadi Angdinata and Junyan Xu (`arXiv:2302.10640v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

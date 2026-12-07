@@ -416,7 +416,7 @@ noncomputable def ctrlHadamardLayer (m k : ℕ) (hk : k ≤ m) (ctrl : Fin k →
     PlacedGate.mk (k + 1) (multiCtrlGate k ctrl Gate.hadamard)
       (prefixTargetEmb k ⟨k + i.val, by omega⟩ (Nat.le_add_right k i.val))
 
-/-- Single Table 2 module `ℳ(|q⟩_{k+2})` (`\label{table:module}`, `main.tex:249–260`) on an
+/-- Single Table 2 module `ℳ(|q⟩_{k+2})` (`main.tex:249–260`) on an
 `m`-qubit ancilla bank for `k + 1 < m`: applies multi-controlled Hadamards on wires
 `k + 1, …, m - 1` conditioned on `0⋯01` on wires `0, …, k`, followed by `R_Y(θ)` on wire `k + 1`
 anti-controlled on `0⋯0` on wires `0, …, k`. -/
@@ -425,8 +425,8 @@ noncomputable def prepareModule (m k : ℕ) (hk : k + 1 < m) (θ : ℝ) : Circui
   [PlacedGate.mk (k + 2) (multiCtrlGate (k + 1) (fun _ ↦ false) (gateRY θ))
     (prefixTargetEmb (k + 1) ⟨k + 1, hk⟩ le_rfl)]
 
-/-- Prefix of the Table 3 hierarchical `Prepare` circuit (`\label{table:generalwithmodules}`,
-`main.tex:266–277`) through its first `r` modules (`0 ≤ r ≤ m - 1`). -/
+/-- Prefix of the Table 3 hierarchical `Prepare` circuit
+(`main.tex:266–277`) through its first `r` modules (`0 ≤ r ≤ m - 1`). -/
 noncomputable def hierarchicalPreparePrefix (m : ℕ) (hm : 1 ≤ m) (rxInit : Bool)
     (θ₁ : ℝ) (θs : Fin (m - 1) → ℝ) : (r : ℕ) → r ≤ m - 1 → Circuit m
   | 0, _ =>

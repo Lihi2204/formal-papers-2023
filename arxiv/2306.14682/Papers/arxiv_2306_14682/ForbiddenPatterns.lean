@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gennian Ge, Zixiang Xu, Yixuan Zhang, "A
-   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v1),
+   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v2),
    https://arxiv.org/abs/2306.14682. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 # Forbidden Subgraph Patterns under $\psi_\beta$
 
 This module formalizes Proposition 3.1 (1), (2), and (4) from Section 3.2 (`prop:Key`) of Ge, Xu,
-and Zhang (`arXiv:2306.14682v1`):
+and Zhang (`arXiv:2306.14682v2`):
 
 1. **Proposition 3.1 (4)**: absence of monochromatic odd cycles of any length $2m + 3$
    (`no_monochromatic_odd_cycle`, `no_monochromatic_triangle`, `no_monochromatic_c5`).
@@ -44,7 +44,7 @@ and Zhang (`arXiv:2306.14682v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.14682v1`, Section 3.2 `prop:Key`, items
+- `main.tex` (`arXiv:2306.14682v2`, Section 3.2 `prop:Key`, items
   (1), (2), and (4)).
 -/
 

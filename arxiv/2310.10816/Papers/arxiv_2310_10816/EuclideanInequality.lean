@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sergei Drozdov, "Egan conjecture holds",
-arXiv:2310.10816 (arXiv:2310.10816v1, 2023-10-16), https://arxiv.org/abs/2310.10816v1.
+arXiv:2310.10816 (arXiv:2310.10816v2, 2023-10-16), https://arxiv.org/abs/2310.10816v2.
 Original paper copyright © 2023 Sergei Drozdov, licensed under Creative Commons Attribution 4.0
 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ (legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (see Section 5
@@ -20,7 +20,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 # Egan Conjecture ($n$-Dimensional Grace–Danielsson Inequality)
 
 This module formalizes Section 3 of Sergei Drozdov's paper
-`arXiv:2310.10816v1`, proving the Egan conjecture (the $n$-dimensional Euclidean Grace–Danielsson
+`arXiv:2310.10816v2`, proving the Egan conjecture (the $n$-dimensional Euclidean Grace–Danielsson
 inequality) as the asymptotic large-radius spherical limit of
 `spherical_grace_danielsson_inequality`, together with its $n = 3$ specialization and a concrete
 regular-simplex sharpness witness:

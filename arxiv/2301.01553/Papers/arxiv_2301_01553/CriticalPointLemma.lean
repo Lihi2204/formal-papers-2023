@@ -23,7 +23,7 @@ import TauCeti.Analysis.Convex.SchauderFixedPoint
 # Critical Point and Topologically Critical Point Lemma (Lemma 2.3)
 
 This module formalizes Lemma 2.3 of Shunsuke Ichiki,
-*"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v1`),
+*"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v2`),
 together with Euclidean Hessian matrix and bilinear-form positivity helpers used in the
 construction of the open neighborhood $\mathscr{U}$ in Section 3.
 

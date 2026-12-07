@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Achim Ilchmann, Jonas Kirchhoff, Manuel
    Schaller, "Port-Hamiltonian descriptor systems are relative generically controllable and
-   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v1, DOI:
+   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v2, DOI:
    https://doi.org/10.1007/s00498-024-00392-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2302_05156.DAEControllability
 /-!
 # Relative Genericity of Port-Hamiltonian Descriptor Controllability
 
-Theorem 4.1 (`thm:main_corollary`) and Corollary 4.2 (`Cor:contr-DAE-pH`) of `arXiv:2302.05156v1`
+Theorem 4.1 (`thm:main_corollary`) and Corollary 4.2 (`Cor:contr-DAE-pH`) of `arXiv:2302.05156v2`
 (Ilchmann, Kirchhoff, and Schaller, *Port-Hamiltonian descriptor systems are relative generically
 controllable and stabilizable*): dimension criteria for relative generic controllability (and its
 complement) across the five controllability notions in `sigmaH`, `sigmaSDH`, and `sigmaDH`,
@@ -43,7 +43,7 @@ Lean-axiom disproofs of the swapped literal Corollary 4.2 statement.
 
 ## Formalization Notes
 
-* In Corollary 4.2 (`Cor:contr-DAE-pH`, lines 1781–1783 of `arXiv:2302.05156v1`), the prose swaps
+* In Corollary 4.2 (`Cor:contr-DAE-pH`, lines 1781–1783 of `arXiv:2302.05156v2`), the prose swaps
   "generically" and "relative generically in `Σ_{ℓ,n,m}^H`" between port-Hamiltonian systems (which
   lie in the proper algebraic subset `{J = -J^*, E^* Q = Q^* E}` whenever `ℓ > 0` and are never
   Wonham-generic in ambient parameter space) and unconstrained systems `Σ_{ℓ,n,m}`. The repaired

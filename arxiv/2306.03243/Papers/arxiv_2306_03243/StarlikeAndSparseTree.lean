@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Hasheminejad, Pouria Ramazi,
-   "Equilibration of Coordinating Imitation and Best-Response Dynamics", arXiv:2306.03243 (v1),
-   https://arxiv.org/abs/2306.03243v1, DOI: https://doi.org/10.1109/LCSYS.2023.3292049. Original
+   "Equilibration of Coordinating Imitation and Best-Response Dynamics", arXiv:2306.03243 (v3),
+   https://arxiv.org/abs/2306.03243v3, DOI: https://doi.org/10.1109/LCSYS.2023.3292049. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Combinatorics.SimpleGraph.PathGraph
 /-!
 # Equilibration of Starlike and Sparse-Tree Populations
 
-This file proves the main equilibration theorems of `arXiv:2306.03243v1` for starlike networks
+This file proves the main equilibration theorems of `arXiv:2306.03243v3` for starlike networks
 (`lem_starlike_branchingAgent`, `prop_starlike`, Section 3.3, `main.tex:496-628`) and sparse-tree
 networks (`th_sparseThree`, Section 3.4, `main.tex:235-237, 640-663`), together with concrete
 non-vacuity instantiations (`exampleSparseTree`, `exampleTwoBranchSparseTree`).
@@ -45,7 +45,7 @@ non-vacuity instantiations (`exampleSparseTree`, `exampleTwoBranchSparseTree`).
 ## Source correspondence
 
 Formalizes Section 3.3 (`sec_starlikes`, `main.tex:496-628`) and Section 3.4 (`main.tex:634-663`)
-together with Theorem `th_sparseThree` (`main.tex:235-237`) of `arXiv:2306.03243v1`.
+together with Theorem `th_sparseThree` (`main.tex:235-237`) of `arXiv:2306.03243v3`.
 
 ## Formalization Notes
 

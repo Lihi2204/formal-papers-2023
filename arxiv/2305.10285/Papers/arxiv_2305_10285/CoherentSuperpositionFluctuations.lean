@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdelkader El Makouri, Abdallah Slaoui,
    Rachid Ahl Laamara, "Monitored non-adiabatic and coherent-controlled quantum unital Otto heat
-   engines: First four cumulants", arXiv:2305.10285 (v1), https://arxiv.org/abs/2305.10285v1, DOI:
+   engines: First four cumulants", arXiv:2305.10285 (v2), https://arxiv.org/abs/2305.10285v2, DOI:
    https://doi.org/10.1103/PhysRevE.108.044114. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import Papers.arxiv_2305_10285.CoherentSuperposition
 # Coherent-Superposition Higher Cumulants, Relative Fluctuations, and Fig. 8
 
 Formalizes Section III.F and Figure 8 (`AVSKLMK0.2.0.5.pdf`) of El Makouri, Slaoui, and Ahl
-Laamara (`arXiv:2305.10285v1`), covering:
+Laamara (`arXiv:2305.10285v2`), covering:
 
 * Closed-form second, third, and fourth cumulants (`varQMCS`, `cum3QMCS`, `cum4QMCS`,
   `moment2WCS`, `moment3WCS`, `moment4WCS`, `varWCS`, `cum3WCS`, `cum4WCS`) and their

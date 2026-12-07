@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -21,11 +21,11 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
-# Core Definitions and Preliminaries (`arXiv:2303.06265v1`)
+# Core Definitions and Preliminaries (`arXiv:2303.06265v2`)
 
 Core geometric and analytic definitions, APIs, and preliminary lemmas for the formalization of
 Daniel Azagra, Anthony Cappello, and Piotr Hajłasz, *A geometric approach to second-order
-differentiability of convex functions* (`arXiv:2303.06265v1`), covering Sections 1–3 and 7.
+differentiability of convex functions* (`arXiv:2303.06265v2`), covering Sections 1–3 and 7.
 
 ## Main declarations
 
@@ -121,7 +121,7 @@ differentiability of convex functions* (`arXiv:2303.06265v1`), covering Sections
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`):
+Corresponds to `main.tex` (`arXiv:2303.06265v2`):
 - Equation `\eqref{eq3}` (Section 1): `Papers.arxiv_2303_06265.HasSecondOrderTaylorAt`,
   `Papers.arxiv_2303_06265.hasSecondOrderTaylorAt_iff_isLittleO`,
   `Papers.arxiv_2303_06265.inner_toEuclideanLin_eq_dotProduct`.

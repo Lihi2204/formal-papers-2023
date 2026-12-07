@@ -9,7 +9,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Malong Ke, Zhen Gao, Mingyu Zhou, Dezhi
    Zheng, Derrick Wing Kwan Ng, H. Vincent Poor, "Next-Generation URLLC with Massive Devices: A
    Unified Semi-Blind Detection Framework for Sourced and Unsourced Random Access",
-   arXiv:2303.04414 (v1), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
+   arXiv:2303.04414 (v2), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 # BiG-AMP-Based JCSE Algorithm and EM Hyper-Parameter Learning
 
 Formalization of Algorithm 1 (`Alg_BiG-AMP`, `manuscript.tex:634–708`) and Section V-B-1
-(`Eq_EM1`, `manuscript.tex:762–778`) of `arXiv:2303.04414v1`:
+(`Eq_EM1`, `manuscript.tex:762–778`) of `arXiv:2303.04414v2`:
 
 * Plug-in noiseless signal variance and mean updates (`Step_varP1`, `Step_meanP1`, `Step_varP2`,
   `Step_meanP2`) and the independent-product variance factorization identity

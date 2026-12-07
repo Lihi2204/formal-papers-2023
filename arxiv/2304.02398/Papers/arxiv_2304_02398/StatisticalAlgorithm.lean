@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bin Lyu, Chao Zhou, Shimin Gong, Dinh Thai
    Hoang, Ying-chang Liang, "Robust Secure Transmission for Active RIS Enabled Symbiotic Radio
-   Multicast Communications", arXiv:2304.02398 (v1), https://arxiv.org/abs/2304.02398. Original
+   Multicast Communications", arXiv:2304.02398 (v2), https://arxiv.org/abs/2304.02398. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ relaxations, rank-one duality between transmit and reflection BTI blocks, and mo
 convergence, and finite-iteration $\varepsilon$-stopping of the statistical-CSI alternating
 optimization algorithm solving Problem **P7** from Bin Lyu, Chao Zhou, Shimin Gong, Dinh Thai
 Hoang, and Ying-Chang Liang, *Robust Secure Transmission for Active RIS Enabled Symbiotic Radio
-Multicast Communications*, `arXiv:2304.02398v1` (`FINAL_VERSION.tex`), formalized under standard
+Multicast Communications*, `arXiv:2304.02398v2` (`FINAL_VERSION.tex`), formalized under standard
 Lean axioms.
 
 ## Main declarations

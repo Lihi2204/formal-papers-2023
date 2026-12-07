@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v1),
-https://arxiv.org/abs/2302.01003v1. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
+Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v2),
+https://arxiv.org/abs/2302.01003v2. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -15,7 +15,7 @@ public import Papers.arxiv_2302_01003.Defs
 # Polynomial Semirings and Rational-Coefficient Casts
 
 This module formalizes Section 2.2 of Ruiwen Dong, *Termination of linear loops under commutative
-updates* (`arXiv:2302.01003v1`), building on the canonical multivariate polynomial positivity
+updates* (`arXiv:2302.01003v2`), building on the canonical multivariate polynomial positivity
 predicates `MvPolynomial.IsNonnegCoeff`, `MvPolynomial.IsPosCoeff`, and
 `MvPolynomial.IsPosCoeffTuple` from `PaperLib.RingTheory.MvPolynomial.PositiveLaurent`:
 
@@ -52,7 +52,7 @@ predicates `MvPolynomial.IsNonnegCoeff`, `MvPolynomial.IsPosCoeff`, and
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2302.01003v1`):
+Read against `main.tex` (`arXiv:2302.01003v2`):
 * Section 2.2 (, lines 239–269): `IsNonnegPoly`, `nonnegPolySubsemiring`,
   `IsPosPoly`, `IsNonnegPolyTuple`, `IsNontrivialNonnegPolyTuple`, `IsPosPolyTuple`,
   `ratToRealPoly`, `evalMatrix_ratToRealPoly`, `ratToRealPolyTuple`, `IsRatPoly`,

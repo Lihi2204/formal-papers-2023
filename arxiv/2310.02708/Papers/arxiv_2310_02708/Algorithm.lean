@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Shanpu Shen, Matteo Nerini,
    Marco Di Renzo, Bruno Clerckx, "Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Mutual Coupling: Modeling and Optimization", arXiv:2310.02708 (v1),
-   https://arxiv.org/abs/2310.02708v1. Original paper copyright (c) 2023 the author(s), licensed
+   Mutual Coupling: Modeling and Optimization", arXiv:2310.02708 (v3),
+   https://arxiv.org/abs/2310.02708v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Papers.arxiv_2310_02708.Optimization
 Formalizes the fully-connected (`G = 1`) and single-connected (`Mbar = 1`) architecture
 characterizations from Section II.A (`line 158`), the matrix-typed SISO bridge (`eq:p0`), the
 literal Algorithm S1–S6 state recursion (`lines 367–376`), passivity/invertibility invariants, and
-the exact trigonometric surrogate identity `(a)` (`lines 383–385`) of `arXiv:2310.02708v1`.
+the exact trigonometric surrogate identity `(a)` (`lines 383–385`) of `arXiv:2310.02708v3`.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ the exact trigonometric surrogate identity `(a)` (`lines 383–385`) of `arXiv:2
 
 ## Source correspondence
 
-- `FINAL_VERSION.tex` (`arXiv:2310.02708v1`): Section II.A (`line 158`), Section III (`eq:p0`),
+- `FINAL_VERSION.tex` (`arXiv:2310.02708v3`): Section II.A (`line 158`), Section III (`eq:p0`),
   Section III.C.1 (`Algorithm` S1–S6, `lines 367–376`), and Section III.C.3 (`lines 381–385`).
 
 ## Formalization Notes

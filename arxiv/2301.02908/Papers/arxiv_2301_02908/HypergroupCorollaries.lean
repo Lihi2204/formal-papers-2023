@@ -13,10 +13,12 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import Mathlib.MeasureTheory.Measure.Count
 public import Papers.arxiv_2301_02908.GroupTranslations
-public import Papers.arxiv_2301_02908.HypergroupTranslations
-public import Papers.arxiv_2301_02908.LebesgueSpaces
 public import Papers.arxiv_2301_02908.Porosity
+
+import Papers.arxiv_2301_02908.HypergroupTranslations
+import Papers.arxiv_2301_02908.LebesgueSpaces
 
 /-!
 # Group Specializations and Corollaries 3.11–3.12
@@ -66,7 +68,7 @@ $(T_{a,w,p}^{\gamma_n})_n$ (`groupSeqWeightedTranslationLp_pow_ne_weightedTransl
 whereas setting $a_n = a^{-n}$ gives $\Lambda_n = T_{a,w,p}^n$ (`main.tex:490`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_02908
 
@@ -213,7 +215,7 @@ noncomputable def groupSeqWeightedStepCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp 
 $\Lambda_n : L^p(G, \text{count}) \toL[\mathbb{C}] L^p(G, \text{count})$ on a discrete group $G$
 given by $\Lambda_0 = \mathrm{id}$ and
 $(\Lambda_{n+1} f)(x) = (\prod_{k=0}^n w(a_k x)) f(a_{n+1} x)$. -/
-noncomputable def groupSeqWeightedTranslationLp (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+@[expose] noncomputable def groupSeqWeightedTranslationLp (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
     (a : ℕ → G) (w : G → ℝ) (hw_pos : ∀ x : G, 0 < w x)
     (hw_bdd : ∃ M : ℝ, ∀ x : G, w x ≤ M) :
     ℕ → Lp ℂ p (Measure.count : Measure G) →L[ℂ] Lp ℂ p (Measure.count : Measure G)
@@ -711,7 +713,7 @@ noncomputable def intSeqShiftStepCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p �
 $T_n : L^p(\mathbb{Z}, \text{count}) \toL[\mathbb{C}] L^p(\mathbb{Z}, \text{count})$ given by
 $T_0 = \mathrm{id}$ and
 $(T_{n+1} a)_k = w_{\gamma_0} w_{\gamma_1} \cdots w_{\gamma_n} a_{k + \gamma_{n+1}}$. -/
-noncomputable def intSeqShiftLp (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+@[expose] noncomputable def intSeqShiftLp (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤)
     (γ : ℕ → ℕ) (w : ℤ → ℝ) (hw_pos : ∀ k : ℤ, 0 < w k) :
     ℕ → Lp ℂ p (Measure.count : Measure ℤ) →L[ℂ] Lp ℂ p (Measure.count : Measure ℤ)
   | 0 => ContinuousLinearMap.id ℂ (Lp ℂ p (Measure.count : Measure ℤ))

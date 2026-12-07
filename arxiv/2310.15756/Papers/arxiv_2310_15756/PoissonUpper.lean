@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Longguang Li, "On the Low-SNR Asymptotic
    Capacity of Two Types of Optical Wireless Channels under Average-Intensity Constraints",
-   arXiv:2310.15756 (v1), https://arxiv.org/abs/2310.15756v1. Public domain dedication under CC0
+   arXiv:2310.15756 (v5), https://arxiv.org/abs/2310.15756v5. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -31,7 +31,7 @@ Formalizes the duality-based capacity upper bound and low-SNR capacity `limsup` 
 discrete-time Poisson optical intensity channel with dark current $\lambda > 0$ under an
 average-intensity constraint $\mathcal{E} \ge 0$, following Section 3.2.1 of Longguang Li,
 *On the Low-SNR Asymptotic Capacity of Two Types of Optical Wireless Channels under
-Average-Intensity Constraints* (`arXiv:2310.15756v1`).
+Average-Intensity Constraints* (`arXiv:2310.15756v5`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ Average-Intensity Constraints* (`arXiv:2310.15756v1`).
 
 ## Source correspondence
 
-- `TwoOpticalChannels.tex` (`arXiv:2310.15756v1`):
+- `TwoOpticalChannels.tex` (`arXiv:2310.15756v5`):
   - Section 3.2.1, eqs. `eq:ry`–`eq:mm111`, using the repaired Poisson
     slope, linear, and supremum bounds from `PoissonAsymptotics.lean` in place of eqs.
     `eq:supachi1`–`eq:supachi2`, `eq:firref2`–`eq:firref`, and `eq:supachi`–`eq:sub12`:
@@ -63,7 +63,7 @@ Average-Intensity Constraints* (`arXiv:2310.15756v1`).
 ## Formalization Notes
 
 See `README.md#formalization-notes` for details on the repaired Poisson bounds in Section 3.2.1
-of `arXiv:2310.15756v1`.
+of `arXiv:2310.15756v5`.
 -/
 
 @[expose] public section

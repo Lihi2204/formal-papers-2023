@@ -22,7 +22,7 @@ Formalization of valued ordered chain forests, $A$-distinguished ordered chain f
 and the Section 5 upper-bound chain forest families $\mathsf{CF}^1$ and $DCF^1$ (reusing
 `Combinatorics.weakCompositions` from `PaperLib.Combinatorics.Enumerative.WeakComposition`)
 from Danai Deligeorgaki, Daniel McGinnis, and Andrés R. Vindas-Meléndez, *"Ehrhart Bounds for
-Panhandle and Paving Matroids through Enumeration of Chain Forests"* (`arXiv:2311.01640v2`),
+Panhandle and Paving Matroids through Enumeration of Chain Forests"* (`arXiv:2311.01640v3`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -36,7 +36,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - Lines 693–751 (`\label{A-dist forests}`, $DCF(q, s)$, $DCF(q, s, k, \ell, m)$):
   `valuedForestWeight`, `card_weakCompositions`, `nonDistPart`, `distPart`,

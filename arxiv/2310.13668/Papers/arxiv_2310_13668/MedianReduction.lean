@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christof Schötz, "Variance Inequalities for
-   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v1),
+   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v4),
    https://arxiv.org/abs/2310.13668. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 Formalization of the affine-tail characterization for finite flat threshold $x_0 < \infty$ and
 the metric-space half of Theorem `thm:affinereduction` (Section 6.1,
 `sec_varineq_hadamard_median.tex`) of Christof Schötz, *Variance Inequalities for Transformed
-Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v1`.
+Fréchet Means in Hadamard Spaces*, `arXiv:2310.13668v4`.
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Jun Gao, Hong Liu, "Many
    Hamiltonian subsets in large graphs with given density", arXiv:2301.07467
-   (arXiv:2301.07467v2), https://arxiv.org/abs/2301.07467,
+   (arXiv:2301.07467v1), https://arxiv.org/abs/2301.07467,
    DOI: https://doi.org/10.1017/s0963548323000317. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,10 +21,10 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Monotone
 
 /-!
-# Sublinear Expanders, Robust Balls, Short Paths, and Depth-First Search (`arXiv:2301.07467v2`)
+# Sublinear Expanders, Robust Balls, Short Paths, and Depth-First Search (`arXiv:2301.07467v1`)
 
 This module develops under standard Lean axioms the sublinear expander preliminaries and the
-depth-first search invariant for `arXiv:2301.07467v2`:
+depth-first search invariant for `arXiv:2301.07467v1`:
 1. Finite external neighborhoods `extNeighborFinset` and closed set metric balls `setBallFinset`
    built on canonical `SimpleGraph.metricBallFinset`.
 2. Komlós–Szemerédi `(ε₁, k)`-sublinear expanders (`sublinearEps`, `IsSublinearExpander`) and
@@ -50,14 +50,14 @@ depth-first search invariant for `arXiv:2301.07467v2`:
 
 ## Source correspondence
 
-- Section 2.1 (`main.tex`, `arXiv:2301.07467v2`, lines 142–191, Definition 2.1, Lemmas 2.2–2.5
+- Section 2.1 (`main.tex`, `arXiv:2301.07467v1`, lines 142–191, Definition 2.1, Lemmas 2.2–2.5
   `\label{lem:existence_expander}`, `\label{lem:Balln/10}`, `\label{lem:subgraphBall}`,
   `\label{lem:avoidWshortpath}`).
-- Section 2.4 (`main.tex`, `arXiv:2301.07467v2`, lines 323–337, Depth-First Search).
+- Section 2.4 (`main.tex`, `arXiv:2301.07467v1`, lines 323–337, Depth-First Search).
 
 ## Formalization notes
 
-In Lemma 2.5 (`main.tex`, `arXiv:2301.07467v2`, line 188, `\label{lem:avoidWshortpath}`), the upper
+In Lemma 2.5 (`main.tex`, `arXiv:2301.07467v1`, line 188, `\label{lem:avoidWshortpath}`), the upper
 bound `ε₁ ≤ 1` (stated in `\label{lem:Balln/10}` on line 175 and standing in Section 3 on line 345)
 is omitted; for `ε₁ = 3` on `Fin 100`, `7` isolated vertices plus `K_{93}` gives an explicit
 counterexample (`not_forall_avoidW_short_path_of_one_lt_eps`).

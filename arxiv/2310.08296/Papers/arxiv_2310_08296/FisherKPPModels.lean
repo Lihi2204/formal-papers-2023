@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Johannes G. Borgqvist, Fredrik Ohlsson,
 Xingjian Zhou, Ruth E. Baker, "Construction of integrable generalised travelling wave models and
-analytical solutions using Lie symmetries", arXiv:2310.08296 (v1),
+analytical solutions using Lie symmetries", arXiv:2310.08296 (v2),
 https://arxiv.org/abs/2310.08296. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import PaperLib.Analysis.PDE.FisherKPP.TravelingWave
 This module formalizes Section 3.2.1 and Supplementary Material Section 5.2 of Johannes G.
 Borgqvist, Fredrik Ohlsson, Xingjian Zhou, and Ruth E. Baker, *Construction of integrable
 generalised travelling wave models and analytical solutions using Lie symmetries*
-(`arXiv:2310.08296v1`):
+(`arXiv:2310.08296v2`):
 
 1. **Constant-profile reaction-diffusion sub-class (Section 3.2.1)**:
    For $F_{zG}(r_1) = a > 0$ with $Kp + 1 > 0$, the parameter-root equation
@@ -85,7 +85,7 @@ generalised travelling wave models and analytical solutions using Lie symmetries
 
 ## Formalization notes
 
-* In Section 3.2.1 (display `\label{eq:roots_RD}`, lines 316–320 of `arXiv:2310.08296v1`), both
+* In Section 3.2.1 (display `\label{eq:roots_RD}`, lines 316–320 of `arXiv:2310.08296v2`), both
   signs $\omega = \pm\sqrt{a / (Kp + 1)}$ are listed as producing real analytical solutions via
   $(K\omega)^{-1/(Kp)}$ when $K, p, a > 0$. However, for the negative branch
   $\omega_- = -\sqrt{a / (Kp + 1)}$, one has $K\omega_- < 0$, so $(K\omega_-)^{-1/(Kp)}$ is not a

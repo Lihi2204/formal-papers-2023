@@ -1,5 +1,7 @@
 # Zeros of Ramanujan-type Polynomials (`arXiv:2306.10283v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bibekananda Maji and Tithi Sarkar, *Zeros of Ramanujan-type Polynomials*
 (`arXiv:2306.10283v1`). The paper's main result — Theorem 1.2
 (`Papers.arxiv_2306_10283.ramanujanTypePoly_zeros`) — and its prime specialization resolving
@@ -71,52 +73,6 @@ zero imported megatheorems:
   unit-circle root witness at $(k, \ell) = (3, 1)$
   (`Papers.arxiv_2306_10283.generalizedRamanujanPoly_three_one_nonreal_root_witness`).
 
-## Refuted Key Results
-
-Four intermediate/remark claims as literally printed in `main.tex`
-(`arXiv:2306.10283v1`) admit explicit counterexamples under all standing and local hypotheses; each
-is refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and accompanied
-by its sharp repaired theorem so that **no** downstream results are omitted:
-
-- **Theorem 2.2 (Section 2, Schinzel's criterion; `main.tex:219`, `arXiv:2306.10283v1`)**: Disproved
-  for un-conjugated complex reciprocal polynomials (`Polynomial.IsSelfReciprocal`) by
-  `Papers.arxiv_2306_10283.erratum_thm2_2_refuted` (witnessed by
-  `Papers.arxiv_2306_10283.erratum_thm2_2_complex_reciprocal_counterexample`); sharply repaired for
-  complex self-inversive polynomials (`Polynomial.IsSelfInversive`) in
-  `Papers.arxiv_2306_10283.schinzel_selfInversive_unit_circle_roots` and
-  `Papers.arxiv_2306_10283.schinzel_selfInversive_unit_circle_simple_roots`.
-  Downstream results not formalized (depend on refuted Theorem 2.2): None (Section 3 applies
-  Schinzel's criterion solely to real self-reciprocal polynomials, which are automatically
-  self-inversive).
-- **Lemma 2.4 (Section 2, Dilcher's convolution identity; `main.tex:241`, `arXiv:2306.10283v1`)**:
-  Disproved for the printed $(a + b + 1)$ factor by `Papers.arxiv_2306_10283.erratum_lemma2_4_refuted`
-  (witnessed by `Papers.arxiv_2306_10283.erratum_lemma2_4_sign_counterexample`); sharply repaired
-  with $(a + b - 1)$ in `Papers.arxiv_2306_10283.dilcher_bernoulli_convolution_repaired` and
-  `Papers.arxiv_2306_10283.aeval_dilcher_bernoulli_convolution_repaired`.
-  Downstream results not formalized (depend on refuted Lemma 2.4): None (Section 3, eq. (3.21) in
-  the proof of Proposition 3.3 evaluates only at points where $B_{2k+1}(a + b) = 0$).
-- **Proposition 3.3 (Section 3, Schinzel dominance for Ramanujan-type polynomials; `main.tex:313`, `arXiv:2306.10283v1`)**:
-  Disproved as a universal inequality for all $k \ge 1, n \ge 2$ (including prime bases) by
-  `Papers.arxiv_2306_10283.prop33_refuted` (witnessed at $(k, n) = (5, 7)$ and $(5, 10)$ by
-  `Papers.arxiv_2306_10283.erratum_prop3_3_counterexample_prime` and
-  `Papers.arxiv_2306_10283.erratum_prop3_3_counterexample_ten`); sharply proved in the exact
-  positive regimes $n = 2$ ($k \ge 1$) and $1 \le k \le 4$ ($n \ge 2$) by
-  `Papers.arxiv_2306_10283.prop33_strict_of_n_eq_two` and
-  `Papers.arxiv_2306_10283.prop33_strict_of_k_le_four`.
-  Downstream results not formalized (depend on refuted Proposition 3.3):
-  None (Theorem 1.2 and Conjecture 1.1 are proved unconditionally for all $k \ge 1$ and $n \ge 2$
-  via `Papers.arxiv_2306_10283.reducedRamanujanTypePoly_roots_nonreal_unit_circle_simple`).
-- **Section 4 reciprocity remark (`main.tex:505`, `arXiv:2306.10283v1`)**: Disproved for general
-  $k, \ell \ge 1$ by `Papers.arxiv_2306_10283.generalizedRamanujanPoly_not_always_selfReciprocal`
-  (witnessed at $(k, \ell) = (2, 2)$ by
-  `Papers.arxiv_2306_10283.erratum_sec4_generalizedRamanujanPoly_not_reciprocal`); sharply
-  characterized via $(-1)^{(\ell+1)(k+1)}$ signed reversal and unconditional complex
-  self-inversiveness in `Papers.arxiv_2306_10283.reverse_generalizedRamanujanPoly`,
-  `Papers.arxiv_2306_10283.isSelfReciprocal_generalizedRamanujanPoly_iff`, and
-  `Papers.arxiv_2306_10283.isSelfInversive_map_generalizedRamanujanPoly`.
-  Downstream results not formalized (depend on the Section 4 reciprocity remark at `main.tex:505`):
-  None.
-
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `main.tex` of
@@ -124,7 +80,10 @@ Bibekananda Maji and Tithi Sarkar, *Zeros of Ramanujan-type Polynomials*, `arXiv
 (submitted 17 June 2023). Importantly, the paper's main result — Theorem 1.2
 (`Papers.arxiv_2306_10283.ramanujanTypePoly_zeros`) and its prime specialization resolving
 Conjecture 1.1 (`Papers.arxiv_2306_10283.ramanujanTypePoly_zeros_prime`) — holds unconditionally in
-its exact stated generality ($k \ge 1$ and $n \ge 2$).
+its exact stated generality ($k \ge 1$ and $n \ge 2$). Four intermediate/remark statements as
+literally printed in `main.tex` admit explicit counterexamples under all standing and local
+hypotheses; each is refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
+and accompanied by its sharp repaired theorem so that no downstream results are omitted.
 
 1. **Section 2, Theorem 2.2 (Schinzel's criterion, `main.tex:219`, lines 198–205 and 219–230, `arXiv:2306.10283v1`)**:
    - *Source statement*: Lines 198–205 define a reciprocal (or self-inverse) polynomial $p(x)$ of
@@ -140,10 +99,12 @@ its exact stated generality ($k \ge 1$ and $n \ge 2$).
      while every root satisfies $|z| \ne 1$.
    - *Lean formalization*: `Papers.arxiv_2306_10283.erratum_thm2_2_complex_reciprocal_counterexample`
      and `Papers.arxiv_2306_10283.erratum_thm2_2_refuted` establish the counterexample and refute
-     the un-conjugated complex-reciprocal statement under standard Lean axioms;
-     `Papers.arxiv_2306_10283.schinzel_selfInversive_unit_circle_roots` and
+     the un-conjugated complex-reciprocal statement (`Polynomial.IsSelfReciprocal`) under standard
+     Lean axioms; `Papers.arxiv_2306_10283.schinzel_selfInversive_unit_circle_roots` and
      `Papers.arxiv_2306_10283.schinzel_selfInversive_unit_circle_simple_roots` prove the sharp
-     criteria for self-inversive complex polynomials (`Polynomial.IsSelfInversive`).
+     criteria for self-inversive complex polynomials (`Polynomial.IsSelfInversive`). No downstream
+     results are omitted (Section 3 applies Schinzel's criterion solely to real self-reciprocal
+     polynomials, which are automatically self-inversive).
 
 2. **Section 2, Lemma 2.4 (Dilcher's convolution identity, `main.tex:241`, lines 241–246, `arXiv:2306.10283v1`)**:
    - *Source statement*: For $m \in \mathbb{N}$ ($m \ge 1$), Lemma 2.4 (`main.tex:241`) prints
@@ -161,20 +122,21 @@ its exact stated generality ($k \ge 1$ and $n \ge 2$).
      `Papers.arxiv_2306_10283.dilcher_bernoulli_convolution_repaired` and
      `Papers.arxiv_2306_10283.aeval_dilcher_bernoulli_convolution_repaired` prove the sharp
      identity with $(a + b - 1)$ over $\mathbb{R}$ and arbitrary commutative $\mathbb{Q}$-algebras.
+     No downstream results are omitted.
 
 3. **Section 3, Proposition 3.3 (Schinzel dominance for Ramanujan-type polynomials, `main.tex:313`, lines 313–319 and 341–447, `arXiv:2306.10283v1`)**:
    - *Source statement*: For $k \ge 1$ and $n \ge 2$, Proposition 3.3 (`main.tex:313`) states
      $$|A_{k-1}| \ge \inf_{\substack{c, d \in \mathbb{C} \\ |d| = 1}} \sum_{j=0}^{k-1} |c A_j - d A_{k-1}|$$
      (and eq. (3.9) in the proof writes $\sum_{j=0}^{k-1} |c A_j - d^{k-1-j} A_{k-1}|$).
    - *Mathematical divergence*: Both complex infima equal $\min_{t \ge 0} \sum_{j=0}^{k-1} \bigl|t |A_j| - |A_{k-1}|\bigr|$ (`Papers.arxiv_2306_10283.prop33ConstInf_eq_prop33SchinzelInf`). Rewriting $|c A_j - A_{k-1}| = c |A_j| - |A_{k-1}|$ requires $c \ge \max_{0 \le j < k} (|A_{k-1}| / |A_j|)$, which is not satisfied by $0 < c < c_{n, k}$ when $k \ge 5$ and $n$ is large (as $n \to \infty$, the interior ratios $|A_j| / |A_{k-1}|$ approach $\zeta(2j+2)\zeta(2k-2j) / (\zeta(2)\zeta(2k)) \approx 6/\pi^2 \approx 0.6079$, and for instance at $k = 5, n = 7$ or $n = 10$, both infima strictly exceed $|A_4|$).
-   - *Lean formalization*: `Papers.arxiv_2306_10283.erratum_prop3_3_counterexample_prime` ($k = 5, n = 7$), `Papers.arxiv_2306_10283.erratum_prop3_3_counterexample_ten` ($k = 5, n = 10$), and `Papers.arxiv_2306_10283.prop33_refuted` refute the universal inequality under standard Lean axioms; `Papers.arxiv_2306_10283.prop33_strict_of_n_eq_two` ($n = 2$, all $k \ge 1$) and `Papers.arxiv_2306_10283.prop33_strict_of_k_le_four` ($1 \le k \le 4$, all $n \ge 2$) prove the exact positive Schinzel regimes; and `Papers.arxiv_2306_10283.reducedRamanujanTypePoly_roots_nonreal_unit_circle_simple` proves unconditionally for all $k \ge 1$ and $n \ge 2$ that all roots of $H(z)$ are non-real, simple, and unimodular via strict log-convexity of sieved even zeta values $(1 - n^{-2r})\zeta(2r)$ and a trigonometric total-variation criterion, keeping Theorem 1.2 (Section 1, Main Theorem) and Conjecture 1.1 intact in full generality.
+   - *Lean formalization*: `Papers.arxiv_2306_10283.erratum_prop3_3_counterexample_prime` ($k = 5, n = 7$), `Papers.arxiv_2306_10283.erratum_prop3_3_counterexample_ten` ($k = 5, n = 10$), and `Papers.arxiv_2306_10283.prop33_refuted` refute the universal inequality under standard Lean axioms; `Papers.arxiv_2306_10283.prop33_strict_of_n_eq_two` ($n = 2$, all $k \ge 1$) and `Papers.arxiv_2306_10283.prop33_strict_of_k_le_four` ($1 \le k \le 4$, all $n \ge 2$) prove the exact positive Schinzel regimes; and `Papers.arxiv_2306_10283.reducedRamanujanTypePoly_roots_nonreal_unit_circle_simple` proves unconditionally for all $k \ge 1$ and $n \ge 2$ that all roots of $H(z)$ are non-real, simple, and unimodular via strict log-convexity of sieved even zeta values $(1 - n^{-2r})\zeta(2r)$ and a trigonometric total-variation criterion, keeping Theorem 1.2 (Section 1, Main Theorem) and Conjecture 1.1 intact in full generality. No downstream results are omitted.
 
 4. **Section 4, Concluding Remarks (`main.tex:505`, lines 501–505, `arXiv:2306.10283v1`)**:
    - *Source statement*: For $k, \ell \ge 1$, `main.tex:505` (lines 501–505) states that
      $R_{2k+1}^{(\ell)}(Z) := \sum_{j=0}^{k+1} (-1)^{(\ell+1)j} \frac{B_{2j}^\ell}{(2j)!^\ell} \frac{B_{2k+2-2j}^\ell}{(2k+2-2j)!^\ell} Z^j$
      is a reciprocal polynomial ($Z^{k+1} p(1/Z) = p(Z)$).
    - *Mathematical divergence*: Index reflection $j \mapsto k + 1 - j$ yields $Z^{k+1} R_{2k+1}^{(\ell)}(1/Z) = (-1)^{(\ell+1)(k+1)} R_{2k+1}^{(\ell)}(Z)$, so $R_{2k+1}^{(\ell)}(Z)$ is self-reciprocal if and only if $(\ell + 1)(k + 1)$ is even ($\ell$ odd or $k$ odd), and skew-reciprocal ($p_{\mathrm{rev}} = -p$) when both $k$ and $\ell$ are even (e.g., $(k, \ell) = (2, 2)$), while remaining complex self-inversive (`Polynomial.IsSelfInversive`) with phase $\omega = (-1)^{(\ell+1)(k+1)}$ for all $k, \ell \in \mathbb{N}$.
-   - *Lean formalization*: `Papers.arxiv_2306_10283.erratum_sec4_generalizedRamanujanPoly_not_reciprocal` and `Papers.arxiv_2306_10283.generalizedRamanujanPoly_not_always_selfReciprocal` witness the $(k, \ell) = (2, 2)$ failure of self-reciprocity; `Papers.arxiv_2306_10283.reverse_generalizedRamanujanPoly`, `Papers.arxiv_2306_10283.isSelfReciprocal_generalizedRamanujanPoly_iff`, and `Papers.arxiv_2306_10283.isSelfInversive_map_generalizedRamanujanPoly` prove the exact signed reversal law, parity characterization, and complex self-inversiveness for all $k, \ell \in \mathbb{N}$.
+   - *Lean formalization*: `Papers.arxiv_2306_10283.erratum_sec4_generalizedRamanujanPoly_not_reciprocal` and `Papers.arxiv_2306_10283.generalizedRamanujanPoly_not_always_selfReciprocal` witness the $(k, \ell) = (2, 2)$ failure of self-reciprocity; `Papers.arxiv_2306_10283.reverse_generalizedRamanujanPoly`, `Papers.arxiv_2306_10283.isSelfReciprocal_generalizedRamanujanPoly_iff`, and `Papers.arxiv_2306_10283.isSelfInversive_map_generalizedRamanujanPoly` prove the exact signed reversal law, parity characterization, and complex self-inversiveness for all $k, \ell \in \mathbb{N}$. No downstream results are omitted.
 
 ## Module Structure
 

@@ -11,17 +11,19 @@ module
 
 public import Papers.arxiv_2304_06316.ThreeColorPartitionBounds
 
+import Papers.arxiv_2304_06316.BesselLaplace
+import Papers.arxiv_2304_06316.ParameterBounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Data.ZMod.Units
 
 /-!
-# Explicit $k = 3$ Sine Cancellation and Main Bessel-Sum Bounds (`\ref{lem-bound-G}`)
+# Explicit $k = 3$ Sine Cancellation and Main Bessel-Sum Bounds (Lemma 5.1)
 
 This module establishes the $p = 1$ sine-cancellation inequality (`p1_sine_cancellation_lt`),
 the $k = 3$ Kloosterman-type sum $B$ bound (`norm_sumB_three_le`), and the repaired Lemma
-`\ref{lem-bound-G}` bounds on `crankThreeG1`, `crankThreeG1Coprime`, `crankThreeG2`, and
+Lemma 5.1 bounds on `crankThreeG1`, `crankThreeG1Coprime`, `crankThreeG2`, and
 `crankThreeG1 + crankThreeG2` in Section 5 (`L1218--1285`) of
 `main.tex` (`arXiv:2304.06316v1`) under standard Lean axioms.
 
@@ -37,7 +39,7 @@ the $k = 3$ Kloosterman-type sum $B$ bound (`norm_sumB_three_le`), and the repai
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - Lemma `\ref{lem-bound-G}` (`L1230--1285`):
+  - Lemma 5.1 (`L1230--1285`):
     `Papers.«arxiv-2304.06316».norm_sumB_three_le`,
     `Papers.«arxiv-2304.06316».norm_crankThreeG1Coprime_le`,
     `Papers.«arxiv-2304.06316».norm_crankThreeG1_le_of_prime`,
@@ -46,7 +48,7 @@ the $k = 3$ Kloosterman-type sum $B$ bound (`norm_sumB_three_le`), and the repai
 
 ## Formalization notes
 
-- In `main.tex` (`\eqref{M3-formula}`, `L1220`, and Lemma `\ref{lem-bound-G}`, `L1233`), for
+- In `main.tex` (Eq. (5.1), `L1220`, and Lemma 5.1, `L1233`), for
   composite odd moduli $c$ (e.g. $c = 9$), terms with $\gcd(\beta, c) > 1$ reduce to modulus
   $c_1 = c / \gcd(\beta, c)$ with Bessel argument $\mu(n)/c_1 > \mu(n)/c$. Thus the literal
   bound holds individually for `crankThreeG1Coprime`, for `crankThreeG1` when $c$ is prime, and
@@ -217,7 +219,7 @@ private lemma p1_sine_half_lt {x : ℝ} (hx0 : 0 < x) (hx_half : x ≤ 1 / 2) (M
         _ < 3.1416 * (1 / 3 + 0.142416) := by nlinarith [Real.pi_pos]
         _ < 1.5 := by norm_num
 
-/-- Key $p = 1$ sine-cancellation bound for the $k = 3$ second main Bessel sum (`\ref{lem-bound-G}`
+/-- Key $p = 1$ sine-cancellation bound for the $k = 3$ second main Bessel sum (Lemma 5.1
 repaired): for every $0 < x < 1$ and $M \in \mathbb{N}$,
 $8\sqrt{2}\sin(\pi x)\bigl(\sum_{\delta^+ > 0} \sqrt{\delta^+} +
 \sum_{\delta^- > 0} \sqrt{\delta^-}\bigr) < 1.5$. -/
@@ -300,7 +302,7 @@ private lemma sum_coprimeResidues_eq_sum_units_real {p : ℕ} [NeZero p] (f : �
     refine ⟨ZMod.unitOfCoprime h hh.2, Finset.mem_univ _, ?_⟩
     change (h : ZMod p).val = h; rw [ZMod.val_natCast, Nat.mod_eq_of_lt hh.1]
 
-/-- Kloosterman-type sum $B$ bound (`\ref{lem-bound-G}`, `L1250–1268`): for odd $c_1 \ge 3$,
+/-- Kloosterman-type sum $B$ bound (Lemma 5.1, `L1250–1268`): for odd $c_1 \ge 3$,
 $\gcd(\beta_1, c_1) = 1$, and $c_1 \mid p$ with $1 \le p$,
 $\|B_{\beta_1, c_1, p, 3}(-n, 0)\| \le 0.5408 \, p \, c_1$. -/
 theorem norm_sumB_three_le {β₁ c₁ p n : ℕ} (hc₁_odd : Odd c₁) (hc₁ : 3 ≤ c₁)
@@ -398,7 +400,7 @@ theorem norm_sumB_three_le {β₁ c₁ p n : ℕ} (hc₁_odd : Odd c₁) (hc₁ 
     _ ≤ 2 * (p : ℝ) * (0.2704 * (c₁ : ℝ)) := by gcongr
     _ = 0.5408 * (p : ℝ) * (c₁ : ℝ) := by ring
 
-/-! ### 4. Repaired Lemma `\ref{lem-bound-G}` for $G_1$ and $G_2$ -/
+/-! ### 4. Repaired Lemma 5.1 for $G_1$ and $G_2$ -/
 
 private lemma norm_cexp_phase (a β c : ℕ) :
     ‖Complex.exp (-2 * Real.pi * Complex.I * (a : ℂ) * (β : ℂ) / (c : ℂ))‖ = 1 := by
@@ -544,7 +546,7 @@ private lemma norm_rootSigmaOneMain_three_le {β₁ c₁ n : ℕ} (hc₁_odd : O
           Real.exp (muThree n / (c₁ : ℝ)) := by
         rw [rpow_three_quarter_mul_quarter_inv h8n1, div_eq_mul_inv]; ring
 
-/-- Coprime-part bound for `crankThreeG1` (`\ref{lem-bound-G}`, `L1233`) for all odd `3 ≤ c` and
+/-- Coprime-part bound for `crankThreeG1` (Lemma 5.1, `L1233`) for all odd `3 ≤ c` and
 all `1 ≤ n`. -/
 theorem norm_crankThreeG1Coprime_le (a : ℕ) {c n : ℕ} (hc_odd : Odd c) (hc : 3 ≤ c)
     (hn : 1 ≤ n) :
@@ -579,7 +581,7 @@ theorem norm_crankThreeG1Coprime_le (a : ℕ) {c n : ℕ} (hc_odd : Odd c) (hc :
     _ ≤ 1 * B := mul_le_mul_of_nonneg_right ((div_le_one hc_pos).mpr hcard) hB_nn
     _ ≤ _ := by rw [one_mul]; dsimp [B]; gcongr
 
-/-- Literal Lemma `\ref{lem-bound-G}` $G_1$ bound (`L1233`) whenever `c` is an odd prime. -/
+/-- Literal Lemma 5.1 $G_1$ bound (`L1233`) whenever `c` is an odd prime. -/
 theorem norm_crankThreeG1_le_of_prime (a : ℕ) {c n : ℕ} (hc_odd : Odd c) (hc_prime : Nat.Prime c)
     (hn : 1 ≤ n) :
     ‖crankThreeG1 a c n‖ ≤
@@ -1235,7 +1237,7 @@ private lemma norm_crankThreeG2_tight (a : ℕ) {c n : ℕ} (hc_odd : Odd c) (hc
       have hnum : (1.5 : ℝ) ≤ 0.40 * (c : ℝ) * Real.sqrt (n : ℝ) := by nlinarith
       gcongr
 
-/-- Unconditional Lemma `\ref{lem-bound-G}` $G_2$ bound (`L1237`, repaired via $p = 1$ sine
+/-- Unconditional Lemma 5.1 $G_2$ bound (`L1237`, repaired via $p = 1$ sine
 cancellation) for all odd $c \ge 3$ and all $n \ge 1$. -/
 theorem norm_crankThreeG2_le (a : ℕ) {c n : ℕ} (hc_odd : Odd c) (hc : 3 ≤ c) (hn : 1 ≤ n) :
     ‖crankThreeG2 a c n‖ ≤
@@ -1275,7 +1277,7 @@ private lemma crankThreeG1_eq_coprime_add_noncoprime (a c n : ℕ) :
     rw [(Finset.mem_filter.mp hβ).2.gcd_eq_one, Nat.div_one, Nat.div_one]
   rw [← hsplit, hcop_eq, mul_add]
 
-/-- Unconditional repaired Lemma `\ref{lem-bound-G}` combined bound (`L1233`, `L1237`) for
+/-- Unconditional repaired Lemma 5.1 combined bound (`L1233`, `L1237`) for
 `crankThreeG1 a c n + crankThreeG2 a c n` for all odd $c \ge 3$ and all $n \ge 1$ (valid even for
 composite odd $c$). -/
 theorem norm_crankThreeG1_add_crankThreeG2_le (a : ℕ) {c n : ℕ} (hc_odd : Odd c) (hc : 3 ≤ c)

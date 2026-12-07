@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clément Dallard, Vadim Lozin, Martin
    Milanič, Kenny Štorgel, Viktor Zamaraev, "Functionality of box intersection graphs",
-   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v1, DOI:
+   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v2, DOI:
    https://doi.org/10.1007/s00025-023-02075-2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2301_09493.IntervalBounded
 
 Analysis of the typographical discrepancy in Section 2 (, `main.tex` line 111) of
 Clément Dallard, Vadim Lozin, Martin Milanič, Kenny Štorgel, and Viktor Zamaraev, *Functionality of
-box intersection graphs* (`arXiv:2301.09493v1`, `main.tex`).
+box intersection graphs* (`arXiv:2301.09493v2`, `main.tex`).
 
 In `main.tex` line 111, the inline definition of "$y$ is a function of $x_1, \dots, x_k$" writes
 $A(y, z) = f(A(y, x_1), \dots, A(y, x_k))$ instead of the `[AAL21]` formula
@@ -71,7 +71,7 @@ open scoped Finset
 
 section LiteralLine111
 
-/-- The literal formula printed in `arXiv:2301.09493v1`, Section 2 (`main.tex` line 111), where
+/-- The literal formula printed in `arXiv:2301.09493v2`, Section 2 (`main.tex` line 111), where
 `f` receives `(G.Adj y (x 0), ..., G.Adj y (x (k - 1)))` instead of
 `(G.Adj z (x 0), ..., G.Adj z (x (k - 1)))`. Because those inputs do not depend on `z`, `G.Adj y z`
 must be constant across all `z ∉ {y} ∪ Set.range x`. -/
@@ -96,7 +96,7 @@ lemma isLiteralLine111FunctionOf_def {V : Type*} (G : SimpleGraph V) (y : V) {k 
           (∀ i, b i = true ↔ G.Adj y (x i)) → (G.Adj y z ↔ f b = true) := Iff.rfl
 
 /-- Vertex parameter obtained by minimizing tuple length `k` under the literal `main.tex` line 111
-predicate `IsLiteralLine111FunctionOf` (`arXiv:2301.09493v1`, Section 2). -/
+predicate `IsLiteralLine111FunctionOf` (`arXiv:2301.09493v2`, Section 2). -/
 @[expose] noncomputable def literalLine111VertexFunctionality {V : Type*} (G : SimpleGraph V)
     (y : V) : ℕ :=
   sInf {k : ℕ | ∃ x : Fin k → V, IsLiteralLine111FunctionOf G y x}
@@ -105,7 +105,7 @@ lemma literalLine111VertexFunctionality_def {V : Type*} (G : SimpleGraph V) (y :
     literalLine111VertexFunctionality G y =
       sInf {k : ℕ | ∃ x : Fin k → V, IsLiteralLine111FunctionOf G y x} := rfl
 
-/-- Under the literal formula of `arXiv:2301.09493v1`, Section 2 (`main.tex` line 111), a tuple
+/-- Under the literal formula of `arXiv:2301.09493v2`, Section 2 (`main.tex` line 111), a tuple
 `x : Fin k → V` determines `y` if and only if `Set.range x` covers either all neighbors of `y` or
 all non-neighbors of `y`, so `literalLine111VertexFunctionality G y` equals
 `min (G.degree y) (Fintype.card V - 1 - G.degree y)`. -/
@@ -205,7 +205,7 @@ private lemma degree_two_cliques {m : ℕ} (y : Fin m ⊕ Fin m)
   | inr u => rw [neighborSet_sum_inr, Set.ncard_image_of_injective _ Sum.inr_injective, htop u]
 
 /-- For every `m ≥ 1` and every vertex `y` of `completeGraph (Fin m) ⊕g completeGraph (Fin m)`,
-the literal `main.tex` line 111 parameter (`arXiv:2301.09493v1`, Section 2) evaluates to `m - 1`. -/
+the literal `main.tex` line 111 parameter (`arXiv:2301.09493v2`, Section 2) evaluates to `m - 1`. -/
 theorem literalLine111VertexFunctionality_two_cliques {m : ℕ} (hm : 1 ≤ m) (y : Fin m ⊕ Fin m) :
     literalLine111VertexFunctionality (completeGraph (Fin m) ⊕g completeGraph (Fin m)) y =
       m - 1 := by
@@ -216,13 +216,13 @@ theorem literalLine111VertexFunctionality_two_cliques {m : ℕ} (hm : 1 ≤ m) (
 
 /-- Every vertex of the `20`-vertex closed-interval graph
 `completeGraph (Fin 10) ⊕g completeGraph (Fin 10)` has `literalLine111VertexFunctionality` equal to
-`9`, illustrating the typographical slip `f(A(y, x_1), ..., A(y, x_k))` in `arXiv:2301.09493v1`,
+`9`, illustrating the typographical slip `f(A(y, x_1), ..., A(y, x_k))` in `arXiv:2301.09493v2`,
 Section 2 (`main.tex` line 111). -/
 theorem literalLine111VertexFunctionality_two_cliques_ten (y : Fin 10 ⊕ Fin 10) :
     literalLine111VertexFunctionality (completeGraph (Fin 10) ⊕g completeGraph (Fin 10)) y = 9 :=
   literalLine111VertexFunctionality_two_cliques (by omega) y
 
-/-- Combined counterexample for `arXiv:2301.09493v1`, Section 2 (`main.tex` line 111):
+/-- Combined counterexample for `arXiv:2301.09493v2`, Section 2 (`main.tex` line 111):
 `G₂₀ := completeGraph (Fin 10) ⊕g completeGraph (Fin 10)` is a `20`-vertex closed-interval graph
 whose standard functionality is at most `8` (in fact at most `1`), whereas every vertex `y`
 satisfies `literalLine111VertexFunctionality G₂₀ y = 9 > 8`. -/
@@ -252,14 +252,14 @@ theorem vertexSymmDiff_two_cliques_three :
   vertexSymmDiff_eq_zero_iff_areWeakTwins.mpr areTwins_two_cliques_three
 
 /-- In `completeGraph (Fin 3) ⊕g completeGraph (Fin 3)`, `Sum.inl 0` has
-`literalLine111VertexFunctionality` equal to `2` (`arXiv:2301.09493v1`, Section 2, `main.tex`
+`literalLine111VertexFunctionality` equal to `2` (`arXiv:2301.09493v2`, Section 2, `main.tex`
 line 111). -/
 theorem literalLine111VertexFunctionality_two_cliques_three :
     literalLine111VertexFunctionality (completeGraph (Fin 3) ⊕g completeGraph (Fin 3))
       (Sum.inl 0) = 2 :=
   literalLine111VertexFunctionality_two_cliques (by omega) (Sum.inl 0)
 
-/-- Combined twin counterexample for `arXiv:2301.09493v1`, Section 2 (`main.tex` lines 111 and
+/-- Combined twin counterexample for `arXiv:2301.09493v2`, Section 2 (`main.tex` lines 111 and
 131–133): `G₆ := completeGraph (Fin 3) ⊕g completeGraph (Fin 3)` is a `6`-vertex closed-interval
 graph in which `Sum.inl 0` and `Sum.inl 1` are weak twins with `vertexSymmDiff = 0`, yet
 `literalLine111VertexFunctionality G₆ (Sum.inl 0) = 2`, strictly exceeding

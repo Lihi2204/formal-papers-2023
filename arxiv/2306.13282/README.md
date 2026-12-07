@@ -1,13 +1,15 @@
-# Bounded-Diameter Tree-Decompositions (`arXiv:2306.13282v1`)
+# Bounded-Diameter Tree-Decompositions (`arXiv:2306.13282v3`)
 
-Complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Eli Berger and Paul Seymour's *Bounded-diameter tree-decompositions* (`main.tex`, `arXiv:2306.13282v1`). All paper declarations live strictly in `namespace Papers.arxiv_2306_13282`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Eli Berger and Paul Seymour's *Bounded-diameter tree-decompositions* (`main.tex`, `arXiv:2306.13282v3`). All paper declarations live strictly in `namespace Papers.arxiv_2306_13282`.
 
 ## Source & Attribution
 
 - **Title**: *Bounded diameter tree-decompositions*
 - **Author(s)**: Eli Berger, Paul Seymour
 - **Copyright**: Copyright © 2023 Eli Berger, Paul Seymour (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.13282 (`arXiv:2306.13282v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2306.13282 (`arXiv:2306.13282v3`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -71,7 +73,7 @@ Umbrella module: [`Papers/arxiv_2306_13282.lean`](Papers/arxiv_2306_13282/).
 
 ## Formalization Notes
 
-Three minor source-statement divergences in `main.tex` (`arXiv:2306.13282v1`) are backed by explicit counterexamples under standard Lean axioms in [`Counterexamples.lean`](Papers/arxiv_2306_13282/Counterexamples.lean) alongside sharp repaired theorems throughout the main modules:
+Three minor source-statement divergences in `main.tex` (`arXiv:2306.13282v3`) are backed by explicit counterexamples under standard Lean axioms in [`Counterexamples.lean`](Papers/arxiv_2306_13282/Counterexamples.lean) alongside sharp repaired theorems throughout the main modules:
 
 1. **Infinite `odw(G)` guard in constructive `\label{mainthm3}` (`main.tex:416–420`)**:
    - The scalar inequality $\mathrm{glc}(G) \ge 2 \lfloor \mathrm{odw}(G) / 2 \rfloor$ holds in $\mathbb{N}_\infty$ for all graphs (`two_mul_div_two_le_glc_of_le_odw`, `glc_eq_top_of_odw_eq_top`). However, a simple graph with cycles and $\mathrm{odw}(G) = \top$ cannot contain a finite simple cycle with finite paths of length $\lfloor \mathrm{odw}(G) / 2 \rfloor = \infty$ (and when $G$ is non-acyclic with $\mathrm{odw}(G) = 1$, $\lfloor \mathrm{odw}(G)/2 \rfloor = 0$ yields length-$0$ walks rather than non-nil `IsCycleArc` paths).

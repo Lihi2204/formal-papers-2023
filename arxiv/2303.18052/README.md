@@ -1,5 +1,7 @@
 # Sliding Mode Observer for Set-valued Lur'e Systems and Chattering Removing
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Samir Adly and Ba Khiet Le**, *Sliding Mode Observer for Set-valued Lur'e
 Systems and Chattering Removing* (`arXiv:2303.18052v2`), verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s or custom axioms.
@@ -19,8 +21,8 @@ Systems and Chattering Removing* (`arXiv:2303.18052v2`), verified under standard
   (https://creativecommons.org/licenses/by/4.0/legalcode), the original work and this adaptation are
   provided "as-is" and "as-available", without warranties or representations of any kind, express,
   implied, statutory, or otherwise.
-- **Modification / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2303.18052/`, the
-  umbrella module `Papers/arxiv-2303.18052.lean`, and this companion `README.md` (`## Formalization Notes`)
+- **Modification / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2303_18052/` and this
+  companion `README.md` (`## Formalization Notes`)
   constitute an AI-generated formal mathematical adaptation of `arXiv:2303.18052v2`, translating the
   preprint's definitions, assumptions, lemmas, remarks, theorems, and examples into machine-checked
   Lean 4 proofs and documenting statement clarifications and repairs under `## Formalization Notes`.

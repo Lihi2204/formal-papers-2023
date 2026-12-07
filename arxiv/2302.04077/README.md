@@ -1,5 +1,7 @@
 # MGProx: A Nonsmooth Multigrid Proximal Gradient Method with Adaptive Restriction for Strongly Convex Optimization (`arXiv:2302.04077v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithms, intermediate lemmas, propositions,
 theorems, corollaries, and counterexamples of `arXiv:2302.04077v3` inside
 `namespace Papers.arxiv_2302_04077`, verified under standard Lean axioms (`propext`,

@@ -27,7 +27,7 @@ chain forests, the proofs of Conjecture 1.2 (`card_cfRefinedSet_eq`) and Theorem
 (`varphiPoly_coeff_pos`), and Theorem 1.3 (`panhandle_isEhrhartPositive`) with its minimal and
 uniform matroid specializations from Danai Deligeorgaki, Daniel McGinnis, and Andrés R.
 Vindas-Meléndez, *"Ehrhart Bounds for Panhandle and Paving Matroids through Enumeration of Chain
-Forests"* (`arXiv:2311.01640v2`), proved under standard Lean axioms.
+Forests"* (`arXiv:2311.01640v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Forests"* (`arXiv:2311.01640v2`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - Lines 657–662 (Theorem 2.4 `\label{lah theorem}`): `card_cfSet_eq`.
 - Lines 220–225 and 1193–1306 (Conjecture 1.2 `\label{conj:main}`, Section 4 proof via

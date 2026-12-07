@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,9 +17,10 @@ module
 -/
 
 
+public import PaperLib.Analysis.Complex.HardySpace.HalfPlaneHilbert.PaleyWiener
 public import PaperLib.Analysis.Complex.HardySpace.ToeplitzKernel.Basic
-public import Papers.arxiv_2309_08306.Defs
 
+import Papers.arxiv_2309_08306.Defs
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
@@ -27,9 +28,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Minimal Toeplitz Kernels and Multiplication by $s$ on $H^2(\mathbb{C}_+)$
 
 Formalization of minimal Toeplitz kernels $K_{\min}(g)$ on $H^2(\mathbb{C}_+)$ and difference
-quotients for multiplication by $s$ (Lemma 3.5 `\label{minkernel}` and Lemma 3.6 `\label{lem gs}`)
+quotients for multiplication by $s$ (Lemmas 3.5 and 3.6)
 from Section 3 of Y. Liang and J. R. Partington, *Cyclic nearly invariant subspaces for semigroups
-of isometries* (`main.tex`, lines 321–333, arXiv:2309.08306v1),
+of isometries* (`main.tex`, lines 321–333, arXiv:2309.08306v2),
 under standard Lean axioms.
 
 ## Main declarations
@@ -44,8 +45,8 @@ under standard Lean axioms.
   `Papers.arxiv_2309_08306.halfPlaneMul_mem_topologicalClosure_span_of_halfPlaneFunction_eq_mul`.
 
 ## Source correspondence
-`main.tex` (arXiv:2309.08306v1), Section 3 (lines 321–333):
-Lemma 3.5 (`\label{minkernel}`, lines 321–323) and Lemma 3.6 (`\label{lem gs}`, line 325).
+`main.tex` (arXiv:2309.08306v2), Section 3 (lines 321–333):
+Lemma 3.5 (lines 321–323) and Lemma 3.6 (line 325).
 -/
 
 public section

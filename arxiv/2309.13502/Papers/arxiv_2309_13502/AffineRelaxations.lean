@@ -29,10 +29,10 @@ import Mathlib.Topology.MetricSpace.Bounded
 import Mathlib.Topology.Order.Compact
 
 /-!
-# Strength of Continuous Relaxations for Affine and Coercive SPE Operators (`arXiv:2309.13502v1`)
+# Strength of Continuous Relaxations for Affine and Coercive SPE Operators (`arXiv:2309.13502v3`)
 
 Formalization of Section 3.3 (`sec:AffineCase` and `sec:ToyExample`) of Goyal and Richard
-(`arXiv:2309.13502v1`), comparing continuous relaxations of the KKT-based and Lagrangian
+(`arXiv:2309.13502v3`), comparing continuous relaxations of the KKT-based and Lagrangian
 duality-based single-level formulations under standard Lean axioms.
 
 ## Main declarations

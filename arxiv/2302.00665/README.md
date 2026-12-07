@@ -1,20 +1,22 @@
 # Necessary and sufficient conditions for posterior propriety for generalized linear mixed models
 
-Formalization in Lean 4 (`v4.36.0`) with standard axioms (`propext`, `Classical.choice`, `Quot.sound`) of the paper by Yalin Rao and Vivekananda Roy (`arXiv:2302.00665v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) with standard axioms (`propext`, `Classical.choice`, `Quot.sound`) of the paper by Yalin Rao and Vivekananda Roy (`arXiv:2302.00665v2`).
 
 ## Source & Attribution
 
 - **Title**: *Necessary and sufficient conditions for posterior propriety for generalized linear mixed models*
 - **Author(s)**: Yalin Rao, Vivekananda Roy
 - **Copyright**: Copyright © 2023 Yalin Rao, Vivekananda Roy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.00665 (`arXiv:2302.00665v1`); arXiv stat.ME (2023)
+- **Source**: https://arxiv.org/abs/2302.00665 (`arXiv:2302.00665v2`); arXiv stat.ME (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Formalizes all main theorems, lemmas, corollaries, and worked examples of Sections 2–5 and the Appendix of `glmmpropriety_final.tex` (`arXiv:2302.00665v1`), including:
+- Formalizes all main theorems, lemmas, corollaries, and worked examples of Sections 2–5 and the Appendix of `glmmpropriety_final.tex` (`arXiv:2302.00665v2`), including:
   - Sufficient conditions for posterior propriety under an improper uniform prior $\pi(\beta) \propto 1$ and proper gamma variance-component priors $\tau_j \sim \mathrm{Gamma}(a_j, b_j)$ ($a_j > p/2$, $b_j > 0$) for binomial, binary, and log-link Poisson GLMMs (Theorem 1, Corollary 1, Lemma 1);
   - Sufficient conditions under improper power priors ($b_j = 0$, $-q_j/2 < a_j < 0$) for binomial, binary, and log-link Poisson GLMMs (Theorem 2, Corollary 2, Lemma 2);
   - Necessary conditions for posterior propriety in binomial and binary GLMMs with $b_j \ge 0$ (Theorems 3–4 and Corollaries 3–4, with Theorem 4 / Corollary 4 generalized by dropping the superfluous full-column-rank hypothesis on $Z$) and full column rank necessity $\mathrm{rank}(X) = p$ for general exponential-family GLMMs with arbitrary proper random-effects covariance priors $\pi(\Psi)$ (Theorem 5);
@@ -35,7 +37,7 @@ Formalization in Lean 4 (`v4.36.0`) with standard axioms (`propext`, `Classical.
 
 ## Source Correspondence
 
-| Source Reference (`glmmpropriety_final.tex`, `arXiv:2302.00665v1`) | Lean 4 Declaration(s) |
+| Source Reference (`glmmpropriety_final.tex`, `arXiv:2302.00665v2`) | Lean 4 Declaration(s) |
 |:--- |:--- |
 | Section 2.1, Eq. `(4)` & Theorem 1 | `marginalConstBinomial`, `theosuf_binomial_gammaPrior`, `isProperPosterior_binomial_gammaPrior` |
 | Section 2.1.1, Corollary 1 | `matStarBinary`, `corsuf_binary_gammaPrior`, `ex_fullRank_binary_gammaPrior_proper` |

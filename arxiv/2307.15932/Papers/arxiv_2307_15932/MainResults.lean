@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev,
    "Solution to the Uniformly Fully Inert Subgroups Problem for Abelian Groups",
-   arXiv:2307.15932, https://arxiv.org/abs/2307.15932v1. Original paper copyright (c) 2023 the
+   arXiv:2307.15932, https://arxiv.org/abs/2307.15932v3. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov and Peter V. Danchev,
 "Solution to the Uniformly Fully Inert Subgroups Problem for Abelian Groups",
-arXiv:2307.15932 (arXiv:2307.15932v1), https://arxiv.org/abs/2307.15932v1,
+arXiv:2307.15932 (arXiv:2307.15932v3), https://arxiv.org/abs/2307.15932v3,
 https://doi.org/10.48550/arXiv.2307.15932. Original paper copyright (c) 2023 Andrey R. Chekhlov
 and Peter V. Danchev, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
@@ -34,7 +34,7 @@ import PaperLib.LinearAlgebra.End.ProductAutSum
 # Section 2: Solution to the Uniformly Fully Inert Subgroups Problem for Abelian Groups
 
 This module formalizes Section 2 (*The Solution*) of Andrey R. Chekhlov and Peter V. Danchev,
-*Solution to the Uniformly Fully Inert Subgroups Problem for Abelian Groups* (`arXiv:2307.15932v1`),
+*Solution to the Uniformly Fully Inert Subgroups Problem for Abelian Groups* (`arXiv:2307.15932v3`),
 inside `namespace Papers.arxiv_2307_15932`, settling the conjecture of
 Dardano–Dikranjan–Rinauro (`[DDR, Conjecture 5.2]`) and Dardano–Dikranjan–Salce
 (`[DDS, Conjecture 1.6]`) in the affirmative for arbitrary additive abelian groups:
@@ -91,7 +91,7 @@ Dardano–Dikranjan–Rinauro (`[DDR, Conjecture 5.2]`) and Dardano–Dikranjan�
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.15932v1`, Section 2):
+- `main.tex` (`arXiv:2307.15932v3`, Section 2):
   - Lemma `\label{1}` (lines 233–237): `characteristic_prod_self_isFullyInvariant`.
   - Proposition `\label{square}` (lines 245–249): `inClassU_prod_self`.
   - Fact 1 (line 260): `isUniformlyFullyInert_prod_self`.

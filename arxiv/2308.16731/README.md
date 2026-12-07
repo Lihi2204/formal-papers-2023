@@ -1,24 +1,26 @@
-# Global Non-Convex Polynomial Optimization over the Hypercube (`arXiv:2308.16731v1`)
+# Global Non-Convex Polynomial Optimization over the Hypercube (`arXiv:2308.16731v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) of Pierre-David Letourneau, Dalton Jones, Matthew
 Morse, and M. Harper Langston, *"An Efficient Framework for Global Non-Convex Polynomial
-Optimization over the Hypercube"*, `arXiv:2308.16731v1`.
+Optimization over the Hypercube"*, `arXiv:2308.16731v2`.
 
 ## Formalization Notes
 
 Mathematical discrepancies identified in the compiled preprint of Pierre-David Letourneau, Dalton
 Jones, Matthew Morse, and M. Harper Langston, *"An Efficient Framework for Global Non-Convex
-Polynomial Optimization over the Hypercube"*, `arXiv:2308.16731v1`
+Polynomial Optimization over the Hypercube"*, `arXiv:2308.16731v2`
 (`main.tex`). Each item cites the exact compiled location in
-`arXiv:2308.16731v1`, explains the mathematical discrepancy, and references both the compiling Lean
+`arXiv:2308.16731v2`, explains the mathematical discrepancy, and references both the compiling Lean
 counterexample on genuine carriers and the sharp amended theorem.
 
 ---
 
 ### 1. Disjunctive vs. Universal Component Condition in Corollary A.9
 
-- **Compiled source location (`arXiv:2308.16731v1`)**: Appendix A,
+- **Compiled source location (`arXiv:2308.16731v2`)**: Appendix A,
   Corollary A.9 (`main.tex` lines 742–764), together with the
   single-component converse sketch in the proof of Theorem 2.3 (`main.tex` lines 820–837).
 - **Note**: The first sentence of Corollary A.9 states that an element
@@ -57,7 +59,7 @@ counterexample on genuine carriers and the sharp amended theorem.
 
 ### 2. Representing-Measure / Flatness Hypothesis in the Appendix B Tail-Truncation Lemma
 
-- **Compiled source location (`arXiv:2308.16731v1`)**: Appendix B.2.1 (*Constraint simplification*,
+- **Compiled source location (`arXiv:2308.16731v2`)**: Appendix B.2.1 (*Constraint simplification*,
   unnumbered Lemma, `main.tex` lines 975–1017).
 - **Note**: For $2L > d \ge 0$, the lemma assumes only that the truncated 1D sequence
   $\{\mu_k\}_{k=0}^{2L}$ satisfies $\mathcal{M}_L(\mu) \succeq 0$ and $|\mu_k| \le 1$ for
@@ -87,7 +89,7 @@ counterexample on genuine carriers and the sharp amended theorem.
 
 ### 3. Componentwise vs. Product-Mass Normalization in Optimal Location Extraction (Appendix B.1)
 
-- **Compiled source location (`arXiv:2308.16731v1`)**: Appendix B.1 (*Optimal Location*
+- **Compiled source location (`arXiv:2308.16731v2`)**: Appendix B.1 (*Optimal Location*
   and Algorithm 2, `main.tex` lines 934–957).
 - **Note**: Equations (B.13)–(B.14) and Algorithm 2 divide each 1D marginal first moment
   $\mu^{(l)}_{i,1}$ by the full $D$-fold zeroth-moment product $\prod_{j=1}^D \mu^{(l)}_{j,0}$:
@@ -112,7 +114,7 @@ counterexample on genuine carriers and the sharp amended theorem.
 
 ### 4. Missing $\frac{1}{2}$ Prefactor in the Displayed Chebyshev Product Identity (Appendix B.2.3)
 
-- **Compiled source location (`arXiv:2308.16731v1`)**: Appendix B.2.3 (*Choice of polynomial
+- **Compiled source location (`arXiv:2308.16731v2`)**: Appendix B.2.3 (*Choice of polynomial
   basis*, `main.tex` line 1043).
 - **Note**: Line 1043 displays the Chebyshev product identity as
   $T_m(x) T_n(x) = T_{m+n}(x) + T_{|m-n|}(x)$, omitting the factor $\frac{1}{2}$ (at $m = n = 1$
@@ -132,7 +134,7 @@ counterexample on genuine carriers and the sharp amended theorem.
 
 ### 5. Burer–Monteiro Reformulation and Augmented Lagrangian Discrepancies (Appendix B)
 
-- **Compiled source location (`arXiv:2308.16731v1`)**: Appendix B (*Algorithm*,
+- **Compiled source location (`arXiv:2308.16731v2`)**: Appendix B (*Algorithm*,
   the Burer–Monteiro reformulation, the augmented Lagrangian, and the
   primal/dual subproblem displays, `main.tex` lines 870–911).
 - **Discrepancies**:
@@ -197,11 +199,11 @@ counterexample on genuine carriers and the sharp amended theorem.
 
 - **Title**: *An Efficient Framework for Global Non-Convex Polynomial Optimization over the Hypercube*
 - **Authors**: Pierre-David Letourneau, Dalton Jones, Matthew Morse, and M. Harper Langston
-- **Source**: [https://arxiv.org/abs/2308.16731](https://arxiv.org/abs/2308.16731) (`arXiv:2308.16731v1`, 2023-08-31; staged in `main.tex`)
+- **Source**: [https://arxiv.org/abs/2308.16731](https://arxiv.org/abs/2308.16731) (`arXiv:2308.16731v2`, 2023-08-31; staged in `main.tex`)
 - **Copyright**: Copyright © 2023 Pierre-David Letourneau, Dalton Jones, Matthew Morse, and M. Harper Langston, retained under the Creative Commons license below.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The original preprint is licensed without warranties of any kind as set forth in Section 5 of the CC BY 4.0 license ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2308.16731/` (and [`Papers/arxiv-2308.16731.lean`](Papers/arxiv_2308_16731/)), together with this `README.md`, are an AI-generated formalization adapted from `arXiv:2308.16731v1` by translating its mathematical definitions, statements, benchmark families, and proofs into machine-checked Lean 4. No endorsement by, or affiliation with, the original authors or Qualcomm Technologies Inc. is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2308.16731/` (and [`Papers/arxiv-2308.16731.lean`](Papers/arxiv_2308_16731/)), together with this `README.md`, are an AI-generated formalization adapted from `arXiv:2308.16731v2` by translating its mathematical definitions, statements, benchmark families, and proofs into machine-checked Lean 4. No endorsement by, or affiliation with, the original authors or Qualcomm Technologies Inc. is implied.
 
 ## Mathematical Scope
 
@@ -210,11 +212,11 @@ counterexample on genuine carriers and the sharp amended theorem.
   - **Sections 1–2 & Appendix A ([`Defs.lean`](Papers/arxiv_2308_16731/Defs.lean), [`MeasureExtension.lean`](Papers/arxiv_2308_16731/MeasureExtension.lean), [`DescentPaths.lean`](Papers/arxiv_2308_16731/DescentPaths.lean), [`GlobalOptimality.lean`](Papers/arxiv_2308_16731/GlobalOptimality.lean))**: All mathematical definitions, classical functional-analytic and univariate sum-of-squares pillars (Powers–Reznick / Fekete, Marcel Riesz cone extension, compact Hausdorff Riesz–Markov–Kakutani existence and uniqueness, bounded linear extension, Stone–Weierstrass polynomial density), product-measure moment extension (Proposition 2.1), total-variation continuity and surjectivity of the truncated moment map $\zeta : \mathcal{S}_L \to \mathcal{F}_L$ (Proposition A.6), moment-versus-measure global and local equivalence (Corollary A.7), global minimum equivalence between $\min_{[-1,1]^D} p$ and the semidefinite product-moment reformulation (Theorem 2.2), factorized measure-space descent paths (Proposition A.8), and local-to-global optimality characterizations on $\mathcal{S}_2$ (Corollary A.9), on $\mathcal{F}_2$, and on the finite-dimensional product-moment parameter space for both $L = 2$ (Theorem 2.3) and $L \ge 2$.
   - **Section 3 & Appendix B ([`Examples.lean`](Papers/arxiv_2308_16731/Examples.lean), [`AlgorithmDetails.lean`](Papers/arxiv_2308_16731/AlgorithmDetails.lean), [`TailAndChebyshev.lean`](Papers/arxiv_2308_16731/TailAndChebyshev.lean), [`GlobalOptimality.lean`](Papers/arxiv_2308_16731/GlobalOptimality.lean))**: Exact analytic global minimizers and uniqueness on $[-1, 1]^D$ for every dimension $D \ge 1$ on both non-convex Chebyshev benchmark families $f_D$ (Numerical Example 1, exact minimum $-2$ at $0$) and $g_D$ (Numerical Example 2, exact minimum at $t_* = (-3 - \sqrt{2057}) / 64 \in (-0.75555, -0.75553)$ with value in $(-1.3912, -1.3911)$), end-to-end instantiations of Theorem 2.3 on both $f_D$ and $g_D$, full-rank Burer–Monteiro factorization equivalence ($A \succeq 0 \iff \exists R,\, A = R R^\top$), normalized rescaling and full-problem equivalence between the product-moment SDP reformulation and the $K = L \cdot D ((d+1)^2 + d^2 + 1) + 1$ equality-constrained Burer–Monteiro system (including unboundedness when the unit-mass constraint $\sum_l \mu^{(l)}_{1,0} = 1$ is omitted and containment inside `bmMomentBox`), equality-constrained augmented Lagrangian saddle-point optimality over any primal domain containing the feasible locus (with an explicit $D = 3$ unbounded-below counterexample on the unconstrained space and a non-degenerate $D = 3$ saddle-point witness on `bmMomentBox`) and dual gradient-ascent step, unique-minimizer location extraction, the tail-moment truncation bound (with Curto–Fialkow flat moment specialization), and Hankel-plus-Toeplitz Chebyshev moment matrices.
   - **Out-of-scope empirical material**: Empirical C/C++ wall-clock runtime measurements, relative-error plots, and L-BFGS / Wolfe line-search parameter tables in Section 3 and Appendix B.2.4–B.2.6 are numerical experiments rather than formal mathematical theorems.
-- **Statement discrepancies**: Five statement discrepancies in `arXiv:2308.16731v1` (the disjunctive `or` phrasing in Corollary A.9 vs. universal quantification over $l$, the representing-measure / flatness hypothesis in the Appendix B.2.1 tail-truncation lemma, componentwise vs. product-mass normalization in Appendix B.1 location extraction, a missing $\frac{1}{2}$ prefactor in the displayed Chebyshev product identity in Appendix B.2.3, and the omitted unit-mass constraint $\sum_l \mu^{(l)}_{1,0} = 1$, $D \ge 3$ unconstrained augmented-Lagrangian unboundedness, and moment-dimension / dual-step display typos in Appendix B) are documented with compiling counterexamples and sharp amended theorems in `## Formalization Notes`.
+- **Statement discrepancies**: Five statement discrepancies in `arXiv:2308.16731v2` (the disjunctive `or` phrasing in Corollary A.9 vs. universal quantification over $l$, the representing-measure / flatness hypothesis in the Appendix B.2.1 tail-truncation lemma, componentwise vs. product-mass normalization in Appendix B.1 location extraction, a missing $\frac{1}{2}$ prefactor in the displayed Chebyshev product identity in Appendix B.2.3, and the omitted unit-mass constraint $\sum_l \mu^{(l)}_{1,0} = 1$, $D \ge 3$ unconstrained augmented-Lagrangian unboundedness, and moment-dimension / dual-step display typos in Appendix B) are documented with compiling counterexamples and sharp amended theorems in `## Formalization Notes`.
 
 ## Module Architecture & Section Mapping
 
-| Module | Lines | Compiled Source Sections (`arXiv:2308.16731v1`) | Mathematical Contents |
+| Module | Lines | Compiled Source Sections (`arXiv:2308.16731v2`) | Mathematical Contents |
 |:--- | ---: |:--- |:--- |
 | [`Defs.lean`](Papers/arxiv_2308_16731/Defs.lean) | 1,412 | Sec. 1.2, Sec. 2 | `hypercube D`, `polyMinValue`, 1D Hankel & `1 - x^2` localizing matrices (`momentMatrixOneD`, `localizingMatrixBoxOneD`), `IsMomentReformFeasible`, `momentReformObj`, `$\mathcal{F}_L$` (`momentImageSet`), `$\mathcal{S}_L$` (`measureMixtureSet`), and total-variation Lipschitz map `momentMapζ` |
 | [`MeasureExtension.lean`](Papers/arxiv_2308_16731/MeasureExtension.lean) | 1,212 | Sec. 2.1, App. A (Prop. 2.1, Thm. 2.2, Thm. A.1–Cor. A.7) | Fekete representation $p = f^2 + (1 - X^2) g^2$, Riesz extension, Riesz–Markov–Kakutani, BLT, Weierstrass density, Proposition 2.1 product-measure extension, Proposition A.6, Corollary A.7, and Theorem 2.2 |

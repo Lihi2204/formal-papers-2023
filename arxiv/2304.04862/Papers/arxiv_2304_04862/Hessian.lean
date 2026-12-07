@@ -56,6 +56,8 @@ bi-fidelity objective functional $\mathsf{J}(\bm{\alpha})$ from Pinti and Oberai
   `Papers.arxiv_2304_04862.projectedPointHessMatrix`: unit residual direction and Hessian of
   the projected bi-fidelity point $z^i$.
 - `Papers.arxiv_2304_04862.hessianMatrix_eq_projectedPoint`,
+  `Papers.arxiv_2304_04862.hasDerivAt_totalObjectiveGradEntry_coord`,
+  `Papers.arxiv_2304_04862.deriv_totalObjectiveGradEntry_coord`,
   `Papers.arxiv_2304_04862.dotProduct_hessianMatrix_mulVec`,
   `Papers.arxiv_2304_04862.dotProduct_hessianMatrix_mulVec_ge_ip`: exact coordinate and
   quadratic-form Hessian identities and Rayleigh-quotient lower bound.
@@ -246,7 +248,7 @@ theorem hasFDerivAt_biFidelityPointDerivCLM {NBar N K D : ℕ} [NeZero N]
   dsimp only; rw [biFidelityPointDerivCLM_def]; exact Finset.sum_congr rfl fun j _ ↦ rfl
 
 /-- Bilinear second Fréchet differential of the total objective $\mathsf{J}(\bm{\alpha})$
-(Appendix B, eqs. (29)--(30)):
+(Appendix B, eq. (23)):
 $$(h_1, h_2) \mapsto \frac{2}{N} \Big[
   \sum_{i=1}^{N} \langle \bm{w}^i - \bm{u}^i, D^2 \bm{w}^i[h_1, h_2] \rangle +
   \sum_{i=1}^{N} \langle D\bm{w}^i[h_1], D\bm{w}^i[h_2] \rangle +
@@ -418,7 +420,7 @@ theorem totalObjectiveHessCLM_symm {NBar N K D : ℕ} [NeZero N]
 
 /-- Coordinate Hessian matrix $H_{(p,q),(u,v)} = \partial^2 \mathsf{J} /
 (\partial\alpha_{pq} \partial\alpha_{uv})$ indexed by `Fin N × Fin K` (Appendix B, eq.
-(30)). -/
+(23)). -/
 noncomputable def hessianMatrix {NBar N K D : ℕ}
     (uBar : Fin NBar → EuclideanSpace ℝ (Fin D)) (uHigh : Fin N → EuclideanSpace ℝ (Fin D))
     (hN : N ≤ NBar) (τ ω : ℝ) (lam : Fin K → ℝ) (Φ : Fin K → Fin NBar → ℝ)
@@ -528,7 +530,7 @@ lemma projectedPointHessCLM_apply {NBar N K D : ℕ}
     ContinuousLinearMap.compL_apply, innerSL_apply_apply]
 
 /-- Coordinate Hessian matrix $\partial^2 z^i / (\partial\alpha_{pq} \partial\alpha_{uv})$
-indexed by `Fin N × Fin K` (Appendix B, eqs. (30)--(32)). -/
+indexed by `Fin N × Fin K` (Appendix B, eqs. (23)--(25)). -/
 noncomputable def projectedPointHessMatrix {NBar N K D : ℕ}
     (uBar : Fin NBar → EuclideanSpace ℝ (Fin D)) (uHigh : Fin N → EuclideanSpace ℝ (Fin D))
     (hN : N ≤ NBar) (Φ : Fin K → Fin NBar → ℝ) (α₀ α : Fin N → Fin K → ℝ) (i : Fin N) :
@@ -606,7 +608,7 @@ lemma unflattenVec_apply {N K : ℕ} (x : Fin N × Fin K → ℝ) (u : Fin N) (v
 
 /-! ### 4. Exact Coordinate and Quadratic-Form Hessian Identities -/
 
-/-- Exact coordinate entry identity for the Hessian matrix (Appendix B, eq. (30)):
+/-- Exact coordinate entry identity for the Hessian matrix (Appendix B, eq. (23)):
 $$H_{pquv} = \frac{2}{N} \Big[
   \sum_{i=1}^{N} \|\bm{w}^i - \bm{u}^i\|
     \frac{\partial^2 z^i}{\partial\alpha_{pq}\partial\alpha_{uv}} +
@@ -643,6 +645,52 @@ theorem hessianMatrix_eq_projectedPoint {NBar N K D : ℕ}
       by_cases hpu : p = u <;> by_cases hqv : q = v <;> simp [basisMatrix_apply, hpu, hqv]
     rw [hkron]; ring
 
+/-- For $N \ge 1$, the coordinate partial derivative of the $(p, q)$-th gradient entry
+$\partial \mathsf{J} / \partial \alpha_{pq}$ with respect to $\alpha_{uv}$ is
+`hessianMatrix ... (p, q) (u, v)` (Appendix B, eq. (23)). -/
+theorem hasDerivAt_totalObjectiveGradEntry_coord {NBar N K D : ℕ} [NeZero N]
+    (uBar : Fin NBar → EuclideanSpace ℝ (Fin D)) (uHigh : Fin N → EuclideanSpace ℝ (Fin D))
+    (hN : N ≤ NBar) (τ ω : ℝ) (lam : Fin K → ℝ) (Φ : Fin K → Fin NBar → ℝ)
+    (α : Fin N → Fin K → ℝ) (p u : Fin N) (q v : Fin K) (t₀ : ℝ) :
+    HasDerivAt
+      (fun t : ℝ ↦ totalObjectiveGradEntry uBar uHigh hN τ ω lam Φ (α + t • basisMatrix u v) p q)
+      (hessianMatrix uBar uHigh hN τ ω lam Φ (α + t₀ • basisMatrix u v) (p, q) (u, v)) t₀ := by
+  have heval : HasFDerivAt
+      (fun x : Fin N → Fin K → ℝ ↦
+        totalObjectiveDerivCLM uBar uHigh hN τ ω lam Φ x (basisMatrix p q))
+      ((ContinuousLinearMap.apply ℝ ℝ (basisMatrix p q)).comp
+        (totalObjectiveHessCLM uBar uHigh hN τ ω lam Φ (α + t₀ • basisMatrix u v)))
+      (α + t₀ • basisMatrix u v) :=
+    (ContinuousLinearMap.apply ℝ ℝ (basisMatrix p q)).hasFDerivAt.comp
+      (α + t₀ • basisMatrix u v)
+      (hasFDerivAt_totalObjectiveDerivCLM uBar uHigh hN τ ω lam Φ (α + t₀ • basisMatrix u v))
+  have hline : HasDerivAt (fun t : ℝ ↦ α + t • basisMatrix u v) (basisMatrix u v) t₀ := by
+    simpa using ((hasDerivAt_id t₀).smul_const (basisMatrix u v)).const_add α
+  have hcomp := heval.comp_hasDerivAt t₀ hline
+  dsimp only [Function.comp_def] at hcomp
+  have hcongr : (fun t : ℝ ↦
+      totalObjectiveDerivCLM uBar uHigh hN τ ω lam Φ (α + t • basisMatrix u v) (basisMatrix p q)) =
+      fun t : ℝ ↦
+        totalObjectiveGradEntry uBar uHigh hN τ ω lam Φ (α + t • basisMatrix u v) p q := by
+    ext t; exact totalObjectiveDerivCLM_basisMatrix uBar uHigh hN τ ω lam Φ _ p q
+  rw [hcongr] at hcomp
+  convert hcomp using 1
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply, hessianMatrix_apply]
+  exact totalObjectiveHessCLM_symm uBar uHigh hN τ ω lam Φ (α + t₀ • basisMatrix u v)
+    (basisMatrix p q) (basisMatrix u v)
+
+/-- Explicit `deriv` formula for the second coordinate partial derivative of $\mathsf{J}$
+(Appendix B, eq. (23)). -/
+theorem deriv_totalObjectiveGradEntry_coord {NBar N K D : ℕ} [NeZero N]
+    (uBar : Fin NBar → EuclideanSpace ℝ (Fin D)) (uHigh : Fin N → EuclideanSpace ℝ (Fin D))
+    (hN : N ≤ NBar) (τ ω : ℝ) (lam : Fin K → ℝ) (Φ : Fin K → Fin NBar → ℝ)
+    (α : Fin N → Fin K → ℝ) (p u : Fin N) (q v : Fin K) (t₀ : ℝ) :
+    deriv
+        (fun t : ℝ ↦ totalObjectiveGradEntry uBar uHigh hN τ ω lam Φ (α + t • basisMatrix u v) p q)
+        t₀ =
+      hessianMatrix uBar uHigh hN τ ω lam Φ (α + t₀ • basisMatrix u v) (p, q) (u, v) :=
+  (hasDerivAt_totalObjectiveGradEntry_coord uBar uHigh hN τ ω lam Φ α p u q v t₀).deriv
+
 /-- Expansion of a continuous bilinear form in the elementary coordinate basis `basisMatrix`. -/
 private lemma clm2_unflattenVec {N K : ℕ}
     (B : (Fin N → Fin K → ℝ) →L[ℝ] (Fin N → Fin K → ℝ) →L[ℝ] ℝ)
@@ -664,7 +712,7 @@ private lemma clm2_unflattenVec {N K : ℕ}
   refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
 
 /-- Quadratic form of the coordinate Hessian matrix equals `totalObjectiveHessCLM` on the
-unflattened perturbation (Appendix B, eq. (31)). -/
+unflattened perturbation (Appendix B, eq. (24)). -/
 theorem dotProduct_hessianMatrix_mulVec {NBar N K D : ℕ}
     (uBar : Fin NBar → EuclideanSpace ℝ (Fin D)) (uHigh : Fin N → EuclideanSpace ℝ (Fin D))
     (hN : N ≤ NBar) (τ ω : ℝ) (lam : Fin K → ℝ) (Φ : Fin K → Fin NBar → ℝ)
@@ -728,7 +776,7 @@ theorem minResidualHessEig_le {NBar N K D : ℕ} [NeZero N] [NeZero K]
       (projectedPointHessMatrix_isHermitian uBar uHigh hN Φ α α i).eigenvalues k := by
   rw [minResidualHessEig_def]; exact Finset.inf'_le _ (Finset.mem_univ (i, k))
 
-/-- Lower bound on the Hessian quadratic form (Appendix B, eq. (32)): for $N \ge 1$,
+/-- Lower bound on the Hessian quadratic form (Appendix B, eq. (25)): for $N \ge 1$,
 $\tau > 0$, $\omega \ge 0$, $\lambda_q \ge 0$, and uniform eigenvalue lower bound $\zeta$,
 $$\tilde{\bm{\alpha}}^\top H \tilde{\bm{\alpha}} \ge \frac{2}{N} \Big[
   \zeta \Big(\sum_{i=1}^{N} \|\bm{w}^i - \bm{u}^i\|\Big) \|\tilde{\bm{\alpha}}\|_F^2 +

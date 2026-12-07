@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Nenna, Paul Pegon, "Convergence rate
-   of entropy-regularized multi-marginal optimal transport costs", arXiv:2307.03023v1,
+   of entropy-regularized multi-marginal optimal transport costs", arXiv:2307.03023v3,
    https://arxiv.org/abs/2307.03023, DOI: https://doi.org/10.4153/s0008414x24000257. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Integral.Pi
 
 This module removes unassumed global uniform-boundedness and global ambient measurability
 hypotheses from the Section 2 Schrödinger-system and optimality theorems of Nenna and Pegon
-(2024, `arXiv:2307.03023v1`) whenever `c` is continuous on compact marginal supports
+(2024, `arXiv:2307.03023v3`) whenever `c` is continuous on compact marginal supports
 `Set.univ.pi K` (`ContinuousOn c (Set.univ.pi K)`):
 
 * `exists_measurable_ae_eq_of_continuousOn`: produces a globally bounded `Measurable` extension

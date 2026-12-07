@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander A. Davydov, Stefano Marcugini,
    Fernanda Pambianco, "Further results on covering codes with radius R and codimension tR + 1",
-   arXiv:2310.02715 (v1), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
+   arXiv:2310.02715 (v2), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Large-`q` Step Thresholds and Uncovered-Point Bounds (Lemma 3.6)
 
 This module formalizes Lemma 3.6 (`\label{lem42:w>=}`, Eq. (3.19)) of Davydov, Marcugini, and
-Pambianco (`arXiv:2310.02715v1`) under standard Lean axioms, proving that for any fixed `R ≥ 3`
+Pambianco (`arXiv:2310.02715v2`) under standard Lean axioms, proving that for any fixed `R ≥ 3`
 and `k ≥ R! / R^(R - 2)`, all sufficiently large finite fields `F` admit a greedy
 `ConstructionBTrace` of length `stepCount k R (Fintype.card F)` leaving at most `1` (hence `≤ R`)
 uncovered point.
@@ -39,7 +39,7 @@ uncovered point.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.02715v1`, Section 3.2, lines 759–784): `eventually_fProd_threshold`,
+* `main.tex` (`arXiv:2310.02715v2`, Section 3.2, lines 759–784): `eventually_fProd_threshold`,
   `eventually_optStepCount_fProd_threshold`,
   `eventually_greedy_trace_uncovered_le_one`.
 * `nonvacuity_R3_values`: sanity evaluation of `gBound`, `dMinus`, `dPlus` at `R = 3`.

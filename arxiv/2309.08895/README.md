@@ -1,5 +1,7 @@
 # CDDM: Channel Denoising Diffusion Models for Wireless Semantic Communications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `CDDM.tex` of `arXiv:2309.08895v1` (*"CDDM: Channel Denoising Diffusion Models for Wireless Semantic Communications"*, by Tong Wu, Zhiyong Chen, Dazhi He, Liang Qian, Yin Xu, Meixia Tao, and Wenjun Zhang).

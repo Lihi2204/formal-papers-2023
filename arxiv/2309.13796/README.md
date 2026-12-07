@@ -1,5 +1,7 @@
 # Using Z3 to Verify Inferences in Fragments of Linear Logic (`arXiv:2309.13796`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, first-order theories, consistency proofs,
 derived inference rules, and countermodels from *Using Z3 to Verify Inferences in Fragments of
 Linear Logic* (`arXiv:2309.13796`, EPTCS 389, 2023). All results are proved in Lean with standard
@@ -11,7 +13,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no add
 - **Authors**: Alen Docef, Radu Negulescu, and Mihai Prunescu
 - **Copyright**: Copyright © 2023 A. Docef, R. Negulescu & M. Prunescu (retained under the source
   license as indicated in the published EPTCS LaTeX source)
-- **Source**: [https://arxiv.org/abs/2309.13796](https://arxiv.org/abs/2309.13796) (`arXiv:2309.13796`;
+- **Source**: [https://arxiv.org/abs/2309.13796](https://arxiv.org/abs/2309.13796) (`arXiv:2309.13796v1`;
   published in *Proceedings of the 7th Symposium on Working Formal Methods (FROM 2023)*, EPTCS 389,
   2023, pp. 11–25, DOI: [10.4204/EPTCS.389.2](https://doi.org/10.4204/EPTCS.389.2))
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),

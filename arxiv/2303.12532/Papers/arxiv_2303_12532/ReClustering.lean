@@ -29,14 +29,14 @@ Support Vector Machines* (`arXiv:2303.12532`):
    built on `ProbabilityTheory.partitionWCSS`, and the centroid norm bound
    `‖s.centroid ℝ xU‖ ≤ dataMaxNorm xL xU` (`norm_centroid_le_dataMaxNorm`).
 2. **Clustered MIQP `(P4)`**: feasibility `IsClusteredCS3VMFeasible` and
-   optimality `IsClusteredCS3VMOptimal`, plus Proposition 1 (`\label{lemma3}`,
-   `proposition1_valid_bigM_clustered`) establishing validity of `validBigM` for `(P4)` whenever
+   optimality `IsClusteredCS3VMOptimal`, plus Proposition 1
+   (`proposition1_valid_bigM_clustered`) establishing validity of `validBigM` for `(P4)` whenever
    every cluster is nonempty (`e_j ≥ 1`).
 3. **Algorithm 1 (`RCM`)**: hyperplane cluster cutting
    `HyperplaneCutsCluster`, same-side characterization `ClusterOnSameSide`, cut-cluster splitting
-   `splitCutClusters`, transition relation `RCMStep` / `RCMTrace`, Theorem 3 (`\label{finite}`,
-   `theorem3_rcm_finite_termination`: termination in at most `m - k¹` split iterations), and
-   Theorem 4 (`\label{theoupper}`, `theorem4_rcm_feasible_upper_bound`: feasibility and upper
+   `splitCutClusters`, transition relation `RCMStep` / `RCMTrace`, Theorem 3
+   (`theorem3_rcm_finite_termination`: termination in at most `m - k¹` split iterations), and
+   Theorem 4 (`theorem4_rcm_feasible_upper_bound`: feasibility and upper
    bound for `(P3)` with `M = 2√(2f̄) max_i ‖x^i‖ + 1`).
 
 ## Main declarations

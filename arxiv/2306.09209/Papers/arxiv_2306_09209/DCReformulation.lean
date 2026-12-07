@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basharat Rashid, Majed Haddad, Shahid
    Mehraj Shah, "Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap
-   Channel with Incomplete CSI", arXiv:2306.09209 (v1), https://arxiv.org/abs/2306.09209.
+   Channel with Incomplete CSI", arXiv:2306.09209 (v2), https://arxiv.org/abs/2306.09209.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ This module formalizes the Difference-of-Convex (DC) reformulation of centralize
 sum-rate maximization, its exact log-sum-exp convex minorizer, variational equivalence with the
 centralized social optimum, non-degenerate two-state ($L = 2$) counterexamples for the printed
 subscript and simultaneous-relaxation discrepancies, and the joint Section V efficiency and DC
-non-vacuity theorem from Sections IV-A and V of Rashid, Haddad, and Shah (`arXiv:2306.09209v1`).
+non-vacuity theorem from Sections IV-A and V of Rashid, Haddad, and Shah (`arXiv:2306.09209v2`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ non-vacuity theorem from Sections IV-A and V of Rashid, Haddad, and Shah (`arXiv
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.09209v1`):
+Anchored to `main.tex` (`arXiv:2306.09209v2`):
 - `\label{eq:32}`–`\label{eq:34}` (Section IV-A, lines 335–352): `dcTermBob`, `dcTermEve`,
   `dcObjective`, `dcTermBobLog2`, `dcTermEveLog2`, `dcObjectiveLog2`, `convexOn_dcTermBob`,
   `convexOn_dcTermEve`, `convexOn_dcTermBobLog2`, `convexOn_dcTermEveLog2`,

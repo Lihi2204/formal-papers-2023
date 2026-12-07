@@ -11,8 +11,9 @@ module
 -/
 
 public import Mathlib.RingTheory.PowerSeries.Basic
-public import Papers.arxiv_2305_10117.Equivalence
+public import Papers.arxiv_2305_10117.Defs
 
+import Papers.arxiv_2305_10117.Equivalence
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -23,34 +24,42 @@ import Mathlib.Tactic.Ring
 This module formalizes the generating-function equations of Section 3 of Masetti
 (`arXiv:2305.10117v1`) in the canonical ring `PowerSeries R` (`R⟦X⟧`):
 
-1. **Even/odd projection and monomial substitution operators**:
+1. **Even/odd projection, shift, and monomial substitution operators**:
    - `evenPart f` ($\sum_{n \ge 0} c_{2n} X^n$, formalizing $(f(\sqrt{X}) + f(-\sqrt{X})) / 2$),
    - `oddFilter f` ($\sum_{j \ge 0} c_{2j+1} X^{2j+1}$, formalizing $(f(X) - f(-X)) / 2$),
+   - `divX f` ($\sum_{n \ge 0} c_{n+1} X^n$, formalizing $X^{-1} f(X)$ when $c_0 = 0$),
    - `substNegX f` ($f(-X) = \sum_{n \ge 0} (-1)^n c_n X^n$) and `substPow d f` ($f(X^d)$),
    together with the algebraic identities `2 • substPow 2 (evenPart f) = f + substNegX f` and
    `2 • oddFilter f = f - substNegX f`.
 2. **Functional equations for invariant measures and weighted arrival series**:
    - Eq. (7): `invariantMeasureFPS_eq` for `IsColInvariantSeq`.
-   - Eq. (8): `arrivalFPS_eq` for `arrivalFPS wb wf k` when `‖wb‖ + ‖wf‖ < 1`.
-   - Eq. (9): `arrivalFPS_square_eq` obtained by substituting $X \mapsto X^2$
+   - Eq. (9): `arrivalFPS_eq` for `arrivalFPS wb wf k` under the sharp Kuczma condition
+     `max ‖wb‖ ‖wf‖ < 1` (covering Eq. (8) when $w_b = w_f = 1$ formally).
+   - Eq. (10): `arrivalFPS_square_eq` obtained by substituting $X \mapsto X^2$
      and clearing denominators.
-   - Generalized Collatz generating series equation (Eq. 4 `\label{eq:generalization}`):
-     `genArrivalFPS_eq` for $T_{h,+}$ with arbitrary odd $h \ge 1$.
+   - Generalized Collatz generating series equations (Eq. 4 and `main.tex:297-300`):
+     `genArrivalFPS_eq` for $T_{h,+}$ (odd $h \ge 1$), and `genArrivalFPSPm_eq` /
+     `genArrivalFPSPm_false_eq` covering both $T_{h,+}$ ($X^{+1}$) and $T_{h,-}$ ($X^{-1}$,
+     odd $h \ge 3$).
 3. **Formal power series equivalence (`arrivalFPSCoeff_one_ne_zero_iff_collatzConjecture`)**:
-   - For $w_b, w_f > 0$ with $w_b + w_f < 1$, non-vanishing of the linear Taylor coefficient
+   - For $w_b, w_f > 0$ with `max wb wf < 1`, non-vanishing of the linear Taylor coefficient
      `PowerSeries.coeff 1 (arrivalFPS wb wf k)` for all $k \in \mathbb{N}^+$ is equivalent to
-     `NumberTheory.CollatzConjecture`.
+     `PaperLib.Nat.CollatzConjecture`.
 
 ## Main declarations
 
 - `Papers.arxiv_2305_10117.evenPart`, `Papers.arxiv_2305_10117.oddFilter`,
-  `Papers.arxiv_2305_10117.substNegX`, `Papers.arxiv_2305_10117.substPow`.
+  `Papers.arxiv_2305_10117.divX`, `Papers.arxiv_2305_10117.substNegX`,
+  `Papers.arxiv_2305_10117.substPow`.
 - `Papers.arxiv_2305_10117.invariantMeasureFPS`,
   `Papers.arxiv_2305_10117.invariantMeasureFPS_eq`.
 - `Papers.arxiv_2305_10117.arrivalFPS`, `Papers.arxiv_2305_10117.arrivalFPS_eq`,
   `Papers.arxiv_2305_10117.arrivalFPS_square_eq`.
 - `Papers.arxiv_2305_10117.genOrbitWeight`, `Papers.arxiv_2305_10117.genWeightedArrival`,
-  `Papers.arxiv_2305_10117.genArrivalFPS`, `Papers.arxiv_2305_10117.genArrivalFPS_eq`.
+  `Papers.arxiv_2305_10117.genArrivalFPS`, `Papers.arxiv_2305_10117.genArrivalFPS_eq`,
+  `Papers.arxiv_2305_10117.genOrbitWeightPm`, `Papers.arxiv_2305_10117.genWeightedArrivalPm`,
+  `Papers.arxiv_2305_10117.genArrivalFPSPm`, `Papers.arxiv_2305_10117.genArrivalFPSPm_false_eq`,
+  `Papers.arxiv_2305_10117.genArrivalFPSPm_eq`.
 - `Papers.arxiv_2305_10117.arrivalFPSCoeff_one_ne_zero_iff_collatzConjecture`.
 
 ## Source correspondence
@@ -58,16 +67,21 @@ This module formalizes the generating-function equations of Section 3 of Masetti
 In `main.tex` (`arXiv:2305.10117v1`):
 
 - Eq. (7): `invariantMeasureFPS_eq`.
-- Eq. (8): `arrivalFPS_eq`.
-- Eq. (9): `arrivalFPS_square_eq`.
+- Eq. (9): `arrivalFPS_eq`.
+- Eq. (10): `arrivalFPS_square_eq`.
 - Conjecture 4: `arrivalFPSCoeff_one_ne_zero_iff_collatzConjecture`.
-- Eq. (4) and unnumbered generating equation (line 297):
-  `genArrivalFPS_eq`.
+- Eq. (4) and unnumbered generating equation (`main.tex:297-300`):
+  `genArrivalFPS_eq`, `genArrivalFPSPm_false_eq`, `genArrivalFPSPm_eq`.
 
 ## Formalization Notes
 
-- In Eq. (8), the right-hand side prints $A$ in place of $A_k$;
-  `arrivalFPS_eq` states the equation with `arrivalFPS wb wf k` on both sides, matching Eq. (9).
+- In Eq. (9) (and `main.tex:298-299`), the right-hand side prints $A$ in place of $A_k$
+  (respectively $A_k^{(h)}$); `arrivalFPS_eq` and `genArrivalFPSPm_eq` state the equations with
+  the $k$-indexed series on both sides, matching Eq. (10).
+- In `main.tex:297-300`, the $X^{-1}$ branch for $T_{h,-}$ requires $h \ge 3$ odd so that
+  $hn - 1 \ge 2 \ge 1$ stays inside $\mathbb{N}^+$ without clamping $T_{1,-}(1) = \max(1, 0) = 1$,
+  and `oddFilter (substPow h A_k^{(h,-)})` has zero constant term so division by $X$ (`divX`)
+  is exact in `PowerSeries ℂ`.
 -/
 
 public section
@@ -103,6 +117,11 @@ noncomputable def substPow (d : ℕ) (f : PowerSeries R) : PowerSeries R :=
   PowerSeries.mk fun n ↦ if d = 0 then (if n = 0 then PowerSeries.coeff 0 f else 0)
     else if d ∣ n then PowerSeries.coeff (n / d) f else 0
 
+/-- Backward shift / formal division by $X$, sending $\sum_{n \ge 0} c_n X^n$ to
+$\sum_{n \ge 0} c_{n+1} X^n$ (equals $X^{-1} f(X)$ whenever $c_0 = 0$). -/
+noncomputable def divX (f : PowerSeries R) : PowerSeries R :=
+  PowerSeries.mk fun n ↦ PowerSeries.coeff (n + 1) f
+
 @[simp]
 theorem coeff_evenPart (f : PowerSeries R) (n : ℕ) :
     PowerSeries.coeff n (evenPart f) = PowerSeries.coeff (2 * n) f :=
@@ -122,6 +141,19 @@ theorem coeff_substPow_of_pos {d : ℕ} (hd : 0 < d) (f : PowerSeries R) (n : �
     PowerSeries.coeff n (substPow d f) =
       if d ∣ n then PowerSeries.coeff (n / d) f else 0 := by
   rw [substPow, PowerSeries.coeff_mk, ite_eq_right hd.ne']
+
+@[simp]
+theorem coeff_divX (f : PowerSeries R) (n : ℕ) :
+    PowerSeries.coeff n (divX f) = PowerSeries.coeff (n + 1) f :=
+  PowerSeries.coeff_mk n _
+
+/-- When the constant term of `f` vanishes, `X * divX f = f`. -/
+theorem X_mul_divX_eq_self {f : PowerSeries R} (h0 : PowerSeries.coeff 0 f = 0) :
+    PowerSeries.X * divX f = f := by
+  ext n
+  cases n with
+  | zero => rw [PowerSeries.coeff_zero_X_mul, h0]
+  | succ m => rw [PowerSeries.coeff_succ_X_mul, coeff_divX]
 
 /-- Doubling identity $2 \cdot (\mathrm{evenPart}\, f)(X^2) = f(X) + f(-X)$ in `PowerSeries R`. -/
 theorem two_smul_substPow_two_evenPart (f : PowerSeries R) :
@@ -269,6 +301,7 @@ theorem invariantMeasureFPS_eq {a : ℕ+ → ℝ} (hinv : IsColInvariantSeq a) :
     invariantMeasureFPS a =
       evenPart (invariantMeasureFPS a) +
         PowerSeries.X * oddFilter (substPow 3 (invariantMeasureFPS a)) := by
+  rw [isColInvariantSeq_def] at hinv
   ext n
   cases n with
   | zero =>
@@ -325,10 +358,10 @@ theorem coeff_arrivalFPS_succ (wb wf : ℂ) (k : ℕ+) (n : ℕ) :
   rw [arrivalFPS, PowerSeries.coeff_mk, dite_eq_right (Nat.succ_ne_zero n)]
   rfl
 
-/-- **Eq. (8)**: For `‖wb‖ + ‖wf‖ < 1`, the formal power series
+/-- **Eq. (9)**: For `max ‖wb‖ ‖wf‖ < 1`, the formal power series
 `arrivalFPS wb wf k` satisfies
 $$A_k(X) = w_b \, \mathrm{evenPart}(A_k) + w_f \, X \cdot \mathrm{oddFilter}(A_k(X^3)) + X^k.$$ -/
-theorem arrivalFPS_eq {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+) :
+theorem arrivalFPS_eq {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+) :
     arrivalFPS wb wf k =
       wb • evenPart (arrivalFPS wb wf k) +
         wf • (PowerSeries.X * oddFilter (substPow 3 (arrivalFPS wb wf k))) +
@@ -389,10 +422,10 @@ theorem arrivalFPS_eq {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+) :
     rw [htail]
     ring
 
-/-- **Eq. (9)**: Substituting $X \mapsto X^2$ into Eq. (8) and multiplying by
+/-- **Eq. (10)**: Substituting $X \mapsto X^2$ into Eq. (9) and multiplying by
 $2$ yields the polynomial-argument functional equation
 $$2 A_k(X^2) = w_b (A_k(X) + A_k(-X)) + w_f X^2 (A_k(X^6) - A_k(-X^6)) + 2 X^{2k}.$$ -/
-theorem arrivalFPS_square_eq {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+) :
+theorem arrivalFPS_square_eq {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+) :
     (2 : ℂ) • substPow 2 (arrivalFPS wb wf k) =
       wb • (arrivalFPS wb wf k + substNegX (arrivalFPS wb wf k)) +
         wf • (PowerSeries.X ^ 2 * substPow 6
@@ -413,14 +446,14 @@ theorem arrivalFPS_square_eq {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : �
       PowerSeries.coeff_smul, smul_eq_mul]
     split_ifs <;> ring
 
-/-- **Conjecture 4 (`\label{conj:arrival_fps}`, formal power series form)**: For any strictly
-positive real weights `wb, wf > 0` with `wb + wf < 1`, non-vanishing of the linear coefficient
-`PowerSeries.coeff 1 (arrivalFPS wb wf k)` for all `k : ℕ+` is equivalent to the Collatz
-conjecture (`NumberTheory.CollatzConjecture`). -/
+/-- **Conjecture 4 (formal power series form)**: For any strictly positive real weights
+`wb, wf > 0` with `max wb wf < 1` (i.e. `wb < 1` and `wf < 1`), non-vanishing of the linear
+coefficient `PowerSeries.coeff 1 (arrivalFPS wb wf k)` for all `k : ℕ+` is equivalent to the
+Collatz conjecture (`PaperLib.Nat.CollatzConjecture`). -/
 theorem arrivalFPSCoeff_one_ne_zero_iff_collatzConjecture {wb wf : ℝ} (hwb : 0 < wb)
-    (hwf : 0 < wf) (hw : wb + wf < 1) :
+    (hwf : 0 < wf) (hw : max wb wf < 1) :
     (∀ k : ℕ+, PowerSeries.coeff 1 (arrivalFPS (wb : ℂ) (wf : ℂ) k) ≠ 0) ↔
-      NumberTheory.CollatzConjecture := by
+      PaperLib.Nat.CollatzConjecture := by
   have hcoeff : ∀ k : ℕ+,
       PowerSeries.coeff 1 (arrivalFPS (wb : ℂ) (wf : ℂ) k) =
         weightedArrival (wb : ℂ) (wf : ℂ) k 1 := fun k ↦
@@ -428,51 +461,84 @@ theorem arrivalFPSCoeff_one_ne_zero_iff_collatzConjecture {wb wf : ℝ} (hwb : 0
   simp_rw [hcoeff]
   exact weightedArrival_one_ne_zero_iff_collatzConjecture hwb hwf hw
 
-/-! ### 3. Generalized Collatz Generating Series (Eq. 4) -/
+/-! ### 3. Generalized Collatz Generating Series (Eq. 4 and `main.tex:297-300`) -/
+
+/-- Trajectory step weight $W_{k,i}^{(h,\pm)}(w_b, w_f)$ for the generalized map
+$T_{h,+}$ (`plus = true`) or $T_{h,-}$ (`plus = false`). -/
+def genOrbitWeightPm (h : ℕ) (plus : Bool) (wb wf : ℂ) (k : ℕ+) : ℕ → ℂ
+  | 0 => 1
+  | i + 1 =>
+      (if Even (((genCollatzStep h plus)^[i] k : ℕ+) : ℕ) then wb else wf) *
+        genOrbitWeightPm h plus wb wf k i
+
+private lemma norm_genOrbitWeightPm_le (h : ℕ) (plus : Bool) (wb wf : ℂ) (k : ℕ+) (i : ℕ) :
+    ‖genOrbitWeightPm h plus wb wf k i‖ ≤ (max ‖wb‖ ‖wf‖) ^ i := by
+  induction i with
+  | zero => simp [genOrbitWeightPm]
+  | succ i ih =>
+    simp only [genOrbitWeightPm, norm_mul, pow_succ']
+    have hstep : ‖if Even (((genCollatzStep h plus)^[i] k : ℕ+) : ℕ) then wb else wf‖ ≤
+        max ‖wb‖ ‖wf‖ := by
+      split_ifs
+      · exact le_max_left _ _
+      · exact le_max_right _ _
+    exact mul_le_mul hstep ih (norm_nonneg _) (le_trans (norm_nonneg wb) (le_max_left _ _))
+
+/-- Weighted arrival sequence $a_{k,n}^{(h,\pm)}(w_b, w_f)$ for the generalized map
+$T_{h,+}$ (`plus = true`) or $T_{h,-}$ (`plus = false`). -/
+noncomputable def genWeightedArrivalPm (h : ℕ) (plus : Bool) (wb wf : ℂ) (k n : ℕ+) : ℂ :=
+  ∑' i : ℕ, if (genCollatzStep h plus)^[i] k = n then genOrbitWeightPm h plus wb wf k i else 0
+
+private lemma summable_genWeightedArrivalPm_term {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1)
+    (h : ℕ) (plus : Bool) (k n : ℕ+) :
+    Summable (fun i : ℕ ↦
+      if (genCollatzStep h plus)^[i] k = n then genOrbitWeightPm h plus wb wf k i else 0) := by
+  have hmax0 : 0 ≤ max ‖wb‖ ‖wf‖ := le_trans (norm_nonneg wb) (le_max_left _ _)
+  refine Summable.of_norm_bounded (g := fun i : ℕ ↦ (max ‖wb‖ ‖wf‖) ^ i) ?_ ?_
+  · exact summable_geometric_of_lt_one hmax0 hw
+  · intro i
+    split_ifs
+    · exact norm_genOrbitWeightPm_le h plus wb wf k i
+    · rw [norm_zero]
+      exact pow_nonneg hmax0 i
+
+/-- Formal power series $A_k^{(h,\pm)}(X) := \sum_{n \ge 1} a_{k,n}^{(h,\pm)}(w_b, w_f) X^n$
+for the generalized Collatz map $T_{h,\pm}$. -/
+noncomputable def genArrivalFPSPm (h : ℕ) (plus : Bool) (wb wf : ℂ) (k : ℕ+) :
+    PowerSeries ℂ :=
+  PowerSeries.mk fun n ↦
+    if hn : n = 0 then 0 else genWeightedArrivalPm h plus wb wf k ⟨n, Nat.pos_of_ne_zero hn⟩
 
 /-- Trajectory step weight $W_{k,i}^{(h)}(w_b, w_f)$ for the generalized map $T_{h,+}$
 (`genCollatzStep h true`). -/
-def genOrbitWeight (h : ℕ) (wb wf : ℂ) (k : ℕ+) : ℕ → ℂ
-  | 0 => 1
-  | i + 1 =>
-      (if Even (((genCollatzStep h true)^[i] k : ℕ+) : ℕ) then wb else wf) *
-        genOrbitWeight h wb wf k i
-
-private lemma norm_genOrbitWeight_le (h : ℕ) (wb wf : ℂ) (k : ℕ+) (i : ℕ) :
-    ‖genOrbitWeight h wb wf k i‖ ≤ (‖wb‖ + ‖wf‖) ^ i := by
-  induction i with
-  | zero => simp [genOrbitWeight]
-  | succ i ih =>
-    simp only [genOrbitWeight, norm_mul, pow_succ']
-    have hstep : ‖if Even (((genCollatzStep h true)^[i] k : ℕ+) : ℕ) then wb else wf‖ ≤
-        ‖wb‖ + ‖wf‖ := by
-      split_ifs <;> linarith [norm_nonneg wb, norm_nonneg wf]
-    exact mul_le_mul hstep ih (norm_nonneg _) (add_nonneg (norm_nonneg wb) (norm_nonneg wf))
+def genOrbitWeight (h : ℕ) (wb wf : ℂ) (k : ℕ+) : ℕ → ℂ :=
+  genOrbitWeightPm h true wb wf k
 
 /-- Weighted arrival sequence $a_{k,n}^{(h)}(w_b, w_f)$ for the generalized map $T_{h,+}$
 (`genCollatzStep h true`). -/
 noncomputable def genWeightedArrival (h : ℕ) (wb wf : ℂ) (k n : ℕ+) : ℂ :=
-  ∑' i : ℕ, if (genCollatzStep h true)^[i] k = n then genOrbitWeight h wb wf k i else 0
+  genWeightedArrivalPm h true wb wf k n
 
-private lemma summable_genWeightedArrival_term {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1)
-    (h : ℕ) (k n : ℕ+) :
-    Summable (fun i : ℕ ↦
-      if (genCollatzStep h true)^[i] k = n then genOrbitWeight h wb wf k i else 0) := by
-  refine Summable.of_norm_bounded (g := fun i : ℕ ↦ (‖wb‖ + ‖wf‖) ^ i) ?_ ?_
-  · exact summable_geometric_of_lt_one (add_nonneg (norm_nonneg wb) (norm_nonneg wf)) hw
-  · intro i
-    split_ifs
-    · exact norm_genOrbitWeight_le h wb wf k i
-    · rw [norm_zero]
-      exact pow_nonneg (add_nonneg (norm_nonneg wb) (norm_nonneg wf)) i
+/-- Formal power series $A_k^{(h)}(X) := \sum_{n \ge 1} a_{k,n}^{(h)}(w_b, w_f) X^n$ for the
+generalized Collatz map $T_{h,+}$ with odd $h \ge 1$. -/
+noncomputable def genArrivalFPS (h : ℕ) (wb wf : ℂ) (k : ℕ+) : PowerSeries ℂ :=
+  genArrivalFPSPm h true wb wf k
 
-private lemma genCollatzStep_true_of_even {h : ℕ} {m : ℕ+} (hev : Even (m : ℕ)) :
-    ((genCollatzStep h true m : ℕ+) : ℕ) = (m : ℕ) / 2 := by
+private lemma genCollatzStep_of_even {h : ℕ} {plus : Bool} {m : ℕ+} (hev : Even (m : ℕ)) :
+    ((genCollatzStep h plus m : ℕ+) : ℕ) = (m : ℕ) / 2 := by
   simp [genCollatzStep_def, hev]
 
 private lemma genCollatzStep_true_of_odd {h : ℕ} {m : ℕ+} (hnot : ¬ Even (m : ℕ)) :
     ((genCollatzStep h true m : ℕ+) : ℕ) = h * (m : ℕ) + 1 := by
   simp [genCollatzStep_def, hnot]
+
+private lemma genCollatzStep_false_of_odd {h : ℕ} (hh3 : 3 ≤ h) {m : ℕ+}
+    (hnot : ¬ Even (m : ℕ)) :
+    ((genCollatzStep h false m : ℕ+) : ℕ) = h * (m : ℕ) - 1 := by
+  have hm1 : 1 ≤ (m : ℕ) := m.pos
+  have hhm3 : 3 ≤ h * (m : ℕ) := by nlinarith
+  simp [genCollatzStep_def, hnot]
+  omega
 
 private lemma genCollatzStep_eq_iff {h : ℕ} (hh_odd : Odd h) (m n : ℕ+) :
     genCollatzStep h true m = n ↔
@@ -484,7 +550,7 @@ private lemma genCollatzStep_eq_iff {h : ℕ} (hh_odd : Odd h) (m n : ℕ+) :
     by_cases hev : Even (m : ℕ)
     · left
       have hval : ((genCollatzStep h true m : ℕ+) : ℕ) = (n : ℕ) := congrArg PNat.val heq
-      rw [genCollatzStep_true_of_even hev] at hval
+      rw [genCollatzStep_of_even hev] at hval
       obtain ⟨q, hq⟩ := hev
       apply PNat.eq
       simp only [PNat.mul_coe, PNat.val_ofNat]
@@ -502,7 +568,7 @@ private lemma genCollatzStep_eq_iff {h : ℕ} (hh_odd : Odd h) (m n : ℕ+) :
   · rintro (rfl | ⟨hdvd, hodd, hmval⟩)
     · have hev : Even ((2 * n : ℕ+) : ℕ) := ⟨(n : ℕ), by simp [two_mul]⟩
       apply PNat.eq
-      rw [genCollatzStep_true_of_even hev]
+      rw [genCollatzStep_of_even hev]
       simp only [PNat.mul_coe, PNat.val_ofNat]
       omega
     · have hm_odd : Odd (m : ℕ) := hmval ▸ hodd
@@ -516,11 +582,47 @@ private lemma genCollatzStep_eq_iff {h : ℕ} (hh_odd : Odd h) (m n : ℕ+) :
       rw [hm_eq_q, ← hq]
       omega
 
-/-- Formal power series $A_k^{(h)}(X) := \sum_{n \ge 1} a_{k,n}^{(h)}(w_b, w_f) X^n$ for the
-generalized Collatz map $T_{h,+}$ with odd $h \ge 1$. -/
-noncomputable def genArrivalFPS (h : ℕ) (wb wf : ℂ) (k : ℕ+) : PowerSeries ℂ :=
-  PowerSeries.mk fun n ↦
-    if hn : n = 0 then 0 else genWeightedArrival h wb wf k ⟨n, Nat.pos_of_ne_zero hn⟩
+private lemma genCollatzStep_false_eq_iff {h : ℕ} (hh_odd : Odd h) (hh3 : 3 ≤ h) (m n : ℕ+) :
+    genCollatzStep h false m = n ↔
+      m = 2 * n ∨ (h ∣ ((n : ℕ) + 1) ∧ Odd (((n : ℕ) + 1) / h) ∧
+        (m : ℕ) = ((n : ℕ) + 1) / h) := by
+  have hh_pos : 0 < h := Odd.pos hh_odd
+  constructor
+  · intro heq
+    by_cases hev : Even (m : ℕ)
+    · left
+      have hval : ((genCollatzStep h false m : ℕ+) : ℕ) = (n : ℕ) := congrArg PNat.val heq
+      rw [genCollatzStep_of_even hev] at hval
+      obtain ⟨q, hq⟩ := hev
+      apply PNat.eq
+      simp only [PNat.mul_coe, PNat.val_ofNat]
+      omega
+    · right
+      have hodd : Odd (m : ℕ) := Nat.not_even_iff_odd.mp hev
+      have hval : ((genCollatzStep h false m : ℕ+) : ℕ) = (n : ℕ) := congrArg PNat.val heq
+      rw [genCollatzStep_false_of_odd hh3 hev] at hval
+      have hm1 : 1 ≤ (m : ℕ) := m.pos
+      have hhm3 : 3 ≤ h * (m : ℕ) := by nlinarith
+      have hadd_eq : (n : ℕ) + 1 = h * (m : ℕ) := by omega
+      have hdvd : h ∣ ((n : ℕ) + 1) := ⟨(m : ℕ), hadd_eq⟩
+      have hdiv : ((n : ℕ) + 1) / h = (m : ℕ) := by
+        rw [hadd_eq, Nat.mul_div_cancel_left _ hh_pos]
+      exact ⟨hdvd, hdiv ▸ hodd, hdiv.symm⟩
+  · rintro (rfl | ⟨hdvd, hodd, hmval⟩)
+    · have hev : Even ((2 * n : ℕ+) : ℕ) := ⟨(n : ℕ), by simp [two_mul]⟩
+      apply PNat.eq
+      rw [genCollatzStep_of_even hev]
+      simp only [PNat.mul_coe, PNat.val_ofNat]
+      omega
+    · have hm_odd : Odd (m : ℕ) := hmval ▸ hodd
+      have hnot : ¬ Even (m : ℕ) := Nat.not_even_iff_odd.mpr hm_odd
+      apply PNat.eq
+      rw [genCollatzStep_false_of_odd hh3 hnot]
+      obtain ⟨q, hq⟩ := hdvd
+      have hm_eq_q : (m : ℕ) = q := by
+        rw [hmval, hq, Nat.mul_div_cancel_left _ hh_pos]
+      rw [hm_eq_q, ← hq]
+      omega
 
 private lemma div_pos_of_odd_and_dvd {h m : ℕ} (hh : Odd h) (hm : Odd m) (hdvd : h ∣ m) :
     0 < m / h := by
@@ -540,27 +642,54 @@ private lemma oddDivPNat_of_pos {h m : ℕ} (hp : 0 < m / h) :
     oddDivPNat h m = ⟨m / h, hp⟩ :=
   dite_eq_left hp
 
-/-- **Generalized functional equation (Eq. 4 `\label{eq:generalization}` & line 297)**:
-For any odd $h \ge 1$ and weights `‖wb‖ + ‖wf‖ < 1`, the generating series $A_k^{(h)}$ of $T_{h,+}$
-satisfies
+private lemma odd_div_of_odd_dvd {h r : ℕ} (hh_odd : Odd h) (hodd : Odd r) (hdvd : h ∣ r) :
+    Odd (r / h) := by
+  have hh_pos : 0 < h := Odd.pos hh_odd
+  obtain ⟨q, hq⟩ := hdvd
+  rw [hq, Nat.mul_div_cancel_left _ hh_pos]
+  rw [hq] at hodd
+  rcases Nat.even_or_odd q with hev_q | ho_q
+  · exfalso
+    obtain ⟨a, ha⟩ := hh_odd
+    obtain ⟨b, hb⟩ := hev_q
+    obtain ⟨c, hc⟩ := hodd
+    rw [ha, hb] at hc
+    ring_nf at hc
+    omega
+  · exact ho_q
+
+private lemma odd_of_odd_dvd_odd_div {h r : ℕ} (hh_odd : Odd h) (hdvd : h ∣ r)
+    (hodd_div : Odd (r / h)) : Odd r := by
+  have hh_pos : 0 < h := Odd.pos hh_odd
+  obtain ⟨q, hq⟩ := hdvd
+  rw [hq, Nat.mul_div_cancel_left _ hh_pos] at hodd_div
+  obtain ⟨a, ha⟩ := hh_odd
+  obtain ⟨b, hb⟩ := hodd_div
+  rw [ha, hb] at hq
+  exact ⟨a * (2 * b + 1) + b, by ring_nf at hq ⊢; exact hq⟩
+
+/-- **Generalized functional equation (`T_{h,+}` branch, Eq. 4 & `main.tex:297-300`)**:
+For any odd $h \ge 1$ and weights `max ‖wb‖ ‖wf‖ < 1`, the generating series $A_k^{(h,+)}$ of
+$T_{h,+}$ satisfies
 $$A_k^{(h)}(X) = w_b \, \mathrm{evenPart}(A_k^{(h)}) +
   w_f \, X \cdot \mathrm{oddFilter}(A_k^{(h)}(X^h)) + X^k.$$ -/
-theorem genArrivalFPS_eq {h : ℕ} (hh_odd : Odd h) {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+) :
-    genArrivalFPS h wb wf k =
-      wb • evenPart (genArrivalFPS h wb wf k) +
-        wf • (PowerSeries.X * oddFilter (substPow h (genArrivalFPS h wb wf k))) +
+theorem genArrivalFPSPm_true_eq {h : ℕ} (hh_odd : Odd h) {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1)
+    (k : ℕ+) :
+    genArrivalFPSPm h true wb wf k =
+      wb • evenPart (genArrivalFPSPm h true wb wf k) +
+        wf • (PowerSeries.X * oddFilter (substPow h (genArrivalFPSPm h true wb wf k))) +
         (PowerSeries.X : PowerSeries ℂ) ^ (k : ℕ) := by
   have hh_pos : 0 < h := Odd.pos hh_odd
   ext n
   cases n with
   | zero =>
-    rw [genArrivalFPS, PowerSeries.coeff_mk, dite_eq_left rfl, map_add, map_add,
+    rw [genArrivalFPSPm, PowerSeries.coeff_mk, dite_eq_left rfl, map_add, map_add,
       PowerSeries.coeff_smul, coeff_evenPart, PowerSeries.coeff_mk, dite_eq_left rfl,
       smul_eq_mul, mul_zero, PowerSeries.coeff_smul, PowerSeries.coeff_zero_X_mul,
       smul_eq_mul, mul_zero, PowerSeries.coeff_X_pow,
       ite_eq_right (Ne.symm (Nat.ne_of_gt k.pos)), add_zero, add_zero]
   | succ m =>
-    rw [genArrivalFPS, PowerSeries.coeff_mk, dite_eq_right (Nat.succ_ne_zero m),
+    rw [genArrivalFPSPm, PowerSeries.coeff_mk, dite_eq_right (Nat.succ_ne_zero m),
       map_add, map_add, PowerSeries.coeff_smul, coeff_evenPart, PowerSeries.coeff_mk,
       dite_eq_right (by omega), PowerSeries.coeff_smul, PowerSeries.coeff_succ_X_mul,
       coeff_oddFilter, coeff_substPow_of_pos hh_pos, PowerSeries.coeff_mk,
@@ -572,11 +701,12 @@ theorem genArrivalFPS_eq {h : ℕ} (hh_odd : Odd h) {wb wf : ℂ} (hw : ‖wb‖
       change 2 * (m + 1) = 2 * (m + 1)
       rfl
     rw [hmeq, h2eq]
-    unfold genWeightedArrival
-    rw [(summable_genWeightedArrival_term hw h k N).tsum_eq_zero_add]
-    have h0 : (if (genCollatzStep h true)^[0] k = N then genOrbitWeight h wb wf k 0 else 0) =
-        if m + 1 = (k : ℕ) then 1 else 0 := by
-      simp only [Function.iterate_zero_apply, genOrbitWeight]
+    unfold genWeightedArrivalPm
+    rw [(summable_genWeightedArrivalPm_term hw h true k N).tsum_eq_zero_add]
+    have h0 :
+        (if (genCollatzStep h true)^[0] k = N then genOrbitWeightPm h true wb wf k 0 else 0) =
+          if m + 1 = (k : ℕ) then 1 else 0 := by
+      simp only [Function.iterate_zero_apply, genOrbitWeightPm]
       by_cases hkN : k = N
       · have hm1 : m + 1 = (k : ℕ) := (congrArg PNat.val hkN).symm
         simp [hkN, hm1]
@@ -586,14 +716,14 @@ theorem genArrivalFPS_eq {h : ℕ} (hh_odd : Odd h) {wb wf : ℂ} (hw : ‖wb‖
     have hsplit :
         (fun j : ℕ ↦
           if (genCollatzStep h true)^[j + 1] k = N then
-            genOrbitWeight h wb wf k (j + 1)
+            genOrbitWeightPm h true wb wf k (j + 1)
           else 0) =
         fun j : ℕ ↦
           wb * (if (genCollatzStep h true)^[j] k = (2 : ℕ+) * N then
-            genOrbitWeight h wb wf k j else 0) +
+            genOrbitWeightPm h true wb wf k j else 0) +
           if Odd m ∧ h ∣ m then
             wf * (if (genCollatzStep h true)^[j] k = oddDivPNat h m then
-              genOrbitWeight h wb wf k j else 0)
+              genOrbitWeightPm h true wb wf k j else 0)
           else 0 := by
       ext j
       simp only [Function.iterate_succ_apply', genCollatzStep_eq_iff hh_odd]
@@ -607,7 +737,7 @@ theorem genArrivalFPS_eq {h : ℕ} (hh_odd : Odd h) {wb wf : ℂ} (hw : ‖wb‖
           obtain ⟨q, hq⟩ := hodd_div
           simp only [PNat.mul_coe, PNat.val_ofNat] at hmval
           omega
-        rw [ite_eq_left (Or.inl h2), genOrbitWeight, ite_eq_left hev, ite_eq_left h2]
+        rw [ite_eq_left (Or.inl h2), genOrbitWeightPm, ite_eq_left hev, ite_eq_left h2]
         by_cases hcond : Odd m ∧ h ∣ m
         · have hp : 0 < m / h := div_pos_of_odd_and_dvd hh_odd hcond.1 hcond.2
           have hne_pred : (genCollatzStep h true)^[j] k ≠ oddDivPNat h m := by
@@ -623,30 +753,15 @@ theorem genArrivalFPS_eq {h : ℕ} (hh_odd : Odd h) {wb wf : ℂ} (hw : ‖wb‖
       · by_cases hcond : Odd m ∧ h ∣ m
         · have hp : 0 < m / h := div_pos_of_odd_and_dvd hh_odd hcond.1 hcond.2
           have hdvdN : h ∣ ((N : ℕ) - 1) := hcond.2
-          have hoddN : Odd (((N : ℕ) - 1) / h) := by
-            obtain ⟨q, hq⟩ := hcond.2
-            have hsub : ((N : ℕ) - 1) / h = q := by
-              change m / h = q
-              rw [hq, Nat.mul_div_cancel_left _ hh_pos]
-            rw [hsub]
-            have hm_odd := hcond.1
-            rw [hq] at hm_odd
-            rcases Nat.even_or_odd q with hev_q | ho_q
-            · exfalso
-              obtain ⟨a, ha⟩ := hh_odd
-              obtain ⟨b, hb⟩ := hev_q
-              obtain ⟨c, hc⟩ := hm_odd
-              rw [ha, hb] at hc
-              ring_nf at hc
-              omega
-            · exact ho_q
+          have hoddN : Odd (((N : ℕ) - 1) / h) :=
+            odd_div_of_odd_dvd hh_odd hcond.1 hcond.2
           by_cases hP : (genCollatzStep h true)^[j] k = oddDivPNat h m
           · have hmval : (((genCollatzStep h true)^[j] k : ℕ+) : ℕ) = ((N : ℕ) - 1) / h := by
               rw [hP, oddDivPNat_of_pos hp]
               rfl
             have hnot_ev : ¬ Even (((genCollatzStep h true)^[j] k : ℕ+) : ℕ) := by
               rw [hmval]; exact Nat.not_even_iff_odd.mpr hoddN
-            rw [ite_eq_left (Or.inr ⟨hdvdN, hoddN, hmval⟩), genOrbitWeight,
+            rw [ite_eq_left (Or.inr ⟨hdvdN, hoddN, hmval⟩), genOrbitWeightPm,
               ite_eq_right hnot_ev, ite_eq_right h2, mul_zero, zero_add,
               ite_eq_left hcond, ite_eq_left hP]
           · have hnot_rhs : ¬ ((genCollatzStep h true)^[j] k = (2 : ℕ+) * N ∨
@@ -664,31 +779,20 @@ theorem genArrivalFPS_eq {h : ℕ} (hh_odd : Odd h) {wb wf : ℂ} (hw : ‖wb‖
               (((genCollatzStep h true)^[j] k : ℕ+) : ℕ) = ((N : ℕ) - 1) / h) := by
             rintro (h2' | ⟨hdvdN, hoddN, _⟩)
             · exact h2 h2'
-            · apply hcond
-              refine ⟨?_, hdvdN⟩
-              obtain ⟨q, hq⟩ := hdvdN
-              change m = h * q at hq
-              have hsub : ((N : ℕ) - 1) / h = q := by
-                change m / h = q
-                rw [hq, Nat.mul_div_cancel_left _ hh_pos]
-              rw [hsub] at hoddN
-              obtain ⟨a, ha⟩ := hh_odd
-              obtain ⟨b, hb⟩ := hoddN
-              rw [ha, hb] at hq
-              exact ⟨a * (2 * b + 1) + b, by ring_nf at hq ⊢; exact hq⟩
+            · exact hcond ⟨odd_of_odd_dvd_odd_div hh_odd hdvdN hoddN, hdvdN⟩
           rw [ite_eq_right hnot_rhs, ite_eq_right h2, mul_zero, zero_add, ite_eq_right hcond]
     have hs2 : Summable (fun j : ℕ ↦
         wb * (if (genCollatzStep h true)^[j] k = (2 : ℕ+) * N then
-          genOrbitWeight h wb wf k j else 0)) :=
-      (summable_genWeightedArrival_term hw h k ((2 : ℕ+) * N)).mul_left wb
+          genOrbitWeightPm h true wb wf k j else 0)) :=
+      (summable_genWeightedArrivalPm_term hw h true k ((2 : ℕ+) * N)).mul_left wb
     have hs3 : Summable (fun j : ℕ ↦
         if Odd m ∧ h ∣ m then
           wf * (if (genCollatzStep h true)^[j] k = oddDivPNat h m then
-            genOrbitWeight h wb wf k j else 0)
+            genOrbitWeightPm h true wb wf k j else 0)
         else 0) := by
       by_cases hcond : Odd m ∧ h ∣ m
       · simp only [ite_eq_left hcond]
-        exact (summable_genWeightedArrival_term hw h k (oddDivPNat h m)).mul_left wf
+        exact (summable_genWeightedArrivalPm_term hw h true k (oddDivPNat h m)).mul_left wf
       · simp only [ite_eq_right hcond]
         exact summable_zero
     rw [hsplit, hs2.tsum_add hs3, tsum_mul_left]
@@ -706,5 +810,208 @@ theorem genArrivalFPS_eq {h : ℕ} (hh_odd : Odd h) {wb wf : ℂ} (hw : ‖wb‖
         ring
       · simp only [ite_eq_right hcond, ite_eq_right hm_odd, tsum_zero, mul_zero]
         ring
+
+/-- **Generalized functional equation (Eq. 4 & `main.tex:297-300`)**:
+For any odd $h \ge 1$ and weights `max ‖wb‖ ‖wf‖ < 1`, the generating series $A_k^{(h)}$
+of $T_{h,+}$ satisfies
+$$A_k^{(h)}(X) = w_b \, \mathrm{evenPart}(A_k^{(h)}) +
+  w_f \, X \cdot \mathrm{oddFilter}(A_k^{(h)}(X^h)) + X^k.$$ -/
+theorem genArrivalFPS_eq {h : ℕ} (hh_odd : Odd h) {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1)
+    (k : ℕ+) :
+    genArrivalFPS h wb wf k =
+      wb • evenPart (genArrivalFPS h wb wf k) +
+        wf • (PowerSeries.X * oddFilter (substPow h (genArrivalFPS h wb wf k))) +
+        (PowerSeries.X : PowerSeries ℂ) ^ (k : ℕ) :=
+  genArrivalFPSPm_true_eq hh_odd hw k
+
+/-- **Generalized functional equation (`T_{h,-}` branch, `main.tex:297-300`)**:
+For any odd $h \ge 3$ and weights `max ‖wb‖ ‖wf‖ < 1`, the generating series $A_k^{(h,-)}$ of
+$T_{h,-}$ satisfies
+$$A_k^{(h,-)}(X) = w_b \, \mathrm{evenPart}(A_k^{(h,-)}) +
+  w_f \, \mathrm{divX}\big(\mathrm{oddFilter}(A_k^{(h,-)}(X^h))\big) + X^k,$$
+representing $w_f \, X^{-1} \mathrm{oddFilter}(A_k^{(h,-)}(X^h))$. -/
+theorem genArrivalFPSPm_false_eq {h : ℕ} (hh_odd : Odd h) (hh3 : 3 ≤ h) {wb wf : ℂ}
+    (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+) :
+    genArrivalFPSPm h false wb wf k =
+      wb • evenPart (genArrivalFPSPm h false wb wf k) +
+        wf • divX (oddFilter (substPow h (genArrivalFPSPm h false wb wf k))) +
+        (PowerSeries.X : PowerSeries ℂ) ^ (k : ℕ) := by
+  have hh_pos : 0 < h := Odd.pos hh_odd
+  ext n
+  cases n with
+  | zero =>
+    have hnot_dvd1 : ¬ h ∣ 1 := Nat.not_dvd_of_pos_of_lt one_pos (by omega)
+    rw [genArrivalFPSPm, PowerSeries.coeff_mk, dite_eq_left rfl, map_add, map_add,
+      PowerSeries.coeff_smul, coeff_evenPart, PowerSeries.coeff_mk, dite_eq_left rfl,
+      smul_eq_mul, mul_zero, PowerSeries.coeff_smul, coeff_divX, zero_add, coeff_oddFilter,
+      coeff_substPow_of_pos hh_pos, ite_eq_right hnot_dvd1, ite_self, smul_eq_mul, mul_zero,
+      PowerSeries.coeff_X_pow, ite_eq_right (Ne.symm (Nat.ne_of_gt k.pos)), add_zero]
+  | succ m =>
+    rw [genArrivalFPSPm, PowerSeries.coeff_mk, dite_eq_right (Nat.succ_ne_zero m),
+      map_add, map_add, PowerSeries.coeff_smul, coeff_evenPart, PowerSeries.coeff_mk,
+      dite_eq_right (by omega), PowerSeries.coeff_smul, coeff_divX, coeff_oddFilter,
+      coeff_substPow_of_pos hh_pos, PowerSeries.coeff_mk, PowerSeries.coeff_X_pow,
+      smul_eq_mul, smul_eq_mul]
+    let N : ℕ+ := Nat.succPNat m
+    have hmeq : (⟨m + 1, Nat.succ_pos m⟩ : ℕ+) = N := rfl
+    have h2eq : (⟨2 * (m + 1), by omega⟩ : ℕ+) = (2 : ℕ+) * N := by
+      apply PNat.eq
+      change 2 * (m + 1) = 2 * (m + 1)
+      rfl
+    have hNadd : (N : ℕ) + 1 = m + 1 + 1 := rfl
+    rw [hmeq, h2eq]
+    unfold genWeightedArrivalPm
+    rw [(summable_genWeightedArrivalPm_term hw h false k N).tsum_eq_zero_add]
+    have h0 :
+        (if (genCollatzStep h false)^[0] k = N then genOrbitWeightPm h false wb wf k 0 else 0) =
+          if m + 1 = (k : ℕ) then 1 else 0 := by
+      simp only [Function.iterate_zero_apply, genOrbitWeightPm]
+      by_cases hkN : k = N
+      · have hm1 : m + 1 = (k : ℕ) := (congrArg PNat.val hkN).symm
+        simp [hkN, hm1]
+      · have hm1 : m + 1 ≠ (k : ℕ) := fun eq1 ↦ hkN (PNat.eq eq1.symm)
+        simp [hkN, hm1]
+    rw [h0]
+    have hsplit :
+        (fun j : ℕ ↦
+          if (genCollatzStep h false)^[j + 1] k = N then
+            genOrbitWeightPm h false wb wf k (j + 1)
+          else 0) =
+        fun j : ℕ ↦
+          wb * (if (genCollatzStep h false)^[j] k = (2 : ℕ+) * N then
+            genOrbitWeightPm h false wb wf k j else 0) +
+          if Odd (m + 1 + 1) ∧ h ∣ (m + 1 + 1) then
+            wf * (if (genCollatzStep h false)^[j] k = oddDivPNat h (m + 1 + 1) then
+              genOrbitWeightPm h false wb wf k j else 0)
+          else 0 := by
+      ext j
+      simp only [Function.iterate_succ_apply', genCollatzStep_false_eq_iff hh_odd hh3]
+      by_cases h2 : (genCollatzStep h false)^[j] k = (2 : ℕ+) * N
+      · have hev : Even (((genCollatzStep h false)^[j] k : ℕ+) : ℕ) := by
+          rw [h2]; exact ⟨(N : ℕ), by simp [two_mul]⟩
+        have hnot_odd : ¬ (h ∣ ((N : ℕ) + 1) ∧ Odd (((N : ℕ) + 1) / h) ∧
+            (((genCollatzStep h false)^[j] k : ℕ+) : ℕ) = ((N : ℕ) + 1) / h) := by
+          rintro ⟨_, hodd_div, hmval⟩
+          rw [h2] at hmval
+          obtain ⟨q, hq⟩ := hodd_div
+          simp only [PNat.mul_coe, PNat.val_ofNat] at hmval
+          omega
+        rw [ite_eq_left (Or.inl h2), genOrbitWeightPm, ite_eq_left hev, ite_eq_left h2]
+        by_cases hcond : Odd (m + 1 + 1) ∧ h ∣ (m + 1 + 1)
+        · have hp : 0 < (m + 1 + 1) / h := div_pos_of_odd_and_dvd hh_odd hcond.1 hcond.2
+          have hne_pred : (genCollatzStep h false)^[j] k ≠ oddDivPNat h (m + 1 + 1) := by
+            intro heq
+            rw [oddDivPNat_of_pos hp] at heq
+            have hval := congrArg PNat.val heq
+            rw [h2] at hval
+            change 2 * (m + 1) = (m + 1 + 1) / h at hval
+            have hdiv_le : (m + 1 + 1) / h ≤ (m + 1 + 1) / 3 := Nat.div_le_div_left hh3 (by omega)
+            omega
+          rw [ite_eq_left hcond, ite_eq_right hne_pred, mul_zero, add_zero]
+        · rw [ite_eq_right hcond, add_zero]
+      · by_cases hcond : Odd (m + 1 + 1) ∧ h ∣ (m + 1 + 1)
+        · have hp : 0 < (m + 1 + 1) / h := div_pos_of_odd_and_dvd hh_odd hcond.1 hcond.2
+          have hdvdN : h ∣ ((N : ℕ) + 1) := hNadd ▸ hcond.2
+          have hoddN : Odd (((N : ℕ) + 1) / h) :=
+            hNadd ▸ odd_div_of_odd_dvd hh_odd hcond.1 hcond.2
+          by_cases hP : (genCollatzStep h false)^[j] k = oddDivPNat h (m + 1 + 1)
+          · have hmval :
+                (((genCollatzStep h false)^[j] k : ℕ+) : ℕ) = ((N : ℕ) + 1) / h := by
+              rw [hP, oddDivPNat_of_pos hp, hNadd]
+              rfl
+            have hnot_ev : ¬ Even (((genCollatzStep h false)^[j] k : ℕ+) : ℕ) := by
+              rw [hmval]; exact Nat.not_even_iff_odd.mpr hoddN
+            rw [ite_eq_left (Or.inr ⟨hdvdN, hoddN, hmval⟩), genOrbitWeightPm,
+              ite_eq_right hnot_ev, ite_eq_right h2, mul_zero, zero_add,
+              ite_eq_left hcond, ite_eq_left hP]
+          · have hnot_rhs : ¬ ((genCollatzStep h false)^[j] k = (2 : ℕ+) * N ∨
+                h ∣ ((N : ℕ) + 1) ∧ Odd (((N : ℕ) + 1) / h) ∧
+                (((genCollatzStep h false)^[j] k : ℕ+) : ℕ) = ((N : ℕ) + 1) / h) := by
+              rintro (h2' | ⟨_, _, hmval⟩)
+              · exact h2 h2'
+              · apply hP
+                rw [oddDivPNat_of_pos hp]
+                exact PNat.eq (hmval.trans (by rw [hNadd]; rfl))
+            rw [ite_eq_right hnot_rhs, ite_eq_right h2, mul_zero, zero_add,
+              ite_eq_left hcond, ite_eq_right hP, mul_zero]
+        · have hnot_rhs : ¬ ((genCollatzStep h false)^[j] k = (2 : ℕ+) * N ∨
+              h ∣ ((N : ℕ) + 1) ∧ Odd (((N : ℕ) + 1) / h) ∧
+              (((genCollatzStep h false)^[j] k : ℕ+) : ℕ) = ((N : ℕ) + 1) / h) := by
+            rintro (h2' | ⟨hdvdN, hoddN, _⟩)
+            · exact h2 h2'
+            · rw [hNadd] at hdvdN hoddN
+              exact hcond ⟨odd_of_odd_dvd_odd_div hh_odd hdvdN hoddN, hdvdN⟩
+          rw [ite_eq_right hnot_rhs, ite_eq_right h2, mul_zero, zero_add, ite_eq_right hcond]
+    have hs2 : Summable (fun j : ℕ ↦
+        wb * (if (genCollatzStep h false)^[j] k = (2 : ℕ+) * N then
+          genOrbitWeightPm h false wb wf k j else 0)) :=
+      (summable_genWeightedArrivalPm_term hw h false k ((2 : ℕ+) * N)).mul_left wb
+    have hs3 : Summable (fun j : ℕ ↦
+        if Odd (m + 1 + 1) ∧ h ∣ (m + 1 + 1) then
+          wf * (if (genCollatzStep h false)^[j] k = oddDivPNat h (m + 1 + 1) then
+            genOrbitWeightPm h false wb wf k j else 0)
+        else 0) := by
+      by_cases hcond : Odd (m + 1 + 1) ∧ h ∣ (m + 1 + 1)
+      · simp only [ite_eq_left hcond]
+        exact
+          (summable_genWeightedArrivalPm_term hw h false k (oddDivPNat h (m + 1 + 1))).mul_left wf
+      · simp only [ite_eq_right hcond]
+        exact summable_zero
+    rw [hsplit, hs2.tsum_add hs3, tsum_mul_left]
+    by_cases hcond : Odd (m + 1 + 1) ∧ h ∣ (m + 1 + 1)
+    · have hp : 0 < (m + 1 + 1) / h := div_pos_of_odd_and_dvd hh_odd hcond.1 hcond.2
+      have hmnz : (m + 1 + 1) / h ≠ 0 := Nat.ne_of_gt hp
+      rw [oddDivPNat_of_pos hp]
+      simp only [ite_eq_left hcond, ite_eq_left hcond.1, ite_eq_left hcond.2,
+        dite_eq_right hmnz, tsum_mul_left]
+      ring
+    · by_cases hm_odd : Odd (m + 1 + 1)
+      · have hnot_dvd : ¬ h ∣ (m + 1 + 1) := fun hd ↦ hcond ⟨hm_odd, hd⟩
+        simp only [ite_eq_right hcond, ite_eq_left hm_odd, ite_eq_right hnot_dvd,
+          tsum_zero, mul_zero]
+        ring
+      · simp only [ite_eq_right hcond, ite_eq_right hm_odd, tsum_zero, mul_zero]
+        ring
+
+/-- $X$-cleared form of `genArrivalFPSPm_false_eq` for $T_{h,-}$ ($h \ge 3$ odd):
+$$X \, A_k^{(h,-)}(X) = w_b X \, \mathrm{evenPart}(A_k^{(h,-)}) +
+  w_f \, \mathrm{oddFilter}(A_k^{(h,-)}(X^h)) + X^{k+1}.$$ -/
+theorem X_mul_genArrivalFPSPm_false_eq {h : ℕ} (hh_odd : Odd h) (hh3 : 3 ≤ h) {wb wf : ℂ}
+    (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+) :
+    PowerSeries.X * genArrivalFPSPm h false wb wf k =
+      wb • (PowerSeries.X * evenPart (genArrivalFPSPm h false wb wf k)) +
+        wf • oddFilter (substPow h (genArrivalFPSPm h false wb wf k)) +
+        (PowerSeries.X : PowerSeries ℂ) ^ ((k : ℕ) + 1) := by
+  have h0 := congrArg (PowerSeries.X * ·) (genArrivalFPSPm_false_eq hh_odd hh3 hw k)
+  have hconst :
+      PowerSeries.coeff 0 (oddFilter (substPow h (genArrivalFPSPm h false wb wf k))) = 0 := by
+    rw [coeff_oddFilter, ite_eq_right (by decide : ¬ Odd 0)]
+  rw [mul_add, mul_add, mul_smul_comm, mul_smul_comm, X_mul_divX_eq_self hconst,
+    ← pow_succ'] at h0
+  exact h0
+
+/-- **Unified generalized functional equation (`main.tex:297-300`)**:
+For odd $h \ge 1$ (`plus = true`, $T_{h,+}$) or odd $h \ge 3$ (`plus = false`, $T_{h,-}$) and
+`max ‖wb‖ ‖wf‖ < 1`, $A_k^{(h,\pm)}$ satisfies
+$$A_k^{(h,\pm)}(X) = w_b \, \mathrm{evenPart}(A_k^{(h,\pm)}) +
+  w_f \, (X^{\pm 1} \cdot \mathrm{oddFilter}(A_k^{(h,\pm)}(X^h))) + X^k.$$ -/
+theorem genArrivalFPSPm_eq {h : ℕ} (hh_odd : Odd h) (plus : Bool)
+    (hh : plus = true ∨ 3 ≤ h) {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+) :
+    genArrivalFPSPm h plus wb wf k =
+      wb • evenPart (genArrivalFPSPm h plus wb wf k) +
+        wf • (if plus then
+            PowerSeries.X * oddFilter (substPow h (genArrivalFPSPm h plus wb wf k))
+          else
+            divX (oddFilter (substPow h (genArrivalFPSPm h plus wb wf k)))) +
+        (PowerSeries.X : PowerSeries ℂ) ^ (k : ℕ) := by
+  cases plus with
+  | true =>
+    simpa using genArrivalFPSPm_true_eq hh_odd hw k
+  | false =>
+    have hh3 : 3 ≤ h := by
+      rcases hh with hfalse | h3
+      · cases hfalse
+      · exact h3
+    simpa using genArrivalFPSPm_false_eq hh_odd hh3 hw k
 
 end Papers.arxiv_2305_10117

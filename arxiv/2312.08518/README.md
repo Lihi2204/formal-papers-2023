@@ -1,5 +1,7 @@
 # A Rigorous Mathematical Theory for Topological Phases and Edge Modes in Spring-Mass Mechanical Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2312.08518` by Ridvan Ozdemir and Junshan Lin.
 
 ## Overview
@@ -53,7 +55,7 @@ This formalization establishes the mathematical theory of topological phases and
 - **Title**: *A rigorous mathematical theory for topological phases and edge modes in spring-mass mechanical systems*
 - **Author(s)**: Ridvan Ozdemir, Junshan Lin
 - **Copyright**: Copyright © 2023 Ridvan Ozdemir, Junshan Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.08518 (`arXiv:2312.08518`); DOI: https://doi.org/10.1098/rspa.2023.0910; Proceedings of the Royal Society A (Rank #224)
+- **Source**: https://arxiv.org/abs/2312.08518 (`arXiv:2312.08518v1`); DOI: https://doi.org/10.1098/rspa.2023.0910; Proceedings of the Royal Society A (Rank #224)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,5 +1,7 @@
 # A Solution to the 1-2-3 Conjecture (`arXiv:2303.02611`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Ralph Keusch, *A Solution to the 1-2-3 Conjecture* (`arXiv:2303.02611`, compiled from `123ConjectureRevisedVersion.tex`, published in *Journal of Combinatorial Theory, Series B*, DOI `10.1016/j.jctb.2024.01.002`).
 
 All definitions, intermediate lemmas, base situations, case reductions, and Theorem 1 are proved unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) for finite simple graphs (`[Finite V]`, matching the paper's standing finite-graph setting).
@@ -9,7 +11,7 @@ All definitions, intermediate lemmas, base situations, case reductions, and Theo
 - **Title**: *A solution to the 1-2-3 conjecture*
 - **Author(s)**: Ralph Keusch
 - **Copyright**: Copyright © 2024 Ralph Keusch (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.02611 (`arXiv:2303.02611`); DOI: https://doi.org/10.1016/j.jctb.2024.01.002; Journal of Combinatorial Theory, Series B
+- **Source**: https://arxiv.org/abs/2303.02611 (`arXiv:2303.02611v4`); DOI: https://doi.org/10.1016/j.jctb.2024.01.002; Journal of Combinatorial Theory, Series B
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

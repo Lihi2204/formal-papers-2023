@@ -1,20 +1,22 @@
 # On the Convergence of an Inertial Proximal Algorithm with a Tikhonov Regularization Term
 
-Lean 4 formalization of Szilárd Csaba László's paper *On the convergence of an inertial proximal algorithm with a Tikhonov regularization term* (`arXiv:2302.02115v1`, `arXiv:2302.02115v1`, submitted 2023-02-04).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Szilárd Csaba László's paper *On the convergence of an inertial proximal algorithm with a Tikhonov regularization term* (`arXiv:2302.02115v4`, `arXiv:2302.02115v4`, submitted 2023-02-04).
 
 ## Source & Attribution
 
 - **Title**: *On the convergence of an inertial proximal algorithm with a Tikhonov regularization term*
 - **Author(s)**: Szilárd Csaba László
 - **Copyright**: Copyright © 2023 Szilárd Csaba László (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.02115 (`arXiv:2302.02115v1`, `arXiv:2302.02115v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2302.02115 (`arXiv:2302.02115v4`, `arXiv:2302.02115v4`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every formalizable definition, intermediate lemma, theorem, and remark of `arXiv:2302.02115v1` is formalized and proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms, zero megatheorems, and zero open-conjecture hypotheses.
+Every formalizable definition, intermediate lemma, theorem, and remark of `arXiv:2302.02115v4` is formalized and proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms, zero megatheorems, and zero open-conjecture hypotheses.
 
 All results are stated universe-polymorphically on canonical real Hilbert spaces (`{H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]`) and proper, convex, lower semicontinuous extended-real potentials `f : H → EReal` (`VariationalAnalysis.IsProperPotential f`, `Convex ℝ {p : H × ℝ | f p.1 ≤ p.2}`, `LowerSemicontinuous f`), using the proximal operator `VariationalAnalysis.proximalOp`, Fenchel–Moreau subdifferential `TauCeti.subdifferential`, weak topology `WeakSpace ℝ H`, Opial's weak-convergence lemma (`Optimization.existsUnique_mem_and_tendsto_toWeakSpace_of_forall_tendsto_norm_sub`), and Tikhonov regularization path (`VariationalAnalysis.tikhonovFunc`, `VariationalAnalysis.tikhonovMin`).
 
@@ -44,4 +46,4 @@ General, paper-independent properties of Tikhonov regularization $f_\varepsilon(
 
 ### Typographical Convention Note (Non-Substantive)
 
-- In the introductory summary display of the unit-stepsize recursion (`main.tex:218`, inside `\label{tmodel}`), the Tikhonov term is printed as $-\frac{c}{k^p}$ rather than $-\frac{c}{k^p} x_k$ (`arXiv:2302.02115v1`). Both the referenced algorithm definition `(PIATR)` (`main.tex:203`) and the immediately following subgradient display (`main.tex:220`, referencing `\label{formx}`) write the vector term $c_k x_k = \frac{c}{k^p} x_k$ explicitly; indeed, subtracting a scalar from a vector in a general Hilbert space $\mathcal{H}$ would not be type-correct. `Papers.arxiv_2302_02115.model_convergence_result` uses `piatrSeq f α q c p 1 0 x₀ x₁` directly as specified by `\eqref{algo}` and `\eqref{formx}`.
+- In the introductory summary display of the unit-stepsize recursion (`main.tex:218`, inside `\label{tmodel}`), the Tikhonov term is printed as $-\frac{c}{k^p}$ rather than $-\frac{c}{k^p} x_k$ (`arXiv:2302.02115v4`). Both the referenced algorithm definition `(PIATR)` (`main.tex:203`) and the immediately following subgradient display (`main.tex:220`, referencing `\label{formx}`) write the vector term $c_k x_k = \frac{c}{k^p} x_k$ explicitly; indeed, subtracting a scalar from a vector in a general Hilbert space $\mathcal{H}$ would not be type-correct. `Papers.arxiv_2302_02115.model_convergence_result` uses `piatrSeq f α q c p 1 0 x₀ x₁` directly as specified by `\eqref{algo}` and `\eqref{formx}`.

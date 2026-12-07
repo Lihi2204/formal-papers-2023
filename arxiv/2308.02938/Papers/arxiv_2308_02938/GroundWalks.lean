@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Ground Walks, Allowed Spider Moves, and Generation of $\Pi(H(d, q), \mathbf{0})$
 
-This module formalizes Section 4 (Part 1) of Behal–Chih (`arXiv:2308.02938v1`): uniqueness and
+This module formalizes Section 4 (Part 1) of Behal–Chih (`arXiv:2308.02938v3`): uniqueness and
 homotopy equivalence of ground walks in coordinate slices, nontriviality of ground walks via
 length parity, commutativity of ground walks in distinct coordinates, the allowed spider moves
 lemma (with the repaired distinct-endpoints hypothesis in Case 1 and a concrete counterexample to
@@ -74,7 +74,7 @@ ground walks.
 
 ## Source correspondence
 
-Formalized from `Template.tex` (`arXiv:2308.02938v1`, Section 4,
+Formalized from `Template.tex` (`arXiv:2308.02938v3`, Section 4,
 lines 831–1260):
 - Remark: `isGroundWalk_eq_or_reverse_of_eq_three`,
   `groundWalkClass_eq_or_inv_of_eq_three`, `isGroundWalk_xHomotopic_of_four_le`,

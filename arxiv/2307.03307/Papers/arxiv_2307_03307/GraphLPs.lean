@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caleb Ju, Serif Yesil, Mengyuan Sun,
    Chandra Chekuri, Edgar Solomonik, "Efficient parallel implementation of the multiplicative
-   weight update method for graph-based linear programs", arXiv:2307.03307 (v1),
+   weight update method for graph-based linear programs", arXiv:2307.03307 (v3),
    https://arxiv.org/abs/2307.03307. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 This module formalizes the graph integer-programming (IP) models, positive linear-programming (LP)
 relaxations, implicit incidence matrix-vector products, duality and integrality-gap properties,
 diamond-graph example invariants, generalized matching constraints, and adaptive-error convex
-potential of `arXiv:2307.03307v1`.
+potential of `arXiv:2307.03307v3`.
 
 ## Main declarations
 

@@ -3,18 +3,18 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_07278.MasterRegret
 public import Papers.arxiv_2304_07278.OfflineConcentration
 public import Papers.arxiv_2304_07278.OccupancyLemma
 
+import Papers.arxiv_2304_07278.MasterRegret
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
@@ -45,11 +45,9 @@ axioms:
 
 ## Source correspondence
 
-- `main-results.tex`: Theorems `\label{thm:main}`,
-  `\label{thm:main-RFE}`.
-- `analysis.tex`: Theorem `\label{thm:main-single}` and
-  Steps 2–4.
-- `analysis_free.tex`: Section `\label{sec:analysis-RFE}`.
+- `main-results.tex`: Theorem 1, Theorem 2.
+- `analysis.tex`: Theorem 3 and Steps 2–4.
+- `analysis_free.tex`: Section 7 (Analysis for reward-free exploration).
 
 ## Formalization Notes
 
@@ -454,18 +452,20 @@ theorem deterministic_regret_le_eps_of_sample_thresholds {cb cV1 cV2 c_xi : ℝ}
 /-! ### 3. Stage 1.2 behavior policy and empirical-kernel transfers -/
 
 /-- Stage 1.2 behavior policy `μ̂_b : PMF (Fin H → S → A)` computed by Algorithm `alg:sub2`
-(`algSubroutineBehavior`) from the Stage 1.1 empirical occupancies `stageOneOneEmpOcc`. -/
+(`algSubroutineBehaviorDP`) from the Stage 1.1 empirical occupancies `stageOneOneEmpOcc`. -/
 def stageOneBehaviorPolicy {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A] (K : ℕ) (ξ : ℝ)
     (data : StageOneOneData H N S A) : PMF (Fin H → S → A) :=
-  algSubroutineBehavior K H (fun h π s a ↦ stageOneOneEmpOcc ξ data π h s a)
+  algSubroutineBehaviorDP K (initEmpStateDist data.1) (stageOneOnePKernel ξ data)
+    (stageOneOnePKernel_nonneg ξ data) (sum_stageOneOnePKernel_le_one_all ξ data)
 
 /-- Definitional unfolding of `Papers.arxiv_2304_07278.stageOneBehaviorPolicy`. -/
 theorem stageOneBehaviorPolicy_def {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A] (K : ℕ) (ξ : ℝ)
     (data : StageOneOneData H N S A) :
     stageOneBehaviorPolicy K ξ data =
-      algSubroutineBehavior K H (fun h π s a ↦ stageOneOneEmpOcc ξ data π h s a) := by rfl
+      algSubroutineBehaviorDP K (initEmpStateDist data.1) (stageOneOnePKernel ξ data)
+        (stageOneOnePKernel_nonneg ξ data) (sum_stageOneOnePKernel_le_one_all ξ data) := by rfl
 
 /-- Expected empirical occupancy `E_{π' ~ μ̂_b}[d̂_h^{π'}(s, a)]` induced by the Stage 1.2
 behavior policy `stageOneBehaviorPolicy`. -/
@@ -523,16 +523,16 @@ theorem sum_stageOneBehaviorMeanOcc_le_one {H N : ℕ} {S A : Type*} [Fintype S]
 policy `π` against `stageOneBehaviorMeanOcc`. -/
 theorem stageOneBehaviorMeanOcc_ratio_le {H K N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [Nonempty S] [Nonempty A] [DecidableEq S] [DecidableEq A] (hK : 1 ≤ K) (hH : 1 ≤ H)
-    (hN : 1 ≤ N) {ξ : ℝ} (hξ : 0 ≤ ξ) (data : StageOneOneData H N S A)
+    (hN : 1 ≤ N) {ξ : ℝ} (_hξ : 0 ≤ ξ) (data : StageOneOneData H N S A)
     (π : Fin H → S → A) :
     (∑ h : Fin H, ∑ s : S, ∑ a : A,
       (1 / ((K : ℝ) * (H : ℝ)) + stageOneOneEmpOcc ξ data π h s a) /
         (1 / ((K : ℝ) * (H : ℝ)) + stageOneBehaviorMeanOcc K ξ data h s a)) ≤
       2 * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
-  simp_rw [stageOneBehaviorMeanOcc_apply, stageOneBehaviorPolicy_def]
-  exact algSubroutineBehavior_ratio_le hK hH
-    (fun h π' s a ↦ stageOneOneEmpOcc_nonneg ξ data π' h s a)
-    (fun h π' ↦ sum_stageOneOneEmpOcc_le_one hN hξ data π' h) π
+  simp_rw [stageOneBehaviorMeanOcc_apply, stageOneBehaviorPolicy_def, stageOneOneEmpOcc_apply]
+  exact (algSubroutineBehaviorDP_empOcc_ratio_le hK hH (initEmpStateDist_nonneg data.1)
+    (sum_initEmpStateDist_eq_one hN data.1).le (stageOneOnePKernel_nonneg ξ data)
+    (sum_stageOneOnePKernel_le_one_all ξ data) π).2
 
 /-- **Deterministic single-reward Stage 2 empirical-kernel transfer (`κ = 1`, `cV1 = 2`,
 `cV2 = 5`, `10 ≤ cb`)**: given good Stage 1.1 occupancy guarantees on `data`, near-optimality of
@@ -1046,8 +1046,7 @@ theorem exists_nontrivial_stageTwo_witness :
   let ρ : PMF (Fin 2) := PMF.pure 0
   let r : Fin 1 → Fin 2 → Fin 2 → ℝ := fun _ _ a ↦ if a = 0 then 1 else 0
   let meanDHat : Fin 1 → Fin 2 → Fin 2 → ℝ := fun _ s _ ↦ if s = 0 then 1 / 2 else 0
-  let data : StageOneOneData 1 K (Fin 2) (Fin 2) :=
-    (fun _ ↦ 0, fun _ ↦ (fun _ ↦ 0, fun _ ↦ 0, fun _ _ _ ↦ 0))
+  let data : StageOneOneData 1 K (Fin 2) (Fin 2) := (fun _ ↦ 0, Fin.elim0)
   let ξ : ℝ := 16 * (1 : ℝ) ^ 3 * 2 ^ 3 * 2 ^ 3 * Real.log ((1 * 2 * 2 : ℝ) / (1 / 2))
   have hξ_eq : ξ = 16 * ((1 : ℕ) : ℝ) ^ 3 * (Fintype.card (Fin 2) : ℝ) ^ 3 *
       (Fintype.card (Fin 2) : ℝ) ^ 3 *

@@ -1,24 +1,26 @@
 # Capacity Bounds for Vertically-Drifted First Arrival Position Channels under a Covariance Constraint
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (under standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`) of:
 
 - **Authors**: Yun-Feng Lo, Yen-Chi Lee, Min-Hsiu Hsieh
 - **Title**: *Capacity Bounds for Vertically-Drifted First Arrival Position Channels under a Covariance Constraint*
-- **arXiv**: [`arXiv:2305.02706v1`](https://arxiv.org/abs/2305.02706)
+- **arXiv**: [`arXiv:2305.02706v4`](https://arxiv.org/abs/2305.02706)
 
 ## Source & Attribution
 
 - **Title**: *Capacity Bounds for Vertically-Drifted First Arrival Position Channels under a Covariance Constraint*
 - **Author(s)**: Yun-Feng Lo, Yen-Chi Lee, Min-Hsiu Hsieh
 - **Copyright**: Copyright © 2023 Yun-Feng Lo, Yen-Chi Lee, Min-Hsiu Hsieh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.02706 (`arXiv:2305.02706v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2305.02706 (`arXiv:2305.02706v4`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-Every compiled definition, equation, derivation, proposition, and theorem in `arXiv:2305.02706v1` is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, using canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (including `PaperLib/InformationTheory/Entropy/AdditiveNoise.lean`, `PaperLib/Analysis/Matrix/BhatiaDavis.lean`, `PaperLib/Probability/Moments/SecondMomentMatrix.lean`, and `PaperLib/Probability/MultivariateStable/Basic.lean`):
+Every compiled definition, equation, derivation, proposition, and theorem in `arXiv:2305.02706v4` is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, using canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (including `PaperLib/InformationTheory/Entropy/AdditiveNoise.lean`, `PaperLib/Analysis/Matrix/BhatiaDavis.lean`, `PaperLib/Probability/Moments/SecondMomentMatrix.lean`, and `PaperLib/Probability/MultivariateStable/Basic.lean`):
 
 1. **System Model and VDFAP Distributions (`SystemModel.lean`, Sections 1–2 & Appendix B eq. `(24)`)**:
    - One-shot additive vector position channel $\boldsymbol{X}_{\mathrm{out}} = \boldsymbol{X}_{\mathrm{in}} + \boldsymbol{X}_{\mathrm{n}}$ on `EuclideanSpace ℝ (Fin d)`.

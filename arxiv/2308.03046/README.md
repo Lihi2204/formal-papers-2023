@@ -1,16 +1,18 @@
-# On a factorization result of Ştefănescu--II (`arXiv:2308.03046v1`)
+# On a factorization result of Ştefănescu--II (`arXiv:2308.03046v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the Newton-index polynomial factorization theorems, specializations, remark, and worked examples of Sanjeev Kumar and Jitender Singh, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record three statement discrepancies identified in the compiled LaTeX source of Sanjeev Kumar and Jitender Singh, *"On a factorization result of Ştefănescu--II"* (`arXiv:2308.03046v1`, `Article-II-SKJS-2023v1.tex`). Each item is accompanied by a compiling counterexample on a concrete discrete valuation ring $\mathbb{Z}_{(p)}$ in [`Errata.lean`](Papers/arxiv_2308_03046/Errata.lean) and a amended formulation proved in [`Defs.lean`](Papers/arxiv_2308_03046/Defs.lean), [`MainTheorems.lean`](Papers/arxiv_2308_03046/MainTheorems.lean), or [`Examples.lean`](Papers/arxiv_2308_03046/Examples.lean).
+The notes below record three statement discrepancies identified in the compiled LaTeX source of Sanjeev Kumar and Jitender Singh, *"On a factorization result of Ştefănescu--II"* (`arXiv:2308.03046v2`, `Article-II-SKJS-2023v1.tex`). Each item is accompanied by a compiling counterexample on a concrete discrete valuation ring $\mathbb{Z}_{(p)}$ in [`Errata.lean`](Papers/arxiv_2308_03046/Errata.lean) and a amended formulation proved in [`Defs.lean`](Papers/arxiv_2308_03046/Defs.lean), [`MainTheorems.lean`](Papers/arxiv_2308_03046/MainTheorems.lean), or [`Examples.lean`](Papers/arxiv_2308_03046/Examples.lean).
 
 ---
 
 ### 1. Index Range in the Definition of the Newton Index $e(f)$
 
-- **Source location**: `Article-II-SKJS-2023v1.tex` (`arXiv:2308.03046v1`), Section 1, displayed equation for $e(f)$ (line 62).
+- **Source location**: `Article-II-SKJS-2023v1.tex` (`arXiv:2308.03046v2`), Section 1, displayed equation for $e(f)$ (line 62).
 - **Note**: The compiled source defines
   $$e(f) = \max_{1 \le i \le n} m_i(f),$$
   where $m_i(f) = (v(a_n) - v(a_i))/(n - i)$ for $0 \le i \le n - 1$. Using $1 \le i \le n$ omits $i = 0$ and includes the undefined index $i = n$. Because $i = 0$ is omitted, the stated product identity $e(fg) = \max(e(f), e(g))$ (line 64) fails for polynomials whose maximum secant slope occurs at $i = 0$, and the inequality $e(f_1) \ge m_0(f_1)$ used in the proof of Theorem 1 (line 169) requires $0$ to lie in the index set.
@@ -21,7 +23,7 @@ The notes below record three statement discrepancies identified in the compiled 
 
 ### 2. Degree-0 Factors and Unchecked $m = 3$ Case in the $d = 2$ Remark
 
-- **Source location**: `Article-II-SKJS-2023v1.tex` (`arXiv:2308.03046v1`), Section 1, Remark (line 125).
+- **Source location**: `Article-II-SKJS-2023v1.tex` (`arXiv:2308.03046v2`), Section 1, Remark (line 125).
 - **Note**: Under the hypotheses of Theorem 1 with $d = 2$ and $0 < s < n/2$, the Remark concludes: *"So, either $f$ is irreducible, or $f$ has a factor whose degree is equal to one of $(n-s)/2$ and $n-s$."* Two issues affect this statement and its proof:
   1. **Missing primitivity guard / degree-0 disjunct**: Theorem 1 permits reducible non-primitive polynomials over a DVR whose proper non-unit factor has degree $0$ (a non-unit constant). Without either assuming $f$ is primitive or including degree $0$ as a possibility, the Remark fails.
   2. **Incomplete $m = 3$ exclusion in the proof**: The Remark derives $m < 4$ from $n > m(n - s)/2 \ge mn/4$, which only excludes $m \ge 4$ and leaves $m = 1, 2, 3$ open; excluding $m = 3$ requires an additional valuation estimate at the complementary factor degree $n - 3(n-s)/2$.
@@ -32,7 +34,7 @@ The notes below record three statement discrepancies identified in the compiled 
 
 ### 3. Justification of Example 1's Degree-$(n-1)$ Conclusion from Theorem 1 Alone
 
-- **Source location**: `Article-II-SKJS-2023v1.tex` (`arXiv:2308.03046v1`), Section 1, Example 1 (line 139).
+- **Source location**: `Article-II-SKJS-2023v1.tex` (`arXiv:2308.03046v2`), Section 1, Example 1 (line 139).
 - **Note**: In Example 1, for $f = X = a_0 + p^{n-4} a_1 x + p^{n(n-3)-1}(a_2 x^2 + a_n x^n)$ with $n \ge 5$, the authors compute $s = 1$, $u = n - 1$, and $d = \gcd(v_p(a_1) - v_p(a_n), n - 1) = n - 1$, and then write: *"By Theorem 1, the polynomial $X$ is either irreducible, or $X$ has a factor whose degree is a multiple of $n - 1$."* However, with $s = 1$ and $d = n - 1$, Theorem 1 gives $(n - s)/d = (n - 1)/(n - 1) = 1$, so Theorem 1 alone only guarantees a factor whose degree is a multiple of $1$ (see [`Examples.exampleOne_thmOne`](Papers/arxiv_2308_03046/Examples.lean#L266-L280)), not of $n - 1$.
 - **Counterexample**: [`Errata.erratumThree_exampleOne_thmOne_counterexample`](Papers/arxiv_2308_03046/Errata.lean#L357-L505) exhibits a primitive polynomial over $(\mathbb{Z}_{(2)}, v_2)$ of degree $n = 5$,
   $$f(X) = (1 + 2X + 8X^2)(1 - 4X + 16X^2 + 64X^3) = 1 - 2X + 16X^2 + 64X^3 + 256X^4 + 512X^5,$$
@@ -51,14 +53,14 @@ The notes below record three statement discrepancies identified in the compiled 
 - **Title**: *On a factorization result of Ştefănescu--II* (*On a factorization result of \c{S}tef\u{a}nescu--II*)
 - **Authors**: Sanjeev Kumar, Jitender Singh
 - **Copyright**: Copyright © 2023 Sanjeev Kumar and Jitender Singh (retained by the authors under CC BY 4.0)
-- **Source**: [arXiv:2308.03046v1](https://arxiv.org/abs/2308.03046v1) (formalized version: `arXiv:2308.03046v1`, `Article-II-SKJS-2023v1.tex`)
+- **Source**: [arXiv:2308.03046v2](https://arxiv.org/abs/2308.03046v2) (formalized version: `arXiv:2308.03046v2`, `Article-II-SKJS-2023v1.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this formalization are provided "as-is" without warranties of any kind; see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv-2308.03046.lean`, `Papers/arxiv-2308.03046/*.lean`), and `README.md` are an AI-generated adaptation translating the mathematical definitions, theorem statements, proofs, and worked examples of the preprint into Lean 4, together with formal counterexamples and repaired statements documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all formalizable mathematical content in the compiled LaTeX source `Article-II-SKJS-2023v1.tex` (`arXiv:2308.03046v1`, lines 19–229; commented-out LaTeX blocks at lines 76–79, 90, and 207–213 are excluded). Every result is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no additional axioms.
+This formalization covers all formalizable mathematical content in the compiled LaTeX source `Article-II-SKJS-2023v1.tex` (`arXiv:2308.03046v2`, lines 19–229; commented-out LaTeX blocks at lines 76–79, 90, and 207–213 are excluded). Every result is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no additional axioms.
 
 Highlights:
 
@@ -70,7 +72,7 @@ Highlights:
 
 ## Section-to-Module Mapping
 
-| Source location (`Article-II-SKJS-2023v1.tex`, `arXiv:2308.03046v1`) | Lean module | Main declarations |
+| Source location (`Article-II-SKJS-2023v1.tex`, `arXiv:2308.03046v2`) | Lean module | Main declarations |
 |:--- |:--- |:--- |
 | Section 1, lines 57–64 (secant slopes, Newton index $e(f)$, $e(fg) = \max(e(f), e(g))$) | [`Defs.lean`](Papers/arxiv_2308_03046/Defs.lean) | `IsDiscreteValuationRing.dvrIntAddVal`, `Polynomial.newtonSlopeAt`, `Polynomial.newtonIndex`, `Polynomial.newtonIndex_mul`, `Polynomial.slopeGcd`, `Polynomial.newtonSlopeGap` |
 | Section 1 & Section 2, lines 66–125, 153–206 (Theorems A, B, 1, 2, observations, Remark) | [`MainTheorems.lean`](Papers/arxiv_2308_03046/MainTheorems.lean) | `Polynomial.theoremOne`, `Polynomial.theoremTwo`, `Polynomial.stefanescuTheoremA`, `Polynomial.stefanescuTheoremB`, `Polynomial.theoremOne_of_leadingCoeff_val_zero`, `Polynomial.remark_d_eq_two`, `Polynomial.remark_d_eq_two_of_isPrimitive` |

@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 # Weighted $L_p$ Boundedness for Hartley and Hartley–Fourier Convolutions
 
 Subsection 3.3 of Trinh Tuan, *"Boundedness in $L_p$ spaces for the Hartley-Fourier convolutions
-operator and their applications"*, `arXiv:2306.12378v2`, formalized under standard Lean axioms:
+operator and their applications"*, `arXiv:2306.12378v3`, formalized under standard Lean axioms:
 the positive symmetric kernel `hartleyAbsWeightConv`, repaired Saitoh-type and one-weight $L_p$
 inequalities for `hartleyConv` and `hartleyFourierConv`, and counterexamples. -/
 public section

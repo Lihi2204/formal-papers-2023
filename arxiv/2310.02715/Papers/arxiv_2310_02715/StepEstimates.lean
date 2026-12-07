@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander A. Davydov, Stefano Marcugini,
    Fernanda Pambianco, "Further results on covering codes with radius R and codimension tR + 1",
-   arXiv:2310.02715 (v1), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
+   arXiv:2310.02715 (v2), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the finite-step exponential and Bernoulli-Faulhaber product bounds from
 Subsection 3.2 (Eqs. (3.10)–(3.15), Lemma 3.3, Corollary 3.4, and Lemma 3.5) of Davydov,
-Marcugini, and Pambianco (`arXiv:2310.02715v1`) under standard Lean axioms:
+Marcugini, and Pambianco (`arXiv:2310.02715v2`) under standard Lean axioms:
 
 1. **Product and single-step exponential bounds (Lemma 3.3)**: `gBound`, `fProd`,
    `gBound_nonneg_and_le`, `bCount_lower_and_upper`, `bCount_le_pow_div_factorial`,
@@ -60,7 +60,7 @@ Marcugini, and Pambianco (`arXiv:2310.02715v1`) under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.02715v1`, Section 3.2, lines 682–742):
+* `main.tex` (`arXiv:2310.02715v2`, Section 3.2, lines 682–742):
   * Lines 682–699: `gBound`, `one_sub_div_lt_exp_lem33`,
     `one_sub_div_le_exp_repaired`.
   * Lines 700–742: `fProd`, `gMinProd`, `gMin_le_bCount_mul_pow`,

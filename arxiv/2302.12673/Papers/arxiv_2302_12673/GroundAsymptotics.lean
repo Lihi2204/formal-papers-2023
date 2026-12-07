@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. M. Nagiyev, A. M. Jafarova, E. I.
    Jafarov, "The Wigner function of a semiconfined harmonic oscillator model with a
-   position-dependent effective mass", arXiv:2302.12673, https://arxiv.org/abs/2302.12673v2, DOI:
+   position-dependent effective mass", arXiv:2302.12673, https://arxiv.org/abs/2302.12673v5, DOI:
    https://doi.org/10.1063/5.0160514. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Analysis.ODE.PolynomialDiffOp
 Zero-field isospectrality (`g = 0`), large-semiconfinement (`a → ∞`) Stirling, Debye–Bessel,
 and elementary expansions, momentum smoothness, and continuum recovery of the canonical
 ground-state Wigner distribution with all momentum derivatives from Sections 3–4 of Nagiyev–
-Jafarova–Jafarov (*J. Math. Phys.* **65** (2024), `arXiv:2302.12673v2`) under standard Lean
+Jafarova–Jafarov (*J. Math. Phys.* **65** (2024), `arXiv:2302.12673v5`) under standard Lean
 axioms.
 
 ## Main declarations
@@ -34,7 +34,7 @@ axioms.
   `tendsto_iteratedDeriv_semiconfinedWigner_zero_p`, `tendsto_semiconfinedWigner_zero`.
 
 ## Source correspondence
-* `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v2`): line 154 —
+* `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v5`): line 154 —
   `semiconfinedEnergy_zero_eq_canonicalEnergy`; line 436 —
   `tendsto_semiconfinedFieldFactor_pow_asymp`; line 437 — `tendsto_semiconfined_exp_asymp`; line
   438 — `tendsto_semiconfined_pos_rpow_asymp`; line 443 — `tendsto_semiconfined_gamma_stirling`;

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahico Saito, Emanuele Zappala,
-   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v3, https://arxiv.org/abs/2305.04173v3.
+   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v5, https://arxiv.org/abs/2305.04173v5.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2305_04173.BraidedMulCohomology
 
 This module formalizes the infinitesimal Hopf algebra deformation associated with a normalized
 Hopf algebra 2-cocycle and proves Theorem 5.1 of Masahico Saito and Emanuele Zappala,
-*Yang-Baxter Hochschild Cohomology* (`arXiv:2305.04173v3`, Section 5), under standard Lean
+*Yang-Baxter Hochschild Cohomology* (`arXiv:2305.04173v5`, Section 5), under standard Lean
 axioms:
 
 1. **Normalized Hopf 2-cocycle identities and infinitesimal Hopf algebra deformation**:

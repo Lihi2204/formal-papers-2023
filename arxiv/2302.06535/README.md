@@ -1,25 +1,27 @@
-# Dynamical Properties of Coarse-Grained Linear SDEs (`arXiv:2302.06535v1`)
+# Dynamical Properties of Coarse-Grained Linear SDEs (`arXiv:2302.06535v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Thomas Hudson and Xingjie Helen Li, *Dynamical properties of coarse-grained
-linear SDEs* (`arXiv:2302.06535v1`, 2023-02-13), strictly inside `namespace Papers.arxiv_2302_06535`
+linear SDEs* (`arXiv:2302.06535v2`, 2023-02-13), strictly inside `namespace Papers.arxiv_2302_06535`
 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 > **Important Scope Notice (Refuted Multi-Dimensional Claims):** Three multi-dimensional claims in
-> Section 4 of `arXiv:2302.06535v1` — **Theorem 4.1**, **Theorem 4.2**, and **Corollary 1** — are
+> Section 4 of `arXiv:2302.06535v2` — **Theorem 4.1**, **Theorem 4.2**, and **Corollary 1** — are
 > mathematically false as stated when the coarse-grained dimension satisfies `n ≥ 2`. Rather than
 > weakening statements or adding false hypotheses, all sound upstream theory and Sections 2–5 are
 > formalized in full, explicit standing-hypothesis non-vacuity witnesses and universal
 > standard-Lean-axiom disproof theorems are proved for the refuted multi-dimensional statements,
 > and valid scalar (`n = 1` / `d = 1`), trace, MSD, spectral-order (`eigenvaluesInc`),
 > `(1 - C).PosDef`, conditional, and invariant-subspace forms are formalized in their place. See
-> [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes).
+> [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
 - **Title**: *Dynamical properties of coarse-grained linear SDEs*
 - **Author(s)**: Thomas Hudson, Xingjie Helen Li
 - **Copyright**: Copyright © 2023 Thomas Hudson, Xingjie Helen Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.06535 (`arXiv:2302.06535v1`, 2023-02-13); arXiv math.DS (2023)
+- **Source**: https://arxiv.org/abs/2302.06535 (`arXiv:2302.06535v2`, 2023-02-13); arXiv math.DS (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -28,60 +30,6 @@ under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes)
   are an AI-generated mathematical formalization adapted from the source preprint. No endorsement
   by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-The following compiled claims from `LinearCG_MMS_accepted.tex` (`arXiv:2302.06535v1`) are falsified
-under all Section 2 standing hypotheses via explicit `N = 3` counterexamples (with standing-hypothesis
-non-vacuity witnesses verified under standard Lean axioms):
-
-- **Theorem 4.1 (Section 4.5, `LinearCG_MMS_accepted.tex:509-533`, `arXiv:2302.06535v1`)**:
-  Asserts Loewner-order matrix Jensen inequalities for arbitrary monotone scalar-convex
-  `f : (0, +∞) → ℝ`. Disproved on `N = 3, n = 2` for `f(x) = x ^ 3` by
-  `Papers.arxiv_2302_06535.not_th_jensen_orthonormal` and
-  `Papers.arxiv_2302_06535.not_th_jensen_normalized` (concrete counterexamples
-  `Papers.arxiv_2302_06535.not_loewner_jensen_pow_three`,
-  `Papers.arxiv_2302_06535.not_posDef_jensen_pow_three`,
-  `Papers.arxiv_2302_06535.not_isPosDefOperatorConvexOn_pow_three`; standing-hypothesis non-vacuity
-  witness `Papers.arxiv_2302_06535.exists_th_jensen_standing_witness`; valid operator-convex,
-  `n = 1`, Rayleigh, trace, and spectral-order replacements in [Formalization Notes](#formalization-notes)).
-- **Theorem 4.2 (Section 4.6, `LinearCG_MMS_accepted.tex:539-555`, Appendix A.2 `1017-1072`, `arXiv:2302.06535v1`)**:
-  Asserts global `τ > 0` and small-lag Loewner bounds on `R(τ) - R₁(τ)` and `R(τ) - R₂(τ)` for general
-  `n < N`. Disproved on `N = 3, n = 2` by
-  `Papers.arxiv_2302_06535.not_thm_ndError_app1_lower`,
-  `Papers.arxiv_2302_06535.not_thm_ndError_app1_upper`,
-  `Papers.arxiv_2302_06535.not_thm_ndError_app2_lower`,
-  `Papers.arxiv_2302_06535.not_thm_ndError_app2_upper`, and
-  `Papers.arxiv_2302_06535.not_thm_ndError_app2_small_time` (concrete counterexamples
-  `Papers.arxiv_2302_06535.rescaling_mul_inv_drift_mul_rescaling_ne`,
-  `Papers.arxiv_2302_06535.not_loewner_ndError_app1_lower`,
-  `Papers.arxiv_2302_06535.not_loewner_ndError_app1_upper`,
-  `Papers.arxiv_2302_06535.not_loewner_ndError_app2_lower`,
-  `Papers.arxiv_2302_06535.not_loewner_ndError_app2_upper`,
-  `Papers.arxiv_2302_06535.not_loewner_ndError_app2_small_time`,
-  `Papers.arxiv_2302_06535.not_loewner_ndError_app2_nonpos_singular`; standing-hypothesis
-  non-vacuity witness `Papers.arxiv_2302_06535.exists_ndError_standing_witness`; valid `n = 1`,
-  trace, MSD `D ≤ D₁`, spectral-order, and `(1 - C).PosDef` replacements in [Formalization Notes](#formalization-notes)).
-- **Corollary 1 (Section 4.7, `LinearCG_MMS_accepted.tex:580-599`, Eq. (4.7), Eq. (4.8), `arXiv:2302.06535v1`)**:
-  Asserts general progressive coarse-graining Frobenius and Loewner monotonicity for `Y = X Φ`.
-  Disproved on `N = 3, n = 2, d = 1` at large lag `τ` by
-  `Papers.arxiv_2302_06535.not_cor_coarsening_upper_bound_coarest_universal` and
-  `Papers.arxiv_2302_06535.not_cor_coarsening_coarest_vs_intermediate_universal` (concrete
-  counterexamples `Papers.arxiv_2302_06535.not_cor_coarsening_intermediate_le_full`,
-  `Papers.arxiv_2302_06535.not_cor_coarsening_upper_bound_coarest`,
-  `Papers.arxiv_2302_06535.not_cor_coarsening_coarest_vs_intermediate`,
-  `Papers.arxiv_2302_06535.not_cor_coarsening_limUnder_upper_bound_coarest`,
-  `Papers.arxiv_2302_06535.not_cor_coarsening_limUnder_coarest_vs_intermediate`;
-  standing-hypothesis non-vacuity witness
-  `Papers.arxiv_2302_06535.exists_cor_coarsening_standing_witness`; valid `d = 1`, trace,
-  spectral-order, conditional, and `RowsSpanEigenvectors` replacements in [Formalization Notes](#formalization-notes)).
-
-Downstream results not formalized (depend on refuted Theorem 4.1, Theorem 4.2, and Corollary 1):
-The general multi-dimensional (`n ≥ 2`) Loewner assertions of Theorem 4.1 and Theorem 4.2, together
-with the general multi-step Frobenius/Loewner monotonicity claims of Corollary 1, are omitted as
-positive theorems because they are refuted above; additionally, the empirical numerical simulations
-in Section 6 and Conclusion prose in Section 7 lie outside deductive theorem-proving scope (while
-the Section 6.2 tridiagonal structure underlies the `N = 3` counterexample).
 
 ## Module Map
 
@@ -133,7 +81,7 @@ disproofs in `Papers/arxiv_2302_06535/` compile cleanly under **standard Lean ax
 
 This note documents source-paper discrepancies observed during the Lean 4 formalization of:
 Thomas Hudson and Xingjie Helen Li, *Dynamical properties of coarse-grained linear SDEs*,
-`arXiv:2302.06535v1` (2023-02-13), compiled LaTeX source
+`arXiv:2302.06535v2` (2023-02-13), compiled LaTeX source
 `LinearCG_MMS_accepted.tex`.
 
 ---
@@ -248,7 +196,9 @@ Downstream results not formalized (depend on refuted Theorem 4.1, Theorem 4.2, a
 The refuted multi-dimensional (`n ≥ 2`) Loewner inequalities of Theorem 4.1 and Theorem 4.2, as
 well as the general progressive-coarsening Frobenius/Loewner monotonicity claims of Corollary 1,
 are falsified and therefore omitted as positive theorems (replaced by the disproofs and valid
-regimes above).
+regimes above); additionally, the empirical numerical simulations in Section 6 and Conclusion prose
+in Section 7 lie outside deductive theorem-proving scope (while the Section 6.2 tridiagonal
+structure underlies the `N = 3` counterexample).
 
 ---
 

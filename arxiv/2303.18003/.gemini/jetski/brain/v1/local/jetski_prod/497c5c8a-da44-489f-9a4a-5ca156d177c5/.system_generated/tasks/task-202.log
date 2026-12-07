@@ -1,4 +1,0 @@
-banned_primitives: [{'primitive': 'isPartial', 'module': 'Papers.arxiv_2303_18003.MainTheorems', 'decl': 'Papers.arxiv_2303_18003.c5Threshold'}]
-namespace_violations: []
-nolint_tags: []
-zero_projected_struct_fields: []

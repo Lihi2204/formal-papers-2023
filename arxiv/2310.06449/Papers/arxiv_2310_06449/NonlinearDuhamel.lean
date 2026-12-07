@@ -23,7 +23,7 @@ Forward-backward inhomogeneous Duhamel operators (`duhamelS1`, `duhamelS2`,
 `inhomogFourierPsi`, `inhomogFourierPhi`), equivalence and uniqueness for the inhomogeneous BVP
 (Lemma 3.1), disproofs of the uncorrected backward propagator and terminal limit in the source
 (`PaperStabGMP.tex:853, 876`), and weighted change-of-basis estimate (Lemma 3.4) under standard
-Lean axioms (`arXiv:2310.06449v1`, Section 3.1–3.3).
+Lean axioms (`arXiv:2310.06449v2`, Section 3.1–3.3).
 -/
 
 public section

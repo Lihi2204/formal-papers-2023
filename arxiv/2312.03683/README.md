@@ -1,9 +1,11 @@
-# Formalization of `arXiv:2312.03683v1`
+# Formalization of `arXiv:2312.03683v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of G. Fotopoulos, N. I. Karachalios, V. Koukouloyannis, P. Kyriazopoulos,
 and K. Vetas, *The discrete nonlinear Schrödinger equation with linear gain and nonlinear loss:
 the infinite lattice with nonzero boundary conditions and its finite dimensional approximations*
-(`arXiv:2312.03683v1`, compiled source `DNLS_GL_JNLS_Revision.tex`).
+(`arXiv:2312.03683v3`, compiled source `DNLS_GL_JNLS_Revision.tex`).
 
 ## Scope
 
@@ -11,7 +13,7 @@ the infinite lattice with nonzero boundary conditions and its finite dimensional
   corollary, remark, and analytical derivation in Sections 1, 2, 3, and 5.3–5.5 is formalized in
   `Papers/arxiv_2312_03683/`. Sections 4 and 5.1–5.2 report numerical simulations and phase-plane/Fourier-spectrum plots (Figures 1–10), and Section 6 is a prose summary; these contain no additional formal theorem statements.
 - **Formalization notes**: Five local repairable discrepancies in the compiled source
-  `arXiv:2312.03683v1` (Eq. (2.21) $h$-scaling, Theorem 3.1 Part 2 sign/domain/zero-frequency
+  `arXiv:2312.03683v3` (Eq. (2.21) $h$-scaling, Theorem 3.1 Part 2 sign/domain/zero-frequency
   phase shift, Subsection 3.1 prose MI witness formula, Lemma 5.1 $k \ne 1$ dependence, and
   Theorem 5.1 Estimate I $F_1$ formula and missing $h$-factors) are documented in
   `## Formalization Notes` together with machine-checked counterexamples and sharp
@@ -24,7 +26,7 @@ This document records discrepancies identified in the compiled LaTeX source
 G. Fotopoulos, N. I. Karachalios, V. Koukouloyannis, P. Kyriazopoulos, and K. Vetas,
 *The discrete nonlinear Schrödinger equation with linear gain and nonlinear loss: the infinite
 lattice with nonzero boundary conditions and its finite dimensional approximations*
-(`arXiv:2312.03683v1`). Each discrepancy is local and repairable: we provide a
+(`arXiv:2312.03683v3`). Each discrepancy is local and repairable: we provide a
 machine-checked counterexample under standard Lean axioms alongside the sharp amended statement
 and all downstream proofs.
 
@@ -165,7 +167,7 @@ and all downstream proofs.
 - **Title**: *The discrete nonlinear Schrödinger equation with linear gain and nonlinear loss: the infinite lattice with nonzero boundary conditions and its finite dimensional approximations*
 - **Author(s)**: Georgios Fotopoulos, Nikos I. Karachalios, Vassilis Koukouloyannis, Paris Kyriazopoulos, Kostas Vetas
 - **Copyright**: Copyright © 2023 Georgios Fotopoulos, Nikos I. Karachalios, Vassilis Koukouloyannis, Paris Kyriazopoulos, Kostas Vetas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.03683 (`arXiv:2312.03683v1`); arXiv math-ph (2023)
+- **Source**: https://arxiv.org/abs/2312.03683 (`arXiv:2312.03683v3`); arXiv math-ph (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

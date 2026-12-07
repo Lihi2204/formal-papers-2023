@@ -49,7 +49,7 @@ meshes for `arXiv:2310.16237v3`, proved under standard Lean axioms.
   `covVec2`, `elemJacobian`, `elemUnitNormal`, `contraVec1`, `contraVec2` (note: Eq. (42) prints
   subscript $\mathbf{g}_2 = \nabla\eta$ for the second contravariant vector $\mathbf{g}^2$).
 - Section 3.3 of `arXiv:2310.16237v3` (Boundary geometry and seam pairings, Eq. (52),
-  `main.tex:441–445`): `edgeMetricFactor`, `outwardConormal`, `bdryUnitTangent`, `bdryPhysPoint`,
+  `main.tex:463–467`): `edgeMetricFactor`, `outwardConormal`, `bdryUnitTangent`, `bdryPhysPoint`,
   `bdrySurfNormal`, `bdryMetricFactor`, `bdryConormal`, `bdryTangent`,
   `CurvilinearDGMesh.bdryTangent_seam` (note: Eq. (52) writes $|\mathbf{g}_1|$ on the
   constant-$\xi$ edges and $|\mathbf{g}_2|$ on the constant-$\eta$ edges; `edgeMetricFactor` uses
@@ -57,7 +57,7 @@ meshes for `arXiv:2310.16237v3`, proved under standard Lean axioms.
   $s = 2, 3$, matching the metric-conormal identities).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_16237
 
@@ -68,13 +68,13 @@ open NumericalAnalysis.SummationByParts
 /-! ### Reference Square and Tensor-Product GLL Polynomial Space -/
 
 /-- Reference square $[-1, 1]^2 \subset \mathbb{R}^2$. -/
-def refSquare : Set (Fin 2 → ℝ) :=
+@[expose] def refSquare : Set (Fin 2 → ℝ) :=
   {ξ : Fin 2 → ℝ | ξ 0 ∈ Set.Icc (-1 : ℝ) 1 ∧ ξ 1 ∈ Set.Icc (-1 : ℝ) 1}
 
 /-- Membership in `refSquare` holds iff both coordinates lie in $[-1, 1]$. -/
 @[simp, grind =]
 theorem mem_refSquare_iff (ξ : Fin 2 → ℝ) :
-    ξ ∈ refSquare ↔ ξ 0 ∈ Set.Icc (-1 : ℝ) 1 ∧ ξ 1 ∈ Set.Icc (-1 : ℝ) 1 := Iff.rfl
+    ξ ∈ refSquare ↔ ξ 0 ∈ Set.Icc (-1 : ℝ) 1 ∧ ξ 1 ∈ Set.Icc (-1 : ℝ) 1  := by rfl
 
 /-- Two-dimensional GLL collocation point $(\xi_i, \eta_j) \in [-1, 1]^2$. -/
 noncomputable def gllPoint2D (p : ℕ) (i j : Fin (p + 1)) : Fin 2 → ℝ :=
@@ -82,15 +82,16 @@ noncomputable def gllPoint2D (p : ℕ) (i j : Fin (p + 1)) : Fin 2 → ℝ :=
 
 /-- Definitional expansion of `gllPoint2D`. -/
 theorem gllPoint2D_def (p : ℕ) (i j : Fin (p + 1)) :
-    gllPoint2D p i j = ![gllRefNodes p i, gllRefNodes p j] := rfl
+    gllPoint2D p i j = ![gllRefNodes p i, gllRefNodes p j]  := by rfl
 
 /-- First coordinate of `gllPoint2D p i j`. -/
 @[simp, grind =]
-theorem gllPoint2D_zero (p : ℕ) (i j : Fin (p + 1)) : gllPoint2D p i j 0 = gllRefNodes p i := rfl
+theorem gllPoint2D_zero (p : ℕ) (i j : Fin (p + 1)) : gllPoint2D p i j 0 = gllRefNodes p i  := by
+  rfl
 
 /-- Second coordinate of `gllPoint2D p i j`. -/
 @[simp, grind =]
-theorem gllPoint2D_one (p : ℕ) (i j : Fin (p + 1)) : gllPoint2D p i j 1 = gllRefNodes p j := rfl
+theorem gllPoint2D_one (p : ℕ) (i j : Fin (p + 1)) : gllPoint2D p i j 1 = gllRefNodes p j  := by rfl
 
 /-- Every 2D GLL collocation node lies in $[-1, 1]^2$. -/
 theorem gllPoint2D_mem_refSquare (p : ℕ) (i j : Fin (p + 1)) : gllPoint2D p i j ∈ refSquare :=
@@ -105,7 +106,7 @@ noncomputable def gllBasis2D (p : ℕ) (i j : Fin (p + 1)) (ξ : Fin 2 → ℝ) 
 theorem gllBasis2D_apply (p : ℕ) (i j : Fin (p + 1)) (ξ : Fin 2 → ℝ) :
     gllBasis2D p i j ξ =
       (Lagrange.basis Finset.univ (gllRefNodes p) i).eval (ξ 0) *
-        (Lagrange.basis Finset.univ (gllRefNodes p) j).eval (ξ 1) := rfl
+        (Lagrange.basis Finset.univ (gllRefNodes p) j).eval (ξ 1)  := by rfl
 
 /-- Cardinal Kronecker-delta interpolation property of `gllBasis2D` at `gllPoint2D`. -/
 theorem gllBasis2D_gllPoint2D (p : ℕ) (i j k l : Fin (p + 1)) :
@@ -120,7 +121,7 @@ theorem sum_gllBasis2D (p : ℕ) (ξ : Fin 2 → ℝ) :
   rwa [Fintype.sum_prod_type] at h
 
 /-- Linear map expanding $(p + 1) \times (p + 1)$ nodal values in the 2D GLL Lagrange basis. -/
-noncomputable def gllExpandLin (p : ℕ) :
+@[expose] noncomputable def gllExpandLin (p : ℕ) :
     (Fin (p + 1) → Fin (p + 1) → ℝ) →ₗ[ℝ] ((Fin 2 → ℝ) → ℝ) where
   toFun c ξ := ∑ i : Fin (p + 1), ∑ j : Fin (p + 1), c i j * gllBasis2D p i j ξ
   map_add' c₁ c₂ := by ext ξ; simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
@@ -129,7 +130,7 @@ noncomputable def gllExpandLin (p : ℕ) :
 
 /-- Pointwise expansion formula for `gllExpandLin`. -/
 theorem gllExpandLin_apply (p : ℕ) (c : Fin (p + 1) → Fin (p + 1) → ℝ) (ξ : Fin 2 → ℝ) :
-    gllExpandLin p c ξ = ∑ i : Fin (p + 1), ∑ j : Fin (p + 1), c i j * gllBasis2D p i j ξ := rfl
+    gllExpandLin p c ξ = ∑ i : Fin (p + 1), ∑ j : Fin (p + 1), c i j * gllBasis2D p i j ξ  := by rfl
 
 /-- Evaluating `gllExpandLin p c` at `gllPoint2D p k l` recovers `c k l`. -/
 @[simp, grind =]
@@ -145,13 +146,13 @@ theorem gllExpandLin_const (p : ℕ) (a : ℝ) : gllExpandLin p (fun _ _ ↦ a) 
 
 /-- Reference tensor-product polynomial space $P_p = \mathrm{span}_{i,j} \ell_i(\xi)\ell_j(\eta)$.
 -/
-noncomputable def refPolySpace (p : ℕ) : Submodule ℝ ((Fin 2 → ℝ) → ℝ) :=
+@[expose] noncomputable def refPolySpace (p : ℕ) : Submodule ℝ ((Fin 2 → ℝ) → ℝ) :=
   LinearMap.range (gllExpandLin p)
 
 /-- Membership in `refPolySpace p` holds iff the function is in the range of `gllExpandLin p`. -/
 @[simp, grind =]
 theorem mem_refPolySpace_iff (p : ℕ) (q : (Fin 2 → ℝ) → ℝ) :
-    q ∈ refPolySpace p ↔ ∃ c : Fin (p + 1) → Fin (p + 1) → ℝ, gllExpandLin p c = q := Iff.rfl
+    q ∈ refPolySpace p ↔ ∃ c : Fin (p + 1) → Fin (p + 1) → ℝ, gllExpandLin p c = q  := by rfl
 
 /-- Constant functions belong to `refPolySpace p` for every polynomial order $p$. -/
 theorem const_mem_refPolySpace (p : ℕ) (a : ℝ) : (fun _ : Fin 2 → ℝ ↦ a) ∈ refPolySpace p :=
@@ -181,35 +182,37 @@ noncomputable def refPolyNodalEquiv (p : ℕ) :
 /-- Forward evaluation of `refPolyNodalEquiv` at node `(i, j)`. -/
 @[simp, grind =]
 theorem refPolyNodalEquiv_apply (p : ℕ) (q : refPolySpace p) (i j : Fin (p + 1)) :
-    refPolyNodalEquiv p q i j = q.1 (gllPoint2D p i j) := rfl
+    refPolyNodalEquiv p q i j = q.1 (gllPoint2D p i j)  := by rfl
 
 /-- Underlying function of `(refPolyNodalEquiv p).symm c` equals `gllExpandLin p c`. -/
 @[simp, grind =]
 theorem refPolyNodalEquiv_symm_coe (p : ℕ) (c : Fin (p + 1) → Fin (p + 1) → ℝ) :
-    ((refPolyNodalEquiv p).symm c : (Fin 2 → ℝ) → ℝ) = gllExpandLin p c := rfl
+    ((refPolyNodalEquiv p).symm c : (Fin 2 → ℝ) → ℝ) = gllExpandLin p c  := by rfl
 
 /-! ### Curvilinear Covariant/Contravariant Surface Bases and Boundary Geometry -/
 
 /-- First covariant basis vector $\mathbf{g}_1 = \partial \mathbf{x} / \partial \xi$. -/
-noncomputable def covVec1 (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def covVec1 (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
+    Fin 3 → ℝ :=
   fun k ↦ fderiv ℝ (fun s ↦ rInv s k) ξ (Pi.single 0 1)
 
 /-- Component evaluation of `covVec1`. -/
 @[simp, grind =]
 theorem covVec1_apply (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) (k : Fin 3) :
-    covVec1 rInv ξ k = fderiv ℝ (fun s ↦ rInv s k) ξ (Pi.single 0 1) := rfl
+    covVec1 rInv ξ k = fderiv ℝ (fun s ↦ rInv s k) ξ (Pi.single 0 1)  := by rfl
 
 /-- Second covariant basis vector $\mathbf{g}_2 = \partial \mathbf{x} / \partial \eta$. -/
-noncomputable def covVec2 (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def covVec2 (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
+    Fin 3 → ℝ :=
   fun k ↦ fderiv ℝ (fun s ↦ rInv s k) ξ (Pi.single 1 1)
 
 /-- Component evaluation of `covVec2`. -/
 @[simp, grind =]
 theorem covVec2_apply (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) (k : Fin 3) :
-    covVec2 rInv ξ k = fderiv ℝ (fun s ↦ rInv s k) ξ (Pi.single 1 1) := rfl
+    covVec2 rInv ξ k = fderiv ℝ (fun s ↦ rInv s k) ξ (Pi.single 1 1)  := by rfl
 
 /-- Surface area Jacobian $J = |\mathbf{g}_1 \times \mathbf{g}_2|$. -/
-noncomputable def elemJacobian (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) : ℝ :=
+@[expose] noncomputable def elemJacobian (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) : ℝ :=
   Real.sqrt (crossProduct (covVec1 rInv ξ) (covVec2 rInv ξ) ⬝ᵥ
     crossProduct (covVec1 rInv ξ) (covVec2 rInv ξ))
 
@@ -217,16 +220,17 @@ noncomputable def elemJacobian (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ 
 theorem elemJacobian_def (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
     elemJacobian rInv ξ =
       Real.sqrt (crossProduct (covVec1 rInv ξ) (covVec2 rInv ξ) ⬝ᵥ
-        crossProduct (covVec1 rInv ξ) (covVec2 rInv ξ)) := rfl
+        crossProduct (covVec1 rInv ξ) (covVec2 rInv ξ))  := by rfl
 
 /-- Unit surface normal $\mathbf{k} = J^{-1} (\mathbf{g}_1 \times \mathbf{g}_2)$. -/
-noncomputable def elemUnitNormal (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def elemUnitNormal (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
+    Fin 3 → ℝ :=
   (elemJacobian rInv ξ)⁻¹ • crossProduct (covVec1 rInv ξ) (covVec2 rInv ξ)
 
 /-- Definitional expansion of `elemUnitNormal`. -/
 theorem elemUnitNormal_def (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
     elemUnitNormal rInv ξ =
-      (elemJacobian rInv ξ)⁻¹ • crossProduct (covVec1 rInv ξ) (covVec2 rInv ξ) := rfl
+      (elemJacobian rInv ξ)⁻¹ • crossProduct (covVec1 rInv ξ) (covVec2 rInv ξ)  := by rfl
 
 /-- First contravariant tangent vector $\mathbf{g}^1 = J^{-1} (\mathbf{g}_2 \times \mathbf{k})$. -/
 noncomputable def contraVec1 (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) : Fin 3 → ℝ :=
@@ -235,7 +239,7 @@ noncomputable def contraVec1 (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : 
 /-- Definitional expansion of `contraVec1`. -/
 theorem contraVec1_def (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
     contraVec1 rInv ξ =
-      (elemJacobian rInv ξ)⁻¹ • crossProduct (covVec2 rInv ξ) (elemUnitNormal rInv ξ) := rfl
+      (elemJacobian rInv ξ)⁻¹ • crossProduct (covVec2 rInv ξ) (elemUnitNormal rInv ξ)  := by rfl
 
 /-- Second contravariant tangent vector $\mathbf{g}^2 = J^{-1} (\mathbf{k} \times \mathbf{g}_1)$. -/
 noncomputable def contraVec2 (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) : Fin 3 → ℝ :=
@@ -244,7 +248,7 @@ noncomputable def contraVec2 (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : 
 /-- Definitional expansion of `contraVec2`. -/
 theorem contraVec2_def (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
     contraVec2 rInv ξ =
-      (elemJacobian rInv ξ)⁻¹ • crossProduct (elemUnitNormal rInv ξ) (covVec1 rInv ξ) := rfl
+      (elemJacobian rInv ξ)⁻¹ • crossProduct (elemUnitNormal rInv ξ) (covVec1 rInv ξ)  := by rfl
 
 private theorem dotProduct_self_nonneg_fin3 (u : Fin 3 → ℝ) : 0 ≤ u ⬝ᵥ u :=
   Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (u i)
@@ -375,7 +379,7 @@ theorem tangent_eq_cov_comb {rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)} {ξ : F
     rw [elemUnitNormal_def, smul_dotProduct, ← elemJacobian_sq, smul_eq_mul]; field_simp [hJ]
   have hvn : v ⬝ᵥ crossProduct (covVec1 rInv ξ) (covVec2 rInv ξ) = 0 := by
     have h1 : elemUnitNormal rInv ξ =
-        (elemJacobian rInv ξ)⁻¹ • crossProduct (covVec1 rInv ξ) (covVec2 rInv ξ) := rfl
+        (elemJacobian rInv ξ)⁻¹ • crossProduct (covVec1 rInv ξ) (covVec2 rInv ξ)  := by rfl
     rw [h1, dotProduct_smul, smul_eq_mul] at hv
     exact (mul_eq_zero.mp hv).resolve_left (inv_ne_zero hJ)
   have hexp := vec3_basis_expansion (a := covVec1 rInv ξ) (b := covVec2 rInv ξ)
@@ -421,7 +425,7 @@ theorem tangent_eq_contra_comb {rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)} {ξ 
 /-- Edge arc-length metric factor $|\mathbf{g}_\perp|$ along boundary side $s \in \mathrm{Fin}\;4$:
 $|\mathbf{g}_2|$ on $s = 0, 1$ ($\xi = \pm 1$) and $|\mathbf{g}_1|$ on $s = 2, 3$ ($\eta = \pm 1$).
 -/
-noncomputable def edgeMetricFactor (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (s : Fin 4)
+@[expose] noncomputable def edgeMetricFactor (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (s : Fin 4)
     (ξ : Fin 2 → ℝ) : ℝ :=
   match s with
   | 0 => Real.sqrt (covVec2 rInv ξ ⬝ᵥ covVec2 rInv ξ)
@@ -432,27 +436,27 @@ noncomputable def edgeMetricFactor (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) 
 /-- `edgeMetricFactor` on side $s = 0$ ($\xi = +1$) equals $|\mathbf{g}_2|$. -/
 @[simp, grind =]
 theorem edgeMetricFactor_zero (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
-    edgeMetricFactor rInv 0 ξ = Real.sqrt (covVec2 rInv ξ ⬝ᵥ covVec2 rInv ξ) := rfl
+    edgeMetricFactor rInv 0 ξ = Real.sqrt (covVec2 rInv ξ ⬝ᵥ covVec2 rInv ξ)  := by rfl
 
 /-- `edgeMetricFactor` on side $s = 1$ ($\xi = -1$) equals $|\mathbf{g}_2|$. -/
 @[simp, grind =]
 theorem edgeMetricFactor_one (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
-    edgeMetricFactor rInv 1 ξ = Real.sqrt (covVec2 rInv ξ ⬝ᵥ covVec2 rInv ξ) := rfl
+    edgeMetricFactor rInv 1 ξ = Real.sqrt (covVec2 rInv ξ ⬝ᵥ covVec2 rInv ξ)  := by rfl
 
 /-- `edgeMetricFactor` on side $s = 2$ ($\eta = +1$) equals $|\mathbf{g}_1|$. -/
 @[simp, grind =]
 theorem edgeMetricFactor_two (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
-    edgeMetricFactor rInv 2 ξ = Real.sqrt (covVec1 rInv ξ ⬝ᵥ covVec1 rInv ξ) := rfl
+    edgeMetricFactor rInv 2 ξ = Real.sqrt (covVec1 rInv ξ ⬝ᵥ covVec1 rInv ξ)  := by rfl
 
 /-- `edgeMetricFactor` on side $s = 3$ ($\eta = -1$) equals $|\mathbf{g}_1|$. -/
 @[simp, grind =]
 theorem edgeMetricFactor_three (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
-    edgeMetricFactor rInv 3 ξ = Real.sqrt (covVec1 rInv ξ ⬝ᵥ covVec1 rInv ξ) := rfl
+    edgeMetricFactor rInv 3 ξ = Real.sqrt (covVec1 rInv ξ ⬝ᵥ covVec1 rInv ξ)  := by rfl
 
 /-- Outward unit tangent-plane conormal $\mathbf{n}$ along boundary side $s \in \mathrm{Fin}\;4$:
 $\pm |\mathbf{g}_2|^{-1}(\mathbf{g}_2 \times \mathbf{k})$ on $s = 0, 1$ ($\xi = \pm 1$) and
 $\pm |\mathbf{g}_1|^{-1}(\mathbf{k} \times \mathbf{g}_1)$ on $s = 2, 3$ ($\eta = \pm 1$). -/
-noncomputable def outwardConormal (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (s : Fin 4)
+@[expose] noncomputable def outwardConormal (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (s : Fin 4)
     (ξ : Fin 2 → ℝ) : Fin 3 → ℝ :=
   match s with
   | 0 => (Real.sqrt (covVec2 rInv ξ ⬝ᵥ covVec2 rInv ξ))⁻¹ •
@@ -469,28 +473,28 @@ noncomputable def outwardConormal (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (
 theorem outwardConormal_zero (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
     outwardConormal rInv 0 ξ =
       (Real.sqrt (covVec2 rInv ξ ⬝ᵥ covVec2 rInv ξ))⁻¹ •
-        crossProduct (covVec2 rInv ξ) (elemUnitNormal rInv ξ) := rfl
+        crossProduct (covVec2 rInv ξ) (elemUnitNormal rInv ξ)  := by rfl
 
 /-- `outwardConormal` formula on side $s = 1$ ($\xi = -1$). -/
 @[simp, grind =]
 theorem outwardConormal_one (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
     outwardConormal rInv 1 ξ =
       -((Real.sqrt (covVec2 rInv ξ ⬝ᵥ covVec2 rInv ξ))⁻¹ •
-        crossProduct (covVec2 rInv ξ) (elemUnitNormal rInv ξ)) := rfl
+        crossProduct (covVec2 rInv ξ) (elemUnitNormal rInv ξ))  := by rfl
 
 /-- `outwardConormal` formula on side $s = 2$ ($\eta = +1$). -/
 @[simp, grind =]
 theorem outwardConormal_two (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
     outwardConormal rInv 2 ξ =
       (Real.sqrt (covVec1 rInv ξ ⬝ᵥ covVec1 rInv ξ))⁻¹ •
-        crossProduct (elemUnitNormal rInv ξ) (covVec1 rInv ξ) := rfl
+        crossProduct (elemUnitNormal rInv ξ) (covVec1 rInv ξ)  := by rfl
 
 /-- `outwardConormal` formula on side $s = 3$ ($\eta = -1$). -/
 @[simp, grind =]
 theorem outwardConormal_three (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (ξ : Fin 2 → ℝ) :
     outwardConormal rInv 3 ξ =
       -((Real.sqrt (covVec1 rInv ξ ⬝ᵥ covVec1 rInv ξ))⁻¹ •
-        crossProduct (elemUnitNormal rInv ξ) (covVec1 rInv ξ)) := rfl
+        crossProduct (elemUnitNormal rInv ξ) (covVec1 rInv ξ))  := by rfl
 
 /-- Counter-clockwise oriented unit boundary tangent $\mathbf{t} = \mathbf{n} \times \mathbf{k}$. -/
 noncomputable def bdryUnitTangent (rInv : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (s : Fin 4)
@@ -561,7 +565,7 @@ theorem neg_jacobian_mul_contraVec2_eq_edge3 {rInv : (Fin 2 → ℝ) → (Fin 3 
 
 /-- Reference 2D GLL index pair $(i, j)$ for node $j$ on boundary side $s \in \mathrm{Fin}\;4$:
 $0 \mapsto (p, j)$, $1 \mapsto (0, j)$, $2 \mapsto (j, p)$, and $3 \mapsto (j, 0)$. -/
-def bdryRefIdx (p : ℕ) (s : Fin 4) (j : Fin (p + 1)) : Fin (p + 1) × Fin (p + 1) :=
+@[expose] def bdryRefIdx (p : ℕ) (s : Fin 4) (j : Fin (p + 1)) : Fin (p + 1) × Fin (p + 1) :=
   match s with
   | 0 => (Fin.last p, j)
   | 1 => (0, j)
@@ -570,27 +574,27 @@ def bdryRefIdx (p : ℕ) (s : Fin 4) (j : Fin (p + 1)) : Fin (p + 1) × Fin (p +
 
 /-- `bdryRefIdx` on side $s = 0$ ($\xi = +1$). -/
 @[simp, grind =]
-theorem bdryRefIdx_zero (p : ℕ) (j : Fin (p + 1)) : bdryRefIdx p 0 j = (Fin.last p, j) := rfl
+theorem bdryRefIdx_zero (p : ℕ) (j : Fin (p + 1)) : bdryRefIdx p 0 j = (Fin.last p, j)  := by rfl
 
 /-- `bdryRefIdx` on side $s = 1$ ($\xi = -1$). -/
 @[simp, grind =]
-theorem bdryRefIdx_one (p : ℕ) (j : Fin (p + 1)) : bdryRefIdx p 1 j = (0, j) := rfl
+theorem bdryRefIdx_one (p : ℕ) (j : Fin (p + 1)) : bdryRefIdx p 1 j = (0, j)  := by rfl
 
 /-- `bdryRefIdx` on side $s = 2$ ($\eta = +1$). -/
 @[simp, grind =]
-theorem bdryRefIdx_two (p : ℕ) (j : Fin (p + 1)) : bdryRefIdx p 2 j = (j, Fin.last p) := rfl
+theorem bdryRefIdx_two (p : ℕ) (j : Fin (p + 1)) : bdryRefIdx p 2 j = (j, Fin.last p)  := by rfl
 
 /-- `bdryRefIdx` on side $s = 3$ ($\eta = -1$). -/
 @[simp, grind =]
-theorem bdryRefIdx_three (p : ℕ) (j : Fin (p + 1)) : bdryRefIdx p 3 j = (j, 0) := rfl
+theorem bdryRefIdx_three (p : ℕ) (j : Fin (p + 1)) : bdryRefIdx p 3 j = (j, 0)  := by rfl
 
 /-- Reference 2D GLL point on boundary side $s \in \mathrm{Fin}\;4$ at boundary node $j$. -/
-noncomputable def bdryRefPoint (p : ℕ) (s : Fin 4) (j : Fin (p + 1)) : Fin 2 → ℝ :=
+@[expose] noncomputable def bdryRefPoint (p : ℕ) (s : Fin 4) (j : Fin (p + 1)) : Fin 2 → ℝ :=
   gllPoint2D p (bdryRefIdx p s j).1 (bdryRefIdx p s j).2
 
 /-- Definitional expansion of `bdryRefPoint`. -/
 theorem bdryRefPoint_def (p : ℕ) (s : Fin 4) (j : Fin (p + 1)) :
-    bdryRefPoint p s j = gllPoint2D p (bdryRefIdx p s j).1 (bdryRefIdx p s j).2 := rfl
+    bdryRefPoint p s j = gllPoint2D p (bdryRefIdx p s j).1 (bdryRefIdx p s j).2  := by rfl
 
 /-- Every boundary reference GLL point lies in `refSquare`. -/
 theorem bdryRefPoint_mem_refSquare (p : ℕ) (s : Fin 4) (j : Fin (p + 1)) :
@@ -675,7 +679,7 @@ noncomputable def bdryPhysPoint {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem 
 
 /-- Definitional expansion of `bdryPhysPoint`. -/
 theorem bdryPhysPoint_def {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem × Fin 4)
-    (j : Fin (p + 1)) : bdryPhysPoint M e j = M.invRefMap e.1 (bdryRefPoint p e.2 j) := rfl
+    (j : Fin (p + 1)) : bdryPhysPoint M e j = M.invRefMap e.1 (bdryRefPoint p e.2 j)  := by rfl
 
 /-- Unit manifold surface normal $\mathbf{k}$ on edge $e = (m, s)$ at boundary node $j$. -/
 noncomputable def bdrySurfNormal {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem × Fin 4)
@@ -685,27 +689,28 @@ noncomputable def bdrySurfNormal {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem
 /-- Definitional expansion of `bdrySurfNormal`. -/
 theorem bdrySurfNormal_def {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem × Fin 4)
     (j : Fin (p + 1)) :
-    bdrySurfNormal M e j = elemUnitNormal (M.invRefMap e.1) (bdryRefPoint p e.2 j) := rfl
+    bdrySurfNormal M e j = elemUnitNormal (M.invRefMap e.1) (bdryRefPoint p e.2 j)  := by rfl
 
 /-- Boundary arc-length metric factor $|\mathbf{g}_\perp|$ on edge $e = (m, s)$ at node $j$. -/
-noncomputable def bdryMetricFactor {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem × Fin 4)
-    (j : Fin (p + 1)) : ℝ :=
+@[expose] noncomputable def bdryMetricFactor {p : ℕ} (M : CurvilinearDGMesh p)
+    (e : M.Elem × Fin 4) (j : Fin (p + 1)) : ℝ :=
   edgeMetricFactor (M.invRefMap e.1) e.2 (bdryRefPoint p e.2 j)
 
 /-- Definitional expansion of `bdryMetricFactor`. -/
 theorem bdryMetricFactor_def {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem × Fin 4)
     (j : Fin (p + 1)) :
-    bdryMetricFactor M e j = edgeMetricFactor (M.invRefMap e.1) e.2 (bdryRefPoint p e.2 j) := rfl
+    bdryMetricFactor M e j = edgeMetricFactor (M.invRefMap e.1) e.2 (bdryRefPoint p e.2 j) :=
+  by rfl
 
 /-- Outward unit conormal $\mathbf{n}$ on edge $e = (m, s)$ at boundary node $j$. -/
-noncomputable def bdryConormal {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem × Fin 4)
+@[expose] noncomputable def bdryConormal {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem × Fin 4)
     (j : Fin (p + 1)) : Fin 3 → ℝ :=
   outwardConormal (M.invRefMap e.1) e.2 (bdryRefPoint p e.2 j)
 
 /-- Definitional expansion of `bdryConormal`. -/
 theorem bdryConormal_def {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem × Fin 4)
     (j : Fin (p + 1)) :
-    bdryConormal M e j = outwardConormal (M.invRefMap e.1) e.2 (bdryRefPoint p e.2 j) := rfl
+    bdryConormal M e j = outwardConormal (M.invRefMap e.1) e.2 (bdryRefPoint p e.2 j)  := by rfl
 
 /-- Oriented unit boundary tangent $\mathbf{t} = \mathbf{n} \times \mathbf{k}$ on edge $e$ at $j$.
 -/
@@ -716,7 +721,7 @@ noncomputable def bdryTangent {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem ×
 /-- Definitional expansion of `bdryTangent`. -/
 theorem bdryTangent_def {p : ℕ} (M : CurvilinearDGMesh p) (e : M.Elem × Fin 4)
     (j : Fin (p + 1)) :
-    bdryTangent M e j = bdryUnitTangent (M.invRefMap e.1) e.2 (bdryRefPoint p e.2 j) := rfl
+    bdryTangent M e j = bdryUnitTangent (M.invRefMap e.1) e.2 (bdryRefPoint p e.2 j)  := by rfl
 
 namespace CurvilinearDGMesh
 

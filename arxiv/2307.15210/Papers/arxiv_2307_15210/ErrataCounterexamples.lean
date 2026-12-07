@@ -1109,10 +1109,11 @@ theorem quantumParamA_and_ladder_paper_counterexample :
 /-! ### 8. A₆-CM Phase-Shift Table Discrepancies (`Calogero.tex:473–485`) -/
 
 /-- Counterexample to the printed $A_6$-CM phase-shift table entries $\Delta_{23} = 0.836$ and
-$\Delta_{56} = 0.698$ (`Calogero.tex:478–482`): on the reported momenta `a6SampleP` and
-`a6SampleG = 1 / 20`, 0-indexed `(1, 2)` and `(4, 5)` (corresponding to 1-indexed `(2, 3)` and
-`(5, 6)` in `Calogero.tex:478–482`) satisfy `Δ_{23} ∈ (0.828, 0.829)` and
-`Δ_{56} ∈ (0.696, 0.697)`, so neither equals its printed table value. -/
+$\Delta_{56} = 0.698$ (`Calogero.tex:478–482`) when evaluated on the reported 3-digit momenta
+`a6SampleP` and `a6SampleG = 1 / 20`: 0-indexed `(1, 2)` and `(4, 5)` (corresponding to 1-indexed
+`(2, 3)` and `(5, 6)` in `Calogero.tex:478–482`) satisfy `Δ_{23} ∈ (0.828, 0.829)` and
+`Δ_{56} ∈ (0.696, 0.697)`. (As noted in `README.md`, `Δ_{56}` agrees with `0.698` at exact
+initial-data Lax eigenvalues, whereas `Δ_{23} = 0.836` remains a genuine print discrepancy.) -/
 theorem a6CM_table_discrepancies_counterexample :
     twoParticleShiftCM a6SampleG (a6SampleP 1) (a6SampleP 2) ∈
         Set.Ioo (828 / 1000 : ℝ) (829 / 1000) ∧
@@ -1128,5 +1129,134 @@ theorem a6CM_table_discrepancies_counterexample :
     ⟨by linarith [h45.1], by linarith [h45.2]⟩,
     ne_of_lt (lt_trans h12.2 (by norm_num)),
     ne_of_lt (lt_trans h45.2 (by norm_num))⟩
+
+/-! ### 9. Full-Coordinate Lax Pair Center-of-Mass Gauge Freedom (`Calogero.tex:102, 156`) -/
+
+/-- Counterexample showing that without the center-of-mass velocity condition `hcom`, the Lax
+equation `dL/dt = [L, M]` alone does not imply full-coordinate Hamilton's equations
+(`Calogero.tex:102, 156`): for `Q_2` (rational Calogero), `Q_3` (rational Calogero), and `Q_3`
+(hyperbolic Calogero–Moser), shifting `q(s)` by `s • (1, 1, 1)` preserves `Matrix.IsLaxPairAt`
+while violating `A2Q2FlowODE` / `A2Q3FlowODE`. -/
+theorem laxPair_full_coord_without_hcom_counterexample :
+    let q₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![3, -1, -2]
+    let p₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![2, -3, 1]
+    let ones : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 (fun _ ↦ (1 : ℝ))
+    let q₂ : ℝ → EuclideanSpace ℝ (Fin 3) := fun s ↦ q₀ + s • (p₀ + ones)
+    let p₂ : ℝ → EuclideanSpace ℝ (Fin 3) :=
+      fun s ↦ p₀ + s • (-a2Q2GradQ calogeroF calogeroFp 1 q₀)
+    let q₃ : ℝ → EuclideanSpace ℝ (Fin 3) :=
+      fun s ↦ q₀ + s • (a2Q3GradP calogeroF 1 (q₀, p₀) + ones)
+    let p₃ : ℝ → EuclideanSpace ℝ (Fin 3) :=
+      fun s ↦ p₀ + s • (-a2Q3GradQ calogeroF calogeroFp 1 (q₀, p₀))
+    let qcm : ℝ → EuclideanSpace ℝ (Fin 3) :=
+      fun s ↦ q₀ + s • (a2Q3GradP calogeroMoserF 1 (q₀, p₀) + ones)
+    let pcm : ℝ → EuclideanSpace ℝ (Fin 3) :=
+      fun s ↦ p₀ + s • (-a2Q3GradQ calogeroMoserF calogeroMoserFp 1 (q₀, p₀))
+    (Matrix.IsLaxPairAt (fun s ↦ a2LaxL calogeroF 1 (q₂ s, p₂ s))
+        (fun s ↦ a2LaxM2 calogeroF calogeroFp 1 (q₂ s)) 0 ∧
+      ¬ A2Q2FlowODE calogeroF calogeroFp 1 q₂ p₂ 0) ∧
+    (Matrix.IsLaxPairAt (fun s ↦ a2LaxL calogeroF 1 (q₃ s, p₃ s))
+        (fun s ↦ a2LaxM3Calogero 1 (q₃ s, p₃ s)) 0 ∧
+      ¬ A2Q3FlowODE calogeroF calogeroFp 1 q₃ p₃ 0) ∧
+    (Matrix.IsLaxPairAt (fun s ↦ a2LaxL calogeroMoserF 1 (qcm s, pcm s))
+        (fun s ↦ a2LaxM3CM 1 (qcm s, pcm s)) 0 ∧
+      ¬ A2Q3FlowODE calogeroMoserF calogeroMoserFp 1 qcm pcm 0) := by
+  intro q₀ p₀ ones q₂ p₂ q₃ p₃ qcm pcm
+  have hlin : ∀ (a b : EuclideanSpace ℝ (Fin 3)),
+      HasDerivAt (fun s : ℝ ↦ a + s • b) b 0 := fun a b ↦
+    ((hasDerivAt_const (0 : ℝ) a).add ((hasDerivAt_id' (0 : ℝ)).smul_const b)).congr_deriv
+      (by simp)
+  have hlin0 : ∀ (a b : EuclideanSpace ℝ (Fin 3)),
+      HasDerivAt (fun s : ℝ ↦ (a + s • b) 0) (b 0) 0 := fun a b ↦
+    ((hasDerivAt_const (0 : ℝ) (a 0)).add ((hasDerivAt_id' (0 : ℝ)).mul_const (b 0))).congr_deriv
+      (by simp)
+  have hq0_ne : q₀ 0 - q₀ 1 ≠ 0 ∧ q₀ 1 - q₀ 2 ≠ 0 ∧ q₀ 0 - q₀ 2 ≠ 0 := by
+    refine ⟨?_, ?_, ?_⟩ <;> simp [q₀] <;> norm_num
+  have hq0_dist : ∀ i j : Fin 3, i ≠ j → q₀ i ≠ q₀ j := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | (dsimp [q₀]; norm_num)
+  have hfq : ∀ j : Fin 3, HasDerivAt calogeroF (calogeroFp ⟪a2Root j, q₀⟫_ℝ) ⟪a2Root j, q₀⟫_ℝ :=
+    fun j ↦ match j with
+    | 0 => by rw [inner_a2Root_zero]; exact hasDerivAt_calogeroF hq0_ne.1
+    | 1 => by rw [inner_a2Root_one]; exact hasDerivAt_calogeroF hq0_ne.2.1
+    | 2 => by rw [inner_a2Root_two]; exact hasDerivAt_calogeroF hq0_ne.2.2
+  have hfq2 : ∀ j : Fin 3,
+      HasDerivAt calogeroF (calogeroFp ⟪a2Root j, q₂ 0⟫_ℝ) ⟪a2Root j, q₂ 0⟫_ℝ := by
+    simpa [q₂] using hfq
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  · have hq := hlin q₀ (p₀ + ones)
+    have hp := hlin p₀ (-a2Q2GradQ calogeroF calogeroFp 1 q₀)
+    have hq2_0 : q₂ 0 0 - q₂ 0 1 ≠ 0 := by
+      dsimp only [q₂]; simp only [zero_smul, add_zero]; exact hq0_ne.1
+    have hq2_1 : q₂ 0 1 - q₂ 0 2 ≠ 0 := by
+      dsimp only [q₂]; simp only [zero_smul, add_zero]; exact hq0_ne.2.1
+    have hq2_2 : q₂ 0 0 - q₂ 0 2 ≠ 0 := by
+      dsimp only [q₂]; simp only [zero_smul, add_zero]; exact hq0_ne.2.2
+    rw [isLaxPairAt_a2LaxM2_iff_gaugeFlow (q := q₂) (p := p₂) one_pos ⟨_, hq⟩ hfq2
+      (by simp [hq2_0]) (by simp [hq2_1])
+      (fun j ↦ match j with
+        | 0 => by simp [hq2_0]
+        | 1 => by simp [hq2_1]
+        | 2 => by simp [hq2_2])
+      (a2M2Compat_calogero hq2_0 hq2_1 hq2_2)]
+    dsimp only [q₂, p₂]; simp only [zero_smul, add_zero]
+    exact ⟨⟨1, by rw [one_smul]; exact hq⟩, hp⟩
+  · intro hode
+    have hq2_dist : ∀ i j : Fin 3, i ≠ j → q₂ 0 i ≠ q₂ 0 j := fun i j hij ↦ by
+      dsimp only [q₂]; simp only [zero_smul, add_zero]; exact hq0_dist i j hij
+    have h1 := (hlin0 q₀ (p₀ + ones)).unique
+      (((a2Calogero_q2_eom_iff 1 q₂ p₂ 0 hq2_dist).mp hode).1 0)
+    have hp20' : p₂ 0 0 = p₀ 0 := by simp [p₂]
+    have hones0 : (p₀ + ones) 0 = p₀ 0 + 1 := by simp [ones]
+    linarith
+  · have hq := hlin q₀ (a2Q3GradP calogeroF 1 (q₀, p₀) + ones)
+    have hp := hlin p₀ (-a2Q3GradQ calogeroF calogeroFp 1 (q₀, p₀))
+    rw [isLaxPairAt_a2LaxM3Calogero_iff_gaugeFlow (q := q₃) (p := p₃) one_pos ⟨_, hq⟩
+      (by dsimp only [q₃]; simp only [zero_smul, add_zero]; exact hq0_ne.1)
+      (by dsimp only [q₃]; simp only [zero_smul, add_zero]; exact hq0_ne.2.1)
+      (by dsimp only [q₃]; simp only [zero_smul, add_zero]; exact hq0_ne.2.2)]
+    dsimp only [q₃, p₃]; simp only [zero_smul, add_zero]
+    exact ⟨⟨1, by rw [one_smul]; exact hq⟩, hp⟩
+  · intro hode
+    have hq3_dist : ∀ i j : Fin 3, i ≠ j → q₃ 0 i ≠ q₃ 0 j := fun i j hij ↦ by
+      dsimp only [q₃]; simp only [zero_smul, add_zero]; exact hq0_dist i j hij
+    have h1 := (hlin0 q₀ (a2Q3GradP calogeroF 1 (q₀, p₀) + ones)).unique
+      (((a2Calogero_q3_eom_iff 1 q₃ p₃ 0 hq3_dist).mp hode).1 0)
+    have hq30' : ∀ i : Fin 3, q₃ 0 i = q₀ i := fun i ↦ by simp [q₃]
+    have hp30' : p₃ 0 0 = p₀ 0 := by simp [p₃]
+    have hgrad : a2Q3GradP calogeroF 1 (q₀, p₀) 0 =
+        p₀ 0 ^ 2 + 1 * ∑ k ∈ Finset.univ.erase (0 : Fin 3), 1 / (q₀ 0 - q₀ k) ^ 2 := by
+      rw [a2Q3GradP_zero, inner_a2Root_zero, inner_a2Root_two,
+        show Finset.univ.erase (0 : Fin 3) = {1, 2} by decide, Finset.sum_pair (by decide)]
+      simp only [calogeroF_apply, div_pow, one_pow]
+    simp only [hq30', hp30'] at h1
+    have hones0 : (a2Q3GradP calogeroF 1 (q₀, p₀) + ones) 0 =
+        a2Q3GradP calogeroF 1 (q₀, p₀) 0 + 1 := by simp [ones]
+    linarith
+  · have hq := hlin q₀ (a2Q3GradP calogeroMoserF 1 (q₀, p₀) + ones)
+    have hp := hlin p₀ (-a2Q3GradQ calogeroMoserF calogeroMoserFp 1 (q₀, p₀))
+    rw [isLaxPairAt_a2LaxM3CM_iff_gaugeFlow (q := qcm) (p := pcm) one_pos ⟨_, hq⟩
+      (by dsimp only [qcm]; simp only [zero_smul, add_zero]; exact hq0_ne.1)
+      (by dsimp only [qcm]; simp only [zero_smul, add_zero]; exact hq0_ne.2.1)
+      (by dsimp only [qcm]; simp only [zero_smul, add_zero]; exact hq0_ne.2.2)]
+    dsimp only [qcm, pcm]; simp only [zero_smul, add_zero]
+    exact ⟨⟨1, by rw [one_smul]; exact hq⟩, hp⟩
+  · intro hode
+    have hqcm_dist : ∀ i j : Fin 3, i ≠ j → qcm 0 i ≠ qcm 0 j := fun i j hij ↦ by
+      dsimp only [qcm]; simp only [zero_smul, add_zero]; exact hq0_dist i j hij
+    have h1 := (hlin0 q₀ (a2Q3GradP calogeroMoserF 1 (q₀, p₀) + ones)).unique
+      (((a2CM_q3_eom_iff 1 qcm pcm 0 hqcm_dist).mp hode).1 0)
+    have hqcm0' : ∀ i : Fin 3, qcm 0 i = q₀ i := fun i ↦ by simp [qcm]
+    have hpcm0' : pcm 0 0 = p₀ 0 := by simp [pcm]
+    have hgrad : a2Q3GradP calogeroMoserF 1 (q₀, p₀) 0 =
+        p₀ 0 ^ 2 + 1 * ∑ k ∈ Finset.univ.erase (0 : Fin 3),
+          1 / Real.sinh (q₀ 0 - q₀ k) ^ 2 := by
+      rw [a2Q3GradP_zero, inner_a2Root_zero, inner_a2Root_two,
+        show Finset.univ.erase (0 : Fin 3) = {1, 2} by decide, Finset.sum_pair (by decide)]
+      simp only [calogeroMoserF_apply, div_pow, one_pow]
+    simp only [hqcm0', hpcm0'] at h1
+    have hones0 : (a2Q3GradP calogeroMoserF 1 (q₀, p₀) + ones) 0 =
+        a2Q3GradP calogeroMoserF 1 (q₀, p₀) 0 + 1 := by simp [ones]
+    linarith
 
 end Papers.arxiv_2307_15210

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sergio Palomo and Jamol Pender,
-"The Maximum Overlap Time in the M/M/1 Queue", arXiv:2311.04387 (v1),
+"The Maximum Overlap Time in the M/M/1 Queue", arXiv:2311.04387 (v2),
 https://arxiv.org/abs/2311.04387v1. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode, Section 5).
@@ -21,8 +21,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 Lean 4 formalization under standard Lean axioms of the steady-state maximum-overlap law,
 tail distribution, integer raw moments, variance, Laplace transform, moment-generating function,
 and stationary and transient $M/M/1$ queue bridges from Section 3 of Sergio Palomo and Jamol
-Pender, *The Maximum Overlap Time in the M/M/1 Queue* (`arXiv:2311.04387v1`,
-<https://arxiv.org/abs/2311.04387v1>).
+Pender, *The Maximum Overlap Time in the M/M/1 Queue* (`arXiv:2311.04387v2`,
+<https://arxiv.org/abs/2311.04387v2>).
 
 ## Mathematical scope
 
@@ -75,7 +75,7 @@ Pender, *The Maximum Overlap Time in the M/M/1 Queue* (`arXiv:2311.04387v1`,
 
 ## Source correspondence
 
-All line references below refer to `Maximum_Overlap.tex` (`arXiv:2311.04387v1`), Section 3
+All line references below refer to `Maximum_Overlap.tex` (`arXiv:2311.04387v2`), Section 3
 (`\label{Max_overlap}`, lines 210–288):
 - `\label{thm_dist_max}` (lines 212–235): `mm1MaxOverlapZeroWeight`, `mm1MaxOverlapMeasure`,
   `cdf_mm1MaxOverlapMeasure`, `measureReal_Ioi_mm1MaxOverlapMeasure`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seth Brown, Saumya Sinha, Andrew Schaefer,
    "Markov Decision Process Design: A Framework for Integrating Strategic and Operational
-   Decisions", arXiv:2304.03765 (v1), https://arxiv.org/abs/2304.03765v1. Original paper
+   Decisions", arXiv:2304.03765 (v4), https://arxiv.org/abs/2304.03765v4. Original paper
    copyright (c) 2023 Seth Brown, Saumya Sinha, and Andrew J. Schaefer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ public import Papers.arxiv_2304_03765.BilevelFormulation
 
 Formalization of Section 3.2 of Seth Brown, Saumya Sinha, and
 Andrew Schaefer, *Markov Decision Process Design: A Framework for Integrating Strategic and
-Operational Decisions* (`arXiv:2304.03765v1`, `main-notemplate.tex`):
+Operational Decisions* (`arXiv:2304.03765v4`, `main-notemplate.tex`):
 `InventoryDesign` and its `MdpDesignProgram` embedding, design-only objective bridge, big-$M$
 ordering linearization (`inventoryOrderCost_linearization`), order-suppression theorems, and
 repaired Item 1 convex and piecewise-linear capacity-excess penalties. Concrete sample instances,
@@ -75,7 +75,7 @@ counterexamples, and witnesses live in `Papers/arxiv_2304_03765/InventoryWitness
 
 ## Formalization Notes
 
-- Section 3.2, Item 1 (`main-notemplate.tex:458`, `arXiv:2304.03765v1`): the source writes
+- Section 3.2, Item 1 (`main-notemplate.tex:458`, `arXiv:2304.03765v4`): the source writes
   `M_1 (m_i x_i - s_i)^+` and `M_2 (m_i x_i - s - a)^+` with reversed subtraction order, which
   vanishes when `s_i > m_i x_i` and penalizes strictly feasible states (`s_i < m_i x_i`). Here
   `inventoryStateExcess` and `inventoryOrderExcess` implement the repaired capacity excesses

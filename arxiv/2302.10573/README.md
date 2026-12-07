@@ -1,32 +1,38 @@
 # `arxiv-2302.10573`: Convex Scalarizations of the MVSK Portfolio Selection Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andries Steenkamp, *"Convex scalarizations of the
 mean-variance-skewness-kurtosis problem in portfolio selection"*, `arXiv:2302.10573v1`
 (`MVSK.tex`).
 
 ## Scope
 
-All declarations live in `namespace Papers.arxiv_2302_10573` (re-exported by
-[`Papers/arxiv_2302_10573.lean`](Papers/arxiv_2302_10573/)) and compile with zero `sorry`s under
+All declarations live in `namespace Papers.arxiv_2302_10573` across the modules in
+[`Papers/arxiv_2302_10573/`](Papers/arxiv_2302_10573/) and compile with zero `sorry`s under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Mathematical coverage**: Sections 1.4 (multi-objective optimization and Eq. (6)), 2.1–2.3, 3
-  (Sections 3.1–3.2 and cardinality-constrained sparse decomposition), 4.0–4.2
-  (Beck Theorem 10.34 FISTA `O(1 / k^2)` specialization, projection, warm-start and optimizer sets,
-  empirical estimators and simplex/cube bounds, simplex grid bijection and cardinality, objective
-  rescaling and `\eta`-superior trade-offs), and 5 (positive-interior signomial reformulation).
+  (Sections 3.1–3.2 and cardinality-constrained sparse decomposition), 4.1–4.3
+  (global and local-ball Beck Theorem 10.34 FISTA `O(1 / k^2)` specializations, full 4-moment and
+  unconditional quartic MVSK FISTA rates, projection, sub-problem warm-start and sparse optimizer
+  sets `W_\Delta, W_\square, W_{\Delta,k}, W_{\square,k}`, empirical estimators and simplex/cube
+  bounds, simplex grid bijection and cardinality, objective rescaling and `\eta`-superior
+  trade-offs), and 5 (positive-interior signomial reformulation).
 - **Numerical experiments & heuristics**: S&P 500 empirical dataset visualizations, volume
-  estimates, and warm-start heuristic motivation in Sections 4.0 (`MVSK.tex:789-810,838-847`) and
-  4.3 (`MVSK.tex:977-1225`) are empirical/illustrative; their mathematical structures (sparse
-  warm-start candidate sets, FISTA optimizer sets, objective rescaling, and bounds) are formalized.
+  estimates, and warm-start heuristic motivation in Sections 4.1 (`MVSK.tex:789-810,838-847`) and
+  4.4 (`MVSK.tex:977-1225`) are empirical/illustrative; their mathematical structures (sparse
+  warm-start candidate sets, sub-problem FISTA optimizer sets, objective rescaling, and bounds) are
+  formalized.
 - **Discrepancies & repairs**: Six mathematical discrepancies in `arXiv:2302.10573v1` were identified,
   formally refuted via standard-Lean-axioms counterexamples, and repaired with sharp statements in
   [Formalization Notes](#formalization-notes) (including the missing outer `(-1)^k` sign in `MVSK.tex:1255`, refuted
   by `signomial_literal_ideal_infeasible_counterexample` and repaired via `mvskRawIdeal`,
   `signomial_minkowski_identity_mvsk`, `signomial_minkowski_mvsk_witness`, and
   `minkowskiScalarization_mvsk_isNeat_of_pos`). Note also that at `MVSK.tex:779`, the FISTA rate
-  calls `L_F` the Lipschitz constant of `F_\lambda`, whereas Beck Theorem 10.34 requires global
-  Lipschitz continuity of `\nabla F_\lambda`.
+  calls `L_F` the Lipschitz constant of `F_\lambda`, whereas Beck Theorem 10.34 requires
+  Lipschitz continuity of `\nabla F_\lambda` (satisfied globally for quadratic MVSK and on bounded
+  `3r`-balls for general quartic MVSK).
 
 ## Module Map
 
@@ -36,9 +42,10 @@ All declarations live in `namespace Papers.arxiv_2302_10573` (re-exported by
 | [`MvskModel.lean`](Papers/arxiv_2302_10573/MvskModel.lean) | Sections 2 & 3 preamble: `portfolioSimplex`, `portfolioBox`, `portfolioCube`, moments `f_1..f_4`, tensors `V, S, K`, PSD/convexity of `f_1, f_2, f_4`, `-f_3` non-convexity, MVSK & scalarization. |
 | [`HessianAndCalculus.lean`](Papers/arxiv_2302_10573/HessianAndCalculus.lean) | Gradients, `\Phi_\lambda`, `\Psi_\lambda`, Hessian `H(F_\lambda)`, Corollary 5, line derivatives, second-derivative convexity & strict convexity bridges. |
 | [`ConvexRegions.lean`](Papers/arxiv_2302_10573/ConvexRegions.lean) | Section 3.1: Lemma 6, random-return necessity counterexample, Observation 7, Corollary 8, Corollary 9 (strict convexity), Observation 10 counterexample & tangent-space repair, `\hat{\Delta}, \Lambda_+, \Lambda(a,b)`, joint non-vacuity witness. |
-| [`SparseMvsk.lean`](Papers/arxiv_2302_10573/SparseMvsk.lean) | Sparse MVSK domains (Eqs. (17) and (26)), support & correlation thresholds, sparse vs. dense Pareto witness, Lemma 11 & cardinality specialization (Eq. (28)), sparse convexity & bound monotonicity. |
-| [`FistaConvergence.lean`](Papers/arxiv_2302_10573/FistaConvergence.lean) | Section 4.0: indicator FISTA `O(1 / k^2)` specialization (Beck Theorem 10.34 via `MonotoneOperator.indicatorEReal`), unconditional Markowitz quadratic FISTA rate on simplex/cube/sub-simplex, projection, warm-start candidates & `W_\Delta, W_\square, W_{\Delta,k}, W_{\square,k}`. |
-| [`ExperimentsAndGrid.lean`](Papers/arxiv_2302_10573/ExperimentsAndGrid.lean) | Sections 1.4, 4.1–4.2, 5: empirical multi-sum counterexample & repaired estimators/bounds, grid bijection & `\binom{43}{3} = 12341`, objective rescaling & `\eta`-superior bounds, Minkowski scalarization & MVSK neatness, literal ideal refutation & repaired signomial identity/witness. |
+| [`SparseMvsk.lean`](Papers/arxiv_2302_10573/SparseMvsk.lean) | Sparse MVSK domains (Eqs. (17) and (26)), support & correlation thresholds, sparse vs. dense Pareto witness, Lemma 11 (Eq. (25)) & cardinality specialization (Eq. (28)), sparse convexity & bound monotonicity. |
+| [`FistaIndicatorRate.lean`](Papers/arxiv_2302_10573/FistaIndicatorRate.lean) | Section 4.1: indicator bridge (`MonotoneOperator.indicatorEReal`), global Beck Theorem 10.34 FISTA `O(1 / k^2)` specialization (`fista_indicator_rate_of_smooth_convex`), and `3r`-ball localized specialization (`fista_indicator_rate_of_smooth_convex_closedBall`). |
+| [`FistaConvergence.lean`](Papers/arxiv_2302_10573/FistaConvergence.lean) | Section 4.1: full 4-moment / unconditional quartic / Markowitz quadratic MVSK FISTA `O(1 / k^2)` rates on simplex, cube, sub-simplex, and sub-cube, projection, warm-start candidates, and sub-problem sparse optimizer sets `W_\Delta, W_\square, W_{\Delta,k}, W_{\square,k}` (`IsSparseFistaOptimizer`, canonical nonemptiness and full-support sub-problem theorem). |
+| [`ExperimentsAndGrid.lean`](Papers/arxiv_2302_10573/ExperimentsAndGrid.lean) | Sections 1.4, 4.2–4.3, 5: empirical multi-sum counterexample & repaired estimators/bounds, grid bijection & `\binom{43}{3} = 12341`, objective rescaling & `\eta`-superior bounds, Minkowski scalarization & MVSK neatness, literal ideal refutation & repaired signomial identity/witness. |
 
 ## Source & Attribution
 
@@ -129,7 +136,7 @@ includes a counterexample or exact disproof formalized under standard Lean axiom
      `empKurt_eq_kurtMatrix`, with PSD proofs `empCov_posSemidef` (`2 \le m`) and
      `empKurt_posSemidef` (`0 < m`).
 
-5. **Grid cardinality off-by-one at `s = 40` (Section 4, `MVSK.tex:919`)**
+5. **Grid cardinality off-by-one at `s = 40` (Section 4.3, `MVSK.tex:919`)**
    - **Discrepancy**: `MVSK.tex:919` reports `|\widehat{\Delta}_{[40]}| = 11480` for mesh
      denominator `s = 40`. The true cardinality of `\Delta^4_{[s]}` and `\widehat{\Delta}_{[s]}` is
      `\binom{s + 3}{3}`, giving `\binom{43}{3} = 12341` at `s = 40`; the value `11480 = \binom{42}{3}`

@@ -50,7 +50,7 @@ change-of-frame linear isomorphisms for `arXiv:2310.16237v3`, proved under stand
   `dgVectorSpaceFrameEquiv` induced by `dgVectorNodalEquivWithFrame`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_16237
 
@@ -61,18 +61,18 @@ open NumericalAnalysis.SummationByParts
 /-! ### Physical Nodal Geometry -/
 
 /-- Physical quadrilateral element domain $\Omega^m = r^{-1}([-1, 1]^2; m) \subset \mathbb{R}^3$. -/
-def ElemDomain {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) : Set (Fin 3 → ℝ) :=
+@[expose] def ElemDomain {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) : Set (Fin 3 → ℝ) :=
   M.invRefMap m '' refSquare
 
 /-- Physical GLL collocation point $r^{-1}(\xi_i, \eta_j; m) \in \Omega^m$. -/
-noncomputable def gllPhysNode {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
+@[expose] noncomputable def gllPhysNode {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
     (i j : Fin (p + 1)) : ElemDomain M m :=
   ⟨M.invRefMap m (gllPoint2D p i j), ⟨gllPoint2D p i j, gllPoint2D_mem_refSquare p i j, rfl⟩⟩
 
 /-- Underlying physical coordinates of `gllPhysNode`. -/
 @[simp, grind =]
 theorem gllPhysNode_coe {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) (i j : Fin (p + 1)) :
-    (gllPhysNode M m i j : Fin 3 → ℝ) = M.invRefMap m (gllPoint2D p i j) := rfl
+    (gllPhysNode M m i j : Fin 3 → ℝ) = M.invRefMap m (gllPoint2D p i j)  := by rfl
 
 /-- Mapping `gllPhysNode M m i j` back to reference coordinates recovers `gllPoint2D p i j`. -/
 theorem refMap_gllPhysNode {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) (i j : Fin (p + 1)) :
@@ -88,13 +88,13 @@ theorem refMap_mem_refSquare_and_inv {p : ℕ} (M : CurvilinearDGMesh p) (m : M.
   rw [hr]; exact ⟨hξ, hEq⟩
 
 /-- Nodal Jacobian $J_{ij}^m$ at GLL node $(i, j)$ of element $m$. -/
-noncomputable def nodalJacobian {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
+@[expose] noncomputable def nodalJacobian {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
     (i j : Fin (p + 1)) : ℝ :=
   elemJacobian (M.invRefMap m) (gllPoint2D p i j)
 
 /-- Definitional expansion of `nodalJacobian`. -/
 theorem nodalJacobian_def {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) (i j : Fin (p + 1)) :
-    nodalJacobian M m i j = elemJacobian (M.invRefMap m) (gllPoint2D p i j) := rfl
+    nodalJacobian M m i j = elemJacobian (M.invRefMap m) (gllPoint2D p i j)  := by rfl
 
 /-- Strict positivity $J_{ij}^m > 0$ of `nodalJacobian` at every GLL collocation node. -/
 theorem nodalJacobian_pos {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) (i j : Fin (p + 1)) :
@@ -102,31 +102,31 @@ theorem nodalJacobian_pos {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) (i j 
   elemJacobian_pos (M.cross_ne_zero m (gllPoint2D_mem_refSquare p i j))
 
 /-- Nodal unit surface normal $\mathbf{k}_{ij}^m$ at GLL node $(i, j)$ of element $m$. -/
-noncomputable def nodalSurfNormal {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
+@[expose] noncomputable def nodalSurfNormal {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
     (i j : Fin (p + 1)) : Fin 3 → ℝ :=
   elemUnitNormal (M.invRefMap m) (gllPoint2D p i j)
 
 /-- Definitional expansion of `nodalSurfNormal`. -/
 theorem nodalSurfNormal_def {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) (i j : Fin (p + 1)) :
-    nodalSurfNormal M m i j = elemUnitNormal (M.invRefMap m) (gllPoint2D p i j) := rfl
+    nodalSurfNormal M m i j = elemUnitNormal (M.invRefMap m) (gllPoint2D p i j)  := by rfl
 
 /-- First covariant basis vector $(\mathbf{g}_1)_{ij}^m$ at GLL node $(i, j)$ of element $m$. -/
-noncomputable def nodalCov1 {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
+@[expose] noncomputable def nodalCov1 {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
     (i j : Fin (p + 1)) : Fin 3 → ℝ :=
   covVec1 (M.invRefMap m) (gllPoint2D p i j)
 
 /-- Definitional expansion of `nodalCov1`. -/
 theorem nodalCov1_def {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) (i j : Fin (p + 1)) :
-    nodalCov1 M m i j = covVec1 (M.invRefMap m) (gllPoint2D p i j) := rfl
+    nodalCov1 M m i j = covVec1 (M.invRefMap m) (gllPoint2D p i j)  := by rfl
 
 /-- Second covariant basis vector $(\mathbf{g}_2)_{ij}^m$ at GLL node $(i, j)$ of element $m$. -/
-noncomputable def nodalCov2 {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
+@[expose] noncomputable def nodalCov2 {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
     (i j : Fin (p + 1)) : Fin 3 → ℝ :=
   covVec2 (M.invRefMap m) (gllPoint2D p i j)
 
 /-- Definitional expansion of `nodalCov2`. -/
 theorem nodalCov2_def {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) (i j : Fin (p + 1)) :
-    nodalCov2 M m i j = covVec2 (M.invRefMap m) (gllPoint2D p i j) := rfl
+    nodalCov2 M m i j = covVec2 (M.invRefMap m) (gllPoint2D p i j)  := by rfl
 
 /-- First contravariant basis vector $(\mathbf{g}^1)_{ij}^m$ at GLL node $(i, j)$ of element $m$. -/
 noncomputable def nodalContra1 {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
@@ -135,7 +135,7 @@ noncomputable def nodalContra1 {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
 
 /-- Definitional expansion of `nodalContra1`. -/
 theorem nodalContra1_def {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) (i j : Fin (p + 1)) :
-    nodalContra1 M m i j = contraVec1 (M.invRefMap m) (gllPoint2D p i j) := rfl
+    nodalContra1 M m i j = contraVec1 (M.invRefMap m) (gllPoint2D p i j)  := by rfl
 
 /-- Second contravariant basis vector $(\mathbf{g}^2)_{ij}^m$ at GLL node $(i, j)$ of element $m$.
 -/
@@ -145,10 +145,10 @@ noncomputable def nodalContra2 {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
 
 /-- Definitional expansion of `nodalContra2`. -/
 theorem nodalContra2_def {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem) (i j : Fin (p + 1)) :
-    nodalContra2 M m i j = contraVec2 (M.invRefMap m) (gllPoint2D p i j) := rfl
+    nodalContra2 M m i j = contraVec2 (M.invRefMap m) (gllPoint2D p i j)  := by rfl
 
 /-- Pointwise unit surface normal field $\mathbf{k}$ on $\Omega^m$. -/
-noncomputable def surfNormalField {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
+@[expose] noncomputable def surfNormalField {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
     (x : ElemDomain M m) : Fin 3 → ℝ :=
   elemUnitNormal (M.invRefMap m) (M.refMap m x.1)
 
@@ -176,7 +176,7 @@ noncomputable def covFrame2 {p : ℕ} (M : CurvilinearDGMesh p) (m : M.Elem)
 
 /-- Discontinuous scalar finite element space
 $S = \{\phi : \forall m,\; \phi(r^{-1}(\xi, \eta; m)) \in P_p\}$. -/
-noncomputable def dgScalarSpace {p : ℕ} (M : CurvilinearDGMesh p) :
+@[expose] noncomputable def dgScalarSpace {p : ℕ} (M : CurvilinearDGMesh p) :
     Submodule ℝ (∀ m : M.Elem, ElemDomain M m → ℝ) where
   carrier := {ϕ | ∀ m : M.Elem, ∃ q ∈ refPolySpace p, ∀ x : ElemDomain M m,
     ϕ m x = q (M.refMap m x.1)}
@@ -194,7 +194,7 @@ theorem mem_dgScalarSpace_iff {p : ℕ} (M : CurvilinearDGMesh p)
     (ϕ : ∀ m : M.Elem, ElemDomain M m → ℝ) :
     ϕ ∈ dgScalarSpace M ↔
       ∀ m : M.Elem, ∃ q ∈ refPolySpace p, ∀ x : ElemDomain M m, ϕ m x = q (M.refMap m x.1) :=
-  Iff.rfl
+  by rfl
 
 /-- Constant scalar functions belong to `dgScalarSpace M`. -/
 theorem const_mem_dgScalarSpace {p : ℕ} (M : CurvilinearDGMesh p) (a : ℝ) :
@@ -202,7 +202,7 @@ theorem const_mem_dgScalarSpace {p : ℕ} (M : CurvilinearDGMesh p) (a : ℝ) :
   ⟨fun _ ↦ a, const_mem_refPolySpace p a, fun _ ↦ rfl⟩
 
 /-- Nodal values $\phi_{ijm} = \phi(r^{-1}(\xi_i, \eta_j; m))$ of a scalar field $\phi \in S$. -/
-noncomputable def nodalScalar {p : ℕ} (M : CurvilinearDGMesh p) (ϕ : dgScalarSpace M)
+@[expose] noncomputable def nodalScalar {p : ℕ} (M : CurvilinearDGMesh p) (ϕ : dgScalarSpace M)
     (m : M.Elem) (i j : Fin (p + 1)) : ℝ :=
   ϕ.1 m (gllPhysNode M m i j)
 
@@ -210,7 +210,7 @@ noncomputable def nodalScalar {p : ℕ} (M : CurvilinearDGMesh p) (ϕ : dgScalar
 @[simp, grind =]
 theorem nodalScalar_apply {p : ℕ} (M : CurvilinearDGMesh p) (ϕ : dgScalarSpace M)
     (m : M.Elem) (i j : Fin (p + 1)) :
-    nodalScalar M ϕ m i j = ϕ.1 m (gllPhysNode M m i j) := rfl
+    nodalScalar M ϕ m i j = ϕ.1 m (gllPhysNode M m i j)  := by rfl
 
 /-- Within each element $\Omega^m$, every $\phi \in S$ expands uniquely in the GLL Lagrange basis:
 $\phi(\mathbf{x}) = \sum_{i,j} \phi_{ijm}\,\ell_i(\xi)\,\ell_j(\eta)$ where
@@ -226,7 +226,7 @@ theorem dgScalar_eq_sum_gllBasis2D {p : ℕ} (M : CurvilinearDGMesh p) (ϕ : dgS
 
 /-- Canonical linear isomorphism between $S$ and element-wise $(p + 1) \times (p + 1)$ GLL arrays.
 -/
-noncomputable def dgScalarNodalEquiv {p : ℕ} (M : CurvilinearDGMesh p) :
+@[expose] noncomputable def dgScalarNodalEquiv {p : ℕ} (M : CurvilinearDGMesh p) :
     dgScalarSpace M ≃ₗ[ℝ] (M.Elem → Fin (p + 1) → Fin (p + 1) → ℝ) where
   toFun ϕ := nodalScalar M ϕ
   invFun c := ⟨fun m x ↦ gllExpandLin p (c m) (M.refMap m x.1),
@@ -242,7 +242,7 @@ noncomputable def dgScalarNodalEquiv {p : ℕ} (M : CurvilinearDGMesh p) :
 /-- Forward action of `dgScalarNodalEquiv` equals `nodalScalar`. -/
 @[simp, grind =]
 theorem dgScalarNodalEquiv_apply {p : ℕ} (M : CurvilinearDGMesh p) (ϕ : dgScalarSpace M) :
-    dgScalarNodalEquiv M ϕ = nodalScalar M ϕ := rfl
+    dgScalarNodalEquiv M ϕ = nodalScalar M ϕ  := by rfl
 
 /-- Evaluating `nodalScalar` on `(dgScalarNodalEquiv M).symm c` recovers `c`. -/
 @[simp, grind =]
@@ -371,7 +371,7 @@ theorem isTangentFrame_iff {p : ℕ} (M : CurvilinearDGMesh p)
       ∀ (m : M.Elem) (x : ElemDomain M m),
         v₁ m x ⬝ᵥ surfNormalField M m x = 0 ∧
           v₂ m x ⬝ᵥ surfNormalField M m x = 0 ∧
-          crossProduct (v₁ m x) (v₂ m x) ≠ 0 := Iff.rfl
+          crossProduct (v₁ m x) (v₂ m x) ≠ 0 := by rfl
 
 /-- The contravariant basis $(\mathbf{g}^1, \mathbf{g}^2)$ is a valid tangent frame on $\Omega$. -/
 theorem isTangentFrame_contra {p : ℕ} (M : CurvilinearDGMesh p) :
@@ -388,7 +388,7 @@ theorem isTangentFrame_cov {p : ℕ} (M : CurvilinearDGMesh p) :
 /-- Discontinuous tangential vector space $V = \{\mathbf{w} : \mathbf{w} \cdot \mathbf{k} = 0,\;
 \mathbf{w} \cdot \mathbf{v}_i \in S,\; i = 1, 2\}$ associated with frame $(\mathbf{v}_1,
 \mathbf{v}_2)$. -/
-noncomputable def dgVectorSpaceWithFrame {p : ℕ} (M : CurvilinearDGMesh p)
+@[expose] noncomputable def dgVectorSpaceWithFrame {p : ℕ} (M : CurvilinearDGMesh p)
     (v₁ v₂ : ∀ m : M.Elem, ElemDomain M m → (Fin 3 → ℝ)) :
     Submodule ℝ (∀ m : M.Elem, ElemDomain M m → (Fin 3 → ℝ)) where
   carrier := {w | (∀ m x, w m x ⬝ᵥ surfNormalField M m x = 0) ∧
@@ -428,15 +428,15 @@ theorem mem_dgVectorSpaceWithFrame_iff {p : ℕ} (M : CurvilinearDGMesh p)
     w ∈ dgVectorSpaceWithFrame M v₁ v₂ ↔
       (∀ m x, w m x ⬝ᵥ surfNormalField M m x = 0) ∧
         (fun m x ↦ w m x ⬝ᵥ v₁ m x) ∈ dgScalarSpace M ∧
-        (fun m x ↦ w m x ⬝ᵥ v₂ m x) ∈ dgScalarSpace M := Iff.rfl
+        (fun m x ↦ w m x ⬝ᵥ v₂ m x) ∈ dgScalarSpace M := by rfl
 
 /-- Canonical discontinuous tangential vector space $V$ defined in the contravariant basis. -/
-noncomputable def dgVectorSpace {p : ℕ} (M : CurvilinearDGMesh p) :
+@[expose] noncomputable def dgVectorSpace {p : ℕ} (M : CurvilinearDGMesh p) :
     Submodule ℝ (∀ m : M.Elem, ElemDomain M m → (Fin 3 → ℝ)) :=
   dgVectorSpaceWithFrame M (contraFrame1 M) (contraFrame2 M)
 
 /-- Submodule of GLL nodal vector arrays tangential at every GLL collocation node. -/
-noncomputable def nodalTangentSubmodule {p : ℕ} (M : CurvilinearDGMesh p) :
+@[expose] noncomputable def nodalTangentSubmodule {p : ℕ} (M : CurvilinearDGMesh p) :
     Submodule ℝ (M.Elem → Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ)) where
   carrier := {W | ∀ m i j, W m i j ⬝ᵥ nodalSurfNormal M m i j = 0}
   zero_mem' _ _ _ := zero_dotProduct _
@@ -449,11 +449,11 @@ noncomputable def nodalTangentSubmodule {p : ℕ} (M : CurvilinearDGMesh p) :
 @[simp, grind =]
 theorem mem_nodalTangentSubmodule_iff {p : ℕ} (M : CurvilinearDGMesh p)
     (W : M.Elem → Fin (p + 1) → Fin (p + 1) → (Fin 3 → ℝ)) :
-    W ∈ nodalTangentSubmodule M ↔ ∀ m i j, W m i j ⬝ᵥ nodalSurfNormal M m i j = 0 := Iff.rfl
+    W ∈ nodalTangentSubmodule M ↔ ∀ m i j, W m i j ⬝ᵥ nodalSurfNormal M m i j = 0 := by rfl
 
 /-- **Collocated frame-independence of $V$**: for every `IsTangentFrame M v₁ v₂`, GLL nodal
 evaluation gives a canonical linear isomorphism onto `nodalTangentSubmodule M`. -/
-noncomputable def dgVectorNodalEquivWithFrame {p : ℕ} (M : CurvilinearDGMesh p)
+@[expose] noncomputable def dgVectorNodalEquivWithFrame {p : ℕ} (M : CurvilinearDGMesh p)
     {v₁ v₂ : ∀ m : M.Elem, ElemDomain M m → (Fin 3 → ℝ)} (hfr : IsTangentFrame M v₁ v₂) :
     dgVectorSpaceWithFrame M v₁ v₂ ≃ₗ[ℝ] nodalTangentSubmodule M where
   toFun w := ⟨fun m i j ↦ w.1 m (gllPhysNode M m i j), fun m i j ↦ by
@@ -522,13 +522,13 @@ noncomputable def dgVectorNodalEquivWithFrame {p : ℕ} (M : CurvilinearDGMesh p
     rw [refMap_gllPhysNode, gllExpandLin_gllPoint2D, gllExpandLin_gllPoint2D, ← hrec]
 
 /-- Canonical GLL nodal evaluation isomorphism on `dgVectorSpace M`. -/
-noncomputable def dgVectorNodalEquiv {p : ℕ} (M : CurvilinearDGMesh p) :
+@[expose] noncomputable def dgVectorNodalEquiv {p : ℕ} (M : CurvilinearDGMesh p) :
     dgVectorSpace M ≃ₗ[ℝ] nodalTangentSubmodule M :=
   dgVectorNodalEquivWithFrame M (isTangentFrame_contra M)
 
 /-- Nodal vector array $\mathbf{w}_{ijm} = \mathbf{w}(r^{-1}(\xi_i, \eta_j; m))$ of $\mathbf{w}
 \in V$. -/
-noncomputable def nodalVec {p : ℕ} (M : CurvilinearDGMesh p) (w : dgVectorSpace M)
+@[expose] noncomputable def nodalVec {p : ℕ} (M : CurvilinearDGMesh p) (w : dgVectorSpace M)
     (m : M.Elem) (i j : Fin (p + 1)) : Fin 3 → ℝ :=
   w.1 m (gllPhysNode M m i j)
 
@@ -536,7 +536,7 @@ noncomputable def nodalVec {p : ℕ} (M : CurvilinearDGMesh p) (w : dgVectorSpac
 @[simp, grind =]
 theorem nodalVec_apply {p : ℕ} (M : CurvilinearDGMesh p) (w : dgVectorSpace M)
     (m : M.Elem) (i j : Fin (p + 1)) :
-    nodalVec M w m i j = w.1 m (gllPhysNode M m i j) := rfl
+    nodalVec M w m i j = w.1 m (gllPhysNode M m i j)  := by rfl
 
 /-- Evaluating `nodalVec` on `(dgVectorNodalEquiv M).symm W` recovers `W.1`. -/
 @[simp, grind =]

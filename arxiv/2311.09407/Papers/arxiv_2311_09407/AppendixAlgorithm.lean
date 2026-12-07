@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge Paulin Fuente, Carlos Manuel López
    Arellano, Jaime Manuel Cabrera, "Singular Lagrangians and the Faddeev-Jackiw Formalism in
-   Classical Mechanics", arXiv:2311.09407 (v1), https://arxiv.org/abs/2311.09407, DOI:
+   Classical Mechanics", arXiv:2311.09407 (v2), https://arxiv.org/abs/2311.09407, DOI:
    https://doi.org/10.1007/s10773-024-05626-7. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 Formalization under standard Lean axioms of the Appendix (*Faddeev-Jackiw Code in Wolfram
 Mathematica for Regular Systems*, lines 598–705) of Jorge Paulin Fuente, Carlos Manuel López
 Arellano, and Jaime Manuel Cabrera, *Singular Lagrangians and the Faddeev-Jackiw Formalism in
-Classical Mechanics* (`Main.tex`, `arXiv:2311.09407v1`).
+Classical Mechanics* (`Main.tex`, `arXiv:2311.09407v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Classical Mechanics* (`Main.tex`, `arXiv:2311.09407v1`).
 
 ## Source correspondence
 
-From `Main.tex` (`arXiv:2311.09407v1`, Appendix, lines 598–705):
+From `Main.tex` (`arXiv:2311.09407v2`, Appendix, lines 598–705):
 - Algorithm 1, lines 609–617 & Figure `\label{codefaddeev}` (`fjmcode1.pdf`):
   `faddeevJackiwOperator`, `faddeevJackiwOperator_eq_faddeevJackiwMatrix`,
   `of_faddeevJackiwOperator`.

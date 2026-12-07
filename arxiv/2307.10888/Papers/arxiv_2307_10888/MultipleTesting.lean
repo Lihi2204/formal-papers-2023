@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anna Melnykova, Patricia Reynaud-Bouret,
    Adeline Samson, "Non-asymptotic statistical test of the diffusion coefficient of stochastic
-   differential equations", arXiv:2307.10888 (v1), https://arxiv.org/abs/2307.10888. Original
+   differential equations", arXiv:2307.10888 (v2), https://arxiv.org/abs/2307.10888. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2307_10888.OneDimCentered
 import Papers.arxiv_2307_10888.OneDimUnknownDrift
 
 /-!
-# Multiple Testing Extension via Bonferroni Correction (`arXiv:2307.10888v1`, Section 4)
+# Multiple Testing Extension via Bonferroni Correction (`arXiv:2307.10888v2`, Section 4)
 
 Formalization of the multiple-testing Bonferroni procedure for multi-dimensional
 diagonal-diffusion stochastic differential equations under standard Lean axioms:
@@ -49,7 +49,7 @@ diagonal-diffusion stochastic differential equations under standard Lean axioms:
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2307.10888v1`): Section 4 (L829–858).
+* `main_arxiv.tex` (`arXiv:2307.10888v2`): Section 4 (L829–858).
 -/
 
 public section

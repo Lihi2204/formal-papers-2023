@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Nick Laskin, "A New Family of Fractional Counting Probability Distributions",
-   arXiv:2301.07100 (v1), https://arxiv.org/abs/2301.07100. Copyright (c) 2023 Nick Laskin
+   arXiv:2301.07100 (v2), https://arxiv.org/abs/2301.07100. Copyright (c) 2023 Nick Laskin
    (retained under CC BY 4.0), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties.
@@ -28,7 +28,7 @@ import Mathlib.Data.Nat.Choose.Vandermonde
 # Fractional Generalized and Stretched Quantum Coherent States
 
 Formalization of Section 6.4 (`\label{eq7.1}`–`\label{eq7.28}`) of Nick Laskin,
-*A New Family of Fractional Counting Probability Distributions* (`arXiv:2301.07100v1`),
+*A New Family of Fractional Counting Probability Distributions* (`arXiv:2301.07100v2`),
 constructing the four-parameter fractional generalized quantum coherent states
 $|\varsigma\rangle_{\mu,\nu}^{\gamma,\sigma}$ in $\ell^2(\mathbb{N}, \mathbb{C})$, their
 photon-counting statistics, raw moments, Mandel $Q$-parameter, fractional Bell-polynomial
@@ -70,7 +70,7 @@ $\ell^2(\mathbb{N}, \mathbb{C})$.
   `conj_annihilation_stretchedDisplacementOp_numberState`,
   `conj_creation_stretchedDisplacementOp_numberState`, `coherentState_witness_half_two_three`.
 
-## Source correspondence (`arXiv:2301.07100v1`, Section 6.4)
+## Source correspondence (`arXiv:2301.07100v2`, Section 6.4)
 
 - `\label{eq7.1}`–`\label{eq7.4}`: states `frGenCoherentState`, unit norm, and ladder CCRs.
 - `\label{eq7.5}`–`\label{eq.7.8}`, `\label{eq7.8b}`: counts, moments, Mandel $Q$.
@@ -81,7 +81,7 @@ $\ell^2(\mathbb{N}, \mathbb{C})$.
 - `\label{eq7.24}`–`\label{eq7.28}`: unitary Weyl/stretched displacement $D_\sigma(\varsigma)$,
   normal/anti-normal BCH expansions, vacuum displacement, commutators, and similarity laws.
 
-## Formalization Notes (`main.tex`, `arXiv:2301.07100v1`)
+## Formalization Notes (`main.tex`, `arXiv:2301.07100v2`)
 
 1. `\label{eq7.3}` (line 1216): prints $E_{\mu,\nu}^{\gamma^{(n)}}(z)$ inside the derivative instead
    of $E_{\mu,\nu}^\gamma(z)$.

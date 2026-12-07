@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga,
    Josep Sardanyés, Daniel Pérez-Palau, "Dispersal-enhanced resilience in two-patch
-   metapopulations: origin's instability type matters", arXiv:2308.01364 (v1),
+   metapopulations: origin's instability type matters", arXiv:2308.01364 (v2),
    https://arxiv.org/abs/2308.01364, DOI: https://doi.org/10.1007/s12064-023-00411-2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,13 +21,13 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
-# Nullclines, Positive Invariance, and Forward Well-Posedness (`arXiv:2308.01364v1`, Section 2.1)
+# Nullclines, Positive Invariance, and Forward Well-Posedness (`arXiv:2308.01364v2`, Section 2.1)
 
 This module formalizes the nullcline geometry, positive invariance, and global forward ODE
 well-posedness results of Section 2.1 (`lem:RI` and `rmk:pir`) in Marc Jorba-Cuscó, Ruth I.
 Oliva-Zúniga, Josep Sardanyés, and Daniel Pérez-Palau, *Optimal dispersal and diffusion-enhanced
 robustness in two-patch metapopulations: origin's saddle-source nature matters*
-(`arXiv:2308.01364v1`). All results are proved under standard Lean axioms.
+(`arXiv:2308.01364v2`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 

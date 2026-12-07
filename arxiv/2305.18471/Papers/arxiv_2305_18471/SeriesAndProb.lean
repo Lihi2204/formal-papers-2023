@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Wang, Huishuai Zhang, Zhi-Ming Ma,
    Wei Chen, "Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed
-   Assumptions", arXiv:2305.18471 (v1), https://arxiv.org/abs/2305.18471. Original paper
+   Assumptions", arXiv:2305.18471 (v2), https://arxiv.org/abs/2305.18471. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # Series Inequalities, Log-Linear Solver, Measurability, and Probability Tools
 
-Foundational deterministic and probabilistic estimates for `arXiv:2305.18471v1`:
+Foundational deterministic and probabilistic estimates for `arXiv:2305.18471v2`:
 1. **Lemma 3 (`lem: summation_of_series`, `Appendix.tex:37–59`)**: inverse-cube-root,
    logarithmic, and inverse-square-root sum bounds (`0 < a 0`).
 2. **Universal log-linear solver**: `X ≤ A + B * log X`, shifted (`le_of_le_add_mul_log_add`),

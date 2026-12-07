@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Explicit Odd-Regular Graphs of Low Weak Degeneracy
 
 This module formalizes under standard Lean axioms Section 3 of Yuxuan Yang, *Weak degeneracy of
-regular graphs* (`arXiv:2309.12670v1`). For `1 ≤ k`, we construct a nonempty `(2 * k + 1)`-regular
+regular graphs* (`arXiv:2309.12670v2`). For `1 ≤ k`, we construct a nonempty `(2 * k + 1)`-regular
 graph `yangOddGraph k` on `YangOddVertex k = (Fin 3 × Fin (yangParamS k)) ⊕ YangV2 k` with deletion
 order `yangDeletionOrder k` and greedy `DeleteSave` schedule `yangSaveTarget k` witnessing
 `(yangOddGraph k).weakDegeneracy ≤ k + 1`, and deduce `exists_odd_regular_weakDegeneracy_le` for all
@@ -54,7 +54,7 @@ order `yangDeletionOrder k` and greedy `DeleteSave` schedule `yangSaveTarget k` 
 
 ## Source correspondence
 
-Corresponds to `arXiv:2309.12670v1`, Section 3:
+Corresponds to `arXiv:2309.12670v2`, Section 3:
 - Eq. (3.1) and Figure 1 ($E_1$ on $G[V_1]$): `yangV1Adj`, `yangV1Graph`, `yangV1Graph_adj`.
 - Eq. (3.2)–Eq. (3.3) and Figure 2 ($D$, $E_2$, deficit): `yangAbnormalFinset`,
   `card_yangAbnormalFinset`, `card_yangAbnormalSubtype`, `yangBoundaryOfV2`,

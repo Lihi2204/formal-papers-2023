@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maxime Clenet, François Massol, Jamal
-   Najim, "Impact of a block structure on the Lotka-Volterra model", arXiv:2311.09470 (v1),
+   Najim, "Impact of a block structure on the Lotka-Volterra model", arXiv:2311.09470 (v4),
    https://arxiv.org/abs/2311.09470. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 import TauCeti.Probability.Distributions.Gaussian.Basic
 import TauCeti.Probability.Distributions.Gaussian.Moments
 /-! # Surviving Species Heuristics, Conditional Moments, and Truncated Gaussian Abundances
-Surviving-species properties for the block-structured Lotka-Volterra model (`arXiv:2311.09470v1`,
+Surviving-species properties for the block-structured Lotka-Volterra model (`arXiv:2311.09470v4`,
 Section 3 `\label{sec:surviving_species}`, Appendix C `\label{app:proof_heuristics}`, and
 Appendix E.3–E.4
 `\label{heur:properties_b_blocs}`). Relies only on standard Lean axioms. Source discrepancies:

@@ -1,5 +1,7 @@
 # Scaling Limits of the Wasserstein Information Matrix on Gaussian Mixture Models
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`Papers.arxiv_2309_12997`) of Wuchen Li and Jiaxi Zhao's paper *Scaling Limits of the Wasserstein information matrix on Gaussian Mixture Models* (`arXiv:2309.12997v1`, `Scaling.tex`).
 
 ## Source & Attribution

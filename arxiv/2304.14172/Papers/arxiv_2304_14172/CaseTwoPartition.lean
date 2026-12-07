@@ -25,12 +25,12 @@ Berge-$k$-factor* (`arXiv:2304.14172v3`, by Yuping Gao, Songling Shan, and Gexin
   and (8).
 - `GoodB2Subset`, `CaseTwoSplit`, `exists_caseTwoSplit`: iterative maximal subsets `S_1, ..., S_k`
   partitioning `B₂` with remainders `T_1, ..., T_k`.
-- `A₁₂_one`, `A₁₂_stage`, `CaseTwoSplit.T_maximality_stage`: staged subsets `A_{12}^{m+1}` and the
+- `A₁₂One`, `A₁₂Stage`, `CaseTwoSplit.T_maximality_stage`: staged subsets `A_{12}^{m+1}` and the
   stage-refined maximality witness (`x ∈ A_{12}^{i+1}` for `v ∈ T_{i+1}`).
-- `claim_Sk_ind`: Claim 3.3 (`\label{claim:Sk-ind}`, `N_G(A_{12}^k) ∩ S_k = ∅`) for
-  `A_{12}^k = A₁₂_stage G A₁₂ B₂ sp.S (k - 1)`, plus `not_B2_filter_subset_Sk_of_mem_A₁_star`.
-- `S1`, `C`, `Z`, `A₁_star`, `A₁_star_i`, `A₁₂_one_eq_A₁_star`: finer partition of `A₁₂` with
-  `A₁₂^1 = A₁*`, Eq. (10) (`\label{eqn:sum-of-A_{1i}}`, `∑ i, |A₁ᵢ*| ≤ |A₁*|`), and the
+- `claim_Sk_ind`: Claim 3.3 (`arxiv.tex:607-609`, `N_G(A_{12}^k) ∩ S_k = ∅`) for
+  `A_{12}^k = A₁₂Stage G A₁₂ B₂ sp.S (k - 1)`, plus `not_B2_filter_subset_Sk_of_mem_A₁_star`.
+- `S1`, `C`, `Z`, `A₁Star`, `A₁StarI`, `A₁₂_one_eq_A₁_star`: finer partition of `A₁₂` with
+  `A₁₂^1 = A₁*`, Eq. (10) (`arxiv.tex:802-804`, `∑ i, |A₁ᵢ*| ≤ |A₁*|`), and the
   maximality bound `∑ j, |T_{j+1}| ≤ |A₁*|`.
 -/
 
@@ -308,7 +308,7 @@ private lemma exists_greedy_B1_aux [DecidableEq V] (G : SimpleGraph V) [Decidabl
     · push Not at hex
       exact ⟨B₁, hB₁, hcard, fun y hy ↦ Nat.le_pred_of_lt (hex y hy)⟩
 
-/-- Greedy peeling of `B₁ ⊆ B` (Eqs. (7) and (8), `\label{eqn-R12}` and `\label{eqn-R1b2}` of
+/-- Greedy peeling of `B₁ ⊆ B` (Eqs. (7) and (8), `arxiv.tex:573-575` of
 `arXiv:2304.14172v3`): there exists `B₁ ⊆ B` such that `k * |B₁| ≤ |A₁₁|` and every `y ∈ B \ B₁`
 has at most `k - 1` neighbors in `A₁₂`. -/
 theorem exists_greedy_B1 [DecidableEq V] (G : SimpleGraph V) (X : Set V)
@@ -590,40 +590,40 @@ theorem CaseTwoSplit.T_succ_eq_biUnion [DecidableEq V] {G : SimpleGraph V} [Deci
 
 /-- First-stage subset `A_{12}^1` of `A₁₂` consisting of vertices with at least two neighbors in
 `B₂`. -/
-def A₁₂_one (G : SimpleGraph V) [DecidableRel G.Adj] (A₁₂ B₂ : Finset V) : Finset V :=
+def A₁₂One (G : SimpleGraph V) [DecidableRel G.Adj] (A₁₂ B₂ : Finset V) : Finset V :=
   A₁₂.filter fun x ↦ 2 ≤ (B₂.filter (fun y ↦ G.Adj x y)).card
 
-/-- Definitional unfolding of `A₁₂_one`. -/
+/-- Definitional unfolding of `A₁₂One`. -/
 theorem A₁₂_one_def (G : SimpleGraph V) [DecidableRel G.Adj] (A₁₂ B₂ : Finset V) :
-    A₁₂_one G A₁₂ B₂ =
+    A₁₂One G A₁₂ B₂ =
       A₁₂.filter (fun x ↦ 2 ≤ (B₂.filter (fun y ↦ G.Adj x y)).card) := (rfl)
 
-/-- Membership characterization for `A₁₂_one`. -/
+/-- Membership characterization for `A₁₂One`. -/
 @[simp, grind =]
 theorem mem_A₁₂_one_iff {G : SimpleGraph V} [DecidableRel G.Adj] {A₁₂ B₂ : Finset V} {x : V} :
-    x ∈ A₁₂_one G A₁₂ B₂ ↔ x ∈ A₁₂ ∧ 2 ≤ (B₂.filter (fun y ↦ G.Adj x y)).card :=
+    x ∈ A₁₂One G A₁₂ B₂ ↔ x ∈ A₁₂ ∧ 2 ≤ (B₂.filter (fun y ↦ G.Adj x y)).card :=
   Finset.mem_filter
 
 /-- Staged subset `A_{12}^{m+1}` of `A₁₂^1` consisting of vertices with no neighbors in
 `S_0, …, S_{m-1}` (so `m = 0` gives `A_{12}^1` and `m = k - 1` gives `A_{12}^k`). -/
-def A₁₂_stage [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (A₁₂ B₂ : Finset V)
+def A₁₂Stage [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (A₁₂ B₂ : Finset V)
     {k : ℕ} (S : Fin k → Finset V) (m : ℕ) : Finset V :=
-  (A₁₂_one G A₁₂ B₂).filter fun x ↦
+  (A₁₂One G A₁₂ B₂).filter fun x ↦
     ∀ j : Fin k, j.1 < m → Disjoint (S j) (B₂.filter (fun y ↦ G.Adj x y))
 
-/-- Definitional unfolding of `A₁₂_stage`. -/
+/-- Definitional unfolding of `A₁₂Stage`. -/
 theorem A₁₂_stage_def [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (A₁₂ B₂ : Finset V) {k : ℕ} (S : Fin k → Finset V) (m : ℕ) :
-    A₁₂_stage G A₁₂ B₂ S m =
-      (A₁₂_one G A₁₂ B₂).filter (fun x ↦
+    A₁₂Stage G A₁₂ B₂ S m =
+      (A₁₂One G A₁₂ B₂).filter (fun x ↦
         ∀ j : Fin k, j.1 < m → Disjoint (S j) (B₂.filter (fun y ↦ G.Adj x y))) := (rfl)
 
-/-- Membership characterization for `A₁₂_stage`. -/
+/-- Membership characterization for `A₁₂Stage`. -/
 @[simp, grind =]
 theorem mem_A₁₂_stage_iff [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {A₁₂ B₂ : Finset V} {k : ℕ} {S : Fin k → Finset V} {m : ℕ} {x : V} :
-    x ∈ A₁₂_stage G A₁₂ B₂ S m ↔
-      x ∈ A₁₂_one G A₁₂ B₂ ∧
+    x ∈ A₁₂Stage G A₁₂ B₂ S m ↔
+      x ∈ A₁₂One G A₁₂ B₂ ∧
         ∀ j : Fin k, j.1 < m → Disjoint (S j) (B₂.filter (fun y ↦ G.Adj x y)) :=
   Finset.mem_filter
 
@@ -632,7 +632,7 @@ theorem mem_A₁₂_stage_iff [DecidableEq V] {G : SimpleGraph V} [DecidableRel 
 theorem CaseTwoSplit.T_maximality_stage [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {A₁₂ B₂ : Finset V} {k : ℕ} (sp : CaseTwoSplit G A₁₂ B₂ k)
     (i : Fin k) (hi : i.1 + 1 < k) (v : V) (hv : v ∈ sp.T (i.1 + 1)) :
-    ∃ x ∈ A₁₂_stage G A₁₂ B₂ sp.S i.1,
+    ∃ x ∈ A₁₂Stage G A₁₂ B₂ sp.S i.1,
       G.Adj x v ∧ B₂.filter (fun y ↦ G.Adj x y) ⊆ insert v (sp.S i) := by
   obtain ⟨x, hxA₁₂, h2, hxv, hsub⟩ := sp.T_maximality i hi v hv
   refine ⟨x, mem_A₁₂_stage_iff.mpr ⟨mem_A₁₂_one_iff.mpr ⟨hxA₁₂, h2⟩, fun j hj ↦ ?_⟩, hxv, hsub⟩
@@ -645,26 +645,26 @@ theorem CaseTwoSplit.T_maximality_stage [DecidableEq V] {G : SimpleGraph V} [Dec
   rw [sp.T_succ j] at hwTj
   exact (Finset.mem_sdiff.mp hwTj).2 hwSj
 
-/-- Claim 3.3 (`\label{claim:Sk-ind}` of `arXiv:2304.14172v3`, `N_G(A_{12}^k) ∩ S_k = ∅`): no
+/-- Claim 3.3 (`arxiv.tex:607-609` of `arXiv:2304.14172v3`, `N_G(A_{12}^k) ∩ S_k = ∅`): no
 vertex in `A_{12}^k` is adjacent to any vertex in `S_k`. -/
 theorem claim_Sk_ind [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {A₁₂ B₂ : Finset V} {k : ℕ} (hk : 2 ≤ k) (sp : CaseTwoSplit G A₁₂ B₂ k)
     (hdeg : ∀ y ∈ B₂, (A₁₂.filter (fun x ↦ G.Adj y x)).card ≤ k - 1) :
-    ∀ x ∈ A₁₂_stage G A₁₂ B₂ sp.S (k - 1),
+    ∀ x ∈ A₁₂Stage G A₁₂ B₂ sp.S (k - 1),
       ∀ v ∈ sp.S ⟨k - 1, by omega⟩, ¬ G.Adj x v := by
   intro x hx v hv hxv
   let iLast : Fin k := ⟨k - 1, by omega⟩
   have hvB₂ : v ∈ B₂ := sp.S_subset_B₂ iLast hv
   have hvT_last : v ∈ sp.T (k - 1) := sp.S_subset_T iLast hv
   have hex : ∀ j : Fin (k - 1),
-      ∃ xj ∈ A₁₂_stage G A₁₂ B₂ sp.S j.1,
+      ∃ xj ∈ A₁₂Stage G A₁₂ B₂ sp.S j.1,
         G.Adj xj v ∧ B₂.filter (fun y ↦ G.Adj xj y) ⊆ insert v (sp.S ⟨j.1, by omega⟩) := by
     intro j
     have hvTj : v ∈ sp.T (j.1 + 1) :=
       sp.T_antitone_le (by omega) (by omega) hvT_last
     exact sp.T_maximality_stage ⟨j.1, by omega⟩ (by dsimp only; omega) v hvTj
   let f : Fin (k - 1) → V := fun j ↦ Classical.choose (hex j)
-  have hf_spec : ∀ j, f j ∈ A₁₂_stage G A₁₂ B₂ sp.S j.1 ∧
+  have hf_spec : ∀ j, f j ∈ A₁₂Stage G A₁₂ B₂ sp.S j.1 ∧
       G.Adj (f j) v ∧
       B₂.filter (fun y ↦ G.Adj (f j) y) ⊆ insert v (sp.S ⟨j.1, by omega⟩) :=
     fun j ↦ Classical.choose_spec (hex j)
@@ -763,21 +763,21 @@ theorem mem_Z_iff [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj] {A₁
   Finset.mem_filter
 
 /-- Residual subset `A₁* = A₁₂ \ (Z ∪ ⋃_{i} C_i)` of `A₁₂`. -/
-def A₁_star [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (A₁₂ B₂ : Finset V)
+def A₁Star [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (A₁₂ B₂ : Finset V)
     {k : ℕ} (S : Fin k → Finset V) : Finset V :=
   A₁₂ \ (Z G A₁₂ B₂ ∪ Finset.univ.biUnion (C G A₁₂ B₂ S))
 
-/-- Definitional unfolding of `A₁_star`. -/
+/-- Definitional unfolding of `A₁Star`. -/
 theorem A₁_star_def [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (A₁₂ B₂ : Finset V) {k : ℕ} (S : Fin k → Finset V) :
-    A₁_star G A₁₂ B₂ S =
+    A₁Star G A₁₂ B₂ S =
       A₁₂ \ (Z G A₁₂ B₂ ∪ Finset.univ.biUnion (C G A₁₂ B₂ S)) := (rfl)
 
-/-- Membership characterization for `A₁_star`. -/
+/-- Membership characterization for `A₁Star`. -/
 @[simp, grind =]
 theorem mem_A₁_star_iff [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {A₁₂ B₂ : Finset V} {k : ℕ} {S : Fin k → Finset V} {x : V} :
-    x ∈ A₁_star G A₁₂ B₂ S ↔
+    x ∈ A₁Star G A₁₂ B₂ S ↔
       x ∈ A₁₂ ∧ x ∉ Z G A₁₂ B₂ ∧ ∀ i : Fin k, x ∉ C G A₁₂ B₂ S i := by
   rw [A₁_star_def, Finset.mem_sdiff, Finset.mem_union, Finset.mem_biUnion, not_or, not_exists]
   exact ⟨fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, fun i hiC ↦ h3 i ⟨Finset.mem_univ i, hiC⟩⟩,
@@ -785,30 +785,30 @@ theorem mem_A₁_star_iff [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Ad
 
 /-- Subset `A_{1i}^*` of `A₁*`: vertices in `A₁*` whose `B₂`-neighbors lie in `⋃_{j ≤ i} S_j`
 and meet both `⋃_{j < i} S_j` and `S_i`. -/
-def A₁_star_i [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (A₁₂ B₂ : Finset V)
+def A₁StarI [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (A₁₂ B₂ : Finset V)
     {k : ℕ} (S : Fin k → Finset V) (i : Fin k) : Finset V :=
-  (A₁_star G A₁₂ B₂ S).filter fun x ↦
+  (A₁Star G A₁₂ B₂ S).filter fun x ↦
     (B₂.filter (fun y ↦ G.Adj x y) ⊆
       Finset.univ.biUnion (fun j : Fin k ↦ if j ≤ i then S j else ∅)) ∧
     (∃ j < i, ((S j).filter (fun y ↦ G.Adj x y)).Nonempty) ∧
     ((S i).filter (fun y ↦ G.Adj x y)).Nonempty
 
-/-- Definitional unfolding of `A₁_star_i`. -/
+/-- Definitional unfolding of `A₁StarI`. -/
 theorem A₁_star_i_def [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (A₁₂ B₂ : Finset V) {k : ℕ} (S : Fin k → Finset V) (i : Fin k) :
-    A₁_star_i G A₁₂ B₂ S i =
-      (A₁_star G A₁₂ B₂ S).filter (fun x ↦
+    A₁StarI G A₁₂ B₂ S i =
+      (A₁Star G A₁₂ B₂ S).filter (fun x ↦
         (B₂.filter (fun y ↦ G.Adj x y) ⊆
           Finset.univ.biUnion (fun j : Fin k ↦ if j ≤ i then S j else ∅)) ∧
         (∃ j < i, ((S j).filter (fun y ↦ G.Adj x y)).Nonempty) ∧
         ((S i).filter (fun y ↦ G.Adj x y)).Nonempty) := (rfl)
 
-/-- Membership characterization for `A₁_star_i`. -/
+/-- Membership characterization for `A₁StarI`. -/
 @[simp, grind =]
 theorem mem_A₁_star_i_iff [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {A₁₂ B₂ : Finset V} {k : ℕ} {S : Fin k → Finset V} {i : Fin k} {x : V} :
-    x ∈ A₁_star_i G A₁₂ B₂ S i ↔
-      x ∈ A₁_star G A₁₂ B₂ S ∧
+    x ∈ A₁StarI G A₁₂ B₂ S i ↔
+      x ∈ A₁Star G A₁₂ B₂ S ∧
         (B₂.filter (fun y ↦ G.Adj x y) ⊆
           Finset.univ.biUnion (fun j : Fin k ↦ if j ≤ i then S j else ∅)) ∧
         (∃ j < i, ((S j).filter (fun y ↦ G.Adj x y)).Nonempty) ∧
@@ -866,7 +866,7 @@ theorem disjoint_Z_biUnion_C [DecidableEq V] (G : SimpleGraph V) [DecidableRel G
 /-- Exact partition of `A₁₂` into `Z`, `C_i` (`i : Fin k`), and `A₁*`. -/
 theorem union_Z_biUnion_C_A₁_star [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (A₁₂ B₂ : Finset V) {k : ℕ} (S : Fin k → Finset V) :
-    Z G A₁₂ B₂ ∪ Finset.univ.biUnion (C G A₁₂ B₂ S) ∪ A₁_star G A₁₂ B₂ S = A₁₂ := by
+    Z G A₁₂ B₂ ∪ Finset.univ.biUnion (C G A₁₂ B₂ S) ∪ A₁Star G A₁₂ B₂ S = A₁₂ := by
   rw [A₁_star_def]
   refine Finset.union_sdiff_of_subset (Finset.union_subset ?_ ?_)
   · rw [Z_def]; exact Finset.filter_subset _ _
@@ -878,10 +878,10 @@ theorem card_A₁₂_eq [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (hS_disj : (Set.univ : Set (Fin k)).PairwiseDisjoint S) :
     A₁₂.card =
       (Z G A₁₂ B₂).card + (∑ i : Fin k, (C G A₁₂ B₂ S i).card) +
-        (A₁_star G A₁₂ B₂ S).card := by
+        (A₁Star G A₁₂ B₂ S).card := by
   have hd1 := disjoint_Z_biUnion_C G A₁₂ B₂ S
   have hd2 : Disjoint (Z G A₁₂ B₂ ∪ Finset.univ.biUnion (C G A₁₂ B₂ S))
-      (A₁_star G A₁₂ B₂ S) := Finset.disjoint_sdiff
+      (A₁Star G A₁₂ B₂ S) := Finset.disjoint_sdiff
   have hunion := union_Z_biUnion_C_A₁_star G A₁₂ B₂ S
   conv_lhs => rw [← hunion]
   rw [Finset.card_union_of_disjoint hd2, Finset.card_union_of_disjoint hd1,
@@ -891,7 +891,7 @@ theorem card_A₁₂_eq [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 /-- Every vertex in `A₁*` has at least two neighbors in `B₂`. -/
 theorem two_le_card_filter_of_mem_A₁_star [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (A₁₂ B₂ : Finset V) {k : ℕ} {S : Fin k → Finset V}
-    (hS_union : Finset.univ.biUnion S = B₂) {x : V} (hx : x ∈ A₁_star G A₁₂ B₂ S) :
+    (hS_union : Finset.univ.biUnion S = B₂) {x : V} (hx : x ∈ A₁Star G A₁₂ B₂ S) :
     2 ≤ (B₂.filter (fun y ↦ G.Adj x y)).card := by
   obtain ⟨hxA₁₂, hxZ, hxC⟩ := mem_A₁_star_iff.mp hx
   let Nx := B₂.filter (fun y ↦ G.Adj x y)
@@ -914,7 +914,7 @@ theorem two_le_card_filter_of_mem_A₁_star [DecidableEq V] (G : SimpleGraph V)
 theorem A₁₂_one_eq_A₁_star [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (A₁₂ B₂ : Finset V) {k : ℕ} {S : Fin k → Finset V}
     (hS_union : Finset.univ.biUnion S = B₂) :
-    A₁₂_one G A₁₂ B₂ = A₁_star G A₁₂ B₂ S := by
+    A₁₂One G A₁₂ B₂ = A₁Star G A₁₂ B₂ S := by
   ext x
   rw [mem_A₁₂_one_iff]
   constructor
@@ -938,12 +938,12 @@ theorem not_B2_filter_subset_Sk_of_mem_A₁_star [DecidableEq V] {G : SimpleGrap
     [DecidableRel G.Adj] {A₁₂ B₂ : Finset V} {k : ℕ} (hk : 2 ≤ k)
     (sp : CaseTwoSplit G A₁₂ B₂ k)
     (hdeg : ∀ y ∈ B₂, (A₁₂.filter (fun x ↦ G.Adj y x)).card ≤ k - 1)
-    {x : V} (hx : x ∈ A₁_star G A₁₂ B₂ sp.S) :
+    {x : V} (hx : x ∈ A₁Star G A₁₂ B₂ sp.S) :
     ¬ (B₂.filter (fun y ↦ G.Adj x y) ⊆ sp.S ⟨k - 1, by omega⟩) := by
   intro hsub
-  have hx_one : x ∈ A₁₂_one G A₁₂ B₂ :=
+  have hx_one : x ∈ A₁₂One G A₁₂ B₂ :=
     (A₁₂_one_eq_A₁_star G A₁₂ B₂ sp.biUnion_S_eq).symm ▸ hx
-  have hx_stage : x ∈ A₁₂_stage G A₁₂ B₂ sp.S (k - 1) := by
+  have hx_stage : x ∈ A₁₂Stage G A₁₂ B₂ sp.S (k - 1) := by
     refine mem_A₁₂_stage_iff.mpr ⟨hx_one, fun j hj ↦ ?_⟩
     have hj_ne : j ≠ ⟨k - 1, by omega⟩ := Fin.ne_of_val_ne (Nat.ne_of_lt hj)
     exact (sp.S_pairwiseDisjoint (Set.mem_univ j) (Set.mem_univ ⟨k - 1, by omega⟩)
@@ -957,9 +957,9 @@ theorem A₁_star_i_pairwiseDisjoint [DecidableEq V] (G : SimpleGraph V) [Decida
     (A₁₂ B₂ : Finset V) {k : ℕ} {S : Fin k → Finset V}
     (hS_sub : ∀ i : Fin k, S i ⊆ B₂)
     (hS_disj : (Set.univ : Set (Fin k)).PairwiseDisjoint S) :
-    (Set.univ : Set (Fin k)).PairwiseDisjoint (A₁_star_i G A₁₂ B₂ S) := by
+    (Set.univ : Set (Fin k)).PairwiseDisjoint (A₁StarI G A₁₂ B₂ S) := by
   have hlt_disj : ∀ {i₁ i₂ : Fin k}, i₁ < i₂ →
-      Disjoint (A₁_star_i G A₁₂ B₂ S i₁) (A₁_star_i G A₁₂ B₂ S i₂) := by
+      Disjoint (A₁StarI G A₁₂ B₂ S i₁) (A₁StarI G A₁₂ B₂ S i₂) := by
     intro i₁ i₂ hlt
     refine Finset.disjoint_left.mpr fun x hx₁ hx₂ ↦ ?_
     have hsub₁ := (mem_A₁_star_i_iff.mp hx₁).2.1
@@ -978,13 +978,13 @@ theorem A₁_star_i_pairwiseDisjoint [DecidableEq V] (G : SimpleGraph V) [Decida
   · exact hlt_disj hlt
   · exact (hlt_disj hgt).symm
 
-/-- Eq. (10) (`\label{eqn:sum-of-A_{1i}}` of `arXiv:2304.14172v3`):
+/-- Eq. (10) (`arxiv.tex:802-804` of `arXiv:2304.14172v3`):
 `∑ i : Fin k, |A_{1i}^*| ≤ |A₁*|`. -/
 theorem sum_card_A₁_star_i_le [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (A₁₂ B₂ : Finset V) {k : ℕ} {S : Fin k → Finset V}
     (hS_sub : ∀ i : Fin k, S i ⊆ B₂)
     (hS_disj : (Set.univ : Set (Fin k)).PairwiseDisjoint S) :
-    ∑ i : Fin k, (A₁_star_i G A₁₂ B₂ S i).card ≤ (A₁_star G A₁₂ B₂ S).card := by
+    ∑ i : Fin k, (A₁StarI G A₁₂ B₂ S i).card ≤ (A₁Star G A₁₂ B₂ S).card := by
   rw [← Finset.card_biUnion fun i _ j _ hij ↦
     A₁_star_i_pairwiseDisjoint G A₁₂ B₂ hS_sub hS_disj (Set.mem_univ i) (Set.mem_univ j) hij]
   refine Finset.card_le_card (Finset.biUnion_subset.mpr fun i _ ↦ ?_)
@@ -996,10 +996,10 @@ or `x ∈ A_{1i}^*`. -/
 theorem mem_A₁_star_i_or_adj_T_succ [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {A₁₂ B₂ : Finset V} {k : ℕ} (hk : 2 ≤ k) (sp : CaseTwoSplit G A₁₂ B₂ k)
     (hdeg : ∀ y ∈ B₂, (A₁₂.filter (fun x ↦ G.Adj y x)).card ≤ k - 1)
-    {x : V} (hx : x ∈ A₁_star G A₁₂ B₂ sp.S) (i : Fin k)
+    {x : V} (hx : x ∈ A₁Star G A₁₂ B₂ sp.S) (i : Fin k)
     (hne_Si : ((sp.S i).filter (fun y ↦ G.Adj x y)).Nonempty) :
     ((sp.T (i.1 + 1)).filter (fun y ↦ G.Adj x y)).Nonempty ∨
-      x ∈ A₁_star_i G A₁₂ B₂ sp.S i := by
+      x ∈ A₁StarI G A₁₂ B₂ sp.S i := by
   by_cases hT : ((sp.T (i.1 + 1)).filter (fun y ↦ G.Adj x y)).Nonempty
   · exact Or.inl hT
   · right
@@ -1049,7 +1049,7 @@ theorem mem_A₁_star_i_or_adj_T_succ [DecidableEq V] {G : SimpleGraph V} [Decid
 `∑ j : Fin (k - 1), |T_{j+1}| ≤ |A₁*|`. -/
 theorem sum_card_T_succ_le [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {A₁₂ B₂ : Finset V} {k : ℕ} (hk : 2 ≤ k) (sp : CaseTwoSplit G A₁₂ B₂ k) :
-    ∑ j : Fin (k - 1), (sp.T (j.1 + 1)).card ≤ (A₁_star G A₁₂ B₂ sp.S).card := by
+    ∑ j : Fin (k - 1), (sp.T (j.1 + 1)).card ≤ (A₁Star G A₁₂ B₂ sp.S).card := by
   classical
   let P : Finset (Σ _ : Fin (k - 1), V) :=
     (Finset.univ : Finset (Fin (k - 1))).sigma fun j ↦ sp.T (j.1 + 1)

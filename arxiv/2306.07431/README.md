@@ -1,18 +1,20 @@
-# Deformed Newton's $(s,t)$-Binomial Series and Generating Functions of Generalized Central Binomial Coefficients and Generalized Catalan Numbers (`arXiv:2306.07431v1`)
+# Deformed Newton's $(s,t)$-Binomial Series and Generating Functions of Generalized Central Binomial Coefficients and Generalized Catalan Numbers (`arXiv:2306.07431v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Deformed Newton's $(s,t)$-Binomial Series and Generating Functions of Generalized Central Binomial Coefficients and Generalized Catalan Numbers*
 - **Author(s)**: Ronald Orozco López
 - **Copyright**: Copyright © 2023 Ronald Orozco López (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.07431 (`arXiv:2306.07431v1`); arXiv math.GM (2023)
+- **Source**: https://arxiv.org/abs/2306.07431 (`arXiv:2306.07431v3`); arXiv math.GM (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Scope
 
-The definitions, specializations, intermediate propositions, theorems, and repaired statements from `arXiv:2306.07431v1` (`main.tex`) are formalized inside `namespace Papers.arxiv_2306_07431` and verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms. Algebraic and analytic components reuse canonical upstream carriers across `Mathlib`, `TauCeti`, and `PaperLib`, including `LinearRecurrence.lucasU`/`lucasV`, `Nat.lucas`, `Nat.pell`, `Nat.pellLucas`, `Nat.jacobsthal`, `Nat.jacobsthalLucas`, `Polynomial.Chebyshev.U`/`T`, `Polynomial.fibonacciPoly`/`lucasPoly`, `TauCeti.qPochhammer`, `TauCeti.qPochhammerInf`, `QAnalogue.qBinom`, and `QCalculus.qNumber`/`qPochhammer_two_mul`/`tsum_qBinomial`.
+The definitions, specializations, intermediate propositions, theorems, and repaired statements from `arXiv:2306.07431v3` (`main.tex`) are formalized inside `namespace Papers.arxiv_2306_07431` and verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms. Algebraic and analytic components reuse canonical upstream carriers across `Mathlib`, `TauCeti`, and `PaperLib`, including `LinearRecurrence.lucasU`/`lucasV`, `Nat.lucas`, `Nat.pell`, `Nat.pellLucas`, `Nat.jacobsthal`, `Nat.jacobsthalLucas`, `Polynomial.Chebyshev.U`/`T`, `Polynomial.fibonacciPoly`/`lucasPoly`, `TauCeti.qPochhammer`, `TauCeti.qPochhammerInf`, `QAnalogue.qBinom`, and `QCalculus.qNumber`/`qPochhammer_two_mul`/`tsum_qBinomial`.
 
 The finite-exponent (`n : ℕ`) infinite-product quotient formulas (lines 397 and 572) are proved under explicit `Multipliable` and nonzero-denominator hypotheses, while the three complex-exponent infinite-product formulas (lines 402, 572, and 726) are formalized in the convergent `(s, t) = (1 + q, -q)`, `‖q‖ < 1` domain (where $\varphi_{s,t} = 1$ and $\lVert \varphi'_{s,t} \rVert < 1$), since their RHS infinite products diverge whenever $\lvert \varphi_{s,t} \rvert > 1$ (or $\lvert \varphi_{s,t} \rvert = 1$ with $\varphi_{s,t} \ne 1$) and collapse to $0/0$ when $\lvert \varphi_{s,t} \rvert < 1$ and $\lvert \varphi'_{s,t} \rvert < 1$. Source statement discrepancies and domain restrictions—including the `(q, 1, q, 1)` vs. `(1 + q, -q, 1, q)` $q$-binomial parameter correction, branch-cut conditions, exponent/operator typos, and infinite-product divergence for $\lvert \varphi_{s,t} \rvert > 1$—are documented with compiling counterexamples and proved repairs in [Formalization Notes](#formalization-notes), [`Counterexamples.lean`](Papers/arxiv_2306_07431/Counterexamples.lean), and [`CatalanCounterexamples.lean`](Papers/arxiv_2306_07431/CatalanCounterexamples.lean).
 
@@ -33,7 +35,7 @@ The finite-exponent (`n : ℕ`) infinite-product quotient formulas (lines 397 an
 
 ## Formalization Notes
 
-All references below are to the compiled text of Ronald Orozco López, *Deformed Newton's $(s,t)$-Binomial Series and Generating Functions of Generalized Central Binomial Coefficients and Generalized Catalan Numbers*, `arXiv:2306.07431v1` (`main.tex`). Each mathematical discrepancy is witnessed under the paper's standing assumptions ($s \ne 0$, $t \ne 0$, $u \ne 0$, $v \ne 0$, and $\lvert v \rvert \le \lvert t \rvert$ or $0 < q < 1$ where applicable) by a theorem in [`Counterexamples.lean`](Papers/arxiv_2306_07431/Counterexamples.lean) or [`CatalanCounterexamples.lean`](Papers/arxiv_2306_07431/CatalanCounterexamples.lean), and the repaired claim is proved in the main development.
+All references below are to the compiled text of Ronald Orozco López, *Deformed Newton's $(s,t)$-Binomial Series and Generating Functions of Generalized Central Binomial Coefficients and Generalized Catalan Numbers*, `arXiv:2306.07431v3` (`main.tex`). Each mathematical discrepancy is witnessed under the paper's standing assumptions ($s \ne 0$, $t \ne 0$, $u \ne 0$, $v \ne 0$, and $\lvert v \rvert \le \lvert t \rvert$ or $0 < q < 1$ where applicable) by a theorem in [`Counterexamples.lean`](Papers/arxiv_2306_07431/Counterexamples.lean) or [`CatalanCounterexamples.lean`](Papers/arxiv_2306_07431/CatalanCounterexamples.lean), and the repaired claim is proved in the main development.
 
 1. **Section 1 (lines 89–93): parameter substitution for the finite $q$-binomial theorem.**
    - *Printed statement*: setting $s = u = q$, $t = v = 1$, $x = 1$, $y = t$ in Eq. (`eqn_st_bin_theo`) yields $\prod_{k=0}^{n-1} (1 + q^k t) = \sum_{k=0}^n q^{k(k-1)/2} \binom{n}{k}_q t^k$.

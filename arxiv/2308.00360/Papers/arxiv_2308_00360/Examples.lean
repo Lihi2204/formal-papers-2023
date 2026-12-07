@@ -11,7 +11,7 @@ the direct CPD model, the QSAP matrix formulation, the continuous relaxation RQS
 flattening to `Fin 5`, and strict failure of self-energy-greedy selection due to pairwise
 interactions, following Sections 2–4 of Yukai Zheng, Weikun Chen, and Qingna Li,
 *An Efficient Algorithm for Computational Protein Design Problem*
-(`arXiv:2308.00360v1`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
+(`arXiv:2308.00360v2`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ interactions, following Sections 2–4 of Yukai Zheng, Weikun Chen, and Qingna L
 
 ## Source correspondence
 
-Source file: `interactnlmsample.tex` (`arXiv:2308.00360v1`):
+Source file: `interactnlmsample.tex` (`arXiv:2308.00360v2`):
 
 - Section 2, Eqs. (1)–(4):
   unequal-block interacting instance `(sampleSelfEnergy, samplePairEnergy)` with `l = ![2, 3]`

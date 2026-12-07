@@ -31,15 +31,14 @@ import Papers.arxiv_2302_10538.HomIndist
 # $\mathsf{mwl}$ Coloring, $\mathsf{M}^t$-Logic, and $\mathcal{L}_t^+$-Homomorphism
 Indistinguishability
 
-Formalizes Theorem `thm:l+logic` and Theorem `thm:l+logic-global` from Section 8 (`sec:polytime`)
-and Appendix E (`app:polytime`) of `lasserre-arxiv.tex`
-(`arXiv:2302.10538`) under standard Lean axioms:
-* `mwlColorInf_eq_tfae` (`thm:l+logic`): local three-way equivalence between stabilized
-  $\mathsf{mwl}$ colors, $\mathcal{L}_t^+$-homomorphism tensor equality, and $\mathsf{M}^t$-formula
-  equivalence.
-* `mwlEquiv_homIndist_mtEquiv_tfae` (`thm:l+logic-global`): global three-way equivalence between
-  $t$-dimensional $\mathsf{mwl}$, homomorphism indistinguishability over $\mathcal{L}_t^+$, and
-  $\mathsf{M}^t$-sentence equivalence.
+Formalizes Theorem 5.3 (`thm:l+logic-global`) and Theorem 5.4 (`thm:l+logic`) from Section 5
+(`sec:polytime`) of `final-theoretics.tex` (`arXiv:2302.10538v3`) under standard Lean axioms:
+* `mwlColorInf_eq_tfae` (Theorem 5.4 / `thm:l+logic`): local three-way equivalence between
+  stabilized $\mathsf{mwl}$ colors, $\mathcal{L}_t^+$-homomorphism tensor equality, and
+  $\mathsf{M}^t$-formula equivalence.
+* `mwlEquiv_homIndist_mtEquiv_tfae` (Theorem 5.3 / `thm:l+logic-global`): global three-way
+  equivalence between $t$-dimensional $\mathsf{mwl}$, homomorphism indistinguishability over
+  $\mathcal{L}_t^+$, and $\mathsf{M}^t$-sentence equivalence.
 * `lasserrePlusEquiv_mwl_mt_tfae`: equivalence of level-$t$ Lasserre feasibility with
   non-negativity constraints, $\mathsf{mwl}$, $\mathcal{L}_t^+$-homomorphism indistinguishability,
   and $\mathsf{M}^t$-equivalence.
@@ -49,7 +48,7 @@ and Appendix E (`app:polytime`) of `lasserre-arxiv.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 

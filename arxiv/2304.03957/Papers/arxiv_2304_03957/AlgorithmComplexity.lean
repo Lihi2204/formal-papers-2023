@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gilda Rech Bansimba, Regis Freguin
    Babindamana, Basile Guy R. Bossoto, "A Continued Fraction-Hyperbola based Attack on RSA
-   cryptosystem", arXiv:2304.03957 (v1), https://arxiv.org/abs/2304.03957v1. Original paper
+   cryptosystem", arXiv:2304.03957 (v2), https://arxiv.org/abs/2304.03957v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,7 +57,7 @@ unbounded as $b = 10^y \to \infty$.
 ## Source correspondence
 
 * `Attack_Hyperbola_RSA.tex`, Section 2.3, Proposition 2.6 (`\label{complexity}`, lines 530–540)
-  of `arXiv:2304.03957v1`: `min_pointRatioSum_rsaPoint3`, `attackIterSteps`, `attackStep1Steps`,
+  of `arXiv:2304.03957v2`: `min_pointRatioSum_rsaPoint3`, `attackIterSteps`, `attackStep1Steps`,
   `attackStep2Steps`, `attackTotalSteps`, `attackStep2Steps_le_log`,
   `attackTotalSteps_le_unconditional`, `attackTotalSteps_le_of_poly_bound`,
   `attackTotalSteps_isBigO_poly_bound`, `unbounded_convergents_of_fixed_modulus_14893`,
@@ -65,7 +65,7 @@ unbounded as $b = 10^y \to \infty$.
 
 ## Formalization Notes
 
-* In Proposition 2.6 (`\label{complexity}`, lines 532 and 536 of `arXiv:2304.03957v1`), line 536
+* In Proposition 2.6 (`\label{complexity}`, lines 532 and 536 of `arXiv:2304.03957v2`), line 536
   writes $\mathcal{O}(\alpha_{i3} + \alpha_{j3})$ without $\log$ for the Euclidean greatest
   common divisor step (while using $\log(\alpha_{i3} + \alpha_{j3})$ in the product on the same
   line) and states that $\alpha_{i4}/\alpha_{j4} + \delta$ has $\mathcal{O}(\log \alpha_{j4})$

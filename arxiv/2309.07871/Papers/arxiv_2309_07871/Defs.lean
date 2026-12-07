@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feras Al Taha, Kiran Rokade, and Francesca
    Parise, "Gradient Dynamics in Linear Quadratic Network Games with Time-Varying Connectivity
-   and Population Fluctuation", arXiv:2309.07871 (v1), https://arxiv.org/abs/2309.07871. Original
+   and Population Fluctuation", arXiv:2309.07871 (v2), https://arxiv.org/abs/2309.07871. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Linear Quadratic Network Games: Stage Game, Jacobian, Spectral Bounds, and Market Example
 
 This module formalizes the one-shot linear quadratic (LQ) network game $\mathcal{G}(Q, \theta,
-\alpha, \tilde{A})$ of Al Taha, Rokade, and Parise (`arXiv:2309.07871v1`, Section 2.1 and
+\alpha, \tilde{A})$ of Al Taha, Rokade, and Parise (`arXiv:2309.07871v2`, Section 2.1 and
 Example 1), together with its block-diagonal matrix and extreme-eigenvalue API, equilibrium
 uniqueness assumptions, and a concrete intended-domain parameter instantiation from Section 5:
 
@@ -77,7 +77,7 @@ uniqueness assumptions, and a concrete intended-domain parameter instantiation f
 
 ## Source correspondence
 
-Anchored to `ms.tex` (`arXiv:2309.07871v1`):
+Anchored to `ms.tex` (`arXiv:2309.07871v2`):
 
 * `\label{sec:lq_game}`, `\label{eq:lq_cost}`: `lqCost`, `lqCost_def`, `lqCost_eq_of_diag_zero`,
   `gameJacobian`, `gameJacobian_def`, `gameJacobian_eq_kronecker`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yueqi Sheng, Qiang Wu, "Central limit
-   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v1),
+   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v2),
    https://arxiv.org/abs/2312.15774, DOI: https://doi.org/10.1063/5.0213436. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 # Cavity Induction and Peeling Off `T_k` and `S_k` Factors
 
 This module formalizes Section 4.2 (`\label{thm:peel off T_kS_k}`, `\label{def: g_1}`,
-`\label{lem: relation T1S1}`, lines 1538–1755) of Sheng–Wu (`arXiv:2312.15774v1`), proving
+`\label{lem: relation T1S1}`, lines 1538–1755) of Sheng–Wu (`arXiv:2312.15774v2`), proving
 `lem_relation_T1S1`, `peel_one_tk_sk_replica`, `thm_peel_off_TkSk`, and `thm_peel_off_TkSk_list`.
 
 ## Source correspondence & errata

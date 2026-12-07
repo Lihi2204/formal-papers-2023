@@ -35,7 +35,7 @@ Section 9 and Appendix E):
 - **Gate combination operators**: `PTrip.combAnd` (`△_d`), `PTrip.combOr` (`▽_d`), and set lifts
   `PTrip.combAndSet`, `PTrip.combOrSet`, with `DTrip.toPTrip` homomorphism identities,
   commutativity, monotonicity, finiteness preservation, cardinality bounds, and the commutation
-  laws (`\label{lem:aux2}`, Eqs. (18)–(22), and `paretoMin_toAttrPair_image_paretoMin`).
+  laws (Lemma 3, Eqs. (18)–(22), and `paretoMin_toAttrPair_image_paretoMin`).
 - **Sharpness of finiteness**: explicit infinite subsets of `PTrip` showing that Eqs. (21)–(22)
   and `paretoMin_toAttrPair_image_paretoMin` require finiteness of the underlying sets.
 
@@ -54,11 +54,11 @@ Section 9 and Appendix E):
 ## Source correspondence
 
 - `camready_heavy.tex` (`arXiv:2304.05812v1`, Section 9, Appendix E):
-  - `\label{eq:ptrip}`, `\label{page:umin2}` (L790): `probStar`, `probMul`, `PTrip`,
+  - Section 9 (`PTrip` and `m_U` definitions, L790): `probStar`, `probMul`, `PTrip`,
     `PTrip.instPartialOrder`, `PTrip.toAttrPair`, `PTrip.filterBudget`, `PTrip.minU`
   - Appendix E (L1365–1370, L1459): `PTrip.combAnd`, `PTrip.combOr`, `PTrip.combAndSet`,
     `PTrip.combOrSet`, `DTrip.toPTrip`, `DTrip.toPTrip_combAnd`, `DTrip.toPTrip_combOr`
-  - `\label{lem:aux2}`, Eqs. (18)–(22) (`\label{eq:auxeq1}`–`\label{eq:auxeq5}`, L1410–1435):
+  - Lemma 3, Eqs. (18)–(22) (L1410–1435):
     `PTrip.filterBudget_paretoMin`, `PTrip.filterBudget_combAndSet_{right,left}`,
     `PTrip.filterBudget_combOrSet_{right,left}`, `PTrip.paretoMin_combAndSet_{right,left}`,
     `PTrip.paretoMin_combOrSet_{right,left}`, `PTrip.minU_combAndSet_minU`,
@@ -68,7 +68,7 @@ Section 9 and Appendix E):
 ## Formalization Notes
 
 In `camready_heavy.tex` (`arXiv:2304.05812v1`, Appendix E, L1410–1435 and L1475–1477), Eqs.
-(21)–(22) (`\label{eq:auxeq4}`–`\label{eq:auxeq5}`) and the projection identity
+(21)–(22) and the projection identity
 `umin (π (umin X)) = umin (π X)` are stated for arbitrary subsets `X, Y ⊆ ℝ≥0 × ℝ≥0 × [0, 1]`,
 while their proofs select `y' ∈ umin Y` below an arbitrary `y ∈ Y` (resp. `x' ∈ umin X` below
 `x ∈ X`). This holds for all finite subsets (including all attack-tree attribute sets in the
@@ -78,7 +78,7 @@ element (`PTrip.paretoMin_combAndSet_infinite_counterexample`,
 `PTrip.paretoMin_toAttrPair_image_paretoMin_infinite_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_05812
 
@@ -103,11 +103,11 @@ def probStar (p q : Set.Icc (0 : ℝ) 1) : Set.Icc (0 : ℝ) 1 :=
 
 /-- Definitional unfolding of `probStar`. -/
 lemma probStar_def (p q : Set.Icc (0 : ℝ) 1) :
-    (probStar p q : ℝ) = (p : ℝ) + (q : ℝ) - (p : ℝ) * (q : ℝ) := rfl
+    (probStar p q : ℝ) = (p : ℝ) + (q : ℝ) - (p : ℝ) * (q : ℝ) := by rfl
 
 @[simp]
 theorem coe_probStar (p q : Set.Icc (0 : ℝ) 1) :
-    ((probStar p q : Set.Icc (0 : ℝ) 1) : ℝ) = (p : ℝ) + (q : ℝ) - (p : ℝ) * (q : ℝ) := rfl
+    ((probStar p q : Set.Icc (0 : ℝ) 1) : ℝ) = (p : ℝ) + (q : ℝ) - (p : ℝ) * (q : ℝ) := by rfl
 
 /-- Commutativity of `probStar`. -/
 theorem probStar_comm (p q : Set.Icc (0 : ℝ) 1) : probStar p q = probStar q p := by
@@ -151,11 +151,11 @@ probability of two independent events with probabilities `p` and `q`. -/
 def probMul (p q : Set.Icc (0 : ℝ) 1) : Set.Icc (0 : ℝ) 1 := p * q
 
 /-- Definitional unfolding of `probMul`. -/
-lemma probMul_def (p q : Set.Icc (0 : ℝ) 1) : probMul p q = p * q := rfl
+lemma probMul_def (p q : Set.Icc (0 : ℝ) 1) : probMul p q = p * q := by rfl
 
 @[simp]
 theorem coe_probMul (p q : Set.Icc (0 : ℝ) 1) :
-    ((probMul p q : Set.Icc (0 : ℝ) 1) : ℝ) = (p : ℝ) * (q : ℝ) := rfl
+    ((probMul p q : Set.Icc (0 : ℝ) 1) : ℝ) = (p : ℝ) * (q : ℝ) := by rfl
 
 /-- Commutativity of `probMul`. -/
 theorem probMul_comm (p q : Set.Icc (0 : ℝ) 1) : probMul p q = probMul q p :=
@@ -191,11 +191,11 @@ theorem probMul_mono {p₁ p₂ q₁ q₂ : Set.Icc (0 : ℝ) 1} (hp : p₁ ≤ 
 def probNNReal (p : Set.Icc (0 : ℝ) 1) : NNReal := ⟨(p : ℝ), p.2.1⟩
 
 /-- Definitional unfolding of `probNNReal`. -/
-lemma probNNReal_def (p : Set.Icc (0 : ℝ) 1) : (probNNReal p : ℝ) = (p : ℝ) := rfl
+lemma probNNReal_def (p : Set.Icc (0 : ℝ) 1) : (probNNReal p : ℝ) = (p : ℝ) := by rfl
 
-@[simp] theorem coe_probNNReal (p : Set.Icc (0 : ℝ) 1) : (probNNReal p : ℝ) = (p : ℝ) := rfl
-@[simp] theorem probNNReal_zero : probNNReal 0 = 0 := rfl
-@[simp] theorem probNNReal_one : probNNReal 1 = 1 := rfl
+@[simp] theorem coe_probNNReal (p : Set.Icc (0 : ℝ) 1) : (probNNReal p : ℝ) = (p : ℝ) := by rfl
+@[simp] theorem probNNReal_zero : probNNReal 0 = 0 := by rfl
+@[simp] theorem probNNReal_one : probNNReal 1 = 1 := by rfl
 
 end UnitIntervalOps
 
@@ -224,7 +224,7 @@ instance instPartialOrder : PartialOrder PTrip where
 /-- Characterization of `≤` on `PTrip`. -/
 @[simp, grind =]
 theorem le_iff (p q : PTrip) :
-    p ≤ q ↔ p.cost ≤ q.cost ∧ q.damage ≤ p.damage ∧ q.prob ≤ p.prob := Iff.rfl
+    p ≤ q ↔ p.cost ≤ q.cost ∧ q.damage ≤ p.damage ∧ q.prob ≤ p.prob := by rfl
 
 /-- Characterization of `<` on `PTrip`. -/
 theorem lt_iff (p q : PTrip) :
@@ -247,12 +247,12 @@ theorem lt_iff (p q : PTrip) :
 def toAttrPair (t : PTrip) : AttrPair := ⟨t.cost, t.damage⟩
 
 /-- Definitional unfolding of `PTrip.toAttrPair`. -/
-lemma toAttrPair_def (t : PTrip) : t.toAttrPair = ⟨t.cost, t.damage⟩ := rfl
+lemma toAttrPair_def (t : PTrip) : t.toAttrPair = ⟨t.cost, t.damage⟩ := by rfl
 
-@[simp] theorem toAttrPair_cost (t : PTrip) : t.toAttrPair.cost = t.cost := rfl
-@[simp] theorem toAttrPair_damage (t : PTrip) : t.toAttrPair.damage = t.damage := rfl
+@[simp] theorem toAttrPair_cost (t : PTrip) : t.toAttrPair.cost = t.cost := by rfl
+@[simp] theorem toAttrPair_damage (t : PTrip) : t.toAttrPair.damage = t.damage := by rfl
 @[simp] theorem toAttrPair_mk (c d : NNReal) (p : Set.Icc (0 : ℝ) 1) :
-    (⟨c, d, p⟩ : PTrip).toAttrPair = ⟨c, d⟩ := rfl
+    (⟨c, d, p⟩ : PTrip).toAttrPair = ⟨c, d⟩ := by rfl
 
 /-- The projection `PTrip.toAttrPair : PTrip → AttrPair` is monotone. -/
 theorem toAttrPair_mono : Monotone toAttrPair := fun _ _ h ↦ ⟨h.1, h.2.1⟩
@@ -263,11 +263,11 @@ def filterBudget (U : WithTop NNReal) (X : Set PTrip) : Set PTrip :=
 
 /-- Definitional unfolding of `PTrip.filterBudget`. -/
 lemma filterBudget_def (U : WithTop NNReal) (X : Set PTrip) :
-    filterBudget U X = {t ∈ X | (t.cost : WithTop NNReal) ≤ U} := rfl
+    filterBudget U X = {t ∈ X | (t.cost : WithTop NNReal) ≤ U} := by rfl
 
 @[simp, grind =]
 theorem mem_filterBudget_iff {U : WithTop NNReal} {X : Set PTrip} {t : PTrip} :
-    t ∈ filterBudget U X ↔ t ∈ X ∧ (t.cost : WithTop NNReal) ≤ U := Iff.rfl
+    t ∈ filterBudget U X ↔ t ∈ X ∧ (t.cost : WithTop NNReal) ≤ U := by rfl
 
 /-- `filterBudget U X` is a subset of `X`. -/
 theorem filterBudget_subset (U : WithTop NNReal) (X : Set PTrip) :
@@ -287,7 +287,7 @@ def minU (U : WithTop NNReal) (X : Set PTrip) : Set PTrip :=
 
 /-- Definitional unfolding of `PTrip.minU`. -/
 lemma minU_def (U : WithTop NNReal) (X : Set PTrip) :
-    minU U X = paretoMin (filterBudget U X) := rfl
+    minU U X = paretoMin (filterBudget U X) := by rfl
 
 @[simp, grind =]
 theorem mem_minU_iff {U : WithTop NNReal} {X : Set PTrip} {t : PTrip} :
@@ -333,30 +333,30 @@ lemma combAnd_def (d : NNReal) (t₁ t₂ : PTrip) :
     combAnd d t₁ t₂ =
       ⟨t₁.cost + t₂.cost,
        t₁.damage + t₂.damage + probNNReal (probMul t₁.prob t₂.prob) * d,
-       probMul t₁.prob t₂.prob⟩ := rfl
+       probMul t₁.prob t₂.prob⟩ := by rfl
 
 /-- Definitional unfolding of `PTrip.combOr`. -/
 lemma combOr_def (d : NNReal) (t₁ t₂ : PTrip) :
     combOr d t₁ t₂ =
       ⟨t₁.cost + t₂.cost,
        t₁.damage + t₂.damage + probNNReal (probStar t₁.prob t₂.prob) * d,
-       probStar t₁.prob t₂.prob⟩ := rfl
+       probStar t₁.prob t₂.prob⟩ := by rfl
 
 @[simp] theorem combAnd_cost (d : NNReal) (t₁ t₂ : PTrip) :
-    (combAnd d t₁ t₂).cost = t₁.cost + t₂.cost := rfl
+    (combAnd d t₁ t₂).cost = t₁.cost + t₂.cost := by rfl
 @[simp] theorem combAnd_damage (d : NNReal) (t₁ t₂ : PTrip) :
     (combAnd d t₁ t₂).damage =
-      t₁.damage + t₂.damage + probNNReal (probMul t₁.prob t₂.prob) * d := rfl
+      t₁.damage + t₂.damage + probNNReal (probMul t₁.prob t₂.prob) * d := by rfl
 @[simp] theorem combAnd_prob (d : NNReal) (t₁ t₂ : PTrip) :
-    (combAnd d t₁ t₂).prob = probMul t₁.prob t₂.prob := rfl
+    (combAnd d t₁ t₂).prob = probMul t₁.prob t₂.prob := by rfl
 
 @[simp] theorem combOr_cost (d : NNReal) (t₁ t₂ : PTrip) :
-    (combOr d t₁ t₂).cost = t₁.cost + t₂.cost := rfl
+    (combOr d t₁ t₂).cost = t₁.cost + t₂.cost := by rfl
 @[simp] theorem combOr_damage (d : NNReal) (t₁ t₂ : PTrip) :
     (combOr d t₁ t₂).damage =
-      t₁.damage + t₂.damage + probNNReal (probStar t₁.prob t₂.prob) * d := rfl
+      t₁.damage + t₂.damage + probNNReal (probStar t₁.prob t₂.prob) * d := by rfl
 @[simp] theorem combOr_prob (d : NNReal) (t₁ t₂ : PTrip) :
-    (combOr d t₁ t₂).prob = probStar t₁.prob t₂.prob := rfl
+    (combOr d t₁ t₂).prob = probStar t₁.prob t₂.prob := by rfl
 
 /-- Symmetry of `PTrip.combAnd`. -/
 theorem combAnd_comm (d : NNReal) (t₁ t₂ : PTrip) : combAnd d t₁ t₂ = combAnd d t₂ t₁ := by
@@ -390,19 +390,19 @@ def combOrSet (d : NNReal) (X Y : Set PTrip) : Set PTrip := Set.image2 (combOr d
 
 /-- Definitional unfolding of `PTrip.combAndSet`. -/
 lemma combAndSet_def (d : NNReal) (X Y : Set PTrip) :
-    combAndSet d X Y = Set.image2 (combAnd d) X Y := rfl
+    combAndSet d X Y = Set.image2 (combAnd d) X Y := by rfl
 
 /-- Definitional unfolding of `PTrip.combOrSet`. -/
 lemma combOrSet_def (d : NNReal) (X Y : Set PTrip) :
-    combOrSet d X Y = Set.image2 (combOr d) X Y := rfl
+    combOrSet d X Y = Set.image2 (combOr d) X Y := by rfl
 
 @[simp, grind =]
 theorem mem_combAndSet_iff {d : NNReal} {X Y : Set PTrip} {t : PTrip} :
-    t ∈ combAndSet d X Y ↔ ∃ t₁ ∈ X, ∃ t₂ ∈ Y, combAnd d t₁ t₂ = t := Iff.rfl
+    t ∈ combAndSet d X Y ↔ ∃ t₁ ∈ X, ∃ t₂ ∈ Y, combAnd d t₁ t₂ = t := by rfl
 
 @[simp, grind =]
 theorem mem_combOrSet_iff {d : NNReal} {X Y : Set PTrip} {t : PTrip} :
-    t ∈ combOrSet d X Y ↔ ∃ t₁ ∈ X, ∃ t₂ ∈ Y, combOr d t₁ t₂ = t := Iff.rfl
+    t ∈ combOrSet d X Y ↔ ∃ t₁ ∈ X, ∃ t₂ ∈ Y, combOr d t₁ t₂ = t := by rfl
 
 /-- Symmetry of `PTrip.combAndSet`. -/
 theorem combAndSet_comm (d : NNReal) (X Y : Set PTrip) :
@@ -740,15 +740,16 @@ def toPTrip (t : DTrip) : PTrip where
   prob := if t.reached then 1 else 0
 
 /-- Definitional unfolding of `DTrip.toPTrip`. -/
-lemma toPTrip_def (t : DTrip) : t.toPTrip = ⟨t.cost, t.damage, if t.reached then 1 else 0⟩ := rfl
+lemma toPTrip_def (t : DTrip) : t.toPTrip = ⟨t.cost, t.damage, if t.reached then 1 else 0⟩ := by rfl
 
-@[simp] theorem toPTrip_cost (t : DTrip) : t.toPTrip.cost = t.cost := rfl
-@[simp] theorem toPTrip_damage (t : DTrip) : t.toPTrip.damage = t.damage := rfl
-@[simp] theorem toPTrip_prob (t : DTrip) : t.toPTrip.prob = if t.reached then 1 else 0 := rfl
+@[simp] theorem toPTrip_cost (t : DTrip) : t.toPTrip.cost = t.cost := by rfl
+@[simp] theorem toPTrip_damage (t : DTrip) : t.toPTrip.damage = t.damage := by rfl
+@[simp] theorem toPTrip_prob (t : DTrip) : t.toPTrip.prob = if t.reached then 1 else 0 := by rfl
 
 /-- Projecting `t.toPTrip` to `AttrPair` recovers `t.toAttrPair`. -/
 @[simp]
-theorem toPTrip_toAttrPair (t : DTrip) : t.toPTrip.toAttrPair = t.toAttrPair := rfl
+theorem toPTrip_toAttrPair (t : DTrip) : t.toPTrip.toAttrPair = t.toAttrPair := by
+  rw [PTrip.toAttrPair_def, toPTrip_cost, toPTrip_damage, DTrip.toAttrPair_def]
 
 /-- `DTrip.toPTrip` is injective. -/
 theorem toPTrip_injective : Function.Injective toPTrip := by

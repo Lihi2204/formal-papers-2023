@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qian Zhang, Mingjie Shao, Qiang Li, Ju Liu,
    "An efficient algorithm for multiuser sum-rate maximization of large-scale active RIS-aided
-   MIMO system", arXiv:2312.07941 (v1), https://arxiv.org/abs/2312.07941. Public domain
+   MIMO system", arXiv:2312.07941 (v2), https://arxiv.org/abs/2312.07941. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ lines 201–218), its proximal distance reformulation (Equation (7), lines 220�
 majorization surrogate (Equation (8), lines 233–243), and the closed-form update
 `ϕ^{ℓ+1} = (Q + μ I_N)⁻¹ (z + μ Π_{C_BR ∩ C_RIS}(ϕ^ℓ))` (line 246) from Section 3.2 of
 Qian Zhang, Mingjie Shao, Qiang Li, and Ju Liu, *"An efficient algorithm for multiuser sum-rate
-maximization of large-scale active RIS-aided MIMO system"* (`arXiv:2312.07941v1`).
+maximization of large-scale active RIS-aided MIMO system"* (`arXiv:2312.07941v2`).
 
 ## Main declarations
 
@@ -234,7 +234,7 @@ theorem risZVec_def {M N K : ℕ} (hbar : Fin K → Fin M → ℂ)
         (((ρ k : ℂ) * star (u k)) • w k -
           (((ρ k * ‖u k‖ ^ 2 : ℝ) : ℂ) • (precoderCovMatrix w *ᵥ hbar k))) := rfl
 
-/-- The literal printed expression for `z` in line 216 of `arXiv:2312.07941v1`, where the second
+/-- The literal printed expression for `z` in line 216 of `arXiv:2312.07941v2`, where the second
 term inside the parentheses writes the combined channel `h_k(ϕ)` instead of the direct channel
 `\bar{h}_k`. -/
 noncomputable def risZVecPrinted {M N K : ℕ} (hbar : Fin K → Fin M → ℂ)

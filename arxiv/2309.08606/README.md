@@ -1,5 +1,7 @@
 # Best Proximity Point of Generalized $\theta$-$\phi$-Proximal Non-Self Contractions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mohamed Rossafi and Abdelkarim Kari, *Best proximity point of generalized $\theta-\phi-$proximal non-self contractions* (`arXiv:2309.08606v1`, submitted 2023-08-10).
 
 ## Formalization Notes

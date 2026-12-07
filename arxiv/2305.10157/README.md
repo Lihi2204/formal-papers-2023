@@ -1,5 +1,7 @@
 # Efficient Error Certification for Physics-Informed Neural Networks (`arXiv:2305.10157v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of *Efficient Error Certification for Physics-Informed Neural Networks* by Francisco Eiras, Adel Bibi, Rudy Bunel, Krishnamurthy Dj Dvijotham, Philip H.S. Torr, and M. Pawan Kumar (`arXiv:2305.10157v2`), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Source & Attribution

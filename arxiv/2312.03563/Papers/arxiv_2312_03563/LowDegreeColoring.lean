@@ -50,7 +50,7 @@ Corresponds to `main.tex`:
 
 ## Formalization Notes
 
-1. In `arXiv:2312.03563v1`, Lemma 8 (`main.tex:604-606`) states
+1. In `arXiv:2312.03563v6`, Lemma 8 (`main.tex:604-606`) states
    $A_2(S) \le (2c + 1/2)\varepsilon \Delta |S|$ for all $|S| \le n / (10 c k_0)$ without
    requiring $S \subseteq [n] \setminus V_\varepsilon(G)$, although its proof (Equation (9),
    line 740) restricts to $d(v) \le \varepsilon \Delta$. Without $S \cap V_\varepsilon(G) =

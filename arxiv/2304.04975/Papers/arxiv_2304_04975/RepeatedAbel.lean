@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexei Rybkin, Efim Pelinovsky, Noah
    Palmer, "Inverse problem for the nonlinear long wave runup on a plane sloping beach",
-   arXiv:2304.04975 (v1), https://arxiv.org/abs/2304.04975v1. Original paper copyright (c) 2023
+   arXiv:2304.04975 (v2), https://arxiv.org/abs/2304.04975v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes the repeated Abel transform identities and supporting integrability,
 continuity, and domination lemmas from Section 3 of Rybkin, Pelinovsky, and Palmer
-(`arXiv:2304.04975v1`), proved under standard Lean axioms:
+(`arXiv:2304.04975v2`), proved under standard Lean axioms:
 
 1. Swapping the order of integration in the iterated Abel transform yields
    $(\mathcal{A}^2(s\varphi_0))(\sigma) = \int_0^\sigma s\varphi_0(s) K_0(\sigma, s)\,ds$.
@@ -56,7 +56,7 @@ continuity, and domination lemmas from Section 3 of Rybkin, Pelinovsky, and Palm
 
 ## Source correspondence
 
-* `RybkinetalAML2023.tex` (`arXiv:2304.04975v1`, Section 3):
+* `RybkinetalAML2023.tex` (`arXiv:2304.04975v2`, Section 3):
   * Unnumbered display (line 305): `abelTransform_sq_mul_identity`.
   * Unnumbered display (line 309): `abelTransform_mul_abelInvTransform`,
     `abelTransform_mul_abelInvTransform_ibp`, `abelTransform_mul_abelInvTransform_ibp_kernel`,

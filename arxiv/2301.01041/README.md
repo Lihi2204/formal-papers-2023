@@ -1,12 +1,14 @@
-# Formalization of Seiler and Seiss (`arXiv:2301.01041` / `arXiv:2301.01041v1`)
+# Formalization of Seiler and Seiss (`arXiv:2301.01041` / `arXiv:2301.01041v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 Source paper: Werner M. Seiler and Matthias Seiss, *On the Numerical Integration of Singular Initial
 and Boundary Value Problems for Generalised Lane–Emden and Thomas–Fermi Equations*,
-`arXiv:2301.01041` (`arXiv:2301.01041v1`, 2023-01-03, https://arxiv.org/abs/2301.01041).
+`arXiv:2301.01041` (`arXiv:2301.01041v2`, 2023-01-03, https://arxiv.org/abs/2301.01041).
 
-1. **Section 3.1 (`arXiv:2301.01041v1`, `main.tex` lines 408–411): stationary points and vertical trajectories of $Y$ for $u_1 \neq 0$**
+1. **Section 3.1 (`arXiv:2301.01041v2`, `main.tex` lines 408–411): stationary points and vertical trajectories of $Y$ for $u_1 \neq 0$**
 
    - **Source text**: For the scalar generalised Lane–Emden equation $u'' + \frac{N-1}{x} u' =
      h(x, u)$ with $N > 1$ and $u(0) = u_0$, $u'(0) = u_1 \neq 0$, Section 3.1 states that the
@@ -29,7 +31,7 @@ and Boundary Value Problems for Generalised Lane–Emden and Thomas–Fermi Equa
      Its $x$-coordinate still vanishes identically (`laneEmden_vertical_trajectory_not_prolong1`),
      so the paper's conclusion that no classical solution exists for $u_1 \neq 0$ stands unchanged.
 
-2. **Section 4.1, Equation (26) (`arXiv:2301.01041v1`, `main.tex` line 991): coefficient index sign in the Majorana series denominator**
+2. **Section 4.1, Equation (26) (`arXiv:2301.01041v2`, `main.tex` line 991): coefficient index sign in the Majorana series denominator**
 
    - **Source text**: For the shifted series $v(t) = \sum_{i=0}^{\infty} a_i (1 - t)^i$ of the
      unstable separatrix at $t = 1$ with $a_0 = 1$ and $a_1 = 9 - \sqrt{73}$, Equation (26)
@@ -57,7 +59,7 @@ and Boundary Value Problems for Generalised Lane–Emden and Thomas–Fermi Equa
 - **Title**: *On the Numerical Integration of Singular Initial and Boundary Value Problems for Generalised Lane–Emden and Thomas–Fermi Equations*
 - **Author(s)**: Werner M. Seiler, Matthias Seiss
 - **Copyright**: Copyright © 2023 Werner M. Seiler, Matthias Seiss (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.01041 (`arXiv:2301.01041`, version `arXiv:2301.01041v1`, submitted 2023-01-03); arXiv math.NA (2023)
+- **Source**: https://arxiv.org/abs/2301.01041 (`arXiv:2301.01041`, version `arXiv:2301.01041v2`, submitted 2023-01-03); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -66,7 +68,7 @@ and Boundary Value Problems for Generalised Lane–Emden and Thomas–Fermi Equa
 
 This formalization covers all formal mathematical definitions, theorems, dynamical-systems
 constructions, ODE reductions, series expansions, and analytical benchmark models in Seiler and
-Seiss (`arXiv:2301.01041v1`), proved **under standard Lean axioms** (`propext`,
+Seiss (`arXiv:2301.01041v2`), proved **under standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero open-conjecture hypotheses, and zero
 imported megatheorems.
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ali Jadbabaie, Suvrit Sra,
-   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v1),
-   https://arxiv.org/abs/2305.15659v1. Original paper copyright (c) 2023 the author(s), licensed
+   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v3),
+   https://arxiv.org/abs/2305.15659v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -69,11 +69,11 @@ limit-map estimates in a `ζ`-neighborhood `Metric.thickening ζ XStar` of the s
 
 ## Formalization Notes
 
-- In `Appendix A.1` (`\label{lem:Phi_diff}`, line 875 of `main_ICML.tex`) and `Appendix D.3`
-  (`\label{pf:lem:Phi_diff}`, lines 1184--1192), the non-asymptotic bound on `‖Φ(x⁺) - Φ(x)‖²`
+- In `Appendix A.1` (Lemma 7, line 875 of `main_ICML.tex`) and `Appendix D.3`
+  (lines 1184--1192), the non-asymptotic bound on `‖Φ(x⁺) - Φ(x)‖²`
   places `L_{∂Φ}²` instead of `L_{∂²Φ}²` on the `η⁴ ‖∇f(x)‖⁴` term (and line 1185 omits the
   exponent `2` on `‖∇f(x)‖`, while line 876 omits `η²` on `‖v‖²`). `Phi_sub_Phi_estimates` proves
-  the repaired bound using `sb.bound_d2Phi`, and `scaledEllipsePhiDiff_counterexample` refutes the
+  the repaired bound using `sb.boundD2Phi`, and `scaledEllipsePhiDiff_counterexample` refutes the
   verbatim `L_{∂Φ}` claim.
 -/
 
@@ -627,10 +627,10 @@ private lemma norm_Phi_sub_Phi_sub_fderiv_le
     (hnb : LocalMinimaNeighborhood f Φ XStar ζ α)
     (sb : SmoothnessBounds f Φ XStar ζ)
     {x y : E} (hseg : segment ℝ x y ⊆ Metric.thickening ζ XStar) :
-    ‖Φ y - Φ x - fderiv ℝ Φ x (y - x)‖ ≤ (sb.bound_d2Phi / 2) * ‖y - x‖ ^ 2 := by
+    ‖Φ y - Φ x - fderiv ℝ Φ x (y - x)‖ ≤ (sb.boundD2Phi / 2) * ‖y - x‖ ^ 2 := by
   let d : E := y - x
   let ψ : ℝ → E := fun t ↦ Φ (x + t • d) - Φ x - t • fderiv ℝ Φ x d
-  let B : ℝ → ℝ := fun t ↦ (sb.bound_d2Phi / 2) * t ^ 2 * ‖d‖ ^ 2
+  let B : ℝ → ℝ := fun t ↦ (sb.boundD2Phi / 2) * t ^ 2 * ‖d‖ ^ 2
   have hx : x ∈ Metric.thickening ζ XStar := hseg (left_mem_segment ℝ x y)
   have hψ_deriv : ∀ t ∈ Icc (0 : ℝ) 1,
       HasDerivAt ψ (fderiv ℝ Φ (x + t • d) d - fderiv ℝ Φ x d) t := by
@@ -642,10 +642,10 @@ private lemma norm_Phi_sub_Phi_sub_fderiv_le
       (differentiableAt_Phi_of_mem hnb hxt).hasFDerivAt.comp_hasDerivAt t hline
     exact (hPhi_d.sub_const (Φ x)).sub
       (by simpa using (hasDerivAt_id t).smul_const (fderiv ℝ Φ x d))
-  have hB_deriv : ∀ t : ℝ, HasDerivAt B (sb.bound_d2Phi * t * ‖d‖ ^ 2) t := fun t ↦ by
+  have hB_deriv : ∀ t : ℝ, HasDerivAt B (sb.boundD2Phi * t * ‖d‖ ^ 2) t := fun t ↦ by
     have hsq : HasDerivAt (fun s : ℝ ↦ s ^ 2) (2 * t) t := by simpa using hasDerivAt_pow 2 t
-    exact (by ring : (sb.bound_d2Phi / 2) * (2 * t) * ‖d‖ ^ 2 = sb.bound_d2Phi * t * ‖d‖ ^ 2) ▸
-      (hsq.const_mul (sb.bound_d2Phi / 2)).mul_const (‖d‖ ^ 2)
+    exact (by ring : (sb.boundD2Phi / 2) * (2 * t) * ‖d‖ ^ 2 = sb.boundD2Phi * t * ‖d‖ ^ 2) ▸
+      (hsq.const_mul (sb.boundD2Phi / 2)).mul_const (‖d‖ ^ 2)
   have hfence := image_norm_le_of_norm_deriv_right_le_deriv_boundary
     (a := 0) (b := 1)
     (fun t ht ↦ (hψ_deriv t ht).continuousAt.continuousWithinAt)
@@ -659,11 +659,11 @@ private lemma norm_Phi_sub_Phi_sub_fderiv_le
         ‖fderiv ℝ Φ (x + t • d) d - fderiv ℝ Φ x d‖
             = ‖(fderiv ℝ Φ (x + t • d) - fderiv ℝ Φ x) d‖ := by simp
         _ ≤ ‖fderiv ℝ Φ (x + t • d) - fderiv ℝ Φ x‖ * ‖d‖ := ContinuousLinearMap.le_opNorm _ _
-        _ ≤ (sb.bound_d2Phi * ‖(x + t • d) - x‖) * ‖d‖ :=
+        _ ≤ (sb.boundD2Phi * ‖(x + t • d) - x‖) * ‖d‖ :=
             mul_le_mul_of_nonneg_right (sb.lipschitz_fderiv_Phi _ hxt _ hx) (norm_nonneg d)
-        _ = (sb.bound_d2Phi * (t * ‖d‖)) * ‖d‖ := by
+        _ = (sb.boundD2Phi * (t * ‖d‖)) * ‖d‖ := by
             rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hti.1]
-        _ = sb.bound_d2Phi * t * ‖d‖ ^ 2 := by ring)
+        _ = sb.boundD2Phi * t * ‖d‖ ^ 2 := by ring)
     (right_mem_Icc.mpr zero_le_one)
   have hy_eq : x + d = y := add_sub_cancel x y
   simpa only [ψ, B, one_smul, hy_eq, one_pow, mul_one] using hfence
@@ -678,17 +678,17 @@ theorem Phi_sub_Phi_estimates
     {x v : E} {η : ℝ}
     (hη_pos : 0 < η)
     (horth : ⟪v, gradient f x⟫ = 0)
-    (hη_small : 3 * sb.bound_d2Phi ^ 2 * η ^ 2 * ‖v‖ ^ 2 ≤ 4 * sb.bound_dPhi ^ 2)
+    (hη_small : 3 * sb.boundD2Phi ^ 2 * η ^ 2 * ‖v‖ ^ 2 ≤ 4 * sb.boundDPhi ^ 2)
     (hseg : segment ℝ x (x - η • (gradient f x + v)) ⊆ Metric.thickening ζ XStar) :
     let xPlus := x - η • (gradient f x + v)
     ‖Φ xPlus - Φ x - (-η • fderiv ℝ Φ x v)‖ ≤
-      (sb.bound_d2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2) ∧
+      (sb.boundD2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2) ∧
     ‖Φ xPlus - Φ x‖ ^ 2 ≤
-      4 * sb.bound_dPhi ^ 2 * η ^ 2 * ‖v‖ ^ 2 +
-        3 * sb.bound_d2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 ∧
+      4 * sb.boundDPhi ^ 2 * η ^ 2 * ‖v‖ ^ 2 +
+        3 * sb.boundD2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 ∧
     |f (Φ xPlus) - f (Φ x)| ≤
-      sb.bound_dPhi ^ 3 * sb.beta * η ^ 2 *
-        (4 * ‖v‖ ^ 2 + 3 * (sb.bound_d2Phi / sb.bound_dPhi) ^ 2 * η ^ 2 * ‖gradient f x‖ ^ 4) := by
+      sb.boundDPhi ^ 3 * sb.beta * η ^ 2 *
+        (4 * ‖v‖ ^ 2 + 3 * (sb.boundD2Phi / sb.boundDPhi) ^ 2 * η ^ 2 * ‖gradient f x‖ ^ 4) := by
   intro xPlus
   have hx : x ∈ Metric.thickening ζ XStar := hseg (left_mem_segment ℝ x xPlus)
   have htaylor := norm_Phi_sub_Phi_sub_fderiv_le hnb sb hseg
@@ -701,64 +701,64 @@ theorem Phi_sub_Phi_estimates
     rw [hsub, norm_neg, norm_smul, Real.norm_of_nonneg hη_pos.le, mul_pow,
       norm_add_sq_real, horth', mul_zero, add_zero]
   have hest1 : ‖Φ xPlus - Φ x - (-η • fderiv ℝ Φ x v)‖ ≤
-      (sb.bound_d2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2) := by
+      (sb.boundD2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2) := by
     calc
       ‖Φ xPlus - Φ x - (-η • fderiv ℝ Φ x v)‖
           = ‖Φ xPlus - Φ x - fderiv ℝ Φ x (xPlus - x)‖ := by rw [hfderiv_step]
-      _ ≤ (sb.bound_d2Phi / 2) * ‖xPlus - x‖ ^ 2 := htaylor
-      _ = (sb.bound_d2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2) := by
+      _ ≤ (sb.boundD2Phi / 2) * ‖xPlus - x‖ ^ 2 := htaylor
+      _ = (sb.boundD2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2) := by
           rw [hnorm_step_sq]; ring
   have hest2 : ‖Φ xPlus - Φ x‖ ^ 2 ≤
-      4 * sb.bound_dPhi ^ 2 * η ^ 2 * ‖v‖ ^ 2 +
-        3 * sb.bound_d2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 := by
+      4 * sb.boundDPhi ^ 2 * η ^ 2 * ‖v‖ ^ 2 +
+        3 * sb.boundD2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 := by
     let r : E := Φ xPlus - Φ x - (-η • fderiv ℝ Φ x v)
     have hsplit : Φ xPlus - Φ x = (-η • fderiv ℝ Φ x v) + r := (add_sub_cancel _ _).symm
-    have hnorm_lin : ‖-η • fderiv ℝ Φ x v‖ ≤ sb.bound_dPhi * η * ‖v‖ := by
+    have hnorm_lin : ‖-η • fderiv ℝ Φ x v‖ ≤ sb.boundDPhi * η * ‖v‖ := by
       rw [neg_smul, norm_neg, norm_smul, Real.norm_of_nonneg hη_pos.le]
       calc
         η * ‖fderiv ℝ Φ x v‖ ≤ η * (‖fderiv ℝ Φ x‖ * ‖v‖) :=
             mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) hη_pos.le
-        _ ≤ η * (sb.bound_dPhi * ‖v‖) :=
+        _ ≤ η * (sb.boundDPhi * ‖v‖) :=
             mul_le_mul_of_nonneg_left
               (mul_le_mul_of_nonneg_right (sb.norm_fderiv_Phi_le x hx) (norm_nonneg v)) hη_pos.le
-        _ = sb.bound_dPhi * η * ‖v‖ := by ring
-    have hnorm_sum : ‖Φ xPlus - Φ x‖ ≤ sb.bound_dPhi * η * ‖v‖ + ‖r‖ := by
+        _ = sb.boundDPhi * η * ‖v‖ := by ring
+    have hnorm_sum : ‖Φ xPlus - Φ x‖ ≤ sb.boundDPhi * η * ‖v‖ + ‖r‖ := by
       rw [hsplit]
       linarith [norm_add_le (-η • fderiv ℝ Φ x v) r, hnorm_lin]
-    have hsq_step : (sb.bound_dPhi * η * ‖v‖ + ‖r‖) ^ 2 ≤
-        3 * (sb.bound_dPhi * η * ‖v‖) ^ 2 + (3 / 2) * ‖r‖ ^ 2 := by
-      nlinarith [sq_nonneg (2 * (sb.bound_dPhi * η * ‖v‖) - ‖r‖)]
+    have hsq_step : (sb.boundDPhi * η * ‖v‖ + ‖r‖) ^ 2 ≤
+        3 * (sb.boundDPhi * η * ‖v‖) ^ 2 + (3 / 2) * ‖r‖ ^ 2 := by
+      nlinarith [sq_nonneg (2 * (sb.boundDPhi * η * ‖v‖) - ‖r‖)]
     have hr_sq : ‖r‖ ^ 2 ≤
-        (sb.bound_d2Phi ^ 2 / 2) * η ^ 4 * (‖gradient f x‖ ^ 4 + ‖v‖ ^ 4) := by
-      have hr_le : ‖r‖ ≤ (sb.bound_d2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2) := hest1
-      have h1 : ‖r‖ ^ 2 ≤ ((sb.bound_d2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2)) ^ 2 :=
+        (sb.boundD2Phi ^ 2 / 2) * η ^ 4 * (‖gradient f x‖ ^ 4 + ‖v‖ ^ 4) := by
+      have hr_le : ‖r‖ ≤ (sb.boundD2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2) := hest1
+      have h1 : ‖r‖ ^ 2 ≤ ((sb.boundD2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2)) ^ 2 :=
         pow_le_pow_left₀ (norm_nonneg r) hr_le 2
       have h2 : (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2) ^ 2 ≤ 2 * (‖gradient f x‖ ^ 4 + ‖v‖ ^ 4) := by
         nlinarith [sq_nonneg (‖gradient f x‖ ^ 2 - ‖v‖ ^ 2)]
       calc
-        ‖r‖ ^ 2 ≤ ((sb.bound_d2Phi / 2) * η ^ 2) ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2) ^ 2 := by
+        ‖r‖ ^ 2 ≤ ((sb.boundD2Phi / 2) * η ^ 2) ^ 2 * (‖gradient f x‖ ^ 2 + ‖v‖ ^ 2) ^ 2 := by
             nlinarith [h1]
-        _ ≤ ((sb.bound_d2Phi / 2) * η ^ 2) ^ 2 * (2 * (‖gradient f x‖ ^ 4 + ‖v‖ ^ 4)) :=
+        _ ≤ ((sb.boundD2Phi / 2) * η ^ 2) ^ 2 * (2 * (‖gradient f x‖ ^ 4 + ‖v‖ ^ 4)) :=
             mul_le_mul_of_nonneg_left h2 (sq_nonneg _)
-        _ = (sb.bound_d2Phi ^ 2 / 2) * η ^ 4 * (‖gradient f x‖ ^ 4 + ‖v‖ ^ 4) := by ring
-    have hv4_bound : (3 / 4) * sb.bound_d2Phi ^ 2 * η ^ 4 * ‖v‖ ^ 4 ≤
-        sb.bound_dPhi ^ 2 * η ^ 2 * ‖v‖ ^ 2 := by
+        _ = (sb.boundD2Phi ^ 2 / 2) * η ^ 4 * (‖gradient f x‖ ^ 4 + ‖v‖ ^ 4) := by ring
+    have hv4_bound : (3 / 4) * sb.boundD2Phi ^ 2 * η ^ 4 * ‖v‖ ^ 4 ≤
+        sb.boundDPhi ^ 2 * η ^ 2 * ‖v‖ ^ 2 := by
       have hmul := mul_le_mul_of_nonneg_right hη_small
         (by positivity : 0 ≤ (1 / 4) * η ^ 2 * ‖v‖ ^ 2)
       linarith
-    have hnorm_sq_le : ‖Φ xPlus - Φ x‖ ^ 2 ≤ (sb.bound_dPhi * η * ‖v‖ + ‖r‖) ^ 2 :=
+    have hnorm_sq_le : ‖Φ xPlus - Φ x‖ ^ 2 ≤ (sb.boundDPhi * η * ‖v‖ + ‖r‖) ^ 2 :=
       pow_le_pow_left₀ (norm_nonneg _) hnorm_sum 2
-    have hnn_g4 : 0 ≤ sb.bound_d2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 :=
+    have hnn_g4 : 0 ≤ sb.boundD2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 :=
       mul_nonneg (by positivity) (pow_nonneg (norm_nonneg (gradient f x)) 4)
     nlinarith [hnorm_sq_le, hsq_step, hr_sq, hv4_bound, hnn_g4]
   have hest3 : |f (Φ xPlus) - f (Φ x)| ≤
-      sb.bound_dPhi ^ 3 * sb.beta * η ^ 2 *
-        (4 * ‖v‖ ^ 2 + 3 * (sb.bound_d2Phi / sb.bound_dPhi) ^ 2 * η ^ 2 * ‖gradient f x‖ ^ 4) := by
+      sb.boundDPhi ^ 3 * sb.beta * η ^ 2 *
+        (4 * ‖v‖ ^ 2 + 3 * (sb.boundD2Phi / sb.boundDPhi) ^ 2 * η ^ 2 * ‖gradient f x‖ ^ 4) := by
     rw [f_Phi_eq_of_segment_mem hnb hseg, sub_self, abs_zero]
-    have hpos1 : 0 ≤ sb.bound_dPhi ^ 3 * sb.beta * η ^ 2 := by
+    have hpos1 : 0 ≤ sb.boundDPhi ^ 3 * sb.beta * η ^ 2 := by
       positivity [sb.bound_dPhi_pos, sb.beta_pos, hη_pos]
     have hpos2 : 0 ≤ 4 * ‖v‖ ^ 2 +
-        3 * (sb.bound_d2Phi / sb.bound_dPhi) ^ 2 * η ^ 2 * ‖gradient f x‖ ^ 4 := by
+        3 * (sb.boundD2Phi / sb.boundDPhi) ^ 2 * η ^ 2 * ‖gradient f x‖ ^ 4 := by
       positivity
     exact mul_nonneg hpos1 hpos2
   exact ⟨hest1, hest2, hest3⟩

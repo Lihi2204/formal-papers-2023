@@ -255,13 +255,13 @@ characteristic discriminant at `H := mongeAmpereHessian u x` equals `4 f² > 0`,
 theorem hyperbolicMA_charRoots_at {u : EuclideanSpace ℝ (Fin 2) → ℝ}
     {x : EuclideanSpace ℝ (Fin 2)} {f : ℝ} (hu : ContDiffAt ℝ 2 u x)
     (hpde : PaperLib.PDE.mongeAmpereDet u x + f ^ 2 = 0) (hf : f ≠ 0) :
-    let H := PaperLib.PDE.mongeAmpereHessian u x
+    (let H := PaperLib.PDE.mongeAmpereHessian u x
     charDiscriminant (H 0 0) (H 0 1) (H 1 1) = 4 * f ^ 2 ∧
       0 < charDiscriminant (H 0 0) (H 0 1) (H 1 1) ∧
       (H 1 1 ≠ 0 →
         (-H 0 1 + f) / H 1 1 ≠ (-H 0 1 - f) / H 1 1 ∧
           ∀ μ : ℝ, charQuadratic (H 0 0) (H 0 1) (H 1 1) μ = 0 ↔
-            μ = (-H 0 1 + f) / H 1 1 ∨ μ = (-H 0 1 - f) / H 1 1) := by
+            μ = (-H 0 1 + f) / H 1 1 ∨ μ = (-H 0 1 - f) / H 1 1)) := by
   intro H
   have hsymm_eq : H 0 0 * H 1 1 - (H 0 1) ^ 2 + f ^ 2 = 0 := by
     rw [← mongeAmpereDet_eq_hessian_entries hu]
@@ -278,14 +278,14 @@ theorem IsHyperbolicMASolution.charRoots_at
     {u : EuclideanSpace ℝ (Fin 2) → ℝ}
     (hsol : IsHyperbolicMASolution Ω Y f u)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ Ω) :
-    let H := PaperLib.PDE.mongeAmpereHessian u x
+    (let H := PaperLib.PDE.mongeAmpereHessian u x
     let fx := f x (gradient u x)
     charDiscriminant (H 0 0) (H 0 1) (H 1 1) = 4 * fx ^ 2 ∧
       0 < charDiscriminant (H 0 0) (H 0 1) (H 1 1) ∧
       (H 1 1 ≠ 0 →
         (-H 0 1 + fx) / H 1 1 ≠ (-H 0 1 - fx) / H 1 1 ∧
           ∀ μ : ℝ, charQuadratic (H 0 0) (H 0 1) (H 1 1) μ = 0 ↔
-            μ = (-H 0 1 + fx) / H 1 1 ∨ μ = (-H 0 1 - fx) / H 1 1) := by
+            μ = (-H 0 1 + fx) / H 1 1 ∨ μ = (-H 0 1 - fx) / H 1 1)) := by
   have hΩ : IsOpen Ω := hsol.isOpen_source
   rw [isHyperbolicMASolution_iff] at hsol
   obtain ⟨-, -, -, -, hu_cd, -, hf_ne, hpde, -⟩ := hsol

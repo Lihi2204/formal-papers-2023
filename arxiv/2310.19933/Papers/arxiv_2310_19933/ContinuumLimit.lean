@@ -38,7 +38,7 @@ Formalizes the lattice-to-continuum scaling regime and proves the continuum limi
 9-point cell population master equation, the MDE reaction-diffusion difference equation, and the
 ECM degradation difference equation under standard Lean axioms, following T. Lorenzi, F. R.
 Macfarlane, and K. J. Painter, *Derivation and travelling wave analysis of phenotype-structured
-haptotaxis models of cancer invasion* (`arXiv:2310.19933v2`).
+haptotaxis models of cancer invasion* (`arXiv:2310.19933v3`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
 
 ## Source correspondence
 
-* `Arxiv_Final.tex` (`arXiv:2310.19933v2`):
+* `Arxiv_Final.tex` (`arXiv:2310.19933v3`):
   * Section 3: `IsContinuumScalingRegime`,
     `exists_continuumScalingRegime`.
   * Appendix A.1.1 (Eq. (A.2)–(A.15), Remark 2): `contMasterRHS`,
@@ -72,7 +72,7 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
 
 ## Formalization Notes
 
-In Appendix A.1.1 (`arXiv:2310.19933v2`), when passing from Eq. (A.4) (lines 706–714) to
+In Appendix A.1.1 (`arXiv:2310.19933v3`), when passing from Eq. (A.4) (lines 706–714) to
 Eq. (A.5) (line 741), the six `Δ_y ∂_y n` terms cancel identically in pairs (`β / 2 - β / 2
 = 0`), as verified in `contMasterJet_dy_coeff_eq_zero`, whereas Eq. (A.5)–(A.13)
 retain a sign-flipped term whose difference-quotient scaling limit is generically nonzero

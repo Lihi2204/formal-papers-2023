@@ -371,7 +371,7 @@ theorem assumesG5_iff {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))
     AssumesG5 s Ω Φ ↔ ∀ x ∈ Ω, FracDonaldsonTrudinger d s (Φ x) :=
   fracDonaldsonTrudingerOn_iff
 
-/-- Structural growth bounds `\eqref{cA}` for a generalized `N`-function density `a_dens` on `Ω`:
+/-- Structural growth bounds `(1.1)` for a generalized `N`-function density `a_dens` on `Ω`:
 `1 < ℓ_A ≤ A'(x,t) t / A(x,t) ≤ m_A < ∞`. -/
 @[expose]
 def AssumesCA {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
@@ -393,14 +393,14 @@ theorem hasScalingBounds_of_assumesCA {d : ℕ} {Ω : Set (EuclideanSpace ℝ (F
   rw [heq] at hsim
   exact hd.hasScalingBounds (zero_lt_one.trans hℓ) hℓm hsim
 
-/-- Condition `(G_1)` (`\eqref{mla1}`): `limsup_{|t| → 0} A_x(|t|) / G_x(|t|) < ∞`
+/-- Condition `(G_1)` (`main.tex:349`): `limsup_{|t| → 0} A_x(|t|) / G_x(|t|) < ∞`
 uniformly on `Ω`. -/
 @[expose]
 def AssumesG1 {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (A G : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) : Prop :=
   UniformBoundedAtZeroOn Ω A G
 
-/-- Condition `(G_2)` (`\eqref{mla2}`): `A_x(|t|) ≤ G_x(|t|)^a * (G_x^*(|t|))^{1-a}`
+/-- Condition `(G_2)` (`main.tex:353`): `A_x(|t|) ≤ G_x(|t|)^a * (G_x^*(|t|))^{1-a}`
 for `|t| ≤ 1`. -/
 @[expose]
 def AssumesG2 {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))

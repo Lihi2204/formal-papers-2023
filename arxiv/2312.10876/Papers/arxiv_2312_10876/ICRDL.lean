@@ -55,17 +55,17 @@ Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 2:
   `ICRDLAlgebra.himp_le_mul_himp`, `ICRDLAlgebra.mul_le_mul_right`,
   `ICRDLAlgebra.himp_le_himp_left`, `ICRDLAlgebra.himp_le_himp_right`, `ICRDLAlgebra.himp_himp`,
   `ICRDLAlgebra.sup_himp`.
-- Proposition 3 (`\label{prop_neg}`, lines 109–121): `ICRDLAlgebra.neg_antitone`,
+- Proposition 3 (lines 109–121): `ICRDLAlgebra.neg_antitone`,
   `ICRDLAlgebra.le_neg_neg`, `ICRDLAlgebra.neg_neg_neg`, `ICRDLAlgebra.neg_top`,
   `ICRDLAlgebra.neg_bot`, `ICRDLAlgebra.mul_neg_self`, `ICRDLAlgebra.himp_le_neg_himp`,
   `ICRDLAlgebra.neg_sup`, `ICRDLAlgebra.neg_sup_neg_neg`, `ICRDLAlgebra.neg_neg_inf_le`,
   `ICRDLAlgebra.neg_neg_inf_of_isPseudocomplemented`.
 - Lemma 4 (lines 125–134): `ICRDLAlgebra.neg_neg_hom_iff_neg_neg_himp_eq_top`.
-- Theorem 5 (`\label{R_boolean}`, lines 141–143):
+- Theorem 5 (lines 141–143):
   `ICRDLAlgebra.isPseudocomplemented_iff_regular_boolean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10876
 
@@ -238,6 +238,7 @@ theorem le_himp_himp (x y : L) : x ≤ (x ⇨ y) ⇨ y :=
 /-! ### Negation and Regular Elements -/
 
 /-- The negation operation `neg x := x ⇨ ⊥` on an ICRDL-algebra. -/
+@[expose]
 def neg (x : L) : L := x ⇨ ⊥
 
 /-- Definitional unfolding of `ICRDLAlgebra.neg`. -/
@@ -382,6 +383,7 @@ theorem neg_neg_himp_of_regular (a : L) {b : L} (hb : neg (neg b) = b) :
 end Basic
 
 /-- An ICRDL-algebra `L` is pseudocomplemented if `x ⊓ neg x = ⊥` for all `x : L`. -/
+@[expose]
 def IsPseudocomplemented (L : Type*) [ICRDLAlgebra L] : Prop :=
   ∀ x : L, x ⊓ neg x = ⊥
 
@@ -443,6 +445,7 @@ end Pseudocomplement
 /-! ### The Regular Algebra `Reg(L)` -/
 
 /-- The regular elements `Reg(L) = {a ∈ L | ¬¬a = a}` of an ICRDL-algebra `L`. -/
+@[expose]
 def Regular (L : Type*) [ICRDLAlgebra L] : Type _ :=
   {a : L // neg (neg a) = a}
 
@@ -465,6 +468,7 @@ theorem ext {a b : Regular L} (h : a.1 = b.1) : a = b :=
 theorem neg_neg_val (a : Regular L) : neg (neg a.1) = a.1 := a.2
 
 /-- Send any element `x : L` to its double-negation regularization `¬¬x ∈ Regular L`. -/
+@[expose]
 def toRegular (x : L) : Regular L :=
   ⟨neg (neg x), neg_neg_idem x⟩
 
@@ -570,6 +574,7 @@ instance instCommResiduatedLattice : CommResiduatedLattice (Regular L) where
       exact (neg_neg_mono (CommResiduatedLattice.mul_le_iff_le_himp.mpr h')).trans c.2.le
 
 /-- Negation on `Regular L`: `negReg a = ⟨neg a.1, neg_neg_neg a.1⟩`. -/
+@[expose]
 def negReg (a : Regular L) : Regular L :=
   ⟨neg a.1, neg_neg_neg a.1⟩
 
@@ -583,7 +588,7 @@ lemma negReg_val (a : Regular L) : (negReg a).1 = neg a.1 := rfl
 lemma negReg_negReg (a : Regular L) : negReg (negReg a) = a := ext a.2
 
 /-- When `L` is pseudocomplemented, `Regular L` is a `BooleanAlgebra` with complement `negReg`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toBooleanAlgebra (hpc : IsPseudocomplemented L) : BooleanAlgebra (Regular L) where
   toLattice := instLattice
   top := ⊤

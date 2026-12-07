@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano,
    "Instantaneous Frequency Estimation in Unbalanced Systems Using Affine Differential Geometry",
-   arXiv:2310.12299 (v1), https://arxiv.org/abs/2310.12299.
+   arXiv:2310.12299 (v2), https://arxiv.org/abs/2310.12299.
    Copyright (c) 2023 Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano.
    Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/;
    legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 Analytical waveform families, power-invariant Clarke trajectories, and instantaneous frequency
 benchmarks from the case-study section of Alshawabkeh, Tzounas, Molina-García, and Milano
-(`arXiv:2310.12299v1`):
+(`arXiv:2310.12299v2`):
 
 1. **General three-phase sinusoidal family**: `threePhaseWaveform` and its Clarke projection
    `clarkeThreePhaseWaveform`, exact constant-area bracket identities and affine frequency
@@ -101,7 +101,7 @@ and are outside the analytical scope of this module.
 
 ## Formalization Notes
 
-- Statement discrepancy on line 478 (`arXiv:2310.12299v1`): discussing balanced
+- Statement discrepancy on line 478 (`arXiv:2310.12299v2`): discussing balanced
   benchmarks E1 and E2 ($V_i(t) = 12 + 3\sin(\pi t)\;\mathrm{kV}$, $\varphi_i = 0$), the prose
   writes that the $(\alpha, \beta)$ trajectory is a circle and that both geometric estimators return
   a constant frequency ($\omega_a = \omega_\kappa = 1\;\mathrm{pu}$, $\forall t$). For E2 the radius

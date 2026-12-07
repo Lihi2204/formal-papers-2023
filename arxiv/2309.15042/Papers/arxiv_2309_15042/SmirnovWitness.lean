@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. Pandis, "Some results of topological
-   genericity", arXiv:2309.15042v1, https://arxiv.org/abs/2309.15042v1, DOI:
+   genericity", arXiv:2309.15042v2, https://arxiv.org/abs/2309.15042v2, DOI:
    https://doi.org/10.1007/s00025-024-02200-9. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 This module establishes, under standard Lean axioms, the two explicit function-theoretic witnesses
 underlying the Taylor coefficient dichotomy around $H^1(\mathbb{D})$ in C. Pandis's paper *Some
-results of topological genericity* (`arXiv:2309.15042v1`):
+results of topological genericity* (`arXiv:2309.15042v2`):
 
 1. **Smirnov's witness** (`main.tex`, line 517, citing Smirnov):
    the holomorphic function
@@ -62,7 +62,7 @@ results of topological genericity* (`arXiv:2309.15042v1`):
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.15042v1`):
+In `main.tex` (`arXiv:2309.15042v2`):
 - Section 3, proof of Theorem 3.1, line 517 (Smirnov's example):
   `smirnovFun`, `differentiableOn_smirnovFun`, `hasSum_smirnovFun`,
   `smirnovFun_satisfiesHardyBound`, `smirnovHardy`, `taylorCoeffCLM_smirnovHardy`,

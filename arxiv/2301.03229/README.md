@@ -1,8 +1,10 @@
-# Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for 2-Dimensional Sinusoidal Model (`arXiv:2301.03229v1`)
+# Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for 2-Dimensional Sinusoidal Model (`arXiv:2301.03229v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All source locations refer to the compiled LaTeX source of Saptarshi Roy, Amit Mitra, and N K Archak, *On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for 2-dimensional Sinusoidal Model*, `arXiv:2301.03229v1`. Minor typographical slips in display indices and notation are recorded in `README.md`; the items below document mathematical statement discrepancies where an additional standing regularity side condition is required, each paired with a formal Lean counterexample in [`ErrataCounterexamples.lean`](Papers/arxiv_2301_03229/ErrataCounterexamples.lean) and the amended theorem signatures.
+All source locations refer to the compiled LaTeX source of Saptarshi Roy, Amit Mitra, and N K Archak, *On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for 2-dimensional Sinusoidal Model*, `arXiv:2301.03229v2`. Minor typographical slips in display indices and notation are recorded in `README.md`; the items below document mathematical statement discrepancies where an additional standing regularity side condition is required, each paired with a formal Lean counterexample in [`ErrataCounterexamples.lean`](Papers/arxiv_2301_03229/ErrataCounterexamples.lean) and the amended theorem signatures.
 
 ### 1. Zero-Amplitude Components Lose Frequency Identifiability and Rank of $\Sigma$
 
@@ -34,16 +36,16 @@ All source locations refer to the compiled LaTeX source of Saptarshi Roy, Amit M
 - **Title**: *On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for 2-dimensional Sinusoidal Model*
 - **Author(s)**: Saptarshi Roy, Amit Mitra, N K Archak
 - **Copyright**: Copyright © 2023 Saptarshi Roy, Amit Mitra, N K Archak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.03229 (`arXiv:2301.03229v1`); arXiv math.ST (2023)
+- **Source**: https://arxiv.org/abs/2301.03229 (`arXiv:2301.03229v2`); arXiv math.ST (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-*(Bibliographic note: the compiled LaTeX source title in `template1.tex` of `arXiv:2301.03229v1` is "On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for 2-dimensional Sinusoidal Model".)*
+*(Bibliographic note: the compiled LaTeX source title in `template1.tex` of `arXiv:2301.03229v2` is "On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for 2-dimensional Sinusoidal Model".)*
 
 ## Overview and Scope
 
-This directory formalizes the theoretical results of `arXiv:2301.03229v1` in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This directory formalizes the theoretical results of `arXiv:2301.03229v2` in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Assumptions & Model Setup**: Formalizes the 2-dimensional $p$-component sinusoidal model, the sample LAD objective $Q_{T,S}(\theta)$, measurable LAD minimizer existence on compact parameter boxes via Berge's maximum theorem, Assumption 1 (`IsInteriorParam` / `IsInteriorParamOne`), Assumption 2 (`IsLADNoise`), the block-diagonal asymptotic information matrices `infoBlock` / `infoMatrix` and their positive definiteness, and the equivalence `atTop ×ˢ atTop = comap min atTop` for $\min\{T, S\} \to \infty$.
 - **Trigonometric Sums & Identifiability**: Proves all five weighted two-dimensional trigonometric limit identities of Lemma 3.1 unconditionally across $(0, \pi)^2$ and all exponents $k_1, k_2 \in \mathbb{N}$ (without the countable exceptional set mentioned in the paper), together with cross-frequency orthogonality and deterministic moving-sequence $L^2$ parameter recovery modulo component permutations $S_p$.

@@ -67,7 +67,7 @@ establishes weak convergence of $(y_k)$ to a global minimizer.
 ## Source correspondence
 
 Anchored to `ABN-closed-loop-january-2-2023.tex`
-(`arXiv:2301.00701v1`), Section 4.1:
+(`arXiv:2301.00701v2`), Section 4.1:
 
 - `\label{im 1e}`, `\label{im prox}`: `proxSeq_sub_eq_neg_smul_gradient`, `proxSeq_norm_sub_eq`.
 - `\label{im dtau}`: `proxSeq_partialSum_eq`, `τ_nonneg`, `τ_pos`, `strictMono_τ`.

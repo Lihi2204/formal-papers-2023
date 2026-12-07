@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Mozaffari, Sikan Li, Zhao Zhang,
    Maryam Mehri Dehnavi, "MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using Rank-1
-   Updates", arXiv:2306.01685 (v1), https://arxiv.org/abs/2306.01685. Original paper copyright
+   Updates", arXiv:2306.01685 (v2), https://arxiv.org/abs/2306.01685. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Formalizes the exploding-gradient stabilization identity, Kronecker precondition
 definiteness, first-order Taylor loss reduction (Lemma 3.3) together with nonlinear local descent,
 hybrid MKOR-H step selection, the knee-point learning-rate scheduler, and intended-domain quadratic
 Hessian witnesses and counterexamples for *MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer
-Using Rank-1 Updates* (`arXiv:2306.01685v1`), under standard Lean axioms inside
+Using Rank-1 Updates* (`arXiv:2306.01685v2`), under standard Lean axioms inside
 `namespace Papers.arxiv_2306_01685`.
 
 ## Main declarations
@@ -73,7 +73,7 @@ Using Rank-1 Updates* (`arXiv:2306.01685v1`), under standard Lean axioms inside
 
 ## Source correspondence
 
-Formalizes `arXiv:2306.01685v1`:
+Formalizes `arXiv:2306.01685v2`:
 * `src/formulation.tex` lines 182–186 (`\subsection{Hybrid MKOR}`)
 * `src/learning_rate.tex` `\label{subsection:exploding_gradient}`, `\label{lemma:loss_reduction}`
 * `src/appendix.tex` §8.13 `\label{subsection:knee_point_scheduler}` (lines 366–373) and §8.14
@@ -82,7 +82,7 @@ Formalizes `arXiv:2306.01685v1`:
 
 ## Formalization Notes
 
-Statement discrepancies in `src/learning_rate.tex` and `src/appendix.tex` of `arXiv:2306.01685v1`
+Statement discrepancies in `src/learning_rate.tex` and `src/appendix.tex` of `arXiv:2306.01685v2`
 repaired here with compiling `Fin 2` / `Fin 2 × Fin 2` counterexamples (see
 `README.md#formalization-notes`):
 1. Equations (7)–(8) mix `L_t^m, R_t^m` with `I`, whereas Algorithm 1 lines 6–7, Equation (9), and

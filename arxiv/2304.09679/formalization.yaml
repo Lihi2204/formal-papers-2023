@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2304.09679"
     source_category: "arxiv"
     arxiv: "2304.09679"
+    arxiv_version: "v2"
     doi: "10.1016/j.jctb.2023.12.003"
     venue: "Journal of Combinatorial Theory, Series B"
 

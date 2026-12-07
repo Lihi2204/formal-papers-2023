@@ -1,18 +1,20 @@
-# Banach's Theorem in Higher Order Reverse Mathematics (`arXiv:2303.05355v1`)
+# Banach's Theorem in Higher Order Reverse Mathematics (`arXiv:2303.05355v2`)
 
-Lean 4 formalization of Jeffry L. Hirst and Carl Mummert, *Banach's theorem in higher order reverse mathematics*, `arXiv:2303.05355v1` (*Computability* 12 (2023) 203–225, DOI `10.3233/COM-230453`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jeffry L. Hirst and Carl Mummert, *Banach's theorem in higher order reverse mathematics*, `arXiv:2303.05355v2` (*Computability* 12 (2023) 203–225, DOI `10.3233/COM-230453`).
 
 ## Formalization Notes
 
-- **Paper**: Jeffry L. Hirst and Carl Mummert, *Banach's theorem in higher order reverse mathematics*, `arXiv:2303.05355v1` (*Computability* 12 (2023) 203–225, DOI `10.3233/COM-230453`).
+- **Paper**: Jeffry L. Hirst and Carl Mummert, *Banach's theorem in higher order reverse mathematics*, `arXiv:2303.05355v2` (*Computability* 12 (2023) 203–225, DOI `10.3233/COM-230453`).
 
-The notes below record one repairable omitted-hypothesis discrepancy identified during the Lean 4 formalization of `main.tex` (`arXiv:2303.05355v1`). Both a genuine-model counterexample to the literal unguarded statement and the sharp continuity-guarded theorem matching the authors' proof are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The notes below record one repairable omitted-hypothesis discrepancy identified during the Lean 4 formalization of `main.tex` (`arXiv:2303.05355v2`). Both a genuine-model counterexample to the literal unguarded statement and the sharp continuity-guarded theorem matching the authors' proof are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
-### 1. Theorem 7.3 (`main.tex:1562–1566`, `arXiv:2303.05355v1`): Omitted Continuity Hypothesis on Injections
+### 1. Theorem 7.3 (`main.tex:1562–1566`, `arXiv:2303.05355v2`): Omitted Continuity Hypothesis on Injections
 
-#### Statement in `arXiv:2303.05355v1`
+#### Statement in `arXiv:2303.05355v2`
 
 In Section 7 (`main.tex:1562–1566`), Theorem 7.3 states over $\mathsf{RCA}_0^\omega$:
 
@@ -50,7 +52,7 @@ No downstream lemma, proposition, or corollary in `main.tex` cites Theorem 7.3; 
 - **Title**: *Banach's theorem in higher order reverse mathematics*
 - **Author(s)**: Jeffry L. Hirst, Carl Mummert
 - **Copyright**: Copyright © 2023 Jeffry L. Hirst, Carl Mummert (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.05355 (`arXiv:2303.05355v1`); DOI: https://doi.org/10.3233/COM-230453; Computability 12 (2023) 203-225
+- **Source**: https://arxiv.org/abs/2303.05355 (`arXiv:2303.05355v2`); DOI: https://doi.org/10.3233/COM-230453; Computability 12 (2023) 203-225
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -59,7 +61,7 @@ No downstream lemma, proposition, or corollary in `main.tex` cites Theorem 7.3; 
 
 ## Formalization Context
 
-One omitted-hypothesis discrepancy in `arXiv:2303.05355v1` is documented in `## Formalization Notes`:
+One omitted-hypothesis discrepancy in `arXiv:2303.05355v2` is documented in `## Formalization Notes`:
 
 - **Theorem 7.3 (`main.tex:1562–1566`)**: The literal text omits the requirement that the injections $f, g : X \to X$ on a compact complete separable metric space $X$ be *continuous*, although its proof (`main.tex:1569–1572`) applies Lemma 7.2 to compute uniform continuity moduli $M(f)$ and $M(g)$. Over Kohlenbach's $\mathsf{RCA}_0^\omega$ (where primitive recursion has base output type $0$), the arithmetical combinator model `TypeStructure.arith` models $\mathsf{RCA}_0^\omega + (\exists^2)$ while omitting $\emptyset^{(\omega)}$ from its second-order part and admitting discontinuous injections $f, g : 2^{\mathbb{N}} \to 2^{\mathbb{N}}$ with no Banach bijection in `TypeStructure.arith`.
   - **Standard-Lean-axioms disproof of unguarded statement**: `Papers.arxiv_2303_05355.exists_arith_cantor_inj_without_banachBij`, `Papers.arxiv_2303_05355.not_modelsUnguardedBanachCompact_arith_cantor`, and `Papers.arxiv_2303_05355.not_unguarded_thm73` (`UnguardedBanachCounterexample.lean`).

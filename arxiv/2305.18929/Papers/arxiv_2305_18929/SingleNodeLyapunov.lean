@@ -49,18 +49,20 @@ potential, theoretical stepsize bounds, and one-step auxiliary inequalities for 
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`):
 
-* Section 5.1 (`lem:singlenode-clippedEF21` stepsize definitions) and Appendix F
-  (`\eqref{eq:8y98fd_08yfd}`–`\eqref{eq:Lyapunov-89d}`): `singleNodeState`, `singleNodeIter`,
+* Section 5.1 (Lemma 5.1 stepsize definitions, lines 423–439) and Appendix F (Equations (21)–(26),
+  lines 963–978): `singleNodeState`, `singleNodeIter`,
   `singleNodeVel`, `singleNodePrevVel`, `singleNodeVel_eq_convex`,
   `norm_grad_sub_singleNodeVel_sq`, `singleNodeLyapunov`, `singleNodeQuadStepsize`,
   `singleNodeRadStepsize`, `singleNodeMaxStepsize`.
-* Appendix F.1 (`claim:v_minus_1_n_1`): `singleNodeVel_zero_init_zero`,
+* Appendix F.1 (Claim F.1, lines 983–995): `singleNodeVel_zero_init_zero`,
   `norm_singleNodeVel_zero_init_zero`, `norm_grad_sub_singleNodeVel_zero_init_zero`,
   `norm_singleNodeVel_zero_le`.
-* Appendix F.1 (`claim:98u9x8u=09d`): `norm_grad_succ_sub_singleNodeVel_le`.
-* Appendix F.1 (`claim:fu9o`): `norm_singleNodeVel_succ_le`, `norm_singleNodeVel_le_of_one_le`.
-* Appendix F.1 (`claim:080fd-=9090`): `two_mul_L_sqrt_gamma_mul_lyapunov_zero_le`.
-* Appendix F.1 (`\eqref{eq:98fy9d_09}`): `norm_grad_succ_sub_singleNodeVel_succ_sq_le`,
+* Appendix F.1 (Claim F.2, lines 1015–1019): `norm_grad_succ_sub_singleNodeVel_le`.
+* Appendix F.1 (Claim F.3, lines 1035–1040): `norm_singleNodeVel_succ_le`,
+  `norm_singleNodeVel_le_of_one_le`.
+* Appendix F.1 (Claim F.4, lines 1054–1060): `two_mul_L_sqrt_gamma_mul_lyapunov_zero_le`.
+* Appendix F.1 (Claim F.5, Equation (36), lines 1089–1107):
+  `norm_grad_succ_sub_singleNodeVel_succ_sq_le`,
   `singleNodeLyapunov_succ_le_quadratic`, `singleNodeLyapunov_succ_le_of_norm_le`.
 
 ## Formalization Notes
@@ -75,7 +77,7 @@ and writing `v_{-1}` for `v₀` in the final `‖∇f(x₀) - v₀‖^2` bound) 
 results.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,7 +115,7 @@ def singleNodeState (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) : ℕ → E �
 /-- Initial state `(x_0, v_0)` of single-node `Clip21-GD`. -/
 @[simp, grind =]
 theorem singleNodeState_zero (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) :
-    singleNodeState f γ τ x₀ vInit 0 = (x₀, vInit + clip τ (gradient f x₀ - vInit)) := rfl
+    singleNodeState f γ τ x₀ vInit 0 = (x₀, vInit + clip τ (gradient f x₀ - vInit)) := by rfl
 
 /-- One-step state recursion of single-node `Clip21-GD` at `k + 1`. -/
 @[simp, grind =]
@@ -121,7 +123,7 @@ theorem singleNodeState_succ (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) (k :
     singleNodeState f γ τ x₀ vInit (k + 1) =
       let st := singleNodeState f γ τ x₀ vInit k
       let xNext := st.1 - γ • st.2
-      (xNext, st.2 + clip τ (gradient f xNext - st.2)) := rfl
+      (xNext, st.2 + clip τ (gradient f xNext - st.2)) := by rfl
 
 /-- Primal iterate sequence `x_k` of single-node `Clip21-GD`. -/
 def singleNodeIter (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) (k : ℕ) : E :=
@@ -129,7 +131,7 @@ def singleNodeIter (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) (k : ℕ) : E 
 
 /-- Unfolding formula for `singleNodeIter`. -/
 theorem singleNodeIter_def (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) (k : ℕ) :
-    singleNodeIter f γ τ x₀ vInit k = (singleNodeState f γ τ x₀ vInit k).1 := rfl
+    singleNodeIter f γ τ x₀ vInit k = (singleNodeState f γ τ x₀ vInit k).1 := by rfl
 
 /-- Gradient estimator sequence `v_k` of single-node `Clip21-GD`. -/
 def singleNodeVel (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) (k : ℕ) : E :=
@@ -137,23 +139,23 @@ def singleNodeVel (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) (k : ℕ) : E :
 
 /-- Unfolding formula for `singleNodeVel`. -/
 theorem singleNodeVel_def (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) (k : ℕ) :
-    singleNodeVel f γ τ x₀ vInit k = (singleNodeState f γ τ x₀ vInit k).2 := rfl
+    singleNodeVel f γ τ x₀ vInit k = (singleNodeState f γ τ x₀ vInit k).2 := by rfl
 
 /-- Initial primal iterate `x_0 = x₀`. -/
 @[simp, grind =]
 theorem singleNodeIter_zero (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) :
-    singleNodeIter f γ τ x₀ vInit 0 = x₀ := rfl
+    singleNodeIter f γ τ x₀ vInit 0 = x₀ := by rfl
 
 /-- Primal iterate recursion `x_{k+1} = x_k - γ • v_k`. -/
 @[simp, grind =]
 theorem singleNodeIter_succ (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) (k : ℕ) :
     singleNodeIter f γ τ x₀ vInit (k + 1) =
-      singleNodeIter f γ τ x₀ vInit k - γ • singleNodeVel f γ τ x₀ vInit k := rfl
+      singleNodeIter f γ τ x₀ vInit k - γ • singleNodeVel f γ τ x₀ vInit k := by rfl
 
 /-- Initial gradient estimator `v_0 = vInit + clip τ (∇f(x₀) - vInit)`. -/
 @[simp, grind =]
 theorem singleNodeVel_zero (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) :
-    singleNodeVel f γ τ x₀ vInit 0 = vInit + clip τ (gradient f x₀ - vInit) := rfl
+    singleNodeVel f γ τ x₀ vInit 0 = vInit + clip τ (gradient f x₀ - vInit) := by rfl
 
 /-- Gradient estimator recursion `v_{k+1} = v_k + clip τ (∇f(x_{k+1}) - v_k)`. -/
 @[simp, grind =]
@@ -161,7 +163,7 @@ theorem singleNodeVel_succ (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) (k : �
     singleNodeVel f γ τ x₀ vInit (k + 1) =
       singleNodeVel f γ τ x₀ vInit k +
         clip τ (gradient f (singleNodeIter f γ τ x₀ vInit (k + 1)) -
-          singleNodeVel f γ τ x₀ vInit k) := rfl
+          singleNodeVel f γ τ x₀ vInit k) := by rfl
 
 /-- Shifted estimator sequence `v_{k-1}` (`vInit` at `k = 0` and `v_m` at `k = m + 1`). -/
 def singleNodePrevVel (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) : ℕ → E
@@ -171,12 +173,12 @@ def singleNodePrevVel (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) : ℕ → E
 /-- Shifted estimator at `0` equals `vInit`. -/
 @[simp, grind =]
 theorem singleNodePrevVel_zero (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) :
-    singleNodePrevVel f γ τ x₀ vInit 0 = vInit := rfl
+    singleNodePrevVel f γ τ x₀ vInit 0 = vInit := by rfl
 
 /-- Shifted estimator at `k + 1` equals `singleNodeVel ... k`. -/
 @[simp, grind =]
 theorem singleNodePrevVel_succ (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) (k : ℕ) :
-    singleNodePrevVel f γ τ x₀ vInit (k + 1) = singleNodeVel f γ τ x₀ vInit k := rfl
+    singleNodePrevVel f γ τ x₀ vInit (k + 1) = singleNodeVel f γ τ x₀ vInit k := by rfl
 
 /-- Unified update identity `v_k = v_{k-1} + clip τ (∇f(x_k) - v_{k-1})` for all `k ≥ 0`. -/
 theorem singleNodeVel_eq_prev_add_clip (f : E → ℝ) (γ τ : ℝ) (x₀ vInit : E) (k : ℕ) :
@@ -227,7 +229,7 @@ theorem singleNodeLyapunov_def (f : E → ℝ) (fInf γ τ : ℝ) (x₀ vInit : 
       let A := γ / (2 * (1 - (1 - η) * (1 - η / 2)))
       f (singleNodeIter f γ τ x₀ vInit k) - fInf +
         A * ‖gradient f (singleNodeIter f γ τ x₀ vInit k) -
-          singleNodeVel f γ τ x₀ vInit k‖ ^ 2 := rfl
+          singleNodeVel f γ τ x₀ vInit k‖ ^ 2 := by rfl
 
 /-- Initial Lyapunov value `φ_0` of single-node `Clip21-GD`. -/
 @[simp, grind =]
@@ -236,7 +238,7 @@ theorem singleNodeLyapunov_zero (f : E → ℝ) (fInf γ τ : ℝ) (x₀ vInit :
       let η := clipFactor τ (gradient f x₀)
       let A := γ / (2 * (1 - (1 - η) * (1 - η / 2)))
       f x₀ - fInf +
-        A * ‖gradient f x₀ - (vInit + clip τ (gradient f x₀ - vInit))‖ ^ 2 := rfl
+        A * ‖gradient f x₀ - (vInit + clip τ (gradient f x₀ - vInit))‖ ^ 2 := by rfl
 
 /-- Lyapunov value `φ_{k+1}` of single-node `Clip21-GD` at `k + 1`. -/
 @[simp, grind =]
@@ -246,7 +248,7 @@ theorem singleNodeLyapunov_succ (f : E → ℝ) (fInf γ τ : ℝ) (x₀ vInit :
       let A := γ / (2 * (1 - (1 - η) * (1 - η / 2)))
       f (singleNodeIter f γ τ x₀ vInit (k + 1)) - fInf +
         A * ‖gradient f (singleNodeIter f γ τ x₀ vInit (k + 1)) -
-          singleNodeVel f γ τ x₀ vInit (k + 1)‖ ^ 2 := rfl
+          singleNodeVel f γ τ x₀ vInit (k + 1)‖ ^ 2 := by rfl
 
 /-- Nonnegativity of `singleNodeLyapunov` whenever `0 ≤ γ`, `0 < τ`, and `∀ y, fInf ≤ f y`. -/
 theorem singleNodeLyapunov_nonneg {fInf γ τ : ℝ} {f : E → ℝ}
@@ -269,7 +271,7 @@ theorem singleNodeQuadStepsize_def (f : E → ℝ) (L τ : ℝ) (x₀ : E) :
     singleNodeQuadStepsize f L τ x₀ =
       let η := clipFactor τ (gradient f x₀)
       let β₁ := (1 - η) ^ 2 * (1 + 2 / η) / (1 - (1 - η) * (1 - η / 2))
-      (1 - 1 / Real.sqrt 2) / (L * (1 + Real.sqrt (1 + 2 * β₁))) := rfl
+      (1 - 1 / Real.sqrt 2) / (L * (1 + Real.sqrt (1 + 2 * β₁))) := by rfl
 
 /-- Radical-linear stepsize upper bound
 `τ ^ 2 / (4 * L ^ 2 * (√F₀ + √(F₀ + τ * G₀ / (√(2 * η) * L))) ^ 2)`. -/
@@ -286,7 +288,7 @@ theorem singleNodeRadStepsize_def (f : E → ℝ) (fInf L τ : ℝ) (x₀ : E) :
       let F₀ := f x₀ - fInf
       let G₀ := max 0 (‖gradient f x₀‖ - τ)
       τ ^ 2 / (4 * L ^ 2 *
-        (Real.sqrt F₀ + Real.sqrt (F₀ + τ * G₀ / (Real.sqrt (2 * η) * L))) ^ 2) := rfl
+        (Real.sqrt F₀ + Real.sqrt (F₀ + τ * G₀ / (Real.sqrt (2 * η) * L))) ^ 2) := by rfl
 
 /-- Maximal theoretical stepsize for single-node `Clip21-GD`:
 `(1 / L) * min ((1 - 1 / √2) / (1 + √(1 + 2 * β₁))) (τ ^ 2 / (4 * L * (√F₀ + √β₂) ^ 2))`. -/
@@ -308,7 +310,7 @@ theorem singleNodeMaxStepsize_def (f : E → ℝ) (fInf L τ : ℝ) (x₀ : E) :
       let β₁ := (1 - η) ^ 2 * (1 + 2 / η) / (1 - (1 - η) * (1 - η / 2))
       let β₂ := F₀ + τ * G₀ / (Real.sqrt (2 * η) * L)
       (1 / L) * min ((1 - 1 / Real.sqrt 2) / (1 + Real.sqrt (1 + 2 * β₁)))
-        (τ ^ 2 / (4 * L * (Real.sqrt F₀ + Real.sqrt β₂) ^ 2)) := rfl
+        (τ ^ 2 / (4 * L * (Real.sqrt F₀ + Real.sqrt β₂) ^ 2)) := by rfl
 
 /-- Decomposition of `singleNodeMaxStepsize` as `min` of the two branches for `0 ≤ L`. -/
 theorem singleNodeMaxStepsize_eq_min (f : E → ℝ) (fInf : ℝ) {L : ℝ} (hL : 0 ≤ L)

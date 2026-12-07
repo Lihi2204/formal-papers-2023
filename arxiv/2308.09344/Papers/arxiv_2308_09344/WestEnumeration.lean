@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Bao, Giulio Cerbai, Yunseo
    Choi, Katelyn Gan, Owen Zhang, "On a conjecture on pattern-avoiding machines",
-   arXiv:2308.09344 (v1), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
+   arXiv:2308.09344 (v2), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -43,7 +43,7 @@ algebraic generating-series characterization for OEIS A102407 under standard Lea
 ## Source correspondence
 
 Corresponds to Christopher Bao, Giulio Cerbai, Yunseo Choi, Katelyn Gan, and Owen Zhang,
-*On a conjecture on pattern-avoiding machines*, `arXiv:2308.09344v1`
+*On a conjecture on pattern-avoiding machines*, `arXiv:2308.09344v2`
 (`paper_single_file.tex`):
 - Section 3 (`\label{section_132_321}`): `gSeq`, `fSeq`.
 - Lemma 3.19 (`\label{recursion1}`): `fSeq_eq_sub`.

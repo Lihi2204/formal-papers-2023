@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv-2306.00752"
-  description: "Complete Lean 4 formalization of *Robust covariance estimation with missing values and cell-wise contamination* (`arXiv:2306.00752v1`, `math.ST`, 2023-06-01) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero unproved hypotheses."
+  description: "Complete Lean 4 formalization of *Robust covariance estimation with missing values and cell-wise contamination* (`arXiv:2306.00752v3`, `math.ST`, 2023-06-01) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero unproved hypotheses."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2306.00752"
     source_category: "arxiv"
     arxiv: "2306.00752"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     language: "en"
 
 classification:

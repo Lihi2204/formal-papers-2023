@@ -30,27 +30,28 @@ Semi-discrete and fully discrete continuous Galerkin $P_1$ log-density finite el
 the porous medium equation, together with mass conservation, positivity preservation, energy
 dissipation, and repaired uniform bound preservation from Arjun Vijaywargiya and Guosheng Fu,
 *Two Finite Element Approaches for the Porous Medium Equation that are Positivity Preserving and
-Energy Stable* (`arXiv:2303.14216`, `main.tex`, Section 2, lines
+Energy Stable* (`arXiv:2303.14216v1`, `main.tex`, Section 2, lines
 202–445):
 
 1. **Schemes & vertex-quadrature stiffness**:
-   `SimplicialMesh.lumpedStiffness` (`\eqref{mlquad}` vertex quadrature for
-   stiffness), `IsSemiDiscreteLogDensity` (`\eqref{fem}`) with mass conservation
+   `SimplicialMesh.lumpedStiffness` (vertex quadrature (8) for stiffness),
+   `IsSemiDiscreteLogDensity` ((5)) with mass conservation
    `mass_deriv_zero_of_isSemiDiscreteLogDensity` and
    `mass_eq_of_isSemiDiscreteLogDensity`,
-   `IsLogDensityInitial` (`\eqref{ic}`) with vertex-to-domain exponential bound
+   `IsLogDensityInitial` ((6)) with vertex-to-domain exponential bound
    propagation `mem_Icc_exp_of_mem_p1Space_of_vertices`,
-   `IsLogDensityStep` (`\eqref{semi-imp}`), `discreteLogEnergy`,
+   `IsLogDensityStep` and `IsLogDensitySeq` ((7)), `discreteLogEnergy`,
    and diagonal lumped mass entries `SimplicialMesh.lumpedMassDiag`.
-2. **Positivity, mass conservation & energy dissipation (`\label{thm:pp}`)**:
-   Pointwise Taylor identity `exists_exp_mul_sub_eq_taylor` (`\eqref{Taylor1}`),
-   positivity `exp_pos_of_isLogDensityStep`, general and concrete mass conservation
-   `mass_conservation_of_isLogDensityStep` (`\eqref{massproof}`), and exact and
-   inequality forms of energy dissipation (`\eqref{energyproof}`) for `mass` and `lumpedMass`.
-3. **Repaired uniform bound preservation (`\label{thm:bdd}`)**:
-   Nodal and domain-wide lower, upper, and two-sided uniform bounds for the mass-lumped,
-   edge-stiffness scheme under nonnegative assembled edge weights
-   `∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e`.
+2. **Positivity, mass conservation & energy dissipation (Theorem 2.1)**:
+   Pointwise Taylor identity `exists_exp_mul_sub_eq_taylor` ((15)),
+   positivity `exp_pos_of_isLogDensityStep` / `exp_pos_of_isLogDensitySeq`,
+   general and concrete mass conservation `mass_conservation_of_isLogDensityStep` /
+   `mass_conservation_of_isLogDensitySeq` ((14)), and exact and inequality forms
+   of energy dissipation ((16)) for `mass` and `lumpedMass`.
+3. **Repaired uniform bound preservation (Theorem 2.3)**:
+   Nodal and domain-wide lower, upper, and two-sided uniform bounds (both single-step and
+   `ℕ`-indexed sequence forms) for the mass-lumped, edge-stiffness scheme under nonnegative
+   assembled edge weights `∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e`.
 
 ## Main declarations
 
@@ -58,32 +59,42 @@ Energy Stable* (`arXiv:2303.14216`, `main.tex`, Section 2, lines
   `mass_deriv_zero_of_isSemiDiscreteLogDensity`,
   `mass_eq_of_isSemiDiscreteLogDensity`,
   `IsLogDensityInitial`, `mem_Icc_exp_of_mem_p1Space_of_vertices`,
-  `IsLogDensityStep`, `discreteLogEnergy`,
-  `SimplicialMesh.lumpedMassDiag`, `lumpedMass_hatBasis_eq`.
+  `IsLogDensityStep`, `IsLogDensitySeq`, `isLogDensitySeq_mem_p1Space`,
+  `discreteLogEnergy`, `SimplicialMesh.lumpedMassDiag`, `lumpedMass_hatBasis_eq`.
 - `exists_exp_mul_sub_eq_taylor`, `exp_mul_sub_ge_sub`,
-  `exp_pos_of_isLogDensityStep`,
-  `mass_conservation_of_isLogDensityStep`,
-  `mass_conservation_mass_stiffness`,
-  `mass_conservation_lumpedMass_stiffness`,
-  `mass_conservation_lumpedMass_edgeStiffness`,
+  `exp_pos_of_isLogDensityStep`, `exp_pos_of_isLogDensitySeq`,
+  `mass_conservation_of_isLogDensityStep`, `mass_conservation_of_isLogDensitySeq`,
+  `mass_conservation_mass_stiffness`, `mass_conservation_seq_mass_stiffness`,
+  `mass_conservation_lumpedMass_stiffness`, `mass_conservation_seq_lumpedMass_stiffness`,
+  `mass_conservation_lumpedMass_edgeStiffness`, `mass_conservation_seq_lumpedMass_edgeStiffness`,
   `mass_conservation_lumpedMass_lumpedStiffness`,
+  `mass_conservation_seq_lumpedMass_lumpedStiffness`,
   `energy_dissipation_eq_mass_stiffness`,
   `energy_dissipation_taylor_eq_mass_stiffness`,
   `energy_dissipation_mass_stiffness`,
   `energy_dissipation_mass_stiffness_nonpos`,
+  `energy_antitone_seq_mass_stiffness`,
   `energy_dissipation_eq_lumpedMass`,
   `energy_dissipation_lumpedMass`,
   `energy_dissipation_lumpedMass_nonpos`,
   `edgeHarmonicAvg_nonneg_of_mem_p1Space`,
-  `energy_dissipation_lumpedMass_stiffness`,
-  `energy_dissipation_lumpedMass_edgeStiffness`,
-  `energy_dissipation_lumpedMass_lumpedStiffness`.
+  `energy_dissipation_lumpedMass_stiffness`, `energy_antitone_seq_lumpedMass_stiffness`,
+  `energy_dissipation_lumpedMass_edgeStiffness`, `energy_antitone_seq_lumpedMass_edgeStiffness`,
+  `energy_dissipation_lumpedMass_lumpedStiffness`,
+  `energy_antitone_seq_lumpedMass_lumpedStiffness`.
 - `uniform_lower_bound_nodal_logDensityStep_edgeStiffness`,
   `uniform_lower_bound_logDensityStep_edgeStiffness`,
   `uniform_upper_bound_nodal_logDensityStep_edgeStiffness`,
   `uniform_upper_bound_logDensityStep_edgeStiffness`,
   `uniform_bounds_nodal_logDensityStep_edgeStiffness`,
-  `uniform_bounds_logDensityStep_edgeStiffness`.
+  `uniform_bounds_logDensityStep_edgeStiffness`,
+  `uniform_lower_bound_nodal_logDensitySeq_edgeStiffness`,
+  `uniform_lower_bound_logDensitySeq_edgeStiffness`,
+  `uniform_upper_bound_nodal_logDensitySeq_edgeStiffness`,
+  `uniform_upper_bound_logDensitySeq_edgeStiffness`,
+  `uniform_bounds_nodal_logDensitySeq_edgeStiffness`,
+  `uniform_bounds_logDensitySeq_edgeStiffness`,
+  `uniform_bounds_logDensitySeq_edgeStiffness_of_initial`.
 
 ## Source correspondence
 
@@ -100,7 +111,7 @@ Energy Stable* (`arXiv:2303.14216`, `main.tex`, Section 2, lines
   sharp repaired theorem under `∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_14216
 
@@ -139,13 +150,13 @@ theorem lumpedStiffness_def [NeZero d] (mesh : SimplicialMesh Ω)
     mesh.lumpedStiffness γ α β =
       ∑ K ∈ mesh.elems,
         (∑ i : Fin (d + 1), (K.volume / ((d : ℝ) + 1)) * γ (K.points i)) *
-          ⟪localGrad K α, localGrad K β⟫ := rfl
+          ⟪localGrad K α, localGrad K β⟫ := by rfl
 
 /-- Symmetry of `mesh.lumpedStiffness` in its trial and test arguments. -/
 theorem lumpedStiffness_comm [NeZero d] (mesh : SimplicialMesh Ω)
     (γ α β : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.lumpedStiffness γ α β = mesh.lumpedStiffness γ β α := by
-  simp_rw [lumpedStiffness_def, real_inner_comm]
+  simp_rw [mesh.lumpedStiffness_def, real_inner_comm]
 
 /-- Positive semidefiniteness of `mesh.lumpedStiffness` when `γ ≥ 0` on `mesh.vertices`. -/
 theorem lumpedStiffness_self_nonneg [NeZero d] (mesh : SimplicialMesh Ω)
@@ -162,7 +173,8 @@ theorem lumpedStiffness_add_left [NeZero d] (mesh : SimplicialMesh Ω)
     (γ α₁ α₂ β : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.lumpedStiffness γ (α₁ + α₂) β =
       mesh.lumpedStiffness γ α₁ β + mesh.lumpedStiffness γ α₂ β := by
-  simp_rw [lumpedStiffness_def, localGrad_add, inner_add_left, mul_add, Finset.sum_add_distrib]
+  simp_rw [mesh.lumpedStiffness_def, localGrad_add, inner_add_left, mul_add,
+    Finset.sum_add_distrib]
 
 /-- Additivity of `mesh.lumpedStiffness` in its second function argument. -/
 theorem lumpedStiffness_add_right [NeZero d] (mesh : SimplicialMesh Ω)
@@ -176,7 +188,7 @@ theorem lumpedStiffness_add_right [NeZero d] (mesh : SimplicialMesh Ω)
 theorem lumpedStiffness_smul_left [NeZero d] (mesh : SimplicialMesh Ω) (c : ℝ)
     (γ α β : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.lumpedStiffness γ (c • α) β = c * mesh.lumpedStiffness γ α β := by
-  simp_rw [lumpedStiffness_def, localGrad_smul, real_inner_smul_left, Finset.mul_sum]
+  simp_rw [mesh.lumpedStiffness_def, localGrad_smul, real_inner_smul_left, Finset.mul_sum]
   refine Finset.sum_congr rfl fun K _ ↦ by ring
 
 /-- Homogeneity of `mesh.lumpedStiffness` in its second function argument. -/
@@ -195,8 +207,7 @@ theorem lumpedStiffness_oneP1_left [NeZero d] (mesh : SimplicialMesh Ω)
     rw [localGrad_def]
     have hpt : ∀ i : Fin (d + 1), mesh.oneP1 (K.points i) = 1 := fun i ↦
       mesh.oneP1_apply_of_mem (mesh.closedSimplex_subset_closure hK (K.point_mem_closedSimplex i))
-    simp_rw [hpt]
-    exact localGrad_const K 1
+    simp_rw [hpt, one_smul, K.sum_barycentricGrad]
   rw [hloc, inner_zero_left, mul_zero]
 
 /-- Vanishing of `mesh.lumpedStiffness` when the second function argument is `mesh.oneP1`. -/
@@ -212,7 +223,7 @@ noncomputable def lumpedMassDiag (mesh : SimplicialMesh Ω)
 
 /-- Definitional unfolding of `SimplicialMesh.lumpedMassDiag`. -/
 theorem lumpedMassDiag_def (mesh : SimplicialMesh Ω) (v : mesh.vertices) :
-    mesh.lumpedMassDiag v = mesh.vertexPatchVolume v.1 / ((d : ℝ) + 1) := rfl
+    mesh.lumpedMassDiag v = mesh.vertexPatchVolume v.1 / ((d : ℝ) + 1) := by rfl
 
 /-- Strict positivity of each diagonal lumped mass entry `mesh.lumpedMassDiag v`. -/
 theorem lumpedMassDiag_pos (mesh : SimplicialMesh Ω) (v : mesh.vertices) :
@@ -287,8 +298,7 @@ theorem isSemiDiscreteLogDensity_iff (mesh : SimplicialMesh Ω) (m : ℝ)
       (∀ x ∈ closure Ω, ∀ t, 0 < t → DifferentiableAt ℝ (fun s ↦ u s x) t) ∧
       ∀ t, 0 < t → ∀ v ∈ mesh.p1Space,
         mesh.mass (fun x ↦ deriv (fun s ↦ Real.exp (u s x)) t) v +
-          mesh.stiffness (fun x ↦ m * Real.exp (m * u t x)) (u t) v = 0 :=
-  Iff.rfl
+          mesh.stiffness (fun x ↦ m * Real.exp (m * u t x)) (u t) v = 0 := by rfl
 
 /-- Testing the semi-discrete log-density equation with `mesh.oneP1` shows that the mass pairing
 of `∂_t exp(u_h)` against `mesh.oneP1` vanishes for every `t > 0`. -/
@@ -497,8 +507,7 @@ def IsLogDensityInitial (mesh : SimplicialMesh Ω)
 theorem isLogDensityInitial_iff (mesh : SimplicialMesh Ω)
     (ρ₀ u₀ : EuclideanSpace ℝ (Fin d) → ℝ) :
     IsLogDensityInitial mesh ρ₀ u₀ ↔
-      u₀ ∈ mesh.p1Space ∧ ∀ v ∈ mesh.vertices, 0 < ρ₀ v ∧ u₀ v = Real.log (ρ₀ v) :=
-  Iff.rfl
+      u₀ ∈ mesh.p1Space ∧ ∀ v ∈ mesh.vertices, 0 < ρ₀ v ∧ u₀ v = Real.log (ρ₀ v) := by rfl
 
 /-- Lower bound propagation from mesh vertices to `closure Ω` for `u ∈ mesh.p1Space`
 (`0 < ε₁`). -/
@@ -587,8 +596,36 @@ theorem isLogDensityStep_iff (mesh : SimplicialMesh Ω)
     IsLogDensityStep mesh M A m Δt uPrev uNext ↔
       uPrev ∈ mesh.p1Space ∧ uNext ∈ mesh.p1Space ∧ ∀ v ∈ mesh.p1Space,
         M (fun x ↦ (Real.exp (uNext x) - Real.exp (uPrev x)) / Δt) v +
-          A (fun x ↦ m * Real.exp (m * uPrev x)) uNext v = 0 :=
-  Iff.rfl
+          A (fun x ↦ m * Real.exp (m * uPrev x)) uNext v = 0 := by rfl
+
+/-- `ℕ`-indexed sequence of iterates `(u n)_{n : ℕ}` of the fully discrete semi-implicit
+log-density FEM scheme starting from `u 0 ∈ mesh.p1Space`. -/
+def IsLogDensitySeq (mesh : SimplicialMesh Ω)
+    (M : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ)
+    (A : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) →
+      (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ)
+    (m Δt : ℝ) (u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
+  u 0 ∈ mesh.p1Space ∧ ∀ n : ℕ, IsLogDensityStep mesh M A m Δt (u n) (u (n + 1))
+
+/-- Characterization of `IsLogDensitySeq`. -/
+@[grind =]
+theorem isLogDensitySeq_iff (mesh : SimplicialMesh Ω)
+    (M : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ)
+    (A : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) →
+      (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ)
+    (m Δt : ℝ) (u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ) :
+    IsLogDensitySeq mesh M A m Δt u ↔
+      u 0 ∈ mesh.p1Space ∧ ∀ n : ℕ, IsLogDensityStep mesh M A m Δt (u n) (u (n + 1)) := by rfl
+
+/-- Every iterate `u n` of a discrete log-density sequence lies in `mesh.p1Space`. -/
+theorem isLogDensitySeq_mem_p1Space {mesh : SimplicialMesh Ω}
+    {M : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ}
+    {A : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) →
+      (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ}
+    {m Δt : ℝ} {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh M A m Δt u) : ∀ n : ℕ, u n ∈ mesh.p1Space
+  | 0 => hseq.1
+  | n + 1 => (hseq.2 n).2.1
 
 /-- Discrete log-density energy $E_h^n = \mathcal{M}(\exp(u_h^n), u_h^n - 1)$. -/
 noncomputable def discreteLogEnergy
@@ -600,7 +637,7 @@ noncomputable def discreteLogEnergy
 theorem discreteLogEnergy_def
     (M : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ)
     (u : EuclideanSpace ℝ (Fin d) → ℝ) :
-    discreteLogEnergy M u = M (fun x ↦ Real.exp (u x)) (fun x ↦ u x - 1) := rfl
+    discreteLogEnergy M u = M (fun x ↦ Real.exp (u x)) (fun x ↦ u x - 1) := by rfl
 
 end SemiDiscreteAndInitial
 
@@ -677,6 +714,37 @@ theorem exp_mul_sub_ge_sub (a b : ℝ) :
   have hnonneg : 0 ≤ (1 / 2 : ℝ) * Real.exp ξ * (a - b) ^ 2 := by positivity
   linarith
 
+private lemma exp_mass_pos_of_mem_p1Space {mesh : SimplicialMesh Ω}
+    {u : EuclideanSpace ℝ (Fin d) → ℝ} (hu : u ∈ mesh.p1Space) :
+    (∀ x, 0 < Real.exp (u x)) ∧ 0 < mesh.mass (fun x ↦ Real.exp (u x)) mesh.oneP1 := by
+  refine ⟨fun x ↦ Real.exp_pos (u x), ?_⟩
+  obtain ⟨x₀, hx₀⟩ := mesh.vertices_nonempty
+  have hx₀_cl : x₀ ∈ closure Ω := mesh.mem_closure_of_mem_vertices hx₀
+  have hcont : ContinuousOn (fun x ↦ Real.exp (u x)) (closure Ω) :=
+    continuousOn_exp_of_mem_p1Space mesh hu
+  obtain ⟨xm, -, hmin⟩ := mesh.compact_closure.exists_isMinOn ⟨x₀, hx₀_cl⟩ hcont
+  have hcm : 0 < Real.exp (u xm) := Real.exp_pos _
+  have hvol : 0 < volume.real (closure Ω) := mesh.volume_closure_pos
+  have hint : IntegrableOn (fun x ↦ Real.exp (u x)) (closure Ω) :=
+    integrableOn_closure_of_continuousOn mesh hcont
+  have hconst : IntegrableOn (fun _ : EuclideanSpace ℝ (Fin d) ↦ Real.exp (u xm))
+      (closure Ω) :=
+    integrableOn_const (hs := mesh.volume_closure_lt_top.ne)
+  have hmono : Real.exp (u xm) * volume.real (closure Ω) ≤
+      ∫ x in closure Ω, Real.exp (u x) := by
+    calc Real.exp (u xm) * volume.real (closure Ω)
+        = ∫ _x in closure Ω, Real.exp (u xm) := by
+          rw [setIntegral_const, smul_eq_mul, mul_comm]
+      _ ≤ ∫ x in closure Ω, Real.exp (u x) :=
+          setIntegral_mono_on hconst hint isClosed_closure.measurableSet fun x hx ↦ hmin hx
+  have hmass_eq : mesh.mass (fun x ↦ Real.exp (u x)) mesh.oneP1 =
+      ∫ x in closure Ω, Real.exp (u x) := by
+    rw [mesh.mass_def]
+    exact setIntegral_congr_fun isClosed_closure.measurableSet fun x hx ↦ by
+      rw [mesh.oneP1_apply_of_mem hx, mul_one]
+  rw [hmass_eq]
+  exact lt_of_lt_of_le (mul_pos hcm hvol) hmono
+
 /-- Positivity of reconstructed density: any discrete step `uNext` satisfies $0 < \exp(u^n(x))$
 everywhere and has strictly positive total `mesh.mass`. -/
 theorem exp_pos_of_isLogDensityStep {mesh : SimplicialMesh Ω}
@@ -685,34 +753,8 @@ theorem exp_pos_of_isLogDensityStep {mesh : SimplicialMesh Ω}
       (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ}
     {m Δt : ℝ} {uPrev uNext : EuclideanSpace ℝ (Fin d) → ℝ}
     (hstep : IsLogDensityStep mesh M A m Δt uPrev uNext) :
-    (∀ x, 0 < Real.exp (uNext x)) ∧ 0 < mesh.mass (fun x ↦ Real.exp (uNext x)) mesh.oneP1 := by
-  refine ⟨fun x ↦ Real.exp_pos (uNext x), ?_⟩
-  obtain ⟨x₀, hx₀⟩ := mesh.vertices_nonempty
-  have hx₀_cl : x₀ ∈ closure Ω := mesh.mem_closure_of_mem_vertices hx₀
-  have hcont : ContinuousOn (fun x ↦ Real.exp (uNext x)) (closure Ω) :=
-    continuousOn_exp_of_mem_p1Space mesh hstep.2.1
-  obtain ⟨xm, -, hmin⟩ := mesh.compact_closure.exists_isMinOn ⟨x₀, hx₀_cl⟩ hcont
-  have hcm : 0 < Real.exp (uNext xm) := Real.exp_pos _
-  have hvol : 0 < volume.real (closure Ω) := mesh.volume_closure_pos
-  have hint : IntegrableOn (fun x ↦ Real.exp (uNext x)) (closure Ω) :=
-    integrableOn_closure_of_continuousOn mesh hcont
-  have hconst : IntegrableOn (fun _ : EuclideanSpace ℝ (Fin d) ↦ Real.exp (uNext xm))
-      (closure Ω) :=
-    integrableOn_const (hs := mesh.volume_closure_lt_top.ne)
-  have hmono : Real.exp (uNext xm) * volume.real (closure Ω) ≤
-      ∫ x in closure Ω, Real.exp (uNext x) := by
-    calc Real.exp (uNext xm) * volume.real (closure Ω)
-        = ∫ _x in closure Ω, Real.exp (uNext xm) := by
-          rw [setIntegral_const, smul_eq_mul, mul_comm]
-      _ ≤ ∫ x in closure Ω, Real.exp (uNext x) :=
-          setIntegral_mono_on hconst hint isClosed_closure.measurableSet fun x hx ↦ hmin hx
-  have hmass_eq : mesh.mass (fun x ↦ Real.exp (uNext x)) mesh.oneP1 =
-      ∫ x in closure Ω, Real.exp (uNext x) := by
-    rw [mesh.mass_def]
-    exact setIntegral_congr_fun isClosed_closure.measurableSet fun x hx ↦ by
-      rw [mesh.oneP1_apply_of_mem hx, mul_one]
-  rw [hmass_eq]
-  exact lt_of_lt_of_le (mul_pos hcm hvol) hmono
+    (∀ x, 0 < Real.exp (uNext x)) ∧ 0 < mesh.mass (fun x ↦ Real.exp (uNext x)) mesh.oneP1 :=
+  exp_mass_pos_of_mem_p1Space hstep.2.1
 
 /-- General discrete mass conservation for any linear mass operator `M` and stiffness operator
 `A` vanishing against `mesh.oneP1` on the right (`0 < Δt`). -/
@@ -1241,5 +1283,214 @@ theorem uniform_bounds_logDensityStep_edgeStiffness [NeZero d]
       (fun v hv ↦ hprev v (mesh.mem_closure_of_mem_vertices hv))) hx
 
 end UniformBounds
+
+/-! ### 4. Discrete Time-Step Sequence Properties (Theorems 2.1 and 2.3) -/
+
+section DiscreteSequences
+
+variable {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
+
+/-- Positivity of reconstructed densities along every time level `n : ℕ` of a discrete
+log-density sequence. -/
+theorem exp_pos_of_isLogDensitySeq {mesh : SimplicialMesh Ω}
+    {M : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ}
+    {A : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) →
+      (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ}
+    {m Δt : ℝ} {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh M A m Δt u) (n : ℕ) :
+    (∀ x, 0 < Real.exp (u n x)) ∧ 0 < mesh.mass (fun x ↦ Real.exp (u n x)) mesh.oneP1 :=
+  exp_mass_pos_of_mem_p1Space (isLogDensitySeq_mem_p1Space hseq n)
+
+/-- General discrete mass conservation across all time levels `n : ℕ`. -/
+theorem mass_conservation_of_isLogDensitySeq (mesh : SimplicialMesh Ω)
+    {M : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ}
+    {A : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ) →
+      (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ}
+    {m Δt : ℝ} {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh M A m Δt u) (hdt : 0 < Δt)
+    (hM_add : ∀ α β, ContinuousOn α (closure Ω) → ContinuousOn β (closure Ω) →
+      M (α + β) mesh.oneP1 = M α mesh.oneP1 + M β mesh.oneP1)
+    (hM_smul : ∀ c α, M (c • α) mesh.oneP1 = c * M α mesh.oneP1)
+    (hA : ∀ n : ℕ, A (fun x ↦ m * Real.exp (m * u n x)) (u (n + 1)) mesh.oneP1 = 0) :
+    ∀ n : ℕ, M (fun x ↦ Real.exp (u n x)) mesh.oneP1 =
+      M (fun x ↦ Real.exp (u 0 x)) mesh.oneP1 := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    exact (mass_conservation_of_isLogDensityStep mesh (hseq.2 n) hdt hM_add hM_smul (hA n)).trans
+      ih
+
+/-- Sequence mass conservation for `(mesh.mass, mesh.stiffness)` (`0 < Δt`). -/
+theorem mass_conservation_seq_mass_stiffness (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.mass mesh.stiffness m Δt u) (hdt : 0 < Δt) (n : ℕ) :
+    mesh.mass (fun x ↦ Real.exp (u n x)) mesh.oneP1 =
+      mesh.mass (fun x ↦ Real.exp (u 0 x)) mesh.oneP1 :=
+  mass_conservation_of_isLogDensitySeq mesh hseq hdt (mass_add_oneP1_of_continuousOn mesh)
+    (fun c α ↦ mesh.mass_smul_left c α mesh.oneP1) (fun _ ↦ mesh.stiffness_oneP1_right _ _) n
+
+/-- Sequence mass conservation for `(mesh.lumpedMass, mesh.stiffness)` (`0 < Δt`). -/
+theorem mass_conservation_seq_lumpedMass_stiffness (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.stiffness m Δt u) (hdt : 0 < Δt) (n : ℕ) :
+    mesh.lumpedMass (fun x ↦ Real.exp (u n x)) mesh.oneP1 =
+      mesh.lumpedMass (fun x ↦ Real.exp (u 0 x)) mesh.oneP1 :=
+  mass_conservation_of_isLogDensitySeq mesh hseq hdt
+    (fun α β _ _ ↦ mesh.lumpedMass_add_left α β mesh.oneP1)
+    (fun c α ↦ mesh.lumpedMass_smul_left c α mesh.oneP1)
+    (fun _ ↦ mesh.stiffness_oneP1_right _ _) n
+
+/-- Sequence mass conservation for `(mesh.lumpedMass, mesh.edgeStiffness)` (`0 < Δt`). -/
+theorem mass_conservation_seq_lumpedMass_edgeStiffness [NeZero d] (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.edgeStiffness m Δt u) (hdt : 0 < Δt)
+    (n : ℕ) :
+    mesh.lumpedMass (fun x ↦ Real.exp (u n x)) mesh.oneP1 =
+      mesh.lumpedMass (fun x ↦ Real.exp (u 0 x)) mesh.oneP1 :=
+  mass_conservation_of_isLogDensitySeq mesh hseq hdt
+    (fun α β _ _ ↦ mesh.lumpedMass_add_left α β mesh.oneP1)
+    (fun c α ↦ mesh.lumpedMass_smul_left c α mesh.oneP1)
+    (fun _ ↦ mesh.edgeStiffness_oneP1_right _ _) n
+
+/-- Sequence mass conservation for `(mesh.lumpedMass, mesh.lumpedStiffness)` (`0 < Δt`). -/
+theorem mass_conservation_seq_lumpedMass_lumpedStiffness [NeZero d] (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.lumpedStiffness m Δt u) (hdt : 0 < Δt)
+    (n : ℕ) :
+    mesh.lumpedMass (fun x ↦ Real.exp (u n x)) mesh.oneP1 =
+      mesh.lumpedMass (fun x ↦ Real.exp (u 0 x)) mesh.oneP1 :=
+  mass_conservation_of_isLogDensitySeq mesh hseq hdt
+    (fun α β _ _ ↦ mesh.lumpedMass_add_left α β mesh.oneP1)
+    (fun c α ↦ mesh.lumpedMass_smul_left c α mesh.oneP1)
+    (fun _ ↦ mesh.lumpedStiffness_oneP1_right _ _) n
+
+/-- Energy monotonicity across all time levels `n : ℕ` for `(mesh.mass, mesh.stiffness)`. -/
+theorem energy_antitone_seq_mass_stiffness (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hm : 0 ≤ m) {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.mass mesh.stiffness m Δt u) (hdt : 0 < Δt) :
+    Antitone (fun n : ℕ ↦ discreteLogEnergy mesh.mass (u n)) :=
+  antitone_nat_of_succ_le fun n ↦
+    energy_dissipation_mass_stiffness_nonpos mesh hm (hseq.2 n) hdt
+
+/-- Energy monotonicity across all time levels `n : ℕ` for `(mesh.lumpedMass, mesh.stiffness)`. -/
+theorem energy_antitone_seq_lumpedMass_stiffness (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hm : 0 ≤ m) {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.stiffness m Δt u) (hdt : 0 < Δt) :
+    Antitone (fun n : ℕ ↦ discreteLogEnergy mesh.lumpedMass (u n)) :=
+  antitone_nat_of_succ_le fun n ↦
+    energy_dissipation_lumpedMass_stiffness mesh hm (hseq.2 n) hdt
+
+/-- Energy monotonicity across all time levels `n : ℕ` for
+`(mesh.lumpedMass, mesh.edgeStiffness)`. -/
+theorem energy_antitone_seq_lumpedMass_edgeStiffness [NeZero d] (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hm : 0 ≤ m) (hw : ∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e)
+    {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.edgeStiffness m Δt u) (hdt : 0 < Δt) :
+    Antitone (fun n : ℕ ↦ discreteLogEnergy mesh.lumpedMass (u n)) :=
+  antitone_nat_of_succ_le fun n ↦
+    energy_dissipation_lumpedMass_edgeStiffness mesh hm hw (hseq.2 n) hdt
+
+/-- Energy monotonicity across all time levels `n : ℕ` for
+`(mesh.lumpedMass, mesh.lumpedStiffness)`. -/
+theorem energy_antitone_seq_lumpedMass_lumpedStiffness [NeZero d] (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hm : 0 ≤ m) {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.lumpedStiffness m Δt u) (hdt : 0 < Δt) :
+    Antitone (fun n : ℕ ↦ discreteLogEnergy mesh.lumpedMass (u n)) :=
+  antitone_nat_of_succ_le fun n ↦
+    energy_dissipation_lumpedMass_lumpedStiffness mesh hm (hseq.2 n) hdt
+
+/-- Nodal lower bound preservation across all `n : ℕ` for `(lumpedMass, edgeStiffness)`. -/
+theorem uniform_lower_bound_nodal_logDensitySeq_edgeStiffness [NeZero d]
+    (mesh : SimplicialMesh Ω) {m Δt ε₁ : ℝ} (hm : 0 ≤ m) (hdt : 0 < Δt)
+    (hw : ∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e)
+    {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.edgeStiffness m Δt u)
+    (hinit : ∀ v ∈ mesh.vertices, ε₁ ≤ Real.exp (u 0 v)) :
+    ∀ n : ℕ, ∀ v ∈ mesh.vertices, ε₁ ≤ Real.exp (u n v) := by
+  intro n
+  induction n with
+  | zero => exact hinit
+  | succ n ih =>
+    exact uniform_lower_bound_nodal_logDensityStep_edgeStiffness mesh hm hdt hw (hseq.2 n) ih
+
+/-- Domain-wide lower bound preservation across all `n : ℕ` on `closure Ω`. -/
+theorem uniform_lower_bound_logDensitySeq_edgeStiffness [NeZero d]
+    (mesh : SimplicialMesh Ω) {m Δt ε₁ : ℝ} (hm : 0 ≤ m) (hdt : 0 < Δt) (hε₁ : 0 < ε₁)
+    (hw : ∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e)
+    {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.edgeStiffness m Δt u)
+    (hinit : ∀ x ∈ closure Ω, ε₁ ≤ Real.exp (u 0 x)) (n : ℕ) :
+    ∀ x ∈ closure Ω, ε₁ ≤ Real.exp (u n x) :=
+  fun _ hx ↦ le_exp_of_mem_p1Space_of_vertices mesh (isLogDensitySeq_mem_p1Space hseq n) hε₁
+    (uniform_lower_bound_nodal_logDensitySeq_edgeStiffness mesh hm hdt hw hseq
+      (fun v hv ↦ hinit v (mesh.mem_closure_of_mem_vertices hv)) n) hx
+
+/-- Nodal upper bound preservation across all `n : ℕ` for `(lumpedMass, edgeStiffness)`. -/
+theorem uniform_upper_bound_nodal_logDensitySeq_edgeStiffness [NeZero d]
+    (mesh : SimplicialMesh Ω) {m Δt ε₂ : ℝ} (hm : 0 ≤ m) (hdt : 0 < Δt)
+    (hw : ∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e)
+    {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.edgeStiffness m Δt u)
+    (hinit : ∀ v ∈ mesh.vertices, Real.exp (u 0 v) ≤ ε₂) :
+    ∀ n : ℕ, ∀ v ∈ mesh.vertices, Real.exp (u n v) ≤ ε₂ := by
+  intro n
+  induction n with
+  | zero => exact hinit
+  | succ n ih =>
+    exact uniform_upper_bound_nodal_logDensityStep_edgeStiffness mesh hm hdt hw (hseq.2 n) ih
+
+/-- Domain-wide upper bound preservation across all `n : ℕ` on `closure Ω`. -/
+theorem uniform_upper_bound_logDensitySeq_edgeStiffness [NeZero d]
+    (mesh : SimplicialMesh Ω) {m Δt ε₂ : ℝ} (hm : 0 ≤ m) (hdt : 0 < Δt)
+    (hw : ∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e)
+    {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.edgeStiffness m Δt u)
+    (hinit : ∀ x ∈ closure Ω, Real.exp (u 0 x) ≤ ε₂) (n : ℕ) :
+    ∀ x ∈ closure Ω, Real.exp (u n x) ≤ ε₂ :=
+  fun _ hx ↦ exp_le_of_mem_p1Space_of_vertices mesh (isLogDensitySeq_mem_p1Space hseq n)
+    (uniform_upper_bound_nodal_logDensitySeq_edgeStiffness mesh hm hdt hw hseq
+      (fun v hv ↦ hinit v (mesh.mem_closure_of_mem_vertices hv)) n) hx
+
+/-- Two-sided nodal uniform bound preservation across all `n : ℕ`. -/
+theorem uniform_bounds_nodal_logDensitySeq_edgeStiffness [NeZero d]
+    (mesh : SimplicialMesh Ω) {m Δt ε₁ ε₂ : ℝ} (hm : 0 ≤ m) (hdt : 0 < Δt)
+    (hw : ∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e)
+    {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.edgeStiffness m Δt u)
+    (hinit : ∀ v ∈ mesh.vertices, Real.exp (u 0 v) ∈ Set.Icc ε₁ ε₂) (n : ℕ) :
+    ∀ v ∈ mesh.vertices, Real.exp (u n v) ∈ Set.Icc ε₁ ε₂ :=
+  fun v hv ↦
+    ⟨uniform_lower_bound_nodal_logDensitySeq_edgeStiffness mesh hm hdt hw hseq
+      (fun w hwv ↦ (hinit w hwv).1) n v hv,
+     uniform_upper_bound_nodal_logDensitySeq_edgeStiffness mesh hm hdt hw hseq
+      (fun w hwv ↦ (hinit w hwv).2) n v hv⟩
+
+/-- Two-sided domain-wide uniform bound preservation across all `n : ℕ` on `closure Ω`. -/
+theorem uniform_bounds_logDensitySeq_edgeStiffness [NeZero d]
+    (mesh : SimplicialMesh Ω) {m Δt ε₁ ε₂ : ℝ} (hm : 0 ≤ m) (hdt : 0 < Δt) (hε₁ : 0 < ε₁)
+    (hw : ∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e)
+    {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.edgeStiffness m Δt u)
+    (hinit : ∀ x ∈ closure Ω, ε₁ ≤ Real.exp (u 0 x) ∧ Real.exp (u 0 x) ≤ ε₂) (n : ℕ) :
+    ∀ x ∈ closure Ω, ε₁ ≤ Real.exp (u n x) ∧ Real.exp (u n x) ≤ ε₂ :=
+  fun _ hx ↦ mem_Icc_exp_of_mem_p1Space_of_vertices mesh (isLogDensitySeq_mem_p1Space hseq n) hε₁
+    (uniform_bounds_nodal_logDensitySeq_edgeStiffness mesh hm hdt hw hseq
+      (fun v hv ↦ hinit v (mesh.mem_closure_of_mem_vertices hv)) n) hx
+
+/-- Two-sided domain-wide uniform bound preservation across all `n : ℕ` starting from
+`IsLogDensityInitial mesh ρ₀ (u 0)` with nodal initial bounds `ρ₀ v ∈ [ε₁, ε₂]`. -/
+theorem uniform_bounds_logDensitySeq_edgeStiffness_of_initial [NeZero d]
+    (mesh : SimplicialMesh Ω) {m Δt ε₁ ε₂ : ℝ} (hm : 0 ≤ m) (hdt : 0 < Δt) (hε₁ : 0 < ε₁)
+    (hw : ∀ e ∈ mesh.edges, 0 ≤ mesh.totalEdgeWeight e)
+    {ρ₀ : EuclideanSpace ℝ (Fin d) → ℝ} {u : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hic : IsLogDensityInitial mesh ρ₀ (u 0))
+    (hseq : IsLogDensitySeq mesh mesh.lumpedMass mesh.edgeStiffness m Δt u)
+    (hinit : ∀ v ∈ mesh.vertices, ρ₀ v ∈ Set.Icc ε₁ ε₂) (n : ℕ) :
+    ∀ x ∈ closure Ω, ε₁ ≤ Real.exp (u n x) ∧ Real.exp (u n x) ≤ ε₂ :=
+  uniform_bounds_logDensitySeq_edgeStiffness mesh hm hdt hε₁ hw hseq
+    (fun _ hx ↦ mem_Icc_exp_of_isLogDensityInitial mesh hic hε₁ hinit hx) n
+
+end DiscreteSequences
 
 end Papers.arxiv_2303_14216

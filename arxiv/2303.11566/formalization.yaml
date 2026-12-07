@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2303.11566"
     source_category: "arxiv"
     arxiv: "2303.11566"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-03-20"
     updated_date: "2023-10-19"
 
@@ -47,14 +47,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md (Formalization Notes): Proposition 1 (main.tex:288-314) requires matched detection rates for general monotone weights (holds unconditionally for linear weights epsilon = 1), and main.tex:305-311 contains minor variable-label swaps."
+  divergences: "See README.md (Refuted Key Results and Formalization Notes): literal global optimality of Proposition 1 (main.tex:288-314) for nonlinear probability weights (epsilon != 1) is refuted by four C^3 counterexamples in Examples.lean and four R^3 counterexamples in RealExamples.lean, and holds sharply under matched detection rates (all monotone w) or unconditionally for linear weights (epsilon = 1); main.tex:305-311 contains minor variable-label swaps; RealHilbert.lean and RealExamples.lean provide a full parallel literal real-Hilbert-space formalization matching main.tex:176, 287; IsOptimalReceiverMeasurement, IsBayesianPersuasionSolution, IsOptimalReceiverMeasurementReal, and IsBayesianPersuasionSolutionReal require [FiniteDimensional] and strictly positive Bayes evidence; and Section 4 Prisoner's Dilemma witnesses include both direct-projection realizations and QLRT-derived optimal-receiver realizations under affine loss-shifted payoffs as well as direct maximization of the Section 4 reward objective (20, 5, 10, 25)."
 
 review:
   status: "agent-reviewed"

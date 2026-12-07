@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2308.05834"
     source_category: "arxiv"
     arxiv: "2308.05834"
+    arxiv_version: "v1"
     submitted_date: "2023-08-10"
     doi: "10.1016/j.jmaa.2023.127723"
     venue: "Journal of Mathematical Analysis and Applications"

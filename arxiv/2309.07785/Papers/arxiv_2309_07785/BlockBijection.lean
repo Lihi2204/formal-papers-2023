@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aritram Dhar, Avi Mukhopadhyay, "A
    bijective proof of an identity of Berkovich and Uncu", arXiv:2309.07785,
-   https://arxiv.org/abs/2309.07785v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2309.07785v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes Fu–Tang's weight-halving bijection $\phi_a : \mathcal{S}_{a, b} \simeq
 \mathcal{P}_{a, b}$ (Section 2.2, , ) together with the block-index,
 largest-part, and row-count identities used in Section 3 of Aritram Dhar and Avi
-Mukhopadhyay, *"A bijective proof of an identity of Berkovich and Uncu"* (`arXiv:2309.07785v1`),
+Mukhopadhyay, *"A bijective proof of an identity of Berkovich and Uncu"* (`arXiv:2309.07785v3`),
 under standard Lean axioms. All prerequisites from `Papers.arxiv_2309_07785.ABSequences` are
 publicly re-exported.
 

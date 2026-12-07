@@ -18,7 +18,7 @@ public import Papers.arxiv_2304_06324.Cohomology
 Continuation of Section 5.1 of Jia Zhao, Senrong Xu, and Yu Qiao, *"Post Lie-Yamaguti algebras,
 relative Rota-Baxter operators of nonzero weights, and their deformations"* (`arXiv:2304.06324v1`):
 
-- **Functoriality (`\label{pro1}`, `\label{w1}`, `\label{w2}`)**: `rboHomToRepHom`,
+- **Functoriality (Proposition 5.6, Theorem 5.7)**: `rboHomToRepHom`,
   `rboHom_descent_and_rep_intertwine`, `rboHomDescentEquiv`, `rboCochainMap`,
   `rboCoboundary_comp_rboCochainMap`, `rboCohomologyMap`, `rboCohomologyEquiv`.
 - **Non-vacuity witnesses**: `fourDimCohomology_witness`, `fourDimFullRankCohomology_witness`.
@@ -94,7 +94,7 @@ def rboHomToRepHom (φ : LieYamaguti.RBOHom act T' T) :
 @[simp] theorem rboHomToRepHom_apply (φ : LieYamaguti.RBOHom act T' T) (x : G) :
     rboHomToRepHom hT' hT φ x = φ.psiG x := by rfl
 
-/-- **Proposition 5.6 (`\label{pro1}`, `main.tex:1087-1105`)**: combined functoriality theorem. -/
+/-- **Proposition 5.6 (`main.tex:1087–1105`)**: combined functoriality theorem. -/
 theorem rboHom_descent_and_rep_intertwine (φ : LieYamaguti.RBOHom act T' T) :
     (∀ u : H, φ.toDescentHom hT' hT u = φ.psiH u) ∧
     (∀ u : H,
@@ -285,7 +285,7 @@ private theorem homBimodule_ract_intertwine [Invertible (2 : R)]
         psiG_rboRep_derivOp_symm hT' hT φ hψH,
         ← (rboHomDescentEquiv hT' hT φ hψH).symm.map_triple u v w, ← map_sub, ← map_add]) U
 
-/-- **Theorem 5.7 (`\label{w1}`, `\label{w2}`)**: cochain map `p : ℭ_{T'}^n →ₗ[R] ℭ_T^n`. -/
+/-- **Theorem 5.7 (`main.tex:1140–1179`)**: cochain map `p : ℭ_{T'}^n →ₗ[R] ℭ_T^n`. -/
 noncomputable def rboCochainMap (φ : LieYamaguti.RBOHom act T' T)
     (hψH : Function.Bijective φ.psiH) :
     (n : ℕ) → RBOCochain act T' hT' n →ₗ[R] RBOCochain act T hT n

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rocco Mora, "On the matrix code of
-   quadratic relationships for a Goppa code", arXiv:2310.20497 (v1),
+   quadratic relationships for a Goppa code", arXiv:2310.20497 (v2),
    https://arxiv.org/abs/2310.20497. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ monomial-Frobenius generating family $\mathcal{A}$ (`canonicalBasisWord`) of
 $(\mathscr{A}_r(\mathbf{x}, \mathbf{y})^\perp)_E$,
 the $m \times m$ block decomposition (`blockRowIndex`, `matrixBlock`) of $mr \times mr$ relationship
 matrices, the row-basis matrix $\mathbf{H}_{\mathcal{V}}$ (`basisMatrix`), and the symmetric and
-alternating MinRank problem predicates from `arXiv:2310.20497v1` under standard Lean axioms.
+alternating MinRank problem predicates from `arXiv:2310.20497v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ alternating MinRank problem predicates from `arXiv:2310.20497v1` under standard 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.20497v1`, Section 2):
+* `main.tex` (`arXiv:2310.20497v2`, Section 2):
   `\label{def:GRS}`, Lemma 2.10 (L418–429),
   MinRank Problem (L521–523), and `\label{eq: Hm}`.
 -/

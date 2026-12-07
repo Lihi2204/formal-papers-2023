@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Koymans, Jesse Thorner, "Bounds for
-   moments of $$\ell $$-torsion in class groups", arXiv:2309.07204,
-   https://arxiv.org/abs/2309.07204, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   moments of $\ell$-torsion in class groups", arXiv:2309.07204v1,
+   https://arxiv.org/abs/2309.07204v1, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
+   paper copyright © 2023–2024 Peter Koymans, Jesse Thorner, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,12 +16,12 @@ public import Papers.arxiv_2309_07204.HighTorsionBound
 /-!
 # Moment Bounds for $\ell$-Torsion in Ideal Class Groups of Number Field Families
 
-This module formalizes Theorem 1.1 (`\label{thm:main}`) and Equations `(1.12)` and `(1.14)`
-(`\label{eqn:moment2}`, `\label{eqn:moment3}`) of Peter Koymans and Jesse Thorner, *Bounds for
+This module formalizes Theorem 1.1 and Equations `(1.12)` and `(1.14)`
+of Peter Koymans and Jesse Thorner, *Bounds for
 moments of $\ell$-torsion in class groups* (`TorsionV7.tex`,
 lines 230–268 and 598–620), via `NumberField.lemkeOliverThornerZaman_primeCount`:
 
-1. **Uniform moment bounds (`\label{thm:main}`, Theorem 1.1, and `(1.12)` `\label{eqn:moment2}`)**:
+1. **Uniform moment bounds (Theorem 1.1 and Equation `(1.12)`)**:
    `exists_sum_classGroupTorsionCard_rpow_le` partitions $\mathcal{S}(Q)$ into exponential shells
    $B_\ell(Q; e^j)$ (`torsionShell`) and proves for all $r > 0$ and $\varepsilon > 0$, uniformly in
    $\mathcal{S} \subseteq \mathscr{F}_k$ and $Q \ge 1$ (without $\alpha_{\mathcal{S}}$-dependence),
@@ -29,7 +29,7 @@ lines 230–268 and 598–620), via `NumberField.lemkeOliverThornerZaman_primeCo
      Q^{r/2 + \varepsilon}\left(1 + |\mathcal{S}(Q)|^{1 - r / R}\right).$$
    For $r \ge R$, `exists_sum_classGroupTorsionCard_rpow_le_of_ge` deduces the window-size-free
    bound $\ll Q^{r/2 + \varepsilon}$.
-2. **Quadratic first moment over $\mathbb{Q}$ (`(1.14)` `\label{eqn:moment3}`) and joint witness**:
+2. **Quadratic first moment over $\mathbb{Q}$ (Equation `(1.14)`) and joint witness**:
    `exists_sum_classGroupTorsionCard_quadratic_rat_le` combines the $p = 2, r = 1$ specialization
    with the linear upper bound `NumberField.ncard_dyadicDiscrWindow_extFamily_rat_two_le` to yield
    $$\sum_{K \in \mathscr{F}_{\mathbb{Q}}^2(Q)} |\mathrm{Cl}_K[\ell]| \ll_{\ell, \varepsilon}
@@ -50,14 +50,14 @@ lines 230–268 and 598–620), via `NumberField.lemkeOliverThornerZaman_primeCo
 ## Source correspondence
 
 - `TorsionV7.tex`:
-  - Section 5, lines 598–619, and Section 1, lines 230–236 (`\label{thm:main}`, Theorem 1.1):
+  - Section 5, lines 598–619, and Section 1, lines 230–236 (Theorem 1.1):
     `exists_sum_classGroupTorsionCard_rpow_le`,
     `exists_sum_classGroupTorsionCard_rpow_le_symmetric`,
     `exists_sum_classGroupTorsionCard_rpow_le_prime_degree`.
-  - Section 1, lines 242–246 (`\label{eqn:moment2}`, Equation `(1.12)`):
+  - Section 1, lines 242–246 (Equation `(1.12)`):
     `exists_sum_classGroupTorsionCard_rpow_le_of_ge`,
     `exists_sum_classGroupTorsionCard_rpow_le_full_of_ge`.
-  - Section 1, lines 263–267 (`\label{eqn:moment3}`, Equation `(1.14)`):
+  - Section 1, lines 263–267 (Equation `(1.14)`):
     `exists_sum_classGroupTorsionCard_quadratic_rat_le`,
     `rat_quadratic_moment_joint_witness`.
 

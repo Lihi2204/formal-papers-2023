@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Shirandami, "Dense forests
-   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v1),
+   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v2),
    https://arxiv.org/abs/2303.14719, DOI: https://doi.org/10.1007/s00209-023-03331-5. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import PaperLib.NumberTheory.DiophantineApproximation.InhomogeneousTransf
 
 Complete, `sorry`-free Lean 4 formalization under standard Lean axioms of quantitative
 filling-time bounds for linear flows on the flat torus $\mathbb{R}^n / \mathbb{Z}^n$ with respect
-to the supremum norm (`arXiv:2303.14719v1`, Section 3): continuous flows $\Delta_T(u)$, discrete
+to the supremum norm (`arXiv:2303.14719v2`, Section 3): continuous flows $\Delta_T(u)$, discrete
 return maps $\Sigma_T(u)$, Cassels' inhomogeneous transference principle, and the projective
 Diophantine obstruction to $\delta$-density.
 
@@ -51,7 +51,7 @@ Diophantine obstruction to $\delta$-density.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2303.14719v1`, Notation and
+Read against `main.tex` (`arXiv:2303.14719v2`, Notation and
 Section 3):
 - Notation (`\|x\| = \min \{\|x - q\|_\infty : q \in \mathbb{Z}^n\}`): `torusSupNorm`,
   `torusSupNorm_eq_sInf_norm_sub_intCast`.

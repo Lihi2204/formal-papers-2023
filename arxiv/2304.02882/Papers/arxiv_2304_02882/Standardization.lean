@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin B. Bruce, Malabika Pramanik,
-   "Two-point patterns determined by curves", arXiv:2304.02882 (2025-08-20),
+   "Two-point patterns determined by curves", arXiv:2304.02882v1 (2025-08-20),
    https://arxiv.org/abs/2304.02882, DOI: https://doi.org/10.1007/s00208-025-03254-y. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -63,19 +63,19 @@ arbitrary smooth arcs of exact type `N` at the origin to standardized curves on 
 
 All anchors refer to `main.tex` (Section 2.1 and Appendix 10.1):
 
-- Domain reduction to `[0, 1]` (`\label{domain}`, Section 2.1, lines 344–356):
+- Domain reduction to `[0, 1]` (Eq. (2.1), Section 2.1, lines 344–356):
   `exists_isStandardizedCurve_subset_image_of_hasExactCurveTypeAt`.
-- Standard form, exponent ordering, and unit leading coefficients (`\label{standard form}`,
+- Standard form, exponent ordering, and unit leading coefficients (Eqs. (2.2)–(2.4),
   Section 2.1, lines 357–367):
   `IsStandardizedCurve`, `IsStandardizedCurve.last_exp_eq`,
   `IsStandardizedCurve.dim_le`,
   `IsStandardizedCurve.hasExactCurveTypeAt`.
-- Linear standardization theorem (`\label{linear transformation}`, Section 2.1, lines 370–375, and
+- Linear standardization theorem (Lemma 2.1, Section 2.1, lines 370–375, and
   Appendix 10.1, lines 1324–1373): `HasVanishingPattern`,
   `exists_hasVanishingPattern`,
   `exists_continuousLinearEquiv_isStandardizedCurve_of_Icc`,
   `exists_continuousLinearEquiv_isStandardizedCurve`.
-- Small-scale rescaling (`\label{rescaled Phi}`, Section 2.2.2, lines 437–441):
+- Small-scale rescaling (Eq. (2.12), Section 2.2.2, lines 437–441):
   `rescaleStandardCurve`, `IsStandardizedCurve.rescale`,
   `IsStandardizedCurve.exists_rescale_close`.
 - Linear invariance of unavoidability thresholds and reduction to standard form (Section 2.1,
@@ -89,7 +89,7 @@ All anchors refer to `main.tex` (Section 2.1 and Appendix 10.1):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise ContDiff Topology ENNReal
 
@@ -230,7 +230,7 @@ variable {d : ℕ}
 /-- `HasVanishingPattern Θ m` states that `m : Fin d → ℕ` consists of positive integers such that
 each coordinate `Θ_i(t)` factors on `[0, 1]` as `t^(m_i) * θ_i(t)` for a `C^∞` function `θ_i` on
 `[0, 1]` with `θ_i(0) ≠ 0`. -/
-def HasVanishingPattern (Θ : ℝ → EuclideanSpace ℝ (Fin d)) (m : Fin d → ℕ) : Prop :=
+@[expose] def HasVanishingPattern (Θ : ℝ → EuclideanSpace ℝ (Fin d)) (m : Fin d → ℕ) : Prop :=
   (∀ i : Fin d, 1 ≤ m i) ∧
     ∃ θ : Fin d → ℝ → ℝ,
       (∀ i : Fin d, ContDiffOn ℝ (⊤ : ℕ∞) (θ i) (Set.Icc 0 1)) ∧
@@ -315,7 +315,7 @@ theorem exists_hasVanishingPattern {Θ : ℝ → EuclideanSpace ℝ (Fin d)} {N 
 /-- `IsStandardizedCurve Φ N n φ` states that `1 ≤ d` and `Φ : ℝ → EuclideanSpace ℝ (Fin d)` has
 standard form on `[0, 1]` of exact curve type `N` at `0`: coordinates `Φ_i(t) = t^(n_i) * φ_i(t)`
 with `1 ≤ n_1 < n_2 < ⋯ < n_d = N` and smooth factors `φ_i` on `[0, 1]` satisfying `φ_i(0) = 1`. -/
-def IsStandardizedCurve (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (N : ℕ)
+@[expose] def IsStandardizedCurve (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (N : ℕ)
     (n : Fin d → ℕ) (φ : Fin d → ℝ → ℝ) : Prop :=
   1 ≤ d ∧
   (∀ i : Fin d, 1 ≤ n i) ∧
@@ -862,7 +862,7 @@ variable {d : ℕ}
 
 /-- Small-scale rescaling of a standardized curve by scale `r : ℝ`, mapping coordinate `i` to
 `t ↦ (r ^ (n i))⁻¹ * Φ (r * t) i`. -/
-noncomputable def rescaleStandardCurve (Φ : ℝ → EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def rescaleStandardCurve (Φ : ℝ → EuclideanSpace ℝ (Fin d))
     (n : Fin d → ℕ) (r : ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i : Fin d ↦ (r ^ n i)⁻¹ * Φ (r * t) i
 

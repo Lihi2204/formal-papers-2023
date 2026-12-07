@@ -1,13 +1,14 @@
 # Formalization of *The kernel-subdivision number of a digraph* (`arXiv:2312.16651v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of *The kernel-subdivision number of a digraph*
 (`arXiv:2312.16651v1`, `main.tex`) under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and all declarations placed inside
 `namespace Papers.arxiv_2312_16651`; note that six compiled claims in Sections 1.1 and 3 are
-formally refuted under the paper's stated hypotheses (see `## Refuted Key Results` and
-`## Formalization Notes`), with all sound definitions, intermediate lemmas, unconditional theorems,
-standing-hypothesis non-vacuity witnesses, and sharp repairs formalized in full and zero
-conditional wrappers.
+formally refuted under the paper's stated hypotheses (see `## Formalization Notes`), with all sound
+definitions, intermediate lemmas, unconditional theorems, standing-hypothesis non-vacuity witnesses,
+and sharp repairs formalized in full and zero conditional wrappers.
 
 ## Source & Attribution
 
@@ -18,58 +19,6 @@ conditional wrappers.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Six compiled statements in `main.tex` (`arXiv:2312.16651v1`) are
-refuted under all standing and local hypotheses by public theorems using only standard Lean axioms
-(see `## Formalization Notes` below for full mathematical details and sharp repairs):
-
-- Theorem 1.4 (`main.tex:495`, `arXiv:2312.16651v1`, Tournament equality): refuted by
-  `Papers.arxiv_2312_16651.not_forall_tournament_kernelSubdivisionNumber_eq_choose_two`,
-  `Papers.arxiv_2312_16651.not_forall_tournament_kernelSubdivisionNumber_eq_sum`, and
-  `Papers.arxiv_2312_16651.paleyTournament7_kernelSubdivisionNumber_ne_choose_two`
-  (standing-hypothesis non-vacuity: `Papers.arxiv_2312_16651.nonempty_finite_tournament_witness`).
-- Proposition 1.4 (`main.tex:639`, triangular grids $m \in \{2, 4\}$) and even-row
-  branches of Theorem 1.5 (`main.tex:701`, `arXiv:2312.16651v1`): refuted by
-  `Papers.arxiv_2312_16651.not_forall_triangularGrid_two_eq_ceil_half`,
-  `Papers.arxiv_2312_16651.not_forall_triangularGrid_four_eq_ceil_half`,
-  `Papers.arxiv_2312_16651.not_forall_triangularGrid_two_four_eq_ceil_half`,
-  `Papers.arxiv_2312_16651.not_forall_triangularGrid_four_mul_eq`, and
-  `Papers.arxiv_2312_16651.not_forall_triangularGrid_four_mul_add_two_eq`
-  (standing-hypothesis non-vacuity: `Papers.arxiv_2312_16651.triangularGrid_nonempty_isLoopless`).
-- Theorem 1.6 (`main.tex:727`, `arXiv:2312.16651v1`, Pithaya digraphs): refuted by
-  `Papers.arxiv_2312_16651.not_forall_pithayaDisplayDigraph_kernelSubdivisionNumber_eq` and
-  `Papers.arxiv_2312_16651.not_forall_pithayaDigraph_kernelSubdivisionNumber_eq`
-  (standing-hypothesis non-vacuity: `Papers.arxiv_2312_16651.pithayaDigraph_nonempty_isLoopless`).
-- Theorem 3.1 (`main.tex:1197`, non-heterochromatic directed cycles,
-  `arXiv:2312.16651v1`): refuted by
-  `Papers.arxiv_2312_16651.not_forall_directedCycle_hasHKernel_of_not_isHeterochromatic` and
-  `Papers.arxiv_2312_16651.exists_counterexample_literal_thm_cn`
-  (standing-hypothesis non-vacuity:
-  `Papers.arxiv_2312_16651.nonempty_nonheterochromatic_directedCycle_witness`).
-- Corollary 3.1 (`main.tex:1220`, unicyclic digraphs, `arXiv:2312.16651v1`):
-  refuted by `Papers.arxiv_2312_16651.not_forall_uniciclo_of_outDegree_ne_one` and
-  `Papers.arxiv_2312_16651.not_forall_uniciclo_of_even_nonhetero`
-  (standing-hypothesis non-vacuity:
-  `Papers.arxiv_2312_16651.nonempty_unique_directedCycle_witness`).
-- Theorem 3.3 (`main.tex:1381`, `arXiv:2312.16651v1`, general split-root product bound): refuted by
-  `Papers.arxiv_2312_16651.not_forall_splitRootProduct_hKernelSubdivisionNumber_le_sum` and
-  `Papers.arxiv_2312_16651.not_forall_splitRootProduct_monochromaticSubdivisionNumber_le_sum`
-  (standing-hypothesis non-vacuity:
-  `Papers.arxiv_2312_16651.nonempty_splitRootProduct_rootedTree_witness`).
-
-Downstream results not formalized (depend on refuted Proposition 1.4): the general
-even-row equality clauses $m = 4k$ and $m = 4k + 2$ of Theorem 1.5
-(`main.tex:701–707`), which are themselves refuted above. No other downstream results are omitted:
-the Tournament sharp bounds (`kernelSubdivisionNumber_le_choose_two_of_isTournament`,
-`absorbentNumber_sub_one_le_kernelSubdivisionNumber_of_isTournament`), triangular-grid odd-row
-branches ($m = 4k \pm 1$) and even-row upper/2-row lower bounds, Pithaya exact formula
-(`kernelSubdivisionNumber_pithayaDigraph`), sharp $C_n$ characterization
-(`hasHKernel_monochromatic_directedCycle_iff`), repaired unicyclic corollary
-(`hasHKernel_monochromatic_of_unique_directedCycle`), theta-type Theorem (`main.tex:1240–1242`),
-unconditional split-root cycle/theta Corollary (`main.tex:1395–1397`), and Figure 9 Example
-(`main.tex:1399–1401`) are all formalized unconditionally.
 
 ## Formalization Notes
 
@@ -180,6 +129,18 @@ following statement divergences were verified under standard Lean axioms (`prope
    (`hKernelSubdivisionNumber_le_of_splitRootProduct_isDirectedCycle_or_isThetaDigraph`,
    `figure9_hKernelSubdivisionNumber_le_four`).
 
+Downstream results not formalized (depend on refuted Proposition 1.4): the general
+even-row equality clauses $m = 4k$ and $m = 4k + 2$ of Theorem 1.5
+(`main.tex:701–707`), which are themselves refuted above. No other downstream results are omitted:
+the Tournament sharp bounds (`kernelSubdivisionNumber_le_choose_two_of_isTournament`,
+`absorbentNumber_sub_one_le_kernelSubdivisionNumber_of_isTournament`), triangular-grid odd-row
+branches ($m = 4k \pm 1$) and even-row upper/2-row lower bounds, Pithaya exact formula
+(`kernelSubdivisionNumber_pithayaDigraph`), sharp $C_n$ characterization
+(`hasHKernel_monochromatic_directedCycle_iff`), repaired unicyclic corollary
+(`hasHKernel_monochromatic_of_unique_directedCycle`), theta-type Theorem (`main.tex:1240–1242`),
+unconditional split-root cycle/theta Corollary (`main.tex:1395–1397`), and Figure 9 Example
+(`main.tex:1399–1401`) are all formalized unconditionally.
+
 ### Repairable Boundary Conditions and Notation Clarifications
 
 1. **Proposition 1.1 on $R_n$ (`main.tex:340–343`)**: States $\kappa(R_n) = 1$ for
@@ -252,4 +213,4 @@ Root umbrella module: `Papers/arxiv_2312_16651.lean` (`Papers.arxiv_2312_16651`)
 
 Verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero
 `sorry`s across `Papers.arxiv_2312_16651`. For compiled-source discrepancies and formal disproofs,
-see `## Refuted Key Results` and `## Formalization Notes` above.
+see `## Formalization Notes` above.

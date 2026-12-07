@@ -1,5 +1,7 @@
 # Adaptive Step-Size Control for Global Approximation of SDEs Driven by Countably Dimensional Wiener Process (`arXiv:2303.13171v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, lemmas, propositions,
 theorems, remarks, and Section 5.2 benchmark model of Łukasz Stępień, *Adaptive step-size control
 for global approximation of SDEs driven by countably dimensional Wiener process*

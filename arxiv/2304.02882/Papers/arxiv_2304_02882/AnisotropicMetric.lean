@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin B. Bruce, Malabika Pramanik,
-   "Two-point patterns determined by curves", arXiv:2304.02882 (2025-08-20),
+   "Two-point patterns determined by curves", arXiv:2304.02882v1 (2025-08-20),
    https://arxiv.org/abs/2304.02882, DOI: https://doi.org/10.1007/s00208-025-03254-y. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -39,10 +39,10 @@ comparison bounds in Section 9 of Bruce–Pramanik.
 
 All anchors refer to `main.tex`:
 
-- `\label{metric space section}` (Section 9, lines 1280–1304): `AnisoExponentsPos`,
+- Section 9 (lines 1280–1304): `AnisoExponentsPos`,
   `WithAnisoMetric`, `anisoMetricEquiv`, `anisoDist`, `mem_closedBall_anisoMetric_iff`,
   `closure_toSet_eq_closedBall_anisoMetric`.
-- `\label{H dim comparison}` (Section 9, lines 1305–1316): `le_dimH_anisoMetric`,
+- Eq. (9.1) (Section 9, lines 1305–1316): `le_dimH_anisoMetric`,
   `dimH_anisoMetric_le`.
 
 ## Formalization Notes
@@ -50,7 +50,7 @@ All anchors refer to `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology MeasureTheory
@@ -92,6 +92,7 @@ theorem WithAnisoMetric.ext_iff {d : ℕ} {n : Fin d → ℕ} {x y : WithAnisoMe
     x = y ↔ x.toEuclidean = y.toEuclidean := by cases x; cases y; simp
 
 /-- The canonical bijection `EuclideanSpace ℝ (Fin d) ≃ WithAnisoMetric n`. -/
+@[expose]
 def anisoMetricEquiv {d : ℕ} (n : Fin d → ℕ) : EuclideanSpace ℝ (Fin d) ≃ WithAnisoMetric n :=
   ⟨WithAnisoMetric.mk, WithAnisoMetric.toEuclidean, fun _ ↦ rfl, fun _ ↦ rfl⟩
 @[simp, grind =] theorem anisoMetricEquiv_apply {d : ℕ} (n : Fin d → ℕ)
@@ -100,7 +101,7 @@ def anisoMetricEquiv {d : ℕ} (n : Fin d → ℕ) : EuclideanSpace ℝ (Fin d) 
     (x : WithAnisoMetric n) : (anisoMetricEquiv n).symm x = x.toEuclidean := rfl
 
 /-- The anisotropic distance function `ρ[n](x, y) = sup_i (2 * |x_i - y_i|)^{1 / n_i}`. -/
-noncomputable def anisoDist {d : ℕ} (n : Fin d → ℕ) (x y : WithAnisoMetric n) : ℝ :=
+@[expose] noncomputable def anisoDist {d : ℕ} (n : Fin d → ℕ) (x y : WithAnisoMetric n) : ℝ :=
   if h : 0 < d then Finset.univ.sup' ⟨⟨0, h⟩, Finset.mem_univ _⟩
     fun i : Fin d ↦ (2 * |x.toEuclidean i - y.toEuclidean i|) ^ (1 / (n i : ℝ)) else 0
 theorem anisoDist_def {d : ℕ} (n : Fin d → ℕ) (x y : WithAnisoMetric n) :

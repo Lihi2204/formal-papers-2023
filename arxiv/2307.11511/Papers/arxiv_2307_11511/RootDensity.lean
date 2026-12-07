@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Holger Frahm, Sascha Gehrmann, Rafael I.
    Nepomechie, Ana L. Retore, "The $D^{(2)}_{3}$ spin chain and its finite-size spectrum",
-   arXiv:2307.11511 (v1), https://arxiv.org/abs/2307.11511v1, DOI:
+   arXiv:2307.11511 (v2), https://arxiv.org/abs/2307.11511v2, DOI:
    https://doi.org/10.1007/JHEP11(2023)095. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 # Thermodynamic Root Density, Dressed Energy, Fermi Velocity, and Ground State Energy Density
 
 This module formalizes Section 4 ("Root density approach for the ground state") of
-`Paper.tex` (`arXiv:2307.11511v1`) in the critical regime
+`Paper.tex` (`arXiv:2307.11511v2`) in the critical regime
 $\gamma \in (0, \pi / 4)$.
 
 ## Main declarations
@@ -60,7 +60,7 @@ $\gamma \in (0, \pi / 4)$.
 
 ## Source correspondence
 
-* `Paper.tex` (`arXiv:2307.11511v1`, Section 2.4 Eq.
+* `Paper.tex` (`arXiv:2307.11511v2`, Section 2.4 Eq.
   `\eqref{Energy}`, Section 4 Eqs. `\eqref{Lin_Int}`–`\eqref{einf}`).
 -/
 

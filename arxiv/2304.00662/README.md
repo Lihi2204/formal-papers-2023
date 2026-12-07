@@ -1,5 +1,7 @@
 # Averaging Operators on $q$-Deformed Witt and $q$-Deformed $W(2,2)$ Algebras
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Ismail Laraiedh and Sergei Silvestrov, *Averaging operators on $q$-deformed Witt and $q$-deformed $W(2,2)$ algebras* (`arXiv:2304.00662v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero unproved assertions or external axioms.
 
 ## Source & Attribution

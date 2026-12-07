@@ -1,5 +1,7 @@
 # Optimal Scheduling of Variable Speed Pumps Using Mixed Integer Linear Programming
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (under standard Lean axioms) of the mathematical formulation, component linearizations, polyhedral VSP approximations, symmetry-breaking reductions, and nonlinear hydraulic analysis from Tomasz Janus, Bogumil Ulanicki, and Kegong Diao, *"Optimal Scheduling of Variable Speed Pumps using Mixed Integer Linear Programming - Towards an Automated Approach"* (`arXiv:2309.04715v1`).
 
 ## Source & Attribution

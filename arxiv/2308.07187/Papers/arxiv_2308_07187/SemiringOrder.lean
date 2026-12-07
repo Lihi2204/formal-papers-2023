@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeow Meng Chee, Quoc Tung Le, Hoang Ta, "On
    the Asymptotic Nonnegative Rank of Matrices and its Applications in Information Theory",
-   arXiv:2308.07187 (v1), https://arxiv.org/abs/2308.07187v1. Original paper copyright (c) 2023
+   arXiv:2308.07187 (v3), https://arxiv.org/abs/2308.07187v3. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ additivity of nonnegative rank under direct sum.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2308.07187v1`):
+Corresponds to `main.tex` (`arXiv:2308.07187v3`):
 - Section `\label{sec3:spectrum_nonnegative_matrices}`, Subsection
   `\label{subsec: asymptotic_spectrum_matrices}`: `\label{lem:congproperty}`, semiring `𝕄₊`, and
   Strassen preorder axioms on `𝕄₊`.

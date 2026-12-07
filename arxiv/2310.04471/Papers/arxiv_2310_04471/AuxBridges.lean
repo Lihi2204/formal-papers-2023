@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Linarith
 Formalization of the Auxiliary Algorithm reductions for Section 5.4 (`alg:HardBFD`,
 `sn-article.tex:229-240`) and Section 5.5 (`alg:TwoByTwo`, `sn-article.tex:274-281`) from
 da Silva, Borges, and Schouery, *Fast Neighborhood Search Heuristics for the Colored Bin Packing
-Problem* (`arXiv:2310.04471v1`), verified under standard Lean axioms:
+Problem* (`arXiv:2310.04471v2`), verified under standard Lean axioms:
 
 1. **Hard BFD Auxiliary bridge (`HardBfdAuxBridge`)**: reduction of the paired item-insertion
    search `hardBfdPair` on temporary bins `hardBfdTempBins` to `auxMoveAlg`

@@ -46,14 +46,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Theorem 2 parameter-uniform Braess stability is proved under the mathematically required condition 0 < β ≤ γ (1/γ ≤ 1/β) rather than the manuscript's printed 1/γ < β, while fixed-parameter well-posedness holds for all β, γ > 0 and Remark 1 removes all parameter restrictions. Minor intermediate sign and notation slips in the manuscript are documented in README.md."
+  divergences: "Theorem 2 parameter-uniform Braess stability is proved under the mathematically required condition 0 < β ≤ γ (1/γ ≤ 1/β) rather than the manuscript's printed 1/γ < β (under which both the Braess penalty-norm inequality and parameter-uniform stability fail, as proved in InverseProblem.lean and Discretization.lean), while fixed-parameter well-posedness holds for all β, γ > 0 and Remark 1 removes all parameter restrictions. Minor intermediate sign and notation slips in the manuscript are documented in README.md."
 
 review:
   status: "agent-reviewed"

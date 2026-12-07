@@ -1,5 +1,7 @@
 # The Degree and Codegree Threshold for Generalized Triangle and Some Trees Covering (`arXiv:2307.01647`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the hypergraph covering degree and codegree threshold results in
 `arXiv:2307.01647v1`, built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers inside
 `namespace Papers.arxiv_2307_01647`.

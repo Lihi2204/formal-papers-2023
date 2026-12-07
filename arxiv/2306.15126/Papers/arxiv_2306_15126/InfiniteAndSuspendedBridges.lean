@@ -19,7 +19,7 @@ import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 /-!
 # Countably Infinite Equilibria (`Σ^∞`) and Higher-Dimensional Suspensions (Remarks 2 and 3)
 
-Formalizes Remarks 2 and 3 of Arathoon–Kvalheim (`arXiv:2306.15126v1`):
+Formalizes Remarks 2 and 3 of Arathoon–Kvalheim (`arXiv:2306.15126v2`):
 
 1. **Countably infinite stacked bridge surface `Σ^∞` (`bridgeEmbedInf`,
    `isSmoothEmbedding_bridgeEmbedInf`)**: continues stacking punctured horizontal planes

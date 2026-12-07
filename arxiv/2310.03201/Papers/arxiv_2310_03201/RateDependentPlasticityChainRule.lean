@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amit Acharya, "A Hidden Convexity in
    Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent
-   plasticity", arXiv:2310.03201 (v1), https://arxiv.org/abs/2310.03201v1. Original paper
+   plasticity", arXiv:2310.03201 (v3), https://arxiv.org/abs/2310.03201v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ $\mathcal{L}_H(U^{(H)}(\mathcal{D} + \varepsilon \delta\mathcal{D}), \mathcal{D}
 \varepsilon \delta\mathcal{D}, x, t)$ at $\varepsilon = 0$ along solutions of
 `IsRateDependentDtPStationary`, matching `rateDependentJetPairing` in Section 4 of Amit Acharya,
 *A Hidden Convexity in Continuum Mechanics, with application to classical, continuous-time,
-rate-(in)dependent plasticity* (`arXiv:2310.03201v1`), under standard Lean axioms.
+rate-(in)dependent plasticity* (`arXiv:2310.03201v3`), under standard Lean axioms.
 
 ## Main declarations
 

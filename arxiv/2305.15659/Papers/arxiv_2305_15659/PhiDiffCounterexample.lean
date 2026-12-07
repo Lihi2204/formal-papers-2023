@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ali Jadbabaie, Suvrit Sra,
-   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v1),
-   https://arxiv.org/abs/2305.15659v1. Original paper copyright (c) 2023 the author(s), licensed
+   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v3),
+   https://arxiv.org/abs/2305.15659v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,22 +21,21 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
-# Counterexamples for Recorded Errata in the Source Preprint
+# Counterexamples for Recorded Discrepancies in the Source Preprint
 
-This module certifies two factual errors identified in
-`main_ICML.tex` (`arXiv:2305.15659v1`) under all standing
-assumptions of the paper:
+This module certifies two mathematical discrepancies identified in
+`main_ICML.tex` (`arXiv:2305.15659v3`) under all standing assumptions of the paper:
 
-1. In `Lemma 7` (`\label{lem:Phi_diff}`, line 875) and its proof (`\label{pf:lem:Phi_diff}`,
-   lines 1184--1192), the non-asymptotic squared difference estimate states
+1. In `Lemma 7` (`main_ICML.tex:875`) and its proof (`main_ICML.tex:1184--1192`), the
+   non-asymptotic squared difference estimate states
    `‖Φ(x⁺) - Φ(x)‖² ≤ 4 L_{∂Φ}² η² ‖v‖² + 3 L_{∂Φ}² η⁴ ‖∇f(x)‖⁴` using the first-derivative
    spectral-norm bound `L_{∂Φ}` instead of the second-derivative bound `L_{∂²Φ}` on the
    `η⁴ ‖∇f(x)‖⁴` term. Taking `L_{∂Φ}` to be the canonical supremum `sup_{x ∈ B_ζ(X⋆)} ‖∂Φ(x)‖`
    from line 834, `scaledEllipsePhiDiff_counterexample` constructs a rescaled `2D` elliptic valley
-   satisfying `LocalMinimaNeighborhood` and `SmoothnessBounds` (with `IsLUB ... sb.bound_dPhi`)
+   satisfying `LocalMinimaNeighborhood` and `SmoothnessBounds` (with `IsLUB ... sb.boundDPhi`)
    for which the inequality strictly fails for `v = 0` and all sufficiently small `η > 0`. The
-   repaired sharp inequality using `sb.bound_d2Phi` is proved in `Phi_sub_Phi_estimates`.
-2. In `Appendix C` (`\label{pf:thm:SAM}`, line 1122), the algebraic step simplifies
+   repaired sharp inequality using `sb.boundD2Phi` is proved in `Phi_sub_Phi_estimates`.
+2. In `Appendix C` (`main_ICML.tex:1122`), the algebraic step simplifies
    `O(ε³ · ε⁻¹ log(1 / ε))` to `O(ε⁻² log(1 / ε))` with exponent `-2` instead of `+2`.
    `sam_gd_exponent_counterexample` records the algebraic mismatch and shows that `C ε⁻² log(1 / ε)`
    exceeds `√ε / 2` for arbitrarily small `ε > 0`. The corrected bound is `O(ε² log(1 / ε))`, and
@@ -45,23 +44,25 @@ assumptions of the paper:
 ## Main declarations
 
 - `Papers.arxiv_2305_15659.scaledEllipsePhiDiff_counterexample`: genuine-carrier counterexample
-  refuting `\label{lem:Phi_diff}` bullet 2 under `LocalMinimaNeighborhood` and `SmoothnessBounds`
-  with canonical tight `L_{∂Φ}`.
+  refuting Lemma 7 bullet 2 under `LocalMinimaNeighborhood` and `SmoothnessBounds` with canonical
+  tight `L_{∂Φ}`.
 - `Papers.arxiv_2305_15659.sam_gd_exponent_counterexample`: counterexample to the negative
-  exponent simplification `ε³ · ε⁻¹ = ε⁻²` in `\label{pf:thm:SAM}` (line 1122).
+  exponent simplification `ε³ · ε⁻¹ = ε⁻²` in `Appendix C` (`main_ICML.tex:1122`).
 
 ## Source correspondence
 
 - Adjacent-iterate `Φ` difference:
-  `main_ICML.tex` (Appendix A.1, line 875, and Appendix D.3,
-  lines 1184--1192, `arXiv:2305.15659v1`).
+  `main_ICML.tex` (Appendix A.1, line 875, and Appendix D.3, lines 1184--1192,
+  `arXiv:2305.15659v3`).
 - Stage 2 gradient-descent refinement drift:
-  `main_ICML.tex` (Appendix C, line 1122, `arXiv:2305.15659v1`).
+  `main_ICML.tex` (Appendix C, line 1122, `arXiv:2305.15659v3`).
 
 ## Formalization Notes
 
 - Refutes `main_ICML.tex` lines 875 and 1184--1192 (repaired by `Phi_sub_Phi_estimates`) and line
-  1122 (repaired by `sam_gd_refinement`).
+  1122 (repaired by `sam_gd_refinement`). The full-neighborhood warm-up initialization
+  counterexamples for Theorems 1 and 2 live in `WarmupExitCounterexample.lean` and
+  `WarmupSAMExitCounterexample.lean`.
 -/
 
 open Filter Metric Set Topology
@@ -78,7 +79,8 @@ section PhiDiffCounterexample
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
 
 /-- Rescaled elliptic valley objective `f_c(x) = ellipseLoss (c • x)`. -/
-@[expose] def scaledEllipseLoss (c : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose]
+def scaledEllipseLoss (c : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ellipseLoss (c • x)
 
 /-- Unfolding lemma for `scaledEllipseLoss`. -/
@@ -86,7 +88,8 @@ theorem scaledEllipseLoss_def (c : ℝ) :
     scaledEllipseLoss c = fun x : EuclideanSpace ℝ (Fin 2) ↦ ellipseLoss (c • x) := rfl
 
 /-- Rescaled negative gradient-flow limit map `Φ_c(x) = c⁻¹ • ellipsePhi (c • x)`. -/
-@[expose] def scaledEllipsePhi (c : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
+@[expose]
+def scaledEllipsePhi (c : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   c⁻¹ • ellipsePhi (c • x)
 
@@ -95,7 +98,8 @@ theorem scaledEllipsePhi_def (c : ℝ) :
     scaledEllipsePhi c = fun x : EuclideanSpace ℝ (Fin 2) ↦ c⁻¹ • ellipsePhi (c • x) := rfl
 
 /-- Rescaled global-minima ellipse `X⋆_c = {x | c • x ∈ ellipseXStar}`. -/
-@[expose] def scaledEllipseXStar (c : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose]
+def scaledEllipseXStar (c : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x : EuclideanSpace ℝ (Fin 2) | c • x ∈ ellipseXStar}
 
 /-- Unfolding lemma for `scaledEllipseXStar`. -/
@@ -103,7 +107,7 @@ theorem scaledEllipseXStar_def (c : ℝ) :
     scaledEllipseXStar c = {x : EuclideanSpace ℝ (Fin 2) | c • x ∈ ellipseXStar} := rfl
 
 /-- Tight supremum `L_{∂Φ}` of `‖DΦ‖` on `Metric.thickening (1 / 4) ellipseXStar`. -/
-def L_dPhi_ellipse : ℝ :=
+def ellipseLDPhi : ℝ :=
   sSup ((fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖fderiv ℝ ellipsePhi y‖) ''
     Metric.thickening (1 / 4) ellipseXStar)
 
@@ -285,15 +289,15 @@ private lemma localMinimaNeighborhood_scaledEllipse {c : ℝ} (hc : 0 < c) :
 
 private lemma isLUB_L_dPhi_ellipse :
     IsLUB ((fun y : E2 ↦ ‖fderiv ℝ ellipsePhi y‖) '' Metric.thickening (1 / 4) ellipseXStar)
-      L_dPhi_ellipse := by
+      ellipseLDPhi := by
   refine isLUB_csSup ?_ ?_
   · exact ⟨_, ⟨ellipseFlatPos, Metric.self_subset_thickening (by norm_num) _
       ellipseFlatPos_mem_ellipseXStar, rfl⟩⟩
-  · refine ⟨smoothnessBounds_ellipse.bound_dPhi, ?_⟩
+  · refine ⟨smoothnessBoundsEllipse.boundDPhi, ?_⟩
     rintro _ ⟨y, hy, rfl⟩
-    exact smoothnessBounds_ellipse.norm_fderiv_Phi_le y hy
+    exact smoothnessBoundsEllipse.norm_fderiv_Phi_le y hy
 
-private lemma one_le_L_dPhi_ellipse : 1 ≤ L_dPhi_ellipse := by
+private lemma one_le_L_dPhi_ellipse : 1 ≤ ellipseLDPhi := by
   let c : ℝ → E2 := fun t ↦ !₂[Real.sqrt 2 * Real.cos t, Real.sin t]
   have hc_mem : ∀ t : ℝ, c t ∈ ellipseXStar := fun t ↦ by
     rw [mem_ellipseXStar_iff, ellipseQ_apply]
@@ -342,54 +346,54 @@ private lemma one_le_L_dPhi_ellipse : 1 ≤ L_dPhi_ellipse := by
 private def smoothnessBounds_scaledEllipse {c : ℝ} (hc : 0 < c) :
     SmoothnessBounds (scaledEllipseLoss c) (scaledEllipsePhi c) (scaledEllipseXStar c)
       ((1 / 4) / c) where
-  beta := c ^ 2 * smoothnessBounds_ellipse.beta
-  beta_pos := mul_pos (sq_pos_of_pos hc) smoothnessBounds_ellipse.beta_pos
+  beta := c ^ 2 * smoothnessBoundsEllipse.beta
+  beta_pos := mul_pos (sq_pos_of_pos hc) smoothnessBoundsEllipse.beta_pos
   lipschitz_gradient x hx y hy := by
     rw [gradient_scaledEllipseLoss, gradient_scaledEllipseLoss, ← smul_sub, norm_smul,
       Real.norm_of_nonneg hc.le]
-    have hl := smoothnessBounds_ellipse.lipschitz_gradient (c • x)
+    have hl := smoothnessBoundsEllipse.lipschitz_gradient (c • x)
       ((mem_thickening_scaledEllipseXStar_iff hc).mp hx) (c • y)
       ((mem_thickening_scaledEllipseXStar_iff hc).mp hy)
     rw [← smul_sub, norm_smul, Real.norm_of_nonneg hc.le] at hl
     calc c * ‖gradient ellipseLoss (c • x) - gradient ellipseLoss (c • y)‖
-        ≤ c * (smoothnessBounds_ellipse.beta * (c * ‖x - y‖)) :=
+        ≤ c * (smoothnessBoundsEllipse.beta * (c * ‖x - y‖)) :=
           mul_le_mul_of_nonneg_left hl hc.le
-      _ = (c ^ 2 * smoothnessBounds_ellipse.beta) * ‖x - y‖ := by ring
-  bound_dPhi := L_dPhi_ellipse
+      _ = (c ^ 2 * smoothnessBoundsEllipse.beta) * ‖x - y‖ := by ring
+  boundDPhi := ellipseLDPhi
   bound_dPhi_pos := lt_of_lt_of_le zero_lt_one one_le_L_dPhi_ellipse
   norm_fderiv_Phi_le x hx := by
     have hcx := (mem_thickening_scaledEllipseXStar_iff hc).mp hx
     rw [fderiv_scaledEllipsePhi hc hcx]
     exact isLUB_L_dPhi_ellipse.1 ⟨c • x, hcx, rfl⟩
-  bound_d2Phi := c * smoothnessBounds_ellipse.bound_d2Phi
-  bound_d2Phi_pos := mul_pos hc smoothnessBounds_ellipse.bound_d2Phi_pos
+  boundD2Phi := c * smoothnessBoundsEllipse.boundD2Phi
+  bound_d2Phi_pos := mul_pos hc smoothnessBoundsEllipse.bound_d2Phi_pos
   lipschitz_fderiv_Phi x hx y hy := by
     have hcx := (mem_thickening_scaledEllipseXStar_iff hc).mp hx
     have hcy := (mem_thickening_scaledEllipseXStar_iff hc).mp hy
     rw [fderiv_scaledEllipsePhi hc hcx, fderiv_scaledEllipsePhi hc hcy]
-    have hl := smoothnessBounds_ellipse.lipschitz_fderiv_Phi (c • x) hcx (c • y) hcy
+    have hl := smoothnessBoundsEllipse.lipschitz_fderiv_Phi (c • x) hcx (c • y) hcy
     rw [← smul_sub, norm_smul, Real.norm_of_nonneg hc.le] at hl
     exact hl.trans_eq (by ring)
-  bound_d3f := c ^ 3 * smoothnessBounds_ellipse.bound_d3f
-  bound_d3f_pos := mul_pos (pow_pos hc 3) smoothnessBounds_ellipse.bound_d3f_pos
+  boundD3f := c ^ 3 * smoothnessBoundsEllipse.boundD3f
+  bound_d3f_pos := mul_pos (pow_pos hc 3) smoothnessBoundsEllipse.bound_d3f_pos
   norm_fderiv2_gradient_le x hx := by
     rw [fderiv2_gradient_scaledEllipseLoss, norm_smul, Real.norm_of_nonneg (pow_nonneg hc.le 3)]
-    exact mul_le_mul_of_nonneg_left (smoothnessBounds_ellipse.norm_fderiv2_gradient_le (c • x)
+    exact mul_le_mul_of_nonneg_left (smoothnessBoundsEllipse.norm_fderiv2_gradient_le (c • x)
       ((mem_thickening_scaledEllipseXStar_iff hc).mp hx)) (pow_nonneg hc.le 3)
-  bound_d4f := c ^ 4 * smoothnessBounds_ellipse.bound_d4f
-  bound_d4f_pos := mul_pos (pow_pos hc 4) smoothnessBounds_ellipse.bound_d4f_pos
+  boundD4f := c ^ 4 * smoothnessBoundsEllipse.boundD4f
+  bound_d4f_pos := mul_pos (pow_pos hc 4) smoothnessBoundsEllipse.bound_d4f_pos
   lipschitz_fderiv2_gradient x hx y hy := by
     rw [fderiv2_gradient_scaledEllipseLoss, fderiv2_gradient_scaledEllipseLoss, ← smul_sub,
       norm_smul, Real.norm_of_nonneg (pow_nonneg hc.le 3)]
-    have hl := smoothnessBounds_ellipse.lipschitz_fderiv2_gradient (c • x)
+    have hl := smoothnessBoundsEllipse.lipschitz_fderiv2_gradient (c • x)
       ((mem_thickening_scaledEllipseXStar_iff hc).mp hx) (c • y)
       ((mem_thickening_scaledEllipseXStar_iff hc).mp hy)
     rw [← smul_sub, norm_smul, Real.norm_of_nonneg hc.le] at hl
     calc c ^ 3 * ‖fderiv ℝ (fderiv ℝ (gradient ellipseLoss)) (c • x) -
             fderiv ℝ (fderiv ℝ (gradient ellipseLoss)) (c • y)‖
-        ≤ c ^ 3 * (smoothnessBounds_ellipse.bound_d4f * (c * ‖x - y‖)) :=
+        ≤ c ^ 3 * (smoothnessBoundsEllipse.boundD4f * (c * ‖x - y‖)) :=
           mul_le_mul_of_nonneg_left hl (pow_nonneg hc.le 3)
-      _ = (c ^ 4 * smoothnessBounds_ellipse.bound_d4f) * ‖x - y‖ := by ring
+      _ = (c ^ 4 * smoothnessBoundsEllipse.boundD4f) * ‖x - y‖ := by ring
 
 private lemma norm_sq_E2 (x : E2) : ‖x‖ ^ 2 = x.ofLp 0 ^ 2 + x.ofLp 1 ^ 2 := by
   rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]; simp
@@ -589,9 +593,9 @@ private lemma ellipsePhi_lower_bound_at_z0 {t : ℝ} (ht_pos : 0 < t) (ht_lt : t
   refine ⟨hseg, ?_⟩
   linarith [hR_ge, hlip_R]
 
-/-- Counterexample refuting `\label{lem:Phi_diff}` bullet 2 (`main_ICML.tex:875`) when `L_{∂Φ}`
+/-- Counterexample refuting Lemma 7 bullet 2 (`main_ICML.tex:875`) when `L_{∂Φ}`
 is the tight supremum bound `sup_{x ∈ B_ζ(X⋆)} ‖∂Φ(x)‖` from line 834: under
-`LocalMinimaNeighborhood` and `SmoothnessBounds` (with `IsLUB ... sb.bound_dPhi`), there exist a
+`LocalMinimaNeighborhood` and `SmoothnessBounds` (with `IsLUB ... sb.boundDPhi`), there exist a
 point `x` in the `ζ`-neighborhood, orthogonal perturbation `v = 0`, and `η₀ > 0` such that the
 stated inequality with `3 L_{∂Φ}² η⁴ ‖∇f(x)‖⁴` strictly fails for every `η ∈ Ioo 0 η₀`. -/
 theorem scaledEllipsePhiDiff_counterexample :
@@ -600,22 +604,22 @@ theorem scaledEllipsePhiDiff_counterexample :
       (XStar : Set (EuclideanSpace ℝ (Fin 2))) (ζ α : ℝ)
       (_ : LocalMinimaNeighborhood f Φ XStar ζ α)
       (sb : SmoothnessBounds f Φ XStar ζ),
-      IsLUB ((fun y ↦ ‖fderiv ℝ Φ y‖) '' Metric.thickening ζ XStar) sb.bound_dPhi ∧
+      IsLUB ((fun y ↦ ‖fderiv ℝ Φ y‖) '' Metric.thickening ζ XStar) sb.boundDPhi ∧
       ∃ x ∈ Metric.thickening ζ XStar, ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo (0 : ℝ) η₀,
         let v : EuclideanSpace ℝ (Fin 2) := 0
         let xPlus := x - η • (gradient f x + v)
         ⟪v, gradient f x⟫ = 0 ∧
         segment ℝ x xPlus ⊆ Metric.thickening ζ XStar ∧
-        4 * sb.bound_dPhi ^ 2 * η ^ 2 * ‖v‖ ^ 2 +
-          3 * sb.bound_dPhi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 <
+        4 * sb.boundDPhi ^ 2 * η ^ 2 * ‖v‖ ^ 2 +
+          3 * sb.boundDPhi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 <
           ‖Φ xPlus - Φ x‖ ^ 2 := by
-  let c : ℝ := 1000 * L_dPhi_ellipse
-  have hL_ge1 : 1 ≤ L_dPhi_ellipse := one_le_L_dPhi_ellipse
+  let c : ℝ := 1000 * ellipseLDPhi
+  have hL_ge1 : 1 ≤ ellipseLDPhi := one_le_L_dPhi_ellipse
   have hc_pos : 0 < c := by dsimp [c]; linarith
   let hnb := localMinimaNeighborhood_scaledEllipse hc_pos
   let sb := smoothnessBounds_scaledEllipse hc_pos
   have hLUB : IsLUB ((fun y : E2 ↦ ‖fderiv ℝ (scaledEllipsePhi c) y‖) ''
-      Metric.thickening ((1 / 4) / c) (scaledEllipseXStar c)) sb.bound_dPhi := by
+      Metric.thickening ((1 / 4) / c) (scaledEllipseXStar c)) sb.boundDPhi := by
     have himg : ((fun y : E2 ↦ ‖fderiv ℝ (scaledEllipsePhi c) y‖) ''
           Metric.thickening ((1 / 4) / c) (scaledEllipseXStar c)) =
         ((fun y : E2 ↦ ‖fderiv ℝ ellipsePhi y‖) '' Metric.thickening (1 / 4) ellipseXStar) := by
@@ -629,7 +633,7 @@ theorem scaledEllipsePhiDiff_counterexample :
         refine ⟨c⁻¹ • w, (mem_thickening_scaledEllipseXStar_iff hc_pos).mpr hcw, ?_⟩
         dsimp only
         rw [fderiv_scaledEllipsePhi hc_pos hcw, smul_inv_smul₀ hc_pos.ne']
-    rw [himg, show sb.bound_dPhi = L_dPhi_ellipse from rfl]
+    rw [himg, show sb.boundDPhi = ellipseLDPhi from rfl]
     exact isLUB_L_dPhi_ellipse
   let z0 : E2 := !₂[1, 4 / 5]
   let x : E2 := c⁻¹ • z0
@@ -687,21 +691,21 @@ theorem scaledEllipsePhiDiff_counterexample :
         = (‖gradient (scaledEllipseLoss c) x‖ ^ 2) ^ 2 := by ring
       _ ≤ (7 * c ^ 2) ^ 2 := pow_le_pow_left₀ (sq_nonneg _) h1 2
       _ = 49 * c ^ 4 := by ring
-  have hrhs_lt : 3 * sb.bound_dPhi ^ 2 * η ^ 4 * ‖gradient (scaledEllipseLoss c) x‖ ^ 4 <
+  have hrhs_lt : 3 * sb.boundDPhi ^ 2 * η ^ 4 * ‖gradient (scaledEllipseLoss c) x‖ ^ 4 <
       (c ^ 6 / 5184) * η ^ 4 := by
-    have hbd_eq : sb.bound_dPhi = L_dPhi_ellipse := rfl
-    have h1 : 3 * L_dPhi_ellipse ^ 2 * η ^ 4 * (49 * c ^ 4) =
-        147 * L_dPhi_ellipse ^ 2 * c ^ 4 * η ^ 4 := by ring
-    have h2 : 3 * sb.bound_dPhi ^ 2 * η ^ 4 * ‖gradient (scaledEllipseLoss c) x‖ ^ 4 ≤
-        147 * L_dPhi_ellipse ^ 2 * c ^ 4 * η ^ 4 := by
+    have hbd_eq : sb.boundDPhi = ellipseLDPhi := rfl
+    have h1 : 3 * ellipseLDPhi ^ 2 * η ^ 4 * (49 * c ^ 4) =
+        147 * ellipseLDPhi ^ 2 * c ^ 4 * η ^ 4 := by ring
+    have h2 : 3 * sb.boundDPhi ^ 2 * η ^ 4 * ‖gradient (scaledEllipseLoss c) x‖ ^ 4 ≤
+        147 * ellipseLDPhi ^ 2 * c ^ 4 * η ^ 4 := by
       rw [hbd_eq, ← h1]
       exact mul_le_mul_of_nonneg_left hgrad_x_p4 (by positivity)
-    have hgap : 147 * L_dPhi_ellipse ^ 2 < c ^ 2 / 5184 := by
+    have hgap : 147 * ellipseLDPhi ^ 2 < c ^ 2 / 5184 := by
       dsimp [c]
       nlinarith [sq_pos_of_pos (lt_of_lt_of_le zero_lt_one hL_ge1)]
     have hη4_pos : 0 < c ^ 4 * η ^ 4 := mul_pos (pow_pos hc_pos 4) (pow_pos hη.1 4)
-    calc 3 * sb.bound_dPhi ^ 2 * η ^ 4 * ‖gradient (scaledEllipseLoss c) x‖ ^ 4
-        ≤ (147 * L_dPhi_ellipse ^ 2) * (c ^ 4 * η ^ 4) := by linarith
+    calc 3 * sb.boundDPhi ^ 2 * η ^ 4 * ‖gradient (scaledEllipseLoss c) x‖ ^ 4
+        ≤ (147 * ellipseLDPhi ^ 2) * (c ^ 4 * η ^ 4) := by linarith
       _ < (c ^ 2 / 5184) * (c ^ 4 * η ^ 4) := mul_lt_mul_of_pos_right hgap hη4_pos
       _ = (c ^ 6 / 5184) * η ^ 4 := by ring
   refine ⟨inner_zero_left _, hseg_x, ?_⟩
@@ -713,8 +717,8 @@ end PhiDiffCounterexample
 
 section AppendixCExponentCounterexample
 
-/-- Counterexample recording the exponent sign typo in `Appendix C` (`\label{pf:thm:SAM}`,
-`main_ICML.tex:1122`), where `O(ε³ · ε⁻¹ log(1 / ε))` is simplified to `O(ε⁻² log(1 / ε))`:
+/-- Counterexample recording the exponent sign typo in `Appendix C` (`main_ICML.tex:1122`),
+where `O(ε³ · ε⁻¹ log(1 / ε))` is simplified to `O(ε⁻² log(1 / ε))`:
 for `ε ∈ Ioo 0 (1 / 2)` the product equals `ε² log(1 / ε) < ε⁻² log(1 / ε)`, and for every
 constant `C > 0` the negative-exponent bound `C ε⁻² log(1 / ε)` exceeds `√ε / 2` for
 sufficiently small `ε > 0`. -/

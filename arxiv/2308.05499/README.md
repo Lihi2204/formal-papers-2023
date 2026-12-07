@@ -1,5 +1,7 @@
 # Singular Minimal Ruled Surfaces (`arXiv:2308.05499v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Muhittin Evren Aydin and Ayla Erdur Kara, *"Singular Minimal Ruled
 Surfaces"* (`arXiv:2308.05499v1`, `main.tex` lines 1–495), placed
 entirely inside `namespace Papers.arxiv_2308_05499` and verified strictly **under standard Lean

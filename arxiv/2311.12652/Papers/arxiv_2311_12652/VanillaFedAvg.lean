@@ -23,10 +23,10 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Vanilla FedAvg for Non-Convex Compositional Optimization and Counterexample Instance
 
 This module formalizes Vanilla FedAvg for federated non-convex compositional optimization
-(Section 4.1, Algorithm 1, Equation 8), proves that Case II of Vanilla FedAvg converges to
+(Section 4.1, Algorithm 1, Equation 6), proves that Case II of Vanilla FedAvg converges to
 stationarity under suitably chosen strictly positive time-varying step sizes $0 < \eta^t < C_\eta$
 on every smooth Lipschitz bounded-below instance (clarifying the step-size quantification of
-Theorem 4.1 and Theorem E.1), and constructs the two-client counterexample of Appendix E
+Theorem 4.1 and Theorem D.1), and constructs the two-client counterexample of Appendix D
 (Equation 10) together with Assumptions 1–3 of arXiv:2311.12652v1 under standard Lean axioms.
 
 ## Main declarations
@@ -50,13 +50,13 @@ Theorem 4.1 and Theorem E.1), and constructs the two-client counterexample of Ap
 
 ## Source correspondence
 
-* Section 4.1, Algorithm 1 & Eq. (8):
+* Section 4.1, Algorithm 1 & Eq. (6):
   `detLocalGrad`, `VanillaFedAvgIterates`, `vanillaFedAvgInit`, `vanillaFedAvgInitCaseI`,
   `vanillaFedAvgStepCaseI`, `vanillaFedAvgStepCaseIPreSync`, `vanillaFedAvgStepCaseII`,
   `vanillaFedAvgIterCaseI`, `vanillaFedAvgIterCaseIPreSync`, `vanillaFedAvgIterCaseII`
-* Section 4.1, Theorem 4.1 & Appendix E, Theorem E.1 step-size quantifier analysis:
+* Section 4.1, Theorem 4.1 & Appendix D, Theorem D.1 step-size quantifier analysis:
   `caseII_converges_for_timeVarying_eta`
-* Appendix E, Eq. (10) & Claim (line 750):
+* Appendix D, Eq. (10) & Claim (line 750):
   `counterexampleH`, `counterexampleF`, `counterexampleG`, `globalInnerObj_counterexampleG`,
   `fedCompositeObj_counterexample`, `lipAssump_counterexample`, `stochLipAssump_counterexample`,
   `boundedVarAssump_counterexample`, `boundedHeteroAssump_counterexample`,
@@ -65,8 +65,8 @@ Theorem 4.1 and Theorem E.1), and constructs the two-client counterexample of Ap
 
 ## Formalization Notes
 
-* Theorem 4.1 and Theorem E.1 state
-  non-convergence "for any $0 < \eta^t < C_\eta$" under both Cases I and II, whereas Appendix E's
+* Theorem 4.1 and Theorem D.1 state
+  non-convergence "for any $0 < \eta^t < C_\eta$" under both Cases I and II, whereas Appendix D's
   proof restricts to a constant step size $0 < \eta < C_\eta$. For Case II, allowing arbitrary
   time-varying step sizes $0 < \eta^t < C_\eta$ permits taking $\eta^{sI} = \eta_0$ on the first
   (exact-gradient) step of each round and summably small $\eta^t$ on the remaining $I - 1$ steps,
@@ -74,7 +74,7 @@ Theorem 4.1 and Theorem E.1), and constructs the two-client counterexample of Ap
   (`caseII_converges_for_timeVarying_eta`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators Gradient InnerProductSpace
@@ -93,7 +93,7 @@ noncomputable def detLocalGrad {d d_g : ℕ} (f : EuclideanSpace ℝ (Fin d_g) �
 theorem detLocalGrad_def {d d_g : ℕ} (f : EuclideanSpace ℝ (Fin d_g) → ℝ)
     (g_k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d_g))
     (x_k : EuclideanSpace ℝ (Fin d)) (y_k : EuclideanSpace ℝ (Fin d_g)) :
-    detLocalGrad f g_k x_k y_k = adjointJacobian g_k x_k (gradient f y_k) := rfl
+    detLocalGrad f g_k x_k y_k = adjointJacobian g_k x_k (gradient f y_k) := by rfl
 
 /-- When $y_k = g_k(x_k)$ and $g_k, f$ are differentiable, `detLocalGrad` coincides with the exact
 gradient of the local composition $f \circ g_k$ at $x_k$. -/
@@ -133,17 +133,17 @@ noncomputable def VanillaFedAvgIterates.barY {K d d_g : ℕ}
     (s : VanillaFedAvgIterates K d d_g) : EuclideanSpace ℝ (Fin d_g) := clientAverage s.y
 
 theorem VanillaFedAvgIterates.barX_def {K d d_g : ℕ} (s : VanillaFedAvgIterates K d d_g) :
-    s.barX = clientAverage s.x := rfl
+    s.barX = clientAverage s.x := by rfl
 
 theorem VanillaFedAvgIterates.barY_def {K d d_g : ℕ} (s : VanillaFedAvgIterates K d d_g) :
-    s.barY = clientAverage s.y := rfl
+    s.barY = clientAverage s.y := by rfl
 
 /-- Synchronized initialization $x_k^0 = \bar{x}^0$, $y_k^0 = \bar{y}^0$ across all $K$ clients. -/
-def vanillaFedAvgInit {K d d_g : ℕ} (x₀ : EuclideanSpace ℝ (Fin d))
+@[expose] def vanillaFedAvgInit {K d d_g : ℕ} (x₀ : EuclideanSpace ℝ (Fin d))
     (y₀ : EuclideanSpace ℝ (Fin d_g)) : VanillaFedAvgIterates K d d_g := ⟨fun _ ↦ x₀, fun _ ↦ y₀⟩
 
 /-- Local-embedding initialization $x_k^0 = \bar{x}^0$, $y_k^0 = g_k(\bar{x}^0)$ for Case I. -/
-def vanillaFedAvgInitCaseI {K d d_g : ℕ}
+@[expose] def vanillaFedAvgInitCaseI {K d d_g : ℕ}
     (g : Fin K → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d_g))
     (x₀ : EuclideanSpace ℝ (Fin d)) : VanillaFedAvgIterates K d d_g := ⟨fun _ ↦ x₀, fun k ↦ g k x₀⟩
 
@@ -151,10 +151,11 @@ section InitSimp
 variable {K d d_g : ℕ} (g : Fin K → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d_g))
   (x₀ : EuclideanSpace ℝ (Fin d)) (y₀ : EuclideanSpace ℝ (Fin d_g))
 
-@[simp] theorem vanillaFedAvgInit_x : (vanillaFedAvgInit (K := K) x₀ y₀).x = fun _ ↦ x₀ := rfl
-@[simp] theorem vanillaFedAvgInit_y : (vanillaFedAvgInit (K := K) x₀ y₀).y = fun _ ↦ y₀ := rfl
-@[simp] theorem vanillaFedAvgInitCaseI_x : (vanillaFedAvgInitCaseI g x₀).x = fun _ ↦ x₀ := rfl
-@[simp] theorem vanillaFedAvgInitCaseI_y : (vanillaFedAvgInitCaseI g x₀).y = fun k ↦ g k x₀ := rfl
+@[simp] theorem vanillaFedAvgInit_x : (vanillaFedAvgInit (K := K) x₀ y₀).x = fun _ ↦ x₀ := by rfl
+@[simp] theorem vanillaFedAvgInit_y : (vanillaFedAvgInit (K := K) x₀ y₀).y = fun _ ↦ y₀ := by rfl
+@[simp] theorem vanillaFedAvgInitCaseI_x : (vanillaFedAvgInitCaseI g x₀).x = fun _ ↦ x₀ := by rfl
+@[simp] theorem vanillaFedAvgInitCaseI_y :
+    (vanillaFedAvgInitCaseI g x₀).y = fun k ↦ g k x₀ := by rfl
 end InitSimp
 
 @[simp] theorem barX_vanillaFedAvgInit {K d d_g : ℕ} (hK : 0 < K) (x₀ : EuclideanSpace ℝ (Fin d))
@@ -244,11 +245,11 @@ noncomputable def vanillaFedAvgIterCaseI (I : ℕ) (η : ℕ → ℝ) (s₀ : Va
   | t + 1 => vanillaFedAvgStepCaseI f g I (η t) t (vanillaFedAvgIterCaseI I η s₀ t)
 
 @[simp] theorem vanillaFedAvgIterCaseI_zero (I : ℕ) (η : ℕ → ℝ)
-    (s₀ : VanillaFedAvgIterates K d d_g) : vanillaFedAvgIterCaseI f g I η s₀ 0 = s₀ := rfl
+    (s₀ : VanillaFedAvgIterates K d d_g) : vanillaFedAvgIterCaseI f g I η s₀ 0 = s₀ := by rfl
 
 @[simp] theorem vanillaFedAvgIterCaseI_succ (I : ℕ) (η : ℕ → ℝ)
     (s₀ : VanillaFedAvgIterates K d d_g) (t : ℕ) : vanillaFedAvgIterCaseI f g I η s₀ (t + 1) =
-      vanillaFedAvgStepCaseI f g I (η t) t (vanillaFedAvgIterCaseI f g I η s₀ t) := rfl
+      vanillaFedAvgStepCaseI f g I (η t) t (vanillaFedAvgIterCaseI f g I η s₀ t) := by rfl
 
 /-- Multi-step trajectory of Vanilla FedAvg under the pre-synchronization Case I variant. -/
 noncomputable def vanillaFedAvgIterCaseIPreSync (I : ℕ) (η : ℕ → ℝ)
@@ -257,12 +258,12 @@ noncomputable def vanillaFedAvgIterCaseIPreSync (I : ℕ) (η : ℕ → ℝ)
   | t + 1 => vanillaFedAvgStepCaseIPreSync f g I (η t) t (vanillaFedAvgIterCaseIPreSync I η s₀ t)
 
 @[simp] theorem vanillaFedAvgIterCaseIPreSync_zero (I : ℕ) (η : ℕ → ℝ)
-    (s₀ : VanillaFedAvgIterates K d d_g) : vanillaFedAvgIterCaseIPreSync f g I η s₀ 0 = s₀ := rfl
+    (s₀ : VanillaFedAvgIterates K d d_g) : vanillaFedAvgIterCaseIPreSync f g I η s₀ 0 = s₀ := by rfl
 
 @[simp] theorem vanillaFedAvgIterCaseIPreSync_succ (I : ℕ) (η : ℕ → ℝ)
     (s₀ : VanillaFedAvgIterates K d d_g) (t : ℕ) :
     vanillaFedAvgIterCaseIPreSync f g I η s₀ (t + 1) =
-      vanillaFedAvgStepCaseIPreSync f g I (η t) t (vanillaFedAvgIterCaseIPreSync f g I η s₀ t) :=
+      vanillaFedAvgStepCaseIPreSync f g I (η t) t (vanillaFedAvgIterCaseIPreSync f g I η s₀ t) := by
   rfl
 
 /-- Multi-step trajectory of Vanilla FedAvg under Case II. -/
@@ -272,11 +273,11 @@ noncomputable def vanillaFedAvgIterCaseII (I : ℕ) (η : ℕ → ℝ) (s₀ : V
   | t + 1 => vanillaFedAvgStepCaseII f g I (η t) t (vanillaFedAvgIterCaseII I η s₀ t)
 
 @[simp] theorem vanillaFedAvgIterCaseII_zero (I : ℕ) (η : ℕ → ℝ)
-    (s₀ : VanillaFedAvgIterates K d d_g) : vanillaFedAvgIterCaseII f g I η s₀ 0 = s₀ := rfl
+    (s₀ : VanillaFedAvgIterates K d d_g) : vanillaFedAvgIterCaseII f g I η s₀ 0 = s₀ := by rfl
 
 @[simp] theorem vanillaFedAvgIterCaseII_succ (I : ℕ) (η : ℕ → ℝ)
     (s₀ : VanillaFedAvgIterates K d d_g) (t : ℕ) : vanillaFedAvgIterCaseII f g I η s₀ (t + 1) =
-      vanillaFedAvgStepCaseII f g I (η t) t (vanillaFedAvgIterCaseII f g I η s₀ t) := rfl
+      vanillaFedAvgStepCaseII f g I (η t) t (vanillaFedAvgIterCaseII f g I η s₀ t) := by rfl
 
 end StepAndTrajectory
 
@@ -484,11 +485,12 @@ theorem caseII_converges_for_timeVarying_eta {K d d_g : ℕ} (hK : 0 < K)
 def toReal1 (x : EuclideanSpace ℝ (Fin 1)) : ℝ := x 0
 
 /-- Embedding of a real scalar into `EuclideanSpace ℝ (Fin 1)`. -/
-noncomputable def ofReal1 (r : ℝ) : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ : Fin 1 ↦ r)
+@[expose] noncomputable def ofReal1 (r : ℝ) : EuclideanSpace ℝ (Fin 1) :=
+  WithLp.toLp 2 (fun _ : Fin 1 ↦ r)
 
-@[simp] theorem toReal1_apply (x : EuclideanSpace ℝ (Fin 1)) : toReal1 x = x 0 := rfl
-@[simp] theorem ofReal1_apply (r : ℝ) (i : Fin 1) : ofReal1 r i = r := rfl
-@[simp] theorem toReal1_ofReal1 (r : ℝ) : toReal1 (ofReal1 r) = r := rfl
+@[simp] theorem toReal1_apply (x : EuclideanSpace ℝ (Fin 1)) : toReal1 x = x 0 := by rfl
+@[simp] theorem ofReal1_apply (r : ℝ) (i : Fin 1) : ofReal1 r i = r := by rfl
+theorem toReal1_ofReal1 (r : ℝ) : toReal1 (ofReal1 r) = r := by rfl
 
 @[simp] theorem ofReal1_toReal1 (x : EuclideanSpace ℝ (Fin 1)) : ofReal1 (x 0) = x := by
   ext i; rw [Fin.eq_zero i]; rfl
@@ -544,21 +546,22 @@ private lemma adjointJacobian_fin1_of_hasDerivAt {ψ : ℝ → ℝ} {c : ℝ}
   simp [ContinuousLinearMap.smulRight_apply]; ring
 
 /-- Zero non-compositional local functions $h_k(x) = 0$ for the two-client counterexample. -/
-def counterexampleH : Fin 2 → EuclideanSpace ℝ (Fin 1) → ℝ := fun _ _ ↦ 0
+@[expose] def counterexampleH : Fin 2 → EuclideanSpace ℝ (Fin 1) → ℝ := fun _ _ ↦ 0
 
 /-- Outer compositional objective $f(y) = \sqrt{y_0^2 + 4}$ on $\mathbb{R}^1$. -/
-noncomputable def counterexampleF (y : EuclideanSpace ℝ (Fin 1)) : ℝ := Real.sqrt ((y 0) ^ 2 + 4)
+@[expose] noncomputable def counterexampleF (y : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+  Real.sqrt ((y 0) ^ 2 + 4)
 
 /-- Local inner mappings $g_1(x) = 4 x - 4$ and $g_2(x) = -2 x + 4$ on $\mathbb{R}^1$. -/
-noncomputable def counterexampleG (k : Fin 2) (x : EuclideanSpace ℝ (Fin 1)) :
+@[expose] noncomputable def counterexampleG (k : Fin 2) (x : EuclideanSpace ℝ (Fin 1)) :
     EuclideanSpace ℝ (Fin 1) :=
   if k = 0 then ofReal1 (4 * x 0 - 4) else ofReal1 (-2 * x 0 + 4)
 
 @[simp] theorem counterexampleG_zero (x : EuclideanSpace ℝ (Fin 1)) :
-    counterexampleG 0 x = ofReal1 (4 * x 0 - 4) := rfl
+    counterexampleG 0 x = ofReal1 (4 * x 0 - 4) := by rfl
 
 @[simp] theorem counterexampleG_one (x : EuclideanSpace ℝ (Fin 1)) :
-    counterexampleG 1 x = ofReal1 (-2 * x 0 + 4) := rfl
+    counterexampleG 1 x = ofReal1 (-2 * x 0 + 4) := by rfl
 
 /-- The global inner embedding $g(x) = \frac{1}{2}(g_1(x) + g_2(x))$ equals the identity map. -/
 @[simp] theorem globalInnerObj_counterexampleG (x : EuclideanSpace ℝ (Fin 1)) :

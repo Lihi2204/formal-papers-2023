@@ -37,7 +37,7 @@ import Mathlib.Tactic.Ring
 This module formalizes under standard Lean axioms the scalar generalised Lane–Emden initial and
 boundary value formulations, astrophysical polytropes (Section 3.2.1), and the radial Green's
 operator `radialSlopeOp` / `radialBVPOp` with global $C^2(\mathbb{R})$ regularity from Seiler and
-Seiss (`arXiv:2301.01041v1`).
+Seiss (`arXiv:2301.01041v2`).
 
 ## Main declarations
 

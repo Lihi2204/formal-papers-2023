@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James H. Davenport, Matthew England, Scott
    McCallum, Ali K. Uncu, "Iterated Resultants and Rational Functions in Real Quantifier
-   Elimination", arXiv:2312.16210 (v1), https://arxiv.org/abs/2312.16210, DOI:
+   Elimination", arXiv:2312.16210 (v2), https://arxiv.org/abs/2312.16210, DOI:
    https://doi.org/10.1007/s11786-025-00606-4. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -42,14 +42,13 @@ import TauCeti.Topology.Algebra.MvPolynomial.OrderAt
 /-!
 # Equational Constraints, Semi-Restricted Projection, and Degree Bounds
 
-Formalization of Subsections 4.1, 4.3 (`\label{subsec:simpleMres}` &
-`\label{subsec:Issue}`), and Section 7.1 of Davenport, England, McCallum, and
+Formalization of Subsections 4.1, 4.3, 4.5, and Section 7.1 of Davenport, England, McCallum, and
 Uncu, *Iterated Resultants and Rational Functions in Real Quantifier Elimination*
-(`arXiv:2312.16210v1`), including the resultant-discriminant redundancy
+(`arXiv:2312.16210v2`), including the resultant-discriminant redundancy
 `resultant_sq_dvd_discr_mul`, Remark 4.2 Issues C/D, and general variable-degree bounds for
 univariate resultants and discriminants. All results hold strictly under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`). See
-`Papers/arxiv_2312_16210/EquationalComplexity.lean` for Subsections 4.2, 4.4, 4.5, and 4.6.
+`Papers/arxiv_2312_16210/EquationalComplexity.lean` for Subsections 4.2, 4.4, 4.6, and 4.7.
 -/
 
 public section
@@ -575,7 +574,7 @@ theorem issueD_counterexample :
     norm_num
   exact ⟨hrel, by simp [B], by simp [D], hB, by simp [B], hA10, hA00⟩
 
-/-! ### 4. Degree-Growth Recurrences and Bounds (Subsections 4.2 & 4.5) -/
+/-! ### 4. Degree-Growth Recurrences and Bounds (Subsections 4.2 & 4.6) -/
 
 private lemma natDegree_aeval_le_totalDegree {n : ℕ} (v : Fin n → Polynomial ℤ)
     (hv : ∀ i, (v i).natDegree ≤ 1) (p : MvPolynomial (Fin n) ℤ) :
@@ -820,7 +819,7 @@ theorem map_discr_eq_zero_of_isRoot {R K : Type*} [CommRing R] [CommRing K] [IsD
       have h0 := congrFun hv0 ⟨0, by omega⟩; simp [v, show 0 < 2 * n - 2 by omega] at h0
     rw [Polynomial.discr, map_mul, RingHom.map_det]; change M.det * _ = 0; rw [hdet, zero_mul]
 
-/-- **Section 7.1 (`\label{eq:disc}`, lines 782–794)**: at any common zero `(x, y, z)` of
+/-- **Section 7.1, Equation (7.1) (lines 782–794)**: at any common zero `(x, y, z)` of
 `f, g, ∂f/∂z` (`2 ≤ f.degreeOf 2`), `res_z(f, g)` and `disc_z(f)` vanish at `(x, y)`, and
 `res_y(res_z(f, g), disc_z(f))` and `res_{y,z}(f, g, ∂f/∂z)` vanish at `x`. -/
 theorem sec71_res_disc_eq_zero_of_common_zero

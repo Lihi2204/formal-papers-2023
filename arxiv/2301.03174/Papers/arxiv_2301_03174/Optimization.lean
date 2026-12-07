@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Liqun Qi, Xiangke Wang, Chunfeng Cui, "Augmented Quaternion and Augmented Unit Quaternion
-   Optimization", arXiv:2301.03174 (v1), https://arxiv.org/abs/2301.03174. Original paper
+   Optimization", arXiv:2301.03174 (v2), https://arxiv.org/abs/2301.03174. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Optimization theory for augmented unit quaternions (`𝔸𝕌ⁿ`) and its smooth `7n`-dimensional
 spherical equality-constrained reformulation from `main.tex`
-(`arXiv:2301.03174v1`, Section 5), proved under standard Lean axioms:
+(`arXiv:2301.03174v2`, Section 5), proved under standard Lean axioms:
 
 * **Main declarations**: `auqObjective`, `auqObjective_eq_half_sum`, `auqObjective_eq_coord_sum`,
   `auqObjective_eq_zero_iff`, `isMinOn_and_sInf_eq_zero_of_eq_zero`, `sphereConstraint`,
@@ -40,7 +40,7 @@ spherical equality-constrained reformulation from `main.tex`
   `slamAmbientResidual`, `slamAmbientObjective`, `slamObjective_eq_zero_iff`,
   `slamResidual_mul_left`, `slamObjective_mul_left`, `slam_spherical_constrained_equiv`,
   `slamCycleDigraph`, `exists_nontrivial_slam_calibration`.
-* **Source correspondence** (`arXiv:2301.03174v1`):
+* **Source correspondence** (`arXiv:2301.03174v2`):
   Section 5 (Eqs. (28)–(31)) and Examples 5.1 (Eqs. (32)–(34)), 5.2 (Eqs. (35)–(38)),
   and 5.3 (Eqs. (39)–(41)).
 -/

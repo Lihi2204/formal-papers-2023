@@ -52,11 +52,11 @@ Gawas, Legrain, and Rousseau, *Notification Timing for On-Demand Personnel Sched
 In `pdes.tex` (Section 2.5, Figure 1(c)), the schedule
 `S_2^* = [0, 3, 3, 5, 5, 5]` for `M = 6`, `H = 10`, and `r = [4, 1, 5, 3, 2, 5]` is described in
 the caption and text as achieving `B(S_2^*) = 1` potential bump (for `E_5`) and hence belonging
-to `\optS(I)`. Under the resulting response times `[4, 4, 8, 8, 7, 10]`, however, both `E_3`
-(`e_2 = 8`) and `E_4` (`e_3 = 8`) respond strictly after `E_5` (`e_4 = 7`), giving `B(S_2^*) = 2`
-while the minimum feasible potential-bump count is `1` (attained by `S_1^*` in Figure 1(b)).
-Moreover, every optimal schedule for this instance must have `E_1` potentially bump `E_2` and
-cannot have any employee potentially bump `E_5`.
+to the optimal schedule set `O_{NTP}(I)`. Under the resulting response times `[4, 4, 8, 8, 7, 10]`,
+however, both `E_3` (`e_2 = 8`) and `E_4` (`e_3 = 8`) respond strictly after `E_5` (`e_4 = 7`),
+giving `B(S_2^*) = 2` while the minimum feasible potential-bump count is `1` (attained by `S_1^*`
+in Figure 1(b)). Moreover, every optimal schedule for this instance must have `E_1` potentially
+bump `E_2` and cannot have any employee potentially bump `E_5`.
 -/
 
 public section
@@ -219,7 +219,9 @@ theorem canonicalNBS_succ (I : NTPInstance) {k : ℕ} (hk : k + 1 < I.M) :
     canonicalNBS I ⟨k + 1, hk⟩ =
       canonicalNBS I ⟨k, Nat.lt_of_succ_lt hk⟩ +
         (I.r ⟨k, Nat.lt_of_succ_lt hk⟩ - I.r ⟨k + 1, hk⟩) := by
-  simp [canonicalNBS, canonicalNBSNat, hk]
+  change canonicalNBSNat I (k + 1) =
+    canonicalNBSNat I k + (I.r ⟨k, Nat.lt_of_succ_lt hk⟩ - I.r ⟨k + 1, hk⟩)
+  simp [canonicalNBSNat, hk]
 
 /-- Initial response time of employee `0` under `canonicalNBS`. -/
 theorem responseTime_canonicalNBS_zero (I : NTPInstance) (hM : 0 < I.M) :

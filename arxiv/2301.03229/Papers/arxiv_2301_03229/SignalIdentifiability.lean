@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saptarshi Roy, Amit Mitra, and N K Archak,
    "On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for
-   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v1), https://arxiv.org/abs/2301.03229.
+   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v2), https://arxiv.org/abs/2301.03229.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2301_03229.TrigSums
 
 Formalization in Lean 4 with standard axioms of the deterministic moving-sequence $L^2$
 distinguishability theorem for multi-component two-dimensional sinusoidal signals
-(`arXiv:2301.03229v1`).
+(`arXiv:2301.03229v2`).
 
 ## Main declarations
 
@@ -28,7 +28,7 @@ distinguishability theorem for multi-component two-dimensional sinusoidal signal
 ## Source correspondence
 
 * `appendix.tex` (`\label{Appendix:1}`, `\label{Appendix:3}`,
-  `arXiv:2301.03229v1`): deterministic moving-sequence $L^2$ parameter and rate identification
+  `arXiv:2301.03229v2`): deterministic moving-sequence $L^2$ parameter and rate identification
   backing Theorems 1 and 3 (`tendsto_params_of_tendsto_avgSqSinusoidDiff`).
 
 ## Regularity notes

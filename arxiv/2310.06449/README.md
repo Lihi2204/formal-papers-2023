@@ -1,6 +1,8 @@
 # Stability Analysis of a Non-Separable Mean-Field Games for Pedestrian Flow in Large Corridors
 
-Complete Lean 4 formalization of **Mohamed Ghattassi, Nader Masmoudi, and Eliot Pacherie**, *Stability Analysis of a Non-Separable Mean-Field Games for Pedestrian Flow in Large Corridors* (`arXiv:2310.06449v1`), verified with zero `sorry`s using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of **Mohamed Ghattassi, Nader Masmoudi, and Eliot Pacherie**, *Stability Analysis of a Non-Separable Mean-Field Games for Pedestrian Flow in Large Corridors* (`arXiv:2310.06449v2`), verified with zero `sorry`s using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
@@ -25,7 +27,7 @@ with initial density $\rho(\cdot, 0) = \rho_0$ and terminal value function $\phi
 
 ## Module Architecture
 
-All declarations reside inside `namespace Papers.arxiv_2310_06449` and are re-exported by `Papers/arxiv_2310_06449.lean`:
+All declarations reside inside `namespace Papers.arxiv_2310_06449` across the 22 modules under `Papers/arxiv_2310_06449/`:
 
 | Module | Contents |
 | :--- | :--- |
@@ -58,28 +60,28 @@ All declarations reside inside `namespace Papers.arxiv_2310_06449` and are re-ex
 | :--- | :--- | :--- | :--- |
 | Eq. (1.1)–(1.4), (1.11)–(1.19) | GH MFG systems ($\beta = 2$, $\beta = 0$) and constant-flow equilibria | `ghHamiltonian`, `IsGHSystemSol`, `IsGHBetaZeroSol`, `stationarySol_isGHSystemSol`, `stationaryBetaZero_isGHBetaZeroSol` | `Defs`, `PlanarWaves` |
 | Eq. (1.20)–(1.22) | Perturbation PDE system around $(\bar{\rho}, x_1 / f(\bar{\rho}))$ | `nl1`, `nl2`, `IsPerturbationSol`, `IsPerturbationGenSol`, `density_perturbation_expansion`, `hjb_perturbation_expansion` | `Defs`, `PlanarWaves`, `FourierPhysicalBridge` |
-| **Proposition 1.1** (`nina`) | Linear inviscid stability and uniform-in-$T$ $L^2$ / $L^\infty$ decay | `linearInviscid_stability`, `IsFourierLinearInviscidSol` | `LinearInviscid` |
-| **Theorem 1.2** (`thmStab` / `aiaiaia`) | Nonlinear inviscid stability, spatial analyticity, and $L^2$ / $L^\infty$ decay | `nonlinearInviscid_stability`, `nonlinearInviscid_ghSystem_stability`, `exists_nonzero_nonlinearInviscid_data` | `NonlinearInviscid` |
-| **Theorem 1.3** (`voices`) | Viscous stability ($\sigma > 0$) and uniform vanishing-viscosity limit $\sigma \to 0^+$ | `viscous_stability_and_vanishing_viscosity`, `viscous_vanishing_rate_gen`, `viscous_ghSystem_vanishing_viscosity`, `exists_nonzero_viscous_vanishing_data` | `ViscousStability` |
-| **Lemma 1.4** (`vortex`) | Supercritical planar waves ($\bar{\rho} > \rho_m / 2$) and subcritical absence | `exists_planarWave_supercritical`, `not_exists_planarWave_subcritical` | `PlanarWaves` |
-| **Lemma 1.5** (`light`) | Planar waves for $\beta = 0$ at non-zero spatial wavevectors | `exists_planarWave_betaZero`, `not_exists_planarWave_betaZero_zero_freq` | `PlanarWaves` |
-| **Lemma 2.1** (`etiq`) | Eigenvalues, eigenvectors, and diagonalization of $A(\xi)$ | `linearSymbol_mulVec_eigenVec1`, `linearSymbol_mulVec_eigenVec2`, `eigenMatrix_mul_inv`, `linearSymbol_eq_conj_diag` | `LinearSymbol` |
-| **Lemma 2.2** (`london`) | Forward-backward Fourier BVP amplitudes $(\hat{u}_0, \hat{v}_T)$ and solvability | `linearModeU0`, `linearModeVT`, `linearFourier_solves_ode_and_bvp` | `LinearSymbol` |
-| **Lemma 2.3** (`rezident`) | Pointwise exponential forward-backward decay of $(\hat{\psi}, \xi \hat{\varphi})$ | `linearFourier_pointwise_decay`, `linearFourier_pointwise_decay_rate` | `LinearSymbol` |
+| **Proposition 1.1** (Sec. 1.2.1) | Linear inviscid stability and uniform-in-$T$ $L^2$ / $L^\infty$ decay | `linearInviscid_stability`, `IsFourierLinearInviscidSol` | `LinearInviscid` |
+| **Theorem 1.2** (Sec. 1.2.2) | Nonlinear inviscid stability, spatial analyticity, and $L^2$ / $L^\infty$ decay | `nonlinearInviscid_stability`, `nonlinearInviscid_ghSystem_stability`, `exists_nonzero_nonlinearInviscid_data` | `NonlinearInviscid` |
+| **Theorem 1.3** (Sec. 1.3) | Viscous stability ($\sigma > 0$) and uniform vanishing-viscosity limit $\sigma \to 0^+$ | `viscous_stability_and_vanishing_viscosity`, `viscous_vanishing_rate_gen`, `viscous_ghSystem_vanishing_viscosity`, `exists_nonzero_viscous_vanishing_data` | `ViscousStability` |
+| **Lemma 1.4** (Sec. 1.4) | Supercritical planar waves ($\bar{\rho} > \rho_m / 2$) and subcritical absence | `exists_planarWave_supercritical`, `not_exists_planarWave_subcritical` | `PlanarWaves` |
+| **Lemma 1.5** (Sec. 1.4) | Planar waves for $\beta = 0$ at non-zero spatial wavevectors | `exists_planarWave_betaZero`, `not_exists_planarWave_betaZero_zero_freq` | `PlanarWaves` |
+| **Lemma 2.1** (Sec. 2.1) | Eigenvalues, eigenvectors, and diagonalization of $A(\xi)$ | `linearSymbol_mulVec_eigenVec1`, `linearSymbol_mulVec_eigenVec2`, `eigenMatrix_mul_inv`, `linearSymbol_eq_conj_diag` | `LinearSymbol` |
+| **Lemma 2.2** (Sec. 2.2) | Forward-backward Fourier BVP amplitudes $(\hat{u}_0, \hat{v}_T)$ and solvability | `linearModeU0`, `linearModeVT`, `linearFourier_solves_ode_and_bvp` | `LinearSymbol` |
+| **Lemma 2.3** (Sec. 2.3) | Pointwise exponential forward-backward decay of $(\hat{\psi}, \xi \hat{\varphi})$ | `linearFourier_pointwise_decay`, `linearFourier_pointwise_decay_rate` | `LinearSymbol` |
 | **Lemma 3.1** (Sec. 3.1) | Inhomogeneous forward-backward Duhamel formulation ($S_1, S_2$) | `duhamelS1`, `duhamelS2`, `inhomogFourier_solves_ode_and_bvp` | `NonlinearDuhamel` |
-| **Lemma 3.2** (`themusic`) | Weighted Fourier Banach algebra convolution bound $\|\widehat{fg}\| \le K \|\hat{f}\| \|\hat{g}\|$ | `weightedFourierNorm_fourierHat_mul_le`, `weightedFourierNorm_freqConv_le`, `fbSplitWeight_mul_le` | `WeightedConvolution` |
-| **Lemma 3.3** (`gettingstronger`) | Weighted forward/backward Duhamel kernel bounds | `exists_forwardDuhamel_exp_bound`, `weightedFourierNorm_forwardDuhamel_exp_le`, `weightedFourierNorm_backwardDuhamel_le` | `WeightedDuhamel` |
+| **Lemma 3.2** (Sec. 3.2) | Weighted Fourier Banach algebra convolution bound $\|\widehat{fg}\| \le K \|\hat{f}\| \|\hat{g}\|$ | `weightedFourierNorm_fourierHat_mul_le`, `weightedFourierNorm_freqConv_le`, `fbSplitWeight_mul_le` | `WeightedConvolution` |
+| **Lemma 3.3** (Sec. 3.2) | Weighted forward/backward Duhamel kernel bounds | `exists_forwardDuhamel_exp_bound`, `weightedFourierNorm_forwardDuhamel_exp_le`, `weightedFourierNorm_backwardDuhamel_le` | `WeightedDuhamel` |
 | **Lemma 3.4** (Sec. 3.3.1) | Weighted change-of-basis estimate $\|\hat{\psi}\| + \|\widehat{\nabla \varphi}\| \le K (\|\xi \hat{u}\| + \|\xi \hat{v}\|)$ | `eigenMatrix_weightedFourierNorm_le` | `NonlinearDuhamel` |
 | **Lemma 3.5** (Sec. 3.3.2) | Quartic Duhamel bound and contraction on small weighted Fourier balls | `duhamelS_weightedFourierNorm_le`, `exists_nonlinearDuhamelMap_consts`, `exists_inviscidFixedPointPair` | `NonlinearDuhamelBounds`, `NonlinearFixedPoint` |
 | **Lemma 4.1** (Sec. 4.1) | Viscous well-posedness and uniform $(\sigma, T)$ $L^2$ / $L^\infty$ decay ($\sigma > 0$) | `viscous_perturbation_stability_bare`, `viscous_perturbation_stability`, `exists_viscousFixedPointPair_fbSplitWeight`, `tildeS_weightedFourierNorm_le` | `ViscousFixedPoint`, `ViscousErrorBounds` |
 
-See [Formalization Notes](#formalization-notes) for collegial notes on minor typographical formulas in the source preprint and their machine-checked repairs.
+See [Formalization Notes](#formalization-notes) for collegial notes on minor typographical formulas in the source preprint and their machine-checked repairs, as well as formalization-scope notes for the classical Bochner-integral Fourier setup.
 
 ## Formalization Notes
 
-### Source Preprint Notes and Formalization Repairs (`arXiv:2310.06449v1`)
+### Source Preprint Notes and Formalization Repairs (`arXiv:2310.06449v2`)
 
-During the machine-checked formalization of *Stability Analysis of a Non-Separable Mean-Field Games for Pedestrian Flow in Large Corridors* (`arXiv:2310.06449v1`), several minor algebraic and typographical discrepancies were identified in intermediate formulas and boundary conditions. None of these affect the main stability conclusions of the paper (Proposition 1.1, Theorem 1.2, Theorem 1.3, and Lemma 1.4). Each item below is accompanied by a machine-checked counterexample to the literal printed formula together with the repaired theorem.
+During the machine-checked formalization of *Stability Analysis of a Non-Separable Mean-Field Games for Pedestrian Flow in Large Corridors* (`arXiv:2310.06449v2`), several minor algebraic and typographical discrepancies were identified in intermediate formulas and boundary conditions. None of these affect the main stability conclusions of the paper (Proposition 1.1, Theorem 1.2, Theorem 1.3, and Lemma 1.4). Each item below is accompanied by a machine-checked counterexample to the literal printed formula together with the repaired theorem.
 
 ---
 
@@ -143,3 +145,27 @@ During the machine-checked formalization of *Stability Analysis of a Non-Separab
 - **Source text**: In Section 4.2 (`PaperStabGMP.tex`, lines 1380–1385), the intermediate estimate writes $\|(1 + \sigma |\xi|) \hat{\psi}_\sigma\|_5 + \|(|\xi| + \sigma |\xi|^2) \hat{\varphi}_\sigma\|_5 \le K \varepsilon_0$, whereas the viscous linear kernel only gains one power of $(|\xi| + \sigma |\xi|^2)$ against $\mathrm{NL}_1$ (giving uniform control of $\|\hat{\psi}_\sigma\|_5 + \|(|\xi| + \sigma |\xi|^2) \hat{\varphi}_\sigma\|_5$ rather than $\sigma \|\xi\| \|\hat{\psi}_\sigma\|_5$), and Theorem 1.3's hypothesis (lines 381–382) assumes finiteness rather than $\varepsilon_0$-smallness of the higher-order norms $\|(1 + |\xi|)^5 \hat{\psi}_0\|_{L^\infty} + \|(1 + |\xi|)^7 \hat{\varphi}_T\|_{L^\infty} < +\infty$.
 - **Exact estimate**: Fortunately, bounding $\|\tilde{S}_1\|_3 + \|\tilde{S}_2\|_3$ requires only $\|\hat{\psi}_\sigma\|_5 + \|\xi \hat{\varphi}_\sigma\|_5$ (since $|\xi| |P(\xi)^{-1} (\widehat{\Delta \psi_\sigma}, -\widehat{\Delta \varphi_\sigma})| \lesssim |\xi|^2 |\hat{\psi}_\sigma| + |\xi|^3 |\hat{\varphi}_\sigma| \le (1 + |\xi|)^2 (|\hat{\psi}_\sigma| + |\xi| |\hat{\varphi}_\sigma|)$), and because the nonlinearity is tame in $\|\cdot\|_5$ once $\|\cdot\|_3 \le R_{\mathrm{visc}}$ is small, finite $k = 5, 7$ initial/terminal norms suffice without requiring them to be $\le \varepsilon_0$, with $(|\xi| + \sigma |\xi|^2) \le (1 + \sigma)(1 + |\xi|)^2$ absorbed for $0 < \sigma < \sigma_0$.
 - **Lean formalization**: `tildeS_weightedFourierNorm_le` ([ViscousErrorBounds.lean](Papers/arxiv_2310_06449/ViscousErrorBounds.lean)) proves $\|\tilde{S}_1\|_3 + \|\tilde{S}_2\|_3 \le K (\|\hat{\psi}_\sigma\|_5 + \|\|\xi\| \hat{\varphi}_\sigma\|_5)$, `exists_viscousFixedPointPair_fbSplitWeight` ([ViscousFixedPoint.lean](Papers/arxiv_2310_06449/ViscousFixedPoint.lean)) proves tame Moser $k = 5$ propagation along Picard iterates, and `viscous_stability_and_vanishing_viscosity` ([ViscousStability.lean](Papers/arxiv_2310_06449/ViscousStability.lean)) proves quantitative $O(\sigma)$ and uniform $\sigma \to 0^+$ convergence under small $k = 3$ norm and merely finite $k = 5, 7$ norms.
+
+---
+
+### 9. Classical $L^1$ / Bochner-Integral Data Regularity Hypotheses (Proposition 1.1, Theorem 1.2, Theorem 1.3)
+
+- **Source text**: Proposition 1.1 (`PaperStabGMP.tex`, line 247), Theorem 1.2 (`PaperStabGMP.tex`, lines 324–326), and Theorem 1.3 (`PaperStabGMP.tex`, lines 360–362, 381–383) state hypotheses solely on the Fourier transforms $\hat{\psi}_0$, $\widehat{\nabla \varphi_T}$, and $\widehat{\varphi_T}$.
+- **Formalization design**: Because `fourierHatReal` and `fourierHatGrad` in [Defs.lean](Papers/arxiv_2310_06449/Defs.lean) are defined via the $L^1(\mathbb{R}^2)$ Bochner integral (`Real.fourierIntegral`), `linearInviscid_stability` ([LinearInviscid.lean](Papers/arxiv_2310_06449/LinearInviscid.lean)), `nonlinearInviscid_stability` ([NonlinearInviscid.lean](Papers/arxiv_2310_06449/NonlinearInviscid.lean)), and `viscous_stability_and_vanishing_viscosity` ([ViscousStability.lean](Papers/arxiv_2310_06449/ViscousStability.lean)) explicitly include `Continuous ψ₀`, `Integrable ψ₀ volume`, `Differentiable ℝ φT`, `Integrable φT volume`, and (where `fourierHatGrad` is used) `Integrable (fderiv ℝ φT) volume`. These hypotheses prevent Bochner-integral zero-totalization on non-integrable data, justify integration by parts (`fourierHatGrad φT ξ j` $= i \xi_j \hat{\varphi}_T(\xi)$), and ensure pointwise Fourier inversion (`fourierInvHat_fourierHat`) for the classical boundary values $\psi(\cdot, 0) = \psi_0$ and $\varphi(\cdot, T) = \varphi_T$. Note also that under Theorem 1.3's bound $\|(1 + |\xi|)^3 (|\xi| + \sigma |\xi|^2) \widehat{\varphi_T}\|_{L^\infty} \le \varepsilon_0$, $\widehat{\varphi_T}(\xi)$ may grow like $|\xi|^{-1}$ near $\xi = 0$ (which lies in $L^1_{\mathrm{loc}}(\mathbb{R}^2)$ rather than $L^2(\mathbb{R}^2)$), so an $L^2$-Plancherel Fourier transform would not apply to $\varphi_T$ without $\varphi_T \in L^1$. All hypotheses are jointly inhabited by the non-zero Gaussian witnesses `exists_nonzero_nonlinearInviscid_data` and `exists_nonzero_viscous_vanishing_data`.
+
+---
+
+### 10. Contraction-Ball and Zero-Extended Uniqueness Scoping (Proposition 1.1, Theorem 1.2, Theorem 1.3)
+
+- **Source text**: Proposition 1.1 (`PaperStabGMP.tex`, line 248) asserts existence of a unique solution on $[0, T]$, and Theorems 1.2 and 1.3 (`PaperStabGMP.tex`, lines 327, 363–364) state existence of a unique solution "in $L^2 \cap L^\infty$ on $[0, T]$".
+- **Formalization design**:
+  - Total functions `(Plane → ℝ → ℝ) × (Plane → ℝ → ℝ)` are unconstrained by the PDE outside $t \in [0, T]$, so `∃!` pins values to `0` for `t ∉ Icc 0 T` (equivalent to uniqueness on $[0, T]$).
+  - Uniqueness in `linearInviscid_stability`, `nonlinearInviscid_stability`, and `viscous_stability_and_vanishing_viscosity` is scoped to the Fourier-reconstructed classes `IsFourierLinearInviscidSol` ([LinearInviscid.lean](Papers/arxiv_2310_06449/LinearInviscid.lean)), `IsFourierNonlinearInviscidSol` ([NonlinearInviscid.lean](Papers/arxiv_2310_06449/NonlinearInviscid.lean)), and `IsFourierViscousSol` ([ViscousFixedPoint.lean](Papers/arxiv_2310_06449/ViscousFixedPoint.lean)) inside the Banach contraction radii `R_uniq` / `R_visc`, matching the paper's actual fixed-point proof.
+  - Note that `isFourierLinearInviscidSol_of_integrable` ([LinearInviscid.lean](Papers/arxiv_2310_06449/LinearInviscid.lean)) proves that every classical `IsLinearInviscidSol` with $L^1$-regular spatial and Fourier profiles belongs to `IsFourierLinearInviscidSol` (while without spatial decay, the homogeneous linear PDE admits nonzero exponential-in-$x$ modes). Moreover, because the source theorems control only $\widehat{\nabla \varphi_T}$ (respectively $(|\xi| + \sigma |\xi|^2) \widehat{\varphi_T}$) rather than $\widehat{\varphi_T}$ near $\xi = 0$, data with $|\widehat{\varphi_T}(\xi)| \asymp |\xi|^{-1}$ near $\xi = 0$ have $\varphi_T \notin L^2(\mathbb{R}^2)$ (and even for smooth Gaussian $\psi_0$ with $\hat{\psi}_0(0) > 0$, $\hat{\varphi}(0, t)$ scales with $T$), whereas $\psi(\cdot, t)$ and $\nabla \varphi(\cdot, t)$ belong to $(L^2 \cap L^\infty)(\mathbb{R}^2)$ with uniform-in-$T$ decay bounds as established in all decay conclusions.
+
+---
+
+### 11. Spatial Real-Analyticity on $(0, T)$ (Proposition 1.1, Theorem 1.2, Theorem 1.3)
+
+- **Source text**: Theorem 1.2 (`PaperStabGMP.tex`, lines 327–328, 344) states that the solution is "analytic on $]0, T[$".
+- **Formalization design**: Because the Fourier weight $e^{-c |\xi| t} + e^{-c |\xi| (T - t)}$ provides exponential decay $2 e^{-\delta(t) |\xi|}$ with $\delta(t) = c \min(t, T - t) > 0$ for every $t \in (0, T)$, Paley–Wiener reconstruction (`analyticOnNhd_fourierInvHatReal` in [WeightedDuhamel.lean](Papers/arxiv_2310_06449/WeightedDuhamel.lean)) yields spatial real-analyticity `AnalyticOnNhd ℝ (fun x ↦ ·) Set.univ` at every $t \in (0, T)$ (established in `linearInviscid_stability`, `nonlinearInviscid_stability`, and `viscous_stability_and_vanishing_viscosity`), without claiming joint time-analyticity.

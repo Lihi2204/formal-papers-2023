@@ -9,7 +9,7 @@ public import Papers.arxiv_2308_00360.Relaxation
 Lean 4 formalization of the block-simplex rounding theorem and rounding algorithm in Section 3 of
 Yukai Zheng, Weikun Chen, and Qingna Li,
 *An Efficient Algorithm for Computational Protein Design Problem*
-(`arXiv:2308.00360v1`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
+(`arXiv:2308.00360v2`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ Yukai Zheng, Weikun Chen, and Qingna Li,
 
 ## Source correspondence
 
-Source file: `interactnlmsample.tex` (`arXiv:2308.00360v1`):
+Source file: `interactnlmsample.tex` (`arXiv:2308.00360v2`):
 
 - Section 3:
   - Simplex LP rounding and Theorem 1:

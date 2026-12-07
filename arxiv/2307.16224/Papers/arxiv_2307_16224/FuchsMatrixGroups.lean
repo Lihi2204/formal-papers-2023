@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2307_16224.Defs
 public import Papers.arxiv_2307_16224.PadicTranscendence
+
+import Papers.arxiv_2307_16224.Defs
 
 /-!
 # Fuchs $p$-Adic Matrix Groups and Endomorphism Rigidity
@@ -46,14 +47,15 @@ Example 5 and Exercise 6) and their scalar localizations `ratScaleSubgroup R`, e
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Subsection 2.1, L397–401, L449–483, L595–609 (Fuchs §88 matrix constructions and tensor
-    products $G \otimes R$ used in the Subsection 2.1 examples in `Examples.lean`).
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Subsection 2.1 (`main.tex:397-401`, `main.tex:449-483`, `main.tex:595-609`, Fuchs §88 matrix
+    constructions and tensor products $G \otimes R$ used in `FuchsExamples.lean` and
+    `FuchsNonPureAndRanks.lean`).
 
 ## Formalization Notes
 
-None (see `Examples.lean` and `README.md#formalization-notes` for the Subsection 2.1 examples built
-on these groups).
+None (see `FuchsNonPureAndRanks.lean` and `README.md#formalization-notes` for the Subsection 2.1
+examples built on these groups).
 -/
 
 open scoped TensorProduct

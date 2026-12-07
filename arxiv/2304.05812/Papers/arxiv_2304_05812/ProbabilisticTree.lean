@@ -45,7 +45,7 @@ Lopuhaä-Zwakenberg and Stoelinga (*Cost-damage analysis of attack trees*, `arXi
 - **Deterministic-to-probabilistic reduction & double-OR example**: embedding
   `CdAttackTree.toCdpAttackTree` (`p ≡ 1`) preserving expected damage, `CEDPF`, `EDgC`, `CgED`,
   subtree triples, and incomplete Pareto fronts `incompleteDetPF` via `DTrip.toPTrip`, plus exact
-  verification of the `C_U^P` column in `\label{ex:double}` (`doubleOrCDP`).
+  verification of the `C_U^P` column in Example 10 (`doubleOrCDP`).
 
 ## Main declarations
 
@@ -76,15 +76,13 @@ Lopuhaä-Zwakenberg and Stoelinga (*Cost-damage analysis of attack trees*, `arXi
 ## Source correspondence
 
 - `camready_heavy.tex` (`arXiv:2304.05812v1`, Section 9, Appendix E):
-  - `\label{page:cpu}`,
-    `\label{eq:probtreeand}` (L791–801): `CdpAttackTree.incompleteProbPF`,
-    `incompleteProbPF_bas`, `incompleteProbPF_or`, `incompleteProbPF_and`
-  - `\label{thm:EDgC-tree}` (L804–806, L1461–1470):
-    `CdpAttackTree.edgc_eq_sup_incompleteProbPF`
-  - `\label{thm:CEDPF-tree}` (L808–810, L1472–1486):
-    `CdpAttackTree.cedpf_eq_paretoMin_proj_incompleteProbPF`,
+  - Section 9 (`C_U^P` definition and Eqs. (11)–(13), L790–801):
+    `CdpAttackTree.incompleteProbPF`, `incompleteProbPF_bas`, `incompleteProbPF_or`,
+    `incompleteProbPF_and`
+  - Theorem 8 (L804–806, L1461–1470): `CdpAttackTree.edgc_eq_sup_incompleteProbPF`
+  - Theorem 9 (L808–810, L1472–1486): `CdpAttackTree.cedpf_eq_paretoMin_proj_incompleteProbPF`,
     `CdpAttackTree.cged_eq_inf_incompleteProbPF`
-  - `\label{ex:double}` (L821–829): `higherUpLeftAT_isBinary`,
+  - Example 10 (L821–829): `higherUpLeftAT_isBinary`,
     `doubleOrCDP_incompleteProbPF_left`, `doubleOrCDP_incompleteProbPF_right`,
     `doubleOrCDP_incompleteProbPF_top`
   - Appendix E (L1350–1361,
@@ -95,8 +93,8 @@ Lopuhaä-Zwakenberg and Stoelinga (*Cost-damage analysis of attack trees*, `arXi
 
 ## Formalization Notes
 
-In `camready_heavy.tex` (`arXiv:2304.05812v1`, Section 9 Eq. `\label{eq:probtreebas}` and Appendix E
-`\label{thm:aux}`, L1356–1361), for a BAS leaf `v` with `c(v) ≤ U`, Eq. `\label{eq:probtreebas}`
+In `camready_heavy.tex` (`arXiv:2304.05812v1`, Section 9 Eq. (11) and Appendix E
+Theorem 10, L1356–1361), for a BAS leaf `v` with `c(v) ≤ U`, Eq. (11)
 defines `C_U^P(v) = {(0, 0, 0), (c(v), p(v) d(v), p(v))}` without applying `paretoMin`. When
 `c(v) = 0` and `p(v) > 0`, `(0, p(v) d(v), p(v))` strictly dominates `(0, 0, 0)`, and when
 `c(v) > 0` and `p(v) = 0`, `(0, 0, 0)` strictly dominates `(c(v), 0, 0)`, so `C_U^P(v)` contains
@@ -108,7 +106,7 @@ node (`paretoMin_incompleteProbPF_eq`), and `EDgC`/`CEDPF` hold unconditionally 
 BAS trees.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_05812
 
@@ -136,7 +134,7 @@ lemma evalProbSubtreeTriple_def {V : Type*} [Fintype V] (P : CdpAttackTree V)
       let _ : DecidableEq (P.tree.subtreeNodes v) := Classical.decEq _
       ⟨(P.subtree v).toCdAttackTree.totalCost x,
        (P.subtree v).expectedDamage x,
-       (P.subtree v).probStructureFun x (P.subtree v).tree.root⟩ := rfl
+       (P.subtree v).probStructureFun x (P.subtree v).tree.root⟩ := by rfl
 
 /-- Cost coordinate of `evalProbSubtreeTriple` under any `Fintype` instance on `subtreeNodes v`. -/
 theorem evalProbSubtreeTriple_cost {V : Type*} [Fintype V] (P : CdpAttackTree V)
@@ -232,10 +230,10 @@ private lemma evalProbSubtreeTriple_root_toAttrPair {V : Type*} [Fintype V] [Dec
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   apply AttrPair.ext
-  · change (P.evalProbSubtreeTriple r x_r).cost = P.toCdAttackTree.totalCost x
+  · rw [PTrip.toAttrPair_cost, CdpAttackTree.evalExpAttr_cost]
     rw [P.evalProbSubtreeTriple_cost r x_r, CdAttackTree.totalCost_def, CdAttackTree.totalCost_def]
     exact Fintype.sum_equiv eBas _ _ fun _ ↦ rfl
-  · change (P.evalProbSubtreeTriple r x_r).damage = P.expectedDamage x
+  · rw [PTrip.toAttrPair_damage, CdpAttackTree.evalExpAttr_damage]
     apply NNReal.coe_inj.mp
     rw [P.evalProbSubtreeTriple_damage r x_r,
       P.expectedDamage_subtree_eq r x x_r (fun _ ↦ rfl),
@@ -293,6 +291,7 @@ theorem range_evalProbSubtreeTriple_bas {V : Type*} [Fintype V] (P : CdpAttackTr
     · apply NNReal.coe_inj.mp
       rw [P.evalProbSubtreeTriple_damage v, (P.subtree v).expectedDamage_eq_sum_probStructureFun,
         huniv_node, Finset.sum_singleton, hprob]
+      push_cast [coe_probNNReal]
       rfl
     · rw [P.evalProbSubtreeTriple_prob v]
       exact hprob
@@ -568,7 +567,7 @@ noncomputable def incompleteProbPF {V : Type*} [Finite V] (P : CdpAttackTree V)
 /-- Definitional unfolding of `CdpAttackTree.incompleteProbPF`. -/
 lemma incompleteProbPF_def {V : Type*} [Finite V] (P : CdpAttackTree V)
     (U : WithTop NNReal) (v : V) :
-    P.incompleteProbPF U v = P.incompleteProbPFAux U v := rfl
+    P.incompleteProbPF U v = P.incompleteProbPFAux U v := by rfl
 
 /-- Unfolding equation for `incompleteProbPF` at a basic attack step `v`. -/
 theorem incompleteProbPF_bas {V : Type*} [Finite V] (P : CdpAttackTree V)
@@ -825,36 +824,42 @@ theorem edgc_eq_sup_incompleteProbPF {V : Type*} [Fintype V] [DecidableEq V]
   have hproj₀ := P.evalProbSubtreeTriple_root_toAttrPair x₀
   have ht₀_mem : P.evalProbSubtreeTriple r x₀_r ∈
       PTrip.filterBudget (U : WithTop NNReal) (Set.range (P.evalProbSubtreeTriple r)) := by
+    rw [PTrip.mem_filterBudget_iff]
     refine ⟨⟨x₀_r, rfl⟩, WithTop.coe_le_coe.mpr ?_⟩
-    have hc : (P.evalProbSubtreeTriple r x₀_r).cost = P.toCdAttackTree.totalCost x₀ :=
-      congrArg AttrPair.cost hproj₀
+    have hc : (P.evalProbSubtreeTriple r x₀_r).cost = P.toCdAttackTree.totalCost x₀ := by
+      simpa [PTrip.toAttrPair_cost, CdpAttackTree.evalExpAttr_cost] using
+        congrArg AttrPair.cost hproj₀
     exact hc.trans_le hx₀U
   obtain ⟨t', ht', ht'le⟩ := exists_mem_paretoMin_le
     (PTrip.filterBudget_finite (P.range_evalProbSubtreeTriple_finite r)) ht₀_mem
   have ht'_inc : t' ∈ P.incompleteProbPF (U : WithTop NNReal) r := by
     have hmin : t' ∈ paretoMin (P.incompleteProbPF (U : WithTop NNReal) r) := by
-      rw [P.paretoMin_incompleteProbPF_eq htree hbin (U : WithTop NNReal) r]
+      rw [P.paretoMin_incompleteProbPF_eq htree hbin (U : WithTop NNReal) r, PTrip.minU_def]
       exact ht'
     exact paretoMin_subset _ hmin
   have ht'_S₂ : t'.damage ∈ S₂ := ⟨t'.cost, t'.prob, by cases t'; exact ht'_inc⟩
   refine le_antisymm ?_ ?_
-  · have hd₀ : (P.evalProbSubtreeTriple r x₀_r).damage = P.edgc U :=
-      (congrArg AttrPair.damage hproj₀).trans hx₀d
+  · have hd₀ : (P.evalProbSubtreeTriple r x₀_r).damage = P.edgc U := by
+      have hd := congrArg AttrPair.damage hproj₀
+      rw [PTrip.toAttrPair_damage, CdpAttackTree.evalExpAttr_damage] at hd
+      exact hd.trans hx₀d
     have hd_le : P.edgc U ≤ t'.damage := hd₀ ▸ ((PTrip.le_iff _ _).mp ht'le).2.1
     exact hd_le.trans (le_csSup hfin₂.bddAbove ht'_S₂)
   · refine csSup_le ⟨t'.damage, ht'_S₂⟩ ?_
     rintro d ⟨c, p, hcp⟩
     have hfb := P.incompleteProbPF_subset_filterBudget htree hbin (U : WithTop NNReal) r hcp
+    rw [PTrip.mem_filterBudget_iff] at hfb
     have hcU : c ≤ U := WithTop.coe_le_coe.mp hfb.2
     have hp_img : (⟨c, d⟩ : AttrPair) ∈
         PTrip.toAttrPair '' Set.range (P.evalProbSubtreeTriple r) :=
-      ⟨⟨c, d, p⟩, hfb.1, rfl⟩
+      ⟨⟨c, d, p⟩, hfb.1, PTrip.toAttrPair_mk c d p⟩
     rw [P.toAttrPair_image_range_evalProbSubtreeTriple_root] at hp_img
     rcases hp_img with ⟨x, hx⟩
     have hxc : P.toCdAttackTree.totalCost x = c :=
       (evalExpAttr_cost P x).symm.trans (congrArg AttrPair.cost hx)
     have hxd : P.expectedDamage x = d :=
       (evalExpAttr_damage P x).symm.trans (congrArg AttrPair.damage hx)
+    rw [P.edgc_def]
     exact le_csSup hfin₁.bddAbove ⟨x, hxc.trans_le hcU, hxd⟩
 
 /-- On a binary treelike cdp-AT, the cost-expected damage Pareto front `P.cedpf` equals
@@ -879,9 +884,10 @@ theorem cged_eq_inf_incompleteProbPF {V : Type*} [Fintype V] [DecidableEq V]
     refine le_sInf ?_
     rintro _ ⟨c, ⟨d, p, hdL, hcp⟩, rfl⟩
     have hfb := P.incompleteProbPF_subset_filterBudget htree hbin ⊤ P.tree.root hcp
+    rw [PTrip.mem_filterBudget_iff] at hfb
     have hp_img : (⟨c, d⟩ : AttrPair) ∈
         PTrip.toAttrPair '' Set.range (P.evalProbSubtreeTriple P.tree.root) :=
-      ⟨⟨c, d, p⟩, hfb.1, rfl⟩
+      ⟨⟨c, d, p⟩, hfb.1, PTrip.toAttrPair_mk c d p⟩
     rw [P.toAttrPair_image_range_evalProbSubtreeTriple_root] at hp_img
     rcases hp_img with ⟨x, hx⟩
     have hxc : P.toCdAttackTree.totalCost x = c :=
@@ -893,8 +899,9 @@ theorem cged_eq_inf_incompleteProbPF {V : Type*} [Fintype V] [DecidableEq V]
     refine le_sInf ?_
     rintro _ ⟨c, ⟨d, hdL, hcd⟩, rfl⟩
     rcases paretoMin_subset _ hcd with ⟨t, ht, hteq⟩
-    have htc : t.cost = c := congrArg AttrPair.cost hteq
-    have htd : t.damage = d := congrArg AttrPair.damage hteq
+    have htc : t.cost = c := (PTrip.toAttrPair_cost t).symm.trans (congrArg AttrPair.cost hteq)
+    have htd : t.damage = d :=
+      (PTrip.toAttrPair_damage t).symm.trans (congrArg AttrPair.damage hteq)
     refine sInf_le ⟨c, ⟨d, t.prob, hdL, ?_⟩, rfl⟩
     cases t
     subst htc htd
@@ -979,21 +986,21 @@ namespace CdAttackTree
 
 /-- Canonical embedding of a deterministic `CdAttackTree` into a probabilistic `CdpAttackTree` by
 assigning success probability `1` to every basic attack step. -/
-def toCdpAttackTree {V : Type*} (C : CdAttackTree V) : CdpAttackTree V where
+@[expose] def toCdpAttackTree {V : Type*} (C : CdAttackTree V) : CdpAttackTree V where
   toCdAttackTree := C
   prob _ := 1
 
 /-- Definitional unfolding of `CdAttackTree.toCdpAttackTree`. -/
 lemma toCdpAttackTree_def {V : Type*} (C : CdAttackTree V) :
-    C.toCdpAttackTree = { toCdAttackTree := C, prob := fun _ ↦ 1 } := rfl
+    C.toCdpAttackTree = { toCdAttackTree := C, prob := fun _ ↦ 1 } := by rfl
 
 @[simp]
 theorem toCdpAttackTree_toCdAttackTree {V : Type*} (C : CdAttackTree V) :
-    C.toCdpAttackTree.toCdAttackTree = C := rfl
+    C.toCdpAttackTree.toCdAttackTree = C := by rfl
 
 @[simp]
 theorem toCdpAttackTree_prob {V : Type*} (C : CdAttackTree V) (b : C.tree.Bas) :
-    C.toCdpAttackTree.prob b = 1 := rfl
+    C.toCdpAttackTree.prob b = 1 := by rfl
 
 private lemma toCdpAttackTree_actualizedProb_cases {V : Type*} [Fintype V] (C : CdAttackTree V)
     (x y : C.toCdpAttackTree.tree.Attack) :
@@ -1040,15 +1047,20 @@ theorem toCdpAttackTree_expectedDamage {V : Type*} [Fintype V] [DecidableEq V] (
 `evalAttr`. -/
 @[simp]
 theorem toCdpAttackTree_evalExpAttr {V : Type*} [Fintype V] [DecidableEq V] (C : CdAttackTree V) :
-    C.toCdpAttackTree.evalExpAttr = C.evalAttr :=
-  funext fun x ↦ AttrPair.ext rfl (toCdpAttackTree_expectedDamage C x)
+    C.toCdpAttackTree.evalExpAttr = C.evalAttr := by
+  funext x
+  apply AttrPair.ext
+  · exact (CdpAttackTree.evalExpAttr_cost C.toCdpAttackTree x).trans (C.evalAttr_cost x).symm
+  · exact (CdpAttackTree.evalExpAttr_damage C.toCdpAttackTree x).trans
+      ((toCdpAttackTree_expectedDamage C x).trans (C.evalAttr_damage x).symm)
 
 /-- Embedding a deterministic `CdAttackTree` with `prob ≡ 1` preserves the Pareto front:
 `(C.toCdpAttackTree).cedpf = C.cdpf`. -/
 @[simp]
 theorem toCdpAttackTree_cedpf {V : Type*} [Fintype V] [DecidableEq V] (C : CdAttackTree V) :
-    C.toCdpAttackTree.cedpf = C.cdpf :=
-  congrArg paretoMin (congrArg Set.range (toCdpAttackTree_evalExpAttr C))
+    C.toCdpAttackTree.cedpf = C.cdpf := by
+  rw [CdpAttackTree.cedpf_def, C.cdpf_def, toCdpAttackTree_evalExpAttr C]
+  rfl
 
 /-- Embedding a deterministic `CdAttackTree` with `prob ≡ 1` preserves maximal damage given cost:
 `(C.toCdpAttackTree).edgc U = C.dgc U`. -/
@@ -1105,12 +1117,14 @@ private lemma image_toPTrip_minU (U : WithTop NNReal) (X : Set DTrip) :
   simp only [Set.mem_image, DTrip.mem_minU_iff, PTrip.mem_minU_iff]
   constructor
   · rintro ⟨t, ⟨⟨htX, htU⟩, hmin⟩, rfl⟩
-    refine ⟨⟨⟨t, htX, rfl⟩, htU⟩, ?_⟩
+    refine ⟨⟨⟨t, htX, rfl⟩, by rwa [DTrip.toPTrip_cost]⟩, ?_⟩
     rintro _ ⟨s, hsX, rfl⟩ hsU hlt
+    rw [DTrip.toPTrip_cost] at hsU
     exact hmin hsX hsU (DTrip.toPTrip_lt_iff.mp hlt)
   · rintro ⟨⟨⟨t, htX, rfl⟩, htU⟩, hmin⟩
+    rw [DTrip.toPTrip_cost] at htU
     refine ⟨t, ⟨⟨htX, htU⟩, fun s hsX hsU hlt ↦ ?_⟩, rfl⟩
-    exact hmin ⟨s, hsX, rfl⟩ hsU (DTrip.toPTrip_lt_iff.mpr hlt)
+    exact hmin ⟨s, hsX, rfl⟩ (by rwa [DTrip.toPTrip_cost]) (DTrip.toPTrip_lt_iff.mpr hlt)
 
 private lemma image_toPTrip_combOrSet (d : NNReal) (X Y : Set DTrip) :
     DTrip.toPTrip '' DTrip.combOrSet d X Y =
@@ -1217,13 +1231,13 @@ theorem higherUpLeftAT_isBinary : higherUpLeftAT.IsBinary := by
     simp only [AttackTree.mem_children_iff, Finset.notMem_empty, iff_false]
     intro h; change dummyLeftAdj .right w at h; cases w <;> cases h
 
-private lemma doubleOrCDP_cost_left : doubleOrCDP.cost ⟨.left, rfl⟩ = 1 := rfl
-private lemma doubleOrCDP_cost_right : doubleOrCDP.cost ⟨.right, rfl⟩ = 1 := rfl
-private lemma doubleOrCDP_damage_top : doubleOrCDP.damage .top = 1 := rfl
-private lemma doubleOrCDP_damage_left : doubleOrCDP.damage .left = 0 := rfl
-private lemma doubleOrCDP_damage_right : doubleOrCDP.damage .right = 0 := rfl
-private lemma doubleOrCDP_prob_left : (doubleOrCDP.prob ⟨.left, rfl⟩ : ℝ) = 0.5 := rfl
-private lemma doubleOrCDP_prob_right : (doubleOrCDP.prob ⟨.right, rfl⟩ : ℝ) = 0.5 := rfl
+private lemma doubleOrCDP_cost_left : doubleOrCDP.cost ⟨.left, rfl⟩ = 1 := by rfl
+private lemma doubleOrCDP_cost_right : doubleOrCDP.cost ⟨.right, rfl⟩ = 1 := by rfl
+private lemma doubleOrCDP_damage_top : doubleOrCDP.damage .top = 1 := by rfl
+private lemma doubleOrCDP_damage_left : doubleOrCDP.damage .left = 0 := by rfl
+private lemma doubleOrCDP_damage_right : doubleOrCDP.damage .right = 0 := by rfl
+private lemma doubleOrCDP_prob_left : (doubleOrCDP.prob ⟨.left, rfl⟩ : ℝ) = 0.5 := by rfl
+private lemma doubleOrCDP_prob_right : (doubleOrCDP.prob ⟨.right, rfl⟩ : ℝ) = 0.5 := by rfl
 
 /-- For `U ≥ 2`, the incomplete probabilistic Pareto front of `doubleOrCDP` at `.left` is
 `{(0, 0, 0), (1, 0, 1/2)}`. -/

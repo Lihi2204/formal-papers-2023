@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
-# Critical-Temperature Denominator Lower Bounds & Analytic Continuation (`arXiv:2305.18155v1`)
+# Critical-Temperature Denominator Lower Bounds & Analytic Continuation (`arXiv:2305.18155v2`)
 
 Uniform strip lower bounds on $1 - 2 T_c(d) \mathcal{L}\{f\}(\sigma + i\omega)$ and right half-plane
 analytic continuation of $\mathcal{L}\{g\}(z)$:

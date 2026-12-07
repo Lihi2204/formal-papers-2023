@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinyan Guo, Chenchen Mou, Xianjin Yang,
    Chao Zhou, "Decoding Mean Field Games from Population and Environment Observations By
-   Gaussian Processes", arXiv:2312.06625 (v1), https://arxiv.org/abs/2312.06625. Original paper
+   Gaussian Processes", arXiv:2312.06625 (v2), https://arxiv.org/abs/2312.06625. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes vector-valued reproducing kernel Hilbert space (RKHS) opt
 and the diagonal product RKHS
 `\boldsymbol{\mathcal{U}} = \mathcal{U}_1 \times \dots \times \mathcal{U}_m`
 from `Notations*` and Section 2.2 of Guo, Mou, Yang, and Zhou, "Decoding Mean Field Games from
-Population and Environment Observations By Gaussian Processes" (`arXiv:2312.06625v1`), under
+Population and Environment Observations By Gaussian Processes" (`arXiv:2312.06625v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `Notations*` (`arXiv:2312.06625v1`): product spaces, `\odot`, `[\Phi, \boldsymbol{u}]`, and
+* `Notations*` (`arXiv:2312.06625v2`): product spaces, `\odot`, `[\Phi, \boldsymbol{u}]`, and
   column vectorization `\overset{\rightarrow}{\boldsymbol{Y}}`.
 * Subsection `\ref{sub:GPR:LM}`: general vector-valued RKHS optimal recovery and diagonal
   independent-output reduction (`\eqref{reprefmlve}`).

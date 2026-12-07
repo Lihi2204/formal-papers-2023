@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haibo Li, "Subspace projection
-   regularization for large-scale Bayesian linear inverse problems", arXiv:2310.18618 (v1),
+   regularization for large-scale Bayesian linear inverse problems", arXiv:2310.18618 (v2),
    https://arxiv.org/abs/2310.18618. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Analysis.Matrix.CompactSVD
 This module formalizes the Vandermonde block factorization, Lagrange interpolation representation,
 spectral norm bounds, and severely ill-posed exponential singular-value / discrete Picard condition
 (DPC) decay estimates from Section 4 of Haibo Li, *"Subspace projection regularization for
-large-scale Bayesian linear inverse problems"* (`arXiv:2310.18618v1`), proved in Lean with standard
+large-scale Bayesian linear inverse problems"* (`arXiv:2310.18618v2`), proved in Lean with standard
 axioms.
 
 ## Main declarations

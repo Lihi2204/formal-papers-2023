@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -42,7 +42,7 @@ This module establishes the one-dimensional spatial $H^3(0, L)$ and delay $H^1(0
 integration-by-parts identities, the cubic vanishing identity $\int_0^L \omega^2 \omega_x\,dx = 0$,
 the Morawetz multiplier identity against $x \omega$, the delay Lyapunov transport identity against
 $(1 - \rho) z(\rho)$, and the sharp Dirichlet Poincaré--Wirtinger inequality on $H^1_0(0, L)$ from
-Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`), proved under
+Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v3`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -62,7 +62,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   * Cubic Burgers boundary vanishing in uncontrolled energy (Section 1.2):
     `integral_h3_sq_mul_deriv_eq_zero`.
   * Delay transport and dissipative energy identities (Section 2.1, Section 2.2):

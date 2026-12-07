@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fangshuo Liao, Junhyung Lyle Kim, Cruz
    Barnum, Anastasios Kyrillidis, "On the Error-Propagation of Inexact Hotelling's Deflation for
-   Principal Component Analysis", arXiv:2310.04283 (v1), https://arxiv.org/abs/2310.04283.
+   Principal Component Analysis", arXiv:2310.04283 (v2), https://arxiv.org/abs/2310.04283.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 This module formalizes the simplified sufficient conditions (Remark 5), the target `ε`-accuracy
 iteration complexity theorem (Corollary 4.2), and the constant-gap
 `O(K + log(K / ε))` scaling bound (Remark 6) for power-iteration Hotelling's deflation in
-`arXiv:2310.04283v1` under standard Lean axioms.
+`arXiv:2310.04283v2` under standard Lean axioms.
 
 ## Main declarations
 

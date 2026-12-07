@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han,
-   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v1),
+   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v2),
    https://arxiv.org/abs/2305.09318. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Problem Setup, Stochastic Codes, Rate Regions, and Operational/Informational RDP Functions
 
 Core definitions from Section II of Niu–Gündüz–Bai–Han
-(`arXiv:2305.09318v1`):
+(`arXiv:2305.09318v2`):
 - Bounded per-letter distortion `IsBoundedDistortion` and average block distortion `blockDistortion`
   (Definition 2).
 - Stochastic block codes `CondRDPCode` with common randomness and common side information

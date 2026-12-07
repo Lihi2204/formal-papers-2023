@@ -33,17 +33,17 @@ oriented `C²` surfaces `Ω ⊆ ℝ³`, under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.16237».prognosticEnergy`, `fderiv_prognosticEnergy_velocity`,
+* `Papers.arxiv_2310_16237.prognosticEnergy`, `fderiv_prognosticEnergy_velocity`,
   `deriv_prognosticEnergy_depth`, `deriv_prognosticEnergy_buoyancy`,
   `continuous_energy_evolution`, `rawPotential_energy_drift`, `continuous_energy_conservation`,
   `totalEnergy_eq_initial`.
-* `Papers.«arxiv-2310.16237».continuous_entropy_evolution`, `continuous_entropy_conservation`,
+* `Papers.arxiv_2310_16237.continuous_entropy_evolution`, `continuous_entropy_conservation`,
   `totalEntropy_eq_initial`, `tracer_variance_conservation`, `prognosticEntropy`,
   `deriv_prognosticEntropy_components`, `entropyHessian`,
   `hessian_prognosticEntropy_eq_entropyHessian`, `charpoly_entropyHessian`,
   `posSemidef_entropyHessian`, `convexOn_prognosticEntropy`, `prognosticTracerVariance`,
   `convexOn_tracerVariance`.
-* `Papers.«arxiv-2310.16237».IsSplitContinuousTRSWSolution`, `split_entropy_ibp_evolution`,
+* `Papers.arxiv_2310_16237.IsSplitContinuousTRSWSolution`, `split_entropy_ibp_evolution`,
   `split_operators_eq`, `isSplitContinuousTRSWSolution_iff`, `split_continuous_conservation`.
 
 ## Source correspondence
@@ -60,7 +60,7 @@ oriented `C²` surfaces `Ω ⊆ ℝ³`, under standard Lean axioms.
   retained in `rawPotential`; see `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Function Matrix MeasureTheory Measure Polynomial Set TangentialCalculus
 open scoped ENNReal Matrix Matrix.Norms.Frobenius NNReal Polynomial Topology
@@ -136,11 +136,11 @@ def prognosticEnergy (v : Fin 3 → ℝ) (h₀ s₀ : ℝ) : ℝ :=
   (1 / 2 : ℝ) * h₀ * dotProduct v v + (1 / 2 : ℝ) * h₀ * s₀
 /-- Definitional unfolding of `prognosticEnergy`. -/
 theorem prognosticEnergy_def (v : Fin 3 → ℝ) (h₀ s₀ : ℝ) :
-    prognosticEnergy v h₀ s₀ = (1 / 2 : ℝ) * h₀ * dotProduct v v + (1 / 2 : ℝ) * h₀ * s₀ := rfl
+    prognosticEnergy v h₀ s₀ = (1 / 2 : ℝ) * h₀ * dotProduct v v + (1 / 2 : ℝ) * h₀ * s₀  := by rfl
 /-- Representation of `elementalEnergy` in terms of `prognosticEnergy` on `(u, h, h * b)`. -/
 theorem elementalEnergy_eq_prognosticEnergy (u : ℝ → (Fin 3 → ℝ) → (Fin 3 → ℝ))
     (h b : ℝ → (Fin 3 → ℝ) → ℝ) (t : ℝ) (x : Fin 3 → ℝ) :
-    elementalEnergy u h b t x = prognosticEnergy (u t x) (h t x) (h t x * b t x) := rfl
+    elementalEnergy u h b t x = prognosticEnergy (u t x) (h t x) (h t x * b t x)  := by rfl
 
 /-- Functional derivative of `prognosticEnergy` with respect to velocity `u`:
 `∂e/∂u · w = (h₀ • u₀) ⬝ᵥ w`. -/
@@ -579,7 +579,8 @@ end EnergyAndEntropyConservation
 /-- Prognostic buoyancy-variance entropy `ζ(q) = q₁² / (2 q₀)` for `q = (h, h b)`. -/
 def prognosticEntropy (q : Fin 2 → ℝ) : ℝ := (q 1) ^ 2 / (2 * q 0)
 /-- Definitional unfolding of `prognosticEntropy`. -/
-theorem prognosticEntropy_def (q : Fin 2 → ℝ) : prognosticEntropy q = (q 1) ^ 2 / (2 * q 0) := rfl
+theorem prognosticEntropy_def (q : Fin 2 → ℝ) : prognosticEntropy q = (q 1) ^ 2 / (2 * q 0)  := by
+  rfl
 /-- Representation of `elementalEntropy` in terms of `prognosticEntropy` on `![h, h * b]`. -/
 theorem elementalEntropy_eq_prognosticEntropy (h b : ℝ → (Fin 3 → ℝ) → ℝ) (t : ℝ)
     (x : Fin 3 → ℝ) : elementalEntropy h b t x = prognosticEntropy ![h t x, h t x * b t x] := by
@@ -605,18 +606,19 @@ def entropyHessian (h₀ b₀ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   h₀⁻¹ • Matrix.of ![![b₀ ^ 2, -b₀], ![-b₀, 1]]
 /-- Definitional unfolding of `entropyHessian`. -/
 theorem entropyHessian_def (h₀ b₀ : ℝ) :
-    entropyHessian h₀ b₀ = h₀⁻¹ • Matrix.of ![![b₀ ^ 2, -b₀], ![-b₀, 1]] := rfl
+    entropyHessian h₀ b₀ = h₀⁻¹ • Matrix.of ![![b₀ ^ 2, -b₀], ![-b₀, 1]]  := by rfl
 /-- `(0, 0)` entry of `entropyHessian`. -/
-@[simp] theorem entropyHessian_zero_zero (h₀ b₀ : ℝ) : entropyHessian h₀ b₀ 0 0 = h₀⁻¹ * b₀ ^ 2 :=
+@[simp] theorem entropyHessian_zero_zero (h₀ b₀ : ℝ) :
+    entropyHessian h₀ b₀ 0 0 = h₀⁻¹ * b₀ ^ 2 := by
   rfl
 /-- `(0, 1)` entry of `entropyHessian`. -/
-@[simp] theorem entropyHessian_zero_one (h₀ b₀ : ℝ) : entropyHessian h₀ b₀ 0 1 = h₀⁻¹ * (-b₀) :=
+@[simp] theorem entropyHessian_zero_one (h₀ b₀ : ℝ) : entropyHessian h₀ b₀ 0 1 = h₀⁻¹ * (-b₀) := by
   rfl
 /-- `(1, 0)` entry of `entropyHessian`. -/
-@[simp] theorem entropyHessian_one_zero (h₀ b₀ : ℝ) : entropyHessian h₀ b₀ 1 0 = h₀⁻¹ * (-b₀) :=
+@[simp] theorem entropyHessian_one_zero (h₀ b₀ : ℝ) : entropyHessian h₀ b₀ 1 0 = h₀⁻¹ * (-b₀) := by
   rfl
 /-- `(1, 1)` entry of `entropyHessian`. -/
-@[simp] theorem entropyHessian_one_one (h₀ b₀ : ℝ) : entropyHessian h₀ b₀ 1 1 = h₀⁻¹ * 1 := rfl
+@[simp] theorem entropyHessian_one_one (h₀ b₀ : ℝ) : entropyHessian h₀ b₀ 1 1 = h₀⁻¹ * 1  := by rfl
 
 /-- Second Fréchet partial derivatives of `prognosticEntropy` at `q = (h₀, h₀ b₀)` (`h₀ ≠ 0`) equal
 `entropyHessian h₀ b₀`. -/
@@ -722,7 +724,7 @@ theorem convexOn_prognosticEntropy :
 def prognosticTracerVariance (p : Fin 2 → ℝ) : ℝ := (p 1) ^ 2 / p 0
 /-- Definitional unfolding of `prognosticTracerVariance`. -/
 theorem prognosticTracerVariance_def (p : Fin 2 → ℝ) :
-    prognosticTracerVariance p = (p 1) ^ 2 / p 0 := rfl
+    prognosticTracerVariance p = (p 1) ^ 2 / p 0  := by rfl
 
 /-- **Convexity of general tracer variance** `(ρ q)² / ρ` on `{p : Fin 2 → ℝ | 0 < p 0}`. -/
 theorem convexOn_tracerVariance :

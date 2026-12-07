@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2308.08078"
     source_category: "arxiv"
     arxiv: "2308.08078"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2024-11-20"
     doi: "10.1017/prm.2024.106"
     venue: "Proceedings of the Royal Society of Edinburgh Section A: Mathematics"

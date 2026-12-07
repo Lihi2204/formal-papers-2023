@@ -21,7 +21,7 @@ import Papers.arxiv_2312_14881.Defs
 # Corona Products with Paths, Cycles, Stars, Spiders, and Caterpillars (`arXiv:2312.14881`)
 
 Formalizes the universal-vertex and corona product theorems for specific graph families in
-Section 6 (`May_30_Interval_Coloring.tex:946-1221`) of `arXiv:2312.14881v1`:
+Section 6 (`May_30_Interval_Coloring.tex:946-1221`) of `arXiv:2312.14881v2`:
 - Parameterized and general caterpillar coronas `μ_int(G ⊙ C) ≤ max(2, μ_int(G))`,
 - Universal-vertex bounds `μ_int(K_1 ⊙ H) ≤ 2` for paths, cycles, stars, and spiders with at most
   `4` legs,
@@ -29,7 +29,7 @@ Section 6 (`May_30_Interval_Coloring.tex:946-1221`) of `arXiv:2312.14881v1`:
 
 ## Source correspondence
 
-Corresponds to Section 6 (`May_30_Interval_Coloring.tex:946-1221`) of `arXiv:2312.14881v1`:
+Corresponds to Section 6 (`May_30_Interval_Coloring.tex:946-1221`) of `arXiv:2312.14881v2`:
 - `\label{thm:universal}` (`May_30_Interval_Coloring.tex:946-1128`):
   `intervalColoringImpropriety_unit_corona_pathGraph_le_two`,
   `intervalColoringImpropriety_unit_corona_cycleGraph_le_two`,

@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 This module formalizes under standard Lean axioms the electrostatic potential change of
 variables $V(x) = u(x)/x$ linking the Thomas–Fermi equation to the radial $n = 3/2$ Lane–Emden
 equation, together with the semi-linear jet-bundle impasse geometry at $x = 0$ developed in
-Sections 1 and 4.1 of Seiler and Seiss (`arXiv:2301.01041v1`).
+Sections 1 and 4.1 of Seiler and Seiss (`arXiv:2301.01041v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Sections 1 and 4.1 of Seiler and Seiss (`arXiv:2301.01041v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.01041v1`), Section 1 (lines 84–96) and
+- `main.tex` (`arXiv:2301.01041v2`), Section 1 (lines 84–96) and
   Section 4.1 (lines 809–845):
   - Potential change of variables $V(x) = u(x)/x$ and Thomas–Fermi equation `(eq:tf)`.
   - Semi-linear formulation, fiber over $x = 0$, non-$C^2$ regularity at $0$, improper impasse

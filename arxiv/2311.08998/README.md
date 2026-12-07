@@ -1,5 +1,7 @@
 # A Low Rank Approach to Minimize Sensor-to-Actuator Communication in Finite Horizon Output Feedback (`arXiv:2311.08998v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 **Source**: Antoine Aspeel, Jakob Nylof, Jing Shuang (Lisa) Li, Necmiye Ozay, *A Low Rank Approach to Minimize Sensor-to-Actuator Communication in Finite Horizon Output Feedback* (`arXiv:2311.08998v1`, `root_arxiv.tex`).

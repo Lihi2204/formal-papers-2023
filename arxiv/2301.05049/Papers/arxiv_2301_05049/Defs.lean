@@ -158,12 +158,10 @@ theorem domain_eq_Icc (T : Terrain n) : T.domain = Set.Icc T.xMin T.xMax := by r
 
 theorem openDomain_eq_Ioo (T : Terrain n) : T.openDomain = Set.Ioo T.xMin T.xMax := by rfl
 
-theorem mem_domain_iff (T : Terrain n) {t : ℝ} : t ∈ T.domain ↔ T.xMin ≤ t ∧ t ≤ T.xMax := by
-  rfl
+theorem mem_domain_iff (T : Terrain n) {t : ℝ} : t ∈ T.domain ↔ T.xMin ≤ t ∧ t ≤ T.xMax := by rfl
 
 theorem mem_openDomain_iff (T : Terrain n) {t : ℝ} :
-    t ∈ T.openDomain ↔ T.xMin < t ∧ t < T.xMax := by
-  rfl
+    t ∈ T.openDomain ↔ T.xMin < t ∧ t < T.xMax := by rfl
 
 theorem xMin_le_x (T : Terrain n) (i : Fin n) : T.xMin ≤ T.x i :=
   T.strictMono_x.monotone (Nat.zero_le i.1)
@@ -181,7 +179,7 @@ theorem x_mem_domain (T : Terrain n) (i : Fin n) : T.x i ∈ T.domain :=
   ⟨T.xMin_le_x i, T.x_le_xMax i⟩
 
 theorem openDomain_subset_domain (T : Terrain n) : T.openDomain ⊆ T.domain :=
-  Set.Ioo_subset_Icc_self
+  @Set.Ioo_subset_Icc_self ℝ _ T.xMin T.xMax
 
 /-- Slope of the `k`-th terrain edge from `vertices k` to `vertices (k + 1)`. -/
 noncomputable def edgeSlope (T : Terrain n) (k : ℕ) (hk : k + 1 < n) : ℝ :=
@@ -189,25 +187,23 @@ noncomputable def edgeSlope (T : Terrain n) (k : ℕ) (hk : k + 1 < n) : ℝ :=
 
 theorem edgeSlope_eq (T : Terrain n) (k : ℕ) (hk : k + 1 < n) :
     T.edgeSlope k hk =
-      (T.y ⟨k + 1, hk⟩ - T.y ⟨k, by omega⟩) / (T.x ⟨k + 1, hk⟩ - T.x ⟨k, by omega⟩) := by
-  rfl
+      (T.y ⟨k + 1, hk⟩ - T.y ⟨k, by omega⟩) / (T.x ⟨k + 1, hk⟩ - T.x ⟨k, by omega⟩) := by rfl
 
 /-- Affine extension of the `k`-th terrain edge evaluated at `t`. -/
 noncomputable def edgeLine (T : Terrain n) (k : ℕ) (hk : k + 1 < n) (t : ℝ) : ℝ :=
   T.y ⟨k, by omega⟩ + T.edgeSlope k hk * (t - T.x ⟨k, by omega⟩)
 
 theorem edgeLine_apply (T : Terrain n) (k : ℕ) (hk : k + 1 < n) (t : ℝ) :
-    T.edgeLine k hk t = T.y ⟨k, by omega⟩ + T.edgeSlope k hk * (t - T.x ⟨k, by omega⟩) := by
-  rfl
+    T.edgeLine k hk t = T.y ⟨k, by omega⟩ + T.edgeSlope k hk * (t - T.x ⟨k, by omega⟩) := by rfl
 
 theorem edgeLine_sub (T : Terrain n) (k : ℕ) (hk : k + 1 < n) (s t : ℝ) :
     T.edgeLine k hk t - T.edgeLine k hk s = T.edgeSlope k hk * (t - s) := by
-  simp only [edgeLine_apply]
+  simp only [T.edgeLine_apply]
   ring
 
 theorem edgeLine_left (T : Terrain n) (k : ℕ) (hk : k + 1 < n) :
     T.edgeLine k hk (T.x ⟨k, by omega⟩) = T.y ⟨k, by omega⟩ := by
-  simp [edgeLine]
+  simp [T.edgeLine_apply]
 
 theorem edgeLine_right (T : Terrain n) (k : ℕ) (hk : k + 1 < n) :
     T.edgeLine k hk (T.x ⟨k + 1, hk⟩) = T.y ⟨k + 1, hk⟩ := by
@@ -363,12 +359,10 @@ noncomputable def point (T : Terrain n) (t : ℝ) : Point2D :=
   mkPoint t (T.height t)
 
 @[simp]
-theorem point_zero (T : Terrain n) (t : ℝ) : (T.point t) 0 = t := by
-  rfl
+theorem point_zero (T : Terrain n) (t : ℝ) : (T.point t) 0 = t := by rfl
 
 @[simp]
-theorem point_one (T : Terrain n) (t : ℝ) : (T.point t) 1 = T.height t := by
-  rfl
+theorem point_one (T : Terrain n) (t : ℝ) : (T.point t) 1 = T.height t := by rfl
 
 @[simp]
 theorem point_vertex (T : Terrain n) (i : Fin n) : T.point (T.x i) = T.vertices i := by
@@ -378,13 +372,13 @@ theorem point_vertex (T : Terrain n) (i : Fin n) : T.point (T.x i) = T.vertices 
 /-- Coordinate formula for the squared Euclidean distance from a terrain point to a vertex. -/
 theorem dist_point_vertex_sq (T : Terrain n) (t : ℝ) (i : Fin n) :
     dist (T.point t) (T.vertices i) ^ 2 = (t - T.x i) ^ 2 + (T.height t - T.y i) ^ 2 := by
-  rw [dist_sq_eq_coords, point_zero, point_one, vertex_zero_eq_x, vertex_one_eq_y]
+  rw [dist_sq_eq_coords, T.point_zero, T.point_one, T.vertex_zero_eq_x, T.vertex_one_eq_y]
 
 /-- Coordinate formula for membership of `T.point t` in `perpBisector (vertices i) (vertices j)`. -/
 theorem point_mem_perpBisector_iff (T : Terrain n) (t : ℝ) (i j : Fin n) :
     T.point t ∈ AffineSubspace.perpBisector (T.vertices i) (T.vertices j) ↔
       (t - T.x i) ^ 2 + (T.height t - T.y i) ^ 2 = (t - T.x j) ^ 2 + (T.height t - T.y j) ^ 2 := by
-  rw [mem_perpBisector_iff_dist_sq, dist_point_vertex_sq, dist_point_vertex_sq]
+  rw [mem_perpBisector_iff_dist_sq, T.dist_point_vertex_sq, T.dist_point_vertex_sq]
 
 /-- The terrain surface as a subset of `ℝ²`. -/
 noncomputable def surface (T : Terrain n) : Set Point2D :=
@@ -477,8 +471,7 @@ def GeneralPosition (T : Terrain n) (P : Finset (Fin n)) : Prop :=
 theorem noThreeCollinear_iff (T : Terrain n) :
     T.NoThreeCollinear ↔
       ∀ i j k : Fin n, i ≠ j → j ≠ k → i ≠ k →
-        ¬ Collinear ℝ ({T.vertices i, T.vertices j, T.vertices k} : Set Point2D) := by
-  rfl
+        ¬ Collinear ℝ ({T.vertices i, T.vertices j, T.vertices k} : Set Point2D) := by rfl
 
 theorem noEdgeOnBisector_iff (T : Terrain n) (P : Finset (Fin n)) :
     T.NoEdgeOnBisector P ↔
@@ -491,13 +484,11 @@ theorem noTripleEquidistant_iff (T : Terrain n) (P : Finset (Fin n)) :
     T.NoTripleEquidistant P ↔
       ∀ t ∈ T.domain, ∀ i ∈ P, ∀ j ∈ P, ∀ l ∈ P, i ≠ j → j ≠ l → i ≠ l →
         ¬ (dist (T.point t) (T.vertices i) = dist (T.point t) (T.vertices j) ∧
-            dist (T.point t) (T.vertices j) = dist (T.point t) (T.vertices l)) := by
-  rfl
+            dist (T.point t) (T.vertices j) = dist (T.point t) (T.vertices l)) := by rfl
 
 theorem generalPosition_iff (T : Terrain n) (P : Finset (Fin n)) :
     T.GeneralPosition P ↔
-      T.NoThreeCollinear ∧ T.NoEdgeOnBisector P ∧ T.NoTripleEquidistant P := by
-  rfl
+      T.NoThreeCollinear ∧ T.NoEdgeOnBisector P ∧ T.NoTripleEquidistant P := by rfl
 
 theorem GeneralPosition.noThreeCollinear {T : Terrain n} {P : Finset (Fin n)}
     (h : T.GeneralPosition P) : T.NoThreeCollinear := h.1
@@ -539,8 +530,7 @@ def Visible (T : Terrain n) (s t : ℝ) : Prop :=
 theorem visible_iff (T : Terrain n) {s t : ℝ} :
     T.Visible s t ↔
       s ∈ T.domain ∧ t ∈ T.domain ∧
-        ∀ w ∈ segment ℝ (T.point s) (T.point t), T.height (w 0) ≤ w 1 := by
-  rfl
+        ∀ w ∈ segment ℝ (T.point s) (T.point t), T.height (w 0) ≤ w 1 := by rfl
 
 theorem Visible.left_mem_domain {T : Terrain n} {s t : ℝ} (h : T.Visible s t) : s ∈ T.domain := h.1
 
@@ -648,8 +638,7 @@ theorem mem_voronoiViewshed_iff (T : Terrain n) {P : Finset (Fin n)} {i : Fin n}
     t ∈ T.voronoiViewshed P i ↔
       i ∈ P ∧ T.Visible (T.x i) t ∧
         ∀ j ∈ P, j ≠ i → T.Visible (T.x j) t →
-          dist (T.vertices i) (T.point t) < dist (T.vertices j) (T.point t) := by
-  rfl
+          dist (T.vertices i) (T.point t) < dist (T.vertices j) (T.point t) := by rfl
 
 /-- The one-sided rightward Voronoi viewshed `W_T(p_i, P_r)`. -/
 def voronoiViewshedRight (T : Terrain n) (P : Finset (Fin n)) (i : Fin n) : Set ℝ :=
@@ -661,8 +650,7 @@ theorem mem_voronoiViewshedRight_iff (T : Terrain n) {P : Finset (Fin n)} {i : F
     t ∈ T.voronoiViewshedRight P i ↔
       i ∈ P ∧ T.VisibleRight i t ∧
         ∀ j ∈ P, j ≠ i → T.VisibleRight j t →
-          dist (T.vertices i) (T.point t) < dist (T.vertices j) (T.point t) := by
-  rfl
+          dist (T.vertices i) (T.point t) < dist (T.vertices j) (T.point t) := by rfl
 
 /-- The one-sided leftward Voronoi viewshed `W_T(p_i, P_ℓ)`. -/
 def voronoiViewshedLeft (T : Terrain n) (P : Finset (Fin n)) (i : Fin n) : Set ℝ :=
@@ -674,8 +662,7 @@ theorem mem_voronoiViewshedLeft_iff (T : Terrain n) {P : Finset (Fin n)} {i : Fi
     t ∈ T.voronoiViewshedLeft P i ↔
       i ∈ P ∧ T.VisibleLeft i t ∧
         ∀ j ∈ P, j ≠ i → T.VisibleLeft j t →
-          dist (T.vertices i) (T.point t) < dist (T.vertices j) (T.point t) := by
-  rfl
+          dist (T.vertices i) (T.point t) < dist (T.vertices j) (T.point t) := by rfl
 
 theorem vertex_mem_voronoiViewshed {T : Terrain n} {P : Finset (Fin n)} {i : Fin n} (hi : i ∈ P) :
     T.x i ∈ T.voronoiViewshed P i := by
@@ -770,14 +757,12 @@ theorem isMapEvent_iff {α : Type*} (T : Terrain n) {f : ℝ → α} {q : ℝ} :
     T.IsMapEvent f q ↔
       q ∈ T.openDomain ∧
         ∀ ε > 0, ∃ t₁ ∈ Set.Ioo (q - ε) q, ∃ t₂ ∈ Set.Ioo q (q + ε),
-          t₁ ∈ T.domain ∧ t₂ ∈ T.domain ∧ f t₁ ≠ f t₂ := by
-  rfl
+          t₁ ∈ T.domain ∧ t₂ ∈ T.domain ∧ f t₁ ≠ f t₂ := by rfl
 
 /-- The set of `x`-coordinates of all vertices of `T`. -/
 def vertexXs (T : Terrain n) : Set ℝ := Set.range T.x
 
-theorem mem_vertexXs_iff (T : Terrain n) {q : ℝ} : q ∈ T.vertexXs ↔ ∃ i : Fin n, T.x i = q := by
-  rfl
+theorem mem_vertexXs_iff (T : Terrain n) {q : ℝ} : q ∈ T.vertexXs ↔ ∃ i : Fin n, T.x i = q := by rfl
 
 /-- Event points of `ColVis(T, P)`. -/
 def colVisEvents (T : Terrain n) (P : Finset (Fin n)) : Set ℝ :=
@@ -921,8 +906,8 @@ theorem prefixArcLen_zero (T : Terrain n) (h0 : 0 < n) : T.prefixArcLen 0 h0 = 0
 
 theorem prefixArcLen_succ (T : Terrain n) (k : ℕ) (hk : k + 1 < n) :
     T.prefixArcLen (k + 1) hk =
-      T.prefixArcLen k (by omega) + dist (T.vertices ⟨k, by omega⟩) (T.vertices ⟨k + 1, hk⟩) := by
-  rfl
+      T.prefixArcLen k (by omega) +
+        dist (T.vertices ⟨k, by omega⟩) (T.vertices ⟨k + 1, hk⟩) := by rfl
 
 /-- Cumulative Euclidean arc length along `T` from `xMin` to `T.point t`. -/
 noncomputable def arcLen (T : Terrain n) (t : ℝ) : ℝ :=
@@ -981,12 +966,12 @@ noncomputable def linkDist (T : Terrain n) (s t : ℝ) : ℕ := by
 theorem linkDist_eq_card (T : Terrain n) (s t : ℝ) :
     T.linkDist s t = by
       classical
-      exact (Finset.univ.filter fun i : Fin n ↦ min s t < T.x i ∧ T.x i < max s t).card := by
-  rfl
+      exact (Finset.univ.filter fun i : Fin n ↦ min s t < T.x i ∧ T.x i < max s t).card := by rfl
 
 theorem linkDist_comm (T : Terrain n) (s t : ℝ) : T.linkDist s t = T.linkDist t s := by
   classical
-  simp only [linkDist, min_comm, max_comm]
+  rw [T.linkDist_eq_card, T.linkDist_eq_card]
+  simp only [min_comm, max_comm]
 
 theorem linkDist_self (T : Terrain n) (s : ℝ) : T.linkDist s s = 0 := by
   classical
@@ -1018,8 +1003,7 @@ theorem mem_metricVoronoiViewshed_iff (T : Terrain n) {P : Finset (Fin n)} {d : 
     {i : Fin n} {t : ℝ} :
     t ∈ T.metricVoronoiViewshed P d i ↔
       i ∈ P ∧ T.Visible (T.x i) t ∧
-        ∀ j ∈ P, j ≠ i → T.Visible (T.x j) t → d i t < d j t := by
-  rfl
+        ∀ j ∈ P, j ≠ i → T.Visible (T.x j) t → d i t < d j t := by rfl
 
 /-! ### Minimum Visibility Range `r*` (Section 5) -/
 
@@ -1028,8 +1012,7 @@ noncomputable def minVisRange (T : Terrain n) (P : Finset (Fin n)) : ℝ :=
   sInf {r : ℝ | 0 ≤ r ∧ T.visibleRegionWithin P r = T.visibleRegion P}
 
 theorem minVisRange_eq (T : Terrain n) (P : Finset (Fin n)) :
-    T.minVisRange P = sInf {r : ℝ | 0 ≤ r ∧ T.visibleRegionWithin P r = T.visibleRegion P} := by
-  rfl
+    T.minVisRange P = sInf {r : ℝ | 0 ≤ r ∧ T.visibleRegionWithin P r = T.visibleRegion P} := by rfl
 
 end Terrain
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yongcun Song, Xiaoming Yuan, Hangrui Yue,
 "Accelerated primal-dual methods with enlarged step sizes and operator learning for nonsmooth
-optimal control problems", arXiv:2307.00296 (v1), https://arxiv.org/abs/2307.00296v1.
+optimal control problems", arXiv:2307.00296 (v2), https://arxiv.org/abs/2307.00296v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -52,13 +52,13 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `PDOL_final_1.tex` (`arXiv:2307.00296v1`, lines
+Anchored to `PDOL_final_1.tex` (`arXiv:2307.00296v2`, lines
 590–635): global strong convergence theorem and proof under `\label{o_con_bound}` via
 `\label{MainRes}`, and `\label{opt}`.
 
 ## Formalization Notes
 
-- In `arXiv:2307.00296v1` (`PDOL_final_1.tex`, line 630), subtracting $\lambda^\star = y^\star -
+- In `arXiv:2307.00296v2` (`PDOL_final_1.tex`, line 630), subtracting $\lambda^\star = y^\star -
   y_d$ from the $y$-subproblem identity $\lambda^k = -s S u^k + y^{k+1} - y_d + s y^{k+1}$ (line
   626) yields $\lambda^k - \lambda^\star = -s(S u^k - y^{k+1}) + (y^{k+1} - y^\star)$
   (`ladmmIter_lam_sub_lamStar_eq`). Line 630 misprints $y^k$ for $y^{k+1}$ inside $-s(S u^k -

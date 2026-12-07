@@ -59,26 +59,26 @@ adaptive predictor on totally bounded input spaces.
 
 ## Source correspondence
 
-- `\label{lemma:general}` (`autosam.tex`): `general_consistency`,
+- Theorem 3.2 (`autosam.tex:252-257`): `general_consistency`,
   `general_consistency_of_isUniformlyDense`, `general_consistency_of_isBounded`.
-- `\label{rem:alt}` (`autosam.tex`): `altLipschitzCeiling_consistency`,
+- Remark 2.2 (`autosam.tex:206-212`): `altLipschitzCeiling_consistency`,
   `altLipschitzFloor_consistency`, `asymLipschitzCeiling_consistency`,
   `asymLipschitzFloor_consistency`.
-- `\label{lemma:lacki rule}` (`autosam.tex`): `lacki_lipConst_consistency`,
+- Lemma 5.2 (`autosam.tex:580-583`): `lacki_lipConst_consistency`,
   `lacki_lipConst_consistency_of_isUniformlyDense`.
-- `\label{thm:lacki}` (`autosam.tex`): `lacki_consistency`,
+- Theorem 5.3 (`autosam.tex:654-657`): `lacki_consistency`,
   `lacki_consistency_of_isUniformlyDense`.
 
 ## Formalization Notes
 
 When `𝓧` has an isolated point, `IsUniformlyDense` alone does not guarantee that open balls around
-the isolated point accumulate infinitely many samples, so `\label{lemma:general}`, and
-`\label{thm:lacki}` require either local sample-count growth inside
+the isolated point accumulate infinitely many samples, so Theorem 3.2 and
+Theorem 5.3 require either local sample-count growth inside
 every open ball centered in `𝓧` or the absence of isolated points in `𝓧` (see
 `Papers/arxiv_2310_07039/Errata.lean` and `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -125,6 +125,7 @@ theorem tendsto_card_ball_of_isUniformlyDense {X ι : Type*} [MetricSpace X]
     ∀ x ∈ 𝓧, ∀ r : ℝ, 0 < r →
       Tendsto (fun n ↦ ((↑(I n) : Set ι) ∩ s ⁻¹' Metric.ball x r).ncard) atTop atTop := by
   classical
+  rw [isUniformlyDense_iff] at hdense
   obtain ⟨rate, hrate⟩ := hdense
   intro x hx r hr
   simp_rw [ncard_inter_ball_eq]
@@ -473,6 +474,7 @@ theorem general_consistency {X ι : Type*} [PseudoMetricSpace X] [Nonempty ι]
       atTop (𝓝 0) := by
   classical
   have : IsProbabilityMeasure P := hnoise.isProbabilityMeasure
+  rw [isGeneralNoise_iff] at hnoise
   rcases hnoise with ⟨_, hindep, hidist, hae, epsbar, hepsbar, htail⟩
   have hLip : ∀ x ∈ 𝓧, ∀ y ∈ 𝓧, |f x - f y| ≤ bestLipschitzOn f 𝓧 * dist x y :=
     fun _ hx _ hy ↦ abs_sub_le_bestLipschitzOn_mul hf hx hy
@@ -760,6 +762,7 @@ theorem altLipschitzCeiling_consistency {X ι : Type*} [PseudoMetricSpace X] [No
     intro n ω x
     simp [altLipschitzCeiling_eq, asymLipschitzCeiling_eq, sub_neg_eq_add]
   simp_rw [heq]
+  rw [isGeneralNoise_iff] at hnoise
   obtain ⟨_, hindep, hidist, hae, epsbar, hepsbar, htail⟩ := hnoise
   exact asymLipschitzCeiling_consistency htb hf hL hindep hidist hae
     ⟨epsbar, hepsbar, fun k ε hε ↦ (htail k ε hε).2⟩ hI hs hball
@@ -785,6 +788,7 @@ theorem altLipschitzFloor_consistency {X ι : Type*} [PseudoMetricSpace X] [None
     intro n ω x
     simp [altLipschitzFloor_eq, asymLipschitzFloor_eq]
   simp_rw [heq]
+  rw [isGeneralNoise_iff] at hnoise
   obtain ⟨_, hindep, hidist, hae, epsbar, hepsbar, htail⟩ := hnoise
   exact asymLipschitzFloor_consistency htb hf hL hindep hidist hae
     ⟨epsbar, hepsbar, fun k ε hε ↦ (htail k ε hε).1⟩ hI hs hball
@@ -811,6 +815,7 @@ theorem lacki_lipConst_consistency {X ι : Type*} [PseudoMetricSpace X] [Nonempt
         bestLipschitzOn f 𝓧|}) atTop (𝓝 0) := by
   classical
   have : IsProbabilityMeasure P := hnoise.isProbabilityMeasure
+  rw [isGeneralNoise_iff] at hnoise
   rcases hnoise with ⟨hebar, hindep, hidist, hae, epsbar, hepsbar, htail⟩
   set Lstar : ℝ := bestLipschitzOn f 𝓧
   have hLstar_nn : 0 ≤ Lstar := bestLipschitzOn_nonneg f 𝓧
@@ -1171,6 +1176,7 @@ private lemma dyadicGridPoint_mem_Icc (k : ℕ) : dyadicGridPoint k ∈ Set.Icc 
 private lemma dyadicGridPoint_uniformlyDense :
     IsUniformlyDense (fun n ↦ dyadicGridPoint '' ↑(Finset.range (2 ^ (n + 1))))
       (Set.Icc (0 : ℝ) 1) := by
+  rw [isUniformlyDense_iff]; simp_rw [isUniformlyDenseAtRate_iff]
   refine ⟨fun n ↦ (2 : ℝ)⁻¹ ^ (n + 1),
     fun n ↦ ⟨dyadicGridPoint 0, ⟨0, Finset.mem_coe.mpr (Finset.mem_range.mpr
       (pow_pos (by decide) (n + 1))), rfl⟩⟩,

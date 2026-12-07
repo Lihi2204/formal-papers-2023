@@ -1,13 +1,15 @@
 # Structure of Deformed $w_{1+\infty}$ Symmetry and Topological Generalization in Celestial CFT
 
-Lean 4 formalization of Pavel Drozdov and Taro Kimura, *Structure of deformed $w_{1+\infty}$ symmetry and topological generalization in Celestial CFT* (`arXiv:2306.11693v4`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Pavel Drozdov and Taro Kimura, *Structure of deformed $w_{1+\infty}$ symmetry and topological generalization in Celestial CFT* (`arXiv:2306.11693v2`).
 
 ## Source & Attribution
 
 - **Title**: *Structure of deformed $w_{1+\infty}$ symmetry and topological generalization in Celestial CFT*
 - **Author(s)**: Pavel Drozdov, Taro Kimura
 - **Copyright**: Copyright © 2023 Pavel Drozdov, Taro Kimura (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.11693 (`arXiv:2306.11693v4`); DOI: https://doi.org/10.1016/j.physletb.2023.138272; Phys. Lett. B 847 (2023), p. 138272
+- **Source**: https://arxiv.org/abs/2306.11693 (`arXiv:2306.11693v2`); DOI: https://doi.org/10.1016/j.physletb.2023.138272; Phys. Lett. B 847 (2023), p. 138272
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of Pavel Drozdov and Taro Kimura, *Structure of deformed $w
 
 All declarations in `Papers.arxiv_2306_11693` and its supporting `PaperLib` module (`PaperLib.Algebra.LieSuperalgebra.Homological`) are proved in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
-The formalization covers all definitions, algebraic and contour-integral derivations, and theorems across Sections 2, 3, and 4 of `arXiv:2306.11693v4`:
+The formalization covers all definitions, algebraic and contour-integral derivations, and theorems across Sections 2, 3, and 4 of `arXiv:2306.11693v2`:
 
 - **Section 2 (Soft current OPEs in CCFT)**: Conformal dimensions $(h, \bar h) = ((k+s)/2, (k-s)/2)$ (`conformalWeightH`, `conformalWeightHBar`), soft-current residue limits (`softCurrentAt`, `HasSoftCurrentPole`, `hasSoftCurrentPole_nonempty`), MHV antiholomorphic Laurent mode expansions (`mhvModeExpansion`), 2D contour commutator definitions (`twoDCommutatorZero`, `twoDCommutatorZeroOuterZBar`, `twoDCommutatorRadial`), and direct 2D contour derivations of the gravitational and gauge-theory soft-current commutators (`softCurrentOPESingular`, `twoDCommutatorZero_softCurrentOPESingular_add_regular`, `twoDCommutatorZeroOuterZBar_softCurrentOPESingular_add_regular`, Proposition 2.3).
 - **Section 3 ($\widetilde{W}_{1+\infty}$ algebra and its singular OPE)**: Light-transform conformal-weight shift and Euler–Beta factorial integral (`lightTransformBetaIntegral_eq`, `gamma_mul_lightTransformBetaIntegral`, `lightTransformNegRay_zpow_eq`, `gamma_mul_lightTransformNegRay_zpow_eq`), factorial mode normalization to $\widetilde{W}_{1+\infty}$ for both integer and half-integer spins (Definition 3.1 and Proposition 3.2, `wModeNormalized_commutator_eq_structureN`, `wModeNormalized_commutator_eq_structureN_general`, `wModeNormalizedHalf_commutator_eq_structureN_halfInt`), the structure polynomial $N(q_1, q_2, m, n, p)$ and its Pope–Romans–Shen rewriting (Lemma 3.3), the symbol polynomial $M(q_1, q_2, m, n, p)$ and mixed antiholomorphic differential operator `symbolMDiffOp`, and the singular $\widetilde{W}_{1+\infty}$ OPE (Theorem 3.4) proved in both the origin-centered contour regime ($m + q_1 \le 0$) and the radial-ordered contour regime around $\bar w$ (valid uniformly for all integer and half-integer weights with $m + q_1 \in \mathbb{Z}$, including the MHV wedge $|m| \le q_1 - 1$).
@@ -24,7 +26,7 @@ The formalization covers all definitions, algebraic and contour-integral derivat
 
 ## Formalization Notes
 
-The following mathematical discrepancies between compiled formulas in `arXiv:2306.11693v4` and exact complex-analytic / algebraic identities were verified under standard Lean axioms via explicit counterexamples alongside sharp repairs proving all downstream results in full:
+The following mathematical discrepancies between compiled formulas in `arXiv:2306.11693v2` and exact complex-analytic / algebraic identities were verified under standard Lean axioms via explicit counterexamples alongside sharp repairs proving all downstream results in full:
 
 1. **Contour ordering and overall sign in Theorem 3.4 (Eqs. (3.11)–(3.12))**:
    Evaluating the inner $\bar z$ contour integral around $0$ with $0 < \varepsilon_1 < |\bar w| = \varepsilon_2$ (`Papers.arxiv_2306_11693.twoDCommutatorZero`) yields the descending Pochhammer residue only when $k_1 := m + q_1 \le 0$. When $k_1 \ge 1$—which includes the entire MHV wedge $|m| \le q_1 - 1$ whenever $q_1 \ge 1$—the integrand $\bar z^{k_1 - 1} (\bar z - \bar w)^{-p + j - 1}$ is holomorphic on $\overline{B}(0, \varepsilon_1)$ and the origin-centered integral vanishes identically (`Papers.arxiv_2306_11693.twoDCommutatorZero_wOPESingular_eq_zero_of_pos`). Conversely, taking radial-ordered contours around $\bar w$ (`Papers.arxiv_2306_11693.twoDCommutatorRadial`) evaluates uniformly for all $k_1 \in \mathbb{Z}$ to $+\sum_p \frac{\kappa_p}{2} N(q_1, q_2, m, n, p)\, \widetilde{W}_{m+n}$, differing by an overall minus sign from Eq. (3.5) in Proposition 3.2.

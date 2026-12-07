@@ -43,7 +43,7 @@ import TauCeti.MeasureTheory.Measure.Haar.InnerProductSpace
 
 Core setup and ODE regularity for the annular Sturm–Liouville eigenvalue problem from Section 3 of
 Yongqian Han, *Symplectic Representation and Turbulent Global Solutions of Incompressible
-Navier-Stokes Equations in $\mathbb{R}^3$* (`arXiv:2311.18308v1`), under standard Lean axioms.
+Navier-Stokes Equations in $\mathbb{R}^3$* (`arXiv:2311.18308v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ Navier-Stokes Equations in $\mathbb{R}^3$* (`arXiv:2311.18308v1`), under standar
 
 ## Source correspondence
 
-* Section 3 of `main.tex` (`arXiv:2311.18308v1`, lines 455–480).
+* Section 3 of `main.tex` (`arXiv:2311.18308v2`, lines 455–480).
 
 ## Formalization Notes
 

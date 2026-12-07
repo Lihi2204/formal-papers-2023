@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge Paulin Fuente, Carlos Manuel López
    Arellano, Jaime Manuel Cabrera, "Singular Lagrangians and the Faddeev-Jackiw Formalism in
-   Classical Mechanics", arXiv:2311.09407 (v1), https://arxiv.org/abs/2311.09407, DOI:
+   Classical Mechanics", arXiv:2311.09407 (v2), https://arxiv.org/abs/2311.09407, DOI:
    https://doi.org/10.1007/s10773-024-05626-7. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ motion, closed-form harmonic trajectories, and first-order and second-order vari
 verification for the compound spring system in Section 2.1 of Jorge Mauricio Paulin Fuentes,
 Carlos Manuel López Arellano, and Jaime Manuel Cabrera, *Singular Lagrangians and the
 Faddeev-Jackiw Formalism in Classical Mechanics*
-(`Main.tex`, `arXiv:2311.09407v1`).
+(`Main.tex`, `arXiv:2311.09407v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Faddeev-Jackiw Formalism in Classical Mechanics*
 
 ## Source correspondence
 
-From `Main.tex` (`arXiv:2311.09407v1`, Section 2.1): `\label{14}`–
+From `Main.tex` (`arXiv:2311.09407v2`, Section 2.1): `\label{14}`–
 `\label{17}` (`compoundSpringOneForm1`, `compoundSpringPotential1`,
 `faddeevJackiwLagrangian_compoundSpring1`, `compoundSpringSymplectic1`, `compoundSpringInverse1`,
 `compoundSpringBracket_x1_p1`, `compoundSpringBracket_x2_p1`, `compoundSpringBracket_x1_lam`,
@@ -70,7 +70,7 @@ From `Main.tex` (`arXiv:2311.09407v1`, Section 2.1): `\label{14}`–
 
 ## Formalization Notes
 
-1. `\label{16}` (`Main.tex`, `arXiv:2311.09407v1`, lines 245–255):
+1. `\label{16}` (`Main.tex`, `arXiv:2311.09407v2`, lines 245–255):
    entry $(2, 1)$ of $[f^{(1)}]^{-1}$ is printed as $+k_1 / (k_1 + k_2)$ instead of
    $-k_1 / (k_1 + k_2)$ (`compoundSpringPaperEq16Matrix` vs. `compoundSpringInverse1`), breaking
    skew-symmetry and matrix inversion for $k_1, k_2 > 0$

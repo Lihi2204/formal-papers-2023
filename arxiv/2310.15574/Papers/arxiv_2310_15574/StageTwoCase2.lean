@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meng Hua, Guangji Chen, Kaitao Meng,
    Shaodan Ma, Chau Yuen, Hing Cheung So, "3D Multi-Target Localization Via Intelligent
-   Reflecting Surface: Protocol and Analysis", arXiv:2310.15574 (v1),
-   https://arxiv.org/abs/2310.15574v1. Original paper copyright (c) 2023 the author(s), licensed
+   Reflecting Surface: Protocol and Analysis", arXiv:2310.15574 (v2),
+   https://arxiv.org/abs/2310.15574v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,9 +18,9 @@ public import Papers.arxiv_2310_15574.StageTwoIRS
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.LinearAlgebra.Matrix.Rank
 
-/-! # Stage-II Case-2 Model, FIM, and Universal CRB Refutation (`arXiv:2310.15574v1`)
+/-! # Stage-II Case-2 Model, FIM, and Universal CRB Refutation (`arXiv:2310.15574v2`)
 
-Formalizes Section IV.3 (`arXiv:2310.15574v1`, Eqs. `600–621`) under standard Lean axioms:
+Formalizes Section IV.3 (`arXiv:2310.15574v2`, Eqs. `600–621`) under standard Lean axioms:
 6-parameter Case-2 stacked mean vector, Fréchet differentiability, Slepian–Bangs linear score,
 closed-form Case-2 FIM entries, constant-beam rank `≤ 2` singularity, universal rank `≤ 4`
 CRB refutation for arbitrary multi-beam schedules (`caseIIFIM_universal_singular`), and a

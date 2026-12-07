@@ -1,5 +1,7 @@
 # Error Term in the Cohen-Lenstra Heuristic via Random Matrix Approach
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yue Xu and Xiuwu Zhu, *Error term in the Cohen-Lenstra heuristic via random matrix approach* (`arXiv:2308.02232`).
 
 ## Formalization Notes
@@ -19,7 +21,7 @@ Xiuwu Zhu, *Error term in the Cohen-Lenstra heuristic via random matrix approach
      [`spectralTheorem_part5_zero_counterexample`](Papers/arxiv_2308_02232/SpectralMarkov.lean) constructs the zero
      operator $T = 0$ on the infinite-dimensional separable complex Hilbert space $\ell^2(\mathbb{N}, \mathbb{C})$, verifying compactness, self-adjointness, and infinite dimensionality of the $0$-eigenspace. The true theorem for nonzero eigenvalues is formalized in [`finiteDimensional_eigenspace_ne_zero`](Papers/arxiv_2308_02232/SpectralMarkov.lean).
 
-2. **Section 2.2, Spectral convergence theorem (`\label{thm:main_thm_spec}`, `Error_term.tex`, lines 492–500)**
+2. **Section 2.2, Spectral convergence theorem (`thm:main_thm_spec`, `Error_term.tex`, lines 492–500)**
    - **Source statement**: For a compact reversible irreducible aperiodic Markov operator $P$
      on $\ell^2(\pi)$ and any $\mu \in \ell^2(\pi)$, line 492 states that the implicit constant
      in $\|\mu P^n - \sum_{i=0}^k \lambda_i^n \mu_i\|_{tv} = O(|\lambda_{k+1}|^n)$ is strictly
@@ -40,7 +42,7 @@ Xiuwu Zhu, *Error term in the Cohen-Lenstra heuristic via random matrix approach
      [`abs_tvNorm_pow_sub_pi_sub_pair_proj_le`](Papers/arxiv_2308_02232/SpectralMarkov.lean).
 
 3. **Section 4.1, Proof of Corollary `cor:uniform` (`Error_term.tex`, line 807)**
-   - **Source statement**: In the final calculation of the proof of `\label{cor:uniform}`,
+   - **Source statement**: In the final calculation of the proof of `cor:uniform`,
      the source writes $(\|\delta_0\|_\pi^2 - (\delta_0 \cdot \mathbf{1})^2)^{1/2} = (\pi_m(0)^{-2} - 1)^{1/2}$.
    - **Note**: Because $\|\delta_0\|_{\pi_m}^2 = \sum_{i \ge 0} |\delta_0(i)|^2 / \pi_m(i) = \pi_m(0)^{-1}$
      and $\delta_0 \cdot \mathbf{1} = 1$, the exact value is $(\pi_m(0)^{-1} - 1)^{1/2}$. Since
@@ -118,31 +120,31 @@ Xiuwu Zhu, *Error term in the Cohen-Lenstra heuristic via random matrix approach
 - **Title**: *Error term in the Cohen-Lenstra heuristic via random matrix approach*
 - **Author(s)**: Yue Xu, Xiuwu Zhu
 - **Copyright**: Copyright © 2025 Yue Xu, Xiuwu Zhu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.02232 (`arXiv:2308.02232`); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2308.02232 (`arXiv:2308.02232v2`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All Lean 4 theorems in [`Papers/arxiv_2308_02232.lean`](Papers/arxiv_2308_02232/) and its 15 submodules under `Papers/arxiv_2308_02232/` are proved completely without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Every declaration lives in `namespace Papers.arxiv_2308_02232`.
+All Lean 4 theorems across the 15 modules in [`Papers/arxiv_2308_02232/`](Papers/arxiv_2308_02232/) are proved completely without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Every declaration lives in `namespace Papers.arxiv_2308_02232`.
 
 The formalization covers all mathematical definitions, lemmas, propositions, theorems, and corollaries in `Error_term.tex` (Sections 1.2–4.5), including quantitative $p$-adic cokernel asymptotics, reversible Markov spectral theory, Hilbert–Schmidt Markov chains, uniform and skew-centrosymmetric finite-field matrix coranks, and the symmetric, alternating, and Hermitian chains. Several minor source statement and proof discrepancies discovered during formalization are documented with formal counterexamples and verified repairs in `## Formalization Notes`.
 
 **Non-theorem / open prose boundaries**:
-- Sections 1.1–1.2 background survey prose on number field discriminants and class group statistics, open Questions 1–2 (`Error_term.tex` lines 146–158), the conjectural heuristic $E_{\pm,p}(G, X) \sim B_{\pm,p}(G) X^{\theta_{\pm,p}(G)}$ (lines 273–277), and Figure 1 (empirical plots of $\log|E_{-,p}(G,X)|/\log X$, whose `.eps` source files are absent from the source archive) are heuristic/open commentary and numerical plots rather than proved theorems, and are not asserted as theorems.
+- Sections 1.1–1.2 background survey prose on number field discriminants and class group statistics, open Questions 1–2 (`Error_term.tex` lines 146–158), the conjectural heuristic $E_{\pm,p}(G, X) \sim B_{\pm,p}(G) X^{\theta_{\pm,p}(G)}$ (lines 273–277), and Figure 1 (empirical plots of $\log|E_{-,p}(G,X)|/\log X$) are heuristic/open commentary and numerical plots rather than proved theorems, and are not asserted as theorems.
 - Remark `rmk:truncation` (numerical matrix truncation reference) is non-theorem commentary; Remark `rmk:conterexample` (2) (sharpness for $m < -1$) is formalized as `key_lemma_counterexample_lt_neg_one`.
 
 ## Module Overview
 
 | Module | Contents |
 |:--- |:--- |
-| [`WeightedL2.lean`](Papers/arxiv_2308_02232/WeightedL2.lean) | Weighted Hilbert spaces `WeightedL2` ($\ell^2(\pi)$) and `WeightedL2Old` ($\ell^2_{\mathrm{old}}(\pi)$), unitary equivalence `phiEquiv`, modified TV norm `tvNorm`, Cauchy–Schwarz inequality `tvNorm_le_norm`, canonical vectors (`delta`, `piVec`, `piScale`), and self-adjoint reversible Markov operators `markovOp` (Section 1.3, 2.1) |
+| [`WeightedL2.lean`](Papers/arxiv_2308_02232/WeightedL2.lean) | Weighted Hilbert spaces `WeightedL2` ($\ell^2(\pi)$) and `WeightedL2Old` ($\ell^2_{\mathrm{old}}(\pi)$), unitary equivalence `phiEquiv`, modified TV norm `tvNorm`, Cauchy–Schwarz inequality `tvNorm_le_norm`, canonical vectors (`delta`, `piVec`, `piScale`), general aperiodicity (`IsAperiodic`), and self-adjoint reversible Markov operators `markovOp` (Section 1.3, 2.1) |
 | [`WeightedLpOld.lean`](Papers/arxiv_2308_02232/WeightedLpOld.lean) | General $\ell^p_{\mathrm{old}}(\pi)$ spaces (`WeightedLpOld`, $1 \le p \le \infty$), contraction bounds `norm_markovOpOld_le_one`, and $p=2$ intertwining `markovOpOld_two_intertwine` (Section 2.1) |
 | [`QSeriesHelpers.lean`](Papers/arxiv_2308_02232/QSeriesHelpers.lean) | $q$-Euler products (`etaFin`, `etaInf`, `thetaM`, `alphaQ`, `betaQ`), stationary distributions (`piUniform`, `piSym`, `piAlt`, `piAltEven`, `piHer`) with `HasSum ... 1`, and Euler coefficients (`eulerB`, `eulerBAlt`) |
 | [`FiniteFieldCorank.lean`](Papers/arxiv_2308_02232/FiniteFieldCorank.lean) | Uniform finite-field matrix corank distribution `corankProb`, Markov kernel `transUniform`, Gerth's identity `gerth_uniform_corank`, and odd-characteristic skew centrosymmetric reduction (`prob_corank_skewCentrosym_{even,odd}`) (Sections 1.3, 4.1, 4.2) |
 | [`SpecialCorank.lean`](Papers/arxiv_2308_02232/SpecialCorank.lean) | Transition kernels (`transSym`, `transAlt`, `transAltEven`, `transHer`) and Gerth's Markov chain corank identities (`gerth_sym_corank`, `gerth_alt_{odd,even}_corank`, `gerth_her_corank`, `gerth_her_corank_of_quadExt`) across all characteristics (Sections 1.3, 4.3–4.5) |
-| [`SpectralMarkov.lean`](Papers/arxiv_2308_02232/SpectralMarkov.lean) | Spectrum partition (`opSpectrum`, `pointSpectrum`, `continuousSpectrum`, `residualSpectrum`), Spectral Theorem parts (1)–(8), Hilbert–Schmidt operators, `thm:main_thm_spec` convergence bounds, and counterexamples for part (5) at $\lambda=0$ and strict `< ‖μ‖_π` (Sections 2.2, 3) |
+| [`SpectralMarkov.lean`](Papers/arxiv_2308_02232/SpectralMarkov.lean) | Spectrum partition (`opSpectrum`, `pointSpectrum`, `continuousSpectrum`, `residualSpectrum`), Spectral Theorem parts (1)–(8), Hilbert–Schmidt operators, general aperiodicity (`not_hasEigenvalue_neg_one`), `thm:main_thm_spec` convergence bounds, and counterexamples for part (5) at $\lambda=0$ and strict `< ‖μ‖_π` (Sections 2.2, 3) |
 | [`UniformChain.lean`](Papers/arxiv_2308_02232/UniformChain.lean) | Eigenbasis `uniformEigenbasis`, compactness, Hilbert–Schmidt norm, complete point spectrum `main_thm_uniform`, `key_lemma_seq`, `key_lemma_powerSeries`, and $m < -1$ counterexample `key_lemma_counterexample_lt_neg_one` (Sections 1.3, 3) |
 | [`UniformAsymptotics.lean`](Papers/arxiv_2308_02232/UniformAsymptotics.lean) | Uniform $q$-power moments, `uniformLeadVec`, `cor_uniform_le`, `cor_uniform`, proof-norm counterexample `cor_uniform_norm_sq_erratum_counterexample`, Fulman–Goldstein comparison `compare_to_FG15`, and skew centrosymmetric asymptotics (Sections 1.3, 4.1, 4.2) |
 | [`SymmetricChain.lean`](Papers/arxiv_2308_02232/SymmetricChain.lean) | Symmetric transition operator `symOp`, eigenbasis `symEigenbasis`, `thm_sym_spec`, and lines 994–996 proof-step counterexample `sym_spec_proof_even_part_erratum_counterexample` (Section 4.3) |
@@ -163,8 +165,8 @@ The formalization covers all mathematical definitions, lemmas, propositions, the
 | Section 1.3 Theorem (L347–354) | `thm_special_chains_spectra`, `thm_special_chains_spectra_finiteField` | Bundles `P_sym`, `P_alt`, `Q_alt`, `P_her` |
 | Section 2.1 Spaces & Operators (L384–432) | `WeightedL2`, `WeightedLpOld`, `phiEquiv`, `tvNorm_le_norm`, `markovOp`, `markovOpOld`, `norm_markovOpOld_le_one`, `markovOpOld_two_intertwine` | Full $1 \le p \le \infty$ contraction and $p=2$ intertwining |
 | Section 2.2 Spectrum & Spectral Theorem (L441–482) | `opSpectrum_eq_union`, `residualSpectrum_eq_empty`, `finiteDimensional_eigenspace_ne_zero`, `exists_hilbertBasis_eigenvectors`, `spectralTheorem_part5_zero_counterexample` | Item (5) corrected to $\mu \neq 0$ (`## Formalization Notes` item 1) |
-| Theorem `thm:main_thm_spec` (L487–500) | `norm_pow_sub_sum_proj_le`, `tvNorm_pow_sub_sum_proj_le`, `abs_tvNorm_pow_sub_pi_sub_proj_le`, `abs_tvNorm_pow_sub_pi_sub_pair_proj_le`, `main_thm_spec_strict_bound_counterexample` | Non-strict constant (`## Formalization Notes` item 2) |
-| Section 3 HS Definition (L560–562) | `IsHilbertSchmidtOp`, `isCompactOperator_of_isHilbertSchmidt`, `IsHilbertSchmidtMarkov` | Equivalence and trace-norm square formula |
+| Theorem `thm:main_thm_spec` (L487–500) | `norm_pow_sub_sum_proj_le`, `tvNorm_pow_sub_sum_proj_le`, `abs_tvNorm_pow_sub_pi_sub_proj_le`, `abs_tvNorm_pow_sub_pi_sub_pair_proj_le`, `not_hasEigenvalue_neg_one`, `main_thm_spec_strict_bound_counterexample` | Uses general `IsAperiodic`; non-strict constant (`## Formalization Notes` item 2) |
+| Section 3 HS Definition (L560–562) | `IsHilbertSchmidtOp`, `isCompactOperator_of_isHilbertSchmidt`, `IsHilbertSchmidtMarkov` | Uses general `IsIrreducible` and `IsAperiodic`; trace-norm square formula |
 | Lemma `lem:key_lemma` & Remark `rmk:conterexample` (2) (L704–731) | `key_lemma_seq`, `key_lemma_powerSeries`, `key_lemma_counterexample_lt_neg_one` | Real $m > -1$ vs $m < -1$ sharpness |
 | Remark `rmk:comparetoFG15` (L812–826) | `compare_to_FG15` | Uniform bounds $1/(4q^{m+1}) < \text{lead} < 6/q^{m+1}$ |
 | Section 4.2 Skew Centrosymmetric (L915–930) | `even_rank_of_isSkewCentrosymmetric`, `prob_corank_skewCentrosym_{even,odd}`, `skewCentrosym_{even,odd}_full_tv_asymptotic` | Odd characteristic $(2 : F) \neq 0$ |

@@ -21,7 +21,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Section 3.2 Inexact Proximal Point Method for Weakly Convex Functions
 
 Formalization of Section 3.2 (`Inexact Proximal Point Method`, `main.tex:604-707`) of
-`arXiv:2307.15596v1` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
+`arXiv:2307.15596v2` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
 Boris S. Mordukhovich, Vo Thanh Phat, and Dat Ba Tran):
 
 - `Proposition 3.9`: `C¹`-smoothness, explicit gradient formula,

@@ -32,7 +32,7 @@ Section 6.3 and Appendix C):
   nondecreasing `basCount`, `T.basCount (enum i).1 ≤ (i : ℕ) + 2` (matching 1-indexed
   `b(v_i) ≤ i + 1`), proved by strong induction on `Fintype.card V` restricting `enum` to the left
   and right subtrees of `T.root`, together with existence (`exists_mono_nonBas_enum`).
-- **Exponential upper bound (`\label{thm:complexity}`, Eq. (14))**: nodewise table size bound
+- **Exponential upper bound (Theorem 5, Eq. (14))**: nodewise table size bound
   `(C.incompleteDetPF U v).ncard ≤ 2 ^ C.tree.basCount v`, child-pair combination counts
   `CdAttackTree.nodeCombCount` and `CdAttackTree.totalCombCount`, and the global bound
   `C.totalCombCount U ≤ 2 ^ (Fintype.card C.tree.Bas + 1) - 4` (hence
@@ -60,9 +60,9 @@ Section 6.3 and Appendix C):
 ## Source correspondence
 
 - `camready_heavy.tex` (`arXiv:2304.05812v1`, Section 6.3, Appendix C):
-  - `\label{lem:compaux}` (L1270–1276): `AttackTree.basCount`, `AttackTree.basCount_enum_le`,
+  - Lemma 1 (L1270–1276): `AttackTree.basCount`, `AttackTree.basCount_enum_le`,
     `AttackTree.exists_mono_nonBas_enum`
-  - `\label{thm:complexity}` & Eq. (14) (L631–633, L1280–1286):
+  - Theorem 5 & Eq. (14) (L631–633, L1280–1286):
     `CdAttackTree.ncard_incompleteDetPF_bas_le_two`,
     `CdAttackTree.ncard_incompleteDetPF_le_mul`,
     `CdAttackTree.ncard_incompleteDetPF_le_two_pow_basCount`,
@@ -70,7 +70,7 @@ Section 6.3 and Appendix C):
     `CdAttackTree.totalCombCount_add_four_le`,
     `CdAttackTree.totalCombCount_le_two_pow_sub_four`,
     `CdAttackTree.totalCombCount_le_two_pow_sub_two`
-  - `\label{ex:complexity}` (L637–643): `expStarCD`, `expStarCD_evalAttr`,
+  - Example 6 (L637–643): `expStarCD`, `expStarCD_evalAttr`,
     `range_expStarCD_evalAttr`, `expStarCD_cdpf`, `ncard_expStarCD_cdpf`, `expBinaryCD`,
     `expBinaryAT_isTreelike`, `expBinaryAT_isBinary`, `ncard_expBinaryCD_cdpf`
 
@@ -518,7 +518,7 @@ lemma nodeCombCount_def {V : Type*} [Fintype V] (C : CdAttackTree V) (U : WithTo
 theorem nodeCombCount_bas {V : Type*} [Fintype V] (C : CdAttackTree V) (U : WithTop NNReal)
     {v : V} (hv : C.tree.nodeType v = .bas) :
     C.nodeCombCount U v = 0 := by
-  rw [nodeCombCount_def, ite_eq_left hv]
+  rw [C.nodeCombCount_def, ite_eq_left hv]
 
 /-- Total number of child-triple pair combinations across all nodes of `C` under budget `U`. -/
 noncomputable def totalCombCount {V : Type*} [Fintype V] (C : CdAttackTree V)

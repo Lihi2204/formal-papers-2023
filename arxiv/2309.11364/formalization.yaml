@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2309.11364"
     source_category: "arxiv"
     arxiv: "2309.11364"
+    arxiv_version: "v2"
     submitted_date: "2023-09-20"
     updated_date: "2023-12-05"
     venue: "Phys. Scr. 98 (2023) 125264"

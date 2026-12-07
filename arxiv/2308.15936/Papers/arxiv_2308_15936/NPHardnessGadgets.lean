@@ -874,7 +874,7 @@ theorem jwdsReductionSnapshots_length (inst : ThreeDM2Instance) :
     (jwdsReductionSnapshots inst).length = 2 * inst.numItems + jwdsReductionNumF inst := by
   unfold jwdsReductionSnapshots
   simp only [List.length_append, List.length_map, List.length_range, List.length_replicate]
-  omega
+  rw [← two_mul inst.numItems]
 
 /-- Additive formula for `jwdsReductionNumVerts`. -/
 theorem jwdsReductionNumVerts_eq_add (inst : ThreeDM2Instance) :
@@ -935,7 +935,7 @@ theorem jwdsReductionT1_eq_choose (inst : ThreeDM2Instance) :
       (jwdsReductionNumF inst : ℚ) * (3 / 4) +
         jwdsReductionLam inst * ((jwdsReductionNumF inst).choose 2 : ℚ) := by
   unfold jwdsReductionT1
-  rw [choose_two_cast_rat]
+  rw [choose_two_cast_rat (jwdsReductionNumF inst)]
 
 /-- Binomial form of `jwdsReductionT3`. -/
 theorem jwdsReductionT3_eq_choose (inst : ThreeDM2Instance) :

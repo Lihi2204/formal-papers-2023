@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aniruddha Biswas, Palash Sarkar, "Counting
-   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v1),
+   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v3),
    https://arxiv.org/abs/2304.14069. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Unate Signatures, Equation (16) Incompleteness, and Polarity-Vector Generation
 
-Formalizes Subsection 4.3 of Biswas and Sarkar (`arXiv:2304.14069v1`):
+Formalizes Subsection 4.3 of Biswas and Sarkar (`arXiv:2304.14069v3`):
 soundness and $n = 3$ incompleteness of Eq. (16), plus the complete
 polarity-vector generator recovering `[U]_n`, `[BU]_n`, $\mathsf{nd}\text{-}[U]_n$, and
 $\mathsf{nd}\text{-}[BU]_n$ via Subsection 4.1 filtering.
@@ -57,7 +57,7 @@ $\mathsf{nd}\text{-}[BU]_n$ via Subsection 4.1 filtering.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2304.14069v1`):
+`main.tex` (`arXiv:2304.14069v3`):
 
 - Subsection 4.3 (`main.tex:705-744`):
   `PaperSig`, `PaperSig.Matches`, `exists_paperSig_matches_bits_ne`, `paperBaseUnateOne`,

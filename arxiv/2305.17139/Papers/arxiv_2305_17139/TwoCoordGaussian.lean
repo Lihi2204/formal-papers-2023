@@ -26,7 +26,7 @@ This module provides reusable two-coordinate causal space constructors and bivar
 pushforward helpers on top of `ProbabilityTheory.CausalSpace`
 (`PaperLib.Statistics.Causal.CausalSpace`) for the examples in Section 2, Section 4.1,
 Section 4.2, Remark 3.2(iii), and Appendix D of Park, Buchholz, Schölkopf, and Muandet,
-*A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v1`), under standard Lean
+*A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v3`), under standard Lean
 axioms:
 
 1. **Two-coordinate causal spaces (`twoCoordCausalSpace`)**: constructs a `CausalSpace` on

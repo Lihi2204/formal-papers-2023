@@ -41,7 +41,7 @@ than one of the power type* (`arXiv:2303.11627v1`), proved under standard Lean a
 `main.tex` (`arXiv:2303.11627v1`, compiled lines 1--1487):
 - Section 3.5 (lines 856--862): `countingFun_pow_le`,
   `countingFun_pow_div_rpow_tendsto_zero`.
-- Section 3.5 (lines 924--1030, 1061--1076; `\label{13a}`):
+- Section 3.5 (lines 924--1030, 1061--1076; Eq. (21)):
   `annularGamma`, `exists_annular_resolvent_bound`, `norm_hankelArcIntegral_le_of_resolvent_bound`,
   `log_mul_countingFun_pow_div_rpow_tendsto_zero`.
 
@@ -168,7 +168,7 @@ theorem betaIntegral_zero_mul_rpow_mono {n : ℝ → ℝ} {γ t₀ : ℝ}
   rw [hsplit_Ioc, hsplit_Ioi, mul_add]
   linarith
 
-/-- Counting-function power inequality (`\label{eq13a}`, Section 3.5 line 857):
+/-- Counting-function power inequality (Eq. (17), Section 3.5 line 857):
 $n_{B^{m+1}}(r^{m+1}) \le (m + 1) n_B(r)$ for every compact operator $B$ and $r > 0$. -/
 theorem countingFun_pow_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {B : H →L[ℂ] H} (hBc : IsCompactOperator B) (m : ℕ) {r : ℝ} (hr : 0 < r) :
@@ -185,7 +185,7 @@ theorem countingFun_pow_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace
     rw [ENat.toNat_mul, ENat.toNat_natCast]
   exact_mod_cast htoNat
 
-/-- Transfer of `\label{eq11}` to $A = B^{m+1}$ (`main.tex` line 861):
+/-- Transfer of Eq. (16) to $A = B^{m+1}$ (`main.tex` line 861):
 $n_{B^{m+1}}(u) / u^{\alpha/(m+1)} \to 0$ as $u \to \infty$. -/
 theorem countingFun_pow_div_rpow_tendsto_zero {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {B : H →L[ℂ] H} (hBc : IsCompactOperator B) {α : ℝ} (hα : 0 < α)
@@ -215,7 +215,7 @@ theorem countingFun_pow_div_rpow_tendsto_zero {H : Type*} [NormedAddCommGroup H]
           div_le_div_of_nonneg_right (countingFun_pow_le hBc m hr) (Real.rpow_nonneg hr.le _)
       _ = (m + 1 : ℝ) * (countingFun B r / r ^ α) := mul_div_assoc _ _ _
 
-/-- Transfer of `\label{eq11a}` to $A = B^{m+1}$ (`\label{13a}`, line 1062):
+/-- Transfer of Eq. (15) to $A = B^{m+1}$ (Eq. (21), line 1062):
 $\ln u \cdot n_{B^{m+1}}(u) / u^{\alpha/(m+1)} \to 0$ as $u \to \infty$. -/
 theorem log_mul_countingFun_pow_div_rpow_tendsto_zero {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {B : H →L[ℂ] H} (hBc : IsCompactOperator B) {α : ℝ} (hα : 0 < α)
@@ -494,7 +494,7 @@ theorem exists_annular_resolvent_bound {H : Type*} [NormedAddCommGroup H]
   exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
     (mul_le_mul hSm_le huA_inv_le (norm_nonneg _) (by positivity))
 
-/-- **Hankel arc norm bound (`\label{13b}`, Section 3.5 line 1028)**:
+/-- **Hankel arc norm bound (Eq. (19), Section 3.5 line 1028)**:
 from a circle resolvent bound on $|z| = r \ge \max(1, \|B\|^{-1})$, the Hankel arc integral
 along $|z| = r, |\arg z| \le \theta + \varepsilon$ satisfies $\|\text{arc}\| \le C r^{m+1}$ times
 $\exp(r^\alpha (\gamma_{\text{val}} - t \cos(\alpha (\theta + \varepsilon))))$. -/

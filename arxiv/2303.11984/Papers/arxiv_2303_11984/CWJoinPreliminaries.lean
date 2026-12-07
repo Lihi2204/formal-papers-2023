@@ -40,8 +40,8 @@ Forest* (`arXiv:2303.11984v1`).
   `Papers.arxiv_2303_11984.prop_2_1_union_right`,
   `Papers.arxiv_2303_11984.prop_2_1_inter`: subcomplex closure and distributivity of joins over
   unions and intersections of CW subcomplexes.
-- `Papers.arxiv_2303_11984.lemma_2_2_part1_at`, `Papers.arxiv_2303_11984.lemma_2_2_part1`,
-  `Papers.arxiv_2303_11984.lemma_2_2_part2_at`, `Papers.arxiv_2303_11984.lemma_2_2_part2`,
+- `Papers.arxiv_2303_11984.lemma22Part1At`, `Papers.arxiv_2303_11984.lemma_2_2_part1`,
+  `Papers.arxiv_2303_11984.lemma22Part2At`, `Papers.arxiv_2303_11984.lemma_2_2_part2`,
   `Papers.arxiv_2303_11984.lemma_2_2_part2_counterexample`: CW subcomplex gluing along a
   null-homotopic intersection, the repaired wedge decomposition requiring nonempty intersection,
   and a counterexample on `Circle ⊕ Circle` showing Part 2 fails when `X₁ ⊓ X₂ = ⊥`.
@@ -56,19 +56,19 @@ Forest* (`arXiv:2303.11984v1`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2303.11984v1`, Section 2, `L208-317`):
-  - `L213-230`: `TopWedge`, `nCopyWedge`, `nCopyWedge_zero`, `nCopyWedge_one`,
-    `nCopyWedge_sphereZero`, `topWedge_nCopyWedge_sphereZero`, `wedgeSum_basepoint_homotopyEquiv`.
-  - `\label{join property}` (`L235-246`): `prop_2_1_subcomplex`, `prop_2_1_union_left`,
+  - `L213-230`: `TopWedge`, `nCopyWedge`, `nCopyWedgeZero`, `nCopyWedgeOne`,
+    `nCopyWedgeSphereZero`, `topWedgeNCopyWedgeSphereZero`, `wedgeSum_basepoint_homotopyEquiv`.
+  - Proposition 2.1 (`L235-246`): `prop_2_1_subcomplex`, `prop_2_1_union_left`,
     `prop_2_1_union_right`, `prop_2_1_inter`.
-  - `\label{mapping cylinder}` (`L253-279`): `lemma_2_2_part1_at`, `lemma_2_2_part1`,
-    `lemma_2_2_part2_at`, `lemma_2_2_part2`, `lemma_2_2_part2_counterexample`.
-  - `\label{disjoint suspension}` (`L281-298`): `prop_2_3_disjoint_join`,
+  - Lemma 2.2 (`L253-279`): `lemma22Part1At`, `lemma_2_2_part1`,
+    `lemma22Part2At`, `lemma_2_2_part2`, `lemma_2_2_part2_counterexample`.
+  - Proposition 2.3 (`L281-298`): `prop_2_3_disjoint_join`,
     `prop_2_3_disjoint_suspension_ulift`, `prop_2_3_disjoint_suspension`.
-  - `\label{join wedge}` (`L300-317`): `prop_2_4_wedge_join`, `prop_2_4_wedge_suspension`.
+  - Proposition 2.4 (`L300-317`): `prop_2_4_wedge_join`, `prop_2_4_wedge_suspension`.
 
 ## Formalization notes
 
-- Lemma 2.2 (`\label{mapping cylinder}`, Part 2, `L259-262`) omits the nonemptiness hypothesis
+- Lemma 2.2 (Part 2, `L259-262`) omits the nonemptiness hypothesis
   `X₁ ∩ X₂ ≠ ∅`: when `X₁ ∩ X₂ = ⊥` (witnessed by `Circle ⊕ Circle` in
   `lemma_2_2_part2_counterexample`), `Σ(X₁ ∩ X₂) ≅ S⁰` is disconnected and the three-fold wedge
   sum acquires an isolated singleton component with trivial fundamental group, so it is not
@@ -132,12 +132,12 @@ def wedgeThreePt {X₀ X₁ X₂ : Type u} (x₀ : X₀) (x₁ : X₁) (x₂ : X
   | ⟨2, _⟩ => x₂
 
 /-- The `0`-fold wedge sum of `(X, x₀)` is homeomorphic to a one-point space. -/
-def nCopyWedge_zero {X : Type u} [TopologicalSpace X] (x₀ : X) :
+def nCopyWedgeZero {X : Type u} [TopologicalSpace X] (x₀ : X) :
     nCopyWedge 0 x₀ ≃ₜ PUnit.{u + 1} :=
   TauCeti.WedgeSum.isEmptyHomeomorphPUnit (fun _ : Fin 0 ↦ x₀)
 
 /-- The `1`-fold wedge sum of `(X, x₀)` is homeomorphic to `X`. -/
-def nCopyWedge_one {X : Type u} [TopologicalSpace X] (x₀ : X) :
+def nCopyWedgeOne {X : Type u} [TopologicalSpace X] (x₀ : X) :
     nCopyWedge 1 x₀ ≃ₜ X :=
   TauCeti.WedgeSum.uniqueHomeomorph (fun _ : Fin 1 ↦ x₀)
 
@@ -148,7 +148,7 @@ def sphereZeroBase : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1 :=
     TauCeti.spherePole_mem_sphere (ι := Fin 1) (n := 0) (by simp)⟩
 
 /-- The `n`-fold wedge sum of the `0`-sphere `S⁰` is homeomorphic to `Fin (n + 1)`. -/
-def nCopyWedge_sphereZero (n : ℕ) :
+def nCopyWedgeSphereZero (n : ℕ) :
     nCopyWedge n sphereZeroBase ≃ₜ Fin (n + 1) :=
   TauCeti.WedgeSum.constSphereZeroHomeomorphFin n
 
@@ -182,17 +182,17 @@ private def realSphereZeroHomeomorphBool : sphere (0 : ℝ) 1 ≃ₜ Bool := by
       continuous_invFun := continuous_of_discreteTopology }
 
 /-- The `n`-fold wedge sum of `sphere (0 : ℝ) 1` at `1` is homeomorphic to `Fin (n + 1)`. -/
-def nCopyWedge_realSphereZero (n : ℕ) :
+def nCopyWedgeRealSphereZero (n : ℕ) :
     nCopyWedge n realSphereZeroBase ≃ₜ Fin (n + 1) :=
   (TauCeti.WedgeSum.congrHomeomorph (fun _ : Fin n ↦ realSphereZeroHomeomorphBool)
     (fun _ ↦ by simp [realSphereZeroHomeomorphBool])).trans
     (TauCeti.WedgeSum.constBoolHomeomorphFin n)
 
 /-- Universe-lifted identification `X ∨ ⋁_n S⁰ ≃ₜ X ⊕ Fin n`. -/
-def topWedge_nCopyWedge_sphereZero {X : Type u} [TopologicalSpace X] (x₀ : X) (n : ℕ) :
+def topWedgeNCopyWedgeSphereZero {X : Type u} [TopologicalSpace X] (x₀ : X) (n : ℕ) :
     TopWedge x₀ (ULift.up.{u} (TauCeti.WedgeSum.base (fun _ : Fin n ↦ sphereZeroBase))) ≃ₜ
       X ⊕ Fin n :=
-  let eS := Homeomorph.ulift.trans ((nCopyWedge_sphereZero n).trans
+  let eS := Homeomorph.ulift.trans ((nCopyWedgeSphereZero n).trans
     (TauCeti.WedgeSum.constBoolHomeomorphFin n).symm)
   let eB : TauCeti.WedgeSum (fun _ : Fin n ↦ true) ≃ₜ
       TauCeti.WedgeSum (fun _ : Fin n ↦ ULift.up.{u} true) :=
@@ -247,7 +247,7 @@ private theorem pairFamilyFinite (X Y : Type u) [TopologicalSpace X] [Topologica
 
 /-- Finite CW complex structure on `TopWedge x₀ y₀` when `x₀` and `y₀` are `0`-cells. -/
 @[instance_reducible]
-def topWedge_cwComplexUniv {X Y : Type u} [TopologicalSpace X] [T2Space X]
+def topWedgeCWComplexUniv {X Y : Type u} [TopologicalSpace X] [T2Space X]
     [hX : CWComplex (univ : Set X)] [hFinX : RelCWComplex.Finite (univ : Set X)]
     [TopologicalSpace Y] [T2Space Y] [hY : CWComplex (univ : Set Y)]
     [hFinY : RelCWComplex.Finite (univ : Set Y)] {x₀ : X} {y₀ : Y}
@@ -258,14 +258,14 @@ def topWedge_cwComplexUniv {X Y : Type u} [TopologicalSpace X] [T2Space X]
   let _ := pairFamilyFinite X Y
   TauCeti.WedgeSum.cwComplexUniv (TauCeti.WedgeSum.pairPt x₀ y₀) (fun b ↦ Bool.rec hx₀ hy₀ b)
 
-/-- The CW structure `topWedge_cwComplexUniv` is finite whenever `X` and `Y` are finite CW
+/-- The CW structure `topWedgeCWComplexUniv` is finite whenever `X` and `Y` are finite CW
 complexes. -/
 theorem topWedge_finite_cwComplexUniv {X Y : Type u} [TopologicalSpace X] [T2Space X]
     [hX : CWComplex (univ : Set X)] [hFinX : RelCWComplex.Finite (univ : Set X)]
     [TopologicalSpace Y] [T2Space Y] [hY : CWComplex (univ : Set Y)]
     [hFinY : RelCWComplex.Finite (univ : Set Y)] {x₀ : X} {y₀ : Y}
     (hx₀ : x₀ ∈ skeletonLT (univ : Set X) 1) (hy₀ : y₀ ∈ skeletonLT (univ : Set Y) 1) :
-    let _ := topWedge_cwComplexUniv hx₀ hy₀
+    let _ := topWedgeCWComplexUniv hx₀ hy₀
     RelCWComplex.Finite (univ : Set (TopWedge x₀ y₀)) :=
   let _ := pairFamilyT2 X Y
   let _ := pairFamilyCW X Y
@@ -354,33 +354,59 @@ variable {X Y : Type u} [TopologicalSpace X] [T2Space X] [hX : CWComplex (univ :
 /-- Subcomplex closure of topological joins: `E₁ * F₁` is realized by the subcomplex
 `TopJoin.subjoinSubcomplex E₁ F₁` of `TopJoin X Y`, canonically homeomorphic to `TopJoin E₁ F₁`.
 -/
-def prop_2_1_subcomplex (E₁ : Subcomplex (univ : Set X)) (F₁ : Subcomplex (univ : Set Y)) :
+def prop21SubcomplexHomeomorph (E₁ : Subcomplex (univ : Set X)) (F₁ : Subcomplex (univ : Set Y)) :
     TopJoin E₁ F₁ ≃ₜ (TopJoin.subjoinSubcomplex E₁ F₁ : Set (TopJoin X Y)) :=
   TopJoin.subjoinSubcomplexHomeomorph E₁ F₁
 
+/-- Proposition 2.1 (subcomplex closure): `TopJoin E₁ F₁ ≃ₜ TopJoin.subjoinSubcomplex E₁ F₁`. -/
+theorem prop_2_1_subcomplex (E₁ : Subcomplex (univ : Set X)) (F₁ : Subcomplex (univ : Set Y)) :
+    Nonempty (TopJoin E₁ F₁ ≃ₜ (TopJoin.subjoinSubcomplex E₁ F₁ : Set (TopJoin X Y))) :=
+  ⟨prop21SubcomplexHomeomorph E₁ F₁⟩
+
 /-- Distributivity of topological joins over binary unions on the left:
 `(E₁ ∪ E₂) * F ≃ₜ (E₁ * F) ∪ (E₂ * F)` inside `TopJoin X Y`. -/
-def prop_2_1_union_left (E₁ E₂ : Subcomplex (univ : Set X)) (F : Subcomplex (univ : Set Y)) :
+def prop21UnionLeftHomeomorph (E₁ E₂ : Subcomplex (univ : Set X)) (F : Subcomplex (univ : Set Y)) :
     TopJoin ↥(E₁ ⊔ E₂) F ≃ₜ
       ↥(TopJoin.subjoinSubcomplex E₁ F ⊔ TopJoin.subjoinSubcomplex E₂ F) :=
   (TopJoin.subjoinSubcomplexHomeomorph (E₁ ⊔ E₂) F).trans
     (Homeomorph.setCongr (congrArg SetLike.coe (TopJoin.subjoinSubcomplex_sup_left E₁ E₂ F)))
 
+/-- Proposition 2.1 (left union distributivity):
+`(E₁ ∪ E₂) * F ≃ₜ (E₁ * F) ∪ (E₂ * F)` inside `TopJoin X Y`. -/
+theorem prop_2_1_union_left (E₁ E₂ : Subcomplex (univ : Set X)) (F : Subcomplex (univ : Set Y)) :
+    Nonempty (TopJoin ↥(E₁ ⊔ E₂) F ≃ₜ
+      ↥(TopJoin.subjoinSubcomplex E₁ F ⊔ TopJoin.subjoinSubcomplex E₂ F)) :=
+  ⟨prop21UnionLeftHomeomorph E₁ E₂ F⟩
+
 /-- Distributivity of topological joins over binary unions on the right:
 `E * (F₁ ∪ F₂) ≃ₜ (E * F₁) ∪ (E * F₂)` inside `TopJoin X Y`. -/
-def prop_2_1_union_right (E : Subcomplex (univ : Set X)) (F₁ F₂ : Subcomplex (univ : Set Y)) :
+def prop21UnionRightHomeomorph (E : Subcomplex (univ : Set X)) (F₁ F₂ : Subcomplex (univ : Set Y)) :
     TopJoin E ↥(F₁ ⊔ F₂) ≃ₜ
       ↥(TopJoin.subjoinSubcomplex E F₁ ⊔ TopJoin.subjoinSubcomplex E F₂) :=
   (TopJoin.subjoinSubcomplexHomeomorph E (F₁ ⊔ F₂)).trans
     (Homeomorph.setCongr (congrArg SetLike.coe (TopJoin.subjoinSubcomplex_sup_right E F₁ F₂)))
 
+/-- Proposition 2.1 (right union distributivity):
+`E * (F₁ ∪ F₂) ≃ₜ (E * F₁) ∪ (E * F₂)` inside `TopJoin X Y`. -/
+theorem prop_2_1_union_right (E : Subcomplex (univ : Set X)) (F₁ F₂ : Subcomplex (univ : Set Y)) :
+    Nonempty (TopJoin E ↥(F₁ ⊔ F₂) ≃ₜ
+      ↥(TopJoin.subjoinSubcomplex E F₁ ⊔ TopJoin.subjoinSubcomplex E F₂)) :=
+  ⟨prop21UnionRightHomeomorph E F₁ F₂⟩
+
 /-- Distributivity of topological joins over binary intersections:
 `(E₁ ∩ E₂) * (F₁ ∩ F₂) ≃ₜ (E₁ * F₁) ∩ (E₂ * F₂)` inside `TopJoin X Y`. -/
-def prop_2_1_inter (E₁ E₂ : Subcomplex (univ : Set X)) (F₁ F₂ : Subcomplex (univ : Set Y)) :
+def prop21InterHomeomorph (E₁ E₂ : Subcomplex (univ : Set X)) (F₁ F₂ : Subcomplex (univ : Set Y)) :
     TopJoin ↥(E₁ ⊓ E₂) ↥(F₁ ⊓ F₂) ≃ₜ
       ↥(TopJoin.subjoinSubcomplex E₁ F₁ ⊓ TopJoin.subjoinSubcomplex E₂ F₂) :=
   (TopJoin.subjoinSubcomplexHomeomorph (E₁ ⊓ E₂) (F₁ ⊓ F₂)).trans
     (Homeomorph.setCongr (congrArg SetLike.coe (TopJoin.subjoinSubcomplex_inf E₁ E₂ F₁ F₂)))
+
+/-- Proposition 2.1 (intersection distributivity):
+`(E₁ ∩ E₂) * (F₁ ∩ F₂) ≃ₜ (E₁ * F₁) ∩ (E₂ * F₂)` inside `TopJoin X Y`. -/
+theorem prop_2_1_inter (E₁ E₂ : Subcomplex (univ : Set X)) (F₁ F₂ : Subcomplex (univ : Set Y)) :
+    Nonempty (TopJoin ↥(E₁ ⊓ E₂) ↥(F₁ ⊓ F₂) ≃ₜ
+      ↥(TopJoin.subjoinSubcomplex E₁ F₁ ⊓ TopJoin.subjoinSubcomplex E₂ F₂)) :=
+  ⟨prop21InterHomeomorph E₁ E₂ F₁ F₂⟩
 
 end Proposition21
 
@@ -391,7 +417,7 @@ section Lemma22
 /-- Explicit-basepoint form of Lemma 2.2 Part 1 for a Hausdorff CW complex `C`: if `X₁ ⊔ X₂ = ⊤`
 and the inclusions `X₁ ⊓ X₂ → X₁` and `X₁ ⊓ X₂ → X₂` are homotopic to constant maps at `u₀` and
 `v₀`, then `C ≃ₕ TwoPointGluing u₀ v₀ ↥(X₁ ⊓ X₂)`. -/
-def lemma_2_2_part1_at {X : Type u} [TopologicalSpace X] [T2Space X] {C : Set X} [CWComplex C]
+def lemma22Part1At {X : Type u} [TopologicalSpace X] [T2Space X] {C : Set X} [CWComplex C]
     {X₁ X₂ : Subcomplex C} (hsup : X₁ ⊔ X₂ = ⊤) {u₀ : X₁} {v₀ : X₂}
     (hi₁ : (ContinuousMap.inclusion
       (SetLike.coe_subset_coe.2 (inf_le_left : X₁ ⊓ X₂ ≤ X₁))).Homotopic
@@ -415,13 +441,13 @@ theorem lemma_2_2_part1 {X : Type u} [TopologicalSpace X] [T2Space X] {C : Set X
     (hi₂ : (ContinuousMap.inclusion
       (SetLike.coe_subset_coe.2 (inf_le_right : X₁ ⊓ X₂ ≤ X₂))).Nullhomotopic) :
     ∃ (u₀ : X₁) (v₀ : X₂), Nonempty (C ≃ₕ Topology.Homotopy.TwoPointGluing u₀ v₀ ↥(X₁ ⊓ X₂)) :=
-  ⟨hi₁.choose, hi₂.choose, ⟨lemma_2_2_part1_at hsup hi₁.choose_spec hi₂.choose_spec⟩⟩
+  ⟨hi₁.choose, hi₂.choose, ⟨lemma22Part1At hsup hi₁.choose_spec hi₂.choose_spec⟩⟩
 
 /-- Explicit-`0`-cell form of Lemma 2.2 Part 2 (repaired with `[Nonempty ↥(X₁ ⊓ X₂)]`): when `X₁`
 and `X₂` are connected, `X₁ ⊓ X₂` is nonempty, and both inclusions from `X₁ ⊓ X₂` are
 null-homotopic, `C` is homotopy equivalent to `X₁ ∨ X₂ ∨ Σ(X₁ ⊓ X₂)` at any `0`-cells `u₀ ∈ X₁`
 and `v₀ ∈ X₂`. -/
-def lemma_2_2_part2_at {X : Type u} [TopologicalSpace X] [T2Space X] {C : Set X} [CWComplex C]
+def lemma22Part2At {X : Type u} [TopologicalSpace X] [T2Space X] {C : Set X} [CWComplex C]
     {X₁ X₂ : Subcomplex C} (hsup : X₁ ⊔ X₂ = ⊤) [ConnectedSpace X₁] [ConnectedSpace X₂]
     [Nonempty ↥(X₁ ⊓ X₂)]
     (hi₁ : (ContinuousMap.inclusion
@@ -1063,7 +1089,7 @@ theorem prop_2_3_disjoint_join_at {X Y Z : Type u} [TopologicalSpace X] [T2Space
   exact ⟨(eTop.toHomotopyEquiv.trans eGlue).trans
     (TauCeti.WedgeSum.congrHomeomorph f hf).toHomotopyEquiv⟩
 
-/-- Proposition 2.3 (`\label{disjoint suspension}`, join form): for nonempty finite Hausdorff CW
+/-- Proposition 2.3 (join form): for nonempty finite Hausdorff CW
 complexes `X, Y, Z`, there exist `0`-cells `x₀ ∈ X`, `y₀ ∈ Y` such that
 `(X ⊕ Y) * Z ≃ₕ (X * Z) ∨ (Y * Z) ∨ ΣZ`. -/
 theorem prop_2_3_disjoint_join {X Y Z : Type u} [TopologicalSpace X] [T2Space X]
@@ -1097,7 +1123,7 @@ private lemma discrete_finite_cw {A : Type u} [TopologicalSpace A] [DiscreteTopo
       | zero => exact inferInstanceAs (Finite ↥(univ : Set A))
       | succ _ => exact inferInstanceAs (Finite PEmpty) }
 
-/-- Proposition 2.3 (`\label{disjoint suspension}`, universe-polymorphic suspension form):
+/-- Proposition 2.3 (universe-polymorphic suspension form):
 `Σ(X ⊕ Y) ≃ₕ ΣX ∨ ΣY ∨ S¹` for nonempty finite Hausdorff CW complexes `X, Y : Type u`. -/
 theorem prop_2_3_disjoint_suspension_ulift {X Y : Type u} [TopologicalSpace X] [T2Space X]
     [hX : CWComplex (univ : Set X)] [hFinX : RelCWComplex.Finite (univ : Set X)] [Nonempty X]
@@ -1176,7 +1202,7 @@ theorem prop_2_3_disjoint_suspension_ulift {X Y : Type u} [TopologicalSpace X] [
   obtain ⟨ew⟩ := TauCeti.WedgeSum.homotopyEquivCongr_of_pathConnected hxcl hhep₁ hycl hhep₂ f
   exact ⟨(TopJoin.homeomorphUnreducedSuspension.symm.toHomotopyEquiv.trans e).trans ew⟩
 
-/-- Proposition 2.3 (`\label{disjoint suspension}`, `Type` suspension form):
+/-- Proposition 2.3 (`Type` suspension form):
 `Σ(X ⊕ Y) ≃ₕ ΣX ∨ ΣY ∨ S¹` for nonempty finite Hausdorff CW complexes `X, Y : Type`. -/
 theorem prop_2_3_disjoint_suspension {X Y : Type} [TopologicalSpace X] [T2Space X]
     [hX : CWComplex (univ : Set X)] [hFinX : RelCWComplex.Finite (univ : Set X)] [Nonempty X]
@@ -1216,7 +1242,7 @@ private lemma homotopic_const_of_contractible {A B : Type*} [TopologicalSpace A]
     map_zero_left := fun _ ↦ γ.source
     map_one_left := fun _ ↦ γ.target }⟩
 
-/-- Proposition 2.4 (`\label{join wedge}`, join form): for nonempty finite Hausdorff CW complexes
+/-- Proposition 2.4 (join form): for nonempty finite Hausdorff CW complexes
 `X, Y, Z` and `0`-cells `x₀ ∈ X`, `y₀ ∈ Y`, `(X ∨ Y) * Z ≃ₕ (X * Z) ∨ (Y * Z)`. -/
 theorem prop_2_4_wedge_join {X Y Z : Type u} [TopologicalSpace X] [T2Space X]
     [hX : CWComplex (univ : Set X)] [hFinX : RelCWComplex.Finite (univ : Set X)] [Nonempty X]
@@ -1342,7 +1368,7 @@ theorem prop_2_4_wedge_join {X Y Z : Type u} [TopologicalSpace X] [T2Space X]
   exact ⟨((eTop.toHomotopyEquiv.trans eGlue).trans eDrop).trans
     (eReidx.trans (TauCeti.WedgeSum.congrHomeomorph g hg)).toHomotopyEquiv⟩
 
-/-- Proposition 2.4 (`\label{join wedge}`, suspension form): for nonempty finite Hausdorff CW
+/-- Proposition 2.4 (suspension form): for nonempty finite Hausdorff CW
 complexes `X, Y` and `0`-cells `x₀ ∈ X`, `y₀ ∈ Y`, `Σ(X ∨ Y) ≃ₕ ΣX ∨ ΣY`. -/
 theorem prop_2_4_wedge_suspension {X Y : Type u} [TopologicalSpace X] [T2Space X]
     [hX : CWComplex (univ : Set X)] [hFinX : RelCWComplex.Finite (univ : Set X)] [Nonempty X]

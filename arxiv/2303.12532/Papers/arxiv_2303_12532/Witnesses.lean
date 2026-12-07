@@ -31,7 +31,7 @@ Completes the formalization of Burgard, Pinheiro, and Schmidt (`arXiv:2303.12532
    instantiations with `w* = !₂[1, 0] ≠ 0`, `b* = -1 ≠ 0`, `C₁ = 1`, `C₂ = 1`, `τ = 1`, two
    labeled points, and two non-collinear unlabeled points verifying that the hypotheses of
    Lemma 1, Theorem 2, Proposition 1, `RCMTrace` (with a cluster cut and split), Theorems 3–4,
-   `IRCMTrace`, Theorems 5–7, Lemma 2, repaired `(P6)`, and `WIRCMTrace` (with a side-fixing step)
+   `IRCMTrace`, Theorems 5–7, Lemma 8, repaired `(P6)`, and `WIRCMTrace` (with a side-fixing step)
    are jointly inhabited.
 
 ## Main declarations
@@ -449,10 +449,10 @@ private lemma w2_p5_infeasible_le_half {M : ℝ} :
     have hw1 : 1 < w 1 := by linarith
     nlinarith [sq_nonneg (w 0 - 2 / 3), sq_nonneg (w 1 - 1)]
 
-/-- Joint non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` for Lemma 2,
+/-- Joint non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` for Lemma 8,
 repaired `(P6)` (`theorem_p6_repaired_equivalence`), and a non-trivial `T = 1` `WIRCMTrace`
 (`wircm_invariant_and_optimality`) that executes an actual negative-side variable fixing step
-`S_n 1 = {1}`. -/
+`tr.Sn 1 = {1}`. -/
 theorem witness2D_wircm_nonvacuous :
     let xL : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![!₂[2, 0], !₂[0, 0]]
     let yL : Fin 2 → ℝ := ![1, -1]
@@ -461,7 +461,7 @@ theorem witness2D_wircm_nonvacuous :
     let bStar : ℝ := -1
     let zStar : Fin 2 → ℝ := ![1, 0]
     ∃ tr : WIRCMTrace xL yL xU 1 1 1 2 1,
-      tr.S_p 1 = ∅ ∧ tr.S_n 1 = {1} ∧
+      tr.Sp 1 = ∅ ∧ tr.Sn 1 = {1} ∧
       IsCS3VMOptimal xL yL xU 1 1 1
         (bigMBound xL xU (cs3vmObj 1 1 (tr.w 0) (tr.ξ 0) (tr.η 0)))
         wStar bStar 0 (0, 0) zStar := by
@@ -477,8 +477,8 @@ theorem witness2D_wircm_nonvacuous :
       ξ := fun _ ↦ 0
       η := fun _ ↦ (0, 0)
       z := fun _ ↦ w2zStar
-      S_p := fun _ ↦ ∅
-      S_n := fun t ↦ if t = 0 then ∅ else {1}
+      Sp := fun _ ↦ ∅
+      Sn := fun t ↦ if t = 0 then ∅ else {1}
       s := fun _ ↦ 1
       init_feasible := (isCS3VMOptimal_iff.mp hopt).1
       init_Sp := rfl

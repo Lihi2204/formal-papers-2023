@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Vacek, Erin Carson, Kirk M.
    Soodhalter, "The Effect of Approximate Coarsest-Level Solves on the Convergence of Multigrid
-   V-Cycle Methods", arXiv:2306.06182 (v2, arXiv:2306.06182v2), https://arxiv.org/abs/2306.06182,
+   V-Cycle Methods", arXiv:2306.06182 (v2, arXiv:2306.06182v3), https://arxiv.org/abs/2306.06182,
    DOI: https://doi.org/10.1137/23m1578255, SIAM Journal on Scientific Computing (2024).
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ Formalization of Section 4 (effect of the tolerance in a coarsest-level relative
 criterion on the convergence of the inexact V-cycle method) and Appendix B (Euclidean residual vs.
 energy-norm error inequalities) of Petr Vacek, Erin Carson, and Kirk M. Soodhalter, *The Effect of
 Approximate Coarsest-Level Solves on the Convergence of Multigrid V-Cycle Methods*
-(`arXiv:2306.06182v2`, *SIAM Journal on Scientific Computing*, 2024, `doi:10.1137/23m1578255`),
+(`arXiv:2306.06182v3`, *SIAM Journal on Scientific Computing*, 2024, `doi:10.1137/23m1578255`),
 proved under standard Lean axioms on canonical `Mathlib` and `PaperLib` matrix carriers.
 
 This module establishes the coarsest- and finest-level residual-to-energy comparison bounds,
@@ -67,7 +67,7 @@ resulting single-step inexact V-cycle error estimates and a concrete two-level S
 
 ## Source correspondence
 
-- `ex_article_current.tex` (`arXiv:2306.06182v2`):
+- `ex_article_current.tex` (`arXiv:2306.06182v3`):
   - Appendix `\label{apendix:inequalities}`,
     `\label{eq:error_A_norm_by_residual_Eucl_norm_bound_upper}`, and
     `\label{eq:error_A_norm_by_residual_Eucl_norm_bound_lower}`:

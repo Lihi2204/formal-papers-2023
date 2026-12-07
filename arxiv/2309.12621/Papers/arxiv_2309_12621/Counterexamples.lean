@@ -22,7 +22,7 @@ import TauCeti.Algebra.Module.Injective.Basic
 /-!
 # Direct Sums of Rational Hulls: Internal Helpers and Counterexamples
 
-Auxiliary infrastructure for `Papers.arxiv-2309.12621.DirectSum`, providing the internal
+Auxiliary infrastructure for `Papers.arxiv_2309_12621.DirectSum`, providing the internal
 rational-hull density equivalence (`rationalHullEquivOfDense`), the right `ℤ`-module helpers, and
 the two infinite non-Noetherian sharpness examples from Section 3 (`Remark 3.3` and
 `Example 3.7(i)-(ii)`) of Gangyong Lee, *The rational hull of modules* (`arXiv:2309.12621`).
@@ -55,7 +55,7 @@ the two infinite non-Noetherian sharpness examples from Section 3 (`Remark 3.3` 
 ## Source correspondence
 
 - `main.tex`, Section 3, Remark 3.3 (lines 453–455) and
-  Example 3.7 (`\label{sumexam}`, lines 502–509).
+  Example 3.7 (lines 502–509).
 
 ## Formalization notes
 

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Kagey, William Keehn, "Counting
-   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v1),
-   https://arxiv.org/abs/2311.13072v1. Original paper copyright (c) 2023 the author(s), licensed
+   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v2),
+   https://arxiv.org/abs/2311.13072v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Semidirect-Product Symmetry Groups, Tiles, and Tiling Actions
 
 This module formalizes Sections 1.4 and 1.5 of Peter Kagey and William Keehn,
-*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v1`), under
+*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v2`), under
 standard Lean axioms:
 
 1. **Outer semidirect products** $\mathbb{Z}/n\mathbb{Z} \rtimes R$ (`CylGroup`) and
@@ -47,7 +47,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2311.13072v1`):
+- `main.tex` (`arXiv:2311.13072v2`):
   - Section 1.4 (`main.tex:365-447`): `cylAutHom`, `CylGroup`, `rectTorusAutHom`,
     `RectTorusGroup`, `sqTorusAutHom`, `SqTorusGroup`, `example_torus_cell_compatibility`,
     `literal_cylMul_not_one_mul`, `literal_torusMul_not_one_mul`.
@@ -56,7 +56,7 @@ standard Lean axioms:
 
 ## Formalization Notes
 
-In Section 1.4 (`arXiv:2311.13072v1`, `main.tex:374-377` and `main.tex:396-399`), the displayed
+In Section 1.4 (`arXiv:2311.13072v2`, `main.tex:374-377` and `main.tex:396-399`), the displayed
 semidirect-product formulas contain subscript typos `(a₁ + ψ_{g₁}(a₁), g₁g₂)` (instead of
 `(a₁ + ψ_{g₁}(a₂), g₁g₂)`) and `((a₁, a₂) + φ_{g₁}(a₁, a₂), g₁g₂)` (instead of
 `((a₁, b₁) + φ_{g₁}(a₂, b₂), g₁g₂)`), whereas the worked calculation in `main.tex:439` and

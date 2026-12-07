@@ -1,14 +1,16 @@
 # Ultra hypercyclicity and its connections to mixing properties
 
-Lean 4 (`v4.36.0`) formalization of Martin Liu, David Walmsley, and James Xue, *Ultra hypercyclicity and its connections to mixing properties* (`arXiv:2312.02899v2`, 2023, revised `2025-11-19`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Martin Liu, David Walmsley, and James Xue, *Ultra hypercyclicity and its connections to mixing properties* (`arXiv:2312.02899v4`, 2023, revised `2025-11-19`).
 
 ## Formalization Notes
 
-The notes below record three compiled-source discrepancies identified while formalizing Martin Liu, David Walmsley, and James Xue, *Ultra hypercyclicity and its connections to mixing properties* (`arXiv:2312.02899v2`, revised `2025-11-19`, `main.tex`), together with compiling Lean counterexamples and repairs. Uncompiled draft blocks (`comment` environments, `%`-comments, and draft text after `\end{document}`) are out of scope and are neither formalized nor listed here.
+The notes below record three compiled-source discrepancies identified while formalizing Martin Liu, David Walmsley, and James Xue, *Ultra hypercyclicity and its connections to mixing properties* (`arXiv:2312.02899v4`, revised `2025-11-19`, `main.tex`), together with compiling Lean counterexamples and repairs. Uncompiled draft blocks (`comment` environments, `%`-comments, and draft text after `\end{document}`) are out of scope and are neither formalized nor listed here.
 
 ### 1. Contradictory Modifier in the Statement of Theorem 2.12
 
-- **Source location**: `main.tex`, lines 461–463 (`arXiv:2312.02899v2`, `2025-11-19`).
+- **Source location**: `main.tex`, lines 461–463 (`arXiv:2312.02899v4`, `2025-11-19`).
 - **Note**: The compiled theorem statement literally reads:
   > *"There exists an **ultra hypercyclic** weighted backward shift on $c_0$ and $\ell^p$, $1\leq p<\infty$, which is strongly hypercyclic but **neither ultra hypercyclic nor mixing**."*
   The initial qualifier *"ultra hypercyclic"* directly contradicts the concluding condition *"neither ultra hypercyclic nor mixing"*. (As confirmed by Section 1 item (ix) at `main.tex:163` and the proof at `main.tex:464–525`, the intended wording omits the leading *"ultra hypercyclic"*.)
@@ -17,7 +19,7 @@ The notes below record three compiled-source discrepancies identified while form
 
 ### 2. Strict Lower-Bound Inequality in the Proof of Theorem 2.7
 
-- **Source location**: `main.tex`, line 334 (`arXiv:2312.02899v2`, `2025-11-19`).
+- **Source location**: `main.tex`, line 334 (`arXiv:2312.02899v4`, `2025-11-19`).
 - **Note**: For the block-constructed weight sequence $w$ (`Papers.arxiv_2312_02899.blockWeight`) and $n_k = s_{2k+1}$ (`blockCumLen (2 * k + 1)`), the proof claims the strict inequality
   $$\inf_{i, k \in \mathbb{N}_{\ge 1}} M_i^{n_k} > \frac{1}{2}.$$
   In fact, the infimum equals $1/2$: immediately after block $b_{2k+1}$ ends at $s_{2k+1}$, block $b_{2k+2}$ begins with $s_{2k+1}$ ones followed by a single $1/2$ at index $2 s_{2k+1} + 1$. Taking $i = s_{2k+1} + 2$ yields $M_{s_{2k+1}+2}^{s_{2k+1}} = 1 \cdots 1 \cdot \frac{1}{2} = \frac{1}{2}$ for every $k$.
@@ -28,7 +30,7 @@ The notes below record three compiled-source discrepancies identified while form
 
 ### 3. Dyadic Index Choice Inequality in the Proof of Theorem 2.12
 
-- **Source location**: `main.tex`, line 514 (`arXiv:2312.02899v2`, `2025-11-19`).
+- **Source location**: `main.tex`, line 514 (`arXiv:2312.02899v4`, `2025-11-19`).
 - **Note**: With $a = 1/4$ and arbitrary $\varepsilon \in (0, 1/4)$, the proof instructs choosing a positive integer $k \ge 1$ such that
   $$2^{k-1} \le (4\sqrt{\varepsilon})^{-1} < 2^k.$$
   Whenever $\varepsilon \in (1/16, 1/4)$ (for instance, $\varepsilon = 1/8$), one has $(4\sqrt{\varepsilon})^{-1} < 1 \le 2^{k-1}$ for every integer $k \ge 1$, so no such $k \ge 1$ exists (while at the endpoint $\varepsilon = 1/16$, $k = 1$ satisfies $2^0 \le 1 < 2^1$).
@@ -46,7 +48,7 @@ For completeness, the following routine mathematical conventions are made explic
 
 - **Title**: *Ultra hypercyclicity and its connections to mixing properties*
 - **Authors**: Martin Liu, David Walmsley, James Xue
-- **Source**: [https://arxiv.org/abs/2312.02899](https://arxiv.org/abs/2312.02899) (`arXiv:2312.02899v2`, 2023, revised `2025-11-19`)
+- **Source**: [https://arxiv.org/abs/2312.02899](https://arxiv.org/abs/2312.02899) (`arXiv:2312.02899v4`, 2023, revised `2025-11-19`)
 - **Copyright**: Copyright © 2025 Martin Liu, David Walmsley, James Xue (retained by the original authors under CC BY 4.0)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of warranties**: Adapted materials are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,21 +22,22 @@ import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 # Channel Splitting Operators, Interaction Picture, and First-Born Dyson Evolution
 
 Formalization of Section 4 of S. V. Talalov, *"The turbulence development at its initial stage: a
-scenario based on the idea of vortices decay"*, `arXiv:2303.05908v1`
+scenario based on the idea of vortices decay"*, `arXiv:2303.05908v3`
 (`https://arxiv.org/abs/2303.05908`), verified under standard Lean axioms.
 
 ## Main declarations
 
 * `channelSplitSector`, `channelSplitOp`, `channelOpPairing`, `interactionSumPairing`,
-  `channelOnIntervalSector`, `channelOnIntervalOp`, `channelOnInterval_comp_eq_zero`: channel
+  `channelOnIntervalSector`, `channelOnIntervalSector_comp_eq_zero`: channel
   splitting operators $U_{n \to n+1}$, distributional
   time-localized pairing, and temporal-support orthogonality.
 * `interactionStepSector`, `interactionStepOp`, `interactionStepOp_sectorIncl`,
   `interactionStepOp_sectorIncl_of_lt`, `continuous_interactionStepSector`: interaction-picture
   operators $V_n = e^{i H_0 t_n / \hbar} :\Omega_1 \Omega_0^{n-1}: e^{-i H_0 t_n / \hbar}$.
-* `IsInterleavedPartition`, `exists_isInterleavedPartition`, `firstBornStepSector`,
-  `firstBornIntervalSector`, `firstBornIntervalOp`, `firstBornDysonProduct_eq_steps`:
-  interleaved partition, first-Born subinterval Dyson factors, and independence of $\xi$.
+* `IsInterleavedPartition`, `exists_isInterleavedPartition`, `firstBornStepFock`,
+  `firstBornStepLM`, `firstBornIntervalLM`, `firstBornDysonProduct`, `firstBornStepProduct`,
+  `firstBornDysonProduct_eq_firstBornStepProduct`: interleaved partition, first-Born subinterval
+  Dyson factors, and independence of $\xi$.
 * `evolvedState`, `evolvedState_one`, `evolvedState_support`, `continuous_evolvedState`,
   `evolvedState_erratum_counterexample_one`, `evolvedState_erratum_counterexample_two`: evolved
   state $|\Psi(t)\rangle$, sector support in
@@ -45,15 +46,14 @@ scenario based on the idea of vortices decay"*, `arXiv:2303.05908v1`
 
 ## Source correspondence
 
-Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v1`),
-Section 4 and Figure `\label{Vort_1}`
-(`vortices.eps`).
+Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v3`),
+Section 4 and Fig. 1 (`vortices.eps`, line 482).
 
 ## Formalization Notes
 
-- **Upper sector index in Section 4 (`arXiv:2303.05908v1`, `Talalov_2023_revised2.tex`,
+- **Upper sector index in Section 4 (`arXiv:2303.05908v3`, `Talalov_2023_revised2.tex`,
   line 473)**: Line 471 proves $|\Psi(t)\rangle \in \boldsymbol{H}_1 \oplus \boldsymbol{H}_2$
-  for $N = 1$, and Figure `\ref{Vort_1}` (`vortices.eps`) shows $N$ sequential binary decays
+  for $N = 1$, and Fig. 1 (`vortices.eps`, line 482) shows $N$ sequential binary decays
   producing $N + 1$ vortices at time $t$; however, line 473 writes
   $|\Psi(t)\rangle \in \boldsymbol{H}_1 \oplus \dots \oplus \boldsymbol{H}_N$ for general $N$.
   Because the product $\prod_{n=N}^1 (1 - i \varepsilon V_n) |\boldsymbol{1}_f\rangle$ carries
@@ -229,7 +229,7 @@ theorem interactionSumPairing_def (ℏ : ℝ) (S : SingleVortexHilbert →L[ℂ]
       ∑ n : Fin N, channelOpPairing ℏ S N ts (n.1 + 1) m φ := by rfl
 
 /-- Reduction of the formal infinite channel sum $\sum_{n=1}^M \langle U_{n\to n+1}, \varphi\rangle$
-to `interactionSumPairing` for every truncation $M \ge N$ (Eq. `\label{U_gen}`). -/
+to `interactionSumPairing` for every truncation $M \ge N$ (Eq. (17)). -/
 theorem sum_channelOpPairing_eq_interactionSumPairing (ℏ : ℝ)
     (S : SingleVortexHilbert →L[ℂ] VortexSector 2) (N : ℕ) (ts : Fin N → ℝ) (m : ℕ) (φ : ℝ → ℂ)
     {M : ℕ} (hNM : N ≤ M) :
@@ -406,7 +406,7 @@ theorem interactionStepSector_one_symPow (μ₀ β₂ t₀ ℏ : ℝ)
 
 /-- Unbounded interaction-picture operator
 $V_n = e^{i \hat{H}_0 t_n / \hbar} :\Omega_1 \Omega_0^{n-1}: e^{-i \hat{H}_0 t_n / \hbar}$
-on `VortexFockSpace` (Eq. `\label{V_n}`). -/
+on `VortexFockSpace` (Eq. (21)). -/
 def interactionStepOp (μ₀ β₂ t₀ ℏ : ℝ) (S : SingleVortexHilbert →L[ℂ] VortexSector 2)
     (t_n : ℝ) (n : ℕ) : VortexFockSpace →ₗ.[ℂ] VortexFockSpace :=
   let U := (freePropagator μ₀ β₂ t₀ ℏ t_n).toLinearMap
@@ -523,7 +523,7 @@ end InteractionOperators
 
 section DysonFactorization
 
-/-- Interleaved partition predicate (Eq. `\label{xi_random}`): `ξ : Fin (N - 1) → ℝ` satisfies
+/-- Interleaved partition predicate (Eq. (23)): `ξ : Fin (N - 1) → ℝ` satisfies
 $0 < t_1 < \xi_1 < t_2 < \dots < \xi_{N-1} < t_N < t$, where `ts k` corresponds to $t_{k+1}$. -/
 def IsInterleavedPartition (_t : ℝ) (N : ℕ) (ts : Fin N → ℝ) (ξ : Fin (N - 1) → ℝ) : Prop :=
   (∀ i : Fin (N - 1), ts ⟨i.1, by omega⟩ < ξ i ∧ ξ i < ts ⟨i.1 + 1, by omega⟩)
@@ -683,7 +683,7 @@ def firstBornStepLM (μ₀ β₂ t₀ ℏ ε : ℝ) (S : SingleVortexHilbert →
 `FiniteParticleSubmodule`, obtained by integrating
 $I - \frac{i}{\hbar} \int_a^b \varepsilon \, V(\tau) \, d\tau$ with
 $V(\tau) = \hbar \sum_{n=1}^N \delta(\tau - t_n) V_n$ over the open subinterval $(a, b)$:
-equals $I - i\varepsilon \sum_{n : t_n \in (a, b)} V_n$ (Eqs. `\label{evol_gen}`). -/
+equals $I - i\varepsilon \sum_{n : t_n \in (a, b)} V_n$ (Eq. (22)). -/
 def firstBornIntervalLM (μ₀ β₂ t₀ ℏ ε : ℝ) (S : SingleVortexHilbert →L[ℂ] VortexSector 2)
     (N : ℕ) (ts : Fin N → ℝ) (a b : ℝ) :
     FiniteParticleSubmodule SingleVortexHilbert →ₗ[ℂ]
@@ -816,7 +816,7 @@ theorem firstBornIntervalLM_eq_firstBornStepLM (μ₀ β₂ t₀ ℏ ε : ℝ)
 /-- Ordered composition of the first-Born subinterval Dyson operators over an interleaved
 partition `ξ`:
 $\mathcal{U}_{\mathrm{Born}}(t, \xi_{N-1}) \cdots \mathcal{U}_{\mathrm{Born}}(\xi_1, 0)$
-(Eq. `\label{evol_factor}`). -/
+(Eq. (24)). -/
 def firstBornDysonProduct (μ₀ β₂ t₀ ℏ ε t : ℝ) (S : SingleVortexHilbert →L[ℂ] VortexSector 2)
     (N : ℕ) (ts : Fin N → ℝ) (ξ : Fin (N - 1) → ℝ) :
     FiniteParticleSubmodule SingleVortexHilbert →ₗ[ℂ]
@@ -826,7 +826,7 @@ def firstBornDysonProduct (μ₀ β₂ t₀ ℏ ε t : ℝ) (S : SingleVortexHil
     LinearMap.comp LinearMap.id
 
 /-- Ordered composition of the elementary first-Born step operators
-$(1 - i \varepsilon V_N) \cdots (1 - i \varepsilon V_1)$ (Eq. `\label{Psi_evol}`). -/
+$(1 - i \varepsilon V_N) \cdots (1 - i \varepsilon V_1)$ (Eq. (25)). -/
 def firstBornStepProduct (μ₀ β₂ t₀ ℏ ε : ℝ) (S : SingleVortexHilbert →L[ℂ] VortexSector 2)
     (N : ℕ) (ts : Fin N → ℝ) :
     FiniteParticleSubmodule SingleVortexHilbert →ₗ[ℂ]
@@ -854,7 +854,7 @@ theorem firstBornStepProduct_succ (μ₀ β₂ t₀ ℏ ε : ℝ)
         (firstBornStepProduct μ₀ β₂ t₀ ℏ ε S N (fun k ↦ ts ⟨k.1, Nat.lt_succ_of_lt k.isLt⟩)) :=
   foldr_reverse_ofFn_succ LinearMap.comp LinearMap.id _
 
-/-- Partition independence of the Dyson first-Born factorization (Eqs. `\label{evol_factor}`):
+/-- Partition independence of the Dyson first-Born factorization (Eq. (24)):
 for every ordered decay schedule `ts` and every interleaved partition `ξ`,
 $\prod_{n=N}^1 \mathcal{U}_{\mathrm{Born}}(a_n, a_{n-1}) = \prod_{n=N}^1 (1 - i \varepsilon V_n)$,
 independent of `ξ`. -/
@@ -871,13 +871,13 @@ theorem firstBornDysonProduct_eq_firstBornStepProduct (μ₀ β₂ t₀ ℏ ε :
 
 end DysonFactorization
 
-/-! ### 4. Evolved State $|\Psi(t)\rangle$, Sector Support, Continuity, and Erratum Witness -/
+/-! ### 4. Evolved State $|\Psi(t)\rangle$, Sector Support, Continuity, and Counterexamples -/
 
 section EvolvedState
 
 /-- Evolved pure state
 $|\Psi(t)\rangle = \prod_{n=N}^1 (1 - i \varepsilon V_n) |\boldsymbol{1}_f\rangle$
-in `VortexFockSpace` (Eq. `\label{Psi_evol}`). -/
+in `VortexFockSpace` (Eq. (25)). -/
 def evolvedState (μ₀ β₂ t₀ ℏ ε : ℝ) (S : SingleVortexHilbert →L[ℂ] VortexSector 2)
     (N : ℕ) (ts : Fin N → ℝ) (f : SingleVortexHilbert) : VortexFockSpace :=
   (firstBornStepProduct μ₀ β₂ t₀ ℏ ε S N ts
@@ -1288,11 +1288,10 @@ private lemma cascadeSplitting_evolvedState_zero (u : SingleVortexHilbert)
 
 private lemma exists_cascade_topSector_ne_zero (N : ℕ) :
     ∃ (δ : ℝ) (S : SingleVortexHilbert →L[ℂ] VortexSector 2) (u : SingleVortexHilbert),
-      0 < δ ∧ u ≠ 0 ∧
+      0 < δ ∧ ‖u‖ = 1 ∧
       ∀ ts : Fin N → ℝ, (∀ i, |ts i| < δ) → evolvedState 1 1 1 1 1 S N ts u (N + 1) ≠ 0 := by
-  let u := singleVortexKet (momentumBallWavepacket 0 1) (oscKet 0)
-  let S := InnerProductSpace.rankOne ℂ (createSector 1 u (createSector 0 u (symPow 0 0))) u
-  have hu_ne : u ≠ 0 := by
+  let u₀ := singleVortexKet (momentumBallWavepacket 0 1) (oscKet 0)
+  have hu₀_ne : u₀ ≠ 0 := by
     intro h0
     have h1 := congrArg (fun x : SingleVortexHilbert ↦ ‖x‖) h0
     rw [norm_zero, norm_singleVortexKet, norm_oscKet, mul_one, momentumBallWavepacket_def,
@@ -1303,6 +1302,14 @@ private lemma exists_cascade_topSector_ne_zero (N : ℕ) :
         measure_ball_lt_top.ne
     have hsq := Real.rpow_pos_of_pos hpos (1 / (2 : ℝ≥0∞).toReal)
     linarith
+  have hu₀_norm_pos : 0 < ‖u₀‖ := norm_pos_iff.mpr hu₀_ne
+  let u : SingleVortexHilbert := ((‖u₀‖⁻¹ : ℝ) : ℂ) • u₀
+  have hu_norm : ‖u‖ = 1 := by
+    change ‖((‖u₀‖⁻¹ : ℝ) : ℂ) • u₀‖ = 1
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hu₀_norm_pos.le)]
+    exact inv_mul_cancel₀ hu₀_norm_pos.ne'
+  have hu_ne : u ≠ 0 := fun h0 ↦ by rw [h0, norm_zero] at hu_norm; norm_num at hu_norm
+  let S := InnerProductSpace.rankOne ℂ (createSector 1 u (createSector 0 u (symPow 0 0))) u
   have hu_inner : ⟪u, u⟫_ℂ ≠ 0 := inner_self_ne_zero.mpr hu_ne
   obtain ⟨c, hc, htop_eq⟩ := cascadeSplitting_evolvedState_zero u S rfl hu_inner N
   have htop_ne : evolvedState 1 1 1 1 1 S N 0 u (N + 1) ≠ 0 := by
@@ -1314,7 +1321,7 @@ private lemma exists_cascade_topSector_ne_zero (N : ℕ) :
   have hcont := (continuous_evolvedState_sector 1 1 1 1 1 S N u (N + 1)).continuousAt (x := 0)
   obtain ⟨δ, hδ, hball⟩ := Metric.continuousAt_iff.mp hcont
     ‖evolvedState 1 1 1 1 1 S N 0 u (N + 1)‖ (norm_pos_iff.mpr htop_ne)
-  refine ⟨δ, S, u, hδ, hu_ne, fun ts hts hzero ↦ ?_⟩
+  refine ⟨δ, S, u, hδ, hu_norm, fun ts hts hzero ↦ ?_⟩
   have hdist : dist ts 0 < δ := by
     rw [dist_pi_lt_iff hδ]
     intro i
@@ -1325,20 +1332,21 @@ private lemma exists_cascade_topSector_ne_zero (N : ℕ) :
 
 /-- Non-vacuous $N = 1$ counterexample to the Section 4 upper-sector bound
 $|\Psi(t)\rangle \in \boldsymbol{H}_1 \oplus \dots \oplus \boldsymbol{H}_N$:
-with $N = [t/\mathsf{t^v}] - 1 = 1$, an ordered decay schedule $0 < t_1 < t$, and a nonzero
-binary splitting operator, the $\boldsymbol{H}_2$ sector component is nonzero. -/
+with $N = [t/\mathsf{t^v}] - 1 = 1$, an ordered decay schedule $0 < t_1 < t$, a normalized
+initial state $\|f\| = 1$, and a nonzero binary splitting operator, the $\boldsymbol{H}_2$ sector
+component is nonzero. -/
 theorem evolvedState_erratum_counterexample_one :
     ∃ (t tv : ℝ) (ts : Fin 1 → ℝ) (S : SingleVortexHilbert →L[ℂ] VortexSector 2)
       (f : SingleVortexHilbert),
       0 < t ∧ 0 < tv ∧ decayCountNat t tv = 1 ∧ IsOrderedDecaySchedule t 1 ts ∧
-      f ≠ 0 ∧ evolvedState 1 1 1 1 1 S 1 ts f 2 ≠ 0 := by
-  obtain ⟨δ, S, u, hδ, hu_ne, hne⟩ := exists_cascade_topSector_ne_zero 1
+      ‖f‖ = 1 ∧ evolvedState 1 1 1 1 1 S 1 ts f 2 ≠ 0 := by
+  obtain ⟨δ, S, u, hδ, hu_norm, hne⟩ := exists_cascade_topSector_ne_zero 1
   let t := min (1 / 2) (δ / 2)
   have ht : 0 < t := lt_min (by norm_num) (half_pos hδ)
   let tv := t / 2
   have htv : 0 < tv := half_pos ht
   let ts : Fin 1 → ℝ := fun _ ↦ t / 2
-  refine ⟨t, tv, ts, S, u, ht, htv, ?_, ?_, hu_ne, hne ts fun i ↦ ?_⟩
+  refine ⟨t, tv, ts, S, u, ht, htv, ?_, ?_, hu_norm, hne ts fun i ↦ ?_⟩
   · rw [decayCountNat_def]
     have hdiv : t / tv = 2 := by dsimp [tv]; field_simp [ht.ne']
     rw [hdiv]; norm_num
@@ -1351,20 +1359,21 @@ theorem evolvedState_erratum_counterexample_one :
 
 /-- Non-vacuous $N = 2$ counterexample to the Section 4 upper-sector bound
 $|\Psi(t)\rangle \in \boldsymbol{H}_1 \oplus \dots \oplus \boldsymbol{H}_N$:
-with $N = [t/\mathsf{t^v}] - 1 = 2$, an ordered decay schedule $0 < t_1 < t_2 < t$, and a nonzero
-binary splitting operator, the $\boldsymbol{H}_3$ sector component is nonzero. -/
+with $N = [t/\mathsf{t^v}] - 1 = 2$, an ordered decay schedule $0 < t_1 < t_2 < t$, a normalized
+initial state $\|f\| = 1$, and a nonzero binary splitting operator, the $\boldsymbol{H}_3$ sector
+component is nonzero. -/
 theorem evolvedState_erratum_counterexample_two :
     ∃ (t tv : ℝ) (ts : Fin 2 → ℝ) (S : SingleVortexHilbert →L[ℂ] VortexSector 2)
       (f : SingleVortexHilbert),
       0 < t ∧ 0 < tv ∧ decayCountNat t tv = 2 ∧ IsOrderedDecaySchedule t 2 ts ∧
-      f ≠ 0 ∧ evolvedState 1 1 1 1 1 S 2 ts f 3 ≠ 0 := by
-  obtain ⟨δ, S, u, hδ, hu_ne, hne⟩ := exists_cascade_topSector_ne_zero 2
+      ‖f‖ = 1 ∧ evolvedState 1 1 1 1 1 S 2 ts f 3 ≠ 0 := by
+  obtain ⟨δ, S, u, hδ, hu_norm, hne⟩ := exists_cascade_topSector_ne_zero 2
   let t := min (1 / 2) (δ / 2)
   have ht : 0 < t := lt_min (by norm_num) (half_pos hδ)
   let tv := t / 3
   have htv : 0 < tv := by positivity
   let ts : Fin 2 → ℝ := ![t / 4, t / 2]
-  refine ⟨t, tv, ts, S, u, ht, htv, ?_, ?_, hu_ne, hne ts fun i ↦ ?_⟩
+  refine ⟨t, tv, ts, S, u, ht, htv, ?_, ?_, hu_norm, hne ts fun i ↦ ?_⟩
   · rw [decayCountNat_def]
     have hdiv : t / tv = 3 := by dsimp [tv]; field_simp [ht.ne']
     rw [hdiv]; norm_num

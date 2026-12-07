@@ -11,24 +11,24 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_14748.Defs
 public import Papers.arxiv_2304_14748.TractabilityDefs
 public import Papers.arxiv_2304_14748.PeriodicApprox
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
+import Papers.arxiv_2304_14748.Defs
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Weighted Korobov Spaces $H(K_{d, \mathbf{r}, \mathbf{g}})$ and KWW Kernels
 
-Formalizes Subsection 5.1 (`\label{4.11}`–`\label{4.12}`) and Remark 5.4 (`main.tex:1354-1404`,
-`1503-1524`) of Geng and Wang (`arXiv:2304.14748`):
+Formalizes Subsection 5.1 (Eqs. (5.2)–(5.3)) and Remark 5.3 (`main.tex:1354-1404`,
+`1503-1524`) of Geng and Wang (`arXiv:2304.14748v1`):
 * Standing parameter predicate `IsKorobovParams` for product weights `g` and smoothness `r`.
 * Univariate and multivariate weighted Korobov spaces `KorobovUnivariateSpace`, `KorobovSpace`,
   trace identity $\prod_{j < d}(1 + 2 g_j \zeta(2 r_j))$, and product reproducing kernel
   $K_{d, \mathbf{r}, \mathbf{g}}(\mathbf{x}, \mathbf{y}) = \prod_{j < d} R_{r_j, g_j}(x_j, y_j)$.
-* Kuo–Wasilkowski–Woźniakowski (`[KWW, KWW1]`, Remark 5.4) weighted Korobov weight
+* Kuo–Wasilkowski–Woźniakowski (`[KWW, KWW1]`, Remark 5.3) weighted Korobov weight
   `kwwKorobovWeight`, space `KwwKorobovSpace`, and cosine series kernel `kwwKorobovKernel_eq`.
 
 ## Main declarations
@@ -40,12 +40,12 @@ Formalizes Subsection 5.1 (`\label{4.11}`–`\label{4.12}`) and Remark 5.4 (`mai
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Section 5, Subsection 5.1):
-* `\label{4.11}`–`\label{4.12}` (`main.tex:1354-1404`): `IsKorobovParams`,
+From `main.tex` (`arXiv:2304.14748v1`, Section 5, Subsection 5.1):
+* Eqs. (5.2)–(5.3) (`main.tex:1354-1404`): `IsKorobovParams`,
   `korobovUnivariateWeight`, `KorobovUnivariateSpace`, `korobovUnivariateKernel_eq`,
   `korobovWeight`, `KorobovSpace`, `summable_korobovWeight_inv_sq`, `tsum_korobovWeight_inv_sq`,
   `korobovKernel_eq_prod`.
-* Remark 5.4 (`main.tex:1503-1524`): `kwwKorobovWeight`, `KwwKorobovSpace`,
+* Remark 5.3 (`main.tex:1503-1524`): `kwwKorobovWeight`, `KwwKorobovSpace`,
   `kwwKorobovKernel_eq`.
 -/
 
@@ -56,7 +56,7 @@ open scoped ENNReal NNReal BigOperators
 
 namespace Papers.arxiv_2304_14748
 
-/-! ### 1. Standing Korobov Parameters and Univariate Space (`\label{4.11}`–`\label{4.12}`) -/
+/-! ### 1. Standing Korobov Parameters and Univariate Space (Eqs. (5.2)–(5.3)) -/
 
 section KorobovUnivariate
 
@@ -231,7 +231,7 @@ private lemma fourier_nat_add_neg_coe (j : ℕ) (t : ℝ) :
       ↑(2 * Real.pi * (j + 1 : ℝ) * t) * Complex.I := by
     push_cast; ring
   have hz2 : 2 * ↑Real.pi * Complex.I * ↑(-((j + 1 : ℕ) : ℤ)) * ↑t / ↑(1 : ℝ) =
-      -(↑(2 * Real.pi * (j + 1 : ℝ) * t) * Complex.I) := by
+      (-↑(2 * Real.pi * (j + 1 : ℝ) * t)) * Complex.I := by
     push_cast; ring
   rw [hz1, hz2]
   ring
@@ -518,9 +518,100 @@ theorem korobovKernel_eq_prod {r g : ℕ → ℝ} (hp : IsKorobovParams r g) (d 
   rw [← tsum_korobov_mFourier_eq_prod hp d x y]
   exact tsum_congr fun h ↦ by simp [Complex.ofReal_inv]
 
+/-- Symmetry of `korobovWeight`: `korobovWeight d r g (-h) = korobovWeight d r g h`. -/
+theorem korobovWeight_symm (d : ℕ) (r g : ℕ → ℝ) (h : Fin d → ℤ) :
+    korobovWeight d r g (-h) = korobovWeight d r g h := by
+  simp [korobovWeight_def, korobovUnivariateWeight_def]
+
+private lemma summable_prod_korobovUnivariate_of :
+    ∀ (d : ℕ) (r' g' : Fin d → ℝ),
+      (∀ k, 1 / 2 < r' k) → (∀ k, 0 < g' k) →
+      Summable fun h : Fin d → ℤ ↦
+        ∏ k : Fin d, (korobovUnivariateWeight (r' k) (g' k) (h k) ^ 2)⁻¹
+  | 0, _, _, _, _ => Summable.of_finite
+  | d + 1, r', g', hr', hg' => by
+    have h0 : Summable fun m : ℤ ↦ (korobovUnivariateWeight (r' 0) (g' 0) m ^ 2)⁻¹ :=
+      summable_korobovUnivariateWeight_inv_sq (hr' 0) (hg' 0)
+    have htail : Summable fun h' : Fin d → ℤ ↦
+        ∏ k : Fin d, (korobovUnivariateWeight (r' k.succ) (g' k.succ) (h' k) ^ 2)⁻¹ :=
+      summable_prod_korobovUnivariate_of d (fun k ↦ r' k.succ) (fun k ↦ g' k.succ)
+        (fun k ↦ hr' k.succ) (fun k ↦ hg' k.succ)
+    let e : (ℤ × (Fin d → ℤ)) ≃ (Fin (d + 1) → ℤ) :=
+      Fin.consEquiv fun _ : Fin (d + 1) ↦ ℤ
+    have hprod_sum : Summable fun p : ℤ × (Fin d → ℤ) ↦
+        (korobovUnivariateWeight (r' 0) (g' 0) p.1 ^ 2)⁻¹ *
+          ∏ k : Fin d, (korobovUnivariateWeight (r' k.succ) (g' k.succ) (p.2 k) ^ 2)⁻¹ :=
+      Summable.mul_of_nonneg h0 htail
+        (fun _ ↦ inv_nonneg.mpr (sq_nonneg _))
+        (fun _ ↦ Finset.prod_nonneg fun _ _ ↦ inv_nonneg.mpr (sq_nonneg _))
+    refine e.summable_iff.mp (hprod_sum.congr fun ⟨m, h'⟩ ↦ ?_)
+    dsimp only [Function.comp_def]
+    rw [Fin.prod_univ_succ]
+    simp [e]
+
+/-- Hölder increment summability for `korobovWeight` under `IsKorobovParams r g`, ensuring
+continuous sample paths for the centered periodic Gaussian process on $C([0,1]^d, \mathbb{R})$. -/
+theorem korobovWeight_holder_summable {r g : ℕ → ℝ} (hp : IsKorobovParams r g) (d : ℕ) :
+    ∃ γ : ℝ, 0 < γ ∧ γ ≤ 1 ∧
+      Summable fun h : Fin d → ℤ ↦
+        (korobovWeight d r g h ^ 2)⁻¹ * ∑ j : Fin d, |(h j : ℝ)| ^ (2 * γ) := by
+  let γ : ℝ := min (1 / 2) ((r 0 - 1 / 2) / 2)
+  have hr0 : 1 / 2 < r 0 := hp.r_zero_gt_half
+  have hγ_pos : 0 < γ := lt_min (by norm_num) (by linarith)
+  have hγ_le_half : γ ≤ 1 / 2 := min_le_left _ _
+  have hγ_le : γ ≤ 1 := hγ_le_half.trans (by norm_num)
+  refine ⟨γ, hγ_pos, hγ_le, ?_⟩
+  simp_rw [Finset.mul_sum]
+  refine summable_sum fun j _ ↦ ?_
+  let r' : Fin d → ℝ := fun k ↦ if k = j then r k.1 - γ else r k.1
+  have hr' : ∀ k : Fin d, 1 / 2 < r' k := fun k ↦ by
+    dsimp only [r']
+    split_ifs with hkj
+    · have h1 : γ ≤ (r 0 - 1 / 2) / 2 := min_le_right _ _
+      linarith [hp.r_mono (Nat.zero_le k.1)]
+    · exact hp.r_gt_half k.1
+  have hdom : Summable fun h : Fin d → ℤ ↦
+      ∏ k : Fin d, (korobovUnivariateWeight (r' k) (g k.1) (h k) ^ 2)⁻¹ :=
+    summable_prod_korobovUnivariate_of d r' (fun k ↦ g k.1) hr' (fun k ↦ hp.g_pos k.1)
+  refine hdom.of_nonneg_of_le
+    (fun h ↦ mul_nonneg (inv_nonneg.mpr (sq_nonneg _)) (Real.rpow_nonneg (abs_nonneg _) _))
+    fun h ↦ ?_
+  rw [korobovWeight_inv_sq_eq_prod]
+  have hsplit := (Finset.mul_prod_erase (Finset.univ : Finset (Fin d))
+    (fun k : Fin d ↦ (korobovUnivariateWeight (r k.1) (g k.1) (h k) ^ 2)⁻¹)
+    (Finset.mem_univ j)).symm
+  have hsplitR := (Finset.mul_prod_erase (Finset.univ : Finset (Fin d))
+    (fun k : Fin d ↦ (korobovUnivariateWeight (r' k) (g k.1) (h k) ^ 2)⁻¹)
+    (Finset.mem_univ j)).symm
+  rw [hsplit, hsplitR, mul_assoc, mul_comm _ (|(h j : ℝ)| ^ (2 * γ)), ← mul_assoc]
+  have hrest :
+      ∏ k ∈ Finset.univ.erase j, (korobovUnivariateWeight (r k.1) (g k.1) (h k) ^ 2)⁻¹ =
+      ∏ k ∈ Finset.univ.erase j, (korobovUnivariateWeight (r' k) (g k.1) (h k) ^ 2)⁻¹ := by
+    refine Finset.prod_congr rfl fun k hk ↦ ?_
+    have hne : k ≠ j := Finset.ne_of_mem_erase hk
+    simp [r', hne]
+  have hrest_nn :
+      0 ≤ ∏ k ∈ Finset.univ.erase j, (korobovUnivariateWeight (r' k) (g k.1) (h k) ^ 2)⁻¹ :=
+    Finset.prod_nonneg fun _ _ ↦ inv_nonneg.mpr (sq_nonneg _)
+  have hj_le :
+      (korobovUnivariateWeight (r j.1) (g j.1) (h j) ^ 2)⁻¹ * |(h j : ℝ)| ^ (2 * γ) ≤
+      (korobovUnivariateWeight (r' j) (g j.1) (h j) ^ 2)⁻¹ := by
+    dsimp only [r']; simp only [↓reduceIte]
+    by_cases hhj : h j = 0
+    · rw [hhj, Int.cast_zero, abs_zero, Real.zero_rpow (by linarith), mul_zero,
+        korobovUnivariateWeight_zero]
+      norm_num
+    · rw [korobovUnivariateWeight_inv_sq (hp.g_pos j.1),
+        korobovUnivariateWeight_inv_sq (hp.g_pos j.1), ite_eq_right hhj, ite_eq_right hhj]
+      have habs : 0 < |(h j : ℝ)| := abs_pos.mpr (Int.cast_ne_zero.mpr hhj)
+      rw [mul_assoc, ← Real.rpow_add habs]
+      refine le_of_eq (congrArg (g j.1 * ·) (congrArg (|(h j : ℝ)| ^ ·) (by ring)))
+  rw [hrest]
+  exact mul_le_mul_of_nonneg_right hj_le hrest_nn
+
 end KorobovMultivariate
 
-/-! ### 3. Kuo–Wasilkowski–Woźniakowski Korobov Kernel (Remark 5.4, `main.tex:1503-1524`) -/
+/-! ### 3. Kuo–Wasilkowski–Woźniakowski Korobov Kernel (Remark 5.3, `main.tex:1503-1524`) -/
 
 section KwwKorobov
 
@@ -615,12 +706,11 @@ theorem kwwKorobovKernel_eq {d : ℕ} {α : ℝ} {γ : Fin d → ℝ}
         ((2 * Real.cos (2 * Real.pi * ∑ j : Fin d, (h j : ℝ) * (x j - y j)) : ℝ) : ℂ) := fun h ↦ by
     rw [hmFourier_exp h, hmFourier_exp (-h)]
     have hneg : ↑(2 * Real.pi * ∑ j : Fin d, ((-h) j : ℝ) * (x j - y j)) * Complex.I =
-        -(↑(2 * Real.pi * ∑ j : Fin d, (h j : ℝ) * (x j - y j)) * Complex.I) := by
+        (-↑(2 * Real.pi * ∑ j : Fin d, (h j : ℝ) * (x j - y j))) * Complex.I := by
       simp only [Pi.neg_apply, Int.cast_neg, neg_mul, Finset.sum_neg_distrib, mul_neg,
         Complex.ofReal_neg]
     rw [hneg]
-    conv_rhs => rw [Complex.ofReal_mul, Complex.ofReal_cos, Complex.cos]
-    push_cast
+    conv_rhs => rw [Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_cos, Complex.cos]
     ring
   have hsum_c :
       Summable fun h : Fin d → ℤ ↦ ((w h : ℝ) : ℂ) * UnitAddTorus.mFourier h (x' - y') := by

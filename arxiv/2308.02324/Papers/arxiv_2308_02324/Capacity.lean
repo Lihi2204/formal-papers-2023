@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Ergodic and Outage Capacity of the Intermittent Block Fading Channel
 
-This module formalizes Section II.C of Miretti, Caire, and Stańczak (`arXiv:2308.02324v1`):
+This module formalizes Section II.C of Miretti, Caire, and Stańczak (`arXiv:2308.02324v3`):
 
 * `ergodicCapacity`: ergodic capacity `E[log (1 + α P)]` under partial or absent CSIT.
 * `IsAdmissibleCSITPolicyAE`: almost-surely admissible partial-CSIT transmit covariance policies.

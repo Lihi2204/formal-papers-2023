@@ -33,9 +33,9 @@ and `PaperLib` carriers.
 - `singularValue_realPart_two_mul_le`, `memSchattenStar_iff_realPart_of_isSectorialCLM`:
   unconditional equivalence $B \in \mathfrak{S}^\star_\rho \iff \mathfrak{Re}\,B \in
   \mathfrak{S}^\star_\rho$ for compact sectorial operators (Section 3.5 Remark, lines 1092--1108).
-- `theorem2_abelLidskii` (`\label{T2}`, lines 839--845): Abel–Lidskii series expansion `(S1)` under
+- `theorem2_abelLidskii` (Theorem 2, lines 839--845): Abel–Lidskii series expansion `(S1)` under
   $s_n(B) = o(n^{-1/\alpha})$.
-- `theorem3_abelLidskii_with_gaps` (`\label{T3}`, lines 865--879 and 1033): Abel–Lidskii series
+- `theorem3_abelLidskii_with_gaps` (Theorem 3, lines 865--879 and 1033): Abel–Lidskii series
   expansion `(S1)` with power-type gaps and intra-block clustering under
   $(\ln^{1+1/\alpha} x)'_{s_m(B)^{-1}} = o(m^{-1/\alpha})$.
 - `theorem3_abelLidskii_with_gaps_of_lt_one`: literal upper-index intra-block inequality (line 876)
@@ -52,7 +52,7 @@ and `PaperLib` carriers.
 
 ## Formalization Notes
 
-- At line 835 (`\label{eq11}` / Theorem 2), the displayed singular-value condition is printed as
+- At line 835 (Eq. (16) / Theorem 2), the displayed singular-value condition is printed as
   $s_m^{-1}(B) = o(m^{-1/\rho})$ in place of $s_m(B) = o(m^{-1/\rho})$ (as correctly stated in
   Theorem 2, lines 839--845); `theorem2_abelLidskii` uses the valid condition
   $s_n(B) = o((n+1)^{-1/\alpha})$.
@@ -296,9 +296,9 @@ private lemma summable_hankelArc_of_tendsto_annularGamma {H : Type*} [NormedAddC
   exact Summable.of_norm_bounded_eventually hgeom (Nat.cofinite_eq_atTop ▸
     hev.mono fun k hk ↦ by simpa [Real.norm_of_nonneg (norm_nonneg _)] using hk)
 
-/-! ### 3. Theorem 2 (`\label{T2}`, lines 839--845) -/
+/-! ### 3. Theorem 2 (lines 839--845) -/
 
-/-- **Theorem 2 (`\label{T2}`, `main.tex` lines 839--845)**:
+/-- **Theorem 2 (`main.tex` lines 839--845)**:
 if $B$ is a compact sectorial operator ($\Theta(B) \subseteq \mathfrak{L}_0(\theta)$) with
 $0 < \alpha$ non-integer, $\theta < \pi/(2\alpha)$, $B \in \mathfrak{S}^\star_\alpha$, and
 $s_n(B) = o((n + 1)^{-1/\alpha})$, then the Abel–Lidskii statement `(S1)` holds for $B$. -/
@@ -422,9 +422,9 @@ theorem theorem2_abelLidskii {H : Type*} [NormedAddCommGroup H] [InnerProductSpa
       ((hstep k).choose_spec.2 z hz).2)
   exact hsum_all.comp_injective hk_mono.injective
 
-/-! ### 4. Theorem 3 (`\label{T3}`, lines 865--1091) and `0 < α < 1` corollary -/
+/-! ### 4. Theorem 3 (lines 865--1091) and `0 < α < 1` corollary -/
 
-/-- **Theorem 3 (`\label{T3}`, `main.tex` lines 865--879 and 1033)**:
+/-- **Theorem 3 (`main.tex` lines 865--879 and 1033)**:
 if $B$ is a compact sectorial operator ($\Theta(B) \subseteq \mathfrak{L}_0(\theta)$) with
 $0 < \alpha$ non-integer, $\theta < \pi/(2\alpha)$, $B \in \mathfrak{S}^\star_\alpha$, and
 $(\ln^{1+1/\alpha} x)'_{s_m(B)^{-1}} = o((m + 1)^{-1/\alpha})$, then the Abel–Lidskii statement

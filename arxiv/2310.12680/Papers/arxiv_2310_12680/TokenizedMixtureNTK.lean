@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Puneesh Deora, Rouzbeh Ghaderi, Hossein
    Taheri, Christos Thrampoulidis, "On the Optimization and Generalization of Multi-head
-   Attention", arXiv:2310.12680 (v1), https://arxiv.org/abs/2310.12680v1. Original paper copyright
+   Attention", arXiv:2310.12680 (v2), https://arxiv.org/abs/2310.12680v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Verification of properties P1 (per-head norm bound), P2 (initialization output bound), and P3
 (NTK separability with margin $\gamma_\star / 2$) for the second-phase initialization
-$\widetilde{\boldsymbol{\theta}}^{(1)}$ on `model1` in `arXiv:2310.12680v1`, using standard Lean
+$\widetilde{\boldsymbol{\theta}}^{(1)}$ on `model1` in `arXiv:2310.12680v2`, using standard Lean
 axioms only.
 
 ## Main declarations

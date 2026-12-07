@@ -1,5 +1,7 @@
 # Scaling Limit of Time-Averaged Distributions for CTQW and Szegedy's Walk on the Path
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2301.00283v1`:
 
 > Yusuke Ide, *Scaling limit of the time averaged distribution for continuous time quantum walk and Szegedy's walk on the path*, arXiv:2301.00283v1 [quant-ph, math.PR] (2022).

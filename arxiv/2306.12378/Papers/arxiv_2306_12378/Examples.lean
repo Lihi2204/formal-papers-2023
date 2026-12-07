@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 
 This module formalizes Remarks 2–5 (`\label{remark4.1}`,
 and `\label{remmark4.3}`) and Section 5 (Examples 5.1–5.3) of Trinh Tuan, *"Boundedness in $L_p$
-spaces for the Hartley-Fourier convolutions operator and their applications"*, `arXiv:2306.12378v2`,
+spaces for the Hartley-Fourier convolutions operator and their applications"*, `arXiv:2306.12378v3`,
 under standard Lean axioms:
 
 - $L_r$ and $L_\infty$ solution estimates for the Fredholm, Barbashin, and Cauchy-type equations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chang Liu, Antwan D. Clark,
    "Semi-Analytical Solutions of Shallow Water Waves with Idealised Bottom Topographies",
-   arXiv:2301.02957 (v1), https://arxiv.org/abs/2301.02957v1, DOI:
+   arXiv:2301.02957 (v3), https://arxiv.org/abs/2301.02957v3, DOI:
    https://doi.org/10.1080/03091929.2023.2169283. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -50,7 +50,7 @@ shallow water equations over a flat bottom (`D = 0`) with constant nonzero Corio
 - Equations `(14)`–`(16)` (–), Lemma 3.1, Theorem 3.2,
   Equations `(23a)`–`(23c)`, Theorem 3.3, Equations `(24a)`–`(24c)`
   (–), and Corollary 4 in Section 3.1 of
-  `arXiv:2301.02957v1` (`GAFD-2022-0015-main.tex`, lines 286–508).
+  `arXiv:2301.02957v3` (`GAFD-2022-0015-main.tex`, lines 286–508).
 
 ## Formalization notes
 

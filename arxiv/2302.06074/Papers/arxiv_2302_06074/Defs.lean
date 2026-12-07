@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v3, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,11 +25,11 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Core Definitions, Elementary Gate Libraries, and Basic Lemmas (`arXiv:2302.06074v1`)
+# Core Definitions, Elementary Gate Libraries, and Basic Lemmas (`arXiv:2302.06074v3`)
 
 This module formalizes the foundational definitions and Section 2 preliminaries of
 Xian Wu and Lvzhou Li, *Asymptotically Optimal Synthesis of Reversible Circuits*
-(`arXiv:2302.06074v1`), building directly on the quantum circuit infrastructure in
+(`arXiv:2302.06074v3`), building directly on the quantum circuit infrastructure in
 `CslibFrontier.Computability.Circuit.Quantum.Basic` and `PhaseGates`.
 
 ## Main definitions

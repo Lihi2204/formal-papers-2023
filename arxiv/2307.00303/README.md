@@ -1,5 +1,7 @@
 # Efficient Calculation of the Number of Sum-Triple Partitions (`arXiv:2307.00303`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Christian Hercher and Frank Niedermeyer, *Efficient Calculation the Number of Partitions of the Set $\{1, 2, \ldots, 3n\}$ into Subsets $\{x, y, z\}$ Satisfying $x + y = z$*, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -23,7 +25,7 @@ The following statement discrepancies were identified in `arXiv:2307.00303` (`ma
 - **Title**: Efficient Calculation the Number of Partitions of the Set $\{1, 2, \ldots, 3n\}$ into Subsets $\{x, y, z\}$ Satisfying $x + y = z$
 - **Authors**: Christian Hercher, Frank Niedermeyer
 - **Copyright**: Copyright © 2023 Christian Hercher and Frank Niedermeyer (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2307.00303](https://arxiv.org/abs/2307.00303) (`arXiv:2307.00303`; published in *Mathematics Open* 2024, DOI `10.1142/S2811007224500056`; note that no separate version metadata file is present in the source archive)
+- **Source**: [https://arxiv.org/abs/2307.00303](https://arxiv.org/abs/2307.00303) (`arXiv:2307.00303v1`; published in *Mathematics Open* 2024, DOI `10.1142/S2811007224500056`; note that no separate version metadata file is present in the source archive)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adaptation are provided as-is and without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2307_00303/`, `Papers/arxiv_2307_00303.lean`, and this `README.md` are an AI-generated formalization adapted from the source preprint, translating its definitions, theorems, algorithms, and proofs into machine-checked Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

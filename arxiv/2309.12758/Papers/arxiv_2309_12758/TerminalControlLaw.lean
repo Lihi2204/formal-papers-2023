@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Integration
 Formalization of Lemma 4.3 (`\label{lem:K_f}`) and the nominal-step optimal value decrease
 (`\eqref{eq:Vopt_costdec}`) of Robert D. McAllister and Peyman Mohajerin Esfahani,
 *Distributionally Robust Model Predictive Control: Closed-loop Guarantees and Scalable
-Algorithms*, `arXiv:2309.12758v1` (`paper.tex`, `742-831`), under standard Lean axioms.
+Algorithms*, `arXiv:2309.12758v2` (`paper.tex`, `742-831`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Algorithms*, `arXiv:2309.12758v1` (`paper.tex`, `742-831`), under standard Lean 
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 - Section 4.3 (`745-780`): `optimalValue_eq_of_mem_terminalSet`, `lemma_K_f`.
 - Section 4.3 (`785-831`): `optimalValue_nominal_step_le`.
 

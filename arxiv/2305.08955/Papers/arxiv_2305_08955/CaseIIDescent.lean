@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex J. Best, Christopher Birkbeck,
    Riccardo Brasca, Eric Rodriguez Boidi, "Fermat's Last Theorem for regular primes",
-   arXiv:2305.08955 (v1), https://arxiv.org/abs/2305.08955v1. Original paper copyright (c) 2023
+   arXiv:2305.08955 (v2), https://arxiv.org/abs/2305.08955v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Papers.arxiv_2305_08955.Units
 This module provides the congruence, divisibility, and quotient-factorization machinery in
 $\mathcal{O}_{\mathbb{Q}(\zeta_p)}$ underlying the Case II infinite descent of Theorem 1 (Section 1,
 line 122) of Best, Birkbeck, Brasca, and Rodriguez Boidi, *Fermat's Last Theorem for regular primes
-(short paper)* (`arXiv:2305.08955v1`).
+(short paper)* (`arXiv:2305.08955v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ line 122) of Best, Birkbeck, Brasca, and Rodriguez Boidi, *Fermat's Last Theorem
 
 ## Source correspondence
 
-Citing `main.tex` (`arXiv:2305.08955v1`):
+Citing `main.tex` (`arXiv:2305.08955v2`):
 
 - Section 1, Case II descent preliminaries (line 122): all declarations in this module.
 

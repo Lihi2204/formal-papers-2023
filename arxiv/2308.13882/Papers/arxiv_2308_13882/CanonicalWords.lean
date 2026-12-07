@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jarosław Grytczuk, Bartłomiej Pawlik, and Mariusz Pleszczyński, "Variations on shuffle squares",
-arXiv:2308.13882 (v1), https://arxiv.org/abs/2308.13882v1. Original paper copyright (c) 2023 the
+arXiv:2308.13882 (v2), https://arxiv.org/abs/2308.13882v2. Original paper copyright (c) 2023 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Mathlib.Data.Fintype.Pi
 
 This module formalizes the canonical double-occurrence word theory from Section 2.4 ("Large
 alphabets and canonical words", lines 234–236) of Jarosław Grytczuk, Bartłomiej Pawlik, and
-Mariusz Pleszczyński, *Variations on shuffle squares* (`arXiv:2308.13882v1`):
+Mariusz Pleszczyński, *Variations on shuffle squares* (`arXiv:2308.13882v2`):
 
 1. **Canonical words $C_k$ (`IsCanonicalWord`, `canonicalWords`)**: double-occurrence words on
    `Fin k` that are lexicographically least in their alphabet-permutation orbit, together with

@@ -28,7 +28,7 @@ trigger, multi-step operator error compounding, and Influenza-like Illness (ILI)
 baseline methodology from `dave_template.tex` (`arXiv:2301.05504v1`):
 
 1. **Noisy observation model and spectral tracking error metrics** (Section 3.1,
-   `\eqref{eqn:y=x+vvN0sI}`, lines 496–554, Table 1): Gaussian observation noise model
+   Eq. (3.2), lines 496–554, Table 1): Gaussian observation noise model
    `Papers.arxiv_2301_05504.noisyMeasModel` with covariance $\sigma^2 I_n$, eigenvalue modulus
    and argument errors `Papers.arxiv_2301_05504.eigModulusError` and
    `Papers.arxiv_2301_05504.eigArgError`, and mean absolute error
@@ -118,7 +118,7 @@ baseline methodology from `dave_template.tex` (`arXiv:2301.05504v1`):
 ## Source correspondence
 
 * `dave_template.tex`:
-  * Section 3.1 (`\label{eqn:y=x+vvN0sI}`, lines 496–554, Table 1):
+  * Section 3.1 (Eq. (3.2), lines 496–554, Table 1):
     `Papers.arxiv_2301_05504.noisyMeasModel`, `Papers.arxiv_2301_05504.eigModulusError`,
     `Papers.arxiv_2301_05504.eigArgError`, `Papers.arxiv_2301_05504.meanAbsError`.
   * Section 3.2 (line 596): `Papers.arxiv_2301_05504.pfEffectiveSampleSize`,
@@ -144,7 +144,7 @@ baseline methodology from `dave_template.tex` (`arXiv:2301.05504v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_05504
 
@@ -227,10 +227,10 @@ theorem noisyMeasModel {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
 def eigModulusError (tauHat tauTrue : ℝ) : ℝ := |tauHat - tauTrue|
 /-- Definitional unfolding of `eigModulusError`. -/
 lemma eigModulusError_def (tauHat tauTrue : ℝ) :
-    eigModulusError tauHat tauTrue = |tauHat - tauTrue| := rfl
+    eigModulusError tauHat tauTrue = |tauHat - tauTrue| := by rfl
 /-- Evaluation of `eigModulusError`. -/
 @[simp, grind =] lemma eigModulusError_apply (tauHat tauTrue : ℝ) :
-    eigModulusError tauHat tauTrue = |tauHat - tauTrue| := rfl
+    eigModulusError tauHat tauTrue = |tauHat - tauTrue| := by rfl
 /-- Nonnegativity of `eigModulusError`. -/
 theorem eigModulusError_nonneg (tauHat tauTrue : ℝ) : 0 ≤ eigModulusError tauHat tauTrue :=
   abs_nonneg _
@@ -254,10 +254,10 @@ theorem eigModulusError_rotMat2_eigenvalue (tauHat θ : ℝ) :
 def eigArgError (thetaHat thetaTrue : ℝ) : ℝ := |thetaHat - thetaTrue|
 /-- Definitional unfolding of `eigArgError`. -/
 lemma eigArgError_def (thetaHat thetaTrue : ℝ) :
-    eigArgError thetaHat thetaTrue = |thetaHat - thetaTrue| := rfl
+    eigArgError thetaHat thetaTrue = |thetaHat - thetaTrue| := by rfl
 /-- Evaluation of `eigArgError`. -/
 @[simp, grind =] lemma eigArgError_apply (thetaHat thetaTrue : ℝ) :
-    eigArgError thetaHat thetaTrue = |thetaHat - thetaTrue| := rfl
+    eigArgError thetaHat thetaTrue = |thetaHat - thetaTrue| := by rfl
 /-- Nonnegativity of `eigArgError`. -/
 theorem eigArgError_nonneg (thetaHat thetaTrue : ℝ) : 0 ≤ eigArgError thetaHat thetaTrue :=
   abs_nonneg _
@@ -271,7 +271,7 @@ noncomputable def meanAbsError {T : ℕ} (e : Fin T → ℝ) : ℝ :=
   (T : ℝ)⁻¹ * ∑ t : Fin T, |e t|
 /-- Definitional unfolding of `meanAbsError`. -/
 lemma meanAbsError_def {T : ℕ} (e : Fin T → ℝ) :
-    meanAbsError e = (T : ℝ)⁻¹ * ∑ t : Fin T, |e t| := rfl
+    meanAbsError e = (T : ℝ)⁻¹ * ∑ t : Fin T, |e t| := by rfl
 /-- Division form of `meanAbsError`. -/
 lemma meanAbsError_eq_sum_div {T : ℕ} (e : Fin T → ℝ) :
     meanAbsError e = (∑ t : Fin T, |e t|) / T := by rw [meanAbsError_def, div_eq_inv_mul]
@@ -310,7 +310,7 @@ noncomputable def pfEffectiveSampleSize {Np : ℕ} (w : Fin Np → ℝ) : ℝ :=
   ProbabilityTheory.effectiveSampleSize w
 /-- Definitional unfolding of `pfEffectiveSampleSize`. -/
 lemma pfEffectiveSampleSize_def {Np : ℕ} (w : Fin Np → ℝ) :
-    pfEffectiveSampleSize w = ProbabilityTheory.effectiveSampleSize w := rfl
+    pfEffectiveSampleSize w = ProbabilityTheory.effectiveSampleSize w := by rfl
 /-- Evaluation of `pfEffectiveSampleSize w` as $(\sum_i w_i^2)^{-1}$. -/
 @[simp, grind =] lemma pfEffectiveSampleSize_apply {Np : ℕ} (w : Fin Np → ℝ) :
     pfEffectiveSampleSize w = (∑ i : Fin Np, w i ^ 2)⁻¹ :=
@@ -406,7 +406,7 @@ noncomputable def relativePredError {n : ℕ} (x xHat : Fin n → ℝ) : ℝ :=
   ‖toLp 2 (x - xHat)‖ / ‖toLp 2 x‖
 /-- Definitional unfolding of `relativePredError`. -/
 lemma relativePredError_def {n : ℕ} (x xHat : Fin n → ℝ) :
-    relativePredError x xHat = ‖toLp 2 (x - xHat)‖ / ‖toLp 2 x‖ := rfl
+    relativePredError x xHat = ‖toLp 2 (x - xHat)‖ / ‖toLp 2 x‖ := by rfl
 /-- Nonnegativity of `relativePredError`. -/
 theorem relativePredError_nonneg {n : ℕ} (x xHat : Fin n → ℝ) :
     0 ≤ relativePredError x xHat := div_nonneg (norm_nonneg _) (norm_nonneg _)
@@ -429,7 +429,7 @@ noncomputable def meanRunRelError {n T : ℕ} (x xHat : Fin T → Fin n → ℝ)
   (T : ℝ)⁻¹ * ∑ t : Fin T, relativePredError (x t) (xHat t)
 /-- Definitional unfolding of `meanRunRelError`. -/
 lemma meanRunRelError_def {n T : ℕ} (x xHat : Fin T → Fin n → ℝ) :
-    meanRunRelError x xHat = (T : ℝ)⁻¹ * ∑ t : Fin T, relativePredError (x t) (xHat t) := rfl
+    meanRunRelError x xHat = (T : ℝ)⁻¹ * ∑ t : Fin T, relativePredError (x t) (xHat t) := by rfl
 /-- Division form of `meanRunRelError`. -/
 lemma meanRunRelError_eq_sum_div {n T : ℕ} (x xHat : Fin T → Fin n → ℝ) :
     meanRunRelError x xHat = (∑ t : Fin T, relativePredError (x t) (xHat t)) / T := by
@@ -546,22 +546,22 @@ section ILIDemographicsAndPreprocessing
 /-- Canonical indexing equivalence between the `4` age groups × `10` HHS regions and `Fin 40`. -/
 def iliStrataEquiv : Fin 4 × Fin 10 ≃ Fin 40 := finProdFinEquiv
 /-- Definitional unfolding of `iliStrataEquiv`. -/
-lemma iliStrataEquiv_def : iliStrataEquiv = finProdFinEquiv := rfl
+lemma iliStrataEquiv_def : iliStrataEquiv = finProdFinEquiv := by rfl
 /-- Forward evaluation of `iliStrataEquiv`. -/
 @[simp, grind =] lemma iliStrataEquiv_apply (p : Fin 4 × Fin 10) :
-    iliStrataEquiv p = finProdFinEquiv p := rfl
+    iliStrataEquiv p = finProdFinEquiv p := by rfl
 /-- Inverse evaluation of `iliStrataEquiv`. -/
 @[simp, grind =] lemma iliStrataEquiv_symm_apply (k : Fin 40) :
-    iliStrataEquiv.symm k = finProdFinEquiv.symm k := rfl
+    iliStrataEquiv.symm k = finProdFinEquiv.symm k := by rfl
 
 /-- Linear interpolation $(1 - t) a + t b$ for weekly census demographic interpolation
 (Section 4.1, line 745). -/
 def linearInterp (a b t : ℝ) : ℝ := (1 - t) * a + t * b
 /-- Definitional unfolding of `linearInterp`. -/
-lemma linearInterp_def (a b t : ℝ) : linearInterp a b t = (1 - t) * a + t * b := rfl
+lemma linearInterp_def (a b t : ℝ) : linearInterp a b t = (1 - t) * a + t * b := by rfl
 /-- Pointwise evaluation of `linearInterp`. -/
 @[simp, grind =] lemma linearInterp_apply (a b t : ℝ) :
-    linearInterp a b t = (1 - t) * a + t * b := rfl
+    linearInterp a b t = (1 - t) * a + t * b := by rfl
 /-- Endpoint evaluation `linearInterp a b 0 = a`. -/
 theorem linearInterp_zero (a b : ℝ) : linearInterp a b 0 = a := by simp [linearInterp_apply]
 /-- Endpoint evaluation `linearInterp a b 1 = b`. -/
@@ -593,12 +593,12 @@ noncomputable def allocRegionalConsultations {k : ℕ} (pop : Fin k → ℝ) (to
 /-- Definitional unfolding of `allocRegionalConsultations`. -/
 lemma allocRegionalConsultations_def {k : ℕ} (pop : Fin k → ℝ) (totalConsults : ℝ) :
     allocRegionalConsultations pop totalConsults =
-      fun i ↦ (pop i / ∑ j : Fin k, pop j) * totalConsults := rfl
+      fun i ↦ (pop i / ∑ j : Fin k, pop j) * totalConsults := by rfl
 /-- Pointwise evaluation of `allocRegionalConsultations`. -/
 @[simp, grind =] lemma allocRegionalConsultations_apply {k : ℕ} (pop : Fin k → ℝ)
     (totalConsults : ℝ) (i : Fin k) :
     allocRegionalConsultations pop totalConsults i =
-      (pop i / ∑ j : Fin k, pop j) * totalConsults := rfl
+      (pop i / ∑ j : Fin k, pop j) * totalConsults := by rfl
 /-- Mass conservation: when total regional population `∑ j, pop j` is nonzero, allocated
 consultations sum back to `totalConsults`. -/
 theorem sum_allocRegionalConsultations {k : ℕ} {pop : Fin k → ℝ}
@@ -618,10 +618,10 @@ noncomputable def iliCenteredLogShift {d : ℕ} (x : Fin d → ℝ) (i : Fin d) 
   ProbabilityTheory.centerVec (iliLogShift x) i
 /-- Definitional unfolding of `iliCenteredLogShift`. -/
 lemma iliCenteredLogShift_def {d : ℕ} (x : Fin d → ℝ) :
-    iliCenteredLogShift x = ProbabilityTheory.centerVec (iliLogShift x) := rfl
+    iliCenteredLogShift x = ProbabilityTheory.centerVec (iliLogShift x) := by rfl
 /-- Pointwise evaluation of `iliCenteredLogShift x i`. -/
 @[simp, grind =] lemma iliCenteredLogShift_apply {d : ℕ} (x : Fin d → ℝ) (i : Fin d) :
-    iliCenteredLogShift x i = ProbabilityTheory.centerVec (iliLogShift x) i := rfl
+    iliCenteredLogShift x i = ProbabilityTheory.centerVec (iliLogShift x) i := by rfl
 /-- The centered log-shifted ILI coordinates sum unconditionally to zero. -/
 theorem sum_iliCenteredLogShift {d : ℕ} (x : Fin d → ℝ) :
     ∑ i : Fin d, iliCenteredLogShift x i = 0 := ProbabilityTheory.sum_centerVec (iliLogShift x)
@@ -643,10 +643,10 @@ section GaussianKDEAndMedian
 noncomputable def gaussianDensityKernel (u : ℝ) : ℝ := ProbabilityTheory.gaussianPDFReal 0 1 u
 /-- Definitional unfolding of `gaussianDensityKernel`. -/
 lemma gaussianDensityKernel_def :
-    gaussianDensityKernel = ProbabilityTheory.gaussianPDFReal 0 1 := rfl
+    gaussianDensityKernel = ProbabilityTheory.gaussianPDFReal 0 1 := by rfl
 /-- Pointwise evaluation of `gaussianDensityKernel`. -/
 @[simp, grind =] lemma gaussianDensityKernel_apply (u : ℝ) :
-    gaussianDensityKernel u = ProbabilityTheory.gaussianPDFReal 0 1 u := rfl
+    gaussianDensityKernel u = ProbabilityTheory.gaussianPDFReal 0 1 u := by rfl
 /-- Explicit exponential formula `gaussianDensityKernel u = (√(2 * π))⁻¹ * exp (-u ^ 2 / 2)`. -/
 lemma gaussianDensityKernel_eq (u : ℝ) :
     gaussianDensityKernel u = (√(2 * Real.pi))⁻¹ * Real.exp (-u ^ 2 / 2) := by
@@ -721,11 +721,11 @@ noncomputable def iliHistoricalBaselineKDE {K : ℕ} (h : ℝ) (hist : Fin K →
 /-- Definitional unfolding of `iliHistoricalBaselineKDE`. -/
 lemma iliHistoricalBaselineKDE_def {K : ℕ} (h : ℝ) (hist : Fin K → ℝ) :
     iliHistoricalBaselineKDE h hist =
-      ProbabilityTheory.parzenRosenblattKDE gaussianDensityKernel h hist := rfl
+      ProbabilityTheory.parzenRosenblattKDE gaussianDensityKernel h hist := by rfl
 /-- Pointwise evaluation of `iliHistoricalBaselineKDE`. -/
 @[simp, grind =] lemma iliHistoricalBaselineKDE_apply {K : ℕ} (h : ℝ) (hist : Fin K → ℝ)
     (t : ℝ) : iliHistoricalBaselineKDE h hist t =
-      ProbabilityTheory.parzenRosenblattKDE gaussianDensityKernel h hist t := rfl
+      ProbabilityTheory.parzenRosenblattKDE gaussianDensityKernel h hist t := by rfl
 /-- Nonnegativity of `iliHistoricalBaselineKDE` for `0 < h`. -/
 theorem iliHistoricalBaselineKDE_nonneg {K : ℕ} {h : ℝ} (hh : 0 < h) (hist : Fin K → ℝ)
     (t : ℝ) : 0 ≤ iliHistoricalBaselineKDE h hist t :=
@@ -779,11 +779,11 @@ noncomputable def kdeCDF {κ : Type*} [Fintype κ] (K_ker : ℝ → ℝ) (h : �
 /-- Definitional unfolding of `kdeCDF`. -/
 lemma kdeCDF_def {κ : Type*} [Fintype κ] (K_ker : ℝ → ℝ) (h : ℝ) (x : κ → ℝ) :
     kdeCDF K_ker h x =
-      fun u ↦ ∫ t in Set.Iic u, ProbabilityTheory.parzenRosenblattKDE K_ker h x t := rfl
+      fun u ↦ ∫ t in Set.Iic u, ProbabilityTheory.parzenRosenblattKDE K_ker h x t := by rfl
 /-- Pointwise evaluation of `kdeCDF`. -/
 @[simp, grind =] lemma kdeCDF_apply {κ : Type*} [Fintype κ] (K_ker : ℝ → ℝ) (h : ℝ) (x : κ → ℝ)
     (u : ℝ) : kdeCDF K_ker h x u =
-      ∫ t in Set.Iic u, ProbabilityTheory.parzenRosenblattKDE K_ker h x t := rfl
+      ∫ t in Set.Iic u, ProbabilityTheory.parzenRosenblattKDE K_ker h x t := by rfl
 /-- Nonnegativity of `kdeCDF` for any probability density kernel `K_ker` and `0 < h`. -/
 theorem kdeCDF_nonneg {κ : Type*} [Fintype κ] {K_ker : ℝ → ℝ}
     (hK : ProbabilityTheory.IsDensityKernel K_ker) {h : ℝ} (hh : 0 < h) (x : κ → ℝ) (u : ℝ) :
@@ -902,7 +902,7 @@ noncomputable def iliSampleMedian {K : ℕ} [NeZero K] (hist : Fin K → ℝ) : 
   ProbabilityTheory.centralSampleMedian hist
 /-- Definitional unfolding of `iliSampleMedian`. -/
 lemma iliSampleMedian_def {K : ℕ} [NeZero K] (hist : Fin K → ℝ) :
-    iliSampleMedian hist = ProbabilityTheory.centralSampleMedian hist := rfl
+    iliSampleMedian hist = ProbabilityTheory.centralSampleMedian hist := by rfl
 /-- Constant historical samples have sample median equal to their constant value. -/
 @[simp] theorem iliSampleMedian_const {K : ℕ} [NeZero K] (c : ℝ) :
     iliSampleMedian (fun _ : Fin K ↦ c) = c := ProbabilityTheory.centralSampleMedian_const c
@@ -1044,10 +1044,10 @@ noncomputable def silvermanBandwidthStd (σ : ℝ) (n : ℕ) : ℝ :=
   ((4 : ℝ) / (3 * (n : ℝ))) ^ (1 / 5 : ℝ) * σ
 /-- Definitional unfolding of `silvermanBandwidthStd`. -/
 lemma silvermanBandwidthStd_def (σ : ℝ) (n : ℕ) :
-    silvermanBandwidthStd σ n = ((4 : ℝ) / (3 * (n : ℝ))) ^ (1 / 5 : ℝ) * σ := rfl
+    silvermanBandwidthStd σ n = ((4 : ℝ) / (3 * (n : ℝ))) ^ (1 / 5 : ℝ) * σ := by rfl
 /-- Pointwise evaluation of `silvermanBandwidthStd`. -/
 @[simp, grind =] lemma silvermanBandwidthStd_apply (σ : ℝ) (n : ℕ) :
-    silvermanBandwidthStd σ n = ((4 : ℝ) / (3 * (n : ℝ))) ^ (1 / 5 : ℝ) * σ := rfl
+    silvermanBandwidthStd σ n = ((4 : ℝ) / (3 * (n : ℝ))) ^ (1 / 5 : ℝ) * σ := by rfl
 
 /-- Strict positivity of `silvermanBandwidthStd σ n` for `0 < σ` and `0 < n`. -/
 theorem silvermanBandwidthStd_pos {σ : ℝ} (hσ : 0 < σ) {n : ℕ} (hn : 0 < n) :
@@ -1069,7 +1069,7 @@ noncomputable def silvermanBandwidth {κ : Type*} [Fintype κ] (x : κ → ℝ) 
 /-- Definitional unfolding of `silvermanBandwidth`. -/
 lemma silvermanBandwidth_def {κ : Type*} [Fintype κ] (x : κ → ℝ) :
     silvermanBandwidth x =
-      silvermanBandwidthStd (ProbabilityTheory.unbiasedSampleStdDev x) (Fintype.card κ) := rfl
+      silvermanBandwidthStd (ProbabilityTheory.unbiasedSampleStdDev x) (Fintype.card κ) := by rfl
 
 /-- Strict positivity of `silvermanBandwidth x` for `2 ≤ Fintype.card κ` and non-constant `x`. -/
 theorem silvermanBandwidth_pos {κ : Type*} [Fintype κ] (hcard : 2 ≤ Fintype.card κ)

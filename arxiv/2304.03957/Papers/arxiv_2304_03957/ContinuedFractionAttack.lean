@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gilda Rech Bansimba, Regis Freguin
    Babindamana, Basile Guy R. Bossoto, "A Continued Fraction-Hyperbola based Attack on RSA
-   cryptosystem", arXiv:2304.03957 (v1), https://arxiv.org/abs/2304.03957v1. Original paper
+   cryptosystem", arXiv:2304.03957 (v2), https://arxiv.org/abs/2304.03957v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,7 +58,7 @@ simple continued fractions, and the exact base-$10$ leading-zeros law for $1/\al
 * `Attack_Hyperbola_RSA.tex`, Section 2.2 (lines 396–466): `\label{lemm}` (lines 400–408),
   `\label{principal}` (lines 409–432), the continued-fraction recurrence remark (lines 433–441),
   and the perturbation and decimal-zero discussion with `\label{table:alphaj3}` (lines 443–465) of
-  `arXiv:2304.03957v1`.
+  `arXiv:2304.03957v2`.
 
 ## Formalization Notes
 

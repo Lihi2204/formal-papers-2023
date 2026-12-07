@@ -50,18 +50,17 @@ finite-state quantum systems* (`arXiv:2309.06836v1`), under standard Lean axioms
 ## Source correspondence
 
 Corresponds to `umekawa-lee-hatano.tex` (`arXiv:2309.06836v1`):
-- Subsection 3.2 (`\label{Examples}`, lines 391–593).
-- Subsection 3.3 (`\label{＃K11}`,
-  lines 625–652): `qjsd_kirkwoodDirac_spinHalf_xy_entries`.
+- Subsection 3.2 (Equations (37)–(48), lines 391–593).
+- Subsection 3.3 (Equations (51)–(54), lines 625–652): `qjsd_kirkwoodDirac_spinHalf_xy_entries`.
 
 ## Formalization notes
 
-In Subsection 3.2, printed Equation (41) (`\label{＃B}`, lines 458–466) displays
+In Subsection 3.2, printed Equation (41) (lines 458–466) displays
 `+(sin(s/2)/(s/2)) sin(t/2) - i sin(s/2) cos(t/2)` in the `(0, 1)` entry and
 `-(sin(s/2)/(s/2)) sin(t/2) - i sin(s/2) cos(t/2)` in the `(1, 0)` entry of the Born-Jordan hashed
 operator. Evaluating the defining integral `(1/2) ∫_{-1}^1 e^{-i((1-k)/2)s J₁} e^{-it J₂}
 e^{-i((1+k)/2)s J₁} dk` gives the opposite signs on the real off-diagonal terms (matching the
-`s → 0` limit `e^{-it J₂}` in Equation 36): `bornJordanHashedOp_spinHalf_xy` proves the exact
+`s → 0` limit `e^{-it J₂}` in Equation (36)): `bornJordanHashedOp_spinHalf_xy` proves the exact
 closed form, and `bornJordanHashedOp_spinHalf_xy_printed_counterexample` refutes the printed
 `(0, 1)` sign at `(s, t) = (π, π)`.
 -/

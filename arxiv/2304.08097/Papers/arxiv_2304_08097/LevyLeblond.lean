@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2304_08097.CliffordBasic
 public import Papers.arxiv_2304_08097.GalileiGroup
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Add
@@ -22,7 +23,7 @@ import Mathlib.Data.Matrix.Block
 /-!
 # Lévy-Leblond Linearization and $\gamma$-Deformed Spinor Factorization
 
-Formalization of the second half of Section 3 (`\label{sectionlevy}`, lines 219–275) of Arindam
+Formalization of the second half of Section 3 (`main.tex`, lines 219–275) of Arindam
 Chakraborty, *Bi-orthogonal spinors associated to $\mathcal{T}$-pseudo-Hermitian Rashba
 Hamiltonian : Time reversal in Clifford Algebra $Cl_3(\mathbb{R})$ and Pseudo-Supersymmetry*
 (`arXiv:2304.08097v1`), under standard Lean axioms.
@@ -225,6 +226,36 @@ def llM5Family (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) (a : Fin 5) : Matrix (
 def llM5Family' (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) (a : Fin 5) : Matrix (Fin 4) (Fin 4) ℂ :=
   match a with
   | ⟨0, _⟩ => llM' e 0 | ⟨1, _⟩ => llM' e 1 | ⟨2, _⟩ => llM' e 2 | ⟨3, _⟩ => llM4' | ⟨4, _⟩ => llM5'
+
+@[simp] lemma llM5Family_zero (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) :
+    llM5Family e 0 = llM e 0 := by simp [llM5Family]
+
+@[simp] lemma llM5Family_one (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) :
+    llM5Family e 1 = llM e 1 := by simp [llM5Family]
+
+@[simp] lemma llM5Family_two (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) :
+    llM5Family e 2 = llM e 2 := by simp [llM5Family]
+
+@[simp] lemma llM5Family_three (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) :
+    llM5Family e 3 = llM4 := by simp [llM5Family]
+
+@[simp] lemma llM5Family_four (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) :
+    llM5Family e 4 = llM5 := by simp [llM5Family]
+
+@[simp] lemma llM5Family'_zero (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) :
+    llM5Family' e 0 = llM' e 0 := by simp [llM5Family']
+
+@[simp] lemma llM5Family'_one (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) :
+    llM5Family' e 1 = llM' e 1 := by simp [llM5Family']
+
+@[simp] lemma llM5Family'_two (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) :
+    llM5Family' e 2 = llM' e 2 := by simp [llM5Family']
+
+@[simp] lemma llM5Family'_three (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) :
+    llM5Family' e 3 = llM4' := by simp [llM5Family']
+
+@[simp] lemma llM5Family'_four (e : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ) :
+    llM5Family' e 4 = llM5' := by simp [llM5Family']
 
 /-- Lévy-Leblond energy coefficient matrix `L = (1/2)(M₅ - i M₄)`. -/
 noncomputable def llL : Matrix (Fin 4) (Fin 4) ℂ := (1 / 2 : ℂ) • (llM5 - I • llM4)
@@ -884,6 +915,82 @@ theorem levyLeblond_eGamma_lift_of_schrodinger {γ : ℝ} (hγ : |γ| < 1) (E : 
       ∀ η' : (Fin 3 → ℝ) → (Fin 2 → ℂ),
         IsLevyLeblondCoupled (eGamma γ) E ψ η' → η' = η :=
   levyLeblond_lift_of_schrodinger (eGamma_mul_self hγ) (eGamma_anticomm γ) E hψ hsol
+
+/-- Non-vacuity witness for `IsLevyLeblondCoupled (eGamma γ)`: for every `|γ| < 1`, the plane wave
+`ψ(x) = (exp(i x₀), 0)ᵀ` lifts to a smooth nonzero solution `(ψ, η)` of both the `γ`-deformed
+coupled Lévy-Leblond system at `E = 1/2` and the stationary 4-component Schrödinger equation. -/
+theorem levyLeblond_coupled_nonvacuous {γ : ℝ} (hγ : |γ| < 1) :
+    ∃ (ψ η : (Fin 3 → ℝ) → (Fin 2 → ℂ)),
+      ContDiff ℝ 2 ψ ∧ (∃ x, ψ x ≠ 0) ∧
+      IsLevyLeblondCoupled (eGamma γ) (1 / 2 : ℂ) ψ η ∧
+      IsStationarySchrodinger4 (1 / 2 : ℂ) (fun x ↦ joinSpinor (ψ x) (η x)) := by
+  let ψ : (Fin 3 → ℝ) → (Fin 2 → ℂ) :=
+    fun x i ↦ if i = 0 then Complex.exp (I * Complex.ofReal (x 0)) else 0
+  have hψ_smooth : ContDiff ℝ (⊤ : ℕ∞) ψ := contDiff_pi.mpr fun i ↦ by
+    fin_cases i
+    · exact (contDiff_const.mul (Complex.ofRealCLM.contDiff.comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) (0 : Fin 3)).contDiff)).cexp
+    · exact contDiff_const
+  have hψ_c2 : ContDiff ℝ 2 ψ := hψ_smooth.of_le (by simp)
+  have hψ_dx : ∀ (j : Fin 3) (x : Fin 3 → ℝ), partialX j ψ x = if j = 0 then I • ψ x else 0 := by
+    intro j x
+    let L0 : (Fin 3 → ℝ) →L[ℝ] ℂ :=
+      I • (Complex.ofRealCLM.comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) (0 : Fin 3)))
+    have hexp0 : HasFDerivAt Complex.exp
+        (Complex.exp (L0 x) • ContinuousLinearMap.id ℝ ℂ) (L0 x) := by
+      convert (Complex.hasDerivAt_exp (L0 x)).hasFDerivAt.restrictScalars ℝ using 1
+      ext z; simp [mul_comm]
+    have hpi : HasFDerivAt ψ
+        (ContinuousLinearMap.pi fun i : Fin 2 ↦
+          if i = 0 then (Complex.exp (L0 x) • ContinuousLinearMap.id ℝ ℂ).comp L0 else 0) x := by
+      rw [hasFDerivAt_pi]; intro i
+      rcases Fin.exists_fin_two.mp ⟨i, rfl⟩ with rfl | rfl
+      · rw [ite_eq_left_of_eq_true _ _ (eq_true rfl)]
+        exact hexp0.comp x L0.hasFDerivAt
+      · rw [ite_eq_right_of_eq_false _ _ (eq_false (by decide : (1 : Fin 2) ≠ 0))]
+        exact hasFDerivAt_const (0 : ℂ) x
+    ext i; rw [partialX_def, hpi.fderiv]
+    fin_cases i <;> fin_cases j <;> simp [ψ, L0, mul_comm]
+  have hsol : IsStationarySchrodinger2 (1 / 2 : ℂ) ψ := fun x ↦ by
+    have h0 : partialX 0 ψ = fun y ↦ I • ψ y := funext fun y ↦ by simpa using hψ_dx 0 y
+    have h1 : partialX 1 ψ = fun _ ↦ 0 := funext fun y ↦ by simpa using hψ_dx 1 y
+    have h2 : partialX 2 ψ = fun _ ↦ 0 := funext fun y ↦ by simpa using hψ_dx 2 y
+    have hlap : laplacian3 ψ x = -ψ x := by
+      simp only [laplacian3_def, Fin.sum_univ_three, h0, h1, h2, partialX_const, add_zero]
+      rw [partialX_smul (hψ_c2.differentiable two_ne_zero x) I 0, hψ_dx 0 x]
+      simp [smul_smul]
+    rw [hlap]; ext i; simp [smul_eq_mul]
+  obtain ⟨hc, _⟩ := levyLeblond_eGamma_lift_of_schrodinger hγ (1 / 2 : ℂ) hψ_c2 hsol
+  let η : (Fin 3 → ℝ) → (Fin 2 → ℂ) :=
+    fun x ↦ (I / 2 : ℂ) • ∑ k : Fin 3, eGamma γ k *ᵥ ((-I) • partialX k ψ x)
+  have hη_c2 : ContDiff ℝ 2 η := by
+    have hdx0 : (fun x ↦ partialX 0 ψ x) = fun x ↦ I • ψ x :=
+      funext fun x ↦ by simpa using hψ_dx 0 x
+    have hdx1 : (fun x ↦ partialX 1 ψ x) = fun _ ↦ 0 :=
+      funext fun x ↦ by simpa using hψ_dx 1 x
+    have hdx2 : (fun x ↦ partialX 2 ψ x) = fun _ ↦ 0 :=
+      funext fun x ↦ by simpa using hψ_dx 2 x
+    have hη_eq : η = fun x ↦ (I / 2 : ℂ) • (eGamma γ 0 *ᵥ ψ x) := by
+      ext x i
+      simp only [η, Fin.sum_univ_three, hdx0, hdx1, hdx2, smul_zero, Matrix.mulVec_zero,
+        add_zero, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul]
+      linear_combination -((eGamma γ 0 *ᵥ ψ x) i * I / 2) * I_sq
+    rw [hη_eq]
+    have hmul : ContDiff ℝ 2 (fun x ↦ eGamma γ 0 *ᵥ ψ x) := by
+      rw [contDiff_pi]
+      intro i
+      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+      exact (contDiff_const.mul
+        ((ContinuousLinearMap.proj (R := ℝ) (0 : Fin 2)).contDiff.comp hψ_c2)).add
+        (contDiff_const.mul
+          ((ContinuousLinearMap.proj (R := ℝ) (1 : Fin 2)).contDiff.comp hψ_c2))
+    exact (contDiff_const (c := (I / 2 : ℂ))).smul hmul
+  have hne : ∃ x, ψ x ≠ 0 := ⟨0, fun h ↦ by
+    have h0 := congrFun h 0
+    simp [ψ] at h0⟩
+  exact ⟨ψ, η, hψ_c2, hne, hc,
+    (levyLeblond_eGamma_coupled_implies_schrodinger hγ (1 / 2 : ℂ) hψ_c2 hη_c2 hc).1⟩
 
 end LevyLeblond
 

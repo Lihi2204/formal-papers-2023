@@ -50,7 +50,7 @@ integral-remainder and Hessian-ratio bridges, Bregman co-coercivity (`lem:A-norm
 ## Source correspondence
 
 Formalized from the compiled (`\preprintfalse`) JMLR revision of `arXiv:2309.02014`
-(dated `2023-09-05`; distinct from the longer preprint `arXiv:2309.02014v2` cited in
+(dated `2023-09-05`; distinct from the longer preprint `arXiv:2309.02014v3` cited in
 `main.tex:131`):
 
 * `theory.tex` (compiled): `\label{def:QuadReg}`,

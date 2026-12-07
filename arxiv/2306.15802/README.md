@@ -1,5 +1,7 @@
 # `arxiv-2306.15802` — Implicit Boundary Conditions in Partial Differential Equations Discretizations: Identifying Spurious Modes and Model Reduction
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization under standard Lean axioms of:
 
 > Pascal R. Karam, Bassam Bamieh, *Implicit Boundary Conditions in Partial Differential Equations Discretizations: Identifying Spurious Modes and Model Reduction*, *J. Comput. Phys.* **500** (2024), 112743 (`arXiv:2306.15802`).
@@ -9,7 +11,7 @@ Lean 4 (`v4.36.0`) formalization under standard Lean axioms of:
 - **Title**: *Implicit Boundary Conditions in Partial Differential Equations Discretizations: Identifying Spurious Modes and Model Reduction*
 - **Author(s)**: Pascal R Karam, Bassam Bamieh
 - **Copyright**: Copyright © 2023 Pascal R Karam, Bassam Bamieh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.15802 (`arXiv:2306.15802`); DOI: https://doi.org/10.1016/j.jcp.2023.112743; J. Comput. Phys. 500 (2024)
+- **Source**: https://arxiv.org/abs/2306.15802 (`arXiv:2306.15802v2`); DOI: https://doi.org/10.1016/j.jcp.2023.112743; J. Comput. Phys. 500 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

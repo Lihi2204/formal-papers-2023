@@ -42,11 +42,11 @@ quantum systems* (`arXiv:2309.06836v1`), under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `umekawa-lee-hatano.tex` (`arXiv:2309.06836v1`):
-- Subsection 2.1 (`\label{hashed operatorの例}`, lines 183–248): `kirkwoodDiracHashedOp`,
+- Subsection 2.1 (Equations (9)–(24), lines 183–248): `kirkwoodDiracHashedOp`,
   `kirkwoodDiracHashedOp2`, `wignerHashedOp`, `wignerHashedOp2`, `sAlphaHashedOp`,
   `margenauHillHashedOp`, `bornJordanHashedOp`, `kirkwoodDiracDist`, `kirkwoodDiracDist2`,
   `wignerDist`, `wignerDist2`, `HasStandardMarginals2`.
-- Subsection 2.2 (`\label{real QJSD}`, lines 269–306):
+- Subsection 2.2 (Equations (25)–(29), lines 269–306):
   `IsRealDist`, `IsHermitianQJSD`, `qjpd_isRealDist_forall_iff_isHermitianQJSD`,
   `isHermitianQJSD_qjsd_iff_conjTranspose_neg`, `isHermitianQJSD_wigner`,
   `isRealDist_wignerDist`, `isHermitian_quantize_of_isHermitianQJSD`.

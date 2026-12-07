@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Kalarickal, David Rotunno, Salil
    Singh, and Tomasz Tkocz, "Convexity properties of sections of 1-symmetric bodies and
-   Rademacher sums", arXiv:2312.13922 (v1), https://arxiv.org/abs/2312.13922 (published in
+   Rademacher sums", arXiv:2312.13922 (v3), https://arxiv.org/abs/2312.13922 (published in
    Proc. Amer. Math. Soc. Ser. B 12 (2025), 187-196). Original paper copyright (c) 2023-2024
    the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5, see
@@ -25,7 +25,7 @@ Formalization of Section 1 (`eq:VK-def`, `eq:VKa-def`, Theorem 1 / `thm:Schur`, 
 `thm:Bus`, Aliev's cube theorem), Section 2.1 (proof of Theorem 1), and Section 3.1 (Aliev's
 extreme-point lemma extension for origin-symmetric bodies and Theorem 6 / `thm:l_infty`) of
 Joseph Kalarickal, David Rotunno, Salil Singh, and Tomasz Tkocz, *"Convexity properties of
-sections of 1-symmetric bodies and Rademacher sums"* (`arXiv:2312.13922v1`), proved under standard
+sections of 1-symmetric bodies and Rademacher sums"* (`arXiv:2312.13922v3`), proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -83,7 +83,7 @@ Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2312.13922v1`):
+Anchored to `main.tex` (`arXiv:2312.13922v3`):
 * Section 1 (`eq:VK-def`, `eq:VKa-def`, lines 107–119):
   `Papers.arxiv_2312_13922.affineSectionChessboardSlice`,
   `Papers.arxiv_2312_13922.chessboardConstant`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haibo Li, "Subspace projection
-   regularization for large-scale Bayesian linear inverse problems", arXiv:2310.18618 (v1),
+   regularization for large-scale Bayesian linear inverse problems", arXiv:2310.18618 (v2),
    https://arxiv.org/abs/2310.18618. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2310_18618.LagrangeDecay
 
 This module formalizes under standard Lean axioms the solution-subspace structure and canonical
 angle distance theory from Section 4 of Haibo Li, *Subspace projection regularization for
-large-scale Bayesian linear inverse problems* (`arXiv:2310.18618v1`):
+large-scale Bayesian linear inverse problems* (`arXiv:2310.18618v2`):
 
 1. **GSVD Fourier coefficients and odd-power Krylov subspace representation**: the whitened GSVD
    Fourier coefficient vector `gsvdFourierCoeff g b = U_{A,r}ᵀ L_M b`, spectral similarity

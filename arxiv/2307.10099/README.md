@@ -1,5 +1,7 @@
 # Formalization of *Memory Efficient And Minimax Distribution Estimation Under Wasserstein Distance Using Bayesian Histograms* (`arXiv:2307.10099v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Peter Matthew Jacobs, Lekha Patel, Anirban Bhattacharya, and Debdeep Pati, *Memory Efficient And Minimax Distribution Estimation Under Wasserstein Distance Using Bayesian Histograms* (`arXiv:2307.10099v1`, July 2023).
 
 All formalized definitions, theorems, counterexamples, and repairs are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

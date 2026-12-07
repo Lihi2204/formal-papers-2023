@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 /-!
 # Topological Mixing and Necessary Conditions on the Quarter-Plane Lattice
 
-This module formalizes Section 4 of `arXiv:2312.13934v1` for backward shifts on the rooted
+This module formalizes Section 4 of `arXiv:2312.13934v2` for backward shifts on the rooted
 quarter-plane lattice graph $G_\infty$ over $\mathbb{N} \times \mathbb{N}$. All results in this
 module are proved under standard Lean axioms:
 
@@ -76,7 +76,7 @@ module are proved under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Section 4):
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Section 4):
 `\label{nxn}` (Statements 1 and 2, `\eqref{who}`) and `\label{nec}`.
 
 ## Formalization Notes

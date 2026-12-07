@@ -20,7 +20,7 @@ import TauCeti.Algebra.BigOperators.NatAntidiagonal
 
 This module provides the commutative-algebra and multilinear infrastructure for Section 5.2 of
 Jia Zhao, Senrong Xu, and Yu Qiao, *"Post Lie-Yamaguti algebras, relative Rota-Baxter operators
-of nonzero weights, and their deformations"* (`arXiv:2304.06324`), under standard Lean axioms:
+of nonzero weights, and their deformations"* (`arXiv:2304.06324v1`), under standard Lean axioms:
 
 - **Base change of Lie–Yamaguti algebras and actions (`BaseChangeYamaguti`)**:
   tensor base change `S ⊗[R] G` equipped with its `S`-Lie–Yamaguti algebra structure
@@ -35,9 +35,9 @@ of nonzero weights, and their deformations"* (`arXiv:2304.06324`), under standar
   (`truncVal_bracket`, `truncVal_triple`, `truncVal_rho`, `truncVal_theta`, `truncVal_derivOp`).
 
 Linear deformations (Section 5.2.1), higher-order deformations (Section 5.2.2), and formal
-power-series deformations are formalized in `Papers/arxiv-2304.06324/LinearDeformations.lean`,
-`Papers/arxiv-2304.06324/HigherDeformations.lean`, and
-`Papers/arxiv-2304.06324/FormalDeformations.lean`.
+power-series deformations are formalized in `Papers/arxiv_2304_06324/LinearDeformations.lean`,
+`Papers/arxiv_2304_06324/HigherDeformations.lean`, and
+`Papers/arxiv_2304_06324/FormalDeformations.lean`.
 
 ## Source correspondence
 
@@ -46,8 +46,8 @@ power-series deformations are formalized in `Papers/arxiv-2304.06324/LinearDefor
 
 ## Formalization notes
 
-None (see `Papers/arxiv-2304.06324/LinearDeformations.lean`, `HigherDeformations.lean`, and
-`Papers/arxiv-2304.06324/README.md` for the Section 5.2 source discrepancies).
+None (see `Papers/arxiv_2304_06324/LinearDeformations.lean`, `HigherDeformations.lean`, and
+`README.md` for the Section 5.2 source discrepancies).
 -/
 
 public section

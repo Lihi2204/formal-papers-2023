@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import Papers.arxiv_2302_11945.DarbouxFourPDEAlgebra
 Smooth 2D differential-operator realization of the 2D Darboux space $D_{\mathrm{IV}}$ system,
 algebraic commutator verification of the repaired integral $\hat{X}_2^{\mathrm{fix}}$ and its
 hyperbolic companion $\hat{X}_2^{\cosh}$, exact third commutator, operator identity, and Casimir
-$K_4$, plus counterexamples to the literal Section 3.4 PDE claims (`arXiv:2302.11945v1`,
+$K_4$, plus counterexamples to the literal Section 3.4 PDE claims (`arXiv:2302.11945v2`,
 lines 680–692).
 
 ## Main declarations
@@ -53,7 +53,7 @@ lines 680–692).
 
 ## Source correspondence
 
-* Section 3.4 (lines 680–692) of Marquette–Zhang–Zhang, `arXiv:2302.11945v1`.
+* Section 3.4 (lines 680–692) of Marquette–Zhang–Zhang, `arXiv:2302.11945v2`.
 
 ## Formalization Notes
 
@@ -151,7 +151,7 @@ theorem isOpen_darbouxFourDomain (α β : ℝ) : IsOpen (darbouxFourDomain α β
         (2 * α) • (mulOp (darbouxFourPhi4 α β) * lap))) -
     (α * c₄) • mulOp (darbouxFourExpNegV α β * darbouxFourDenom α β)
 
-/-- Literal second-order operator from lines 683–685 of `arXiv:2302.11945v1`, with
+/-- Literal second-order operator from lines 683–685 of `arXiv:2302.11945v2`, with
 `+ 4 c₄ e^{-v} / (\beta - 2 \alpha \cos u)`. -/
 @[expose] noncomputable def pdeX₂Paper (α β c₄ : ℝ) :
     Module.End ℝ (SmoothSection (darbouxFourDomain α β)) :=
@@ -681,7 +681,7 @@ theorem pdeCasimir_eq (α β c₄ : ℝ) :
     (pde_X₂_products α β c₄).2).2
 
 /-- Exact operator identity on `SmoothSection (darbouxFourDomain α β)` replacing line 689 of
-`arXiv:2302.11945v1`. -/
+`arXiv:2302.11945v2`. -/
 theorem pde_operator_identity (α β c₄ : ℝ) :
     (1 / 2 : ℝ) • anticomm (pdeX₂Plus α β c₄) (-pdeX₂Fix α β c₄) + pdeX₁ α β ^ 4 +
         (5 / 4 + c₄) • pdeX₁ α β ^ 2 - β • (ham4 α β c₄ * pdeX₁ α β ^ 2) +
@@ -799,7 +799,7 @@ private lemma pdeX₂Plus_0_1_1_coordY :
     LinearMap.add_apply, h1, h2, smul_zero, zero_add, h4, h3, add_zero, mulOp_apply, mul_one]
 
 /-- Counterexample on `SmoothSection (darbouxFourDomain 0 1)` disproving literal `\eqref{eq:44}`
-(`arXiv:2302.11945v1`, line 687) for both `pdeX₂Fix` and `(pdeX₁, pdeX₂Plus, -pdeX₂Fix)`. -/
+(`arXiv:2302.11945v2`, line 687) for both `pdeX₂Fix` and `(pdeX₁, pdeX₂Plus, -pdeX₂Fix)`. -/
 theorem erratum_eq44_PDE :
     comm (pdeX₁ 0 1) (comm (pdeX₁ 0 1) (pdeX₂Fix 0 1 1)) ≠ -pdeX₂Fix 0 1 1 ∧
       (comm (pdeX₂Fix 0 1 1) (comm (pdeX₁ 0 1) (pdeX₂Fix 0 1 1)) = 0 ∧
@@ -854,7 +854,7 @@ theorem erratum_eq44_PDE :
     exact eval_d4_smul_one_ne_zero 2 (by norm_num) h1
 
 /-- Counterexample on `SmoothSection (darbouxFourDomain 0 1)` disproving literal line 689 of
-`arXiv:2302.11945v1` (`-1/2 {X₂, F} + H₄² + β H₄ X₁² + X₁⁴ + β H₄ + (5 + 4 c₄) X₁² + 4 c₄ = 0`)
+`arXiv:2302.11945v2` (`-1/2 {X₂, F} + H₄² + β H₄ X₁² + X₁⁴ + β H₄ + (5 + 4 c₄) X₁² + 4 c₄ = 0`)
 for both `(pdeX₂Plus, -pdeX₂Fix)` and `(pdeX₂Fix, comm pdeX₁ pdeX₂Fix)`. -/
 theorem erratum_line689_operator_identity_PDE :
     -(1 / 2 : ℝ) • anticomm (pdeX₂Plus 0 1 1) (-pdeX₂Fix 0 1 1) + ham4 0 1 1 ^ 2 +
@@ -1035,7 +1035,7 @@ private lemma erratum_line691_casimir_PDE_fix :
   norm_num [Real.exp_zero, Real.cos_zero, Real.sin_zero] at hmk
 
 /-- Counterexample on `SmoothSection (darbouxFourDomain 0 1)` showing literal line 691 of
-`arXiv:2302.11945v1` fails centrality for both `(pdeX₂Plus, -pdeX₂Fix)` (fails `[K₄, X₂^+] = 0`)
+`arXiv:2302.11945v2` fails centrality for both `(pdeX₂Plus, -pdeX₂Fix)` (fails `[K₄, X₂^+] = 0`)
 and `(pdeX₂Fix, comm pdeX₁ pdeX₂Fix)` (fails `[X₁, K₄] = 0`). -/
 theorem erratum_line691_casimir_PDE :
     (let K_hyp := -(1 / 2 : ℝ) • anticomm (pdeX₂Plus 0 1 1) (-pdeX₂Fix 0 1 1) +

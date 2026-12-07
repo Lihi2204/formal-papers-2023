@@ -38,8 +38,8 @@ Lele Wang, *"Noisy Computing of the $\mathsf{OR}$ and $\mathsf{MAX}$ Functions"*
 
 - `journal_paper.tex`:
   - Section 1.3 (line 183): `bscKL`, `Real.binEntropy`.
-  - Section 2.1 (`\label{sec:problem}`, `\label{eqn:def_or}`): `noisyOrFun`, `orQueryEnv`.
-  - Section 2.2 (`\label{remark:or_max_relation}`): `maxIndex`, `maxQueryEnv`,
+  - Section 2.1: `noisyOrFun`, `orQueryEnv`.
+  - Section 2.2: `maxIndex`, `maxQueryEnv`,
     `maxQueryEnv_const_zero_eq_const_one`, `orQueryEnv_const_false_ne_const_true`.
 
 ## Formalization Notes
@@ -171,19 +171,19 @@ theorem noisyOrFun_def {n : ℕ} (x : Fin n → Bool) :
     noisyOrFun x = decide (∃ i : Fin n, x i = true) := (rfl)
 
 /-- Equation (1): `noisyOrFun x = true` if and only if there exists $i \in [n]$ with $x_i = 1$. -/
-@[simp, grind =]
+@[grind =]
 theorem noisyOrFun_eq_true_iff {n : ℕ} {x : Fin n → Bool} :
     noisyOrFun x = true ↔ ∃ i : Fin n, x i = true := by simp [noisyOrFun_def]
 
 /-- Equation (1): `noisyOrFun x = false` if and only if $x_i = 0$ for all $i \in [n]$. -/
-@[simp, grind =]
+@[grind =]
 theorem noisyOrFun_eq_false_iff {n : ℕ} {x : Fin n → Bool} :
     noisyOrFun x = false ↔ ∀ i : Fin n, x i = false := by simp [noisyOrFun_def]
 
 /-- On the all-`false` sequence, `noisyOrFun` evaluates to `false`. -/
 @[simp, grind =]
 theorem noisyOrFun_const_false (n : ℕ) :
-    noisyOrFun (fun _ : Fin n ↦ false) = false := by simp
+    noisyOrFun (fun _ : Fin n ↦ false) = false := by simp [noisyOrFun_eq_false_iff]
 
 /-- Probability of observing `true` ($1$) when a noiseless bit `b : Bool` is passed through a
 binary symmetric channel $\mathrm{BSC}(p)$ with crossover probability $p$, matching
@@ -267,7 +267,7 @@ noncomputable def maxIndex {n : ℕ} [NeZero n] (x : Fin n → ℝ) : Fin n :=
 /-- `maxIndex x` always attains the maximum of `x`. -/
 theorem isMaxIndex_maxIndex {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
     IsMaxIndex x (maxIndex x) := fun j ↦
-  (Classical.choose_spec (Finset.exists_max_image Finset.univ x Finset.univ_nonempty)).2
+  (Classical.choose_spec (Finset.exists_max_image Finset.univ x Finset.univ_nonempty)).right
     j (Finset.mem_univ j)
 
 /-- Whenever `i` is a strict maximum index of `x`, `maxIndex x = i`. -/
@@ -285,18 +285,18 @@ theorem strictMaxIndex_maxIndex_of_injective {n : ℕ} [NeZero n] {x : Fin n →
 /-- Query environment for the noisy $\mathsf{MAX}$ problem: submitting a pairwise comparison query
 $q = (i, j) \in \mathrm{Fin}\ n \times \mathrm{Fin}\ n$ returns
 $Y = \mathbbm{1}_{\{x_i < x_j\}} \oplus Z$ with probability
-`bscBitParam p (decide (x q.1 < x q.2))` of observing `true`. -/
+`bscBitParam p (decide (x q.fst < x q.snd))` of observing `true`. -/
 noncomputable def maxQueryEnv {n : ℕ} (p : ℝ) (x : Fin n → ℝ) (q : Fin n × Fin n) : ℝ :=
-  bscBitParam p (decide (x q.1 < x q.2))
+  bscBitParam p (decide (x q.fst < x q.snd))
 
 /-- Definitional unfolding of `maxQueryEnv`. -/
 theorem maxQueryEnv_def {n : ℕ} (p : ℝ) (x : Fin n → ℝ) (q : Fin n × Fin n) :
-    maxQueryEnv p x q = bscBitParam p (decide (x q.1 < x q.2)) := (rfl)
+    maxQueryEnv p x q = bscBitParam p (decide (x q.fst < x q.snd)) := (rfl)
 
 /-- Pointwise evaluation of `maxQueryEnv`. -/
 @[simp, grind =]
 theorem maxQueryEnv_apply {n : ℕ} (p : ℝ) (x : Fin n → ℝ) (q : Fin n × Fin n) :
-    maxQueryEnv p x q = if x q.1 < x q.2 then 1 - p else p := by
+    maxQueryEnv p x q = if x q.fst < x q.snd then 1 - p else p := by
   simp [maxQueryEnv_def, bscBitParam_def]
 
 /-- Embedding of `Bool` into `ℝ` mapping `true ↦ 1` and `false ↦ 0` for Remark 2.1. -/
@@ -313,7 +313,7 @@ theorem boolToReal_true : boolToReal true = 1 := (rfl)
 @[simp, grind =]
 theorem boolToReal_false : boolToReal false = 0 := (rfl)
 
-/-- Remark 2.1 (`\label{remark:or_max_relation}`): for a bit vector
+/-- Remark 2.1: for a bit vector
 $x : \mathrm{Fin}\ n \to \mathrm{Bool}$ with $n \ge 1$, the boolean $\mathsf{OR}$ value
 `noisyOrFun x = true` is equivalent to the maximum value
 `(boolToReal ∘ x) (maxIndex (boolToReal ∘ x)) = 1`. -/
@@ -334,7 +334,7 @@ theorem noisyOrFun_eq_true_iff_boolToReal_maxIndex_eq_one {n : ℕ} [NeZero n]
     · simp [hmax] at h
     · rfl
 
-/-- Remark 2.1 (`\label{remark:or_max_relation}`): under the pairwise comparison query model
+/-- Remark 2.1: under the pairwise comparison query model
 `maxQueryEnv`, the all-zero vector $\mathbf{0}$ and the all-one vector $\mathbf{1}$ induce the
 exact same query response distribution (every comparison $x_i < x_j$ is `false`), so noisy
 comparison queries cannot distinguish $\mathbf{0}$ from $\mathbf{1}$. -/
@@ -342,7 +342,7 @@ theorem maxQueryEnv_const_zero_eq_const_one (n : ℕ) (p : ℝ) :
     maxQueryEnv p (fun _ : Fin n ↦ (0 : ℝ)) = maxQueryEnv p (fun _ : Fin n ↦ (1 : ℝ)) := by
   ext q; simp
 
-/-- Remark 2.1 (`\label{remark:or_max_relation}`): in contrast to `maxQueryEnv`, under the
+/-- Remark 2.1: in contrast to `maxQueryEnv`, under the
 bit-reading query model `orQueryEnv` with $p \neq 1/2$ and $n \ge 1$, the all-`false` vector and
 the all-`true` vector induce distinct query distributions. -/
 theorem orQueryEnv_const_false_ne_const_true {n : ℕ} [NeZero n] {p : ℝ} (hp : p ≠ 1 / 2) :

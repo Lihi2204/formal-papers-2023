@@ -1,5 +1,7 @@
 # `arxiv-2302.10562` — Renewable Energy Expansion under Taxes and Subsidies: A Transmission Operator's Perspective
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of:
 
 > Nikita Belyak, Steven A. Gabriel, Nikolay Khabarov, and Fabricio Oliveira, *Renewable Energy Expansion under Taxes and Subsidies: A Transmission Operator's Perspective*, `arXiv:2302.10562v5` (2024-04-02, `main.tex`, DOI `10.1016/j.jclepro.2024.141955`; initial `v1` 2023-02-21 title *Optimal transmission expansion planning in the context of renewable energy integration policies*).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Tao Liu, Ruida Zhou, P. R.
    Kumar, Shahin Shahrampour, "Provably Fast Convergence of Independent Natural Policy Gradient
-   for Markov Potential Games", arXiv:2310.09727 (v1), https://arxiv.org/abs/2310.09727v1.
+   for Markov Potential Games", arXiv:2310.09727 (v2), https://arxiv.org/abs/2310.09727v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 This module formalizes the independent natural policy gradient (multiplicative-weights) update
 for infinite-horizon $\gamma$-discounted Markov potential games and proves its $O(1/K)$ ergodic
-Nash-equilibrium gap convergence rate for `arXiv:2310.09727v1`, under standard Lean axioms:
+Nash-equilibrium gap convergence rate for `arXiv:2310.09727v2`, under standard Lean axioms:
 
 * The decentralized independent NPG update (`StochasticGame.mpgNpgStep`), its equivalence with
   additive softmax parameter ascent (`StochasticGame.mpgNpgStep_softmaxPolicy`), trajectory

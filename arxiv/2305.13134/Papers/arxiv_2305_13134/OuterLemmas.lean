@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kananart Kuwaranancharoen, Shreyas
-   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v1),
+   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v2),
    https://arxiv.org/abs/2305.13134, DOI: https://doi.org/10.1080/02331934.2024.2402923.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
 /-!
 # Outer Approximation Propositions and Structural Lemmas
 
-Formalizes Propositions 4.1–4.2 and Lemmas 4.3–4.7 of `arXiv:2305.13134v1`
+Formalizes Propositions 4.1–4.2 and Lemmas 4.3–4.7 of `arXiv:2305.13134v2`
 (Kuwaranancharoen and Sundaram, *The Minimizer of the Sum of Two Strongly Convex Functions*).
 
 ## Main declarations

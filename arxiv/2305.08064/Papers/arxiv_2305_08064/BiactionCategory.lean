@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Tim Stokes, "Ehresmann-Schein-Nambooripad theorems for classes of biunary
-   semigroups", arXiv:2305.08064 (v1), https://arxiv.org/abs/2305.08064.
+   semigroups", arXiv:2305.08064 (v2), https://arxiv.org/abs/2305.08064.
    Copyright (c) 2023 Tim Stokes, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -20,7 +20,7 @@ Object-free small categories, their equivalence with `Papers.arxiv_2305_08064.Sm
 the restricted
 product category ${\mathcal C}(S)$ of a cat-semigroup $S$, categories with biaction, transcription
 and Ehresmann biactions, match-up characterizations of `(TC4)` and `(TC4a)`, counterexamples, and
-biaction functors following Tim Stokes (`arXiv:2305.08064v1`, Sections 1–3).
+biaction functors following Tim Stokes (`arXiv:2305.08064v2`, Sections 1–3).
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ biaction functors following Tim Stokes (`arXiv:2305.08064v1`, Sections 1–3).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.08064v1`):
+- `main.tex` (`arXiv:2305.08064v2`):
   - Section 1 (`\label{sec:intro}`, lines 68–77, 102–126):
     `Papers.arxiv_2305_08064.ObjectFreeCategory`,
     `Papers.arxiv_2305_08064.ObjectFreeCategory.identities`,

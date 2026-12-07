@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Mathlib.Order.BoundedOrder.Basic
 # Constructive and Predicative Univalent Foundations: Basic Type Theory
 
 Chapter 2, Sections 2.1–2.6 of Tom de Jong, *Domain Theory in Constructive and Predicative
-Univalent Foundations* (`arXiv:2301.12405v1`), formalized under standard Lean axioms.
+Univalent Foundations* (`arXiv:2301.12405v8`), formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,30 +39,29 @@ Univalent Foundations* (`arXiv:2301.12405v1`), formalized under standard Lean ax
 
 ## Source correspondence
 
-- , ,  →
+- §§2.1–2.2 (`no-cumulativity`, `lift-to-higher-universes`, `lc-if-invertible`, `Id-of-Sigma`) →
   `univLift`, `univLiftEquiv`, `isLeftCancellable_of_invertibleData`, `sigmaEqEquiv`, `prodEqEquiv`
-- , ,  → `NonDepNaiveFunExt`,
+- §2.2 & §2.5 (`naive-fun-ext`, `fun-ext-alt`, `def:fun-ext`) → `NonDepNaiveFunExt`,
   `NaiveFunExt`, `naiveFunExt_of_nonDepNaiveFunExt`, `funExt_alt_equiv`, `naiveFunExt_holds`,
   `funEqEquivHomotopy`, `FunExtIn`, `isEquivMap_happly`, `subsingleton_funExtIn`
-- , ,
-  → `Omega`, `singletonData_cospan`, `singletonDataSigmaEq`, `leastRootType`
-- , ,  →
+- §2.3 (`def:Omega`, `singleton-type-is-singleton`, `examples-of-(sub)singletons`) →
+  `Omega`, `singletonData_cospan`, `singletonDataSigmaEq`, `leastRootType`
+- §2.3 (`Hedberg-Lemma`, `set-if-subsingleton`, `lc-to-prop`) →
   `hedbergPathAdjust`, `hedberg_lemma`, `isHSet_of_isSubsingleton`, `isHSet_of_isLeftCancellable`
-- , , ,
-   → `subsingleton_sigma`, `isHSet_sigma`, `subsingleton_pi`,
+- §2.3 (`Sigma-is-prop`, `Pi-is-prop`, `subsingleton-criterion`, `being-prop-is-prop`) →
+  `subsingleton_sigma`, `isHSet_sigma`, `subsingleton_pi`,
   `isHSet_pi`, `isSubsingleton_of_to_isSingleton`, `instSubsingletonSingletonData`
-- ,  → `PropExtType`, `omegaEqEquivElEquiv`,
+- §2.3.3 (`def:prop-ext`, `Omega-is-set`) → `PropExtType`, `omegaEqEquivElEquiv`,
   `isHSet_omega`, `isHSet_subtype_subsingleton_of_propExt`, `subsingleton_propExtType`
-- , ,
-  , , ,
-  , ,
-   → `IsEmbeddingMap`, `IsEquivMap`,
+- §2.4 (`def:embedding-equivalence`, `being-equiv-is-prop`, `equiv-iff-invertible`,
+  `embedding-criterion`, `def:subtype`, `prop-subtype`, `subtype-of-equivalences`,
+  `sections-to-sets-are-embeddings`) → `IsEmbeddingMap`, `IsEquivMap`,
   `isEquivMap_iff_bijective`, `isEmbeddingMap_iff_ap_bijective`, `SubtypeData`, `sigmaSubtypeData`,
   `embeddingSubtypeData`, `equivSubtypeData`, `isEmbeddingMap_sigma_fst`, `sigma_eq_iff_fst_eq`,
   `SectionRetract.isEmbeddingMap_sec`
-- , , ,
-  , ,
-   → `piSigmaDistrEquiv`, `IsInhabitedType`,
+- §2.6 (`Pi-Sigma-distr`, `def:inhabited`, `corestrictions-are-surjections`,
+  `surjection-induction`, `factor-map-through-corestriction`,
+  `constant-map-to-set-factors-through-truncation`) → `piSigmaDistrEquiv`, `IsInhabitedType`,
   `isSurjection_corestriction`, `surjection_induction`, `factor_through_corestriction`,
   `factorThroughTrunc`, `constant_map_to_set_factors_through_trunc`
 

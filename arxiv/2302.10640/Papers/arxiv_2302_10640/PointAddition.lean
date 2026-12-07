@@ -58,7 +58,7 @@ polynomial and field algebra under standard Lean axioms.
 
 Formalizes Subsection 2.3 (`main.tex` lines 217–350) of David Kurniadi Angdinata and Junyan Xu,
 *An Elementary Formal Proof of the Group Law on Weierstrass Elliptic Curves in any
-Characteristic*, `arXiv:2302.10640v1`:
+Characteristic*, `arXiv:2302.10640v2`:
 
 * Negation polynomial, involution, and Lemma 3 (`\label{lem:nonsingular_neg}`, lines 239–269):
   `evalEval_negPolynomial`, `negY_involutive`, `equation_negY_iff`,

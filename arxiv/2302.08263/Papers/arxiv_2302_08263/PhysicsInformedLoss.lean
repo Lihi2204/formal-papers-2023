@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Zhanhong Ye, Xiang Huang, Hongsheng Liu,
    Bin Dong, "Meta-Auto-Decoder: A Meta-Learning Based Reduced Order Model for Solving
    Parametric Partial Differential Equations", arXiv:2302.08263,
-   https://arxiv.org/abs/2302.08263v1, DOI: https://doi.org/10.1007/s42967-023-00293-7. Original
+   https://arxiv.org/abs/2302.08263v2, DOI: https://doi.org/10.1007/s42967-023-00293-7. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ existence and latent norm bounds, nearest-parameter initialization, and the exac
 decoder-width manifold learning scenarios (together with the $c$-gap separation between `MAD-L` and
 `MAD-LM`) from Section 3 and Section 4.1 of Zhanhong Ye, Xiang Huang, Hongsheng Liu, and Bin Dong,
 *Meta-Auto-Decoder: A Meta-Learning Based Reduced Order Model for Solving Parametric Partial
-Differential Equations* (`arXiv:2302.08263v1`).
+Differential Equations* (`arXiv:2302.08263v2`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ Differential Equations* (`arXiv:2302.08263v1`).
 
 ## Source correspondence
 
-* `sn-article.tex` (`arXiv:2302.08263v1`, `sec:methodology`):
+* `sn-article.tex` (`arXiv:2302.08263v2`, `sec:methodology`):
   - `eq:PIloss` (and Section 4.1, line 920): `Papers.arxiv_2302_08263.piLoss`,
     `Papers.arxiv_2302_08263.piLossLp`, `Papers.arxiv_2302_08263.piLossLp_two`,
     `Papers.arxiv_2302_08263.piLoss_nonneg`, `Papers.arxiv_2302_08263.piLossLp_nonneg`,

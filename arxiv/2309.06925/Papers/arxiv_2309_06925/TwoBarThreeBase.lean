@@ -21,8 +21,8 @@ import Mathlib.Tactic.Ring
 # Subsections 3.3--3.8 & Section 4: Period-10 Words for $\{\overline{2}, 3\}_\ell$
 
 This module develops the unified period-10 word encoding `pWord a s₀ N` covering all eight motivic
-Euler sum families of Lemma 3.1 (`lem:2bar3Motivic`) and Theorem 1.1 (`thm:2bar3Motivic`) in Ce Xu
-and Jianqiang Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309.06925v1`),
+Euler sum families of Lemma 3.1 and Theorem 1.1 in Ce Xu
+and Jianqiang Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309.06925v3`),
 and establishes $D_1$-vanishing along with the leading-zero and residue $r \equiv 1, 9 \pmod{10}$
 derivation lemmas used in `TwoBarThree.lean`.
 
@@ -41,18 +41,16 @@ derivation lemmas used in `TwoBarThree.lean`.
 ## Source correspondence
 
 Corresponds to Subsections 3.3--3.8 and Section 4 of `main.tex`
-(`arXiv:2309.06925v1`):
-- Equations `(1.2)`--`(1.3)` (`\label{equ:2bar3original}`, `\label{equ:13bar2original}`) and
-  Lemma 3.1 (`\label{lem:2bar3Motivic}`): `idx23`, `idx232`, `idx32`, `idx323`, `pWord`
-- Subsubsection 3.4.4 (`\label{subsec:2bar3caser=11}`): `pWord_deriv_mod_one`,
-  `pWord_deriv_mod_nine`
+(`arXiv:2309.06925v3`):
+- Equations `(1.2)`--`(1.3)` and Lemma 3.1: `idx23`, `idx232`, `idx32`, `idx323`, `pWord`
+- Subsubsection 3.4.4: `pWord_deriv_mod_one`, `pWord_deriv_mod_nine`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 
@@ -63,23 +61,23 @@ section PeriodTenWords
 /-- The period-10 letter sequence encoding all $\{\overline{2}, 3\}$ and $\{3, \overline{2}\}$
 families: $+1$ at residues $0, 3 \pmod{10}$, $-1$ at residues $5, 8 \pmod{10}$, and $0$
 elsewhere. -/
-def periodTenLetter (k : ℕ) : LevelTwoLetter :=
+@[expose] def periodTenLetter (k : ℕ) : LevelTwoLetter :=
   match k % 10 with
   | 0 | 3 => .pos
   | 5 | 8 => .neg
   | _ => .zero
 
 /-- Valid starting residues $s_0 \in \{0, 3, 5, 8\}$ for period-10 slices. -/
-def IsValidStart (s₀ : ℕ) : Prop :=
+@[expose] def IsValidStart (s₀ : ℕ) : Prop :=
   s₀ = 0 ∨ s₀ = 3 ∨ s₀ = 5 ∨ s₀ = 8
 
 /-- Valid right-endpoint residues $e \equiv 0, 3 \pmod{10}$ (where `periodTenLetter e = .pos`). -/
-def IsValidEnd (e : ℕ) : Prop :=
+@[expose] def IsValidEnd (e : ℕ) : Prop :=
   e % 10 = 0 ∨ e % 10 = 3
 
 /-- Unified level-two word $0^a \cdot P[s_0, \dots, s_0 + N - 1]$ for all $\{\overline{2}, 3\}$
 and $\{3, \overline{2}\}$ compositions. -/
-def pWord (a s₀ N : ℕ) : List LevelTwoLetter :=
+@[expose] def pWord (a s₀ N : ℕ) : List LevelTwoLetter :=
   List.replicate a .zero ++ List.ofFn (fun i : Fin N ↦ periodTenLetter (s₀ + i))
 
 theorem periodTenLetter_def (k : ℕ) :
@@ -235,19 +233,19 @@ end PeriodTenWords
 section FamilyEncodings
 
 /-- The repeated $\{\overline{2}, 3\}_\ell$ signed-index composition. -/
-def idx23 (l : ℕ) : List SignedIndex :=
+@[expose] def idx23 (l : ℕ) : List SignedIndex :=
   List.flatten (List.replicate l [.neg 2, .pos 3])
 
 /-- The composition $(\{\overline{2}, 3\}_\ell, \overline{2})$. -/
-def idx232 (l : ℕ) : List SignedIndex :=
+@[expose] def idx232 (l : ℕ) : List SignedIndex :=
   idx23 l ++ [.neg 2]
 
 /-- The repeated $\{3, \overline{2}\}_\ell$ signed-index composition. -/
-def idx32 (l : ℕ) : List SignedIndex :=
+@[expose] def idx32 (l : ℕ) : List SignedIndex :=
   List.flatten (List.replicate l [.pos 3, .neg 2])
 
 /-- The composition $(\{3, \overline{2}\}_\ell, 3)$. -/
-def idx323 (l : ℕ) : List SignedIndex :=
+@[expose] def idx323 (l : ℕ) : List SignedIndex :=
   idx32 l ++ [.pos 3]
 
 theorem idx23_def (l : ℕ) :

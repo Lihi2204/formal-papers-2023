@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffry L. Hirst, Carl Mummert, "Banach's
-   theorem in higher order reverse mathematics", arXiv:2303.05355 (v1),
+   theorem in higher order reverse mathematics", arXiv:2303.05355 (v2),
    https://arxiv.org/abs/2303.05355, DOI: https://doi.org/10.3233/COM-230453. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Tauto
 
 This module formalizes all propositions and corollaries of Section 2 ("Countability") of
 Jeffry L. Hirst and Carl Mummert, *Banach's theorem in higher order reverse mathematics*
-(`main.tex`, `arXiv:2303.05355v1`, lines 236–329):
+(`main.tex`, `arXiv:2303.05355v2`, lines 236–329):
 
 1. **Refutation of $\mathsf{C}_{\mathrm{enum}}$ in $\mathsf{RCA}_0^2$**: Cantor diagonalization
    $g(m) = 1 \mathbin{\dot{-}} f_m(m)$ refutes countable binary enumeration both in second-order
@@ -66,7 +66,7 @@ Jeffry L. Hirst and Carl Mummert, *Banach's theorem in higher order reverse math
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.05355v1`, Section 2):
+- `main.tex` (`arXiv:2303.05355v2`, Section 2):
   - `Proposition` (lines 257–266): `not_codedBinEnum_of_modelsRCA0`,
     `not_modelsCodedBinEnum_of_modelsRCA0`, `not_modelsCEnum_of_rca02`,
     `not_modelsCEnum_of_isRCA0Omega`.

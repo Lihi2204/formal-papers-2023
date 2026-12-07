@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,13 +21,13 @@ public import Papers.arxiv_2309_06325.HermitianCalculus
 public import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Basic
 
 /-!
-# Core Definitions for STIN Rate-Splitting Precoding (`arXiv:2309.06325v1`, Section II)
+# Core Definitions for STIN Rate-Splitting Precoding (`arXiv:2309.06325v4`, Section II)
 
 Canonical mathematical definitions for the network geometry, physical link budget, uniform planar
 array (UPA) steering vectors, Rician satellite and Rayleigh terrestrial channel laws, linear MMSE
 CSIT estimation error covariances, 1-layer Rate-Splitting (RS) transmit/receive signal model, and
 instantaneous and imperfect-CSIT lower-bound spectral efficiencies (Problem `P₁`) from Section II
-of `arXiv:2309.06325v1` under standard Lean axioms.
+of `arXiv:2309.06325v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,17 +43,17 @@ of `arXiv:2309.06325v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2309.06325v1`), Sections II-A–II-D
-  (lines 207–450).
+- `main.tex` (`arXiv:2309.06325v4`), Sections II-A–II-D
+  (lines 240–507).
 
 ## Formalization Notes
 
-In unnumbered `SINR_{c,k}` (line 377), step `(a)` (line 408), and Eq. (24)
-(`\label{R_com_TU_lower}`, line 418), the terrestrial user common-stream satellite signal and
-estimation-error terms carry uniform `P_s / P_t` power scaling derived from
-`s_c, s_{p,i} ~ CN(0, P_s)` and `m_j ~ CN(0, P_t)` in Eq. (16) (`\label{rx_bs}`, matching the
-printed formula when `P_s = P_t`). Counterexamples and equivalence proofs are in `SignalAndRates`
-and `StinGpi`.
+In `arXiv:2309.06325v4`, Eq. (12) (line 418), Eq. (19) (line 462), and Eq. (20) (line 464)
+divide numerator and denominator by `P_s` (putting `P_t / P_s` on BS terms and `σ² / P_s` on
+noise), consistent with `s_c, s_{p,i} ~ CN(0, P_s)` and `m_j ~ CN(0, P_t)` in Eq. (10)
+(line 396). Here `sinrCommonTu` and `rateCommonTuLb` normalize uniformly by `P_t` (placing
+`P_s / P_t` on satellite terms and `σ² / P_t` on noise), which is algebraically identical for
+`P_s, P_t ≠ 0` (`sinrCommonTu_eq_v4`, `rateCommonTuLb_eq_v4` in `StinGpi`).
 -/
 
 public section
@@ -64,7 +64,7 @@ open Finset Matrix MeasureTheory
 
 /-! ### 1. Network Counts and Physical Link Budget (Sections II-A & II-B) -/
 
-/-- Total number of users `K = K_s + K_t` in the STIN (Section II-A, line 219). -/
+/-- Total number of users `K = K_s + K_t` in the STIN (Section II-A, line 250). -/
 def totalUsers (K_s K_t : ℕ) : ℕ := K_s + K_t
 
 theorem totalUsers_def (K_s K_t : ℕ) : totalUsers K_s K_t = K_s + K_t := by rfl
@@ -72,7 +72,7 @@ theorem totalUsers_def (K_s K_t : ℕ) : totalUsers K_s K_t = K_s + K_t := by rf
 @[simp] theorem totalUsers_eq (K_s K_t : ℕ) : totalUsers K_s K_t = K_s + K_t := by rfl
 
 /-- Total number of users `K^{sat} = |K_t^{int}| + K_s` in the LEO satellite coverage area
-(Section II-A, line 224). -/
+(Section II-A, line 255). -/
 def satCoverageUsers {K_t : ℕ} (K_t_int : Finset (Fin K_t)) (K_s : ℕ) : ℕ :=
   K_t_int.card + K_s
 
@@ -99,7 +99,7 @@ theorem noiseVariance_def (k_B T_n B_w : ℝ) :
     noiseVariance k_B T_n B_w = k_B * T_n * B_w := by rfl
 
 /-- Satellite free-space path gain `α_u = (G_sat G_u / (k_B T_n B_w)) (c / (4 π f_c d_0))²`
-(Section II-B.1, line 261). -/
+(Section II-B.1, line 300). -/
 noncomputable def satPathGain (G_sat G_u k_B T_n B_w c f_c d_0 : ℝ) : ℝ :=
   (G_sat * G_u / (k_B * T_n * B_w)) * (c / (4 * Real.pi * f_c * d_0)) ^ 2
 
@@ -108,7 +108,7 @@ theorem satPathGain_def (G_sat G_u k_B T_n B_w c f_c d_0 : ℝ) :
       (G_sat * G_u / (k_B * T_n * B_w)) * (c / (4 * Real.pi * f_c * d_0)) ^ 2 := by rfl
 
 /-- Terrestrial path gain `β_k = (G_bs G_k / (k_B T_n B_w)) (c / (4 π f_c))² (1 / d_k)^ρ`
-(Section II-B.2, line 296). -/
+(Section II-B.2, line 334). -/
 noncomputable def bsPathGain (G_bs G_k k_B T_n B_w c f_c dist ρ : ℝ) : ℝ :=
   (G_bs * G_k / (k_B * T_n * B_w)) * (c / (4 * Real.pi * f_c)) ^ 2 * (1 / dist) ^ ρ
 
@@ -116,7 +116,7 @@ theorem bsPathGain_def (G_bs G_k k_B T_n B_w c f_c dist ρ : ℝ) :
     bsPathGain G_bs G_k k_B T_n B_w c f_c dist ρ =
       (G_bs * G_k / (k_B * T_n * B_w)) * (c / (4 * Real.pi * f_c)) ^ 2 * (1 / dist) ^ ρ := by rfl
 
-/-- Effective CSIT estimation noise-to-pilot-energy ratio `η = σ² / (τ p^{pi})` (Eqs. (11)–(13)). -/
+/-- Effective CSIT estimation noise-to-pilot-energy ratio `η = σ² / (τ p^{pi})` (Eqs. (7)–(9)). -/
 noncomputable def noiseOverPilotEnergy (σ_sq τ p_pi : ℝ) : ℝ := σ_sq / (τ * p_pi)
 
 theorem noiseOverPilotEnergy_def (σ_sq τ p_pi : ℝ) :
@@ -127,7 +127,7 @@ theorem noiseOverPilotEnergy_def (σ_sq τ p_pi : ℝ) :
 
 /-! ### 2. UPA Steering Vectors, Fading Measures, and LMMSE Error Covariance (Section II-B) -/
 
-/-- Horizontal UPA steering vector `a_h(θ, φ, d_1) ∈ ℂ^n` (Eqs. (4), (8)). -/
+/-- Horizontal UPA steering vector `a_h(θ, φ, d_1) ∈ ℂ^n` (lines 313, 335). -/
 noncomputable def upaHorizSteering (n : ℕ) (lam d₁ theta phi : ℝ) : Fin n → ℂ :=
   fun i ↦
     Complex.exp
@@ -149,7 +149,7 @@ theorem upaHorizSteering_def (n : ℕ) (lam d₁ theta phi : ℝ) :
           (((2 * Real.pi / lam) * (((i : ℕ) : ℝ) - ((n : ℝ) - 1) / 2) *
             d₁ * Real.sin theta * Real.cos phi : ℝ) : ℂ)) := by rfl
 
-/-- Vertical UPA steering vector `a_v(θ, d_2) ∈ ℂ^n` (Eqs. (5), (9)). -/
+/-- Vertical UPA steering vector `a_v(θ, d_2) ∈ ℂ^n` (lines 313, 335). -/
 noncomputable def upaVertSteering (n : ℕ) (lam d₂ theta : ℝ) : Fin n → ℂ :=
   fun i ↦
     Complex.exp
@@ -171,7 +171,8 @@ theorem upaVertSteering_def (n : ℕ) (lam d₂ theta : ℝ) :
           (((2 * Real.pi / lam) * (((i : ℕ) : ℝ) - ((n : ℝ) - 1) / 2) *
             d₂ * Real.cos theta : ℝ) : ℂ)) := by rfl
 
-/-- Full 2D UPA array response vector `a(θ, φ, D) = a_h(θ, φ, d_1) ⊗ a_v(θ, d_2)` (line 266). -/
+/-- Full 2D UPA array response vector `a(θ, φ, D) = a_h(θ, φ, d_1) ⊗ a_v(θ, d_2)`
+(Eq. (3), line 306). -/
 noncomputable def upaSteeringVec (n₁ n₂ : ℕ) (lam d₁ d₂ theta phi : ℝ) :
     Fin n₁ × Fin n₂ → ℂ :=
   fun ij ↦ upaHorizSteering n₁ lam d₁ theta phi ij.1 * upaVertSteering n₂ lam d₂ theta ij.2
@@ -204,7 +205,7 @@ theorem upaSteeringCov_def (n₁ n₂ : ℕ) (lam d₁ d₂ theta phi : ℝ) :
       upaSteeringVec n₁ n₂ lam d₁ d₂ theta phi ij *
         star (upaSteeringVec n₁ n₂ lam d₁ d₂ theta phi kl) := by rfl
 
-/-- Rician fading gain measure `CN(√(κ α / (1 + κ)), α / (1 + κ))` on `Fin 1 → ℂ` (line 261). -/
+/-- Rician fading gain measure `CN(√(κ α / (1 + κ)), α / (1 + κ))` on `Fin 1 → ℂ` (line 300). -/
 noncomputable def ricianGainMeasure (κ α : ℝ) : Measure (Fin 1 → ℂ) :=
   TauCeti.Probability.properComplexGaussianMeasure
     (fun _ ↦ (Real.sqrt (κ * α / (1 + κ)) : ℂ))
@@ -216,7 +217,7 @@ theorem ricianGainMeasure_def (κ α : ℝ) :
         (fun _ ↦ (Real.sqrt (κ * α / (1 + κ)) : ℂ))
         (Matrix.diagonal (fun _ ↦ ((α / (1 + κ) : ℝ) : ℂ))) := by rfl
 
-/-- Effective LoS satellite channel vector `g_u = g̃_u a(θ_u, φ_u, D^{sat})` (Eqs. (2), (6)). -/
+/-- Effective LoS satellite channel vector `g_u = g̃_u a(θ_u, φ_u, D^{sat})` (Eqs. (2), (4)). -/
 noncomputable def satChannelSample (n₁ n₂ : ℕ) (lam d₁ d₂ theta phi : ℝ)
     (g : Fin 1 → ℂ) : Fin n₁ × Fin n₂ → ℂ :=
   g 0 • upaSteeringVec n₁ n₂ lam d₁ d₂ theta phi
@@ -230,7 +231,7 @@ theorem satChannelSample_def (n₁ n₂ : ℕ) (lam d₁ d₂ theta phi : ℝ) (
     satChannelSample n₁ n₂ lam d₁ d₂ theta phi g ij =
       g 0 * upaSteeringVec n₁ n₂ lam d₁ d₂ theta phi ij := by rfl
 
-/-- Satellite spatial covariance matrix `Q_u = α_u a(θ_u, φ_u, D^{sat}) a(...)ᴴ` (line 324). -/
+/-- Satellite spatial covariance matrix `Q_u = α_u a(θ_u, φ_u, D^{sat}) a(...)ᴴ` (line 356). -/
 noncomputable def satSpatialCov (n₁ n₂ : ℕ) (lam d₁ d₂ theta phi α : ℝ) :
     Matrix (Fin n₁ × Fin n₂) (Fin n₁ × Fin n₂) ℂ :=
   (α : ℂ) • upaSteeringCov n₁ n₂ lam d₁ d₂ theta phi
@@ -239,7 +240,7 @@ theorem satSpatialCov_def (n₁ n₂ : ℕ) (lam d₁ d₂ theta phi α : ℝ) :
     satSpatialCov n₁ n₂ lam d₁ d₂ theta phi α =
       (α : ℂ) • upaSteeringCov n₁ n₂ lam d₁ d₂ theta phi := by rfl
 
-/-- Independent Rayleigh NLoS path gain measure `CN(0, β I_L)` on `Fin L → ℂ` (line 296). -/
+/-- Independent Rayleigh NLoS path gain measure `CN(0, β I_L)` on `Fin L → ℂ` (line 334). -/
 noncomputable def rayleighPathMeasure (L : ℕ) (β : ℝ) : Measure (Fin L → ℂ) :=
   TauCeti.Probability.properComplexGaussianMeasure 0
     (Matrix.diagonal (fun _ : Fin L ↦ (β : ℂ)))
@@ -249,7 +250,7 @@ theorem rayleighPathMeasure_def (L : ℕ) (β : ℝ) :
       TauCeti.Probability.properComplexGaussianMeasure 0
         (Matrix.diagonal (fun _ : Fin L ↦ (β : ℂ))) := by rfl
 
-/-- Terrestrial multi-path NLoS channel vector `h_k = (1 / √L) ∑_ℓ h_{k,ℓ} a_ℓ` (Eq. (7)). -/
+/-- Terrestrial multi-path NLoS channel vector `h_k = (1 / √L) ∑_ℓ h_{k,ℓ} a_ℓ` (Eq. (5)). -/
 noncomputable def bsChannelSample (n₁ n₂ L : ℕ) (lam d₁ d₂ : ℝ)
     (theta phi : Fin L → ℝ) (h : Fin L → ℂ) : Fin n₁ × Fin n₂ → ℂ :=
   ((1 / Real.sqrt L : ℝ) : ℂ) •
@@ -261,7 +262,7 @@ theorem bsChannelSample_def (n₁ n₂ L : ℕ) (lam d₁ d₂ : ℝ)
       ((1 / Real.sqrt L : ℝ) : ℂ) •
         ∑ ℓ : Fin L, h ℓ • upaSteeringVec n₁ n₂ lam d₁ d₂ (theta ℓ) (phi ℓ) := by rfl
 
-/-- Terrestrial spatial covariance matrix `R_k^{bs} = (β_k / L_t) ∑_ℓ a_ℓ a_ℓᴴ` (line 324). -/
+/-- Terrestrial spatial covariance matrix `R_k^{bs} = (β_k / L_t) ∑_ℓ a_ℓ a_ℓᴴ` (line 356). -/
 noncomputable def bsSpatialCov (n₁ n₂ L : ℕ) (lam d₁ d₂ : ℝ)
     (theta phi : Fin L → ℝ) (β : ℝ) :
     Matrix (Fin n₁ × Fin n₂) (Fin n₁ × Fin n₂) ℂ :=
@@ -274,7 +275,7 @@ theorem bsSpatialCov_def (n₁ n₂ L : ℕ) (lam d₁ d₂ : ℝ)
       ((β / (L : ℝ) : ℝ) : ℂ) •
         ∑ ℓ : Fin L, upaSteeringCov n₁ n₂ lam d₁ d₂ (theta ℓ) (phi ℓ) := by rfl
 
-/-- Linear MMSE CSIT estimation error covariance `Ψ(Q, η) = Q - Q (Q + η I)⁻¹ Q` (Eqs. (11)–(13)).
+/-- Linear MMSE CSIT estimation error covariance `Ψ(Q, η) = Q - Q (Q + η I)⁻¹ Q` (Eqs. (7)–(9)).
 -/
 noncomputable def lmmseErrorCov {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Q : Matrix ι ι ℂ) (η : ℝ) : Matrix ι ι ℂ :=
@@ -286,7 +287,7 @@ theorem lmmseErrorCov_def {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-! ### 3. Signal Model, Instantaneous Rates & Lower Bounds (Sections II-C & II-D) -/
 
-/-- LEO satellite 1-layer RS transmit signal `x^{sat} = f_c s_c + ∑_i f_{p,i} s_{p,i}` (Eq. (14)).
+/-- LEO satellite 1-layer RS transmit signal `x^{sat} = f_c s_c + ∑_i f_{p,i} s_{p,i}` (line 382).
 -/
 def txSignalSat {M : Type*} {K_s : ℕ} (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ)
     (s_c : ℂ) (s_p : Fin K_s → ℂ) : M → ℂ :=
@@ -296,14 +297,14 @@ theorem txSignalSat_def {M : Type*} {K_s : ℕ} (f_c : M → ℂ) (f_p : Fin K_s
     (s_c : ℂ) (s_p : Fin K_s → ℂ) :
     txSignalSat f_c f_p s_c s_p = s_c • f_c + ∑ i : Fin K_s, s_p i • f_p i := by rfl
 
-/-- Terrestrial BS unicast transmit signal `x^{bs} = ∑_j v_j m_j` (Eq. (15)). -/
+/-- Terrestrial BS unicast transmit signal `x^{bs} = ∑_j v_j m_j` (line 390). -/
 def txSignalBs {N : Type*} {K_t : ℕ} (v : Fin K_t → N → ℂ) (m : Fin K_t → ℂ) : N → ℂ :=
   ∑ j : Fin K_t, m j • v j
 
 theorem txSignalBs_def {N : Type*} {K_t : ℕ} (v : Fin K_t → N → ℂ) (m : Fin K_t → ℂ) :
     txSignalBs v m = ∑ j : Fin K_t, m j • v j := by rfl
 
-/-- Received baseband signal `y_k = h_kᴴ x^{bs} + z_kᴴ x^{sat} + n_k` at TU `k` (Eq. (16)). -/
+/-- Received baseband signal `y_k = h_kᴴ x^{bs} + z_kᴴ x^{sat} + n_k` at TU `k` (Eq. (10)). -/
 def rxSignalTu {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (h_k : N → ℂ) (z_k : M → ℂ) (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ)
     (v : Fin K_t → N → ℂ) (s_c : ℂ) (s_p : Fin K_s → ℂ) (m : Fin K_t → ℂ) (n_k : ℂ) : ℂ :=
@@ -315,7 +316,7 @@ theorem rxSignalTu_def {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     rxSignalTu h_k z_k f_c f_p v s_c s_p m n_k =
       star h_k ⬝ᵥ txSignalBs v m + star z_k ⬝ᵥ txSignalSat f_c f_p s_c s_p + n_k := by rfl
 
-/-- Received baseband signal `y_u = g_uᴴ x^{sat} + n_u` at SU `u` (Eq. (17)). -/
+/-- Received baseband signal `y_u = g_uᴴ x^{sat} + n_u` at SU `u` (Eq. (11)). -/
 def rxSignalSu {M : Type*} [Fintype M] {K_s : ℕ} (g_u : M → ℂ) (f_c : M → ℂ)
     (f_p : Fin K_s → M → ℂ) (s_c : ℂ) (s_p : Fin K_s → ℂ) (n_u : ℂ) : ℂ :=
   star g_u ⬝ᵥ txSignalSat f_c f_p s_c s_p + n_u
@@ -325,7 +326,7 @@ theorem rxSignalSu_def {M : Type*} [Fintype M] {K_s : ℕ} (g_u : M → ℂ) (f_
     rxSignalSu g_u f_c f_p s_c s_p n_u = star g_u ⬝ᵥ txSignalSat f_c f_p s_c s_p + n_u := by rfl
 
 /-- Instantaneous SINR of the common stream `s_c` at interfered TU `k` with exact `P_s / P_t`
-power ratio from Eq. (16) (repaired unnumbered display at line 377). -/
+power ratio from Eq. (10) (`P_t`-normalized; equivalent to Eq. (12), line 418). -/
 noncomputable def sinrCommonTu {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (h_k : N → ℂ) (z_k : M → ℂ) (f_c : M → ℂ)
     (f_p : Fin K_s → M → ℂ) (v : Fin K_t → N → ℂ) : ℝ :=
@@ -341,7 +342,7 @@ theorem sinrCommonTu_def {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
         ((∑ j : Fin K_t, ‖star h_k ⬝ᵥ v j‖ ^ 2) +
           (P_s / P_t) * (∑ i : Fin K_s, ‖star z_k ⬝ᵥ f_p i‖ ^ 2) + σ_sq / P_t) := by rfl
 
-/-- Instantaneous SINR of the common stream `s_c` at SU `u` (Eq. (18), line 378). -/
+/-- Instantaneous SINR of the common stream `s_c` at SU `u` (Eq. (13), line 419). -/
 noncomputable def sinrCommonSu {M : Type*} [Fintype M] {K_s : ℕ}
     (P_s σ_sq : ℝ) (g_u : M → ℂ) (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) : ℝ :=
   ‖star g_u ⬝ᵥ f_c‖ ^ 2 / ((∑ i : Fin K_s, ‖star g_u ⬝ᵥ f_p i‖ ^ 2) + σ_sq / P_s)
@@ -351,7 +352,7 @@ theorem sinrCommonSu_def {M : Type*} [Fintype M] {K_s : ℕ}
     sinrCommonSu P_s σ_sq g_u f_c f_p =
       ‖star g_u ⬝ᵥ f_c‖ ^ 2 / ((∑ i : Fin K_s, ‖star g_u ⬝ᵥ f_p i‖ ^ 2) + σ_sq / P_s) := by rfl
 
-/-- Instantaneous SINR of private stream `m_k` at TU `k` after SIC (Eq. (19), line 387). -/
+/-- Instantaneous SINR of private stream `m_k` at TU `k` after SIC (Eq. (14), line 434). -/
 noncomputable def sinrPrivateTu {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (h_k : N → ℂ) (z_k : M → ℂ) (f_p : Fin K_s → M → ℂ)
     (v : Fin K_t → N → ℂ) (k : Fin K_t) : ℝ :=
@@ -367,7 +368,7 @@ theorem sinrPrivateTu_def {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
         ((∑ j ∈ Finset.univ.erase k, ‖star h_k ⬝ᵥ v j‖ ^ 2) +
           (P_s / P_t) * (∑ i : Fin K_s, ‖star z_k ⬝ᵥ f_p i‖ ^ 2) + σ_sq / P_t) := by rfl
 
-/-- Instantaneous SINR of private stream `s_{p,u}` at SU `u` after SIC (Eq. (20), line 391). -/
+/-- Instantaneous SINR of private stream `s_{p,u}` at SU `u` after SIC (Eq. (16), line 442). -/
 noncomputable def sinrPrivateSu {M : Type*} [Fintype M] {K_s : ℕ}
     (P_s σ_sq : ℝ) (g_u : M → ℂ) (f_p : Fin K_s → M → ℂ) (u : Fin K_s) : ℝ :=
   ‖star g_u ⬝ᵥ f_p u‖ ^ 2 /
@@ -380,7 +381,7 @@ theorem sinrPrivateSu_def {M : Type*} [Fintype M] {K_s : ℕ}
         ((∑ i ∈ Finset.univ.erase u, ‖star g_u ⬝ᵥ f_p i‖ ^ 2) + σ_sq / P_s) := by rfl
 
 /-- Instantaneous common-stream spectral efficiency `R_{c,k}(F, V) = log₂(1 + SINR_{c,k})`
-(Section II-D.1, line 380). -/
+(Section II-D.1, line 422). -/
 noncomputable def rateCommonTu {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (h_k : N → ℂ) (z_k : M → ℂ) (f_c : M → ℂ)
     (f_p : Fin K_s → M → ℂ) (v : Fin K_t → N → ℂ) : ℝ :=
@@ -393,7 +394,7 @@ theorem rateCommonTu_def {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
       Real.logb 2 (1 + sinrCommonTu P_s P_t σ_sq h_k z_k f_c f_p v) := by rfl
 
 /-- Instantaneous common-stream spectral efficiency `R_{c,u}(F) = log₂(1 + SINR_{c,u})`
-(Section II-D.1, line 380). -/
+(Section II-D.1, line 422). -/
 noncomputable def rateCommonSu {M : Type*} [Fintype M] {K_s : ℕ}
     (P_s σ_sq : ℝ) (g_u : M → ℂ) (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) : ℝ :=
   Real.logb 2 (1 + sinrCommonSu P_s σ_sq g_u f_c f_p)
@@ -415,7 +416,7 @@ theorem commonDecoderFinset_def {K_t K_s : ℕ} (K_t_int : Finset (Fin K_t)) :
         (Finset.univ : Finset (Fin K_s)).map ⟨Sum.inr, Sum.inr_injective⟩ := by rfl
 
 /-- Instantaneous decodable common-stream spectral efficiency
-`R_c(F, V) = min_{k ∈ K_t^{int}, u ∈ K_s} {R_{c,k}(F, V), R_{c,u}(F)}` (line 383). -/
+`R_c(F, V) = min_{k ∈ K_t^{int}, u ∈ K_s} {R_{c,k}(F, V), R_{c,u}(F)}` (line 425). -/
 noncomputable def rateCommon {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t))
     (hDec : (commonDecoderFinset (K_s := K_s) K_t_int).Nonempty)
@@ -438,7 +439,7 @@ theorem rateCommon_def {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
           (fun u ↦ rateCommonSu P_s σ_sq (g u) f_c f_p)) := by rfl
 
 /-- Instantaneous private-stream spectral efficiency `R_{p,k}(F, V) = log₂(1 + SINR_{p,k})`
-(Section II-D.1, line 393). -/
+(Section II-D.1, line 444). -/
 noncomputable def ratePrivateTu {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (h_k : N → ℂ) (z_k : M → ℂ) (f_p : Fin K_s → M → ℂ)
     (v : Fin K_t → N → ℂ) (k : Fin K_t) : ℝ :=
@@ -451,7 +452,7 @@ theorem ratePrivateTu_def {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
       Real.logb 2 (1 + sinrPrivateTu P_s P_t σ_sq h_k z_k f_p v k) := by rfl
 
 /-- Instantaneous private-stream spectral efficiency `R_{p,u}(F) = log₂(1 + SINR_{p,u})`
-(Section II-D.1, line 393). -/
+(Section II-D.1, line 444). -/
 noncomputable def ratePrivateSu {M : Type*} [Fintype M] {K_s : ℕ}
     (P_s σ_sq : ℝ) (g_u : M → ℂ) (f_p : Fin K_s → M → ℂ) (u : Fin K_s) : ℝ :=
   Real.logb 2 (1 + sinrPrivateSu P_s σ_sq g_u f_p u)
@@ -462,7 +463,7 @@ theorem ratePrivateSu_def {M : Type*} [Fintype M] {K_s : ℕ}
       Real.logb 2 (1 + sinrPrivateSu P_s σ_sq g_u f_p u) := by rfl
 
 /-- Imperfect-CSIT spectral efficiency lower bound `R̄_{c,k}(F, V)` for the common stream at TU `k`
-(repaired Eq. `\label{R_com_TU_lower}`, line 418). -/
+(`P_t`-normalized; algebraically equivalent to Eq. (20), line 464). -/
 noncomputable def rateCommonTuLb {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ)
     (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ)
@@ -487,7 +488,7 @@ theorem rateCommonTuLb_def {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
           σ_sq / P_t)) := by rfl
 
 /-- Imperfect-CSIT spectral efficiency lower bound `R̄_{c,u}(F)` for the common stream at SU `u`
-(Eq. `\label{R_com_SU_lower}`, line 424). -/
+(Eq. (21), line 476). -/
 noncomputable def rateCommonSuLb {M : Type*} [Fintype M] {K_s : ℕ}
     (P_s σ_sq : ℝ) (g_hat_u : M → ℂ) (Ψ_sat_u : Matrix M M ℂ)
     (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) : ℝ :=
@@ -504,7 +505,7 @@ theorem rateCommonSuLb_def {M : Type*} [Fintype M] {K_s : ℕ}
           hermitianQuadForm Ψ_sat_u f_c + σ_sq / P_s)) := by rfl
 
 /-- Imperfect-CSIT spectral efficiency lower bound `R̄_{p,k}(F, V)` for private stream `m_k` at
-TU `k` (Eq. `\label{R_pri_TU_lower}`, line 430). -/
+TU `k` (Eq. (22), line 483). -/
 noncomputable def ratePrivateTuLb {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ)
     (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ)
@@ -529,7 +530,7 @@ theorem ratePrivateTuLb_def {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ
           hermitianQuadForm Φ_bs_k (v k) + σ_sq / P_t)) := by rfl
 
 /-- Imperfect-CSIT spectral efficiency lower bound `R̄_{p,u}(F)` for private stream `s_{p,u}` at
-SU `u` (Eq. `\label{R_pri_SU_lower}`, line 433). -/
+SU `u` (Eq. (23), line 486). -/
 noncomputable def ratePrivateSuLb {M : Type*} [Fintype M] {K_s : ℕ}
     (P_s σ_sq : ℝ) (g_hat_u : M → ℂ) (Ψ_sat_u : Matrix M M ℂ)
     (f_p : Fin K_s → M → ℂ) (u : Fin K_s) : ℝ :=
@@ -547,8 +548,7 @@ theorem ratePrivateSuLb_def {M : Type*} [Fintype M] {K_s : ℕ}
             (‖star g_hat_u ⬝ᵥ f_p i‖ ^ 2 + hermitianQuadForm Ψ_sat_u (f_p i))) +
           hermitianQuadForm Ψ_sat_u (f_p u) + σ_sq / P_s)) := by rfl
 
-/-- Problem `P₁` sum spectral efficiency lower bound objective (Eq. `\label{opt_prob}`, line 443).
--/
+/-- Problem `P₁` sum spectral efficiency lower bound objective (Eq. (24), line 504). -/
 noncomputable def sumRateLbP1 {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t))
     (hDec : (commonDecoderFinset (K_s := K_s) K_t_int).Nonempty)

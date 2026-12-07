@@ -1,5 +1,7 @@
 # An Infinitary Generalization of the Brauer--Schur Theorem (`arXiv:2305.08403`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Shahram Mohsenipour's preprint *An Infinitary
 Generalization of the Brauer--Schur Theorem* (`arXiv:2305.08403`).
 
@@ -34,7 +36,7 @@ Three minor index typos appear in proof text while leaving the corresponding the
 - **Title**: An Infinitary Generalization of the Brauer-Schur Theorem
 - **Author**: Shahram Mohsenipour (School of Mathematics, Institute for Research in Fundamental Sciences (IPM))
 - **Copyright**: Copyright © 2023 Shahram Mohsenipour (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2305.08403](https://arxiv.org/abs/2305.08403) (`arXiv:2305.08403`, `math.CO`, published 2023-05-15; staged source in `Infinitary_Brauer-Schur.tex`, no version tag recorded in `SOURCE_LICENSE.txt`)
+- **Source**: [https://arxiv.org/abs/2305.08403](https://arxiv.org/abs/2305.08403) (`arXiv:2305.08403v2`, `math.CO`, published 2023-05-15; staged source in `Infinitary_Brauer-Schur.tex`, no version tag recorded in `SOURCE_LICENSE.txt`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), full legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Both the source preprint and this adapted formalization are provided without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2305_08403.lean`, `Papers/arxiv_2305_08403/*.lean`) and companion documents (`README.md`) are an AI-generated formalization adapted from the source preprint, translating and formalizing its mathematical definitions, statements, and proofs in Lean 4 and documenting two statement repairs to Theorem 3.1. No endorsement by or affiliation with the original author or copyright holder is implied.

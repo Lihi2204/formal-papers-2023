@@ -1,5 +1,7 @@
 # Parity vs. AC⁰ with Simple Quantum Preprocessing (`arXiv:2311.13679`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Joseph Slote, *Parity vs. AC0 with simple quantum preprocessing* (`arXiv:2311.13679v2`). All compiled theorems, lemmas, propositions, corollaries, examples, and cited background theorems used in the paper's proofs (including Håstad's switching lemma, Razborov's multi-switching lemma, Tal's `AC0` Fourier tail bound, Bogdanov–Ishai–Viola–Williamson's `k`-wise indistinguishability LP duality, and Bun–Kothari–Thaler's approximate degree bound for linear-wire-size `AC0`) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Source & Attribution

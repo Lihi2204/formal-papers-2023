@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Physics Claire Kluber, "Trotterization in
-   Quantum Theory", arXiv:2310.13296 (v1), https://arxiv.org/abs/2310.13296. Original paper
+   Quantum Theory", arXiv:2310.13296 (v3), https://arxiv.org/abs/2310.13296. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,32 +22,32 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 Formalizes Section 2 (`main.tex:175-236`, Claim / Equation `(12)`) following the paper's exact
 Uniform Boundedness Principle and telescoping proof (adapted from de Oliveira), with the sharp
 repair adding the standard omitted hypothesis `IsSelfAdjoint (S + T)` (see
-`Papers/arxiv-2310.13296/README.md#formalization-notes` and
-`Papers/arxiv-2310.13296/ErrataCounterexamples.lean`).
+`README.md#formalization-notes` and
+`Papers/arxiv_2310_13296/ErrataCounterexamples.lean`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.13296».trotterDiffQuotient`: the difference-quotient operator
+* `Papers.arxiv_2310_13296.trotterDiffQuotient`: the difference-quotient operator
   $u_h(\xi) = h^{-1}(e^{-ihS} e^{-ihT} - e^{-ih(S+T)})\xi$ (`main.tex:190, 194`).
-* `Papers.«arxiv-2310.13296».trotterDiffQuotient_decomp`: 3-term generator decomposition
+* `Papers.arxiv_2310_13296.trotterDiffQuotient_decomp`: 3-term generator decomposition
   (`main.tex:194`).
-* `Papers.«arxiv-2310.13296».tendsto_trotterDiffQuotient_zero`: pointwise convergence
+* `Papers.arxiv_2310_13296.tendsto_trotterDiffQuotient_zero`: pointwise convergence
   $\lim_{h \to 0} u_h(\xi) = 0$ for $\xi \in D(S + T)$ (`main.tex:196`).
-* `Papers.«arxiv-2310.13296».exists_uniform_graph_bound_trotterDiffQuotient`: Uniform Boundedness
+* `Papers.arxiv_2310_13296.exists_uniform_graph_bound_trotterDiffQuotient`: Uniform Boundedness
   Principle on the closed graph of $S + T$ (`main.tex:198`).
-* `Papers.«arxiv-2310.13296».tendsto_sup_trotterDiffQuotient_orbit`: uniform vanishing
+* `Papers.arxiv_2310_13296.tendsto_sup_trotterDiffQuotient_orbit`: uniform vanishing
   $\lim_{h \to 0} \sup_{\lvert s \rvert \le \lvert t \rvert} \Vert u_h(\xi_s) \Vert = 0$ via
   compactness of the orbit $J_{\xi, t}$ (Eq. `(13)`, `main.tex:200-202`).
-* `Papers.«arxiv-2310.13296».pow_sub_pow_eq_sum_left` and `pow_sub_pow_eq_sum_right`:
+* `Papers.arxiv_2310_13296.pow_sub_pow_eq_sum_left` and `pow_sub_pow_eq_sum_right`:
   telescoping identities for $A^n - B^n$ (`main.tex:206, 211`).
-* `Papers.«arxiv-2310.13296».norm_expNegI_sub_trotterPow_le`: telescoping norm bound
+* `Papers.arxiv_2310_13296.norm_expNegI_sub_trotterPow_le`: telescoping norm bound
   (`main.tex:215-231`).
-* `Papers.«arxiv-2310.13296».trotter_product_formula_domain`: Repaired Claim / Equation `(12)`
+* `Papers.arxiv_2310_13296.trotter_product_formula_domain`: Repaired Claim / Equation `(12)`
   on $D(S + T)$ (`main.tex:177-181`).
-* `Papers.«arxiv-2310.13296».trotter_product_formula_strong`: Strong operator limit
+* `Papers.arxiv_2310_13296.trotter_product_formula_strong`: Strong operator limit
   $\mathrm{s\text{-}lim}_{n \to \infty} (e^{-i(t/n)S} e^{-i(t/n)T})^n = e^{-it(S+T)}$ on all of
   $\mathcal{H}$ (`main.tex:182-186`).
-* `Papers.«arxiv-2310.13296».trotter_product_formula_bounded`: bounded self-adjoint
+* `Papers.arxiv_2310_13296.trotter_product_formula_bounded`: bounded self-adjoint
   specialization (no extra domain hypothesis needed).
 -/
 

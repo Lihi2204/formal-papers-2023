@@ -47,9 +47,9 @@ Lyon et al. (`arXiv:2312.03426`, published DOI `10.18778/0138-0680.2025.02`):
 
 ## Source correspondence
 
-- `main.tex` (§1.2):
+- `main_BSL.tex` (§1.2, lines 315–348):
   `KtFormula`, `KtFormula.Satisfies`, `KtFormula.ValidInModel`, `KtFormula.IsKtValid`.
-- `main.tex` (§2.5, Fig. `N(Kt)`, example derivation of axiom `K`):
+- `main_BSL.tex` (§2.5, Fig. `N(Kt)`, lines 1496–1568, example derivation of axiom `K`):
   `KtNestedSeq`, `KtContext`, `NKtDeriv`, `NKtDeriv.modalAxiomK`.
 
 ## Formalization Notes
@@ -57,7 +57,7 @@ Lyon et al. (`arXiv:2312.03426`, published DOI `10.18778/0138-0680.2025.02`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -103,14 +103,16 @@ def neg {P : Type u} : KtFormula P → KtFormula P
   | box A => dia A.neg
   | pastBox A => pastDia A.neg
 
-@[simp] lemma neg_posAtom {P : Type u} (p : P) : (posAtom p).neg = negAtom p := rfl
-@[simp] lemma neg_negAtom {P : Type u} (p : P) : (negAtom p).neg = posAtom p := rfl
-@[simp] lemma neg_or {P : Type u} (A B : KtFormula P) : (or A B).neg = and A.neg B.neg := rfl
-@[simp] lemma neg_and {P : Type u} (A B : KtFormula P) : (and A B).neg = or A.neg B.neg := rfl
-@[simp] lemma neg_dia {P : Type u} (A : KtFormula P) : (dia A).neg = box A.neg := rfl
-@[simp] lemma neg_pastDia {P : Type u} (A : KtFormula P) : (pastDia A).neg = pastBox A.neg := rfl
-@[simp] lemma neg_box {P : Type u} (A : KtFormula P) : (box A).neg = dia A.neg := rfl
-@[simp] lemma neg_pastBox {P : Type u} (A : KtFormula P) : (pastBox A).neg = pastDia A.neg := rfl
+@[simp] lemma neg_posAtom {P : Type u} (p : P) : (posAtom p).neg = negAtom p := by rfl
+@[simp] lemma neg_negAtom {P : Type u} (p : P) : (negAtom p).neg = posAtom p := by rfl
+@[simp] lemma neg_or {P : Type u} (A B : KtFormula P) : (or A B).neg = and A.neg B.neg := by rfl
+@[simp] lemma neg_and {P : Type u} (A B : KtFormula P) : (and A B).neg = or A.neg B.neg := by rfl
+@[simp] lemma neg_dia {P : Type u} (A : KtFormula P) : (dia A).neg = box A.neg := by rfl
+@[simp] lemma neg_pastDia {P : Type u} (A : KtFormula P) :
+    (pastDia A).neg = pastBox A.neg := by rfl
+@[simp] lemma neg_box {P : Type u} (A : KtFormula P) : (box A).neg = dia A.neg := by rfl
+@[simp] lemma neg_pastBox {P : Type u} (A : KtFormula P) :
+    (pastBox A).neg = pastDia A.neg := by rfl
 
 /-- Negation on $\mathcal{L}_T$ is an involution. -/
 @[simp]
@@ -124,7 +126,7 @@ theorem neg_neg {P : Type u} (A : KtFormula P) : A.neg.neg = A := by
 def imp {P : Type u} (A B : KtFormula P) : KtFormula P := or A.neg B
 
 /-- Definitional expansion of `KtFormula.imp`. -/
-lemma imp_def {P : Type u} (A B : KtFormula P) : imp A B = or A.neg B := rfl
+lemma imp_def {P : Type u} (A B : KtFormula P) : imp A B = or A.neg B := by rfl
 
 /-- Modal axiom $\mathsf{K}$ in negation normal form:
 $\Diamond (p \land \neg q) \lor (\Diamond \neg p \lor \Box q)$. -/
@@ -134,11 +136,11 @@ def modalAxiomK {P : Type u} (p q : P) : KtFormula P :=
 /-- Definitional expansion of `KtFormula.modalAxiomK`. -/
 lemma modalAxiomK_def {P : Type u} (p q : P) :
     modalAxiomK p q =
-      or (dia (and (posAtom p) (negAtom q))) (or (dia (negAtom p)) (box (posAtom q))) := rfl
+      or (dia (and (posAtom p) (negAtom q))) (or (dia (negAtom p)) (box (posAtom q))) := by rfl
 
 /-- Kripke forcing relation $M, w \models A$ for a modal Kripke model $(W, R, V)$ with
 accessibility relation `R : SetRel W W` and valuation `V : P → Set W`. -/
-def Satisfies {P : Type u} {W : Type w} (R : SetRel W W) (V : P → Set W) (w : W) :
+@[expose] def Satisfies {P : Type u} {W : Type w} (R : SetRel W W) (V : P → Set W) (w : W) :
     KtFormula P → Prop
   | posAtom p => w ∈ V p
   | negAtom p => w ∉ V p
@@ -212,7 +214,7 @@ theorem satisfies_imp {P : Type u} {W : Type w} {R : SetRel W W} {V : P → Set 
 
 /-- A formula $A$ is valid in a Kripke model $(W, R, V)$ iff $M, w \models A$ for every world
 $w \in W$. -/
-def ValidInModel {P : Type u} {W : Type w} (R : SetRel W W) (V : P → Set W)
+@[expose] def ValidInModel {P : Type u} {W : Type w} (R : SetRel W W) (V : P → Set W)
     (A : KtFormula P) : Prop :=
   ∀ w : W, Satisfies R V w A
 
@@ -223,7 +225,7 @@ lemma validInModel_iff {P : Type u} {W : Type w} {R : SetRel W W} {V : P → Set
 
 /-- An $\mathcal{L}_T$ formula is $\mathsf{Kt}$-valid (in universe `w`) iff it holds in every
 nonempty modal Kripke model $(W, R, V)$ with `W : Type w`. -/
-def IsKtValid {P : Type u} (A : KtFormula P) : Prop :=
+@[expose] def IsKtValid {P : Type u} (A : KtFormula P) : Prop :=
   ∀ (W : Type w) [Nonempty W] (R : SetRel W W) (V : P → Set W), ValidInModel R V A
 
 /-- Characterization of $\mathsf{Kt}$-validity. -/
@@ -614,26 +616,26 @@ noncomputable def merge {P : Type u} (S₁ S₂ : KtNestedSeq P) : KtNestedSeq P
   node (S₁.forms + S₂.forms) (S₁.fwd + S₂.fwd) (S₁.bwd + S₂.bwd)
 
 /-- Definitional expansion of `KtNestedSeq.empty`. -/
-lemma empty_def {P : Type u} : (empty : KtNestedSeq P) = node 0 0 0 := rfl
+lemma empty_def {P : Type u} : (empty : KtNestedSeq P) = node 0 0 0 := by rfl
 
 /-- Definitional expansion of `KtNestedSeq.ofFormula`. -/
-lemma ofFormula_def {P : Type u} (A : KtFormula P) : ofFormula A = node {A} 0 0 := rfl
+lemma ofFormula_def {P : Type u} (A : KtFormula P) : ofFormula A = node {A} 0 0 := by rfl
 
 /-- Definitional expansion of `KtNestedSeq.addForm`. -/
 lemma addForm_def {P : Type u} (S : KtNestedSeq P) (A : KtFormula P) :
-    S.addForm A = node (A ::ₘ S.forms) S.fwd S.bwd := rfl
+    S.addForm A = node (A ::ₘ S.forms) S.fwd S.bwd := by rfl
 
 /-- Definitional expansion of `KtNestedSeq.addFwd`. -/
 lemma addFwd_def {P : Type u} (S Δ : KtNestedSeq P) :
-    S.addFwd Δ = node S.forms (Δ ::ₘ S.fwd) S.bwd := rfl
+    S.addFwd Δ = node S.forms (Δ ::ₘ S.fwd) S.bwd := by rfl
 
 /-- Definitional expansion of `KtNestedSeq.addBwd`. -/
 lemma addBwd_def {P : Type u} (S Δ : KtNestedSeq P) :
-    S.addBwd Δ = node S.forms S.fwd (Δ ::ₘ S.bwd) := rfl
+    S.addBwd Δ = node S.forms S.fwd (Δ ::ₘ S.bwd) := by rfl
 
 /-- Definitional expansion of `KtNestedSeq.merge`. -/
 lemma merge_def {P : Type u} (S₁ S₂ : KtNestedSeq P) :
-    S₁.merge S₂ = node (S₁.forms + S₂.forms) (S₁.fwd + S₂.fwd) (S₁.bwd + S₂.bwd) := rfl
+    S₁.merge S₂ = node (S₁.forms + S₂.forms) (S₁.fwd + S₂.fwd) (S₁.bwd + S₂.bwd) := by rfl
 
 @[simp] lemma forms_empty {P : Type u} : (empty : KtNestedSeq P).forms = 0 := by simp [empty]
 @[simp] lemma fwd_empty {P : Type u} : (empty : KtNestedSeq P).fwd = 0 := by simp [empty]
@@ -783,7 +785,7 @@ theorem satisfies_addBwd {P : Type u} {W : Type w} {R : SetRel W W} {V : P → S
 
 /-- A nested sequent $S$ is valid in a Kripke model $(W, R, V)$ iff it holds at every
 world $w \in W$. -/
-def ValidInModel {P : Type u} {W : Type w} (R : SetRel W W) (V : P → Set W)
+@[expose] def ValidInModel {P : Type u} {W : Type w} (R : SetRel W W) (V : P → Set W)
     (S : KtNestedSeq P) : Prop :=
   ∀ w : W, S.Satisfies R V w
 
@@ -823,11 +825,11 @@ noncomputable def plug {P : Type u} : KtContext P → KtNestedSeq P → KtNested
   | fwd outer ctx, Δ => outer.addFwd (ctx.plug Δ)
   | bwd outer ctx, Δ => outer.addBwd (ctx.plug Δ)
 
-@[simp] lemma plug_hole {P : Type u} (Δ : KtNestedSeq P) : hole.plug Δ = Δ := rfl
+@[simp] lemma plug_hole {P : Type u} (Δ : KtNestedSeq P) : hole.plug Δ = Δ := by rfl
 @[simp] lemma plug_fwd {P : Type u} (outer Δ : KtNestedSeq P) (ctx : KtContext P) :
-    (fwd outer ctx).plug Δ = outer.addFwd (ctx.plug Δ) := rfl
+    (fwd outer ctx).plug Δ = outer.addFwd (ctx.plug Δ) := by rfl
 @[simp] lemma plug_bwd {P : Type u} (outer Δ : KtNestedSeq P) (ctx : KtContext P) :
-    (bwd outer ctx).plug Δ = outer.addBwd (ctx.plug Δ) := rfl
+    (bwd outer ctx).plug Δ = outer.addBwd (ctx.plug Δ) := by rfl
 
 /-- Pointwise validity propagates through any deep-inference context. -/
 lemma valid_plug {P : Type u} {W : Type w} {R : SetRel W W} {V : P → Set W}

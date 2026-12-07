@@ -23,7 +23,7 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Modulus
 # Loewner Monotonicity and Upper Singular-Value Estimates for Sectorial Operators
 
 Formalizes compact positive square roots, Loewner monotonicity of singular values, and Section 3.1
-upper singular-value estimates (`\label{eq4a}`, Kato factorization $B = S(I + iK)S$, and
+upper singular-value estimates (Eq. (4), Kato factorization $B = S(I + iK)S$, and
 $s_{2m}(B) \le \sqrt{2}\sec\theta\, s_m(\mathfrak{Re}\,B)$) from M. V. Kukushkin,
 *Schatten-von Neumann classes with more subtle asymptotics than one of the power type*
 (`arXiv:2303.11627v1`).

@@ -1,5 +1,7 @@
 # A Complete Classification of Two-Dimensional Endo-Commutative Algebras Over an Arbitrary Field
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of D. Asrorov, U. Bekbaev, and I. Rakhimov, *A Complete classification of two-dimensional endo-commutative algebras over an arbitrary field* (`arXiv:2304.00491v3`).
 
 ## Source & Attribution

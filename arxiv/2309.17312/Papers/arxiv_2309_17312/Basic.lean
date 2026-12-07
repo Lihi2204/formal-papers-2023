@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 Defines the classical laminate constitutive setup (`IdenticalLayerLaminate`) on canonical
 planar fourth-order Hooke tensors (`Elasticity.FourthOrderTensor (Fin 2)` via
 `Elasticity.polarFourthOrder`) for P. Vannucci, *Elastic bounds of the coupling tensor of
-anisotropic composite laminates: a polar approach* (`arXiv:2309.17312v1`): exact strain-energy
+anisotropic composite laminates: a polar approach* (`arXiv:2309.17312v3`): exact strain-energy
 density `U` (`laminateEnergyDensity`), the `4 × 4` symmetric polar quadratic-form matrix
 `[M(φ_ε, φ_κ)]` (`couplingMatrix`), its four leading principal minors `M1, M2, M3, M4`, the exact
 equivalence between global positivity of `U` and uniform positive definiteness of `[M]`, the
@@ -60,7 +60,7 @@ energy representation used in special symmetry reductions.
 
 ## Source correspondence
 
-- `article_bounds.tex` (`arXiv:2309.17312v1`), Sections 1–3
+- `article_bounds.tex` (`arXiv:2309.17312v3`), Sections 1–3
   (Eqs. (1)–(14)): `\label{eq:fundlaw}`, `\label{eq:M1}`–`\label{eq:M4}`.
 
 ## Formalization Notes

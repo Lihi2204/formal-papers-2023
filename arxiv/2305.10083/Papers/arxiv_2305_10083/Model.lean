@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Process.PathLaw.FiniteMarginals
 # Measure-Valued Pólya Urn Sequences, Predictive Kernels, and Canonical Trajectories
 
 This module formalizes the foundational probability model of measure-valued Pólya urn sequences
-(MVPS) in Sariev and Savov (`arXiv:2305.10083v1`) on a complete separable metric space with its
+(MVPS) in Sariev and Savov (`arXiv:2305.10083v4`) on a complete separable metric space with its
 Borel $\sigma$-algebra, develops the prefix and normalized replacement kernel API, establishes
 conditional-distribution equivalence, path-law uniqueness, and product-measure domination, and
 proves canonical Ionescu-Tulcea trajectory existence on path space $(\mathbb{N} \to \mathbb{X})$.
@@ -44,8 +44,8 @@ proves canonical Ionescu-Tulcea trajectory existence on path space $(\mathbb{N} 
 
 ## Source correspondence
 
-- `\label{section:model}` and `\label{model:predictive}` in
-  `manuscript_submit_arxiv.tex`:
+- Section 2 (lines 124–193) and Equation (2.4) (line 167) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `prefixTuple`, `prefixSigma`, `IsReplacementKernel`, `scaleKernel`, `normalizeKernel`,
   `mvpsUrnMeasure`, `mvpsPredictiveKernel`, `IsMVPS`, `IsBalancedKernel`, `IsBalancedMVPS`,
   `mvpsTrajLaw`, `isMVPS_mvpsTrajLaw`.
@@ -55,7 +55,7 @@ proves canonical Ionescu-Tulcea trajectory existence on path space $(\mathbb{N} 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,13 +77,13 @@ def prefixTuple (X : ℕ → Ω → 𝕏) (n : ℕ) (ω : Ω) : Fin n → 𝕏 :
 
 /-- Unfolding formula for `prefixTuple`. -/
 lemma prefixTuple_def (X : ℕ → Ω → 𝕏) (n : ℕ) :
-    prefixTuple X n = fun ω (i : Fin n) ↦ X i ω :=
+    prefixTuple X n = fun ω (i : Fin n) ↦ X i ω := by
   rfl
 
 /-- Coordinatewise evaluation of `prefixTuple`. -/
 @[simp, grind =]
 lemma prefixTuple_apply (X : ℕ → Ω → 𝕏) (n : ℕ) (ω : Ω) (i : Fin n) :
-    prefixTuple X n ω i = X i ω :=
+    prefixTuple X n ω i = X i ω := by
   rfl
 
 end PrefixBasic
@@ -113,7 +113,7 @@ def prefixSigma (X : ℕ → Ω → 𝕏) (n : ℕ) : MeasurableSpace Ω :=
 omit [MeasurableSpace Ω] in
 /-- Unfolding formula for `prefixSigma`. -/
 lemma prefixSigma_def (X : ℕ → Ω → 𝕏) (n : ℕ) :
-    prefixSigma X n = MeasurableSpace.comap (prefixTuple X n) inferInstance :=
+    prefixSigma X n = MeasurableSpace.comap (prefixTuple X n) inferInstance := by
   rfl
 
 /-- If every coordinate $X_i$ is measurable, then `prefixSigma X n` is a sub-$\sigma$-algebra of
@@ -147,14 +147,14 @@ def IsReplacementKernel (R : Kernel 𝕏 𝕏) : Prop :=
 
 /-- Unfolding formula for `IsReplacementKernel`. -/
 lemma isReplacementKernel_def (R : Kernel 𝕏 𝕏) :
-    IsReplacementKernel R = ((∀ x, IsFiniteMeasure (R x)) ∧ (∀ x, NeZero (R x))) :=
+    IsReplacementKernel R = ((∀ x, IsFiniteMeasure (R x)) ∧ (∀ x, NeZero (R x))) := by
   rfl
 
 /-- Characterization of `IsReplacementKernel`. -/
-@[simp, grind =]
+@[grind =]
 lemma isReplacementKernel_iff {R : Kernel 𝕏 𝕏} :
-    IsReplacementKernel R ↔ (∀ x, IsFiniteMeasure (R x)) ∧ (∀ x, NeZero (R x)) :=
-  Iff.rfl
+    IsReplacementKernel R ↔ (∀ x, IsFiniteMeasure (R x)) ∧ (∀ x, NeZero (R x)) := by
+  rfl
 
 /-- Every Markov kernel on $\mathbb{X}$ is a replacement kernel. -/
 lemma isReplacementKernel_of_isMarkovKernel (R : Kernel 𝕏 𝕏) [IsMarkovKernel R] :
@@ -300,13 +300,13 @@ def scaleKernel (c : ℝ≥0∞) (R : Kernel 𝕏 𝕏) : Kernel 𝕏 𝕏 where
 
 /-- Unfolding formula for `scaleKernel`. -/
 lemma scaleKernel_def (c : ℝ≥0∞) (R : Kernel 𝕏 𝕏) :
-    (scaleKernel c R : 𝕏 → Measure 𝕏) = fun x ↦ c • R x :=
+    (scaleKernel c R : 𝕏 → Measure 𝕏) = fun x ↦ c • R x := by
   rfl
 
 /-- Fiberwise evaluation of `scaleKernel`. -/
 @[simp, grind =]
 lemma scaleKernel_apply (c : ℝ≥0∞) (R : Kernel 𝕏 𝕏) (x : 𝕏) :
-    scaleKernel c R x = c • R x :=
+    scaleKernel c R x = c • R x := by
   rfl
 
 /-- Scaling a replacement kernel by a positive real scalar preserves `IsReplacementKernel`. -/
@@ -333,18 +333,18 @@ def normalizeKernel (R : Kernel 𝕏 𝕏) : Kernel 𝕏 𝕏 where
 
 /-- Unfolding formula for `normalizeKernel`. -/
 lemma normalizeKernel_def (R : Kernel 𝕏 𝕏) :
-    (normalizeKernel R : 𝕏 → Measure 𝕏) = fun x ↦ (R x Set.univ)⁻¹ • R x :=
+    (normalizeKernel R : 𝕏 → Measure 𝕏) = fun x ↦ (R x Set.univ)⁻¹ • R x := by
   rfl
 
 /-- Fiberwise evaluation of `normalizeKernel`. -/
 @[simp, grind =]
 lemma normalizeKernel_apply (R : Kernel 𝕏 𝕏) (x : 𝕏) :
-    normalizeKernel R x = (R x Set.univ)⁻¹ • R x :=
+    normalizeKernel R x = (R x Set.univ)⁻¹ • R x := by
   rfl
 
 /-- Set evaluation of `normalizeKernel`. -/
 lemma normalizeKernel_apply' (R : Kernel 𝕏 𝕏) (x : 𝕏) (B : Set 𝕏) :
-    normalizeKernel R x B = (R x Set.univ)⁻¹ * R x B :=
+    normalizeKernel R x B = (R x Set.univ)⁻¹ * R x B := by
   rfl
 
 /-- Real set evaluation of `normalizeKernel`:
@@ -386,7 +386,7 @@ def mvpsUrnMeasure (θ : ℝ) (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏) {n : �
 
 /-- Unfolding formula for `mvpsUrnMeasure`. -/
 lemma mvpsUrnMeasure_def (θ : ℝ) (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏) {n : ℕ} (xs : Fin n → 𝕏) :
-    mvpsUrnMeasure θ ν R xs = ENNReal.ofReal θ • ν + ∑ i : Fin n, R (xs i) :=
+    mvpsUrnMeasure θ ν R xs = ENNReal.ofReal θ • ν + ∑ i : Fin n, R (xs i) := by
   rfl
 
 /-- Set evaluation of `mvpsUrnMeasure`. -/
@@ -479,14 +479,14 @@ def mvpsPredictiveKernel (θ : ℝ) (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏) (
 /-- Unfolding formula for `mvpsPredictiveKernel`. -/
 lemma mvpsPredictiveKernel_def (θ : ℝ) (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏) (n : ℕ) :
     (mvpsPredictiveKernel θ ν R n : (Fin n → 𝕏) → Measure 𝕏) =
-      fun xs ↦ (mvpsUrnMeasure θ ν R xs Set.univ)⁻¹ • mvpsUrnMeasure θ ν R xs :=
+      fun xs ↦ (mvpsUrnMeasure θ ν R xs Set.univ)⁻¹ • mvpsUrnMeasure θ ν R xs := by
   rfl
 
 /-- Fiberwise evaluation of `mvpsPredictiveKernel`. -/
 lemma mvpsPredictiveKernel_apply_measure (θ : ℝ) (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏) (n : ℕ)
     (xs : Fin n → 𝕏) :
     mvpsPredictiveKernel θ ν R n xs =
-      (mvpsUrnMeasure θ ν R xs Set.univ)⁻¹ • mvpsUrnMeasure θ ν R xs :=
+      (mvpsUrnMeasure θ ν R xs Set.univ)⁻¹ • mvpsUrnMeasure θ ν R xs := by
   rfl
 
 /-- Extended nonnegative real set evaluation of `mvpsPredictiveKernel`. -/
@@ -627,19 +627,19 @@ lemma isMVPS_def (P : Measure Ω) (X : ℕ → Ω → 𝕏) (θ : ℝ) (ν : Mea
         (∀ n, Measurable (X n)) ∧ HasLaw (X 0) ν P ∧
         ∀ (n : ℕ), 1 ≤ n → ∀ B : Set 𝕏, MeasurableSet B →
           P⟦X n ⁻¹' B | prefixSigma X n⟧ =ᵐ[P]
-            fun ω ↦ (mvpsPredictiveKernel θ ν R n (prefixTuple X n ω)).real B) :=
+            fun ω ↦ (mvpsPredictiveKernel θ ν R n (prefixTuple X n ω)).real B) := by
   rfl
 
 /-- Characterization of `IsMVPS`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMVPS_iff {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ : ℝ} {ν : Measure 𝕏} {R : Kernel 𝕏 𝕏} :
     IsMVPS P X θ ν R ↔
       IsProbabilityMeasure P ∧ 0 < θ ∧ IsProbabilityMeasure ν ∧ IsReplacementKernel R ∧
         (∀ n, Measurable (X n)) ∧ HasLaw (X 0) ν P ∧
         ∀ (n : ℕ), 1 ≤ n → ∀ B : Set 𝕏, MeasurableSet B →
           P⟦X n ⁻¹' B | prefixSigma X n⟧ =ᵐ[P]
-            fun ω ↦ (mvpsPredictiveKernel θ ν R n (prefixTuple X n ω)).real B :=
-  Iff.rfl
+            fun ω ↦ (mvpsPredictiveKernel θ ν R n (prefixTuple X n ω)).real B := by
+  rfl
 
 omit [MeasurableSpace Ω] in
 /-- A replacement kernel $R$ is **balanced** with respect to $\nu$ if
@@ -651,15 +651,15 @@ def IsBalancedKernel (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏) : Prop :=
 omit [MeasurableSpace Ω] in
 /-- Unfolding formula for `IsBalancedKernel`. -/
 lemma isBalancedKernel_def (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏) :
-    IsBalancedKernel ν R = ∃ m : ℝ, 0 < m ∧ ∀ᵐ x ∂ν, (R x).real Set.univ = m :=
+    IsBalancedKernel ν R = ∃ m : ℝ, 0 < m ∧ ∀ᵐ x ∂ν, (R x).real Set.univ = m := by
   rfl
 
 omit [MeasurableSpace Ω] in
 /-- Characterization of `IsBalancedKernel`. -/
-@[simp, grind =]
+@[grind =]
 lemma isBalancedKernel_iff {ν : Measure 𝕏} {R : Kernel 𝕏 𝕏} :
-    IsBalancedKernel ν R ↔ ∃ m : ℝ, 0 < m ∧ ∀ᵐ x ∂ν, (R x).real Set.univ = m :=
-  Iff.rfl
+    IsBalancedKernel ν R ↔ ∃ m : ℝ, 0 < m ∧ ∀ᵐ x ∂ν, (R x).real Set.univ = m := by
+  rfl
 
 /-- An MVPS is **balanced** if it is an MVPS and its replacement kernel is balanced with respect to
 the base measure $\nu$. -/
@@ -670,15 +670,15 @@ def IsBalancedMVPS (P : Measure Ω) (X : ℕ → Ω → 𝕏) (θ : ℝ) (ν : M
 /-- Unfolding formula for `IsBalancedMVPS`. -/
 lemma isBalancedMVPS_def (P : Measure Ω) (X : ℕ → Ω → 𝕏) (θ : ℝ) (ν : Measure 𝕏)
     (R : Kernel 𝕏 𝕏) :
-    IsBalancedMVPS P X θ ν R = (IsMVPS P X θ ν R ∧ IsBalancedKernel ν R) :=
+    IsBalancedMVPS P X θ ν R = (IsMVPS P X θ ν R ∧ IsBalancedKernel ν R) := by
   rfl
 
 /-- Characterization of `IsBalancedMVPS`. -/
-@[simp, grind =]
+@[grind =]
 lemma isBalancedMVPS_iff {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ : ℝ} {ν : Measure 𝕏}
     {R : Kernel 𝕏 𝕏} :
-    IsBalancedMVPS P X θ ν R ↔ IsMVPS P X θ ν R ∧ IsBalancedKernel ν R :=
-  Iff.rfl
+    IsBalancedMVPS P X θ ν R ↔ IsMVPS P X θ ν R ∧ IsBalancedKernel ν R := by
+  rfl
 
 end MVPSPredicate
 
@@ -707,12 +707,12 @@ def prodSnocEquiv (𝕏 : Type*) [MeasurableSpace 𝕏] (n : ℕ) :
 
 @[simp]
 lemma prodSnocEquiv_apply {𝕏 : Type*} [MeasurableSpace 𝕏] (n : ℕ) (p : (Fin n → 𝕏) × 𝕏) :
-    prodSnocEquiv 𝕏 n p = Fin.snoc p.1 p.2 :=
+    prodSnocEquiv 𝕏 n p = Fin.snoc p.1 p.2 := by
   rfl
 
 @[simp]
 lemma prodSnocEquiv_symm_apply {𝕏 : Type*} [MeasurableSpace 𝕏] (n : ℕ) (x : Fin (n + 1) → 𝕏) :
-    (prodSnocEquiv 𝕏 n).symm x = (Fin.init x, x (Fin.last n)) :=
+    (prodSnocEquiv 𝕏 n).symm x = (Fin.init x, x (Fin.last n)) := by
   rfl
 
 end ProdSnoc
@@ -1079,7 +1079,7 @@ lemma mvpsStepKernel_apply {𝕏 : Type*} [MeasurableSpace 𝕏]
     (θ : ℝ) (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏) (n : ℕ) (x : Π _ : Finset.Iic n, 𝕏) :
     mvpsStepKernel θ ν R n x =
       mvpsPredictiveKernel θ ν R (n + 1)
-        (fun i : Fin (n + 1) ↦ x ⟨i.1, Finset.mem_Iic.mpr (Nat.lt_succ_iff.mp i.isLt)⟩) :=
+        (fun i : Fin (n + 1) ↦ x ⟨i.1, Finset.mem_Iic.mpr (Nat.lt_succ_iff.mp i.isLt)⟩) := by
   rfl
 
 instance isMarkovKernel_mvpsStepKernel {𝕏 : Type*} [MeasurableSpace 𝕏]
@@ -1126,7 +1126,7 @@ def mvpsTrajLaw {𝕏 : Type*} [MeasurableSpace 𝕏]
 lemma mvpsTrajLaw_def {𝕏 : Type*} [MeasurableSpace 𝕏]
     (θ : ℝ) (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏) :
     mvpsTrajLaw θ ν R =
-      ProbabilityTheory.Kernel.trajMeasure ν (mvpsCheckedStepKernels θ ν R) :=
+      ProbabilityTheory.Kernel.trajMeasure ν (mvpsCheckedStepKernels θ ν R) := by
   rfl
 
 /-- Under `mvpsTrajLaw θ ν R`, the coordinate $X_0$ has law $\nu$. -/

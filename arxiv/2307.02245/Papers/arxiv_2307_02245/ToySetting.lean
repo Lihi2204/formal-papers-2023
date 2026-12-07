@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukas Muttenthaler, Robert A. Vandermeulen,
    Qiuyi Zhang, Thomas Unterthiner, Klaus-Robert Müller, "Set Learning for Accurate and
-   Calibrated Models", arXiv:2307.02245 (v1), https://arxiv.org/abs/2307.02245v1. Original paper
+   Calibrated Models", arXiv:2307.02245 (v4), https://arxiv.org/abs/2307.02245v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Toy Low-Entropy Region Setting, Shift Equivalence, and 16-Term Risk Table
 
 Formalizes the setup and table decomposition from Section 4 and Appendix D of Muttenthaler et al.,
-*Set Learning for Accurate and Calibrated Models* (`arXiv:2307.02245v1`):
+*Set Learning for Accurate and Calibrated Models* (`arXiv:2307.02245v4`):
 
 1. Logit-shift gauge equivalence: shifting the first coordinate of each
    vector to `0` preserves softmaxes of all real linear combinations and all OKO risks.

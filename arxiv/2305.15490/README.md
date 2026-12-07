@@ -1,5 +1,7 @@
 # Symplectic Model Reduction of Hamiltonian Systems Using Data-Driven Quadratic Manifolds
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, algorithms, time-integration analysis, and PDE
 discretization benchmarks of `arXiv:2305.15490` (`arXiv:2305.15490v2`).
 

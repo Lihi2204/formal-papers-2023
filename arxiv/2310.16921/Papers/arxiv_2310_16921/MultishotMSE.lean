@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhihui Zhu, Joseph M. Lukens, Brian T.
    Kirby, "On the connection between least squares, regularization, and classical shadows",
-   arXiv:2310.16921 (v2), https://arxiv.org/abs/2310.16921, DOI:
+   arXiv:2310.16921 (v4), https://arxiv.org/abs/2310.16921, DOI:
    https://doi.org/10.22331/q-2024-08-29-1455. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ Formalization of **Theorem 1** (`\label{lemma:MSE-multi-shots}`, `Eq. 19`,
 `\label{eq:MSE-multi-shots}`) and its single-shot (`L = 1`) reduction to Lemma S1 of
 Huang–Kueng–Preskill (2020) in Section 4.4 of Zhihui Zhu, Joseph M. Lukens, and Brian T. Kirby,
 *On the connection between least squares, regularization, and classical shadows*
-(`arXiv:2310.16921v2`, *Quantum* 8, 1455 (2024)).
+(`arXiv:2310.16921v4`, *Quantum* 8, 1455 (2024)).
 
 ## Main declarations
 

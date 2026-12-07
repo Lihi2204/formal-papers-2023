@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christof Schötz, "Variance Inequalities for
-   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v1),
+   Transformed Fréchet Means in Hadamard Spaces", arXiv:2310.13668 (v4),
    https://arxiv.org/abs/2310.13668. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 Formalization of the asymptotic results in Section 3 (`sec_varineq_general.tex`,
 `thm:varineq:general`) of Christof Schötz, *Variance Inequalities for Transformed Fréchet Means in
-Hadamard Spaces*, `arXiv:2310.13668v1`:
+Hadamard Spaces*, `arXiv:2310.13668v4`:
 
 * `id_div_tau_tendsto_zero_of_not_bddAbove`, `tendsto_varFunctional_div_tau_atTop_dist`,
   `varFunctional_div_tau_liminf_eq_one`, `varFunctional_div_tau_limsup_eq_one`.

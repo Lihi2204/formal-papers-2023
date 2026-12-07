@@ -11,14 +11,15 @@ module
    README.md.
 -/
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Group.Measure
+public import Mathlib.MeasureTheory.Measure.Count
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
-public import Papers.arxiv_2301_02908.LebesgueSpaces
 public import Papers.arxiv_2301_02908.Porosity
+
+import Mathlib.Analysis.Complex.Basic
+import Papers.arxiv_2301_02908.LebesgueSpaces
 
 /-!
 # Weighted Composition Operators on $L^\infty(\Omega, \mu)$ and Non-$\sigma$-Porosity
@@ -72,7 +73,7 @@ and Tabatabaie, *Dynamical Properties and Some Classes of Non-porous Subsets of 
   * Theorem 3.13 (lines 556–572).
   * Corollary 3.14 (lines 574–578).
   * Corollary 3.15 (lines 580–584).
-  * Theorem 3.16 (`\label{317}`, lines 586–607).
+  * Theorem 3.16 (lines 586–607).
   * Example 3.17 (lines 609–611).
   * Theorem 3.18 (lines 615–620).
 
@@ -81,7 +82,7 @@ and Tabatabaie, *Dynamical Properties and Some Classes of Non-porous Subsets of 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_02908
 
@@ -273,12 +274,12 @@ theorem coeFn_weightedCompositionLinfty (μ : Measure Ω) (α : Ω ≃ᵐ Ω)
 /-- The backward-iterated weight product
 $\prod_{k=1}^m (w \circ \alpha^{-k})(x)$ from Theorem 3.13 (line 558) and Theorem 3.16
 (line 591). -/
-def compBackwardWeightProd (α : Ω ≃ᵐ Ω) (w : Ω → ℝ) (m : ℕ) (x : Ω) : ℝ :=
+@[expose] def compBackwardWeightProd (α : Ω ≃ᵐ Ω) (w : Ω → ℝ) (m : ℕ) (x : Ω) : ℝ :=
   ∏ k ∈ Finset.Icc 1 m, w ((α.symm^[k]) x)
 
 /-- The forward-iterated weight product
 $\prod_{k=1}^m (w \circ \alpha^{m-k})(x)$ from lines 565 and 599. -/
-def compForwardWeightProd (α : Ω ≃ᵐ Ω) (w : Ω → ℝ) (m : ℕ) (x : Ω) : ℝ :=
+@[expose] def compForwardWeightProd (α : Ω ≃ᵐ Ω) (w : Ω → ℝ) (m : ℕ) (x : Ω) : ℝ :=
   ∏ k ∈ Finset.Icc 1 m, w ((α^[m - k]) x)
 
 @[simp]
@@ -568,7 +569,7 @@ section GroupAndIntTranslations
 variable {G : Type*} [Group G] [MeasurableSpace G] [MeasurableMul G]
 
 /-- Left multiplication by `a : G` as a measurable equivalence `G ≃ᵐ G` (line 554). -/
-def mulLeftMeasurableEquiv (a : G) : G ≃ᵐ G :=
+@[expose] def mulLeftMeasurableEquiv (a : G) : G ≃ᵐ G :=
   MeasurableEquiv.mulLeft a
 
 @[simp]
@@ -1009,7 +1010,7 @@ theorem not_isSigmaPorous_nonHypercyclicVectors_intWeightedTranslationLinfty
 
 end GroupAndIntTranslations
 
-/-! ### Section 4: Theorem 3.16 (`\label{317}`, lines 586–607) -/
+/-! ### Section 4: Theorem 3.16 (lines 586–607) -/
 
 section Theorem316
 
@@ -1024,7 +1025,7 @@ private lemma measurableSet_image_iterate (α : Ω ≃ᵐ Ω) (n : ℕ) {F : Set
     rw [Function.iterate_succ', Set.image_comp]
     exact α.measurableEmbedding.measurableSet_image.mpr ih
 
-/-- Norm lower bound from the proof of **Theorem 3.16** (`\label{317}`, lines 597–606): if
+/-- Norm lower bound from the proof of **Theorem 3.16** (lines 597–606): if
 $F \subseteq \Omega$ has $\mu(F) \neq 0$, $\alpha^n(F) \cap F = \varnothing$ for $n \ge N$,
 $\prod_{k=1}^n w(\alpha^{-k}(t)) \ge \beta > 0$ for $n \ge N$ and $t \in F$, and
 $|f| \ge \beta^{-1} \chi_F$ almost everywhere, then
@@ -1068,7 +1069,7 @@ theorem one_le_norm_weightedCompositionLinfty_pow_sub_indicator_of_ae_le (μ : M
     (Lp.eLpNorm_ne_top ((T ^ n) f - linftyIndicator μ F hF_meas)) h1
   simpa using htr
 
-/-- **Theorem 3.16** (`\label{317}`, lines 586–607): Under the hypotheses of Theorem 3.16, the set
+/-- **Theorem 3.16** (lines 586–607): Under the hypotheses of Theorem 3.16, the set
 $\{f \in L^\infty(\Omega, \mu) : \forall n \ge N,
   \|T_{\alpha, w, \infty}^n f - \chi_F\|_\infty \ge 1\}$
 is not $\sigma$-porous in $L^\infty(\Omega, \mu)$. -/

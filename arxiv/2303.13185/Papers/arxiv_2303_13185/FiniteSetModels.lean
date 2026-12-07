@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alexey Semenov, Alexander Shen, Nikolay
 Vereshchagin, "Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)",
-arXiv:2303.13185 (v1), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
+arXiv:2303.13185 (v2), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,9 +22,9 @@ This module formalizes canonical binary encodings of finite sets of binary words
 prefix-free two-part description bounds, and optimality and randomness deficiencies from Section 2
 (*Двухчастные описания и структурная функция Колмогорова*, compiled
 lines 208–438) and Section 3 of Semenov, Shen, and Vereshchagin, *Kolmogorov's Last Discovery?
-(Kolmogorov and algorithmic statistics)* (`arXiv:2303.13185v1`).
+(Kolmogorov and algorithmic statistics)* (`arXiv:2303.13185v2`).
 
-## Main declarations & source correspondence (`arXiv:2303.13185v1`, Sections 2–3)
+## Main declarations & source correspondence (`arXiv:2303.13185v2`, Sections 2–3)
 
 - **Canonical lexicographical encoding of `Finset (List Bool)`**:
   `Papers.«arxiv-2303.13185».finsetSortedList`,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    "Disjointness graphs of segments in R^2 are almost all hamiltonian",
-   arXiv:2303.16700 (v1), https://arxiv.org/abs/2303.16700v1.
+   arXiv:2303.16700 (v2), https://arxiv.org/abs/2303.16700v2.
    Copyright (c) 2023 J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -21,7 +21,7 @@ Establishes the radial determinant and consecutive-turn characterizations of con
 under order-type equivalence, and uniqueness of the convex order type (including
 `sameOrderType_convexHexagon_iff` for $C_6$), adapted from Section 1 of J. Leaños, Christophe
 Ndjatchi, and L. M. Ríos-Castro, *Disjointness graphs of segments in $\mathbb{R}^2$ are almost
-all hamiltonian* (`arXiv:2303.16700v1`).
+all hamiltonian* (`arXiv:2303.16700v2`).
 
 ## Main declarations
 

@@ -25,9 +25,9 @@ import Mathlib.Tactic
 Formalization of Section 2.2 and Section 5.2 of Zhang and Fu (`arXiv:2310.09599`, DOI
 `10.1051/m2an/2024008`) under standard Lean axioms:
 
-* Reference and piecewise cubic Lagrange basis functions (`\eqref{Def:Basis_2}`) and
+* Reference and piecewise cubic Lagrange basis functions (Eq. (2.1)) and
   continuous/discrete interpolation operators `interp1D`, `interp1DGrid`, `interpX`, `interpY`,
-  and `interp2D` (`\eqref{Def:cubic_L}`), with partition of unity, nodal interpolation,
+  and `interp2D` (Eq. (2.2)), with partition of unity, nodal interpolation,
   commutativity, linearity, and preservation of Dirichlet (`V^0`) and periodic (`V^p`) spaces.
 * All twelve sharp basis bounds of Lemma `lem:basis_bounds` and exact piecewise Lebesgue bounds.
 * Stability constants `C_3`, `C_4` and the discrete `L^2` and `L^\infty` boundedness estimates
@@ -48,7 +48,7 @@ open scoped BigOperators
 
 section BasisAndInterp
 
-/-- Reference cubic Lagrange basis functions on nodes `{0, 1, 2, 3}` (`\eqref{Def:Basis_2}`). -/
+/-- Reference cubic Lagrange basis functions on nodes `{0, 1, 2, 3}` (Eq. (2.1)). -/
 noncomputable def refBasis (s : Fin 4) (t : ℝ) : ℝ :=
   match s with
   | ⟨0, _⟩ => -((t - 1) * (t - 2) * (t - 3)) / 6
@@ -135,7 +135,7 @@ theorem cubicBaseIdx_add_lt {N : ℕ} (hN : 3 ≤ N) (i : ℕ) (s : Fin 4) :
     cubicBaseIdx N i + s.1 < N + 1 := by
   have := cubicBaseIdx_add_three_le hN i; have := s.isLt; omega
 
-/-- One-dimensional piecewise cubic Lagrange basis `\phi_{i,s}(x)` (`\eqref{Def:Basis_2}`). -/
+/-- One-dimensional piecewise cubic Lagrange basis `\phi_{i,s}(x)` (Eq. (2.1)). -/
 noncomputable def cubicBasis1D (H : ℝ) (N i : ℕ) (s : Fin 4) (x : ℝ) : ℝ :=
   refBasis s ((x - (cubicBaseIdx N i : ℝ) * H) / H)
 
@@ -195,7 +195,7 @@ theorem cubicBasis1D_node {H : ℝ} (hH : H ≠ 0) (N i : ℕ) (s k : Fin 4) :
   rw [ht, refBasis_natCast]
 
 /-- Continuous 1D piecewise cubic Lagrange interpolation `\Pi_{H,x}` on `[0, N H]`
-(`\eqref{Def:cubic_L}`). -/
+(Eq. (2.2)). -/
 noncomputable def interp1D (H : ℝ) (N : ℕ) (w : Fin (N + 1) → ℝ) (x : ℝ) : ℝ :=
   if hN : 3 ≤ N then
     let i := min (N - 1) (Nat.floor (x / H))

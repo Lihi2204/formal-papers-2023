@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marwa El Halabi, George Orfanides, Tim
-   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v1),
+   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v2),
    https://arxiv.org/abs/2305.11046. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 
 Formalization of Appendix F (`appendix-proofs.tex:477-664`) and the Section 5 DS formulations for
 speech corpus selection and mutual-information feature selection (`experiments.tex:55-74`) of
-El Halabi, Orfanides, and Hoheisel (`arXiv:2305.11046v1`) under standard Lean axioms:
+El Halabi, Orfanides, and Hoheisel (`arXiv:2305.11046v2`) under standard Lean axioms:
 
 1. **Weak DR-modularity and lattice `(α, β)`-modularity**: definitions, monotonicity and sign
    characterizations of valid parameters, equivalence with `(1, 1)` submodularity, supermodularity,
@@ -78,7 +78,7 @@ El Halabi, Orfanides, and Hoheisel (`arXiv:2305.11046v1`) under standard Lean ax
 ## Source correspondence
 
 Formalizes Appendix F (`appendix-proofs.tex:477-664`) and Section 5 (`experiments.tex:55-74`) of
-El Halabi–Orfanides–Hoheisel (`arXiv:2305.11046v1`):
+El Halabi–Orfanides–Hoheisel (`arXiv:2305.11046v2`):
 
 * `appendix-proofs.tex` (`\label{def:WDR}`, lines 485–505):
   `IsAlphaWeaklyDRSubmodular`, `IsBetaWeaklyDRSupermodular`, `IsWeaklyDRModular`,

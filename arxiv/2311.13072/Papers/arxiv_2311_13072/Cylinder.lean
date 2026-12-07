@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Kagey, William Keehn, "Counting
-   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v1),
-   https://arxiv.org/abs/2311.13072v1. Original paper copyright (c) 2023 the author(s), licensed
+   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v2),
+   https://arxiv.org/abs/2311.13072v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Counting Tilings of the $n \times m$ Cylinder (Section 3)
 
 This module formalizes Section 3 of Peter Kagey and William Keehn,
-*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v1`), under
+*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v2`), under
 standard Lean axioms:
 
 1. **Modular reflection solutions**: parity-dependent characterization and cardinality of solutions
@@ -69,7 +69,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2311.13072v1`):
+- `main.tex` (`arXiv:2311.13072v2`):
   - Section 3, Lemma 3.0.1, `\label{lem:flip_solution}` (`main.tex:978-1015`):
     `flip_solution_odd_n`, `flip_solution_even_n_odd_a_rep_eq`, `flip_solution_even_n_odd_a`,
     `flip_solution_even_n_even_a`, `card_even_zmod`, `card_odd_zmod`.

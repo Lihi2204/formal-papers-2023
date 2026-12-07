@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jintao Sun, Michael Cantoni, "On Riccati
-   contraction in time-varying linear-quadratic control", arXiv:2305.06003 (v1),
+   contraction in time-varying linear-quadratic control", arXiv:2305.06003 (v2),
    https://arxiv.org/abs/2305.06003. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2305_06003.RiccatiContraction
 # Multi-Step Lifting of Time-Varying Linear-Quadratic Control Systems
 
 This module formalizes Section 3 (`\label{sec:lifting}`, up to `\label{lemma:equivalence}`) of
-`arXiv:2305.06003v1`:
+`arXiv:2305.06003v2`:
 
 - The $d$-step lifted state $\tilde{x}_t = x_{dt}$ and lifted input
   $\hat{u}_t = [u_{dt}^\top, \dots, u_{d(t+1)-1}^\top]^\top$ (`\eqref{eq:lifted_x}`,

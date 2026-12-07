@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: M. M. Chernyavskij, A. V. Lebedev, and
 Yu. V. Trubnikov, "Hadamard and Vandermonde determinants and
 Bernoulli-Euler-Lagrange-Aitken-Nikiporets type numerical method for roots of polynomials",
-arXiv:2303.13142 (v1), https://arxiv.org/abs/2303.13142v1. Original paper copyright (c) 2023 the
+arXiv:2303.13142 (v2), https://arxiv.org/abs/2303.13142v2. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -61,7 +61,7 @@ convergence criteria for consecutive Taylor and Laurent Hadamard determinant rat
   `Papers.arxiv_2303_13142.orderEmb_val_ge`,
   `Papers.arxiv_2303_13142.orderEmb_val_le_sub_add`.
 
-## Source correspondence (`arXiv:2303.13142v1`, `main.tex`)
+## Source correspondence (`arXiv:2303.13142v2`, `main.tex`)
 
 * `\ref{t-3}` & `\eqref{e-t3-1}`–`\eqref{e-t3-5}` (`main.tex:522-600`):
   `not_exists_hasRatioTendsto_sum_unitCircle`,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,17 +41,16 @@ refutation of the printed DFE Jacobian entry typos in `Template3.tex`.
 
 ## Source correspondence
 
-* Paper: `arXiv:2309.12385v1` (`Template3.tex`).
-* Section `\label{sec-zikv-only}`: `\label{jacobian-zikv}`, `\label{lemma_zikv}`
-  (`Template3.tex:509-562, 637-695`).
-* Appendix `\label{appendix:A5}` (`Template3.tex:1413-1447`).
+* Paper: `arXiv:2309.12385v2` (`Template3.tex`).
+* Section 2.2: Eq. (2.15), Proposition 2 (`Template3.tex:509-562, 637-695`).
+* Appendix A.5 (`Template3.tex:1413-1447`).
 
 ## Formalization Notes
 
-* In `\label{sec-zikv-only}` (`Template3.tex:527, 529, 542`), the printed DFE Jacobian blocks
+* In Section 2.2 (`Template3.tex:527, 529, 542`), the printed DFE Jacobian blocks
   `J₁₁(E_{z_0})` and `D₂₂` replace the `(I_z, I_m)` entry `β_m Λ / μ` by `β_m Λ_m / μ_m` and
   (in `J₁₁`) replace `α_m Λ_m / μ_m` by `α_m Λ_m μ_m`. `charpoly_zikvJacobian_dfe` proves
-  `\label{quadratic_Ez0}` from the true Jacobian `zikvJacobian`, while
+  Eq. (2.16) from the true Jacobian `zikvJacobian`, while
   `exists_zikvDFEJacobianPrinted_counterexample` refutes the printed entries and `D₂₂` charpoly.
 * In `Template3.tex:670-678`, the authors write `b₁ = t₆ + κ (1 - 2 R_{z_1})` and remark that
   `b_i > 0` holds if `R_z* > 1` and `1 - 2 R_{z_1} > 0`; in fact, using `κ - β_z S* =`
@@ -184,7 +183,7 @@ theorem charpoly_zikvJacobian (β_m β_z μ μ_z δ_z α_m μ_m : ℝ)
 /-! ### 2. DFE Characteristic Polynomial, Printed-Matrix Errata, and DFE LAS -/
 
 /-- Factored characteristic polynomial of `zikvJacobian` at the disease-free equilibrium
-`zikvDFE Λ μ Λ_m μ_m` (`\label{quadratic_Ez0}`, `Template3.tex:550-559`). -/
+`zikvDFE Λ μ Λ_m μ_m` (Eq. (2.16), `Template3.tex:550-559`). -/
 theorem charpoly_zikvJacobian_dfe {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hμ : μ ≠ 0) (hκ : μ_z + δ_z + μ ≠ 0) (hμ_m : μ_m ≠ 0) :
     let κ := μ_z + δ_z + μ
@@ -270,7 +269,7 @@ theorem hasDerivAt_coord_zikvField (Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : �
 
 /-- Strictly positive parameter counterexample refuting the three printed DFE Jacobian entry typos
 in `Template3.tex:527, 529, 542` against the true partial derivatives of `zikvField` at `zikvDFE`
-and against the claimed DFE characteristic quadratic `\label{quadratic_Ez0}`
+and against the claimed DFE characteristic quadratic Eq. (2.16)
 (`Template3.tex:550`). -/
 theorem exists_zikvDFEJacobianPrinted_counterexample :
     ∃ Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ,
@@ -326,7 +325,7 @@ theorem isHurwitzStable_zikvJacobian_dfe {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ
       (by simpa [Algebra.algebraMap_eq_smul_one, a₁, a₂, κ] using hz3)
 
 /-- Local asymptotic stability of the ZIKV disease-free equilibrium `zikvDFE` when `R_z* < 1`
-(`\label{lemma_zikv}` item i). -/
+(Proposition 2 item i). -/
 theorem zikv_dfe_las_of_RzStar_lt_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 ≤ Λ) (hβ_m : 0 ≤ β_m) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z) (hδ_z : 0 ≤ δ_z)
     (hΛ_m : 0 ≤ Λ_m) (hα_m : 0 ≤ α_m) (hμ_m : 0 < μ_m)
@@ -351,7 +350,7 @@ theorem zikv_dfe_las_of_Rz_lt_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : �
 /-! ### 3. Appendix A.5 Volterra–Lyapunov Function and DFE Global Asymptotic Stability -/
 
 /-- Volterra–Lyapunov function `V*` around the disease-free equilibrium `E_{z_0}` from
-Appendix `\label{appendix:A5}` (`Template3.tex:1418`). -/
+Appendix A.5 (`Template3.tex:1418`). -/
 noncomputable def zikvLyapunov (Λ β_m μ Λ_m μ_m : ℝ) (x : EuclideanSpace ℝ (Fin 5)) : ℝ :=
   (x 0 - (Λ / μ) * Real.log (x 0 * μ / Λ)) + x 1 +
     (β_m * Λ / (μ * μ_m)) * ((x 3 - (Λ_m / μ_m) * Real.log (x 3 * μ_m / Λ_m)) + x 4)
@@ -427,7 +426,7 @@ theorem zikvLyapunov_sub_zikvDFE_nonneg {Λ β_m μ Λ_m μ_m : ℝ}
 
 /-- Positive-definiteness characterization of the Volterra–Lyapunov minimum: when `0 < β_m`,
 `zikvLyapunov ... x = zikvLyapunov ... (zikvDFE ...)` iff `x 0 = Λ / μ`, `x 1 = 0`,
-`x 3 = Λ_m / μ_m`, and `x 4 = 0` (Appendix `\label{appendix:A5}`). -/
+`x 3 = Λ_m / μ_m`, and `x 4 = 0` (Appendix A.5). -/
 theorem zikvLyapunov_eq_zikvDFE_iff {Λ β_m μ Λ_m μ_m : ℝ}
     {x : EuclideanSpace ℝ (Fin 5)}
     (hΛ : 0 < Λ) (hβ_m : 0 < β_m) (hμ : 0 < μ) (hΛ_m : 0 < Λ_m) (hμ_m : 0 < μ_m)
@@ -484,7 +483,7 @@ theorem zikvLyapunov_eq_zikvDFE_iff {Λ β_m μ Λ_m μ_m : ℝ}
 
 /-- Exact orbital derivative identity (within any set `s : Set ℝ`) for `zikvLyapunov` along an
 ODE trajectory solving `zikvField` with `0 < x t 0` and `0 < x t 3`
-(Appendix `\label{appendix:A5}`, `Template3.tex:1429-1441`). -/
+(Appendix A.5, `Template3.tex:1429-1441`). -/
 theorem hasDerivWithinAt_zikvLyapunov
     {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m t : ℝ} {s : Set ℝ}
     {x : ℝ → EuclideanSpace ℝ (Fin 5)}
@@ -533,7 +532,7 @@ theorem hasDerivWithinAt_zikvLyapunov
   ring
 
 /-- Two-sided orbital derivative identity for `zikvLyapunov` along any ODE trajectory solving
-`zikvField` with `0 < x t 0` and `0 < x t 3` (Appendix `\label{appendix:A5}`). -/
+`zikvField` with `0 < x t 0` and `0 < x t 3` (Appendix A.5). -/
 theorem hasDerivAt_zikvLyapunov
     {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m t : ℝ}
     {x : ℝ → EuclideanSpace ℝ (Fin 5)}
@@ -612,7 +611,7 @@ private lemma tendsto_zero_of_hasDerivWithinAt_affine_tail {μ : ℝ} {y g : ℝ
   exact ⟨by linarith, by linarith⟩
 
 /-- **Global asymptotic stability of `zikvDFE`** in `zikvOmega` when `R_z* < 1`
-(`\label{lemma_zikv}` item i, Appendix `\label{appendix:A5}`). -/
+(Proposition 2 item i, Appendix A.5). -/
 theorem zikv_dfe_gas_of_RzStar_lt_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 ≤ Λ) (hβ_m : 0 ≤ β_m) (hβ_z : 0 ≤ β_z) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z)
     (hδ_z : 0 ≤ δ_z) (hΛ_m : 0 ≤ Λ_m) (hα_m : 0 ≤ α_m) (hμ_m : 0 < μ_m)
@@ -796,7 +795,7 @@ theorem zikv_dfe_gas_of_Rz_lt_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : �
 /-! ### 4. Endemic Characteristic Polynomial, Routh–Hurwitz Stability, and Endemic LAS -/
 
 /-- Exact factored characteristic polynomial of `zikvJacobian` at the endemic equilibrium
-`zikvEndemic Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m` (`\label{polynimial-quadratic-endemic-zikv}`,
+`zikvEndemic Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m` (Eq. (2.23),
 `Template3.tex:666`), using the equilibrium identity `t₃ * t₄ = μ_m * (κ - t₂)`. -/
 theorem charpoly_zikvJacobian_endemic {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 < Λ) (hβ_z : 0 < β_z) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z) (hδ_z : 0 < δ_z)
@@ -938,7 +937,7 @@ theorem isHurwitzStable_zikvJacobian_endemic {Λ β_m β_z μ μ_z δ_z Λ_m α_
   · exact (Polynomial.forall_re_neg_of_aeval_cubic_iff _ _ _).mpr hrh z hz3
 
 /-- **Local asymptotic stability of the ZIKV endemic equilibrium `zikvEndemic`** when `1 < R_z*`
-(`\label{lemma_zikv}` item ii, without needing `2 * R_{z_1} < 1`). -/
+(Proposition 2 item ii, without needing `2 * R_{z_1} < 1`). -/
 theorem zikv_endemic_las_of_RzStar_gt_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 < Λ) (hβ_m : 0 ≤ β_m) (hβ_z : 0 < β_z) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z)
     (hδ_z : 0 < δ_z) (hΛ_m : 0 ≤ Λ_m) (hα_m : 0 < α_m) (hμ_m : 0 < μ_m)
@@ -963,7 +962,7 @@ theorem zikv_endemic_las_of_Rz_gt_one {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m 
   zikv_endemic_las_of_RzStar_gt_one hΛ hβ_m hβ_z hμ hμ_z hδ_z hΛ_m hα_m hμ_m
     ((one_lt_zikvRzStar_iff_one_lt_zikvRz hΛ.le hβ_m hμ hμ_z hδ_z.le hΛ_m hα_m.le hμ_m).mpr hRz)
 
-/-- Summary of Section `\label{sec-zikv-only}` (`\label{lemma_zikv}`, `Template3.tex:680-691`):
+/-- Summary of Section 2.2 (Proposition 2, `Template3.tex:680-691`):
 `zikvDFE` is always an equilibrium in `zikvOmega`; when `1 < R_z*`, `zikvEndemic` exists as a
 strictly positive equilibrium in `zikvOmega`; when `R_z* < 1`, `zikvDFE` is LAS and GAS in
 `zikvOmega`; and when `1 < R_z*`, `zikvEndemic` is LAS. -/

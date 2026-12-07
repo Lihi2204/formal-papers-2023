@@ -23,7 +23,7 @@ This module formalizes the deterministic within-epoch parameter recursion and gr
 accumulation of the two-timescale `DFO(λ)` algorithm (Algorithm 1), constructs the
 single-epoch controlled Markov trajectory kernel via Ionescu–Tulcea (`Kernel.traj`), and proves
 the total-variation drift summation bound (Appendix F Lemma F.4) from
-`arXiv:2310.05792v1` under standard Lean axioms.
+`arXiv:2310.05792v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ the total-variation drift summation bound (Appendix F Lemma F.4) from
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `problem_setup.tex`, Algorithm 1, lines 6–10: `epochIterate`,
   `epochGradSum`, `epochIterate_tau_eq_sub_smul_epochGradSum`, `innerTrajKernel`,

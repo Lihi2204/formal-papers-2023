@@ -52,18 +52,18 @@ axioms with zero external megatheorems.
 ## Source correspondence
 
 Section 4 of `main.tex` (`arXiv:2303.00349v1`), under standard
-Lean axioms: Lemma 3.3 (`\label{3.3}`, `main.tex:269-311`) in `typeA2Adj01`–
+Lean axioms: Lemma 4.1 (`main.tex:269-311`) in `typeA2Adj01`–
 `finrank_derivationLieAlgebra_of_isTree`; display (3.10) (`main.tex:313-316`) in
-`ker_innerDerivation_eq_center`–`finrank_innerDerivations_eq_sub_center`; Lemma 3.4 (`\label{3.4}`,
-`main.tex:320-322`) in `finrank_innerDerivations_zigzagAlgebra` and
-`finrank_innerDerivations_zigzagAlgebra_edges`; Theorem 3.5 (`\label{3.5}`, `main.tex:326-333`) in
-`card_totalArrow_of_isTree`–`finrank_hochschild_one_boundQuiver_of_isTree`; Remark (2)
+`ker_innerDerivation_eq_center`–`finrank_innerDerivations_eq_sub_center`; Lemma 4.2
+(`main.tex:320-322`) in `finrank_innerDerivations_zigzagAlgebra` and
+`finrank_innerDerivations_zigzagAlgebra_edges`; Theorem 4.3 (`main.tex:326-333`) in
+`card_totalArrow_of_isTree`–`finrank_hochschild_one_boundQuiver_of_isTree`; Remarks 4.5(2)
 (`main.tex:347-348`) in `finrank_hochschild_zero_typeAZigzagAlgebra`,
 `finrank_hochschild_one_typeAZigzagAlgebra`, and `intendedDomain_typeA3_zigzag_benchmark`.
 
 ## Formalization Notes
 
-In the proof of Lemma 3.3 (`main.tex:278-306`), minor coefficient transcription typos do not
+In the proof of Lemma 4.1 (`main.tex:278-306`), minor coefficient transcription typos do not
 affect the 4-parameter base dimension or 3-parameter leaf-extension dimension: (1) row 6 col 3 of
 $A$ (`main.tex:285`) writes $0$ for $t^1_{21}$ (`toMatrix_derivation_typeA2`); (2) leaf-deletion
 items (1), (2), (4) (`main.tex:293, 295, 299`) write $-t^n_{\cdot}$ for $t^n_{\cdot} =

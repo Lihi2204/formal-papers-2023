@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Orozco López, "Deformed Newton's
    $(s,t)$-Binomial Series and Generating Functions of Generalized Central Binomial Coefficients
-   and Generalized Catalan Numbers", arXiv:2306.07431 (v1), https://arxiv.org/abs/2306.07431.
+   and Generalized Catalan Numbers", arXiv:2306.07431 (v3), https://arxiv.org/abs/2306.07431.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Order.Filter.AtTopBot.Basic
 
 This module formalizes the convergence analysis in Section 3.2 (Theorems 2 and 3, and the
 $(1 \ominus_{1,v} z)^{(-1)}$ entire-convergence corollary) of Ronald Orozco López
-(`arXiv:2306.07431v1`), under standard Lean axioms:
+(`arXiv:2306.07431v3`), under standard Lean axioms:
 - Exact consecutive-term ratio identities for $(1 \oplus_{u,v} x)_{s,t}^{(\alpha)}$;
 - Ratio-test convergence criteria in the regimes $|uv| < |t|$ (entire function),
   $|uv| = |t|$ (open convergence disk depending on

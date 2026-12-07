@@ -62,16 +62,16 @@ for `SO(3)` LPNets.
 
 ## Formalization Notes
 
-- `\label{Euler_Simple_Hamiltonian}` and line 772 (`arXiv:2308.15349v1`, lines 768–772): the
+- Eq. (29) and line 772 (`Main_Elsarticle.tex:767-772`): the
   time-`h` flow `exp(-h A^)` of `Π' = -A × Π` rotates by right-hand angle `‖A‖ h` about
   `-A / ‖A‖` (equivalently transpose rotation `(R(A / ‖A‖, ‖A‖ h))ᵀ`), opposite in sign to
   `R(A / ‖A‖, ‖A‖ h)` (`so3EulerFlow_sign_counterexample`,
   `exp_neg_smul_crossProductMatrix_eq_rodriguesRotation`).
-- `\label{SO3_A_def}` (`arXiv:2308.15349v1`, line 783): `A_i = h⁻¹ (Π_i^0 × Π_i^f)` has
+- Eq. (30) (`Main_Elsarticle.tex:782-786`): `A_i = h⁻¹ (Π_i^0 × Π_i^f)` has
   `‖A_i‖ h = ‖Π_i^0‖ ‖Π_i^f‖ sin θ_i` rather than the geodesic angle `θ_i`, missing sphere-radius
   normalization and `arccos`/`arcsin` inversion (`so3PrintedAxis_angle_counterexample`,
   `so3Geodesic_exact_reconstruction`).
-- Prediction paragraph (`arXiv:2308.15349v1`, line 797): `ϕ_j = ‖A_j‖ / h` divides by `h` instead
+- Prediction paragraph (`Main_Elsarticle.tex:797`): `ϕ_j = ‖A_j‖ / h` divides by `h` instead
   of multiplying via `ϕ_j = ‖A_j‖ h` as in line 772 (`so3PredictionDivH_counterexample`,
   `so3Geodesic_exact_reconstruction`).
 -/
@@ -605,7 +605,7 @@ theorem so3GeodesicAngle_eq_arcsin_of_nonneg {m₀ mf : Fin 3 → ℝ}
   have hlagrange : (m₀ ⨯₃ mf) ⬝ᵥ (m₀ ⨯₃ mf) + (m₀ ⬝ᵥ mf) ^ 2 = (m₀ ⬝ᵥ m₀) ^ 2 := by
     rw [cross_dot_cross, ← hsphere, dotProduct_comm mf m₀]; ring
   set s := vecNorm3 (m₀ ⨯₃ mf) / (m₀ ⬝ᵥ m₀)
-  have hs_nonneg : 0 ≤ s := div_nonneg (Real.sqrt_nonneg _) hm₀_pos.le
+  have hs_nonneg : 0 ≤ s := div_nonneg (by rw [vecNorm3_def]; exact Real.sqrt_nonneg _) hm₀_pos.le
   have hcos_arcsin : Real.cos (Real.arcsin s) = (m₀ ⬝ᵥ mf) / (m₀ ⬝ᵥ m₀) := by
     rw [Real.cos_arcsin, show 1 - s ^ 2 = ((m₀ ⬝ᵥ mf) / (m₀ ⬝ᵥ m₀)) ^ 2 by
       rw [div_pow, div_pow, sq_vecNorm3]; field_simp [hm₀_pos.ne']; linarith [hlagrange],

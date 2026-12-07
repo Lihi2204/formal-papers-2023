@@ -1,5 +1,7 @@
 # Insights from Exact Social Contagion Dynamics on Networks with Higher-Order Structures
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of István Z. Kiss, Iacopo Iacopini, Péter L. Simon, and Nicos Georgiou,
 *Insights from exact social contagion dynamics on networks with higher-order structures*,
 `arXiv:2309.12752v1` (<https://arxiv.org/abs/2309.12752>), verified under standard Lean axioms.

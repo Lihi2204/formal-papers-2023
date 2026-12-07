@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brooks A. Butler, Philip E. Paré,
    "Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems",
-   arXiv:2310.03289 (v1), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
+   arXiv:2310.03289 (v3), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2310_03289.CollaborativeGeometry
 Formalization of Algorithms 1–3, halted-state soundness and one-round feasible convergence for
 Theorem 2, and the decentralized collaborative safety filter and Corollary 1 from Section 4 of
 Brooks A. Butler and Philip E. Paré, *"Collaborative Safety-Critical Control for Dynamically Coupled
-Networked Systems"* (`arXiv:2310.03289v1`), under standard Lean axioms (`propext`,
+Networked Systems"* (`arXiv:2310.03289v3`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -40,39 +40,39 @@ Networked Systems"* (`arXiv:2310.03289v1`), under standard Lean axioms (`propext
 
 ## Source correspondence
 
-* `main.tex` (`\label{sec:colab_safety}`, lines 484–576, 630–673,
+* `main.tex` (Section 4, lines 484–576, 630–673,
   696–713):
-  - Algorithm 3 `\label{alg:coordinate}` (`lines 541–576`): `CoordinateOutcome`, `coordinateStep`,
+  - Algorithm 3 (`lines 541–576`): `CoordinateOutcome`, `coordinateStep`,
     `coordinateStep_props`.
-  - Algorithm 2 `\label{alg:colaborate}` (`lines 511–539`): `collabDeltaMsg`, `collabLiteralDelta`,
+  - Algorithm 2 (`lines 511–539`): `collabDeltaMsg`, `collabLiteralDelta`,
     `collaborateRound`, `collaborateLoop`, `collaborateRound_isSyncedReq`.
-  - Algorithm 1 `\label{alg:colab_safety}` (`lines 492–508`): `CollabNetworkState`,
+  - Algorithm 1 (`lines 492–508`): `CollabNetworkState`,
     `initCollabNetworkState`, `collabSafetyStep`, `collabSafetyOuterLoop`,
     `collabSafetyOuterIterate`.
-  - Theorem 2 `\label{thm:colab_alg_convergence}` (`lines 630–673`):
+  - Theorem 2 (`lines 630–673`):
     `collabSafety_sound_of_halted`, `collabSafety_oneStep_converges_of_feasible` (multi-round
     counterexamples and 3-node star convergence appear in `CollaborativeCounterexamples` and
     `CollaborativeConvergence`).
-  - Decentralized QP `\label{eq:indpedendent_control}` and Corollary 1 (`lines 696–713`):
+  - Decentralized QP Eq. (35) and Corollary 1 (`lines 696–713`):
     `decentralizedSafeSet`, `IsDecentralizedSafeControl`, `decentralizedSafeControl`,
     `IsCollabViableForNode`, `decentralized_collab_forward_invariant_along`,
     `decentralized_collab_forward_invariant`.
 
 ## Formalization Notes
 
-* **Algorithm 2 (`\label{alg:colaborate}`, lines 524–531) — Constrained-neighbor update mismatch**:
+* **Algorithm 2 (lines 524–531) — Constrained-neighbor update mismatch**:
   Line 524 computes $\delta_{ij}$ for all $j \in \mathcal{N}_i^+$ while line 525 sends only to
   $j \in \mathcal{N}_i^+ \setminus \overline{\mathcal{N}}_i^+$ (`collabLiteralDelta_ne_msg_of_mem`);
   zeroing $\delta_{ij}$ on $\overline{\mathcal{N}}_i^+$ preserves reciprocity
   (`collaborateRound_isSyncedReq`).
 * **Corollary 1 (lines 704–713) — Implicit viability and initialization conditions**:
-  Forward invariance under `\label{eq:indpedendent_control}` requires collaborative viability on
+  Forward invariance under Eq. (35) requires collaborative viability on
   $\overline{\mathcal{U}}_i \times \prod_j \overline{\mathcal{U}}_j$, regularity, ODE input
   dynamics, comparison bounds, and initial filter feasibility at $t = 0$
   (`decentralized_collab_forward_invariant`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped InnerProductSpace RealInnerProductSpace
@@ -96,7 +96,7 @@ structure CoordinateOutcome {n : ℕ} (G : Digraph (Fin n)) (M : Fin n → ℕ) 
 
 /-- Node-level coordination: intersects `U_i` with `allNeighborHalfspaces` when nonempty, else
 picks a `closestHullPoint` and computes `coordAdjustment`. -/
-noncomputable def coordinateStep {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ} {i : Fin n}
+@[expose] noncomputable def coordinateStep {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ} {i : Fin n}
     (U_i : Set (NodeControl M i)) (a_out : outNeighbors G i → NodeControl M i)
     (cbar_out delta_out : outNeighbors G i → ℝ) : CoordinateOutcome G M i := by
   classical
@@ -190,7 +190,7 @@ structure CollabNetworkState {n : ℕ} (G : Digraph (Fin n)) (M : Fin n → ℕ)
   iterCount : Fin n → ℕ
 
 /-- Initial state before the first iteration of collaborative safety negotiation. -/
-def initCollabNetworkState (net : ControlAffineNetwork n N M) :
+@[expose] def initCollabNetworkState (net : ControlAffineNetwork n N M) :
     CollabNetworkState net.graph M where
   controlSets := net.controlSet
   reqIn := fun _ _ ↦ 0
@@ -224,7 +224,7 @@ theorem initCollabNetworkState_iterCount (net : ControlAffineNetwork n N M) (i :
     (initCollabNetworkState net).iterCount i = 0 := rfl
 
 /-- Reciprocity synchronization invariant between incoming and outgoing request tables. -/
-def IsSyncedReq {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
+@[expose] def IsSyncedReq {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
     (st : CollabNetworkState G M) : Prop :=
   ∀ (i : Fin n) (j : inNeighbors G i),
     st.reqIn i j = st.reqOut j.1 ⟨i, mem_inNeighbors_iff_mem_outNeighbors.mp j.2⟩
@@ -232,7 +232,7 @@ def IsSyncedReq {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
 /-- Consistent communicated request increment $\delta_{ij}$: zero for constrained neighbors
 `j ∈ st.constrainedIn i`, and weighted share of `responsibilityDeficit` over unconstrained
 incoming neighbors otherwise. -/
-noncomputable def collabDeltaMsg {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
+@[expose] noncomputable def collabDeltaMsg {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
     (st : CollabNetworkState G M) (cbar : Fin n → ℝ)
     (w : ∀ i : Fin n, inNeighbors G i → ℝ) (i : Fin n) (j : inNeighbors G i) : ℝ := by
   classical
@@ -270,7 +270,7 @@ theorem collabDeltaMsg_with_iterCount {n : ℕ} {G : Digraph (Fin n)} {M : Fin n
     collabDeltaMsg { st with iterCount := iter' } cbar w i j = collabDeltaMsg st cbar w i j := rfl
 
 /-- Literal request increment formula without the constrained-neighbor zero guard. -/
-noncomputable def collabLiteralDelta {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
+@[expose] noncomputable def collabLiteralDelta {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
     (st : CollabNetworkState G M) (cbar : Fin n → ℝ)
     (w : ∀ i : Fin n, inNeighbors G i → ℝ) (i : Fin n) (j : inNeighbors G i) : ℝ := by
   classical
@@ -293,7 +293,7 @@ theorem collabLiteralDelta_ne_msg_of_mem {n : ℕ} {G : Digraph (Fin n)} {M : Fi
   exact div_ne_zero (mul_ne_zero hdelta hwj) hw_sum
 
 /-- Node-level coordination outcome produced during one synchronous collaboration round. -/
-noncomputable def collaborateRoundCoord {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
+@[expose] noncomputable def collaborateRoundCoord {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
     (U_base : ∀ i : Fin n, Set (NodeControl M i))
     (a_out : ∀ i : Fin n, outNeighbors G i → NodeControl M i)
     (cbar : Fin n → ℝ) (w : ∀ i : Fin n, inNeighbors G i → ℝ)
@@ -313,7 +313,7 @@ theorem collaborateRoundCoord_def {n : ℕ} {G : Digraph (Fin n)} {M : Fin n →
           ⟨i, mem_inNeighbors_iff_mem_outNeighbors.mpr k.2⟩ := rfl
 
 /-- One synchronous round of the inner collaboration loop across all network nodes. -/
-noncomputable def collaborateRound {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
+@[expose] noncomputable def collaborateRound {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
     (U_base : ∀ i : Fin n, Set (NodeControl M i))
     (a_out : ∀ i : Fin n, outNeighbors G i → NodeControl M i)
     (cbar : Fin n → ℝ) (w : ∀ i : Fin n, inNeighbors G i → ℝ)
@@ -391,7 +391,7 @@ theorem collaborateRound_isSyncedReq {n : ℕ} {G : Digraph (Fin n)} {M : Fin n 
   rw [collaborateRoundCoord, coordinateStep_reqOut_eq, hreq]
 
 /-- Predicate expressing that no compromise adjustments occur during one round. -/
-def collabRoundNoAdj {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
+@[expose] def collabRoundNoAdj {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
     (U_base : ∀ i : Fin n, Set (NodeControl M i))
     (a_out : ∀ i : Fin n, outNeighbors G i → NodeControl M i)
     (cbar : Fin n → ℝ) (w : ∀ i : Fin n, inNeighbors G i → ℝ)
@@ -400,7 +400,7 @@ def collabRoundNoAdj {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
     (collaborateRoundCoord U_base a_out cbar w st i).adjOut k = 0
 
 /-- Bounded-round execution of the inner collaboration repeat-until loop. -/
-noncomputable def collaborateLoop {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
+@[expose] noncomputable def collaborateLoop {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
     (U_base : ∀ i : Fin n, Set (NodeControl M i))
     (a_out : ∀ i : Fin n, outNeighbors G i → NodeControl M i)
     (cbar : Fin n → ℝ) (w : ∀ i : Fin n, inNeighbors G i → ℝ) :
@@ -451,13 +451,19 @@ theorem collaborateLoop_isSyncedReq {n : ℕ} {G : Digraph (Fin n)} {M : Fin n �
     (a_out : ∀ i : Fin n, outNeighbors G i → NodeControl M i)
     (cbar : Fin n → ℝ) (w : ∀ i : Fin n, inNeighbors G i → ℝ) :
     ∀ (K : ℕ) (st : CollabNetworkState G M), IsSyncedReq st →
-      IsSyncedReq (collaborateLoop U_base a_out cbar w K st)
-  | 0, _, hs => hs
-  | K + 1, st, hs => by
+      IsSyncedReq (collaborateLoop U_base a_out cbar w K st) := by
+  intro K
+  induction K with
+  | zero =>
+    intro st hs
+    exact hs
+  | succ K ih =>
+    intro st hs
     classical
-    dsimp only [collaborateLoop]; split_ifs
+    dsimp only [collaborateLoop]
+    split_ifs
     · exact collaborateRound_isSyncedReq hs
-    · exact collaborateLoop_isSyncedReq U_base a_out cbar w K _ (collaborateRound_isSyncedReq hs)
+    · exact ih _ (collaborateRound_isSyncedReq hs)
 
 private lemma collaborateRound_succ_props {n : ℕ} {G : Digraph (Fin n)} {M : Fin n → ℕ}
     {U_base : ∀ i : Fin n, Set (NodeControl M i)}
@@ -501,7 +507,7 @@ theorem collaborateLoop_succ_props {n : ℕ} {G : Digraph (Fin n)} {M : Fin n �
 /-- One outer iteration of the collaborative safety algorithm: resets `constrainedIn` to `∅`,
 increments `iterCount`, executes `collaborateLoop`, and records post-collaboration responsibility
 deficits against the updated maximum capabilities on `st2.controlSets`. -/
-noncomputable def collabSafetyStep (net : ControlAffineNetwork n N M)
+@[expose] noncomputable def collabSafetyStep (net : ControlAffineNetwork n N M)
     (h : (i : Fin n) → NodeState N i → ℝ)
     (d : (i : Fin n) → NodeControl M i → NodeControl M i)
     (η κ : (i : Fin n) → ℝ → ℝ) (x : NetState N)
@@ -542,7 +548,7 @@ theorem collabSafetyStep_def (net : ControlAffineNetwork n N M)
 
 /-- Guarded outer `repeat ... until ∀ i, 0 ≤ deltas i` loop of the collaborative safety algorithm
 with outer fuel `τ`. -/
-noncomputable def collabSafetyOuterLoop (net : ControlAffineNetwork n N M)
+@[expose] noncomputable def collabSafetyOuterLoop (net : ControlAffineNetwork n N M)
     (h : (i : Fin n) → NodeState N i → ℝ)
     (d : (i : Fin n) → NodeControl M i → NodeControl M i)
     (η κ : (i : Fin n) → ℝ → ℝ) (x : NetState N)
@@ -602,7 +608,7 @@ theorem collabSafetyOuterLoop_succ_neg {net : ControlAffineNetwork n N M}
   rfl
 
 /-- Unguarded `τ`-fold outer iteration of `collabSafetyStep`. -/
-noncomputable def collabSafetyOuterIterate (net : ControlAffineNetwork n N M)
+@[expose] noncomputable def collabSafetyOuterIterate (net : ControlAffineNetwork n N M)
     (h : (i : Fin n) → NodeState N i → ℝ)
     (d : (i : Fin n) → NodeControl M i → NodeControl M i)
     (η κ : (i : Fin n) → ℝ → ℝ) (x : NetState N)
@@ -795,28 +801,28 @@ variable {n : ℕ} {N M : Fin n → ℕ}
 
 /-- Decentralized constrained safe control set $\{u_i \in \overline{\mathcal{U}}_i \mid
 0 \le \psi_i^1(\mathbf{x}_i, u_i)\}$. -/
-def decentralizedSafeSet (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] def decentralizedSafeSet (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (η_i : ℝ → ℝ) (Ubar_i : Set (NodeControl M i))
     (x_oh : OneHopState net.graph N i) : Set (NodeControl M i) :=
   {u_i ∈ Ubar_i | 0 ≤ ccbfPsi1 net i h_i η_i x_oh u_i}
 
 /-- Membership characterization for `decentralizedSafeSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_decentralizedSafeSet_iff (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (η_i : ℝ → ℝ) (Ubar_i : Set (NodeControl M i))
     (x_oh : OneHopState net.graph N i) (u_i : NodeControl M i) :
     u_i ∈ decentralizedSafeSet net i h_i η_i Ubar_i x_oh ↔
-      u_i ∈ Ubar_i ∧ 0 ≤ ccbfPsi1 net i h_i η_i x_oh u_i := Iff.rfl
+      u_i ∈ Ubar_i ∧ 0 ≤ ccbfPsi1 net i h_i η_i x_oh u_i := by rfl
 
 /-- `decentralizedSafeSet` is closed whenever `Ubar_i` is closed. -/
 theorem isClosed_decentralizedSafeSet (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (η_i : ℝ → ℝ) {Ubar_i : Set (NodeControl M i)}
     (hcl : IsClosed Ubar_i) (x_oh : OneHopState net.graph N i) :
-    IsClosed (decentralizedSafeSet net i h_i η_i Ubar_i x_oh) :=
-  hcl.inter (isClosed_Ici.preimage (Continuous.add
+    IsClosed (decentralizedSafeSet net i h_i η_i Ubar_i x_oh) := by
+  have hcont : Continuous (fun u_i : NodeControl M i ↦ ccbfPsi1 net i h_i η_i x_oh u_i) :=
     (Continuous.add continuous_const
-      (Continuous.inner (𝕜 := ℝ) continuous_const continuous_id))
-    continuous_const))
+      (Continuous.inner (𝕜 := ℝ) continuous_const continuous_id)).add continuous_const
+  exact hcl.inter (isClosed_Ici.preimage hcont)
 
 /-- `decentralizedSafeSet` is convex whenever `Ubar_i` is convex. -/
 theorem convex_decentralizedSafeSet (net : ControlAffineNetwork n N M) (i : Fin n)
@@ -833,7 +839,7 @@ theorem convex_decentralizedSafeSet (net : ControlAffineNetwork n N M) (i : Fin 
 
 /-- Minimizer predicate for the decentralized collaborative safety filter over `Ubar_i` subject to
 `0 ≤ ccbfPsi1`. -/
-def IsDecentralizedSafeControl (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] def IsDecentralizedSafeControl (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (η_i : ℝ → ℝ) (Ubar_i : Set (NodeControl M i))
     (u_nom : OneHopState net.graph N i → NodeControl M i)
     (x_oh : OneHopState net.graph N i) (u_i : NodeControl M i) : Prop :=
@@ -861,7 +867,7 @@ theorem existsUnique_isDecentralizedSafeControl (net : ControlAffineNetwork n N 
 
 /-- Selector for the unique decentralized safety filter control `u_i^*(\mathbf{x}_i)`, falling back
 to an element of `Ubar_i` when `Ubar_i` is nonempty. -/
-noncomputable def decentralizedSafeControl (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def decentralizedSafeControl (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (η_i : ℝ → ℝ) (Ubar_i : Set (NodeControl M i))
     (u_nom : OneHopState net.graph N i → NodeControl M i)
     (x_oh : OneHopState net.graph N i) : NodeControl M i := by
@@ -906,7 +912,7 @@ theorem isDecentralizedSafeControl_decentralizedSafeControl
 
 /-- Collaborative viability at node `i`: `Ubar_i` and `Ubar_nb` are nonempty and every product
 choice `(u_i, u_nb) ∈ Ubar_i × ∏_j Ubar_nb j` makes `0 ≤ ccbfPsi2`. -/
-def IsCollabViableForNode (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] def IsCollabViableForNode (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (d_i : NodeControl M i → NodeControl M i)
     (η_i κ_i : ℝ → ℝ) (x_th : TwoHopState net.graph N i)
     (Ubar_i : Set (NodeControl M i))

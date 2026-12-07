@@ -1,5 +1,7 @@
 # On a Finite-State Representation of $\mathrm{GL}(n, \mathbb{Z})$ (`arXiv:2309.01241v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Andriy Oliynyk and Veronika Prokhorchuk**, *On a finite state
 representation of $GL(n,\mathbb{Z})$*, `arXiv:2309.01241v1` (2023). All definitions, lemmas,
 propositions, theorems, corollaries, counterexamples, and amended statements are proved in

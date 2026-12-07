@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Francisca Vasconcelos, Emmanouil-Vasileios
    Vlatakis-Gkaragkounis, Panayotis Mertikopoulos, Georgios Piliouras, Michael I. Jordan, "A
    Quadratic Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games", arXiv:2311.10859
-   (v1), https://arxiv.org/abs/2311.10859, DOI: https://doi.org/10.22331/q-2025-05-06-1737.
+   (v2), https://arxiv.org/abs/2311.10859, DOI: https://doi.org/10.22331/q-2025-05-06-1737.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 This module formalizes the convex analysis, Fenchel duality, joint matrix norm algebra, and
 spectraplex convexity/compactness results of Vasconcelos–Vlatakis-Gkaragkounis–Mertikopoulos–
 Piliouras–Jordan (*A Quadratic Speedup in Finding Nash Equilibria of Quantum Zero-Sum Games*,
-`arXiv:2311.10859v1`, Section 2.3 and Appendices C.1, D):
+`arXiv:2311.10859v2`, Section 2.3 and Appendices C.1, D):
 
 - First-order optimality (`thm:firstopt`), Lipschitz-gradient smoothness
   (`def:smoothness-grad-definition`), Fenchel–Young inequality, Danskin's theorem

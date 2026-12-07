@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas H. Barbara, Ruigang Wang, Ian R.
    Manchester, "Learning Over Contracting and Lipschitz Closed-Loops for Partially-Observed
-   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v1),
+   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v2),
    https://arxiv.org/abs/2304.06193. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Exponential Convergence of Contracting Systems (`arXiv:2304.06193v1`, Appendix: `proof.tex`)
+# Exponential Convergence of Contracting Systems (`arXiv:2304.06193v2`, Appendix: `proof.tex`)
 
 This module formalizes **Lemma 5 (`lem:exp-convergence`)** from the Appendix (`proof.tex` lines
-64–118) of `arXiv:2304.06193v1`, together with an unbounded `k`-step block-contraction extension:
+64–118) of `arXiv:2304.06193v2`, together with an unbounded `k`-step block-contraction extension:
 * **Part 1 (Lemma 5, bounded inputs)**: `contDiff_one_lipschitzOn_closedBall`,
   `v_convergence_explicit_ne`, `v_convergence_explicit_eq`, `lem_exp_convergence_uniform_rate`,
   and `lem_exp_convergence`.

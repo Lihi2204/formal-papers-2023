@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudhir R. Ghorpade, Rati Ludhani, "On the
    Minimum Distance, Minimum Weight Codewords, and the Dimension of Projective Reed-Muller
-   Codes", arXiv:2309.10196 (v1), https://arxiv.org/abs/2309.10196, DOI:
+   Codes", arXiv:2309.10196 (v2), https://arxiv.org/abs/2309.10196, DOI:
    https://doi.org/10.3934/amc.2023035. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Appendix of Sudhir R. Ghorpade and Rati Ludhani, *"On the Minimum
 Distance, Minimum Weight Codewords, and the Dimension of Projective Reed-Muller Codes"*
-(`arXiv:2309.10196v1`), reproducing Michel Quercia's functional and transfer-operator proof of the
+(`arXiv:2309.10196v2`), reproducing Michel Quercia's functional and transfer-operator proof of the
 equivalence $\alpha_q(d, m) = \beta_q(d, m)$ between Sørensen's and Mercier-Rolland's dimension
 formulas for projective Reed-Muller codes, proved unconditionally under standard Lean axioms.
 

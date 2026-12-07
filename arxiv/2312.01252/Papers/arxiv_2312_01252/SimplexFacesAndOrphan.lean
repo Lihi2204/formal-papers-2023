@@ -11,6 +11,7 @@ module
 
 public import Papers.arxiv_2312_01252.TopologyAndSimplex
 
+import Papers.arxiv_2312_01252.CoordinateBounds
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 
@@ -21,14 +22,14 @@ This module formalizes the second half of Section 5.1 (`arxiv.tex:466-559`) of F
 Gamboa, Karthik C. S., Matějka, and Petr, *On Steiner Trees of the Regular Simplex*
 (`arXiv:2312.01252`), proved under standard Lean axioms:
 
-* **Corollary 5.3 (`\label{leaves}`, `arxiv.tex:466-468`)**: all terminals of an optimal Steiner
+* **Corollary 5.3 (`arxiv.tex:466-468`)**: all terminals of an optimal Steiner
   tree of the regular `n`-simplex (`2 ≤ n`) are leaves (`cor_5_5_terminals_are_leaves`), paired
   with the fixed-topology counterexample `cor_5_5_counterexample_fixed_topology`;
-* **Lemma 5.4 (`\label{intersectingfaces}`, `arxiv.tex:474-477`)**: simplex-face ray-exit
+* **Lemma 5.4 (`arxiv.tex:474-477`)**: simplex-face ray-exit
   dichotomy (`lem_5_6_ray_exits_not_both_in_face`);
-* **Corollary 5.5 (`\label{cor: finite path}`, `arxiv.tex:487-489`)**: rays away from a terminal-
+* **Corollary 5.5 (`arxiv.tex:487-489`)**: rays away from a terminal-
   adjacent Steiner point exit on `simplexFace n i` (`cor_5_7_other_rays_mem_simplexFace`);
-* **Theorem 5.6 (`\label{orphanlength}`, `arxiv.tex:500-502`)**: strict `1 / √3` lower bound on
+* **Theorem 5.6 (`arxiv.tex:500-502`)**: strict `1 / √3` lower bound on
   terminal-to-Steiner edge lengths (`thm_5_8_terminal_steiner_dist_gt_inv_sqrt_three`);
 * **Remark 5.7 (`arxiv.tex:557-559`)**: exact `√(2 / 3)` terminal-to-Steiner edge length for two
   terminals sharing an adjacent Steiner point (`rem_5_9_shared_steiner_terminal_dist`).
@@ -46,7 +47,7 @@ open PaperLib PaperLib.EuclideanGeometry PaperLib.SimpleGraph
 
 /-! ### 4. Corollary 5.3, Lemma 5.4, Corollary 5.5, Theorem 5.6, and Remark 5.7 -/
 
-/-- **Corollary 5.3 (Repaired for Optimal Steiner Trees; `\label{leaves}`, `arxiv.tex:466-468`)**:
+/-- **Corollary 5.3 (Repaired for Optimal Steiner Trees; `arxiv.tex:466-468`)**:
 in any optimal Steiner tree `T` of the regular `n`-simplex (`2 ≤ n`), every terminal is a leaf
 (`vertexDegree = 1`), and consequently `T.IsFull`. -/
 theorem cor_5_5_terminals_are_leaves {n : ℕ} (hn : 2 ≤ n)
@@ -150,16 +151,42 @@ theorem cor_5_5_counterexample_fixed_topology :
 
 /-- Boundary ray-exit scalar `t > 0` from a strict interior point `s` of the regular `n`-simplex
 along a zero-sum nonzero direction `d` (`∑ j, d j = 0`, `d ≠ 0`). -/
+@[expose]
 def simplexDirExitParam {n : ℕ} (s d : EuclideanSpace ℝ (Fin n)) : ℝ := by
   classical
   let S_neg : Finset (Fin n) := Finset.univ.filter fun j ↦ d j < 0
   exact if h : S_neg.Nonempty then S_neg.inf' h (fun j ↦ s j / (-d j)) else 0
 
+theorem le_simplexDirExitParam_iff {n : ℕ} {s d : EuclideanSpace ℝ (Fin n)}
+    (h : ∃ j : Fin n, d j < 0) {c : ℝ} :
+    c ≤ simplexDirExitParam s d ↔ ∀ j : Fin n, d j < 0 → c ≤ s j / (-d j) := by
+  classical
+  let S_neg : Finset (Fin n) := Finset.univ.filter fun j ↦ d j < 0
+  obtain ⟨j₀, hj₀⟩ := h
+  have hne : S_neg.Nonempty := ⟨j₀, Finset.mem_filter.mpr ⟨Finset.mem_univ j₀, hj₀⟩⟩
+  have hparam_eq : simplexDirExitParam s d = S_neg.inf' hne (fun j ↦ s j / (-d j)) := by
+    simp [simplexDirExitParam, S_neg, hne]
+  simp only [hparam_eq, S_neg, Finset.le_inf'_iff, Finset.mem_filter, Finset.mem_univ, true_and]
+
+theorem simplexDirExitParam_eq_zero_of_nonneg {n : ℕ} {s d : EuclideanSpace ℝ (Fin n)}
+    (h : ∀ j : Fin n, 0 ≤ d j) :
+    simplexDirExitParam s d = 0 := by
+  classical
+  let S_neg : Finset (Fin n) := Finset.univ.filter fun j ↦ d j < 0
+  have hemp : ¬ S_neg.Nonempty := fun ⟨j, hj⟩ ↦
+    not_lt_of_ge (h j) (Finset.mem_filter.mp hj).2
+  simp [simplexDirExitParam, S_neg, hemp]
+
 /-- Boundary ray-exit point `s + t • d` on the boundary of
 `convexHull ℝ (regularSimplexTerminals n)` for the ray starting at `s` in direction `d`
 (`arxiv.tex:475-477`). -/
+@[expose]
 def simplexDirExit {n : ℕ} (s d : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   s + simplexDirExitParam s d • d
+
+theorem simplexDirExit_eq {n : ℕ} (s d : EuclideanSpace ℝ (Fin n)) :
+    simplexDirExit s d = s + simplexDirExitParam s d • d :=
+  rfl
 
 /-- Fundamental properties of `simplexDirExit s d` for a strict interior point `s` (`∀ j, 0 < s j`,
 `∑ j, s j = 1`) and a nonzero zero-sum direction `d` (`∑ j, d j = 0`, `d ≠ 0`):
@@ -381,7 +408,7 @@ private lemma three_le_of_isOptimal_steinerPoint {n : ℕ} (i : Fin n)
       exact Finset.single_le_sum (fun e _ ↦ edgeLength_nonneg _ e) (T.graph.mem_edgeFinset.mpr hsu)
     exact not_lt_of_ge (hopt.1 T₀) (by linarith)
 
-/-- **Lemma 5.4 (`\label{intersectingfaces}`, `arxiv.tex:474-477`)**:
+/-- **Lemma 5.4 (`arxiv.tex:474-477`)**:
 let `T` be an optimal Steiner tree of the regular `n`-simplex, `s` a Steiner point of `T` with three
 distinct neighbors `u, v, w`, `a = simplexDirExit (s : _) ((s : _) - (u : _))` the boundary
 intersection of the ray from `u` through `s`, and `b = simplexDirExit (s : _) ((v : _) - (s : _))`,
@@ -533,7 +560,7 @@ theorem lem_5_6_ray_exits_not_both_in_face {n : ℕ}
     linarith
   linarith
 
-/-- **Corollary 5.5 (`\label{cor: finite path}`, `arxiv.tex:487-489`)**:
+/-- **Corollary 5.5 (`arxiv.tex:487-489`)**:
 in an optimal Steiner tree `T` of the regular `n`-simplex, if a Steiner point `s` is adjacent to
 terminal `simplexVertex n i`, then for every other neighbor `w ≠ e_i` of `s`, the ray from `s`
 through `w` intersects the boundary of the simplex in `simplexFace n i`. -/
@@ -680,7 +707,7 @@ private lemma law_of_cosines_inv_sqrt_three_bound {x y z nb_sq : ℝ}
   have := pow_le_pow_left₀ hx_pos.le hle 2
   linarith
 
-/-- **Theorem 5.6 (`\label{orphanlength}`, `arxiv.tex:500-502`)**:
+/-- **Theorem 5.6 (`arxiv.tex:500-502`)**:
 for any `n : ℕ` and any optimal Steiner tree `T` of the regular `n`-simplex, if `p` is a terminal
 and `s` is an adjacent Steiner point in `T`, then `1 / √3 < dist (s : _) (p : _)`. -/
 theorem thm_5_8_terminal_steiner_dist_gt_inv_sqrt_three {n : ℕ}

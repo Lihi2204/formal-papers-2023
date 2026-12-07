@@ -16,6 +16,8 @@ module
 
 public import Papers.arxiv_2305_00176.Uniqueness
 
+import Mathlib.Tactic.LinearCombination
+
 /-!
 # Explicit Canonical Forms for `(m, n) = (6, 4)` and Boundary Verification
 
@@ -31,15 +33,20 @@ pairs of commuting nilpotent matrices under simultaneous similarity* (`arXiv:230
 * `appendix_rank3_caseI`, `appendix_rank3_caseII`: Case 3 (`r = 3`) canonical forms for `(6, 4)`.
 * `appendix_rank4_caseI`, `appendix_rank4_caseII`: Case 4 (`r = 4`) canonical forms for `(6, 4)`.
 * `indecomposable_twoJordanBlock_one_zero`: boundary verification at `(m, n) = (1, 0)`.
+* `leading_coeffs_literal_counterexample`: counterexample to the literal leading-entry scaling
+  display without `x_0` factors (`main.tex:302, 385`).
+* `transformMatrixCaseII_rightAligned_counterexample`: counterexample to right-aligning `a_{m-r}`
+  in Case II's reducing matrix `X` (`main.tex:439`).
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2305.00176v1`):
 * Appendix (`main.tex:474-749`): explicit canonical forms for `m = 6` and `n = 4`.
-* Lemma 2.1 (`main.tex:201-217`) and Lemma 2.2 (`main.tex:260-303`) boundary check at `n = 0`.
+* Lemma 2.1 (`main.tex:201-217`), Lemma 2.2 (`main.tex:260-303`), Theorem 3.1 (`main.tex:385`),
+  and Theorem 3.2 Case II (`main.tex:431-442`): boundary and discrepancy counterexamples.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_00176
 
@@ -852,6 +859,156 @@ theorem indecomposable_twoJordanBlock_one_zero (R : Type*) [Semiring R] :
     omega
   · rintro ⟨r, hr1, hr0⟩
     omega
+
+/-- Counterexample to the literal leading-entry scaling formula
+`(b'_{n-r}, c'_{n-r}) = (b_{n-r} w_0, c_{n-r} w_0^{-1})` displayed in the proofs of Lemma 2.2
+(`main.tex:302`) and Theorem 3.1 (`main.tex:385`): for `(m, n) = (2, 1)` over `ℚ`, taking
+`X ∈ Stab(J_2 ⊕ J_1)` with `x_0 = 2` and `w_0 = 1` yields `b'_0 = 2⁻¹ ≠ b_0 * w_0` and
+`c'_0 = 2 ≠ c_0 * w_0⁻¹`. -/
+theorem leading_coeffs_literal_counterexample :
+    let h21 : 1 ≤ 2 := by omega
+    let B : Matrix (Fin (2 + 1)) (Fin (2 + 1)) ℚ :=
+      shortFormMatrix 2 1 0 (fun _ ↦ 1) (fun _ ↦ 1) 0
+    let Xmat : Matrix (Fin (2 + 1)) (Fin (2 + 1)) ℚ :=
+      shortFormMatrix 2 1 (fun i ↦ if i = 0 then 2 else 0) 0 0 (fun i ↦ if i = 0 then 1 else 0)
+    ∃ X : (Matrix (Fin (2 + 1)) (Fin (2 + 1)) ℚ)ˣ,
+      X.val = Xmat ∧
+      B ∈ nilpotentCommutator (twoJordanBlock 2 1 ℚ) ∧
+      IsIndecomposablePair (twoJordanBlock 2 1 ℚ) B ∧
+      X ∈ stabilizerSubgroup (twoJordanBlock 2 1 ℚ) ∧
+      coeffB h21 (X.inv * B * X.val) 0 ≠ coeffB h21 B 0 * coeffD X.val 0 ∧
+      coeffC h21 (X.inv * B * X.val) 0 ≠ coeffC h21 B 0 * (coeffD X.val 0)⁻¹ := by
+  intro h21 B Xmat
+  have hunit : IsUnit Xmat :=
+    (isUnit_shortFormMatrix_iff (by omega : 0 < 1) (by omega : 1 < 2) _ _ _ _).mpr
+      ⟨by norm_num, one_ne_zero⟩
+  obtain ⟨X, hXval⟩ := hunit
+  have hB : B ∈ nilpotentCommutator (twoJordanBlock 2 1 ℚ) := by
+    refine (mem_nilpotentCommutator_twoJordanBlock_iff (by omega) (by omega) B).mpr ⟨?_, ?_, ?_⟩
+    · rw [commute_twoJordanBlock_iff h21]
+      exact shortFormMatrix_congr
+        (fun k hk ↦ by simp [B, coeffA_shortFormMatrix _ _ _ _ hk])
+        (fun k hk ↦ by simp [B, coeffB_shortFormMatrix h21 _ _ _ _ hk])
+        (fun k hk ↦ by simp [B, coeffC_shortFormMatrix h21 _ _ _ _ hk])
+        (fun k hk ↦ by simp [B, coeffD_shortFormMatrix _ _ _ _ hk])
+    · simp [B, coeffA_shortFormMatrix _ _ _ _ (by omega : 0 < 2)]
+    · simp [B, coeffD_shortFormMatrix _ _ _ _ (by omega : 0 < 1)]
+  have hind : IsIndecomposablePair (twoJordanBlock 2 1 ℚ) B := by
+    refine isIndecomposablePair_of_canonical_witness (by omega) (by omega : 1 < 2)
+      (by omega : 1 ≤ 1) (by omega : 1 ≤ 1) hB ?_ (fun i hi ↦ by omega)
+      (fun i hi1 hi0 ↦ by omega)
+    left
+    simp [B, coeffB_shortFormMatrix h21 _ _ _ _ (by omega : 0 < 1)]
+  have hX : X ∈ stabilizerSubgroup (twoJordanBlock 2 1 ℚ) := by
+    apply mem_stabilizerSubgroup_of_commute
+    rw [commute_twoJordanBlock_iff h21, hXval]
+    exact shortFormMatrix_congr
+      (fun k hk ↦ by simp [Xmat, coeffA_shortFormMatrix _ _ _ _ hk])
+      (fun k hk ↦ by simp [Xmat, coeffB_shortFormMatrix h21 _ _ _ _ hk])
+      (fun k hk ↦ by simp [Xmat, coeffC_shortFormMatrix h21 _ _ _ _ hk])
+      (fun k hk ↦ by simp [Xmat, coeffD_shortFormMatrix _ _ _ _ hk])
+  obtain ⟨_, _, _, _, hb_lead, hc_lead⟩ :=
+    stabilizerSubgroup_conj_leading_coeffs (by omega : 0 < 1) (by omega : 1 < 2)
+      (by omega : 1 ≤ 1) (by omega : 1 ≤ 1) hB (fun i hi ↦ by omega)
+      (fun i hi1 hi0 ↦ by omega) hX
+  have hx0 : coeffA X.val 0 = 2 := by
+    rw [hXval]; simp [Xmat, coeffA_shortFormMatrix _ _ _ _ (by omega : 0 < 2)]
+  have hw0 : coeffD X.val 0 = 1 := by
+    rw [hXval]; simp [Xmat, coeffD_shortFormMatrix _ _ _ _ (by omega : 0 < 1)]
+  have hb0 : coeffB h21 B 0 = 1 := by
+    simp [B, coeffB_shortFormMatrix h21 _ _ _ _ (by omega : 0 < 1)]
+  have hc0 : coeffC h21 B 0 = 1 := by
+    simp [B, coeffC_shortFormMatrix h21 _ _ _ _ (by omega : 0 < 1)]
+  refine ⟨X, hXval, hB, hind, hX, ?_, ?_⟩
+  · simpa only [Nat.sub_self] using by
+      rw [hb_lead, hb0, hx0, hw0]
+      norm_num
+  · simpa only [Nat.sub_self] using by
+      rw [hc_lead, hc0, hx0, hw0]
+      norm_num
+
+/-- Counterexample to right-aligning `a_{m-r}, ..., a_{m-1}` in the lower-left block of Case II's
+reducing matrix `X` (`main.tex:439`): for `(m, n, r) = (3, 2, 1)` over `ℚ`, placing `a_2 = 1` at
+`z_1` (leaving `z_0 = 0`) fails to reduce `a_2` to `0` under `X * B * X⁻¹`. -/
+theorem transformMatrixCaseII_rightAligned_counterexample :
+    let a : ℕ → ℚ := fun i ↦ if i = 2 then 1 else 0
+    let b : ℕ → ℚ := fun i ↦ if i = 1 then 1 else 0
+    let B : Matrix (Fin (3 + 2)) (Fin (3 + 2)) ℚ := shortFormMatrix 3 2 a b 0 0
+    let Xmat : Matrix (Fin (3 + 2)) (Fin (3 + 2)) ℚ :=
+      shortFormMatrix 3 2 (fun i ↦ if i = 0 then 1 else 0) 0
+        (fun i ↦ if 1 ≤ i then a (1 + i) else 0)
+        (fun i ↦ if i < 1 then b (1 + i) else 0)
+    ∃ X : (Matrix (Fin (3 + 2)) (Fin (3 + 2)) ℚ)ˣ,
+      X.val = Xmat ∧
+      B ∈ nilpotentCommutator (twoJordanBlock 3 2 ℚ) ∧
+      IsIndecomposablePair (twoJordanBlock 3 2 ℚ) B ∧
+      X ∈ stabilizerSubgroup (twoJordanBlock 3 2 ℚ) ∧
+      ¬ ∃ a' c' d' : ℕ → ℚ,
+        X.val * B * X.inv = canonicalFormB' (m := 3) (n := 2) 1 a' c' d' := by
+  intro a b B Xmat
+  have h23 : 2 ≤ 3 := by omega
+  have hunit : IsUnit Xmat :=
+    (isUnit_shortFormMatrix_iff (by omega : 0 < 2) (by omega : 2 < 3) _ _ _ _).mpr
+      ⟨one_ne_zero, by simp [b]⟩
+  obtain ⟨X, hXval⟩ := hunit
+  have hB : B ∈ nilpotentCommutator (twoJordanBlock 3 2 ℚ) := by
+    refine (mem_nilpotentCommutator_twoJordanBlock_iff (by omega) (by omega) B).mpr ⟨?_, ?_, ?_⟩
+    · rw [commute_twoJordanBlock_iff h23]
+      exact shortFormMatrix_congr
+        (fun k hk ↦ by simp [B, coeffA_shortFormMatrix _ _ _ _ hk])
+        (fun k hk ↦ by simp [B, coeffB_shortFormMatrix h23 _ _ _ _ hk])
+        (fun k hk ↦ by simp [B, coeffC_shortFormMatrix h23 _ _ _ _ hk])
+        (fun k hk ↦ by simp [B, coeffD_shortFormMatrix _ _ _ _ hk])
+    · simp [B, coeffA_shortFormMatrix _ _ _ _ (by omega : 0 < 3), a]
+    · simp [B, coeffD_shortFormMatrix _ _ _ _ (by omega : 0 < 2)]
+  have hind : IsIndecomposablePair (twoJordanBlock 3 2 ℚ) B := by
+    refine isIndecomposablePair_of_canonical_witness (by omega) (by omega : 2 < 3)
+      (by omega : 1 ≤ 1) (by omega : 1 ≤ 2) hB ?_ ?_ ?_
+    · left
+      simp [B, b]
+    · intro i hi
+      have hi0 : i = 0 := by omega
+      subst hi0
+      simp [B, b]
+    · intro i hi1 hi1'
+      have hi_eq : i = 1 := by omega
+      subst hi_eq
+      simp [B, a]
+  have hX : X ∈ stabilizerSubgroup (twoJordanBlock 3 2 ℚ) := by
+    apply mem_stabilizerSubgroup_of_commute
+    rw [commute_twoJordanBlock_iff h23, hXval]
+    exact shortFormMatrix_congr
+      (fun k hk ↦ by simp [Xmat, coeffA_shortFormMatrix _ _ _ _ hk])
+      (fun k hk ↦ by simp [Xmat, coeffB_shortFormMatrix h23 _ _ _ _ hk])
+      (fun k hk ↦ by simp [Xmat, coeffC_shortFormMatrix h23 _ _ _ _ hk])
+      (fun k hk ↦ by simp [Xmat, coeffD_shortFormMatrix _ _ _ _ hk])
+  refine ⟨X, hXval, hB, hind, hX, ?_⟩
+  rintro ⟨a', c', d', hcan⟩
+  have hXB : X.val * B = canonicalFormB' (m := 3) (n := 2) 1 a' c' d' * X.val := by
+    calc
+      X.val * B = (X.val * B) * (X.inv * X.val) := by rw [X.inv_val, mul_one]
+      _ = (X.val * B * X.inv) * X.val := by simp only [mul_assoc]
+      _ = canonicalFormB' (m := 3) (n := 2) 1 a' c' d' * X.val := by rw [hcan]
+  rw [hXval] at hXB
+  dsimp only [B, Xmat] at hXB
+  rw [canonicalFormB'_def] at hXB
+  rw [shortFormMatrix_mul h23, shortFormMatrix_mul h23] at hXB
+  have hA2 := congrArg (fun M ↦ coeffA M 2) hXB
+  rw [coeffA_shortFormMatrix _ _ _ _ (by omega : 2 < 3),
+    coeffA_shortFormMatrix _ _ _ _ (by omega : 2 < 3)] at hA2
+  have hlhs :
+      polyMul (fun i ↦ if i = 0 then (1 : ℚ) else 0) a 2 +
+        polyShift (3 - 2) (polyMul (0 : ℕ → ℚ) (0 : ℕ → ℚ)) 2 = 1 := by
+    simp [polyMul_def, Finset.sum_range_succ, polyShift_apply, a]
+  have hrhs :
+      polyMul (fun i ↦ if i = 0 then (0 : ℚ) else if i < 3 - 1 then a' i else 0)
+          (fun i ↦ if i = 0 then 1 else 0) 2 +
+        polyShift (3 - 2)
+          (polyMul (fun i ↦ if i = 2 - 1 then (1 : ℚ) else 0)
+            (fun i ↦ if 1 ≤ i then a (1 + i) else 0)) 2 = 0 := by
+    simp [polyMul_def, Finset.sum_range_succ, polyShift_apply]
+  rw [hlhs, hrhs] at hA2
+  norm_num at hA2
 
 end BoundaryCheck
 

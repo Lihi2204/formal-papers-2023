@@ -48,42 +48,48 @@ Formalization of Section 2 (`S:background`: `SS:two` and `SS:ims`) of Cella and 
 
 ## Main declarations
 
-- `Papers.arxiv_2304_05740.false_confidence_singleton_compl`: false confidence phenomenon for
-  precise posterior probability assignments (Section 2.1).
+- `Papers.arxiv_2304_05740.false_confidence_singleton_compl`,
+  `Papers.arxiv_2304_05740.false_confidence_closedBall_compl`,
+  `Papers.arxiv_2304_05740.false_confidence_counterexample_dirac`: false confidence phenomenon
+  for precise posterior probability assignments and necessity of the atomless-at-$\theta$
+  assumption (Section 2.1, line 226).
 - `Papers.arxiv_2304_05740.IsBoundedContour`,
   `Papers.arxiv_2304_05740.IsStronglyCalibratedContour`: bounded and strongly calibrated
   contour predicates.
 - `Papers.arxiv_2304_05740.IsMLE`, `Papers.arxiv_2304_05740.relativeLikelihood`,
   `Papers.arxiv_2304_05740.likelihoodContour`,
   `Papers.arxiv_2304_05740.isPossibilityContour_likelihoodContour`: relative likelihood and
-  likelihood-driven possibility contour (Section 2.2, Eq. `\label{eq:IMcontour}`).
+  likelihood-driven possibility contour (Section 2.2, Eq. (1)).
 - `Papers.arxiv_2304_05740.imUpperPossibility`, `Papers.arxiv_2304_05740.imLowerPossibility`,
   `Papers.arxiv_2304_05740.imLowerPossibility_le_imUpperPossibility`,
   `Papers.arxiv_2304_05740.imLowerPossibility_eq_zero_of_imUpperPossibility_lt_one`,
   `Papers.arxiv_2304_05740.imUpperPossibility_eq_one_of_imLowerPossibility_pos`: necessity–
   possibility measure pair, dominance ordering, and zero–one consonance constraints (Section 2.2,
-  Eqs. `\label{eq:IMposs}`).
+  Eqs. (2)–(4)).
 - `Papers.arxiv_2304_05740.marginalLikelihoodContour`,
   `Papers.arxiv_2304_05740.marginalUpperPossibility`,
   `Papers.arxiv_2304_05740.marginalLowerPossibility`,
   `Papers.arxiv_2304_05740.marginalPossibility_eq_preimage`: Zadeh extension contour and
-  marginal IM capacities for features $\Phi = f(\Theta)$ (Section 2.2, Eq.
-  `\label{eq:featureIMcontour}`).
+  marginal IM capacities for features $\Phi = f(\Theta)$ (Section 2.2, Eq. (5)).
 - `Papers.arxiv_2304_05740.im_strong_validity`,
   `Papers.arxiv_2304_05740.isStronglyCalibratedContour_likelihoodContour`: strong validity of the
-  likelihood-driven IM (Theorem 1, Eq. `\label{eq:valid}`).
+  likelihood-driven IM (Theorem 1, Eq. (6)).
 
 ## Source correspondence
 
 - `extended3.tex` Section 2: false confidence display (line 226), relative likelihood
-  (line 262), `\label{eq:IMcontour}` (lines 264–267), `\label{eq:IMposs}` (lines 269–272),
-  `\label{eq:order}` (lines 274–277), `\label{eq:zero.one}` (lines 281–284),
-  `\label{eq:featureIMcontour}` (lines 300–305), and Theorem 1 `\label{theorem:IMvalidity}` /
-  `\label{eq:valid}` (lines 312–319).
+  (line 262), Eq. (1) (lines 264–267), Eq. (2) (lines 269–272), Eq. (3) (lines 274–277),
+  Eq. (4) (lines 281–284), Eq. (5) (lines 300–305), and Theorem 1 / Eq. (6) (lines 312–319).
 
 ## Formalization Notes
 
-None for Section 2.
+- **Section 2.1 (`extended3.tex:225–226`)**: The cited False Confidence Theorem assumes a
+  diffuse/continuous posterior assigning zero mass to $\{\theta\}$ $P_\theta$-almost everywhere
+  (`∀ᵐ y ∂(P θ), (Q y) {θ} = 0`), which is left implicit in `extended3.tex:226`. Without this
+  condition, a point-mass posterior $Q_y = \delta_\theta$ trivially assigns $Q_y(H) = 0$ to
+  every false assertion $H \not\ni \theta$ (`false_confidence_counterexample_dirac`). Both the
+  singleton-complement form (`false_confidence_singleton_compl`) and the metric closed-ball
+  complement form (`false_confidence_closedBall_compl`) are formalized.
 -/
 
 public section
@@ -133,6 +139,92 @@ theorem false_confidence_singleton_compl_hasFalseConfidence {Sample Param : Type
     (θ : Param) (hnull : ∀ᵐ y ∂(P θ), (Q y) {θ} = 0) :
     HasFalseConfidenceAt P (fun y H ↦ (Q y).real H) {θ}ᶜ θ :=
   hasFalseConfidenceAt_compl_singleton_of_ae_singleton_eq_zero hnull
+
+/-- **False Confidence on Metric Closed-Ball Complements (Section 2.1, line 226)**: on a metric
+parameter space whose open sets are measurable, if $Q_y(\{\theta\}) = 0$ $P_\theta$-almost
+everywhere, then for every $(\rho, \tau) \in (0, 1)^2$ there exists $r > 0$ such that the false
+open set $H = (\overline{B}_r(\theta))^c$ satisfies $\theta \notin H$ and
+$P_\theta^{\mathrm{r}}\{Q_Y(H) > \tau\} > \rho$. -/
+theorem false_confidence_closedBall_compl {Sample Param : Type*} [MeasurableSpace Sample]
+    [MetricSpace Param] [MeasurableSpace Param] [OpensMeasurableSpace Param]
+    (P : Param → Measure Sample) (Q : Sample → Measure Param)
+    [∀ θ, IsProbabilityMeasure (P θ)] [∀ y, IsProbabilityMeasure (Q y)]
+    (θ : Param) (hnull : ∀ᵐ y ∂(P θ), (Q y) {θ} = 0)
+    {ρ τ : ℝ} (hρ : ρ ∈ Ioo (0 : ℝ) 1) (hτ : τ ∈ Ioo (0 : ℝ) 1) :
+    ∃ r : ℝ, 0 < r ∧ IsOpen (Metric.closedBall θ r)ᶜ ∧ θ ∉ (Metric.closedBall θ r)ᶜ ∧
+      ρ < (P θ).real {y : Sample | τ < (Q y).real (Metric.closedBall θ r)ᶜ} := by
+  let B : ℕ → Set Param := fun n ↦ Metric.closedBall θ (1 / ((n : ℝ) + 1))
+  have hB_anti : Antitone B := fun m n hmn ↦
+    Metric.closedBall_subset_closedBall
+      (one_div_le_one_div_of_le (by positivity) (by gcongr))
+  have hB_meas : ∀ n, MeasurableSet (B n) := fun _ ↦ Metric.isClosed_closedBall.measurableSet
+  let E : ℕ → Set Sample := fun n ↦ {y : Sample | τ < (Q y).real (B n)ᶜ}
+  have hE_mono : Monotone E := fun m n hmn y hy ↦
+    mem_ofPred_eq.mpr <| (mem_ofPred_eq.mp hy).trans_le <|
+      measureReal_mono (compl_subset_compl.mpr (hB_anti hmn))
+  have hInter : (⋂ n : ℕ, B n) = {θ} := by
+    ext x
+    simp only [B, mem_iInter, Metric.mem_closedBall, mem_singleton_iff]
+    constructor
+    · intro hx
+      refine dist_le_zero.mp (le_of_forall_pos_le_add fun ε hε ↦ ?_)
+      obtain ⟨n, hn⟩ := exists_nat_one_div_lt hε
+      exact (hx n).trans (by linarith)
+    · rintro rfl n; simp only [dist_self, one_div, inv_nonneg]; positivity
+  have hae_union : ∀ᵐ y ∂(P θ), y ∈ ⋃ n : ℕ, E n := by
+    filter_upwards [hnull] with y hy0
+    have hlim_zero : Filter.Tendsto (fun n ↦ (Q y).real (B n)) Filter.atTop (nhds 0) := by
+      have hlim_enn := tendsto_measure_iInter_atTop
+        (fun n ↦ (hB_meas n).nullMeasurableSet) hB_anti ⟨0, measure_ne_top (Q y) _⟩
+      rw [hInter, hy0] at hlim_enn
+      simp only [measureReal_def]
+      simpa only [Function.comp_def, ENNReal.toReal_zero] using
+        (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hlim_enn
+    have hlim_one : Filter.Tendsto (fun n ↦ (Q y).real (B n)ᶜ) Filter.atTop (nhds 1) := by
+      have heq : (fun n ↦ (Q y).real (B n)ᶜ) = fun n ↦ 1 - (Q y).real (B n) :=
+        funext fun n ↦ probReal_compl_eq_one_sub (hB_meas n)
+      rw [heq]
+      simpa using tendsto_const_nhds.sub hlim_zero
+    obtain ⟨n, hn⟩ := (hlim_one.eventually (eventually_gt_nhds hτ.2)).exists
+    exact mem_iUnion.mpr ⟨n, hn⟩
+  have hunion1 : (P θ).real (⋃ n : ℕ, E n) = 1 := by
+    have hge : (1 : ℝ≥0∞) ≤ (P θ) (⋃ n : ℕ, E n) := by
+      have hU := measure_union_le (μ := P θ) (⋃ n : ℕ, E n) (⋃ n : ℕ, E n)ᶜ
+      rw [union_compl_self, measure_univ, show (P θ) (⋃ n : ℕ, E n)ᶜ = 0 from ae_iff.mp hae_union,
+        add_zero] at hU
+      exact hU
+    rw [measureReal_def]
+    exact le_antisymm measureReal_le_one
+      (by simpa using ENNReal.toReal_mono (measure_ne_top _ _) hge)
+  have hlim_E : Filter.Tendsto (fun n ↦ (P θ).real (E n)) Filter.atTop (nhds 1) := by
+    rw [← hunion1]
+    simp only [measureReal_def]
+    exact (ENNReal.tendsto_toReal (measure_ne_top (P θ) _)).comp
+      (tendsto_measure_iUnion_atTop hE_mono)
+  obtain ⟨n, hn⟩ := (hlim_E.eventually (eventually_gt_nhds hρ.2)).exists
+  exact ⟨1 / ((n : ℝ) + 1), by positivity, Metric.isClosed_closedBall.isOpen_compl,
+    fun hmem ↦ hmem (Metric.mem_closedBall_self (by positivity)), hn⟩
+
+/-- **Necessity of the Atomless-at-$\theta$ Condition (Section 2.1, line 226)**: without an
+atomless/null-singleton hypothesis on $Q_y$ at $\theta$, the false-confidence display fails, as
+witnessed by the point-mass posterior $Q_y = \delta_\theta$. -/
+theorem false_confidence_counterexample_dirac {Sample Param : Type*} [MeasurableSpace Sample]
+    [MeasurableSpace Param] [MeasurableSingletonClass Param]
+    (P : Param → Measure Sample)
+    (θ : Param) {ρ τ : ℝ} (hρ : 0 ≤ ρ) (hτ : 0 ≤ τ) :
+    let Q : Sample → Measure Param := fun _ ↦ Measure.dirac θ
+    ¬ ∃ H : Set Param, θ ∉ H ∧ ρ < (P θ).real {y : Sample | τ < (Q y).real H} := by
+  intro Q ⟨H, hθH, hprob⟩
+  have hzero : ∀ y : Sample, (Q y).real H = 0 := fun y ↦ by
+    have hle : (Q y).real H ≤ (Q y).real {θ}ᶜ :=
+      measureReal_mono (Set.subset_compl_singleton_iff.mpr hθH)
+    have hcompl : (Q y).real {θ}ᶜ = 0 := by
+      simp [Q, measureReal_def, Measure.dirac_apply' _ (MeasurableSet.singleton θ).compl]
+    exact le_antisymm (hle.trans_eq hcompl) measureReal_nonneg
+  have hemp : {y : Sample | τ < (Q y).real H} = ∅ := by
+    ext y; simp [hzero y, hτ]
+  rw [hemp, measureReal_empty] at hprob
+  linarith
 
 end TwoTheoryFalseConfidence
 
@@ -312,8 +404,7 @@ lemma relativeLikelihood_mle_eq_one {Sample Param : Type*} {L : Sample → Param
   div_self hmle.1.ne'
 
 /-- Likelihood-driven IM possibility contour $\pi_y(\theta) = P_\theta^{\mathrm{r}}\{R(Y, \theta)
-\le R(y, \theta)\}$ expressed via `ProbabilityTheory.scoreContour` (Section 2.2,
-Eq. `\label{eq:IMcontour}`). -/
+\le R(y, \theta)\}$ expressed via `ProbabilityTheory.scoreContour` (Section 2.2, Eq. (1)). -/
 noncomputable def likelihoodContour {Sample Param : Type*} [MeasurableSpace Sample]
     (P : Param → Measure Sample) (L : Sample → Param → ℝ) (θhat : Sample → Param)
     (y : Sample) (θ : Param) : ℝ :=
@@ -375,7 +466,7 @@ theorem isPossibilityContour_likelihoodContour {Sample Param : Type*} [Measurabl
     (likelihoodContour_mle_eq_one P L θhat hmle y)
 
 /-- Upper possibility measure $\overline{\Pi}_y(H) = \sup_{\theta \in H} \pi_y(\theta)$
-associated with a contour $\pi_y$ (Section 2.2, Eq. `\label{eq:IMposs}`). -/
+associated with a contour $\pi_y$ (Section 2.2, Eq. (2)). -/
 noncomputable def imUpperPossibility {Param : Type*} (π : Param → ℝ) (H : Set Param) : ℝ :=
   possibilityMeasure π H
 
@@ -388,7 +479,7 @@ lemma imUpperPossibility_def {Param : Type*} (π : Param → ℝ) (H : Set Param
     imUpperPossibility π H = possibilityMeasure π H := by rfl
 
 /-- Lower possibility (necessity) measure $\underline{\Pi}_y(H) = 1 - \overline{\Pi}_y(H^c)$
-associated with a contour $\pi_y$ (Section 2.2, Eq. `\label{eq:IMposs}`). -/
+associated with a contour $\pi_y$ (Section 2.2, Eq. (2)). -/
 noncomputable def imLowerPossibility {Param : Type*} (π : Param → ℝ) (H : Set Param) : ℝ :=
   conjugateCapacity (possibilityMeasure π) H
 
@@ -415,7 +506,7 @@ lemma imLowerPossibility_le_one {Param : Type*} {π : Param → ℝ}
   rw [imLowerPossibility_eq_one_sub, imUpperPossibility_apply]
   exact sub_le_self 1 (possibilityMeasure_nonneg hπ.nonneg Hᶜ)
 
-/-- **Ordering between Lower and Upper Possibility (Eq. `\label{eq:order}`)**: for any
+/-- **Ordering between Lower and Upper Possibility (Eq. (3))**: for any
 `ProbabilityTheory.IsPossibilityContour` $\pi_y$ and any hypothesis $H \subseteq \mathbb{T}$,
 $\underline{\Pi}_y(H) \le \overline{\Pi}_y(H)$. -/
 theorem imLowerPossibility_le_imUpperPossibility {Param : Type*} {π : Param → ℝ}
@@ -423,7 +514,7 @@ theorem imLowerPossibility_le_imUpperPossibility {Param : Type*} {π : Param →
     imLowerPossibility π H ≤ imUpperPossibility π H :=
   hπ.conjugateCapacity_possibilityMeasure_le H
 
-/-- **Zero–One Consonance Constraint I (Eq. `\label{eq:zero.one}`)**: if
+/-- **Zero–One Consonance Constraint I (Eq. (4))**: if
 $\overline{\Pi}_y(H) < 1$, then $\underline{\Pi}_y(H) = 0$. -/
 theorem imLowerPossibility_eq_zero_of_imUpperPossibility_lt_one {Param : Type*} {π : Param → ℝ}
     (hπ : IsPossibilityContour π) {H : Set Param} (hH : imUpperPossibility π H < 1) :
@@ -437,7 +528,7 @@ theorem imLowerPossibility_eq_zero_of_imUpperPossibility_lt_one {Param : Type*} 
       linarith
   rw [imLowerPossibility_eq_one_sub, imUpperPossibility_apply, hcompl, sub_self]
 
-/-- **Zero–One Consonance Constraint II (Eq. `\label{eq:zero.one}`)**: if
+/-- **Zero–One Consonance Constraint II (Eq. (4))**: if
 $\underline{\Pi}_y(H) > 0$, then $\overline{\Pi}_y(H) = 1$. -/
 theorem imUpperPossibility_eq_one_of_imLowerPossibility_pos {Param : Type*} {π : Param → ℝ}
     (hπ : IsPossibilityContour π) {H : Set Param} (hH : 0 < imLowerPossibility π H) :
@@ -448,8 +539,7 @@ theorem imUpperPossibility_eq_one_of_imLowerPossibility_pos {Param : Type*} {π 
   linarith
 
 /-- Marginal possibility contour $\pi_y^f(\phi) = \sup_{\theta : f(\theta) = \phi} \pi_y(\theta)$
-for a feature $\Phi = f(\Theta)$ via Zadeh's extension principle (Section 2.2,
-Eq. `\label{eq:featureIMcontour}`). -/
+for a feature $\Phi = f(\Theta)$ via Zadeh's extension principle (Section 2.2, Eq. (5)). -/
 noncomputable def marginalLikelihoodContour {Param Feat : Type*} (π : Param → ℝ)
     (f : Param → Feat) (φ : Feat) : ℝ :=
   marginalContour π f φ
@@ -538,9 +628,9 @@ theorem IsStronglyCalibratedContour.comp_marginalContour {Sample Param Feat : Ty
   ⟨fun y ↦ fun θ ↦ isBoundedContour_marginalLikelihoodContour (h.isBoundedContour y) f (f θ),
     fun _ hα θ ↦ h.measureReal_marginalContour_le f hα θ⟩
 
-/-- **Theorem 1 (`\label{theorem:IMvalidity}`, Strong Contour Calibration)**: under probability
-sampling measures $(P_\theta)$ and $P_\theta$-a.e. measurable relative likelihoods, the
-likelihood-driven IM contour is strongly calibrated. -/
+/-- **Theorem 1 (Strong Contour Calibration)**: under probability sampling measures $(P_\theta)$
+and $P_\theta$-a.e. measurable relative likelihoods, the likelihood-driven IM contour is strongly
+calibrated. -/
 theorem isStronglyCalibratedContour_likelihoodContour {Sample Param : Type*}
     [MeasurableSpace Sample] (P : Param → Measure Sample) [∀ θ, IsProbabilityMeasure (P θ)]
     (L : Sample → Param → ℝ) (θhat : Sample → Param)
@@ -548,7 +638,7 @@ theorem isStronglyCalibratedContour_likelihoodContour {Sample Param : Type*}
     IsStronglyCalibratedContour P (likelihoodContour P L θhat) :=
   isStronglyCalibratedContour_scoreContour P (relativeLikelihood L θhat) hmeas
 
-/-- **Theorem 1 (`\label{theorem:IMvalidity}`, Eq. `\label{eq:valid}`)**: the likelihood-driven IM
+/-- **Theorem 1 (Eq. (6))**: the likelihood-driven IM
 for $\Theta$ satisfies strong validity
 $$\sup_{\Theta \in \mathbb{T}} P_\Theta\{\pi_Y(\Theta) \le \alpha\} \le \alpha,
 \qquad \alpha \in [0, 1],$$

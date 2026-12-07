@@ -13,6 +13,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Papers.arxiv_2312_06180.ReducedContraction
 
+import Papers.arxiv_2312_06180.MatrixMeasure
+
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -26,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Inverter-Interfaced Power Source DAE System (Example IV.3)
 
-Formalizes Section IV-B Example IV.3 (`\label{ex2}`, lines 1011–1107) of Yin,
+Formalizes Section IV-B Example IV.3 (lines 1011–1107) of Yin,
 Jayawardhana, and Trenn (*Contraction analysis of time-varying DAE systems via auxiliary ODE
 systems*, arXiv:2312.06180v1) under standard Lean axioms:
 
@@ -50,9 +52,13 @@ systems*, arXiv:2312.06180v1) under standard Lean axioms:
    `inverterPowerNumericalDAE_reducedVariationalMatrix`, `lpLogNorm_one_inverterReducedJM_lt`).
 3. **Polar constraint resolution and end-to-end nonlinear local contraction and stability**:
    explicit polar algebraic inverse $\psi(P, Q)$ on $P - Q > 0$ (`inverterPolarMap`,
-   `inverterPolarMap_g_eq_zero`, `eq_inverterPolarMap_of_g_eq_zero`), nonlinear $\ell^1$ local
-   contraction (`isContractingOn_inverterPowerNumericalDAE`), and exponential convergence to the
-   operating equilibrium on $W \times Z$ (`exp_convergence_inverterPowerNumericalDAE`).
+   `inverterPolarMap_g_eq_zero`, `eq_inverterPolarMap_of_g_eq_zero_of_sub_pos`,
+   `eq_inverterPolarMap_of_g_eq_zero`), nonlinear $\ell^1$ local contraction for any convex
+   operating region $W$ mapping into `inverterOperatingZ`
+   (`isContractingOn_inverterPowerNumericalDAE_of_convex`,
+   `isContractingOn_inverterPowerNumericalDAE`), and exponential convergence to the operating
+   equilibrium on $W \times Z$ (`exp_convergence_inverterPowerNumericalDAE_of_convex`,
+   `exp_convergence_inverterPowerNumericalDAE`).
 
 ## Main declarations
 
@@ -68,15 +74,17 @@ systems*, arXiv:2312.06180v1) under standard Lean axioms:
   `inverterReducedJM_colSum_zero_lt`, `inverterReducedJM_colSum_one_lt`,
   `lpLogNorm_one_inverterReducedJM_lt`.
 * `inverterOperatingW`, `inverterOperatingZ`, `inverterPolarMap`,
-  `inverterPolarMap_g_eq_zero`, `eq_inverterPolarMap_of_g_eq_zero`,
+  `inverterPolarMap_g_eq_zero`, `eq_inverterPolarMap_of_g_eq_zero_of_sub_pos`,
+  `eq_inverterPolarMap_of_g_eq_zero`, `isContractingOn_inverterPowerNumericalDAE_of_convex`,
+  `exp_convergence_inverterPowerNumericalDAE_of_convex`,
   `isContractingOn_inverterPowerNumericalDAE`,
   `exp_convergence_inverterPowerNumericalDAE`.
 
 ## Source correspondence
 
 * `ieeecolor.tex` (`arXiv:2312.06180v1`):
-  - Droop-controlled inverter DAE `\label{smex2}` and numerical closed-loop system in Example IV.3
-    `\label{ex2}` (lines 1011–1063) ↔ `inverterPowerDAE`, `inverterPowerNumericalDAE`,
+  - Droop-controlled inverter DAE (Eq. (50)) and numerical closed-loop system in Example IV.3
+    (lines 1011–1063) ↔ `inverterPowerDAE`, `inverterPowerNumericalDAE`,
     `inverterPowerNumericalDAE_eq_inverterPowerDAE`, `isEquilibrium_inverterPowerNumericalDAE`.
   - Variational system, algebraic sensitivity bound, and reduced Jacobian $J_M(V, \theta)$ with
     $\mu_1(J_M(V, \theta)) < -1.1$ at $k_1 = k_2 = 0.5$ (lines 1064–1096) ↔
@@ -87,7 +95,9 @@ systems*, arXiv:2312.06180v1) under standard Lean axioms:
     `lpLogNorm_one_inverterReducedJM_lt`.
   - Local contraction and exponential stability with respect to $(P^*, Q^*) = (1, -1)$ and
     $V\angle\theta = 1\angle 0$ (lines 1096–1097) ↔ `inverterOperatingW`, `inverterOperatingZ`,
-    `inverterPolarMap`, `isContractingOn_inverterPowerNumericalDAE`,
+    `inverterPolarMap`, `isContractingOn_inverterPowerNumericalDAE_of_convex`,
+    `exp_convergence_inverterPowerNumericalDAE_of_convex`,
+    `isContractingOn_inverterPowerNumericalDAE`,
     `exp_convergence_inverterPowerNumericalDAE`.
 
 ## Formalization Notes
@@ -546,9 +556,10 @@ theorem inverterPolarMap_g_eq_zero (k₁ k₂ : ℝ) {w : Fin 2 → ℝ} (hw : 0
   · change w 0 - V * Real.cos (Real.arctan r) - V * Real.sin (Real.arctan r) = 0; linarith
   · change w 1 - V * Real.sin (Real.arctan r) + V * Real.cos (Real.arctan r) = 0; linarith
 
-/-- Uniqueness of the polar algebraic solution on `inverterOperatingW × inverterOperatingZ`. -/
-theorem eq_inverterPolarMap_of_g_eq_zero {k₁ k₂ : ℝ} {w z : Fin 2 → ℝ}
-    (hw : w ∈ inverterOperatingW) (hz : z ∈ inverterOperatingZ)
+/-- Uniqueness of the polar algebraic solution whenever $P - Q > 0$ and $z \in
+`inverterOperatingZ`. -/
+theorem eq_inverterPolarMap_of_g_eq_zero_of_sub_pos {k₁ k₂ : ℝ} {w z : Fin 2 → ℝ}
+    (hw : 0 < w 0 - w 1) (hz : z ∈ inverterOperatingZ)
     (hg : (inverterPowerNumericalDAE k₁ k₂).g w z = 0) :
     z = inverterPolarMap w := by
   have hg0 : w 0 - z 1 * Real.cos (z 0) - z 1 * Real.sin (z 0) = 0 := by simpa using congrFun hg 0
@@ -556,7 +567,7 @@ theorem eq_inverterPolarMap_of_g_eq_zero {k₁ k₂ : ℝ} {w z : Fin 2 → ℝ}
   have hz1_pos : 0 < z 1 := by linarith [hz.2.1]
   have h2cos : 2 * z 1 * Real.cos (z 0) = w 0 - w 1 := by linarith
   have h2sin : 2 * z 1 * Real.sin (z 0) = w 0 + w 1 := by linarith
-  have hcos_pos : 0 < Real.cos (z 0) := by nlinarith [hw.1.1, hw.2.2]
+  have hcos_pos : 0 < Real.cos (z 0) := by nlinarith
   have hz0_gt : -(Real.pi / 2) < z 0 := lt_of_le_of_ne hz.1.1 fun heq ↦ by
     rw [← heq, Real.cos_neg, Real.cos_pi_div_two] at hcos_pos; exact lt_irrefl 0 hcos_pos
   have hz0_lt : z 0 < Real.pi / 2 := lt_of_le_of_ne hz.1.2 fun heq ↦ by
@@ -572,24 +583,35 @@ theorem eq_inverterPolarMap_of_g_eq_zero {k₁ k₂ : ℝ} {w z : Fin 2 → ℝ}
   · simp [← htan, Real.arctan_tan hz0_gt hz0_lt]
   · simp [hsq_eq, Real.sqrt_sq hz1_pos.le]
 
-/-- **End-to-end nonlinear local contraction of `inverterPowerNumericalDAE (1 / 2) (1 / 2)`** on
-`inverterOperatingW × inverterOperatingZ` in the $\ell^1$ norm. -/
-theorem isContractingOn_inverterPowerNumericalDAE (t₀ : ℝ) :
+/-- Uniqueness of the polar algebraic solution on `inverterOperatingW × inverterOperatingZ`. -/
+theorem eq_inverterPolarMap_of_g_eq_zero {k₁ k₂ : ℝ} {w z : Fin 2 → ℝ}
+    (hw : w ∈ inverterOperatingW) (hz : z ∈ inverterOperatingZ)
+    (hg : (inverterPowerNumericalDAE k₁ k₂).g w z = 0) :
+    z = inverterPolarMap w :=
+  eq_inverterPolarMap_of_g_eq_zero_of_sub_pos (by linarith [hw.1.1, hw.2.2]) hz hg
+
+/-- **Nonlinear local contraction of `inverterPowerNumericalDAE (1 / 2) (1 / 2)`** on any convex
+operating region $W$ with $P - Q > 0$ and $\sqrt{(P^2 + Q^2)/2} \in [0.95, 1.05]$ paired with
+$Z = [-\pi/2, \pi/2] \times [0.95, 1.05]$ in the $\ell^1$ norm. -/
+theorem isContractingOn_inverterPowerNumericalDAE_of_convex (t₀ : ℝ) {W : Set (Fin 2 → ℝ)}
+    (hW_conv : Convex ℝ W) (hW_pos : ∀ w ∈ W, 0 < w 0 - w 1)
+    (hW_V : ∀ w ∈ W, Real.sqrt ((w 0 ^ 2 + w 1 ^ 2) / 2) ∈ Icc (19 / 20 : ℝ) (21 / 20 : ℝ)) :
     (inverterPowerNumericalDAE (1 / 2) (1 / 2)).toTimeVaryingDAE.IsContractingOn
-      1 t₀ inverterOperatingW inverterOperatingZ := by
+      1 t₀ W inverterOperatingZ := by
   let U : Set (Fin 2 → ℝ) := { w | 0 < w 0 - w 1 }
   let π₀ : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj 0
   let π₁ : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj 1
-  have hW_conv : Convex ℝ inverterOperatingW := fun _ hx _ hy _ _ ha hb hab ↦
-    ⟨convex_Icc _ _ hx.1 hy.1 ha hb hab, convex_Icc _ _ hx.2 hy.2 ha hb hab⟩
   have hU_open : IsOpen U :=
     isOpen_lt continuous_const ((continuous_apply 0).sub (continuous_apply 1))
-  have hWU : inverterOperatingW ⊆ U := fun w hw ↦ by
-    change 0 < w 0 - w 1; linarith [hw.1.1, hw.2.2]
-  have hψ_diff : ∀ w ∈ inverterOperatingW, DifferentiableAt ℝ inverterPolarMap w := by
+  have hWU : W ⊆ U := fun w hw ↦ hW_pos w hw
+  have hψ_diff : ∀ w ∈ W, DifferentiableAt ℝ inverterPolarMap w := by
     intro w hw
     have hdiff_pos : 0 < w 0 - w 1 := hWU hw
-    have hsq_pos : 0 < (w 0 ^ 2 + w 1 ^ 2) / 2 := by nlinarith [hw.1.1]
+    have hsq_pos : 0 < (w 0 ^ 2 + w 1 ^ 2) / 2 := by
+      by_contra hle
+      have h0 : w 0 = 0 := by nlinarith [sq_nonneg (w 0), sq_nonneg (w 1)]
+      have h1 : w 1 = 0 := by nlinarith [sq_nonneg (w 0), sq_nonneg (w 1)]
+      linarith
     have d0 : DifferentiableAt ℝ (fun y : Fin 2 → ℝ ↦ y 0) w := π₀.differentiableAt
     have d1 : DifferentiableAt ℝ (fun y : Fin 2 → ℝ ↦ y 1) w := π₁.differentiableAt
     rw [differentiableAt_pi]; intro i; fin_cases i
@@ -604,22 +626,15 @@ theorem isContractingOn_inverterPowerNumericalDAE (t₀ : ℝ) :
         ((d0.fun_pow 2).fun_add (d1.fun_pow 2)).fun_mul (differentiableAt_const (2 : ℝ)⁻¹)
       have hsq_pos' : 0 < (w 0 ^ 2 + w 1 ^ 2) * (2 : ℝ)⁻¹ := by rwa [← div_eq_mul_inv]
       exact (Real.hasDerivAt_sqrt hsq_pos'.ne').differentiableAt.comp w hq
-  have hψ_mem : ∀ w ∈ inverterOperatingW, inverterPolarMap w ∈ inverterOperatingZ := by
+  have hψ_mem : ∀ w ∈ W, inverterPolarMap w ∈ inverterOperatingZ := by
     intro w hw
     refine ⟨⟨(Real.neg_pi_div_two_lt_arctan _).le, (Real.arctan_lt_pi_div_two _).le⟩, ?_⟩
-    simp only [Fin.isValue, inverterPolarMap_apply, one_ne_zero, ↓reduceIte, mem_Icc]
-    have hs1 : (49 / 50 : ℝ) ≤ Real.sqrt ((w 0 ^ 2 + w 1 ^ 2) / 2) :=
-      (Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 49 / 50)).symm.trans_le
-        (Real.sqrt_le_sqrt (by nlinarith [hw.1.1, hw.2.2]))
-    have hs2 : Real.sqrt ((w 0 ^ 2 + w 1 ^ 2) / 2) ≤ 51 / 50 :=
-      (Real.sqrt_le_sqrt (by nlinarith [hw.1.1, hw.1.2, hw.2.1, hw.2.2])).trans_eq
-        (Real.sqrt_sq (by norm_num))
-    exact ⟨by linarith, by linarith⟩
+    simpa only [Fin.isValue, inverterPolarMap_apply, one_ne_zero, ↓reduceIte] using hW_V w hw
   let q₀₀ : (Fin 2 → ℝ) × (Fin 2 → ℝ) →L[ℝ] ℝ := π₀.comp (ContinuousLinearMap.fst ℝ _ _)
   let q₀₁ : (Fin 2 → ℝ) × (Fin 2 → ℝ) →L[ℝ] ℝ := π₁.comp (ContinuousLinearMap.fst ℝ _ _)
   let q₁₀ : (Fin 2 → ℝ) × (Fin 2 → ℝ) →L[ℝ] ℝ := π₀.comp (ContinuousLinearMap.snd ℝ _ _)
   let q₁₁ : (Fin 2 → ℝ) × (Fin 2 → ℝ) →L[ℝ] ℝ := π₁.comp (ContinuousLinearMap.snd ℝ _ _)
-  have hf_diff : ∀ w ∈ inverterOperatingW,
+  have hf_diff : ∀ w ∈ W,
       DifferentiableAt ℝ
         (fun p : (Fin 2 → ℝ) × (Fin 2 → ℝ) ↦
           (inverterPowerNumericalDAE (1 / 2) (1 / 2)).f p.1 p.2)
@@ -631,7 +646,7 @@ theorem isContractingOn_inverterPowerNumericalDAE (t₀ : ℝ) :
       exact (((((q₀₁.differentiableAt).const_mul (-3)).fun_sub q₁₁.differentiableAt).sub_const
         2).fun_add ((q₀₀.differentiableAt).const_mul (1 / 2))).fun_add
         ((q₀₁.differentiableAt).const_mul (1 / 2))
-  have hg_diff : ∀ w ∈ inverterOperatingW,
+  have hg_diff : ∀ w ∈ W,
       DifferentiableAt ℝ
         (fun p : (Fin 2 → ℝ) × (Fin 2 → ℝ) ↦
           (inverterPowerNumericalDAE (1 / 2) (1 / 2)).g p.1 p.2)
@@ -648,7 +663,7 @@ theorem isContractingOn_inverterPowerNumericalDAE (t₀ : ℝ) :
     · simp only [Fin.mk_one, Fin.isValue, inverterPowerNumericalDAE_g, one_ne_zero, ↓reduceIte]
       exact ((q₀₁.differentiableAt).fun_sub ((q₁₁.differentiableAt).fun_mul hsin)).fun_add
         ((q₁₁.differentiableAt).fun_mul hcos)
-  have hGz_unit : ∀ w ∈ inverterOperatingW, ∀ z ∈ inverterOperatingZ,
+  have hGz_unit : ∀ w ∈ W, ∀ z ∈ inverterOperatingZ,
       IsUnit ((inverterPowerNumericalDAE (1 / 2) (1 / 2)).toTimeVaryingDAE.jacGz 0 w z).det := by
     intro _ _ z hz; rw [inverterPowerNumericalDAE_det_jacGz, isUnit_iff_ne_zero]; linarith [hz.2.1]
   have hAred_cont : ContinuousOn
@@ -657,17 +672,16 @@ theorem isContractingOn_inverterPowerNumericalDAE (t₀ : ℝ) :
           (inverterPowerNumericalDAE (1 / 2) (1 / 2)).toTimeVaryingDAE.jacFz 0 p.1 p.2 *
             ((inverterPowerNumericalDAE (1 / 2) (1 / 2)).toTimeVaryingDAE.jacGz 0 p.1 p.2)⁻¹ *
             (inverterPowerNumericalDAE (1 / 2) (1 / 2)).toTimeVaryingDAE.jacGw 0 p.1 p.2)
-      (inverterOperatingW ×ˢ inverterOperatingZ) := by
+      (W ×ˢ inverterOperatingZ) := by
     refine ContinuousOn.congr (f := fun p : (Fin 2 → ℝ) × (Fin 2 → ℝ) ↦
       inverterReducedJM (1 / 2) (1 / 2) (p.2 1) (p.2 0)) ?_ fun p hp ↦
       inverterPowerNumericalDAE_reducedVariationalMatrix (1 / 2) (1 / 2) 0 p.1 p.2
         (by linarith [hp.2.2.1])
     refine continuousOn_pi.mpr fun i ↦ continuousOn_pi.mpr fun j ↦ ?_
-    have hc0 : ContinuousOn q₁₀ (inverterOperatingW ×ˢ inverterOperatingZ) :=
-      q₁₀.continuous.continuousOn
-    have hc1 : ContinuousOn (fun p ↦ 2 * q₁₁ p) (inverterOperatingW ×ˢ inverterOperatingZ) :=
+    have hc0 : ContinuousOn q₁₀ (W ×ˢ inverterOperatingZ) := q₁₀.continuous.continuousOn
+    have hc1 : ContinuousOn (fun p ↦ 2 * q₁₁ p) (W ×ˢ inverterOperatingZ) :=
       (continuous_const.mul q₁₁.continuous).continuousOn
-    have hne : ∀ p ∈ inverterOperatingW ×ˢ inverterOperatingZ, 2 * q₁₁ p ≠ 0 :=
+    have hne : ∀ p ∈ W ×ˢ inverterOperatingZ, 2 * q₁₁ p ≠ 0 :=
       fun p hp ↦ by change 2 * p.2 1 ≠ 0; linarith [hp.2.2.1]
     fin_cases i <;> fin_cases j <;>
       simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, inverterReducedJM_apply, ↓reduceIte,
@@ -687,7 +701,7 @@ theorem isContractingOn_inverterPowerNumericalDAE (t₀ : ℝ) :
     (M := (1 : Matrix (Fin 2) (Fin 2) ℝ)) (β := 11 / 10) (K_alg := 39 / 19)
     1 t₀ hW_conv hU_open hWU hψ_diff hψ_mem
     (fun w hw ↦ inverterPolarMap_g_eq_zero (1 / 2) (1 / 2) hw)
-    (fun _ hw _ hz hg ↦ eq_inverterPolarMap_of_g_eq_zero hw hz hg)
+    (fun w hw _ hz hg ↦ eq_inverterPolarMap_of_g_eq_zero_of_sub_pos (hW_pos w hw) hz hg)
     hf_diff hg_diff hGz_unit hAred_cont (by simp) (by norm_num)
     (fun w _ z hz ↦ ?_) (fun w _ z hz ↦ ?_)
   · have h1inv : (1 : Matrix (Fin 2) (Fin 2) ℝ)⁻¹ = 1 := Matrix.inv_eq_right_inv (by simp)
@@ -699,6 +713,44 @@ theorem isContractingOn_inverterPowerNumericalDAE (t₀ : ℝ) :
       (by linarith [hz.2.1]), ← Matrix.toLpCLM_def]
     exact norm_toLpCLM_one_inverterAlgSensitivity_le (z 1) (z 0) hz.2
 
+/-- **Exponential convergence of `inverterPowerNumericalDAE (1 / 2) (1 / 2)`** to
+$(P^*, Q^*) = (1, -1)$, $(\theta^*, V^*) = (0, 1)$ on any convex operating region $W$ containing
+$(1, -1)$ with $P - Q > 0$ and $\sqrt{(P^2 + Q^2)/2} \in [0.95, 1.05]$ paired with
+$Z = [-\pi/2, \pi/2] \times [0.95, 1.05]$ in the $\ell^1$ norm. -/
+theorem exp_convergence_inverterPowerNumericalDAE_of_convex (t₀ : ℝ) {W : Set (Fin 2 → ℝ)}
+    (hW_conv : Convex ℝ W) (hW_pos : ∀ w ∈ W, 0 < w 0 - w 1)
+    (hW_V : ∀ w ∈ W, Real.sqrt ((w 0 ^ 2 + w 1 ^ 2) / 2) ∈ Icc (19 / 20 : ℝ) (21 / 20 : ℝ))
+    (heq_mem : (![1, -1] : Fin 2 → ℝ) ∈ W) :
+    ∃ c > 0, ∃ α > 0, ∀ w z,
+      (inverterPowerNumericalDAE (1 / 2) (1 / 2)).toTimeVaryingDAE.IsSolution t₀ w z →
+      (∀ t ≥ t₀, w t ∈ W ∧ z t ∈ inverterOperatingZ) → ∀ t ≥ t₀,
+        ‖WithLp.toLp 1 (Sum.elim (w t - ![1, -1]) (z t - ![0, 1]))‖ ≤
+          c * Real.exp (-α * t) *
+            ‖WithLp.toLp 1 (Sum.elim (w t₀ - ![1, -1]) (z t₀ - ![0, 1]))‖ := by
+  refine TimeInvariantDAE.exp_convergence_to_equilibrium_of_isContractingOn
+    (isContractingOn_inverterPowerNumericalDAE_of_convex t₀ hW_conv hW_pos hW_V)
+    (isEquilibrium_inverterPowerNumericalDAE rfl) heq_mem ?_
+  refine ⟨⟨by simp; linarith [Real.pi_pos], by simp; linarith [Real.pi_pos]⟩, ?_⟩
+  simp; norm_num
+
+/-- **End-to-end nonlinear local contraction of `inverterPowerNumericalDAE (1 / 2) (1 / 2)`** on
+`inverterOperatingW × inverterOperatingZ` in the $\ell^1$ norm. -/
+theorem isContractingOn_inverterPowerNumericalDAE (t₀ : ℝ) :
+    (inverterPowerNumericalDAE (1 / 2) (1 / 2)).toTimeVaryingDAE.IsContractingOn
+      1 t₀ inverterOperatingW inverterOperatingZ := by
+  refine isContractingOn_inverterPowerNumericalDAE_of_convex t₀ ?_ ?_ ?_
+  · exact fun _ hx _ hy _ _ ha hb hab ↦
+      ⟨convex_Icc _ _ hx.1 hy.1 ha hb hab, convex_Icc _ _ hx.2 hy.2 ha hb hab⟩
+  · exact fun w hw ↦ by linarith [hw.1.1, hw.2.2]
+  · intro w hw
+    have hs1 : (19 / 20 : ℝ) ≤ Real.sqrt ((w 0 ^ 2 + w 1 ^ 2) / 2) :=
+      (Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 19 / 20)).symm.trans_le
+        (Real.sqrt_le_sqrt (by nlinarith [hw.1.1, hw.2.2]))
+    have hs2 : Real.sqrt ((w 0 ^ 2 + w 1 ^ 2) / 2) ≤ 21 / 20 :=
+      (Real.sqrt_le_sqrt (by nlinarith [hw.1.1, hw.1.2, hw.2.1, hw.2.2])).trans_eq
+        (Real.sqrt_sq (by norm_num))
+    exact ⟨hs1, hs2⟩
+
 /-- **End-to-end exponential convergence of `inverterPowerNumericalDAE (1 / 2) (1 / 2)`** to
 $(P^*, Q^*) = (1, -1)$, $(\theta^*, V^*) = (0, 1)$ on `inverterOperatingW × inverterOperatingZ` in
 the $\ell^1$ norm. -/
@@ -708,12 +760,15 @@ theorem exp_convergence_inverterPowerNumericalDAE (t₀ : ℝ) :
       (∀ t ≥ t₀, w t ∈ inverterOperatingW ∧ z t ∈ inverterOperatingZ) → ∀ t ≥ t₀,
         ‖WithLp.toLp 1 (Sum.elim (w t - ![1, -1]) (z t - ![0, 1]))‖ ≤
           c * Real.exp (-α * t) *
-            ‖WithLp.toLp 1 (Sum.elim (w t₀ - ![1, -1]) (z t₀ - ![0, 1]))‖ := by
-  refine TimeInvariantDAE.exp_convergence_to_equilibrium_of_isContractingOn
-    (isContractingOn_inverterPowerNumericalDAE t₀)
-    (isEquilibrium_inverterPowerNumericalDAE rfl) ?_ ?_
-  · exact ⟨by simp; norm_num, by simp; norm_num⟩
-  · refine ⟨⟨by simp; linarith [Real.pi_pos], by simp; linarith [Real.pi_pos]⟩, ?_⟩
-    simp; norm_num
+            ‖WithLp.toLp 1 (Sum.elim (w t₀ - ![1, -1]) (z t₀ - ![0, 1]))‖ :=
+  exp_convergence_inverterPowerNumericalDAE_of_convex t₀
+    (fun _ hx _ hy _ _ ha hb hab ↦
+      ⟨convex_Icc _ _ hx.1 hy.1 ha hb hab, convex_Icc _ _ hx.2 hy.2 ha hb hab⟩)
+    (fun w hw ↦ by linarith [hw.1.1, hw.2.2])
+    (fun w hw ↦ ⟨(Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 19 / 20)).symm.trans_le
+        (Real.sqrt_le_sqrt (by nlinarith [hw.1.1, hw.2.2])),
+      (Real.sqrt_le_sqrt (by nlinarith [hw.1.1, hw.1.2, hw.2.1, hw.2.2])).trans_eq
+        (Real.sqrt_sq (by norm_num))⟩)
+    ⟨by simp; norm_num, by simp; norm_num⟩
 
 end Papers.arxiv_2312_06180

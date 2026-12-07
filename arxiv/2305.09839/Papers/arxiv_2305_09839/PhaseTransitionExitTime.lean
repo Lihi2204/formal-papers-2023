@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: André Luís Peixoto Considera, Simon
    Thalabard, "Spontaneous stochasticity in the presence of intermittency", arXiv:2305.09839
-   (v1), https://arxiv.org/abs/2305.09839. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2305.09839. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -59,7 +59,7 @@ isotropic turbulence parameter evaluation under standard Lean axioms.
 
 ## Source correspondence
 
-- Source: `main.tex` (`arXiv:2305.09839v1`), Eqs. (12)–(15)
+- Source: `main.tex` (`arXiv:2305.09839v2`), Eqs. (12)–(15)
   (labels `eq:meanfield`, `eq:op3`, `eq:xigamma`, `eq:xigamma_critical`), line 310
   ($\tau_1^{\mathrm{mf}}(\xi_\gamma)$), and line 370 (3D HIT values).
 - `Source discrepancies`: None. (At $\xi = 0.69$ and $\gamma = 0.15$, exact arithmetic gives

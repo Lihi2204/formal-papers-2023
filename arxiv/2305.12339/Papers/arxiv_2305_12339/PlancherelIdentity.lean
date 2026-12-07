@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shirong Chen, Yi C. Huang, Shaozhen Xu, "On
    the bilinear estimate of Ozawa and Rogers for the one-dimensional Klein-Gordon equation and
-   some related lower Jacobian estimates", arXiv:2305.12339, https://arxiv.org/abs/2305.12339v1.
+   some related lower Jacobian estimates", arXiv:2305.12339, https://arxiv.org/abs/2305.12339v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

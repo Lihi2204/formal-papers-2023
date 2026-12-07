@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fangshuo Liao, Junhyung Lyle Kim, Cruz
    Barnum, Anastasios Kyrillidis, "On the Error-Propagation of Inexact Hotelling's Deflation for
-   Principal Component Analysis", arXiv:2310.04283 (v1), https://arxiv.org/abs/2310.04283.
+   Principal Component Analysis", arXiv:2310.04283 (v2), https://arxiv.org/abs/2310.04283.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ inexact Hotelling's deflation under standard Lean axioms.
 
 ## Source correspondence
 
-* Directional deflation-residue bound (Lemma 4.5, `arXiv:2310.04283v1`):
+* Directional deflation-residue bound (Lemma 4.5, `arXiv:2310.04283v2`):
   `toEuclideanLin_idealDeflation_sub_empiricalDeflation_uStar`,
   `norm_idealDeflation_sub_empiricalDeflation_uStar_le_spectralNorm`,
   `norm_empiricalDeflation_sub_idealDeflation_uStar_le_spectralNorm`,
@@ -65,22 +65,22 @@ inexact Hotelling's deflation under standard Lean axioms.
   `norm_empiricalDeflation_sub_idealDeflation_uStar_le_of_frobNorm_le`,
   `counterexample_matrix_diff_align_indefinite`.
 * Eigenvector-perturbation inner-product identity and directional bound
-  (Lemma 4.6, `arXiv:2310.04283v1`):
+  (Lemma 4.6, `arXiv:2310.04283v2`):
   `abs_inner_eigenvector_le_div_of_ne`, `inner_eigenvector_uStar_eq_div`,
   `abs_inner_eigenvector_uStar_le_div`.
 * Neumann eigenvector expansion and subspace approximation (Lemma B.1,
-  `arXiv:2310.04283v1`): `neumann_partial_sum_eq`,
+  `arXiv:2310.04283v2`): `neumann_partial_sum_eq`,
   `neumann_expansion_eigenvector`, `counterexample_neumann_expansion_at_boundary`,
   `neumann_subspace_approx_le`.
 * Top-eigenvector inner-product lower bound from subspace approximation
-  (Lemma 4.7, `arXiv:2310.04283v1`):
+  (Lemma 4.7, `arXiv:2310.04283v2`):
   `inner_sq_uStar_ge_sharp_of_spectralNorm_le`, `inner_sq_uStar_ge_of_spectralNorm_le`,
   `inner_sq_uStar_ge_of_frobNorm_le`, `norm_sub_uStar_sq_le_of_spectralNorm_le`,
   `norm_sub_uStar_sq_le_of_spectralNorm_le_eigengap`.
 
 ## Formalization Notes
 
-* In `arXiv:2310.04283v1`, Lemma 4.5 bounds `‖(Σ_k* - Σ_k) u_j*‖₂` by
+* In `arXiv:2310.04283v2`, Lemma 4.5 bounds `‖(Σ_k* - Σ_k) u_j*‖₂` by
   `∑_{k' < k} λ_{k'} |v_{k'}ᵀ u_j*|` without a perturbation hypothesis keeping `Σ_{k'}` positive
   dominant; because `|v_{k'}ᵀ Σ_{k'} v_{k'}|` enters the triangle inequality and Hotelling
   deflation along inexact unit power iterates can introduce negative eigenvalues of magnitude
@@ -88,7 +88,7 @@ inexact Hotelling's deflation under standard Lean axioms.
   (`counterexample_matrix_diff_align_indefinite`), and holds whenever
   `spectralNorm (Σ_{k'} - Σ_{k'}*) ≤ (1/2) λ_{k'}*`
   (`norm_idealDeflation_sub_empiricalDeflation_uStar_le`).
-* In `arXiv:2310.04283v1`, Lemma B.1 states the non-strict hypothesis
+* In `arXiv:2310.04283v2`, Lemma B.1 states the non-strict hypothesis
   `‖H‖₂ ≤ |σ_i|` rather than `‖H‖₂ < |σ_i|`; at the boundary `‖H‖₂ = |σ_i|`, `I - σ_i⁻¹ H` can
   have a nontrivial kernel orthogonal to the column space of `M*` even when every series term
   converges (`counterexample_neumann_expansion_at_boundary`), and the expansion holds under strict

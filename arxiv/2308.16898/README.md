@@ -1,16 +1,18 @@
 # Transformers as Support Vector Machines
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization under standard Lean axioms of:
 
 - **Authors**: Davoud Ataee Tarzanagh, Yingcong Li, Christos Thrampoulidis, Samet Oymak
 - **Title**: *Transformers as Support Vector Machines*
-- **Source**: `arXiv:2308.16898v1` (https://arxiv.org/abs/2308.16898)
+- **Source**: `arXiv:2308.16898v3` (https://arxiv.org/abs/2308.16898)
 
 ## Formalization Notes
 
 ### 1. Strict Negativity of $\ell'(u)$ Omitted in Assumption A
 
-- **Source location**: `sections/inductive_bias.tex`, Assumption A (lines 4–9); invoked in Theorem 2, Theorem 3, Theorem 4, Theorem 5, Theorem 7, Theorem 9, Lemmas 10–14, and Corollaries 1–2 (`arXiv:2308.16898v1`).
+- **Source location**: `sections/inductive_bias.tex`, Assumption A (lines 4–9); invoked in Theorem 2, Theorem 3, Theorem 4, Theorem 5, Theorem 7, Theorem 9, Lemmas 10–14, and Corollaries 1–2 (`arXiv:2308.16898v3`).
 - **Printed Statement**: Assumption A states that over any bounded interval $[a, b]$, (i) $\ell : \mathbb{R} \to \mathbb{R}$ is strictly decreasing, (ii) $|\ell'(u)| \le M_1$, and (iii) $\ell'$ is $M_0$-Lipschitz continuous. In the proofs (e.g., `supp/proof_convergence.tex`, the derivative lower-bound step, and `supp/reg_path_analysis.tex`, line 164), the paper infers a uniform positive lower bound $-\ell'(u) \ge c_{\mathrm{dn}} > 0$ on compact score intervals.
 - **Note**: A strictly decreasing $C^{1,1}$ function can have isolated points where $\ell'(u) = 0$. For example, $\ell(u) = -u^3$ satisfies every clause of raw Assumption A (`LossAssumptionRaw`) on every bounded interval, yet $\ell'(0) = 0$. On a binary-labeled dataset where $Y_i \cdot v^\top \mathrm{attnOutput}(X_i, 0, z_i) = 0$ and all non-optimal tokens are support vectors of `(Att-SVM)` (satisfying Assumption B), we obtain $\nabla \mathcal{L}(0) = 0$, so $W = 0$ is a finite stationary point and gradient descent initialized at $W(0) = 0$ remains fixed at $0$, contradicting both conclusions of Theorem 3.
 - **Formal Counterexample and Amended Statement**:
@@ -22,7 +24,7 @@ Formalization under standard Lean axioms of:
 
 ### 2. Linear vs. Quadratic Scaling in the Factorized Gradient Lipschitz Bounds of Lemma 4
 
-- **Source location**: `sections/sa-gd-converge.tex`, Lemma 4 (lines 9–14) and `supp/proof_convergence.tex` (lines 68–79) (`arXiv:2308.16898v1`).
+- **Source location**: `sections/sa-gd-converge.tex`, Lemma 4 (lines 9–14) and `supp/proof_convergence.tex` (lines 68–79) (`arXiv:2308.16898v3`).
 - **Printed Statement**: Using the spectral ($\ell^2 \to \ell^2$ operator) norm $\|\cdot\|$ (`Matrix.l2OpNorm`), Lemma 4 asserts that $\nabla_K \mathcal{L}(K, Q)$ is $L_K$-Lipschitz in $K$ with $L_K = \|Q\| L_W$, and $\nabla_Q \mathcal{L}(K, Q)$ is $L_Q$-Lipschitz in $Q$ with $L_Q = \|K\| L_W$.
 - **Note**: Since $\nabla_K \mathcal{L}(K, Q) = \nabla_W \mathcal{L}(K Q^\top) Q$ and $\nabla_Q \mathcal{L}(K, Q) = (\nabla_W \mathcal{L}(K Q^\top))^\top K$, submultiplicativity $\|A B\|_F \le \|A\|_F \|B\|$ and the $L_W$-Lipschitz bound of $\nabla_W \mathcal{L}$ yield
   $$\|\nabla_K \mathcal{L}(K_1, Q) - \nabla_K \mathcal{L}(K_2, Q)\|_F \le L_W \|(K_1 - K_2) Q^\top\|_F \|Q\| \le L_W \|Q\|^2 \|K_1 - K_2\|_F,$$
@@ -35,7 +37,7 @@ Formalization under standard Lean axioms of:
 
 ### 3. Empty Support-Neighbor Set in Definitions 2 & 4 and Lemmas 5 & 16
 
-- **Source location**: `sections/sa-local-gd.tex`, Definition 2 (lines 11–13); `sections/local-reg-path.tex`, Definition 3 (lines 22–30), Lemma 5 (lines 34–35), and Theorem 7 (lines 39–44); `supp/reg_path.tex`, Definition 4 (lines 36–41); `supp/reg_path_analysis.tex`, Lemma 16 (lines 24–25) and Theorem 9 (lines 60–64) (`arXiv:2308.16898v1`).
+- **Source location**: `sections/sa-local-gd.tex`, Definition 2 (lines 11–13); `sections/local-reg-path.tex`, Definition 3 (lines 22–30), Lemma 5 (lines 34–35), and Theorem 7 (lines 39–44); `supp/reg_path.tex`, Definition 4 (lines 36–41); `supp/reg_path_analysis.tex`, Lemma 16 (lines 24–25) and Theorem 9 (lines 60–64) (`arXiv:2308.16898v3`).
 - **Printed Statement**: Definition 4 explicitly notes that the active-margin neighbor set $\mathcal{T}_{ik} = \{t \neq \alpha_{ik} : (x_{i\alpha_{ik}} - x_{it})^\top W^{\mathrm{mm},\alpha} z_{ik} = 1\}$ may be empty, and defines $\alpha$ to be locally optimal if $\gamma_{ik\alpha_{ik}} > \gamma_{ikt}$ for all $t \in \mathcal{T}_{ik}$. Lemma 5 and Lemma 16 then state that whenever $\alpha$ is locally optimal, $W^{\mathrm{mm},\alpha} \in \mathcal{C}_{\varepsilon}(\alpha)$ for all sufficiently small $\varepsilon > 0$.
 - **Note**: In a multi-sequence dataset ($n \ge 2$), the SVM constraint for sequence $i = 1$ can be strictly slack (`> 1`) because the norm of $W^{\mathrm{mm},\alpha}$ is pinned by an active constraint in sequence $i = 0$. Then $\mathcal{T}_1 = \emptyset$, so local optimality at $i = 1$ holds vacuously even when $\alpha_1$ has the strictly *lowest* score in sequence $1$ (`lowScoreTokens = ∅`, `highScoreTokens ≠ ∅`). In that case there is no token $t \in \mathrm{low}^\alpha_1$ to separate $\mathrm{high}^\alpha_1$ from below, so $W^{\mathrm{mm},\alpha} \notin \mathcal{C}_{\varepsilon}(\alpha)$ for every $\varepsilon > 0$.
 - **Formal Counterexample and Amended Statement**:
@@ -46,7 +48,7 @@ Formalization under standard Lean axioms of:
 
 ### 4. Rank-Constrained Feasibility of `(Att-SVM_*)` in Theorem 2 when $m < d$
 
-- **Source location**: `sections/inductive_bias.tex`, Theorem 2 (lines 17–26) and `sections/prelim.tex` (the `(Att-SVM)` and `(Att-SVM_*)` formulations) (`arXiv:2308.16898v1`).
+- **Source location**: `sections/inductive_bias.tex`, Theorem 2 (lines 17–26) and `sections/prelim.tex` (the `(Att-SVM)` and `(Att-SVM_*)` formulations) (`arXiv:2308.16898v3`).
 - **Printed Statement**: Theorem 2 assumes only that unconstrained `(Att-SVM)` is feasible and concludes that the $(K, Q)$-parameterized regularization path $\bar{K}_R \bar{Q}_R^\top / R$ (with $K, Q \in \mathbb{R}^{d \times m}$) converges to the normalized solution set $\mathcal{W}^{\mathrm{mm}}_\star / C_\star$ of rank-constrained `(Att-SVM_*)` ($\mathrm{rank}(W) \le m$).
 - **Note**: When $m < \min(n, d)$, feasibility of the unconstrained problem `(Att-SVM)` does not imply that a rank-$\le m$ separating matrix exists, so `(Att-SVM_*)` can be infeasible with empty solution set $\mathcal{W}^{\mathrm{mm}}_\star = \emptyset$. For instance, with $n = 4, T = 2, d = 2, m = 1$, four separating constraints can force $W_{00} \ge 1$, $W_{11} \ge 1$, $W_{01} \le -1$, and $W_{10} \ge 1$, giving $\det(W) = W_{00} W_{11} - W_{01} W_{10} \ge 2 > 0$ and hence $\mathrm{rank}(W) = 2 > 1$ for every feasible $W$. By contrast, when $m \ge \min(n, d)$, Lemma 1 ensures that unconstrained `(Att-SVM)` feasibility automatically yields rank-$\le m$ feasibility.
 - **Formal Counterexample and Amended Statement**:
@@ -57,7 +59,7 @@ Formalization under standard Lean axioms of:
 
 ### 5. Missing Factor $\mu$ in the Normalized Gradient Correlation Lower Bound of Lemma 11
 
-- **Source location**: `supp/proof_convergence.tex`, Lemma 11 (line 354; contrast with the proof of Theorem 4 at line 874) (`arXiv:2308.16898v1`).
+- **Source location**: `supp/proof_convergence.tex`, Lemma 11 (line 354; contrast with the proof of Theorem 4 at line 874) (`arXiv:2308.16898v3`).
 - **Printed Statement**: Lemma 11 asserts that there exist dataset-dependent positive constants $C, c > 0$ (independent of $\mu$) such that for every $\mu > 0$, sufficiently large $R$, $W \in \bar{\mathcal{C}}_{\mu, R}(W^{\mathrm{mm}})$, and $V \in \bar{\mathcal{S}}_\mu(W^{\mathrm{mm}})$ with $\|V\|_F = \|W^{\mathrm{mm}}\|_F$,
   $$\left\langle \frac{V}{\|V\|_F}, -\frac{\nabla \mathcal{L}(W)}{\|\nabla \mathcal{L}(W)\|_F} \right\rangle \ge \frac{c}{C} \cdot \frac{\Theta}{\bar{A}}.$$
 - **Note**: In the proof of Lemma 11, the preceding lower-bound inequality gives $-\langle \nabla \mathcal{L}(W), V \rangle \ge c \mu \cdot \frac{1}{n} \sum_{i=1}^n (1 - s_{i,\mathrm{opt}_i})$ carrying an explicit factor of $\mu$ from the cone margin $\langle (x_{i,\mathrm{opt}_i} - x_{it}) z_i^\top, V / \|V\|_F \rangle \ge \mu / \|W^{\mathrm{mm}}\|_F$. Dividing by $\|V\|_F \|\nabla \mathcal{L}(W)\|_F$ therefore yields $(c \mu / C) \cdot (\Theta / \bar{A})$ (as actually invoked on line 874 in the proof of Appendix Theorem 8), not $(c / C) \cdot (\Theta / \bar{A})$. Without $\mu$, taking $V$ tilted by $\sqrt{1 - \mu^2}$ in an orthogonal direction makes the exact normalized inner product equal $\mu$, which falls strictly below any fixed $\mu$-independent constant $(c / C) \cdot (\Theta / \bar{A})$ as $\mu \to 0^+$.
@@ -69,7 +71,7 @@ Formalization under standard Lean axioms of:
 
 ### 6. Non-Uniqueness of the Rank-Constrained Frobenius-Norm `(S◇-SVM)` Solution in Corollary 2 when $m < d$
 
-- **Source location**: `supp/reg_path_analysis.tex`, Corollary 2 (lines 210–225) (`arXiv:2308.16898v1`).
+- **Source location**: `supp/reg_path_analysis.tex`, Corollary 2 (lines 210–225) (`arXiv:2308.16898v3`).
 - **Printed Statement**: Corollary 2 states that for general rank parameter $m$ (`W ∈ ℝ^{d × d}` with `rank(W) ≤ m`), the Frobenius-norm sequential attention SVM `(SAtt-SVM)` has a unique solution $W^{\mathrm{mm}}$ because the squared Frobenius norm is strongly convex, and concludes $\lim_{R \to \infty} \bar{W}_R / R = W^{\mathrm{mm}} / \|W^{\mathrm{mm}}\|_F$.
 - **Note**: Strong convexity guarantees uniqueness only over a convex feasible set. When $m < d$, the rank constraint $\{W \in \mathbb{R}^{d \times d} : \mathrm{rank}(W) \le m\}$ is nonconvex, so the feasible region is nonconvex and the minimum Frobenius-norm solution need not be unique. For example, with $n = 2, K = 1, T = 2, d = 2, m = 1$, separating constraints $W_{00} \ge 1$ and $W_{11} \ge 1$ together with $\det(W) = W_{00} W_{11} - W_{01} W_{10} = 0$ give $\|W\|_F^2 = W_{00}^2 + W_{11}^2 + W_{01}^2 + W_{10}^2 \ge 2 + 2 |W_{01} W_{10}| \ge 4$, attained by both distinct rank-$1$ matrices $W_1 = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ and $W_2 = \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$. When $d \le m$, the rank constraint is vacuous, the feasible set is convex, and uniqueness holds unconditionally.
 - **Formal Counterexample and Amended Statement**:
@@ -81,7 +83,7 @@ Formalization under standard Lean axioms of:
 - **Title**: *Transformers as Support Vector Machines*
 - **Author(s)**: Davoud Ataee Tarzanagh, Yingcong Li, Christos Thrampoulidis, Samet Oymak
 - **Copyright**: Copyright © 2023 Davoud Ataee Tarzanagh, Yingcong Li, Christos Thrampoulidis, Samet Oymak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.16898 (`arXiv:2308.16898v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2308.16898 (`arXiv:2308.16898v3`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -90,13 +92,13 @@ Formalization under standard Lean axioms of:
 
 ## Overview and Mathematical Scope
 
-This directory contains a Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of all compiled mathematical definitions, assumptions, conjectures, claims, lemmas, theorems, and corollaries in `arXiv:2308.16898v1` (Sections 2–7 and Appendices A–D).
+This directory contains a Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of all compiled mathematical definitions, assumptions, conjectures, claims, lemmas, theorems, and corollaries in `arXiv:2308.16898v3` (Sections 2–7 and Appendices A–D).
 
 Empirical experiments, training curves, and bar/scatter plots reported in Sections 3–6 and Appendix E (Figures 1–11) are numerical experiments rather than mathematical theorems and are not formalized. The overparameterization global-convergence conjecture stated in Section 5.2 (`sections/overparam.tex`, line 34) is formalized as a named `Prop` definition (`OverparamGlobalConvergenceConjecture`) in `Papers/arxiv_2308_16898/Defs.lean`.
 
 Supporting paper-independent matrix projection, nuclear-norm contraction, Burer–Monteiro factorization duality, and finite-constraint hard-margin conic optimization results are developed in `PaperLib/Analysis/InnerProductSpace/NuclearProjection.lean` and `PaperLib/Optimization/Conic/HardMargin.lean` under standard Lean axioms.
 
-Six discrepancies in `arXiv:2308.16898v1` (Assumption A derivative negativity, Lemma 4 spectral-norm factorized Lipschitz scaling, Definitions 2 & 4 / Lemmas 5 & 16 empty support-neighbor sets, Theorem 2 rank-constrained feasibility for $m < d$, Lemma 11 missing factor $\mu$, and Corollary 2 rank-constrained Frobenius non-uniqueness for $m < d$) are documented with compiling Lean counterexamples and amended theorems in `## Formalization Notes` and `Papers/arxiv_2308_16898/MultiTokenAndErrata.lean`.
+Six discrepancies in `arXiv:2308.16898v3` (Assumption A derivative negativity, Lemma 4 spectral-norm factorized Lipschitz scaling, Definitions 2 & 4 / Lemmas 5 & 16 empty support-neighbor sets, Theorem 2 rank-constrained feasibility for $m < d$, Lemma 11 missing factor $\mu$, and Corollary 2 rank-constrained Frobenius non-uniqueness for $m < d$) are documented with compiling Lean counterexamples and amended theorems in `## Formalization Notes` and `Papers/arxiv_2308_16898/MultiTokenAndErrata.lean`.
 
 ---
 

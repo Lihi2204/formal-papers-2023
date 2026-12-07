@@ -1,12 +1,14 @@
-# Formalization of *On 2-Near Perfect Numbers* (`arXiv:2310.01305v1`)
+# Formalization of *On 2-Near Perfect Numbers* (`arXiv:2310.01305v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Source: Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery, and Joshua Zelinsky, *On 2-Near Perfect Numbers*, `arXiv:2310.01305v1` (`main.tex`).
+Source: Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery, and Joshua Zelinsky, *On 2-Near Perfect Numbers*, `arXiv:2310.01305v3` (`main.tex`).
 
 ### 1. Coupled vs. Independent Subset Witnesses in the Definition of Strongly $2$-Near Perfect Numbers
 
-- **Source location**: Section 4 (*Strongly 2 near perfect numbers*), `main.tex`, line 705 (`arXiv:2310.01305v1`).
+- **Source location**: Section 4 (*Strongly 2 near perfect numbers*), `main.tex`, line 705 (`arXiv:2310.01305v3`).
 - **Source statement**:
   > We say that a number $n$ is strongly 2-near perfect if $n$ is strongly pseudoperfect and also 2-near perfect. Note that this is equivalent to $n$ having a divisor $d$ such that
   > $$\sigma(n) - d - \frac{n}{d} = 2n.$$
@@ -35,7 +37,7 @@ Source: Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery, and Joshua Z
 
 ### 2. Positive-Exponent Convention in Lemma 17
 
-- **Source location**: Section 4, Lemma 17, `main.tex`, line 769 (`arXiv:2310.01305v1`).
+- **Source location**: Section 4, Lemma 17, `main.tex`, line 769 (`arXiv:2310.01305v3`).
 - **Source statement**:
   > If $2^b + 1 \mid 3(2^a) + 1$, then $b = 2$.
 - **Note**:
@@ -55,7 +57,7 @@ Source: Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery, and Joshua Z
 
 - **Title**: *On 2-Near Perfect Numbers*
 - **Authors**: Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery, and Joshua Zelinsky
-- **Source**: https://arxiv.org/abs/2310.01305 (`arXiv:2310.01305v1`, October 2023)
+- **Source**: https://arxiv.org/abs/2310.01305 (`arXiv:2310.01305v3`, October 2023)
 - **Copyright**: Copyright © 2023 Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery, and Joshua Zelinsky (retained under the source license).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: The source work is licensed on an "as-is" basis without warranties or conditions of any kind, as set forth in Section 5 of `CC BY 4.0`.
@@ -63,7 +65,7 @@ Source: Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery, and Joshua Z
 
 ## Mathematical Scope
 
-This directory contains a Lean 4 formalization of `arXiv:2310.01305v1` (`main.tex`) proved in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or imported megatheorems:
+This directory contains a Lean 4 formalization of `arXiv:2310.01305v3` (`main.tex`) proved in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or imported megatheorems:
 
 - **Sections 1–4**: Every definition, lemma, proposition, and theorem in the compiled TeX source is formalized and proved unconditionally on `ℕ`, `ℤ`, `ℚ`, `Finset ℕ`, and Mathlib's `ArithmeticFunction.sigma` (`σ 1`), building on `Nat.Perfect`, `Nat.Abundant`, `Nat.Deficient`, `Nat.Pseudoperfect`, `Nat.Weird`, and `PaperLib.NumberTheory.ArithmeticFunction.NearPerfect` (`Nat.IsKNearPerfectWith`, `Nat.IsKNearPerfect`, `Nat.IsTwoNearPerfectWith`, `Nat.IsTwoNearPerfect`, `Nat.WeirdNumbersEvenConjecture`). All seven strongly $2$-near-perfect witnesses listed in Section 4 ($156, 352, 6832, 60976, 91648, 152812, 260865$) and the initial prime entries $a = 3$ ($p = 11$) and $a = 7$ ($p = 179$) of the $(2^{a+3} - 2^a - 1)/5$ table are verified; the computer search asserting exhaustiveness of those seven numbers below $10^6$ and primality certificates for the larger illustrative table rows $a \in \{19, 27, 31, 39, 151, 199, 451\}$ are outside the formalized scope.
 - **Section 5 (Open Problems)**: Conjectures 18 and 19 on the finiteness of $2$-near perfect numbers of the form $2^k p^m$ ($p$ prime, $m \ge 2$) are stated as `Prop` predicates (`Papers.arxiv_2310_01305.TwoPowPrimePowTwoNearPerfectFiniteConjecture`, `Papers.arxiv_2310_01305.TwoPowPrimePowTwoNearPerfectFiniteAt`, `Papers.arxiv_2310_01305.FixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture`), accompanied by unconditional proofs that the global conjecture implies the fixed-exponent conjecture and that the cases $m = 0$ and $m = 2$ hold unconditionally.

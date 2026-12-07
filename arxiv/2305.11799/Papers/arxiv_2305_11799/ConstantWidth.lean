@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalizes Section 4 (*Domains of constant width*) of Corentin Léna and Jonathan Rohleder,
 *"Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant width"*
-(`arXiv:2305.11799v1`), under standard Lean axioms.
+(`arXiv:2305.11799v4`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Formalizes Section 4 (*Domains of constant width*) of Corentin Léna and Jonatha
 
 ## Source correspondence
 
-Corresponds to Section 4 of `main.tex` (`arXiv:2305.11799v1`):
+Corresponds to Section 4 of `main.tex` (`arXiv:2305.11799v4`):
 Theorem 4.2 (`\label{thm:constantWidth}`, `main.tex:798-817`), Example 4.3 (`main.tex:886-905`),
 Corollary 4.4 (`\label{cor:Long}`, `main.tex:910-916`), and Proposition 4.5
 (`\label{prop:NonConvexClass}`, `main.tex:920-927`).

@@ -10,19 +10,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_05049.ColVisAlgo
-public import Mathlib.Order.Prod.Lex.Basic
+public import Papers.arxiv_2301_05049.TimeSpaceM
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Dynamic-Order Sweep-Line Primitives and Event Grouping
+# Sweep-Line Event Grouping and Batch Validity Interfaces
 
-Shared dynamic-order `AVLTree` operations, `TimeM.mergeSort` event sorting and simultaneous-event
-grouping (`main.tex:608`), `ColVis` complexity bound `k_c ≤ n + m * n`, and `BatchVisValid` /
-`MetricBatchValid` interfaces reused across Theorems 2, 3, and 4.
+Shared `TimeM.mergeSort` event sorting and simultaneous-event grouping (`main.tex:608`) in
+`TimeSpaceM`, `ColVis` complexity bound `k_c ≤ n + m * n`, and `BatchVisValid` / `MetricBatchValid`
+interfaces reused across Theorems 2, 3, and 4.
 -/
 
 public section
@@ -31,35 +30,18 @@ namespace Papers.arxiv_2301_05049
 
 open Cslib.Algorithms.Lean Cslib.DataStructure
 
-/-! ### Dynamic Distance Order and `AVLTree` Sweep Primitives -/
+/-! ### Legacy `TimeM ℕ` Dynamic-Order `AVLTree` Sweep Primitives -/
 
 section SweepPrimitives
 
 variable {n : ℕ}
 
-/-- Dynamic linear order on `Fin n` ordering viewpoints by `(d i t, i)` lexicographically. -/
-@[instance_reducible]
-noncomputable def distLinearOrder (d : Fin n → ℝ → ℝ) (t : ℝ) : LinearOrder (Fin n) :=
-  LinearOrder.lift' (fun i : Fin n ↦ toLex (d i t, i))
-    (fun _ _ h ↦ (Prod.mk.inj (toLex.injective h)).2)
-
-theorem distLinearOrder_lt (d : Fin n → ℝ → ℝ) (t : ℝ) (i j : Fin n) :
-    (@LT.lt (Fin n) (distLinearOrder d t).toLT i j) ↔
-      d i t < d j t ∨ (d i t = d j t ∧ i < j) := by
-  change toLex (d i t, i) < toLex (d j t, j) ↔ _
-  exact Prod.Lex.lt_iff
-
-theorem distLinearOrder_le (d : Fin n → ℝ → ℝ) (t : ℝ) (i j : Fin n) :
-    (@LE.le (Fin n) (distLinearOrder d t).toLE i j) ↔
-      d i t < d j t ∨ (d i t = d j t ∧ i ≤ j) := by
-  change toLex (d i t, i) ≤ toLex (d j t, j) ↔ _
-  exact Prod.Lex.le_iff
-
 /-- Cost-accounted `AVLTree.successor` wrapper in `TimeM ℕ`. -/
 def avlSuccM {α : Type*} [LinearOrder α] (x : α) (t : AVLTree α) : TimeM ℕ (Option α) :=
   TimeM.tick (AVLTree.successorVisits x t + 1) >>= fun _ ↦ pure (AVLTree.successor x t)
 
-theorem avlSuccM_spec {α : Type*} [LinearOrder α] {t : AVLTree α} (hv : AVLTree.Valid t) (x : α) :
+theorem avlSuccM_spec {α : Type*} [LinearOrder α] {t : AVLTree α} (hv : AVLTree.Valid t)
+    (x : α) :
     (avlSuccM x t).time ≤ t.cachedHeight + 1 ∧
     (avlSuccM x t).ret = AVLTree.successor x t ∧
     OrderedSet.LeastResult ((AVLTree.elements t).filter (x < ·)) (avlSuccM x t).ret := by
@@ -252,7 +234,8 @@ theorem avlEraseSwapsM_spec [inst : LinearOrder (Fin n)] (swaps : List (Fin n ×
       · rw [AVLTree.elements_erase hv.ordered, @Finset.mem_erase _ inst.toDecidableEq]; tauto
       · have hni : i ∉ AVLTree.elements H := fun h ↦ hci (hc1.2.mpr h)
         exact ⟨fun hx ↦ ⟨hx, fun h ↦ hni (h ▸ hx)⟩, And.left⟩
-    have hacc1_mem : ∀ x, x ∈ acc₁ ↔ x ∈ acc ∨ (x ∈ AVLTree.elements H ∧ x = i) := by
+    have hacc1_mem :
+        ∀ x, x ∈ acc₁ ↔ x ∈ acc ∨ (x ∈ AVLTree.elements H ∧ x = i) := by
       intro x; dsimp only [acc₁]; split_ifs with hci
       · rw [List.mem_cons]
         constructor
@@ -279,7 +262,8 @@ theorem avlEraseSwapsM_spec [inst : LinearOrder (Fin n)] (swaps : List (Fin n ×
       dsimp only [H₂]; split_ifs
       · exact AVLTree.valid_erase hH1_v j
       · exact hH1_v
-    have hH2_el : ∀ x, x ∈ AVLTree.elements H₂ ↔ x ∈ AVLTree.elements H ∧ x ≠ i ∧ x ≠ j := by
+    have hH2_el :
+        ∀ x, x ∈ AVLTree.elements H₂ ↔ x ∈ AVLTree.elements H ∧ x ≠ i ∧ x ≠ j := by
       intro x; dsimp only [H₂]; split_ifs with hcj
       · rw [AVLTree.elements_erase hH1_v.ordered, @Finset.mem_erase _ inst.toDecidableEq, hH1_el]
         tauto
@@ -316,12 +300,14 @@ theorem avlEraseSwapsM_spec [inst : LinearOrder (Fin n)] (swaps : List (Fin n ×
     have hacc2_len : acc₂.length ≤ acc.length + 2 := by
       by_cases hcj : (avlContainsM j H₁).ret = true <;>
         simp only [acc₂, hcj, ↓reduceIte, Bool.false_eq_true, List.length_cons] <;> omega
-    have hstep2_t : (if (avlContainsM j H₁).ret = true then avlEraseM j H₁ else pure H₁).time ≤
+    have hstep2_t :
+        (if (avlContainsM j H₁).ret = true then avlEraseM j H₁ else pure H₁).time ≤
         2 * Nat.clog 2 n + 3 := by
       split_ifs
       · have := (avlEraseM_spec hH1_v j).1; omega
       · simp
-    have hH1_ret : (if (avlContainsM i H).ret = true then avlEraseM i H else pure H).ret = H₁ := by
+    have hH1_ret :
+        (if (avlContainsM i H).ret = true then avlEraseM i H else pure H).ret = H₁ := by
       dsimp only [H₁]; split_ifs
       · exact (avlEraseM_spec hv i).2.1
       · rfl
@@ -1065,6 +1051,50 @@ theorem sortAndGroupEvents_spec (T : Terrain n) (evs : List (VisTransition n))
             exact Or.inl ⟨rfl, hk.1, hk.2⟩
           · exact Or.inr h
 
+/-- Sort and group `VisTransition`s and bisector candidates in `TimeSpaceM`, accounting for the
+`O(L)` intermediate event buffers, `TimeM.mergeSort` scratch space, and grouped `EventBatch` output
+footprint. -/
+noncomputable def sortAndGroupEventsS (T : Terrain n) (evs : List (VisTransition n))
+    (cands : List (ℝ × Fin n × Fin n)) : TimeSpaceM (List (EventBatch n)) :=
+  let res := T.sortAndGroupEvents evs cands
+  let L := evs.length + cands.length
+  let outSz := (res.ret.map EventBatch.size).sum + res.ret.length
+  TimeSpaceM.tick res.time >>= fun _ ↦
+    TimeSpaceM.alloc (3 * L + outSz) >>= fun _ ↦
+      TimeSpaceM.free (3 * L) >>= fun _ ↦
+        pure res.ret
+
+theorem sortAndGroupEventsS_spec (T : Terrain n) (evs : List (VisTransition n))
+    (cands : List (ℝ × Fin n × Fin n)) :
+    let L := evs.length + cands.length
+    let res := T.sortAndGroupEventsS evs cands
+    let outSz := (res.ret.map EventBatch.size).sum + res.ret.length
+    res.time ≤ L * Nat.clog 2 L + 2 * L + 2 ∧
+    res.ret.length ≤ L ∧
+    (res.ret.map EventBatch.size).sum ≤ L ∧
+    res.ret.Pairwise (fun b₁ b₂ ↦ b₁.q < b₂.q) ∧
+    (∀ b ∈ res.ret, b.q ∈ T.openDomain) ∧
+    (∀ q v, (∃ b ∈ res.ret, b.q = q ∧ v ∈ b.app) ↔
+      q ∈ T.openDomain ∧ { q := q, vp := v, isAppear := true } ∈ evs) ∧
+    (∀ q v, (∃ b ∈ res.ret, b.q = q ∧ v ∈ b.dis) ↔
+      q ∈ T.openDomain ∧ { q := q, vp := v, isAppear := false } ∈ evs) ∧
+    (∀ q i j, (∃ b ∈ res.ret, b.q = q ∧ (i, j) ∈ b.swaps) ↔
+      q ∈ T.openDomain ∧ (q, i, j) ∈ cands) ∧
+    ∀ cur, (res.heap cur).1 = cur + outSz ∧ (res.heap cur).2 ≤ cur + 5 * L := by
+  have hsg := T.sortAndGroupEvents_spec evs cands
+  refine ⟨hsg.1, hsg.2.1, hsg.2.2.1, hsg.2.2.2.1, hsg.2.2.2.2.1, hsg.2.2.2.2.2.1,
+    hsg.2.2.2.2.2.2.1, hsg.2.2.2.2.2.2.2, fun cur ↦ ?_⟩
+  simp only [sortAndGroupEventsS, TimeSpaceM.heap_bind, TimeSpaceM.heap_tick,
+    TimeSpaceM.heap_alloc, TimeSpaceM.heap_free, TimeSpaceM.heap_pure, TimeSpaceM.ret_bind,
+    TimeSpaceM.ret_pure]
+  have h1 := hsg.2.1
+  have h2 := hsg.2.2.1
+  exact ⟨by omega, by omega⟩
+
+theorem sortAndGroupEventsS_ret (T : Terrain n) (evs : List (VisTransition n))
+    (cands : List (ℝ × Fin n × Fin n)) :
+    (T.sortAndGroupEventsS evs cands).ret = (T.sortAndGroupEvents evs cands).ret := by rfl
+
 /-! ### Generic Distance-Keyed Sweep-Line Engine (`runVorVisSweep`) -/
 
 /-- Exact contiguous non-empty open-interval decomposition of `[a, b]`. -/
@@ -1339,9 +1369,8 @@ theorem batchVisValid_of_colVis (T : Terrain n) (hntc : T.NoThreeCollinear)
           set u := b.q + min δ (c - b.q) / 2
           have hm_pos : 0 < min δ (c - b.q) := lt_min hδ (sub_pos.mpr hbc)
           exact hnotR_all hR u ⟨by dsimp only [u]; linarith,
-            by dsimp only [u]; linarith [min_le_right δ (c - b.q)]⟩
-            (hRvis u ⟨by dsimp only [u]; linarith, by dsimp only [u]; linarith [min_le_left δ (c -
-              b.q)]⟩)
+            by dsimp only [u]; linarith [min_le_right δ (c - b.q)]⟩ (hRvis u
+            ⟨by dsimp only [u]; linarith, by dsimp only [u]; linarith [min_le_left δ (c - b.q)]⟩)
         simp [hL, hR, hna]
     · have hnotR : i ∉ T.visibleFinset P tR := fun h ↦ hiP (T.mem_visibleFinset.mp h).1
       have hnotL : i ∉ T.visibleFinset P tL := fun h ↦ hiP (T.mem_visibleFinset.mp h).1
@@ -1350,20 +1379,14 @@ theorem batchVisValid_of_colVis (T : Terrain n) (hntc : T.NoThreeCollinear)
         exact hiP (hcc.2.2.2.2.2.1 _ he).1
       simp [hnotR, hnotL, hnotApp]
 
-
 /-- Helper bounding `Nat.clog 2 L ≤ 2 * Nat.clog 2 n + 5` when `L ≤ 15 * n^2`. -/
 theorem clog_le_two_mul_clog_add_five {n L : ℕ} (_hn : 2 ≤ n) (hL : L ≤ 15 * n ^ 2) :
     Nat.clog 2 L ≤ 2 * Nat.clog 2 n + 5 := by
-  rw [Nat.clog_le_iff_le_pow (by decide)]
-  have hpow : n ≤ 2 ^ Nat.clog 2 n := Nat.le_pow_clog (by decide) n
+  rw [Nat.clog_le_iff_le_pow (by decide), Nat.pow_add, show (2 : ℕ) ^ 5 = 32 by norm_num]
+  have hpow := Nat.le_pow_clog (by decide : 1 < 2) n
   have hsq : n ^ 2 ≤ 2 ^ (2 * Nat.clog 2 n) := by
     rw [two_mul, Nat.pow_add, sq]; exact Nat.mul_le_mul hpow hpow
-  rw [Nat.pow_add]
-  have h25 : (2 : ℕ) ^ 5 = 32 := by norm_num
-  rw [h25]
   nlinarith
 
-
 end Terrain
-
 end Papers.arxiv_2301_05049

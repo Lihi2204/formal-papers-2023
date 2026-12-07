@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xintai Chen, Biqian Feng, Yongpeng Wu,
    Derrick Wing Kwan Ng, Robert Schober, "Joint Beamforming and Antenna Movement Design for
-   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v1),
-   https://arxiv.org/abs/2308.06720v1. Original paper copyright (c) 2023 the author(s), licensed
+   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v2),
+   https://arxiv.org/abs/2308.06720v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2308_06720.Problem11Core
 # Almost-Sure CSSCA KKT Convergence for Problem (11)
 
 This module instantiates Section IV-C (line 349) almost-sure CSSCA KKT convergence for all limit
-points of the non-convex Problem (11) of `arXiv:2308.06720v1` under
+points of the non-convex Problem (11) of `arXiv:2308.06720v2` under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), matching the Section III-A
 step-size rule `γ^t / ρ^t → 0` (line 220), independent block curvatures
 `τ_{\hat s_t}, τ_{\hat s_r}, τ_{\hat s_Q} < 0` (eqs. (12a)–(12c)), and exact block-wise
@@ -143,7 +143,7 @@ private lemma joint_block_norm_le [Fintype m] [Fintype n] (z : JointDesignSpace 
 
 /-- Block-diagonal curvature operator on `JointDesignSpace m n` with independent block curvatures
 `τ_t`, `τ_r`, and `τ_Q` matching `τ_{\hat s_t}`, `τ_{\hat s_r}`, and `τ_{\hat s_Q}` in
-eqs. (12a)–(12c) of `arXiv:2308.06720v1`. -/
+eqs. (12a)–(12c) of `arXiv:2308.06720v2`. -/
 def problem11CurvatureOp [Fintype m] [Fintype n] (τ_t τ_r τ_Q : ℝ) :
     JointDesignSpace m n →L[ℝ] JointDesignSpace m n :=
   LinearMap.mkContinuous
@@ -541,7 +541,7 @@ theorem problem11SepConstraint_quadOpMinorant_le [Fintype m] [Fintype n] [Decida
       (z.ofLp.1.ofLp.2 i) (z.ofLp.1.ofLp.2 j)]
 
 /-- Almost-sure CSSCA KKT convergence at **every** MFCQ limit point for Problem (11)
-(, Section IV-C, line 349 of `arXiv:2308.06720v1`) on an **arbitrary finite
+(, Section IV-C, line 349 of `arXiv:2308.06720v2`) on an **arbitrary finite
 measure space** `(ΩG, μG)` via dominated `C²` smoothness
 (`avgAchievableRate_diff_and_lipOn_of_dominated`), independent block curvatures
 `τ_t, τ_r, τ_Q < 0` (eq. (12a)–(12c)), exact block-wise separation minorants `problem11SepOp`

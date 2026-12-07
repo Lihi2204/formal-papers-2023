@@ -56,7 +56,7 @@ theorem of Xu and Zhu (*Error term in the Cohen-Lenstra heuristic via random mat
 * `Error_term.tex`:
   - Section 1.3 (line 352) and Section 4.5 (lines 1188--1250): `herOp`, `herEigenvector`,
     `herEigenbasis`, `isHilbertSchmidtOp_herOp`, `herOp_isCompactOperator`, `thm_her_spec`.
-  - Section 4.5 (`\label{cor:her_converg}`, lines 1252--1279): `herMoment_two`, `herLeadVec`,
+  - Section 4.5 (`cor:her_converg`, lines 1252--1279): `herMoment_two`, `herLeadVec`,
     `herSecondVec`, `norm_sq_herLeadVec`, `tvNorm_herLeadVec`, `proj_delta_zero_her`,
     `tvNorm_proj_delta_zero_her`, `her_tv_convergence_lt`, `cor_her_converg`,
     `cor_her_converg_of_quadExt`.
@@ -992,7 +992,8 @@ theorem isHilbertSchmidtOp_herOp {q : ℝ} (hq : 1 < q) : IsHilbertSchmidtOp (he
 theorem isHilbertSchmidtMarkov_transHer {q : ℝ} (hq : 1 < q) :
     IsHilbertSchmidtMarkov (piHer_pos hq) (transHer q) (transHer_isMarkovMatrix hq)
       (transHer_isReversible hq) :=
-  ⟨transHer_isIrreducible hq, transHer_isAperiodicDiag hq, isHilbertSchmidtOp_herOp hq⟩
+  ⟨transHer_isIrreducible hq, (transHer_isAperiodicDiag hq).isAperiodic,
+    isHilbertSchmidtOp_herOp hq⟩
 
 theorem herOp_hilbertSchmidtNorm_sq_eq {q : ℝ} (hq : 1 < q) :
     (herOp hq).hilbertSchmidtNorm ^ 2 = (1 - q ^ (-2 : ℤ))⁻¹ := by
@@ -1018,7 +1019,7 @@ theorem mem_spectrum_herOp_iff_of_ne_zero {q : ℝ} (hq : 1 < q) {μ : ℂ} (hμ
   ((herOp_isCompactOperator hq).hasEigenvalue_iff_mem_spectrum hμ).symm.trans
     (hasEigenvalue_herOp_iff hq μ)
 
-/-- **Section 4.5 Spectral Theorem** (`\label{thm:her_spec}`, lines 1214--1219 & 352):
+/-- **Section 4.5 Spectral Theorem** (`thm:her_spec`, lines 1214--1219 & 352):
 for every `1 < q`, `P_her` (`herOp hq`) on `ℓ²(π_her)` is Hilbert–Schmidt (hence compact) with
 Hilbert–Schmidt norm squared `(1 - q ^ (-2 : ℤ))⁻¹` and point spectrum `{(-q)^{-k} : k ≥ 0}`. -/
 theorem thm_her_spec {q : ℝ} (hq : 1 < q) :
@@ -1286,7 +1287,7 @@ theorem cor_her_converg (n : ℕ) {E : Type*} [Field E] [Finite E] (σ : E ≃+*
 
 /-- Sharp and paper-constant Hermitian corank asymptotics instantiated on the explicit
 odd-characteristic quadratic extension `E = F(θ)` with `θ ∉ F` and `θ ^ 2 ∈ F`
-(`\label{cor:her_converg}`, lines 1189--1258). -/
+(`cor:her_converg`, lines 1189--1258). -/
 theorem cor_her_converg_of_quadExt_le (n : ℕ) {F E : Type*} [Field F] [Fintype F]
     [Field E] [Finite E] [Algebra F E] (h2 : (2 : F) ≠ 0) (hfin : Module.finrank F E = 2)
     (θ : E) (hθ_not : θ ∉ Set.range (algebraMap F E))

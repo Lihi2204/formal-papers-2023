@@ -1110,7 +1110,7 @@ theorem rhoEpsDeriv_apply (p : PMF ℕ) (r : ℕ → ℝ) (k l : ℕ) (ε : ℝ)
           etaEpsDeriv p r k l ε +
         (etaEps p r k l ε) ^ k * (1 - (etaEps p r k l ε) ^ l) := by unfold rhoEpsDeriv; rfl
 
-/-- Evaluation of `rhoEpsDeriv` at `ε = 0`, matching `\label{eq: derivative of rho function}`. -/
+/-- Evaluation of `rhoEpsDeriv` at `ε = 0`, matching Eq. (C.38) (`new.tex` line 1286). -/
 @[simp]
 theorem rhoEpsDeriv_zero (p : PMF ℕ) (r : ℕ → ℝ) (k l : ℕ) :
     rhoEpsDeriv p r k l 0 =

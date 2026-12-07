@@ -1,18 +1,20 @@
-# Infinite Horizon Average Cost Optimality Criteria for Mean-Field Control (`arXiv:2309.11744v1`)
+# Infinite Horizon Average Cost Optimality Criteria for Mean-Field Control (`arXiv:2309.11744v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Infinite Horizon Average Cost Optimality Criteria for Mean-Field Control*
 - **Author(s)**: Erhan Bayraktar, Ali D. Kara
 - **Copyright**: Copyright © 2024 Erhan Bayraktar, Ali D. Kara (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.11744 (`arXiv:2309.11744v1`); DOI: https://doi.org/10.1137/23m1603649; SIAM Journal on Control and Optimization
+- **Source**: https://arxiv.org/abs/2309.11744 (`arXiv:2309.11744v2`); DOI: https://doi.org/10.1137/23m1603649; SIAM Journal on Control and Optimization
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This Lean 4 formalization covers the mathematical definitions, assumptions, lemmas, propositions, theorems, remarks, and counterexample of Erhan Bayraktar and Ali D. Kara, *Infinite Horizon Average Cost Optimality Criteria for Mean-Field Control* (`arXiv:2309.11744v1`, published in *SIAM Journal on Control and Optimization*, 2024-10-07, DOI `10.1137/23m1603649`). All declarations in `Papers/arxiv_2309_11744/` live inside `namespace Papers.arxiv_2309_11744` and are proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no extra axioms.
+This Lean 4 formalization covers the mathematical definitions, assumptions, lemmas, propositions, theorems, remarks, and counterexample of Erhan Bayraktar and Ali D. Kara, *Infinite Horizon Average Cost Optimality Criteria for Mean-Field Control* (`arXiv:2309.11744v2`, published in *SIAM Journal on Control and Optimization*, 2024-10-07, DOI `10.1137/23m1603649`). All declarations in `Papers/arxiv_2309_11744/` live inside `namespace Papers.arxiv_2309_11744` and are proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no extra axioms.
 
 Two source statement discrepancies (Theorem 2 regarding Borel vs. lower semianalytic measurability on non-compact Polish spaces, and the printed `t + 1` RHS index slip in Eq. (12)) are documented with Lean counterexample theorems and repaired statements in [Formalization Notes](#formalization-notes).
 
@@ -24,7 +26,7 @@ Two source statement discrepancies (Theorem 2 regarding Borel vs. lower semianal
 
 ## Source-to-Lean Statement Map
 
-| Source reference (`arXiv:2309.11744v1`) | Description | Lean declaration(s) & module |
+| Source reference (`arXiv:2309.11744v2`) | Description | Lean declaration(s) & module |
 | :--- | :--- | :--- |
 | Sec. 1 Eqs. (1), (2) | Single-agent conditional kernel, $N$-agent team dynamics, average cost | `agentKernel`, `vectorKernel`, `teamStageCost` (`Model.lean`, `TeamMDPEquivalence.lean`), `averageCost`, `optAverageCost` (`MDP.lean`) |
 | Sec. 2 Eqs. (3)–(6) | Measure-valued MDP state/action spaces, lifted transition kernel, stage cost | `sndMarginal`, `finiteAdmissibleActions`, `empiricalRep` (`AdmissibleActions.lean`), `finiteTransitionKernel`, `finiteStageCost` (`Model.lean`) |
@@ -52,13 +54,13 @@ Two source statement discrepancies (Theorem 2 regarding Borel vs. lower semianal
 - **Theorem 6 Cesàro sum notation (Sec. 4.2)**: The displayed equation in the statement of Theorem 6 omits $\sum_{t=0}^{T-1}$ before $\int k(\mu,\Theta) P_t(d\Theta)$, while its proof writes $\lim_{T\to\infty} \frac{1}{T}\sum_{t=0}^{T-1}\int k(\mu,\Theta)P_t(d\Theta) = K_\infty^*(\mu) = j$. `FlowAccumulation.lean` formalizes the exact Cesàro average `(T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, ...` along with the explicit $O(1/T)$ uniform convergence rate.
 - **Agent-level realization of symmetric policies (Sec. 4.3)**: For finite $N$, the disintegrated kernel $\gamma(du \mid x, \mu^N)$ produces $N$-tuple actions by independent per-agent sampling (`symTeamKernel N γ`), inducing the empirical joint action law `symEmpPolicyKernel N γ` on $\mathcal{P}_N(\mathbb{U} \times \mathbb{X})$. `SymmetricConcentration.lean` proves that this kernel matches $g_\beta(\mu^N)$ in expectation and concentrates around $g_\beta(\mu^N)$ uniformly in $L^1$-$W_1$ as $N \to \infty$, yielding full agent-level and measure-level equivalence in `SymmetricPolicies.lean` and `SymmetricAverageCost.lean`.
 
-Formalization target: Erhan Bayraktar and Ali D. Kara, *Infinite Horizon Average Cost Optimality Criteria for Mean-Field Control* (`arXiv:2309.11744v1`, SIAM Journal on Control and Optimization, 2024-10-07, DOI `10.1137/23m1603649`).
+Formalization target: Erhan Bayraktar and Ali D. Kara, *Infinite Horizon Average Cost Optimality Criteria for Mean-Field Control* (`arXiv:2309.11744v2`, SIAM Journal on Control and Optimization, 2024-10-07, DOI `10.1137/23m1603649`).
 
 All counterexamples, sharp repairs, and downstream proofs below are verified in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Theorem 2 (Sec. 2.2)
 
-- **Source statement (`arXiv:2309.11744v1`)**: Under Assumption 1 (Sec. 2.2), for any $v_0 \in \mathcal{B}(\mathcal{P}_N(\mathbb{X}))$ (bounded Borel measurable functions on $\mathcal{P}_N(\mathbb{X})$), the iterates $T_0^k v_0$ of the relative Bellman operator $T_0$ (Eq. (9)) satisfy $\|T_0^k v_0 - h\|_\infty \to 0$ for some bounded Borel measurable function $h \in \mathcal{B}(\mathcal{P}_N(\mathbb{X}))$ solving the ACOE.
+- **Source statement (`arXiv:2309.11744v2`)**: Under Assumption 1 (Sec. 2.2), for any $v_0 \in \mathcal{B}(\mathcal{P}_N(\mathbb{X}))$ (bounded Borel measurable functions on $\mathcal{P}_N(\mathbb{X})$), the iterates $T_0^k v_0$ of the relative Bellman operator $T_0$ (Eq. (9)) satisfy $\|T_0^k v_0 - h\|_\infty \to 0$ for some bounded Borel measurable function $h \in \mathcal{B}(\mathcal{P}_N(\mathbb{X}))$ solving the ACOE.
 - **Discrepancy**: On a general (possibly non-compact) Polish Borel state space $\mathbb{X}$ and Polish Borel action space $\mathbb{U}$, taking the infimum over $U_N(\mu)$ in $T$ (Eq. (8)) and $T_0$ (Eq. (9)) does not preserve Borel measurability in general, even when $N = 1$, the dynamics are deterministic and constant, and the bounded stage cost $c$ is Borel measurable.
 - **Counterexample (`Papers.arxiv_2309_11744.exists_finite_relBellmanOp_not_measurable_of_minorization`)**: Formalized in `Papers/arxiv_2309_11744/FiniteMinorization.lean`. Taking $\mathbb{X} = \mathbb{U} = \mathbb{R}$, $N = 1$, $P_w = P_0 = \delta_{()}$, deterministic dynamics $f(x, u, \mu, w, w^0) = 0$ (which satisfy `MinorizationAssumption` with $\pi = \delta_0$ and $B = \mathrm{Set.univ}$), and the bounded $\{0, -1\}$-valued Borel cost $c(x, u, \mu) = -\mathbf{1}_G(x, u)$ supported on the graph $G \subseteq \mathbb{R}^2$ of a continuous injection whose first projection is an analytic non-Borel subset of $\mathbb{R}$ (`exists_analyticSet_not_measurableSet_real`, constructed via `baireEmbed`), the one-step iterate $T_0 0$ is not Borel measurable.
 - **Joint non-vacuity witness (`Papers.arxiv_2309_11744.witness_joint_regularity_minorization_Icc`)**: Formalized in `Papers/arxiv_2309_11744/Counterexample.lean`, exhibiting a non-degenerate model on $[0, 1]$ jointly satisfying `MinorizationAssumption` and `LipschitzRegularity` with nontrivial constants and strictly positive stage cost.
@@ -66,7 +68,7 @@ All counterexamples, sharp repairs, and downstream proofs below are verified in 
 
 ### 2. Equation (12) (Sec. 2.2, Remark 4)
 
-- **Source statement (`arXiv:2309.11744v1`)**: In Remark 4 (Sec. 2.2), Eq. (12) states under Assumption 1 that
+- **Source statement (`arXiv:2309.11744v2`)**: In Remark 4 (Sec. 2.2), Eq. (12) states under Assumption 1 that
   $$\|\pi_{t+1}^\gamma - \hat{\pi}_{t+1}^\gamma\|_{TV} \leq \alpha \|\pi_{t+1}^\gamma - \hat{\pi}_{t+1}^\gamma\|_{TV}$$
   where $\alpha = 1 - P_0(B)\pi(\mathbb{X})^N < 1$.
 - **Discrepancy**: Since $\alpha < 1$, repeating $t + 1$ on the right-hand side would force $\pi_{t+1}^\gamma = \hat{\pi}_{t+1}^\gamma$ in a single step, which fails under Assumption 1 alone. The intended inequality has $\pi_t^\gamma$ and $\hat{\pi}_t^\gamma$ on the right-hand side, which is used in Remark 4 to obtain $\|\pi_{t+1}^\gamma - \pi^\gamma\|_{TV} \leq 2\alpha^t$.

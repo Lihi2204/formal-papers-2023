@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maxime Clenet, François Massol, Jamal
-   Najim, "Impact of a block structure on the Lotka-Volterra model", arXiv:2311.09470 (v1),
+   Najim, "Impact of a block structure on the Lotka-Volterra model", arXiv:2311.09470 (v4),
    https://arxiv.org/abs/2311.09470. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Lyapunov diagonal stability and Takeuchi-Adachi global stability, Gaussian varia
 (with a Gaussian counterexample under left multiplication by `diag(β)` at unequal proportions),
 and the single-community reduction `2 σ² < 1 ↔ σ < 1 / √2`.
 
-## Main declarations & source correspondence (`arXiv:2311.09470v1`)
+## Main declarations & source correspondence (`arXiv:2311.09470v4`)
 * `L147–153`: `integral_blockInteractionMatrix_mulVec_macroscopic`,
   `integral_sq_blockInteractionMatrix_mulVec`, `ae_eventually_l2_opNorm_blockInteractionMatrix_le`.
 * `\label{eq:block_non_inva_1}`–`\label{th:block_takeuchi}`:

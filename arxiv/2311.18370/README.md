@@ -1,5 +1,7 @@
 # Coderivatives at Infinity of Set-Valued Mappings (`arXiv:2311.18370`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *"Coderivatives at infinity of set-valued mappings"* by Do Sang Kim, Tiến-Sơn Phạm, Nguyen Minh Tung, and Nguyen Van Tuyen.
 
 ## Source & Attribution

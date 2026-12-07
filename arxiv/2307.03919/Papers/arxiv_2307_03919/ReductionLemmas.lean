@@ -81,7 +81,7 @@ Pell and Narayana's cows sequences"* (`arXiv:2307.03919v1`):
 
 ## Formalization Notes
 
-* Section 2.5, Lemma 2.6 (, lines 220–229): the source states both inequalities
+* Section 2.5, Lemma 2.6 (lines 220–229): the source states both inequalities
   strictly (`<`) for `|x| < a`, which fails at `x = 0` (`lemma_2_6_strict_counterexample_zero` in
   `Main.lean`). Here `lemma_2_6_log_le` and `lemma_2_6_exp_le` hold non-strictly for all `|x| < a`,
   while `lemma_2_6_log` and `lemma_2_6_exp` hold strictly for `x ≠ 0`.

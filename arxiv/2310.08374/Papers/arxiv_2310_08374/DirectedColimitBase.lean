@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Order.Directed
 This module constructs the colimit base category `ColimCat D` (`ℂ_•`) of a directed diagram of
 doctrines `D : I ⥤ Doctrine.{u, v, w}` (indexed by a directed preorder `I`), as part of
 Proposition `prop:dir_colim` and Appendix A Proposition `prop:dir_colim_app` of Francesca Guffanti,
-"Rich doctrines and Henkin's Theorem" (`arXiv:2310.08374v1`).
+"Rich doctrines and Henkin's Theorem" (`arXiv:2310.08374v2`).
 
 Specifically, we establish:
 

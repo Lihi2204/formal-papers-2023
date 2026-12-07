@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marios Papachristou, M. Amin Rahimian,
-   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v1),
-   https://arxiv.org/abs/2306.15865v1, DOI: https://doi.org/10.1080/24725854.2024.2337068.
+   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v5),
+   https://arxiv.org/abs/2306.15865v5, DOI: https://doi.org/10.1080/24725854.2024.2337068.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes Corollary 3.2, joint Signal DP post-processing immunity, 
 MVUE divergence, Nissim--Raskhodnikova--Smith (2007) smooth-sensitivity $(\varepsilon,
 \delta)$-indistinguishability, and the Section A.2, complete-graph tightness, and log-normal
 smooth-sensitivity errata from Marios Papachristou and M. Amin Rahimian, *Differentially Private
-Distributed Estimation and Learning* (`arXiv:2306.15865v1`).
+Distributed Estimation and Learning* (`arXiv:2306.15865v5`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Distributed Estimation and Learning* (`arXiv:2306.15865v1`).
 
 ## Source correspondence
 
-From `linear_updates.tex` (`arXiv:2306.15865v1`):
+From `linear_updates.tex` (`arXiv:2306.15865v5`):
 
 - Section `\label{sec:MVUE}` (lines 436--457): Corollary
   `\label{corollary:cop_min_var_unbiased_estimation_network}`, eq. (9)
@@ -471,7 +471,7 @@ theorem laplace_smoothSensitivity_approxIndistinguishable_explicit (S ξ : ℝ �
 
 /-! ### 4. Section A.2 Errata, Complete-Graph Tightness, and Log-Normal Smooth Sensitivity -/
 
-/-- Erratum 1 (`arXiv:2306.15865v1`, Section A.2, lines 738--760): the $t = 1$ conditional update
+/-- Erratum 1 (`arXiv:2306.15865v5`, Section A.2, lines 738--760): the $t = 1$ conditional update
 violates `IsUnitNetworkDP` for every $\varepsilon < 3$. -/
 theorem erratum_secA2_network_dp_t1_fails :
     let A : Matrix (Fin 2) (Fin 2) ℝ := !![(1 / 4 : ℝ), 3 / 4; 3 / 4, 1 / 4]
@@ -572,7 +572,7 @@ private lemma laplaceMeasure_zero_map_neg (b : ℝ) :
     MeasurePreserving Neg.neg (volume : Measure ℝ) volume).lintegral_comp
     ((TauCeti.Probability.measurable_laplacePDF 0 b).indicator hE)
 
-/-- Erratum 2 (`arXiv:2306.15865v1`, Section A.2, eq. (755)): the marginal inversion equation
+/-- Erratum 2 (`arXiv:2306.15865v5`, Section A.2, eq. (755)): the marginal inversion equation
 $\Pr[\nu_{i, t+1} = x_i] = \Pr[\nu_{i, t} = (A^{-1}\vec{x})_i]$ is false as stated for $n = 2$ and
 $A = \begin{pmatrix} 1/4 & 3/4 \\ 3/4 & 1/4 \end{pmatrix}$. -/
 theorem erratum_secA2_marginal_inversion_false :
@@ -792,7 +792,7 @@ theorem spectralBeta_completeConsensus_eq_zero (n : ℕ) :
           ⟨1, by omega⟩), by simp⟩)))
   · rw [spectralBeta_def]; simp [hn2]
 
-/-- Erratum 3 (`arXiv:2306.15865v1`, Section 3.1 "Tightness of Analysis", line 455, and
+/-- Erratum 3 (`arXiv:2306.15865v5`, Section 3.1 "Tightness of Analysis", line 455, and
 `\label{supp:eq:mvue_total_bound}`, line 730): on $K_n$, $\beta^\star(A) = 0$ and for $t \ge 1$
 with $d_j \sim \mathrm{Lap}(0, 1/\varepsilon)$, exact MSE is $2 / \varepsilon^2$ and
 $\mathrm{TE} \le \sqrt{2} / \varepsilon < \sqrt{2n} / \varepsilon$ for $n \ge 2$. -/
@@ -870,7 +870,7 @@ theorem erratum_mvue_tightness_complete_graph {n : ℕ} [NeZero n] (hn : 2 ≤ n
     (Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop
       (by norm_num))).atTop_div_const hε⟩
 
-/-- Log-normal exact smooth sensitivity note (`arXiv:2306.15865v1`, Section 3.1, eq. (9), line
+/-- Log-normal exact smooth sensitivity note (`arXiv:2306.15865v5`, Section 3.1, eq. (9), line
 443): exact $\gamma$-smooth sensitivity for
 $\xi(s) = \log s$ over $s' > 0$ is unbounded above. -/
 theorem not_bddAbove_smoothSensitivity_log (γ : ℝ) {s : ℝ} (hs : 0 < s) :

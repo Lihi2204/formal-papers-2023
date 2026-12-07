@@ -1,7 +1,9 @@
 # Formalization of *Induced Distributions from Generalized Unfair Dice*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Douglas T. Pfeffer, J. Darby Smith, and William Severa, *Induced
-Distributions from Generalized Unfair Dice* (`arXiv:2309.07366v1`).
+Distributions from Generalized Unfair Dice* (`arXiv:2309.07366v2`).
 
 All definitions, lemmas, propositions, theorems, corollaries, remarks, non-vacuity witnesses, and
 sharpness counterexamples are proved with zero `sorry` under **standard Lean axioms** (`propext`,
@@ -12,7 +14,7 @@ sharpness counterexamples are proved with zero `sorry` under **standard Lean axi
 - **Title**: *Induced Distributions from Generalized Unfair Dice*
 - **Author(s)**: Douglas T. Pfeffer, J. Darby Smith, William Severa
 - **Copyright**: Copyright © 2023 Douglas T. Pfeffer, J. Darby Smith, William Severa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.07366 (`arXiv:2309.07366v1`); arXiv math.PR (2023)
+- **Source**: https://arxiv.org/abs/2309.07366 (`arXiv:2309.07366v2`); arXiv math.PR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -25,7 +27,7 @@ $X = \sum_{i=1}^\infty x_i q^{-i}$ of infinite sequences of independent $q$-side
 comparisons to the uniform distribution: a sup-norm bound via Banach contraction and finite-roll
 graph arclength formulas.
 
-Every compiled mathematical result in `arXiv:2309.07366v1` is formalized inside
+Every compiled mathematical result in `arXiv:2309.07366v2` is formalized inside
 `namespace Papers.arxiv_2309_07366` using canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers (`PMF (Fin q)`, `MeasureTheory.Measure.infinitePi`, `Real.ofDigits`,
 `ProbabilityTheory.cdf`, `StieltjesFunction`, `Measure.MutuallySingular`, `TauCeti.cantorFunction`,
@@ -56,7 +58,7 @@ comparing dice with $q \neq \widetilde{q}$) and future simulation remarks carry 
 
 The subsections below document statement discrepancies identified in the compiled LaTeX source of
 Douglas T. Pfeffer, J. Darby Smith, and William Severa, *Induced Distributions from Generalized
-Unfair Dice*, `arXiv:2309.07366v1`, together with formal counterexamples, non-vacuity witnesses,
+Unfair Dice*, `arXiv:2309.07366v2`, together with formal counterexamples, non-vacuity witnesses,
 and sharp repairs proved in `Papers/arxiv_2309_07366/` under standard Lean axioms.
 
 ---
@@ -64,7 +66,7 @@ and sharp repairs proved in `Papers/arxiv_2309_07366/` under standard Lean axiom
 ### 1. Missing Boundary Conditions on the Recursion Operator $T$
 
 * **Source location**: Section 4.1, Eq. (7) (`_e_comparisons.tex:4-12`) and Lemma 4.1
-  (`_e_comparisons.tex:13-15`, `arXiv:2309.07366v1`).
+  (`_e_comparisons.tex:13-15`, `arXiv:2309.07366v2`).
 * **Statement discrepancy**: Eq. (7) defines $T \colon C[0, 1] \to C[0, 1]$ on all continuous
   functions on $[0, 1]$ by matching the piecewise branches
   $(Tf)(x) = \sum_{j < k} p_j + p_k f(qx - k)$ on $[k/q, (k+1)/q]$, and Lemma 4.1 states that $T$
@@ -88,7 +90,7 @@ and sharp repairs proved in `Papers/arxiv_2309_07366/` under standard Lean axiom
 
 ### 2. Omitted Non-Degeneracy Hypothesis ($p_j < 1$ for all $j$)
 
-* **Source locations** (`arXiv:2309.07366v1`):
+* **Source locations** (`arXiv:2309.07366v2`):
   - Theorem 3.1 (`_d_main_dice.tex:7-14`);
   - Lemma 3.1 (`_d_main_dice.tex:54-59`);
   - Lemma 4.1 (`_e_comparisons.tex:13-15`);
@@ -130,7 +132,7 @@ and sharp repairs proved in `Papers/arxiv_2309_07366/` under standard Lean axiom
 
 ### 3. Continuity Step in the Proof of Theorem 3.4 (Non-i.i.d. Coins)
 
-* **Source location**: Theorem 3.4 (`_d_main_dice.tex:185-189`, `arXiv:2309.07366v1`).
+* **Source location**: Theorem 3.4 (`_d_main_dice.tex:185-189`, `arXiv:2309.07366v2`).
 * **Statement discrepancy**: Theorem 3.4 assumes independent coin flips with
   $0 < p_{i;0} < 1$, $p_{i;0} \neq 1/2$, and $p_{i;0} \not\to 1/2$. The opening sentence of the
   proof (`_d_main_dice.tex:189`) states that *"Analogous arguments to those in Theorem 3.1
@@ -185,7 +187,7 @@ and sharp repairs proved in `Papers/arxiv_2309_07366/` under standard Lean axiom
 
 ## Source-to-Lean Correspondence
 
-| Compiled Source Item (`arXiv:2309.07366v1`) | Lean Declaration (`Papers.arxiv_2309_07366`) | Module |
+| Compiled Source Item (`arXiv:2309.07366v2`) | Lean Declaration (`Papers.arxiv_2309_07366`) | Module |
 |---|---|---|
 | Eq. (1) (`_c_bernoulli.tex:10-15`) | `dieCdf_uniform_piecewise` | `SingleDie.lean` |
 | Eq. (2) (`_c_bernoulli.tex:21-27`) | `dieCdf_coin_recursion` | `SingleDie.lean` |

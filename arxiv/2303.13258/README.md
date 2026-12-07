@@ -1,5 +1,7 @@
 # Formalization of *A Formal Proof of the Strong Normalization Theorem for System T in Agda*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sebastián Urciuoli's paper presenting a first-order abstract syntax (FOAS)
 lambda-calculus framework with constants and Stoughton multiple substitutions, together with
 Tait–Girard strong normalization proofs for both the simply-typed lambda calculus (STLC) and
@@ -17,7 +19,7 @@ None.
 - **Title**: *A Formal Proof of the Strong Normalization Theorem for System T in Agda*
 - **Author(s)**: Sebastián Urciuoli
 - **Copyright**: Copyright © 2023 Sebastián Urciuoli (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2303.13258 (`arXiv:2303.13258`, published 2023-03-23 in
+- **Source**: https://arxiv.org/abs/2303.13258 (`arXiv:2303.13258v1`, published 2023-03-23 in
   *Electronic Proceedings in Theoretical Computer Science* (EPTCS) 376, pp. 81–99, DOI:
   https://doi.org/10.4204/EPTCS.376.8)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —

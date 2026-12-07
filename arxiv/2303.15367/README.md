@@ -1,5 +1,7 @@
 # Uniformly Random Colourings of Sparse Graphs (`arXiv:2303.15367v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source paper: Eoin Hurley and François Pirot, *Uniformly Random Colourings of Sparse Graphs*,
@@ -12,9 +14,9 @@ theorem of the paper under standard Lean axioms.
 
 ---
 
-### 1. Constant `6μ` vs `e^{-σ}` in the Product-Moment Chernoff Tail (`thm:concentration`)
+### 1. Constant `6μ` vs `e^{-σ}` in the Product-Moment Chernoff Tail (Theorem 3.3)
 
-- **Compiled location**: `HuPi23.tex:669-671` (Theorem `thm:concentration`, `arXiv:2303.15367v1`).
+- **Compiled location**: Theorem 3.3 (`HuPi23.tex:669-671`, `arXiv:2303.15367v1`).
 - **Issue**: For binary random variables `X₁, ..., X_s` dominated in product moments by independent
   binary random variables `Y₁, ..., Y_s` with `μ = E[∑ Y_i]`, the paper writes that for `σ ≥ 6μ`,
   `P(X ≥ σ) ≤ e^{-σ}`. In fact, the Chernoff bound `(e μ / σ)^σ` at `σ = 6μ` evaluates to
@@ -31,11 +33,11 @@ theorem of the paper under standard Lean axioms.
 
 ---
 
-### 2. Constant `6pΔ` in the Upward Percolation Lemma (`lem:percolation`)
+### 2. Constant `6pΔ` in the Upward Percolation Lemma (Lemma 3.9)
 
-- **Compiled location**: `HuPi23.tex:811-819` (Lemma `lem:percolation`, `arXiv:2303.15367v1`).
-- **Issue**: Because Lemma `lem:percolation` invokes the `σ ≥ 6μ → e^{-σ}` clause of
-  `thm:concentration` in the base case `f = 1`, the hypothesis `s ≥ max{6pΔ, 3 ln Δ}` does not
+- **Compiled location**: Lemma 3.9 (`HuPi23.tex:811-819`, `arXiv:2303.15367v1`).
+- **Issue**: Because Lemma 3.9 invokes the `σ ≥ 6μ → e^{-σ}` clause of
+  Theorem 3.3 in the base case `f = 1`, the hypothesis `s ≥ max{6pΔ, 3 ln Δ}` does not
   imply `P(root activated) ≤ e^{-s^{⌈f/2⌉}}` at `f = 1`.
 - **Counterexample**: `Papers.arxiv_2303_15367.erratum_percolation_six_mul_counterexample`
   (`Papers/arxiv_2303_15367/Errata.lean`) takes `f = 1`, `Δ = 30,000`, `p = 1/1000`, `s = 180`
@@ -45,15 +47,14 @@ theorem of the paper under standard Lean axioms.
   `exp(-s^{⌈f/2⌉})` (`percolation_bernoulliDominated`, `percolation_root_bound` in
   `BernoulliDomination.lean`) as well as the boosted `⌈2f/3⌉` bound
   (`percolation_root_bound_two_thirds`) used in `HighGirthThawing.lean` to obtain the exact
-  `O((ln n)^2)`-looseness in `thm:girth-thawed`.
+  `O((ln n)^2)`-looseness in Theorem 2.8.
 
 ---
 
-### 3. Missing Minimum-Degree Hypothesis in the Colouring Count Lower Bound (`thm:count`)
+### 3. Missing Minimum-Degree Hypothesis in the Colouring Count Lower Bound (Theorem 2.12)
 
-- **Compiled location**: `HuPi23.tex:530-537` and proof at `HuPi23.tex:1297-1324` (Theorem
-  `thm:count`, `arXiv:2303.15367v1`).
-- **Issue**: Theorem `thm:count` asserts that for every `n`-vertex graph `G` of maximum degree
+- **Compiled location**: Theorem 2.12 (`HuPi23.tex:530-537` and proof at `HuPi23.tex:1297-1324`, `arXiv:2303.15367v1`).
+- **Issue**: Theorem 2.12 asserts that for every `n`-vertex graph `G` of maximum degree
   `Δ`, neighbourhood average degree at most `d ≤ Δ/6 - 1`, `ρ = Δ / (d + 1)` (note also a
   typographical `f` in place of `ρ` in the displayed statement at line 531 and its Appendix
   restatement at line 1298), and list assignment
@@ -80,14 +81,15 @@ theorem of the paper under standard Lean axioms.
 
 ---
 
-### 4. Conditioning on Extensions to `G` vs `G \ {v}` in Molloy's List Concentration (`lem:MOL-list-conc`)
+### 4. Conditioning on Extensions to `G` vs `G \ {v}` in Molloy's List Concentration (Lemma 3.7)
 
-- **Compiled location**: `HuPi23.tex:741-749` and proof at `HuPi23.tex:1352-1370` (Lemma
-  `lem:MOL-list-conc`, `arXiv:2303.15367v1`).
+- **Compiled location**: Lemma 3.7 (`HuPi23.tex:741-749` and proof at `HuPi23.tex:1352-1370`, `arXiv:2303.15367v1`).
 - **Issue**: Given a triangle-free graph `G`, a vertex `v ∈ V(G)`, and a proper `k`-colouring
-  `σ₀` of `G \ ({v} ∪ N(v))`, the statement of Lemma `lem:MOL-list-conc` considers a uniformly
-  random extension `σ` of `σ₀` to `G` (rather than `G \ {v}`). In the proof, equations
-  `eq:negative-correlation` (`P(E_c ∩ E_{c'}) ≤ P(E_c) P(E_{c'})`) and `eq:coupling` rely on
+  `σ₀` of `G \ ({v} ∪ N(v))`, the statement of Lemma 3.7 considers a uniformly
+  random extension `σ` of `σ₀` to `G` (rather than `G \ {v}`). In the proof (Appendix,
+  `HuPi23.tex:1354-1363`), the negative-correlation inequality
+  (`P(E_c ∩ E_{c'}) ≤ P(E_c) P(E_{c'})`) and the subsequent coupling inequality
+  (`P(⋀_{y ∈ Y} E_y | ¬E_x) ≥ P(⋀_{y ∈ Y} E_y)`) rely on
   the colours of `N(v)` being conditionally independent given `σ₀`. While this holds for uniform
   extensions to `G \ {v}` (since `N(v)` is an independent set), conditioning on valid extensions
   to `G` introduces a size-biasing weight `|L_σ(v)|` on `σ|_{G \ {v}}`, which breaks conditional
@@ -96,13 +98,13 @@ theorem of the paper under standard Lean axioms.
   (`Papers/arxiv_2303_15367/Errata.lean`) takes the 5-vertex path `P₅` with `k = 3`, `v = 2`,
   and boundary colouring `σ₀(0) = 2`, `σ₀(4) = 0`. Among the `5` valid extensions to `P₅`,
   `P_G(E₀) = P_G(E₂) = 2/5` while `P_G(E₀ ∩ E₂) = 1/5 > 4/25 = P_G(E₀) P_G(E₂)` (and
-  `P_G(E₂ ∩ E₀^c) = 1/5 < 6/25 = P_G(E₂) P_G(E₀^c)`), giving a counterexample to both `eq:negative-correlation`
-  and `eq:coupling` for extensions to `G`.
+  `P_G(E₂ ∩ E₀^c) = 1/5 < 6/25 = P_G(E₂) P_G(E₀^c)`), giving a counterexample to both the
+  negative-correlation inequality and the coupling inequality for extensions to `G`.
 - **Formalization**: `ListConcentration.lean` proves `mol_list_conc_delete` for uniform extensions to
-  `G \ {v}` — which is exactly what `cor:exp-list-conc` (`exp_list_conc`, `exp_list_conc_lt`)
+  `G \ {v}` — which is exactly what Corollary 3.8 (`exp_list_conc`, `exp_list_conc_lt`)
   uses — and then transfers the tail bound back to the full graph `G` via size-biasing
   (`prob_availCountK_le_of_delete_card_ge`, `exp_list_conc_full_graph_half`) to prove
-  `thm:recol` (`triangle_free_loose_and_thawed`) verbatim.
+  Theorem 2.7 (`triangle_free_loose_and_thawed`) verbatim.
 
 ## Source & Attribution
 
@@ -112,7 +114,7 @@ theorem of the paper under standard Lean axioms.
 - **Source**: https://arxiv.org/abs/2303.15367 (`arXiv:2303.15367v1`); DOI: https://doi.org/10.1145/3564246.3585242; arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and the accompanying [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
@@ -122,8 +124,8 @@ This directory contains a complete Lean 4 formalization of Eoin Hurley and Fran�
 `namespace Papers.arxiv_2303_15367` and are proved exclusively under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or `sorry`.
 
-Four minor formalization notes in `arXiv:2303.15367v1` (`thm:concentration`, `lem:percolation`,
-`thm:count`, and `lem:MOL-list-conc`) were discovered during formalization; each is documented in
+Four minor formalization notes in `arXiv:2303.15367v1` (Theorem 3.3, Lemma 3.9,
+Theorem 2.12, and Lemma 3.7) were discovered during formalization; each is documented in
 `## Formalization Notes` together with a machine-checked counterexample in `Errata.lean` and a sharp repaired
 theorem that carries all downstream results of the paper intact.
 
@@ -132,12 +134,12 @@ theorem that carries all downstream results of the paper intact.
 | Module | Contents |
 | --- | --- |
 | [`Papers/arxiv_2303_15367/Defs.lean`](Papers/arxiv_2303_15367/Defs.lean) | Proper `L`-colourings and `k`-colourings (`listColoringSet`, `kColoringSet`), uniform colouring measures, available colour lists (`availColors`, `availCount`, `availColorsK`, `availCountK`), extension-counting identities, local neighbourhood sparsity predicates (`HasNeighborhoodAvgDegreeAtMost`, `HasNeighborhoodEdgesAtMost`), solution-space geometry (`distanceColoringGraph`, `SameCluster`, `IsLoose`, `IsThawed`, `IsRigid`, `IsFrozenAt`), `IsBernoulliDominated`, free energy, and the paper's two open conjectures (`TriangleFreeGiantClusterConjecture`, `GrowingGirthFreeEnergyConjecture`). |
-| [`Papers/arxiv_2303_15367/CouponCollector.lean`](Papers/arxiv_2303_15367/CouponCollector.lean) | Convexity of `z ↦ z exp(-C/z)` (`couponConvexFun`), greedy list-colouring probability (`lem:maxdeg`), Generalised Coupon-Collector Lemma (`lem:coupon-collector-gen`), Coupon-Collector Lemma (`lem:coupon-collector`), simplified triangle-free main theorem (`thm:main_simp`), and the deterministic good-colouring corollary (`cor:find_good_col`). |
-| [`Papers/arxiv_2303_15367/BernoulliDomination.lean`](Papers/arxiv_2303_15367/BernoulliDomination.lean) | Product-moment Chernoff upper bounds (`thm:concentration` exact + repaired `6μ → 2^{-σ}` and `7μ → e^{-σ}` forms), renormalization of `Ber(p)`-domination (`cor:renorm_ber`), lower-tail Chernoff bound under negative correlation of complements (`lem:chernoff`), and upward percolation on `Δ`-ary trees (`upwardActive`, repaired `lem:percolation`, and the boosted `⌈2f/3⌉` exponent bound `percolation_root_bound_two_thirds`). |
-| [`Papers/arxiv_2303_15367/LocalListAndCounting.lean`](Papers/arxiv_2303_15367/LocalListAndCounting.lean) | Local list-colouring main theorem (`thm:main`, both continuous Lambert-W form and `deg ≥ 1` form, plus full-graph expectation remark), Pirot–Sereni doubling regularization and Vu's local-density choosability bound (`cor:vu`), lower bounds on proper `L`-colourings (`thm:count`, unconditional exponential-average and Lambert-W forms plus repaired minimum-degree geometric-mean form), and the relative free-energy lower bound (`relativeFreeEnergy_ge_one_sub`). |
-| [`Papers/arxiv_2303_15367/ListConcentration.lean`](Papers/arxiv_2303_15367/ListConcentration.lean) | Independent-set short-list `Ber(p)`-domination (`cor:ind_set_corr`), Molloy's resampling-coupling list-size concentration on `G \ {v}` (`lem:MOL-list-conc`), exponential list-size concentration (`cor:exp-list-conc`) and size-biased full-graph bound, deterministic neighbour-recolouring lemma, and local recolouring of triangle-free graphs (`thm:recol`). |
-| [`Papers/arxiv_2303_15367/HighGirthThawing.lean`](Papers/arxiv_2303_15367/HighGirthThawing.lean) | High-girth BFS-layer independence and unique-parent tree structure, independent-set single-vertex recolouring reachability, deterministic bottom-up layer recolouring, upward-percolation domination on padded `(Δ - 1)`-ary trees, and `O((ln n)^2)`-looseness and `1`-thawedness w.h.p. for high-girth graphs (`thm:girth-thawed`, finite-`n` `1 - 1/n` and asymptotic `Filter.Tendsto` forms). |
-| [`Papers/arxiv_2303_15367/Constructions.lean`](Papers/arxiv_2303_15367/Constructions.lean) | Self-contained proof of the Bonamy–Bousquet–Perarnau high-girth regular frozen-colouring construction via `SL₂(ℤ)` ping-pong and modular lifts of `K_{d+1}` (`prop:k-lift`), remainder-graph construction, and disjoint-union graphs with `Θ(n)` `1`-frozen vertices w.h.p. (`prop:frozen`, in probability, counting-ratio, and asymptotic `Filter.Tendsto` forms). |
+| [`Papers/arxiv_2303_15367/CouponCollector.lean`](Papers/arxiv_2303_15367/CouponCollector.lean) | Convexity of `z ↦ z exp(-C/z)` (`couponConvexFun`), greedy list-colouring probability (Lemma A.1), Generalised Coupon-Collector Lemma (Lemma A.2), Coupon-Collector Lemma (Lemmas 1.2 & 3.1), simplified triangle-free main theorem (Theorem 1.1), and the deterministic good-colouring corollary (Corollary 3.2). |
+| [`Papers/arxiv_2303_15367/BernoulliDomination.lean`](Papers/arxiv_2303_15367/BernoulliDomination.lean) | Product-moment Chernoff upper bounds (Theorem 3.3 exact + repaired `6μ → 2^{-σ}` and `7μ → e^{-σ}` forms), renormalization of `Ber(p)`-domination (Corollary 3.5), lower-tail Chernoff bound under negative correlation of complements (Lemma A.3), and upward percolation on `Δ`-ary trees (`upwardActive`, repaired Lemma 3.9, and the boosted `⌈2f/3⌉` exponent bound `percolation_root_bound_two_thirds`). |
+| [`Papers/arxiv_2303_15367/LocalListAndCounting.lean`](Papers/arxiv_2303_15367/LocalListAndCounting.lean) | Local list-colouring main theorem (Theorem 2.10, both continuous Lambert-W form and `deg ≥ 1` form, plus full-graph expectation remark), Pirot–Sereni doubling regularization and Vu's local-density choosability bound (Corollary 2.11), lower bounds on proper `L`-colourings (Theorem 2.12, unconditional exponential-average and Lambert-W forms plus repaired minimum-degree geometric-mean form), and the relative free-energy lower bound (`relativeFreeEnergy_ge_one_sub`). |
+| [`Papers/arxiv_2303_15367/ListConcentration.lean`](Papers/arxiv_2303_15367/ListConcentration.lean) | Independent-set short-list `Ber(p)`-domination (Theorem 3.6), Molloy's resampling-coupling list-size concentration on `G \ {v}` (Lemma 3.7), exponential list-size concentration (Corollary 3.8) and size-biased full-graph bound, deterministic neighbour-recolouring lemma, and local recolouring of triangle-free graphs (Theorem 2.7). |
+| [`Papers/arxiv_2303_15367/HighGirthThawing.lean`](Papers/arxiv_2303_15367/HighGirthThawing.lean) | High-girth BFS-layer independence and unique-parent tree structure, independent-set single-vertex recolouring reachability, deterministic bottom-up layer recolouring, upward-percolation domination on padded `(Δ - 1)`-ary trees, and `O((ln n)^2)`-looseness and `1`-thawedness w.h.p. for high-girth graphs (Theorem 2.8, finite-`n` `1 - 1/n` and asymptotic `Filter.Tendsto` forms). |
+| [`Papers/arxiv_2303_15367/Constructions.lean`](Papers/arxiv_2303_15367/Constructions.lean) | Self-contained proof of the Bonamy–Bousquet–Perarnau high-girth regular frozen-colouring construction via `SL₂(ℤ)` ping-pong and modular lifts of `K_{d+1}` (Proposition 3.10), remainder-graph construction, and disjoint-union graphs with `Θ(n)` `1`-frozen vertices w.h.p. (Proposition 3.11, in probability, counting-ratio, and asymptotic `Filter.Tendsto` forms). |
 | [`Papers/arxiv_2303_15367/Errata.lean`](Papers/arxiv_2303_15367/Errata.lean) | Machine-checked counterexamples refuting the four minor formalization notes in `arXiv:2303.15367v1` (`erratum_concentration_six_mul_counterexample`, `erratum_percolation_six_mul_counterexample`, `erratum_count_missing_min_degree_counterexample`, `erratum_mol_list_conc_full_graph_pos_corr_counterexample`). |
 
 ## Paper-to-Lean Result Index
@@ -168,9 +170,9 @@ theorem that carries all downstream results of the paper intact.
 
 ## Scope Notes
 
-- Background survey results cited in Section 2 for context (`thm:ach-rigid`, `thm:mol-frozen`,
-  `thm:ach-loose`, `thm:mol-loose`, `thm:Anton`) and informal meta-assumption (`meta-hyp`) are not
-  used in the paper's proofs and are not formalized.
-- Proposition `prop:k-lift` (cited from Bonamy–Bousquet–Perarnau 2021) is proved from scratch in
+- Background survey results cited in Section 2 for context (Theorems 2.3–2.6 and Theorem 2.13)
+  and the informal meta-assumption (Hypothesis 1) are not used in the paper's proofs and are
+  not formalized.
+- Proposition 3.10 (cited from Bonamy–Bousquet–Perarnau 2021) is proved from scratch in
   `Constructions.lean` rather than axiomatized, so the entire formalization depends only on
   standard Lean axioms.

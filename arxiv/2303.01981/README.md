@@ -1,5 +1,7 @@
 # Several Inequalities Concerning Interpolation in Classical Fourier Analysis
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Runzhe Zhang and Hua Wang, *"Several inequalities concerning interpolation in classical Fourier analysis"*, `arXiv:2303.01981v1` (submitted 2023-03-02).
 
 ## Formalization Notes

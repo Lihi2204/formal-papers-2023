@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yann Disser, Nils Mosis, "A unified worst
-   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v1),
+   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v2),
    https://arxiv.org/abs/2309.14034. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2309_14034.DantzigLemma24
 
 This module formalizes the quasi-twin invariant (`IsQuasiTwin`), the pending-origin invariant
 (`PendingOriginInv`), and the repaired pivot-rule reduction lemma (`repaired_pr_conditions`) from
-Disser and Mosis (`arXiv:2309.14034v1`, Section 4), under standard Lean axioms.
+Disser and Mosis (`arXiv:2309.14034v2`, Section 4), under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ Disser and Mosis (`arXiv:2309.14034v1`, Section 4), under standard Lean axioms.
 ## Source correspondence
 
 * `main_arXiv.tex`: Lemma `\label{pr conditions}` (lines
-  1747–1772 of `arXiv:2309.14034v1`).
+  1747–1772 of `arXiv:2309.14034v2`).
 
 ## Formalization Notes
 

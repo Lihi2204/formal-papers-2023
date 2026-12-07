@@ -1,5 +1,7 @@
 # Formalization of *The Rational Hull of Modules* (`arXiv:2309.12621v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gangyong Lee, *The rational hull of modules* (`arXiv:2309.12621v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All sound definitions, propositions, lemmas, theorems, corollaries, and concrete examples in `main.tex` (Sections 1–4) are formalized, while **Corollary 4.10** (`main.tex:673-678`, `arXiv:2309.12621v1`) is formally refuted as stated by a counterexample over $\mathbb{Z}$ with $M = \mathbb{Q}/\mathbb{Z}$ and sharply repaired under the additional polyform hypothesis (`[Module.IsPolyform Rᵐᵒᵖ M]`).
 
 ## Source & Attribution
@@ -20,7 +22,7 @@ Lean 4 formalization of Gangyong Lee, *The rational hull of modules* (`arXiv:230
   - In `Papers/arxiv_2309_12621/PolyformEndomorphism.lean`, `Papers.arxiv_2309_12621.not_isRightSelfInjective_end_ratModInt`, `Papers.arxiv_2309_12621.isEmpty_maximalRightQuotientEnd_ringEquiv_endRationalHull_ratModInt`, and `Papers.arxiv_2309_12621.not_forall_isQuasiInjective_maximalRightQuotientEnd_ringEquiv` formalize this counterexample disproof (with standing-hypothesis non-vacuity witness `Papers.arxiv_2309_12621.nonvacuity_quasiInjectiveModule`), while `Papers.arxiv_2309_12621.maximalRightQuotientEndRingEquivEndRationalHull` proves the sharp repair under the additional hypothesis `[Module.IsPolyform Rᵐᵒᵖ M]`. All subsequent results in Section 4 (Example 4.11, Corollary 4.12, and Corollary 4.13) depend only on Proposition 4.9, Theorem 4.1, and Remark 4.2, and are formalized in full.
 - **Example 4.7 proof step (`main.tex:629`, `arXiv:2309.12621v1`)**:
   - For $Q = \prod_{n=1}^\infty \mathbb{Z}_2$, the eventually-constant subring $R \le Q$, and $I = \{(a_n) \in Q \mid a_n = 0 \text{ eventually}\}$, line 629 writes $(1+I)r = 0+I$ for all $r \in R \setminus \{1\}$, forcing $r = 1$ for $(1+I)r \neq 0+I$. More accurately, $(1+I)r = 0+I$ holds iff $r \in I$ (eventually $0$), while $(1+I)r \neq 0+I$ holds iff $r \in R \setminus I$ (eventually $1$). For every $r \in R \setminus I$ and $q = (0, 1, 0, 1, \dots)$, $qr \notin R$ still holds, and `Papers.arxiv_2309_12621.not_isRelDense_cofiniteConst_quotient` (`Papers/arxiv_2309_12621/CofiniteConstExample.lean`) proves the non-density statement directly.
-- **Open Question 2.21 (`main.tex:415-416`, `arXiv:2309.12621v1`)**:
+- **Open Question 1 (`main.tex:415-416`, `arXiv:2309.12621v1`)**:
   - The question asking whether the rational hull of a continuous module is always continuous is posed as an open problem (`\begin{quest}`) in the source and is not a claim.
 
 ## Scope & Summary
@@ -40,7 +42,6 @@ Lean 4 formalization of Gangyong Lee, *The rational hull of modules* (`arXiv:230
 
 ## Module Map
 
-- `Papers/arxiv_2309_12621.lean` — Top-level umbrella importing all paper modules.
 - `Papers/arxiv_2309_12621/Basic.lean` — Sections 1–2.1: dense and relatively dense submodules, rational hulls, rational completeness, unique extensions, and $\mathrm{End}_R(M) \hookrightarrow \mathrm{End}_R(\widetilde{E}(M))$.
 - `Papers/arxiv_2309_12621/ContinuousAndExamples.lean` — Section 2.2: permanence to $\widetilde{E}(M)$ for quasi-continuous, quasi-injective, and extending modules, plus separating examples.
 - `Papers/arxiv_2309_12621/Counterexamples.lean` — Section 3: non-Noetherian infinite direct-sum counterexamples (`Remark 3.3`, `Example 3.7`).
@@ -48,4 +49,4 @@ Lean 4 formalization of Gangyong Lee, *The rational hull of modules* (`arXiv:230
 - `Papers/arxiv_2309_12621/QuotientEndomorphism.lean` — Corollary 2.19, Remark 2.20, and Section 4.1 (`Theorem 4.1`–`Corollary 4.6`).
 - `Papers/arxiv_2309_12621/CofiniteConstExample.lean` — Section 4.1 (`Example 4.7`): flat non-projective counterexample over $\prod_{n \in \mathbb{N}} \mathbb{Z}_2$ and its eventually-constant subring.
 - `Papers/arxiv_2309_12621/PolyformEndomorphism.lean` — Section 4.2 (`Lemma 4.8`–`Corollary 4.13`, including Corollary 4.10 disproof and polyform repair).
-- `PaperLib/RingTheory/MaximalQuotient/{RationalHull,ContinuousModule,Polyform,QuotientRing}.lean` — Reusable library modules for injective envelopes, relative density, rational hulls, continuous/quasi-continuous modules, polyform modules, Utumi's endomorphism theorem, and maximal right rings of quotients.
+- `PaperLib/RingTheory/Localization/MaximalQuotient/{RationalHull,ContinuousModule,Polyform,QuotientRing}.lean` and `PaperLib/RingTheory/OreLocalization/ConductorIdeal.lean` — Reusable library modules for injective envelopes, relative density, rational hulls, continuous/quasi-continuous modules, polyform modules, Utumi's endomorphism theorem, maximal right rings of quotients, and right Noetherian rings.

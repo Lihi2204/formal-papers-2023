@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2305_04604.Defs
 
 import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+import Mathlib.Topology.Compactness.Compact
 import TauCeti.InformationTheory.KullbackLeibler.Pinsker
 
 /-!
@@ -29,7 +30,8 @@ Rate-Distortion-Perception Function under $f$-Divergence Perception Constraints*
    of the second argument.
 3. Channel, expected distortion, mutual information, joint KL decomposition, log-sum convexity,
    KL data-processing, and Pinsker's inequality.
-4. Remark 1 convexity of `rdpf` / `fRdpf` and interior right-continuity `rdpf_tendsto_add_right`.
+4. Remark 1 convexity of `rdpf` / `fRdpf`, interior right-continuity `rdpf_tendsto_add_right`, and
+   general nonempty right-continuity `fRdpf_tendsto_add_right_of_nonempty`.
 -/
 
 public section
@@ -1069,6 +1071,213 @@ theorem rdpf_tendsto_add_right {X : Type*} [Fintype X] {p : PMF X} {d : X → X 
     simpa only [zero_mul,
       sub_zero] using tendsto_const_nhds.sub (hdiv.mul_const (rdpf p d D_div D₀ P₀'))
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' htend_low tendsto_const_nhds hlower hupper
+
+private lemma mutualInfo_eq_sum_mul_log_sub {X Y : Type*} [Fintype X] [Fintype Y]
+    (p : PMF X) (Q : X → PMF Y) :
+    mutualInfo p Q =
+      (∑ x : X, (p x).toReal * ∑ y : Y, (Q x y).toReal * Real.log (Q x y).toReal) -
+        ∑ y : Y, (inducedMarginal p Q y).toReal * Real.log (inducedMarginal p Q y).toReal := by
+  rw [mutualInfo_def]
+  have hterm : ∀ x : X, ∀ y : Y,
+      (p x).toReal * (Q x y).toReal *
+          Real.log ((Q x y).toReal / (inducedMarginal p Q y).toReal) =
+        (p x).toReal * ((Q x y).toReal * Real.log (Q x y).toReal) -
+          (p x).toReal * (Q x y).toReal * Real.log (inducedMarginal p Q y).toReal := by
+    intro x y
+    rcases eq_or_lt_of_le (ENNReal.toReal_nonneg : 0 ≤ (p x).toReal) with hpx | hpx
+    · simp [← hpx]
+    rcases eq_or_lt_of_le (ENNReal.toReal_nonneg : 0 ≤ (Q x y).toReal) with hQ | hQ
+    · simp [← hQ]
+    have hm : 0 < (inducedMarginal p Q y).toReal := toReal_inducedMarginal_pos_of_pos hpx hQ
+    rw [Real.log_div hQ.ne' hm.ne']; ring
+  simp_rw [hterm, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  congr 1
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  rw [← Finset.sum_mul, ← toReal_inducedMarginal_apply]
+
+private lemma tendsto_finset_sum_nhds {ι : Type*} (s : Finset ι) {g : ι → ℕ → ℝ} {a : ι → ℝ}
+    (h : ∀ i ∈ s, Tendsto (g i) atTop (𝓝 (a i))) :
+    Tendsto (fun n ↦ ∑ i ∈ s, g i n) atTop (𝓝 (∑ i ∈ s, a i)) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih =>
+    simp only [Finset.sum_insert hi]
+    exact (h i (Finset.mem_insert_self i s)).add
+      (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+
+private lemma sum_iSup_le_iSup_choice {ι α : Type*} [Nonempty α] (s : Finset ι)
+    (g : ι → α → ℝ≥0∞) :
+    (∑ i ∈ s, ⨆ a : α, g i a) ≤ ⨆ r : ι → α, ∑ i ∈ s, g i (r i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    exact le_iSup_of_le (fun _ ↦ Classical.arbitrary α) le_rfl
+  | @insert i s hi ih =>
+    rw [Finset.sum_insert hi, ENNReal.iSup_add]
+    refine iSup_le fun a ↦ ?_
+    refine (add_le_add_right ih _).trans ?_
+    rw [ENNReal.add_iSup]
+    refine iSup_le fun r ↦ ?_
+    refine le_iSup_of_le (Function.update r i a) ?_
+    rw [Finset.sum_insert hi, Function.update_self]
+    gcongr with j hj
+    rw [Function.update_of_ne (ne_of_mem_of_not_mem hj hi)]
+
+private lemma pmfCsiszarFDiv_le_of_tendsto_bound {X : Type*} [Finite X] {f : ℝ → ℝ}
+    (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0) (p : PMF X) {qSeq : ℕ → PMF X}
+    {qBar : PMF X} (hq : ∀ x : X, Tendsto (fun n ↦ (qSeq n x).toReal) atTop (𝓝 (qBar x).toReal))
+    {b : ℕ → ℝ} {P : ℝ} (hb : Tendsto b atTop (𝓝 P))
+    (hbound : ∀ n, pmfCsiszarFDiv f p (qSeq n) ≤ ENNReal.ofReal (b n)) :
+    pmfCsiszarFDiv f p qBar ≤ ENNReal.ofReal P := by
+  have : Fintype X := Fintype.ofFinite X
+  rw [pmfCsiszarFDiv_eq_sum_perspective hf]
+  let Qrat := {q : ℚ // (0 : ℝ) < q}
+  let term : X → Qrat → ℝ → ℝ≥0∞ := fun x q v ↦
+    ENNReal.ofReal (max 0 (fDivRightSlope f (fDivSubgrad f) q * (p x).toReal +
+      (f q - fDivSubgrad f * ((q : ℝ) - 1) - fDivRightSlope f (fDivSubgrad f) q * q) * v))
+  have hpersp : ∀ (q : PMF X) (x : X),
+      csiszarPerspective f (p x).toReal (q x).toReal = ⨆ r : Qrat, term x r (q x).toReal :=
+    fun q x ↦ csiszarPerspective_eq_iSup_affine hf hf1 ENNReal.toReal_nonneg ENNReal.toReal_nonneg
+  simp_rw [hpersp qBar]
+  have : Nonempty Qrat := ⟨⟨(1 : ℚ), by norm_num⟩⟩
+  refine (sum_iSup_le_iSup_choice Finset.univ (fun x r ↦ term x r (qBar x).toReal)).trans
+    (iSup_le fun r ↦ ?_)
+  have hlim_lhs : Tendsto (fun n ↦ ∑ x : X, term x (r x) (qSeq n x).toReal) atTop
+      (𝓝 (∑ x : X, term x (r x) (qBar x).toReal)) := by
+    let termR : X → ℝ → ℝ := fun x v ↦
+      max 0 (fDivRightSlope f (fDivSubgrad f) (r x) * (p x).toReal +
+        (f (r x) - fDivSubgrad f * (((r x : ℚ) : ℝ) - 1) -
+          fDivRightSlope f (fDivSubgrad f) (r x) * (r x)) * v)
+    have hsumR : Tendsto (fun n ↦ ∑ x : X, termR x (qSeq n x).toReal) atTop
+        (𝓝 (∑ x : X, termR x (qBar x).toReal)) :=
+      tendsto_finset_sum_nhds Finset.univ fun x _ ↦
+        (continuous_zero.max (continuous_const.add (continuous_const.mul continuous_id)))
+          |>.continuousAt.tendsto.comp (hq x)
+    have hlim_ofReal := ENNReal.continuous_ofReal.continuousAt.tendsto.comp hsumR
+    have hnonneg : ∀ (q : PMF X),
+        ENNReal.ofReal (∑ x : X, termR x (q x).toReal) = ∑ x : X, term x (r x) (q x).toReal :=
+      fun q ↦ ENNReal.ofReal_sum_of_nonneg fun x _ ↦ le_max_left 0 _
+    simpa only [Function.comp_def, hnonneg] using hlim_ofReal
+  have hlim_rhs : Tendsto (fun n ↦ ENNReal.ofReal (b n)) atTop (𝓝 (ENNReal.ofReal P)) :=
+    ENNReal.continuous_ofReal.continuousAt.tendsto.comp hb
+  refine le_of_tendsto_of_tendsto hlim_lhs hlim_rhs (Eventually.of_forall fun n ↦ ?_)
+  calc ∑ x : X, term x (r x) (qSeq n x).toReal
+      ≤ ∑ x : X, csiszarPerspective f (p x).toReal (qSeq n x).toReal := by
+        refine Finset.sum_le_sum fun x _ ↦ ?_
+        rw [hpersp]
+        exact le_iSup (fun q : Qrat ↦ term x q (qSeq n x).toReal) (r x)
+    _ = pmfCsiszarFDiv f p (qSeq n) := (pmfCsiszarFDiv_eq_sum_perspective hf p (qSeq n)).symm
+    _ ≤ ENNReal.ofReal (b n) := hbound n
+
+/-- General right-continuity of `fRdpf` along `(D + ε, P + ε)` as `ε → 0⁺` whenever
+`fFeasibleSet p d f D P` is nonempty and `0 ≤ P`, with no interior-feasibility assumption. -/
+theorem fRdpf_tendsto_add_right_of_nonempty {X : Type*} [Fintype X] {p : PMF X} {d : X → X → ℝ}
+    {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0) {D P : ℝ} (_hP : 0 ≤ P)
+    (hne : (fFeasibleSet p d f D P).Nonempty) :
+    Tendsto (fun ε : ℝ ↦ fRdpf p d f (D + ε) (P + ε)) (𝓝[>] 0) (𝓝 (fRdpf p d f D P)) := by
+  have hne' : (feasibleSet p d (pmfCsiszarFDiv f) D P).Nonempty := by
+    simpa only [fFeasibleSet_def] using hne
+  have hupper : ∀ᶠ ε : ℝ in 𝓝[>] 0, fRdpf p d f (D + ε) (P + ε) ≤ fRdpf p d f D P :=
+    eventually_nhdsWithin_of_forall fun ε hε ↦ by
+      simp only [Set.mem_Ioi] at hε
+      rw [fRdpf_def, fRdpf_def]
+      exact rdpf_mono (by linarith) (by linarith) hne'
+  have hlower : ∀ δ > 0, ∀ᶠ ε : ℝ in 𝓝[>] 0,
+      fRdpf p d f D P - δ ≤ fRdpf p d f (D + ε) (P + ε) := by
+    intro δ hδ
+    by_contra hnot
+    have hnot' : ∀ N : ℕ, ∃ ε ∈ Set.Ioo (0 : ℝ) (1 / ((N : ℝ) + 1)),
+        fRdpf p d f (D + ε) (P + ε) < fRdpf p d f D P - δ := by
+      intro N
+      have hmem : Set.Ioo (0 : ℝ) (1 / ((N : ℝ) + 1)) ∈ 𝓝[>] (0 : ℝ) :=
+        Ioo_mem_nhdsGT (by positivity)
+      by_contra hnone
+      push Not at hnone
+      exact hnot (Filter.mem_of_superset hmem hnone)
+    choose eps heps_mem heps_lt using hnot'
+    have hQ_ex : ∀ n : ℕ, ∃ Q ∈ fFeasibleSet p d f (D + eps n) (P + eps n),
+        mutualInfo p Q < fRdpf p d f D P - δ := fun n ↦ by
+      have hne_n : (fFeasibleSet p d f (D + eps n) (P + eps n)).Nonempty := by
+        rw [fFeasibleSet_def]
+        exact hne'.mono
+          (feasibleSet_mono (by linarith [(heps_mem n).1]) (by linarith [(heps_mem n).1]))
+      have hlt_n : sInf (mutualInfo p '' fFeasibleSet p d f (D + eps n) (P + eps n)) <
+          fRdpf p d f D P - δ := by
+        have h := heps_lt n
+        rwa [fRdpf_def, rdpf_def, ← fFeasibleSet_def] at h
+      have hlt := exists_lt_of_csInf_lt (hne_n.image _) hlt_n
+      rcases hlt with ⟨_, ⟨Q, hQ, rfl⟩, hlt⟩
+      exact ⟨Q, hQ, hlt⟩
+    choose QSeq hQSeq_feas hQSeq_lt using hQ_ex
+    obtain ⟨MBar, _, φ, hφ, hMBar⟩ := (isCompact_univ_pi fun (_ : X × X) ↦
+      isCompact_Icc (a := (0 : ℝ)) (b := 1)).tendsto_subseq
+        (x := fun n (xy : X × X) ↦ (QSeq n xy.1 xy.2).toReal) fun n xy _ ↦
+          ⟨ENNReal.toReal_nonneg, by
+            simpa only [ENNReal.toReal_one] using
+              ENNReal.toReal_mono ENNReal.one_ne_top (PMF.coe_le_one (QSeq n xy.1) xy.2)⟩
+    have hMBar_pt : ∀ x y : X, Tendsto (fun k ↦ (QSeq (φ k) x y).toReal) atTop
+        (𝓝 (MBar (x, y))) := fun x y ↦ (tendsto_pi_nhds.mp hMBar) (x, y)
+    have hMBar_nn : ∀ x y : X, 0 ≤ MBar (x, y) := fun x y ↦
+      ge_of_tendsto (hMBar_pt x y) (Eventually.of_forall fun _ ↦ ENNReal.toReal_nonneg)
+    have hMBar_sum : ∀ x : X, ∑ y : X, MBar (x, y) = 1 := fun x ↦ by
+      have hsum := tendsto_finset_sum_nhds (Finset.univ : Finset X) fun y _ ↦ hMBar_pt x y
+      simp_rw [PMF.sum_toReal_eq_one] at hsum
+      exact tendsto_nhds_unique hsum tendsto_const_nhds
+    let QBar : X → PMF X := fun x ↦ PMF.ofFintype (fun y ↦ ENNReal.ofReal (MBar (x, y))) (by
+      rw [← ENNReal.ofReal_sum_of_nonneg fun y _ ↦ hMBar_nn x y, hMBar_sum x, ENNReal.ofReal_one])
+    have hQBar_tend : ∀ x y : X, Tendsto (fun k ↦ (QSeq (φ k) x y).toReal) atTop
+        (𝓝 (QBar x y).toReal) := fun x y ↦ by
+      simpa only [QBar, PMF.ofFintype_apply, ENNReal.toReal_ofReal (hMBar_nn x y)] using
+        hMBar_pt x y
+    have heps_tend : Tendsto (fun k ↦ eps (φ k)) atTop (𝓝 0) := by
+      refine squeeze_zero (fun k ↦ (heps_mem (φ k)).1.le) (fun k ↦ (heps_mem (φ k)).2.le) ?_
+      have h0 : Tendsto (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+        tendsto_one_div_add_atTop_nhds_zero_nat
+      exact h0.comp hφ.tendsto_atTop
+    have hD_le : expectedDistortion p QBar d ≤ D := by
+      have hdist_tend : Tendsto (fun k ↦ expectedDistortion p (QSeq (φ k)) d) atTop
+          (𝓝 (expectedDistortion p QBar d)) := by
+        simp_rw [expectedDistortion_def]
+        exact tendsto_finset_sum_nhds Finset.univ fun x _ ↦
+          tendsto_finset_sum_nhds Finset.univ fun y _ ↦
+            (tendsto_const_nhds.mul (hQBar_tend x y)).mul tendsto_const_nhds
+      have hD_tend : Tendsto (fun k ↦ D + eps (φ k)) atTop (𝓝 D) := by
+        simpa only [add_zero] using tendsto_const_nhds.add heps_tend
+      exact le_of_tendsto_of_tendsto hdist_tend hD_tend
+        (Eventually.of_forall fun k ↦ ((mem_fFeasibleSet_iff ..).mp (hQSeq_feas (φ k))).1)
+    have hP_le : pmfCsiszarFDiv f p (inducedMarginal p QBar) ≤ ENNReal.ofReal P := by
+      have hm_tend : ∀ y : X, Tendsto (fun k ↦ (inducedMarginal p (QSeq (φ k)) y).toReal) atTop
+          (𝓝 (inducedMarginal p QBar y).toReal) := fun y ↦ by
+        simp_rw [toReal_inducedMarginal_apply]
+        exact tendsto_finset_sum_nhds Finset.univ fun x _ ↦ tendsto_const_nhds.mul (hQBar_tend x y)
+      exact pmfCsiszarFDiv_le_of_tendsto_bound hf hf1 p hm_tend
+        (by simpa only [add_zero] using tendsto_const_nhds.add heps_tend)
+        fun k ↦ ((mem_fFeasibleSet_iff ..).mp (hQSeq_feas (φ k))).2
+    have hQBar_feas : QBar ∈ fFeasibleSet p d f D P :=
+      (mem_fFeasibleSet_iff ..).mpr ⟨hD_le, hP_le⟩
+    have hMI_tend : Tendsto (fun k ↦ mutualInfo p (QSeq (φ k))) atTop (𝓝 (mutualInfo p QBar)) := by
+      simp_rw [mutualInfo_eq_sum_mul_log_sub]
+      refine Tendsto.sub ?_ ?_
+      · refine tendsto_finset_sum_nhds Finset.univ fun x _ ↦ tendsto_const_nhds.mul ?_
+        refine tendsto_finset_sum_nhds Finset.univ fun y _ ↦ ?_
+        exact Real.continuous_mul_log.continuousAt.tendsto.comp (hQBar_tend x y)
+      · refine tendsto_finset_sum_nhds Finset.univ fun y _ ↦ ?_
+        refine Real.continuous_mul_log.continuousAt.tendsto.comp ?_
+        simp_rw [toReal_inducedMarginal_apply]
+        exact tendsto_finset_sum_nhds Finset.univ fun x _ ↦ tendsto_const_nhds.mul (hQBar_tend x y)
+    have hMI_le : mutualInfo p QBar ≤ fRdpf p d f D P - δ :=
+      le_of_tendsto hMI_tend (Eventually.of_forall fun k ↦ (hQSeq_lt (φ k)).le)
+    have hrdpf_le : fRdpf p d f D P ≤ mutualInfo p QBar := by
+      rw [fRdpf_def]
+      exact rdpf_le_of_mem_feasibleSet (by simpa only [fFeasibleSet_def] using hQBar_feas)
+    linarith
+  refine tendsto_order.mpr ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
+  · have hδ : 0 < (fRdpf p d f D P - a) / 2 := by linarith
+    exact (hlower ((fRdpf p d f D P - a) / 2) hδ).mono fun ε hε ↦ by linarith
+  · exact hupper.mono fun ε hε ↦ hε.trans_lt hb
 
 end RDPFConvexityAndContinuity
 

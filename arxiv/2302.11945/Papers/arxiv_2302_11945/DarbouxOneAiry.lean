@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -42,7 +42,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the Airy separation-of-variables solution, differential-operator evaluations, and
 Laurenzi derivative-reduction polynomials for the 2D Darboux space $D_{\mathrm{I}}$ from
-Section 3.1 (lines 262–291) of Marquette–Zhang–Zhang (`arXiv:2302.11945v1`).
+Section 3.1 (lines 262–291) of Marquette–Zhang–Zhang (`arXiv:2302.11945v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Section 3.1 (lines 262–291) of Marquette–Zhang–Zhang (`arXiv:2302.11945v1`
   differential-operator evaluations on `Ψ_r(x, y) = X(x) * a₃ exp(sr * y)`.
 * `erratum_eq30_scaling`, `erratum_eq30_alpha_scaling`, `erratum_eq30_shift`,
   `erratum_line271_F_sign`, `erratum_line272_X₂_coeffs`: counterexamples to `\eqref{eq:30}` and
-  lines 271–272 of `arXiv:2302.11945v1`.
+  lines 271–272 of `arXiv:2302.11945v2`.
 * `laurenziP`, `laurenziQ`, `iteratedDeriv_eq_laurenzi`, `darbouxOne_airy_iteratedDeriv`,
   `laurenziP_eq_sum`, `laurenziQ_eq_sum`: recurrence, Airy derivative reduction, and verified
   Abramochkin–Razueva (`MR3798007`) binomial-Pochhammer closed forms for the Laurenzi polynomials.
@@ -63,7 +63,7 @@ Section 3.1 (lines 262–291) of Marquette–Zhang–Zhang (`arXiv:2302.11945v1`
 ## Source correspondence
 
 * Section 3.1, lines 262–291 (`\label{eq:30}`, Abramochkin–Razueva `MR3798007`) of
-  Marquette–Zhang–Zhang, `arXiv:2302.11945v1`.
+  Marquette–Zhang–Zhang, `arXiv:2302.11945v2`.
 
 ## Formalization Notes
 

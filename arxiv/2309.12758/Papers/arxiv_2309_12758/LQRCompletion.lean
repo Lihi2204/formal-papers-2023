@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Integration
 Formalization of the discrete-time LQR completion-of-squares identities (`\eqref{eq:EJ}`) and
 the DARE value-function lower bounds (`\eqref{eq:Vopt_lb}`) of Robert D. McAllister and Peyman
 Mohajerin Esfahani, *Distributionally Robust Model Predictive Control: Closed-loop Guarantees
-and Scalable Algorithms*, `arXiv:2309.12758v1` (`paper.tex`, `753-768` and `807-817`), under
+and Scalable Algorithms*, `arXiv:2309.12758v2` (`paper.tex`, `753-768` and `807-817`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 - Section 4.3 (`753-768`): `lqrDetResidual`, `lqrDistResidual`, `expectedCostL_eq_dare_completion`,
   `worstCaseCost_ge_dare_lowerBound`, `optimalValue_ge_dare_lowerBound`.
 - Section 4.3 (`807-817`): `expectedCostL_dare_diff`.

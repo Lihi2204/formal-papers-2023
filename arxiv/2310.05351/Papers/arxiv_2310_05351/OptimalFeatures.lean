@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiachen Jiang, Jinxin Zhou, Peng Wang, Qing
    Qu, Dustin Mixon, Chong You, Zhihui Zhu, "Generalized Neural Collapse for a Large Number of
-   Classes", arXiv:2310.05351 (v1), https://arxiv.org/abs/2310.05351v1. Original paper copyright
+   Classes", arXiv:2310.05351 (v3), https://arxiv.org/abs/2310.05351v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,10 +15,10 @@ public import Papers.arxiv_2310_05351.Setup
 public import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
 
 /-!
-# Optimal Features for Fixed Classifier (`arXiv:2310.05351v1`, Appendix C.2)
+# Optimal Features for Fixed Classifier (`arXiv:2310.05351v3`, Appendix C.2)
 
 Characterization of the optimal unit-norm feature vector for a fixed classifier `W : OB d K` and
-class `k : Fin K` when `w_k ∉ conv({w_j}_{j ≠ k})` (`arXiv:2310.05351v1`, Appendix C.2):
+class `k : Fin K` when `w_k ∉ conv({w_j}_{j ≠ k})` (`arXiv:2310.05351v3`, Appendix C.2):
 
 1. **Orthogonal projection onto `otherWeightsHull W k`**: existence, minimum-distance attainment,
    variational inner-product characterization, uniqueness `projOtherWeights`, and the normalized

@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2312.13934v1`: *Hypercyclic shifts on lattice graphs*
+# Formalization of `arXiv:2312.13934v2`: *Hypercyclic shifts on lattice graphs*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Hypercyclic shifts on lattice graphs*
 - **Author(s)**: Anton Baranov, Andrei Lishanskii, Dimitris Papathanasiou
 - **Copyright**: Copyright © 2023 Anton Baranov, Andrei Lishanskii, Dimitris Papathanasiou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.13934 (`arXiv:2312.13934v1`); arXiv math.FA (2023)
+- **Source**: https://arxiv.org/abs/2312.13934 (`arXiv:2312.13934v2`); arXiv math.FA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This repository contains a complete, `sorry`-free Lean 4 formalization of every formalizable theorem, proposition, example, and remark in `main.tex` (`arXiv:2312.13934v1`, dated `2023-12-21`, 1,102 compiled lines up to `\end{document}`). All proofs run strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or unproven hypotheses, and all declarations live inside `namespace Papers.arxiv_2312_13934`.
+This repository contains a complete, `sorry`-free Lean 4 formalization of every formalizable theorem, proposition, example, and remark in `main.tex` (`arXiv:2312.13934v2`, dated `2023-12-21`, 1,102 compiled lines up to `\end{document}`). All proofs run strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or unproven hypotheses, and all declarations live inside `namespace Papers.arxiv_2312_13934`.
 
 Upstream carriers and dynamical criteria reused directly include `SequenceSpace.WeightedLp`, `C0DirectSum`, `lp`, `ZeroAtInftyContinuousMap`, `Digraph`, `Dynamics.IsHypercyclic`, `Dynamics.IsTopologicallyWeaklyMixing`, `Dynamics.IsTopologicallyMixing`, and `SchauderBasis.CoordSeqSpace`.
 

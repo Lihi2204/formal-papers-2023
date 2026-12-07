@@ -9,15 +9,18 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import PaperLib.Probability.Distributions.HermiteCovariance
+public import PaperLib.Probability.Moments.OrliczPsiNorm
 public import PaperLib.Statistics.HighDimensional.SubgaussianMatrixRIP
 public import PaperLib.Statistics.Nonparametric.EmpiricalCdf
 public import Papers.arxiv_2311_13219.Defs
-public import Papers.arxiv_2311_13219.GaussianProduct
 public import TauCeti.Probability.Distributions.Rademacher.Basic
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.Independence.CharacteristicFunction
+import Papers.arxiv_2311_13219.GaussianProduct
 import TauCeti.Analysis.InnerProductSpace.BilinearNet
 import TauCeti.MeasureTheory.Constructions.Pi
 import TauCeti.Probability.Distributions.Dirac
@@ -1154,7 +1157,7 @@ theorem lemma10_literal_gaussian_counterexample :
   exact hle.trans_lt (by
     rw [show -(6 : ℝ) ^ 2 / 2 = -18 by norm_num]; exact sub_lt_sub_left hchi_gt 1)
 
-/-! ### 5. Upper Nuclear-Norm RIP (App. A.1 Lemma 12) & Fixed-PSD Eq. (27) + Counterexample -/
+/-! ### 5. Upper Nuclear-Norm RIP (App. A.1 Lemma 12) & Fixed-PSD Eq. (42) + Counterexample -/
 
 /-- **Deterministic covariance-to-nuclear-RIP bridge**: if `m ≥ 1` and
 `spectralNorm ((1 / m) • ∑ᵢ aᵢ aᵢᵀ - 1) ≤ δ`, then `HasUpperNuclearRIP a (1 + δ)` holds. -/
@@ -1379,7 +1382,8 @@ theorem measureL1_posSemidef_le_of_fixed {m n : ℕ} (hm : 1 ≤ m)
         nsmul_eq_mul, ← hL1_eq]; field_simp [hm_pos.ne']
     rw [hsum_eq] at hle_t; linarith [(le_abs_self _).trans hle_t, show t = δ * X.traceNorm from rfl]
 
-/-- **Counterexample to the literal linear-in-$\delta$ rate in `\label{RIP_1}`**: at `n = 1`,
+/-- **Counterexample to the literal linear-in-`δ` rate in Lemma 12**
+(`Adversarial_PhaseLift.tex:1269`): at `n = 1`,
 `δ = 1 / 4 ∈ (0, 1 / 2)`, and `m = 640 ≥ 20 * δ⁻² * n = 320`, `HasUpperNuclearRIP a (1 + δ)` under
 `stdGaussianMatrixMeasure 640 1` has probability strictly less than `1 - 2 * exp (-m * δ / 8)`. -/
 theorem lemma11_literal_rate_counterexample :

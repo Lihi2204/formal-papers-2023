@@ -1,5 +1,7 @@
 # Decoherence Reduction via Continuous Dynamical Decoupling (`arXiv:2311.08508`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`) formalization of the analytical theory of magnetic-noise dephasing and continuous dynamical decoupling (CDD) in an $F = 1$ Zeeman multiplet (Sections II–IV of `arXiv:2311.08508`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Complete Lean 4 (`v4.36.0`) formalization of the analytical theory of magnetic-n
 - **Title**: *Decoherence reduction via continuous dynamical decoupling: Analytical study of the role of the noise spectrum*
 - **Author(s)**: J. M. Gomez Llorente, I. Gomez-Ojeda, J. Plata
 - **Copyright**: Copyright © 2023 J. M. Gomez Llorente, I. Gomez-Ojeda, J. Plata (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.08508 (`arXiv:2311.08508`); DOI: https://doi.org/10.1103/PhysRevA.108.052412
+- **Source**: https://arxiv.org/abs/2311.08508 (`arXiv:2311.08508v1`); DOI: https://doi.org/10.1103/PhysRevA.108.052412
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

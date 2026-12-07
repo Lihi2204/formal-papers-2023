@@ -56,11 +56,11 @@ This module isolates:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2304.08238v2`), Section 1, lines 215–288:
+* `main.tex` (`arXiv:2304.08238v5`), Section 1, lines 215–288:
   Theorem 1.1, Eq. (1.4) (`Cond1`), Eq. (1.5) (`Cond2`), `AdmissibleParams`; Corollary 1.2 and
   lines 1065–1075 (`CorollaryParams`, `corollaryParams_iff_admissibleParams_and_ne_zero`); Remark 1
   items (2)–(3) on lines 263–275 (`remark1_2_serrin_zou_gap`, `remark1_3_wang_wei_improvement`).
-* `main.tex` (`arXiv:2304.08238v2`), Section 3.1, lines 458–715:
+* `main.tex` (`arXiv:2304.08238v5`), Section 3.1, lines 458–715:
   Lemma 3.1, `a_1` (`bochnerC1`), Eq. (3.9) (`bochner_algebraic_case1`, `bochner_algebraic_case2`),
   Eq. (3.11) on line 641 whose `α → ∞` limit is `cond2Gap` (`betaParam`, `cond2Gap`, `alpha0Case2`,
   `cond2_iff_cond2Gap_pos`, `betaParam_pos_of_cond2`), and Eq. (3.15) on lines 693–715 (`heAlpha0`,

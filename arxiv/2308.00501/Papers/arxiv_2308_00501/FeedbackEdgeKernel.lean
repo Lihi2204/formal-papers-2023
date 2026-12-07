@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -239,8 +239,8 @@ private lemma graphFEN_filter_le' (G : Graph) (p : ℕ → Bool) :
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_rel_iff' := Iff.rfl }
-  rw [Iso.feedbackEdgeNum_eq iso]
-  exact feedbackEdgeNum_induce_le G.induced S
+  rw [SimpleGraph.Iso.fesNum_eq iso]
+  exact fesNum_induce_le G.induced S
 
 private def filter_ne_iso (G : Graph) {v : ℕ} (hv : v ∈ G.vertices) :
     (⟨G.vertices.filter (fun u => decide (u ≠ v)), G.edges⟩ : Graph).induced ≃g
@@ -280,7 +280,7 @@ private lemma bfvdGe2Init_inv (G0 : Graph) : BFVDGe2Inv G0 (bfvdGe2Init G0) := b
   refine ⟨Graph.nodup_distinctVertices G0, fun v hv => Graph.mem_distinctVertices.mp hv, rfl, ?_,
     fun i j k _ _ => hasBFVDSolution_iso_iff' iso⟩
   rw [graphFEN_eq, graphFEN_eq]
-  exact (Iso.feedbackEdgeNum_eq iso).le
+  exact (SimpleGraph.Iso.fesNum_eq iso).le
 
 private lemma bfvdGe2ReduceStep_inv_progress {G0 G : Graph} (hinv : BFVDGe2Inv G0 G) :
     BFVDGe2Inv G0 (bfvdGe2ReduceStep G) ∧
@@ -396,7 +396,7 @@ private lemma bfvdGe2ReduceExhaustive_card_le (G0 : Graph) :
       Fintype.card_of_subtype G'.vertices.toFinset fun _ => List.mem_toFinset
     rw [h1, List.toFinset_card_of_nodup hnd]
   rw [hvcard] at hcard
-  have hfen' : feedbackEdgeNum G'.induced ≤ graphFEN G0 := by rw [← graphFEN_eq]; exact hfen
+  have hfen' : SimpleGraph.fesNum G'.induced ≤ graphFEN G0 := by rw [← graphFEN_eq]; exact hfen
   exact ⟨hcard.1, hcard.2.trans (by omega)⟩
 
 private theorem computableInPolyTime_bfvdGe2ReduceStep :
@@ -468,9 +468,9 @@ def bfvdGe2TrivialNo : BFVDInstance :=
   ⟨⟨[], []⟩, 0, 0, 0⟩
 
 private lemma graphFEN_empty : graphFEN ⟨[], []⟩ = 0 := by
-  rw [graphFEN_eq, feedbackEdgeNum_eq]
+  rw [graphFEN_eq, SimpleGraph.fesNum_def]
   apply Nat.eq_zero_of_le_zero
-  refine Nat.sInf_le ⟨∅, isFeedbackEdgeSet_iff.mpr ⟨by simp, fun v _ _ =>
+  refine Nat.sInf_le ⟨∅, SimpleGraph.isFeedbackEdgeSet_iff.mpr ⟨by simp, fun v _ _ =>
     (List.not_mem_nil v.2).elim⟩, by simp⟩
 
 private lemma bfvdGe2TrivialYes_mem : bfvdGe2TrivialYes ∈ BFVDGe2 := by
@@ -540,7 +540,7 @@ theorem bfvdGe2Kernel_mem_iff (x : BFVDInstance) : bfvdGe2Kernel x ∈ BFVDGe2 �
     · simp only [htriv, ↓reduceIte, mem_BFVDGe2_iff, mem_BFVD_iff]
       rw [← hsol']
       exact and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
-        hasBFVDSolution_iso_iff' (relabelGraph_induced_iso hnd)
+        hasBFVDSolution_iso_iff' (relabelGraphInducedIso hnd)
   · simp only [hij, ↓reduceIte]
     have hnotx : x ∉ BFVDGe2 := by
       rw [mem_BFVDGe2_iff, mem_BFVD_iff]

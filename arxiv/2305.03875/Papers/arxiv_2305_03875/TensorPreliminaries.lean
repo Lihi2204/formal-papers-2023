@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Pickard, Can Chen, Cooper Stansbury,
    Amit Surana, Anthony M. Bloch, Indika Rajapakse, "Kronecker Product of Tensors and
-   Hypergraphs: Structure and Dynamics", arXiv:2305.03875v2, https://arxiv.org/abs/2305.03875,
+   Hypergraphs: Structure and Dynamics", arXiv:2305.03875v4, https://arxiv.org/abs/2305.03875,
    DOI: https://doi.org/10.1137/23m1592547. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import PaperLib.LinearAlgebra.TensorProduct.ModeProduct
 
 Formalization of Sections 2.1.1 and 2.2 (`main.tex`,
 lines 200–271 and 337–354) of Pickard, Chen, Stansbury, Surana, Bloch, and Rajapakse,
-*Kronecker Product of Tensors and Hypergraphs: Structure and Dynamics* (`arXiv:2305.03875v2`),
+*Kronecker Product of Tensors and Hypergraphs: Structure and Dynamics* (`arXiv:2305.03875v4`),
 together with shared Z-eigenpair (`main.tex:283–288, 492–495`) and two-mode contraction
 infrastructure on `Hypermatrix`.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "A Probabilistic Perspective on Feller, Pollard and the Complete
-Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v1,
+Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v2,
 https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 Nomvelo Karabo Sibisi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,7 +35,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 
 This module formalizes Section 6 of Nomvelo Karabo Sibisi,
 *A Probabilistic Perspective on Feller, Pollard and the Complete Monotonicity of the
-Mittag-Leffler Function* (`arXiv:2301.01466v1`), building on the spectral densities and branch-cut
+Mittag-Leffler Function* (`arXiv:2301.01466v2`), building on the spectral densities and branch-cut
 estimates established in `Papers.arxiv_2301_01466.StieltjesKernel`.
 
 It establishes the Stieltjes and Laplace transform representations of
@@ -72,7 +72,7 @@ All declarations below are in `Papers.arxiv_2301_01466`:
 
 ## Source correspondence
 
-In `MittagLeffler.tex` (`arXiv:2301.01466v1`, Section 6):
+In `MittagLeffler.tex` (`arXiv:2301.01466v2`, Section 6):
 * `\label{eq:LaplaceRabg}`: `rpow_mul_prabhakar_eq_laplace_spectralDensityR`,
   `spectralMeasureR`, `representsLaplaceOnIoi_spectralMeasureR`,
   `isCompletelyMonotoneOnIoi_rpow_mul_prabhakar`,

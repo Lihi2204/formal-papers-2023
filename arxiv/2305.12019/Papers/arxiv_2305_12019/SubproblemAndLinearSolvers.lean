@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Srivathsan Amruth, Xin Yee Lam, "A Foray
    into Parallel Optimisation Algorithms for High Dimension Low Sample Space Generalized
-   Distance Weighted Discrimination problems", arXiv:2305.12019,
+   Distance Weighted Discrimination problems", arXiv:2305.12019v1,
    https://arxiv.org/abs/2305.12019. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,17 +30,17 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Generalized DWD: 1D Barrier Subproblem and Linear System Solvers
 
-This module formalizes Sections 3.2 and 3.3 of Amruth and Lam (`arXiv:2305.12019`):
+This module formalizes Sections 3.2 and 3.3 of Amruth and Lam (`arXiv:2305.12019v1`):
 
-1. **One-Dimensional Barrier Subproblem (`\eqref{eq-1c}`, `\eqref{eq-varphi}`, Section 3.2)**:
+1. **One-Dimensional Barrier Subproblem (Eq. (10), Eq. (12), Section 3.2)**:
    smoothness, positive second derivative, strict convexity on `(0, ∞)`, first-order optimality
    characterization `s - a = (q σ⁻¹) / s^(q + 1)`, existence and uniqueness of the global
    minimizer on `(0, ∞)`, and exact closed-form Newton update step.
-2. **Linear System Solvers (`\eqref{eq-linsys}`, Proposition 3, `\eqref{eq-schur}`, `\eqref{eq-T}`,
+2. **Linear System Solvers (Eq. (8), Proposition 3, Eq. (16), Eq. (17),
    Section 3.3)**: positive definiteness of the `(d + 1) × (d + 1)` saddle-point matrix `A`,
-   explicit genuine two-class `Z ≠ 0` counterexamples documenting the `D` vs. `D²` typographical
-   error in Proposition 3 (`\eqref{eq-Anew}`–`\eqref{eq-H}`), `\eqref{eq-schur}`, and the
-   spectral proximal inverse (`\eqref{eq-T}`), unconditional Sherman–Morrison–Woodbury (SMW2)
+   explicit genuine two-class `Z ≠ 0` counterexamples documenting the `D` vs. `D²` discrepancy
+   in Proposition 3 (Eqs. (13)–(15)), Eq. (16), and the
+   spectral proximal inverse (Eq. (17)), unconditional Sherman–Morrison–Woodbury (SMW2)
    factorization and two-sided inverse identities (`H * H⁻¹ = I`, `A * A⁻¹ = I`) with
    `K = I_n + μ⁻² Zᵀ Z` positive definite and `1 + \bar{y}ᵀ J⁻¹ \bar{y} > 0`, Schur complement
    positivity and unique closed-form solve for `T = L I_d - Z Zᵀ`, and partial spectral
@@ -49,11 +49,11 @@ This module formalizes Sections 3.2 and 3.3 of Amruth and Lam (`arXiv:2305.12019
 
 ## Source correspondence
 
-Read against `HDLSS_DWD.tex` (`arXiv:2305.12019`, Sections 3.2–3.3):
-* Section 3.2 (`\label{eq-varphi}`, lines 869–908): `subproblemPhi`, `subproblemPhiDeriv`,
+Read against `HDLSS_DWD.tex` (`arXiv:2305.12019v1`, Sections 3.2–3.3):
+* Section 3.2 (Eq. (12), lines 869–908): `subproblemPhi`, `subproblemPhiDeriv`,
   `subproblemPhiSecondDeriv`, `strictConvexOn_Ioi_subproblemPhi`, `isMinOn_Ioi_subproblemPhi_iff`,
   `existsUnique_isMinOn_Ioi_subproblemPhi`, `newtonStepSubproblem`, `newtonStepSubproblem_eq`.
-* Section 3.3 (`\label{eq-linsys}`, Proposition 3 `\label{eq-Anew}`–`\label{eq-H}`, lines
+* Section 3.3 (Eq. (8), Proposition 3 Eqs. (13)–(15), lines
   911–1089): `linsysMatrix`, `linsysMatrix_posDef`,
   `proposition3_literal_counterexample`, `linsysMatrix_eq_smw2_decomp`, `smw2MatrixK`,
   `smw2MatrixK_posDef`, `smw2_denom_pos`, `smw2_H_eq_rankOne`, `smw2_H_mul_inv`,
@@ -65,12 +65,13 @@ Read against `HDLSS_DWD.tex` (`arXiv:2305.12019`, Sections 3.2–3.3):
 
 ## Formalization Notes
 
-Proposition 3 (`\label{eq-Anew}`–`\label{eq-H}`), and the inverse of
+Proposition 3 (Eqs. (13)–(15)), Eq. (16), and the inverse of
 `Z Zᵀ + D + \mathcal{T}` (lines 954–995 and 1050–1088) write `D` and `μ` in place of `D²` and
 `μ²`. The genuine two-class `Z ≠ 0` counterexamples `proposition3_literal_counterexample`,
-`schurComplement_literal_counterexample`, and `spectralProxT_literal_counterexample` exhibit
-the literal failure at `d = 1, n = 2, D = 2 I₁`, while the repaired statements hold unconditionally
-for `D = μ I_d` (`μ ≠ 0`).
+`schurComplement_literal_counterexample` (at `d = 1, n = 2, D = 2 I₁`), and
+`spectralProxT_literal_counterexample` (at `d = 3, n = 3, D = 2 I₃, λ₁ = 8 > λ₂ = 2`) exhibit
+the literal failure, while the repaired statements hold unconditionally for `D = μ I_d` (`μ ≠ 0`)
+and `y ≠ 0`.
 -/
 
 public section
@@ -88,13 +89,22 @@ noncomputable section
 def subproblemPhi (q σ a s : ℝ) : ℝ :=
   s ^ (-q) + (σ / 2) * (s - a) ^ 2
 
+theorem subproblemPhi_def (q σ a s : ℝ) :
+    subproblemPhi q σ a s = s ^ (-q) + (σ / 2) * (s - a) ^ 2 := by rfl
+
 /-- First derivative `φ'(s) = -q s^(-q - 1) + σ (s - a)` for `s > 0` (line 893). -/
 def subproblemPhiDeriv (q σ a s : ℝ) : ℝ :=
   -q * s ^ (-q - 1) + σ * (s - a)
 
+theorem subproblemPhiDeriv_def (q σ a s : ℝ) :
+    subproblemPhiDeriv q σ a s = -q * s ^ (-q - 1) + σ * (s - a) := by rfl
+
 /-- Second derivative `φ''(s) = q (q + 1) s^(-q - 2) + σ` for `s > 0` (line 893). -/
 def subproblemPhiSecondDeriv (q σ s : ℝ) : ℝ :=
   q * (q + 1) * s ^ (-q - 2) + σ
+
+theorem subproblemPhiSecondDeriv_def (q σ s : ℝ) :
+    subproblemPhiSecondDeriv q σ s = q * (q + 1) * s ^ (-q - 2) + σ := by rfl
 
 theorem hasDerivAt_subproblemPhi {q σ a s : ℝ} (hs : 0 < s) :
     HasDerivAt (subproblemPhi q σ a) (subproblemPhiDeriv q σ a s) s := by
@@ -181,7 +191,7 @@ private lemma subproblemPhiDeriv_eq_zero_iff {q σ a s : ℝ} (hσ : 0 < σ) (hs
       field_simp [hσ.ne', hpow_ne]
     linarith
 
-/-- First-order optimality condition for `\eqref{eq-varphi}` on `(0, ∞)`: `s > 0` minimizes
+/-- First-order optimality condition for Eq. (12) on `(0, ∞)`: `s > 0` minimizes
 `φ` on `(0, ∞)` if and only if `s - a = (q σ⁻¹) / s^(q + 1)` (line 884). -/
 theorem isMinOn_Ioi_subproblemPhi_iff {q σ a s : ℝ} (hq : 0 < q) (hσ : 0 < σ) (hs : 0 < s) :
     IsMinOn (subproblemPhi q σ a) (Set.Ioi 0) s ↔ s - a = (q * σ⁻¹) / s ^ (q + 1) := by
@@ -225,7 +235,7 @@ theorem isMinOn_Ioi_subproblemPhi_iff {q σ a s : ℝ} (hq : 0 < q) (hσ : 0 < �
         (div_eq_iff hsub_pos.ne').mp hslope.symm
       linarith
 
-/-- Existence and uniqueness of the positive minimizer of `\eqref{eq-varphi}` on `(0, ∞)` for
+/-- Existence and uniqueness of the positive minimizer of Eq. (12) on `(0, ∞)` for
 `q > 0` and `σ > 0` (lines 880–881). -/
 theorem existsUnique_isMinOn_Ioi_subproblemPhi {q σ a : ℝ} (hq : 0 < q) (hσ : 0 < σ) :
     ∃! s ∈ Set.Ioi 0, IsMinOn (subproblemPhi q σ a) (Set.Ioi 0) s := by
@@ -286,6 +296,10 @@ theorem existsUnique_isMinOn_Ioi_subproblemPhi {q σ a : ℝ} (hq : 0 < q) (hσ 
 def newtonStepSubproblem (q σ a s : ℝ) : ℝ :=
   s - subproblemPhiDeriv q σ a s / subproblemPhiSecondDeriv q σ s
 
+theorem newtonStepSubproblem_def (q σ a s : ℝ) :
+    newtonStepSubproblem q σ a s =
+      s - subproblemPhiDeriv q σ a s / subproblemPhiSecondDeriv q σ s := by rfl
+
 /-- Closed-form Newton step formula (line 894):
 `s - φ'(s) / φ''(s) = s ((q (q + 2) σ⁻¹ + a s^(q + 1)) / (q (q + 1) σ⁻¹ + s^(q + 2)))`. -/
 theorem newtonStepSubproblem_eq {q σ a s : ℝ} (hq : 0 < q) (hσ : 0 < σ) (hs : 0 < s) :
@@ -295,46 +309,27 @@ theorem newtonStepSubproblem_eq {q σ a s : ℝ} (hq : 0 < q) (hσ : 0 < σ) (hs
   have hpow_pos : 0 < s ^ (q + 2) := Real.rpow_pos_of_pos hs _
   have hden_pos : 0 < q * (q + 1) * σ⁻¹ + s ^ (q + 2) := by positivity
   have hp1 : s ^ (-q - 2) * s ^ (q + 2) = 1 := by
-    rw [← Real.rpow_add hs]
-    have hexp : -q - 2 + (q + 2) = 0 := by ring
-    rw [hexp, Real.rpow_zero]
+    rw [← Real.rpow_add hs]; simp [Real.rpow_zero]
   have hp2 : s ^ (-q - 1) * s ^ (q + 2) = s := by
-    rw [← Real.rpow_add hs]
-    have hexp : -q - 1 + (q + 2) = 1 := by ring
-    rw [hexp, Real.rpow_one]
+    rw [← Real.rpow_add hs, show -q - 1 + (q + 2) = 1 by ring, Real.rpow_one]
   have hp3 : s ^ (q + 2) = s * s ^ (q + 1) := by
-    have hexp : q + 2 = 1 + (q + 1) := by ring
-    rw [hexp, Real.rpow_add hs, Real.rpow_one]
+    rw [show q + 2 = 1 + (q + 1) by ring, Real.rpow_add hs, Real.rpow_one]
   rw [newtonStepSubproblem, sub_div' h2_pos.ne', ← mul_div_assoc,
     div_eq_div_iff h2_pos.ne' hden_pos.ne']
   dsimp only [subproblemPhiDeriv, subproblemPhiSecondDeriv]
   apply mul_right_cancel₀ hpow_pos.ne'
-  have hlhs :
-      (s * (q * (q + 1) * s ^ (-q - 2) + σ) - (-q * s ^ (-q - 1) + σ * (s - a))) *
-          (q * (q + 1) * σ⁻¹ + s ^ (q + 2)) * s ^ (q + 2) =
-        s * (q * (q + 2) + σ * a * s ^ (q + 1)) * (q * (q + 1) * σ⁻¹ + s ^ (q + 2)) := by
-    calc (s * (q * (q + 1) * s ^ (-q - 2) + σ) - (-q * s ^ (-q - 1) + σ * (s - a))) *
-            (q * (q + 1) * σ⁻¹ + s ^ (q + 2)) * s ^ (q + 2)
-        = (s * (q * (q + 1) * (s ^ (-q - 2) * s ^ (q + 2)) + σ * s ^ (q + 2)) -
-            (-q * (s ^ (-q - 1) * s ^ (q + 2)) + σ * (s - a) * s ^ (q + 2))) *
-              (q * (q + 1) * σ⁻¹ + s ^ (q + 2)) := by ring
-      _ = (s * (q * (q + 1) * 1 + σ * s ^ (q + 2)) -
-            (-q * s + σ * (s - a) * s ^ (q + 2))) *
-              (q * (q + 1) * σ⁻¹ + s ^ (q + 2)) := by rw [hp1, hp2]
-      _ = s * (q * (q + 2) + σ * a * s ^ (q + 1)) *
-            (q * (q + 1) * σ⁻¹ + s ^ (q + 2)) := by rw [hp3]; ring
-  have hrhs :
-      s * (q * (q + 2) * σ⁻¹ + a * s ^ (q + 1)) * (q * (q + 1) * s ^ (-q - 2) + σ) *
-          s ^ (q + 2) =
-        s * (q * (q + 2) * σ⁻¹ + a * s ^ (q + 1)) * (q * (q + 1) + σ * s ^ (q + 2)) := by
-    calc s * (q * (q + 2) * σ⁻¹ + a * s ^ (q + 1)) * (q * (q + 1) * s ^ (-q - 2) + σ) *
-            s ^ (q + 2)
-        = s * (q * (q + 2) * σ⁻¹ + a * s ^ (q + 1)) *
-            (q * (q + 1) * (s ^ (-q - 2) * s ^ (q + 2)) + σ * s ^ (q + 2)) := by ring
-      _ = s * (q * (q + 2) * σ⁻¹ + a * s ^ (q + 1)) *
-            (q * (q + 1) + σ * s ^ (q + 2)) := by rw [hp1]; ring
-  rw [hlhs, hrhs]
-  field_simp [hσ.ne']
+  calc (s * (q * (q + 1) * s ^ (-q - 2) + σ) - (-q * s ^ (-q - 1) + σ * (s - a))) *
+          (q * (q + 1) * σ⁻¹ + s ^ (q + 2)) * s ^ (q + 2)
+      = (s * (q * (q + 1) * (s ^ (-q - 2) * s ^ (q + 2)) + σ * s ^ (q + 2)) -
+          (-q * (s ^ (-q - 1) * s ^ (q + 2)) + σ * (s - a) * s ^ (q + 2))) *
+            (q * (q + 1) * σ⁻¹ + s ^ (q + 2)) := by ring
+    _ = s * (q * (q + 2) + σ * a * s ^ (q + 1)) * (q * (q + 1) * σ⁻¹ + s ^ (q + 2)) := by
+          rw [hp1, hp2, hp3]; ring
+    _ = s * (q * (q + 2) * σ⁻¹ + a * s ^ (q + 1)) *
+          (q * (q + 1) * (s ^ (-q - 2) * s ^ (q + 2)) + σ * s ^ (q + 2)) := by
+          rw [hp1]; field_simp [hσ.ne']
+    _ = s * (q * (q + 2) * σ⁻¹ + a * s ^ (q + 1)) *
+          (q * (q + 1) * s ^ (-q - 2) + σ) * s ^ (q + 2) := by ring
 
 /-! ### 2. Linear System Solvers (`Section 3.3`) -/
 
@@ -344,6 +339,12 @@ def linsysMatrix {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ) (y : Fin n → ℝ
     (D T : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d ⊕ Fin 1) (Fin d ⊕ Fin 1) ℝ :=
   Matrix.fromBlocks (Z * Zᵀ + D ^ 2 + T) (Matrix.of fun i (_ : Fin 1) ↦ (Z *ᵥ y) i)
     (Matrix.of fun (_ : Fin 1) j ↦ (Z *ᵥ y) j) (Matrix.of fun _ _ ↦ y ⬝ᵥ y)
+
+theorem linsysMatrix_def {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ) (y : Fin n → ℝ)
+    (D T : Matrix (Fin d) (Fin d) ℝ) :
+    linsysMatrix Z y D T =
+      Matrix.fromBlocks (Z * Zᵀ + D ^ 2 + T) (Matrix.of fun i (_ : Fin 1) ↦ (Z *ᵥ y) i)
+        (Matrix.of fun (_ : Fin 1) j ↦ (Z *ᵥ y) j) (Matrix.of fun _ _ ↦ y ⬝ᵥ y) := by rfl
 
 private lemma dotProduct_self_nonneg {m : ℕ} (v : Fin m → ℝ) : 0 ≤ v ⬝ᵥ v := by
   simpa only [dotProduct, sq] using Finset.sum_nonneg fun i _ ↦ sq_nonneg (v i)
@@ -376,12 +377,9 @@ theorem linsysMatrix_posDef {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ) {y : Fi
     · have hTsym : T j i = T i j := by
         simpa using congr_fun (congr_fun hT.isHermitian.eq i) j
       simp [linsysMatrix, sq, Matrix.mul_apply, Matrix.one_apply, eq_comm, hTsym, mul_comm]
-    · fin_cases j
-      simp [linsysMatrix]
-    · fin_cases i
-      simp [linsysMatrix]
-    · fin_cases i; fin_cases j
-      simp [linsysMatrix]
+    · fin_cases j; simp [linsysMatrix]
+    · fin_cases i; simp [linsysMatrix]
+    · fin_cases i; fin_cases j; simp [linsysMatrix]
   · let w : Fin d → ℝ := fun i ↦ x (Sum.inl i)
     let β : ℝ := x (Sum.inr 0)
     have hx_eq : x = Sum.elim w (fun _ ↦ β) := by
@@ -395,20 +393,16 @@ theorem linsysMatrix_posDef {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ) {y : Fi
       simp only [star_trivial, linsysMatrix, Matrix.fromBlocks_mulVec, sum_elim_dotProduct,
         Sum.elim_comp_inl, Sum.elim_comp_inr]
       have hcol : ((Matrix.of fun i (_ : Fin 1) ↦ (Z *ᵥ y) i) *ᵥ fun _ : Fin 1 ↦ β) =
-          β • (Z *ᵥ y) := by
-        ext i; simp [Matrix.mulVec, dotProduct, mul_comm]
+          β • (Z *ᵥ y) := by ext i; simp [Matrix.mulVec, dotProduct, mul_comm]
       have hrow : ((Matrix.of fun (_ : Fin 1) j ↦ (Z *ᵥ y) j) *ᵥ w) 0 = (Z *ᵥ y) ⬝ᵥ w := by
         simp [Matrix.mulVec, dotProduct]
       have hbr : ((Matrix.of fun _ _ : Fin 1 ↦ y ⬝ᵥ y) *ᵥ fun _ : Fin 1 ↦ β) 0 =
-          β * (y ⬝ᵥ y) := by
-        simp [Matrix.mulVec, dotProduct, mul_comm]
+          β * (y ⬝ᵥ y) := by simp [Matrix.mulVec, dotProduct, mul_comm]
       have hFin1 : ∀ v : Fin 1 → ℝ, (fun _ : Fin 1 ↦ β) ⬝ᵥ v = β * v 0 :=
         fun v ↦ by simp [dotProduct]
-      rw [hcol, hFin1, Pi.add_apply, hrow, hbr]
       have hD2 : ((μ • (1 : Matrix (Fin d) (Fin d) ℝ)) ^ 2 *ᵥ w) = (μ ^ 2) • w := by
-        ext i
-        simp [sq, Matrix.smul_mulVec]
-        ring
+        ext i; simp [sq, Matrix.smul_mulVec]; ring
+      rw [hcol, hFin1, Pi.add_apply, hrow, hbr]
       simp only [Matrix.add_mulVec, hD2, dotProduct_add, dotProduct_smul, smul_eq_mul]
       have hZZ : w ⬝ᵥ ((Z * Zᵀ) *ᵥ w) = (Zᵀ *ᵥ w) ⬝ᵥ (Zᵀ *ᵥ w) := by
         rw [← Matrix.mulVec_mulVec]
@@ -418,26 +412,22 @@ theorem linsysMatrix_posDef {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ) {y : Fi
       have hZy : (Z *ᵥ y) ⬝ᵥ w = y ⬝ᵥ (Zᵀ *ᵥ w) := (dotProduct_comm _ _).trans hwZy
       have hwy : (Zᵀ *ᵥ w) ⬝ᵥ y = y ⬝ᵥ (Zᵀ *ᵥ w) := dotProduct_comm _ _
       rw [hZZ, hwZy, hZy]
-      simp only [add_dotProduct, smul_dotProduct, smul_eq_mul, hwy]
-      ring
+      simp only [add_dotProduct, smul_dotProduct, smul_eq_mul, hwy]; ring
     have hterm1 : 0 ≤ (Zᵀ *ᵥ w + β • y) ⬝ᵥ (Zᵀ *ᵥ w + β • y) := dotProduct_self_nonneg _
     have hterm2 : 0 ≤ μ ^ 2 * (w ⬝ᵥ w) := mul_nonneg (sq_nonneg μ) (dotProduct_self_nonneg w)
     have hterm3 : 0 ≤ w ⬝ᵥ (T *ᵥ w) := by
       simpa only [star_trivial] using hT.dotProduct_mulVec_nonneg w
     rw [hquad]
     by_cases hw : w = 0
-    · have hβ : β ≠ 0 := by
-        intro hβ0
-        apply hx
+    · have hβ : β ≠ 0 := fun hβ0 ↦ hx <| by
         rw [hx_eq]
         ext i
         rcases i with i | i
         · simp [hw]
         · fin_cases i; simp [hβ0]
-      have hβy : β • y ≠ 0 := smul_ne_zero hβ hy
       have hpos1 : 0 < (Zᵀ *ᵥ w + β • y) ⬝ᵥ (Zᵀ *ᵥ w + β • y) := by
         rw [hw, Matrix.mulVec_zero, zero_add]
-        exact dotProduct_self_pos_of_ne_zero hβy
+        exact dotProduct_self_pos_of_ne_zero (smul_ne_zero hβ hy)
       linarith
     · have hpos2 : 0 < μ ^ 2 * (w ⬝ᵥ w) :=
         mul_pos (sq_pos_of_ne_zero hμ) (dotProduct_self_pos_of_ne_zero hw)
@@ -449,24 +439,40 @@ def smw2U {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ) (y : Fin n → ℝ) :
   Matrix.fromBlocks Z 0 (Matrix.of fun (_ : Fin 1) j ↦ y j)
     (Matrix.of fun _ _ ↦ Real.sqrt (y ⬝ᵥ y))
 
+theorem smw2U_def {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ) (y : Fin n → ℝ) :
+    smw2U Z y =
+      Matrix.fromBlocks Z 0 (Matrix.of fun (_ : Fin 1) j ↦ y j)
+        (Matrix.of fun _ _ ↦ Real.sqrt (y ⬝ᵥ y)) := by rfl
+
 /-- Signature matrix `E = diag(I_n, -1) ∈ ℝ^{(n + 1) × (n + 1)}` in Proposition 3. -/
 def smw2E (n : ℕ) : Matrix (Fin n ⊕ Fin 1) (Fin n ⊕ Fin 1) ℝ :=
   Matrix.fromBlocks (1 : Matrix (Fin n) (Fin n) ℝ) 0 0 (-1 : Matrix (Fin 1) (Fin 1) ℝ)
 
-/-- **Erratum counterexample for Proposition 3 (`\label{eq-Anew}`, lines 956–962)**: on genuine
-two-class data (`d = 1, n = 2`, `Z ≠ 0`), the literal paper identity
-`diag(D, ‖y‖²) + U E Uᵀ = A` fails when `D = 2 I₁` because `\eqref{eq-linsys}` contains
+theorem smw2E_def (n : ℕ) :
+    smw2E n =
+      Matrix.fromBlocks (1 : Matrix (Fin n) (Fin n) ℝ) 0 0 (-1 : Matrix (Fin 1) (Fin 1) ℝ) := by
+  rfl
+
+/-- **Counterexample to the literal Proposition 3 formula (Eq. (13), lines 956–962)**: on
+genuine two-class data (`d = 1, n = 2`, `Z ≠ 0`), the literal paper identity
+`diag(D, ‖y‖²) + U E Uᵀ = A` fails when `D = 2 I₁` because Eq. (8) contains
 `D² = 4 I₁` rather than `D = 2 I₁`. -/
 theorem proposition3_literal_counterexample :
-    let X : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), -1]]
-    let y : Fin 2 → ℝ := ![1, -1]
-    let Z : Matrix (Fin 1) (Fin 2) ℝ := signedDataMatrix X y
-    let D : Matrix (Fin 1) (Fin 1) ℝ := (2 : ℝ) • 1
-    IsBinaryLabels y ∧ (∃ i, y i = 1) ∧ (∃ j, y j = -1) ∧ Z ≠ 0 ∧
+    ∃ (X : Matrix (Fin 1) (Fin 2) ℝ) (y : Fin 2 → ℝ) (Z : Matrix (Fin 1) (Fin 2) ℝ)
+      (D : Matrix (Fin 1) (Fin 1) ℝ),
+      X = Matrix.of ![![(1 : ℝ), -1]] ∧
+      y = ![1, -1] ∧
+      Z = signedDataMatrix X y ∧
+      D = (2 : ℝ) • 1 ∧
+      IsBinaryLabels y ∧ (∃ i, y i = 1) ∧ (∃ j, y j = -1) ∧ Z ≠ 0 ∧
       Matrix.fromBlocks D 0 0 (Matrix.of fun _ _ ↦ y ⬝ᵥ y) +
         smw2U Z y * smw2E 2 * (smw2U Z y)ᵀ ≠ linsysMatrix Z y D 0 := by
-  intro X y Z D
-  refine ⟨fun i ↦ by fin_cases i <;> simp [y], ⟨0, by simp [y]⟩, ⟨1, by simp [y]⟩, ?_, ?_⟩
+  let X : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), -1]]
+  let y : Fin 2 → ℝ := ![1, -1]
+  let Z : Matrix (Fin 1) (Fin 2) ℝ := signedDataMatrix X y
+  let D : Matrix (Fin 1) (Fin 1) ℝ := (2 : ℝ) • 1
+  refine ⟨X, y, Z, D, rfl, rfl, rfl, rfl,
+    fun i ↦ by fin_cases i <;> simp [y], ⟨0, by simp [y]⟩, ⟨1, by simp [y]⟩, ?_, ?_⟩
   · intro hZ
     have h00 := congr_fun (congr_fun hZ 0) 0
     simp [Z, X, y] at h00
@@ -483,11 +489,21 @@ def smw2HatD {d n : ℕ} (μ : ℝ) (y : Fin n → ℝ) :
   Matrix.fromBlocks ((μ ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) 0 0
     (Matrix.of fun _ _ ↦ y ⬝ᵥ y)
 
+theorem smw2HatD_def {d n : ℕ} (μ : ℝ) (y : Fin n → ℝ) :
+    smw2HatD μ y =
+      Matrix.fromBlocks ((μ ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) 0 0
+        (Matrix.of fun _ _ ↦ y ⬝ᵥ y) := by rfl
+
 /-- Repaired inverse `\widehat{D}^{-1} = diag(μ⁻² I_d, (yᵀ y)⁻¹)`. -/
 def smw2HatDInv {d n : ℕ} (μ : ℝ) (y : Fin n → ℝ) :
     Matrix (Fin d ⊕ Fin 1) (Fin d ⊕ Fin 1) ℝ :=
   Matrix.fromBlocks ((μ⁻¹ ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) 0 0
     (Matrix.of fun _ _ ↦ (y ⬝ᵥ y)⁻¹)
+
+theorem smw2HatDInv_def {d n : ℕ} (μ : ℝ) (y : Fin n → ℝ) :
+    smw2HatDInv μ y =
+      Matrix.fromBlocks ((μ⁻¹ ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) 0 0
+        (Matrix.of fun _ _ ↦ (y ⬝ᵥ y)⁻¹) := by rfl
 
 /-- Repaired `(n + 1) × (n + 1)` capacitance matrix `H` in Proposition 3 with
 `D² = μ² I_d`. -/
@@ -500,6 +516,16 @@ def smw2MatrixH {d n : ℕ} (μ : ℝ) (Z : Matrix (Fin d) (Fin n) ℝ) (y : Fin
     (Matrix.of fun i (_ : Fin 1) ↦ ny⁻¹ * y i)
     (Matrix.of fun (_ : Fin 1) j ↦ ny⁻¹ * y j)
     0
+
+theorem smw2MatrixH_def {d n : ℕ} (μ : ℝ) (Z : Matrix (Fin d) (Fin n) ℝ) (y : Fin n → ℝ) :
+    smw2MatrixH μ Z y =
+      let ny := Real.sqrt (y ⬝ᵥ y)
+      Matrix.fromBlocks
+        ((1 : Matrix (Fin n) (Fin n) ℝ) + (μ⁻¹ ^ 2) • (Zᵀ * Z) +
+          (ny⁻¹ ^ 2) • Matrix.vecMulVec y y)
+        (Matrix.of fun i (_ : Fin 1) ↦ ny⁻¹ * y i)
+        (Matrix.of fun (_ : Fin 1) j ↦ ny⁻¹ * y j)
+        0 := by rfl
 
 /-- Inner `n × n` matrix `K = I_n + μ⁻² Zᵀ Z` in the Proposition 3 SMW2 solver
 (lines 971, 990, 998). -/
@@ -517,14 +543,25 @@ def smw2MatrixJ {d n : ℕ} (μ : ℝ) (Z : Matrix (Fin d) (Fin n) ℝ) :
   Matrix.fromBlocks ((1 : Matrix (Fin n) (Fin n) ℝ) + (μ⁻¹ ^ 2) • (Zᵀ * Z)) 0 0
     (-1 : Matrix (Fin 1) (Fin 1) ℝ)
 
+theorem smw2MatrixJ_def {d n : ℕ} (μ : ℝ) (Z : Matrix (Fin d) (Fin n) ℝ) :
+    smw2MatrixJ μ Z =
+      Matrix.fromBlocks ((1 : Matrix (Fin n) (Fin n) ℝ) + (μ⁻¹ ^ 2) • (Zᵀ * Z)) 0 0
+        (-1 : Matrix (Fin 1) (Fin 1) ℝ) := by rfl
+
 /-- Augmented vector `\bar{y} = [y / ‖y‖; 1] ∈ ℝ^{n + 1}` (line 990). -/
 def smw2YBar {n : ℕ} (y : Fin n → ℝ) : Fin n ⊕ Fin 1 → ℝ :=
   Sum.elim (fun i ↦ y i / Real.sqrt (y ⬝ᵥ y)) (fun _ ↦ 1)
+
+theorem smw2YBar_def {n : ℕ} (y : Fin n → ℝ) :
+    smw2YBar y = Sum.elim (fun i ↦ y i / Real.sqrt (y ⬝ᵥ y)) (fun _ ↦ 1) := by rfl
 
 /-- Inverse `J⁻¹ = diag(Kinv, -1)` where `Kinv = (I_n + μ⁻² Zᵀ Z)⁻¹` (line 994). -/
 def smw2MatrixJInv {n : ℕ} (Kinv : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n ⊕ Fin 1) (Fin n ⊕ Fin 1) ℝ :=
   Matrix.fromBlocks Kinv 0 0 (-1 : Matrix (Fin 1) (Fin 1) ℝ)
+
+theorem smw2MatrixJInv_def {n : ℕ} (Kinv : Matrix (Fin n) (Fin n) ℝ) :
+    smw2MatrixJInv Kinv = Matrix.fromBlocks Kinv 0 0 (-1 : Matrix (Fin 1) (Fin 1) ℝ) := by rfl
 
 /-- Sherman–Morrison rank-one inverse
 `H⁻¹ = J⁻¹ - (1 + \bar{y}ᵀ J⁻¹ \bar{y})⁻¹ (J⁻¹ \bar{y}) (J⁻¹ \bar{y})ᵀ` (line 994). -/
@@ -534,6 +571,12 @@ def smw2MatrixHInv {n : ℕ} (y : Fin n → ℝ) (Kinv : Matrix (Fin n) (Fin n) 
   let yb := smw2YBar y
   Jinv - ((1 + yb ⬝ᵥ (Jinv *ᵥ yb))⁻¹) • Matrix.vecMulVec (Jinv *ᵥ yb) (Jinv *ᵥ yb)
 
+theorem smw2MatrixHInv_def {n : ℕ} (y : Fin n → ℝ) (Kinv : Matrix (Fin n) (Fin n) ℝ) :
+    smw2MatrixHInv y Kinv =
+      let Jinv := smw2MatrixJInv Kinv
+      let yb := smw2YBar y
+      Jinv - ((1 + yb ⬝ᵥ (Jinv *ᵥ yb))⁻¹) • Matrix.vecMulVec (Jinv *ᵥ yb) (Jinv *ᵥ yb) := by rfl
+
 /-- Sherman–Morrison–Woodbury inverse `A⁻¹ = \widehat{D}⁻¹ - \widehat{D}⁻¹ U H⁻¹ Uᵀ
 \widehat{D}⁻¹`. -/
 def smw2MatrixAInv {d n : ℕ} (μ : ℝ) (Z : Matrix (Fin d) (Fin n) ℝ) (y : Fin n → ℝ)
@@ -541,6 +584,13 @@ def smw2MatrixAInv {d n : ℕ} (μ : ℝ) (Z : Matrix (Fin d) (Fin n) ℝ) (y : 
   let Dinv : Matrix (Fin d ⊕ Fin 1) (Fin d ⊕ Fin 1) ℝ := smw2HatDInv μ y
   let U : Matrix (Fin d ⊕ Fin 1) (Fin n ⊕ Fin 1) ℝ := smw2U Z y
   Dinv - Dinv * U * smw2MatrixHInv y Kinv * Uᵀ * Dinv
+
+theorem smw2MatrixAInv_def {d n : ℕ} (μ : ℝ) (Z : Matrix (Fin d) (Fin n) ℝ) (y : Fin n → ℝ)
+    (Kinv : Matrix (Fin n) (Fin n) ℝ) :
+    smw2MatrixAInv μ Z y Kinv =
+      @smw2HatDInv d n μ y -
+        @smw2HatDInv d n μ y * smw2U Z y * smw2MatrixHInv y Kinv * (smw2U Z y)ᵀ *
+          @smw2HatDInv d n μ y := by rfl
 
 /-- Repaired SMW2 decomposition of `A`: for `D = μ I_d`,
 `linsysMatrix Z y D 0 = smw2HatD μ y + smw2U Z y * smw2E n * (smw2U Z y)ᵀ`. -/
@@ -776,16 +826,12 @@ private lemma smw2MatrixH_eq_woodbury {d n : ℕ} (μ : ℝ)
     (Z : Matrix (Fin d) (Fin n) ℝ) {y : Fin n → ℝ} (hy : y ≠ 0) :
     smw2MatrixH μ Z y = smw2E n + (smw2U Z y)ᵀ * smw2HatDInv μ y * smw2U Z y := by
   have hy_pos : 0 < y ⬝ᵥ y := dotProduct_self_pos_of_ne_zero hy
-  have hy_ne : y ⬝ᵥ y ≠ 0 := hy_pos.ne'
   have hsq : Real.sqrt (y ⬝ᵥ y) * Real.sqrt (y ⬝ᵥ y) = y ⬝ᵥ y :=
     Real.mul_self_sqrt hy_pos.le
   have hsqrt_ne : Real.sqrt (y ⬝ᵥ y) ≠ 0 := Real.sqrt_ne_zero'.mpr hy_pos
-  have hinv_sqrt : (Real.sqrt (y ⬝ᵥ y))⁻¹ ^ 2 = (y ⬝ᵥ y)⁻¹ := by
-    rw [sq, ← mul_inv, hsq]
+  have hinv_sqrt : (Real.sqrt (y ⬝ᵥ y))⁻¹ ^ 2 = (y ⬝ᵥ y)⁻¹ := by rw [sq, ← mul_inv, hsq]
   have hsqrt_inv_yy : Real.sqrt (y ⬝ᵥ y) * (y ⬝ᵥ y)⁻¹ = (Real.sqrt (y ⬝ᵥ y))⁻¹ := by
-    calc Real.sqrt (y ⬝ᵥ y) * (y ⬝ᵥ y)⁻¹
-        = Real.sqrt (y ⬝ᵥ y) * (Real.sqrt (y ⬝ᵥ y) * Real.sqrt (y ⬝ᵥ y))⁻¹ := by rw [hsq]
-      _ = (Real.sqrt (y ⬝ᵥ y))⁻¹ := by field_simp [hsqrt_ne]
+    nth_rw 2 [← hsq]; field_simp [hsqrt_ne]
   dsimp only [smw2MatrixH, smw2E, smw2U, smw2HatDInv]
   rw [Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply,
     Matrix.fromBlocks_add]
@@ -794,37 +840,26 @@ private lemma smw2MatrixH_eq_woodbury {d n : ℕ} (μ : ℝ)
     simp only [Matrix.add_apply, Matrix.one_apply, Matrix.smul_apply, Matrix.mul_apply,
       Matrix.transpose_apply, Matrix.zero_apply, Matrix.of_apply, Matrix.vecMulVec_apply,
       smul_eq_mul, mul_zero, add_zero, zero_add, Fin.sum_univ_one, mul_ite, mul_one,
-      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_const_zero]
-    rw [hinv_sqrt]
-    simp only [Finset.mul_sum]
+      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_const_zero, hinv_sqrt,
+      Finset.mul_sum]
     have hsum : ∑ k : Fin d, μ⁻¹ ^ 2 * (Z k i * Z k j) = ∑ k : Fin d, Z k i * μ⁻¹ ^ 2 * Z k j :=
       Finset.sum_congr rfl fun k _ ↦ by ring
-    rw [hsum]
-    ring
-  · ext i j
-    fin_cases j
+    rw [hsum]; ring
+  · ext i j; fin_cases j
     simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.zero_apply, Matrix.mul_apply,
       Matrix.transpose_apply, Matrix.of_apply, smul_eq_mul, mul_zero, add_zero, zero_add,
       Fin.sum_univ_one, Finset.sum_const_zero]
-    calc (Real.sqrt (y ⬝ᵥ y))⁻¹ * y i = y i * (Real.sqrt (y ⬝ᵥ y) * (y ⬝ᵥ y)⁻¹) := by
-          rw [← hsqrt_inv_yy]; ring
-      _ = y i * (y ⬝ᵥ y)⁻¹ * Real.sqrt (y ⬝ᵥ y) := by ring
-  · ext i j
-    fin_cases i
+    rw [← hsqrt_inv_yy]; ring
+  · ext i j; fin_cases i
     simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.zero_apply, Matrix.mul_apply,
       Matrix.transpose_apply, Matrix.of_apply, smul_eq_mul, zero_mul, mul_zero, add_zero,
-      zero_add, Fin.sum_univ_one, Finset.sum_const_zero]
-    rw [← hsqrt_inv_yy]
-  · ext i j
-    fin_cases i; fin_cases j
+      zero_add, Fin.sum_univ_one, Finset.sum_const_zero, ← hsqrt_inv_yy]
+  · ext i j; fin_cases i; fin_cases j
     simp only [Matrix.zero_apply, Matrix.add_apply, Matrix.neg_apply, Matrix.one_apply,
       Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, zero_mul, mul_zero, add_zero,
       zero_add, Fin.sum_univ_one, ↓reduceIte, Finset.sum_const_zero]
     have h1 : Real.sqrt (y ⬝ᵥ y) * (y ⬝ᵥ y)⁻¹ * Real.sqrt (y ⬝ᵥ y) = 1 := by
-      calc Real.sqrt (y ⬝ᵥ y) * (y ⬝ᵥ y)⁻¹ * Real.sqrt (y ⬝ᵥ y)
-          = (Real.sqrt (y ⬝ᵥ y) * Real.sqrt (y ⬝ᵥ y)) * (y ⬝ᵥ y)⁻¹ := by ring
-        _ = (y ⬝ᵥ y) * (y ⬝ᵥ y)⁻¹ := by rw [hsq]
-        _ = 1 := mul_inv_cancel₀ hy_ne
+      rw [mul_right_comm, hsq, mul_inv_cancel₀ hy_pos.ne']
     linarith [h1]
 
 private lemma smw2_mul_inv_eq_one_of_inv {d n : ℕ} {μ : ℝ} (hμ : μ ≠ 0)
@@ -879,6 +914,9 @@ def maxEigProxT {d n : ℕ} (L : ℝ) (Z : Matrix (Fin d) (Fin n) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   L • 1 - Z * Zᵀ
 
+theorem maxEigProxT_def {d n : ℕ} (L : ℝ) (Z : Matrix (Fin d) (Fin n) ℝ) :
+    maxEigProxT L Z = L • 1 - Z * Zᵀ := by rfl
+
 /-- `maxEigProxT L Z` is symmetric positive semidefinite whenever `‖Zᵀ w‖² ≤ L ‖w‖²` for all
 `w ∈ ℝ^d` (line 1045). -/
 theorem maxEigProxT_posSemidef {d n : ℕ} {L : ℝ} {Z : Matrix (Fin d) (Fin n) ℝ}
@@ -906,7 +944,7 @@ theorem maxEigProxT_posSemidef {d n : ℕ} {L : ℝ} {Z : Matrix (Fin d) (Fin n)
     rw [hw_sq, hZw_sq] at hbound
     linarith
 
-/-- Repaired Schur complement reduction (`\label{eq-schur}`, lines 1051–1056) for `D = μ I_d`
+/-- Repaired Schur complement reduction (Eq. (16), lines 1051–1056) for `D = μ I_d`
 and `T = L I_d - Z Zᵀ`: solving `(Z Zᵀ + D² + T) w + (Z y) β = h₁` and `(Z y)ᵀ w + (yᵀ y) β = h₂`
 is equivalent to the scalar Schur complement equation with `(L + μ²)⁻¹` and back-substitution. -/
 theorem schurComplementSolve_iff {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ) (y : Fin n → ℝ)
@@ -967,7 +1005,7 @@ theorem schurComplementSolve_iff {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ) (y
     linear_combination hβ
 
 /-- Positivity of `L + μ²` and the scalar Schur complement
-`yᵀ y - (L + μ²)⁻¹ (Z y)ᵀ (Z y)` for `\eqref{eq-schur}` when `0 ≤ L` bounds `‖Zᵀ‖²`,
+`yᵀ y - (L + μ²)⁻¹ (Z y)ᵀ (Z y)` for Eq. (16) when `0 ≤ L` bounds `‖Zᵀ‖²`,
 `μ ≠ 0`, and `y ≠ 0`. -/
 theorem schurComplementScalar_pos {d n : ℕ} {L μ : ℝ} (hL0 : 0 ≤ L)
     {Z : Matrix (Fin d) (Fin n) ℝ}
@@ -1023,7 +1061,7 @@ theorem schurComplementScalar_pos {d n : ℕ} {L μ : ℝ} (hL0 : 0 ≤ L)
       _ = y ⬝ᵥ y := one_mul _
   exact ⟨hLμ, sub_pos.mpr hbound⟩
 
-/-- Explicit closed-form solution for `\eqref{eq-schur}` when `0 ≤ L` bounds `‖Zᵀ‖²`,
+/-- Explicit closed-form solution for Eq. (16) when `0 ≤ L` bounds `‖Zᵀ‖²`,
 `μ ≠ 0`, and `y ≠ 0` (lines 1051–1056). -/
 theorem schurComplementSolve_eq {d n : ℕ} {L μ : ℝ} (hL0 : 0 ≤ L)
     {Z : Matrix (Fin d) (Fin n) ℝ}
@@ -1041,7 +1079,7 @@ theorem schurComplementSolve_eq {d n : ℕ} {L μ : ℝ} (hL0 : 0 ≤ L)
   refine ⟨?_, hw⟩
   exact eq_div_of_mul_eq hs.ne' (by linarith)
 
-/-- Existence and uniqueness of the solution to the `\eqref{eq-schur}` proximal linear system
+/-- Existence and uniqueness of the solution to the Eq. (16) proximal linear system
 for `D = μ I_d` and `T = L I_d - Z Zᵀ` when `0 ≤ L` bounds `‖Zᵀ‖²`, `μ ≠ 0`, and `y ≠ 0`
 (lines 1051–1056). -/
 theorem existsUnique_schurComplementSolve {d n : ℕ} {L μ : ℝ} (hL0 : 0 ≤ L)
@@ -1067,27 +1105,39 @@ theorem existsUnique_schurComplementSolve {d n : ℕ} {L μ : ℝ} (hL0 : 0 ≤ 
     subst hβ_eq
     exact Prod.ext hw rfl
 
-/-- **Erratum counterexample for `\eqref{eq-schur}` (lines 1050–1058)**: on genuine two-class
+/-- **Counterexample to the literal Eq. (16) formula (lines 1050–1058)**: on genuine two-class
 data (`d = 1, n = 2`, `Z ≠ 0`) with `D = 2 I₁` (`μ = 2`) and `L = 2`, the literal formula
-using `(L I + D)⁻¹` instead of `(L I + D²)⁻¹` fails to solve `\eqref{eq-linsys}`. -/
+using `(L I + D)⁻¹` instead of `(L I + D²)⁻¹` fails to solve Eq. (8). -/
 theorem schurComplement_literal_counterexample :
-    let X : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), -1]]
-    let y : Fin 2 → ℝ := ![1, -1]
-    let Z : Matrix (Fin 1) (Fin 2) ℝ := signedDataMatrix X y
-    let D : Matrix (Fin 1) (Fin 1) ℝ := (2 : ℝ) • 1
-    let h₁ : Fin 1 → ℝ := ![1]
-    let h₂ : ℝ := 0
-    let invLit : Matrix (Fin 1) (Fin 1) ℝ := ((2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) + D)⁻¹
-    let βLit : ℝ :=
-      (h₂ - (Z *ᵥ y) ⬝ᵥ (invLit *ᵥ h₁)) / (y ⬝ᵥ y - (Z *ᵥ y) ⬝ᵥ (invLit *ᵥ (Z *ᵥ y)))
-    let wLit : Fin 1 → ℝ := invLit *ᵥ (h₁ - βLit • (Z *ᵥ y))
-    IsBinaryLabels y ∧ (∃ i, y i = 1) ∧ (∃ j, y j = -1) ∧ Z ≠ 0 ∧
+    ∃ (X : Matrix (Fin 1) (Fin 2) ℝ) (y : Fin 2 → ℝ) (Z : Matrix (Fin 1) (Fin 2) ℝ)
+      (D : Matrix (Fin 1) (Fin 1) ℝ) (h₁ : Fin 1 → ℝ) (h₂ : ℝ)
+      (invLit : Matrix (Fin 1) (Fin 1) ℝ) (βLit : ℝ) (wLit : Fin 1 → ℝ),
+      X = Matrix.of ![![(1 : ℝ), -1]] ∧
+      y = ![1, -1] ∧
+      Z = signedDataMatrix X y ∧
+      D = (2 : ℝ) • 1 ∧
+      h₁ = ![1] ∧
+      h₂ = 0 ∧
+      invLit = ((2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) + D)⁻¹ ∧
+      βLit = (h₂ - (Z *ᵥ y) ⬝ᵥ (invLit *ᵥ h₁)) /
+        (y ⬝ᵥ y - (Z *ᵥ y) ⬝ᵥ (invLit *ᵥ (Z *ᵥ y))) ∧
+      wLit = invLit *ᵥ (h₁ - βLit • (Z *ᵥ y)) ∧
+      IsBinaryLabels y ∧ (∃ i, y i = 1) ∧ (∃ j, y j = -1) ∧ Z ≠ 0 ∧
       (∀ w : EuclideanSpace ℝ (Fin 1),
         ‖(WithLp.toLp 2 (Zᵀ *ᵥ w.ofLp) : EuclideanSpace ℝ (Fin 2))‖ ^ 2 ≤ 2 * ‖w‖ ^ 2) ∧
       (y ⬝ᵥ y - (Z *ᵥ y) ⬝ᵥ (invLit *ᵥ (Z *ᵥ y))) * βLit = h₂ - (Z *ᵥ y) ⬝ᵥ (invLit *ᵥ h₁) ∧
       linsysMatrix Z y D (maxEigProxT 2 Z) *ᵥ Sum.elim wLit (fun _ ↦ βLit) ≠
         Sum.elim h₁ (fun _ ↦ h₂) := by
-  intro X y Z D h₁ h₂ invLit βLit wLit
+  let X : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), -1]]
+  let y : Fin 2 → ℝ := ![1, -1]
+  let Z : Matrix (Fin 1) (Fin 2) ℝ := signedDataMatrix X y
+  let D : Matrix (Fin 1) (Fin 1) ℝ := (2 : ℝ) • 1
+  let h₁ : Fin 1 → ℝ := ![1]
+  let h₂ : ℝ := 0
+  let invLit : Matrix (Fin 1) (Fin 1) ℝ := ((2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) + D)⁻¹
+  let βLit : ℝ :=
+    (h₂ - (Z *ᵥ y) ⬝ᵥ (invLit *ᵥ h₁)) / (y ⬝ᵥ y - (Z *ᵥ y) ⬝ᵥ (invLit *ᵥ (Z *ᵥ y)))
+  let wLit : Fin 1 → ℝ := invLit *ᵥ (h₁ - βLit • (Z *ᵥ y))
   have hinvLit : invLit = ((4 : ℝ)⁻¹) • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
     apply Matrix.inv_eq_right_inv
     ext i j; fin_cases i; fin_cases j
@@ -1100,8 +1150,8 @@ theorem schurComplement_literal_counterexample :
   have hwLit : wLit = ![(4 : ℝ)⁻¹] := by
     ext i; fin_cases i
     simp [wLit, hinvLit, hβLit, h₁, Matrix.mulVec, dotProduct]
-  refine ⟨fun i ↦ by fin_cases i <;> simp [y], ⟨0, by simp [y]⟩, ⟨1, by simp [y]⟩, ?_, ?_, ?_,
-    ?_⟩
+  refine ⟨X, y, Z, D, h₁, h₂, invLit, βLit, wLit, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+    fun i ↦ by fin_cases i <;> simp [y], ⟨0, by simp [y]⟩, ⟨1, by simp [y]⟩, ?_, ?_, ?_, ?_⟩
   · intro hZ
     have h00 := congr_fun (congr_fun hZ 0) 0
     simp [Z, X, y] at h00
@@ -1123,10 +1173,16 @@ theorem schurComplement_literal_counterexample :
     norm_num at h0
 
 /-- Partial spectral proximal operator
-`T = λ_ℓ I_d + ∑_{i < ℓ - 1} (λ_i - λ_ℓ) v_i v_iᵀ - Z Zᵀ` (`\label{eq-T}`, line 1067). -/
+`T = λ_ℓ I_d + ∑_{i < ℓ - 1} (λ_i - λ_ℓ) v_i v_iᵀ - Z Zᵀ` (Eq. (17), line 1067). -/
 def spectralProxT {d n k : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ) (lam : Fin k → ℝ) (lamTail : ℝ)
     (v : Fin k → Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   lamTail • 1 + (∑ i : Fin k, (lam i - lamTail) • Matrix.vecMulVec (v i) (v i)) - Z * Zᵀ
+
+theorem spectralProxT_def {d n k : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ) (lam : Fin k → ℝ)
+    (lamTail : ℝ) (v : Fin k → Fin d → ℝ) :
+    spectralProxT Z lam lamTail v =
+      lamTail • 1 + (∑ i : Fin k, (lam i - lamTail) • Matrix.vecMulVec (v i) (v i)) - Z * Zᵀ := by
+  rfl
 
 /-- Repaired spectral proximal inverse
 `(Z Zᵀ + D² + T)⁻¹ = (μ² + λ_ℓ)⁻¹ I_d + ∑_{i < ℓ - 1} ((μ² + λ_i)⁻¹ - (μ² + λ_ℓ)⁻¹) v_i v_iᵀ`
@@ -1135,6 +1191,27 @@ def spectralProxTInv {d k : ℕ} (μ : ℝ) (lam : Fin k → ℝ) (lamTail : ℝ
     (v : Fin k → Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   (μ ^ 2 + lamTail)⁻¹ • 1 +
     ∑ i : Fin k, ((μ ^ 2 + lam i)⁻¹ - (μ ^ 2 + lamTail)⁻¹) • Matrix.vecMulVec (v i) (v i)
+
+theorem spectralProxTInv_def {d k : ℕ} (μ : ℝ) (lam : Fin k → ℝ) (lamTail : ℝ)
+    (v : Fin k → Fin d → ℝ) :
+    spectralProxTInv μ lam lamTail v =
+      (μ ^ 2 + lamTail)⁻¹ • 1 +
+        ∑ i : Fin k, ((μ ^ 2 + lam i)⁻¹ - (μ ^ 2 + lamTail)⁻¹) •
+          Matrix.vecMulVec (v i) (v i) := by
+  rfl
+
+private lemma sum_smul_dotProduct_orthonormal {d k : ℕ} {v : Fin k → Fin d → ℝ}
+    (hv_norm : ∀ i : Fin k, v i ⬝ᵥ v i = 1)
+    (hv_ortho : ∀ i j : Fin k, i ≠ j → v i ⬝ᵥ v j = 0) (a b : Fin k → ℝ) :
+    (∑ i : Fin k, a i • v i) ⬝ᵥ (∑ j : Fin k, b j • v j) = ∑ i : Fin k, a i * b i := by
+  rw [sum_dotProduct]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [smul_dotProduct, dotProduct_sum, smul_eq_mul]
+  simp only [dotProduct_smul, smul_eq_mul]
+  rw [Finset.sum_eq_single i]
+  · rw [hv_norm i, mul_one]
+  · intro j _ hji; rw [hv_ortho i j hji.symm, mul_zero]
+  · intro hi; exact False.elim (hi (Finset.mem_univ i))
 
 /-- Positive semidefiniteness of `spectralProxT` when `(lam i, v i)` are orthonormal eigenpairs of
 `Z Zᵀ` and `lamTail` bounds the Rayleigh quotient of `Z Zᵀ` on `span(v)⊥` (line 1070). -/
@@ -1161,8 +1238,7 @@ theorem spectralProxT_posSemidef {d n k : ℕ} {Z : Matrix (Fin d) (Fin n) ℝ}
       simp only [dotProduct_smul, smul_eq_mul]
       rw [Finset.sum_eq_single j]
       · rw [hv_norm j, mul_one, sub_self]
-      · intro i _ hij
-        rw [hv_ortho j i hij.symm, mul_zero]
+      · intro i _ hij; rw [hv_ortho j i hij.symm, mul_zero]
       · intro hj; exact False.elim (hj (Finset.mem_univ j))
     have hp_ortho_u : p ⬝ᵥ u = 0 := by
       dsimp only [p]
@@ -1173,30 +1249,20 @@ theorem spectralProxT_posSemidef {d n k : ℕ} {Z : Matrix (Fin d) (Fin n) ℝ}
       calc x ⬝ᵥ x = (p + u) ⬝ᵥ (p + u) := by rw [← hx_split]
         _ = p ⬝ᵥ p + u ⬝ᵥ u := by
               rw [add_dotProduct, dotProduct_add, dotProduct_add, hp_ortho_u,
-                dotProduct_comm u p, hp_ortho_u]
-              ring
+                dotProduct_comm u p, hp_ortho_u]; ring
         _ = (∑ i : Fin k, c i ^ 2) + u ⬝ᵥ u := by
               congr 1
-              dsimp only [p]
-              rw [sum_dotProduct]
-              refine Finset.sum_congr rfl fun j _ ↦ ?_
-              rw [smul_dotProduct, dotProduct_sum, smul_eq_mul]
-              simp only [dotProduct_smul, smul_eq_mul]
-              rw [Finset.sum_eq_single j]
-              · rw [hv_norm j, mul_one, sq]
-              · intro i _ hij
-                rw [hv_ortho j i hij.symm, mul_zero]
-              · intro hj; exact False.elim (hj (Finset.mem_univ j))
+              rw [sum_smul_dotProduct_orthonormal hv_norm hv_ortho c c]
+              refine Finset.sum_congr rfl fun j _ ↦ by ring
     have hZZ_p : (Z * Zᵀ) *ᵥ p = ∑ i : Fin k, (c i * lam i) • v i := by
       dsimp only [p]
       rw [Matrix.mulVec_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [Matrix.mulVec_smul, hv_eig i, smul_smul]
+      refine Finset.sum_congr rfl fun i _ ↦ by rw [Matrix.mulVec_smul, hv_eig i, smul_smul]
     have hZZ_ortho : p ⬝ᵥ ((Z * Zᵀ) *ᵥ u) = 0 ∧ u ⬝ᵥ ((Z * Zᵀ) *ᵥ p) = 0 := by
       have hu_ZZp : u ⬝ᵥ ((Z * Zᵀ) *ᵥ p) = 0 := by
         rw [hZZ_p, dotProduct_sum]
-        refine Finset.sum_eq_zero fun i _ ↦ ?_
-        rw [dotProduct_smul, smul_eq_mul, dotProduct_comm, hu_ortho i, mul_zero]
+        refine Finset.sum_eq_zero fun i _ ↦ by
+          rw [dotProduct_smul, smul_eq_mul, dotProduct_comm, hu_ortho i, mul_zero]
       have hp_ZZu : p ⬝ᵥ ((Z * Zᵀ) *ᵥ u) = 0 := by
         have hsym : (Z * Zᵀ)ᵀ = Z * Zᵀ := by simp
         rw [dotProduct_mulVec_transpose (Z * Zᵀ) p u, hsym, dotProduct_comm, hu_ZZp]
@@ -1207,22 +1273,10 @@ theorem spectralProxT_posSemidef {d n k : ℕ} {Z : Matrix (Fin d) (Fin n) ℝ}
           = (p + u) ⬝ᵥ ((Z * Zᵀ) *ᵥ (p + u)) := by rw [← hx_split]
         _ = p ⬝ᵥ ((Z * Zᵀ) *ᵥ p) + u ⬝ᵥ ((Z * Zᵀ) *ᵥ u) := by
               rw [Matrix.mulVec_add, add_dotProduct, dotProduct_add, dotProduct_add,
-                hZZ_ortho.1, hZZ_ortho.2]
-              ring
+                hZZ_ortho.1, hZZ_ortho.2]; ring
         _ = (∑ i : Fin k, lam i * c i ^ 2) + u ⬝ᵥ ((Z * Zᵀ) *ᵥ u) := by
-              congr 1
-              rw [hZZ_p]
-              dsimp only [p]
-              rw [sum_dotProduct]
-              refine Finset.sum_congr rfl fun j _ ↦ ?_
-              rw [smul_dotProduct, dotProduct_sum, smul_eq_mul]
-              simp only [dotProduct_smul, smul_eq_mul]
-              rw [Finset.sum_eq_single j]
-              · rw [hv_norm j]
-                ring
-              · intro i _ hij
-                rw [hv_ortho j i hij.symm, mul_zero]
-              · intro hj; exact False.elim (hj (Finset.mem_univ j))
+              congr 1; rw [hZZ_p, sum_smul_dotProduct_orthonormal hv_norm hv_ortho c _]
+              refine Finset.sum_congr rfl fun j _ ↦ by ring
     have hproj_quad :
         x ⬝ᵥ ((∑ i : Fin k, (lam i - lamTail) • Matrix.vecMulVec (v i) (v i)) *ᵥ x) =
           ∑ i : Fin k, (lam i - lamTail) * c i ^ 2 := by
@@ -1291,41 +1345,34 @@ theorem spectralProxT_mul_inv_eq_one {d n k : ℕ} (Z : Matrix (Fin d) (Fin n) �
     have hdiag : a * c = 1 := mul_inv_cancel₀ hμTail
     have hsum1 : (∑ i : Fin k, b i • P i) * (c • (1 : Matrix (Fin d) (Fin d) ℝ)) =
         ∑ i : Fin k, (b i * c) • P i := by
-      rw [Matrix.sum_mul]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_one, smul_smul]
+      rw [Matrix.sum_mul]; refine Finset.sum_congr rfl fun i _ ↦ by
+        rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_one, smul_smul]
     have hsum2 : (a • (1 : Matrix (Fin d) (Fin d) ℝ)) * ∑ j : Fin k, e j • P j =
         ∑ i : Fin k, (a * e i) • P i := by
-      rw [Matrix.mul_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul]
+      rw [Matrix.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ by
+        rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul]
     have hsum3 : (∑ i : Fin k, b i • P i) * ∑ j : Fin k, e j • P j =
         ∑ i : Fin k, (b i * e i) • P i := by
       rw [Matrix.sum_mul]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [Matrix.mul_sum, Finset.sum_eq_single i]
       · simp [hPP i i, smul_smul, mul_comm]
-      · intro j _ hji
-        simp [hPP i j, hji.symm]
+      · intro j _ hji; simp [hPP i j, hji.symm]
       · intro hi; exact False.elim (hi (Finset.mem_univ i))
     simp only [hdiag, one_smul, hsum1, hsum2, hsum3]
     have hcoeff_zero : ∀ i : Fin k, a * e i + b i * c + b i * e i = 0 := by
-      intro i
-      dsimp only [a, b, c, e]
+      intro i; dsimp only [a, b, c, e]
       have hli : μ ^ 2 + lam i ≠ 0 := hμLam i
-      calc (μ ^ 2 + lamTail) * ((μ ^ 2 + lam i)⁻¹ - (μ ^ 2 + lamTail)⁻¹) +
-              (lam i - lamTail) * (μ ^ 2 + lamTail)⁻¹ +
-              (lam i - lamTail) * ((μ ^ 2 + lam i)⁻¹ - (μ ^ 2 + lamTail)⁻¹)
-          = (μ ^ 2 + lam i) * (μ ^ 2 + lam i)⁻¹ - (μ ^ 2 + lamTail) * (μ ^ 2 + lamTail)⁻¹ := by
-              ring
-        _ = 1 - 1 := by rw [mul_inv_cancel₀ hli, mul_inv_cancel₀ hμTail]
-        _ = 0 := sub_self 1
+      have halg : a * e i + b i * c + b i * e i =
+          (μ ^ 2 + lam i) * (μ ^ 2 + lam i)⁻¹ - (μ ^ 2 + lamTail) * (μ ^ 2 + lamTail)⁻¹ := by
+        dsimp only [a, b, c, e]; ring
+      rw [halg, mul_inv_cancel₀ hli, mul_inv_cancel₀ hμTail, sub_self]
     have htotal_zero :
         (∑ i : Fin k, (a * e i) • P i) +
           ((∑ i : Fin k, (b i * c) • P i) + ∑ i : Fin k, (b i * e i) • P i) = 0 := by
       rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-      refine Finset.sum_eq_zero fun i _ ↦ ?_
-      rw [← add_smul, ← add_smul, ← add_assoc, hcoeff_zero i, zero_smul]
+      refine Finset.sum_eq_zero fun i _ ↦ by
+        rw [← add_smul, ← add_smul, ← add_assoc, hcoeff_zero i, zero_smul]
     rw [add_assoc, htotal_zero, add_zero]
   exact ⟨hprod, mul_eq_one_comm.mp hprod⟩
 
@@ -1362,48 +1409,86 @@ theorem spectralProxT_mul_inv_eq_one_of_eigenpairs {d n k : ℕ}
     linarith
   exact spectralProxT_mul_inv_eq_one Z hμTail hμLam hv_norm hv_ortho
 
-/-- **Erratum counterexample for the spectral proximal inverse (lines 1079–1085)**: on genuine
-two-class data (`d = 1, n = 2`, `Z ≠ 0`) with `D = 2 I₁` (`μ = 2`), `k = 1`, `lam = ![2]`,
-`lamTail = 2`, and `v = ![![1]]`, the literal formula writing `(μ + λ_j)⁻¹` instead of
+/-- **Counterexample to the literal spectral proximal inverse (lines 1063–1085)**: on genuine
+two-class data (`d = 3, n = 3`, `Z ≠ 0`, `Z * Zᵀ = diag(8, 2, 1)`) with `D = 2 I₃` (`μ = 2`),
+`k = 1` (`ℓ = 2`), `lam = ![8]`, `lamTail = 2`, `v = ![![1, 0, 0]]`, and second orthonormal
+eigenvector `vTail = ![0, 1, 0]` (so `lamTail < lam 0`, `spectralProxT Z lam lamTail v ≠ 0`,
+and the spectral update is nonvanishing), the literal formula writing `(μ + λ_j)⁻¹` instead of
 `(μ² + λ_j)⁻¹` fails to invert `Z Zᵀ + D² + T`. -/
 theorem spectralProxT_literal_counterexample :
-    let X : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), -1]]
-    let y : Fin 2 → ℝ := ![1, -1]
-    let Z : Matrix (Fin 1) (Fin 2) ℝ := signedDataMatrix X y
-    let D : Matrix (Fin 1) (Fin 1) ℝ := (2 : ℝ) • 1
-    let lam : Fin 1 → ℝ := ![2]
-    let lamTail : ℝ := 2
-    let v : Fin 1 → Fin 1 → ℝ := ![![1]]
-    IsBinaryLabels y ∧ (∃ i, y i = 1) ∧ (∃ j, y j = -1) ∧ Z ≠ 0 ∧
+    ∃ (X : Matrix (Fin 3) (Fin 3) ℝ) (y : Fin 3 → ℝ) (Z : Matrix (Fin 3) (Fin 3) ℝ)
+      (D : Matrix (Fin 3) (Fin 3) ℝ) (lam : Fin 1 → ℝ) (lamTail : ℝ)
+      (v : Fin 1 → Fin 3 → ℝ) (vTail : Fin 3 → ℝ),
+      X = Matrix.of ![![(2 : ℝ), -2, 0], ![1, 1, 0], ![0, 0, 1]] ∧
+      y = ![1, -1, 1] ∧
+      Z = signedDataMatrix X y ∧
+      D = (2 : ℝ) • 1 ∧
+      lam = ![8] ∧
+      lamTail = 2 ∧
+      v = ![![1, 0, 0]] ∧
+      vTail = ![0, 1, 0] ∧
+      IsBinaryLabels y ∧ (∃ i, y i = 1) ∧ (∃ j, y j = -1) ∧ Z ≠ 0 ∧
+      0 ≤ lamTail ∧ (∀ i : Fin 1, lamTail < lam i) ∧
       (∀ i : Fin 1, v i ⬝ᵥ v i = 1) ∧
       (∀ i j : Fin 1, i ≠ j → v i ⬝ᵥ v j = 0) ∧
       (∀ i : Fin 1, (Z * Zᵀ) *ᵥ v i = lam i • v i) ∧
-      (∀ u : Fin 1 → ℝ, (∀ i : Fin 1, v i ⬝ᵥ u = 0) →
+      vTail ⬝ᵥ vTail = 1 ∧
+      (∀ i : Fin 1, v i ⬝ᵥ vTail = 0) ∧
+      (Z * Zᵀ) *ᵥ vTail = lamTail • vTail ∧
+      (∀ u : Fin 3 → ℝ, (∀ i : Fin 1, v i ⬝ᵥ u = 0) →
         u ⬝ᵥ ((Z * Zᵀ) *ᵥ u) ≤ lamTail * (u ⬝ᵥ u)) ∧
+      spectralProxT Z lam lamTail v ≠ 0 ∧
+      (∑ i : Fin 1, ((2 + lam i)⁻¹ - (2 + lamTail)⁻¹) •
+        Matrix.vecMulVec (v i) (v i)) ≠ 0 ∧
       (Z * Zᵀ + D ^ 2 + spectralProxT Z lam lamTail v) *
-          (((2 + lamTail)⁻¹) • (1 : Matrix (Fin 1) (Fin 1) ℝ) +
+          (((2 + lamTail)⁻¹) • (1 : Matrix (Fin 3) (Fin 3) ℝ) +
             ∑ i : Fin 1, ((2 + lam i)⁻¹ - (2 + lamTail)⁻¹) •
               Matrix.vecMulVec (v i) (v i)) ≠ 1 := by
-  intro X y Z D lam lamTail v
-  refine ⟨fun i ↦ by fin_cases i <;> simp [y], ⟨0, by simp [y]⟩, ⟨1, by simp [y]⟩, ?_, ?_, ?_,
-    ?_, ?_, ?_⟩
-  · intro hZ
-    have h00 := congr_fun (congr_fun hZ 0) 0
-    simp [Z, X, y] at h00
-  · intro i; fin_cases i; simp [v, dotProduct]
+  let X : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of ![![(2 : ℝ), -2, 0], ![1, 1, 0], ![0, 0, 1]]
+  let y : Fin 3 → ℝ := ![1, -1, 1]
+  let Z : Matrix (Fin 3) (Fin 3) ℝ := signedDataMatrix X y
+  let D : Matrix (Fin 3) (Fin 3) ℝ := (2 : ℝ) • 1
+  let lam : Fin 1 → ℝ := ![8]
+  let lamTail : ℝ := 2
+  let v : Fin 1 → Fin 3 → ℝ := ![![1, 0, 0]]
+  let vTail : Fin 3 → ℝ := ![0, 1, 0]
+  have hZZt : Z * Zᵀ = Matrix.of ![![(8 : ℝ), 0, 0], ![0, 2, 0], ![0, 0, 1]] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Z, X, y, Matrix.mul_apply, Fin.sum_univ_three] <;> norm_num
+  refine ⟨X, y, Z, D, lam, lamTail, v, vTail,
+    rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+    fun i ↦ by fin_cases i <;> simp [y], ⟨0, by simp [y]⟩, ⟨1, by simp [y]⟩, ?_,
+    by norm_num [lamTail], fun i ↦ by fin_cases i; norm_num [lam, lamTail],
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hZ; have h00 := congr_fun (congr_fun hZ 0) 0; simp [Z, X, y] at h00
+  · intro i; fin_cases i; simp [v, dotProduct, Fin.sum_univ_three]
   · intro i j hij; fin_cases i; fin_cases j; exact False.elim (hij rfl)
-  · intro i; fin_cases i
-    ext j; fin_cases j
-    simp [Z, X, y, v, lam, Matrix.mulVec, dotProduct, Matrix.mul_apply, Fin.sum_univ_two]
-    norm_num
+  · intro i; fin_cases i; rw [hZZt]
+    ext j; fin_cases j <;> simp [v, lam, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  · simp [vTail, dotProduct, Fin.sum_univ_three]
+  · intro i; fin_cases i; simp [v, vTail, dotProduct, Fin.sum_univ_three]
+  · rw [hZZt]; ext j; fin_cases j <;>
+      simp [vTail, lamTail, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
   · intro u hu
-    have hu0 : u 0 = 0 := by simpa [v, dotProduct] using hu 0
-    have hu_eq : u = 0 := by ext i; fin_cases i; exact hu0
-    simp [hu_eq]
-  · intro h
-    have h00 := congr_fun (congr_fun h 0) 0
-    simp [Z, X, y, D, lam, lamTail, v, spectralProxT, Matrix.mul_apply, Fin.sum_univ_two,
-      sq] at h00
+    have hu0 : u 0 = 0 := by simpa [v, dotProduct, Fin.sum_univ_three] using hu 0
+    have hZZt_u : (Z * Zᵀ) *ᵥ u = ![8 * u 0, 2 * u 1, u 2] := by
+      rw [hZZt]; ext i; fin_cases i <;>
+        simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    have hdot : u ⬝ᵥ ![8 * u 0, 2 * u 1, u 2] = 2 * u 1 ^ 2 + u 2 ^ 2 := by
+      simp [dotProduct, Fin.sum_univ_three, hu0]; ring
+    have hnorm : u ⬝ᵥ u = u 1 ^ 2 + u 2 ^ 2 := by
+      simp [dotProduct, Fin.sum_univ_three, hu0]; ring
+    rw [hZZt_u, hdot, hnorm]
+    dsimp only [lamTail]
+    nlinarith [sq_nonneg (u 2)]
+  · intro hT; have h22 := congr_fun (congr_fun hT 2) 2
+    rw [spectralProxT, hZZt] at h22; simp [lamTail, v] at h22; norm_num at h22
+  · intro hS; have h00 := congr_fun (congr_fun hS 0) 0
+    simp [lam, lamTail, v] at h00; norm_num at h00
+  · intro h; have h00 := congr_fun (congr_fun h 0) 0
+    rw [spectralProxT, hZZt] at h00
+    simp [D, lam, lamTail, v, sq, Matrix.mul_apply, Fin.sum_univ_three] at h00
     norm_num at h00
 
 end

@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2305.03579"
     source_category: "arxiv"
     arxiv: "2305.03579"
+    arxiv_version: "v1"
     doi: "10.5817/AM2022-5-329"
     venue: "HRONEK, Stanislav and Radek SUCH\\'ANEK. PSEUDO-RIEMANNIAN AND HESSIAN GEOMETRY RELATED TO MONGE-AMPERE STRUCTURES. Archivum Mathematicum."
 

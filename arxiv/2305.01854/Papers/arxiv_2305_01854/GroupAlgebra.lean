@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Haak, "The free Eggert-operad and an
-   operadic description of groups", arXiv:2305.01854 (v1), https://arxiv.org/abs/2305.01854v1.
+   operadic description of groups", arXiv:2305.01854 (v2), https://arxiv.org/abs/2305.01854v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,7 +22,7 @@ on a carrier `M` and `Group M` structures, establishes the canonical equivalence
 the non-abelian symmetric group `S_3 = \mathrm{Perm}(\mathrm{Fin}\;3)` to witness generator
 non-commutativity and non-triviality of inversion under standard Lean axioms, following
 Subsection 4.1 (Theorems 4.3 and 4.4) of Roman Haak, *"The free Eggert-operad and an operadic
-description of groups"* (`arXiv:2305.01854v1`).
+description of groups"* (`arXiv:2305.01854v2`).
 
 ## Main declarations
 

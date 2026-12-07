@@ -1,13 +1,15 @@
 # Data-Driven Robust Covariance Control for Uncertain Linear Systems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Joshua Pilipovsky, Panagiotis Tsiotras
-- **Source**: `arXiv:2312.05833v1` (2023) — https://arxiv.org/abs/2312.05833
+- **Source**: `arXiv:2312.05833v2` (2023) — https://arxiv.org/abs/2312.05833
 - **Root Module**: [`Papers/arxiv_2312_05833.lean`](Papers/arxiv_2312_05833/)
 - **Namespace**: `Papers.arxiv_2312_05833`
 
 ## Overview and Mathematical Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2312.05833v1` under
+This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2312.05833v2` under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external megatheorems.
 Every compiled definition, problem formulation, lemma, theorem, proposition, corollary, and appendix
 proof in the source is formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers
@@ -150,7 +152,7 @@ $\Sigma_N^{\mathrm{RDD-CS}} \prec \Sigma_f$, and joint intended-domain non-vacui
 
 ## Formalization Notes
 
-To make all implicit regularity conventions explicit in Lean 4, the formalization records the following refinements relative to the prose statements in `arXiv:2312.05833v1`:
+To make all implicit regularity conventions explicit in Lean 4, the formalization records the following refinements relative to the prose statements in `arXiv:2312.05833v2`:
 
 - **Theorem 4 (`RobustCounterpart.lean`, `forall_posSemidef_uncertainLinearLMI_iff_exists_robustCounterpartLMI`)**:
   The bidirectional equivalence between the uncertain LMI
@@ -191,7 +193,7 @@ To make all implicit regularity conventions explicit in Lean 4, the formalizatio
 
 - **Title**: *Data-Driven Robust Covariance Control for Uncertain Linear Systems*
 - **Authors**: Joshua Pilipovsky, Panagiotis Tsiotras
-- **Source**: arXiv preprint `arXiv:2312.05833v1` (submitted 2023-12-10) —
+- **Source**: arXiv preprint `arXiv:2312.05833v2` (submitted 2023-12-10) —
   https://arxiv.org/abs/2312.05833
 - **Copyright**: Copyright © 2023 Joshua Pilipovsky, Panagiotis Tsiotras (retained under the
   license below).
@@ -203,7 +205,7 @@ To make all implicit regularity conventions explicit in Lean 4, the formalizatio
   CC BY 4.0 legal code (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Adaptation / Modification Notice**: The Lean 4 modules in `Papers/arxiv_2312_05833/` and
   `Papers/arxiv_2312_05833.lean`, together with this `README.md`, are
-  an AI-generated formalization adapted from the source preprint `arXiv:2312.05833v1` by
+  an AI-generated formalization adapted from the source preprint `arXiv:2312.05833v2` by
   translating and formalizing its mathematical definitions, theorem statements, and proofs in
   Lean 4.
 - **Non-Endorsement Notice**: Nothing in this formalization constitutes or implies endorsement by,

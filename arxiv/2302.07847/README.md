@@ -1,10 +1,12 @@
-# Controlled $\ast$-$K$-Operator Frame for $End_\mathcal{A}^\ast(\mathcal{H})$ (`arXiv:2302.07847`)
+# Controlled $\ast$-$K$-Operator Frame for $End_\mathcal{A}^\ast(\mathcal{H})$ (`arXiv:2302.07847v1`)
 
-Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of all definitions, examples, propositions, and theorems from Hatim Labrigui, Mohamed Rossafi, Abdeslam Touri, and Nadia Assila, *Controlled $\ast$-K-operator frame for $End_\mathcal{A}^\ast(\mathcal{H})$* (`arXiv:2302.07847`, `main.tex`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of all definitions, examples, propositions, and theorems from Hatim Labrigui, Mohamed Rossafi, Abdeslam Touri, and Nadia Assila, *Controlled $\ast$-K-operator frame for $End_\mathcal{A}^\ast(\mathcal{H})$* (`arXiv:2302.07847v1`, `main.tex`).
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies and typographical issues identified while formalizing compiled `main.tex` (`arXiv:2302.07847`, Hatim Labrigui, Mohamed Rossafi, Abdeslam Touri, and Nadia Assila, *Controlled $\ast$-K-operator frame for $End_\mathcal{A}^\ast(\mathcal{H})$*).
+The notes below record mathematical statement discrepancies and typographical issues identified while formalizing compiled `main.tex` (`arXiv:2302.07847v1`, Hatim Labrigui, Mohamed Rossafi, Abdeslam Touri, and Nadia Assila, *Controlled $\ast$-K-operator frame for $End_\mathcal{A}^\ast(\mathcal{H})$*).
 
 ### 1. Section 1, Theorem 1.4 (Douglas Factorization Without Closed Range, `main.tex` lines 160–171)
 
@@ -33,14 +35,15 @@ The notes below record mathematical statement discrepancies and typographical is
   2. Theorem 2.7 (Eq. (2.7), line 371) states for best frame bounds $(A, B)$ of $\{T_i\}$ and $(M, N)$ of $\{T_i Q\}$ that $A\|Q^{-1}\|^{-1} \le M \le A\|Q\|$ and $A\|Q^{-1}\|^{-1} \le N \le B\|Q\|$.
 - **Note**:
   1. In line 342, the composition order is $T_{(C,C')}^* T_{(C,C')}$ (matching the displayed sum $\sum_{i \in I} C' T_i^* T_i C x$).
-  2. In a general $C^*$-algebra $\mathcal{A}$, best frame bounds are well-defined when restricted to positive bounds $A, B \ge 0$. Moreover, line 420 (Eq. (2.9)) derives $B \le N\|Q^{-1}\|$, i.e., $B\|Q^{-1}\|^{-1} \le N$; the lower bound $A\|Q^{-1}\|^{-1} \le N$ printed in Eq. (2.7) fails whenever $A > B$ (`counterexample_thm2_lower_bound_of_N` in `Papers/arxiv_2302_07847/ErrataCounterexamples.lean`).
-- **Formalization**: `bestPosFrameBounds_comp_right_bounds` (`Papers/arxiv_2302_07847/Transformations.lean`) proves `‖Q⁻¹‖⁻¹ • A_bd ≤ M_bd ≤ ‖Q‖ • A_bd` and `‖Q⁻¹‖⁻¹ • B_bd ≤ N_bd ≤ ‖Q‖ • B_bd` for positive best bounds `IsBestPosFrameBounds`.
+  2. In a general $C^*$-algebra $\mathcal{A}$, best frame bounds are well-defined when restricted to positive bounds $A, B \ge 0$. However, the spectral order of a general $C^*$-algebra need not be Dedekind complete: even when $\{T_i\}_{i \in I}$ admits best positive frame bounds $(A, B)$, $\{T_i Q\}_{i \in I}$ need not admit best positive frame bounds $(M, N)$ over $\mathcal{A} = C([0,1], \mathbb{C})$ (`counterexample_thm2_best_bounds_not_guaranteed` in `Papers/arxiv_2302_07847/ErrataCounterexamples.lean`). Line 399 of `main.tex` implicitly assumes $(M, N)$ exist.
+  3. Moreover, line 420 (Eq. (2.9)) derives $B \le N\|Q^{-1}\|$, i.e., $B\|Q^{-1}\|^{-1} \le N$; the lower bound $A\|Q^{-1}\|^{-1} \le N$ printed in Eq. (2.7) fails whenever $A > B$ (`counterexample_thm2_lower_bound_of_N` in `Papers/arxiv_2302_07847/ErrataCounterexamples.lean`).
+- **Formalization**: `bestPosFrameBounds_comp_right_bounds` (`Papers/arxiv_2302_07847/Transformations.lean`) takes the implicit existence hypothesis `hTQ_best : IsBestPosFrameBounds C C' K (fun i ↦ T i * Q) M_bd N_bd` explicitly over general $C^*$-algebras and proves `‖Q⁻¹‖⁻¹ • A_bd ≤ M_bd ≤ ‖Q‖ • A_bd` and `‖Q⁻¹‖⁻¹ • B_bd ≤ N_bd ≤ ‖Q‖ • B_bd`. In the Hilbert space case $\mathcal{A} = \mathbb{C}$, `bestPosFrameBounds_comp_right_bounds_complex` (`Papers/arxiv_2302_07847/Transformations.lean`) discharges existence of `(M_bd, N_bd)` unconditionally from `hT_best` and establishes the same sharp bounds.
 
 ### 5. Section 2, Theorem 2.8 (Nonzero Transferred Bounds & Adjoint Intertwining, `main.tex` lines 425–453)
 
 - **Source statement**: Transfers a $(C, C')$-controlled $\ast$-$K$-operator frame along a $\ast$-homomorphism $\varphi : \mathcal{A} \to \mathcal{B}$ and surjective map $\theta$ satisfying $\langle \theta x, \theta y \rangle_{\mathcal{B}} = \varphi(\langle x, y \rangle_{\mathcal{A}})$ and commuting with $T_i, C, C', K^*$, concluding that $\{T_i\}$ is a $(C, C')$-controlled $\ast$-$K$-operator frame for $(\mathcal{H}, \mathcal{B}, \langle \cdot, \cdot \rangle_{\mathcal{B}})$ with bounds $\varphi(A), \varphi(B)$ and $\langle S_{\mathcal{B}} \theta x, \theta y \rangle_{\mathcal{B}} = \varphi(\langle S_{\mathcal{A}} x, y \rangle_{\mathcal{A}})$.
 - **Note**:
-  1. Definition 2.1 requires frame bounds to be strictly nonzero, which fails if $\varphi(A) = 0$ or $\varphi(B) = 0$ (`counterexample_thm3_zero_homomorphism` in `Papers/arxiv_2302_07847/ErrataCounterexamples.lean`).
+  1. Definition 2.1 requires frame bounds to be strictly nonzero, which fails if $\varphi(A) = 0$ or $\varphi(B) = 0$ even when $\theta$ is bijective and all operators intertwine (`counterexample_thm3_zero_homomorphism` in `Papers/arxiv_2302_07847/ErrataCounterexamples.lean` takes $\mathcal{A} = \mathbb{C} \times \mathbb{C}$, $\mathcal{B} = \mathbb{C}$, $\varphi(z_1, z_2) = z_1$, $\theta = \mathrm{id}$, and $A = (0, 1)$).
   2. Viewing $T_i, C, C', K$ as $\mathcal{B}$-adjointable operators on $(\mathcal{H}, \mathcal{B}, \langle \cdot, \cdot \rangle_{\mathcal{B}})$ requires $\theta$ to also intertwine their $\mathcal{A}$-adjoints $T_i^*$ and $K$.
 - **Formalization**: `controlledStarKOperatorFrame_transfer` and `controlledFrameOp_transfer` (`Papers/arxiv_2302_07847/Transformations.lean`) assume `φ A_bd ≠ 0`, `φ B_bd ≠ 0`, and $\theta$-commutation with $T_i, T_i^*, C, C', K, K^*$.
 
@@ -54,16 +57,16 @@ The notes below record mathematical statement discrepancies and typographical is
 
 - **Title**: *Controlled $\ast$-K-operator frame for $End_\mathcal{A}^\ast (\mathcal{H})$*
 - **Author(s)**: Hatim Labrigui, Mohamed Rossafi, Abdeslam Touri, Nadia Assila
-- **Copyright**: Copyright © 2023 Hatim Labrigui, Mohamed Rossafi, Abdeslam Touri, Nadia Assila (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.07847 (`arXiv:2302.07847`); arXiv math.FA (2023)
-- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Copyright**: Copyright © 2023 Hatim Labrigui, Mohamed Rossafi, Abdeslam Touri, and Nadia Assila (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2302.07847 (`arXiv:2302.07847v1`); arXiv math.FA (2023)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 - **Coverage**: Every definition, example, proposition, and theorem in compiled `main.tex` is formalized on complete Hilbert $C^*$-modules `CStarModule A H` over unital $C^*$-algebras `A` and adjointable operator algebras `CStarModule.AdjointableEnd A H`.
-- **Statement discrepancies repaired**: Six statements in `arXiv:2302.07847` omit hypotheses required over general $C^*$-algebras or contain typographical bound errors (Section 1 Theorem 1.4, Section 2 Example 2.2, Section 2 Proposition 2.5, Section 2 Theorem 2.7 / Eq. (2.7), Section 2 Theorem 2.8, and Section 3 Theorem 3.2). Each is formalized in its sharp amended form together with compiling counterexamples in `Papers/arxiv_2302_07847/ErrataCounterexamples.lean`; see `## Formalization Notes` for details.
+- **Statement discrepancies repaired**: Six statements in `arXiv:2302.07847v1` omit hypotheses required over general $C^*$-algebras or contain typographical bound errors (Section 1 Theorem 1.4, Section 2 Example 2.2, Section 2 Proposition 2.5, Section 2 Theorem 2.7 / Eq. (2.7), Section 2 Theorem 2.8, and Section 3 Theorem 3.2). Each is formalized in its sharp amended form together with compiling counterexamples in `Papers/arxiv_2302_07847/ErrataCounterexamples.lean`; see `## Formalization Notes` for details.
 
 ## Section-to-Module Mapping
 
@@ -80,9 +83,9 @@ The notes below record mathematical statement discrepancies and typographical is
 | Section 2, Proposition 2.5 (repaired) | `Papers/arxiv_2302_07847/FrameProperties.lean` | `controlledStarKOperatorFrame_of_starKOperatorFrame` |
 | Section 2, $T_{(C,C')}$, $T_{(C,C')}^*$, $S_{(C,C')}$ | `Papers/arxiv_2302_07847/FrameOperators.lean` | `controlledAnalysisOp`, `controlledSynthesisOp`, `controlledFrameOp`, `controlledFrameOp_nonneg`, `controlledFrameOp_isSelfAdjoint`, `hasSum_controlledFrameOp` |
 | Section 2, Theorem 2.6 (generalized) | `Papers/arxiv_2302_07847/Transformations.lean` | `controlledStarKOperatorFrame_comp_right`, `controlledFrameOp_comp_right` |
-| Section 2, Theorem 2.7 (Eq. (2.7), repaired) | `Papers/arxiv_2302_07847/Transformations.lean` | `controlledStarKOperatorFrame_comp_right_of_isUnit`, `bestPosFrameBounds_comp_right_bounds` |
+| Section 2, Theorem 2.7 (Eq. (2.7), repaired) | `Papers/arxiv_2302_07847/Transformations.lean` | `controlledStarKOperatorFrame_comp_right_of_isUnit`, `bestPosFrameBounds_comp_right_bounds`, `bestPosFrameBounds_comp_right_bounds_complex` |
 | Section 2, Theorem 2.8 (repaired) | `Papers/arxiv_2302_07847/Transformations.lean` | `liftAdjointableToSecond`, `controlledStarKOperatorFrame_transfer`, `controlledFrameOp_transfer` |
 | Section 3, Proposition 3.1 | `Papers/arxiv_2302_07847/RangeAndInvertibility.lean` | `controlledStarKOperatorFrame_of_range_subset` |
 | Section 3, Theorem 3.2 (repaired) | `Papers/arxiv_2302_07847/RangeAndInvertibility.lean` | `isUnit_of_controlledStarKOperatorFrame_mul_left_right`, `isUnit_of_controlledStarKOperatorFrame_mul_left_right_of_isUnit`, `isUnit_of_controlledStarKOperatorFrame_mul_left_right_complex` |
 | Noncommutative intended-domain witnesses | `Papers/arxiv_2302_07847/Witnesses.lean` | `noncommutative_controlledFrame_joint_witness`, `noncommutative_transfer_joint_witness` |
-| Counterexamples for source discrepancies | `Papers/arxiv_2302_07847/ErrataCounterexamples.lean` | `counterexample_douglas_nonclosed_range`, `counterexample_example2_shift_not_module_linear`, `counterexample_thm2_lower_bound_of_N`, `counterexample_thm3_zero_homomorphism`, `counterexample_prop3_noncommuting_controls`, `counterexample_thm4_zero_divisors` |
+| Counterexamples for source discrepancies | `Papers/arxiv_2302_07847/ErrataCounterexamples.lean` | `counterexample_douglas_nonclosed_range`, `counterexample_example2_shift_not_module_linear`, `counterexample_thm2_lower_bound_of_N`, `counterexample_thm2_best_bounds_not_guaranteed`, `counterexample_thm3_zero_homomorphism`, `counterexample_prop3_noncommuting_controls`, `counterexample_thm4_zero_divisors` |

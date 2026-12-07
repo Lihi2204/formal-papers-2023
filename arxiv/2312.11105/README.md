@@ -1,10 +1,12 @@
-# Weak Poissonian Box Correlations of Higher Order (`arXiv:2312.11105v1`)
+# Weak Poissonian Box Correlations of Higher Order (`arXiv:2312.11105v2`)
 
-Lean 4 formalization of **"Weak Poissonian box correlations of higher order"** by Jasmin Fiedler and Christian Weiß (`arXiv:2312.11105v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **"Weak Poissonian box correlations of higher order"** by Jasmin Fiedler and Christian Weiß (`arXiv:2312.11105v2`).
 
 ## Formalization Notes
 
-Source: Jasmin Fiedler and Christian Weiß, *"Weak Poissonian box correlations of higher order"*, `arXiv:2312.11105v1` (`main.tex`).
+Source: Jasmin Fiedler and Christian Weiß, *"Weak Poissonian box correlations of higher order"*, `arXiv:2312.11105v2` (`main.tex`).
 
 ### 1. Recursive Target Formula in Theorem 1.4 (`thm:poiss_corr_eq_def_fun_G_H`, `main.tex` lines 143–165 and 409–413)
 
@@ -43,7 +45,7 @@ Source: Jasmin Fiedler and Christian Weiß, *"Weak Poissonian box correlations o
 - **Title**: *Weak Poissonian box correlations of higher order*
 - **Author(s)**: Jasmin Fiedler, Christian Weiß
 - **Copyright**: Copyright © 2023 Jasmin Fiedler, Christian Weiß (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.11105 (`arXiv:2312.11105v1`); arXiv math.NT (2023)
+- **Source**: https://arxiv.org/abs/2312.11105 (`arXiv:2312.11105v2`); arXiv math.NT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -51,12 +53,12 @@ Source: Jasmin Fiedler and Christian Weiß, *"Weak Poissonian box correlations o
 ## Scope
 
 - **Namespace**: `Papers.arxiv_2312_11105`
-- **Scope**: Covers the definitions, lemmas, propositions, theorems, explicit sequence examples (including Figure 1 for $\alpha = \frac{1}{5}\sqrt{2}$), and open problem statements (`MonotoneBoxCorrConjecture`, `BoxVsFunctionalCorrQuestion`) of `arXiv:2312.11105v1`.
+- **Scope**: Covers the definitions, lemmas, propositions, theorems, explicit sequence examples (including Figure 1 for $\alpha = \frac{1}{5}\sqrt{2}$), and open problem statements (`MonotoneBoxCorrConjecture`, `BoxVsFunctionalCorrQuestion`) of `arXiv:2312.11105v2`.
 - **Statement & Proof Notes**: In Theorem 1.4 (`thm:poiss_corr_eq_def_fun_G_H`), the $0 < \beta < 1$ equivalence (`hasPoissonianBoxCorr_iff_integral_boxDensity_of_lt_one`) and the $(k, \beta) = (2, 1)$ equivalence (`hasPoissonianBoxCorr_two_one_iff_integral_boxDensity`) hold unconditionally as stated, whereas for $\beta = 1$ and $k \ge 3$ the diagonal limit involves `phiTrue` rather than the recursive formula `phiRec` (`errata_thm_poiss_corr_eq_def_fun_G_H_counterexample`, repaired in `hasPoissonianBoxCorr_iff_integral_boxDensity_one_of_pred` and `forall_le_hasPoissonianBoxCorr_one_iff_integral_boxDensity`). See [Formalization Notes](#formalization-notes) for details and minor proof-step notes in Sections 2 and 3.
 
 ## Module Map
 
-| Module | Contents & Main Results (`arXiv:2312.11105v1`) |
+| Module | Contents & Main Results (`arXiv:2312.11105v2`) |
 |:--- |:--- |
 | `Papers/arxiv-2312.11105/Defs.lean` | Signed nearest-integer distance `signedDistInt`, closed circle balls `circleBall`, distinct index tuples `distinctTupleFinset`, $(k, \beta)$-box correlation statistics `boxCorr`, `HasPoissonianBoxCorr`, `HasPoissonianPairCorr`, functional correlations `corrAvg`, `corrAdjAvg`, `HasPoissonianCorr`, auxiliary densities `boxDensityG`, `boxDensityH`, `boxCenterCount`, target functions `phiRec` and `phiTrue`, open problems `MonotoneBoxCorrConjecture` (`conj:poiss_k_stronger_impl_weaker`, Conjecture 2.4) and `BoxVsFunctionalCorrQuestion`, $\delta$-covers `IsDeltaCover` and `cornerFamily`, and sorted circular gap sets `sortedPoints`, `sortedCircleGaps`, `sortedDistIntGaps`, `HasAtMostCircleGaps`, `HasAtMostDistIntGaps`. |
 | `Papers/arxiv-2312.11105/EquivCorr.lean` | Proposition 2.1 (`prop:equiv_def_poiss_corr`: `hasPoissonianCorr_iff_adj`, `hasPoissonianCorr_iff_box`, `tfae_hasPoissonianCorr`), implication to box correlations (`hasPoissonianBoxCorr_of_hasPoissonianCorr`), and equivalence of pair correlations (`hasPoissonianPairCorr_iff_hasPoissonianCorr`). |

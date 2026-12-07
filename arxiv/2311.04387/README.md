@@ -1,14 +1,16 @@
-# The Maximum Overlap Time in the M/M/1 Queue (`arXiv:2311.04387v1`)
+# The Maximum Overlap Time in the M/M/1 Queue (`arXiv:2311.04387v2`)
 
-Lean 4 formalization of Sergio Palomo and Jamol Pender, *The Maximum Overlap Time in the M/M/1 Queue*, `arXiv:2311.04387v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Sergio Palomo and Jamol Pender, *The Maximum Overlap Time in the M/M/1 Queue*, `arXiv:2311.04387v2`.
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies identified while formalizing Sergio Palomo and Jamol Pender, *The Maximum Overlap Time in the M/M/1 Queue*, `arXiv:2311.04387v1` (<https://arxiv.org/abs/2311.04387v1>). All references below are to the compiled LaTeX source `Maximum_Overlap.tex` of `arXiv:2311.04387v1`.
+The notes below record mathematical statement discrepancies identified while formalizing Sergio Palomo and Jamol Pender, *The Maximum Overlap Time in the M/M/1 Queue*, `arXiv:2311.04387v2` (<https://arxiv.org/abs/2311.04387v2>). All references below are to the compiled LaTeX source `Maximum_Overlap.tex` of `arXiv:2311.04387v2`.
 
 ### 1. Steady-State Maximum Overlap Laplace Transform (Theorem 3.5, Section 3)
 
-- **Source location**: `arXiv:2311.04387v1`, Section 3, Theorem 3.5.
+- **Source location**: `arXiv:2311.04387v2`, Section 3, Theorem 3.5.
 - **Note**: For a subcritical $M/M/1$ queue ($0 < \lambda < \mu$) with steady-state maximum overlap time $M_\infty$, Theorem 3.5 states
   $$\mathbb{E}\left[e^{-\theta M_\infty}\right] = \frac{\mu - \lambda}{\mu + \lambda} + \frac{2\lambda}{(\mu + \lambda)(\mu + \theta - \lambda)}.$$
   In the proof, the integral over $(0, \infty)$ integrates the upper-tail survival function $\mathbb{P}(M_\infty > t) = \frac{2\lambda}{\mu + \lambda} e^{-(\mu - \lambda)t}$ against $e^{-\theta t}$ in place of its Lebesgue density $-\frac{d}{dt}\mathbb{P}(M_\infty > t) = \frac{2\lambda(\mu - \lambda)}{\mu + \lambda} e^{-(\mu - \lambda)t}$, omitting the rate factor $\mu - \lambda$ in the numerator of the second term. Whenever $0 < \lambda < \mu$, $\mu + \theta - \lambda > 0$, and $\mu - \lambda \neq 1$, the displayed expression differs from $\mathbb{E}[e^{-\theta M_\infty}]$ (for instance, at $\theta = 0$ the displayed right-hand side does not equal $1$, and for sufficiently small $\theta > 0$ when $\mu - \lambda < 1$ it exceeds $1$).
@@ -22,7 +24,7 @@ The notes below record mathematical statement discrepancies identified while for
 
 ### 2. Steady-State Minimum Adjacent Overlap Laplace Transform (Theorem 4.4, Section 4)
 
-- **Source location**: `arXiv:2311.04387v1`, Section 4, Theorem 4.4.
+- **Source location**: `arXiv:2311.04387v2`, Section 4, Theorem 4.4.
 - **Note**: For the steady-state minimum overlap time of adjacent customers $M_\infty^*$, Theorem 4.4 states
   $$\mathbb{E}\left[e^{-\theta M_\infty^*}\right] = \left(1 - \frac{2\lambda^2}{\mu(\mu + \lambda)}\right) + \frac{2\lambda^2}{\mu(\mu + \lambda)(\mu + \theta - \lambda)}.$$
   As in Theorem 3.5, the proof integrates the tail survival function $\mathbb{P}(M_\infty^* > t) = \frac{2\lambda^2}{\mu(\mu + \lambda)} e^{-(\mu - \lambda)t}$ over $(0, \infty)$ rather than its Lebesgue density $\frac{2\lambda^2(\mu - \lambda)}{\mu(\mu + \lambda)} e^{-(\mu - \lambda)t}$, omitting the rate factor $\mu - \lambda$ in the numerator of the second term.
@@ -39,14 +41,14 @@ The notes below record mathematical statement discrepancies identified while for
 - **Title**: *The Maximum Overlap Time in the M/M/1 Queue*
 - **Authors**: Sergio Palomo and Jamol Pender (Cornell University)
 - **Copyright**: Copyright © 2023 Sergio Palomo and Jamol Pender (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: <https://arxiv.org/abs/2311.04387v1> (formalized version: `arXiv:2311.04387v1`, submitted 2023-11-07)
+- **Source**: <https://arxiv.org/abs/2311.04387v2> (formalized version: `arXiv:2311.04387v2`, submitted 2023-11-07)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The original work is provided on an "as-is" basis, without warranties or conditions of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License (<https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-2311.04387.lean` and `Papers/arxiv-2311.04387/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from `arXiv:2311.04387v1`, translating and formalizing the paper's definitions, propositions, lemmas, theorems, and proofs in Lean 4 (including repaired Laplace-transform formulas documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All mathematical definitions, propositions, lemmas, and theorems in Sections 2–4 of `arXiv:2311.04387v1` are formalized in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero custom axioms**, **zero imported megatheorems**, and **zero open-conjecture hypotheses** (Sections 1 and 5 are prose introduction and conclusion, and Figures 1 and 2 are simulation histograms whose parameter pairs $(\lambda, \mu) = (0.8, 1)$ and $(0.5, 1)$ are verified analytically in Lean):
+All mathematical definitions, propositions, lemmas, and theorems in Sections 2–4 of `arXiv:2311.04387v2` are formalized in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero custom axioms**, **zero imported megatheorems**, and **zero open-conjecture hypotheses** (Sections 1 and 5 are prose introduction and conclusion, and Figures 1 and 2 are simulation histograms whose parameter pairs $(\lambda, \mu) = (0.8, 1)$ and $(0.5, 1)$ are verified analytically in Lean):
 
 1. **Pollaczek–Khinchine stationary $M/M/1$ waiting-time law (`PaperLib/Probability/Queueing/MM1Waiting.lean`)**:
    Proves from first principles that the atom-exponential mixture `ProbabilityTheory.mm1WaitingMeasure` ($(1 - \lambda/\mu)\delta_0 + (\lambda/\mu)\mathrm{Exp}(\mu - \lambda)$ for $0 \le \lambda < \mu$) is invariant under `ProbabilityTheory.lindleyKernel` for centered asymmetric Laplace increments $S - A$ and coincides with Loynes's unique stationary waiting-time measure `ProbabilityTheory.lindleyStationaryMeasure`, with stationary trajectory invariance and transient $n \to \infty$ tail convergence for `ProbabilityTheory.IsMM1Queue`.
@@ -61,7 +63,7 @@ All mathematical definitions, propositions, lemmas, and theorems in Sections 2�
 
 ## Module Mapping
 
-| Source section (`arXiv:2311.04387v1`) | Lean module | Key declarations |
+| Source section (`arXiv:2311.04387v2`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
 | Section 2 (steady-state $M/M/1$ wait tail) | `PaperLib/Probability/Queueing/MM1Waiting.lean` | `mm1WaitingMeasure`, `measureReal_Ioi_mm1WaitingMeasure_of_nonneg`, `mm1WaitingMeasure_eq_lindleyStationaryMeasure`, `IsMM1Queue` |
 | Section 2 (Equation (1), overlap recursion) | `Papers/arxiv_2311_04387/OverlapModel.lean` | `fifoArrivalTime`, `fifoDepartureTime`, `customerOverlap`, `customerOverlap_of_le`, `customerOverlap_succ`, `customerOverlap_pred` |

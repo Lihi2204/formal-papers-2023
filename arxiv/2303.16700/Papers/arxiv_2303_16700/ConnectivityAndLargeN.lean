@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    "Disjointness graphs of segments in R^2 are almost all hamiltonian",
-   arXiv:2303.16700 (v1), https://arxiv.org/abs/2303.16700v1.
+   arXiv:2303.16700 (v2), https://arxiv.org/abs/2303.16700v2.
    Copyright (c) 2023 J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -20,7 +20,7 @@ Vertex-connectivity lower bounds, connectedness characterization, boundary witne
 Hamiltonicity of the edge disjointness graph $D(P)$ for general-position planar point sets with
 $|P| \geq 9$, adapted from Section 2 (up to Subsection 2.1) of J. Leaños, Christophe Ndjatchi, and
 L. M. Ríos-Castro, *Disjointness graphs of segments in $\mathbb{R}^2$ are almost all hamiltonian*
-(`arXiv:2303.16700v1`).
+(`arXiv:2303.16700v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ L. M. Ríos-Castro, *Disjointness graphs of segments in $\mathbb{R}^2$ are almos
 
 ## Formalization Notes
 
-- In `arXiv:2303.16700v1`, Section 2, Proposition 3 (`\label{p:ge5}`, line 315) states under the
+- In `arXiv:2303.16700v2`, Section 2, Proposition 3 (`\label{p:ge5}`, line 315) states under the
   standing hypothesis $n = |P| \geq 2$ that $D(P)$ is connected if and only if $n \geq 5$ (cited on
   line 382 for $n \in \{2, 3, 4\}$). When $n = 2$, $D(P)$ has $\binom{2}{2} = 1$ vertex and is a
   connected singleton graph (`twoPointSet`, `connected_segmentDisjointnessGraph_twoPointSet`).
@@ -61,7 +61,7 @@ L. M. Ríos-Castro, *Disjointness graphs of segments in $\mathbb{R}^2$ are almos
   (`connected_segmentDisjointnessGraph_iff`), and for $n \geq 3$, $D(P)$ is connected if and only
   if $n \geq 5$ (`connected_segmentDisjointnessGraph_iff_of_three_le`). Since a singleton graph
   has no spanning cycle, non-Hamiltonicity at $n = 2$ is unaffected.
-- In `arXiv:2303.16700v1`, Section 2.1, Theorem 8 (`\label{t:upbounindep}`, line 353, citing
+- In `arXiv:2303.16700v2`, Section 2.1, Theorem 8 (`\label{t:upbounindep}`, line 353, citing
   Chvátal–Erdős 1972) omits the standard order hypothesis $|V(G)| \geq 3$ needed to exclude $K_2$
   (`not_hasSpanningCycle_top_fin_two`). In its application to $D(P)$ for $n \geq 9$, $|V(D(P))|
   = \binom{n}{2} \geq 36 \geq 3$ holds automatically.

@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -25,11 +25,11 @@ import Papers.arxiv_2303_06265.ConvexEnvelopeReg
 import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 
 /-!
-# $C^{1,1}_{\mathrm{loc}}$ Approximation of Convex Hypersurfaces (`arXiv:2303.06265v1`)
+# $C^{1,1}_{\mathrm{loc}}$ Approximation of Convex Hypersurfaces (`arXiv:2303.06265v2`)
 
 This module completes the formalization of Section 7 of Daniel Azagra, Anthony Cappello, and
 Piotr Hajłasz, *A geometric approach to second-order differentiability of convex functions*
-(`arXiv:2303.06265v1`), proving the two main global characterization theorems built on
+(`arXiv:2303.06265v2`), proving the two main global characterization theorems built on
 `Papers.arxiv_2303_06265.ConvexBodyApprox`:
 
 - **Theorem `\label{corollary for convex hypersurfaces}`** (`Papers.arxiv_2303_06265.`
@@ -54,7 +54,7 @@ Piotr Hajłasz, *A geometric approach to second-order differentiability of conve
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`):
+Corresponds to `main.tex` (`arXiv:2303.06265v2`):
 - Theorem `\label{corollary for convex hypersurfaces}` (Section 1, lines 262–270; proof Section 7,
   lines 936–984):
   `Papers.arxiv_2303_06265.forall_exists_c11_convexHypersurface_symmDiff_lt_iff_not_containsLine`.

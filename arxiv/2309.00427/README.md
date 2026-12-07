@@ -1,5 +1,7 @@
 # Infinite Families of Solutions for $A^3 + B^3 = C^3 + D^3$ and $A^4 + B^4 + C^4 + D^4 + E^4 = F^4$ in the Spirit of Ramanujan
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Archit Agarwal and Meghali Garg, *"Infinite families of solutions for $A^3 + B^3 = C^3 + D^3$ and $A^4 + B^4 + C^4 + D^4 + E^4 = F^4$ in the spirit of Ramanujan"*, `arXiv:2309.00427v1`, *Int. J. Number Theory* (2023).
 
 ## Formalization Notes

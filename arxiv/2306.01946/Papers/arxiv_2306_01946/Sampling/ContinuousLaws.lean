@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk A Lorenz, Felix Schneppe, Lionel
    Tondji, "Linearly convergent adjoint free solution of least squares problems by random
-   descent", arXiv:2306.01946v2, https://arxiv.org/abs/2306.01946, DOI:
+   descent", arXiv:2306.01946v3, https://arxiv.org/abs/2306.01946, DOI:
    https://doi.org/10.1088/1361-6420/ad08ed. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Moments
 
 Formalization of the two continuous sampling laws from Section 3 (Example following
 `\label{ass:distribution}`, `ip_article.tex:299–316`) and
-Section 3.2 of `arXiv:2306.01946v2`:
+Section 3.2 of `arXiv:2306.01946v3`:
 
 1. **Uniform on the sphere of radius `√d`**: `scaledSphereMeasure d` satisfies
    `IsIsotropicSampling (scaledSphereMeasure d) d` (`d ≥ 1`), projects along `sphereDirection e` to

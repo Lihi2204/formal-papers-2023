@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Fabio V. Difonzo, "Set-Valued Analysis of
-Generalized Barycentric Coordinates and Their Geometric Properties", arXiv:2306.00710 (v1),
+Generalized Barycentric Coordinates and Their Geometric Properties", arXiv:2306.00710 (v2),
 https://arxiv.org/abs/2306.00710. Original paper copyright (c) 2023 Fabio V. Difonzo, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import PaperLib.Geometry.Convex.MinkowskiCaratheodory
 
 Formalizes Example 3.7 (`\label{ex:pyrR3}`, lines 297–308) of Fabio V. Difonzo, *Set-Valued
 Analysis of Generalized Barycentric Coordinates and Their Geometric Properties*
-(`arXiv:2306.00710v1`): segment representation of $\Lambda(p)$ for the 3D square pyramid ($d = 3,
+(`arXiv:2306.00710v2`): segment representation of $\Lambda(p)$ for the 3D square pyramid ($d = 3,
 n = 5$) and kernel-span vs. $8$-vertex extreme-point structure of $\Lambda(p)$ for the 8-vertex 3D
 rectangular prism ($d = 3, n = 8$).
 
@@ -50,7 +50,7 @@ rectangular prism ($d = 3, n = 8$).
 
 ## Source correspondence
 
-Source: `setValuedAnalysisBC_3.tex` (`arXiv:2306.00710v1`,
+Source: `setValuedAnalysisBC_3.tex` (`arXiv:2306.00710v2`,
 Section 3, lines 297–308).
 
 - 3D square pyramid (lines 298–302): `Papers.arxiv_2306_00710.pyramidInteriorPoint`,
@@ -65,7 +65,7 @@ Section 3, lines 297–308).
 
 ## Formalization Notes
 
-- **Example 3.7 (`\label{ex:pyrR3}`, lines 303–308, `arXiv:2306.00710v1`)**: On
+- **Example 3.7 (`\label{ex:pyrR3}`, lines 303–308, `arXiv:2306.00710v2`)**: On
   `Papers.arxiv_2306_00710.prismMatrix`
   at `Papers.arxiv_2306_00710.prismTestPoint`, the differences of $I = \{1235, 1236, 1237, 1238,
   1245\}$ span

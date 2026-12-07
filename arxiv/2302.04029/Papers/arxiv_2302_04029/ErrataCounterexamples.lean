@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baruch Meerson, "Geometrical optics of
-   first-passage functionals of random acceleration", arXiv:2302.04029 (v1),
-   https://arxiv.org/abs/2302.04029v1, DOI: https://doi.org/10.1103/PhysRevE.107.064122. Original
+   first-passage functionals of random acceleration", arXiv:2302.04029 (v3),
+   https://arxiv.org/abs/2302.04029v3, DOI: https://doi.org/10.1103/PhysRevE.107.064122. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Papers.arxiv_2302_04029.VariationalDerivation
 # Source Discrepancy Counterexamples
 
 This module provides compiling Lean counterexamples on the paper's own optimal paths for
-four typographic/sign discrepancies in `arXiv:2302.04029v1`
+four typographic/sign discrepancies in `arXiv:2302.04029v3`
 (`M6.tex`):
 
 1. **Eq.  (Sec. III.A, line 221)**: the printed exponent `3` on
@@ -62,7 +62,7 @@ four typographic/sign discrepancies in `arXiv:2302.04029v1`
 ## Source correspondence
 
 Formalizes counterexamples to Eqs. , ,
-, and  of `arXiv:2302.04029v1`
+, and  of `arXiv:2302.04029v3`
 (`M6.tex`); see `README.md#formalization-notes`.
 
 ## Formalization Notes

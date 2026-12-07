@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maël Dumas, Anthony Perez, "An improved
-   kernelization algorithm for Trivially Perfect Editing", arXiv:2306.16899,
+   kernelization algorithm for Trivially Perfect Editing", arXiv:2306.16899v2,
    https://arxiv.org/abs/2306.16899. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,8 @@ import Mathlib.Tactic.Ring
 # Quadratic-Vertex Polynomial Kernels for Trivially Perfect Editing, Deletion, and Completion
 
 This module formalizes the headline kernelization theorems from Sections 4–5 of Dumas and Perez
-(2023), *"An improved kernelization algorithm for Trivially Perfect Editing"* (`arXiv:2306.16899`):
+(2023), *"An improved kernelization algorithm for Trivially Perfect Editing"*
+(`arXiv:2306.16899v2`):
 
 * `TPEInstance` and its binary encoding `encTPEInstance`, together with the parameterized decision
   problems `TriviallyPerfectEditing`, `TriviallyPerfectDeletion`, and `TriviallyPerfectCompletion`.
@@ -275,10 +276,12 @@ private theorem length_reduceVerts_le_of_accept {x : TPEInstance} (h : tpeAccept
 theorem length_tpeKernel_vertices_le (x : TPEInstance) :
     (tpeKernel x).graph.vertices.length ≤ max (276 * x.k ^ 2 + 58 * x.k) 4 := by
   unfold tpeKernel
-  split_ifs with h
-  · simp only [relabelGraph, List.length_range]
+  by_cases h : tpeAccept x = true
+  · simp only [h, ↓reduceIte, relabelGraph, List.length_range]
     exact (length_reduceVerts_le_of_accept h).trans (le_max_left _ _)
-  · simp only [tpeNoInstance, List.length_cons, List.length_nil]
+  · simp only [Bool.not_eq_true] at h
+    simp only [h, Bool.false_eq_true, ↓reduceIte, tpeNoInstance, List.length_cons,
+      List.length_nil]
     exact le_max_right _ _
 
 /-- For every `k ≥ 1`, `tpeKernel x` has at most `276k² + 58k` vertices. -/

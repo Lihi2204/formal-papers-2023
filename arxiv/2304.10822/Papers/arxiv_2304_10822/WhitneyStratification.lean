@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Bonetto and Hildeberto Jardón-Kojakhmetov, "A topological perspective on singular canards
-for critical sets with transverse intersections", arXiv:2304.10822 (v2),
-https://arxiv.org/abs/2304.10822v2. Original paper copyright (c) 2023 the authors, licensed under
+for critical sets with transverse intersections", arXiv:2304.10822 (v1),
+https://arxiv.org/abs/2304.10822v1. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
@@ -47,7 +47,7 @@ curves.
 
 ## Source correspondence
 
-- `sections/stratification.tex` (Section 2, `arXiv:2304.10822v2`):
+- `sections/stratification.tex` (Section 2, `arXiv:2304.10822v1`):
   - Stratification and Whitney stratification definitions:
     `IsSmoothStratification`, `SatisfiesWhitneyA`, `SatisfiesWhitneyB`,
     `IsWhitneyStratification`.
@@ -55,7 +55,7 @@ curves.
 ## Formalization Notes
 
 - `sections/stratification.tex` (Section 2, line 53,
-  `arXiv:2304.10822v2`): Item (2) of the stratification definition prints the frontier condition
+  `arXiv:2304.10822v1`): Item (2) of the stratification definition prints the frontier condition
   with `\dim(\mathcal{S}) = 0` in place of `\dim(\mathcal{S}') < \dim(\mathcal{S})`.
   `IsSmoothStratification` implements the standard lower-dimensional frontier condition, and
   `LocalTransverseChart.erratum_stratification_frontier_index_slip` in
@@ -63,25 +63,25 @@ curves.
   condition on `C.whitneyStrata`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Module Set Topology
 open scoped ContDiff Manifold
 
-namespace TopologicalSpace
+namespace Papers.arxiv_2304_10822
 
 /-- A subset `Y ⊆ X` equipped with an index-ordered stratification `S : α → Set X` with integer
 indices `idx : α → ℤ` bounded above by `M`: the strata partition `Y` into pairwise disjoint
 subsets whose relative frontier `(closure (S a) ∩ Y) \ S a` is contained in the union of strata
 of strictly smaller index. -/
-def IsSubsetIndexStratification {X : Type*} [TopologicalSpace X] {α : Type*}
+@[expose] def IsSubsetIndexStratification {X : Type*} [TopologicalSpace X] {α : Type*}
     (Y : Set X) (S : α → Set X) (idx : α → ℤ) (M : ℤ) : Prop :=
   (⋃ a, S a) = Y ∧
     Pairwise (Disjoint on S) ∧
     (∀ a, idx a ≤ M) ∧
     ∀ a, (closure (S a) ∩ Y) \ S a ⊆ ⋃ (b : α) (_ : idx b < idx a), S b
 
-/-- Characterization of `TopologicalSpace.IsSubsetIndexStratification`. -/
+/-- Characterization of `IsSubsetIndexStratification`. -/
 theorem isSubsetIndexStratification_iff {X : Type*} [TopologicalSpace X] {α : Type*}
     {Y : Set X} {S : α → Set X} {idx : α → ℤ} {M : ℤ} :
     IsSubsetIndexStratification Y S idx M ↔
@@ -91,14 +91,11 @@ theorem isSubsetIndexStratification_iff {X : Type*} [TopologicalSpace X] {α : T
         ∀ a, (closure (S a) ∩ Y) \ S a ⊆ ⋃ (b : α) (_ : idx b < idx a), S b :=
   Iff.rfl
 
-end TopologicalSpace
-
-namespace Papers.arxiv_2304_10822
-
 /-! ### 1. Planar tangent subspaces, Grassmannian maps, and Whitney conditions -/
 
 /-- The intrinsic submanifold tangent subspace of `Z ⊆ ℝ²` at `q`, transported to `ℝ × ℝ`. -/
-noncomputable def tangentSubspace2 (Z : Set (ℝ × ℝ)) (q : ℝ × ℝ) : Submodule ℝ (ℝ × ℝ) :=
+@[expose] noncomputable def tangentSubspace2 (Z : Set (ℝ × ℝ)) (q : ℝ × ℝ) :
+    Submodule ℝ (ℝ × ℝ) :=
   Submodule.map (NormedSpace.fromTangentSpace (𝕜 := ℝ) q).toLinearMap
     (Manifold.submanifoldTangentSubspace 𝓘(ℝ, ℝ × ℝ) Z q)
 
@@ -118,13 +115,13 @@ theorem tangentSubspace2_inter_isOpen {Z U : Set (ℝ × ℝ)} (hU : IsOpen U) {
 /-- `tangentSubspace2` of a `d`-dimensional smooth embedded submanifold has `finrank` equal
 to `d`. -/
 theorem finrank_tangentSubspace2 {d : ℕ} {Z : Set (ℝ × ℝ)}
-    (hZ : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ d Z) {q : ℝ × ℝ} (hq : q ∈ Z) :
+    (hZ : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ d Z) {q : ℝ × ℝ} (hq : q ∈ Z) :
     Module.finrank ℝ (tangentSubspace2 Z q) = d := by
   rw [tangentSubspace2_def, LinearEquiv.finrank_map_eq,
     hZ.finrank_submanifoldTangentSubspace (by simp) hq]
 
 /-- Canonical continuous linear equivalence identifying `ℝ × ℝ` with `Fin 2 → ℝ`. -/
-noncomputable def prodFinTwoEquiv : (ℝ × ℝ) ≃L[ℝ] (Fin 2 → ℝ) where
+@[expose] noncomputable def prodFinTwoEquiv : (ℝ × ℝ) ≃L[ℝ] (Fin 2 → ℝ) where
   toFun p := ![p.1, p.2]
   invFun v := (v 0, v 1)
   left_inv _ := rfl
@@ -151,7 +148,7 @@ theorem prodFinTwoEquiv_symm_apply (v : Fin 2 → ℝ) :
     prodFinTwoEquiv.symm v = (v 0, v 1) := rfl
 
 /-- Embed a `d`-dimensional subspace of `ℝ × ℝ` into `TauCeti.finiteGrassmannian ℝ d 2`. -/
-noncomputable def toGrassmannian2 (d : ℕ) (V : Submodule ℝ (ℝ × ℝ))
+@[expose] noncomputable def toGrassmannian2 (d : ℕ) (V : Submodule ℝ (ℝ × ℝ))
     (hV : Module.finrank ℝ V = d) : TauCeti.finiteGrassmannian ℝ d 2 :=
   ⟨V.map prodFinTwoEquiv.toLinearMap, by
     rw [LinearEquiv.finrank_map_eq]
@@ -162,45 +159,46 @@ theorem coe_toGrassmannian2 (d : ℕ) (V : Submodule ℝ (ℝ × ℝ)) (hV : Mod
     (toGrassmannian2 d V hV : Submodule ℝ (Fin 2 → ℝ)) = V.map prodFinTwoEquiv.toLinearMap :=
   rfl
 
-/-- The Grassmannian tangent space of a `d`-dimensional embedded submanifold `Z ⊆ ℝ²` at `q ∈ Z`. -/
-noncomputable def tangentGrassmannian (d : ℕ) {Z : Set (ℝ × ℝ)}
-    (hZ : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ d Z) {q : ℝ × ℝ} (hq : q ∈ Z) :
+/-- The Grassmannian tangent space of a `d`-dimensional `C^∞` embedded submanifold `Z ⊆ ℝ²` at
+`q ∈ Z`. -/
+@[expose] noncomputable def tangentGrassmannian (d : ℕ) {Z : Set (ℝ × ℝ)}
+    (hZ : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ d Z) {q : ℝ × ℝ} (hq : q ∈ Z) :
     TauCeti.finiteGrassmannian ℝ d 2 :=
   toGrassmannian2 d (tangentSubspace2 Z q) (finrank_tangentSubspace2 hZ hq)
 
 /-- A family `S : α → Set (ℝ × ℝ)` with dimension assignment `dim : α → ℕ` is a smooth manifold
 partition of `Y ⊆ ℝ²` if it is locally finite, covers `Y`, is pairwise disjoint, has nonempty
 strata, and each `S a` is a `(dim a)`-dimensional `C^∞` embedded submanifold of `ℝ²`. -/
-def IsSmoothManifoldPartition {α : Type*} (Y : Set (ℝ × ℝ)) (S : α → Set (ℝ × ℝ))
+@[expose] def IsSmoothManifoldPartition {α : Type*} (Y : Set (ℝ × ℝ)) (S : α → Set (ℝ × ℝ))
     (dim : α → ℕ) : Prop :=
   LocallyFinite S ∧ (∀ a, (S a).Nonempty) ∧ Pairwise (Disjoint on S) ∧ (⋃ a, S a) = Y ∧
-    ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ (dim a) (S a)
+    ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ (dim a) (S a)
 
 /-- Defining characterization of `IsSmoothManifoldPartition`. -/
 theorem isSmoothManifoldPartition_def {α : Type*} (Y : Set (ℝ × ℝ)) (S : α → Set (ℝ × ℝ))
     (dim : α → ℕ) :
     IsSmoothManifoldPartition Y S dim ↔
       LocallyFinite S ∧ (∀ a, (S a).Nonempty) ∧ Pairwise (Disjoint on S) ∧ (⋃ a, S a) = Y ∧
-        ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ (dim a) (S a) :=
+        ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ (dim a) (S a) :=
   Iff.rfl
 
 /-- A family `S : α → Set (ℝ × ℝ)` with dimension map `dim : α → ℕ` is a smooth stratification
 of `Y ⊆ ℝ²` if it is a locally finite stratification (`Topology.IsStratification Y S`), a subset
 index-ordered stratification (`IsSubsetIndexStratification Y S (fun a ↦ (dim a : ℤ)) 1`), and
 each stratum is a `(dim a)`-dimensional `C^∞` embedded submanifold of `ℝ²`. -/
-def IsSmoothStratification {α : Type*} (Y : Set (ℝ × ℝ)) (S : α → Set (ℝ × ℝ))
+@[expose] def IsSmoothStratification {α : Type*} (Y : Set (ℝ × ℝ)) (S : α → Set (ℝ × ℝ))
     (dim : α → ℕ) : Prop :=
   Topology.IsStratification Y S ∧
-    TopologicalSpace.IsSubsetIndexStratification Y S (fun a ↦ (dim a : ℤ)) 1 ∧
-    ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ (dim a) (S a)
+    IsSubsetIndexStratification Y S (fun a ↦ (dim a : ℤ)) 1 ∧
+    ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ (dim a) (S a)
 
 /-- Defining characterization of `IsSmoothStratification`. -/
 theorem isSmoothStratification_def {α : Type*} (Y : Set (ℝ × ℝ)) (S : α → Set (ℝ × ℝ))
     (dim : α → ℕ) :
     IsSmoothStratification Y S dim ↔
       Topology.IsStratification Y S ∧
-        TopologicalSpace.IsSubsetIndexStratification Y S (fun a ↦ (dim a : ℤ)) 1 ∧
-        ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ (dim a) (S a) :=
+        IsSubsetIndexStratification Y S (fun a ↦ (dim a : ℤ)) 1 ∧
+        ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ (dim a) (S a) :=
   Iff.rfl
 
 /-- Every smooth stratification is in particular a smooth manifold partition. -/
@@ -209,25 +207,25 @@ theorem IsSmoothStratification.isSmoothManifoldPartition {α : Type*} {Y : Set (
     IsSmoothManifoldPartition Y S dim :=
   ⟨h.1.locallyFinite, h.1.nonempty_stratum, h.1.pairwiseDisjoint, h.1.iUnion_eq, h.2.2⟩
 
-/-- **Whitney regularity Condition (A)** for a pair `(X, Y)` of smooth embedded submanifolds in
+/-- **Whitney regularity Condition (A)** for a pair `(X, Y)` of `C^∞` embedded submanifolds in
 `ℝ²`: whenever `x_k ∈ X` converges to `y ∈ Y` and `T_{x_k} X` converges to `τ` in the
 Grassmannian `Gr_{dX}(ℝ²)`, the limiting plane `τ` contains `T_y Y`. -/
-def SatisfiesWhitneyA (X Y : Set (ℝ × ℝ)) {dX dY : ℕ}
-    (hX : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ dX X)
-    (_hY : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ dY Y) : Prop :=
+@[expose] def SatisfiesWhitneyA (X Y : Set (ℝ × ℝ)) {dX dY : ℕ}
+    (hX : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ dX X)
+    (_hY : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ dY Y) : Prop :=
   ∀ y ∈ Y ∩ closure X, ∀ (x : ℕ → ℝ × ℝ) (hx : ∀ k, x k ∈ X),
     Tendsto x atTop (𝓝 y) →
     ∀ τ : TauCeti.finiteGrassmannian ℝ dX 2,
       Tendsto (fun k ↦ tangentGrassmannian dX hX (hx k)) atTop (𝓝 τ) →
       tangentSubspace2 Y y ≤ τ.1.comap prodFinTwoEquiv.toLinearMap
 
-/-- **Whitney regularity Condition (B)** for a pair `(X, Y)` of smooth embedded submanifolds in
+/-- **Whitney regularity Condition (B)** for a pair `(X, Y)` of `C^∞` embedded submanifolds in
 `ℝ²`: whenever `x_k ∈ X` and `y_k ∈ Y` both converge to `y ∈ Y ∩ closure X` with `x_k ≠ y_k`,
 `T_{x_k} X → τ` in `Gr_{dX}(ℝ²)`, and the secant lines `ℝ · (x_k - y_k) → ℓ` in `Gr_1(ℝ²)`,
 we have `ℓ ⊆ τ`. -/
-def SatisfiesWhitneyB (X Y : Set (ℝ × ℝ)) {dX dY : ℕ}
-    (hX : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ dX X)
-    (_hY : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ dY Y) : Prop :=
+@[expose] def SatisfiesWhitneyB (X Y : Set (ℝ × ℝ)) {dX dY : ℕ}
+    (hX : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ dX X)
+    (_hY : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ dY Y) : Prop :=
   ∀ y ∈ Y ∩ closure X, ∀ (x yk : ℕ → ℝ × ℝ) (hx : ∀ k, x k ∈ X), (∀ k, yk k ∈ Y) →
     (hne : ∀ k, x k ≠ yk k) →
     Tendsto x atTop (𝓝 y) → Tendsto yk atTop (𝓝 y) →
@@ -242,22 +240,22 @@ def SatisfiesWhitneyB (X Y : Set (ℝ × ℝ)) {dX dY : ℕ}
 
 /-- A **Whitney stratification** of `Y ⊆ ℝ²` is a smooth stratification satisfying Whitney
 Conditions (A) and (B) for every pair of strata. -/
-def IsWhitneyStratification {α : Type*} (Y : Set (ℝ × ℝ)) (S : α → Set (ℝ × ℝ))
+@[expose] def IsWhitneyStratification {α : Type*} (Y : Set (ℝ × ℝ)) (S : α → Set (ℝ × ℝ))
     (dim : α → ℕ) : Prop :=
   ∃ h : IsSmoothStratification Y S dim,
     ∀ a b, SatisfiesWhitneyA (S a) (S b) (h.2.2 a) (h.2.2 b) ∧
       SatisfiesWhitneyB (S a) (S b) (h.2.2 a) (h.2.2 b)
 
-/-- A 0-dimensional submanifold has trivial tangent subspace `⊥`. -/
+/-- A 0-dimensional `C^∞` submanifold has trivial tangent subspace `⊥`. -/
 theorem tangentSubspace2_of_dim_zero {Z : Set (ℝ × ℝ)}
-    (hZ : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ 0 Z) {q : ℝ × ℝ} (hq : q ∈ Z) :
+    (hZ : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ 0 Z) {q : ℝ × ℝ} (hq : q ∈ Z) :
     tangentSubspace2 Z q = ⊥ :=
   Submodule.finrank_eq_zero.mp (finrank_tangentSubspace2 hZ hq)
 
 /-- If `Y ∩ closure X = ∅`, Whitney Condition (A) holds vacuously for `(X, Y)`. -/
 theorem satisfiesWhitneyA_of_empty {X Y : Set (ℝ × ℝ)} {dX dY : ℕ}
-    (hX : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ dX X)
-    (hY : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ dY Y)
+    (hX : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ dX X)
+    (hY : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ dY Y)
     (hemp : Y ∩ closure X = ∅) :
     SatisfiesWhitneyA X Y hX hY := by
   intro y hy
@@ -266,19 +264,19 @@ theorem satisfiesWhitneyA_of_empty {X Y : Set (ℝ × ℝ)} {dX dY : ℕ}
 
 /-- If `Y ∩ closure X = ∅`, Whitney Condition (B) holds vacuously for `(X, Y)`. -/
 theorem satisfiesWhitneyB_of_empty {X Y : Set (ℝ × ℝ)} {dX dY : ℕ}
-    (hX : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ dX X)
-    (hY : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ dY Y)
+    (hX : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ dX X)
+    (hY : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ dY Y)
     (hemp : Y ∩ closure X = ∅) :
     SatisfiesWhitneyB X Y hX hY := by
   intro y hy
   rw [hemp] at hy
   exact hy.elim
 
-/-- Every singleton `{p}` paired on the left with any submanifold `Y` satisfies Whitney Conditions
-(A) and (B) whenever `p ∉ Y` or `Y = {p}`. -/
+/-- Every singleton `{p}` paired on the left with any `C^∞` submanifold `Y` satisfies Whitney
+Conditions (A) and (B) whenever `p ∉ Y` or `Y = {p}`. -/
 theorem satisfiesWhitney_singleton_left {Y : Set (ℝ × ℝ)} {dY : ℕ} (p : ℝ × ℝ)
-    (hp : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ 0 ({p} : Set (ℝ × ℝ)))
-    (hY : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ dY Y)
+    (hp : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ 0 ({p} : Set (ℝ × ℝ)))
+    (hY : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ dY Y)
     (hdisj : p ∉ Y ∨ Y = {p}) :
     SatisfiesWhitneyA {p} Y hp hY ∧ SatisfiesWhitneyB {p} Y hp hY := by
   rcases hdisj with hnot | rfl
@@ -367,7 +365,7 @@ private lemma continuous_polyTangentVec (f : MvPolynomial (Fin 2) ℝ) :
 private lemma tangentGrassmannian_subCurve {f : MvPolynomial (Fin 2) ℝ} {U V : Set (ℝ × ℝ)}
     (hU : IsOpen U) (hV : IsOpen V)
     (hreg : ∀ q ∈ zeroLocus f ∩ U, polyGrad f q ≠ 0)
-    (hsub : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ 1 (zeroLocus f ∩ U ∩ V))
+    (hsub : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ 1 (zeroLocus f ∩ U ∩ V))
     {q : ℝ × ℝ} (hq : q ∈ zeroLocus f ∩ U ∩ V) :
     tangentGrassmannian 1 hsub hq =
       unitLineGrassmannian (polyTangentVec f q)
@@ -385,7 +383,7 @@ private lemma tangentGrassmannian_subCurve {f : MvPolynomial (Fin 2) ℝ} {U V :
 theorem tendsto_tangentGrassmannian_subCurve {f : MvPolynomial (Fin 2) ℝ}
     {U V : Set (ℝ × ℝ)} (hU : IsOpen U) (hV : IsOpen V)
     (hreg : ∀ q ∈ zeroLocus f ∩ U, polyGrad f q ≠ 0)
-    (hsub : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ 1 (zeroLocus f ∩ U ∩ V))
+    (hsub : Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ 1 (zeroLocus f ∩ U ∩ V))
     {y : ℝ × ℝ} (hy_grad : polyGrad f y ≠ 0)
     {x : ℕ → ℝ × ℝ} (hx : ∀ k, x k ∈ zeroLocus f ∩ U ∩ V)
     (hx_lim : Tendsto x atTop (𝓝 y)) :

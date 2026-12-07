@@ -26,10 +26,10 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Errata Counterexamples and Nonnegative Price Infeasibility Witness (`arXiv:2309.13502v1`)
+# Errata Counterexamples and Nonnegative Price Infeasibility Witness (`arXiv:2309.13502v3`)
 
 Genuine-carrier counterexamples and witnesses on `BilevelSPEProblem` under all standing assumptions
-of Goyal and Richard (`arXiv:2309.13502v1`), proved under standard Lean axioms.
+of Goyal and Richard (`arXiv:2309.13502v3`), proved under standard Lean axioms.
 
 ## Main declarations
 

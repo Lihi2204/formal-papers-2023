@@ -1,27 +1,29 @@
 # Instantaneous Frequency Estimation in Unbalanced Systems Using Affine Differential Geometry
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical theory, differential-geometric frequency estimators,
-slow-modulation perturbation bounds, and closed-form ac voltage benchmarks from `arXiv:2310.12299v1`.
+slow-modulation perturbation bounds, and closed-form ac voltage benchmarks from `arXiv:2310.12299v2`.
 
 ## Formalization Notes
 
 During the formalization of Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico
 Milano, *"Instantaneous Frequency Estimation in Unbalanced Systems Using Affine Differential
-Geometry"* (`arXiv:2310.12299v1`, compiled source `freqaffine.tex`),
+Geometry"* (`arXiv:2310.12299v2`, compiled source `freqaffine.tex`),
 four minor statement and sign-convention discrepancies were noted. None of them undermines the
 paper's central estimator
 
 $$\omega_a(t) = \sqrt{\frac{[\dot{\mathbf{v}}(t), \ddot{\mathbf{v}}(t)]}{[\mathbf{v}(t), \dot{\mathbf{v}}(t)]}}$$
 
 (Eq. (22)): each discrepancy is documented below with its exact location in
-`arXiv:2310.12299v1`, a compiling witness on smooth non-inflectional curves satisfying all standing
+`arXiv:2310.12299v2`, a compiling witness on smooth non-inflectional curves satisfying all standing
 assumptions of the paper, and the corresponding repaired Lean theorem.
 
 ---
 
 ### 1. Collinearity vs. "Linearly Independent" in Section II (lines 159–160)
 
-- **Compiled source location (`arXiv:2310.12299v1`)**: Section II, `freqaffine.tex` lines 154–164,
+- **Compiled source location (`arXiv:2310.12299v2`)**: Section II, `freqaffine.tex` lines 154–164,
   between Eq. (6) and Eq. (8).
 - **Source statement**: Differentiating the unit-bracket normalization
   $[\mathbf{x}'(\sigma), \mathbf{x}''(\sigma)] = 1$ (Eq. (5)) with respect to $\sigma$
@@ -46,7 +48,7 @@ assumptions of the paper, and the corresponding repaired Lean theorem.
 
 ### 2. Signed Affine Speed Orientation on Clockwise Ellipses and Single-Phase Lifts (Section III-A1, Eq. (18), lines 290–295, and Section III-B1, Eq. (26), lines 398–408)
 
-- **Compiled source location (`arXiv:2310.12299v1`)**: Section III-A1,
+- **Compiled source location (`arXiv:2310.12299v2`)**: Section III-A1,
   Eq. (18) (`freqaffine.tex` lines 290–295), and Section III-B1,
   Eqs. (25)–(26) (`freqaffine.tex` lines 392–408).
 - **Source statement**: For stationary elliptical voltages
@@ -91,7 +93,7 @@ assumptions of the paper, and the corresponding repaired Lean theorem.
 
 ### 3. Coriolis Factor $2$ and Second-Coordinate Signs in the Unnumbered $\ddot{\mathbf{v}}$ Display (Section III-A2, lines 335–352)
 
-- **Compiled source location (`arXiv:2310.12299v1`)**: Section III-A2, unnumbered
+- **Compiled source location (`arXiv:2310.12299v2`)**: Section III-A2, unnumbered
   display on `freqaffine.tex` lines 335–352 following Eq. (21).
 - **Source statement**: For $\mathbf{v}(t) = V_1(t)\cos\vartheta(t)\,\mathbf{e}_1 +
   V_2(t)\sin\vartheta(t)\,\mathbf{e}_2$ (Eq. (19)), lines 328–331 state
@@ -121,7 +123,7 @@ assumptions of the paper, and the corresponding repaired Lean theorem.
 
 ### 4. Exact Constancy vs. Bounded Envelope Perturbation of $\omega_a$ on Amplitude-Modulated Cases E2 and E4 (Section IV-A, lines 478 and 515)
 
-- **Compiled source location (`arXiv:2310.12299v1`)**: Section IV-A,
+- **Compiled source location (`arXiv:2310.12299v2`)**: Section IV-A,
   `freqaffine.tex` line 478 (balanced Case E2) and line 515 (unbalanced Cases E3–E5).
 - **Source statement**:
   - For balanced benchmarks E1 ($V_i = 12\;\mathrm{kV}$) and E2
@@ -175,23 +177,23 @@ assumptions of the paper, and the corresponding repaired Lean theorem.
 
 - **Title**: *Instantaneous Frequency Estimation in Unbalanced Systems Using Affine Differential Geometry*
 - **Authors / Creators**: Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano
-- **Source Preprint**: https://arxiv.org/abs/2310.12299 (`arXiv:2310.12299v1`, posted 2023-10-18)
+- **Source Preprint**: https://arxiv.org/abs/2310.12299 (`arXiv:2310.12299v2`, posted 2023-10-18)
 - **Copyright Notice**: Copyright © 2023 Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano (retained under the license below; the source preprint acknowledges support from Sustainable Energy Authority of Ireland Grant No. RDD/00681 and Seneca Foundation Grant No. 22213/EE/23).
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical license URL: https://creativecommons.org/licenses/by/4.0/ ; full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: In accordance with Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode), the original work is licensed "as-is" and "as-available", without warranties or representations of any kind.
-- **Adaptation / Modification Notice**: The Lean 4 source files (`Papers/arxiv_2310_12299.lean` and `Papers/arxiv_2310_12299/*.lean`) together with `README.md` are an AI-generated formalization adapted from `arXiv:2310.12299v1`.
+- **Adaptation / Modification Notice**: The Lean 4 source files (`Papers/arxiv_2310_12299.lean` and `Papers/arxiv_2310_12299/*.lean`) together with `README.md` are an AI-generated formalization adapted from `arXiv:2310.12299v2`.
 - **Non-Endorsement**: Nothing in this adapted work implies endorsement by, or affiliation with, the original authors or their institutions.
 
 ## Scope
 
 All Lean declarations in `Papers.arxiv_2310_12299` compile without `sorry` in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), using no additional axioms or unproved hypotheses.
 
-- **In scope**: every analytical definition, moving-frame identity, invariant frequency formula, slow-modulation error regime, and closed-form three-phase and single-phase test signal in Sections II, III, and IV of `arXiv:2310.12299v1` (including the quarter-period transport-delay quadrature construction $t \mapsto (v(t), v(t - \tau))$ in Section IV-D).
+- **In scope**: every analytical definition, moving-frame identity, invariant frequency formula, slow-modulation error regime, and closed-form three-phase and single-phase test signal in Sections II, III, and IV of `arXiv:2310.12299v2` (including the quarter-period transport-delay quadrature construction $t \mapsto (v(t), v(t - \tau))$ in Section IV-D).
 - **Outside analytical scope**: empirical 10.25 kHz stator voltage dip recordings from a 690 V, 2.0 MW doubly-fed induction generator (DFIG) post-processed with second-order Butterworth and IIR digital filters in Section IV-C and Figure 5b, as well as time-domain synchronous reference frame phase-locked loop (SRF-PLL) and finite-difference numerical simulation traces in Section IV whose controller transfer-function gains and sampling discretizations are not specified as closed-form equations in `freqaffine.tex`.
 
 ## Section-to-Module Mapping
 
-| Paper section (`arXiv:2310.12299v1`) | Lean module | Mathematical content |
+| Paper section (`arXiv:2310.12299v2`) | Lean module | Mathematical content |
 |:--- |:--- |:--- |
 | Section II | `Papers.arxiv_2310_12299.AffinePlaneCurve` | Signed affine speed $\dot{\sigma} = [\dot{\mathbf{x}}, \ddot{\mathbf{x}}]^{1/3}$ and arc length $\sigma(t)$, chain-rule affine moving frame $(\mathbf{x}', \mathbf{x}'')$, unit-bracket identity $[\mathbf{x}', \mathbf{x}''] = 1$, collinearity $[\mathbf{x}', \mathbf{x}'''] = 0$ and third-order Frenet equation $\mathbf{x}''' = -\kappa_a \mathbf{x}'$, reparameterization and $\mathrm{SL}_2(\mathbb{R})$ invariance, constant-Wronskian formulas, and conic curvature trichotomy ($\kappa_a = 0$ parabola, $\kappa_a > 0$ ellipse, $\kappa_a < 0$ hyperbola). |
 | Section III intro (Eqs. (9)–(12)) & Section IV Frenet estimator | `Papers.arxiv_2310_12299.ClarkeTransform` | Faraday flux–voltage velocity identification $\mathbf{v} = -\dot{\boldsymbol{\varphi}} = \dot{\mathbf{x}}$, power-invariant Clarke transform $T_{\alpha\beta} : \mathbb{R}^3 \to \mathbb{R}^2$ (coisometry, zero-sequence kernel, Pythagorean norm decomposition, Cauchy–Binet cyclic phase-pair bracket identity), affine estimator $\omega_a(\mathbf{v}) = \sqrt{[\dot{\mathbf{v}}, \ddot{\mathbf{v}}] / [\mathbf{v}, \dot{\mathbf{v}}]}$ ($\mathrm{GL}_2(\mathbb{R})$ invariance), and Frenet estimator $\omega_\kappa(\mathbf{v}) = [\mathbf{v}, \dot{\mathbf{v}}] / \|\mathbf{v}\|^2$ (radial modulation invariance and Euclidean Frenet curvature bridge $\|\dot{\mathbf{x}}\|\,\kappa_x = |\omega_\kappa(\dot{\mathbf{x}})|$). |
@@ -207,4 +209,4 @@ All Lean declarations in `Papers.arxiv_2310_12299` compile without `sorry` in **
 - **Quantitative slow-modulation approximations (`Papers.arxiv_2310_12299.abs_affineInstFreq_transientEllipticVoltage_sub_le`, `Papers.arxiv_2310_12299.abs_affineInstFreq_transientEllipticVoltage_sub_le_of_avg`, `Papers.arxiv_2310_12299.abs_affineInstFreq_singlePhaseDerivativeLift_cos_sub_le`, `Papers.arxiv_2310_12299.abs_affineInstFreq_singlePhaseDerivativeLift_cos_sub_le_of_avg`)**: explicit non-asymptotic $O(\varepsilon \omega_0)$ error bounds turning the asymptotic conditions Eqs. (20), (21), and (29) into concrete inequalities for both three-phase ($C^2$) and single-phase ($C^3$) modulated waveforms.
 - **Analytical benchmark comparisons (Cases E1–E7 and Eq. (32))**: complete characterization of all seven three-phase test cases and the single-phase test case, including periodic $2\omega_0$ ripple of $\omega_\kappa$ on stationary unbalanced Cases E3 and E5, uniform perturbation bounds on amplitude-modulated Cases E2 ($\le 10^{-4}\;\mathrm{pu}$) and E4 ($\le 1 / 50\;\mathrm{pu}$), uniform tracking within $\frac{1}{40}\omega_0$ versus Frenet overshoot at $t = 5 / 4$ on unequal-frequency Case E7, and uniform $\frac{1}{10}\omega_0 e^{-t}$ tracking on Eq. (32).
 
-See `## Formalization Notes` for formalization notes on four minor statement and sign-convention discrepancies identified in `arXiv:2310.12299v1`.
+See `## Formalization Notes` for formalization notes on four minor statement and sign-convention discrepancies identified in `arXiv:2310.12299v2`.

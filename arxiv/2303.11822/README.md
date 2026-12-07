@@ -1,5 +1,7 @@
 # On the Distribution of Eigenvalues in Families of Cayley Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Matilde Lalín and Anwesh Ray, *On the distribution of eigenvalues in families of Cayley graphs* (`arXiv:2303.11822v2`, submitted `2023-03-21`, updated `2024-08-10`, *European J. of Mathematics* 10 (2024), article 49, compiled source `main.tex`), proved in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes

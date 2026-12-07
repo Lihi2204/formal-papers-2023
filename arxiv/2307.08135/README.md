@@ -1,5 +1,7 @@
 # Open intervals in sums and products of Cantor sets (`arXiv:2307.08135`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source analyzed: `main.tex` (`arXiv:2307.08135`, `2023-07-16` preprint).
@@ -35,7 +37,7 @@ Source analyzed: `main.tex` (`arXiv:2307.08135`, `2023-07-16` preprint).
 
 - **Title**: Open intervals in sums and products of Cantor sets
 - **Author**: Aritro Pathak
-- **Source**: [https://arxiv.org/abs/2307.08135](https://arxiv.org/abs/2307.08135) (`arXiv:2307.08135`, `2023-07-16` preprint; `arXiv math.MG (2023)`)
+- **Source**: [https://arxiv.org/abs/2307.08135](https://arxiv.org/abs/2307.08135) (`arXiv:2307.08135v2`, `2023-07-16` preprint; `arXiv math.MG (2023)`)
 - **Copyright**: Copyright © 2023 the author(s), retained under the source license (`SOURCE_LICENSE.txt`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided "as-is" without warranties of any kind (see Section 5 of `CC BY 4.0` at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).

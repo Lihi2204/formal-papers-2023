@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anita Arora, Rajiv Mishra, "Eccentric graph
-   of trees and their Cartesian products", arXiv:2309.06338v2, https://arxiv.org/abs/2309.06338,
+   of trees and their Cartesian products", arXiv:2309.06338v1, https://arxiv.org/abs/2309.06338,
    DOI: https://doi.org/10.1016/j.disc.2024.114062. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import TauCeti.Combinatorics.SimpleGraph.Acyclic
 
 This module completes **Section 5** (*Invertibility of eccentricity matrix of the Cartesian
 product of trees*, `Verson2.tex:2194-2268`) of Anita Arora and
-Rajiv Mishra, *Eccentric graph of trees and their Cartesian products* (`arXiv:2309.06338v2`):
+Rajiv Mishra, *Eccentric graph of trees and their Cartesian products* (`arXiv:2309.06338v1`):
 
 1. **Necessary and sufficient criterion for invertibility of `ℰ(T₁ □ ⋯ □ T_k)`** (**Theorem 6**,
 `Verson2.tex:2194-2197`):

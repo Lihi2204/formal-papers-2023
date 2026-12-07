@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon J. A. Malham, "Coagulation,
-   non-associative algebras and binary trees", arXiv:2307.00029 (v1),
+   non-associative algebras and binary trees", arXiv:2307.00029 (v2),
    https://arxiv.org/abs/2307.00029. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ public import TauCeti.Analysis.SpecialFunctions.BesselI
 
 Formalizes Section 4 separable-kernel transforms and exact Bessel `I_1` multiplicative solution
 with the Section 5(ii) gelation transition from Simon J. A. Malham, *"Coagulation,
-non-associative algebras and binary trees"*, `arXiv:2307.00029v1`, under standard Lean axioms:
+non-associative algebras and binary trees"*, `arXiv:2307.00029v2`, under standard Lean axioms:
 Bernstein & modified cosine decoupling (`coagtrees.tex:1320-1346`), complex Fourier Eq. (27)–(28)
 under zero-extension, bilinear/additive kernels, and zero- vs. even/odd-extension counterexample
 (`coagtrees.tex:1353-1386`, `1501-1505`), scaled `ZMod n → ℂ` DFT (`coagtrees.tex:1360-1401`),

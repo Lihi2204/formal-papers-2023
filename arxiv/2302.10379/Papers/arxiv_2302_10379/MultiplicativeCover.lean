@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mumtaz Hussain, Junjie Shi, "An
-   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v1.
+   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import PaperLib.MeasureTheory.Geometric.CylinderProduct
 
 This module establishes the geometric and covering machinery for the multiplicative inhomogeneous
 exponentially shrinking set $\mathcal{M}_d^{\boldsymbol{\theta}}(\tau)$ in Section 3 of
-*An exponentially shrinking problem* by Mumtaz Hussain and Junjie Shi (`arXiv:2302.10379v1`):
+*An exponentially shrinking problem* by Mumtaz Hussain and Junjie Shi (`arXiv:2302.10379v2`):
 
 1. **Coordinate-cylinder inclusion**: embedding the one-dimensional multiplicative shrinking set in
    the first coordinate alongside $[0, 1)^{d-1}$ in the remaining coordinates yields a subset of

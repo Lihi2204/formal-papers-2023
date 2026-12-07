@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2307_04177.ScalingReduction
 
 This module formalizes Section 4 of Bravetti, Grillo, Marrero, and Padrón,
 *"Kirillov structures and reduction of Hamiltonian systems by scaling and standard symmetries"*
-(`arXiv:2307.04177v1`).
+(`arXiv:2307.04177v3`).
 
 ## Mathematical overview
 
@@ -53,8 +53,7 @@ This module formalizes Section 4 of Bravetti, Grillo, Marrero, and Padrón,
 
 ## Source correspondence
 
-- `arXiv:2307.04177v1`, Section 4 (`\label{sp}`, `\label{pc=cp}`, `\label{spPI}`, `\label{HG1}`,
-  `\label{aP}`, Proposition 4.2, Theorem 4.3 `\label{2reduccion}`).
+- `arXiv:2307.04177v3`, Section 4 (Eqs. (28)–(32), Proposition 4.2, Theorem 4.3).
 
 ## Formalization notes
 
@@ -441,8 +440,7 @@ theorem reducedBracketP_def
     (hComp : CompatibleSymmetries q_std q_S χ sig H) :
     reducedBracketP hComp =
       reducedSymplecticPoissonBracket q_std sig hComp.symplecticScaling.isSymplectic.isNondegenerate
-        hComp.mpullback_std_symplectic := by
-  rfl
+        hComp.mpullback_std_symplectic := by rfl
 
 omit [T2Space S] in
 @[simp] theorem reducedBracketP_proj
@@ -455,7 +453,7 @@ omit [T2Space S] in
       SmoothTwoForm.symplecticPoissonBracket sig
         hComp.symplecticScaling.isSymplectic.isNondegenerate
         (f₁.comp q_std.projMap) (f₂.comp q_std.projMap) x := by
-  rw [reducedBracketP_def, reducedSymplecticPoissonBracket_proj]
+  rw [reducedBracketP_def hComp, reducedSymplecticPoissonBracket_proj]
 
 end CompatibleSymmetriesDef
 

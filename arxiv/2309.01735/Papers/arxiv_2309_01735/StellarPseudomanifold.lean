@@ -36,8 +36,7 @@ Dijkgraaf-Witten invariant is a partial case of the photography method"* (`arXiv
 
 ## Source correspondence
 
-- `\label{sec:main}`, `\label{fig:Pachner2}`
-  (`DW-photography-3.tex`, lines 574--616):
+- Section 3, Figure 2 (`DW-photography-3.tex`, lines 574--616):
   pseudomanifold and fundamental-chain invariance under stellar `1-4` moves.
 
 ## Formalization Notes

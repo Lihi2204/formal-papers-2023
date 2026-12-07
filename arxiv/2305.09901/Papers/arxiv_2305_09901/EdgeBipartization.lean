@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yushen Huang, Ertai Luo, Stanley Bak, Yifan
    Sun, "On the Difficulty of Intersection Checking with Polynomial Zonotopes", arXiv:2305.09901
-   (v1), https://arxiv.org/abs/2305.09901. Public domain dedication under CC0 1.0
+   (v2), https://arxiv.org/abs/2305.09901. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -39,7 +39,7 @@ unconditional $\mathrm{NP}$-completeness (`edgeBipartizationLanguage_isNPComplet
 
 ## Source correspondence
 
-- `problem_formulation.tex` (Section 3, `arXiv:2305.09901v1`):
+- `problem_formulation.tex` (Section 3, `arXiv:2305.09901v2`):
   minimum edge-deletion graph bipartization reduced to polynomial zonotope intersection (Theorem 1).
 
 ## Formalization Notes

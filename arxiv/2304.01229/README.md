@@ -1,8 +1,10 @@
-# Dynamical Properties of a Cellular Automaton Model of Language Shift in Algeria (`arXiv:2304.01229v1`)
+# Dynamical Properties of a Cellular Automaton Model of Language Shift in Algeria (`arXiv:2304.01229v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All notes below refer to the compiled source `main.tex` of `arXiv:2304.01229v1` (Ait Sadi Nassima and Chemlal Rezki, *Dynamical properties of a cellular automaton model of language shift in Algeria*, 2023-04-02; environment numbers follow the manuscript's shared `theorem` counter `\newtheorem{...}[theorem]{...}`, lines 25–45).
+All notes below refer to the compiled source `main.tex` of `arXiv:2304.01229v2` (Ait Sadi Nassima and Chemlal Rezki, *Dynamical properties of a cellular automaton model of language shift in Algeria*, 2023-04-02; environment numbers follow the manuscript's shared `theorem` counter `\newtheorem{...}[theorem]{...}`, lines 25–45).
 
 1. **Zero-offset versus full-support blocking in Section 2.1 (line 276 and Theorem 2, lines 332–346)**
    - *Source text*: Lines 271–276 define a $k \times l$ pattern $w$ to be $(r, s)$-blocking with offset $(p, q)$ when $p \le k - r$, $q \le l - s$, and $F^n(x)_{[p, p+r) \times [q, q+s)} = F^n(y)_{[p, p+r) \times [q, q+s)}$ for all $x, y \in [w]_{(0, 0)}$ and $n \ge 0$, and then write *"When the offset $(p, q) = (0, 0)$ the pattern $w$ is said fully blocking."* Theorem 2 (lines 332–346, citing Burkhead 2009) states that if a radius-$r$ cellular automaton $F : A^{\mathbb{Z}^D} \to A^{\mathbb{Z}^D}$ admits a fully blocking cubical pattern of size $k \times \dots \times k$ with $k \ge r$, then $F$ is almost equicontinuous.
@@ -29,14 +31,14 @@ All notes below refer to the compiled source `main.tex` of `arXiv:2304.01229v1` 
 - **Title**: *Dynamical properties of a cellular automaton model of language shift in Algeria*
 - **Authors**: Ait Sadi Nassima, Chemlal Rezki (Laboratory of Applied Mathematics, Bejaia University, Algeria)
 - **Copyright**: Copyright © 2023 Ait Sadi Nassima, Chemlal Rezki, retained under the Creative Commons Attribution 4.0 International License.
-- **Source**: [https://arxiv.org/abs/2304.01229](https://arxiv.org/abs/2304.01229), formalized version `arXiv:2304.01229v1` (2023-04-02), compiled source `main.tex`
+- **Source**: [https://arxiv.org/abs/2304.01229](https://arxiv.org/abs/2304.01229), formalized version `arXiv:2304.01229v2` (2023-04-02), compiled source `main.tex`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: The original work is provided without warranties of any kind, as set forth in Section 5 of the `CC BY 4.0` legal code ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: These Lean 4 modules ([`Papers/arxiv_2304_01229.lean`](Papers/arxiv_2304_01229/) and [`Papers/arxiv_2304_01229/`](./)) together with [`README.md`](README.md) are an AI-generated formalization adapted and translated from the source preprint `arXiv:2304.01229v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules ([`Papers/arxiv_2304_01229.lean`](Papers/arxiv_2304_01229/) and [`Papers/arxiv_2304_01229/`](./)) together with [`README.md`](README.md) are an AI-generated formalization adapted and translated from the source preprint `arXiv:2304.01229v2`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All formalizable mathematical definitions, theorems, and propositions in `arXiv:2304.01229v1` (Sections 2–4: Theorems 1–2, Notation 3, Propositions 4–7, and Propositions 9–10 under the manuscript's shared `theorem` counter `\newtheorem{...}[theorem]{...}`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no axiomatized external pillars, and no open-conjecture hypotheses. Section 3.2.1 (`Computer simulation` and Example 8, lines 627–742) describes heuristic random backward-preimage sampling used to motivate Proposition 9 and is not simulated separately.
+All formalizable mathematical definitions, theorems, and propositions in `arXiv:2304.01229v2` (Sections 2–4: Theorems 1–2, Notation 3, Propositions 4–7, and Propositions 9–10 under the manuscript's shared `theorem` counter `\newtheorem{...}[theorem]{...}`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no axiomatized external pillars, and no open-conjecture hypotheses. Section 3.2.1 (`Computer simulation` and Example 8, lines 627–742) describes heuristic random backward-preimage sampling used to motivate Proposition 9 and is not simulated separately.
 
 - **Symbolic and topological dynamics foundations** ([`PaperLib/Dynamics/CellularAutomaton/Equicontinuity.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Dynamics/CellularAutomaton/Equicontinuity.lean), [`PaperLib/Dynamics/SymbolicDynamics/SlidingBlock.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Dynamics/SymbolicDynamics/SlidingBlock.lean), [`PaperLib/Dynamics/Topological/GluingOrbit.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Dynamics/Topological/GluingOrbit.lean)): discrete-time equicontinuity, residual almost equicontinuity, and sensitivity; Chebyshev box ultrametrics on `ℤ → A`, `(ℤ × ℤ) → A`, and `(Fin D → ℤ) → A` inducing the product topology together with compactness, total disconnectedness, and perfectness; the Curtis–Hedlund–Lyndon theorem; Kurka's one-dimensional blocking-word classification theorem (Theorem 1); and Burkhead's multidimensional fully-blocking theorem (Theorem 2).
 - **Cellular automaton model, surjectivity, and periodicity** ([`Model.lean`](Papers/arxiv_2304_01229/Model.lean), in `namespace Papers.arxiv_2304_01229`): binary encoding `Fin 2 × Fin 2 ≃ Fin 4` (`p = n + 2 * m`), Von Neumann (`z2VonNeumann`) and Moore (`z2Box 1`) neighborhoods, Moore neighborhood bit counts `sigmaZero` and `sigmaOne` (Notation 3), local rule `languageShiftLocalRule`, and global cellular automaton `languageShiftCA Pz Pe` on `(ℤ × ℤ) → Fin 4`; identity dynamics at `(Pz, Pe) = (9, 9)` (Proposition 4); non-surjectivity for `(Pz, Pe) ≠ (9, 9)` on `0 ≤ Pz, Pe ≤ 9` via `ringThreeConfig` and the sharp `iff` characterization (Proposition 5); absence of strictly periodic points of minimal period `p ≥ 2` via bitwise monotonicity (Proposition 6); and sharp `2 ≤ Pz ∨ 2 ≤ Pe` characterizations of infinite fixed-point sets and literal strictly temporally periodic points.
@@ -45,7 +47,7 @@ All formalizable mathematical definitions, theorems, and propositions in `arXiv:
 
 ## Section-to-Module Mapping
 
-| Manuscript Section (`arXiv:2304.01229v1`) | Lean Module | Key Declarations (`Papers.arxiv_2304_01229.*` / `Dynamics.*`) |
+| Manuscript Section (`arXiv:2304.01229v2`) | Lean Module | Key Declarations (`Papers.arxiv_2304_01229.*` / `Dynamics.*`) |
 |:--- |:--- |:--- |
 | §2 Basic definitions (metric, topology, shifts, cylinders) | [`Equicontinuity.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Dynamics/CellularAutomaton/Equicontinuity.lean), [`Basin.lean`](Papers/arxiv_2304_01229/Basin.lean), [`Equicontinuity.lean`](Papers/arxiv_2304_01229/Equicontinuity.lean) | `Dynamics.z2ChebyshevDist`, `Dynamics.z2ShiftMetricSpace`, `Dynamics.compactSpace_z2Config`, `Dynamics.totallyDisconnectedSpace_z2Config`, `Dynamics.perfectSpace_z2Config`, `z2RectSupport`, `z2RectCylinder`, `shift_z2_apply` |
 | §2.1 Cellular automata, Figures 1–2, Curtis–Hedlund–Lyndon, periodicity | [`Model.lean`](Papers/arxiv_2304_01229/Model.lean), [`Equicontinuity.lean`](Papers/arxiv_2304_01229/Equicontinuity.lean) | `z2VonNeumann`, `Dynamics.card_z2Box_one`, `continuous_and_shift_comm_iff_exists_z2Box_slidingBlockCode`, `IsPeriodicOfPeriod`, `IsStrictlyPeriodic`, `IsUltimatelyPeriodic`, `IsSpatiallyPeriodic`, `IsStrictlyTemporallyPeriodic` |
@@ -59,4 +61,4 @@ All formalizable mathematical definitions, theorems, and propositions in `arXiv:
 
 ## Statement Discrepancies
 
-See `## Formalization Notes` for formalization notes and statement discrepancies in `arXiv:2304.01229v1` together with their Lean counterexamples and sharp characterizations.
+See `## Formalization Notes` for formalization notes and statement discrepancies in `arXiv:2304.01229v2` together with their Lean counterexamples and sharp characterizations.

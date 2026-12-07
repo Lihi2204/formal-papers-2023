@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Seth Ireland, "A Bijection Between Strongly Stable and Totally Symmetric Partitions",
-arXiv:2302.02505 (v1), https://arxiv.org/abs/2302.02505v1. Original paper copyright (c) 2023
+arXiv:2302.02505 (v2), https://arxiv.org/abs/2302.02505v2. Original paper copyright (c) 2023
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -14,7 +14,7 @@ public import Papers.arxiv_2302_02505.IdealsAndPartitions
 # Section 5 (Part I): Bijections Between Artinian Monomial Ideals
 
 Formalization of the monomial-ideal bijections in Section 5 of Seth Ireland's paper
-*A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v1`),
+*A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v2`),
 establishing the prefix-sum bijection $\Lambda : \mathcal{B}_d(n) \simeq \mathcal{F}_d(n)$,
 the symmetrization bijection $\Omega : \mathcal{F}_d(n) \simeq \mathcal{T}_d(n)$, the composite
 ideal bijection $\Omega \circ \Lambda : \mathcal{B}_d(n) \simeq \mathcal{T}_d(n)$, and explicit
@@ -65,7 +65,7 @@ witnesses for two intermediate proof discrepancies in Propositions 5.1 and 5.2.
 ## Source correspondence
 
 Corresponds to the ideal-level results in Section 5 (lines 441–568; excluding the `%`-commented
-block at lines 583–617) of `main.tex` (`arXiv:2302.02505v1`):
+block at lines 583–617) of `main.tex` (`arXiv:2302.02505v2`):
 - **Proposition 5.1 (lines 452–462)**: `prefixSum_exchange_succ`,
   `monomial_prefixSum_exchange_succ`, `prop5_1_proof_counterexample`,
   `prefixSum_single_last`, `prefixDiff_single_last`.
@@ -89,7 +89,7 @@ block at lines 583–617) of `main.tex` (`arXiv:2302.02505v1`):
 
 ## Formalization Notes
 
-Two proof-level discrepancies in Section 5 of `arXiv:2302.02505v1` are witnessed explicitly:
+Two proof-level discrepancies in Section 5 of `arXiv:2302.02505v2` are witnessed explicitly:
 1. **Proof of Proposition 5.1 (line 459)**: the intermediate exponent display applies
    pairwise differences $(a_1, a_2 - a_1, \dots, a_q - a_{q-1} - 1, a_{q+1} - a_q, \dots,
    a_d - a_{d-1})$ instead of cumulative prefix sums. For $\alpha = (1, 2, 2) \in \mathbb{N}^3$
@@ -123,7 +123,7 @@ private lemma mem_span_monomial_image_iff {σ R : Type*} [CommSemiring R] [Nontr
   rw [mem_ideal_span_monomial_image, support_monomial, ite_eq_right one_ne_zero]
   simp
 
-/-- **Proposition 5.1 (exponent form)** (`arXiv:2302.02505v1`, Section 5): shifting one unit from
+/-- **Proposition 5.1 (exponent form)** (`arXiv:2302.02505v2`, Section 5): shifting one unit from
 variable `q` to `q + 1` subtracts `1` from the `q`-th coordinate of `prefixSum` and leaves all
 other prefix sums unchanged. -/
 theorem prefixSum_exchange_succ {d : ℕ} {α : Fin d →₀ ℕ} {q : Fin d}
@@ -132,7 +132,7 @@ theorem prefixSum_exchange_succ {d : ℕ} {α : Fin d →₀ ℕ} {q : Fin d}
       prefixSum α - Finsupp.single q 1 :=
   prefixSum_sub_single_add_single_succ hq0 hq
 
-/-- **Proposition 5.1 (monomial form)** (`arXiv:2302.02505v1`, Section 5): multiplying the monic
+/-- **Proposition 5.1 (monomial form)** (`arXiv:2302.02505v2`, Section 5): multiplying the monic
 monomial of `prefixSum (α - single q 1 + single ⟨q.val + 1, hq⟩ 1)` by `X q` recovers
 `monomial (prefixSum α) 1`. -/
 theorem monomial_prefixSum_exchange_succ {d : ℕ} {R : Type*} [CommSemiring R]
@@ -149,7 +149,7 @@ theorem monomial_prefixSum_exchange_succ {d : ℕ} {R : Type*} [CommSemiring R]
     tsub_add_cancel_of_le hle]
 
 /-- Explicit counterexample to the intermediate pairwise-difference formula printed in the
-proof of Proposition 5.1 (`arXiv:2302.02505v1`, line 459): for
+proof of Proposition 5.1 (`arXiv:2302.02505v2`, line 459): for
 `α = single 0 1 + single 1 2 + single 2 2` (with `0 < α 1`, `α 0 + 1 ≤ α 1`, and
 `α 1 ≤ α 2`), `prefixSum (α - single 1 1 + single 2 1)` equals `(1, 2, 5)`, whereas
 `![α 0, α 1 - α 0 - 1, α 2 - α 1]` equals `(1, 0, 0)`. -/
@@ -198,7 +198,7 @@ theorem prefixDiff_single_last {d : ℕ} (hd : 0 < d) (n : ℕ) :
   conv_lhs => rw [← prefixSum_single_last hd n]
   exact prefixDiff_prefixSum _
 
-/-- **Proposition 5.2** (`arXiv:2302.02505v1`, Section 5): over `[Nontrivial R]`, for a
+/-- **Proposition 5.2** (`arXiv:2302.02505v2`, Section 5): over `[Nontrivial R]`, for a
 descending strongly stable ideal `I`, a monic monomial belongs to `I` if and only if its
 prefix-sum monic monomial belongs to `prefixSumIdeal R I`. -/
 theorem mem_prefixSumIdeal_iff_of_isDescStronglyStable {d : ℕ} {R : Type*} [CommSemiring R]
@@ -209,7 +209,7 @@ theorem mem_prefixSumIdeal_iff_of_isDescStronglyStable {d : ℕ} {R : Type*} [Co
   exact hI.mem_monomialUpperSet_iff_prefixSum
 
 /-- Explicit counterexample to the intermediate inequality `k_{d-1} ≤ c_d` claimed in the
-proof of Proposition 5.2 (`arXiv:2302.02505v1`, line 492): for
+proof of Proposition 5.2 (`arXiv:2302.02505v2`, line 492): for
 `I = (X 0, X 1 ^ 2) ∈ stronglyStableIdealSet ℚ 2 2`, `c = single 1 2 ∈ minimalMonomialExponents I`,
 and `a = single 0 3`, one has `monomial a 1 ∈ I` and `prefixSum c ≤ prefixSum a`, yet
 `c 1 < a 0 - c 0` (`2 < 3`). -/
@@ -270,7 +270,7 @@ section MinimalBorelPrefixSum
 
 open PaperLib MvPolynomial PaperLib.MvPolynomial
 
-/-- **Proposition 5.3 (minimal prefix-sum generators)** (`arXiv:2302.02505v1`, Section 5): over
+/-- **Proposition 5.3 (minimal prefix-sum generators)** (`arXiv:2302.02505v2`, Section 5): over
 `[Nontrivial R]`, for a descending strongly stable ideal `I`, the minimal monomial exponents of
 `prefixSumIdeal R I` are precisely the coordinatewise minimal elements of
 `prefixSum '' minimalMonomialExponents I`. -/
@@ -319,7 +319,7 @@ theorem image_prefixSum_minimalBorelExponents {d : ℕ} {R : Type*}
     prefixSum_prefixDiff_of_monotone (monotone_of_mem_minimalMonomialExponents_prefixSumIdeal hβ)
   exact ⟨prefixDiff β, hps.symm ▸ hβ, hps⟩
 
-/-- **Proposition 5.3 (minimal Borel generators)** (`arXiv:2302.02505v1`, Section 5): over
+/-- **Proposition 5.3 (minimal Borel generators)** (`arXiv:2302.02505v2`, Section 5): over
 `[Nontrivial R]`, for a descending strongly stable ideal `I`, `minimalBorelExponents I` equals
 the `prefixDiff` image of the minimal elements of `prefixSum '' minimalMonomialExponents I`. -/
 theorem minimalBorelExponents_eq_prefixDiff_min {d : ℕ} {R : Type*}
@@ -373,7 +373,7 @@ section LambdaBijection
 
 open PaperLib MvPolynomial PaperLib.MvPolynomial
 
-/-- The map $\Lambda : \mathcal{B}_d(n) \to \mathcal{F}_d(n)$ (`arXiv:2302.02505v1`, Section 5)
+/-- The map $\Lambda : \mathcal{B}_d(n) \to \mathcal{F}_d(n)$ (`arXiv:2302.02505v2`, Section 5)
 sending a descending strongly stable Artinian ideal `I` to the finite set of minimal monomial
 exponents of `prefixSumIdeal K I`. -/
 noncomputable def lambdaMap {K : Type*} [Field K] {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
@@ -417,7 +417,7 @@ theorem coe_set_lambdaMap {K : Type*} [Field K] {d n : ℕ} (hd : 0 < d) (hn : 0
     ((lambdaMap hd hn I).1 : Set (Fin d →₀ ℕ)) = prefixSum '' minimalBorelExponents I.1 := by
   rw [coe_lambdaMap hd hn I, Finset.coe_image, coe_minimalBorelFinset]
 
-/-- The inverse map $\Lambda^{-1} : \mathcal{F}_d(n) \to \mathcal{B}_d(n)$ (`arXiv:2302.02505v1`,
+/-- The inverse map $\Lambda^{-1} : \mathcal{F}_d(n) \to \mathcal{B}_d(n)$ (`arXiv:2302.02505v2`,
 Section 5) sending an antichain `S` of monotone exponents to the Borel closure of `prefixDiff '' S`.
 -/
 noncomputable def lambdaInv {K : Type*} [Field K] {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
@@ -466,7 +466,7 @@ theorem lambdaInv_def {K : Type*} [Field K] {d n : ℕ} (hd : 0 < d) (hn : 0 < n
       borelClosure K (prefixDiff '' (S.1 : Set (Fin d →₀ ℕ))) := by
   rfl
 
-/-- **Proposition 5.4** (`arXiv:2302.02505v1`, Section 5): bijection
+/-- **Proposition 5.4** (`arXiv:2302.02505v2`, Section 5): bijection
 $\Lambda : \mathcal{B}_d(n) \simeq \mathcal{F}_d(n)$ between descending strongly stable Artinian
 monomial ideals and finite monotone generating antichains. -/
 noncomputable def lambdaEquiv (K : Type*) [Field K] {d n : ℕ} (hd : 0 < d) (hn : 0 < n) :
@@ -532,7 +532,7 @@ section OmegaBijection
 
 open PaperLib MvPolynomial PaperLib.MvPolynomial
 
-/-- **Proposition 5.5** (`arXiv:2302.02505v1`, Section 5): finset version of the symmetric
+/-- **Proposition 5.5** (`arXiv:2302.02505v2`, Section 5): finset version of the symmetric
 minimal-generator decomposition; for a symmetric monomial ideal `I`, symmetrizing the weakly
 increasing minimal monomial exponents recovers `minimalMonomialFinset I`. -/
 theorem symmetrizeFinset_minimalMonomialFinset_inter_monotone {d : ℕ} {R : Type*}
@@ -572,7 +572,7 @@ theorem mem_symmetricIdealSet_span_symmetrize (K : Type*) [Field K] {d n : ℕ} 
   · rw [minimalMonomialExponents_span_symmetrize (R := K) hA_mono hS.2.2.1]
     exact subset_symmetrizeExponents _ hlast_in
 
-/-- The map $\Omega : \mathcal{F}_d(n) \to \mathcal{T}_d(n)$ (`arXiv:2302.02505v1`, Section 5)
+/-- The map $\Omega : \mathcal{F}_d(n) \to \mathcal{T}_d(n)$ (`arXiv:2302.02505v2`, Section 5)
 sending a finite monotone antichain `S` to the symmetric monomial ideal generated by
 `symmetrizeExponents S`. -/
 noncomputable def omegaMap (K : Type*) [Field K] {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
@@ -589,7 +589,7 @@ theorem omegaMap_def (K : Type*) [Field K] {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
         symmetrizeExponents (S.1 : Set (Fin d →₀ ℕ))) := by
   rfl
 
-/-- The inverse map $\Omega^{-1} : \mathcal{T}_d(n) \to \mathcal{F}_d(n)$ (`arXiv:2302.02505v1`,
+/-- The inverse map $\Omega^{-1} : \mathcal{T}_d(n) \to \mathcal{F}_d(n)$ (`arXiv:2302.02505v2`,
 Section 5) sending a symmetric Artinian monomial ideal `I` to its weakly increasing minimal
 monomial exponents. -/
 noncomputable def omegaInv {K : Type*} [Field K] {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
@@ -628,7 +628,7 @@ theorem omegaInv_def {K : Type*} [Field K] {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
       (minimalMonomialFinset I.1).filter fun α : Fin d →₀ ℕ ↦ Monotone (α : Fin d → ℕ) := by
   rfl
 
-/-- **Proposition 5.6** (`arXiv:2302.02505v1`, Section 5): bijection
+/-- **Proposition 5.6** (`arXiv:2302.02505v2`, Section 5): bijection
 $\Omega : \mathcal{F}_d(n) \simeq \mathcal{T}_d(n)$ between finite monotone generating antichains
 and symmetric Artinian monomial ideals. -/
 noncomputable def omegaEquiv (K : Type*) [Field K] {d n : ℕ} (hd : 0 < d) (hn : 0 < n) :
@@ -675,7 +675,7 @@ section CompositeIdealBijection
 
 open PaperLib MvPolynomial PaperLib.MvPolynomial
 
-/-- **Theorem 1 (ideal bijection)** (`arXiv:2302.02505v1`, Section 5): composite bijection
+/-- **Theorem 1 (ideal bijection)** (`arXiv:2302.02505v2`, Section 5): composite bijection
 $\Omega \circ \Lambda : \mathcal{B}_d(n) \simeq \mathcal{T}_d(n)$ between descending strongly
 stable Artinian monomial ideals and symmetric Artinian monomial ideals. -/
 noncomputable def stronglyStableIdealEquivSymmetricIdeal (K : Type*) [Field K] {d n : ℕ}
@@ -699,7 +699,7 @@ theorem stronglyStableIdealEquivSymmetricIdeal_symm_apply (K : Type*) [Field K] 
       lambdaInv hd hn (omegaInv hd hn I) := by
   rfl
 
-/-- **Remark 5.8 (ideal-level correspondence)** (`arXiv:2302.02505v1`, Section 5): for
+/-- **Remark 5.8 (ideal-level correspondence)** (`arXiv:2302.02505v2`, Section 5): for
 `I ∈ stronglyStableIdealSet K d n` and `α : Fin d →₀ ℕ`, `monomial α 1 ∉ I.1` if and only if
 `monomial (prefixSum α) 1` does not belong to
 `(stronglyStableIdealEquivSymmetricIdeal K hd hn I).1`. -/

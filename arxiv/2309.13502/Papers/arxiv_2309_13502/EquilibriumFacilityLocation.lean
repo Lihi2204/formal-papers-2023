@@ -23,11 +23,11 @@ import Papers.arxiv_2309_13502.DualReformulation
 import Papers.arxiv_2309_13502.SingleLevelKKT
 
 /-!
-# Equilibrium Facility Location on Networks and Rounding Heuristic (`arXiv:2309.13502v1`)
+# Equilibrium Facility Location on Networks and Rounding Heuristic (`arXiv:2309.13502v3`)
 
 Formalization of Section 4.1 (`sec:EFL-Descrp`, `sec:EFL-InstGen`), Section 3.3.2
 (`sec:ToyExample`), and Appendix A (`sec:EFL-Appendix_SingleLevel`, `sec:EFL-Appendix_RH`,
-`sec:EFL-Appendix_FollowerPrimalDual`) of Goyal and Richard (`arXiv:2309.13502v1`) under standard
+`sec:EFL-Appendix_FollowerPrimalDual`) of Goyal and Richard (`arXiv:2309.13502v3`) under standard
 Lean axioms.
 
 ## Main declarations

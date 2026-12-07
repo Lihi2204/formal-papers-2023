@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiquan Ren, "Differential Calculus on
    Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology",
-   arXiv:2310.13449 (v1, arXiv:2310.13449v1), https://arxiv.org/abs/2310.13449. Original paper
+   arXiv:2310.13449 (v1, arXiv:2310.13449v2), https://arxiv.org/abs/2310.13449. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ public import TauCeti.RingTheory.KoszulComplex.Basis
 Formalization of explicit Koszul boundary image/kernel spans and Section 3 Examples 3.7 and
 3.8(1)–(5) (`\label{ex-vmqwe01}`, `lines 740–892`, re-exporting Examples 3.9–3.10 from
 `HypergraphKoszulCounterexamples`) of Shiquan Ren, *Differential Calculus on Hypergraphs and
-Mayer-Vietoris Sequences for the Constrained Persistent Homology* (`arXiv:2310.13449v1`), under
+Mayer-Vietoris Sequences for the Constrained Persistent Homology* (`arXiv:2310.13449v2`), under
 standard Lean axioms.
 -/
 

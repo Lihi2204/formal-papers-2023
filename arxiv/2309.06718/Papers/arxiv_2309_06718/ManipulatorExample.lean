@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Wang, Xiangru Xu, "Immersion and
    Invariance-based Disturbance Observer and Its Application to Safe Control", arXiv:2309.06718
-   (v1), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 Euler–Lagrange dynamics, inertia invertibility, kinematic Jacobian singularity analysis at
 $q_2 = 0$, $C^\infty$ regularity, relative-degree verification at $\iota = 2$, exact Example 2
 parameter validation, `iidob_canonical_globallyUUB` instantiation, universal CBF-QP feasibility,
-and joint initial-state satisfiability for Example 2 of `arXiv:2309.06718v1`, proved under standard
+and joint initial-state satisfiability for Example 2 of `arXiv:2309.06718v2`, proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2309.06718v1`), Section V:
+From `main.tex` (`arXiv:2309.06718v2`), Section V:
 * Example 2 (`\label{eleqn}`, eq. (30), lines 648–670): `ex2Inertia`, `ex2Coriolis`, `ex2Gravity`,
   `ex2Jacobian`, `ex2Drift`, `ex2InputMat`, `ex2DistMat`, `ex2Ref`, `ex2Barrier`,
   `ex2_validIIDOBParams`, `ex2_iidob_globallyUUB`, `ex2_cbfqp_feasible`,

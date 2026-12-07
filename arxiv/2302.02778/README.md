@@ -1,5 +1,7 @@
 # Reversible Random Number Generation for Adjoint Monte Carlo Simulation of the Heat Equation
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Emil Løvbak, Frédéric Blondeel, Adam Lee, Lander Vanroye, Andreas Van Barel, and Giovanni Samaey, *"Reversible random number generation for adjoint Monte Carlo simulation of the heat equation"*, [`arXiv:2302.02778`](https://arxiv.org/abs/2302.02778), DOI [`10.1007/978-3-031-59762-6_22`](https://doi.org/10.1007/978-3-031-59762-6_22), *Monte Carlo and Quasi-Monte Carlo Methods 2022*, 451–468 (2024).
 
 ## Formalization Notes
@@ -54,7 +56,7 @@ Three indexing and quadrature discrepancies appear when deriving the discrete KK
 - **Title**: *Reversible random number generation for adjoint Monte Carlo simulation of the heat equation*
 - **Author(s)**: Emil Løvbak, Frédéric Blondeel, Adam Lee, Lander Vanroye, Andreas Van Barel, Giovanni Samaey
 - **Copyright**: Copyright © 2023 Emil Løvbak, Frédéric Blondeel, Adam Lee, Lander Vanroye, Andreas Van Barel, Giovanni Samaey (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.02778 (`arXiv:2302.02778`); DOI: https://doi.org/10.1007/978-3-031-59762-6_22; Monte Carlo and Quasi-Monte Carlo Methods 2022, 451--468 (2024)
+- **Source**: https://arxiv.org/abs/2302.02778 (`arXiv:2302.02778v3`); DOI: https://doi.org/10.1007/978-3-031-59762-6_22; Monte Carlo and Quasi-Monte Carlo Methods 2022, 451--468 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

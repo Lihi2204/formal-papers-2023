@@ -25,7 +25,7 @@ import Mathlib.Analysis.Convolution
 Unified bridge from conjugate-symmetric frequency-space forward-backward BVP solutions to classical
 physical-space solutions of `IsPerturbationSol` and `IsGHSystemSol` (for both inviscid $\sigma = 0$
 and viscous $\sigma > 0$ regimes) and interior spatial real-analyticity under standard Lean axioms
-(`arXiv:2310.06449v1`, Sections 1.2, 3, and 4).
+(`arXiv:2310.06449v2`, Sections 1.2, 3, and 4).
 -/
 
 public section
@@ -178,6 +178,11 @@ theorem isGHSystemSol_of_gen {ρm ρbar σ T : ℝ} (hf : saturation ρm ρbar �
   contDiff_ρ t ht := contDiff_const.add (h.contDiff_ψ t ht)
   contDiff_φ t ht :=
     ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff.div_const _).add (h.contDiff_φ t ht)
+  diff_φ t ht :=
+    ((((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff (n := 2)).div_const
+      (saturation ρm ρbar)).differentiable (by norm_num)).add (h.diff_φ t ht)
+  cont_t_ρ x := continuousOn_const.add (h.cont_t_ψ x)
+  cont_t_φ x := continuousOn_const.add (h.cont_t_φ x)
   diff_t_ρ x t ht := (differentiableAt_const ρbar).add (h.diff_t_ψ x t ht)
   diff_t_φ x t ht := (differentiableAt_const _).add (h.diff_t_φ x t ht)
   eq_ρ x t ht := by

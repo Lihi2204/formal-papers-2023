@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,11 +42,9 @@ on `EuclideanSpace ℝ (Fin 3)`.
 
 ## Source correspondence
 
-* Paper: `arXiv:2309.12385v1` (`Template3.tex`).
-* Section `\label{sec-hiv-only}` (`Template3.tex:298-401`): `\label{model-hiv}`,
-  `\label{jacobian-hiv}`.
-* Appendices `\label{appendix:A1}` and `\label{appendix:A2}` (`Template3.tex:1300-1369`):
-  `\label{lyapunov-hiv}`, `\label{planar-hiv}`.
+* Paper: `arXiv:2309.12385v2` (`Template3.tex`).
+* Section 2.1 (`Template3.tex:298-401`): Eq. (2.2), Eq. (2.8).
+* Appendices A.1 and A.2 (`Template3.tex:1300-1369`): Eq. (A.1), Eq. (A.2).
 
 ## Formalization Notes
 

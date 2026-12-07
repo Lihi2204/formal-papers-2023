@@ -27,7 +27,7 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Compact
 
 Formalization of the holomorphic symbols $\psi(z) = z^\xi \ln z \ln\ln z$ and
 $\varphi(z) = \psi(z)^\kappa$ (Section 3.3) and the counting-function implications
-`\label{eq11}` and `\label{eq11a}` (Section 3.5) from M. V. Kukushkin,
+Eqs. (15)–(16) (Section 3.5) from M. V. Kukushkin,
 *Schatten-von Neumann classes with more subtle asymptotics than one of the power type*
 (`arXiv:2303.11627v1`).
 
@@ -43,7 +43,7 @@ $\varphi(z) = \psi(z)^\kappa$ (Section 3.3) and the counting-function implicatio
 
 `main.tex` (`arXiv:2303.11627v1`, compiled lines 1–1487):
 - Section 3.3 (lines 583–641): `psiFun`, `phiFun`, and asymptotic estimates.
-- Section 3.5 (lines 814–836, 883; `\label{eq11}`): counting-function limits.
+- Section 3.5 (lines 814–836, 883; Eq. (16)): counting-function limits.
 
 ## Formalization Notes
 
@@ -250,7 +250,7 @@ theorem psiFun_sector_eventually {ξ θ : ℝ} (hξ0 : 0 < ξ) (hξ1 : ξ ≤ 1)
     ((mem_closedSector_iff_tan hα0 hα_lt).mp hmem).2.trans
       (mul_le_mul_of_nonneg_right htan_le hre_pos.le)⟩
 
-/-- Asymptotic two-sided estimate (`\label{eq4}`, Section 3.3 lines 581 and 625–641): if
+/-- Asymptotic two-sided estimate (Eq. (11), Section 3.3 lines 581 and 625–641): if
 $\lambda_n \in \mathfrak{L}_0(\theta)$ with $|\lambda_n| \asymp (n + 1)^{1/\xi}$ and
 $\xi \kappa \theta < \pi / 2$, then
 $\mathrm{Re}\,\varphi(\lambda_n) \asymp ((n + 1)\ln(n + 1)\ln\ln(n + 1))^\kappa$. -/
@@ -408,7 +408,7 @@ theorem re_phiFun_asymp {ξ θ κ : ℝ} (hξ0 : 0 < ξ) (hξ1 : ξ ≤ 1)
             (Real.mul_rpow (by positivity) (by positivity))
 
 /-- Consequence of `re_phiFun_asymp`: $\mathrm{Re}\,\varphi(\lambda_n)$ satisfies condition
-`\label{eq2}`, i.e. $(\ln^{1+\kappa} x)'_{\mathrm{Re}\,\varphi(\lambda_n)} = o((n+1)^{-\kappa})$. -/
+Eq. (9), i.e. $(\ln^{1+\kappa} x)'_{\mathrm{Re}\,\varphi(\lambda_n)} = o((n+1)^{-\kappa})$. -/
 theorem logPowDeriv_re_phiFun_isLittleO {ξ θ κ : ℝ} (hξ0 : 0 < ξ) (hξ1 : ξ ≤ 1)
     (hθ0 : 0 ≤ θ) (hθ : θ < Real.pi / 2) (hκ : 0 < κ) (hξκθ : ξ * κ * θ < Real.pi / 2)
     {lam : ℕ → ℂ} (hsec : ∀ n, lam n ∈ Complex.closedSector θ)
@@ -428,7 +428,7 @@ section CountingAsymptotics
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-/-- Implication `\label{eq11}` (Section 3.5, line 835): $s_m(B) = o((m + 1)^{-1/\rho})$ implies
+/-- Implication Eq. (16) (Section 3.5, line 835): $s_m(B) = o((m + 1)^{-1/\rho})$ implies
 $n_B(r) / r^\rho \to 0$ as $r \to \infty$. -/
 theorem countingFun_div_rpow_tendsto_zero_of_isLittleO {B : H →L[ℂ] H}
     (hB : IsCompactOperator B) {ρ : ℝ} (hρ : 0 < ρ)
@@ -524,7 +524,7 @@ private theorem antitoneOn_log_div_rpow {ρ : ℝ} (hρ : 0 < ρ) :
       t ^ (ρ - 1) * (1 - ρ * Real.log t) by ring]
     exact mul_nonpos_of_nonneg_of_nonpos (Real.rpow_nonneg ht0.le _) (by linarith)
 
-/-- Implication `\label{eq11a}` (Section 3.5, lines 826–831):
+/-- Implication Eq. (15) (Section 3.5, lines 826–831):
 $(\ln^{1+1/\rho} x)'_{s_m(B)^{-1}} = o((m + 1)^{-1/\rho})$ implies
 $\ln r \cdot n_B(r) / r^\rho \to 0$ as $r \to \infty$. -/
 theorem log_mul_countingFun_div_rpow_tendsto_zero_of_logPowDeriv {B : H →L[ℂ] H}

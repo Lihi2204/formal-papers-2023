@@ -25,12 +25,12 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Uniform `n`-Independent Estimates for Half-Galerkin Approximations (`arXiv:2303.12522`)
 
-This module formalizes Theorem 4.3 (`\label{twosz}`) of Bies and Cieślak (`arXiv:2303.12522`),
+This module formalizes Theorem 4.3 of Bies and Cieślak (`arXiv:2303.12522`),
 deriving `n`-independent uniform bounds along any `IsApproxSolution1D`:
-* `u_n ∈ W^{1,∞}(0, T; H¹₀(a, b)) ∩ L^∞(0, T; H²(a, b))` (`\label{pierwsze}`),
-* `u_{n,tt} ∈ L^∞(0, T; L²(a, b))` (`\label{drugie}`),
-* `θ_n ∈ L^∞(0, T; H¹(a, b)) ∩ L^∞((0, T) × (a, b))` (`\label{trzecie}`),
-* `θ_{n,t} ∈ L²(0, T; L²(a, b))` (`\label{czwarte}`).
+* `u_n ∈ W^{1,∞}(0, T; H¹₀(a, b)) ∩ L^∞(0, T; H²(a, b))` (Eq. (18)),
+* `u_{n,tt} ∈ L^∞(0, T; L²(a, b))` (Eq. (19)),
+* `θ_n ∈ L^∞(0, T; H¹(a, b)) ∩ L^∞((0, T) × (a, b))` (Eq. (20)),
+* `θ_{n,t} ∈ L²(0, T; L²(a, b))` (Eq. (21)).
 
 ## Main declarations
 
@@ -38,12 +38,12 @@ deriving `n`-independent uniform bounds along any `IsApproxSolution1D`:
   `θ` in terms of `∫_a^b θ dx` and `fisherFun hab θ`.
 * `Papers.«arxiv-2303.12522».ibp_sineMode_w1p`: interval integration by parts against the
   Dirichlet sine basis gradient `deriv (intervalSineMode a b k)`.
-* `Papers.«arxiv-2303.12522».uniform_bounds_approx_1d`: Theorem 4.3 (`\label{twosz}`).
+* `Papers.«arxiv-2303.12522».uniform_bounds_approx_1d`: Theorem 4.3.
 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.2, Theorem 4.3 (`\label{twosz}`), inequalities `\label{pierwsze}`–`\label{czwarte}`
+  * Section 4.2, Theorem 4.3, Eqs. (18)–(21)
     and initial bound on `‖θ₀^{1/2}‖_{H¹(a, b)}`.
 
 -/
@@ -204,7 +204,7 @@ lemma ibp_sineMode_w1p {a b : ℝ} (hab : a < b)
     rw [h1, ← h3, h2]
   rw [hlhs, hrhs, hibp]
 
-/-! ### Section 2: Uniform `n`-Independent Bounds (Theorem 4.3, `\label{twosz}`) -/
+/-! ### Section 2: Uniform `n`-Independent Bounds (Theorem 4.3) -/
 
 private lemma memLp_two_Ioo_of_continuousOn_un {a b : ℝ} {E : Type*} [NormedAddCommGroup E]
     {f : ℝ → E} (hf : ContinuousOn f (Icc a b)) :
@@ -219,16 +219,16 @@ private lemma memLp_two_Ioo_of_continuousOn_un {a b : ℝ} {E : Type*} [NormedAd
 private lemma sq_add_le_two_sq_add_un (x y : ℝ) : (x + y) ^ 2 ≤ 2 * x ^ 2 + 2 * y ^ 2 := by
   nlinarith [sq_nonneg (x - y)]
 
-/-- **Theorem 4.3 (`\label{twosz}`): Uniform `n`-independent bounds for half-Galerkin
+/-- **Theorem 4.3: Uniform `n`-independent bounds for half-Galerkin
 approximations.**
 For fixed regular positive initial data `(u₀, v₀, θ₀)`, there exists a constant `C ≥ 0`
 independent of the Galerkin truncation order `n` and trajectory `(c, θ_n, θ_nt)` such that every
 `IsApproxSolution1D` satisfies for all `t ∈ [0, T]`:
 1. `‖u_n(t)‖_{H¹₀} ≤ C` and `‖u_{n,t}(t)‖_{H¹₀} ≤ C`,
-2. `‖u_n(t)‖_{H²} ≤ C` (`\label{pierwsze}`),
-3. `‖u_{n,tt}(t)‖_{L²} ≤ C` (`\label{drugie}`),
-4. `‖θ_n(t)‖_{H¹} ≤ C` (`\label{trzecie}`) and `|θ_n(t, x)| ≤ C` for all `x ∈ [a, b]`,
-5. `∫₀ᵀ ‖θ_{n,t}(s)‖_{L²}² ds ≤ C²` (`\label{czwarte}`). -/
+2. `‖u_n(t)‖_{H²} ≤ C` (Eq. (18)),
+3. `‖u_{n,tt}(t)‖_{L²} ≤ C` (Eq. (19)),
+4. `‖θ_n(t)‖_{H¹} ≤ C` (Eq. (20)) and `|θ_n(t, x)| ≤ C` for all `x ∈ [a, b]`,
+5. `∫₀ᵀ ‖θ_{n,t}(s)‖_{L²}² ds ≤ C²` (Eq. (21)). -/
 theorem uniform_bounds_approx_1d {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
     {u₀ : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}
     {v₀ : W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
@@ -590,5 +590,223 @@ theorem uniform_bounds_approx_1d {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
   have hfinal_sq : ∫ s in Ioo 0 T, ‖θ_nt s‖ ^ 2 ≤ B_θt := by
     dsimp only [B_θt]; linarith only [h1_en, hinner_le, hθT_nn]
   exact hC_sq _ (hfinal_sq.trans (le_trans (le_max_right _ _) (le_max_right _ _)))
+
+/-- **`(T, n)`-independent pointwise-in-time exponential Sobolev bounds for half-Galerkin
+approximations:**
+For fixed regular positive initial data `(u₀, v₀, θ₀)`, there exist constants `B₁, B₂ ≥ 0`
+independent of `T > 0`, `n`, and the trajectory `(c, θ_n, θ_nt)` such that every
+`IsApproxSolution1D` on `[0, T]` satisfies for all `t ∈ [0, T]`:
+`‖u_n(t)‖_{H¹₀} ≤ B₁ exp (B₂ t)`, `‖u_{n,t}(t)‖_{H¹₀} ≤ B₁ exp (B₂ t)`, and
+`‖θ_n(t)‖_{H¹} ≤ B₁ exp (B₂ t)`. -/
+theorem uniform_pointwise_exp_bounds_approx_1d {a b μ : ℝ} (hab : a < b)
+    {u₀ : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}
+    {v₀ : W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    {θ₀ : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    (hdata : IsInitialDataRegular1D a b hab u₀ θ₀) :
+    ∃ B₁ ≥ 0, ∃ B₂ ≥ 0,
+      ∀ {T : ℝ}, 0 < T →
+        ∀ {n : ℕ} {c : ℝ → Fin n → ℝ}
+          {θ_n : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+          {θ_nt : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b))},
+          IsApproxSolution1D a b T μ hab n u₀ v₀ θ₀ c θ_n θ_nt →
+          ∀ t ∈ Icc 0 T,
+            ‖intervalSineGalerkinW1p0 hab (c t)‖ ≤ B₁ * Real.exp (B₂ * t) ∧
+            ‖intervalSineGalerkinW1p0 hab (fun k ↦ deriv (fun s ↦ c s k) t)‖ ≤
+              B₁ * Real.exp (B₂ * t) ∧
+            ‖θ_n t‖ ≤ B₁ * Real.exp (B₂ * t) := by
+  have := isFiniteMeasure_Ioo_un a b
+  rcases hdata with ⟨hu₀, θ_tilde, hθ_tilde_pos, hθ_tilde_le⟩
+  let E₀ : ℝ :=
+    (1 / 2 : ℝ) * ‖v₀‖ ^ 2 + (1 / 2 : ℝ) * ‖Wkp.firstOrder 1 u₀‖ ^ 2 +
+      ∫ x in a..b, (W1p.value θ₀ : ℝ → ℝ) x
+  have hθ₀_nn : 0 ≤ ∫ x in a..b, (W1p.value θ₀ : ℝ → ℝ) x := by
+    rw [intervalIntegral_eq_setIntegral_Ioo_un hab.le]
+    refine integral_nonneg_of_ae ?_
+    filter_upwards [W1p.value_ae_eq_intervalRepresentativeL hab θ₀] with x hx
+    rw [hx]
+    exact (hθ_tilde_pos.trans_le (hθ_tilde_le (projIcc a b hab.le x))).le
+  have hE₀_nn : 0 ≤ E₀ := by positivity
+  obtain ⟨C₁, hC₁, C₂, hC₂, hfisher⟩ := approx_fisher_uniform_bound_global (v₀ := v₀)
+    (μ := μ) hab ⟨hu₀, θ_tilde, hθ_tilde_pos, hθ_tilde_le⟩
+  let K_poin : ℝ := 1 + (intervalSineEigenvalue a b 0)⁻¹
+  have hlam0_pos : 0 < intervalSineEigenvalue a b 0 := intervalSineEigenvalue_pos hab 0
+  have hKp_nn : 0 ≤ K_poin := by positivity
+  let S : ℝ := sobolevIntervalConst (b - a) ^ 2
+  have hS_nn : 0 ≤ S := sq_nonneg _
+  let B_raw : ℝ :=
+    max (K_poin * (2 * E₀)) (max (K_poin * C₁) (S * (E₀ + C₁ / 4) * (E₀ + C₁)))
+  have hB_raw_nn : 0 ≤ B_raw := le_trans (by positivity) (le_max_left _ _)
+  let B₁ : ℝ := Real.sqrt B_raw
+  have hB₁_nn : 0 ≤ B₁ := Real.sqrt_nonneg _
+  have hB₁_sq : B₁ ^ 2 = B_raw := Real.sq_sqrt hB_raw_nn
+  refine ⟨B₁, hB₁_nn, C₂, hC₂, fun {T} hT {n c θ_n θ_nt} happrox t ht ↦ ?_⟩
+  have := isFiniteMeasure_Ioo_un 0 T
+  obtain ⟨θ_hat, hθ_hat_pos, hpos⟩ :=
+    approx_positivity_of_isApproxSolution1D hab hT ⟨hu₀, θ_tilde, hθ_tilde_pos, hθ_tilde_le⟩ happrox
+  have hen := (approx_total_energy_conservation hab hu₀ happrox ht).2
+  have hfis := hfisher hT happrox t ht
+  have hexp_ge_one : 1 ≤ Real.exp (C₂ * t) := Real.one_le_exp (mul_nonneg hC₂ ht.1)
+  have hB_rhs_nn : 0 ≤ B₁ * Real.exp (C₂ * t) := by positivity
+  have hθ_int_nn : 0 ≤ ∫ x in a..b, (W1p.value (θ_n t) : ℝ → ℝ) x := by
+    rw [intervalIntegral_eq_setIntegral_Ioo_un hab.le]
+    refine integral_nonneg_of_ae ?_
+    filter_upwards [W1p.value_ae_eq_intervalRepresentativeL hab (θ_n t)] with x hx
+    rw [hx]
+    exact (hθ_hat_pos.trans_le (hpos t ht (projIcc a b hab.le x))).le
+  have hθ_int_le : ∫ x in a..b, (W1p.value (θ_n t) : ℝ → ℝ) x ≤ E₀ := by
+    have hv_nn : 0 ≤ (1 / 2 : ℝ) * ‖W1p0.valueL (intervalSineGalerkinW1p0 hab
+        (fun k ↦ deriv (fun s ↦ c s k) t))‖ ^ 2 := by positivity
+    have hu_nn : 0 ≤ (1 / 2 : ℝ) * ‖W1p.gradient
+        (intervalSineGalerkinW1p0 hab (c t) : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)‖ ^ 2 := by
+      positivity
+    dsimp only [E₀]; linarith only [hen, hv_nn, hu_nn]
+  have hux_sq : ‖W1p.gradient
+      (intervalSineGalerkinW1p0 hab (c t) :
+        W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)‖ ^ 2 ≤ 2 * E₀ := by
+    have hv_nn : 0 ≤ (1 / 2 : ℝ) * ‖W1p0.valueL (intervalSineGalerkinW1p0 hab
+        (fun k ↦ deriv (fun s ↦ c s k) t))‖ ^ 2 := by positivity
+    dsimp only [E₀]; linarith only [hen, hv_nn, hθ_int_nn]
+  have hfis_nn : 0 ≤ fisherFun hab (θ_n t) := by
+    rw [fisherFun_def]
+    exact integral_nonneg fun x ↦ div_nonneg (sq_nonneg _)
+      (hθ_hat_pos.trans_le (hpos t ht (projIcc a b hab.le x))).le
+  have hutx_sq : ‖W1p.gradient (intervalSineGalerkinW1p0 hab
+      (fun k ↦ deriv (fun s ↦ c s k) t) : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)‖ ^ 2 ≤
+      C₁ * Real.exp (C₂ * t) := by
+    have h2 := sq_nonneg ‖Wkp.iteratedGradient 1 (intervalSineGalerkinWkpTwo hab (c t))‖
+    linarith only [hfis, hfis_nn, h2]
+  have hfis_only : fisherFun hab (θ_n t) ≤ C₁ * Real.exp (C₂ * t) := by
+    have h1 := sq_nonneg ‖W1p.gradient (intervalSineGalerkinW1p0 hab
+      (fun k ↦ deriv (fun s ↦ c s k) t) : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)‖
+    have h2 := sq_nonneg ‖Wkp.iteratedGradient 1 (intervalSineGalerkinWkpTwo hab (c t))‖
+    linarith only [hfis, h1, h2]
+  have hu_le : ‖intervalSineGalerkinW1p0 hab (c t)‖ ≤ B₁ * Real.exp (C₂ * t) := by
+    have h1 : ‖intervalSineGalerkinW1p0 hab (c t)‖ ^ 2 ≤ K_poin * (2 * E₀) :=
+      (galerkin_h10_norm_sq_le hab (c t)).trans (mul_le_mul_of_nonneg_left hux_sq hKp_nn)
+    have h2 : K_poin * (2 * E₀) ≤ (B₁ * Real.exp (C₂ * t)) ^ 2 := by
+      rw [mul_pow, hB₁_sq]
+      calc K_poin * (2 * E₀)
+          ≤ B_raw := le_max_left _ _
+        _ = B_raw * 1 := (mul_one _).symm
+        _ ≤ B_raw * Real.exp (C₂ * t) ^ 2 :=
+            mul_le_mul_of_nonneg_left (one_le_pow₀ hexp_ge_one) hB_raw_nn
+    exact le_of_sq_le_sq (h1.trans h2) hB_rhs_nn
+  have hut_le : ‖intervalSineGalerkinW1p0 hab (fun k ↦ deriv (fun s ↦ c s k) t)‖ ≤
+      B₁ * Real.exp (C₂ * t) := by
+    have h1 : ‖intervalSineGalerkinW1p0 hab (fun k ↦ deriv (fun s ↦ c s k) t)‖ ^ 2 ≤
+        K_poin * (C₁ * Real.exp (C₂ * t)) :=
+      (galerkin_h10_norm_sq_le hab _).trans (mul_le_mul_of_nonneg_left hutx_sq hKp_nn)
+    have h2 : K_poin * (C₁ * Real.exp (C₂ * t)) ≤ (B₁ * Real.exp (C₂ * t)) ^ 2 := by
+      rw [mul_pow, hB₁_sq, sq]
+      calc K_poin * (C₁ * Real.exp (C₂ * t))
+          = (K_poin * C₁) * Real.exp (C₂ * t) := by ring
+        _ ≤ B_raw * Real.exp (C₂ * t) :=
+            mul_le_mul_of_nonneg_right
+              (le_trans (le_max_left _ _) (le_max_right _ _)) (Real.exp_pos _).le
+        _ = (B_raw * Real.exp (C₂ * t)) * 1 := (mul_one _).symm
+        _ ≤ (B_raw * Real.exp (C₂ * t)) * Real.exp (C₂ * t) :=
+            mul_le_mul_of_nonneg_left hexp_ge_one (mul_nonneg hB_raw_nn (Real.exp_pos _).le)
+        _ = B_raw * (Real.exp (C₂ * t) * Real.exp (C₂ * t)) := by ring
+    exact le_of_sq_le_sq (h1.trans h2) hB_rhs_nn
+  have hθ_le : ‖θ_n t‖ ≤ B₁ * Real.exp (C₂ * t) := by
+    let M_t : ℝ := S * (E₀ + C₁ * Real.exp (C₂ * t) / 4)
+    have hMt_nn : 0 ≤ M_t := by positivity
+    have hθ_rep_le : ∀ x : Icc a b, W1p.intervalRepresentativeL hab (θ_n t) x ≤ M_t := by
+      intro x
+      refine (approx_theta_sqrt_rep_bound hab hθ_hat_pos (θ_n t) (hpos t ht) x).trans ?_
+      refine mul_le_mul_of_nonneg_left ?_ hS_nn
+      linarith only [hθ_int_le, hfis_only]
+    have hθ_val_sq : ‖W1p.value (θ_n t)‖ ^ 2 ≤ M_t * E₀ := by
+      rw [← Lp.integral_norm_sq_eq_norm_sq]
+      have h1 : ∫ x in Ioo a b, ‖(W1p.value (θ_n t) : ℝ → ℝ) x‖ ^ 2 ≤
+          ∫ x in Ioo a b, M_t * (W1p.value (θ_n t) : ℝ → ℝ) x := by
+        refine integral_mono_of_nonneg (.of_forall fun _ ↦ sq_nonneg _)
+          (((Lp.memLp (W1p.value (θ_n t))).integrable one_le_two).const_mul M_t) ?_
+        filter_upwards [W1p.value_ae_eq_intervalRepresentativeL hab (θ_n t)] with x hx
+        rw [hx, Real.norm_eq_abs, sq_abs, sq]
+        have hx_pos : 0 ≤ W1p.intervalRepresentativeL hab (θ_n t) (projIcc a b hab.le x) :=
+          (hθ_hat_pos.trans_le (hpos t ht (projIcc a b hab.le x))).le
+        have hx_le := hθ_rep_le (projIcc a b hab.le x)
+        rw [mul_comm]
+        exact mul_le_mul_of_nonneg_right hx_le hx_pos
+      rw [MeasureTheory.integral_const_mul] at h1
+      rw [intervalIntegral_eq_setIntegral_Ioo_un hab.le] at hθ_int_le
+      exact h1.trans (mul_le_mul_of_nonneg_left hθ_int_le hMt_nn)
+    have hθ_grad_sq : ‖W1p.gradient (θ_n t)‖ ^ 2 ≤ M_t * (C₁ * Real.exp (C₂ * t)) := by
+      rw [← Lp.integral_norm_sq_eq_norm_sq]
+      have hi_div : Integrable (fun x ↦ M_t * ((W1p.gradient (θ_n t) : ℝ → ℝ) x ^ 2 /
+          W1p.intervalRepresentativeL hab (θ_n t) (projIcc a b hab.le x)))
+          (volume.restrict (Ioo a b)) := by
+        have hinv_cont : Continuous (fun x ↦
+            (W1p.intervalRepresentativeL hab (θ_n t) (projIcc a b hab.le x))⁻¹) :=
+          ((W1p.intervalRepresentativeL hab (θ_n t)).continuous.comp continuous_projIcc).inv₀
+            fun x ↦ (hθ_hat_pos.trans_le (hpos t ht (projIcc a b hab.le x))).ne'
+        have hmeas : AEStronglyMeasurable (fun x ↦ (W1p.gradient (θ_n t) : ℝ → ℝ) x ^ 2 /
+            W1p.intervalRepresentativeL hab (θ_n t) (projIcc a b hab.le x))
+            (volume.restrict (Ioo a b)) := by
+          simp_rw [div_eq_mul_inv]
+          exact ((Lp.memLp (W1p.gradient (θ_n t))).aestronglyMeasurable.pow 2).mul
+            hinv_cont.aestronglyMeasurable
+        have hi0 : Integrable (fun x ↦ (W1p.gradient (θ_n t) : ℝ → ℝ) x ^ 2 /
+            W1p.intervalRepresentativeL hab (θ_n t) (projIcc a b hab.le x))
+            (volume.restrict (Ioo a b)) := by
+          refine ((Lp.memLp (W1p.gradient (θ_n t))).integrable_sq.const_mul
+            (1 / θ_hat)).mono' hmeas ?_
+          filter_upwards with x
+          have hx := hpos t ht (projIcc a b hab.le x)
+          rw [Real.norm_of_nonneg (div_nonneg (sq_nonneg _) (hθ_hat_pos.trans_le hx).le),
+            div_eq_mul_inv, mul_comm]
+          exact mul_le_mul_of_nonneg_right
+            (by simpa only [one_div] using one_div_le_one_div_of_le hθ_hat_pos hx) (sq_nonneg _)
+        exact hi0.const_mul M_t
+      have h1 : ∫ x in Ioo a b, ‖(W1p.gradient (θ_n t) : ℝ → ℝ) x‖ ^ 2 ≤
+          ∫ x in Ioo a b, M_t * ((W1p.gradient (θ_n t) : ℝ → ℝ) x ^ 2 /
+            W1p.intervalRepresentativeL hab (θ_n t) (projIcc a b hab.le x)) := by
+        refine integral_mono_of_nonneg (.of_forall fun _ ↦ sq_nonneg _) hi_div
+          (.of_forall fun x ↦ ?_)
+        have hx_pos := hθ_hat_pos.trans_le (hpos t ht (projIcc a b hab.le x))
+        have hx_le := hθ_rep_le (projIcc a b hab.le x)
+        change ‖(W1p.gradient (θ_n t) : ℝ → ℝ) x‖ ^ 2 ≤ _
+        rw [Real.norm_eq_abs, sq_abs]
+        have hid : M_t * ((W1p.gradient (θ_n t) : ℝ → ℝ) x ^ 2 /
+            W1p.intervalRepresentativeL hab (θ_n t) (projIcc a b hab.le x)) -
+            (W1p.gradient (θ_n t) : ℝ → ℝ) x ^ 2 =
+            (M_t - W1p.intervalRepresentativeL hab (θ_n t) (projIcc a b hab.le x)) *
+              ((W1p.gradient (θ_n t) : ℝ → ℝ) x ^ 2 /
+                W1p.intervalRepresentativeL hab (θ_n t) (projIcc a b hab.le x)) := by
+          have hne := hx_pos.ne'; field_simp
+        have hdiff_nn : 0 ≤ (M_t - W1p.intervalRepresentativeL hab (θ_n t)
+            (projIcc a b hab.le x)) * ((W1p.gradient (θ_n t) : ℝ → ℝ) x ^ 2 /
+              W1p.intervalRepresentativeL hab (θ_n t) (projIcc a b hab.le x)) :=
+          mul_nonneg (sub_nonneg.mpr hx_le) (div_nonneg (sq_nonneg _) hx_pos.le)
+        linarith only [hid, hdiff_nn]
+      rw [MeasureTheory.integral_const_mul] at h1
+      exact h1.trans (mul_le_mul_of_nonneg_left hfis_only hMt_nn)
+    have hE_exp_le : E₀ ≤ E₀ * Real.exp (C₂ * t) :=
+      (mul_one E₀).symm.trans_le (mul_le_mul_of_nonneg_left hexp_ge_one hE₀_nn)
+    have hMt_exp : M_t ≤ S * (E₀ + C₁ / 4) * Real.exp (C₂ * t) := by
+      dsimp only [M_t]
+      have hsum : E₀ + C₁ * Real.exp (C₂ * t) / 4 ≤ (E₀ + C₁ / 4) * Real.exp (C₂ * t) := by
+        rw [add_mul, div_mul_eq_mul_div]
+        linarith only [hE_exp_le]
+      calc S * (E₀ + C₁ * Real.exp (C₂ * t) / 4)
+          ≤ S * ((E₀ + C₁ / 4) * Real.exp (C₂ * t)) := mul_le_mul_of_nonneg_left hsum hS_nn
+        _ = S * (E₀ + C₁ / 4) * Real.exp (C₂ * t) := by ring
+    have hE_exp : E₀ + C₁ * Real.exp (C₂ * t) ≤ (E₀ + C₁) * Real.exp (C₂ * t) := by
+      rw [add_mul]
+      linarith only [hE_exp_le]
+    have hθ_sq : ‖θ_n t‖ ^ 2 ≤ (B₁ * Real.exp (C₂ * t)) ^ 2 := by
+      rw [W1p.norm_sq_eq_norm_value_sq_add_norm_gradient_sq, mul_pow, hB₁_sq]
+      calc ‖W1p.value (θ_n t)‖ ^ 2 + ‖W1p.gradient (θ_n t)‖ ^ 2
+          ≤ M_t * E₀ + M_t * (C₁ * Real.exp (C₂ * t)) := add_le_add hθ_val_sq hθ_grad_sq
+        _ = M_t * (E₀ + C₁ * Real.exp (C₂ * t)) := by ring
+        _ ≤ (S * (E₀ + C₁ / 4) * Real.exp (C₂ * t)) * ((E₀ + C₁) * Real.exp (C₂ * t)) :=
+            mul_le_mul hMt_exp hE_exp (by positivity) (by positivity)
+        _ = (S * (E₀ + C₁ / 4) * (E₀ + C₁)) * Real.exp (C₂ * t) ^ 2 := by ring
+        _ ≤ B_raw * Real.exp (C₂ * t) ^ 2 :=
+            mul_le_mul_of_nonneg_right
+              (le_trans (le_max_right _ _) (le_max_right _ _)) (sq_nonneg _)
+    exact le_of_sq_le_sq hθ_sq hB_rhs_nn
+  exact ⟨hu_le, hut_le, hθ_le⟩
 
 end Papers.arxiv_2303_12522

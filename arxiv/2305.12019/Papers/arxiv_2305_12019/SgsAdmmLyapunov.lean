@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Srivathsan Amruth, Xin Yee Lam, "A Foray
    into Parallel Optimisation Algorithms for High Dimension Low Sample Space Generalized
-   Distance Weighted Discrimination problems", arXiv:2305.12019,
+   Distance Weighted Discrimination problems", arXiv:2305.12019v1,
    https://arxiv.org/abs/2305.12019. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 This module establishes the discrete Gronwall energy bound (`gronwall_tail_ind`,
 `gronwall_energy_bound`), the one-step Lyapunov descent inequality (`lyapunov_one_step`), and the
 summable dissipation bound (`lyapunov_asymptotics`) used in the proof of **Theorem 1**
-(`algorithm1_convergence`, Section 3.1, lines 810–812 of Amruth and Lam, `arXiv:2305.12019`).
+(`algorithm1_convergence`, Section 3.1, lines 810–812 of Amruth and Lam, `arXiv:2305.12019v1`).
 
 ## Source correspondence
 
-Read against `HDLSS_DWD.tex` (`arXiv:2305.12019`, Section 3.1):
+Read against `HDLSS_DWD.tex` (`arXiv:2305.12019v1`, Section 3.1):
 * `Theorem 1` (lines 810–812) and Chen–Sun–Toh `[CST]`: `lyapunov_one_step` and
   `lyapunov_asymptotics`.
 -/

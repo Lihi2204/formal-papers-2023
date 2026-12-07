@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuanle Zhao, Yue Sun, Tielin Zhang, Bo Xu,
    "Enhancing Solutions for Complex PDEs: Introducing Complementary Convolution and Equivariant
-   Attention in Fourier Neural Operators", arXiv:2311.12902 (v1),
-   https://arxiv.org/abs/2311.12902v1. Original paper copyright (c) 2023 the author(s), licensed
+   Attention in Fourier Neural Operators", arXiv:2311.12902 (v2),
+   https://arxiv.org/abs/2311.12902v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,13 +17,13 @@ import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.Analysis.Fourier.Inversion
 
 /-!
-# Spectral Truncation and Complementary Convolution (`arXiv:2311.12902v1`)
+# Spectral Truncation and Complementary Convolution (`arXiv:2311.12902v2`)
 
 Formalizes the Fourier neural operator convolution theorem, low-frequency spectral truncation,
 high-frequency mode annihilation, $L^2([0, 2\pi])$ residual lower bounds for truncated 1D Fourier
 series, and complementary high-frequency preservation by local spatial convolution for the
 Attentive Equivariant Fourier Neural Operator (AE-FNO) framework of Zhao, Sun, Zhang, and Xu
-(`arXiv:2311.12902v1`), proved under standard Lean axioms:
+(`arXiv:2311.12902v2`), proved under standard Lean axioms:
 
 1. **Kernel integral operator and Fourier multiplier equivalence** (`main.tex:248-265`,
    Equations (1)–(3)): reduction of shift-invariant Green's kernels to convolution

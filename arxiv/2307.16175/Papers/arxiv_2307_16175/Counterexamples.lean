@@ -9,13 +9,12 @@ see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathe
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Mathlib.GroupTheory.MonoidLocalization.Basic
 public import Mathlib.RingTheory.Localization.Basic
 public import Papers.arxiv_2307_16175.ClosureCharacterization
 public import Papers.arxiv_2307_16175.ColonLocalization
 public import Papers.arxiv_2307_16175.Examples
-public import Papers.arxiv_2307_16175.HomomorphismsTwinZero
 
+import Papers.arxiv_2307_16175.HomomorphismsTwinZero
 import Mathlib.Algebra.Module.LocalizedModule.IsLocalization
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.Polynomial.Div
@@ -30,7 +29,7 @@ This module formalizes compiling counterexamples on genuine canonical carriers (
 compiled source `main.tex`, together with joint non-vacuity
 witnesses for the main repaired theorems:
 
-1. **Example (4)** (`main.tex:206`): `IsPhiDeltaPrimary φ δ N` does not imply
+1. **Example 2.6(4)** (`main.tex:206`): `IsPhiDeltaPrimary φ δ N` does not imply
    `IsPhiDeltaSPrimary φ δ ⊥ N 1` without $\delta(N :_R M) \ne R$.
 2. **Monotonicity in $\delta$** (`main.tex:222-223`): $\delta_1 \le \delta_2$ and
    `IsPhiDeltaSPrimary φ δ₁ S N s` do not yield `IsPhiDeltaSPrimary φ δ₂ S N s` without
@@ -95,7 +94,7 @@ open Submodule
 private lemma int_prime_of_nat' {p : ℕ} (hp : p.Prime) : Prime (p : ℤ) :=
   Int.prime_iff_natAbs_prime.mpr (by simpa using hp)
 
-/-! ### Erratum 1: Example (4) (`main.tex:206`) -/
+/-! ### Erratum 1: Example 2.6(4) (`main.tex:206`) -/
 
 section Erratum1
 
@@ -194,7 +193,7 @@ theorem erratum_ex2_9_zero_isPhiDeltaSPrimary {p q : ℕ} (hp : p.Prime) (hq0 : 
 
 end Erratum3
 
-/-! ### Erratum 4: Theorem (2) (`main.tex:278`) -/
+/-! ### Erratum 4: Theorem 2.16(2) (`main.tex:278`) -/
 
 section Erratum4
 
@@ -370,7 +369,7 @@ private lemma zmod6_two_pow_ne_zero (n : ℕ) : (2 : ZMod 6) ^ n ≠ 0 := by
   rcases hcases with h | h | h <;> rw [h] <;> decide
 
 /-- The ideal $N = \{0\} \times 2\mathbb{Z}_6$ of $\mathbb{Z} \times \mathbb{Z}_6$. -/
-def erratum6_I : Ideal (ℤ × ZMod 6) :=
+def erratum6I : Ideal (ℤ × ZMod 6) :=
   Ideal.prod ⊥ (Ideal.span {(2 : ZMod 6)})
 
 /-- **Erratum 6 (`main.tex:353-355`, positive half)**: $N = \{0\} \times 2\mathbb{Z}_6$ is
@@ -378,18 +377,18 @@ $\phi_0$-$\delta_{\mathrm{id}}$-$S$-primary associated to $s_1 = (2, 0)$ for $S 
 theorem erratum_cor_2_27_isPhiDeltaSPrimary :
     IsPhiDeltaSPrimary (SubmoduleReduction.zero (ℤ × ZMod 6) (ℤ × ZMod 6))
       (IdealExpansion.id (ℤ × ZMod 6)) (Submonoid.powers ((2 : ℤ), (0 : ZMod 6)))
-      (erratum6_I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6))
+      (erratum6I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6))
       ⟨((2 : ℤ), (0 : ZMod 6)), 1, pow_one _⟩ := by
-  have hne : (erratum6_I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)) ≠ ⊤ := fun htop ↦ by
-    have h1 : (1 : ℤ × ZMod 6) ∈ erratum6_I := htop ▸ mem_top
+  have hne : (erratum6I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)) ≠ ⊤ := fun htop ↦ by
+    have h1 : (1 : ℤ × ZMod 6) ∈ erratum6I := htop ▸ mem_top
     exact one_ne_zero h1.1
   have hdisj : Disjoint ((IdealExpansion.id (ℤ × ZMod 6))
-      ((erratum6_I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)).colon Set.univ) : Set (ℤ × ZMod 6))
+      ((erratum6I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)).colon Set.univ) : Set (ℤ × ZMod 6))
       ((Submonoid.powers ((2 : ℤ), (0 : ZMod 6)) : Submonoid (ℤ × ZMod 6)) :
         Set (ℤ × ZMod 6)) := by
     rw [IdealExpansion.id_apply, Submodule.colon_univ, Set.disjoint_left]
     rintro r hr ⟨n, hn⟩
-    rw [SetLike.mem_coe, erratum6_I, Ideal.mem_prod, Ideal.mem_bot] at hr
+    rw [SetLike.mem_coe, erratum6I, Ideal.mem_prod, Ideal.mem_bot] at hr
     dsimp only at hn
     rw [← hn] at hr
     exact pow_ne_zero n (by decide : (2 : ℤ) ≠ 0) (by simpa using hr.1)
@@ -398,12 +397,12 @@ theorem erratum_cor_2_27_isPhiDeltaSPrimary :
   rcases mul_eq_zero.mp h1 with ha1 | hm1
   · refine Or.inl ?_
     rw [IdealExpansion.id_apply, Submodule.colon_univ]
-    change (((2 : ℤ), (0 : ZMod 6)) * a) ∈ erratum6_I
-    rw [erratum6_I, Ideal.mem_prod]
+    change (((2 : ℤ), (0 : ZMod 6)) * a) ∈ erratum6I
+    rw [erratum6I, Ideal.mem_prod]
     exact ⟨by simp [ha1], by simp⟩
   · refine Or.inr ?_
-    change (((2 : ℤ), (0 : ZMod 6)) • m) ∈ erratum6_I
-    rw [erratum6_I, Ideal.mem_prod, Ideal.mem_bot]
+    change (((2 : ℤ), (0 : ZMod 6)) • m) ∈ erratum6I
+    rw [erratum6I, Ideal.mem_prod, Ideal.mem_bot]
     exact ⟨by simp [hm1], by simp⟩
 
 /-- **Erratum 6 (`main.tex:353-355`, negative half at $s_2 = (1, 1)$)**: $N$ is not
@@ -411,36 +410,36 @@ $\delta_{\mathrm{id}}$-$S$-primary associated to $s_2 = (1, 1)$. -/
 theorem erratum_cor_2_27_not_isDeltaSPrimary :
     ¬ IsDeltaSPrimary (IdealExpansion.id (ℤ × ZMod 6))
       (Submonoid.powers ((2 : ℤ), (0 : ZMod 6)))
-      (erratum6_I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)) 1 := by
+      (erratum6I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)) 1 := by
   intro hN
   have ham : (((0 : ℤ), (1 : ZMod 6)) : ℤ × ZMod 6) • ((1 : ℤ), (2 : ZMod 6)) ∈
-      (erratum6_I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)) := by
-    change (((0 : ℤ), (1 : ZMod 6)) * ((1 : ℤ), (2 : ZMod 6))) ∈ erratum6_I
-    rw [erratum6_I, Ideal.mem_prod, Ideal.mem_bot]
+      (erratum6I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)) := by
+    change (((0 : ℤ), (1 : ZMod 6)) * ((1 : ℤ), (2 : ZMod 6))) ∈ erratum6I
+    rw [erratum6I, Ideal.mem_prod, Ideal.mem_bot]
     exact ⟨by simp, Ideal.subset_span (by simp)⟩
   rcases hN.2.2 ham with ha | hm
   · rw [IdealExpansion.id_apply, Submodule.colon_univ, OneMemClass.coe_one, one_mul] at ha
-    change ((0 : ℤ), (1 : ZMod 6)) ∈ erratum6_I at ha
-    rw [erratum6_I, Ideal.mem_prod, Ideal.mem_span_singleton] at ha
+    change ((0 : ℤ), (1 : ZMod 6)) ∈ erratum6I at ha
+    rw [erratum6I, Ideal.mem_prod, Ideal.mem_span_singleton] at ha
     obtain ⟨c, hc⟩ := ha.2
     have hex : ∃ x : ZMod 6, (1 : ZMod 6) = 2 * x := ⟨c, hc⟩
     revert hex; decide
   · rw [OneMemClass.coe_one, one_smul] at hm
-    change ((1 : ℤ), (2 : ZMod 6)) ∈ erratum6_I at hm
-    rw [erratum6_I, Ideal.mem_prod, Ideal.mem_bot] at hm
+    change ((1 : ℤ), (2 : ZMod 6)) ∈ erratum6I at hm
+    rw [erratum6I, Ideal.mem_prod, Ideal.mem_bot] at hm
     exact one_ne_zero hm.1
 
 /-- **Erratum 6 (`main.tex:353-355`, radical mismatch)**: $\sqrt{\phi_0(N)} = \sqrt{0} \ne
 \sqrt{N}$ in $\mathbb{Z} \times \mathbb{Z}_6$. -/
 theorem erratum_cor_2_27_primeRadical_ne :
     primeRadical (⊥ : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)) ≠
-      primeRadical (erratum6_I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)) := by
+      primeRadical (erratum6I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)) := by
   intro heq
   have hmem : ((0 : ℤ), (2 : ZMod 6)) ∈
-      primeRadical (erratum6_I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)) := by
+      primeRadical (erratum6I : Submodule (ℤ × ZMod 6) (ℤ × ZMod 6)) := by
     refine le_primeRadical _ ?_
-    change ((0 : ℤ), (2 : ZMod 6)) ∈ erratum6_I
-    rw [erratum6_I, Ideal.mem_prod, Ideal.mem_bot]
+    change ((0 : ℤ), (2 : ZMod 6)) ∈ erratum6I
+    rw [erratum6I, Ideal.mem_prod, Ideal.mem_bot]
     exact ⟨rfl, Ideal.subset_span rfl⟩
   rw [← heq, primeRadical_ideal_eq, Ideal.mem_radical_iff] at hmem
   obtain ⟨n, hn⟩ := hmem
@@ -692,7 +691,7 @@ private lemma three_span_isPhiDeltaSPrimary :
   · exact Or.inl (by simpa [Ideal.mem_span_singleton] using ha)
   · exact Or.inr (by simpa [Ideal.mem_span_singleton] using hm)
 
-/-- Joint non-vacuity check for Theorem 2.16 (, `isPhiDeltaSPrimary_tfae`): all
+/-- Joint non-vacuity check for Theorem 2.16 (`isPhiDeltaSPrimary_tfae`): all
 hypotheses hold jointly on $3\mathbb{Z} \le \mathbb{Z}$ with $S = \{2^n\}$, yielding all three
 equivalent conditions. -/
 theorem nonvacuity_isPhiDeltaSPrimary_tfae :
@@ -726,11 +725,11 @@ theorem nonvacuity_mulMod_of_isMultiplication :
 
 /-- Joint non-vacuity check for Corollary 2.27
 (`IsPhiDeltaSPrimary.primeRadical_eq_of_not_isDeltaSPrimary`) on the multiplication
-$\mathbb{Z}$-module $\mathbb{Z}_{12}$ (`ex2_24_N = \langle 4 \rangle`). -/
+$\mathbb{Z}$-module $\mathbb{Z}_{12}$ (`ex224N = \langle 4 \rangle`). -/
 theorem nonvacuity_cor_2_27 :
     ∃ L : Submodule ℤ (ZMod 12),
-      idealSmulReduction ℤ (ZMod 12) (ex2_24_N.colon Set.univ) ex2_24_N = some L ∧
-      primeRadical L = primeRadical ex2_24_N := by
+      idealSmulReduction ℤ (ZMod 12) (ex224N.colon Set.univ) ex224N = some L ∧
+      primeRadical L = primeRadical ex224N := by
   have : IsMultiplicationModule ℤ (ZMod 12) :=
     IsMultiplicationModule.of_span_singleton_eq_top (by
       rw [eq_top_iff]

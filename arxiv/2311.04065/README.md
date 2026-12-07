@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2311.04065v1`
+# Formalization of `arXiv:2311.04065v2`
 
-Lean 4 formalization of Mihai Halic, *"A Study of the One-Dimensional Heat-Conduction Equation with Radiation"*, `arXiv:2311.04065v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mihai Halic, *"A Study of the One-Dimensional Heat-Conduction Equation with Radiation"*, `arXiv:2311.04065v2`.
 
 ## Source & Attribution
 
 - **Title**: *A Study of the One-Dimensional Heat-Conduction Equation with Radiation*
 - **Author(s)**: Mihai Halic
 - **Copyright**: Copyright © 2023 Mihai Halic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.04065 (`arXiv:2311.04065`, `arXiv:2311.04065v1`); arXiv math.NA (2023)
+- **Source**: https://arxiv.org/abs/2311.04065 (`arXiv:2311.04065`, `arXiv:2311.04065v2`); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, lemmas, propositions, corollaries, and procedures in Sections 2–6 of `heat-arxiv.tex` (`arXiv:2311.04065v1`) are formalized inside `namespace Papers.arxiv_2311_04065` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no custom axioms or external `megatheorem`s.
+All mathematical definitions, lemmas, propositions, corollaries, and procedures in Sections 2–6 of `heat-arxiv.tex` (`arXiv:2311.04065v2`) are formalized inside `namespace Papers.arxiv_2311_04065` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no custom axioms or external `megatheorem`s.
 
 - **Explicit parameter regimes**: Several envelope theorems require standing parameter bounds that are implicit or introduced later in Section 7.1 (line 1429) of the preprint:
   - *Section 3.4 backward Runge–Kutta shooting (`GlobalUpper.lean`)*: the lower shooting bound `yRKMinus_le_yHeat_le_yRKPlus` requires `1 ≤ ∫ z in (-1)..t⁻¹, (√2 B √(heatPoly z + deltaUpperBound B t))⁻¹`, ensuring the lower trajectory remains in `[-1, T]` on `[0, 1]` (satisfied for `1 ≤ B` and the Section 3.4 / Section 7 numerical tables).
@@ -22,7 +24,7 @@ All mathematical definitions, lemmas, propositions, corollaries, and procedures 
   - *Proposition 5.2 (`EnvelopesMinorant.lean`)*: `yPartialMinus_le_yHeat` is formalized for `t ∈ (0, 2 / 3)` (`epsPartialMinus` exceeds `1` when `t > 2 / 3`, witnessed by `one_lt_epsPartialMinus_witness`) and `hlam : 1 < (3 / 2) * √2 * bPartialMinus B t` (implied by `1 ≤ B` via `one_lt_lambdaPartialMinus_of_one_le_B`), on the boundary layer `yHeat B t⁻¹ x ∈ [√(t⁻¹), t⁻¹]` (`uHeat b t x ∈ [√t, 1]`).
   - *Proposition 5.3 (`Envelopes.lean`, `EnvelopesMajorant*.lean`) and Section 6 partial transfers (`ZeroAmbient.lean`)*: `yHeat_le_yPartialPlus`, `uHeat_le_t_mul_yPartialPlus`, and `uHeat_partial_enclosure` are proved for `1 ≤ B` (matching Section 7.1, line 1429; small-`B` breakdown is witnessed at `B = 1 / 2, t = 1 / 10` by `prop_partialPlus_small_B_witness`) and the full boundary-layer interval `t ∈ (0, 2 / 3)` (matching Proposition 5.2 and covering all Section 7 benchmark parameter tables) on the boundary layer `yHeat B t⁻¹ x ∈ [√(t⁻¹), t⁻¹]` (`uHeat b t x ∈ [√t, 1]`).
 - **Boundary of numerical illustrations**: Section 7 presents a MAPLE algorithm listing and empirical numerical tables/plots illustrating the envelopes; those computational scripts and empirical table/plot values lie outside theorem formalization, while the analytical formulas and parameter bounds underlying them (Sections 2–6) are proved across the Section 7 parameter range.
-- **Statement discrepancies**: Nine statement discrepancies in `arXiv:2311.04065v1` are accompanied by compiling counterexamples and proved sharp repairs, documented in [Formalization Notes](#formalization-notes).
+- **Statement discrepancies**: Nine statement discrepancies in `arXiv:2311.04065v2` are accompanied by compiling counterexamples and proved sharp repairs, documented in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -54,7 +56,7 @@ Verified on frozen `HEAD` under Lean `v4.36.0` via scoped `lake build`, `lake ex
 
 ## Formalization Notes
 
-During formalization of Mihai Halic, *"A Study of the One-Dimensional Heat-Conduction Equation with Radiation"* (`arXiv:2311.04065v1`, `heat-arxiv.tex`), nine statement discrepancies in the compiled preprint were identified, witnessed on genuine carriers under the paper's standing assumptions, and repaired cleanly in Lean 4 under standard Lean axioms.
+During formalization of Mihai Halic, *"A Study of the One-Dimensional Heat-Conduction Equation with Radiation"* (`arXiv:2311.04065v2`, `heat-arxiv.tex`), nine statement discrepancies in the compiled preprint were identified, witnessed on genuine carriers under the paper's standing assumptions, and repaired cleanly in Lean 4 under standard Lean axioms.
 
 ### 1. Reversed Ordering in Remark 2.2(i)
 

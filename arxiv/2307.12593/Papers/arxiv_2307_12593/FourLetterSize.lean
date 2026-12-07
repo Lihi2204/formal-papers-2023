@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lidija Stanovnik, Miha Moškon, Miha Mraz,
-   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v1),
+   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v2),
    https://arxiv.org/abs/2307.12593, DOI: https://doi.org/10.1007/s10623-023-01344-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Theorem 6 (`\label{theorem:fourletter}`, `lines 930–983`) and Theorem 7
 (`\label{theorem:fourletter_n}`, `lines 985–996`) of Stanovnik, Moškon, and Mraz
-(`arXiv:2307.12593v1`), establishing the exact maximum size `S(q, 4) = [3q / 4]^3 (q - [3q / 4])`
+(`arXiv:2307.12593v2`), establishing the exact maximum size `S(q, 4) = [3q / 4]^3 (q - [3q / 4])`
 and exact number of maximum codes `N(q, 4)` for all `q ≥ 2`.
 
 ## Main declarations

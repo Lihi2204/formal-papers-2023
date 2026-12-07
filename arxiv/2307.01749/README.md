@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.01749`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Geoffrey Beck, David Lannes, and Lisl Weynans, *"A numerical method for wave-structure interactions in the Boussinesq regime"* (`arXiv:2307.01749`).
 
 All declarations reside in `namespace Papers.arxiv_2307_01749`, are exported by `Papers/arxiv_2307_01749.lean`, and are proved completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
@@ -9,7 +11,7 @@ All declarations reside in `namespace Papers.arxiv_2307_01749`, are exported by 
 - **Title**: *A numerical method for wave-structure interactions in the Boussinesq regime*
 - **Author(s)**: Geoffrey Beck, David Lannes, Lisl Weynans
 - **Copyright**: Copyright © 2023 Geoffrey Beck, David Lannes, Lisl Weynans (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.01749 (`arXiv:2307.01749`); arXiv math.NA
+- **Source**: https://arxiv.org/abs/2307.01749 (`arXiv:2307.01749v1`); arXiv math.NA
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

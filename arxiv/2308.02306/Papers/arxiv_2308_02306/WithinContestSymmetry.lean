@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Braden L. Crimmins, J. Alex Halderman,
    Bradley Sturt, "Improving the Security of United States Elections with Robust Optimization",
-   arXiv:2308.02306 (v1), https://arxiv.org/abs/2308.02306v1. Original paper copyright (c) 2023
+   arXiv:2308.02306 (v2), https://arxiv.org/abs/2308.02306v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Logic.Equiv.Sum
 
 Formalizes Section 5.2 (Improvement 2: distinct votes for candidates in the same contest and
 adjacent-difference mixed-integer linear symmetry-breaking constraints) and its proofs from
-Appendix F.3 of Crimmins, Halderman, and Sturt (`arXiv:2308.02306v1`) under standard Lean axioms.
+Appendix F.3 of Crimmins, Halderman, and Sturt (`arXiv:2308.02306v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Appendix F.3 of Crimmins, Halderman, and Sturt (`arXiv:2308.02306v1`) under stan
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2308.02306v1`), lines 778–814
+- `main.tex` (`arXiv:2308.02306v2`), lines 778–814
   (`appx:improvements:symmetry`, `lem:symmetry_withincontest`, `prop:symmetry_withincontest`,
   `prob:complete_transposition:extra_withincontest`) and lines 1532–1584.
 

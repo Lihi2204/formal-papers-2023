@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dingding Li, Chao Zhang, "On the solutions
-   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218,
+   of nonlocal 1-Laplacian equation with $L^1$-data", arXiv:2311.00218v1,
    https://arxiv.org/abs/2311.00218, DOI: https://doi.org/10.3934/dcds.2023148. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -313,7 +313,7 @@ private lemma setIntegral_swap_eq_of_symm {Ω : Set E} (hΩ : MeasurableSet Ω) 
 /-! ### 2. Section 4 Step 5: Variational Inequality `step_5_variational_ineq` -/
 
 /-- **Section 4 Step 5** (`main.tex:891–1128`): under the convergence hypotheses of
-Theorem 3.4, the limit pair `(u, Z)` satisfies the variational inequality of Definition 1.1(5). -/
+Theorem 3.5, the limit pair `(u, Z)` satisfies the variational inequality of Definition 1.1(5). -/
 theorem step_5_variational_ineq [Nontrivial E] {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1)
     {Ω : Set E} (hΩ : IsSmoothOpenDomain Ω) (hb : Bornology.IsBounded Ω)
     {f : E → ℝ} (hf : IntegrableOn f Ω volume) (hf_nn : 0 ≤ᵐ[volume.restrict Ω] f)
@@ -1128,7 +1128,7 @@ theorem exists_nonneg_nonlocalOneLaplaceSol [Nontrivial E] {s : ℝ} (hs0 : 0 < 
       (fun j ↦ hp1 (σ j)) (fun j ↦ hsp (σ j)) hp'_lim (fun j ↦ hu₀ (σ j)) hu_m hu_nn hu_c hu_ae
       hZ_m hZ_s hZ_c hZ_i hA' hΩ' hφ hSc hSl hSm hSφ⟩⟩
 
-/-- **Theorem 1.2** (`\label{the1.2}`, `main.tex:187–190`): for `0 < s < 1`, bounded smooth
+/-- **Theorem 1.2** (`main.tex:187–190`): for `0 < s < 1`, bounded smooth
 `Ω ⊆ E`, and `0 ≤ f ∈ L¹(Ω)`, there exists a solution `u : E → EReal` to the nonlocal
 `1`-Laplacian Dirichlet problem in the sense of Definition 1.1. -/
 theorem the_1_2_exists_nonlocalOneLaplaceSol [Nontrivial E] {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1)

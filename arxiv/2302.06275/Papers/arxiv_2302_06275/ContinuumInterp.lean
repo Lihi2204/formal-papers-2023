@@ -21,8 +21,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Continuum Interpolations and Uniform Lipschitz Estimates
 
 Four continuum interpolations `w_1^\varepsilon`, `w_2^\varepsilon`, `w_3^\varepsilon`, and
-`w^\varepsilon` (`\eqref{linear0}`), cell-wise linearity, continuity, fundamental theorem of
-calculus identities, and uniform `W^{2,\infty}(\mathbb{R})` Lipschitz estimates (`Lemma \ref{misc}`)
+`w^\varepsilon` (`(3.6)`), cell-wise linearity, continuity, fundamental theorem of
+calculus identities, and uniform `W^{2,\infty}(\mathbb{R})` Lipschitz estimates (`Lemma 3.2`)
 for Section 3.1 of Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee, *Random walk with heterogeneous
 sojourn time* (`SojournTime_arxiv.tex`).
 
@@ -30,13 +30,13 @@ sojourn time* (`SojournTime_arxiv.tex`).
 
 - **Cell coordinates**: `cellLambda`, `cellNu`, with bounds in `[0, 1)` and vanishing at grid
   vertices (`cellLambda_gridTime`, `cellNu_gridY`).
-- **Four interpolations (`\eqref{linear0}`)**: `interpW1`, `interpW2`, `interpW3`, `interpW`,
+- **Four interpolations (`(3.6)`)**: `interpW1`, `interpW2`, `interpW3`, `interpW`,
   vertex agreement, and algebraic decomposition identities.
 - **Piecewise derivatives, continuity, and FTC**: `interpDerivYW3`, `interpDerivYW`,
   `interpDerivTW2`, `continuous_interpW3`, `continuous_interpW`, `continuousOn_interpW2_time`,
   `continuousOn_interpW_time`, `intervalIntegral_interpDerivYW3`,
   `intervalIntegral_interpDerivYW`, `intervalIntegral_interpDerivTW2`.
-- **Uniform bounds and `Lemma \ref{misc}`**: `abs_interpW_le`, `abs_interpDerivYW_le`,
+- **Uniform bounds and `Lemma 3.2`**: `abs_interpW_le`, `abs_interpDerivYW_le`,
   `abs_interpDerivTW2_le`, `abs_interpW_sub_le`, `abs_interpW3_sub_interpW_le`,
   `abs_interpW2_sub_interpW_le`, `abs_interpW1_sub_interpW_le`, `abs_discreteInitW_le_of_bdd`,
   `abs_diffQuotL_zero_le_of_hasDerivAt`, `abs_diffQuotQ_zero_le_of_hasDerivAt`,
@@ -46,14 +46,14 @@ sojourn time* (`SojournTime_arxiv.tex`).
 ## Source correspondence
 
 - `SojournTime_arxiv.tex` (Section 3.1, lines 412–443).
-- `\eqref{linear0}`: `cellLambda`, `cellNu`, `interpW1`, `interpW2`, `interpW3`, `interpW`.
-- `Lemma \ref{misc}`: `abs_discreteInitW_le_of_bdd`, `abs_diffQuotL_zero_le_of_hasDerivAt`,
+- `(3.6)`: `cellLambda`, `cellNu`, `interpW1`, `interpW2`, `interpW3`, `interpW`.
+- `Lemma 3.2`: `abs_discreteInitW_le_of_bdd`, `abs_diffQuotL_zero_le_of_hasDerivAt`,
   `abs_diffQuotQ_zero_le_of_hasDerivAt`, `abs_diffQuotQ_zero_le_of_deriv_zero`,
   `abs_interpW_sub_le_of_w2inf_deriv_zero`.
 
 ## Formalization Notes
 
-- In `Lemma \ref{misc}`, the paper asserts `|Q_0^j| \le C \|w_0\|_{W^{2,\infty}(\mathbb{R})}`
+- In `Lemma 3.2`, the paper asserts `|Q_0^j| \le C \|w_0\|_{W^{2,\infty}(\mathbb{R})}`
   uniformly in `\varepsilon > 0` for arbitrary `w_0 \in W^{2,\infty}(\mathbb{R})`. Across the
   grid jump at `y^0 = 0`, `L_0^{-1} = \frac{3}{4} w_0'(0) + O(\varepsilon)` while
   `L_0^0 = w_0'(0) + O(\varepsilon)` and `L_0^{-2} = w_0'(0) + O(\varepsilon)`, so
@@ -168,7 +168,7 @@ theorem cellNu_gridY {ε : ℝ} (hε : 0 < ε) (j : ℤ) :
 
 end CellCoordinates
 
-/-! ### Four Continuum Interpolations (`\eqref{linear0}`) -/
+/-! ### Four Continuum Interpolations (`(3.6)`) -/
 
 section FourInterpolations
 
@@ -207,7 +207,7 @@ theorem interpW3_def (w₀ : ℝ → ℝ) (ε t y : ℝ) :
         (1 - cellNu ε y) * discreteW w₀ ε (gridIndexT ε t) (gridIndexY ε y) := by
   unfold interpW3; rfl
 
-/-- Bilinear space-time interpolation `w^\varepsilon(t, y)` in `\eqref{linear0}`. -/
+/-- Bilinear space-time interpolation `w^\varepsilon(t, y)` in `(3.6)`. -/
 def interpW (w₀ : ℝ → ℝ) (ε t y : ℝ) : ℝ :=
   let ℓ := gridIndexT ε t
   let j := gridIndexY ε y
@@ -669,7 +669,7 @@ theorem intervalIntegral_interpDerivTW2 (w₀ : ℝ → ℝ) {ε : ℝ} (hε : 0
 
 end PiecewiseDerivativesAndFTC
 
-/-! ### Uniform Lipschitz Bounds and `Lemma \ref{misc}` -/
+/-! ### Uniform Lipschitz Bounds and `Lemma 3.2` -/
 
 section UniformBoundsAndLemmaMisc
 
@@ -827,7 +827,7 @@ theorem abs_interpW1_sub_interpW_le {w₀ : ℝ → ℝ} {ε M₁ M₂ : ℝ} (h
   linarith [abs_sub_le (interpW1 w₀ ε t y) (interpW2 w₀ ε t y) (interpW w₀ ε t y),
     abs_interpW2_sub_interpW_le hε hM₁ ht y]
 
-/-- Initial cell-average bound `|w_0^j| \le C_0` (`Lemma \ref{misc}`). -/
+/-- Initial cell-average bound `|w_0^j| \le C_0` (`Lemma 3.2`). -/
 theorem abs_discreteInitW_le_of_bdd {w₀ : ℝ → ℝ} {C₀ : ℝ}
     (hC₀ : ∀ x, |w₀ x| ≤ C₀) {ε : ℝ} (hε : 0 < ε) (j : ℤ) :
     |discreteInitW w₀ ε j| ≤ C₀ := by
@@ -872,7 +872,7 @@ private lemma discreteInitW_eq_integral_unit {w₀ : ℝ → ℝ} {ε : ℝ} (h�
   refine intervalIntegral.integral_congr fun s _ ↦ ?_
   rw [add_comm, mul_comm]
 
-/-- First initial difference quotient bound `|L_0^j| \le C_1` (`Lemma \ref{misc}`). -/
+/-- First initial difference quotient bound `|L_0^j| \le C_1` (`Lemma 3.2`). -/
 theorem abs_diffQuotL_zero_le_of_hasDerivAt {w₀ w₀' : ℝ → ℝ} {C₁ : ℝ}
     (hw₀' : ∀ x, HasDerivAt w₀ (w₀' x) x) (hC₁ : ∀ x, |w₀' x| ≤ C₁)
     {ε : ℝ} (hε : 0 < ε) (j : ℤ) :
@@ -1297,7 +1297,7 @@ private lemma abs_diffQuotL_zero_neg_two_sub_deriv_zero_le {w₀ w₀' : ℝ →
     rw [intervalIntegral.integral_const]; norm_num
   rwa [hw, one_mul] at h
 
-/-- Exact initial second-order difference quotient bound (`Lemma \ref{misc}` with interface
+/-- Exact initial second-order difference quotient bound (`Lemma 3.2` with interface
 jump correction): `|Q_0^j| \le |w_0'(0)| / (8\varepsilon) + 3 C_2`. -/
 theorem abs_diffQuotQ_zero_le_of_hasDerivAt {w₀ w₀' : ℝ → ℝ} {C₂ : ℝ}
     (hw₀' : ∀ x, HasDerivAt w₀ (w₀' x) x)
@@ -1403,7 +1403,7 @@ theorem abs_diffQuotQ_zero_le_of_deriv_zero {w₀ w₀' : ℝ → ℝ} {C₂ : �
   rwa [h0, abs_zero, zero_div, zero_add] at h
 
 /-- Uniform `\varepsilon`-independent space-time Lipschitz estimate for `interpW` under
-`W^{2,\infty}(\mathbb{R})` bounds and `w_0'(0) = 0` (`Lemma \ref{misc}`). -/
+`W^{2,\infty}(\mathbb{R})` bounds and `w_0'(0) = 0` (`Lemma 3.2`). -/
 theorem abs_interpW_sub_le_of_w2inf_deriv_zero {w₀ w₀' : ℝ → ℝ} {C₁ C₂ : ℝ}
     (hw₀' : ∀ x, HasDerivAt w₀ (w₀' x) x)
     (hC₁ : ∀ x, |w₀' x| ≤ C₁)
@@ -1443,7 +1443,7 @@ theorem lipschitzOnWith_interpW_of_w2inf_deriv_zero {w₀ w₀' : ℝ → ℝ} {
     _ ≤ ((3 / 2 : ℝ) * C₂) * dist p₁ p₂ + C₁ * dist p₁ p₂ := by gcongr
     _ = ((3 / 2 : ℝ) * C₂ + C₁) * dist p₁ p₂ := by ring
 
-/-- Counterexample to uniform `ε`-independent `L^∞` bounds in `Lemma \ref{misc}` when
+/-- Counterexample to uniform `ε`-independent `L^∞` bounds in `Lemma 3.2` when
 `w₀'(0) ≠ 0`: for `w₀(x) = \sin x` (which satisfies `|w₀|, |w₀'|, |w₀''| ≤ 1`),
 `|Q_0^0| = 1 / (8\varepsilon) + O(1)` grows without bound as `\varepsilon \to 0^+`. -/
 theorem counterexample_diffQuotQ_zero_unbounded :

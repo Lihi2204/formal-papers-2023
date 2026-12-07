@@ -26,7 +26,7 @@ import TauCeti.Geometry.RealAlgebraic.LazardInvariant
 /-!
 # Poly-Algorithmic Quantifier Elimination and the Piano Movers Problem
 
-This module formalizes Section 4 (`\ref{sec:poly}`, `main.tex:362-435`) and the worked
+This module formalizes Section 4 (`main.tex:362-435`) and the worked
 algebraic case study of Section 6.1 (`main.tex:471-484`, Piano Movers Problem) of
 Davenport–Tonks–Uncu (`arXiv:2302.06814`):
 
@@ -44,10 +44,13 @@ Davenport–Tonks–Uncu (`arXiv:2302.06814`):
   - `polyAlgorithm_early_termination_exists`, `polyAlgorithm_early_termination_forall`,
     `polyAlgorithm_fully_quantified_dichotomy` (Steps 2–3, `main.tex:384, 395, 405`): finding a
     single meaningful truth value terminates the poly-algorithm immediately.
-  - `incremental_cad_extend_one`, `incremental_cad_extend_multi` (`sect:polyalg-var-strategy`,
-    `main.tex:420-421`): extending an existing analytic CAD by newly quantified variables
-    preserves all existing base cells without relifting.
-  - `polyAlgorithm_exists_qe`: end-to-end poly-algorithmic QE existence combining VTS and CAD.
+  - `incremental_cad_extend_one`, `lazardProjDown`, `incremental_cad_extend_multi`,
+    `incremental_cad_extend_multi_repurpose` (`sect:polyalg-var-strategy`, `main.tex:420-421`):
+    extending an existing analytic CAD by newly quantified variables preserves all existing base
+    cells without relifting while achieving Lazard-valuation and sign invariance on arbitrary
+    polynomial families.
+  - `polyAlgorithm_exists_qe`, `polyAlgorithm_exists_qe_tarski`: end-to-end poly-algorithmic QE
+    existence combining VTS and CAD.
 * **Section 6.1 Piano Movers Problem (`main.tex:471-484`, after Yang & Zeng 2006)**:
   - Exact prenex formula `pianoMoversFormula` / `pianoMoversPrenex` (`main.tex:476-477`).
   - Level-3 common polynomial `pianoMoversPoly` (`-a⁶ + a⁴r² + 2a⁵ - 2a³r² - 2a⁴ + a²r²`,
@@ -68,8 +71,11 @@ Davenport–Tonks–Uncu (`arXiv:2302.06814`):
 * `Papers.arxiv_2302_06814.polyAlgorithm_early_termination_exists`
 * `Papers.arxiv_2302_06814.polyAlgorithm_early_termination_forall`
 * `Papers.arxiv_2302_06814.incremental_cad_extend_one`
+* `Papers.arxiv_2302_06814.lazardProjDown`
 * `Papers.arxiv_2302_06814.incremental_cad_extend_multi`
+* `Papers.arxiv_2302_06814.incremental_cad_extend_multi_repurpose`
 * `Papers.arxiv_2302_06814.polyAlgorithm_exists_qe`
+* `Papers.arxiv_2302_06814.polyAlgorithm_exists_qe_tarski`
 * `Papers.arxiv_2302_06814.pianoMoversPoly_factorization`
 * `Papers.arxiv_2302_06814.pianoMoversQuartic_irreducible`
 * `Papers.arxiv_2302_06814.pianoMoversQuartic_degree_a`
@@ -491,6 +497,57 @@ theorem polyAlgorithm_exists_qe (Q : Quantifier) {n₀ m : ℕ}
   intro y
   exact (hsound y).trans (hvts y).symm
 
+/-- **Tarski-preserving poly-algorithmic QE existence (`main.tex:380-402`)**:
+When all VTS leaf formulas and ineligible IQER matrices are Tarski formulas
+(`RealFormula.IsTarski`), the poly-algorithm produces a quantifier-free **Tarski** formula
+`Ψ : RealFormula n₀` solving `Φ`. -/
+theorem polyAlgorithm_exists_qe_tarski (Q : Quantifier) {n₀ m : ℕ}
+    (Φ : PrenexFormula n₀ m)
+    (leaves : List (RealFormula n₀)) (ineligible : List (IQER n₀ m))
+    (hhom : ∀ I ∈ ineligible, I.formula.quantifiers = fun _ ↦ Q)
+    (hleaves_tarski : ∀ φ ∈ leaves, φ.IsTarski)
+    (hinel_tarski : ∀ I ∈ ineligible, I.formula.matrix.IsTarski)
+    (hvts : ∀ y : Fin n₀ → ℝ, Φ.Holds y ↔ (vtsTerminationFormula Q leaves ineligible).Holds y) :
+    ∃ Ψ : RealFormula n₀, Ψ.IsTarski ∧ IsQESolution Φ Ψ := by
+  classical
+  have hcad_exists : ∀ I : IQER n₀ m,
+      ∃ Ψ : RealFormula n₀,
+        (I.formula.matrix.IsTarski → Ψ.IsTarski) ∧ IsQESolution I.formula Ψ := by
+    intro I
+    by_cases hI : I.formula.matrix.IsTarski
+    · obtain ⟨Ψ, hΨt, hΨs⟩ := exists_isQESolution_cad_tarski I.formula hI
+      exact ⟨Ψ, fun _ ↦ hΨt, hΨs⟩
+    · obtain ⟨Ψ, hΨs⟩ := exists_isQESolution_cad I.formula
+      exact ⟨Ψ, fun h ↦ (hI h).elim, hΨs⟩
+  choose cadOut hcad_t hcad using hcad_exists
+  let Ψ : RealFormula n₀ :=
+    Q.canonicalFormula
+      (Q.canonicalList leaves)
+      (Q.canonicalList (ineligible.map cadOut))
+  refine ⟨Ψ, ?_, ?_⟩
+  · have h1 : (Q.canonicalList leaves).IsTarski := by
+      cases Q <;> simp only [Quantifier.canonicalList_exists, Quantifier.canonicalList_forall]
+      · exact RealFormula.isTarski_bigOr hleaves_tarski
+      · exact RealFormula.isTarski_bigAnd hleaves_tarski
+    have h2 : (Q.canonicalList (ineligible.map cadOut)).IsTarski := by
+      have hmem : ∀ φ ∈ ineligible.map cadOut, φ.IsTarski := by
+        intro φ hφ
+        rw [List.mem_map] at hφ
+        obtain ⟨I, hI, rfl⟩ := hφ
+        exact hcad_t I (hinel_tarski I hI)
+      cases Q <;> simp only [Quantifier.canonicalList_exists, Quantifier.canonicalList_forall]
+      · exact RealFormula.isTarski_bigOr hmem
+      · exact RealFormula.isTarski_bigAnd hmem
+    cases Q
+    · exact RealFormula.isTarski_or h1 h2
+    · exact RealFormula.isTarski_and h1 h2
+  · have hsound := polyAlgorithm_sound Q leaves ineligible hhom id (fun _ _ _ ↦ Iff.rfl) cadOut
+      (fun I _ ↦ hcad I)
+    rw [List.map_id] at hsound
+    rw [isQESolution_iff] at hsound ⊢
+    intro y
+    exact (hsound y).trans (hvts y).symm
+
 /-! ### Incremental CAD Extension Without Relifting (`main.tex:407-422`) -/
 
 /-- **One-step incremental CAD extension (`main.tex:420-421`)**:
@@ -575,38 +632,66 @@ def dropLeading {j : ℕ} : (k : ℕ) → (Fin (j + k) → ℝ) → (Fin j → �
   | 0, x => x
   | k + 1, x => dropLeading k (Fin.tail x)
 
+/-- Iterated `k`-fold Lazard projection of a polynomial family `F ⊆ ℝ[x₁, …, x_{j + k}]` down to
+`ℝ[x₁, …, x_j]` (`main.tex:420-421`). -/
+noncomputable def lazardProjDown {j : ℕ} :
+    (k : ℕ) → Finset (MvPolynomial (Fin (j + k)) ℝ) → Finset (MvPolynomial (Fin j) ℝ)
+  | 0, F => F
+  | k + 1, F =>
+    let _ := mvPolyNormalizedGCDMonoid (j + k)
+    let A := F.image (lastVarEquiv (j + k))
+    let B := Classical.choose A.exists_isIrreducibleBasis
+    lazardProjDown k (lazardProjectionMv A B)
+
 /-- **Multi-step incremental CAD extension (`main.tex:420-421`)**:
-Extending a base analytic CAD `𝒟` of `ℝʲ` by `k` additional variables (for an IQER of higher
-quantifier level, given a chain of compatible Lazard projection bases) produces an analytic CAD
-`𝒞` of `ℝ^{j + k}` whose `k`-fold projection `dropLeading k '' 𝒞` equals `𝒟` — so the base
-geometry is preserved without relifting. -/
+Given a base analytic CAD `𝒟` of `ℝʲ` and an incoming polynomial family `F` in `j + k` variables
+whose `k`-fold Lazard projection `lazardProjDown k F` is already Lazard-valuation-invariant on every
+cell of `𝒟` (in `Fin.revPerm` order), `𝒟` extends directly by `k` additional variables to an
+analytic CAD `𝒞` of `ℝ^{j + k}` whose `k`-fold projection `dropLeading k '' 𝒞` equals `𝒟` —
+preserving the existing base geometry without relifting — on whose cells every `f ∈ F` (in
+reversed CAD coordinates) is both Lazard-valuation-invariant and `SignInvariant`. -/
 theorem incremental_cad_extend_multi {j : ℕ} :
     ∀ (k : ℕ) {𝒟 : Set (Set (Fin j → ℝ))},
       TauCeti.IsCAD j 𝒟 →
       (∀ C ∈ 𝒟, ∃ d, TauCeti.IsAnalyticSubmanifold d C) →
-      ∃ 𝒞 : Set (Set (Fin (j + k) → ℝ)),
-        TauCeti.IsCAD (j + k) 𝒞 ∧
-        Set.image (dropLeading k) '' 𝒞 = 𝒟 ∧
-        (∀ E ∈ 𝒞, ∃ d, TauCeti.IsAnalyticSubmanifold d E)
-  | 0, 𝒟, h𝒟, h𝒟_an => ⟨𝒟, h𝒟, by simp [dropLeading], h𝒟_an⟩
-  | k + 1, 𝒟, h𝒟, h𝒟_an => by
+      ∀ (F : Finset (MvPolynomial (Fin (j + k)) ℝ)),
+        (∀ q ∈ lazardProjDown k F,
+          ∀ C ∈ 𝒟, ∀ x ∈ C, ∀ y ∈ C,
+            (MvPolynomial.rename Fin.revPerm.symm q).lazardValuationReindex Fin.revPerm x =
+              (MvPolynomial.rename Fin.revPerm.symm q).lazardValuationReindex Fin.revPerm y) →
+        ∃ 𝒞 : Set (Set (Fin (j + k) → ℝ)),
+          TauCeti.IsCAD (j + k) 𝒞 ∧
+          Set.image (dropLeading k) '' 𝒞 = 𝒟 ∧
+          (∀ E ∈ 𝒞, ∃ d, TauCeti.IsAnalyticSubmanifold d E) ∧
+          (∀ f ∈ F, ∀ E ∈ 𝒞, ∀ x ∈ E, ∀ y ∈ E,
+            (MvPolynomial.rename Fin.revPerm.symm f).lazardValuationReindex Fin.revPerm x =
+              (MvPolynomial.rename Fin.revPerm.symm f).lazardValuationReindex Fin.revPerm y) ∧
+          (∀ f ∈ F, ∀ E ∈ 𝒞,
+            TauCeti.SignInvariant
+              (fun x : Fin (j + k) → ℝ ↦
+                MvPolynomial.eval x (MvPolynomial.rename Fin.revPerm.symm f))
+              E)
+  | 0, 𝒟, h𝒟, h𝒟_an, F, hproj => by
+    refine ⟨𝒟, h𝒟, by simp [dropLeading], h𝒟_an, hproj, fun f hf E hE ↦ ?_⟩
+    exact (h𝒟.isConnected hE).isPreconnected.signInvariant_eval_of_lazardValuationReindex_eq
+      (hproj f hf E hE)
+  | k + 1, 𝒟, h𝒟, h𝒟_an, F, hproj => by
     classical
-    obtain ⟨𝒞_k, h𝒞_k, hproj_k, h𝒞_k_an⟩ := incremental_cad_extend_multi k h𝒟 h𝒟_an
     let _ : NormalizedGCDMonoid (MvPolynomial (Fin (j + k)) ℝ) := mvPolyNormalizedGCDMonoid (j + k)
-    have hB : ((∅ : Finset (MvPolynomial (Fin (j + k + 1)) ℝ)).image
-        (lastVarEquiv (j + k))).IsIrreducibleBasis ∅ := by
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp
-    have hproj_empty : ∀ q ∈ lazardProjectionMv
-        ((∅ : Finset (MvPolynomial (Fin (j + k + 1)) ℝ)).image (lastVarEquiv (j + k))) ∅,
-        ∀ C ∈ 𝒞_k, ∀ x ∈ C, ∀ y ∈ C,
+    let A := F.image (lastVarEquiv (j + k))
+    let B := Classical.choose A.exists_isIrreducibleBasis
+    have hB : A.IsIrreducibleBasis B := Classical.choose_spec A.exists_isIrreducibleBasis
+    let P := lazardProjectionMv A B
+    have hproj_P : ∀ q ∈ lazardProjDown k P,
+        ∀ C ∈ 𝒟, ∀ x ∈ C, ∀ y ∈ C,
           (MvPolynomial.rename Fin.revPerm.symm q).lazardValuationReindex Fin.revPerm x =
             (MvPolynomial.rename Fin.revPerm.symm q).lazardValuationReindex Fin.revPerm y := by
-      intro q hq
-      rw [mem_lazardProjectionMv, Finset.mem_lazardProjection] at hq
-      rcases hq with ⟨_, h, _⟩ | ⟨_, h, _⟩ | ⟨_, h, _⟩ | ⟨_, h, _⟩ | ⟨_, h, _⟩ <;> simp at h
-    obtain ⟨𝒞, h𝒞, htail, h𝒞_an, -, -⟩ :=
-      incremental_cad_extend_one h𝒞_k h𝒞_k_an ∅ hB hproj_empty
-    refine ⟨𝒞, h𝒞, ?_, h𝒞_an⟩
+      simpa [lazardProjDown, A, B, P] using hproj
+    obtain ⟨𝒞_k, h𝒞_k, hproj_k, h𝒞_k_an, hP_val, -⟩ :=
+      incremental_cad_extend_multi k h𝒟 h𝒟_an P hproj_P
+    obtain ⟨𝒞, h𝒞, htail, h𝒞_an, hF_val, hF_si⟩ :=
+      incremental_cad_extend_one h𝒞_k h𝒞_k_an F hB hP_val
+    refine ⟨𝒞, h𝒞, ?_, h𝒞_an, hF_val, hF_si⟩
     have hcomp : Set.image (dropLeading (k + 1)) '' 𝒞 =
         Set.image (dropLeading k) '' (Set.image Fin.tail '' 𝒞) := by
       rw [← Set.image_comp]
@@ -615,6 +700,31 @@ theorem incremental_cad_extend_multi {j : ℕ} :
       rw [Function.comp_apply, ← Set.image_comp]
       rfl
     rw [hcomp, htail, hproj_k]
+
+/-- **Repurposing the incrementally extended CAD for an incoming IQER formula
+(`main.tex:420-421`)**:
+If an incoming quantifier-free formula `Φ : RealFormula (j + k)` uses polynomials `F = Φ.polys`
+whose `k`-fold Lazard projection is already valuation-invariant on `𝒟`, the extended CAD `𝒞`
+preserves `𝒟` (`dropLeading k '' 𝒞 = 𝒟`) and is truth-invariant for `Φ` on every cell `E ∈ 𝒞`. -/
+theorem incremental_cad_extend_multi_repurpose {j k : ℕ}
+    {𝒟 : Set (Set (Fin j → ℝ))} (h𝒟 : TauCeti.IsCAD j 𝒟)
+    (h𝒟_an : ∀ C ∈ 𝒟, ∃ d, TauCeti.IsAnalyticSubmanifold d C)
+    (Φ : RealFormula (j + k))
+    (hproj : ∀ q ∈ lazardProjDown k Φ.polys,
+      ∀ C ∈ 𝒟, ∀ x ∈ C, ∀ y ∈ C,
+        (MvPolynomial.rename Fin.revPerm.symm q).lazardValuationReindex Fin.revPerm x =
+          (MvPolynomial.rename Fin.revPerm.symm q).lazardValuationReindex Fin.revPerm y) :
+    ∃ 𝒞 : Set (Set (Fin (j + k) → ℝ)),
+      TauCeti.IsCAD (j + k) 𝒞 ∧
+      Set.image (dropLeading k) '' 𝒞 = 𝒟 ∧
+      (∀ E ∈ 𝒞, ∃ d, TauCeti.IsAnalyticSubmanifold d E) ∧
+      ∀ E ∈ 𝒞, TruthInvariantOn (Φ.rename Fin.revPerm.symm).Holds E := by
+  obtain ⟨𝒞, h𝒞, hdrop, h𝒞_an, -, hF_si⟩ :=
+    incremental_cad_extend_multi k h𝒟 h𝒟_an Φ.polys hproj
+  refine ⟨𝒞, h𝒞, hdrop, h𝒞_an, fun E hE ↦ truthInvariantOn_of_signInvariant_polys _ ?_⟩
+  intro g hg
+  obtain ⟨p, hp, rfl⟩ := (RealFormula.mem_polys_rename _ _ _).mp hg
+  exact hF_si p hp E hE
 
 /-! ### Section 6.1: The Piano Movers Problem (`main.tex:471-484`, Yang & Zeng 2006) -/
 

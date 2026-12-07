@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Szilárd Gy. Révész, "Kahane's upper density and syndetic sets in LCA groups",
-arXiv:2309.06088 (v1), https://arxiv.org/abs/2309.06088v1. Original paper copyright (c) 2023
+arXiv:2309.06088 (v2), https://arxiv.org/abs/2309.06088v2. Original paper copyright (c) 2023
 the author, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -45,8 +45,8 @@ open neighborhood `W` of `0` such that `V = W - W` satisfies
 
 ## Source correspondence
 
-Formalizes Theorem 1 and the symmetric difference-set variant used in the
-proof of Lemma 4 from `main.tex`
+Formalizes Theorem 2 (`th:Rudinlemma`) and the symmetric difference-set variant used in the
+proof of Lemma 5 (`l:partition`) from `main.tex`
 (Szilárd Gy. Révész, "Kahane's upper density and syndetic sets in LCA groups", arXiv:2309.06088).
 
 ## Formalization Notes
@@ -54,7 +54,7 @@ proof of Lemma 4 from `main.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06088
 
@@ -67,7 +67,7 @@ variable {G : Type*}
 
 /-- The `m`-fold iterated Minkowski sumset of a subset `K` of an additive monoid, defined
 recursively by `iterAddSet K 0 = {0}` and `iterAddSet K (m + 1) = iterAddSet K m + K`. -/
-def iterAddSet [AddZeroClass G] (K : Set G) : ℕ → Set G
+@[expose] def iterAddSet [AddZeroClass G] (K : Set G) : ℕ → Set G
   | 0 => {0}
   | m + 1 => iterAddSet K m + K
 

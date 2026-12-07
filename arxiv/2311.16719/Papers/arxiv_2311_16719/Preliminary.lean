@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Gu, Alexander V. Gheorghiu, David J.
    Pym, "Proof-theoretic Semantics for the Logic of Bunched Implications", arXiv:2311.16719
-   (v1), https://arxiv.org/abs/2311.16719v1. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2311.16719v2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2311_16719.BaseSemantics
 # Preliminary Properties of Support in BI Base-Extension Semantics
 
 Formalization of Section 3.3 (`sec:preliminary`) of *Proof-theoretic Semantics for the Logic
-of Bunched Implications* (`arXiv:2311.16719v1`): monotonicity of formula, bunch, and contextual
+of Bunched Implications* (`arXiv:2311.16719v2`): monotonicity of formula, bunch, and contextual
 support with respect to base and bunch extensions, equivalence of validity with empty-base
 support, identity support for atomic bunches, deep structural weakening and contraction on
 resources and formula bunches, coherent-equivalence invariance of support, and compositionality

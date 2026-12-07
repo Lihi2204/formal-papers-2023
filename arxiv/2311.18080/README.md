@@ -1,5 +1,7 @@
 # Variations on Keeler's Theorem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Variations on Keeler's Theorem* by Alexandra Bartas, Danny Lara,
 Bruce Leavitt, and Ben Vessely ([arXiv:2311.18080](https://arxiv.org/abs/2311.18080)).
 
@@ -182,6 +184,6 @@ $(1\; 2\; 3) = (1\; 2\; x_1)(2\; 3\; x_1)$ in
 - **Title**: Variations on Keeler's Theorem
 - **Authors**: Alexandra Bartas, Danny Lara, Bruce Leavitt, Ben Vessely
 - **Copyright**: Copyright (c) 2023 Alexandra Bartas, Danny Lara, Bruce Leavitt, Ben Vessely
-- **arXiv**: [arXiv:2311.18080](https://arxiv.org/abs/2311.18080)
+- **arXiv**: [arXiv:2311.18080v1](https://arxiv.org/abs/2311.18080)
 - **Source Paper License**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (provided without warranties)
 - **Changes / Modifications**: Adapted and formalized in Lean 4 as part of Formal Papers; no endorsement by the original authors is implied.

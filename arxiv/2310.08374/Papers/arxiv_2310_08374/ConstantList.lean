@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ constants, the iterated products and projections associated to such lists, evalu
 families under finite-product-preserving functors, and the diagram `D : J ⥤ Doctrine` sending each
 list to the doctrine obtained by adjoining its product of constants, following Section 3.1
 (including Remark 3.9 for object-dependent index families) of Francesca Guffanti, "Rich doctrines
-and Henkin's Theorem" (`arXiv:2310.08374v1`).
+and Henkin's Theorem" (`arXiv:2310.08374v2`).
 
 ## Main declarations
 

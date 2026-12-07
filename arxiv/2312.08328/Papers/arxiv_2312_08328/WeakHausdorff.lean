@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven Clontz, "Non-Hausdorff $T_1$
-   Properties", arXiv:2312.08328 (v1), https://arxiv.org/abs/2312.08328. Original paper copyright
+   Properties", arXiv:2312.08328 (v2), https://arxiv.org/abs/2312.08328. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Weakly Hausdorff Spaces, Products, and the Arens--Fort Compactification
 
 This module formalizes Section 2 (*Weakly Hausdorff*, `content.tex:181-356`) of Steven Clontz,
-*Non-Hausdorff $T_1$ Properties* (`arXiv:2312.08328v1`), proved under standard Lean axioms.
+*Non-Hausdorff $T_1$ Properties* (`arXiv:2312.08328v2`), proved under standard Lean axioms.
 
 Starting from McCord's closed-compact-image characterization of weakly Hausdorff spaces, we prove:
 

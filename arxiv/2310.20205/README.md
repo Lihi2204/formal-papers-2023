@@ -1,5 +1,7 @@
 # The Differential Properties of Certain Permutation Polynomials over Finite Fields (`arXiv:2310.20205v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kirpa Garg, Sartaj Ul Hasan, and Pantelimon Stănică, *The differential properties of certain permutation polynomials over finite fields* (`arXiv:2310.20205v2`, DOI `10.1142/S012905412550008X`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` placeholders and zero megatheorem axioms. All sound definitions, lemmas, theorems, and examples from Sections 2–4 are proved, while literal statement discrepancies in `Lemma 2.8` (`main.tex:228-241`), `Theorem 3.1(1)` at $m = 1$ (`main.tex:307-313`), `Theorem 4.1(2)` (`main.tex:963-969`, including direct negation `Papers.arxiv_2310_20205.not_theorem_4_1_two_literal`), and the $c = 1$ / $g^{33}$ entries in `Examples 3.4, 3.6, 3.8, 4.2` (`main.tex:748-750, 760-762, 884-886, 1133-1136`) are witnessed by formal counterexamples and replaced by sharp repaired theorems, with all downstream results proved (see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution

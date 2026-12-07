@@ -1,5 +1,7 @@
 # Strong Duality Relations in Nonconvex Risk-Constrained Learning (`arXiv:2312.01110v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical definitions, constructions, remarks, examples, and theorems in:
 
 > Dionysis Kalogerias and Spyridon Pougkakiotis, *"Strong Duality Relations in Nonconvex Risk-Constrained Learning"*, `arXiv:2312.01110v1` (2023).

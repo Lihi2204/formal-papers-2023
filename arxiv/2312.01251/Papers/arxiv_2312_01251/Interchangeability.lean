@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gokberk Yaylali, Dionysios S. Kalogerias,
-   "Stochastic Resource Allocation via Dual Tail Waterfilling", arXiv:2312.01251 (v1),
+   "Stochastic Resource Allocation via Dual Tail Waterfilling", arXiv:2312.01251 (v2),
    https://arxiv.org/abs/2312.01251. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2312_01251.OptimalPolicy
 
 This module formalizes the Section III Eq. (10) interchangeability principle and separable dual
 decomposition for Gokberk Yaylali and Dionysios S. Kalogerias, *Stochastic Resource Allocation via
-Dual Tail Waterfilling* (`arXiv:2312.01251v1`):
+Dual Tail Waterfilling* (`arXiv:2312.01251v2`):
 
 1. Extension of Theorem 1 optimality of `optimalPolicyFormula` and `optimalPolicy` to every fading
    realization $h \in \mathbb{R}$ including $h = 0$.

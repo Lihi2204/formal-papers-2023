@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # $\chi^2$-Divergence Taylor Approximation and Approximate Triangle Inequalities
 
-Formalizes Section 3.6 (`\label{subsec:approximate}`, Theorem 3.8 `\label{eq:approxf}`) of
+Formalizes Section 3.6 (Theorem 3.8, Eq. (3.19), lines 1219–1262) of
 Michael C. H. Choi and Geoffrey Wolfer, *Systematic Approaches to Generate Reversiblizations of
 Markov Chains* (`arXiv:2303.03650v4`), verified under standard Lean axioms:
 
@@ -57,13 +57,13 @@ Markov Chains* (`arXiv:2303.03650v4`), verified under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `paper.tex` (`arXiv:2303.03650v4`):
-* Section 3.6 (`\label{subsec:approximate}`, Theorem 3.8 `\label{eq:approxf}`, lines 1219–1262):
+* Section 3.6 (Theorem 3.8, Eq. (3.19), lines 1219–1262):
   Taylor expansion around $1$, $\chi^2$-divergence approximation of $D_f(L \Vert M)$, equality at
   $L = M$, and approximate triangle inequalities around $P_2$ and $P_{-1}$.
 
 ## Formalization notes
 
-* In `\label{eq:approxf}` (lines 1226–1231 and proof line 1254), the Taylor remainder around $1$
+* In Eq. (3.19) (lines 1225–1231 and proof line 1254), the Taylor remainder around $1$
   integrates from $1$ to $x = L(x, y) / M(x, y)$, requiring the ratio interval to contain $1$
   (`unanchored_chiSq_approx_counterexample_finTwo`), and summing over $x \ne y$ against
   $\pi(x) M(x, y)$ multiplies the cubic remainder by `totalJumpFlux π M`

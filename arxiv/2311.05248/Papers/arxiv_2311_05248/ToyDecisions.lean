@@ -16,32 +16,32 @@ public import Papers.arxiv_2311_05248.ToyExample
 # Running Example: Parameter 3 Decisions and Uniqueness Sharpness
 
 This module formalizes the Parameter 3 decision sets of Section 4.3 (`main.tex:287-305`,
-Figure 4 `example_1.3.png`) and the sharpness example for Proposition `\label{post_unique}`
+Figure 4 `example_1.3.png`) and the sharpness example for Proposition 4
 (`main.tex:245-248`) of Tianjin Li, *A General Space of Belief Updates for Model Misspecification
 in Bayesian Networks* (`arXiv:2311.05248v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».toyParamDecisionPi1`,
-  `Papers.«arxiv-2311.05248».toyParamDecisionPi2`,
-  `Papers.«arxiv-2311.05248».toyParamDecisionThird`: the three Parameter 3 decisions on `θ`
+- `Papers.arxiv_2311_05248.toyParamDecisionPi1`,
+  `Papers.arxiv_2311_05248.toyParamDecisionPi2`,
+  `Papers.arxiv_2311_05248.toyParamDecisionThird`: the three Parameter 3 decisions on `θ`
   (`example_1.3.png`).
-- `Papers.«arxiv-2311.05248».no_edge_within_updateVerts_fin2`: verifies that no valid
+- `Papers.arxiv_2311_05248.no_edge_within_updateVerts_fin2`: verifies that no valid
   `ParamDecision 2` with `updateVerts = {0, 1}` admits an edge between `0` and `1`
   (`example_1.3.png` Panel B visual edge remark).
-- `Papers.«arxiv-2311.05248».toyDecisionSetPi1`,
-  `Papers.«arxiv-2311.05248».toyDecisionSetPi2`,
-  `Papers.«arxiv-2311.05248».toyDecisionSetThird`: full `DecisionSet`s on `toyDigraphPanelB`.
-- `Papers.«arxiv-2311.05248».cutPosteriorFactors_injective_toyDigraphPanelB`: proves sharpness of
-  `\label{post_unique}`, showing `cutPosteriorFactors` is injective on `toyDigraphPanelB` even
+- `Papers.arxiv_2311_05248.toyDecisionSetPi1`,
+  `Papers.arxiv_2311_05248.toyDecisionSetPi2`,
+  `Papers.arxiv_2311_05248.toyDecisionSetThird`: full `DecisionSet`s on `toyDigraphPanelB`.
+- `Papers.arxiv_2311_05248.cutPosteriorFactors_injective_toyDigraphPanelB`: proves sharpness of
+  Proposition 4, showing `cutPosteriorFactors` is injective on `toyDigraphPanelB` even
   though `M_Red ∩ \doubleunderline{\Theta} = ∅`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2311.05248v1`):
-  - Section 4.3 & Figure 4 (`\label{example_1.3}`, `main.tex:287-305`):
+  - Section 4.3 & Figure 4 (`main.tex:287-305`):
     `toyParamDecisionPi1`, `toyParamDecisionPi2`, `toyDecisionSetPi1`, `toyDecisionSetPi2`
-  - Remark after `\label{post_unique}` (`main.tex:245-248`):
+  - Remark after Proposition 4 (`main.tex:245-248`):
     `cutPosteriorFactors_injective_toyDigraphPanelB`
 
 ## Formalization notes

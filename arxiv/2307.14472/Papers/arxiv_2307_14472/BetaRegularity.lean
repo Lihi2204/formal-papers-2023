@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Piotr Bialas, Zdzislaw Burda, Desmond A.
-   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v1),
+   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v3),
    https://arxiv.org/abs/2307.14472, DOI: https://doi.org/10.1103/PhysRevE.108.064108. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Formalizes global `C^1` regularity of the thermodynamic potential `β ↦ thermoPotential β r`
 with respect to the inverse temperature `β : ℝ` for fixed `r ∈ (0, 1)` from
-*R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v1`):
+*R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v3`):
 
 * `polylogBetaDeriv`: series representation of `∂_β Li_β(e^{-α})` for `α > 0`, with
   `polylogBetaDeriv_neg`, `hasDerivAt_polylog_beta`, and `hasDerivAt_generatingFun_beta`.
@@ -49,7 +49,7 @@ with respect to the inverse temperature `β : ℝ` for fixed `r ∈ (0, 1)` from
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.14472v1`):
+* `main.tex` (`arXiv:2307.14472v3`):
   - Eqs. `(\ref{hphi})`--`(\ref{h1})` (`L232-L256`), `(\ref{pr2})`, `(\ref{phi_cond})`
     (`L289-L308`): `hasDerivAt_thermoPotential_beta`, `continuous_deriv_thermoPotential_beta`,
     `deriv_thermoPotential_beta_neg`.

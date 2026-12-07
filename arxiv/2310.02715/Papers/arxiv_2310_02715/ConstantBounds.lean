@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander A. Davydov, Stefano Marcugini,
    Fernanda Pambianco, "Further results on covering codes with radius R and codimension tR + 1",
-   arXiv:2310.02715 (v1), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
+   arXiv:2310.02715 (v2), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 This module formalizes under standard Lean axioms the analytic properties of the asymptotic
 leading constant `cNew R = (R! / R^(R - 2))^(1 / R)` and its comparison with previously known
 constants `cKnw R t` for covering codes of radius `R` and codimension `r = t * R + 1` in
-`arXiv:2310.02715v1`.
+`arXiv:2310.02715v2`.
 
 Using Robbins' strict two-sided Stirling bounds `Real.stirling_robbins_lt_factorial` and
 `Real.factorial_lt_stirling_robbins` from `PaperLib.Analysis.SpecialFunctions.StirlingBinet`,
@@ -80,38 +80,38 @@ together with the corresponding comparison limits for the repaired Construction 
 
 ## Source correspondence
 
-- `\label{eq1:c knw}` (`arXiv:2310.02715v1`, Section 1): `cKnwSingle`, `cKnw`.
-- `\label{eq1:c new}` (`arXiv:2310.02715v1`, Section 1): `cNew`.
-- `\label{eq1:knw/new}` (`arXiv:2310.02715v1`, Section 1): `cKnw_div_cNew_three`,
+- `\label{eq1:c knw}` (`arXiv:2310.02715v2`, Section 1): `cKnwSingle`, `cKnw`.
+- `\label{eq1:c new}` (`arXiv:2310.02715v2`, Section 1): `cNew`.
+- `\label{eq1:knw/new}` (`arXiv:2310.02715v2`, Section 1): `cKnw_div_cNew_three`,
   `cKnw_div_cNew_three_eq_rpow`, `two_lt_cKnw_div_cNew_three`, `cKnwSingle_div_cNew`,
   `cKnw_div_cNew_single`, `cKnw_div_cNew_multi`.
 - Robbins-Stirling display and `\label{eq5:le cnew le}`, `\label{eq5:approximRbig}`
-  (`arXiv:2310.02715v1`, Section 3): `cNewLowerEnv_mul_exp_lt_cNew`, `cNew_robbins_bounds` (via
+  (`arXiv:2310.02715v2`, Section 3): `cNewLowerEnv_mul_exp_lt_cNew`, `cNew_robbins_bounds` (via
   `Real.stirling_robbins_lt_factorial` and `Real.factorial_lt_stirling_robbins` in
   `PaperLib.Analysis.SpecialFunctions.StirlingBinet`), `cNew_isEquivalent_cNewLowerEnv`,
   `cNew_div_isEquivalent_cNewLowerEnv_div`.
-- `\label{lem_lim_cnew}`, `\label{eq1:lim cnew}` (`arXiv:2310.02715v1`, Section 3):
+- `\label{lem_lim_cnew}`, `\label{eq1:lim cnew}` (`arXiv:2310.02715v2`, Section 3):
   `tendsto_cNew`, `tendsto_cNew_one_div_exp`, `tendsto_mul_cNew_div`.
-- `\label{sec:propCnew}`, `\label{lem5:r=R+1}` (`arXiv:2310.02715v1`, Section 5):
+- `\label{sec:propCnew}`, `\label{lem5:r=R+1}` (`arXiv:2310.02715v2`, Section 5):
   `strictAntiOn_cNewLowerEnv`, `strictAntiOn_cNewLowerEnv_div`, `strictAntiOn_cNewUpperEnv`,
   `strictAntiOn_cNewUpperEnv_div`, `cNew_enclosed_by_decreasing`,
   `cNew_div_enclosed_by_decreasing`.
-- `\label{eq5:r=R+1}`, `\label{limit2}` (`arXiv:2310.02715v1`, Section 5): `singleCodimRatio`,
+- `\label{eq5:r=R+1}`, `\label{limit2}` (`arXiv:2310.02715v2`, Section 5): `singleCodimRatio`,
   `hasDerivAt_singleCodimRatio`, `strictMonoOn_singleCodimRatio`,
   `tendsto_cKnwSingle_div_cNew_sub`, `cKnwSingle_div_cNew_isEquivalent`,
   `cKnw_div_cNew_single_isEquivalent`.
-- Multi-block ratio comparison (`arXiv:2310.02715v1`, Section 5):
+- Multi-block ratio comparison (`arXiv:2310.02715v2`, Section 5):
   `strictMonoOn_multiCodimLowerEnv`, `strictMonoOn_multiCodimUpperEnv`,
   `multiCodimRatio_robbins_bounds`, `cKnw_div_cNew_multi_robbins_bounds`,
   `multiCodimRatio_isEquivalent`, `cKnw_div_cNew_multi_isEquivalent`.
 
 ## Formalization notes
 
-- In Section 3 of `arXiv:2310.02715v1`, an omitted factor of `R` in the algebraic derivation for
+- In Section 3 of `arXiv:2310.02715v2`, an omitted factor of `R` in the algebraic derivation for
   Construction B replaces `(R : ℝ) * cNew R` by `cNew R`. Alongside the properties of `cNew R` as
   written in Section 5, we prove `tendsto_mul_cNew_div`, `one_lt_cKnwSingle_div_mul_cNew`,
   `tendsto_cKnwSingle_div_mul_cNew`, and `tendsto_multiCodim_div_mul_cNew` for `(R : ℝ) * cNew R`.
-- At the end of Section 5 of `arXiv:2310.02715v1`, the display `c^{knw}_R / c^{new}_R =
+- At the end of Section 5 of `arXiv:2310.02715v2`, the display `c^{knw}_R / c^{new}_R =
   3.43 R / c^{new}_R` is stated under `R ≥ 3, t ≥ 2`, whereas `\eqref{eq1:c knw}` assigns
   `c^{knw}_3 = 18^{1/3}` for `R = 3` and `3.43 R` for `R ≥ 4, t ≥ 2`. We prove the envelope bounds
   directly for `(343 / 100 : ℝ) * R / cNew R` for all `3 ≤ R` and specialize to `cKnw R t / cNew R`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sjors Heefer, Christian Pfeifer, Antonio
    Reggio, Andrea Fuster, "A Cosmological Unicorn Solution to Finsler Gravity", arXiv:2306.00722
-   (v1), https://arxiv.org/abs/2306.00722v1, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
+   (v2), https://arxiv.org/abs/2306.00722v2, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Definitions and basic analytic and homogeneity properties of Elgendi's unicorn metrics and the
 modified unicorn spacetime metrics from Heefer, Pfeifer, Reggio, and Fuster,
-*A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v1`), Sec. 4.1--4.3.
+*A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v2`), Sec. 4.1--4.3.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ modified unicorn spacetime metrics from Heefer, Pfeifer, Reggio, and Fuster,
 
 ## Source correspondence
 
-- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v1`):
+- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v2`):
   - Sec. 4.1, Eqs. (14)--(17) (lines 278--303): `elgendiAlphaBetaMetric`, `elgendiUnicornMetric`,
     `elgendiAlphaBetaMetric_one_eq`.
   - Sec. 4.2, Eqs. (18)--(20) (lines 307--341): `absElgendiUnicornMetric`,

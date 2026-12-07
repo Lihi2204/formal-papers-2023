@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Farhodjon Arzikulov, Utkirbek Khakimov,
-   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v1,
+   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v4,
    https://arxiv.org/abs/2310.11519. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -30,7 +30,7 @@ import TauCeti.RingTheory.Semisimple.Wedderburn.Presentation
 Structure and classification theorems for finite-dimensional almost inner Rickart associative
 algebras over `ℝ` and `ℂ` satisfying Condition (B), together with the matrix-algebra obstructions,
 nilpotency exponent bound in `M_3(ℂ)`, and the relationship with symmetrized Jordan almost inner
-RJ-algebras, for `arXiv:2310.11519v1` ("On some counterparts of Rickart $*$-algebras", by
+RJ-algebras, for `arXiv:2310.11519v4` ("On some counterparts of Rickart $*$-algebras", by
 F. N. Arzikulov and U. I. Khakimov), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 

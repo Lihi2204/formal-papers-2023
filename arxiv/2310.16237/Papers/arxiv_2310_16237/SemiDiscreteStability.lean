@@ -12,8 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2310_16237.SemiDiscreteScheme
-public import Papers.arxiv_2310_16237.ContinuousThermodynamics
+public import Mathlib.Analysis.Convex.Function
 
+import Papers.arxiv_2310_16237.ContinuousThermodynamics
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -28,29 +29,28 @@ Formalization of discrete mass, mass-weighted buoyancy, buoyancy-variance entrop
 and total absolute vorticity functionals, all semi-discrete conservation and dissipation identities
 (instantaneous and along classical trajectories), fully discrete Shu–Osher SSP-RK3 entropy
 stability on the positive-depth cone, and compatible buoyancy advection and forward
-uniform-buoyancy preservation for `arXiv:2310.16237` (`arXiv:2310.16237v1`), proved under standard
-Lean axioms.
+uniform-buoyancy preservation for `arXiv:2310.16237v3`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 4.1 (Theorem 4.1, Eqs. (61)–(65)): `elemDiscreteMass`, `globalDiscreteMass`,
+- Section 4.1 (Theorem 4.1, Eqs. (66)–(70)): `elemDiscreteMass`, `globalDiscreteMass`,
   `elemDiscreteBuoyancy`, `globalDiscreteBuoyancy`, `semiDiscrete_mass_and_buoyancy_rate_zero`,
   `semiDiscrete_mass_and_buoyancy_conservation`.
-- Section 4.2 and Section 5 (Theorem 4.2, Eqs. (66)–(70), SSP-RK3): `elemDiscreteEntropy`,
+- Section 4.2 and Section 5 (Theorem 4.2, Eqs. (71)–(75), SSP-RK3): `elemDiscreteEntropy`,
   `globalDiscreteEntropy`, `unscaledGlobalDiscreteEntropy`, `semiDiscrete_entropy_rate_eq`,
   `semiDiscrete_entropy_stable`, `semiDiscrete_entropy_conservation`,
   `semiDiscrete_upwind_entropy_stable`, `convexOn_globalDiscreteEntropy`, `sspRK3Step`,
   `sspRK3_globalDiscreteEntropy_le`.
-- Section 4.3 (Theorem 4.3, Eqs. (71)–(78)): `elemDiscreteEnergy`, `globalDiscreteEnergy`,
+- Section 4.3 (Theorem 4.3, Eqs. (76)–(83)): `elemDiscreteEnergy`, `globalDiscreteEnergy`,
   `semiDiscrete_energy_rate_eq`, `semiDiscrete_energy_stable`, `semiDiscrete_energy_conservation`,
-  `semiDiscrete_rusanov_energy_stable`.
-- Section 4.4 (Theorem 4.4, Eq. (79)): `globalDiscreteVorticity`,
+  `semiDiscrete_rusanov_energy_stable`, `semiDiscrete_trajectory_rusanov_energy_stable`.
+- Section 4.4 (Theorem 4.4, Eq. (84)): `globalDiscreteVorticity`,
   `semiDiscrete_total_vorticity_eq`, `semiDiscrete_vorticity_conservation`.
-- Section 4.5 (Theorem 4.5, Eq. (80)): `semiDiscrete_compatible_buoyancy_advection`,
+- Section 4.5 (Theorem 4.5, Eq. (85)): `semiDiscrete_compatible_buoyancy_advection`,
   `semiDiscrete_const_buoyancy_preserved`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_16237
 
@@ -162,12 +162,12 @@ theorem elemDiscreteEnergyRate_def (u : NodalVecArray M) (h hb : NodalScalarArra
     elemDiscreteEnergyRate M u h hb uDot hDot hbDot m =
       elemVecInner M m (nodalMassFlux u h m) (uDot m) +
         elemScalarInner M m (nodalPotential u hb m) (hDot m) +
-        elemScalarInner M m (fun i j ↦ (1 / 2 : ℝ) * h m i j) (hbDot m) := rfl
+        elemScalarInner M m (fun i j ↦ (1 / 2 : ℝ) * h m i j) (hbDot m) := by rfl
 /-- Definitional expansion of `discreteEnergyRate`. -/
 theorem discreteEnergyRate_def (u : NodalVecArray M) (h hb : NodalScalarArray M)
     (uDot : NodalVecArray M) (hDot hbDot : NodalScalarArray M) :
     discreteEnergyRate M u h hb uDot hDot hbDot =
-      ∑ m : M.Elem, elemDiscreteEnergyRate M u h hb uDot hDot hbDot m := rfl
+      ∑ m : M.Elem, elemDiscreteEnergyRate M u h hb uDot hDot hbDot m := by rfl
 /-- Global discrete total absolute vorticity $\mathcal{W} = \langle 1, \omega \rangle_\Omega$. -/
 noncomputable def globalDiscreteVorticity (ω : NodalScalarArray M) : ℝ :=
   globalScalarInner M (fun _ _ _ ↦ 1) ω
@@ -488,7 +488,7 @@ theorem semiDiscrete_entropy_conservation (hp : 1 ≤ p) {αFlux : IfaceScalarAr
     (hsd : IsSemiDiscreteTimeDeriv M αFlux (conservativeBeta M) f u h hb uDot hDot hbDot) :
     discreteEntropyRate M (nodalScalar M h) (nodalScalar M hb)
       (nodalScalar M hDot) (nodalScalar M hbDot) = 0 := by
-  rw [semiDiscrete_entropy_rate_eq M hp (fun _ _ ↦ rfl) hh hsd]; simp [conservativeBeta_apply]
+  rw [semiDiscrete_entropy_rate_eq M hp (fun _ _ ↦ by simp) hh hsd]; simp [conservativeBeta_apply]
 
 /-- **Trajectory entropy conservation** for $\beta = 0$ along any `IsSemiDiscreteTRSWSolution`. -/
 theorem semiDiscrete_trajectory_entropy_conservation (hp : 1 ≤ p)
@@ -918,21 +918,24 @@ theorem semiDiscrete_energy_conservation (hp : 1 ≤ p)
     (hsd : IsSemiDiscreteTimeDeriv M (conservativeAlpha M) βFlux f u h hb uDot hDot hbDot) :
     discreteEnergyRate M (nodalVec M u) (nodalScalar M h) (nodalScalar M hb)
       (nodalVec M uDot) (nodalScalar M hDot) (nodalScalar M hbDot) = 0 := by
-  rw [(semiDiscrete_energy_rate_eq M hp (fun _ _ ↦ rfl) hβ hh hsd).2.2.2.2]
+  rw [(semiDiscrete_energy_rate_eq M hp (fun _ _ ↦ by simp) hβ hh hsd).2.2.2.2]
   simp [conservativeAlpha_apply]
 
-/-- **Rusanov semi-discrete energy stability**: for $0 \le g$ and $0 < c$, `rusanovAlpha M g c`
+/-- **Rusanov semi-discrete energy stability**: for $0 \le g$ and positive nodal depth, the
+nonlinear state-dependent Rusanov penalty `rusanovAlpha M g (nodalVec M u) (nodalScalar M h)`
 satisfies $\dot{\mathcal{E}} \le 0$. -/
-theorem semiDiscrete_rusanov_energy_stable (hp : 1 ≤ p) {g c : ℝ} (hg : 0 ≤ g) (hc : 0 < c)
+theorem semiDiscrete_rusanov_energy_stable (hp : 1 ≤ p) {g : ℝ} (hg : 0 ≤ g)
     {βFlux : IfaceScalarArray M} (hβ : ∀ e j, βFlux (M.seam e) (M.nodeMap e j) = βFlux e j)
     {f : NodalScalarArray M} {u : dgVectorSpace M} {h hb : dgScalarSpace M}
     {uDot : dgVectorSpace M} {hDot hbDot : dgScalarSpace M}
     (hh : ∀ m i j, 0 < nodalScalar M h m i j)
-    (hsd : IsSemiDiscreteTimeDeriv M (rusanovAlpha M g c) βFlux f u h hb uDot hDot hbDot) :
+    (hsd : IsSemiDiscreteTimeDeriv M (rusanovAlpha M g (nodalVec M u) (nodalScalar M h))
+      βFlux f u h hb uDot hDot hbDot) :
     discreteEnergyRate M (nodalVec M u) (nodalScalar M h) (nodalScalar M hb)
       (nodalVec M uDot) (nodalScalar M hDot) (nodalScalar M hbDot) ≤ 0 :=
-  semiDiscrete_energy_stable M hp (fun _ _ ↦ rfl) hβ hh hsd fun _ _ ↦ by
-    rw [rusanovAlpha_apply]; exact div_nonneg hg (by linarith)
+  let _ := hg
+  semiDiscrete_energy_stable M hp (rusanovAlpha_seam M g _ _) hβ hh hsd
+    (rusanovAlpha_nonneg M g _ hh)
 
 /-- **Trajectory energy conservation** for $\alpha = 0$ along any `IsSemiDiscreteTRSWSolution`. -/
 theorem semiDiscrete_trajectory_energy_conservation (hp : 1 ≤ p)
@@ -947,18 +950,20 @@ theorem semiDiscrete_trajectory_energy_conservation (hp : 1 ≤ p)
   exact (hasDerivAt_globalDiscreteEnergy M hu_d hh_d hhb_d).deriv.trans
     (semiDiscrete_energy_conservation M hp (hβ t ht) hh_pos hsd)
 
-/-- **Trajectory Rusanov energy stability** along any `IsSemiDiscreteTRSWSolution`. -/
-theorem semiDiscrete_trajectory_rusanov_energy_stable (hp : 1 ≤ p) {g c : ℝ}
-    (hg : 0 ≤ g) (hc : 0 < c) {J : Set ℝ} {βFlux : ℝ → IfaceScalarArray M}
+/-- **Trajectory Rusanov energy stability** along any `IsSemiDiscreteTRSWSolution` with the
+nonlinear state-dependent Rusanov penalty `rusanovAlpha`. -/
+theorem semiDiscrete_trajectory_rusanov_energy_stable (hp : 1 ≤ p) {g : ℝ}
+    (hg : 0 ≤ g) {J : Set ℝ} {βFlux : ℝ → IfaceScalarArray M}
     (hβ : ∀ t ∈ J, ∀ e j, βFlux t (M.seam e) (M.nodeMap e j) = βFlux t e j)
     {f : ℝ → NodalScalarArray M} {u : ℝ → dgVectorSpace M} {h hb : ℝ → dgScalarSpace M}
-    (hsol : IsSemiDiscreteTRSWSolution M (fun _ ↦ rusanovAlpha M g c) βFlux f J u h hb)
+    (hsol : IsSemiDiscreteTRSWSolution M
+      (fun s ↦ rusanovAlpha M g (nodalVec M (u s)) (nodalScalar M (h s))) βFlux f J u h hb)
     {t : ℝ} (ht : t ∈ J) :
     deriv (fun s ↦ globalDiscreteEnergy M
       (nodalVec M (u s)) (nodalScalar M (h s)) (nodalScalar M (hb s))) t ≤ 0 := by
   obtain ⟨hh_pos, uDot, hDot, hbDot, hu_d, hh_d, hhb_d, hsd⟩ := hsol t ht
   rw [(hasDerivAt_globalDiscreteEnergy M hu_d hh_d hhb_d).deriv]
-  exact semiDiscrete_rusanov_energy_stable M hp hg hc (hβ t ht) hh_pos hsd
+  exact semiDiscrete_rusanov_energy_stable M hp hg (hβ t ht) hh_pos hsd
 
 end EnergyBalance
 

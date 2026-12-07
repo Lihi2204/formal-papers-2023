@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yen-Chi Lee, Yun-Feng Lo, Jen-Ming Wu,
    Min-Hsiu Hsieh, "Characterizing First Arrival Position Channels: Noise Distribution and
-   Capacity Analysis", arXiv:2306.08353 (v1), https://arxiv.org/abs/2306.08353. Original paper
+   Capacity Analysis", arXiv:2306.08353 (v3), https://arxiv.org/abs/2306.08353. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,10 +25,10 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import TauCeti.Probability.Distributions.Gaussian.Pi
 
 /-!
-# Elliptic Dirichlet BVP and Dynkin–Green FAP Framework (`arXiv:2306.08353v1`, Section III-B)
+# Elliptic Dirichlet BVP and Dynkin–Green FAP Framework (`arXiv:2306.08353v3`, Section III-B)
 
 This module formalizes Section III-B (`section3.tex`, lines 150–288) of Lee, Lo, Wu, and Hsieh
-(`arXiv:2306.08353v1`) under standard Lean axioms (re-exporting the stopping-time Dynkin formula
+(`arXiv:2306.08353v3`) under standard Lean axioms (re-exporting the stopping-time Dynkin formula
 and general-drift bounded-domain BVP from `Papers.arxiv_2306_08353.DynkinFormula`):
 
 - Unconditional zero-drift ball harmonic boundary representation

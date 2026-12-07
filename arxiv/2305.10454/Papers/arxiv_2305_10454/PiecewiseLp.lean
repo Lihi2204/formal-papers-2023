@@ -83,7 +83,7 @@ polynomial operator evaluations `F(A)` via `Polynomial.aeval A F`.
 ## Formalization Notes
 
 * **Corollary 3.4 (`arXiv:2305.10454v1`, Section 3)**: In `arXiv:2305.10454v1`, Corollary 3.4
-  considers operators `A` and `B` from `(5)` (`\eqref{DefinitionOfOperatorsAandBPiecewiseFunct}`)
+  considers operators `A` and `B` from equation `(5)`
   with `β_j ≠ 0` for all `j` and constant polynomial `F₁(z) = δ₀`, asserting that `A B = B F₁(A)`
   holds if and only if `supp(α_i a - δ₀) ∩ supp b ∩ (G_i ∩ H_j)` has Lebesgue measure zero for all
   `i, j`. Because `(5)` does not require `⋃_i G_i` to cover `H_j` up to measure zero, `(A B x)(t)`
@@ -96,7 +96,7 @@ polynomial operator evaluations `F(A)` via `Polynomial.aeval A F`.
   (`piecewiseMulLpOp_comm_const_iff_of_ae_cover`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped ENNReal
@@ -113,6 +113,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- Bounded linear multiplication operator `(A x)(t) = a(t) x(t)` on `MeasureTheory.Lp ℝ p μ`
 associated with an essentially bounded symbol `a`. -/
+@[expose]
 def mulLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] {a : Ω → ℝ} (ha : MemLp a ∞ μ) :
     Lp ℝ p μ →L[ℝ] Lp ℝ p μ :=
   (ContinuousLinearMap.mul ℝ ℝ).holderL μ ∞ p p (ha.toLp a)
@@ -350,6 +351,7 @@ variable {Ω : Type*}
 
 /-- Piecewise indicator symbol `t ↦ ∑ i, α i * a(t) * I_{G i}(t)` associated with scalar weights
 `α`, base function `a`, and family of sets `G`. -/
+@[expose]
 def piecewiseMulFun {l : ℕ} (α : Fin l → ℝ) (a : Ω → ℝ) (G : Fin l → Set Ω) : Ω → ℝ :=
   fun t ↦ ∑ i : Fin l, α i * a t * (G i).indicator 1 t
 
@@ -401,23 +403,33 @@ section PiecewiseMulLpOp
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
-/-- If `a` is essentially bounded and each `G i` is measurable, `piecewiseMulFun α a G` is
-essentially bounded. -/
-lemma memLp_top_piecewiseMulFun {l : ℕ} (α : Fin l → ℝ) {G : Fin l → Set Ω}
-    (hG : ∀ i, MeasurableSet (G i)) {a : Ω → ℝ} (ha : MemLp a ∞ μ) :
+/-- If `a` is essentially bounded on the union of the nonzero-coefficient pieces `G i` (with each
+`G i` measurable), then `piecewiseMulFun α a G` is essentially bounded on `μ`. -/
+lemma memLp_top_piecewiseMulFun_of_restrict {l : ℕ} (α : Fin l → ℝ) {G : Fin l → Set Ω}
+    (hG : ∀ i, MeasurableSet (G i)) {a : Ω → ℝ}
+    (ha : MemLp a ∞ (μ.restrict (⋃ i ∈ Finset.univ.filter (fun i ↦ α i ≠ 0), G i))) :
     MemLp (piecewiseMulFun α a G) ∞ μ := by
   have hterm : ∀ i : Fin l, MemLp (fun t ↦ α i * a t * (G i).indicator 1 t) ∞ μ := by
     intro i
-    have hind :
-        (fun t ↦ α i * a t * (G i).indicator 1 t) = (G i).indicator (fun t ↦ α i * a t) := by
-      ext t
-      by_cases ht : t ∈ G i <;> simp [ht]
-    rw [hind]
-    exact (ha.const_smul (α i)).indicator (hG i).nullMeasurableSet
+    by_cases hαi : α i = 0
+    · simp only [hαi, zero_mul]
+      exact MemLp.zero
+    · have hsub : G i ⊆ ⋃ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), G j :=
+        Set.subset_biUnion_of_mem (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hαi⟩)
+      have ha_i : MemLp a ∞ (μ.restrict (G i)) :=
+        ha.mono_measure (Measure.restrict_mono hsub le_rfl)
+      have hind_mem : MemLp ((G i).indicator a) ∞ μ :=
+        (memLp_indicator_iff_restrict (hG i).nullMeasurableSet).mpr ha_i
+      have hind_eq :
+          (fun t ↦ α i * a t * (G i).indicator 1 t) = fun t ↦ α i • (G i).indicator a t := by
+        ext t
+        by_cases ht : t ∈ G i <;> simp [ht]
+      rw [hind_eq]
+      exact hind_mem.const_smul (α i)
   have hsum :
       MemLp (∑ i ∈ (Finset.univ : Finset (Fin l)), fun t ↦ α i * a t * (G i).indicator 1 t) ∞ μ :=
-    Finset.sum_induction _ (fun f ↦ MemLp f ∞ μ) (fun _ _ hf hg ↦ hf.add hg) MemLp.zero
-      fun i _ ↦ hterm i
+    Finset.sum_induction (fun i t ↦ α i * a t * (G i).indicator 1 t) (fun f ↦ MemLp f ∞ μ)
+      (fun _ _ hf hg ↦ hf.add hg) MemLp.zero fun i _ ↦ hterm i
   have heq :
       (∑ i ∈ (Finset.univ : Finset (Fin l)), fun t ↦ α i * a t * (G i).indicator 1 t) =
         piecewiseMulFun α a G := by
@@ -425,23 +437,43 @@ lemma memLp_top_piecewiseMulFun {l : ℕ} (α : Fin l → ℝ) {G : Fin l → Se
     simp [piecewiseMulFun_apply]
   rwa [heq] at hsum
 
-/-- Bounded linear operator `(A x)(t) = (∑ i, α i * a(t) * I_{G i}(t)) x(t)` on `Lp ℝ p μ`. -/
-def piecewiseMulLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] {l : ℕ} (α : Fin l → ℝ)
-    {G : Fin l → Set Ω} (hG : ∀ i, MeasurableSet (G i)) {a : Ω → ℝ}
-    (ha : MemLp a ∞ μ) : Lp ℝ p μ →L[ℝ] Lp ℝ p μ :=
-  mulLpOp p (memLp_top_piecewiseMulFun α hG ha)
+/-- If `a` is essentially bounded on each nonzero-coefficient measurable piece `G i`, then
+`piecewiseMulFun α a G` is essentially bounded on `μ`. -/
+lemma memLp_top_piecewiseMulFun_of_forall_restrict {l : ℕ} (α : Fin l → ℝ) {G : Fin l → Set Ω}
+    (hG : ∀ i, MeasurableSet (G i)) {a : Ω → ℝ}
+    (ha : ∀ i : Fin l, α i ≠ 0 → MemLp a ∞ (μ.restrict (G i))) :
+    MemLp (piecewiseMulFun α a G) ∞ μ := by
+  have hterm : ∀ i : Fin l, MemLp (fun t ↦ α i * a t * (G i).indicator 1 t) ∞ μ := by
+    intro i
+    by_cases hαi : α i = 0
+    · simp only [hαi, zero_mul]
+      exact MemLp.zero
+    · have ha_i := ha i hαi
+      have hind_mem : MemLp ((G i).indicator a) ∞ μ :=
+        (memLp_indicator_iff_restrict (hG i).nullMeasurableSet).mpr ha_i
+      have hind_eq :
+          (fun t ↦ α i * a t * (G i).indicator 1 t) = fun t ↦ α i • (G i).indicator a t := by
+        ext t
+        by_cases ht : t ∈ G i <;> simp [ht]
+      rw [hind_eq]
+      exact hind_mem.const_smul (α i)
+  have hsum :
+      MemLp (∑ i ∈ (Finset.univ : Finset (Fin l)), fun t ↦ α i * a t * (G i).indicator 1 t) ∞ μ :=
+    Finset.sum_induction (fun i t ↦ α i * a t * (G i).indicator 1 t) (fun f ↦ MemLp f ∞ μ)
+      (fun _ _ hf hg ↦ hf.add hg) MemLp.zero fun i _ ↦ hterm i
+  have heq :
+      (∑ i ∈ (Finset.univ : Finset (Fin l)), fun t ↦ α i * a t * (G i).indicator 1 t) =
+        piecewiseMulFun α a G := by
+    ext t
+    simp [piecewiseMulFun_apply]
+  rwa [heq] at hsum
 
-lemma piecewiseMulLpOp_def (p : ℝ≥0∞) [Fact (1 ≤ p)] {l : ℕ} (α : Fin l → ℝ)
-    {G : Fin l → Set Ω} (hG : ∀ i, MeasurableSet (G i)) {a : Ω → ℝ} (ha : MemLp a ∞ μ) :
-    piecewiseMulLpOp p α hG ha = mulLpOp p (memLp_top_piecewiseMulFun α hG ha) :=
-  rfl
-
-lemma coeFn_piecewiseMulLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] {l : ℕ} (α : Fin l → ℝ)
-    {G : Fin l → Set Ω} (hG : ∀ i, MeasurableSet (G i)) {a : Ω → ℝ}
-    (ha : MemLp a ∞ μ) (x : Lp ℝ p μ) :
-    piecewiseMulLpOp p α hG ha x =ᵐ[μ]
-      fun t ↦ (∑ i : Fin l, α i * a t * (G i).indicator 1 t) * x t :=
-  coeFn_mulLpOp p (memLp_top_piecewiseMulFun α hG ha) x
+/-- If `a` is essentially bounded and each `G i` is measurable, `piecewiseMulFun α a G` is
+essentially bounded. -/
+lemma memLp_top_piecewiseMulFun {l : ℕ} (α : Fin l → ℝ) {G : Fin l → Set Ω}
+    (hG : ∀ i, MeasurableSet (G i)) {a : Ω → ℝ} (ha : MemLp a ∞ μ) :
+    MemLp (piecewiseMulFun α a G) ∞ μ :=
+  memLp_top_piecewiseMulFun_of_restrict α hG (ha.restrict _)
 
 private lemma ae_not_mem_inter_of_pairwise_null {l : ℕ} {G : Fin l → Set Ω}
     (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0) :
@@ -456,6 +488,83 @@ private lemma ae_not_mem_inter_of_pairwise_null {l : ℕ} {G : Fin l → Set Ω}
   push Not at ht
   rcases ht with ⟨i, j, hij, hti, htj⟩
   exact Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨j, by simp [hij, hti, htj]⟩⟩
+
+/-- For pairwise `μ`-null-overlapping measurable sets `G i`, `piecewiseMulFun α a G` is in
+`L_∞(μ)` if and only if `a` is in `L_∞` on the union of the nonzero-coefficient sets `G i`. -/
+lemma memLp_top_piecewiseMulFun_iff_of_pairwise_null {l : ℕ} (α : Fin l → ℝ)
+    {G : Fin l → Set Ω} (hG : ∀ i, MeasurableSet (G i))
+    (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0) {a : Ω → ℝ} :
+    MemLp (piecewiseMulFun α a G) ∞ μ ↔
+      MemLp a ∞ (μ.restrict (⋃ i ∈ Finset.univ.filter (fun i ↦ α i ≠ 0), G i)) := by
+  constructor
+  · intro hmem
+    have h_each : ∀ i : Fin l, α i ≠ 0 → MemLp a ∞ (μ.restrict (G i)) := by
+      intro i hαi
+      have hae_i :
+          (fun t ↦ (α i)⁻¹ * piecewiseMulFun α a G t) =ᵐ[μ.restrict (G i)] a := by
+        filter_upwards [ae_restrict_mem (hG i),
+          ae_restrict_of_ae (ae_not_mem_inter_of_pairwise_null hG_disj)] with t hti huniq
+        rw [piecewiseMulFun_eq_at_of_unique α a G hti huniq, inv_mul_cancel_left₀ hαi]
+      exact ((hmem.restrict (G i)).const_smul (α i)⁻¹).ae_eq hae_i
+    have hU_meas : MeasurableSet (⋃ i ∈ Finset.univ.filter (fun i ↦ α i ≠ 0), G i) :=
+      Finset.measurableSet_biUnion _ fun i _ ↦ hG i
+    have h_ind_each :
+        ∀ i ∈ Finset.univ.filter (fun i ↦ α i ≠ 0),
+          MemLp ((G i).indicator a) ∞ μ := fun i hi ↦
+      (memLp_indicator_iff_restrict (hG i).nullMeasurableSet).mpr
+        (h_each i (Finset.mem_filter.mp hi).2)
+    have hU_eq :
+        MemLp ((⋃ i ∈ Finset.univ.filter (fun i ↦ α i ≠ 0), G i).indicator a) ∞ μ := by
+      let S := Finset.univ.filter (fun i ↦ α i ≠ 0)
+      have hae_U :
+          (fun t ↦ ∑ i ∈ S, (G i).indicator a t) =ᵐ[μ]
+            (⋃ i ∈ S, G i).indicator a := by
+        filter_upwards [ae_not_mem_inter_of_pairwise_null hG_disj] with t huniq
+        by_cases hex : ∃ i ∈ S, t ∈ G i
+        · rcases hex with ⟨i₀, hi₀, hti₀⟩
+          rw [Set.indicator_of_mem (Set.mem_iUnion₂.mpr ⟨i₀, hi₀, hti₀⟩), Finset.sum_eq_single i₀]
+          · simp [Set.indicator_of_mem hti₀]
+          · intro j _ hji
+            simp [Set.indicator_of_notMem (fun htj ↦ huniq j i₀ hji ⟨htj, hti₀⟩)]
+          · intro hi₀_not
+            exact False.elim (hi₀_not hi₀)
+        · push Not at hex
+          have hnotU : t ∉ ⋃ i ∈ S, G i := by
+            simp only [Set.mem_iUnion, exists_prop, not_exists, not_and]
+            exact hex
+          rw [Set.indicator_of_notMem hnotU]
+          exact Finset.sum_eq_zero fun i hi ↦ by simp [Set.indicator_of_notMem (hex i hi)]
+      have hsum_fn : MemLp (∑ i ∈ S, (G i).indicator a) ∞ μ :=
+        Finset.sum_induction (fun i ↦ (G i).indicator a) (fun f ↦ MemLp f ∞ μ)
+          (fun _ _ hf hg ↦ hf.add hg) MemLp.zero fun i hi ↦ h_ind_each i hi
+      have heq_fn : (∑ i ∈ S, (G i).indicator a) = fun t ↦ ∑ i ∈ S, (G i).indicator a t := by
+        ext t
+        simp
+      rw [heq_fn] at hsum_fn
+      exact hsum_fn.ae_eq hae_U
+    exact (memLp_indicator_iff_restrict hU_meas.nullMeasurableSet).mp hU_eq
+  · exact memLp_top_piecewiseMulFun_of_restrict α hG
+
+/-- Bounded linear operator `(A x)(t) = (∑ i, α i * a(t) * I_{G i}(t)) x(t)` on `Lp ℝ p μ`,
+under the exact `L_∞` boundedness condition `MemLp (piecewiseMulFun α a G) ∞ μ`. -/
+@[expose]
+def piecewiseMulLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] {l : ℕ} (α : Fin l → ℝ)
+    {a : Ω → ℝ} {G : Fin l → Set Ω}
+    (ha : MemLp (piecewiseMulFun α a G) ∞ μ) : Lp ℝ p μ →L[ℝ] Lp ℝ p μ :=
+  mulLpOp p ha
+
+lemma piecewiseMulLpOp_def (p : ℝ≥0∞) [Fact (1 ≤ p)] {l : ℕ} (α : Fin l → ℝ)
+    {a : Ω → ℝ} {G : Fin l → Set Ω}
+    (ha : MemLp (piecewiseMulFun α a G) ∞ μ) :
+    piecewiseMulLpOp p α ha = mulLpOp p ha :=
+  rfl
+
+lemma coeFn_piecewiseMulLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)] {l : ℕ} (α : Fin l → ℝ)
+    {a : Ω → ℝ} {G : Fin l → Set Ω}
+    (ha : MemLp (piecewiseMulFun α a G) ∞ μ) (x : Lp ℝ p μ) :
+    piecewiseMulLpOp p α ha x =ᵐ[μ]
+      fun t ↦ (∑ i : Fin l, α i * a t * (G i).indicator 1 t) * x t :=
+  coeFn_mulLpOp p ha x
 
 lemma piecewiseMulFun_pow_ae {l : ℕ} (α : Fin l → ℝ) (a : Ω → ℝ) {G : Fin l → Set Ω}
     (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0) {r : ℕ} (hr : 1 ≤ r) :
@@ -478,13 +587,12 @@ lemma piecewiseMulFun_pow_ae {l : ℕ} (α : Fin l → ℝ) (a : Ω → ℝ) {G 
     simp [Set.indicator_of_notMem (hex i)]
 
 lemma coeFn_piecewiseMulLpOp_pow (p : ℝ≥0∞) [Fact (1 ≤ p)] {l : ℕ} (α : Fin l → ℝ)
-    {G : Fin l → Set Ω} (hG : ∀ i, MeasurableSet (G i))
-    (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0) {a : Ω → ℝ} (ha : MemLp a ∞ μ)
-    {r : ℕ} (hr : 1 ≤ r) (x : Lp ℝ p μ) :
-    (piecewiseMulLpOp p α hG ha ^ r) x =ᵐ[μ]
+    {G : Fin l → Set Ω} (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0) {a : Ω → ℝ}
+    (ha : MemLp (piecewiseMulFun α a G) ∞ μ) {r : ℕ} (hr : 1 ≤ r) (x : Lp ℝ p μ) :
+    (piecewiseMulLpOp p α ha ^ r) x =ᵐ[μ]
       fun t ↦ (∑ i : Fin l, α i ^ r * a t ^ r * (G i).indicator 1 t) * x t := by
   rw [piecewiseMulLpOp_def]
-  filter_upwards [coeFn_mulLpOp_pow p (memLp_top_piecewiseMulFun α hG ha) r x,
+  filter_upwards [coeFn_mulLpOp_pow p ha r x,
     piecewiseMulFun_pow_ae α a hG_disj hr] with t hpow hsym
   rw [hpow, hsym]
 
@@ -516,14 +624,13 @@ multiplication operators `A` and `B` on `Lp ℝ p μ` when `F(0) = 0` and the se
 pairwise `μ`-null intersections. -/
 theorem piecewiseMulLpOp_comm_aeval_iff [SigmaFinite μ] (p : ℝ≥0∞) [Fact (1 ≤ p)]
     {l m : ℕ} (α : Fin l → ℝ) (β : Fin m → ℝ)
-    {G : Fin l → Set Ω} (hG : ∀ i, MeasurableSet (G i))
-    (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0)
-    {H : Fin m → Set Ω} (hH : ∀ j, MeasurableSet (H j))
-    {a b : Ω → ℝ} (ha : MemLp a ∞ μ) (hb : MemLp b ∞ μ)
+    {G : Fin l → Set Ω} (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0)
+    (H : Fin m → Set Ω) {a b : Ω → ℝ}
+    (ha : MemLp (piecewiseMulFun α a G) ∞ μ) (hb : MemLp (piecewiseMulFun β b H) ∞ μ)
     (δ₀ : ℝ) {F : Polynomial ℝ} (hF : F.eval 0 = 0) :
-    piecewiseMulLpOp p α hG ha * piecewiseMulLpOp p β hH hb =
-        piecewiseMulLpOp p β hH hb *
-          Polynomial.aeval (piecewiseMulLpOp p α hG ha) (Polynomial.C δ₀ + F) ↔
+    piecewiseMulLpOp p α ha * piecewiseMulLpOp p β hb =
+        piecewiseMulLpOp p β hb *
+          Polynomial.aeval (piecewiseMulLpOp p α ha) (Polynomial.C δ₀ + F) ↔
       (fun t ↦ ∑ i : Fin l, ∑ j : Fin m, α i * β j * a t * b t * (G i ∩ H j).indicator 1 t) =ᵐ[μ]
         (fun t ↦ (∑ j : Fin m, δ₀ * β j * b t * (H j).indicator 1 t) +
           ∑ i : Fin l, ∑ j : Fin m, β j * b t * (G i ∩ H j).indicator 1 t *
@@ -566,20 +673,20 @@ theorem piecewiseMulLpOp_comm_aeval_iff [SigmaFinite μ] (p : ℝ≥0∞) [Fact 
 for piecewise indicator multiplication operators when `F(0) = 0`. -/
 theorem piecewiseMulLpOp_comm_aeval_real_iff (p : ℝ≥0∞) [Fact (1 ≤ p)]
     {l m : ℕ} (α : Fin l → ℝ) (β : Fin m → ℝ)
-    {G : Fin l → Set ℝ} (hG : ∀ i, MeasurableSet (G i))
-    (hG_disj : Pairwise fun i j ↦ volume (G i ∩ G j) = 0)
-    {H : Fin m → Set ℝ} (hH : ∀ j, MeasurableSet (H j))
-    {a b : ℝ → ℝ} (ha : MemLp a ∞ (volume : Measure ℝ)) (hb : MemLp b ∞ (volume : Measure ℝ))
+    {G : Fin l → Set ℝ} (hG_disj : Pairwise fun i j ↦ volume (G i ∩ G j) = 0)
+    (H : Fin m → Set ℝ) {a b : ℝ → ℝ}
+    (ha : MemLp (piecewiseMulFun α a G) ∞ (volume : Measure ℝ))
+    (hb : MemLp (piecewiseMulFun β b H) ∞ (volume : Measure ℝ))
     (δ₀ : ℝ) {F : Polynomial ℝ} (hF : F.eval 0 = 0) :
-    piecewiseMulLpOp p α hG ha * piecewiseMulLpOp p β hH hb =
-        piecewiseMulLpOp p β hH hb *
-          Polynomial.aeval (piecewiseMulLpOp p α hG ha) (Polynomial.C δ₀ + F) ↔
+    piecewiseMulLpOp p α ha * piecewiseMulLpOp p β hb =
+        piecewiseMulLpOp p β hb *
+          Polynomial.aeval (piecewiseMulLpOp p α ha) (Polynomial.C δ₀ + F) ↔
       (fun t ↦ ∑ i : Fin l, ∑ j : Fin m, α i * β j * a t * b t * (G i ∩ H j).indicator 1 t)
         =ᵐ[volume]
         (fun t ↦ (∑ j : Fin m, δ₀ * β j * b t * (H j).indicator 1 t) +
           ∑ i : Fin l, ∑ j : Fin m, β j * b t * (G i ∩ H j).indicator 1 t *
             F.eval (a t * α i)) :=
-  piecewiseMulLpOp_comm_aeval_iff p α β hG hG_disj hH ha hb δ₀ hF
+  piecewiseMulLpOp_comm_aeval_iff p α β hG_disj H ha hb δ₀ hF
 
 end PiecewiseMulLpOp
 
@@ -615,17 +722,19 @@ lemma measurableSet_ex32SetH (j : Fin 3) : MeasurableSet (ex32SetH j) := by
 def ex32OpA (p : ℝ≥0∞) [Fact (1 ≤ p)] (α : Fin 3 → ℝ) :
     Lp ℝ p (volume.restrict (Set.Icc (1 : ℝ) 3)) →L[ℝ]
       Lp ℝ p (volume.restrict (Set.Icc (1 : ℝ) 3)) :=
-  piecewiseMulLpOp p α measurableSet_ex32SetG
-    (memLp_top_const (1 : ℝ) : MemLp (fun _ : ℝ ↦ (1 : ℝ)) ∞
-      (volume.restrict (Set.Icc (1 : ℝ) 3)))
+  piecewiseMulLpOp p α
+    (memLp_top_piecewiseMulFun α measurableSet_ex32SetG
+      (memLp_top_const (1 : ℝ) : MemLp (fun _ : ℝ ↦ (1 : ℝ)) ∞
+        (volume.restrict (Set.Icc (1 : ℝ) 3))))
 
 /-- Operator `(B x)(t) = ∑_{j=1}^3 β_j I_{H_j}(t) x(t)` on `Lp ℝ p (volume.restrict [1, 3])`. -/
 def ex32OpB (p : ℝ≥0∞) [Fact (1 ≤ p)] (β : Fin 3 → ℝ) :
     Lp ℝ p (volume.restrict (Set.Icc (1 : ℝ) 3)) →L[ℝ]
       Lp ℝ p (volume.restrict (Set.Icc (1 : ℝ) 3)) :=
-  piecewiseMulLpOp p β measurableSet_ex32SetH
-    (memLp_top_const (1 : ℝ) : MemLp (fun _ : ℝ ↦ (1 : ℝ)) ∞
-      (volume.restrict (Set.Icc (1 : ℝ) 3)))
+  piecewiseMulLpOp p β
+    (memLp_top_piecewiseMulFun β measurableSet_ex32SetH
+      (memLp_top_const (1 : ℝ) : MemLp (fun _ : ℝ ↦ (1 : ℝ)) ∞
+        (volume.restrict (Set.Icc (1 : ℝ) 3))))
 
 /-- Cubic polynomial `F(z) = δ₀ + δ₃ z^3`. -/
 def ex32Poly (δ₀ δ₃ : ℝ) : Polynomial ℝ :=
@@ -855,19 +964,18 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 covariance relation `A * B = B * F₁(A)` reduces to a single-sum almost-everywhere identity. -/
 theorem piecewiseMulLpOp_comm_same_partition_iff [SigmaFinite μ] (p : ℝ≥0∞) [Fact (1 ≤ p)]
     {l : ℕ} (α β : Fin l → ℝ)
-    {G : Fin l → Set Ω} (hG : ∀ i, MeasurableSet (G i))
-    (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0)
-    {a b : Ω → ℝ} (ha : MemLp a ∞ μ) (hb : MemLp b ∞ μ)
-    (F₁ : Polynomial ℝ) :
-    piecewiseMulLpOp p α hG ha * piecewiseMulLpOp p β hG hb =
-        piecewiseMulLpOp p β hG hb * Polynomial.aeval (piecewiseMulLpOp p α hG ha) F₁ ↔
+    {G : Fin l → Set Ω} (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0)
+    {a b : Ω → ℝ} (ha : MemLp (piecewiseMulFun α a G) ∞ μ)
+    (hb : MemLp (piecewiseMulFun β b G) ∞ μ) (F₁ : Polynomial ℝ) :
+    piecewiseMulLpOp p α ha * piecewiseMulLpOp p β hb =
+        piecewiseMulLpOp p β hb * Polynomial.aeval (piecewiseMulLpOp p α ha) F₁ ↔
       (fun t ↦ ∑ i : Fin l, α i * β i * a t * b t * (G i).indicator 1 t) =ᵐ[μ]
         (fun t ↦ ∑ i : Fin l, b t * F₁.eval (a t * α i) * β i * (G i).indicator 1 t) := by
   let δ₀ : ℝ := F₁.eval 0
   let F : Polynomial ℝ := F₁ - Polynomial.C δ₀
   have hF0 : F.eval 0 = 0 := by simp [F, δ₀]
   have hF₁_eq : F₁ = Polynomial.C δ₀ + F := by simp [F]
-  rw [hF₁_eq, piecewiseMulLpOp_comm_aeval_iff p α β hG hG_disj hG ha hb δ₀ hF0]
+  rw [hF₁_eq, piecewiseMulLpOp_comm_aeval_iff p α β hG_disj G ha hb δ₀ hF0]
   have hlhs :
       (fun t ↦ ∑ i : Fin l, ∑ j : Fin l, α i * β j * a t * b t * (G i ∩ G j).indicator 1 t) =ᵐ[μ]
         fun t ↦ ∑ i : Fin l, α i * β i * a t * b t * (G i).indicator 1 t := by
@@ -915,33 +1023,31 @@ theorem piecewiseMulLpOp_comm_same_partition_iff [SigmaFinite μ] (p : ℝ≥0�
 /-- Specialization of `piecewiseMulLpOp_comm_same_partition_iff` to `volume : Measure ℝ`. -/
 theorem piecewiseMulLpOp_comm_same_partition_real_iff (p : ℝ≥0∞) [Fact (1 ≤ p)]
     {l : ℕ} (α β : Fin l → ℝ)
-    {G : Fin l → Set ℝ} (hG : ∀ i, MeasurableSet (G i))
-    (hG_disj : Pairwise fun i j ↦ volume (G i ∩ G j) = 0)
-    {a b : ℝ → ℝ} (ha : MemLp a ∞ (volume : Measure ℝ)) (hb : MemLp b ∞ (volume : Measure ℝ))
-    (F₁ : Polynomial ℝ) :
-    piecewiseMulLpOp p α hG ha * piecewiseMulLpOp p β hG hb =
-        piecewiseMulLpOp p β hG hb * Polynomial.aeval (piecewiseMulLpOp p α hG ha) F₁ ↔
+    {G : Fin l → Set ℝ} (hG_disj : Pairwise fun i j ↦ volume (G i ∩ G j) = 0)
+    {a b : ℝ → ℝ} (ha : MemLp (piecewiseMulFun α a G) ∞ (volume : Measure ℝ))
+    (hb : MemLp (piecewiseMulFun β b G) ∞ (volume : Measure ℝ)) (F₁ : Polynomial ℝ) :
+    piecewiseMulLpOp p α ha * piecewiseMulLpOp p β hb =
+        piecewiseMulLpOp p β hb * Polynomial.aeval (piecewiseMulLpOp p α ha) F₁ ↔
       (fun t ↦ ∑ i : Fin l, α i * β i * a t * b t * (G i).indicator 1 t) =ᵐ[volume]
         (fun t ↦ ∑ i : Fin l, b t * F₁.eval (a t * α i) * β i * (G i).indicator 1 t) :=
-  piecewiseMulLpOp_comm_same_partition_iff p α β hG hG_disj ha hb F₁
+  piecewiseMulLpOp_comm_same_partition_iff p α β hG_disj ha hb F₁
 
 /-- Sharp unconditional characterization of `A * B = B * F₁(A)` for a constant polynomial
 `F₁ = Polynomial.C δ₀` when `β j ≠ 0` for all `j`. -/
 theorem piecewiseMulLpOp_comm_const_iff [SigmaFinite μ] (p : ℝ≥0∞) [Fact (1 ≤ p)]
     {l m : ℕ} (α : Fin l → ℝ) {β : Fin m → ℝ} (hβ : ∀ j, β j ≠ 0)
-    {G : Fin l → Set Ω} (hG : ∀ i, MeasurableSet (G i))
-    (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0)
-    {H : Fin m → Set Ω} (hH : ∀ j, MeasurableSet (H j))
-    (hH_disj : Pairwise fun i j ↦ μ (H i ∩ H j) = 0)
-    {a b : Ω → ℝ} (ha : MemLp a ∞ μ) (hb : MemLp b ∞ μ) (δ₀ : ℝ) :
-    piecewiseMulLpOp p α hG ha * piecewiseMulLpOp p β hH hb =
-        piecewiseMulLpOp p β hH hb *
-          Polynomial.aeval (piecewiseMulLpOp p α hG ha) (Polynomial.C δ₀) ↔
+    {G : Fin l → Set Ω} (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0)
+    {H : Fin m → Set Ω} (hH_disj : Pairwise fun i j ↦ μ (H i ∩ H j) = 0)
+    {a b : Ω → ℝ} (ha : MemLp (piecewiseMulFun α a G) ∞ μ)
+    (hb : MemLp (piecewiseMulFun β b H) ∞ μ) (δ₀ : ℝ) :
+    piecewiseMulLpOp p α ha * piecewiseMulLpOp p β hb =
+        piecewiseMulLpOp p β hb *
+          Polynomial.aeval (piecewiseMulLpOp p α ha) (Polynomial.C δ₀) ↔
       (∀ i j,
           μ (Function.support (fun t ↦ α i * a t - δ₀) ∩ Function.support b ∩ (G i ∩ H j)) = 0) ∧
         (δ₀ = 0 ∨ ∀ j, μ (Function.support b ∩ (H j \ ⋃ i, G i)) = 0) := by
   have hC : (Polynomial.C δ₀ : Polynomial ℝ) = Polynomial.C δ₀ + 0 := by simp
-  rw [hC, piecewiseMulLpOp_comm_aeval_iff p α β hG hG_disj hH ha hb δ₀ Polynomial.eval_zero]
+  rw [hC, piecewiseMulLpOp_comm_aeval_iff p α β hG_disj H ha hb δ₀ Polynomial.eval_zero]
   constructor
   · intro hae
     have hnull := ae_iff.mp (hae.and ((ae_not_mem_inter_of_pairwise_null hG_disj).and
@@ -1030,18 +1136,17 @@ polynomial relation `A * B = B * F₁(A)` (`F₁ = Polynomial.C δ₀`) is equiv
 intersection support condition. -/
 theorem piecewiseMulLpOp_comm_const_iff_of_ae_cover [SigmaFinite μ] (p : ℝ≥0∞) [Fact (1 ≤ p)]
     {l m : ℕ} (α : Fin l → ℝ) {β : Fin m → ℝ} (hβ : ∀ j, β j ≠ 0)
-    {G : Fin l → Set Ω} (hG : ∀ i, MeasurableSet (G i))
-    (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0)
-    {H : Fin m → Set Ω} (hH : ∀ j, MeasurableSet (H j))
-    (hH_disj : Pairwise fun i j ↦ μ (H i ∩ H j) = 0)
+    {G : Fin l → Set Ω} (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0)
+    {H : Fin m → Set Ω} (hH_disj : Pairwise fun i j ↦ μ (H i ∩ H j) = 0)
     (hcover : ∀ j, μ (H j \ ⋃ i, G i) = 0)
-    {a b : Ω → ℝ} (ha : MemLp a ∞ μ) (hb : MemLp b ∞ μ) (δ₀ : ℝ) :
-    piecewiseMulLpOp p α hG ha * piecewiseMulLpOp p β hH hb =
-        piecewiseMulLpOp p β hH hb *
-          Polynomial.aeval (piecewiseMulLpOp p α hG ha) (Polynomial.C δ₀) ↔
+    {a b : Ω → ℝ} (ha : MemLp (piecewiseMulFun α a G) ∞ μ)
+    (hb : MemLp (piecewiseMulFun β b H) ∞ μ) (δ₀ : ℝ) :
+    piecewiseMulLpOp p α ha * piecewiseMulLpOp p β hb =
+        piecewiseMulLpOp p β hb *
+          Polynomial.aeval (piecewiseMulLpOp p α ha) (Polynomial.C δ₀) ↔
       ∀ i j,
         μ (Function.support (fun t ↦ α i * a t - δ₀) ∩ Function.support b ∩ (G i ∩ H j)) = 0 := by
-  rw [piecewiseMulLpOp_comm_const_iff p α hβ hG hG_disj hH hH_disj ha hb δ₀]
+  rw [piecewiseMulLpOp_comm_const_iff p α hβ hG_disj hH_disj ha hb δ₀]
   exact ⟨fun h ↦ h.1, fun h ↦
     ⟨h, Or.inr fun j ↦ measure_mono_null Set.inter_subset_right (hcover j)⟩⟩
 
@@ -1099,10 +1204,14 @@ has positive Lebesgue measure, all pairwise intersection support sets
 theorem cor_const_monomial_counterexample :
     let α : Fin 2 → ℝ := fun _ ↦ 1
     let β : Fin 2 → ℝ := fun _ ↦ 1
-    let ha : MemLp (fun _ : ℝ ↦ (1 : ℝ)) ∞ (volume : Measure ℝ) := memLp_top_const 1
-    let hb : MemLp (fun _ : ℝ ↦ (1 : ℝ)) ∞ (volume : Measure ℝ) := memLp_top_const 1
-    let A := piecewiseMulLpOp 2 α measurableSet_cor34CounterSetG ha
-    let B := piecewiseMulLpOp 2 β measurableSet_cor34CounterSetH hb
+    let ha : MemLp (piecewiseMulFun α (fun _ : ℝ ↦ (1 : ℝ)) cor34CounterSetG) ∞
+        (volume : Measure ℝ) :=
+      memLp_top_piecewiseMulFun α measurableSet_cor34CounterSetG (memLp_top_const 1)
+    let hb : MemLp (piecewiseMulFun β (fun _ : ℝ ↦ (1 : ℝ)) cor34CounterSetH) ∞
+        (volume : Measure ℝ) :=
+      memLp_top_piecewiseMulFun β measurableSet_cor34CounterSetH (memLp_top_const 1)
+    let A := piecewiseMulLpOp 2 α ha
+    let B := piecewiseMulLpOp 2 β hb
     (∀ j, β j ≠ 0) ∧
       (∀ i j,
         volume (Function.support (fun _ : ℝ ↦ α i * 1 - (1 : ℝ)) ∩
@@ -1110,11 +1219,15 @@ theorem cor_const_monomial_counterexample :
           (cor34CounterSetG i ∩ cor34CounterSetH j)) = 0) ∧
       A * B ≠ B * Polynomial.aeval A (Polynomial.C (1 : ℝ)) := by
   dsimp only
+  let ha : MemLp (piecewiseMulFun (fun _ : Fin 2 ↦ (1 : ℝ)) (fun _ : ℝ ↦ (1 : ℝ))
+      cor34CounterSetG) ∞ (volume : Measure ℝ) :=
+    memLp_top_piecewiseMulFun _ measurableSet_cor34CounterSetG (memLp_top_const 1)
+  let hb : MemLp (piecewiseMulFun (fun _ : Fin 2 ↦ (1 : ℝ)) (fun _ : ℝ ↦ (1 : ℝ))
+      cor34CounterSetH) ∞ (volume : Measure ℝ) :=
+    memLp_top_piecewiseMulFun _ measurableSet_cor34CounterSetH (memLp_top_const 1)
   refine ⟨fun _ ↦ one_ne_zero, fun i j ↦ by simp, ?_⟩
   rw [ne_eq, piecewiseMulLpOp_comm_const_iff 2 (fun _ : Fin 2 ↦ (1 : ℝ)) (fun _ ↦ one_ne_zero)
-    measurableSet_cor34CounterSetG pairwise_null_cor34CounterSetG
-    measurableSet_cor34CounterSetH pairwise_null_cor34CounterSetH
-    (memLp_top_const 1) (memLp_top_const 1) 1]
+    pairwise_null_cor34CounterSetG pairwise_null_cor34CounterSetH ha hb 1]
   rintro ⟨_, hzero | hrem⟩
   · exact one_ne_zero hzero
   · have hsub : Set.Ioc (1 : ℝ) 2 ⊆
@@ -1133,20 +1246,32 @@ theorem cor_const_monomial_counterexample :
     rw [Real.volume_Ioc] at hvol0
     norm_num at hvol0
 
-/-- Expressing a single-piece multiplication operator `(B x)(t) = I_{G k}(t) b(t) x(t)` as a
-`piecewiseMulLpOp` with unit weight at index `k`. -/
-lemma mulLpOp_indicator_eq_piecewiseMulLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    {l : ℕ} {G : Fin l → Set Ω} (hG : ∀ i, MeasurableSet (G i))
-    {b : Ω → ℝ} (hb : MemLp b ∞ μ) (k : Fin l) :
-    mulLpOp p (hb.indicator (hG k).nullMeasurableSet) =
-      piecewiseMulLpOp p (Pi.single k (1 : ℝ)) hG hb := by
-  rw [piecewiseMulLpOp_def]
-  refine mulLpOp_congr_ae p _ _ (Filter.Eventually.of_forall fun t ↦ ?_)
+omit [MeasurableSpace Ω] in
+private lemma indicator_eq_piecewiseMulFun_single {l : ℕ} (G : Fin l → Set Ω)
+    (b : Ω → ℝ) (k : Fin l) :
+    (G k).indicator b = piecewiseMulFun (Pi.single k (1 : ℝ)) b G := by
+  ext t
   rw [piecewiseMulFun_apply, Finset.sum_eq_single k]
   · by_cases ht : t ∈ G k <;> simp [ht]
   · intro i _ hik
     simp [Pi.single_eq_of_ne hik]
   · simp
+
+lemma memLp_top_piecewiseMulFun_single {l : ℕ} {G : Fin l → Set Ω}
+    {b : Ω → ℝ} {k : Fin l} (hb : MemLp ((G k).indicator b) ∞ μ) :
+    MemLp (piecewiseMulFun (Pi.single k (1 : ℝ)) b G) ∞ μ := by
+  rwa [← indicator_eq_piecewiseMulFun_single G b k]
+
+/-- Expressing a single-piece multiplication operator `(B x)(t) = I_{G k}(t) b(t) x(t)` as a
+`piecewiseMulLpOp` with unit weight at index `k`. -/
+lemma mulLpOp_indicator_eq_piecewiseMulLpOp (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    {l : ℕ} (G : Fin l → Set Ω) {b : Ω → ℝ} {k : Fin l}
+    (hb : MemLp ((G k).indicator b) ∞ μ) :
+    mulLpOp p hb =
+      piecewiseMulLpOp p (Pi.single k (1 : ℝ)) (memLp_top_piecewiseMulFun_single hb) := by
+  rw [piecewiseMulLpOp_def]
+  exact mulLpOp_congr_ae p _ _
+    (Filter.Eventually.of_forall fun t ↦ by rw [indicator_eq_piecewiseMulFun_single G b k])
 
 /-- Single-piece projection-type corollary: when `(A x)(t) = ∑ i, α i * a(t) * I_{G i}(t) * x(t)`
 with pairwise `μ`-null-overlapping `G i` and `(B x)(t) = I_{G k}(t) b(t) x(t)`, the polynomial
@@ -1154,18 +1279,17 @@ covariance relation `A * B = B * F(A)` holds for any `F : Polynomial ℝ` if and
 `support b ∩ support (α k * a - F ∘ (α k * a)) ∩ G k` has `μ`-measure zero. -/
 theorem piecewiseMulLpOp_comm_indicator_iff [SigmaFinite μ] (p : ℝ≥0∞) [Fact (1 ≤ p)]
     {l : ℕ} (α : Fin l → ℝ)
-    {G : Fin l → Set Ω} (hG : ∀ i, MeasurableSet (G i))
-    (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0)
-    {a b : Ω → ℝ} (ha : MemLp a ∞ μ) (hb : MemLp b ∞ μ)
-    (k : Fin l) (F : Polynomial ℝ) :
-    piecewiseMulLpOp p α hG ha * mulLpOp p (hb.indicator (hG k).nullMeasurableSet) =
-        mulLpOp p (hb.indicator (hG k).nullMeasurableSet) *
-          Polynomial.aeval (piecewiseMulLpOp p α hG ha) F ↔
+    {G : Fin l → Set Ω} (hG_disj : Pairwise fun i j ↦ μ (G i ∩ G j) = 0)
+    {a b : Ω → ℝ} (ha : MemLp (piecewiseMulFun α a G) ∞ μ)
+    (k : Fin l) (hb : MemLp ((G k).indicator b) ∞ μ) (F : Polynomial ℝ) :
+    piecewiseMulLpOp p α ha * mulLpOp p hb =
+        mulLpOp p hb * Polynomial.aeval (piecewiseMulLpOp p α ha) F ↔
       μ (Function.support b ∩
           Function.support (fun t ↦ α k * a t - F.eval (α k * a t)) ∩ G k) = 0 := by
   let β : Fin l → ℝ := Pi.single k 1
-  rw [mulLpOp_indicator_eq_piecewiseMulLpOp p hG hb k,
-    piecewiseMulLpOp_comm_same_partition_iff p α β hG hG_disj ha hb F]
+  rw [mulLpOp_indicator_eq_piecewiseMulLpOp p G hb,
+    piecewiseMulLpOp_comm_same_partition_iff p α β hG_disj ha
+      (memLp_top_piecewiseMulFun_single hb) F]
   have hlhs :
       (fun t ↦ ∑ i : Fin l, α i * β i * a t * b t * (G i).indicator 1 t) =
         fun t ↦ α k * a t * b t * (G k).indicator 1 t := by
@@ -1210,16 +1334,14 @@ theorem piecewiseMulLpOp_comm_indicator_iff [SigmaFinite μ] (p : ℝ≥0∞) [F
 /-- Specialization of `piecewiseMulLpOp_comm_indicator_iff` to `volume : Measure ℝ`. -/
 theorem piecewiseMulLpOp_comm_indicator_real_iff (p : ℝ≥0∞) [Fact (1 ≤ p)]
     {l : ℕ} (α : Fin l → ℝ)
-    {G : Fin l → Set ℝ} (hG : ∀ i, MeasurableSet (G i))
-    (hG_disj : Pairwise fun i j ↦ volume (G i ∩ G j) = 0)
-    {a b : ℝ → ℝ} (ha : MemLp a ∞ (volume : Measure ℝ)) (hb : MemLp b ∞ (volume : Measure ℝ))
-    (k : Fin l) (F : Polynomial ℝ) :
-    piecewiseMulLpOp p α hG ha * mulLpOp p (hb.indicator (hG k).nullMeasurableSet) =
-        mulLpOp p (hb.indicator (hG k).nullMeasurableSet) *
-          Polynomial.aeval (piecewiseMulLpOp p α hG ha) F ↔
+    {G : Fin l → Set ℝ} (hG_disj : Pairwise fun i j ↦ volume (G i ∩ G j) = 0)
+    {a b : ℝ → ℝ} (ha : MemLp (piecewiseMulFun α a G) ∞ (volume : Measure ℝ))
+    (k : Fin l) (hb : MemLp ((G k).indicator b) ∞ (volume : Measure ℝ)) (F : Polynomial ℝ) :
+    piecewiseMulLpOp p α ha * mulLpOp p hb =
+        mulLpOp p hb * Polynomial.aeval (piecewiseMulLpOp p α ha) F ↔
       volume (Function.support b ∩
           Function.support (fun t ↦ α k * a t - F.eval (α k * a t)) ∩ G k) = 0 :=
-  piecewiseMulLpOp_comm_indicator_iff p α hG hG_disj ha hb k F
+  piecewiseMulLpOp_comm_indicator_iff p α hG_disj ha k hb F
 
 end Corollaries
 
@@ -1271,9 +1393,10 @@ lemma pairwise_null_ex36SetG :
 def ex36OpA (p : ℝ≥0∞) [Fact (1 ≤ p)] (α β γ : ℝ) :
     Lp ℝ p (volume.restrict (Set.Icc (0 : ℝ) 1)) →L[ℝ]
       Lp ℝ p (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
-  piecewiseMulLpOp p (ex36Coeff α β γ) measurableSet_ex36SetG
-    (memLp_top_const (1 : ℝ) : MemLp (fun _ : ℝ ↦ (1 : ℝ)) ∞
-      (volume.restrict (Set.Icc (0 : ℝ) 1)))
+  piecewiseMulLpOp p (ex36Coeff α β γ)
+    (memLp_top_piecewiseMulFun (ex36Coeff α β γ) measurableSet_ex36SetG
+      (memLp_top_const (1 : ℝ) : MemLp (fun _ : ℝ ↦ (1 : ℝ)) ∞
+        (volume.restrict (Set.Icc (0 : ℝ) 1))))
 
 /-- Operator `(B x)(t) = I_{(1/3, 1/2)}(t) x(t)` on `Lp ℝ p (volume.restrict [0, 1])`. -/
 def ex36OpB (p : ℝ≥0∞) [Fact (1 ≤ p)] :
@@ -1292,9 +1415,9 @@ theorem ex36_comm_pow_iff (p : ℝ≥0∞) [Fact (1 ≤ p)] (α β γ : ℝ) (n 
         Polynomial.aeval (ex36OpA p α β γ) (Polynomial.X ^ n : Polynomial ℝ) := by
     simp
   rw [haeval, ex36OpA, ex36OpB,
-    piecewiseMulLpOp_comm_indicator_iff p (ex36Coeff α β γ) measurableSet_ex36SetG
-      pairwise_null_ex36SetG (memLp_top_const 1) (memLp_top_const 1) 1
-      (Polynomial.X ^ n : Polynomial ℝ)]
+    piecewiseMulLpOp_comm_indicator_iff p (ex36Coeff α β γ) pairwise_null_ex36SetG
+      (memLp_top_piecewiseMulFun (ex36Coeff α β γ) measurableSet_ex36SetG
+        (memLp_top_const (1 : ℝ))) 1 _ (Polynomial.X ^ n : Polynomial ℝ)]
   have hsupp1 : Function.support (fun _ : ℝ ↦ (1 : ℝ)) = Set.univ :=
     Function.support_const one_ne_zero
   have hcoeff : ex36Coeff α β γ 1 = β := rfl

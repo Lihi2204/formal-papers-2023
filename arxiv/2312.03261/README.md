@@ -1,7 +1,9 @@
-# Series Expansions for the Riemann Zeta Function (`arXiv:2312.03261v1`)
+# Series Expansions for the Riemann Zeta Function (`arXiv:2312.03261v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Alexey Kuznetsov, *Series expansions for the Riemann zeta function*
-(`arXiv:2312.03261v1`, December 2023).
+(`arXiv:2312.03261v2`, December 2023).
 
 All theorems, propositions, corollaries, examples, and counterexamples are proved completely under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or
@@ -9,7 +11,7 @@ megatheorems.
 
 ## Scope & Main Results
 
-Every mathematical result in `main.tex` (`arXiv:2312.03261v1`) is
+Every mathematical result in `main.tex` (`arXiv:2312.03261v2`) is
 formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`riemannZeta`,
 `completedRiemannZeta`, `hardyZ`, `Complex.Gamma`, `HasMellin`, `mellin`,
 `ProbabilityTheory.gaussianReal`, `AnalyticOnNhd`, `TendstoUniformlyOn`,
@@ -34,7 +36,7 @@ Example 4), the formalization establishes every multi-sheet result both on the u
 logarithmic covering ($x = e^u$, $|\mathrm{Im}(u)| < \frac{\pi}{2} - b$) and in principal-branch
 coordinates on `Complex.slitPlane`.
 
-Five repairable mathematical discrepancies in `arXiv:2312.03261v1`—open-strip uniform convergence
+Five repairable mathematical discrepancies in `arXiv:2312.03261v2`—open-strip uniform convergence
 in Theorem 1(ii), the convergence strip of Oberhettinger 5.26 in Example 3, the restriction
 $0 < r < 2$ in Example 4, the Stirling boundary exponent $b = \pi(m - n)$ in Example 5, and the
 prefactor and swapped $0$/$1$ entries in the printed Example 5 Meijer $G$-function formula—are
@@ -72,13 +74,13 @@ formally shown not to hold as stated via counterexample and proved in amended fo
 ## Formalization Notes
 
 This file records mathematical discrepancies found in the compiled LaTeX source
-(`main.tex`, `arXiv:2312.03261v1`) of Alexey Kuznetsov,
+(`main.tex`, `arXiv:2312.03261v2`) of Alexey Kuznetsov,
 *Series expansions for the Riemann zeta function*, together with formal counterexamples and
 amended statements proved under standard Lean axioms in `Papers/arxiv-2312.03261/`.
 
 ### 1. Theorem 1(ii) — Open-Strip vs. Compact-Subset Uniform Convergence
 
-* **Location**: `main.tex:244` (Theorem 1(ii), `arXiv:2312.03261v1`).
+* **Location**: `main.tex:244` (Theorem 1(ii), `arXiv:2312.03261v2`).
 * **Source statement**: Both infinite series in Equation (6) "converge absolutely and uniformly in
   the strip $1 - a < \mathrm{Re}(s) < a$."
 * **Note**: For fixed $\tau$, the series do not converge uniformly across the entire open
@@ -102,7 +104,7 @@ amended statements proved under standard Lean axioms in `Papers/arxiv-2312.03261
 
 ### 2. Example 3 — Convergence Strip of Oberhettinger 5.26
 
-* **Location**: `main.tex:469-470` (Example 3, `arXiv:2312.03261v1`).
+* **Location**: `main.tex:469-470` (Example 3, `arXiv:2312.03261v2`).
 * **Source statement**:
   $$\int_0^{\infty} e^x \Gamma(\nu, x) x^{z-1}\,dx = \frac{\pi \Gamma(z)}{\Gamma(1-\nu)\sin(\pi(\nu+z))}, \qquad 0 < \mathrm{Re}(z) < 1 - \mathrm{Re}(\nu).$$
 * **Note**: As $x \to 0^+$ with $\mathrm{Re}(\nu) < 0$, $\Gamma(\nu, x)$ behaves like
@@ -121,7 +123,7 @@ amended statements proved under standard Lean axioms in `Papers/arxiv-2312.03261
 
 ### 3. Example 4 — Upper Bound $r < 2$ for the Rational Cosecant Kernel
 
-* **Location**: `main.tex:497-501` (Example 4, `arXiv:2312.03261v1`).
+* **Location**: `main.tex:497-501` (Example 4, `arXiv:2312.03261v2`).
 * **Source statement**: For any positive rational number $r = p/q$, $g(z) = \pi r / \sin(\pi r z)$
   "satisfies the conditions of Theorem 1 with $b = -2\pi r$ and $a = 1/r$."
 * **Note**: Theorem 1 requires $a > 1/2$, so $a = 1/r > 1/2$ holds if and only if
@@ -141,7 +143,7 @@ amended statements proved under standard Lean axioms in `Papers/arxiv-2312.03261
 
 ### 4. Example 5 — Boundary Growth Exponent $b = \pi(m - n)$ of the Gamma-Ratio Kernel
 
-* **Location**: `main.tex:566-569` (Example 5, `arXiv:2312.03261v1`).
+* **Location**: `main.tex:566-569` (Example 5, `arXiv:2312.03261v2`).
 * **Source statement**: For $n \ge m$, $\mathrm{Re}(\beta_j) > 0$, and $\mathrm{Re}(\alpha_j) > 1/4$,
   the Gamma-ratio kernel $g(z)$ satisfies Theorem 1 with
   $a = 2 \min_j \mathrm{Re}(\alpha_j)$ and $b = \pi(m - n)$.
@@ -169,7 +171,7 @@ amended statements proved under standard Lean axioms in `Papers/arxiv-2312.03261
 
 ### 5. Example 5 — Prefactor and Parameter Vectors in the Meijer $G$-Function Identity
 
-* **Location**: `main.tex:571-583` (Example 5, `arXiv:2312.03261v1`).
+* **Location**: `main.tex:571-583` (Example 5, `arXiv:2312.03261v2`).
 * **Source statement**:
   $$h(s, x) = A \cdot G_{p, q}^{n+2, n}\!\left(\begin{matrix} \mathbf{a} - s/2 \\ 0,\, \mathbf{b} - s/2 \end{matrix} \;\middle|\; x\right)$$
   with $p = m + n + 1$, $q = m + n + 2$,
@@ -210,7 +212,7 @@ amended statements proved under standard Lean axioms in `Papers/arxiv-2312.03261
 - **Title**: *Series expansions for the Riemann zeta function*
 - **Author(s)**: Alexey Kuznetsov
 - **Copyright**: Copyright © 2023 Alexey Kuznetsov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.03261 (`arXiv:2312.03261v1`); arXiv math.NT (2023)
+- **Source**: https://arxiv.org/abs/2312.03261 (`arXiv:2312.03261v2`); arXiv math.NT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hironobu Yoshida, "Uniqueness of steady
    states of Gorini-Kossakowski-Sudarshan-Lindblad equations: a simple proof", arXiv:2309.00335
-   (v1), https://arxiv.org/abs/2309.00335v1, DOI: https://doi.org/10.1103/PhysRevA.109.022218.
+   (v4), https://arxiv.org/abs/2309.00335v4, DOI: https://doi.org/10.1103/PhysRevA.109.022218.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ kernel identities used in the uniqueness proof.
 * Section 1 (`eq:Lindblad_matrix`): density operators, GKSL equation, and NESS definition.
 * Section 2 (`lem:main2`, Footnote 2, `cor:main3`): kernel identities for $\hat{\mathcal{L}}(\rho)$
   and invariance of the completely mixed state $\mathbb{I}_d/d$.
-* Formalized from `arXiv:2309.00335v1` (`uniqueness_Lindblad.tex`).
+* Formalized from `arXiv:2309.00335v4` (`uniqueness_Lindblad.tex`).
 
 ## Formalization Notes
 
@@ -256,7 +256,7 @@ theorem isNESS_one_div_card_of_isHermitian [DecidableEq n] [Nonempty n]
   refine ⟨isDensityMatrix_one_div_card, ?_⟩
   rw [map_smul, lindbladian_one_eq_zero_of_isHermitian H hL, smul_zero]
 
-/-- First kernel identity (Equation 2 of `arXiv:2309.00335v1`): if `ρ` is Hermitian and
+/-- First kernel identity (Equation 2 of `arXiv:2309.00335v4`): if `ρ` is Hermitian and
 `ρ *ᵥ ψ = 0`, then
 `star ψ ⬝ᵥ (lindbladian H L ρ *ᵥ ψ) = ∑ m, star (L mᴴ *ᵥ ψ) ⬝ᵥ (ρ *ᵥ (L mᴴ *ᵥ ψ))`. -/
 theorem dotProduct_lindbladian_mulVec_of_mulVec_eq_zero
@@ -283,7 +283,7 @@ theorem dotProduct_lindbladian_mulVec_of_mulVec_eq_zero
     smul_zero, sub_zero, ← Matrix.mulVec_mulVec ψ (L m * ρ) (L m)ᴴ,
     ← Matrix.mulVec_mulVec ((L m)ᴴ *ᵥ ψ) (L m) ρ, Matrix.dotProduct_mulVec, hstarL]
 
-/-- Second kernel identity (Equation 3 of `arXiv:2309.00335v1`): if `ρ *ᵥ ψ = 0` and
+/-- Second kernel identity (Equation 3 of `arXiv:2309.00335v4`): if `ρ *ᵥ ψ = 0` and
 `L mᴴ *ᵥ ψ = 0` for all `m`, then
 `lindbladian H L ρ *ᵥ ψ = Complex.I • (ρ *ᵥ ((H + (Complex.I / 2) • ∑ m, L mᴴ * L m) *ᵥ ψ))`. -/
 theorem lindbladian_mulVec_of_mulVec_eq_zero

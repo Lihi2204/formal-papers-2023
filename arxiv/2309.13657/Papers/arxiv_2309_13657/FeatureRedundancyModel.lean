@@ -21,20 +21,20 @@ import TauCeti.Probability.Distributions.Bernoulli.Basic
 
 This module formalizes the feature domain model properties, canonical binomial random graph
 bridge, multiplicative Chernoff bound, and the upper bound of Theorem 1 from Section 2
-(`\label{sec_feat}`, lines 231–270) of Ghurumuruhan Ganesan, *"A Probabilistic Model for Data
+(Section 2, `main.tex`, lines 231–270) of Ghurumuruhan Ganesan, *"A Probabilistic Model for Data
 Redundancy in the Feature Domain"* (`arXiv:2309.13657v1`), under standard Lean axioms:
 
 1. **Nice feature subset bridges (`main.tex`, lines 231–240, 268)**:
    - `IsNiceFeatureSet.isIndepSet_correlationGraph`,
      `maxNiceSetCard_le_indepNum_correlationGraph`, `isNiceFeatureSet_iff_forall_all`, and
      `correlationGraph_edgeSet_indicator`.
-2. **Deviation estimate for sums of independent Bernoulli random variables (`\label{conc_est_f}`,
-   equation (2.4), `main.tex`, lines 261–265)**:
+2. **Deviation estimate for sums of independent Bernoulli random variables (equation `(2.4)`,
+   `main.tex`, lines 261–265)**:
    - `measureReal_sum_abs_sub_ge_le_two_exp` and
      `measureReal_bernoulli_sum_abs_sub_ge_le_two_exp`: two-sided multiplicative Chernoff bound
      $\mathbb{P}(|S_r - \theta_r| \ge \theta_r \gamma) \le 2 \exp(-(\gamma^2 / 4)\theta_r)$.
 3. **Bernoulli edge probabilities, $G(m, p)$ equivalence, & Theorem 1 upper bound
-   (`\label{red_free}`, equation (2.1) `\label{up_bound}`, `main.tex`, lines 241–244, 268–270)**:
+   (Theorem 1, equation `(2.1)`, `main.tex`, lines 241–244, 268–270)**:
    - `IsBernoulliEdgeFamily.hasLaw_correlationGraph` and `isBernoulliEdgeFamily_binomialRandom`:
      bidirectional equivalence between `IsBernoulliEdgeFamily m p` and Mathlib's canonical
      binomial random graph measure `SimpleGraph.binomialRandom (Fin m) p` (`G(Fin m, p)`).
@@ -103,7 +103,7 @@ theorem isNiceFeatureSet_iff_forall_all {V : Type*} (x : Sym2 V → ℕ) (T : V 
 /-! ### Section 2: Deviation Estimate for Independent Bernoulli Sums -/
 
 /-- **Two-sided multiplicative Chernoff bound for sums of independent `[0, 1]` random variables**
-(equation (2.4) `\label{conc_est_f}`, `main.tex`, lines 261–265): for mutually independent
+(equation `(2.4)`, `main.tex`, lines 261–265): for mutually independent
 `[0, 1]`-valued random variables `(W j)_{j ∈ s}` with total expectation `θ = ∑ j ∈ s, P[W j]` and
 every `γ ∈ [0, 1]` (in particular for `0 < γ ≤ 1 / 2`),
 `P.real {ω | θ * γ ≤ |∑ j ∈ s, W j ω - θ|} ≤ 2 * exp (-(γ ^ 2 / 4) * θ)`. -/
@@ -143,7 +143,7 @@ theorem measureReal_sum_abs_sub_ge_le_two_exp {Ω ι : Type*} {mΩ : MeasurableS
     _ = 2 * Real.exp (-(γ ^ 2 / 4) * θ) := (two_mul _).symm
 
 /-- **Deviation estimate for sums of independent Bernoulli random variables**
-(equation (2.4) `\label{conc_est_f}`, `main.tex`, lines 261–265): if `(W j)_{j ∈ s}` are mutually
+(equation `(2.4)`, `main.tex`, lines 261–265): if `(W j)_{j ∈ s}` are mutually
 independent real-valued Bernoulli random variables with laws `HasLaw (W j) Ber((1 : ℝ), 0, p j) P`,
 `S ω = ∑ j ∈ s, W j ω`, and `θ = ∑ j ∈ s, P[W j]` (`= ∑ j ∈ s, (p j : ℝ)`), then for every
 `γ ∈ [0, 1]` (in particular `0 < γ ≤ 1 / 2`),
@@ -373,8 +373,8 @@ theorem measureReal_le_maxNiceSetCard_le_inv_rpow (hX : IsBernoulliEdgeFamily m 
 
 end IsBernoulliEdgeFamily
 
-/-- **Theorem 1, Part 1 (`\label{red_free}`, equation (2.1) `\label{up_bound}` repaired with the
-`+ 1` threshold from line 269 of `main.tex`)**: for `2 ≤ m`, `0 < (p : ℝ) < 1`, and every `γ > 0`,
+/-- **Theorem 1, Part 1** (equation (2.1), `main.tex`, lines 241–244, repaired with the
+`+ 1` threshold from line 269 of `main.tex`): for `2 ≤ m`, `0 < (p : ℝ) < 1`, and every `γ > 0`,
 with probability at least `1 - 1 / m ^ γ`, the largest nice feature subset size $N_m$ satisfies
 $N_m \le 1 + (2 + \gamma)\frac{\log m}{|\log(1 - p)|}$. -/
 theorem thm_red_free_upper_bound_repaired {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}

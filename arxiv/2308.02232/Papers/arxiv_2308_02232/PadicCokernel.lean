@@ -49,9 +49,9 @@ axioms.
 ## Source correspondence
 
 * `Error_term.tex`:
-  - Section 1.2 (`\label{thm:main_thm0}`, lines 230--241): `uniformWeight`,
+  - Section 1.2 (`thm:main_thm0`, lines 230--241): `uniformWeight`,
     `uniformSecondaryCoeff`, `main_thm0_le`, `main_thm0_lt`, `main_thm0`, `main_thm0_isBigO`.
-  - Section 4.1 (proof of `\label{thm:main_thm0}`, lines 862--912):
+  - Section 4.1 (proof of `thm:main_thm0`, lines 862--912):
     `natCard_padicSubmodule_quotientEquiv`, `padicCoker_measure_eq`,
     `padicCoker_measure_eq_mul_corankProb`, `padicCoker_measure_eq_div_piUniform_mul_corankProb`,
     `uniformWeight_le_piUniform`, `corankProb_asymptotic_error_bound_le`,

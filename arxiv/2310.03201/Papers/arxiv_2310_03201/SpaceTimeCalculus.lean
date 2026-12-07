@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amit Acharya, "A Hidden Convexity in
    Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent
-   plasticity", arXiv:2310.03201 (v1), https://arxiv.org/abs/2310.03201v1. Original paper
+   plasticity", arXiv:2310.03201 (v3), https://arxiv.org/abs/2310.03201v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 This module develops the space-time integration-by-parts identities and fundamental lemmas of the
 calculus of variations on bounded Gauss–Green domains $\Omega \subset \mathbb{R}^3$ over $[0, T]$
 for Amit Acharya, *A Hidden Convexity in Continuum Mechanics, with application to classical,
-continuous-time, rate-(in)dependent plasticity* (`arXiv:2310.03201v1`), formalized under standard
+continuous-time, rate-(in)dependent plasticity* (`arXiv:2310.03201v3`), formalized under standard
 Lean axioms.
 
 ## Main declarations

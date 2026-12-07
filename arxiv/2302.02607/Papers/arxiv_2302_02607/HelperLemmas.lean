@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Wilder Lavington, Sharan Vaswani,
    Reza Babanezhad, Mark Schmidt, Nicolas Le Roux, "Target-based Surrogates for Stochastic
-   Optimization", arXiv:2302.02607 (v1), https://arxiv.org/abs/2302.02607v1. Original paper
+   Optimization", arXiv:2302.02607 (v2), https://arxiv.org/abs/2302.02607v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Target-based Surrogates for Stochastic Optimization: Appendix D.5 Helper Lemmas
 
 Analytic inequalities, exponential step-size sums, telescoping product-sum identities, and the
-quadratic recursion upper bound of Appendix D.5 for `arXiv:2302.02607v1` under standard Lean
+quadratic recursion upper bound of Appendix D.5 for `arXiv:2302.02607v2` under standard Lean
 axioms.
 
 ## Main declarations

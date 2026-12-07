@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neha Elizabeth Thomas, K Vishnu
    Namboothiri, "A computable formula for evaluating the mean square sum of $L$-functions",
-   arXiv:2307.01889, https://arxiv.org/abs/2307.01889v1. Original paper copyright (c) 2023 the
+   arXiv:2307.01889, https://arxiv.org/abs/2307.01889v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.NumberTheory.LSeries.ZMod
 
 This module formalizes Section 3.1 (Equation `(11)`) and Section 3.2 (Equations
 `(20)`, `(21)`, `(22)`, and **Lemma 3.3**) of Neha Elizabeth Thomas and K Vishnu Namboothiri,
-*A computable formula for evaluating the mean square sum of $L$-functions* (`arXiv:2307.01889v1`):
+*A computable formula for evaluating the mean square sum of $L$-functions* (`arXiv:2307.01889v2`):
 
 1. **Alkan's special-value formula for $L(r, \chi)$** (`dirichletLFunction_eq_sum_bernoulli`,
    Equation `(11)`): for $k \ge 3$, $r \ge 2$, and any Dirichlet character $\chi$
@@ -53,7 +53,7 @@ the leading $\mathrm{SIN}(r)$ term at
 - `Papers.arxiv_2307_01889.sinPowSum_even_rec`: **Lemma 3.3**,
   the inductive formula for $\mathrm{SIN}(r)$ when $r \ge 2$ is even.
 
-## Source correspondence (`main.tex`, `arXiv:2307.01889v1`)
+## Source correspondence (`main.tex`, `arXiv:2307.01889v2`)
 
 - Section 3.1 (`\label{1}`, line 214): `dirichletLFunction_eq_sum_bernoulli`.
 - Section 3.2 (`\label{lrchinot}`, line 422; `\label{lrchinotapostol}`, line 427;
@@ -156,7 +156,7 @@ private lemma dft_dirichletChar_eq_gaussSumC {k v : ℕ} [NeZero k] (hk : 3 ≤ 
       ring
 
 /-- **Alkan's special-value formula for $L(r, \chi)$** (Equation `(11)`, line 214 of
-`arXiv:2307.01889v1`, citing Alkan 2011, Theorem 1): for $k \ge 3$, $r \ge 2$, and any Dirichlet
+`arXiv:2307.01889v2`, citing Alkan 2011, Theorem 1): for $k \ge 3$, $r \ge 2$, and any Dirichlet
 character $\chi$ modulo $k$ satisfying $\chi(-1) = (-1)^v$ where $v$ and $r$ have the same parity,
 $$L(r, \chi) = \frac{i^r 2^{r-1} \pi^r}{(-1)^{v+1} k r!}
 \sum_{q=0}^{2\lfloor r/2 \rfloor} \binom{r}{q} B_q S(r - q, \chi).$$ -/
@@ -401,7 +401,7 @@ lemma sum_choose_mul_bernoulli_Icc_pred {r : ℕ} (hr : 2 ≤ r) :
       Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _]
 
 /-- Evaluation of $L(r, \chi_0)$ for even $r \ge 2$ via Riemann zeta and Jordan's totient
-(Equation `(21)`, line 427 of `arXiv:2307.01889v1`):
+(Equation `(21)`, line 427 of `arXiv:2307.01889v2`):
 $$L(r, \chi_0) = \frac{(-1)^{r/2 + 1} (2\pi)^r B_r}{2 r!} \frac{J_r(k)}{k^r}.$$ -/
 theorem dirichletLFunction_triv_eq_jordanTotient {k r : ℕ} [NeZero k] (hk : 3 ≤ k) (hr : 2 ≤ r)
     (heven : Even r) :
@@ -451,7 +451,7 @@ theorem dirichletLFunction_triv_eq_jordanTotient {k r : ℕ} [NeZero k] (hk : 3 
   field_simp
 
 /-- Trigonometric expansion of $L(r, \chi_0)$ for even $r \ge 2$ (Equation `(22)`, line 445 of
-`arXiv:2307.01889v1`). -/
+`arXiv:2307.01889v2`). -/
 theorem dirichletLFunction_triv_eq_sinPowSum {k r : ℕ} [NeZero k] (hk : 3 ≤ k) (hr : 2 ≤ r)
     (heven : Even r) :
     (1 : DirichletCharacter ℂ k).LFunction r =

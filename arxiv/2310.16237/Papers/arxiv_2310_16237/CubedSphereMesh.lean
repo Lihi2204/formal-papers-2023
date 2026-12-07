@@ -42,7 +42,7 @@ Lean axioms.
   `card_elem_equiangularCubedSphereMesh64x64`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_16237
 
@@ -69,20 +69,20 @@ noncomputable def gnomonicSubCoord (K : ℕ) (k : Fin K) (s : ℝ) : ℝ :=
   -1 + (2 / (K : ℝ)) * ((k.1 : ℝ) + (s + 1) / 2)
 /-- Definitional expansion of `gnomonicSubCoord`. -/
 theorem gnomonicSubCoord_def (K : ℕ) (k : Fin K) (s : ℝ) :
-    gnomonicSubCoord K k s = -1 + (2 / (K : ℝ)) * ((k.1 : ℝ) + (s + 1) / 2) := rfl
+    gnomonicSubCoord K k s = -1 + (2 / (K : ℝ)) * ((k.1 : ℝ) + (s + 1) / 2)  := by rfl
 /-- Equi-angular subcell affine map sending $s \in [-1, 1]$ onto
 $[-\pi/4 + k\Delta\alpha, -\pi/4 + (k + 1)\Delta\alpha] \subseteq [-\pi/4, \pi/4]$. -/
 noncomputable def equiangularSubAngle (K : ℕ) (k : Fin K) (s : ℝ) : ℝ :=
   -(Real.pi / 4) + (Real.pi / (2 * (K : ℝ))) * ((k.1 : ℝ) + (s + 1) / 2)
 /-- Definitional expansion of `equiangularSubAngle`. -/
 theorem equiangularSubAngle_def (K : ℕ) (k : Fin K) (s : ℝ) : equiangularSubAngle K k s =
-    -(Real.pi / 4) + (Real.pi / (2 * (K : ℝ))) * ((k.1 : ℝ) + (s + 1) / 2) := rfl
+    -(Real.pi / 4) + (Real.pi / (2 * (K : ℝ))) * ((k.1 : ℝ) + (s + 1) / 2)  := by rfl
 /-- Affine inverse of `equiangularSubAngle` mapping $\alpha$ on subcell $k$ back to $[-1, 1]$. -/
 noncomputable def equiangularSubRef (K : ℕ) (k : Fin K) (α : ℝ) : ℝ :=
   2 * (((α + Real.pi / 4) / (Real.pi / (2 * (K : ℝ)))) - (k.1 : ℝ)) - 1
 /-- Definitional expansion of `equiangularSubRef`. -/
 theorem equiangularSubRef_def (K : ℕ) (k : Fin K) (α : ℝ) : equiangularSubRef K k α =
-    2 * (((α + Real.pi / 4) / (Real.pi / (2 * (K : ℝ)))) - (k.1 : ℝ)) - 1 := rfl
+    2 * (((α + Real.pi / 4) / (Real.pi / (2 * (K : ℝ)))) - (k.1 : ℝ)) - 1  := by rfl
 /-- Proportional relation between `equiangularSubAngle` and `gnomonicSubCoord`. -/
 theorem equiangularSubAngle_eq_mul_gnomonicSubCoord (K : ℕ) [NeZero K] (k : Fin K) (s : ℝ) :
     equiangularSubAngle K k s = (Real.pi / 4) * gnomonicSubCoord K k s := by
@@ -144,7 +144,7 @@ theorem clampedTan_def (α : ℝ) : clampedTan α = if α < -(Real.pi / 3) then
     Real.tan (-(Real.pi / 3)) + (1 / Real.cos (-(Real.pi / 3)) ^ 2) * (α + Real.pi / 3)
   else if Real.pi / 3 < α then
     Real.tan (Real.pi / 3) + (1 / Real.cos (Real.pi / 3) ^ 2) * (α - Real.pi / 3)
-  else Real.tan α := rfl
+  else Real.tan α  := by rfl
 /-- On $[-\pi/3, \pi/3]$, `clampedTan` coincides with `Real.tan`. -/
 theorem clampedTan_eq_tan {α : ℝ} (hα : α ∈ Icc (-(Real.pi / 3)) (Real.pi / 3)) :
     clampedTan α = Real.tan α := by
@@ -220,13 +220,13 @@ theorem contDiff_clampedTan : ContDiff ℝ 1 clampedTan := by
 /-! ### 2. Conforming $6 \times K \times K$ Seam Pairing and Orientation Tags -/
 
 /-- Boundary subcell of panel `face` along panel side `s` at tangential subcell index `k`. -/
-def panelBdryElem (K : ℕ) [NeZero K] (face : Fin 6) (s : Fin 4) (k : Fin K) :
+@[expose] def panelBdryElem (K : ℕ) [NeZero K] (face : Fin 6) (s : Fin 4) (k : Fin K) :
     CubedSphereElem K :=
   let lastK : Fin K := ⟨K - 1, Nat.sub_lt (Nat.pos_of_ne_zero (NeZero.ne K)) zero_lt_one⟩
   match s with
   | 0 => (face, lastK, k) | 1 => (face, 0, k) | 2 => (face, k, lastK) | 3 => (face, k, 0)
 /-- Conforming $6 \times K \times K$ cubed-sphere edge pairing without GLL node reversal. -/
-def cubedSphereMeshSeam (K : ℕ) [NeZero K] (e : CubedSphereElem K × Fin 4) :
+@[expose] def cubedSphereMeshSeam (K : ℕ) [NeZero K] (e : CubedSphereElem K × Fin 4) :
     CubedSphereElem K × Fin 4 :=
   let face := e.1.1; let k₀ := e.1.2.1; let k₁ := e.1.2.2
   match e.2 with
@@ -299,7 +299,7 @@ theorem cubedSphereMeshSeam_ne_self (K : ℕ) [NeZero K] (e : CubedSphereElem K 
      (have hf := congrArg (fun x ↦ x.1.1) heq; rw [panelBdryElem_fst] at hf
       exact cubedSphereSeam_fst_ne _ hf)]
 /-- Orientation selector assigning exactly one `+`-side representative to every paired edge. -/
-def cubedSphereIsPlusSide (K : ℕ) [NeZero K] (e : CubedSphereElem K × Fin 4) : Bool :=
+@[expose] def cubedSphereIsPlusSide (K : ℕ) [NeZero K] (e : CubedSphereElem K × Fin 4) : Bool :=
   let e' := cubedSphereMeshSeam K e
   if e'.1.1 = e.1.1 then match e.2 with | 0 => true | 1 => false | 2 => true | 3 => false
   else decide (e.1.1 < e'.1.1)
@@ -692,7 +692,7 @@ theorem seam_equiangularElemInvRefMap_props {a : ℝ} (ha : 0 < a) (K p : ℕ) [
          hder.symm, hn_curve, meshSideSign_cubedSphereMeshSeam K e, neg_smul]⟩
 /-- **Conforming $6 \times K \times K$ equi-angular cubed-sphere `CurvilinearDGMesh p`** on
 `sphereSurface a` ($a > 0$, $K \ge 1$, $p \ge 1$). -/
-noncomputable def equiangularCubedSphereMesh {a : ℝ} (ha : 0 < a) (K : ℕ) [NeZero K]
+@[expose] noncomputable def equiangularCubedSphereMesh {a : ℝ} (ha : 0 < a) (K : ℕ) [NeZero K]
     (p : ℕ) [NeZero p] : CurvilinearDGMesh p where
   Elem := CubedSphereElem K; instFintype := inferInstance; instDecidableEq := inferInstance
   nonempty_elem := inferInstance; invRefMap := equiangularElemInvRefMap a K

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seth Brown, Saumya Sinha, Andrew Schaefer,
    "Markov Decision Process Design: A Framework for Integrating Strategic and Operational
-   Decisions", arXiv:2304.03765 (v1), https://arxiv.org/abs/2304.03765v1. Original paper
+   Decisions", arXiv:2304.03765 (v4), https://arxiv.org/abs/2304.03765v4. Original paper
    copyright (c) 2023 Seth Brown, Saumya Sinha, and Andrew J. Schaefer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import Papers.arxiv_2304_03765.InventoryDual
 Concrete non-degenerate two-location inventory design instances, Section 3.2 Item 1 and Item 2
 discrepancy counterexamples, and joint-hypothesis witnesses for Seth Brown, Saumya Sinha, and
 Andrew Schaefer, *Markov Decision Process Design: A Framework for Integrating Strategic and
-Operational Decisions* (`arXiv:2304.03765v1`, `main-notemplate.tex`).
+Operational Decisions* (`arXiv:2304.03765v4`, `main-notemplate.tex`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Operational Decisions* (`arXiv:2304.03765v1`, `main-notemplate.tex`).
 
 ## Formalization Notes
 
-- Section 3.2, Item 1 (`main-notemplate.tex:458`, `arXiv:2304.03765v1`): the source writes
+- Section 3.2, Item 1 (`main-notemplate.tex:458`, `arXiv:2304.03765v4`): the source writes
   `M_1 (m_i x_i - s_i)^+` and `M_2 (m_i x_i - s - a)^+` with reversed subtraction order, which
   vanishes when `s_i > m_i x_i` and penalizes strictly feasible states (`s_i < m_i x_i`).
   `exists_inventory_paper_sign_penalty_reversed` and
@@ -62,7 +62,7 @@ Operational Decisions* (`arXiv:2304.03765v1`, `main-notemplate.tex`).
   `inventoryOrderExcess`, while `witness_augmentedInventory_order_suppression` and
   `witness_augmentedInventory_state_suppression` instantiate the primal suppression theorems
   `augmentedInventory_order_strictly_suboptimal` and `augmentedInventory_state_violation_avoided`.
-- Section 3.2, Item 2 (`main-notemplate.tex:462`, `arXiv:2304.03765v1`): introducing uncoupled
+- Section 3.2, Item 2 (`main-notemplate.tex:462`, `arXiv:2304.03765v4`): introducing uncoupled
   auxiliary variables `ρ_s`, `μ_{s,a}` with additive dual objective terms `M_1 ρ_s + M_2 μ_{s,a}`
   leaves optimal dual occupancy flows `γ` unchanged from the unpenalized dual LP at fixed `(x, u)`,
   permitting strictly positive occupancy mass on unselected-location orders.

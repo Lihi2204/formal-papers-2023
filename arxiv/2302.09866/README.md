@@ -1,5 +1,7 @@
 # Hydrodynamic Limit of the Schelling Model with Spontaneous Glauber and Kawasaki Dynamics (`arXiv:2302.09866v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Florent Barret and Niccolò Torri, *"Hydrodynamic limit of the Schelling model with spontaneous Glauber and Kawasaki dynamics"*, `arXiv:2302.09866v4` (published in *Electronic Journal of Probability* 29 (2024), Paper no. 72, DOI: https://doi.org/10.1214/24-ejp1078).

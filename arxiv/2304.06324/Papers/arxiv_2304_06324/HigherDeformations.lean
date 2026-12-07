@@ -19,7 +19,7 @@ import TauCeti.Algebra.BigOperators.NatAntidiagonal
 
 This module formalizes order-`n` deformations and obstruction theory from Section 5.2.2 of Jia Zhao,
 Senrong Xu, and Yu Qiao, *"Post Lie-Yamaguti algebras, relative Rota-Baxter operators of nonzero
-weights, and their deformations"* (`arXiv:2304.06324`), under standard Lean axioms:
+weights, and their deformations"* (`arXiv:2304.06324v1`), under standard Lean axioms:
 
 - **Order-`n` deformations (`orderNMap`, `IsOrderNDeformation`)**: truncated polynomial
   maps `T_t = ∑_{k=0}^n 𝔗_k t^k` over `TruncPoly R n = R[t] / (t^(n+1))`, Cauchy-convolution
@@ -32,7 +32,7 @@ weights, and their deformations"* (`arXiv:2304.06324`), under standard Lean axio
   (`isExtendableOrderNDeformation_iff_obstructionClass_eq_zero`).
 
 Formal power-series deformations (`FormalSeriesYamaguti`, `IsFormalDeformation`, and Corollary
-5.16) are formalized in `Papers/arxiv-2304.06324/FormalDeformations.lean`.
+5.16) are formalized in `Papers/arxiv_2304_06324/FormalDeformations.lean`.
 
 ## Source correspondence
 
@@ -41,11 +41,10 @@ Formal power-series deformations (`FormalSeriesYamaguti`, `IsFormalDeformation`,
 
 ## Formalization notes
 
-- **Theorem 5.14 (`\label{ob}`, `main.tex` line 1254)**: the literal ternary obstruction sum
+- **Theorem 5.14 (`main.tex` line 1254)**: the literal ternary obstruction sum
   restricts `i, j, k ≥ 1`, which misses terms with `0` indices and vanishes identically on
   unextendable order-`1` deformations; repaired to sum over `0 ≤ i, j, k ≤ n` with
-  `i + j + k = n + 1` (see `Papers/arxiv-2304.06324/Errata.lean` and
-  `Papers/arxiv-2304.06324/README.md`).
+  `i + j + k = n + 1` (see `Papers/arxiv_2304_06324/Errata.lean` and `README.md`).
 -/
 
 public section
@@ -180,7 +179,8 @@ theorem isOrderNDeformation_def (act : LieYamaguti.Action LYG LYH) (T : H →ₗ
   by rfl
 
 /-- Remark 5.12 (`main.tex:1241–1243`): an order-`n` deformation is equivalently characterized by
-Equations `(ordern1)`–`(ordern2)` evaluated on embedded elements `inl u, inl v, inl w`. -/
+the order-`n` relative Rota–Baxter equations (`main.tex:1235–1236`) evaluated on
+`inl u, inl v, inl w`. -/
 theorem isOrderNDeformation_iff_inl (act : LieYamaguti.Action LYG LYH) (T : H →ₗ[R] G)
     (n : ℕ) (𝔗 : ℕ → H →ₗ[R] G) :
     IsOrderNDeformation act T n 𝔗 ↔
@@ -1273,7 +1273,7 @@ theorem isExtendableOrderNDeformation_iff_exists_coboundary [Invertible (2 : R)]
     fun ⟨c₁, hc₁⟩ ↦ ⟨-(RBOCochain.oneEquiv act T hT c₁),
       (hext _).mpr (by simpa [map_neg, neg_neg] using hc₁)⟩⟩
 
-/-- Definition 5.15 (`main.tex:1299–1303`): the obstruction cohomology class
+/-- Definition 5.15 (`main.tex:1301–1303`): the obstruction cohomology class
 `[Ob^T] ∈ ℋ_T^2(H, G)` attached to an order-`n` deformation `𝔗`. -/
 noncomputable def obstructionClass [Invertible (2 : R)]
     {act : LieYamaguti.Action LYG LYH} {T : H →ₗ[R] G}
@@ -1282,7 +1282,7 @@ noncomputable def obstructionClass [Invertible (2 : R)]
   mkRBOCohomology act T hT 2
     ⟨obstructionCochain act T hT n 𝔗, obstructionCochain_mem_cocycles hT hdef⟩
 
-/-- Theorem 5.14 (`main.tex:1250–1297`, `\label{ob}`): an order-`n` deformation `𝔗` of `T` is
+/-- Theorem 5.14 (`main.tex:1250–1297`): an order-`n` deformation `𝔗` of `T` is
 extendable to order `n + 1` if and only if its obstruction class `[Ob^T] ∈ ℋ_T^2(H, G)` vanishes.
 -/
 theorem isExtendableOrderNDeformation_iff_obstructionClass_eq_zero [Invertible (2 : R)]

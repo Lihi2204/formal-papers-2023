@@ -1,5 +1,7 @@
 # Formalization of *A representation of sup-completion* (`arXiv:2306.06248`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - **Source paper**: Achintya Raya Polavarapu and Vladimir G. Troitsky, *A representation of sup-completion*, `arXiv:2306.06248v1` (submitted 2023-06-09, `https://arxiv.org/abs/2306.06248`; published 2024 in *Proc. Amer. Math. Soc.*, DOI: `10.1090/proc/16796`).

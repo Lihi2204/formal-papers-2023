@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2303_12713.Defs
+public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.Real.Irrational
 
 import Mathlib.Algebra.GCDMonoid.Finset
@@ -251,7 +252,7 @@ lemma hasZeroOneCount_def {k : ℕ} (c : ℕ) (v : Fin k → ℝ) :
         { x : Fin k | v x = 0 }.ncard = k - c) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasZeroOneCount_iff {k : ℕ} {c : ℕ} {v : Fin k → ℝ} :
     HasZeroOneCount c v ↔
       (∀ x, v x = 1 ∨ v x = 0) ∧

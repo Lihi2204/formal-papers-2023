@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alaeddine Zahir, Khalide Jbilou, Ahmed
    Ratnani, "A low-rank non-convex norm method for multiview graph clustering", arXiv:2312.11157
-   (v1), https://arxiv.org/abs/2312.11157. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2312.11157. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.SingularValues
 
 Counterexamples on genuine mathematical carriers and sharp repaired equivalences for four statement
 discrepancies in Alaeddine Zahir, Khalide Jbilou, and Ahmed Ratnani, *"A low-rank non-convex norm
-method for multiview graph clustering"* (`arXiv:2312.11157v1`):
+method for multiview graph clustering"* (`arXiv:2312.11157v2`):
 
 1. **Laplacian zero-eigenvalue sum vs. rank (`erratum_rank_vs_eigenvalue_sum_counterexample`,
    `repaired_sum_smallestEigenvalue_eq_zero_iff`, `repaired_rank_eq_sub_iff`)**:
@@ -72,7 +72,7 @@ method for multiview graph clustering"* (`arXiv:2312.11157v1`):
 
 ## Source correspondence
 
-Corresponds to `Main.tex` (`arXiv:2312.11157v1`):
+Corresponds to `Main.tex` (`arXiv:2312.11157v2`):
 
 - Section 4.4 (line 258): `erratum_rank_vs_eigenvalue_sum_counterexample`,
   `repaired_sum_smallestEigenvalue_eq_zero_iff`, `repaired_rank_eq_sub_iff`.

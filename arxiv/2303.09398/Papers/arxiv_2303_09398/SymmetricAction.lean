@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Arpan Kanrar and Saikat Panja, "Cycle matrices: A combinatorial
    approach to the solutions of Quantum Yang-Baxter Equations",
-   arXiv:2303.09398 (v1), https://arxiv.org/abs/2303.09398v1.
+   arXiv:2303.09398 (v2), https://arxiv.org/abs/2303.09398v2.
    Copyright (c) 2023 Arpan Kanrar, Saikat Panja. Licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -19,7 +19,7 @@ public import Papers.arxiv_2303_09398.Basic
 
 Formalization of Section 3 Part 1 (`sec_Sn_action.tex`,
 lines 1--133) of Arpan Kanrar and Saikat Panja, *Cycle matrices: A combinatorial approach to the
-solutions of Quantum Yang-Baxter Equations* (`arXiv:2303.09398v1`), scoped inside
+solutions of Quantum Yang-Baxter Equations* (`arXiv:2303.09398v2`), scoped inside
 `Papers.arxiv_2303_09398`: the left $\mathrm{Sym}_n$-action on `CycleMatrix n`, $3 \times 3$ and
 $6 \times 6$ benchmarks, orbit--isomorphism and stabilizer--automorphism theorems, QYBE twist
 dictionary and quotient bijections `orbitCycleMatrixEquivIsoCycleSet`,

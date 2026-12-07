@@ -19,9 +19,9 @@ public import Mathlib.Analysis.Calculus.FDeriv.Pow
 /-!
 # Frequency-Domain Full Waveform Inversion and Gauss-Newton Matrix System
 
-This module formalizes Section 3 ("Theory", Equations (4)–(15)) and the pseudo-Hessian comparison
-of Section 5 (lines 459, 526) of Ali Gholami, *An extended Gauss-Newton method for full waveform
-inversion* (`arXiv:2302.04124v1`):
+This module formalizes Section 3 ("Theory", Equations (4)–(18)) and the pseudo-Hessian comparison
+of Section 5 (lines 515–516) of Ali Gholami, *An extended Gauss-Newton method for full waveform
+inversion* (`arXiv:2302.04124v2`):
 
 - **Equations (4)–(6)** (`helmholtzMatrix`, `forwardOp`, `forwardMatrix`, `wavefield`,
   `dataResidual`, `dataResidualMatrix`, `misfitObjective`):
@@ -55,7 +55,7 @@ section ForwardModel
 
 variable {n : Type*} [DecidableEq n]
 
-/-- Frequency-domain Helmholtz operator `A(m) = Δ + ω² diag(m)` (`2022_EGN.tex`, Section 3,
+/-- Frequency-domain Helmholtz operator `A(m) = Δ + ω² diag(m)` (`EGN_final_2024.tex`, Section 3,
 line 182). -/
 def helmholtzMatrix (Δ : Matrix n n ℂ) (ω : ℂ) (m : n → ℝ) : Matrix n n ℂ :=
   Δ + (ω ^ 2) • Matrix.diagonal (fun j => (m j : ℂ))
@@ -69,7 +69,7 @@ theorem helmholtzMatrix_apply (Δ : Matrix n n ℂ) (ω : ℂ) (m : n → ℝ) (
     helmholtzMatrix Δ ω m i j = Δ i j + if i = j then ω ^ 2 * (m i : ℂ) else 0 := by
   simp [helmholtzMatrix, Matrix.diagonal_apply]
 
-/-- Wavefield `u_i = A(m)⁻¹ b_i` for a single source vector `b` (`2022_EGN.tex`, line 182). -/
+/-- Wavefield `u_i = A(m)⁻¹ b_i` for a single source vector `b` (`EGN_final_2024.tex`, line 182). -/
 noncomputable def wavefield [Fintype n] (Δ : Matrix n n ℂ) (ω : ℂ) (b : n → ℂ) (m : n → ℝ) :
     n → ℂ :=
   (helmholtzMatrix Δ ω m)⁻¹ *ᵥ b
@@ -78,7 +78,8 @@ theorem wavefield_def [Fintype n] (Δ : Matrix n n ℂ) (ω : ℂ) (b : n → �
     wavefield Δ ω b m = (helmholtzMatrix Δ ω m)⁻¹ *ᵥ b := by
   unfold wavefield; rfl
 
-/-- Single-source forward modeling operator `F_i(m) = P A(m)⁻¹ b_i` (`2022_EGN.tex`, eq. `F`). -/
+/-- Single-source forward modeling operator `F_i(m) = P A(m)⁻¹ b_i`
+(`EGN_final_2024.tex`, eq. `F`). -/
 noncomputable def forwardOp [Fintype n] {r : Type*} (P : Matrix r n ℂ) (Δ : Matrix n n ℂ)
     (ω : ℂ) (b : n → ℂ) (m : n → ℝ) : r → ℂ :=
   (P * (helmholtzMatrix Δ ω m)⁻¹) *ᵥ b
@@ -93,7 +94,8 @@ theorem forwardOp_eq_mulVec_wavefield [Fintype n] {r : Type*} (P : Matrix r n �
     forwardOp P Δ ω b m = P *ᵥ wavefield Δ ω b m := by
   rw [forwardOp_def, wavefield_def, Matrix.mulVec_mulVec]
 
-/-- Multisource forward modeling matrix `F(m) = P A(m)⁻¹ B` (`2022_EGN.tex`, eq. `F` & `S_GN`). -/
+/-- Multisource forward modeling matrix `F(m) = P A(m)⁻¹ B`
+(`EGN_final_2024.tex`, eq. `F` & `S_GN`). -/
 noncomputable def forwardMatrix [Fintype n] {r s : Type*} (P : Matrix r n ℂ) (Δ : Matrix n n ℂ)
     (ω : ℂ) (B : Matrix n s ℂ) (m : n → ℝ) : Matrix r s ℂ :=
   P * (helmholtzMatrix Δ ω m)⁻¹ * B
@@ -108,7 +110,7 @@ theorem forwardMatrix_col [Fintype n] {r s : Type*} (P : Matrix r n ℂ) (Δ : M
     forwardMatrix P Δ ω B m j i = forwardOp P Δ ω (fun k => B k i) m j := by
   simp [forwardMatrix_def, forwardOp_def, Matrix.mul_apply, Matrix.mulVec, dotProduct]
 
-/-- Single-source data residual `δd_i = F_i(m) - d_i` (`2022_EGN.tex`, line 198). -/
+/-- Single-source data residual `δd_i = F_i(m) - d_i` (`EGN_final_2024.tex`, line 198). -/
 noncomputable def dataResidual [Fintype n] {r : Type*} (P : Matrix r n ℂ) (Δ : Matrix n n ℂ)
     (ω : ℂ) (b : n → ℂ) (d : r → ℂ) (m : n → ℝ) : r → ℂ :=
   forwardOp P Δ ω b m - d
@@ -118,7 +120,7 @@ theorem dataResidual_def [Fintype n] {r : Type*} (P : Matrix r n ℂ) (Δ : Matr
     dataResidual P Δ ω b d m = forwardOp P Δ ω b m - d := by
   unfold dataResidual; rfl
 
-/-- Multisource data residual matrix `Δd = F(m) - D` (`2022_EGN.tex`, line 230). -/
+/-- Multisource data residual matrix `Δd = F(m) - D` (`EGN_final_2024.tex`, line 230). -/
 noncomputable def dataResidualMatrix [Fintype n] {r s : Type*} (P : Matrix r n ℂ)
     (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ) (D : Matrix r s ℂ) (m : n → ℝ) :
     Matrix r s ℂ :=
@@ -137,7 +139,7 @@ theorem dataResidualMatrix_col [Fintype n] {r s : Type*} (P : Matrix r n ℂ)
   simp [dataResidualMatrix_def, dataResidual_def, forwardMatrix_col]
 
 /-- Frequency-domain FWI least-squares misfit objective
-`E(m) = (1/2) ∑_{i=1}^{N_s} ‖F_i(m) - d_i‖₂²` (`2022_EGN.tex`, eq. `main_obj`). -/
+`E(m) = (1/2) ∑_{i=1}^{N_s} ‖F_i(m) - d_i‖₂²` (`EGN_final_2024.tex`, eq. `main_obj`). -/
 noncomputable def misfitObjective [Fintype n] {r s : Type*} [Fintype r] [Fintype s]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
     (D : Matrix r s ℂ) (m : n → ℝ) : ℝ :=
@@ -162,7 +164,8 @@ theorem misfitObjective_eq_sum_vecNormSq [Fintype n] {r s : Type*} [Fintype r] [
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [dataResidualMatrix_col]
 
-/-- Receiver-side Green function matrix `S = P A(m)⁻¹` (`2022_EGN.tex`, eq. `S_GN`, macro `\G`). -/
+/-- Receiver-side Green function matrix `S = P A(m)⁻¹`
+(`EGN_final_2024.tex`, eq. `S_GN`, macro `\G`). -/
 noncomputable def receiverGreenMatrix [Fintype n] {r : Type*} (P : Matrix r n ℂ)
     (Δ : Matrix n n ℂ) (ω : ℂ) (m : n → ℝ) : Matrix r n ℂ :=
   P * (helmholtzMatrix Δ ω m)⁻¹
@@ -172,7 +175,7 @@ theorem receiverGreenMatrix_def [Fintype n] {r : Type*} (P : Matrix r n ℂ)
     receiverGreenMatrix P Δ ω m = P * (helmholtzMatrix Δ ω m)⁻¹ := by
   unfold receiverGreenMatrix; rfl
 
-/-- Scaled source-side wavefield matrix `U = star(ω²) • (Bᴴ A(m)⁻¹ᴴ)` (`2022_EGN.tex`,
+/-- Scaled source-side wavefield matrix `U = star(ω²) • (Bᴴ A(m)⁻¹ᴴ)` (`EGN_final_2024.tex`,
 eq. `S_GN`, macro `\S`; equals `ω² Bᴴ A(m)⁻¹ᴴ` for real `ω`). -/
 noncomputable def sourceWavefieldMatrix [Fintype n] {s : Type*} (Δ : Matrix n n ℂ) (ω : ℂ)
     (B : Matrix n s ℂ) (m : n → ℝ) : Matrix s n ℂ :=
@@ -236,7 +239,7 @@ theorem helmholtzMatrix_inv_sub_inv [Fintype n] (Δ : Matrix n n ℂ) (ω : ℂ)
   rw [hsub, helmholtzMatrix_sub] at h1
   rw [h1, Matrix.mul_neg, Matrix.neg_mul]
 
-/-- Exact secant perturbation identity for the multisource forward operator (`2022_EGN.tex`,
+/-- Exact secant perturbation identity for the multisource forward operator (`EGN_final_2024.tex`,
 Section 3.4, line 325):
 `F(m + δm) - F(m) = - (S(m) * diagonal δm * (U(m + δm))ᴴ)`. -/
 theorem forwardMatrix_sub_eq [Fintype n] {r s : Type*} (P : Matrix r n ℂ) (Δ : Matrix n n ℂ)
@@ -290,7 +293,7 @@ theorem hasFDerivAt_helmholtzMatrix [Fintype n] (Δ : Matrix n n ℂ) (ω : ℂ)
   rw [h0]
   exact (helmholtzMatrixCLM ω).hasFDerivAt.const_add Δ
 
-/-- Fréchet derivative of `m ↦ A(m)⁻¹` when `A(m)` is invertible (`2022_EGN.tex`, eq. `J`). -/
+/-- Fréchet derivative of `m ↦ A(m)⁻¹` when `A(m)` is invertible (`EGN_final_2024.tex`, eq. `J`). -/
 theorem hasFDerivAt_helmholtzMatrix_inv [Fintype n] (Δ : Matrix n n ℂ) (ω : ℂ) (m : n → ℝ)
     (hA : IsUnit (helmholtzMatrix Δ ω m)) :
     HasFDerivAt (fun x => (helmholtzMatrix Δ ω x)⁻¹)
@@ -304,7 +307,7 @@ theorem hasFDerivAt_helmholtzMatrix_inv [Fintype n] (Δ : Matrix n n ℂ) (ω : 
   rfl
 
 /-- Single-source Jacobian matrix `J_i(m)` with `(r, j)`-entry `- ω² S_{r, j} u_{i, j}`
-(`2022_EGN.tex`, eq. `J`). -/
+(`EGN_final_2024.tex`, eq. `J`). -/
 noncomputable def jacobianMatrix [Fintype n] {r : Type*} (P : Matrix r n ℂ) (Δ : Matrix n n ℂ)
     (ω : ℂ) (b : n → ℂ) (m : n → ℝ) : Matrix r n ℂ :=
   Matrix.of fun i j => -(ω ^ 2) * receiverGreenMatrix P Δ ω m i j * wavefield Δ ω b m j
@@ -356,8 +359,14 @@ noncomputable def forwardOpFDerivCLM [Fintype n] {r : Type*} (P : Matrix r n ℂ
         rw [hcx, Matrix.mulVec_smul]
         ext k; simp [Complex.real_smul] }
 
-/-- **Equation (8)** (`2022_EGN.tex`, eq. `J`): Fréchet derivative of the forward operator
-`F_i(m) = P A(m)⁻¹ b_i` at `m` is given by multiplication by the Jacobian matrix `J_i(m)`. -/
+@[simp]
+theorem forwardOpFDerivCLM_apply [Fintype n] {r : Type*} (P : Matrix r n ℂ)
+    (Δ : Matrix n n ℂ) (ω : ℂ) (b : n → ℂ) (m δm : n → ℝ) :
+    forwardOpFDerivCLM P Δ ω b m δm = jacobianMatrix P Δ ω b m *ᵥ (fun j => (δm j : ℂ)) := by
+  simp [forwardOpFDerivCLM]
+
+/-- **Equation (9)** (`EGN_final_2024.tex`, eq. `J`, line 183): Fréchet derivative of the forward
+operator `F_i(m) = P A(m)⁻¹ b_i` at `m` is given by multiplication by the Jacobian `J_i(m)`. -/
 theorem hasFDerivAt_forwardOp [Fintype n] {r : Type*} (P : Matrix r n ℂ)
     (Δ : Matrix n n ℂ) (ω : ℂ) (b : n → ℂ) (m : n → ℝ)
     (hA : IsUnit (helmholtzMatrix Δ ω m)) :
@@ -388,8 +397,8 @@ theorem hasFDerivAt_forwardOp [Fintype n] {r : Type*} (P : Matrix r n ℂ)
         (helmholtzMatrix Δ ω m)⁻¹) := rfl
   rw [hneg, Matrix.mul_neg, Matrix.neg_mulVec, Pi.neg_apply]
 
-/-- **Equation (7)** (`2022_EGN.tex`, eq. `gradvec`): directional derivative of the misfit
-objective `E(m) = (1/2) ∑_i ‖F_i(m) - d_i‖₂²` along `δm` equals
+/-- **Equation (8)** (`EGN_final_2024.tex`, eq. `gradvec`, line 179): directional derivative of the
+misfit objective `E(m) = (1/2) ∑_i ‖F_i(m) - d_i‖₂²` along `δm` equals
 `Re ∑_i ⟨δm, J_i(m)ᴴ δd_i⟩`. -/
 theorem hasFDerivAt_misfitObjective [Fintype n] {r s : Type*} [Fintype r] [Fintype s]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ)
@@ -502,7 +511,7 @@ section GaussNewtonMatrices
 
 variable {n r s : Type*} [Fintype n] [Fintype r] [Fintype s] [DecidableEq n]
 
-/-- Complex Gauss-Newton gradient vector `∑_{i=1}^{N_s} J_i(m)ᴴ δd_i` (`2022_EGN.tex`,
+/-- Complex Gauss-Newton gradient vector `∑_{i=1}^{N_s} J_i(m)ᴴ δd_i` (`EGN_final_2024.tex`,
 eq. `gradvec`). -/
 noncomputable def gnGradientVec (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
     (D : Matrix r s ℂ) (m : n → ℝ) : n → ℂ :=
@@ -516,7 +525,7 @@ theorem gnGradientVec_def (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) 
         dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m := by
   unfold gnGradientVec; rfl
 
-/-- Complex Gauss-Newton Hessian matrix `∑_{i=1}^{N_s} J_i(m)ᴴ J_i(m)` (`2022_EGN.tex`,
+/-- Complex Gauss-Newton Hessian matrix `∑_{i=1}^{N_s} J_i(m)ᴴ J_i(m)` (`EGN_final_2024.tex`,
 eq. `Gauss_Newton`). -/
 noncomputable def gnHessianMatrix (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
     (m : n → ℝ) : Matrix n n ℂ :=
@@ -530,7 +539,7 @@ theorem gnHessianMatrix_def (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ
         jacobianMatrix P Δ ω (fun k => B k i) m := by
   unfold gnHessianMatrix; rfl
 
-/-- **Equation (14)** (`2022_EGN.tex`, eq. `grad_Hadamard`):
+/-- **Equation (14)** (`EGN_final_2024.tex`, eq. `grad_Hadamard`):
 `∑_{i=1}^{N_s} J_iᴴ δd_i = - ((Sᴴ Δd) ⊙ Uᵀ) 1`. -/
 theorem gnGradientVec_eq_hadamard (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ)
     (B : Matrix n s ℂ) (D : Matrix r s ℂ) (m : n → ℝ) :
@@ -547,7 +556,7 @@ theorem gnGradientVec_eq_hadamard (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω
   exact Finset.sum_congr (s₁ := Finset.univ) (s₂ := Finset.univ) rfl fun i _ =>
     Finset.sum_congr (s₁ := Finset.univ) (s₂ := Finset.univ) rfl fun k _ => by ring
 
-/-- **Equation (16)** (`2022_EGN.tex`, eq. `FWI_grad`):
+/-- **Equation (16)** (`EGN_final_2024.tex`, eq. `FWI_grad`):
 the `j`-th component of the Gauss-Newton gradient equals the negative `j`-th diagonal entry of
 `Sᴴ Δd U`: `[∑_{i=1}^{N_s} J_iᴴ δd_i]_j = - [Sᴴ Δd U]_{jj}`. -/
 theorem gnGradientVec_apply_eq_diag (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ)
@@ -564,7 +573,7 @@ theorem gnGradientVec_apply_eq_diag (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (
   rw [hdiag1, Matrix.mul_one, Matrix.transpose_transpose] at h1
   rw [Matrix.neg_mulVec, Pi.neg_apply, h1]
 
-/-- **Equation (17)** (`2022_EGN.tex`, eq. `GN_Hessian`, general complex Hermitian form):
+/-- **Equation (17)** (`EGN_final_2024.tex`, eq. `GN_Hessian`, general complex Hermitian form):
 over `ℂ`, `∑_{i=1}^{N_s} J_iᴴ J_i = (Sᴴ S) ⊙ (Uᴴ U)ᵀ`. -/
 theorem gnHessianMatrix_eq_hadamard_transpose (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ)
     (B : Matrix n s ℂ) (m : n → ℝ) :
@@ -579,7 +588,7 @@ theorem gnHessianMatrix_eq_hadamard_transpose (P : Matrix r n ℂ) (Δ : Matrix 
   exact Finset.sum_congr (s₁ := Finset.univ) (s₂ := Finset.univ) rfl fun i _ =>
     Finset.sum_congr (s₁ := Finset.univ) (s₂ := Finset.univ) rfl fun l _ => by ring
 
-/-- **Equation (17)** (`2022_EGN.tex`, eq. `GN_Hessian`, real / symmetric `Uᴴ U` case):
+/-- **Equation (17)** (`EGN_final_2024.tex`, eq. `GN_Hessian`, real / symmetric `Uᴴ U` case):
 when `(Uᴴ U)ᵀ = Uᴴ U` (in particular for real wavefields),
 `∑_{i=1}^{N_s} J_iᴴ J_i = (Sᴴ S) ⊙ (Uᴴ U)`. -/
 theorem gnHessianMatrix_eq_hadamard_of_isSymm (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ)
@@ -590,7 +599,7 @@ theorem gnHessianMatrix_eq_hadamard_of_isSymm (P : Matrix r n ℂ) (Δ : Matrix 
         ((sourceWavefieldMatrix Δ ω B m)ᴴ * sourceWavefieldMatrix Δ ω B m) := by
   rw [gnHessianMatrix_eq_hadamard_transpose, hsym.eq]
 
-/-- **Equation (18)** (`2022_EGN.tex`, eq. `Extended_GN_diag`):
+/-- **Equation (18)** (`EGN_final_2024.tex`, eq. `Extended_GN_diag`):
 for any search direction `δm : n → ℂ` (over `ℝ` or `ℂ`), `δm` solves the standard Gauss-Newton
 system `(∑_i J_iᴴ J_i) δm = - ∑_i J_iᴴ δd_i` if and only if `diag(δm)` solves the diagonal
 matrix equation `[Sᴴ S diag(δm) Uᴴ U]_{jj} = [Sᴴ Δd U]_{jj}` for every `j`. -/
@@ -619,7 +628,7 @@ section PseudoHessian
 variable {n s : Type*} [Fintype s]
 
 /-- Pseudo-Hessian diagonal preconditioner `∑_{i=1}^{N_s} ‖U_{ij}‖²` (Shin et al. 2001;
-`2022_EGN.tex`, Section 5, lines 459 and 526). -/
+`EGN_final_2024.tex`, Section 5, lines 515–516). -/
 noncomputable def pseudoHessianDiag (U : Matrix s n ℂ) (j : n) : ℝ :=
   ∑ i : s, ‖U i j‖ ^ 2
 
@@ -628,7 +637,7 @@ theorem pseudoHessianDiag_def (U : Matrix s n ℂ) (j : n) :
   unfold pseudoHessianDiag; rfl
 
 /-- The pseudo-Hessian diagonal equals the diagonal of `Uᴴ U`, capturing only the source-side
-Hessian diagonal while omitting the receiver-side factor `Sᴴ S` (`2022_EGN.tex`, line 459). -/
+Hessian diagonal while omitting the receiver-side factor `Sᴴ S` (`EGN_final_2024.tex`, line 515). -/
 theorem pseudoHessianDiag_eq_diag_conjTranspose_mul (U : Matrix s n ℂ) (j : n) :
     ((pseudoHessianDiag U j : ℝ) : ℂ) = (Uᴴ * U) j j := by
   simp only [pseudoHessianDiag_def, Matrix.mul_apply, Matrix.conjTranspose_apply,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,35 +16,37 @@ public import Papers.arxiv_2307_16224.ISICharacterization
 # Direct-Sum Splittings, Mixed ISI-Groups, and Non-Reduced ISI-Groups
 
 This module formalizes the splitting, mixed, divisible, and non-reduced structural theorems for
-ISI-groups proved in Subsection 2.1 of Chekhlov and Danchev (`arXiv:2307.16224`):
+ISI-groups proved in Subsection 2.1 of Chekhlov and Danchev (`arXiv:2307.16224v1`):
 
-- Direct-sum decomposition $G = A \oplus B$ with $A \ne 0$ fully invariant (Proposition 2.11).
+- Direct-sum decomposition $G = A \oplus B$ with $A \ne 0$ fully invariant (Proposition 2.12).
 - Classification of mixed ISI-groups as $T \oplus R$ with $T$ an elementary $p$-group and $R$
-  a si-simple torsion-free group satisfying $pR \ne R$ (Theorem 2.12).
-- Divisible ISI-groups are precisely the torsion-free divisible groups (Proposition 2.19).
+  a si-simple torsion-free group satisfying $pR \ne R$ (Theorem 2.13).
+- Divisible ISI-groups are precisely the torsion-free divisible groups (Proposition 2.20).
 - Classification of non-reduced ISI-groups as $D \oplus R$ with $D$ torsion-free divisible and
-  $R$ torsion-free with only trivial si-subgroups (Proposition 2.13).
+  $R$ torsion-free with only trivial si-subgroups (Proposition 2.14).
 
 ## Main declarations
 
-- `isISI_prod_iff_of_isFullyInvariant`: Proposition 2.11.
-- `isISI_iff_of_isMixed`: Theorem 2.12.
-- `isISI_iff_isAddTorsionFree_of_isDivisible`: Proposition 2.19.
-- `isISI_iff_of_not_isReduced`: Proposition 2.13.
+- `isISI_prod_iff_of_isFullyInvariant`: Proposition 2.12 (`main.tex:355-357`).
+- `isISI_iff_of_isMixed`: Theorem 2.13 (`main.tex:371-372`).
+- `isISI_iff_isAddTorsionFree_of_isDivisible`: Proposition 2.20 (`main.tex:434-435`).
+- `isISI_iff_of_not_isReduced`: Proposition 2.14 (`main.tex:377-378`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Subsection 2.1, Proposition: `isISI_prod_iff_of_isFullyInvariant`
-  - Subsection 2.1, Theorem: `isISI_iff_of_isMixed`
-  - Subsection 2.1, Proposition: `isISI_iff_of_not_isReduced`
-  - Subsection 2.1, Proposition (divisible ISI-groups): `isISI_iff_isAddTorsionFree_of_isDivisible`
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Subsection 2.1, Proposition 2.12 (`main.tex:355-367`): `isISI_prod_iff_of_isFullyInvariant`
+  - Subsection 2.1, Theorem 2.13 (`main.tex:371-375`): `isISI_iff_of_isMixed`
+  - Subsection 2.1, Proposition 2.14 (`main.tex:377-381`): `isISI_iff_of_not_isReduced`
+  - Subsection 2.1, Proposition 2.20 (`main.tex:434-435`):
+    `isISI_iff_isAddTorsionFree_of_isDivisible`
 
 ## Formalization Notes
 
-None (note that `isISI_prod_iff_of_isFullyInvariant` retains the paper's tacit nontrivial-summand
-assumption $B \ne 0$, and `isISI_iff_of_not_isReduced` handles $R = 0$ via the trivial-si-subgroup
-condition rather than `IsSISimple`).
+- `isISI_prod_iff_of_isFullyInvariant` makes explicit the paper's tacit nontrivial-summand
+  assumption $B \ne 0$ (`hBb : B ≠ ⊥`), and `isISI_iff_of_not_isReduced` handles $R = 0$ via
+  triviality of strongly invariant subgroups rather than `IsSISimple` (see
+  `README.md#formalization-notes`).
 -/
 
 public section
@@ -135,7 +137,7 @@ private noncomputable def supAddEquivProdOfIsCompl {A B : AddSubgroup G} (hAB : 
   map_add' x y := by
     ext <;> simp [map_add]
 
-/-- Proposition 2.11: If $G = A \oplus B$ (`IsCompl A B`), where $A \ne \{0\}$,
+/-- Proposition 2.12 (`main.tex:355-357`): If $G = A \oplus B$ (`IsCompl A B`), where $A \ne \{0\}$,
 $B \ne \{0\}$, and $A$ is fully invariant in $G$, then $G$ is an ISI-group if and only if $A$
 and $B$ are si-simple groups such that $\mathrm{Hom}(B, A) \ne \{0\}$. -/
 theorem isISI_prod_iff_of_isFullyInvariant {A B : AddSubgroup G} (hAB : IsCompl A B)
@@ -516,7 +518,7 @@ theorem isISI_prod_iff_of_isFullyInvariant {A B : AddSubgroup G} (hAB : IsCompl 
     rw [huniq S₁ hS₁ h1b h1t, huniq S₂ hS₂ h2b h2t]
     exact ⟨AddEquiv.refl _⟩
 
-/-- Theorem 2.12: A mixed group $G$ is an ISI-group if and only if
+/-- Theorem 2.13 (`main.tex:371-372`): A mixed group $G$ is an ISI-group if and only if
 $G = T \oplus R$ (`IsCompl T R`), where $T$ is a non-zero elementary $p$-group for some prime $p$
 and $R$ is a si-simple torsion-free group satisfying $pR \ne R$. -/
 theorem isISI_iff_of_isMixed (hmix : IsMixed G) :
@@ -773,8 +775,8 @@ theorem isISI_iff_of_isMixed (hmix : IsMixed G) :
       exact ht₀ (hval.symm.trans h0)
     exact (isISI_prod_iff_of_isFullyInvariant hTR hTb hRb hTfi).mpr ⟨hTsis, hRsis, hfRT⟩
 
-/-- Proposition 2.19: A non-zero divisible group $D$ is an ISI-group if and only if $D$ is
-torsion-free. -/
+/-- Proposition 2.20 (`main.tex:434-435`): A non-zero divisible group $D$ is an ISI-group if and
+only if $D$ is torsion-free. -/
 theorem isISI_iff_isAddTorsionFree_of_isDivisible {D : Type*} [AddCommGroup D] [Nontrivial D]
     [AddCommGroup.IsDivisible D] :
     IsISI D ↔ IsAddTorsionFree D := by
@@ -857,7 +859,7 @@ theorem isISI_iff_isAddTorsionFree_of_isDivisible {D : Type*} [AddCommGroup D] [
   · intro htf
     exact isSISimple_of_isDivisible_of_isAddTorsionFree.isISI
 
-/-- Proposition 2.13: A non-reduced group $G$ is an ISI-group if and
+/-- Proposition 2.14 (`main.tex:377-378`): A non-reduced group $G$ is an ISI-group if and
 only if $G = D \oplus R$ (`IsCompl D R`), where $D$ is a non-zero torsion-free divisible group
 and $R$ is a torsion-free group with only trivial strongly invariant subgroups. -/
 theorem isISI_iff_of_not_isReduced (hnotred : ¬ AddCommGroup.IsReduced G) :

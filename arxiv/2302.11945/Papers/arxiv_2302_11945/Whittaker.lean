@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,7 +31,7 @@ hypergeometric function `Complex.kummerM`
 (`PaperLib.Analysis.SpecialFunctions.Hypergeometric.Kummer`), proves Whittaker's second-order
 linear ODE on `Complex.slitPlane`, and derives the exact coordinate-transformed ODEs used in
 Sections 3.3 ($D_{\mathrm{III}}$) and 4 ($\mathfrak{Q}(5)$) of Marquette–Zhang–Zhang
-(`arXiv:2302.11945v1`).
+(`arXiv:2302.11945v2`).
 
 ## Main declarations
 
@@ -45,14 +45,14 @@ Sections 3.3 ($D_{\mathrm{III}}$) and 4 ($\mathfrak{Q}(5)$) of Marquette–Zhang
 
 ## Source correspondence
 
-* Section 3.3 (lines 599–602) and Section 4 (lines 766–769) of `arXiv:2302.11945v1`.
+* Section 3.3 (lines 599–602) and Section 4 (lines 766–769) of `arXiv:2302.11945v2`.
 
 ## Formalization Notes
 
-* In `arXiv:2302.11945v1` lines 601–602 ($D_{\mathrm{III}}$), the Whittaker argument and first
+* In `arXiv:2302.11945v2` lines 601–602 ($D_{\mathrm{III}}$), the Whittaker argument and first
   index were misprinted; the exact separated ODE holds with `z(v) = 2 √(β E) exp(v)` and
   `κ_W = (2 α E + c₃) / (2 √(β E))`.
-* In `arXiv:2302.11945v1` lines 768–769 ($\mathfrak{Q}(5)$), the Whittaker second index omitted
+* In `arXiv:2302.11945v2` lines 768–769 ($\mathfrak{Q}(5)$), the Whittaker second index omitted
   `E` (`√(4 + c₀²) / (2 c₀)` vs the true `√(c₀² + 4 E) / (2 c₀)`) and `z(x)` misprinted
   `4 a₂ E √λ / c₁ + 2 x √λ` in place of `2 √(-λ) (x + c₂ / c₁)`.
 -/

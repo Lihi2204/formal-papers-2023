@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Worst-Case OFDM NCJT, Phase Diversity Concentration, and Outage Rates
 
 Formalization of Section IV.B and Appendices E–F (`prop:R_worstcase`, `prop:hoeffding`, and
-`prop:R_out_worstcase`) of Miretti, Caire, and Stańczak (`arXiv:2308.02324v1`), under standard Lean
+`prop:R_out_worstcase`) of Miretti, Caire, and Stańczak (`arXiv:2308.02324v3`), under standard Lean
 axioms.
 
 * `counterexample_prop_R_worstcase_of_lt_half`, `counterexample_prop_R_worstcase`,

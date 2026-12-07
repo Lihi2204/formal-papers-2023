@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mostafa Einollahzadeh,
    "Minimum trace norm of real symmetric and Hermitian matrices with zero diagonal",
-   arXiv:2309.14958 (v1), https://arxiv.org/abs/2309.14958v1. Original paper copyright (c) 2023
+   arXiv:2309.14958 (v2), https://arxiv.org/abs/2309.14958v2. Original paper copyright (c) 2023
    Mostafa Einollahzadeh, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ unity, and derives the vector outer-product corollary.
 
 Formalizes Section 4 (Lemma 5 `\label{clem2}` and Corollary 1 `\label{cor1}`) and Section 6
 (`\label{clem2sec}`, Steps 3–4 and induction) of Mostafa Einollahzadeh, *Minimum trace norm of
-real symmetric and Hermitian matrices with zero diagonal*, `arXiv:2309.14958v1`.
+real symmetric and Hermitian matrices with zero diagonal*, `arXiv:2309.14958v2`.
 
 ## Formalization Notes
 

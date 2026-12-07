@@ -1,5 +1,7 @@
 # On topology expansion using ideals (`arXiv:2312.03197`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Anika Njamcul and Aleksandar Pavlović, *On topology expansion using ideals* (`arXiv:2312.03197`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with the three minor statement discrepancies documented in [Formalization Notes](#formalization-notes) accompanied by counterexamples and sharp repairs.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of Anika Njamcul and Aleksandar Pavlović, *On topology 
 - **Title**: *On topology expansion using ideals*
 - **Author(s)**: Anika Njamcul, Aleksandar Pavlović
 - **Copyright**: Copyright © 2023 Anika Njamcul, Aleksandar Pavlović (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.03197 (`arXiv:2312.03197`); arXiv math.GN (2023)
+- **Source**: https://arxiv.org/abs/2312.03197 (`arXiv:2312.03197v1`); arXiv math.GN (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

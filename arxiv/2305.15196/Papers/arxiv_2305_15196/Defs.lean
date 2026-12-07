@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joonhun Lee, Myeongho Jeon, Myungjoo Kang,
-   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v1),
+   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v3),
    https://arxiv.org/abs/2305.15196. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the foundational spaces, multi-source forecasting risk, d
 stacking N-BEATS architecture, stack-wise marginal feature probability measures, coordinate
 normalizing maps (`softmax` and `tanh`), and multilayer ReLU / basis-expansion operators from
 Joonhun Lee, Myeongho Jeon, Myungjoo Kang, and Kyunghyun Park, *Feature-aligned N-BEATS with
-Sinkhorn divergence* (`arXiv:2305.15196v1`), Sections 2, 3.1, 3.3, and Appendix A.
+Sinkhorn divergence* (`arXiv:2305.15196v3`), Sections 2, 3.1, 3.3, and Appendix A.
 
 All Euclidean spaces are represented on canonical `EuclideanSpace ℝ (Fin d)` (`PiLp 2`) carriers,
 feedforward ReLU layers and networks reuse `NeuralNetwork.AffineLayer` and `NeuralNetwork.ANNChain`,
@@ -54,7 +54,7 @@ and domain distributions are represented on `MeasureTheory.Measure` with `Measur
 
 ## Source correspondence
 
-From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
+From `iclr2024_final.tex` (`arXiv:2305.15196v3`):
 * Section 2, Eq. (2.1) (lines 118–125): `forecastingRisk`, `optimalForecastingRisk`.
 * Eq. (2.2)–(2.4) (lines 127–146):
   `residualOp`, `blockInput`, `stackForecast`, `blockRecurrenceInput`, `nbeatsForecast`.

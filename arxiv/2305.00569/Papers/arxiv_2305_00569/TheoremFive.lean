@@ -3,8 +3,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Antal Joós,
-"Covering the Crosspolytope with Crosspolytopes", arXiv:2305.00569 (v1),
-https://arxiv.org/abs/2305.00569v1. Original paper copyright (c) 2023 Antal Joós,
+"Covering the Crosspolytope with Crosspolytopes", arXiv:2305.00569 (v2),
+https://arxiv.org/abs/2305.00569v2. Original paper copyright (c) 2023 Antal Joós,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -24,7 +24,7 @@ public import Papers.arxiv_2305_00569.TwoDPlusFourLower
 Lean 4 formalization of Theorem 5 ($\gamma_{2d + 4}^d(K^d) = (2d - 3)/(2d - 1)$ for $d = 4$ and
 $\le (2d - 3)/(2d - 1)$ for $d \ge 5$), the four named facet node points $n_{1,1}$, $n_{10,3}$,
 $n_{12,3}$, $n_{14,1}$, and the conditional unification with Conjecture 3 for all $d \ge 4$ from
-Antal Joós, *Covering the Crosspolytope with Crosspolytopes* (`arXiv:2305.00569v1`, lines 472–523).
+Antal Joós, *Covering the Crosspolytope with Crosspolytopes* (`arXiv:2305.00569v2`, lines 472–523).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Antal Joós, *Covering the Crosspolytope with Crosspolytopes* (`arXiv:2305.00569
 - **Conditional unification with Conjecture 3 ($4 \le d$)**:
   `Papers.arxiv_2305_00569.coveringFunctional_unitCrossPolytope_two_mul_add_four_of_conjecture`.
 
-## Source correspondence (`arXiv:2305.00569v1`, `main.tex`)
+## Source correspondence (`arXiv:2305.00569v2`, `main.tex`)
 
 - Lines 472–474 (Theorem 5):
   `Papers.arxiv_2305_00569.coveringFunctional_unitCrossPolytope_two_mul_add_four_four`,

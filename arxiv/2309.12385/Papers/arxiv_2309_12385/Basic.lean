@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,23 +37,21 @@ definitions on `EuclideanSpace ℝ (Fin 8)`.
 
 ## Source correspondence
 
-* Paper: `arXiv:2309.12385v1` (`Template3.tex`).
-* Full co-infection ODE system `\label{model1}` (`Template3.tex:261-282`) and
-  `\label{sec-coinfection}`:
-  `\label{kappas}`,
-  `\label{jacobian}` (`Template3.tex:700-844`).
-* Optimal control formulation `\label{sec-optimal-control}`: `\label{model_ocp}`, and
-  Appendix A.8 (`Template3.tex:849-930`, `Template3.tex:1481-1505`).
+* Paper: `arXiv:2309.12385v2` (`Template3.tex`).
+* Full co-infection ODE system Eq. (2.1) (`Template3.tex:261-282`) and Section 3:
+  Eq. (3.1), Eq. (3.6) (`Template3.tex:700-844`).
+* Optimal control formulation (Section 4): Eq. (4.1) and Appendix A.8
+  (`Template3.tex:849-930, 1481-1505`).
 
 ## Formalization Notes
 
-* `\label{model_ocp}` (`Template3.tex:877`) includes a fixed terminal state `X(T) = X_f` alongside
+* Eq. (4.1) (`Template3.tex:877`) includes a fixed terminal state `X(T) = X_f` alongside
   `X(0) = X₀`, conflicting with the free-terminal existence (`Template3.tex:907`) and adjoint
   transversality `p(T) = 0` (`Template3.tex:919, 1498`); `IsOCPSolution` formalizes the
   initial-value system (`X 0 = X₀`), and `OptimalControlWellPosed.lean` proves mosquito-sum
   conservation (`isOCPSolution_mosquito_sum_eq_div`) and terminal unreachability
   (`exists_ocp_terminal_state_unreachable`).
-* In `\label{Prop-OCP-2}` (`Template3.tex:920-926`) and Appendix A.8 (`Template3.tex:1486-1503`),
+* In Proposition 5 (`Template3.tex:920-926`) and Appendix A.8 (`Template3.tex:1486-1503`),
   the printed control formula omits clamping onto `[0, η_i^max]` and omits the factor `ω₁` on
   `(p₄ - p₃) * I_h * β_m * I_m` in `η₁*`; `ocpControlFormula` and `ocpAdjointRHS` record the
   exact Hamiltonian minimization and adjoint equations while `ocpControlPrinted` records the
@@ -424,8 +422,8 @@ theorem isAdmissibleControl_def (T η₁_max η₂_max η₃_max : ℝ) (η : �
         ∀ t ∈ Icc 0 T, η t ∈ ocpControlSet η₁_max η₂_max η₃_max := by rfl
 
 /-- Carathéodory absolutely continuous state trajectory `X` on `[0, T]` solving the controlled
-co-infection ODE system `\label{model_ocp}` from initial condition `X 0 = X₀` (the free-terminal
-formulation matching `\label{Prop_existence_OCP}` and `\label{Prop-OCP-2}`; fixed `X(T) = X_f` at
+co-infection ODE system Eq. (4.1) from initial condition `X 0 = X₀` (the free-terminal
+formulation matching Proposition 4 and Proposition 5; fixed `X(T) = X_f` at
 `Template3.tex:877` is refuted in `exists_ocp_terminal_state_unreachable`). -/
 def IsOCPSolution (Λ β_m β_z β_h σ₁ σ₂ μ μ_z μ_h μ_hz δ_z ω₁ ω₂ ε Λ_m α_m μ_m T : ℝ)
     (X₀ : EuclideanSpace ℝ (Fin 8)) (η : ℝ → Fin 3 → ℝ)
@@ -593,7 +591,7 @@ theorem ocpControlUnclamped_def (β_m β_z β_h σ₁ σ₂ ω₁ ω₂ α_m d�
         (p 3 - p 1) * ω₂ * β_h * x 1 * x 2) / d₃ := by rfl
 
 /-- Box-projected Pontryagin optimal control law `η_i* = min(η_i^max, max(0, η̃_i))` minimizing
-`ocpHamiltonian` over `ocpControlSet η₁_max η₂_max η₃_max` (repaired `\label{asser1-3}`). -/
+`ocpHamiltonian` over `ocpControlSet η₁_max η₂_max η₃_max` (repaired Eq. (4.6)). -/
 noncomputable def ocpControlFormula
     (β_m β_z β_h σ₁ σ₂ ω₁ ω₂ α_m d₁ d₂ d₃ η₁_max η₂_max η₃_max : ℝ)
     (x p : EuclideanSpace ℝ (Fin 8)) : Fin 3 → ℝ :=
@@ -632,7 +630,7 @@ theorem ocpControlFormula_def
       min η₃_max (max 0
         (ocpControlUnclamped β_m β_z β_h σ₁ σ₂ ω₁ ω₂ α_m d₁ d₂ d₃ x p 2)) := by rfl
 
-/-- Printed unclamped control formula in `\label{asser1-3}` (`Template3.tex:920-926`), which omits
+/-- Printed unclamped control formula in Eq. (4.6) (`Template3.tex:920-926`), which omits
 projection onto `[0, η_i^max]` and omits `ω₁` in the first component. -/
 noncomputable def ocpControlPrinted (β_m β_z β_h σ₁ σ₂ ω₁ ω₂ α_m d₁ d₂ d₃ : ℝ)
     (x p : EuclideanSpace ℝ (Fin 8)) : Fin 3 → ℝ :=

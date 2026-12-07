@@ -1,8 +1,10 @@
-# Optimal Data Pooling for Shared Learning in Maintenance Operations (`arXiv:2308.12670v1`)
+# Optimal Data Pooling for Shared Learning in Maintenance Operations (`arXiv:2308.12670v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `paper.tex` (`arXiv:2308.12670v1`).
+All references below are to the compiled LaTeX source `paper.tex` (`arXiv:2308.12670v2`).
 
 ### 1. One-Period-to-Horizon (`t = T - 1`) Bellman Formulas (`paper.tex:395,399`)
 
@@ -43,14 +45,14 @@ All references below are to the compiled LaTeX source `paper.tex` (`arXiv:2308.1
 - **Title**: *Optimal data pooling for shared learning in maintenance operations*
 - **Author(s)**: Collin Drent, Melvin Drent, Geert-Jan van Houtum
 - **Copyright**: Copyright © 2023 Collin Drent, Melvin Drent, Geert-Jan van Houtum (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.12670 (`arXiv:2308.12670v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2308.12670 (`arXiv:2308.12670v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory contains a complete Lean 4 formalization of all theoretical results in Collin Drent, Melvin Drent, and Geert-Jan van Houtum, *Optimal data pooling for shared learning in maintenance operations* (`arXiv:2308.12670v1`, `paper.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This directory contains a complete Lean 4 formalization of all theoretical results in Collin Drent, Melvin Drent, and Geert-Jan van Houtum, *Optimal data pooling for shared learning in maintenance operations* (`arXiv:2308.12670v2`, `paper.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Gamma–Poisson Bayesian Learning & Stochastic Dominance (Section 2, Equations 1–2, Lemma 1, Appendix A.1)**:
    - Initial Gamma rate prior $\Lambda \sim \mathrm{Gamma}(\alpha_0, \beta_0)$ with mean $\mathbb{E}[\Lambda] = \alpha_0 / \beta_0$, coefficient of variation $\mathrm{cv}_\Lambda = 1 / \sqrt{\alpha_0}$, and inverse reparameterization.
@@ -79,4 +81,4 @@ Empirical simulation tables in Section 5 (`Table 1`, `Table 2`, `Figure 2`) are 
 - [`Papers/arxiv_2308_12670/MaintenanceStructure.lean`](Papers/arxiv_2308_12670/MaintenanceStructure.lean): Propositions 1–3, non-monotonicity witness, and Section 5 relative savings.
 - [`Papers/arxiv_2308_12670/SparePartsMDP.lean`](Papers/arxiv_2308_12670/SparePartsMDP.lean): Spare parts inventory MDP, Theorem 2, and Proposition 4.
 - [`Papers/arxiv_2308_12670/SparePartsPolicy.lean`](Papers/arxiv_2308_12670/SparePartsPolicy.lean): Proposition 5, Proposition 6, joint order-up-to optimality, and strict monotonicity witness.
-- `## Formalization Notes`: Minor statement and proof discrepancies observed in `arXiv:2308.12670v1`.
+- `## Formalization Notes`: Minor statement and proof discrepancies observed in `arXiv:2308.12670v2`.

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ananthan Nambiar, Chao Pan, Vishal Rana,
    Mahdi Cheraghchi, João Ribeiro, Sergei Maslov, Olgica Milenkovic, "Semi-Quantitative Group
    Testing for Efficient and Accurate qPCR Screening of Pathogens with a Wide Range of Loads",
-   arXiv:2307.16352 (v1), https://arxiv.org/abs/2307.16352v1. Original paper copyright (c) 2023
+   arXiv:2307.16352 (v2), https://arxiv.org/abs/2307.16352v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 Formalization of the main-text algorithms, deterministic zero-false-negative guarantees, dilution
 sensitivity limits, linear-logarithmic viral-load $Ct$ calibration properties, and logistic
-false-negative rate (FNR) curve from Nambiar et al. (`arXiv:2307.16352v1`), proved under standard
+false-negative rate (FNR) curve from Nambiar et al. (`arXiv:2307.16352v2`), proved under standard
 Lean axioms.
 
 ## Main declarations

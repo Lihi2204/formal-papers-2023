@@ -19,7 +19,7 @@ public import Papers.arxiv_2310_19370.Defs
 
 This module defines the canonical semidirect-product group carriers and presentation isomorphisms
 for the four finite non-abelian groups defined by explicit presentations in the classification of
-connected integral cubic generalized Cayley graphs (`arXiv:2310.19370v1`, Section 4):
+connected integral cubic generalized Cayley graphs (`arXiv:2310.19370v2`, Section 4):
 
 1. `Frobenius20` ($F_{5,4} = \langle a, b \mid a^5 = b^4 = 1, b^{-1} a b = a^2 \rangle$), realized
    as `SplitMetacyclicGroup 5 4 3 _`.
@@ -48,7 +48,7 @@ All declarations below reside in `namespace Papers.«arxiv-2310.19370»`:
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 4, proof of the non-abelian classification theorem (Cases 5–7):
+`arXiv:2310.19370v2`, Section 4, proof of the non-abelian classification theorem (Cases 5–7):
 
 * Case 5 ($|G| = 20$, $F_{5,4}$): `Frobenius20`, `frobenius20_relations`.
 * Case 6 ($|G| = 24$, $U_{24}$ and $V_{24}$): `MetacyclicU24`, `metacyclicU24_relations`,

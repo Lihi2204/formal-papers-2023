@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,17 +25,19 @@ import Mathlib.Tactic.Linarith
 
 Formalization of the Section 6.2.1 Move-Item neighborhood (`sn-article.tex:308-314`) from
 da Silva, Borges, and Schouery, *Fast Neighborhood Search Heuristics for the Colored Bin Packing
-Problem* (`arXiv:2310.04471v1`), verified under standard Lean axioms. The Hard BFD and
+Problem* (`arXiv:2310.04471v2`), verified under standard Lean axioms. The Hard BFD and
 Two-by-Two Auxiliary Algorithm bridges live in `AuxBridges.lean`:
 
 1. **Move-Item neighborhood (`IsValidMoveItem`, `applyMoveItem`)**: feasibility characterization,
+   residual-capacity formulas (`resCap_moveItemBin_src`, `resCap_moveItemBin_dst`),
    pattern preservation, bin count transition (`applyMoveItem_bins_length`), fixed-item residual
    dominance (`applyMoveItem_dominance_of_resCap_le`, `applyMoveItem_dominance_of_resCap_lt`),
    and exact improvement criterion (`applyMoveItem_objH_lt_iff`).
 2. **Quadratic and linear-time search (`moveItemQuad`, `moveItemFast`)**: equivalence of the
-   `O(n^2)` scan (`sn-article.tex:311`) and the `O(n)` Auxiliary Algorithm implementation
-   (`sn-article.tex:313`, `moveItemFast_steps_le`, `moveItemFast_correct`,
-   `moveItemQuad_obj_eq_moveItemFast`), plus best-improvement local search (`bestMoveItemPacking`).
+   `O(n^2)` scan (`sn-article.tex:311`) and the `Θ(n)` Auxiliary Algorithm implementation
+   (`sn-article.tex:313`, `moveItemFast_steps_ge`, `moveItemFast_steps_le`,
+   `moveItemFast_steps_theta`, `moveItemFast_correct`, `moveItemQuad_obj_eq_moveItemFast`), plus
+   best-improvement local search (`bestMoveItemPacking`).
 
 ## Source correspondence
 
@@ -717,11 +719,26 @@ theorem moveItemFast_steps_le_aux (inst : CBPPInstance ι κ) (S : CBPPPacking i
   rw [moveItemFastSteps_def, ← resCapSortedBins_length inst S]
   exact auxMoveAlg_steps_le inst (auxItems inst) (resCapSortedBins inst S) (moveItemExcl inst S)
 
-/-- Linear `Θ(n)` step bound: `moveItemFastSteps inst S ≤ 6 * Fintype.card ι`. -/
+/-- Linear `O(n)` step upper bound: `moveItemFastSteps inst S ≤ 6 * Fintype.card ι`. -/
 theorem moveItemFast_steps_le (inst : CBPPInstance ι κ) (S : CBPPPacking inst) :
     moveItemFastSteps inst S ≤ 6 * Fintype.card ι := by
   have h1 := moveItemFast_steps_le_aux inst S
   have hlen_i := auxItems_length inst; have hlen_b := S.length_le_card; omega
+
+/-- Matching linear `Ω(n)` step lower bound: `Fintype.card ι ≤ moveItemFastSteps inst S`. -/
+theorem moveItemFast_steps_ge (inst : CBPPInstance ι κ) (S : CBPPPacking inst) :
+    Fintype.card ι ≤ moveItemFastSteps inst S := by
+  rw [moveItemFastSteps_def]
+  have h1 := auxMoveAlg_steps_ge inst (auxItems inst) (resCapSortedBins inst S)
+    (moveItemExcl inst S)
+  have hlen_i := auxItems_length inst
+  omega
+
+/-- Combined two-sided `Θ(n)` step bound for `moveItemFast` (`sn-article.tex:313`). -/
+theorem moveItemFast_steps_theta (inst : CBPPInstance ι κ) (S : CBPPPacking inst) :
+    Fintype.card ι ≤ moveItemFastSteps inst S ∧
+      moveItemFastSteps inst S ≤ 6 * Fintype.card ι :=
+  ⟨moveItemFast_steps_ge inst S, moveItemFast_steps_le inst S⟩
 
 /-- Exact optimality of `moveItemFast`: returns `none` iff no valid Move-Item move exists, and
 otherwise returns a globally optimal valid Move-Item move minimizing `objH`. -/

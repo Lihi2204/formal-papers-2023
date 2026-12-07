@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yann Disser, Nils Mosis, "A unified worst
-   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v1),
+   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v2),
    https://arxiv.org/abs/2309.14034. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ This module formalizes an explicit `9 * n - 3`-switch PolicyIteration execution 
 and total deterministic pivot rule (`errataStep`) on `dantzigMDP` (`n ≥ 2`, any transition
 probabilities `p v ∈ (0, 1]`) satisfying the literal wording of conditions `(a)` and `(b)` of
 Lemma `pr conditions` (`main_arXiv.tex`, lines 1747–1754 of
-`arXiv:2309.14034v1`) while reaching the optimal policy `twinPolicy (optBlandPolicy)` in linear
+`arXiv:2309.14034v2`) while reaching the optimal policy `twinPolicy (optBlandPolicy)` in linear
 length `9 * n - 3` (`15` switches at `n = 2`).
 
 ## Main declarations
@@ -32,7 +32,7 @@ length `9 * n - 3` (`15` switches at `n = 2`).
 ## Source correspondence
 
 * `main_arXiv.tex`: Lemma `\label{pr conditions}` (lines
-  1747–1772 of `arXiv:2309.14034v1`).
+  1747–1772 of `arXiv:2309.14034v2`).
 
 ## Formalization Notes
 

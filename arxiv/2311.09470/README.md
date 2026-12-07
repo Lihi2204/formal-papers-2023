@@ -1,11 +1,13 @@
-# Impact of a Block Structure on the Lotka-Volterra Model (`arXiv:2311.09470v1`)
+# Impact of a Block Structure on the Lotka-Volterra Model (`arXiv:2311.09470v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Impact of a block structure on the Lotka-Volterra model*
 - **Author(s)**: Maxime Clenet, François Massol, Jamal Najim
 - **Copyright**: Copyright © 2023 Maxime Clenet, François Massol, Jamal Najim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.09470 (`arXiv:2311.09470v1`); arXiv q-bio.PE (2023)
+- **Source**: https://arxiv.org/abs/2311.09470 (`arXiv:2311.09470v4`); arXiv q-bio.PE (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,7 +19,7 @@ derivations, and appendix results in:
 
 - Maxime Clenet, François Massol, and Jamal Najim,
   *Impact of a block structure on the Lotka-Volterra model*,
-  `arXiv:2311.09470v1` (`Review2_main_maths.tex`).
+  `arXiv:2311.09470v4` (`Review2_main_maths.tex`).
 
 All proved theorems, supporting probability and random-matrix lemmas, and counterexamples are
 verified with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`,
@@ -64,7 +66,7 @@ verified with zero `sorry`s strictly under standard Lean axioms (`propext`, `Cla
 
 ## Module Map
 
-| File | Coverage (`arXiv:2311.09470v1`) |
+| File | Coverage (`arXiv:2311.09470v4`) |
 | :--- | :--- |
 | `Papers/arxiv_2311_09470.lean` | Root umbrella re-exporting all paper modules |
 | `Papers/arxiv_2311_09470/Defs.lean` | Section 1–4 & Appendix A–E canonical definitions (`blockInteractionMatrix`, `qveProfileMatrix`, `IsLVEquilibrium`, `IsFeasibleLVEquilibrium`, `IsNonInvadableEquilibrium`, `IsSurvivingHeuristicsSolution`, `critFeasThreshold`, `stieltjesTransform`, `IsQVESolution`, `IsReducedBlockQVESolution`) |
@@ -83,11 +85,11 @@ verified with zero `sorry`s strictly under standard Lean axioms (`propext`, `Cla
 
 ## Formalization Notes
 
-Four statement discrepancies in `arXiv:2311.09470v1` (`Review2_main_maths.tex`) are accompanied by formal counterexamples and sharp repairs verified in Lean 4 under standard Lean axioms:
+Four statement discrepancies in `arXiv:2311.09470v4` (`Review2_main_maths.tex`) are accompanied by formal counterexamples and sharp repairs verified in Lean 4 under standard Lean axioms:
 
 ### 1. Row Scaling vs. Column Scaling in Theorem 2 (`diag(β)` Order)
 
-* **Source location**: Theorem 2 (Section 2.2, `Review2_main_maths.tex:366`–373), proof display (`Review2_main_maths.tex:445`–452), and Appendix E.2 (`Review2_main_maths.tex:1442`) of `arXiv:2311.09470v1`.
+* **Source location**: Theorem 2 (Section 2.2, `Review2_main_maths.tex:366`–373), proof display (`Review2_main_maths.tex:445`–452), and Appendix E.2 (`Review2_main_maths.tex:1442`) of `arXiv:2311.09470v4`.
 * **Compiled statement**: Assumes `‖diag(β) ((s ⊙ s) + (s ⊙ s)ᵀ)‖_∞ < 1`, equating this left-multiplied matrix norm with `‖S‖_∞` for the variance-profile matrix `S`.
 * **Discrepancy**: Because the `n × n` variance-profile matrix `S` has block `(i, j)` of size `n_i × n_j` with common entry `(s_{ij}^2 + s_{ji}^2) / n`, the absolute sum of each row `k ∈ I_i` sums `n_j = β_j n` terms of value `(s_{ij}^2 + s_{ji}^2) / n`, yielding `∑_j (s_{ij}^2 + s_{ji}^2) β_j`, which is row `i` of `((s ⊙ s) + (s ⊙ s)ᵀ) diag(β)` (right multiplication by `diag(β)`), not `diag(β) ((s ⊙ s) + (s ⊙ s)ᵀ)`. Left multiplication instead scales row `i` by `β_i` and fails whenever community sizes are unequal (`β_1 ≠ β_2`).
 * **Formal counterexample**: `Papers.arxiv_2311_09470.exists_counterexample_paperDiagBetaSymmSq_lt_one` in `Papers/arxiv_2311_09470/Equilibrium.lean` constructs an explicit two-community Gaussian random matrix sequence with `n₁(m) = m + 1`, `n₂(m) = 99(m + 1)` (`β = (1/100, 99/100)`), and positive interaction strengths `s = [[7, 1/√2], [1/√2, 1/100]]`, showing that `‖diag(β) ((s ⊙ s) + (s ⊙ s)ᵀ)‖_∞ = 495099/500000 < 1`, while almost surely eventually `(I - B_m) + (I - B_m)ᵀ` fails to be positive definite.
@@ -95,7 +97,7 @@ Four statement discrepancies in `arXiv:2311.09470v1` (`Review2_main_maths.tex`) 
 
 ### 2. Missing Factor `y` and Extraneous `1 / π` in Stieltjes Point-Mass Recovery
 
-* **Source location**: Proposition 4 (Appendix A, `Review2_main_maths.tex:1178`) of `arXiv:2311.09470v1`.
+* **Source location**: Proposition 4 (Appendix A, `Review2_main_maths.tex:1178`) of `arXiv:2311.09470v4`.
 * **Compiled statement**: States `ν({x}) = (1 / π) lim_{y → 0⁺} Im(g_ν(x + i y))` for every `x ∈ ℝ` and finite measure `ν`.
 * **Discrepancy**: In the Stieltjes transform `g_ν(z) = ∫ (λ - z)⁻¹ dν(λ)`, the imaginary part is `∫ y / ((λ - x)² + y²) dν(λ)`. Multiplying by `y` (without `1 / π`) makes the integrand `y² / ((λ - x)² + y²)` converge boundedly to `1_{λ = x}`, giving `ν({x}) = lim_{y → 0⁺} y Im(g_ν(x + i y))`. Omitting the factor `y` and inserting `1 / π` fails both on measures with atoms and on smooth densities.
 * **Formal counterexamples**: Verified in `Papers/arxiv_2311_09470/StieltjesQVE.lean`:
@@ -105,7 +107,7 @@ Four statement discrepancies in `arXiv:2311.09470v1` (`Review2_main_maths.tex`) 
 
 ### 3. `min` vs. `max` in the Symmetric-`κ` Intra-Community Co-Feasibility Threshold
 
-* **Source location**: Remark 7 (`Review2_main_maths.tex:873`) of `arXiv:2311.09470v1`.
+* **Source location**: Remark 7 (`Review2_main_maths.tex:873`) of `arXiv:2311.09470v4`.
 * **Compiled statement**: From `max(2 β₁ / ν₁² + 2 β₂ / ν₂², 2 β₁ / ν₂² + 2 β₂ / ν₁²) < 1`, infers `ν₁ > min(√(β₁ / (1/2 - β₂ / ν₂²)), √(β₂ / (1/2 - β₁ / ν₂²)))`.
 * **Discrepancy**: For a maximum of two quantities to be strictly less than `1`, **both** quantities must be strictly less than `1`. Solving each inequality for `ν₁` requires `ν₁` to exceed the **maximum** of the two lower bounds rather than the minimum (which coincide only when `β₁ = β₂ = 1/2`, as in Figure 6).
 * **Formal counterexample**: `Papers.arxiv_2311_09470.exists_counterexample_remark7_min` in `Papers/arxiv_2311_09470/PhaseDiagram.lean` exhibits `β = (1/4, 3/4)`, `ν₂ = 2`, and `ν₁ = 1`, where `min(√(4/5), √(12/7)) = √(4/5) < 1 = ν₁` holds, yet the second community violates co-feasibility (`2 β₁ / ν₂² + 2 β₂ / ν₁² = 13/8 > 1`).
@@ -113,7 +115,7 @@ Four statement discrepancies in `arXiv:2311.09470v1` (`Review2_main_maths.tex`) 
 
 ### 4. Placement of `max(β₁, β₂)` in the Isolated Equal-Strength Co-Feasibility Bound
 
-* **Source location**: Section 4.2 (`Review2_main_maths.tex:903`) of `arXiv:2311.09470v1`.
+* **Source location**: Section 4.2 (`Review2_main_maths.tex:903`) of `arXiv:2311.09470v4`.
 * **Compiled statement**: For isolated communities (`s₁₂ = s₂₁ = 0`) with equal intra-community strengths `s₁₁ = s₂₂ = s`, combines `s < 1 / √(2 β₁ log n)` and `s < 1 / √(2 β₂ log n)` into `s < 1 / (√(2 log n) max(β₁, β₂))`.
 * **Discrepancy**: Since `β₁, β₂` appear under the square root in each individual bound, combining both bounds puts `max(β₁, β₂)` inside the square root: `s < 1 / √(2 max(β₁, β₂) log n)`. Placing `max(β₁, β₂) ∈ (0, 1)` outside the square root produces a strictly larger (weaker) threshold `1 / (√(2 log n) max(β₁, β₂)) > 1 / √(2 max(β₁, β₂) log n)`.
 * **Formal counterexample**: `Papers.arxiv_2311_09470.exists_counterexample_isolated_equal_strength_outside_sqrt` in `Papers/arxiv_2311_09470/PhaseDiagram.lean` constructs `β = (1/2, 1/2)` and `s = 1 / √(log n)` for every `n ≥ 2`: here `s < √2 / √(log n) = 1 / (√(2 log n) max(1/2, 1/2))`, yet `‖(s ⊙ s) β‖_∞ = (2 log n)⁻¹ = (s_n^*)²`, violating co-feasibility.

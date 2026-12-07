@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luigi Brugnano, Gianmarco Gurioli, Felice
    Iavernaro, "A shooting-Newton procedure for solving fractional terminal value problems",
-   arXiv:2312.08516v1, https://arxiv.org/abs/2312.08516, DOI:
+   arXiv:2312.08516v5, https://arxiv.org/abs/2312.08516, DOI:
    https://doi.org/10.1016/j.amc.2024.129164. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 
 Establishes shifted Jacobi basis orthonormality, endpoint fractional integrals, nodal continuity,
 Gauss–Jacobi quadrature exactness, Kronecker block-system representations, and Banach contraction
-well-posedness of `FHBVM(k, s)` for `arXiv:2312.08516v1` under standard Lean axioms.
+well-posedness of `FHBVM(k, s)` for `arXiv:2312.08516v5` under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,13 +42,13 @@ well-posedness of `FHBVM(k, s)` for `arXiv:2312.08516v1` under standard Lean axi
 
 ## Source correspondence
 
-- `ShootingNewton5.tex` (`arXiv:2312.08516v1`): Section 3.1
+- `ShootingNewton5.tex` (`arXiv:2312.08516v5`): Section 3.1
   (`\label{sign}`–`\label{PsiT}`, Definition 1 `\label{fhbvm}`, Remark 4 `\label{noncosta}`,
   Remark 5) and Section 4 (line 683 stage fixed-point display).
 
 ## Formalization notes
 
-In `ShootingNewton5.tex` (`arXiv:2312.08516v1`, line 683), the
+In `ShootingNewton5.tex` (`arXiv:2312.08516v5`, line 683), the
 unnumbered fixed-point display writes $h_n \mathcal{I}_s^\alpha \otimes I_m \bm{\gamma}^{n, j}$
 with unexponentiated $h_n$ rather than $h_n^\alpha$ as in `\label{vform}` (line 554).
 `unexponentiatedStageIter_counterexample` shows on a smooth scalar linear step that the

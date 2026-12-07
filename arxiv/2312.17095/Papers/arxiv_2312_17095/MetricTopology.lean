@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ import Mathlib.Tactic.Linarith
 # The Canonical `cs`-Topology Induced by a Metric
 
 Formalization of Section 6 ("The canonical `cs`-topology induced by a metric", lines 2936–3243) of
-Iosif Petrakis, "Topologies of open complemented subsets" (`arXiv:2312.17095v1`), covering:
+Iosif Petrakis, "Topologies of open complemented subsets" (`arXiv:2312.17095v2`), covering:
 
 * Constructive real order preliminaries and negation-of-inequality lemmas (`real_le_iff_not_gt`,
   `real_lt_or_gt_of_lt`, `real_not_lt_zero_and_lt_zero`, `real_not_lt_and_lt`,

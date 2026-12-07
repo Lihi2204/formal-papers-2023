@@ -46,15 +46,14 @@ Pandey, *Connectivity of random graphs after centrality-based vertex removal*
   `giant_edges_exists_iff_one_lt_nuENNReal`, `no_giant_edges_iff_nuENNReal_le_one`,
   `degRemovalProb_giant_vertices_supercritical`, `degRemovalProb_giant_vertices_subcritical`,
   `degRemovalProb_giant_edges_supercritical`, `degRemovalProb_giant_edges_subcritical`:
-  limiting giant edge proportion `giantEdgeProp p r` (eq. `\label{rho1}`) and uniform
+  limiting giant edge proportion `giantEdgeProp p r` (Eq. (A.10)) and uniform
   `degRemovalProb` corollaries.
 
 ## Source correspondence
 
 - `new.tex` (`arXiv:2303.16596v1`):
-  `\label{giant component condition and the proportion of giant}`, `\label{condition for giant}`,
-  `\label{rho}`, `\label{rho1}`, `\label{equation comparison}`, `\label{edges limit}`,
-  and Section 3.1 (lines 258–282, 742–780).
+  Theorem A.2, Eqs. (A.8)--(A.10), Eq. (C.10), Eq. (C.13),
+  and Appendix C.1 (lines 258–282, 742–780).
 -/
 
 public section
@@ -195,7 +194,7 @@ def TendstoUnifDegRemoval {V : ℕ → Type u} [∀ n, Fintype (V n)] [∀ n, De
   ∀ ε : ℝ, 0 < ε → ∀ δ : ℝ, 0 < δ → ∀ᶠ n in atTop, ∀ S : Finset (V n),
     IsDegRemovalSet (d n) (rn n) S → configProb (d n) (fun C ↦ ε ≤ |X n C S - c|) ≤ δ
 
-@[simp] theorem tendstoUnifDegRemoval_iff {V : ℕ → Type u} [∀ n, Fintype (V n)]
+theorem tendstoUnifDegRemoval_iff {V : ℕ → Type u} [∀ n, Fintype (V n)]
     [∀ n, DecidableEq (V n)] (d : ∀ n, V n → ℕ) (rn : ℕ → ℕ → ℝ)
     (X : ∀ n, Configuration (d n) → Finset (V n) → ℝ) (c : ℝ) :
     TendstoUnifDegRemoval d rn X c ↔
@@ -728,7 +727,7 @@ theorem giant_edges_exploded_after_removal_subcritical {V : ℕ → Type u} [∀
       ε / 4 := by rw [mul_comm (2 : ℝ), ← div_div]; linarith
   linarith [hC, habs, hadd]
 
-/-- Supercritical giant edge proportion (Theorem 1.13, eq. `\label{rho1}`): for
+/-- Supercritical giant edge proportion (Theorem A.2, Eq. (A.10)): for
 `1 < nuENNReal p r`, `maxComponentEdges C S / |V n|` converges uniformly over
 `IsDegRemovalSet (d n) (rn n) S` to `giantEdgeProp p r > 0`. -/
 theorem giant_edges_after_removal_supercritical {V : ℕ → Type u} [∀ n, Fintype (V n)]
@@ -795,7 +794,7 @@ theorem giant_edges_after_removal_supercritical {V : ℕ → Type u} [∀ n, Fin
     linarith
   linarith [hm, hu, h1 S hS, h2 S hS, h3 S hS]
 
-/-- Subcritical absence of giant edge component (Theorem 1.13, eq. `\label{rho1}`): for
+/-- Subcritical absence of giant edge component (Theorem A.2, Eq. (A.10)): for
 `nuENNReal p r ≤ 1`, `maxComponentEdges C S / |V n| → 0` uniformly over
 `IsDegRemovalSet (d n) (rn n) S`. -/
 theorem giant_edges_after_removal_subcritical {V : ℕ → Type u} [∀ n, Fintype (V n)]

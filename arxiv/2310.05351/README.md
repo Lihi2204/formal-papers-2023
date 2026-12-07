@@ -1,12 +1,14 @@
-# Generalized Neural Collapse for a Large Number of Classes (`arXiv:2310.05351v1`)
+# Generalized Neural Collapse for a Large Number of Classes (`arXiv:2310.05351v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All references below are to the compiled source `iclr2024_conference.tex` (and its included files under `ICLR_2024/`) of *Generalized Neural Collapse for a Large Number of Classes* (`arXiv:2310.05351v1`).
+All references below are to the compiled source `iclr2024_conference.tex` (and its included files under `ICLR_2024/`) of *Generalized Neural Collapse for a Large Number of Classes* (`arXiv:2310.05351v3`).
 
 ### 1. Theorem 3.5 (, Section 3.2 & Appendix C.5): One-Dimensional Boundary Case (`d = 1`, `K ≥ 3`)
 
-- **Compiled statement (`arXiv:2310.05351v1`, Section 3.2, `ICLR_2024/sections/3_main_results.tex`, lines 197–203; Appendix C.5, `ICLR_2024/appendix/proof_GNC1.tex`, lines 319–350)**:
+- **Compiled statement (`arXiv:2310.05351v3`, Section 3.2, `ICLR_2024/sections/3_main_results.tex`, lines 197–203; Appendix C.5, `ICLR_2024/appendix/proof_GNC1.tex`, lines 319–350)**:
   Theorem 3.5 states without restriction on the feature dimension $d$ that for any global minimizer $(\mathbf{W}^\star, \mathbf{H}^\star)$ of the spherical HardMax problem and any class $k$ that is not a rattler of $\mathbf{W}^\star$,
   $$\overline{\mathbf{h}}_k^\star \doteq \mathbf{h}_{k,1}^\star = \cdots = \mathbf{h}_{k,n}^\star = \mathcal{P}_{\mathbb{S}^{d-1}}\!\left(\mathbf{w}_k^\star - \mathcal{P}_{\{\mathbf{w}_j^\star\}_{j \in [K] \setminus k}}(\mathbf{w}_k^\star)\right).$$
 - **Formalization note**:
@@ -19,7 +21,7 @@ All references below are to the compiled source `iclr2024_conference.tex` (and i
 
 ### 2. Theorem 3.3, Bullet 2 (, Section 3.2 & Appendix C.4): Matrix Factorization of Simplex ETFs for `K = d + 1`
 
-- **Compiled statement (`arXiv:2310.05351v1`, Section 3.2, `ICLR_2024/sections/3_main_results.tex`, line 172)**:
+- **Compiled statement (`arXiv:2310.05351v3`, Section 3.2, `ICLR_2024/sections/3_main_results.tex`, line 172)**:
   For $K \le d + 1$, Theorem 3.3 states that $\{\mathbf{w}_k^\star\}$ forms a simplex ETF, written in matrix form as $\mathbf{W}^\star = \sqrt{\frac{K}{K-1}}\mathbf{P}(\mathbf{I}_K - \frac{1}{K}\mathbf{1}_K \mathbf{1}_K^\top)$ for some orthonormal $\mathbf{P} \in \mathbb{R}^{d \times K}$.
 - **Formalization note**:
   When $K = d + 1$ (for example, $d = 2$ and $K = 3$), a $d \times (d+1)$ real matrix $\mathbf{P}$ has rank at most $d < d + 1$ and cannot have orthonormal columns ($\mathbf{P}^\top \mathbf{P} = \mathbf{I}_K$). Instead, for all $2 \le K \le d + 1$ there exists a partial isometry $\mathbf{P} \in \mathbb{R}^{d \times K}$ satisfying $\mathbf{P}^\top \mathbf{P} = \mathbf{I}_K - \frac{1}{K}\mathbf{1}_K \mathbf{1}_K^\top$; when $K \le d$, $\mathbf{P}$ can be chosen with orthonormal columns ($\mathbf{P}^\top \mathbf{P} = \mathbf{I}_K$), and when $K = d + 1$, $\mathbf{P}$ can be chosen with orthonormal rows ($\mathbf{P}\mathbf{P}^\top = \mathbf{I}_d$).
@@ -30,7 +32,7 @@ All references below are to the compiled source `iclr2024_conference.tex` (and i
 
 ### 3. Appendix C.4 (, Bullet 4): Dimension Restriction (`d = 1` Counterexample) and Open Status for `K → ∞` Equidistribution
 
-- **Compiled statement (`arXiv:2310.05351v1`, Appendix C.4, `ICLR_2024/appendix/proof_GNC1.tex`, lines 117–119)**:
+- **Compiled statement (`arXiv:2310.05351v3`, Appendix C.4, `ICLR_2024/appendix/proof_GNC1.tex`, lines 117–119)**:
   Bullet 4 of the restated Theorem 3.3 in Appendix C.4 states without restriction on $d$ or proof that as $K \to \infty$, the points of a Softmax Code are uniformly distributed on $\mathbb{S}^{d-1}$.
 - **Formalization note**:
   1. When $d = 1$ and $K \ge 3$, $\mathbb{S}^0 = \{-1, +1\}$ has cardinality $2$, so $\rho_{\text{one-vs-rest}}(\mathbf{W}) = 0$ for every $\mathbf{W} \in \mathrm{OB}(1, K)$ and every configuration is a Softmax Code; in particular, the constant configuration $w_k = e_0$ is a Softmax Code for all $K \ge 3$ whose empirical averages converge to $f(e_0)$ rather than the uniform surface integral $\frac{1}{2}(f(e_0) + f(-e_0))$. Thus $2 \le d$ is required.
@@ -44,14 +46,14 @@ All references below are to the compiled source `iclr2024_conference.tex` (and i
 - **Title**: *Generalized Neural Collapse for a Large Number of Classes*
 - **Author(s)**: Jiachen Jiang, Jinxin Zhou, Peng Wang, Qing Qu, Dustin Mixon, Chong You, Zhihui Zhu
 - **Copyright**: Copyright © 2023 Jiachen Jiang, Jinxin Zhou, Peng Wang, Qing Qu, Dustin Mixon, Chong You, Zhihui Zhu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.05351 (`arXiv:2310.05351v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2310.05351 (`arXiv:2310.05351v3`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, lemmas, propositions, and theorems in Sections 2 and 3, Appendix A, and Appendix C of `arXiv:2310.05351v1` (`iclr2024_conference.tex`), verified in Lean 4 strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms. All declarations live inside `namespace Papers.arxiv_2310_05351` and are stated on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`EuclideanSpace ℝ (Fin d)`, `Metric.sphere`, `convexHull ℝ`, `Matrix`, `Matrix.covariancePseudoInverse`, `Finset.logSumExp`, `TauCeti.Probability.uniformSphereMeasure`, and `InnerProductGeometry.OneVsRestSphereCodeEquidistributionConjecture`).
+This formalization covers all definitions, lemmas, propositions, and theorems in Sections 2 and 3, Appendix A, and Appendix C of `arXiv:2310.05351v3` (`iclr2024_conference.tex`), verified in Lean 4 strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms. All declarations live inside `namespace Papers.arxiv_2310_05351` and are stated on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`EuclideanSpace ℝ (Fin d)`, `Metric.sphere`, `convexHull ℝ`, `Matrix`, `Matrix.covariancePseudoInverse`, `Finset.logSumExp`, `TauCeti.Probability.uniformSphereMeasure`, and `InnerProductGeometry.OneVsRestSphereCodeEquidistributionConjecture`).
 
 The `K → ∞` weak-star equidistribution statement in Appendix C.4 (bullet 4) is proved unconditionally in dimension `d = 2` (`softmaxCode_circle_weakStar_tendsto_uniformSphereMeasure`), refuted in dimension `d = 1` (`softmaxCode_d_eq_one_non_equidistribution_counterexample`), and formalized conditionally in general dimension `2 ≤ d` (`softmaxCode_weakStar_tendsto_uniformSphereMeasure_of_conjecture`) assuming the open spherical-code equidistribution conjecture `InnerProductGeometry.OneVsRestSphereCodeEquidistributionConjecture` defined in [`PaperLib/Geometry/Sphere/SphereCodeEquidistribution.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Geometry/Sphere/SphereCodeEquidistribution.lean). Empirical experiments and numerical plots (Section 4 and Appendix B) are outside the scope of formal mathematical proof. See `## Formalization Notes` for boundary-case formalization notes and compiling Lean counterexamples.
 

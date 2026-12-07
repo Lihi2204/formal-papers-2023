@@ -1,9 +1,11 @@
-# `arXiv:2303.13142v1`: Hadamard and Vandermonde Determinants and Polynomial Root Approximation
+# `arXiv:2303.13142v2`: Hadamard and Vandermonde Determinants and Polynomial Root Approximation
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization (`v4.36.0`, `module` system) of M. M. Chernyavskij, A. V. Lebedev, and
 Yu. V. Trubnikov, *Hadamard and Vandermonde determinants and
 Bernoulli–Euler–Lagrange–Aitken–Nikiporets type numerical method for roots of polynomials*
-(`arXiv:2303.13142v1`).
+(`arXiv:2303.13142v2`).
 
 ## Source & Attribution
 
@@ -12,7 +14,7 @@ Bernoulli–Euler–Lagrange–Aitken–Nikiporets type numerical method for roo
 - **Authors**: M. M. Chernyavskij, A. V. Lebedev, Yu. V. Trubnikov
 - **Copyright**: Copyright © 2023 M. M. Chernyavskij, A. V. Lebedev, Yu. V. Trubnikov (retained
   under the source license)
-- **Source**: https://arxiv.org/abs/2303.13142 (formalized version: `arXiv:2303.13142v1`,
+- **Source**: https://arxiv.org/abs/2303.13142 (formalized version: `arXiv:2303.13142v2`,
   `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   https://creativecommons.org/licenses/by/4.0/ (full legal code:
@@ -22,7 +24,7 @@ Bernoulli–Euler–Lagrange–Aitken–Nikiporets type numerical method for roo
   (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv-2303.13142` (and
   [`Papers/arxiv_2303_13142.lean`](Papers/arxiv_2303_13142/)) together with `README.md` constitute an
-  AI-generated formalization adapted from the preprint `arXiv:2303.13142v1`, translating its
+  AI-generated formalization adapted from the preprint `arXiv:2303.13142v2`, translating its
   definitions, theorems, corollaries, examples, and proofs into machine-checked Lean 4 code and
   recording statement repairs and counterexamples where needed. No endorsement by or affiliation with
   the original authors or copyright holders is implied.
@@ -32,7 +34,7 @@ Bernoulli–Euler–Lagrange–Aitken–Nikiporets type numerical method for roo
 - **Umbrella module**: [`Papers/arxiv_2303_13142.lean`](Papers/arxiv_2303_13142/)
   (`Papers.arxiv_2303_13142`), with all public declarations inside `namespace Papers.arxiv_2303_13142`.
 - **Coverage & statement discrepancies**: Every definition, display identity, corollary (`\ref{l-1}`
-  and its Laurent counterpart), and benchmark example (`P(z) = z^2 - 1`) in `arXiv:2303.13142v1` is
+  and its Laurent counterpart), and benchmark example (`P(z) = z^2 - 1`) in `arXiv:2303.13142v2` is
   formalized on canonical complex polynomials `ℂ[X]`, genuine complex-analytic Taylor and Laurent
   series of `P'(z) / P(z)`, and Hankel / Vandermonde determinants. For Theorems 1 and 4
   (`\ref{t-1}`, `\ref{t-4}`), the extra `r!` / `p!` prefactors in `\eqref{e-8}`, `\eqref{e-9}`,
@@ -46,27 +48,6 @@ Bernoulli–Euler–Lagrange–Aitken–Nikiporets type numerical method for roo
   are replaced by exact necessary-and-sufficient convergence criteria (`↔`) together with
   unconditional divergence theorems covering `r = 1`, single boundary ties, and constant-modulus
   prefixes/suffixes.
-
-## Refuted Key Results
-
-- **Theorem 3** (`\label{t-3}`, `main.tex:522-525`, `arXiv:2303.13142v1`): refuted by
-  `Papers.arxiv_2303_13142.exists_counterexample_theorem3_tied_moduli` and
-  `Papers.arxiv_2303_13142.not_theorem3_tied_moduli` (degree-`9` simple-root polynomial with
-  `p = 9`, `r = 6`, `0 < ‖z 0‖ ≤ ⋯ ≤ ‖z 5‖ = ‖z 6‖ ≤ ⋯ ≤ ‖z 8‖` whose sixth-order Taylor Hadamard
-  ratio converges to a nonzero limit via algebraic cancellation across fifth-root rays).
-  All subsequent theorems in the paper are independent of `\label{t-3}` (which is the
-  terminal theorem of Section 1); the exact iff convergence criterion
-  `Papers.arxiv_2303_13142.exists_hasRatioTendsto_taylorHadamardDet_iff` and unconditional special
-  cases are formalized in `TiedModuliCriteria` and `TiedModuli`.
-- **Theorem 6** (`\label{t-3'}`, `main.tex:855-858`, `arXiv:2303.13142v1`): refuted by
-  `Papers.arxiv_2303_13142.exists_counterexample_theorem6_tied_moduli` and
-  `Papers.arxiv_2303_13142.not_theorem6_tied_moduli` (reciprocal degree-`9` simple-root polynomial
-  with `p = 9`, `r = 6`, `0 < ‖z 0‖ ≤ ‖z 1‖ ≤ ‖z 2‖ = ‖z 3‖ ≤ ⋯ ≤ ‖z 8‖` whose sixth-order Laurent
-  Hadamard ratio converges to a nonzero limit via fifth-root cancellation).
-  All subsequent theorems in the paper are independent of `\label{t-3'}` (which is the
-  terminal theorem of Section 2); the exact iff convergence criterion
-  `Papers.arxiv_2303_13142.exists_hasRatioTendsto_laurentHadamardDet_iff` and unconditional special
-  cases are formalized in `TiedModuliCriteria` and `TiedModuli`.
 
 ## Module Overview
 
@@ -86,7 +67,7 @@ Bernoulli–Euler–Lagrange–Aitken–Nikiporets type numerical method for roo
 
 All Lean identifiers below live in `namespace Papers.arxiv_2303_13142`.
 
-| Source Item (`arXiv:2303.13142v1`, `main.tex`) | Lean Declaration(s) | Module | Notes |
+| Source Item (`arXiv:2303.13142v2`, `main.tex`) | Lean Declaration(s) | Module | Notes |
 | :--- | :--- | :--- | :--- |
 | Distinct nonzero root factorization `\eqref{e-1}` (`:140-144`) | `HasDistinctRootFactorization`, `exists_hasDistinctRootFactorization_monotone_norm` | `LogDerivSeries` | Canonical norm-ordered existence proved for every `P : ℂ[X]` with `P.eval 0 ≠ 0` |
 | Logarithmic derivative & Taylor series `\eqref{e-2}` (`:145-148, 229`) | `logDeriv`, `logDerivTaylorCoeff`, `HasDistinctRootFactorization.logDeriv_eq_sum`, `HasDistinctRootFactorization.hasSum_logDerivTaylorCoeff`, `HasDistinctRootFactorization.logDerivTaylorCoeff_eq` | `LogDerivSeries` | Defined from `TauCeti.taylorSeries` at `0`; closed-form root power sum proved |
@@ -104,7 +85,7 @@ All Lean identifiers below live in `namespace Papers.arxiv_2303_13142`.
 
 ## Formalization Notes
 
-Three statement discrepancies identified in `arXiv:2303.13142v1` (`main.tex`) are accompanied by compiling counterexamples, universal refutations, and sharp repaired theorems under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Three statement discrepancies identified in `arXiv:2303.13142v2` (`main.tex`) are accompanied by compiling counterexamples, universal refutations, and sharp repaired theorems under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Extra `r!` / `p!` factor in Theorems 1 and 4 (`\label{t-1}`, `\eqref{e-8}`, `\eqref{e-9}`, `\eqref{e-8'}`, `\eqref{e-10}`, `main.tex:209-225, 303-319, 641-655, 679-688`)**:
    In `\eqref{e-0-4}` (`main.tex:282-289`), the Vandermonde determinant $V(z_{j_1}^{-1}, \dots, z_{j_r}^{-1})$ is already the Leibniz sum over all $r!$ permutations of a fixed strictly increasing tuple $j_1 < \dots < j_r$. Grouping ordered $r$-tuples by strictly increasing $r$-tuples in `\eqref{e-0-7}` (`main.tex:312-318`) therefore produces $V(z_{j_1}^{-1}, \dots, z_{j_r}^{-1})$ directly without an additional factor of $r!$. For $r = 1$, $1! = 1$ so the formulas coincide; for $2 \le r \le p$, the stated right-hand side is $r!$ times the determinant. On $P(z) = (z - 1)(z - 2)$ ($p = 2$, $z_1 = 1$, $z_2 = 2$, $m_1 = m_2 = 1$, $k = 0$, $r = 2$), `H_{0,2} = 1/8` whereas the `2!`-prefactored expression is `1/4` (`Papers.arxiv_2303_13142.exists_counterexample_taylorHadamardDet_factorial`), and `\mathbf{H}_{0,2} = 1` whereas the `2!`-prefactored expression is `2` (`Papers.arxiv_2303_13142.exists_counterexample_laurentHadamardDet_factorial`). Omitting `r!` / `p!` gives the exact identities `Papers.arxiv_2303_13142.HasDistinctRootFactorization.taylorHadamardDet_eq_sum`, `taylorHadamardDet_self`, `laurentHadamardDet_eq_sum`, and `laurentHadamardDet_self`, while the ratio formulas `\eqref{e-10}` and `\eqref{e-10'}` hold unmodified.
@@ -112,8 +93,11 @@ Three statement discrepancies identified in `arXiv:2303.13142v1` (`main.tex`) ar
 2. **Complex modulus on subdominant terms in Theorems 2 and 5 (`\label{t-2}`, `\eqref{e-t2-*}`, `\eqref{e-t2-**}`, `main.tex:364-374, 453-473, 714-724, 795-812`)**:
    In `\eqref{e-t2-*}` and `\eqref{e-t2-**}`, the constant $D = \sum d_{j_1 \dots j_r}$ is defined using the un-normed complex ratio $d_{j_1 \dots j_r} = \frac{m_{j_1}\cdots m_{j_r}}{m_1\cdots m_r} \left[\frac{V(z_{j_1}, \dots, z_{j_r})}{V(z_1, \dots, z_r)}\right]^2$, while the triangle-inequality estimate (`main.tex:454`) treats $d_{j_1 \dots j_r}$ as nonnegative. When $r = 1$ (Corollaries `\ref{l-1}` and `\eqref{e-7'''}`) or when all roots are real, each $d_{j_1 \dots j_r} > 0$ and the stated constant holds verbatim (`Papers.arxiv_2303_13142.taylorSubdominantSumComplex_one_eq`, `taylorSubdominantSumComplex_eq_of_im_eq_zero`, `laurentSubdominantSumComplex_one_eq`, `laurentSubdominantSumComplex_eq_of_im_eq_zero`). For non-real complex roots with $r \ge 2$, however, $D$ can be strictly negative real: on $P(z) = (z - 1)(z + 1)(z - 2i)$ ($p = 3$, $r = 2$, $0 < \lvert z_1 \rvert \le \lvert z_2 \rvert < \lvert z_3 \rvert$), $D = -3/2 < 0$, so $q^{k+4} D < \varepsilon < 1/2$ holds for all $k \ge 0$ and $\varepsilon \in (0, 1/2)$ while $C = \lvert z_1 z_2 \rvert 2 D (1 + 2\varepsilon) = -3(1 + 2\varepsilon) < 0$ (`Papers.arxiv_2303_13142.exists_counterexample_theorem2_unnormed_constant`, and analogously `exists_counterexample_theorem5_unnormed_constant`). Replacing $D$ by $D_{\mathrm{abs}} = \sum \lvert d_{j_1 \dots j_r} \rvert$ (`taylorSubdominantNormSum`, `laurentSubdominantNormSum`) yields the sharp error bounds `taylorHadamardDet_ratio_sub_lt` and `laurentHadamardDet_ratio_sub_lt`.
 
-3. **Algebraic cancellation of equal-product subsets in Theorems 3 and 6 (`\label{t-3}`, `main.tex:522-566, 855-860`)**:
-   In the reduction from `\eqref{e-t3-1}` to `\eqref{e-t3-2}` (`main.tex:547-566`), distinct $r$-subsets $s = (j_1, \dots, j_r)$ with $\lvert q_s \rvert = 1$ are treated as having non-cancelling contributions for $q_s \ne 1$. When $r \ge 3$ and the polynomial has both strictly smaller (or larger) roots and multiple roots on the tied circle, distinct $r$-subsets can share the same product $W = z_{j_1}\cdots z_{j_r}$ and cancel identically on every non-real ray. Specifically, `Papers.arxiv_2303_13142.exists_counterexample_theorem3_tied_moduli` (and `not_theorem3_tied_moduli`) constructs a degree-$9$ simple-root polynomial ($p = 9$, $r = 6$, $4$ roots inside $\lvert z \rvert < 1$ and the $5$ fifth roots of unity on $\lvert z \rvert = 1$) with $0 < \lvert z_1 \rvert \le \dots \le \lvert z_6 \rvert = \lvert z_7 \rvert \le \dots \le \lvert z_9 \rvert$ where four of the five product rays cancel identically and $\lim_{k\to\infty} H_{k,6}/H_{k+1,6}$ converges to a nonzero limit (and `exists_counterexample_theorem6_tied_moduli` / `not_theorem6_tied_moduli` for the reciprocal Laurent case). The exact necessary-and-sufficient criteria `exists_hasRatioTendsto_taylorHadamardDet_iff` and `exists_hasRatioTendsto_laurentHadamardDet_iff`, two-weight divergence theorems (`not_exists_hasRatioTendsto_taylorHadamardDet_of_two_min_weights`, `not_exists_hasRatioTendsto_laurentHadamardDet_of_two_max_weights`), and unconditional regimes (`r = 1`, single boundary tie, constant-modulus prefix/suffix) establish the sharp boundary of non-convergence.
+3. **Algebraic cancellation of equal-product subsets in Theorems 3 and 6 (`\label{t-3}`, `main.tex:522-566`, and `\label{t-3'}`, `main.tex:855-860`)**:
+   In the reduction from `\eqref{e-t3-1}` to `\eqref{e-t3-2}` (`main.tex:547-566`), distinct $r$-subsets $s = (j_1, \dots, j_r)$ with $\lvert q_s \rvert = 1$ are treated as having non-cancelling contributions for $q_s \ne 1$. When $r \ge 3$ and the polynomial has both strictly smaller (or larger) roots and multiple roots on the tied circle, distinct $r$-subsets can share the same product $W = z_{j_1}\cdots z_{j_r}$ and cancel identically on every non-real ray.
+   - **Theorem 3** (`\label{t-3}`, `main.tex:522-525`, `arXiv:2303.13142v2`): The literal statement admits a counterexample in `Papers.arxiv_2303_13142.exists_counterexample_theorem3_tied_moduli` and is negated in `Papers.arxiv_2303_13142.not_theorem3_tied_moduli` via a degree-`9` simple-root polynomial (`p = 9`, `r = 6`, `4` roots inside `|z| < 1` and the `5` fifth roots of unity on `|z| = 1`) with `0 < ‖z 0‖ ≤ ⋯ ≤ ‖z 5‖ = ‖z 6‖ ≤ ⋯ ≤ ‖z 8‖`, where four of the five product rays cancel identically via algebraic cancellation across fifth-root rays and the sixth-order Taylor Hadamard ratio $\lim_{k\to\infty} H_{k,6}/H_{k+1,6}$ converges to a nonzero limit. All subsequent theorems in the paper are independent of `\label{t-3}` (which is the terminal theorem of Section 1); the exact iff convergence criterion `Papers.arxiv_2303_13142.exists_hasRatioTendsto_taylorHadamardDet_iff` and unconditional special cases are formalized in `TiedModuliCriteria` and `TiedModuli`.
+   - **Theorem 6** (`\label{t-3'}`, `main.tex:855-858`, `arXiv:2303.13142v2`): The literal statement admits a counterexample in `Papers.arxiv_2303_13142.exists_counterexample_theorem6_tied_moduli` and is negated in `Papers.arxiv_2303_13142.not_theorem6_tied_moduli` via the reciprocal degree-`9` simple-root polynomial (`p = 9`, `r = 6`, `0 < ‖z 0‖ ≤ ‖z 1‖ ≤ ‖z 2‖ = ‖z 3‖ ≤ ⋯ ≤ ‖z 8‖`) whose sixth-order Laurent Hadamard ratio converges to a nonzero limit via fifth-root cancellation. All subsequent theorems in the paper are independent of `\label{t-3'}` (which is the terminal theorem of Section 2); the exact iff convergence criterion `Papers.arxiv_2303_13142.exists_hasRatioTendsto_laurentHadamardDet_iff` and unconditional special cases are formalized in `TiedModuliCriteria` and `TiedModuli`.
+   - Together with the two-weight divergence theorems (`not_exists_hasRatioTendsto_taylorHadamardDet_of_two_min_weights`, `not_exists_hasRatioTendsto_laurentHadamardDet_of_two_max_weights`) and unconditional regimes (`r = 1`, single boundary tie, constant-modulus prefix/suffix), these results establish the sharp boundary of non-convergence.
 
 ## Verification
 

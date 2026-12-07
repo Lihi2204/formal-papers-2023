@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Yan, Moitrish Majumdar, Stefano Ruffo,
    Yuzuru Sato, Christian Beck, Rainer Klages, "Transition to anomalous dynamics in a simple
-   random map", arXiv:2308.09269 (v1), https://arxiv.org/abs/2308.09269, DOI:
+   random map", arXiv:2308.09269 (v2), https://arxiv.org/abs/2308.09269, DOI:
    https://doi.org/10.1063/5.0176310. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the commutative (semi-Markovian) approximation to the position autocorrelation
 function $\langle x_k x_0 \rangle$ of the Pelikan random dynamical system with respect to the exact
-invariant density $\rho_p(x)$ (`arXiv:2308.09269v1`, Section 3.3 and Appendix E). All results are
+invariant density $\rho_p(x)$ (`arXiv:2308.09269v2`, Section 3.3 and Appendix E). All results are
 proved under standard Lean axioms.
 
 ## Main declarations

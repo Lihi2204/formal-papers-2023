@@ -1,5 +1,7 @@
 # Dirichlet-Neumann Waveform Relaxation for Time Fractional Diffusion (`arXiv:2301.12909`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Soura Sana and Bankim C. Mandal, *"Dirichlet-Neumann Waveform Relaxation
 Algorithm for Time Fractional Diffusion Equation in Heterogeneous Media"* (`arXiv:2301.12909v1`,
 `math.NA`), proved unconditionally from standard Lean axioms with zero megatheorems.

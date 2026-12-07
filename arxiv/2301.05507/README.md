@@ -1,5 +1,7 @@
 # Formalization of *Correlation-Based And-Operations Can Be Copulas: A Proof* (`arXiv:2301.05507v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Correlation-Based And-Operations Can Be Copulas: A Proof*

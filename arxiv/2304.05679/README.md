@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2304.05679v1`: Conservative Difference Schemes for the Rotation-Two-Component Camassa-Holm System
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, schemes, conservation laws, algorithmic
 reductions, analytical benchmark properties, and Appendix derivation in `arXiv:2304.05679v1`
 (with repaired energy conservation in Theorems 2.1(III) and 3.1(III) at $\Omega = 0$ and

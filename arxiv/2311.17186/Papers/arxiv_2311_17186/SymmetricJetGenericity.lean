@@ -37,7 +37,7 @@ product spaces `(ι → ℝ) → ℝ`, together with the finite-dimensional half
 `Hypernetwork.AuxJetSpace`, linear jet extraction and polynomial realization maps, and the
 equivariant Taylor expansion of admissible auxiliary response functions $F(Y, \mathbf{X}; \lambda)$
 from Section 4 of Sören von der Gracht, Eddie Nijholt, and Bob Rink,
-*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v2`).
+*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v3`).
 
 ## Main declarations
 

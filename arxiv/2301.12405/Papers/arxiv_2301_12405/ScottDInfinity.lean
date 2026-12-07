@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2301_12405.ExponentialSmallBases
 # Scott's `D_∞` Model of the Untyped `λ`-Calculus
 
 Chapter 5, Section 5.1 (`mainmatter/applications.tex`, lines 40–372) of Tom de Jong,
-*Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v1`),
+*Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v8`),
 formalized under standard Lean axioms.
 
 ## Main declarations
@@ -41,19 +41,19 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
--  (Definitions `D_n`, `(ε_n, π_n)`, `(ε_{n,m}, π_{n,m})`, `D_∞`) →
+- §5.1 (Definitions `D_n`, `(ε_n, π_n)`, `(ε_{n,m}, π_{n,m})`, `D_∞`) →
   `ScottStage`, `scottStepEp`, `scottEps`, `scottPi`, `scottDiagram`, `scottEpsLe`, `scottPiLe`,
   `ScottDInfty`, `scottEpsInfty`, `scottPiInfty`, `scottEpPairInfty`
--  & Proposition "`D_∞` is pointed" (`mainmatter/applications.tex`, lines
+- §5.1 (`pi-is-strict`, Proposition "`D_∞` is pointed", `mainmatter/applications.tex`, lines
   169–185) → `isStrictMap_scottPi`, `isStrictMap_scottPiLe`, `instOrderBotScottDInfty`
-- ,  → `scottPhiStage`,
+- §5.1 (`Phi-commutes-with-epsilons`, `Phi-alt`) → `scottPhiStage`,
   `scottPhiStage_comp_scottEps`, `scottPhiStage_comp_scottEpsLe`, `scottPhi`,
   `scottPhi_unique_colimit`, `scottPhi_eq_succ_dirSup`
-- ,  → `scottPsiStage`,
+- §5.1 (`Psi-commutes-with-pis`, `Psi-alt`) → `scottPsiStage`,
   `scottPi_comp_scottPsiStage`, `scottPiLe_comp_scottPsiStage`, `scottPsi`,
   `scottPsi_unique_limit`, `scottPsi_eq_succ_dirSup`
-- , Remark (lines 342–350), and Theorem "Scott's `D_∞` has
-  a small compact basis" (lines 352–371) → `scottPsi_scottPhi`, `scottPhi_scottPsi`,
+- §5.1 (`isomorphic-to-self-exponential`, Remark at lines 342–350, and Theorem "Scott's `D_∞`
+  has a small compact basis" at lines 352–371) → `scottPsi_scottPhi`, `scottPhi_scottPsi`,
   `scottDInftyIso`, `scottElemTop_ne_bot`, `instNontrivialScottDInfty`,
   `instIsVSupLatticeScottStage`, `scottStageSmallCompactBasis`, `scottDInftySmallCompactBasis`,
   `scottDInftyStructurallyAlgebraic`, `isAlgebraicVdcpo_scottDInfty`

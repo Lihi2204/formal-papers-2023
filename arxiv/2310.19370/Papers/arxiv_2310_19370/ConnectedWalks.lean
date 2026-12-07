@@ -45,7 +45,7 @@ and the connected component of `1` with `⟨S⁻¹ * S⟩ ∪ ⟨S * S⁻¹⟩ *
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 3:
+`arXiv:2310.19370v2`, Section 3:
 
 * Section 3, Proposition 3.1 (`\label{pro3.0}`):
   `genCayleyGraph_empty`,

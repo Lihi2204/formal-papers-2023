@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giacomo Albi, Federica Ferrarese, Claudia
-   Totzeck, "Kinetic based optimization enhanced by genetic dynamics", arXiv:2306.09199 (v1),
-   https://arxiv.org/abs/2306.09199v1. Original paper copyright (c) 2023 the author(s), licensed
+   Totzeck, "Kinetic based optimization enhanced by genetic dynamics", arXiv:2306.09199 (v2),
+   https://arxiv.org/abs/2306.09199v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,11 +16,11 @@ public import Papers.arxiv_2306_09199.Witnesses
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
-# Source Discrepancy Counterexamples and Proposition 2 Witness (`arXiv:2306.09199v1`)
+# Source Discrepancy Counterexamples and Proposition 2 Witness (`arXiv:2306.09199v2`)
 
 This module constructs compiling counterexamples on genuine carriers satisfying all standing
 assumptions of Giacomo Albi, Federica Ferrarese, and Claudia Totzeck,
-*Kinetic based optimization enhanced by genetic dynamics* (`arXiv:2306.09199v1`), documenting the
+*Kinetic based optimization enhanced by genetic dynamics* (`arXiv:2306.09199v2`), documenting the
 minor source discrepancies recorded in `Papers/arxiv_2306_09199/README.md`
 (`## Formalization Notes`), together with a joint non-vacuity witness for Proposition 2:
 

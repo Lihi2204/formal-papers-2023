@@ -43,7 +43,7 @@ connection models* (`arXiv:2311.04023`).
 ## Source correspondence
 
 - `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex`
-  (Section 3, proof of Lemma `lem:H_does_not_depend_on_lambda`, `arXiv:2311.04023v2`):
+  (Section 3, proof of Lemma `lem:H_does_not_depend_on_lambda`, `arXiv:2311.04023v3`):
   - Independent vertex retention coupling with probability $p = \lambda / \lambda'$: `thinConfig`,
     `map_thinConfig_poissonConfigMeasure`.
 

@@ -18,12 +18,12 @@ import Mathlib.Tactic.Ring
 
 
 /-!
-# Section 5 Right-Hand Side Derivations ($r \equiv 1, 5 \pmod 6$) (`arXiv:2309.06925v1`)
+# Section 5 Right-Hand Side Derivations ($r \equiv 1, 5 \pmod 6$) (`arXiv:2309.06925v3`)
 
 This module develops `word323` slice/quotient helpers and computes the exact Goncharov coaction
 derivations $D_r$ for odd $r \equiv 1, 5 \pmod 6$ on the right-hand sides of `(1.5)`
-(`equ:bar21bar2Motivic`) and `(1.6)` (`equ:bar21Motivic`) in Section 5 of Ce Xu and Jianqiang
-Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309.06925v1`).
+and `(1.6)` in Section 5 of Ce Xu and Jianqiang
+Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309.06925v3`).
 
 ## Main declarations
 
@@ -40,10 +40,10 @@ Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309.06925v1`)
 ## Source correspondence
 
 Corresponds to Subsubsections 5.2.2, 5.2.3, 5.3.2, and 5.3.3 of
-`main.tex` (`arXiv:2309.06925v1`):
-- Subsubsections 5.2.2 (`\label{sec:D_6n+5-bar21bar2}`) and 5.3.2 (`main.tex:2004–2006`):
+`main.tex` (`arXiv:2309.06925v3`):
+- Subsubsections 5.2.2 and 5.3.2 (`main.tex:2004–2006`):
   `deriv_mod_five_sumAltMotivicThreeTwoThree`, `deriv_mod_five_rhs_bar21`
-- Subsubsections 5.2.3 (`main.tex:1895–1899`) and 5.3.3 (`\label{sec:D_6n+7-bar21}`):
+- Subsubsections 5.2.3 (`main.tex:1895–1899`) and 5.3.3:
   `deriv_mod_one_sumAltMotivicThreeTwoThree`, `deriv_mod_one_rhs_bar21`
 
 ## Formalization notes
@@ -54,7 +54,7 @@ side $D_{6n+5}$ derivations evaluate to explicit boundary pure tensors
 side $p = 0$ boundary cuts; see `BarTwoOne.lean` and `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 

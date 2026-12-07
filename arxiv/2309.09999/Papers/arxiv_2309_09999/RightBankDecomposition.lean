@@ -15,6 +15,7 @@ public import Papers.arxiv_2309_09999.OddCycleCondition
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2309_09999.Exactness
 
 /-!
 # Right Canal Bank Decomposition (`NrCL_e^r ∪ SrCL_e^r`, `RGB2_nolineno.tex:786-790`)
@@ -280,7 +281,6 @@ def IsRightBankDart [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     Hr.connectedComponentMk d.fst = Hr.connectedComponentMk d₀.fst ∧
     L.memEdges (dartEdge (M.facePerm d))
 
-@[simp]
 theorem isRightBankDart_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (hEP : IsExtremumNon4ColorableMPG M) (d₀ : G.Dart)
     (T_rgb : RGBTiling (epDeleteEdge hEP d₀) (deleteEdgeOuterDart hEP.isMPG d₀))
@@ -293,7 +293,7 @@ theorem isRightBankDart_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
           (T_rgb.colorSet .red)).connectedComponentMk d.fst =
           (edgeSubgraph (G.deleteEdges {s(d₀.fst, d₀.snd)})
             (T_rgb.colorSet .red)).connectedComponentMk d₀.fst ∧
-        L.memEdges (dartEdge (M.facePerm d)) := Iff.rfl
+        L.memEdges (dartEdge (M.facePerm d)) := by rfl
 
 /-- The **right canal bank** edge set `L^r` (`NrCL_e^r` or `SrCL_e^r`): red edges in `EP` having
 at least one side bordering `L` on the `C_ab` right bank. -/
@@ -368,8 +368,7 @@ theorem mem_rightBankEdges_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (L : CanalLine (epDeleteEdge hEP d₀) (deleteEdgeOuterDart hEP.isMPG d₀)
       (T_rgb.colorSet .red)) (e : Sym2 V) :
     e ∈ rightBankEdges hEP d₀ T_rgb L ↔
-      ∃ d : G.Dart, s(d.fst, d.snd) = e ∧ IsRightBankDart hEP d₀ T_rgb L d :=
-  Iff.rfl
+      ∃ d : G.Dart, s(d.fst, d.snd) = e ∧ IsRightBankDart hEP d₀ T_rgb L d := by rfl
 
 theorem mem_dejaVuEdges_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (hEP : IsExtremumNon4ColorableMPG M) (d₀ : G.Dart)
@@ -378,8 +377,7 @@ theorem mem_dejaVuEdges_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
       (T_rgb.colorSet .red)) (e : Sym2 V) :
     e ∈ dejaVuEdges hEP d₀ T_rgb L ↔
       ∃ d : G.Dart, s(d.fst, d.snd) = e ∧
-        IsRightBankDart hEP d₀ T_rgb L d ∧ IsRightBankDart hEP d₀ T_rgb L d.symm :=
-  Iff.rfl
+        IsRightBankDart hEP d₀ T_rgb L d ∧ IsRightBankDart hEP d₀ T_rgb L d.symm := by rfl
 
 theorem mem_rightBankNS_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (hEP : IsExtremumNon4ColorableMPG M) (d₀ : G.Dart)
@@ -388,8 +386,7 @@ theorem mem_rightBankNS_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (e : Sym2 V) :
     e ∈ rightBankNS hEP d₀ T_rgb hT0 ↔
       e ∈ rightBankEdges hEP d₀ T_rgb (northRedCanal hEP d₀ T_rgb hT0) ∧
-        e ∈ rightBankEdges hEP d₀ T_rgb (southRedCanal hEP d₀ T_rgb hT0) :=
-  Iff.rfl
+        e ∈ rightBankEdges hEP d₀ T_rgb (southRedCanal hEP d₀ T_rgb hT0) := by rfl
 
 theorem mem_rightBankDJV_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (hEP : IsExtremumNon4ColorableMPG M) (d₀ : G.Dart)
@@ -398,8 +395,7 @@ theorem mem_rightBankDJV_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (e : Sym2 V) :
     e ∈ rightBankDJV hEP d₀ T_rgb hT0 ↔
       e ∈ dejaVuEdges hEP d₀ T_rgb (northRedCanal hEP d₀ T_rgb hT0) ∨
-        e ∈ dejaVuEdges hEP d₀ T_rgb (southRedCanal hEP d₀ T_rgb hT0) :=
-  Iff.rfl
+        e ∈ dejaVuEdges hEP d₀ T_rgb (southRedCanal hEP d₀ T_rgb hT0) := by rfl
 
 private lemma dart_pair_of_sym2_eq {G : SimpleGraph V} {d d₁ : G.Dart}
     (h : s(d₁.fst, d₁.snd) = s(d.fst, d.snd)) : d₁ = d ∨ d₁ = d.symm := by

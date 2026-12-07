@@ -45,16 +45,16 @@ and the counterexample showing that right-continuity at level `1` is required.
 
 ## Source correspondence
 
-* `\label{def.1}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* `\label{def.1}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `IsUncertainMeasure` and its derived monotonicity and subadditivity properties.
-* `\label{def.2}`, `\label{def.3}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* `\label{def.2}`, `\label{def.3}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `uncertaintyDist` and `IsUncertaintyDist`.
-* `\label{thm.1}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* `\label{thm.1}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `isUncertaintyDist_iff`, `isUncertaintyDist_of_continuous`, and `jumpToOneUD`.
 
 ## Formalization Notes
 
-In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v1`), a function
+In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v2`), a function
 `Φ : ℝ → [0, 1]` is stated to be an uncertainty distribution if and only if it is monotonically
 increasing except where `Φ(x) = 0` and `Φ(x) = 1`. Because `{γ | x₀ < ξ γ}` is the countable union
 of `{γ | x₀ + 1 / (n + 1) < ξ γ}` over `n : ℕ`, countable subadditivity and duality force

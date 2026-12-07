@@ -1,5 +1,7 @@
 # Bounds for the Quartic Weyl Sum (`arXiv:2312.14531`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of D. R. Heath-Brown's unconditional improvement of the Weyl bound for
 quartic exponential sums at quadratic irrational arguments:
 $$
@@ -11,13 +13,13 @@ $\varepsilon > 0$.
 ## Formalization Notes
 
 This section records statement discrepancies identified in the LaTeX source
-`main.tex` (`arXiv:2312.14531v2`) together with formal
+`main.tex` (`arXiv:2312.14531v3`) together with formal
 counterexamples (proved under standard Lean axioms) and the amended statements used in the
 formalization.
 
 ### 1. Missing Factor of 2 in the Quartic Difference Identity (Section 2–3)
 
-- **Source locations (`arXiv:2312.14531v2`, `main.tex`)**:
+- **Source locations (`arXiv:2312.14531v3`, `main.tex`)**:
   - Section 2, proof of Lemma 1 (`main.tex`, line 185): claims
     $$(n + 2 h_1 q_1)^4 - (n + 2 h_2 q_1)^4 = (m + h q_1)^4 - (m - h q_1)^4 = 4 h q_1 (m^3 + h^2 q_1^2 m)$$
     with $m = n + (h_1 + h_2) q_1$ and $h = h_1 - h_2$.
@@ -63,7 +65,7 @@ formalization.
 - **Title**: *Bounds for the quartic Weyl sum*
 - **Author(s)**: D. R. Heath-Brown
 - **Copyright**: Copyright © 2023–2024 D. R. Heath-Brown (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.14531v2 (`arXiv:2312.14531v2`, originally posted 2023, revised 2024); DOI: https://doi.org/10.1016/j.jnt.2024.01.015; *Journal of Number Theory* (2024)
+- **Source**: https://arxiv.org/abs/2312.14531v3 (`arXiv:2312.14531v3`, originally posted 2023, revised 2024); DOI: https://doi.org/10.1016/j.jnt.2024.01.015; *Journal of Number Theory* (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

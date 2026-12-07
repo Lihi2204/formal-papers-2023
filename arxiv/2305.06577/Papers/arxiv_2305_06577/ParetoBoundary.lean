@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Byrne, Lawrence Ong, Parastoo
-   Sadeghi, Badri N. Vellambi, "Preferential Pliable Index Coding", arXiv:2305.06577 (v1),
-   https://arxiv.org/abs/2305.06577v1. Original paper copyright (c) 2023 the author(s), licensed
+   Sadeghi, Badri N. Vellambi, "Preferential Pliable Index Coding", arXiv:2305.06577 (v2),
+   https://arxiv.org/abs/2305.06577v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import TauCeti.LinearAlgebra.Matrix.Echelon.RowReduce
 
 This module formalizes Section III-B and Appendices B, C, and D, together with
 the Pareto-boundary characterizations of $\ell^*$, $s^*$, and Remark 2 from Section II of
-Byrne–Ong–Sadeghi–Vellambi, *Preferential Pliable Index Coding* (`arXiv:2305.06577v1`):
+Byrne–Ong–Sadeghi–Vellambi, *Preferential Pliable Index Coding* (`arXiv:2305.06577v2`):
 
 1. **External stability of the Pareto boundary and Lemma 1** (`exists_mem_paretoBoundary_le_of_mem`,
    `exists_mem_paretoBoundary_dominates_of_mem_diff`, `paretoBoundary_eq_of_subset`,
@@ -67,7 +67,7 @@ Byrne–Ong–Sadeghi–Vellambi, *Preferential Pliable Index Coding* (`arXiv:23
 
 ## Source correspondence
 
-- `PPICOD-ISIT-extended.tex` (`arXiv:2305.06577v1`), Section II
+- `PPICOD-ISIT-extended.tex` (`arXiv:2305.06577v2`), Section II
   (lines 275, 280–286), Section III-B, and Appendices B, C, and D.
 
 ## Formalization Notes

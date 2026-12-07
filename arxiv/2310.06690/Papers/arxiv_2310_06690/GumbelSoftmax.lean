@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufei Bo, Yiheng Duan, Shuo Shao, Meixia
    Tao, "Joint Coding-Modulation for Digital Semantic Communications via Variational
-   Autoencoder", arXiv:2310.06690 (v1), https://arxiv.org/abs/2310.06690. Original paper
+   Autoencoder", arXiv:2310.06690 (v2), https://arxiv.org/abs/2310.06690. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes the Gumbel-Softmax continuous relaxation, zero-temperature hard limit, and
 Leibniz reparameterization gradient estimator from Section III-D (`Differentiable Constellation
-Symbol Generation`, Eqs. (17)–(19)) of `arXiv:2310.06690v1` under standard
+Symbol Generation`, Eqs. (17)–(19)) of `arXiv:2310.06690v2` under standard
 Lean axioms:
 
 1. **Gumbel-Softmax constellation relaxation**: simplex positivity, normalization, and uniform

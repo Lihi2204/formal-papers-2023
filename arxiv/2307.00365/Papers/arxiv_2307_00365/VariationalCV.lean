@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Zhang, Christof Schütte, "Understanding
    recent deep-learning techniques for identifying collective variables of molecular dynamics",
-   arXiv:2307.00365 (v1), https://arxiv.org/abs/2307.00365v1. Original paper copyright (c) 2023
+   arXiv:2307.00365 (v2), https://arxiv.org/abs/2307.00365v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Probability.Density
 # Variational Principles for Collective Variables and Empirical Loss Functions
 
 Formalization under standard Lean axioms of the spectral and variational theory of collective
-variables and empirical neural-network loss functions (`arXiv:2307.00365v1`, Sections 2.2–2.3):
+variables and empirical neural-network loss functions (`arXiv:2307.00365v2`, Sections 2.2–2.3):
 
 1. **Generator spectral sequence**: infinite-dimensionality of $L^2(\mu)$ in positive dimension
    `not_finiteDimensional_lp_gibbsMeasure` and construction of the orthonormal $L^2(\mu)$
@@ -58,7 +58,7 @@ variables and empirical neural-network loss functions (`arXiv:2307.00365v1`, Sec
 
 ## Source correspondence
 
-`draft.tex` (`arXiv:2307.00365v1`):
+`draft.tex` (`arXiv:2307.00365v2`):
 * Section 2.2:
   * Eqs. (9a)–(9b) and Proposition 1: `slowCVObjective`, `slowCVObjective_reformulation`,
     `slowCVObjective_eq_spectralEnergy`, `slowCVObjective_sum_ge`, `isLeast_slowCVObjective`.
@@ -397,7 +397,7 @@ end GeneratorSpectrum
 section VariationalPrinciples
 
 /-- **Variational characterization of the overdamped Langevin generator eigenvalues**
-(`arXiv:2307.00365v1`, Theorem 1): for any $k \in \mathbb{N}$ and non-increasing nonnegative
+(`arXiv:2307.00365v2`, Theorem 1): for any $k \in \mathbb{N}$ and non-increasing nonnegative
 weights $w_0 \ge \dots \ge w_{k-1} \ge 0$, the weighted sum
 $\sum_{i=0}^{k-1} w_i \lambda_{i+1}$ is the minimum of
 $\sum_{i=0}^{k-1} w_i \mathcal{E}(f_i)$ over mean-zero $L^2(\mu)$-orthonormal families
@@ -472,7 +472,7 @@ theorem variational_form_generator_exists
       hw_anti hw_nn⟩
 
 /-- **Variational characterization of the reversible transfer operator eigenvalues**
-(`arXiv:2307.00365v1`, Theorem 2): for any $k \in \mathbb{N}$ and non-increasing nonnegative
+(`arXiv:2307.00365v2`, Theorem 2): for any $k \in \mathbb{N}$ and non-increasing nonnegative
 weights $w_0 \ge \dots \ge w_{k-1} \ge 0$, the weighted sum
 $\sum_{i=0}^{k-1} w_i (1 - \nu_{i+1})$ is the minimum of
 $\sum_{i=0}^{k-1} w_i \mathcal{E}_\tau(f_i)$ over mean-zero $L^2(\mu)$-orthonormal families
@@ -529,7 +529,7 @@ section SlowCollectiveVariables
 /-- Slow collective-variable variational objective
 $\sum_{i=0}^{k-1} w_i \int_{\mathbb{R}^d}
 \big(|\mathcal{L}\xi_i(x)|^2 + |\nabla\xi_i(x)|^2\big)\,\mathrm{d}\mu(x)$
-(`arXiv:2307.00365v1`, Eq. (9a)). -/
+(`arXiv:2307.00365v2`, Eq. (9a)). -/
 def slowCVObjective {d : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ) (β : ℝ) {k : ℕ}
     (w : Fin k → ℝ) (ξ : Fin k → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   ∑ i : Fin k, w i *
@@ -555,7 +555,7 @@ theorem slowCVObjective_apply {d : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ)
           ∂(gibbsMeasure V β) :=
   rfl
 
-/-- Generator reformulation of `slowCVObjective` (`arXiv:2307.00365v1`, Eq. (9b)):
+/-- Generator reformulation of `slowCVObjective` (`arXiv:2307.00365v2`, Eq. (9b)):
 $\int (|\mathcal{L}\xi_i|^2 + |\nabla\xi_i|^2)\,\mathrm{d}\mu =
 \int (\mathcal{L}(\mathcal{L}\xi_i) + \beta(-\mathcal{L}\xi_i))\,\xi_i\,\mathrm{d}\mu$. -/
 theorem slowCVObjective_reformulation
@@ -616,7 +616,7 @@ theorem slowCVObjective_reformulation
   exact integral_congr_ae (Eventually.of_forall fun x ↦ by ring)
 
 /-- Spectral-energy representation of a single term of `slowCVObjective`
-(`arXiv:2307.00365v1`, Proposition 1 proof):
+(`arXiv:2307.00365v2`, Proposition 1 proof):
 $\int_{\mathbb{R}^d} \big(|\mathcal{L}f|^2 + |\nabla f|^2\big)\,\mathrm{d}\mu =
 \sum_{n=0}^\infty (\lambda_n^2 + \beta \lambda_n)\,\langle \varphi_n, f \rangle_\mu^2$. -/
 theorem hasSum_slowCV_term
@@ -682,7 +682,7 @@ theorem hasSum_slowCV_term
   ring
 
 /-- Ky Fan lower bound for `slowCVObjective` over mean-zero $L^2(\mu)$-orthonormal smooth CV
-families (`arXiv:2307.00365v1`, Proposition 1). -/
+families (`arXiv:2307.00365v2`, Proposition 1). -/
 theorem slowCVObjective_sum_ge
     {d : ℕ} {V : EuclideanSpace ℝ (Fin d) → ℝ} (hV : ContDiff ℝ 2 V)
     {β : ℝ} (hβ : 0 < β) (h_int : Integrable (gibbsDensity V β) volume)
@@ -742,7 +742,7 @@ theorem slowCVObjective_sum_ge
   change w i * (∑' n, lam' n * ⟪φ n, u i⟫_ℝ ^ 2) = _
   rw [(hsum_i i).tsum_eq]
 
-/-- **Slow collective-variable variational minimum attainment** (`arXiv:2307.00365v1`,
+/-- **Slow collective-variable variational minimum attainment** (`arXiv:2307.00365v2`,
 Proposition 1): when the leading $k$ nontrivial eigenfunctions $\varphi_1, \dots, \varphi_k$ have
 smooth $C^2$ representatives $\psi_1, \dots, \psi_k$ with $\psi_i, \nabla\psi_i, \mathcal{L}\psi_i
 \in L^2(\mu)$, they attain the `IsLeast` global minimum of `slowCVObjective V β w` over all
@@ -895,7 +895,7 @@ theorem empiricalVar_nonneg {d N : ℕ} (xs : Fin N → EuclideanSpace ℝ (Fin 
     (Finset.sum_nonneg fun n _ ↦ mul_self_nonneg _)
 
 /-- Neural-network training loss for learning leading eigenfunctions of the overdamped Langevin
-generator (`arXiv:2307.00365v1`, Eq. (16)):
+generator (`arXiv:2307.00365v2`, Eq. (16)):
 $\mathrm{Loss}(f_1, \dots, f_k) = \frac{1}{\beta} \sum_{i=1}^k w_i
 \frac{\mathbf{E}^{\mathrm{data}}(|\nabla f_i|^2)}{\mathrm{Var}^{\mathrm{data}}(f_i)} +
 \alpha \sum_{i_1 \le i_2} \big(\mathrm{Cov}^{\mathrm{data}}(f_{i_1}, f_{i_2}) -
@@ -964,7 +964,7 @@ theorem generatorLoss_eq_of_orthonormal {d N k : ℕ} (β : ℝ) (w : Fin k → 
   simp_rw [hvar, div_one, hpen, mul_zero, add_zero]
 
 /-- Neural-network training loss for learning leading eigenfunctions of the reversible transfer
-operator (`arXiv:2307.00365v1`, Eq. (18)):
+operator (`arXiv:2307.00365v2`, Eq. (18)):
 $\mathrm{Loss}_\tau(f_1, \dots, f_k) = \frac{1}{2\tau} \sum_{i=1}^k w_i
 \frac{\mathbf{E}^{\mathrm{data}}_{(x, y)} |f_i(y) - f_i(x)|^2}{\mathrm{Var}^{\mathrm{data}}(f_i)} +
 \alpha \sum_{i_1 \le i_2} \big(\mathrm{Cov}^{\mathrm{data}}(f_{i_1}, f_{i_2}) -

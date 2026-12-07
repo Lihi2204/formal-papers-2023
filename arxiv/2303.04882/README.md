@@ -1,5 +1,7 @@
 # Determining the Rolle Function in Hermite Interpolatory Approximation (`arXiv:2303.04882v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of J. S. C. Prentice's paper deriving a first-order ordinary differential equation for the Cauchy–Rolle remainder function $\xi(x)$ in univariate osculatory Hermite polynomial interpolation, analyzing the resulting initial-value problem and branch selection on $f(x) = e^x \sin x$ over $[0, 3\pi/2]$, and establishing accuracy improvements for polynomial least-squares, clamped cubic spline, and numerical quadrature approximations formed by adding an approximated error term $E(x)$ to the Hermite interpolant.
 
 ## Source & Attribution

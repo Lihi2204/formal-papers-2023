@@ -37,9 +37,11 @@ the Sierpinski Gasket"* (`arXiv:2301.08298`):
    `sphericalHausdorffMeasure_sierpinskiGasket_eq_iInf`.
 3. **Similarity scaling of restricted measures and density equivalence**:
    `similarity_scaling_restricted_measure_part1`,
-   `similarity_scaling_restricted_measure_part2` (Lemma 4),
-   `sierpinskiMeasure_image_of_inter_eq` (Remark 5), and
-   `AreDensityEquivalent` (Definition 6).
+   `similarity_scaling_restricted_measure_part2` (Lemma 4, for general
+   $E \subseteq \mathbb{R}^n$ via `OuterMeasure.restrict`),
+   `sierpinskiMeasure_image_of_inter_eq`, `sierpinskiMeasure_closedBall_inter_image`,
+   `ifsNaturalMeasure_image_of_inter_eq`, `ifsNaturalMeasure_closedBall_inter_image` (Remark 5),
+   and `AreDensityEquivalent` (Definition 6).
 
 ## Main declarations
 
@@ -50,7 +52,8 @@ the Sierpinski Gasket"* (`arXiv:2301.08298`):
   `sphericalHausdorffMeasure_sierpinskiGasket_eq_iInf`.
 - `similarity_scaling_restricted_measure_part1`,
   `similarity_scaling_restricted_measure_part2`,
-  `sierpinskiMeasure_image_of_inter_eq`, `AreDensityEquivalent`.
+  `sierpinskiMeasure_image_of_inter_eq`, `ifsNaturalMeasure_image_of_inter_eq`,
+  `AreDensityEquivalent`.
 
 ## Source correspondence
 
@@ -69,7 +72,7 @@ the Sierpinski Gasket"* (`arXiv:2301.08298`):
 None in Sections 1.1--1.2 and the scaling/equivalence results of Section 2.1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_08298
 
@@ -193,6 +196,7 @@ $w \in \{0, 1, 2\}^*$. -/
 
 /-- Markov operator $\mathbf{M}(\alpha) = \sum_{i = 0}^2 \frac{1}{3} (\alpha \circ f_i^{-1})$
 on Borel measures on $\mathbb{R}^2$. -/
+@[expose]
 noncomputable def sierpinskiMarkovOp (α : Measure (EuclideanSpace ℝ (Fin 2))) :
     Measure (EuclideanSpace ℝ (Fin 2)) :=
   ∑ i : Fin 3, ((1 / 3 : ℝ≥0∞) • α.map (sierpinskiSim i))
@@ -416,114 +420,224 @@ end InvariantMeasureAndDensities
 
 section ScalingAndEquivalence
 
-/-- Lemma 4(i): if $E \subseteq \mathbb{R}^2$ is measurable, $\beta$ is a
-measure on $\mathbb{R}^2$ scaling by $r_h^s$ under a similarity
-$h : \mathbb{R}^2 \to \mathbb{R}^2$, and $A \subseteq \mathbb{R}^2$ satisfies
-$h(A \cap E) = h(A) \cap E$, then $(\beta\lfloor_E)(h(A)) = r_h^s (\beta\lfloor_E)(A)$. -/
+/-- Lemma 4(i): for any subset $E \subseteq \mathbb{R}^n$, any outer measure $\beta$ on
+$\mathbb{R}^n$ scaling by $r_h^s$ under a similarity $h : \mathbb{R}^n \to \mathbb{R}^n$, and any
+$A \subseteq \mathbb{R}^n$ satisfying $h(A \cap E) = h(A) \cap E$, the restricted outer measure
+$\beta\lfloor_E$ satisfies $(\beta\lfloor_E)(h(A)) = r_h^s (\beta\lfloor_E)(A)$. -/
 theorem similarity_scaling_restricted_measure_part1
-    {E A : Set (EuclideanSpace ℝ (Fin 2))}
-    {β : Measure (EuclideanSpace ℝ (Fin 2))}
-    {h : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
-    {r_h s : ℝ} (hβ_scale : ∀ B : Set (EuclideanSpace ℝ (Fin 2)),
+    {n : ℕ} {E A : Set (EuclideanSpace ℝ (Fin n))}
+    {β : OuterMeasure (EuclideanSpace ℝ (Fin n))}
+    {h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
+    {r_h s : ℝ} (hβ_scale : ∀ B : Set (EuclideanSpace ℝ (Fin n)),
       β (h '' B) = ENNReal.ofReal (r_h ^ s) * β B)
-    (hE : MeasurableSet E) (hAE : h '' (A ∩ E) = h '' A ∩ E) :
-    (β.restrict E) (h '' A) = ENNReal.ofReal (r_h ^ s) * (β.restrict E) A :=
-  restrict_image_apply_of_image_inter hβ_scale hE hAE
+    (hAE : h '' (A ∩ E) = h '' A ∩ E) :
+    (OuterMeasure.restrict E β) (h '' A) =
+      ENNReal.ofReal (r_h ^ s) * (OuterMeasure.restrict E β) A := by
+  simp only [OuterMeasure.restrict_apply, ← hAE, hβ_scale]
 
-/-- Lemma 4(ii): if $C \subseteq E$ satisfies $h(C) \subseteq E$ for a
-bijective similarity $h$ of ratio $r_h > 0$, then for every $x \in \mathbb{R}^2$ and
-$d \in \mathbb{R}$,
-$(\beta\lfloor_E)(B(h(x), r_h d) \cap h(C)) = r_h^s (\beta\lfloor_E)(B(x, d) \cap C)$. -/
+/-- Lemma 4(ii): for any subset $E \subseteq \mathbb{R}^n$ and $C \subseteq E$ satisfying
+$h(C) \subseteq E$ under a similarity $h : \mathbb{R}^n \to \mathbb{R}^n$ of ratio $r_h > 0$,
+$(\beta\lfloor_E)(B(h(x), r_h d) \cap h(C)) = r_h^s (\beta\lfloor_E)(B(x, d) \cap C)$ for every
+$x \in \mathbb{R}^n$ and $d \in \mathbb{R}$. -/
 theorem similarity_scaling_restricted_measure_part2
-    {E C : Set (EuclideanSpace ℝ (Fin 2))}
-    {β : Measure (EuclideanSpace ℝ (Fin 2))}
-    {h : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
-    {r_h s : ℝ} (hr_pos : 0 < r_h) (hh_bij : Function.Bijective h)
+    {n : ℕ} {E C : Set (EuclideanSpace ℝ (Fin n))}
+    {β : OuterMeasure (EuclideanSpace ℝ (Fin n))}
+    {h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
+    {r_h s : ℝ} (hr_pos : 0 < r_h)
     (hh_dist : ∀ u v, dist (h u) (h v) = r_h * dist u v)
-    (hβ_scale : ∀ B : Set (EuclideanSpace ℝ (Fin 2)),
+    (hβ_scale : ∀ B : Set (EuclideanSpace ℝ (Fin n)),
       β (h '' B) = ENNReal.ofReal (r_h ^ s) * β B)
-    (hE : MeasurableSet E) (hCE : C ⊆ E) (hhCE : h '' C ⊆ E)
-    (x : EuclideanSpace ℝ (Fin 2)) (d : ℝ) :
-    (β.restrict E) (Metric.closedBall (h x) (r_h * d) ∩ (h '' C)) =
-      ENNReal.ofReal (r_h ^ s) * (β.restrict E) (Metric.closedBall x d ∩ C) := by
+    (hCE : C ⊆ E) (hhCE : h '' C ⊆ E)
+    (x : EuclideanSpace ℝ (Fin n)) (d : ℝ) :
+    (OuterMeasure.restrict E β) (Metric.closedBall (h x) (r_h * d) ∩ (h '' C)) =
+      ENNReal.ofReal (r_h ^ s) * (OuterMeasure.restrict E β) (Metric.closedBall x d ∩ C) := by
+  have hh_bij : Function.Bijective h := bijective_of_dist_eq_mul hr_pos hh_dist
   have hball : h '' Metric.closedBall x d = Metric.closedBall (h x) (r_h * d) :=
     image_closedBall_of_bijective_similarity hh_bij hr_pos hh_dist x d
   rw [← hball, ← image_inter hh_bij.1]
-  refine restrict_image_apply_of_image_inter hβ_scale hE ?_
+  refine similarity_scaling_restricted_measure_part1 hβ_scale ?_
   rw [Set.inter_eq_left.mpr (inter_subset_right.trans hCE),
     Set.inter_eq_left.mpr ((image_mono inter_subset_right).trans hhCE)]
 
-/-- Remark 5(i): if $h : \mathbb{R}^2 \to \mathbb{R}^2$ is a bijective
-similarity with scaling factor $r_h > 0$ and $A \subseteq \mathbb{R}^2$ satisfies
-$h(A \cap S) = h(A) \cap S$, then $\mu^*(h(A)) = r_h^s \mu^*(A)$. -/
+/-- Remark 5(i): if $h : \mathbb{R}^2 \to \mathbb{R}^2$ is a similarity with scaling factor
+$r_h > 0$ and $A \subseteq \mathbb{R}^2$ satisfies $h(A \cap S) = h(A) \cap S$, then
+$\mu^*(h(A)) = r_h^s \mu^*(A)$. -/
 theorem sierpinskiMeasure_image_of_inter_eq
     {A : Set (EuclideanSpace ℝ (Fin 2))}
     {h : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
-    {r_h : ℝ} (hr_pos : 0 < r_h) (hh_bij : Function.Bijective h)
+    {r_h : ℝ} (hr_pos : 0 < r_h)
     (hh_dist : ∀ u v, dist (h u) (h v) = r_h * dist u v)
     (hAS : h '' (A ∩ sierpinskiGasket) = h '' A ∩ sierpinskiGasket) :
     sierpinskiMeasure (h '' A) = ENNReal.ofReal (r_h ^ sierpinskiDim) * sierpinskiMeasure A := by
+  have hh_bij : Function.Bijective h := bijective_of_dist_eq_mul hr_pos hh_dist
   obtain ⟨hH_pos, hH_lt⟩ := hausdorffMeasure_sierpinskiGasket_pos_and_lt_top
   have hprop := restrict_hausdorffMeasure_sierpinskiGasket
   have hH_scale : ∀ B : Set (EuclideanSpace ℝ (Fin 2)),
-      μH[sierpinskiDim] (h '' B) = ENNReal.ofReal (r_h ^ sierpinskiDim) * μH[sierpinskiDim] B := by
+      (μH[sierpinskiDim]).toOuterMeasure (h '' B) =
+        ENNReal.ofReal (r_h ^ sierpinskiDim) * (μH[sierpinskiDim]).toOuterMeasure B := by
     intro B
+    change μH[sierpinskiDim] (h '' B) =
+      ENNReal.ofReal (r_h ^ sierpinskiDim) * μH[sierpinskiDim] B
     rw [← ENNReal.ofReal_rpow_of_pos hr_pos]
     exact hausdorffMeasure_image_similarity_bijective hh_bij hr_pos hh_dist
       sierpinskiDim_pos.le B
-  have h1 : (μH[sierpinskiDim].restrict sierpinskiGasket) (h '' A) =
-      ENNReal.ofReal (r_h ^ sierpinskiDim) *
-        (μH[sierpinskiDim].restrict sierpinskiGasket) A :=
-    similarity_scaling_restricted_measure_part1 hH_scale
-      isClosed_sierpinskiGasket.measurableSet hAS
-  have hl : (μH[sierpinskiDim].restrict sierpinskiGasket) (h '' A) =
+  have h1 := similarity_scaling_restricted_measure_part1 hH_scale hAS
+  have hS_meas : MeasurableSet sierpinskiGasket := isClosed_sierpinskiGasket.measurableSet
+  have hl : (OuterMeasure.restrict sierpinskiGasket (μH[sierpinskiDim]).toOuterMeasure) (h '' A) =
       sierpinskiMeasure (h '' A) * μH[sierpinskiDim] sierpinskiGasket := by
+    rw [OuterMeasure.restrict_apply]
+    change μH[sierpinskiDim] (h '' A ∩ sierpinskiGasket) = _
+    rw [← Measure.restrict_apply' hS_meas]
     have := congr_arg (fun m : Measure (EuclideanSpace ℝ (Fin 2)) ↦ m (h '' A)) hprop
     simpa only [smul_apply, smul_eq_mul, mul_comm] using this
-  have hr : (μH[sierpinskiDim].restrict sierpinskiGasket) A =
+  have hr : (OuterMeasure.restrict sierpinskiGasket (μH[sierpinskiDim]).toOuterMeasure) A =
       sierpinskiMeasure A * μH[sierpinskiDim] sierpinskiGasket := by
+    rw [OuterMeasure.restrict_apply]
+    change μH[sierpinskiDim] (A ∩ sierpinskiGasket) = _
+    rw [← Measure.restrict_apply' hS_meas]
     have := congr_arg (fun m : Measure (EuclideanSpace ℝ (Fin 2)) ↦ m A) hprop
     simpa only [smul_apply, smul_eq_mul, mul_comm] using this
-  rw [hl, hr, ← mul_assoc] at h1
+  rw [hl, hr] at h1
+  rw [← mul_assoc] at h1
   exact (ENNReal.mul_left_inj hH_pos.ne' hH_lt.ne).mp h1
 
 /-- Remark 5(ii): if $C \subseteq S$ satisfies $h(C) \subseteq S$ for a
-bijective similarity $h$ of ratio $r_h > 0$, then
+similarity $h$ of ratio $r_h > 0$, then
 $\mu^*(B(h(x), r_h d) \cap h(C)) = r_h^s \mu^*(B(x, d) \cap C)$. -/
 theorem sierpinskiMeasure_closedBall_inter_image
     {C : Set (EuclideanSpace ℝ (Fin 2))}
     {h : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
-    {r_h : ℝ} (hr_pos : 0 < r_h) (hh_bij : Function.Bijective h)
+    {r_h : ℝ} (hr_pos : 0 < r_h)
     (hh_dist : ∀ u v, dist (h u) (h v) = r_h * dist u v)
     (hCS : C ⊆ sierpinskiGasket) (hhCS : h '' C ⊆ sierpinskiGasket)
     (x : EuclideanSpace ℝ (Fin 2)) (d : ℝ) :
     sierpinskiMeasure (Metric.closedBall (h x) (r_h * d) ∩ (h '' C)) =
       ENNReal.ofReal (r_h ^ sierpinskiDim) * sierpinskiMeasure (Metric.closedBall x d ∩ C) := by
+  have hh_bij : Function.Bijective h := bijective_of_dist_eq_mul hr_pos hh_dist
   have hball : h '' Metric.closedBall x d = Metric.closedBall (h x) (r_h * d) :=
     image_closedBall_of_bijective_similarity hh_bij hr_pos hh_dist x d
   rw [← hball, ← image_inter hh_bij.1]
-  refine sierpinskiMeasure_image_of_inter_eq hr_pos hh_bij hh_dist ?_
+  refine sierpinskiMeasure_image_of_inter_eq hr_pos hh_dist ?_
   rw [Set.inter_eq_left.mpr (inter_subset_right.trans hCS),
     Set.inter_eq_left.mpr ((image_mono inter_subset_right).trans hhCS)]
 
-/-- Helper: if $h : \mathbb{R}^2 \to \mathbb{R}^2$ is a bijective similarity of ratio $r_h > 0$
+/-- Remark 5 (general OSC self-similar sets, part (i)): if $E \subseteq \mathbb{R}^n$ is the
+attractor of a contracting-similarity IFS satisfying the OSC with similarity dimension
+$s = \dim_{\mathrm{sim}}(r)$ and natural invariant probability measure $\mu^*$, and if
+$h : \mathbb{R}^n \to \mathbb{R}^n$ is a similarity of ratio $r_h > 0$ satisfying
+$h(A \cap E) = h(A) \cap E$, then $\mu^*(h(A)) = r_h^s \mu^*(A)$. -/
+theorem ifsNaturalMeasure_image_of_inter_eq
+    {ι : Type*} [Fintype ι] [Nonempty ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
+    {n : ℕ} [NeZero n] (hcard : 2 ≤ Fintype.card ι)
+    {r : ι → ℝ} {f : ι → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
+    (hsim : ∀ i, IsContractingSimilarity (r i) (f i)) (hosc : SatisfiesOSC f)
+    {A : Set (EuclideanSpace ℝ (Fin n))}
+    {h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
+    {r_h : ℝ} (hr_pos : 0 < r_h)
+    (hh_dist : ∀ u v, dist (h u) (h v) = r_h * dist u v)
+    (hAE : h '' (A ∩ ((isHyperbolicIFSWith_of_isContractingSimilarity hsim).attractor :
+        Set (EuclideanSpace ℝ (Fin n)))) =
+      h '' A ∩ ((isHyperbolicIFSWith_of_isContractingSimilarity hsim).attractor :
+        Set (EuclideanSpace ℝ (Fin n)))) :
+    ifsNaturalMeasure hcard hsim (h '' A) =
+      ENNReal.ofReal (r_h ^ similarityDim r) * ifsNaturalMeasure hcard hsim A := by
+  let hifs := isHyperbolicIFSWith_of_isContractingSimilarity hsim
+  let E : Set (EuclideanSpace ℝ (Fin n)) := (hifs.attractor : Set (EuclideanSpace ℝ (Fin n)))
+  let s : ℝ := similarityDim r
+  have hs_nonneg : 0 ≤ s := by
+    by_contra! hs_neg
+    have hsum : ∑ i : ι, r i ^ s = 1 :=
+      sum_rpow_similarityDim hcard (fun i ↦ (hsim i).pos) (fun i ↦ (hsim i).lt_one)
+    have hgt : (Fintype.card ι : ℝ) < ∑ i : ι, r i ^ s := by
+      calc
+        (Fintype.card ι : ℝ) = ∑ _i : ι, (1 : ℝ) := by simp
+        _ < ∑ i : ι, r i ^ s := by
+          refine Finset.sum_lt_sum (fun i _ ↦ ?_) ⟨Classical.arbitrary ι, Finset.mem_univ _, ?_⟩
+          · exact (Real.one_lt_rpow_of_pos_of_lt_one_of_neg (hsim i).pos (hsim i).lt_one hs_neg).le
+          · exact Real.one_lt_rpow_of_pos_of_lt_one_of_neg (hsim _).pos (hsim _).lt_one hs_neg
+    have h2 : (2 : ℝ) ≤ Fintype.card ι := by exact_mod_cast hcard
+    linarith
+  obtain ⟨hH_pos, hH_lt⟩ := hausdorffMeasure_attractor_pos_and_lt_top hcard hsim hosc
+  have hprop : (μH[s]).restrict E = μH[s] E • ifsNaturalMeasure hcard hsim :=
+    restrict_attractor_eq_smul_ifsNaturalMeasure hcard hsim hH_pos hH_lt fun i B _ ↦ by
+      have hbi := bijective_of_dist_eq_mul (hsim i).pos (hsim i).dist_eq
+      rw [← ENNReal.ofReal_rpow_of_pos (hsim i).pos]
+      exact hausdorffMeasure_image_similarity_bijective hbi (hsim i).pos
+        (hsim i).dist_eq hs_nonneg B
+  have hh_bij : Function.Bijective h := bijective_of_dist_eq_mul hr_pos hh_dist
+  have hH_scale : ∀ B : Set (EuclideanSpace ℝ (Fin n)),
+      (μH[s]).toOuterMeasure (h '' B) =
+        ENNReal.ofReal (r_h ^ s) * (μH[s]).toOuterMeasure B := by
+    intro B
+    change μH[s] (h '' B) = ENNReal.ofReal (r_h ^ s) * μH[s] B
+    rw [← ENNReal.ofReal_rpow_of_pos hr_pos]
+    exact hausdorffMeasure_image_similarity_bijective hh_bij hr_pos hh_dist hs_nonneg B
+  have h1 := similarity_scaling_restricted_measure_part1 hH_scale hAE
+  have hE_meas : MeasurableSet E := hifs.attractor.isCompact.isClosed.measurableSet
+  have hl : (OuterMeasure.restrict E (μH[s]).toOuterMeasure) (h '' A) =
+      ifsNaturalMeasure hcard hsim (h '' A) * μH[s] E := by
+    rw [OuterMeasure.restrict_apply]
+    change μH[s] (h '' A ∩ E) = _
+    rw [← Measure.restrict_apply' hE_meas]
+    have := congr_arg (fun m : Measure (EuclideanSpace ℝ (Fin n)) ↦ m (h '' A)) hprop
+    simpa only [smul_apply, smul_eq_mul, mul_comm] using this
+  have hr : (OuterMeasure.restrict E (μH[s]).toOuterMeasure) A =
+      ifsNaturalMeasure hcard hsim A * μH[s] E := by
+    rw [OuterMeasure.restrict_apply]
+    change μH[s] (A ∩ E) = _
+    rw [← Measure.restrict_apply' hE_meas]
+    have := congr_arg (fun m : Measure (EuclideanSpace ℝ (Fin n)) ↦ m A) hprop
+    simpa only [smul_apply, smul_eq_mul, mul_comm] using this
+  rw [hl, hr, ← mul_assoc] at h1
+  exact (ENNReal.mul_left_inj hH_pos.ne' hH_lt.ne).mp h1
+
+/-- Remark 5 (general OSC self-similar sets, part (ii)): under the same hypotheses as
+`ifsNaturalMeasure_image_of_inter_eq`, if $C \subseteq E$ and $h(C) \subseteq E$, then
+$\mu^*(B(h(x), r_h d) \cap h(C)) = r_h^s \mu^*(B(x, d) \cap C)$. -/
+theorem ifsNaturalMeasure_closedBall_inter_image
+    {ι : Type*} [Fintype ι] [Nonempty ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
+    {n : ℕ} [NeZero n] (hcard : 2 ≤ Fintype.card ι)
+    {r : ι → ℝ} {f : ι → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
+    (hsim : ∀ i, IsContractingSimilarity (r i) (f i)) (hosc : SatisfiesOSC f)
+    {C : Set (EuclideanSpace ℝ (Fin n))}
+    {h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
+    {r_h : ℝ} (hr_pos : 0 < r_h)
+    (hh_dist : ∀ u v, dist (h u) (h v) = r_h * dist u v)
+    (hCE : C ⊆ ((isHyperbolicIFSWith_of_isContractingSimilarity hsim).attractor :
+      Set (EuclideanSpace ℝ (Fin n))))
+    (hhCE : h '' C ⊆ ((isHyperbolicIFSWith_of_isContractingSimilarity hsim).attractor :
+      Set (EuclideanSpace ℝ (Fin n))))
+    (x : EuclideanSpace ℝ (Fin n)) (d : ℝ) :
+    ifsNaturalMeasure hcard hsim (Metric.closedBall (h x) (r_h * d) ∩ (h '' C)) =
+      ENNReal.ofReal (r_h ^ similarityDim r) *
+        ifsNaturalMeasure hcard hsim (Metric.closedBall x d ∩ C) := by
+  have hh_bij : Function.Bijective h := bijective_of_dist_eq_mul hr_pos hh_dist
+  have hball : h '' Metric.closedBall x d = Metric.closedBall (h x) (r_h * d) :=
+    image_closedBall_of_bijective_similarity hh_bij hr_pos hh_dist x d
+  rw [← hball, ← image_inter hh_bij.1]
+  refine ifsNaturalMeasure_image_of_inter_eq hcard hsim hosc hr_pos hh_dist ?_
+  rw [Set.inter_eq_left.mpr (inter_subset_right.trans hCE),
+    Set.inter_eq_left.mpr ((image_mono inter_subset_right).trans hhCE)]
+
+/-- Helper: if $h : \mathbb{R}^2 \to \mathbb{R}^2$ is a similarity of ratio $r_h > 0$
 such that $h(B(x, d) \cap S) = B(h(x), r_h d) \cap S$, then
 $\theta_{\mu^*}^s(h(x), r_h d) = \theta_{\mu^*}^s(x, d)$. -/
 theorem closedBallDensity_sierpinskiMeasure_eq_of_inter_eq
     {h : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
-    {r_h : ℝ} (hr_pos : 0 < r_h) (hh_bij : Function.Bijective h)
+    {r_h : ℝ} (hr_pos : 0 < r_h)
     (hh_dist : ∀ u v, dist (h u) (h v) = r_h * dist u v)
     {x : EuclideanSpace ℝ (Fin 2)} {d : ℝ}
     (hBS : h '' (Metric.closedBall x d ∩ sierpinskiGasket) =
       Metric.closedBall (h x) (r_h * d) ∩ sierpinskiGasket) :
     closedBallDensity sierpinskiMeasure sierpinskiDim (h x) (r_h * d) =
       closedBallDensity sierpinskiMeasure sierpinskiDim x d := by
+  have hh_bij : Function.Bijective h := bijective_of_dist_eq_mul hr_pos hh_dist
   have hball : h '' Metric.closedBall x d = Metric.closedBall (h x) (r_h * d) :=
     image_closedBall_of_bijective_similarity hh_bij hr_pos hh_dist x d
   have hμ : sierpinskiMeasure (Metric.closedBall (h x) (r_h * d)) =
       ENNReal.ofReal (r_h ^ sierpinskiDim) * sierpinskiMeasure (Metric.closedBall x d) := by
     rw [← hball]
-    refine sierpinskiMeasure_image_of_inter_eq hr_pos hh_bij hh_dist ?_
+    refine sierpinskiMeasure_image_of_inter_eq hr_pos hh_dist ?_
     rw [hball]; exact hBS
   rw [closedBallDensity_def, closedBallDensity_def, hμ]
   have hpow_pos : ENNReal.ofReal (r_h ^ sierpinskiDim) ≠ 0 :=
@@ -539,6 +653,7 @@ theorem closedBallDensity_sierpinskiMeasure_eq_of_inter_eq
 
 /-- Definition 6: two closed balls $B(x, d)$ and $B(x', d')$ with centers
 $x, x' \in S$ are *density equivalent* when $\theta_{\mu^*}^s(x, d) = \theta_{\mu^*}^s(x', d')$. -/
+@[expose]
 def AreDensityEquivalent (x : EuclideanSpace ℝ (Fin 2)) (d : ℝ)
     (x' : EuclideanSpace ℝ (Fin 2)) (d' : ℝ) : Prop :=
   x ∈ sierpinskiGasket ∧ x' ∈ sierpinskiGasket ∧

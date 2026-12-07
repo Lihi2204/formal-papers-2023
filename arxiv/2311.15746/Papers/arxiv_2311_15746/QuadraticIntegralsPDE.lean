@@ -25,16 +25,15 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Appendix A PDE Reduction and Successive Integration for the Heisenberg Kepler Problem
 
 Formalization of the first half of Appendix A of
-`heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix
-`\label{AppendixIntegrals}`):
+`heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix A):
 - the quadratic momentum ansatz `quadIntegralAnsatz` and its exact equivalence with the six-PDE
-  system `(Sys1)`–`(Sys6)` (`quadIntegralAnsatz_lieDeriv_eq_zero_iff_sys1_to_sys6`);
-- successive integration of `(Sys1)`–`(Sys3)` into `integratedA`, `integratedD`, `integratedB`, the
-  polynomial reduction of `(Sys4)` (`integrated_sys4_poly_identity`,
+  system Eqs. (A.2)–(A.7) (`quadIntegralAnsatz_lieDeriv_eq_zero_iff_sys1_to_sys6`);
+- successive integration of Eqs. (A.2)–(A.4) into `integratedA`, `integratedD`, `integratedB`,
+  the polynomial reduction of Eq. (A.5) (`integrated_sys4_poly_identity`,
   `integrated_sys4_iff_coeffs_eq_zero`), and a counterexample witnessing the literal `\alpha_\theta`
-  typographical discrepancy in the constant term of `(Sys4)`.
+  typographical discrepancy in the constant term of Eq. (A.5).
 
-The second half of Appendix A (the 14-parameter family, `(Sys7)`–`(Sys8)` parameter necessity,
+The second half of Appendix A (the 14-parameter family, Eqs. (A.8)–(A.9) parameter necessity,
 and reduced basis integrals `F₁`–`F₃`) resides in `QuadraticIntegralsFamily`,
 `QuadraticIntegralsConverse`, and `ReducedQuadraticIntegrals`.
 
@@ -62,28 +61,28 @@ and reduced basis integrals `F₁`–`F₃`) resides in `QuadraticIntegralsFamil
 
 ## Source correspondence
 
-From `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix
-`\label{AppendixIntegrals}`):
-- `\eqref{EqForIntegral}`, `\eqref{Sys1}`–`\eqref{Sys6}`: `cylConfig`, `quadIntegralAnsatz`,
+From `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix A):
+- Eq. (A.1), Eqs. (A.2)–(A.7): `cylConfig`, `quadIntegralAnsatz`,
   `quadIntegralAnsatz_lieDeriv_eq_zero_iff_sys1_to_sys6`.
-- Successive integration of `\eqref{Sys1}`–`\eqref{Sys4}`: `integratedA`, `integratedD`,
+- Successive integration of Eqs. (A.2)–(A.5): `integratedA`, `integratedD`,
   `integratedB`, `integrated_satisfies_sys1_to_sys3`, `integrated_sys4_poly_identity`,
   `integrated_sys4_iff_coeffs_eq_zero`.
 
 ## Formalization Notes
 
-In `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix
-`\label{AppendixIntegrals}`):
-- In the polynomial expansion of `\eqref{Sys4}`, the constant term is written
+In `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix A):
+- In the polynomial expansion of Eq. (A.5), the constant term is written
   `8(\alpha_{\theta\theta\theta} + \alpha_\theta)` rather than
   `8(\alpha_{\theta\theta\theta} + 4\alpha_\theta)`. The literal `+\alpha_\theta` fails for
   `\alpha(\theta, z) = \cos(2\theta)` (`sys4_literalTypo_counterexample`), whereas the repaired
   `+4\alpha_\theta` holds identically (`integrated_sys4_poly_identity`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
+
+open PaperLib
 
 namespace HeisenbergKepler
 
@@ -142,7 +141,7 @@ lemma trigQuad_def (m p0 p1 p2 q0 q1 q2 r0 r1 r2 : ℝ) (tz : Fin 2 → ℝ) :
     trigQuad m p0 p1 p2 q0 q1 q2 r0 r1 r2 tz =
       (p0 + p1 * tz 1 + p2 * (tz 1) ^ 2) * Real.cos (m * tz 0) +
         (q0 + q1 * tz 1 + q2 * (tz 1) ^ 2) * Real.sin (m * tz 0) +
-        r0 + r1 * tz 1 + r2 * (tz 1) ^ 2 := rfl
+        r0 + r1 * tz 1 + r2 * (tz 1) ^ 2 := by rfl
 
 /-- Smoothness (`C^∞`) of `trigQuad`. -/
 theorem contDiff_trigQuad (m p0 p1 p2 q0 q1 q2 r0 r1 r2 : ℝ) :
@@ -193,7 +192,7 @@ theorem partialDeriv_trigQuad_one (m p0 p1 p2 q0 q1 q2 r0 r1 r2 : ℝ) :
 
 end TrigQuadHelpers
 
-/-! ### 1. Quadratic Integral Ansatz and PDE System `(Sys1)`–`(Sys6)` -/
+/-! ### 1. Quadratic Integral Ansatz and PDE System Eqs. (A.2)–(A.7) -/
 
 section QuadraticAnsatzAndPDESystem
 
@@ -201,10 +200,10 @@ section QuadraticAnsatzAndPDESystem
 `Fin 5 → ℝ`. -/
 def cylConfig (u : Fin 5 → ℝ) : Fin 3 → ℝ := ![u 0, u 1, u 2]
 
-lemma cylConfig_def (u : Fin 5 → ℝ) : cylConfig u = ![u 0, u 1, u 2] := rfl
+lemma cylConfig_def (u : Fin 5 → ℝ) : cylConfig u = ![u 0, u 1, u 2] := by rfl
 
 @[simp, grind =] lemma cylConfig_apply (u : Fin 5 → ℝ) :
-    cylConfig u = ![u 0, u 1, u 2] := rfl
+    cylConfig u = ![u 0, u 1, u 2] := by rfl
 
 private lemma differentiableAt_cylConfig (u : Fin 5 → ℝ) : DifferentiableAt ℝ cylConfig u :=
   differentiableAt_pi.mpr fun i ↦ by
@@ -240,12 +239,12 @@ def quadIntegralAnsatz (a d b h : (Fin 3 → ℝ) → ℝ) (u : Fin 5 → ℝ) :
 lemma quadIntegralAnsatz_def (a d b h : (Fin 3 → ℝ) → ℝ) (u : Fin 5 → ℝ) :
     quadIntegralAnsatz a d b h u =
       a (cylConfig u) * (u 3) ^ 2 + d (cylConfig u) * u 3 * u 4 +
-        b (cylConfig u) * (u 4) ^ 2 + h (cylConfig u) := rfl
+        b (cylConfig u) * (u 4) ^ 2 + h (cylConfig u) := by rfl
 
 @[simp, grind =] lemma quadIntegralAnsatz_apply (a d b h : (Fin 3 → ℝ) → ℝ) (u : Fin 5 → ℝ) :
     quadIntegralAnsatz a d b h u =
       a (cylConfig u) * (u 3) ^ 2 + d (cylConfig u) * u 3 * u 4 +
-        b (cylConfig u) * (u 4) ^ 2 + h (cylConfig u) := rfl
+        b (cylConfig u) * (u 4) ^ 2 + h (cylConfig u) := by rfl
 
 private lemma differentiableAt_quadIntegralAnsatz {a d b h : (Fin 3 → ℝ) → ℝ} {u : Fin 5 → ℝ}
     (ha : DifferentiableAt ℝ a (cylConfig u)) (hd : DifferentiableAt ℝ d (cylConfig u))
@@ -350,7 +349,7 @@ theorem lieDeriv_quadIntegralAnsatz_eq (k : ℝ) {a d b h : (Fin 3 → ℝ) → 
   field_simp [hr', hDne, hDne2]; ring
 
 /-- Equivalence between vanishing of the Lie derivative of `quadIntegralAnsatz a d b h` along
-`cylKeplerField k` for all momenta `(p_R, p_S)` and the six PDEs `\eqref{Sys1}`–`\eqref{Sys6}` at
+`cylKeplerField k` for all momenta `(p_R, p_S)` and the six PDEs Eqs. (A.2)–(A.7) at
 a configuration point `q` with `q 0 ≠ 0`. -/
 theorem quadIntegralAnsatz_lieDeriv_eq_zero_iff_sys1_to_sys6 (k : ℝ)
     {a d b h : (Fin 3 → ℝ) → ℝ} {q : Fin 3 → ℝ} (hr : q 0 ≠ 0)
@@ -403,17 +402,17 @@ theorem quadIntegralAnsatz_lieDeriv_eq_zero_iff_sys1_to_sys6 (k : ℝ)
 
 end QuadraticAnsatzAndPDESystem
 
-/-! ### 2. Successive Integration of `(Sys1)`–`(Sys3)` and Polynomial Reduction of `(Sys4)` -/
+/-! ### 2. Successive Integration of Eqs. (A.2)–(A.4) and Polynomial Reduction of Eq. (A.5) -/
 
 section SuccessiveIntegration
 
-/-- Coefficient `a(r, θ, z) = α(θ, z)` solving `(Sys1)`. -/
+/-- Coefficient `a(r, θ, z) = α(θ, z)` solving Eq. (A.2). -/
 def integratedA (α : (Fin 2 → ℝ) → ℝ) (q : Fin 3 → ℝ) : ℝ := α ![q 1, q 2]
 
 lemma integratedA_def (α : (Fin 2 → ℝ) → ℝ) (q : Fin 3 → ℝ) :
-    integratedA α q = α ![q 1, q 2] := rfl
+    integratedA α q = α ![q 1, q 2] := by rfl
 
-/-- Coefficient `d(r, θ, z) = γ(θ, z) - (1/2) r α_z(θ, z) + α_θ(θ, z) / r` solving `(Sys2)`. -/
+/-- Coefficient `d(r, θ, z) = γ(θ, z) - (1/2) r α_z(θ, z) + α_θ(θ, z) / r` solving Eq. (A.3). -/
 noncomputable def integratedD (α γ : (Fin 2 → ℝ) → ℝ) (q : Fin 3 → ℝ) : ℝ :=
   γ ![q 1, q 2] - (1 / 2) * q 0 * Dynamics.partialDeriv 1 α ![q 1, q 2] +
     Dynamics.partialDeriv 0 α ![q 1, q 2] / q 0
@@ -421,9 +420,9 @@ noncomputable def integratedD (α γ : (Fin 2 → ℝ) → ℝ) (q : Fin 3 → �
 lemma integratedD_def (α γ : (Fin 2 → ℝ) → ℝ) (q : Fin 3 → ℝ) :
     integratedD α γ q =
       γ ![q 1, q 2] - (1 / 2) * q 0 * Dynamics.partialDeriv 1 α ![q 1, q 2] +
-        Dynamics.partialDeriv 0 α ![q 1, q 2] / q 0 := rfl
+        Dynamics.partialDeriv 0 α ![q 1, q 2] / q 0 := by rfl
 
-/-- Coefficient `b(r, θ, z)` obtained by integrating `(Sys3)` in `r`. -/
+/-- Coefficient `b(r, θ, z)` obtained by integrating Eq. (A.4) in `r`. -/
 noncomputable def integratedB (α γ ω : (Fin 2 → ℝ) → ℝ) (q : Fin 3 → ℝ) : ℝ :=
   α ![q 1, q 2] / (q 0) ^ 2 +
     Dynamics.partialDeriv 0 (Dynamics.partialDeriv 0 α) ![q 1, q 2] / (2 * (q 0) ^ 2) +
@@ -437,7 +436,7 @@ lemma integratedB_def (α γ ω : (Fin 2 → ℝ) → ℝ) (q : Fin 3 → ℝ) :
         Dynamics.partialDeriv 0 (Dynamics.partialDeriv 0 α) ![q 1, q 2] / (2 * (q 0) ^ 2) +
         (q 0) ^ 2 * Dynamics.partialDeriv 1 (Dynamics.partialDeriv 1 α) ![q 1, q 2] / 8 +
         Dynamics.partialDeriv 0 γ ![q 1, q 2] / q 0 -
-        q 0 * Dynamics.partialDeriv 1 γ ![q 1, q 2] / 2 + ω ![q 1, q 2] := rfl
+        q 0 * Dynamics.partialDeriv 1 γ ![q 1, q 2] / 2 + ω ![q 1, q 2] := by rfl
 
 private lemma differentiableAt_cylAngleZ (q : Fin 3 → ℝ) :
     DifferentiableAt ℝ (fun y : Fin 3 → ℝ ↦ ![y 1, y 2]) q :=
@@ -590,8 +589,8 @@ private lemma partialDeriv_integratedB {α γ ω : (Fin 2 → ℝ) → ℝ} {q :
   fin_cases i <;> (dsimp only [e]; simp; field_simp [hr])
   ring
 
-/-- The triple `(integratedA α, integratedD α γ, integratedB α γ ω)` satisfies `(Sys1)`,
-`(Sys2)`, and `(Sys3)` identically at every `q` with `q 0 ≠ 0` for `C³` `α`, `C²` `γ`,
+/-- The triple `(integratedA α, integratedD α γ, integratedB α γ ω)` satisfies Eqs. (A.2),
+(A.3), and (A.4) identically at every `q` with `q 0 ≠ 0` for `C³` `α`, `C²` `γ`,
 and `C¹` `ω`. -/
 theorem integrated_satisfies_sys1_to_sys3 {α γ ω : (Fin 2 → ℝ) → ℝ} {q : Fin 3 → ℝ}
     (hr : q 0 ≠ 0) (hα : ContDiffAt ℝ 3 α ![q 1, q 2]) (hγ : ContDiffAt ℝ 2 γ ![q 1, q 2])
@@ -616,7 +615,7 @@ theorem integrated_satisfies_sys1_to_sys3 {α γ ω : (Fin 2 → ℝ) → ℝ} {
     simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte]
     rw [Dynamics.partialDeriv_comm hα2 0 1]; field_simp [hr]; ring
 
-/-- Polynomial reduction identity for `(Sys4)`: for `C³` `α`, `C²` `γ`, `C¹` `ω`, and `q 0 ≠ 0`,
+/-- Polynomial reduction identity for Eq. (A.5): for `C³` `α`, `C²` `γ`, `C¹` `ω`, and `q 0 ≠ 0`,
 `8 * q 0 * (2 * integratedD α γ q + (q 0)^3 * ∂_z (integratedB α γ ω) q +
 2 * q 0 * ∂_θ (integratedB α γ ω) q)` expands to a degree-6 polynomial in `r = q 0` whose
 coefficients depend only on `![q 1, q 2]`, with constant term `8 * (∂_θθθ α + 4 * ∂_θ α)`. -/
@@ -642,9 +641,9 @@ theorem integrated_sys4_poly_identity {α γ ω : (Fin 2 → ℝ) → ℝ} {q : 
   simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte, one_ne_zero]
   rw [Dynamics.partialDeriv_comm hγ 0 1]; field_simp [hr]; ring
 
-/-- Polynomial coefficient vanishing equivalence for `(Sys4)`: for `C³` `α`, `C²` `γ`, and
+/-- Polynomial coefficient vanishing equivalence for Eq. (A.5): for `C³` `α`, `C²` `γ`, and
 `C¹` `ω` at `tz = ![θ, z]`, `(integratedA α, integratedD α γ, integratedB α γ ω)` satisfies
-`(Sys4)` for all `r > 0` iff all six coefficient PDEs vanish at `tz`. -/
+Eq. (A.5) for all `r > 0` iff all six coefficient PDEs vanish at `tz`. -/
 theorem integrated_sys4_iff_coeffs_eq_zero {α γ ω : (Fin 2 → ℝ) → ℝ} {tz : Fin 2 → ℝ}
     (hα : ContDiffAt ℝ 3 α tz) (hγ : ContDiffAt ℝ 2 γ tz) (hω : ContDiffAt ℝ 1 ω tz) :
     (∀ r : ℝ, 0 < r → 2 * integratedD α γ ![r, tz 0, tz 1] +
@@ -692,8 +691,8 @@ theorem integrated_sys4_iff_coeffs_eq_zero {α γ ω : (Fin 2 → ℝ) → ℝ} 
       rw [hid r hr, hc6, hc5, hc4, hc2, hc1, hc0]; ring)).resolve_left
       (mul_ne_zero (by norm_num) hr.ne')
 
-/-- Witness for the constant-term discrepancy in the polynomial expansion of `(Sys4)`:
-for `α(θ, z) = cos(2θ)`, `γ = 0`, `ω = 0`, and `q = ![1, π/4, 0]`, the `(Sys4)` expression
+/-- Witness for the constant-term discrepancy in the polynomial expansion of Eq. (A.5):
+for `α(θ, z) = cos(2θ)`, `γ = 0`, `ω = 0`, and `q = ![1, π/4, 0]`, the Eq. (A.5) expression
 vanishes identically, whereas the literal `8 (α_{θθθ} + α_θ)` formula evaluates to `-16 ≠ 0`. -/
 theorem sys4_literalTypo_counterexample :
     let α : (Fin 2 → ℝ) → ℝ := fun tz ↦ Real.cos (2 * tz 0)

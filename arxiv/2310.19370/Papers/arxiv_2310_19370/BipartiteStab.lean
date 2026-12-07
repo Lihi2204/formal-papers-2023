@@ -45,7 +45,7 @@ groups:
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 2:
+`arXiv:2310.19370v2`, Section 2:
 
 * Section 2, Lemma 2.2 (`\label{lem1.2}`): `omegaElem_mul`, `omegaElem_inv_eq_inv`,
   `genCayleyOmegaSubgroup`, `coe_genCayleyOmegaSubgroup`, `mem_genCayleyOmegaSubgroup`,

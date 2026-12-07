@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Oussama Sifour, Soulaimane Berkane, and Abdelhamid Tayebi, "Modeling of Four-Winged Micro
-Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187.
+Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ Formalizes the physical dragonfly morphological parameters, degree-7 wing-contou
 constitutive aerodynamic coefficient laws, near-hover trajectory optimization cost, harmonic body
 pitching kinematics, and optimized hover parameters from Section 7 (`\label{sec7}`, Fig. 6
 `\label{fig22}`, Table 2 `\label{tab2}`) and Appendix E (Table 3 `\label{tab:morphology}`) of
-`arXiv:2301.03187v1`, proved under standard Lean axioms.
+`arXiv:2301.03187v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ pitching kinematics, and optimized hover parameters from Section 7 (`\label{sec7
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2301.03187v1`):
+From `main.tex` (`arXiv:2301.03187v2`):
 - Table 3 & Appendix E (`\label{tab:morphology}`, lines 960–1031):
   `dragonflyGeometry`, `dragonflyWingInertia`, `dragonflyInertiaParams`,
   `dragonflyInertiaParams_bodyInertia_posDef`, `dragonflyInertiaParams_wingInertia_posDef`,

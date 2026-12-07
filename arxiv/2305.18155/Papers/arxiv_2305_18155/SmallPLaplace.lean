@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
-# Small-`p` Laplace Asymptotics (`arXiv:2305.18155v1`, Table A1)
+# Small-`p` Laplace Asymptotics (`arXiv:2305.18155v2`, Table A1)
 
 Formalization of Appendix Part 4 (Table A1) of Henkel and Stoimenov,
 *Dynamical symmetries in the non-equilibrium dynamics of the directed spherical model*
-(`arXiv:2305.18155v1`, *Nucl. Phys. B* **997**, 116379 (2023)):
+(`arXiv:2305.18155v2`, *Nucl. Phys. B* **997**, 116379 (2023)):
 1. Analytic continuation of the Gamma integral for `-1 < r < 0`.
 2. Small-`p` asymptotics of `\bar{f}(p)` (`2 < d < 4` and `4 < d`, eq. `(A.3)`).
 3. Small-`p` asymptotics of `\bar{A}(p)` (`2 < d < 2 - \alpha`, `2 - \alpha < d < 4 - \alpha`,

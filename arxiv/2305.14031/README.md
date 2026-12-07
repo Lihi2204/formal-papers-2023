@@ -1,5 +1,7 @@
 # Generating Functions of Multiple $t$-Star Values of General Level (`arXiv:2305.14031`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhonghua Li and Lu Yan, *Generating functions of multiple $t$-star values of general level* (`arXiv:2305.14031`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -45,7 +47,7 @@ The discrepancies below refer to the compiled source `main.tex` of Zhonghua Li a
 - **Title**: *Generating functions of multiple $t$-star values of general level*
 - **Author(s)**: Zhonghua Li, Lu Yan
 - **Copyright**: Copyright © 2025 Zhonghua Li, Lu Yan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.14031 (`arXiv:2305.14031`); DOI: https://doi.org/10.1016/j.aam.2025.102853; Advances in Applied Mathematics (Rank #207)
+- **Source**: https://arxiv.org/abs/2305.14031 (`arXiv:2305.14031v2`); DOI: https://doi.org/10.1016/j.aam.2025.102853; Advances in Applied Mathematics (Rank #207)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

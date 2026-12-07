@@ -53,12 +53,12 @@ Erdős–Rényi random graphs (`arXiv:2312.02805v1`):
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`):
-* Section 2.1 (`\label{eq:formp}`, `\label{pap1-eq:A_NM_N}`, `\label{pap1-graphhomo}`) and
-  Section 2.2 (`\label{item:A1}`–`\label{item:A4}`, `\label{eq:adjacency}`): model definitions,
+* Section 2.1 (Eqs. `(1.1)`, `(2.1)`, `(2.3)`) and
+  Section 2.2 (Assumptions A.1–A.4, Eq. `(2.7)`): model definitions,
   weighted homomorphism density, and standing assumptions A.1–A.4.
-* Section 3 (`\label{pap1-weightweakconvergence}`): $m$-fold product weak convergence of empirical
+* Section 3 (Eq. `(3.1)`): $m$-fold product weak convergence of empirical
   vertex weights for full and pairwise-distinct tuples.
-* Section 4.1 (`\label{pap1-eq:lipschitzerrordf}`): bounded-Lipschitz empirical weight bound.
+* Section 4.1 (`main.tex:1915`): bounded-Lipschitz empirical weight bound.
 -/
 
 public section

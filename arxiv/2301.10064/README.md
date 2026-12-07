@@ -1,5 +1,7 @@
 # Causal Mediation Analysis for Zero-Inflated Mediators (`arXiv:2301.10064v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, causal decompositions, two-part zero-inflated mediator distributions, closed-form mediation effect formulas, and Expectation–Maximization (EM) log-likelihood derivations from *A Novel Causal Mediation Analysis Approach for Zero-Inflated Mediators* (`arXiv:2301.10064v1`).
 
 ## Formalization Notes

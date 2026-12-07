@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasmin Fiedler, Christian Weiß, "Weak
-   Poissonian box correlations of higher order", arXiv:2312.11105 (v1),
+   Poissonian box correlations of higher order", arXiv:2312.11105 (v2),
    https://arxiv.org/abs/2312.11105. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.NumberTheory.Equidistribution.Discrepancy
 
 Foundational definitions, canonical notation, basic monotonicity/nonnegativity APIs, open
 conjectures, $\delta$-covers, and circular gap structures from Fiedler and Weiß, *"Weak
-Poissonian box correlations of higher order"* (`arXiv:2312.11105v1`), formalized under standard
+Poissonian box correlations of higher order"* (`arXiv:2312.11105v2`), formalized under standard
 Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2312.11105v1`, Sections 1–3):
+* `main.tex` (`arXiv:2312.11105v2`, Sections 1–3):
   - Eq. `(1)` (`\label{eq:def:poissonian}`): `HasPoissonianPairCorr`,
     `hasPoissonianPairCorr_iff`.
   - Eq. `(2)` (`\label{eq:poissonian:functional}`), Eq. `(3)` (`\label{eq:def_poiss_k_corr}`):

@@ -17,52 +17,52 @@ public import Papers.arxiv_2301_09092.TopologicalLSR
 /-!
 # Asymptotic Dimension of Large Scale Resemblance Spaces
 
-This module formalizes Section 5 (`\label{s4}`) of Shahab Kalantari, *"A concept for resemblance
+This module formalizes Section 5 of Shahab Kalantari, *"A concept for resemblance
 in large scale geometry"* (`arXiv:2301.09092v1`), under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.09092».transversalFamily`,
-  `Papers.«arxiv-2301.09092».IsLSRUniformlyBounded`,
-  `Papers.«arxiv-2301.09092».IsLSRUniformlyBounded.isLSRBounded`,
-  `Papers.«arxiv-2301.09092».isLSRUniformlyBounded_metricLSR_iff`,
-  `Papers.«arxiv-2301.09092».isLSRUniformlyBounded_metricLSR_iff_ediam`,
-  `Papers.«arxiv-2301.09092».isLSRUniformlyBounded_coarseLSR_of_isControlled_tensorRel`:
+- `Papers.arxiv_2301_09092.transversalFamily`,
+  `Papers.arxiv_2301_09092.IsLSRUniformlyBounded`,
+  `Papers.arxiv_2301_09092.IsLSRUniformlyBounded.isLSRBounded`,
+  `Papers.arxiv_2301_09092.isLSRUniformlyBounded_metricLSR_iff`,
+  `Papers.arxiv_2301_09092.isLSRUniformlyBounded_metricLSR_iff_ediam`,
+  `Papers.arxiv_2301_09092.isLSRUniformlyBounded_coarseLSR_of_isControlled_tensorRel`:
   transversal families $\mathcal{A}_{\mathcal{V}}$, uniform boundedness in LS.R spaces, boundedness
   of individual members, and metric-diameter / coarse-entourage characterizations.
-- `Papers.«arxiv-2301.09092».HasLSRAsymptoticDimLE`,
-  `Papers.«arxiv-2301.09092».lsrAsymptoticDim`,
-  `Papers.«arxiv-2301.09092».HasCoarseCoverAsymptoticDimLE`,
-  `Papers.«arxiv-2301.09092».coarseCoverAsymptoticDim`,
-  `Papers.«arxiv-2301.09092».hasCoarseCoverAsymptoticDimLE_of_hasAsymptoticDimLE`,
-  `Papers.«arxiv-2301.09092».coarseCoverAsymptoticDim_le_asymptoticDim`,
-  `Papers.«arxiv-2301.09092».lsrAsymptoticDim_metricLSR_le_asymptoticDim`,
-  `Papers.«arxiv-2301.09092».hasLSRAsymptoticDimLE_metricLSR_iff`,
-  `Papers.«arxiv-2301.09092».lsrAsymptoticDim_metricLSR_eq_asrAsymptoticDim`:
+- `Papers.arxiv_2301_09092.HasLSRAsymptoticDimLE`,
+  `Papers.arxiv_2301_09092.lsrAsymptoticDim`,
+  `Papers.arxiv_2301_09092.HasCoarseCoverAsymptoticDimLE`,
+  `Papers.arxiv_2301_09092.coarseCoverAsymptoticDim`,
+  `Papers.arxiv_2301_09092.hasCoarseCoverAsymptoticDimLE_of_hasAsymptoticDimLE`,
+  `Papers.arxiv_2301_09092.coarseCoverAsymptoticDim_le_asymptoticDim`,
+  `Papers.arxiv_2301_09092.lsrAsymptoticDim_metricLSR_le_asymptoticDim`,
+  `Papers.arxiv_2301_09092.hasLSRAsymptoticDimLE_metricLSR_iff`,
+  `Papers.arxiv_2301_09092.lsrAsymptoticDim_metricLSR_eq_asrAsymptoticDim`:
   cover-refinement asymptotic dimension $\mathrm{asdim}_{\mathfrak{C}} X$ valued in `WithTop ℕ`,
   coarse cover-refinement asymptotic dimension (§2.2, line 143), comparison with
   `CoarseSpace.HasAsymptoticDimLE` / `CoarseSpace.asymptoticDim`, and agreement with metric and
   AS.R asymptotic dimension on pseudometric spaces.
-- `Papers.«arxiv-2301.09092».subspaceLSR`,
-  `Papers.«arxiv-2301.09092».HasLSRAsymptoticDimLE.subspace`,
-  `Papers.«arxiv-2301.09092».lsrAsymptoticDim_subspaceLSR_le`,
-  `Papers.«arxiv-2301.09092».HasLSRAsymptoticDimLE.of_isLSREquiv`,
-  `Papers.«arxiv-2301.09092».lsrAsymptoticDim_eq_of_isLSREquiv`,
-  `Papers.«arxiv-2301.09092».lsrAsymptoticDim_eq_of_areLSREquivalent`:
+- `Papers.arxiv_2301_09092.subspaceLSR`,
+  `Papers.arxiv_2301_09092.HasLSRAsymptoticDimLE.subspace`,
+  `Papers.arxiv_2301_09092.lsrAsymptoticDim_subspaceLSR_le`,
+  `Papers.arxiv_2301_09092.HasLSRAsymptoticDimLE.of_isLSREquiv`,
+  `Papers.arxiv_2301_09092.lsrAsymptoticDim_eq_of_isLSREquiv`,
+  `Papers.arxiv_2301_09092.lsrAsymptoticDim_eq_of_areLSREquivalent`:
   subspace LS.R $\mathfrak{C}|_Y$, monotonicity of asymptotic dimension on subspaces, and
   invariance under large scale equivalences.
-- `Papers.«arxiv-2301.09092».hasLSRAsymptoticDimLE_one_onePoint_nat`,
-  `Papers.«arxiv-2301.09092».not_hasLSRAsymptoticDimLE_zero_onePoint_nat`,
-  `Papers.«arxiv-2301.09092».lsrAsymptoticDim_onePoint_nat`:
+- `Papers.arxiv_2301_09092.hasLSRAsymptoticDimLE_one_onePoint_nat`,
+  `Papers.arxiv_2301_09092.not_hasLSRAsymptoticDimLE_zero_onePoint_nat`,
+  `Papers.arxiv_2301_09092.lsrAsymptoticDim_onePoint_nat`:
   calculation $\mathrm{asdim}_{\mathfrak{C}_Y} \mathbb{N} = 1$ for the topological LS.R induced on
   discrete $\mathbb{N}$ by its one-point compactification $Y = \mathrm{OnePoint}\,\mathbb{N}$.
 
 ## Source correspondence
 
-- `main.tex`, `\label{s4}` (§5, lines 354–408) & §2.2 (line 143):
-  - `\label{unif}` (355–359): `transversalFamily`, `IsLSRUniformlyBounded`.
-  - `\label{ub}` (360–365): `IsLSRUniformlyBounded.isLSRBounded`.
-  - `\label{haus}` (366–372): `exists_dist_le_of_forall_hausdorffEDist_lt_top` (imported from
+- `main.tex`, Section 5 (§5, lines 354–408) & §2.2 (line 143):
+  - Definition 5.1 (355–359): `transversalFamily`, `IsLSRUniformlyBounded`.
+  - Corollary 5.2 (360–365): `IsLSRUniformlyBounded.isLSRBounded`.
+  - Lemma 5.3 (366–372): `exists_dist_le_of_forall_hausdorffEDist_lt_top` (imported from
     `AsymptoticResemblance.lean`).
   - Metric uniform-boundedness proposition (373–378): `isLSRUniformlyBounded_metricLSR_iff`,
     `isLSRUniformlyBounded_metricLSR_iff_ediam`,
@@ -74,7 +74,7 @@ in large scale geometry"* (`arXiv:2301.09092v1`), under standard Lean axioms.
     `lsrAsymptoticDim`, `coarseCoverAsymptoticDim_le_asymptoticDim`,
     `lsrAsymptoticDim_metricLSR_le_asymptoticDim`,
     `hasLSRAsymptoticDimLE_metricLSR_iff`, `lsrAsymptoticDim_metricLSR_eq_asrAsymptoticDim`.
-  - Subspace LS.R and `\label{subs}` (383–398): `subspaceLSR`, `HasLSRAsymptoticDimLE.subspace`,
+  - Subspace LS.R and Proposition 5.7 (383–398): `subspaceLSR`, `HasLSRAsymptoticDimLE.subspace`,
     `lsrAsymptoticDim_subspaceLSR_le`.
   - Large scale equivalence invariance theorem (399–405): `HasLSRAsymptoticDimLE.of_isLSREquiv`,
     `lsrAsymptoticDim_eq_of_isLSREquiv`, `lsrAsymptoticDim_eq_of_areLSREquivalent`.
@@ -83,7 +83,7 @@ in large scale geometry"* (`arXiv:2301.09092v1`), under standard Lean axioms.
     `lsrAsymptoticDim_onePoint_nat`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_09092
 
@@ -99,7 +99,7 @@ section UniformBoundedness
 /-- The **transversal family** $\mathcal{A}_{\mathcal{V}}$ of a collection $\mathcal{V}$ of subsets
 of $X$, consisting of all subsets $A \subseteq \bigcup \mathcal{V}$ that meet every member
 $U \in \mathcal{V}$. -/
-def transversalFamily {X : Type*} (𝒱 : Set (Set X)) : Set (Set X) :=
+@[expose] def transversalFamily {X : Type*} (𝒱 : Set (Set X)) : Set (Set X) :=
   {A : Set X | A ⊆ ⋃₀ 𝒱 ∧ ∀ U ∈ 𝒱, (A ∩ U).Nonempty}
 
 theorem transversalFamily_def {X : Type*} (𝒱 : Set (Set X)) :
@@ -160,7 +160,8 @@ private lemma subset_image_tensorRel_of_mem_transversalFamily {X : Type*}
 /-- A family $\mathcal{U}$ of subsets of $X$ is **uniformly bounded** in the LS.R space
 $(X, \mathfrak{C})$ if `transversalFamily 𝒱 ∈ ℭ` for every nonempty subfamily
 $\mathcal{V} \subseteq \mathcal{U}$. -/
-def IsLSRUniformlyBounded {X : Type*} (ℭ : LargeScaleResemblance X) (𝒰 : Set (Set X)) : Prop :=
+@[expose] def IsLSRUniformlyBounded {X : Type*} (ℭ : LargeScaleResemblance X)
+    (𝒰 : Set (Set X)) : Prop :=
   ∀ ⦃𝒱 : Set (Set X)⦄, 𝒱 ⊆ 𝒰 → 𝒱.Nonempty → transversalFamily 𝒱 ∈ ℭ
 
 theorem isLSRUniformlyBounded_def {X : Type*} (ℭ : LargeScaleResemblance X) (𝒰 : Set (Set X)) :
@@ -313,7 +314,7 @@ section AsymptoticDimensionAndInvariance
 /-- An LS.R space $(X, \mathfrak{C})$ has **asymptotic dimension at most $n$** if every uniformly
 bounded cover $\mathcal{U}$ of $X$ refines a uniformly bounded cover $\mathcal{V}$ of $X$ whose
 multiplicity is at most $n + 1$. -/
-def HasLSRAsymptoticDimLE {X : Type*} (ℭ : LargeScaleResemblance X) (n : ℕ) : Prop :=
+@[expose] def HasLSRAsymptoticDimLE {X : Type*} (ℭ : LargeScaleResemblance X) (n : ℕ) : Prop :=
   ∀ ⦃𝒰 : Set (Set X)⦄, IsCover 𝒰 → IsLSRUniformlyBounded ℭ 𝒰 →
     ∃ 𝒱 : Set (Set X),
       IsCover 𝒱 ∧ IsLSRUniformlyBounded ℭ 𝒱 ∧ Refines 𝒰 𝒱 ∧ HasMultiplicityLE (n + 1) 𝒱
@@ -353,7 +354,8 @@ theorem hasLSRAsymptoticDimLE_top (X : Type*) :
 
 /-- The `WithTop ℕ`-valued **asymptotic dimension** $\mathrm{asdim}_{\mathfrak{C}} X$ of an LS.R
 space $(X, \mathfrak{C})$, equal to `⊤` when no finite bound exists. -/
-noncomputable def lsrAsymptoticDim {X : Type*} (ℭ : LargeScaleResemblance X) : WithTop ℕ :=
+@[expose] noncomputable def lsrAsymptoticDim {X : Type*} (ℭ : LargeScaleResemblance X) :
+    WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | HasLSRAsymptoticDimLE ℭ n})
 
 theorem lsrAsymptoticDim_def {X : Type*} (ℭ : LargeScaleResemblance X) :
@@ -421,7 +423,7 @@ theorem lsrAsymptoticDim_eq_succ_iff {X : Type*} {ℭ : LargeScaleResemblance X}
 /-- Cover-refinement asymptotic dimension predicate $\mathrm{asdim}(X, \mathcal{E}) \le n$ for a
 coarse space $(X, \mathcal{E})$: every uniformly bounded cover $\mathcal{U}$ refines a uniformly
 bounded cover $\mathcal{V}$ of multiplicity at most $n + 1$. -/
-def HasCoarseCoverAsymptoticDimLE (X : Type*) [CoarseSpace X] (n : ℕ) : Prop :=
+@[expose] def HasCoarseCoverAsymptoticDimLE (X : Type*) [CoarseSpace X] (n : ℕ) : Prop :=
   ∀ ⦃𝒰 : Set (Set X)⦄, IsCover 𝒰 → CoarseSpace.IsControlled (tensorRel 𝒰) →
     ∃ 𝒱 : Set (Set X), IsCover 𝒱 ∧ CoarseSpace.IsControlled (tensorRel 𝒱) ∧
       Refines 𝒰 𝒱 ∧ HasMultiplicityLE (n + 1) 𝒱
@@ -440,7 +442,7 @@ theorem hasCoarseCoverAsymptoticDimLE_def (X : Type*) [CoarseSpace X] (n : ℕ) 
 
 /-- `WithTop ℕ`-valued cover-refinement asymptotic dimension of a coarse space
 $(X, \mathcal{E})$. -/
-noncomputable def coarseCoverAsymptoticDim (X : Type*) [CoarseSpace X] : WithTop ℕ :=
+@[expose] noncomputable def coarseCoverAsymptoticDim (X : Type*) [CoarseSpace X] : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | HasCoarseCoverAsymptoticDimLE X n})
 
 theorem coarseCoverAsymptoticDim_def (X : Type*) [CoarseSpace X] :
@@ -556,7 +558,7 @@ theorem imageFamily_familyJoin {X Y : Type*} (f : X → Y) (𝒜 ℬ : Set (Set 
 /-- The **subspace large scale resemblance** $\mathfrak{C}|_Y$ induced by `ℭ` on a subset
 $Y \subseteq X$: a family $\mathcal{A}$ of subsets of $Y$ belongs to `subspaceLSR ℭ Y` iff its
 pushforward along `Subtype.val : Y → X` belongs to `ℭ`. -/
-def subspaceLSR {X : Type u} (ℭ : LargeScaleResemblance X) (Y : Set X) :
+@[expose] def subspaceLSR {X : Type u} (ℭ : LargeScaleResemblance X) (Y : Set X) :
     LargeScaleResemblance Y where
   carrier := {𝒜 : Set (Set Y) | imageFamily (Subtype.val : Y → X) 𝒜 ∈ ℭ}
   isLargeScaleResemblance := by

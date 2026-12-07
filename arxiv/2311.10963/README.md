@@ -1,5 +1,7 @@
 # Learning Deterministic Finite Automata from Confidence Oracles (`arXiv:2311.10963`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Wilson Wu, *"Learning Deterministic Finite Automata from Confidence Oracles"* (`arXiv:2311.10963`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2311_10963`.
 
 All formalizable mathematical definitions, lemmas, propositions, and encoding equivalences in the compiled source (`main.tex`) are formalized. Empirical solver timing plots (Z3/Gurobi benchmarks in Section 3.3, Figures 1–5) are experimental measurements rather than mathematical theorems; the benchmark language family $L_n$ (`eq:mod`) and its exact $n$-state minimality are formalized in `Encodings.lean`. Three literal statement discrepancies in Definition 2.1, Lemma 2, and Proposition 1 are documented below under `## Formalization Notes` with public compiling counterexamples and sharp repairs proved under standard Lean axioms.
@@ -9,7 +11,7 @@ All formalizable mathematical definitions, lemmas, propositions, and encoding eq
 - **Title**: *Learning Deterministic Finite Automata from Confidence Oracles*
 - **Author(s)**: Wilson Wu
 - **Copyright**: Copyright © 2023 Wilson Wu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.10963 (`arXiv:2311.10963`)
+- **Source**: https://arxiv.org/abs/2311.10963 (`arXiv:2311.10963v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

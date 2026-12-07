@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2304.14141v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Konstantinos Gaitanas, *"On subset sums of $\mathbb{Z}_n^{\times}$ which
 are equally distributed modulo $n$"* (`arXiv:2304.14141v1`).
 
@@ -16,7 +18,7 @@ All theorems, lemmas, and disproofs in this formalization are proved in
   (`theorem_2_3_part2_repaired_of_odd_orderOfTwoMod`; details in [Formalization Notes](#formalization-notes)).
 - **Refuted literal claims**: Two literal statements in `arXiv:2304.14141v1` are irreparably false
   as printed in the even-order regime and are formally disproved here under standard Lean axioms
-  (see [Refuted Key Results](#refuted-key-results) below and [Formalization Notes](#formalization-notes)):
+  (see [Formalization Notes](#formalization-notes)):
   1. Literal Theorem 2.3 (Section 2, `main.tex:116-122`) when the multiplicative order $r$ of
      $2 \pmod q$ is even, refuted at $q = 17$ ($r = 8$).
   2. The even-$r$ case of Theorem 3.2 (Section 3.2, `main.tex:189`), refuted at $q = 5$
@@ -37,34 +39,6 @@ Theorem 2.4, Remark 2, Section 3.1 (Cases 1*, 2*, and Remark 3), Lemma 3.1, and 
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 2.3 (Section 2, `main.tex:116-129`, `arXiv:2304.14141v1`)**: The literal
-  claim that every equidistributed multiset $A$ of units in $\mathbb{Z}_q^{\times}$ ($q$ an odd
-  prime power) decomposes into $r$-element signed blocks $\{b_i \cdot (\pm 2^{j-1}) : 1 \le j \le
-  r\}$ ($r = \mathrm{ord}_q(2)$) fails when $r$ is even because $2^{r/2} \equiv -1 \pmod q$ allows
-  pairs of $r/2$-element half-blocks from distinct cosets. Disproved at $q = 17$ ($r = 8$) by
-  `Papers.arxiv_2304_14141.not_theorem_2_3_literal` (witness:
-  `Papers.arxiv_2304_14141.counterexampleSetQ17`, non-vacuity:
-  `Papers.arxiv_2304_14141.theorem_2_3_hypotheses_nonempty`; details in
-  [Formalization Notes](#formalization-notes)). The sound odd-$r$ case is proved in
-  `Papers.arxiv_2304_14141.theorem_2_3_part1_of_odd_orderOfTwoMod`,
-  `Papers.arxiv_2304_14141.theorem_2_3_part2_of_odd_orderOfTwoMod`, and
-  `Papers.arxiv_2304_14141.theorem_2_3_part2_repaired_of_odd_orderOfTwoMod`.
-  Downstream results not formalized (depend on refuted Theorem 2.3): the even-$r$ case of
-  Theorem 2.3 (`main.tex:116-129`, Parts 1 and 2) and the informal uniqueness corollary of Remark 1
-  (`main.tex:131`) for even $r$.
-- **Theorem 3.2, Case 2 (Section 3.2, `main.tex:186-190, 198-201`, `arXiv:2304.14141v1`)**:
-  The printed even-$r$ formula $\mathcal{E}(q) = (2^{r/2} + 1)^{\varphi(q)/r} - 1$ overcounts
-  duplicate sign representations of the same coset block (and misses half-block sets when
-  $t \ge 2$). Disproved at $q = 5$ ($r = 4$, where $\mathcal{E}(5) = 1 \ne 4$) by
-  `Papers.arxiv_2304_14141.not_theorem_3_2_even_literal` (non-vacuity witness:
-  `Papers.arxiv_2304_14141.theorem_3_2_hypotheses_nonempty`; details in
-  [Formalization Notes](#formalization-notes)). The sound odd-$r$ formula (Case 1) is proved in
-  `Papers.arxiv_2304_14141.theorem_3_2_odd_order`.
-  Downstream results not formalized (depend on refuted even-$r$ case of Theorem 3.2): the
-  even-$r$ branch of Theorem 3.2 (`main.tex:189, 198-201`).
 
 ## Module Map
 
@@ -194,6 +168,9 @@ All disproofs, sharp repairs, and non-vacuity witnesses below are proved in
     `Papers.arxiv_2304_14141.theorem_2_3_part2_of_odd_orderOfTwoMod`,
     `Papers.arxiv_2304_14141.theorem_2_3_part2_repaired_of_odd_orderOfTwoMod`
     (`OddOrderTheorems.lean`).
+  - Downstream results not formalized (depend on Theorem 2.3 in the even-$r$ regime): the
+    even-$r$ case of Theorem 2.3 (`main.tex:116-129`, Parts 1 and 2) and the informal uniqueness
+    corollary of Remark 1 (`main.tex:131`) for even $r$.
 
 ---
 
@@ -229,5 +206,6 @@ All disproofs, sharp repairs, and non-vacuity witnesses below are proved in
     `Papers.arxiv_2304_14141.theorem_3_2_hypotheses_nonempty`.
   - Sound odd-$r$ case (Case 1 of Theorem 3.2, proved end-to-end):
     `Papers.arxiv_2304_14141.theorem_3_2_odd_order` (`OddOrderTheorems.lean`).
+  - Downstream results not formalized: the even-$r$ branch of Theorem 3.2 (`main.tex:189, 198-201`).
 - **Minor typo in proof**: `main.tex:192` prints $kq = \frac{2^r - 1}{q}$ where $k =
   \frac{2^r - 1}{q}$ (so $kq = 2^r - 1$, as correctly used on `main.tex:195`).

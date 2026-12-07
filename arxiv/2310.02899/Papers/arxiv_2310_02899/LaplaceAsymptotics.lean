@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 Normalization prefactors (`besselPrefactor`), local weights (`localWeightN`), limiting weights
 (`limitingWeightIntegral`), canonical weight constants (`canonicalWeightConst`), the repaired exact
 multivariate Laplace asymptotics theorem (`tendsto_localWeightN`), and the literal `main.tex:594`
-counterexample (`exact_asymptotics_literal_594_counterexample`) for `arXiv:2310.02899v1`, proved
+counterexample (`exact_asymptotics_literal_594_counterexample`) for `arXiv:2310.02899v2`, proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - `thm:exact asymptotics` (`main.tex:589-596`, `1438-1530`): `besselPrefactor`, `localWeightN`,
   `limitingWeightIntegral`, `tendsto_localWeightN`.

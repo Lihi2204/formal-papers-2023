@@ -61,20 +61,19 @@ for Markov chain reversibilizations in `arXiv:2303.03650v4`:
 ## Source correspondence
 
 Corresponds to `paper.tex` (`arXiv:2303.03650v4`):
-* Section 2 (`\label{def:Pp}`, lines 231–248) & Section 3.5 (lines 1144–1155):
+* Section 2 (Eq. (2.4), lines 231–248) & Section 3.5 (lines 1144–1155):
   `binPowerMean` and its limiting, monotonicity, and equality properties.
-* Section 4 (`\label{sec:gmean}`, `\label{eq:Fg}`, `\label{def:lcmean}`, lines 1417–1476):
+* Section 4 (Eq. (4.1) & Definition 4.1, lines 1417–1476):
   `quasiArithMean`, `balancedMean`, `IsBalancingFunction`,
   `powerBalancingFun`, `cauchyMeanFun`, `lagrangeMeanFun`.
-* Section 4.1 (`\label{thm:cauchymean}`, `\label{thm:logmean}`, `\label{rk:logcauchymean}`,
-  `\label{thm:AMLMGM}`, lines 1477–1608): `stolarskyCauchyMean`,
-  `cauchyBalancingFun`, `genLogarithmicMean`, `logBalancingFun`,
+* Section 4.1 (Theorems 4.1–4.3, Eqs. (4.4)–(4.5), Remark 4.1, lines 1477–1608):
+  `stolarskyCauchyMean`, `cauchyBalancingFun`, `genLogarithmicMean`, `logBalancingFun`,
   `tendsto_stolarskyCauchyMean_zero_right`, `logarithmicMean_le_binPowerMean_third`.
-* Section 4.2 (`\label{subsec:dual}`, `\label{thm:dualrev}`, lines 1609–1670):
+* Section 4.2 (Theorem 4.4, lines 1609–1670):
   `IsBinaryMean`, `IsSymmBinaryMean`, `IsHomogBinaryMean`,
   `dualBinaryMean`, `dualMeanBalancingFun`.
 -/
-@[expose] public section
+public section
 open Filter Set
 open scoped Topology
 namespace Papers.arxiv_2303_03650
@@ -97,7 +96,7 @@ theorem binPowerMean_def (p : EReal) (a b : ℝ) :
           let r := p.toReal
           if r = 0 then √(a * b) else if 0 < r then ((a ^ r + b ^ r) / 2) ^ (1 / r)
           else if 0 < a ∧ 0 < b then ((a ^ r + b ^ r) / 2) ^ (1 / r) else 0
-      else 0 := rfl
+      else 0 := by rfl
 @[simp, grind =] theorem binPowerMean_of_lt_zero_left (p : EReal) {a : ℝ} (ha : a < 0)
     (b : ℝ) : binPowerMean p a b = 0 := by simp [binPowerMean_def, not_le.mpr ha]
 @[simp, grind =] theorem binPowerMean_of_lt_zero_right (p : EReal) (a : ℝ) {b : ℝ}
@@ -622,7 +621,7 @@ section QuasiArithCauchyLagrange
 /-- The Kolmogorov–Nagumo–de Finetti (quasi-arithmetic) mean `φ⁻¹ ((φ a + φ b) / 2)`. -/
 noncomputable def quasiArithMean (φ φInv : ℝ → ℝ) (a b : ℝ) : ℝ := φInv ((φ a + φ b) / 2)
 theorem quasiArithMean_def (φ φInv : ℝ → ℝ) (a b : ℝ) :
-    quasiArithMean φ φInv a b = φInv ((φ a + φ b) / 2) := rfl
+    quasiArithMean φ φInv a b = φInv ((φ a + φ b) / 2) := by rfl
 /-- Symmetry of `quasiArithMean φ φInv` in `(a, b)`. -/
 theorem quasiArithMean_comm (φ φInv : ℝ → ℝ) (a b : ℝ) :
     quasiArithMean φ φInv a b = quasiArithMean φ φInv b a := by simp [quasiArithMean_def, add_comm]
@@ -649,7 +648,7 @@ noncomputable def cauchyMeanFun (φ₁ φ₂ ratioInv : ℝ → ℝ) (a b : ℝ)
   if a = b then a else ratioInv ((φ₁ b - φ₁ a) / (φ₂ b - φ₂ a))
 theorem cauchyMeanFun_def (φ₁ φ₂ ratioInv : ℝ → ℝ) (a b : ℝ) :
     cauchyMeanFun φ₁ φ₂ ratioInv a b =
-      if a = b then a else ratioInv ((φ₁ b - φ₁ a) / (φ₂ b - φ₂ a)) := rfl
+      if a = b then a else ratioInv ((φ₁ b - φ₁ a) / (φ₂ b - φ₂ a)) := by rfl
 @[simp, grind =] theorem cauchyMeanFun_self (φ₁ φ₂ ratioInv : ℝ → ℝ) (a : ℝ) :
     cauchyMeanFun φ₁ φ₂ ratioInv a a = a := by simp [cauchyMeanFun_def]
 /-- Symmetry of `cauchyMeanFun φ₁ φ₂ ratioInv` in `(a, b)`. -/
@@ -664,12 +663,12 @@ noncomputable def lagrangeMeanFun (φ derivInv : ℝ → ℝ) (a b : ℝ) : ℝ 
   if a = b then a else derivInv ((φ b - φ a) / (b - a))
 theorem lagrangeMeanFun_def (φ derivInv : ℝ → ℝ) (a b : ℝ) :
     lagrangeMeanFun φ derivInv a b =
-      if a = b then a else derivInv ((φ b - φ a) / (b - a)) := rfl
+      if a = b then a else derivInv ((φ b - φ a) / (b - a)) := by rfl
 @[simp, grind =] theorem lagrangeMeanFun_self (φ derivInv : ℝ → ℝ) (a : ℝ) :
     lagrangeMeanFun φ derivInv a a = a := by simp [lagrangeMeanFun_def]
 /-- Every Lagrange mean `lagrangeMeanFun φ derivInv` is `cauchyMeanFun φ id derivInv`. -/
 theorem lagrangeMeanFun_eq_cauchyMeanFun (φ derivInv : ℝ → ℝ) (a b : ℝ) :
-    lagrangeMeanFun φ derivInv a b = cauchyMeanFun φ id derivInv a b := rfl
+    lagrangeMeanFun φ derivInv a b = cauchyMeanFun φ id derivInv a b := by rfl
 /-- Symmetry of `lagrangeMeanFun φ derivInv` in `(a, b)`. -/
 theorem lagrangeMeanFun_comm (φ derivInv : ℝ → ℝ) (a b : ℝ) :
     lagrangeMeanFun φ derivInv a b = lagrangeMeanFun φ derivInv b a :=
@@ -723,7 +722,7 @@ theorem stolarskyCauchyMean_def (p q a b : ℝ) :
     stolarskyCauchyMean p q a b =
       if 0 < p ∧ 0 < q ∧ p ≠ q ∧ 0 ≤ a ∧ 0 ≤ b then
         if a = b then a else (q * (a ^ p - b ^ p) / (p * (a ^ q - b ^ q))) ^ (1 / (p - q))
-      else 0 := rfl
+      else 0 := by rfl
 @[simp, grind =] theorem stolarskyCauchyMean_self {p q a : ℝ} (hp : 0 < p) (hq : 0 < q)
     (hpq : p ≠ q) (ha : 0 ≤ a) : stolarskyCauchyMean p q a a = a := by
   simp [stolarskyCauchyMean_def, hp, hq, hpq, ha]
@@ -872,7 +871,7 @@ theorem genLogarithmicMean_def (p a b : ℝ) :
     genLogarithmicMean p a b =
       if 0 < p ∧ 0 < a ∧ 0 < b then
         if a = b then a else ((a ^ p - b ^ p) / (p * (log a - log b))) ^ (1 / p)
-      else 0 := rfl
+      else 0 := by rfl
 @[simp, grind =] theorem genLogarithmicMean_self {p a : ℝ} (hp : 0 < p) (ha : 0 ≤ a) :
     genLogarithmicMean p a a = a := by
   rw [genLogarithmicMean_def]; rcases eq_or_lt_of_le ha with rfl | hap <;> simp [*]
@@ -1179,7 +1178,7 @@ instance instIsHomogBinaryMean_logarithmicMean : IsHomogBinaryMean logarithmicMe
 noncomputable def dualBinaryMean (M : ℝ → ℝ → ℝ) (a b : ℝ) : ℝ :=
   if 0 < a ∨ 0 < b then (a * b) / M a b else 0
 theorem dualBinaryMean_def (M : ℝ → ℝ → ℝ) (a b : ℝ) :
-    dualBinaryMean M a b = if 0 < a ∨ 0 < b then (a * b) / M a b else 0 := rfl
+    dualBinaryMean M a b = if 0 < a ∨ 0 < b then (a * b) / M a b else 0 := by rfl
 @[simp, grind =] theorem dualBinaryMean_zero_zero (M : ℝ → ℝ → ℝ) :
     dualBinaryMean M 0 0 = 0 := by simp [dualBinaryMean_def]
 /-- Evaluation of `dualBinaryMean M a b` as `(a * b) / M a b` whenever `0 < a ∨ 0 < b`. -/
@@ -1293,7 +1292,7 @@ noncomputable def balancedMean (g : ℝ → ℝ) (a b : ℝ) : ℝ :=
 theorem balancedMean_def (g : ℝ → ℝ) (a b : ℝ) :
     balancedMean g a b = if 0 ≤ a ∧ 0 ≤ b then
         if a = b then a else if a = 0 then g 0 * b else g (b / a) * a
-      else 0 := rfl
+      else 0 := by rfl
 @[simp, grind =] theorem balancedMean_self (g : ℝ → ℝ) {a : ℝ} (ha : 0 ≤ a) :
     balancedMean g a a = a := by simp [balancedMean_def, ha]
 /-- Nonnegativity of `balancedMean g a b` whenever `IsBalancingFunction g`. -/
@@ -1355,7 +1354,7 @@ private lemma balancedMean_eq_of_homog {M : ℝ → ℝ → ℝ}
 noncomputable def powerBalancingFun (p : ℝ) (t : ℝ) : ℝ :=
   if 0 ≤ t then binPowerMean (p : EReal) 1 t else 0
 theorem powerBalancingFun_def (p t : ℝ) :
-    powerBalancingFun p t = if 0 ≤ t then binPowerMean (p : EReal) 1 t else 0 := rfl
+    powerBalancingFun p t = if 0 ≤ t then binPowerMean (p : EReal) 1 t else 0 := by rfl
 /-- Explicit formula `((t ^ p + 1) / 2) ^ (1 / p)` for `powerBalancingFun p t` (`p ≠ 0, 0 < t`). -/
 theorem powerBalancingFun_of_ne_zero {p t : ℝ} (hp : p ≠ 0) (ht : 0 < t) :
     powerBalancingFun p t = ((t ^ p + 1) / 2) ^ (1 / p) := by
@@ -1387,7 +1386,7 @@ theorem balancedMean_powerBalancingFun (p : ℝ) {a b : ℝ} (ha : 0 ≤ a) (hb 
 /-- Homogeneous Stolarsky–Cauchy balancing function `t ↦ stolarskyCauchyMean p q 1 t`. -/
 noncomputable def cauchyBalancingFun (p q : ℝ) (t : ℝ) : ℝ := stolarskyCauchyMean p q 1 t
 theorem cauchyBalancingFun_def (p q t : ℝ) :
-    cauchyBalancingFun p q t = stolarskyCauchyMean p q 1 t := rfl
+    cauchyBalancingFun p q t = stolarskyCauchyMean p q 1 t := by rfl
 /-- Difference-ratio formula for `cauchyBalancingFun p q t` when `t ≠ 1`. -/
 theorem cauchyBalancingFun_of_ne {p q t : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q)
     (ht : 0 ≤ t) (ht1 : t ≠ 1) :
@@ -1414,7 +1413,7 @@ theorem balancedMean_cauchyBalancingFun {p q a b : ℝ} (hp : 0 < p) (hq : 0 < q
     (fun c x hc _ ↦ stolarskyCauchyMean_mul_left p q hc) ha hb
 /-- Generalized logarithmic mean balancing function `t ↦ genLogarithmicMean p 1 t`. -/
 noncomputable def logBalancingFun (p : ℝ) (t : ℝ) : ℝ := genLogarithmicMean p 1 t
-theorem logBalancingFun_def (p t : ℝ) : logBalancingFun p t = genLogarithmicMean p 1 t := rfl
+theorem logBalancingFun_def (p t : ℝ) : logBalancingFun p t = genLogarithmicMean p 1 t := by rfl
 /-- Logarithmic-ratio formula for `logBalancingFun p t` when `0 < p`, `0 < t`, and `t ≠ 1`. -/
 theorem logBalancingFun_of_ne {p t : ℝ} (hp : 0 < p) (ht : 0 < t) (ht1 : t ≠ 1) :
     logBalancingFun p t = ((t ^ p - 1) / (p * log t)) ^ (1 / p) := by
@@ -1437,7 +1436,7 @@ theorem balancedMean_logBalancingFun {p a b : ℝ} (hp : 0 < p) (ha : 0 ≤ a) (
 noncomputable def dualMeanBalancingFun (M : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   if 0 < t then 1 / M (1 / t) 1 else 0
 theorem dualMeanBalancingFun_def (M : ℝ → ℝ → ℝ) (t : ℝ) :
-    dualMeanBalancingFun M t = if 0 < t then 1 / M (1 / t) 1 else 0 := rfl
+    dualMeanBalancingFun M t = if 0 < t then 1 / M (1 / t) 1 else 0 := by rfl
 /-- `dualMeanBalancingFun M` satisfies `IsBalancingFunction` for any symmetric homogeneous mean. -/
 theorem isBalancingFunction_dualMeanBalancingFun {M : ℝ → ℝ → ℝ}
     (hM : IsBinaryMean M) (hSymm : IsSymmBinaryMean M) (hHom : IsHomogBinaryMean M) :

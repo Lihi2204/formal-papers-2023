@@ -1,5 +1,7 @@
 # Modeling and Quickest Detection of a Rapidly Approaching Object (`arXiv:2303.02324v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Modeling and Quickest Detection of a Rapidly Approaching Object* (`arXiv:2303.02324v1`) by Tim Brucks, Taposh Banerjee, and Rahul Mishra.
 
 All formalized definitions and proofs compile cleanly with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

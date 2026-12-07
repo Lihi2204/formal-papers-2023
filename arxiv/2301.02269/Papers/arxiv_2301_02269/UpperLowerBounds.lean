@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Burgarth, Paolo Facchi, Robin
-   Hillier, Marilena Ligabò, "Taming the Rotating Wave Approximation", arXiv:2301.02269 (v1),
-   https://arxiv.org/abs/2301.02269v1, DOI: https://doi.org/10.22331/q-2024-02-21-1262. Original
+   Hillier, Marilena Ligabò, "Taming the Rotating Wave Approximation", arXiv:2301.02269 (v2),
+   https://arxiv.org/abs/2301.02269v2, DOI: https://doi.org/10.22331/q-2024-02-21-1262. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Parseval
 /-!
 # Quantitative Upper and Lower Bounds and Strong RWA Convergence
 
-Formalizes Appendix Sections 2.1 and 2.2 of Burgarth–Facchi–Hillier–Ligabò (`arXiv:2301.02269v1`):
+Formalizes Appendix Sections 2.1 and 2.2 of Burgarth–Facchi–Hillier–Ligabò (`arXiv:2301.02269v2`):
 - Spectral fractional-power operators `N^{1/2}`, `(N + 1)^{1/2}`, `(N + 2)^{1/2}`,
   `((N + 1)(N + 2))^{1/2}`, `((N + 2)(N + 3))^{1/2}`, and `(N - 1)_+^{1/2}` via `diagSpinBosonOp`.
 - Total excitation conservation `[H₂, 𝒩] = 0`, `U₂(t)† N U₂(t) = N + (P_+ - U₂(t)† P_+ U₂(t))`,
@@ -60,7 +60,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Formalizes `RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v1`):
+Formalizes `RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v2`):
 - Main text, Eq. `eq:main` (`lines 312–314`): strong convergence as `g → 0`.
 - Appendix, Section 2.1, Theorem (`upperbound`, `approxim`, `lines 544–662`): upper bound on
   `ℂ² ⊗ 𝓢(ℝ, ℂ)` and uniform strong convergence on compact time sets.

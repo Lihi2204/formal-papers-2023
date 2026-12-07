@@ -1,5 +1,7 @@
 # Physics-Dynamics-Chemistry Coupling Across Different Meshes in LFRic-Atmosphere
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulation, operator properties, conservation theorems,
 and analytical idealised test-case specifications from *Physics-Dynamics-Chemistry Coupling Across
 Different Meshes in LFRic-Atmosphere: Formulation and Idealised Tests* (`arXiv:2310.01255`).
@@ -62,7 +64,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) and a sharp amended theorem
 - **Title**: *Physics-Dynamics-Chemistry Coupling Across Different Meshes in LFRic-Atmosphere: Formulation and Idealised Tests*
 - **Author(s)**: Alex Brown, Thomas M. Bendall, Ian Boutle, Thomas Melvin, Ben Shipway
 - **Copyright**: Copyright © 2023 Alex Brown, Thomas M. Bendall, Ian Boutle, Thomas Melvin, Ben Shipway (retained under CC BY 4.0); `main.tex` also carries `© Crown Copyright, Met Office`.
-- **Source**: https://arxiv.org/abs/2310.01255 (`arXiv:2310.01255`); arXiv `math.NA` (2023-10-02 source snapshot)
+- **Source**: https://arxiv.org/abs/2310.01255 (`arXiv:2310.01255v1`); arXiv `math.NA` (2023-10-02 source snapshot)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

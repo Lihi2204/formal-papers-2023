@@ -1,8 +1,10 @@
-# Site Frequency Spectrum of a Rescued Population Under Rare Resistant Mutations (`arXiv:2303.04069v1`)
+# Site Frequency Spectrum of a Rescued Population Under Rare Resistant Mutations (`arXiv:2303.04069v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Formalization of Céline Bonnet & Hélène Leman, *"Site frequency spectrum of a rescued population under rare resistant mutations"* (`arXiv:2303.04069v1`, 2023-03-07), carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All items below refer to `main.tex` (`arXiv:2303.04069v1`) and are accompanied by public disproof theorems and sharp amended theorems inside `namespace Papers.arxiv_2303_04069`.
+Formalization of Céline Bonnet & Hélène Leman, *"Site frequency spectrum of a rescued population under rare resistant mutations"* (`arXiv:2303.04069v2`, 2023-03-07), carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All items below refer to `main.tex` (`arXiv:2303.04069v2`) and are accompanied by public disproof theorems and sharp amended theorems inside `namespace Papers.arxiv_2303_04069`.
 
 ### 1. Theorem 2.1 (`main.tex:161–166`): boundary cases `t = 0` and `i = 0`
 
@@ -51,14 +53,14 @@ Formalization of Céline Bonnet & Hélène Leman, *"Site frequency spectrum of a
 - **Title**: *Site frequency spectrum of a rescued population under rare resistant mutations*
 - **Author(s)**: Céline Bonnet, Hélène Leman
 - **Copyright**: Copyright © 2023 Céline Bonnet, Hélène Leman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.04069 (`arXiv:2303.04069v1`, submitted 2023-03-07); arXiv math.PR
+- **Source**: https://arxiv.org/abs/2303.04069 (`arXiv:2303.04069v2`, submitted 2023-03-07); arXiv math.PR
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Summary
 
-This Lean 4 formalization covers every definition, construction, theorem, proposition, lemma, and corollary in `main.tex` (`arXiv:2303.04069v1`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and without external megatheorems. All `N → ∞` asymptotic results (`theorem_mainth`, `theorem_mainth2`, `lemma_Sbieq`, `lemma_Sbxeq_point`, `lemma_Sbxeq_interval`, `lemma_Sui`, `lemma_expSuiNapp`, `cor_Sbx`, `cor_Sux`, `cor_Sx`, and Appendix Lemma A.1) are proved under the generalized hypothesis `0 < α` rather than `0 < α ≤ 1` (`main.tex:125`).
+This Lean 4 formalization covers every definition, construction, theorem, proposition, lemma, and corollary in `main.tex` (`arXiv:2303.04069v2`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and without external megatheorems. All `N → ∞` asymptotic results (`theorem_mainth`, `theorem_mainth2`, `lemma_Sbieq`, `lemma_Sbxeq_point`, `lemma_Sbxeq_interval`, `lemma_Sui`, `lemma_expSuiNapp`, `cor_Sbx`, `cor_Sux`, `cor_Sx`, and Appendix Lemma A.1) are proved under the generalized hypothesis `0 < α` rather than `0 < α ≤ 1` (`main.tex:125`).
 
 Several boundary, sign, indexing, and conditioning discrepancies in `main.tex` were discovered and verified with explicit counterexample theorems; both the formal disproofs and the amended theorems are included (see `## Formalization Notes`). Simulation plots and empirical Monte Carlo illustrations in Figure 2 and Figures 4–8 (`main.tex:257-266, 836-843, 876-880, 892-896, 913-917, 933-942`) are numerical visualizations rather than mathematical theorems; Figure 1 (`main.tex:149`) illustrates the general model formalized in `Defs.lean`, Figure 3's tree transformation (`main.tex:287-295`) is explicitly formalized in `RescueCoupling.lean`, and the Section 5 reference parameter set (`main.tex:825-828`) is explicitly instantiated in `ErrataAndWitness.lean`.
 

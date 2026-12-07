@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian J. Eckhardt, Patrick Kappl, Anna
    Kauch, Karsten Held, "A functional-analysis derivation of the parquet equation",
-   arXiv:2305.16050 (v1), https://arxiv.org/abs/2305.16050, DOI:
+   arXiv:2305.16050 (v2), https://arxiv.org/abs/2305.16050, DOI:
    https://doi.org/10.21468/SciPostPhys.15.5.203. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -67,7 +67,7 @@ In `namespace Papers.arxiv_2305_16050`:
 
 Connects Section 2 (`eq:action`–`eq:defAlphaN` / Eq. 5), Section 3 (Eqs. 14–18), Section 4
 (`eq:mybeta-4`–`eq:parquet-equation`, Eqs. 31–33), and Appendix A/B (`eq:BSEfinalfinal`, Eq. 41,
-and Eqs. 42–46) of `Paper.tex` (`arXiv:2305.16050v1`) on the genuine
+and Eqs. 42–46) of `Paper.tex` (`arXiv:2305.16050v2`) on the genuine
 $\Phi^4$ integral model. See `README.md#formalization-notes` for the source-discrepancy repairs.
 -/
 

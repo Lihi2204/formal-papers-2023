@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 John Engbers, David Galvin, and Cliff Smyth (Clifford Smyth),
-"Reciprocals of thinned exponential series", arXiv:2303.14057v1 (4-arxiv-submission-2.tex,
-2023-03-24), https://arxiv.org/abs/2303.14057v1. Original paper copyright (c) 2023 the author(s),
+"Reciprocals of thinned exponential series", arXiv:2303.14057v2 (4-arxiv-submission-2.tex,
+2023-03-24), https://arxiv.org/abs/2303.14057v2. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ Formalization of run weights `w_ℓ` and permutation weights `w_σ` (Definitions
 Lemma 3.10 , Corollary 3.12 ), Gessel `[2m - 1]`
 truncation recovery, unthinned recovery, and the `{1} ∪ [5, ∞)` run-weight discrepancy and repair
 (Example 3.14) from Engbers, Galvin, and Smyth, *"Reciprocals of thinned exponential series"*
-([arXiv:2303.14057v1](https://arxiv.org/abs/2303.14057v1), `4-arxiv-submission-2.tex`), proved
+([arXiv:2303.14057v2](https://arxiv.org/abs/2303.14057v2), `4-arxiv-submission-2.tex`), proved
 under standard Lean axioms.
 
 ## Main declarations & source correspondence (`4-arxiv-submission-2.tex`)
@@ -32,7 +32,7 @@ under standard Lean axioms.
   `errata_example_3_14_weight_seven`, `errata_example_3_14_third_fixed_partition`.
 
 ## Formalization notes
-In Section 3.3 (`4-arxiv-submission-2.tex`, Example 3.14, ll. 531–534, `arXiv:2303.14057v1`), for
+In Section 3.3 (`4-arxiv-submission-2.tex`, Example 3.14, ll. 531–534, `arXiv:2303.14057v2`), for
 `A ∪ B = {1} ∪ [5, ∞)`, the formula `w_ℓ = ⌊ℓ / 5⌋ + 1` overlooks that `1` is a top endpoint
 (`2 ∉ A ∪ B`) so adjacent singletons form freeze-skip pairs: at `ℓ = 7`, `12345/6/7` (`[5, 1, 1]`)
 is a third good single-run partition alongside `1/2/3/4/5/6/7` and `1/2/34567`, giving

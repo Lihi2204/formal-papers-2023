@@ -1,13 +1,15 @@
 # Assessing the Impact of Mutations and Horizontal Gene Transfer on the AMR Control: A Mathematical Model
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, theorems, appendices, stability
-regions, and *Escherichia coli* parameter regimes of `arXiv:2302.02280v1`, verified under standard
+regions, and *Escherichia coli* parameter regimes of `arXiv:2302.02280v2`, verified under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record statement discrepancies and minor algebraic/typographical notes encountered
-while formalizing the compiled LaTeX source `Main.tex` of `arXiv:2302.02280v1` under standard Lean
+while formalizing the compiled LaTeX source `Main.tex` of `arXiv:2302.02280v2` under standard Lean
 axioms. Each item cites its exact location in `Main.tex` and links to the corresponding compiling
 counterexample (satisfying all standing biological positivity assumptions and $\beta_R \le \beta_S$)
 and amended theorem in `namespace Papers.arxiv_2302_02280`.
@@ -112,14 +114,14 @@ and amended theorem in `namespace Papers.arxiv_2302_02280`.
 - **Title**: *Assessing the Impact of Mutations and Horizontal Gene Transfer on the AMR Control: A Mathematical Model*
 - **Author(s)**: Alissen Peterson, Jhoana P. Romero-Leiton, Pablo Aguirre, Kamal R. Acharya, Bouchra Nasri
 - **Copyright**: Copyright © 2023 Alissen Peterson, Jhoana P. Romero-Leiton, Pablo Aguirre, Kamal R. Acharya, Bouchra Nasri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.02280 (`arXiv:2302.02280v1`); arXiv math.DS (2023)
+- **Source**: https://arxiv.org/abs/2302.02280 (`arXiv:2302.02280v2`); arXiv math.DS (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All mathematical results in `arXiv:2302.02280v1` are proved unconditionally under standard Lean
+All mathematical results in `arXiv:2302.02280v2` are proved unconditionally under standard Lean
 axioms, with zero external megatheorem axioms and zero unproved conjecture hypotheses:
 
 - **Section 2 & Section 3 (`ModelAndInvariance.lean`)**:
@@ -176,4 +178,4 @@ axioms, with zero external megatheorem axioms and zero unproved conjecture hypot
 | `Papers/arxiv_2302_02280/Stability.lean` | Jacobian linearization, relative stability in $\Omega$, Theorem 3, and boundary $\Omega$-stability characterization |
 | `Papers/arxiv_2302_02280/StabilityRegions.lean` | Table 2 stability regions $\mathbf{R}_1$–$\mathbf{R}_5$ and Section 5 *E. coli* parameter witnesses |
 | `Papers/arxiv_2302_02280/OptimalControl.lean` | Section 4 Properties (i)–(iii), Eqs. (20)–(22), Theorem 4 & Appendix A.3, and *E. coli* optimal control witness |
-| `## Formalization Notes` | Statement discrepancies and formalization notes for `arXiv:2302.02280v1` |
+| `## Formalization Notes` | Statement discrepancies and formalization notes for `arXiv:2302.02280v2` |

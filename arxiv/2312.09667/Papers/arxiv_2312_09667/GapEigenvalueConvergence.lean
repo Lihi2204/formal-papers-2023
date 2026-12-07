@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Habib Ammari, Silvio Barandun, Bryn Davies,
    Erik Orvehed Hiltunen, Thea Kosche, Ping Liu, "Exponentially localised interface eigenmodes
-   in finite chains of resonators", arXiv:2312.09667 (v1), https://arxiv.org/abs/2312.09667.
+   in finite chains of resonators", arXiv:2312.09667 (v2), https://arxiv.org/abs/2312.09667.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 This module formalizes uniform exponential localisation (Proposition 5.1) for the unique
 band-gap eigenpair of `defectCapacitanceMatrix m s₁ s₂` and couples it to Section 2
-(Proposition 2.2) of arXiv:2312.09667v1 under standard Lean axioms:
+(Proposition 2.2) of arXiv:2312.09667v2 under standard Lean axioms:
 
 - Canonical gap eigenvalue `defectGapEigenvalue m s₁ s₂`, strictly interior sorted spectral index
   `defectGapIndex m s₁ s₂` with separation bounds from `[0, 2/s₂]` and `[2/s₁, 2/s₁ + 2/s₂]`,

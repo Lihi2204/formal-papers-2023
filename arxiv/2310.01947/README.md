@@ -1,5 +1,7 @@
 # The Dimension of $\psi$-Badly Approximable Points in All Ambient Dimensions (`arXiv:2310.01947v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Formalized source: Henna Koivusalo, Jason Levesley, Benjamin Ward, Xintian Zhang, *"The dimension of the set of $\psi$-badly approximable points in all ambient dimensions; on a question of Beresnevich and Velani"*, `arXiv:2310.01947` (`v1`), `compiler.tex`.

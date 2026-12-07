@@ -1,16 +1,18 @@
-# Formalization of `arXiv:2305.00569v1` — *Covering the Crosspolytope with Crosspolytopes*
+# Formalization of `arXiv:2305.00569v2` — *Covering the Crosspolytope with Crosspolytopes*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record statement and proof-step discrepancies noted while formalizing Antal Joós, *Covering the Crosspolytope with Crosspolytopes* (`arXiv:2305.00569v1`, `main.tex`).
+The notes below record statement and proof-step discrepancies noted while formalizing Antal Joós, *Covering the Crosspolytope with Crosspolytopes* (`arXiv:2305.00569v2`, `main.tex`).
 
-All main results for $d \ge 4$ announced in the abstract of `arXiv:2305.00569v1` — Theorem 1 ($\gamma_m^d(K^d) = 1$ for $1 \le m < 2d$), Theorem 2 ($\gamma_{2d}^d(K^d) = \frac{d-1}{d}$ for $d \ge 2$, and in particular $d \ge 4$), Corollary 1 ($c^d(K^d) \le 2d$ and verification of Hadwiger's covering problem for $K^d$), Theorem 3 ($\gamma_m^d(K^d) = \frac{d-1}{d}$ for $m = 2d + 1, 2d + 2$, $d \ge 4$), Theorem 4 ($\gamma_{2d+3}^d(K^d) = \frac{d-1}{d}$ for $d = 4, 5$), and Theorem 5 ($\gamma_{12}^4(K^4) = \frac{5}{7}$ and $\gamma_{2d+4}^d(K^d) \le \frac{2d-3}{2d-1}$ for $d \ge 5$) — hold as stated and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All main results for $d \ge 4$ announced in the abstract of `arXiv:2305.00569v2` — Theorem 1 ($\gamma_m^d(K^d) = 1$ for $1 \le m < 2d$), Theorem 2 ($\gamma_{2d}^d(K^d) = \frac{d-1}{d}$ for $d \ge 2$, and in particular $d \ge 4$), Corollary 1 ($c^d(K^d) \le 2d$ and verification of Hadwiger's covering problem for $K^d$), Theorem 3 ($\gamma_m^d(K^d) = \frac{d-1}{d}$ for $m = 2d + 1, 2d + 2$, $d \ge 4$), Theorem 4 ($\gamma_{2d+3}^d(K^d) = \frac{d-1}{d}$ for $d = 4, 5$), and Theorem 5 ($\gamma_{12}^4(K^4) = \frac{5}{7}$ and $\gamma_{2d+4}^d(K^d) \le \frac{2d-3}{2d-1}$ for $d \ge 5$) — hold as stated and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
 ### 1. Explicit Dimension Hypothesis $d \ge 2$ in Theorem 2
 
-- **Source location**: `arXiv:2305.00569v1` (`main.tex`, Theorem 2, lines 250–259; cf. Abstract, line 115).
+- **Source location**: `arXiv:2305.00569v2` (`main.tex`, Theorem 2, lines 250–259; cf. Abstract, line 115).
 - **Note**: In the abstract (line 115), the identity $\gamma_{2d}^d(K^d) = \frac{d-1}{d}$ is stated for $d \ge 4$, whereas Theorem 2 (`\label{thm:2d}`, line 251) writes *"If $m = 2d$, then $\gamma_m^d(K^d) = \frac{d-1}{d}$"* without repeating a lower bound on $d$. In dimension $d = 1$, the crosspolytope $K^1 = [-1, 1] \subseteq \mathbb{R}^1$ belongs to $\mathcal{K}^1$ (compact, convex, nonempty interior $(-1, 1)$, diameter $2$), and for $m = 2$ one has $\gamma_2^1(K^1) = \frac{1}{2}$ whereas $\frac{d - 1}{d} = \frac{1 - 1}{1} = 0$. In the proof on line 256, placing the origin inside each homothetic copy $\frac{d-1}{d} K^d \pm \frac{1}{d} e_i$ uses $\frac{1}{d} \le \frac{d-1}{d}$, which holds if and only if $d \ge 2$.
 - **Compiling Lean counterexample at $d = 1$**:
   - `Convex.isConvexBody_unitCrossPolytope` at `d = 1` (`PaperLib/Geometry/Convex/HomotheticCovering/CrossPolytope.lean`),
@@ -23,14 +25,14 @@ All main results for $d \ge 4$ announced in the abstract of `arXiv:2305.00569v1`
 
 ### 2. Proof-Step Notes on Theorem 3 ($m = 2d + 2$) and Theorem 5 ($d = 4, m = 12$)
 
-Both Theorem 3 and Theorem 5 are mathematically true as stated in `arXiv:2305.00569v1` and are formalized unconditionally without any added hypotheses. Two finite-subset pigeonhole steps in their written proofs require tracking the full uncovered point families rather than the smaller subsets displayed at the end of each proof:
+Both Theorem 3 and Theorem 5 are mathematically true as stated in `arXiv:2305.00569v2` and are formalized unconditionally without any added hypotheses. Two finite-subset pigeonhole steps in their written proofs require tracking the full uncovered point families rather than the smaller subsets displayed at the end of each proof:
 
-1. **Proof of Theorem 3 (`arXiv:2305.00569v1`, `main.tex`, line 277)**:
+1. **Proof of Theorem 3 (`arXiv:2305.00569v2`, `main.tex`, line 277)**:
    - After showing on line 276 that $2d$ homothetic copies of ratio $\mu < \frac{d - 1}{d}$ covering the $2d$ vertices leave all $2^d$ facet centres $c_1, \ldots, c_{2^d}$ uncovered, line 277 defines $S$ as the set containing the $2d$ vertices together with the two centres $(1/d, \ldots, 1/d)$ and $(-1/d, \ldots, -1/d)$, notes that no two points of $S$ lie in a single homothetic copy of ratio $\mu$, and concludes a contradiction for $m = 2d + 2$.
    - Because $|S| = 2d + 2$, the subset $S$ rules out $m = 2d + 1$ copies directly by the pigeonhole principle, whereas $S$ itself can be covered by $2d + 2$ homothetic copies of $K^d$ at any positive ratio $\mu \in (0, \frac{d-1}{d})$ by centering one copy at each point of $S$ (`Papers.arxiv_2305_00569.verticesAndAntipodalCenters_subset_biUnion_self` and `Papers.arxiv_2305_00569.verticesAndAntipodalCenters_covered_at_quarter` in `Papers/arxiv_2305_00569/SmallCoverings.lean`).
    - Using all $2^d$ uncovered facet centres from line 276 via a prefix-sign chain across the two remaining copies establishes Theorem 3 unconditionally for all $d \ge 2$ (`Papers.arxiv_2305_00569.coveringFunctional_unitCrossPolytope_two_mul_add_two_of_two_le` and `Papers.arxiv_2305_00569.coveringFunctional_unitCrossPolytope_two_mul_add_one_or_two` in `Papers/arxiv_2305_00569/SmallCoverings.lean`).
 
-2. **Proof of Theorem 5 (`arXiv:2305.00569v1`, `main.tex`, lines 511–518)**:
+2. **Proof of Theorem 5 (`arXiv:2305.00569v2`, `main.tex`, lines 511–518)**:
    - After showing on lines 509–510 that $8$ homothetic copies of $K^4$ of ratio $\mu < \frac{5}{7}$ covering the $8$ vertices leave all $64$ facet node points $n_{1, 1}, \ldots, n_{16, 4}$ uncovered, lines 511–518 compute that the four points $n_{1, 1}, n_{10, 3}, n_{12, 3}, n_{14, 1}$ have pairwise $\ell_1$-distance $\frac{10}{7}$ and state that those four points cannot be covered by four homothetic copies of $K^4$ with ratio $\mu$.
    - Four points can be covered by four homothetic copies of $K^4$ at ratio $\mu = \frac{1}{2} < \frac{5}{7}$ by placing one copy at each of the four points (`Papers.arxiv_2305_00569.joosFourNodes_covered_by_four_half` alongside `Papers.arxiv_2305_00569.l1Norm_joosFourNodes_pairwise_eq_ten_sevenths` in `Papers/arxiv_2305_00569/TheoremFive.lean`).
    - Analyzing the full $64$-point family $\{n_{1, 1}, \ldots, n_{16, 4}\}$ from line 510 shows that every homothetic copy of $K^4$ of ratio $\mu < \frac{5}{7}$ covers at most $14$ of the $64$ points (`Papers.arxiv_2305_00569.card_nodePoints_four_mem_le_fourteen` in `Papers/arxiv_2305_00569/TwoDPlusFourLower.lean`), so four copies cover at most $56 < 64$ points. This establishes Theorem 5 unconditionally (`Papers.arxiv_2305_00569.coveringFunctional_unitCrossPolytope_twelve_four` and `Papers.arxiv_2305_00569.coveringFunctional_unitCrossPolytope_two_mul_add_four_four` in `Papers/arxiv_2305_00569/TheoremFive.lean`).
@@ -40,14 +42,14 @@ Both Theorem 3 and Theorem 5 are mathematically true as stated in `arXiv:2305.00
 - **Title**: *Covering the Crosspolytope with Crosspolytopes*
 - **Author**: Antal Joós (Department of Mathematics, University of Dunaújváros)
 - **Copyright**: Copyright © 2023 Antal Joós (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2305.00569 (`arXiv:2305.00569v1`, submitted 2023-04-30; local copy: `main.tex`)
+- **Source**: https://arxiv.org/abs/2305.00569 (`arXiv:2305.00569v2`, submitted 2023-04-30; local copy: `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is licensed under CC BY 4.0 and provided without warranties of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2305_00569.lean` and `Papers/arxiv_2305_00569/*.lean`) together with `README.md` constitute an AI-generated Lean 4 formalization adapted from `arXiv:2305.00569v1`, translating its mathematical definitions, theorem statements, and proofs into machine-checked Lean 4 code. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2305_00569.lean` and `Papers/arxiv_2305_00569/*.lean`) together with `README.md` constitute an AI-generated Lean 4 formalization adapted from `arXiv:2305.00569v2`, translating its mathematical definitions, theorem statements, and proofs into machine-checked Lean 4 code. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Mathematical Scope
 
-This directory provides a `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of Antal Joós's paper *Covering the Crosspolytope with Crosspolytopes* (`arXiv:2305.00569v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external pillar axioms.
+This directory provides a `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of Antal Joós's paper *Covering the Crosspolytope with Crosspolytopes* (`arXiv:2305.00569v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external pillar axioms.
 
 All Euclidean geometry is modeled directly on `EuclideanSpace ℝ (Fin d)` ($\mathbb{R}^d$). Let $K^d = \{x \in \mathbb{R}^d : \sum_{i=1}^d |x_i| \le 1\}$ denote the $d$-dimensional unit crosspolytope of diameter $2$, $c^d(K)$ denote the Levi–Hadwiger interior-translate covering number of a convex body $K$, and $\gamma_m^d(K)$ denote the $m$-covering functional of $K$:
 
@@ -62,7 +64,7 @@ All Euclidean geometry is modeled directly on `EuclideanSpace ℝ (Fin d)` ($\ma
   - Explicit $(2d + 4)$-translate covering construction establishing $\gamma_{2d + 4}^d(K^d) \le \frac{2d - 3}{2d - 1}$ for all $d \ge 3$ (in particular $d \ge 5$) and exact evaluation $\gamma_{12}^4(K^4) = \frac{5}{7} = \frac{2 \cdot 4 - 3}{2 \cdot 4 - 1}$ (Theorem 5).
 - **Open conjectures**: Conjecture 1 (Hadwiger's covering problem), Conjecture 2 ($\gamma_{2d+3}^d(K^d) = \frac{d-1}{d}$ for $d \ge 6$), and Conjecture 3 ($\gamma_{2d+4}^d(K^d) = \frac{2d-3}{2d-1}$ for $d \ge 5$) are formalized as `Prop` definitions (`Convex.HadwigerCoveringConjecture`, `Convex.CrossPolytopeCoveringConjectureTwoMulAddThree`, `Convex.CrossPolytopeCoveringConjectureTwoMulAddFour`) in `PaperLib.Geometry.Convex.HomotheticCovering`, with conditional corollaries unifying $d \ge 4$ in `TwoDPlusThree` and `TheoremFive`.
 
-## Module Mapping (`arXiv:2305.00569v1`)
+## Module Mapping (`arXiv:2305.00569v2`)
 
 | Source Location (`main.tex`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |

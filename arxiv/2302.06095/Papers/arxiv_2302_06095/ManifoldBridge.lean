@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: S. N. Storchak, "On the geometric
    representation of the path integral reduction Jacobian in the path integral for interacting
    systems: The case of dependent coordinates in the description of reduced motion on the orbit
-   space", arXiv:2302.06095 (v1), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
+   space", arXiv:2302.06095 (v2), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,7 +36,7 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 # Intrinsic Riemannian Manifold Bridge
 
 This module connects Storchak's nonholonomic moving-frame Ricci and scalar curvature formulas
-and the Section 4 product-manifold scalar curvature identity from `arXiv:2302.06095v1` directly to
+and the Section 4 product-manifold scalar curvature identity from `arXiv:2302.06095v2` directly to
 intrinsic Riemannian geometry (`CovariantDerivative.leviCivitaConnection`,
 `CovariantDerivative.ricciTensor`, `CovariantDerivative.scalarCurvature`,
 `Bundle.ContMDiffRiemannianMetric`, and `IsLocalFrameOn`), proved under standard Lean axioms:
@@ -74,7 +74,7 @@ intrinsic Riemannian geometry (`CovariantDerivative.leviCivitaConnection`,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2302.06095v1`):
+- `main.tex` (`arXiv:2302.06095v2`):
   Section 3.2 (lines 1032–1036), Section 3.3 (line 1208), Section 4 (line 1478).
 
 ## Formalization notes

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dimitrios Tyrovolas, Sotiris A. Tegos,
    Vasilis K. Papanikolaou, Yue Xiao, Prodromos-Vasileios Mekikis, Panagiotis D. Diamantoulakis,
    Sotiris Ioannidis, Christos K. Liaskos, George K. Karagiannidis, "Zero-Energy Reconfigurable
-   Intelligent Surfaces (zeRIS)", arXiv:2305.07686 (v1), https://arxiv.org/abs/2305.07686.
+   Intelligent Surfaces (zeRIS)", arXiv:2305.07686 (v3), https://arxiv.org/abs/2305.07686.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -97,7 +97,7 @@ reconfigurable intelligent surfaces (zeRIS) under standard Lean axioms.
 - Appendix A swaps the prose labels "scale parameter" (`k_PS`) and "shape parameter" (`θ_PS`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Set Finset
 open scoped BigOperators ENNReal NNReal Topology unitInterval
@@ -136,6 +136,7 @@ private lemma variance_pos_of_continuous_of_ne {Ω : Type*} [TopologicalSpace Ω
 
 /-- Rice factor approximation `K ≈ √(m² - m) / (m - √(m² - m))` for Nakagami shape parameter
 `m ≥ 1`. -/
+@[expose]
 noncomputable def riceFactorApprox (m : ℝ) : ℝ :=
   √(m ^ 2 - m) / (m - √(m ^ 2 - m))
 
@@ -172,6 +173,7 @@ theorem riceFactorApprox_div_add_one {m : ℝ} (hm : 1 ≤ m) :
 /-! ### 2. Abdi Circular Phase Distribution and Folded-Normal Reduction -/
 
 /-- Specular atom weight `w = K / (K + 1)` clamped to `[0, 1]` for the Abdi phase mixture. -/
+@[expose]
 noncomputable def abdiAtomWeight (K : ℝ) : unitInterval :=
   ⟨max 0 (min 1 (K / (K + 1))), le_max_left 0 _, max_le zero_le_one (min_le_left 1 _)⟩
 
@@ -198,6 +200,7 @@ theorem one_sub_coe_abdiAtomWeight_of_nonneg {K : ℝ} (hK : 0 ≤ K) :
 /-- Abdi circular phase distribution on `AddCircle (2 * π)` with Rice factor `K` and von Mises
 concentration `kappa`, defined as an atom mixture of `vonMisesMeasure 0 kappa` and a Dirac mass
 at `0`. -/
+@[expose]
 noncomputable def abdiPhaseMeasure (K kappa : ℝ) : Measure (AddCircle (2 * π)) :=
   (TauCeti.Probability.vonMisesMeasure 0 kappa).atomMixture 0 (abdiAtomWeight K)
 
@@ -235,6 +238,7 @@ private lemma abdiPhaseMeasure_pos_of_isOpen {K kappa : ℝ} (hK : 0 ≤ K) (hka
 
 /-- `n`-th trigonometric moment `φ_n = I_n(κ) / (I₀(κ)(K + 1)) + K / (K + 1)` of the Abdi phase
 distribution. -/
+@[expose]
 noncomputable def abdiTrigMoment (K kappa : ℝ) (n : ℕ) : ℝ :=
   Real.besselI n kappa / (Real.besselI 0 kappa * (K + 1)) + K / (K + 1)
 
@@ -318,6 +322,7 @@ theorem abdiTrigMoment_le_one {K kappa : ℝ} (hK : 0 ≤ K) (hkappa : 0 ≤ kap
     _ = 1 := by simp
 
 /-- Folded-normal mean parameter `μ = N φ₁` for the sum of `N` Abdi-distributed unit phasors. -/
+@[expose]
 noncomputable def abdiPhasorMean (N : ℕ) (K kappa : ℝ) : ℝ :=
   (N : ℝ) * abdiTrigMoment K kappa 1
 
@@ -328,6 +333,7 @@ theorem abdiPhasorMean_def (N : ℕ) (K kappa : ℝ) :
 
 /-- Folded-normal variance parameter `σ² = (N / 2)(1 + φ₂ - 2 φ₁²)` for the sum of `N`
 Abdi-distributed unit phasors. -/
+@[expose]
 noncomputable def abdiPhasorVar (N : ℕ) (K kappa : ℝ) : ℝ :=
   (N : ℝ) / 2 * (1 + abdiTrigMoment K kappa 2 - 2 * abdiTrigMoment K kappa 1 ^ 2)
 
@@ -339,6 +345,7 @@ theorem abdiPhasorVar_def (N : ℕ) (K kappa : ℝ) :
 
 /-- Paper Proposition 1 expression `(N / 2) φ₂` omitting the `1 - 2 φ₁²` term present in
 Appendix A. -/
+@[expose]
 noncomputable def abdiPhasorVarPaperEq21 (N : ℕ) (K kappa : ℝ) : ℝ :=
   (N : ℝ) / 2 * abdiTrigMoment K kappa 2
 
@@ -637,6 +644,7 @@ theorem integral_normSq_sum_phasor_abdiPhase {Ω₀ : Type*} [MeasurableSpace Ω
 
 /-- Error-function expression `(erf((x + μ) / √(2 σ²)) + erf((x - μ) / √(2 σ²))) / 2` for the
 folded-normal CDF with mean `mu` and variance `sigma2`. -/
+@[expose]
 noncomputable def foldedNormalCdfExpr (mu sigma2 x : ℝ) : ℝ :=
   (TauCeti.Real.erf ((x + mu) / √(2 * sigma2)) +
     TauCeti.Real.erf ((x - mu) / √(2 * sigma2))) / 2
@@ -661,6 +669,7 @@ theorem cdf_foldedNormalMeasure_eq_foldedNormalCdfExpr {mu sigma2 x : ℝ}
 
 /-- Gamma shape parameter `k_PS = N (Γ(m + 1/2) / Γ(m))² / (m - (Γ(m + 1/2) / Γ(m))²)` for the
 sum of `N` i.i.d. Nakagami-`m` random variables. -/
+@[expose]
 noncomputable def nakagamiSumShape (N : ℕ) (m : ℝ) : ℝ :=
   (N : ℝ) * (Real.Gamma (m + 1 / 2) / Real.Gamma m) ^ 2 /
     (m - (Real.Gamma (m + 1 / 2) / Real.Gamma m) ^ 2)
@@ -674,6 +683,7 @@ theorem nakagamiSumShape_def (N : ℕ) (m : ℝ) :
 
 /-- Gamma scale parameter `θ_PS = √(Ω Γ(m)²) (√m - (Γ(m + 1/2) / Γ(m))² / √m) / Γ(m + 1/2)` for
 the sum of i.i.d. Nakagami-`(m, Ω)` random variables. -/
+@[expose]
 noncomputable def nakagamiSumScale (m Omega : ℝ) : ℝ :=
   √(Omega * Real.Gamma m ^ 2) *
     (√m - (Real.Gamma (m + 1 / 2) / Real.Gamma m) ^ 2 / √m) / Real.Gamma (m + 1 / 2)
@@ -789,6 +799,7 @@ theorem cdf_gammaMeasure_eq_div_Gamma {a r : ℝ} (ha : 0 < a) (hr : 0 < r) (x :
 
 /-- Second moment `Ω_es(N) = N (Ω + (N - 1) (√(Ω / m) Γ(m + 1/2) / Γ(m))²)` of the sum of `N`
 i.i.d. Nakagami-`(m, Ω)` random variables. -/
+@[expose]
 noncomputable def esSecondMoment (N : ℕ) (m Omega : ℝ) : ℝ :=
   (N : ℝ) * (Omega + ((N : ℝ) - 1) * (√(Omega / m) * Real.Gamma (m + 1 / 2) / Real.Gamma m) ^ 2)
 
@@ -800,6 +811,7 @@ theorem esSecondMoment_def (N : ℕ) (m Omega : ℝ) :
   rfl
 
 /-- Fourth moment `f(u, N)` of the sum of `N` i.i.d. Nakagami-`(m, Ω)` random variables. -/
+@[expose]
 noncomputable def esFourthMoment (N : ℕ) (m Omega : ℝ) : ℝ :=
   let mu1 := √(Omega / m) * Real.Gamma (m + 1 / 2) / Real.Gamma m
   let mu2 := Omega
@@ -823,6 +835,7 @@ theorem esFourthMoment_def (N : ℕ) (m Omega : ℝ) :
 
 /-- Yacoub shape parameter `m_es = Ω_es(N)² / (f(u, N) - Ω_es(N)²)` for the fourth-order
 Nakagami-`m` sum approximation. -/
+@[expose]
 noncomputable def esShape (N : ℕ) (m Omega : ℝ) : ℝ :=
   esSecondMoment N m Omega ^ 2 / (esFourthMoment N m Omega - esSecondMoment N m Omega ^ 2)
 
@@ -1460,6 +1473,7 @@ theorem integral_sq_and_pow_four_nakagamiMeasure_es
 
 /-- Regularized incomplete Gamma expression `P(m, m x² / Ω)` for the Nakagami-`m` CDF on
 `[0, ∞)`. -/
+@[expose]
 noncomputable def nakagamiCdfExpr (m Omega x : ℝ) : ℝ :=
   TauCeti.regularizedGamma m (m * x ^ 2 / Omega)
 

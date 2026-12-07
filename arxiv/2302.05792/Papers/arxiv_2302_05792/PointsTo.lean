@@ -30,8 +30,9 @@ and strict precision comparison.
   and theories for Andersen's and Steensgaard's points-to analyses (`main.tex:593-622`).
 * `Papers.arxiv_2302_05792.andersenFreeModel`, `steensgaardFreeModel`: explicit strongly free
   models over any input program `(alloc, assign)`.
-* `Papers.arxiv_2302_05792.SteensgaardState`, `steensgaardDirect`: direct union-find
-  implementation maintaining per-root points-to sets (`main.tex:608-616`).
+* `Papers.arxiv_2302_05792.SteensgaardState`, `PointsToStmt`, `steensgaardDirect`: direct
+  union-find implementation maintaining per-root points-to sets over interleaved statements
+  (`main.tex:608-616`).
 
 ## Main results
 
@@ -43,7 +44,8 @@ and strict precision comparison.
 * `andersen_subset_steensgaard`, `steensgaard_strictly_less_precise`: Steensgaard over-approximates
   and is strictly less precise than Andersen (`main.tex:605, 617`).
 * `steensgaardDirect_iff_rhl`: exact equivalence between the direct union-find algorithm
-  (`main.tex:608-616`) and the RHL Steensgaard encoding (`main.tex:618-622`).
+  (`main.tex:608-616`) and the RHL Steensgaard encoding (`main.tex:618-622`) for arbitrarily
+  interleaved statements.
 -/
 
 public section
@@ -176,9 +178,9 @@ abbrev pointsToInputStruct {Var Obj : Type} (alloc : Var → Obj → Prop)
     | .var => Var
     | .obj => Obj
   interp
-    | .alloc, t => alloc (t ⟨0, by decide⟩) (t ⟨1, by decide⟩)
-    | .assign, t => assign (t ⟨0, by decide⟩) (t ⟨1, by decide⟩)
-    | .pointsTo, _ => False
+    | .alloc => { t | alloc (t ⟨0, by decide⟩) (t ⟨1, by decide⟩) }
+    | .assign => { t | assign (t ⟨0, by decide⟩) (t ⟨1, by decide⟩) }
+    | .pointsTo => ∅
 
 /-- Explicit strongly free model for Andersen's points-to theory: `PointsTo(y, e)` holds iff
 `e` is allocated to some `x` reaching `y` via `Assign*`. -/
@@ -188,10 +190,10 @@ abbrev andersenFreeModel {Var Obj : Type} (alloc : Var → Obj → Prop)
     | .var => Var
     | .obj => Obj
   interp
-    | .alloc, t => alloc (t ⟨0, by decide⟩) (t ⟨1, by decide⟩)
-    | .assign, t => assign (t ⟨0, by decide⟩) (t ⟨1, by decide⟩)
-    | .pointsTo, t =>
-        ∃ x, alloc x (t ⟨1, by decide⟩) ∧ Relation.ReflTransGen assign x (t ⟨0, by decide⟩)
+    | .alloc => { t | alloc (t ⟨0, by decide⟩) (t ⟨1, by decide⟩) }
+    | .assign => { t | assign (t ⟨0, by decide⟩) (t ⟨1, by decide⟩) }
+    | .pointsTo => { t |
+        ∃ x, alloc x (t ⟨1, by decide⟩) ∧ Relation.ReflTransGen assign x (t ⟨0, by decide⟩) }
 
 /-- Canonical inclusion homomorphism from `pointsToInputStruct` into `andersenFreeModel`. -/
 @[expose]
@@ -207,7 +209,7 @@ def andersenFreeHom {Var Obj : Type} (alloc : Var → Obj → Prop)
 private theorem satisfies_ptAlloc_iff (M : RHLStructure.{0, 0, 0} pointsToSig) :
     SatisfiesSequent M ptAllocSequent ↔
       ∀ (x : M.carrier .var) (e : M.carrier .obj),
-        M.interp .alloc (allocTuple x e) → M.interp .pointsTo (pointsToTuple x e) := by
+        allocTuple x e ∈ M.interp .alloc → pointsToTuple x e ∈ M.interp .pointsTo := by
   rw [satisfiesSequent_iff]
   constructor
   · intro h x e hal
@@ -240,8 +242,8 @@ private theorem satisfies_ptAlloc_iff (M : RHLStructure.{0, 0, 0} pointsToSig) :
 private theorem satisfies_andersenSubset_iff (M : RHLStructure.{0, 0, 0} pointsToSig) :
     SatisfiesSequent M andersenSubsetSequent ↔
       ∀ (x y : M.carrier .var) (e : M.carrier .obj),
-        M.interp .assign (assignTuple x y) → M.interp .pointsTo (pointsToTuple x e) →
-          M.interp .pointsTo (pointsToTuple y e) := by
+        assignTuple x y ∈ M.interp .assign → pointsToTuple x e ∈ M.interp .pointsTo →
+          pointsToTuple y e ∈ M.interp .pointsTo := by
   rw [satisfiesSequent_iff]
   constructor
   · intro h x y e has hpt
@@ -274,7 +276,7 @@ private theorem satisfies_andersenSubset_iff (M : RHLStructure.{0, 0, 0} pointsT
 
 private theorem satisfies_steensgaardEq_iff (M : RHLStructure.{0, 0, 0} pointsToSig) :
     SatisfiesSequent M steensgaardEqSequent ↔
-      ∀ (x y : M.carrier .var), M.interp .assign (assignTuple x y) → x = y := by
+      ∀ (x y : M.carrier .var), assignTuple x y ∈ M.interp .assign → x = y := by
   rw [satisfiesSequent_iff]
   constructor
   · intro h x y has
@@ -323,8 +325,8 @@ theorem andersenFreeModel_stronglyFree {Var Obj : Type} (alloc : Var → Obj →
       | pointsTo =>
         obtain ⟨x₀, hal, hpath⟩ := ht
         have hstep : ∀ y, Relation.ReflTransGen assign x₀ y →
-            N.interp .pointsTo
-              (pointsToTuple (h.toFun .var y) (h.toFun .obj (t ⟨1, by decide⟩))) := by
+            pointsToTuple (h.toFun .var y) (h.toFun .obj (t ⟨1, by decide⟩)) ∈
+              N.interp .pointsTo := by
           intro y hp
           induction hp with
           | refl =>
@@ -355,7 +357,7 @@ theorem andersen_free_pointsTo_iff {Var Obj : Type} (alloc : Var → Obj → Pro
     (η : RHLHom (pointsToInputStruct alloc assign) M)
     (hfree : IsStronglyFree.{0, 0, 0, 0, 0} andersenTheory (pointsToInputStruct alloc assign) M η)
     (y : Var) (e : Obj) :
-    M.interp .pointsTo (pointsToTuple (η.toFun .var y) (η.toFun .obj e)) ↔
+    pointsToTuple (η.toFun .var y) (η.toFun .obj e) ∈ M.interp .pointsTo ↔
       ∃ x, alloc x e ∧ Relation.ReflTransGen assign x y := by
   obtain ⟨iso, hiso, _⟩ :=
     stronglyFree_unique_up_to_iso (andersenFreeModel_stronglyFree alloc assign) hfree
@@ -399,11 +401,11 @@ abbrev steensgaardFreeModel {Var Obj : Type} (alloc : Var → Obj → Prop)
     | .var => Quot assign
     | .obj => Obj
   interp
-    | .alloc, t => ∃ x, Quot.mk assign x = t ⟨0, by decide⟩ ∧ alloc x (t ⟨1, by decide⟩)
-    | .assign, t =>
+    | .alloc => { t | ∃ x, Quot.mk assign x = t ⟨0, by decide⟩ ∧ alloc x (t ⟨1, by decide⟩) }
+    | .assign => { t |
         ∃ x y, Quot.mk assign x = t ⟨0, by decide⟩ ∧ Quot.mk assign y = t ⟨1, by decide⟩ ∧
-          assign x y
-    | .pointsTo, t => ∃ x, Quot.mk assign x = t ⟨0, by decide⟩ ∧ alloc x (t ⟨1, by decide⟩)
+          assign x y }
+    | .pointsTo => { t | ∃ x, Quot.mk assign x = t ⟨0, by decide⟩ ∧ alloc x (t ⟨1, by decide⟩) }
 
 /-- Canonical quotient homomorphism from `pointsToInputStruct` into `steensgaardFreeModel`. -/
 @[expose]
@@ -499,7 +501,7 @@ theorem steensgaard_free_pointsTo_iff {Var Obj : Type} (alloc : Var → Obj → 
     (η : RHLHom (pointsToInputStruct alloc assign) M)
     (hfree : IsStronglyFree.{0, 0, 0, 0, 0} steensgaardTheory (pointsToInputStruct alloc assign)
       M η) (y : Var) (e : Obj) :
-    M.interp .pointsTo (pointsToTuple (η.toFun .var y) (η.toFun .obj e)) ↔
+    pointsToTuple (η.toFun .var y) (η.toFun .obj e) ∈ M.interp .pointsTo ↔
       ∃ x, alloc x e ∧ Relation.EqvGen assign x y := by
   obtain ⟨iso, hiso, _⟩ :=
     stronglyFree_unique_up_to_iso (steensgaardFreeModel_stronglyFree alloc assign) hfree
@@ -528,8 +530,9 @@ theorem steensgaard_free_pointsTo_iff {Var Obj : Type} (alloc : Var → Obj → 
     obtain ⟨x, hqx, hal⟩ := hback
     exact ⟨x, hal, Quot.eq.mp hqx⟩
   · rintro ⟨x, hal, heqv⟩
-    have hmod : (steensgaardFreeModel alloc assign).interp .pointsTo
-        (pointsToTuple (M := steensgaardFreeModel alloc assign) (Quot.mk assign y) e) :=
+    have hmod :
+        pointsToTuple (M := steensgaardFreeModel alloc assign) (Quot.mk assign y) e ∈
+          (steensgaardFreeModel alloc assign).interp .pointsTo :=
       ⟨x, Quot.eq.mpr heqv, hal⟩
     have hfwd := iso.toHom.map_rel .pointsTo _ hmod
     convert hfwd using 1
@@ -542,10 +545,10 @@ theorem steensgaard_free_pointsTo_iff {Var Obj : Type} (alloc : Var → Obj → 
 analysis is also inferred by Steensgaard's analysis. -/
 theorem andersen_subset_steensgaard {Var Obj : Type} (alloc : Var → Obj → Prop)
     (assign : Var → Var → Prop) (y : Var) (e : Obj)
-    (hA : (andersenFreeModel alloc assign).interp .pointsTo
-      (pointsToTuple (M := andersenFreeModel alloc assign) y e)) :
-    (steensgaardFreeModel alloc assign).interp .pointsTo
-      (pointsToTuple (M := steensgaardFreeModel alloc assign) (Quot.mk assign y) e) := by
+    (hA : pointsToTuple (M := andersenFreeModel alloc assign) y e ∈
+      (andersenFreeModel alloc assign).interp .pointsTo) :
+    pointsToTuple (M := steensgaardFreeModel alloc assign) (Quot.mk assign y) e ∈
+      (steensgaardFreeModel alloc assign).interp .pointsTo := by
   obtain ⟨x, hal, hpath⟩ := hA
   dsimp only [pointsToTuple] at hal hpath ⊢
   refine ⟨x, Quot.eq.mpr ?_, hal⟩
@@ -557,17 +560,17 @@ theorem andersen_subset_steensgaard {Var Obj : Type} (alloc : Var → Obj → Pr
 than Andersen's — for `Alloc(y, e₀)` and `Assign(x, y)` (so `y` may take `x`'s value, not vice
 versa), Steensgaard infers `PointsTo(x, e₀)` whereas Andersen does not. -/
 theorem steensgaard_strictly_less_precise :
-    (steensgaardFreeModel (fun (v : Fin 2) (_ : Unit) ↦ v = 1)
-      (fun (u v : Fin 2) ↦ u = 0 ∧ v = 1)).interp .pointsTo
-      (pointsToTuple
-        (M := steensgaardFreeModel (fun (v : Fin 2) (_ : Unit) ↦ v = 1)
-          (fun (u v : Fin 2) ↦ u = 0 ∧ v = 1))
-        (Quot.mk (fun (u v : Fin 2) ↦ u = 0 ∧ v = 1) 0) ()) ∧
-    ¬ (andersenFreeModel (fun (v : Fin 2) (_ : Unit) ↦ v = 1)
-      (fun (u v : Fin 2) ↦ u = 0 ∧ v = 1)).interp .pointsTo
-      (pointsToTuple
-        (M := andersenFreeModel (fun (v : Fin 2) (_ : Unit) ↦ v = 1)
-          (fun (u v : Fin 2) ↦ u = 0 ∧ v = 1)) 0 ()) := by
+    pointsToTuple
+      (M := steensgaardFreeModel (fun (v : Fin 2) (_ : Unit) ↦ v = 1)
+        (fun (u v : Fin 2) ↦ u = 0 ∧ v = 1))
+      (Quot.mk (fun (u v : Fin 2) ↦ u = 0 ∧ v = 1) 0) () ∈
+      (steensgaardFreeModel (fun (v : Fin 2) (_ : Unit) ↦ v = 1)
+        (fun (u v : Fin 2) ↦ u = 0 ∧ v = 1)).interp .pointsTo ∧
+    pointsToTuple
+      (M := andersenFreeModel (fun (v : Fin 2) (_ : Unit) ↦ v = 1)
+        (fun (u v : Fin 2) ↦ u = 0 ∧ v = 1)) 0 () ∉
+      (andersenFreeModel (fun (v : Fin 2) (_ : Unit) ↦ v = 1)
+        (fun (u v : Fin 2) ↦ u = 0 ∧ v = 1)).interp .pointsTo := by
   constructor
   · exact ⟨1, (Quot.sound ⟨rfl, rfl⟩).symm, rfl⟩
   · rintro ⟨x, rfl, hpath⟩
@@ -617,14 +620,25 @@ def SteensgaardState.addAssign (st : SteensgaardState) (x y : ℕ) : Steensgaard
   { uf := uf'
     pts := fun k ↦ if k = r' then st.pts rx ∪ st.pts ry else st.pts k }
 
-/-- Direct union-find implementation of Steensgaard's algorithm (`main.tex:608-616`) scanning
-lists of `allocs` and `assigns` over variables `{0, ..., nVars - 1}`. -/
-def steensgaardDirect (nVars : ℕ) (allocs assigns : List (ℕ × ℕ)) : SteensgaardState :=
-  let st₀ : SteensgaardState := { uf := mkSingletonUF nVars, pts := fun _ ↦ ∅ }
-  let st₁ := allocs.foldl (fun acc p ↦
-    if p.1 < nVars then acc.addAlloc p.1 p.2 else acc) st₀
-  assigns.foldl (fun acc p ↦
-    if p.1 < nVars ∧ p.2 < nVars then acc.addAssign p.1 p.2 else acc) st₁
+/-- A source-program statement scanned by the direct Steensgaard algorithm (`main.tex:609-616`). -/
+inductive PointsToStmt : Type
+  /-- Allocation statement `x := alloc(e)` (`Alloc(x, e)`). -/
+  | alloc (x e : ℕ)
+  /-- Assignment statement `y := x` (`Assign(x, y)`). -/
+  | assign (x y : ℕ)
+  deriving DecidableEq
+
+/-- Process a single program statement `s` in `SteensgaardState` (`main.tex:610-616`). -/
+@[expose]
+def SteensgaardState.step (nVars : ℕ) (st : SteensgaardState) : PointsToStmt → SteensgaardState
+  | .alloc x e => if x < nVars then st.addAlloc x e else st
+  | .assign x y => if x < nVars ∧ y < nVars then st.addAssign x y else st
+
+/-- Direct union-find implementation of Steensgaard's algorithm (`main.tex:608-616`) scanning an
+arbitrarily interleaved sequence `stmts` of allocation and assignment statements over variables
+`{0, ..., nVars - 1}`. -/
+def steensgaardDirect (nVars : ℕ) (stmts : List PointsToStmt) : SteensgaardState :=
+  stmts.foldl (SteensgaardState.step nVars) { uf := mkSingletonUF nVars, pts := fun _ ↦ ∅ }
 
 /-- `ufUnionD` leaves the canonical root of every element outside the two merged classes
 unchanged. -/
@@ -661,213 +675,307 @@ private theorem ufUnionD_rootD_unchanged {uf : Batteries.UnionFind} {x y i : ℕ
   exact hi
 
 /-- Equivalence of the direct union-find Steensgaard algorithm (`main.tex:608-616`) with the
-RHL Steensgaard theory (`main.tex:618-622`): after scanning `allocs` and `assigns`, an object `e`
-lies in the points-to set of `y`'s canonical representative iff `(y, e)` belongs to the strongly
-free RHL model `steensgaardFreeModel`. -/
-theorem steensgaardDirect_iff_rhl (nVars : ℕ) (allocs assigns : List (ℕ × ℕ))
+RHL Steensgaard theory (`main.tex:618-622`): after scanning an arbitrarily interleaved sequence
+`stmts` of allocation and assignment statements, an object `e` lies in the points-to set of `y`'s
+canonical representative iff `(y, e)` belongs to the strongly free RHL model
+`steensgaardFreeModel`. -/
+theorem steensgaardDirect_iff_rhl (nVars : ℕ) (stmts : List PointsToStmt)
     (y : Fin nVars) (e : ℕ) :
-    e ∈ (steensgaardDirect nVars allocs assigns).pts
-      ((steensgaardDirect nVars allocs assigns).uf.rootD y.1) ↔
-      (steensgaardFreeModel (fun (v : Fin nVars) (obj : ℕ) ↦ (v.1, obj) ∈ allocs)
-        (fun (u v : Fin nVars) ↦ (u.1, v.1) ∈ assigns)).interp .pointsTo
-        (pointsToTuple
-          (M := steensgaardFreeModel (fun (v : Fin nVars) (obj : ℕ) ↦ (v.1, obj) ∈ allocs)
-            (fun (u v : Fin nVars) ↦ (u.1, v.1) ∈ assigns))
-          (Quot.mk (fun (u v : Fin nVars) ↦ (u.1, v.1) ∈ assigns) y) e) := by
+    e ∈ (steensgaardDirect nVars stmts).pts
+      ((steensgaardDirect nVars stmts).uf.rootD y.1) ↔
+      pointsToTuple
+        (M := steensgaardFreeModel
+          (fun (v : Fin nVars) (obj : ℕ) ↦ PointsToStmt.alloc v.1 obj ∈ stmts)
+          (fun (u v : Fin nVars) ↦ PointsToStmt.assign u.1 v.1 ∈ stmts))
+        (Quot.mk (fun (u v : Fin nVars) ↦ PointsToStmt.assign u.1 v.1 ∈ stmts) y) e ∈
+        (steensgaardFreeModel
+          (fun (v : Fin nVars) (obj : ℕ) ↦ PointsToStmt.alloc v.1 obj ∈ stmts)
+          (fun (u v : Fin nVars) ↦ PointsToStmt.assign u.1 v.1 ∈ stmts)).interp .pointsTo := by
   let st₀ : SteensgaardState := { uf := mkSingletonUF nVars, pts := fun _ ↦ ∅ }
-  let stepAlloc : SteensgaardState → ℕ × ℕ → SteensgaardState := fun acc p ↦
-    if p.1 < nVars then acc.addAlloc p.1 p.2 else acc
-  have halloc_inv : ∀ (l : List (ℕ × ℕ)) (acc : SteensgaardState),
-      acc.uf = mkSingletonUF nVars →
-      (l.foldl stepAlloc acc).uf = mkSingletonUF nVars ∧
-      ∀ (x : Fin nVars) (obj : ℕ),
-        obj ∈ (l.foldl stepAlloc acc).pts x.1 ↔ obj ∈ acc.pts x.1 ∨ (x.1, obj) ∈ l := by
-    intro l
-    induction l with
-    | nil => intro acc huf; exact ⟨huf, fun _ _ ↦ by simp⟩
-    | cons p rest ih =>
-      intro acc huf
-      simp only [List.foldl_cons]
-      have huf1 : (stepAlloc acc p).uf = mkSingletonUF nVars := by
-        dsimp only [stepAlloc]; split_ifs <;> simp [SteensgaardState.addAlloc, huf]
-      obtain ⟨huf2, hmem2⟩ := ih (stepAlloc acc p) huf1
-      refine ⟨huf2, fun x obj ↦ ?_⟩
-      rw [hmem2 x obj]
-      have hstep : obj ∈ (stepAlloc acc p).pts x.1 ↔ obj ∈ acc.pts x.1 ∨ (x.1, obj) = p := by
-        rcases p with ⟨p1, p2⟩
-        dsimp only [stepAlloc]
-        by_cases hlt : p1 < nVars
-        · simp only [hlt, ↓reduceIte, SteensgaardState.addAlloc, huf, mkSingletonUF_rootD]
-          by_cases hxp : x.1 = p1
-          · simp only [hxp, ↓reduceIte, Finset.mem_insert]
-            constructor
-            · rintro (rfl | h)
-              · exact .inr rfl
-              · exact .inl h
-            · rintro (h | h)
-              · exact .inr h
-              · exact .inl (congrArg Prod.snd h)
-          · simp only [hxp, ↓reduceIte]
-            constructor
-            · exact .inl
-            · rintro (h | h)
-              · exact h
-              · exact False.elim (hxp (congrArg Prod.fst h))
-        · simp only [hlt, ↓reduceIte]
-          constructor
-          · exact .inl
-          · rintro (h | h)
-            · exact h
-            · have hx1 : x.1 = p1 := congrArg Prod.fst h
-              exact False.elim (hlt (hx1 ▸ x.2))
-      rw [hstep, List.mem_cons]
-      tauto
-  let stepAssign : SteensgaardState → ℕ × ℕ → SteensgaardState := fun acc p ↦
-    if p.1 < nVars ∧ p.2 < nVars then acc.addAssign p.1 p.2 else acc
-  have hassign_inv : ∀ (l : List (ℕ × ℕ)) (acc : SteensgaardState)
-      (R₀ : Fin nVars → Fin nVars → Prop),
+  have hinv : ∀ (rest seen : List PointsToStmt) (acc : SteensgaardState),
       acc.uf.size = nVars →
-      (∀ a b : Fin nVars, acc.uf.rootD a.1 = acc.uf.rootD b.1 ↔ Relation.EqvGen R₀ a b) →
+      (∀ a b : Fin nVars, acc.uf.rootD a.1 = acc.uf.rootD b.1 ↔
+        Relation.EqvGen (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ seen) a b) →
       (∀ (v : Fin nVars) (obj : ℕ),
         obj ∈ acc.pts (acc.uf.rootD v.1) ↔
-          ∃ x : Fin nVars, Relation.EqvGen R₀ x v ∧ (x.1, obj) ∈ allocs) →
-      (l.foldl stepAssign acc).uf.size = nVars ∧
-      (∀ a b : Fin nVars,
-        (l.foldl stepAssign acc).uf.rootD a.1 = (l.foldl stepAssign acc).uf.rootD b.1 ↔
-          Relation.EqvGen (fun u v : Fin nVars ↦ R₀ u v ∨ (u.1, v.1) ∈ l) a b) ∧
-      (∀ (v : Fin nVars) (obj : ℕ),
-        obj ∈ (l.foldl stepAssign acc).pts ((l.foldl stepAssign acc).uf.rootD v.1) ↔
           ∃ x : Fin nVars,
-            Relation.EqvGen (fun u v : Fin nVars ↦ R₀ u v ∨ (u.1, v.1) ∈ l) x v ∧
-              (x.1, obj) ∈ allocs) := by
-    intro l
-    induction l with
+            Relation.EqvGen (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ seen) x v ∧
+              PointsToStmt.alloc x.1 obj ∈ seen) →
+      (rest.foldl (SteensgaardState.step nVars) acc).uf.size = nVars ∧
+      (∀ a b : Fin nVars,
+        (rest.foldl (SteensgaardState.step nVars) acc).uf.rootD a.1 =
+          (rest.foldl (SteensgaardState.step nVars) acc).uf.rootD b.1 ↔
+            Relation.EqvGen
+              (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ rest ++ seen) a b) ∧
+      (∀ (v : Fin nVars) (obj : ℕ),
+        obj ∈ (rest.foldl (SteensgaardState.step nVars) acc).pts
+            ((rest.foldl (SteensgaardState.step nVars) acc).uf.rootD v.1) ↔
+          ∃ x : Fin nVars,
+            Relation.EqvGen
+              (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ rest ++ seen) x v ∧
+              PointsToStmt.alloc x.1 obj ∈ rest ++ seen) := by
+    intro rest
+    induction rest with
     | nil =>
-      intro acc R₀ hsz heqv hpts
-      have hReq : (fun a b : Fin nVars ↦ R₀ a b ∨ (a.1, b.1) ∈ ([] : List (ℕ × ℕ))) = R₀ := by
-        funext a b; simp
-      dsimp only [List.foldl_nil]
-      rw [hReq]
+      intro seen acc hsz heqv hpts
       exact ⟨hsz, heqv, hpts⟩
-    | cons p rest ih =>
-      intro acc R₀ hsz heqv hpts
-      rcases p with ⟨p1, p2⟩
-      dsimp only [List.foldl_cons]
-      by_cases hlt : p1 < nVars ∧ p2 < nVars
-      · let a₀ : Fin nVars := ⟨p1, hlt.1⟩
-        let b₀ : Fin nVars := ⟨p2, hlt.2⟩
-        let R₁ : Fin nVars → Fin nVars → Prop := fun a b ↦ R₀ a b ∨ (a = a₀ ∧ b = b₀)
-        have hstep_eq : stepAssign acc (p1, p2) = acc.addAssign p1 p2 := by
-          simp only [stepAssign, hlt.1, hlt.2, and_self, ↓reduceIte]
-        rw [hstep_eq]
-        have hsz1 : (acc.addAssign p1 p2).uf.size = nVars :=
-          (ufUnionD_size acc.uf p1 p2).trans hsz
-        have hlt1 : p1 < acc.uf.size := by rw [hsz]; exact hlt.1
-        have hlt2 : p2 < acc.uf.size := by rw [hsz]; exact hlt.2
-        have hmono : ∀ {u v : Fin nVars}, Relation.EqvGen R₀ u v → Relation.EqvGen R₁ u v := by
-          intro u v h
-          induction h with
-          | rel a b hab => exact .rel a b (.inl hab)
-          | refl a => exact .refl a
-          | symm _ _ _ ih => exact .symm _ _ ih
-          | trans _ _ _ _ _ ih1 ih2 => exact .trans _ _ _ ih1 ih2
-        have heqv1 : ∀ a b : Fin nVars,
-            (acc.addAssign p1 p2).uf.rootD a.1 = (acc.addAssign p1 p2).uf.rootD b.1 ↔
-              Relation.EqvGen R₁ a b := by
-          intro a b
-          change (ufUnionD acc.uf p1 p2).Equiv a.1 b.1 ↔ Relation.EqvGen R₁ a b
-          constructor
-          · intro h
-            rw [ufUnionD_equiv hlt1 hlt2] at h
-            rcases h with h | ⟨ha, hb⟩ | ⟨ha, hb⟩
-            · exact hmono ((heqv a b).mp h)
-            · exact .trans _ _ _ (hmono ((heqv a a₀).mp ha))
-                (.trans _ _ _ (.rel a₀ b₀ (.inr ⟨rfl, rfl⟩)) (hmono ((heqv b₀ b).mp hb)))
-            · exact .trans _ _ _ (hmono ((heqv a b₀).mp ha))
-                (.trans _ _ _ (.symm _ _ (.rel a₀ b₀ (.inr ⟨rfl, rfl⟩)))
-                  (hmono ((heqv a₀ b).mp hb)))
-          · intro h
+    | cons s tail ih =>
+      intro seen acc hsz heqv hpts
+      simp only [List.foldl_cons]
+      have hperm_assign : ∀ u v : Fin nVars,
+          (PointsToStmt.assign u.1 v.1 ∈ tail ++ s :: seen) ↔
+            (PointsToStmt.assign u.1 v.1 ∈ (s :: tail) ++ seen) := by
+        intro u v; simp only [List.mem_append, List.mem_cons]; tauto
+      have hperm_alloc : ∀ (x : Fin nVars) (obj : ℕ),
+          (PointsToStmt.alloc x.1 obj ∈ tail ++ s :: seen) ↔
+            (PointsToStmt.alloc x.1 obj ∈ (s :: tail) ++ seen) := by
+        intro x obj; simp only [List.mem_append, List.mem_cons]; tauto
+      cases s with
+      | alloc p1 p2 =>
+        let seen' := PointsToStmt.alloc p1 p2 :: seen
+        have hassign_eq : (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ seen') =
+            (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ seen) := by
+          funext u v; apply propext; simp [seen']
+        have hrec : ∀ acc',
+            acc'.uf.size = nVars →
+            (∀ a b : Fin nVars, acc'.uf.rootD a.1 = acc'.uf.rootD b.1 ↔
+              Relation.EqvGen
+                (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ seen') a b) →
+            (∀ (v : Fin nVars) (obj : ℕ),
+              obj ∈ acc'.pts (acc'.uf.rootD v.1) ↔
+                ∃ x : Fin nVars,
+                  Relation.EqvGen
+                    (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ seen') x v ∧
+                    PointsToStmt.alloc x.1 obj ∈ seen') →
+            (tail.foldl (SteensgaardState.step nVars) acc').uf.size = nVars ∧
+            (∀ a b : Fin nVars,
+              (tail.foldl (SteensgaardState.step nVars) acc').uf.rootD a.1 =
+                (tail.foldl (SteensgaardState.step nVars) acc').uf.rootD b.1 ↔
+                  Relation.EqvGen
+                    (fun u v : Fin nVars ↦
+                      PointsToStmt.assign u.1 v.1 ∈ (PointsToStmt.alloc p1 p2 :: tail) ++ seen)
+                    a b) ∧
+            (∀ (v : Fin nVars) (obj : ℕ),
+              obj ∈ (tail.foldl (SteensgaardState.step nVars) acc').pts
+                  ((tail.foldl (SteensgaardState.step nVars) acc').uf.rootD v.1) ↔
+                ∃ x : Fin nVars,
+                  Relation.EqvGen
+                    (fun u v : Fin nVars ↦
+                      PointsToStmt.assign u.1 v.1 ∈ (PointsToStmt.alloc p1 p2 :: tail) ++ seen)
+                    x v ∧
+                    PointsToStmt.alloc x.1 obj ∈ (PointsToStmt.alloc p1 p2 :: tail) ++ seen) := by
+          intro acc' hsz' heqv' hpts'
+          have h := ih seen' acc' hsz' heqv' hpts'
+          have hReq :
+              (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ tail ++ seen') =
+              (fun u v : Fin nVars ↦
+                PointsToStmt.assign u.1 v.1 ∈ (PointsToStmt.alloc p1 p2 :: tail) ++ seen) := by
+            funext u v; exact propext (hperm_assign u v)
+          refine ⟨h.1, ?_, ?_⟩
+          · intro a b; rw [← hReq]; exact h.2.1 a b
+          · intro v obj
+            rw [h.2.2 v obj, hReq]
+            simp only [seen', hperm_alloc]
+        by_cases hlt : p1 < nVars
+        · have hstep_eq : SteensgaardState.step nVars acc (.alloc p1 p2) = acc.addAlloc p1 p2 := by
+            simp [SteensgaardState.step, hlt]
+          rw [hstep_eq]
+          apply hrec (acc.addAlloc p1 p2) hsz
+          · intro a b; rw [hassign_eq]; exact heqv a b
+          · intro v obj
+            rw [hassign_eq]
+            dsimp only [SteensgaardState.addAlloc]
+            by_cases hrv : acc.uf.rootD v.1 = acc.uf.rootD p1
+            · simp only [hrv, ↓reduceIte, Finset.mem_insert, seen', List.mem_cons]
+              rw [← hrv, hpts v obj]
+              have hpv : Relation.EqvGen
+                  (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ seen)
+                  ⟨p1, hlt⟩ v := (heqv ⟨p1, hlt⟩ v).mp hrv.symm
+              constructor
+              · rintro (rfl | ⟨x, hxv, hx⟩)
+                · exact ⟨⟨p1, hlt⟩, hpv, .inl rfl⟩
+                · exact ⟨x, hxv, .inr hx⟩
+              · rintro ⟨x, hxv, heq | hx⟩
+                · injection heq with _ hp; exact .inl hp
+                · exact .inr ⟨x, hxv, hx⟩
+            · simp only [hrv, ↓reduceIte, seen', List.mem_cons]
+              rw [hpts v obj]
+              constructor
+              · rintro ⟨x, hxv, hx⟩; exact ⟨x, hxv, .inr hx⟩
+              · rintro ⟨x, hxv, heq | hx⟩
+                · have hx1 : x.1 = p1 := by injection heq
+                  have heq_root : acc.uf.rootD v.1 = acc.uf.rootD p1 :=
+                    ((heqv v x).mpr hxv.symm).trans (congrArg acc.uf.rootD hx1)
+                  exact False.elim (hrv heq_root)
+                · exact ⟨x, hxv, hx⟩
+        · have hstep_eq : SteensgaardState.step nVars acc (.alloc p1 p2) = acc := by
+            simp [SteensgaardState.step, hlt]
+          rw [hstep_eq]
+          apply hrec acc hsz
+          · intro a b; rw [hassign_eq]; exact heqv a b
+          · intro v obj
+            rw [hassign_eq, hpts v obj]
+            simp only [seen', List.mem_cons]
+            constructor
+            · rintro ⟨x, hxv, hx⟩; exact ⟨x, hxv, .inr hx⟩
+            · rintro ⟨x, hxv, heq | hx⟩
+              · have hx1 : x.1 = p1 := by injection heq
+                exact False.elim (hlt (hx1 ▸ x.2))
+              · exact ⟨x, hxv, hx⟩
+      | assign p1 p2 =>
+        let seen' := PointsToStmt.assign p1 p2 :: seen
+        by_cases hlt : p1 < nVars ∧ p2 < nVars
+        · let a₀ : Fin nVars := ⟨p1, hlt.1⟩
+          let b₀ : Fin nVars := ⟨p2, hlt.2⟩
+          let R₀ : Fin nVars → Fin nVars → Prop :=
+            fun u v ↦ PointsToStmt.assign u.1 v.1 ∈ seen
+          let R₁ : Fin nVars → Fin nVars → Prop :=
+            fun u v ↦ R₀ u v ∨ (u = a₀ ∧ v = b₀)
+          have hR₁_eq :
+              (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ seen') = R₁ := by
+            funext u v; apply propext
+            simp only [seen', List.mem_cons, PointsToStmt.assign.injEq, R₁, R₀, a₀, b₀,
+              Fin.ext_iff]
+            tauto
+          have hstep_eq :
+              SteensgaardState.step nVars acc (.assign p1 p2) = acc.addAssign p1 p2 := by
+            simp [SteensgaardState.step, hlt]
+          rw [hstep_eq]
+          have hsz1 : (acc.addAssign p1 p2).uf.size = nVars :=
+            (ufUnionD_size acc.uf p1 p2).trans hsz
+          have hlt1 : p1 < acc.uf.size := by rw [hsz]; exact hlt.1
+          have hlt2 : p2 < acc.uf.size := by rw [hsz]; exact hlt.2
+          have hmono : ∀ {u v : Fin nVars}, Relation.EqvGen R₀ u v → Relation.EqvGen R₁ u v := by
+            intro u v h
             induction h with
-            | rel u v huv =>
-              rw [ufUnionD_equiv hlt1 hlt2]
-              rcases huv with huv | ⟨rfl, rfl⟩
-              · exact .inl ((heqv u v).mpr (.rel u v huv))
-              · exact .inr (.inl ⟨rfl, rfl⟩)
-            | refl u => rfl
-            | symm _ _ _ ihh => exact ihh.symm
-            | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
-        have hpts1 : ∀ (v : Fin nVars) (obj : ℕ),
-            obj ∈ (acc.addAssign p1 p2).pts ((acc.addAssign p1 p2).uf.rootD v.1) ↔
-              ∃ x : Fin nVars, Relation.EqvGen R₁ x v ∧ (x.1, obj) ∈ allocs := by
-          intro v obj
-          dsimp only [SteensgaardState.addAssign]
-          have hmerge : (ufUnionD acc.uf p1 p2).rootD p1 = (ufUnionD acc.uf p1 p2).rootD p2 :=
-            (heqv1 a₀ b₀).mpr (.rel a₀ b₀ (.inr ⟨rfl, rfl⟩))
-          by_cases hrv : (ufUnionD acc.uf p1 p2).rootD v.1 = (ufUnionD acc.uf p1 p2).rootD p1
-          · simp only [hrv, ↓reduceIte, Finset.mem_union]
-            rw [hpts a₀ obj, hpts b₀ obj]
-            have hva : Relation.EqvGen R₁ v a₀ := (heqv1 v a₀).mp hrv
-            have hvb : Relation.EqvGen R₁ v b₀ :=
-              .trans _ _ _ hva (.rel a₀ b₀ (.inr ⟨rfl, rfl⟩))
+            | rel a b hab => exact .rel a b (.inl hab)
+            | refl a => exact .refl a
+            | symm _ _ _ ih => exact .symm _ _ ih
+            | trans _ _ _ _ _ ih1 ih2 => exact .trans _ _ _ ih1 ih2
+          have heqv1 : ∀ a b : Fin nVars,
+              (acc.addAssign p1 p2).uf.rootD a.1 = (acc.addAssign p1 p2).uf.rootD b.1 ↔
+                Relation.EqvGen R₁ a b := by
+            intro a b
+            change (ufUnionD acc.uf p1 p2).Equiv a.1 b.1 ↔ Relation.EqvGen R₁ a b
             constructor
-            · rintro (⟨x, hxa, hal⟩ | ⟨x, hxb, hal⟩)
-              · exact ⟨x, .trans _ _ _ (hmono hxa) (.symm _ _ hva), hal⟩
-              · exact ⟨x, .trans _ _ _ (hmono hxb) (.symm _ _ hvb), hal⟩
-            · rintro ⟨x, hxv, hal⟩
-              have hx1 : (ufUnionD acc.uf p1 p2).Equiv x.1 p1 :=
-                ((heqv1 x v).mpr hxv).trans hrv
-              have hu := (ufUnionD_equiv (uf := acc.uf) (a := p1) (b := p2)
-                (x := x.1) (y := p1) hlt1 hlt2).mp hx1
-              rcases hu with h | ⟨h1, _⟩ | ⟨h1, _⟩
-              · exact .inl ⟨x, (heqv x a₀).mp h, hal⟩
-              · exact .inl ⟨x, (heqv x a₀).mp h1, hal⟩
-              · exact .inr ⟨x, (heqv x b₀).mp h1, hal⟩
-          · simp only [hrv, ↓reduceIte]
-            have hne_a : acc.uf.rootD v.1 ≠ acc.uf.rootD p1 := fun heq ↦
-              hrv ((heqv1 v a₀).mpr (hmono ((heqv v a₀).mp heq)))
-            have hne_b : acc.uf.rootD v.1 ≠ acc.uf.rootD p2 := fun heq ↦
-              hrv (((heqv1 v b₀).mpr (hmono ((heqv v b₀).mp heq))).trans hmerge.symm)
-            rw [ufUnionD_rootD_unchanged hlt1 hlt2 hne_a hne_b, hpts v obj]
+            · intro h
+              rw [ufUnionD_equiv hlt1 hlt2] at h
+              rcases h with h | ⟨ha, hb⟩ | ⟨ha, hb⟩
+              · exact hmono ((heqv a b).mp h)
+              · exact .trans _ _ _ (hmono ((heqv a a₀).mp ha))
+                  (.trans _ _ _ (.rel a₀ b₀ (.inr ⟨rfl, rfl⟩)) (hmono ((heqv b₀ b).mp hb)))
+              · exact .trans _ _ _ (hmono ((heqv a b₀).mp ha))
+                  (.trans _ _ _ (.symm _ _ (.rel a₀ b₀ (.inr ⟨rfl, rfl⟩)))
+                    (hmono ((heqv a₀ b).mp hb)))
+            · intro h
+              induction h with
+              | rel u v huv =>
+                rw [ufUnionD_equiv hlt1 hlt2]
+                rcases huv with huv | ⟨rfl, rfl⟩
+                · exact .inl ((heqv u v).mpr (.rel u v huv))
+                · exact .inr (.inl ⟨rfl, rfl⟩)
+              | refl u => rfl
+              | symm _ _ _ ihh => exact ihh.symm
+              | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
+          have hpts1 : ∀ (v : Fin nVars) (obj : ℕ),
+              obj ∈ (acc.addAssign p1 p2).pts ((acc.addAssign p1 p2).uf.rootD v.1) ↔
+                ∃ x : Fin nVars, Relation.EqvGen R₁ x v ∧ PointsToStmt.alloc x.1 obj ∈ seen' := by
+            intro v obj
+            have halloc_eq : ∀ x : Fin nVars,
+                (PointsToStmt.alloc x.1 obj ∈ seen') ↔
+                  (PointsToStmt.alloc x.1 obj ∈ seen) := fun x ↦
+              ⟨fun h ↦ by
+                rcases List.mem_cons.mp h with h | h
+                · cases h
+                · exact h,
+                fun h ↦ List.mem_cons_of_mem _ h⟩
+            simp only [halloc_eq]
+            dsimp only [SteensgaardState.addAssign]
+            have hmerge : (ufUnionD acc.uf p1 p2).rootD p1 = (ufUnionD acc.uf p1 p2).rootD p2 :=
+              (heqv1 a₀ b₀).mpr (.rel a₀ b₀ (.inr ⟨rfl, rfl⟩))
+            by_cases hrv : (ufUnionD acc.uf p1 p2).rootD v.1 = (ufUnionD acc.uf p1 p2).rootD p1
+            · simp only [hrv, ↓reduceIte, Finset.mem_union]
+              rw [hpts a₀ obj, hpts b₀ obj]
+              have hva : Relation.EqvGen R₁ v a₀ := (heqv1 v a₀).mp hrv
+              have hvb : Relation.EqvGen R₁ v b₀ :=
+                .trans _ _ _ hva (.rel a₀ b₀ (.inr ⟨rfl, rfl⟩))
+              constructor
+              · rintro (⟨x, hxa, hal⟩ | ⟨x, hxb, hal⟩)
+                · exact ⟨x, .trans _ _ _ (hmono hxa) (.symm _ _ hva), hal⟩
+                · exact ⟨x, .trans _ _ _ (hmono hxb) (.symm _ _ hvb), hal⟩
+              · rintro ⟨x, hxv, hal⟩
+                have hx1 : (ufUnionD acc.uf p1 p2).Equiv x.1 p1 :=
+                  ((heqv1 x v).mpr hxv).trans hrv
+                have hu := (ufUnionD_equiv (uf := acc.uf) (a := p1) (b := p2)
+                  (x := x.1) (y := p1) hlt1 hlt2).mp hx1
+                rcases hu with h | ⟨h1, _⟩ | ⟨h1, _⟩
+                · exact .inl ⟨x, (heqv x a₀).mp h, hal⟩
+                · exact .inl ⟨x, (heqv x a₀).mp h1, hal⟩
+                · exact .inr ⟨x, (heqv x b₀).mp h1, hal⟩
+            · simp only [hrv, ↓reduceIte]
+              have hne_a : acc.uf.rootD v.1 ≠ acc.uf.rootD p1 := fun heq ↦
+                hrv ((heqv1 v a₀).mpr (hmono ((heqv v a₀).mp heq)))
+              have hne_b : acc.uf.rootD v.1 ≠ acc.uf.rootD p2 := fun heq ↦
+                hrv (((heqv1 v b₀).mpr (hmono ((heqv v b₀).mp heq))).trans hmerge.symm)
+              rw [ufUnionD_rootD_unchanged hlt1 hlt2 hne_a hne_b, hpts v obj]
+              constructor
+              · rintro ⟨x, hxv, hal⟩
+                exact ⟨x, hmono hxv, hal⟩
+              · rintro ⟨x, hxv, hal⟩
+                have hxv' : (ufUnionD acc.uf p1 p2).Equiv x.1 v.1 := (heqv1 x v).mpr hxv
+                have hu := (ufUnionD_equiv (uf := acc.uf) (a := p1) (b := p2)
+                  (x := x.1) (y := v.1) hlt1 hlt2).mp hxv'
+                rcases hu with h | ⟨_, h2⟩ | ⟨_, h2⟩
+                · exact ⟨x, (heqv x v).mp h, hal⟩
+                · exact False.elim (hne_b h2.symm)
+                · exact False.elim (hne_a h2.symm)
+          have hrec := ih seen' (acc.addAssign p1 p2) hsz1
+            (fun a b ↦ by rw [hR₁_eq]; exact heqv1 a b)
+            (fun v obj ↦ by rw [hR₁_eq]; exact hpts1 v obj)
+          have hReq :
+              (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ tail ++ seen') =
+              (fun u v : Fin nVars ↦
+                PointsToStmt.assign u.1 v.1 ∈ (PointsToStmt.assign p1 p2 :: tail) ++ seen) := by
+            funext u v; exact propext (hperm_assign u v)
+          refine ⟨hrec.1, ?_, ?_⟩
+          · intro a b; rw [← hReq]; exact hrec.2.1 a b
+          · intro v obj
+            rw [hrec.2.2 v obj, hReq]
+            simp only [seen', hperm_alloc]
+        · have hstep_eq : SteensgaardState.step nVars acc (.assign p1 p2) = acc := by
+            simp [SteensgaardState.step, hlt]
+          rw [hstep_eq]
+          have hReq_seen :
+              (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ seen') =
+              (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ seen) := by
+            funext u v; apply propext
+            simp only [seen', List.mem_cons, PointsToStmt.assign.injEq]
             constructor
-            · rintro ⟨x, hxv, hal⟩
-              exact ⟨x, hmono hxv, hal⟩
-            · rintro ⟨x, hxv, hal⟩
-              have hxv' : (ufUnionD acc.uf p1 p2).Equiv x.1 v.1 := (heqv1 x v).mpr hxv
-              have hu := (ufUnionD_equiv (uf := acc.uf) (a := p1) (b := p2)
-                (x := x.1) (y := v.1) hlt1 hlt2).mp hxv'
-              rcases hu with h | ⟨_, h2⟩ | ⟨_, h2⟩
-              · exact ⟨x, (heqv x v).mp h, hal⟩
-              · exact False.elim (hne_b h2.symm)
-              · exact False.elim (hne_a h2.symm)
-        have hrec := ih (acc.addAssign p1 p2) R₁ hsz1 heqv1 hpts1
-        have hReq : (fun a b : Fin nVars ↦ R₁ a b ∨ (a.1, b.1) ∈ rest) =
-            (fun a b : Fin nVars ↦ R₀ a b ∨ (a.1, b.1) ∈ (p1, p2) :: rest) := by
-          funext a b; apply propext
-          simp only [R₁, List.mem_cons, Prod.mk.injEq, a₀, b₀, Fin.ext_iff]
-          tauto
-        rw [hReq] at hrec
-        exact hrec
-      · have hstep_eq : stepAssign acc (p1, p2) = acc := by
-          simp only [stepAssign, hlt, ↓reduceIte]
-        rw [hstep_eq]
-        have hrec := ih acc R₀ hsz heqv hpts
-        have hReq : (fun a b : Fin nVars ↦ R₀ a b ∨ (a.1, b.1) ∈ rest) =
-            (fun a b : Fin nVars ↦ R₀ a b ∨ (a.1, b.1) ∈ (p1, p2) :: rest) := by
-          funext a b; apply propext
-          simp only [List.mem_cons, Prod.mk.injEq]
-          constructor
-          · rintro (h | h)
-            · exact .inl h
-            · exact .inr (.inr h)
-          · rintro (h | ⟨ha, hb⟩ | h)
-            · exact .inl h
-            · exact False.elim (hlt ⟨ha ▸ a.2, hb ▸ b.2⟩)
-            · exact .inr h
-        rw [hReq] at hrec
-        exact hrec
-  obtain ⟨huf1, hmem1⟩ := halloc_inv allocs st₀ rfl
-  set st₁ := allocs.foldl stepAlloc st₀
-  have hsz1 : st₁.uf.size = nVars := by rw [huf1, mkSingletonUF_size]
+            · rintro (⟨h1, h2⟩ | h)
+              · exact False.elim (hlt ⟨h1 ▸ u.2, h2 ▸ v.2⟩)
+              · exact h
+            · exact .inr
+          have hrec := ih seen' acc hsz
+            (fun a b ↦ by rw [hReq_seen]; exact heqv a b)
+            (fun v obj ↦ by
+              rw [hReq_seen, hpts v obj]
+              simp only [seen', List.mem_cons]
+              constructor
+              · rintro ⟨x, hxv, hx⟩; exact ⟨x, hxv, .inr hx⟩
+              · rintro ⟨x, hxv, heq | hx⟩
+                · cases heq
+                · exact ⟨x, hxv, hx⟩)
+          have hReq :
+              (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ tail ++ seen') =
+              (fun u v : Fin nVars ↦
+                PointsToStmt.assign u.1 v.1 ∈ (PointsToStmt.assign p1 p2 :: tail) ++ seen) := by
+            funext u v; exact propext (hperm_assign u v)
+          refine ⟨hrec.1, ?_, ?_⟩
+          · intro a b; rw [← hReq]; exact hrec.2.1 a b
+          · intro v obj
+            rw [hrec.2.2 v obj, hReq]
+            simp only [seen', hperm_alloc]
+  have hsz0 : st₀.uf.size = nVars := mkSingletonUF_size nVars
   have heqv_false : ∀ {a b : Fin nVars}, Relation.EqvGen (fun _ _ : Fin nVars ↦ False) a b →
       a = b := by
     intro a b h
@@ -877,36 +985,40 @@ theorem steensgaardDirect_iff_rhl (nVars : ℕ) (allocs assigns : List (ℕ × �
     | symm _ _ _ ih => exact ih.symm
     | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
   have heqv0 : ∀ a b : Fin nVars,
-      st₁.uf.rootD a.1 = st₁.uf.rootD b.1 ↔ Relation.EqvGen (fun _ _ : Fin nVars ↦ False) a b := by
+      st₀.uf.rootD a.1 = st₀.uf.rootD b.1 ↔
+        Relation.EqvGen
+          (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ ([] : List PointsToStmt))
+          a b := by
     intro a b
-    rw [huf1, mkSingletonUF_rootD, mkSingletonUF_rootD]
+    dsimp only [st₀]
+    rw [mkSingletonUF_rootD, mkSingletonUF_rootD]
+    have hF : (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ ([] : List PointsToStmt)) =
+        (fun _ _ : Fin nVars ↦ False) := by funext _ _; simp
+    rw [hF]
     constructor
     · intro h; exact Fin.ext h ▸ Relation.EqvGen.refl a
     · intro h; exact congrArg Fin.val (heqv_false h)
   have hpts0 : ∀ (v : Fin nVars) (obj : ℕ),
-      obj ∈ st₁.pts (st₁.uf.rootD v.1) ↔
-        ∃ x : Fin nVars, Relation.EqvGen (fun _ _ : Fin nVars ↦ False) x v ∧
-          (x.1, obj) ∈ allocs := by
+      obj ∈ st₀.pts (st₀.uf.rootD v.1) ↔
+        ∃ x : Fin nVars,
+          Relation.EqvGen
+            (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ ([] : List PointsToStmt))
+            x v ∧ PointsToStmt.alloc x.1 obj ∈ ([] : List PointsToStmt) := by
     intro v obj
-    rw [huf1, mkSingletonUF_rootD, hmem1 v obj]
-    simp only [st₀, Finset.notMem_empty, false_or]
-    constructor
-    · intro h; exact ⟨v, .refl v, h⟩
-    · rintro ⟨x, hxv, h⟩
-      rwa [← heqv_false hxv]
-  have hfinal := hassign_inv assigns st₁ (fun _ _ ↦ False) hsz1 heqv0 hpts0
-  have hReq : (fun a b : Fin nVars ↦ False ∨ (a.1, b.1) ∈ assigns) =
-      (fun a b : Fin nVars ↦ (a.1, b.1) ∈ assigns) := by
-    funext a b; simp
-  rw [hReq] at hfinal
+    simp [st₀]
+  have hfinal := hinv stmts [] st₀ hsz0 heqv0 hpts0
+  simp only [List.append_nil] at hfinal
   have hres := hfinal.2.2 y e
-  change e ∈ (steensgaardDirect nVars allocs assigns).pts
-    ((steensgaardDirect nVars allocs assigns).uf.rootD y.1) ↔ _ at hres
+  change e ∈ (steensgaardDirect nVars stmts).pts
+    ((steensgaardDirect nVars stmts).uf.rootD y.1) ↔ _ at hres
   rw [hres]
-  change (∃ x : Fin nVars, Relation.EqvGen (fun u v : Fin nVars ↦ (u.1, v.1) ∈ assigns) x y ∧
-      (x.1, e) ∈ allocs) ↔
-    ∃ x : Fin nVars, Quot.mk (fun u v : Fin nVars ↦ (u.1, v.1) ∈ assigns) x =
-      Quot.mk (fun u v : Fin nVars ↦ (u.1, v.1) ∈ assigns) y ∧ (x.1, e) ∈ allocs
+  change (∃ x : Fin nVars,
+      Relation.EqvGen (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ stmts) x y ∧
+        PointsToStmt.alloc x.1 e ∈ stmts) ↔
+    ∃ x : Fin nVars,
+      Quot.mk (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ stmts) x =
+        Quot.mk (fun u v : Fin nVars ↦ PointsToStmt.assign u.1 v.1 ∈ stmts) y ∧
+          PointsToStmt.alloc x.1 e ∈ stmts
   constructor
   · rintro ⟨x, hxy, hal⟩; exact ⟨x, Quot.eq.mpr hxy, hal⟩
   · rintro ⟨x, hqx, hal⟩; exact ⟨x, Quot.eq.mp hqx, hal⟩

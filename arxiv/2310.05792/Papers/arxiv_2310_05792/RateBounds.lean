@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Quantitative Rate Bounds, Geometric Sums, and Forgetting Factor Trade-Off
 
 This module proves the elementary real-analytic and finite-sum estimates used in the convergence
-rate and sample complexity proofs of `arXiv:2310.05792v1`: weighted geometric sums for the
+rate and sample complexity proofs of `arXiv:2310.05792v4`: weighted geometric sums for the
 forgetting factor `λ ∈ [0, 1)`, epoch-length logarithmic threshold bounds, integral-test bounds
 for finite sums of `(1 + k) ^ p` and `log (1 + k) ^ 2 * (1 + k) ^ q`, asymptotic threshold
 comparisons, the quadratic inequality solver behind Lemma 4.3 (`lem:major_bound`), and the
@@ -63,7 +63,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `main_results.tex`, Theorem 3.1, Corollary 3.1 (lines 68–77),
   and discussion of optimal `λ` (line 82): `sum_tau_sample_complexity_le`, `forgetObj`,

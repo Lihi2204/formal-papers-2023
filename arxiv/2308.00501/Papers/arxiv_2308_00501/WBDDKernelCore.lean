@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -54,7 +54,7 @@ Section 6 of `arXiv:2308.00501`:
 * `Papers.«arxiv-2308.00501».computableInPolyTime_of_eq_const_ge`
 * `Papers.«arxiv-2308.00501».isValidDeg2Path_sound`, `findDeg2Path11_none_no_path`,
   `findDeg2Path5_none_no_path`
-* `Papers.«arxiv-2308.00501».relabelGraph_induced_iso`, `relabelGraph_edges_length`,
+* `Papers.«arxiv-2308.00501».relabelGraphInducedIso`, `relabelGraph_edges_length`,
   `computableInPolyTime_relabelGraph`
 * `Papers.«arxiv-2308.00501».shortenPath9_spec`, `computableInPolyTime_shortenPath9`
 * `Papers.«arxiv-2308.00501».rule2_wbdd_low_weight_all`
@@ -873,7 +873,7 @@ theorem mem_relabelGraph_edges {G : Graph} {i j : ℕ} :
     exact ⟨i, hi, j, ⟨hj, hij, hadj⟩, rfl, rfl⟩
 
 /-- When `G.vertices.Nodup`, `(relabelGraph G).induced` is isomorphic to `G.induced`. -/
-def relabelGraph_induced_iso {G : Graph} (hnd : G.vertices.Nodup) :
+def relabelGraphInducedIso {G : Graph} (hnd : G.vertices.Nodup) :
     (relabelGraph G).induced ≃g G.induced where
   toFun x :=
     have hx : x.1 < G.vertices.length := List.mem_range.mp x.2
@@ -921,7 +921,7 @@ def relabelGraph_induced_iso {G : Graph} (hnd : G.vertices.Nodup) :
 theorem relabelGraph_graphFEN_eq {G : Graph} (hnd : G.vertices.Nodup) :
     graphFEN (relabelGraph G) = graphFEN G := by
   rw [graphFEN_eq, graphFEN_eq]
-  exact Iso.feedbackEdgeNum_eq (relabelGraph_induced_iso hnd)
+  exact SimpleGraph.Iso.fesNum_eq (relabelGraphInducedIso hnd)
 
 /-- `(relabelGraph G).edges` has exact length `G.induced.edgeFinset.card` when
 `G.vertices.Nodup`. -/
@@ -1016,12 +1016,12 @@ theorem length_encGraph_relabelGraph_le (G : Graph) :
   dsimp only
   omega
 
-/-- `colorOf (relabelGraph G) ws` agrees with `colorOf G ws` along `relabelGraph_induced_iso`. -/
+/-- `colorOf (relabelGraph G) ws` agrees with `colorOf G ws` along `relabelGraphInducedIso`. -/
 theorem colorOf_relabelGraph {G : Graph} (hnd : G.vertices.Nodup) (ws : List ℕ)
     (x : { v // v ∈ (relabelGraph G).vertices }) :
-    colorOf (relabelGraph G) ws x.1 = colorOf G ws (relabelGraph_induced_iso hnd x).1 := by
+    colorOf (relabelGraph G) ws x.1 = colorOf G ws (relabelGraphInducedIso hnd x).1 := by
   have hx : x.1 < G.vertices.length := List.mem_range.mp x.2
-  simp only [colorOf, relabelGraph_vertices, relabelGraph_induced_iso, RelIso.coe_fn_mk,
+  simp only [colorOf, relabelGraph_vertices, relabelGraphInducedIso, RelIso.coe_fn_mk,
     Equiv.coe_fn_mk]
   have h1 : (List.range G.vertices.length).idxOf x.1 = x.1 := by
     have hnd_r : (List.range G.vertices.length).Nodup := List.nodup_range
@@ -1084,24 +1084,24 @@ theorem computableInPolyTime_relabelGraph :
 /-! ### Base-3 constant-time lookup wrapper for `shortenPathCaps` on 9 inner capacities -/
 
 /-- Base-3 encoding of 9 capacities (each in `{0, 1, 2}`). -/
-def encodeBase3_9 (cs : List ℕ) : ℕ :=
+def encodeBase3Len9 (cs : List ℕ) : ℕ :=
   cs.getD 0 0 + 3 * (cs.getD 1 0 + 3 * (cs.getD 2 0 + 3 * (cs.getD 3 0 +
     3 * (cs.getD 4 0 + 3 * (cs.getD 5 0 + 3 * (cs.getD 6 0 +
       3 * (cs.getD 7 0 + 3 * cs.getD 8 0)))))))
 
 /-- Base-3 decoding of `n < 3^9` into a length-9 list of digits in `{0, 1, 2}`. -/
-def decodeBase3_9 (n : ℕ) : List ℕ :=
+def decodeBase3Len9 (n : ℕ) : List ℕ :=
   [n % 3, (n / 3) % 3, (n / 9) % 3, (n / 27) % 3, (n / 81) % 3,
    (n / 243) % 3, (n / 729) % 3, (n / 2187) % 3, (n / 6561) % 3]
 
 /-- Finite-domain lookup table (`< 3^10 = 59049`) wrapping `shortenPathCaps` for length-9 inner
 capacity lists. -/
 def shortenPath9Lookup (idx : ℕ) : List ℕ × ℕ :=
-  if idx < 59049 then shortenPathCaps (idx % 3) (decodeBase3_9 (idx / 3)) else ([], 0)
+  if idx < 59049 then shortenPathCaps (idx % 3) (decodeBase3Len9 (idx / 3)) else ([], 0)
 
 /-- Polynomial-time wrapper for `shortenPathCaps` on 9 inner capacities. -/
 def shortenPath9 (r : ℕ) (cs : List ℕ) : List ℕ × ℕ :=
-  shortenPath9Lookup ((if 2 ≤ r then 2 else r) + 3 * encodeBase3_9 cs)
+  shortenPath9Lookup ((if 2 ≤ r then 2 else r) + 3 * encodeBase3Len9 cs)
 
 /-- Shifting `r ≥ 2` to `2` preserves `IsPathWBDDValid` on `capsToWeight r cs`. -/
 private lemma isPathWBDDValid_capsToWeight_iff {r : ℕ} (hr : 2 ≤ r) {cs : List ℕ}
@@ -1161,20 +1161,20 @@ private lemma shortenPath9_eq_mode {r : ℕ} {cs : List ℕ}
   have h8 : c8 ≤ 2 := hc_le 8 (by omega)
   set m := if 2 ≤ r then 2 else r
   have hm : m ≤ 2 := by dsimp only [m]; split_ifs <;> omega
-  set e := encodeBase3_9 cs
+  set e := encodeBase3Len9 cs
   have he_eq : e = c0 + 3 * (c1 + 3 * (c2 + 3 * (c3 + 3 * (c4 + 3 * (c5 + 3 * (c6 + 3 * (c7 +
       3 * c8))))))) := rfl
   have hlt : m + 3 * e < 59049 := by omega
   have hmod : (m + 3 * e) % 3 = m := by omega
   have hdiv : (m + 3 * e) / 3 = e := by omega
-  have hdec : decodeBase3_9 e = cs := by
-    rw [hex]; unfold decodeBase3_9
+  have hdec : decodeBase3Len9 e = cs := by
+    rw [hex]; unfold decodeBase3Len9
     simp only [List.cons.injEq, and_true]
     exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
       by omega⟩
   unfold shortenPath9 shortenPath9Lookup
   change (if m + 3 * e < 59049 then
-    shortenPathCaps ((m + 3 * e) % 3) (decodeBase3_9 ((m + 3 * e) / 3)) else ([], 0)) = _
+    shortenPathCaps ((m + 3 * e) % 3) (decodeBase3Len9 ((m + 3 * e) / 3)) else ([], 0)) = _
   rw [ite_eq_left_iff.mpr (fun hn => (hn hlt).elim), hmod, hdiv, hdec]
 
 /-- Full specification of `shortenPath9 r cs` for length-9 inner capacity lists `cs`. -/
@@ -1237,8 +1237,8 @@ private theorem computableInPolyTime_shortenPath9Lookup :
     unfold shortenPath9Lookup
     exact ite_eq_right_iff.mpr fun h => (by omega : False).elim
 
-private theorem computableInPolyTime_encodeBase3_9 :
-    ComputableInPolyTime encodeBase3_9 (encList encNat) encNat := by
+private theorem computableInPolyTime_encodeBase3Len9 :
+    ComputableInPolyTime encodeBase3Len9 (encList encNat) encNat := by
   have hg : ∀ k : ℕ, ComputableInPolyTime (fun l : List ℕ => l.getD k 0)
       (encList encNat) encNat := fun k =>
     listGetDWithInput id' (const (encOut := encUnary) k) 0
@@ -1263,11 +1263,11 @@ theorem computableInPolyTime_shortenPath9 :
       (encPair encNat (encList encNat)) encNat :=
     ofFunEq (ComputableInPolyTime.ite (binary_le' (const (encOut := encNat) 2) hr)
       (const (encOut := encNat) 2) hr) fun _ => by simp
-  have he : ComputableInPolyTime (fun p : ℕ × List ℕ => encodeBase3_9 p.2)
+  have he : ComputableInPolyTime (fun p : ℕ × List ℕ => encodeBase3Len9 p.2)
       (encPair encNat (encList encNat)) encNat :=
-    ofFunEq (computableInPolyTime_encodeBase3_9.comp (snd encNat (encList encNat))) fun _ => rfl
+    ofFunEq (computableInPolyTime_encodeBase3Len9.comp (snd encNat (encList encNat))) fun _ => rfl
   have hidx : ComputableInPolyTime
-      (fun p : ℕ × List ℕ => (if 2 ≤ p.1 then 2 else p.1) + 3 * encodeBase3_9 p.2)
+      (fun p : ℕ × List ℕ => (if 2 ≤ p.1 then 2 else p.1) + 3 * encodeBase3Len9 p.2)
       (encPair encNat (encList encNat)) encNat := mul3Add hrMode he
   have hcomp := computableInPolyTime_shortenPath9Lookup.comp hidx
   exact ofFunEq hcomp fun p => by

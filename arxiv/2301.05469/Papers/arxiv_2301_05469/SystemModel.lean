@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Min Fu, Weidong Mei, Rui Zhang,
    "Multi-Active/Passive-IRS Enabled Wireless Information and Power Transfer: Active IRS
-   Deployment and Performance Analysis", arXiv:2301.05469 (v1),
-   https://arxiv.org/abs/2301.05469v1. Original paper copyright (c) 2023 the author(s), licensed
+   Deployment and Performance Analysis", arXiv:2301.05469 (v2),
+   https://arxiv.org/abs/2301.05469v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -56,7 +56,7 @@ elements and the remaining $J - 1$ surfaces are passive IRSs (PIRSs) with $N_p$ 
 ## Source correspondence
 
 Corresponds to Section II and channel constants in Section III of
-`Deployment_CL_final.tex` (`arXiv:2301.05469v1`):
+`Deployment_CL_final.tex` (`arXiv:2301.05469v2`):
 * ULA and UPA steering vectors (`\bm u(\varsigma, M')`, `\tilde{\bm h}_{0,1,t}`,
   `\tilde{\bm s}_{k,k+1,t}`): `ulaSteeringVec`, `ulaSteeringEuclidean`, `bsTransmitSteering`,
   `upaSteeringMatrix`, `upaNormalizedVec`, `upaSteeringVec`.
@@ -72,7 +72,7 @@ Corresponds to Section II and channel constants in Section III of
 ## Formalization Notes
 
 * Equation (5) (`\label{Eq:AIRS-Rx channel}`, line 170 of `Deployment_CL_final.tex`,
-  `arXiv:2301.05469v1`): the closed-form RHS writes $\tilde{\bm s}^{\sf H}_{J,J+1,t}$ instead
+  `arXiv:2301.05469v2`): the closed-form RHS writes $\tilde{\bm s}^{\sf H}_{J,J+1,t}$ instead
   of $\tilde{\bm s}^{\sf H}_{l,l+1,t}$. Verified by `airsRxRow_eq` and the concrete witness
   `airsRxRow_paperEq_counterexample` ($J = 2, l = 1, N_a = N_p = 2$).
 -/

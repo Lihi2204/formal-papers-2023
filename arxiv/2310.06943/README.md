@@ -1,5 +1,7 @@
 # Formalization of *On non-parallel cylinder packings* (`arXiv:2310.06943`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ofek Eliyahu, *On non-parallel cylinder packings* (`arXiv:2310.06943`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Ofek Eliyahu, *On non-parallel cylinder packings* (`arXi
 - **Title**: *On non-parallel cylinder packings*
 - **Author(s)**: Ofek Eliyahu
 - **Copyright**: Copyright © 2023 Ofek Eliyahu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.06943 (`arXiv:2310.06943`); arXiv math.MG (2023)
+- **Source**: https://arxiv.org/abs/2310.06943 (`arXiv:2310.06943v1`); arXiv math.MG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,10 +22,6 @@ Lean 4 formalization of Ofek Eliyahu, *On non-parallel cylinder packings* (`arXi
   - **Repaired Theorem 3.8** (`Papers.arxiv_2310_06943.thm_3_8_repaired`): for every $1$-separated planar lattice $\mathcal{L} \subset \mathbb{R}^2$, there exists a non-parallel cylinder packing $\mathcal{C}$ of radius $1/2$ with axes meeting the $(x,y)$-plane in $\bigcup_{n \ge 10} \frac{1}{1 - 1/n}\mathcal{L}$ and exact upper density $\delta^+(\mathcal{C}) = \mathrm{density}(\mathcal{L}) \cdot \frac{\pi}{4}$.
   - **Corollary 3.9** (`Papers.arxiv_2310_06943.kuperberg_conjecture_upper_density`, K. Kuperberg's conjecture for upper density): there exists a non-parallel cylinder packing $\mathcal{C}$ in $\mathbb{R}^3$ with $\delta^+(\mathcal{C}) = \frac{\pi}{\sqrt{12}}$.
 - **Source discrepancies & refutations**: Five compiled statements in `arXiv:2310.06943` fail literally as stated; all five have formal counterexamples proved under standard Lean axioms (detailed under `## Formalization Notes` below). Four (Lemma 2.3, Theorem 2.4, Lemma 2.5, Theorem 3.8) have sharp repaired statements proved here, and all downstream main theorems are proved unconditionally. One standalone remark (Corollary 2.6) is false as stated and has zero downstream dependents.
-
-## Refuted Key Results
-
-- **Corollary 2.6** (`paper.tex:417-426`, `arXiv:2310.06943`) — formally refuted by `Papers.arxiv_2310_06943.cor_integer_norm_upper_density_refuted` (`Papers/arxiv_2310_06943/DualDensityErrata.lean`), which constructs a vertical cylinder packing of radius $1/2$ whose axes meet the $(x,y)$-plane perpendicularly to $OA_i$ at integer-norm points with pairwise distances $\ge 1$, yet $\delta^+(\mathcal{C}) = \frac{3}{4} > \frac{3\pi}{16}$. Standalone remark with zero downstream dependents; all other compiled results in the paper are proved (with sharp repairs for Lemma 2.3, Theorem 2.4, Lemma 2.5, and Theorem 3.8).
 
 ## Formalization Notes
 

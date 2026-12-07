@@ -9,22 +9,29 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_03986.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Probability.Distributions.Binomial
+public import Mathlib.Topology.UnitInterval
+
+import Papers.arxiv_2309_03986.Basic
 
 /-!
 # Tail Concentration Bounds for `NoisyMax` Events $\mathcal{A}$ and $\mathcal{B}$
 
-This module formalizes Appendix B (`\label{app:helper-max-upper}`, Lemma 4.5 `\label{lemma:event-A}`
-and Lemma 4.6 `\label{lemma:event-B}`) from Banghua Zhu, Ziao Wang, Nadim Ghaddar, Jiantao Jiao,
+This module formalizes Appendix B (Lemma 4.5
+and Lemma 4.6) from Banghua Zhu, Ziao Wang, Nadim Ghaddar, Jiantao Jiao,
 and Lele Wang, *"Noisy Computing of the $\mathsf{OR}$ and $\mathsf{MAX}$ Functions"*
-(`arXiv:2309.03986v1`), in Lean with standard axioms.
+(`arXiv:2309.03986v1`), under standard Lean axioms.
 
 ## Main declarations
 
-- **Lemma 4.5 (`\label{lemma:event-A}`)**:
+- **Lemma 4.5**:
   - `noisyMaxEventACutoff`, `noisyMax_eventA_compl_prob_le`,
     `noisyMax_eventA_compl_prob_le_exp_neg_rpow`.
-- **Lemma 4.6 (`\label{lemma:event-B}`)**:
+- **Lemma 4.6**:
   - `noisyMaxEventBCutoff`, `noisyMax_eventB_top_unsampled_prob_le`,
     `noisyMax_eventB_binom_tail_multiplicative`, `noisyMax_eventB_binom_tail_kl`,
     `noisyMax_eventB_binom_tail_sub_one_kl`, `noisyMax_eventB_compl_cond_prob_le`,
@@ -34,8 +41,8 @@ and Lele Wang, *"Noisy Computing of the $\mathsf{OR}$ and $\mathsf{MAX}$ Functio
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 4.2.2 (`\label{lemma:event-A}`, `\label{lemma:event-B}`, lines 644–686).
-  - Appendix B (`\label{app:helper-max-upper}`, lines 783–823).
+  - Section 4.2.2 (lines 644–686).
+  - Appendix B (lines 783–823).
 
 ## Proof Notes
 
@@ -65,7 +72,7 @@ namespace Papers.arxiv_2309_03986
 
 /-- Cutoff threshold $\frac{n}{\log n} + n^{3/4}$ defining event
 $\mathcal{A} = \{|\mathcal{S}| \le \frac{n}{\log n} + n^{3/4}\}$ in Line 644 of Section 4.2.2 and
-Lemma 4.5 (`\label{lemma:event-A}`). -/
+Lemma 4.5. -/
 noncomputable def noisyMaxEventACutoff (n : ℕ) : ℝ :=
   (n : ℝ) / Real.log n + (n : ℝ) ^ (3 / 4 : ℝ)
 
@@ -76,7 +83,7 @@ theorem noisyMaxEventACutoff_def (n : ℕ) :
 
 /-- Cutoff threshold $\sqrt{n} + \delta n + n^{3/4}$ defining event
 $\mathcal{B} = \{|\mathcal{T}| \le \sqrt{n} + \delta n + n^{3/4}\}$ in Line 645 of Section 4.2.2
-and Lemma 4.6 (`\label{lemma:event-B}`). -/
+and Lemma 4.6. -/
 noncomputable def noisyMaxEventBCutoff (n : ℕ) (δ : ℝ) : ℝ :=
   Real.sqrt n + δ * (n : ℝ) + (n : ℝ) ^ (3 / 4 : ℝ)
 
@@ -117,7 +124,7 @@ private lemma rpow_neg_one_fourth_sq {x : ℝ} (hx : 0 < x) :
     (x ^ (-1 / 4 : ℝ)) ^ (2 : ℕ) = x ^ (-1 / 2 : ℝ) := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul hx.le]; norm_num
 
-/-- **Lemma 4.5 (`\label{lemma:event-A}`, Appendix B lines 786–793)**:
+/-- **Lemma 4.5 (Appendix B lines 786–793)**:
 for $n \in \mathbb{N}$ with $1 \le \log n \le n^{1/4}$ and sampling parameter
 $q = 1 / \log n \in (0, 1]$, the probability of the complement event
 $\mathcal{A}^c = \{\mathrm{Binom}(n, 1/\log n) > \frac{n}{\log n} + n^{3/4}\}$ satisfies
@@ -137,7 +144,7 @@ theorem noisyMax_eventA_compl_prob_le {n : ℕ} {q : unitInterval}
   have hn_pos : (0 : ℝ) < (n : ℝ) := by
     by_contra hle; push Not at hle
     have hn0 : n = 0 := by exact_mod_cast le_antisymm hle (Nat.cast_nonneg n)
-    subst hn0; simp at hlog1; linarith
+    subst hn0; simp only [Nat.cast_zero, Real.log_zero] at hlog1; linarith
   have hlog_pos : 0 < Real.log n := zero_lt_one.trans_le hlog1
   have hrpow14_pos : 0 < (n : ℝ) ^ (1 / 4 : ℝ) := Real.rpow_pos_of_pos hn_pos _
   set δ_rel : ℝ := Real.log n / (n : ℝ) ^ (1 / 4 : ℝ)
@@ -178,7 +185,7 @@ theorem noisyMax_eventA_compl_prob_le {n : ℕ} {q : unitInterval}
           field_simp [hlog_pos.ne', hrpow12_pos.ne']
   rwa [hcutoff_eq, hexp_eq] at hchern
 
-/-- Corollary of Lemma 4.5 (`\label{lemma:event-A}`, Appendix B line 792): whenever
+/-- Corollary of Lemma 4.5 (Appendix B line 792): whenever
 $3 \le \log n \le n^{1/4}$ and $c_1 \le 1/2$,
 $\mathbb{P}(\mathcal{A}^c) \le \exp(-(n : \mathbb{R})^{c_1})$. -/
 theorem noisyMax_eventA_compl_prob_le_exp_neg_rpow {n : ℕ} {q : unitInterval} {c₁ : ℝ}
@@ -187,12 +194,12 @@ theorem noisyMax_eventA_compl_prob_le_exp_neg_rpow {n : ℕ} {q : unitInterval} 
     Bin(n, q).real {k : ℕ | noisyMaxEventACutoff n ≤ (k : ℝ)} ≤
       Real.exp (-(n : ℝ) ^ c₁) := by
   have hlog1 : 1 ≤ Real.log n := by linarith
-  have hA := (noisyMax_eventA_compl_prob_le hlog1 hlog_le hq).2
+  have hA := (noisyMax_eventA_compl_prob_le hlog1 hlog_le hq).right
   refine hA.trans (Real.exp_le_exp.mpr ?_)
   have hn1 : (1 : ℝ) ≤ (n : ℝ) := by
     by_contra hlt; push Not at hlt
     have hn0 : n = 0 := Nat.lt_one_iff.mp (by exact_mod_cast hlt)
-    subst hn0; simp at hlog3; linarith
+    subst hn0; simp only [Nat.cast_zero, Real.log_zero] at hlog3; linarith
   have hrpow_le : (n : ℝ) ^ c₁ ≤ (n : ℝ) ^ (1 / 2 : ℝ) :=
     Real.rpow_le_rpow_of_exponent_le hn1 hc₁
   have hrpow_nn : 0 ≤ (n : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (zero_le_one.trans hn1) _
@@ -200,7 +207,7 @@ theorem noisyMax_eventA_compl_prob_le_exp_neg_rpow {n : ℕ} {q : unitInterval} 
     rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 3)]; nlinarith
   linarith
 
-/-- **Lemma 4.6, Step 1 (`\label{lemma:event-B}`, Appendix B lines 803–805)**:
+/-- **Lemma 4.6, Step 1 (Appendix B lines 803–805)**:
 for $1 \le \log n$, the probability $(1 - \frac{1}{\log n})^{\sqrt{n}}$ that the top $\sqrt{n}$
 elements are unsampled into $\mathcal{S}$ satisfies
 $$\left(1 - \frac{1}{\log n}\right)^{\lceil \sqrt{n} \rceil}
@@ -212,7 +219,7 @@ theorem noisyMax_eventB_top_unsampled_prob_le {n : ℕ} (hlog1 : 1 ≤ Real.log 
   have hn_pos : (0 : ℝ) < (n : ℝ) := by
     by_contra hle; push Not at hle
     have hn0 : n = 0 := by exact_mod_cast le_antisymm hle (Nat.cast_nonneg n)
-    subst hn0; simp at hlog1; linarith
+    subst hn0; simp only [Nat.cast_zero, Real.log_zero] at hlog1; linarith
   have hlog_pos : 0 < Real.log n := zero_lt_one.trans_le hlog1
   have hbase_nn : 0 ≤ 1 - 1 / Real.log n := sub_nonneg.mpr ((div_le_one hlog_pos).mpr hlog1)
   have hbase_le1 : 1 - 1 / Real.log n ≤ 1 := sub_le_self 1 (div_nonneg zero_le_one hlog_pos.le)
@@ -311,7 +318,7 @@ theorem noisyMax_eventB_binom_tail_kl {n : ℕ} (hn : 1 ≤ n) (δ : unitInterva
     InformationTheory.binaryKLDiv_nonneg ⟨by positivity, hδ_add⟩ ⟨hδ0, hδ1⟩
   have hpinsker : 2 * ε ^ 2 ≤ InformationTheory.binaryKLDiv ((δ : ℝ) + ε) (δ : ℝ) := by
     have h := (ENNReal.ofReal_le_ofReal_iff hkl_nn).mp hpinsker_enn
-    have hsub : (q_ui : ℝ) - (δ : ℝ) = ε := by dsimp [q_ui]; ring
+    have hsub : (q_ui : ℝ) - (δ : ℝ) = ε := by dsimp only [q_ui]; ring
     rwa [hsub] at h
   have hn_eps_sq : (n : ℝ) * (2 * ε ^ 2) = 2 * Real.sqrt n := by
     dsimp only [ε]
@@ -387,7 +394,7 @@ theorem noisyMax_eventB_binom_tail_sub_one_kl {n : ℕ} (hn : 3 ≤ n) (δ : uni
     InformationTheory.binaryKLDiv_nonneg ⟨by positivity, hδ_add'⟩ ⟨hδ0, hδ1⟩
   have hpinsker : 2 * ε ^ 2 ≤ InformationTheory.binaryKLDiv ((δ : ℝ) + ε) (δ : ℝ) := by
     have h := (ENNReal.ofReal_le_ofReal_iff hkl_nn).mp hpinsker_enn
-    have hsub : (q_ui : ℝ) - (δ : ℝ) = ε := by dsimp [q_ui]; ring
+    have hsub : (q_ui : ℝ) - (δ : ℝ) = ε := by dsimp only [q_ui]; ring
     rwa [hsub] at h
   have hsq_half : (1 / 4 : ℝ) ≤ (1 - (n : ℝ) ^ (-3 / 4 : ℝ)) ^ 2 := by nlinarith
   have hn_eps_sq : Real.sqrt n / 3 ≤ (n : ℝ) * (2 * ε ^ 2) := by
@@ -410,7 +417,7 @@ theorem noisyMax_eventB_binom_tail_sub_one_kl {n : ℕ} (hn : 3 ≤ n) (δ : uni
     linarith
   exact hchern.trans hexp_le
 
-/-- **Lemma 4.6 (`\label{lemma:event-B}`, Appendix B lines 815–821)**:
+/-- **Lemma 4.6 (Appendix B lines 815–821)**:
 on any probability space $(\Omega, \mu)$ where $|\mathcal{T}| \le |\mathcal{X}^+| + Z^-$ with
 $\mathbb{P}(|\mathcal{X}^+| \ge \sqrt{n}) \le (1 - \frac{1}{\log n})^{\sqrt{n}}$ and
 $\mathbb{P}(Z^- \ge \delta n + n^{3/4}) \le \mathbb{P}(\mathrm{Binom}(n, \delta) \ge
@@ -430,7 +437,7 @@ theorem noisyMax_eventB_compl_cond_prob_le {Ω : Type*} [MeasurableSpace Ω] (μ
       Real.exp (-Real.sqrt n / Real.log n) + Real.exp (-Real.sqrt n / 3) := by
   have hn1 : 1 ≤ n := by
     by_contra hlt; have hn0 : n = 0 := by omega
-    subst hn0; simp at hlog1; linarith
+    subst hn0; simp only [Nat.cast_zero, Real.log_zero] at hlog1; linarith
   have hsub :
       {ω | noisyMaxEventBCutoff n (δ : ℝ) ≤ T ω} ⊆
         {ω | Real.sqrt n ≤ Xplus ω} ∪
@@ -439,15 +446,15 @@ theorem noisyMax_eventB_compl_cond_prob_le {Ω : Type*} [MeasurableSpace Ω] (μ
     simp only [Set.mem_ofPred_eq, noisyMaxEventBCutoff] at hω
     simp only [Set.mem_union, Set.mem_ofPred_eq]
     have hle := hdom ω
-    by_contra hnot; push Not at hnot; linarith [hnot.1, hnot.2]
+    by_contra hnot; push Not at hnot; linarith [hnot.left, hnot.right]
   have hunion :
       μ.real {ω | noisyMaxEventBCutoff n (δ : ℝ) ≤ T ω} ≤
         μ.real {ω | Real.sqrt n ≤ Xplus ω} +
           μ.real {ω | (δ : ℝ) * (n : ℝ) + (n : ℝ) ^ (3 / 4 : ℝ) ≤ Zminus ω} :=
     (measureReal_mono hsub).trans (measureReal_union_le _ _)
-  have h1 := (noisyMax_eventB_top_unsampled_prob_le hlog1).2
+  have h1 := (noisyMax_eventB_top_unsampled_prob_le hlog1).right
   have h2 := noisyMax_eventB_binom_tail_kl hn1 δ hδ0 hδ_add
-  linarith [hXplus.trans h1, hZminus.trans (h2.1.trans h2.2)]
+  linarith [hXplus.trans h1, hZminus.trans (h2.left.trans h2.right)]
 
 /-- **`1 + |X⁺| + Z⁻` version of Lemma 4.6 accounting for `ŷ ∈ Z`** (for $n \ge 3$):
 if `T ω ≤ 1 + Xplus ω + Zminus ω` (since `ŷ ∈ Z` contributes at most `1`), then
@@ -471,17 +478,17 @@ theorem noisyMax_eventB_compl_cond_prob_sub_one_le {Ω : Type*} [MeasurableSpace
     simp only [Set.mem_ofPred_eq, noisyMaxEventBCutoff] at hω
     simp only [Set.mem_union, Set.mem_ofPred_eq]
     have hle := hdom ω
-    by_contra hnot; push Not at hnot; linarith [hnot.1, hnot.2]
+    by_contra hnot; push Not at hnot; linarith [hnot.left, hnot.right]
   have hunion :
       μ.real {ω | noisyMaxEventBCutoff n (δ : ℝ) ≤ T ω} ≤
         μ.real {ω | Real.sqrt n ≤ Xplus ω} +
           μ.real {ω | (δ : ℝ) * (n : ℝ) + (n : ℝ) ^ (3 / 4 : ℝ) - 1 ≤ Zminus ω} :=
     (measureReal_mono hsub).trans (measureReal_union_le _ _)
-  have h1 := (noisyMax_eventB_top_unsampled_prob_le hlog1).2
+  have h1 := (noisyMax_eventB_top_unsampled_prob_le hlog1).right
   have h2 := noisyMax_eventB_binom_tail_sub_one_kl hn δ hδ0 hδ_add
   linarith [hXplus.trans h1, hZminus.trans h2]
 
-/-- Corollary of Lemma 4.6 (`\label{lemma:event-B}`, Appendix B line 821): whenever
+/-- Corollary of Lemma 4.6 (Appendix B line 821): whenever
 $3 \le \log n \le n^{1/2 - c_2}$,
 $\exp(-\sqrt{n}/\log n) + \exp(-\sqrt{n}/3) \le 2\exp(-n^{c_2})$. -/
 theorem noisyMax_eventB_compl_cond_prob_le_two_mul_exp_neg_rpow {n : ℕ} {c₂ : ℝ}
@@ -491,7 +498,7 @@ theorem noisyMax_eventB_compl_cond_prob_le_two_mul_exp_neg_rpow {n : ℕ} {c₂ 
   have hn1 : (1 : ℝ) ≤ (n : ℝ) := by
     by_contra hlt; push Not at hlt
     have hn0 : n = 0 := Nat.lt_one_iff.mp (by exact_mod_cast hlt)
-    subst hn0; simp at hlog3; linarith
+    subst hn0; simp only [Nat.cast_zero, Real.log_zero] at hlog3; linarith
   have hn_pos : (0 : ℝ) < (n : ℝ) := zero_lt_one.trans_le hn1
   have hlog_pos : 0 < Real.log n := by linarith
   have h1 : Real.exp (-Real.sqrt n / Real.log n) ≤ Real.exp (-(n : ℝ) ^ c₂) := by

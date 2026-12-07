@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Uniform-Mesh Spaces, Stiffness/Convection Matrices, and SD Forms for `arXiv:2302.07809v2`
+# Uniform-Mesh Spaces, Stiffness/Convection Matrices, and SD Forms for `arXiv:2302.07809v1`
 
 Discrete finite element subspaces (`P^1`, `P^2`, bubble-enriched Petrov-Galerkin), stiffness and
 convection matrices, load vectors, streamline-diffusion bilinear forms, and balanced norms.
@@ -36,7 +36,7 @@ convection matrices, load vectors, streamline-diffusion bilinear forms, and bala
 
 ## Source correspondence
 
-`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v2`):
+`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v1`):
 * Section 4 (`\eqref{dVF}`–`\eqref{1d-LS}`, `\eqref{ssec:PGbubbles}`–`\eqref{1d-PG-ls}`,
   `\eqref{SD4model-h}`–`\eqref{eq:RHS-sd}`, `F_{SD}`, SD norm)
 * Section 5 (balanced norm `\|\cdot\|_B`)

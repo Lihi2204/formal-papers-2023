@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "Stable Densities, Fractional Integrals and the Mittag-Leffler Function",
-arXiv:2304.00526v1 (2023), https://arxiv.org/abs/2304.00526v1. Original paper copyright (c) 2023
+arXiv:2304.00526v3 (2023), https://arxiv.org/abs/2304.00526v3. Original paper copyright (c) 2023
 Nomvelo Karabo Sibisi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ real-valued functions (both for nonnegative functions normalized at $s_0 = 1$ an
 signed continuous functions with exponential integrability above any abscissa $s_0 > 0$), together
 with differentiation under the Laplace integral for nonnegative functions. These results support
 the Laplace-transform arguments across Sections 2, 3, and 5 of Nomvelo Karabo Sibisi, *Stable
-Densities, Fractional Integrals and the Mittag-Leffler Function* (`arXiv:2304.00526v1`).
+Densities, Fractional Integrals and the Mittag-Leffler Function* (`arXiv:2304.00526v3`).
 
 ## Main declarations
 

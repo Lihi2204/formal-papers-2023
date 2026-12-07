@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2306.09174v1`
+# Formalization of `arXiv:2306.09174v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 **Paper**: Daniel Potts and Pascal Schröter, *ANOVA approximation with mixed tensor product basis
-on scattered points* (`NFMT.tex`, `arXiv:2306.09174v1`; published
+on scattered points* (`NFMT.tex`, `arXiv:2306.09174v2`; published
 in *Linear Algebra and its Applications*, DOI `https://doi.org/10.1016/j.laa.2024.04.023`).
 
 **Umbrella module**: `Papers.arxiv_2306_09174` ([`Papers/arxiv_2306_09174.lean`](Papers/arxiv_2306_09174/)).
@@ -12,7 +14,7 @@ All paper declarations live strictly in `namespace Papers.arxiv_2306_09174`.
 - **Title**: *ANOVA approximation with mixed tensor product basis on scattered points*
 - **Author(s)**: Daniel Potts, Pascal Schröter
 - **Copyright**: Copyright © 2023 Daniel Potts, Pascal Schröter (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.09174 (`arXiv:2306.09174v1`); DOI https://doi.org/10.1016/j.laa.2024.04.023
+- **Source**: https://arxiv.org/abs/2306.09174 (`arXiv:2306.09174v2`); DOI https://doi.org/10.1016/j.laa.2024.04.023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,7 +56,7 @@ asymptotic projection-error upper and lower bounds in Section 5.2 are formally p
 ### 1. Missing Continuity & Density Hypotheses in Lemma 2.1 and Remark
 
 - **Source location**: `NFMT.tex`, Section 2.1,
-  Lemma 2.1 and following Remark (lines 199–213, `arXiv:2306.09174v1`).
+  Lemma 2.1 and following Remark (lines 199–213, `arXiv:2306.09174v2`).
 - **Counterexample**: Lemma 2.1 assumes only
   $\sup_{k \in \mathcal{K}} \|\phi_k\|_{L^\infty(\mathbb{D})} < \infty$ for a Hilbert basis
   $(\phi_k)_{k \in \mathcal{K}}$ of $L^2(\mathbb{D}, \omega)$, without requiring each basis element
@@ -91,7 +93,7 @@ asymptotic projection-error upper and lower bounds in Section 5.2 are formally p
 ### 2. Boundary Behavior of the Mixed Chebyshev Weight $\omega^{\mathbf{d}}$
 
 - **Source location**: `NFMT.tex`, Section 2.2,
-  Definition 2.2 (lines 221 and 247, `arXiv:2306.09174v1`).
+  Definition 2.2 (lines 221 and 247, `arXiv:2306.09174v2`).
 - **Counterexample**: The paper writes the codomain of $\omega^{\mathbf{d}}$ as $(0, \infty)$ on
   $\mathbb{D}^{\mathbf{d}}$, whereas any algebraic coordinate factor $(\pi \sqrt{x_j - x_j^2})^{-1}$
   has a vanishing denominator at $x_j \in \{0, 1\}$, so no real number $y$ satisfies
@@ -114,7 +116,7 @@ asymptotic projection-error upper and lower bounds in Section 5.2 are formally p
 ### 3. Empty-Subset Variance and Threshold Truncation in Section 3.1 & Section 3.2.3
 
 - **Source location**: `NFMT.tex`, Section 3.1
-  (lines 284 and 294) and Section 3.2.3 (line 521, `arXiv:2306.09174v1`).
+  (lines 284 and 294) and Section 3.2.3 (line 521, `arXiv:2306.09174v2`).
 - **Counterexample**:
   1. Line 284 states
      $\sigma^2(f_{\mathbf{u}}) = \sum_{\mathrm{supp}\,\mathbf{k} = \mathbf{u}} |c_{\mathbf{k}}^{\mathbf{d}}(f_{\mathbf{u}})|^2 = \|f_{\mathbf{u}}\|_{L^2}^2$
@@ -154,7 +156,7 @@ asymptotic projection-error upper and lower bounds in Section 5.2 are formally p
 ### 4. Dropped $i = 0$ Summand in the Proof of Lemma 3.1
 
 - **Source location**: `NFMT.tex`, Section 3.2.1,
-  proof of Lemma 3.1 (line 360, `arXiv:2306.09174v1`).
+  proof of Lemma 3.1 (line 360, `arXiv:2306.09174v2`).
 - **Counterexample**: The proof asserts
   $|U_{d_s}| \le \sum_{i=1}^{d_s} \binom{d}{i} \le d_s d^{d_s}$, omitting the $i = 0$ ($\emptyset$)
   term from $U_{d_s} = \{\mathbf{u} \subseteq [d] : |\mathbf{u}| \le d_s\}$ (line 344). For
@@ -176,7 +178,7 @@ asymptotic projection-error upper and lower bounds in Section 5.2 are formally p
 
 - **Source location**: `NFMT.tex`, Section 4.1,
   Remark defining Eq. (4.9) (lines 629–640) and Algorithm 2 (Eq. (4.10), lines 665–675,
-  `arXiv:2306.09174v1`).
+  `arXiv:2306.09174v2`).
 - **Counterexample**:
   1. The remark defining Eq. (4.9) subscripts the diagonal weight matrix $\mathbf{D}$ by
      $\mathbf{k} \in \mathcal{I}_\mathbf{N}^{\mathbf{d}}$ (even though the $-N_j/2$ Nyquist
@@ -209,7 +211,7 @@ asymptotic projection-error upper and lower bounds in Section 5.2 are formally p
 
 - **Source location**: `NFMT.tex`, Appendix A
   (lines 1183, 1191, 1198, 1209–1210, 1236–1237, 1239, 1246) and Section 5.2
-  (lines 989, 995–996, 1022, `arXiv:2306.09174v1`).
+  (lines 989, 995–996, 1022, `arXiv:2306.09174v2`).
 - **Counterexample**:
   1. Lines 1236–1237 write
      $c_{(\pm 1, 0, 0, 0)}^{\mathbf{d}_2}(f_2) = -\frac{1}{\pi^2} \mp \frac{5}{12}\mathrm{i}$.

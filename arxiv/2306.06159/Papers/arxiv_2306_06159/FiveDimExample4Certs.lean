@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -14,12 +14,12 @@ module
 public import Papers.arxiv_2306_06159.FiveDimSlices
 
 /-!
-# Appendix D Example 4 Certificates and Lattice Counts (`arXiv:2306.06159v1`)
+# Appendix D Example 4 Certificates and Lattice Counts (`arXiv:2306.06159v2`)
 
 Computable reflexivity, polar duality, active-facet extreme-point certificates, primal lattice
 trichotomy, lattice point counts (`12` primal, `364` dual, `27` dual facet-interior), and face
 witnesses for the third 5D reflexive polytope example from Appendix D (`ex4V`, `5 × 8`) of
-Berglund--He--Heyes--Hirst--Jejjala--Lukas (`arXiv:2306.06159v1`) under standard Lean axioms
+Berglund--He--Heyes--Hirst--Jejjala--Lukas (`arXiv:2306.06159v2`) under standard Lean axioms
 (`appendices.tex:254-266`).
 
 ## Main declarations

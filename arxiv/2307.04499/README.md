@@ -1,7 +1,9 @@
 # First order synthesis for data words revisited (`arXiv:2307.04499`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Julien Grange and Mathieu Lehaut, *"First order synthesis for data words
-revisited"* (`arXiv:2307.04499`). Every compiled theorem, lemma, Table 1 classification cell, and
+revisited"* (`arXiv:2307.04499v1`). Every compiled theorem, lemma, Table 1 classification cell, and
 remark in `main.tex` is proved unconditionally under standard Lean
 axioms, with zero `sorry`s and zero external theorem axioms.
 

@@ -1,14 +1,16 @@
-# On Semi-Continuity and Continuity of Extremal Minimizers of Real Convex Functions (`arXiv:2306.08358v1`)
+# On Semi-Continuity and Continuity of Extremal Minimizers of Real Convex Functions (`arXiv:2306.08358v2`)
 
-Lean 4 formalization of Dietmar Ferger, *"On semi-continuity and continuity of the smallest and largest minimizing point of real convex functions with applications in probability and statistics"* (`arXiv:2306.08358v1`, 2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-All mathematical definitions, lemmas, propositions, theorems, corollaries, examples, and remarks in `arXiv:2306.08358v1` are formalized inside `namespace Papers.arxiv_2306_08358` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom declarations or unproved hypotheses. Minor statement discrepancies identified during formalization are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
+Lean 4 formalization of Dietmar Ferger, *"On semi-continuity and continuity of the smallest and largest minimizing point of real convex functions with applications in probability and statistics"* (`arXiv:2306.08358v2`, 2023).
+
+All mathematical definitions, lemmas, propositions, theorems, corollaries, examples, and remarks in `arXiv:2306.08358v2` are formalized inside `namespace Papers.arxiv_2306_08358` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom declarations or unproved hypotheses. Minor statement discrepancies identified during formalization are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies and minor typographical notes encountered while formalizing `arXiv:2306.08358v1` (*"On semi-continuity and continuity of the smallest and largest minimizing point of real convex functions with applications in probability and statistics"*, Dietmar Ferger, 2023) in Lean 4, together with the compiling counterexamples and amended formulations in `namespace Papers.arxiv_2306_08358`.
+The notes below record statement discrepancies and minor typographical notes encountered while formalizing `arXiv:2306.08358v2` (*"On semi-continuity and continuity of the smallest and largest minimizing point of real convex functions with applications in probability and statistics"*, Dietmar Ferger, 2023) in Lean 4, together with the compiling counterexamples and amended formulations in `namespace Papers.arxiv_2306_08358`.
 
-### 1. Theorem 3 (`\label{uniformnet}`, `Continuity_of_of_minimizers.tex`, lines 481–500; `arXiv:2306.08358v1`)
+### 1. Theorem 3 (`\label{uniformnet}`, `Continuity_of_of_minimizers.tex`, lines 481–500; `arXiv:2306.08358v2`)
 
 - **Compiled statement**: Let $D$ be dense in $\mathbb{R}$ and let $(f_\alpha)_{\alpha \in I}$ be a net in $C$ converging pointwise on $D$ to a function $f : \mathbb{R} \to \mathbb{R}$, i.e. $f_\alpha(t) \to f(t)$ for all $t \in D$. Then $f$ is convex and $(f_\alpha)$ converges uniformly to $f$ on every compact subset of $\mathbb{R}$.
 - **Discussion**: Pointwise convergence $f_\alpha(t) \to f(t)$ for $t \in D$ does not constrain the values of an arbitrary function $f : \mathbb{R} \to \mathbb{R}$ at points of $\mathbb{R} \setminus D$ unless $f$ is assumed continuous (or already in $C$). In the proof on line 498, pointwise convergence on $D$ is inadvertently used on all of $K$ ("by the assumption of pointwise convergence we also know that $f_{\alpha''}(t) \to f(t)$ for all $t \in K$"). For instance, taking $D = \mathbb{Q}$, $f_n \equiv 0 \in C$, and $f = \mathbf{1}_{\mathbb{R} \setminus \mathbb{Q}}$ gives $f_n(t) \to f(t)$ for every $t \in D$, whereas $f$ is neither convex on $\mathbb{R}$ nor the uniform limit of $(f_n)$ on $[0, 2]$.
@@ -17,7 +19,7 @@ The notes below record statement discrepancies and minor typographical notes enc
   - `Papers.arxiv_2306_08358.ConvexFun.existsUnique_convexFun_tendstoUniformlyOn_of_dense`: without any continuity assumption on $f : \mathbb{R} \to \mathbb{R}$, pointwise convergence on a dense subset $D \subseteq \mathbb{R}$ along a nontrivial filter uniquely determines a convex function $F \in C$ agreeing with $f$ on $D$ such that $f_\alpha \to F$ uniformly on every compact $K \subseteq \mathbb{R}$.
   - `Papers.arxiv_2306_08358.ConvexFun.convexOn_and_tendstoUniformlyOn_of_dense_of_continuous`: if $f : \mathbb{R} \to \mathbb{R}$ is continuous, then $f$ is convex on $\mathbb{R}$ and $f_\alpha \to f$ uniformly on every compact $K \subseteq \mathbb{R}$ (with `ConvexFun.tendstoUniformlyOn_of_dense_tendsto` covering $f \in C$ directly).
 
-### 2. Example 2 (`\label{disordertop}`, Properties 1 and 2, `Continuity_of_of_minimizers.tex`, lines 665–669; `arXiv:2306.08358v1`)
+### 2. Example 2 (`\label{disordertop}`, Properties 1 and 2, `Continuity_of_of_minimizers.tex`, lines 665–669; `arXiv:2306.08358v2`)
 
 - **Compiled statement**: Property 1 states: "If $Z_\alpha \le Z_\alpha^*$ $\mathbb{P}$-almost surely (a.s.) for all $\alpha \ge \alpha_0 \in I$ or if $Z \ge Z^*$ a.s., then $Z_\alpha \xrightarrow{\mathcal{D}} Z$ in $(\mathbb{R}, \mathcal{O}_>)$ entails $Z_\alpha^* \xrightarrow{\mathcal{D}} Z^*$ in $(\mathbb{R}, \mathcal{O}_>)$." Property 2 states the dual assertion for $(\mathbb{R}, \mathcal{O}_<)$ under "$Z_\alpha \ge Z_\alpha^*$ (a.s.) for all $\alpha \ge \alpha_0 \in I$ or if $Z \le Z^*$ a.s."
 - **Discussion**: In context, "or" summarizes two separate one-sided specializations: keeping the limit fixed ($Z^* = Z$, applied in the proof of Theorem `\label{notunique}`(3) on line 735) and keeping the net fixed ($Z_\alpha^* = Z_\alpha$, motivating line 669 on non-uniqueness of distributional limits). If all four random variables/nets $Z_\alpha, Z_\alpha^*, Z, Z^*$ vary independently under a literal disjunction, one half of the inequality leaves the other side unconstrained (for example, $Z_n = Z_n^* = Z = 0$ and $Z^* = 1$ satisfies $Z_n \le Z_n^*$ everywhere and $Z_n \xrightarrow{\mathcal{D}} Z$ in $(\mathbb{R}, \mathcal{O}_>)$, while $\mathbb{P}(Z^* > 0) = 1 > 0 = \liminf_n \mathbb{P}(Z_n^* > 0)$).
@@ -26,7 +28,7 @@ The notes below record statement discrepancies and minor typographical notes enc
   - Joint monotonicity under both inequalities simultaneously: `Papers.arxiv_2306_08358.TendstoInDist.mono_toUpper` and `Papers.arxiv_2306_08358.TendstoInDist.mono_toLower`.
   - Sequence-side ($Z^* = Z$) and limit-side ($Z_\alpha^* = Z_\alpha$) specializations: `Papers.arxiv_2306_08358.TendstoInDist.{mono_toUpper_seq, mono_toUpper_limit, mono_toLower_seq, mono_toLower_limit}`, together with the explicit non-uniqueness corollaries `tendstoInDist_toUpper_sub_one` and `tendstoInDist_toLower_add_one`.
 
-### 3. Minor Typographical Notes in Proofs and Subscripts (`arXiv:2306.08358v1`)
+### 3. Minor Typographical Notes in Proofs and Subscripts (`arXiv:2306.08358v2`)
 
 - **Proposition 2 (`\label{semi}`, line 321)**: In the proof of part (ii), the displayed formula writes $\{f \in S' : \tau(f) \ge x\} = S' \cap \bigcap_{x < t \in \mathbb{Q}} (\pi_t - \pi_x)^{-1}([0, \infty))$; because $D^- f(x) = \sup_{t < x} \frac{f(t) - f(x)}{t - x} \le 0 \iff \forall t < x,\; f(t) - f(x) \ge 0$, the intersection index is $t < x$ with $t \in \mathbb{Q}$, as formalized in `Papers.arxiv_2306_08358.ConvexFun.setOf_le_largestMin_eq_iInter_rat` ([`Semicontinuity.lean`](Papers/arxiv_2306_08358/Semicontinuity.lean)).
 - **Corollary 2 (`\label{netconv}`(2), line 364)**: Writes $\limsup_\alpha \tau(f_n) \le \tau(f)$ with subscript $n$ in place of the net index $\alpha$ ($\limsup_\alpha \tau(f_\alpha) \le \tau(f)$), formalized for arbitrary filters in `Papers.arxiv_2306_08358.ConvexFun.limsup_largestMin_le_of_tendsto` ([`Semicontinuity.lean`](Papers/arxiv_2306_08358/Semicontinuity.lean)).
@@ -37,7 +39,7 @@ The notes below record statement discrepancies and minor typographical notes enc
 - **Title**: *On semi-continuity and continuity of the smallest and largest minimizing point of real convex functions with applications in probability and statistics*
 - **Author(s)**: Dietmar Ferger
 - **Copyright**: Copyright © 2023 Dietmar Ferger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.08358 (`arXiv:2306.08358v1`); arXiv math.PR (2023)
+- **Source**: https://arxiv.org/abs/2306.08358 (`arXiv:2306.08358v2`); arXiv math.PR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

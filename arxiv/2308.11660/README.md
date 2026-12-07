@@ -1,5 +1,7 @@
 # Type I–Type II Mixture Censoring Scheme for Lifetime Data Analysis
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of K. K. Anakha and V. M. Chacko, *Type I-Type II Mixture Censoring Scheme for
 Lifetime Data Analysis* (`arXiv:2308.11660v1`), verified under standard Lean axioms.
 

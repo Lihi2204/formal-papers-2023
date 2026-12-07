@@ -241,6 +241,7 @@ theorem stratifiedRHL_retract_terminates (st₀ : FinRHLState retractSig) (hwf�
           Batteries.UnionFind.rootD_rootD⟩, fun at' hat' ↦ ?_⟩
       rcases List.mem_singleton.mp hat' with rfl
       rw [matchesAtomNat_rel_iff]
+      change (fun i ↦ _) ∈ sc.normalize.rels .g at hg'
       convert hg' using 1
       funext i; rcases i with ⟨k, hk⟩
       match k with
@@ -589,7 +590,7 @@ theorem retractTheory_finite_stronglyFree (M : RHLStructure.{0, 0, 0} retractSig
         (Fintype.piFinset fun i : Fin (retractSig.arity r).length ↦
           Finset.range (Fintype.card (M.carrier (retractSig.arity r)[i]))).filter (fun t ↦
             ∃ (h : ∀ i, t i < Fintype.card (M.carrier (retractSig.arity r)[i])),
-              M.interp r (fun i ↦ (e _).symm ⟨t i, h i⟩)) }
+              ((fun i ↦ (e _).symm ⟨t i, h i⟩) : Tuple retractSig M.carrier r) ∈ M.interp r) }
   have hwf₀ : st₀'.WellFormed := by
     rw [FinRHLState.wellFormed_iff]
     intro r t ht i

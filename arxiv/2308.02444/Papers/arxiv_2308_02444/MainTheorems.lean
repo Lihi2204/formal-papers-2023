@@ -29,52 +29,52 @@ witnesses (`Witnesses`) for C. L. Stewart, *On sequences of integers with small 
   $n_{i+1} - n_i > n_i / (\log n_i)^{\delta(c y(n_{i+1}))}$ for all $i \ge 3$ with the existence of
   infinitely many $i \ge 1$ satisfying
   $n_{i+1} - n_i < n_i \exp(c_1 y(n_i)) / (\log n_i)^{\pi(\lfloor y(\sqrt{n_i}) \rfloor_+) - 1}$,
-  both per-threshold (`Nat.smoothSeq_gap_bounds`), with universal constants across all thresholds
-  (`Nat.uniform_smoothSeq_gap_bounds`), and for arbitrary $1$-indexed enumerations satisfying
-  `Nat.IsSmoothSeq` (`Nat.isSmoothSeq_gap_bounds`);
-* abstract `Nat.IsSmoothSeq` transports of the unconditional consecutive-gap lower bound and
-  gap-divergence theorems (`Nat.exists_isSmoothSeq_gap_lower_bound`,
-  `Nat.tendsto_isSmoothSeq_gap_atTop_of_isLittleO`, and
-  `Nat.tendsto_isSmoothSeq_sub_atTop_of_isLittleO`);
+  both per-threshold (`smoothSeq_gap_bounds`), with universal constants across all thresholds
+  (`uniform_smoothSeq_gap_bounds`), and for arbitrary $1$-indexed enumerations satisfying
+  `IsSmoothSeq` (`isSmoothSeq_gap_bounds`);
+* abstract `IsSmoothSeq` transports of the unconditional consecutive-gap lower bound and
+  gap-divergence theorems (`exists_isSmoothSeq_gap_lower_bound`,
+  `tendsto_isSmoothSeq_gap_atTop_of_isLittleO`, and
+  `tendsto_isSmoothSeq_sub_atTop_of_isLittleO`);
 * concrete end-to-end instantiations on the unbounded iterated-logarithm witness
-  `Real.slowSmoothBound` ($y(x) = \max(3, \sqrt{\log_2 x})$) establishing two-sided gap bounds and
-  unconditional gap divergence (`Nat.smoothSeq_slowSmoothBound_gap_bounds`,
-  `Nat.tendsto_smoothSeq_slowSmoothBound_gap_atTop`), and on the faster-growing witness
-  `Real.sqrtLogSmoothBound` ($y(x) = \max(3, \sqrt{\max(0, \log x)})$) outside the unconditional
+  `slowSmoothBound` ($y(x) = \max(3, \sqrt{\log_2 x})$) establishing two-sided gap bounds and
+  unconditional gap divergence (`smoothSeq_slowSmoothBound_gap_bounds`,
+  `tendsto_smoothSeq_slowSmoothBound_gap_atTop`), and on the faster-growing witness
+  `sqrtLogSmoothBound` ($y(x) = \max(3, \sqrt{\max(0, \log x)})$) outside the unconditional
   regime establishing conditional gap divergence under `TauCeti.AbcConjecture`
-  (`Nat.tendsto_smoothSeq_sqrtLogSmoothBound_gap_atTop_of_abcConjecture`).
+  (`tendsto_smoothSeq_sqrtLogSmoothBound_gap_atTop_of_abcConjecture`).
 
-The conditional specialization `Nat.tendsto_smoothSeq_sqrtLogSmoothBound_gap_atTop_of_abcConjecture`
+The conditional specialization `tendsto_smoothSeq_sqrtLogSmoothBound_gap_atTop_of_abcConjecture`
 is proved under standard Lean axioms; the unconditional theorems incorporate Matveev's linear-form
 lower bound (`PaperLib.Real.matveev_linearForm_log`) via `LowerBound`.
 
 ## Main declarations
 
-- `Nat.smoothSeq_gap_bounds`, `Nat.uniform_smoothSeq_gap_bounds`, `Nat.isSmoothSeq_gap_bounds`:
+- `smoothSeq_gap_bounds`, `uniform_smoothSeq_gap_bounds`, `isSmoothSeq_gap_bounds`:
   unified two-sided consecutive-gap bounds of Theorem 1 (per-$y$, uniform in $y$, and abstract
-  `Nat.IsSmoothSeq` forms).
-- `Nat.exists_isSmoothSeq_gap_lower_bound`, `Nat.tendsto_isSmoothSeq_gap_atTop_of_isLittleO`,
-  `Nat.tendsto_isSmoothSeq_sub_atTop_of_isLittleO`: `Nat.IsSmoothSeq` transports of the
+  `IsSmoothSeq` forms).
+- `exists_isSmoothSeq_gap_lower_bound`, `tendsto_isSmoothSeq_gap_atTop_of_isLittleO`,
+  `tendsto_isSmoothSeq_sub_atTop_of_isLittleO`: `IsSmoothSeq` transports of the
   unconditional consecutive-gap lower bound and gap divergence.
-- `Nat.smoothSeq_slowSmoothBound_gap_bounds`,
-  `Nat.tendsto_smoothSeq_slowSmoothBound_gap_atTop`: unconditional two-sided gap bounds and gap
-  divergence for the concrete unbounded threshold `Real.slowSmoothBound`.
-- `Nat.tendsto_smoothSeq_sqrtLogSmoothBound_gap_atTop_of_abcConjecture`: conditional gap divergence
-  under `TauCeti.AbcConjecture` for the concrete threshold `Real.sqrtLogSmoothBound` outside the
+- `smoothSeq_slowSmoothBound_gap_bounds`,
+  `tendsto_smoothSeq_slowSmoothBound_gap_atTop`: unconditional two-sided gap bounds and gap
+  divergence for the concrete unbounded threshold `slowSmoothBound`.
+- `tendsto_smoothSeq_sqrtLogSmoothBound_gap_atTop_of_abcConjecture`: conditional gap divergence
+  under `TauCeti.AbcConjecture` for the concrete threshold `sqrtLogSmoothBound` outside the
   unconditional iterated-logarithm regime.
 
 ## Source correspondence
 
-- Section 1, Theorem 1 (`\label{Theorem 1}`, Eqs. `\label{6}` & `\label{7}`, lines 152–163):
-  `Nat.smoothSeq_gap_bounds`, `Nat.uniform_smoothSeq_gap_bounds`, `Nat.isSmoothSeq_gap_bounds`,
-  `Nat.exists_isSmoothSeq_gap_lower_bound`, `Nat.smoothSeq_slowSmoothBound_gap_bounds`.
-- Section 1, unconditional gap divergence under Eq. `\label{4}` (`\label{eq1}`, lines 135–138 &
-  166–169): `Nat.tendsto_isSmoothSeq_gap_atTop_of_isLittleO`,
-  `Nat.tendsto_isSmoothSeq_sub_atTop_of_isLittleO`,
-  `Nat.tendsto_smoothSeq_slowSmoothBound_gap_atTop`.
-- Section 1, conditional gap divergence under Eq. `\label{5}` (`\label{Theorem 2}`, `\label{eq1}`,
+- Section 1, Theorem 1 (Eqs. `(6)` & `(7)`, lines 152–163):
+  `smoothSeq_gap_bounds`, `uniform_smoothSeq_gap_bounds`, `isSmoothSeq_gap_bounds`,
+  `exists_isSmoothSeq_gap_lower_bound`, `smoothSeq_slowSmoothBound_gap_bounds`.
+- Section 1, unconditional gap divergence under Eq. `(4)` (Eq. `(1)`, lines 135–138 &
+  166–169): `tendsto_isSmoothSeq_gap_atTop_of_isLittleO`,
+  `tendsto_isSmoothSeq_sub_atTop_of_isLittleO`,
+  `tendsto_smoothSeq_slowSmoothBound_gap_atTop`.
+- Section 1, conditional gap divergence under Eq. `(5)` (Theorem 2, Eq. `(1)`,
   lines 139–142 & 176–188):
-  `Nat.tendsto_smoothSeq_sqrtLogSmoothBound_gap_atTop_of_abcConjecture`.
+  `tendsto_smoothSeq_sqrtLogSmoothBound_gap_atTop_of_abcConjecture`.
 
 ## Formalization notes
 
@@ -83,7 +83,7 @@ None.
 
 public section
 
-namespace Nat
+namespace Papers.arxiv_2308_02444
 
 /-- Unified two-sided consecutive-gap bounds for $n_i = \mathrm{smoothSeq}\ y\ i$: for every
 function $y : \mathbb{R} \to \mathbb{R}$ that is nondecreasing on $(0, \infty)$ with $y(x) \ge 3$
@@ -94,16 +94,16 @@ infinitely many $i \ge 1$. -/
 theorem smoothSeq_gap_bounds
     (y : ℝ → ℝ) (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x) :
     (∃ c > 0, ∀ i ≥ 3,
-      (Nat.smoothSeq y i : ℝ) /
-          (Real.log (Nat.smoothSeq y i)) ^
-            Real.stewartDelta (c * y (Nat.smoothSeq y (i + 1))) <
-        (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i) ∧
+      (smoothSeq y i : ℝ) /
+          (Real.log (smoothSeq y i)) ^
+            stewartDelta (c * y (smoothSeq y (i + 1))) <
+        (smoothSeq y (i + 1) : ℝ) - smoothSeq y i) ∧
     (∃ c₁ > 0,
       {i : ℕ | 1 ≤ i ∧
-        (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i <
-          (Nat.smoothSeq y i : ℝ) * Real.exp (c₁ * y (Nat.smoothSeq y i)) /
-            (Real.log (Nat.smoothSeq y i)) ^
-              (Nat.primeCounting ⌊y (Real.sqrt (Nat.smoothSeq y i))⌋₊ - 1)}.Infinite) :=
+        (smoothSeq y (i + 1) : ℝ) - smoothSeq y i <
+          (smoothSeq y i : ℝ) * Real.exp (c₁ * y (smoothSeq y i)) /
+            (Real.log (smoothSeq y i)) ^
+              (Nat.primeCounting ⌊y (Real.sqrt (smoothSeq y i))⌋₊ - 1)}.Infinite) :=
   ⟨exists_smoothSeq_gap_lower_bound y hy_mono hy_ge,
     exists_infinite_smoothSeq_gap_upper_bound y hy_mono hy_ge⟩
 
@@ -116,27 +116,27 @@ theorem uniform_smoothSeq_gap_bounds :
       MonotoneOn y (Set.Ioi 0) →
       (∀ x > 0, 3 ≤ y x) →
       (∀ i ≥ 3,
-        (Nat.smoothSeq y i : ℝ) /
-            (Real.log (Nat.smoothSeq y i)) ^
-              Real.stewartDelta (c * y (Nat.smoothSeq y (i + 1))) <
-          (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i) ∧
+        (smoothSeq y i : ℝ) /
+            (Real.log (smoothSeq y i)) ^
+              stewartDelta (c * y (smoothSeq y (i + 1))) <
+          (smoothSeq y (i + 1) : ℝ) - smoothSeq y i) ∧
       {i : ℕ | 1 ≤ i ∧
-        (Nat.smoothSeq y (i + 1) : ℝ) - Nat.smoothSeq y i <
-          (Nat.smoothSeq y i : ℝ) * Real.exp (c₁ * y (Nat.smoothSeq y i)) /
-            (Real.log (Nat.smoothSeq y i)) ^
-              (Nat.primeCounting ⌊y (Real.sqrt (Nat.smoothSeq y i))⌋₊ - 1)}.Infinite := by
+        (smoothSeq y (i + 1) : ℝ) - smoothSeq y i <
+          (smoothSeq y i : ℝ) * Real.exp (c₁ * y (smoothSeq y i)) /
+            (Real.log (smoothSeq y i)) ^
+              (Nat.primeCounting ⌊y (Real.sqrt (smoothSeq y i))⌋₊ - 1)}.Infinite := by
   obtain ⟨c, hc, hlow⟩ := exists_uniform_smoothSeq_gap_lower_bound
   obtain ⟨c₁, hc₁, hup⟩ := exists_uniform_infinite_smoothSeq_gap_upper_bound
   exact ⟨c, hc, c₁, hc₁, fun y hy_mono hy_ge ↦ ⟨hlow y hy_mono hy_ge, hup y hy_mono hy_ge⟩⟩
 
 /-- Consecutive-gap lower bound for any $1$-indexed strictly increasing enumeration $n$ satisfying
-`Nat.IsSmoothSeq y n`, where $y$ is nondecreasing on $(0, \infty)$ with $y(x) \ge 3$ for all
+`IsSmoothSeq y n`, where $y$ is nondecreasing on $(0, \infty)$ with $y(x) \ge 3$ for all
 $x > 0$. -/
 theorem exists_isSmoothSeq_gap_lower_bound
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
-    {n : ℕ → ℕ} (hn : Nat.IsSmoothSeq y n) :
+    {n : ℕ → ℕ} (hn : IsSmoothSeq y n) :
     ∃ c > 0, ∀ i ≥ 3,
-      (n i : ℝ) / (Real.log (n i)) ^ Real.stewartDelta (c * y (n (i + 1))) <
+      (n i : ℝ) / (Real.log (n i)) ^ stewartDelta (c * y (n (i + 1))) <
         (n (i + 1) : ℝ) - n i := by
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
   obtain ⟨c, hc, hlow⟩ := exists_smoothSeq_gap_lower_bound y hy_mono hy_ge
@@ -145,12 +145,12 @@ theorem exists_isSmoothSeq_gap_lower_bound
   exact hlow i hi3
 
 /-- Unified two-sided consecutive-gap bounds transported to any $1$-indexed strictly increasing
-enumeration $n$ satisfying `Nat.IsSmoothSeq y n`. -/
+enumeration $n$ satisfying `IsSmoothSeq y n`. -/
 theorem isSmoothSeq_gap_bounds
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
-    {n : ℕ → ℕ} (hn : Nat.IsSmoothSeq y n) :
+    {n : ℕ → ℕ} (hn : IsSmoothSeq y n) :
     (∃ c > 0, ∀ i ≥ 3,
-      (n i : ℝ) / (Real.log (n i)) ^ Real.stewartDelta (c * y (n (i + 1))) <
+      (n i : ℝ) / (Real.log (n i)) ^ stewartDelta (c * y (n (i + 1))) <
         (n (i + 1) : ℝ) - n i) ∧
     (∃ c₁ > 0,
       {i : ℕ | 1 ≤ i ∧
@@ -162,12 +162,12 @@ theorem isSmoothSeq_gap_bounds
     exists_infinite_isSmoothSeq_gap_upper_bound hy_mono hy_ge hn⟩
 
 /-- Unconditional real consecutive-gap divergence $(n_{i+1} : \mathbb{R}) - n_i \to +\infty$ for any
-sequence $n$ satisfying `Nat.IsSmoothSeq y n` when $y(m) = o(\log_2 m \log_3 m / \log_4 m)$. -/
+sequence $n$ satisfying `IsSmoothSeq y n` when $y(m) = o(\log_2 m \log_3 m / \log_4 m)$. -/
 theorem tendsto_isSmoothSeq_gap_atTop_of_isLittleO
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
-    {n : ℕ → ℕ} (hn : Nat.IsSmoothSeq y n)
+    {n : ℕ → ℕ} (hn : IsSmoothSeq y n)
     (hy_o : (fun m : ℕ ↦ y m) =o[Filter.atTop]
-      fun m : ℕ ↦ Real.iterClipLog 2 m * Real.iterClipLog 3 m / Real.iterClipLog 4 m) :
+      fun m : ℕ ↦ iterClipLog 2 m * iterClipLog 3 m / iterClipLog 4 m) :
     Filter.Tendsto (fun i : ℕ ↦ (n (i + 1) : ℝ) - n i) Filter.atTop Filter.atTop := by
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
   refine (tendsto_smoothSeq_gap_atTop_of_isLittleO hy_mono hy_ge hy_o).congr' ?_
@@ -175,12 +175,12 @@ theorem tendsto_isSmoothSeq_gap_atTop_of_isLittleO
   rw [hn.eq_smoothSeq hy2 hi, hn.eq_smoothSeq hy2 (by omega : 1 ≤ i + 1)]
 
 /-- Unconditional natural-number consecutive-gap divergence $n_{i+1} - n_i \to \infty$ for any
-sequence $n$ satisfying `Nat.IsSmoothSeq y n` when $y(m) = o(\log_2 m \log_3 m / \log_4 m)$. -/
+sequence $n$ satisfying `IsSmoothSeq y n` when $y(m) = o(\log_2 m \log_3 m / \log_4 m)$. -/
 theorem tendsto_isSmoothSeq_sub_atTop_of_isLittleO
     {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Ioi 0)) (hy_ge : ∀ x > 0, 3 ≤ y x)
-    {n : ℕ → ℕ} (hn : Nat.IsSmoothSeq y n)
+    {n : ℕ → ℕ} (hn : IsSmoothSeq y n)
     (hy_o : (fun m : ℕ ↦ y m) =o[Filter.atTop]
-      fun m : ℕ ↦ Real.iterClipLog 2 m * Real.iterClipLog 3 m / Real.iterClipLog 4 m) :
+      fun m : ℕ ↦ iterClipLog 2 m * iterClipLog 3 m / iterClipLog 4 m) :
     Filter.Tendsto (fun i : ℕ ↦ n (i + 1) - n i) Filter.atTop Filter.atTop := by
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy_ge x hx]
   refine (tendsto_smoothSeq_sub_atTop_of_isLittleO hy_mono hy_ge hy_o).congr' ?_
@@ -188,56 +188,56 @@ theorem tendsto_isSmoothSeq_sub_atTop_of_isLittleO
   rw [hn.eq_smoothSeq hy2 hi, hn.eq_smoothSeq hy2 (by omega : 1 ≤ i + 1)]
 
 /-- Concrete unconditional two-sided consecutive-gap bounds instantiated on the unbounded smoothness
-threshold `Real.slowSmoothBound` ($y(x) = \max(3, \sqrt{\log_2 x})$). -/
+threshold `slowSmoothBound` ($y(x) = \max(3, \sqrt{\log_2 x})$). -/
 theorem smoothSeq_slowSmoothBound_gap_bounds :
     (∃ c > 0, ∀ i ≥ 3,
-      (Nat.smoothSeq Real.slowSmoothBound i : ℝ) /
-          (Real.log (Nat.smoothSeq Real.slowSmoothBound i)) ^
-            Real.stewartDelta
-              (c * Real.slowSmoothBound (Nat.smoothSeq Real.slowSmoothBound (i + 1))) <
-        (Nat.smoothSeq Real.slowSmoothBound (i + 1) : ℝ) -
-          Nat.smoothSeq Real.slowSmoothBound i) ∧
+      (smoothSeq slowSmoothBound i : ℝ) /
+          (Real.log (smoothSeq slowSmoothBound i)) ^
+            stewartDelta
+              (c * slowSmoothBound (smoothSeq slowSmoothBound (i + 1))) <
+        (smoothSeq slowSmoothBound (i + 1) : ℝ) -
+          smoothSeq slowSmoothBound i) ∧
     (∃ c₁ > 0,
       {i : ℕ | 1 ≤ i ∧
-        (Nat.smoothSeq Real.slowSmoothBound (i + 1) : ℝ) -
-            Nat.smoothSeq Real.slowSmoothBound i <
-          (Nat.smoothSeq Real.slowSmoothBound i : ℝ) *
+        (smoothSeq slowSmoothBound (i + 1) : ℝ) -
+            smoothSeq slowSmoothBound i <
+          (smoothSeq slowSmoothBound i : ℝ) *
             Real.exp
-              (c₁ * Real.slowSmoothBound (Nat.smoothSeq Real.slowSmoothBound i)) /
-            (Real.log (Nat.smoothSeq Real.slowSmoothBound i)) ^
+              (c₁ * slowSmoothBound (smoothSeq slowSmoothBound i)) /
+            (Real.log (smoothSeq slowSmoothBound i)) ^
               (Nat.primeCounting
-                ⌊Real.slowSmoothBound
-                  (Real.sqrt (Nat.smoothSeq Real.slowSmoothBound i))⌋₊ - 1)}.Infinite) :=
-  smoothSeq_gap_bounds Real.slowSmoothBound Real.monotoneOn_slowSmoothBound
-    (fun x _ ↦ Real.three_le_slowSmoothBound x)
+                ⌊slowSmoothBound
+                  (Real.sqrt (smoothSeq slowSmoothBound i))⌋₊ - 1)}.Infinite) :=
+  smoothSeq_gap_bounds slowSmoothBound monotoneOn_slowSmoothBound
+    (fun x _ ↦ three_le_slowSmoothBound x)
 
 /-- Concrete unconditional consecutive-gap divergence $(n_{i+1} : \mathbb{R}) - n_i \to +\infty$
-for the unbounded smoothness threshold `Real.slowSmoothBound`
+for the unbounded smoothness threshold `slowSmoothBound`
 ($y(x) = \max(3, \sqrt{\log_2 x})$). -/
 theorem tendsto_smoothSeq_slowSmoothBound_gap_atTop :
     Filter.Tendsto
       (fun i : ℕ ↦
-        (Nat.smoothSeq Real.slowSmoothBound (i + 1) : ℝ) -
-          Nat.smoothSeq Real.slowSmoothBound i)
+        (smoothSeq slowSmoothBound (i + 1) : ℝ) -
+          smoothSeq slowSmoothBound i)
       Filter.atTop Filter.atTop :=
-  tendsto_smoothSeq_gap_atTop_of_isLittleO Real.monotoneOn_slowSmoothBound
-    (fun x _ ↦ Real.three_le_slowSmoothBound x)
-    Real.isLittleO_slowSmoothBound_iterClipLog
+  tendsto_smoothSeq_gap_atTop_of_isLittleO monotoneOn_slowSmoothBound
+    (fun x _ ↦ three_le_slowSmoothBound x)
+    isLittleO_slowSmoothBound_iterClipLog
 
 /-- Concrete conditional consecutive-gap divergence $(n_{i+1} : \mathbb{R}) - n_i \to +\infty$ under
-`TauCeti.AbcConjecture` for the intermediate smoothness threshold `Real.sqrtLogSmoothBound`
+`TauCeti.AbcConjecture` for the intermediate smoothness threshold `sqrtLogSmoothBound`
 ($y(x) = \max(3, \sqrt{\max(0, \log x)})$) outside the unconditional iterated-logarithm regime. -/
 theorem tendsto_smoothSeq_sqrtLogSmoothBound_gap_atTop_of_abcConjecture
     (hAbc : TauCeti.AbcConjecture) :
     Filter.Tendsto
       (fun i : ℕ ↦
-        (Nat.smoothSeq Real.sqrtLogSmoothBound (i + 1) : ℝ) -
-          Nat.smoothSeq Real.sqrtLogSmoothBound i)
+        (smoothSeq sqrtLogSmoothBound (i + 1) : ℝ) -
+          smoothSeq sqrtLogSmoothBound i)
       Filter.atTop Filter.atTop :=
-  tendsto_smoothSeq_gap_atTop_of_abcConjecture hAbc Real.monotoneOn_sqrtLogSmoothBound
-    (fun x _ ↦ Real.three_le_sqrtLogSmoothBound x)
-    Real.isLittleO_sqrtLogSmoothBound_log
+  tendsto_smoothSeq_gap_atTop_of_abcConjecture hAbc monotoneOn_sqrtLogSmoothBound
+    (fun x _ ↦ three_le_sqrtLogSmoothBound x)
+    isLittleO_sqrtLogSmoothBound_log
 
-end Nat
+end Papers.arxiv_2308_02444
 
 end

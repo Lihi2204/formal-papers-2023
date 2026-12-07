@@ -53,10 +53,10 @@ generalized Fisher).
 * `Papers.arxiv_2305_12210.parabolicResidual`: left-hand side of the general one-dimensional
   nonlinear parabolic PDE $u_t + \nu(t) u_x - \mu(t) u_{xx} - \eta(t) F(u) = 0$.
 * `Papers.arxiv_2305_12210.IsClassicalParabolicSolutionOn`: classical solution predicate on
-  $[a, b] \times [0, T]$ together with projection lemmas and the global $C^2$-in-space constructor
-  `IsClassicalParabolicSolutionOn.of_global`.
-* `Papers.arxiv_2305_12210.IsReactionSplitting`: additive decomposition $F(u) = F_l(u) + F_n(u)$
-  into linear and nonlinear parts.
+  $[a, b] \times [0, T]$ (interior differentiability on $(a, b) \times (0, T)$ and continuity up
+  to the boundary) together with projection lemmas and `IsClassicalParabolicSolutionOn.of_global`.
+* `Papers.arxiv_2305_12210.IsReactionSplitting`: decomposition $F(u) = F_l(u) + F_n(u)$ into an
+  $\mathbb{R}$-linear part $F_l$ and a nonlinear part $F_n$.
 * `Papers.arxiv_2305_12210.inhomogeneousSource`,
   `Papers.arxiv_2305_12210.spaceLaplacian_eq_inhomogeneousSource_iff`: Poisson reformulation
   $u_{xx} = b(x, t)$ for $\mu(t) \neq 0$.
@@ -76,10 +76,10 @@ generalized Fisher).
 
 ## Source correspondence
 
-* Section 1, Equations (1)–(3) (`\label{model}`, lines 91–102): `parabolicResidual`,
+* Section 1, Equations (1)–(3) (lines 91–102): `parabolicResidual`,
   `IsClassicalParabolicSolutionOn`, and `IsReactionSplitting`.
 * Section 1, Cases 1–4 (lines 103–130), cross-referenced with Section 3 Examples 1–3
-  (`\label{fn}` line 428, `\label{10}` line 491, `\label{fisher}` line 548):
+  (Eq. (31) line 428, Eq. (35) line 491, Eq. (37) line 548):
   `fitzhughNagumoReaction`, `newellWhiteheadReaction`, `fisherReaction`, `allenCahnReaction`,
   `generalizedFisherReaction`, and the `parabolicResidual_*` specialization theorems.
 * Section 2, Equation (6) (line 153): `inhomogeneousSource` and
@@ -92,14 +92,14 @@ generalized Fisher).
   Fisher, Allen–Cahn, and generalized Fisher equations. Substituting $\nu = 1$ retains an
   advection term $+u_x$ absent from those reaction-diffusion equations, and in Case 1 setting
   $\eta = 1$ also reverses the sign of $F(u) = u(1 - u)(\rho - u)$ relative to Equation (31)
-  (`\label{fn}`, $u_t = u_{xx} - u(1 - u)(\rho - u)$). Classic FitzHugh–Nagumo corresponds to
+  ($u_t = u_{xx} - u(1 - u)(\rho - u)$). Classic FitzHugh–Nagumo corresponds to
   $\nu = 0, \mu = 1, \eta = -1$, while classic Fisher, Allen–Cahn, and generalized Fisher
   (Equation (37), $u_t = u_{xx} + u(1 - u^\alpha)$) correspond to
   $\nu = 0, \mu = 1, \eta = 1$. Both the repaired specializations and smooth counterexamples to
   the literal $\nu = \mu = \eta = 1$ assignment are proved below.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_12210
 
@@ -111,11 +111,12 @@ noncomputable def timeDeriv (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   deriv (fun s ↦ u x s) t
 
 /-- Curried unfolding equation for `timeDeriv`. -/
-theorem timeDeriv_def (u : ℝ → ℝ → ℝ) : timeDeriv u = fun x t ↦ deriv (fun s ↦ u x s) t := rfl
+theorem timeDeriv_def (u : ℝ → ℝ → ℝ) :
+    timeDeriv u = fun x t ↦ deriv (fun s ↦ u x s) t := by rfl
 
 /-- Pointwise evaluation of `timeDeriv` as a one-dimensional `deriv` in time. -/
 @[simp, grind =]
-theorem timeDeriv_apply (u : ℝ → ℝ → ℝ) (x t : ℝ) : timeDeriv u x t = deriv (fun s ↦ u x s) t :=
+theorem timeDeriv_apply (u : ℝ → ℝ → ℝ) (x t : ℝ) : timeDeriv u x t = deriv (fun s ↦ u x s) t := by
   rfl
 
 /-- Computes `timeDeriv u x t` from a `HasDerivAt` certificate in the time variable. -/
@@ -129,12 +130,13 @@ noncomputable def spaceDeriv (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   deriv (fun y ↦ u y t) x
 
 /-- Curried unfolding equation for `spaceDeriv`. -/
-theorem spaceDeriv_def (u : ℝ → ℝ → ℝ) : spaceDeriv u = fun x t ↦ deriv (fun y ↦ u y t) x := rfl
+theorem spaceDeriv_def (u : ℝ → ℝ → ℝ) :
+    spaceDeriv u = fun x t ↦ deriv (fun y ↦ u y t) x := by rfl
 
 /-- Pointwise evaluation of `spaceDeriv` as a one-dimensional `deriv` in space. -/
 @[simp, grind =]
-theorem spaceDeriv_apply (u : ℝ → ℝ → ℝ) (x t : ℝ) : spaceDeriv u x t = deriv (fun y ↦ u y t) x :=
-  rfl
+theorem spaceDeriv_apply (u : ℝ → ℝ → ℝ) (x t : ℝ) :
+    spaceDeriv u x t = deriv (fun y ↦ u y t) x := by rfl
 
 /-- Computes `spaceDeriv u x t` from a `HasDerivAt` certificate in the spatial variable. -/
 theorem HasDerivAt.spaceDeriv_eq {u : ℝ → ℝ → ℝ} {x t d : ℝ}
@@ -148,16 +150,16 @@ noncomputable def spaceLaplacian (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
 
 /-- Curried unfolding equation for `spaceLaplacian`. -/
 theorem spaceLaplacian_def (u : ℝ → ℝ → ℝ) :
-    spaceLaplacian u = fun x t ↦ deriv (deriv (fun y ↦ u y t)) x := rfl
+    spaceLaplacian u = fun x t ↦ deriv (deriv (fun y ↦ u y t)) x := by rfl
 
 /-- Pointwise evaluation of `spaceLaplacian` as the iterated spatial `deriv`. -/
 @[simp, grind =]
 theorem spaceLaplacian_apply (u : ℝ → ℝ → ℝ) (x t : ℝ) :
-    spaceLaplacian u x t = deriv (deriv (fun y ↦ u y t)) x := rfl
+    spaceLaplacian u x t = deriv (deriv (fun y ↦ u y t)) x := by rfl
 
 /-- `spaceLaplacian` coincides definitionally with iterating `spaceDeriv` twice. -/
 theorem spaceLaplacian_eq_spaceDeriv_spaceDeriv (u : ℝ → ℝ → ℝ) (x t : ℝ) :
-    spaceLaplacian u x t = spaceDeriv (spaceDeriv u) x t := rfl
+    spaceLaplacian u x t = spaceDeriv (spaceDeriv u) x t := by rfl
 
 /-- Computes `spaceLaplacian u x t` from a `HasDerivAt` certificate on the first spatial
 derivative. -/
@@ -267,14 +269,14 @@ noncomputable def parabolicResidual (ν μ η F : ℝ → ℝ) (u : ℝ → ℝ 
 /-- Curried unfolding equation for `parabolicResidual`. -/
 theorem parabolicResidual_def (ν μ η F : ℝ → ℝ) (u : ℝ → ℝ → ℝ) :
     parabolicResidual ν μ η F u = fun x t ↦
-      timeDeriv u x t + ν t * spaceDeriv u x t - μ t * spaceLaplacian u x t - η t * F (u x t) :=
+      timeDeriv u x t + ν t * spaceDeriv u x t - μ t * spaceLaplacian u x t - η t * F (u x t) := by
   rfl
 
 /-- Pointwise unfolding of `parabolicResidual`. -/
 @[simp, grind =]
 theorem parabolicResidual_apply (ν μ η F : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) :
     parabolicResidual ν μ η F u x t =
-      timeDeriv u x t + ν t * spaceDeriv u x t - μ t * spaceLaplacian u x t - η t * F (u x t) :=
+      timeDeriv u x t + ν t * spaceDeriv u x t - μ t * spaceLaplacian u x t - η t * F (u x t) := by
   rfl
 
 /-- Vanishing of `parabolicResidual` expressed as an evolution equation for `timeDeriv`. -/
@@ -288,17 +290,21 @@ theorem parabolicResidual_eq_zero_iff (ν μ η F : ℝ → ℝ) (u : ℝ → �
 /-- Classical solution predicate for the initial-boundary value problem
 $$u_t + \nu(t) u_x - \mu(t) u_{xx} - \eta(t) F(u) = 0$$
 on the space-time rectangle $[a, b] \times [0, T]$ with initial profile $u(x, 0) = f(x)$ on
-$[a, b]$ and Dirichlet boundary data $u(a, t) = g_1(t)$, $u(b, t) = g_2(t)$ on $[0, T]$. -/
+$[a, b]$ and Dirichlet boundary data $u(a, t) = g_1(t)$, $u(b, t) = g_2(t)$ on $[0, T]$, requiring
+continuity up to the closed rectangle $[a, b] \times [0, T]$ (and continuous spatial derivatives up
+to $[a, b]$ at interior times $t \in (0, T)$) together with classical differentiability and PDE
+satisfaction on the space-time interior $(a, b) \times (0, T)$. -/
 def IsClassicalParabolicSolutionOn (a b T : ℝ) (ν μ η F f g₁ g₂ : ℝ → ℝ)
     (u : ℝ → ℝ → ℝ) : Prop :=
-  (∀ x ∈ Set.Icc a b, ∀ t ∈ Set.Icc 0 T, DifferentiableAt ℝ (fun s ↦ u x s) t) ∧
+  (∀ x ∈ Set.Icc a b, ContinuousOn (fun s ↦ u x s) (Set.Icc 0 T)) ∧
+    (∀ x ∈ Set.Ioo a b, ∀ t ∈ Set.Ioo 0 T, DifferentiableAt ℝ (fun s ↦ u x s) t) ∧
     (∀ t ∈ Set.Icc 0 T, ContinuousOn (fun y ↦ u y t) (Set.Icc a b)) ∧
-    (∀ t ∈ Set.Icc 0 T, ContinuousOn (deriv (fun y ↦ u y t)) (Set.Icc a b)) ∧
-    (∀ t ∈ Set.Icc 0 T, ContinuousOn (deriv (deriv (fun y ↦ u y t))) (Set.Icc a b)) ∧
-    (∀ x ∈ Set.Icc a b, ∀ t ∈ Set.Icc 0 T,
+    (∀ t ∈ Set.Ioo 0 T, ContinuousOn (deriv (fun y ↦ u y t)) (Set.Icc a b)) ∧
+    (∀ t ∈ Set.Ioo 0 T, ContinuousOn (deriv (deriv (fun y ↦ u y t))) (Set.Icc a b)) ∧
+    (∀ x ∈ Set.Ioo a b, ∀ t ∈ Set.Ioo 0 T,
       DifferentiableAt ℝ (fun y ↦ u y t) x ∧
         DifferentiableAt ℝ (deriv (fun y ↦ u y t)) x) ∧
-    (∀ x ∈ Set.Icc a b, ∀ t ∈ Set.Icc 0 T, parabolicResidual ν μ η F u x t = 0) ∧
+    (∀ x ∈ Set.Ioo a b, ∀ t ∈ Set.Ioo 0 T, parabolicResidual ν μ η F u x t = 0) ∧
     (∀ x ∈ Set.Icc a b, u x 0 = f x) ∧
     (∀ t ∈ Set.Icc 0 T, u a t = g₁ t ∧ u b t = g₂ t)
 
@@ -306,108 +312,118 @@ def IsClassicalParabolicSolutionOn (a b T : ℝ) (ν μ η F f g₁ g₂ : ℝ �
 theorem isClassicalParabolicSolutionOn_def (a b T : ℝ) (ν μ η F f g₁ g₂ : ℝ → ℝ)
     (u : ℝ → ℝ → ℝ) :
     IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u =
-      ((∀ x ∈ Set.Icc a b, ∀ t ∈ Set.Icc 0 T, DifferentiableAt ℝ (fun s ↦ u x s) t) ∧
+      ((∀ x ∈ Set.Icc a b, ContinuousOn (fun s ↦ u x s) (Set.Icc 0 T)) ∧
+        (∀ x ∈ Set.Ioo a b, ∀ t ∈ Set.Ioo 0 T, DifferentiableAt ℝ (fun s ↦ u x s) t) ∧
         (∀ t ∈ Set.Icc 0 T, ContinuousOn (fun y ↦ u y t) (Set.Icc a b)) ∧
-        (∀ t ∈ Set.Icc 0 T, ContinuousOn (deriv (fun y ↦ u y t)) (Set.Icc a b)) ∧
-        (∀ t ∈ Set.Icc 0 T, ContinuousOn (deriv (deriv (fun y ↦ u y t))) (Set.Icc a b)) ∧
-        (∀ x ∈ Set.Icc a b, ∀ t ∈ Set.Icc 0 T,
+        (∀ t ∈ Set.Ioo 0 T, ContinuousOn (deriv (fun y ↦ u y t)) (Set.Icc a b)) ∧
+        (∀ t ∈ Set.Ioo 0 T, ContinuousOn (deriv (deriv (fun y ↦ u y t))) (Set.Icc a b)) ∧
+        (∀ x ∈ Set.Ioo a b, ∀ t ∈ Set.Ioo 0 T,
           DifferentiableAt ℝ (fun y ↦ u y t) x ∧
             DifferentiableAt ℝ (deriv (fun y ↦ u y t)) x) ∧
-        (∀ x ∈ Set.Icc a b, ∀ t ∈ Set.Icc 0 T, parabolicResidual ν μ η F u x t = 0) ∧
+        (∀ x ∈ Set.Ioo a b, ∀ t ∈ Set.Ioo 0 T, parabolicResidual ν μ η F u x t = 0) ∧
         (∀ x ∈ Set.Icc a b, u x 0 = f x) ∧
-        (∀ t ∈ Set.Icc 0 T, u a t = g₁ t ∧ u b t = g₂ t)) := rfl
+        (∀ t ∈ Set.Icc 0 T, u a t = g₁ t ∧ u b t = g₂ t)) := by rfl
 
 /-- Equivalence characterization of `IsClassicalParabolicSolutionOn`. -/
 theorem isClassicalParabolicSolutionOn_iff {a b T : ℝ} {ν μ η F f g₁ g₂ : ℝ → ℝ}
     {u : ℝ → ℝ → ℝ} :
     IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u ↔
-      (∀ x ∈ Set.Icc a b, ∀ t ∈ Set.Icc 0 T, DifferentiableAt ℝ (fun s ↦ u x s) t) ∧
+      (∀ x ∈ Set.Icc a b, ContinuousOn (fun s ↦ u x s) (Set.Icc 0 T)) ∧
+        (∀ x ∈ Set.Ioo a b, ∀ t ∈ Set.Ioo 0 T, DifferentiableAt ℝ (fun s ↦ u x s) t) ∧
         (∀ t ∈ Set.Icc 0 T, ContinuousOn (fun y ↦ u y t) (Set.Icc a b)) ∧
-        (∀ t ∈ Set.Icc 0 T, ContinuousOn (deriv (fun y ↦ u y t)) (Set.Icc a b)) ∧
-        (∀ t ∈ Set.Icc 0 T, ContinuousOn (deriv (deriv (fun y ↦ u y t))) (Set.Icc a b)) ∧
-        (∀ x ∈ Set.Icc a b, ∀ t ∈ Set.Icc 0 T,
+        (∀ t ∈ Set.Ioo 0 T, ContinuousOn (deriv (fun y ↦ u y t)) (Set.Icc a b)) ∧
+        (∀ t ∈ Set.Ioo 0 T, ContinuousOn (deriv (deriv (fun y ↦ u y t))) (Set.Icc a b)) ∧
+        (∀ x ∈ Set.Ioo a b, ∀ t ∈ Set.Ioo 0 T,
           DifferentiableAt ℝ (fun y ↦ u y t) x ∧
             DifferentiableAt ℝ (deriv (fun y ↦ u y t)) x) ∧
-        (∀ x ∈ Set.Icc a b, ∀ t ∈ Set.Icc 0 T, parabolicResidual ν μ η F u x t = 0) ∧
+        (∀ x ∈ Set.Ioo a b, ∀ t ∈ Set.Ioo 0 T, parabolicResidual ν μ η F u x t = 0) ∧
         (∀ x ∈ Set.Icc a b, u x 0 = f x) ∧
-        (∀ t ∈ Set.Icc 0 T, u a t = g₁ t ∧ u b t = g₂ t) := Iff.rfl
+        (∀ t ∈ Set.Icc 0 T, u a t = g₁ t ∧ u b t = g₂ t) := by exact Iff.rfl
 
-/-- Temporal differentiability of a classical parabolic solution at $(x, t) \in [a, b] \times
-[0, T]$. -/
+/-- Temporal continuity of $s \mapsto u(x, s)$ on $[0, T]$ for every $x \in [a, b]$. -/
+theorem IsClassicalParabolicSolutionOn.continuousOn_time {a b T : ℝ}
+    {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
+    (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u) {x : ℝ} (hx : x ∈ Set.Icc a b) :
+    ContinuousOn (fun s ↦ u x s) (Set.Icc 0 T) :=
+  h.1 x hx
+
+/-- Interior temporal differentiability of a classical parabolic solution at
+$(x, t) \in (a, b) \times (0, T)$. -/
 theorem IsClassicalParabolicSolutionOn.differentiableAt_time {a b T : ℝ}
     {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u)
-    {x t : ℝ} (hx : x ∈ Set.Icc a b) (ht : t ∈ Set.Icc 0 T) :
+    {x t : ℝ} (hx : x ∈ Set.Ioo a b) (ht : t ∈ Set.Ioo 0 T) :
     DifferentiableAt ℝ (fun s ↦ u x s) t :=
-  h.1 x hx t ht
+  h.2.1 x hx t ht
 
 /-- Spatial continuity of $y \mapsto u(y, t)$ on $[a, b]$ for $t \in [0, T]$. -/
 theorem IsClassicalParabolicSolutionOn.continuousOn_space {a b T : ℝ}
     {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u) {t : ℝ} (ht : t ∈ Set.Icc 0 T) :
     ContinuousOn (fun y ↦ u y t) (Set.Icc a b) :=
-  h.2.1 t ht
-
-/-- Spatial continuity of $y \mapsto u_x(y, t)$ on $[a, b]$ for $t \in [0, T]$. -/
-theorem IsClassicalParabolicSolutionOn.continuousOn_spaceDeriv {a b T : ℝ}
-    {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
-    (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u) {t : ℝ} (ht : t ∈ Set.Icc 0 T) :
-    ContinuousOn (deriv (fun y ↦ u y t)) (Set.Icc a b) :=
   h.2.2.1 t ht
 
-/-- Spatial continuity of $y \mapsto u_{xx}(y, t)$ on $[a, b]$ for $t \in [0, T]$. -/
-theorem IsClassicalParabolicSolutionOn.continuousOn_spaceLaplacian {a b T : ℝ}
+/-- Spatial continuity of $y \mapsto u_x(y, t)$ on $[a, b]$ for interior times $t \in (0, T)$. -/
+theorem IsClassicalParabolicSolutionOn.continuousOn_spaceDeriv {a b T : ℝ}
     {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
-    (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u) {t : ℝ} (ht : t ∈ Set.Icc 0 T) :
-    ContinuousOn (deriv (deriv (fun y ↦ u y t))) (Set.Icc a b) :=
+    (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u) {t : ℝ} (ht : t ∈ Set.Ioo 0 T) :
+    ContinuousOn (deriv (fun y ↦ u y t)) (Set.Icc a b) :=
   h.2.2.2.1 t ht
 
-/-- First-order spatial differentiability of $y \mapsto u(y, t)$ at $(x, t) \in [a, b] \times
-[0, T]$. -/
+/-- Spatial continuity of $y \mapsto u_{xx}(y, t)$ on $[a, b]$ for interior times $t \in (0, T)$.
+-/
+theorem IsClassicalParabolicSolutionOn.continuousOn_spaceLaplacian {a b T : ℝ}
+    {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
+    (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u) {t : ℝ} (ht : t ∈ Set.Ioo 0 T) :
+    ContinuousOn (deriv (deriv (fun y ↦ u y t))) (Set.Icc a b) :=
+  h.2.2.2.2.1 t ht
+
+/-- First-order spatial differentiability of $y \mapsto u(y, t)$ at
+$(x, t) \in (a, b) \times (0, T)$. -/
 theorem IsClassicalParabolicSolutionOn.differentiableAt_space {a b T : ℝ}
     {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u)
-    {x t : ℝ} (hx : x ∈ Set.Icc a b) (ht : t ∈ Set.Icc 0 T) :
+    {x t : ℝ} (hx : x ∈ Set.Ioo a b) (ht : t ∈ Set.Ioo 0 T) :
     DifferentiableAt ℝ (fun y ↦ u y t) x :=
-  (h.2.2.2.2.1 x hx t ht).1
+  (h.2.2.2.2.2.1 x hx t ht).1
 
-/-- Second-order spatial differentiability (differentiability of $u_x$) at $(x, t) \in [a, b]
-\times [0, T]$. -/
+/-- Second-order spatial differentiability (differentiability of $u_x$) at
+$(x, t) \in (a, b) \times (0, T)$. -/
 theorem IsClassicalParabolicSolutionOn.differentiableAt_spaceDeriv {a b T : ℝ}
     {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u)
-    {x t : ℝ} (hx : x ∈ Set.Icc a b) (ht : t ∈ Set.Icc 0 T) :
+    {x t : ℝ} (hx : x ∈ Set.Ioo a b) (ht : t ∈ Set.Ioo 0 T) :
     DifferentiableAt ℝ (deriv (fun y ↦ u y t)) x :=
-  (h.2.2.2.2.1 x hx t ht).2
+  (h.2.2.2.2.2.1 x hx t ht).2
 
-/-- Pointwise PDE satisfaction on $[a, b] \times [0, T]$ for a classical parabolic solution. -/
+/-- Pointwise PDE satisfaction on $(a, b) \times (0, T)$ for a classical parabolic solution. -/
 theorem IsClassicalParabolicSolutionOn.residual_eq_zero {a b T : ℝ}
     {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u)
-    {x t : ℝ} (hx : x ∈ Set.Icc a b) (ht : t ∈ Set.Icc 0 T) :
+    {x t : ℝ} (hx : x ∈ Set.Ioo a b) (ht : t ∈ Set.Ioo 0 T) :
     parabolicResidual ν μ η F u x t = 0 :=
-  h.2.2.2.2.2.1 x hx t ht
+  h.2.2.2.2.2.2.1 x hx t ht
 
 /-- Initial condition $u(x, 0) = f(x)$ on $[a, b]$ for a classical parabolic solution. -/
 theorem IsClassicalParabolicSolutionOn.init_eq {a b T : ℝ}
     {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u) {x : ℝ} (hx : x ∈ Set.Icc a b) :
     u x 0 = f x :=
-  h.2.2.2.2.2.2.1 x hx
+  h.2.2.2.2.2.2.2.1 x hx
 
 /-- Left Dirichlet boundary condition $u(a, t) = g_1(t)$ on $[0, T]$. -/
 theorem IsClassicalParabolicSolutionOn.left_bc_eq {a b T : ℝ}
     {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u) {t : ℝ} (ht : t ∈ Set.Icc 0 T) :
     u a t = g₁ t :=
-  (h.2.2.2.2.2.2.2 t ht).1
+  (h.2.2.2.2.2.2.2.2 t ht).1
 
 /-- Right Dirichlet boundary condition $u(b, t) = g_2(t)$ on $[0, T]$. -/
 theorem IsClassicalParabolicSolutionOn.right_bc_eq {a b T : ℝ}
     {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u) {t : ℝ} (ht : t ∈ Set.Icc 0 T) :
     u b t = g₂ t :=
-  (h.2.2.2.2.2.2.2 t ht).2
+  (h.2.2.2.2.2.2.2.2 t ht).2
 
 /-- Global regularity constructor for `IsClassicalParabolicSolutionOn`: any function differentiable
 in time everywhere and $C^2$ in space at every time that satisfies the PDE, initial condition, and
@@ -420,33 +436,62 @@ theorem IsClassicalParabolicSolutionOn.of_global {a b T : ℝ} {ν μ η F f g�
     (hic : ∀ x ∈ Set.Icc a b, u x 0 = f x)
     (hbc : ∀ t ∈ Set.Icc 0 T, u a t = g₁ t ∧ u b t = g₂ t) :
     IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u := by
-  refine ⟨fun x _ t _ ↦ hut x t,
+  refine ⟨fun x _ ↦ Differentiable.continuous (fun t ↦ hut x t) |>.continuousOn,
+    fun x _ t _ ↦ hut x t,
     fun t _ ↦ (hux t).continuous.continuousOn,
     fun t _ ↦ ((hux t).continuous_deriv (by decide)).continuousOn,
     fun t _ ↦ ?_,
     fun x _ t _ ↦ ⟨(hux t).differentiable (by decide) x, (hux t).differentiable_deriv_two x⟩,
-    hpde, hic, hbc⟩
+    fun x hx t ht ↦ hpde x (Set.Ioo_subset_Icc_self hx) t (Set.Ioo_subset_Icc_self ht),
+    hic, hbc⟩
   have hderiv : ContDiff ℝ (1 + 1) (fun y ↦ u y t) := hux t
   exact (hderiv.deriv'.continuous_deriv_one).continuousOn
 
-/-- Additive splitting $F(u) = F_l(u) + F_n(u)$ of a reaction function into linear and nonlinear
-components. -/
+/-- Splitting $F(u) = F_l(u) + F_n(u)$ of a reaction function into an $\mathbb{R}$-linear part
+$F_l$ and a nonlinear part $F_n$. -/
 def IsReactionSplitting (F Fl Fn : ℝ → ℝ) : Prop :=
-  ∀ u, F u = Fl u + Fn u
+  (∀ u, F u = Fl u + Fn u) ∧
+    (∀ u v, Fl (u + v) = Fl u + Fl v) ∧
+    (∀ c u, Fl (c * u) = c * Fl u)
 
 /-- Unfolding equation for `IsReactionSplitting`. -/
 theorem isReactionSplitting_def (F Fl Fn : ℝ → ℝ) :
-    IsReactionSplitting F Fl Fn = ∀ u, F u = Fl u + Fn u := rfl
+    IsReactionSplitting F Fl Fn =
+      ((∀ u, F u = Fl u + Fn u) ∧
+        (∀ u v, Fl (u + v) = Fl u + Fl v) ∧
+        (∀ c u, Fl (c * u) = c * Fl u)) := by rfl
 
-/-- Pointwise characterization of `IsReactionSplitting`. -/
-@[simp, grind =]
+/-- Characterization of `IsReactionSplitting`. -/
 theorem isReactionSplitting_iff {F Fl Fn : ℝ → ℝ} :
-    IsReactionSplitting F Fl Fn ↔ ∀ u, F u = Fl u + Fn u := Iff.rfl
+    IsReactionSplitting F Fl Fn ↔
+      (∀ u, F u = Fl u + Fn u) ∧
+        (∀ u v, Fl (u + v) = Fl u + Fl v) ∧
+        (∀ c u, Fl (c * u) = c * Fl u) := by exact Iff.rfl
 
 /-- Evaluates a reaction splitting $F(u) = F_l(u) + F_n(u)$ at $u$. -/
 theorem IsReactionSplitting.apply_eq {F Fl Fn : ℝ → ℝ}
     (h : IsReactionSplitting F Fl Fn) (u : ℝ) : F u = Fl u + Fn u :=
-  h u
+  h.1 u
+
+/-- Additivity of the linear reaction component $F_l$. -/
+theorem IsReactionSplitting.linear_add {F Fl Fn : ℝ → ℝ}
+    (h : IsReactionSplitting F Fl Fn) (u v : ℝ) : Fl (u + v) = Fl u + Fl v :=
+  h.2.1 u v
+
+/-- Scalar homogeneity of the linear reaction component $F_l$. -/
+theorem IsReactionSplitting.linear_mul {F Fl Fn : ℝ → ℝ}
+    (h : IsReactionSplitting F Fl Fn) (c u : ℝ) : Fl (c * u) = c * Fl u :=
+  h.2.2 c u
+
+/-- Every $\mathbb{R}$-linear reaction component satisfies $F_l(u) = F_l(1) \cdot u$. -/
+theorem IsReactionSplitting.linear_eq_mul {F Fl Fn : ℝ → ℝ}
+    (h : IsReactionSplitting F Fl Fn) (u : ℝ) : Fl u = Fl 1 * u := by
+  simpa [mul_comm] using h.2.2 u 1
+
+/-- Vanishing of the linear reaction component at $0$: $F_l(0) = 0$. -/
+theorem IsReactionSplitting.linear_zero {F Fl Fn : ℝ → ℝ}
+    (h : IsReactionSplitting F Fl Fn) : Fl 0 = 0 := by
+  simpa using h.2.2 0 0
 
 /-- Rewrites `parabolicResidual` using a reaction splitting $F = F_l + F_n$. -/
 theorem IsReactionSplitting.parabolicResidual_eq {F Fl Fn : ℝ → ℝ}
@@ -468,13 +513,13 @@ noncomputable def inhomogeneousSource (ν μ η F : ℝ → ℝ) (u : ℝ → �
 /-- Curried unfolding equation for `inhomogeneousSource`. -/
 theorem inhomogeneousSource_def (ν μ η F : ℝ → ℝ) (u : ℝ → ℝ → ℝ) :
     inhomogeneousSource ν μ η F u = fun x t ↦
-      timeDeriv u x t / μ t + (ν t / μ t) * spaceDeriv u x t - (η t / μ t) * F (u x t) := rfl
+      timeDeriv u x t / μ t + (ν t / μ t) * spaceDeriv u x t - (η t / μ t) * F (u x t) := by rfl
 
 /-- Pointwise evaluation of `inhomogeneousSource`. -/
 @[simp, grind =]
 theorem inhomogeneousSource_apply (ν μ η F : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) :
     inhomogeneousSource ν μ η F u x t =
-      timeDeriv u x t / μ t + (ν t / μ t) * spaceDeriv u x t - (η t / μ t) * F (u x t) := rfl
+      timeDeriv u x t / μ t + (ν t / μ t) * spaceDeriv u x t - (η t / μ t) * F (u x t) := by rfl
 
 /-- Rewrites `inhomogeneousSource` using a reaction splitting $F = F_l + F_n$. -/
 theorem IsReactionSplitting.inhomogeneousSource_eq {F Fl Fn : ℝ → ℝ}
@@ -496,11 +541,12 @@ theorem spaceLaplacian_eq_inhomogeneousSource_iff {ν μ η F : ℝ → ℝ} {u 
   · field_simp [hμ]; linarith
 
 /-- Every classical parabolic solution satisfies the Poisson reformulation
-$u_{xx}(x, t) = b(x, t)$ at points $(x, t) \in [a, b] \times [0, T]$ where $\mu(t) \neq 0$. -/
+$u_{xx}(x, t) = b(x, t)$ at interior points $(x, t) \in (a, b) \times (0, T)$ where
+$\mu(t) \neq 0$. -/
 theorem IsClassicalParabolicSolutionOn.spaceLaplacian_eq_inhomogeneousSource {a b T : ℝ}
     {ν μ η F f g₁ g₂ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (h : IsClassicalParabolicSolutionOn a b T ν μ η F f g₁ g₂ u)
-    {x t : ℝ} (hx : x ∈ Set.Icc a b) (ht : t ∈ Set.Icc 0 T) (hμ : μ t ≠ 0) :
+    {x t : ℝ} (hx : x ∈ Set.Ioo a b) (ht : t ∈ Set.Ioo 0 T) (hμ : μ t ≠ 0) :
     spaceLaplacian u x t = inhomogeneousSource ν μ η F u x t :=
   (spaceLaplacian_eq_inhomogeneousSource_iff hμ).mpr (h.residual_eq_zero hx ht)
 
@@ -512,22 +558,22 @@ def fitzhughNagumoReaction (ρ u : ℝ) : ℝ := u * (1 - u) * (ρ - u)
 
 /-- Curried unfolding equation for `fitzhughNagumoReaction`. -/
 theorem fitzhughNagumoReaction_def (ρ : ℝ) :
-    fitzhughNagumoReaction ρ = fun u ↦ u * (1 - u) * (ρ - u) := rfl
+    fitzhughNagumoReaction ρ = fun u ↦ u * (1 - u) * (ρ - u) := by rfl
 
 /-- Pointwise evaluation of `fitzhughNagumoReaction`. -/
 @[simp, grind =]
 theorem fitzhughNagumoReaction_apply (ρ u : ℝ) :
-    fitzhughNagumoReaction ρ u = u * (1 - u) * (ρ - u) := rfl
+    fitzhughNagumoReaction ρ u = u * (1 - u) * (ρ - u) := by rfl
 
 /-- Linear part $F_l(u) = \rho u$ of the FitzHugh–Nagumo reaction polynomial. -/
 def fitzhughNagumoLinear (ρ u : ℝ) : ℝ := ρ * u
 
 /-- Curried unfolding equation for `fitzhughNagumoLinear`. -/
-theorem fitzhughNagumoLinear_def (ρ : ℝ) : fitzhughNagumoLinear ρ = fun u ↦ ρ * u := rfl
+theorem fitzhughNagumoLinear_def (ρ : ℝ) : fitzhughNagumoLinear ρ = fun u ↦ ρ * u := by rfl
 
 /-- Pointwise evaluation of `fitzhughNagumoLinear`. -/
 @[simp, grind =]
-theorem fitzhughNagumoLinear_apply (ρ u : ℝ) : fitzhughNagumoLinear ρ u = ρ * u := rfl
+theorem fitzhughNagumoLinear_apply (ρ u : ℝ) : fitzhughNagumoLinear ρ u = ρ * u := by rfl
 
 /-- Additivity of `fitzhughNagumoLinear ρ`. -/
 theorem fitzhughNagumoLinear_add (ρ u v : ℝ) :
@@ -546,25 +592,26 @@ def fitzhughNagumoLinearMap (ρ : ℝ) : ℝ →ₗ[ℝ] ℝ where
 
 /-- Coercion of `fitzhughNagumoLinearMap ρ` agrees with `fitzhughNagumoLinear ρ`. -/
 @[simp, grind =]
-theorem fitzhughNagumoLinearMap_apply (ρ u : ℝ) : fitzhughNagumoLinearMap ρ u = ρ * u := rfl
+theorem fitzhughNagumoLinearMap_apply (ρ u : ℝ) : fitzhughNagumoLinearMap ρ u = ρ * u := by rfl
 
 /-- Nonlinear polynomial part $F_n(u) = -(1 + \rho) u^2 + u^3$ of the FitzHugh–Nagumo reaction. -/
 def fitzhughNagumoNonlinear (ρ u : ℝ) : ℝ := -(1 + ρ) * u ^ 2 + u ^ 3
 
 /-- Curried unfolding equation for `fitzhughNagumoNonlinear`. -/
 theorem fitzhughNagumoNonlinear_def (ρ : ℝ) :
-    fitzhughNagumoNonlinear ρ = fun u ↦ -(1 + ρ) * u ^ 2 + u ^ 3 := rfl
+    fitzhughNagumoNonlinear ρ = fun u ↦ -(1 + ρ) * u ^ 2 + u ^ 3 := by rfl
 
 /-- Pointwise evaluation of `fitzhughNagumoNonlinear`. -/
 @[simp, grind =]
 theorem fitzhughNagumoNonlinear_apply (ρ u : ℝ) :
-    fitzhughNagumoNonlinear ρ u = -(1 + ρ) * u ^ 2 + u ^ 3 := rfl
+    fitzhughNagumoNonlinear ρ u = -(1 + ρ) * u ^ 2 + u ^ 3 := by rfl
 
 /-- Exact decomposition $u(1 - u)(\rho - u) = \rho u + (-(1 + \rho) u^2 + u^3)$ into linear and
 higher-order nonlinear parts. -/
 theorem isReactionSplitting_fitzhughNagumo (ρ : ℝ) :
     IsReactionSplitting (fitzhughNagumoReaction ρ)
-      (fitzhughNagumoLinear ρ) (fitzhughNagumoNonlinear ρ) := fun u ↦ by simp; ring
+      (fitzhughNagumoLinear ρ) (fitzhughNagumoNonlinear ρ) :=
+  ⟨fun u ↦ by simp; ring, fitzhughNagumoLinear_add ρ, fitzhughNagumoLinear_mul ρ⟩
 
 /-- Equilibrium root $u = 0$ of `fitzhughNagumoReaction ρ`. -/
 theorem fitzhughNagumoReaction_zero (ρ : ℝ) : fitzhughNagumoReaction ρ 0 = 0 := by simp
@@ -585,11 +632,12 @@ theorem fitzhughNagumoReaction_eq_zero_iff (ρ u : ℝ) :
 def newellWhiteheadReaction (u : ℝ) : ℝ := u * (1 - u ^ 2)
 
 /-- Curried unfolding equation for `newellWhiteheadReaction`. -/
-theorem newellWhiteheadReaction_def : newellWhiteheadReaction = fun u ↦ u * (1 - u ^ 2) := rfl
+theorem newellWhiteheadReaction_def : newellWhiteheadReaction = fun u ↦ u * (1 - u ^ 2) := by rfl
 
 /-- Pointwise evaluation of `newellWhiteheadReaction`. -/
 @[simp, grind =]
-theorem newellWhiteheadReaction_apply (u : ℝ) : newellWhiteheadReaction u = u * (1 - u ^ 2) := rfl
+theorem newellWhiteheadReaction_apply (u : ℝ) : newellWhiteheadReaction u = u * (1 - u ^ 2) := by
+  rfl
 
 /-- Setting $\rho = -1$ in the negated FitzHugh–Nagumo reaction $-u(1 - u)(\rho - u)$ yields the
 real Newell–Whitehead reaction $u(1 - u^2)$. -/
@@ -598,18 +646,18 @@ theorem neg_fitzhughNagumoReaction_neg_one (u : ℝ) :
 
 /-- Linear-nonlinear splitting $u(1 - u^2) = u + (-u^3)$ for `newellWhiteheadReaction`. -/
 theorem isReactionSplitting_newellWhitehead :
-    IsReactionSplitting newellWhiteheadReaction (fun u ↦ u) (fun u ↦ -u ^ 3) := fun u ↦ by
-  simp; ring
+    IsReactionSplitting newellWhiteheadReaction (fun u ↦ u) (fun u ↦ -u ^ 3) :=
+  ⟨fun u ↦ by simp; ring, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
 
 /-- Logistic Fisher reaction $F(u) = u(1 - u)$. -/
 def fisherReaction (u : ℝ) : ℝ := u * (1 - u)
 
 /-- Curried unfolding equation for `fisherReaction`. -/
-theorem fisherReaction_def : fisherReaction = fun u ↦ u * (1 - u) := rfl
+theorem fisherReaction_def : fisherReaction = fun u ↦ u * (1 - u) := by rfl
 
 /-- Pointwise evaluation of `fisherReaction`. -/
 @[simp, grind =]
-theorem fisherReaction_apply (u : ℝ) : fisherReaction u = u * (1 - u) := rfl
+theorem fisherReaction_apply (u : ℝ) : fisherReaction u = u * (1 - u) := by rfl
 
 /-- Equilibrium root $u = 0$ of `fisherReaction`. -/
 theorem fisherReaction_zero : fisherReaction 0 = 0 := by simp
@@ -619,25 +667,27 @@ theorem fisherReaction_one : fisherReaction 1 = 0 := by simp
 
 /-- Linear-nonlinear splitting $u(1 - u) = u + (-u^2)$ for `fisherReaction`. -/
 theorem isReactionSplitting_fisher :
-    IsReactionSplitting fisherReaction (fun u ↦ u) (fun u ↦ -u ^ 2) := fun u ↦ by simp; ring
+    IsReactionSplitting fisherReaction (fun u ↦ u) (fun u ↦ -u ^ 2) :=
+  ⟨fun u ↦ by simp; ring, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
 
 /-- Bistable cubic Allen–Cahn reaction $F(u) = u(1 - u^2)$. -/
 def allenCahnReaction (u : ℝ) : ℝ := u * (1 - u ^ 2)
 
 /-- Curried unfolding equation for `allenCahnReaction`. -/
-theorem allenCahnReaction_def : allenCahnReaction = fun u ↦ u * (1 - u ^ 2) := rfl
+theorem allenCahnReaction_def : allenCahnReaction = fun u ↦ u * (1 - u ^ 2) := by rfl
 
 /-- Pointwise evaluation of `allenCahnReaction`. -/
 @[simp, grind =]
-theorem allenCahnReaction_apply (u : ℝ) : allenCahnReaction u = u * (1 - u ^ 2) := rfl
+theorem allenCahnReaction_apply (u : ℝ) : allenCahnReaction u = u * (1 - u ^ 2) := by rfl
 
 /-- `allenCahnReaction` and `newellWhiteheadReaction` are identical functions on $\mathbb{R}$. -/
 theorem allenCahnReaction_eq_newellWhiteheadReaction :
-    allenCahnReaction = newellWhiteheadReaction := rfl
+    allenCahnReaction = newellWhiteheadReaction := by rfl
 
 /-- Linear-nonlinear splitting $u(1 - u^2) = u + (-u^3)$ for `allenCahnReaction`. -/
 theorem isReactionSplitting_allenCahn :
-    IsReactionSplitting allenCahnReaction (fun u ↦ u) (fun u ↦ -u ^ 3) := fun u ↦ by simp; ring
+    IsReactionSplitting allenCahnReaction (fun u ↦ u) (fun u ↦ -u ^ 3) :=
+  ⟨fun u ↦ by simp; ring, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
 
 /-- Generalized Fisher reaction $F_\alpha(u) = u(1 - u^\alpha)$ defined via real exponentiation
 `Real.rpow`. -/
@@ -645,12 +695,12 @@ noncomputable def generalizedFisherReaction (α u : ℝ) : ℝ := u * (1 - u ^ �
 
 /-- Curried unfolding equation for `generalizedFisherReaction`. -/
 theorem generalizedFisherReaction_def (α : ℝ) :
-    generalizedFisherReaction α = fun u ↦ u * (1 - u ^ α) := rfl
+    generalizedFisherReaction α = fun u ↦ u * (1 - u ^ α) := by rfl
 
 /-- Pointwise evaluation of `generalizedFisherReaction`. -/
 @[grind =]
 theorem generalizedFisherReaction_apply (α u : ℝ) :
-    generalizedFisherReaction α u = u * (1 - u ^ α) := rfl
+    generalizedFisherReaction α u = u * (1 - u ^ α) := by rfl
 
 /-- At exponent $\alpha = 1$, `generalizedFisherReaction` reduces to `fisherReaction`. -/
 @[simp]
@@ -677,7 +727,7 @@ theorem generalizedFisherReaction_one_right (α : ℝ) : generalizedFisherReacti
 `generalizedFisherReaction α`. -/
 theorem isReactionSplitting_generalizedFisher (α : ℝ) :
     IsReactionSplitting (generalizedFisherReaction α) (fun u ↦ u) (fun u ↦ -u * u ^ α) :=
-  fun u ↦ by rw [generalizedFisherReaction_apply]; ring
+  ⟨fun u ↦ by rw [generalizedFisherReaction_apply]; ring, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
 
 /-! ## Repaired Specializations of the Parabolic Residual -/
 

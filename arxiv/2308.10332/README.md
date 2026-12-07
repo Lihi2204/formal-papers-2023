@@ -1,12 +1,14 @@
 # Boson Operator Ordering Identities from Generalized Stirling and Eulerian Numbers
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-- **Paper**: Robert S. Maier, *Boson Operator Ordering Identities from Generalized Stirling and Eulerian Numbers*, `arXiv:2308.10332v1` (2023-08-20; published in *Adv. in Appl. Math.* 156 (2024), Paper No. 102678).
+- **Paper**: Robert S. Maier, *Boson Operator Ordering Identities from Generalized Stirling and Eulerian Numbers*, `arXiv:2308.10332v4` (2023-08-20; published in *Adv. in Appl. Math.* 156 (2024), Paper No. 102678).
 
 ### 1. Diagonal Factor in Generalized Vandermonde LDU Decomposition (Eq. (38))
 
-- **Compiled source location (`arXiv:2308.10332v1`)**: Section 4, Eq. (38) and the sentence immediately following it (`main.tex`, lines 1141–1147).
+- **Compiled source location (`arXiv:2308.10332v4`)**: Section 4, Eq. (38) and the sentence immediately following it (`main.tex`, lines 1141–1147).
 - **Note**: After establishing the LU decomposition $\mathcal{V}(\alpha, \beta; r) = \hat{\mathcal{S}}(\alpha, \beta; r)\,\mathcal{P}^t$ in Eq. (19) (`main.tex`, line 787), where $\hat{S}_{n,k}(\alpha, \beta; r) := \beta^k k!\, S_{n,k}(\alpha, \beta; r)$ (`main.tex`, line 714), lines 1141–1147 write the factorization in terms of the unscaled matrix $\mathcal{S}(\alpha, \beta; r)$ as
   $$
     \mathcal{V}(\alpha, \beta; r) = \mathcal{S}(\alpha, \beta; r)\,\mathcal{D}(\beta)\,\mathcal{P}^t,
@@ -17,7 +19,7 @@
 
 ### 2. Scaling Factor in Finite-Difference Formula for Split-Excess Coefficients
 
-- **Compiled source location (`arXiv:2308.10332v1`)**: Section 6, unnumbered displayed equation immediately following the split-excess cases of Theorem 6.5 (`main.tex`, lines 1838–1843).
+- **Compiled source location (`arXiv:2308.10332v4`)**: Section 6, unnumbered displayed equation immediately following the split-excess cases of Theorem 6.5 (`main.tex`, lines 1838–1843).
 - **Note**: Following Eq. (22a) of Theorem 4.1, which expresses the scaled number $\hat{S}_{n,k}(\alpha, \beta; r) = \beta^k k!\, S_{n,k}(\alpha, \beta; r)$ (`main.tex`, line 714), lines 1840–1842 write for $e, e' \ge 0$ ($L + R \ge 1$, $L' + R' \ge 1$):
   $$
     S_{n,k}(-e, -e';\, R - R') = \sum_{j=0}^k (-1)^{k-j}\, \frac{(R - R' - e' j)^{\overline{n}, e}}{j!\,(k - j)!}.
@@ -31,14 +33,14 @@
 - **Title**: *Boson Operator Ordering Identities from Generalized Stirling and Eulerian Numbers*
 - **Author(s)**: Robert S. Maier
 - **Copyright**: Copyright © 2023 Robert S. Maier (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.10332 (`arXiv:2308.10332v1`); DOI: https://doi.org/10.1016/j.aam.2024.102678; Adv. in Appl. Math. 156 (2024), Paper No. 102678, 34 pp
+- **Source**: https://arxiv.org/abs/2308.10332 (`arXiv:2308.10332v4`); DOI: https://doi.org/10.1016/j.aam.2024.102678; Adv. in Appl. Math. 156 (2024), Paper No. 102678, 34 pp
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, lemmas, propositions, theorems, corollaries, closed-form specializations, and the Section 5 integer-$r$ binomial-sum conjecture (Conjecture 5.3) of `arXiv:2308.10332v1` (`main.tex`, lines 1–2740). Every result is proved unconditionally in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms.
+This formalization covers all definitions, lemmas, propositions, theorems, corollaries, closed-form specializations, and the Section 5 integer-$r$ binomial-sum conjecture (Conjecture 5.3) of `arXiv:2308.10332v4` (`main.tex`, lines 1–2740). Every result is proved unconditionally in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms.
 
 Two minor scaling discrepancies in the compiled source text (at `main.tex`, lines 1141–1147 and lines 1840–1842) are documented with compiling counterexamples and amended statements in `## Formalization Notes`. The Section 5 heuristic conjecture (Conjecture 5.3; `main.tex`, lines 1459–1467) is proved unconditionally as a theorem for all $0 \le k \le n$ and $r \in \mathbb{Z}$.
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han,
-   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v1),
+   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v2),
    https://arxiv.org/abs/2305.09318. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ with its set-probability supremum characterization (Definition 3), coupling/marg
 convexity properties (Section III, Properties 1–4), bounded-expectation transfer (Yassaee–Aref–
 Gohari Lemma 5), empirical distributions `empiricalPMF` and `jointEmpiricalPMF` (Eq. (1), bridged
 to `TauCeti.Probability.empiricalMeasureOfFintype`), and time-mixed marginals `timeMixedMarginal`
-(Section V) from Niu–Gündüz–Bai–Han (`arXiv:2305.09318v1`).
+(Section V) from Niu–Gündüz–Bai–Han (`arXiv:2305.09318v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ to `TauCeti.Probability.empiricalMeasureOfFintype`), and time-mixed marginals `t
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2305.09318v1`):
+In `main.tex` (`arXiv:2305.09318v2`):
 - Section II, Eq. (1) (lines 180–184) & Section V, lines 595–603:
   `empiricalPMF` through `pmfTVDist_timeMixedMarginal_le_expect_empirical`.
 - Section II, Definition 3 (lines 222–227) & Section III, Properties 1–4 (lines 340–355):

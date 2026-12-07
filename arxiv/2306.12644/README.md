@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2306.12644`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical model, distributionally
 robust chance-constraint theory, bilevel MPEC reformulation, Bayesian optimization calibration loop,
 and variational-inequality / potential-game equilibrium analysis from Yifu Ding and Benjamin Hobbs,
@@ -216,7 +218,7 @@ specifications (`IsWellPosedMarket`) and canonical Euclidean/measure-theoretic c
 - **Title**: *Joint Chance-constrained Game for Coordinating Renewable Microgrids with Service Delivery Risk: A Bayesian Optimization Approach*
 - **Author(s)**: Yifu Ding, Benjamin Hobbs
 - **Copyright**: Copyright © 2023 Yifu Ding, Benjamin Hobbs (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.12644 (`arXiv:2306.12644`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2306.12644 (`arXiv:2306.12644v3`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

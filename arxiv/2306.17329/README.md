@@ -1,5 +1,7 @@
 # Kernel ε-Greedy for Multi-Armed Bandits with Covariates (`arXiv:2306.17329`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Sakshi Arya** and **Bharath K. Sriperumbudur**, *Kernel $\epsilon$-Greedy for Multi-Armed Bandits with Covariates* (`arXiv:2306.17329v2`), covering all mathematical definitions, assumptions $(\mathcal{A}_1)$–$(\mathcal{A}_6)$, Lemma 1, Theorems 1–5, Algorithm 1's implementable Gram-matrix estimator, Remarks 1–4, sharp repairs with counterexamples for local source discrepancies, and continuous-measure joint non-vacuity witnesses.
 
 ## Source & Attribution

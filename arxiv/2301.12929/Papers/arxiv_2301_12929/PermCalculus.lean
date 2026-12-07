@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Anson Bastos, Kuldeep Singh, Abhishek
    Nadgeri, Johannes Hoffart, Toyotaro Suzumura, Manish Singh, "Can Persistent Homology provide
    an efficient alternative for Evaluation of Knowledge Graph Completion Methods?",
-   arXiv:2301.12929 (v1), https://arxiv.org/abs/2301.12929. Original paper copyright (c) 2023
+   arXiv:2301.12929 (v2), https://arxiv.org/abs/2301.12929. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -43,7 +43,7 @@ documenting the half-space orientation and variance-invariance boundary conditio
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.12929v1`):
+- `main.tex` (`arXiv:2301.12929v2`):
   - Definition `Expected Ranking(ER)` (lines 443–446): `expectedRanking`,
     `expectedRankingDensity`.
   - Definition `PERM` (lines 448–451): `perm`, `permDensity`, `perm_gaussianReal`.

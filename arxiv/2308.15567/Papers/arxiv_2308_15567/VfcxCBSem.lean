@@ -203,8 +203,7 @@ def vfcxCbsemExecProgCorrect (K : Arch) (s : VfcxStmt) (q : VfcxExpr) : Prop :=
 
 /-- Equivalence between `vfcxCbsemExecProgCorrect` and 0-argument `vfcxCbsemExecFuncCorrect`. -/
 theorem vfcxCbsemExecProgCorrect_eq_func (K : Arch) (s : VfcxStmt) (q : VfcxExpr) :
-    vfcxCbsemExecProgCorrect K s q ↔ vfcxCbsemExecFuncCorrect K ∅ (.eBool true) s q := by
-  rfl
+    vfcxCbsemExecProgCorrect K s q ↔ vfcxCbsemExecFuncCorrect K ∅ (.eBool true) s q := by rfl
 
 /-! ### Frame / Domain Preservation Lemmas and Soundness of Symbolic Execution -/
 
@@ -348,16 +347,14 @@ theorem vfcx_symexec_stmt_sound (K : Arch) (q : VfcxExpr) (s : VfcxStmt) :
 
 /-- **Theorem (Soundness of symbolic execution of a function with respect to `cbsem`)**
 (`thm:vfcx_symexec__vfcx_cbsem.exec_func_sound`, `main.tex:565-575`). -/
-theorem vfcx_symexec_exec_func_sound (K : Arch) (xs : List String)
+theorem vfcx_symexec_exec_func_sound (K : Arch) (xs : Finset String)
     (p : VfcxExpr) (s : VfcxStmt) (q : VfcxExpr)
     (hse : vfcxSymExecFuncCorrect K xs p s q) :
-    vfcxCbsemExecFuncCorrect K xs.toFinset p s q := by
+    vfcxCbsemExecFuncCorrect K xs p s q := by
   intro σ hwb heqv hsub hp
   rw [vfcxSymExecFuncCorrect_iff] at hse
   have hstmt : vfcxSymExecStmt K q s σ fun _ => False := by
-    have hprod := forZs_apply hse hwb
-      (fun y hy => (heqv.apply (by simpa using hy)).symm)
-      (fun y hy => hsub (by simpa using hy))
+    have hprod := forZsSet_apply hse hwb (fun y hy => (heqv.apply hy).symm) (fun y hy => hsub hy)
     exact hprod hp
   rcases vfcx_symexec_stmt_sound K q s σ (fun _ => False) hwb hstmt with
     ⟨_, _, _, _, _, hfalse⟩ | ⟨σ', v, hex, _, hq⟩ | hinf
@@ -371,8 +368,7 @@ theorem vfcx_symexec_exec_prog_sound (K : Arch) (s : VfcxStmt) (q : VfcxExpr)
     (hse : vfcxSymExecProgCorrect K s q) :
     vfcxCbsemExecProgCorrect K s q := by
   rw [vfcxSymExecProgCorrect_eq_func] at hse
-  simpa [vfcxCbsemExecProgCorrect] using
-    vfcx_symexec_exec_func_sound K [] (.eBool true) s q hse
+  exact vfcx_symexec_exec_func_sound K ∅ (.eBool true) s q hse
 
 /-! ### Semantic Preservation of `simplifyVfStmt` (`main.tex:327`) -/
 
@@ -380,6 +376,7 @@ theorem vfcx_symexec_exec_prog_sound (K : Arch) (s : VfcxStmt) (q : VfcxExpr)
 theorem vfcxExecStmt_seq_skip_iff (K : Arch) (s : VfcxStmt) (σ σ' : VfcxStore)
     (out : VfcxOutcome) :
     VfcxExecStmt K (.sSeq s .sSkip) σ σ' out ↔ VfcxExecStmt K s σ σ' out := by
+  cases K
   constructor
   · intro h
     cases h with
@@ -482,5 +479,103 @@ theorem simplifyVfStmt_exec_iff (K : Arch) (s : VfcxStmt) :
         cases hw
         exact .whileTrueRet hc ((ih _ _ _).mpr hb)
       | _ => cases hw
+
+/-- A statement whose simplification is `sSkip` cannot diverge coinductively. -/
+private theorem not_execInf_of_simplify_eq_skip {K : Arch} {s : VfcxStmt}
+    (hs : simplifyVfStmt s = .sSkip) : ∀ σ, ¬ VfcxExecInfStmt K s σ := by
+  induction s with
+  | sSkip => intro σ h; cases h.unfold
+  | sAssign _ _ => intro σ h; cases h.unfold
+  | sReturn _ => intro σ h; cases h.unfold
+  | sLet _ _ _ | sIf _ _ _ | sWhile _ _ _ => simp at hs
+  | sSeq s1 s2 ih1 ih2 =>
+    intro σ h
+    rw [simplifyVfStmt_seq] at hs
+    cases hs2 : simplifyVfStmt s2 with
+    | sSkip =>
+      simp only [hs2] at hs
+      cases h.unfold with
+      | seqLeft h1' => exact ih1 hs σ h1'
+      | seqRight _ h2' => exact ih2 hs2 _ h2'
+    | sSeq _ _ | sLet _ _ _ | sAssign _ _ | sIf _ _ _ | sWhile _ _ _ | sReturn _ =>
+      simp [hs2] at hs
+
+/-- `simplifyVfStmt` preserves coinductive diverging big-step execution (`main.tex:327`). -/
+theorem simplifyVfStmt_execInf_iff (K : Arch) (s : VfcxStmt) :
+    ∀ σ, VfcxExecInfStmt K (simplifyVfStmt s) σ ↔ VfcxExecInfStmt K s σ := by
+  intro σ
+  constructor
+  · intro h
+    refine VfcxExecInfStmt.coind
+      (R := fun s σ => VfcxExecInfStmt K (simplifyVfStmt s) σ) ?_ h
+    intro s₀ σ₀ h₀
+    cases s₀ with
+    | sSkip => simp only [simplifyVfStmt_skip] at h₀; cases h₀.unfold
+    | sAssign x e => simp only [simplifyVfStmt_assign] at h₀; cases h₀.unfold
+    | sReturn e => simp only [simplifyVfStmt_return] at h₀; cases h₀.unfold
+    | sLet x e body =>
+      simp only [simplifyVfStmt_let] at h₀
+      cases h₀.unfold with
+      | letBody hx he hb => exact .letBody hx he hb
+    | sIf cond s1 s2 =>
+      simp only [simplifyVfStmt_if] at h₀
+      cases h₀.unfold with
+      | ifTrue hc h1 => exact .ifTrue hc h1
+      | ifFalse hc h2 => exact .ifFalse hc h2
+    | sWhile cond inv body =>
+      simp only [simplifyVfStmt_while] at h₀
+      cases h₀.unfold with
+      | whileBody hc hb => exact .whileBody hc hb
+      | whileLoop hc hb hw =>
+        exact .whileLoop hc ((simplifyVfStmt_exec_iff K body σ₀ _ .normal).mp hb)
+          (simplifyVfStmt_while cond inv body ▸ hw)
+    | sSeq s1 s2 =>
+      rw [simplifyVfStmt_seq] at h₀
+      cases hs2 : simplifyVfStmt s2 with
+      | sSkip =>
+        simp only [hs2] at h₀
+        exact .seqLeft h₀
+      | sSeq _ _ | sLet _ _ _ | sAssign _ _ | sIf _ _ _ | sWhile _ _ _ | sReturn _ =>
+        simp only [hs2] at h₀
+        cases h₀.unfold with
+        | seqLeft h1 => exact .seqLeft h1
+        | seqRight h1 h2 =>
+          exact .seqRight ((simplifyVfStmt_exec_iff K s1 σ₀ _ .normal).mp h1) (hs2 ▸ h2)
+  · intro h
+    refine VfcxExecInfStmt.coind
+      (R := fun s' σ => ∃ s, s' = simplifyVfStmt s ∧ VfcxExecInfStmt K s σ) ?_ ⟨s, rfl, h⟩
+    rintro s' σ₀ ⟨s₀, rfl, h₀⟩
+    induction s₀ generalizing σ₀ with
+    | sSkip | sAssign _ _ | sReturn _ => cases h₀.unfold
+    | sLet x e body =>
+      simp only [simplifyVfStmt_let]
+      cases h₀.unfold with
+      | letBody hx he hb => exact .letBody hx he ⟨body, rfl, hb⟩
+    | sIf cond s1 s2 =>
+      simp only [simplifyVfStmt_if]
+      cases h₀.unfold with
+      | ifTrue hc h1 => exact .ifTrue hc ⟨s1, rfl, h1⟩
+      | ifFalse hc h2 => exact .ifFalse hc ⟨s2, rfl, h2⟩
+    | sWhile cond inv body =>
+      simp only [simplifyVfStmt_while]
+      cases h₀.unfold with
+      | whileBody hc hb => exact .whileBody hc ⟨body, rfl, hb⟩
+      | whileLoop hc hb hw =>
+        exact .whileLoop hc ((simplifyVfStmt_exec_iff K body σ₀ _ .normal).mpr hb)
+          ⟨.sWhile cond inv body, (simplifyVfStmt_while cond inv body).symm, hw⟩
+    | sSeq s1 s2 ih1 _ =>
+      rw [simplifyVfStmt_seq]
+      cases hs2 : simplifyVfStmt s2 with
+      | sSkip =>
+        simp only
+        cases h₀.unfold with
+        | seqLeft h1 => exact ih1 _ h1
+        | seqRight _ h2 => exact False.elim (not_execInf_of_simplify_eq_skip hs2 _ h2)
+      | sSeq _ _ | sLet _ _ _ | sAssign _ _ | sIf _ _ _ | sWhile _ _ _ | sReturn _ =>
+        simp only
+        cases h₀.unfold with
+        | seqLeft h1 => exact .seqLeft ⟨s1, rfl, h1⟩
+        | seqRight h1 h2 =>
+          exact .seqRight ((simplifyVfStmt_exec_iff K s1 σ₀ _ .normal).mpr h1) ⟨s2, hs2.symm, h2⟩
 
 end Papers.arxiv_2308_15567

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Borisevich, "Optimal Modulation
-   Current for Gain-Switching Lasers", arXiv:2310.14613 (v1), https://arxiv.org/abs/2310.14613.
+   Current for Gain-Switching Lasers", arXiv:2310.14613 (v2), https://arxiv.org/abs/2310.14613.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Pulse Duration, Energy Efficiency Trade-Off, and Slew-Rate Constraints
 
 This module formalizes Section 2.3 (*Pulse Duration*) of Alex Borisevich's
-*Optimal Modulation Current for Gain-Switching Lasers* (`arXiv:2310.14613v1`),
+*Optimal Modulation Current for Gain-Switching Lasers* (`arXiv:2310.14613v2`),
 under standard Lean axioms:
 
 1. **Closed-Form Minimal Ohmic Loss $J(T)$**: closed-form evaluation

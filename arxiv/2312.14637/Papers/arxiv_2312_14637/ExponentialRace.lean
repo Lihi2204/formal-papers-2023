@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 John Fry, Tom Brighton, and Silvio Fanzon, "Faster identification of faster Formula 1 drivers
-via time-rank duality", arXiv:2312.14637 (v1), https://arxiv.org/abs/2312.14637 (Economics
+via time-rank duality", arXiv:2312.14637 (v2), https://arxiv.org/abs/2312.14637 (Economics
 Letters, 237, 111671, 2024, https://doi.org/10.1016/j.econlet.2024.111671). Original paper
 copyright (c) 2023-2024 John Fry, Tom Brighton, and Silvio Fanzon, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
@@ -15,7 +15,7 @@ public import Papers.arxiv_2312_14637.WeibullRace
 /-!
 # Exponential Formula 1 races, winning probabilities, and bookmakers' odds calibration
 
-This module formalizes Section 2 of Fry, Brighton, and Fanzon (`arXiv:2312.14637v1`), modeling a
+This module formalizes Section 2 of Fry, Brighton, and Fanzon (`arXiv:2312.14637v2`), modeling a
 Formula 1 race with $n$ cars whose finishing times $T_1, \dots, T_n$ are independent exponential
 random variables with positive rate parameters $\lambda_1, \dots, \lambda_n$.
 
@@ -56,7 +56,7 @@ bookmakers' fractional odds into raw and Štrumbelj-renormalized implied winning
 
 ## Source correspondence
 
-* Section 2, lines 86–120, and Appendix, line 298 (`arXiv:2312.14637v1`):
+* Section 2, lines 86–120, and Appendix, line 298 (`arXiv:2312.14637v2`):
   * Proposition 1(i) (lines 95–98): `Papers.arxiv_2312_14637.hasLaw_min_expMeasure`,
     `Papers.arxiv_2312_14637.hasLaw_finsetInf_expMeasure`.
   * Proposition 1(ii) (lines 99–102):
@@ -91,7 +91,7 @@ section Proposition1
 
 variable {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω} {T : ι → Ω → ℝ} {lam : ι → ℝ}
 
-/-- **Proposition 1(i)** (`arXiv:2312.14637v1`, Section 2, lines 95–98): if $T_1, \dots, T_n$ are
+/-- **Proposition 1(i)** (`arXiv:2312.14637v2`, Section 2, lines 95–98): if $T_1, \dots, T_n$ are
 independent and exponentially distributed with positive parameters $\lambda_1, \dots, \lambda_n$,
 then $\min_i T_i \sim \exp(\sum_i \lambda_i)$. Derived as the $k = 1$ special case of
 Proposition 2(i). -/
@@ -121,7 +121,7 @@ theorem hasLaw_finsetInf_expMeasure {s : Finset ι} (hs : s.Nonempty)
 
 variable {X Y : Ω → ℝ} {lamX lamY : ℝ}
 
-/-- **Proposition 1(ii)** (`arXiv:2312.14637v1`, Section 2, lines 99–102): if
+/-- **Proposition 1(ii)** (`arXiv:2312.14637v2`, Section 2, lines 99–102): if
 $X \sim \exp(\lambda_X)$ and $Y \sim \exp(\lambda_Y)$ are independent with
 $\lambda_X, \lambda_Y > 0$, then $\Pr(X \le Y) = \lambda_X / (\lambda_X + \lambda_Y)$. Derived as
 the $k = 1$ special case of Proposition 2(ii). -/
@@ -146,7 +146,7 @@ theorem measureReal_lt_of_indepFun_expMeasure
   rw [← rateWeibullMeasure_one_eq_expMeasure] at hX hY
   exact measureReal_lt_of_indepFun_rateWeibullMeasure hXY hX hY hlamX hlamY zero_lt_one
 
-/-- **Proposition 1(iii)** (`arXiv:2312.14637v1`, Section 2, lines 103–107): in a Formula 1 race
+/-- **Proposition 1(iii)** (`arXiv:2312.14637v2`, Section 2, lines 103–107): in a Formula 1 race
 with finitely many cars whose finishing times $T_i \sim \exp(\lambda_i)$ are independent with
 $\lambda_i > 0$, the probability that car $j$ wins ($\forall i, T_j \le T_i$) is
 $\lambda_j / \sum_i \lambda_i$. Derived as the $k = 1$ special case of Proposition 2(iii). -/
@@ -234,7 +234,7 @@ section Calibration
 variable {ι : Type*} [Fintype ι]
 
 /-- The closed-form race-winning probability $\lambda_j / \sum_i \lambda_i$ of car $j$ under
-rate parameters $\lambda$ (`arXiv:2312.14637v1`, Proposition 1(iii) and Proposition 2(iii)). -/
+rate parameters $\lambda$ (`arXiv:2312.14637v2`, Proposition 1(iii) and Proposition 2(iii)). -/
 def raceWinProb (lam : ι → ℝ) (j : ι) : ℝ :=
   lam j / ∑ i, lam i
 
@@ -305,7 +305,7 @@ theorem measureReal_forall_le_rateWeibullMeasure_eq_raceWinProb
   measureReal_forall_le_rateWeibullMeasure j hindep hlaw hlam hk
 
 /-- The Residual Sum of Squares (RSS) objective from Section 2, Equation (1) (line 113) of
-`arXiv:2312.14637v1`, measuring the squared Euclidean discrepancy between the model race-winning
+`arXiv:2312.14637v2`, measuring the squared Euclidean discrepancy between the model race-winning
 probabilities $\lambda_i / \sum_j \lambda_j$ and target win probabilities $p_i$. -/
 def raceWinRSS (lam p : ι → ℝ) : ℝ :=
   ∑ i, (raceWinProb lam i - p i) ^ 2
@@ -354,7 +354,7 @@ theorem raceWinRSS_const_mul_self_eq_zero {p : ι → ℝ} {c : ℝ} (hc : c ≠
 
 /-- Conversion of bookmakers' fractional odds $o$ (quoted as $o / 1$, satisfying
 $(1 - p) / p = o$) into the unnormalized raw win probability $p = (1 + o)^{-1}$
-(`arXiv:2312.14637v1`, Section 2, lines 116–119). -/
+(`arXiv:2312.14637v2`, Section 2, lines 116–119). -/
 def oddsToRawProb (o : ℝ) : ℝ :=
   (1 + o)⁻¹
 
@@ -383,7 +383,7 @@ theorem one_sub_div_oddsToRawProb {o : ℝ} (ho : -1 < o) :
   ring
 
 /-- For $p > 0$ and $o > -1$, the bookmakers' odds relation $(1 - p) / p = o$ holds if and only if
-$p = (1 + o)^{-1}$ (`arXiv:2312.14637v1`, Section 2, line 118). -/
+$p = (1 + o)^{-1}$ (`arXiv:2312.14637v2`, Section 2, line 118). -/
 theorem one_sub_div_eq_iff_eq_oddsToRawProb {p o : ℝ} (hp : 0 < p) (ho : -1 < o) :
     (1 - p) / p = o ↔ p = oddsToRawProb o := by
   have hp0 : p ≠ 0 := hp.ne'
@@ -399,19 +399,19 @@ theorem one_sub_div_eq_iff_eq_oddsToRawProb {p o : ℝ} (hp : 0 < p) (ho : -1 < 
       rw [h, inv_mul_cancel₀ ho1]
     linarith
 
-/-- Explicit check from Section 2, line 118 of `arXiv:2312.14637v1`: odds of $25/1$ for a Lewis
+/-- Explicit check from Section 2, line 118 of `arXiv:2312.14637v2`: odds of $25/1$ for a Lewis
 Hamilton victory correspond to raw win probability $p = 1/26$. -/
 theorem oddsToRawProb_twenty_five : oddsToRawProb 25 = 1 / 26 := by
   rw [oddsToRawProb_def]
   norm_num
 
 /-- Explicit verification of the Lewis Hamilton $25/1$ odds equation
-$(1 - p) / p = 25$ at $p = 1/26$ (`arXiv:2312.14637v1`, Section 2, line 118). -/
+$(1 - p) / p = 25$ at $p = 1/26$ (`arXiv:2312.14637v2`, Section 2, line 118). -/
 theorem lewisHamilton_odds_check : (1 - (1 / 26 : ℝ)) / (1 / 26) = 25 := by
   norm_num
 
 /-- Štrumbelj (2014) renormalization of bookmakers' fractional odds $o_1, \dots, o_n$ into implied
-race-winning probabilities summing to $1$ (`arXiv:2312.14637v1`, Section 2, line 120, and fourth
+race-winning probabilities summing to $1$ (`arXiv:2312.14637v2`, Section 2, line 120, and fourth
 column of Table 1). -/
 def oddsToImpliedProb (o : ι → ℝ) (i : ι) : ℝ :=
   raceWinProb (fun j ↦ oddsToRawProb (o j)) i
@@ -435,7 +435,7 @@ theorem oddsToImpliedProb_lt_one {o : ι → ℝ} (hcard : 2 ≤ Fintype.card ι
   raceWinProb_lt_one hcard (fun j ↦ oddsToRawProb_pos (ho j)) i
 
 /-- The Štrumbelj-renormalized implied winning probabilities sum to $1$ across all drivers
-(`arXiv:2312.14637v1`, Section 2, line 120). -/
+(`arXiv:2312.14637v2`, Section 2, line 120). -/
 @[simp]
 theorem sum_oddsToImpliedProb [Nonempty ι] {o : ι → ℝ} (ho : ∀ j, -1 < o j) :
     ∑ i, oddsToImpliedProb o i = 1 :=

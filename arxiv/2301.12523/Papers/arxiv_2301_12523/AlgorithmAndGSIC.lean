@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ousmane Ndiaye, Peter Arnaud Kidoudou, and Hervé Tale Kalachi, "Generalized Subspace Subcodes in
-the Rank Metric", arXiv:2301.12523 (v1), https://arxiv.org/abs/2301.12523. Original paper
+the Rank Metric", arXiv:2301.12523 (v2), https://arxiv.org/abs/2301.12523. Original paper
 copyright (c) 2023 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 
 This module formalizes the algorithmic and cryptographic results in Section 4.2 (lines 620–642)
 and Section 6 (`\label{sec:application}`, lines 675–722) of Ndiaye--Kidoudou--Kalachi
-(*Generalized Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v1`):
+(*Generalized Subspace Subcodes in the Rank Metric*, `arXiv:2301.12523v2`):
 
 1. **Expanded generator matrix of Gabidulin codes (Section 4.2 Proposition, lines 621–623)**:
    - `expGenMat_gabidulinGenMat_block`: general `(i, j)` block
@@ -75,7 +75,7 @@ and Section 6 (`\label{sec:application}`, lines 675–722) of Ndiaye--Kidoudou--
 
 ## Source correspondence
 
-* `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v1`),
+* `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v2`),
   Section 4.2 (Proposition, line 621; Algorithm 1 `\label{alg:cap}`, lines 625–641) and
   Section 6 (`\label{sec:application}`, Problem 1 `\label{prob1}`, lines 675–722).
 

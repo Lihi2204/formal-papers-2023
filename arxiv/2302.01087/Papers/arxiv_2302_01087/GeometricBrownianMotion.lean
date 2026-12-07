@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven D Miller, "A Cluster Expansion Proof
-   That The Stochastic Exponential Of A Brownian Motion Is A Martingale", arXiv:2302.01087 (v1),
-   https://arxiv.org/abs/2302.01087v1. Original paper copyright (c) 2023 the author(s), licensed
+   That The Stochastic Exponential Of A Brownian Motion Is A Martingale", arXiv:2302.01087 (v2),
+   https://arxiv.org/abs/2302.01087v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ This module formalizes under standard Lean axioms the deterministic linear growt
 geometric Brownian motion with deterministic time-varying volatility, its `C²` and logarithmic
 Itô expansions, strong-solution uniqueness, unconditional expectation formulas via the cluster
 expansion, Wiener-space errata counterexamples, and the end-to-end Wiener-space joint benchmark
-for `arXiv:2302.01087v1`:
+for `arXiv:2302.01087v2`:
 
 1. **Deterministic linear growth ODE baseline**: defines `detExpGrowth`, establishes its ODE
    derivative, unique initial-value characterization, integral equation on `(0, t]`, and the
@@ -94,21 +94,21 @@ for `arXiv:2302.01087v1`:
 
 ## Source correspondence
 
-* `arXiv:2302.01087v1`, Section 1, lines 99–100 (deterministic growth ODE `dX(t) = α X(t) dt` and
+* `arXiv:2302.01087v2`, Section 1, lines 99–100 (deterministic growth ODE `dX(t) = α X(t) dt` and
   large-time trichotomy): `detExpGrowth`, `hasDerivAt_detExpGrowth`,
   `eq_detExpGrowth_of_hasDerivAt`, `detExpGrowth_eq_add_integral`,
   `tendsto_detExpGrowth_atTop_of_pos`, `tendsto_detExpGrowth_zero_of_neg`,
   `detExpGrowth_of_zero_drift`.
-* `arXiv:2302.01087v1`, Section 1, Eqs. (1.9) & (1.12), lines 100–103 & 115–118:
+* `arXiv:2302.01087v2`, Section 1, Eqs. (1.9) & (1.12), lines 100–103 & 115–118:
   `geomBrownianDrift`, `geomBrownianDrift_one_initial`, `geomBrownianDrift_zero_drift_one_initial`,
   `geomBrownianDrift_pos`, `geomBrownianDrift_zero_time_ae_eq`,
   `geomBrownianDrift_ae_eq_exp_horizonWhiteNoiseL2`, `isItoProcess_geomBrownianDrift`,
   `geomBrownianDrift_sde_indist`.
-* `arXiv:2302.01087v1`, Section 1, Eq. (1.10), lines 103–109:
+* `arXiv:2302.01087v2`, Section 1, Eq. (1.10), lines 103–109:
   `isItoProcess_comp_geomBrownianDrift`, `comp_geomBrownianDrift_indist`,
   `isItoProcess_comp_contDiff_geomBrownianDrift`, `comp_contDiff_geomBrownianDrift_indist`,
   `errata_eq_1_10_missing_sq_state_counterexample`.
-* `arXiv:2302.01087v1`, Section 1, Eqs. (1.11)–(1.13), lines 110–124:
+* `arXiv:2302.01087v2`, Section 1, Eqs. (1.11)–(1.13), lines 110–124:
   `isItoProcess_log_geomBrownianDrift`, `log_geomBrownianDrift_indist`,
   `eq_geomBrownianDrift_indist_of_positive_sde`, `eq_geomBrownianDrift_indist_of_initial`,
   `integrable_geomBrownianDrift`,
@@ -119,18 +119,18 @@ for `arXiv:2302.01087v1`:
   `tendsto_integral_geomBrownianDrift_zero_of_neg`,
   `integral_geomBrownianDrift_of_zero_drift`,
   `errata_eq_1_12_initial_value_scaling`.
-* `arXiv:2302.01087v1`, Section 1, Eqs. (1.5)–(1.13) & Section 2, Theorem 2.8 & Corollary 2.9:
+* `arXiv:2302.01087v2`, Section 1, Eqs. (1.5)–(1.13) & Section 2, Theorem 2.8 & Corollary 2.9:
   `wiener_cluster_expansion_joint_benchmark`.
 
 ## Formalization Notes
 
-* `arXiv:2302.01087v1`, Section 1, Eq. (1.10), lines 106–107: in the `C²` Itô expansion of
+* `arXiv:2302.01087v2`, Section 1, Eq. (1.10), lines 106–107: in the `C²` Itô expansion of
   `f(X(t))` for `dX(t) = α X(t) dt + ψ(t) X(t) dB(t)`, the quadratic variation differential
   `d[X, X](t)` is written as `|ψ(t)|^2 dt` rather than `|ψ(t)|^2 |X(t)|^2 dt` (whereas Eq. (1.11)
   subsequently restores `|ψ(t)|^2 |X(t)|^2 dt`); witnessed on `stdWienerInfinitePi` by
   `errata_eq_1_10_missing_sq_state_counterexample` and repaired in
   `isItoProcess_comp_geomBrownianDrift` and `comp_geomBrownianDrift_indist`.
-* `arXiv:2302.01087v1`, Section 1, Eqs. (1.12)–(1.13), lines 117–124: the final equalities
+* `arXiv:2302.01087v2`, Section 1, Eqs. (1.12)–(1.13), lines 117–124: the final equalities
   `= exp(α t) Z(t)` and `= exp(α t) E Z(t)` omit the initial factor `X(0)` when `X(0) ≠ 1`;
   witnessed on `stdWienerInfinitePi` for `X(0) = 2` by `errata_eq_1_12_initial_value_scaling` and
   stated with general `x₀` in `geomBrownianDrift`, `eq_geomBrownianDrift_indist_of_positive_sde`,

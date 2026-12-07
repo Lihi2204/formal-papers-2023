@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Claudio Bórquez, Byron Droguett, "Casimir
-   effect of a rough membrane in 2+1 Horava-Lifshitz theory", arXiv:2312.01997 (v1),
+   effect of a rough membrane in 2+1 Horava-Lifshitz theory", arXiv:2312.01997 (v2),
    https://arxiv.org/abs/2312.01997, DOI: https://doi.org/10.1140/epjc/s10052-024-12420-6.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Vect
 # Section 2: Flattening Coordinates, Pullback Metric, and Perturbative Spectrum
 
 Formalization of Section 2 of Bórquez and Droguett (*Casimir effect of a rough membrane in
-2+1 Horava-Lifshitz theory*, `arXiv:2312.01997v1`, *Eur. Phys. J. C* 84, 62 (2024)):
+2+1 Horava-Lifshitz theory*, `arXiv:2312.01997v2`, *Eur. Phys. J. C* 84, 62 (2024)):
 
 1. Coordinate flattening diffeomorphism `flattenMap` / `flattenInv`, induced spatial metric
    `roughMetricMatrix`, its determinant, inverse `roughMetricInv`, pullback from the Euclidean
@@ -48,7 +48,7 @@ Formalization of Section 2 of Bórquez and Droguett (*Casimir effect of a rough 
    condition, and `L → ∞` asymptotic vanishing for `periodicRoughness`.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2312.01997v1`), Section 2 (lines 147–336).
+- `main.tex` (`arXiv:2312.01997v2`), Section 2 (lines 147–336).
 
 ## Formalization notes
 - `main.tex:334` claims that periodicity of `h` implies vanishing of the `cos(2mπ u)` Fourier

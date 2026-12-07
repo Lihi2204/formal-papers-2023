@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aniruddha Biswas, Palash Sarkar, "Counting
-   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v1),
+   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v3),
    https://arxiv.org/abs/2304.14069. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Order.Interval.Finset.Nat
 # Binomial Transform Decomposition and Monotone-to-Unate Reduction
 
 Formalizes Propositions 1 and 2, Equation (4), the count reduction formulas of Subsection 3.2, and
-small-$n$ checks from Biswas and Sarkar (`arXiv:2304.14069v1`).
+small-$n$ checks from Biswas and Sarkar (`arXiv:2304.14069v3`).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ small-$n$ checks from Biswas and Sarkar (`arXiv:2304.14069v1`).
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2304.14069v1`):
+`main.tex` (`arXiv:2304.14069v3`):
 
 - Proposition 1, Equations (2)–(3) (`main.tex:272-284`):
   `extendWithFalse`, `isNonDegenerate_restrictToPivotal`, `pivotalCoords_comp_orderEmbOfFin`,

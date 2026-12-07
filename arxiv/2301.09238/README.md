@@ -1,5 +1,7 @@
 # Entropy of Local Homeomorphisms With Applications to Infinite Alphabet Shift Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Daniel Gonçalves, Danilo Royer, and Felipe Augusto Tasca,
 *Entropy of local homeomorphisms with applications to infinite alphabet shift spaces*
 (`arXiv:2301.09238`).
@@ -146,7 +148,7 @@ satisfying all standing assumptions of the paper and a proof of the amended stat
 - **Title**: *Entropy of Local Homeomorphisms With Applications to Infinite Alphabet Shift Spaces*
 - **Author(s)**: Daniel Gonçalves, Danilo Royer, Felipe Augusto Tasca
 - **Copyright**: Copyright © 2023 Daniel Gonçalves, Danilo Royer, Felipe Augusto Tasca (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.09238 (`arXiv:2301.09238`); DOI: https://doi.org/10.1093/imrn/rnad205; International Mathematics Research Notices
+- **Source**: https://arxiv.org/abs/2301.09238 (`arXiv:2301.09238v1`); DOI: https://doi.org/10.1093/imrn/rnad205; International Mathematics Research Notices
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

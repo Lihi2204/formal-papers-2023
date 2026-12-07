@@ -1,14 +1,16 @@
-# Bridging Algorithmic Information Theory and Machine Learning: A New Approach to Kernel Learning (`arXiv:2311.12624v1`)
+# Bridging Algorithmic Information Theory and Machine Learning: A New Approach to Kernel Learning (`arXiv:2311.12624v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record the compiled-source mathematical discrepancies and conventions identified while formalizing Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *"Bridging Algorithmic Information Theory and Machine Learning: A New Approach to Kernel Learning"* (`arXiv:2311.12624v1`, `main_accepted_29032024_arxiv.tex`), together with their compiling Lean 4 counterexamples and amended statements.
+The notes below record the compiled-source mathematical discrepancies and conventions identified while formalizing Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *"Bridging Algorithmic Information Theory and Machine Learning: A New Approach to Kernel Learning"* (`arXiv:2311.12624v3`, `main_accepted_29032024_arxiv.tex`), together with their compiling Lean 4 counterexamples and amended statements.
 
 ---
 
 ### 1. Appendix A, Example (6): Squared-Distance Triangular Kernel
 
-- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v1`), Appendix A, Example (6), line 480.
+- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v3`), Appendix A, Example (6), line 480.
 - **Source Statement**: Lists the function
   $$K(x, y) = \max\left\{0,\, 1 - \frac{\|x - y\|_2^2}{\sigma^2}\right\}, \qquad \sigma > 0,$$
   as an example of a reproducing kernel on a compact domain $\mathcal{X} \subset \mathbb{R}^n$.
@@ -26,7 +28,7 @@ The notes below record the compiled-source mathematical discrepancies and conven
 
 ### 2. Appendix A, Example (7): Radial Locally Periodic Kernel in Dimension $n \ge 2$
 
-- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v1`), Appendix A, Example (7), line 481.
+- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v3`), Appendix A, Example (7), line 481.
 - **Source Statement**: Lists the radial function
   $$K(x, y) = \sigma^2 \exp\!\left(-\frac{2 \sin^2(\pi \|x - y\|_2 / p)}{\ell^2}\right) \exp\!\left(-\frac{\|x - y\|_2^2}{\ell^2}\right), \qquad \sigma, \ell, p > 0,$$
   as a reproducing kernel on a compact domain $\mathcal{X} \subset \mathbb{R}^n$.
@@ -48,7 +50,7 @@ The notes below record the compiled-source mathematical discrepancies and conven
 
 ### 3. Section 2: Gaussian Process Posterior Mean
 
-- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v1`), Section 2, line 191.
+- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v3`), Section 2, line 191.
 - **Source Statement**: States that the optimal recovery $v^*(x) = \sum_{i=1}^N c_i K(x, x_i)$ can be represented as a Gaussian process
   $$u^*(x) \sim GP(K(x, x), \sigma(x))$$
   with mean $K(x, x)$ and variance $\sigma^2$ given by Eq. (7).
@@ -63,7 +65,7 @@ The notes below record the compiled-source mathematical discrepancies and conven
 
 ### 4. Section 3: Refined MDL $2\pi\mathrm{e}$ Curvature Constant, Laplace Equality, and Prefix-Free $K$
 
-- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v1`), Section 3, lines 244, 322, and 340.
+- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v3`), Section 3, lines 244, 322, and 340.
 - **Note on Refined MDL Curvature vs. Jeffreys-Prior Laplace Integral**:
   - Line 322 writes the refined MDL complexity as $\log \int \sqrt{\det [I(\theta) / (2\pi \mathrm{e})]}\,\mathrm{d}^d\theta$ (`refinedMdlComplexity`), which equals $\log \int \sqrt{\det I(\theta)}\,\mathrm{d}^d\theta - \frac{d}{2}\log(2\pi) - \frac{d}{2}$ (`refinedMdlComplexity_eq_sub`), whereas the exact $d$-dimensional Gaussian Laplace integral around $\hat{\theta}$ under the normalized Jeffreys prior $p_d(\hat{\theta}) = \sqrt{\det I(\hat{\theta})} / \int \sqrt{\det I(\vartheta)}\,\mathrm{d}^d\vartheta$ cancels $\sqrt{\det I(\hat{\theta})}$ against the Hessian factor $(2\pi)^{d/2} \det(I(\hat{\theta}))^{-1/2}$ to give $-\log \rho_d(\hat{\theta}) + \frac{d}{2}\log n + \log \int \sqrt{\det [I(\theta) / (2\pi)]}\,\mathrm{d}^d\theta$, differing from `refinedMdlComplexity` by $+\frac{d}{2}$ due to the $1/\mathrm{e}$ factor inside line 322.
   - Both forms are formalized in [`MdlAndAit.lean`](Papers/arxiv_2311_12624/MdlAndAit.lean): [`neg_log_laplace_jeffreys_eq_refinedMdl`](Papers/arxiv_2311_12624/MdlAndAit.lean) and [`neg_log_marginalLikelihood_laplace_jeffreys_eq`](Papers/arxiv_2311_12624/MdlAndAit.lean) make the exact $+\frac{d}{2}$ offset explicit relative to line 322's definition, while [`refinedMdlComplexity_add_half_dim`](Papers/arxiv_2311_12624/MdlAndAit.lean) and [`neg_log_marginalLikelihood_laplace_jeffreys_eq_nml`](Papers/arxiv_2311_12624/MdlAndAit.lean) establish the exact offset-free identity for the standard $2\pi$-normalized Fisher integral $\log \int \sqrt{\det [I(\theta)/(2\pi)]}\,\mathrm{d}^d\theta$. Both marginal-likelihood identities take the exact second-order Gaussian Laplace equality `hlaplace` as an explicit hypothesis rather than asserting asymptotic $O(1)$ / $o(1)$ error bounds.
@@ -73,7 +75,7 @@ The notes below record the compiled-source mathematical discrepancies and conven
 
 ### 5. Section 4: Joint $(\beta, \theta)$ Optimization (Eq. (13)) and Sphere Constraint (Eq. (14))
 
-- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v1`), Section 4, Eqs. (13)–(14), lines 379–399.
+- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v3`), Section 4, Eqs. (13)–(14), lines 379–399.
 - **Note**:
   - Equation (13) (line 380) minimizes `combinatorialMdlKfLoss` jointly over $(\beta, \theta)$ with $\theta \ne 0$. [`SparseKernelFlows.lean`](Papers/arxiv_2311_12624/SparseKernelFlows.lean) formalizes both the joint $(\beta, \theta)$ decomposition over the $2^m - 1$ nonempty active-support subsets ([`combinatorialMdlKfLoss_sInf_joint_eq_iInf_support`](Papers/arxiv_2311_12624/SparseKernelFlows.lean)) and the fixed-$\beta$ slice decomposition ([`combinatorialMdlKfLoss_sInf_eq_iInf_support`](Papers/arxiv_2311_12624/SparseKernelFlows.lean)).
   - TeX Eq. (14) (lines 387–391) writes an unconstrained $\arg\min_{\beta, \theta}$ with no unit-sphere constraint. Because `kfRelativeLoss` is degree-0 scale-invariant ([`kfLoss_scale_invariant`](Papers/arxiv_2311_12624/SparseKernelFlows.lean)) while $\lambda \|\theta\|_1$ is strictly positive and degree-1 positively homogeneous on $\theta \ne 0$, for fixed $\beta : B$ and $\lambda > 0$ no unconstrained minimizer of `sparseKfLoss` exists on $\{\theta : \theta \ne 0\}$ ([`not_exists_isMinOn_sparseKfLoss_ne_zero`](Papers/arxiv_2311_12624/SparseKernelFlows.lean); scaling $c \cdot \theta$ strictly decreases the objective for $0 < c < 1$, [`sparseKfLoss_rescaled_sublevel`](Papers/arxiv_2311_12624/SparseKernelFlows.lean)). To obtain attainment for Eq. (14), the formalization introduces a compact unit-sphere constraint on $\theta$, proved on both the Euclidean $L_2$ unit sphere ([`exists_isMinOn_sparseKfLoss_sphere`](Papers/arxiv_2311_12624/SparseKernelFlows.lean)) and the $L_1$ unit sphere ([`exists_isMinOn_sparseKfLoss_l1Sphere`](Papers/arxiv_2311_12624/SparseKernelFlows.lean)). Unlike Eq. (13), the Eq. (14) attainment and non-existence theorems fix $\beta : B$ rather than optimizing jointly over $(\beta, \theta)$; moreover, on the $L_1$ unit sphere $\{\theta : \|\theta\|_1 = 1\}$, $\lambda \|\theta\|_1 = \lambda$ is constant so minimizing `sparseKfLoss` reduces to minimizing `kfRelativeLoss` alone ([`isMinOn_sparseKfLoss_l1Sphere_iff`](Papers/arxiv_2311_12624/SparseKernelFlows.lean)), leaving the $L_1$ penalty active only on the Euclidean $L_2$ unit sphere.
@@ -82,7 +84,7 @@ The notes below record the compiled-source mathematical discrepancies and conven
 
 ### 6. Section 2: Extended-Nonnegative ($\mathbb{R}_{\ge 0}^\infty$) Optimal Recovery Minimax Game (Eq. (1))
 
-- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v1`), Section 2, Eq. (1), lines 133–136.
+- **Source location**: `main_accepted_29032024_arxiv.tex` (`arXiv:2311.12624v3`), Section 2, Eq. (1), lines 133–136.
 - **Note**: For homogeneous observations $y = 0$ with a nontrivial observation nullspace (`interpNullspace`), any nonzero candidate $v \in \mathrm{interpSlice}(\varphi, 0)$ (indeed any $v \ne 0$) has unbounded squared relative recovery error $\|u - v\|^2 / \|u\|^2 \to +\infty$ along $u = t w \to 0$ ($w \in \ker \varphi \setminus \{0\}$, [`worstCaseRelError_zero_eq_top`](Papers/arxiv_2311_12624/OptimalRecovery.lean)), whereas the optimal recovery $v^* = 0$ achieves worst-case error $1$. To avoid `Real.sSup` mapping unbounded sets to $0$, [`worstCaseRelError`](Papers/arxiv_2311_12624/OptimalRecovery.lean) and [`minimaxRelError`](Papers/arxiv_2311_12624/OptimalRecovery.lean) are valued in $\mathbb{R}_{\ge 0}^\infty$ (`ℝ≥0∞` via `ENNReal.ofReal`), yielding `minimaxRelError φ y = 1` ([`minimaxRelError_eq_one`](Papers/arxiv_2311_12624/OptimalRecovery.lean)) and `IsMinOn (worstCaseRelError φ y) (interpSlice φ y) (optimalRecoveryQ Q φ y)` ([`optimalRecoveryQ_isMinOn_worstCaseRelError`](Papers/arxiv_2311_12624/OptimalRecovery.lean)) unconditionally for every $y \in \mathbb{R}^N$, including $y = 0$.
 
 ## Source & Attribution
@@ -90,14 +92,14 @@ The notes below record the compiled-source mathematical discrepancies and conven
 - **Title**: *Bridging Algorithmic Information Theory and Machine Learning: A New Approach to Kernel Learning*
 - **Author(s)**: Boumediene Hamzi, Marcus Hutter, Houman Owhadi
 - **Copyright**: Copyright © 2023 Boumediene Hamzi, Marcus Hutter, Houman Owhadi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.12624 (`arXiv:2311.12624v1`); DOI: https://doi.org/10.13140/RG.2.2.36344.01285 10.1016/j.physd.2024.134153; Physica D: Nonlinear Phenomena, 2024, 134153
+- **Source**: https://arxiv.org/abs/2311.12624 (`arXiv:2311.12624v3`); DOI: https://doi.org/10.13140/RG.2.2.36344.01285 10.1016/j.physd.2024.134153; Physica D: Nonlinear Phenomena, 2024, 134153
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the compiled mathematical content of Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *"Bridging Algorithmic Information Theory and Machine Learning: A New Approach to Kernel Learning"* (`arXiv:2311.12624v1`, `main_accepted_29032024_arxiv.tex`).
+This directory contains a complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the compiled mathematical content of Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *"Bridging Algorithmic Information Theory and Machine Learning: A New Approach to Kernel Learning"* (`arXiv:2311.12624v3`, `main_accepted_29032024_arxiv.tex`).
 
 ### Formalization Conventions
 

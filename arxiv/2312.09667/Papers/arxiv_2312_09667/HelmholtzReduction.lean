@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Habib Ammari, Silvio Barandun, Bryn Davies,
    Erik Orvehed Hiltunen, Thea Kosche, Ping Liu, "Exponentially localised interface eigenmodes
-   in finite chains of resonators", arXiv:2312.09667 (v1), https://arxiv.org/abs/2312.09667.
+   in finite chains of resonators", arXiv:2312.09667 (v2), https://arxiv.org/abs/2312.09667.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2312_09667.ToeplitzEigenpairs
 # Reduction of the Coupled 1D Helmholtz System to the Capacitance Matrix
 
 This module proves the asymptotic subwavelength reduction of the coupled one-dimensional
-Helmholtz system to the general capacitance matrix eigenvalue problem in arXiv:2312.09667v1
+Helmholtz system to the general capacitance matrix eigenvalue problem in arXiv:2312.09667v2
 (Proposition 2.2) under standard Lean axioms,
 together with explicit counterexamples for the eigenmode error order and exterior support
 boundary cases.

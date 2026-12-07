@@ -33,7 +33,7 @@ import TauCeti.RingTheory.Polynomial.Eisenstein.Basic
 # Quadratic Field Extensions and Corollary 1.3 Counterexample
 
 Field-theoretic helper results supporting Corollary 1.3 (`L410-414`) of Francesca Balestrieri,
-*Degrees of closed points on hypersurfaces* (`arXiv:2304.04562`), under standard Lean axioms.
+*Degrees of closed points on hypersurfaces* (`arXiv:2304.04562v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -957,7 +957,7 @@ private lemma isSmoothProjHypersurface_diagCubic_kSub :
     exact pow_ne_zero 2 hi
 
 /-- Counterexample demonstrating that the quadratic-extension step at `L413` of Corollary 1.3
-(`arXiv:2304.04562`) cannot hold unconditionally over an arbitrary field `k`: taking
+(`arXiv:2304.04562v2`) cannot hold unconditionally over an arbitrary field `k`: taking
 `k = ⋃_{0 < m, 5 ∤ m} 𝔽_{2^m}` and `L' = ⋃_{0 < m, 25 ∤ m} 𝔽_{2^m}` inside
 `AlgebraicClosure (ZMod 2)` with the smooth cubic surface `X₀³ + X₁³ + X₂³ + X₃³ = 0`, we have
 `[L' : k] = 5` and `X(L') ≠ ∅`, yet `L'` admits no quadratic extension `L'' / L'`. -/

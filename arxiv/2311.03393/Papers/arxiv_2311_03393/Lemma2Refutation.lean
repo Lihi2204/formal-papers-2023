@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chin-Chia Michael Yeh, Yan Zheng, Menghai
    Pan, Huiyuan Chen, Zhongfang Zhuang, Junpeng Wang, Liang Wang, Wei Zhang, Jeff M. Phillips,
    Eamonn Keogh, "Sketching Multidimensional Time Series for Fast Discord Mining",
-   arXiv:2311.03393, https://arxiv.org/abs/2311.03393. Original paper copyright (c) 2023 the
+   arXiv:2311.03393v3, https://arxiv.org/abs/2311.03393. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,24 +28,24 @@ import Mathlib.Tactic.Ring
 
 This module proves formal standard-Lean-axioms refutations of Lemma 2 (`lem:noise`,
 `main.tex:753-813`, summarized at `main.tex:422`) and of its diagonal fourth-moment proof step
-(`main.tex:781-787`) in Yeh et al. (`arXiv:2311.03393`), together with an unconditional
+(`main.tex:781-787`) in Yeh et al. (`arXiv:2311.03393v3`), together with an unconditional
 non-degenerate joint witness for all standing hypotheses.
 
 ## Main results
 
-* `Papers.«arxiv-2311.03393».lemma_noise_fourth_moment_step_counterexample`: refutes the diagonal
+* `Papers.arxiv_2311_03393.lemma_noise_fourth_moment_step_counterexample`: refutes the diagonal
   independence step `𝔼[Δ(t)² Δ(t')²] = 𝔼[Δ(t)²] 𝔼[Δ(t')²]` and claimed bound
   `Var[‖Δ‖²] ≤ 4 m⁴ η⁴` (`main.tex:781-787`).
-* `Papers.«arxiv-2311.03393».lemma_noise_refutation`: refutation of Lemma 2 (`lem:noise`,
+* `Papers.arxiv_2311_03393.lemma_noise_refutation`: refutation of Lemma 2 (`lem:noise`,
   `main.tex:753-755`) under all standing hypotheses of `EtaPeriodicModel` (`d = 1`, `k = 1`,
   `P = 1`, `m = 2`, `η = 1`, `n_train = 15`, `n_test = 4`, mutually independent i.i.d. mean-`0`
   variance-`1` noise), showing both exact and sketched detection probabilities fall strictly below
   `1 - d n_test / 2 ^ (n_train / P)`.
-* `Papers.«arxiv-2311.03393».lemma_noise_sketched_bounded_refutation`: second refutation of
+* `Papers.arxiv_2311_03393.lemma_noise_sketched_bounded_refutation`: second refutation of
   Lemma 2 (`main.tex:422, 753-755`) under bounded `±1` Rademacher noise (`d = 6`, `k = 1`, `P = 1`,
   `m = 1`, `η = 1`, `n_train = 45`, `n_test = 2`), showing that even without heavy tails, the
   `d`-independent threshold `2 η m` fails in the sketched series `R^{(g)}` due to collision noise.
-* `Papers.«arxiv-2311.03393».standing_hypotheses_nonvacuous`: unconditional non-degenerate joint
+* `Papers.arxiv_2311_03393.standing_hypotheses_nonvacuous`: unconditional non-degenerate joint
   standing-hypothesis witness (`d = 4`, `k = 2`, `m = 2`, `P = 2`, `n_train = 6`, `n_test = 4`,
   `η = 1`).
 -/
@@ -326,7 +326,7 @@ is strictly smaller than the claimed bound `1 - d n_test / 2 ^ (n_train / P) = 1
 theorem lemma_noise_refutation :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
       (M : EtaPeriodicModel μ 1 15 4 1 1),
-      (∀ t : Fin 4, M.isNormalTest 0 t ↔ 2 ≤ t.1) ∧
+      (∀ t : Fin 4, M.isNormalTest 0 t = true ↔ 2 ≤ t.1) ∧
       (∀ ω : Ω,
         2 * (1 : ℝ) * (2 : ℕ) <
           oneNNDistEuclid (by omega : 2 ≤ 15)
@@ -408,7 +408,7 @@ theorem lemma_noise_refutation :
         then ω (j, Sum.inl t) else 0
       test := fun j t ω ↦
         if t.1 = 0 then 5 else if t.1 = 1 then 0 else ω (j, Sum.inr t)
-      isNormalTest := fun _ t ↦ 2 ≤ t.1
+      isNormalTest := fun _ t ↦ decide (2 ≤ t.1)
       trainMemLp := fun j t ↦
         (memLp_eval_pi ν (j, Sum.inl t) (hmem_nu (j, Sum.inl t))).ae_eq (htrain_ae j t).symm
       testMemLp := fun j t ↦ by
@@ -422,6 +422,7 @@ theorem lemma_noise_refutation :
         rw [integral_congr_ae (htrain_ae j t), integral_eval_pi ν (j, Sum.inl t)]
         exact integral_id_threePoint
       testMean := fun j t ht ↦ by
+        simp only [decide_eq_true_eq] at ht
         have h0 : t.1 ≠ 0 := by omega
         have h1 : t.1 ≠ 1 := by omega
         simp only [h0, h1, ↓reduceIte]
@@ -599,7 +600,8 @@ theorem lemma_noise_refutation :
       _ = 1 - ENNReal.ofReal ((1 / 200 : ℝ) * (99 / 100 : ℝ) ^ 16) := by rw [hfail_meas]
       _ < ENNReal.ofReal (1 - ((1 : ℕ) * (4 : ℕ) : ℝ) / (2 : ℝ) ^ (15 / 1)) :=
           ennreal_one_sub_ofReal_lt (by positivity) (by norm_num) (by norm_num)
-  refine ⟨I → ℝ, inferInstance, μ, inferInstance, M', fun _ ↦ Iff.rfl, hdisc_gt, hprob_lt, ?_⟩
+  refine ⟨I → ℝ, inferInstance, μ, inferInstance, M',
+    fun _ ↦ by simp [M'], hdisc_gt, hprob_lt, ?_⟩
   intro h s hs
   have hset_eq :
       {ω | IsSketchedDiscordTime euclideanDist (by omega : 2 ≤ 15) (by omega : 2 ≤ 4)
@@ -621,9 +623,9 @@ hash `h : Fin 6 → Fin 1` and every sign vector `s : Fin 6 → ℝ` with `s(j)�
 theorem lemma_noise_sketched_bounded_refutation :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
       (M : EtaPeriodicModel μ 6 45 2 1 1),
-      (∀ (j : Fin 6) (t : Fin 2), M.isNormalTest j t ↔ ¬(j = 0 ∧ t.1 = 0)) ∧
+      (∀ (j : Fin 6) (t : Fin 2), M.isNormalTest j t = true ↔ ¬(j = 0 ∧ t.1 = 0)) ∧
       (∀ (j : Fin 6) (t : Fin 45) (ω : Ω), |M.train j t ω| ≤ 1) ∧
-      (∀ (j : Fin 6) (t : Fin 2) (ω : Ω), M.isNormalTest j t → |M.test j t ω| ≤ 1) ∧
+      (∀ (j : Fin 6) (t : Fin 2) (ω : Ω), M.isNormalTest j t = true → |M.test j t ω| ≤ 1) ∧
       (∀ ω : Ω,
         2 * (1 : ℝ) * (1 : ℕ) <
           oneNNDistEuclid (by omega : 1 ≤ 45)
@@ -694,7 +696,7 @@ theorem lemma_noise_sketched_bounded_refutation :
       train := fun j t ω ↦ if j = 0 then 0 else clampRad (ω (Sum.inl t) j)
       test := fun j t ω ↦
         if j = 0 then (if t.1 = 0 then 3 else 0) else clampRad (ω (Sum.inr t) j)
-      isNormalTest := fun j t ↦ ¬(j = 0 ∧ t.1 = 0)
+      isNormalTest := fun j t ↦ !decide (j = 0 ∧ t.1 = 0)
       trainMemLp := fun j t ↦ by
         by_cases hj : j = 0
         · simp only [hj, ↓reduceIte]; exact memLp_const 0
@@ -721,6 +723,7 @@ theorem lemma_noise_sketched_bounded_refutation :
           rw [hnu] at hmp
           exact (integral_map_eval hmp measurable_id).trans integral_id_rademacher
       testMean := fun j t ht ↦ by
+        simp only [Bool.not_eq_true', decide_eq_false_iff_not] at ht
         by_cases hj : j = 0
         · have ht0 : t.1 ≠ 0 := fun h0 ↦ ht ⟨hj, h0⟩
           simp [hj, ht0]
@@ -794,9 +797,10 @@ theorem lemma_noise_sketched_bounded_refutation :
     intro j t ω
     dsimp only [M, clampRad]
     split_ifs <;> norm_num
-  have hte_bdd : ∀ j t ω, M.isNormalTest j t → |M.test j t ω| ≤ 1 := by
+  have hte_bdd : ∀ j t ω, M.isNormalTest j t = true → |M.test j t ω| ≤ 1 := by
     intro j t ω hnorm
     dsimp only [M, clampRad] at hnorm ⊢
+    simp only [Bool.not_eq_true', decide_eq_false_iff_not] at hnorm
     by_cases hj : j = 0
     · have ht0 : t.1 ≠ 0 := fun h0 ↦ hnorm ⟨hj, h0⟩
       simp [hj, ht0]
@@ -817,7 +821,8 @@ theorem lemma_noise_sketched_bounded_refutation :
     norm_num
     rw [Real.lt_sqrt (by norm_num)]
     norm_num
-  refine ⟨Tidx → Fin 6 → ℝ, inferInstance, μ, inferInstance, M, fun _ _ ↦ Iff.rfl,
+  refine ⟨Tidx → Fin 6 → ℝ, inferInstance, μ, inferInstance, M,
+    fun _ _ ↦ by simp [M, imp_iff_not_or],
     htr_bdd, hte_bdd, hdisc_gt, ?_⟩
   intro h s hs
   let noiseSum : (Fin 6 → ℝ) → ℝ := fun v ↦
@@ -1128,7 +1133,7 @@ theorem standing_hypotheses_nonvacuous :
         · simp only [hj, ↓reduceIte]
       train := fun j t ω ↦ base j ⟨t.1 % 2, Nat.mod_lt _ (by omega)⟩ + ω (j, Sum.inl t)
       test := fun j t ω ↦ base j ⟨t.1 % 2, Nat.mod_lt _ (by omega)⟩ + ω (j, Sum.inr t)
-      isNormalTest := fun _ _ ↦ True
+      isNormalTest := fun _ _ ↦ true
       trainMemLp := fun j t ↦ hshift_memLp (j, Sum.inl t) _
       testMemLp := fun j t ↦ hshift_memLp (j, Sum.inr t) _
       trainMean := fun j t ↦ hshift_mean (j, Sum.inl t) _

@@ -78,7 +78,7 @@ theorem OrientedSimpleCycle.coe_edgeFinset {V : Type*} [DecidableEq V] {G : Simp
     (c : OrientedSimpleCycle G) :
     (c.edgeFinset : Set (Sym2 V)) = c.edgeSetOf := by
   ext e
-  simp [edgeFinset, OrientedSimpleCycle.mem_edgeSetOf_iff]
+  simp [edgeFinset, c.mem_edgeSetOf_iff]
 
 /-- The edge set of an oriented simple cycle has cardinality equal to its length. -/
 theorem OrientedSimpleCycle.card_edgeFinset {V : Type*} [DecidableEq V] {G : SimpleGraph V}

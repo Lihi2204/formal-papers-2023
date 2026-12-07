@@ -1,13 +1,15 @@
 # Noise Decoupling for State Transfer in Continuous Variable Systems
 
-Lean 4 formalization of the mathematical framework, dynamical decoupling protocols, phase-space filter representations, symplectic Trotter approximations, and exact vacuum transfer fidelities from Fattah Sakuldee and Behnam Tonekaboni, *Noise Decoupling for State Transfer in Continuous Variable Systems* (`arXiv:2307.02059v1`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical framework, dynamical decoupling protocols, phase-space filter representations, symplectic Trotter approximations, and exact vacuum transfer fidelities from Fattah Sakuldee and Behnam Tonekaboni, *Noise Decoupling for State Transfer in Continuous Variable Systems* (`arXiv:2307.02059v4`).
 
 ## Source & Attribution
 
 - **Title**: *Noise Decoupling for State Transfer in Continuous Variable Systems*
 - **Author(s)**: Fattah Sakuldee, Behnam Tonekaboni
 - **Copyright**: Copyright © 2023 Fattah Sakuldee, Behnam Tonekaboni (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.02059 (`arXiv:2307.02059v1`); arXiv quant-ph (2023)
+- **Source**: https://arxiv.org/abs/2307.02059 (`arXiv:2307.02059v4`); arXiv quant-ph (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ All definitions, theorems, joint domain witnesses, and counterexamples in `Paper
 
 - **Canonical carriers**: Continuous-variable states live on `CVHilbert := Lp ℂ 2 (volume : Measure ℝ)` with Fock basis `TauCeti.hermiteHilbertBasis ℂ`, Schwartz domain `𝓢(ℝ, ℂ)` for unbounded quadrature/ladder operators, and trace-class density states (`TauCeti.TraceClassEnd CVHilbert`, `TauCeti.IsDensityState`, `TauCeti.IsTraceClassCPTP`).
 - **Conventions ($\hbar = 1$)**: Canonical commutators $[\hat{x}, \hat{p}] = i$ and $[\hat{a}, \hat{a}^\dagger] = 1$, complex phase-space coordinate $\alpha = (x + i p)/\sqrt{2}$, and ground-state Gaussian spread $\sigma_0 = 1/\sqrt{2}$ giving $W_{\rho_{\mathrm{vac}}}(x, p) = \pi^{-1} e^{-(x^2+p^2)}$ (Eq. `(82)`, `main.tex:600`).
-- **Repaired source discrepancies**: Nine mathematical statement discrepancies in `arXiv:2307.02059v1` are repaired in the main formalization and refuted by compiling counterexamples in [ErrataCounterexamples.lean](Papers/arxiv_2307_02059/ErrataCounterexamples.lean); see [Formalization Notes](#formalization-notes).
+- **Repaired source discrepancies**: Nine mathematical statement discrepancies in `arXiv:2307.02059v4` are repaired in the main formalization and refuted by compiling counterexamples in [ErrataCounterexamples.lean](Papers/arxiv_2307_02059/ErrataCounterexamples.lean); see [Formalization Notes](#formalization-notes).
 - **Numerical simulation plots (Sec. 5)**: The Monte Carlo ensemble trajectories (`200` realizations) and phenomenological logistic curve fits in `fig:DisNoise`, `fig:SqzNoise`, `fig:combNoise`, and `fig:FvsN` are numerical visualizations rather than theorems. All exact analytical Sec. 5 formulas—Uhlmann/pure-state vacuum fidelity coincidence, exact Gaussian and ensemble transfer fidelities, normalized empirical ensemble averages, even-step restoration to fidelity `1`, and strict degradation under uncontrolled nonzero noise—are formally proved.
 
 ## Module Map
@@ -42,11 +44,11 @@ All definitions, theorems, joint domain witnesses, and counterexamples in `Paper
 | [SqueezingDecoupling.lean](Papers/arxiv_2307_02059/SqueezingDecoupling.lean) | Sec. 2.3, 4.1 | `bogoliubovMode`, `squeezeProtocolA`, guarded Mellin transform `mellin_realSqueeze_phase_general`, guarded 2D log-Fourier `logCoordFourier_realSqueezeChannel` |
 | [SqueezingTrotter.lean](Papers/arxiv_2307_02059/SqueezingTrotter.lean) | Sec. 4.2, 4.3 | `squeezeSL2R`, symplectic BCH/Trotter error bounds, `ℤ₄` and `ℤ₂ₘ` finite-group decoupling convergence |
 | [FidelityAndErrata.lean](Papers/arxiv_2307_02059/FidelityAndErrata.lean) | Sec. 5 & Witnesses | Exact vacuum fidelities, `empiricalAvgState`, joint `ZMod 3`, `ℤ₄` skew-adjoint, Mellin, and 2D log-Fourier witnesses |
-| [ErrataCounterexamples.lean](Papers/arxiv_2307_02059/ErrataCounterexamples.lean) | Errata | Compiling genuine-carrier refutations of the nine source discrepancies in `arXiv:2307.02059v1` |
+| [ErrataCounterexamples.lean](Papers/arxiv_2307_02059/ErrataCounterexamples.lean) | Errata | Compiling genuine-carrier refutations of the nine source discrepancies in `arXiv:2307.02059v4` |
 
 ## Formalization Notes
 
-Formalization notes recording mathematical statement discrepancies identified in the compiled source of Fattah Sakuldee and Behnam Tonekaboni, *Noise Decoupling for State Transfer in Continuous Variable Systems* (`arXiv:2307.02059v1`, `main.tex`). Each item below is falsified under all standing assumptions of the preprint by a compiling counterexample on canonical carriers in [ErrataCounterexamples.lean](Papers/arxiv_2307_02059/ErrataCounterexamples.lean) and paired with the corresponding corrected statement in `Papers.arxiv_2307_02059`.
+Formalization notes recording mathematical statement discrepancies identified in the compiled source of Fattah Sakuldee and Behnam Tonekaboni, *Noise Decoupling for State Transfer in Continuous Variable Systems* (`arXiv:2307.02059v4`, `main.tex`). Each item below is falsified under all standing assumptions of the preprint by a compiling counterexample on canonical carriers in [ErrataCounterexamples.lean](Papers/arxiv_2307_02059/ErrataCounterexamples.lean) and paired with the corresponding corrected statement in `Papers.arxiv_2307_02059`.
 
 *(Note on references: compiled PDF equation numbers `(1)`–`(89)` and LaTeX `\label`s are given alongside `main.tex` line numbers.)*
 

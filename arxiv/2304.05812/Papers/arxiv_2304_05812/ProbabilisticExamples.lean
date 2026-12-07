@@ -23,7 +23,7 @@ Formalizes the concrete probabilistic examples of Sections 8–9 of Lopuhaä-Zwa
 - **Example 8 & Example 9**: `factoryCDP` extending `CdAttackTree.factoryCD`
   with success probabilities `(0.2, 0.4, 0.9)`, verifying the four nonzero probabilities of
   `Y_{(0,1,1)}` (`0.06`, `0.54`, `0.04`, `0.36`) and computing `d̂_E(0,1,1) = 117`.
-- **Example 10 (`\label{ex:double}`, `CDP_example.drawio.pdf`)**: `doubleOrCDP` (two-BAS OR-tree on
+- **Example 10 (`CDP_example.drawio.pdf`)**: `doubleOrCDP` (two-BAS OR-tree on
   `CdAttackTree.higherUpLeftAT` with `c = 1, d = 0, p = 0.5` on leaves and `d = 1` on root),
   showing `d̂_E(1,0) = 0.5`, `d̂_E(1,1) = 0.75`, and why `cedpf` equals `{(0,0), (1,1/2), (2,3/4)}`
   whereas deterministic `cdpf` equals `{(0,0), (1,1)}`.
@@ -49,10 +49,10 @@ Formalizes the concrete probabilistic examples of Sections 8–9 of Lopuhaä-Zwa
 ## Source correspondence
 
 - `camready_heavy.tex` (`arXiv:2304.05812v1`, Sections 8–9):
-  - `\label{ex:bank4}` (Examples 8–9, L743–768): `factoryCDP`, `factoryCDP_actualizedProb_000`,
+  - Examples 8–9 (L743–768): `factoryCDP`, `factoryCDP_actualizedProb_000`,
     `factoryCDP_actualizedProb_001`, `factoryCDP_actualizedProb_010`,
     `factoryCDP_actualizedProb_011`, `factoryCDP_expectedDamage_011`
-  - `\label{ex:double}` (Example 10, L821–837, `CDP_example.drawio.pdf`): `doubleOrCDP`,
+  - Example 10 (L821–837, `CDP_example.drawio.pdf`): `doubleOrCDP`,
     `doubleOrCDP_probStructureFun_10`, `doubleOrCDP_probStructureFun_11`,
     `doubleOrCDP_expectedDamage_10`, `doubleOrCDP_expectedDamage_11`,
     `doubleOrCDP_toCdAttackTree_cdpf`, `doubleOrCDP_cedpf`
@@ -60,7 +60,7 @@ Formalizes the concrete probabilistic examples of Sections 8–9 of Lopuhaä-Zwa
 ## Formalization Notes
 
 In `camready_heavy.tex` (`arXiv:2304.05812v1`, Section 8, Example 9 at L767 continuing
-`\label{ex:bank4}`), the expected damage evaluation states
+Example 8), the expected damage evaluation states
 `d̂_E(0,1,1) = 0.06 * 0 + 0.54 * 0 + 0.04 * 10 + 0.36 * 310 = 112`,
 pairing `0.54` (`Y = (0,0,1)`) with `0` and `0.04` (`Y = (0,1,0)`) with `10`. Using the actual
 damages `d̂(0,0,1) = 10` and `d̂(0,1,0) = 0` from Example 1 gives
@@ -68,7 +68,7 @@ damages `d̂(0,0,1) = 10` and `d̂(0,1,0) = 0` from Example 1 gives
 (`factoryCDP_expectedDamage_011`, `factoryCDP_expectedDamage_011_ne_112`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_05812
 
@@ -242,7 +242,7 @@ theorem factoryCDP_expectedDamage_011_ne_112 :
 
 /-- Two-BAS OR-tree reusing `higherUpLeftAT` with `c(left) = c(right) = 1`,
 `d(left) = d(right) = 0`, `d(top) = 1`, and `p(left) = p(right) = 0.5`. -/
-noncomputable def doubleOrCDP : CdpAttackTree DummyLeftNode where
+@[expose] noncomputable def doubleOrCDP : CdpAttackTree DummyLeftNode where
   tree := higherUpLeftAT
   cost b := match b.1 with
     | .left | .right => 1

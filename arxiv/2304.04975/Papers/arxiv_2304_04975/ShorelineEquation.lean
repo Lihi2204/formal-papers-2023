@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexei Rybkin, Efim Pelinovsky, Noah
    Palmer, "Inverse problem for the nonlinear long wave runup on a plane sloping beach",
-   arXiv:2304.04975 (v1), https://arxiv.org/abs/2304.04975v1. Original paper copyright (c) 2023
+   arXiv:2304.04975 (v2), https://arxiv.org/abs/2304.04975v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes the derivation of the fundamental shoreline integral equation from the
 shoreline Poisson formula (`ShorelinePoisson`) and the repeated Abel
 transform identities (`RepeatedAbel`) in Section 3 of Rybkin, Pelinovsky, and Palmer
-(`arXiv:2304.04975v1`, `RybkinetalAML2023.tex`, lines 292–327), proved under standard Lean axioms:
+(`arXiv:2304.04975v2`, `RybkinetalAML2023.tex`, lines 292–327), proved under standard Lean axioms:
 
 1. **Abel transform of the shoreline trace** (`abelTransform_shoreline_trace`, lines 294–295):
    applying $\mathcal{A}$ to the shoreline Poisson formula yields
@@ -59,7 +59,7 @@ transform identities (`RepeatedAbel`) in Section 3 of Rybkin, Pelinovsky, and Pa
 
 ## Source correspondence
 
-* `RybkinetalAML2023.tex` (`arXiv:2304.04975v1`, Section 3):
+* `RybkinetalAML2023.tex` (`arXiv:2304.04975v2`, Section 3):
   * Unnumbered display (lines 294–295): `abelTransform_shoreline_trace`.
   * `\label{int eq}` (lines 312–322): `shoreline_integral_equation`,
     `shoreline_integral_equation_reg`, `unadjusted_shoreline_eq_counterexample`.

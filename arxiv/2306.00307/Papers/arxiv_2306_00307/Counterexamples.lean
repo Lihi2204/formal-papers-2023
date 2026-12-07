@@ -1,10 +1,10 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Minibatch
-   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307,
+   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Mini-Batch
+   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307v3,
    https://arxiv.org/abs/2306.00307, DOI: https://doi.org/10.1137/23m1576372. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,14 +31,14 @@ kernel Hilbert space `GaussianRKHS2D` over `EuclideanSpace ℝ (Fin 2)` and esta
 1. **Infinite-dimensional scalar RKHS carrier (`GaussianRKHS2D`)**:
    `gaussianKernel2D`, `posSemidef_gaussianKernel2D`, `GaussianRKHS2D`,
    `isScalarIdKernel_gaussianRKHS2D`, and `not_finiteDimensional_gaussianRKHS2D`.
-2. **Counterexample to un-repaired Corollary `\label{nlproxmp}` when `0 < γ ≤ μ`**:
+2. **Counterexample to Corollary 3.9 when `0 < γ ≤ μ`**:
    `counterexample_nlproxmp_gamma_le_mu`, exhibiting a smooth quadratic residual
    `ce1Obs` (`f₀(z) = 2 - z² / 2`) on `X₀ = [-1, 1]` over `GaussianRKHS2D` satisfying all standing
    and local assumptions (`0 ∈ X`, `y = 0 ∈ X`, `BoundedDualOps`, `RegularObservations` with sharp
    `U_f = 2`, `H_f = 1`, `μ = 2`) for which at `γ = 1 ∈ (0, μ]`,
    `relaxedMoreauEnv ... zBar = 15 / 8 + (zBar 0 0)² / 2 - |zBar 0 0|` fails to be differentiable
    at `0`.
-3. **Counterexamples to un-repaired Proposition `\label{pronlmid}` and Theorem `\label{nlmt}`**:
+3. **Counterexamples to Proposition 3.8 and Theorem 3.10 (`φ_{1/ρ}(zHat^k)` / `Δ_hat`)**:
    `counterexample_pronlmid_hat_rhs`, `counterexample_exists_pronlmid_hat_rhs_fixed_batch`, and
    `counterexample_nlmt_hat_delta`, exhibiting a smooth nonlinear residual `ce2Obs`
    (`f₀(z) = (z + 2)² / 2 + 2`) on `X₀ = [-1, 1]` over `GaussianRKHS2D` satisfying all standing and
@@ -65,19 +65,19 @@ kernel Hilbert space `GaussianRKHS2D` over `EuclideanSpace ℝ (Fin 2)` and esta
 
 ## Source correspondence
 
-- Section 4.1 (`lines 1041–1050`, Eq. `\label{illpde}`): `GaussianRKHS2D`,
+- Section 4.1 (`MinibatchGP.tex:1056-1071`, Eq. (4.1)): `GaussianRKHS2D`,
   `cubicInit2`, `cubic_collocation_rkhs_witness`.
-- Corollary `\label{nlproxmp}` (`lines 689–705`): `counterexample_nlproxmp_gamma_le_mu`.
-- Proposition `\label{pronlmid}` (`lines 665–685`, Eq. `\label{nllteq}`):
+- Corollary 3.9 (`MinibatchGP.tex:710-726`): `counterexample_nlproxmp_gamma_le_mu`.
+- Proposition 3.8 (`MinibatchGP.tex:686-706`, Eq. (3.14)):
   `counterexample_pronlmid_hat_rhs`, `counterexample_exists_pronlmid_hat_rhs_fixed_batch`.
-- Theorem `\label{nlmt}` (`lines 722–730`, Eq. `\label{nlmcvt}`):
+- Theorem 3.10 (`MinibatchGP.tex:740-748`, Eq. (3.16)):
   `counterexample_nlmt_hat_delta`.
 
 ## Formalization notes
 
 Provides the compiling genuine-RKHS disproofs documented in `Papers/arxiv_2306_00307/README.md`
-(`## Formalization Notes`) for Corollary `\label{nlproxmp}`, Proposition `\label{pronlmid}`, and
-Theorem `\label{nlmt}`.
+(`## Formalization Notes`) for Corollary 3.9, Proposition 3.8, and Theorem 3.10 (with Lemma 3.6's
+disproof in `Papers/arxiv_2306_00307/CounterexampleStability.lean`).
 -/
 
 public section
@@ -218,9 +218,16 @@ abbrev oneDimBlock : Fin 1 → ℕ := fun _ ↦ 1
 def collocPt0 : EuclideanSpace ℝ (Fin 2) :=
   !₂[(1 / 2 : ℝ), 1 / 2]
 
+/-- Definitional unfolding of `collocPt0`. -/
+theorem collocPt0_def : collocPt0 = !₂[(1 / 2 : ℝ), 1 / 2] := by rfl
+
 /-- Single point-evaluation operator family `ϕ₀ = δ_{(1/2, 1/2)}` on `GaussianRKHS2D`. -/
 def gaussPhi1 : ∀ i : Fin 1, Fin (oneDimBlock i) → StrongDual ℝ GaussianRKHS2D :=
   fun _ _ ↦ RKHS.eval GaussianRKHS2D collocPt0
+
+/-- Definitional unfolding of `gaussPhi1`. -/
+theorem gaussPhi1_def (i : Fin 1) (j : Fin (oneDimBlock i)) :
+    gaussPhi1 i j = RKHS.eval GaussianRKHS2D collocPt0 := by rfl
 
 /-- Operator-norm bound `‖RKHS.eval GaussianRKHS2D x‖ ≤ 1` for every point `x`. -/
 theorem norm_eval_gaussianRKHS2D_le_one (x : EuclideanSpace ℝ (Fin 2)) :
@@ -231,9 +238,10 @@ theorem norm_eval_gaussianRKHS2D_le_one (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- `gaussPhi1` satisfies `BoundedDualOps` with `L = 1`. -/
 theorem boundedDualOps_gaussPhi1 : BoundedDualOps gaussPhi1 1 := by
+  rw [boundedDualOps_iff]
   refine ⟨zero_lt_one, fun i ↦ ?_⟩
   fin_cases i
-  rw [dualVecNorm_def, Fin.sum_univ_one]
+  rw [dualVecNorm_def, Fin.sum_univ_one, Real.sqrt_sq (norm_nonneg _)]
   exact norm_eval_gaussianRKHS2D_le_one collocPt0
 
 /-- Embed a real scalar into the `1 × 1` latent space `LatentSpace oneDimBlock`. -/
@@ -258,6 +266,12 @@ private lemma norm_sub_latent1_sq (z w : LatentSpace oneDimBlock) :
 /-- Compact convex interval constraint `X₀ = [-1, 1]` inside `EuclideanSpace ℝ (Fin 1)`. -/
 def unitIntervalBox : ∀ i : Fin 1, Set (EuclideanSpace ℝ (Fin (oneDimBlock i))) :=
   fun _ ↦ {v | v 0 ∈ Set.Icc (-1 : ℝ) 1}
+
+/-- Definitional unfolding of `unitIntervalBox`. -/
+theorem unitIntervalBox_def (i : Fin 1) :
+    unitIntervalBox i =
+      {v : EuclideanSpace ℝ (Fin (oneDimBlock i)) | v 0 ∈ Set.Icc (-1 : ℝ) 1} := by
+  rfl
 
 /-- Membership characterization for `Optimization.productSet unitIntervalBox`. -/
 theorem mem_productSet_unitIntervalBox_iff {z : LatentSpace oneDimBlock} :
@@ -369,13 +383,17 @@ private lemma hasGradientAt_euclid1_of_hasDerivAt {g : ℝ → ℝ} {g' : ℝ}
 
 end SingleSampleSetup
 
-/-! ### Counterexample 1: Corollary `\label{nlproxmp}` fails when `0 < γ ≤ μ` -/
+/-! ### Counterexample 1: Corollary 3.9 fails when `0 < γ ≤ μ` -/
 
 section CounterexampleNLPROXMP
 
 /-- Smooth quadratic observation `f₀(z) = 2 - z² / 2` on `EuclideanSpace ℝ (Fin 1)`. -/
 def ce1Obs : ∀ i : Fin 1, EuclideanSpace ℝ (Fin (oneDimBlock i)) → ℝ :=
   fun _ v ↦ 2 - (v 0) ^ 2 / 2
+
+/-- Definitional unfolding of `ce1Obs`. -/
+theorem ce1Obs_def (i : Fin 1) (v : EuclideanSpace ℝ (Fin (oneDimBlock i))) :
+    ce1Obs i v = 2 - (v 0) ^ 2 / 2 := by rfl
 
 /-- `ce1Obs` satisfies `RegularObservations` on `unitIntervalBox` with sharp constants
 `U_f = 2` and `H_f = 1` (`μ = 2`). -/
@@ -415,7 +433,7 @@ theorem relaxedMoreauEnv_ce1Obs_eq (zBar : LatentSpace oneDimBlock) :
     relaxedMoreauEnv gaussPhi1 ce1Obs 0 unitIntervalBox 1 1 1 zBar =
       15 / 8 + (1 / 2 : ℝ) * (zBar 0 0) ^ 2 - |zBar 0 0| := by
   have hcont : ∀ i : Fin 1, ContinuousOn (ce1Obs i) (unitIntervalBox i) := fun i ↦
-    (regularObservations_ce1Obs.2.2.1 i).continuous.continuousOn
+    ((regularObservations_iff.mp regularObservations_ce1Obs).2.2.1 i).continuous.continuousOn
   rw [relaxedMoreauEnv_eq_sInf_reducedFullObj (by decide) gaussPhi1 ce1Obs 0 zero_lt_one
     zero_lt_one 1 isCompact_unitIntervalBox nonempty_unitIntervalBox hcont zBar]
   set b := zBar 0 0
@@ -518,13 +536,17 @@ theorem counterexample_nlproxmp_gamma_le_mu :
 
 end CounterexampleNLPROXMP
 
-/-! ### Counterexamples 2 & 3: Proposition `\label{pronlmid}` and Theorem `\label{nlmt}` -/
+/-! ### Counterexample 2: Proposition 3.8 (and Theorem 3.10 Δ_hat origin) -/
 
 section CounterexamplesHatRHS
 
 /-- Smooth strictly convex observation `f₀(z) = (z + 2)² / 2 + 2` on `EuclideanSpace ℝ (Fin 1)`. -/
 def ce2Obs : ∀ i : Fin 1, EuclideanSpace ℝ (Fin (oneDimBlock i)) → ℝ :=
   fun _ v ↦ (1 / 2 : ℝ) * (v 0 + 2) ^ 2 + 2
+
+/-- Definitional unfolding of `ce2Obs`. -/
+theorem ce2Obs_def (i : Fin 1) (v : EuclideanSpace ℝ (Fin (oneDimBlock i))) :
+    ce2Obs i v = (1 / 2 : ℝ) * (v 0 + 2) ^ 2 + 2 := by rfl
 
 /-- `ce2Obs` satisfies `RegularObservations` on `unitIntervalBox` with sharp positive constants
 `U_f = 13 / 2` and `H_f = 1` (`μ = 13 / 2 > 0`). -/
@@ -565,6 +587,9 @@ theorem regularObservations_ce2Obs :
 /-- Initial iterate `z¹ = -3 / 4 ∈ [-1, 1]` used in the conditional-descent and convergence-rate
 counterexamples. -/
 def ce2Init : LatentSpace oneDimBlock := mkLatent1 (-3 / 4)
+
+/-- Definitional unfolding of `ce2Init`. -/
+theorem ce2Init_def : ce2Init = mkLatent1 (-3 / 4) := by rfl
 
 /-- Feasibility `ce2Init ∈ Optimization.productSet unitIntervalBox`. -/
 theorem ce2Init_mem : ce2Init ∈ Optimization.productSet unitIntervalBox := by
@@ -626,7 +651,7 @@ private lemma relaxedProx_ce2_at_init :
 private lemma relaxedMoreauEnv_ce2_ge (zBar : LatentSpace oneDimBlock) :
     (27 / 8 : ℝ) ≤ relaxedMoreauEnv gaussPhi1 ce2Obs 0 unitIntervalBox 1 1 7 zBar := by
   have hcont : ∀ i : Fin 1, ContinuousOn (ce2Obs i) (unitIntervalBox i) := fun i ↦
-    (regularObservations_ce2Obs.2.2.1 i).continuous.continuousOn
+    ((regularObservations_iff.mp regularObservations_ce2Obs).2.2.1 i).continuous.continuousOn
   have hred := relaxedMoreauEnv_eq_reducedFullObj (by decide) gaussPhi1 ce2Obs 0 zero_lt_one
     zero_lt_one 7 isCompact_unitIntervalBox nonempty_unitIntervalBox hcont zBar
   obtain ⟨u0, z0, hz0, hmin0⟩ := exists_isMinOn_relaxedObj (by decide) gaussPhi1 ce2Obs 0
@@ -647,7 +672,7 @@ private lemma relaxedMoreauEnv_ce2_min :
       sInf (relaxedMoreauEnv gaussPhi1 ce2Obs 0 unitIntervalBox 1 1 7 ''
         Optimization.productSet unitIntervalBox) = 27 / 8 := by
   have hcont : ∀ i : Fin 1, ContinuousOn (ce2Obs i) (unitIntervalBox i) := fun i ↦
-    (regularObservations_ce2Obs.2.2.1 i).continuous.continuousOn
+    ((regularObservations_iff.mp regularObservations_ce2Obs).2.2.1 i).continuous.continuousOn
   have hm1_mem : mkLatent1 (-1) ∈ Optimization.productSet unitIntervalBox := by
     rw [mem_productSet_unitIntervalBox_iff]; simp
   have hm1_val :
@@ -801,7 +826,7 @@ theorem counterexample_exists_pronlmid_hat_rhs_fixed_batch :
   let k0 : Fin 1 := ⟨0, by decide⟩
   let z₂ := algZ gaussPhi1 ce2Obs 0 unitIntervalBox 1 1 ce2Init γ_seq ω₀ 1
   have hcont : ∀ i : Fin 1, ContinuousOn (ce2Obs i) (unitIntervalBox i) := fun i ↦
-    (regularObservations_ce2Obs.2.2.1 i).continuous.continuousOn
+    ((regularObservations_iff.mp regularObservations_ce2Obs).2.2.1 i).continuous.continuousOn
   have hz₂_mem : z₂ ∈ Optimization.productSet unitIntervalBox :=
     algZ_mem gaussPhi1 ce2Obs 0 zero_lt_one zero_lt_one hM isCompact_unitIntervalBox
       nonempty_unitIntervalBox hcont ce2Init_mem γ_seq ω₀ 1
@@ -1009,17 +1034,34 @@ abbrev twoDimBlocks : Fin 2 → ℕ := fun _ ↦ 1
 def collocPts2 : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
   ![!₂[(1 / 3 : ℝ), 1 / 3], !₂[(2 / 3 : ℝ), 2 / 3]]
 
+/-- Definitional unfolding of `collocPts2`. -/
+theorem collocPts2_def :
+    collocPts2 = ![!₂[(1 / 3 : ℝ), 1 / 3], !₂[(2 / 3 : ℝ), 2 / 3]] := by rfl
+
 /-- Point-evaluation operator family at `collocPts2` on `GaussianRKHS2D`. -/
 def gaussPhi2 : ∀ i : Fin 2, Fin (twoDimBlocks i) → StrongDual ℝ GaussianRKHS2D :=
   fun i _ ↦ RKHS.eval GaussianRKHS2D (collocPts2 i)
+
+/-- Definitional unfolding of `gaussPhi2`. -/
+theorem gaussPhi2_def (i : Fin 2) (j : Fin (twoDimBlocks i)) :
+    gaussPhi2 i j = RKHS.eval GaussianRKHS2D (collocPts2 i) := by rfl
 
 /-- Interval box constraints `[-1, 1]` on each of the two collocation coordinates. -/
 def unitBox2 : ∀ i : Fin 2, Set (EuclideanSpace ℝ (Fin (twoDimBlocks i))) :=
   fun _ ↦ {v | v 0 ∈ Set.Icc (-1 : ℝ) 1}
 
+/-- Definitional unfolding of `unitBox2`. -/
+theorem unitBox2_def (i : Fin 2) :
+    unitBox2 i = {v : EuclideanSpace ℝ (Fin (twoDimBlocks i)) | v 0 ∈ Set.Icc (-1 : ℝ) 1} := by
+  rfl
+
 /-- Cubic nonlinear PDE reaction map `fᵢ(z) = z³`. -/
 def cubicObs2 : ∀ i : Fin 2, EuclideanSpace ℝ (Fin (twoDimBlocks i)) → ℝ :=
   fun _ v ↦ (v 0) ^ 3
+
+/-- Definitional unfolding of `cubicObs2`. -/
+theorem cubicObs2_def (i : Fin 2) (v : EuclideanSpace ℝ (Fin (twoDimBlocks i))) :
+    cubicObs2 i v = (v 0) ^ 3 := by rfl
 
 /-- `cubicObs2` satisfies `RegularObservations` on `unitBox2` with `U_f = 1` and `H_f = 6`. -/
 theorem regularObservations_cubicObs2 : RegularObservations cubicObs2 0 unitBox2 1 6 := by
@@ -1058,6 +1100,11 @@ collocation witness. -/
 def cubicInit2 : LatentSpace twoDimBlocks :=
   WithLp.toLp 2 ![WithLp.toLp 2 ![(1 / 2 : ℝ)], WithLp.toLp 2 ![(-1 / 2 : ℝ)]]
 
+/-- Definitional unfolding of `cubicInit2`. -/
+theorem cubicInit2_def :
+    cubicInit2 =
+      WithLp.toLp 2 ![WithLp.toLp 2 ![(1 / 2 : ℝ)], WithLp.toLp 2 ![(-1 / 2 : ℝ)]] := by rfl
+
 private lemma cubicInit2_zero : cubicInit2 0 0 = 1 / 2 := rfl
 
 private lemma cubicInit2_one : cubicInit2 1 0 = -1 / 2 := rfl
@@ -1088,7 +1135,8 @@ private lemma zero_mem_productSet_unitBox2 :
   fun _ ↦ by simp [unitBox2]
 
 private lemma continuousOn_cubicObs2 : ∀ i : Fin 2, ContinuousOn (cubicObs2 i) (unitBox2 i) :=
-  fun i ↦ (regularObservations_cubicObs2.2.2.1 i).continuous.continuousOn
+  fun i ↦
+    ((regularObservations_iff.mp regularObservations_cubicObs2).2.2.1 i).continuous.continuousOn
 
 private lemma exists_min_cubic2 (zBar : LatentSpace twoDimBlocks) :
     ∃ p ∈ Set.univ ×ˢ Optimization.productSet unitBox2,
@@ -1271,22 +1319,64 @@ theorem cubic_collocation_rkhs_witness :
     simp [collocPts2] at h0
     norm_num at h0
   have hbd : BoundedDualOps gaussPhi2 1 := by
+    rw [boundedDualOps_iff]
     refine ⟨zero_lt_one, fun i ↦ ?_⟩
-    rw [dualVecNorm_def, Fin.sum_univ_one]
+    rw [dualVecNorm_def, Fin.sum_univ_one, Real.sqrt_sq (norm_nonneg _)]
     exact norm_eval_gaussianRKHS2D_le_one (collocPts2 i)
+  have hdiam : Metric.diam (Optimization.productSet unitBox2) ≤ 4 := by
+    refine Metric.diam_le_of_forall_dist_le (by norm_num) fun x hx y hy ↦ ?_
+    rw [dist_eq_norm]
+    have hx0 := hx 0
+    have hx1 := hx 1
+    have hy0 := hy 0
+    have hy1 := hy 1
+    rcases hx0 with ⟨_, _⟩
+    rcases hx1 with ⟨_, _⟩
+    rcases hy0 with ⟨_, _⟩
+    rcases hy1 with ⟨_, _⟩
+    have hsq : ‖x - y‖ ^ 2 ≤ (4 : ℝ) ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two, norm_euclid1_sq, norm_euclid1_sq]
+      simp only [PiLp.sub_apply]
+      nlinarith [sq_nonneg (x 0 0 - y 0 0), sq_nonneg (x 1 0 - y 1 0)]
+    exact (abs_le_of_sq_le_sq' hsq (by norm_num)).2
+  have hlip : ∀ (i : Fin 2) {x w : EuclideanSpace ℝ (Fin (twoDimBlocks i))},
+      x ∈ unitBox2 i → w ∈ unitBox2 i → |cubicObs2 i x - cubicObs2 i w| ≤ 3 * ‖x - w‖ := by
+    intro i x w hx hw
+    rcases hx with ⟨hx1, hx2⟩
+    rcases hw with ⟨hw1, hw2⟩
+    have hnw : ‖x - w‖ = |x 0 - w 0| := by
+      have hsq : ‖x - w‖ ^ 2 = |x 0 - w 0| ^ 2 := by
+        rw [norm_euclid1_sq, sq_abs]
+        simp
+      exact (sq_eq_sq₀ (norm_nonneg _) (abs_nonneg _)).mp hsq
+    rw [hnw]
+    have hid : cubicObs2 i x - cubicObs2 i w =
+        (x 0 - w 0) * ((x 0) ^ 2 + x 0 * w 0 + (w 0) ^ 2) := by
+      simp only [cubicObs2]
+      ring
+    rw [hid, abs_mul]
+    have hbd_sq : |(x 0) ^ 2 + x 0 * w 0 + (w 0) ^ 2| ≤ 3 := by
+      rw [abs_le]
+      constructor <;> nlinarith [sq_nonneg (x 0 + w 0), sq_nonneg (x 0 - w 0)]
+    calc |x 0 - w 0| * |(x 0) ^ 2 + x 0 * w 0 + (w 0) ^ 2|
+        ≤ |x 0 - w 0| * 3 := mul_le_mul_of_nonneg_left hbd_sq (abs_nonneg _)
+      _ = 3 * |x 0 - w 0| := mul_comm _ _
   have hgap :
       0 < relaxedMoreauEnv gaussPhi2 cubicObs2 0 unitBox2 1 1 7 cubicInit2 -
         sInf (relaxedMoreauEnv gaussPhi2 cubicObs2 0 unitBox2 1 1 7 ''
           Optimization.productSet unitBox2) := by
     rw [sInf_relaxedMoreauEnv_cubicObs2_eq_zero, sub_zero]
     exact relaxedMoreauEnv_cubicObs2_init_pos
-  obtain ⟨C, hC, hrate⟩ := exists_output_stationarity_rate hN gaussPhi2 zero_lt_one zero_lt_one
-    hbd convex_unitBox2 isCompact_unitBox2 nonempty_unitBox2 regularObservations_cubicObs2
+  obtain ⟨C, hC, hrate⟩ := exists_output_stationarity_rate
+    (lam := 1) (beta := 1) (r := 4) (L := 1) (U_f := 1) (G_f := 3)
+    zero_lt_one zero_lt_one (by norm_num) (by norm_num)
   refine ⟨not_finiteDimensional_gaussianRKHS2D, hneq, hbd, regularObservations_cubicObs2,
     zero_mem_productSet_unitBox2, cubicInit2_mem, hgap,
     gradient_relaxedMoreauEnv_cubicObs2_init_ne_zero, C, hC, fun {M K} hM hK ↦ ?_⟩
   obtain ⟨_, n_cone, hnc_mem, hnc_bd, _⟩ :=
-    hrate (M := M) (K := K) hM hK (rho := 7) (gamma := 8) (by norm_num) (by norm_num)
+    hrate hN gaussPhi2 hbd convex_unitBox2 isCompact_unitBox2
+      (fun i ↦ zero_mem_productSet_unitBox2 i) hdiam regularObservations_cubicObs2 hlip
+      (M := M) (K := K) hM hK (rho := 7) (gamma := 8) (by norm_num) (by norm_num)
       cubicInit2_mem
   exact ⟨n_cone, hnc_mem, hnc_bd⟩
 

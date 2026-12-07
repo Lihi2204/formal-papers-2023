@@ -1,5 +1,7 @@
 # Enumerating All Maximal Clique-Partitions of an Undirected Graph (`arXiv:2309.13800`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled LaTeX source `FROM_Marin.tex` of Marin, Kutsia, Pau, and Rukhaia, *Enumerating All Maximal Clique-Partitions of an Undirected Graph* (`arXiv:2309.13800`, EPTCS 389, 2023).
@@ -39,7 +41,7 @@ All items below refer to the compiled LaTeX source `FROM_Marin.tex` of Marin, Ku
 - **Title**: *Enumerating All Maximal Clique-Partitions of an Undirected Graph*
 - **Author(s)**: Mircea Marin, Temur Kutsia, Cleo Pau, Mikheil Rukhaia
 - **Copyright**: Copyright © 2023 Mircea Marin, Temur Kutsia, Cleo Pau, Mikheil Rukhaia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.13800 (`arXiv:2309.13800`); DOI: https://doi.org/10.4204/EPTCS.389.6; EPTCS 389, 2023, pp. 65-79
+- **Source**: https://arxiv.org/abs/2309.13800 (`arXiv:2309.13800v1`); DOI: https://doi.org/10.4204/EPTCS.389.6; EPTCS 389, 2023, pp. 65-79
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

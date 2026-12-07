@@ -9,9 +9,11 @@ under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md. -/
 
-public import Papers.arxiv_2309_09999.Exactness
+public import Papers.arxiv_2309_09999.MapBasic
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Data.ZMod.Defs
 
+import Papers.arxiv_2309_09999.Exactness
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
 
@@ -498,12 +500,10 @@ def IsRTilingStar {G : SimpleGraph V} (M : PlanarMap G) (d_out : G.Dart)
 def IsMPGRTilingStar {G : SimpleGraph V} (M : PlanarMap G) (T : Set (Sym2 V)) : Prop :=
   IsMPGRTiling M T ∧ (edgeSubgraph G T).Colorable 2
 
-@[simp]
 theorem isRTilingStar_iff {G : SimpleGraph V} (M : PlanarMap G) (d_out : G.Dart)
     (T : Set (Sym2 V)) :
     IsRTilingStar M d_out T ↔ IsRTiling M d_out T ∧ (edgeSubgraph G T).Colorable 2 := Iff.rfl
 
-@[simp]
 theorem isMPGRTilingStar_iff {G : SimpleGraph V} (M : PlanarMap G) (T : Set (Sym2 V)) :
     IsMPGRTilingStar M T ↔ IsMPGRTiling M T ∧ (edgeSubgraph G T).Colorable 2 := Iff.rfl
 
@@ -513,7 +513,6 @@ endpoints lie in the same part (`g u = g v`). -/
 def IsGrandRTiling (G : SimpleGraph V) (T : Set (Sym2 V)) : Prop :=
   T ⊆ G.edgeSet ∧ ∃ g : V → ZMod 2, ∀ ⦃u v : V⦄, G.Adj u v → (s(u, v) ∈ T ↔ g u = g v)
 
-@[simp]
 theorem isGrandRTiling_iff (G : SimpleGraph V) (T : Set (Sym2 V)) :
     IsGrandRTiling G T ↔
       T ⊆ G.edgeSet ∧ ∃ g : V → ZMod 2, ∀ ⦃u v : V⦄, G.Adj u v → (s(u, v) ∈ T ↔ g u = g v) :=
@@ -583,7 +582,7 @@ def RGBTiling.colorSet {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
 @[simp]
 theorem RGBTiling.mem_colorSet {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
     (T : RGBTiling M d_out) (c : EdgeColor) (e : Sym2 V) :
-    e ∈ T.colorSet c ↔ e ∈ G.edgeSet ∧ T.color e = c := Iff.rfl
+    e ∈ T.colorSet c ↔ e ∈ G.edgeSet ∧ T.color e = c := by rfl
 
 /-- The `c`-colored subgraph of `G` under `T : RGBTiling M d_out`. -/
 def RGBTiling.colorGraph {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
@@ -617,7 +616,8 @@ noncomputable def RGBTiling.permute {G : SimpleGraph V} {M : PlanarMap G} {d_out
 theorem RGBTiling.permute_color_of_mem {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
     (σ : Perm EdgeColor) (T : RGBTiling M d_out) {e : Sym2 V} (he : e ∈ G.edgeSet) :
     (T.permute σ).color e = σ (T.color e) := by
-  simp [RGBTiling.permute, he]
+  dsimp only [RGBTiling.permute, RGBTiling.color]
+  simp [he]
 
 /-- Two `RGBTiling`s are **synonyms** (`T₁ ≍_syn T₂`, `RGB2_nolineno.tex:263`) if one is obtained
 from the other by a global permutation of `EdgeColor`. -/

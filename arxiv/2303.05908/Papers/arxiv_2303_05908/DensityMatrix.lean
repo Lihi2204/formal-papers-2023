@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 # Trace-Class Turbulent Density Matrix and Heisenberg Lifetime Cutoff
 
 Formalization of Section 5 of S. V. Talalov, *"The turbulence development at its initial stage: a
-scenario based on the idea of vortices decay"*, `arXiv:2303.05908v1`
+scenario based on the idea of vortices decay"*, `arXiv:2303.05908v3`
 (`https://arxiv.org/abs/2303.05908`), verified under standard Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ scenario based on the idea of vortices decay"*, `arXiv:2303.05908v1`
 * `fixedLifetimeDensityMatrix`, `fixedLifetimeDensityMatrix_eq_integral_decaySimplex`,
   `turbulentDensityMatrix`, `turbulentDensityMatrix_eq_setIntegral_prod`,
   `turbulentDensityMatrix_eq_integral_decaySimplex`: trace-class turbulent density operator
-  $\hat{\rho}(t)$ (Eq. `\label{rho_1}`), Fubini reduction, and equivalence between $[0, t]^N$ and
+  $\hat{\rho}(t)$ (Eq. (26)), Fubini reduction, and equivalence between $[0, t]^N$ and
   the ordered simplex $0 < t_1 < \dots < t_N < t$.
 * `isTraceClassPositive_turbulentDensityMatrix`, `adjoint_turbulentDensityMatrix`,
   `traceClassTraceCLM_turbulentDensityMatrix`, `traceClassTraceCLM_turbulentDensityMatrix_pos`,
@@ -49,21 +49,31 @@ scenario based on the idea of vortices decay"*, `arXiv:2303.05908v1`
   $\bigoplus_{k=1}^{N+1} \boldsymbol{H}_k$.
 * `heisenbergLifetimeCutoff`, `canonicalTurbulentDensityMatrix`, `zeroIndex_densityMatrix_eq_zero`,
   `canonicalTurbulentDensityMatrix_nondegenerate_witness`: Heisenberg cutoff $\Delta\mathsf{t}$
-  (Eq. `\label{Delta_t}`), vanishing of the literal $k = 0$ formula from Eq. `\label{w_final}`,
+  (Eq. (33)), vanishing of the literal $k = 0$ formula from Eq. (30),
   and a non-degenerate intended-domain witness.
 
 ## Source correspondence
 
-Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v1`),
-Section 5.
+Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v3`),
+Section 5 (Eqs. (26)–(33), lines 501–595).
 
 ## Formalization Notes
 
-- **Lower product index in Eq. `\label{w_final}` (`arXiv:2303.05908v1`, Section 5, line 540)**:
+- **Fixed `N : ℕ` vs. `decayCountNat` in Eq. (26) (`Talalov_2023_revised2.tex`, line 501)**:
+  Eq. (26) places $(\Delta\mathsf{t})^{-(N+1)}$ and the $N$-fold integral $\int_0^t \dots \int_0^t
+  dt_1 \dots dt_N$ outside $\int_0^{\Delta\mathsf{t}} d\mathsf{t^v}$, treating $N$ as a fixed
+  parameter rather than $\lfloor t/\mathsf{t^v} \rfloor - 1$ (Eq. (16)). Taking explicit `N : ℕ`
+  matches Eq. (26) verbatim.
+- **Bounded splitting parameter `S` (`Talalov_2023_revised2.tex`, Eq. (20) & Eq. (26))**:
+  `turbulentDensityMatrix` is parameterized by any bounded $S : \boldsymbol{H}_1 \to_L
+  \boldsymbol{H}_2$ (such as `canonicalShellSplitting` from `SplittingOperator.lean`) because the
+  unregularized Dirac-delta kernel in Eq. (20) does not define an $L^2$ operator kernel
+  (`not_exists_L2_kernel_omegaOneModeShellPairing`).
+- **Lower product index in Eq. (30) (`arXiv:2303.05908v3`, Section 5, line 540)**:
   substituting the literal $k = 0$ product $\prod_{k=0}^N w_k(\mathsf{t^v}; t_{k-1}, t_k)$
-  into Eq. `\label{rho_1}` causes the density matrix integral to vanish identically
+  into Eq. (26) causes the density matrix integral to vanish identically
   (`zeroIndex_densityMatrix_eq_zero`), repaired by `scenarioDecayWeight` ($k = 1, \dots, N$).
-- **Sector support (`arXiv:2303.05908v1`, Section 4, line 473)**: `turbulentDensityMatrix` has
+- **Sector support (`arXiv:2303.05908v3`, Section 4, line 473)**: `turbulentDensityMatrix` has
   operator support inside $\bigoplus_{k=1}^{N+1} \boldsymbol{H}_k$
   (`turbulentDensityMatrix_toCLM_vanishes_off_support`,
   `turbulentDensityMatrix_toCLM_apply_sector_eq_zero`).
@@ -363,7 +373,7 @@ theorem continuous_evolutionRankOne (μ₀ β₂ t₀ ℏ ε : ℝ)
     Continuous (fun ts : Fin N → ℝ ↦ evolutionRankOne μ₀ β₂ t₀ ℏ ε S N ts f) :=
   continuous_traceClassRankOne_self.comp (continuous_evolvedState μ₀ β₂ t₀ ℏ ε S N f)
 
-/-- Hypercube integration domain $[0, t]^N \subset \mathbb{R}^N$ in Eq. `\label{rho_1}`. -/
+/-- Hypercube integration domain $[0, t]^N \subset \mathbb{R}^N$ in Eq. (26). -/
 def decayBox (t : ℝ) (N : ℕ) : Set (Fin N → ℝ) :=
   Set.univ.pi fun _ : Fin N ↦ Set.Icc 0 t
 
@@ -386,7 +396,7 @@ theorem volume_decayBox_lt_top (t : ℝ) (N : ℕ) :
   (isCompact_decayBox t N).measure_lt_top
 
 /-- Ordered decay simplex $\{ (t_1, \dots, t_N) \in \mathbb{R}^N : 0 < t_1 < \dots < t_N < t \}$
-(Eq. `\label{t_random}`). -/
+(Eq. (16)). -/
 def decaySimplex (t : ℝ) (N : ℕ) : Set (Fin N → ℝ) :=
   {ts : Fin N → ℝ | IsOrderedDecaySchedule t N ts}
 
@@ -436,7 +446,7 @@ theorem nonempty_decaySimplex {t : ℝ} (ht : 0 < t) (N : ℕ) : (decaySimplex t
 
 /-- Trace-class operator integrand
 $w(\mathsf{t^v}; t_1, \dots, t_N) \, |\Psi_{t_1\dots t_N}(t; \mathsf{t^v})\rangle
-\langle\Psi_{t_1\dots t_N}(t; \mathsf{t^v})|$ appearing in Eq. `\label{rho_1}`. -/
+\langle\Psi_{t_1\dots t_N}(t; \mathsf{t^v})|$ appearing in Eq. (26). -/
 def weightedStateIntegrand (μ₀ β₂ t₀ ℏ ε : ℝ)
     (S : SingleVortexHilbert →L[ℂ] VortexSector 2) (N : ℕ) (f : SingleVortexHilbert)
     (tv : ℝ) (ts : Fin N → ℝ) : OperatorIdeal.TraceClassEnd VortexFockSpace :=
@@ -575,7 +585,7 @@ private lemma indicator_decaySimplex_ae_eq_on_decayBox {tv : ℝ} (htv : 0 < tv)
 
 /-- Equivalence between integration over the box $[0, t]^N$ and the ordered simplex
 $0 < t_1 < \dots < t_N < t$ for `fixedLifetimeDensityMatrix` whenever $\mathsf{t^v} > 0$:
-the Heaviside factors restrict the support to Eq. `\label{t_random}`. -/
+the Heaviside factors restrict the support to Eq. (16). -/
 theorem fixedLifetimeDensityMatrix_eq_integral_decaySimplex (μ₀ β₂ t₀ ℏ ε : ℝ)
     (S : SingleVortexHilbert →L[ℂ] VortexSector 2) (t : ℝ) {tv : ℝ} (htv : 0 < tv)
     (N : ℕ) (f : SingleVortexHilbert) :
@@ -604,7 +614,7 @@ theorem fixedLifetimeDensityMatrix_eq_integral_decaySimplex (μ₀ β₂ t₀ �
   exact (fixedLifetimeDensityMatrix_def μ₀ β₂ t₀ ℏ ε S t tv N f).trans (h1.trans h2)
 
 /-- Turbulent density matrix $\hat{\rho}(t) \in \mathrm{TraceClassEnd}(\mathfrak{H})$
-(Eq. `\label{rho_1}`):
+(Eq. (26)):
 $\frac{1}{(\Delta\mathsf{t})^{N+1}} \int_0^{\Delta\mathsf{t}} d\mathsf{t^v}
 \int_0^t \dots \int_0^t dt_1\dots dt_N \, w(\mathsf{t^v}; t_1,\dots,t_N)
 |\Psi_{t_1\dots t_N}\rangle\langle\Psi_{t_1\dots t_N}|$. -/
@@ -928,11 +938,11 @@ theorem turbulentDensityMatrix_toCLM_apply_sector_eq_zero (μ₀ β₂ t₀ ℏ 
 
 end TurbulentDensityMatrix
 
-/-! ### 3. Heisenberg Cutoff $\Delta\mathsf{t}$, $k = 0$ Erratum Corollary, and Witness -/
+/-! ### 3. Heisenberg Cutoff $\Delta\mathsf{t}$, Zero-Index Refutation, and Witness -/
 
 section CanonicalCutoffAndWitness
 
-/-- Canonical Heisenberg lifetime cutoff $\Delta\mathsf{t}$ (Eq. `\label{Delta_t}`):
+/-- Canonical Heisenberg lifetime cutoff $\Delta\mathsf{t}$ (Eq. (33)):
 equals $\mathsf{t^v}_{\max} = \frac{32\pi t_0}{\beta_1 e}$ when
 $\delta t = \hbar / \delta\mathcal{E}_f < \mathsf{t^v}_{\max}$, and $\delta t$ otherwise. -/
 def heisenbergLifetimeCutoff (μ₀ β₂ β₁ t₀ ℏ : ℝ)
@@ -987,7 +997,7 @@ theorem heisenbergLifetimeCutoff_pos {μ₀ β₂ β₁ t₀ ℏ : ℝ} (hβ : 0
   rw [heisenbergLifetimeCutoff_eq_max]
   exact lt_max_iff.mpr (Or.inl h1)
 
-/-- Canonical turbulent density matrix (Eqs. `\label{rho_1}`) with lifetime
+/-- Canonical turbulent density matrix (Eq. (26)) with lifetime
 cutoff $\Delta\mathsf{t} = \mathrm{heisenbergLifetimeCutoff}$. -/
 def canonicalTurbulentDensityMatrix (μ₀ β₂ β₁ t₀ ℏ ε : ℝ)
     (S : SingleVortexHilbert →L[ℂ] VortexSector 2) (t : ℝ) (N : ℕ)
@@ -1033,8 +1043,8 @@ theorem traceClassTraceCLM_canonicalTurbulentDensityMatrix_pos {μ₀ β₂ β�
     (heisenbergLifetimeCutoff_pos hβ ht₀ hℏ hμ f hf) ht N fun h0 ↦ by
       rw [h0, norm_zero] at hf; norm_num at hf
 
-/-- Erratum corollary for Eq. `\label{rho_1}`: inserting the literal $k = 0$ product
-$\prod_{k=0}^N w_k(\mathsf{t^v}; t_{k-1}, t_k)$ from Eq. `\label{w_final}` into Eq. `\label{rho_1}`
+/-- Zero-index disproof corollary for Eq. (26): inserting the literal $k = 0$ product
+$\prod_{k=0}^N w_k(\mathsf{t^v}; t_{k-1}, t_k)$ from Eq. (30) into Eq. (26)
 causes the trace-class density matrix integral to vanish identically for every $N, t,
 \Delta\mathsf{t}, f$. -/
 theorem zeroIndex_densityMatrix_eq_zero (μ₀ β₂ t₀ ℏ ε : ℝ)

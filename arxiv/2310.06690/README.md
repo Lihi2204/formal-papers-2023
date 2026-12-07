@@ -1,19 +1,21 @@
 # Joint Coding-Modulation for Digital Semantic Communications via Variational Autoencoder
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results of **Yufei Bo, Yiheng Duan, Shuo Shao, and Meixia
 Tao**, *"Joint Coding-Modulation for Digital Semantic Communications via Variational Autoencoder"*,
-`arXiv:2310.06690v1`.
+`arXiv:2310.06690v2`.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified while formalizing `arXiv:2310.06690v1`
+The notes below record statement discrepancies identified while formalizing `arXiv:2310.06690v2`
 (*Joint Coding-Modulation for Digital Semantic Communications via Variational Autoencoder*,
 `conference_101719.tex`), together with their compiling Lean 4 counterexamples and repaired
 statements under standard Lean axioms.
 
 ### 1. Uncoupled Axis Indicators in the Double Product of Proposition 2 / Eq. (10)
 
-- **Compiled source location (`arXiv:2310.06690v1`)**: Section III-B, Proposition 2
+- **Compiled source location (`arXiv:2310.06690v2`)**: Section III-B, Proposition 2
   (`conference_101719.tex`, lines 490–495) and Eq. (10) (lines 423–426), proved in Appendix C
   (Eqs. (27)–(28), lines 1468–1490).
 - **Note**: In Appendix C, Eqs. (27)–(28) factor both the single-symbol probability
@@ -56,7 +58,7 @@ statements under standard Lean axioms.
 
 ### 2. Omitted Conditional-Variance Offset $+ k \sigma_1^2$ in Appendix D Eq. (32) (and Display Typo in Eq. (31) Step `(b)`)
 
-- **Compiled source location (`arXiv:2310.06690v1`)**: Section III-C, Eq. (11)
+- **Compiled source location (`arXiv:2310.06690v2`)**: Section III-C, Eq. (11)
   (`conference_101719.tex`, line 509) and Appendix D, Proof of
   Corollary 1, Eq. (31) (lines 1438–1446) and Eq. (32) (lines 1529–1530).
 - **Note**: Under the Section III-C isotropic Gaussian posterior assumption
@@ -102,14 +104,14 @@ statements under standard Lean axioms.
 - **Title**: *Joint Coding-Modulation for Digital Semantic Communications via Variational Autoencoder*
 - **Author(s)**: Yufei Bo, Yiheng Duan, Shuo Shao, Meixia Tao
 - **Copyright**: Copyright © 2023 Yufei Bo, Yiheng Duan, Shuo Shao, Meixia Tao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.06690 (`arXiv:2310.06690v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2310.06690 (`arXiv:2310.06690v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification Summary
 
-- **Formalized arXiv version**: `arXiv:2310.06690v1` (`conference_101719.tex`).
+- **Formalized arXiv version**: `arXiv:2310.06690v2` (`conference_101719.tex`).
 - **Axiom footprint**: Verified exclusively under standard Lean axioms (`propext`,
   `Classical.choice`, `Quot.sound`), with zero `sorry` declarations and zero external megatheorems.
 - **Mathematical coverage**: Sections II (`Proposed JCM Framework`), III (`Variational Learning of
@@ -141,6 +143,6 @@ statements under standard Lean axioms.
 ## Source Statement Notes
 
 See `## Formalization Notes` for details on two formula discrepancies in
-`arXiv:2310.06690v1` (the uncoupled double-product exponent in Proposition 2 / Eq. (10), and the
+`arXiv:2310.06690v2` (the uncoupled double-product exponent in Proposition 2 / Eq. (10), and the
 omitted $+ k \sigma_1^2$ conditional-variance term in Appendix D Eq. (32) together with its exact
 cancellation inside Corollary 1).

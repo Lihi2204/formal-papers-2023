@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2306.09493"
     source_category: "arxiv"
     arxiv: "2306.09493"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-01-09"
     updated_date: "2026-04-13"
     doi: "10.21494/ISTE.OP.2026.1441"

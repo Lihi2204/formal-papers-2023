@@ -1,5 +1,7 @@
 # Some Fixed Points Results for Extended Nonlinear Contractions Defined on $d$-CS Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **I. D. Aranđelović and Z. D. Mitrović**, *Some fixed points results for extended nonlinear contractions defined on $d-CS$ spaces* (`arXiv:2309.10429`).
 
 ## Formalization Notes
@@ -98,7 +100,7 @@ spaces* (`arXiv:2309.10429`, 2023-09-19) in `main.tex`.
 - **Title**: *Some fixed points results for extended nonlinear contractions defined on $d-CS$ spaces*
 - **Author(s)**: Zoran D. Mitrovic, Ivan D. Arandjelovic (appearing as I. D. Aranđelović and Z. D. Mitrović in the manuscript)
 - **Copyright**: Copyright © 2023 Zoran D. Mitrovic, Ivan D. Arandjelovic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.10429 (`arXiv:2309.10429`, posted 2023-09-19); arXiv math.FA (2023)
+- **Source**: https://arxiv.org/abs/2309.10429 (`arXiv:2309.10429v1`, posted 2023-09-19); arXiv math.FA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

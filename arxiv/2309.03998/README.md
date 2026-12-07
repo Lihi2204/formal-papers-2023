@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2309.03998v2`: Weak Convergence of the Chambolle–Pock Method with $\theta > 1/2$ and $\tau\sigma\|L\|^2 < 4/(1+2\theta)$
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Sebastian Banert, Manu Upadhyaya, Pontus Giselsson, *"The Chambolle--Pock method converges weakly with $\theta>1/2$ and $\tau\sigma\|L\|^2<4/(1+2\theta)$"*, `arXiv:2309.03998v2` (`main.tex`).

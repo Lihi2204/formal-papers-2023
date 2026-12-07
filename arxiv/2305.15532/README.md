@@ -1,10 +1,12 @@
 # On the Boundary Stabilization of the KdV--KdV System with Time-Dependent Delay
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-### Source Statement Discrepancies (`arXiv:2305.15532v1`)
+### Source Statement Discrepancies (`arXiv:2305.15532v3`)
 
-The five items below record minor statement discrepancies identified while formalizing the compiled source of Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz, *On the boundary stabilization of the KdV-KdV system with time-dependent delay* (`KdV-KdV-Boundary-time-dep-delay.tex`, `arXiv:2305.15532v1`, 2023-05-24). Every counterexample is formalized and verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) along the unique global classical PDE trajectory (`IsKdvGlobalClassicalSolution`) satisfying all standing hypotheses of the paper ($0 < L < \sqrt{3}\pi$, `IsAdmissibleDelay M d τ`, `IsFeedbackGain α β d`, $\beta \neq 0$, and $u_0 \in D(A(0))$).
+The five items below record minor statement discrepancies identified while formalizing the compiled source of Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz, *On the boundary stabilization of the KdV-KdV system with time-dependent delay* (`KdV-KdV-Boundary-time-dep-delay.tex`, `arXiv:2305.15532v3`, 2023-05-24). Every counterexample is formalized and verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) along the unique global classical PDE trajectory (`IsKdvGlobalClassicalSolution`) satisfying all standing hypotheses of the paper ($0 < L < \sqrt{3}\pi$, `IsAdmissibleDelay M d τ`, `IsFeedbackGain α β d`, $\beta \neq 0$, and $u_0 \in D(A(0))$).
 
 ---
 
@@ -65,7 +67,7 @@ The five items below record minor statement discrepancies identified while forma
 - **Title**: *On the boundary stabilization of the KdV-KdV system with time-dependent delay*
 - **Author(s)**: Roberto de A. Capistrano-Filho, Boumediène Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2305.15532 (`arXiv:2305.15532v1`, submitted `2023-05-24`); DOI: https://doi.org/10.1016/j.nonrwa.2024.104122; *Nonlinear Analysis: Real World Applications* / Elsevier Mathematics Journals
+- **Source**: https://arxiv.org/abs/2305.15532 (`arXiv:2305.15532v3`, submitted `2023-05-24`); DOI: https://doi.org/10.1016/j.nonrwa.2024.104122; *Nonlinear Analysis: Real World Applications* / Elsevier Mathematics Journals
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md`/`## Formalization Notes` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -74,7 +76,7 @@ The five items below record minor statement discrepancies identified while forma
 
 ## Overview
 
-This directory formalizes the mathematical definitions, well-posedness theory, a priori and Kato smoothing estimates, local nonlinear Banach fixed-point theory, global linear exponential stabilization, and decay-rate optimization of the coupled Boussinesq KdV--KdV boundary-delay system from `arXiv:2305.15532v1` (`KdV-KdV-Boundary-time-dep-delay.tex`).
+This directory formalizes the mathematical definitions, well-posedness theory, a priori and Kato smoothing estimates, local nonlinear Banach fixed-point theory, global linear exponential stabilization, and decay-rate optimization of the coupled Boussinesq KdV--KdV boundary-delay system from `arXiv:2305.15532v3` (`KdV-KdV-Boundary-time-dep-delay.tex`).
 
 **Axiom usage**:
 - **All 13 paper modules and supporting `PaperLib` semigroup modules** are proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and zero external megatheorem axioms. This covers Claim 1 (maximality of $A(t)$), Kato's nonautonomous hyperbolic evolution-family theorem [`LinearEvolution.kato_constantDomain_evolutionFamily`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/Semigroups/KatoHyperbolic.lean) (T. Kato 1970, *J. Fac. Sci. Univ. Tokyo Sect. I* 17, 241--258, Thms. 5.1 & 6.1; T. Kato 1973, *J. Math. Soc. Japan* 25(4), 648--666, Thms. I & II; A. Pazy 1983, *Semigroups of Linear Operators and Applications to Partial Differential Equations*, Springer, Ch. 5, §§5.3--5.4), the sharp 1D Dirichlet Wirtinger inequality on $H^1_0(0, L)$, the 1D Gagliardo--Nirenberg inequalities, Proposition 2.6 (the Bourgain-space $T^{1/4}$ bilinear estimate), Claims 2--3, Proposition 3.1 (decay-rate optimization), and all four Section 2.1 classical-PDE counterexamples.

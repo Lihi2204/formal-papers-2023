@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dimitri Jordan Kenne, "A new estimate of
    the transfinite diameter of Bernstein sets", arXiv:2306.00216,
-   https://arxiv.org/abs/2306.00216v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2306.00216v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Tactic
 # Product Markov Derivative Bound and Cartesian Product Equivalences
 
 Formalization of Lemma 3.2 (`\label{lem3}`, `\eqref{equ6}`), Remark 2 (product case), and
-Remark 3 (product Markov/Bernstein characterizations) from `arXiv:2306.00216v1`:
+Remark 3 (product Markov/Bernstein characterizations) from `arXiv:2306.00216v2`:
 
 ## Main declarations
 

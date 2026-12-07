@@ -1,8 +1,10 @@
-# Formalization of *On the divergence of Fejér means with respect to Vilenkin systems on the set of measure zero* (`arXiv:2311.13780v1`)
+# Formalization of *On the divergence of Fejér means with respect to Vilenkin systems on the set of measure zero* (`arXiv:2311.13780v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The following formalization notes record two indexing discrepancies observed in the compiled LaTeX source `main.tex` (`arXiv:2311.13780v1`, submitted 2023-11-22), together with the normalized formulations and explicit Lean counterexamples verified in `Papers.arxiv_2311_13780.Corollaries`.
+The following formalization notes record two indexing discrepancies observed in the compiled LaTeX source `main.tex` (`arXiv:2311.13780v2`, submitted 2023-11-22), together with the normalized formulations and explicit Lean counterexamples verified in `Papers.arxiv_2311_13780.Corollaries`.
 
 ### 1. Cesàro–Fejér Indexing (`main.tex` L259–261)
 
@@ -30,14 +32,14 @@ The following formalization notes record two indexing discrepancies observed in 
 - **Title**: *On the divergence of F\'ejer means with respect to Vilenkin systems on the set of measure zero*
 - **Author(s)**: N. Areshidze, L. -E. Persson, G. Tephnadze
 - **Copyright**: Copyright © 2023 N. Areshidze, L. -E. Persson, G. Tephnadze (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.13780 (`arXiv:2311.13780v1`, submitted 2023-11-22); arXiv math.CA (2023) (`main.tex`).
+- **Source**: https://arxiv.org/abs/2311.13780 (`arXiv:2311.13780v2`, submitted 2023-11-22); arXiv math.CA (2023) (`main.tex`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2311_13780.lean` and `Papers/arxiv_2311_13780/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes the results of Areshidze, Persson, and Tephnadze (`arXiv:2311.13780v1`, `main.tex`) directly on the canonical `PaperLib.Analysis.Vilenkin` carriers (`Vilenkin.Group`, `Vilenkin.haarMeasure`, `Vilenkin.vilenkinFun`, `Vilenkin.fourierCoeff`, `Vilenkin.partialSum`, `Vilenkin.fejerMean`, `Vilenkin.dirichletKernel`, `Vilenkin.fejerKernel`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms and no conditional conjectures:
+This directory formalizes the results of Areshidze, Persson, and Tephnadze (`arXiv:2311.13780v2`, `main.tex`) directly on the canonical `PaperLib.Analysis.Vilenkin` carriers (`Vilenkin.Group`, `Vilenkin.haarMeasure`, `Vilenkin.vilenkinFun`, `Vilenkin.fourierCoeff`, `Vilenkin.partialSum`, `Vilenkin.fejerMean`, `Vilenkin.dirichletKernel`, `Vilenkin.fejerKernel`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms and no conditional conjectures:
 
 1. **Fourier/Cesàro Bridges & General Remark (Sections 2–3, L259–261, Eq. (2), L310–320)**: We prove summation-by-parts identities linking `Vilenkin.fejerMean` (`main.tex` L259 LHS) and `fejerMeanMultiplier` (`main.tex` L259 RHS), prove their asymptotic equivalence (`tendsto_fejerMean_iff_tendsto_fejerMeanMultiplier`) and Cesàro regularity (`not_tendsto_partialSum_of_not_tendsto_fejerMean`), verify the cylinder-indicator polynomial formula (Eq. (2) in Section 2), and formalize the Section 3 general remark constructing high-frequency Vilenkin polynomials supported on finite cylinder unions (`exists_vilenkinPoly_general_remark`).
 2. **Countable Null-Set Coverings & Block Sets (Section 3, L321–326)**: For any `Vilenkin.haarMeasure m hm`-null set $E \subseteq G_m$, we construct a countable family of cylinders covering every point of $E$ infinitely often with total measure $< 1$ (`exists_cylinder_cover_of_measure_zero`) and group them along strictly increasing cutoffs `cutoffIdx` into finite-union sets `blockSet` ($A_j$) with $\mu(A_j) \le M_j^{-1}$ (`haarMeasure_blockSet_le`).

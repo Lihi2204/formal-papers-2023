@@ -33,7 +33,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 Foundational matrix norm comparisons, positive-semidefinite trace inequalities, and binary
 logistic regression calculus for Diksha Bhandari, Jakiw Pidstrigach, and Sebastian Reich,
 *Affine Invariant ensemble transform methods to improve predictive uncertainty in neural networks*
-(`arXiv:2309.04742v1`, Sections 1.1 and 2.1):
+(`arXiv:2309.04742v2`, Sections 1.1 and 2.1):
 
 1. **Matrix norms and positive-semidefinite inequalities**: explicit operator and Frobenius norms
    (`matOpNorm`, `matFrobNorm`) on real matrices, trace-Frobenius bounds `‖P‖_Fr ≤ tr(P)` and
@@ -68,10 +68,10 @@ logistic regression calculus for Diksha Bhandari, Jakiw Pidstrigach, and Sebasti
 
 ## Source correspondence
 
-- `journal.tex` (`arXiv:2309.04742v1`):
-  - Section 1.1 (`\label{sec:logistic_regression}`, lines 129–167): `Real.sigmoid`,
+- `journal.tex` (`arXiv:2309.04742v2`):
+  - Section 1.1 (`sec:logistic_regression`, lines 129–167): `Real.sigmoid`,
     `logisticProb`, `logisticLoss`.
-  - Section 2.1 (`\label{sec:homotopy_som}`, lines 231–245): `logisticGrad`, `logisticHess`,
+  - Section 2.1 (`sec:homotopy_som`, lines 231–245): `logisticGrad`, `logisticHess`,
     `logisticWeightMat`.
 
 ## Formalization notes

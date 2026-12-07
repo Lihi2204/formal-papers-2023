@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2309_12385.OptimalControlPMP
 # Section 5 Case Study: Colombia and Brazil Parameters and Joint Witnesses
 
 Concrete parameter regimes, initial conditions, and optimal control weights from Section 5
-(`Template3.tex:947-1123`, Tables `\label{values-parameters1}`–`\label{values-parameters4}`),
+(`Template3.tex:947-1123`, Tables 1–4),
 together with joint non-vacuity and stability instantiations on the Colombia and Brazil domain
 data:
 
@@ -37,7 +37,7 @@ data:
   `|Γ_{μ_m}^{R_z}| > |Γ_p^{R_z}|` for every other ZIKV parameter `p`.
 * **Joint optimal control & Pontryagin witnesses**: full instantiation of
   `exists_optimalControl_pontryagin` on the Section 5 endemic Colombia and Brazil initial states
-  and Table `\label{values-parameters4}` cost weights (`T = 300`, `η_max = 1`).
+  and Table 4 cost weights (`T = 300`, `η_max = 1`).
 * **Printed Section 5 discrepancies**: `colombia_printed_threshold_discrepancies`,
   `brazil_printed_threshold_discrepancies`, and
   `colombia_brazil_printed_threshold_discrepancies` prove exact rational bounds across the full
@@ -47,15 +47,14 @@ data:
 
 ## Source correspondence
 
-* Paper: `arXiv:2309.12385v1` (`Template3.tex`).
-* Section `\label{sec:case-of-study}` (`Template3.tex:934-1240`):
-  Tables `\label{values-parameters1}` (`947-967`), `\label{values-parameters2}` (`971-987`),
-  `\label{values-parameters3}` (`990-1007`), `\label{values-parameters4}` (`1113-1123`);
+* Paper: `arXiv:2309.12385v2` (`Template3.tex`).
+* Section 5 (`Template3.tex:934-1240`):
+  Tables 1 (`947-967`), 2 (`971-987`), 3 (`990-1007`), and 4 (`1113-1123`);
   Sections 5.1 (`1017-1043`), 5.2 (`1045-1105`), and 5.3 (`1110-1239`).
 * Printed Table 2/4 formatting slips (`Template3.tex:978, 982, 1117-1118`): `[4-83e-13, 2.42e-12]`
   denotes `4.83e-13`, `[3.50e-5, 384e-5]` denotes `3.84e-5`, and Table 4 prints 7 parameter columns
   (`c_1, c_1, c_3, c_4, d_1, d_2, d_3`) duplicating `c_1` in place of `c_2` and omitting `c_5`
-  (we set `c₁ = … = c₅ = caseStateWeight = 0.5` matching `\label{Lagrangian}`).
+  (we set `c₁ = … = c₅ = caseStateWeight = 0.5` matching Eq. (4.3)).
 -/
 
 public section
@@ -66,115 +65,115 @@ open Filter Matrix MeasureTheory Metric Set Topology
 
 /-! ### 1. Exact Section 5 Rational Parameters, Initial States, and Cost Weights -/
 
-/-- Shared lower ZIKV recovery rate `δ_z^min = 1.11e-2` (Table `\label{values-parameters1}`). -/
+/-- Shared lower ZIKV recovery rate `δ_z^min = 1.11e-2` (Table 1). -/
 noncomputable def caseDeltaZMin : ℝ := 111 / 10000
-/-- Shared upper ZIKV recovery rate `δ_z^max = 7.14e-2` (Table `\label{values-parameters1}`). -/
+/-- Shared upper ZIKV recovery rate `δ_z^max = 7.14e-2` (Table 1). -/
 noncomputable def caseDeltaZMax : ℝ := 714 / 10000
-/-- Shared lower HIV progression rate `σ₁^min = 2.1e-4` (Table `\label{values-parameters1}`). -/
+/-- Shared lower HIV progression rate `σ₁^min = 2.1e-4` (Table 1). -/
 noncomputable def caseSigma1Min : ℝ := 21 / 100000
-/-- Shared upper HIV progression rate `σ₁^max = 5.46e-4` (Table `\label{values-parameters1}`). -/
+/-- Shared upper HIV progression rate `σ₁^max = 5.46e-4` (Table 1). -/
 noncomputable def caseSigma1Max : ℝ := 546 / 1000000
-/-- Shared AIDS-induced mortality rate `μ_h = 5.46e-5` (Table `\label{values-parameters1}`). -/
+/-- Shared AIDS-induced mortality rate `μ_h = 5.46e-5` (Table 1). -/
 noncomputable def caseMuH : ℝ := 546 / 10000000
-/-- Shared lower mosquito mortality rate `μ_m^min = 5e-2` (Table `\label{values-parameters1}`). -/
+/-- Shared lower mosquito mortality rate `μ_m^min = 5e-2` (Table 1). -/
 noncomputable def caseMuMMin : ℝ := 5 / 100
-/-- Shared upper mosquito mortality rate `μ_m^max = 1.2e-1` (Table `\label{values-parameters1}`). -/
+/-- Shared upper mosquito mortality rate `μ_m^max = 1.2e-1` (Table 1). -/
 noncomputable def caseMuMMax : ℝ := 12 / 100
-/-- Shared lower ZIKV mortality rate `μ_z^min = 3.42e-5` (Table `\label{values-parameters1}`). -/
+/-- Shared lower ZIKV mortality rate `μ_z^min = 3.42e-5` (Table 1). -/
 noncomputable def caseMuZMin : ℝ := 342 / 10000000
-/-- Shared upper ZIKV mortality rate `μ_z^max = 5.46e-5` (Table `\label{values-parameters1}`). -/
+/-- Shared upper ZIKV mortality rate `μ_z^max = 5.46e-5` (Table 1). -/
 noncomputable def caseMuZMax : ℝ := 546 / 10000000
 /-- Shared co-infection AIDS/ZIKV mortality rate `μ_{hz} = 0`. -/
 def caseMuHz : ℝ := 0
-/-- Shared co-infected progression rate `σ₂ = 4.55e-5` (Table `\label{values-parameters1}`). -/
+/-- Shared co-infected progression rate `σ₂ = 4.55e-5` (Table 1). -/
 noncomputable def caseSigma2 : ℝ := 455 / 10000000
 /-- Shared lower co-infection transition probability `ω₁^min = 1e-3`
-(Table `\label{values-parameters1}`). -/
+(Table 1). -/
 noncomputable def caseOmega1Min : ℝ := 1 / 1000
 /-- Shared upper co-infection transition probability `ω₁^max = 1e-2`
-(Table `\label{values-parameters1}`). -/
+(Table 1). -/
 noncomputable def caseOmega1Max : ℝ := 1 / 100
 /-- Shared lower ZIKV-to-coinfection transition probability `ω₂^min = 1e-3`
-(Table `\label{values-parameters1}`). -/
+(Table 1). -/
 noncomputable def caseOmega2Min : ℝ := 1 / 1000
 /-- Shared upper ZIKV-to-coinfection transition probability `ω₂^max = 1e-2`
-(Table `\label{values-parameters1}`). -/
+(Table 1). -/
 noncomputable def caseOmega2Max : ℝ := 1 / 100
-/-- Shared co-infection recovery scaling factor `ε = 1e-10` (Table `\label{values-parameters1}`). -/
+/-- Shared co-infection recovery scaling factor `ε = 1e-10` (Table 1). -/
 noncomputable def caseEpsilon : ℝ := 1 / 10 ^ 10
 
 /-- Colombia mosquito-to-human transmission lower bound `6.25e-10`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def colBetaMMin : ℝ := 625 / 10 ^ 12
 /-- Colombia mosquito-to-human transmission upper bound `1.25e-9`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def colBetaMMax : ℝ := 125 / 10 ^ 11
 /-- Colombia sexual ZIKV transmission lower bound `2.08e-12`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def colBetaZMin : ℝ := 208 / 10 ^ 14
 /-- Colombia sexual ZIKV transmission upper bound `1.04e-11`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def colBetaZMax : ℝ := 104 / 10 ^ 13
 /-- Colombia sexual HIV transmission lower bound `6.25e-12`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def colBetaHMin : ℝ := 625 / 10 ^ 14
 /-- Colombia sexual HIV transmission upper bound `1.46e-11`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def colBetaHMax : ℝ := 146 / 10 ^ 13
 /-- Colombia human-to-mosquito transmission lower bound `2.08e-10`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def colAlphaMMin : ℝ := 208 / 10 ^ 12
 /-- Colombia human-to-mosquito transmission upper bound `4.17e-10`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def colAlphaMMax : ℝ := 417 / 10 ^ 12
-/-- Colombia human recruitment rate `Λ = 1.73e+3` (Table `\label{values-parameters2}`). -/
+/-- Colombia human recruitment rate `Λ = 1.73e+3` (Table 2). -/
 def colLambda : ℝ := 1730
 /-- Colombia natural human mortality lower bound `3.59e-5`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def colMuMin : ℝ := 359 / 10 ^ 7
 /-- Colombia natural human mortality upper bound `3.74e-5`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def colMuMax : ℝ := 374 / 10 ^ 7
-/-- Colombia mosquito recruitment rate `Λ_m = 1.03e+7` (Table `\label{values-parameters2}`). -/
+/-- Colombia mosquito recruitment rate `Λ_m = 1.03e+7` (Table 2). -/
 def colLambdaM : ℝ := 10300000
 
 /-- Brazil mosquito-to-human transmission lower bound `2.42e-10`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def braBetaMMin : ℝ := 242 / 10 ^ 12
 /-- Brazil mosquito-to-human transmission upper bound `2.9e-10`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def braBetaMMax : ℝ := 29 / 10 ^ 11
 /-- Brazil sexual ZIKV transmission lower bound `4.83e-13` (printed `[4-83e-13, 2.42e-12]` in
 `Template3.tex:978`). -/
 noncomputable def braBetaZMin : ℝ := 483 / 10 ^ 15
 /-- Brazil sexual ZIKV transmission upper bound `2.42e-12`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def braBetaZMax : ℝ := 242 / 10 ^ 14
 /-- Brazil sexual HIV transmission lower bound `1.45e-12`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def braBetaHMin : ℝ := 145 / 10 ^ 14
 /-- Brazil sexual HIV transmission upper bound `3.38e-12`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def braBetaHMax : ℝ := 338 / 10 ^ 14
 /-- Brazil human-to-mosquito transmission lower bound `4.83e-11`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def braAlphaMMin : ℝ := 483 / 10 ^ 13
 /-- Brazil human-to-mosquito transmission upper bound `9.66e-11`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def braAlphaMMax : ℝ := 966 / 10 ^ 13
-/-- Brazil human recruitment rate `Λ = 7.44e+3` (Table `\label{values-parameters2}`). -/
+/-- Brazil human recruitment rate `Λ = 7.44e+3` (Table 2). -/
 def braLambda : ℝ := 7440
 /-- Brazil natural human mortality lower bound `3.50e-5`
-(Table `\label{values-parameters2}`). -/
+(Table 2). -/
 noncomputable def braMuMin : ℝ := 350 / 10 ^ 7
 /-- Brazil natural human mortality upper bound `3.84e-5` (printed `[3.50e-5, 384e-5]` in
 `Template3.tex:982`). -/
 noncomputable def braMuMax : ℝ := 384 / 10 ^ 7
-/-- Brazil mosquito recruitment rate `Λ_m = 4.43e+7` (Table `\label{values-parameters2}`). -/
+/-- Brazil mosquito recruitment rate `Λ_m = 4.43e+7` (Table 2). -/
 def braLambdaM : ℝ := 44300000
 
 /-- Colombia 2015–2016 initial condition vector `(S, I_z, I_h, I_{hz}, A, R, S_m, I_m)` from
-Table `\label{values-parameters3}` (`Template3.tex:996-1003`). -/
+Table 3 (`Template3.tex:996-1003`). -/
 noncomputable def colombiaInitState : EuclideanSpace ℝ (Fin 8) :=
   WithLp.toLp 2 ![28800000, 9600000, 4320000, 48 / 10, 2832000, 2448000, 33600000, 14400000]
 
@@ -188,7 +187,7 @@ noncomputable def colombiaZikvInitState : EuclideanSpace ℝ (Fin 5) :=
   WithLp.toLp 2 ![28800000, 9600000, 2448000, 33600000, 14400000]
 
 /-- Brazil 2015–2016 initial condition vector `(S, I_z, I_h, I_{hz}, A, R, S_m, I_m)` from
-Table `\label{values-parameters3}` (`Template3.tex:996-1003`). -/
+Table 3 (`Template3.tex:996-1003`). -/
 noncomputable def brazilInitState : EuclideanSpace ℝ (Fin 8) :=
   WithLp.toLp 2 ![124200000, 41400000, 18630000, 207 / 10, 12213000, 10557000, 144900000, 62100000]
 
@@ -906,7 +905,7 @@ theorem colombia_brazil_sensitivity_ranking :
 
 /-- Joint optimal control existence and Pontryagin Maximum Principle instantiation on the
 Section 5 Colombia initial state `colombiaInitState`, supercritical parameter regime, and
-Table `\label{values-parameters4}` cost weights (`T = 300`, `η_max = 1`). -/
+Table 4 cost weights (`T = 300`, `η_max = 1`). -/
 theorem colombia_optimalControl_pontryagin_witness :
     ∃ (η_star : ℝ → Fin 3 → ℝ) (X_star p : ℝ → EuclideanSpace ℝ (Fin 8)),
       IsAdmissibleControl caseTimeHorizon caseCtrlMax caseCtrlMax caseCtrlMax η_star ∧
@@ -977,7 +976,7 @@ theorem colombia_optimalControl_pontryagin_witness :
 
 /-- Joint optimal control existence and Pontryagin Maximum Principle instantiation on the
 Section 5 Brazil initial state `brazilInitState`, supercritical parameter regime, and
-Table `\label{values-parameters4}` cost weights (`T = 300`, `η_max = 1`). -/
+Table 4 cost weights (`T = 300`, `η_max = 1`). -/
 theorem brazil_optimalControl_pontryagin_witness :
     ∃ (η_star : ℝ → Fin 3 → ℝ) (X_star p : ℝ → EuclideanSpace ℝ (Fin 8)),
       IsAdmissibleControl caseTimeHorizon caseCtrlMax caseCtrlMax caseCtrlMax η_star ∧

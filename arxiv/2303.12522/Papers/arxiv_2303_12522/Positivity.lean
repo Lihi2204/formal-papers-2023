@@ -31,7 +31,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 # Strict Lower Temperature Bound for Weak/Strong Solutions (`arXiv:2303.12522`)
 
 This module proves the compactness and positivity passage-to-the-limit argument of Section 4.3
-(proof of Theorem 4.6, `\label{positivity+}`) of Bies and Cieślak (`arXiv:2303.12522`), producing
+(proof of Theorem 4.6) of Bies and Cieślak (`arXiv:2303.12522`), producing
 a global-in-time `IsWeakSolution1D` solution `(u, u_t, u_tt, θ, θ_t)` together with an explicit
 uniform strict lower temperature bound `θ(t, x) ≥ θ_hat > 0` for all `(t, x) ∈ [0, T] × [a, b]`.
 Combined with Section 5 uniqueness (`Uniqueness.lean`), this immediately yields positivity for every
@@ -46,7 +46,7 @@ Combined with Section 5 uniqueness (`Uniqueness.lean`), this immediately yields 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.3, proof of Theorem 4.6 (`\label{positivity+}`): Aubin--Lions compactness on
+  * Section 4.3, proof of Theorem 4.6: Aubin--Lions compactness on
     `τ_n = log θ_n`, identification `e^τ = θ`, and `L^∞(0, T; H¹)` lower bound.
 
 -/
@@ -332,7 +332,7 @@ private lemma ae_exp_eq_of_approx_limits {a b T : ℝ} (hab : a < b)
     (Real.continuous_exp.continuousAt.tendsto.comp hxτ).congr (fun j ↦ hxexp j)
   exact tendsto_nhds_unique h1 hxθ
 
-/-- **Section 4.3 Positivity Construction (`\label{positivity+}`):**
+/-- **Section 4.3 Positivity Construction (Theorem 4.6):**
 Given regular strictly positive initial data `(u₀, v₀, θ₀)`, there exists a global-in-time
 `IsWeakSolution1D` solution `(u, u_t, u_tt, θ, θ_t)` and a constant `θ_hat > 0` such that
 `θ(t, x) ≥ θ_hat` everywhere on `[0, T] × [a, b]`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fritz Grimpen, Anastasios Stefanou,
    "Cofiltrations of spanning trees in multiparameter persistent homology", arXiv:2312.00235,
-   https://arxiv.org/abs/2312.00235v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2312.00235v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,8 +20,8 @@ import Mathlib.Order.Prod.Lex.Basic
 # Functoriality of Order-Minimal Spanning Trees and the Endofunctor $\tau_1$
 
 This module formalizes Section 4.3 (lines 816–895) of Fritz Grimpen and Anastasios Stefanou,
-*Cofiltrations of spanning trees in multiparameter persistent homology* (`arXiv:2312.00235v1`,
-<https://arxiv.org/abs/2312.00235v1>).
+*Cofiltrations of spanning trees in multiparameter persistent homology* (`arXiv:2312.00235v2`,
+<https://arxiv.org/abs/2312.00235v2>).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ This module formalizes Section 4.3 (lines 816–895) of Fritz Grimpen and Anasta
 
 ## Source correspondence
 
-* `arXiv:2312.00235v1` (`stp.tex`, Section 4.3, lines 816–895):
+* `arXiv:2312.00235v2` (`stp.tex`, Section 4.3, lines 816–895):
   - Definition 4.9 (lines 822–826): `simplicialDiff`, `simplicialDiff_le`,
     `skeleton_pred_simplicialDiff`.
   - Theorem 4.10 (`\label{thm:comp-inc-fct}`, lines 831–859):
@@ -81,7 +81,7 @@ This module formalizes Section 4.3 (lines 816–895) of Fritz Grimpen and Anasta
 ## Formalization Notes
 
 * **Missing edge-injectivity hypothesis in Theorem 4.10 (`\label{thm:comp-inc-fct}`,
-  lines 831–859 of `stp.tex`, `arXiv:2312.00235v1`)**: The proof on line 847 assumes that
+  lines 831–859 of `stp.tex`, `arXiv:2312.00235v2`)**: The proof on line 847 assumes that
   `f_\sharp(c) = ∑ λ_i f(\sigma_i)` has no cancellation of the leading term `f(\sigma_m)`. When
   `f` is dimension-preserving (injective on each simplex) but maps two distinct `1`-simplices
   to the same edge, cancellation can occur

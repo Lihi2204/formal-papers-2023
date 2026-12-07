@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott Pesme, Nicolas Flammarion,
-   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v1),
+   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v2),
    https://arxiv.org/abs/2304.00488. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the limiting piecewise-constant process `s2sProcess`, its
 the key subdifferential inclusion `eq:key_equation` and properties `(K1)`–`(K4)`, uniqueness of
 piecewise-constant solutions (`Sections/intuition.tex`), and the Section 2.1 2-dimensional example
 from Scott Pesme and Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks*
-(`arXiv:2304.00488v1`):
+(`arXiv:2304.00488v2`):
 
 - Limiting process `s2sStepAt`, `s2sProcess`, `s2sProcess_apply_Ico`, `s2sProcess_apply_ge`.
 - Satisfaction of `eq:key_equation` (`s2sProcess_satisfies_key_equation`) and `(K1)`–`(K4)`
@@ -39,7 +39,7 @@ from Scott Pesme and Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal 
 
 ## Formalization Notes
 
-In `Sections/intuition.tex` (Section 2.1, `arXiv:2304.00488v1`), the illustrative matrix is
+In `Sections/intuition.tex` (Section 2.1, `arXiv:2304.00488v2`), the illustrative matrix is
 printed with `Xᵀ X = ((1, 0.2), (0.2, -0.2))`, whose `(2, 2)` entry `-0.2` is negative so no real
 matrix `X` satisfies this identity (`erratum_2d_example_not_psd`). Replacing the `(2, 2)` entry
 by `0.1` yields the stated saddle trajectory `β₀ = (0, 0)`, `β₁ = (0.2, 0)`, `β₂ = (0, 1.6)`,

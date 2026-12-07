@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: João Domingos, João Xavier, "Robust Target
-   Localization in 2D: A Value-at-Risk Approach", arXiv:2307.00548 (v1),
+   Localization in 2D: A Value-at-Risk Approach", arXiv:2307.00548 (v2),
    https://arxiv.org/abs/2307.00548. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2307_00548.RangeAtomGeometry
 # Truncated Majorizer, Coercivity, and RPTE Discretization
 
 Section 3.3 (`subsection:unbounded_Phi`) and Algorithm `alg:RPTE` of Domingos and Xavier
-(`arXiv:2307.00548v1`): coercivity and existence of global minimizers for `rpteObjective`,
+(`arXiv:2307.00548v2`): coercivity and existence of global minimizers for `rpteObjective`,
 explicit norm bound `B(x̂)` (`lemma:unbounded`), truncated hyperbolic parameter bound
 `U = arcosh(Û)` (`lemma:cheap_bounds`), truncated majorizer `Φ^T`, finite discretization `Φ^T_D`
 and the RPTE grid estimator (`alg:RPTE`), plus non-degenerate 2D intended-domain witnesses and sharp
@@ -45,7 +45,7 @@ boundary counterexamples.
 
 ## Source correspondence
 
-* `main_new.tex` (`arXiv:2307.00548v1`):
+* `main_new.tex` (`arXiv:2307.00548v2`):
   - Lemma `\label{lemma:unbounded}` / `\eqref{eqn:bound_norm_inequality}`–`\eqref{eqn:bound_norm}`:
     `rpteNormBound`, `norm_le_rpteNormBound`, `exists_isMinOn_rpteObjective`.
   - Equations `\eqref{eqn:truncated_half_hyperbola}`–`\eqref{eqn:majorizer_truncated}` and Lemma

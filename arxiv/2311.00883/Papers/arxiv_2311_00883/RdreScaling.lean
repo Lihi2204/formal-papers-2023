@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Gabriel Farcas, Rayomand P. Gundevia,
    Ramakanth Munipalli, Karen E. Willcox, "Domain decomposition for data-driven reduced modeling
-   of large-scale systems", arXiv:2311.00883 (v1), https://arxiv.org/abs/2311.00883v1, DOI:
+   of large-scale systems", arXiv:2311.00883 (v2), https://arxiv.org/abs/2311.00883v2, DOI:
    https://doi.org/10.2514/1.J063715. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Papers.arxiv_2311_00883.SingleDomain
 This module formalizes the variable-wise snapshot preprocessing, annular overlapping sector
 geometry, operator-dimension admissibility bounds, POD retained energy ratio bridge, and
 spatio-temporal error metrics for the three-dimensional rotating detonation rocket engine (RDRE)
-demonstration of `arXiv:2311.00883v1` under standard Lean axioms:
+demonstration of `arXiv:2311.00883v2` under standard Lean axioms:
 
 1. **RDRE dimensions and variable-wise centering & scaling**: the `n_s = 18`, `n_x = 4,204,200`,
    `n = 75,675,600` degree-of-freedom factorization and `375 + 126 = 501` training/prediction
@@ -131,7 +131,7 @@ demonstration of `arXiv:2311.00883v1` under standard Lean axioms:
 
 ## Formalization Notes
 
-In `DD_OpInf_final.tex` (Section 4.3, lines 450–453 of `arXiv:2311.00883v1`), `r = 24` is stated as
+In `DD_OpInf_final.tex` (Section 4.3, lines 450–453 of `arXiv:2311.00883v2`), `r = 24` is stated as
 the maximum non-underdetermined reduced dimension for both quadratic SD OpInf and linear-coupling
 DD-$4$ OpInf on $n_t = 375$ snapshots (`374` transitions). While `ddRingRowCoeffCount 24 = 372 ≤`
 `374 < 400 = ddRingRowCoeffCount 25` gives exact maximum `r = 24` for DD-$4$ OpInf, unrestricted

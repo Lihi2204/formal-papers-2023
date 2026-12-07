@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Praveen Dennis Xavier, "Towards a dual
-   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v1),
-   https://arxiv.org/abs/2309.09391v1. Original paper copyright (c) 2023 the author(s), licensed
+   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v2),
+   https://arxiv.org/abs/2309.09391v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Constructions.UnitInterval
 
 Formalizes the conventions, Cartan identities, radial Lie-derivative formula, radial uniqueness,
 and Poincaré homotopy recovery lemmas from Section 2 and Sections 3–4 of
-`arXiv:2309.09391v1`.
+`arXiv:2309.09391v2`.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ and Poincaré homotopy recovery lemmas from Section 2 and Sections 3–4 of
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2309.09391v1`), Section 2 (`\label{conv}`,
+* `main.tex` (`arXiv:2309.09391v2`), Section 2 (`\label{conv}`,
   `\eqref{Liecom}`–`\eqref{uid}`), Section 3 (`\eqref{int}`), and Section 4.3 (`\eqref{lrm}`).
 
 ## Formalization Notes

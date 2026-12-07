@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -33,7 +33,7 @@ Formalizes the periodic decomposition theorem (Theorem 3.1), its higher-level ge
 (Theorem 8.2), the periodic decomposition for $k$ independent tiles (Theorem 1.1), and the
 periodicity and finiteness theorem for $d$ independent tiles in $\mathbb{Z}^d$ (Theorem 1.2)
 from Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon, *Periodicity of joint co-tiles in
-$\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis 2024:13).
+$\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis 2024:13).
 
 ## Main declarations
 
@@ -48,17 +48,16 @@ $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis 2024:13).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- **Section 1**: `\label{thm:periodic_decomposition}`, `\label{thm:d_independent_tiles}`
-  (lines 236–246).
-- **Section 3**: `\label{thm:structure_theorem}` and proofs of Theorems 3.1, 1.1, and 1.2
-  (lines 615–749).
-- **Section 8.3**: `\label{thm:level_ell_structure_theorem}` (lines 1367–1396).
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- **Section 1**: Theorem 1.1 (`main.tex:236-238`), Theorem 1.2 (`main.tex:242-246`).
+- **Section 3**: Theorem 3.1 (`main.tex:615-636`) and proofs of Theorems 3.1, 1.1, and 1.2
+  (`main.tex:671-749`).
+- **Section 8.3**: Theorem 8.2 (`main.tex:1372-1393`).
 
 ## Formalization Notes
 
-- **Theorem 8.2 (`\label{thm:level_ell_structure_theorem}`, Section 8.3, `arXiv:2301.11255`
-  lines 1372–1393)**: Three typographical slips appear in the displayed formulas:
+- **Theorem 8.2 (Section 8.3, `arXiv:2301.11255v4`, `main.tex:1372-1393`)**: Three typographical
+  slips appear in the displayed formulas:
   (1) in item (a) the sum index is written $v_{i+1} \in F_{i+1}$ rather than
   $v_{i+1} \in F_{i+1}^*$;
   (2) in item (b) the constant term is written
@@ -76,7 +75,7 @@ Corresponds to `main.tex` (`arXiv:2301.11255`):
   $\exists j, 1 \le \ell_j$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11255
 
@@ -94,7 +93,7 @@ noncomputable def tupleFinset {Γ : Type*} [Zero Γ] {k : ℕ}
   Fintype.piFinset fun t : Fin (i.1 + 1) ↦ puncturedTile (F ⟨t.1, by omega⟩)
 theorem tupleFinset_def {Γ : Type*} [Zero Γ] {k : ℕ} (F : Fin k → Finset Γ) (i : Fin k) :
     tupleFinset F i =
-      Fintype.piFinset fun t : Fin (i.1 + 1) ↦ puncturedTile (F ⟨t.1, by omega⟩) := rfl
+      Fintype.piFinset fun t : Fin (i.1 + 1) ↦ puncturedTile (F ⟨t.1, by omega⟩) := by rfl
 
 @[simp, grind =]
 theorem mem_tupleFinset_iff {Γ : Type*} [Zero Γ] {k : ℕ}
@@ -567,7 +566,7 @@ theorem not_literal_level_ell_structure_theorem_const :
 
 end StructureCore
 
-/-! ### 3. Periodic decomposition theorem (Theorem 3.1, `thm:structure_theorem`) -/
+/-! ### 3. Periodic decomposition theorem (Theorem 3.1, `main.tex:615-636`) -/
 
 section Theorem3_1
 

@@ -19,7 +19,7 @@ import TauCeti.RingTheory.Polynomial.Eisenstein.Basic
 # Hypersurface Closed Points, Questions 1.1–1.2, and Corollary 1.3
 
 Geometric projective-hypersurface and scheme-theoretic formulations of Section 1 (`L380-424`) of
-Francesca Balestrieri, *Degrees of closed points on hypersurfaces* (`arXiv:2304.04562`), covering
+Francesca Balestrieri, *Degrees of closed points on hypersurfaces* (`arXiv:2304.04562v2`), covering
 both `MvPolynomial.projectiveZeroSet` and `TauCeti.AlgebraicGeometry.projectiveHypersurface`
 `Scheme.Hom.RationalPoint`.
 
@@ -30,9 +30,9 @@ both `MvPolynomial.projectiveZeroSet` and `TauCeti.AlgebraicGeometry.projectiveH
 - `HypersurfaceCoprimePointProperty`, `CasselsSwinnertonDyerConjecture`,
   `SmoothCubicSurfaceCasselsSwinnertonDyerConjecture`: open-conjecture `Prop` hypotheses for
   degree-`d` hypersurfaces, cubic hypersurfaces, and smooth cubic surfaces.
-- `QuestionOneOne`, `questionOneOne_three_iff_casselsSwinnertonDyer`: Question 1.1 (`\label{q1}`)
+- `QuestionOneOne`, `questionOneOne_three_iff_casselsSwinnertonDyer`: Question 1.1
   and its equivalence at `d = 3` with `CasselsSwinnertonDyerConjecture`.
-- `QuestionOneTwo`, `questionOneTwo_of_badPartitions_eq_empty`: Question 1.2 (`\label{q2}`) and its
+- `QuestionOneTwo`, `questionOneTwo_of_badPartitions_eq_empty`: Question 1.2 and its
   positive resolution under the hypotheses of Theorem 3.6.
 - `exists_projectiveZeroSet_extension_of_simple_of_badPartitions_eq_empty`,
   `exists_rationalPoint_extension_of_simple_of_badPartitions_eq_empty`,
@@ -51,12 +51,9 @@ both `MvPolynomial.projectiveZeroSet` and `TauCeti.AlgebraicGeometry.projectiveH
   `exists_projectiveZeroSet_deg_one_or_ten_numberField`,
   `exists_rationalPoint_deg_one_or_ten_numberField`,
   `exists_projectiveZeroSet_deg_one_or_ten_finite`,
-  `exists_rationalPoint_deg_one_or_ten_finite`,
-  `exists_projectiveZeroSet_deg_one_smooth_cubic_surface_of_csd`,
-  `exists_rationalPoint_deg_one_smooth_cubic_surface_of_csd`: Corollary 1.3 (`L410-414`)
+  `exists_rationalPoint_deg_one_or_ten_finite`: Corollary 1.3 (`L410-414`)
   conditional on `CorayMaSmoothCubicSurface`, with quadratic extension refinements over arbitrary
-  fields, number fields, finite fields, and conditional on
-  `SmoothCubicSurfaceCasselsSwinnertonDyerConjecture`.
+  fields, number fields, and finite fields.
 - `exists_projectiveZeroSet_extension_of_prime_degrees`,
   `exists_rationalPoint_extension_of_prime_degrees`,
   `exists_projectiveZeroSet_extension_of_distinct_primes_symmetric`: geometric Corollary 3.10
@@ -174,7 +171,7 @@ theorem smoothCubicSurfaceCasselsSwinnertonDyerConjecture_iff_rationalPoint :
     exact (rationalPoint_nonempty_iff_projectiveZeroSet hF.isHomogeneous k).mp
       (hcsd hF hcop ((rationalPoint_nonempty_iff_projectiveZeroSet hF.isHomogeneous K).mpr hpt))
 
-/-- **Question 1.1 (`\label{q1}`, `L386-387`)**: for degree `d ≥ 3`, does every nonzero degree-`d`
+/-- **Question 1.1 (`L386-387`)**: for degree `d ≥ 3`, does every nonzero degree-`d`
 hypersurface `V_ℙ(F) ⊂ ℙ^N_k` with a `K`-point over an extension `K / k` of degree coprime to `d`
 admit a `k`-rational point? -/
 def QuestionOneOne (d : ℕ) : Prop :=
@@ -195,7 +192,7 @@ theorem questionOneOne_three_iff_casselsSwinnertonDyer :
   ⟨fun h ↦ casselsSwinnertonDyerConjecture_iff.mpr (h (by decide)),
    fun h _ ↦ casselsSwinnertonDyerConjecture_iff.mp h⟩
 
-/-- **Question 1.2 (`\label{q2}`, `L394-395`)**: given a degree-`d` hypersurface `F` over `k` and
+/-- **Question 1.2 (`L394-395`)**: given a degree-`d` hypersurface `F` over `k` and
 an extension `K / k`, does nonemptiness of `V_ℙ(F)(K)` imply existence of a finite extension
 `L / k` with `Nat.Coprime [L : k] d`, `[K : k] ∤ [L : k]`, and `V_ℙ(F)(L)` nonempty? -/
 def QuestionOneTwo {k : Type u} [Field k] {N : ℕ} (F : MvPolynomial (Fin (N + 1)) k) (d : ℕ)
@@ -331,7 +328,7 @@ theorem exists_adjoinRoot_projectiveZeroSet_of_empty_of_witness {k : Type u} [Fi
   intro _
   exact (nonempty_projectiveZeroSet_iff_isIsotropicOver hF (AdjoinRoot p)).mpr hiso_p
 
-/-- Positive resolution of Question 1.2 (`\label{q2}`) under the hypotheses of Theorem 3.6. -/
+/-- Positive resolution of Question 1.2 under the hypotheses of Theorem 3.6. -/
 theorem questionOneTwo_of_badPartitions_eq_empty {k : Type u} [Field k] {N d : ℕ}
     (hd : 3 ≤ d) {F : MvPolynomial (Fin (N + 1)) k} (hF : F.IsHomogeneous d)
     {K : Type*} [Field K] [Algebra k K] (hsimple : IsSimpleExtension k K)
@@ -345,7 +342,7 @@ theorem questionOneTwo_of_badPartitions_eq_empty {k : Type u} [Field k] {N d : �
       hn hcop hbad hpt
   exact ⟨L, hFL, hAL, hfinL, hcopL, hndvd, hptL⟩
 
-/-- **Corollary 3.7 (geometric zero-set form, `\label{32}`)**: any cubic hypersurface admitting a
+/-- **Corollary 3.7 (geometric zero-set form)**: any cubic hypersurface admitting a
 point over a quadratic extension already admits a `k`-rational point. -/
 theorem projectiveZeroSet_of_quadratic_cubic {k : Type u} [Field k] {N : ℕ}
     {F : MvPolynomial (Fin (N + 1)) k} (hF : F.IsHomogeneous 3) {K : Type*} [Field K]
@@ -359,7 +356,7 @@ theorem projectiveZeroSet_of_quadratic_cubic {k : Type u} [Field k] {N : ℕ}
     ((isIsotropicOver_self_iff (formOfMvPolynomial F)).mpr
       (cubic_isotropic_of_quadratic hφ h2 hisoK))
 
-/-- **Corollary 3.7 (scheme `RationalPoint` form, `\label{32}`)**: used at `L412`. -/
+/-- **Corollary 3.7 (scheme `RationalPoint` form)**: used at `L412`. -/
 theorem rationalPoint_of_quadratic_cubic {k : Type u} [Field k] {N : ℕ}
     {F : MvPolynomial (Fin (N + 1)) k} (hF : F.IsHomogeneous 3) {K : Type u} [Field K]
     [Algebra k K] (h2 : Module.finrank k K = 2)
@@ -697,38 +694,6 @@ theorem exists_rationalPoint_deg_one_or_ten_finite {k : Type u} [Field k] [Finit
           AlgebraicGeometry.Spec (.of k)).RationalPoint L) :=
   exists_rationalPoint_deg_one_or_ten_of_exists_quadratic hcm
     exists_quadratic_extension_of_finite hF hcop hpt
-
-/-- Conditional degree-`1` refinement under the open
-`SmoothCubicSurfaceCasselsSwinnertonDyerConjecture` (zero-set form, standard Lean axioms). -/
-theorem exists_projectiveZeroSet_deg_one_smooth_cubic_surface_of_csd {k : Type u} [Field k]
-    (hcsd : SmoothCubicSurfaceCasselsSwinnertonDyerConjecture.{u})
-    {F : MvPolynomial (Fin 4) k} (hF : IsSmoothProjHypersurface F 3) {K : Type u} [Field K]
-    [Algebra k K] (hcop : Nat.Coprime (Module.finrank k K) 3)
-    (hpt : (F.projectiveZeroSet K).Nonempty) :
-    ∃ (L : Type u) (_ : Field L) (_ : Algebra k L),
-      Module.Finite k L ∧ Module.finrank k L = 1 ∧ (F.projectiveZeroSet L).Nonempty :=
-  ⟨k, inferInstance, inferInstance, inferInstance, Module.finrank_self k,
-    (smoothCubicSurfaceCasselsSwinnertonDyerConjecture_iff.mp hcsd)
-      hF hcop hpt⟩
-
-/-- Conditional degree-`1` refinement under the open
-`SmoothCubicSurfaceCasselsSwinnertonDyerConjecture` (scheme `RationalPoint` form, standard Lean
-axioms). -/
-theorem exists_rationalPoint_deg_one_smooth_cubic_surface_of_csd {k : Type u} [Field k]
-    (hcsd : SmoothCubicSurfaceCasselsSwinnertonDyerConjecture.{u})
-    {F : MvPolynomial (Fin 4) k} (hF : IsSmoothProjHypersurface F 3) {K : Type u} [Field K]
-    [Algebra k K] (hcop : Nat.Coprime (Module.finrank k K) 3)
-    (hpt : Nonempty
-      ((projectiveHypersurface hF.isHomogeneous ↘
-        AlgebraicGeometry.Spec (.of k)).RationalPoint K)) :
-    ∃ (L : Type u) (_ : Field L) (_ : Algebra k L),
-      Module.Finite k L ∧ Module.finrank k L = 1 ∧
-      Nonempty
-        ((projectiveHypersurface hF.isHomogeneous ↘
-          AlgebraicGeometry.Spec (.of k)).RationalPoint L) :=
-  ⟨k, inferInstance, inferInstance, inferInstance, Module.finrank_self k,
-    (smoothCubicSurfaceCasselsSwinnertonDyerConjecture_iff_rationalPoint.mp hcsd)
-      hF hcop hpt⟩
 
 end Corollary13
 

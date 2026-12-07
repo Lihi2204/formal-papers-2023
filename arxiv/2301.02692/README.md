@@ -1,5 +1,7 @@
 # Isotonic Recalibration under a Low Signal-to-Noise Ratio (`arXiv:2301.02692v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mario V. Wüthrich and Johanna Ziegel, *Isotonic Recalibration under a Low Signal-to-Noise Ratio* (`arXiv:2301.02692v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

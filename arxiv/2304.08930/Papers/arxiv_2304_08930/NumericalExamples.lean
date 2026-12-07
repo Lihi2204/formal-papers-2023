@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Geanina Zaharia, Diana-Rodica Munteanu, "A Method for Solving quadratic Equations in Real
-Quaternion Algebra by using Scilab software", arXiv:2304.08930v2,
+Quaternion Algebra by using Scilab software", arXiv:2304.08930v3,
 https://arxiv.org/abs/2304.08930. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -13,9 +13,9 @@ public import PaperLib.Algebra.Quaternion.QuadraticEquation
 public import Papers.arxiv_2304_08930.QuadraticFormulas
 
 /-!
-# Numerical Examples for Quaternionic Quadratic Equations (arXiv:2304.08930v2, Section 5)
+# Numerical Examples for Quaternionic Quadratic Equations (arXiv:2304.08930v3, Section 5)
 
-Formalizes Section 5 numerical examples from Zaharia and Munteanu (`arXiv:2304.08930v2`,
+Formalizes Section 5 numerical examples from Zaharia and Munteanu (`arXiv:2304.08930v3`,
 `main.tex`, lines 649–929) on `x ^ 2 + b * x + c = 0` in
 negative-parameter real division quaternion algebras `ℍ[ℝ,α,β]`: Newton–Raphson iteration for
 Example 5.4a linked to `polyNewtonIter`, coordinate-system equivalence for Example 5.5a, exact

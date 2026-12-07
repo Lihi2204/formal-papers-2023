@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: L. Angelani and R. Garra,
-"G-fractional diffusion on bounded domains in $\mathbb{R}^d$", arXiv:2301.12501 (v1),
+"G-fractional diffusion on bounded domains in $\mathbb{R}^d$", arXiv:2301.12501 (v2),
 https://arxiv.org/abs/2301.12501 (Fractal Fract. 2023, 7, 235). Original paper copyright (c) 2023
 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,7 +31,7 @@ $u(\cdot, t) \in L^2(\Omega)$, establishes instantaneous $H^1_0(\Omega)$ absorbi
 regularity for $t > 0$, proves both weak $H^1_0(\Omega)$ variational and strong $L^2(\Omega)$
 operator satisfaction of the $g$-fractional diffusion equation
 $({}^C \partial_g^\alpha u)(\cdot, t) = D \nabla^2 u(\cdot, t)$, and demonstrates the failure of
-strict eigenvalue monotonicity on $(0, 1)^2$ (`arXiv:2301.12501v1`).
+strict eigenvalue monotonicity on $(0, 1)^2$ (`arXiv:2301.12501v2`).
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Capaldo, Antonio Di Crescenzo,
    Alessandra Meoli, "Cumulative Information Generating Function and Generalized Gini
-   Functions", arXiv:2307.14290 (v1), https://arxiv.org/abs/2307.14290v1. Original paper copyright
+   Functions", arXiv:2307.14290 (v2), https://arxiv.org/abs/2307.14290v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 
 Formalizes the joint cumulative entropy measures, independence identities, and bivariate CIGF
 derivative characterizations of Section 6 of
-`paper_arXiv.tex` (`arXiv:2307.14290v1`) under standard Lean
+`paper_arXiv.tex` (`arXiv:2307.14290v2`) under standard Lean
 axioms:
 
 - **Eqs. `\eqref{CRE_(X,Y)}` and `\eqref{CE_(X,Y)}`**: `jointCumResEntropy` ($\mathcal{CRE}(X, Y)$)
@@ -63,7 +63,7 @@ axioms:
 
 ## Source correspondence
 
-Formalizes `paper_arXiv.tex` (`arXiv:2307.14290v1`),
+Formalizes `paper_arXiv.tex` (`arXiv:2307.14290v2`),
 lines 1566–1695 (Eqs. `\eqref{CRE_(X,Y)}`, `\eqref{CE_(X,Y)}`, Remarks 6.1–6.2,
 Definitions 6.2–6.3, and Proposition 6.2).
 

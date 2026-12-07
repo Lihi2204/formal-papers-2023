@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liangxin Qian, Jun Zhao, "User Association
    and Resource Allocation in Large Language Model Based Mobile Edge Computing System over 6G
-   Wireless Communications", arXiv:2310.17872 (v1), https://arxiv.org/abs/2310.17872v1. Original
+   Wireless Communications", arXiv:2310.17872 (v3), https://arxiv.org/abs/2310.17872v3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Alternating Optimization Part 2: Joint Concavity and Feasible Set Convexity
 
 This module formalizes the convexity and concavity foundations of Section II and Section III-B
-of `arXiv:2310.17872v1` (Qian and Zhao, 2023). Holding the discrete
+of `arXiv:2310.17872v3` (Qian and Zhao, 2023). Holding the discrete
 user-server associations `x` and local adapter offloading ratios `φ` fixed, it proves:
 
 1. Joint concavity of the user service score `v_{n,m}` in `(p_{n,m}, F_{n,m}, b_{n,m})` on the
@@ -68,7 +68,7 @@ user-server associations `x` and local adapter offloading ratios `φ` fixed, it 
   eq. (`\ref{trustvalue}`) (`main.tex` lines 225–229).
 - Section III-B, additive concave part `ℱ` (`main.tex` lines 328–330),
   and continuous resource constraints of Problems (`\ref{prob8}`)–(`\ref{prob9}`)
-  (`main.tex` lines 331–346) in `main.tex` (`arXiv:2310.17872v1`).
+  (`main.tex` lines 331–346) in `main.tex` (`arXiv:2310.17872v3`).
 -/
 
 public section

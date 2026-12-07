@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_12713.TruthTable
 public import Papers.arxiv_2303_12713.ColumnRepresentation
 
+import Papers.arxiv_2303_12713.TruthTable
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -29,7 +29,7 @@ coordinates* (`arXiv:2303.12713v1`), under standard Lean axioms.
 
 ## Main results
 
-- **Real prescribed row dot-product realization (`\label{thm1}`, `main.tex` L584–L597)**:
+- **Real prescribed row dot-product realization (Theorem 2.23, `main.tex` L584–L597)**:
   - `rowPairwiseDotProduct_truthTable`: zero-target realization by $T_m$.
   - `dotProduct_walshShift_colPairwiseTruthTable`: exact Walsh--Hadamard linear combination
     $v' = \frac{1}{2^{m-1}} \sum_p a_p R_p$ shifted by $s\mathbf{1} \in RC_m$.
@@ -45,13 +45,13 @@ coordinates* (`arXiv:2303.12713v1`), under standard Lean axioms.
     column counts sharing the same `colRepVec` and realizing $a$.
   - `exists_ne_colRepVec_isHadamardesque_rowPairwiseDotProduct`: two matrices of the same shape
     having distinct `colRepVec` vectors (differing by $\mathbf{1} \in RC_m$) and realizing $a$.
-- **Rational and constant-rational-modulus realization (`\label{thm2}`, `main.tex` L602–L615)**:
+- **Rational and constant-rational-modulus realization (Theorem 2.25, `main.tex` L602–L615)**:
   - `exists_rat_entries_isHadamardesque_rowPairwiseDotProduct`,
     `exists_rat_entries_isHadamardesque_of_rat_coords`: intermediate rational-entry realization.
   - `exists_rat_const_modulus_isHadamardesque`,
     `exists_rat_const_modulus_isHadamardesque_of_rat_coords`: realization by an $m$-Hadamardesque
     matrix whose entries all belong to $\{\pm r\}$ for some $r \in \mathbb{Q}_{> 0}$.
-- **Constant-irrational-modulus realization (`\label{cor1}`, `main.tex` L618–L627)**:
+- **Constant-irrational-modulus realization (Corollary 2.26, `main.tex` L618–L627)**:
   - `exists_irrational_const_modulus_isHadamardesque`,
     `exists_irrational_const_modulus_isHadamardesque_of_rat_coords`: column-doubling and
     $1/\sqrt{2}$ scaling yielding entries in $\{\pm r\}$ with $r > 0$ irrational.
@@ -65,10 +65,10 @@ coordinates* (`arXiv:2303.12713v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`thm1`, Theorem 2.23, L584–L597).
+- `main.tex` (Theorem 2.23, L584–L597).
 - `main.tex` (Remark 2.24, L598–L600).
-- `main.tex` (`thm2`, Theorem 2.25, L602–L615).
-- `main.tex` (`cor1`, Corollary 2.26, L618–L627).
+- `main.tex` (Theorem 2.25, L602–L615).
+- `main.tex` (Corollary 2.26, L618–L627).
 - `main.tex` (Remark 2.27, L629–L631).
 -/
 

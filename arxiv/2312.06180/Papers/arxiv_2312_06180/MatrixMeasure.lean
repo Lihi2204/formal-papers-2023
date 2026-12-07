@@ -80,7 +80,7 @@ systems*, arXiv:2312.06180v1):
 ## Source correspondence
 
 * `ieeecolor.tex` (`arXiv:2312.06180v1`):
-  - Matrix measure definition `\label{mm}` and explicit formulas `\label{mm1}` for
+  - Matrix measure definition (Eq. (8)) and explicit formulas (Eq. (9)) for
     $p = 1, 2, \infty$ (lines 207–223) ↔ `tendsto_lpLogNorm_nhdsGT`,
     `tendsto_norm_one_add_smul_toLpCLM_nhdsGT`, `norm_toLpCLM_one_eq_sup'`,
     `lpLogNorm_one_eq_sup'`, `lpLogNorm_one_eq_lpLogNorm_top_transpose`, `lpLogNorm_one_le_iff`,
@@ -92,7 +92,7 @@ systems*, arXiv:2312.06180v1):
     `norm_toLp_left_le_norm_toLp_sumElim`, `norm_toLp_right_le_norm_toLp_sumElim`,
     `norm_toLp_sumElim_le_add`, `norm_toLp_sumElim_mono`,
     `norm_toLp_sumElim_le_of_one_le_smul_left`.
-  - Block matrix operator-norm bounds in Footnote 1 (`\label{pf14}` → `\label{pf15}`, line 513)
+  - Block matrix operator-norm bounds in Footnote 1 (Eqs. (25)–(26), line 513)
     and Footnote 2 (line 728) ↔ `fromBlocks_zero_right_mulVec_sumElim`,
     `norm_toLp_sumElim_mulVec_le_norm_fromBlocks_zero_right`,
     `norm_toLpCLM_topLeft_le_fromBlocks_zero_right`,
@@ -187,7 +187,7 @@ theorem norm_toLpCLM_one_eq_sup' [Nonempty n] (A : Matrix n n ℝ) :
     have hle := (toLpCLM 1 A).le_opNorm e
     rwa [hAe_norm, he_norm, mul_one] at hle
 
-/-- **$\ell^1$ matrix measure column-sum formula** (`\label{mm1}` for $p = 1$): on a nonempty
+/-- **$\ell^1$ matrix measure column-sum formula** (Eq. (9) for $p = 1$): on a nonempty
 finite index type,
 $\mu_1(A) = \max_j \bigl(A_{jj} + \sum_{i \ne j} |A_{ij}|\bigr)$. -/
 theorem lpLogNorm_one_eq_sup' [Nonempty n] (A : Matrix n n ℝ) :
@@ -485,7 +485,7 @@ theorem norm_toLp_sumElim_mulVec_le_norm_fromBlocks_zero_right
   have hle := (toLpCLM p B).le_opNorm x
   rwa [hx, norm_toLp_sumElim_zero_right] at hle
 
-/-- **Footnote 1 upper-left block operator norm bound** (`\label{pf14}` → `\label{pf15}`,
+/-- **Footnote 1 upper-left block operator norm bound** (Eqs. (25)–(26),
 line 513): $\|M\|_p \le \left\|\begin{bmatrix} M & 0 \\ N & 0 \end{bmatrix}\right\|_p$. -/
 theorem norm_toLpCLM_topLeft_le_fromBlocks_zero_right
     (M : Matrix n n ℝ) (N : Matrix m n ℝ) :

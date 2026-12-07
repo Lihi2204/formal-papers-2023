@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 /-!
 # General-Weight Diagonal Fibers and Bilateral Lattice Remark
 
-This module formalizes the Section 5 Remark of `arXiv:2312.13934v1` (`main.tex`, lines 947–957)
+This module formalizes the Section 5 Remark of `arXiv:2312.13934v2` (`main.tex`, lines 947–957)
 under standard Lean axioms:
 
 1. **General-weight diagonal fiber transitions on $\tilde{G}_\infty$**: for arbitrary weights $\mu$
@@ -44,7 +44,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Section 5 Remark,
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Section 5 Remark,
 lines 947–957).
 
 ## Formalization Notes

@@ -23,7 +23,7 @@ import Papers.arxiv_2312_14881.Defs
 # Preliminaries on Chromatic Index and Interval Coloring Impropriety (`arXiv:2312.14881`, Section 2)
 
 Formalizes the preliminary definitions and foundational theorems in Section 2 of
-`arXiv:2312.14881v1` (`May_30_Interval_Coloring.tex:136-202`):
+`arXiv:2312.14881v2` (`May_30_Interval_Coloring.tex:136-202`):
 - Class 1 and Class 2 edge-coloring predicates (`IsEdgeClassOne`, `IsEdgeClassTwo`),
 - Vizing's theorem (`vizing_chromaticNumber_lineGraph`),
 - König's edge-coloring theorem for bipartite graphs (`konig_isEdgeClassOne_of_isBipartite`),
@@ -39,7 +39,7 @@ Formalizes the preliminary definitions and foundational theorems in Section 2 of
 
 ## Source correspondence
 
-Corresponds to Section 2 (`May_30_Interval_Coloring.tex:136-202`) of `arXiv:2312.14881v1`:
+Corresponds to Section 2 (`May_30_Interval_Coloring.tex:136-202`) of `arXiv:2312.14881v2`:
 - Vizing's Theorem (`May_30_Interval_Coloring.tex:158-160`):
   `vizing_chromaticNumber_lineGraph`, `isEdgeClassOne_or_isEdgeClassTwo`.
 - König's Edge Coloring Theorem (`May_30_Interval_Coloring.tex:164-166`):

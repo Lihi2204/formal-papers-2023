@@ -29,8 +29,9 @@ of Rate-Distortion-Perception Function under $f$-Divergence Perception Constrain
    positive marginal.
 3. **Repaired Theorem 1** (`isAchievableRate_of_feasible_continuous`, `operationalRDPF_eq_rdpf`,
    `operationalRDPF_fDiv_eq_fRdpf`): under positive source entropy `HasPositiveEntropy p`,
-   non-negative distortion, and interior feasibility with `0 < P`, the operational
-   deterministic-coding RDPF equals the single-letter information-theoretic RDPF.
+   non-negative distortion, and `0 < P`, the operational deterministic-coding RDPF equals the
+   single-letter information-theoretic RDPF (assuming only nonempty feasible set for
+   `operationalRDPF_fDiv_eq_fRdpf`).
 -/
 
 public section
@@ -609,14 +610,14 @@ theorem operationalRDPF_eq_rdpf {X : Type*} [Fintype X] {p : PMF X} {d : X → X
 
 /-- **Repaired Theorem 1 ($f$-divergence specialization, Chen et al. 2022 Theorem 2)**: for any
 Csiszár $f$-divergence with `f` convex on $(0, \infty)$, `f 1 = 0`, and right-continuous at `0`,
-under positive source entropy ($H(p_x) > 0$), non-negative distortion, and interior feasibility with
-`0 < P`, the operational deterministic-coding RDPF equals `fRdpf p d f D P` without any extra
-continuity or strict-positivity assumption on optimal channels. -/
+under positive source entropy ($H(p_x) > 0$), non-negative distortion, and any nonempty feasible
+set with `0 < P`, the operational deterministic-coding RDPF equals `fRdpf p d f D P` without any
+interior-feasibility, continuity, or strict-positivity assumption on optimal channels. -/
 theorem operationalRDPF_fDiv_eq_fRdpf {X : Type*} [Fintype X] {p : PMF X} {d : X → X → ℝ}
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (hcont0 : Tendsto f (𝓝[>] 0) (𝓝 (f 0))) (hp : HasPositiveEntropy p)
-    (hd : ∀ x y, 0 ≤ d x y) {D₀ P₀ D P : ℝ}
-    (hne₀ : (fFeasibleSet p d f D₀ P₀).Nonempty) (hD : D₀ < D) (hP : P₀ < P) (hPpos : 0 < P) :
+    (hd : ∀ x y, 0 ≤ d x y) {D P : ℝ}
+    (hne : (fFeasibleSet p d f D P).Nonempty) (hPpos : 0 < P) :
     operationalRDPF p d (pmfCsiszarFDiv f) D P = fRdpf p d f D P := by
   have hconv : IsConvexInSecondArg (pmfCsiszarFDiv f) p :=
     pmfCsiszarFDiv_isConvexInSecondArg hf hf1 p
@@ -638,116 +639,87 @@ theorem operationalRDPF_fDiv_eq_fRdpf {X : Type*} [Fintype X] {p : PMF X} {d : X
   have hPu_nn : 0 ≤ Pu := ENNReal.toReal_nonneg
   have hdiv_unif_eq : pmfCsiszarFDiv f p qUnif = ENNReal.ofReal Pu :=
     (ENNReal.ofReal_toReal hdiv_unif_fin).symm
-  -- Normalize P₀ to P₀' = max 0 P₀ < P
-  set P₀' : ℝ := max 0 P₀
-  have hP₀'_nn : 0 ≤ P₀' := le_max_left 0 P₀
-  have hP₀'_lt : P₀' < P := max_lt hPpos hP
-  have hofReal_eq : ENNReal.ofReal P₀' = ENNReal.ofReal P₀ := by
-    rcases le_or_gt P₀ 0 with hle | hgt
-    · rw [show P₀' = 0 from max_eq_left hle, ENNReal.ofReal_zero, ENNReal.ofReal_of_nonpos hle]
-    · rw [show P₀' = P₀ from max_eq_right hgt.le]
-  obtain ⟨Q₀, hQ₀⟩ := hne₀
-  have hQ₀' : Q₀ ∈ feasibleSet p d (pmfCsiszarFDiv f) D₀ P₀' := by
-    simpa [fFeasibleSet_def, feasibleSet_def, hofReal_eq] using hQ₀
-  -- Every Q ∈ fFeasibleSet p d f D P has strictly-positive perturbations achieving ≤ I(p, Q) + ε
-  have hpert : ∀ Q ∈ feasibleSet p d (pmfCsiszarFDiv f) D P, ∀ ε > 0,
-      ∃ Q₂ ∈ feasibleSet p d (pmfCsiszarFDiv f) D P,
-        IsStrictlyPositive (inducedMarginal p Q₂) ∧ mutualInfo p Q₂ ≤ mutualInfo p Q + ε := by
-    intro Q hQ ε hε
-    set τR : ℝ := min (1 / 2) (ε / (mutualInfo p Q₀ + 1))
-    have hτ_pos : 0 < τR := lt_min (by norm_num) (div_pos hε (by linarith [mutualInfo_nonneg p Q₀]))
-    have hτ_lt1 : τR < 1 := lt_of_le_of_lt (min_le_left _ _) (by norm_num)
-    set a₁ : ℝ≥0 := ⟨1 - τR, by linarith⟩
-    set b₁ : ℝ≥0 := ⟨τR, hτ_pos.le⟩
-    have hab₁ : a₁ + b₁ = 1 := NNReal.eq (by change (1 - τR) + τR = 1; ring)
-    let Q₁ := channelMix hab₁ Q Q₀
-    have hQ₁ := mix_mem_feasibleSet hconv hPpos.le hP₀'_nn hab₁ hQ hQ₀'
-    set D₁ : ℝ := (a₁ : ℝ) * D + (b₁ : ℝ) * D₀
-    set P₁ : ℝ := (a₁ : ℝ) * P + (b₁ : ℝ) * P₀'
-    have hD₁_lt : D₁ < D := by
-      have : D₁ = D - τR * (D - D₀) := by change (1 - τR) * D + τR * D₀ = D - τR * (D - D₀); ring
-      rw [this]; nlinarith
-    have hP₁_lt : P₁ < P := by
-      have : P₁ = P - τR * (P - P₀') := by
-        change (1 - τR) * P + τR * P₀' = P - τR * (P - P₀'); ring
-      rw [this]; nlinarith
-    have hP₁_nn : 0 ≤ P₁ := add_nonneg (mul_nonneg a₁.coe_nonneg hPpos.le)
-      (mul_nonneg b₁.coe_nonneg hP₀'_nn)
-    set slackD : ℝ := D - D₁
-    set slackP : ℝ := P - P₁
-    have hslackD : 0 < slackD := sub_pos.mpr hD₁_lt
-    have hslackP : 0 < slackP := sub_pos.mpr hP₁_lt
-    set lamR : ℝ := min (1 / 2) (min (slackD / (|Du - D₁| + 1)) (slackP / (|Pu - P₁| + 1)))
+  have hach_of_feas : ∀ Q ∈ fFeasibleSet p d f D P,
+      IsAchievableRate p d (pmfCsiszarFDiv f) D P (mutualInfo p Q) := by
+    intro Q hQ
+    rw [isAchievableRate_def]
+    intro ε hε
+    set lamR : ℝ := min (1 / 2) (min ((ε / 2) / (|Du - D| + 1)) ((ε / 2) / (|Pu - P| + 1)))
     have hlam_pos : 0 < lamR :=
       lt_min (by norm_num)
-        (lt_min (div_pos hslackD (by positivity)) (div_pos hslackP (by positivity)))
+        (lt_min (div_pos (half_pos hε) (by positivity)) (div_pos (half_pos hε) (by positivity)))
     have hlam_lt1 : lamR < 1 := lt_of_le_of_lt (min_le_left _ _) (by norm_num)
-    set a₂ : ℝ≥0 := ⟨1 - lamR, by linarith⟩
-    set b₂ : ℝ≥0 := ⟨lamR, hlam_pos.le⟩
-    have hab₂ : a₂ + b₂ = 1 := NNReal.eq (by change (1 - lamR) + lamR = 1; ring)
-    let Q₂ := channelMix hab₂ Q₁ QUnif
+    set a : ℝ≥0 := ⟨1 - lamR, by linarith⟩
+    set b : ℝ≥0 := ⟨lamR, hlam_pos.le⟩
+    have hab : a + b = 1 := NNReal.eq (by change (1 - lamR) + lamR = 1; ring)
+    let Q₂ := channelMix hab Q QUnif
+    have hQ' : Q ∈ feasibleSet p d (pmfCsiszarFDiv f) D P := by
+      simpa only [fFeasibleSet_def] using hQ
     have hQUnif_feas : QUnif ∈ feasibleSet p d (pmfCsiszarFDiv f) Du Pu := by
       rw [mem_feasibleSet_iff, inducedMarginal_constChannel, hdiv_unif_eq]; exact ⟨le_rfl, le_rfl⟩
-    have hQ₂_mix := mix_mem_feasibleSet hconv hP₁_nn hPu_nn hab₂ hQ₁ hQUnif_feas
-    have hD₂_le : (a₂ : ℝ) * D₁ + (b₂ : ℝ) * Du ≤ D := by
-      have hlamD : lamR ≤ slackD / (|Du - D₁| + 1) := (min_le_right _ _).trans (min_le_left _ _)
-      have hmul : lamR * (|Du - D₁| + 1) ≤ slackD := (le_div_iff₀ (by positivity)).mp hlamD
-      have hrew : (a₂ : ℝ) * D₁ + (b₂ : ℝ) * Du = D₁ + lamR * (Du - D₁) := by
-        change (1 - lamR) * D₁ + lamR * Du = D₁ + lamR * (Du - D₁); ring
-      rw [hrew]; nlinarith [le_abs_self (Du - D₁)]
-    have hP₂_le : (a₂ : ℝ) * P₁ + (b₂ : ℝ) * Pu ≤ P := by
-      have hlamP : lamR ≤ slackP / (|Pu - P₁| + 1) := (min_le_right _ _).trans (min_le_right _ _)
-      have hmul : lamR * (|Pu - P₁| + 1) ≤ slackP := (le_div_iff₀ (by positivity)).mp hlamP
-      have hrew : (a₂ : ℝ) * P₁ + (b₂ : ℝ) * Pu = P₁ + lamR * (Pu - P₁) := by
-        change (1 - lamR) * P₁ + lamR * Pu = P₁ + lamR * (Pu - P₁); ring
-      rw [hrew]; nlinarith [le_abs_self (Pu - P₁)]
-    have hQ₂_feas : Q₂ ∈ feasibleSet p d (pmfCsiszarFDiv f) D P :=
+    have hQ₂_mix := mix_mem_feasibleSet hconv hPpos.le hPu_nn hab hQ' hQUnif_feas
+    have hD₂_le : (a : ℝ) * D + (b : ℝ) * Du ≤ D + ε / 2 := by
+      have hlamD : lamR ≤ (ε / 2) / (|Du - D| + 1) := (min_le_right _ _).trans (min_le_left _ _)
+      have hmul : lamR * (|Du - D| + 1) ≤ ε / 2 := (le_div_iff₀ (by positivity)).mp hlamD
+      have hrew : (a : ℝ) * D + (b : ℝ) * Du = D + lamR * (Du - D) := by
+        change (1 - lamR) * D + lamR * Du = D + lamR * (Du - D); ring
+      rw [hrew]; nlinarith [le_abs_self (Du - D)]
+    have hP₂_le : (a : ℝ) * P + (b : ℝ) * Pu ≤ P + ε / 2 := by
+      have hlamP : lamR ≤ (ε / 2) / (|Pu - P| + 1) := (min_le_right _ _).trans (min_le_right _ _)
+      have hmul : lamR * (|Pu - P| + 1) ≤ ε / 2 := (le_div_iff₀ (by positivity)).mp hlamP
+      have hrew : (a : ℝ) * P + (b : ℝ) * Pu = P + lamR * (Pu - P) := by
+        change (1 - lamR) * P + lamR * Pu = P + lamR * (Pu - P); ring
+      rw [hrew]; nlinarith [le_abs_self (Pu - P)]
+    have hQ₂_feas : Q₂ ∈ feasibleSet p d (pmfCsiszarFDiv f) (D + ε / 2) (P + ε / 2) :=
       feasibleSet_mono hD₂_le hP₂_le hQ₂_mix
     have hQ₂_pos : IsStrictlyPositive (inducedMarginal p Q₂) := by
       rw [isStrictlyPositive_iff]
       intro x
       rw [inducedMarginal_channelMix, inducedMarginal_constChannel, PMF.mix_apply]
-      have hb_pos : (0 : ℝ≥0∞) < (b₂ : ℝ≥0∞) := by
+      have hb_pos : (0 : ℝ≥0∞) < (b : ℝ≥0∞) := by
         rw [ENNReal.coe_pos]; exact NNReal.coe_pos.mp hlam_pos
       exact lt_of_lt_of_le (ENNReal.mul_pos hb_pos.ne' (hqUnif_pos.ne_zero x)) le_add_self
-    have hMI₂ : mutualInfo p Q₂ ≤ mutualInfo p Q + ε := by
-      have h1 : mutualInfo p Q₂ ≤ (a₂ : ℝ) * mutualInfo p Q₁ + (b₂ : ℝ) * mutualInfo p QUnif :=
-        mutualInfo_channelMix_le hab₂ p Q₁ QUnif
+    have hMI₂ : mutualInfo p Q₂ ≤ mutualInfo p Q := by
+      have h1 : mutualInfo p Q₂ ≤ (a : ℝ) * mutualInfo p Q + (b : ℝ) * mutualInfo p QUnif :=
+        mutualInfo_channelMix_le hab p Q QUnif
       rw [mutualInfo_constChannel, mul_zero, add_zero] at h1
-      have h2 : mutualInfo p Q₁ ≤ (a₁ : ℝ) * mutualInfo p Q + (b₁ : ℝ) * mutualInfo p Q₀ :=
-        mutualInfo_channelMix_le hab₁ p Q Q₀
-      have ha₂1 : (a₂ : ℝ) ≤ 1 := by change 1 - lamR ≤ 1; linarith
-      have ha₁1 : (a₁ : ℝ) ≤ 1 := by change 1 - τR ≤ 1; linarith
-      have hb₁_bound : (b₁ : ℝ) * mutualInfo p Q₀ ≤ ε := by
-        have hτe : τR ≤ ε / (mutualInfo p Q₀ + 1) := min_le_right _ _
-        have hmul := (le_div_iff₀ (by linarith [mutualInfo_nonneg p Q₀])).mp hτe
-        change τR * mutualInfo p Q₀ ≤ ε
-        nlinarith [mutualInfo_nonneg p Q₀]
-      have hMI₁_nn : 0 ≤ mutualInfo p Q₁ := mutualInfo_nonneg p Q₁
-      have hMI_nn : 0 ≤ mutualInfo p Q := mutualInfo_nonneg p Q
+      have ha1 : (a : ℝ) ≤ 1 := by change 1 - lamR ≤ 1; linarith
+      nlinarith [mutualInfo_nonneg p Q]
+    have hach₂ := isAchievableRate_of_feasible_continuous (by linarith : 0 ≤ P + ε / 2) hp hd
+      hQ₂_feas (pmfCsiszarFDiv_isUpperSemicontAt_of_pos hf hf1 hcont0 p _ hQ₂_pos)
+    rw [isAchievableRate_def] at hach₂
+    obtain ⟨N, hN, hcode⟩ := hach₂ (ε / 2) (half_pos hε)
+    refine ⟨N, hN, fun n hn ↦ ?_⟩
+    obtain ⟨M, hM, code, hrate, hdist, hdiv⟩ := hcode n hn
+    refine ⟨M, hM, code, hrate.trans (Real.exp_le_exp.mpr ?_), by linarith, ?_⟩
+    · have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
       nlinarith
-    exact ⟨Q₂, hQ₂_feas, hQ₂_pos, hMI₂⟩
-  have hneDP : (feasibleSet p d (pmfCsiszarFDiv f) D P).Nonempty :=
-    ⟨Q₀, feasibleSet_mono hD.le hP₀'_lt.le hQ₀'⟩
+    · refine hdiv.trans (ENNReal.ofReal_le_ofReal ?_)
+      linarith
+  have hne' : (feasibleSet p d (pmfCsiszarFDiv f) D P).Nonempty := by
+    simpa only [fFeasibleSet_def] using hne
   have hne_ach : ({R | IsAchievableRate p d (pmfCsiszarFDiv f) D P R}).Nonempty := by
-    obtain ⟨Q, hQ⟩ := hneDP
-    obtain ⟨Q₂, hQ₂_feas, hQ₂_pos, _⟩ := hpert Q hQ 1 zero_lt_one
-    exact ⟨mutualInfo p Q₂, isAchievableRate_of_feasible_continuous hPpos.le hp hd hQ₂_feas
-      (pmfCsiszarFDiv_isUpperSemicontAt_of_pos hf hf1 hcont0 p _ hQ₂_pos)⟩
+    obtain ⟨Q, hQ⟩ := hne
+    exact ⟨mutualInfo p Q, hach_of_feas Q hQ⟩
   rw [fRdpf_def]
-  refine le_antisymm ?_
-    (rdpf_le_operationalRDPF hconv ⟨Q₀, hQ₀'⟩ hD hP₀'_lt hPpos hne_ach)
-  rw [rdpf_def]
-  refine le_csInf (hneDP.image _) ?_
-  rintro _ ⟨Q, hQ, rfl⟩
-  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-  obtain ⟨Q₂, hQ₂_feas, hQ₂_pos, hMI₂⟩ := hpert Q hQ ε hε
-  have hach := isAchievableRate_of_feasible_continuous hPpos.le hp hd hQ₂_feas
-    (pmfCsiszarFDiv_isUpperSemicontAt_of_pos hf hf1 hcont0 p _ hQ₂_pos)
-  have hle : operationalRDPF p d (pmfCsiszarFDiv f) D P ≤ mutualInfo p Q₂ := by
-    rw [operationalRDPF_def]
-    exact csInf_le ⟨0, fun _ h ↦ nonneg_of_isAchievableRate h⟩ hach
-  linarith
+  refine le_antisymm ?_ ?_
+  · rw [operationalRDPF_def, rdpf_def]
+    refine le_csInf (hne'.image _) ?_
+    rintro _ ⟨Q, hQ, rfl⟩
+    have hQf : Q ∈ fFeasibleSet p d f D P := by
+      simpa only [fFeasibleSet_def] using hQ
+    exact csInf_le ⟨0, fun _ h ↦ nonneg_of_isAchievableRate h⟩ (hach_of_feas Q hQf)
+  · rw [operationalRDPF_def]
+    refine le_csInf hne_ach fun R hR ↦ ?_
+    have ht1 : Tendsto (fun ε : ℝ ↦ rdpf p d (pmfCsiszarFDiv f) (D + ε) (P + ε)) (𝓝[>] 0)
+        (𝓝 (rdpf p d (pmfCsiszarFDiv f) D P)) := by
+      simpa only [fRdpf_def] using fRdpf_tendsto_add_right_of_nonempty hf hf1 hPpos.le hne
+    have ht2 : Tendsto (fun ε : ℝ ↦ R + ε) (𝓝[>] 0) (𝓝 R) := by
+      simpa only [add_zero, id_eq] using
+        ((tendsto_const_nhds (x := R)).add
+          (tendsto_id (x := 𝓝 (0 : ℝ)))).mono_left nhdsWithin_le_nhds
+    exact le_of_tendsto_of_tendsto ht1 ht2
+      (eventually_nhdsWithin_of_forall fun ε hε ↦ rdpf_add_le_of_isAchievableRate hconv hR hε)
 
 end Theorem1Assembly
 

@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2304.00960"
     source_category: "arxiv"
     arxiv: "2304.00960"
+    arxiv_version: "v1"
     doi: "10.1515/forum-2023-0164"
     venue: "Forum Mathematicum"
     note: "Staged main.tex has no recorded arXiv version tag; reflects the published Forum Mathematicum (2024) source."

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoon Hong, Jing Yang, "Parametric
    "Non-nested" Discriminants for Multiplicities of Univariate Polynomials", arXiv:2301.00315
-   (v1), https://arxiv.org/abs/2301.00315, DOI: https://doi.org/10.1007/s11425-023-2143-3.
+   (v3), https://arxiv.org/abs/2301.00315, DOI: https://doi.org/10.1007/s11425-023-2143-3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.RingTheory.Polynomial.Basic
 
 This module develops the determinantal and divided-difference foundations used in Section 4.1
 of Hong and Yang, *Parametric "Non-nested" Discriminants for Multiplicities of Univariate
-Polynomials* (`arXiv:2301.00315v1`), proved in Lean with standard axioms.
+Polynomials* (`arXiv:2301.00315v3`), proved in Lean with standard axioms.
 
 ## Main declarations
 

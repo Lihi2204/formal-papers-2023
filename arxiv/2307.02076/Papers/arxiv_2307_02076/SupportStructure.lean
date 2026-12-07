@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kenneth M. Mayer, Laura Cottatellucci,
    Robert Schober, "Optimal Transmit Antenna Deployment and Power Allocation for Wireless Power
-   Supply in an Indoor Space", arXiv:2307.02076 (v1), https://arxiv.org/abs/2307.02076, DOI:
+   Supply in an Indoor Space", arXiv:2307.02076 (v2), https://arxiv.org/abs/2307.02076, DOI:
    https://doi.org/10.1109/OJCOMS.2024.3407861. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Topology.DiscreteSubset
 # Optimal Transmit Support Structure (2D Nowhere-Density, Null Measure, and 1D Finiteness)
 
 Formalizes Section III-C (Definition 1 and Propositions 2, 3, and 4) and Appendices E–G of
-`arXiv:2307.02076v1`, establishing the structural sparsity of optimal transmit power
+`arXiv:2307.02076v2`, establishing the structural sparsity of optimal transmit power
 distributions on both two-dimensional ceiling apertures and one-dimensional linear segments.
 
 ## Main declarations
@@ -67,7 +67,7 @@ distributions on both two-dimensional ceiling apertures and one-dimensional line
 
 ## Source correspondence
 
-* `Text/Methods.tex` (`arXiv:2307.02076v1`, Section III-C):
+* `Text/Methods.tex` (`arXiv:2307.02076v2`, Section III-C):
   Definition 1, Proposition `\label{proposition: Nowhere dense set}` (Proposition 2),
   Proposition `\label{proposition: Measure zero}` (Proposition 3), and
   Proposition `\label{proposition: 1D result}` (Proposition 4).

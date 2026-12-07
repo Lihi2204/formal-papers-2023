@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery,
-   and Joshua Zelinsky, "On 2-Near Perfect Numbers", arXiv:2310.01305 (v1),
-   https://arxiv.org/abs/2310.01305v1. Copyright (c) 2023 the authors, licensed
+   and Joshua Zelinsky, "On 2-Near Perfect Numbers", arXiv:2310.01305 (v3),
+   https://arxiv.org/abs/2310.01305v3. Copyright (c) 2023 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
    warranties (Section 5). Modifications: AI-generated Lean 4 formalization;
@@ -18,7 +18,7 @@ public import PaperLib.NumberTheory.ArithmeticFunction.NearPerfect
 This module formalizes Section 1 (introductory definitions and Pollack–Shevelev's three infinite
 families of $1$-near-perfect numbers) and Section 2 (classification of $2$-near-perfect numbers of
 the form $2^k p$ for a prime $p$) of Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery,
-and Joshua Zelinsky, *On 2-Near Perfect Numbers* (`arXiv:2310.01305v1`), in Lean with standard
+and Joshua Zelinsky, *On 2-Near Perfect Numbers* (`arXiv:2310.01305v3`), in Lean with standard
 axioms.
 
 ## Main declarations
@@ -80,7 +80,7 @@ axioms.
 
 ## Source correspondence
 
-- `arXiv:2310.01305v1`, Section 1 (Introduction):
+- `arXiv:2310.01305v3`, Section 1 (Introduction):
   - Multiply-perfect and quasiperfect definitions and bridges (`main.tex:56, 62`):
     `IsMultiplyPerfectWith`, `IsMultiplyPerfect`, `isMultiplyPerfect_iff_exists`,
     `isMultiplyPerfectWith_two_iff_perfect`,
@@ -96,7 +96,7 @@ axioms.
     `Nat.Coprime.sigma_one_mul`, `ArithmeticFunction.sigma_one_apply_prime_pow`,
     `Nat.sigma_one_prime_pow_eq_div_rat`, `sigma_one_prime_pow_mul_pred`,
     `pred_dvd_pow_succ_sub_one_of_prime`, `sigma_one_prime_pow_eq_div_nat`.
-- `arXiv:2310.01305v1`, Section 2 (Proof of Theorem 1):
+- `arXiv:2310.01305v3`, Section 2 (Proof of Theorem 1):
   - Equation (3) and divisor parity (`main.tex:123–126`):
     `IsTwoNearPerfectWith.two_pow_mul_prime_add_eq`,
     `IsTwoNearPerfectWith.two_pow_mul_prime_eq_sub`,

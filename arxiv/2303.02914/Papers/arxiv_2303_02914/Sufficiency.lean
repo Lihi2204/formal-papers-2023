@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Sufficiency Criteria for Oscillation of Higher-Order Coupled Systems
 
-Formalization of Theorem 3.1 (`\label{theorem1 for simp osc system}`) of Bharadwaj and Baruah
+Formalization of Theorem 3.1 (`main.tex:123-154`) of Bharadwaj and Baruah
 (`arXiv:2303.02914v1`), establishing sufficient integral divergence conditions under which every
 bounded proper solution `(x₁, x₂)` of the higher-order coupled system
 $$x_1^{(n_1)} = f_1(t, x_2), \qquad x_2^{(n_2)} = f_2(t, x_1)$$
@@ -32,22 +32,21 @@ is oscillatory on `[t₀, ∞)`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2303.02914».weaklyOscillating_isOscillating_k1`: every weakly oscillating
+* `Papers.arxiv_2303_02914.weaklyOscillating_isOscillating_k1`: every weakly oscillating
   solution on `[t₀, ∞)` under the sign-power lower bounds and moment divergence criteria is
   oscillatory.
-* `Papers.«arxiv-2303.02914».not_isNonOscillatingOn_of_bounded_k1`: no bounded proper solution can
+* `Papers.arxiv_2303_02914.not_isNonOscillatingOn_of_bounded_k1`: no bounded proper solution can
   be non-oscillating on `[t₀, ∞)` when `Even (n₁ + n₂)` (covering both even-even and odd-odd
   orders) and `0 < lam₁`, `0 < lam₂` (strictly generalizing `1 < lam₁ * lam₂`).
-* `Papers.«arxiv-2303.02914».theorem1_k1`: Theorem 3.1 in the index case `k = 1`.
-* `Papers.«arxiv-2303.02914».theorem1`: Theorem 3.1 for `k ∈ {1, 2}` via the component-swapping
+* `Papers.arxiv_2303_02914.theorem1_k1`: Theorem 3.1 in the index case `k = 1`.
+* `Papers.arxiv_2303_02914.theorem1`: Theorem 3.1 for `k ∈ {1, 2}` via the component-swapping
   involution `swapSolution`.
 
 ## Source correspondence
 
 * B. V. K. Bharadwaj and P. K. Baruah, *Oscillation Criteria for Higher Order Coupled Systems*,
   `arXiv:2303.02914v1` (`main.tex`):
-  - Theorem 3.1 (`main.tex:123-154`, `\label{theorem1 for simp osc system}`): `theorem1_k1`,
-    `theorem1`.
+  - Theorem 3.1 (`main.tex:123-154`): `theorem1_k1`, `theorem1`.
   - Non-existence of non-oscillating bounded proper solutions (`main.tex:160-392`):
     `not_isNonOscillatingOn_of_bounded_k1`.
   - Dichotomy ruling out weakly oscillating non-oscillating solutions (`main.tex:394-415`):
@@ -773,7 +772,7 @@ theorem not_isNonOscillatingOn_of_bounded_k1
 /-! ### 4. Main Oscillation Sufficiency Theorems (`k = 1` and `k ∈ {1, 2}`) -/
 
 /-- **Theorem 3.1 (`k = 1` case)** of Bharadwaj–Baruah (`arXiv:2303.02914v1`,
-`\label{theorem1 for simp osc system}`): under the one-sided sign-power lower bounds (3.1),
+`main.tex:123-154`): under the one-sided sign-power lower bounds (3.1),
 total parity `Even (n₁ + n₂)` (covering both even-even and odd-odd orders), positive exponents
 `0 < lam₁` and `0 < lam₂` (strictly generalizing `1 < lam₁ * lam₂` for bounded proper solutions),
 divergence of the `n₁`-moment integral of `a₁`, and either divergence of the `n₂`-moment integral
@@ -802,7 +801,7 @@ theorem theorem1_k1
     (not_isNonOscillatingOn_iff.mp hnot_nonosc)
 
 /-- **Theorem 3.1** of Bharadwaj–Baruah (`arXiv:2303.02914v1`,
-`\label{theorem1 for simp osc system}`): for either index choice `k ∈ {1, 2}`, under total parity
+`main.tex:123-154`): for either index choice `k ∈ {1, 2}`, under total parity
 `Even (n₁ + n₂)` (covering both even-even and odd-odd orders) and positive exponents `0 < lam₁`
 and `0 < lam₂` (strictly generalizing `1 < lam₁ * lam₂` for bounded proper solutions), if the
 `n_k`-moment integral of `a_k` diverges and either the `n_{3-k}`-moment integral of `a_{3-k}`

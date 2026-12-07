@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 # Potential Outcomes Framework as a Causal Space
 
 This module formalizes Section 3.2 (`\label{SSpo}`, lines 272–278) of Park, Buchholz, Schölkopf,
-and Muandet, *A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v1`), embedding
+and Muandet, *A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v3`), embedding
 a potential outcomes model `(Ω₀, P₀, Z, (Y_z)_{z ∈ Z}, X)` (`PotentialOutcomesModel`) as a
 three-coordinate `ProbabilityTheory.CausalSpace` on `POFiber Z Y X` (`Z × Y × X`) under standard
 Lean axioms:

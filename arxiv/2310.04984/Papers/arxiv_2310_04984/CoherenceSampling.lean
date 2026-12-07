@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Berk, Simone Brugiapaglia, Yaniv
    Plan, Matthew Scott, Xia Sheng, Ozgur Yilmaz, "Model-adapted Fourier sampling for generative
-   compressed sensing", arXiv:2310.04984 (v1), https://arxiv.org/abs/2310.04984. Original paper
+   compressed sensing", arXiv:2310.04984 (v2), https://arxiv.org/abs/2310.04984. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,9 +48,8 @@ probabilities.
 
 ## Source correspondence
 
-- `ms.tex`: Definitions `\label{sampling_matrix}` and `\label{local_coherence}`.
-- `supp.tex`: Definition `\label{coherence_of_a_subsampled_isometry}` and Lemma
-  `\label{adapt_with_replacement_sampling_scheme_given_fixed_local_coherences}`.
+- `ms.tex`: Definition 1.2 (`ms.tex:64-67`) and Definition 1.4 (`ms.tex:85-90`).
+- `supp.tex`: Definition C.1 (`supp.tex:20-24`) and Lemma 4 (`supp.tex:117-123`).
 
 ## Formalization Notes
 

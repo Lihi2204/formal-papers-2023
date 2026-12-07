@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florian Becker, Katharina Rauthmann, Lutz
    Pauli, Philipp Knechtges, "An Eigenvalue-Free Implementation of the Log-Conformation
-   Formulation", arXiv:2308.09394 (v1), https://arxiv.org/abs/2308.09394, DOI:
+   Formulation", arXiv:2308.09394 (v2), https://arxiv.org/abs/2308.09394, DOI:
    https://doi.org/10.1016/j.jnnfm.2023.105133. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -40,7 +40,7 @@ consistency over `EuclideanSpace ℝ (Fin d)` using canonical `TauCeti.PDE`, `El
 `Matrix.deformationMatrix`/`infinitesimalStrain`/`infinitesimalRotation`, and `gradient` carriers
 with explicit parameter positivity and classical regularity guards, and joint non-vacuity witnesses
 for SIMPLEC and the coupled PDE system from `main.tex`
-(arXiv:2308.09394v1), using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(arXiv:2308.09394v2), using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 

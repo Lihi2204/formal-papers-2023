@@ -22,16 +22,16 @@ This module formalizes the conflict-set probability and constraint-fraction boun
 (`main.tex`, lines 276–298) of Ghurumuruhan Ganesan, *"A Probabilistic Model for Data Redundancy in
 the Feature Domain"* (`arXiv:2309.13657v1`), under standard Lean axioms:
 
-1. **Markov bound for $E_\tau$ (`\label{e_tau}`, equation (2.5))**:
+1. **Markov bound for $E_\tau$ (equation `(2.5)`)**:
    - `measureReal_eventConflictBounded_ge`: $\mathbb{P}(E_\tau) \ge 1 - m^{-\gamma}$ when
      $\tau = \mathbb{E}[\max_v \#\mathcal{T}(v)] > 0$.
-2. **Conflict constraint & bridge to nice feature sets (`\label{g_def_two}`, equation (2.6))**:
+2. **Conflict constraint & bridge to nice feature sets (equation `(2.6)`)**:
    - `constraintViolationSet_conflictConstraint_eq`,
      `isExteriorGoodnessConstraint_conflictConstraint`,
      `isStepExtensibleConstraint_conflictConstraint`,
      `isNiceFeatureSet_of_isMutuallyGood_isConstrainedSet`, and
      `IsBernoulliEdgeFamily.measureReal_compl_offDiag_zero_or_one`.
-3. **Upper bound on $q_i$ (`\label{q_def}`, equation (2.7)) and discrepancy witness**:
+3. **Upper bound on $q_i$ (equation `(2.7)`) and discrepancy witness**:
    - `badFractionAll_conflictConstraint_le`: on $E_\tau$ with $\tau \ge 1$ and $m^\gamma \ge 1$,
      $q_i \le \frac{2 i \tau}{m^{1 - \gamma}}$.
    - `counterexample_raw_conflictConstraint_q_def`: finite witness demonstrating both the
@@ -45,9 +45,9 @@ open scoped ProbabilityTheory NNReal ENNReal
 
 namespace Papers.arxiv_2309_13657
 
-/-! ### Section 1: Markov Inequality Bound for $E_\tau$ (`\label{e_tau}`, equation (2.5)) -/
+/-! ### Section 1: Markov Inequality Bound for $E_\tau$ (equation `(2.5)`) -/
 
-/-- **Markov inequality bound for $E_\tau$** (`\label{e_tau}`, equation (2.5), `main.tex`,
+/-- **Markov inequality bound for $E_\tau$** (equation `(2.5)`, `main.tex`,
 lines 277–280): if `1 ≤ m`, `M ω = maxConflictCard (T ω)` is integrable with `τ = P[M] > 0`,
 then for every `γ : ℝ`, `1 - 1 / (m : ℝ) ^ γ ≤ P.real (eventConflictBounded m T τ γ)`. -/
 theorem measureReal_eventConflictBounded_ge {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -191,9 +191,9 @@ theorem IsBernoulliEdgeFamily.measureReal_compl_offDiag_zero_or_one {Ω : Type*}
     _ ≤ ∑ e ∈ E, P.real {ω | X e ω ∈ ({0, 1} : Set ℕ)ᶜ} := measureReal_biUnion_finset_le _ _
     _ = 0 := Finset.sum_eq_zero hsingle
 
-/-! ### Section 3: Upper Bound on $q_i$ (`\label{q_def}`, equation (2.7)) & Discrepancy Witness -/
+/-! ### Section 3: Upper Bound on $q_i$ (equation `(2.7)`) & Discrepancy Witness -/
 
-/-- **Upper bound on $q_i$ (`\label{q_def}`, equation (2.7), `main.tex`, lines 295–298)**:
+/-- **Upper bound on $q_i$ (equation `(2.7)`, `main.tex`, lines 295–298)**:
 when `maxConflictCard T ≤ τ * m ^ γ` with `1 ≤ m`, `1 ≤ τ`, and `1 ≤ m ^ γ`, every subset `J` of
 cardinality at most `i` has `#h(J) ≤ 2 * i * τ * m ^ γ`, so
 `badFractionAll (conflictConstraint T) {1} i ≤ (2 * i * τ) / m ^ (1 - γ)`. -/

@@ -1,5 +1,7 @@
 # An Algorithm to Recover Shredded Random Matrices (`arXiv:2310.16715`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Reference source: `main.tex` (`arXiv:2310.16715`; published in *SIAM Journal on Discrete Mathematics*, `2024-09-18`, DOI `10.1137/23m1615784`).
@@ -35,7 +37,7 @@ Reference source: `main.tex` (`arXiv:2310.16715`; published in *SIAM Journal on 
 - **Title**: *An Algorithm to Recover Shredded Random Matrices*
 - **Author(s)**: Caelan Atamanchuk, Luc Devroye, Massimo Vicenzo
 - **Copyright**: Copyright © 2024 Caelan Atamanchuk, Luc Devroye, Massimo Vicenzo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.16715 (`arXiv:2310.16715`); DOI: https://doi.org/10.1137/23m1615784; SIAM Journal on Discrete Mathematics (published `2024-09-18`)
+- **Source**: https://arxiv.org/abs/2310.16715 (`arXiv:2310.16715v2`); DOI: https://doi.org/10.1137/23m1615784; SIAM Journal on Discrete Mathematics (published `2024-09-18`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

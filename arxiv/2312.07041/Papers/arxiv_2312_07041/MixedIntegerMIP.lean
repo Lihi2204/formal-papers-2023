@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gioni Mexi, Somayeh Shamsi, Mathieu
    Besançon, Pierre Le Bodic, "Probabilistic Lookahead Strong Branching via a Stochastic
-   Abstract Branching Model", arXiv:2312.07041, https://arxiv.org/abs/2312.07041v1. Original paper
+   Abstract Branching Model", arXiv:2312.07041, https://arxiv.org/abs/2312.07041v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 This module formalizes the Mixed-Integer Programming (MIP), LP relaxation, strong branching,
 solver working limits, and shifted geometric mean machinery from Sections 1, 2, and 7 of Mexi,
-Shamsi, Besançon, and Le Bodic (`arXiv:2312.07041v1`), using standard Lean axioms (`propext`,
+Shamsi, Besançon, and Le Bodic (`arXiv:2312.07041v4`), using standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 - **MIP & LP relaxation**: `mipFeasibleSet` on `Matrix.halfspacePolyhedron` and `mixedIntPoints`,
@@ -54,7 +54,7 @@ Shamsi, Besançon, and Le Bodic (`arXiv:2312.07041v1`), using standard Lean axio
 
 ## Source correspondence
 
-Corresponds to `arXiv:2312.07041v1` (`dynamiclookahead.tex`):
+Corresponds to `arXiv:2312.07041v4` (`dynamiclookahead.tex`):
 - Section 1 (MIP, LP relaxation, fractional candidates, branching partition, down/upgain,
   pruning): `mipFeasibleSet`, `IsLPOptimal`, `IsMIPOptimal`, `branchingCandidates`,
   `leftBranchSet`, `rightBranchSet`, `downGain`, `upGain`,

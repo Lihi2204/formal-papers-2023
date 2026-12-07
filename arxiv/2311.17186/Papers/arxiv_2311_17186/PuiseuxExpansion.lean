@@ -26,7 +26,7 @@ real-exponent grids $\Upsilon \subseteq (0, \bar{p}]$, additive monoid closure, 
 expansions with unique coefficients, polynomial substitution closure, and series truncations
 $[w(\lambda)]_{\le q}$ and $[w(\lambda)]_{< q}$ for Section 4 of Sören von der Gracht, Eddie
 Nijholt, and Bob Rink, *Higher order interactions lead to "reluctant" synchrony breaking*
-(`arXiv:2311.17186v2`).
+(`arXiv:2311.17186v3`).
 
 ## Main declarations
 

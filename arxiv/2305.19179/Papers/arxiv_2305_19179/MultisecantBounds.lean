@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2305_19179.Defs
 Formalization under standard Lean axioms of the multisecant Hessian approximation error bounds,
 Type I / Type II objective and gradient upper bounds, and subspace / out-of-subspace Hessian
 estimation bounds from Damien Scieur, *Adaptive Quasi-Newton and Anderson Acceleration Framework
-with Explicit Global (Accelerated) Convergence Rates* (`arXiv:2305.19179v1`).
+with Explicit Global (Accelerated) Convergence Rates* (`arXiv:2305.19179v2`).
 
 ## Main declarations
 
@@ -42,28 +42,28 @@ with Explicit Global (Accelerated) Convergence Rates* (`arXiv:2305.19179v1`).
 ## Source correspondence
 
 `ms.tex`:
-* `\label{thm:bound_secant_alpha}` (`\eqref{eq:bound_hessian_scalar}`,
-  `\eqref{eq:bound_hessian_dalpha}`): `abs_inner_hessian_dirMatrix_sub_gradDiffMatrix_le`,
+* Theorem 1 (Eq. (8),
+  Eq. (9)): `abs_inner_hessian_dirMatrix_sub_gradDiffMatrix_le`,
   `l2_opNorm_hessian_dirMatrix_sub_gradDiffMatrix_le`,
   `norm_transpose_hessian_dirMatrix_sub_gradDiffMatrix_le`.
-* `\label{thm:upper_bound_algo}` (`\eqref{eq:type1_bound}`, `\eqref{eq:type2_bound}`):
+* Theorem 2 (Type I bound, Type II bound):
   `type1_upper_bound`, `type2_upper_bound`.
 
 `missingproofs.tex`:
-* `\label{eq:def_h0}`, `\label{prop:accuracy_estimation}`: `h0Matrix`, `tildeH0Matrix`,
+* Eq. (37), Proposition 3: `h0Matrix`, `tildeH0Matrix`,
   `tildeH0Matrix_eq_proj_symm`, `norm_tildeH0Matrix_sub_proj_hessian_le`.
-* `\label{prop:bound_projector_hessian}`: `norm_one_sub_gramProj_hessian_dirMatrix_le`,
+* Proposition 4: `norm_one_sub_gramProj_hessian_dirMatrix_le`,
   `norm_one_sub_gramProj_hessian_dirMatrix_le'`,
   `norm_one_sub_gramProj_hessian_dirMatrix_div_le`.
 
 ## Source notes
 
 None; `norm_tildeH0Matrix_sub_proj_hessian_le` omits the unused Requirement 1b hypothesis of
-`\label{prop:accuracy_estimation}` while making `IsUnit (Dᵀ * D)` and `TauCeti.HasLipschitzHessian`
+Proposition 3 while making `IsUnit (Dᵀ * D)` and `TauCeti.HasLipschitzHessian`
 explicit, and `norm_one_sub_gramProj_hessian_dirMatrix_div_le` guards `D α ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,12 +90,14 @@ def hessianMatrix (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace �
 /-- Definitional unfolding of `hessianMatrix`. -/
 theorem hessianMatrix_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     hessianMatrix f x =
-      Matrix.of fun k j ↦ (TauCeti.hessianOperator f x (EuclideanSpace.single j 1)) k := rfl
+      Matrix.of fun k j ↦ (TauCeti.hessianOperator f x (EuclideanSpace.single j 1)) k := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem hessianMatrix_apply (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d))
     (k j : Fin d) :
-    hessianMatrix f x k j = (TauCeti.hessianOperator f x (EuclideanSpace.single j 1)) k := rfl
+    hessianMatrix f x k j = (TauCeti.hessianOperator f x (EuclideanSpace.single j 1)) k := by
+  with_unfolding_all rfl
 
 /-- Applying `(hessianMatrix f x).toEuclideanLin` agrees with `TauCeti.hessianOperator f x`. -/
 theorem toEuclideanLin_hessianMatrix_apply (f : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -278,8 +280,8 @@ theorem norm_hessian_dirMatrix_sub_gradDiffMatrix_apply_le {L : ℝ}
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun i _ ↦ by ring
 
-/-- Bilinear secant approximation error bound (`\label{thm:bound_secant_alpha}`,
-`\eqref{eq:bound_hessian_scalar}`):
+/-- Bilinear secant approximation error bound (Theorem 1,
+Eq. (8)):
 `|⟪w, (∇²f(x) D - G) α⟫| ≤ (L * ‖w‖ / 2) * ∑ i, |α i| * ε i`. -/
 theorem abs_inner_hessian_dirMatrix_sub_gradDiffMatrix_le {L : ℝ}
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : TauCeti.HasLipschitzHessian L f)
@@ -299,8 +301,8 @@ theorem abs_inner_hessian_dirMatrix_sub_gradDiffMatrix_le {L : ℝ}
           (norm_hessian_dirMatrix_sub_gradDiffMatrix_apply_le hf y z x α) (norm_nonneg w)
     _ = (L * ‖w‖ / 2) * ∑ i : Fin N, |α i| * errorVector y z x i := by ring
 
-/-- Euclidean operator-norm multisecant error bound (`\label{thm:bound_secant_alpha}`,
-`\eqref{eq:bound_hessian_dalpha}`): `‖∇²f(x) D - G‖ ≤ (L / 2) * ‖ε‖`. -/
+/-- Euclidean operator-norm multisecant error bound (Theorem 1,
+Eq. (9)): `‖∇²f(x) D - G‖ ≤ (L / 2) * ‖ε‖`. -/
 theorem l2_opNorm_hessian_dirMatrix_sub_gradDiffMatrix_le {L : ℝ}
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : TauCeti.HasLipschitzHessian L f)
     (y z : Fin N → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d)) :
@@ -322,8 +324,8 @@ theorem l2_opNorm_hessian_dirMatrix_sub_gradDiffMatrix_le {L : ℝ}
           (div_nonneg hf.nonneg zero_le_two)
     _ = (L / 2) * ‖errorVector y z x‖ * ‖α‖ := by ring
 
-/-- Vector-norm multisecant error bound (`\label{thm:bound_secant_alpha}`,
-`\eqref{eq:bound_hessian_dalpha}`): `‖(∇²f(x) D - G)ᵀ w‖ ≤ (L * ‖w‖ / 2) * ‖ε‖`. -/
+/-- Vector-norm multisecant error bound (Theorem 1,
+Eq. (9)): `‖(∇²f(x) D - G)ᵀ w‖ ≤ (L * ‖w‖ / 2) * ‖ε‖`. -/
 theorem norm_transpose_hessian_dirMatrix_sub_gradDiffMatrix_le {L : ℝ}
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : TauCeti.HasLipschitzHessian L f)
     (y z : Fin N → EuclideanSpace ℝ (Fin d)) (x w : EuclideanSpace ℝ (Fin d)) :
@@ -382,8 +384,8 @@ theorem inner_dirMatrix_gradDiffMatrix_sub_hessian_le {L : ℝ}
             (mul_nonneg hf.nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))) zero_le_two
     _ = (L / 2) * ‖dirMatrix y z‖ * ‖errorVector y z x‖ * ‖α‖ ^ 2 := by ring
 
-/-- Type I cubic-regularized multisecant upper bound (`\label{thm:upper_bound_algo}`,
-`\eqref{eq:type1_bound}`): for `x_next = x + D α`, `f x_next ≤ type1Model f D G ε L x α`. -/
+/-- Type I cubic-regularized multisecant upper bound (Theorem 2,
+Type I bound): for `x_next = x + D α`, `f x_next ≤ type1Model f D G ε L x α`. -/
 theorem type1_upper_bound {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) (y z : Fin N → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) (α : EuclideanSpace ℝ (Fin N)) :
@@ -408,7 +410,7 @@ theorem type1_upper_bound {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
   rw [type1Model_def, hH_quad]
   linarith
 
-/-- Type II gradient-norm upper bound (`\label{thm:upper_bound_algo}`, `\eqref{eq:type2_bound}`):
+/-- Type II gradient-norm upper bound (Theorem 2, Type II bound):
 for `x_next = x + D α`, `‖gradient f x_next‖ ≤ type2Model f D G ε L x α`. -/
 theorem type2_upper_bound {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) (y z : Fin N → EuclideanSpace ℝ (Fin d))
@@ -455,7 +457,7 @@ def h0Matrix (D G : Matrix (Fin d) (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℝ :=
 
 /-- Definitional unfolding of `h0Matrix`. -/
 theorem h0Matrix_def (D G : Matrix (Fin d) (Fin N) ℝ) :
-    h0Matrix D G = subproblemMatrix D G 0 := rfl
+    h0Matrix D G = subproblemMatrix D G 0 := by with_unfolding_all rfl
 
 /-- Explicit formula `h0Matrix D G = (1 / 2) • (Gᵀ * D + Dᵀ * G)`. -/
 theorem h0Matrix_eq (D G : Matrix (Fin d) (Fin N) ℝ) :
@@ -473,7 +475,8 @@ def tildeH0Matrix (D G : Matrix (Fin d) (Fin N) ℝ) : Matrix (Fin d) (Fin d) �
 
 /-- Definitional unfolding of `tildeH0Matrix`. -/
 theorem tildeH0Matrix_def (D G : Matrix (Fin d) (Fin N) ℝ) :
-    tildeH0Matrix D G = (pseudoInvLeft D)ᵀ * h0Matrix D G * pseudoInvLeft D := rfl
+    tildeH0Matrix D G = (pseudoInvLeft D)ᵀ * h0Matrix D G * pseudoInvLeft D := by
+  with_unfolding_all rfl
 
 /-- Symmetry of `tildeH0Matrix D G`. -/
 theorem isSymm_tildeH0Matrix (D G : Matrix (Fin d) (Fin N) ℝ) : (tildeH0Matrix D G).IsSymm := by
@@ -501,7 +504,7 @@ theorem tildeH0Matrix_eq_proj_symm (D G : Matrix (Fin d) (Fin N) ℝ) :
         rw [← gramProj_eq_mul_pseudoInvLeft, hP_left]
     _ = gramProj D * G * pseudoInvLeft D + (pseudoInvLeft D)ᵀ * Gᵀ * gramProj D := add_comm _ _
 
-/-- Subspace Hessian approximation error bound (`\label{prop:accuracy_estimation}`):
+/-- Subspace Hessian approximation error bound (Proposition 3):
 `‖(H̃₀ - P ∇²f(x) P) D α‖ ≤ (L / 2) * ‖D_†‖ * ‖ε‖ * ‖D α‖`.
 Holds under `TauCeti.HasLipschitzHessian L f` and `IsUnit (Dᵀ * D)` without needing
 Requirement 1b. -/
@@ -592,7 +595,7 @@ theorem norm_tildeH0Matrix_sub_proj_hessian_le {L : ℝ} {f : EuclideanSpace ℝ
         mul_le_mul_of_nonneg_left (add_le_add h1_bound h2_bound) (by norm_num)
     _ = (L / 2) * ‖Ddag‖ * ‖errorVector y z x‖ * ‖D.toEuclideanLin α‖ := by ring
 
-/-- Out-of-subspace Hessian approximation bound (`\label{prop:bound_projector_hessian}`, tight
+/-- Out-of-subspace Hessian approximation bound (Proposition 4, tight
 product form): `‖(I - P) ∇²f(x) D α‖ ≤ (‖(I - P) G‖ + (L / 2) ‖ε‖) ‖D_†‖ ‖D α‖`. -/
 theorem norm_one_sub_gramProj_hessian_dirMatrix_le {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
@@ -652,7 +655,7 @@ theorem norm_one_sub_gramProj_hessian_dirMatrix_le {L : ℝ} {f : EuclideanSpace
           (L / 2) * ‖errorVector y z x‖) *
           ‖pseudoInvLeft (dirMatrix y z)‖ * ‖(dirMatrix y z).toEuclideanLin α‖ := by ring
 
-/-- Out-of-subspace Hessian approximation bound (`\label{prop:bound_projector_hessian}`, product
+/-- Out-of-subspace Hessian approximation bound (Proposition 4, product
 form with `L * ‖ε‖`). -/
 theorem norm_one_sub_gramProj_hessian_dirMatrix_le' {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
@@ -667,7 +670,7 @@ theorem norm_one_sub_gramProj_hessian_dirMatrix_le' {L : ℝ} {f : EuclideanSpac
   refine (norm_one_sub_gramProj_hessian_dirMatrix_le hf hD x α).trans ?_
   gcongr
 
-/-- Out-of-subspace Hessian approximation bound (`\label{prop:bound_projector_hessian}`, divided
+/-- Out-of-subspace Hessian approximation bound (Proposition 4, divided
 `condNumber` form). Note that `D α ≠ 0` guarantees `‖D‖ ≠ 0`, guarding both denominators. -/
 theorem norm_one_sub_gramProj_hessian_dirMatrix_div_le {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}

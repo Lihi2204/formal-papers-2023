@@ -33,46 +33,43 @@ oscillating solutions, sign-power growth conditions, and integral divergence/con
 
 ## Main declarations
 
-* `Papers.«arxiv-2303.02914».domainD`: half-line domain $D = [0, \infty) \times \mathbb{R}$.
-* `Papers.«arxiv-2303.02914».IsCaratheodoryOn`: Carathéodory conditions on finite parallelepipeds
+* `Papers.arxiv_2303_02914.domainD`: half-line domain $D = [0, \infty) \times \mathbb{R}$.
+* `Papers.arxiv_2303_02914.IsCaratheodoryOn`: Carathéodory conditions on finite parallelepipeds
   $[a, b] \times [-R, R] \subseteq [t_0, \infty) \times \mathbb{R}$, with composition
   interval-integrability `IsCaratheodoryOn.intervalIntegrable_comp` and power-sign constructor
   `IsCaratheodoryOn.of_mul_rpow_sign`.
-* `Papers.«arxiv-2303.02914».IsSolution`: Carathéodory solution pair $(x_1, x_2)$ on
+* `Papers.arxiv_2303_02914.IsSolution`: Carathéodory solution pair $(x_1, x_2)$ on
   $[t_0, \infty)$.
-* `Papers.«arxiv-2303.02914».IsProperSolution`: non-trivial proper solution pair on
+* `Papers.arxiv_2303_02914.IsProperSolution`: non-trivial proper solution pair on
   $[t_0, \infty)$.
-* `Papers.«arxiv-2303.02914».IsOscillatingOn`, `Papers.«arxiv-2303.02914».IsNonOscillatingOn`,
-  `Papers.«arxiv-2303.02914».IsWeaklyOscillatingOn`: oscillatory classification on $[t_0, \infty)$.
-* `Papers.«arxiv-2303.02914».SatisfiesSignLowerBound`,
-  `Papers.«arxiv-2303.02914».SatisfiesSignBounds`: two-sided and one-sided sign-power growth
+* `Papers.arxiv_2303_02914.IsOscillatingOn`, `Papers.arxiv_2303_02914.IsNonOscillatingOn`,
+  `Papers.arxiv_2303_02914.IsWeaklyOscillatingOn`: oscillatory classification on $[t_0, \infty)$.
+* `Papers.arxiv_2303_02914.SatisfiesSignLowerBound`,
+  `Papers.arxiv_2303_02914.SatisfiesSignBounds`: two-sided and one-sided sign-power growth
   conditions on $f_1, f_2$.
-* `Papers.«arxiv-2303.02914».DivergesMomentIntegral`,
-  `Papers.«arxiv-2303.02914».ConvergesMomentIntegral`,
-  `Papers.«arxiv-2303.02914».DivergesNestedMomentIntegral`,
-  `Papers.«arxiv-2303.02914».ConvergesNestedMomentIntegral`: moment and nested moment integral
+* `Papers.arxiv_2303_02914.DivergesMomentIntegral`,
+  `Papers.arxiv_2303_02914.ConvergesMomentIntegral`,
+  `Papers.arxiv_2303_02914.DivergesNestedMomentIntegral`,
+  `Papers.arxiv_2303_02914.ConvergesNestedMomentIntegral`: moment and nested moment integral
   criteria.
-* `Papers.«arxiv-2303.02914».swapSolution`: index-swapping involution
+* `Papers.arxiv_2303_02914.swapSolution`: index-swapping involution
   $(x_1, x_2) \mapsto (x_2, -x_1)$ reducing $k = 2$ to $k = 1$.
 
 ## Source correspondence
 
 * B. V. K. Bharadwaj and P. K. Baruah, *Oscillation Criteria for Higher Order Coupled Systems*,
   `arXiv:2303.02914v1` (`main.tex`):
-  - System (1.4) (`\label{simp osc system}`),
-    domain $D$ (1.5) (`\label{domainD for simp osc system}`): `domainD`, `IsCaratheodoryOn`.
+  - System (1.4) (`main.tex:74`), domain $D$ (1.5) (`main.tex:81`):
+    `domainD`, `IsCaratheodoryOn`.
   - Definition 2.1 (`main.tex:88-90`): `IsSolution`.
-  - Definition 2.2 (`main.tex:91-98`, `\label{propersolution}`): `IsProperSolution`.
+  - Definition 2.2 (`main.tex:91-98`): `IsProperSolution`.
   - Definition 2.3 (`main.tex:99-101`): `IsOscillatingOn`, `IsNonOscillatingOn`,
     `IsWeaklyOscillatingOn`.
-  - Inequality (3.1) (`\label{condition1 for simp osc system}`): `SatisfiesSignLowerBound`.
-  - Conditions (3.2)–(3.5) (`\label{condition3 for simp osc system}`,
-    `\label{condition4 for simp osc system}`, `\label{condition5 for simp osc system}`,
-    `\label{condition6 for simp osc system}`): `DivergesMomentIntegral`,
+  - Inequality (3.1) (`main.tex:125`): `SatisfiesSignLowerBound`.
+  - Conditions (3.2)–(3.5) (`main.tex:135-150`): `DivergesMomentIntegral`,
     `ConvergesMomentIntegral`, `DivergesNestedMomentIntegral`.
-  - Inequality (3.14) (`\label{condition1.1 for simp osc system}`) and condition (3.16)
-    (`\label{finiteness2 for simp osc system}`): `SatisfiesSignBounds`,
-    `ConvergesNestedMomentIntegral`.
+  - Inequality (3.14) (`main.tex:422`) and condition (3.16) (`main.tex:438`):
+    `SatisfiesSignBounds`, `ConvergesNestedMomentIntegral`.
 -/
 
 public section

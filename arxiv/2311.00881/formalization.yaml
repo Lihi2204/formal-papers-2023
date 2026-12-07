@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2311.00881"
     source_category: "arxiv"
     arxiv: "2311.00881"
+    arxiv_version: "v2"
     submitted_date: "2023-11-01"
     updated_date: "2024-03-01"
     venue: "J. Pure Appl. Algebra 228 (2024), no. 7, Paper No. 107641"

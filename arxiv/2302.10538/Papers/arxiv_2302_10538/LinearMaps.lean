@@ -37,32 +37,33 @@ Choi--Jamiołkowski isomorphism, for $\mathcal{K} \in \{\mathcal{S}_+, \mathcal{
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».choiMatrix`, `blockTensorMap`, `CompletelyKPreserving`, `hsAdjoint`:
+* `Papers.arxiv_2302_10538.choiMatrix`, `blockTensorMap`, `CompletelyKPreserving`, `hsAdjoint`:
   Choi matrix, block amplification $\mathrm{id}_r \otimes \Phi$, complete
   $\mathcal{K}$-preservation, and Hilbert--Schmidt adjoint $\Phi^*$.
-* `Papers.«arxiv-2302.10538».completely_kPreserving_tfae`,
+* `Papers.arxiv_2302_10538.completely_kPreserving_tfae`,
   `completely_sPlus_preserving_tfae`, `completely_dnn_preserving_tfae`:
-  Choi characterization of complete $\mathcal{S}_+$- and $\mathcal{DNN}$-preservation.
-* `Papers.«arxiv-2302.10538».mulVec_hadamard_eq_iff`: intertwining of diagonal multiplication via
-  matrix support and adjoints.
-* `Papers.«arxiv-2302.10538».mul_eq_of_cp_tp_unital_adjoint`: multiplicative domain property for
-  completely positive trace-preserving unital maps via Kraus operators.
-* `Papers.«arxiv-2302.10538».IsKIsomorphismMap`, `isKIsomorphismMap_tfae`,
+  Choi characterization of complete $\mathcal{S}_+$- and $\mathcal{DNN}$-preservation (Lemma 2.1).
+* `Papers.arxiv_2302_10538.mulVec_hadamard_eq_iff`: intertwining of diagonal multiplication via
+  matrix support and adjoints (Lemma 2.4).
+* `Papers.arxiv_2302_10538.mul_eq_of_cp_tp_unital_adjoint`: multiplicative domain property for
+  completely positive trace-preserving unital maps via Kraus operators (Lemma 2.2).
+* `Papers.arxiv_2302_10538.IsKIsomorphismMap`, `isKIsomorphismMap_tfae`,
   `hsAdjoint_allOnes_eq_implies_sum_eq`, `isKIsomorphismMap_card_eq`: characterization of level-$t$
-  $\mathcal{K}$-isomorphism maps, sum preservation, and vertex-count equality.
+  $\mathcal{K}$-isomorphism maps (Theorem 3.6), sum preservation, and vertex-count equality
+  (Remark 3.7).
 
 ## Source correspondence
 
-Corresponds to Section 4.2 (`sec:choi`, `thm4.7`, `rem:num-vertices`), Extended Preliminaries
-(`lem:mg-4.4`, `lem:mg-4.5`, `lem:mg-4.9`), and Appendix (`app:thm4.7`) of
-`lasserre-arxiv.tex` (`arXiv:2302.10538`).
+Corresponds to Section 2.1 (Lemmas 2.1, 2.2, 2.4 / `lem:mg-4.4`, `lem:mg-4.9`, `lem:mg-4.5`) and
+Section 3.2 (`sec:choi`, Theorem 3.6 / `thm4.7`, Remark 3.7 / `rem:num-vertices`) of
+`final-theoretics.tex` (`arXiv:2302.10538v3`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -73,7 +74,7 @@ universe u
 section MatrixLinearMaps
 
 /-- The all-ones matrix $J \in \mathbb{C}^{n \times n}$. -/
-def allOnes (n : Type*) : Matrix n n ℂ := Matrix.of fun _ _ ↦ 1
+@[expose] def allOnes (n : Type*) : Matrix n n ℂ := Matrix.of fun _ _ ↦ 1
 
 lemma allOnes_def (n : Type*) : allOnes n = Matrix.of (fun _ _ ↦ (1 : ℂ)) := rfl
 
@@ -95,7 +96,7 @@ lemma allOnes_eq_homTensor_atomicJ (t : ℕ) {V : Type*} (G : SimpleGraph V) :
 /-- The Choi matrix $C_\Phi \in \mathbb{C}^{(m \times n) \times (m \times n)}$ of a complex
 linear map $\Phi : \mathbb{C}^{m \times m} \to \mathbb{C}^{n \times n}$, with
 `((i, a), (j, b))`-entry $\Phi(E_{ij})_{ab}$. -/
-def choiMatrix {m n : Type*} [DecidableEq m]
+@[expose] def choiMatrix {m n : Type*} [DecidableEq m]
     (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Matrix (m × n) (m × n) ℂ :=
   Matrix.of fun p q ↦ Φ (Matrix.single p.1 q.1 1) p.2 q.2
 
@@ -129,7 +130,7 @@ lemma choiMatrix_injective {m n : Type*} [Finite m] [DecidableEq m] :
 /-- Inverse of the Choi--Jamiołkowski correspondence, building a linear map
 $\mathbb{C}^{m \times m} \to \mathbb{C}^{n \times n}$ from a matrix
 $C \in \mathbb{C}^{(m \times n) \times (m \times n)}$. -/
-def choiFromMatrix {m n : Type*} [Fintype m]
+@[expose] def choiFromMatrix {m n : Type*} [Fintype m]
     (C : Matrix (m × n) (m × n) ℂ) : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ where
   toFun X := Matrix.of fun a b ↦ ∑ i : m, ∑ j : m, X i j * C (i, a) (j, b)
   map_add' X Y := by ext a b; simp [add_mul, Finset.sum_add_distrib]
@@ -158,7 +159,7 @@ lemma choiFromMatrix_def {m n : Type*} [Fintype m] (C : Matrix (m × n) (m × n)
 /-- Block amplification $\mathrm{id}_r \otimes \Phi$ acting on block matrices
 $\mathbb{C}^{(r \times m) \times (r \times m)} \to \mathbb{C}^{(r \times n) \times (r \times n)}$.
 -/
-def blockTensorMap {r m n : Type*} (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
+@[expose] def blockTensorMap {r m n : Type*} (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
     Matrix (r × m) (r × m) ℂ →ₗ[ℂ] Matrix (r × n) (r × n) ℂ where
   toFun M := Matrix.of fun p q ↦ Φ (Matrix.of fun i j ↦ M (p.1, i) (q.1, j)) p.2 q.2
   map_add' M N := by
@@ -184,7 +185,7 @@ lemma blockTensorMap_apply_eq_sum_choiMatrix {r m n : Type*} [Fintype m] [Decida
 
 /-- A linear map $\Phi$ is completely $\mathcal{K}$-preserving if $\mathrm{id}_r \otimes \Phi$
 preserves membership in $\mathcal{K}$ for all $r \in \mathbb{N}$. -/
-def CompletelyKPreserving {m n : Type u} [Fintype m] [Fintype n]
+@[expose] def CompletelyKPreserving {m n : Type u} [Fintype m] [Fintype n]
     (K : ∀ {ι : Type u}, [Fintype ι] → Matrix ι ι ℂ → Prop)
     (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop :=
   ∀ (r : ℕ) (M : Matrix (Fin r × m) (Fin r × m) ℂ), K M → K (blockTensorMap Φ M)
@@ -208,7 +209,7 @@ lemma CompletelyKPreserving.congr_K {m n : Type u} [Fintype m] [Fintype n]
 
 /-- A linear map $\Phi : \mathbb{C}^{m \times m} \to \mathbb{C}^{n \times n}$ is unital if
 $\Phi(I_m) = I_n$. -/
-def IsUnital {m n : Type*} [DecidableEq m] [DecidableEq n]
+@[expose] def IsUnital {m n : Type*} [DecidableEq m] [DecidableEq n]
     (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop := Φ 1 = 1
 
 lemma isUnital_def {m n : Type*} [DecidableEq m] [DecidableEq n]
@@ -219,7 +220,7 @@ lemma isUnital_def {m n : Type*} [DecidableEq m] [DecidableEq n]
 
 /-- A linear map $\Phi$ is trace-preserving if $\mathrm{tr} \Phi(X) = \mathrm{tr} X$
 for all $X$. -/
-def IsTracePreserving {m n : Type*} [Fintype m] [Fintype n]
+@[expose] def IsTracePreserving {m n : Type*} [Fintype m] [Fintype n]
     (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop :=
   ∀ X : Matrix m m ℂ, (Φ X).trace = X.trace
 
@@ -233,7 +234,7 @@ lemma isTracePreserving_def {m n : Type*} [Fintype m] [Fintype n]
 
 /-- A linear map $\Phi$ is sum-preserving if the sum of entries of $\Phi(X)$ equals the sum of
 entries of $X$ for all $X$. -/
-def IsSumPreserving {m n : Type*} [Fintype m] [Fintype n]
+@[expose] def IsSumPreserving {m n : Type*} [Fintype m] [Fintype n]
     (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop :=
   ∀ X : Matrix m m ℂ, (∑ a : n, ∑ b : n, Φ X a b) = ∑ i : m, ∑ j : m, X i j
 
@@ -247,7 +248,7 @@ lemma isSumPreserving_def {m n : Type*} [Fintype m] [Fintype n]
 
 /-- The Hilbert--Schmidt adjoint $\Phi^* : \mathbb{C}^{n \times n} \to \mathbb{C}^{m \times m}$
 of $\Phi$, satisfying $\mathrm{tr}(\Phi(X) Y^*) = \mathrm{tr}(X \Phi^*(Y)^*)$. -/
-noncomputable def hsAdjoint {m n : Type*} [Fintype n]
+@[expose] noncomputable def hsAdjoint {m n : Type*} [Fintype n]
     (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ where
   toFun Y := Matrix.of fun i j ↦
     let _ := Classical.decEq m
@@ -828,14 +829,14 @@ end ExtendedPreliminaries
 section IsomorphismMapsAndTheorem47
 
 /-- Equivalence between pairs of `t`-tuples and `t`-tuples of pairs. -/
-def prodPiEquiv (t : ℕ) (V W : Type*) : (Fin t → V) × (Fin t → W) ≃ (Fin t → V × W) where
+@[expose] def prodPiEquiv (t : ℕ) (V W : Type*) : (Fin t → V) × (Fin t → W) ≃ (Fin t → V × W) where
   toFun p i := (p.1 i, p.2 i); invFun f := (fun i ↦ (f i).1, fun i ↦ (f i).2)
   left_inv _ := by ext <;> rfl
   right_inv _ := by ext <;> rfl
 
 /-- Reindex the Choi matrix of $\Phi : \mathbb{C}^{V^t \times V^t} \to \mathbb{C}^{W^t \times W^t}$
 to a matrix indexed by `(Fin t → V × W) × (Fin t → V × W)`. -/
-def choiToIsoMatrix {t : ℕ} {V W : Type*} [DecidableEq V]
+@[expose] def choiToIsoMatrix {t : ℕ} {V W : Type*} [DecidableEq V]
     (Φ : Matrix (Fin t → V) (Fin t → V) ℂ →ₗ[ℂ] Matrix (Fin t → W) (Fin t → W) ℂ) :
     Matrix (Fin t → V × W) (Fin t → V × W) ℂ :=
   (choiMatrix Φ).submatrix (prodPiEquiv t V W).symm (prodPiEquiv t V W).symm

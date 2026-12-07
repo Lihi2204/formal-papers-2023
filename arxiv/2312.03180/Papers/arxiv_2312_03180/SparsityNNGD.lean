@@ -107,10 +107,10 @@ Elizabeth Newman, Jack Michael Solomon, and Matthias Chung (`arXiv:2312.03180v1`
   `spNonnegMap_nonneg`, `spNonnegMap_eq_zero_iff`, `spNonnegMap_pos_iff`,
   `hasDerivAt_spNonnegMap`, `continuous_spNonnegMapDeriv`, `contDiff_spNonnegMap`,
   `range_spNonnegMap`.
-- Section 3.2 (`\label{fig:mappings}`, lines 267–288): `fig3ToyA`, `fig3ToyB`,
+- Section 3.2 (Figure 3, lines 267–288): `fig3ToyA`, `fig3ToyB`,
   `fig3UnconstrainedMin`, `fig3ConstrainedMin`, `fig3UnconstrainedMin_solves`,
   `fig3ConstrainedMin_isPrimalOptimal`, `fig3ConstrainedMin_mem_range_spNonnegVec`.
-- Section 3.2 (`\label{alg:gdnn}`, lines 290–307): `spNonnegVec`, `spNngdObj`,
+- Section 3.2 (Algorithm 3, lines 290–307): `spNonnegVec`, `spNngdObj`,
   `sInf_range_spNngdObj_eq`, `spNngdDir`, `hasGradientAt_spNngdObj`, `gradient_spNngdObj`,
   `inner_spNngdDir_gradient`, `spNngdLineObj`, `IsSpNngdOptimalStep`,
   `exists_isSpNngdOptimalStep_of_trivial_nonneg_ker`, `spNngdStepSize`, `spNngdStep`,
@@ -125,7 +125,7 @@ Elizabeth Newman, Jack Michael Solomon, and Matthias Chung (`arXiv:2312.03180v1`
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Gradient Matrix RealInnerProductSpace Topology
 
@@ -143,11 +143,11 @@ def pointwiseMap (φ : ℝ → ℝ) (z : EuclideanSpace ℝ K) : EuclideanSpace 
   WithLp.toLp 2 (fun k ↦ φ (z.ofLp k))
 
 lemma pointwiseMap_def (φ : ℝ → ℝ) (z : EuclideanSpace ℝ K) :
-    pointwiseMap φ z = WithLp.toLp 2 (fun k ↦ φ (z.ofLp k)) := rfl
+    pointwiseMap φ z = WithLp.toLp 2 (fun k ↦ φ (z.ofLp k)) := by rfl
 
 @[simp, grind =]
 lemma pointwiseMap_apply (φ : ℝ → ℝ) (z : EuclideanSpace ℝ K) (k : K) :
-    (pointwiseMap φ z).ofLp k = φ (z.ofLp k) := rfl
+    (pointwiseMap φ z).ofLp k = φ (z.ofLp k) := by rfl
 
 /-- If `φ` maps `ℝ` into `[0, ∞)`, then `pointwiseMap φ z` belongs to the nonnegative orthant
 `ProperCone.nonnegOrthant K`. -/
@@ -164,7 +164,7 @@ noncomputable def reparamNnlsObj [Fintype m] [Fintype K] (A : Matrix m K ℝ)
 
 lemma reparamNnlsObj_def [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (φ : ℝ → ℝ) (z : EuclideanSpace ℝ K) :
-    reparamNnlsObj A b φ z = NNLS.primalObj A b (pointwiseMap φ z) := rfl
+    reparamNnlsObj A b φ z = NNLS.primalObj A b (pointwiseMap φ z) := by rfl
 
 lemma reparamNnlsObj_nonneg [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (φ : ℝ → ℝ) (z : EuclideanSpace ℝ K) :
@@ -252,10 +252,10 @@ noncomputable def spNonnegMapDeriv (a c z : ℝ) : ℝ :=
   if c < z then a * (Real.exp (a * (z - c)) - 1) else 0
 
 lemma spNonnegMap_def (a c z : ℝ) :
-    spNonnegMap a c z = if c < z then Real.exp (a * (z - c)) - a * (z - c) - 1 else 0 := rfl
+    spNonnegMap a c z = if c < z then Real.exp (a * (z - c)) - a * (z - c) - 1 else 0 := by rfl
 
 lemma spNonnegMapDeriv_def (a c z : ℝ) :
-    spNonnegMapDeriv a c z = if c < z then a * (Real.exp (a * (z - c)) - 1) else 0 := rfl
+    spNonnegMapDeriv a c z = if c < z then a * (Real.exp (a * (z - c)) - 1) else 0 := by rfl
 
 lemma spNonnegMap_of_gt {a c z : ℝ} (hz : c < z) :
     spNonnegMap a c z = Real.exp (a * (z - c)) - a * (z - c) - 1 := by
@@ -487,11 +487,11 @@ noncomputable def spNonnegVec (a c : ℝ) (z : EuclideanSpace ℝ K) : Euclidean
   pointwiseMap (spNonnegMap a c) z
 
 lemma spNonnegVec_def (a c : ℝ) (z : EuclideanSpace ℝ K) :
-    spNonnegVec a c z = pointwiseMap (spNonnegMap a c) z := rfl
+    spNonnegVec a c z = pointwiseMap (spNonnegMap a c) z := by rfl
 
 @[simp, grind =]
 lemma spNonnegVec_apply (a c : ℝ) (z : EuclideanSpace ℝ K) (k : K) :
-    (spNonnegVec a c z).ofLp k = spNonnegMap a c (z.ofLp k) := rfl
+    (spNonnegVec a c z).ofLp k = spNonnegMap a c (z.ofLp k) := by rfl
 
 /-- `spNonnegVec a c z` always belongs to `ProperCone.nonnegOrthant K`. -/
 theorem spNonnegVec_mem_nonnegOrthant (a c : ℝ) (z : EuclideanSpace ℝ K) :
@@ -505,7 +505,7 @@ noncomputable def spNngdObj [Fintype m] [Fintype K] (A : Matrix m K ℝ)
 
 lemma spNngdObj_def [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (a c : ℝ) (z : EuclideanSpace ℝ K) :
-    spNngdObj A b a c z = NNLS.primalObj A b (spNonnegVec a c z) := rfl
+    spNngdObj A b a c z = NNLS.primalObj A b (spNonnegVec a c z) := by rfl
 
 lemma spNngdObj_nonneg [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (a c : ℝ) (z : EuclideanSpace ℝ K) :
@@ -529,13 +529,13 @@ noncomputable def spNngdDir [Fintype m] [Fintype K] (A : Matrix m K ℝ)
 lemma spNngdDir_def [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (a c : ℝ) (z : EuclideanSpace ℝ K) :
     spNngdDir A b a c z = WithLp.toLp 2 (fun k ↦
-      -spNonnegMapDeriv a c (z.ofLp k) * (NNLS.primalGrad A b (spNonnegVec a c z)).ofLp k) := rfl
+      -spNonnegMapDeriv a c (z.ofLp k) * (NNLS.primalGrad A b (spNonnegVec a c z)).ofLp k) := by rfl
 
 @[simp, grind =]
 lemma spNngdDir_apply [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (a c : ℝ) (z : EuclideanSpace ℝ K) (k : K) :
     (spNngdDir A b a c z).ofLp k =
-      -spNonnegMapDeriv a c (z.ofLp k) * (NNLS.primalGrad A b (spNonnegVec a c z)).ofLp k := rfl
+      -spNonnegMapDeriv a c (z.ofLp k) * (NNLS.primalGrad A b (spNonnegVec a c z)).ofLp k := by rfl
 
 /-- Exact Euclidean gradient of `spNngdObj A b a c`:
 `HasGradientAt (spNngdObj A b a c) (-spNngdDir A b a c z) z`. -/
@@ -572,7 +572,7 @@ noncomputable def spNngdLineObj [Fintype m] [Fintype K] (A : Matrix m K ℝ)
 
 lemma spNngdLineObj_def [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (a c : ℝ) (z : EuclideanSpace ℝ K) (α : ℝ) :
-    spNngdLineObj A b a c z α = spNngdObj A b a c (z + α • spNngdDir A b a c z) := rfl
+    spNngdLineObj A b a c z α = spNngdObj A b a c (z + α • spNngdDir A b a c z) := by rfl
 
 lemma spNngdLineObj_zero [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (a c : ℝ) (z : EuclideanSpace ℝ K) :
@@ -597,7 +597,7 @@ def IsSpNngdOptimalStep [Fintype m] [Fintype K] (A : Matrix m K ℝ)
 lemma isSpNngdOptimalStep_def [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (a c : ℝ) (z : EuclideanSpace ℝ K) (α : ℝ) :
     IsSpNngdOptimalStep A b a c z α ↔
-      0 ≤ α ∧ ∀ β : ℝ, 0 ≤ β → spNngdLineObj A b a c z α ≤ spNngdLineObj A b a c z β := Iff.rfl
+      0 ≤ α ∧ ∀ β : ℝ, 0 ≤ β → spNngdLineObj A b a c z α ≤ spNngdLineObj A b a c z β := by rfl
 
 /-- Coercivity of `spNngdLineObj` at `+∞` guarantees the existence of a global minimizer on
 `[0, ∞)`. -/
@@ -788,6 +788,13 @@ noncomputable def spNngdStepSize [Fintype m] [Fintype K] (A : Matrix m K ℝ)
   classical
   exact if h : ∃ α : ℝ, IsSpNngdOptimalStep A b a c z α then Classical.choose h else 0
 
+lemma spNngdStepSize_def [Fintype m] [Fintype K] (A : Matrix m K ℝ)
+    (b : EuclideanSpace ℝ m) (a c : ℝ) (z : EuclideanSpace ℝ K) :
+    spNngdStepSize A b a c z = by
+      classical
+      exact if h : ∃ α : ℝ, IsSpNngdOptimalStep A b a c z α then Classical.choose h else 0 := by
+  rfl
+
 lemma spNngdStepSize_nonneg [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (a c : ℝ) (z : EuclideanSpace ℝ K) :
     0 ≤ spNngdStepSize A b a c z := by
@@ -813,7 +820,7 @@ noncomputable def spNngdStep [Fintype m] [Fintype K] (A : Matrix m K ℝ)
 
 lemma spNngdStep_def [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (a c : ℝ) (z : EuclideanSpace ℝ K) :
-    spNngdStep A b a c z = z + spNngdStepSize A b a c z • spNngdDir A b a c z := rfl
+    spNngdStep A b a c z = z + spNngdStepSize A b a c z • spNngdDir A b a c z := by rfl
 
 /-- `n`-step trajectory `z^(n)` of Algorithm 3 (`spNNGD`) initialized at `z₀`. -/
 noncomputable def spNngdIter [Fintype m] [Fintype K] (A : Matrix m K ℝ)
@@ -824,12 +831,12 @@ noncomputable def spNngdIter [Fintype m] [Fintype K] (A : Matrix m K ℝ)
 @[simp, grind =]
 lemma spNngdIter_zero [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (a c : ℝ) (z₀ : EuclideanSpace ℝ K) :
-    spNngdIter A b a c z₀ 0 = z₀ := rfl
+    spNngdIter A b a c z₀ 0 = z₀ := by rfl
 
 @[simp, grind =]
 lemma spNngdIter_succ [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     (b : EuclideanSpace ℝ m) (a c : ℝ) (z₀ : EuclideanSpace ℝ K) (n : ℕ) :
-    spNngdIter A b a c z₀ (n + 1) = spNngdStep A b a c (spNngdIter A b a c z₀ n) := rfl
+    spNngdIter A b a c z₀ (n + 1) = spNngdStep A b a c (spNngdIter A b a c z₀ n) := by rfl
 
 /-- Every `spNNGD` iterate maps into the nonnegative orthant under `spNonnegVec a c`. -/
 theorem spNonnegVec_spNngdIter_mem_nonnegOrthant [Fintype m] [Fintype K] (A : Matrix m K ℝ)
@@ -843,7 +850,7 @@ theorem spNngdObj_spNngdStep_le [Fintype m] [Fintype K] (A : Matrix m K ℝ)
     spNngdObj A b a c (spNngdStep A b a c z) ≤ spNngdObj A b a c z := by
   classical
   have heq : spNngdObj A b a c (spNngdStep A b a c z) =
-      spNngdLineObj A b a c z (spNngdStepSize A b a c z) := rfl
+      spNngdLineObj A b a c z (spNngdStepSize A b a c z) := by rfl
   rw [heq, ← spNngdLineObj_zero A b a c z]
   unfold spNngdStepSize
   split_ifs with hex
@@ -911,18 +918,32 @@ section Fig3AndQuadraticMap
 def fig3ToyA : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦ if i = j then 20 else 5
 
+lemma fig3ToyA_def :
+    fig3ToyA = Matrix.of (fun i j : Fin 2 ↦ if i = j then 20 else 5) := by rfl
+
 /-- Right-hand side `b = (2, 23)` from the Figure 3 comparative toy problem. -/
 noncomputable def fig3ToyB : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then 2 else 23
+
+lemma fig3ToyB_def :
+    fig3ToyB = WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then 2 else 23) := by rfl
 
 /-- Unconstrained least-squares solution `x* = (-1/5, 6/5)` of `fig3ToyA * x = fig3ToyB`. -/
 noncomputable def fig3UnconstrainedMin : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then (-1 / 5 : ℝ) else 6 / 5
 
+lemma fig3UnconstrainedMin_def :
+    fig3UnconstrainedMin =
+      WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then (-1 / 5 : ℝ) else 6 / 5) := by rfl
+
 /-- Exact non-negative constrained NNLS minimizer `x̂ = (0, 94/85)` (`94/85 ≈ 1.1059`) of
 Figure 3. -/
 noncomputable def fig3ConstrainedMin : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then (0 : ℝ) else 94 / 85
+
+lemma fig3ConstrainedMin_def :
+    fig3ConstrainedMin =
+      WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then (0 : ℝ) else 94 / 85) := by rfl
 
 /-- `fig3UnconstrainedMin` solves `A x* = b` exactly, with negative first entry `x*₀ = -1/5 < 0`. -/
 theorem fig3UnconstrainedMin_solves :
@@ -972,6 +993,13 @@ theorem fig3ConstrainedMin_mem_range_spNonnegVec :
 and 5. -/
 def quadImplicitMap {K : Type*} (z : EuclideanSpace ℝ K) : EuclideanSpace ℝ K :=
   pointwiseMap (fun t : ℝ ↦ t ^ 2) z
+
+lemma quadImplicitMap_def {K : Type*} (z : EuclideanSpace ℝ K) :
+    quadImplicitMap z = pointwiseMap (fun t : ℝ ↦ t ^ 2) z := by rfl
+
+@[simp, grind =]
+lemma quadImplicitMap_apply {K : Type*} (z : EuclideanSpace ℝ K) (k : K) :
+    (quadImplicitMap z).ofLp k = z.ofLp k ^ 2 := by rfl
 
 /-- Exact gradient of the quadratically reparameterized NNLS objective
 `z ↦ (1/2) ‖A (z^2) - b‖₂²`: `∇_z f(z^2) = diag(2 z) ∇_x f(z^2)`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason M. Klusowski, Jonathan W. Siegel,
-   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v1),
+   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v3),
    https://arxiv.org/abs/2307.07679, DOI: https://doi.org/10.1109/tit.2025.3564227.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Basic
 
 Combines the inductive `stepConditions` invariant (`exists_large_K`) with the strict inner-product
 bounds for `k > n` (`inner_rSeq_dSeq_gt`) and `k < n` / `dTilde` (`inner_rSeq_dSeq_lt_and_dTilde`)
-to prove `Proposition first-part-main-proposition` in Klusowski and Siegel (`arXiv:2307.07679v1`):
+to prove `Proposition first-part-main-proposition` in Klusowski and Siegel (`arXiv:2307.07679v3`):
 1. `first_part_greedy_realization`: certifies `IsSymmetricUnitDictionary`, `MemVariationSpace`,
    `f ≠ 0`, `0 < variationNorm`, `IsPureGreedyRealization`, `IsResidualPureGreedyRealization`,
    uniqueness of the greedy iterates via `isPureGreedyRealization_unique_of_strictGap`, and
@@ -38,7 +38,7 @@ Every result in this module is proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-`matching-pursuit.tex` (`arXiv:2307.07679v1`):
+`matching-pursuit.tex` (`arXiv:2307.07679v3`):
 * `basic-construction` (lines 320–341) and `first-part-main-proposition` (lines 342–359).
 -/
 

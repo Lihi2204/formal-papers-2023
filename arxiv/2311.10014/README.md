@@ -1,23 +1,25 @@
-# On the Number of Shortest Paths in Graphs (`arXiv:2311.10014`)
+# On the Number of Shortest Paths in Graphs (`arXiv:2311.10014v1`)
 
-Lean 4 formalization of *On the Number of Shortest Paths in Graphs* by Itai Benjamini and Elad Tzalik (`arXiv:2311.10014`, staged arXiv version dated 2023-11-16).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *On the Number of Shortest Paths in Graphs* by Itai Benjamini and Elad Tzalik (`arXiv:2311.10014v1`, staged arXiv version dated 2023-11-16).
 
 All declarations live strictly inside `namespace Papers.arxiv_2311_10014`. Every theorem, construction, special case, sharpness witness, and counterexample builds with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) — using zero external axioms or megatheorems. The paper's two open conjectures and two open problems (`OddDeltaEvenTConjecture`, `simpleGraphMaxShortestPaths`, `MinimalFillingsConjecture` for `d ≥ 1` — `d = 0` holds trivially since `simplicialBoundary K 0 = 0` — and `CubicalMinimalFillingsQuestion`, scoped to `𝔽₂` coefficients, irreducible cubical fillings `isIrreducibleCubicalFilling`, and high-probability parameters `∃ p₀ ∈ (0, 1), ∀ p ∈ (p₀, 1)` to avoid infinite zero-weight `2`-sphere fillings below plaquette percolation) are formalized faithfully as definitions/predicates alongside proved base cases, upper/lower bounds, and concrete witnesses.
 
 ## Formalization Notes
 
-Formalization notes for *On the Number of Shortest Paths in Graphs* (`arXiv:2311.10014`, staged arXiv version dated 2023-11-16, compiled source `main.tex`). All counterexamples and amended statements below are verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Formalization notes for *On the Number of Shortest Paths in Graphs* (`arXiv:2311.10014v1`, staged arXiv version dated 2023-11-16, compiled source `main.tex`). All counterexamples and amended statements below are verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
-### 1. Theorem 1 Boundary at `t = 0` (`x = y`) and Indexing Typos (`main.tex:89-92, 116, 125`)
+### 1. Theorem 1 Boundary at `t = 0` (`x = y`, `Δ ≤ 1`) and Indexing Typos (`main.tex:89-92, 116, 125`)
 
-- **Compiled source text**: Theorem 1 (`main.tex:89-92`) states without excluding `x = y` that `n_G(x, y) ≤ Δ · (⌊Δ/2⌋ ⌈Δ/2⌉)^((t - 1)/2)` where `t = d_G(x, y)`. In addition, Eq. (2) (`main.tex:116`) writes `H(E_i | X_{i+1}, E_{i+1}, ..., X_t)` instead of conditioning starting at `X_i`, and Eq. (3) (`main.tex:125`) writes `H(E_{i-1} | X_i)` instead of `H(E_{i+1} | X_i)`.
-- **Discrepancy at `t = 0` (`x = y`)**: When `x = y` (`t = 0`) and `Δ ≤ 1`, `⌊Δ/2⌋ = 0` so `(⌊Δ/2⌋ ⌈Δ/2⌉)^((0 - 1)/2)` evaluates `0^(-1/2)` (undefined as a real reciprocal, and `0` under real `rpow`), whereas `n_G(x, x) = 1` for every vertex `x ∈ V(G)`.
+- **Compiled source text**: Theorem 1 (`main.tex:89-92`) states without restricting `(Δ, x, y)` that `n_G(x, y) ≤ Δ · (⌊Δ/2⌋ ⌈Δ/2⌉)^((t - 1)/2)` where `t = d_G(x, y)`. In addition, Eq. (2) (`main.tex:116`) writes `H(E_i | X_{i+1}, E_{i+1}, ..., X_t)` instead of conditioning starting at `X_i`, and Eq. (3) (`main.tex:125`) writes `H(E_{i-1} | X_i)` instead of `H(E_{i+1} | X_i)`.
+- **Discrepancy at `t = 0` (`x = y`) and `Δ ≤ 1`**: When `x = y` (`t = 0`) and `Δ ≤ 1`, `⌊Δ/2⌋ = 0` so `(⌊Δ/2⌋ ⌈Δ/2⌉)^((0 - 1)/2)` evaluates `0^(-1/2)` (undefined as a real reciprocal, and `0` under real `rpow`), whereas `n_G(x, x) = 1` for every vertex `x ∈ V(G)`. By contrast, whenever `2 ≤ Δ`, `⌊Δ/2⌋ ⌈Δ/2⌉ ≤ (Δ / 2)^2` gives `Δ · (⌊Δ/2⌋ ⌈Δ/2⌉)^(-1/2) ≥ 2 > 1 ≥ n_G(x, x)`, so the printed inequality continues to hold even at `x = y`.
 - **Lean witnesses (`Papers/arxiv_2311_10014/EntropyBound.lean`)**:
   - `exists_theorem1Bound_lt_self_delta_zero` (`K_1`, `Δ = 0`, `n_G(x, x) = 1 > 0 = theorem1Bound 0 0`).
   - `exists_theorem1Bound_lt_self_delta_one` (`K_2`, `Δ = 1`, `n_G(0, 0) = 1 > 0 = theorem1Bound 1 0`).
-- **Formalization repair**: `counting_shortest_paths` includes the hypothesis `x ≠ y` (`1 ≤ t` whenever reachable), while `shortestPathCount_self_le_one` (`n_G(x, x) ≤ 1`) and `counting_shortest_paths_abstract` (`n_G(x, y) ≤ 2 · (Δ / 2)^t`) hold unconditionally for all `x, y ∈ α` and all `Δ ≥ 0`. The entropy chain-rule proof in `EntropyBound.lean` uses the corrected conditioning index `X_i` and forward shift `E_{i+1}` matching `main.tex:120, 131`.
+- **Formalization repair**: `counting_shortest_paths` includes the sharp hypothesis `2 ≤ Δ ∨ x ≠ y` (covering `x = y` for all `2 ≤ Δ` via `theorem1Bound_zero_ge_two` as well as all `x ≠ y` for all `Δ ≥ 0`), `counting_shortest_paths_sq_le` holds under `1 ≤ Δ ∨ x ≠ y`, and `shortestPathCount_self_le_one` (`n_G(x, x) ≤ 1`) and `counting_shortest_paths_abstract` (`n_G(x, y) ≤ 2 · (Δ / 2)^t`) hold unconditionally for all `x, y ∈ α` and all `Δ ≥ 0`. The entropy chain-rule proof in `EntropyBound.lean` uses the corrected conditioning index `X_i` and forward shift `E_{i+1}` matching `main.tex:120, 131`.
 
 ---
 
@@ -66,7 +68,7 @@ Formalization notes for *On the Number of Shortest Paths in Graphs* (`arXiv:2311
 - **Title**: *On the Number of Shortest Paths in Graphs*
 - **Author(s)**: Itai Benjamini, Elad Tzalik
 - **Copyright**: Copyright © 2023 Itai Benjamini, Elad Tzalik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.10014 (`arXiv:2311.10014`, 2023-11-16); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2311.10014 (`arXiv:2311.10014v1`, 2023-11-16); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -75,7 +77,7 @@ Formalization notes for *On the Number of Shortest Paths in Graphs* (`arXiv:2311
 
 | Source location (`main.tex`) | Content | Lean module & key declarations |
 |:--- |:--- |:--- |
-| Abstract (`L81`), Theorem 1 (`L89-92`) | `n_G(x, y) ≤ Δ (⌊Δ/2⌋ ⌈Δ/2⌉)^((t-1)/2)` (`x ≠ y`) & `2 (Δ/2)^t` | `Defs.lean`, `EntropyBound.lean`: `shortestPathCount`, `theorem1Bound`, `abstractBound`, `counting_shortest_paths`, `counting_shortest_paths_abstract` |
+| Abstract (`L81`), Theorem 1 (`L89-92`) | `n_G(x, y) ≤ Δ (⌊Δ/2⌋ ⌈Δ/2⌉)^((t-1)/2)` (`2 ≤ Δ ∨ x ≠ y`) & `2 (Δ/2)^t` | `Defs.lean`, `EntropyBound.lean`: `shortestPathCount`, `theorem1Bound`, `abstractBound`, `theorem1Bound_zero_ge_two`, `counting_shortest_paths`, `counting_shortest_paths_abstract` |
 | Section 1 (`L96-158`) | Entropy chain-rule proof on uniform random shortest paths | `EntropyBound.lean`: `counting_shortest_paths_of_layer_prod_le`, `counting_shortest_paths_sq_le` |
 | Section 2 (`L161-169`) | Alternating multigraph cycle `C_{2t,Δ}`, sharpness, Conjecture 2 & `t = 0, 2` cases | `TightExamples.lean`: `altCycleGraph`, `theorem1Bound_attained_of_even_delta_or_odd_dist`, `altCycleGraph_odd_delta_even_t_count`, `OddDeltaEvenTConjecture`, `counting_shortest_paths_odd_delta_dist_two` |
 | Section 2 (`L171-174`) | Random walk minimal-step bound `(P^t)_{x,y} ≤ (1/2)^{t-1}` (repaired to symmetric substochastic matrices + `Fin 6` SRW counterexample) | `RandomWalkAndConjectures.lean`: `srwCounterexample_gt_bound`, `symmetric_substochastic_pow_le`, `symmetric_stochastic_pow_le` |

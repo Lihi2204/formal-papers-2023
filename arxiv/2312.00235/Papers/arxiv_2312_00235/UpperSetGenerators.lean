@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fritz Grimpen, Anastasios Stefanou,
    "Cofiltrations of spanning trees in multiparameter persistent homology", arXiv:2312.00235,
-   https://arxiv.org/abs/2312.00235v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2312.00235v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,8 +18,8 @@ public import Papers.arxiv_2312_00235.UpperSetCharacterization
 
 This module formalizes Section 6 (`\label{sect:gen-h1}`, lines 999–1061) and Theorem 1.3
 (lines 135–138) of Fritz Grimpen and Anastasios Stefanou, *Cofiltrations of spanning trees in
-multiparameter persistent homology* (`arXiv:2312.00235v1`,
-<https://arxiv.org/abs/2312.00235v1>).
+multiparameter persistent homology* (`arXiv:2312.00235v2`,
+<https://arxiv.org/abs/2312.00235v2>).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ multiparameter persistent homology* (`arXiv:2312.00235v1`,
 
 ## Source correspondence
 
-* `arXiv:2312.00235v1` (`stp.tex`, Section 6 `\label{sect:gen-h1}`,
+* `arXiv:2312.00235v2` (`stp.tex`, Section 6 `\label{sect:gen-h1}`,
   lines 999–1061, and Section 1.5, lines 135–138):
   - Lines 1002–1007: `isUpperSetDecomposable_cyclePersistenceModule_of_filtration`.
   - Definition 6.1 & Remark 6.2 (lines 1022–1031): `fundamentalCycle`, `CofiltrationEdge`,

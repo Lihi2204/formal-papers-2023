@@ -1,14 +1,16 @@
-# A Complex Analogue of the Goodman-Pollack-Wenger Theorem (`arXiv:2303.16467v1`)
+# A Complex Analogue of the Goodman-Pollack-Wenger Theorem (`arXiv:2303.16467v2`)
 
-Lean 4 formalization of Daniel McGinnis, *A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Daniel McGinnis, *A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified while formalizing Daniel McGinnis, *A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v1`, `main.tex`).
+The notes below record statement discrepancies identified while formalizing Daniel McGinnis, *A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v2`, `main.tex`).
 
-### 1. Compactness Hypothesis in Theorem 3.4 (`arXiv:2303.16467v1`, `main.tex:196-199`)
+### 1. Compactness Hypothesis in Theorem 3.4 (`arXiv:2303.16467v2`, `main.tex:196-199`)
 
-- **Compiled source statement**: Theorem 3.4 (`main.tex`, lines 196–199 of `arXiv:2303.16467v1`) states that a finite family $\mathcal{F}$ of convex sets in $\mathbb{C}^d$ has a complex $(d - 1)$-transversal if and only if $\mathcal{F}$ is dependency-consistent with a set $P \subset \mathbb{C}^{d-1}$.
+- **Compiled source statement**: Theorem 3.4 (`main.tex`, lines 196–199 of `arXiv:2303.16467v2`) states that a finite family $\mathcal{F}$ of convex sets in $\mathbb{C}^d$ has a complex $(d - 1)$-transversal if and only if $\mathcal{F}$ is dependency-consistent with a set $P \subset \mathbb{C}^{d-1}$.
 - **Formalization note**: The proof in `main.tex` (lines 212–234) relies on picking the unique nearest point $p_{\mathbf{x}, F} \mathbf{x}$ to $\mathbf{0}$ in the orthogonal projection $F_{\mathbf{x}}$ of each $F \in \mathcal{F}$ onto the complex line $P_{\mathbf{x}}$, together with continuous dependence of $p_{\mathbf{x}, F}$ on $\mathbf{x}$. For general non-compact (even bounded) convex sets, $F_{\mathbf{x}}$ need not be closed, so a closest point in $F_{\mathbf{x}}$ may fail to exist; more fundamentally, the theorem itself does not hold as stated without compactness, in contrast with the real Goodman–Pollack–Wenger theorem (Theorem 2.1), which reduces to compact polytopes by considering finitely many subfamily pairs. In addition, the formalization makes explicit two standing conventions of `main.tex`:
   1. `1 ≤ d`, guarding against natural-number subtraction underflow in `d - 1` (a `(-1)`-transversal in $\mathbb{C}^0$ is undefined, matching `goodman_pollack_wenger` in Theorem 2.1 and the Borsuk–Ulam real-dimension count in `borsuk_ulam_complex_sphere`);
   2. `∀ F ∈ 𝓕, F.Nonempty`, excluding empty member sets (the singleton family `{∅}` is compact, $\mathbb{R}$-convex, and vacuously dependency-consistent with $\{0\} \subseteq \mathbb{C}^{d-1}$ because no subfamily of cardinality $\le 1$ supports a nontrivial affine dependence, yet admits no transversal; Remark 3.2's `(2k + 3)`-reduction likewise requires nonemptiness).
@@ -26,7 +28,7 @@ The notes below record statement discrepancies identified while formalizing Dani
 - **Title**: *A complex analogue of the Goodman-Pollack-Wenger theorem*
 - **Author(s)**: Daniel McGinnis
 - **Copyright**: Copyright © 2023 Daniel McGinnis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.16467 (`arXiv:2303.16467`, formalized version `arXiv:2303.16467v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2303.16467 (`arXiv:2303.16467`, formalized version `arXiv:2303.16467v2`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -53,7 +55,7 @@ All declarations in `Papers.arxiv_2303_16467` and its supporting prerequisites i
 
 ## Source-to-Lean Correspondence
 
-| Source item (`main.tex`, `arXiv:2303.16467v1`) | Lean declaration(s) in `Papers.arxiv_2303_16467` |
+| Source item (`main.tex`, `arXiv:2303.16467v2`) | Lean declaration(s) in `Papers.arxiv_2303_16467` |
 |:--- |:--- |
 | Theorem 1.1, Hadwiger's theorem (`main.tex:116–118`) | `hadwiger_transversal` |
 | Section 2, Kirchberger `(k + 2)` reduction (`main.tex:129–138`) | `separatesConsistently_iff_card_add_le_two` |

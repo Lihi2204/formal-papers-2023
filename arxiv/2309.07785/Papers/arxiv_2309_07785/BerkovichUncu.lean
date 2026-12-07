@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aritram Dhar, Avi Mukhopadhyay, "A
    bijective proof of an identity of Berkovich and Uncu", arXiv:2309.07785,
-   https://arxiv.org/abs/2309.07785v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2309.07785v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2.3 and Section 3 of Aritram Dhar and Avi Mukhopadhyay, *"A
 bijective proof of
-an identity of Berkovich and Uncu"* (`arXiv:2309.07785v1`), under standard Lean axioms.
+an identity of Berkovich and Uncu"* (`arXiv:2309.07785v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ an identity of Berkovich and Uncu"* (`arXiv:2309.07785v1`), under standard Lean 
 
 ## Source correspondence
 
-Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v1`)
+Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v3`)
 
 * Section 2.3 (, lines 208–226): `existsUnique_altPrefix`, `iotaPrefix`, `iotaTail`,
   `isFuTangSequence_iotaTail`, `iotaMap`, `card_eq_iotaMap`, `iotaMap_injective`, `IsIotaImage`,
@@ -74,7 +74,7 @@ Source file: `BerkovichUncu_Bijective.tex` (`arXiv:2309.07785v1`)
 
 ## Formalization Notes
 
-* **Section 3, Lemma 3.2 (, lines 237–253 of `arXiv:2309.07785v1`)**:
+* **Section 3, Lemma 3.2 (, lines 237–253 of `arXiv:2309.07785v3`)**:
   Lemma 3.2 writes $\Delta \in \mathcal{S}_{a, b}$ and claims $a = a(\Delta) = -2k$ for $k \le 0$
   and $a = a(\Delta) = 2k - 1$ for $k > 0$ for every $\pi_d \in \mathcal{D}_{n, k}^{N, \nu}$.
   As Section 2.3 (lines 221–225) notes, the prefix length $m$ determined by

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng-Yang Yu, Mingjie Shao, Wei-Kun Chen,
    Ya-Feng Liu, Wing-Kin Ma, "An Efficient Global Algorithm for One-Bit Maximum-Likelihood MIMO
-   Detection", arXiv:2306.15167 (v1), https://arxiv.org/abs/2306.15167v1. Public domain dedication
+   Detection", arXiv:2306.15167 (v2), https://arxiv.org/abs/2306.15167v2. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -16,7 +16,7 @@ public import Papers.arxiv_2306_15167.BranchAndBound
 /-!
 # Global Convergence, Termination, and Zero-Forcing Initialization of Algorithm 2
 
-This module completes the formalization of Section III-C.2 and Section IV of `arXiv:2306.15167v1`,
+This module completes the formalization of Section III-C.2 and Section IV of `arXiv:2306.15167v2`,
 covering:
 - The global branch-and-bound search invariant (`Alg2Invariant`), its preservation across
   initialization and all four cases of Algorithm 2 (GOBMD), and exact global optimality upon
@@ -58,7 +58,7 @@ covering:
 
 ## Source correspondence
 
-- `OneBitMIMO_SPAWC_revision.tex` (`arXiv:2306.15167v1`):
+- `OneBitMIMO_SPAWC_revision.tex` (`arXiv:2306.15167v2`):
   - `\label{Alg:OTF2}` (lines 541–598): `Alg2Invariant`, `alg2Invariant_init`,
     `alg2Invariant_case1_prune`, `alg2Invariant_case2_1_update`, `alg2Invariant_case2_2_tighten`,
     `alg2Invariant_case3_branch`, `alg2Invariant_empty_optimal`, `branchNodeWeight`, `alg2Measure`,

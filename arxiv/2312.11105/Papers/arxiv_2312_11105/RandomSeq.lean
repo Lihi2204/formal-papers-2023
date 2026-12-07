@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasmin Fiedler, Christian Weiß, "Weak
-   Poissonian box correlations of higher order", arXiv:2312.11105 (v1),
+   Poissonian box correlations of higher order", arXiv:2312.11105 (v2),
    https://arxiv.org/abs/2312.11105. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Probability.Independence.InfinitePi
 Almost-sure $(k, 1)$-Poissonian correlations (and $(k, 1)$-Poissonian box correlations) of
 independent uniformly distributed random variables in $[0, 1)$ for all orders $k \ge 2$, together
 with canonical product-space instantiations and unconditional sequence existence, from Fiedler and
-Weiß, *"Weak Poissonian box correlations of higher order"* (`arXiv:2312.11105v1`), formalized
+Weiß, *"Weak Poissonian box correlations of higher order"* (`arXiv:2312.11105v2`), formalized
 under standard Lean axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2312.11105v1`, Section 1):
+* `main.tex` (`arXiv:2312.11105v2`, Section 1):
   - Lines 107–109 (citing Hauke–Zafeiropoulos Appendix B):
     `ae_hasPoissonianCorr_of_iIndepFun_isUniform`, `ae_hasPoissonianCorr_of_iIndepFun_map_eq`,
     `exists_seq_hasPoissonianCorr_all_orders`.

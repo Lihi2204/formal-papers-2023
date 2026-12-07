@@ -1,7 +1,9 @@
-# Elementary Catastrophes Underlying Bifurcations of Vector Fields and PDEs (`arXiv:2310.14818v1`)
+# Elementary Catastrophes Underlying Bifurcations of Vector Fields and PDEs (`arXiv:2310.14818v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Mike R. Jeffrey, *Elementary catastrophes underlying bifurcations of
-vector fields and PDEs* (`arXiv:2310.14818v1`), verified under standard Lean axioms (`propext`,
+vector fields and PDEs* (`arXiv:2310.14818v2`), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero external axioms or unproved hypotheses.
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ vector fields and PDEs* (`arXiv:2310.14818v1`), verified under standard Lean axi
 - **Title**: *Elementary catastrophes underlying bifurcations of vector fields and PDEs*
 - **Author(s)**: Mike R Jeffrey
 - **Copyright**: Copyright © 2024 Mike R Jeffrey (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.14818 (`arXiv:2310.14818v1`); DOI: https://doi.org/10.1088/1361-6544/ad5637; *Nonlinearity* 37 (2024)
+- **Source**: https://arxiv.org/abs/2310.14818 (`arXiv:2310.14818v2`); DOI: https://doi.org/10.1088/1361-6544/ad5637; *Nonlinearity* 37 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ vector fields and PDEs* (`arXiv:2310.14818v1`), verified under standard Lean axi
 
 All mathematical definitions, lemmas, corollaries, main theorems, algebraic derivations, primary
 catastrophe formulas, reaction-diffusion steady-state and butterfly classifications, and Appendix A
-minor-counting formulas in `BG-TB-unifiedR.tex` (`arXiv:2310.14818v1`)
+minor-counting formulas in `BG-TB-unifiedR.tex` (`arXiv:2310.14818v2`)
 are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no
 imported `megatheorem`s and no conditional conjecture hypotheses:
 
@@ -57,7 +59,7 @@ imported `megatheorem`s and no conditional conjecture hypotheses:
   of both subtables of Table 1, and superfactorial growth $(r+1)! \le
   \mathrm{tbTotalCount}$ for $n \ge 2, r \ge 4$ (`MinorCounting.lean`).
 
-Statement discrepancies in `arXiv:2310.14818v1`, together with compiling counterexamples and
+Statement discrepancies in `arXiv:2310.14818v2`, together with compiling counterexamples and
 repaired statements, are documented in [Formalization Notes](#formalization-notes).
 
 ## Module Map
@@ -79,7 +81,7 @@ repaired statements, are documented in [Formalization Notes](#formalization-note
 
 This document records mathematical statement discrepancies identified in the compiled LaTeX source
 `BG-TB-unifiedR.tex` of Mike R. Jeffrey, *Elementary catastrophes
-underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v1`), together with compiling
+underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v2`), together with compiling
 counterexamples on the paper's canonical carriers and the corresponding repaired Lean 4 theorems
 proved under standard Lean axioms.
 

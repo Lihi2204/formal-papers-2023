@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ewa Bednarczuk, Giovanni Bruccola, Gabriele
    Scrivanti, The Hung Tran, "Forward-Backward algorithms for weakly convex problems",
-   arXiv:2303.14021 (v1), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
+   arXiv:2303.14021 (v3), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 # Inexact Forward-Backward Descent Estimates and Tube Convergence Analysis
 
 Formalizes Sections 5–6 and Appendices B–C of Bednarczuk, Bruccola, Scrivanti, and Tran,
-*Forward-Backward algorithms for weakly convex problems* (`arXiv:2303.14021v1`,
+*Forward-Backward algorithms for weakly convex problems* (`arXiv:2303.14021v3`,
 `13_arxiv.tex`), inside `namespace Papers.arxiv_2303_14021`.
 
 ## Main declarations
@@ -44,7 +44,7 @@ Formalizes Sections 5–6 and Appendices B–C of Bednarczuk, Bruccola, Scrivant
   open-annulus impossibility, inner-tube entry, and `ε = 0` convergence.
 
 ## Source correspondence
-Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
+Anchored to `13_arxiv.tex` (`arXiv:2303.14021v3`):
 `\label{prop:eps:FB estimate g-convex}` (`926`, Proposition 4), `\label{rem:FB estimate g-convex}`
 (`989`, Remark 4), `\label{assu:conditions}` (`1005`), `\label{rem:tubeE}` (`1022`, Remark 5),
 `\label{rem:exact_case}` (`1033`, Remark 6), `\label{lem:inthetube:const}` (`1092, 2270`, Lemma 2),
@@ -53,18 +53,18 @@ Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
 Corollary 1).
 
 ## Formalization notes
-* Proposition 4 (`\eqref{eq:decrease}`, `13_arxiv.tex:941–946`, `arXiv:2303.14021v1`): strict `>`
+* Proposition 4 (`\eqref{eq:decrease}`, `13_arxiv.tex:941–946`, `arXiv:2303.14021v3`): strict `>`
   fails at fixed points (`x_{t+1} = x_t`, `ε_t = 0`;
   `not_prop_eps_FB_strict_decrease_at_minimizer`); repaired via `prop_eps_FB_decrease_ge` (`≤`) and
   `prop_eps_FB_decrease_gt` (`x_{t+1} ≠ x_t`).
-* Remark 5 (`\label{rem:tubeE}`, `13_arxiv.tex:1022–1031`, `arXiv:2303.14021v1`): strict `E⁻ < E⁺`
+* Remark 5 (`\label{rem:tubeE}`, `13_arxiv.tex:1022–1031`, `arXiv:2303.14021v3`): strict `E⁻ < E⁺`
   fails at the boundary `α = 2ε(ρ + 1) / (μ^2 - 2ε(ρ + 1))` where `E⁻ = E⁺`
   (`not_rem_tubeE_strict_at_boundary`); `rem_tubeE` characterizes `E⁻ < E⁺`.
-* Remark 6 (`\label{rem:exact_case}`, `13_arxiv.tex:1045–1048`, `arXiv:2303.14021v1`): writes
+* Remark 6 (`\label{rem:exact_case}`, `13_arxiv.tex:1045–1048`, `arXiv:2303.14021v3`): writes
   `E⁺ = τ_2(0) = 2μ / ρ` at `ε = 0`, whereas `E⁺ = 2μ / (ρ + 1) ≠ 2μ / ρ`
   (`tubeUpper_zero_ne_critUpper_zero`, `rem_exact_case`).
 * Theorem 1 (Part 2) and Corollary 1 (`\eqref{eq:assu1}`, `13_arxiv.tex:1080–1086, 1245–1247`,
-  `arXiv:2303.14021v1`): `∀ t ≥ t₀, E⁻ < dist(x_t, S) < E⁺` is impossible under the standing
+  `arXiv:2303.14021v3`): `∀ t ≥ t₀, E⁻ < dist(x_t, S) < E⁺` is impossible under the standing
   hypotheses (`not_exists_strict_tube_inexactFBSeq`); trajectories with `dist(x_{t₀}, S) < E⁺`
   reach `dist(x_t, S) ≤ E⁻` (`exists_infDist_le_tubeLower`), giving exact convergence at `ε = 0`
   (`theo_Et_constant_convergence_tendsto_zero`, `cor_eps_strong_conv_zero`).

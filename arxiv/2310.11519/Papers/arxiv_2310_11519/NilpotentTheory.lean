@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Farhodjon Arzikulov, Utkirbek Khakimov,
-   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v1,
+   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v4,
    https://arxiv.org/abs/2310.11519. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -16,7 +16,7 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
 /-!
-# Nilpotent Theory for Almost Inner Rickart Algebras (`arXiv:2310.11519v1`)
+# Nilpotent Theory for Almost Inner Rickart Algebras (`arXiv:2310.11519v4`)
 
 Formalization of the nilpotent-algebra and nilradical results for almost inner Rickart algebras
 over `Papers.arxiv_2310_11519.Defs`, proved completely under standard Lean axioms

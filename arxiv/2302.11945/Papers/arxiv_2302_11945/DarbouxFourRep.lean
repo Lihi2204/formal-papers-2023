@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 Concrete infinite-dimensional representation of `DarbouxFourAlgebra ℂ q` on `(ℕ × ℕ) →₀ ℂ` and
 compiling counterexamples for the Section 3.4 eigenvalue and Casimir formulas in
 Marquette–Zhang–Zhang, *Infinite-dimensional representations of cubic and quintic algebras and
-special functions* (`arXiv:2302.11945v1`).
+special functions* (`arXiv:2302.11945v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ special functions* (`arXiv:2302.11945v1`).
 
 ## Formalization Notes
 
-In `arXiv:2302.11945v1` Section 3.4:
+In `arXiv:2302.11945v2` Section 3.4:
 1. `X₂^n F^m Ψ` is generally not an eigenvector of `X₁` (`erratum_darbouxFour_not_eigenvector`,
    `erratum_darbouxFour_X₂_not_eigenvector`); passing to `jPlus, jMinus = X₂ ± i F` gives
    `ladderRep`.
@@ -381,7 +381,7 @@ section Errata
 open DarbouxFourAlgebra
 
 /-- Counterexample to the literal eigenvalue claim in Section 3.4 (Proposition on line 713 of
-`arXiv:2302.11945v1`): in `ladderRep 1 2` on `(ℕ × ℕ) →₀ ℂ` with `Ψ = Finsupp.single (0, 0) 1`,
+`arXiv:2302.11945v2`): in `ladderRep 1 2` on `(ℕ × ℕ) →₀ ℂ` with `Ψ = Finsupp.single (0, 0) 1`,
 `X₂ Ψ` is not an `X₁`-eigenvector of eigenvalue `2 - 1`. -/
 theorem erratum_darbouxFour_not_eigenvector :
     ladderRep 1 2 X₁ (ladderRep 1 2 X₂ (Finsupp.single (0, 0) 1)) ≠
@@ -473,7 +473,7 @@ theorem erratum_darbouxFour_paper_hypotheses_inconsistent {k A : Type*} [Field k
     _ = 0 := by rw [hzero, smul_zero]
 
 /-- The literal Casimir expression $K_4 = -\frac{1}{2}\{X_2, F\} + X_1^4 + c X_1^2$ from
-Section 3.4 (line 691 of `arXiv:2302.11945v1`, where $c = \beta E + 5 + 4 c_4$) over `[Field k]`. -/
+Section 3.4 (line 691 of `arXiv:2302.11945v2`, where $c = \beta E + 5 + 4 c_4$) over `[Field k]`. -/
 @[expose] def paperCasimir {k : Type*} [Field k] {q : k} (c : k) : DarbouxFourAlgebra k q :=
   -(1 / 2 : k) • (X₂ * F + F * X₂) + X₁ ^ 4 + c • X₁ ^ 2
 

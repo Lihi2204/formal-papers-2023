@@ -39,7 +39,7 @@ import Papers.arxiv_2310_07039.SnowflakingCover
 # Unified Online Convergence-Rate Reduction under Regular Sampling
 
 Unified predictor rate theorem and measurability/ball-covering helpers supporting
-`OnlineRate.lean` (`Corollary \ref{cor:online conv rate}`).
+`OnlineRate.lean` (Corollary 4.3).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Unified predictor rate theorem and measurability/ball-covering helpers supportin
   for snowflaked online ceiling and floor predictors.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open Metric.Snowflaking (toSnowflaking ofSnowflaking dist_toSnowflaking_toSnowflaking
@@ -112,6 +112,7 @@ lemma aemeasurable_lipschitzCeiling_snow_online {Ω : Type*} {mΩ : MeasurableSp
     ((hx_meas k).mono (ℱ.le k) le_rfl).aemeasurable
   have he_m : ∀ k, AEMeasurable (e k) P := fun k ↦
     ((he_meas k).mono (ℱ.le (k + 1)) le_rfl).aemeasurable
+  simp only [lipschitzCeiling_def]
   exact aemeasurable_finset_inf' I hI _ fun i _ ↦
     ((hf_ext.comp_aemeasurable (hx_m i)).add (he_m i)).add
       ((aemeasurable_const (b := L)).mul
@@ -131,6 +132,7 @@ lemma aemeasurable_lipschitzFloor_snow_online {Ω : Type*} {mΩ : MeasurableSpac
     ((hx_meas k).mono (ℱ.le k) le_rfl).aemeasurable
   have he_m : ∀ k, AEMeasurable (e k) P := fun k ↦
     ((he_meas k).mono (ℱ.le (k + 1)) le_rfl).aemeasurable
+  simp only [lipschitzFloor_def]
   exact aemeasurable_finset_sup' I hI _ fun i _ ↦
     ((hf_ext.comp_aemeasurable (hx_m i)).add (he_m i)).sub
       ((aemeasurable_const (b := L)).mul

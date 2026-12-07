@@ -11,10 +11,10 @@ module
 -/
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Papers.arxiv_2304_04109.CyclotomicGoodPrimes
 public import TauCeti.Data.Nat.ExactDivisor
 
+import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.OddEulerFactor
 import PaperLib.NumberTheory.ArithmeticFunction.OddPerfect.CyclotomicThree
 import Mathlib.Tactic.NormNum.Prime
@@ -29,19 +29,19 @@ Formalizes the main theorems and closing proposition of Section 4 of L. H. Galla
 O. Rahavandrainy, *On odd perfect numbers of special forms*, `arXiv:2304.04109v1`
 (*Aportaciones Matemáticas Investigación* 20, 2011, 109–115):
 
-- `Papers.arxiv_2304_04109.theorem_1_2_a`: Theorem 1.2(a) (`\label{1.4}`, Section 4), proving
-  unconditionally under standard Lean axioms that there is no odd perfect number of the form
-  $n = 5^{\alpha} 3^{2b} \prod_{q \in s} q^{6k(q)+2}$ where all $q \in s$ are primes $> 5$ and
-  at least one $q \in s$ is good.
-- `Papers.arxiv_2304_04109.theorem_1_2_b`: Theorem 1.2(b) (`\label{1.4}`, Section 4), proving
-  unconditionally under standard Lean axioms that there is no perfect number of the form
+- `Papers.arxiv_2304_04109.theorem_1_2_a`: Theorem 1.2(a) (`main.tex:255–260`, Section 4),
+  proving unconditionally under standard Lean axioms that there is no odd perfect number of the
+  form $n = 5^{\alpha} 3^{2b} \prod_{q \in s} q^{6k(q)+2}$ where all $q \in s$ are primes $> 5$
+  and at least one $q \in s$ is good.
+- `Papers.arxiv_2304_04109.theorem_1_2_b`: Theorem 1.2(b) (`main.tex:261–266`, Section 4),
+  proving unconditionally under standard Lean axioms that there is no perfect number of the form
   $n = 5^{\alpha} 3^{2b} \prod_{q \in s} q^{6k(q)+2}$ where all $q \in s$ are primes $> 5$ and
   at least one $q \in s$ satisfies $q \le 157$.
-- `Papers.arxiv_2304_04109.theorem_1_2_c`: Theorem 1.2(c) (`\label{1.4}`, Section 4), proving
-  conditionally on Conjecture 1.4 (`AllPrimesGtSevenGood`, i.e.
+- `Papers.arxiv_2304_04109.theorem_1_2_c`: Theorem 1.2(c) (`main.tex:267–273`, Section 4),
+  proving conditionally on Conjecture 1.4 (`AllPrimesGtSevenGood`, i.e.
   `Nat.CyclotomicThreeGoodConjecture`) that there is no odd perfect number of the form
   $n = 5^{\alpha} 3^{2b} \prod_{q \in s} q^{6k(q)+2}$ where all $q \in s$ are primes $> 5$.
-- `Papers.arxiv_2304_04109.proposition_4_1`: Proposition 4.1 (`\label{P4.1}`, Section 4),
+- `Papers.arxiv_2304_04109.proposition_4_1`: Proposition 4.1 (`main.tex:379–391`, Section 4),
   proving unconditionally under standard Lean axioms that if $n$ is an odd perfect number with
   $15 \mid n$, $5^{\alpha} \parallel n$, $3^{2b} \parallel n$, $\alpha, b > 0$, and
   $3 \mid (\alpha + 1)(2b + 1)$, then $n$ has a good prime divisor ($31$ or $13$).
@@ -49,9 +49,9 @@ O. Rahavandrainy, *On odd perfect numbers of special forms*, `arXiv:2304.04109v1
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.04109v1`):
-  - Theorem 1.2(a)–(c) (`\label{1.4}`, lines 252–274) and Section 4 (lines 371–376):
+  - Theorem 1.2(a)–(c) (`main.tex:252–274`) and Section 4 (`main.tex:371–376`):
     `theorem_1_2_a`, `theorem_1_2_b`, `theorem_1_2_c`
-  - Proposition 4.1 (`\label{P4.1}`, lines 379–395): `proposition_4_1`
+  - Proposition 4.1 (`main.tex:379–395`): `proposition_4_1`
 
 ## Formalization Notes
 
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2304_04109
 open Finset
 open scoped ArithmeticFunction.sigma TauCeti.ExactDivisor
 
-/-- Theorem 1.2(a) (`\label{1.4}`, Section 4): there is no odd perfect number of the form
+/-- Theorem 1.2(a) (`main.tex:255–260`, Section 4): there is no odd perfect number of the form
 $n = 5^{\alpha} 3^{2b} \prod_{q \in s} q^{6k(q)+2}$ where every $q \in s$ is a prime exceeding $5$
 and at least one $q \in s$ is good. -/
 theorem theorem_1_2_a {n α b : ℕ} {s : Finset ℕ} {k : ℕ → ℕ}
@@ -196,7 +196,8 @@ theorem theorem_1_2_a {n α b : ℕ} {s : Finset ℕ} {k : ℕ → ℕ}
     · exact absurd rfl hr3
     · exact hrs
   rw [isGoodPrime_iff_exists_mem_sigmaSet] at hq₀_good
-  obtain ⟨_, _, m, r, hr_iter, _, hr_mod⟩ := hq₀_good
+  obtain ⟨_, _, m, r, hr_iter, hr_sigma⟩ := hq₀_good
+  have hr_mod : r % 7 = 2 ∨ r % 7 = 4 := (inSigmaSet_iff.mp hr_sigma).2
   have hrs : r ∈ s := hiter_in_s m r hr_iter
   have h7_dvd_n : 7 ∣ n := by
     have h7_cyc : 7 ∣ r ^ 2 + r + 1 := by
@@ -208,7 +209,7 @@ theorem theorem_1_2_a {n α b : ℕ} {s : Finset ℕ} {k : ℕ → ℕ}
       (by decide : Nat.Coprime 15 7).mul_dvd_of_dvd_of_dvd h15_dvd h7_dvd_n
   exact lemma_2_5 ho hp h105_dvd
 
-/-- Theorem 1.2(b) (`\label{1.4}`, Section 4): there is no perfect number of the form
+/-- Theorem 1.2(b) (`main.tex:261–266`, Section 4): there is no perfect number of the form
 $n = 5^{\alpha} 3^{2b} \prod_{q \in s} q^{6k(q)+2}$ where every $q \in s$ is a prime exceeding $5$
 and at least one $q \in s$ satisfies $q \le 157$. -/
 theorem theorem_1_2_b {n α b : ℕ} {s : Finset ℕ} {k : ℕ → ℕ}
@@ -281,7 +282,7 @@ theorem theorem_1_2_b {n α b : ℕ} {s : Finset ℕ} {k : ℕ → ℕ}
     exact theorem_1_2_a ho hp hs_pr hs_gt5 hn
       ⟨q, hqs, proposition_1_3 hq_pr h7_lt (by omega)⟩
 
-/-- Theorem 1.2(c) (`\label{1.4}`, Section 4): assuming Conjecture 1.4 (`AllPrimesGtSevenGood`,
+/-- Theorem 1.2(c) (`main.tex:267–273`, Section 4): assuming Conjecture 1.4 (`AllPrimesGtSevenGood`,
 i.e. `Nat.CyclotomicThreeGoodConjecture`), there is no odd perfect number of the form
 $n = 5^{\alpha} 3^{2b} \prod_{q \in s} q^{6k(q)+2}$ where every $q \in s$ is a prime exceeding $5$.
 -/
@@ -315,7 +316,7 @@ theorem theorem_1_2_c (hconj : AllPrimesGtSevenGood) {n α b : ℕ} {s : Finset 
       exact theorem_1_2_a ho hp hs_pr hs_gt5 hn
         ⟨q, hqs, PaperLib.Nat.cyclotomicThreeGoodConjecture_iff.mp hconj hq_pr h7_lt⟩
 
-/-- Proposition 4.1 (`\label{P4.1}`, Section 4): if $n$ is a perfect number with
+/-- Proposition 4.1 (`main.tex:379–391`, Section 4): if $n$ is a perfect number with
 $5^{\alpha} \parallel n$ and $3^{2b} \parallel n$ such that $3 \mid (\alpha + 1)(2b + 1)$, then
 $n$ has a good prime divisor ($31$ or $13$). This strictly generalizes the source statement
 (`Odd n`, `15 ∣ n`, `0 < α`, `0 < b` are unnecessary once $5^{\alpha} \parallel n$ and

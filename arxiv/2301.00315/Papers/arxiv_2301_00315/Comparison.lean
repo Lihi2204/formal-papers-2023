@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoon Hong, Jing Yang, "Parametric
    "Non-nested" Discriminants for Multiplicities of Univariate Polynomials", arXiv:2301.00315
-   (v1), https://arxiv.org/abs/2301.00315, DOI: https://doi.org/10.1007/s11425-023-2143-3.
+   (v3), https://arxiv.org/abs/2301.00315, DOI: https://doi.org/10.1007/s11425-023-2143-3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Papers.arxiv_2301_00315.MainTheorem
 /-!
 # Comparison of Discriminant Formulations and Maximal Degrees (Section 5)
 
-This module formalizes Section 5 (`sec:comparison`) of Hong and Yang (`arXiv:2301.00315v1`):
+This module formalizes Section 5 (`sec:comparison`) of Hong and Yang (`arXiv:2301.00315v3`):
 
 * **Example 3.3 and Subsection 5.1 (Form of discriminants)**: For a quintic polynomial
   $F = a_5 x^5 + a_4 x^4 + a_3 x^3 + a_2 x^2 + a_1 x + a_0$, we verify all seven explicit

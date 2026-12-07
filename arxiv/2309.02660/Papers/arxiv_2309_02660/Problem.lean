@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xu Du, Jingzhe Wang, Xiaohua Zhou, Yijie
    Mao, "A Bi-level Globalization Strategy for Non-convex Consensus ADMM and ALADIN",
-   arXiv:2309.02660, https://arxiv.org/abs/2309.02660. Public domain dedication under CC0 1.0
+   arXiv:2309.02660v1, https://arxiv.org/abs/2309.02660. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Foundational definitions and structural lemmas for Section 2 of
 Xu Du, Jingzhe Wang, Xiaohua Zhou, and Yijie Mao, *"A Bi-level Globalization Strategy for
-Non-convex Consensus ADMM and ALADIN"* (`arXiv:2309.02660`):
+Non-convex Consensus ADMM and ALADIN"* (`arXiv:2309.02660v1`):
 
 1. **Euclidean vector norms and symmetric quadratic forms**: $\ell_1$ norm `l1Norm`, $\ell_\infty$
    norm `lInfNorm`, matrix action `mulVecLp`, and quadratic form `quadForm` on
@@ -48,30 +48,37 @@ Non-convex Consensus ADMM and ALADIN"* (`arXiv:2309.02660`):
 
 - `l1Norm`, `lInfNorm`, `mulVecLp`, `quadForm`, `abs_inner_le_lInfNorm_mul_l1Norm`.
 - `consensusObj`, `IsConsensusFeasible`, `IsConsensusGlobalMin`, `IsConsensusLocalMin`,
-  `IsConsensusCritical`, `augLagrangian`, `IsCadmmStep`, `IsCaladinStep`.
+  `IsConsensusCritical`, `IsConsensusClarkeCritical`, `augLagrangian`, `IsCadmmStep`,
+  `IsCaladinStep`.
 - `proxObj`, `strongConvexOn_proxObj_of_isWeaklyConvex`,
   `strongConvexOn_proxObj_of_lipschitz_grad`, `lowerLevelObj`, `IsLowerLevelKKT`,
-  `existsUnique_isMinOn_lowerLevel`.
+  `IsLowerLevelKKTClarke`, `existsUnique_isMinOn_lowerLevel`.
 - `subMerit`, `meritFun`, `meritFun_self_const`, `localIncrement`, `consensusIncrement`.
 
 ## Source correspondence
 
-- `\label{eq: DOPT_C}`: `consensusObj`, `IsConsensusFeasible`, `IsConsensusGlobalMin`,
-  `IsConsensusLocalMin`, `IsConsensusCritical`.
-- `\label{eq: augmented Lagrangian}`, `\label{eq: ALADIN}`:
+- Eq. (1): `consensusObj`, `IsConsensusFeasible`, `IsConsensusGlobalMin`,
+  `IsConsensusLocalMin`, `IsConsensusCritical`, `IsConsensusClarkeCritical`.
+- Eq. (2)–Eq. (4):
   `augLagrangian`, `IsCadmmStep`, `IsCaladinStep`.
-- `\label{eq: gamma}`, `\label{eq: DOPT_C2}`:
+- Eq. (5)–Eq. (7):
   `proxObj`, `strongConvexOn_proxObj_of_isWeaklyConvex`, `lowerLevelObj`, `IsLowerLevelKKT`,
-  `existsUnique_isMinOn_lowerLevel`.
-- `\label{eq: merit}`, `\label{eq: increment}`:
+  `IsLowerLevelKKTClarke`, `existsUnique_isMinOn_lowerLevel`.
+- Eq. (8)–Eq. (11):
   `subMerit`, `meritFun`, `meritFun_self_const`, `localIncrement`, `consensusIncrement`.
 
 ## Formalization Notes
 
-None in this foundational module.
+Section 2 (`TAC.tex:185, 216, 223`) describes $f_i$ as potentially non-smooth and writes
+$\partial f_i$, whereas the Section 2 footnote (`TAC.tex:178`) assumes SOSC/LICQ and Lemma 1 plus
+Appendices B–E (`TAC.tex:626, 1057, 1099, 1131`) use single-valued gradients $\nabla F_i^z$.
+This module provides both smooth Fréchet-gradient predicates (`IsConsensusCritical`,
+`IsLowerLevelKKT`) and non-smooth Clarke subdifferential companions (`IsConsensusClarkeCritical`,
+`IsLowerLevelKKTClarke`) via `NonsmoothOptimization.clarkeGradSet`, together with equivalence
+theorems under strict differentiability (see `Errata.lean` and `README.md ## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_02660
 
@@ -87,7 +94,7 @@ variable {κ : Type*} [Fintype κ]
 /-- The coordinatewise $\ell_1$ norm $\sum_j |x_j|$ on `EuclideanSpace ℝ κ`. -/
 def l1Norm (x : EuclideanSpace ℝ κ) : ℝ := ∑ j : κ, |x j|
 
-lemma l1Norm_def (x : EuclideanSpace ℝ κ) : l1Norm x = ∑ j : κ, |x j| := rfl
+lemma l1Norm_def (x : EuclideanSpace ℝ κ) : l1Norm x = ∑ j : κ, |x j| := by rfl
 
 @[simp, grind =] lemma l1Norm_zero : l1Norm (0 : EuclideanSpace ℝ κ) = 0 := by
   simp [l1Norm_def]
@@ -112,7 +119,7 @@ lemma l1Norm_add_le (x y : EuclideanSpace ℝ κ) : l1Norm (x + y) ≤ l1Norm x 
 /-- The coordinatewise $\ell_\infty$ norm $\max_j |x_j|$ on `EuclideanSpace ℝ κ`. -/
 noncomputable def lInfNorm (x : EuclideanSpace ℝ κ) : ℝ := ‖WithLp.ofLp x‖
 
-lemma lInfNorm_def (x : EuclideanSpace ℝ κ) : lInfNorm x = ‖WithLp.ofLp x‖ := rfl
+lemma lInfNorm_def (x : EuclideanSpace ℝ κ) : lInfNorm x = ‖WithLp.ofLp x‖ := by rfl
 
 @[simp, grind =] lemma lInfNorm_zero : lInfNorm (0 : EuclideanSpace ℝ κ) = 0 := by
   simp [lInfNorm_def]
@@ -138,10 +145,10 @@ def mulVecLp (B : Matrix κ κ ℝ) (x : EuclideanSpace ℝ κ) : EuclideanSpace
   WithLp.toLp 2 (B *ᵥ x.ofLp)
 
 lemma mulVecLp_def (B : Matrix κ κ ℝ) (x : EuclideanSpace ℝ κ) :
-    mulVecLp B x = WithLp.toLp 2 (B *ᵥ x.ofLp) := rfl
+    mulVecLp B x = WithLp.toLp 2 (B *ᵥ x.ofLp) := by rfl
 
 @[simp, grind =] lemma ofLp_mulVecLp (B : Matrix κ κ ℝ) (x : EuclideanSpace ℝ κ) :
-    (mulVecLp B x).ofLp = B *ᵥ x.ofLp := rfl
+    (mulVecLp B x).ofLp = B *ᵥ x.ofLp := by rfl
 
 @[simp, grind =] lemma mulVecLp_zero (B : Matrix κ κ ℝ) : mulVecLp B 0 = 0 := by
   ext j; simp [mulVecLp_def]
@@ -194,7 +201,7 @@ def quadForm (B : Matrix κ κ ℝ) (x : EuclideanSpace ℝ κ) : ℝ :=
   x.ofLp ⬝ᵥ (B *ᵥ x.ofLp)
 
 lemma quadForm_def (B : Matrix κ κ ℝ) (x : EuclideanSpace ℝ κ) :
-    quadForm B x = x.ofLp ⬝ᵥ (B *ᵥ x.ofLp) := rfl
+    quadForm B x = x.ofLp ⬝ᵥ (B *ᵥ x.ofLp) := by rfl
 
 lemma quadForm_eq_inner (B : Matrix κ κ ℝ) (x : EuclideanSpace ℝ κ) :
     quadForm B x = ⟪x, mulVecLp B x⟫_ℝ := by
@@ -263,72 +270,73 @@ def IsConsensusFeasible (x : ι → EuclideanSpace ℝ κ) (y : EuclideanSpace �
   ∀ i : ι, x i = y
 
 lemma isConsensusFeasible_def (x : ι → EuclideanSpace ℝ κ) (y : EuclideanSpace ℝ κ) :
-    IsConsensusFeasible x y = ∀ i : ι, x i = y := rfl
+    IsConsensusFeasible x y = ∀ i : ι, x i = y := by rfl
 
-@[simp, grind =] lemma isConsensusFeasible_iff {x : ι → EuclideanSpace ℝ κ}
-    {y : EuclideanSpace ℝ κ} : IsConsensusFeasible x y ↔ ∀ i : ι, x i = y := Iff.rfl
+@[grind =] lemma isConsensusFeasible_iff {x : ι → EuclideanSpace ℝ κ}
+    {y : EuclideanSpace ℝ κ} : IsConsensusFeasible x y ↔ ∀ i : ι, x i = y := by exact Iff.rfl
 
 lemma isConsensusFeasible_const (y : EuclideanSpace ℝ κ) :
     IsConsensusFeasible (fun _ : ι ↦ y) y := fun _ ↦ rfl
 
 variable [Fintype ι]
 
-/-- Distributed consensus objective $\sum_{i \in \iota} f_i(x_i)$ in Problem `\eqref{eq: DOPT_C}`.
+/-- Distributed consensus objective $\sum_{i \in \iota} f_i(x_i)$ in Problem Eq. (1).
 -/
 def consensusObj (f : ι → EuclideanSpace ℝ κ → ℝ) (x : ι → EuclideanSpace ℝ κ) : ℝ :=
   ∑ i : ι, f i (x i)
 
 lemma consensusObj_def (f : ι → EuclideanSpace ℝ κ → ℝ) (x : ι → EuclideanSpace ℝ κ) :
-    consensusObj f x = ∑ i : ι, f i (x i) := rfl
+    consensusObj f x = ∑ i : ι, f i (x i) := by rfl
 
 @[simp] lemma consensusObj_const (f : ι → EuclideanSpace ℝ κ → ℝ)
     (y : EuclideanSpace ℝ κ) :
-    consensusObj f (fun _ ↦ y) = ∑ i : ι, f i y := rfl
+    consensusObj f (fun _ ↦ y) = ∑ i : ι, f i y := by rfl
 
-/-- Global optimality for the consensus problem `\eqref{eq: DOPT_C}`. -/
+/-- Global optimality for the consensus problem Eq. (1). -/
 def IsConsensusGlobalMin (f : ι → EuclideanSpace ℝ κ → ℝ) (yStar : EuclideanSpace ℝ κ) : Prop :=
   ∀ y : EuclideanSpace ℝ κ, consensusObj f (fun _ ↦ yStar) ≤ consensusObj f (fun _ ↦ y)
 
 lemma isConsensusGlobalMin_def (f : ι → EuclideanSpace ℝ κ → ℝ) (yStar : EuclideanSpace ℝ κ) :
     IsConsensusGlobalMin f yStar =
-      ∀ y : EuclideanSpace ℝ κ, consensusObj f (fun _ ↦ yStar) ≤ consensusObj f (fun _ ↦ y) := rfl
+      ∀ y : EuclideanSpace ℝ κ,
+        consensusObj f (fun _ ↦ yStar) ≤ consensusObj f (fun _ ↦ y) := by rfl
 
-@[simp, grind =] lemma isConsensusGlobalMin_iff {f : ι → EuclideanSpace ℝ κ → ℝ}
+@[grind =] lemma isConsensusGlobalMin_iff {f : ι → EuclideanSpace ℝ κ → ℝ}
     {yStar : EuclideanSpace ℝ κ} :
     IsConsensusGlobalMin f yStar ↔
-      ∀ y : EuclideanSpace ℝ κ, ∑ i : ι, f i yStar ≤ ∑ i : ι, f i y := Iff.rfl
+      ∀ y : EuclideanSpace ℝ κ, ∑ i : ι, f i yStar ≤ ∑ i : ι, f i y := by exact Iff.rfl
 
-/-- Local optimality for the consensus problem `\eqref{eq: DOPT_C}`. -/
+/-- Local optimality for the consensus problem Eq. (1). -/
 def IsConsensusLocalMin (f : ι → EuclideanSpace ℝ κ → ℝ) (yStar : EuclideanSpace ℝ κ) : Prop :=
   IsLocalMin (fun y : EuclideanSpace ℝ κ ↦ consensusObj f (fun _ ↦ y)) yStar
 
 lemma isConsensusLocalMin_def (f : ι → EuclideanSpace ℝ κ → ℝ) (yStar : EuclideanSpace ℝ κ) :
     IsConsensusLocalMin f yStar =
-      IsLocalMin (fun y : EuclideanSpace ℝ κ ↦ consensusObj f (fun _ ↦ y)) yStar := rfl
+      IsLocalMin (fun y : EuclideanSpace ℝ κ ↦ consensusObj f (fun _ ↦ y)) yStar := by rfl
 
 @[simp, grind =] lemma isConsensusLocalMin_iff {f : ι → EuclideanSpace ℝ κ → ℝ}
     {yStar : EuclideanSpace ℝ κ} :
     IsConsensusLocalMin f yStar ↔
-      IsLocalMin (fun y : EuclideanSpace ℝ κ ↦ ∑ i : ι, f i y) yStar := Iff.rfl
+      IsLocalMin (fun y : EuclideanSpace ℝ κ ↦ ∑ i : ι, f i y) yStar := by exact Iff.rfl
 
 end ConsensusDefs
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 /-- First-order criticality $\sum_{i \in \iota} \nabla f_i(z^*) = 0$ for Problem
-`\eqref{eq: DOPT_C}`. -/
+Eq. (1). -/
 noncomputable def IsConsensusCritical (f : ι → EuclideanSpace ℝ κ → ℝ)
     (zStar : EuclideanSpace ℝ κ) : Prop :=
   (∀ i : ι, DifferentiableAt ℝ (f i) zStar) ∧ ∑ i : ι, ∇ (f i) zStar = 0
 
 lemma isConsensusCritical_def (f : ι → EuclideanSpace ℝ κ → ℝ) (zStar : EuclideanSpace ℝ κ) :
     IsConsensusCritical f zStar =
-      ((∀ i : ι, DifferentiableAt ℝ (f i) zStar) ∧ ∑ i : ι, ∇ (f i) zStar = 0) := rfl
+      ((∀ i : ι, DifferentiableAt ℝ (f i) zStar) ∧ ∑ i : ι, ∇ (f i) zStar = 0) := by rfl
 
-@[simp, grind =] lemma isConsensusCritical_iff {f : ι → EuclideanSpace ℝ κ → ℝ}
+@[grind =] lemma isConsensusCritical_iff {f : ι → EuclideanSpace ℝ κ → ℝ}
     {zStar : EuclideanSpace ℝ κ} :
     IsConsensusCritical f zStar ↔
-      (∀ i : ι, DifferentiableAt ℝ (f i) zStar) ∧ ∑ i : ι, ∇ (f i) zStar = 0 := Iff.rfl
+      (∀ i : ι, DifferentiableAt ℝ (f i) zStar) ∧ ∑ i : ι, ∇ (f i) zStar = 0 := by exact Iff.rfl
 
 lemma isConsensusCritical_of_isConsensusLocalMin {f : ι → EuclideanSpace ℝ κ → ℝ}
     {zStar : EuclideanSpace ℝ κ} (hmin : IsConsensusLocalMin f zStar)
@@ -357,7 +365,53 @@ lemma isConsensusCritical_of_isConsensusLocalMin {f : ι → EuclideanSpace ℝ 
     exact hhas.gradient
   rw [← hgrad_sum, gradient, hfderiv, map_zero]
 
-/-- The augmented Lagrangian `\eqref{eq: augmented Lagrangian}`:
+/-- Non-smooth Clarke first-order criticality $0 \in \partial_C\bigl(\sum_{i \in \iota} f_i\bigr)
+(z^*)$ for Problem Eq. (1), matching Section 2's potentially non-smooth formulation
+(`TAC.tex:185`). -/
+noncomputable def IsConsensusClarkeCritical (f : ι → EuclideanSpace ℝ κ → ℝ)
+    (zStar : EuclideanSpace ℝ κ) : Prop :=
+  0 ∈ NonsmoothOptimization.clarkeGradSet (fun y ↦ ∑ i : ι, f i y) zStar
+
+lemma isConsensusClarkeCritical_def (f : ι → EuclideanSpace ℝ κ → ℝ)
+    (zStar : EuclideanSpace ℝ κ) :
+    IsConsensusClarkeCritical f zStar =
+      (0 ∈ NonsmoothOptimization.clarkeGradSet (fun y ↦ ∑ i : ι, f i y) zStar) := by rfl
+
+@[grind =] lemma isConsensusClarkeCritical_iff {f : ι → EuclideanSpace ℝ κ → ℝ}
+    {zStar : EuclideanSpace ℝ κ} :
+    IsConsensusClarkeCritical f zStar ↔
+      0 ∈ NonsmoothOptimization.clarkeGradSet (fun y ↦ ∑ i : ι, f i y) zStar := by exact Iff.rfl
+
+private lemma hasStrictFDerivAt_sum {α : Type*} (s : Finset α)
+    {g : α → EuclideanSpace ℝ κ → ℝ} {v : α → EuclideanSpace ℝ κ} {x : EuclideanSpace ℝ κ}
+    (h : ∀ i ∈ s,
+      HasStrictFDerivAt (g i) (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ κ) (v i)) x) :
+    HasStrictFDerivAt (fun y ↦ ∑ i ∈ s, g i y)
+      (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ κ) (∑ i ∈ s, v i)) x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using hasStrictFDerivAt_const (0 : ℝ) x
+  | insert a s ha ih =>
+    have hfn : (fun y ↦ ∑ i ∈ insert a s, g i y) = fun y ↦ g a y + ∑ i ∈ s, g i y := by
+      ext y; exact Finset.sum_insert ha
+    rw [hfn, Finset.sum_insert ha, map_add]
+    exact (h a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
+
+/-- When each $f_i$ is strictly Fréchet differentiable at $z^*$, non-smooth Clarke criticality
+`IsConsensusClarkeCritical` coincides with smooth criticality `IsConsensusCritical`. -/
+theorem isConsensusClarkeCritical_iff_isConsensusCritical_of_hasStrictFDerivAt
+    {f : ι → EuclideanSpace ℝ κ → ℝ} {zStar : EuclideanSpace ℝ κ}
+    (hf : ∀ i : ι, HasStrictFDerivAt (f i)
+      (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ κ) (∇ (f i) zStar)) zStar) :
+    IsConsensusClarkeCritical f zStar ↔ IsConsensusCritical f zStar := by
+  have hsum := hasStrictFDerivAt_sum Finset.univ fun i _ ↦ hf i
+  have hset := hsum.clarkeGradSet_eq_singleton
+  have hdiff : ∀ i : ι, DifferentiableAt ℝ (f i) zStar :=
+    fun i ↦ (hf i).hasFDerivAt.differentiableAt
+  rw [isConsensusClarkeCritical_iff, hset, Set.mem_singleton_iff, isConsensusCritical_iff]
+  exact ⟨fun h ↦ ⟨hdiff, h.symm⟩, fun h ↦ h.2.symm⟩
+
+/-- The augmented Lagrangian Eq. (2):
 $\mathscr{L}_\rho(x, y, \lambda) = \sum_i f_i(x_i) + \sum_i \langle \lambda_i, x_i - y \rangle
 + \frac{\rho}{2} \sum_i \|x_i - y\|^2$. -/
 noncomputable def augLagrangian (f : ι → EuclideanSpace ℝ κ → ℝ) (ρ : ℝ)
@@ -368,14 +422,14 @@ noncomputable def augLagrangian (f : ι → EuclideanSpace ℝ κ → ℝ) (ρ :
 lemma augLagrangian_def (f : ι → EuclideanSpace ℝ κ → ℝ) (ρ : ℝ)
     (x : ι → EuclideanSpace ℝ κ) (y : EuclideanSpace ℝ κ) (lam : ι → EuclideanSpace ℝ κ) :
     augLagrangian f ρ x y lam =
-      ∑ i : ι, f i (x i) + ∑ i : ι, ⟪lam i, x i - y⟫_ℝ + (ρ / 2) * ∑ i : ι, ‖x i - y‖ ^ 2 := rfl
+      ∑ i : ι, f i (x i) + ∑ i : ι, ⟪lam i, x i - y⟫_ℝ + (ρ / 2) * ∑ i : ι, ‖x i - y‖ ^ 2 := by rfl
 
 @[simp, grind =] lemma augLagrangian_const (f : ι → EuclideanSpace ℝ κ → ℝ) (ρ : ℝ)
     (y : EuclideanSpace ℝ κ) (lam : ι → EuclideanSpace ℝ κ) :
     augLagrangian f ρ (fun _ ↦ y) y lam = ∑ i : ι, f i y := by
   simp [augLagrangian_def]
 
-/-- Classical C-ADMM iteration step `\eqref{eq: ADMM}`. -/
+/-- Classical C-ADMM iteration step Eq. (3). -/
 noncomputable def IsCadmmStep (f : ι → EuclideanSpace ℝ κ → ℝ) (ρ : ℝ)
     (y : EuclideanSpace ℝ κ) (lam xPlus : ι → EuclideanSpace ℝ κ)
     (yPlus : EuclideanSpace ℝ κ) (lamPlus : ι → EuclideanSpace ℝ κ) : Prop :=
@@ -391,9 +445,9 @@ lemma isCadmmStep_def (f : ι → EuclideanSpace ℝ κ → ℝ) (ρ : ℝ)
       ((∀ i : ι, IsMinOn (fun xᵢ ↦ f i xᵢ + ⟪lam i, xᵢ - y⟫_ℝ + (ρ / 2) * ‖xᵢ - y‖ ^ 2)
           Set.univ (xPlus i)) ∧
         yPlus = (Fintype.card ι : ℝ)⁻¹ • ∑ i : ι, (xPlus i + ρ⁻¹ • lam i) ∧
-        ∀ i : ι, lamPlus i = lam i + ρ • (xPlus i - yPlus)) := rfl
+        ∀ i : ι, lamPlus i = lam i + ρ • (xPlus i - yPlus)) := by rfl
 
-/-- Classical C-ALADIN iteration step `\eqref{eq: ALADIN}`. -/
+/-- Classical C-ALADIN iteration step Eq. (4). -/
 noncomputable def IsCaladinStep (f : ι → EuclideanSpace ℝ κ → ℝ) (ρ : ℝ)
     (B : ι → Matrix κ κ ℝ) (g : ι → EuclideanSpace ℝ κ)
     (y : EuclideanSpace ℝ κ) (lam xPlus : ι → EuclideanSpace ℝ κ)
@@ -415,7 +469,7 @@ lemma isCaladinStep_def (f : ι → EuclideanSpace ℝ κ → ℝ) (ρ : ℝ)
         IsMinOn (fun p : (ι → EuclideanSpace ℝ κ) × EuclideanSpace ℝ κ ↦
             ∑ i : ι, ((1 / 2 : ℝ) * quadForm (B i) (p.1 i) + ⟪g i, p.1 i⟫_ℝ))
           {p | ∀ i : ι, p.1 i + xPlus i = p.2} (fun i ↦ yPlus - xPlus i, yPlus) ∧
-        ∀ i : ι, mulVecLp (B i) (yPlus - xPlus i) + g i + lamPlus i = 0) := rfl
+        ∀ i : ι, mulVecLp (B i) (yPlus - xPlus i) + g i + lamPlus i = 0) := by rfl
 
 end ConsensusProblem
 
@@ -440,14 +494,14 @@ private lemma hasGradientAt_sum {α κ : Type*} [Fintype κ] (s : Finset α)
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- The $L_2$-proximal local objective `\eqref{eq: Proximal Term}`:
+/-- The $L_2$-proximal local objective Eq. (6):
 $F_i^z(x_i) = f_i(x_i) + \frac{\gamma}{2} \|x_i - z\|^2$. -/
 noncomputable def proxObj (f : EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ) (γ : ℝ)
     (x : EuclideanSpace ℝ κ) : ℝ :=
   f x + (γ / 2) * ‖x - z‖ ^ 2
 
 lemma proxObj_def (f : EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ) (γ : ℝ)
-    (x : EuclideanSpace ℝ κ) : proxObj f z γ x = f x + (γ / 2) * ‖x - z‖ ^ 2 := rfl
+    (x : EuclideanSpace ℝ κ) : proxObj f z γ x = f x + (γ / 2) * ‖x - z‖ ^ 2 := by rfl
 
 @[simp, grind =] lemma proxObj_self (f : EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ) (γ : ℝ) :
     proxObj f z γ z = f z := by
@@ -525,13 +579,13 @@ theorem strongConvexOn_proxObj_of_lipschitz_grad {f : EuclideanSpace ℝ κ → 
     NonsmoothOptimization.isWeaklyConvex_of_lipschitz_grad (fun x ↦ (hf x).hasGradientAt) hlip
   exact strongConvexOn_proxObj_of_isWeaklyConvex hwc z
 
-/-- Lower-level consensus objective $\sum_{i \in \iota} F_i^z(y)$ in `\eqref{eq: DOPT_C2}`. -/
+/-- Lower-level consensus objective $\sum_{i \in \iota} F_i^z(y)$ in Eq. (7). -/
 noncomputable def lowerLevelObj (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ) (γ : ℝ)
     (y : EuclideanSpace ℝ κ) : ℝ :=
   ∑ i : ι, proxObj (f i) z γ y
 
 lemma lowerLevelObj_def (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ) (γ : ℝ)
-    (y : EuclideanSpace ℝ κ) : lowerLevelObj f z γ y = ∑ i : ι, proxObj (f i) z γ y := rfl
+    (y : EuclideanSpace ℝ κ) : lowerLevelObj f z γ y = ∑ i : ι, proxObj (f i) z γ y := by rfl
 
 @[simp, grind =] lemma lowerLevelObj_self (f : ι → EuclideanSpace ℝ κ → ℝ)
     (z : EuclideanSpace ℝ κ) (γ : ℝ) : lowerLevelObj f z γ z = ∑ i : ι, f i z := by
@@ -545,7 +599,7 @@ lemma lowerLevelObj_eq_add_half_mul (f : ι → EuclideanSpace ℝ κ → ℝ)
     Finset.card_univ, nsmul_eq_mul]
   ring
 
-/-- First-order KKT predicate `\eqref{eq: lam}` for Problem `\eqref{eq: DOPT_C2}` at `(yStar,
+/-- First-order KKT predicate Eq. (47) for Problem Eq. (7) at `(yStar,
 lamStar)`: primal differentiability, stationarity $\nabla F_i^z(y^*) + \lambda_i^* = 0$, and
 dual balance $\sum_{i \in \iota} \lambda_i^* = 0$. -/
 noncomputable def IsLowerLevelKKT (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
@@ -559,15 +613,15 @@ lemma isLowerLevelKKT_def (f : ι → EuclideanSpace ℝ κ → ℝ) (z : Euclid
     IsLowerLevelKKT f z γ yStar lamStar =
       ((∀ i : ι, DifferentiableAt ℝ (f i) yStar) ∧
         (∀ i : ι, ∇ (proxObj (f i) z γ) yStar + lamStar i = 0) ∧
-        ∑ i : ι, lamStar i = 0) := rfl
+        ∑ i : ι, lamStar i = 0) := by rfl
 
-@[simp, grind =] lemma isLowerLevelKKT_iff {f : ι → EuclideanSpace ℝ κ → ℝ}
+@[grind =] lemma isLowerLevelKKT_iff {f : ι → EuclideanSpace ℝ κ → ℝ}
     {z : EuclideanSpace ℝ κ} {γ : ℝ} {yStar : EuclideanSpace ℝ κ}
     {lamStar : ι → EuclideanSpace ℝ κ} :
     IsLowerLevelKKT f z γ yStar lamStar ↔
       (∀ i : ι, DifferentiableAt ℝ (f i) yStar) ∧
         (∀ i : ι, ∇ (proxObj (f i) z γ) yStar + lamStar i = 0) ∧
-        ∑ i : ι, lamStar i = 0 := Iff.rfl
+        ∑ i : ι, lamStar i = 0 := by exact Iff.rfl
 
 lemma isLowerLevelKKT_sum_gradient_eq_zero {f : ι → EuclideanSpace ℝ κ → ℝ}
     {z yStar : EuclideanSpace ℝ κ} {γ : ℝ} {lamStar : ι → EuclideanSpace ℝ κ}
@@ -596,6 +650,111 @@ lemma exists_isLowerLevelKKT_of_isMinOn {f : ι → EuclideanSpace ℝ κ → �
     exact hhas.gradient
   rw [Finset.sum_neg_distrib, ← hgrad, gradient, hfderiv, map_zero, neg_zero]
 
+/-- Non-smooth Clarke KKT predicate for Problem Eq. (7) at `(yStar, lamStar)`:
+$-\lambda_i^* \in \partial_C F_i^z(y^*)$ for all $i \in \iota$ and dual balance
+$\sum_{i \in \iota} \lambda_i^* = 0$. -/
+noncomputable def IsLowerLevelKKTClarke (f : ι → EuclideanSpace ℝ κ → ℝ)
+    (z : EuclideanSpace ℝ κ) (γ : ℝ) (yStar : EuclideanSpace ℝ κ)
+    (lamStar : ι → EuclideanSpace ℝ κ) : Prop :=
+  (∀ i : ι, -lamStar i ∈ NonsmoothOptimization.clarkeGradSet (proxObj (f i) z γ) yStar) ∧
+    ∑ i : ι, lamStar i = 0
+
+lemma isLowerLevelKKTClarke_def (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
+    (γ : ℝ) (yStar : EuclideanSpace ℝ κ) (lamStar : ι → EuclideanSpace ℝ κ) :
+    IsLowerLevelKKTClarke f z γ yStar lamStar =
+      ((∀ i : ι, -lamStar i ∈ NonsmoothOptimization.clarkeGradSet (proxObj (f i) z γ) yStar) ∧
+        ∑ i : ι, lamStar i = 0) := by rfl
+
+@[grind =] lemma isLowerLevelKKTClarke_iff {f : ι → EuclideanSpace ℝ κ → ℝ}
+    {z : EuclideanSpace ℝ κ} {γ : ℝ} {yStar : EuclideanSpace ℝ κ}
+    {lamStar : ι → EuclideanSpace ℝ κ} :
+    IsLowerLevelKKTClarke f z γ yStar lamStar ↔
+      (∀ i : ι, -lamStar i ∈ NonsmoothOptimization.clarkeGradSet (proxObj (f i) z γ) yStar) ∧
+        ∑ i : ι, lamStar i = 0 := by exact Iff.rfl
+
+private lemma hasStrictFDerivAt_proxObj {f : EuclideanSpace ℝ κ → ℝ} {z x g : EuclideanSpace ℝ κ}
+    (γ : ℝ) (hf : HasStrictFDerivAt f (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ κ) g) x) :
+    HasStrictFDerivAt (proxObj f z γ)
+      (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ κ) (g + γ • (x - z))) x := by
+  have hsub : HasStrictFDerivAt (fun w : EuclideanSpace ℝ κ ↦ w - z)
+      (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ κ)) x :=
+    (hasStrictFDerivAt_id (𝕜 := ℝ) x).sub_const z
+  have hinner : HasStrictFDerivAt (fun w : EuclideanSpace ℝ κ ↦ ‖w - z‖ ^ 2)
+      ((2 : ℝ) • InnerProductSpace.toDual ℝ (EuclideanSpace ℝ κ) (x - z)) x := by
+    have h1 := hsub.inner ℝ hsub
+    have hfn : (fun w : EuclideanSpace ℝ κ ↦ ⟪w - z, w - z⟫_ℝ) = fun w ↦ ‖w - z‖ ^ 2 := by
+      ext w; exact real_inner_self_eq_norm_sq (w - z)
+    rw [hfn] at h1
+    convert h1 using 1
+    ext v
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+      InnerProductSpace.toDual_apply_apply, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.prod_apply, ContinuousLinearMap.id_apply, fderivInnerCLM_apply,
+      real_inner_comm]
+    ring
+  have hquad : HasStrictFDerivAt (fun w : EuclideanSpace ℝ κ ↦ (γ / 2) * ‖w - z‖ ^ 2)
+      (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ κ) (γ • (x - z))) x := by
+    convert hinner.const_mul (γ / 2) using 1
+    ext v
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+      InnerProductSpace.toDual_apply_apply, real_inner_smul_left]
+    ring
+  rw [show proxObj f z γ = fun w ↦ f w + (γ / 2) * ‖w - z‖ ^ 2 from rfl, map_add]
+  exact hf.add hquad
+
+/-- When each $f_i$ is strictly Fréchet differentiable at $y^*$, non-smooth Clarke KKT
+`IsLowerLevelKKTClarke` coincides with smooth KKT `IsLowerLevelKKT`. -/
+theorem isLowerLevelKKTClarke_iff_isLowerLevelKKT_of_hasStrictFDerivAt
+    {f : ι → EuclideanSpace ℝ κ → ℝ} {z yStar : EuclideanSpace ℝ κ} {γ : ℝ}
+    {lamStar : ι → EuclideanSpace ℝ κ}
+    (hf : ∀ i : ι, HasStrictFDerivAt (f i)
+      (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ κ) (∇ (f i) yStar)) yStar) :
+    IsLowerLevelKKTClarke f z γ yStar lamStar ↔ IsLowerLevelKKT f z γ yStar lamStar := by
+  have hdiff : ∀ i : ι, DifferentiableAt ℝ (f i) yStar :=
+    fun i ↦ (hf i).hasFDerivAt.differentiableAt
+  have hset : ∀ i : ι, NonsmoothOptimization.clarkeGradSet (proxObj (f i) z γ) yStar =
+      {∇ (proxObj (f i) z γ) yStar} := fun i ↦ by
+    rw [gradient_proxObj γ (hdiff i)]
+    exact (hasStrictFDerivAt_proxObj γ (hf i)).clarkeGradSet_eq_singleton
+  rw [isLowerLevelKKTClarke_iff, isLowerLevelKKT_iff]
+  constructor
+  · rintro ⟨hsub, hsum⟩
+    refine ⟨hdiff, fun i ↦ ?_, hsum⟩
+    have hi := hsub i
+    rw [hset i, Set.mem_singleton_iff] at hi
+    rw [← hi, neg_add_cancel]
+  · rintro ⟨_, hstat, hsum⟩
+    refine ⟨fun i ↦ ?_, hsum⟩
+    rw [hset i, Set.mem_singleton_iff]
+    rw [eq_neg_of_add_eq_zero_right (hstat i), neg_neg]
+
+/-- For convex, continuous proximal objectives $F_i^z$, any non-smooth Clarke KKT point
+`(yStar, lamStar)` is a global minimizer of Problem Eq. (7) (`lowerLevelObj f z γ`). -/
+theorem isMinOn_lowerLevel_of_isLowerLevelKKTClarke {f : ι → EuclideanSpace ℝ κ → ℝ}
+    {z yStar : EuclideanSpace ℝ κ} {γ : ℝ} {lamStar : ι → EuclideanSpace ℝ κ}
+    (hconv : ∀ i : ι, ConvexOn ℝ Set.univ (proxObj (f i) z γ))
+    (hcont : ∀ i : ι, ContinuousAt (f i) yStar)
+    (hkkt : IsLowerLevelKKTClarke f z γ yStar lamStar) :
+    IsMinOn (lowerLevelObj f z γ) Set.univ yStar := by
+  intro w _
+  have hcont_prox : ∀ i : ι, ContinuousAt (proxObj (f i) z γ) yStar := fun i ↦
+    (hcont i).add (continuousAt_const.mul ((continuousAt_id.sub continuousAt_const).norm.pow 2))
+  have hle : ∀ i : ι,
+      proxObj (f i) z γ yStar + ⟪-lamStar i, w - yStar⟫_ℝ ≤ proxObj (f i) z γ w := fun i ↦ by
+    have hmem := (isLowerLevelKKTClarke_iff.mp hkkt).1 i
+    rw [NonsmoothOptimization.clarkeGradSet_eq_subdifferential_of_convexOn (hconv i) (hcont_prox i),
+      ← TauCeti.strongSubdifferential_zero] at hmem
+    have hreal := TauCeti.toReal_add_le_toReal_of_mem_strongSubdifferential hmem (y := w)
+      (EReal.coe_ne_top _)
+    simpa only [EReal.toReal_coe, zero_div, zero_mul, add_zero] using hreal
+  have hsum_le : ∑ i : ι, (proxObj (f i) z γ yStar + ⟪-lamStar i, w - yStar⟫_ℝ) ≤
+      ∑ i : ι, proxObj (f i) z γ w := Finset.sum_le_sum fun i _ ↦ hle i
+  have hsum_inner : ∑ i : ι, ⟪-lamStar i, w - yStar⟫_ℝ = 0 := by
+    rw [← sum_inner, Finset.sum_neg_distrib, (isLowerLevelKKTClarke_iff.mp hkkt).2, neg_zero,
+      inner_zero_left]
+  rw [Finset.sum_add_distrib, hsum_inner, add_zero] at hsum_le
+  exact hsum_le
+
 private lemma strongConvexOn_sum {α : Type*} [Fintype α]
     {g : α → EuclideanSpace ℝ κ → ℝ} {m : α → ℝ}
     (hg : ∀ i, StrongConvexOn Set.univ (m i) (g i)) :
@@ -611,7 +770,7 @@ private lemma strongConvexOn_sum {α : Type*} [Fintype α]
           ← Finset.sum_div, ← Finset.sum_mul]
 
 /-- Under strong convexity of each $F_i^z$ (for example with $\gamma > \mu_0$ for $\mu_0$-weakly
-convex $f_i$), the lower-level problem `\eqref{eq: DOPT_C2}` admits a unique global minimizer. -/
+convex $f_i$), the lower-level problem Eq. (7) admits a unique global minimizer. -/
 theorem existsUnique_isMinOn_lowerLevel {f : ι → EuclideanSpace ℝ κ → ℝ}
     {z : EuclideanSpace ℝ κ} {γ : ℝ} {μ : ι → ℝ} (hμ : 0 < ∑ i : ι, μ i)
     (hsc : ∀ i : ι, StrongConvexOn Set.univ (μ i) (proxObj (f i) z γ))
@@ -706,7 +865,7 @@ section MeritFunctions
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- Local sub-problem $\ell_1$-norm merit function `\eqref{eq: merit}`:
+/-- Local sub-problem $\ell_1$-norm merit function Eq. (8):
 $\Phi_i^{(z, y)}(x_i) = F_i^z(x_i) + \sigma_i \|x_i - y\|_1$. -/
 noncomputable def subMerit (f : EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ) (γ σ : ℝ)
     (y x : EuclideanSpace ℝ κ) : ℝ :=
@@ -714,14 +873,14 @@ noncomputable def subMerit (f : EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpa
 
 lemma subMerit_def (f : EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ) (γ σ : ℝ)
     (y x : EuclideanSpace ℝ κ) :
-    subMerit f z γ σ y x = proxObj f z γ x + σ * l1Norm (x - y) := rfl
+    subMerit f z γ σ y x = proxObj f z γ x + σ * l1Norm (x - y) := by rfl
 
 @[simp, grind =] lemma subMerit_self (f : EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ σ : ℝ) (y : EuclideanSpace ℝ κ) :
     subMerit f z γ σ y y = proxObj f z γ y := by
   simp [subMerit_def]
 
-/-- Lower-level $\ell_1$-norm merit function `\eqref{eq: Merit}`:
+/-- Lower-level $\ell_1$-norm merit function Eq. (9):
 $\Phi^{(z, y)}(x) = \sum_{i \in \iota} F_i^z(x_i) + \sum_{i \in \iota} \sigma_i \|x_i - y\|_1$. -/
 noncomputable def meritFun (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ) (γ : ℝ)
     (σ : ι → ℝ) (y : EuclideanSpace ℝ κ) (x : ι → EuclideanSpace ℝ κ) : ℝ :=
@@ -730,7 +889,7 @@ noncomputable def meritFun (f : ι → EuclideanSpace ℝ κ → ℝ) (z : Eucli
 lemma meritFun_def (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ) (γ : ℝ)
     (σ : ι → ℝ) (y : EuclideanSpace ℝ κ) (x : ι → EuclideanSpace ℝ κ) :
     meritFun f z γ σ y x =
-      ∑ i : ι, proxObj (f i) z γ (x i) + ∑ i : ι, σ i * l1Norm (x i - y) := rfl
+      ∑ i : ι, proxObj (f i) z γ (x i) + ∑ i : ι, σ i * l1Norm (x i - y) := by rfl
 
 lemma meritFun_eq_sum_subMerit (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ : ℝ) (σ : ι → ℝ) (y : EuclideanSpace ℝ κ) (x : ι → EuclideanSpace ℝ κ) :
@@ -742,7 +901,7 @@ lemma meritFun_eq_sum_subMerit (f : ι → EuclideanSpace ℝ κ → ℝ) (z : E
     meritFun f z γ σ y (fun _ ↦ y) = lowerLevelObj f z γ y := by
   simp [meritFun_def, lowerLevelObj_def]
 
-/-- Fundamental merit-objective identity `\eqref{eq: equal}`:
+/-- Fundamental merit-objective identity Eq. (10):
 $\Phi^{(z, z)}(z, \dots, z) = \sum_{i \in \iota} f_i(z)$. -/
 theorem meritFun_self_const (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ : ℝ) (σ : ι → ℝ) :
@@ -755,29 +914,29 @@ section Increments
 
 variable {ι κ : Type*}
 
-/-- Local primal update increment $\Delta x_i = x_i^+ - y$ in `\eqref{eq: increment}`. -/
+/-- Local primal update increment $\Delta x_i = x_i^+ - y$ in Eq. (11). -/
 def localIncrement (xPlus : ι → EuclideanSpace ℝ κ) (y : EuclideanSpace ℝ κ) :
     ι → EuclideanSpace ℝ κ :=
   fun i ↦ xPlus i - y
 
 lemma localIncrement_def (xPlus : ι → EuclideanSpace ℝ κ) (y : EuclideanSpace ℝ κ) :
-    localIncrement xPlus y = fun i ↦ xPlus i - y := rfl
+    localIncrement xPlus y = fun i ↦ xPlus i - y := by rfl
 
 @[simp, grind =] lemma localIncrement_apply (xPlus : ι → EuclideanSpace ℝ κ)
     (y : EuclideanSpace ℝ κ) (i : ι) :
-    localIncrement xPlus y i = xPlus i - y := rfl
+    localIncrement xPlus y i = xPlus i - y := by rfl
 
-/-- Consensus step increment $\Delta \tilde{x}_i = y^+ - x_i^+$ in `\eqref{eq: increment}`. -/
+/-- Consensus step increment $\Delta \tilde{x}_i = y^+ - x_i^+$ in Eq. (11). -/
 def consensusIncrement (yPlus : EuclideanSpace ℝ κ) (xPlus : ι → EuclideanSpace ℝ κ) :
     ι → EuclideanSpace ℝ κ :=
   fun i ↦ yPlus - xPlus i
 
 lemma consensusIncrement_def (yPlus : EuclideanSpace ℝ κ) (xPlus : ι → EuclideanSpace ℝ κ) :
-    consensusIncrement yPlus xPlus = fun i ↦ yPlus - xPlus i := rfl
+    consensusIncrement yPlus xPlus = fun i ↦ yPlus - xPlus i := by rfl
 
 @[simp, grind =] lemma consensusIncrement_apply (yPlus : EuclideanSpace ℝ κ)
     (xPlus : ι → EuclideanSpace ℝ κ) (i : ι) :
-    consensusIncrement yPlus xPlus i = yPlus - xPlus i := rfl
+    consensusIncrement yPlus xPlus i = yPlus - xPlus i := by rfl
 
 end Increments
 

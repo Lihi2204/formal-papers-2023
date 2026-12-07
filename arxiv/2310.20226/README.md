@@ -1,5 +1,7 @@
 # Value sets of non-permutation polynomials over the residue class rings of integers (`arxiv-2310.20226`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system, `0` `sorry`, standard Lean axioms `[propext, Classical.choice, Quot.sound]`) formalization of:
 
 > Shikui Shang, *Value sets of non-permutation polynomials over the residue class rings of integers*, `arXiv:2310.20226v1` (2023 preprint; published in *The Ramanujan Journal* (2025), DOI `10.1007/s11139-025-01066-x`).

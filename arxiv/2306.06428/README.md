@@ -1,5 +1,7 @@
 # Nijenhuis Operators on Leibniz Algebras (`arXiv:2306.06428v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Bibhash Mondal and Ripan Saha, *Nijenhuis operators on Leibniz algebras*, `arXiv:2306.06428v1` (https://arxiv.org/abs/2306.06428), *Journal of Geometry and Physics* (2024), DOI: https://doi.org/10.1016/j.geomphys.2023.105057.

@@ -34,8 +34,8 @@ import Mathlib.Tactic.Ring
 # Duality Symplectic Form, Symplectic Gradients, and Hamiltonian Dynamics
 
 This module formalizes Section 1 of Marius Buliga, *Dissipation and the information content of the
-deviation from hamiltonian dynamics* (`arXiv:2304.14158v1`, Version: 27.04.2023), building on the
-shared definitions in `Papers.arxiv-2304.14158.Defs`.
+deviation from hamiltonian dynamics* (`arXiv:2304.14158v2`, Version: 27.04.2023), building on the
+shared definitions in `Papers.arxiv_2304_14158.Defs`.
 
 ## Main declarations
 
@@ -61,9 +61,9 @@ shared definitions in `Papers.arxiv-2304.14158.Defs`.
 
 * Topological dual pair and symplectic form (`main.tex:160–167`): `IsTopDualPair.*`,
   `dualitySymplecticForm_continuous_{left,right}`, `dualitySymplecticForm_represents_dual*`.
-* Partial derivatives and symplectic gradient (`\label{sympgrad}`, `main.tex:169–184`):
+* Partial derivatives and symplectic gradient (Eq. (1), `main.tex:169–184`):
   `HasPartial{T,P,Q}.unique`, `partial{T,P,Q}_eq_of_hasPartial{T,P,Q}`, `symplecticGradient_*`.
-* Hamilton's equations and energy conservation (`\label{hamilton}`, `main.tex:188–206`):
+* Hamilton's equations and energy conservation (Eq. (2), `main.tex:188–206`):
   `hasHamiltonianChainRule_of_contDiffBastianiOn`, `hasDerivAt_hamiltonian_of_isHamiltonianCurve`,
   `deriv_hamiltonian_sub_partialT_eq_zero`, `isHamiltonianCurve_iff_components`.
 

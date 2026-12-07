@@ -1,5 +1,7 @@
 # On the Equivalence of Geometric and Descriptor Representations of Linear Port-Hamiltonian Systems (`arXiv:2305.08270v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Hannes Gernandt, Friedrich Philipp, Till Preuster, and Manuel Schaller, *"On the equivalence of geometric and descriptor representations of linear port-Hamiltonian systems"* (`arXiv:2305.08270v1`).
 
 ## Source & Attribution

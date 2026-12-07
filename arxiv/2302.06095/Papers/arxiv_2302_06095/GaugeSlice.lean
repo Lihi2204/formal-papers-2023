@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: S. N. Storchak, "On the geometric
    representation of the path integral reduction Jacobian in the path integral for interacting
    systems: The case of dependent coordinates in the description of reduced motion on the orbit
-   space", arXiv:2302.06095 (v1), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
+   space", arXiv:2302.06095 (v2), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
 
 This module defines the coordinate partial-derivative API (`pderiv`), the principal-bundle
 gauge-fixing chart `GaugeSlice`, and all core Section 2, Section 3, Section 4, and Appendix A
-geometric tensors and operators of `arXiv:2302.06095v1`, proved under standard Lean axioms.
+geometric tensors and operators of `arXiv:2302.06095v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ geometric tensors and operators of `arXiv:2302.06095v1`, proved under standard L
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2302.06095v1`):
+- `main.tex` (`arXiv:2302.06095v2`):
   Section 2 (lines 96–465), Section 3 (lines 471–601), Section 4 (lines 1462–1479),
   Appendix A (lines 1484–1638).
 

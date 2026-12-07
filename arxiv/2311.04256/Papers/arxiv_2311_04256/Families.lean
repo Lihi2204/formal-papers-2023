@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 - Title: Foundational theories of hesitant fuzzy sets and families of hesitant fuzzy sets
 - Authors: Shizhan Lu, Zeshui Xu, Zhu Fu, Longsheng Cheng, Tongbin Yang
-- Source: arXiv:2311.04256 (v1), https://arxiv.org/abs/2311.04256
+- Source: arXiv:2311.04256 (v4), https://arxiv.org/abs/2311.04256
 - Copyright: Copyright © 2023–2025 Shizhan Lu, Zeshui Xu, Zhu Fu, Longsheng Cheng, Tongbin Yang
 - License: Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/
@@ -33,7 +33,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Foundations of Families of Hesitant Fuzzy Sets
 
-This module formalizes Section 3 of `arXiv:2311.04256v1`, covering finite families of hesitant
+This module formalizes Section 3 of `arXiv:2311.04256v4`, covering finite families of hesitant
 fuzzy sets `ℋ : Finset (HesitantFuzzySet U)`, family union `⋃ {H : H ∈ ℋ}` and family
 intersection `⋂ {H : H ∈ ℋ}`, their lower and upper bounds, and the inclusion theorems
 comparing family intersections and unions.

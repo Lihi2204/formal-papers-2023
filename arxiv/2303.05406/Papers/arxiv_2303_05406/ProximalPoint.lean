@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Horaţiu Cheval, Laurenţiu Leuştean, "Linear
-   rates of asymptotic regularity for Halpern-type iterations", arXiv:2303.05406 (v1),
+   rates of asymptotic regularity for Halpern-type iterations", arXiv:2303.05406 (v3),
    https://arxiv.org/abs/2303.05406. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.Optimization.MonotoneOperator.JointResolvent
 # Linear Rates of Asymptotic Regularity for Halpern-Type Proximal Point Algorithms
 
 This module formalizes Sections 3.4--3.6 of Horațiu Cheval and Laurențiu Leuștean,
-*Linear rates of asymptotic regularity for Halpern-type iterations* (`arXiv:2303.05406v1`,
+*Linear rates of asymptotic regularity for Halpern-type iterations* (`arXiv:2303.05406v3`,
 `main.tex`), covering the Halpern-type abstract proximal point
 algorithm (HAPPA) in $W$-hyperbolic spaces, the Halpern-type proximal point algorithm (HPPA) for
 maximally monotone operators on real Hilbert spaces, and the proximal point algorithm with Jost

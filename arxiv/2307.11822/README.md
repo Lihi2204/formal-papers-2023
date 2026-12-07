@@ -1,5 +1,7 @@
 # Sign Regular Matrices and Variation Diminution (`arXiv:2307.11822`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Projesh Nath Choudhury and Shivangi Yadav, *Sign regular matrices and
 variation diminution: single-vector tests and characterizations, following Schoenberg,
 Gantmacher–Krein, and Motzkin*.
@@ -19,7 +21,7 @@ $\mathrm{adj}(A) = 1$ for $1 \times 1$ matrices) are handled directly in the for
 - **Title**: *Sign regular matrices and variation diminution: Single-vector tests and
   characterizations, following Schoenberg, Gantmacher–Krein, and Motzkin*
 - **Author(s)**: Projesh Nath Choudhury, Shivangi Yadav
-- **Source**: https://arxiv.org/abs/2307.11822 (`arXiv:2307.11822`; compiled LaTeX source
+- **Source**: https://arxiv.org/abs/2307.11822 (`arXiv:2307.11822v3`; compiled LaTeX source
   `SSR-VD-v7.tex`)
 - **Published Version**: *Proceedings of the American Mathematical Society* (published 2024-12-06),
   https://doi.org/10.1090/proc/17026

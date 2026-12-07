@@ -1,5 +1,7 @@
 # Formalization of arXiv:2303.09276v1 (`Papers/arxiv-2303.09276`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yan Li, *"On coupled envelope evolution equations in the Hamiltonian theory of nonlinear surface gravity waves"* (`arXiv:2303.09276v1`, *J. Fluid Mech.* 2023, DOI `10.1017/jfm.2023.205`).
 
 ## Source & Attribution

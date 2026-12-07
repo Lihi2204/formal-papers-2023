@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2311.05233"
     source_category: "arxiv"
     arxiv: "2311.05233"
+    arxiv_version: "v1"
     doi: "10.55730/1300-0098.3504"
     venue: "Published (math.RA, DOI 10.55730/1300-0098.3504)"
 

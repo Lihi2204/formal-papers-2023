@@ -1,14 +1,16 @@
-# Rudin–Shapiro Sums Via Automata Theory and Logic (`arXiv:2302.00405v1`)
+# Rudin–Shapiro Sums Via Automata Theory and Logic (`arXiv:2302.00405v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Narad Rampersad and Jeffrey Shallit, *Rudin-Shapiro Sums Via Automata
-Theory and Logic* (`arXiv:2302.00405v1`, 2023).
+Theory and Logic* (`arXiv:2302.00405v3`, 2023).
 
 ## Formalization Notes
 
 Notes on compiled statements and figures in Narad Rampersad and Jeffrey Shallit, *Rudin-Shapiro
-Sums Via Automata Theory and Logic* (`arXiv:2302.00405v1`, `rssums3.tex`):
+Sums Via Automata Theory and Logic* (`arXiv:2302.00405v3`, `rssums3.tex`):
 
-1. **Zero count of $t(n)$ on $[0, 4^m / 2)$ at $m = 0$ (`rssums3.tex:1190`, `arXiv:2302.00405v1`,
+1. **Zero count of $t(n)$ on $[0, 4^m / 2)$ at $m = 0$ (`rssums3.tex:1190`, `arXiv:2302.00405v3`,
    Section 9, Theorem 28, part (a))**
    - **Compiled statement**: For $n \in [0, 4^m / 2)$, $0$ appears as a value of $t(n)$ exactly
      $2^{m - 1}$ times, and $k$ appears exactly $2^m - k$ times for $1 \le k < 2^m$.
@@ -27,7 +29,7 @@ Sums Via Automata Theory and Logic* (`arXiv:2302.00405v1`, `rssums3.tex`):
      `Papers.arxiv_2302_00405.card_rudinShapiroT_eq_lt_half_four_pow`
      (`Papers/arxiv_2302_00405/PreimageCounting.lean`).
 
-2. **Maximum of $s'(n)$ on $[4^k, 4^{k + 1})$ (`rssums3.tex:1416-1421`, `arXiv:2302.00405v1`,
+2. **Maximum of $s'(n)$ on $[4^k, 4^{k + 1})$ (`rssums3.tex:1416-1421`, `arXiv:2302.00405v3`,
    Section 11, Theorem 33, part (c), second paragraph)**
    - **Compiled statement**: For $k \ge 0$, the maximum value of $s'(n)$ for
      $n \in [4^k, 4^{k + 1})$ is $3 \cdot 4^{k - 1} - 2$ and $s'(n)$ attains this value only when
@@ -45,7 +47,7 @@ Sums Via Automata Theory and Logic* (`arXiv:2302.00405v1`, `rssums3.tex`):
      `Papers.arxiv_2302_00405.rudinShapiroSPrime_eq_max_four_pow_iff`
      (`Papers/arxiv_2302_00405/ZeroZeroExtrema.lean`).
 
-3. **Upper bound for $t'(n)$ (`rssums3.tex:1435-1436`, `arXiv:2302.00405v1`, Section 11,
+3. **Upper bound for $t'(n)$ (`rssums3.tex:1435-1436`, `arXiv:2302.00405v3`, Section 11,
    Theorem 33, part (f))**
    - **Compiled statement**: For $n \ge 0$ we have $-\sqrt{24n/7} \le t'(n) \le 0$.
    - **Note**: As seen in Table 2 (`rssums3.tex:1368`) and the preceding remark working with
@@ -66,7 +68,7 @@ Sums Via Automata Theory and Logic* (`arXiv:2302.00405v1`, `rssums3.tex`):
 - **Title**: *Rudin-Shapiro Sums Via Automata Theory and Logic*
 - **Author(s)**: Narad Rampersad, Jeffrey Shallit
 - **Copyright**: Copyright © 2023 Narad Rampersad, Jeffrey Shallit (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.00405 (`arXiv:2302.00405v1`); arXiv math.NT (2023)
+- **Source**: https://arxiv.org/abs/2302.00405 (`arXiv:2302.00405v3`); arXiv math.NT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

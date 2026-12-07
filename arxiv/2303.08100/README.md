@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2303.08100v1` — *A short note on number fields defined by exponential Taylor polynomials*
+# Formalization of `arXiv:2303.08100v2` — *A short note on number fields defined by exponential Taylor polynomials*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All theorem and corollary statements in `arXiv:2303.08100v1` hold as stated without modification. In Section 2 (proof of Theorem 1.2, lines 344–346), when $p \mid n$ (for instance $n = 4, p = 2$), the smallest index $0 \le i \le n - 2$ satisfying $p \mid (n - i)$ is $i = 0$ rather than an index not divisible by $p$; the reduced upper factor $\overline{A}(x) = 1$ remains separable over $\mathbb{Z}/p\mathbb{Z}$, so the proof conclusion is unaffected. See [Formalization Notes](#formalization-notes) for details, Lean counterexamples (`Papers.arxiv_2303_08100.not_forall_isLeast_dvd_sub_not_dvd_four_two`, `Papers.arxiv_2303_08100.exists_isLeast_dvd_sub_and_dvd_of_dvd`), and the uniform separability theorem (`Papers.arxiv_2303_08100.separable_map_zmod_scaledExpTaylorUpper`).
+All theorem and corollary statements in `arXiv:2303.08100v2` hold as stated without modification. In Section 2 (proof of Theorem 1.2, lines 344–346), when $p \mid n$ (for instance $n = 4, p = 2$), the smallest index $0 \le i \le n - 2$ satisfying $p \mid (n - i)$ is $i = 0$ rather than an index not divisible by $p$; the reduced upper factor $\overline{A}(x) = 1$ remains separable over $\mathbb{Z}/p\mathbb{Z}$, so the proof conclusion is unaffected. See [Formalization Notes](#formalization-notes) for details, Lean counterexamples (`Papers.arxiv_2303_08100.not_forall_isLeast_dvd_sub_not_dvd_four_two`, `Papers.arxiv_2303_08100.exists_isLeast_dvd_sub_and_dvd_of_dvd`), and the uniform separability theorem (`Papers.arxiv_2303_08100.separable_map_zmod_scaledExpTaylorUpper`).
 
-All theorem and corollary statements in `arXiv:2303.08100v1` (Theorem 1.1, Theorem 1.2, and Corollary 1.3) hold as stated without modification. We record one boundary note in an intermediate step of the proof of Theorem 1.2:
+All theorem and corollary statements in `arXiv:2303.08100v2` (Theorem 1.1, Theorem 1.2, and Corollary 1.3) hold as stated without modification. We record one boundary note in an intermediate step of the proof of Theorem 1.2:
 
-1. **Section 2, proof of Theorem 1.2, `main.tex`, lines 344–346 (`arXiv:2303.08100v1`)**:
+1. **Section 2, proof of Theorem 1.2, `main.tex`, lines 344–346 (`arXiv:2303.08100v2`)**:
    - **Compiled source statement**: Assuming $p$ is a prime dividing $n!$ ($n \ge 1$) and letting $i$ ($0 \le i \le n - 2$) denote the smallest index such that $p \mid (n - i)$, lines 345–346 state: *"Note that $p$ can not divide $i$, because if $p$ divides $i$, then in view of $p|(n-i)$, we have $p|n$, which contradicts the definition of $i$. So keeping in mind that $p\nmid i$, the polynomial $x^i+\bar{n}x^{i-1} + \cdots +\overline{\frac{n!}{(n-i)!}}$ belonging to $\mathbb{Z}/p\mathbb{Z}[x]$ is a separable polynomial."*
    - **Boundary discrepancy**: The unique smallest nonnegative index $0 \le i \le n - 2$ satisfying $p \mid (n - i)$ is $i = n \bmod p$ (`Papers.arxiv_2303_08100.isLeast_dvd_sub_eq_mod`). When $p \nmid n$, one has $1 \le i < p$, so $p \nmid i$ holds (`Papers.arxiv_2303_08100.not_dvd_of_isLeast_dvd_sub_iff`). When $p \mid n$ (for instance $n = 4, p = 2$, which satisfies $n \ge 1$, $p$ prime, and $p \mid n!$), the index $j = 0$ already satisfies $0 \le 0 \le n - 2$ and $p \mid (n - 0)$, so the smallest such index is $i = 0$ itself rather than a positive index contradicted by $j = 0$, and $p \mid 0$ holds in standard arithmetic.
    - **Lean counterexamples (`Papers/arxiv-2303.08100/ModularFactorization.lean`)**:
@@ -20,7 +22,7 @@ All theorem and corollary statements in `arXiv:2303.08100v1` (Theorem 1.1, Theor
 
 - **Title**: *A short note on number fields defined by exponential Taylor polynomials*
 - **Author(s)**: Anuj Jakhar and Srinivas Kotyada
-- **Source**: https://arxiv.org/abs/2303.08100 (`arXiv:2303.08100v1`, March 10, 2023; `main.tex`)
+- **Source**: https://arxiv.org/abs/2303.08100 (`arXiv:2303.08100v2`, March 10, 2023; `main.tex`)
 - **Copyright**: Copyright © 2023 Anuj Jakhar and Srinivas Kotyada (retained under the Creative Commons Attribution 4.0 International license).
 - **Source Paper License**: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is provided "as-is" and without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,7 +30,7 @@ All theorem and corollary statements in `arXiv:2303.08100v1` (Theorem 1.1, Theor
 
 ## Scope
 
-This directory provides a complete, unconditional formalization of `arXiv:2303.08100v1` in Lean 4 (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero megatheorem axioms, and zero conditional or open-conjecture hypotheses. All declarations in `Papers/arxiv-2303.08100/` reside strictly inside `namespace Papers.arxiv_2303_08100`.
+This directory provides a complete, unconditional formalization of `arXiv:2303.08100v2` in Lean 4 (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero megatheorem axioms, and zero conditional or open-conjecture hypotheses. All declarations in `Papers/arxiv-2303.08100/` reside strictly inside `namespace Papers.arxiv_2303_08100`.
 
 All external results cited in the paper are proved from first principles in the dependency stack:
 - **Schur–Coleman irreducibility and discriminant of exponential Taylor polynomials** (Schur 1930; Coleman 1987): proved via $p$-adic Newton polygons, Dumas's primitive lattice-multiplicity decomposition, Lucas's congruence, and Sylvester resultants in `PaperLib.NumberTheory.NewtonPolygon.ExponentialTaylor`.

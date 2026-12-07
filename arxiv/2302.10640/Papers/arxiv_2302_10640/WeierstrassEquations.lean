@@ -66,7 +66,7 @@ characteristic, proved under standard Lean axioms.
 
 Formalizes Subsections 2.1 and 2.2 (`main.tex` lines 107–109, 121–214) of David Kurniadi Angdinata
 and Junyan Xu, *An Elementary Formal Proof of the Group Law on Weierstrass Elliptic Curves in any
-Characteristic*, `arXiv:2302.10640v1`:
+Characteristic*, `arXiv:2302.10640v2`:
 
 * Weierstrass curves, unit discriminant, standard quantities `b₂, b₄, b₆, b₈, Δ`, and variable
   changes (`main.tex` lines 107–109, 121–173): `b₂_eq` .. `Δ_eq_expanded`,

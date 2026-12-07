@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mumtaz Hussain, Junjie Shi, "An
-   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v1.
+   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module combines the iterated covering upper bound from `AdditiveCover` with
 coordinate-product tail Cantor–Frostman lower bound from `CantorFrostman` to establish the exact
 Hausdorff dimension formulas for the simultaneous exponentially shrinking Diophantine set
 $\Lambda_d^{\boldsymbol{\theta}}(\tau)$ in *An exponentially shrinking problem* by Mumtaz Hussain
-and Junjie Shi (`arXiv:2302.10379v1`):
+and Junjie Shi (`arXiv:2302.10379v2`):
 
 1. **Homogeneous open-neighborhood and full-cube Hausdorff dimension**: for every dimension
    $d \in \mathbb{N}$, approximation exponent $\tau > 0$, coordinate threshold $\varepsilon > 0$,

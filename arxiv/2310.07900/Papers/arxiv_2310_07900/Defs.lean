@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruchira Ray, Marco Avella Medina, Cynthia
-   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v1),
+   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v2),
    https://arxiv.org/abs/2310.07900, DOI: https://doi.org/10.1109/Allerton58177.2023.10313460.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,58 +23,65 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 Formalizes the definitions, density normalizations, tensor moment norms, likelihood-ratio
 deviation functions, Bayes estimator, and regularity assumptions `(A0)`–`(A3)` of Ruchira Ray,
 Marco Avella Medina, and Cynthia Rush, *Asymptotics for power posterior mean estimation*
-(`arXiv:2310.07900v1`, Section II).
+(`arXiv:2310.07900v2`, Section II).
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.07900».posPart`, `Papers.«arxiv-2310.07900».negPart`: positive and negative
+* `Papers.arxiv_2310_07900.posPart`, `Papers.arxiv_2310_07900.negPart`: positive and negative
   part functions $\{x\}^+ = \max\{0, x\}$ and $\{x\}^- = \max\{0, -x\}$ and their elementary
   monotone scaling inequalities.
-* `Papers.«arxiv-2310.07900».tensorOneNorm`: the $1$-norm $\|h^{\otimes k}\|_1$ of the $k$-th
+* `Papers.arxiv_2310_07900.tensorOneNorm`: the $1$-norm $\|h^{\otimes k}\|_1$ of the $k$-th
   tensor power of $h \in \mathbb{R}^p$, its factorization as $\|h\|_1^k$, and the Euclidean bound
   $\|h^{\otimes k}\|_1 \le p^{k/2} \|h\|_2^k$.
-* `Papers.«arxiv-2310.07900».powerPosteriorNormConst`,
-  `Papers.«arxiv-2310.07900».powerPosteriorDensity`,
-  `Papers.«arxiv-2310.07900».scaledPowerPosteriorDensity`,
-  `Papers.«arxiv-2310.07900».scaledLimitingGaussianDensity`: the $\alpha$-posterior density
+* `Papers.arxiv_2310_07900.powerPosteriorNormConst`,
+  `Papers.arxiv_2310_07900.powerPosteriorDensity`,
+  `Papers.arxiv_2310_07900.scaledPowerPosteriorDensity`,
+  `Papers.arxiv_2310_07900.scaledLimitingGaussianDensity`: the $\alpha$-posterior density
   $\pi_{n,\alpha}(\theta \mid X^n)$, its LAN-scaled density $\pi_{n,\alpha}^{LAN}(h \mid X^n)$,
   the limiting Gaussian density $\phi_n(h)$, and unit-integral properties (Remark 1).
-* `Papers.«arxiv-2310.07900».bayesEstimator`: the $\alpha$-posterior mean point estimator
+* `Papers.arxiv_2310_07900.bayesEstimator`: the $\alpha$-posterior mean point estimator
   $\hat{\theta}^B = \int \theta\,\pi_{n,\alpha}(\theta \mid X^n)\,d\theta$ and its LAN centering
   identity.
-* `Papers.«arxiv-2310.07900».lrRatioPos`, `Papers.«arxiv-2310.07900».lrRatioNeg`: the
+* `Papers.arxiv_2310_07900.lrRatioPos`, `Papers.arxiv_2310_07900.lrRatioNeg`: the
   likelihood-ratio discrepancy functions $f_n^+(g, h)$ and $f_n^-(g, h)$ and their swap symmetry.
-* `Papers.«arxiv-2310.07900».IsRegularStatisticalModel`,
-  `Papers.«arxiv-2310.07900».AssumptionA0`, `Papers.«arxiv-2310.07900».AssumptionA1`,
-  `Papers.«arxiv-2310.07900».AssumptionA2`, `Papers.«arxiv-2310.07900».AssumptionA3`: the model
+* `Papers.arxiv_2310_07900.IsRegularStatisticalModel`,
+  `Papers.arxiv_2310_07900.AssumptionA0`, `Papers.arxiv_2310_07900.AssumptionA1`,
+  `Papers.arxiv_2310_07900.AssumptionA2`, `Papers.arxiv_2310_07900.AssumptionA3`: the model
   regularity and asymptotic assumptions `(A0)`–`(A3)`.
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2310.07900v1`, Section II):
+From `conference_101719.tex` (`arXiv:2310.07900v2`, Section II):
 
-* Eq. (1) (`\label{alphaposterior}`): `powerPosteriorNormConst`, `powerPosteriorDensity`.
-* Section II-B (`\label{sec:assumptions}`): `IsRegularStatisticalModel`, `AssumptionA0`,
+* Eq. (1) (line 87): `powerPosteriorNormConst`, `powerPosteriorDensity`.
+* Section II-B (lines 91–110): `IsRegularStatisticalModel`, `AssumptionA0`,
   `AssumptionA1`, `AssumptionA2`, `AssumptionA3`.
-* Eq. (5) (`\label{eq:tensor_norm}`) and Eq. (8) (`\label{eq:tensor_norm_bound}`):
+* Eq. (5) (line 142) and Eq. (8) (line 213):
   `tensorOneNorm`, `tensorOneNorm_eq_pow_sum_abs`, `tensorOneNorm_le_card_rpow_mul_norm_pow`.
-* Eq. (6) (`\label{eq:scaled_densities}`) and Remark 1: `scaledPowerPosteriorDensity`,
+* Eq. (6) (line 146) and Remark 1 (line 155): `scaledPowerPosteriorDensity`,
   `scaledLimitingGaussianDensity`, `integral_scaled_eq_integral`,
   `integral_scaledPowerPosteriorDensity_eq_one`,
   `integral_scaledLimitingGaussianDensity_eq_one`.
-* Section II-D (`\label{sec:BayesEstimator}`) and Eq. (23) (`\label{normalized_bayes}`):
+* Section II-D (lines 183–196) and Eq. (23) (line 450):
   `bayesEstimator`, `integrable_powerPosteriorDensity`, `bayesEstimator_eq_add_scaled_integral`.
-* Eqs. (10)–(11) (`\label{fn+}`, `\label{fn-}`) and Eqs. (21)–(22) (`\label{eq:fn_equality}`,
-  `\label{eq:fn_sup_equality}`): `lrRatioPos`, `lrRatioNeg`, `lrRatioNeg_eq_lrRatioPos_swap`,
+* Eqs. (10)–(11) (line 227) and Eqs. (21)–(22) (lines 405, 414):
+  `lrRatioPos`, `lrRatioNeg`, `lrRatioNeg_eq_lrRatioPos_swap`,
   `sSup_lrRatioNeg_eq_sSup_lrRatioPos`.
 
 ## Formalization notes
 
-In Eq. (6) (`\label{eq:scaled_densities}`, line 149), $\phi_n(h)$ is written with an extra factor
-$n^{-p/2}$ before $\phi(h \mid \sqrt{n}(\hat{\theta}^{ML} - \theta^*), V_{\theta^*}^{-1}/\alpha)$.
-Because $\phi(\cdot \mid \sqrt{n}(\hat{\theta}^{ML} - \theta^*), V_{\theta^*}^{-1}/\alpha)$ is
-already on the $h$-scale, `scaledLimitingGaussianDensity` omits that extraneous $n^{-p/2}$
-factor so that $\int \phi_n(h)\,dh = 1$ as stated in Remark 1.
+1. In Eq. (6) (line 149), $\phi_n(h)$ is written with an extra
+   factor $n^{-p/2}$ before
+   $\phi(h \mid \sqrt{n}(\hat{\theta}^{ML} - \theta^*), V_{\theta^*}^{-1}/\alpha)$.
+   Because $\phi(\cdot \mid \sqrt{n}(\hat{\theta}^{ML} - \theta^*), V_{\theta^*}^{-1}/\alpha)$ is
+   already on the $h$-scale, `scaledLimitingGaussianDensity` omits that extraneous $n^{-p/2}$
+   factor so that $\int \phi_n(h)\,dh = 1$ as stated in Remark 1.
+2. Source Assumption `(A3)` (lines 105–109) writes only pointwise finiteness for each $n$, whereas
+   the proof of Theorem 1 (lines 275–278, 390) and posterior concentration (lines 117–124) invoke
+   a uniform-in-$n$ bound; `AssumptionA3` makes this uniform bound `≤ M` explicit.
+3. `AssumptionA2` encodes strict likelihood positivity on $\{\theta^*\} \cup (\theta^* +
+   n^{-1/2} K)$ and boundedness of $|R_n|$ on compact $K$ as holding with $P_{0,n}$-probability
+   tending to $1$ (matching line 232) to guard `Real.log` and `sSup`.
 -/
 
 public section
@@ -89,6 +96,7 @@ namespace Papers.arxiv_2310_07900
 section PosNegPart
 
 /-- The positive part $\{x\}^+ = \max\{0, x\}$ of a real number. -/
+@[nolint defsWithUnderscore]
 def posPart (x : ℝ) : ℝ := max 0 x
 
 /-- Unfolding equation for `posPart`. -/
@@ -99,6 +107,7 @@ lemma posPart_def (x : ℝ) : posPart x = max 0 x := by unfold posPart; rfl
 lemma posPart_apply (x : ℝ) : posPart x = max 0 x := by unfold posPart; rfl
 
 /-- The negative part $\{x\}^- = \max\{0, -x\}$ of a real number. -/
+@[nolint defsWithUnderscore]
 def negPart (x : ℝ) : ℝ := max 0 (-x)
 
 /-- Unfolding equation for `negPart`. -/
@@ -160,6 +169,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- The $1$-norm $\|h^{\otimes k}\|_1 = \sum_{i_1,\dots,i_k} |h_{i_1}\cdots h_{i_k}|$ of the
 $k$-th tensor power of $h \in \mathbb{R}^\iota$ (Eq. 5). -/
+@[nolint defsWithUnderscore]
 def tensorOneNorm (k : ℕ) (h : EuclideanSpace ℝ ι) : ℝ :=
   ∑ idx : Fin k → ι, ∏ j : Fin k, |h.ofLp (idx j)|
 
@@ -225,6 +235,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Normalizing constant $\int_\Theta f(\theta)^\alpha \pi(\theta)\,d\theta$ of the
 $\alpha$-posterior (Eq. 1 denominator). -/
+@[nolint defsWithUnderscore]
 noncomputable def powerPosteriorNormConst (f π : EuclideanSpace ℝ ι → ℝ)
     (Θ : Set (EuclideanSpace ℝ ι)) (α : ℝ) : ℝ :=
   ∫ θ in Θ, f θ ^ α * π θ
@@ -238,6 +249,7 @@ lemma powerPosteriorNormConst_def (f π : EuclideanSpace ℝ ι → ℝ)
 /-- The $\alpha$-posterior (power posterior) density
 $\pi_{n,\alpha}(\theta \mid X^n) = \frac{f_n(X^n \mid \theta)^\alpha \pi(\theta)}
 {\int_\Theta f_n(X^n \mid \theta)^\alpha \pi(\theta)\,d\theta}$ supported on $\Theta$ (Eq. 1). -/
+@[nolint defsWithUnderscore]
 noncomputable def powerPosteriorDensity (f π : EuclideanSpace ℝ ι → ℝ)
     (Θ : Set (EuclideanSpace ℝ ι)) (α : ℝ) (θ : EuclideanSpace ℝ ι) : ℝ :=
   Θ.indicator (fun u ↦ f u ^ α * π u / powerPosteriorNormConst f π Θ α) θ
@@ -287,6 +299,7 @@ theorem integral_powerPosteriorDensity_eq_one {f π : EuclideanSpace ℝ ι → 
 /-- The centered and scaled $\alpha$-posterior density
 $\pi_{n,\alpha}^{LAN}(h \mid X^n) = n^{-p/2} \pi_{n,\alpha}(\theta^* + h / \sqrt{n} \mid X^n)$
 (Eq. 6, first equation). -/
+@[nolint defsWithUnderscore]
 noncomputable def scaledPowerPosteriorDensity (f π : EuclideanSpace ℝ ι → ℝ)
     (Θ : Set (EuclideanSpace ℝ ι)) (α : ℝ) (n : ℕ) (θStar h : EuclideanSpace ℝ ι) : ℝ :=
   (n : ℝ) ^ (-(Fintype.card ι : ℝ) / 2) *
@@ -350,6 +363,7 @@ theorem integral_scaledPowerPosteriorDensity_eq_one {f π : EuclideanSpace ℝ �
 /-- The $\alpha$-posterior mean estimator
 $\hat{\theta}^B = \int_{\mathbb{R}^p} \theta\,\pi_{n,\alpha}(\theta \mid X^n)\,d\theta$
 (Section II-D, Theorem 2). -/
+@[nolint defsWithUnderscore]
 noncomputable def bayesEstimator (f π : EuclideanSpace ℝ ι → ℝ)
     (Θ : Set (EuclideanSpace ℝ ι)) (α : ℝ) : EuclideanSpace ℝ ι :=
   ∫ θ, powerPosteriorDensity f π Θ α θ • θ ∂volume
@@ -413,6 +427,7 @@ theorem bayesEstimator_eq_add_scaled_integral {f π : EuclideanSpace ℝ ι → 
 /-- The limiting centered and scaled Gaussian density
 $\phi_n(h) = \phi(h \mid \sqrt{n}(\hat{\theta}^{ML} - \theta^*), V_{\theta^*}^{-1} / \alpha)$
 (Eq. 6, second equation, corrected to match Remark 1, Remark 2, and Eq. 16). -/
+@[nolint defsWithUnderscore]
 noncomputable def scaledLimitingGaussianDensity [DecidableEq ι] (α : ℝ) (n : ℕ)
     (θHat θStar : EuclideanSpace ℝ ι) (V : Matrix ι ι ℝ) (h : EuclideanSpace ℝ ι) : ℝ :=
   multivariateGaussianPDFReal (Real.sqrt n • (θHat - θStar)) (α⁻¹ • V⁻¹) h
@@ -466,6 +481,7 @@ variable {ι : Type*}
 
 /-- The positive likelihood-ratio discrepancy
 $f_n^+(g, h) = \{1 - \frac{\varphi(h)\psi(g)}{\psi(h)\varphi(g)}\}^+$ (Eq. 10). -/
+@[nolint defsWithUnderscore]
 noncomputable def lrRatioPos (φ ψ : EuclideanSpace ℝ ι → ℝ)
     (g h : EuclideanSpace ℝ ι) : ℝ :=
   posPart (1 - (φ h * ψ g) / (ψ h * φ g))
@@ -477,6 +493,7 @@ lemma lrRatioPos_def (φ ψ : EuclideanSpace ℝ ι → ℝ) (g h : EuclideanSpa
 
 /-- The negative likelihood-ratio discrepancy
 $f_n^-(g, h) = \{\frac{\psi(h)\varphi(g)}{\varphi(h)\psi(g)} - 1\}^-$ (Eq. 11). -/
+@[nolint defsWithUnderscore]
 noncomputable def lrRatioNeg (φ ψ : EuclideanSpace ℝ ι → ℝ)
     (g h : EuclideanSpace ℝ ι) : ℝ :=
   negPart ((ψ h * φ g) / (φ h * ψ g) - 1)
@@ -534,6 +551,7 @@ $\Theta \subseteq \mathbb{R}^\iota$ at tempering power $\alpha > 0$: $\Theta$ is
 $\pi$ is measurable and nonnegative on $\Theta$, and for every $n$, $f_n$ is jointly measurable,
 nonnegative on $\Theta$, and yields a positive finite $\alpha$-posterior normalizing constant
 $\int_\Theta f_n(\omega, \theta)^\alpha \pi(\theta)\,d\theta$. -/
+@[nolint defsWithUnderscore]
 def IsRegularStatisticalModel (f : (n : ℕ) → Ω n → EuclideanSpace ℝ ι → ℝ)
     (π : EuclideanSpace ℝ ι → ℝ) (Θ : Set (EuclideanSpace ℝ ι)) (α : ℝ) : Prop :=
   0 < α ∧
@@ -558,6 +576,7 @@ lemma isRegularStatisticalModel_def (f : (n : ℕ) → Ω n → EuclideanSpace �
 
 /-- **Assumption (A1)**: the prior density $\pi$ is continuous and strictly positive on an open
 ball $B_{\theta^*}(\delta) \subseteq \Theta$ around $\theta^*$. -/
+@[nolint defsWithUnderscore]
 def AssumptionA1 (π : EuclideanSpace ℝ ι → ℝ) (Θ : Set (EuclideanSpace ℝ ι))
     (θStar : EuclideanSpace ℝ ι) : Prop :=
   ∃ δ > 0, Metric.ball θStar δ ⊆ Θ ∧
@@ -572,9 +591,11 @@ lemma assumptionA1_def (π : EuclideanSpace ℝ ι → ℝ) (Θ : Set (Euclidean
         ∀ θ ∈ Metric.ball θStar δ, 0 < π θ) := by
   unfold AssumptionA1; rfl
 
-/-- **Assumption (A3)**: there exist $\gamma > 0$ and $M < \infty$ such that the expected
-$k_0(1+\gamma)$-th scaled $\alpha$-posterior moment is uniformly bounded across $n$:
+/-- **Assumption (A3)** (repaired with explicit uniform-in-$n$ bound): there exist $\gamma > 0$
+and $M < \infty$ such that the expected $k_0(1+\gamma)$-th scaled $\alpha$-posterior moment is
+uniformly bounded across $n$:
 $\mathbb{E}_{P_{0,n}}[\int \|h\|_2^{k_0(1+\gamma)} \pi_{n,\alpha}^{LAN}(h \mid X^n)\,dh] \le M$. -/
+@[nolint defsWithUnderscore]
 def AssumptionA3 (P₀ : (n : ℕ) → Measure (Ω n))
     (f : (n : ℕ) → Ω n → EuclideanSpace ℝ ι → ℝ)
     (π : EuclideanSpace ℝ ι → ℝ) (Θ : Set (EuclideanSpace ℝ ι)) (α : ℝ)
@@ -614,6 +635,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 $P_{0,n}$-probability to $\theta^*$, and satisfies
 $\sqrt{n}(\hat{\theta}^{ML}_n - \theta^*) \xrightarrow{d} \mathcal{N}(0, \tilde{V}_{\theta^*})$
 under $P_{0,n}$ for a positive semidefinite asymptotic covariance matrix $\tilde{V}_{\theta^*}$. -/
+@[nolint defsWithUnderscore]
 def AssumptionA0 (P₀ : (n : ℕ) → Measure (Ω n)) [∀ n, IsProbabilityMeasure (P₀ n)]
     (Θ : Set (EuclideanSpace ℝ ι)) (θHat : (n : ℕ) → Ω n → EuclideanSpace ℝ ι)
     (θStar : EuclideanSpace ℝ ι) (V_tilde : Matrix ι ι ℝ) : Prop :=
@@ -639,6 +661,7 @@ lemma assumptionA0_def (P₀ : (n : ℕ) → Measure (Ω n)) [∀ n, IsProbabili
 /-- Local asymptotic normality remainder
 $R_n(h) = \log(f_n(X^n \mid \theta^* + h/\sqrt{n}) / f_n(X^n \mid \theta^*))
 - h^T V_{\theta^*} \Delta_{n,\theta^*} + \frac{1}{2} h^T V_{\theta^*} h$ (Eq. 2). -/
+@[nolint defsWithUnderscore]
 noncomputable def lanRemainder (f : EuclideanSpace ℝ ι → ℝ)
     (θHat θStar : EuclideanSpace ℝ ι) (V : Matrix ι ι ℝ) (n : ℕ)
     (h : EuclideanSpace ℝ ι) : ℝ :=
@@ -657,18 +680,21 @@ lemma lanRemainder_def (f : EuclideanSpace ℝ ι → ℝ)
   unfold lanRemainder; rfl
 
 /-- **Assumption (A2)**: there exists a positive definite matrix $V_{\theta^*}$ such that on every
-compact set $K \subseteq \mathbb{R}^\iota$, for sufficiently large $n$ the likelihood is strictly
-positive on $\theta^* + n^{-1/2} K$ and at $\theta^*$, and the LAN remainder satisfies
-$\sup_{h \in K} |R_n(h)| \to 0$ in $P_{0,n}$-probability. -/
+compact set $K \subseteq \mathbb{R}^\iota$, with $P_{0,n}$-probability tending to $1$ the
+likelihood is strictly positive on $\{\theta^*\} \cup (\theta^* + n^{-1/2} K)$ and $|R_n|$ is
+bounded above on $K$, and $\sup_{h \in K} |R_n(h)| \to 0$ in $P_{0,n}$-probability. -/
+@[nolint defsWithUnderscore]
 def AssumptionA2 (P₀ : (n : ℕ) → Measure (Ω n))
     (f : (n : ℕ) → Ω n → EuclideanSpace ℝ ι → ℝ)
     (θHat : (n : ℕ) → Ω n → EuclideanSpace ℝ ι)
     (θStar : EuclideanSpace ℝ ι) (V : Matrix ι ι ℝ) : Prop :=
   V.PosDef ∧
     (∀ K : Set (EuclideanSpace ℝ ι), IsCompact K →
-      ∀ᶠ n in atTop, ∀ ω, 0 < f n ω θStar ∧
-        (∀ h ∈ K, 0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h)) ∧
-        BddAbove ((fun h ↦ |lanRemainder (f n ω) (θHat n ω) θStar V n h|) '' K)) ∧
+      Tendsto (fun n ↦ (P₀ n).real
+        {ω | ¬ (0 < f n ω θStar ∧
+          (∀ h ∈ K, 0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h)) ∧
+          BddAbove ((fun h ↦ |lanRemainder (f n ω) (θHat n ω) θStar V n h|) '' K))})
+        atTop (𝓝 0)) ∧
     (∀ K : Set (EuclideanSpace ℝ ι), IsCompact K → ∀ ε > 0,
       Tendsto (fun n ↦ (P₀ n).real
         {ω | ε < sSup ((fun h ↦ |lanRemainder (f n ω) (θHat n ω) θStar V n h|) '' K)})
@@ -682,9 +708,11 @@ lemma assumptionA2_def (P₀ : (n : ℕ) → Measure (Ω n))
     AssumptionA2 P₀ f θHat θStar V =
       (V.PosDef ∧
         (∀ K : Set (EuclideanSpace ℝ ι), IsCompact K →
-          ∀ᶠ n in atTop, ∀ ω, 0 < f n ω θStar ∧
-            (∀ h ∈ K, 0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h)) ∧
-            BddAbove ((fun h ↦ |lanRemainder (f n ω) (θHat n ω) θStar V n h|) '' K)) ∧
+          Tendsto (fun n ↦ (P₀ n).real
+            {ω | ¬ (0 < f n ω θStar ∧
+              (∀ h ∈ K, 0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h)) ∧
+              BddAbove ((fun h ↦ |lanRemainder (f n ω) (θHat n ω) θStar V n h|) '' K))})
+            atTop (𝓝 0)) ∧
         (∀ K : Set (EuclideanSpace ℝ ι), IsCompact K → ∀ ε > 0,
           Tendsto (fun n ↦ (P₀ n).real
             {ω | ε < sSup ((fun h ↦ |lanRemainder (f n ω) (θHat n ω) θStar V n h|) '' K)})

@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Establishes inductive `StronglyMeasurable` and $L^2$-`Integrable` regularity for all client and
 client-averaged iterates, composite objective values and gradients, inner-embedding tracking errors,
 client drifts, and conditional/stochastic compositional gradients of Algorithm 2 (`FedDRO`) under
-`StochLipAssump` and `BoundedVarAssump` (Sec. 4.2 and App. G of arXiv:2311.12652v1) under standard
+`StochLipAssump` and `BoundedVarAssump` (Sec. 4.2 and App. F of arXiv:2311.12652v1) under standard
 Lean axioms.
 
 ## Main declarations
@@ -48,11 +48,11 @@ Lean axioms.
 
 ## Source correspondence
 
-* Sec. 4.2, Alg. 2, Eqs. (6)–(7), & App. G, Eq. (18), Lemmas G.3–G.5.
+* Sec. 4.2, Alg. 2, Eqs. (7)–(8), & App. F, Lemmas F.2–F.4.
 * Source discrepancies: None in this module.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory TopologicalSpace
 open scoped BigOperators Gradient InnerProductSpace
@@ -227,7 +227,7 @@ local notation "gS_" =>
 
 /-- Next-round parameter iterate $x^{t+1}$ viewed on history and gradient batches before sampling
 the independent embedding batch $\zeta_{\mathrm{emb}}$. -/
-noncomputable def fedDROXNextPair (t : ℕ) (p : H_ t × (BH_ × BG_)) : Fin K → ℝ^d :=
+@[expose] noncomputable def fedDROXNextPair (t : ℕ) (p : H_ t × (BH_ × BG_)) : Fin K → ℝ^d :=
   let gGrad : Fin K → ℝ^d := fun k ↦ localStochGrad (fun i ↦ gradHStoch k (X_ t p.1 k) (p.2.1 k i))
     (fun j ↦ adjJacGStoch k (X_ t p.1 k) (p.2.2 k j)) (gradient f (bY_ t p.1))
   let xRaw : Fin K → ℝ^d := fun k ↦ X_ t p.1 k - η t • gGrad k
@@ -242,7 +242,7 @@ theorem fedDROXNextPair_def (t : ℕ) (p : H_ t × (BH_ × BG_)) :
         localStochGrad (fun i ↦ gradHStoch k (X_ t p.1 k) (p.2.1 k i))
           (fun j ↦ adjJacGStoch k (X_ t p.1 k) (p.2.2 k j)) (gradient f (bY_ t p.1))
       let xRaw : Fin K → ℝ^d := fun k ↦ X_ t p.1 k - η t • gGrad k
-      if (t + 1) % I = 0 then fun _ ↦ clientAverage xRaw else xRaw := rfl
+      if (t + 1) % I = 0 then fun _ ↦ clientAverage xRaw else xRaw := by rfl
 /-- Factorization of `fedDROX (t + 1)` through `fedDROXNextPair` on `(ω'.1, ω'.2.1)`. -/
 theorem fedDROX_succ_eq_nextPair (t : ℕ) (ω' : H_ (t + 1)) :
     X_ (t + 1) ω' = XN_ t (ω'.1, ω'.2.1) := by rcases ω' with ⟨_, ⟨⟨_, _⟩, _⟩⟩; rfl

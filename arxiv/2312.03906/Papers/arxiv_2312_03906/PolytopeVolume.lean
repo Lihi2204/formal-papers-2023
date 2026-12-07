@@ -45,7 +45,7 @@ standard Lean axioms.
 
 - `sections/volumes.tex` (lines 12–51):
   definitions of $G_n$, $\mathcal{Q}$, $\mathcal{U}$, $\mathcal{L}$, scaling identities,
-  Lemma `\label{volume bound}`, and Theorem `\label{volume approximation}`.
+  Lemma 18 (`sections/volumes.tex:20–24`), and Theorem 19 (`sections/volumes.tex:32–37`).
 -/
 
 public section

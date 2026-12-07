@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dinesh Krishnamoorthy, "An Improved Data
    Augmentation Scheme for Model Predictive Control Policy Approximation", arXiv:2303.05607
-   (v1), https://arxiv.org/abs/2303.05607v1, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
+   (v2), https://arxiv.org/abs/2303.05607v2, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.NumericalAnalysis.NonlinearEquations.PicardNewton
 # SQP/Newton Corrector Algebra and Predictor–Corrector Data Augmentation Algorithm
 
 Formalization of the SQP/Newton corrector algebra and Algorithm 1 of Section II.C of
-`arXiv:2303.05607v1`:
+`arXiv:2303.05607v2`:
 
 1. **SQP corrector algebra and Newton step equivalence (`Eq:NewtonCorrector`, `key`)**:
    - Identifies the SQP corrector step `newtonCorrectorStep` with a full Newton–Raphson step on
@@ -54,7 +54,7 @@ Formalization of the SQP/Newton corrector algebra and Algorithm 1 of Section II.
 
 ## Source correspondence
 
-Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v1`,
+Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v2`,
 lines 312–430):
 - `\label{Eq:NewtonCorrector}`, `\label{key}`:
   `kktMatrix_mulVec_dual_add_correctorResidual_eq_compactKKTMap`,
@@ -69,7 +69,7 @@ lines 312–430):
 ## Formalization notes
 
 See `Papers/arxiv_2303_05607/README.md` (`## Formalization Notes`) for mathematical notes on
-statement conditions in `arXiv:2303.05607v1`.
+statement conditions in `arXiv:2303.05607v2`.
 -/
 
 @[expose] public section

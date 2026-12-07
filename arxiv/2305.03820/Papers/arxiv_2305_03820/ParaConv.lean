@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Hanks, Baike She, Matthew Hale, Evan
    Patterson, Matthew Klawonn, James Fairbanks, "Modeling Model Predictive Control: A Category
    Theoretic Framework for Multistage Control Problems", arXiv:2305.03820,
-   https://arxiv.org/abs/2305.03820v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.03820v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2305_03820.ConvCategory
 # Parameterized Convex Bifunctions and Control-Sequence Encoding
 
 This module formalizes the parameterized category $\mathrm{Para}(\mathbf{Conv})$ of parameterized
-convex bifunctions from Section 4.3 of Hanks et al. (`arXiv:2305.03820v1`), together with parallel
+convex bifunctions from Section 4.3 of Hanks et al. (`arXiv:2305.03820v2`), together with parallel
 morphism combination in $\mathrm{Para}(\mathbf{Conv})$ for multi-stage coupling constraints and the
 linear equivalence identifying finite-horizon control trajectories
 $u : \mathrm{Fin}\,N \to \mathbb{R}^m$ with iterated parameter spaces `Para.iterParam`.
@@ -50,7 +50,7 @@ module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2305.03820v1`,
+Anchored to `main.tex` (`arXiv:2305.03820v2`,
 `\label{sec:ConvCat}` and `\label{sec:MPCinConv}`):
 
 - `\label{def:para}` (`main.tex:942-967`): `ParaConv`, `paraConvObj`, `paraConvHom`,

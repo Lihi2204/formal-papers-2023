@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Wang, "Locally Optimal Eigenvectors of
-   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v1. Original paper
+   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 This module formalizes the background preliminaries, tensor eigenpair theory, and regular simplex
 frame and tensor constructions of Lei Wang, *"Locally Optimal Eigenvectors of Regular Simplex
-Tensors"* (`arXiv:2303.00274v1`), proved under standard Lean axioms.
+Tensors"* (`arXiv:2303.00274v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Tensors"* (`arXiv:2303.00274v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled source in `arXiv:2303.00274v1`:
+Compiled source in `arXiv:2303.00274v2`:
 - `local.tex:431-433`: `allOnesMatrix_eq_vecMulVec_onesVec`
 - `local.tex:469-504`: `CubicTensor.rankOnePow`,
   `rankOnePow_eq_outerProd_const`

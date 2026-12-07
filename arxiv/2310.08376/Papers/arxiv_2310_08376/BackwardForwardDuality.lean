@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clemens Etl, Mauro Ballicchia, Mihail
    Nedjalkov, Josef Weinbub, "Wigner transport in linear electromagnetic fields",
-   arXiv:2310.08376 (v1), https://arxiv.org/abs/2310.08376, DOI:
+   arXiv:2310.08376 (v2), https://arxiv.org/abs/2310.08376, DOI:
    https://doi.org/10.1088/1751-8121/ad29a8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ Sections 2.3.3 and 2.4.3) and specializes the backward resolvent solution, obser
 reduction, and backward–forward duality theorems to `constantForcePhaseFlow` and the full 2D
 linear-field Lorentz flow `linearLorentzPhaseFlow` of Clemens Etl, Mauro Ballicchia, Mihail
 Nedjalkov, and Josef Weinbub, *Wigner transport in linear electromagnetic fields*
-(`arXiv:2310.08376v1`).
+(`arXiv:2310.08376v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Nedjalkov, and Josef Weinbub, *Wigner transport in linear electromagnetic fields
 ## Source correspondence
 
 * Section 2.3.3 vs. Section 2.4.3, lines 520–530 and 631–652 of
-  `arXiv:2310.08376v1`.
+  `arXiv:2310.08376v2`.
 * Section 1 & Section 2.1 (`linearLorentzForce2D`, Liouville theorem).
 
 ## Formalization notes

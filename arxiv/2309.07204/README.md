@@ -1,6 +1,8 @@
-# Bounds for Moments of $\ell$-Torsion in Class Groups (`arXiv:2309.07204`)
+# Bounds for Moments of $\ell$-Torsion in Class Groups (`arXiv:2309.07204v1`)
 
-Lean 4 formalization of Peter Koymans and Jesse Thorner, *Bounds for moments of $\ell$-torsion in class groups* (`arXiv:2309.07204`, submitted 2023-09-13; published in *Mathematische Annalen* 390 (2024), no. 2, 3221–3237), formalized from `TorsionV7.tex`.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Peter Koymans and Jesse Thorner, *Bounds for moments of $\ell$-torsion in class groups* (`arXiv:2309.07204v1`, submitted 2023-09-13; published in *Mathematische Annalen* 390 (2024), no. 2, 3221–3237), formalized from `TorsionV7.tex`.
 
 ## Axioms
 
@@ -12,7 +14,7 @@ All other results—including Lemma 3.2, Theorem 3.3, Lemmas 4.1–4.7, and the 
 
 ## Formalization Notes
 
-All line references below refer to the LaTeX source `TorsionV7.tex` of Peter Koymans and Jesse Thorner, *Bounds for moments of $\ell$-torsion in class groups* (`arXiv:2309.07204`, *Mathematische Annalen* 390 (2024), no. 2, 3221–3237, DOI `https://doi.org/10.1007/s00208-024-02839-3`).
+All line references below refer to the LaTeX source `TorsionV7.tex` of Peter Koymans and Jesse Thorner, *Bounds for moments of $\ell$-torsion in class groups* (`arXiv:2309.07204v1`, *Mathematische Annalen* 390 (2024), no. 2, 3221–3237, DOI `https://doi.org/10.1007/s00208-024-02839-3`).
 
 ### 1. Lemma 4.2 (lines 439–442): Principality and Absolute Norm
 
@@ -69,7 +71,7 @@ Read literally without intersecting with the dyadic window $(Q)$, the set $\{K \
 - **Title**: *Bounds for moments of $\ell$-torsion in class groups*
 - **Author(s)**: Peter Koymans, Jesse Thorner
 - **Copyright**: Copyright © 2023–2024 Peter Koymans, Jesse Thorner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.07204 (`arXiv:2309.07204`); DOI: https://doi.org/10.1007/s00208-024-02839-3; *Mathematische Annalen* 390 (2024), no. 2, 3221–3237
+- **Source**: https://arxiv.org/abs/2309.07204v1 (`arXiv:2309.07204v1`); DOI: https://doi.org/10.1007/s00208-024-02839-3; *Mathematische Annalen* 390 (2024), no. 2, 3221–3237
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -84,7 +86,7 @@ Every declaration lives inside `namespace Papers.arxiv_2309_07204` across the 12
 | `HeightPrerequisites.lean` | §4 Lemmas 4.2–4.6 (lines 439–486) | `exists_generator_mulHeight₁_le_mul_absNorm` (amended Lemma 4.2), `erratum_lSmallGen_nonprincipal_counterexample`, `erratum_lSmallGen_signed_norm_counterexample`, `exists_coprime_classRep_div_mulHeight₁_le` (Lemma 4.3), `exists_ncard_units_infinitePlace_le_bound` (Lemma 4.4), `exists_ncard_units_mul_mulHeight₁_le_bound` (Lemma 4.5), `exists_ncard_ringOfIntegers_mulHeight₁_le_bound` (Lemma 4.6) |
 | `TorsionPointwiseBound.lean` | §3 Def. 3.1, Lemma 3.2, Theorem 3.3 (lines 310–420) | `ZLattice.IsMinkowskiBasis`, `exists_isMinkowskiBasis_euclidean` (Lemma 3.2), `exists_unitLogCellPartition`, `exists_quotientCard_mul_regulator_ge_of_relDegOnePrimeCount_pos`, `exists_classGroupTorsionCard_le_of_relDegOnePrimeCount_pos`, `exists_classGroupTorsionCard_le_of_mem_extFamily` (Theorem 3.3), `gaussianRationals_torsionPointwiseBound_witness` |
 | `MinimalPolyBounds.lean` | §4 Lemma 4.7 (lines 488–517) | `adjoin_eq_top_of_spanSingleton_eq_relDegOne_pow`, `mulHeight₁_coeff_minpoly_le`, `spanSingleton_coeff_zero_minpoly_eq_pow`, `pow_under_le_denIdeal_coeff_minpoly`, `minpoly_properties_of_relDegOne_pow` (Lemma 4.7) |
-| `AverageSBound.lean` | §4 Lemma 4.1 (lines 429–542) | `finite_support_relDegOnePowerGenSet`, `exists_sum_ncard_relDegOnePowerGenSet_le`, `exists_finset_sum_ncard_relDegOnePowerGenSet_le` (Lemma 4.1), `gaussianRationals_averageSBound_witness` |
+| `AverageSBound.lean` | §4 Lemma 4.1 (lines 429–526) | `finite_support_relDegOnePowerGenSet`, `exists_sum_ncard_relDegOnePowerGenSet_le`, `exists_finset_sum_ncard_relDegOnePowerGenSet_le` (Lemma 4.1), `gaussianRationals_averageSBound_witness` |
 | `HighTorsionBound.lean` | §5 Theorem 5.1, Corollary 5.2 (via `ApproximateArtin`), Proposition 5.3 (lines 537–599) | `NumberField.lemkeOliverThornerZaman_primeCount*` (Theorem 5.1), `NumberField.lemkeOliverThornerZaman_relDegOnePrimeCount*` (Corollary 5.2), `highTorsionSet`, `torsionShell`, `erratum_highTorsionSet_unwindowed_infinite`, `exists_ncard_highTorsionSet_le` (Proposition 5.3) |
 | `MomentBounds.lean` | §1 Theorem 1.1, eqs. (1.12), (1.14), §5 (lines 230–267, 598–619) | `exists_sum_classGroupTorsionCard_rpow_le` (Theorem 1.1), `exists_sum_classGroupTorsionCard_rpow_le_symmetric`, `exists_sum_classGroupTorsionCard_rpow_le_prime_degree`, `exists_sum_classGroupTorsionCard_rpow_le_of_ge` / `_full_of_ge` (eq. (1.12)), `exists_sum_classGroupTorsionCard_quadratic_rat_le` (eq. (1.14)), `rat_quadratic_moment_joint_witness` |
 | `DihedralStructure.lean` | §1 Corollary 1.2 group & discriminant setup (lines 268–283) | `dihedralPermSubgroup`, `dihedralRegularSubgroup`, `dihedralGroupMulEquivPerm`, `dihedralGroupMulEquivRegular`, `exists_sr_of_card_eq_two`, `ncard_subgroup_card_eq_two_le`, `natAbs_discr_eq_mul_sq_of_dihedral` |

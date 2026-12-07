@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,11 +21,11 @@ import Mathlib.Topology.Compactness.Compact
 Provides trajectory estimates (`quasiDistB_trajZ3_le`, `dist_trajZ3_le`), flow-linearity lemmas
 (`YBDeriv_ZBDeriv_eq_sum`, `ZBDeriv_B22_eq_sum`), local directional tail bounds (`loop_YB_tail_loc`,
 `loop_ZB_tail_loc`), and the eight-box Taylor polynomial approximation (`commutator_I8_bound_loc`)
-for Section 5 of `arXiv:2309.16350v1` under standard Lean axioms.
+for Section 5 of `arXiv:2309.16350v2` under standard Lean axioms.
 
 ## Source correspondence
 
-* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v1`):
+* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v2`):
   - Section 5 (`eq:commutator2`, `th:main_loc`): commutator loop estimates feeding into
     `step_XBi_of_IH_loc`.
 -/

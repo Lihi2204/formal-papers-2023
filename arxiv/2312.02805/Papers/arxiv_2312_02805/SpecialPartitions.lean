@@ -50,7 +50,7 @@ comparison on `NC_2(2m)`.
 
 ## Source correspondence
 
-- Definition 2.1 (`\label{pap1-SSP}`), Remark 2.2 (`main.tex` lines 436–446): `IsSuccessiveIn`,
+- Definition 2.1 (`main.tex:418–431`), Remark 2.2 (`main.tex` lines 436–446): `IsSuccessiveIn`,
   `IsSpecialSymmetricPartition`, `specialSymmetricFinset`, `noncrossingPairingFinset`,
   `filter_card_parts_specialSymmetricFinset_eq_noncrossingPairingFinset`,
   `card_noncrossingPairingFinset`, `noncrossing_not_specialSymmetric_counterexample`,
@@ -60,8 +60,8 @@ comparison on `NC_2(2m)`.
   Definition 2.1 (`⊥` on `Fin 2` is in `NC(2) \ SS(2)`,
   `noncrossing_not_specialSymmetric_counterexample`); restricting `NC(2k)` to even-sized blocks
   recovers the exact equality (`specialSymmetricFinset_eq_filter_even_of_le_three`).
-- Definition 2.3 (`\label{pap1-partitiongraph}`), Remark 2.4, Examples (`main.tex` lines 463–551),
-  Eq. (3.2) (`\label{eq:gammapidef}`), and Section 2.2 Kreweras comparison (`main.tex` lines
+- Definition 2.3 (`main.tex:449–459`), Remark 2.4, Examples (`main.tex` lines 463–551),
+  Eq. `(3.4)`, and Section 2.2 Kreweras comparison (`main.tex` lines
   746–755): `gammaPi`, `partitionGraph`, `tupleFiber`, `card_tupleFiber`,
   `gammaPi_eq_map_kreweras_of_mem_noncrossingPairingFinset`,
   `multiset_card_parts_gammaPi_eq_kreweras`, `prod_card_parts_gammaPi_eq_kreweras`.
@@ -828,6 +828,41 @@ theorem crossing_specialSymmetric_eight_witness :
   rw [crossingSpecialSymmetricEight, mem_specialSymmetricFinset_partitionOfKernel_iff,
     isNoncrossing_partitionOfKernel_iff]
   exact ⟨by decide, by decide, by decide⟩
+
+/-- Witness on `Fin 6` (`π = {{0, 5}, {1, 4}, {2, 3}} ∈ NC_2(6) ⊆ SS(6)`): between successive
+elements `0 < 5` of `{0, 5}`, the block `{1, 4}` has even total intersection
+`({1, 4} ∩ (0, 5)) = {1, 4}` (`card = 2`), even though its maximal consecutive sub-blocks `{1}`
+and `{4}` inside `(0, 5)` each have odd size `1` (because `2 ∉ {1, 4}`). This shows why
+`IsSpecialSymmetricPartition` (Definition 2.1, `main.tex:418-431`) requires evenness of the full
+intersection `W ∩ (a, b)` rather than consecutive sub-blocks. -/
+theorem specialSymmetric_six_nonconsecutive_subblock_witness :
+    let π := partitionOfKernel (![0, 1, 2, 2, 1, 0] : Fin 6 → Fin 3)
+    π.parts = {{0, 5}, {1, 4}, {2, 3}} ∧
+      π ∈ noncrossingPairingFinset 6 ∧
+      π ∈ specialSymmetricFinset 6 ∧
+      IsSuccessiveIn ({0, 5} : Finset (Fin 6)) 0 5 ∧
+      (({1, 4} : Finset (Fin 6)).filter fun x => (0 : Fin 6) < x ∧ x < 5).card = 2 ∧
+      (1 : Fin 6) ∈ ({1, 4} : Finset (Fin 6)) ∧
+      (4 : Fin 6) ∈ ({1, 4} : Finset (Fin 6)) ∧
+      (2 : Fin 6) ∉ ({1, 4} : Finset (Fin 6)) := by
+  dsimp only
+  have hnc : (partitionOfKernel (![0, 1, 2, 2, 1, 0] : Fin 6 → Fin 3)).IsNoncrossing := by
+    rw [isNoncrossing_partitionOfKernel_iff]; decide
+  have hss : partitionOfKernel (![0, 1, 2, 2, 1, 0] : Fin 6 → Fin 3) ∈
+      specialSymmetricFinset 6 := by
+    rw [mem_specialSymmetricFinset_partitionOfKernel_iff]; decide
+  have hpair : (partitionOfKernel (![0, 1, 2, 2, 1, 0] : Fin 6 → Fin 3)).IsPairing :=
+    Finpartition.isPairing_iff.2 fun B hB => by
+      have hparts : (partitionOfKernel (![0, 1, 2, 2, 1, 0] : Fin 6 → Fin 3)).parts =
+          {{0, 5}, {1, 4}, {2, 3}} := by decide
+      rw [hparts] at hB
+      rcases mem_insert.1 hB with rfl | hB
+      · decide
+      · rcases mem_insert.1 hB with rfl | hB
+        · decide
+        · rw [mem_singleton.1 hB]; decide
+  exact ⟨by decide, mem_noncrossingPairingFinset.2 ⟨hnc, hpair⟩, hss, by decide, by decide,
+    by decide, by decide, by decide⟩
 
 /-- Concrete check on `Fin 4` (`π = {{0, 1}, {2, 3}}`): `gammaPi π = {{0, 2}, {1}, {3}}`, and
 the tuples `(0, 1, 0, 2)` and `(1, 2, 1, 3)` belong to `tupleFiber 5 (gammaPi π)`. -/

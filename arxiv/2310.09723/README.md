@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2310.09723v1`: Achievable Rate of a MISO System under Bode-Fano Wideband Matching Constraints
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical theory, circuit-scattering models, convex duality and KKT optimality theorem (`Theorem 1`), frequency-flat box-car formulas, Bode-Fano kernel evaluations, and single-element / two-element Chu electric antenna specializations from `arXiv:2310.09723v1` (compiled source: `main_Nitish_TWC_preprint.tex`).
 
 All theorems in `Papers/arxiv_2310_09723/` live strictly inside `namespace Papers.arxiv_2310_09723` and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatic pillars.

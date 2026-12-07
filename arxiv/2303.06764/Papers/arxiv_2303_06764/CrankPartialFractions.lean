@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cristina Ballantine, "Combinatorial proofs
    of theorems of Merca on the sum of different parts congruent to $r$ modulo $m$ in all
-   partitions of $n$", arXiv:2303.06764v1 (arXiv:2303.06764), https://arxiv.org/abs/2303.06764v1.
+   partitions of $n$", arXiv:2303.06764v2 (arXiv:2303.06764), https://arxiv.org/abs/2303.06764v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ and its $X$-adic formal power series limit in `(LaurentPolynomial ℚ)⟦X⟧`.
 
 Supports the nonnegative-crank / odd-`mex` identity $C(n) = |\{\lambda \vdash n \mid
 \mathrm{Odd}(\mathrm{mex}(\lambda))\}|$ used in Section 2
-of `main.tex` (`arXiv:2303.06764v1`, `arXiv:2303.06764`).
+of `main.tex` (`arXiv:2303.06764v2`, `arXiv:2303.06764`).
 
 ## Formalization Notes
 

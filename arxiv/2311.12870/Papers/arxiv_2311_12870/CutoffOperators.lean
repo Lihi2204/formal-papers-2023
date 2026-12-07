@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mads J. Damgaard, "Self-adjointness of a
-   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v1),
+   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v4),
    https://arxiv.org/abs/2311.12870. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ This module formalizes the bounded UV/IR cutoff creation and annihilation operat
 $\hat A^{R+}_{n-1}$ and $\hat A^{R-}_n$, their Hilbert-space adjointness (cutoff symmetry), and
 the repaired finite-sector telescoping identity together with a genuine-carrier counterexample to
 the `+` sign printed in Section 7 of Mads J. Damgaard, *Self-adjointness of a simplified Dirac
-interaction operator without any cutoffs* (`arXiv:2311.12870v1`), proved under standard Lean
+interaction operator without any cutoffs* (`arXiv:2311.12870v4`), proved under standard Lean
 axioms.
 
 ## Main declarations and source correspondence
@@ -31,7 +31,7 @@ axioms.
 
 ## Formalization notes
 
-* Section 7, lines 1627–1629 and Eq. `\label{limit_of_symmetry_diviation}` (`arXiv:2311.12870v1`):
+* Section 7, lines 1627–1629 and Eq. `\label{limit_of_symmetry_diviation}` (`arXiv:2311.12870v4`):
   the finite-sector telescoping difference $\langle \hat A^R \phi \mid \psi \rangle_N -
   \langle \phi \mid \hat A^R \psi \rangle_N$ is printed with a `+` sign between the two boundary
   terms; the exact identity has a `-` sign (`cutoff_inner_telescoping_sub`), and the `+` formula

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander A. Davydov, Stefano Marcugini,
    Fernanda Pambianco, "Further results on covering codes with radius R and codimension tR + 1",
-   arXiv:2310.02715 (v1), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
+   arXiv:2310.02715 (v2), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Affine Trace Lower Bounds and Stepwise Product Estimates for Construction B
 
 This module formalizes Subsection 3.1 and the combinatorial/projective-geometric part of
-Subsection 3.2 (through Eq. (3.9)) of Davydov, Marcugini, and Pambianco (`arXiv:2310.02715v1`)
+Subsection 3.2 (through Eq. (3.9)) of Davydov, Marcugini, and Pambianco (`arXiv:2310.02715v2`)
 under standard Lean axioms:
 
 1. **Affine trace sets and pairwise intersection bound**: `wideGamma` ($\widehat{\Gamma}_{w, B}^j$),
@@ -48,7 +48,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.02715v1`, Section 3, lines 568–680):
+* `main.tex` (`arXiv:2310.02715v2`, Section 3, lines 568–680):
   * Lines 573–639: `wideGamma`, `wideGammaUnion`,
     `ncard_wideGamma`, `ncard_inter_wideGamma_le`, `wideGammaUnion_ncard_ge`, `gMin_ge`.
   * Lines 644–680:
@@ -56,7 +56,7 @@ under standard Lean axioms:
 
 ## Formalization notes
 
-* In Section 3.1 of `arXiv:2310.02715v1`, Eq. (3.2) writes
+* In Section 3.1 of `arXiv:2310.02715v2`, Eq. (3.2) writes
   $\mathbb{S}_w = \sum_{B \in \mathscr{U}_{w-1} \setminus \Pi_w}
   \#\bigcup_{j=1}^{\mathfrak{B}_{w, 1}} \widehat{\Gamma}_{w, B}^j$ without intersecting
   $\bigcup_j \widehat{\Gamma}_{w, B}^j$ with $\Pi_{w, 1} = \Pi_w \setminus \mathfrak{T}_{w, 1}$

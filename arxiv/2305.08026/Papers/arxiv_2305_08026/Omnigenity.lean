@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel W. Dudt, Alan G. Goodman, Rory
    Conlin, Dario Panici, Egemen Kolemen, "Magnetic Fields with General Omnigenity",
-   arXiv:2305.08026 (v1), https://arxiv.org/abs/2305.08026, DOI:
+   arXiv:2305.08026 (v3), https://arxiv.org/abs/2305.08026, DOI:
    https://doi.org/10.1017/S0022377824000151. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ configurations from Sections 2.3–2.4 and Section 3 of:
 
 * Daniel W. Dudt, Alan G. Goodman, Rory Conlin, Dario Panici, and Egemen Kolemen,
   *Magnetic Fields with General Omnigenity*, Journal of Plasma Physics **90** (2024), 905900120
-  (`arXiv:2305.08026v1`).
+  (`arXiv:2305.08026v3`).
 
 ## Main results
 

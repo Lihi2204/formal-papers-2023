@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladyslav Oles, "Computing the
-   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v1),
+   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v4),
    https://arxiv.org/abs/2307.13660. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module defines the matrix reformulation, bi-mapping polytope $\mathcal{S}$,
 $\mathcal{R}$, distortion gap $\rho$, quadratic relaxation objective $\sigma_c$, gradient
 $\nabla\sigma_c$, Frank--Wolfe gap, and nearest-vertex projection $\mathrm{proj}_{\mathcal{R}}$
 from Section 2 and Section 3.1 of Vladyslav Oles, *Computing the Gromov--Hausdorff distance using
-gradient methods* (`arXiv:2307.13660v1`).
+gradient methods* (`arXiv:2307.13660v4`).
 
 ## Main declarations
 

@@ -67,7 +67,7 @@ subalgebras of $\mathcal{P}(\omega)/\mathit{fin}$* (`arXiv:2303.08491v4`, Sectio
     `exists_pairwiseDisjoint_bernstein_family`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_08491
 

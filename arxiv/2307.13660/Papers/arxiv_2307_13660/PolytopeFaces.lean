@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladyslav Oles, "Computing the
-   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v1),
+   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v4),
    https://arxiv.org/abs/2307.13660. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes the facial geometry of the bi-mapping polytope $\mathcal{
 equivalence between algebraic relative interior and Mathlib's `intrinsicInterior ℝ`, and the
 exactness guarantees for nearest-vertex projection $\mathrm{proj}_{\mathcal{R}}$ from Section 2.3
 and Appendix A of Vladyslav Oles, *Computing the Gromov--Hausdorff distance using gradient
-methods* (`arXiv:2307.13660v1`), using standard Lean axioms (`propext`, `Classical.choice`,
+methods* (`arXiv:2307.13660v4`), using standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations

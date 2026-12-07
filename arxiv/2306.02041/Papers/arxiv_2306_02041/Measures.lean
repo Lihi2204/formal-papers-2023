@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abel Douzal and Ferdinand Jacobé de
-   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v1),
+   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v2),
    https://arxiv.org/abs/2306.02041. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.Measure.Haar.InnerProductSpace
 # Catalogued Convexity Measures: Definitions, Bounds, and Formula Errata
 
 This module formalizes the six catalogued convexity measures studied in Abel Douzal and Ferdinand
-Jacobé de Naurois, *Continuous Convexity Measures* (arXiv:2306.02041v1): $m_{\mathrm{cihi}}$,
+Jacobé de Naurois, *Continuous Convexity Measures* (arXiv:2306.02041v2): $m_{\mathrm{cihi}}$,
 $m_{\mathrm{prob}}$, $m_{\mathrm{env}}$, $m_{\mathrm{maxdist}}$, $m_{\mathrm{CE}}$, and
 $m_{\mathrm{CI}}$, together with their basic bounds in $[0, 1]$, characterizations on convex
 sets, and exact identities relating the printed formulas for $m_{\mathrm{maxdist}}$ and
@@ -41,7 +41,7 @@ $m_{\mathrm{CI}}$ to their intended normalizations.
 
 ## Source correspondence
 
-References to arXiv:2306.02041v1 (`main_eng.tex`):
+References to arXiv:2306.02041v2 (`main_eng.tex`):
 - Section 3.4 (lines 265–284): `distToConvex` and `cihi`.
 - Section 4.1 (lines 290–314): `prob`, `env`, `maxdist`, `ce`, and `ci`.
 

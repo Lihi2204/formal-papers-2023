@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: István Blahota, "Approximation by a special
    de la Vallée Poussin type matrix transform mean of Walsh-Fourier series", arXiv:2304.06003
-   (v1), https://arxiv.org/abs/2304.06003v1. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2304.06003v2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,11 +23,11 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Auxiliary Estimates and Kernel Decomposition (`arXiv:2304.06003v1`)
+# Auxiliary Estimates and Kernel Decomposition (`arXiv:2304.06003v2`)
 
 This module formalizes Section 3 ("Auxiliary results") of István Blahota, *"Approximation by a
 special de la Vallée Poussin type matrix transform mean of Walsh-Fourier series"*
-(`arXiv:2304.06003v1`), building on `Papers.arxiv_2304_06003.Defs` and
+(`arXiv:2304.06003v2`), building on `Papers.arxiv_2304_06003.Defs` and
 `PaperLib.Analysis.CantorDyadicGroup.FejerSharp`.
 
 ## Main declarations
@@ -48,7 +48,7 @@ special de la Vallée Poussin type matrix transform mean of Walsh-Fourier series
 
 ## Source correspondence
 
-* `B_dLVP2n_2023.06.13_arxiv.tex` (`arXiv:2304.06003v1`), Section 4:
+* `B_dLVP2n_2023.06.13_arxiv.tex` (`arXiv:2304.06003v2`), Section 4:
   Lemma 1, Lemma 2, Lemma 3,
   Lemma 4, Lemma 5 (`\label{MS-mod}`, Móricz–Siddiqi modulus-of-continuity bound),
   and Lemma 6 (`\label{decomp}`, decomposition of `K_{2^n, 2^{n+1}-1}^T`).

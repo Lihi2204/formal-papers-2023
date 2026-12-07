@@ -1,8 +1,10 @@
-# Sketching Multidimensional Time Series for Fast Discord Mining (`arXiv:2311.03393`)
+# Sketching Multidimensional Time Series for Fast Discord Mining (`arXiv:2311.03393v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, Count-Sketch projection and
 dynamic linearity identities, moment and Chebyshev accuracy analysis, and `η`-periodic noise
-analysis in *Sketching Multidimensional Time Series for Fast Discord Mining* (`arXiv:2311.03393`).
+analysis in *Sketching Multidimensional Time Series for Fast Discord Mining* (`arXiv:2311.03393v3`).
 
 All definitions, theorems, repairs, and counterexamples live in `namespace Papers.arxiv_2311_03393`
 and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`,
@@ -30,39 +32,32 @@ scope of mathematical theorem formalization.
 - **Title**: *Sketching Multidimensional Time Series for Fast Discord Mining*
 - **Author(s)**: Chin-Chia Michael Yeh, Yan Zheng, Menghai Pan, Huiyuan Chen, Zhongfang Zhuang, Junpeng Wang, Liang Wang, Wei Zhang, Jeff M. Phillips, Eamonn Keogh
 - **Copyright**: Copyright © 2023 Chin-Chia Michael Yeh, Yan Zheng, Menghai Pan, Huiyuan Chen, Zhongfang Zhuang, Junpeng Wang, Liang Wang, Wei Zhang, Jeff M. Phillips, Eamonn Keogh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.03393 (`arXiv:2311.03393`)
+- **Source**: https://arxiv.org/abs/2311.03393 (`arXiv:2311.03393v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Modules
 
-- `Papers/arxiv-2311.03393.lean`: root re-export module (`Papers.arxiv_2311_03393`).
-- `Papers/arxiv-2311.03393/Defs.lean`: Definitions 1–6 (time series, subsequences, Euclidean and
+- `Papers/arxiv_2311_03393/Defs.lean`: Definitions 1–6 (time series, subsequences, Euclidean and
   `z`-normalized distances, `1NN_dist`, single- and multi-dimensional discords, ab-join and
   self-join matrix profiles), Count-Sketch projection `sketchSeries`, two-phase sketched discord
   detection (`IsSketchedDiscordTime`, `IsSketchedDiscordDim`), and dynamic linearity identities
   (addition, subtraction, scalar multiplication, dimension deletion, point update, dimension
   addition).
-- `Papers/arxiv-2311.03393/CountSketchMoments.lean`: Lemma 1 (`lem:CS`) unbiasedness and exact /
+- `Papers/arxiv_2311_03393/CountSketchMoments.lean`: Lemma 1 (`lem:CS`) unbiasedness and exact /
   2-universal variance bounds, unsquared-statement counterexample, time-averaged `z`-normalized
   variance `(d - 1) / k`, Cauchy–Schwarz subsequence-sum variance bound, Count-Sketch subsequence
   Chebyshev/Markov bounds for `k ≥ √d`, and global-`z`-normalization counterexample.
-- `Papers/arxiv-2311.03393/PeriodicNoise.lean`: `EtaPeriodicModel` (`main.tex:741-745, 773`),
+- `Papers/arxiv_2311_03393/PeriodicNoise.lean`: `EtaPeriodicModel` (`main.tex:741-745, 773`),
   expected squared aligned distance `≤ 2 m η²`, Markov tail bound `≤ 2 m η² / τ²`, single-pair
   `1 / 2` bound for `τ > 2 m η`, repaired conditional exponential decay bound when the test
   subsequence lies within `τ / 2` of the periodic baseline, and exact sketched `η`-periodic
   expected squared distance `≤ 2 m (1 + (d - 1) / k) η²`.
-- `Papers/arxiv-2311.03393/Lemma2Refutation.lean`: counterexample to the diagonal fourth-moment
+- `Papers/arxiv_2311_03393/Lemma2Refutation.lean`: counterexample to the diagonal fourth-moment
   step (`main.tex:781-787`), two formal refutations of Lemma 2 (`lem:noise`, `main.tex:753-755`),
   and the unconditional non-degenerate standing-hypothesis witness (`d = 4`, `k = 2`, `m = 2`,
   `P = 2`).
-
-## Refuted Key Results
-
-- **Lemma 2 (`lem:noise`, `main.tex:753-755`, restated at `main.tex:422`, `arXiv:2311.03393`)** — refuted under all standing and local hypotheses of `EtaPeriodicModel` (`d = 1`, `k = 1`, `P = 1`, `m = 2`, `η = 1`, `n_train = 15`, `n_test = 4`, mutually independent i.i.d. mean-`0`, variance-`1` coordinate noise, single discord with `1NN_dist > 2 η m` on every realization) by `Papers.arxiv_2311_03393.lemma_noise_refutation`, showing both exact and sketched detection probabilities are strictly less than `1 - d n_test / 2^(n_train / P) = 1 - 4 / 2^15`; independently refuted under bounded `±1` Rademacher noise (`d = 6`, `k = 1`, `P = 1`, `m = 1`, `η = 1`, `n_train = 45`, `n_test = 2`, single discord with `1NN_dist = 3 > 2 η m = 2` on every realization) by `Papers.arxiv_2311_03393.lemma_noise_sketched_bounded_refutation`, showing Phase-1 sketched detection fails with probability strictly greater than `12 / 2^45` for every bucket hash and `±1` sign vector because the `d`-independent threshold `2 η m` omits Count-Sketch collision noise. Joint non-vacuity of all standing hypotheses is witnessed unconditionally by `Papers.arxiv_2311_03393.standing_hypotheses_nonvacuous`.
-
-Downstream results not formalized (depend on refuted Lemma 2): None (Lemma 2 is the final theoretical claim in `main.tex`; the prose summary in Section 3.4 at `main.tex:422` restates Lemma 2).
 
 ## Statement Correspondence
 
@@ -81,7 +76,7 @@ Downstream results not formalized (depend on refuted Lemma 2): None (Lemma 2 is 
 
 ## Formalization Notes
 
-1. **Lemma 1 variance formula (`lem:CS`, `main.tex:647` vs. `main.tex:687`, `arXiv:2311.03393`)**:
+1. **Lemma 1 variance formula (`lem:CS`, `main.tex:647` vs. `main.tex:687`, `arXiv:2311.03393v3`)**:
    In the statement of Lemma 1 (`main.tex:647`), the variance is printed without squares as
    `\frac{1}{k} \sum_{j' \neq j} T^{(j')}_i` (repeated at `main.tex:757`), whereas the proof
    (`main.tex:687`) and follow-up equation (`main.tex:694`) correctly derive
@@ -93,7 +88,7 @@ Downstream results not formalized (depend on refuted Lemma 2): None (Lemma 2 is 
    bound under Carter–Wegman 2-universality (`Cslib.Probability.IsTwoUniversal`) in
    `lemma_cs_variance_le`.
 
-2. **Pointwise vs. time-averaged `z`-normalization in the adversarial Chebyshev analysis (`main.tex:692-695, 714-732`, `arXiv:2311.03393`)**:
+2. **Pointwise vs. time-averaged `z`-normalization in the adversarial Chebyshev analysis (`main.tex:692-695, 714-732`, `arXiv:2311.03393v3`)**:
    Global `z`-normalization of each dimension `T^{(j')}` gives `\frac{1}{n} \sum_i (T^{(j')}_i)^2 = 1`,
    which yields the exact **time-averaged** variance `\frac{d - 1}{k}` proved in
    `lemma_cs_avg_variance_zNormalized`, rather than a uniform pointwise bound at every fixed time
@@ -109,7 +104,7 @@ Downstream results not formalized (depend on refuted Lemma 2): None (Lemma 2 is 
    `sketched_diff_chebyshev_bound`, `sketched_match_chebyshev_sqrt_d`, and
    `sketched_discord_preserved_prob`.
 
-3. **Analysis and refutation of Lemma 2 (`lem:noise`, `main.tex:753-813`, `422`, `arXiv:2311.03393`)**:
+3. **Analysis and refutation of Lemma 2 (`lem:noise`, `main.tex:753-813`, `422`, `arXiv:2311.03393v3`)**:
    The proof of Lemma 2 contains three distinct mathematical discrepancies:
    - *Diagonal fourth-moment step (`main.tex:781-787`)*: factoring
      `E[\Delta(t)^2 \Delta(t')^2] = E[\Delta(t)^2] E[\Delta(t')^2]` fails on the diagonal `t = t'`,
@@ -122,21 +117,29 @@ Downstream results not formalized (depend on refuted Lemma 2): None (Lemma 2 is 
    - *Shared random test subsequence (`main.tex:807-810`)*: the `n' = n_train / P` candidate-match
      distances `dist(T^{(j)}_{q,m}, T^{(j)}_{q'_ℓ, m})` all share the same random test subsequence
      `T^{(j)}_{q,m}` and are therefore positively correlated rather than independent. Even when
-     `d = 1`, `k = 1`, and all coordinates are mutually independent i.i.d. with mean `0` and
-     variance `η²`, an outlier in the test subsequence causes simultaneous failure across all `n'`
-     matches with probability exceeding `d n_test / 2^{n_train / P}`, formalized in
-     `Papers.arxiv_2311_03393.lemma_noise_refutation`. Conditioning on a test subsequence lying
+     `d = 1`, `k = 1`, `P = 1`, `m = 2`, `η = 1`, `n_train = 15`, `n_test = 4`, and all coordinates
+     are mutually independent i.i.d. with mean `0` and variance `1` (with a single discord having
+     `1NN_dist > 2 η m` on every realization), an outlier in the test subsequence causes
+     simultaneous failure across all `n'` matches, making both exact and sketched detection
+     probabilities strictly less than `1 - d n_test / 2^{n_train / P} = 1 - 4 / 2^{15}`, formalized
+     in `Papers.arxiv_2311_03393.lemma_noise_refutation`. Conditioning on a test subsequence lying
      within `τ / 2` of the periodic baseline restores the exponential decay
      `(4 m η^2 / τ^2)^{n'} ≤ 2^{-n'}` (`etaPeriodic_cond_exponential_bound`,
      `etaPeriodic_cond_half_pow_bound`).
    - *Omitted sketching collision variance (`main.tex:422, 754, 757-813`)*: the proof cites Lemma 1
      once at `main.tex:757` and then analyzes unsketched subsequences `T^{(j)}_{q,m}`, omitting the
-     `O(d / k)` dimensions colliding in `R^{(h(j))}`. Even under bounded `±1` Rademacher noise,
-     this collision noise breaks the `d`-independent threshold `2 η m` in Phase-1 sketched discord
-     detection, formalized in `Papers.arxiv_2311_03393.lemma_noise_sketched_bounded_refutation`.
-     The exact sketched aligned second-moment bound `2 m (1 + (d - 1) / k) η^2` is proved in
+     `O(d / k)` dimensions colliding in `R^{(h(j))}`. Even under bounded `±1` Rademacher noise
+     (`d = 6`, `k = 1`, `P = 1`, `m = 1`, `η = 1`, `n_train = 45`, `n_test = 2`, single discord with
+     `1NN_dist = 3 > 2 η m = 2` on every realization), this collision noise causes Phase-1 sketched
+     detection to fail with probability strictly greater than `12 / 2^{45}` for every bucket hash
+     and `±1` sign vector because the `d`-independent threshold `2 η m` omits Count-Sketch
+     collision noise, formalized in
+     `Papers.arxiv_2311_03393.lemma_noise_sketched_bounded_refutation`. The exact sketched aligned
+     second-moment bound `2 m (1 + (d - 1) / k) η^2` is proved in
      `etaPeriodic_sketched_aligned_sq_dist_expect_le`.
    - *Joint non-vacuity*: unconditional non-degenerate inhabitation of all standing hypotheses
      (including non-constant per-dimension periodic baselines, unit coordinate variance, and
      pairwise independent bucket and sign hash families) is proved in
      `Papers.arxiv_2311_03393.standing_hypotheses_nonvacuous`.
+   - *Downstream results not formalized*: None (Lemma 2 is the final theoretical claim in
+     `main.tex`; the prose summary in Section 3.4 at `main.tex:422` restates Lemma 2).

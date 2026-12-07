@@ -1,5 +1,7 @@
 # Seeing Double with a Multifunctional Reservoir Computer (`arXiv:2305.05799`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, dynamical and algebraic claims, Appendix B symmetry and parity analyses, and concrete intended-domain witnesses of *Seeing double with a multifunctional reservoir computer* by Andrew Flynn, Vassilios A. Tsachouridis, and Andreas Amann (`arXiv:2305.05799`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the mathematical definitions, constructions, dynamical a
 - **Title**: *Seeing double with a multifunctional reservoir computer*
 - **Author(s)**: Andrew Flynn, Vassilios A. Tsachouridis, Andreas Amann
 - **Copyright**: Copyright © 2023 Andrew Flynn, Vassilios A. Tsachouridis, Andreas Amann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.05799 (`arXiv:2305.05799`); arXiv math.DS (2023)
+- **Source**: https://arxiv.org/abs/2305.05799 (`arXiv:2305.05799v2`); arXiv math.DS (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rocco Mora, "On the matrix code of
-   quadratic relationships for a Goppa code", arXiv:2310.20497 (v1),
+   quadratic relationships for a Goppa code", arXiv:2310.20497 (v2),
    https://arxiv.org/abs/2310.20497. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 
 This module formalizes the **Type 5** family of off-diagonal structured relationship matrices in
 $\mathscr{C}_{\mathrm{mat}}(\mathcal{A})$ for binary square-free Goppa codes from
-`arXiv:2310.20497v1` (Section 4, L749–803), including the index intervals $B_a$, coefficient
+`arXiv:2310.20497v2` (Section 4, L749–803), including the index intervals $B_a$, coefficient
 splittings $\gamma_{c_{(a,b)}, b}$, membership in $\mathscr{C}_{\mathrm{mat}}(\mathcal{A})$, the
 $\Gamma(0) = 0$ counterexample and sharp $\Gamma(0) \ne 0$ repair for the general rank lower bound
 $\mathrm{rank}(\mathbf{A}) = 2\,\mathrm{rank}(\mathbf{A}_{u,l}) \ge 4$, the general sparse
@@ -79,14 +79,14 @@ degree-$6$ examples under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.20497v1`, Section 4, L749–803):
+* `main.tex` (`arXiv:2310.20497v2`, Section 4, L749–803):
   Type 5 definition and quadratic relation (L749–780), rank lower bound and sparse
   two-consecutive-row rank-$4$ construction (L781), Example 4.5 (L782–792), and Example 4.6
   (L793–803).
 
 ## Formalization Notes
 
-* **Section 4, Type 5 rank bound (`main.tex` L781, `arXiv:2310.20497v1`)**: Lines 749–781 allow any
+* **Section 4, Type 5 rank bound (`main.tex` L781, `arXiv:2310.20497v2`)**: Lines 749–781 allow any
   square-free Goppa polynomial $\Gamma$ of degree $r$ nonvanishing on the code support $\mathbf{x}$
   (so $0$ may be a root of $\Gamma$ whenever $0$ is omitted from $\mathbf{x}$) and state on line 781
   that since $B_a \ne \emptyset$ for all $a \in \llbracket 0, r \rrbracket$ and

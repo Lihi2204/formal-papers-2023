@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Wang, Huishuai Zhang, Zhi-Ming Ma,
    Wei Chen, "Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed
-   Assumptions", arXiv:2305.18471 (v1), https://arxiv.org/abs/2305.18471. Original paper
+   Assumptions", arXiv:2305.18471 (v2), https://arxiv.org/abs/2305.18471. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Probability.ConditionalExpectation
 
 /-!
-# Theorem 2: Convergence of Coordinatewise AdaGrad (`arXiv:2305.18471v1`)
+# Theorem 2: Convergence of Coordinatewise AdaGrad (`arXiv:2305.18471v2`)
 
 Formalization of Section 4 (AdaGrad under coordinate-wise affine noise variance) and Appendix B.1
-from Wang, Zhang, Ma, and Chen (`arXiv:2305.18471v1`), proved under standard Lean axioms
+from Wang, Zhang, Ma, and Chen (`arXiv:2305.18471v2`), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 1. Coordinatewise constants `adaGradConstC1`, `adaGradConstC2`, `adaGradConstC3`, and `thm2Bound`.
 2. Stage I: `adaGrad_coord_error_le` (`Appendix.tex:105–108`) and `adaGrad_stage1_sum_le`.

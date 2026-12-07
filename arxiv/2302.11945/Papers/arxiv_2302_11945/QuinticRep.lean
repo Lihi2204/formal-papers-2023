@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -33,7 +33,7 @@ universal quintic algebra $\mathfrak{Q}(5)$ (`QuinticAlgebra`) on `ℕ →₀ �
 realization of $\mathfrak{sl}_2$ (`weyl1d_to_sl2`), proves triangularity and linear
 independence of the cyclic family `psiSeq (quinticRep ...) (Finsupp.single 0 1)`, instantiates
 repaired Proposition 4.1 and Corollary 4.2 ($V_{m,n} = W$), and proves explicit
-counterexamples to the Section 4 errata in `arXiv:2302.11945v1` (lines 760–814).
+counterexamples to the Section 4 errata in `arXiv:2302.11945v2` (lines 760–814).
 
 ## Main declarations
 
@@ -421,7 +421,7 @@ section Errata
 open QuinticAlgebra
 
 /-- The literal Casimir expression `C_{(5)}` printed in Section 4 (lines 760–763 of
-`arXiv:2302.11945v1`), over `[Field k]`. -/
+`arXiv:2302.11945v2`), over `[Field k]`. -/
 def paperCasimir {k : Type*} [Field k] {c₀ c₁ : k} (c₂ : k) :
     QuinticAlgebra k c₀ c₁ (quinticParamR5 c₂) (quinticParamD1 c₀ c₁ c₂)
       (quinticParamD2 c₀ c₁ c₂) :=
@@ -554,7 +554,7 @@ theorem erratum_paperCasimir_not_central :
   have h1 := congrArg ρ (Subalgebra.mem_center_iff.mp hmem Y₂)
   simpa [map_mul] using h1
 
-/-- Literal coefficient `Υ_ℓ` from eq. `\eqref{upsilon}` (line 787 of `arXiv:2302.11945v1`). -/
+/-- Literal coefficient `Υ_ℓ` from eq. `\eqref{upsilon}` (line 787 of `arXiv:2302.11945v2`). -/
 def paperUpsilon {k : Type*} [CommRing k] (c₀ c₁ E s : k) (m l : ℕ) : k :=
   (-1 : k) ^ m *
     (∑ j ∈ range (m - l + 1), ((m.choose j * j.choose l : ℕ) : k)) *
@@ -739,15 +739,15 @@ theorem erratum_line778_787_prop41_Y1 :
   norm_num at h0
 
 /-- Literal `ρ₁, ρ₂, ρ₃` expressions printed in eq. `\eqref{eq:coelast}` (line 792 of
-`arXiv:2302.11945v1`), written with `lam = s^2`. -/
+`arXiv:2302.11945v2`), written with `lam = s^2`. -/
 def paperRho1 {k : Type*} [CommRing k] (c₀ c₁ E s : k) : k := c₀ * E + 3 * c₁ * s ^ 2
 
 /-- Literal `ρ₂` coefficient printed in eq. `\eqref{eq:coelast}` (line 792 of
-`arXiv:2302.11945v1`), written with `lam = s^2`. -/
+`arXiv:2302.11945v2`), written with `lam = s^2`. -/
 def paperRho2 {k : Type*} [CommRing k] (c₀ E s : k) : k := 2 * c₀ * E * s
 
 /-- Literal `ρ₃` coefficient printed in eq. `\eqref{eq:coelast}` (line 792 of
-`arXiv:2302.11945v1`), written with `lam = s^2`. -/
+`arXiv:2302.11945v2`), written with `lam = s^2`. -/
 def paperRho3 {k : Type*} [Field k] (c₀ c₁ c₂ d₁ d₂ E s : k) : k :=
   E - c₂ ^ 2 * (s ^ 2) ^ 3 + (1 / 2 * d₂ * E - 4 * c₁ ^ 2 + 3 * c₁ ^ 2) * (s ^ 2) ^ 2 +
     (d₁ * E ^ 2 + 3 * c₀ * c₁ * E - 3 * c₀ * c₁) * s ^ 2

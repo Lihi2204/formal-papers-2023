@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2310_08374.ConstantList
 # Object-Dependent Constant Colimit `depConstColimit P Λ` (Remark 3.9)
 
 This module formalizes Remark 3.9 of Francesca Guffanti, "Rich doctrines and Henkin's Theorem"
-(`arXiv:2310.08374v1`), constructing the directed colimit doctrine `depConstColimit P Λ` obtained
+(`arXiv:2310.08374v2`), constructing the directed colimit doctrine `depConstColimit P Λ` obtained
 by freely adjoining a family of constants indexed by an object-dependent family `Λ : P.C → Type uL`
 and establishing its universal property.
 

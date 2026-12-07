@@ -1,5 +1,7 @@
 # Blockchain-Envisioned Post-Quantum Secure Sanitizable Signature for Audit Logs Management
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of `arXiv:2312.16322` (*Blockchain-Envisioned Post-Quantum Secure Sanitizable Signature for Audit Logs Management* by Vikas Srivastava, Paresh Baidya, Sihem Mesnager, Debasish Roy, and Sumit Kumar Debnath).
 
 Every formalizable mathematical definition, protocol construction, correctness statement, security proof (Theorems 1–5, including the underlying Brzuska et al. 2009 accountability-implies-unforgeability reduction), and efficiency count in `main.tex` is proved completely without `sorry`, strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building directly on `Mathlib` and `CslibFrontier` (`Cslib`).
@@ -9,7 +11,7 @@ Every formalizable mathematical definition, protocol construction, correctness s
 - **Title**: *Blockchain-Envisioned Post-Quantum Secure Sanitizable Signature for Audit Logs Management*
 - **Author(s)**: Vikas Srivastava, Paresh Baidya, Sihem Mesnager, Debasish Roy, Sumit Kumar Debnath
 - **Copyright**: Copyright © 2023 Vikas Srivastava, Paresh Baidya, Sihem Mesnager, Debasish Roy, Sumit Kumar Debnath (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.16322 (`arXiv:2312.16322`)
+- **Source**: https://arxiv.org/abs/2312.16322 (`arXiv:2312.16322v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

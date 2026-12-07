@@ -18,7 +18,7 @@ public import Papers.arxiv_2306_11693.OPEContourKernel
 
 This module constructs the mixed antiholomorphic differential operator corresponding to the
 homogeneous symbol polynomial $M(q_1, q_2, m, n, p)$ and the singular operator product expansion
-of $\widetilde{W}_{1+\infty}$ currents (`arXiv:2306.11693v4`) under standard Lean axioms,
+of $\widetilde{W}_{1+\infty}$ currents (`arXiv:2306.11693v2`) under standard Lean axioms,
 proving the 2D contour commutator identities across both the origin-centered contour regime
 ($m + q_1 \le 0$) and the radial-ordered contour regime around $\bar w$ (valid uniformly for all
 integer and half-integer conformal weights with $m + q_1, n + q_2 \in \mathbb{Z}$), together with
@@ -66,10 +66,10 @@ non-vacuity witnesses in both contour regimes.
 
 ## Source correspondence
 
-* Section 3.2 Equations `(3.9)`--`(3.10)` (`arXiv:2306.11693v4`, lines 304--325): `symbolMDiffOp`,
+* Section 3.2 Equations `(3.9)`--`(3.10)` (`arXiv:2306.11693v2`, lines 304--325): `symbolMDiffOp`,
   `symbolMDiffOp_exp`.
 * Section 3.2 Theorem 3.4 `\label{th-OPE-W}`, Equation `(3.11)` (`\eqref{th-OPE-W-eq}`,
-  `arXiv:2306.11693v4`, lines 328--349): `wOPESingularTerm`, `wOPESingular`,
+  `arXiv:2306.11693v2`, lines 328--349): `wOPESingularTerm`, `wOPESingular`,
   `wOPESingularTerm_one_eq`, `twoDCommutatorZero_wOPESingular_add_regular`,
   `twoDCommutatorRadial_wOPESingular_add_regular`,
   `twoDCommutatorRadial_neg_wOPESingular_add_regular`,
@@ -77,7 +77,7 @@ non-vacuity witnesses in both contour regimes.
 * Section 3.2 Theorem 3.4 proof steps `(3.11)`--`(3.22)` (`\eqref{W-curr-commutator-2}`,
   `\eqref{theorem-integral-part}`, `\eqref{th-w-fourier-decomp}`, `\eqref{th-elementary-formula}`,
   `\eqref{th-w-derivative}`, `\eqref{th-integral-over-w-bar}`, `\eqref{th-integral-over-z}`,
-  `\eqref{th-together}`, `\eqref{th-symbol1}`, `\eqref{th-symbol2}`, `arXiv:2306.11693v4`,
+  `\eqref{th-together}`, `\eqref{th-symbol1}`, `\eqref{th-symbol2}`, `arXiv:2306.11693v2`,
   lines 350--485): `twoDCommutatorZero_wOPESingularTerm_eq`,
   `twoDCommutatorZero_wOPESingular_eq`, `twoDCommutatorRadial_wOPESingularTerm_eq`,
   `twoDCommutatorRadial_wOPESingular_eq`, `twoDCommutatorRadial_neg_wOPESingular_eq`,
@@ -87,7 +87,7 @@ non-vacuity witnesses in both contour regimes.
 ## Formalization Notes
 
 * Section 2 `\label{definition-2D-commutator}` and Section 3.2 `\label{th-OPE-W}`
-  (`\eqref{theorem-integral-part}`--`\eqref{th-together}`, `arXiv:2306.11693v4`, lines 184--194
+  (`\eqref{theorem-integral-part}`--`\eqref{th-together}`, `arXiv:2306.11693v2`, lines 184--194
   and 350--485): evaluating the inner $\bar z$ contour around $0$ with
   $0 < \varepsilon_1 < \varepsilon_2$ (`twoDCommutatorZero`) reproduces
   $-\sum_p \frac{\kappa_p}{2} N(q_1, q_2, m, n, p) \widetilde{W}$ for $k_1 = m + q_1 \le 0$, where

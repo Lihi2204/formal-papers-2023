@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2306.02491"
     source_category: "arxiv"
     arxiv: "2306.02491"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.4204/EPTCS.386.5"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."

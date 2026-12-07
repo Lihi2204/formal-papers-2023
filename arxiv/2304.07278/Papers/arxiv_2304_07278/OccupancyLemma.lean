@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2304_07278.FiniteHorizonMDP
 public import Papers.arxiv_2304_07278.EmpiricalOccupancy
+public import Papers.arxiv_2304_07278.AugmentedMDP
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Probability.ProbabilityMassFunction.Finite
@@ -38,8 +39,7 @@ standard Lean axioms:
 ## Source correspondence
 
 - `algorithm.tex`: Stage 1.1.
-- `analysis.tex`: Lemma 4,
-  Section `\label{sec:proof-lemma-occupancy}` (ll. 446–949).
+- `analysis.tex`: Lemma 4, Section 6.3 (ll. 446–949).
 
 ## Formalization Notes
 
@@ -336,9 +336,9 @@ abbrev StageOneRound (S A : Type*) (N : ℕ) :=
 abbrev StageOneOnePrefix (N : ℕ) (S A : Type*) (k : ℕ) :=
   (Fin N → S) × (Fin k → StageOneRound S A N)
 
-/-- Complete Stage 1.1 data `(s₀, rounds)` across all `H` steps. -/
+/-- Complete Stage 1.1 data `(s₀, rounds)` across `H - 1` exploration rounds. -/
 abbrev StageOneOneData (H N : ℕ) (S A : Type*) :=
-  StageOneOnePrefix N S A H
+  StageOneOnePrefix N S A (H - 1)
 
 /-- Thresholded empirical transition kernel induced by a `k`-round prefix, zero-padded beyond
 step `k`. -/
@@ -372,7 +372,8 @@ theorem prefixPKernel_ge {H N k : ℕ} {S A : Type*} [DecidableEq S] [DecidableE
     prefixPKernel ξ rounds j = 0 := by
   simp only [prefixPKernel, not_lt.mpr hj, ↓reduceDIte]
 
-private lemma prefixPKernel_nonneg {H N k : ℕ} {S A : Type*} [DecidableEq S] [DecidableEq A]
+/-- Nonnegativity of `prefixPKernel`. -/
+theorem prefixPKernel_nonneg {H N k : ℕ} {S A : Type*} [DecidableEq S] [DecidableEq A]
     (ξ : ℝ) (rounds : Fin k → StageOneRound S A N) (j : Fin H) (s : S) (a : A) (s' : S) :
     0 ≤ prefixPKernel ξ rounds j s a s' := by
   dsimp only [prefixPKernel]; split_ifs
@@ -385,6 +386,15 @@ private lemma sum_prefixPKernel_le_one {H N k : ℕ} {S A : Type*} [Fintype S]
     ∑ s' : S, prefixPKernel ξ rounds j s a s' ≤ 1 := by
   dsimp only [prefixPKernel]; split_ifs
   · exact sum_threshEmpiricalKernel_le_one hξ _ _ _ _ _
+  · simp
+
+/-- Unconditional substochasticity of `prefixPKernel` for any `ξ : ℝ`. -/
+theorem sum_prefixPKernel_le_one_all {H N k : ℕ} {S A : Type*} [Fintype S]
+    [DecidableEq S] [DecidableEq A] (ξ : ℝ)
+    (rounds : Fin k → StageOneRound S A N) (j : Fin H) (s : S) (a : A) :
+    ∑ s' : S, prefixPKernel ξ rounds j s a s' ≤ 1 := by
+  dsimp only [prefixPKernel]; split_ifs
+  · exact sum_threshEmpiricalKernel_le_one_all ξ _ _ _ _ _
   · simp
 
 private lemma prefixPKernel_snoc_lt {H N k : ℕ} {S A : Type*} [DecidableEq S] [DecidableEq A]
@@ -406,14 +416,30 @@ theorem stageOneOnePKernel_def {H N : ℕ} {S A : Type*} [DecidableEq S] [Decida
     (ξ : ℝ) (data : StageOneOneData H N S A) :
     stageOneOnePKernel ξ data = prefixPKernel ξ data.2 := by rfl
 
+/-- Evaluation of `Papers.arxiv_2304_07278.stageOneOnePKernel` for `j.val < H - 1`. -/
+theorem stageOneOnePKernel_lt {H N : ℕ} {S A : Type*} [DecidableEq S] [DecidableEq A]
+    (ξ : ℝ) (data : StageOneOneData H N S A) {j : Fin H} (hj : j.val < H - 1) :
+    stageOneOnePKernel ξ data j =
+      let r := data.2 ⟨j.val, hj⟩
+      threshEmpiricalKernel ξ r.1 r.2.1 (fun n ↦ r.2.2 (r.1 n) (r.2.1 n) n) :=
+  prefixPKernel_lt ξ data.2 hj
+
+/-- Evaluation of `Papers.arxiv_2304_07278.stageOneOnePKernel` for `H - 1 ≤ j.val`. -/
+theorem stageOneOnePKernel_ge {H N : ℕ} {S A : Type*} [DecidableEq S] [DecidableEq A]
+    (ξ : ℝ) (data : StageOneOneData H N S A) {j : Fin H} (hj : H - 1 ≤ j.val) :
+    stageOneOnePKernel ξ data j = 0 :=
+  prefixPKernel_ge ξ data.2 hj
+
 /-- Pointwise evaluation of `Papers.arxiv_2304_07278.stageOneOnePKernel`. -/
 @[simp, grind =]
 theorem stageOneOnePKernel_apply {H N : ℕ} {S A : Type*} [DecidableEq S] [DecidableEq A]
     (ξ : ℝ) (data : StageOneOneData H N S A) (j : Fin H) (s : S) (a : A) (s' : S) :
     stageOneOnePKernel ξ data j s a s' =
-      threshEmpiricalKernel ξ (data.2 j).1 (data.2 j).2.1
-        (fun n ↦ (data.2 j).2.2 ((data.2 j).1 n) ((data.2 j).2.1 n) n) s a s' := by
-  simp only [stageOneOnePKernel, prefixPKernel, j.isLt, ↓reduceDIte]
+      if hj : j.val < H - 1 then
+        let r := data.2 ⟨j.val, hj⟩
+        threshEmpiricalKernel ξ r.1 r.2.1 (fun n ↦ r.2.2 (r.1 n) (r.2.1 n) n) s a s'
+      else 0 := by
+  dsimp only [stageOneOnePKernel, prefixPKernel]; split_ifs <;> rfl
 
 /-- Nonnegativity of `stageOneOnePKernel`. -/
 theorem stageOneOnePKernel_nonneg {H N : ℕ} {S A : Type*} [DecidableEq S] [DecidableEq A]
@@ -427,6 +453,13 @@ theorem sum_stageOneOnePKernel_le_one {H N : ℕ} {S A : Type*} [Fintype S]
     (j : Fin H) (s : S) (a : A) :
     ∑ s' : S, stageOneOnePKernel ξ data j s a s' ≤ 1 :=
   sum_prefixPKernel_le_one hξ data.2 j s a
+
+/-- Unconditional substochasticity of `stageOneOnePKernel` for any `ξ : ℝ`. -/
+theorem sum_stageOneOnePKernel_le_one_all {H N : ℕ} {S A : Type*} [Fintype S]
+    [DecidableEq S] [DecidableEq A] (ξ : ℝ) (data : StageOneOneData H N S A)
+    (j : Fin H) (s : S) (a : A) :
+    ∑ s' : S, stageOneOnePKernel ξ data j s a s' ≤ 1 :=
+  sum_prefixPKernel_le_one_all ξ data.2 j s a
 
 /-- Stage 1.1 empirical occupancy `d̂_h^π(s, a)` via `initEmpStateDist` and
 `stageOneOnePKernel`. -/
@@ -464,18 +497,21 @@ theorem sum_stageOneOneEmpOcc_le_one {H N : ℕ} {S A : Type*} [Fintype S] [Fint
   sum_empOcc_le_one π (initEmpStateDist_nonneg data.1) (sum_initEmpStateDist_eq_one hN data.1).le
     (stageOneOnePKernel_nonneg ξ data) (sum_stageOneOnePKernel_le_one hξ data) h
 
-/-- Step-`h` exploration policy distribution `μ̂^h` returned by `algSubroutineStep`. -/
+/-- Step-`h` exploration policy distribution `μ̂^h` returned by `algSubroutineStepDP`. -/
 def stageOneOneExplorePolicy {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A] (K : ℕ) (ξ : ℝ)
     (data : StageOneOneData H N S A) (h : Fin H) : PMF (Fin H → S → A) :=
-  algSubroutineStep K H (fun π s a ↦ stageOneOneEmpOcc ξ data π h s a)
+  algSubroutineStepDP K (initEmpStateDist data.1) (stageOneOnePKernel ξ data)
+    (stageOneOnePKernel_nonneg ξ data) (sum_stageOneOnePKernel_le_one_all ξ data) h
 
 /-- Definitional unfolding of `Papers.arxiv_2304_07278.stageOneOneExplorePolicy`. -/
 theorem stageOneOneExplorePolicy_def {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A] (K : ℕ) (ξ : ℝ)
     (data : StageOneOneData H N S A) (h : Fin H) :
     stageOneOneExplorePolicy K ξ data h =
-      algSubroutineStep K H (fun π s a ↦ stageOneOneEmpOcc ξ data π h s a) := by rfl
+      algSubroutineStepDP K (initEmpStateDist data.1) (stageOneOnePKernel ξ data)
+        (stageOneOnePKernel_nonneg ξ data) (sum_stageOneOnePKernel_le_one_all ξ data) h := by
+  rfl
 
 /-- Expected empirical occupancy `E_{π ~ μ̂^h}[d̂_h^π(s, a)]` under the step-`h` exploration
 mixture. -/
@@ -560,18 +596,20 @@ theorem stageOneOneEnv_def {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
         dHat := stageOneOneEmpOcc ξ data
         meanDHat := stageOneOneEmpMeanOcc K ξ data } := by rfl
 
-/-- Sequential Stage 1.1 prefix `PMF` over `(s₀, round 0, ..., round (k - 1))` for `k ≤ H`. -/
+/-- Sequential Stage 1.1 prefix `PMF` over `(s₀, round 0, ..., round (k - 1))` for
+`k ≤ H - 1`. -/
 def stageOneOnePrefixPMF {H : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A]
     (P : Fin H → S → A → PMF S) (ρ : PMF S) (K N : ℕ) (ξ : ℝ) :
-    ∀ k : ℕ, k ≤ H → PMF (StageOneOnePrefix N S A k)
+    ∀ k : ℕ, k ≤ H - 1 → PMF (StageOneOnePrefix N S A k)
   | 0, _ => (pmfPi fun _ : Fin N ↦ ρ).map fun s₀ ↦ (s₀, Fin.elim0)
   | k + 1, hk =>
+    have hkH : k < H := Nat.lt_of_lt_of_le hk (Nat.sub_le H 1)
     (stageOneOnePrefixPMF P ρ K N ξ k (Nat.le_of_succ_le hk)).bind fun τ ↦
-      let μ := algSubroutineStep K H
-        (fun π s a ↦ empOcc (initEmpStateDist τ.1) (prefixPKernel ξ τ.2) π ⟨k, hk⟩ s a)
-      ((pmfPi fun _ : Fin N ↦ mixStepStateActionPMF P ρ μ ⟨k, hk⟩).bind fun saVec ↦
-        (pmfPi fun s ↦ pmfPi fun a ↦ pmfPi fun _ : Fin N ↦ P ⟨k, hk⟩ s a).map fun Z ↦
+      let μ := algSubroutineStepDP K (initEmpStateDist τ.1) (prefixPKernel ξ τ.2)
+        (prefixPKernel_nonneg ξ τ.2) (sum_prefixPKernel_le_one_all ξ τ.2) ⟨k, hkH⟩
+      ((pmfPi fun _ : Fin N ↦ mixStepStateActionPMF P ρ μ ⟨k, hkH⟩).bind fun saVec ↦
+        (pmfPi fun s ↦ pmfPi fun a ↦ pmfPi fun _ : Fin N ↦ P ⟨k, hkH⟩ s a).map fun Z ↦
           (fun n ↦ (saVec n).1, fun n ↦ (saVec n).2, Z)).map fun r ↦
         (τ.1, Fin.snoc τ.2 r)
 
@@ -579,7 +617,7 @@ def stageOneOnePrefixPMF {H : ℕ} {S A : Type*} [Fintype S] [Fintype A]
 @[simp]
 theorem stageOneOnePrefixPMF_zero {H : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A]
-    (P : Fin H → S → A → PMF S) (ρ : PMF S) (K N : ℕ) (ξ : ℝ) (h0 : 0 ≤ H) :
+    (P : Fin H → S → A → PMF S) (ρ : PMF S) (K N : ℕ) (ξ : ℝ) (h0 : 0 ≤ H - 1) :
     stageOneOnePrefixPMF P ρ K N ξ 0 h0 =
       (pmfPi fun _ : Fin N ↦ ρ).map fun s₀ ↦ (s₀, Fin.elim0) := by rfl
 
@@ -587,13 +625,15 @@ theorem stageOneOnePrefixPMF_zero {H : ℕ} {S A : Type*} [Fintype S] [Fintype A
 @[simp]
 theorem stageOneOnePrefixPMF_succ {H : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A]
-    (P : Fin H → S → A → PMF S) (ρ : PMF S) (K N : ℕ) (ξ : ℝ) {k : ℕ} (hk : k + 1 ≤ H) :
+    (P : Fin H → S → A → PMF S) (ρ : PMF S) (K N : ℕ) (ξ : ℝ)
+    {k : ℕ} (hk : k + 1 ≤ H - 1) :
     stageOneOnePrefixPMF P ρ K N ξ (k + 1) hk =
       (stageOneOnePrefixPMF P ρ K N ξ k (Nat.le_of_succ_le hk)).bind fun τ ↦
-        let μ := algSubroutineStep K H
-          (fun π s a ↦ empOcc (initEmpStateDist τ.1) (prefixPKernel ξ τ.2) π ⟨k, hk⟩ s a)
-        ((pmfPi fun _ : Fin N ↦ mixStepStateActionPMF P ρ μ ⟨k, hk⟩).bind fun saVec ↦
-          (pmfPi fun s ↦ pmfPi fun a ↦ pmfPi fun _ : Fin N ↦ P ⟨k, hk⟩ s a).map fun Z ↦
+        let hkH : k < H := Nat.lt_of_lt_of_le hk (Nat.sub_le H 1)
+        let μ := algSubroutineStepDP K (initEmpStateDist τ.1) (prefixPKernel ξ τ.2)
+          (prefixPKernel_nonneg ξ τ.2) (sum_prefixPKernel_le_one_all ξ τ.2) ⟨k, hkH⟩
+        ((pmfPi fun _ : Fin N ↦ mixStepStateActionPMF P ρ μ ⟨k, hkH⟩).bind fun saVec ↦
+          (pmfPi fun s ↦ pmfPi fun a ↦ pmfPi fun _ : Fin N ↦ P ⟨k, hkH⟩ s a).map fun Z ↦
             (fun n ↦ (saVec n).1, fun n ↦ (saVec n).2, Z)).map fun r ↦
           (τ.1, Fin.snoc τ.2 r) := by rfl
 
@@ -602,24 +642,27 @@ def stageOneOnePMF {H : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A]
     (P : Fin H → S → A → PMF S) (ρ : PMF S) (K N : ℕ) (ξ : ℝ) :
     PMF (StageOneOneData H N S A) :=
-  stageOneOnePrefixPMF P ρ K N ξ H le_rfl
+  stageOneOnePrefixPMF P ρ K N ξ (H - 1) le_rfl
 
 /-- Definitional unfolding of `Papers.arxiv_2304_07278.stageOneOnePMF`. -/
 theorem stageOneOnePMF_def {H : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A]
     (P : Fin H → S → A → PMF S) (ρ : PMF S) (K N : ℕ) (ξ : ℝ) :
-    stageOneOnePMF P ρ K N ξ = stageOneOnePrefixPMF P ρ K N ξ H le_rfl := by rfl
+    stageOneOnePMF P ρ K N ξ = stageOneOnePrefixPMF P ρ K N ξ (H - 1) le_rfl := by rfl
 
 /-- Low-visit error term `e_h^π(s, a)` from Stage 1.1 thresholded pairs (`N_j(s_j, a_j) ≤ ξ`). -/
 def stageOneOneLowVisitErr {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] (P : Fin H → S → A → PMF S) (ξ : ℝ)
     (data : StageOneOneData H N S A) (π : Fin H → S → A) (h : Fin H) (s : S) (a : A) : ℝ :=
   ∑ j ∈ Finset.univ.filter (fun j : Fin H ↦ j.val < h.val),
-    ∑ s_j : S, ∑ a_j : A,
-      if (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) ≤ ξ then
-        stageOneOneEmpOcc ξ data π j s_j a_j *
-          stateActionTrans P (detToMarkovPolicy π) j s_j a_j h s a
-      else 0
+    if hj : j.val < h.val then
+      let r := data.2 ⟨j.val, Nat.lt_of_lt_of_le hj (Nat.le_sub_one_of_lt h.isLt)⟩
+      ∑ s_j : S, ∑ a_j : A,
+        if (visitCount r.1 r.2.1 s_j a_j : ℝ) ≤ ξ then
+          stageOneOneEmpOcc ξ data π j s_j a_j *
+            stateActionTrans P (detToMarkovPolicy π) j s_j a_j h s a
+        else 0
+    else 0
 
 /-- Definitional unfolding of `Papers.arxiv_2304_07278.stageOneOneLowVisitErr`. -/
 theorem stageOneOneLowVisitErr_def {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
@@ -627,11 +670,14 @@ theorem stageOneOneLowVisitErr_def {H N : ℕ} {S A : Type*} [Fintype S] [Fintyp
     (data : StageOneOneData H N S A) (π : Fin H → S → A) (h : Fin H) (s : S) (a : A) :
     stageOneOneLowVisitErr P ξ data π h s a =
       ∑ j ∈ Finset.univ.filter (fun j : Fin H ↦ j.val < h.val),
-        ∑ s_j : S, ∑ a_j : A,
-          if (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) ≤ ξ then
-            stageOneOneEmpOcc ξ data π j s_j a_j *
-              stateActionTrans P (detToMarkovPolicy π) j s_j a_j h s a
-          else 0 := by rfl
+        if hj : j.val < h.val then
+          let r := data.2 ⟨j.val, Nat.lt_of_lt_of_le hj (Nat.le_sub_one_of_lt h.isLt)⟩
+          ∑ s_j : S, ∑ a_j : A,
+            if (visitCount r.1 r.2.1 s_j a_j : ℝ) ≤ ξ then
+              stageOneOneEmpOcc ξ data π j s_j a_j *
+                stateActionTrans P (detToMarkovPolicy π) j s_j a_j h s a
+            else 0
+        else 0 := by rfl
 
 /-- Nonnegativity of `stageOneOneLowVisitErr`. -/
 theorem stageOneOneLowVisitErr_nonneg {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
@@ -639,10 +685,13 @@ theorem stageOneOneLowVisitErr_nonneg {H N : ℕ} {S A : Type*} [Fintype S] [Fin
     (data : StageOneOneData H N S A) (π : Fin H → S → A) (h : Fin H) (s : S) (a : A) :
     0 ≤ stageOneOneLowVisitErr P ξ data π h s a := by
   rw [stageOneOneLowVisitErr_def]
-  refine Finset.sum_nonneg fun j _ ↦ Finset.sum_nonneg fun s_j _ ↦ Finset.sum_nonneg fun a_j _ ↦ ?_
-  split_ifs
-  · exact mul_nonneg (stageOneOneEmpOcc_nonneg ξ data π j s_j a_j)
-      (stateActionTrans_nonneg P _ j s_j a_j h s a)
+  refine Finset.sum_nonneg fun j _ ↦ ?_
+  split_ifs with hj
+  · refine Finset.sum_nonneg fun s_j _ ↦ Finset.sum_nonneg fun a_j _ ↦ ?_
+    split_ifs
+    · exact mul_nonneg (stageOneOneEmpOcc_nonneg ξ data π j s_j a_j)
+        (stateActionTrans_nonneg P _ j s_j a_j h s a)
+    · exact le_rfl
   · exact le_rfl
 
 end StageOneOneModel

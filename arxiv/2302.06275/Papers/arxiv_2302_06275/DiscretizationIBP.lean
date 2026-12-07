@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Measurability of piecewise-grid interpolants, initial-trace identification `w(0, y) = w_0(y)`,
 temporal and spatial integration-by-parts identities on the heterogeneous sojourn grid, and
-interface/regular cell quadrature error estimates for Section 4.2 (`Theorem \ref{thm2.1}`) of
+interface/regular cell quadrature error estimates for Section 4.2 (`Theorem 4.1`) of
 Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee, *Random walk with heterogeneous sojourn time*
 (`SojournTime_arxiv.tex`).
 
@@ -432,7 +432,8 @@ lemma integral_interpW2_time_ibp {w₀ w₀' : ℝ → ℝ} {C₀ C₂ : ℝ}
       (ae_of_all _ fun _ ↦ rfl)
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
     rw [Real.norm_eq_abs]
-    exact abs_interpW2_le hε (abs_discreteInitW_le_of_bdd hC₀ hε) hu.1.le y
+    exact abs_interpW2_le hε
+      (fun j ↦ by rw [discreteW_zero]; exact abs_discreteInitW_le_of_bdd hC₀ hε j) hu.1.le y
   have hconst_int :
       IntegrableOn (fun u ↦ interpW2 w₀ ε 0 y * deriv (fun s ↦ ϕ s y) u) (Ioc 0 T) :=
     hdt_cont.integrableOn_Ioc.const_mul (interpW2 w₀ ε 0 y)

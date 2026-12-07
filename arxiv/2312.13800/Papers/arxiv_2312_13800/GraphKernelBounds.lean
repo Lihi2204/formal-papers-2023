@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Group.LIntegral
 # Converted Graph Kernel, Frostman Lemmas, and Kernel Estimates (`arXiv:2312.13800`, Section 5)
 
 This module formalizes the potential-theoretic preliminaries and a priori kernel upper estimates of
-Section 5 of Kern–Pleschberger (`arXiv:2312.13800v1`) under standard Lean axioms.
+Section 5 of Kern–Pleschberger (`arXiv:2312.13800v2`) under standard Lean axioms.
 
 ## Main declarations
 

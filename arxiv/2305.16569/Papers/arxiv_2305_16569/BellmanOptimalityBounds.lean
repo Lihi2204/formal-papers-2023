@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jongmin Lee, Ernest K. Ryu, "Accelerating
-   Value Iteration with Anchoring", arXiv:2305.16569 (v1), https://arxiv.org/abs/2305.16569v1.
+   Value Iteration with Anchoring", arXiv:2305.16569 (v2), https://arxiv.org/abs/2305.16569v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import PaperLib.Probability.Decision.MarkovDecisionProcess.Measurable
 Formalization of `lem::anti-fixed-point`, the pointwise sandwich norm bound, the convex
 Hahn--Banach operator bounds (`lem::Anc-VIC-1-1-H1` and the sharp repaired `lem::Anc-VIC-1-1-H2`),
 the finite-action greedy-policy witnesses, and the literal disproof of the swapped-$\alpha$
-statement in `lem::Anc-VIC-1-1-H2` from Lee and Ryu (`arXiv:2305.16569v1`), under standard Lean
+statement in `lem::Anc-VIC-1-1-H2` from Lee and Ryu (`arXiv:2305.16569v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ axioms.
 
 ## Source correspondence
 
-- `AnchoredVI.tex` (`arXiv:2305.16569v1`):
+- `AnchoredVI.tex` (`arXiv:2305.16569v2`):
   - `lem::anti-fixed-point` (`L790–L796`): `antiOptVValue_le_optVValue`,
     `antiOptQValue_le_optQValue`.
   - `lem::Anc-VIC-1-1-H1` (`L997–L1001`, `L1007–L1062`): `lem_Anc_VIC_1_1_H1_V`,

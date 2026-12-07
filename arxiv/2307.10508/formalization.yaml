@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2307.10508"
     source_category: "arxiv"
     arxiv: "2307.10508"
+    arxiv_version: "v1"
     submitted_date: "2023-10-18"
     doi: "10.1098/rspa.2023.0516"
     venue: "Proceedings of the Royal Society A (Rank #224)"

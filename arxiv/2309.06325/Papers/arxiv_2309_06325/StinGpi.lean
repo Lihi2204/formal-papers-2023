@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,29 +18,36 @@ import Mathlib.Tactic.Positivity
 import Papers.arxiv_2309_06325.SignalAndRates
 
 /-!
-# STIN-GPI Algorithm, Multi-Layer RS Extension & Joint Non-Vacuity (`arXiv:2309.06325v1`)
+# STIN-GPI Algorithm, Multi-Layer RS Extension & Joint Non-Vacuity (`arXiv:2309.06325v4`)
 
-Section IV-C (`Algorithm 1` / `STIN-GPI` and Remark 3), physical `rxSignalTu` power derivation for
-the `P_s / P_t` erratum on `SINR_{c,k}` (line 377), Eq. (24), and Eqs. (32)/(34), and a joint
-non-degenerate intended-domain witness in `arXiv:2309.06325v1` under standard Lean axioms:
+Section II-D (Remark 3), Section IV-C (`Algorithm 1` / `STIN-GPI`), physical `rxSignalTu` power
+derivation for the `P_s / P_t` errata on Eq. (27) (line 596) and unnormalized common-stream
+formulas, and a joint non-degenerate intended-domain witness in `arXiv:2309.06325v4` under standard
+Lean axioms:
 
 1. **Algorithm 1 (`STIN-GPI`, Section IV-C, `alg:1`)**:
    Unit-normalized MRT initializations (`mrtBsPrecoder`, `mrtSatPrecoder`) with nonvanishing desired
    signal quadratic forms, Stage-1/Stage-2 generalized power-iteration steps (`stinGpiSatStep`,
-   `stinGpiBsStep`), Remark 2 blockwise step decompositions (`stinGpiSatStep_block_eq`,
+   `stinGpiBsStep`), Section IV-C blockwise step decompositions (`stinGpiSatStep_block_eq`,
    `stinGpiBsStep_block_eq`), `Nat.iterate` trajectories preserving `normSqVec = 1` for all `t`,
    and exact equivalence between `STIN-GPI` fixed points and unit-sphere KKT stationarity.
 2. **Remark 3 multi-layer Rate-Splitting embedding**:
-   Higher-dimensional `(K_s + 3) × M` precoder `stackPrecoderSatMultiLayer` and signal model
-   `txSignalSatMultiLayer`, reducing identically to 1-layer RS when `f_c^{sat} = 0`, `f_c^{bs} = 0`.
+   Higher-dimensional `(K_s + 2) × M` 2-common-stream precoder `stackPrecoderSatTwoLayer` and
+   transmit signal `txSignalSatTwoLayer` (matching `arXiv:2309.06325v4` Remark 3, lines 546–563),
+   together with the `(K_s + 3) × M` 3-common-stream extension `stackPrecoderSatMultiLayer` and
+   `txSignalSatMultiLayer` (`main.tex` commented extension at line 560), reducing
+   identically to 1-layer RS when sub-common precoders vanish.
 3. **`P_s / P_t` power-ratio derivation & erratum witnesses**:
-   Exact second-moment decomposition `rxSignalTu_power_eq` under Eq. (16) signal statistics and
-   concrete `P_s ≠ P_t` discrepancies for unnumbered `SINR_{c,k}` (line 377), Eq. (24), and Eqs.
-   (31)/(32)/(34) (`counterexample_printed_sinrCommonTu_and_rateCommonTuLb`,
+   Exact second-moment decomposition `rxSignalTu_power_eq` under Eq. (10) signal statistics, exact
+   algebraic equivalence (`sinrCommonTu_eq_v4`, `rateCommonTuLb_eq_v4`) with `v4` `P_s`-normalized
+   Eqs. (12) and (20), and concrete `P_s ≠ P_t` mismatch witnesses for `v4` Eq. (27) `U_{c,k}^{bs}`
+   (`counterexample_printed_v4_matUcBs_mismatch`) as well as unnormalized / unscaled formulas
+   (`counterexample_printed_sinrCommonTu_and_rateCommonTuLb`,
    `counterexample_printed_matScBs_matCcBs_mismatch`).
 4. **Joint non-degenerate intended-domain witness**:
    Concrete `K_s = 2, K_t = 2, |K_t^{int}| = 1, M = Fin 2, N = Fin 2, P_s = 4 ≠ 2 = P_t` system
-   jointly satisfying all hypotheses of `P₁`, `P₂`, `P₃`, Lemma 1, Remark 2, and `STIN-GPI`.
+   jointly satisfying all hypotheses of `P₁`, `P₂`, `P₃`, Lemma 1, Section IV-C blockwise
+   inversion, and `STIN-GPI`.
 
 ## Main declarations
 
@@ -51,28 +58,31 @@ non-degenerate intended-domain witness in `arXiv:2309.06325v1` under standard Le
   `normSqVec_stinGpiSatStep`, `normSqVec_stinGpiSatIter`, `normSqVec_stinGpiBsStep`,
   `pos_bsNum_stinGpiBsStep`, `normSqVec_stinGpiBsIter`, `stinGpiStep_fixed_iff_invMulVec`,
   `stinGpiSatStep_fixed_iff_sphereKKT`, `stinGpiBsStep_fixed_iff_sphereKKT`
-- **Remark 3 multi-layer RS**: `stackPrecoderSatMultiLayer`, `txSignalSatMultiLayer`,
-  `normSqVec_stackPrecoderSatMultiLayer`, `txSignalSatMultiLayer_zero_subcommon`,
-  `normSqVec_stackPrecoderSatMultiLayer_zero_subcommon`
-- **`P_s / P_t` power ratio & joint witness**: `rxSignalTu_power_eq`, `printedSinrCommonTu`,
-  `printedRateCommonTuLb`, `counterexample_printed_sinrCommonTu_and_rateCommonTuLb`,
-  `printedMatScBs`, `printedMatCcBs`, `printedStackedRateCommonTu`,
-  `counterexample_printed_matScBs_matCcBs_mismatch`, `stin_joint_nondegenerate_witness`
+- **Remark 3 multi-layer RS**: `stackPrecoderSatTwoLayer`, `txSignalSatTwoLayer`,
+  `normSqVec_stackPrecoderSatTwoLayer`, `txSignalSatTwoLayer_zero_supercommon`,
+  `normSqVec_stackPrecoderSatTwoLayer_zero_supercommon`, `stackPrecoderSatMultiLayer`,
+  `txSignalSatMultiLayer`, `normSqVec_stackPrecoderSatMultiLayer`,
+  `txSignalSatMultiLayer_zero_subcommon`, `normSqVec_stackPrecoderSatMultiLayer_zero_subcommon`
+- **`P_s / P_t` power ratio & joint witness**: `rxSignalTu_power_eq`, `sinrCommonTu_eq_v4`,
+  `rateCommonTuLb_eq_v4`, `printedMatUcBsV4`, `printedStackedRateCommonTuV4`,
+  `counterexample_printed_v4_matUcBs_mismatch`, `printedSinrCommonTu`, `printedRateCommonTuLb`,
+  `counterexample_printed_sinrCommonTu_and_rateCommonTuLb`, `printedMatScBs`, `printedMatCcBs`,
+  `printedStackedRateCommonTu`, `counterexample_printed_matScBs_matCcBs_mismatch`,
+  `stin_joint_nondegenerate_witness`
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.06325v1`):
-- Section II-C, II-D, & III-A: Eq. (16) (line 358), unnumbered `SINR_{c,k}` (line 377), Eq. (24)
-  (line 418), and Eqs. (31), (32), (34) (lines 468, 472, 474).
-- Section IV-C, Algorithm 1 (`\label{alg:1}`, lines 749–777), Remark 2 (lines 780–786), and
-  Remark 3 (lines 789–796).
+In `main.tex` (`arXiv:2309.06325v4`):
+- Section II-C, II-D, & III-A: Eq. (10) (line 396), Eq. (12) (line 418), Eq. (20) (line 464), and
+  Eq. (27) (lines 594–596).
+- Section II-D, Remark 3 (lines 546–563) and Section IV-C, Algorithm 1 (lines 1007–1021).
 
 ## Formalization Notes
 
 See `Defs.lean` and `SignalAndRates.lean`: `rxSignalTu_power_eq` confirms the uniform `P_s / P_t`
-satellite scaling at TU `k`, while `counterexample_printed_sinrCommonTu_and_rateCommonTuLb` and
-`counterexample_printed_matScBs_matCcBs_mismatch` witness the printed `SINR_{c,k}` (line 377),
-Eq. (24), and Eqs. (32)/(34) mismatches when `P_s ≠ P_t`.
+satellite scaling at TU `k`, `sinrCommonTu_eq_v4` and `rateCommonTuLb_eq_v4` match `v4` Eqs. (12)
+and (20), and `counterexample_printed_v4_matUcBs_mismatch` witnesses the `v4` Eq. (27)
+`U_{c,k}^{bs}` scaling discrepancy (line 596) when `P_s ≠ P_t`.
 -/
 
 public section
@@ -85,7 +95,7 @@ open scoped ComplexOrder Kronecker Topology
 /-! ### 1. Algorithm 1 (`STIN-GPI`) Initialization, Iteration & Fixed-Point Equivalence -/
 
 /-- Unit-normalized Maximum Ratio Transmission (MRT) initial BS precoder
-`v̄^{(0)} = rayNormalize (stackPrecoderBs h_hat)` (Algorithm 1, line 765). -/
+`v̄^{(0)} = rayNormalize (stackPrecoderBs h_hat)` (Algorithm 1, line 1009). -/
 noncomputable def mrtBsPrecoder {N : Type*} [Fintype N] {K_t : ℕ}
     (h_hat : Fin K_t → N → ℂ) : Fin K_t × N → ℂ :=
   rayNormalize (stackPrecoderBs h_hat)
@@ -107,7 +117,7 @@ theorem mrtSatCommonDir_def {M : Type*} {K_s K_t : ℕ} (K_t_int : Finset (Fin K
       (∑ k ∈ K_t_int, z_hat k) + ∑ u : Fin K_s, g_hat u := by rfl
 
 /-- Unit-normalized MRT initial satellite precoder
-`f̄^{(0)} = rayNormalize (stackPrecoderSat f_{c,MRT} g_hat)` (Algorithm 1, line 765). -/
+`f̄^{(0)} = rayNormalize (stackPrecoderSat f_{c,MRT} g_hat)` (Algorithm 1, line 1009). -/
 noncomputable def mrtSatPrecoder {M : Type*} [Fintype M] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t)) (g_hat : Fin K_s → M → ℂ) (z_hat : Fin K_t → M → ℂ) :
     Fin (K_s + 1) × M → ℂ :=
@@ -177,7 +187,7 @@ noncomputable def stinGpiStep {ι : Type*} [Fintype ι] (M : Matrix ι ι ℂ) (
 theorem stinGpiStep_def {ι : Type*} [Fintype ι] (M : Matrix ι ι ℂ) (x : ι → ℂ) :
     stinGpiStep M x = rayNormalize (M *ᵥ x) := by rfl
 
-/-- Stage-1 STIN-GPI power iteration update on `f̄` (Algorithm 1, line 770). -/
+/-- Stage-1 STIN-GPI power iteration update on `f̄` (Algorithm 1, line 1014). -/
 noncomputable def stinGpiSatStep {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t)) (P_s P_t σ_sq μ ε_hat : ℝ) (ε ω : Fin K_t → ℝ)
     (g_hat : Fin K_s → M → ℂ) (Ψ_sat : Fin K_s → Matrix M M ℂ)
@@ -200,7 +210,7 @@ theorem stinGpiSatStep_def {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : �
           stinP3MatA K_t_int P_s P_t σ_sq μ ε_hat ω g_hat Ψ_sat z_hat Φ_sat f_bar)
         f_bar := by rfl
 
-/-- Stage-2 STIN-GPI power iteration update on `v̄` (Algorithm 1, line 774). -/
+/-- Stage-2 STIN-GPI power iteration update on `v̄` (Algorithm 1, line 1018). -/
 noncomputable def stinGpiBsStep {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
     (P_t σ_sq : ℝ) (h_hat : Fin K_t → N → ℂ) (Φ_bs : Fin K_t → Matrix N N ℂ)
     (v_bar : Fin K_t × N → ℂ) : Fin K_t × N → ℂ :=
@@ -246,7 +256,7 @@ theorem stinGpiBsIter_def {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
     stinGpiBsIter P_t σ_sq h_hat Φ_bs v₀ t =
       (stinGpiBsStep P_t σ_sq h_hat Φ_bs)^[t] v₀ := by rfl
 
-/-- Convergence criterion `‖x_next - x_prev‖ < ζ` in Algorithm 1 (lines 768, 772). -/
+/-- Convergence criterion `‖x_next - x_prev‖ < ζ` in Algorithm 1 (lines 1012, 1016). -/
 noncomputable def stinGpiConverged {ι : Type*} [Fintype ι] (ζ : ℝ)
     (x_prev x_next : ι → ℂ) : Prop :=
   Real.sqrt (normSqVec (x_next - x_prev)) < ζ
@@ -268,8 +278,9 @@ theorem mulVec_streamBlockDiag {o m : Type*} [Fintype o] [Fintype m] [DecidableE
   · intro hk
     exact (hk (Finset.mem_univ k)).elim
 
-/-- Remark 2 blockwise Stage-1 update formula: multiplying by `B(f̄)⁻¹` acts independently on each
-stream block `s : Fin (K_s + 1)` via the `M × M` inverse `(stinP3MatBBlock ... s)⁻¹`. -/
+/-- Blockwise Stage-1 update formula (Section IV-C, lines 1024–1031): multiplying by `B(f̄)⁻¹` acts
+independently on each stream block `s : Fin (K_s + 1)` via the `M × M` inverse
+`(stinP3MatBBlock ... s)⁻¹`. -/
 theorem stinGpiSatStep_block_eq {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (hKs : 0 < K_s) (K_t_int : Finset (Fin K_t))
     {P_s P_t σ_sq : ℝ} (hPs : 0 < P_s) (hPt : 0 < P_t) (hσ : 0 < σ_sq)
@@ -289,8 +300,9 @@ theorem stinGpiSatStep_block_eq {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t
     inv_stinP3MatB_eq_streamBlockDiag hKs K_t_int hPs hPt hσ μ hε hω g_hat hΨ z_hat hΦ hf,
     mulVec_streamBlockDiag]
 
-/-- Remark 2 blockwise Stage-2 update formula: multiplying by `D(v̄)⁻¹` acts independently on each
-user block `j : Fin K_t` via the `N × N` inverse `(stinP3MatDBlock ... j)⁻¹`. -/
+/-- Blockwise Stage-2 update formula (Section IV-C, lines 1024–1031): multiplying by `D(v̄)⁻¹` acts
+independently on each user block `j : Fin K_t` via the `N × N` inverse
+`(stinP3MatDBlock ... j)⁻¹`. -/
 theorem stinGpiBsStep_block_eq {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
     (hKt : 0 < K_t) {P_t σ_sq : ℝ} (hPt : 0 < P_t) (hσ : 0 < σ_sq)
     (h_hat : Fin K_t → N → ℂ) {Φ_bs : Fin K_t → Matrix N N ℂ}
@@ -625,7 +637,7 @@ theorem stinGpiStep_fixed_iff_invMulVec {ι : Type*} [Fintype ι] [DecidableEq �
 
 /-- Concrete Stage-1 equivalence: on `normSqVec f_bar = 1`, `f_bar` is a fixed point of
 Algorithm 1 Stage-1 step `stinGpiSatStep` if and only if `f_bar` satisfies unit-sphere KKT
-stationarity of `stinSatObjP3` (Algorithm 1 & Eq. `\label{KKT_sat}`, lines 716, 753, 770). -/
+stationarity of `stinSatObjP3` (Algorithm 1 & Eq. (45), lines 923, 987, 1014). -/
 theorem stinGpiSatStep_fixed_iff_sphereKKT {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (hKs : 0 < K_s) (K_t_int : Finset (Fin K_t))
     {P_s P_t σ_sq μ : ℝ} (hPs : 0 < P_s) (hPt : 0 < P_t) (hσ : 0 < σ_sq) (hμ : μ ≠ 0)
@@ -677,8 +689,8 @@ theorem stinGpiSatStep_fixed_iff_sphereKKT {M : Type*} [Fintype M] [DecidableEq 
 
 /-- Concrete Stage-2 equivalence: on `normSqVec v_bar = 1`, `v_bar` is a fixed point of
 Algorithm 1 Stage-2 step `stinGpiBsStep` if and only if `v_bar` satisfies unit-sphere KKT
-(and unconstrained) stationarity of `stinBsObjP3` (Algorithm 1 & Eq. `\label{KKT_bs}`, lines 723,
-755, 774). -/
+(and unconstrained) stationarity of `stinBsObjP3` (Algorithm 1 & Eq. (49),
+lines 952, 989, 1018). -/
 theorem stinGpiBsStep_fixed_iff_sphereKKT {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
     (hKt : 0 < K_t) {P_t σ_sq : ℝ} (hPt : 0 < P_t) (hσ : 0 < σ_sq)
     (h_hat : Fin K_t → N → ℂ) {Φ_bs : Fin K_t → Matrix N N ℂ}
@@ -715,9 +727,60 @@ theorem stinGpiBsStep_fixed_iff_sphereKKT {N : Type*} [Fintype N] [DecidableEq N
 
 /-! ### 2. Remark 3 Multi-Layer Rate-Splitting Extension -/
 
+/-- Stacked 2-common-stream satellite precoder `[f_{sc}ᵀ, f_cᵀ, f_{p,1}ᵀ, ...]ᵀ` on
+`Fin (K_s + 2) × M → ℂ` for the 2-layer RS generalization in `arXiv:2309.06325v4` Remark 3
+(lines 551–559). -/
+def stackPrecoderSatTwoLayer {M : Type*} {K_s : ℕ} (f_sc f_c : M → ℂ)
+    (f_p : Fin K_s → M → ℂ) : Fin (K_s + 2) × M → ℂ :=
+  fun sm ↦ Fin.cases f_sc (Fin.cases f_c f_p) sm.1 sm.2
+
+/-- Definitional unfolding of `stackPrecoderSatTwoLayer`. -/
+theorem stackPrecoderSatTwoLayer_def {M : Type*} {K_s : ℕ} (f_sc f_c : M → ℂ)
+    (f_p : Fin K_s → M → ℂ) :
+    stackPrecoderSatTwoLayer f_sc f_c f_p =
+      fun sm ↦ Fin.cases f_sc (Fin.cases f_c f_p) sm.1 sm.2 := by rfl
+
+/-- Multi-layer RS satellite transmit signal
+`x_m^{sat} = f_{sc} s_{sc} + f_c s_c + ∑_i f_{p,i} s_{p,i}`
+(`arXiv:2309.06325v4` Remark 3, line 558). -/
+def txSignalSatTwoLayer {M : Type*} {K_s : ℕ} (f_sc f_c : M → ℂ)
+    (f_p : Fin K_s → M → ℂ) (s_sc s_c : ℂ) (s_p : Fin K_s → ℂ) : M → ℂ :=
+  s_sc • f_sc + s_c • f_c + ∑ i : Fin K_s, s_p i • f_p i
+
+/-- Definitional unfolding of `txSignalSatTwoLayer`. -/
+theorem txSignalSatTwoLayer_def {M : Type*} {K_s : ℕ} (f_sc f_c : M → ℂ)
+    (f_p : Fin K_s → M → ℂ) (s_sc s_c : ℂ) (s_p : Fin K_s → ℂ) :
+    txSignalSatTwoLayer f_sc f_c f_p s_sc s_c s_p =
+      s_sc • f_sc + s_c • f_c + ∑ i : Fin K_s, s_p i • f_p i := by rfl
+
+/-- Two-layer RS stacked transmit-power norm identity
+`‖f̄_{2L}‖² = ‖f_{sc}‖² + ‖f_c‖² + ∑ i, ‖f_{p,i}‖²`. -/
+theorem normSqVec_stackPrecoderSatTwoLayer {M : Type*} [Fintype M] {K_s : ℕ}
+    (f_sc f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) :
+    normSqVec (stackPrecoderSatTwoLayer f_sc f_c f_p) =
+      normSqVec f_sc + normSqVec f_c + ∑ i : Fin K_s, normSqVec (f_p i) := by
+  simp only [normSqVec_def, Fintype.sum_prod_type, Fin.sum_univ_succ,
+    stackPrecoderSatTwoLayer_def, Fin.cases_zero, Fin.cases_succ]
+  ring
+
+/-- Specializing `arXiv:2309.06325v4` Remark 3 multi-layer RS to `f_{sc} = 0` recovers the
+1-layer RS transmit signal `txSignalSat`. -/
+theorem txSignalSatTwoLayer_zero_supercommon {M : Type*} {K_s : ℕ}
+    (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) (s_sc s_c : ℂ) (s_p : Fin K_s → ℂ) :
+    txSignalSatTwoLayer 0 f_c f_p s_sc s_c s_p = txSignalSat f_c f_p s_c s_p := by
+  simp [txSignalSatTwoLayer_def, txSignalSat_def]
+
+/-- Specializing `arXiv:2309.06325v4` Remark 3 multi-layer RS to `f_{sc} = 0` preserves total
+power `‖f̄_{2L}‖² = ‖f̄‖²`. -/
+theorem normSqVec_stackPrecoderSatTwoLayer_zero_supercommon {M : Type*} [Fintype M] {K_s : ℕ}
+    (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) :
+    normSqVec (stackPrecoderSatTwoLayer 0 f_c f_p) = normSqVec (stackPrecoderSat f_c f_p) := by
+  rw [normSqVec_stackPrecoderSatTwoLayer, normSqVec_stackPrecoderSat, normSqVec_zero, zero_add]
+
 /-- Higher-dimensional stacked satellite precoder
-`[f_cᵀ, (f_c^{sat})ᵀ, (f_c^{bs})ᵀ, f_{p,1}ᵀ, ...]ᵀ` on `Fin (K_s + 3) × M → ℂ` for multi-layer
-Rate-Splitting (Section IV-C, Remark 3, lines 789–795). -/
+`[f_cᵀ, (f_c^{sat})ᵀ, (f_c^{bs})ᵀ, f_{p,1}ᵀ, ...]ᵀ` on `Fin (K_s + 3) × M → ℂ` for the
+3-common-stream multi-layer RS extension (cf. `main.tex` commented extension at line 560 /
+earlier-draft Remark 3). -/
 def stackPrecoderSatMultiLayer {M : Type*} {K_s : ℕ}
     (f_c f_c_sat f_c_bs : M → ℂ) (f_p : Fin K_s → M → ℂ) : Fin (K_s + 3) × M → ℂ :=
   fun sm ↦ Fin.cases f_c (Fin.cases f_c_sat (Fin.cases f_c_bs f_p)) sm.1 sm.2
@@ -728,9 +791,9 @@ theorem stackPrecoderSatMultiLayer_def {M : Type*} {K_s : ℕ}
     stackPrecoderSatMultiLayer f_c f_c_sat f_c_bs f_p =
       fun sm ↦ Fin.cases f_c (Fin.cases f_c_sat (Fin.cases f_c_bs f_p)) sm.1 sm.2 := by rfl
 
-/-- Multi-layer RS satellite transmit signal
+/-- Three-common-stream RS satellite transmit signal
 `f_c s_c + f_c^{sat} s_c^{sat} + f_c^{bs} s_c^{bs} + ∑_i f_{p,i} s_{p,i}`
-(Remark 3, lines 791–794). -/
+(cf. `main.tex` line 560 / earlier-draft Remark 3). -/
 def txSignalSatMultiLayer {M : Type*} {K_s : ℕ}
     (f_c f_c_sat f_c_bs : M → ℂ) (f_p : Fin K_s → M → ℂ)
     (s_c s_c_sat s_c_bs : ℂ) (s_p : Fin K_s → ℂ) : M → ℂ :=
@@ -743,7 +806,7 @@ theorem txSignalSatMultiLayer_def {M : Type*} {K_s : ℕ}
     txSignalSatMultiLayer f_c f_c_sat f_c_bs f_p s_c s_c_sat s_c_bs s_p =
       s_c • f_c + s_c_sat • f_c_sat + s_c_bs • f_c_bs + ∑ i : Fin K_s, s_p i • f_p i := by rfl
 
-/-- Multi-layer RS stacked transmit-power norm identity
+/-- Three-common-stream RS stacked transmit-power norm identity
 `‖f̄_{ML}‖² = ‖f_c‖² + ‖f_c^{sat}‖² + ‖f_c^{bs}‖² + ∑ i, ‖f_{p,i}‖²`. -/
 theorem normSqVec_stackPrecoderSatMultiLayer {M : Type*} [Fintype M] {K_s : ℕ}
     (f_c f_c_sat f_c_bs : M → ℂ) (f_p : Fin K_s → M → ℂ) :
@@ -753,14 +816,14 @@ theorem normSqVec_stackPrecoderSatMultiLayer {M : Type*} [Fintype M] {K_s : ℕ}
     stackPrecoderSatMultiLayer_def, Fin.cases_zero, Fin.cases_succ]
   ring
 
-/-- Specializing multi-layer RS to `f_c^{sat} = 0` and `f_c^{bs} = 0` recovers the 1-layer RS
+/-- Specializing 3-common-stream RS to `f_c^{sat} = 0` and `f_c^{bs} = 0` recovers the 1-layer RS
 transmit signal `txSignalSat`. -/
 theorem txSignalSatMultiLayer_zero_subcommon {M : Type*} {K_s : ℕ}
     (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) (s_c s_c_sat s_c_bs : ℂ) (s_p : Fin K_s → ℂ) :
     txSignalSatMultiLayer f_c 0 0 f_p s_c s_c_sat s_c_bs s_p = txSignalSat f_c f_p s_c s_p := by
   simp [txSignalSatMultiLayer_def, txSignalSat_def]
 
-/-- Specializing multi-layer RS to `f_c^{sat} = 0` and `f_c^{bs} = 0` preserves total power
+/-- Specializing 3-common-stream RS to `f_c^{sat} = 0` and `f_c^{bs} = 0` preserves total power
 `‖f̄_{ML}‖² = ‖f̄‖²`. -/
 theorem normSqVec_stackPrecoderSatMultiLayer_zero_subcommon {M : Type*} [Fintype M] {K_s : ℕ}
     (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) :
@@ -814,10 +877,10 @@ private lemma integral_normSq_sum_mul {Ω κ : Type*} [MeasurableSpace Ω] [Fint
   rw [integral_finsetSum _ fun b _ ↦ hterm_int a b]
   simp_rw [hterm_val a]; simp
 
-/-- Exact received-signal second moment `𝔼[|y_k|²]` at TU `k` for Eq. (16) with uncorrelated
+/-- Exact received-signal second moment `𝔼[|y_k|²]` at TU `k` for Eq. (10) with uncorrelated
 streams `s_c, s_{p,i}` (variance `P_s`), `m_j` (variance `P_t`), and AWGN `n_k` (variance `σ²`):
 all satellite streams `s_c` and `s_{p,i}` enter with weight `P_s` relative to `P_t`, confirming
-`P_s / P_t` in `sinrCommonTu` and `rateCommonTuLb`. -/
+`P_s / P_t` in `sinrCommonTu` and `rateCommonTuLb` (and `P_t / P_s` in `v4` Eqs. (12), (20)). -/
 theorem rxSignalTu_power_eq {Ω M N : Type*} [MeasurableSpace Ω] [Fintype M] [Fintype N]
     {K_s K_t : ℕ} (μ : Measure Ω) {P_s P_t σ_sq : ℝ}
     (h_k : N → ℂ) (z_k : M → ℂ) (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) (v : Fin K_t → N → ℂ)
@@ -871,8 +934,37 @@ theorem rxSignalTu_power_eq {Ω M N : Type*} [MeasurableSpace Ω] [Fintype M] [F
     norm_one, one_pow, one_mul, hVar.1, hVar.2.1, hVar.2.2.1, hVar.2.2.2, ← Finset.sum_mul]
   ring
 
-/-- Printed unnumbered `SINR_{c,k}` formula (`main.tex` line 377) omitting `P_s / P_t` on
-`|z_kᴴ f_c|²`. -/
+/-- Algebraic equivalence between `P_t`-normalized `sinrCommonTu` and `arXiv:2309.06325v4` Eq. (12)
+(line 418), which divides numerator and denominator by `P_s`. -/
+theorem sinrCommonTu_eq_v4 {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
+    {P_s P_t : ℝ} (hPs : P_s ≠ 0) (hPt : P_t ≠ 0) (σ_sq : ℝ)
+    (h_k : N → ℂ) (z_k : M → ℂ) (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) (v : Fin K_t → N → ℂ) :
+    sinrCommonTu P_s P_t σ_sq h_k z_k f_c f_p v =
+      ‖star z_k ⬝ᵥ f_c‖ ^ 2 /
+        ((P_t / P_s) * (∑ j : Fin K_t, ‖star h_k ⬝ᵥ v j‖ ^ 2) +
+          (∑ i : Fin K_s, ‖star z_k ⬝ᵥ f_p i‖ ^ 2) + σ_sq / P_s) := by
+  rw [sinrCommonTu_def]
+  field_simp [hPs, hPt]
+
+/-- Algebraic equivalence between `P_t`-normalized `rateCommonTuLb` and `arXiv:2309.06325v4`
+Eq. (20) (line 464), which divides numerator and denominator by `P_s`. -/
+theorem rateCommonTuLb_eq_v4 {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
+    {P_s P_t : ℝ} (hPs : P_s ≠ 0) (hPt : P_t ≠ 0) (σ_sq : ℝ)
+    (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ) (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ)
+    (f_c : M → ℂ) (f_p : Fin K_s → M → ℂ) (v : Fin K_t → N → ℂ) :
+    rateCommonTuLb P_s P_t σ_sq h_hat_k Φ_bs_k z_hat_k Φ_sat_k f_c f_p v =
+      Real.logb 2 (1 + ‖star z_hat_k ⬝ᵥ f_c‖ ^ 2 /
+        ((P_t / P_s) * (∑ j : Fin K_t,
+            (‖star h_hat_k ⬝ᵥ v j‖ ^ 2 + hermitianQuadForm Φ_bs_k (v j))) +
+          hermitianQuadForm Φ_sat_k f_c +
+          (∑ i : Fin K_s, (‖star z_hat_k ⬝ᵥ f_p i‖ ^ 2 + hermitianQuadForm Φ_sat_k (f_p i))) +
+          σ_sq / P_s)) := by
+  rw [rateCommonTuLb_def]
+  congr 2
+  field_simp [hPs, hPt]
+
+/-- Unnormalized `SINR_{c,k}^{bs}` formula from the earlier draft omitting `P_s / P_t` on
+`|z_kᴴ f_c|²` (corrected in `arXiv:2309.06325v4` Eq. (12), line 418). -/
 noncomputable def printedSinrCommonTu {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (h_k : N → ℂ) (z_k : M → ℂ) (f_c : M → ℂ)
     (f_p : Fin K_s → M → ℂ) (v : Fin K_t → N → ℂ) : ℝ :=
@@ -889,8 +981,8 @@ theorem printedSinrCommonTu_def {M N : Type*} [Fintype M] [Fintype N] {K_s K_t :
         ((∑ j : Fin K_t, ‖star h_k ⬝ᵥ v j‖ ^ 2) +
           (P_s / P_t) * (∑ i : Fin K_s, ‖star z_k ⬝ᵥ f_p i‖ ^ 2) + σ_sq / P_t) := by rfl
 
-/-- Printed Eq. (24) lower bound (`\label{R_com_TU_lower}`, line 418) omitting `P_s / P_t` on the
-`f_c` signal and error-covariance terms. -/
+/-- Unnormalized `R̄_{c,k}^{bs}` lower bound from the earlier draft omitting `P_s / P_t` on the
+`f_c` signal and error-covariance terms (corrected in `arXiv:2309.06325v4` Eq. (20), line 464). -/
 noncomputable def printedRateCommonTuLb {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ)
     (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ)
@@ -915,10 +1007,11 @@ theorem printedRateCommonTuLb_def {M N : Type*} [Fintype M] [Fintype N] {K_s K_t
             (‖star z_hat_k ⬝ᵥ f_p i‖ ^ 2 + hermitianQuadForm Φ_sat_k (f_p i))) +
           σ_sq / P_t)) := by rfl
 
-/-- Errata counterexample for printed unnumbered `SINR_{c,k}` (line 377) and Eq. (24):
+/-- Counterexample for unnormalized `SINR_{c,k}^{bs}` and `R̄_{c,k}^{bs}` omitting `P_s / P_t`
+(whereas `arXiv:2309.06325v4` Eqs. (12) and (20) normalize by `P_s`):
 (i) `printedSinrCommonTu = sinrCommonTu` and `printedRateCommonTuLb = rateCommonTuLb` whenever
 `P_s = P_t ≠ 0`, and (ii) for `P_s = 2, P_t = 1, σ² = 1` on `K_s = K_t = 1, M = N = Fin 1`, the
-printed formulas underestimate the physical Eq. (16) signal-power SINR (`1 ≠ 2`) and rate
+unnormalized formulas underestimate the physical Eq. (10) signal-power SINR (`1 ≠ 2`) and rate
 (`1 ≠ log₂ 3`). -/
 theorem counterexample_printed_sinrCommonTu_and_rateCommonTuLb :
     (∀ {M N : Type*} [Fintype M] [Fintype N] {K_s K_t : ℕ} {P σ_sq : ℝ} (_ : P ≠ 0)
@@ -967,7 +1060,8 @@ theorem counterexample_printed_sinrCommonTu_and_rateCommonTuLb :
         (Real.logb_lt_logb one_lt_two (by norm_num) (by norm_num))).ne
     exact ⟨hps, hrs, by linarith, hpr, hrr, fun heq ↦ hne (hpr.symm.trans (heq.trans hrr))⟩
 
-/-- Printed Eq. (32) matrix (`\label{S_com_TU}`, line 472) omitting `P_s / P_t`. -/
+/-- Printed Eq. (27) inline `S_{c,k}^{bs}` matrix (`main.tex` line 596) omitting `P_s / P_t`
+(under `P_t`-normalization). -/
 def printedMatScBs {M : Type*} (K_s : ℕ) (z_hat_k : M → ℂ) :
     Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ :=
   Matrix.vecMulVec (Pi.single (0 : Fin (K_s + 1)) (1 : ℂ))
@@ -981,7 +1075,8 @@ theorem printedMatScBs_def {M : Type*} (K_s : ℕ) (z_hat_k : M → ℂ) :
           (star (Pi.single (0 : Fin (K_s + 1)) (1 : ℂ))) ⊗ₖ
         Matrix.vecMulVec z_hat_k (star z_hat_k) := by rfl
 
-/-- Printed Eq. (34) matrix (`\label{ICI_com_TU}`, line 474) omitting `P_s / P_t`. -/
+/-- Printed Eq. (27) inline `C_{c,k}^{bs}` matrix (`main.tex` line 596) omitting `P_s / P_t`
+(under `P_t`-normalization). -/
 def printedMatCcBs {M : Type*} (K_s : ℕ) (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ) :
     Matrix (Fin (K_s + 1) × M) (Fin (K_s + 1) × M) ℂ :=
   (1 : Matrix (Fin (K_s + 1)) (Fin (K_s + 1)) ℂ) ⊗ₖ
@@ -996,8 +1091,149 @@ theorem printedMatCcBs_def {M : Type*} (K_s : ℕ) (z_hat_k : M → ℂ)
           (Matrix.vecMulVec z_hat_k (star z_hat_k) + Φ_sat_k) -
         printedMatScBs K_s z_hat_k := by rfl
 
-/-- Printed Eq. (31) (`\label{re_R_com_TU}`, line 468) evaluated literally with the unscaled
-Eqs. (32) and (34) matrices `printedMatScBs` and `printedMatCcBs`. -/
+/-- Printed `U_{c,k}^{bs} = I_{K_t} ⊗ (ĥ_k ĥ_kᴴ + Φ_k^{bs}) + (σ² / P_s) I_{N K_t}` from
+`arXiv:2309.06325v4` Eq. (27) (`main.tex` line 596), which puts `σ² / P_s` on noise while omitting
+`P_t / P_s` on the terrestrial covariance `I_{K_t} ⊗ (ĥ_k ĥ_kᴴ + Φ_k^{bs})`. -/
+noncomputable def printedMatUcBsV4 {N : Type*} [DecidableEq N] (K_t : ℕ) (P_s σ_sq : ℝ)
+    (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ) : Matrix (Fin K_t × N) (Fin K_t × N) ℂ :=
+  (1 : Matrix (Fin K_t) (Fin K_t) ℂ) ⊗ₖ (Matrix.vecMulVec h_hat_k (star h_hat_k) + Φ_bs_k) +
+    ((σ_sq / P_s : ℝ) : ℂ) • (1 : Matrix (Fin K_t × N) (Fin K_t × N) ℂ)
+
+/-- Definitional unfolding of `printedMatUcBsV4`. -/
+theorem printedMatUcBsV4_def {N : Type*} [DecidableEq N] (K_t : ℕ) (P_s σ_sq : ℝ)
+    (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ) :
+    printedMatUcBsV4 K_t P_s σ_sq h_hat_k Φ_bs_k =
+      (1 : Matrix (Fin K_t) (Fin K_t) ℂ) ⊗ₖ (Matrix.vecMulVec h_hat_k (star h_hat_k) + Φ_bs_k) +
+        ((σ_sq / P_s : ℝ) : ℂ) • (1 : Matrix (Fin K_t × N) (Fin K_t × N) ℂ) := by rfl
+
+/-- Literally evaluated `arXiv:2309.06325v4` Eq. (27) (lines 594–596)
+using the printed `v4` matrices `printedMatUcBsV4`, `printedMatScBs`, and `printedMatCcBs`. -/
+noncomputable def printedStackedRateCommonTuV4 {M N : Type*} [Fintype M] [Fintype N]
+    [DecidableEq N] {K_s K_t : ℕ} (P_s σ_sq : ℝ) (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ)
+    (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ)
+    (f_bar : Fin (K_s + 1) × M → ℂ) (v_bar : Fin K_t × N → ℂ) : ℝ :=
+  Real.logb 2
+    ((hermitianQuadForm (printedMatUcBsV4 K_t P_s σ_sq h_hat_k Φ_bs_k) v_bar +
+        hermitianQuadForm
+          (printedMatScBs K_s z_hat_k + printedMatCcBs K_s z_hat_k Φ_sat_k) f_bar) /
+      (hermitianQuadForm (printedMatUcBsV4 K_t P_s σ_sq h_hat_k Φ_bs_k) v_bar +
+        hermitianQuadForm (printedMatCcBs K_s z_hat_k Φ_sat_k) f_bar))
+
+/-- Definitional unfolding of `printedStackedRateCommonTuV4`. -/
+theorem printedStackedRateCommonTuV4_def {M N : Type*} [Fintype M] [Fintype N]
+    [DecidableEq N] {K_s K_t : ℕ} (P_s σ_sq : ℝ) (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ)
+    (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ)
+    (f_bar : Fin (K_s + 1) × M → ℂ) (v_bar : Fin K_t × N → ℂ) :
+    printedStackedRateCommonTuV4 P_s σ_sq h_hat_k Φ_bs_k z_hat_k Φ_sat_k f_bar v_bar =
+      Real.logb 2
+        ((hermitianQuadForm (printedMatUcBsV4 K_t P_s σ_sq h_hat_k Φ_bs_k) v_bar +
+            hermitianQuadForm
+              (printedMatScBs K_s z_hat_k + printedMatCcBs K_s z_hat_k Φ_sat_k) f_bar) /
+          (hermitianQuadForm (printedMatUcBsV4 K_t P_s σ_sq h_hat_k Φ_bs_k) v_bar +
+            hermitianQuadForm (printedMatCcBs K_s z_hat_k Φ_sat_k) f_bar)) := by rfl
+
+/-- Exact errata counterexample for `arXiv:2309.06325v4` Eq. (27) (lines 594–596):
+(i) `printedMatUcBsV4 = matUcBs`, `printedMatScBs = matScBs`, `printedMatCcBs = matCcBs`, and
+`printedStackedRateCommonTuV4 = stackedRateCommonTu` whenever `P_s = P_t ≠ 0`, and
+(ii) on `K_s = 1, K_t = 1, M = Fin 1, N = Fin 1, P_s = 2, P_t = 1, σ² = 1`, `h_hat = ![1]`,
+`z_hat = ![1]`, `Φ_bs = 0`, `Φ_sat = 0`, `f_c = ![1/√2]`, `f_p = ![1/√2]`, `v = ![1]`, literal
+`v4` Eq. (27) gives `log₂(5/4)`, differing from `v4` Eq. (20) (`rateCommonTuLb`, `log₂(4/3)`). -/
+theorem counterexample_printed_v4_matUcBs_mismatch :
+    (∀ {M N : Type*} [Fintype M] [Fintype N] [DecidableEq N] {K_s K_t : ℕ} {P σ_sq : ℝ}
+        (_ : P ≠ 0) (h_k : N → ℂ) (Φ_bs : Matrix N N ℂ) (z_k : M → ℂ) (Φ_sat : Matrix M M ℂ)
+        (f_bar : Fin (K_s + 1) × M → ℂ) (v_bar : Fin K_t × N → ℂ),
+      printedMatUcBsV4 K_t P σ_sq h_k Φ_bs = matUcBs K_t P σ_sq h_k Φ_bs ∧
+      printedMatScBs K_s z_k = matScBs K_s P P z_k ∧
+      printedMatCcBs K_s z_k Φ_sat = matCcBs K_s P P z_k Φ_sat ∧
+      printedStackedRateCommonTuV4 P σ_sq h_k Φ_bs z_k Φ_sat f_bar v_bar =
+        stackedRateCommonTu P P σ_sq h_k Φ_bs z_k Φ_sat f_bar v_bar) ∧
+    (let c : ℂ := ((1 / Real.sqrt 2 : ℝ) : ℂ);
+     let f_c : Fin 1 → ℂ := ![c];
+     let f_p : Fin 1 → Fin 1 → ℂ := fun _ ↦ ![c];
+     let v : Fin 1 → Fin 1 → ℂ := fun _ ↦ ![(1 : ℂ)];
+     let f_bar : Fin (1 + 1) × Fin 1 → ℂ := stackPrecoderSat f_c f_p;
+     let v_bar : Fin 1 × Fin 1 → ℂ := stackPrecoderBs v;
+     normSqVec f_bar = 1 ∧
+     normSqVec v_bar = 1 ∧
+     printedStackedRateCommonTuV4 2 1 ![1] 0 ![1] 0 f_bar v_bar = Real.logb 2 (5 / 4) ∧
+     rateCommonTuLb 2 1 1 ![1] 0 ![1] 0 f_c f_p v = Real.logb 2 (4 / 3) ∧
+     printedStackedRateCommonTuV4 2 1 ![1] 0 ![1] 0 f_bar v_bar ≠
+       rateCommonTuLb 2 1 1 ![1] 0 ![1] 0 f_c f_p v) := by
+  refine ⟨fun {M N _ _ _ K_s K_t P σ_sq} hP h_k Φ_bs z_k Φ_sat f_bar v_bar ↦ ?_, ?_⟩
+  · have hUc : printedMatUcBsV4 K_t P σ_sq h_k Φ_bs = matUcBs K_t P σ_sq h_k Φ_bs := by
+      simp [printedMatUcBsV4_def, matUcBs_def]
+    have hSc : printedMatScBs K_s z_k = matScBs K_s P P z_k := by
+      simp [printedMatScBs_def, matScBs_def, div_self hP]
+    have hCc : printedMatCcBs K_s z_k Φ_sat = matCcBs K_s P P z_k Φ_sat := by
+      simp [printedMatCcBs_def, matCcBs_def, div_self hP, hSc]
+    exact ⟨hUc, hSc, hCc, by
+      simp [printedStackedRateCommonTuV4_def, stackedRateCommonTu_def, hUc, hSc, hCc]⟩
+  · dsimp only
+    let c : ℂ := ((1 / Real.sqrt 2 : ℝ) : ℂ)
+    let f_c : Fin 1 → ℂ := ![c]
+    let f_p : Fin 1 → Fin 1 → ℂ := fun _ ↦ ![c]
+    let v : Fin 1 → Fin 1 → ℂ := fun _ ↦ ![(1 : ℂ)]
+    let f_bar : Fin (1 + 1) × Fin 1 → ℂ := stackPrecoderSat f_c f_p
+    let v_bar : Fin 1 × Fin 1 → ℂ := stackPrecoderBs v
+    have hc2 : ‖c‖ ^ 2 = 1 / 2 := by
+      dsimp [c]
+      rw [Complex.norm_real, Real.norm_eq_abs, sq_abs, div_pow, one_pow, Real.sq_sqrt zero_le_two]
+    have hf1 : normSqVec f_bar = 1 := by
+      dsimp [f_bar, f_c, f_p]
+      rw [normSqVec_stackPrecoderSat]
+      simp only [Fin.sum_univ_one, normSqVec_def, Matrix.cons_val_fin_one, hc2]; norm_num
+    have hv1 : normSqVec v_bar = 1 := by
+      dsimp [v_bar, v]
+      rw [normSqVec_stackPrecoderBs, Fin.sum_univ_one, normSqVec_def]; simp
+    have hdot_v1 : ‖star (![(1 : ℂ)] : Fin 1 → ℂ) ⬝ᵥ v 0‖ ^ 2 = 1 := by simp [v, dotProduct]
+    have hUc : hermitianQuadForm (printedMatUcBsV4 1 2 1 ![1] 0) v_bar = 3 / 2 := by
+      dsimp [v_bar]
+      rw [printedMatUcBsV4_def, one_kronecker_eq_streamBlockDiag, hermitianQuadForm_add,
+        hermitianQuadForm_streamBlockDiag, Fin.sum_univ_one, hermitianQuadForm_ofReal_smul,
+        hermitianQuadForm_one, hv1, hermitianQuadForm_add, hermitianQuadForm_vecMulVec_self_star,
+        hermitianQuadForm_zero]
+      have hv0 : (fun i ↦ stackPrecoderBs v (0, i)) = v 0 := funext (stackPrecoderBs_apply v 0)
+      rw [hv0, hdot_v1]; norm_num
+    have hdot_fc : ‖star (![(1 : ℂ)] : Fin 1 → ℂ) ⬝ᵥ f_c‖ ^ 2 = 1 / 2 := by
+      simp [f_c, dotProduct, hc2]
+    have hTot : hermitianQuadForm
+        (printedMatScBs 1 ![1] + printedMatCcBs 1 ![1] 0) f_bar = 1 := by
+      have hmat : printedMatScBs 1 (![(1 : ℂ)] : Fin 1 → ℂ) +
+          printedMatCcBs 1 (![(1 : ℂ)] : Fin 1 → ℂ) 0 =
+          (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ
+            Matrix.vecMulVec (![(1 : ℂ)] : Fin 1 → ℂ) (star ![1]) := by
+        rw [printedMatCcBs_def, add_zero, add_sub_cancel]
+      rw [hmat, one_kronecker_eq_streamBlockDiag, hermitianQuadForm_streamBlockDiag,
+        Fin.sum_univ_succ, Fin.sum_univ_one]
+      have h0 : (fun m ↦ f_bar (0, m)) = f_c := funext (stackPrecoderSat_zero f_c f_p)
+      have h1 : (fun m ↦ f_bar (Fin.succ 0, m)) = f_p 0 :=
+        funext (stackPrecoderSat_succ f_c f_p 0)
+      rw [h0, h1]; simp_rw [hermitianQuadForm_vecMulVec_self_star]
+      rw [hdot_fc]; norm_num
+    have hSc : hermitianQuadForm (printedMatScBs 1 ![1]) f_bar = 1 / 2 := by
+      dsimp [f_bar]
+      rw [printedMatScBs_def, single_vecMulVec_kronecker_eq_streamBlockDiag,
+        hermitianQuadForm_streamBlockDiag, Fin.sum_univ_succ, Fin.sum_univ_one]
+      simp only [↓reduceIte, Fin.succ_ne_zero, hermitianQuadForm_zero, add_zero,
+        stackPrecoderSat_zero, hermitianQuadForm_vecMulVec_self_star, hdot_fc]
+    have hCc : hermitianQuadForm (printedMatCcBs 1 ![1] 0) f_bar = 1 / 2 := by
+      have hadd := hermitianQuadForm_add (printedMatScBs 1 (![(1 : ℂ)] : Fin 1 → ℂ))
+        (printedMatCcBs 1 (![(1 : ℂ)] : Fin 1 → ℂ) 0) f_bar
+      linarith
+    have hst :
+        printedStackedRateCommonTuV4 2 1 ![1] 0 ![1] 0 f_bar v_bar = Real.logb 2 (5 / 4) := by
+      rw [printedStackedRateCommonTuV4_def, hUc, hTot, hCc]; norm_num
+    have htr : rateCommonTuLb 2 1 1 ![1] 0 ![1] 0 f_c f_p v = Real.logb 2 (4 / 3) := by
+      rw [rateCommonTuLb_def, Fin.sum_univ_one, Fin.sum_univ_one, hdot_fc, hdot_v1,
+        hermitianQuadForm_zero]
+      simp only [hermitianQuadForm_zero, add_zero]; norm_num
+    have hne : Real.logb 2 (5 / 4) ≠ Real.logb 2 (4 / 3) :=
+      (Real.logb_lt_logb one_lt_two (by norm_num) (by norm_num)).ne
+    exact ⟨hf1, hv1, hst, htr, fun h ↦ hne (hst.symm.trans (h.trans htr))⟩
+
+/-- Alternate stacked common-stream TU rate formula using unscaled `S_{c,k}^{bs}`, `C_{c,k}^{bs}`
+with `P_t`-normalized `U_{c,k}^{bs}` (`v4` Eq. (27) uses `printedStackedRateCommonTuV4` with
+`σ² / P_s` in `U_{c,k}^{bs}`). -/
 noncomputable def printedStackedRateCommonTu {M N : Type*} [Fintype M] [Fintype N]
     [DecidableEq N] {K_s K_t : ℕ} (P_t σ_sq : ℝ) (h_hat_k : N → ℂ) (Φ_bs_k : Matrix N N ℂ)
     (z_hat_k : M → ℂ) (Φ_sat_k : Matrix M M ℂ)
@@ -1022,14 +1258,15 @@ theorem printedStackedRateCommonTu_def {M N : Type*} [Fintype M] [Fintype N]
           (hermitianQuadForm (matUcBs K_t P_t σ_sq h_hat_k Φ_bs_k) v_bar +
             hermitianQuadForm (printedMatCcBs K_s z_hat_k Φ_sat_k) f_bar)) := by rfl
 
-/-- Errata counterexample for printed Eqs. (32) and (34) (`\label{S_com_TU}`,
-lines 472, 474):
+/-- Errata counterexample for unscaled `S_{c,k}^{bs}` and `C_{c,k}^{bs}` paired with
+`P_t`-normalized `U_{c,k}^{bs}` (see `counterexample_printed_v4_matUcBs_mismatch` for `v4` Eq.
+(27)):
 (i) `printedMatScBs = matScBs`, `printedMatCcBs = matCcBs`, and `printedStackedRateCommonTu =
 stackedRateCommonTu` whenever `P_s = P_t ≠ 0`, and
 (ii) on `K_s = 1, K_t = 1, M = Fin 1, N = Fin 1, P_s = 2, P_t = 1, σ² = 1`, `h_hat = ![0]`,
-`z_hat = ![1]`, `Φ_bs = 0`, `Φ_sat = 0`, `f_c = ![1/√2]`, `f_p = ![1/√2]`, `v = ![1]`, printed
-Eqs. (31)+(32)+(34) give `log₂(4/3)`, disagreeing with both the repaired Eq. (24) lower bound
-`rateCommonTuLb` (`log₂(3/2)`) and printed Eq. (24) `printedRateCommonTuLb` (`log₂(5/4)`). -/
+`z_hat = ![1]`, `Φ_bs = 0`, `Φ_sat = 0`, `f_c = ![1/√2]`, `f_p = ![1/√2]`, `v = ![1]`,
+`printedStackedRateCommonTu` gives `log₂(4/3)`, disagreeing with both repaired `rateCommonTuLb`
+(`log₂(3/2)`) and unnormalized `printedRateCommonTuLb` (`log₂(5/4)`). -/
 theorem counterexample_printed_matScBs_matCcBs_mismatch :
     (∀ {M N : Type*} [Fintype M] [Fintype N] [DecidableEq N] {K_s K_t : ℕ} {P σ_sq : ℝ}
         (_ : P ≠ 0) (h_k : N → ℂ) (Φ_bs : Matrix N N ℂ) (z_k : M → ℂ) (Φ_sat : Matrix M M ℂ)
@@ -1137,11 +1374,12 @@ theorem counterexample_printed_matScBs_matCcBs_mismatch :
 /-! ### 4. Joint Non-Degenerate Witness (`K_s = 2, K_t = 2, M = Fin 2, N = Fin 2`) -/
 
 /-- Joint non-degenerate intended-domain witness verifying simultaneous satisfiability across the
-full STIN Rate-Splitting pipeline (`P₁`, `P₂`, `P₃`, Lemma 1, Remark 2, and `STIN-GPI`) on a
-2-SU / 2-TU STIN with partial satellite interference (`K_t^{int} = {0}` so `K^{sat} = 3 < 4`),
-2-element antenna arrays (`M = Fin 2`, `N = Fin 2`), asymmetric powers (`P_s = 4 ≠ 2 = P_t`),
-strictly positive CSIT error covariances (`(1 / 4 : ℂ) • 1`), and iterated `STIN-GPI` trajectories
-remaining on the unit sphere with positive desired-signal quadratic forms. -/
+full STIN Rate-Splitting pipeline (`P₁`, `P₂`, `P₃`, Lemma 1, Section IV-C blockwise inversion,
+and `STIN-GPI`) on a 2-SU / 2-TU STIN with partial satellite interference (`K_t^{int} = {0}` so
+`K^{sat} = 3 < 4`), 2-element antenna arrays (`M = Fin 2`, `N = Fin 2`), asymmetric powers
+(`P_s = 4 ≠ 2 = P_t`), strictly positive CSIT error covariances (`(1 / 4 : ℂ) • 1`), and
+iterated `STIN-GPI` trajectories remaining on the unit sphere with positive desired-signal quadratic
+forms. -/
 theorem stin_joint_nondegenerate_witness :
     let K_t_int : Finset (Fin 2) := {0};
     let hDec : (commonDecoderFinset (K_s := 2) K_t_int).Nonempty :=
@@ -1203,18 +1441,12 @@ theorem stin_joint_nondegenerate_witness :
       (Complex.zero_le_real.mpr (by norm_num : (0 : ℝ) ≤ 1 / 4))
   have hΨ : ∀ u, (Ψ_sat u).PosSemidef := fun _ ↦ hcov_psd
   have hΦ_sat : ∀ j, (Φ_sat j).PosSemidef := fun j ↦ by
-    fin_cases j
-    · exact hcov_psd
-    · exact Matrix.PosSemidef.zero
+    fin_cases j <;> [exact hcov_psd; exact Matrix.PosSemidef.zero]
   have hΦ_bs : ∀ k, (Φ_bs k).PosSemidef := fun _ ↦ hcov_psd
   have hg_ne : ∀ u, g_hat u ≠ 0 := fun u h0 ↦ by
-    fin_cases u
-    · simpa [g_hat] using congrFun h0 0
-    · simpa [g_hat] using congrFun h0 1
+    fin_cases u <;> [simpa [g_hat] using congrFun h0 0; simpa [g_hat] using congrFun h0 1]
   have hh_ne : ∀ k, h_hat k ≠ 0 := fun k h0 ↦ by
-    fin_cases k
-    · simpa [h_hat] using congrFun h0 0
-    · simpa [h_hat] using congrFun h0 1
+    fin_cases k <;> [simpa [h_hat] using congrFun h0 0; simpa [h_hat] using congrFun h0 1]
   have hf₀_norm : normSqVec f₀ = 1 := normSqVec_mrtSatPrecoder K_t_int z_hat ⟨0, hg_ne 0⟩
   have hf₀_ne : f₀ ≠ 0 := fun h0 ↦ by rw [h0, normSqVec_zero] at hf₀_norm; norm_num at hf₀_norm
   have hv₀_norm : normSqVec v₀ = 1 := normSqVec_mrtBsPrecoder ⟨0, hh_ne 0⟩
@@ -1226,12 +1458,9 @@ theorem stin_joint_nondegenerate_witness :
   have hcov_card : satCoverageUsers K_t_int 2 = 3 := by simp [K_t_int]
   have hf_stack : stackPrecoderSat (fun m ↦ f₀ (0, m)) (fun u m ↦ f₀ (u.succ, m)) = f₀ := by
     ext ⟨s, m⟩
-    refine Fin.cases ?_ ?_ s
-    · exact stackPrecoderSat_zero _ _ m
-    · intro u; exact stackPrecoderSat_succ _ _ u m
+    exact Fin.cases (stackPrecoderSat_zero _ _ m) (fun u ↦ stackPrecoderSat_succ _ _ u m) s
   have hv_stack : stackPrecoderBs (fun k n ↦ v₀ (k, n)) = v₀ := by
-    ext ⟨k, n⟩
-    exact stackPrecoderBs_apply _ k n
+    ext ⟨k, n⟩; exact stackPrecoderBs_apply _ k n
   refine ⟨hcov_card, totalUsers_def 2 2, hΨ, hΦ_sat, hΦ_bs, hf₀_norm, hv₀_norm, hvS, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact normSqVec_stinGpiSatIter (by decide) K_t_int (by norm_num) (by norm_num) (by norm_num)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yash Rastogi, "Extremal Growth of Multiple
    Toeplitz Operators and Applications to Numerical Stability of Approximation Schemes",
-   arXiv:2309.01759, https://arxiv.org/abs/2309.01759v1. Original paper copyright (c) 2023 the
+   arXiv:2309.01759, https://arxiv.org/abs/2309.01759v3. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Function.Lp.BoundedContinuous
 
 This module completes the formalization of Section 4 (Lemma 4.2 and Propositions 4.6–4.8) and
 Section 3 (Theorem 3.1 and Corollary 3.1) of Yash Rastogi, *Extremal Growth of Multiple Toeplitz
-Operators and Applications to Numerical Stability of Approximation Schemes* (`arXiv:2309.01759v1`).
+Operators and Applications to Numerical Stability of Approximation Schemes* (`arXiv:2309.01759v3`).
 All results are proved under standard Lean axioms.
 
 ## Main declarations

@@ -13,7 +13,7 @@ module
 public import Mathlib.Order.Atoms
 public import Mathlib.RingTheory.Artinian.Module
 public import Mathlib.Topology.Spectral.Basic
-public import Papers.arxiv_2304_07692.Compactness
+public import Papers.arxiv_2304_07692.StructureSpace
 
 import Mathlib.RingTheory.Artinian.Ring
 import Mathlib.RingTheory.HopkinsLevitzki
@@ -23,9 +23,8 @@ import Mathlib.Topology.Separation.Basic
 /-!
 # Separation Properties, Sobriety, and Spectrality of Structure Spaces (Subsection 2.2)
 
-This module formalizes Subsection 2.2 (`\label{t0}`,
-`main.tex:209-360`) of Amartya Goswami, *Topological properties of some classes of submodules*
-(`arXiv:2304.07692v1`).
+This module formalizes Subsection 2.2 (`main.tex:209-360`) of Amartya Goswami,
+*Topological properties of some classes of submodules* (`arXiv:2304.07692v1`).
 
 ## Main declarations
 
@@ -36,6 +35,7 @@ This module formalizes Subsection 2.2 (`\label{t0}`,
   of $\mathcal{C}(L)$ for $L \in \mathcal{D}(M)$ and of every nonempty subbasis closed set in
   the structure space of proper submodules (Lemma 2.9 and Corollary 2.10).
 - `Papers.arxiv_2304_07692.t1Space_iff_antichain`,
+  `Papers.arxiv_2304_07692.t1Space_of_subset_maximalClass`,
   `Papers.arxiv_2304_07692.t1Space_iff_subset_maximalClass_of_dominated`,
   `Papers.arxiv_2304_07692.t1Space_iff_subset_maximalClass`, and
   `Papers.arxiv_2304_07692.isArtinian_of_isNoetherian_of_discreteTopology_of_primeClass_subset`:
@@ -54,36 +54,37 @@ This module formalizes Subsection 2.2 (`\label{t0}`,
   `Papers.arxiv_2304_07692.quasiSober_extraordinaryClass`: sobriety of the structure spaces of
   proper, prime, minimal prime, strongly irreducible, semiprime, and extraordinary submodules
   (Corollary 2.15 and Proposition 2.16).
-- `Papers.arxiv_2304_07692.spectralSpace_of_isOpen_of_compactSpace_of_quasiSober`,
-  `Papers.arxiv_2304_07692.spectralSpace_properClass_of_moduleFinite`, and
-  `Papers.arxiv_2304_07692.spectralSpace_iff_quasiSober_of_isNoetherian`: open quasi-compact
-  subspace criterion for spectral spaces (Lemma 2.17), spectrality of the structure space of
-  proper submodules of a finitely generated module (Theorem 2.18), and characterization of
+- `Papers.arxiv_2304_07692.spectralSpace_properClass_of_moduleFinite`,
+  `Papers.arxiv_2304_07692.spectralSpace_of_isOpen_of_compactSpace_of_quasiSober`, and
+  `Papers.arxiv_2304_07692.spectralSpace_iff_quasiSober_of_isNoetherian`: spectrality of the
+  structure space of proper submodules of a finitely generated module (Theorem 2.17), open
+  quasi-compact subspace criterion for spectral spaces (Lemma 2.18), and characterization of
   spectral structure spaces of Noetherian modules (Corollary 2.19).
 
 ## Source correspondence
 
-- Proposition 2.8 (`\label{t0}`, `main.tex:212-215`):
+- Proposition 2.8 (`main.tex:212-215`):
   `StructureSpace.t0Space`.
-- Lemma 2.9 (`\label{irrc}`, `main.tex:231-233`):
+- Lemma 2.9 (`main.tex:231-233`):
   `StructureSpace.isIrreducible_subbasisClosed_of_mem`.
-- Corollary 2.10 (`\label{spiir}`, `main.tex:251-253`):
+- Corollary 2.10 (`main.tex:251-253`):
   `isIrreducible_subbasisClosed_properClass_of_nonempty`.
-- Theorem 2.11 (`\label{t1}`, `main.tex:258-260`): `t1Space_iff_antichain`,
+- Theorem 2.11 (`main.tex:258-260`): `t1Space_iff_antichain`,
+  `t1Space_of_subset_maximalClass`,
   `t1Space_iff_subset_maximalClass_of_dominated`, `t1Space_iff_subset_maximalClass`.
 - Corollary 2.12 (`main.tex:271-273`):
   `isArtinian_of_isNoetherian_of_discreteTopology_of_primeClass_subset`.
-- Lemma 2.13 (`\label{axaa}`, `main.tex:278-281`): `omegaHull`, `omegaHull_eq_self_of_mem`.
-- Theorem 2.14 (`\label{sob}`, `main.tex:284-286`): `isGenericPoint_omegaHull_iff`,
+- Lemma 2.13 (`main.tex:278-281`): `omegaHull`, `omegaHull_eq_self_of_mem`.
+- Theorem 2.14 (`main.tex:284-286`): `isGenericPoint_omegaHull_iff`,
   `existsUnique_isGenericPoint_subbasisClosed_iff`, `quasiSober_iff_forall_omegaHull_mem`.
 - Corollary 2.15 (`main.tex:295-297`): `quasiSober_properClass`, `quasiSober_primeClass`,
   `quasiSober_minPrimeClass`.
-- Proposition 2.16 (`\label{sirrs}`, `main.tex:302-304`): `quasiSober_stronglyIrreducibleClass`,
+- Proposition 2.16 (`main.tex:302-304`): `quasiSober_stronglyIrreducibleClass`,
   `quasiSober_semiprimeClass`, `quasiSober_extraordinaryClass`.
-- Lemma 2.17 (`\label{cso}`, `main.tex:319-329`):
+- Theorem 2.17 (`main.tex:309-311`): `spectralSpace_properClass_of_moduleFinite`.
+- Lemma 2.18 (`main.tex:319-329`):
   `spectralSpace_of_isOpen_of_compactSpace_of_quasiSober`.
-- Theorem 2.18 (`\label{pss}`, `main.tex:309-311`): `spectralSpace_properClass_of_moduleFinite`.
-- Corollary 2.19 (`\label{cor}`, `main.tex:358-360`):
+- Corollary 2.19 (`main.tex:358-360`):
   `spectralSpace_iff_quasiSober_of_isNoetherian`.
 
 ## Formalization notes
@@ -95,12 +96,12 @@ This module formalizes Subsection 2.2 (`\label{t0}`,
   singleton (hence $T_1$) while $\{0\} \not\subseteq \mathrm{maximalClass}(\mathbb{Z})$
   (`Errata.lean`; see also `README.md` `## Formalization Notes`). Likewise, Corollary 2.12
   requires `primeClass R M ⊆ D` (`Errata.lean`; see also `README.md` `## Formalization Notes`).
-- Theorem 2.18 invokes Theorem 2.2 and therefore requires $M$
+- Theorem 2.17 invokes Theorem 2.2 and therefore requires $M$
   to be finitely generated (`[Module.Finite R M]`); for the infinite-dimensional vector space
   $M = \bigoplus_{n \in \mathbb{N}} \mathbb{Q}$ over $\mathbb{Q}$, the structure space of proper
   submodules is not quasi-compact and hence not spectral (`Errata.lean`; see also `README.md`
   `## Formalization Notes`).
-- In Corollary 2.19 (`\label{cor}`, `main.tex:359`), "Let $R$ be a Noetherian module" is a minor
+- In Corollary 2.19 (`main.tex:359`), "Let $R$ be a Noetherian module" is a minor
   typographical discrepancy for "Let $M$ be a Noetherian module".
 -/
 
@@ -147,6 +148,13 @@ theorem t1Space_iff_antichain (D : Set (Submodule R M)) :
       (h (x := ⟨L₁, hL₁⟩) (y := ⟨L₂, hL₂⟩) (StructureSpace.specializes_iff_le.mpr hle))
   · exact StructureSpace.ext
       (h L₁.val L₁.property L₂.val L₂.property (StructureSpace.specializes_iff_le.mp hspec))
+
+/-- **Theorem 2.11 (maximal-submodule sufficiency)**: any structure space `StructureSpace D`
+whose members are all maximal submodules of $M$ is a $T_1$-space. -/
+theorem t1Space_of_subset_maximalClass {D : Set (Submodule R M)} (hsub : D ⊆ maximalClass R M) :
+    T1Space (StructureSpace D) :=
+  (t1Space_iff_antichain D).mpr fun _ hL₁ L₂ hL₂ hle ↦
+    by_contra fun hne ↦ absurd ((hsub hL₁).2 L₂ (lt_of_le_of_ne hle hne)) (hsub hL₂).1
 
 /-- **Theorem 2.11 (maximal-submodule characterization, dominated case)**: when $D$ is a proper
 class in which every member is contained in some maximal submodule belonging to $D$,
@@ -526,11 +534,11 @@ theorem quasiSober_extraordinaryClass (R M : Type*) [CommRing R] [AddCommGroup M
   · exact Or.inl (le_sInf fun P ⟨hP, hNP⟩ ↦ hLsub (show (⟨P, hP⟩ : StructureSpace _) ∈ _ from hNP))
   · exact Or.inr (le_sInf fun P ⟨hP, hNP⟩ ↦ hKsub (show (⟨P, hP⟩ : StructureSpace _) ∈ _ from hNP))
 
-/-! ### Lemma 2.17, Theorem 2.18, and Corollary 2.19: Spectrality -/
+/-! ### Theorem 2.17, Lemma 2.18, and Corollary 2.19: Spectrality -/
 
 section Spectrality
 
-/-- **Lemma 2.17**: any quasi-compact, open, sober subspace $S$ of a spectral space $X$ is
+/-- **Lemma 2.18**: any quasi-compact, open, sober subspace $S$ of a spectral space $X$ is
 itself a spectral space. -/
 theorem spectralSpace_of_isOpen_of_compactSpace_of_quasiSober
     {X : Type*} [TopologicalSpace X] [SpectralSpace X] {S : Set X}
@@ -543,7 +551,7 @@ theorem spectralSpace_of_isOpen_of_compactSpace_of_quasiSober
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
-/-- **Theorem 2.18 (repaired)**: for any finitely generated $R$-module $M$, the structure space
+/-- **Theorem 2.17 (repaired)**: for any finitely generated $R$-module $M$, the structure space
 of all proper submodules is a spectral space. -/
 theorem spectralSpace_properClass_of_moduleFinite [Module.Finite R M] :
     SpectralSpace (StructureSpace (properClass R M)) :=

@@ -1,11 +1,13 @@
 # The Wigner Function of a Semiconfined Harmonic Oscillator Model with a Position-Dependent Effective Mass
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 * **Authors:** S. M. Nagiyev, A. M. Jafarova, E. I. Jafarov
 * **Title:** *The Wigner function of a semiconfined harmonic oscillator model with a position-dependent effective mass*
 * **Journal:** *Journal of Mathematical Physics* **65**, 012107 (2024)
-* **Source:** [`arXiv:2302.12673v2`](https://arxiv.org/abs/2302.12673) (`smn_amj_eij_wigner_jmp_v2.tex`), DOI [`10.1063/5.0160514`](https://doi.org/10.1063/5.0160514)
+* **Source:** [`arXiv:2302.12673v5`](https://arxiv.org/abs/2302.12673) (`smn_amj_eij_wigner_jmp_v2.tex`), DOI [`10.1063/5.0160514`](https://doi.org/10.1063/5.0160514)
 
 ## Overview
 
@@ -84,20 +86,20 @@ This formalization establishes the complete phase-space theory of the one-dimens
 
 ## Formalization Notes
 
-1. **Zero-field value of $g_0$ (`smn_amj_eij_wigner_jmp_v2.tex:325`, `arXiv:2302.12673v2`):**
+1. **Zero-field value of $g_0$ (`smn_amj_eij_wigner_jmp_v2.tex:325`, `arXiv:2302.12673v5`):**
    In the prose following `(\ref{pbm1})`, the paper states *"Therefore, for the case of the absence of the external field, the parameter $g_0$ becomes zero"* before writing `(\ref{wigf00-2})`. By the definition $g_0 = \sqrt{1 + 2 x_0 / a}$ (`smn_amj_eij_wigner_jmp_v2.tex:182`), setting $g = 0$ ($x_0 = 0$) yields $g_0 = 1$ (as used correctly on lines 185 and 363), whereas $g_0 = 0$ would make `(\ref{wigfg0-2})` vanish identically while $W_0^0(0, 0) \neq 0$. Formalized in `Papers.arxiv_2302_12673.semiconfinedFieldFactor_zero` and `Papers.arxiv_2302_12673.semiconfinedFieldFactor_zero_eq_one_and_wigner_ne_zero`.
 
-2. **Momentum sign and principal complex branches (`smn_amj_eij_wigner_jmp_v2.tex:315,322,329,359,367`, `arXiv:2302.12673v2`):**
+2. **Momentum sign and principal complex branches (`smn_amj_eij_wigner_jmp_v2.tex:315,322,329,359,367`, `arXiv:2302.12673v5`):**
    Equations `(\ref{wigfg0-2})`, `(\ref{pbm1})`, `(\ref{wigf00-2})`, `(\ref{wigf-7})`, and `(\ref{wigf-8})` write $((x + a)/p)^{\nu + 1/2} J_{\nu + 1/2}(2 \frac{p}{\hbar}(x + a))$ (and $(2a/\lambda)^{\beta - 1/2} J_{\beta - 1/2}(a\lambda)$ in `(\ref{pbm1})`). For $p > 0$ ($\lambda > 0$), this real expression is exact. For $p < 0$, evaluating $z^{\nu + 1/2}$ and $J_{\nu + 1/2}(z)$ on their principal complex branches introduces an uncompensated phase factor $e^{2\pi i (\nu + 1/2)} = -e^{2\pi i \nu}$ (for instance, at $m_0 = \omega = \hbar = 1$, $a = 2$, $g = 0$, $x = 0$, $p = -1/4$, the principal-branch expression evaluates to $-W_0^0(-1/4, 0) \neq W_0^0(-1/4, 0)$), and at $p = 0$ division by $p$ is undefined unless written via $|p|$ (`p ≠ 0`) or via the entire regularized hypergeometric function ${}_0\tilde{F}_1$. Formalized in `Papers.arxiv_2302_12673.semiconfinedWigner_zero_complex_branch_neg_quarter`, `Papers.arxiv_2302_12673.semiconfinedWigner_zero_eq_regularizedHGFun`, and `Papers.arxiv_2302_12673.semiconfinedWigner_zero_eq_besselJ_abs`.
 
-3. **Sign of the finite-$a$ ground-state Wigner distribution (`smn_amj_eij_wigner_jmp_v2.tex:411`, `arXiv:2302.12673v2`):**
+3. **Sign of the finite-$a$ ground-state Wigner distribution (`smn_amj_eij_wigner_jmp_v2.tex:411`, `arXiv:2302.12673v5`):**
    Discussing Figure 1, the text states that the ground-state semiconfined Wigner distributions $W_0^g(p, x)$ and $W_0^0(p, x)$ *"are definitely positive"*. Strict positivity holds throughout the central phase-space region $2(|p|/\hbar)(x + a) < \pi/2$ (including $p = 0$) and in the $a \to \infty$ Gaussian limit, but for any finite $a > 0$ the Bessel factor $J_{\nu + 1/2}(2 \frac{p}{\hbar}(x + a))$ oscillates across its positive zeros; in particular, for the Figure 1 parameters ($m_0 = \omega = \hbar = 1, a = 2, g = 0$) at $(p, x) = (3\pi/4, 0)$, $W_0^0(3\pi/4, 0) < 0$ (below the lowest `<0.035` contour threshold shown in Figure 1). Formalized in `Papers.arxiv_2302_12673.semiconfinedWigner_zero_re_pos_of_abs_p_lt`, `Papers.arxiv_2302_12673.semiconfinedWigner_zero_re_pos_at_zero_p`, and `Papers.arxiv_2302_12673.semiconfinedWigner_zero_re_neg_at_three_pi_div_four`.
 
-4. **Debye Bessel asymptotic prefactor and exponent (`smn_amj_eij_wigner_jmp_v2.tex:421,444`, `arXiv:2302.12673v2`):**
+4. **Debye Bessel asymptotic prefactor and exponent (`smn_amj_eij_wigner_jmp_v2.tex:421,444`, `arXiv:2302.12673v5`):**
    Line 421 prints the Debye prefactor as $\frac{1}{\pi\sqrt{2}\sqrt[4]{\alpha^2 - z^2}}$ rather than $\frac{1}{\sqrt{2\pi}\sqrt[4]{\alpha^2 - z^2}}$ (differing by $\sqrt{\pi}$; line 444 uses the $\sqrt{2\pi}$ factor), and line 444 prints $-\nu = -\lambda_0^2 a^2$ in the exponent of $J_{\nu + 1/2}(2\frac{p}{\hbar}(x + a))$ where $+\nu = +\lambda_0^2 a^2$ gives the convergent asymptotic ratio. Formalized in `Papers.arxiv_2302_12673.tendsto_semiconfined_bessel_div_debyeApprox`, `Papers.arxiv_2302_12673.not_tendsto_semiconfined_bessel_div_pi_sqrt_two_debye`, `Papers.arxiv_2302_12673.tendsto_semiconfined_bessel_asymp`, and `Papers.arxiv_2302_12673.not_tendsto_semiconfined_bessel_asymp_neg_nu`.
 
 ## Source & Attribution
 
-- **Original Work:** S. M. Nagiyev, A. M. Jafarova, E. I. Jafarov, *"The Wigner function of a semiconfined harmonic oscillator model with a position-dependent effective mass"*, *Journal of Mathematical Physics* **65**, 012107 (2024), [`https://arxiv.org/abs/2302.12673`](https://arxiv.org/abs/2302.12673) (`arXiv:2302.12673v2`), DOI [`10.1063/5.0160514`](https://doi.org/10.1063/5.0160514).
+- **Original Work:** S. M. Nagiyev, A. M. Jafarova, E. I. Jafarov, *"The Wigner function of a semiconfined harmonic oscillator model with a position-dependent effective mass"*, *Journal of Mathematical Physics* **65**, 012107 (2024), [`https://arxiv.org/abs/2302.12673`](https://arxiv.org/abs/2302.12673) (`arXiv:2302.12673v5`), DOI [`10.1063/5.0160514`](https://doi.org/10.1063/5.0160514).
 - **Copyright & License:** Original paper copyright (c) 2024 the author(s), distributed under the Creative Commons Attribution 4.0 International License ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), legal code: [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)), provided without warranties (Section 5 of the CC BY 4.0 license).
 - **Adaptation Notice:** This directory is an AI-authored Lean 4 formalization and translation of the mathematical definitions, identities, and proofs of the source paper. No endorsement by the original authors is implied.

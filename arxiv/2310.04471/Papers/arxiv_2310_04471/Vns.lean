@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.NormNum
 
 Formalization of Sections 6.2.2 and 6.3–6.5 (`sn-article.tex:343, 374-397, 464-518`) of da Silva,
 Borges, and Schouery, *Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem*
-(`arXiv:2310.04471v1`), verified under standard Lean axioms: canonical `bestSwapItemPacking`,
+(`arXiv:2310.04471v2`), verified under standard Lean axioms: canonical `bestSwapItemPacking`,
 Shake Subroutines 1–2 (`shakeSub1Run`, `ShakeSub1Reachable`, `shakeSub2`, `shakeAlg`), VND with
 canonical `vnsNeighborhoods`, outer `vnsLoop`/`vnsAlg` (`alg:VNS`), and `vnsAlg_fin3_optimal`.
 -/
@@ -457,7 +457,7 @@ private lemma shakeSub2_packInv [DecidableEq ι] (inst : CBPPInstance ι κ) (S 
 noncomputable def shakeSub2 [DecidableEq ι] (inst : CBPPInstance ι κ) (S : CBPPPacking inst)
     (B₁ B₂ : Finset ι) (ord : List ι) : CBPPPacking inst := by
   classical exact if h : B₁ ∈ S.bins ∧ B₂ ∈ S.bins ∧ B₁ ≠ B₂ ∧ ord.Perm (B₁ ∪ B₂).toList then
-    packInv_toPacking (shakeSub2_packInv inst S B₁ B₂ ord h.1 h.2.1 h.2.2.2) else S
+    packInvToPacking (shakeSub2_packInv inst S B₁ B₂ ord h.1 h.2.1 h.2.2.2) else S
 
 /-- Bin list formula for `shakeSub2` when its preconditions hold. -/
 theorem shakeSub2_bins_eq [DecidableEq ι] (inst : CBPPInstance ι κ) (S : CBPPPacking inst)
@@ -574,10 +574,12 @@ theorem swapAndMoveWeightOrder_pairwise (inst : CBPPInstance ι κ) :
 @[expose] noncomputable def moveTwoToOneOp [DecidableEq ι] (inst : CBPPInstance ι κ) :
     NeighborhoodOp inst := ⟨bestMoveTwoToOnePacking inst, bestMoveTwoToOnePacking_objH_le inst⟩
 
-/-- Canonical VNS ordering: `[moveItemOp, swapItemOp, swapAndMoveOp, moveTwoToOneOp]`. -/
+/-- Canonical VNS ordering (`sn-article.tex:400-463, 517`): presentation and increasing-cost
+order `[moveItemOp, swapItemOp, moveTwoToOneOp, swapAndMoveOp]` (note that the Section 6.2
+overview sentence at `sn-article.tex:306` lists `Swap-and-Move` before `Move-Two-to-One`). -/
 @[expose] noncomputable def vnsNeighborhoods [DecidableEq ι] (inst : CBPPInstance ι κ) :
     List (NeighborhoodOp inst) :=
-  [moveItemOp inst, swapItemOp inst, swapAndMoveOp inst, moveTwoToOneOp inst]
+  [moveItemOp inst, swapItemOp inst, moveTwoToOneOp inst, swapAndMoveOp inst]
 
 /-- The canonical VNS neighborhood list has length `4`. -/
 @[simp] theorem vnsNeighborhoods_length [DecidableEq ι] (inst : CBPPInstance ι κ) :
@@ -587,9 +589,9 @@ theorem swapAndMoveWeightOrder_pairwise (inst : CBPPInstance ι κ) :
 theorem vnsNeighborhoods_order [DecidableEq ι] (inst : CBPPInstance ι κ) (S : CBPPPacking inst) :
     (vnsNeighborhoods inst)[0].apply S = bestMoveItemPacking inst S ∧
     (vnsNeighborhoods inst)[1].apply S = bestSwapItemPacking inst S ∧
-    (vnsNeighborhoods inst)[2].apply S =
-      bestSwapAndMovePackingByColor inst S (swapAndMoveWeightOrder inst) ∧
-    (vnsNeighborhoods inst)[3].apply S = bestMoveTwoToOnePacking inst S := ⟨rfl, rfl, rfl, rfl⟩
+    (vnsNeighborhoods inst)[2].apply S = bestMoveTwoToOnePacking inst S ∧
+    (vnsNeighborhoods inst)[3].apply S =
+      bestSwapAndMovePackingByColor inst S (swapAndMoveWeightOrder inst) := ⟨rfl, rfl, rfl, rfl⟩
 
 /-- Outcome of running the inner Variable Neighborhood Descent loop (`vndLoop`). -/
 structure VndOutcome (inst : CBPPInstance ι κ) where

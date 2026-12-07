@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -12,7 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2304_07278.OfflineRL
+public import Papers.arxiv_2304_07278.FrankWolfe
 
+import Papers.arxiv_2304_07278.CategoricalConcentration
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
@@ -73,7 +75,7 @@ Source files in `arXiv:2304.07278`:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,7 +100,7 @@ theorem transitionTapeMeasure_def {H K : ℕ} {S A : Type*} [Fintype S] [Fintype
     [MeasurableSpace S] (P : Fin H → S → A → PMF S) :
     transitionTapeMeasure (K := K) P =
       Measure.pi fun h ↦ Measure.pi fun s ↦ Measure.pi fun a ↦ Measure.pi fun _ : Fin K ↦
-        (P h s a).toMeasure :=
+        (P h s a).toMeasure := by
   rfl
 
 /-- `transitionTapeMeasure P` is a probability measure. -/
@@ -119,7 +121,7 @@ theorem tapeEmpiricalKernel_def {H K : ℕ} {S A : Type*} [DecidableEq S]
     (m : Fin H → S → A → ℕ) (hm : ∀ h s a, m h s a ≤ K)
     (Z : Fin H → S → A → Fin K → S) (h : Fin H) (s : S) (a : A) :
     tapeEmpiricalKernel m hm Z h s a =
-      empiricalCatWeight (fun i : Fin (m h s a) ↦ Z h s a (Fin.castLE (hm h s a) i)) :=
+      empiricalCatWeight (fun i : Fin (m h s a) ↦ Z h s a (Fin.castLE (hm h s a) i)) := by
   rfl
 
 theorem tapeEmpiricalKernel_nonneg {H K : ℕ} {S A : Type*} [DecidableEq S]
@@ -535,6 +537,7 @@ theorem measureReal_singleReward_tape_concentration_le {H K : ℕ} {S A : Type*}
             u (Fin.castLE (hNhat h s a) i))) v ≤
         2 * weightVariance (fun s' ↦ (P h s a s').toReal) v +
           5 * (H : ℝ) ^ 2 * L / (Nhat h s a : ℝ))
+  simp only [offlinePenalty_def, Phat, tapeEmpiricalKernel_def]
   change (transitionTapeMeasure (K := K) P).real {Z | BadSlice (Z h s a) (Vhat Z h.succ)} ≤ _
   refine measureReal_transitionTapeMeasure_slice_le P h s a
     (offlineValue_succ_tapeEmpiricalKernel_update Nhat hNhat r (cb * L) (cb * (H : ℝ) * L) h s a)

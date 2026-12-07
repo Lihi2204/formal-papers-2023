@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joannes Vermant, Klara Stokes, "Structural
-   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v1),
-   https://arxiv.org/abs/2305.07588v1. Original paper copyright (c) 2023 the author(s), licensed
+   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v3),
+   https://arxiv.org/abs/2305.07588v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Group
 # Graph Colourings as Graph-of-Groups Realisations and Unique Colourability
 
 This module formalizes Section 4.5 (`sec: graph_colourings`) of Vermant and Stokes
-(`arXiv:2305.07588v1`): graph-of-groups realisations of simple graphs in the symmetric group
+(`arXiv:2305.07588v3`): graph-of-groups realisations of simple graphs in the symmetric group
 $S_n$ arising from proper $n$-colourings, the equivalence between global rigidity and unique
 $n$-colourability for $n \ge 3$, Kempe-chain connectedness for uniquely colourable graphs,
 unique $\Lambda$-colourability, and the tensor-product section correspondence.
@@ -64,7 +64,7 @@ unique $\Lambda$-colourability, and the tensor-product section correspondence.
 
 ## Source correspondence
 
-Corresponds to Section 4.5 (`sec: graph_colourings`) of `arXiv:2305.07588v1`
+Corresponds to Section 4.5 (`sec: graph_colourings`) of `arXiv:2305.07588v3`
 (`First_revision27August2024.tex`, lines 1453–1491):
 
 * Proper $n$-colourings and unique $n$-colourability (L1456): `IsUniquelyColorable`.

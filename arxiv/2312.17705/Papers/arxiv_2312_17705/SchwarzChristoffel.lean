@@ -1408,8 +1408,8 @@ noncomputable def firstOrderScaleCorr (w : BridgeWalk) (β : ℝ) : ℝ :=
 
 theorem firstOrderScaleCorr_def (w : BridgeWalk) (β : ℝ) :
     firstOrderScaleCorr w β =
-      -(β / Real.pi) * ∑ k : Fin (w.n + 1), walkSlopeDiff w k * logSinKernelIntegral 1 (w.t k) := by
-  rfl
+      -(β / Real.pi) * ∑ k : Fin (w.n + 1), walkSlopeDiff w k * logSinKernelIntegral 1 (w.t k) :=
+  by rfl
 
 /-- Repaired first-order prevertex perturbation `ξ_l` (`eqs 1141, 1162-1173`) solving the
 linearized real-part Schwarz–Christoffel system with `ξ_0 = ξ_n = 0`. -/
@@ -1423,8 +1423,7 @@ theorem firstOrderPrevertexCorr_def (w : BridgeWalk) (β : ℝ) (l : Fin (w.n + 
       -((Real.pi / 2) * Real.sin (Real.pi * w.t l)) *
         (firstOrderScaleCorr w β * w.t l +
           (β / Real.pi) *
-            ∑ k : Fin (w.n + 1), walkSlopeDiff w k * logSinKernelIntegral (w.t l) (w.t k)) := by
-  rfl
+            ∑ k : Fin (w.n + 1), walkSlopeDiff w k * logSinKernelIntegral (w.t l) (w.t k)) := by rfl
 
 /-- Boundary condition `ξ_0 = 0` at `t_0 = 0`. -/
 @[simp]

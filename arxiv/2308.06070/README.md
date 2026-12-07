@@ -1,13 +1,15 @@
-# The next case of Andrásfai's conjecture (`arXiv:2308.06070`)
+# The next case of Andrásfai's conjecture (`arXiv:2308.06070v2`)
 
-Lean 4 formalization of Tomasz Łuczak, Joanna Polcyn, and Christian Reiher, *The next case of Andrásfai's conjecture* (`arXiv:2308.06070`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Tomasz Łuczak, Joanna Polcyn, and Christian Reiher, *The next case of Andrásfai's conjecture* (`arXiv:2308.06070v2`).
 
 ## Source & Attribution
 
 - **Title**: *The next case of Andrásfai's conjecture*
 - **Author(s)**: Tomasz Łuczak, Joanna Polcyn, Christian Reiher
 - **Copyright**: Copyright © 2025 Tomasz Łuczak, Joanna Polcyn, Christian Reiher (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.06070 (`arXiv:2308.06070`); DOI: https://doi.org/10.1016/j.jctb.2024.12.010; Journal of Combinatorial Theory, Series B
+- **Source**: https://arxiv.org/abs/2308.06070 (`arXiv:2308.06070v2`); DOI: https://doi.org/10.1016/j.jctb.2024.12.010; Journal of Combinatorial Theory, Series B
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -28,9 +30,8 @@ Theorem 1.2 (`th:main`) is proved in `Papers.arxiv_2308_06070.Main` as:
 
 ## Module Map
 
-- `Papers/arxiv_2308_06070.lean`: umbrella module re-exporting all submodules.
-- `Papers/arxiv_2308_06070/Defs.lean`: `andrasfaiQuad_four`, Conjecture 1.1 (`andrasfaiRamseyTuranConjecture_iff_andrasfaiQuad`, characterizing `SimpleGraph.AndrasfaiRamseyTuranConjecture`), Definitions 2.1–2.3 (`fortress`, `Imprint`, `Mould`), Facts 2.4–2.6, Lemma 2.8, Corollary 2.9, Fact 3.1, Lemma 3.2, and Definition 3.3 (`delta`, `IsMinCounterexample`).
-- `Papers/arxiv_2308_06070/Moulds.lean`: Lemma 2.7 (`Γ_3`-mould upper bound), Lemma 2.10 (upgrading a `Γ_k`-imprint to a `Γ_k`-mould), and Corollary 2.11 (`Γ_3`-imprint upper bound).
+- `Papers/arxiv_2308_06070/Defs.lean`: `andrasfaiQuad_four`, Conjecture 1.1 (`andrasfaiRamseyTuranConjecture_iff_andrasfaiQuad`, characterizing `SimpleGraph.AndrasfaiRamseyTuranConjecture`), Definitions 2.1–2.3 (`fortress`, `Imprint`, `Mould`), Facts 2.4–2.7, Lemma 2.9, Corollary 2.10, Fact 3.1, Lemma 3.2, and Definition 3.3 (`delta`, `IsMinCounterexample`).
+- `Papers/arxiv_2308_06070/Moulds.lean`: Lemma 2.8 (`Γ_3`-mould upper bound), Lemma 2.11 (upgrading a `Γ_k`-imprint to a `Γ_k`-mould), and Corollary 2.12 (`Γ_3`-imprint upper bound).
 - `Papers/arxiv_2308_06070/FortressTricks.lean`: Lemma 3.4, Corollary 3.5, Lemma 3.6, Equation `(3.2)`, Lemma 3.7, Fact 4.2, and Fact 4.3.
 - `Papers/arxiv_2308_06070/PentagonMould.lean`: Lemma 4.1 (existence of a fortress vertex with a unique neighbour in a `Γ_2`-mould).
 - `Papers/arxiv_2308_06070/PentagonImprints.lean`: Lemma 4.4 (absence of `Γ_2`-imprints in minimal counterexamples, Stages A–E).

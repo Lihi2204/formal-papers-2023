@@ -42,11 +42,10 @@ for finite-state quantum systems* (`arXiv:2309.06836v1`), under standard Lean ax
 ## Source correspondence
 
 Corresponds to `umekawa-lee-hatano.tex` (`arXiv:2309.06836v1`),
-Subsection 3.4 (`\label{Other Quasi-Classicalizations}`, lines 867–1039):
-- Diagonal QJSD state-distinguishability criterion (`\label{z+とz-を区別できればいい}`,
-  lines 872–899).
-- `SU(2)` diagonal reality and off-diagonal conjugation (`\label{ユニタリ行列の性質}`, lines 900–970).
-- Sign-flip parity and non-Hermiticity criterion (`\label{hahshed operator の変換性}`,
+Subsection 3.4 (lines 867–1039):
+- Diagonal QJSD state-distinguishability criterion (Lemma 3.2, lines 872–899).
+- `SU(2)` diagonal reality and off-diagonal conjugation (Lemma 3.3, lines 900–970).
+- Sign-flip parity and non-Hermiticity criterion (Lemma 3.4 and Proposition 3.4,
   lines 867–871 and 971–1039).
 
 ## Formalization notes

@@ -25,7 +25,7 @@ import TauCeti.Analysis.Calculus.Gradient
 /-!
 # Section 3.3 (Part 2): Forward-Backward Surrogate and Global KL Convergence of IPGM
 
-Formalization of the second part of Section 3.3 (`main.tex:996-1294`) of `arXiv:2307.15596v1`
+Formalization of the second part of Section 3.3 (`main.tex:996-1294`) of `arXiv:2307.15596v2`
 ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh, Boris S.
 Mordukhovich, Vo Thanh Phat, and Dat Ba Tran), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):

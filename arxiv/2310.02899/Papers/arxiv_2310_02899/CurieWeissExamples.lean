@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Analytic derivative identities, literal source counterexamples, and global-maximizer
 classifications for the Curie–Weiss tilting function `ψ^g` with non-vanishing external field
-(`ex:CW non-vanishing`) and vanishing external field (`ex:CW vanishing`) in `arXiv:2310.02899v1`,
+(`ex:CW non-vanishing`) and vanishing external field (`ex:CW vanishing`) in `arXiv:2310.02899v2`,
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - `ex:CW non-vanishing` (`main.tex:470-483`): `cwExternalField`,
   `deriv_tiltingFn_cwExternalField`, `iteratedDeriv_three_tiltingFn_cwExternalField`,

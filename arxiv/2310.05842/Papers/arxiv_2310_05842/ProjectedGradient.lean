@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Gesine Reinert, David Wipf,
    Mihai Cucuringu, "Robust Angular Synchronization via Directed Graph Neural Networks",
-   arXiv:2310.05842 (v1), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
+   arXiv:2310.05842 (v2), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,13 +16,13 @@ public import Papers.arxiv_2310_05842.ArchDefs
 import Papers.arxiv_2310_05842.LossStationarity
 
 /-!
-# Projected Gradient Steps and Angular Embedding Matrices (`arXiv:2310.05842v1`)
+# Projected Gradient Steps and Angular Embedding Matrices (`arXiv:2310.05842v2`)
 
 This module formalizes the Hermitian characterization of angular embedding matrices and the
 range and noiseless fixed-point properties of the projected gradient updates (Algorithm 1) from
 Section 5.3 and `projected_algorithm.tex` of Yixuan He, Gesine Reinert, David Wipf, and Mihai
 Cucuringu, *Robust Angular Synchronization via Directed Graph Neural Networks*
-(`arXiv:2310.05842v1`), under standard Lean axioms:
+(`arXiv:2310.05842v2`), under standard Lean axioms:
 
 1. **Angular embedding matrices**:
    `angularHermitianMatrix_isHermitian_of_skewModTwoPi` shows Hermitianness whenever `A` has zero
@@ -48,7 +48,7 @@ Cucuringu, *Robust Angular Synchronization via Directed Graph Neural Networks*
 
 ## Source correspondence
 
-Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`) and
+Anchored to `ICLR2024.tex` (`arXiv:2310.05842v2`) and
 `projected_algorithm.tex`:
 
 - Section 5.3 and Algorithm 1 (`ICLR2024.tex:195, 329-337`,

@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 
 Explicit Bergman kernel of `ℋ(k₁, -k₂)` and the unified quotient model `quotientModelDomain k₁ k₂`
 (covering `k₂ = 0` and `0 < k₂`) from Section 3 of Rasha Almughrabi, *Bergman Kernels of Two
-Dimensional Monomial Polyhedra* (`arXiv:2303.14268v3`), proved under standard Lean axioms via
+Dimensional Monomial Polyhedra* (`arXiv:2303.14268v1`), proved under standard Lean axioms via
 Bell's covering-quotient transformation law (`paperv3.tex`,
 lines 454-651).
 -/

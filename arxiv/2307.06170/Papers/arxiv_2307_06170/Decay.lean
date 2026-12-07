@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onur Baysal, Alemdar Hasanov, Alexandre
    Kawano, "Exponential stability of damped Euler-Bernoulli beam controlled by boundary springs
-   and dampers", arXiv:2307.06170 (v1), https://arxiv.org/abs/2307.06170v1, DOI:
+   and dampers", arXiv:2307.06170 (v2), https://arxiv.org/abs/2307.06170v2, DOI:
    https://doi.org/10.1016/j.jmaa.2023.128031. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module proves uniform exponential energy stability for regular weak solutions of the damped
 variable-rigidity Euler--Bernoulli beam controlled by boundary springs and dampers
-(`arXiv:2307.06170v1`), together with the free-cantilever and damped-mast specializations, the exact
+(`arXiv:2307.06170v2`), together with the free-cantilever and damped-mast specializations, the exact
 exponential test trajectory energy and auxiliary functional evaluations, and a joint
 variable-coefficient intended-domain non-vacuity witness satisfying all hypotheses of the main
 exponential decay theorem simultaneously.

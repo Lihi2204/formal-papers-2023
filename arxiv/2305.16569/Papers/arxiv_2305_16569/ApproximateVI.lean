@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jongmin Lee, Ernest K. Ryu, "Accelerating
-   Value Iteration with Anchoring", arXiv:2305.16569 (v1), https://arxiv.org/abs/2305.16569v1.
+   Value Iteration with Anchoring", arXiv:2305.16569 (v2), https://arxiv.org/abs/2305.16569v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Papers.arxiv_2305_16569.BellmanOptimality
 
 Formalization of Section 5 (`fact_apxVI`, `thm::Apx-Anc-VI`, and the Bellman consistency remark)
 and Appendix E (`lem::Apx-Anc-VI`, `lem::Apx-Anc-VI-2`, and both convergence-rate proofs) of
-Lee and Ryu (`arXiv:2305.16569v1`), under standard Lean axioms.
+Lee and Ryu (`arXiv:2305.16569v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Lee and Ryu (`arXiv:2305.16569v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `AnchoredVI.tex` (`arXiv:2305.16569v1`):
+- `AnchoredVI.tex` (`arXiv:2305.16569v2`):
   - Section 5 classical Approximate VI (`fact_apxVI`, `L651–L660`): `fact_apxVI_dist_le`,
     `fact_apxVI_abstract`, `fact_apxVI_V`, `fact_apxVI_Q`.
   - Appendix E (`lem::Apx-Anc-VI`, `L1575–L1655`): `lem_Apx_Anc_VI_V`, `lem_Apx_Anc_VI_Q`.

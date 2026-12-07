@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melanija Mitrovic, Mahouton Norbert
    Hounkonnou, Paula Catarino, "Constructive semigroups with apartness -- a state of the art",
-   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v1. Original paper copyright (c) 2023 the
+   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ Catarino, *Constructive semigroups with apartness -- a state of the art* (`arXiv
   antisymmetric relations, quasiorders (preorders), equivalences, and partial orders on `SetRel`.
 * `isRefl_iff_id_subset`, `isSymm_iff_inv_subset`, `isSymm_iff_inv_eq`,
   `isAntisymm_iff_inter_inv_subset_id`: inclusion/identity characterizations of basic properties.
-* `lemma_msart_11o`, `thm_msart_11_i`, `thm_msart_11_ii`, `thm_msart_11_ii_bijective`,
+* `lemma_msart_11o`, `thm_msart_11_i`, `msart11Equiv`, `thm_msart_11_ii_bijective`,
   `thm_msart_11_iii`, `thm_msart_12`: surjectivity of the quotient map and the isomorphism
   theorems for sets.
 * `IsIsotone`, `IsReverseIsotone`, `IsRelPreserving`, `OrderBijection`, `etaRel`, `lemma_pl1`:
@@ -41,8 +41,8 @@ Catarino, *Constructive semigroups with apartness -- a state of the art* (`arXiv
   `lemma_msart_15`: Birkhoff's lemma reducing a quasiorder to a partial order and equivalence of
   the quotient relation conditions.
 * `restrictRel`, `kerOrderRel`, `thm_d_msart_11_i`, `thm_d_msart_11_ii`, `thm_d_msart_11_iii`,
-  `thm_d_msart_11_iii_range`, `thm_d_msart_11_iv`, `thm_d_msart_11`, `thm_d_msart_112_i`,
-  `thm_d_msart_112_lift`, `thm_d_msart_112_repaired`: the first and second isomorphism theorems
+  `dMsart11RangeOrderBijection`, `dMsart11OrderBijection`, `thm_d_msart_11`, `thm_d_msart_112_i`,
+  `dMsart112Lift`, `thm_d_msart_112_repaired`: the first and second isomorphism theorems
   for ordered sets.
 
 ## Source correspondence
@@ -54,8 +54,8 @@ Catarino, *Constructive semigroups with apartness -- a state of the art* (`arXiv
   `IsRelPreserving`, `OrderBijection`, `etaRel`, `lemma_pl1` (`pl1`),
   `lemma_rel_structure_repaired` (`rel-structure`), `lemma_msart_14` (`msart-14`),
   `lemma_msart_bl` (`msart-bl`), `isPartialOrder_iff_inter_inv_eq_id`, `lemma_msart_15`
-  (`msart-15`), `thm_d_msart_11_i`–`thm_d_msart_11_iv`, `thm_d_msart_11` (`d-msart-11`),
-  `thm_d_msart_112_repaired` (`d-msart-112`).
+  (`msart-15`), `thm_d_msart_11_i`–`thm_d_msart_11_iii`, `dMsart11OrderBijection`,
+  `thm_d_msart_11` (`d-msart-11`), `thm_d_msart_112_repaired` (`d-msart-112`).
 
 ## Source notes
 
@@ -69,7 +69,7 @@ Catarino, *Constructive semigroups with apartness -- a state of the art* (`arXiv
   together with the exact injectivity criterion `Setoid.ker f ≤ birkhoffSetoid ρ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07290
 
@@ -82,6 +82,7 @@ section BinaryRelations
 variable {S : Type*}
 
 /-- Antisymmetry of a binary relation `ρ : SetRel S S`. -/
+@[expose]
 def SetRelAntisymm (ρ : SetRel S S) : Prop :=
   Std.Antisymm (· ~[ρ] ·)
 
@@ -133,6 +134,7 @@ theorem setRelEquiv_iff_preorder_symm (ρ : SetRel S S) :
   tauto
 
 /-- A binary relation `ρ : SetRel S S` is a partial order if it is an antisymmetric quasiorder. -/
+@[expose]
 def SetRelOrder (ρ : SetRel S S) : Prop :=
   IsPartialOrder S (· ~[ρ] ·)
 
@@ -208,13 +210,14 @@ theorem thm_msart_11_ii_bijective {f : S → T} (hf : Function.Surjective f) :
 
 /-- First isomorphism theorem for sets, equivalence form: when `f : S → T` is surjective,
 `Quotient (Setoid.ker f)` is in bijection with `T` via `⟦x⟧ ↦ f x`. -/
-noncomputable def thm_msart_11_ii (f : S → T) (hf : Function.Surjective f) :
+@[expose]
+noncomputable def msart11Equiv (f : S → T) (hf : Function.Surjective f) :
     Quotient (Setoid.ker f) ≃ T :=
   Setoid.quotientKerEquivOfSurjective f hf
 
 @[simp]
 theorem thm_msart_11_ii_apply (f : S → T) (hf : Function.Surjective f) (x : S) :
-    thm_msart_11_ii f hf (Quotient.mk (Setoid.ker f) x) = f x :=
+    msart11Equiv f hf (Quotient.mk (Setoid.ker f) x) = f x :=
   rfl
 
 /-- First isomorphism theorem for sets, surjectivity equivalence: `Setoid.kerLift f` is
@@ -246,6 +249,7 @@ variable {S T : Type*}
 
 /-- A map `f : S → T` is isotone from `(S, ρ)` to `(T, σ)` if `(x, y) ∈ ρ` implies
 `(f x, f y) ∈ σ`. -/
+@[expose]
 def IsIsotone (ρ : SetRel S S) (σ : SetRel T T) (f : S → T) : Prop :=
   ∀ ⦃x y : S⦄, (x, y) ∈ ρ → (f x, f y) ∈ σ
 
@@ -256,6 +260,7 @@ theorem isIsotone_iff (ρ : SetRel S S) (σ : SetRel T T) (f : S → T) :
 
 /-- A map `f : S → T` is reverse isotone from `(S, ρ)` to `(T, σ)` if `(f x, f y) ∈ σ` implies
 `(x, y) ∈ ρ`. -/
+@[expose]
 def IsReverseIsotone (ρ : SetRel S S) (σ : SetRel T T) (f : S → T) : Prop :=
   ∀ ⦃x y : S⦄, (f x, f y) ∈ σ → (x, y) ∈ ρ
 
@@ -266,6 +271,7 @@ theorem isReverseIsotone_iff (ρ : SetRel S S) (σ : SetRel T T) (f : S → T) :
 
 /-- A map `f : S → T` is relation preserving between `(S, ρ)` and `(T, σ)` if
 `(f x, f y) ∈ σ ↔ (x, y) ∈ ρ`. -/
+@[expose]
 def IsRelPreserving (ρ : SetRel S S) (σ : SetRel T T) (f : S → T) : Prop :=
   ∀ ⦃x y : S⦄, (f x, f y) ∈ σ ↔ (x, y) ∈ ρ
 
@@ -301,6 +307,7 @@ theorem OrderBijection.isRelPreserving {ρ : SetRel S S} {σ : SetRel T T}
   fun _ _ ↦ e.map_rel_iff
 
 /-- Constructs an `OrderBijection` from a bijective, isotone, and reverse isotone map. -/
+@[expose]
 noncomputable def orderBijectionOfBijective {ρ : SetRel S S} {σ : SetRel T T} (f : S → T)
     (hbij : Function.Bijective f) (hiso : IsIsotone ρ σ f) (hrev : IsReverseIsotone ρ σ f) :
     OrderBijection ρ σ where
@@ -316,6 +323,7 @@ theorem orderBijectionOfBijective_apply {ρ : SetRel S S} {σ : SetRel T T} (f :
   rfl
 
 /-- The relation `η_f` induced on `S` by pulling back `σ : SetRel T T` along `f : S → T`. -/
+@[expose]
 def etaRel (σ : SetRel T T) (f : S → T) : SetRel S S :=
   Prod.map f f ⁻¹' σ
 
@@ -359,6 +367,7 @@ variable {S : Type*}
 
 /-- Existential quotient relation on `Quotient ε` induced by `ρ : SetRel S S`, relating two
 equivalence classes when some pair of representatives is related by `ρ`. -/
+@[expose]
 def quotientRelExist (ε : Setoid S) (ρ : SetRel S S) :
     SetRel (Quotient ε) (Quotient ε) :=
   {(q₁, q₂) | ∃ a b, Quotient.mk ε a = q₁ ∧ Quotient.mk ε b = q₂ ∧ (a, b) ∈ ρ}
@@ -380,6 +389,7 @@ theorem quotientRelExist_mk_iff (ε : Setoid S) (ρ : SetRel S S) (x y : S) :
     exact ⟨a, b, Quotient.sound (ε.symm' hxa), Quotient.sound (ε.symm' hyb), hab⟩
 
 /-- Invariance of a binary relation `ρ : SetRel S S` with respect to an equivalence `ε`. -/
+@[expose]
 def IsRelInvariant (ε : Setoid S) (ρ : SetRel S S) : Prop :=
   ∀ ⦃x x' y y' : S⦄, ε x x' → ε y y' → ((x, y) ∈ ρ ↔ (x', y') ∈ ρ)
 
@@ -389,6 +399,7 @@ theorem isRelInvariant_iff (ε : Setoid S) (ρ : SetRel S S) :
   Iff.rfl
 
 /-- Representative-independent quotient relation on `Quotient ε` when `ρ` is `ε`-invariant. -/
+@[expose]
 def quotientRelOfInv (ε : Setoid S) (ρ : SetRel S S) (h : IsRelInvariant ε ρ) :
     SetRel (Quotient ε) (Quotient ε) :=
   {p | Quotient.lift₂ (s₁ := ε) (s₂ := ε) (fun x y ↦ (x, y) ∈ ρ)
@@ -513,7 +524,7 @@ variable {S : Type*}
 
 /-- The Birkhoff equivalence `ε_ρ = ρ ∩ ρ.inv` associated with a quasiorder `ρ`, given by
 `AntisymmRel.setoid S (· ~[ρ] ·)`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def birkhoffSetoid (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)] : Setoid S :=
   AntisymmRel.setoid S (· ~[ρ] ·)
 
@@ -537,6 +548,7 @@ theorem isRelInvariant_birkhoffSetoid (ρ : SetRel S S) [IsPreorder S (· ~[ρ] 
 
 /-- The canonical quotient order relation `Θ̂_ρ = ρ / ε_ρ` induced by a quasiorder `ρ` on
 `Antisymmetrization S (· ~[ρ] ·)`. -/
+@[expose]
 def birkhoffOrderRel (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)] :
     SetRel (Antisymmetrization S (· ~[ρ] ·)) (Antisymmetrization S (· ~[ρ] ·)) :=
   quotientRelOfInv (birkhoffSetoid ρ) ρ (isRelInvariant_birkhoffSetoid ρ)
@@ -666,6 +678,7 @@ variable {S T : Type*}
 
 /-- Restriction of a binary relation `σ : SetRel T T` to a subset `s : Set T` on both
 coordinates. -/
+@[expose]
 def restrictRel (σ : SetRel T T) (s : Set T) : SetRel s s :=
   Prod.map Subtype.val Subtype.val ⁻¹' σ
 
@@ -736,6 +749,7 @@ theorem isRelInvariant_ker_etaRel (σ : SetRel T T) (f : S → T) :
   simp only [mem_etaRel_iff, hx, hy]
 
 /-- The quotient relation `Θ_f = η_f / ker f` induced on `Quotient (Setoid.ker f)`. -/
+@[expose]
 def kerOrderRel (σ : SetRel T T) (f : S → T) :
     SetRel (Quotient (Setoid.ker f)) (Quotient (Setoid.ker f)) :=
   quotientRelOfInv (Setoid.ker f) (etaRel σ f) (isRelInvariant_ker_etaRel σ f)
@@ -770,6 +784,7 @@ scoped instance instIsPartialOrderKerOrderRel (σ : SetRel T T) [IsPartialOrder 
 
 /-- Canonical order bijection identifying `(Quotient (Setoid.ker f), kerOrderRel σ f)` with
 `(Antisymmetrization S (· ~[etaRel σ f] ·), birkhoffOrderRel (etaRel σ f))`. -/
+@[expose]
 def kerOrderBijectionBirkhoff (σ : SetRel T T) [IsPartialOrder T (· ~[σ] ·)] (f : S → T) :
     OrderBijection (kerOrderRel σ f) (birkhoffOrderRel (etaRel σ f)) where
   toEquiv := Quotient.congrRight (Setoid.ext_iff.1 (thm_d_msart_11_ii σ f))
@@ -787,6 +802,7 @@ theorem kerOrderBijectionBirkhoff_apply_mk (σ : SetRel T T) [IsPartialOrder T (
 
 /-- `Setoid.kerLift f` as a relation embedding from `(Quotient (Setoid.ker f), kerOrderRel σ f)`
 into `(T, σ)`. -/
+@[expose]
 def kerLiftRelEmbedding (σ : SetRel T T) (f : S → T) :
     (· ~[kerOrderRel σ f] ·) ↪r (· ~[σ] ·) where
   toFun := Setoid.kerLift f
@@ -830,7 +846,8 @@ theorem thm_d_msart_11_iii (σ : SetRel T T) [IsPartialOrder T (· ~[σ] ·)] (f
 /-- First isomorphism theorem for ordered sets, part (iii) range isomorphism on the Birkhoff
 quotient: `(Antisymmetrization S (· ~[etaRel σ f] ·), birkhoffOrderRel (etaRel σ f))` is order
 bijective to `(Set.range f, restrictRel σ (Set.range f))`. -/
-noncomputable def thm_d_msart_11_iii_range (σ : SetRel T T) [IsPartialOrder T (· ~[σ] ·)]
+@[expose]
+noncomputable def dMsart11RangeOrderBijection (σ : SetRel T T) [IsPartialOrder T (· ~[σ] ·)]
     (f : S → T) :
     OrderBijection (birkhoffOrderRel (etaRel σ f)) (restrictRel σ (Set.range f)) where
   toEquiv := (kerOrderBijectionBirkhoff σ f).symm.toEquiv.trans (Setoid.quotientKerEquivRange f)
@@ -843,11 +860,12 @@ noncomputable def thm_d_msart_11_iii_range (σ : SetRel T T) [IsPartialOrder T (
 @[simp]
 theorem thm_d_msart_11_iii_range_apply_mk (σ : SetRel T T) [IsPartialOrder T (· ~[σ] ·)]
     (f : S → T) (x : S) :
-    (thm_d_msart_11_iii_range σ f (toAntisymmetrization (· ~[etaRel σ f] ·) x)).1 = f x :=
+    (dMsart11RangeOrderBijection σ f (toAntisymmetrization (· ~[etaRel σ f] ·) x)).1 = f x :=
   rfl
 
 /-- Range order bijection on `Quotient (Setoid.ker f)` for `kerOrderRel σ f`. -/
-noncomputable def thm_d_msart_11_iii_range_ker (σ : SetRel T T) (f : S → T) :
+@[expose]
+noncomputable def dMsart11RangeKerOrderBijection (σ : SetRel T T) (f : S → T) :
     OrderBijection (kerOrderRel σ f) (restrictRel σ (Set.range f)) :=
   orderBijectionOfBijective (Setoid.quotientKerEquivRange f)
     (Setoid.quotientKerEquivRange f).bijective
@@ -862,13 +880,14 @@ noncomputable def thm_d_msart_11_iii_range_ker (σ : SetRel T T) (f : S → T) :
 
 @[simp]
 theorem thm_d_msart_11_iii_range_ker_apply_mk (σ : SetRel T T) (f : S → T) (x : S) :
-    (thm_d_msart_11_iii_range_ker σ f (Quotient.mk (Setoid.ker f) x)).1 = f x :=
+    (dMsart11RangeKerOrderBijection σ f (Quotient.mk (Setoid.ker f) x)).1 = f x :=
   rfl
 
 /-- First isomorphism theorem for ordered sets, part (iv): when `f : S → T` is surjective,
 `(Antisymmetrization S (· ~[etaRel σ f] ·), birkhoffOrderRel (etaRel σ f))` is order bijective
 to `(T, σ)`. -/
-noncomputable def thm_d_msart_11_iv (σ : SetRel T T) [IsPartialOrder T (· ~[σ] ·)]
+@[expose]
+noncomputable def dMsart11OrderBijection (σ : SetRel T T) [IsPartialOrder T (· ~[σ] ·)]
     (f : S → T) (hf : Function.Surjective f) :
     OrderBijection (birkhoffOrderRel (etaRel σ f)) σ where
   toEquiv :=
@@ -882,11 +901,12 @@ noncomputable def thm_d_msart_11_iv (σ : SetRel T T) [IsPartialOrder T (· ~[σ
 @[simp]
 theorem thm_d_msart_11_iv_apply_mk (σ : SetRel T T) [IsPartialOrder T (· ~[σ] ·)]
     (f : S → T) (hf : Function.Surjective f) (x : S) :
-    thm_d_msart_11_iv σ f hf (toAntisymmetrization (· ~[etaRel σ f] ·) x) = f x :=
+    dMsart11OrderBijection σ f hf (toAntisymmetrization (· ~[etaRel σ f] ·) x) = f x :=
   rfl
 
 /-- Surjective order bijection on `Quotient (Setoid.ker f)` for `kerOrderRel σ f`. -/
-noncomputable def thm_d_msart_11_iv_ker (σ : SetRel T T) (f : S → T)
+@[expose]
+noncomputable def dMsart11KerOrderBijection (σ : SetRel T T) (f : S → T)
     (hf : Function.Surjective f) :
     OrderBijection (kerOrderRel σ f) σ :=
   orderBijectionOfBijective (Setoid.kerLift f) (thm_msart_11_ii_bijective hf)
@@ -902,7 +922,7 @@ noncomputable def thm_d_msart_11_iv_ker (σ : SetRel T T) (f : S → T)
 @[simp]
 theorem thm_d_msart_11_iv_ker_apply_mk (σ : SetRel T T) (f : S → T)
     (hf : Function.Surjective f) (x : S) :
-    thm_d_msart_11_iv_ker σ f hf (Quotient.mk (Setoid.ker f) x) = f x :=
+    dMsart11KerOrderBijection σ f hf (Quotient.mk (Setoid.ker f) x) = f x :=
   rfl
 
 /-- First isomorphism theorem for ordered sets (`d-msart-11`), combining parts `(i)`, `(ii)`,
@@ -938,8 +958,8 @@ theorem thm_d_msart_11 (σ : SetRel T T) [IsPartialOrder T (· ~[σ] ·)] (f : S
     (thm_d_msart_11_iii σ f).2.2.1, (thm_d_msart_11_iii σ f).2.2.2.1,
     (thm_d_msart_11_iii σ f).2.2.2.2.1, (thm_d_msart_11_iii σ f).2.2.2.2.2.1,
     (thm_d_msart_11_iii σ f).2.2.2.2.2.2,
-    ⟨thm_d_msart_11_iii_range σ f⟩,
-    fun hf ↦ ⟨thm_d_msart_11_iv σ f hf⟩⟩
+    ⟨dMsart11RangeOrderBijection σ f⟩,
+    fun hf ↦ ⟨dMsart11OrderBijection σ f hf⟩⟩
 
 /-- Second isomorphism theorem for ordered sets, part (i): if `(S, ρ)` is a quasiorder, `σ` is
 antisymmetric on `T`, and `ρ ⊆ etaRel σ f`, then `birkhoffSetoid ρ ≤ Setoid.ker f`. -/
@@ -950,28 +970,29 @@ theorem thm_d_msart_112_i (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
 
 /-- The canonical lifted map `Antisymmetrization S (· ~[ρ] ·) → T` induced by `f : S → T` when
 `ρ ⊆ etaRel σ f` and `σ` is antisymmetric. -/
-def thm_d_msart_112_lift (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
+@[expose]
+def dMsart112Lift (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
     (σ : SetRel T T) [Std.Antisymm (· ~[σ] ·)] (f : S → T) (h : ρ ⊆ etaRel σ f) :
     Antisymmetrization S (· ~[ρ] ·) → T :=
   Quotient.lift (s := birkhoffSetoid ρ) f (fun _ _ hab ↦ thm_d_msart_112_i ρ σ f h hab)
 
 theorem thm_d_msart_112_lift_def (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
     (σ : SetRel T T) [Std.Antisymm (· ~[σ] ·)] (f : S → T) (h : ρ ⊆ etaRel σ f) :
-    thm_d_msart_112_lift ρ σ f h =
+    dMsart112Lift ρ σ f h =
       Quotient.lift (s := birkhoffSetoid ρ) f (fun _ _ hab ↦ thm_d_msart_112_i ρ σ f h hab) :=
   rfl
 
 @[simp]
 theorem thm_d_msart_112_lift_apply_mk (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
     (σ : SetRel T T) [Std.Antisymm (· ~[σ] ·)] (f : S → T) (h : ρ ⊆ etaRel σ f) (x : S) :
-    thm_d_msart_112_lift ρ σ f h (toAntisymmetrization (· ~[ρ] ·) x) = f x :=
+    dMsart112Lift ρ σ f h (toAntisymmetrization (· ~[ρ] ·) x) = f x :=
   rfl
 
-/-- `thm_d_msart_112_lift` is isotone from `(Antisymmetrization S (· ~[ρ] ·), birkhoffOrderRel ρ)`
+/-- `dMsart112Lift` is isotone from `(Antisymmetrization S (· ~[ρ] ·), birkhoffOrderRel ρ)`
 to `(T, σ)`. -/
 theorem thm_d_msart_112_isotone (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
     (σ : SetRel T T) [Std.Antisymm (· ~[σ] ·)] (f : S → T) (h : ρ ⊆ etaRel σ f) :
-    IsIsotone (birkhoffOrderRel ρ) σ (thm_d_msart_112_lift ρ σ f h) := by
+    IsIsotone (birkhoffOrderRel ρ) σ (dMsart112Lift ρ σ f h) := by
   intro q₁ q₂ hq
   induction q₁ using Antisymmetrization.induction_on with
   | _ x =>
@@ -983,16 +1004,16 @@ theorem thm_d_msart_112_unique (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
     (σ : SetRel T T) [Std.Antisymm (· ~[σ] ·)] (f : S → T) (h : ρ ⊆ etaRel σ f)
     (ψ : Antisymmetrization S (· ~[ρ] ·) → T)
     (hψ : ψ ∘ toAntisymmetrization (· ~[ρ] ·) = f) :
-    ψ = thm_d_msart_112_lift ρ σ f h := by
+    ψ = dMsart112Lift ρ σ f h := by
   funext q
   induction q using Antisymmetrization.induction_on with
   | _ x => exact congr_fun hψ x
 
-/-- Exact injectivity criterion for `thm_d_msart_112_lift`: it is injective if and only if
+/-- Exact injectivity criterion for `dMsart112Lift`: it is injective if and only if
 `Setoid.ker f ≤ birkhoffSetoid ρ`. -/
 theorem thm_d_msart_112_injective_iff (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
     (σ : SetRel T T) [Std.Antisymm (· ~[σ] ·)] (f : S → T) (h : ρ ⊆ etaRel σ f) :
-    Function.Injective (thm_d_msart_112_lift ρ σ f h) ↔ Setoid.ker f ≤ birkhoffSetoid ρ := by
+    Function.Injective (dMsart112Lift ρ σ f h) ↔ Setoid.ker f ≤ birkhoffSetoid ρ := by
   have hle : birkhoffSetoid ρ ≤ Setoid.ker f := thm_d_msart_112_i ρ σ f h
   rw [thm_d_msart_112_lift_def]
   change Function.Injective (Quotient.lift f hle) ↔ Setoid.ker f ≤ birkhoffSetoid ρ
@@ -1001,20 +1022,20 @@ theorem thm_d_msart_112_injective_iff (ρ : SetRel S S) [IsPreorder S (· ~[ρ] 
 
 /-- Repaired second isomorphism theorem for ordered sets: given a quasiordered set `(S, ρ)`,
 an ordered set `(T, σ)`, and `f : S → T` with `ρ ⊆ etaRel σ f`, we have
-`birkhoffSetoid ρ ≤ Setoid.ker f`, and `thm_d_msart_112_lift ρ σ f h` is the unique isotone map
+`birkhoffSetoid ρ ≤ Setoid.ker f`, and `dMsart112Lift ρ σ f h` is the unique isotone map
 `(Antisymmetrization S (· ~[ρ] ·), birkhoffOrderRel ρ) → (T, σ)` factoring `f` through
 `toAntisymmetrization (· ~[ρ] ·)`; moreover, it is injective if and only if
 `Setoid.ker f ≤ birkhoffSetoid ρ`. -/
 theorem thm_d_msart_112_repaired (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
     (σ : SetRel T T) [IsPartialOrder T (· ~[σ] ·)] (f : S → T) (h : ρ ⊆ etaRel σ f) :
     birkhoffSetoid ρ ≤ Setoid.ker f ∧
-      IsIsotone (birkhoffOrderRel ρ) σ (thm_d_msart_112_lift ρ σ f h) ∧
-      thm_d_msart_112_lift ρ σ f h ∘ toAntisymmetrization (· ~[ρ] ·) = f ∧
+      IsIsotone (birkhoffOrderRel ρ) σ (dMsart112Lift ρ σ f h) ∧
+      dMsart112Lift ρ σ f h ∘ toAntisymmetrization (· ~[ρ] ·) = f ∧
       (∀ ψ : Antisymmetrization S (· ~[ρ] ·) → T,
         IsIsotone (birkhoffOrderRel ρ) σ ψ →
           ψ ∘ toAntisymmetrization (· ~[ρ] ·) = f →
-            ψ = thm_d_msart_112_lift ρ σ f h) ∧
-      (Function.Injective (thm_d_msart_112_lift ρ σ f h) ↔
+            ψ = dMsart112Lift ρ σ f h) ∧
+      (Function.Injective (dMsart112Lift ρ σ f h) ↔
         Setoid.ker f ≤ birkhoffSetoid ρ) :=
   ⟨thm_d_msart_112_i ρ σ f h, thm_d_msart_112_isotone ρ σ f h, rfl,
     fun ψ _ hψ ↦ thm_d_msart_112_unique ρ σ f h ψ hψ,

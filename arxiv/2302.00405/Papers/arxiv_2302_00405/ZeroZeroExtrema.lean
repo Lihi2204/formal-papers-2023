@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Narad Rampersad, Jeffrey Shallit,
-   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v1),
+   "Rudin-Shapiro Sums Via Automata Theory and Logic", arXiv:2302.00405 (v3),
    https://arxiv.org/abs/2302.00405. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the second half of Section 11 (*Going further*, `rssums3.tex:1411-1441`,
 Theorem 29, parts (c)–(f)) of Narad Rampersad and Jeffrey Shallit, *Rudin-Shapiro Sums Via
-Automata Theory and Logic* (`arXiv:2302.00405v1`), under standard Lean axioms:
+Automata Theory and Logic* (`arXiv:2302.00405v3`), under standard Lean axioms:
 
 1. **Extrema of $s'(n)$ on $[4^k, 4^{k + 1})$** (`rssums3.tex:1411-1421`, Theorem 29, part (c)):
    minimum $2^{k + 1} - 1$ ($k \ge 1$, uniquely attained at $(4^{k + 1} - 4)/3$), counterexample
@@ -68,14 +68,14 @@ Automata Theory and Logic* (`arXiv:2302.00405v1`), under standard Lean axioms:
 
 ## Formalization Notes
 
-1. **`rssums3.tex:1416-1421` (`arXiv:2302.00405v1`, Section 11, Theorem 29, part (c) maximum)**:
+1. **`rssums3.tex:1416-1421` (`arXiv:2302.00405v3`, Section 11, Theorem 29, part (c) maximum)**:
    The source states that for $k \ge 0$, the maximum of $s'(n)$ on $[4^k, 4^{k + 1})$ is
    $3 \cdot 4^{k - 1} - 2$ (attained uniquely at $n = 4^{k + 1} - 1$). In fact
    $s'(4^{k + 1} - 1) = 3 \cdot 2^{k + 1} - 2$ (e.g. $s'(3) = 4 \ne -5/4$ and $s'(15) = 10 \ne 1$),
    agreeing with $3 \cdot 4^{k - 1} - 2$ only at $k = 3$; see
    `rudinShapiroSPrime_max_printed_formula_counterexample` and
    `isGreatest_rudinShapiroSPrime_four_pow_Ico`.
-2. **`rssums3.tex:1435-1436` (`arXiv:2302.00405v1`, Section 11, Theorem 29, part (f) upper bound)**:
+2. **`rssums3.tex:1435-1436` (`arXiv:2302.00405v3`, Section 11, Theorem 29, part (f) upper bound)**:
    The source states $-\sqrt{24n/7} \le t'(n) \le 0$ for all $n \ge 0$. In fact $t'(n) = 1$
    precisely when $3n = 2(4^m - 1)$ for some $m \in \mathbb{N}$ (e.g. $n = 0, 2, 10$), and
    $t'(n) \le 0$ for all other $n$; see `rudinShapiroTPrime_pos_counterexample`,

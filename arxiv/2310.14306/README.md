@@ -1,5 +1,7 @@
 # Formalization of *An introduction on the multivariate normal-ratio distribution* (`arXiv:2310.14306`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record three mathematical formulation discrepancies and several minor notational
@@ -121,7 +123,7 @@ preprint, and points to the amended theorem proved in `Papers/arxiv-2310.14306/`
 
 - **Title**: *An introduction on the multivariate normal-ratio distribution*
 - **Authors**: Sheng Yang and Zhengtao Gui
-- **Source**: [https://arxiv.org/abs/2310.14306](https://arxiv.org/abs/2310.14306) (`arXiv:2310.14306`, submitted 2023-10-22)
+- **Source**: [https://arxiv.org/abs/2310.14306](https://arxiv.org/abs/2310.14306) (`arXiv:2310.14306v2`, submitted 2023-10-22)
 - **Copyright**: Copyright © 2023 Sheng Yang and Zhengtao Gui, retained under the license below.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Pursuant to Section 5 (*Disclaimer of Warranties and Limitation of Liability*) of `CC BY 4.0`, the original work is licensed "as-is" and "as-available", without warranties or conditions of any kind.

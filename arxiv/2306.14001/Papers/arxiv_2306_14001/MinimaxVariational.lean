@@ -21,7 +21,7 @@ import Mathlib.Topology.ContinuousMap.Bounded.Normed
 
 Formalization under standard Lean axioms of the variational principles in Section 3 ("Variational
 principle for saddle points", lines 249–328) of Detelina Kamburova, Rumen Marinov, and Nadia
-Zlateva, *Saddle points in completely regular topological spaces* (`arXiv:2306.14001v1`).
+Zlateva, *Saddle points in completely regular topological spaces* (`arXiv:2306.14001v2`).
 
 Building on `SaddleDefs` and `Characterization`, we establish:
 - The Kenderov–Revalski supinf variational principle (`supInf_variational_principle`) and its dual
@@ -56,7 +56,7 @@ Building on `SaddleDefs` and `Characterization`, we establish:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.14001v1`, Section 3,
+Anchored to `main.tex` (`arXiv:2306.14001v2`, Section 3,
 lines 249–328):
 
 - `\label{supinf}`, `\label{N1}` (line 250, Kenderov–Revalski supinf variational principle):
@@ -78,7 +78,7 @@ lines 249–328):
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for two statement notes on `arXiv:2306.14001v1` Section 3:
+See `README.md#formalization-notes` for two statement notes on `arXiv:2306.14001v2` Section 3:
 1. Line 250: lower semicontinuity of $y \mapsto f(x_0, y)$ is required in
    addition to `(A1)`–`(A2)` (disproved without it in
    `supInf_variational_principle_counterexample_without_lsc`).

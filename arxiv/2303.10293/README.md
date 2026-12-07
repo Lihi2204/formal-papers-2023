@@ -1,5 +1,7 @@
 # Covariance Steering for Systems Subject to Unknown Parameters (`arXiv:2303.10293v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, moment-pyramid propagation equations, sequential
 convex programming (SCP) formulation, fixed-point stationarity and stochastic feasibility guarantees,
 and analytical robotics models of **Jacob Knaup and Panagiotis Tsiotras**, *"Covariance Steering for

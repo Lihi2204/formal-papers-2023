@@ -182,6 +182,24 @@ theorem augKernelStep_none (Phat : Fin H → S → A → S → ℝ) (hP : ∀ h 
     augKernelStep Phat hP hP_sum h₀ j none a = PMF.pure none := by
   rw [augKernelStep_apply]; split_ifs <;> simp
 
+/-- Prefix-locality of `augKernelStep`: `augKernelStep Phat hP hP_sum h₀` depends only on `Phat k`
+for `k.val < h₀.val`. -/
+theorem augKernelStep_congr_lt {Phat₁ Phat₂ : Fin H → S → A → S → ℝ}
+    {hP₁ : ∀ h s a s', 0 ≤ Phat₁ h s a s'} {hP_sum₁ : ∀ h s a, ∑ s' : S, Phat₁ h s a s' ≤ 1}
+    {hP₂ : ∀ h s a s', 0 ≤ Phat₂ h s a s'} {hP_sum₂ : ∀ h s a, ∑ s' : S, Phat₂ h s a s' ≤ 1}
+    {h₀ : Fin H} (hcongr : ∀ k : Fin H, k.val < h₀.val → Phat₁ k = Phat₂ k) :
+    augKernelStep Phat₁ hP₁ hP_sum₁ h₀ = augKernelStep Phat₂ hP₂ hP_sum₂ h₀ := by
+  funext j o a
+  rw [augKernelStep_apply, augKernelStep_apply]
+  split_ifs with hj
+  · cases o with
+    | none => simp
+    | some s =>
+      rw [augKernelFull_some, augKernelFull_some]
+      ext s'
+      rw [augInitPMF_apply, augInitPMF_apply, hcongr j hj]
+  · rfl
+
 end AugKernel
 
 section AugReward
@@ -456,7 +474,8 @@ theorem optPolicyFull_isMaxOn_ratio [DecidableEq S] [DecidableEq A] [Nonempty A]
       Set.univ (optPolicyFull Phat hP hP_sum ε fun h s a ↦
         ∑ π' : Fin H → S → A, (μ π').toReal * empOcc d₀ Phat π' h s a) := by
   rw [logDesignRatioPMF_def, isMaxOn_logDesignRatio_iff_isMaxOn_logDesignFirstVar]
-  exact optPolicyFull_isMaxOn_firstVar d₀ hd₀ hd₀_sum Phat hP hP_sum ε μ
+  simpa only [logDesignFirstVarPMF_def] using
+    optPolicyFull_isMaxOn_firstVar d₀ hd₀ hd₀_sum Phat hP hP_sum ε μ
 
 /-- Expected value under `augKernelStep` and `augRewardStep` at step `h₀` for any `πb`. -/
 theorem detPolicyVInitial_augStep_eq_restrict [DecidableEq A] (d₀ : S → ℝ) (hd₀ : ∀ s, 0 ≤ d₀ s)
@@ -542,7 +561,19 @@ theorem optPolicyStep_isMaxOn_ratio [DecidableEq S] [DecidableEq A] [Nonempty A]
       Set.univ (optPolicyStep Phat hP hP_sum h₀ ε fun s a ↦
         ∑ π' : Fin H → S → A, (μ π').toReal * empOcc d₀ Phat π' h₀ s a) := by
   rw [logDesignRatioPMF_def, isMaxOn_logDesignRatio_iff_isMaxOn_logDesignFirstVar]
-  exact optPolicyStep_isMaxOn_firstVar d₀ hd₀ hd₀_sum Phat hP hP_sum h₀ ε μ
+  simpa only [logDesignFirstVarPMF_def] using
+    optPolicyStep_isMaxOn_firstVar d₀ hd₀ hd₀_sum Phat hP hP_sum h₀ ε μ
+
+/-- Prefix-locality of `optPolicyStep`: `optPolicyStep Phat hP hP_sum h₀ ε meanDStep` depends only
+on `Phat k` for `k.val < h₀.val`. -/
+theorem optPolicyStep_congr_lt [Nonempty A] {Phat₁ Phat₂ : Fin H → S → A → S → ℝ}
+    {hP₁ : ∀ h s a s', 0 ≤ Phat₁ h s a s'} {hP_sum₁ : ∀ h s a, ∑ s' : S, Phat₁ h s a s' ≤ 1}
+    {hP₂ : ∀ h s a s', 0 ≤ Phat₂ h s a s'} {hP_sum₂ : ∀ h s a, ∑ s' : S, Phat₂ h s a s' ≤ 1}
+    {h₀ : Fin H} (ε : ℝ) (meanDStep : S → A → ℝ)
+    (hcongr : ∀ k : Fin H, k.val < h₀.val → Phat₁ k = Phat₂ k) :
+    optPolicyStep Phat₁ hP₁ hP_sum₁ h₀ ε meanDStep =
+      optPolicyStep Phat₂ hP₂ hP_sum₂ h₀ ε meanDStep := by
+  rw [optPolicyStep_def, optPolicyStep_def, augKernelStep_congr_lt hcongr]
 
 end ValueAndOptimality
 
@@ -550,8 +581,142 @@ end ValueAndOptimality
 
 section SubroutineConnection
 
+/-- Full-horizon Frank–Wolfe behavior-policy subroutine (`alg:sub2`) invoking the DP oracle
+`optPolicyFull` directly. -/
+def algSubroutineBehaviorDP {H : ℕ} {S A : Type*} [Fintype S] [Fintype A]
+    [DecidableEq S] [DecidableEq A] [Nonempty A] (K : ℕ) (d₀ : S → ℝ)
+    (Phat : Fin H → S → A → S → ℝ) (hP : ∀ h s a s', 0 ≤ Phat h s a s')
+    (hP_sum : ∀ h s a, ∑ s' : S, Phat h s a s' ≤ 1) : PMF (Fin H → S → A) :=
+  algSubroutineBehaviorWith K H
+    (fun μ ↦ optPolicyFull Phat hP hP_sum (1 / ((K : ℝ) * (H : ℝ))) fun h s a ↦
+      ∑ π' : Fin H → S → A, (μ π').toReal * empOcc d₀ Phat π' h s a)
+    (fun h π' s a ↦ empOcc d₀ Phat π' h s a)
+
+/-- Definitional unfolding of `Papers.arxiv_2304_07278.algSubroutineBehaviorDP`. -/
+theorem algSubroutineBehaviorDP_def {H : ℕ} {S A : Type*} [Fintype S] [Fintype A]
+    [DecidableEq S] [DecidableEq A] [Nonempty A] (K : ℕ) (d₀ : S → ℝ)
+    (Phat : Fin H → S → A → S → ℝ) (hP : ∀ h s a s', 0 ≤ Phat h s a s')
+    (hP_sum : ∀ h s a, ∑ s' : S, Phat h s a s' ≤ 1) :
+    algSubroutineBehaviorDP K d₀ Phat hP hP_sum =
+      algSubroutineBehaviorWith K H
+        (fun μ ↦ optPolicyFull Phat hP hP_sum (1 / ((K : ℝ) * (H : ℝ))) fun h s a ↦
+          ∑ π' : Fin H → S → A, (μ π').toReal * empOcc d₀ Phat π' h s a)
+        (fun h π' s a ↦ empOcc d₀ Phat π' h s a) := by rfl
+
+/-- Step-wise Frank–Wolfe exploration subroutine (`alg:sub1`) invoking the DP oracle
+`optPolicyStep` directly. -/
+def algSubroutineStepDP {H : ℕ} {S A : Type*} [Fintype S] [Fintype A]
+    [DecidableEq S] [DecidableEq A] [Nonempty A] (K : ℕ) (d₀ : S → ℝ)
+    (Phat : Fin H → S → A → S → ℝ) (hP : ∀ h s a s', 0 ≤ Phat h s a s')
+    (hP_sum : ∀ h s a, ∑ s' : S, Phat h s a s' ≤ 1) (h₀ : Fin H) : PMF (Fin H → S → A) :=
+  algSubroutineStepWith K H
+    (fun μ ↦ optPolicyStep Phat hP hP_sum h₀ (1 / ((K : ℝ) * (H : ℝ))) fun s a ↦
+      ∑ π' : Fin H → S → A, (μ π').toReal * empOcc d₀ Phat π' h₀ s a)
+    (fun π' s a ↦ empOcc d₀ Phat π' h₀ s a)
+
+/-- Definitional unfolding of `Papers.arxiv_2304_07278.algSubroutineStepDP`. -/
+theorem algSubroutineStepDP_def {H : ℕ} {S A : Type*} [Fintype S] [Fintype A]
+    [DecidableEq S] [DecidableEq A] [Nonempty A] (K : ℕ) (d₀ : S → ℝ)
+    (Phat : Fin H → S → A → S → ℝ) (hP : ∀ h s a s', 0 ≤ Phat h s a s')
+    (hP_sum : ∀ h s a, ∑ s' : S, Phat h s a s' ≤ 1) (h₀ : Fin H) :
+    algSubroutineStepDP K d₀ Phat hP hP_sum h₀ =
+      algSubroutineStepWith K H
+        (fun μ ↦ optPolicyStep Phat hP hP_sum h₀ (1 / ((K : ℝ) * (H : ℝ))) fun s a ↦
+          ∑ π' : Fin H → S → A, (μ π').toReal * empOcc d₀ Phat π' h₀ s a)
+        (fun π' s a ↦ empOcc d₀ Phat π' h₀ s a) := by rfl
+
+/-- Prefix-locality of `algSubroutineStepDP`: depends only on `Phat k` for `k.val < h₀.val`. -/
+theorem algSubroutineStepDP_congr_lt {H : ℕ} {S A : Type*} [Fintype S] [Fintype A]
+    [DecidableEq S] [DecidableEq A] [Nonempty A] (K : ℕ) (d₀ : S → ℝ)
+    {Phat₁ Phat₂ : Fin H → S → A → S → ℝ}
+    {hP₁ : ∀ h s a s', 0 ≤ Phat₁ h s a s'} {hP_sum₁ : ∀ h s a, ∑ s' : S, Phat₁ h s a s' ≤ 1}
+    {hP₂ : ∀ h s a s', 0 ≤ Phat₂ h s a s'} {hP_sum₂ : ∀ h s a, ∑ s' : S, Phat₂ h s a s' ≤ 1}
+    {h₀ : Fin H} (hcongr : ∀ k : Fin H, k.val < h₀.val → Phat₁ k = Phat₂ k) :
+    algSubroutineStepDP K d₀ Phat₁ hP₁ hP_sum₁ h₀ =
+      algSubroutineStepDP K d₀ Phat₂ hP₂ hP_sum₂ h₀ := by
+  have hemp_pt : ∀ π' : Fin H → S → A, empOcc d₀ Phat₁ π' h₀ = empOcc d₀ Phat₂ π' h₀ :=
+    fun π' ↦ empOcc_congr_le hcongr
+  have hemp : (fun π' s a ↦ empOcc d₀ Phat₁ π' h₀ s a) =
+      (fun π' s a ↦ empOcc d₀ Phat₂ π' h₀ s a) := funext fun π' ↦ hemp_pt π'
+  have hgreedy : (fun μ : PMF (Fin H → S → A) ↦
+      optPolicyStep Phat₁ hP₁ hP_sum₁ h₀ (1 / ((K : ℝ) * (H : ℝ))) fun s a ↦
+        ∑ π' : Fin H → S → A, (μ π').toReal * empOcc d₀ Phat₁ π' h₀ s a) =
+      (fun μ : PMF (Fin H → S → A) ↦
+      optPolicyStep Phat₂ hP₂ hP_sum₂ h₀ (1 / ((K : ℝ) * (H : ℝ))) fun s a ↦
+        ∑ π' : Fin H → S → A, (μ π').toReal * empOcc d₀ Phat₂ π' h₀ s a) := by
+    funext μ
+    simp_rw [hemp_pt]
+    exact optPolicyStep_congr_lt _ _ hcongr
+  rw [algSubroutineStepDP_def, algSubroutineStepDP_def, hgreedy, hemp]
+
 variable {K H : ℕ} {S A : Type*} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
   [Nonempty S] [Nonempty A]
+
+/-- Full-horizon Frank–Wolfe near-optimality bound for `algSubroutineBehaviorDP`. -/
+theorem algSubroutineBehaviorDP_empOcc_ratio_le (hK : 1 ≤ K) (hH : 1 ≤ H)
+    {d₀ : S → ℝ} (hd₀ : ∀ s, 0 ≤ d₀ s) (hd₀_sum : ∑ s : S, d₀ s ≤ 1)
+    {Phat : Fin H → S → A → S → ℝ} (hP : ∀ h s a s', 0 ≤ Phat h s a s')
+    (hP_sum : ∀ h s a, ∑ s' : S, Phat h s a s' ≤ 1) (π : Fin H → S → A) :
+    let dHat : Fin H → (Fin H → S → A) → S → A → ℝ := fun h π' s a ↦ empOcc d₀ Phat π' h s a
+    let μb : PMF (Fin H → S → A) := algSubroutineBehaviorDP K d₀ Phat hP hP_sum
+    (∑ h : Fin H, ∑ s : S, ∑ a : A, dHat h π s a /
+        (1 / ((K : ℝ) * (H : ℝ)) + ∑ π' : Fin H → S → A, (μb π').toReal * dHat h π' s a)) ≤
+        2 * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) ∧
+      (∑ h : Fin H, ∑ s : S, ∑ a : A, (1 / ((K : ℝ) * (H : ℝ)) + dHat h π s a) /
+        (1 / ((K : ℝ) * (H : ℝ)) + ∑ π' : Fin H → S → A, (μb π').toReal * dHat h π' s a)) ≤
+        2 * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
+  have hgreedy : ∀ π' : Fin H → S → A,
+      logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ)))
+          (mdpOccupancyTriple fun h π' s a ↦ empOcc d₀ Phat π' h s a)
+          (algSubroutineBehaviorDP K d₀ Phat hP hP_sum).toProbDist π' ≤
+        logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ)))
+          (mdpOccupancyTriple fun h π' s a ↦ empOcc d₀ Phat π' h s a)
+          (algSubroutineBehaviorDP K d₀ Phat hP hP_sum).toProbDist
+          (optPolicyFull Phat hP hP_sum (1 / ((K : ℝ) * (H : ℝ))) fun h s a ↦
+            ∑ π'' : Fin H → S → A,
+              ((algSubroutineBehaviorDP K d₀ Phat hP hP_sum) π'').toReal *
+                empOcc d₀ Phat π'' h s a) := fun π' ↦ by
+    simp only [← logDesignFirstVarPMF_def]
+    exact optPolicyFull_isMaxOn_firstVar d₀ hd₀ hd₀_sum Phat hP hP_sum _ _ (Set.mem_univ π')
+  exact ⟨algSubroutineBehaviorWith_firstVar_le _ hK hH
+      (fun h π' s a ↦ empOcc_nonneg π' hd₀ hP h s a)
+      (fun h π' ↦ sum_empOcc_le_one π' hd₀ hd₀_sum hP hP_sum h) hgreedy π,
+    algSubroutineBehaviorWith_ratio_le _ hK hH
+      (fun h π' s a ↦ empOcc_nonneg π' hd₀ hP h s a)
+      (fun h π' ↦ sum_empOcc_le_one π' hd₀ hd₀_sum hP hP_sum h) hgreedy π⟩
+
+/-- Step-wise Frank–Wolfe near-optimality bound for `algSubroutineStepDP`. -/
+theorem algSubroutineStepDP_empOcc_ratio_le (hK : 1 ≤ K) (hH : 1 ≤ H)
+    {d₀ : S → ℝ} (hd₀ : ∀ s, 0 ≤ d₀ s) (hd₀_sum : ∑ s : S, d₀ s ≤ 1)
+    {Phat : Fin H → S → A → S → ℝ} (hP : ∀ h s a s', 0 ≤ Phat h s a s')
+    (hP_sum : ∀ h s a, ∑ s' : S, Phat h s a s' ≤ 1) (h₀ : Fin H) (π : Fin H → S → A) :
+    let dHatStep : (Fin H → S → A) → S → A → ℝ := fun π' s a ↦ empOcc d₀ Phat π' h₀ s a
+    let μh : PMF (Fin H → S → A) := algSubroutineStepDP K d₀ Phat hP hP_sum h₀
+    (∑ s : S, ∑ a : A, dHatStep π s a /
+        (1 / ((K : ℝ) * (H : ℝ)) + ∑ π' : Fin H → S → A, (μh π').toReal * dHatStep π' s a)) ≤
+        2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) ∧
+      (∑ s : S, ∑ a : A, (1 / ((K : ℝ) * (H : ℝ)) + dHatStep π s a) /
+        (1 / ((K : ℝ) * (H : ℝ)) + ∑ π' : Fin H → S → A, (μh π').toReal * dHatStep π' s a)) ≤
+        2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
+  have hgreedy : ∀ π' : Fin H → S → A,
+      logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ)))
+          (stepOccupancyPair fun π' s a ↦ empOcc d₀ Phat π' h₀ s a)
+          (algSubroutineStepDP K d₀ Phat hP hP_sum h₀).toProbDist π' ≤
+        logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ)))
+          (stepOccupancyPair fun π' s a ↦ empOcc d₀ Phat π' h₀ s a)
+          (algSubroutineStepDP K d₀ Phat hP hP_sum h₀).toProbDist
+          (optPolicyStep Phat hP hP_sum h₀ (1 / ((K : ℝ) * (H : ℝ))) fun s a ↦
+            ∑ π'' : Fin H → S → A,
+              ((algSubroutineStepDP K d₀ Phat hP hP_sum h₀) π'').toReal *
+                empOcc d₀ Phat π'' h₀ s a) := fun π' ↦ by
+    simp only [← logDesignFirstVarPMF_def]
+    exact optPolicyStep_isMaxOn_firstVar d₀ hd₀ hd₀_sum Phat hP hP_sum h₀ _ _ (Set.mem_univ π')
+  exact ⟨algSubroutineStepWith_firstVar_le _ hK hH
+      (fun π' s a ↦ empOcc_nonneg π' hd₀ hP h₀ s a)
+      (fun π' ↦ sum_empOcc_le_one π' hd₀ hd₀_sum hP hP_sum h₀) hgreedy π,
+    algSubroutineStepWith_ratio_le _ hK hH
+      (fun π' s a ↦ empOcc_nonneg π' hd₀ hP h₀ s a)
+      (fun π' ↦ sum_empOcc_le_one π' hd₀ hd₀_sum hP hP_sum h₀) hgreedy π⟩
 
 /-- Full-horizon Frank–Wolfe near-optimality bound. -/
 theorem algSubroutineBehavior_empOcc_ratio_le (hK : 1 ≤ K) (hH : 1 ≤ H)

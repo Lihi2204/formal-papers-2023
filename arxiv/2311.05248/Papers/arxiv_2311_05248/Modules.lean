@@ -17,33 +17,33 @@ public import TauCeti.Combinatorics.Digraph.ArrowWalk
 /-!
 # Modules, Module Merging, and Undirected/Directed Module Graphs
 
-This module formalizes Section 2.1 (`\label{section_definitions}`) and Section 2.2
-(`\label{section_module_graphs}`) of Tianjin Li, *A General Space of Belief Updates for Model
+This module formalizes Section 2.1 (`main.tex:121-143`) and Section 2.2
+(`main.tex:144-157`) of Tianjin Li, *A General Space of Belief Updates for Model
 Misspecification in Bayesian Networks* (`arXiv:2311.05248v1`), building directly on canonical
 `Digraph`, `Finpartition`, `SimpleGraph`, and `TauCeti.ReachableAvoiding` carriers.
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».moduleVertices`,
-  `Papers.«arxiv-2311.05248».moduleVerticesFinset` (Definition 1, `\label{moduledef}`)
-- `Papers.«arxiv-2311.05248».mem_moduleVertices_iff_mem_or_adj_reachableAvoiding`
-- `Papers.«arxiv-2311.05248».moduleVertices_biUnion_parts`,
-  `Papers.«arxiv-2311.05248».moduleVerticesFinset_sup_parts`
-  (Proposition 1, `\label{prop_unique_module}`)
-- `Papers.«arxiv-2311.05248».undirectedModuleGraph`
-  (Definition 2, `\label{modulegraphdef}`)
-- `Papers.«arxiv-2311.05248».IsDirectedModuleGraph`,
-  `Papers.«arxiv-2311.05248».exists_isDirectedModuleGraph` (Definition 3)
-- `Papers.«arxiv-2311.05248».moduleSetOfParam`, `Papers.«arxiv-2311.05248».sharedParams`,
-  `Papers.«arxiv-2311.05248».uniqueParams`, `Papers.«arxiv-2311.05248».isolatedParams`
+- `Papers.arxiv_2311_05248.moduleVertices`,
+  `Papers.arxiv_2311_05248.moduleVerticesFinset` (Definition 1, `main.tex:125-131`)
+- `Papers.arxiv_2311_05248.mem_moduleVertices_iff_mem_or_adj_reachableAvoiding`
+- `Papers.arxiv_2311_05248.moduleVertices_biUnion_parts`,
+  `Papers.arxiv_2311_05248.moduleVerticesFinset_sup_parts`
+  (Proposition 1, `main.tex:135-140`)
+- `Papers.arxiv_2311_05248.undirectedModuleGraph`
+  (Definition 2, `main.tex:148-150`)
+- `Papers.arxiv_2311_05248.IsDirectedModuleGraph`,
+  `Papers.arxiv_2311_05248.exists_isDirectedModuleGraph` (Definition 3)
+- `Papers.arxiv_2311_05248.moduleSetOfParam`, `Papers.arxiv_2311_05248.sharedParams`,
+  `Papers.arxiv_2311_05248.uniqueParams`, `Papers.arxiv_2311_05248.isolatedParams`
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2311.05248v1`):
-  - Definition 1 (`\label{moduledef}`, `main.tex:125-131`): `moduleVertices`
-  - Proposition 1 (`\label{prop_unique_module}`, `main.tex:135-140`):
+  - Definition 1 (`main.tex:125-131`): `moduleVertices`
+  - Proposition 1 (`main.tex:135-140`):
     `moduleVertices_biUnion_parts`
-  - Definition 2 (`\label{modulegraphdef}`, `main.tex:148-150`): `undirectedModuleGraph`
+  - Definition 2 (`main.tex:148-150`): `undirectedModuleGraph`
   - Definition 3 (`main.tex:153-155`): `IsDirectedModuleGraph`
 -/
 
@@ -57,7 +57,7 @@ section Modules
 
 variable {V : Type*}
 
-/-- **Module vertices** (`\label{moduledef}`, `main.tex:125-131`): given a directed graph `D`,
+/-- **Module vertices** (Definition 1, `main.tex:125-131`): given a directed graph `D`,
 a data-node subset `X : Finset V`, and a subset `B : Finset V` (intended as a block of a partition
 of `X`), `moduleVertices D X B` is the set of vertices collected from all directed walks ending in
 `B` by taking either the full walk if it avoids `X \ B`, or its suffix starting at its last visit
@@ -297,7 +297,7 @@ private lemma mem_dropLast_or_eq_last {D : Digraph V} {w Y' : V}
   rw [← heq, List.mem_append, List.mem_singleton] at hz
   exact hz
 
-/-- Binary union property (special case of Proposition 1, `\label{prop_unique_module}`):
+/-- Binary union property (special case of Proposition 1, `main.tex:135-140`):
 forming a module from `B₁ ∪ B₂` yields the union of the modules for `B₁` and `B₂`. -/
 theorem moduleVertices_union [DecidableEq V] (D : Digraph V) (X B₁ B₂ : Finset V) :
     moduleVertices D X (B₁ ∪ B₂) = moduleVertices D X B₁ ∪ moduleVertices D X B₂ := by
@@ -340,7 +340,7 @@ theorem moduleVertices_union [DecidableEq V] (D : Digraph V) (X B₁ B₂ : Fins
       intro z ⟨hzX, hzB⟩
       exact ⟨hzX, fun hz₂ ↦ hzB (Finset.mem_coe.mpr (Finset.mem_union_right B₁ hz₂))⟩
 
-/-- **Module merging identity** (Proposition 1, `\label{prop_unique_module}`, `main.tex:135-140`):
+/-- **Module merging identity** (Proposition 1, `main.tex:135-140`):
 for any subset `I ⊆ P.parts` of a partition `P` of `X`, the union of the corresponding modules
 `⋃ B ∈ I, moduleVertices D X B` equals the single module `moduleVertices D X (I.sup id)` formed
 from `⋃ I`. -/
@@ -373,7 +373,7 @@ noncomputable def moduleVerticesFinset [Fintype V] (D : Digraph V) (X B : Finset
     (moduleVerticesFinset D X B : Set V) = moduleVertices D X B := by
   ext v; simp
 
-/-- `Finset` form of Proposition 1 (`\label{prop_unique_module}`): merging a subset `I` of
+/-- `Finset` form of Proposition 1 (`main.tex:135-140`): merging a subset `I` of
 partition blocks commutes with module formation under `Finset.biUnion`. -/
 theorem moduleVerticesFinset_sup_parts [Fintype V] [DecidableEq V] (D : Digraph V)
     {X : Finset V} (P : Finpartition X) (I : Finset (Finset V)) (hI : I ⊆ P.parts) :
@@ -423,7 +423,7 @@ section ModuleGraphs
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Undirected module graph** (`\label{modulegraphdef}`, `main.tex:148-150`): given a digraph
+/-- **Undirected module graph** (Definition 2, `main.tex:148-150`): given a digraph
 `D`, data nodes `X`, and a partition `P : Finpartition X`, `undirectedModuleGraph D X P` has
 vertices indexed by `P.parts`, with an undirected edge between distinct blocks `A` and `B`
 whenever their modules intersect in `V`. -/

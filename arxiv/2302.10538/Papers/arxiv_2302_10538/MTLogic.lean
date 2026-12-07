@@ -22,16 +22,16 @@ import Mathlib.Data.Fintype.BigOperators
 /-!
 # The $3t$-Variable Counting Logic $\mathsf{M}^t$
 
-Formalizes Definition `def:logicmt` (`RawMTFormula`, `MTFormula`, `MTFormula.Eval`,
-`MTFormula.IsSentence`, `MTEquiv`) from Section 8 (`sec:polytime`) of
-`lasserre-arxiv.tex` (`arXiv:2302.10538`).
+Formalizes Definition 5.2 (`def:logicmt`: `RawMTFormula`, `MTFormula`, `MTFormula.Eval`,
+`MTFormula.IsSentence`, `MTEquiv`) from Section 5 (`sec:polytime`) of
+`final-theoretics.tex` (`arXiv:2302.10538v3`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -40,7 +40,7 @@ open SimpleGraph
 section MTLogic
 
 /-- Replace coordinates of `a : Fin (3 * t) → α` indexed by `x : Fin t ↪ Fin (3 * t)` with `v`. -/
-noncomputable def assignTuple {t : ℕ} {α : Type*} (x : Fin t ↪ Fin (3 * t))
+@[expose] noncomputable def assignTuple {t : ℕ} {α : Type*} (x : Fin t ↪ Fin (3 * t))
     (v : Fin t → α) (a : Fin (3 * t) → α) (k : Fin (3 * t)) : α :=
   if h : ∃ i : Fin t, x i = k then v h.choose else a k
 
@@ -96,7 +96,7 @@ inductive RawMTFormula (t : ℕ) : Type
 namespace RawMTFormula
 
 /-- Free variables appearing in a raw $\mathsf{M}^t$-formula. -/
-def freeVars {t : ℕ} : RawMTFormula t → Finset (Fin (3 * t))
+@[expose] def freeVars {t : ℕ} : RawMTFormula t → Finset (Fin (3 * t))
   | .eq i j => {i, j} | .adj i j => {i, j} | .not φ => φ.freeVars
   | .and φ ψ => φ.freeVars ∪ ψ.freeVars | .or φ ψ => φ.freeVars ∪ ψ.freeVars
   | .count _ _ y _ φ ψ => (φ.freeVars ∪ ψ.freeVars) \ Finset.univ.image y
@@ -119,7 +119,7 @@ def freeVars {t : ℕ} : RawMTFormula t → Finset (Fin (3 * t))
 /-- Well-formedness predicate enforcing disjoint bound tuples and free-variable scopes at each
 counting quantifier $\exists^{\ge n}\boldsymbol{y}.\ \phi(\boldsymbol{x}, \boldsymbol{y}) \land
 \psi(\boldsymbol{y}, \boldsymbol{z})$. -/
-def WellFormed {t : ℕ} : RawMTFormula t → Prop
+@[expose] def WellFormed {t : ℕ} : RawMTFormula t → Prop
   | .eq _ _ => True | .adj _ _ => True | .not φ => φ.WellFormed
   | .and φ ψ => φ.WellFormed ∧ ψ.WellFormed | .or φ ψ => φ.WellFormed ∧ ψ.WellFormed
   | .count _ x y z φ ψ =>
@@ -128,6 +128,7 @@ def WellFormed {t : ℕ} : RawMTFormula t → Prop
       ψ.freeVars ⊆ Finset.univ.image y ∪ Finset.univ.image z ∧ φ.WellFormed ∧ ψ.WellFormed
 
 /-- Satisfaction of a raw $\mathsf{M}^t$-formula in `G` under assignment `a`. -/
+@[expose]
 def Eval {t : ℕ} {V : Type*} (G : SimpleGraph V) : RawMTFormula t → (Fin (3 * t) → V) → Prop
   | .eq i j, a => a i = a j | .adj i j, a => G.Adj (a i) (a j)
   | .not φ, a => ¬ φ.Eval G a
@@ -180,7 +181,7 @@ lemma eval_eq_of_eq_on_freeVars {t : ℕ} {V : Type*} {G : SimpleGraph V}
       (ihψ fun k hk ↦ hsub k (Finset.mem_union_right _ hk))
 
 /-- Permute variable indices in a raw $\mathsf{M}^t$-formula by `σ : Equiv.Perm (Fin (3 * t))`. -/
-def rename {t : ℕ} (σ : Equiv.Perm (Fin (3 * t))) : RawMTFormula t → RawMTFormula t
+@[expose] def rename {t : ℕ} (σ : Equiv.Perm (Fin (3 * t))) : RawMTFormula t → RawMTFormula t
   | .eq i j => .eq (σ i) (σ j) | .adj i j => .adj (σ i) (σ j)
   | .not φ => .not (φ.rename σ) | .and φ ψ => .and (φ.rename σ) (ψ.rename σ)
   | .or φ ψ => .or (φ.rename σ) (ψ.rename σ)
@@ -254,20 +255,20 @@ structure MTFormula (t : ℕ) : Type where
 namespace MTFormula
 
 /-- Free variables of an $\mathsf{M}^t$-formula. -/
-def freeVars {t : ℕ} (φ : MTFormula t) : Finset (Fin (3 * t)) := φ.raw.freeVars
+@[expose] def freeVars {t : ℕ} (φ : MTFormula t) : Finset (Fin (3 * t)) := φ.raw.freeVars
 /-- Equality atom `x_i = x_j` in $\mathsf{M}^t$. -/
-def eq {t : ℕ} (i j : Fin (3 * t)) : MTFormula t := ⟨.eq i j, trivial⟩
+@[expose] def eq {t : ℕ} (i j : Fin (3 * t)) : MTFormula t := ⟨.eq i j, trivial⟩
 /-- Adjacency atom `E x_i x_j` in $\mathsf{M}^t$. -/
-def adj {t : ℕ} (i j : Fin (3 * t)) : MTFormula t := ⟨.adj i j, trivial⟩
+@[expose] def adj {t : ℕ} (i j : Fin (3 * t)) : MTFormula t := ⟨.adj i j, trivial⟩
 /-- Negation `¬ φ` in $\mathsf{M}^t$. -/
-def not {t : ℕ} (φ : MTFormula t) : MTFormula t := ⟨.not φ.raw, φ.wf⟩
+@[expose] def not {t : ℕ} (φ : MTFormula t) : MTFormula t := ⟨.not φ.raw, φ.wf⟩
 /-- Conjunction `φ ∧ ψ` in $\mathsf{M}^t$. -/
-def and {t : ℕ} (φ ψ : MTFormula t) : MTFormula t := ⟨.and φ.raw ψ.raw, ⟨φ.wf, ψ.wf⟩⟩
+@[expose] def and {t : ℕ} (φ ψ : MTFormula t) : MTFormula t := ⟨.and φ.raw ψ.raw, ⟨φ.wf, ψ.wf⟩⟩
 /-- Disjunction `φ ∨ ψ` in $\mathsf{M}^t$. -/
-def or {t : ℕ} (φ ψ : MTFormula t) : MTFormula t := ⟨.or φ.raw ψ.raw, ⟨φ.wf, ψ.wf⟩⟩
+@[expose] def or {t : ℕ} (φ ψ : MTFormula t) : MTFormula t := ⟨.or φ.raw ψ.raw, ⟨φ.wf, ψ.wf⟩⟩
 /-- Counting quantifier $\exists^{\ge n}\boldsymbol{y}.\ \phi(\boldsymbol{x}, \boldsymbol{y})
 \land \psi(\boldsymbol{y}, \boldsymbol{z})$ in $\mathsf{M}^t$. -/
-def count {t : ℕ} (n : ℕ) (x y z : Fin t ↪ Fin (3 * t))
+@[expose] def count {t : ℕ} (n : ℕ) (x y z : Fin t ↪ Fin (3 * t))
     (hxy : Disjoint (Set.range x) (Set.range y))
     (hyz : Disjoint (Set.range y) (Set.range z)) (φ ψ : MTFormula t)
     (hφ : φ.freeVars ⊆ Finset.univ.image x ∪ Finset.univ.image y)
@@ -295,13 +296,13 @@ lemma count_freeVars_subset {t : ℕ} (n : ℕ) (x y z : Fin t ↪ Fin (3 * t))
   · exact Finset.mem_union_right _ ((Finset.mem_union.mp (hψ h2)).resolve_left hy)
 
 /-- An $\mathsf{M}^t$-formula is a sentence if it has no free variables. -/
-def IsSentence {t : ℕ} (φ : MTFormula t) : Prop := φ.freeVars = ∅
+@[expose] def IsSentence {t : ℕ} (φ : MTFormula t) : Prop := φ.freeVars = ∅
 lemma isSentence_def {t : ℕ} (φ : MTFormula t) : φ.IsSentence = (φ.freeVars = ∅) := rfl
 @[simp, grind =] lemma isSentence_iff {t : ℕ} {φ : MTFormula t} :
     φ.IsSentence ↔ φ.freeVars = ∅ := Iff.rfl
 
 /-- Satisfaction of an $\mathsf{M}^t$-formula in `G` under assignment `a : Fin (3 * t) → V`. -/
-def Eval {t : ℕ} {V : Type*} (G : SimpleGraph V) (φ : MTFormula t)
+@[expose] def Eval {t : ℕ} {V : Type*} (G : SimpleGraph V) (φ : MTFormula t)
     (a : Fin (3 * t) → V) : Prop := φ.raw.Eval G a
 
 @[simp] lemma eval_eq {t : ℕ} {V : Type*} (G : SimpleGraph V) (i j : Fin (3 * t))
@@ -332,7 +333,7 @@ lemma IsSentence.eval_const {t : ℕ} {V : Type*} {G : SimpleGraph V}
   eval_eq_of_eq_on_freeVars fun k hk ↦ by rw [isSentence_iff] at hφ; simp [hφ] at hk
 
 /-- Permute variable indices in a well-formed $\mathsf{M}^t$-formula. -/
-def rename {t : ℕ} (σ : Equiv.Perm (Fin (3 * t))) (φ : MTFormula t) : MTFormula t :=
+@[expose] def rename {t : ℕ} (σ : Equiv.Perm (Fin (3 * t))) (φ : MTFormula t) : MTFormula t :=
   ⟨φ.raw.rename σ, RawMTFormula.wellFormed_rename σ φ.wf⟩
 
 lemma freeVars_rename {t : ℕ} (σ : Equiv.Perm (Fin (3 * t))) (φ : MTFormula t) :
@@ -405,14 +406,14 @@ lemma mt_eval_count_iff_card_filter {t : ℕ} {V : Type*} [Fintype V]
       exact ⟨S, hs_card, fun _ hw ↦ (Finset.mem_filter.mp (hs_sub hw)).2⟩⟩
 
 /-- Canonical first block `0 .. t - 1` of variables in `Fin (3 * t)`. -/
-def canonicalX (t : ℕ) : Fin t ↪ Fin (3 * t) :=
+@[expose] def canonicalX (t : ℕ) : Fin t ↪ Fin (3 * t) :=
   ⟨fun i ↦ ⟨i.1, by omega⟩, fun _ _ h ↦ Fin.ext (by simpa using congrArg Fin.val h)⟩
 /-- Canonical second block `t .. 2 * t - 1` of variables in `Fin (3 * t)`. -/
-def canonicalY (t : ℕ) : Fin t ↪ Fin (3 * t) :=
+@[expose] def canonicalY (t : ℕ) : Fin t ↪ Fin (3 * t) :=
   ⟨fun i ↦ ⟨t + i.1, by omega⟩,
     fun _ _ h ↦ Fin.ext (by have h' := congrArg Fin.val h; dsimp at h'; omega)⟩
 /-- Canonical third block `2 * t .. 3 * t - 1` of variables in `Fin (3 * t)`. -/
-def canonicalZ (t : ℕ) : Fin t ↪ Fin (3 * t) :=
+@[expose] def canonicalZ (t : ℕ) : Fin t ↪ Fin (3 * t) :=
   ⟨fun i ↦ ⟨2 * t + i.1, by omega⟩,
     fun _ _ h ↦ Fin.ext (by have h' := congrArg Fin.val h; dsimp at h'; omega)⟩
 
@@ -443,6 +444,7 @@ lemma mem_image_canonicalXY_iff {t : ℕ} (k : Fin (3 * t)) :
     · exact Or.inr ⟨⟨k.1 - t, by omega⟩, by simp; omega⟩
 
 /-- Extend `(r, s)` on `0 .. 2 * t - 1` to `Fin (3 * t) → V` for `1 ≤ t`. -/
+@[expose]
 def padAssign2t {t : ℕ} (ht : 1 ≤ t) {V : Type*} (r s : Fin t → V) (k : Fin (3 * t)) : V :=
   if h1 : k.1 < t then r ⟨k.1, h1⟩
   else if h2 : k.1 < 2 * t then s ⟨k.1 - t, by omega⟩
@@ -480,7 +482,7 @@ lemma padAssign2t_apply_of_lt {t : ℕ} (ht : 1 ≤ t) {V : Type*} (r s : Fin t 
     simp [padAssign2t, h1, hk, hcast]
 
 /-- Equivalence of two graphs `G` and `H` with respect to $\mathsf{M}^t$-sentences. -/
-def MTEquiv (t : ℕ) {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
+@[expose] def MTEquiv (t : ℕ) {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   ∀ φ : MTFormula t, φ.IsSentence →
     ((∃ a : Fin (3 * t) → V, φ.Eval G a) ↔ (∃ b : Fin (3 * t) → W, φ.Eval H b))
 

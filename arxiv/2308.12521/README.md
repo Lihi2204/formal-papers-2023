@@ -1,5 +1,7 @@
 # Generalized Bernoulli Numbers and Odd Riemann Zeta Values (`arXiv:2308.12521`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Yayun Wu, *"The generalized Bernoulli numbers and
 its relation with the Riemann zeta function at odd-integer arguments"* (`arXiv:2308.12521`,
 submitted 2023-08-23).
@@ -58,7 +60,7 @@ Three mathematical discrepancies in the compiled preprint are formally documente
 - **Title**: *The generalized Bernoulli numbers and its relation with the Riemann zeta function at odd-integer arguments*
 - **Author(s)**: Yayun Wu
 - **Copyright**: Copyright © 2023 Yayun Wu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.12521 (`arXiv:2308.12521`); arXiv math.NT
+- **Source**: https://arxiv.org/abs/2308.12521 (`arXiv:2308.12521v1`); arXiv math.NT
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

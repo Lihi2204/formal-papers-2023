@@ -17,23 +17,24 @@ module
 
 public import Papers.arxiv_2305_00176.CanonicalRank
 
+import PaperLib.LinearAlgebra.JordanNormalForm.Decomposition
 import TauCeti.LinearAlgebra.End.JordanChain.Basic
 
 /-!
 # Canonical Forms and Explicit Reducing Transformations (Section 3 of arXiv:2305.00176v1)
 
 This module formalizes the canonical forms `B_{m,n,r}` and `B'_{m,n,r}`, their indecomposability,
-Theorem 3.2 (`\label{thm inv}`, explicit invertible stabilizer matrices `X ∈ Stab(J_m ⊕ J_n)`
-reducing any indecomposable `B ∈ NilC(J_m ⊕ J_n)` to canonical form), and the existence half of
-Theorem 3.1 from Jiuzhao Hua, *Canonical forms for a class of pairs of
-commuting nilpotent matrices under simultaneous similarity* (`arXiv:2305.00176v1`).
+Theorem 3.2 (explicit invertible stabilizer matrices `X ∈ Stab(J_m ⊕ J_n)` reducing any
+indecomposable `B ∈ NilC(J_m ⊕ J_n)` to canonical form), and the existence half of Theorem 3.1
+from Jiuzhao Hua, *Canonical forms for a class of pairs of commuting nilpotent matrices under
+simultaneous similarity* (`arXiv:2305.00176v1`).
 
 ## Main declarations
 
 * `canonicalFormB`, `canonicalFormB'`: the two families of canonical forms `B_{m,n,r}` and
   `B'_{m,n,r}` (`main.tex:316-339`).
 * `IsCanonicalFormB`, `IsCanonicalFormB'`, `IsCanonicalFormPair`: predicates characterizing the
-  canonical forms of Equation `(1)`.
+  canonical forms of Equation `(5)`.
 * `isIndecomposablePair_canonicalFormB`, `isIndecomposablePair_canonicalFormB'`: proof that every
   canonical pair `(J_m ⊕ J_n, B_{m,n,r})` or `(J_m ⊕ J_n, B'_{m,n,r})` is indecomposable.
 * `transformMatrixCaseI`, `transformMatrixCaseII`, `transformUnitCaseI`, `transformUnitCaseII`:
@@ -45,18 +46,26 @@ commuting nilpotent matrices under simultaneous similarity* (`arXiv:2305.00176v1
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2305.00176v1`):
-* Equation `(1)` (`main.tex:313-339`): `canonicalFormB`, `canonicalFormB'`, `IsCanonicalFormPair`.
-* Theorem 3.2 (`main.tex:403-464`): `conj_transformUnitCaseI_eq_canonicalFormB`,
+* Equation `(5)` (`main.tex:313-339`): `canonicalFormB`, `canonicalFormB'`, `IsCanonicalFormPair`.
+* Theorem 3.2 (`main.tex:402-469`): `conj_transformUnitCaseI_eq_canonicalFormB`,
   `conj_transformUnitCaseII_eq_canonicalFormB'`, `exists_stabilizer_conj_canonicalForm`.
 * Theorem 3.1 existence (`main.tex:309-343`):
   `exists_similar_canonicalFormPair`.
 
 ## Formalization Notes
 
-None.
+* In Theorem 3.2 Case II (`main.tex:439`), the lower-left block of `X` is printed as
+  `0, 0, ..., 0, a_{m-r}, ..., a_{m-1}` without trailing zeros after `a_{m-1}`. In short-form
+  coordinates (`main.tex:187-196`), `transformMatrixCaseII` places `a_{m-r}, ..., a_{m-1}` in the
+  leading lower-left positions `z_0, ..., z_{r-1}` with `n - r` trailing zeros
+  `z_r = ... = z_{n-1} = 0` (matching Case I's `y`-block at `main.tex:425`, the adjacent
+  `b_{n-r}, ..., b_{n-1}, 0, ..., 0` block at `main.tex:439`, and all Appendix Case II reductions at
+  `main.tex:510-749`); right-aligning `a_{m-r}, ..., a_{m-1}` fails to reduce `a_{m-r}` when
+  `r < n` and `a_{m-r} ≠ 0` (see `transformMatrixCaseII_rightAligned_counterexample` in
+  `Appendix.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_00176
 
@@ -70,7 +79,7 @@ section CanonicalFormDefinitions
 `1 ≤ r ≤ n` with independent parameters `a_i` (`1 ≤ i ≤ m - r - 1`), `b_i` (`n - r ≤ i ≤ n - 1`),
 and `d_i` (`n - r + 1 ≤ i ≤ n - 1`). Its leading cross-diagonal entry is `c_{n-r} = 1`, while
 `a_i = 0` for `i ≥ m - r` and `c_i = 0` for `i ≠ n - r`. -/
-def canonicalFormB {m n : ℕ} (r : ℕ) {R : Type*} [Zero R] [One R] (a b d : ℕ → R) :
+@[expose] def canonicalFormB {m n : ℕ} (r : ℕ) {R : Type*} [Zero R] [One R] (a b d : ℕ → R) :
     Matrix (Fin (m + n)) (Fin (m + n)) R :=
   shortFormMatrix m n
     (fun i ↦ if i = 0 then 0 else if i < m - r then a i else 0)
@@ -93,7 +102,7 @@ theorem canonicalFormB_def {m n : ℕ} (r : ℕ) {R : Type*} [Zero R] [One R] (a
 `c_i` (`n - r + 1 ≤ i ≤ n - 1`), and `d_i` (`n - r + 1 ≤ i ≤ n - 1`). Its leading
 cross-diagonal entry is `b_{n-r} = 1`, while `a_i = 0` for `i ≥ m - r`, `b_i = 0` for `i ≠ n - r`,
 and `c_i = 0` for `i ≤ n - r`. -/
-def canonicalFormB' {m n : ℕ} (r : ℕ) {R : Type*} [Zero R] [One R] (a c d : ℕ → R) :
+@[expose] def canonicalFormB' {m n : ℕ} (r : ℕ) {R : Type*} [Zero R] [One R] (a c d : ℕ → R) :
     Matrix (Fin (m + n)) (Fin (m + n)) R :=
   shortFormMatrix m n
     (fun i ↦ if i = 0 then 0 else if i < m - r then a i else 0)
@@ -113,21 +122,21 @@ theorem canonicalFormB'_def {m n : ℕ} (r : ℕ) {R : Type*} [Zero R] [One R] (
 
 /-- Predicate asserting that `B` is in the first canonical form `B_{m,n,r}(a, b, d)` for some
 `1 ≤ r ≤ n` and parameter sequences `a, b, d`. -/
-def IsCanonicalFormB {m n : ℕ} {R : Type*} [Zero R] [One R]
+@[expose] def IsCanonicalFormB {m n : ℕ} {R : Type*} [Zero R] [One R]
     (B : Matrix (Fin (m + n)) (Fin (m + n)) R) : Prop :=
   ∃ (r : ℕ) (_hr1 : 1 ≤ r) (_hrn : r ≤ n) (a b d : ℕ → R),
     B = canonicalFormB r a b d
 
 /-- Predicate asserting that `B` is in the second canonical form `B'_{m,n,r}(a, c, d)` for some
 `1 ≤ r ≤ n` and parameter sequences `a, c, d`. -/
-def IsCanonicalFormB' {m n : ℕ} {R : Type*} [Zero R] [One R]
+@[expose] def IsCanonicalFormB' {m n : ℕ} {R : Type*} [Zero R] [One R]
     (B : Matrix (Fin (m + n)) (Fin (m + n)) R) : Prop :=
   ∃ (r : ℕ) (_hr1 : 1 ≤ r) (_hrn : r ≤ n) (a c d : ℕ → R),
     B = canonicalFormB' r a c d
 
 /-- Predicate asserting that `(A, B)` is one of the canonical pairs `(J_m ⊕ J_n, B_{m,n,r})` or
-`(J_m ⊕ J_n, B'_{m,n,r})` of Equation `(1)` (`main.tex:313-315`). -/
-def IsCanonicalFormPair {m n : ℕ} {R : Type*} [Semiring R]
+`(J_m ⊕ J_n, B'_{m,n,r})` of Equation `(5)` (`main.tex:313-315`). -/
+@[expose] def IsCanonicalFormPair {m n : ℕ} {R : Type*} [Semiring R]
     (A B : Matrix (Fin (m + n)) (Fin (m + n)) R) : Prop :=
   A = twoJordanBlock m n R ∧ (IsCanonicalFormB B ∨ IsCanonicalFormB' B)
 
@@ -785,7 +794,7 @@ section Theorem3_2
 (`main.tex:420-430`):
 `X = shortFormMatrix m n x y 0 w` with `x = δ_0`, `y_i = a_{m - r + i}` (`0 ≤ i < r`),
 `z = 0`, and `w_i = c_{n - r + i}` (`0 ≤ i < r`). -/
-def transformMatrixCaseI {m n r : ℕ} {R : Type*} [Zero R] [One R]
+@[expose] def transformMatrixCaseI {m n r : ℕ} {R : Type*} [Zero R] [One R]
     (hmn : n < m) (hr1 : 1 ≤ r) (hrn : r ≤ n) (a c : ℕ → R) :
     Matrix (Fin (m + n)) (Fin (m + n)) R :=
   let _ := hmn; let _ := hr1; let _ := hrn
@@ -807,10 +816,11 @@ theorem transformMatrixCaseI_def {m n r : ℕ} {R : Type*} [Zero R] [One R]
   rfl
 
 /-- **Explicit stabilizer matrix `X` in Case II (`c_{n-r} = 0 ∧ b_{n-r} ≠ 0`) of Theorem 3.2**
-(`main.tex:432-442`):
-`X = shortFormMatrix m n x 0 z w` with `x = δ_0`, `y = 0`, `z_i = a_{m - r + i}` (`0 ≤ i < r`),
-and `w_i = b_{n - r + i}` (`0 ≤ i < r`). -/
-def transformMatrixCaseII {m n r : ℕ} {R : Type*} [Zero R] [One R]
+(`main.tex:431-442`, `main.tex:439`):
+`X = shortFormMatrix m n x 0 z w` with `x = δ_0`, `y = 0`, `z_i = a_{m - r + i}` (`0 ≤ i < r`)
+left-aligned with trailing zeros `z_i = 0` (`r ≤ i < n`), and `w_i = b_{n - r + i}` (`0 ≤ i < r`)
+with trailing zeros `w_i = 0` (`r ≤ i < n`). -/
+@[expose] def transformMatrixCaseII {m n r : ℕ} {R : Type*} [Zero R] [One R]
     (hmn : n < m) (hr1 : 1 ≤ r) (hrn : r ≤ n) (a b : ℕ → R) :
     Matrix (Fin (m + n)) (Fin (m + n)) R :=
   let _ := hmn; let _ := hr1; let _ := hrn
@@ -889,7 +899,7 @@ theorem transformUnitCaseII_mem_stabilizerSubgroup {m n r : ℕ} {K : Type*} [Fi
     (fun k hk ↦ by simp [hk]) (fun k hk ↦ by simp [hk])
     (fun k hk ↦ by simp [hk]) (fun k hk ↦ by simp [hk])
 
-/-- **Theorem 3.2, Part I (`\label{thm inv}`, `main.tex:419-430`).**
+/-- **Theorem 3.2, Part I (`main.tex:419-430`).**
 When `B ∈ nilpotentCommutator (J_m ⊕ J_n)` has canonical rank `r` (`1 ≤ r ≤ n`) and
 `c_{n-r} ≠ 0`, conjugating `B` by `X = transformUnitCaseI` produces `X⁻¹ * B * X` in the first
 canonical form `B_{m,n,r}`. -/
@@ -1116,7 +1126,7 @@ theorem conj_transformUnitCaseI_eq_canonicalFormB {m n r : ℕ} {K : Type*} [Fie
     exact shortFormMatrix_congr ha'_all hb'_all hc'_all hd'_all
   exact ⟨hcan, ⟨r, hr1, hrn, coeffA B, coeffB hnm B', coeffD B', hcan⟩⟩
 
-/-- **Theorem 3.2, Part II (`\label{thm inv}`, `main.tex:431-442`).**
+/-- **Theorem 3.2, Part II (`main.tex:431-442`).**
 When `B ∈ nilpotentCommutator (J_m ⊕ J_n)` has canonical rank `r` (`1 ≤ r ≤ n`) with
 `c_{n-r} = 0` and `b_{n-r} ≠ 0`, conjugating `B` by `X = transformUnitCaseII` produces
 `X * B * X⁻¹` in the second canonical form `B'_{m,n,r}`. -/
@@ -1401,7 +1411,7 @@ theorem conj_transformUnitCaseII_eq_canonicalFormB' {m n r : ℕ} {K : Type*} [F
     exact shortFormMatrix_congr ha'_all hb'_all hc'_all hd'_all
   exact ⟨hcan, ⟨r, hr1, hrn, coeffA B, coeffC hnm B', coeffD B', hcan⟩⟩
 
-/-- **Combined Theorem 3.2 (`\label{thm inv}` of Hua, `arXiv:2305.00176v1`).**
+/-- **Combined Theorem 3.2 (`main.tex:402-469`, Hua, `arXiv:2305.00176v1`).**
 For any indecomposable commuting nilpotent pair `(J_m ⊕ J_n, B)` (`0 < n < m`) of canonical rank
 `r`, there exists an explicit invertible stabilizer element `X ∈ stabilizerSubgroup (J_m ⊕ J_n)`
 (namely `transformUnitCaseI` when `c_{n-r} ≠ 0` and `(transformUnitCaseII)⁻¹` when `c_{n-r} = 0`)
@@ -1432,7 +1442,7 @@ end Theorem3_2
 
 section Theorem3_1_Existence
 
-/-- **Theorem 3.1, Existence (`\label{thm can}` of Hua, `arXiv:2305.00176v1`).**
+/-- **Theorem 3.1, Existence (`main.tex:309-343`, Hua, `arXiv:2305.00176v1`).**
 Let `0 < n < m` and let `(A, B)` be an indecomposable pair of commuting nilpotent matrices of
 order `(m + n) × (m + n)` over a field `K` such that `A` is similar to `J_m ⊕ J_n`. Then `(A, B)`
 is simultaneously similar to a canonical pair `(J_m ⊕ J_n, B_{m,n,r})` or

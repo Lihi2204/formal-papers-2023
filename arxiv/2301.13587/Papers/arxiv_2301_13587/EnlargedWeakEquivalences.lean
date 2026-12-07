@@ -15,23 +15,23 @@ public import Papers.arxiv_2301_13587.StiffPreservingEquiv
 /-!
 # Enlarging Weak Equivalences Beyond ×-Homotopy Equivalences (`\mathcal{W}_{new}`)
 
-Formalizes Lemma 4.3(3)–(4) and Theorem 4.4 of Goyal and Santhanam,
-*Cofibration category structures on the category of graphs* (`arXiv:2301.13587v1`).
+Formalizes Lemma 4.4(3)–(4) and Theorem 4.5 of Goyal and Santhanam,
+*Cofibration category structures on the category of graphs* (`arXiv:2301.13587v2`).
 
 ## Main Results
 
-- `FinSymGraph.exists_mem_stiffPreservingEquivProperty_not_isXHomotopyEquiv` (Lemma 4.3(3)):
+- `FinSymGraph.exists_mem_stiffPreservingEquivProperty_not_isXHomotopyEquiv` (Lemma 4.4(3)):
   there exists a morphism in `\mathcal{W}` that is not a `×`-homotopy equivalence.
-- `FinSymGraph.mem_stiffPreservingEquivProperty_of_comp` (Lemma 4.3(4)):
+- `FinSymGraph.mem_stiffPreservingEquivProperty_of_comp` (Lemma 4.4(4)):
   if `g` and `f ≫ g` lie in `\mathcal{W}`, then `f` lies in `\mathcal{W}`.
 - `FinSymGraph.enlargedWeakEquivalences` (`\mathcal{W}_{new}`),
   `FinSymGraph.enlargedWeakEquivalences_hasTwoOutOfSix`, and
-  `FinSymGraph.exists_mem_enlargedWeakEquivalences_non_iso_stiffSubgraphs` (Theorem 4.4):
+  `FinSymGraph.exists_mem_enlargedWeakEquivalences_non_iso_stiffSubgraphs` (Theorem 4.5):
   the smallest 2-out-of-6 class containing `\mathcal{W}` identifies graphs with non-isomorphic
   stiff subgraphs.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_13587
 
@@ -39,17 +39,17 @@ open CategoryTheory
 
 namespace FinSymGraph
 
-/-! ### Lemma 4.3(3)–(4): Non-×-Homotopy Examples and Right-Cancellation in `\mathcal{W}` -/
+/-! ### Lemma 4.4(3)–(4): Non-×-Homotopy Examples and Right-Cancellation in `\mathcal{W}` -/
 
 /-- Inclusion `f : K_1^\circ \sqcup K_1^\circ ⟶ lem43LoopStarGraph` sending `0 ↦ 1` and `1 ↦ 2`. -/
-def lem43CoreToStar : lem43LoopStarCore ⟶ lem43LoopStarGraph where
+@[expose] def lem43CoreToStar : lem43LoopStarCore ⟶ lem43LoopStarGraph where
   toFun := ![(1 : Fin 4), 2]
   map_rel' {i j} h := by
     change i = j at h
     subst h
     fin_cases i <;> decide
 
-/-- **Lemma 4.3(3) (`arXiv:2301.13587`, Lemma 4.3(3))**:
+/-- **Lemma 4.4(3) (`arXiv:2301.13587v2`, `main.tex:535`)**:
 There exists a morphism in `\mathcal{W}` that is not a `×`-homotopy equivalence. -/
 theorem exists_mem_stiffPreservingEquivProperty_not_isXHomotopyEquiv :
     ∃ (A B : FinSymGraph) (f : A ⟶ B),
@@ -180,7 +180,7 @@ theorem exists_mem_stiffPreservingEquivProperty_not_isXHomotopyEquiv :
       (isoToDigraphIso (asIso (lem43CoreToStar ≫ fold1 ≫ fold2 ≫ eEnd.hom))).injective heq01
     exact absurd h01 (by decide)
 
-/-- **Lemma 4.3(4) (`arXiv:2301.13587`, Lemma 4.3(4))**:
+/-- **Lemma 4.4(4) (`arXiv:2301.13587v2`, `main.tex:536`)**:
 If `g` and `f ≫ g` belong to `\mathcal{W}`, then `f` belongs to `\mathcal{W}`. -/
 theorem mem_stiffPreservingEquivProperty_of_comp {A B C : FinSymGraph} {f : A ⟶ B} {g : B ⟶ C}
     (hg : stiffPreservingEquivProperty g) (hgf : stiffPreservingEquivProperty (f ≫ g)) :
@@ -235,12 +235,12 @@ theorem mem_stiffPreservingEquivProperty_of_comp {A B C : FinSymGraph} {f : A �
       asIso (restrictToImage (f ≫ g) S_A) ≪≫ egfSA ≪≫
       egSB.symm ≪≫ (asIso (restrictToImage g S_B)).symm⟩⟩
 
-/-! ### Theorem 4.4: Smallest 2-out-of-6 Enlargement `\mathcal{W}_{new}` -/
+/-! ### Theorem 4.5: Smallest 2-out-of-6 Enlargement `\mathcal{W}_{new}` -/
 
-/-- **Theorem 4.4 (`arXiv:2301.13587`, Theorem 4.4)**:
+/-- **Theorem 4.5 (`arXiv:2301.13587v2`, `main.tex:594–596`)**:
 The smallest morphism class `\mathcal{W}_{new}` in `FinSymGraph` containing `\mathcal{W}` and
 satisfying the 2-out-of-6 property. -/
-def enlargedWeakEquivalences : MorphismProperty FinSymGraph :=
+@[expose] def enlargedWeakEquivalences : MorphismProperty FinSymGraph :=
   sInf {W : MorphismProperty FinSymGraph |
     stiffPreservingEquivProperty ≤ W ∧ W.HasTwoOutOfSix}
 
@@ -254,42 +254,43 @@ theorem enlargedWeakEquivalences_hasTwoOutOfSix :
     enlargedWeakEquivalences.HasTwoOutOfSix :=
   MorphismProperty.HasTwoOutOfSix.sInf fun _ h ↦ h.2
 
-/-- Edge list for graph `D` in Theorem 4.4. -/
+/-- Edge list for graph `D` in Theorem 4.5. -/
 abbrev thm44EdgesD : List (Fin 5 × Fin 5) :=
   [(0, 0), (0, 1), (0, 3), (1, 2), (1, 3), (1, 4), (2, 2), (2, 3), (3, 3), (4, 4)]
 
-/-- Graph `D` on `{1(0), 2(1), 3(2), 4(3), 5(4)}` in Theorem 4.4 (`arXiv:2301.13587`, Figure 3). -/
+/-- Graph `D` on `{1(0), 2(1), 3(2), 4(3), 5(4)}` in Theorem 4.5 (`arXiv:2301.13587v2`,
+Figure 3, `main.tex:600–712`). -/
 abbrev thm44GraphD : FinSymGraph :=
   finGraph (finEdgeAdj thm44EdgesD) fun _ _ h ↦ h.symm
 
-/-- Induced subgraph `A = D[{1}]` in Theorem 4.4 (`K_1^\circ`). -/
+/-- Induced subgraph `A = D[{1}]` in Theorem 4.5 (`K_1^\circ`). -/
 abbrev thm44GraphA : FinSymGraph :=
   thm44GraphD.induce {x : Fin 5 | x = 0}
 
-/-- Induced subgraph `B = D[{1, 2, 3}]` in Theorem 4.4. -/
+/-- Induced subgraph `B = D[{1, 2, 3}]` in Theorem 4.5. -/
 abbrev thm44GraphB : FinSymGraph :=
   thm44GraphD.induce {x : Fin 5 | x = 0 ∨ x = 1 ∨ x = 2}
 
-/-- Induced subgraph `C = D[{1, 2, 3, 4}]` in Theorem 4.4. -/
+/-- Induced subgraph `C = D[{1, 2, 3, 4}]` in Theorem 4.5. -/
 abbrev thm44GraphC : FinSymGraph :=
   thm44GraphD.induce {x : Fin 5 | x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3}
 
-/-- Inclusion `f : A ⟶ B` in Theorem 4.4. -/
-def thm44F : thm44GraphA ⟶ thm44GraphB where
+/-- Inclusion `f : A ⟶ B` in Theorem 4.5. -/
+@[expose] def thm44F : thm44GraphA ⟶ thm44GraphB where
   toFun x := ⟨x.1, Or.inl x.2⟩
   map_rel' {x y} h :=
     (induce_adj thm44GraphD {x : Fin 5 | x = 0 ∨ x = 1 ∨ x = 2} _ _).mpr
       ((induce_adj thm44GraphD {x : Fin 5 | x = 0} x y).mp h)
 
-/-- Inclusion `g : B ⟶ C` in Theorem 4.4. -/
-def thm44G : thm44GraphB ⟶ thm44GraphC where
+/-- Inclusion `g : B ⟶ C` in Theorem 4.5. -/
+@[expose] def thm44G : thm44GraphB ⟶ thm44GraphC where
   toFun x := ⟨x.1, by rcases x.2 with h | h | h <;> simp [h]⟩
   map_rel' {x y} h :=
     (induce_adj thm44GraphD {x : Fin 5 | x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3} _ _).mpr
       ((induce_adj thm44GraphD {x : Fin 5 | x = 0 ∨ x = 1 ∨ x = 2} x y).mp h)
 
-/-- Inclusion `h : C ⟶ D` in Theorem 4.4. -/
-def thm44H : thm44GraphC ⟶ thm44GraphD where
+/-- Inclusion `h : C ⟶ D` in Theorem 4.5. -/
+@[expose] def thm44H : thm44GraphC ⟶ thm44GraphD where
   toFun x := x.1
   map_rel' {x y} h :=
     (induce_adj thm44GraphD {x : Fin 5 | x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3} x y).mp h
@@ -472,7 +473,7 @@ theorem thm44GraphD_foldsDownTo_B : FoldsDownTo thm44GraphD thm44GraphB := by
         revert u hu v hv; decide }
   exact .step hf1 (.trans (.iso e54) (.step hf2 (.iso eEnd)))
 
-/-- **Theorem 4.4 (`arXiv:2301.13587`, Theorem 4.4)**:
+/-- **Theorem 4.5 (`arXiv:2301.13587v2`, `main.tex:594–596`)**:
 The smallest 2-out-of-6 class `\mathcal{W}_{new}` containing `\mathcal{W}` contains a morphism
 `thm44F : A ⟶ B` whose domain and codomain have non-isomorphic stiff subgraphs (`|V(A_s)| = 1`
 vs. `|V(B_s)| = 3`). -/

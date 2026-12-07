@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2312_13519.Metrics
 public import Papers.arxiv_2312_13519.HybridFirefly
 
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Linarith
@@ -36,6 +37,9 @@ Firefly Algorithm"* (`arXiv:2312.13519`), strictly under standard Lean axioms.
 - `embedBits`, `extractBits`: image-level 1-LSB embedding and extraction along an injective
   pixel placement `order : Fin L ↪ Fin m × Fin n` (`main.tex:532-545`).
 - `hammingLSBDist`: number of target pixels whose cover LSB differs from the payload bit.
+- `pixelOrderOfVec`, `stegoImageOfVec`, `stegoObjective`: random-key decoding from HFA
+  candidate vectors `x : EuclideanSpace ℝ (Fin (m * n))` to injective pixel placements
+  `Fin L ↪ Fin m × Fin n` and the Eq. (10) fitness objective `-Z(S(x), C)` (`main.tex:582`).
 
 ## Main results
 
@@ -47,8 +51,14 @@ Firefly Algorithm"* (`arXiv:2312.13519`), strictly under standard Lean axioms.
 - `literalSSE_embedBits_eq_hamming`, `literalSSE_embedBits_le_len`, `imageMSE_embedBits_le`,
   `imageMSE_embedBits_le_one`, `psnr_embedBits_ge`, `psnr_embedBits_8bit_gt_48`: exact SSE
   formula, MSE ≤ 1, and `PSNR > 48 dB` for 8-bit 1-LSB steganography.
-- `nonvacuity_hfa_steganography_pipeline`: concrete non-degenerate joint witness inhabiting
-  the full HFA + 1-LSB + SSIM/PSNR pipeline simultaneously.
+- `pos_imageMSE_of_lsb_mismatch`, `imageFitness_hfaStep_ge`, `imageFitness_hfaIterate_monotone`:
+  sufficient condition for strictly positive `imageMSE` across all placements, and monotonicity
+  of decoded Eq. (10) steganographic image fitness `Z` under HFA on positive-MSE instances.
+- `nonvacuity_hfa_steganography_pipeline`: concrete non-degenerate joint witness with a
+  non-constant 2×2 8-bit cover image, non-degenerate `FireflyParams` (`0 < β₀ < 2`, `0 < γ`,
+  `0 < η`), HFA (`n₁ = 2, n₂ = 4` with distinct DE triples) executed on `stegoObjective`,
+  strictly positive `imageMSE` across all placements (including pre-step and post-step stego
+  images), 1-LSB embedding/recovery, SSIM, and PSNR.
 -/
 
 public section
@@ -312,65 +322,176 @@ theorem psnr_embedBits_8bit_gt_48 {m n L : ℕ} (hm : 0 < m) (hn : 0 < n)
 
 end ImageEmbedding
 
+section HFAIntegration
+
+/-- Decode a continuous candidate vector `x : EuclideanSpace ℝ (Fin (m * n))` into an injective
+pixel-placement order `Fin L ↪ Fin m × Fin n` via random-key sorting (`Tuple.sort`). -/
+noncomputable def pixelOrderOfVec {m n L : ℕ} (hL : L ≤ m * n)
+    (x : EuclideanSpace ℝ (Fin (m * n))) : Fin L ↪ Fin m × Fin n :=
+  ⟨fun k ↦ finProdFinEquiv.symm (Tuple.sort (fun i ↦ x i) (Fin.castLE hL k)), by
+    intro a b hab
+    have hsort : Fin.castLE hL a = Fin.castLE hL b :=
+      (Tuple.sort (fun i ↦ x i)).injective (finProdFinEquiv.symm.injective hab)
+    exact Fin.ext (by simpa using congrArg Fin.val hsort)⟩
+
+/-- Steganographic image obtained by embedding `msg` along the pixel order decoded from `x`. -/
+noncomputable def stegoImageOfVec {m n L : ℕ} (cover : Image8 m n) (hL : L ≤ m * n)
+    (msg : Fin L → Bool) (x : EuclideanSpace ℝ (Fin (m * n))) : Image8 m n :=
+  embedBits cover (pixelOrderOfVec hL x) msg
+
+/-- Minimization cost `-Z(S(x), C)` coupling Eq. (10) `imageFitness` (`main.tex:582`) to HFA
+candidate vectors `x : EuclideanSpace ℝ (Fin (m * n))`. Well-posed on positive-MSE instances
+(`∀ x, 0 < imageMSE cover.toReal (stegoImageOfVec cover hL msg x).toReal`), where `psnr` avoids
+the `Real.logb 10 0 = 0` totalization inversion (`psnr_zero_mse_lt_of_pos_lt_one`). -/
+noncomputable def stegoObjective {m n L : ℕ} (cover : Image8 m n) (hL : L ≤ m * n)
+    (msg : Fin L → Bool) (η c₁ c₂ maxC : ℝ)
+    (x : EuclideanSpace ℝ (Fin (m * n))) : ℝ :=
+  -imageFitness η c₁ c₂ maxC cover.toReal (stegoImageOfVec cover hL msg x).toReal
+
+/-- Extracting along `pixelOrderOfVec hL x` recovers `msg` bit-for-bit from
+`stegoImageOfVec cover hL msg x`. -/
+theorem extractBits_stegoImageOfVec {m n L : ℕ} (cover : Image8 m n) (hL : L ≤ m * n)
+    (msg : Fin L → Bool) (x : EuclideanSpace ℝ (Fin (m * n))) :
+    extractBits (stegoImageOfVec cover hL msg x) (pixelOrderOfVec hL x) = msg :=
+  extractBits_embedBits cover (pixelOrderOfVec hL x) msg
+
+/-- Any 1-LSB embedding into a nonempty cover image where at least one payload bit `msg k`
+differs from every cover pixel's LSB yields strictly positive `imageMSE` for every placement
+vector `x` (ensuring `psnr` never evaluates at `MSE = 0`). -/
+theorem pos_imageMSE_of_lsb_mismatch {m n L : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (cover : Image8 m n) (hL : L ≤ m * n) (msg : Fin L → Bool)
+    (k : Fin L) (hmis : ∀ p, extractLSB (cover p) ≠ msg k)
+    (x : EuclideanSpace ℝ (Fin (m * n))) :
+    0 < imageMSE cover.toReal (stegoImageOfVec cover hL msg x).toReal := by
+  have hne : cover.toReal ≠ (stegoImageOfVec cover hL msg x).toReal := by
+    intro heq
+    let order := pixelOrderOfVec hL x
+    have h0 := congrFun heq (order k)
+    unfold stegoImageOfVec at h0
+    rw [Image8.toReal_apply, Image8.toReal_apply, embedBits_apply_order] at h0
+    have h1 : extractLSB (embedLSB (cover (order k)) (msg k)) = msg k :=
+      extractLSB_embedLSB _ _
+    have h2 : (cover (order k)).toNat = (embedLSB (cover (order k)) (msg k)).toNat := by
+      exact_mod_cast h0
+    have h3 : cover (order k) = embedLSB (cover (order k)) (msg k) :=
+      BitVec.eq_of_toNat_eq h2
+    rw [← h3] at h1
+    exact hmis (order k) h1
+  have hne0 : imageMSE cover.toReal (stegoImageOfVec cover hL msg x).toReal ≠ 0 := by
+    intro h0
+    exact hne ((imageMSE_eq_zero_iff hm hn _ _).mp h0)
+  exact lt_of_le_of_ne (imageMSE_nonneg _ _) (Ne.symm hne0)
+
+/-- On positive-MSE instances (`∀ x, 0 < imageMSE ...`), running one HFA iteration (`hfaStep`) on
+`stegoObjective` never degrades the decoded Eq. (10) image fitness `imageFitness` of
+`globalBest` (`main.tex:470, 532, 582`). -/
+theorem imageFitness_hfaStep_ge {m n L n₁ n₂ : ℕ} (cover : Image8 m n) (hL : L ≤ m * n)
+    (msg : Fin L → Bool) (η c₁ c₂ maxC : ℝ)
+    (_hmse : ∀ x, 0 < imageMSE cover.toReal (stegoImageOfVec cover hL msg x).toReal)
+    (faP : FireflyParams) (deP : DEParams)
+    (inp : HFAStepInput n₁ n₂ (m * n)) (s : HFAState n₁ n₂ (m * n)) :
+    imageFitness η c₁ c₂ maxC cover.toReal
+        (stegoImageOfVec cover hL msg s.globalBest).toReal ≤
+      imageFitness η c₁ c₂ maxC cover.toReal
+        (stegoImageOfVec cover hL msg
+          (hfaStep (stegoObjective cover hL msg η c₁ c₂ maxC)
+            faP deP inp s).globalBest).toReal :=
+  neg_le_neg_iff.mp
+    (hfaStep_globalBest_le (stegoObjective cover hL msg η c₁ c₂ maxC) faP deP inp s)
+
+/-- On positive-MSE instances (`∀ x, 0 < imageMSE ...`), across HFA iterations on
+`stegoObjective`, the decoded `imageFitness` of `globalBest` is monotone non-decreasing
+(`main.tex:470, 532, 582`). -/
+theorem imageFitness_hfaIterate_monotone {m n L n₁ n₂ : ℕ} (cover : Image8 m n) (hL : L ≤ m * n)
+    (msg : Fin L → Bool) (η c₁ c₂ maxC : ℝ)
+    (_hmse : ∀ x, 0 < imageMSE cover.toReal (stegoImageOfVec cover hL msg x).toReal)
+    (faP : ℕ → FireflyParams) (deP : DEParams)
+    (inputs : ℕ → HFAStepInput n₁ n₂ (m * n)) (s : HFAState n₁ n₂ (m * n)) :
+    Monotone (fun T ↦
+      imageFitness η c₁ c₂ maxC cover.toReal
+        (stegoImageOfVec cover hL msg
+          (hfaIterate (stegoObjective cover hL msg η c₁ c₂ maxC)
+            faP deP inputs T s).globalBest).toReal) :=
+  fun _ _ hT ↦ neg_le_neg_iff.mp
+    (hfaIterate_globalBest_antitone (stegoObjective cover hL msg η c₁ c₂ maxC)
+      faP deP inputs s hT)
+
+end HFAIntegration
+
 section NonVacuity
 
-/-- Concrete non-degenerate joint witness simultaneously inhabiting the HFA state, Firefly/DE
-parameters, non-constant 2×2 8-bit cover image, 2-bit 1-LSB embedding/extraction, SSIM, PSNR,
-and elitist HFA global-best monotonicity. -/
+/-- Concrete non-degenerate joint witness simultaneously inhabiting HFA (`n₁ = 2`, `n₂ = 4` with
+pairwise-distinct DE/rand/1 index triples), non-degenerate `FireflyParams` (`0 < β₀ < 2`,
+`0 < γ`, `0 < η`), `DEParams`, a non-constant 2×2 8-bit cover image, strictly positive
+`imageMSE` across all placement vectors (including both pre-step and post-step stego images),
+HFA execution directly on `stegoObjective` (`imageFitness`), 2-bit 1-LSB embedding and recovery
+along the HFA-selected pixel order, SSIM, and PSNR. -/
 theorem nonvacuity_hfa_steganography_pipeline :
-    ∃ (cover : Image8 2 2) (order : Fin 2 ↪ Fin 2 × Fin 2) (msg : Fin 2 → Bool)
+    ∃ (cover : Image8 2 2) (msg : Fin 2 → Bool) (hL : 2 ≤ 2 * 2)
       (faP : FireflyParams) (deP : DEParams)
-      (s : HFAState 2 2 2) (inp : HFAStepInput 2 2 2)
-      (f : EuclideanSpace ℝ (Fin 2) → ℝ),
-      extractBits (embedBits cover order msg) order = msg ∧
-      0 < imageMSE cover.toReal (embedBits cover order msg).toReal ∧
-      48 < psnr 255 (imageMSE cover.toReal (embedBits cover order msg).toReal) ∧
-      (-1 < ssim 6.5025 58.5225 (embedBits cover order msg).toReal cover.toReal ∧
-        ssim 6.5025 58.5225 (embedBits cover order msg).toReal cover.toReal ≤ 1) ∧
-      f (hfaStep f faP deP inp s).globalBest ≤ f s.globalBest := by
+      (s : HFAState 2 4 (2 * 2)) (inp : HFAStepInput 2 4 (2 * 2)),
+      let f := stegoObjective cover hL msg (1 / 2) 6.5025 58.5225 255
+      let s' := hfaStep f faP deP inp s
+      let order := pixelOrderOfVec hL s'.globalBest
+      let stego := embedBits cover order msg
+      (∃ p q, cover p ≠ cover q) ∧
+      (0 < faP.β₀ ∧ faP.β₀ < 2 ∧ 0 < faP.γ ∧ 0 < faP.η) ∧
+      (∀ x, 0 < imageMSE cover.toReal (stegoImageOfVec cover hL msg x).toReal) ∧
+      extractBits stego order = msg ∧
+      0 < imageMSE cover.toReal (stegoImageOfVec cover hL msg s.globalBest).toReal ∧
+      0 < imageMSE cover.toReal stego.toReal ∧
+      48 < psnr 255 (imageMSE cover.toReal stego.toReal) ∧
+      (-1 < ssim 6.5025 58.5225 stego.toReal cover.toReal ∧
+        ssim 6.5025 58.5225 stego.toReal cover.toReal ≤ 1) ∧
+      imageFitness (1 / 2) 6.5025 58.5225 255 cover.toReal
+          (stegoImageOfVec cover hL msg s.globalBest).toReal ≤
+        imageFitness (1 / 2) 6.5025 58.5225 255 cover.toReal stego.toReal := by
   let cover : Image8 2 2 := fun p ↦
     match p with
     | (0, 0) => BitVec.ofNat 8 100
     | (0, 1) => BitVec.ofNat 8 150
     | (1, 0) => BitVec.ofNat 8 200
     | (1, 1) => BitVec.ofNat 8 250
-  let order : Fin 2 ↪ Fin 2 × Fin 2 :=
-    ⟨fun k ↦ (k, k), fun a b hab ↦ (Prod.mk.inj hab).1⟩
   let msg : Fin 2 → Bool := fun k ↦ k = 0
+  let hL : 2 ≤ 2 * 2 := by norm_num
   let faP : FireflyParams := ⟨1, 1 / 4, 1 / 5⟩
-  let x₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 2]
-  let x₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3, 4]
-  let s : HFAState 2 2 2 := ⟨fun _ ↦ x₀, fun _ ↦ x₁, x₀⟩
-  let inp : HFAStepInput 2 2 2 :=
-    ⟨fun _ _ ↦ 0, fun _ ↦ (0, 0, 1), fun _ _ ↦ 1 / 2, fun _ ↦ 0, Equiv.refl _⟩
-  let f : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ ‖x‖ ^ 2
-  have hmse_pos : 0 < imageMSE cover.toReal (embedBits cover order msg).toReal := by
-    have hne : cover.toReal ≠ (embedBits cover order msg).toReal := by
-      intro heq
-      have h0 := congrFun heq (0, 0)
-      have hord : order 0 = (0, 0) := rfl
-      rw [← hord, Image8.toReal_apply, Image8.toReal_apply, embedBits_apply_order] at h0
-      have hlsb : extractLSB (cover (0, 0)) = false := by
-        unfold extractLSB cover
-        decide
-      have hbit : msg 0 = true := rfl
-      have h1 : extractLSB (embedLSB (cover (0, 0)) (msg 0)) = true := by
-        rw [extractLSB_embedLSB, hbit]
-      have h2 : (cover (0, 0)).toNat = (embedLSB (cover (0, 0)) (msg 0)).toNat := by
-        exact_mod_cast h0
-      have h3 : cover (0, 0) = embedLSB (cover (0, 0)) (msg 0) := BitVec.eq_of_toNat_eq h2
-      rw [← h3, hlsb] at h1
-      cases h1
-    have hne0 : imageMSE cover.toReal (embedBits cover order msg).toReal ≠ 0 := by
-      intro h0
-      exact hne ((imageMSE_eq_zero_iff (by norm_num) (by norm_num) _ _).mp h0)
-    exact lt_of_le_of_ne (imageMSE_nonneg _ _) (Ne.symm hne0)
-  refine ⟨cover, order, msg, faP, defaultDEParams, s, inp, f,
+  let x₀ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![1, 2, 3, 4]
+  let x₁ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![4, 3, 2, 1]
+  let x₂ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![2, 4, 1, 3]
+  let x₃ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![3, 1, 4, 2]
+  let s : HFAState 2 4 4 :=
+    ⟨fun i ↦ if i = 0 then x₀ else x₁,
+      fun j ↦ match j with | 0 => x₀ | 1 => x₁ | 2 => x₂ | 3 => x₃,
+      x₀⟩
+  let inp : HFAStepInput 2 4 4 :=
+    ⟨fun _ _ ↦ 0, DETriple.cyclic (by norm_num), fun _ _ ↦ 1 / 2, fun _ ↦ 0, Equiv.swap 0 3⟩
+  let f := stegoObjective cover hL msg (1 / 2) 6.5025 58.5225 255
+  let s' := hfaStep f faP defaultDEParams inp s
+  let order := pixelOrderOfVec hL s'.globalBest
+  have hnonconst : ∃ p q, cover p ≠ cover q := ⟨(0, 0), (0, 1), by decide⟩
+  have hfaP_ok : 0 < faP.β₀ ∧ faP.β₀ < 2 ∧ 0 < faP.γ ∧ 0 < faP.η := by
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [faP]
+  have hmis : ∀ p, extractLSB (cover p) ≠ msg 0 := by
+    intro p
+    rcases p with ⟨a, b⟩
+    fin_cases a <;> fin_cases b <;> unfold extractLSB cover msg <;> decide
+  have hmse_all : ∀ x, 0 < imageMSE cover.toReal (stegoImageOfVec cover hL msg x).toReal :=
+    pos_imageMSE_of_lsb_mismatch (by norm_num) (by norm_num) cover hL msg 0 hmis
+  have hmse_pre : 0 < imageMSE cover.toReal (stegoImageOfVec cover hL msg s.globalBest).toReal :=
+    hmse_all s.globalBest
+  have hmse_post : 0 < imageMSE cover.toReal (embedBits cover order msg).toReal :=
+    hmse_all s'.globalBest
+  refine ⟨cover, msg, hL, faP, defaultDEParams, s, inp,
+    hnonconst,
+    hfaP_ok,
+    hmse_all,
     extractBits_embedBits cover order msg,
-    hmse_pos,
-    psnr_embedBits_8bit_gt_48 (by norm_num) (by norm_num) cover order msg hmse_pos,
+    hmse_pre,
+    hmse_post,
+    psnr_embedBits_8bit_gt_48 (by norm_num) (by norm_num) cover order msg hmse_post,
     ssim_mem_Ioc (by norm_num) (by norm_num) _ _,
-    hfaStep_globalBest_le f faP defaultDEParams inp s⟩
+    imageFitness_hfaStep_ge cover hL msg (1 / 2) 6.5025 58.5225 255 hmse_all faP
+      defaultDEParams inp s⟩
 
 end NonVacuity
 

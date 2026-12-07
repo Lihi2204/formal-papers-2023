@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xi Chen, Cassandra Marcussen, "Uniformity
-   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v1),
+   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v2),
    https://arxiv.org/abs/2302.09013. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2302_09013.SampleCombinators
 
 Reusable combinators for `SubcubeAlg` and the coordinate prefix-conditioning total variation
 telescoping inequality for Xi Chen and Cassandra Marcussen, *"Uniformity Testing over Hypergrids
-with Subcube Conditioning"* (`arXiv:2302.09013v1`), Section 2 (`main.tex:442-506, 519, 528`):
+with Subcube Conditioning"* (`arXiv:2302.09013v2`), Section 2 (`main.tex:442-506, 519, 528`):
 
 - **`SubcubeAlg` combinators**: sequencing (`bindBool`, `andThen`, `allFin`), independent runs and
   majority amplification (`seqRuns`, `majorityVote`), 1D marginal query simulation

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yael Eisenberg, Itamar Rot, and Muli Safra, "On the Shortest Lattice Vector vs. the Shortest
-Basis", arXiv:2305.19777 (v1), https://arxiv.org/abs/2305.19777v1. Original paper copyright (c) 2023
+Basis", arXiv:2305.19777 (v2), https://arxiv.org/abs/2305.19777v2. Original paper copyright (c) 2023
 Yael Eisenberg, Itamar Rot, and Muli Safra, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import Papers.arxiv_2305_19777.LatticeBases
 
 This module formalizes and analyzes the literal $18 \times 17$ display matrix `introMatrix` from
 the introduction (`intro.tex:107–126`) of Yael Eisenberg, Itamar Rot, and Muli Safra, *On the
-Shortest Lattice Vector vs. the Shortest Basis*, `arXiv:2305.19777v1`:
+Shortest Lattice Vector vs. the Shortest Basis*, `arXiv:2305.19777v2`:
 - `introVec`: the $17$-entry integer column `(6, 5, 2, 4, 7, 6, 3, 3, 5, 6, 3, 5, 5, 2, 2, 7, 1)`
   printed in column 17 of `intro.tex:107–126`;
 - `introMatrix`: the literal $18 \times 17$ matrix on `intro.tex:107–126`;

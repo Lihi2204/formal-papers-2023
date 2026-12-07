@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 This module formalizes the remaining Section 5 identities, formalization-note disproofs for
 Theorem 2.1 and Theorem 2.2, all-frequency integrability
 including `i = 0`, and a joint non-vacuity witness using the Section 5 reference parameters of
-Bonnet & Leman (`arXiv:2303.04069v1`, `2023-03-07`) under standard Lean axioms:
+Bonnet & Leman (`arXiv:2303.04069v2`, `2023-03-07`) under standard Lean axioms:
 
 * `eq_decomposition` & `cor_eq_decomposition`: Section 5 product decomposition
   `\label{eq:decomposition}` (`main.tex:847-850`).

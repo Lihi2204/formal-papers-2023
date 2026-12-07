@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,14 +24,16 @@ import Mathlib.Tactic.Positivity
 # Two-by-Two Heuristic for the Colored Bin Packing Problem
 
 Formalization of Section 5.5 (Algorithm 3, `alg:TwoByTwo`) of da Silva, Borges, and Schouery,
-*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v1`):
+*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v2`):
 
 1. **Evaluation (`twoByTwoScore`)**: zero-guarded objective, nonnegativity, and Color-Class
    Decomposition (`twoByTwo_colorClass_card_eq`, `twoByTwoScore_le_iff_of_colorClass`).
 2. **Algorithm 3 (`twoByTwoMoveScore`, `twoByTwoFillBin`, `twoByTwoBins`, `twoByTwoPacking`)**:
    greedily inserts 1 or 2 items per move, returning a feasible `CBPPPacking`.
 3. **Complexity (`twoByTwoFillStats`, `twoByTwoStats`)**: at most `Fintype.card ι` outer bins and
-   inner moves, and `≤ 5 * (Fintype.card ι) ^ 2` (`Θ(n^2)`) evaluations (`sn-article.tex:255`).
+   inner moves, and two-sided `Θ(n^2)` evaluation bounds
+   `(Fintype.card ι) ^ 2 ≤ st.2.2 ≤ 5 * (Fintype.card ι) ^ 2` (`twoByTwoStats_ge`,
+   `twoByTwoStats_univ_le`, `twoByTwoStats_univ_theta`, `sn-article.tex:255`).
 
 ## Main declarations
 
@@ -40,7 +42,8 @@ Formalization of Section 5.5 (Algorithm 3, `alg:TwoByTwo`) of da Silva, Borges, 
   `twoByTwoScore_lt_iff_of_colorClass`, `twoByTwoMoveScore`, `twoByTwoFillBin`,
   `twoByTwoFillBin_invariant`, `twoByTwoBins`, `twoByTwoBins_packInv`, `twoByTwoPacking`,
   `twoByTwoFillStats`, `twoByTwoFillStats_spec`, `twoByTwoStats`, `twoByTwoStats_le`,
-  `twoByTwoStats_univ_le` (all in `namespace Papers.arxiv_2310_04471`).
+  `twoByTwoStats_ge`, `twoByTwoStats_univ_le`, `twoByTwoStats_univ_theta`
+  (all in `namespace Papers.arxiv_2310_04471`).
 
 ## Source correspondence
 
@@ -365,7 +368,7 @@ termination_by _ rem _ => rem.card
   let sg0Card : ℕ := match mostFreqColor S0 inst.color with
     | none => 0
     | some g0 => (S0.filter fun x ↦ inst.color x = g0).card
-  exact packInv_toPacking (twoByTwoBins_packInv inst S0.card sg0Card [] S0 (packInv_empty inst))
+  exact packInvToPacking (twoByTwoBins_packInv inst S0.card sg0Card [] S0 (packInv_empty inst))
 
 section Complexity
 
@@ -493,6 +496,118 @@ theorem twoByTwoStats_univ_le {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     let st := twoByTwoStats inst s0Card sg0Card [] Finset.univ
     st.1 ≤ Fintype.card ι ∧ st.2.1 ≤ Fintype.card ι ∧ st.2.2 ≤ 5 * (Fintype.card ι) ^ 2 := by
   simpa [Finset.card_univ] using twoByTwoStats_le inst s0Card sg0Card [] Finset.univ
+
+private lemma twoByTwoFillStats_ge_aux {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    (inst : CBPPInstance ι κ) (s0Card sg0Card : ℕ) (Bbar rem : Finset ι) :
+    let st := twoByTwoFillStats inst s0Card sg0Card Bbar rem
+    let rem' := (twoByTwoFillBin inst s0Card sg0Card Bbar rem).2
+    rem.card ^ 2 ≤ st.2 + rem'.card ^ 2 ∧
+      (rem.Nonempty → rem.card ^ 2 + rem.card ≤ st.2 + rem'.card ^ 2) := by
+  dsimp only; rw [twoByTwoFillStats, twoByTwoFillBin]
+  split_ifs with hrem
+  · cases hmf : mostFreqColor rem inst.color with
+    | none =>
+      exfalso; obtain ⟨g, hg⟩ := mostFreqColor_eq_some_of_nonempty (c := inst.color) hrem
+      rw [hmf] at hg; cases hg
+    | some g =>
+      dsimp only
+      cases hmin : twoByTwoBestMove inst s0Card sg0Card Bbar rem g with
+      | none =>
+        dsimp only; have hpos := Finset.card_pos.mpr hrem
+        refine ⟨by nlinarith, fun _ ↦ by nlinarith⟩
+      | some mv =>
+        cases mv with
+        | inl i =>
+          obtain ⟨hi, _, _⟩ := twoByTwoBestMove_inl_spec hmin
+          dsimp only; rw [dite_eq_left hi, dite_eq_left hi]
+          have ih := twoByTwoFillStats_ge_aux inst s0Card sg0Card (insert i Bbar) (rem.erase i)
+          obtain ⟨r0, hr0⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_pos.mpr ⟨i, hi⟩).ne'
+          have her : (rem.erase i).card = r0 := by rw [Finset.card_erase_of_mem hi, hr0]; rfl
+          dsimp only at ih; rw [her] at ih; rw [hr0]
+          refine ⟨by nlinarith [ih.1], fun _ ↦ by nlinarith [ih.1]⟩
+        | inr p =>
+          rcases p with ⟨i, j⟩
+          obtain ⟨hi, hj, _, _, _⟩ := twoByTwoBestMove_inr_spec hmin
+          dsimp only; rw [dite_eq_left ⟨hi, hj⟩, dite_eq_left ⟨hi, hj⟩]
+          have ih := twoByTwoFillStats_ge_aux inst s0Card sg0Card (insert j (insert i Bbar))
+            ((rem.erase i).erase j)
+          obtain ⟨r0, hr0⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_pos.mpr ⟨i, hi⟩).ne'
+          have hjer : (rem.erase i).Nonempty := ⟨j, hj⟩
+          obtain ⟨r1, hr1⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_pos.mpr hjer).ne'
+          have her2 : ((rem.erase i).erase j).card = r1 := by
+            rw [Finset.card_erase_of_mem hj, hr1]; rfl
+          have hrr : r0 = r1 + 1 := by
+            have := Finset.card_erase_of_mem hi; omega
+          dsimp only at ih; rw [her2] at ih; rw [hr0, hrr]
+          refine ⟨by nlinarith [ih.1], fun _ ↦ by nlinarith [ih.1]⟩
+  · simp [Finset.card_eq_zero.mpr (Finset.not_nonempty_iff_eq_empty.mp hrem)]
+termination_by rem.card
+decreasing_by
+  · exact Finset.card_erase_lt_of_mem hi
+  · exact lt_trans (Finset.card_erase_lt_of_mem hj) (Finset.card_erase_lt_of_mem hi)
+
+/-- Matching quadratic evaluation lower bound for `twoByTwoBins`: starting from `rem`,
+`twoByTwoStats` performs at least `rem.card ^ 2` evaluations. -/
+theorem twoByTwoStats_ge {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    (inst : CBPPInstance ι κ) (s0Card sg0Card : ℕ) :
+    ∀ (bins : List (Finset ι)) (rem : Finset ι),
+      rem.card ^ 2 ≤ (twoByTwoStats inst s0Card sg0Card bins rem).2.2 := by
+  intro bins rem; rw [twoByTwoStats]
+  split_ifs with hrem
+  · cases hmf : mostFreqColor rem inst.color with
+    | none =>
+      exfalso; obtain ⟨g, hg⟩ := mostFreqColor_eq_some_of_nonempty (c := inst.color) hrem
+      rw [hmf] at hg; cases hg
+    | some g =>
+      dsimp only
+      cases hi_eq : listArgminBy?
+          (fun i ↦ twoByTwoMoveScore inst s0Card sg0Card ∅ rem g (Sum.inl i)) rem.toList with
+      | none =>
+        exfalso; obtain ⟨x, hx⟩ := hrem
+        have hm : x ∈ rem.toList := Finset.mem_toList.mpr hx
+        simp [(listArgminBy_eq_none_iff _ _).mp hi_eq] at hm
+      | some i₀ =>
+        dsimp only
+        have hi₀_rem : i₀ ∈ rem := Finset.mem_toList.mp (listArgminBy_mem _ hi_eq)
+        have hfill := twoByTwoFillBin_invariant inst s0Card sg0Card {i₀} (rem.erase i₀)
+          ⟨i₀, Finset.mem_singleton_self i₀⟩ (CBPPInstance.isPattern_singleton inst i₀) (by simp)
+        dsimp only at hfill
+        let res := twoByTwoFillBin inst s0Card sg0Card {i₀} (rem.erase i₀)
+        have hunion : res.1 ∪ res.2 = rem := hfill.2.2.2.1.trans (by
+          ext x; by_cases hxi : x = i₀ <;> simp [hxi, hi₀_rem])
+        have hdec : res.2.card < rem.card := Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr
+          ⟨fun x hx ↦ hunion ▸ Finset.mem_union_right _ hx, fun heq ↦ Finset.disjoint_left.mp
+            hfill.2.2.1 (hfill.2.2.2.2 (Finset.mem_singleton_self i₀))
+            (by rw [heq]; exact hi₀_rem)⟩)
+        rw [dite_eq_left hdec]
+        have ih := twoByTwoStats_ge inst s0Card sg0Card (bins ++ [res.1]) res.2
+        have hge := twoByTwoFillStats_ge_aux inst s0Card sg0Card {i₀} (rem.erase i₀)
+        dsimp only at hge
+        obtain ⟨r0, hr0⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_pos.mpr ⟨i₀, hi₀_rem⟩).ne'
+        have her : (rem.erase i₀).card = r0 := by rw [Finset.card_erase_of_mem hi₀_rem, hr0]; rfl
+        rw [her] at hge
+        rcases eq_or_ne r0 0 with rfl | _
+        · rw [hr0]; dsimp only; simp only [Nat.succ_eq_add_one, zero_add, one_pow]; omega
+        · have hne_er : (rem.erase i₀).Nonempty := Finset.card_pos.mp (by omega)
+          have hge2 := hge.2 hne_er
+          have hle : res.2.card ^ 2 ≤
+              (twoByTwoStats inst s0Card sg0Card (bins ++ [res.1]) res.2).2.2 := ih
+          dsimp only; rw [hr0]
+          change (r0 + 1) ^ 2 ≤
+            (r0 + 1 + (twoByTwoFillStats inst s0Card sg0Card {i₀} (rem.erase i₀)).2) +
+              (twoByTwoStats inst s0Card sg0Card (bins ++ [res.1]) res.2).2.2
+          nlinarith
+  · simp [Finset.card_eq_zero.mpr (Finset.not_nonempty_iff_eq_empty.mp hrem)]
+termination_by _ rem => rem.card
+
+/-- Combined two-sided `Θ(n^2)` evaluation bound for `twoByTwoBins` (`sn-article.tex:255`,
+Algorithm 3). -/
+theorem twoByTwoStats_univ_theta {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    (inst : CBPPInstance ι κ) (s0Card sg0Card : ℕ) :
+    let st := twoByTwoStats inst s0Card sg0Card [] Finset.univ
+    (Fintype.card ι) ^ 2 ≤ st.2.2 ∧ st.2.2 ≤ 5 * (Fintype.card ι) ^ 2 :=
+  ⟨by simpa [Finset.card_univ] using twoByTwoStats_ge inst s0Card sg0Card [] Finset.univ,
+   (twoByTwoStats_univ_le inst s0Card sg0Card).2.2⟩
 
 end Complexity
 end Section5_5_TwoByTwo

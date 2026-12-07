@@ -1,10 +1,12 @@
 # Hutchinson Trace Estimation for High-Dimensional and High-Order Physics-Informed Neural Networks
 
-Lean 4 formalization of the mathematical definitions, propositions, theorems, and analytical benchmark constructions from *Hutchinson Trace Estimation for High-Dimensional and High-Order Physics-Informed Neural Networks* (`arXiv:2312.14499v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, propositions, theorems, and analytical benchmark constructions from *Hutchinson Trace Estimation for High-Dimensional and High-Order Physics-Informed Neural Networks* (`arXiv:2312.14499v2`).
 
 ## Formalization Notes
 
-The following discrepancies in `main.tex` (`arXiv:2312.14499v1`) were identified during formalization and are accompanied by compiling counterexamples and amended statements in `Papers/arxiv_2312_14499/VarianceComparison.lean`.
+The following discrepancies in `main.tex` (`arXiv:2312.14499v2`) were identified during formalization and are accompanied by compiling counterexamples and amended statements in `Papers/arxiv_2312_14499/VarianceComparison.lean`.
 
 ### 1. Parenthesization of the SDGD Variance Formula (Theorem 3.2)
 
@@ -38,7 +40,7 @@ The following discrepancies in `main.tex` (`arXiv:2312.14499v1`) were identified
 - **Title**: *Hutchinson Trace Estimation for High-Dimensional and High-Order Physics-Informed Neural Networks*
 - **Author(s)**: Zheyuan Hu, Zekun Shi, George Em Karniadakis, Kenji Kawaguchi
 - **Copyright**: Copyright © 2023 Zheyuan Hu, Zekun Shi, George Em Karniadakis, Kenji Kawaguchi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.14499 (`arXiv:2312.14499v1`); DOI: https://doi.org/10.1016/j.cma.2024.116883; Computer Methods in Applied Mechanics and Engineering, Volume 424,   1 May 2024, 116883
+- **Source**: https://arxiv.org/abs/2312.14499 (`arXiv:2312.14499v2`); DOI: https://doi.org/10.1016/j.cma.2024.116883; Computer Methods in Applied Mechanics and Engineering, Volume 424,   1 May 2024, 116883
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2310.09599`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the variable-step BDF2 fourth-order compact two-grid finite difference analysis for 2D semilinear parabolic equations from Bingyin Zhang and Hongfei Fu, *An efficient two-grid fourth-order compact difference scheme with variable-step BDF2 method for the semilinear parabolic equation* (`arXiv:2310.09599`, DOI: `10.1051/m2an/2024008`).
 
 ## Source & Attribution
@@ -7,22 +9,21 @@ Lean 4 formalization of the variable-step BDF2 fourth-order compact two-grid fin
 - **Title**: *An efficient two-grid fourth-order compact difference scheme with variable-step BDF2 method for the semilinear parabolic equation*
 - **Author(s)**: Bingyin Zhang, Hongfei Fu
 - **Copyright**: Copyright © 2023 Bingyin Zhang, Hongfei Fu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.09599 (`arXiv:2310.09599`); DOI: https://doi.org/10.1051/m2an/2024008; Published (math.NA, DOI 10.1051/m2an/2024008)
+- **Source**: https://arxiv.org/abs/2310.09599 (`arXiv:2310.09599v1`); DOI: https://doi.org/10.1051/m2an/2024008; Published (math.NA, DOI 10.1051/m2an/2024008)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- All theoretical results in Sections 1–5 (variable-step BDF2 DOC kernels and discrete Grönwall lemma, compact spatial difference operators, piecewise bi-cubic Lagrange interpolation stability and error bounds, Dirichlet single-grid nonlinear compact scheme, Dirichlet two-grid linearized compact scheme, and periodic two-grid compact scheme) are formalized in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems.
+- All theoretical results in Sections 1–5 (variable-step BDF2 DOC kernels and discrete Grönwall lemma, compact spatial difference operators, piecewise bi-cubic Lagrange interpolation stability and error bounds, Dirichlet single-grid nonlinear compact scheme, Dirichlet two-grid linearized compact scheme, and periodic two-grid compact scheme) are formalized in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - Section 6 of the paper presents empirical numerical experiments (accuracy/convergence tables, CPU-time comparisons, and adaptive time-stepping simulations for Allen–Cahn and Fisher equations) and contains no additional mathematical theorems.
-- Three minor, repairable discrepancies in the source preprint (boundary and aspect-ratio conditions in `lem:inverse`, an intermediate proof coefficient in `lemp:Lagrange_bounds_Inf`, and local vs. global uniqueness of the un-truncated nonlinear coarse/single-grid schemes) are documented with proved counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).
+- Three minor, repairable discrepancies in the source preprint (boundary and aspect-ratio conditions in `lem:inverse`, an intermediate proof coefficient in `lemp:Lagrange_bounds_Inf`, and local vs. global uniqueness of the un-truncated nonlinear coarse/single-grid schemes) and the formalization's classical regularity and sign conventions are documented in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
 ### Paper Modules (`Papers.arxiv_2310_09599`)
 
-- [`Papers/arxiv_2310_09599.lean`](Papers/arxiv_2310_09599/) — Top-level umbrella re-exporting all 11 modules below.
 - [`GridOps.lean`](Papers/arxiv_2310_09599/GridOps.lean) — 2D spatial grids, grid step sizes, Dirichlet (`\mathcal{V}_\kappa^0`) and periodic (`\mathcal{V}_{\kappa,p}`) grid spaces, fourth-order compact averaging operators `\mathcal{A}_x`, `\mathcal{A}_y`, `\mathcal{A}_\kappa`, compact discrete Laplacian `\Lambda_\kappa`, discrete `L^2`/`L^\infty` inner products and norms, symmetry/self-adjointness identities, and isometric bridges to `NumericalAnalysis.DiscreteL2Space`.
 - [`GridNorms.lean`](Papers/arxiv_2310_09599/GridNorms.lean) — Bilinear Cauchy–Schwarz and triangle inequalities, algebraic properties of discrete interior, periodic, maximum, and trapezoidal norms, and the compact-average bound `\|\mathcal{A}_\kappa w\|_\kappa \le \interleave w \interleave_\kappa`.
 - [`GridSpectral.lean`](Papers/arxiv_2310_09599/GridSpectral.lean) — Compact norm equivalence (`compact_norm_equiv`, `compact_norm_equiv_periodic`), DOC-weighted Laplacian positivity, sharp inverse inequalities (`inverse_ineq_zeroBoundary`, `inverse_ineq_periodic`), and counterexamples (`lem_inverse_counterexample_boundary`, `lem_inverse_counterexample_aspect_ratio`).
@@ -67,7 +68,7 @@ Lean 4 formalization of the variable-step BDF2 fourth-order compact two-grid fin
 
 ## Formalization Notes
 
-All items below refer to the compiled LaTeX source `HOC.TG.VariableBDF2.tex` of `arXiv:2310.09599` (Bingyin Zhang and Hongfei Fu, *An efficient two-grid fourth-order compact difference scheme with variable-step BDF2 method for the semilinear parabolic equation*, DOI `10.1051/m2an/2024008`). Each item is a minor, repairable discrepancy whose counterexample and sharp repair are proved under standard Lean axioms.
+All items below refer to the compiled LaTeX source `HOC.TG.VariableBDF2.tex` of `arXiv:2310.09599` (Bingyin Zhang and Hongfei Fu, *An efficient two-grid fourth-order compact difference scheme with variable-step BDF2 method for the semilinear parabolic equation*, DOI `10.1051/m2an/2024008`). Items 1–3 document minor, repairable source discrepancies whose counterexamples and sharp repairs are proved under standard Lean axioms; items 4–5 document the formalization's classical regularity, quantitative smallness, and residual sign conventions.
 
 ---
 
@@ -90,7 +91,7 @@ All items below refer to the compiled LaTeX source `HOC.TG.VariableBDF2.tex` of 
 
 ### 2. Incorrect intermediate coefficient in the proof of Lemma `lemp:Lagrange_bounds_Inf`
 
-- **Location**: `HOC.TG.VariableBDF2.tex:1121–1126` (proof of `\label{lemp:Lagrange_bounds_Inf}`).
+- **Location**: `HOC.TG.VariableBDF2.tex:1121–1126` (proof of Lemma `lemp:Lagrange_bounds_Inf`).
 - **Source statement**: While the lemma statement $\|\Pi_H w\|_{h,\infty} \le C_4 \|w\|_{H,\infty}$ with $C_4 = \left(\frac{54 + 2\sqrt{3}}{27}\right)^2$ is **true**, the intermediate inequality in the proof for $1 \le j^* \le M_y$ writes
   $$\|\Pi_H w\|_{h,\infty} \le \frac{7\sqrt{7}+10}{27}|\xi_{i^*,1}| + \frac{7\sqrt{7}-10}{27}|\xi_{i^*,2}| + \frac{\sqrt{3}}{27}|\xi_{i^*,3}| + \frac{\sqrt{3}}{27}|\xi_{i^*,N_y^H}|.$$
 - **Discrepancy**: For $y \in (y_0^H, y_1^H]$ ($1 \le j^* \le M_y$), the boundary basis function $\phi^y_{0,0}(y)$ attached to $\xi_{i^*,0} = \xi_{i^*,N_y^H}$ is bounded on $[y_0^H, y_1^H]$ by $1$, not $\frac{\sqrt{3}}{27}$ (the paper accidentally applies the interior-interval bound $\frac{\sqrt{3}}{27}$ from $1 \le i \le N_y^H - 2$). At the interior midpoint $y = H/2 \in (y_0^H, y_1^H)$ (hit by $j^* = M_y / 2$ for every even $M_y \ge 2$), $|\phi^y_{0,0}(H/2)| = \frac{5}{16} > \frac{\sqrt{3}}{27}$. Moreover, replacing $\frac{\sqrt{3}}{27}$ by the true termwise maximum $1$ for $\phi^y_{0,0}$ makes the sum of the four termwise maxima $1 + \frac{7\sqrt{7}+10}{27} + \frac{7\sqrt{7}-10}{27} + \frac{\sqrt{3}}{27}$ strictly exceed $\frac{54 + 2\sqrt{3}}{27}$, so the lemma cannot be recovered by summing termwise maxima from Lemma `lem:basis_bounds`.
@@ -104,8 +105,8 @@ All items below refer to the compiled LaTeX source `HOC.TG.VariableBDF2.tex` of 
 ### 3. Local versus global uniqueness of the un-truncated nonlinear schemes
 
 - **Location**: `HOC.TG.VariableBDF2.tex:850`, `HOC.TG.VariableBDF2.tex:884`, and `HOC.TG.VariableBDF2.tex:1157`.
-- **Source statement**: After proving unique solvability and convergence for the cut-off auxiliary scheme using $\bar{f}$, Theorems `thm:Conver_Non_New`, `thm:Conver_Coarse`, and `thmp:Conver_Non` state that the original nonlinear compact schemes `\eqref{sch:Non_CDM}`, `\eqref{sch:coar_equ1}`, and `\eqref{schp:coar_equ1}` admit a "unique solution" satisfying the error estimate, without restricting uniqueness to solutions lying in $B_\delta = [m - \delta, M + \delta]$.
-- **Discrepancy**: The paper's regularity hypothesis `\eqref{Regu:Bihar}` bounds $f, f', f''$ only on the bounded neighborhood $B_\delta = [m - \delta, M + \delta]$ of the exact solution's range, leaving $f$ unconstrained outside $B_\delta$. Consequently, for any time step $\tau_1 > 0$ (no matter how small), one can construct a smooth reaction $f$ satisfying all hypotheses of the theorems (for instance $f(w) = 0$ on $[-1, 1]$ and growing superlinearly outside $[-1, 1]$) such that the original nonlinear compact scheme admits **both** the exact/cut-off solution inside $B_\delta$ and a distinct second solution outside $B_\delta$.
+- **Source statement**: After proving unique solvability and convergence for the cut-off auxiliary scheme using $\bar{f}$, Theorems `thm:Conver_Non_New`, `thm:Conver_Coarse`, and `thmp:Conver_Non` state that the original nonlinear compact schemes Eq. (3.10) (`sch:Non_CDM`), Eq. (4.1) (`sch:coar_equ1`), and Eq. (5.3) (`schp:coar_equ1`) admit a "unique solution" satisfying the error estimate, without restricting uniqueness to solutions lying in $B_\delta = [m - \delta, M + \delta]$.
+- **Discrepancy**: The paper's regularity hypothesis Eq. (3.2) (`Regu:Bihar:e1`) bounds $f, f', f''$ only on the bounded neighborhood $B_\delta = [m - \delta, M + \delta]$ of the exact solution's range, leaving $f$ unconstrained outside $B_\delta$. Consequently, for any time step $\tau_1 > 0$ (no matter how small), one can construct a smooth reaction $f$ satisfying all hypotheses of the theorems (for instance $f(w) = 0$ on $[-1, 1]$ and growing superlinearly outside $[-1, 1]$) such that the original nonlinear compact scheme admits **both** the exact/cut-off solution inside $B_\delta$ and a distinct second solution outside $B_\delta$.
 - **Formalized counterexamples**:
   - `Papers.arxiv_2310_09599.dirichlet_nonlinear_global_nonuniqueness` ([`NonlinearScheme.lean`](Papers/arxiv_2310_09599/NonlinearScheme.lean))
   - `Papers.arxiv_2310_09599.periodic_nonlinear_global_nonuniqueness` ([`PeriodicCoarse.lean`](Papers/arxiv_2310_09599/PeriodicCoarse.lean))
@@ -115,3 +116,20 @@ All items below refer to the compiled LaTeX source `HOC.TG.VariableBDF2.tex` of 
   - `Papers.arxiv_2310_09599.thm_conver_fine_wellposed` ([`TwoGridScheme.lean`](Papers/arxiv_2310_09599/TwoGridScheme.lean))
   - `Papers.arxiv_2310_09599.periodic_coarse_conver` ([`PeriodicCoarse.lean`](Papers/arxiv_2310_09599/PeriodicCoarse.lean))
   - `Papers.arxiv_2310_09599.thmp_conver_non` ([`PeriodicScheme.lean`](Papers/arxiv_2310_09599/PeriodicScheme.lean))
+
+---
+
+### 4. Classical pointwise regularity hypotheses (`IsRegularSolution`, `HasLocalC2Bound`, `cubic_interp_error_*`)
+
+- **Locations**: `HOC.TG.VariableBDF2.tex:252` (Lemma `lem:cubic_error`), `HOC.TG.VariableBDF2.tex:452–460` (Eqs. (3.1)–(3.2)), and `HOC.TG.VariableBDF2.tex:504–515` (Eqs. (3.8)–(3.9)); formalized in [`TruncationError.lean`](Papers/arxiv_2310_09599/TruncationError.lean) (`HasLocalC2Bound` at lines 55–63, `IsRegularSolution` / `IsPeriodicRegularSolution` at lines 601–642) and [`LagrangeInterp.lean`](Papers/arxiv_2310_09599/LagrangeInterp.lean) (`cubic_interp_error_inf` at lines 1285–1295, `cubic_interp_error_L2_periodic` / `cubic_interp_error_L2` at lines 1395–1431).
+- **Convention clarification**: The source paper states Sobolev regularity $u \in C(0,T; H^6(\Omega)) \cap C^3(0,T; L^2(\Omega))$ in Eq. (3.1) and $w \in W^{4,\infty}(\Omega)$ in Lemma `lem:cubic_error`, together with $f \in C^2(B_\delta)$ in Eq. (3.2), and derives the discrete nodal truncation and interpolation error bounds using pointwise Taylor expansions (`HOC.TG.VariableBDF2.tex:504`). In 2D, elements of $C^3(0,T; L^2(\Omega))$ are only defined almost everywhere in space and $H^6(\Omega) \hookrightarrow C^4(\overline{\Omega})$ does not bound sixth derivatives in $L^\infty(\Omega)$, so uniform discrete $L^2$ bounds $\|R_t^n\|_h \le C_6 \tau_n \tau$ and $\|R_s^n\|_h \le C_7 h^4$ over arbitrary spatial meshes require pointwise Taylor-level regularity rather than the stated Sobolev spaces alone. Accordingly, the formalization uses classical pointwise coordinate-slice regularity aligned with the paper's Taylor-expansion proofs:
+  1. **`IsRegularSolution` / `IsPeriodicRegularSolution`** (`TruncationError.lean:601–642`): Assumes $u$ satisfies the PDE pointwise on $[0, L_x] \times [0, L_y] \times [0, T]$ with $u(x,y,t) \in [m, M]$, is $C^3$ (`ContDiffAt ℝ 3`) in time with $|u_{tt}| \le M_{t,2}$ and $|u_{ttt}| \le M_{t,3}$, and is $C^6$ (`ContDiffAt ℝ 6`) along $x$- and $y$-coordinate slices with $|\partial_x^6 u|, |\partial_y^6 u| \le M_{s,6}$. (Interpolation error corollaries `cor_inter_err*`, `thm_conver_fine*`, `periodic_interp_err`, and `thmp_conver_non` also take the explicit fourth-order slice bound $M_4$ on $[0, L_x] \times [0, L_y] \times [0, T]$ matching Lemma `lem:cubic_error`.)
+  2. **`cubic_interp_error_inf` / `cubic_interp_error_L2`** (`LagrangeInterp.lean:1285–1431`, and sharpened variants in [`TwoGridInterp.lean`](Papers/arxiv_2310_09599/TwoGridInterp.lean)): Replaces $w \in W^{4,\infty}(\Omega)$ with pointwise coordinate-slice $C^4$ regularity (`ContDiffAt ℝ 4`) and explicit bound $|\partial_x^4 w|, |\partial_y^4 w| \le M_4$ on $[0, L_x] \times [0, L_y]$ (together with $N_x, N_y \ge 3$ so the four-point cubic stencil is well-defined), yielding the explicit constants $C_1 = \frac{11}{96} M_4$ and $C_2 = \sqrt{L_x L_y}\, C_1$.
+  3. **`HasLocalC2Bound`** (`TruncationError.lean:55–63`): Formalizes $f \in C^2(B_\delta)$ via pointwise `ContDiffAt ℝ 2 f w` for every $w \in B_\delta = [m - \delta, M + \delta]$ so that the unrestricted derivatives `deriv f` and `iteratedDeriv 2 f` are well-defined across the closed interval including its endpoints.
+
+---
+
+### 5. Quantitative smallness guards and residual sign convention
+
+- **Asymptotic $\tau = o(h^{1/2})$ and $\tau = o(H^{1/2})$ conditions**: Where Theorems `thm:Conver_Non_New`, `thm:Conver_Coarse`, Corollary `cor:Inter_err`, and Theorems `thm:Conver_Fine` and `thmp:Conver_Non` assume $\tau = o(h^{1/2})$ or $\tau = o(H^{1/2})$ for sufficiently small stepsizes, the corresponding Lean theorems state the exact quantitative smallness inequalities used in the proofs (e.g., $\sqrt{\rho}\, h^{-1} C_8 (\tau^2 + h^4) \le \delta$, $H \le 1$, $H^{-1}\tau^2 + 2H^3 \le 1$, and $C_{10}(H^{-1}\tau^2 + H^3) \le \delta$), paired with the verified asymptotic corollaries `thm_conver_non_new_asymptotic` ([`NonlinearScheme.lean`](Papers/arxiv_2310_09599/NonlinearScheme.lean)) and `thm_conver_fine_asymptotic` ([`TwoGridScheme.lean`](Papers/arxiv_2310_09599/TwoGridScheme.lean)).
+- **Truncation-error sign convention**: In `HOC.TG.VariableBDF2.tex:502`, the display immediately below Eq. (3.7) (`Non_eq_1`) writes $(R_t^n)_{i,j} = \mathcal{A}_h(u_t - \mathcal{D}_2 U^n)$ and $(R_s^n)_{i,j} = -c \mathcal{A}_h \Delta u + c \Lambda_h U^n$, which is the negation of the residual $+R^n_{i,j}$ in Eq. (3.7), Eq. (3.24), and Eq. (4.7). In [`TruncationError.lean`](Papers/arxiv_2310_09599/TruncationError.lean) (`truncErrT`, `truncErrS` at lines 701–734), we use the algebraically consistent sign $\mathcal{A}_h(\mathcal{D}_2 U^n - u_t^n)$ and $c(\mathcal{A}_h \Delta u^n - \Lambda_h U^n)$ so that Eq. (3.7) holds identically (`exact_residual_eq`, `exact_residual_eq_per`) while all norm bounds in Eqs. (3.8)–(3.9) remain unchanged.

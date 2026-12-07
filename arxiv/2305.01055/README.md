@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2305.01055v2` in Lean 4
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All citations refer to `main.tex` (`arXiv:2305.01055v2`). The items below document the genuine mathematical repairs needed against `arXiv:2305.01055v2`, together with historical notes on `v1`-only items already resolved or removed in `v2`. Every item is accompanied by a compiling Lean 4 counterexample in [`Counterexamples.lean`](Papers/arxiv_2305_01055/Counterexamples.lean), [`ErrataCounterexamples.lean`](Papers/arxiv_2305_01055/ErrataCounterexamples.lean), or [`Subgaussian.lean`](Papers/arxiv_2305_01055/Subgaussian.lean) under all standing hypotheses of the paper.

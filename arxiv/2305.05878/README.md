@@ -1,5 +1,7 @@
 # On Zagreb Indices of Graphs (`arXiv:2305.05878`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Batmend Horoldagva and Kinkar Chandra Das, *On Zagreb indices of graphs* (`arXiv:2305.05878`), covering the compiled manuscript in main.tex through `\end{document}` (line 386; lines 387–462 after `\end{document}` belong to a separate manuscript and are excluded).
 
 ## Formalization Notes
@@ -48,7 +50,7 @@ The headline statements of Section 2 (Lemmas `\label{1r1}` and `\label{1r2}`, Th
 - **Title**: *On Zagreb indices of graphs*
 - **Author(s)**: Batmend Horoldagva, Kinkar Chandra Das
 - **Copyright**: Copyright © 2023 Batmend Horoldagva, Kinkar Chandra Das (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.05878 (`arXiv:2305.05878`); MATCH Commun. Math. Comput. Chem. 85 (2021) 295-301
+- **Source**: https://arxiv.org/abs/2305.05878 (`arXiv:2305.05878v1`); MATCH Commun. Math. Comput. Chem. 85 (2021) 295-301
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

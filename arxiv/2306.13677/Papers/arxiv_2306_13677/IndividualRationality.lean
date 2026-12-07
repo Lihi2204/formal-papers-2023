@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Lang Tong, "Dynamic Net
-   Metering for Energy Communities", arXiv:2306.13677 (v1), https://arxiv.org/abs/2306.13677v1,
+   Metering for Energy Communities", arXiv:2306.13677 (v3), https://arxiv.org/abs/2306.13677v3,
    DOI: https://doi.org/10.1109/TEMPR.2024.3354162. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ public import Papers.arxiv_2306_13677.PricingPolicy
 This module formalizes Appendix C Lemma 1 and its complete nine-zone
 proof (`AppProofs/IndRationality_ProofPayment.tex`, `\label{subeq:case1}`–`\label{subeq:case9}`) of
 Ahmed S. Alahmed and Lang Tong, *Dynamic Net Metering for Energy Communities*
-(`arXiv:2306.13677v1`), under standard Lean axioms:
+(`arXiv:2306.13677v3`), under standard Lean axioms:
 
 1. **Conformity of D-NEM with Axioms 1–4 and Definition 1**:
    `isUniformPayment_dnemPayment`, `isMonotoneCostCausation_dnemPayment`,

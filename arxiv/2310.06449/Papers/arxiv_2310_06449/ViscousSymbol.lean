@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Spectral diagonalization of $A_\sigma(\xi)$ ($\sigma \ge 0$), uniform ellipticity of
 $\theta_\sigma(\xi)$, uniform-in-$(\sigma, T)$ lower bounds on $D_\sigma(\xi)$, and homogeneous
-and inhomogeneous viscous BVP estimates under standard Lean axioms (`arXiv:2310.06449v1`, Sec. 4.1,
+and inhomogeneous viscous BVP estimates under standard Lean axioms (`arXiv:2310.06449v2`, Sec. 4.1,
 `PaperStabGMP.tex:1135-1272`).
 -/
 public section

@@ -12,19 +12,19 @@ module
 
 public import Papers.arxiv_2309_06925.BarTwoOneUnramified
 public import Papers.arxiv_2309_06925.ThreeOneThreeWords
-public import Papers.arxiv_2309_06925.ZhaoLift
 
+import Papers.arxiv_2309_06925.ZhaoLift
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 
 /-!
-# Section 5 Words, Leading-Zero Cut Shift, and LHS Derivations (`arXiv:2309.06925v1`)
+# Section 5 Words, Leading-Zero Cut Shift, and LHS Derivations (`arXiv:2309.06925v3`)
 
 This module develops the word encodings, alternating motivic sums, leading-zero Goncharov cut
 factorization, and period-6 left-hand side derivation formulas for Section 5 of Ce Xu and Jianqiang
-Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309.06925v1`).
+Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309.06925v3`).
 
 ## Main declarations
 
@@ -47,10 +47,8 @@ Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309.06925v1`)
 
 ## Source correspondence
 
-Corresponds to Section 5 (`\label{equ:D_rbar21bar2}`, `\label{equ:D_rbar21k}`) of
-`main.tex` (`arXiv:2309.06925v1`):
-- Equations `(5.5)` (`\label{equ:D_rbar21bar2}`), `(5.7)` (`\label{equ:inductUsebar21bar2}`),
-  `(5.11)` (`\label{equ:D_rbar21k}`), and `(5.13)` (`\label{equ:D_6n+3-bar21k}`):
+Corresponds to Section 5 of `main.tex` (`arXiv:2309.06925v3`):
+- Equations `(5.5)`, `(5.7)`, `(5.11)`, and `(5.13)`:
   `deriv_mod_three_idxBar21Bar2`, `deriv_mod_five_idxBar21Bar2`, `deriv_mod_three_idxBar21`,
   `deriv_mod_five_idxBar21`, `deriv_mod_one_idxBar21`
 
@@ -62,7 +60,7 @@ endpoints and evaluate to explicit boundary pure tensors rather than $0$; see `B
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 
@@ -73,7 +71,7 @@ open Finset MultipleZeta PaperLib.MultipleZeta TensorProduct
 section BarTwoOneWords
 
 /-- Composition $(3_a, 2, 3_{m - a})$ of weight $3m + 2$ for $a \le m$. -/
-def threeTwoThreeList (m a : ℕ) : List ℕ :=
+@[expose] def threeTwoThreeList (m a : ℕ) : List ℕ :=
   List.replicate a 3 ++ [2] ++ List.replicate (m - a) 3
 
 theorem threeTwoThreeList_def (m a : ℕ) :
@@ -135,7 +133,7 @@ theorem isAdmissible_threeTwoThreeList (m a : ℕ) :
 
 /-- Level-two word $(1, 0, 0)_a \cdot (1, 0) \cdot (1, 0, 0)_b$ representing
 $\zeta(3_a, 2, 3_b)$. -/
-def word323 (a b : ℕ) : List LevelTwoLetter :=
+@[expose] def word323 (a b : ℕ) : List LevelTwoLetter :=
   word3 a ++ [.pos, .zero] ++ word3 b
 
 theorem word323_def (a b : ℕ) :
@@ -324,7 +322,7 @@ theorem cutQuot_replicate_zero_append_add (c r p : ℕ) (w : List LevelTwoLetter
 
 /-- Shifted Goncharov cut sum on `List.replicate c .zero ++ w` over cuts starting at positions
 `c + p` (`p < w.length + 1 - r`). -/
-noncomputable def cutSumShift (c r : ℕ) (w : List LevelTwoLetter) :
+@[expose] noncomputable def cutSumShift (c r : ℕ) (w : List LevelTwoLetter) :
     TensorProduct ℚ (motivicLiePiece r) MotivicEulerSum :=
   ∑ p ∈ Finset.range (w.length + 1 - r),
     cutTerm r .zero (List.replicate c .zero ++ w) .pos (c + p)
@@ -382,26 +380,26 @@ section AlternatingSums
 
 /-- Alternating motivic sum $\sum_{\alpha+\beta=\ell} (-1)^\alpha
 \zeta^{\mathfrak{m}}(3_\alpha, 2, 3_\beta)$ of weight $3\ell + 2$. -/
-noncomputable def sumAltMotivicThreeTwoThree (l : ℕ) : MotivicEulerSum :=
+@[expose] noncomputable def sumAltMotivicThreeTwoThree (l : ℕ) : MotivicEulerSum :=
   ∑ a ∈ Finset.range (l + 1),
     ((-1 : ℚ) ^ a) • motivicMZV 0 (threeTwoThreeList l a) (pos_threeTwoThreeList l a)
 
 /-- Shifted alternating motivic sum $\sum_{\alpha+\beta=k-1} (-1)^\alpha
 \zeta_1^{\mathfrak{m}}(3_\alpha, 2, 3_\beta)$ of weight $3k$ (vanishing at $k = 0$). -/
-noncomputable def sumAltMotivicOneThreeTwoThree (k : ℕ) : MotivicEulerSum :=
+@[expose] noncomputable def sumAltMotivicOneThreeTwoThree (k : ℕ) : MotivicEulerSum :=
   ∑ a ∈ Finset.range k,
     ((-1 : ℚ) ^ a) • motivicMZV 1 (threeTwoThreeList (k - 1) a) (pos_threeTwoThreeList (k - 1) a)
 
 /-- Lie-projected alternating sum $\sum_{\alpha+\beta=q} (-1)^\alpha
 \zeta^{\mathfrak{l}}(3_\alpha, 2, 3_\beta)$ in degree $3q + 2$. -/
-noncomputable def sumAltLieThreeTwoThree (q : ℕ) : motivicLiePiece (3 * q + 2) :=
+@[expose] noncomputable def sumAltLieThreeTwoThree (q : ℕ) : motivicLiePiece (3 * q + 2) :=
   ∑ a ∈ Finset.range (q + 1),
     ((-1 : ℚ) ^ a) •
       motivicProjLie (3 * q + 2) (motivicMZV 0 (threeTwoThreeList q a) (pos_threeTwoThreeList q a))
 
 /-- Lie-projected shifted alternating sum $\sum_{\alpha+\beta=q-1} (-1)^\alpha
 \zeta_1^{\mathfrak{l}}(3_\alpha, 2, 3_\beta)$ in degree $3q$. -/
-noncomputable def sumAltLieOneThreeTwoThree (q : ℕ) : motivicLiePiece (3 * q) :=
+@[expose] noncomputable def sumAltLieOneThreeTwoThree (q : ℕ) : motivicLiePiece (3 * q) :=
   ∑ a ∈ Finset.range q,
     ((-1 : ℚ) ^ a) •
       motivicProjLie (3 * q)

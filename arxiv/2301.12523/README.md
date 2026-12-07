@@ -1,42 +1,44 @@
 # Generalized Subspace Subcodes in the Rank Metric
 
-Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the theoretical results in *Generalized Subspace Subcodes in the Rank Metric* (`arXiv:2301.12523v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the theoretical results in *Generalized Subspace Subcodes in the Rank Metric* (`arXiv:2301.12523v2`).
 
 ## Source & Attribution
 
 - **Title**: *Generalized Subspace Subcodes in the Rank Metric*
 - **Author(s)**: Ousmane Ndiaye, Peter Arnaud Kidoudou, and Hervé Tale Kalachi
 - **Copyright**: Copyright © 2023 Ousmane Ndiaye, Peter Arnaud Kidoudou, and Hervé Tale Kalachi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.12523 (`arXiv:2301.12523v1`); arXiv cs.IT / math.IT (2023)
+- **Source**: https://arxiv.org/abs/2301.12523 (`arXiv:2301.12523v2`); arXiv cs.IT / math.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2301_12523.lean`, `Papers/arxiv_2301_12523/*.lean`) and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized**: All mathematical definitions, propositions, lemmas, theorems, corollaries, generator/parity-check matrix constructions (Algorithm 1), parent-code embeddings, and cryptographic matrix-code equivalence formulations from Sections 2–6 of `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v1`), placed inside `namespace Papers.arxiv_2301_12523` on canonical `TauCeti.LinearCode`, `RankMetric` (`PaperLib.InformationTheory.Coding.{Gabidulin, LinearizedGabidulin, GabidulinDual}`), `FiniteField.mooreMatrix`, and `Mathlib` linear-algebra carriers.
+- **Formalized**: All mathematical definitions, propositions, lemmas, theorems, corollaries, generator/parity-check matrix constructions (Algorithm 1), parent-code embeddings, and cryptographic matrix-code equivalence formulations from Sections 2–6 of `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v2`), placed inside `namespace Papers.arxiv_2301_12523` on canonical `TauCeti.LinearCode`, `RankMetric` (`PaperLib.InformationTheory.Coding.{Gabidulin, LinearizedGabidulin, GabidulinDual}`), `FiniteField.mooreMatrix`, and `Mathlib` linear-algebra carriers.
 - **Repaired statements**: Four statement discrepancies in Sections 2.2, 4.2, and 5 (detailed under `## Formalization Notes` below) are formalized in both their repaired forms and explicit Lean counterexamples under standard Lean axioms.
 
 ## Formalization Notes
 
-All items below refer strictly to the compiled source `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v1`).
+All items below refer strictly to the compiled source `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v2`).
 
-1. **Punctured minimum-distance upper bound when $|\mathcal{I}| \ge d$** (Proposition 1, `Geralized_suspace_subcode.tex:195-199`, `arXiv:2301.12523v1`):
+1. **Punctured minimum-distance upper bound when $|\mathcal{I}| \ge d$** (Proposition 1, `Geralized_suspace_subcode.tex:195-199`, `arXiv:2301.12523v2`):
    - **Note**: Proposition 1 states $d - |\mathcal{I}| \le d' \le d$ for $Punct_{\mathcal{I}}(\mathcal{C})$ without restricting $|\mathcal{I}|$. When $|\mathcal{I}| \ge d$, puncturing can annihilate a minimum-weight codeword while leaving higher-weight words nonzero, yielding $d' > d$.
    - **Counterexample**: `Papers.arxiv_2301_12523.exists_hammingMinDist_lt_hammingMinDist_puncture_compl` (`Papers/arxiv_2301_12523/Preliminaries.lean`) exhibits a `[3, 2, 1]`-code over any field punctured at $\mathcal{I} = \{0\}$ ($|\mathcal{I}| = 1 = d$) whose punctured code is `[2, 1, 2]` with $d' = 2 > 1 = d$.
    - **Repaired form**: Restricting to $|\mathcal{I}| < d$ or preserving code dimension ($\dim Punct_{\mathcal{I}}(\mathcal{C}) = \dim \mathcal{C}$) restores $d' \le d$, proved in `Papers.arxiv_2301_12523.hammingMinDist_puncture_compl_le` and `Papers.arxiv_2301_12523.hammingMinDist_puncture_compl_le_of_finrank_eq`.
 
-2. **Common ambient subspace hypothesis in Lemma 1 and Theorem 4.1** (`Geralized_suspace_subcode.tex:550-612`, `arXiv:2301.12523v1`):
+2. **Common ambient subspace hypothesis in Lemma 1 and Theorem 4.1** (`Geralized_suspace_subcode.tex:550-612`, `arXiv:2301.12523v2`):
    - **Note**: Lemma 1 (lines 550–555) and Theorem 4.1 (lines 601–606) are stated for arbitrary $\mathbb{F}_q$-subspaces $V_1, \dots, V_n \le \mathbb{F}_{q^m}$ of dimensions $s_1, \dots, s_n \le m$ with $\sum_i s_i > m(n - k)$, while their proofs (lines 557–560) invoke the common-basis representation $\mathbf{c} = (\beta_1, \dots, \beta_{s_n})\mathbf{U}$ (explicitly stated as an inclusion chain in Section 5, line 655). Without containment in a common $s$-dimensional $\mathbb{F}_q$-subspace ($s = \max_i s_i$), both the injective map into $\mathcal{B}_W$ and the upper bound $q^{m(s - d + 1)}$ fail under all stated hypotheses.
    - **Counterexamples**: `Papers.arxiv_2301_12523.exists_natCard_rgssCode_gabidulin_gt_upper_bound` and `Papers.arxiv_2301_12523.exists_not_injective_rgssCode_into_parentGabidulinCode` (`Papers/arxiv_2301_12523/ErrataCounterexamples.lean`) construct $F = \mathbb{F}_2$, $L = \mathbb{F}_8$ ($m = 3$), $n = 3$, $k = 2$, $d = 2$, and $2$-dimensional subspaces $V_i = h_i^{-1} U$ satisfying $\sum_i s_i = 6 > 3 = m(n - k)$ and $\max_i s_i = 2 = d$, where $|\mathrm{RGSS}_W(\mathrm{Gab}_2(\mathbf{g}))| \ge 16 > 8 = 2^{3(2 - 2 + 1)}$ and no injective map into any $[2, 1, 2]$-parent code $\mathcal{B}_W$ exists.
    - **Repaired form**: Assuming $\forall l,\, V_l \le \mathrm{span}_F(\beta_1, \dots, \beta_s)$ (or nestedness / containment in a common $s$-dimensional ambient subspace) restores the injective parent embedding and two-sided bounds (`Papers.arxiv_2301_12523.exists_rgssParentMap_into_parentGabidulinCode`, `natCard_rgssCode_gabidulin_bounds`, `natCard_rgssCode_gabidulin_bounds_of_nested`, `natCard_rgssCode_gabidulin_bounds_of_ambient_sup`, with joint witness `exists_rgss_gabidulin_bounds_witness`). The Gabidulin–Loidreau specialization ($V_l = V$, Corollary 4) holds unconditionally (`natCard_subspaceSubcode_gabidulin_bounds_of_lt`).
 
-3. **Block-power formula in the expanded Gabidulin generator matrix proposition** (Proposition 6, `Geralized_suspace_subcode.tex:621-623`, `arXiv:2301.12523v1`):
+3. **Block-power formula in the expanded Gabidulin generator matrix proposition** (Proposition 6, `Geralized_suspace_subcode.tex:621-623`, `arXiv:2301.12523v2`):
    - **Note**: Proposition 6 writes the $(i, j)$ block of the expanded generator matrix of $\mathrm{Gab}_k(\mathbf{g})$ from basis $B$ with respect to $(B_1, \dots, B_n)$ as $\mathbf{M}_{g_j}^{q^{i-1}}$, where $\mathbf{M}_{g_j}^T = \mathcal{M}_{B, B_j}(\theta_{g_j})$. Raising $\mathbf{M}_{g_j}$ to the $q^{i-1}$-th power composes mismatched bases whenever $B_j \ne B$.
    - **Counterexample**: `Papers.arxiv_2301_12523.exists_not_isGeneratorMatrix_blockPow_gabidulin` (`Papers/arxiv_2301_12523/ErrataCounterexamples.lean`) exhibits $B, B_j, \mathbf{g}$ over $\mathbb{F}_8/\mathbb{F}_2$ for which row `(1, 0)` of the unfactored block-power matrix expands a vector outside $\mathrm{Gab}_2(\mathbf{g})$.
    - **Repaired form**: The literal block-power matrix holds when $B_j = B$ (`Papers.arxiv_2301_12523.isGeneratorMatrix_blockPow_gabidulin_self`), and for general $B_j$ the $(i, j)$ block factors as $\mathbf{M}_{B, B}(g_j)^{q^i} Q_j$ (`expGenMat_gabidulinGenMat_block_factor`, `isGeneratorMatrix_blockPow_mul_changeOfBasis_gabidulin`).
 
-4. **Direction of the minimum rank distance inequality in Section 5** (Proposition 7 proof, `Geralized_suspace_subcode.tex:671`, `arXiv:2301.12523v1`):
+4. **Direction of the minimum rank distance inequality in Section 5** (Proposition 7 proof, `Geralized_suspace_subcode.tex:671`, `arXiv:2301.12523v2`):
    - **Note**: After proving that $f_{\mathbf{b}}$ embeds $\mathrm{RGSS}_W(\mathrm{Gab}_k(\mathbf{g}))$ rank-isometrically into $P_{\mathrm{RGSS}_W(\mathrm{Gab}_k(\mathbf{g}))}$, the proof at line 671 writes that the minimum distance of $\mathrm{RGSS}_W(\mathrm{Gab}_k(\mathbf{g}))$ is smaller than that of $P_{\mathrm{RGSS}_W(\mathrm{Gab}_k(\mathbf{g}))}$. Inclusion reverses the minimum-distance inequality to $d_R(P_{\mathrm{RGSS}_W(\mathrm{Gab}_k(\mathbf{g}))}) \le d_R(\mathrm{RGSS}_W(\mathrm{Gab}_k(\mathbf{g})))$.
    - **Counterexample**: `Papers.arxiv_2301_12523.exists_rankMinDist_parentCode_lt_rgssCode` (`Papers/arxiv_2301_12523/ErrataCounterexamples.lean`) constructs a $[3, 2, 2]$-Gabidulin code over $\mathbb{F}_{64}/\mathbb{F}_2$ with $V_0 = V_1 = V_2 \cong \mathbb{F}_8$ whose RGSS code has minimum rank distance `3` while its parent code has minimum rank distance `2`.
    - **Repaired form**: `Papers.arxiv_2301_12523.rankMinDist_parentGabidulinCode_le_rgssCode` proves $d_R(P_{\mathrm{RGSS}_W(\mathrm{Gab}_k(\mathbf{g}))}) \le d_R(\mathrm{RGSS}_W(\mathrm{Gab}_k(\mathbf{g})))$ whenever $\mathrm{RGSS}_W(\mathrm{Gab}_k(\mathbf{g})) \ne \bot$.

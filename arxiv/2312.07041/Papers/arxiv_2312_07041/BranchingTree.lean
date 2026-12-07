@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gioni Mexi, Somayeh Shamsi, Mathieu Besançon,
 Pierre Le Bodic, "Probabilistic Lookahead Strong Branching via a Stochastic Abstract Branching
-Model", arXiv:2312.07041 (v1), https://arxiv.org/abs/2312.07041v1. Original paper copyright (c) 2023
+Model", arXiv:2312.07041 (v4), https://arxiv.org/abs/2312.07041v4. Original paper copyright (c) 2023
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Abstract Branching Trees and MVB/SVB Tree Sizes
 
 This module formalizes the deterministic abstract branch-and-bound tree model of Mexi, Shamsi,
-Besançon, and Le Bodic (`arXiv:2312.07041v1`, Section 3.1) under standard Lean axioms:
+Besançon, and Le Bodic (`arXiv:2312.07041v4`, Section 3.1) under standard Lean axioms:
 
 - Full binary abstract branch-and-bound trees (`BranchingTree`), node/leaf/branch counts, perfect
   single-variable trees (`perfectTree`), binary path addressing (`List Bool`), recursive and
@@ -47,7 +47,7 @@ Besançon, and Le Bodic (`arXiv:2312.07041v1`, Section 3.1) under standard Lean 
 
 ## Source correspondence
 
-Corresponds to `arXiv:2312.07041v1` (`dynamiclookahead.tex`):
+Corresponds to `arXiv:2312.07041v4` (`dynamiclookahead.tex`):
 - Section 3.1 (Definition 1, MVB & SVB models): `BranchingTree`, `perfectTree`,
   `BranchingTree.nodeGap`, `nodeGap_append_left`, `nodeGap_append_right`,
   `BranchingTree.ClosesGap`, `minMVBSize`, `svbSize`.

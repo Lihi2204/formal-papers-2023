@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abel Douzal and Ferdinand Jacobé de
-   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v1),
+   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v2),
    https://arxiv.org/abs/2306.02041. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Convex.Measure
 # Continuity Analysis of Auxiliary Operators and Catalogued Convexity Measures
 
 This module formalizes Section 4.3 (lines 369–431) of Abel Douzal and Ferdinand Jacobé de
-Naurois, *Continuous Convexity Measures* (arXiv:2306.02041v1), establishing which auxiliary
+Naurois, *Continuous Convexity Measures* (arXiv:2306.02041v2), establishing which auxiliary
 operators and catalogued convexity measures are continuous or discontinuous with respect to the
 Hausdorff metric, together with sharp domain restrictions for `ce` and `volume.real`.
 
@@ -53,7 +53,7 @@ Hausdorff metric, together with sharp domain restrictions for `ce` and `volume.r
 
 ## Source correspondence
 
-References to `main_eng.tex` (`arXiv:2306.02041v1`):
+References to `main_eng.tex` (`arXiv:2306.02041v2`):
 - Section 4.3 (lines 370–395): auxiliary continuity claims for balls, convex hulls, Lebesgue
   volume, distance, and suprema over convex subsets.
 - Section 4.3 (lines 396–431, summary table at lines 417–431): continuity and discontinuity
@@ -106,7 +106,7 @@ section AuxiliaryContinuity
 
 /-- The closed-ball operator `(x, r) ↦ NonemptyCompacts.closedBall x r` is continuous from
 `E × ℝ≥0` to `NonemptyCompacts E` for any proper real normed space `E`. Note that line 375 of
-arXiv:2306.02041v1 prints the open ball `{y | dist x y < r}`, which is neither compact nor
+arXiv:2306.02041v2 prints the open ball `{y | dist x y < r}`, which is neither compact nor
 nonempty when `r = 0`. -/
 theorem continuous_closedBall_compacts {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [ProperSpace E] :
@@ -551,7 +551,7 @@ private lemma tendsto_cubeNetNontrivial {n : ℕ} (hn : 1 ≤ n) :
 
 /-- For every `n ≥ 1`, real-valued Lebesgue volume `volume.real` is discontinuous on
 `NonemptyCompacts (EuclideanSpace ℝ (Fin n))` (refuting the claim at line 385 of
-arXiv:2306.02041v1). -/
+arXiv:2306.02041v2). -/
 theorem not_continuous_volumeReal_compacts {n : ℕ} (hn : 1 ≤ n) :
     ¬ Continuous (fun A : NonemptyCompacts (EuclideanSpace ℝ (Fin n)) ↦
       volume.real (A : Set (EuclideanSpace ℝ (Fin n)))) :=
@@ -580,7 +580,7 @@ private lemma infinite_segment_of_ne {E : Type*} [NormedAddCommGroup E] [NormedS
   refine ((Set.Icc_infinite zero_lt_one).image fun a _ b _ h ↦ hinj h).mono ?_
   rintro _ ⟨t, ht, rfl⟩; rw [segment_eq_image_lineMap]; exact ⟨t, ht, rfl⟩
 
-/-- Refutation of lines 387–394 of arXiv:2306.02041v1: for `n ≥ 1`, even with the continuous
+/-- Refutation of lines 387–394 of arXiv:2306.02041v2: for `n ≥ 1`, even with the continuous
 functional `φ K := Metric.diam (K : Set _)`, the map `A ↦ sSup (φ '' {K convex ⊆ A})` is
 discontinuous on `NontrivialCompacts (EuclideanSpace ℝ (Fin n))` (it vanishes identically on finite
 nontrivial approximations of `[0, 1]^n`, while equaling `Metric.diam [0, 1]^n ≥ 1` at `[0, 1]^n`).
@@ -642,7 +642,7 @@ theorem not_continuous_sSup_convex_diam {n : ℕ} (hn : 1 ≤ n) :
 
 /-- For every `n ≥ 1`, `env` is discontinuous even on the positive convex-hull-volume domain
 `{A : NonemptyCompacts (EuclideanSpace ℝ (Fin n)) | 0 < volume.real (convexHull ℝ (A : Set _))}`
-(refuting line 407 and Table 1 at line 421 of arXiv:2306.02041v1). -/
+(refuting line 407 and Table 1 at line 421 of arXiv:2306.02041v2). -/
 theorem not_continuousOn_env_pos_hull_volume {n : ℕ} (hn : 1 ≤ n) :
     ¬ ContinuousOn (env (E := EuclideanSpace ℝ (Fin n)))
       {A : NonemptyCompacts (EuclideanSpace ℝ (Fin n)) |
@@ -977,7 +977,7 @@ theorem not_continuous_prob_nontrivial {n : ℕ} (hn : 1 ≤ n) :
 
 /-- For every `n ≥ 1`, `ci` is discontinuous even when restricted to the positive-volume domain
 `{A : NonemptyCompacts (EuclideanSpace ℝ (Fin n)) | 0 < volume.real (A : Set _)}` (refuting line
-413 and Table 1 at line 421 of arXiv:2306.02041v1). -/
+413 and Table 1 at line 421 of arXiv:2306.02041v2). -/
 theorem not_continuousOn_ci_pos_volume {n : ℕ} (hn : 1 ≤ n) :
     ¬ ContinuousOn (ci (E := EuclideanSpace ℝ (Fin n)))
       {A : NonemptyCompacts (EuclideanSpace ℝ (Fin n)) |

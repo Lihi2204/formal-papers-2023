@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han,
-   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v1),
+   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v2),
    https://arxiv.org/abs/2305.09318. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Exact total variation identities (Equations (2)–(3)),
 asymptotic vanishing bounds via soft covering, strong perception triangle bound, and the
 codebook-averaged product identity $\mathbb{E}_{\mathcal{C}^{(n)}}[\mathbf{Q}_{X^n Y^n}] =
-\bar{P}_{XY}^{\otimes n}$ from Niu–Gündüz–Bai–Han (`arXiv:2305.09318v1`, Section IV,
+\bar{P}_{XY}^{\otimes n}$ from Niu–Gündüz–Bai–Han (`arXiv:2305.09318v2`, Section IV,
 lines 440–520).
 
 ## Main declarations

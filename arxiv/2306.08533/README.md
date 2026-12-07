@@ -1,17 +1,19 @@
 # Early-Stopped Technique for BCH Decoding Algorithm Under Tolerant Fault Probability
 
-Lean 4 formalization of `arXiv:2306.08533v1`, proved under standard Lean axioms (`propext`,
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2306.08533v4`, proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external custom axioms.
 
 ## Formalization Notes
 
 The following statement discrepancies and parameter-convention notes were identified while
 formalizing the compiled source `esbm010821.tex`
-(`arXiv:2306.08533v1`). Each item is paired with both an amended statement and a compiling
+(`arXiv:2306.08533v4`). Each item is paired with both an amended statement and a compiling
 counterexample on canonical carriers inside `namespace Papers.arxiv_2306_08533`.
 
 1. **Shortened window length `$t - l_u - 1$` in `Condition 1` (`esbm010821.tex`, Section 2, line 101)**
-   - **Source text (`arXiv:2306.08533v1`)**: `Condition 1` states that after the $u$-th iteration
+   - **Source text (`arXiv:2306.08533v4`)**: `Condition 1` states that after the $u$-th iteration
      of the Berlekamp--Massey algorithm with register length $l_u$, any discrepancies in the next
      $t - l_u - 1$ iterations are zero.
    - **Formalization note**: Consistent with Chen (`IEEE Trans. Inf. Theory` 27(2), 1981) and
@@ -27,7 +29,7 @@ counterexample on canonical carriers inside `namespace Papers.arxiv_2306_08533`.
      `not_condition1_short_window_of_t_sub_l_sub_one` (`ChenLiuDecoding.lean`).
 
 2. **Reversed BCH code inclusion `$\zeta^{v+\kappa} \subset \zeta$` in `Heuristic 1` and Equation (1) (`esbm010821.tex`, Sections 2.1–2.2, lines 107, 110, 113)**
-   - **Source text (`arXiv:2306.08533v1`)**: `Heuristic 1` writes $\zeta^{v+\kappa} \subset \zeta$
+   - **Source text (`arXiv:2306.08533v4`)**: `Heuristic 1` writes $\zeta^{v+\kappa} \subset \zeta$
      for a BCH code $\zeta$ of minimum distance $d \ge 2t + 1$ and a relaxed code
      $\zeta^{v+\kappa}$ of minimum distance $d_s \ge v + \kappa$ with $v + \kappa \le 2t$, and
      lines 110 and 113 consider $c \in \zeta^{v+\kappa} - \zeta$.
@@ -44,7 +46,7 @@ counterexample on canonical carriers inside `namespace Papers.arxiv_2306_08533`.
      `bch31_nested_tower_params` (`GF32Benchmark.lean`).
 
 3. **Translation distance typo `$d(r, c) = d(\xi, c)$` in `Heuristic 2` (`esbm010821.tex`, Section 2.1, line 108)**
-   - **Source text (`arXiv:2306.08533v1`)**: For $r = c + \xi$, line 108 writes
+   - **Source text (`arXiv:2306.08533v4`)**: For $r = c + \xi$, line 108 writes
      $d(r, c) = d(\xi, c)$.
    - **Formalization note**: Translation invariance of Hamming distance gives
      $d_{\mathrm{H}}(c + \xi, c) = d_{\mathrm{H}}(\xi, 0) = \mathrm{wt}_{\mathrm{H}}(\xi)$
@@ -58,7 +60,7 @@ counterexample on canonical carriers inside `namespace Papers.arxiv_2306_08533`.
      `not_hammingDist_add_eq_hammingDist_err` (`MalfunctionPartitions.lean`).
 
 4. **Omitted derivative in the Bregman expansion of `$E(\lambda, \varepsilon)$` in Equation (6) (`esbm010821.tex`, Section 2.2, line 136)**
-   - **Source text (`arXiv:2306.08533v1`)**: Line 136 prints
+   - **Source text (`arXiv:2306.08533v4`)**: Line 136 prints
      $E(\lambda, \varepsilon) = H(\varepsilon) + (\lambda - \varepsilon)H(\varepsilon) - H(\lambda)$
      above the binary KL divergence formula on line 137.
    - **Formalization note**: The middle coefficient is the derivative
@@ -70,7 +72,7 @@ counterexample on canonical carriers inside `namespace Papers.arxiv_2306_08533`.
      `relEntropyRate_missing_deriv_counterexample` (`FaultApproximations.lean`).
 
 5. **Sign inversion for `$\lambda_2 \le \varepsilon$` and summation upper limit `$s \le t - \kappa$` vs. `$s \le t$` in Equations (4)–(5) (`esbm010821.tex`, Section 2.2, lines 127, 132 & Section 4, lines 207–219)**
-   - **Source text (`arXiv:2306.08533v1`)**: Equations (4) and (5) write $\sum_{s=0}^t$, and
+   - **Source text (`arXiv:2306.08533v4`)**: Equations (4) and (5) write $\sum_{s=0}^t$, and
      Figure 4 (`ESBM.eps`) plots the relative-entropy estimate across
      $\varepsilon \in [10^{-5}, 10^{-2}]$ for $(n, m, t, \kappa) = (16384, 14, 72, 6)$.
    - **Formalization note**: (a) Because $p \mapsto E(p, \varepsilon)$ is strictly decreasing on
@@ -89,7 +91,7 @@ counterexample on canonical carriers inside `namespace Papers.arxiv_2306_08533`.
      `malfunctionKLApprox_sum_limit_ne` (`FaultKLBounds.lean`).
 
 6. **Section 4 numerical attributions and parameter conventions (`esbm010821.tex`, Abstract line 64, Section 4 lines 201, 207, 214, 220 & Figures 2–4)**
-   - **Source text (`arXiv:2306.08533v1`)**: (a) Line 201 attributes the $(31, 5, 3)$ bound
+   - **Source text (`arXiv:2306.08533v4`)**: (a) Line 201 attributes the $(31, 5, 3)$ bound
      $1.25562 \times 10^{-4}$ in Figure 2 (`BCHt4.eps`) to Equation (4). (b) Line 207 reports peak
      values $1.63752 \times 10^{-12}$, $1.7629 \times 10^{-15}$, $1.77413 \times 10^{-18}$,
      $1.7005 \times 10^{-21}$, and $1.85605 \times 10^{-26}$ for $\kappa = 1, 2, 3, 4, 6$ at
@@ -120,7 +122,7 @@ counterexample on canonical carriers inside `namespace Papers.arxiv_2306_08533`.
 - **Title**: *Early-Stopped Technique for BCH Decoding Algorithm Under Tolerant Fault Probability*
 - **Author(s)**: Hong-fu Chou
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2306.08533 (`arXiv:2306.08533v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2306.08533 (`arXiv:2306.08533v4`); arXiv cs.IT (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -129,7 +131,7 @@ counterexample on canonical carriers inside `namespace Papers.arxiv_2306_08533`.
 
 Every mathematical definition, decoding algorithm, stopping condition, supercode partition,
 fault-probability approximation, complexity formula, algebraic trace, and numerical benchmark in
-`arXiv:2306.08533v1` is formalized inside `namespace Papers.arxiv_2306_08533` under standard
+`arXiv:2306.08533v4` is formalized inside `namespace Papers.arxiv_2306_08533` under standard
 Lean axioms (the non-mathematical hardware photograph in Figure 5, `825ca.eps`, has no
 mathematical statement beyond the USB 2.0 multi-block reliability bound formalized in
 `NumericalBounds.lean`):
@@ -204,4 +206,4 @@ mathematical statement beyond the USB 2.0 multi-block reliability bound formaliz
      USB 2.0 test samples).
 
 See `## Formalization Notes` for collegial formalization notes on typographical and
-parameter-convention discrepancies in `arXiv:2306.08533v1`.
+parameter-convention discrepancies in `arXiv:2306.08533v4`.

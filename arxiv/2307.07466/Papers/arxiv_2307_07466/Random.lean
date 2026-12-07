@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Masha Naslidnyk, Motonobu Kanagawa, Toni
    Karvonen, Maren Mahsereci, "Comparing Scale Parameter Estimators for Gaussian Process
    Interpolation with the Brownian Motion Prior: Leave-One-Out Cross Validation and Maximum
-   Likelihood", arXiv:2307.07466 (v1), https://arxiv.org/abs/2307.07466, DOI:
+   Likelihood", arXiv:2307.07466 (v3), https://arxiv.org/abs/2307.07466, DOI:
    https://doi.org/10.1137/23M1586884. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 
 This module formalizes Theorems 11, 12, and 15 in Section 4.2,
 Section 4.3, Section 7.3, and
-Section 7.4 of `arXiv:2307.07466v1`:
+Section 7.4 of `arXiv:2307.07466v3`:
 
 1. **Expected LOO-CV rate**:
    $\mathbb{E}[\hat{\sigma}_{\mathrm{CV}}^2] = \Theta(N^{1 - \min\{2(l + H), 3\}})$ across

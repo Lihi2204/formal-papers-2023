@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Naoki Marumo, Takeru Matsuda, and Yuto Miyatake, "Modelling the discretization error of initial
-value problems using the Wishart distribution", arXiv:2306.04084 (v1),
-https://arxiv.org/abs/2306.04084v1. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
+value problems using the Wishart distribution", arXiv:2306.04084 (v2),
+https://arxiv.org/abs/2306.04084v2. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
 and Yuto Miyatake, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ This module formalizes the rooted directed acyclic graph (DAG) setup, strongly c
 estimation problem `(4)`, extended-real precision reformulation `(5)` on both `Matrix` and
 `Matrix.SymmFrobenius`, and uniqueness of the primal minimizer from Section 3 of Naoki Marumo,
 Takeru Matsuda, and Yuto Miyatake, *Modelling the discretization error of initial value problems
-using the Wishart distribution* (`arXiv:2306.04084v1`).
+using the Wishart distribution* (`arXiv:2306.04084v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ All declarations live in `namespace Papers.arxiv_2306_04084`.
 
 ## Source correspondence
 
-- `arxiv_v2.tex` (`arXiv:2306.04084v1`, Section 3):
+- `arxiv_v2.tex` (`arXiv:2306.04084v2`, Section 3):
   - Lines 346–348, 379, footnote on line 528: `IsRootedDag`, `IsRootedDag.not_adj_zero`,
     `IsRootedDag.exists_adj_of_ne_zero`, `digraphIncidence`, `sum_digraphIncidence_smul_eq`,
     `sum_trace_mul_sum_digraphIncidence`.

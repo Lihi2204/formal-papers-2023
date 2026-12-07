@@ -1,16 +1,18 @@
-# Dynamic Net Metering for Energy Communities (`arXiv:2306.13677v1`)
+# Dynamic Net Metering for Energy Communities (`arXiv:2306.13677v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization of the mathematical definitions, axioms, pricing policies, propositions, lemmas, theorems, and analytical examples of:
 
-> Ahmed S. Alahmed and Lang Tong, **"Dynamic Net Metering for Energy Communities"**, `arXiv:2306.13677v1` (published in *IEEE Transactions on Energy Markets, Policy and Regulation*, vol. 2, no. 1, pp. 41–53, March 2024, DOI: `10.1109/TEMPR.2024.3354162`).
+> Ahmed S. Alahmed and Lang Tong, **"Dynamic Net Metering for Energy Communities"**, `arXiv:2306.13677v3` (published in *IEEE Transactions on Energy Markets, Policy and Regulation*, vol. 2, no. 1, pp. 41–53, March 2024, DOI: `10.1109/TEMPR.2024.3354162`).
 
 ## Formalization Notes
 
-All formalization notes discovered in the compiled LaTeX source of Ahmed S. Alahmed and Lang Tong, *Dynamic Net Metering for Energy Communities* (`arXiv:2306.13677v1`), are minor Case-1 discrepancies. Every item below is explicitly refuted (where falsifiable) and amended on canonical carriers in `Papers/arxiv_2306_13677/`, with all downstream theorems proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All formalization notes discovered in the compiled LaTeX source of Ahmed S. Alahmed and Lang Tong, *Dynamic Net Metering for Energy Communities* (`arXiv:2306.13677v3`), are minor Case-1 discrepancies. Every item below is explicitly refuted (where falsifiable) and amended on canonical carriers in `Papers/arxiv_2306_13677/`, with all downstream theorems proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Reversed KKT multiplier signs in device stationarity (`AppProofs/Equilibrium_proof.tex:14,18`)
 
-* **Source claim**: `AppProofs/Equilibrium_proof.tex` lines 14 and 18 (`arXiv:2306.13677v1`) write the lower-level device KKT stationarity condition as
+* **Source claim**: `AppProofs/Equilibrium_proof.tex` lines 14 and 18 (`arXiv:2306.13677v3`) write the lower-level device KKT stationarity condition as
   `L_{ik}(d_{ik}^\psi) - \pi + \overline{\lambda}_{ik} - \underline{\lambda}_{ik} = 0`
   together with `0 \le \overline{\lambda}_{ik} \perp (\overline{d}_{ik} - d_{ik}^\psi) \ge 0` and `0 \le \underline{\lambda}_{ik} \perp (d_{ik}^\psi - \underline{d}_{ik}) \ge 0`.
 * **Counterexample**: For surplus maximization `\max_{\underline{d} \le d \le \overline{d}} (U(d) - \pi d)` with `U' = L`, the upper-bound multiplier `\overline{\lambda} \ge 0` enters with `- \overline{\lambda}` and the lower-bound multiplier `\underline{\lambda} \ge 0` enters with `+ \underline{\lambda}` (`L(d) - \pi - \overline{\lambda} + \underline{\lambda} = 0`). At an active upper bound `\pi < L(\overline{d})` with `\underline{d} < \overline{d}`, complementarity forces `\underline{\lambda} = 0`, making `L(\overline{d}) - \pi + \overline{\lambda} > 0`.
@@ -19,7 +21,7 @@ All formalization notes discovered in the compiled LaTeX source of Ahmed S. Alah
 
 ### 2. Strict positivity claim `\pi^* > 0` when `\pi^- = 0` (`AppProofs/IndRationality_ProofPayment.tex:16`)
 
-* **Source claim**: `AppProofs/IndRationality_ProofPayment.tex` line 16 (`arXiv:2306.13677v1`) asserts under Axiom `\ref{ax:monotonicity}` that
+* **Source claim**: `AppProofs/IndRationality_ProofPayment.tex` line 16 (`arXiv:2306.13677v3`) asserts under Axiom `\ref{ax:monotonicity}` that
   `\frac{\partial P_i^{\chi^*}}{\partial z_i} = \pi^* > 0`.
 * **Counterexample**: The standing NEM X rate hypothesis in `formulation_v2.tex` is `0 \le \pi^- \le \pi^+`, which permits zero export tariff `\pi^- = 0`. In the net-producing zone `g_{\mathcal{N}} > f_{\mathcal{N}}(\pi^-)`, `dnemPrice` equals `\pi^- = 0`.
   * Lean refutation: `Papers.arxiv_2306_13677.exists_dnemPrice_eq_zero_of_piMinus_zero` (`Papers/arxiv_2306_13677/PricingPolicy.lean`) constructs a valid `IsConcaveCommunity` instance with `\pi^- = 0` where `dnemPrice = 0`.
@@ -27,31 +29,31 @@ All formalization notes discovered in the compiled LaTeX source of Ahmed S. Alah
 
 ### 3. Reversed net-zero zone price inequality `\pi^+ \le \pi^z \le \pi^-` (`AppProofs/IndRationality_ProofPayment.tex:141,175`, `AppProofs/GrpRationality_Proof.tex:136`)
 
-* **Source claim**: `AppProofs/IndRationality_ProofPayment.tex` lines 141 and 175 and `AppProofs/GrpRationality_Proof.tex` line 136 (`arXiv:2306.13677v1`) write `\pi^+ \le \pi^z \le \pi^-` (incompatible with `\pi^- < \pi^+` and Proposition 1 `\label{corol:NZprice}`, `\pi^- \le \pi^z \le \pi^+`).
+* **Source claim**: `AppProofs/IndRationality_ProofPayment.tex` lines 141 and 175 and `AppProofs/GrpRationality_Proof.tex` line 136 (`arXiv:2306.13677v3`) write `\pi^+ \le \pi^z \le \pi^-` (incompatible with `\pi^- < \pi^+` and Proposition 1 `\label{corol:NZprice}`, `\pi^- \le \pi^z \le \pi^+`).
 * **Counterexample and formalization**: `Papers.arxiv_2306_13677.not_piPlus_le_netZeroPrice_le_piMinus` (`Papers/arxiv_2306_13677/PricingPolicy.lean`) proves `¬ (\pi^+ \le netZeroPrice ... ∧ netZeroPrice ... \le \pi^-)` whenever `\pi^- < \pi^+`.
 * **Repair & downstream proofs**: True bounds `\pi^- \le \pi^z \le \pi^+` are proved in `netZeroPrice_mem_Icc` (`CostCausation.lean`) and `prop_netZeroPrice_bounds_and_antitoneOn` (`PricingPolicy.lean`), from which Piece 4 (`dnemSurplusGain_case4` in `IndividualRationality.lean`), consumption-limit boundary cases, and Theorem 2 (`CoalitionStability.lean`) hold unconditionally.
 
 ### 4. Aggregate generation `g_{\mathcal{N}}` written in place of member generation `g_i` (`AppProofs/MktEff_Proof.tex:25`)
 
-* **Source claim**: `AppProofs/MktEff_Proof.tex` line 25 (`arXiv:2306.13677v1`) writes the per-member optimal net consumption as `z_i^\sharp(g_{\mathcal{N}}) = \mathbf{1}^\top \bm{d}_i^\sharp(g_{\mathcal{N}}) - g_{\mathcal{N}}` instead of `- g_i`.
+* **Source claim**: `AppProofs/MktEff_Proof.tex` line 25 (`arXiv:2306.13677v3`) writes the per-member optimal net consumption as `z_i^\sharp(g_{\mathcal{N}}) = \mathbf{1}^\top \bm{d}_i^\sharp(g_{\mathcal{N}}) - g_{\mathcal{N}}` instead of `- g_i`.
 * **Counterexample**: Summing `d_i - g_{\mathcal{N}}` over `i \in \mathcal{N}` yields `d_{\mathcal{N}} - |\mathcal{N}| g_{\mathcal{N}}` rather than aggregate net consumption `z_{\mathcal{N}} = d_{\mathcal{N}} - g_{\mathcal{N}}`.
   * Lean refutation: `Papers.arxiv_2306_13677.sum_sub_coalitionGen_eq` and `Papers.arxiv_2306_13677.exists_sum_sub_coalitionGen_ne_coalitionNetConsumption` (`Papers/arxiv_2306_13677/Equilibrium.lean`) prove that whenever `2 \le |S|`, `g_S \ne 0`, and `\pi \ne 0`, both the net-consumption sum and payment sum with `- g_S` fail to equal `z_S` and `\pi z_S`.
 * **Repair & downstream proofs**: All per-member net consumptions use `- g_i` (`memberNetConsumption`, `dnemOptimalNetConsumption`), preserving `\sum_{i \in S} z_i = z_S` and all of Lemma 2 and Theorem 1 (`Equilibrium.lean`).
 
 ### 5. Stackelberg prose definition notation and quantifier slips (`DECWel_v2.tex:44`)
 
-* **Source claim**: `DECWel_v2.tex` line 44 (`arXiv:2306.13677v1`) writes: `Specifically, (\chi^\ast,\psi^\ast) is a Stackelberg equilibrium if (a) all \chi \in \mathcal{X}, S^\chi(\psi^\ast(g),g) \ge S^\chi(\psi(g),g) for all \psi \in \Psi; (b) for all \psi \in \Psi, W^{\chi^\ast,\psi^\ast} \ge \mathbb{E}[\sum_i S_i^\chi(\psi^\ast(g_i),g_i)].`
+* **Source claim**: `DECWel_v2.tex` line 44 (`arXiv:2306.13677v3`) writes: `Specifically, (\chi^\ast,\psi^\ast) is a Stackelberg equilibrium if (a) all \chi \in \mathcal{X}, S^\chi(\psi^\ast(g),g) \ge S^\chi(\psi(g),g) for all \psi \in \Psi; (b) for all \psi \in \Psi, W^{\chi^\ast,\psi^\ast} \ge \mathbb{E}[\sum_i S_i^\chi(\psi^\ast(g_i),g_i)].`
 * **Note**: Part `(a)` drops `"for"` and writes a `\chi`-independent `\psi^*` instead of the conditional optimal response `\psi_\chi^\sharp` introduced in `DECWel_v2.tex` lines 3 and 10; part `(b)` quantifies `for all \psi \in \Psi` instead of `for all \chi \in \mathcal{X}`, leaving `\chi` unbound on the right-hand side and replacing `\psi_\chi^\sharp` with `\psi^*`.
 * **Repair & downstream proofs**: `Papers.arxiv_2306_13677.IsStackelbergEquilibrium`, `Papers.arxiv_2306_13677.IsExpectedStackelbergEquilibrium` (`CostCausation.lean`), `Papers.arxiv_2306_13677.isStackelbergStrategy_dnem`, and `Papers.arxiv_2306_13677.communityBilevelProgram` (`Equilibrium.lean`) formalize the coherent bi-level Stackelberg problem matching `DECWel_v2.tex` lines 3–39 and `AppProofs/Equilibrium_proof.tex`.
 
 ### 6. Missing time index `t` in piecewise quadratic utility threshold (`num_v1.tex:6`)
 
-* **Source claim**: Inside `\label{eq:UtilityForm}` (`num_v1.tex` lines 5–8, `arXiv:2306.13677v1`), the active branch condition writes `0 \le d_{itk} \le \frac{\alpha_{ik}}{\beta_{ik}}`, omitting the time index `t` that appears in `\alpha_{itk}, \beta_{itk}` and in line 7 (`d_{itk} > \frac{\alpha_{itk}}{\beta_{itk}}`).
+* **Source claim**: Inside `\label{eq:UtilityForm}` (`num_v1.tex` lines 5–8, `arXiv:2306.13677v3`), the active branch condition writes `0 \le d_{itk} \le \frac{\alpha_{ik}}{\beta_{ik}}`, omitting the time index `t` that appears in `\alpha_{itk}, \beta_{itk}` and in line 7 (`d_{itk} > \frac{\alpha_{itk}}{\beta_{itk}}`).
 * **Repair & downstream proofs**: `Papers.arxiv_2306_13677.piecewiseQuadUtility` (`Papers/arxiv_2306_13677/ProsumerModels.lean`) uses unified parameters `(\alpha, \beta)` (specialized per `(i, t, k)`), establishing global `ContDiff ℝ 1` regularity (`contDiff_piecewiseQuadUtility`) and `IsConcaveDeviceUtility` (`isConcaveDeviceUtility_piecewiseQuad`).
 
 ### 7. Appendix A two-decimal rounding discrepancies from intermediate rounding (`AppendixExample.tex:16–17`)
 
-* **Source claim**: `AppendixExample.tex` lines 16–17 (`arXiv:2306.13677v1`) print `P_1^{\chi^*} = P_2^{\chi^*} = -\$0.30` and `S_3^{\chi^*} = \$1.34` (0-indexed members `0, 1` and `2`), produced by substituting two-decimal rounded iterates (`\pi^z \approx 0.36`, `z_{1,2}^* \approx -0.82`, `d_3^* \approx 1.64`, `P_3^* \approx 0.59`, giving `0.36 \times (-0.82) = -0.2952 \approx -\$0.30` and `2 \times 1.64 - \frac{1}{2}(1.64)^2 - 0.59 = 1.3452 \approx \$1.34`).
+* **Source claim**: `AppendixExample.tex` lines 16–17 (`arXiv:2306.13677v3`) print `P_1^{\chi^*} = P_2^{\chi^*} = -\$0.30` and `S_3^{\chi^*} = \$1.34` (0-indexed members `0, 1` and `2`), produced by substituting two-decimal rounded iterates (`\pi^z \approx 0.36`, `z_{1,2}^* \approx -0.82`, `d_3^* \approx 1.64`, `P_3^* \approx 0.59`, giving `0.36 \times (-0.82) = -0.2952 \approx -\$0.30` and `2 \times 1.64 - \frac{1}{2}(1.64)^2 - 0.59 = 1.3452 \approx \$1.34`).
 * **Certified exact vs. rounded verification**: `Papers.arxiv_2306_13677.appendixA_dnemPayment_eq_and_approx`, `Papers.arxiv_2306_13677.appendixA_dnemMemberSurplus_eq_and_approx`, and `Papers.arxiv_2306_13677.appendixA_exact_vs_rounded_errata` (`Papers/arxiv_2306_13677/AnalyticalExample.lean`) prove the exact algebraic values and certified bounds:
   * `P_0^{\chi^*} = P_1^{\chi^*} = 43/2 - 5\sqrt{19} \in (-0.295, -0.294)` (rounding to `-\$0.29`, differing from `-\$0.30` by `> 0.005`);
   * `S_2^{\chi^*} = 55/2 - 6\sqrt{19} \in (1.346, 1.3472)` (rounding to `\$1.35`, differing from `\$1.34` by `> 0.006`).
@@ -62,16 +64,16 @@ All formalization notes discovered in the compiled LaTeX source of Ahmed S. Alah
 * **Title**: *Dynamic Net Metering for Energy Communities*
 * **Author(s)**: Ahmed S. Alahmed and Lang Tong (School of Electrical and Computer Engineering, Cornell University, USA)
 * **Copyright**: Copyright © 2023–2024 Ahmed S. Alahmed and Lang Tong (retained under CC BY 4.0).
-* **Source**: [https://arxiv.org/abs/2306.13677](https://arxiv.org/abs/2306.13677), formalized version `arXiv:2306.13677v1` (submitted 2023-06-21, updated 2024-01-15); published journal reference: *IEEE Transactions on Energy Markets, Policy and Regulation*, 2024, DOI: [10.1109/TEMPR.2024.3354162](https://doi.org/10.1109/TEMPR.2024.3354162).
+* **Source**: [https://arxiv.org/abs/2306.13677](https://arxiv.org/abs/2306.13677), formalized version `arXiv:2306.13677v3` (submitted 2023-06-21, updated 2024-01-15); published journal reference: *IEEE Transactions on Energy Markets, Policy and Regulation*, 2024, DOI: [10.1109/TEMPR.2024.3354162](https://doi.org/10.1109/TEMPR.2024.3354162).
 * **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — canonical summary: [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/); full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 * **Disclaimer of Warranties**: The source preprint is provided "as-is" without representations or warranties of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-* **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2306_13677.lean` and `Papers/arxiv_2306_13677/*.lean`) and companion documentation (`README.md`) in this repository are an AI-generated mathematical formalization adapted from `arXiv:2306.13677v1`, translating the definitions, policies, theorems, analytical examples, and proofs of the preprint into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+* **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2306_13677.lean` and `Papers/arxiv_2306_13677/*.lean`) and companion documentation (`README.md`) in this repository are an AI-generated mathematical formalization adapted from `arXiv:2306.13677v3`, translating the definitions, policies, theorems, analytical examples, and proofs of the preprint into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Scope
 
-Every formalizable mathematical definition, axiom, pricing policy, proposition, lemma, theorem, and analytical calculation in the compiled preprint `arXiv:2306.13677v1` is proved in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero imported megatheorems and zero open-conjecture hypotheses. All declarations reside strictly inside `namespace Papers.arxiv_2306_13677`, bridging directly to canonical shared structures in `Mathlib` (`PosPart`/`NegPart`, `ContDiffOn`, `ConcaveOn`, `Bochner` integrability, `Convexity.StdSimplex ℝ`) and `PaperLib` (`Optimization.satLin`, `Optimization.Bilevel.BilevelProgram`, `GameTheory.CooperativeGame`, `CooperativeGame.coreSet`, `CooperativeGame.IsInCore`).
+Every formalizable mathematical definition, axiom, pricing policy, proposition, lemma, theorem, and analytical calculation in the compiled preprint `arXiv:2306.13677v3` is proved in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero imported megatheorems and zero open-conjecture hypotheses. All declarations reside strictly inside `namespace Papers.arxiv_2306_13677`, bridging directly to canonical shared structures in `Mathlib` (`PosPart`/`NegPart`, `ContDiffOn`, `ConcaveOn`, `Bochner` integrability, `Convexity.StdSimplex ℝ`) and `PaperLib` (`Optimization.satLin`, `Optimization.Bilevel.BilevelProgram`, `GameTheory.CooperativeGame`, `CooperativeGame.coreSet`, `CooperativeGame.IsInCore`).
 
-Seven minor Case-1 source typos/discrepancies found in `arXiv:2306.13677v1` (reversed KKT sign in `AppProofs/Equilibrium_proof.tex:14,18`, `\pi^* > 0` when `\pi^- = 0` in `AppProofs/IndRationality_ProofPayment.tex:16`, reversed `\pi^+ \le \pi^z \le \pi^-` in `AppProofs/IndRationality_ProofPayment.tex:141,175` and `AppProofs/GrpRationality_Proof.tex:136`, `- g_{\mathcal{N}}` inside member sum in `AppProofs/MktEff_Proof.tex:25`, Stackelberg prose notation slips in `DECWel_v2.tex:44`, missing `t` subscript in `num_v1.tex:6`, and Appendix A intermediate rounding values in `AppendixExample.tex:16–17`) are explicitly refuted/repaired with all downstream theorems proved; see `## Formalization Notes`.
+Seven minor Case-1 source typos/discrepancies found in `arXiv:2306.13677v3` (reversed KKT sign in `AppProofs/Equilibrium_proof.tex:14,18`, `\pi^* > 0` when `\pi^- = 0` in `AppProofs/IndRationality_ProofPayment.tex:16`, reversed `\pi^+ \le \pi^z \le \pi^-` in `AppProofs/IndRationality_ProofPayment.tex:141,175` and `AppProofs/GrpRationality_Proof.tex:136`, `- g_{\mathcal{N}}` inside member sum in `AppProofs/MktEff_Proof.tex:25`, Stackelberg prose notation slips in `DECWel_v2.tex:44`, missing `t` subscript in `num_v1.tex:6`, and Appendix A intermediate rounding values in `AppendixExample.tex:16–17`) are explicitly refuted/repaired with all downstream theorems proved; see `## Formalization Notes`.
 
 Section VI of the paper reports empirical numerical simulations using Pecan Street smart-meter data from Austin, TX; those numerical case-study simulation plots are outside the formal theorem scope, while the analytical piecewise quadratic utility model specified in Section VI is formalized in `Papers/arxiv_2306_13677/ProsumerModels.lean`, and the complete 3-prosumer analytical example in Appendix A is formalized with exact symbolic and certified rounding bounds in `Papers/arxiv_2306_13677/AnalyticalExample.lean`.
 

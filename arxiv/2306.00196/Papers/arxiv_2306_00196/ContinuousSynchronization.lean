@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ This module formalizes the continuous-time coupled arm transition kernel, the co
 leader-and-follower Markov generator and uniformized Markov chain, rate-independent expected
 synchronization times (proved invariant across all valid uniformization rates $\gamma \ge 2
 g_{\max}$, $\gamma > 0$), the continuous-time generator Poisson equation, geometric block survival
-tail bounds (`\eqref{eq:synctime-tail-bd-cont}`), and unconditional finiteness of CT
+tail bounds (Eq. (30)), and unconditional finiteness of CT
 synchronization times under the unichain MDP condition
 (Lemma 5) and under intersecting recurrent classes
-(Appendix D) from `arXiv:2306.00196v1`:
+(Appendix D) from `arXiv:2306.00196v3`:
 
 1. **Coupled transitions and leader-and-follower generator**: `ctCoupledArmStep`,
    `sum_real_ctCoupledArmStep_eq`, `sum_virtual_ctCoupledArmStep_eq`, `ctSyncSet`, `ctSyncSteps`,
@@ -36,7 +36,7 @@ synchronization times under the unichain MDP condition
    `hasCTFiniteSyncTime_iff_at_rate`, `ctRealMeanSyncTime_eq_at_rate`,
    `ctMaxMeanSyncTime_eq_at_rate`, `add_sum_ctLeaderFollowerGenerator_ctRealMeanSyncTime`, and
    `eq_ctRealMeanSyncTime_of_generator_poisson`.
-3. **Geometric survival decay (`\eqref{eq:synctime-tail-bd-cont}`) and unconditional synchronization
+3. **Geometric survival decay (Eq. (30)) and unconditional synchronization
    (Lemma 5)**: `markovChainLaw_ctSyncSteps_ge_mul_le_pow`,
    `ctMeanSyncStepsAt_le_mul_inv_one_sub`, `hasCTFiniteSyncTime_of_inter_closedClass`, and
    `hasCTFiniteSyncTime_of_isCTUnichainMDP`.
@@ -72,18 +72,18 @@ synchronization times under the unichain MDP condition
 ## Source correspondence
 
 * `RB-Break-UGAP-neurips23f.tex`:
-  `\label{sec:cont-rb}`, `\label{thm:main-alg-cont}`.
+  Section 5, Theorem 2.
 * `CT-proof-neurips23f.tex`:
-  `\label{lem:follow-and-merge-cont}`, `\eqref{eq:synctime-tail-bd-cont}`.
+  Lemma 5, Eq. (30).
 * `unichain-neurips23f.tex`:
-  `\label{sec:relax-unichain}`.
+  Appendix D.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -99,6 +99,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 when `(s, a) = (sHat, aHat)`, the real and virtual states transition identically via
 `uniformizedKernel G γ s a`; otherwise, at most one of the real state or virtual state transitions
 at a decision epoch. -/
+@[expose]
 noncomputable def ctCoupledArmStep (G : S → Fin 2 → S → ℝ) (γ : ℝ)
     (s : S) (a : Fin 2) (sHat : S) (aHat : Fin 2) (s' sHat' : S) : ℝ :=
   if s = sHat ∧ a = aHat then if s' = sHat' then uniformizedKernel G γ s a s' else 0
@@ -205,6 +206,7 @@ end CTCoupledStep
 section CTSyncSetDefs
 /-- State-synchronized diagonal target set $\{(s, \widehat{s}) \in \mathbb{S} \times \mathbb{S} :
 s = \widehat{s}\}$ for the continuous-time leader-and-follower system. -/
+@[expose]
 def ctSyncSet (S : Type*) : Set (S × S) := {p | p.1 = p.2}
 
 lemma ctSyncSet_def (S : Type*) : ctSyncSet S = {p : S × S | p.1 = p.2} := rfl
@@ -214,6 +216,7 @@ lemma mem_ctSyncSet_iff {S : Type*} (p : S × S) : p ∈ ctSyncSet S ↔ p.1 = p
 
 /-- Pathwise step-count synchronization stopping time of a uniformized continuous-time
 leader-and-follower trajectory `ω : ℕ → S × S`. -/
+@[expose]
 noncomputable def ctSyncSteps (S : Type*) (ω : ℕ → S × S) : WithTop ℕ :=
   MeasureTheory.hittingAfter (fun n w ↦ w n) (ctSyncSet S) 0 ω
 
@@ -240,6 +243,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 diagonal `p.1 = p.2`, both arms evolve together under `ctPolicyGenerator G π`; off the diagonal
 `p.1 ≠ p.2`, the leader samples `aHat ~ π(p.2, ·)`, the follower applies the same action `aHat`,
 and the two arms transition independently without simultaneous jumps. -/
+@[expose]
 def ctLeaderFollowerGenerator (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ) :
     Matrix (S × S) (S × S) ℝ :=
   Matrix.of fun p q ↦
@@ -350,6 +354,7 @@ theorem departureRate_ctLeaderFollowerGenerator_le {G : S → Fin 2 → S → �
 
 /-- Uniformized transition matrix of the continuous-time leader-and-follower system on `S × S` at
 uniformization rate `γ`. -/
+@[expose]
 noncomputable def ctLeaderFollowerMatrix (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (γ : ℝ) : Matrix (S × S) (S × S) ℝ :=
   Matrix.of fun p q ↦ ∑ aHat : Fin 2, π p.2 aHat * ctCoupledArmStep G γ p.1 aHat p.2 aHat q.1 q.2
@@ -466,6 +471,7 @@ section CTLeaderFollowerKernelAndStepsAt
 variable {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S] [DiscreteMeasurableSpace S]
 
 /-- Markov kernel on `S × S` induced by `ctLeaderFollowerMatrix G π γ` at valid rate `γ`. -/
+@[expose]
 noncomputable def ctLeaderFollowerKernel {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     {γ : ℝ} (hG : IsCTMDPRateKernel G) (hπ : IsStochasticMatrix π) (hγ_pos : 0 < γ)
     (hγ : 2 * maxExitRate G ≤ γ) : Kernel (S × S) (S × S) :=
@@ -507,6 +513,7 @@ theorem isClosedSet_ctSyncSet_ctLeaderFollowerKernel {G : S → Fin 2 → S → 
 
 /-- Expected number of uniformized decision steps until synchronization at clock rate `γ`, valued in
 `ℝ≥0∞`. -/
+@[expose]
 noncomputable def ctMeanSyncStepsAt {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     {γ : ℝ} (hG : IsCTMDPRateKernel G) (hπ : IsStochasticMatrix π) (hγ_pos : 0 < γ)
     (hγ : 2 * maxExitRate G ≤ γ) (p : S × S) : ℝ≥0∞ :=
@@ -524,6 +531,7 @@ lemma ctMeanSyncStepsAt_apply {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fi
       (ctLeaderFollowerKernel hG hπ hγ_pos hγ).meanSetHittingTime (ctSyncSet S) p := rfl
 
 /-- Real-valued expected number of uniformized decision steps until synchronization at rate `γ`. -/
+@[expose]
 noncomputable def ctRealMeanSyncStepsAt {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     {γ : ℝ} (hG : IsCTMDPRateKernel G) (hπ : IsStochasticMatrix π) (hγ_pos : 0 < γ)
     (hγ : 2 * maxExitRate G ≤ γ) (p : S × S) : ℝ :=
@@ -616,6 +624,7 @@ section CanonicalSyncRate
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Canonical strictly dominating synchronization uniformization rate $2 g_{\max} + 1$. -/
+@[expose]
 noncomputable def ctCanonicalSyncRate (G : S → Fin 2 → S → ℝ) : ℝ := 2 * maxExitRate G + 1
 
 lemma ctCanonicalSyncRate_def (G : S → Fin 2 → S → ℝ) :
@@ -645,6 +654,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S] [DiscreteMe
 
 /-- Rate-independent continuous-time finite synchronization time property for a single-armed policy
 `π` under rate kernel `G`. -/
+@[expose]
 def HasCTFiniteSyncTime {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hG : IsCTMDPRateKernel G) (hπ : IsStochasticMatrix π) : Prop :=
   ∀ p : S × S,
@@ -668,6 +678,7 @@ lemma hasCTFiniteSyncTime_iff {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fi
 
 /-- Rate-independent continuous-time expected synchronization time
 $\mathbb{E}[\tau^{\mathrm{sync}}(s, \widehat{s})]$ from state pair `p : S × S`. -/
+@[expose]
 noncomputable def ctRealMeanSyncTime {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hG : IsCTMDPRateKernel G) (hπ : IsStochasticMatrix π) (p : S × S) : ℝ :=
   ctRealMeanSyncStepsAt hG hπ (ctCanonicalSyncRate_pos G)
@@ -701,6 +712,7 @@ theorem ctRealMeanSyncTime_eq_zero_of_mem {G : S → Fin 2 → S → ℝ} {π : 
 /-- Rate-independent worst-case continuous-time expected synchronization time
 $\overline{\tau}^{\mathrm{sync}}_{\max} = \max_{s, \widehat{s} \in \mathbb{S}}
 \mathbb{E}[\tau^{\mathrm{sync}}(s, \widehat{s})]$. -/
+@[expose]
 noncomputable def ctMaxMeanSyncTime {G : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hG : IsCTMDPRateKernel G) (hπ : IsStochasticMatrix π) : ℝ :=
   (⨆ p : S × S, ctMeanSyncStepsAt hG hπ (ctCanonicalSyncRate_pos G)
@@ -1076,7 +1088,7 @@ theorem eq_ctRealMeanSyncTime_of_generator_poisson {G : S → Fin 2 → S → �
   rw [ctRealMeanSyncTime_apply, ← hreal, mul_div_cancel_left₀ _ h0_pos.ne']
 end RateIndependentSyncTimeAndInvariance
 
-/-! ### Part 3: Geometric Block Decay (`\eqref{eq:synctime-tail-bd-cont}`) and Unconditional
+/-! ### Part 3: Geometric Block Decay (Eq. (30)) and Unconditional
 Synchronization (Lemma 5) -/
 
 section TailBoundsAndUnconditionalSync

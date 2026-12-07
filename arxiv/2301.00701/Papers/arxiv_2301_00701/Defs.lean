@@ -76,7 +76,7 @@ concrete intended-domain witnesses.
 ## Source correspondence
 
 Anchored to `ABN-closed-loop-january-2-2023.tex`
-(`arXiv:2301.00701v1`):
+(`arXiv:2301.00701v2`):
 
 - `\label{eq:basic_hypo}`: `IsAdmissibleObjective`, `isAdmissibleObjective_def`,
   `isAdmissibleObjective_iff`, and its calculus/variational API.

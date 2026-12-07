@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aekta Aggarwal, Veerappa Gowda G. D., Sudarshan Kumar K, "A well-balanced second-order finite
-volume approximation for a coupled system of granular flow", arXiv:2310.13971 (v1),
+volume approximation for a coupled system of granular flow", arXiv:2310.13971 (v2),
 https://arxiv.org/abs/2310.13971. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Two-Dimensional Finite Volume Schemes and Source Decomposition for Granular Flow
 
-Formalizes Section 6 of Aggarwal, Gowda, and Kumar (`arXiv:2310.13971v1`), extending the
+Formalizes Section 6 of Aggarwal, Gowda, and Kumar (`arXiv:2310.13971v2`), extending the
 one-dimensional second-order MUSCL SSP-RK2 and adaptive $\mathrm{SO}\text{-}\Theta$ finite volume
 schemes to the two-dimensional Hadeler–Kuttler system on $\Omega = (0, 1) \times (0, 1)$:
 
@@ -29,30 +29,30 @@ schemes to the two-dimensional Hadeler–Kuttler system on $\Omega = (0, 1) \tim
      $\beta_{i,k}$.
    - `musclSlopeX2D`, `musclSlopeY2D`, `musclLeftX2D`, `musclRightX2D`, `musclLeftY2D`,
      `musclRightY2D`, and vertex-averaged reconstructions `vertexAvgLeftX2D`, `vertexAvgRightX2D`,
-     `vertexAvgLeftY2D`, `vertexAvgRightY2D` (`\eqref{eq:vlimita}`).
-2. **2D numerical fluxes and SSP-RK2 update** (Section 6.1,
-   `\eqref{eq:gflux2d}`–`\eqref{rkfalpha2}`):
-   - `tildeFluxSq2D`, `fluxG2D` (`\eqref{eq:gflux2d}`): two-dimensional Eikonal flux
+     `vertexAvgLeftY2D`, `vertexAvgRightY2D` (Section 6.1, lines 1585–1597).
+2. **2D numerical fluxes and SSP-RK2 update** (Section 6.1, lines 1624–1679):
+   - `tildeFluxSq2D`, `fluxG2D` (Section 6.1, lines 1624–1633): two-dimensional Eikonal flux
      $G_{i+1/2, k+1/2}$ with proof that $G_{i+1/2, k+1/2} \le 0$ whenever all reconstructed
      gradient magnitudes are $\le 1$ and rolling values are nonnegative (`fluxG2D_nonpos`).
-   - `fluxHx2D`, `fluxHy2D` (`\eqref{eq:hflux2d}`): directional discontinuous fluxes built on the
-     1D solver `fluxH`.
+   - `fluxHx2D`, `fluxHy2D` (Section 6.1, lines 1638–1644): directional discontinuous fluxes built
+     on the 1D solver `fluxH`.
    - `exchangeSource2D`: 2D exchange term $(\sqrt{\alpha^2 + \beta^2} - 1) v$ (preserving the
      intended grouping outside the square root; see `README.md#formalization-notes`).
-   - `rkStep1U2D`, `rkStep1V2D`, `secondOrderStepU2D`, `secondOrderStepV2D` (`\eqref{rkfalpha2}`).
-3. **2D adaptive steady-state indicator** (Section 6.2):
+   - `rkStep1U2D`, `rkStep1V2D`, `secondOrderStepU2D`, `secondOrderStepV2D` (Section 6.1).
+3. **2D adaptive steady-state indicator and adaptive scheme** (Section 6.2):
    - `vertexResidual2D`, `cellIndicatorX2D`, `cellIndicatorY2D`, `cellIndicator2D`: the 2D
      steady-state residual $\mathcal{E}_{i+1/2, k+1/2}^n$ and directional indicators
      $\Theta_{i,k}^{n,x}$, $\Theta_{i,k}^{n,y}$, $\Theta_{i,k}^n = \Theta_{i,k}^{n,x} +
      \Theta_{i,k}^{n,y}$ (noting the stray `n` typo in Section 6.2; see
      `README.md#formalization-notes`), with
-     nonnegativity and vanishing when first-order fluxes vanish (`cellIndicator2D_eq_zero`).
-4. **Transport-ray source decomposition $f = f_1 + f_2$ and composite trapezoidal quadrature**
-   (Section 6.3, `\eqref{angler1}`, `\eqref{f1}`, `\eqref{f2}`):
+     nonnegativity and vanishing when first-order fluxes vanish (`cellIndicator2D_eq_zero`),
+     applied directly in `adaptiveStepU2D` and `adaptiveStepV2D`.
+4. **Transport-ray source decomposition, quadrature, and 2D boundary-wired solvers**
+   (Sections 6.3–6.4, lines 1718–1909):
    - `transportRaySplitF1`, `transportRaySplitF2` (`f₁ = f cos² φ`, `f₂ = f sin² φ`), proving
      exact partition of unity `transportRaySplit_add` ($f_1 + f_2 = f$) and nonnegativity for
      $f \ge 0$.
-   - `openTableSplitF1`, `openTableSplitF2` (`\eqref{f1}`–`\eqref{f2}`): piecewise-constant
+   - `openTableSplitF1`, `openTableSplitF2` (Section 6.3, lines 1780–1792): piecewise-constant
      quadrant splitting on the unit square $[0, 1]^2$, proving $f_1(x, y) + f_2(x, y) = f(x, y)$
      away from the two diagonals $x = y$ and $x + y = 1$ (`openTableSplit_add_off_diagonals`)
      and nonnegativity.
@@ -63,9 +63,13 @@ schemes to the two-dimensional Hadeler–Kuttler system on $\Omega = (0, 1) \tim
      approximating $B_{i,k}^x$ and $B_{i,k}^y$ on `[0, cellCenter1D h i]` and
      `[0, cellCenter1D h k]` via `intervalIntegral.compositeTrapezoidal`
      (`PaperLib.NumericalAnalysis.Approximation.Trapezoidal`).
+   - `TableBC2D`, `domainFluxHx2D`, `domainFluxHy2D`, `domainBoundaryU2D`,
+     `secondOrderDomainStepU2D`, `secondOrderDomainStepV2D`, `adaptiveDomainStepU2D`,
+     `adaptiveDomainStepV2D`: finite-domain $\{0, \dots, M\}^2$ solvers wiring open and
+     partially-open boundary conditions and corner averages (Section 6.4).
    - `partiallyOpenExactU2D`, `partiallyOpenExactV2D`, `partiallyOpenExactL2D`: exact steady-state
      profiles from Example 9 (Section 7.2) together with the 1D steady-state profiles
-     `exactSteadyU1D`, `exactSteadyV1D` from `\eqref{B}` (Section 7.1).
+     `exactSteadyU1D`, `exactSteadyV1D` from Section 7.1 (lines 1951–1957).
 
 ## Main declarations
 
@@ -79,7 +83,8 @@ schemes to the two-dimensional Hadeler–Kuttler system on $\Omega = (0, 1) \tim
   `cellIndicator2D_nonneg`, `cellIndicator2D_le_two`, `cellIndicator2D_eq_zero`,
   `adaptiveLeftX2D`, `adaptiveRightX2D`, `adaptiveLeftY2D`, `adaptiveRightY2D`,
   `adaptiveStageU2D`, `adaptiveStageV2D`, `adaptiveStepU2D`, `adaptiveStepV2D`,
-  `adaptiveStageU2D_of_indicator_zero`, `transportRaySplitF1`, `transportRaySplitF2`,
+  `adaptiveStageU2D_of_indicator_zero`, `adaptiveStageU2D_cellIndicator2D_of_zero`,
+  `transportRaySplitF1`, `transportRaySplitF2`,
   `transportRaySplit_add`, `transportRaySplit_nonneg`, `openTableSplitF1`, `openTableSplitF2`,
   `openTableSplit_add_off_diagonals`, `openTableSplit_nonneg`, `partiallyOpenRayAngle`,
   `partiallyOpenSplitF1`, `partiallyOpenSplitF2`, `partiallyOpenSplit_add`,
@@ -89,33 +94,39 @@ schemes to the two-dimensional Hadeler–Kuttler system on $\Omega = (0, 1) \tim
   `discreteSource2D_openTableSplit_nonneg`, `discreteSource2D_partiallyOpenSplit_nonneg`,
   `openTableBoundaryFlux2D`, `partiallyOpenWallUpdateU2D`,
   `partiallyOpenWallFluxXLeft2D`, `partiallyOpenWallFluxXRight2D`, `partiallyOpenBottomU2D`,
-  `partiallyOpenBottomFluxY2D`, `exactSteadyU1D`, `exactSteadyV1D`, `exactSteadyV1D_eq_mul_abs`,
+  `partiallyOpenBottomFluxY2D`, `partiallyOpenWallFluxYTop2D`, `TableBC2D`,
+  `domainFluxHx2D`, `domainFluxHy2D`, `domainBoundaryU2D`, `cellIndicatorDomain2D`,
+  `maskCell2D`, `maskXEdge2D`, `maskYEdge2D`,
+  `adaptiveDomainStageU2D`, `adaptiveDomainStageV2D`, `secondOrderDomainStepU2D`,
+  `secondOrderDomainStepV2D`, `adaptiveDomainStepU2D`, `adaptiveDomainStepV2D`,
+  `domainStepU2D_open_bdry`, `domainBoundaryU2D_corner_zero`, `adaptiveDomainStageU2D_of_zero`,
+  `exactSteadyU1D`, `exactSteadyV1D`, `exactSteadyV1D_eq_mul_abs`,
   `partiallyOpenExactU2D`, `partiallyOpenDist2D`, `partiallyOpenExactL2D`,
   `partiallyOpenExactV2D`, `partiallyOpenExactU2D_interface`.
 
 ## Source correspondence
 
-- `arxive.tex` (`arXiv:2310.13971v1`):
-  - Section 6.1: 2D second-order MUSCL SSP-RK2 scheme (`\eqref{eq:vlimita}`, `\eqref{eq:gflux2d}`,
-    `\eqref{eq:hflux2d}`, `\eqref{rkfalpha2}`).
-  - Section 6.2: 2D adaptive steady-state indicator $\Theta_{i,k}^n$ and adaptive scheme.
-  - Section 6.3: transport-ray splitting `\eqref{angler1}`,
-    `\eqref{f1}`, `\eqref{f2}`, partially-open-table angle $\arctan(y / (x - 1/2))$, and
-    composite trapezoidal approximations for $B_{i,k}^x, B_{i,k}^y$.
-  - Section 6.4: 2D open and partially open table boundary conditions.
-  - Section 7.1 (`\eqref{B}`) and Section 7.2 (Example 9): exact steady-state formulas.
+- `arxive.tex` (`arXiv:2310.13971v2`):
+  - Section 6.1 (lines 1530–1679): 2D second-order MUSCL SSP-RK2 scheme.
+  - Section 6.2 (lines 1680–1709): 2D adaptive steady-state indicator $\Theta_{i,k}^n$ and
+    adaptive scheme.
+  - Section 6.3 (lines 1711–1799): transport-ray splitting, partially-open-table angle
+    $\arctan(y / (x - 1/2))$, and composite trapezoidal approximations for $B_{i,k}^x, B_{i,k}^y$.
+  - Section 6.4 (lines 1841–1909): 2D open and partially open table boundary conditions.
+  - Section 7.1 (lines 1951–1957) and Section 7.2 (Example 9, lines 2367–2389): exact
+    steady-state formulas.
 
 ## Formalization Notes
 
 - Section 6 contains several formula slips recorded in `README.md#formalization-notes` and witnessed
-  in
-  `ErrataWitnesses.lean`: missing `-1` in `D\beta` centered difference; swapped
-  `(\alpha_R, v_L)` arguments in `H^{n,x}`, `H^{n,y}`; `-1` inside the square root in
-  `\eqref{eq:vso_a}`; stray time index `n` in `\Theta_{i,k}^n`; and overlapping
-  `x_{i+1/2} > 0.5` conditions in Case 2 bottom flux `H_{i,1/2}^{n,y}`.
+  in `ErrataWitnesses.lean`: missing `-1` in `D\beta` centered difference (line 1562); swapped
+  `(\alpha_R, v_L)` arguments in `H^{n,x}`, `H^{n,y}` (lines 1641–1642, 1695–1696); `-1` inside
+  the square root in the 2D RK step-1 $v$-update (line 1669); stray time index `n` in
+  `\Theta_{i,k}^n` (line 1701); and overlapping `x_{i+1/2} > 0.5` conditions in Case 2 bottom
+  flux `H_{i,1/2}^{n,y}` (lines 1894–1896).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_13971
 
@@ -130,7 +141,7 @@ noncomputable def discreteSlopeX2D (h : ℝ) (u : ℤ → ℤ → ℝ) (i k : �
 
 /-- Definitional unfolding of `discreteSlopeX2D`. -/
 theorem discreteSlopeX2D_def (h : ℝ) (u : ℤ → ℤ → ℝ) (i k : ℤ) :
-    discreteSlopeX2D h u i k = (u i k - u (i - 1) k) / h := rfl
+    discreteSlopeX2D h u i k = (u i k - u (i - 1) k) / h := by rfl
 
 /-- Vertical discrete slope $\beta_{i+1/2, k} = (u_{i+1/2, k+1/2} - u_{i+1/2, k-1/2}) / h$
 on a uniform 2D Cartesian grid of spacing $h$. -/
@@ -139,7 +150,7 @@ noncomputable def discreteSlopeY2D (h : ℝ) (u : ℤ → ℤ → ℝ) (i k : �
 
 /-- Definitional unfolding of `discreteSlopeY2D`. -/
 theorem discreteSlopeY2D_def (h : ℝ) (u : ℤ → ℤ → ℝ) (i k : ℤ) :
-    discreteSlopeY2D h u i k = (u i k - u i (k - 1)) / h := rfl
+    discreteSlopeY2D h u i k = (u i k - u i (k - 1)) / h := by rfl
 
 /-- Cell-centered horizontal slope average $\alpha_{i,k} = \tfrac{1}{2}(\alpha_{i, k+1/2} +
 \alpha_{i, k-1/2})$. -/
@@ -149,7 +160,7 @@ noncomputable def cellAvgAlpha2D (h : ℝ) (u : ℤ → ℤ → ℝ) (i k : ℤ)
 /-- Definitional unfolding of `cellAvgAlpha2D`. -/
 theorem cellAvgAlpha2D_def (h : ℝ) (u : ℤ → ℤ → ℝ) (i k : ℤ) :
     cellAvgAlpha2D h u i k =
-      (1 / 2 : ℝ) * (discreteSlopeX2D h u i k + discreteSlopeX2D h u i (k - 1)) := rfl
+      (1 / 2 : ℝ) * (discreteSlopeX2D h u i k + discreteSlopeX2D h u i (k - 1)) := by rfl
 
 /-- Cell-centered vertical slope average $\beta_{i,k} = \tfrac{1}{2}(\beta_{i+1/2, k} +
 \beta_{i-1/2, k})$. -/
@@ -159,7 +170,7 @@ noncomputable def cellAvgBeta2D (h : ℝ) (u : ℤ → ℤ → ℝ) (i k : ℤ) 
 /-- Definitional unfolding of `cellAvgBeta2D`. -/
 theorem cellAvgBeta2D_def (h : ℝ) (u : ℤ → ℤ → ℝ) (i k : ℤ) :
     cellAvgBeta2D h u i k =
-      (1 / 2 : ℝ) * (discreteSlopeY2D h u i k + discreteSlopeY2D h u (i - 1) k) := rfl
+      (1 / 2 : ℝ) * (discreteSlopeY2D h u i k + discreteSlopeY2D h u (i - 1) k) := by rfl
 
 /-- Horizontal MUSCL slope $D^x z_{i, k}$ along the first index. -/
 noncomputable def musclSlopeX2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -167,7 +178,7 @@ noncomputable def musclSlopeX2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ)
 
 /-- Definitional unfolding of `musclSlopeX2D`. -/
 theorem musclSlopeX2D_def (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) :
-    musclSlopeX2D θ z i k = musclSlope θ (fun j ↦ z j k) i := rfl
+    musclSlopeX2D θ z i k = musclSlope θ (fun j ↦ z j k) i := by rfl
 
 /-- Vertical MUSCL slope $D^y z_{i, k}$ along the second index. -/
 noncomputable def musclSlopeY2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -175,7 +186,7 @@ noncomputable def musclSlopeY2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ)
 
 /-- Definitional unfolding of `musclSlopeY2D`. -/
 theorem musclSlopeY2D_def (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) :
-    musclSlopeY2D θ z i k = musclSlope θ (fun l ↦ z i l) k := rfl
+    musclSlopeY2D θ z i k = musclSlope θ (fun l ↦ z i l) k := by rfl
 
 /-- Horizontal left-side MUSCL interface value $z_{i+1/2, L, k}$. -/
 noncomputable def musclLeftX2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -183,7 +194,7 @@ noncomputable def musclLeftX2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) 
 
 /-- Definitional unfolding of `musclLeftX2D`. -/
 theorem musclLeftX2D_def (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) :
-    musclLeftX2D θ z i k = musclLeft θ (fun j ↦ z j k) i := rfl
+    musclLeftX2D θ z i k = musclLeft θ (fun j ↦ z j k) i := by rfl
 
 /-- Horizontal right-side MUSCL interface value $z_{i-1/2, R, k}$. -/
 noncomputable def musclRightX2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -191,7 +202,7 @@ noncomputable def musclRightX2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ)
 
 /-- Definitional unfolding of `musclRightX2D`. -/
 theorem musclRightX2D_def (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) :
-    musclRightX2D θ z i k = musclRight θ (fun j ↦ z j k) i := rfl
+    musclRightX2D θ z i k = musclRight θ (fun j ↦ z j k) i := by rfl
 
 /-- Vertical bottom-side (left) MUSCL interface value $z_{i, k+1/2, L}$. -/
 noncomputable def musclLeftY2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -199,7 +210,7 @@ noncomputable def musclLeftY2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) 
 
 /-- Definitional unfolding of `musclLeftY2D`. -/
 theorem musclLeftY2D_def (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) :
-    musclLeftY2D θ z i k = musclLeft θ (fun l ↦ z i l) k := rfl
+    musclLeftY2D θ z i k = musclLeft θ (fun l ↦ z i l) k := by rfl
 
 /-- Vertical top-side (right) MUSCL interface value $z_{i, k-1/2, R}$. -/
 noncomputable def musclRightY2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -207,7 +218,7 @@ noncomputable def musclRightY2D (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ)
 
 /-- Definitional unfolding of `musclRightY2D`. -/
 theorem musclRightY2D_def (θ : ℝ) (z : ℤ → ℤ → ℝ) (i k : ℤ) :
-    musclRightY2D θ z i k = musclRight θ (fun l ↦ z i l) k := rfl
+    musclRightY2D θ z i k = musclRight θ (fun l ↦ z i l) k := by rfl
 
 /-- Left-side vertex-averaged rolling value $v_{i+1/2, L, k+1/2} =
 \tfrac{1}{2}(v_{i+1/2, L, k} + v_{i+1/2, L, k+1})$. -/
@@ -216,7 +227,7 @@ noncomputable def vertexAvgLeftX2D (θ : ℝ) (v : ℤ → ℤ → ℝ) (i k : �
 
 /-- Definitional unfolding of `vertexAvgLeftX2D`. -/
 theorem vertexAvgLeftX2D_def (θ : ℝ) (v : ℤ → ℤ → ℝ) (i k : ℤ) :
-    vertexAvgLeftX2D θ v i k = (musclLeftX2D θ v i k + musclLeftX2D θ v i (k + 1)) / 2 := rfl
+    vertexAvgLeftX2D θ v i k = (musclLeftX2D θ v i k + musclLeftX2D θ v i (k + 1)) / 2 := by rfl
 
 /-- Right-side vertex-averaged rolling value $v_{i+1/2, R, k+1/2}$. -/
 noncomputable def vertexAvgRightX2D (θ : ℝ) (v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -225,7 +236,7 @@ noncomputable def vertexAvgRightX2D (θ : ℝ) (v : ℤ → ℤ → ℝ) (i k : 
 /-- Definitional unfolding of `vertexAvgRightX2D`. -/
 theorem vertexAvgRightX2D_def (θ : ℝ) (v : ℤ → ℤ → ℝ) (i k : ℤ) :
     vertexAvgRightX2D θ v i k =
-      (musclRightX2D θ v (i + 1) k + musclRightX2D θ v (i + 1) (k + 1)) / 2 := rfl
+      (musclRightX2D θ v (i + 1) k + musclRightX2D θ v (i + 1) (k + 1)) / 2 := by rfl
 
 /-- Bottom-side vertex-averaged rolling value $v_{i+1/2, k+1/2, L}$. -/
 noncomputable def vertexAvgLeftY2D (θ : ℝ) (v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -233,7 +244,7 @@ noncomputable def vertexAvgLeftY2D (θ : ℝ) (v : ℤ → ℤ → ℝ) (i k : �
 
 /-- Definitional unfolding of `vertexAvgLeftY2D`. -/
 theorem vertexAvgLeftY2D_def (θ : ℝ) (v : ℤ → ℤ → ℝ) (i k : ℤ) :
-    vertexAvgLeftY2D θ v i k = (musclLeftY2D θ v i k + musclLeftY2D θ v (i + 1) k) / 2 := rfl
+    vertexAvgLeftY2D θ v i k = (musclLeftY2D θ v i k + musclLeftY2D θ v (i + 1) k) / 2 := by rfl
 
 /-- Top-side vertex-averaged rolling value $v_{i+1/2, k+1/2, R}$. -/
 noncomputable def vertexAvgRightY2D (θ : ℝ) (v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -242,7 +253,7 @@ noncomputable def vertexAvgRightY2D (θ : ℝ) (v : ℤ → ℤ → ℝ) (i k : 
 /-- Definitional unfolding of `vertexAvgRightY2D`. -/
 theorem vertexAvgRightY2D_def (θ : ℝ) (v : ℤ → ℤ → ℝ) (i k : ℤ) :
     vertexAvgRightY2D θ v i k =
-      (musclRightY2D θ v i (k + 1) + musclRightY2D θ v (i + 1) (k + 1)) / 2 := rfl
+      (musclRightY2D θ v i (k + 1) + musclRightY2D θ v (i + 1) (k + 1)) / 2 := by rfl
 
 /-- Nonnegativity of `vertexAvgLeftX2D` when `v ≥ 0` and $\theta \in [0, 1]$. -/
 theorem vertexAvgLeftX2D_nonneg {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) {v : ℤ → ℤ → ℝ}
@@ -266,7 +277,7 @@ noncomputable def tildeFluxSq2D (aL aR : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `tildeFluxSq2D`. -/
 theorem tildeFluxSq2D_def (aL aR : ℝ) :
-    tildeFluxSq2D aL aR = (max |max aL 0| |min aR 0|) ^ 2 := rfl
+    tildeFluxSq2D aL aR = (max |max aL 0| |min aR 0|) ^ 2 := by rfl
 
 /-- Nonnegativity of `tildeFluxSq2D`. -/
 theorem tildeFluxSq2D_nonneg (aL aR : ℝ) : 0 ≤ tildeFluxSq2D aL aR :=
@@ -289,7 +300,7 @@ theorem fluxG2D_def (aL aR bL bR vLx vRx vLy vRy : ℝ) :
       max (max ((Real.sqrt (|max aL 0| ^ 2 + tildeFluxSq2D bL bR) - 1) * vLx)
               ((Real.sqrt (|min aR 0| ^ 2 + tildeFluxSq2D bL bR) - 1) * vRx))
           (max ((Real.sqrt (|max bL 0| ^ 2 + tildeFluxSq2D aL aR) - 1) * vLy)
-              ((Real.sqrt (|min bR 0| ^ 2 + tildeFluxSq2D aL aR) - 1) * vRy)) := rfl
+              ((Real.sqrt (|min bR 0| ^ 2 + tildeFluxSq2D aL aR) - 1) * vRy)) := by rfl
 
 /-- Nonpositivity of `fluxG2D` whenever the 2D gradient-magnitude bound
 `tildeFluxSq2D aL aR + tildeFluxSq2D bL bR ≤ 1` holds and all four rolling values are nonnegative.
@@ -362,7 +373,7 @@ noncomputable def exchangeSource2D (α β v : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `exchangeSource2D`. -/
 theorem exchangeSource2D_def (α β v : ℝ) :
-    exchangeSource2D α β v = (Real.sqrt (α ^ 2 + β ^ 2) - 1) * v := rfl
+    exchangeSource2D α β v = (Real.sqrt (α ^ 2 + β ^ 2) - 1) * v := by rfl
 
 /-- Directional horizontal 2D numerical flux $H_{i+1/2, k}^{n, x}$,
 ordered as `fluxH (αL, vL, αR, vR, BL, BR)`. -/
@@ -377,7 +388,7 @@ theorem fluxHx2D_def (θ h : ℝ) (Bx u v : ℤ → ℤ → ℝ) (i k : ℤ) :
     fluxHx2D θ h Bx u v i k =
       fluxH (musclLeftX2D θ (cellAvgAlpha2D h u) i k) (musclLeftX2D θ v i k)
         (musclRightX2D θ (cellAvgAlpha2D h u) (i + 1) k) (musclRightX2D θ v (i + 1) k)
-        (musclLeftX2D θ Bx i k) (musclRightX2D θ Bx (i + 1) k) := rfl
+        (musclLeftX2D θ Bx i k) (musclRightX2D θ Bx (i + 1) k) := by rfl
 
 /-- Directional vertical 2D numerical flux $H_{i, k+1/2}^{n, y}$,
 ordered as `fluxH (βL, vL, βR, vR, BL, BR)`. -/
@@ -392,7 +403,7 @@ theorem fluxHy2D_def (θ h : ℝ) (By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
     fluxHy2D θ h By u v i k =
       fluxH (musclLeftY2D θ (cellAvgBeta2D h u) i k) (musclLeftY2D θ v i k)
         (musclRightY2D θ (cellAvgBeta2D h u) i (k + 1)) (musclRightY2D θ v i (k + 1))
-        (musclLeftY2D θ By i k) (musclRightY2D θ By i (k + 1)) := rfl
+        (musclLeftY2D θ By i k) (musclRightY2D θ By i (k + 1)) := by rfl
 
 /-- 2D RK step-1 update for $u_{i+1/2, k+1/2}^{n,*}$. -/
 noncomputable def rkStep1U2D (h dt θ : ℝ) (u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -413,7 +424,7 @@ theorem rkStep1U2D_def (h dt θ : ℝ) (u v : ℤ → ℤ → ℝ) (i k : ℤ) :
         (musclLeftY2D θ (discreteSlopeY2D h u) i k)
         (musclRightY2D θ (discreteSlopeY2D h u) i (k + 1))
         (vertexAvgLeftX2D θ v i k) (vertexAvgRightX2D θ v i k)
-        (vertexAvgLeftY2D θ v i k) (vertexAvgRightY2D θ v i k) := rfl
+        (vertexAvgLeftY2D θ v i k) (vertexAvgRightY2D θ v i k) := by rfl
 
 /-- 2D RK step-1 update for $v_{i, k}^{n,*}$. -/
 noncomputable def rkStep1V2D (h dt θ : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -430,7 +441,7 @@ theorem rkStep1V2D_def (h dt θ : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : 
       v i k - (dt / h) * (fluxHx2D θ h Bx u v i k - fluxHx2D θ h Bx u v (i - 1) k) -
         (dt / h) * (fluxHy2D θ h By u v i k - fluxHy2D θ h By u v i (k - 1)) +
         dt * exchangeSource2D (musclLeftX2D θ (cellAvgAlpha2D h u) i k)
-          (musclLeftY2D θ (cellAvgBeta2D h u) i k) (v i k) := rfl
+          (musclLeftY2D θ (cellAvgBeta2D h u) i k) (v i k) := by rfl
 
 /-- Full 2D SSP-RK2 update for $u_{i+1/2, k+1/2}^{n+1}$. -/
 noncomputable def secondOrderStepU2D (h dt θ : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -442,7 +453,7 @@ noncomputable def secondOrderStepU2D (h dt θ : ℝ) (Bx By u v : ℤ → ℤ �
 theorem secondOrderStepU2D_def (h dt θ : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
     secondOrderStepU2D h dt θ Bx By u v i k =
       (1 / 2 : ℝ) * (u i k + rkStep1U2D h dt θ (rkStep1U2D h dt θ u v)
-        (rkStep1V2D h dt θ Bx By u v) i k) := rfl
+        (rkStep1V2D h dt θ Bx By u v) i k) := by rfl
 
 /-- Full 2D SSP-RK2 update for $v_{i, k}^{n+1}$. -/
 noncomputable def secondOrderStepV2D (h dt θ : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -454,7 +465,7 @@ noncomputable def secondOrderStepV2D (h dt θ : ℝ) (Bx By u v : ℤ → ℤ �
 theorem secondOrderStepV2D_def (h dt θ : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
     secondOrderStepV2D h dt θ Bx By u v i k =
       (1 / 2 : ℝ) * (v i k + rkStep1V2D h dt θ Bx By (rkStep1U2D h dt θ u v)
-        (rkStep1V2D h dt θ Bx By u v) i k) := rfl
+        (rkStep1V2D h dt θ Bx By u v) i k) := by rfl
 
 /-- Monotonicity of the 2D standing-layer stage update `rkStep1U2D`: whenever the reconstructed
 gradient bound holds, $\theta \in [0, 1]$, $\Delta t \ge 0$, and $v \ge 0$,
@@ -522,7 +533,7 @@ theorem vertexResidual2D_def (h : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : 
           (fluxG2D (discreteSlopeX2D h u i k) (discreteSlopeX2D h u (i + 1) k)
             (discreteSlopeY2D h u i k) (discreteSlopeY2D h u i (k + 1))
             ((v i k + v i (k + 1)) / 2) ((v (i + 1) k + v (i + 1) (k + 1)) / 2)
-            ((v i k + v (i + 1) k) / 2) ((v i (k + 1) + v (i + 1) (k + 1)) / 2)) ^ 2) := rfl
+            ((v i k + v (i + 1) k) / 2) ((v i (k + 1) + v (i + 1) (k + 1)) / 2)) ^ 2) := by rfl
 
 /-- Horizontal directional 2D indicator $\Theta_{i, k}^{n, x} = \Theta(\mathcal{E}_{i-1/2, k+1/2}^n
 + \mathcal{E}_{i+1/2, k+1/2}^n)$. -/
@@ -533,7 +544,7 @@ noncomputable def cellIndicatorX2D (h : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (
 theorem cellIndicatorX2D_def (h : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
     cellIndicatorX2D h Bx By u v i k =
       smoothIndicator h
-        (vertexResidual2D h Bx By u v (i - 1) k + vertexResidual2D h Bx By u v i k) := rfl
+        (vertexResidual2D h Bx By u v (i - 1) k + vertexResidual2D h Bx By u v i k) := by rfl
 
 /-- Vertical directional 2D indicator $\Theta_{i, k}^{n, y} = \Theta(\mathcal{E}_{i+1/2, k-1/2}^n
 + \mathcal{E}_{i+1/2, k+1/2}^n)$. -/
@@ -544,7 +555,7 @@ noncomputable def cellIndicatorY2D (h : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (
 theorem cellIndicatorY2D_def (h : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
     cellIndicatorY2D h Bx By u v i k =
       smoothIndicator h
-        (vertexResidual2D h Bx By u v i (k - 1) + vertexResidual2D h Bx By u v i k) := rfl
+        (vertexResidual2D h Bx By u v i (k - 1) + vertexResidual2D h Bx By u v i k) := by rfl
 
 /-- Combined 2D cell indicator $\Theta_{i, k}^n = \Theta_{i, k}^{n, x} + \Theta_{i, k}^{n, y}$.
 -/
@@ -554,7 +565,7 @@ noncomputable def cellIndicator2D (h : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i
 /-- Definitional unfolding of `cellIndicator2D`. -/
 theorem cellIndicator2D_def (h : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
     cellIndicator2D h Bx By u v i k =
-      cellIndicatorX2D h Bx By u v i k + cellIndicatorY2D h Bx By u v i k := rfl
+      cellIndicatorX2D h Bx By u v i k + cellIndicatorY2D h Bx By u v i k := by rfl
 
 /-- Nonnegativity of `cellIndicator2D`. -/
 theorem cellIndicator2D_nonneg (h : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
@@ -586,7 +597,7 @@ noncomputable def adaptiveLeftX2D (θ : ℝ) (Θ z : ℤ → ℤ → ℝ) (i k :
 
 /-- Definitional unfolding of `adaptiveLeftX2D`. -/
 theorem adaptiveLeftX2D_def (θ : ℝ) (Θ z : ℤ → ℤ → ℝ) (i k : ℤ) :
-    adaptiveLeftX2D θ Θ z i k = adaptiveLeft θ (fun j ↦ Θ j k) (fun j ↦ z j k) i := rfl
+    adaptiveLeftX2D θ Θ z i k = adaptiveLeft θ (fun j ↦ Θ j k) (fun j ↦ z j k) i := by rfl
 
 /-- Directional adaptive 2D horizontal right interface reconstruction. -/
 noncomputable def adaptiveRightX2D (θ : ℝ) (Θ z : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -594,7 +605,7 @@ noncomputable def adaptiveRightX2D (θ : ℝ) (Θ z : ℤ → ℤ → ℝ) (i k 
 
 /-- Definitional unfolding of `adaptiveRightX2D`. -/
 theorem adaptiveRightX2D_def (θ : ℝ) (Θ z : ℤ → ℤ → ℝ) (i k : ℤ) :
-    adaptiveRightX2D θ Θ z i k = adaptiveRight θ (fun j ↦ Θ j k) (fun j ↦ z j k) i := rfl
+    adaptiveRightX2D θ Θ z i k = adaptiveRight θ (fun j ↦ Θ j k) (fun j ↦ z j k) i := by rfl
 
 /-- Directional adaptive 2D vertical bottom (left) interface reconstruction. -/
 noncomputable def adaptiveLeftY2D (θ : ℝ) (Θ z : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -602,7 +613,7 @@ noncomputable def adaptiveLeftY2D (θ : ℝ) (Θ z : ℤ → ℤ → ℝ) (i k :
 
 /-- Definitional unfolding of `adaptiveLeftY2D`. -/
 theorem adaptiveLeftY2D_def (θ : ℝ) (Θ z : ℤ → ℤ → ℝ) (i k : ℤ) :
-    adaptiveLeftY2D θ Θ z i k = adaptiveLeft θ (fun l ↦ Θ i l) (fun l ↦ z i l) k := rfl
+    adaptiveLeftY2D θ Θ z i k = adaptiveLeft θ (fun l ↦ Θ i l) (fun l ↦ z i l) k := by rfl
 
 /-- Directional adaptive 2D vertical top (right) interface reconstruction. -/
 noncomputable def adaptiveRightY2D (θ : ℝ) (Θ z : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -610,7 +621,7 @@ noncomputable def adaptiveRightY2D (θ : ℝ) (Θ z : ℤ → ℤ → ℝ) (i k 
 
 /-- Definitional unfolding of `adaptiveRightY2D`. -/
 theorem adaptiveRightY2D_def (θ : ℝ) (Θ z : ℤ → ℤ → ℝ) (i k : ℤ) :
-    adaptiveRightY2D θ Θ z i k = adaptiveRight θ (fun l ↦ Θ i l) (fun l ↦ z i l) k := rfl
+    adaptiveRightY2D θ Θ z i k = adaptiveRight θ (fun l ↦ Θ i l) (fun l ↦ z i l) k := by rfl
 
 /-- 2D adaptive stage update for $u_{i+1/2, k+1/2}$. -/
 noncomputable def adaptiveStageU2D (h dt θ : ℝ) (Θx Θy u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
@@ -636,7 +647,7 @@ theorem adaptiveStageU2D_def (h dt θ : ℝ) (Θx Θy u v : ℤ → ℤ → ℝ)
         ((adaptiveLeftX2D θ Θx v i k + adaptiveLeftX2D θ Θx v i (k + 1)) / 2)
         ((adaptiveRightX2D θ Θx v (i + 1) k + adaptiveRightX2D θ Θx v (i + 1) (k + 1)) / 2)
         ((adaptiveLeftY2D θ Θy v i k + adaptiveLeftY2D θ Θy v (i + 1) k) / 2)
-        ((adaptiveRightY2D θ Θy v i (k + 1) + adaptiveRightY2D θ Θy v (i + 1) (k + 1)) / 2) :=
+        ((adaptiveRightY2D θ Θy v i (k + 1) + adaptiveRightY2D θ Θy v (i + 1) (k + 1)) / 2) := by
   rfl
 
 /-- 2D adaptive stage update for $v_{i, k}$. -/
@@ -680,45 +691,46 @@ theorem adaptiveStageV2D_def (h dt θ : ℝ) (Θx Θy Bx By u v : ℤ → ℤ �
               (adaptiveLeftY2D θ Θy By i (k - 1))
               (adaptiveRightY2D θ Θy By i (k - 1 + 1))) +
         dt * exchangeSource2D (adaptiveLeftX2D θ Θx (cellAvgAlpha2D h u) i k)
-          (adaptiveLeftY2D θ Θy (cellAvgBeta2D h u) i k) (v i k) := rfl
+          (adaptiveLeftY2D θ Θy (cellAvgBeta2D h u) i k) (v i k) := by rfl
 
 /-- Full 2D adaptive $\mathrm{SO}\text{-}\Theta$ SSP-RK2 update for $u_{i+1/2, k+1/2}^{n+1}$
-using the directional indicators $\Theta_{i,k}^{n,x}$ and $\Theta_{i,k}^{n,y}$. -/
+using the summed cell indicator $\Theta_{i,k}^n = \Theta_{i,k}^{n,x} + \Theta_{i,k}^{n,y}$
+(`cellIndicator2D`). -/
 noncomputable def adaptiveStepU2D (h dt θ : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
-  let Θx := cellIndicatorX2D h Bx By u v
-  let Θy := cellIndicatorY2D h Bx By u v
-  let uStar := adaptiveStageU2D h dt θ Θx Θy u v
-  let vStar := adaptiveStageV2D h dt θ Θx Θy Bx By u v
-  (1 / 2 : ℝ) * (u i k + adaptiveStageU2D h dt θ Θx Θy uStar vStar i k)
+  let Θ := cellIndicator2D h Bx By u v
+  let uStar := adaptiveStageU2D h dt θ Θ Θ u v
+  let vStar := adaptiveStageV2D h dt θ Θ Θ Bx By u v
+  (1 / 2 : ℝ) * (u i k + adaptiveStageU2D h dt θ Θ Θ uStar vStar i k)
 
 /-- Definitional unfolding of `adaptiveStepU2D`. -/
 theorem adaptiveStepU2D_def (h dt θ : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
     adaptiveStepU2D h dt θ Bx By u v i k =
       (1 / 2 : ℝ) * (u i k +
-        adaptiveStageU2D h dt θ (cellIndicatorX2D h Bx By u v) (cellIndicatorY2D h Bx By u v)
-          (adaptiveStageU2D h dt θ (cellIndicatorX2D h Bx By u v) (cellIndicatorY2D h Bx By u v)
+        adaptiveStageU2D h dt θ (cellIndicator2D h Bx By u v) (cellIndicator2D h Bx By u v)
+          (adaptiveStageU2D h dt θ (cellIndicator2D h Bx By u v) (cellIndicator2D h Bx By u v)
             u v)
-          (adaptiveStageV2D h dt θ (cellIndicatorX2D h Bx By u v) (cellIndicatorY2D h Bx By u v)
-            Bx By u v) i k) := rfl
+          (adaptiveStageV2D h dt θ (cellIndicator2D h Bx By u v) (cellIndicator2D h Bx By u v)
+            Bx By u v) i k) := by rfl
 
-/-- Full 2D adaptive $\mathrm{SO}\text{-}\Theta$ SSP-RK2 update for $v_{i,k}^{n+1}$. -/
+/-- Full 2D adaptive $\mathrm{SO}\text{-}\Theta$ SSP-RK2 update for $v_{i,k}^{n+1}$ using
+the summed cell indicator $\Theta_{i,k}^n = \Theta_{i,k}^{n,x} + \Theta_{i,k}^{n,y}$
+(`cellIndicator2D`). -/
 noncomputable def adaptiveStepV2D (h dt θ : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
-  let Θx := cellIndicatorX2D h Bx By u v
-  let Θy := cellIndicatorY2D h Bx By u v
-  let uStar := adaptiveStageU2D h dt θ Θx Θy u v
-  let vStar := adaptiveStageV2D h dt θ Θx Θy Bx By u v
-  (1 / 2 : ℝ) * (v i k + adaptiveStageV2D h dt θ Θx Θy Bx By uStar vStar i k)
+  let Θ := cellIndicator2D h Bx By u v
+  let uStar := adaptiveStageU2D h dt θ Θ Θ u v
+  let vStar := adaptiveStageV2D h dt θ Θ Θ Bx By u v
+  (1 / 2 : ℝ) * (v i k + adaptiveStageV2D h dt θ Θ Θ Bx By uStar vStar i k)
 
 /-- Definitional unfolding of `adaptiveStepV2D`. -/
 theorem adaptiveStepV2D_def (h dt θ : ℝ) (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
     adaptiveStepV2D h dt θ Bx By u v i k =
       (1 / 2 : ℝ) * (v i k +
-        adaptiveStageV2D h dt θ (cellIndicatorX2D h Bx By u v) (cellIndicatorY2D h Bx By u v)
+        adaptiveStageV2D h dt θ (cellIndicator2D h Bx By u v) (cellIndicator2D h Bx By u v)
           Bx By
-          (adaptiveStageU2D h dt θ (cellIndicatorX2D h Bx By u v) (cellIndicatorY2D h Bx By u v)
+          (adaptiveStageU2D h dt θ (cellIndicator2D h Bx By u v) (cellIndicator2D h Bx By u v)
             u v)
-          (adaptiveStageV2D h dt θ (cellIndicatorX2D h Bx By u v) (cellIndicatorY2D h Bx By u v)
-            Bx By u v) i k) := rfl
+          (adaptiveStageV2D h dt θ (cellIndicator2D h Bx By u v) (cellIndicator2D h Bx By u v)
+            Bx By u v) i k) := by rfl
 
 /-- Reduction of `adaptiveStageU2D` to the first-order update `rkStep1U2D h dt 0` whenever the
 directional indicators `Θx` and `Θy` vanish on the four cells adjacent to vertex `(i, k)`. -/
@@ -734,6 +746,17 @@ theorem adaptiveStageU2D_of_indicator_zero {h dt θ : ℝ} {Θx Θy u v : ℤ �
     adaptiveLeft_of_indicator_zero, adaptiveRight_of_indicator_zero,
     hxL, hxR, hyB, hyT, hvxB, hvxT, hvyR, hvyT]
 
+/-- Reduction of `adaptiveStageU2D` with `cellIndicator2D` to `rkStep1U2D h dt 0` when
+`cellIndicator2D` vanishes on the four cells adjacent to vertex `(i, k)`. -/
+theorem adaptiveStageU2D_cellIndicator2D_of_zero {h dt θ : ℝ} {Bx By u v : ℤ → ℤ → ℝ} {i k : ℤ}
+    (h00 : cellIndicator2D h Bx By u v i k = 0)
+    (h10 : cellIndicator2D h Bx By u v (i + 1) k = 0)
+    (h01 : cellIndicator2D h Bx By u v i (k + 1) = 0)
+    (h11 : cellIndicator2D h Bx By u v (i + 1) (k + 1) = 0) :
+    adaptiveStageU2D h dt θ (cellIndicator2D h Bx By u v) (cellIndicator2D h Bx By u v) u v i k =
+      rkStep1U2D h dt 0 u v i k :=
+  adaptiveStageU2D_of_indicator_zero h00 h10 h00 h01 h01 h11 h10 h11
+
 end Adaptive2D
 
 /-! ### 4. Transport-Ray Source Decomposition, Quadrature, and 2D Boundary Conditions -/
@@ -746,7 +769,7 @@ noncomputable def transportRaySplitF1 (f φ : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `transportRaySplitF1`. -/
 theorem transportRaySplitF1_def (f φ : ℝ) :
-    transportRaySplitF1 f φ = f * (Real.cos φ) ^ 2 := rfl
+    transportRaySplitF1 f φ = f * (Real.cos φ) ^ 2 := by rfl
 
 /-- Vertical transport-ray source component $f_2 = f \sin^2 \varphi$. -/
 noncomputable def transportRaySplitF2 (f φ : ℝ) : ℝ :=
@@ -754,7 +777,7 @@ noncomputable def transportRaySplitF2 (f φ : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `transportRaySplitF2`. -/
 theorem transportRaySplitF2_def (f φ : ℝ) :
-    transportRaySplitF2 f φ = f * (Real.sin φ) ^ 2 := rfl
+    transportRaySplitF2 f φ = f * (Real.sin φ) ^ 2 := by rfl
 
 /-- Exact source conservation $f_1 + f_2 = f$ for the transport-ray splitting. -/
 theorem transportRaySplit_add (f φ : ℝ) :
@@ -775,7 +798,7 @@ noncomputable def openTableSplitF1 (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :
 /-- Definitional unfolding of `openTableSplitF1`. -/
 theorem openTableSplitF1_def (f : ℝ → ℝ → ℝ) (x y : ℝ) :
     openTableSplitF1 f x y =
-      if (y ≤ x ∧ 1 ≤ x + y) ∨ (x ≤ y ∧ x + y ≤ 1) then f x y else 0 := rfl
+      if (y ≤ x ∧ 1 ≤ x + y) ∨ (x ≤ y ∧ x + y ≤ 1) then f x y else 0 := by rfl
 
 /-- Open-table vertical source component $f_2(x, y)$ on the unit square
 $[0, 1]^2$: active in the north and south quadrants $\{x \ge y, x + y \le 1\} \cup
@@ -786,7 +809,7 @@ noncomputable def openTableSplitF2 (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :
 /-- Definitional unfolding of `openTableSplitF2`. -/
 theorem openTableSplitF2_def (f : ℝ → ℝ → ℝ) (x y : ℝ) :
     openTableSplitF2 f x y =
-      if (y ≤ x ∧ x + y ≤ 1) ∨ (x ≤ y ∧ 1 ≤ x + y) then f x y else 0 := rfl
+      if (y ≤ x ∧ x + y ≤ 1) ∨ (x ≤ y ∧ 1 ≤ x + y) then f x y else 0 := by rfl
 
 /-- Exact conservation $f_1(x, y) + f_2(x, y) = f(x, y)$ at every point off the two diagonals
 $x = y$ and $x + y = 1$. -/
@@ -828,7 +851,7 @@ noncomputable def partiallyOpenRayAngle (x y : ℝ) : ℝ :=
 /-- Definitional unfolding of `partiallyOpenRayAngle`. -/
 theorem partiallyOpenRayAngle_def (x y : ℝ) :
     partiallyOpenRayAngle x y =
-      if x ≤ 1 / 2 then Real.pi / 2 else Real.arctan (y / (x - 1 / 2)) := rfl
+      if x ≤ 1 / 2 then Real.pi / 2 else Real.arctan (y / (x - 1 / 2)) := by rfl
 
 /-- On $x \le \tfrac{1}{2}$, `partiallyOpenRayAngle` equals $\tfrac{\pi}{2}$. -/
 theorem partiallyOpenRayAngle_of_le {x : ℝ} (hx : x ≤ 1 / 2) (y : ℝ) :
@@ -847,7 +870,7 @@ noncomputable def partiallyOpenSplitF1 (f : ℝ → ℝ → ℝ) (x y : ℝ) : �
 
 /-- Definitional unfolding of `partiallyOpenSplitF1`. -/
 theorem partiallyOpenSplitF1_def (f : ℝ → ℝ → ℝ) (x y : ℝ) :
-    partiallyOpenSplitF1 f x y = transportRaySplitF1 (f x y) (partiallyOpenRayAngle x y) := rfl
+    partiallyOpenSplitF1 f x y = transportRaySplitF1 (f x y) (partiallyOpenRayAngle x y) := by rfl
 
 /-- Vertical source component $f_2(x, y) = f(x, y) \sin^2 \varphi(x, y)$ for the 2D
 partially-open-table problem. -/
@@ -856,7 +879,7 @@ noncomputable def partiallyOpenSplitF2 (f : ℝ → ℝ → ℝ) (x y : ℝ) : �
 
 /-- Definitional unfolding of `partiallyOpenSplitF2`. -/
 theorem partiallyOpenSplitF2_def (f : ℝ → ℝ → ℝ) (x y : ℝ) :
-    partiallyOpenSplitF2 f x y = transportRaySplitF2 (f x y) (partiallyOpenRayAngle x y) := rfl
+    partiallyOpenSplitF2 f x y = transportRaySplitF2 (f x y) (partiallyOpenRayAngle x y) := by rfl
 
 /-- Exact source conservation $f_1(x, y) + f_2(x, y) = f(x, y)$ everywhere for the 2D
 partially-open-table splitting. -/
@@ -898,7 +921,7 @@ noncomputable def discreteSourceBx2D (f₁ : ℝ → ℝ → ℝ) (h : ℝ) (n :
 theorem discreteSourceBx2D_def (f₁ : ℝ → ℝ → ℝ) (h : ℝ) (n : ℕ) (i k : ℤ) :
     discreteSourceBx2D f₁ h n i k =
       intervalIntegral.compositeTrapezoidal
-        (fun ξ ↦ f₁ ξ (cellCenter1D h k)) 0 (cellCenter1D h i) n := rfl
+        (fun ξ ↦ f₁ ξ (cellCenter1D h k)) 0 (cellCenter1D h i) n := by rfl
 
 /-- Composite trapezoidal approximation of the vertical 2D integrated source
 $B_{i, k}^y = \int_0^{y_k} f_2(x_i, \xi)\,d\xi$ on $[0, y_k]$ with $n$ uniform subintervals
@@ -911,7 +934,7 @@ noncomputable def discreteSourceBy2D (f₂ : ℝ → ℝ → ℝ) (h : ℝ) (n :
 theorem discreteSourceBy2D_def (f₂ : ℝ → ℝ → ℝ) (h : ℝ) (n : ℕ) (i k : ℤ) :
     discreteSourceBy2D f₂ h n i k =
       intervalIntegral.compositeTrapezoidal
-        (fun ξ ↦ f₂ (cellCenter1D h i) ξ) 0 (cellCenter1D h k) n := rfl
+        (fun ξ ↦ f₂ (cellCenter1D h i) ξ) 0 (cellCenter1D h k) n := by rfl
 
 /-- Exactness of `discreteSourceBx2D` on constant horizontal source components $f_1 \equiv c$ for
 $n \ge 1$: evaluates to $x_i c$. -/
@@ -972,7 +995,7 @@ def openTableBoundaryFlux2D (slope v B : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `openTableBoundaryFlux2D`. -/
 theorem openTableBoundaryFlux2D_def (slope v B : ℝ) :
-    openTableBoundaryFlux2D slope v B = -slope * v - B := rfl
+    openTableBoundaryFlux2D slope v B = -slope * v - B := by rfl
 
 /-- 2D partially-open-table inflow-wall boundary update for $u$:
 $u^{\mathrm{new}} = u_{\mathrm{adj}} + h \max(\sigma, 0)$. -/
@@ -981,7 +1004,7 @@ noncomputable def partiallyOpenWallUpdateU2D (h uAdj slope : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `partiallyOpenWallUpdateU2D`. -/
 theorem partiallyOpenWallUpdateU2D_def (h uAdj slope : ℝ) :
-    partiallyOpenWallUpdateU2D h uAdj slope = uAdj + h * max slope 0 := rfl
+    partiallyOpenWallUpdateU2D h uAdj slope = uAdj + h * max slope 0 := by rfl
 
 /-- 2D partially-open-table left-wall numerical flux $H^{n,x}_{1/2, k}$. -/
 noncomputable def partiallyOpenWallFluxXLeft2D (α₁ v₁ Bx₁ Bx₀ : ℝ) : ℝ :=
@@ -990,7 +1013,7 @@ noncomputable def partiallyOpenWallFluxXLeft2D (α₁ v₁ Bx₁ Bx₀ : ℝ) : 
 /-- Definitional unfolding of `partiallyOpenWallFluxXLeft2D`. -/
 theorem partiallyOpenWallFluxXLeft2D_def (α₁ v₁ Bx₁ Bx₀ : ℝ) :
     partiallyOpenWallFluxXLeft2D α₁ v₁ Bx₁ Bx₀ =
-      if 0 ≤ α₁ then -α₁ * v₁ - Bx₁ else -Bx₀ := rfl
+      if 0 ≤ α₁ then -α₁ * v₁ - Bx₁ else -Bx₀ := by rfl
 
 /-- 2D partially-open-table right-wall numerical flux $H^{n,x}_{M+1/2, k}$. -/
 noncomputable def partiallyOpenWallFluxXRight2D (αM vM BxM BxMp1 : ℝ) : ℝ :=
@@ -999,7 +1022,7 @@ noncomputable def partiallyOpenWallFluxXRight2D (αM vM BxM BxMp1 : ℝ) : ℝ :
 /-- Definitional unfolding of `partiallyOpenWallFluxXRight2D`. -/
 theorem partiallyOpenWallFluxXRight2D_def (αM vM BxM BxMp1 : ℝ) :
     partiallyOpenWallFluxXRight2D αM vM BxM BxMp1 =
-      if αM ≤ 0 then -αM * vM - BxM else -BxMp1 := rfl
+      if αM ≤ 0 then -αM * vM - BxM else -BxMp1 := by rfl
 
 /-- 2D partially-open-table bottom boundary update for $u_{i+1/2, 1/2}$:
 $0$ on the open part $x \le 1/2$, and $u_{i+1/2, 3/2}^n + h \max(\beta_{i+1/2, 2}^n, 0)$ on the
@@ -1010,7 +1033,7 @@ noncomputable def partiallyOpenBottomU2D (x h uAdj β : ℝ) : ℝ :=
 /-- Definitional unfolding of `partiallyOpenBottomU2D`. -/
 theorem partiallyOpenBottomU2D_def (x h uAdj β : ℝ) :
     partiallyOpenBottomU2D x h uAdj β =
-      if x ≤ 1 / 2 then 0 else uAdj + h * max β 0 := rfl
+      if x ≤ 1 / 2 then 0 else uAdj + h * max β 0 := by rfl
 
 /-- 2D partially-open-table bottom numerical flux $H^{n,y}_{i, 1/2}$, using strict
 $x < 1/2$ for the open bottom boundary and wall flux branches on $x \ge 1/2$. -/
@@ -1024,14 +1047,374 @@ theorem partiallyOpenBottomFluxY2D_def (x β₁ v₁ By₁ Bym1 : ℝ) :
     partiallyOpenBottomFluxY2D x β₁ v₁ By₁ Bym1 =
       if x < 1 / 2 then -β₁ * v₁ - By₁
       else if 0 ≤ β₁ then -β₁ * v₁ - By₁
-      else -Bym1 := rfl
+      else -Bym1 := by rfl
+
+/-- 2D partially-open-table top-wall numerical flux $H^{n,y}_{i, M+1/2}$. -/
+noncomputable def partiallyOpenWallFluxYTop2D (βM vM ByM ByMp1 : ℝ) : ℝ :=
+  if βM ≤ 0 then -βM * vM - ByM else -ByMp1
+
+/-- Definitional unfolding of `partiallyOpenWallFluxYTop2D`. -/
+theorem partiallyOpenWallFluxYTop2D_def (βM vM ByM ByMp1 : ℝ) :
+    partiallyOpenWallFluxYTop2D βM vM ByM ByMp1 =
+      if βM ≤ 0 then -βM * vM - ByM else -ByMp1 := by rfl
+
+/-- Boundary condition type for 2D granular flow on $\Omega = (0, 1)^2$: open table
+($\Gamma_o = \partial\Omega$) or partially open table (open bottom segment $[0, 1/2] \times \{0\}$
+with walls on the remaining boundary). -/
+inductive TableBC2D : Type
+  | openTable
+  | partiallyOpen
+  deriving DecidableEq
+
+/-- Boundary-cell indicator mask on $\{1, \dots, M\}^2$, zeroing slopes in all boundary cells
+($i \in \{1, M\}$ or $k \in \{1, M\}$) per Section 6.4 (`arxive.tex:1852`). -/
+noncomputable def maskCell2D (M : ℕ) (Θ : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  if i ≤ 1 ∨ (M : ℤ) ≤ i ∨ k ≤ 1 ∨ (M : ℤ) ≤ k then 0 else Θ i k
+
+/-- Definitional unfolding of `maskCell2D`. -/
+theorem maskCell2D_def (M : ℕ) (Θ : ℤ → ℤ → ℝ) (i k : ℤ) :
+    maskCell2D M Θ i k =
+      if i ≤ 1 ∨ (M : ℤ) ≤ i ∨ k ≤ 1 ∨ (M : ℤ) ≤ k then 0 else Θ i k := by rfl
+
+/-- Horizontal edge-slope mask for $\alpha_{i, k+1/2}$, zeroing slopes in the boundary $x$-columns
+($i = 1, M$) and on the interior-vertex $y$-rows ($k = 1, M - 1$) of boundary cells per
+Section 6.4 (`arxive.tex:1852`). -/
+noncomputable def maskXEdge2D (M : ℕ) (Θ : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  if i ≤ 1 ∨ (M : ℤ) ≤ i ∨ k ≤ 1 ∨ (M : ℤ) - 1 ≤ k then 0 else Θ i k
+
+/-- Definitional unfolding of `maskXEdge2D`. -/
+theorem maskXEdge2D_def (M : ℕ) (Θ : ℤ → ℤ → ℝ) (i k : ℤ) :
+    maskXEdge2D M Θ i k =
+      if i ≤ 1 ∨ (M : ℤ) ≤ i ∨ k ≤ 1 ∨ (M : ℤ) - 1 ≤ k then 0 else Θ i k := by rfl
+
+/-- Vertical edge-slope mask for $\beta_{i+1/2, k}$, zeroing slopes on the interior-vertex
+$x$-columns ($i = 1, M - 1$) of boundary cells and in the boundary $y$-rows ($k = 1, M$) per
+Section 6.4 (`arxive.tex:1852`). -/
+noncomputable def maskYEdge2D (M : ℕ) (Θ : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  if i ≤ 1 ∨ (M : ℤ) - 1 ≤ i ∨ k ≤ 1 ∨ (M : ℤ) ≤ k then 0 else Θ i k
+
+/-- Definitional unfolding of `maskYEdge2D`. -/
+theorem maskYEdge2D_def (M : ℕ) (Θ : ℤ → ℤ → ℝ) (i k : ℤ) :
+    maskYEdge2D M Θ i k =
+      if i ≤ 1 ∨ (M : ℤ) - 1 ≤ i ∨ k ≤ 1 ∨ (M : ℤ) ≤ k then 0 else Θ i k := by rfl
+
+/-- Boundary-wired horizontal 2D numerical flux $H^{n,x}_{i+1/2, k}$ on $\{0, \dots, M\} \times
+\{1, \dots, M\}$. -/
+noncomputable def domainFluxHx2D (M : ℕ) (bc : TableBC2D) (h θ : ℝ)
+    (Θ Bx u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  let α := cellAvgAlpha2D h u
+  let Θc := maskCell2D M Θ
+  if i = 0 then
+    match bc with
+    | .openTable => openTableBoundaryFlux2D (α 1 k) (v 1 k) (Bx 1 k)
+    | .partiallyOpen => partiallyOpenWallFluxXLeft2D (α 1 k) (v 1 k) (Bx 1 k) (Bx 0 k)
+  else if i = (M : ℤ) then
+    match bc with
+    | .openTable => openTableBoundaryFlux2D (α M k) (v M k) (Bx M k)
+    | .partiallyOpen => partiallyOpenWallFluxXRight2D (α M k) (v M k) (Bx M k) (Bx (M + 1) k)
+  else
+    fluxH (adaptiveLeftX2D θ Θc α i k) (adaptiveLeftX2D θ Θc v i k)
+      (adaptiveRightX2D θ Θc α (i + 1) k) (adaptiveRightX2D θ Θc v (i + 1) k)
+      (adaptiveLeftX2D θ Θc Bx i k) (adaptiveRightX2D θ Θc Bx (i + 1) k)
+
+/-- Definitional unfolding of `domainFluxHx2D`. -/
+theorem domainFluxHx2D_def (M : ℕ) (bc : TableBC2D) (h θ : ℝ)
+    (Θ Bx u v : ℤ → ℤ → ℝ) (i k : ℤ) :
+    domainFluxHx2D M bc h θ Θ Bx u v i k =
+      let α := cellAvgAlpha2D h u; let Θc := maskCell2D M Θ
+      if i = 0 then match bc with
+        | .openTable => openTableBoundaryFlux2D (α 1 k) (v 1 k) (Bx 1 k)
+        | .partiallyOpen => partiallyOpenWallFluxXLeft2D (α 1 k) (v 1 k) (Bx 1 k) (Bx 0 k)
+      else if i = (M : ℤ) then match bc with
+        | .openTable => openTableBoundaryFlux2D (α M k) (v M k) (Bx M k)
+        | .partiallyOpen => partiallyOpenWallFluxXRight2D (α M k) (v M k) (Bx M k) (Bx (M + 1) k)
+      else fluxH (adaptiveLeftX2D θ Θc α i k) (adaptiveLeftX2D θ Θc v i k)
+        (adaptiveRightX2D θ Θc α (i + 1) k) (adaptiveRightX2D θ Θc v (i + 1) k)
+        (adaptiveLeftX2D θ Θc Bx i k) (adaptiveRightX2D θ Θc Bx (i + 1) k) := by rfl
+
+/-- Boundary-wired vertical 2D numerical flux $H^{n,y}_{i, k+1/2}$ on $\{1, \dots, M\} \times
+\{0, \dots, M\}$. -/
+noncomputable def domainFluxHy2D (M : ℕ) (bc : TableBC2D) (h θ : ℝ)
+    (Θ By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  let β := cellAvgBeta2D h u
+  let Θc := maskCell2D M Θ
+  if k = 0 then
+    match bc with
+    | .openTable => openTableBoundaryFlux2D (β i 1) (v i 1) (By i 1)
+    | .partiallyOpen =>
+        partiallyOpenBottomFluxY2D ((i : ℝ) * h) (β i 1) (v i 1) (By i 1) (By i (-1))
+  else if k = (M : ℤ) then
+    match bc with
+    | .openTable => openTableBoundaryFlux2D (β i M) (v i M) (By i M)
+    | .partiallyOpen => partiallyOpenWallFluxYTop2D (β i M) (v i M) (By i M) (By i (M + 1))
+  else
+    fluxH (adaptiveLeftY2D θ Θc β i k) (adaptiveLeftY2D θ Θc v i k)
+      (adaptiveRightY2D θ Θc β i (k + 1)) (adaptiveRightY2D θ Θc v i (k + 1))
+      (adaptiveLeftY2D θ Θc By i k) (adaptiveRightY2D θ Θc By i (k + 1))
+
+/-- Definitional unfolding of `domainFluxHy2D`. -/
+theorem domainFluxHy2D_def (M : ℕ) (bc : TableBC2D) (h θ : ℝ)
+    (Θ By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
+    domainFluxHy2D M bc h θ Θ By u v i k =
+      let β := cellAvgBeta2D h u; let Θc := maskCell2D M Θ
+      if k = 0 then match bc with
+        | .openTable => openTableBoundaryFlux2D (β i 1) (v i 1) (By i 1)
+        | .partiallyOpen =>
+            partiallyOpenBottomFluxY2D ((i : ℝ) * h) (β i 1) (v i 1) (By i 1) (By i (-1))
+      else if k = (M : ℤ) then match bc with
+        | .openTable => openTableBoundaryFlux2D (β i M) (v i M) (By i M)
+        | .partiallyOpen => partiallyOpenWallFluxYTop2D (β i M) (v i M) (By i M) (By i (M + 1))
+      else fluxH (adaptiveLeftY2D θ Θc β i k) (adaptiveLeftY2D θ Θc v i k)
+        (adaptiveRightY2D θ Θc β i (k + 1)) (adaptiveRightY2D θ Θc v i (k + 1))
+        (adaptiveLeftY2D θ Θc By i k) (adaptiveRightY2D θ Θc By i (k + 1)) := by rfl
+
+/-- Boundary-wired 2D standing-layer boundary values $u_{i+1/2, k+1/2}^{n+1}$ on edges and
+corners of $\{0, \dots, M\}^2$ (averaging horizontal and vertical rules at the four corners per
+Section 6.4, `arxive.tex:1909`). -/
+noncomputable def domainBoundaryU2D (M : ℕ) (bc : TableBC2D) (h : ℝ)
+    (u : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  match bc with
+  | .openTable => 0
+  | .partiallyOpen =>
+      let uH :=
+        if i ≤ 0 then partiallyOpenWallUpdateU2D h (u 1 k) (discreteSlopeX2D h u 2 k)
+        else partiallyOpenWallUpdateU2D h (u (M - 1) k) (discreteSlopeX2D h u (M - 1) k)
+      let uV :=
+        if k ≤ 0 then partiallyOpenBottomU2D ((i : ℝ) * h) h (u i 1) (discreteSlopeY2D h u i 2)
+        else partiallyOpenWallUpdateU2D h (u i (M - 1)) (discreteSlopeY2D h u i (M - 1))
+      if (i ≤ 0 ∨ (M : ℤ) ≤ i) ∧ (k ≤ 0 ∨ (M : ℤ) ≤ k) then (uH + uV) / 2
+      else if i ≤ 0 ∨ (M : ℤ) ≤ i then uH
+      else uV
+
+/-- Definitional unfolding of `domainBoundaryU2D`. -/
+theorem domainBoundaryU2D_def (M : ℕ) (bc : TableBC2D) (h : ℝ) (u : ℤ → ℤ → ℝ) (i k : ℤ) :
+    domainBoundaryU2D M bc h u i k = match bc with
+      | .openTable => 0
+      | .partiallyOpen =>
+          let uH := if i ≤ 0 then partiallyOpenWallUpdateU2D h (u 1 k) (discreteSlopeX2D h u 2 k)
+            else partiallyOpenWallUpdateU2D h (u (M - 1) k) (discreteSlopeX2D h u (M - 1) k)
+          let uV := if k ≤ 0 then
+              partiallyOpenBottomU2D ((i : ℝ) * h) h (u i 1) (discreteSlopeY2D h u i 2)
+            else partiallyOpenWallUpdateU2D h (u i (M - 1)) (discreteSlopeY2D h u i (M - 1))
+          if (i ≤ 0 ∨ (M : ℤ) ≤ i) ∧ (k ≤ 0 ∨ (M : ℤ) ≤ k) then (uH + uV) / 2
+          else if i ≤ 0 ∨ (M : ℤ) ≤ i then uH else uV := by rfl
+
+/-- Boundary-wired 2D steady-state cell indicator $\Theta_{i,k}^n = \Theta_{i,k}^{n,x} +
+\Theta_{i,k}^{n,y}$ using `domainFluxHx2D` and `domainFluxHy2D` at the domain boundaries. -/
+noncomputable def cellIndicatorDomain2D (M : ℕ) (bc : TableBC2D) (h : ℝ)
+    (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  let α := discreteSlopeX2D h u
+  let β := discreteSlopeY2D h u
+  let res : ℤ → ℤ → ℝ := fun j l ↦
+    let G := fluxG2D (α j l) (α (j + 1) l) (β j l) (β j (l + 1))
+      ((v j l + v j (l + 1)) / 2) ((v (j + 1) l + v (j + 1) (l + 1)) / 2)
+      ((v j l + v (j + 1) l) / 2) ((v j (l + 1) + v (j + 1) (l + 1)) / 2)
+    let hx := domainFluxHx2D M bc h 0 (fun _ _ ↦ 0) Bx u v j l -
+      domainFluxHx2D M bc h 0 (fun _ _ ↦ 0) Bx u v (j - 1) l
+    let hy := domainFluxHy2D M bc h 0 (fun _ _ ↦ 0) By u v j l -
+      domainFluxHy2D M bc h 0 (fun _ _ ↦ 0) By u v j (l - 1)
+    Real.sqrt ((hx + hy) ^ 2 + G ^ 2)
+  smoothIndicator h (res (i - 1) k + res i k) +
+    smoothIndicator h (res i (k - 1) + res i k)
+
+/-- Definitional unfolding of `cellIndicatorDomain2D`. -/
+theorem cellIndicatorDomain2D_def (M : ℕ) (bc : TableBC2D) (h : ℝ)
+    (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
+    cellIndicatorDomain2D M bc h Bx By u v i k =
+      let α := discreteSlopeX2D h u; let β := discreteSlopeY2D h u
+      let res : ℤ → ℤ → ℝ := fun j l ↦
+        let G := fluxG2D (α j l) (α (j + 1) l) (β j l) (β j (l + 1))
+          ((v j l + v j (l + 1)) / 2) ((v (j + 1) l + v (j + 1) (l + 1)) / 2)
+          ((v j l + v (j + 1) l) / 2) ((v j (l + 1) + v (j + 1) (l + 1)) / 2)
+        let hx := domainFluxHx2D M bc h 0 (fun _ _ ↦ 0) Bx u v j l -
+          domainFluxHx2D M bc h 0 (fun _ _ ↦ 0) Bx u v (j - 1) l
+        let hy := domainFluxHy2D M bc h 0 (fun _ _ ↦ 0) By u v j l -
+          domainFluxHy2D M bc h 0 (fun _ _ ↦ 0) By u v j (l - 1)
+        Real.sqrt ((hx + hy) ^ 2 + G ^ 2)
+      smoothIndicator h (res (i - 1) k + res i k) +
+        smoothIndicator h (res i (k - 1) + res i k) := by rfl
+
+/-- Boundary-wired 2D SSP-RK stage update for $u$ on $\{0, \dots, M\}^2$, zeroing boundary-cell
+and boundary-interior-vertex slopes symmetrically via `maskCell2D`, `maskXEdge2D`, and
+`maskYEdge2D`. -/
+noncomputable def adaptiveDomainStageU2D (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Θ u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  if 1 ≤ i ∧ i < (M : ℤ) ∧ 1 ≤ k ∧ k < (M : ℤ) then
+    let Θc := maskCell2D M Θ
+    let Θα := maskXEdge2D M Θ
+    let Θβ := maskYEdge2D M Θ
+    let α := discreteSlopeX2D h u
+    let β := discreteSlopeY2D h u
+    let vLx := (adaptiveLeftX2D θ Θc v i k + adaptiveLeftX2D θ Θc v i (k + 1)) / 2
+    let vRx := (adaptiveRightX2D θ Θc v (i + 1) k + adaptiveRightX2D θ Θc v (i + 1) (k + 1)) / 2
+    let vLy := (adaptiveLeftY2D θ Θc v i k + adaptiveLeftY2D θ Θc v (i + 1) k) / 2
+    let vRy := (adaptiveRightY2D θ Θc v i (k + 1) + adaptiveRightY2D θ Θc v (i + 1) (k + 1)) / 2
+    u i k - dt * fluxG2D
+      (adaptiveLeftX2D θ Θα α i k) (adaptiveRightX2D θ Θα α (i + 1) k)
+      (adaptiveLeftY2D θ Θβ β i k) (adaptiveRightY2D θ Θβ β i (k + 1))
+      vLx vRx vLy vRy
+  else domainBoundaryU2D M bc h u i k
+
+/-- Definitional unfolding of `adaptiveDomainStageU2D`. -/
+theorem adaptiveDomainStageU2D_def (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Θ u v : ℤ → ℤ → ℝ) (i k : ℤ) :
+    adaptiveDomainStageU2D M bc h dt θ Θ u v i k =
+      if 1 ≤ i ∧ i < (M : ℤ) ∧ 1 ≤ k ∧ k < (M : ℤ) then
+        let Θc := maskCell2D M Θ
+        let Θα := maskXEdge2D M Θ
+        let Θβ := maskYEdge2D M Θ
+        let α := discreteSlopeX2D h u; let β := discreteSlopeY2D h u
+        u i k - dt * fluxG2D (adaptiveLeftX2D θ Θα α i k) (adaptiveRightX2D θ Θα α (i + 1) k)
+          (adaptiveLeftY2D θ Θβ β i k) (adaptiveRightY2D θ Θβ β i (k + 1))
+          ((adaptiveLeftX2D θ Θc v i k + adaptiveLeftX2D θ Θc v i (k + 1)) / 2)
+          ((adaptiveRightX2D θ Θc v (i + 1) k + adaptiveRightX2D θ Θc v (i + 1) (k + 1)) / 2)
+          ((adaptiveLeftY2D θ Θc v i k + adaptiveLeftY2D θ Θc v (i + 1) k) / 2)
+          ((adaptiveRightY2D θ Θc v i (k + 1) + adaptiveRightY2D θ Θc v (i + 1) (k + 1)) / 2)
+      else domainBoundaryU2D M bc h u i k := by rfl
+
+/-- Boundary-wired 2D SSP-RK stage update for $v$ on cells $\{1, \dots, M\}^2$. -/
+noncomputable def adaptiveDomainStageV2D (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Θ Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  if 1 ≤ i ∧ i ≤ (M : ℤ) ∧ 1 ≤ k ∧ k ≤ (M : ℤ) then
+    let Θc := maskCell2D M Θ
+    v i k - (dt / h) * (domainFluxHx2D M bc h θ Θ Bx u v i k -
+        domainFluxHx2D M bc h θ Θ Bx u v (i - 1) k) -
+      (dt / h) * (domainFluxHy2D M bc h θ Θ By u v i k -
+        domainFluxHy2D M bc h θ Θ By u v i (k - 1)) +
+      dt * exchangeSource2D
+        (adaptiveLeftX2D θ Θc (cellAvgAlpha2D h u) i k)
+        (adaptiveLeftY2D θ Θc (cellAvgBeta2D h u) i k) (v i k)
+  else v i k
+
+/-- Definitional unfolding of `adaptiveDomainStageV2D`. -/
+theorem adaptiveDomainStageV2D_def (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Θ Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
+    adaptiveDomainStageV2D M bc h dt θ Θ Bx By u v i k =
+      if 1 ≤ i ∧ i ≤ (M : ℤ) ∧ 1 ≤ k ∧ k ≤ (M : ℤ) then let Θc := maskCell2D M Θ
+        v i k - (dt / h) * (domainFluxHx2D M bc h θ Θ Bx u v i k -
+            domainFluxHx2D M bc h θ Θ Bx u v (i - 1) k) -
+          (dt / h) * (domainFluxHy2D M bc h θ Θ By u v i k -
+            domainFluxHy2D M bc h θ Θ By u v i (k - 1)) +
+          dt * exchangeSource2D (adaptiveLeftX2D θ Θc (cellAvgAlpha2D h u) i k)
+            (adaptiveLeftY2D θ Θc (cellAvgBeta2D h u) i k) (v i k) else v i k := by rfl
+
+/-- Full boundary-wired 2D second-order SSP-RK2 update for $u$ on $\{0, \dots, M\}^2$. -/
+noncomputable def secondOrderDomainStepU2D (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  let Θ : ℤ → ℤ → ℝ := fun _ _ ↦ 1
+  let uStar := adaptiveDomainStageU2D M bc h dt θ Θ u v
+  let vStar := adaptiveDomainStageV2D M bc h dt θ Θ Bx By u v
+  if 1 ≤ i ∧ i < (M : ℤ) ∧ 1 ≤ k ∧ k < (M : ℤ) then
+    (1 / 2 : ℝ) * (u i k + adaptiveDomainStageU2D M bc h dt θ Θ uStar vStar i k)
+  else domainBoundaryU2D M bc h u i k
+
+/-- Definitional unfolding of `secondOrderDomainStepU2D`. -/
+theorem secondOrderDomainStepU2D_def (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
+    secondOrderDomainStepU2D M bc h dt θ Bx By u v i k = let Θ := fun _ _ : ℤ ↦ (1 : ℝ)
+      if 1 ≤ i ∧ i < (M : ℤ) ∧ 1 ≤ k ∧ k < (M : ℤ) then (1 / 2 : ℝ) * (u i k +
+        adaptiveDomainStageU2D M bc h dt θ Θ (adaptiveDomainStageU2D M bc h dt θ Θ u v)
+          (adaptiveDomainStageV2D M bc h dt θ Θ Bx By u v) i k)
+      else domainBoundaryU2D M bc h u i k := by rfl
+
+/-- Full boundary-wired 2D second-order SSP-RK2 update for $v$ on $\{1, \dots, M\}^2$. -/
+noncomputable def secondOrderDomainStepV2D (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  let Θ : ℤ → ℤ → ℝ := fun _ _ ↦ 1
+  let uStar := adaptiveDomainStageU2D M bc h dt θ Θ u v
+  let vStar := adaptiveDomainStageV2D M bc h dt θ Θ Bx By u v
+  if 1 ≤ i ∧ i ≤ (M : ℤ) ∧ 1 ≤ k ∧ k ≤ (M : ℤ) then
+    (1 / 2 : ℝ) * (v i k + adaptiveDomainStageV2D M bc h dt θ Θ Bx By uStar vStar i k)
+  else v i k
+
+/-- Definitional unfolding of `secondOrderDomainStepV2D`. -/
+theorem secondOrderDomainStepV2D_def (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
+    secondOrderDomainStepV2D M bc h dt θ Bx By u v i k = let Θ := fun _ _ : ℤ ↦ (1 : ℝ)
+      if 1 ≤ i ∧ i ≤ (M : ℤ) ∧ 1 ≤ k ∧ k ≤ (M : ℤ) then (1 / 2 : ℝ) * (v i k +
+        adaptiveDomainStageV2D M bc h dt θ Θ Bx By (adaptiveDomainStageU2D M bc h dt θ Θ u v)
+          (adaptiveDomainStageV2D M bc h dt θ Θ Bx By u v) i k) else v i k := by rfl
+
+/-- Full boundary-wired 2D adaptive $\mathrm{SO}\text{-}\Theta$ SSP-RK2 update for $u$ on
+$\{0, \dots, M\}^2$. -/
+noncomputable def adaptiveDomainStepU2D (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  let Θ := cellIndicatorDomain2D M bc h Bx By u v
+  let uStar := adaptiveDomainStageU2D M bc h dt θ Θ u v
+  let vStar := adaptiveDomainStageV2D M bc h dt θ Θ Bx By u v
+  if 1 ≤ i ∧ i < (M : ℤ) ∧ 1 ≤ k ∧ k < (M : ℤ) then
+    (1 / 2 : ℝ) * (u i k + adaptiveDomainStageU2D M bc h dt θ Θ uStar vStar i k)
+  else domainBoundaryU2D M bc h u i k
+
+/-- Definitional unfolding of `adaptiveDomainStepU2D`. -/
+theorem adaptiveDomainStepU2D_def (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
+    adaptiveDomainStepU2D M bc h dt θ Bx By u v i k =
+      let Θ := cellIndicatorDomain2D M bc h Bx By u v
+      if 1 ≤ i ∧ i < (M : ℤ) ∧ 1 ≤ k ∧ k < (M : ℤ) then (1 / 2 : ℝ) * (u i k +
+        adaptiveDomainStageU2D M bc h dt θ Θ (adaptiveDomainStageU2D M bc h dt θ Θ u v)
+          (adaptiveDomainStageV2D M bc h dt θ Θ Bx By u v) i k)
+      else domainBoundaryU2D M bc h u i k := by rfl
+
+/-- Full boundary-wired 2D adaptive $\mathrm{SO}\text{-}\Theta$ SSP-RK2 update for $v$ on
+$\{1, \dots, M\}^2$. -/
+noncomputable def adaptiveDomainStepV2D (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) : ℝ :=
+  let Θ := cellIndicatorDomain2D M bc h Bx By u v
+  let uStar := adaptiveDomainStageU2D M bc h dt θ Θ u v
+  let vStar := adaptiveDomainStageV2D M bc h dt θ Θ Bx By u v
+  if 1 ≤ i ∧ i ≤ (M : ℤ) ∧ 1 ≤ k ∧ k ≤ (M : ℤ) then
+    (1 / 2 : ℝ) * (v i k + adaptiveDomainStageV2D M bc h dt θ Θ Bx By uStar vStar i k)
+  else v i k
+
+/-- Definitional unfolding of `adaptiveDomainStepV2D`. -/
+theorem adaptiveDomainStepV2D_def (M : ℕ) (bc : TableBC2D) (h dt θ : ℝ)
+    (Bx By u v : ℤ → ℤ → ℝ) (i k : ℤ) :
+    adaptiveDomainStepV2D M bc h dt θ Bx By u v i k =
+      let Θ := cellIndicatorDomain2D M bc h Bx By u v
+      if 1 ≤ i ∧ i ≤ (M : ℤ) ∧ 1 ≤ k ∧ k ≤ (M : ℤ) then (1 / 2 : ℝ) * (v i k +
+        adaptiveDomainStageV2D M bc h dt θ Θ Bx By (adaptiveDomainStageU2D M bc h dt θ Θ u v)
+          (adaptiveDomainStageV2D M bc h dt θ Θ Bx By u v) i k) else v i k := by rfl
+
+/-- Open-table boundary values of `secondOrderDomainStepU2D` and `adaptiveDomainStepU2D` vanish
+on any boundary vertex ($i \le 0 \lor M \le i \lor k \le 0 \lor M \le k$). -/
+theorem domainStepU2D_open_bdry {M : ℕ} {i k : ℤ}
+    (hb : ¬(1 ≤ i ∧ i < (M : ℤ) ∧ 1 ≤ k ∧ k < (M : ℤ)))
+    (h dt θ : ℝ) (Bx By u v : ℤ → ℤ → ℝ) :
+    secondOrderDomainStepU2D M .openTable h dt θ Bx By u v i k = 0 ∧
+    adaptiveDomainStepU2D M .openTable h dt θ Bx By u v i k = 0 := by
+  simp [secondOrderDomainStepU2D, adaptiveDomainStepU2D, domainBoundaryU2D, hb]
+
+/-- At corner `(0, 0)` of the partially open table, `domainBoundaryU2D` averages the horizontal
+and vertical boundary updates per Section 6.4 (`arxive.tex:1909`). -/
+theorem domainBoundaryU2D_corner_zero (M : ℕ) (h : ℝ) (u : ℤ → ℤ → ℝ) :
+    domainBoundaryU2D M .partiallyOpen h u 0 0 =
+      (partiallyOpenWallUpdateU2D h (u 1 0) (discreteSlopeX2D h u 2 0) +
+        partiallyOpenBottomU2D 0 h (u 0 1) (discreteSlopeY2D h u 0 2)) / 2 := by
+  simp [domainBoundaryU2D]
+
+/-- On interior vertices $1 \le i < M$, $1 \le k < M$, `adaptiveDomainStageU2D` with vanishing
+indicator `Θ = 0` coincides with the zero-slope 2D stage update `rkStep1U2D h dt 0`. -/
+theorem adaptiveDomainStageU2D_of_zero {M : ℕ} {i k : ℤ}
+    (hi : 1 ≤ i ∧ i < (M : ℤ) ∧ 1 ≤ k ∧ k < (M : ℤ))
+    (bc : TableBC2D) (h dt θ : ℝ) (u v : ℤ → ℤ → ℝ) :
+    adaptiveDomainStageU2D M bc h dt θ (fun _ _ ↦ 0) u v i k =
+      rkStep1U2D h dt 0 u v i k := by
+  have hmc : ∀ a b, maskCell2D M (fun _ _ ↦ 0) a b = 0 := fun a b ↦ by simp [maskCell2D]
+  have hma : ∀ a b, maskXEdge2D M (fun _ _ ↦ 0) a b = 0 := fun a b ↦ by simp [maskXEdge2D]
+  have hmb : ∀ a b, maskYEdge2D M (fun _ _ ↦ 0) a b = 0 := fun a b ↦ by simp [maskYEdge2D]
+  simp [adaptiveDomainStageU2D, rkStep1U2D_def, hi, hmc, hma, hmb,
+    adaptiveLeftX2D, adaptiveRightX2D, adaptiveLeftY2D, adaptiveRightY2D,
+    musclLeftX2D_def, musclRightX2D_def, musclLeftY2D_def, musclRightY2D_def,
+    vertexAvgLeftX2D_def, vertexAvgRightX2D_def, vertexAvgLeftY2D_def, vertexAvgRightY2D_def,
+    adaptiveLeft_def, adaptiveRight_def]
 
 /-- Exact 1D open-table steady state $u_s(x) = \min(x, 1 - x)$. -/
 noncomputable def exactSteadyU1D (x : ℝ) : ℝ :=
   min x (1 - x)
 
 /-- Definitional unfolding of `exactSteadyU1D`. -/
-theorem exactSteadyU1D_def (x : ℝ) : exactSteadyU1D x = min x (1 - x) := rfl
+theorem exactSteadyU1D_def (x : ℝ) : exactSteadyU1D x = min x (1 - x) := by rfl
 
 /-- Exact 1D open-table steady-state rolling layer $v_s(x)$ for constant source $f \equiv c$:
 $v_s(x) = c |x - \tfrac{1}{2}|$. -/
@@ -1040,7 +1423,7 @@ noncomputable def exactSteadyV1D (c x : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `exactSteadyV1D`. -/
 theorem exactSteadyV1D_def (c x : ℝ) :
-    exactSteadyV1D c x = if x ≤ 1 / 2 then c * (1 / 2 - x) else c * (x - 1 / 2) := rfl
+    exactSteadyV1D c x = if x ≤ 1 / 2 then c * (1 / 2 - x) else c * (x - 1 / 2) := by rfl
 
 /-- Equivalence `exactSteadyV1D c x = c * |x - 1 / 2|`. -/
 theorem exactSteadyV1D_eq_mul_abs (c x : ℝ) :
@@ -1059,7 +1442,7 @@ noncomputable def partiallyOpenExactU2D (x y : ℝ) : ℝ :=
 /-- Definitional unfolding of `partiallyOpenExactU2D`. -/
 theorem partiallyOpenExactU2D_def (x y : ℝ) :
     partiallyOpenExactU2D x y =
-      if x ≤ 1 / 2 then y else Real.sqrt ((x - 1 / 2) ^ 2 + y ^ 2) := rfl
+      if x ≤ 1 / 2 then y else Real.sqrt ((x - 1 / 2) ^ 2 + y ^ 2) := by rfl
 
 /-- Exact distance to the open boundary $d_\Gamma(x, y) = \sqrt{(x - \tfrac{1}{2})^2 + y^2}$. -/
 noncomputable def partiallyOpenDist2D (x y : ℝ) : ℝ :=
@@ -1067,7 +1450,7 @@ noncomputable def partiallyOpenDist2D (x y : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `partiallyOpenDist2D`. -/
 theorem partiallyOpenDist2D_def (x y : ℝ) :
-    partiallyOpenDist2D x y = Real.sqrt ((x - 1 / 2) ^ 2 + y ^ 2) := rfl
+    partiallyOpenDist2D x y = Real.sqrt ((x - 1 / 2) ^ 2 + y ^ 2) := by rfl
 
 /-- Exact ray length $l(x, y)$ for the 2D partially-open-table steady state on the intended
 sector $x > \tfrac{1}{2}$, $y > 0$ (switching on $y \le 2(x - \tfrac{1}{2})$ to avoid division
@@ -1084,7 +1467,7 @@ theorem partiallyOpenExactL2D_def (x y : ℝ) :
       if y ≤ 2 * (x - 1 / 2) then
         Real.sqrt ((1 / 2 : ℝ) ^ 2 + (y / (2 * (x - 1 / 2))) ^ 2)
       else
-        Real.sqrt (1 + ((x - 1 / 2) / y) ^ 2) := rfl
+        Real.sqrt (1 + ((x - 1 / 2) / y) ^ 2) := by rfl
 
 /-- Exact 2D partially-open-table steady-state rolling layer $v_s(x, y)$ on $(0, 1)^2$
 (for $x > \tfrac{1}{2}$ and $y > 0$ when evaluating the right-half formula):
@@ -1101,7 +1484,7 @@ theorem partiallyOpenExactV2D_def (x y : ℝ) :
     partiallyOpenExactV2D x y =
       if x ≤ 1 / 2 then 1 - y
       else ((partiallyOpenExactL2D x y) ^ 2 - (partiallyOpenDist2D x y) ^ 2) /
-        (2 * partiallyOpenDist2D x y) := rfl
+        (2 * partiallyOpenDist2D x y) := by rfl
 
 /-- Continuity of `partiallyOpenExactU2D` along the interface $x = \tfrac{1}{2}$ for $y \ge 0$. -/
 theorem partiallyOpenExactU2D_interface {y : ℝ} (hy : 0 ≤ y) :

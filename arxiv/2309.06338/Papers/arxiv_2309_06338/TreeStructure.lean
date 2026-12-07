@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anita Arora, Rajiv Mishra, "Eccentric graph
-   of trees and their Cartesian products", arXiv:2309.06338v2, https://arxiv.org/abs/2309.06338,
+   of trees and their Cartesian products", arXiv:2309.06338v1, https://arxiv.org/abs/2309.06338,
    DOI: https://doi.org/10.1016/j.disc.2024.114062. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import TauCeti.Combinatorics.SimpleGraph.Acyclic
 
 This module formalizes **Section 2** (*Structure of eccentric graph of a tree*) of Anita Arora
 and Rajiv Mishra, *Eccentric graph of trees and
-their Cartesian products* (`arXiv:2309.06338v2`):
+their Cartesian products* (`arXiv:2309.06338v1`):
 
 1. **Stems at leaves** (`IsBranchVertex`, `IsStemAt`, `stemInterior`; Definition 2): nearest
    branch-vertex characterization, uniqueness on trees, and absence of stems on path graphs (`P_n`).

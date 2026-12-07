@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subhankar Mondal, M. Thamban Nair, "A
    source identification problem in a bi-parabolic equation: convergence rates and some optimal
-   results", arXiv:2304.08035 (v1), https://arxiv.org/abs/2304.08035v1. Original paper copyright
+   results", arXiv:2304.08035 (v2), https://arxiv.org/abs/2304.08035v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 Formalization of Theorem 4.7 and Remark 4.8 in Subsection 4.2 of Subhankar Mondal and M. Thamban
 Nair,
 *A source identification problem in a bi-parabolic equation: convergence rates and some optimal
-results* (`arXiv:2304.08035v1`), together with discrepancy-principle counterexamples and
+results* (`arXiv:2304.08035v2`), together with discrepancy-principle counterexamples and
 repaired sharp statements.
 
 ## Main declarations
@@ -37,7 +37,7 @@ repaired sharp statements.
 
 ## Source correspondence
 
-Corresponds to compiled `main.tex` (`arXiv:2304.08035v1`),
+Corresponds to compiled `main.tex` (`arXiv:2304.08035v2`),
 Subsection 4.2 (lines 649–811):
 - Theorem 4.7: `qrm_err_est_apost_gt_two_sharp`,
   `qrm_err_est_apost_gt_two`, `qrm_err_est_apost_eq_two`, `qrm_err_est_apost`,

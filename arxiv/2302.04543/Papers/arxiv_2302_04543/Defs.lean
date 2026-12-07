@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Denis Janković, Jean-Gabriel Hartmann,
    Mario Ruben, Paul-Antoine Hervieux, "Noisy Qudit vs Multiple Qubits : Conditions on Gate
-   Efficiency for Enhancing Fidelity", arXiv:2302.04543 (v1), https://arxiv.org/abs/2302.04543,
+   Efficiency for Enhancing Fidelity", arXiv:2302.04543 (v4), https://arxiv.org/abs/2302.04543,
    DOI: https://doi.org/10.1038/s41534-024-00829-6. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,7 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.Exponential
 /-!
 # Core Definitions and Lindblad Semigroup APIs for Noisy Qudit vs. Multiple Qubits
 
-Core mathematical definitions and basic APIs for the formalization of `arXiv:2302.04543v1`
+Core mathematical definitions and basic APIs for the formalization of `arXiv:2302.04543v4`
 (Janković, Hartmann, Ruben, Hervieux, *Noisy Qudit vs Multiple Qubits : Conditions on Gate
 Efficiency for Enhancing Fidelity*). Built directly on canonical `Mathlib`, `TauCeti`, and
 `PaperLib` matrix/quantum-channel carriers inside `Papers.arxiv_2302_04543`.
@@ -57,7 +57,7 @@ Efficiency for Enhancing Fidelity*). Built directly on canonical `Mathlib`, `Tau
 ## Source correspondence
 
 Corresponds to definitions across Sections 2.1--2.4, 3.3--3.4, and Appendix A of
-`aipsamp.tex` (`arXiv:2302.04543v1`):
+`aipsamp.tex` (`arXiv:2302.04543v4`):
 * `\label{eq:master}` (L222): `hamiltonianMap`, `dissipatorTerm`, `lindbladGenerator`,
   `multiLindbladGenerator`.
 * `\label{eq:rhopertresult}` (L236): `krausPerturbationM`.

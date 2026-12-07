@@ -395,7 +395,7 @@ end Helpers
 
 /-! ### Theorem 3.3: Upper-Tail Chernoff Bounds under Product and Bernoulli Domination -/
 
-section Theorem3_2
+section Theorem3_3
 
 variable {Ω Ω' ι : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
   {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure Ω'}
@@ -487,11 +487,11 @@ theorem IsBernoulliDominated.chernoff_upper_exp_of_seven_mul {s : Finset ι} {X 
     (c := 7) (r := 1) (by norm_num) (by linarith [one_le_log_seven_sub_six_div_seven])
     (by rwa [hsum])
 
-end Theorem3_2
+end Theorem3_3
 
 /-! ### Corollary 3.5: Renormalization of Bernoulli-Dominated Random Variables -/
 
-section Corollary3_4
+section Corollary3_5
 
 variable {Ω ι κ : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
@@ -644,11 +644,11 @@ theorem IsBernoulliDominated.renorm_two_pow_of_six_mul {X : ι → Ω → ℝ} {
     _ = ((2 : ℝ) ^ (-σ)) ^ J.card := by
         rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; congr 1; ring
 
-end Corollary3_4
+end Corollary3_5
 
 /-! ### Lemma A.3: Lower-Tail Chernoff Bound under One-Sided Complement Negative Correlation -/
 
-section LemmaA2
+section LemmaA3
 
 variable {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
@@ -752,7 +752,7 @@ theorem chernoff_lower_of_neg_corr_complement {s : Finset ι} {X : ι → Ω →
   have hrate := mul_le_mul_of_nonneg_left (sq_div_two_le_bennettRate_neg hδ0.le hδ1) hμ
   linarith
 
-end LemmaA2
+end LemmaA3
 
 /-! ### Upward Percolation on Rooted `Δ`-ary Trees and Lemma 3.9 -/
 

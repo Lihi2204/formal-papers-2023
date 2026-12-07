@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Anson Bastos, Kuldeep Singh, Abhishek
    Nadgeri, Johannes Hoffart, Toyotaro Suzumura, Manish Singh, "Can Persistent Homology provide
    an efficient alternative for Evaluation of Knowledge Graph Completion Methods?",
-   arXiv:2301.12929 (v1), https://arxiv.org/abs/2301.12929. Original paper copyright (c) 2023
+   arXiv:2301.12929 (v2), https://arxiv.org/abs/2301.12929. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Stability of Knowledge Persistence under Gaussian Score Perturbations
 
 Formalizes Theorem 4.3 (`thm_stability_kp_ranking_main`) and Theorem 7.3
-(`thm_stability_kp_ranking_apndx`) of Bastos et al., `arXiv:2301.12929v1`: additive Gaussian score
+(`thm_stability_kp_ranking_apndx`) of Bastos et al., `arXiv:2301.12929v2`: additive Gaussian score
 noise, sharp `1/2` and stated `3/2` / `(d/2 + 1)` isotropic-noise contraction bounds,
 unconditional heterogeneous `W_2`/`SW` triangle-inequality bounds, unequal-noise `W_2`/`W_1`
 counterexamples, proof-sketch differential breakdown, and a joint intended-domain witness.
@@ -46,7 +46,7 @@ counterexamples, proof-sketch differential breakdown, and a joint intended-domai
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.12929v1`):
+- `main.tex` (`arXiv:2301.12929v2`):
   - `\label{thm_stability_kp_ranking_main}` (lines 466–470): relative change bound under random
     noise.
   - `\label{thm_stability_kp_ranking_apndx}` (lines 1073–1113, 1171): multivariate determinant

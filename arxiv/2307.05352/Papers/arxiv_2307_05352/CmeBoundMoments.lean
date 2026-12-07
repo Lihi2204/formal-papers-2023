@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Baur, Benedikt Fesl, Wolfgang
    Utschick, "Leveraging Variational Autoencoders for Parameterized MMSE Estimation",
-   arXiv:2307.05352 (v1), https://arxiv.org/abs/2307.05352, DOI:
+   arXiv:2307.05352 (v3), https://arxiv.org/abs/2307.05352, DOI:
    https://doi.org/10.1109/TSP.2024.3439097. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 Measure-theoretic prerequisites for `cme_mapVae_expected_dist_le`: isotropic complex Gaussian
 noise energy, posterior latent mean and covariance trace identities, L² membership of the
 conditionally Gaussian decoder signal, and joint-Gaussian residual vanishing on measurable events
-in `arXiv:2307.05352v1`.
+in `arXiv:2307.05352v3`.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ in `arXiv:2307.05352v1`.
 
 ## Formalization Notes
 
-In `arXiv:2307.05352v1`, `\label{eq:bound_end2}` omits the outer expectation over `y` inside the
+In `arXiv:2307.05352v3`, `\label{eq:bound_end2}` omits the outer expectation over `y` inside the
 square-root posterior covariance trace; `sqrt_integral_norm_sub_sq_le_posterior` proves the
 corrected form with `\sqrt{\int \mathrm{tr}(C_{p_\theta(z|y)}(y)) dP}`. See
 `README.md#formalization-notes`.

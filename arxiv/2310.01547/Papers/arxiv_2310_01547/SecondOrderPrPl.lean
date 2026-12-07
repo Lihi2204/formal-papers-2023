@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Integration
 # Second-Order Limiting Width of PrPl-EB (arXiv:2310.01547, §6.4 and Appendix G, Part 2)
 
 Formalizes the second part of Proposition `prop:second-order-mpeb` from Shekhar and Ramdas (2023,
-arXiv:2310.01547v1, Section 6.4 and Appendix G) under standard Lean axioms: for i.i.d. `[0, 1]`-
+arXiv:2310.01547v2, Section 6.4 and Appendix G) under standard Lean axioms: for i.i.d. `[0, 1]`-
 valued observations with positive variance `σ² = Var(X₀) > 0`, `α ∈ (0, 1]`, and first-order
 limiting width `γ₁ = 2 σ √(2 log(2/α))`, the second-order width statistic of the predictable
 plug-in empirical Bernstein (PrPl-EB) confidence interval satisfies

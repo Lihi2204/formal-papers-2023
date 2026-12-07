@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fritz Grimpen, Anastasios Stefanou,
    "Cofiltrations of spanning trees in multiparameter persistent homology", arXiv:2312.00235,
-   https://arxiv.org/abs/2312.00235v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2312.00235v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.Algebra.BigOperators.AlternatingSum
 
 This module formalizes Section 2 (`\label{sect:prelim}`, lines 160–275) of Fritz Grimpen and
 Anastasios Stefanou, *Cofiltrations of spanning trees in multiparameter persistent homology*
-(`arXiv:2312.00235v1`, <https://arxiv.org/abs/2312.00235v1>).
+(`arXiv:2312.00235v2`, <https://arxiv.org/abs/2312.00235v2>).
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ Anastasios Stefanou, *Cofiltrations of spanning trees in multiparameter persiste
 
 ## Source correspondence
 
-* `arXiv:2312.00235v1` (`stp.tex`, Section 2 `\label{sect:prelim}`,
+* `arXiv:2312.00235v2` (`stp.tex`, Section 2 `\label{sect:prelim}`,
   lines 160–275):
   - Definition 2.1 (lines 165–175): represented by Mathlib `PartialOrder`, `LinearOrder`, and
     `WellFounded`.

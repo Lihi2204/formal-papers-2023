@@ -34,7 +34,7 @@ import TauCeti.Topology.ContinuousMap.Ascoli
 This module formalizes under standard Lean axioms the radial BVP Green's operator fixed-point
 framework, unified weighted radial maximum/comparison principle, positive-solution existence and
 uniqueness theorem, and the Chawla–Shivakumar Dirichlet existence and uniqueness theorem
-($m = 2$, $M < \pi^2$) from Section 3.2.1 of Seiler and Seiss (`arXiv:2301.01041v1`).
+($m = 2$, $M < \pi^2$) from Section 3.2.1 of Seiler and Seiss (`arXiv:2301.01041v2`).
 
 ## Main declarations
 

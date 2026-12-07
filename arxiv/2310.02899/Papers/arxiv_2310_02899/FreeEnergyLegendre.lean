@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,11 +33,11 @@ Convex analytic and Legendre-type properties of `grandCanonicalFreeEnergy` (`InG
 `IsLegendre`), exact gradient bijection `(-∇f) '' domainAE2 = domainAE2`, singularity-free explicit
 inverse parameter map `(betaOpt, muOpt)`, grand canonical parameter matching, and the exact Fenchel
 conjugate and variational infimum representation of the limiting microcanonical entropy for
-`arXiv:2310.02899v1`.
+`arXiv:2310.02899v2`.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - `sec:Heuristics` (`main.tex:207`): `grandCanonical_param_matching`.
 - `sec:Main results` (`main.tex:372-385`) & `sec:Infinite volume entropies and states`

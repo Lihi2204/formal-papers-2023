@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Wang, Guoce Xin, Yingrui Zhang,
-   "Inverting the General Order Sweep Map", arXiv:2307.15357v1, https://arxiv.org/abs/2307.15357v1.
+   "Inverting the General Order Sweep Map", arXiv:2307.15357v2, https://arxiv.org/abs/2307.15357v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 Formalization of Proposition 6, Corollary 7, full Algorithm $\mathrm{HPath}^{\phi_k^{-1}}$, and
 Proposition 12 in Section 2 of Ying Wang, Guoce Xin, and Yingrui Zhang,
-*"Inverting the General Order Sweep Map"* (`arXiv:2307.15357v1`), proved under standard Lean
+*"Inverting the General Order Sweep Map"* (`arXiv:2307.15357v2`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -33,7 +33,7 @@ axioms.
 
 ## Source correspondence
 
-- `arXiv:2307.15357v1` (`1_OrderSweepGeneral.tex`), Section 2 (lines 310--458) and Figure 5
+- `arXiv:2307.15357v2` (`1_OrderSweepGeneral.tex`), Section 2 (lines 310--458) and Figure 5
   (`VPathDyck.pdf`).
 
 ## Formalization Notes

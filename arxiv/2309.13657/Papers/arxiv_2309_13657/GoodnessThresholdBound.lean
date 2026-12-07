@@ -29,7 +29,7 @@ Data Redundancy in the Feature Domain"* (`arXiv:2309.13657v1`), under standard L
 3. `measureReal_goodFractionAll_lt_le`: union bound over all nonempty subsets $\mathcal{S}$ of size
    at most $K$ establishing
    $\mathbb{P}(p_K < (1 - p)^K / 4) \le 2 K m^K \exp(-(1 / 32) m (1 - p)^K)$
-   (`\label{pi_def2}`, equations (2.8)–(2.9), with sharp exponent $K = L - 1$).
+   (equations `(2.8)`–`(2.9)`, `main.tex`, lines 302–312, with sharp exponent $K = L - 1$).
 -/
 
 public section
@@ -489,8 +489,8 @@ private lemma nat_choose_le_pow_of_le {m i k : ℕ} (hm : 1 ≤ m) (hik : i ≤ 
     Nat.choose_eq_descFactorial_div_factorial m i ▸ (Nat.div_le_self _ _).trans (hd i)
   exact h1.trans (Nat.pow_le_pow_right hm hik)
 
-/-- **Union bound for $p_K$ (`\label{pi_def2}`, equations (2.8)–(2.9),
-`main.tex`, lines 302–312)**: for `1 ≤ K` and `2 * K ≤ m` (applied with `K = L - 1`),
+/-- **Union bound for $p_K$ (equations `(2.8)`–`(2.9)`, `main.tex`, lines 302–312)**: for `1 ≤ K`
+and `2 * K ≤ m` (applied with `K = L - 1`),
 `P.real {ω | goodFractionAll (graphGoodness (correlationGraph (X · ω))) K < (1 - p) ^ K / 4} ≤
   2 * K * m ^ K * exp (-(1 / 32) * m * (1 - p) ^ K)`. -/
 theorem measureReal_goodFractionAll_lt_le {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}

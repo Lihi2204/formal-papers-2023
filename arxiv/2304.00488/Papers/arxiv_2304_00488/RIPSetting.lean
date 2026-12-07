@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott Pesme, Nicolas Flammarion,
-   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v1),
+   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v2),
    https://arxiv.org/abs/2304.00488. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.LocalExtr
 This module formalizes the $2r$-Restricted Isometry Property (RIP) and separation gap setting
 from Section 2 (`Sections/intuition.tex`) and Appendix D.2 (`Appendix/appendix.tex`) of Scott Pesme
 and Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks*
-(`arXiv:2304.00488v1`).
+(`arXiv:2304.00488v2`).
 
 ## Main declarations
 

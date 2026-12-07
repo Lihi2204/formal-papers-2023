@@ -1,5 +1,7 @@
 # The Feasibility Problem — The Family $\mathcal{F}(G)$ of All Induced $G$-Free Graphs (`arXiv:2311.01082`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every definition, proposition, lemma, theorem, and corollary in `inducedGfree3.tex` (`arXiv:2311.01082`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -27,7 +29,7 @@ Formalization notes and statement discrepancies identified in the compiled LaTeX
 - **Title**: *The Feasibility Problem -- the family ${\cal F}$$(G)$ of all induced $G$-free graphs*
 - **Author(s)**: Yair Caro, Matthew Cassar, Josef Lauri, Christina Zarb
 - **Copyright**: Copyright © 2023 Yair Caro, Matthew Cassar, Josef Lauri, Christina Zarb (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.01082 (`arXiv:2311.01082`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2311.01082 (`arXiv:2311.01082v1`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

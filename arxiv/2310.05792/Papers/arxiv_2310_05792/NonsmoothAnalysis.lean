@@ -26,7 +26,7 @@ import Papers.arxiv_2310_05792.RateBounds
 This module formalizes the smoothed gradient-norm and proximity-gap metrics, the four-term
 non-smooth decomposition (`I₅`–`I₈`), and individual upper bounds `termI5_le`–`termI8_le` for
 Appendix E (*Non-smooth Analysis*) of Haitong Liu, Qiang Li, and Hoi-To Wai, *Two-timescale
-Derivative Free Optimization for Performative Prediction with Markovian Data* (`arXiv:2310.05792v1`)
+Derivative Free Optimization for Performative Prediction with Markovian Data* (`arXiv:2310.05792v4`)
 under standard Lean axioms. Theorem E.1 and Corollary E.1 are derived from these bounds in
 `Papers.arxiv_2310_05792.NonsmoothResults`.
 
@@ -52,7 +52,7 @@ under standard Lean axioms. Theorem E.1 and Corollary E.1 are derived from these
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `appendix.tex`, Proof of Theorem E.1 (lines 436–577): `smoothedGradNormSqSum`,
   `avgSmoothedGradNormSq`, `avgProximityGap`, `termI5`, `termI6`, `termI7`, `termI8`,

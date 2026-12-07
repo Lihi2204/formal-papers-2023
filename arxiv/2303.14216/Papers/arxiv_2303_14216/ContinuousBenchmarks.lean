@@ -29,11 +29,11 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 Exact analytical Barenblatt benchmark solutions and initial data profiles (waiting-time, merging
 Gaussians, and complex-support horseshoe data) from Arjun Vijaywargiya and Guosheng Fu, *Two Finite
 Element Approaches for the Porous Medium Equation that are Positivity Preserving and Energy Stable*
-(`arXiv:2303.14216`, `main.tex`).
+(`arXiv:2303.14216v1`, `main.tex`).
 
 ## Main declarations
 
-All declarations reside in `Papers.«arxiv-2303.14216»`:
+All declarations reside in `Papers.arxiv_2303_14216`:
 
 * **Barenblatt benchmarks**: `barenblattExponent`, `barenblattExponent_one`,
   `barenblattExponent_eq_porousMediumAlpha`, `barenblattRadiusNd`,
@@ -70,7 +70,7 @@ Corresponds to `main.tex`, Section 4 ((42), (44), (46), (47), (48)).
 * **Complex support domain dimension** (`main.tex`, line 1001): `[-2, 2]` means `[-2, 2]^2`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +88,7 @@ def barenblattExponent (d : ℕ) (m : ℝ) : ℝ := (d : ℝ) / ((d : ℝ) * (m 
 
 /-- Definitional unfolding of `barenblattExponent`. -/
 theorem barenblattExponent_def (d : ℕ) (m : ℝ) :
-    barenblattExponent d m = (d : ℝ) / ((d : ℝ) * (m - 1) + 2) := rfl
+    barenblattExponent d m = (d : ℝ) / ((d : ℝ) * (m - 1) + 2) := by rfl
 
 /-- At `d = 1`, `barenblattExponent 1 m = (m + 1)⁻¹`. -/
 @[simp]
@@ -98,9 +98,12 @@ theorem barenblattExponent_one (m : ℝ) : barenblattExponent 1 m = (m + 1)⁻¹
 /-- For `m > 1`, `barenblattExponent d m = TauCeti.PDE.porousMediumAlpha d m`. -/
 theorem barenblattExponent_eq_porousMediumAlpha {d : ℕ} {m : ℝ} (hm : 1 < m) :
     barenblattExponent d m = TauCeti.PDE.porousMediumAlpha d m := by
-  have hden : (d : ℝ) * (m - 1) + 2 ≠ 0 := by
-    have := mul_nonneg (Nat.cast_nonneg d) (sub_pos.mpr hm).le; linarith
-  rw [barenblattExponent_def, TauCeti.PDE.porousMediumAlpha_of_ne_zero hden]
+  have hm_sub : 0 < m - 1 := sub_pos.mpr hm
+  have hm_prod : 0 ≤ (d : ℝ) * (m - 1) := mul_nonneg (Nat.cast_nonneg d) hm_sub.le
+  have hden_pos : 0 < (d : ℝ) * (m - 1) + 2 := by linarith
+  have hden : (d : ℝ) * (m - 1) + 2 ≠ 0 := hden_pos.ne'
+  rw [barenblattExponent_def]
+  rw [TauCeti.PDE.porousMediumAlpha_of_ne_zero hden]
 
 /-- Free-boundary interface radius of the `d`-dimensional Barenblatt solution:
 `R(t) = √(2 d m s₀ / (k (m - 1))) (t + 1)^(k / d)`. -/
@@ -112,7 +115,7 @@ def barenblattRadiusNd (d : ℕ) (m s₀ t : ℝ) : ℝ :=
 theorem barenblattRadiusNd_def (d : ℕ) (m s₀ t : ℝ) :
     barenblattRadiusNd d m s₀ t =
       let k := barenblattExponent d m
-      Real.sqrt (2 * (d : ℝ) * m * s₀ / (k * (m - 1))) * (t + 1) ^ (k / (d : ℝ)) := rfl
+      Real.sqrt (2 * (d : ℝ) * m * s₀ / (k * (m - 1))) * (t + 1) ^ (k / (d : ℝ)) := by rfl
 
 /-- Bridge between `barenblattRadiusNd` and `TauCeti.PDE.barenblattRadius d m s₀ (t + 1)`. -/
 theorem barenblattRadiusNd_eq_barenblattRadius {d : ℕ} (hd : 0 < d) {m s₀ t : ℝ}
@@ -142,7 +145,7 @@ theorem barenblattNd_def (d : ℕ) (m s₀ t : ℝ) (x : EuclideanSpace ℝ (Fin
       let k := barenblattExponent d m
       (t + 1) ^ (-k) *
         max (s₀ - k * (m - 1) / (2 * (d : ℝ) * m) * ‖x‖ ^ 2 / (t + 1) ^ (2 * k / (d : ℝ))) 0 ^
-          (1 / (m - 1)) := rfl
+          (1 / (m - 1)) := by rfl
 
 /-- Bridge between `barenblattNd` and `TauCeti.PDE.barenblattProfile m s₀ (t + 1)`. -/
 theorem barenblattNd_eq_barenblattProfile {d : ℕ} (hd : 0 < d) {m s₀ t : ℝ} (hm : 1 < m)
@@ -174,7 +177,7 @@ theorem barenblatt1D_def (m s₀ t x : ℝ) :
     barenblatt1D m s₀ t x =
       let k := (m + 1)⁻¹
       (t + 1) ^ (-k) *
-        max (s₀ - k * (m - 1) / (2 * m) * x ^ 2 / (t + 1) ^ (2 * k)) 0 ^ (1 / (m - 1)) := rfl
+        max (s₀ - k * (m - 1) / (2 * m) * x ^ 2 / (t + 1) ^ (2 * k)) 0 ^ (1 / (m - 1)) := by rfl
 
 /-- Exact 1D free-boundary radius `√(2 m s₀ / (k (m - 1))) (t + 1)^k`. -/
 def barenblattRadius1D (m s₀ t : ℝ) : ℝ :=
@@ -183,7 +186,7 @@ def barenblattRadius1D (m s₀ t : ℝ) : ℝ :=
 /-- Definitional unfolding of `barenblattRadius1D`. -/
 theorem barenblattRadius1D_def (m s₀ t : ℝ) :
     barenblattRadius1D m s₀ t =
-      Real.sqrt (2 * m * s₀ / ((m + 1)⁻¹ * (m - 1))) * (t + 1) ^ (m + 1)⁻¹ := rfl
+      Real.sqrt (2 * m * s₀ / ((m + 1)⁻¹ * (m - 1))) * (t + 1) ^ (m + 1)⁻¹ := by rfl
 
 /-- At `s₀ = 1`, `barenblattRadius1D m 1 t` equals the unscaled support radius
 `√(2 m / ((m + 1)⁻¹ (m - 1))) (t + 1)^((m + 1)⁻¹)`. -/
@@ -225,28 +228,46 @@ theorem barenblattNd_nonneg (d : ℕ) (m s₀ : ℝ) {t : ℝ} (ht : -1 ≤ t)
 theorem barenblattNd_pos_iff {d : ℕ} (hd : 0 < d) {m s₀ t : ℝ} (hm : 1 < m) (hs₀ : 0 < s₀)
     (ht : -1 < t) (x : EuclideanSpace ℝ (Fin d)) :
     0 < barenblattNd d m s₀ t x ↔ ‖x‖ < barenblattRadiusNd d m s₀ t := by
-  rw [barenblattNd_eq_barenblattProfile hd hm ht,
-    barenblattRadiusNd_eq_barenblattRadius hd hm hs₀ ht,
-    TauCeti.PDE.barenblattProfile_pos_iff hm hs₀ (by linarith), finrank_euclideanSpace_fin]
+  have ht1 : 0 < t + 1 := by linarith
+  have hprof : barenblattNd d m s₀ t x = TauCeti.PDE.barenblattProfile m s₀ (t + 1) x :=
+    barenblattNd_eq_barenblattProfile hd hm ht x
+  have hrad : barenblattRadiusNd d m s₀ t = TauCeti.PDE.barenblattRadius d m s₀ (t + 1) :=
+    barenblattRadiusNd_eq_barenblattRadius hd hm hs₀ ht
+  have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d := finrank_euclideanSpace_fin
+  rw [hprof, hrad]
+  simpa [hfin] using TauCeti.PDE.barenblattProfile_pos_iff hm hs₀ ht1 (x := x)
 
 /-- Topological support of `barenblattNd` is `closedBall 0 (barenblattRadiusNd d m s₀ t)`. -/
 theorem tsupport_barenblattNd {d : ℕ} (hd : 0 < d) {m s₀ t : ℝ} (hm : 1 < m) (hs₀ : 0 < s₀)
     (ht : -1 < t) :
     tsupport (barenblattNd d m s₀ t) = closedBall 0 (barenblattRadiusNd d m s₀ t) := by
-  rw [show barenblattNd d m s₀ t = TauCeti.PDE.barenblattProfile m s₀ (t + 1) from
-      funext (barenblattNd_eq_barenblattProfile hd hm ht),
-    TauCeti.PDE.tsupport_barenblattProfile hm hs₀ (by linarith),
-    barenblattRadiusNd_eq_barenblattRadius hd hm hs₀ ht, finrank_euclideanSpace_fin]
+  have ht1 : 0 < t + 1 := by linarith
+  have hprof : barenblattNd d m s₀ t = TauCeti.PDE.barenblattProfile m s₀ (t + 1) :=
+    funext (barenblattNd_eq_barenblattProfile hd hm ht)
+  have hrad : barenblattRadiusNd d m s₀ t = TauCeti.PDE.barenblattRadius d m s₀ (t + 1) :=
+    barenblattRadiusNd_eq_barenblattRadius hd hm hs₀ ht
+  have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d := finrank_euclideanSpace_fin
+  rw [hprof, hrad]
+  simpa [hfin] using TauCeti.PDE.tsupport_barenblattProfile (E := EuclideanSpace ℝ (Fin d))
+    hm hs₀ ht1
 
 /-- Continuity, compact support, and `L¹` integrability of `barenblattNd`. -/
 theorem integrable_barenblattNd {d : ℕ} (hd : 0 < d) {m s₀ t : ℝ} (hm : 1 < m) (ht : -1 < t) :
     Continuous (barenblattNd d m s₀ t) ∧ HasCompactSupport (barenblattNd d m s₀ t) ∧
       Integrable (barenblattNd d m s₀ t) := by
-  rw [show barenblattNd d m s₀ t = TauCeti.PDE.barenblattProfile m s₀ (t + 1) from
-      funext (barenblattNd_eq_barenblattProfile hd hm ht)]
-  exact ⟨TauCeti.PDE.continuous_barenblattProfile hm s₀ (t + 1),
-    TauCeti.PDE.hasCompactSupport_barenblattProfile hm s₀ (t + 1),
-    TauCeti.PDE.integrable_barenblattProfile hm s₀ (t + 1)⟩
+  have hprof : barenblattNd d m s₀ t = TauCeti.PDE.barenblattProfile m s₀ (t + 1) :=
+    funext (barenblattNd_eq_barenblattProfile hd hm ht)
+  have hcont : Continuous (TauCeti.PDE.barenblattProfile m s₀ (t + 1) :
+      EuclideanSpace ℝ (Fin d) → ℝ) :=
+    TauCeti.PDE.continuous_barenblattProfile hm s₀ (t + 1)
+  have hsupp : HasCompactSupport (TauCeti.PDE.barenblattProfile m s₀ (t + 1) :
+      EuclideanSpace ℝ (Fin d) → ℝ) :=
+    TauCeti.PDE.hasCompactSupport_barenblattProfile hm s₀ (t + 1)
+  have hint : Integrable (TauCeti.PDE.barenblattProfile m s₀ (t + 1) :
+      EuclideanSpace ℝ (Fin d) → ℝ) :=
+    TauCeti.PDE.integrable_barenblattProfile hm s₀ (t + 1)
+  rw [hprof]
+  exact ⟨hcont, hsupp, hint⟩
 
 /-- Exact PDE inside the positivity ball: `∂_t ρ_B(x, t) = Δ(ρ_B(·, t)^m)(x)`. -/
 theorem barenblattNd_pde {d : ℕ} (hd : 0 < d) {m s₀ t : ℝ} (hm : 1 < m) (hs₀ : 0 < s₀)
@@ -358,14 +379,14 @@ def waitingTimeInitial (m θ x : ℝ) : ℝ :=
 theorem waitingTimeInitial_def (m θ x : ℝ) :
     waitingTimeInitial m θ x = if x ∈ Icc (-(Real.pi / 2)) (Real.pi / 2) then
       ((m - 1) / m * ((1 - θ) * Real.cos x ^ 2 + θ * Real.cos x ^ 4)) ^ (1 / (m - 1))
-    else 0 := rfl
+    else 0 := by rfl
 
 /-- Exact theoretical waiting time `t^* = 1 / (2(m + 1)(1 - θ))` for `0 ≤ θ ≤ 1 / 4`. -/
 def waitingTimeExact (m θ : ℝ) : ℝ := 1 / (2 * (m + 1) * (1 - θ))
 
 /-- Definitional unfolding of `waitingTimeExact`. -/
 theorem waitingTimeExact_def (m θ : ℝ) :
-    waitingTimeExact m θ = 1 / (2 * (m + 1) * (1 - θ)) := rfl
+    waitingTimeExact m θ = 1 / (2 * (m + 1) * (1 - θ)) := by rfl
 
 /-- Theoretical waiting time for the benchmark parameters `m = 3, θ = 0` (`t^* = 0.125`). -/
 @[simp]
@@ -530,7 +551,7 @@ def mergingGaussiansInitial (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
 theorem mergingGaussiansInitial_def (x : EuclideanSpace ℝ (Fin 2)) :
     mergingGaussiansInitial x =
       Real.exp (-20 * ((x 0 - 3 / 10) ^ 2 + (x 1 - 3 / 10) ^ 2)) +
-        Real.exp (-20 * ((x 0 + 3 / 10) ^ 2 + (x 1 + 3 / 10) ^ 2)) := rfl
+        Real.exp (-20 * ((x 0 + 3 / 10) ^ 2 + (x 1 + 3 / 10) ^ 2)) := by rfl
 
 /-- Everywhere strict positivity of `mergingGaussiansInitial`. -/
 theorem mergingGaussiansInitial_pos (x : EuclideanSpace ℝ (Fin 2)) :
@@ -605,7 +626,7 @@ theorem complexSupportInitial_def (m : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
         25 * ((1 / 4) ^ 2 - x 0 ^ 2 - (x 1 - 3 / 4) ^ 2) ^ (3 / (2 * (m - 1)))
       else if (x 0 - 3 / 4) ^ 2 + x 1 ^ 2 ≤ (1 / 4) ^ 2 ∧ 0 ≤ x 1 then
         25 * ((1 / 4) ^ 2 - (x 0 - 3 / 4) ^ 2 - x 1 ^ 2) ^ (3 / (2 * (m - 1)))
-      else 0 := rfl
+      else 0 := by rfl
 
 private lemma norm_sq_fin_two (x : EuclideanSpace ℝ (Fin 2)) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp

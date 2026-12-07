@@ -1,3 +1,0 @@
-duplicate-declarations: checked 8 local modules and 5545 dependency modules; no duplicate declarations.
-axioms: audited 1024 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.SimpleGraph.IsBerge.isPerfect_of_finite"]

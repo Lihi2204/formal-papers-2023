@@ -14,8 +14,10 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2302_07847.FrameOperators
+public import Papers.arxiv_2302_07847.Defs
+public import PaperLib.Analysis.HilbertCStarModule.L2
 public import Mathlib.Analysis.CStarAlgebra.ContinuousMap
+import Papers.arxiv_2302_07847.FrameOperators
 
 /-!
 # Repaired Section 2 Example of a Tight Controlled `⋆-K`-Operator Frame (`arXiv:2302.07847`)
@@ -55,7 +57,7 @@ See `README.md#formalization-notes` for why Section 2 Example requires replacing
 $\ell^2(\mathbb{C})$ with `L2 ℕ (ℕ →ᵇ ℂ) (ℕ →ᵇ ℂ)` and modifying $K$ and $A$.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder CStarAlgebra InnerProductSpace
 open BoundedContinuousFunction Filter Topology
@@ -222,7 +224,7 @@ private lemma isPosInvertible_real_smul_one {A H : Type*} [CStarAlgebra A] [Part
 /-- Repaired operator sequence `Λ_k` for the Section 2 example over `A = ℕ →ᵇ ℂ` and
 `H = L2 ℕ (ℕ →ᵇ ℂ) (ℕ →ᵇ ℂ)`: `(repairedExampleOp k x)` places
 `(Real.sqrt (2 * k + 1))⁻¹ • x (2 * k + 1)` at coordinate `2 * k + 1` and `0` elsewhere. -/
-noncomputable def repairedExampleOp (k : ℕ) :
+@[expose] noncomputable def repairedExampleOp (k : ℕ) :
     AdjointableEnd (ℕ →ᵇ ℂ) (L2 ℕ (ℕ →ᵇ ℂ) (ℕ →ᵇ ℂ)) :=
   let f : L2 ℕ (ℕ →ᵇ ℂ) (ℕ →ᵇ ℂ) → L2 ℕ (ℕ →ᵇ ℂ) (ℕ →ᵇ ℂ) := fun x ↦
     L2.single (2 * k + 1) ((Real.sqrt (2 * k + 1))⁻¹ • x (2 * k + 1))
@@ -243,7 +245,8 @@ lemma repairedExampleOp_adjoint_apply (k : ℕ) (x : L2 ℕ (ℕ →ᵇ ℂ) (�
 
 /-- Repaired operator `K` for the Section 2 example on `L2 ℕ (ℕ →ᵇ ℂ) (ℕ →ᵇ ℂ)`: keeps odd
 coordinates scaled by `(Real.sqrt n)⁻¹` and zeroes even coordinates. -/
-noncomputable def repairedExampleK : AdjointableEnd (ℕ →ᵇ ℂ) (L2 ℕ (ℕ →ᵇ ℂ) (ℕ →ᵇ ℂ)) :=
+@[expose] noncomputable def repairedExampleK :
+    AdjointableEnd (ℕ →ᵇ ℂ) (L2 ℕ (ℕ →ᵇ ℂ) (ℕ →ᵇ ℂ)) :=
   let kVec : L2 ℕ (ℕ →ᵇ ℂ) (ℕ →ᵇ ℂ) → L2 ℕ (ℕ →ᵇ ℂ) (ℕ →ᵇ ℂ) := fun x ↦
     ⟨fun n ↦ if n % 2 = 1 then (Real.sqrt n)⁻¹ • x n else 0, by
       let c : ℕ → ℝ := fun n ↦ if n % 2 = 1 then (n : ℝ)⁻¹ else 0

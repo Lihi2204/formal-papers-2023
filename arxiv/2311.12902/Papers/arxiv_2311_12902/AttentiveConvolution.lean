@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuanle Zhao, Yue Sun, Tielin Zhang, Bo Xu,
    "Enhancing Solutions for Complex PDEs: Introducing Complementary Convolution and Equivariant
-   Attention in Fourier Neural Operators", arXiv:2311.12902 (v1),
-   https://arxiv.org/abs/2311.12902v1. Original paper copyright (c) 2023 the author(s), licensed
+   Attention in Fourier Neural Operators", arXiv:2311.12902 (v2),
+   https://arxiv.org/abs/2311.12902v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,10 +16,10 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import TauCeti.MeasureTheory.Function.AEEqOfIntegralContinuous
 
 /-!
-# Translation Equivariance of Attentive Convolution (`arXiv:2311.12902v1`)
+# Translation Equivariance of Attentive Convolution (`arXiv:2311.12902v2`)
 
 Formalization of the translation equivariance theory for attentive convolution and factorized
-spatial-channel attention in `arXiv:2311.12902v1` under standard Lean axioms (`propext`,
+spatial-channel attention in `arXiv:2311.12902v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 1. **Translation group action & standard convolution equivariance**: `transAct_zero`,

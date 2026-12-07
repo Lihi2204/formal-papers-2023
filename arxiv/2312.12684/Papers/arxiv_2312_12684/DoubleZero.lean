@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. W. Nijhoff, D. J. Zhang, "On the
    Lagrangian multiform structure of the extended lattice Boussinesq system", arXiv:2312.12684
-   (v1), https://arxiv.org/abs/2312.12684v1, DOI: https://doi.org/10.46298/ocnmp.12759. Original
+   (v3), https://arxiv.org/abs/2312.12684v3, DOI: https://doi.org/10.46298/ocnmp.12759. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ This module formalizes the double-zero factorization of the elementary 3-cube ac
 variational equivalence with the eight corner Euler--Lagrange equations, and the coupled
 two-dimensional non-potential extended lattice Boussinesq system from Section 3
 (`\label{eq:DoubleZero}`--`\label{eq:DZ}` and the non-potential system) of Nijhoff and Zhang
-(`arXiv:2312.12684v1`) under standard Lean axioms.
+(`arXiv:2312.12684v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ two-dimensional non-potential extended lattice Boussinesq system from Section 3
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.12684v1`):
+Corresponds to `main.tex` (`arXiv:2312.12684v3`):
 - Section 3 (`\label{eq:DoubleZero}`, `\label{eq:DoubleZeroBSQ}`--`\label{eq:DoubleZeroLin}`,
   `\label{eq:DZi}`--`\label{eq:DZii}`, and the 2D non-potential coupled system).
 

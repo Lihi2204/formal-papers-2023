@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovanni F. Gronchi, Giulio Baù, Clara
    Grassi, "Revisiting the computation of the critical points of the Keplerian distance",
-   arXiv:2305.13900 (v1), https://arxiv.org/abs/2305.13900v1. Original paper copyright (c) 2023
+   arXiv:2305.13900 (v2), https://arxiv.org/abs/2305.13900v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.Morse.EulerCharacteristic
 # Numerical Reliability Checks and Analytic MOID Bounds
 
 Formalizes Section 6 (, `kepdist_new.tex:1370-1637`) of Gronchi, Baù, and
-Grassi (`arXiv:2305.13900v1`):
+Grassi (`arXiv:2305.13900v2`):
 
 1. **Keplerian distance on the compact anomaly 2-torus**: `AnomalyTorus` modelled on `torusModel`,
    `torusEccPos`, `torusEccDist`, smooth `torusEccDistSq`, and equivalence between
@@ -64,7 +64,7 @@ Grassi (`arXiv:2305.13900v1`):
 
 ## Formalization Notes
 
-* In `arXiv:2305.13900v1`, `kepdist_new.tex:1499` (Section 6.1), the cubic display for the critical
+* In `arXiv:2305.13900v2`, `kepdist_new.tex:1499` (Section 6.1), the cubic display for the critical
   coordinate `ξ` of `\eqref{deltaomega}` reads `x^3 + 4q(q + cos ω)x - 8 r₂ q^2 sin ω = 0`,
   omitting `r₂` before `cos ω` (the two cubics coincide when `r₂ = 1`). Differentiating
   `gvParabolicDistSq` yields `(x^3 + 4q(q + r₂ cos ω)x - 8 r₂ q^2 sin ω) / (4q^2)`

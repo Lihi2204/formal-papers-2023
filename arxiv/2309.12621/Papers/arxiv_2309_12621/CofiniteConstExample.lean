@@ -45,7 +45,7 @@ for which $R$ is not $M_R$-dense in $Q_R$ and $\mathrm{End}_Q(M) \subsetneq \mat
   the actual condition is $(1 + I)r = 0 + I$ iff $r \in I$ (eventually $0$), while for all
   $r \in R \setminus I$ (eventually $1$) the product $qr$ still fails to be eventually constant
   for $q = (0, 1, 0, 1, \dots)$. `not_isRelDense_cofiniteConst_quotient` proves the full
-  non-density claim directly (see `Papers/arxiv_2309_12621/README.md`).
+  non-density claim directly (see `README.md`).
 -/
 
 public section

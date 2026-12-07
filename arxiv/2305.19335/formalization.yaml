@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2305.19335"
     source_category: "arxiv"
     arxiv: "2305.19335"
+    arxiv_version: "v2"
     submitted_date: "2024-07-01"
     doi: "10.1016/j.jpaa.2024.107648"
     venue: "Journal of Pure and Applied Algebra (Rank #78)"

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Johannes G. Borgqvist, Fredrik Ohlsson,
 Xingjian Zhou, Ruth E. Baker, "Construction of integrable generalised travelling wave models and
-analytical solutions using Lie symmetries", arXiv:2310.08296 (v1),
+analytical solutions using Lie symmetries", arXiv:2310.08296 (v2),
 https://arxiv.org/abs/2310.08296. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes the generation of one-parameter Lie symmetry flows from i
 generators represented directly on `Manifold.PointVectorField 1` from Section 2 (`eq:Gamma`),
 Section 3.3 (`eq:generalised_symmetry`), and Supplementary Material Section 5.1
 (`eq:general_ODE_sys`–`eq:u_trans_2`, `eq:translation_symmetry`, lines 615–662) of Borgqvist,
-Ohlsson, Zhou, and Baker (`arXiv:2310.08296v1`):
+Ohlsson, Zhou, and Baker (`arXiv:2310.08296v2`):
 
 1. **Lie flow ODE system (`SatisfiesFlowODEAt`, `SatisfiesFlowIVP`)**:
    Formulates the initial-value problem $\frac{\mathrm{d}\hat{z}}{\mathrm{d}\epsilon} =

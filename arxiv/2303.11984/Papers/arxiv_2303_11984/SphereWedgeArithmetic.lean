@@ -157,16 +157,16 @@ theorem nSphereWedge_def (n k : ℕ) :
     nSphereWedge n k = TauCeti.WedgeSum (fun _ : Fin n ↦ sphereBase k) := rfl
 
 /-- `⋁_0 S^k` is homeomorphic to `PUnit`. -/
-def nSphereWedge_zero_homeomorph (k : ℕ) : nSphereWedge 0 k ≃ₜ PUnit.{1} :=
+def nSphereWedgeZeroHomeomorph (k : ℕ) : nSphereWedge 0 k ≃ₜ PUnit.{1} :=
   TauCeti.WedgeSum.isEmptyHomeomorphPUnit _
 
 /-- `⋁_1 S^k` is homeomorphic to `S^k`. -/
-def nSphereWedge_one_homeomorph (k : ℕ) :
+def nSphereWedgeOneHomeomorph (k : ℕ) :
     nSphereWedge 1 k ≃ₜ sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 :=
   TauCeti.WedgeSum.uniqueHomeomorph _
 
 /-- `⋁_n S^0` is homeomorphic to the discrete `(n + 1)`-point space `Fin (n + 1)`. -/
-def nSphereWedge_sphereZero_homeomorph (n : ℕ) : nSphereWedge n 0 ≃ₜ Fin (n + 1) := by
+def nSphereWedgeSphereZeroHomeomorph (n : ℕ) : nSphereWedge n 0 ≃ₜ Fin (n + 1) := by
   let eB := Metric.sphereZeroHomeomorphBool
   let swap : Bool ≃ₜ Bool :=
     if eB (sphereBase 0) then Homeomorph.refl Bool
@@ -181,28 +181,28 @@ def nSphereWedge_sphereZero_homeomorph (n : ℕ) : nSphereWedge n 0 ≃ₜ Fin (
 lemma nSphereWedge_pathConnectedSpace {n k : ℕ} (hk : 1 ≤ k) :
     PathConnectedSpace (nSphereWedge n k) := by
   cases n with
-  | zero => exact pathConnectedSpace_of_homeomorph_pj (nSphereWedge_zero_homeomorph k).symm
+  | zero => exact pathConnectedSpace_of_homeomorph_pj (nSphereWedgeZeroHomeomorph k).symm
   | succ _ =>
     have _ := sphere_pathConnectedSpace hk
     exact TauCeti.WedgeSum.instPathConnectedSpace
 
 /-- Finite CW complex structure on `nSphereWedge n k`. -/
 @[instance_reducible]
-def nSphereWedge_cwComplex (n k : ℕ) : CWComplex (univ : Set (nSphereWedge n k)) :=
+def nSphereWedgeCWComplex (n k : ℕ) : CWComplex (univ : Set (nSphereWedge n k)) :=
   let _ := sphereFinCW k
   have _ := sphereFinFinite k
   TauCeti.WedgeSum.cwComplexUniv _ fun _ ↦ sphereBase_mem_skeletonLT_one k
 
-/-- Finiteness of `nSphereWedge_cwComplex`. -/
+/-- Finiteness of `nSphereWedgeCWComplex`. -/
 lemma nSphereWedge_finite (n k : ℕ) :
-    let _ := nSphereWedge_cwComplex n k
+    let _ := nSphereWedgeCWComplex n k
     RelCWComplex.Finite (univ : Set (nSphereWedge n k)) :=
   let _ := sphereFinCW k
   have _ := sphereFinFinite k
   TauCeti.WedgeSum.finite_cwComplexUniv _ fun _ ↦ sphereBase_mem_skeletonLT_one k
 
 lemma nSphereWedge_base_mem_skeletonLT_one (n k : ℕ) :
-    let _ := nSphereWedge_cwComplex n k
+    let _ := nSphereWedgeCWComplex n k
     TauCeti.WedgeSum.base (fun _ : Fin n ↦ sphereBase k) ∈
       skeletonLT (univ : Set (nSphereWedge n k)) 1 :=
   let _ := sphereFinCW k
@@ -510,7 +510,7 @@ private def indexedTopJoinFinHomeomorphJoinPow (X : Type u) [TopologicalSpace X]
 
 /-- Flattening `splittingTerm (fun _ : ι ↦ X) r k` to
 `TopJoin.iterSuspension r (joinPow X (∑ i, k i))`. -/
-def splittingTerm_homeomorph_iterSuspension_joinPow {ι : Type w} [Fintype ι] (X : Type u)
+def splittingTermHomeomorphIterSuspensionJoinPow {ι : Type w} [Fintype ι] (X : Type u)
     [TopologicalSpace X] [CompactSpace X] [T2Space X] (r : ℕ) (k : ι → ℕ) :
     splittingTerm (fun _ : ι ↦ X) r k ≃ₜ
       TopJoin.iterSuspension r (ULift.{w} (TopJoin.joinPow X (∑ i, k i))) := by
@@ -593,7 +593,7 @@ theorem isWedgeOfSpheres_splittingTerm {ι : Type w} [Fintype ι] {Y : Type u} [
         TopJoin.joinPow (ULift.{u} W) n) (Homeomorph.refl _) hsum
   let eFlat : splittingTerm (fun _ : ι ↦ ULift.{u} W) r k ≃ₜ
       TopJoin.iterSuspension r (ULift.{w} (TopJoin.joinPow (ULift.{u} W) (∑ i, k i))) :=
-    (eFin.trans (splittingTerm_homeomorph_iterSuspension_joinPow (ULift.{u} W) r
+    (eFin.trans (splittingTermHomeomorphIterSuspensionJoinPow (ULift.{u} W) r
       (fun j ↦ k (eIdx j)))).trans
       (TopJoin.iterSuspensionHomeomorphCongr
         ((Homeomorph.ulift.trans eSumCast).trans Homeomorph.ulift.symm) r)
@@ -744,11 +744,11 @@ theorem joinPow_nSphereWedge_homotopyEquiv {n k : ℕ} :
       have h0b : (0 : ℕ) ^ (p + 2) = 0 := zero_pow (by omega)
       have _ : ContractibleSpace (nSphereWedge (0 ^ (p + 1)) ((p + 1) * (k + 1) - 1)) :=
         contractibleSpace_of_homotopyEquiv_punit
-          ((nSphereWedgeCast h0a rfl).trans (nSphereWedge_zero_homeomorph _)).toHomotopyEquiv
+          ((nSphereWedgeCast h0a rfl).trans (nSphereWedgeZeroHomeomorph _)).toHomotopyEquiv
       obtain ⟨eP⟩ := topJoin_contractible_left
         (A := nSphereWedge (0 ^ (p + 1)) ((p + 1) * (k + 1) - 1)) (B := nSphereWedge 0 k)
       exact ⟨(eStep.trans eP).trans
-        ((nSphereWedgeCast h0b rfl).trans (nSphereWedge_zero_homeomorph _)).symm.toHomotopyEquiv⟩
+        ((nSphereWedgeCast h0b rfl).trans (nSphereWedgeZeroHomeomorph _)).symm.toHomotopyEquiv⟩
     | succ n' =>
       have hnpos : 1 ≤ (n' + 1) ^ (p + 1) := Nat.one_le_pow _ _ (by omega)
       have _ : Nonempty (Fin ((n' + 1) ^ (p + 1))) := Fin.pos_iff_nonempty.1 hnpos
@@ -793,12 +793,12 @@ theorem iterSuspension_nSphereWedge_homotopyEquiv (n k : ℕ) :
     cases n with
     | zero =>
       have _ : ContractibleSpace (nSphereWedge 0 k) :=
-        contractibleSpace_of_homotopyEquiv_punit (nSphereWedge_zero_homeomorph k).toHomotopyEquiv
+        contractibleSpace_of_homotopyEquiv_punit (nSphereWedgeZeroHomeomorph k).toHomotopyEquiv
       have _ : ContractibleSpace (TopJoin.iterSuspension (r + 1) (nSphereWedge 0 k)) :=
         iterSuspension_contractible (r + 1)
       obtain ⟨eP⟩ := homotopyEquiv_punit_of_contractible.{0, 0}
         (A := TopJoin.iterSuspension (r + 1) (nSphereWedge 0 k))
-      exact ⟨eP.trans (nSphereWedge_zero_homeomorph (k + (r + 1))).symm.toHomotopyEquiv⟩
+      exact ⟨eP.trans (nSphereWedgeZeroHomeomorph (k + (r + 1))).symm.toHomotopyEquiv⟩
     | succ n' =>
       have _ : Nonempty (Fin (n' + 1)) := ⟨0⟩
       obtain ⟨eS⟩ := wedge_sphere_suspension_homotopyEquiv (fun _ : Fin (n' + 1) ↦ k + r)
@@ -823,7 +823,7 @@ theorem iterSuspension_joinPow_nSphereWedge_homotopyEquiv {n k p r : ℕ} (h : 2
         (sphereFinCast hdim)
     let eW : sphere (0 : EuclideanSpace ℝ (Fin ((0 * (k + 1) + r - 1) + 1))) 1 ≃ₜ
         nSphereWedge (n ^ 0) (0 * (k + 1) + r - 1) :=
-      (nSphereWedge_one_homeomorph (0 * (k + 1) + r - 1)).symm.trans
+      (nSphereWedgeOneHomeomorph (0 * (k + 1) + r - 1)).symm.trans
         (nSphereWedgeCast (by simp) rfl)
     exact ⟨(eS.trans eW).toHomotopyEquiv⟩
   | succ p' =>

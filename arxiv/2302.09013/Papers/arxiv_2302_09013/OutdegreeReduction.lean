@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xi Chen, Cassandra Marcussen, "Uniformity
-   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v1),
+   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v2),
    https://arxiv.org/abs/2302.09013. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.MeanInequalities
 # Bernstein-Type Gradient Bound and Outdegree Reduction
 
 Formalization of Section 4.1 (`main.tex:858-972`) of Xi Chen and Cassandra Marcussen,
-*"Uniformity Testing over Hypergrids with Subcube Conditioning"* (`arXiv:2302.09013v1`),
+*"Uniformity Testing over Hypergrids with Subcube Conditioning"* (`arXiv:2302.09013v2`),
 connecting total variation distance from uniform to expected square-root outdegrees of the uneven
 and scale digraphs:
 

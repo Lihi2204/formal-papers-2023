@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Lledó, Ignacio Sevillano,
-   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v1),
+   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v2),
    https://arxiv.org/abs/2305.16773, DOI: https://doi.org/10.1016/j.laa.2024.01.016. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Real.Sqrt
 # Weighted Multidigraphs and Vertex/Arc Weighted Hilbert Spaces
 
 Foundational definitions for the paper *Geometric and spectral analysis on weighted digraphs*
-(`arXiv:2305.16773v1`), built on `DirectedMultigraph`, `Digraph`, and Mathlib's finite-dimensional
+(`arXiv:2305.16773v2`), built on `DirectedMultigraph`, `Digraph`, and Mathlib's finite-dimensional
 complex inner product space and orthonormal basis infrastructure.
 
 ## Main declarations

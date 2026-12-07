@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Robert L. Strawderman, Benjamin R. Baer,
    "On the Role of Volterra Integral Equations in Self-Consistent, Product-Limit, Inverse
    Probability of Censoring Weighted, and Redistribution-to-the-Right Estimators for the
-   Survival Function", arXiv:2301.09020 (v1), https://arxiv.org/abs/2301.09020. Original paper
+   Survival Function", arXiv:2301.09020 (v4), https://arxiv.org/abs/2301.09020. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Formalization under standard Lean axioms of the Section 2.3 tail bridge (line 32
 Section 2.4, and the Appendix proof of Proposition 5 in Robert L. Strawderman and
 Benjamin R. Baer, *On the Role of Volterra Integral Equations in Self-Consistent, Product-Limit,
 Inverse Probability of Censoring Weighted, and Redistribution-to-the-Right Estimators for the
-Survival Function* (`arXiv:2301.09020v1`).
+Survival Function* (`arXiv:2301.09020v4`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Survival Function* (`arXiv:2301.09020v1`).
 
 ## Source correspondence
 
-Cited from compiled `main.tex` (`arXiv:2301.09020v1`):
+Cited from compiled `main.tex` (`arXiv:2301.09020v4`):
 - Section 2.3 (line 326): `eventCountAt_sup'_eq_atRiskCount_iff_forall_eq_sup'`,
   `ipcwSurvival_eq_selfConsistentSurvival_of_eventCountAt_sup'_eq`,
   `ipcwSurvival_lt_selfConsistentSurvival_of_eventCountAt_sup'_lt`.
@@ -82,7 +82,7 @@ Cited from compiled `main.tex` (`arXiv:2301.09020v1`):
 ## Formalization Notes
 
 Two compiled-source discrepancies in `main.tex`
-(`arXiv:2301.09020v1`) are recorded and repaired here:
+(`arXiv:2301.09020v4`) are recorded and repaired here:
 1. Section 2.4 (lines 372–378): the stated hypotheses on $\widehat{H}$ (right-continuity,
    $\widehat{H} = 1$ on $[0, X_{(1)})$, and $\widehat{H}(t-) - \widehat{H}(t) = 0$ away from
    $\{X_{(1)}, \ldots, X_{(m)}\}$) omit the condition that $\widehat{H}$ is constant on intervals

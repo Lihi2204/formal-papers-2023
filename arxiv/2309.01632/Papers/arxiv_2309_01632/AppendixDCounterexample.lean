@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Counterexample to the Literal Appendix D 1-in-3-SAT Reduction
 
 This module constructs an explicit, kernel-verified counterexample to the soundness of the literal
-1-in-3-SAT reduction in Appendix D (`\label{sec:np-hard}`, `main.tex:840-975`) of Josef Hoppe and
+1-in-3-SAT reduction in Appendix D (`main.tex:840-975`) of Josef Hoppe and
 Michael T. Schaub, *Representing Edge Flows on Graphs via Sparse Cell Complexes*
 (`arXiv:2309.01632`).
 
@@ -469,7 +469,8 @@ expanded length at least 3. -/
       macroStepEntry (steps[(r.val + 1) % steps.length]'(Nat.mod_lt _
         (lt_of_le_of_lt (Nat.zero_le _) r.isLt)))
 
-private instance (steps : List (Fin 39 × Bool)) : Decidable (IsSimpleMacroCycle steps) := by
+private instance instDecidableIsSimpleMacroCycle (steps : List (Fin 39 × Bool)) :
+    Decidable (IsSimpleMacroCycle steps) := by
   unfold IsSimpleMacroCycle
   infer_instance
 
@@ -603,7 +604,8 @@ private theorem flatten_getElem_blockOffset {α : Type*} {blocks : List (List α
           (blocks[r] ++ (blocks.drop (r + 1)).flatten))[blockOffset blocks r + t]'(by
             rw [← hflat]; exact blockOffset_add_lt hr ht) := by
           simp only [hflat]
-    _ = (blocks[r] ++ (blocks.drop (r + 1)).flatten)[t]'(by simp; omega) := by
+    _ = (blocks[r] ++ (blocks.drop (r + 1)).flatten)[t]'(by
+          simp only [List.length_append]; omega) := by
           rw [List.getElem_append_right h1]
           simp only [h2]
     _ = blocks[r][t] := List.getElem_append_left ht

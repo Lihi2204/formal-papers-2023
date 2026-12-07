@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marios Papachristou, M. Amin Rahimian,
-   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v1),
-   https://arxiv.org/abs/2306.15865v1, DOI: https://doi.org/10.1080/24725854.2024.2337068.
+   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v5),
+   https://arxiv.org/abs/2306.15865v5, DOI: https://doi.org/10.1080/24725854.2024.2337068.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 # Heterogeneous Privacy Budgets
 
 This module formalizes Appendix C.3 and Table 2 of Marios Papachristou and M. Amin Rahimian,
-*Differentially Private Distributed Estimation and Learning* (`arXiv:2306.15865v1`), covering
+*Differentially Private Distributed Estimation and Learning* (`arXiv:2306.15865v5`), covering
 heterogeneous Table 2 bounds (MVUE and online Signal/Network DP), joint eavesdropper privacy,
 centralized water-filling optimality with Proposition C.3 and Table 2 errata, and
 local-neighborhood allocation.
@@ -53,7 +53,7 @@ local-neighborhood allocation.
 
 ## Source correspondence
 
-From `linear_updates.tex` (`arXiv:2306.15865v1`, Appendix C.3,
+From `linear_updates.tex` (`arXiv:2306.15865v5`, Appendix C.3,
 lines 939--1050): `\label{tab:detailed_bounds_heterogeneous}`, and
 `\label{supp:eq:heterogeneous_eps_nbr}`.
 

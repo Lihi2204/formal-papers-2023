@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathanael Bosch, Philipp Hennig, Filip
    Tronarp, "Probabilistic Exponential Integrators", arXiv:2305.14978,
-   https://arxiv.org/abs/2305.14978v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.14978v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2305_14978.IOUPTransition
 # Equivalence to the PEC Exponential Trapezoidal Rule and L-Stability
 
 Complete formalization in Lean with standard axioms of Sections 3.4–3.5 and Appendices B–C of
-Bosch, Hennig, and Tronarp (*Probabilistic Exponential Integrators*, `arXiv:2305.14978v1`): the
+Bosch, Hennig, and Tronarp (*Probabilistic Exponential Integrators*, `arXiv:2305.14978v2`): the
 classic exponential Euler predictor and predict-evaluate-correct (PEC) exponential trapezoidal rule,
 the once-integrated Ornstein–Uhlenbeck ($q = 1$) observation-transition and covariance identities
 $H \Phi(h) = H$, $Q(h) H^\top = \Phi_{12}(h)$, $H Q(h) H^\top = h I$, the null-space factorization
@@ -75,7 +75,7 @@ $R(z) = \exp(z)$.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2305.14978v1`):
+- `paper.tex` (`arXiv:2305.14978v2`):
   - `\label{prop:exp-trapezoidal}`, `\label{eq:exptrap:trap}`:
     `expEulerStep`, `expTrapPecStep`, `expTrapPecStep_fst_eq_div_h`, `expTrapPecRun`,
     `peiExpTrapInit`, `peiEklFilterRun_equidistant_eq_expTrapPecRun_of_kappa`,
@@ -87,7 +87,7 @@ $R(z) = \exp(z)$.
     `pei_dahlquist_scalar_test_step`, `pei_dahlquist_complex_test_step`,
     `isAStable_peiStabilityFunction`, `isLStable_peiStabilityFunction`,
     `norm_peiStabilityFunction_lt_one`, `pei_is_lStable`.
-- `appendix.tex` (`arXiv:2305.14978v1`):
+- `appendix.tex` (`arXiv:2305.14978v2`):
   - `\label{sec:equivalence-proof}`,
     `\label{sec:equivalence-proof:proof}`:
     `peiObsMatrix_mul_ltiTransition_ioupDrift_one`,

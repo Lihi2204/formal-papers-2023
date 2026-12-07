@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2303.05355"
     source_category: "arxiv"
     arxiv: "2303.05355"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-03-09"
     doi: "10.3233/COM-230453"
     venue: "Computability 12 (2023) 203-225"

@@ -20,7 +20,7 @@ import TauCeti.Topology.MetricSpace.Holder
 /-!
 # Parabolic Hausdorff Dimension Estimates and Hölder Upper Bounds (`arXiv:2312.13800`, Section 7)
 
-This module formalizes Section 7 of Kern–Pleschberger (`arXiv:2312.13800v1`) under standard Lean
+This module formalizes Section 7 of Kern–Pleschberger (`arXiv:2312.13800v2`) under standard Lean
 axioms: the ambient parabolic Hausdorff dimension caps, constant-function dimension bounds and
 equalities, a priori dimension estimates relating `parabolicHausdorffDim` to `dimH`, and the
 three-regime parabolic Hausdorff dimension upper bounds for `β`-Hölder continuous functions.

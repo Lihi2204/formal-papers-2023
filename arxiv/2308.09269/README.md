@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2308.09269v1`: *Transition to anomalous dynamics in a simple random map*
+# Formalization of `arXiv:2308.09269v2`: *Transition to anomalous dynamics in a simple random map*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Transition to anomalous dynamics in a simple random map*
 - **Author(s)**: Jin Yan, Moitrish Majumdar, Stefano Ruffo, Yuzuru Sato, Christian Beck, Rainer Klages
 - **Copyright**: Copyright © 2023 Jin Yan, Moitrish Majumdar, Stefano Ruffo, Yuzuru Sato, Christian Beck, Rainer Klages (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.09269 (`arXiv:2308.09269v1`); DOI: https://doi.org/10.1063/5.0176310; Chaos 34, 023128 (2024)
+- **Source**: https://arxiv.org/abs/2308.09269 (`arXiv:2308.09269v2`); DOI: https://doi.org/10.1063/5.0176310; Chaos 34, 023128 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Scope
 
 This formalization covers all analytical definitions, equations, derivations, and mathematical
-claims in `rds_arxiv.tex` (`arXiv:2308.09269v1`, Sections 2–3 and
+claims in `rds_arxiv.tex` (`arXiv:2308.09269v2`, Sections 2–3 and
 Appendices A–E) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no
 `sorry`, no custom axioms, and no megatheorems. Two local statement discrepancies in the source
 preprint (Table I at $p = 2/3$ and Appendix B's spurious $(s - 1)$ normalization factor) are
@@ -84,14 +86,14 @@ Upstream canonical carriers reused from `Mathlib`, `TauCeti`, and `PaperLib`:
   $k$ specializations), and exact general-$k$ doubling-map decay $(1/12)(1/2)^k$ at $p = 1$
   (Sec. 3.3, App. E).
 - [`ErrataExamples.lean`](Papers/arxiv_2308_09269/ErrataExamples.lean): compiling counterexamples and sharp repairs for the
-  two local discrepancies in `arXiv:2308.09269v1` (Table I at $p = 2/3$ and Appendix B's $(s - 1)$
+  two local discrepancies in `arXiv:2308.09269v2` (Table I at $p = 2/3$ and Appendix B's $(s - 1)$
   normalization factor).
 - [Formalization Notes](#formalization-notes): detailed documentation of both local source statement discrepancies.
 
 ## Formalization Notes
 
 All items below concern compiled statements in `rds_arxiv.tex`
-(`arXiv:2308.09269v1`, Jin Yan, Moitrish Majumdar, Stefano Ruffo, Yuzuru Sato, Christian Beck,
+(`arXiv:2308.09269v2`, Jin Yan, Moitrish Majumdar, Stefano Ruffo, Yuzuru Sato, Christian Beck,
 and Rainer Klages, *Transition to anomalous dynamics in a simple random map*, DOI
 `10.1063/5.0176310`, `Chaos 34, 023128 (2024)`). Both discrepancies are local and sharply
 repaired in the formalization (`Papers/arxiv_2308_09269/ErrataExamples.lean`), under standard Lean
@@ -99,7 +101,7 @@ axioms.
 
 ### 1. Table I boundary boundedness at $p = 2 / 3$
 
-- **Location**: `rds_arxiv.tex:634` (Section 2.3, Table I, `arXiv:2308.09269v1`).
+- **Location**: `rds_arxiv.tex:634` (Section 2.3, Table I, `arXiv:2308.09269v2`).
 - **Compiled statement**: Table I classifies the closed lower-endpoint parameter interval
   $1 > p \ge \frac{2}{3}$ as having an invariant density $\rho_p(x)$ that is "bounded and
   normalisable".
@@ -122,7 +124,7 @@ axioms.
 
 ### 2. Appendix B spurious $(s - 1)$ normalization factor
 
-- **Location**: `rds_arxiv.tex:1189-1201` (Appendix B, "Derivation of the convexity change for a general case", `arXiv:2308.09269v1`).
+- **Location**: `rds_arxiv.tex:1189-1201` (Appendix B, "Derivation of the convexity change for a general case", `arXiv:2308.09269v2`).
 - **Compiled statement**: For general symmetric slopes $s_1 = s = 1 / s_2$ (with $s \ge 2$),
   Appendix B writes the normalization condition as
   $1 = \sum_{j=0}^\infty r_j = a_0 \frac{p}{(s - 1)(2p - 1)}$, leading to

@@ -50,13 +50,13 @@ single-edge rank-2 diagonal stability, exponential Lipschitz bounds, and sharpne
   `sum_norm_matResolvent_sub_zeroRowCol_le`, `sum_norm_matResolvent_sub_of_modify_entry_le`,
   `norm_exp_I_mul_sub_le`, `exp_I_mul_sub_neg_counterexample`, `norm_exp_sub_exp_le`.
 
-## Source correspondence & errata
+## Source correspondence
 
-From `main.tex` (`arXiv:2312.02805v1`): Eq. (4.1), Lemmas 4.1–4.2,
-Fact 4.6, Section 4.1 Schur/perturbation, Proposition 5.1, and Theorem 5.2, together with
-counterexamples for off-diagonal resolvent imaginary parts, off-diagonal Ward inequality, negative
-`a` in `exp(a i z)`, non-completeness of real-analytic weighted slices, and `C¹` Leibniz without
-parameter continuity of `∂_x f`.
+From `main.tex` (`arXiv:2312.02805v1`): Eq. (4.1), Section 4.1 Lemmas 1.1–1.2,
+Fact 1.5, Section 4.1 Schur/perturbation, Appendix Proposition 0.3, and Appendix Theorem 0.4,
+together with counterexamples for off-diagonal resolvent imaginary parts, off-diagonal Ward
+inequality, negative `a` in `exp(a i z)`, non-completeness of real-analytic weighted slices, and
+`C¹` Leibniz without parameter continuity of `∂_x f`.
 -/
 
 public section
@@ -139,8 +139,9 @@ private lemma toBCFFun_injective : Function.Injective toBCFFun := fun _ _ h ↦ 
     (congrArg (fun f : (ℝ≥0 × ℝ≥0) →ᵇ ℂ ↦ f p) h)
 
 @[simp] theorem ofBCF_toBCFFun (g : WeightedContSpace) : ofBCF g.toBCFFun = g := by
-  ext p; rw [ofBCF_apply, toBCFFun_apply, smul_smul, mul_inv_cancel₀ (sqrt_one_add_pos p.2).ne',
-    one_smul]
+  ext p
+  rw [ofBCF_apply g.toBCFFun p, toBCFFun_apply g p, smul_smul,
+    mul_inv_cancel₀ (sqrt_one_add_pos p.2).ne', one_smul]
 
 @[simp] theorem toBCFFun_ofBCF (ψ : (ℝ≥0 × ℝ≥0) →ᵇ ℂ) : (ofBCF ψ).toBCFFun = ψ := by
   ext p; rw [toBCFFun_apply, ofBCF_apply, smul_smul, inv_mul_cancel₀ (sqrt_one_add_pos p.2).ne',

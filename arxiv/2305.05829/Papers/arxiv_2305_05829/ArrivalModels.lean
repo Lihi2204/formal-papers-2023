@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiashuo Jiang, "Constant Approximation for
    Network Revenue Management with Markovian-Correlated Customer Arrivals", arXiv:2305.05829
-   (v1), https://arxiv.org/abs/2305.05829v1. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2305.05829v3. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalizes the arrival-model embeddings from Section 1.1 and Appendix A (`sec:Corremodel`) of
 Jiashuo Jiang's *"Constant Approximation for Network Revenue Management with Markovian-Correlated
-Customer Arrivals"* (`arXiv:2305.05829v1`) for independent non-stationary arrivals, random-order
+Customer Arrivals"* (`arXiv:2305.05829v3`) for independent non-stationary arrivals, random-order
 `INDEP` and `CORREL` arrivals, exogenous-state stochastic processes, and high-variance arrivals.
 
 ## Source correspondence

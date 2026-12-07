@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melanija Mitrovic, Mahouton Norbert
    Hounkonnou, Paula Catarino, "Constructive semigroups with apartness -- a state of the art",
-   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v1. Original paper copyright (c) 2023 the
+   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,9 +18,10 @@ import PaperLib.Meta.Linter.ForbidAxioms
 /-!
 # Constructive Brouwerian Reversals and Bishop Real Apartness
 
-This module formalizes the Brouwerian reversals of Section 3 (`ch-msa-3`, `senegcom`, and the
-irreflexivity vs. strong irreflexivity discussion) and the constructive Bishop real-line
-(`BishopReal`, from `PaperLib.Analysis.BishopReal.Omniscience`) apartness counterparts from
+This module formalizes the Brouwerian reversals of Section 3 (Theorem 12 `senegcom`, the
+Section 3.1.1 strong extensionality prose remark, and the irreflexivity vs. strong irreflexivity
+discussion) and the constructive Bishop real-line (`BishopReal`, from
+`PaperLib.Computability.ComputableAnalysis.BishopReal.Omniscience`) apartness counterparts from
 Mitrović, Hounkonnou, and Catarino, *Constructive semigroups with apartness -- a state of the art*
 (`arXiv:2304.07290`).
 
@@ -74,16 +75,16 @@ verified constructively under `{propext, Quot.sound}` alone (zero `Classical.cho
   `bishopReal_compl_subset_apartCompl_iff_mp`,
   `bishopReal_compl_subset_apartCompl_imp_mp`,
   `bishopReal_apartCompl_eq_compl_iff_mp`, `bishopReal_apartCompl_eq_compl_imp_mp`:
-  bridges to `PaperLib.Analysis.BishopReal.Omniscience`, canonical tight apartness on
-  `BishopReal`, and choice-free real-line equivalences and Brouwerian reversals.
+  bridges to `PaperLib.Computability.ComputableAnalysis.BishopReal.Omniscience`, canonical tight
+  apartness on `BishopReal`, and choice-free real-line equivalences and Brouwerian reversals.
 
 ## Source correspondence
 
-* Section 3 (`\label{ch-msa-3}`, lines 1086–1100): `LPO`, `MarkovPrinciple`, `lpo_imp_mp`,
+* Section 3 (`ch-msa-3`, lines 1086–1100, 1218–1220): `LPO`, `MarkovPrinciple`, `lpo_imp_mp`,
   `lpo_iff_fin2`, `markovPrinciple_iff_fin2`, `lpo_iff_nat_binary`,
   `markovPrinciple_iff_nat_binary`, `bishopReal_apart_zero_decidable_iff_lpo`,
   `bishopReal_not_equiv_zero_imp_apart_iff_mp`, `bishopReal_subset_seMap_iff_mp`.
-* Section 3.1.2 (`\label{senegcom}`, lines 1313–1327) and Appendix (lines 2957–3012):
+* Section 3.1.2 (Theorem 12 `senegcom`, lines 1313–1327) and Appendix (lines 2957–3012):
   `senegcom_i_conv_lpo`, `senegcom_iii_lpo`, `senegcom_iv_mp`, `senegcom_v_conv_mp`,
   `senegcom_vi_lpo`, `thm_senegcom_reversals`, `thm_senegcom_reversals_of_apartness`, and the
   `BishopReal` equivalences and reversals `bishopReal_singletonApartCompl_zero_sd_iff_lpo`,
@@ -91,7 +92,7 @@ verified constructively under `{propext, Quot.sound}` alone (zero `Classical.cho
   `bishopReal_singleton_zero_qd_iff_lpo`.
 * Section 3.1.3 (lines 1405–1409): `irrefl_imp_stronglyIrrefl_imp_mp`,
   `bishopReal_irrefl_imp_stronglyIrrefl_iff_mp`, `bishopReal_irrefl_imp_stronglyIrrefl_imp_mp`.
-* Section 4 (`\label{ch-msa-4}`, lines 2189–2225): `LEM`, `DeMorganLaw`,
+* Section 4 (`ch-msa-4`, lines 2189–2225): `LEM`, `DeMorganLaw`,
   `equiv_eq_neg_apartness_iff_lem`, `equiv_eq_neg_apartness_bishop_iff_lem`,
   `neg_equiv_isApartness_iff_dml`, `neg_equiv_isApartness_bishop_iff_dml`,
   `compl_subset_apartCompl_imp_mp`, `apartCompl_eq_compl_imp_mp`,
@@ -101,10 +102,13 @@ verified constructively under `{propext, Quot.sound}` alone (zero `Classical.cho
 
 ## Formalization Notes
 
-* None.
+* Section 3.1.1 prose remark (`Chapter_II_Mitrovic_Hkn_Paula_April_24_2023_sent.tex:1218-1220`):
+  claims strong extensionality of all total maps `ℝ → ℝ` implies `MP`, which is unprovable in BISH;
+  `bishopReal_subset_seMap_iff_mp` proves the constructive equivalence with `MarkovPrinciple` for
+  extensional maps from Bishop subsets `Σ y : BishopReal, P y` into `BishopReal`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07290
 
@@ -116,7 +120,7 @@ universe u
 
 /-- The Limited Principle of Omniscience (`LPO`): for every binary sequence `a : ℕ → Bool`, either
 `a n = false` for all `n`, or there exists `n` with `a n = true`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def LPO : Prop :=
   ∀ a : ℕ → Bool, (∀ n : ℕ, a n = false) ∨ (∃ n : ℕ, a n = true)
 
@@ -134,7 +138,7 @@ theorem lpo_iff :
 
 /-- Markov's principle (`MP`): for every binary sequence `a : ℕ → Bool`, if it is impossible that
 `a n = false` for all `n`, then there exists `n` with `a n = true`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def MarkovPrinciple : Prop :=
   ∀ a : ℕ → Bool, ¬ (∀ n : ℕ, a n = false) → ∃ n : ℕ, a n = true
 
@@ -221,7 +225,7 @@ theorem markovPrinciple_iff_fin2 :
 
 /-- Standard apartness relation on Cantor space `ℕ → Bool`: two sequences are apart if they differ
 at some index `n : ℕ`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def cantorApart : SetRel (ℕ → Bool) (ℕ → Bool) :=
   {p | ∃ n : ℕ, p.1 n ≠ p.2 n}
 
@@ -237,7 +241,7 @@ theorem mem_cantorApart_iff {x y : ℕ → Bool} :
   Iff.rfl
 
 /-- Universe-lifted Cantor space apartness on `ULift.{u} (ℕ → Bool)`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def uCantorApart : SetRel (ULift.{u} (ℕ → Bool)) (ULift.{u} (ℕ → Bool)) :=
   {p | ∃ n : ℕ, p.1.down n ≠ p.2.down n}
 
@@ -254,7 +258,7 @@ theorem mem_uCantorApart_iff {x y : ULift.{u} (ℕ → Bool)} :
   Iff.rfl
 
 /-- The identically-`false` sequence in `ULift.{u} (ℕ → Bool)`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def uZeroSeq : ULift.{u} (ℕ → Bool) :=
   ⟨fun _ ↦ false⟩
 
@@ -325,7 +329,7 @@ private theorem uSeq_eq_uZeroSeq_iff {a : ℕ → Bool} :
     exact h n
 
 /-- Restriction of an apartness relation `ap` on `S` to a subtype `{x : S // P x}`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def restrictApart {S : Type*} (ap : SetRel S S) (P : S → Prop) :
     SetRel {x : S // P x} {x : S // P x} :=
   {p | (p.1.1, p.2.1) ∈ ap}
@@ -580,7 +584,7 @@ theorem irrefl_imp_stronglyIrrefl_imp_mp :
 section ComparativeReversals
 
 /-- The Law of Excluded Middle (`LEM`): every proposition holds or its negation holds. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def LEM : Prop :=
   ∀ P : Prop, P ∨ ¬ P
 
@@ -608,7 +612,7 @@ theorem lem_iff_dne : LEM ↔ ∀ P : Prop, ¬¬ P → P := by
 
 /-- The nonconstructive De Morgan law (Jankov's axiom / weak excluded middle):
 `¬ (P ∧ Q) → ¬ P ∨ ¬ Q` for all propositions `P, Q : Prop`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def DeMorganLaw : Prop :=
   ∀ P Q : Prop, ¬ (P ∧ Q) → ¬ P ∨ ¬ Q
 
@@ -896,7 +900,7 @@ theorem lem_imp_ext_irrefl_stronglyIrrefl (hLEM : LEM) :
 
 /-- Section 4: a relation `α` on `(S, ≈)` is a weak co-quasiorder if it is irreflexive
 (`α ⊆ coDiag S`) and co-transitive (`IsCotrans α`). -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def IsWeakCoquasiorder {S : Type*} [Setoid S] (α : SetRel S S) : Prop :=
   α ⊆ coDiag S ∧ IsCotrans α
 
@@ -978,7 +982,7 @@ theorem markovPrinciple_iff_nat_binary :
 
 /-- Canonical tight apartness relation on `BishopReal`: `(x, y) ∈ bishopRealApart` iff
 `BishopReal.Apart x y` (`x < y ∨ y < x`). -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def bishopRealApart : SetRel BishopReal BishopReal :=
   {p | BishopReal.Apart p.1 p.2}
 
@@ -1080,7 +1084,7 @@ theorem bishopReal_not_equiv_zero_imp_apart_iff_mp :
 
 /-- Induced `Setoid` on a dependent sum `Σ y : BishopReal, P y` comparing first projections via
 `BishopReal.Equiv`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def bishopSigmaSetoid (P : BishopReal → Type) : Setoid (Σ y : BishopReal, P y) where
   r a b := a.1 ≈ b.1
   iseqv :=
@@ -1102,7 +1106,7 @@ theorem bishopSigmaSetoid_iff {P : BishopReal → Type} {a b : Σ y : BishopReal
 
 /-- Induced apartness relation on `Σ y : BishopReal, P y` pulling back `bishopRealApart` along
 the first projection. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def bishopSigmaApart (P : BishopReal → Type) :
     SetRel (Σ y : BishopReal, P y) (Σ y : BishopReal, P y) :=
   {p | (p.1.1, p.2.1) ∈ bishopRealApart}
@@ -1224,9 +1228,10 @@ private theorem bishopReal_subset_seMap_mpr (hMP : MarkovPrinciple) :
     BishopReal.not_equiv_of_apart hf (hext hab)
   exact mem_bishopSigmaApart_iff.mpr (bishopReal_not_equiv_imp_apart hMP hne)
 
-/-- Constructive equivalence on `BishopReal`: every extensional map from every Bishop subset
-`Σ y : BishopReal, P y` (`P : BishopReal → Type`) into `BishopReal` is strongly extensional if and
-only if `MarkovPrinciple` holds. -/
+/-- Constructive equivalence on `BishopReal` (repairing the Section 3.1.1 prose remark at
+`lines 1218–1220` that strong extensionality of all total maps `ℝ → ℝ` implies `MP`): every
+extensional map from every Bishop subset `Σ y : BishopReal, P y` (`P : BishopReal → Type`) into
+`BishopReal` is strongly extensional if and only if `MarkovPrinciple` holds. -/
 @[constructive_zf]
 theorem bishopReal_subset_seMap_iff_mp :
     (∀ (P : BishopReal → Type)
@@ -1243,7 +1248,7 @@ theorem bishopReal_subset_seMap_iff_mp :
   ⟨bishopReal_subset_seMap_mp, bishopReal_subset_seMap_mpr⟩
 
 /-- The Bishop equivalence class of `0` in `BishopReal`: `{y : BishopReal | y ≈ 0}`. -/
-@[constructive_zf]
+@[expose, constructive_zf]
 def bishopZeroClass : Set BishopReal :=
   {y : BishopReal | y ≈ 0}
 

@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Formalization of $h$-path stability thresholds and numerical examples 1–3 (Tables 1 and 2) from
 Sections 3.2 and 5 of J. S. C. Prentice, *"Stability analysis of an implicit and explicit
 numerical method for Volterra integro-differential equations with kernel $K(x, y(t), t)$"*
-(`arXiv:2306.12600v1`), under standard Lean axioms.
+(`arXiv:2306.12600v2`), under standard Lean axioms.
 
 ## Main declarations
 

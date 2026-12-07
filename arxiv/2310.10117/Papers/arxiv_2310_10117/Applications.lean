@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chuan He, Le Peng, Ju Sun, "Federated
-   Learning with Convex Global and Local Constraints", arXiv:2310.10117 (v1),
+   Learning with Convex Global and Local Constraints", arXiv:2310.10117 (v3),
    https://arxiv.org/abs/2310.10117. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 # Problem Reformulations, Applications, and Joint Non-Vacuity for Constrained Federated Learning
 
 Problem reformulations, ML/QP instantiations, and a multi-client joint non-vacuity witness for
-`arXiv:2310.10117v1` ("Federated Learning with Convex Global and Local Constraints" by Chuan He,
+`arXiv:2310.10117v3` ("Federated Learning with Convex Global and Local Constraints" by Chuan He,
 Le Peng, and Ju Sun), proved under standard Lean axioms.
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -56,7 +56,7 @@ algebras.
 
 ## Source correspondence
 
-* Section 2 (lines 130–228) of Marquette–Zhang–Zhang, `arXiv:2302.11945v1`:
+* Section 2 (lines 130–228) of Marquette–Zhang–Zhang, `arXiv:2302.11945v2`:
   - Eigenspace preservation (`\label{eq:a1}`, lines 154–162):
     `apply_mem_eigenspace_of_commute`, `monomial_mem_eigenspace_of_commute`.
   - Binomial power-commutator expansion (`\label{2.3}`, lines 207–224):
@@ -68,7 +68,7 @@ algebras.
 
 ## Formalization Notes
 
-* In `arXiv:2302.11945v1`, Lemma 2.1 (`\label{2.3}`, eq. `\eqref{eq: comu}`, line 210), the stated
+* In `arXiv:2302.11945v2`, Lemma 2.1 (`\label{2.3}`, eq. `\eqref{eq: comu}`, line 210), the stated
   double sum `∑_{ℓ=0}^{n-1} ∑_{j=0}^{n-ℓ} (-1)^j C(n,j) C(j,ℓ) A^ℓ ad_A^{n-j}(B)` disagrees with
   `[A^n, B]` already at `n = 1` (where the right-hand side evaluates to `[A, B] - B` instead of
   `[A, B]`) and at `n = 2`. See `erratum_lemma23_counterexample` and the repaired single-sum
@@ -533,7 +533,7 @@ theorem comm_pow_left_eq_sum_range_left (a b : A) (n : ℕ) :
     rw [hsub, Nat.choose_symm hk.2]
 
 /-- The literal double-sum right-hand side stated in Lemma 2.3 (eq. `\eqref{eq: comu}`) of
-Marquette–Zhang–Zhang (arXiv:2302.11945v1). -/
+Marquette–Zhang–Zhang (arXiv:2302.11945v2). -/
 def lemma23PaperRHS (a b : A) (n : ℕ) : A :=
   ∑ l ∈ Finset.range n,
     ∑ j ∈ Finset.range (n - l + 1),
@@ -548,7 +548,7 @@ theorem lemma23PaperRHS_def (a b : A) (n : ℕ) :
   rfl
 
 /-- Concrete `2 × 2` integer matrix counterexample showing that the literal double-sum expression
-`lemma23PaperRHS A B n` from arXiv:2302.11945v1 disagrees with `comm (A ^ n) B` at `n = 1` and
+`lemma23PaperRHS A B n` from arXiv:2302.11945v2 disagrees with `comm (A ^ n) B` at `n = 1` and
 `n = 2`. -/
 theorem erratum_lemma23_counterexample :
     ∃ A B : Matrix (Fin 2) (Fin 2) ℤ,

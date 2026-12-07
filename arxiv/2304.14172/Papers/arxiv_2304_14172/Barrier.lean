@@ -110,7 +110,7 @@ theorem mul_le_ncard_of_isYTough {G : SimpleGraph V} {Y W : Set V} {k m : ℕ}
     mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hcomp) (Nat.cast_nonneg k)
   exact_mod_cast hkm.trans hineq
 
-/-- Claim 3.1 (`\label{claim:Y-size}` of `arXiv:2304.14172v3`): if a finite bipartite graph `G`
+/-- Claim 3.1 (`arxiv.tex:397-399` of `arXiv:2304.14172v3`): if a finite bipartite graph `G`
 with partition `(X, Y)` has no isolated `X`-vertices, is `k`-`Y`-tough, and admits a `Y`-cutset,
 then `2 * k + 2 ≤ Y.ncard`. -/
 theorem two_mul_add_two_le_ncard_Y_of_exists_isYCutset [Finite V] {G : SimpleGraph V}
@@ -396,7 +396,7 @@ theorem disjoint_compVerts [Finite V] {G : SimpleGraph V} {A B : Set V}
   obtain ⟨hv₂, hm₂⟩ := mem_compVerts_iff.mp h₂
   exact ConnectedComponent.eq_of_common_vertex hm₁ hm₂
 
-/-- The barrier counter (Eq. (4), `\label{eq-hz}` of `arXiv:2304.14172v3`)
+/-- The barrier counter (Eq. (4), `arxiv.tex:279` of `arXiv:2304.14172v3`)
 `q(Z) = |N_G(Z) ∩ B| + |{D odd component of G - (A ∪ B) : e_G(Z, D) ≥ 1}|` for `Z : Finset V`. -/
 noncomputable def barrierH [Finite V] (G : SimpleGraph V) (X : Set V) (k : ℕ)
     (A B Z : Finset V) : ℕ :=
@@ -561,7 +561,7 @@ theorem sum_twoKUpper_eq {X Y : Set V} (hdisj : Disjoint X Y)
     rw [← Set.ncard_coe_finset]; congr 1; ext v; simp [SY]
   rw [hSX, hSY, hSXc, hSYc]
 
-/-- Lemma 2.2 (`\label{lem:delta-A-B-even}` of `arXiv:2304.14172v3`): for a finite bipartite
+/-- Lemma 2.2 (`arxiv.tex:292-296` of `arXiv:2304.14172v3`): for a finite bipartite
 graph with vertex partition `(X, Y)` and even `k * Y.ncard`, the partial parity deficit for
 `(twoKLower X k, twoKUpper X k)` is even for all disjoint `A, B : Finset V`. -/
 theorem partialParityDelta_twoK_even [Finite V] {G : SimpleGraph V} {X Y : Set V}
@@ -823,7 +823,7 @@ private lemma card_preserved_odd_le [Finite V] {G : SimpleGraph V} {X : Set V} {
     ← Set.ncard_univ (α := ↥P), ← Set.ncard_image_of_injective _ hφ_inj]
   exact Set.ncard_le_ncard (by rintro _ ⟨C, _, rfl⟩; exact hφ_odd C) (Set.toFinite _)
 
-/-- Theorem 2.3(i) (`\label{lem2.2}` of `arXiv:2304.14172v3`): `B ⊆ Y`. -/
+/-- Theorem 2.3(i) (`arxiv.tex:319-331` of `arXiv:2304.14172v3`): `B ⊆ Y`. -/
 theorem IsBiasedBarrier.subset_Y [Finite V] {G : SimpleGraph V} {X Y : Set V}
     (hcov : X ∪ Y = Set.univ) {k : ℕ} {A B : Finset V} (hB : IsBiasedBarrier G X k A B) :
     (B : Set V) ⊆ Y := by
@@ -1006,7 +1006,7 @@ private lemma delta_insert_le [Finite V] [DecidableEq V] {G : SimpleGraph V} {X 
   rw [SimpleGraph.partialParityDelta_def, SimpleGraph.partialParityDelta_def, hsum_f, hsum_d]
   omega
 
-/-- Theorem 2.3(ii) (`\label{lem2.2}` of `arXiv:2304.14172v3`): every vertex `v` in an odd
+/-- Theorem 2.3(ii) (`arxiv.tex:319-331` of `arXiv:2304.14172v3`): every vertex `v` in an odd
 component `D` of `G - (A ∪ B)` sends at most one edge to `B`. -/
 theorem IsBiasedBarrier.crossEdgeCount_le_one_of_odd [Finite V] {G : SimpleGraph V}
     {X Y : Set V} (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) {k : ℕ}
@@ -1066,7 +1066,7 @@ theorem IsBiasedBarrier.ncard_neighborSet_inter_B_le_one_of_odd [Finite V] {G : 
   rw [SimpleGraph.crossEdgeCount_eq_sum_neighborFinset, Finset.sum_singleton] at hle
   rwa [← G.coe_neighborFinset v.1, ← Finset.coe_inter, Set.ncard_coe_finset]
 
-/-- Theorem 2.3(iii) (`\label{lem2.2}` of `arXiv:2304.14172v3`): every vertex `v` in an even
+/-- Theorem 2.3(iii) (`arxiv.tex:319-331` of `arXiv:2304.14172v3`): every vertex `v` in an even
 component `D` of `G - (A ∪ B)` has no edges to `B`. -/
 theorem IsBiasedBarrier.crossEdgeCount_eq_zero_of_even [Finite V] {G : SimpleGraph V}
     {X Y : Set V} (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) {k : ℕ}
@@ -1127,7 +1127,7 @@ theorem IsBiasedBarrier.disjoint_neighborSet_B_of_even [Finite V] {G : SimpleGra
   simp only [hadj, ↓reduceIte] at h1
   exact one_ne_zero h1
 
-/-- Theorem 2.3(iv) (`\label{lem2.2}` of `arXiv:2304.14172v3`): for every `Z ⊆ A ∩ X` with no
+/-- Theorem 2.3(iv) (`arxiv.tex:319-331` of `arXiv:2304.14172v3`): for every `Z ⊆ A ∩ X` with no
 neighbors in `B`, `2 * Z.card ≤ barrierH G X k A B Z` (i.e., `q(Z) ≥ 2|Z|`). -/
 theorem IsBiasedBarrier.two_mul_le_barrierH [Finite V] {G : SimpleGraph V} {X : Set V} {k : ℕ}
     {A B Z : Finset V} (hB : IsBiasedBarrier G X k A B)
@@ -1192,7 +1192,7 @@ theorem IsBiasedBarrier.two_mul_le_barrierH [Finite V] {G : SimpleGraph V} {X : 
   omega
 
 /-- Bundled structural properties of a biased barrier `(A, B)` (Theorem 2.3(i)–(iv),
-`\label{lem2.2}` of `arXiv:2304.14172v3`) on a finite bipartite graph with partition `(X, Y)` and
+`arxiv.tex:319-331` of `arXiv:2304.14172v3`) on a finite bipartite graph with partition `(X, Y)` and
 even `k * Y.ncard`. -/
 theorem biasedBarrier_properties [Finite V] {G : SimpleGraph V} {X Y : Set V}
     (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) {k : ℕ}

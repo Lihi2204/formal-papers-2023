@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayak Datta, "Horizon fluxes of binary
-   black holes in eccentric orbits", arXiv:2305.03771 (v1), https://arxiv.org/abs/2305.03771v1.
+   black holes in eccentric orbits", arXiv:2305.03771 (v2), https://arxiv.org/abs/2305.03771v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 # Horizon Flux Expansions in Initial Eccentricity and Frequency
 
 Formalizes Section 6 (Equations (41)–(49)) of Sayak Datta,
-*Horizon fluxes of binary black holes in eccentric orbits* (`arXiv:2305.03771v1`), under
+*Horizon fluxes of binary black holes in eccentric orbits* (`arXiv:2305.03771v2`), under
 standard Lean axioms:
 - Verbatim Eqs. (41)–(49) (`nonSpinningM*`, `spinningM*`, `spinningJ*`, and full flux
   formulas), exact `B₀ = 0` 1.5PN identity, and repaired fourth-order expressions restoring

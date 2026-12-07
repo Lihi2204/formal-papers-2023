@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xi Chen, Cassandra Marcussen, "Uniformity
-   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v1),
+   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v2),
    https://arxiv.org/abs/2302.09013. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 Fiber-based strengthening of Robust Pisier's inequality and greedy hypergraph fiber-peeling for
 Xi Chen and Cassandra Marcussen, *"Uniformity Testing over Hypergrids with Subcube Conditioning"*
-(`arXiv:2302.09013v1`), closing the non-Boolean (`m_i >= 3`) subtraction bound in Section 4.5:
+(`arXiv:2302.09013v2`), closing the non-Boolean (`m_i >= 3`) subtraction bound in Section 4.5:
 
 - **Fiber-Robust Pisier's Inequality**: `fiberPisierKernel`, `fiber_robust_pisier`, and the
   1D-Parseval second-moment bound `expectPMF_y_norm_fiberPisierKernel_le`.

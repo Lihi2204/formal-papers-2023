@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 This module formalizes under standard Lean axioms the general-$n$ classification of optimal sets
 of $n$-points and $n$-th constrained quantization errors from Section 3 of Biteng, Caguiat, Deb,
 Roychowdhury, and Villanueva, *Constrained quantization for a uniform distribution*
-(`arXiv:2312.16615v1`).
+(`arXiv:2312.16615v2`).
 
 ## Main declarations
 

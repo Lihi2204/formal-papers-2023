@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subham De, "Meromorphic Continuation Of
-   Global Zeta Function For Number Fields", arXiv:2307.12007 (v1),
-   https://arxiv.org/abs/2307.12007v1, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
+   Global Zeta Function For Number Fields", arXiv:2307.12007 (v3),
+   https://arxiv.org/abs/2307.12007v3, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Topology.UrysohnsLemma
 This module formalizes the dual-measure, subgroup-orthogonality, volume-duality, and pure-tensor
 Fourier transform results of Section 1.3 (Proposition 1.3.2(iii) and equations on lines 254–288) of
 Subham De, *Meromorphic Continuation Of Global Zeta Function For Number Fields*
-(`arXiv:2307.12007v1`), in Lean with standard Lean axioms. Fourier inversion on $V^1(G)$ is
+(`arXiv:2307.12007v3`), in Lean with standard Lean axioms. Fourier inversion on $V^1(G)$ is
 formalized in `Papers.arxiv_2307_12007.FourierInversion`, and the Section 1.3
 counterexample is formalized in `Papers.arxiv_2307_12007.FourierInversionCounterexample`.
 
@@ -60,7 +60,7 @@ counterexample is formalized in `Papers.arxiv_2307_12007.FourierInversionCounter
 
 ## Source correspondence
 
-* Section 1.3 (`arXiv:2307.12007v1`, lines 248–288):
+* Section 1.3 (`arXiv:2307.12007v3`, lines 248–288):
   - Proposition 1.3.2(iii) (lines 248–252): `l1FourierTransform_restrictedTensorProd`,
     `integrable_l1FourierTransform_restrictedTensorProd`.
   - Dual measure & orthogonality (lines 254–276): `dualHaarMeasure`,
@@ -73,7 +73,7 @@ counterexample is formalized in `Papers.arxiv_2307_12007.FourierInversionCounter
 
 ## Formalization notes
 
-* In `arXiv:2307.12007v1`, Proposition 1.3.2(iii) (lines 248–252) asserts that
+* In `arXiv:2307.12007v3`, Proposition 1.3.2(iii) (lines 248–252) asserts that
   $\hat{f} \in L^1(\hat{G})$ without assuming $\widehat{f_\nu} \in L^1(\widehat{G_\nu})$ at
   the finitely many ramified places $\nu \in S_0$ where $f_\nu \ne \mathbf{1}_{H_\nu}$, and prints
   $\hat{f_\nu}(g) = \prod_\nu \hat{f_\nu}(g_\nu)$ with $g \in G$ rather than $\chi \in \hat{G}$.

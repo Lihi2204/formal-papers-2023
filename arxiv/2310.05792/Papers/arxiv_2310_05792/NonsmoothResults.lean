@@ -24,7 +24,7 @@ import Papers.arxiv_2310_05792.RateBounds
 This module proves Theorem E.1 (`nonsmooth_dfo_convergence_of_radius`, `nonsmooth_dfo_convergence`)
 and Corollary E.1 (`nonsmooth_dfo_eps_mu_complexity`) from Appendix E (*Non-smooth Analysis*) of
 Haitong Liu, Qiang Li, and Hoi-To Wai, *Two-timescale Derivative Free Optimization for Performative
-Prediction with Markovian Data* (`arXiv:2310.05792v1`), combining the four-term decomposition and
+Prediction with Markovian Data* (`arXiv:2310.05792v4`), combining the four-term decomposition and
 bounds `termI5_le`–`termI8_le` from `NonsmoothAnalysis.lean` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -42,7 +42,7 @@ bounds `termI5_le`–`termI8_le` from `NonsmoothAnalysis.lean` under standard Le
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `appendix.tex`, Theorem E.1 (lines 412–426):
   `nonsmooth_dfo_convergence_of_radius`, `nonsmooth_dfo_convergence`.

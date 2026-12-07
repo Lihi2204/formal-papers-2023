@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Lind, "Some remarks related to the
    density of $\{(b^n\pmod n)/n:n\in\mathbb{N}\}$", arXiv:2308.14354,
-   https://arxiv.org/abs/2308.14354v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2308.14354v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2308_14354.StructureAndCounting
 
 Formalizes concrete counterexamples on genuine carriers for the two quantifier-domain notes in
 Martin Lind, *Some remarks related to the density of $\{(b^n\pmod n)/n:n\in\mathbb{N}\}$*
-(`arXiv:2308.14354v1`):
+(`arXiv:2308.14354v2`):
 
 1. **Theorem 9(2) (, Section 3, eq. (18))**: states that $\beta_k(\alpha)$
    exists uniquely for every $\alpha \in (\mathbb{Z}/(q-1)\mathbb{Z})^\times$, whereas eq. (19) and

@@ -62,7 +62,7 @@ This module formalizes Section 3 of Marta Llorente, María Eugenia Mera, and Man
   $C^s\lfloor_S(B(x, d))$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_08298
 
@@ -90,10 +90,17 @@ private lemma closedBallDensity_sierpinskiApproxMeasure_toReal_eq {k : ℕ}
 /-- Maximum continuous barycentric spherical density (Eq. (32)):
 $C_{sph}(x_b) := \max \left\{ \theta_{\mu^*}^s(x_b, d) :
 \frac{\sqrt{3}}{12} \le d \le \frac{\sqrt{3}}{3} \right\}$. -/
+@[expose]
 noncomputable def barycentricSphericalMaxDensity : ℝ :=
   sSup ((fun d : ℝ ↦
     (closedBallDensity sierpinskiMeasure sierpinskiDim sierpinskiBarycenter d).toReal) ''
       Set.Icc (Real.sqrt 3 / 12) (Real.sqrt 3 / 3))
+
+lemma barycentricSphericalMaxDensity_def :
+    barycentricSphericalMaxDensity =
+      sSup ((fun d : ℝ ↦
+        (closedBallDensity sierpinskiMeasure sierpinskiDim sierpinskiBarycenter d).toReal) ''
+          Set.Icc (Real.sqrt 3 / 12) (Real.sqrt 3 / 3)) := rfl
 
 /-- The maximum $C_{sph}(x_b)$ (Eq. (32)) is attained at some
 $D \in [\sqrt{3}/12, \sqrt{3}/3]$. -/
@@ -140,15 +147,27 @@ theorem exists_isMaxOn_barycentricSphericalMaxDensity :
   exact hD_max' hd
 
 /-- Discrete candidate radii $\{|x - x_b| : x \in A_k\}$ (Eq. (33)). -/
+@[expose]
 noncomputable def discreteBarycentricSphericalCandidates (k : ℕ) : Finset ℝ :=
   (sierpinskiApproxFinset k).image fun x ↦ dist x sierpinskiBarycenter
 
+lemma discreteBarycentricSphericalCandidates_def (k : ℕ) :
+    discreteBarycentricSphericalCandidates k =
+      (sierpinskiApproxFinset k).image fun x ↦ dist x sierpinskiBarycenter := rfl
+
 /-- Symmetry-reduced discrete candidate radii
 $\{|x - x_b| : x = (x_1, x_2) \in A_k \cap S_2,\ x_1 \le 1/2\}$ (Eq. (33)). -/
+@[expose]
 noncomputable def discreteBarycentricSphericalSymmCandidates (k : ℕ) : Finset ℝ :=
   (@Finset.filter _ (fun x ↦
     x ∈ sierpinskiCylinder [2] ∧ x 0 ≤ 1 / 2) (Classical.decPred _)
     (sierpinskiApproxFinset k)).image fun x ↦ dist x sierpinskiBarycenter
+
+lemma discreteBarycentricSphericalSymmCandidates_def (k : ℕ) :
+    discreteBarycentricSphericalSymmCandidates k =
+      (@Finset.filter _ (fun x ↦
+        x ∈ sierpinskiCylinder [2] ∧ x 0 ≤ 1 / 2) (Classical.decPred _)
+        (sierpinskiApproxFinset k)).image fun x ↦ dist x sierpinskiBarycenter := rfl
 
 private lemma sierpinskiReflect_approxSet :
     ∀ {k : ℕ}, 1 ≤ k → ∀ (i : Fin 3) {x : EuclideanSpace ℝ (Fin 2)},
@@ -355,11 +374,20 @@ theorem discreteBarycentricSphericalCandidates_subset_Icc {k : ℕ} (hk : 1 ≤ 
 
 /-- Discrete barycentric spherical maximum density (Eq. (33)):
 $C_{sph}^k(x_b) := \max \{ \theta_{\mu_k}^s(x_b, d) : d = |x - x_b|,\ x \in A_k \}$. -/
+@[expose]
 noncomputable def discreteBarycentricSphericalMaxDensity (k : ℕ) : ℝ :=
   if h : (discreteBarycentricSphericalCandidates k).Nonempty then
     (discreteBarycentricSphericalCandidates k).sup' h fun d ↦
       (closedBallDensity (sierpinskiApproxMeasure k) sierpinskiDim sierpinskiBarycenter d).toReal
   else 0
+
+lemma discreteBarycentricSphericalMaxDensity_def (k : ℕ) :
+    discreteBarycentricSphericalMaxDensity k =
+      if h : (discreteBarycentricSphericalCandidates k).Nonempty then
+        (discreteBarycentricSphericalCandidates k).sup' h fun d ↦
+          (closedBallDensity (sierpinskiApproxMeasure k) sierpinskiDim
+            sierpinskiBarycenter d).toReal
+      else 0 := rfl
 
 /-- Symmetry-reduced formula (Eq. (33)) for $C_{sph}^k(x_b)$ over
 $x = (x_1, x_2) \in A_k \cap S_2$ with $x_1 \le 1/2$. -/
@@ -391,20 +419,37 @@ theorem exists_discreteBarycentricSphericalMaximizer {k : ℕ} (hk : 1 ≤ k) :
 
 /-- Lower discrete barycentric spherical bound (Lemma 14):
 $\underline{C}_{sph}^k(x_b) := \frac{\mu_k(B(x_b, D_k - 2^{-k}))}{(2 D_k)^s}$. -/
+@[expose]
 noncomputable def discreteBarycentricSphericalLowerBound (k : ℕ) (D_k : ℝ) : ℝ :=
   (sierpinskiApproxMeasure k
     (Metric.closedBall sierpinskiBarycenter (D_k - (1 / 2 : ℝ) ^ k))).toReal /
     (2 * D_k) ^ sierpinskiDim
 
+lemma discreteBarycentricSphericalLowerBound_def (k : ℕ) (D_k : ℝ) :
+    discreteBarycentricSphericalLowerBound k D_k =
+      (sierpinskiApproxMeasure k
+        (Metric.closedBall sierpinskiBarycenter (D_k - (1 / 2 : ℝ) ^ k))).toReal /
+        (2 * D_k) ^ sierpinskiDim := rfl
+
 /-- Upper scaling factor (Lemma 14):
 $K_k^{sph} := (1 + 2^{2-k}\sqrt{3})^s$. -/
+@[expose]
 noncomputable def discreteBarycentricSphericalScaleFactor (k : ℕ) : ℝ :=
   (1 + (1 / 2 : ℝ) ^ (k - 2) * Real.sqrt 3) ^ sierpinskiDim
 
+lemma discreteBarycentricSphericalScaleFactor_def (k : ℕ) :
+    discreteBarycentricSphericalScaleFactor k =
+      (1 + (1 / 2 : ℝ) ^ (k - 2) * Real.sqrt 3) ^ sierpinskiDim := rfl
+
 /-- Upper discrete barycentric spherical bound (Lemma 14):
 $\overline{C}_{sph}^k(x_b) := K_k^{sph}\, C_{sph}^k(x_b)$. -/
+@[expose]
 noncomputable def discreteBarycentricSphericalUpperBound (k : ℕ) : ℝ :=
   discreteBarycentricSphericalScaleFactor k * discreteBarycentricSphericalMaxDensity k
+
+lemma discreteBarycentricSphericalUpperBound_def (k : ℕ) :
+    discreteBarycentricSphericalUpperBound k =
+      discreteBarycentricSphericalScaleFactor k * discreteBarycentricSphericalMaxDensity k := rfl
 
 /-- Lemma 14: for every $k \ge 3$ and any maximizer $D_k$ of
 $C_{sph}^k(x_b)$ (Eq. (33)),

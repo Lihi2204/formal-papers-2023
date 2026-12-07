@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -27,7 +27,7 @@ import Papers.arxiv_2301_11255.TorsionLiftCore
 
 Formalizes the prime-torsion lifting step used in Theorem 8.3 of Tom Meyerovitch, Shrey Sanadhya,
 and Yaar Solomon,
-*Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis
+*Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis
 2024:13): if a subset $A \subseteq \mathbb{Z}^2 \times (\mathbb{Z}/p\mathbb{Z})$ ($p$ prime)
 and a nonempty proper subset $F_0 \subset \mathbb{Z}/p\mathbb{Z}$ have $\{0, 1\}$-valued
 fiberwise convolution $h(x, t) = \sum_{f \in F_0} 1_A(x, t - f)$ that is $1$-periodic on
@@ -45,10 +45,9 @@ $\mathbb{Z}^2 \times (\mathbb{Z}/p\mathbb{Z})$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- **Section 8.4** (lines 1397–1411): prime-torsion lifting deduction for
-  `\label{thm:tiling_Z2_times_prime}` combining `\label{lem:Z_mod_p_invertible}`, and
-  `\label{thm:weyl_equidist_zd}`.
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- **Section 8.4** (`main.tex:1397-1411`): prime-torsion lifting deduction for
+  Theorem 8.3 combining Lemma 4.8 and Theorem 2.4.
 
 ## Formalization Notes
 
@@ -252,7 +251,8 @@ theorem exists_finiteIndex_isKPeriodicOnCoset_of_conv_zmod_prime {p : ℕ} [Fact
       · simp only [rhs, hx, ↓reduceIte]
         exact QuotientAddGroup.eq_iff_sub_mem.mpr ⟨a x s, by rw [hpart_sum x hx s]; simp⟩
       · simp [tilde_a, rhs, hx]
-    have hrhs_poly : IsAnyPolyMapRel Λ' rhs := isAnyPolyMapRel_iff.mpr ⟨0, fun l hl ↦ by
+    have hrhs_poly : IsAnyPolyMapRel Λ' rhs :=
+      isAnyPolyMapRel_iff.mpr ⟨0, isPolyMapRel_zero.mpr fun l hl ↦ by
       ext x; simp only [discreteDeriv_apply, Pi.zero_apply, rhs]
       have hiff : x - l - w ∈ Λ' ↔ x - w ∈ Λ' := by
         rw [show x - l - w = (x - w) - l by abel]

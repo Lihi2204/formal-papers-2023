@@ -28,7 +28,7 @@ Dastbasteh and Shivji (`arXiv:2301.00753v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial Submodule
 
@@ -46,7 +46,7 @@ section SelfOrthogonalAndSelfDual
 2. `C_f = canonicalIrredSubcode f (some s)` with `dualIrredSubcodeIndex hcop hf (some s) = some s`
    (i.e. `s(X⁻¹) ≡ s(X) (mod f)`), or
 3. `C_f = canonicalIrredSubcode f none` (`⟨(X^n - 1)/f⟩`). -/
-def IsSelfOrthogonalSelfRecipComponent {p n : ℕ} [Fact p.Prime]
+@[expose] def IsSelfOrthogonalSelfRecipComponent {p n : ℕ} [Fact p.Prime]
     (hcop : Nat.Coprime n p)
     {F : Type*} [Field F] [Algebra (ZMod p) F] {ω : F}
     {f : (ZMod p)[X]} (hf : f ∈ irredFactors p n) (hf_eq : recipIrredFactor f = f)
@@ -65,7 +65,7 @@ def IsSelfOrthogonalSelfRecipComponent {p n : ℕ} [Fact p.Prime]
    `C_{f*} = canonicalIrredSubcode f* (dualIrredSubcodeIndex hcop hf (some s))`
    (`C_{f*} = ⟨u_{f*}(s(X⁻¹) + ω)⟩`), or
 3. `C_f = canonicalIrredSubcode f none` and `C_{f*} = canonicalIrredSubcode f* none`. -/
-def IsSelfOrthogonalRecipPairComponent {p n : ℕ} [Fact p.Prime]
+@[expose] def IsSelfOrthogonalRecipPairComponent {p n : ℕ} [Fact p.Prime]
     (hcop : Nat.Coprime n p)
     {F : Type*} [Field F] [Algebra (ZMod p) F] {ω : F}
     {f : (ZMod p)[X]} (hf : f ∈ irredFactors p n)
@@ -165,8 +165,8 @@ theorem le_polySympDual_inf_component_iff {p n : ℕ} [Fact p.Prime] [NeZero n]
   have htriple_eq : ∀ idx : IrredSubcodeIndex p f,
       polyTripleCode F ω n
         ((match idx with
-        | none => { g := 0, k := cofactor n f, h := 0 }
-        | some t => { g := cofactor n f, k := t.1 * cofactor n f, h := 0 }) :
+        | none => { g := cofactor n f, k := 0, h := 0 }
+        | some t => { g := t.1 * cofactor n f, k := cofactor n f, h := 0 }) :
           ComponentGenTriple p) =
       canonicalIrredSubcode p F ω n f idx := by
     intro idx
@@ -175,14 +175,12 @@ theorem le_polySympDual_inf_component_iff {p n : ℕ} [Fact p.Prime] [NeZero n]
     cases idx with
     | none =>
       simp only [canonicalIrredSubcode_def, canonicalIrredGenElem_def, polyTripleCode_def,
-        componentGen_def, Polynomial.map_zero, map_zero, map_mul, mul_zero, zero_add, hbot0,
+        componentGen_def, Polynomial.map_zero, map_zero, mul_zero, add_zero, hbot0,
         sup_bot_eq]
     | some t =>
       simp only [canonicalIrredSubcode_def, canonicalIrredGenElem_def, polyTripleCode_def,
         componentGen_def, zmodPoly_smul_def, Polynomial.map_zero, map_zero, mul_zero,
         Polynomial.map_mul, map_add, map_mul, hbot0, sup_bot_eq]
-      congr 1
-      ring
   rw [hdual_comp, dualComponentGenTriple_def]
   by_cases hbot_star : Cfstar = ⊥
   · rw [dite_eq_left hbot_star]
@@ -207,8 +205,8 @@ theorem le_polySympDual_inf_component_iff {p n : ℕ} [Fact p.Prime] [NeZero n]
           polyTripleCode F ω n
             ((match recipIrredFactor_involutive_of_mem hcop hf ▸
                 dualIrredSubcodeIndex hcop (recipIrredFactor_mem_irredFactors hcop hf) idxStar with
-            | none => { g := 0, k := cofactor n f, h := 0 }
-            | some t => { g := cofactor n f, k := t.1 * cofactor n f, h := 0 }) :
+            | none => { g := cofactor n f, k := 0, h := 0 }
+            | some t => { g := t.1 * cofactor n f, k := cofactor n f, h := 0 }) :
               ComponentGenTriple p)) ↔
           (C ⊓ componentSubmodule p F n f ≤ canonicalIrredSubcode p F ω n f idx) :=
         Iff.of_eq (congrArg (C ⊓ componentSubmodule p F n f ≤ ·) (htriple_eq idx))
@@ -343,27 +341,10 @@ theorem dualIrredSubcodeIndex_involutive {p n : ℕ} [Fact p.Prime] [NeZero n]
               Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_one]
             exact Ideal.Quotient.eq_zero_iff_mem.mpr
               (Ideal.mem_span_singleton.mpr (dvd_mul_right _ _)))
-    have hlift1 := congrArg (fun z : PolyQuot (ZMod p) n ↦
-      mkPolyQuot n (Polynomial.C ω) * liftHom z) h1'
+    have hlift1 := congrArg liftHom h1'
     simp only [map_mul, liftHom, mkPolyQuot_apply, Ideal.Quotient.lift_mk,
       RingHom.comp_apply, Polynomial.coe_mapRingHom] at hlift1
-    calc
-      Ideal.Quotient.mk (Ideal.span {X ^ n - 1}) ((hdeg_eq ▸ s').1.map (algebraMap (ZMod p) F)) *
-          (Ideal.Quotient.mk (Ideal.span {X ^ n - 1}) (Polynomial.C ω) *
-            Ideal.Quotient.mk (Ideal.span {X ^ n - 1}) ((cofactor n f).map (algebraMap (ZMod p) F)))
-          = Ideal.Quotient.mk (Ideal.span {X ^ n - 1}) (Polynomial.C ω) *
-              (Ideal.Quotient.mk (Ideal.span {X ^ n - 1})
-                ((hdeg_eq ▸ s').1.map (algebraMap (ZMod p) F)) *
-                Ideal.Quotient.mk (Ideal.span {X ^ n - 1})
-                  ((cofactor n f).map (algebraMap (ZMod p) F))) := by ring
-      _ = Ideal.Quotient.mk (Ideal.span {X ^ n - 1}) (Polynomial.C ω) *
-            (Ideal.Quotient.mk (Ideal.span {X ^ n - 1}) (s.1.map (algebraMap (ZMod p) F)) *
-              Ideal.Quotient.mk (Ideal.span {X ^ n - 1})
-                ((cofactor n f).map (algebraMap (ZMod p) F))) := hlift1
-      _ = Ideal.Quotient.mk (Ideal.span {X ^ n - 1}) (s.1.map (algebraMap (ZMod p) F)) *
-            (Ideal.Quotient.mk (Ideal.span {X ^ n - 1}) (Polynomial.C ω) *
-              Ideal.Quotient.mk (Ideal.span {X ^ n - 1})
-                ((cofactor n f).map (algebraMap (ZMod p) F))) := by ring
+    rw [hlift1]
   exact canonicalIrredSubcode_injective (ω := ω) hcop hf hsub_eq
 
 /-- **Theorem 4.6**:

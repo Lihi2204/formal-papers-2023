@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Hanks, Baike She, Matthew Hale, Evan
    Patterson, Matthew Klawonn, James Fairbanks, "Modeling Model Predictive Control: A Category
    Theoretic Framework for Multistage Control Problems", arXiv:2305.03820,
-   https://arxiv.org/abs/2305.03820v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.03820v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2305_03820.MpcInParaConv
 
 This module formalizes the running constrained linear-quadratic regulator (LQR) moving-horizon
 model predictive control problem and its concrete numerical instantiation from Sections 2.1 and
-6 of Hanks et al. (`arXiv:2305.03820v1`), specializing the categorical `Para(Conv)`
+6 of Hanks et al. (`arXiv:2305.03820v2`), specializing the categorical `Para(Conv)`
 representation of convex multistage control problems to linear dynamics, positive semidefinite
 quadratic stage costs, and coordinatewise box constraints.
 
@@ -55,7 +55,7 @@ deadbeat control trajectory. All results in this module are proved under standar
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2305.03820v1`,
+Anchored to `main.tex` (`arXiv:2305.03820v2`,
 `\label{sec:motivation}` and `\label{sec:Impl}`):
 
 - `\label{ex:running}` (`main.tex:391-412`): `lqrDynamicsLin`, `lqrDynamics`, `lqrStageCost`,

@@ -40,7 +40,7 @@ multiplicative topological indices:
 
 ## Source correspondence
 
-Corresponds to `multiplicative_v5.tex` (`arXiv:2306.02511v5`):
+Corresponds to `multiplicative_v5.tex` (`arXiv:2306.02511v1`):
 - `\label{t:Jensen3}` (Section 2, Theorem 2): `jensen_reflection_integral_le`.
 - `\label{l:Kober}` (Section 2, Lemma 1): `kober_le_sq_sum_sqrt`, `kober_sq_sum_sqrt_le`.
 - `\label{t:Petrovic0}` (Section 2, Theorem 5): `weighted_petrovic_le`.

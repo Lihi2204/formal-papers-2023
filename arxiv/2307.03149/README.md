@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.03149`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Lawrence Frolov, Samuel Leigh, and Shadi Tahvildar-Zadeh**, *Joint evolution of a Lorentz-covariant massless scalar field and its point-charge source in one space dimension* (`arXiv:2307.03149v2`, DOI `10.1063/5.0166527`, Journal of Mathematical Physics, 2024).
 
 ## Scope

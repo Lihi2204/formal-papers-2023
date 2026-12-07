@@ -1,18 +1,20 @@
 # On a Unified and Simplified Proof for the Ergodic Convergence Rates of PPM, PDHG and ADMM
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On a Unified and Simplified Proof for the Ergodic Convergence Rates of PPM, PDHG and ADMM*
 - **Author(s)**: Haihao Lu, Jinwen Yang
 - **Copyright**: Copyright © 2023 Haihao Lu, Jinwen Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.02165 (`arXiv:2305.02165v1`, submitted 3 May 2023); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2305.02165 (`arXiv:2305.02165v2`, submitted 3 May 2023); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This repository directory provides a complete, `sorry`-free Lean 4 formalization of Haihao Lu and Jinwen Yang's paper *On a Unified and Simplified Proof for the Ergodic Convergence Rates of PPM, PDHG and ADMM* (`arXiv:2305.02165v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This repository directory provides a complete, `sorry`-free Lean 4 formalization of Haihao Lu and Jinwen Yang's paper *On a Unified and Simplified Proof for the Ergodic Convergence Rates of PPM, PDHG and ADMM* (`arXiv:2305.02165v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The formalization establishes the unified degenerate-metric proximal point framework on real inner product spaces (along with finite-dimensional `EuclideanSpace ℝ (Fin n)` and `Matrix` specializations):
 
@@ -32,7 +34,7 @@ The formalization establishes the unified degenerate-metric proximal point frame
 
 ## Formalization Notes
 
-### Metric Operator $P$ for Linearized PDHG (`average_rate.tex:564`, `arXiv:2305.02165v1`)
+### Metric Operator $P$ for Linearized PDHG (`average_rate.tex:564`, `arXiv:2305.02165v2`)
 
 - **Source statement**: In the second bullet of Section 3.1 (`average_rate.tex:564`), the prose states that Linearized PDHG (Algorithm 4) is an instance of the linearized update $P(z^k - z^{k+1}) = F^{k+1}$ with $P = \frac{1}{\eta} I$ and $F^{k+1} = \begin{pmatrix} \nabla f(x^k) - A^T \lambda^{k+1} \\ \nabla g^*(\lambda^k) + A x^{k+1} \end{pmatrix}$.
 - **Discrepancy**: With $P = \frac{1}{\eta} I$, the identity $\frac{1}{\eta}(z^k - z^{k+1}) = F^{k+1}$ omits the off-diagonal coupling terms $A^T(\lambda^k - \lambda^{k+1})$ and $A(x^k - x^{k+1})$ whenever $A \neq 0$ and $z^{k+1} \neq z^k$. In Corollary 5 (`average_rate.tex:673-675`), the authors state the intended symmetric block operator $P = \begin{pmatrix} \frac{1}{\eta} I & A^T \\ A & \frac{1}{\eta} I \end{pmatrix}$.

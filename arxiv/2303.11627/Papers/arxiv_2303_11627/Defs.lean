@@ -199,7 +199,6 @@ theorem isSectorialCLM_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace
     IsSectorialCLM B θ ↔ 0 ≤ θ ∧ θ < Real.pi / 2 ∧ B.numericalRange ⊆ Complex.closedSector θ := by
   rfl
 
-@[simp]
 theorem isSectorialCLM_iff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {B : H →L[ℂ] H} {θ : ℝ} :
     IsSectorialCLM B θ ↔ 0 ≤ θ ∧ θ < Real.pi / 2 ∧ B.numericalRange ⊆ Complex.closedSector θ := by
@@ -319,7 +318,6 @@ theorem memSchattenStar_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpac
     MemSchattenStar ρ T ↔
       0 < ρ ∧ (∀ ε : ℝ, 0 < ε → T.MemSchatten (ρ + ε)) ∧ ¬ T.MemSchatten ρ := by rfl
 
-@[simp]
 theorem memSchattenStar_iff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {ρ : ℝ} {T : H →L[ℂ] H} :
     MemSchattenStar ρ T ↔
@@ -444,7 +442,6 @@ theorem isCompactEmbedding_def {V H : Type*} [NormedAddCommGroup V] [InnerProduc
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] (ι : V →L[ℂ] H) :
     IsCompactEmbedding ι ↔ Function.Injective ι ∧ DenseRange ι ∧ IsCompactOperator ι := by rfl
 
-@[simp]
 theorem isCompactEmbedding_iff {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] {ι : V →L[ℂ] H} :
     IsCompactEmbedding ι ↔ Function.Injective ι ∧ DenseRange ι ∧ IsCompactOperator ι := by rfl
@@ -469,7 +466,6 @@ theorem satisfiesH2_def {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace 
       (∀ f g : M, ‖⟪ι g.1, L f⟫_ℂ‖ ≤ C₁ * ‖f.1‖ * ‖g.1‖) ∧
       (∀ f : M, C₂ * ‖f.1‖ ^ 2 ≤ (⟪ι f.1, L f⟫_ℂ).re) := by rfl
 
-@[simp]
 theorem satisfiesH2_iff {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {ι : V →L[ℂ] H} {M : Submodule ℂ V} {L : M →ₗ[ℂ] H} {C₁ C₂ : ℝ} :
@@ -587,7 +583,6 @@ theorem isEigenvalueEnum_def (B : H →L[ℂ] H) (ev : ℕ → ℂ) :
       Function.Injective ev ∧ Set.range ev = spectrum ℂ B \ {0} ∧
       Antitone (fun q ↦ ‖ev q‖) := by rfl
 
-@[simp]
 theorem isEigenvalueEnum_iff {B : H →L[ℂ] H} {ev : ℕ → ℂ} :
     IsEigenvalueEnum B ev ↔
       Function.Injective ev ∧ Set.range ev = spectrum ℂ B \ {0} ∧
@@ -620,7 +615,6 @@ theorem satisfiesS1_def (B : H →L[ℂ] H) (θ α : ℝ) (ev : ℕ → ℂ) (N 
           Summable (fun ν ↦ ‖abelLidskiiBlock B ev N (fun z : ℂ ↦ z ^ (α : ℂ)) t ν f‖) := by
   rfl
 
-@[simp]
 theorem satisfiesS1_iff {B : H →L[ℂ] H} {θ α : ℝ} {ev : ℕ → ℂ} {N : ℕ → ℕ} :
     SatisfiesS1 B θ α ev N ↔
       N 0 = 0 ∧ StrictMono N ∧

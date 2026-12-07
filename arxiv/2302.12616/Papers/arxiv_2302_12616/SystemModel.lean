@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Yashvanth, Chandra R. Murthy, "Does an
-   IRS Degrade Out-of-Band Performance?", arXiv:2302.12616 (v1),
+   IRS Degrade Out-of-Band Performance?", arXiv:2302.12616 (v2),
    https://arxiv.org/abs/2302.12616, DOI: https://doi.org/10.1109/SPAWC53906.2023.10304535.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ public import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 
 This module formalizes Section II (`\label{sec:ch_model}`) and the first part of Section III
 (`\label{sec:OOB_perf_analysis}`, Equations (1)–(7)) of L. Yashvanth and C. R. Murthy,
-*"Does an IRS Degrade Out-of-Band Performance?"* (`arXiv:2302.12616v1`).
+*"Does an IRS Degrade Out-of-Band Performance?"* (`arXiv:2302.12616v2`).
 
 We model an $N$-element intelligent reflecting surface (IRS) shared by two cellular operators X and
 Y operating in non-overlapping frequency bands and serving $K$ and $Q$ single-antenna user
@@ -92,7 +92,7 @@ equipments (UEs), respectively:
 
 ## Source correspondence
 
-- `IRS_arxiv_june.tex` (`arXiv:2302.12616v1`):
+- `IRS_arxiv_june.tex` (`arXiv:2302.12616v2`):
   - Section II (`\label{sec:ch_model}`), Equations `\label{eq:airtel_downlink}` and
     `\label{eq:jio_downlink}`: `irsPhaseMatrix`, `irsCascadedChannel`, `downlinkSignal`,
     `complexGaussianLaw`, `complexGaussianVecLaw`.

@@ -1,5 +1,7 @@
 # A Note on Property Testing of the Binary Rank
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Nader H. Bshouty, *"A Note on Property Testing of the Binary Rank"* (`arXiv:2301.04406`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Complete Lean 4 formalization of Nader H. Bshouty, *"A Note on Property Testing 
 - **Title**: *A Note on Property Testing of the Binary Rank*
 - **Author(s)**: Nader H. Bshouty
 - **Copyright**: Copyright © 2023 Nader H. Bshouty (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.04406 (`arXiv:2301.04406`)
+- **Source**: https://arxiv.org/abs/2301.04406 (`arXiv:2301.04406v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

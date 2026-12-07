@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Yuchen Ding, Wenguang Zhai, and Lilu Zhao,
    "On a conjecture of Ramírez Alfonsín and Skałba II",
-   arXiv:2309.09796 (v1), https://arxiv.org/abs/2309.09796v1.
+   arXiv:2309.09796 (v2), https://arxiv.org/abs/2309.09796v2.
    Copyright (c) 2023 Yuchen Ding, Wenguang Zhai, and Lilu Zhao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -24,7 +24,7 @@ import Papers.arxiv_2309_09796.MinorArcs
 import Papers.arxiv_2309_09796.SiegelWalfisz
 
 /-!
-# Large-`c` Asymptotics, Main Theorems, and Conjecture 1 (`arXiv:2309.09796v1`)
+# Large-`c` Asymptotics, Main Theorems, and Conjecture 1 (`arXiv:2309.09796v2`)
 
 Completes the Hardy–Littlewood circle-method asymptotic in the large-$c$ regime
 ($c \ge (\log g_{c,d})^{43}$), combines it with the small-$c$ Siegel–Walfisz bound to establish
@@ -32,7 +32,7 @@ the weighted asymptotic formula , carries out the partial-summation transition
 – to unweighted primes, proves the main theorem  and
 Ramírez Alfonsín–Skałba conjecture , and deduces  from
 Yuchen Ding, Wenguang Zhai, and Lilu Zhao, *On a conjecture of Ramírez Alfonsín and Skałba II*
-(`arXiv:2309.09796v1`, `main.tex`).
+(`arXiv:2309.09796v2`, `main.tex`).
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Optimal design of vaccination policies: A case study for Newfoundland and Labrador (`arXiv:2308.05204`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, polyhedral theorems, aggregated valid
 inequalities, and analytical examples from Faraz Khoshbakhtian, Hamidreza Validi, Mario Ventresca,
 and Dionne Aleman, *Optimal design of vaccination policies: A case study for Newfoundland and
@@ -64,7 +66,7 @@ under these clarified conventions.
 - **Title**: *Optimal design of vaccination policies: A case study for Newfoundland and Labrador*
 - **Author(s)**: Faraz Khoshbakhtian, Hamidreza Validi, Mario Ventresca, Dionne Aleman
 - **Copyright**: Copyright © 2023 Faraz Khoshbakhtian, Hamidreza Validi, Mario Ventresca, Dionne Aleman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.05204 (`arXiv:2308.05204`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2308.05204 (`arXiv:2308.05204v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

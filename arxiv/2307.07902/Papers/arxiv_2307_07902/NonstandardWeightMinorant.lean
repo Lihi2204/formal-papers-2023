@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "On the regularization of
-   sequences and associated weight functions", arXiv:2307.07902 (v1),
+   sequences and associated weight functions", arXiv:2307.07902 (v3),
    https://arxiv.org/abs/2307.07902, DOI: https://doi.org/10.36045/j.bbms.230808. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ import Mathlib.Topology.Order.LiminfLimsup
 # Non-Standard Slope Regimes for Log-Convex Minorants
 
 Formalization of the weight-sequence results in Section 4 of Gerhard Schindl, *"On the
-regularization of sequences and associated weight functions"* (`arXiv:2307.07902v1`), under
+regularization of sequences and associated weight functions"* (`arXiv:2307.07902v3`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -49,12 +49,12 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2307.07902v1`, Section 4.1:
+* `arXiv:2307.07902v3`, Section 4.1:
   collapse of `M^{lc}_p` (`p ≥ 1`), blow-up of `ω_M` and `ω̃_M` on `(0, +∞)`, and formal extension.
-* `arXiv:2307.07902v1`, Section 4.2: finite positive root limit `0 < M_ι < +∞`, properties
+* `arXiv:2307.07902v3`, Section 4.2: finite positive root limit `0 < M_ι < +∞`, properties
   `(a)`–`(c)`,
   Corollary 4.1, bounded contrast `0 < M_ι < M_σ < +∞`, and Proposition 4.2.
-* `arXiv:2307.07902v1`, Example 4.3:
+* `arXiv:2307.07902v3`, Example 4.3:
   weight sequences `exp(almostAffineSeq1 c)` and `exp(linearSeq c)`.
 -/
 

@@ -1,42 +1,45 @@
-# Power of Standard Information for $L_\infty$ Periodic Approximation (`arXiv:2304.14748`)
+# Power of Standard Information for $L_\infty$ Periodic Approximation (`arXiv:2304.14748v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *On the power of standard information for tractability for $L_\infty$ approximation of periodic functions in the worst case setting*
 - **Author(s)**: Jiaxin Geng, Heping Wang
 - **Copyright**: Copyright © 2023 Jiaxin Geng, Heping Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.14748 (`arXiv:2304.14748`); arXiv math.NA (2023)
+- **Source**: https://arxiv.org/abs/2304.14748v1 (`arXiv:2304.14748v1`); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete Lean 4 formalization of `arXiv:2304.14748` (publication date `2023-04-28`, `main.tex`), all inside `namespace Papers.arxiv_2304_14748` and exported by [Papers/arxiv_2304_14748.lean](Papers/arxiv_2304_14748/).
+This directory contains a complete Lean 4 formalization of `arXiv:2304.14748v1` (publication date `2023-04-28`, `main.tex`), organized into 21 leaf modules inside `namespace Papers.arxiv_2304_14748` under [Papers/arxiv_2304_14748/](Papers/arxiv_2304_14748/) and checked under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The paper proves that for worst-case $L_\infty$ approximation $\mathrm{APP} = \{\mathrm{APP}_{\infty, d}\}_{d \ge 1}$ from a multivariate periodic reproducing kernel Hilbert space $H^\omega(\mathbb{T}^d)$ into $C(\mathbb{T}^d)$:
 1. Standard information $\Lambda^{\mathrm{std}}$ (point evaluations) is polynomially comparable to general linear information $\Lambda^{\mathrm{all}}$: $g_{c_1 m}(\mathrm{APP}_{\infty, d}) \le c_2 a_{m+1}(\mathrm{APP}_{\infty, d})$ and $n^\star(\varepsilon, d; \Lambda^{\mathrm{std}}) \le 2 c_1 n^\star(\varepsilon / c_2, d; \Lambda^{\mathrm{all}})$.
 2. All twelve algebraic and exponential tractability notions (`ALG`/`EXP` $\times$ `SPT`, `PT`, `QPT`, `WT`, `(s, t)-WT`, `UWT`) and both `SPT` exponents coincide between $\Lambda^{\mathrm{all}}$ and $\Lambda^{\mathrm{std}}$ under both absolute (`abs`) and normalized (`nor`) error criteria, with two-sided bounds on the `ALG-QPT` and `EXP-QPT` exponents.
-3. For both weighted Korobov spaces $H(K_{d, \mathbf{r}, \mathbf{g}})$ (Subsection 5.1, including Remark 5.3 on Kuo–Wasilkowski–Woźniakowski spaces) and exponential-weight Korobov spaces $H(K_{d, \mathbf{a}, \mathbf{b}})$ (Subsection 5.2), average-case $L_2$ tractability for $\Lambda^{\mathrm{all}}$ and worst-case $L_\infty$ tractability for $\Lambda^{\mathrm{all}}$ and $\Lambda^{\mathrm{std}}$ obey the exact parameter characterizations in Theorems 5.1–5.2 and 5.4–5.8.
+3. For both weighted Korobov spaces $H(K_{d, \mathbf{r}, \mathbf{g}})$ (Subsection 5.1, including Remark 5.3 on Kuo–Wasilkowski–Woźniakowski spaces) and exponential-weight Korobov spaces $H(K_{d, \mathbf{a}, \mathbf{b}})$ (Subsection 5.2), average-case $L_2$ tractability for $\tilde I_d : C([0, 1]^d, \mathbb{R}) \to L_2([0, 1]^d, \mathbb{R})$ under $\Lambda^{\mathrm{all}}$ (equipped with the centered Gaussian Borel probability measure $\mu_d$ on $C([0,1]^d, \mathbb{R})$ with covariance kernel $K_d^\omega$ and continuous linear functionals `StrongDual ℝ C(UnitCube d, ℝ)`) and worst-case $L_\infty$ tractability for $\Lambda^{\mathrm{all}}$ and $\Lambda^{\mathrm{std}}$ obey the exact parameter characterizations in Theorems 5.1–5.2 and 5.4–5.8.
 
 ## Scope & Source Correspondence
 
 - In `main.tex`, Theorems 5.1 and 5.2 label their sub-items `1, 2, 4, 5, 6, 7` (skipping item number `3`); `thm5_1_korobov_avg` and `thm5_2_korobov_worst` match those six numbered assertions faithfully.
-- Three typographical/mathematical issues in `arXiv:2304.14748` (`main.tex:394`, `main.tex:421`, and `main.tex:1490`) are resolved in `Defs.lean` and `WeightedKorobov.lean`, with verified genuine-carrier counterexamples in `ErrataExamples.lean` and full details in [Formalization Notes](#formalization-notes).
+- Three typographical/mathematical issues in `arXiv:2304.14748v1` (`main.tex:394`, `main.tex:421`, and `main.tex:1490`) are resolved in `Defs.lean` and `WeightedKorobov.lean`, with verified genuine-carrier counterexamples in `ErrataExamples.lean` and full details in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
 | Module | Source Coverage | Key Declarations |
 | --- | --- | --- |
-| [Papers/arxiv_2304_14748.lean](Papers/arxiv_2304_14748/) | Root export | Re-exports all 19 leaf modules under `Papers.arxiv_2304_14748` |
 | [Defs.lean](Papers/arxiv_2304_14748/Defs.lean) | §2.1 (Eqs. (2.1)–(2.6)) | `kernelSupNorm`, `rkhs_integral_diag_le`, `InfoClass`, `minWorstCaseErr`, `samplingNumber`, `initialErr`, `approxNumber`, `minWorstCaseErr_all_eq_approxNumber`, `SingularSystem`, `christoffelSup_eq_nikolskii` |
 | [TractabilityDefs.lean](Papers/arxiv_2304_14748/TractabilityDefs.lean) | §2.2–§2.3 (Eqs. (2.9), (2.11)–(2.15)) | `PeriodicSobolevSpace`, `periodicEmbeddingInfty`, `periodicEmbeddingL2`, `ErrorCriterion`, `infoComplexity`, `IsAlgSPT`..`IsAlgUWT`, `IsExpSPT`..`IsExpUWT`, tractability exponents |
 | [PeriodicApprox.lean](Papers/arxiv_2304_14748/PeriodicApprox.lean) | §2.2 (`[CKS, Thm 3.4]`) | `periodicModeEquiv`, `periodicEigenvalue`, `kernelSupNorm_periodicSobolevSpace`, `periodicSingularSystem`, `christoffelSup_periodicSingularSystem`, `minWorstCaseErr_all_periodicEmbeddingInfty`, `initialErr_periodicEmbeddingInfty` |
 | [TractabilityEquiv.lean](Papers/arxiv_2304_14748/TractabilityEquiv.lean) | §2.3 & §4 (Thms 2.4, 4.1–4.5, Rem 4.3) | `thm4_1_algPT_iff`, `thm4_1_algSPT_iff`, `thm4_1_algSPTExponent_eq`, `thm4_2_expQPT_iff`, `remark4_3_*`, `thm4_4_expSTWT_iff`, `thm4_5_expUWT_iff`, `thm2_4_tractability_equivalences` |
 | [MainBoundsCore.lean](Papers/arxiv_2304_14748/MainBoundsCore.lean) | §3 (Lems 3.1–3.3) | `rkhsProj`, `rkhsEmbeddingCont`, `lemma3_3_dyadic_tail_bound`, `lemma3_1_and_3_2_twoBlock_subsampling`, `lemma3_1_and_3_2_tail_sampling_bound` |
 | [MainBounds.lean](Papers/arxiv_2304_14748/MainBounds.lean) | §2.4 & §3 (Thms 2.1–2.4) | `thm2_1_samplingNumber_rkhs_le`, `thm2_2_samplingNumber_periodic_le`, `thm2_3_infoComplexity_std_le`, `thm2_4_periodic_tractability` |
-| [AverageCaseEquiv.lean](Papers/arxiv_2304_14748/AverageCaseEquiv.lean) | §5 (`main.tex:1278-1344`) | `periodicGaussianMeasure`, `avgCase_cov_kernel_eigenpair`, `avgCase_initialErr_eq`, `avgCase_minErr_eq_worstCase_all`, `avgCase_infoComplexity_eq`, `avgCase_tractability_iff_worstCase_all` |
-| [ProductTractabilityCore.lean](Papers/arxiv_2304_14748/ProductTractabilityCore.lean) | §5.1–§5.2 core | `logPlus`, `prodWorstAll`, `product_infoComplexity_le_of_rpow_trace`, `product_algSPT_pt_iff` |
+| [AverageCaseGaussian.lean](Papers/arxiv_2304_14748/AverageCaseGaussian.lean) | §5 (`main.tex:1278-1344`) | `UnitCube`, `periodicRealKernel`, `periodicRealKernelOnCube`, `isGaussian_of_isMeanCovGaussianProcess`, `exists_periodicGaussianMeasure`, `periodicGaussianMeasure_unique` |
+| [AverageCaseCubeSpectral.lean](Papers/arxiv_2304_14748/AverageCaseCubeSpectral.lean) | §5 (`main.tex:1278-1344`) | `secondCountable_l2Cube`, `periodicRealCubeBasis`, `centeredCovarianceOperator_cube_pushforward` |
+| [AverageCaseEquiv.lean](Papers/arxiv_2304_14748/AverageCaseEquiv.lean) | §5 (`main.tex:1278-1344`) | `periodicGaussianMeasure`, `avgCase_cov_kernel_eigenpair`, `avgCaseErr`, `minAvgCaseErr`, `avgInitialErr`, `avgInfoComplexity`, `avgCase_initialErr_eq`, `avgCase_minErr_eq_sqrt_tail`, `avgCase_minErr_eq_worstCase_all`, `avgCase_infoComplexity_eq`, `avgCase_tractability_iff_worstCase_all` |
+| [ProductTractabilityCore.lean](Papers/arxiv_2304_14748/ProductTractabilityCore.lean) | §5.1–§5.2 core | `logPlus`, `prodWorstAll`, `tsum_prod_rpow_eq`, `product_infoComplexity_le_of_rpow_trace`, `algSTWT_nor_of_abs` |
 | [ProductTractabilityLower.lean](Papers/arxiv_2304_14748/ProductTractabilityLower.lean) | §5.1–§5.2 lower bounds | `product_nWorstAll_gt_half_card_of_finset`, `product_entropy_lower_bound`, `initialErr_sq_le_exp_sum_g`, `product_algPT_nor_liminf_gt_one` |
 | [ProductTractability.lean](Papers/arxiv_2304_14748/ProductTractability.lean) | §5.1 product tractability | `product_algQPT_nor_iff`, `product_algSPT_pt_iff`, `product_algUWT_iff`, `product_algSTWT_gt_one`, `product_algWT_iff`, `product_algSTWT_lt_one_iff` |
 | [KorobovSpaces.lean](Papers/arxiv_2304_14748/KorobovSpaces.lean) | §5.1 (Eqs. (5.2)–(5.3), Rem 5.3) | `IsKorobovParams`, `korobovWeight`, `KorobovSpace`, `tsum_korobovWeight_inv_sq`, `korobovKernel_eq_prod`, `kwwKorobovWeight`, `KwwKorobovSpace` |
@@ -51,7 +54,7 @@ The paper proves that for worst-case $L_\infty$ approximation $\mathrm{APP} = \{
 
 ## Formalization Notes
 
-The compiled preprint `main.tex` (`arXiv:2304.14748`, published `2023-04-28`) contains three typographical/boundary issues identified during formalization. Each is resolved cleanly in the Lean 4 statements and demonstrated by a compiling genuine-carrier counterexample in [ErrataExamples.lean](Papers/arxiv_2304_14748/ErrataExamples.lean).
+The compiled preprint `main.tex` (`arXiv:2304.14748v1`, published `2023-04-28`) contains three typographical/boundary issues (items 1–3, each demonstrated by a compiling genuine-carrier counterexample in [ErrataExamples.lean](Papers/arxiv_2304_14748/ErrataExamples.lean)) and an implicit sample-path regularity assumption in Section 5 (item 4):
 
 1. **Free index $n$ in initial error definition (`main.tex:394`, Subsection 2.1)**
    - *Printed claim*: Subsection 2.1 writes $e(0, S_d) := e(n, S_d; \Lambda)$ with $n$ instead of $0$ on the right-hand side, directly before the displayed formula $e(0, S_d) = \sup_{\|f\|_{H(K_d)} \le 1} \|S_d f\|_{C(D)}$.
@@ -67,3 +70,8 @@ The compiled preprint `main.tex` (`arXiv:2304.14748`, published `2023-04-28`) co
    - *Printed claim*: Theorem 5.2(4) (`main.tex:1490`) characterizes algebraic uniform weak tractability (`ALG-UWT`) for worst-case $L_\infty$ approximation on $H(K_{d, \mathbf{r}, \mathbf{g}})$ by $\liminf_{j \to \infty} \frac{\ln(1/g_j)}{\ln j} > 1$, omitting the boundary $= 1$ that appears in the companion average-case Theorem 5.1(4) (`main.tex:1445-1447`).
    - *Mathematical issue*: By Section 5's equivalence between average-case $L_2$ ($\Lambda^{\mathrm{all}}$) and worst-case $L_\infty$ ($\Lambda^{\mathrm{all}}$) and Theorem 2.4 ($\Lambda^{\mathrm{all}}$ vs. $\Lambda^{\mathrm{std}}$), `ALG-UWT` holds iff $\liminf_{j \to \infty} \frac{\ln(1/g_j)}{\ln j} \ge 1$.
    - *Counterexample & resolution*: In [WeightedKorobov.lean](Papers/arxiv_2304_14748/WeightedKorobov.lean), `thm5_2_korobov_worst` proves the sharp $\ge 1$ characterization for both $\Lambda^{\mathrm{all}}$ and $\Lambda^{\mathrm{std}}$ under both `abs` and `nor`. In [ErrataExamples.lean](Papers/arxiv_2304_14748/ErrataExamples.lean), `erratum_thm5_2_part4_counterexample` verifies that `rEx j = 1` and `gEx j = 1 / (j + 1)` satisfy all `IsKorobovParams` hypotheses and have $\liminf_{j \to \infty} \frac{\ln(1/g_j)}{\ln j} = 1$, yet `KorobovSpace d rEx gEx` is algebraically uniformly weakly tractable (`IsAlgUWT`) for both $\Lambda^{\mathrm{all}}$ and $\Lambda^{\mathrm{std}}$ under both `abs` and `nor`.
+
+4. **Symmetry and sample-path regularity for the Section 5 Gaussian measure on $C([0,1]^d, \mathbb{R})$ (`main.tex:1284-1299`, Section 5)**
+   - *Printed claim*: Section 5 equips $C([0,1]^d, \mathbb{R})$ with a zero-mean Gaussian measure $\mu_d$ whose covariance kernel matches $K_d^\omega(\mathbf{x}, \mathbf{y}) = \sum_{\mathbf{h} \in \mathbb{Z}^d} \omega(\mathbf{h})^{-2} \cos(2\pi \mathbf{h} \cdot (\mathbf{x} - \mathbf{y}))$, relying on $\sum_{\mathbf{h}} \omega(\mathbf{h})^{-2} < \infty$ alone.
+   - *Mathematical context*: For a general summable weight $\omega$ with $\sum_{\mathbf{h}} \omega(\mathbf{h})^{-2} < \infty$ only, the associated centered Gaussian process need not admit a continuous modification on $[0, 1]^d$, and equality between the ordered spectral eigenvalues $\lambda_{k,d}$ of the covariance operator on $L_2([0, 1]^d, \mathbb{R})$ and `periodicEigenvalue` uses weight symmetry $\omega(-\mathbf{h}) = \omega(\mathbf{h})$.
+   - *Resolution*: [AverageCaseGaussian.lean](Papers/arxiv_2304_14748/AverageCaseGaussian.lean) and [AverageCaseEquiv.lean](Papers/arxiv_2304_14748/AverageCaseEquiv.lean) construct the unique centered Gaussian Borel probability measure `periodicGaussianMeasure` on $C([0, 1]^d, \mathbb{R})$ under trace summability and the Kolmogorov–Chentsov Hölder increment summability condition $\exists \gamma \in (0, 1], \sum_{\mathbf{h}} \omega(\mathbf{h})^{-2} \sum_{j=1}^d |h_j|^{2\gamma} < \infty$, and prove the spectral equivalence under weight symmetry $\omega(-\mathbf{h}) = \omega(\mathbf{h})$ and positivity. In addition, [AverageCaseEquiv.lean](Papers/arxiv_2304_14748/AverageCaseEquiv.lean) exposes the `*_of_measure` theorems for any centered Gaussian Borel probability measure $\mu$ on $C([0, 1]^d, \mathbb{R})$ with covariance kernel $K_d^\omega$, and [KorobovSpaces.lean](Papers/arxiv_2304_14748/KorobovSpaces.lean) and [ExpKorobovSpaces.lean](Papers/arxiv_2304_14748/ExpKorobovSpaces.lean) prove unconditionally that both Korobov weight families in Subsections 5.1–5.2 satisfy weight symmetry and Hölder increment summability.

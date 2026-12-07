@@ -471,7 +471,7 @@ theorem isL1Liouville_iff_meanExitTime_eq_top (hb : IsGraphWeight b)
       forall_meanExitTime_lt_top_of_exists hb hfin hm hconn ⟨z, hmz_lt⟩ x
     exact hmx_lt.ne htop
 
-/-- **Theorem 3.2** (`\label{non-int}`, existential form): $G$ is $L^1$-Liouville if and only if
+/-- **Theorem 3.2** (`main.tex:165`, existential form): $G$ is $L^1$-Liouville if and only if
 there exists $x \in V$ with $\sum_{y \in V} g(x, y) m(y) = \infty$. -/
 theorem isL1Liouville_iff_exists_meanExitTime_eq_top (hb : IsGraphWeight b)
     (hfin : IsLocallyFiniteWeight b) (hconn : (supportGraph b hb).Connected) {m : X → ℝ}
@@ -484,7 +484,7 @@ theorem isL1Liouville_iff_exists_meanExitTime_eq_top (hb : IsGraphWeight b)
   · rintro ⟨x, hx⟩
     exact (isL1Liouville_iff_meanExitTime_eq_top hb hfin hconn hm x).mpr hx
 
-/-- **Theorem 3.2** (`\label{non-int}`, universal form): $G$ is $L^1$-Liouville if and only if
+/-- **Theorem 3.2** (`main.tex:165`, universal form): $G$ is $L^1$-Liouville if and only if
 for every $x \in V$, $\sum_{y \in V} g(x, y) m(y) = \infty$. -/
 theorem isL1Liouville_iff_forall_meanExitTime_eq_top (hb : IsGraphWeight b)
     (hfin : IsLocallyFiniteWeight b) (hconn : (supportGraph b hb).Connected) {m : X → ℝ}
@@ -497,7 +497,7 @@ theorem isL1Liouville_iff_forall_meanExitTime_eq_top (hb : IsGraphWeight b)
   · intro h
     exact (isL1Liouville_iff_meanExitTime_eq_top hb hfin hconn hm x₀).mpr (h x₀)
 
-/-- **Theorem 3.2** (`\label{non-int}`, real $L^1(V, m)$ form for non-parabolic graphs):
+/-- **Theorem 3.2** (`main.tex:165`, real $L^1(V, m)$ form for non-parabolic graphs):
 a non-parabolic connected locally finite graph is $L^1$-Liouville iff
 $g(x, \cdot) \notin L^1(V, m)$. -/
 theorem isL1Liouville_iff_not_summable_greenKernel (hb : IsGraphWeight b)

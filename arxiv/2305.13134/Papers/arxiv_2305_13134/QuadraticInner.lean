@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kananart Kuwaranancharoen, Shreyas
-   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v1),
+   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v2),
    https://arxiv.org/abs/2305.13134, DOI: https://doi.org/10.1080/02331934.2024.2402923.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2305_13134.Basic
 
 Formalizes the quadratic-function existence criteria and the inner-approximation inclusion
 $\mathcal{M}_\downarrow \subseteq \mathcal{M}$ from Section 5 and Appendix A.1 of
-`arXiv:2305.13134v1` (Kuwaranancharoen and Sundaram, *The Minimizer of the Sum of Two Strongly
+`arXiv:2305.13134v2` (Kuwaranancharoen and Sundaram, *The Minimizer of the Sum of Two Strongly
 Convex Functions*).
 
 ## Main declarations

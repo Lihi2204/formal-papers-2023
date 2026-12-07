@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurence Boxer, "Limiting Sets in Digital
-   Topology", arXiv:2302.01383 (v1), https://arxiv.org/abs/2302.01383v1. Original paper copyright
+   Topology", arXiv:2302.01383 (v3), https://arxiv.org/abs/2302.01383v3. Original paper copyright
    (c) 2023 Laurence Boxer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Tactic.FinCases
 # Preliminaries and Freezing Sets in Digital Topology
 
 This module formalizes Section 2 (*Preliminaries*) of Laurence Boxer, *"Limiting Sets in Digital
-Topology"*, `arXiv:2302.01383v1`, under standard Lean axioms.
+Topology"*, `arXiv:2302.01383v3`, under standard Lean axioms.
 
 Building on `Combinatorics.Grid` (`cuAdj`, `cuAdjGraph`, `intInterval`, `GenIntRect`) and
 `SimpleGraph` (`IsDigitalContinuous`, `DigitalMap`, `IsDigitalIso`, `DigitalPath`,
@@ -61,7 +61,7 @@ freezing-set results for unique shortest paths, $n$-dimensional boxes, and $3$-p
 
 ## Source correspondence
 
-- **§2.1 Adjacencies** (`arXiv:2302.01383v1`, lines 107–187): $c_u$-adjacencies and degrees
+- **§2.1 Adjacencies** (`arXiv:2302.01383v3`, lines 107–187): $c_u$-adjacencies and degrees
   (`cuNeighbors`, `cuAdjGraph_degree_one`, `cuAdjGraph_degree_top`, `cuAdjGraph_low_dim_degrees`);
   $N(x), N^*(x)$ (`SimpleGraph.neighborSet`, `SimpleGraph.closedNeighborSet`); Definition 2.1
   (`digitalBoundary`, `mem_digitalBoundary_genIntRect_iff`); Definition 2.2
@@ -91,7 +91,7 @@ freezing-set results for unique shortest paths, $n$-dimensional boxes, and $3$-p
 
 ## Formalization Notes
 
-- In `arXiv:2302.01383v1`, Theorem 2.10 (, second bullet, lines 372–374),
+- In `arXiv:2302.01383v3`, Theorem 2.10 (, second bullet, lines 372–374),
   minimality of the corner freezing set $A = \prod_{i=1}^n \{r_i, s_i\}$ for
   $X = \prod_{i=1}^n [r_i, s_i]_{\mathbb{Z}}$ under $c_1$-adjacency when $n \in \{1, 2\}$ omits the
   nontriviality condition $\#X > 1$ (i.e. $\exists i,\ r_i < s_i$; compare Theorem 4.1 on line 860

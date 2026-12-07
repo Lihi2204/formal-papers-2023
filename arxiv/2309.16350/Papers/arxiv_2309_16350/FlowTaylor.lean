@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,16 +23,16 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Intrinsic Taylor Approximations along $Y$ and $Z_i$
 
-Quantitative Taylor remainder bounds along $e^{\tau Y}$ (Remark 3.1) and $e^{\tau Z_w}$,
-$\partial_v^\beta$ (Remark 3.2) in intrinsic Hölder spaces $C^\alpha$ under standard Lean axioms.
+Quantitative Taylor remainder bounds along $e^{\tau Y}$ (Remark 10) and $e^{\tau Z_w}$,
+$\partial_v^\beta$ (Remark 11) in intrinsic Hölder spaces $C^\alpha$ under standard Lean axioms.
 
 ## Source correspondence
 
-* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v1`):
-  - Section 3, Remark `rem:eq:mean_value_Yn` (`\eqref{eq:mean_value_Yn_loc}`,
-    `\eqref{eq:mean_value_Yn_B}`): `iterYDeriv_inIntrinsicHolder`, `iterYDeriv_seminorm_le`,
+* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v2`):
+  - Section 3, Remark 10 (`rem:eq:mean_value_Yn`, Eqs. (33)–(34)):
+    `iterYDeriv_inIntrinsicHolder`, `iterYDeriv_seminorm_le`,
     `hasDerivAt_iterYDeriv_expY`, `exists_lagrange_remainder_Y`, `abs_sub_taylorY_le`.
-  - Section 3, Remark `rem:eq:mean_value_Zn` (`\eqref{eq:mean_value_Zn_B}`): `iterZDeriv`,
+  - Section 3, Remark 11 (`rem:eq:mean_value_Zn`, Eq. (36)): `iterZDeriv`,
     `ZDeriv_eq_sum_ZiDeriv`, `iterZiDeriv_inIntrinsicHolder`, `iterZiDeriv_seminorm_le`,
     `iterZDeriv_inIntrinsicHolder`, `iterZDeriv_seminorm_le`, `abs_sub_taylorZDir_le`,
     `abs_sub_taylorZ_le`.
@@ -284,7 +284,7 @@ theorem inIntrinsicHolder_zero {θ α : ℝ} (hθ : 0 < θ) (hα : 0 < α) :
           fun _ _ ↦ differentiableAt_const 0,
           fun _ ↦ ih (a - 1) (sub_pos.mpr h1a) (hdec 1 (min_le_left 1 θ) h1a)⟩
 
-/-! ### 2. Iterated Drift Derivatives and Remark 3.1 (`rem:eq:mean_value_Yn`) -/
+/-! ### 2. Iterated Drift Derivatives and Remark 10 (`rem:eq:mean_value_Yn`) -/
 
 /-- Zeroth iterated drift derivative $Y^0 u = u$. -/
 theorem iterYDeriv_zero (u : PhaseSpace d → ℝ) : iterYDeriv 0 u = u :=
@@ -353,7 +353,7 @@ theorem hasDerivAt_iterYDeriv_expY {θ γ : ℝ} (hθ : 0 < θ) (hγ : 0 < γ) {
   flow_hasDerivAt (seq := fun k ↦ iterYDeriv k u) expY_add
     (hasDerivAt_iterYDeriv_zero hθ hγ hu) hj z τ
 
-/-- Remark 3.1 (`\eqref{eq:mean_value_Yn_loc}`): Lagrange mean-value remainder along $e^{\tau Y}$
+/-- Remark 10 (Eq. (33)): Lagrange mean-value remainder along $e^{\tau Y}$
 for $n \ge 1$ and $u \in C^{\vartheta n + \gamma}$. -/
 theorem exists_lagrange_remainder_Y {θ γ : ℝ} (hθ : 0 < θ) (hγ : 0 < γ)
     {n : ℕ} (hn : 1 ≤ n) {u : PhaseSpace d → ℝ}
@@ -366,7 +366,7 @@ theorem exists_lagrange_remainder_Y {θ γ : ℝ} (hθ : 0 < θ) (hγ : 0 < γ)
     (hasDerivAt_iterYDeriv_zero hθ hγ hu) z τ
   rwa [iterYDeriv_zero] at h
 
-/-- Remark 3.1 (`\eqref{eq:mean_value_Yn_B}`): quantitative Taylor bound along $e^{\tau Y}$ for
+/-- Remark 10 (Eq. (34)): quantitative Taylor bound along $e^{\tau Y}$ for
 $n \in \mathbb{N}$, $\gamma \in (0, \vartheta]$, and $u \in C^{\vartheta n + \gamma}$. -/
 theorem abs_sub_taylorY_le {θ γ : ℝ} (hθ : 0 < θ) (hγ : 0 < γ) (hγθ : γ ≤ θ)
     (n : ℕ) {u : PhaseSpace d → ℝ}
@@ -413,7 +413,7 @@ theorem abs_sub_taylorY_le {θ γ : ℝ} (hθ : 0 < θ) (hγ : 0 < γ) (hγθ : 
               |τ| ^ ((n : ℝ) + γ / θ) := by
           rw [Real.rpow_add (abs_pos.mpr hτ), Real.rpow_natCast]; ring
 
-/-! ### 3. Directional & Multi-Index Velocity Taylor Expansion — Remark 3.2 -/
+/-! ### 3. Directional & Multi-Index Velocity Taylor Expansion — Remark 11 -/
 
 /-- Iterated directional velocity derivative $Z_w^k u$. -/
 def iterZDeriv (w : VecSpace d) (k : ℕ) (u : PhaseSpace d → ℝ) : PhaseSpace d → ℝ :=
@@ -820,7 +820,7 @@ private lemma hasDerivAt_iterZDeriv_zero {θ γ : ℝ} (hθ : 0 < θ) (hγ : 0 <
   rw [← ZDeriv_eq_sum_ZiDeriv hθ hα (iterZDeriv_inIntrinsicHolder hθ hγ hu w hj.le) w z,
     ← iterZDeriv_succ] at hd; exact hd
 
-/-- Remark 3.2 (1D directional Taylor bound along $Z_w$): for $\gamma \in (0, 1]$ and
+/-- Remark 11 (1D directional Taylor bound along $Z_w$): for $\gamma \in (0, 1]$ and
 $u \in C^{n + \gamma}$,
 $\left|u(e^{\tau Z_w}(z)) - \sum_{k=0}^n \frac{\tau^k}{k!} Z_w^k u(z)\right| \le
 \frac{(\sum_i |w_i|)^{n+\gamma}}{n!} \|u\|_{C^{n+\gamma}} |\tau|^{n+\gamma}$. -/
@@ -1399,7 +1399,7 @@ private lemma abs_sub_taylorZDir_le_of_norm_le_one {θ γ : ℝ} (hθ : 0 < θ) 
               intrinsicHolderSeminorm θ ((n : ℝ) + γ) u * |τ| ^ ((n : ℝ) + γ) := by
           rw [Real.rpow_add (abs_pos.mpr hτ), Real.rpow_natCast]; ring
 
-/-- Remark 3.2 (`\eqref{eq:mean_value_Zn_B}`): multi-index velocity Taylor remainder bound with
+/-- Remark 11 (Eq. (36)): multi-index velocity Taylor remainder bound with
 uniform constant $\frac{1}{n!}$ for $n \in \mathbb{N}_0$, $\gamma \in (0, 1]$, and
 $u \in C^{n + \gamma}$. -/
 theorem abs_sub_taylorZ_le {θ γ : ℝ} (hθ : 0 < θ) (hγ : 0 < γ) (hγ1 : γ ≤ 1)

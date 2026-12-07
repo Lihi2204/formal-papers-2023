@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahdi Esmaily, Dongjie Jia,
    "Stabilized finite element methods for the time-spectral convection-diffusion equation",
-   arXiv:2305.12038 (v1), https://arxiv.org/abs/2305.12038v1. Original paper copyright (c) 2023
+   arXiv:2305.12038 (v4), https://arxiv.org/abs/2305.12038v4. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes concrete intended-domain witnesses on `(0, 1) ⊂ ℝ^1` (`unitIntervalE1`)
 showing that the real part of the quadratic form for SUPG and ASU can become strictly negative at
 high frequency, together with the sign-discrepancy counterexample for Equation `cv-asu` in
-Section 3.1 of Esmaily and Jia (`arXiv:2305.12038v1`),
+Section 3.1 of Esmaily and Jia (`arXiv:2305.12038v4`),
 building on `Papers.arxiv_2305_12038.MultiDimStability`:
 
 1. `supgFormMD_self_neg_witness`: negative SUPG quadratic energy `E_S = 5π² - 160 / 3 < 0` on
@@ -49,7 +49,7 @@ building on `Papers.arxiv_2305_12038.MultiDimStability`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.12038v1`, Section 3.1):
+* `main.tex` (`arXiv:2305.12038v4`, Section 3.1):
   * : `supgFormMD_self_neg_witness`.
   * : `cv_asu_sign_discrepancy_counterexample`, `asuFormMD_self_neg_witness`.
 

@@ -34,7 +34,7 @@ import TauCeti.NumberTheory.LegendreSymbol.KroneckerSymbol
 
 This module completes the positive continuation theory for the two-variable zeta functions
 in Eun Hye Lee and Ramin Takloo-Bighash, *"A two variable zeta function associated to the space
-of binary forms of degree $d$"* (`main.tex`, `arXiv:2309.05861v1`),
+of binary forms of degree $d$"* (`main.tex`, `arXiv:2309.05861v3`),
 under standard Lean axioms:
 
 1. **Meromorphic continuation to `zetaMeroDomain`**:
@@ -87,7 +87,7 @@ under standard Lean axioms:
 
 ## Mathematical notes
 
-* Lines 401–405 (`arXiv:2309.05861v1`): after factoring out `t(I)`, the source asserts that
+* Lines 401–405 (`arXiv:2309.05861v3`): after factoring out `t(I)`, the source asserts that
   `a_{n' t(I), A, B}(s₁)` can be reduced by repeating the process to `A = 1` with coefficients
   `A_n(s₁)` periodic modulo `8`. When the odd squarefull part `A₂` of `A` is nontrivial (`A₂ > 1`),
   primes `p ∣ A₂` remain in `8A / t(I)` and affect the local factors via `(-n B / p)`: for

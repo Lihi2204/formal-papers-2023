@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Somayeh Aghashahi, Zolfa Zeinalpour-Yazdi,
    Aliakbar Tadaion, Mahdi Boloursaz Mashhadi, Ahmed Elzanaty, "MU-Massive MIMO with Multiple
-   RISs: SINR Maximization and Asymptotic Analysis", arXiv:2303.04272 (v1),
-   https://arxiv.org/abs/2303.04272v1, DOI: https://doi.org/10.1109/LWC.2023.3256187. Original
+   RISs: SINR Maximization and Asymptotic Analysis", arXiv:2303.04272 (v2),
+   https://arxiv.org/abs/2303.04272v2, DOI: https://doi.org/10.1109/LWC.2023.3256187. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # BS-RIS-ZF Beamforming and Asymptotic Analysis
 
-This module formalizes Section III-B of `arXiv:2303.04272v1` (*MU-Massive MIMO with Multiple
+This module formalizes Section III-B of `arXiv:2303.04272v2` (*MU-Massive MIMO with Multiple
 RISs: SINR Maximization and Asymptotic Analysis*) under standard Lean axioms, covering:
 - The BS-RIS-ZF channel matrix $\mathbf{Q}_2$, selector matrix $\mathbf{\Gamma}$, and beamforming
   matrix $\mathbf{W}_{\mathrm{ZF}}'$ (Eqs. (14)–(15)), together with the antenna requirement
@@ -54,7 +54,7 @@ RISs: SINR Maximization and Asymptotic Analysis*) under standard Lean axioms, co
 
 ## Source correspondence
 
-- Section III-B (`Zeinalpour_WCL2022-1976.tex:562-674`, `arXiv:2303.04272v1`):
+- Section III-B (`Zeinalpour_WCL2022-1976.tex:562-674`, `arXiv:2303.04272v2`):
   - Eq. (14) (lines 566–569) ↔ `bsRisZf_satisfies_eq14`
   - Eq. (15) (lines 571–590) ↔ `bsRisChannelMatrix`, `gammaMatrix`, `bsRisZfMatrix`
   - Eq. (16) (`eq_SINR3`, lines 608–611) ↔ `bsRisZf_blockedSINR_eq16`
@@ -67,7 +67,12 @@ RISs: SINR Maximization and Asymptotic Analysis*) under standard Lean axioms, co
 
 ## Formalization Notes
 
-None.
+- Section III-B (`Zeinalpour_WCL2022-1976.tex:622-674`, `arXiv:2303.04272v2`): Proposition 2
+  writes $(\mathbf{Q}_2 \mathbf{Q}_2^H)^{-1} \to \mathrm{blkdiag}(\mathbf{R}_1^{-1}, \dots,
+  \mathbf{R}_K^{-1}, \mathbf{I}_{U_d})$ (Eq. (20)), tacitly normalizing direct-UE channels to
+  asymptotic unit norm and pairwise orthogonality (`hdd : ∀ u v, Tendsto (fun n ↦ vecPairing
+  (h_d n u) (h_d n v)) atTop (nhds (if u = v then 1 else 0))`), together with $1/\sqrt{M}$
+  channel scaling so $\mathbf{H}_k^H \mathbf{H}_m \to \delta_{k,m} \mathbf{R}_k$.
 -/
 
 public section

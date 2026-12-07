@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fritz Grimpen, Anastasios Stefanou,
    "Cofiltrations of spanning trees in multiparameter persistent homology", arXiv:2312.00235,
-   https://arxiv.org/abs/2312.00235v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2312.00235v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 This module formalizes Section 5.1–5.2 (`\label{sect:r-spans}`, lines 896–941) of Fritz Grimpen
 and Anastasios Stefanou, *Cofiltrations of spanning trees in multiparameter persistent homology*
-(`arXiv:2312.00235v1`, <https://arxiv.org/abs/2312.00235v1>).
+(`arXiv:2312.00235v2`, <https://arxiv.org/abs/2312.00235v2>).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ and Anastasios Stefanou, *Cofiltrations of spanning trees in multiparameter pers
 
 ## Source correspondence
 
-* `arXiv:2312.00235v1` (`stp.tex`, Section 5 `\label{sect:r-spans}`,
+* `arXiv:2312.00235v2` (`stp.tex`, Section 5 `\label{sect:r-spans}`,
   lines 896–941):
   - Lines 899–923: `forgetPersistenceModuleFunctor`,
     `freePersistenceModuleFunctor`, `freePersistenceModuleAdjunction`,
@@ -64,7 +64,7 @@ and Anastasios Stefanou, *Cofiltrations of spanning trees in multiparameter pers
 ## Formalization Notes
 
 * **Reversed adjunction direction in Lemma 5.1 (`\label{lem:adj}`, lines 910–920 of
-  `stp.tex`, `arXiv:2312.00235v1`)**: Lines 912 and 918 print `U_Q ⊣ k_Q` ("`U_Q` is left-adjoint
+  `stp.tex`, `arXiv:2312.00235v2`)**: Lines 912 and 918 print `U_Q ⊣ k_Q` ("`U_Q` is left-adjoint
   to `k_Q`"), and line 915 reverses the hom-set equivalence of `k ⊣ U_0`. Elsewhere in the same
   preprint, line 901 states "`U_0` is right-adjoint to the `k`-span functor `k`", line 980 invokes
   that `k_Q` preserves colimits, and lines 1040 and 1050–1053 use `k_Q ⊣ U_Q`. The true adjunction

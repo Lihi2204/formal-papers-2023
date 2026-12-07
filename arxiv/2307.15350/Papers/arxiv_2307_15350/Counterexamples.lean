@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,12 +18,12 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 # Counterexamples for Constructive Theorem 1 (`τ ≠ 0` and `k ≥ 3`)
 
 Formalization of genuine, non-degenerate SEM counterexamples for the verified Section 4.1
-(`Theorem 1`, `\eqref{betaeqemp}`) statement discrepancies in Kennerberg and Wit (2023),
+(Theorem 1, Eq. (4.14)) statement discrepancies in Kennerberg and Wit (2023),
 *Optimal worst-risk minimization in structural equation models with random coefficients*
-(`arXiv:2307.15350v1`), together with shared discrete-measure SEM helper definitions used across
+(`arXiv:2307.15350v3`), together with shared discrete-measure SEM helper definitions used across
 counterexamples (see also `Papers.arxiv_2307_15350.BisectionCounterexamples` for Section 4.2):
 
-1. **Constructive Theorem 1 (`\eqref{betaeqemp}`) failure for `τ ≠ 0` (`k = 2, p = 2, τ = 1`)**:
+1. **Constructive Theorem 1 (Eq. (4.14)) failure for `τ ≠ 0` (`k = 2, p = 2, τ = 1`)**:
    - `sem_constructive_thm1_tau_ne_zero_counterexample`: genuine SEM on `Fin 3 → Bool` with uniform
      probability measure `unifBool3`, `B = 2⁻¹ I_3 ≠ 0`, `I - B` invertible, independent-component
      noise and shifts satisfying `𝔼[ε_i A_i^⊤ | B] = 0`, positive-definite `G^i - G^O` and
@@ -32,7 +32,7 @@ counterexamples (see also `Papers.arxiv_2307_15350.BisectionCounterexamples` for
    - `open_ball_constructive_thm1_tau_ne_zero_counterexample`: open positive-Lebesgue-measure
      neighborhood around `(θ₀, θ₁, θ₂)` where `constructiveArgmin ≠ worstRiskMinimizersOfParam`
      everywhere, including regular pairs outside `pairFullNullSet 2`.
-2. **Constructive Theorem 1 (`\eqref{betaeqemp}`) failure for `k ≥ 3` (`k = 3, p = 2, τ = 0`)**:
+2. **Constructive Theorem 1 (Eq. (4.14)) failure for `k ≥ 3` (`k = 3, p = 2, τ = 0`)**:
    - `sem_constructive_thm1_k_three_counterexample`: genuine SEM on `Fin 3 → Bool` with
      `worstRiskMinimizers = {![0, 0]}` (`f = 26`) missed by `constructiveCandidateSet`.
    - `open_ball_constructive_thm1_k_three_counterexample`: open positive-Lebesgue-measure
@@ -41,8 +41,8 @@ counterexamples (see also `Papers.arxiv_2307_15350.BisectionCounterexamples` for
 
 ## Source correspondence
 
-From `arXiv_version.tex` (`arXiv:2307.15350v1`):
-- Section 4.1 (`Theorem 1` `\label{optimalregthm}`, `\eqref{Bij}`, `\eqref{betaeqemp}`,
+From `arXiv_version.tex` (`arXiv:2307.15350v3`):
+- Section 4.1 (Theorem 1, Eq. (4.13), Eq. (4.14),
   lines 503–527): `sem_constructive_thm1_tau_ne_zero_counterexample`,
   `open_ball_constructive_thm1_tau_ne_zero_counterexample`,
   `sem_constructive_thm1_k_three_counterexample`,
@@ -479,7 +479,7 @@ private lemma tauNeZero_sup_and_minimizers :
       ext a b; fin_cases a <;> fin_cases b <;> norm_num
     dsimp; rw [hm']; exact posDef_diagonal_of_pos ![9, 51] fun j ↦ by fin_cases j <;> norm_num
 
-/-- **Counterexample to Constructive Theorem 1 (`\eqref{betaeqemp}`) for `τ ≠ 0` (`k = 2, τ = 1,
+/-- **Counterexample to Constructive Theorem 1 (Eq. (4.14)) for `τ ≠ 0` (`k = 2, τ = 1,
 p = 2`)**: on a genuine SEM over `Fin 3 → Bool` with `B ≠ 0`, `I - B` invertible,
 `𝔼[ε A_i^⊤ | B] = 0`, positive-definite `G^i - G^O` and `2 G^i - G^O`, the worst-risk objective
 has the unique global minimizer `β* = ![0, 10]` (value `34401`), yet `![0, 10]` does not belong to
@@ -951,7 +951,7 @@ private lemma kThree_sup_and_minimizers :
         symMatrixOf_envParamOf (Matrix.isSymm_diagonal _)]
   rw [hm']; exact posDef_diagonal_of_pos ![2, 2] fun j ↦ by fin_cases j <;> norm_num
 
-/-- **Counterexample to Constructive Theorem 1 (`\eqref{betaeqemp}`) for `k ≥ 3` at `τ = 0`
+/-- **Counterexample to Constructive Theorem 1 (Eq. (4.14)) for `k ≥ 3` at `τ = 0`
 (`k = 3, p = 2, τ = 0`)**: on a genuine SEM over `Fin 3 → Bool` with `B ≠ 0`, `I - B` invertible,
 `𝔼[ε A_i^⊤ | B] = 0`, positive-definite `G^i` and `G^i - G^O = I₂`, `worstRiskMinimizers` is the
 singleton `{0}` (value `26`), yet `0 ∉ constructiveCandidateSet 0 θ₀ θ` and

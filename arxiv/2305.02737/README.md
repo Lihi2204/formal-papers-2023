@@ -1,5 +1,7 @@
 # Tracking Point Vortices and Circulations via Advected Passive Particles (`arXiv:2305.02737v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical models, optimization problems,
 identifiability/Jacobian bounds, time-domain partitioning, and analytical dynamical properties from
 Gil Marques, Marco Martins Afonso, and Sílvio Gama, *Tracking Point Vortices and Circulations via

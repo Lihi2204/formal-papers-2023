@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Frieze, Wesley Pegden, "The Bright
-   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v2,
+   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v1,
    DOI: https://doi.org/10.37236/12651. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.PSeries
 # Almost-Sure Optimal TSP Lower Bound on `d`-Ahlfors Regular Spaces
 
 This module formalizes the optimal Traveling Salesperson tour lower bound for i.i.d. points drawn
-from a `d`-Ahlfors regular probability measure on a metric space in `arXiv:2310.03222v2` (*"The
+from a `d`-Ahlfors regular probability measure on a metric space in `arXiv:2310.03222v1` (*"The
 Bright Side of Simple Heuristics for the TSP"* by Alan Frieze and Wesley Pegden):
 
 1. **Isolated-point indicators and deterministic tour lower bound**:
@@ -63,7 +63,7 @@ Bright Side of Simple Heuristics for the TSP"* by Alan Frieze and Wesley Pegden)
 ## Source correspondence
 
 * `\label{t.lb}` (`main.tex:167-169, 184-211`,
-  `arXiv:2310.03222v2`):
+  `arXiv:2310.03222v1`):
   - `main.tex:185, 210`: `isolatedIndicator`, `isolatedCount`,
     `cycleTourLength_ge_mul_isolatedCount`, `euclideanTourLength_ge_mul_isolatedCount`.
   - `main.tex:186-189`: `expectation_isolatedCount_ge`.

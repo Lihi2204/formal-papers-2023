@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florent Barret, Niccolò Torri,
    "Hydrodynamic limit of the Schelling model with spontaneous Glauber and Kawasaki dynamics",
-   arXiv:2302.09866v2, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
+   arXiv:2302.09866v4, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 
 Formalizes the spatial level-set measure and singular heat-kernel integral estimates in Section
 6.2.2 (`\label{lem:estimatesv0}`, `\label{prop:v_t-v_0}`, `\label{ints:Ist}`) of
-`arXiv:2302.09866v2`:
+`arXiv:2302.09866v4`:
 
 1. **Periodic heat-kernel lattice summability, `O(τ^{-1/2})` 1D kernel bound, and coordinate
    factorization** on `UnitAddTorus (Fin (n + 1))` splitting out any regular coordinate `k` via

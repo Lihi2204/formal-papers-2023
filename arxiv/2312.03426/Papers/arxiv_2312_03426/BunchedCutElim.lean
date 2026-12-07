@@ -22,7 +22,7 @@ This module proves multi-label monotone multicut admissibility (`GBIDeriv.multic
 single-formula cut admissibility (`GBIDeriv.cut`) for the repaired labeled sequent calculus `GBI`
 (`BunchedGBI.lean`, building on height-preserving weakening and absorbing-bottom elimination in
 `BunchedWeakening.lean` and the right-derivation inversion in `BunchedCutRight.lean`), supporting
-the full `LBI`-to-`GBI` proof translation (`\label{thm:BI-TranslationThm-BTOL}` in
+the full `LBI`-to-`GBI` proof translation (`thm:BI-TranslationThm-BTOL` in
 `BunchedTranslation.lean`, including `(CUT)`).
 
 ## Main declarations
@@ -33,7 +33,7 @@ the full `LBI`-to-`GBI` proof translation (`\label{thm:BI-TranslationThm-BTOL}` 
 
 ## Source correspondence
 
-- `main.tex` (`\label{fig:gbi-logical-rules}`, lines 3144–3461, 3866–3876): cut admissibility of
+- `main_BSL.tex` (§3.6, lines 3420–3747, 4152–4158): cut admissibility of
   `GBI`
   supporting translation of `LBI` derivations with `(CUT)`.
 -/

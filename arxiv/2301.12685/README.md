@@ -1,20 +1,22 @@
-# Distributed Matrix Computations with Low-weight Encodings (`arXiv:2301.12685v1`)
+# Distributed Matrix Computations with Low-weight Encodings (`arXiv:2301.12685v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization, proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), of **Distributed Matrix Computations with Low-weight Encodings**
 by Anindya Bijoy Das, Aditya Ramamoorthy, David J. Love, and Christopher G. Brinton
-(`arXiv:2301.12685v1`).
+(`arXiv:2301.12685v3`).
 
 ## Formalization Notes
 
 All main theorems, lemmas, and corollaries of Anindya Bijoy Das, Aditya Ramamoorthy, David J. Love,
 and Christopher G. Brinton, *Distributed Matrix Computations with Low-weight Encodings*
-(`arXiv:2301.12685v1`), hold as stated under standard Lean axioms. In Appendix B, intermediate
+(`arXiv:2301.12685v3`), hold as stated under standard Lean axioms. In Appendix B, intermediate
 helper Claims 3, 4, and 5(a) omit local index bounds on $\tilde{\delta}_j$ or $\alpha$ in their
 subset-covering formulations (while Equation (6), Lemma 1, and Theorem 2 hold unconditionally),
 alongside three minor notational discrepancies in displayed definitions and algorithm inputs:
 
-### 1. Appendix B, Claim 3 (`\label{cl:cover}`, `appendix_new.tex`, lines 62–68, `arXiv:2301.12685v1`)
+### 1. Appendix B, Claim 3 (`\label{cl:cover}`, `appendix_new.tex`, lines 62–68, `arXiv:2301.12685v3`)
 
 - **Compiled source statement**:
   Claim 3 states without qualification on $\tilde{\delta}_j$:
@@ -57,7 +59,7 @@ alongside three minor notational discrepancies in displayed definitions and algo
     `Papers.arxiv_2301_12685.claim_cover_itself_zero` (for $i = 0$ with
     $\tilde{\delta}_0 \le k_B + 1$).
 
-### 2. Appendix B, Claim 4 (`\label{cl:excess}`, `appendix_new.tex`, lines 83–93) and Claim 5(a) (`\label{cl:difference}`, `appendix_new.tex`, lines 103–115, `arXiv:2301.12685v1`)
+### 2. Appendix B, Claim 4 (`\label{cl:excess}`, `appendix_new.tex`, lines 83–93) and Claim 5(a) (`\label{cl:difference}`, `appendix_new.tex`, lines 103–115, `arXiv:2301.12685v3`)
 
 - **Compiled source statements**:
   Under Case 2 ($\alpha \ge 1$, $\tilde{\delta}_0 = \dots = \tilde{\delta}_{\alpha - 1} = k_B + 1$,
@@ -103,16 +105,16 @@ alongside three minor notational discrepancies in displayed definitions and algo
     `Papers.arxiv_2301_12685.claim_excess_eq6` and
     `Papers.arxiv_2301_12685.claim_difference_cover_a_eq6`.
 
-### 3. Minor Notational Notes (`arXiv:2301.12685v1`)
+### 3. Minor Notational Notes (`arXiv:2301.12685v3`)
 
-- **Section IV-A, Algorithm 2 (`\label{Alg:New_matmat}`, `longer_version_for_arxiv.tex`, line 598, `arXiv:2301.12685v1`)**:
+- **Section IV-A, Algorithm 2 (`\label{Alg:New_matmat}`, `longer_version_for_arxiv.tex`, line 598, `arXiv:2301.12685v3`)**:
   The `Input` line of Algorithm 2 prints the two storage fractions as $\gamma_A = \frac{1}{k_A}$ and
   $\gamma_A = \frac{1}{k_B}$, repeating the subscript $\gamma_A$ where $\gamma_B = \frac{1}{k_B}$
   is meant (matching lines 591 and 621, which write $\gamma_B = 1/k_B$; it also writes
   $s \le n - k_A k_B \le \max(k_A, k_B)$, whereas Algorithm 2 and Theorem 2 use $s = n - k_A k_B$).
   The formalization uses the intended storage partitions `k_A` and `k_B` (`matMatSupportA`,
   `matMatSupportB`) and $n = k_A k_B + s$ (`Papers.arxiv_2301_12685.MatrixMatrix`).
-- **Appendix B, Definition 2 (`appendix_new.tex`, lines 54–60, `arXiv:2301.12685v1`)**:
+- **Appendix B, Definition 2 (`appendix_new.tex`, lines 54–60, `arXiv:2301.12685v3`)**:
   The displayed formula (line 58) for a set of classes $\mathcal{U}$ covering itself and a disjoint
   set $\mathcal{V}$ is printed with an equality sign
   $\sum_{i : \tilde{\mathcal{M}}_i \in \mathcal{U}} \rho_i = \sum_{i : \tilde{\mathcal{M}}_i \in \mathcal{U}} \tilde{\delta}_i + \sum_{j : \tilde{\mathcal{M}}_j \in \mathcal{V}} \tilde{\delta}_j$,
@@ -124,7 +126,7 @@ alongside three minor notational discrepancies in displayed definitions and algo
   (`Papers.arxiv_2301_12685.coversDisjoint_strict_gt_witness` in
   `Papers.arxiv_2301_12685.CoveringClaims`). Definition 2 is formalized with the intended
   inequality in `Papers.arxiv_2301_12685.CoversDisjoint`.
-- **Section IV-A1, Claim 2 (`\label{claim:cyclicB}`, `longer_version_for_arxiv.tex`, lines 646–662, `arXiv:2301.12685v1`)**:
+- **Section IV-A1, Claim 2 (`\label{claim:cyclicB}`, `longer_version_for_arxiv.tex`, lines 646–662, `arXiv:2301.12685v3`)**:
   In the displayed case split for a given class $\mathcal{M}_q$ ($0 \le q \le k_A - 1$, lines
   652–653), the side conditions are printed as $\lvert \mathcal{M}_0 \rvert = k_B$ and
   $\lvert \mathcal{M}_0 \rvert = k_B + 1$ with subscript $0$ instead of $q$ (and similarly
@@ -145,7 +147,7 @@ alongside three minor notational discrepancies in displayed definitions and algo
 - **Author(s)**: Anindya Bijoy Das, Aditya Ramamoorthy, David J. Love, Christopher G. Brinton
 - **Copyright**: Copyright © 2023 Anindya Bijoy Das, Aditya Ramamoorthy, David J. Love,
   Christopher G. Brinton (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.12685 (`arXiv:2301.12685v1`, submitted 2023-01-30,
+- **Source**: https://arxiv.org/abs/2301.12685 (`arXiv:2301.12685v3`, submitted 2023-01-30,
   updated 2023-08-22); arXiv cs.IT (2023)longer_version_for_arxiv.tex`,
   `num_exp_arxiv.tex`, and
   `appendix_new.tex`.
@@ -161,7 +163,7 @@ alongside three minor notational discrepancies in displayed definitions and algo
 
 ## Mathematical Scope
 
-All deductive mathematical content of `arXiv:2301.12685v1` is formalized under standard Lean axioms
+All deductive mathematical content of `arXiv:2301.12685v3` is formalized under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Block-column decompositions, encoding weights, recovery threshold, and cyclic windows

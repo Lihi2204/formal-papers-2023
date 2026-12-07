@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Convexity Regions, Errata Counterexamples, and Tangent-Space Repair
 
-Formalization of Section 3.1 (`\label{convex_res}`, `MVSK.tex:525-659`) of Andries Steenkamp,
+Formalization of Section 3.1 (`MVSK.tex:525-659`) of Andries Steenkamp,
 *Convex scalarizations of the mean-variance-skewness-kurtosis problem in portfolio selection*,
 `arXiv:2302.10573v1`.
 
@@ -39,7 +39,7 @@ Formalization of Section 3.1 (`\label{convex_res}`, `MVSK.tex:525-659`) of Andri
   `convexOn_scalarizedMvsk_univ_of_case_ii`, `mvskParetoOptimal_of_isLocalMinOn_of_posCoefCond`,
   `mvskHessian_posDef_of_ae_phiScalar_pos`, `strictConvexOn_scalarizedMvsk_of_ae_phiScalar_pos`,
   `existsUnique_isMinOn_mvskParetoOptimal_of_strictConvex`.
-- **Observation 9, Erratum 3 & repair**:
+- **Observation 10, Erratum 3 & repair**:
   `convexOn_portfolioSimplex_of_le_hessianPSD`, `observation9_necessity_counterexample`,
   `convexOn_portfolioSimplex_iff_tangent_hessian`.
 - **Hyper-parameter regions & witness**: `hatDelta`, `lambdaPlus`,
@@ -48,10 +48,10 @@ Formalization of Section 3.1 (`\label{convex_res}`, `MVSK.tex:525-659`) of Andri
 
 ## Formalization Notes
 
-- **Erratum 2 (`\label{pos_coef}`, `MVSK.tex:525-526`)**: Random-return necessity fails;
+- **Erratum 2 (Lemma 6, `MVSK.tex:525-526`)**: Random-return necessity fails;
   `pos_coef_random_necessity_counterexample` refutes necessity on `(Bool, fairBoolMeasure)`.
-- **Erratum 3 (`\label{covex_lambda}`, `MVSK.tex:600-606`)**: Strict convexity on `Δ^n` does not
-  imply global PSD of `H(F_λ)` (`observation9_necessity_counterexample`);
+- **Erratum 3 (Observation 10, Eq. (22), `MVSK.tex:600-606`)**: Strict convexity on `Δ^n` does
+  not imply global PSD of `H(F_λ)` (`observation9_necessity_counterexample`);
   `convexOn_portfolioSimplex_iff_tangent_hessian` characterizes convexity via `{v | ∑ i, v i = 0}`.
 -/
 
@@ -62,11 +62,11 @@ namespace Papers.arxiv_2302_10573
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal Matrix ProbabilityTheory RealInnerProductSpace Topology
 
-/-! ### 1. Conditions (i)-(iv) and Lemma 6 (`pos_coef`) -/
+/-! ### 1. Conditions (i)-(iv) and Lemma 6 -/
 
 section PosCoefConditions
 
-/-- Four-case condition `(i)-(iv)` (`\label{pos_coef}`, `MVSK.tex:528-532`) for
+/-- Four-case condition `(i)-(iv)` (Lemma 6, `MVSK.tex:528-532`) for
 `6 lam4 y^2 - 3 lam3 y + lam2 ≥ 0` on `[a, b]`. -/
 @[expose] def posCoefCond3 (lam2 lam3 lam4 a b : ℝ) : Prop :=
   (lam4 = 0 ∧ 3 * b * lam3 ≤ lam2) ∨
@@ -86,7 +86,7 @@ theorem posCoefCond3_def (lam2 lam3 lam4 a b : ℝ) :
       (0 < lam4 ∧ Real.sqrt (8 / 3 * lam2 * lam4) < lam3 ∧
         3 * a * lam3 ≤ lam2 + 6 * a ^ 2 * lam4 ∧ lam3 ≤ 4 * a * lam4)) := rfl
 
-/-- Condition `(i)-(iv)` (`\label{pos_coef}`, `MVSK.tex:528-532`) for `lam : Fin 4 → ℝ` on `[a, b]`.
+/-- Condition `(i)-(iv)` (Lemma 6, `MVSK.tex:528-532`) for `lam : Fin 4 → ℝ` on `[a, b]`.
 -/
 @[expose] def posCoefCond (lam : Fin 4 → ℝ) (a b : ℝ) : Prop :=
   posCoefCond3 (lam 1) (lam 2) (lam 3) a b
@@ -119,7 +119,7 @@ private lemma psiPoly_nonneg_of_case_ii {lam : Fin 4 → ℝ} (h1 : 0 ≤ lam 1)
     rw [eight_mul_psiPoly]; nlinarith [sq_nonneg (4 * lam 3 * y - lam 2)]
   nlinarith
 
-/-- **Univariate Lemma 6 (`\label{pos_coef}`, `MVSK.tex:525-566`)**: for `0 ≤ lam 1, lam 2, lam 3`
+/-- **Univariate Lemma 6 (`MVSK.tex:525-566`)**: for `0 ≤ lam 1, lam 2, lam 3`
 and `a ≤ b`, `0 ≤ psiPoly lam y` for all `y ∈ Set.Icc a b` iff `posCoefCond lam a b`. -/
 theorem psiPoly_nonnegOn_Icc_iff {lam : Fin 4 → ℝ} {a b : ℝ} (h1 : 0 ≤ lam 1) (h2 : 0 ≤ lam 2)
     (h3 : 0 ≤ lam 3) (hab : a ≤ b) :
@@ -194,7 +194,7 @@ private lemma inner_mem_Icc_of_simplex_bounds {n : ℕ} (r w : EuclideanSpace �
     le_trans (Finset.sum_le_sum fun i _ ↦
       mul_le_mul_of_nonneg_right (hbnd i).2 (hw.1 i)) ?_⟩ <;> simp [← Finset.mul_sum, hw.2]
 
-/-- **Deterministic Lemma 6 on `portfolioSimplex n` (`\label{pos_coef}`, `MVSK.tex:525-566`)**:
+/-- **Deterministic Lemma 6 on `portfolioSimplex n` (`MVSK.tex:525-566`)**:
 for a fixed vector `r` (`0 < n`) and `0 ≤ lam 1, lam 2, lam 3`, `0 ≤ phiScalar lam r w` for all
 `w ∈ portfolioSimplex n` iff `posCoefCond lam (min_i r i) (max_i r i)`. -/
 theorem phiScalar_nonnegOn_portfolioSimplex_iff {n : ℕ} (hn : 0 < n) {lam : Fin 4 → ℝ}
@@ -237,7 +237,7 @@ private lemma inner_mem_Icc_of_mem_portfolioCube {n : ℕ} (r : EuclideanSpace �
   simpa [abs_mul] using Finset.sum_le_sum fun i _ ↦
     mul_le_mul_of_nonneg_left (mem_portfolioCube_iff_abs.mp hw i) (abs_nonneg (r i))
 
-/-- **Deterministic Lemma 6 on `portfolioCube n` (`\label{pos_coef}`, `MVSK.tex:611-614`)**:
+/-- **Deterministic Lemma 6 on `portfolioCube n` (`MVSK.tex:611-614`)**:
 for a fixed vector `r` and `0 ≤ lam 1, lam 2, lam 3`, `0 ≤ phiScalar lam r w` for all
 `w ∈ portfolioCube n` iff `posCoefCond lam (-∑ i, |r i|) (∑ i, |r i|)`. -/
 theorem phiScalar_nonnegOn_portfolioCube_iff {n : ℕ} {lam : Fin 4 → ℝ} (h1 : 0 ≤ lam 1)
@@ -271,7 +271,7 @@ theorem phiScalar_nonnegOn_portfolioCube_iff {n : ℕ} {lam : Fin 4 → ℝ} (h1
     exact h u hu
 
 /-- Random-variable sufficiency (`⇐`) for `phiScalar ≥ 0` a.e. under uniform a.e. inner-product
-bounds `⟪R ω, w⟫ ∈ Set.Icc a b` (`\label{pos_coef}`, `MVSK.tex:525-566`). -/
+bounds `⟪R ω, w⟫ ∈ Set.Icc a b` (Lemma 6, `MVSK.tex:525-566`). -/
 theorem phiScalar_ae_nonneg_of_posCoefCond {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} {S : Set (EuclideanSpace ℝ (Fin n))}
     {lam : Fin 4 → ℝ} {a b : ℝ} (h1 : 0 ≤ lam 1) (h2 : 0 ≤ lam 2) (h3 : 0 ≤ lam 3)
@@ -302,7 +302,7 @@ theorem phiScalar_ae_nonneg_portfolioCube_of_posCoefCond {Ω : Type*} [Measurabl
     have hm := inner_mem_Icc_of_mem_portfolioCube (R ω) hw
     ⟨by linarith [hm.1], by linarith [hm.2]⟩
 
-/-- **Erratum 2 (`\label{pos_coef}`, `MVSK.tex:525-526`)**: necessity of Lemma 6 fails for
+/-- **Erratum 2 (Lemma 6, `MVSK.tex:525-526`)**: necessity of Lemma 6 fails for
 random returns `R`. On `(Bool, fairBoolMeasure)` with `R false = (-1, -1)`, `R true = (1, 1)`,
 and `lam = ![5 / 12, 1 / 4, 1 / 4, 1 / 12]`, `⟪R b, w⟫ ∈ [-1, 1]` attains both `±1` and
 `0 ≤ phiScalar lam (R b) w` everywhere on `portfolioSimplex 2`, yet `¬ posCoefCond lam (-1) 1`. -/
@@ -337,11 +337,11 @@ theorem pos_coef_random_necessity_counterexample :
 
 end PosCoefConditions
 
-/-! ### 2. Observation, Corollary 7 (`cor_convex`), and Strict Convexity -/
+/-! ### 2. Observation 7, Corollary 8, and Strict Convexity -/
 
 section ConvexityAndStrictConvexity
 
-/-- Observation (`MVSK.tex:568-571`): condition (iv) of Lemma 6 forces `0 < a` (`Rtriu > 0`). -/
+/-- Observation 7 (`MVSK.tex:568-571`): condition (iv) of Lemma 6 forces `0 < a` (`Rtriu > 0`). -/
 theorem pos_of_posCoefCond_case_iv {lam : Fin 4 → ℝ} {a : ℝ}
     (h4 : 0 < lam 3 ∧ Real.sqrt (8 / 3 * lam 1 * lam 3) < lam 2 ∧
       3 * a * lam 2 ≤ lam 1 + 6 * a ^ 2 * lam 3 ∧ lam 2 ≤ 4 * a * lam 3) : 0 < a := by
@@ -416,7 +416,7 @@ theorem mvskHessian_posSemidef_of_ae_phiScalar_nonneg {Ω : Type*} [MeasurableSp
     simpa only [star_trivial, v] using dotProduct_mvskHessian_mulVec hR2 hR3 hR4 lam w v
   rw [hq]; exact integral_nonneg_of_ae (hphi.mono fun _ hω ↦ by positivity)
 
-/-- **Corollary 7 (`\label{cor_convex}`, `MVSK.tex:574-584`)**: if `0 ≤ lam 1, lam 2, lam 3`,
+/-- **Corollary 8 (`MVSK.tex:574-584`)**: if `0 ≤ lam 1, lam 2, lam 3`,
 `a ≤ b`, `posCoefCond lam a b` holds, and `∀ w ∈ S, ∀ᵐ ω ∂μ, ⟪R ω, w⟫ ∈ Set.Icc a b`, then
 `scalarizedMvsk M R μ lam` is convex on the convex set `S`. -/
 theorem convexOn_scalarizedMvsk_of_posCoefCond {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
@@ -431,7 +431,7 @@ theorem convexOn_scalarizedMvsk_of_posCoefCond {Ω : Type*} [MeasurableSpace Ω]
       rw [← psiPoly_inner_eq_phiScalar]
       exact (psiPoly_nonnegOn_Icc_iff h1 h2 h3 hab).mpr hcond _ hω
 
-/-- Specialization of Corollary 7 to `portfolioSimplex n` under `R ω i ∈ Set.Icc a b` a.e. -/
+/-- Specialization of Corollary 8 to `portfolioSimplex n` under `R ω i ∈ Set.Icc a b` a.e. -/
 theorem convexOn_scalarizedMvsk_portfolioSimplex_of_posCoefCond {Ω : Type*} [MeasurableSpace Ω]
     {n : ℕ} {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ)
     (hR3 : MemLp R 3 μ) (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) {lam : Fin 4 → ℝ}
@@ -443,7 +443,7 @@ theorem convexOn_scalarizedMvsk_portfolioSimplex_of_posCoefCond {Ω : Type*} [Me
       (phiScalar_ae_nonneg_portfolioSimplex_of_posCoefCond h1 h2 h3 hab hcond hbnd).mono
         fun _ hω ↦ hω w hw
 
-/-- Specialization of Corollary 7 to `portfolioCube n` under `∑ i, |R ω i| ≤ B` a.e. -/
+/-- Specialization of Corollary 8 to `portfolioCube n` under `∑ i, |R ω i| ≤ B` a.e. -/
 theorem convexOn_scalarizedMvsk_portfolioCube_of_posCoefCond {Ω : Type*} [MeasurableSpace Ω]
     {n : ℕ} {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ)
     (hR3 : MemLp R 3 μ) (hR4 : MemLp R 4 μ) (M : EuclideanSpace ℝ (Fin n)) {lam : Fin 4 → ℝ}
@@ -455,7 +455,7 @@ theorem convexOn_scalarizedMvsk_portfolioCube_of_posCoefCond {Ω : Type*} [Measu
       (phiScalar_ae_nonneg_portfolioCube_of_posCoefCond h1 h2 h3 hB hcond hbnd).mono
         fun _ hω ↦ hω w hw
 
-/-- **Unconditional convexity part of Corollary 7 (`MVSK.tex:577`)**: under condition (ii) of
+/-- **Unconditional convexity part of Corollary 8 (`MVSK.tex:577`)**: under condition (ii) of
 Lemma 6, `scalarizedMvsk M R μ lam` is convex on `Set.univ`. -/
 theorem convexOn_scalarizedMvsk_univ_of_case_ii {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     {μ : Measure Ω} {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ) (hR3 : MemLp R 3 μ)
@@ -561,11 +561,11 @@ theorem existsUnique_isMinOn_mvskParetoOptimal_of_strictConvex {Ω : Type*} [Mea
 
 end ConvexityAndStrictConvexity
 
-/-! ### 3. Observation 9 (`covex_lambda`), Erratum 3, and Repaired Tangent-Space Theorem -/
+/-! ### 3. Observation 10 (Eq. (22)), Erratum 3, and Repaired Tangent-Space Theorem -/
 
 section ObservationNineAndRepair
 
-/-- **Sufficient direction (`⇐`) of Observation 9 (`\label{covex_lambda}`, `MVSK.tex:600-606`)**:
+/-- **Sufficient direction (`⇐`) of Observation 10 (Eq. (22), `MVSK.tex:600-606`)**:
 if `0 ≤ lam 1, lam 2, lam 3`, `lam 2 ≤ γ`, and `mvskHessian R μ ![lam 0, lam 1, γ, lam 3] w` is
 positive semidefinite on `portfolioSimplex n`, then `scalarizedMvsk M R μ lam` is convex on
 `portfolioSimplex n`. -/
@@ -609,8 +609,8 @@ theorem convexOn_portfolioSimplex_of_le_hessianPSD {Ω : Type*} [MeasurableSpace
     exact add_nonneg (mul_nonneg (sub_nonneg.mpr ((div_le_one hγpos).mpr hle)) h0_nn)
       (mul_nonneg (div_nonneg h2 hγpos.le) ((hpsd w hw).dotProduct_mulVec_nonneg x))
 
-/-- **Erratum 3 (`\label{covex_lambda}`, `MVSK.tex:600-606`)**: necessity in Observation 9 is
-false. With `Ω = Fin 4`, uniform `μ = (1/4) • Measure.count`, centered returns
+/-- **Erratum 3 (Observation 10, Eq. (22), `MVSK.tex:600-606`)**: necessity in Observation 10
+is false. With `Ω = Fin 4`, uniform `μ = (1/4) • Measure.count`, centered returns
 `R = [(1, -1), (-3, -1), (2, 1), (0, 1)]`, `M = 0`, and `lam = ![0, 0, 1, 0]`, we have
 `expectedReturn μ R = 0`, `(covMatrix R μ).PosDef`, and `F_λ(w) = (9/2) w₀²` strictly convex on
 `portfolioSimplex 2`, yet `uᵀ H(F_λ)(1, 0) u = -45 < 0` for `u = (1, -4)`, and no `γ ≥ lam 2`
@@ -724,7 +724,7 @@ private lemma continuous_quadratic_eval {Ω : Type*} [MeasurableSpace Ω] {n : �
   exact (continuous_const.add (continuous_id.mul continuous_const)).add
     ((continuous_id.pow 2).mul continuous_const)
 
-/-- **Repaired Observation 9 (`\label{covex_lambda}`, `MVSK.tex:600-606`)**: `scalarizedMvsk` is
+/-- **Repaired Observation 10 (Eq. (22), `MVSK.tex:600-606`)**: `scalarizedMvsk` is
 convex on `portfolioSimplex n` iff at every `w ∈ portfolioSimplex n`, `mvskHessian R μ lam w` is
 positive semidefinite on the simplex tangent subspace `{v | ∑ i, v i = 0}`. -/
 theorem convexOn_portfolioSimplex_iff_tangent_hessian {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
@@ -800,7 +800,7 @@ theorem convexOn_portfolioSimplex_iff_tangent_hessian {Ω : Type*} [MeasurableSp
 
 end ObservationNineAndRepair
 
-/-! ### 4. Hyper-Parameter Regions (`conv_doms_3`) and Joint Non-Vacuity Witness -/
+/-! ### 4. Hyper-Parameter Regions (Eq. (23)) and Joint Non-Vacuity Witness -/
 
 section HyperParameterRegions
 

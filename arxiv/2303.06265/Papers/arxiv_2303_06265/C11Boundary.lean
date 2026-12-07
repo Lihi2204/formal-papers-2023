@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -21,9 +21,9 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Convex.Continuous
 
 /-!
-# $C^{1,1}$ Boundaries of Convex Bodies and Rolling-Ball Characterization (`arXiv:2303.06265v1`)
+# $C^{1,1}$ Boundaries of Convex Bodies and Rolling-Ball Characterization (`arXiv:2303.06265v2`)
 
-This file proves Lemma `\label{T3}` of Azagra–Cappello–Hajłasz (`arXiv:2303.06265v1`) in both
+This file proves Lemma `\label{T3}` of Azagra–Cappello–Hajłasz (`arXiv:2303.06265v2`) in both
 directions—a compact convex body $W$ has locally $C^{1,1}$ boundary iff $W = W(r)$ for some
 $r > 0$—together with the supporting-field $C^{1,1}$ graph criteria used in
 `Papers.arxiv_2303_06265.C11BoundaryBridge`.
@@ -45,7 +45,7 @@ $r > 0$—together with the supporting-field $C^{1,1}$ graph criteria used in
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`):
+Corresponds to `main.tex` (`arXiv:2303.06265v2`):
 - Lemma `\label{T3}` (Section 3, lines 504–554):
   `Papers.arxiv_2303_06265.hasC11LocGraph_frontier_of_ballUnionBody_eq`
   (Second Proof, lines 515–554),

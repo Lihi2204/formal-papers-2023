@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: S. N. Storchak, "On the geometric
    representation of the path integral reduction Jacobian in the path integral for interacting
    systems: The case of dependent coordinates in the description of reduced motion on the orbit
-   space", arXiv:2302.06095 (v1), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
+   space", arXiv:2302.06095 (v2), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,13 +21,13 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 /-!
 # Horizontal Lift Basis, Structure Functions, and Nonholonomic Commutators
 
-Formalizes the horizontal-lift basis `(H_A, H_p, L_α)` of `arXiv:2302.06095v1`, mechanical
+Formalizes the horizontal-lift basis `(H_A, H_p, L_α)` of `arXiv:2302.06095v2`, mechanical
 connection/curvature identities, structure functions `frameStructConst`, mixed Schwarz symmetry
 `leftDeriv_pderiv_comm`, all six commutators (`comm_bundleDeriv`), and regularity of
 `horizMetric`, `twistedMetric`, and `frameStructConst`, proved under standard Lean axioms.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2302.06095v1`):
+- `main.tex` (`arXiv:2302.06095v2`):
   Section 3 (lines 471–531), Appendix B (line 1652).
 
 ## Formalization notes

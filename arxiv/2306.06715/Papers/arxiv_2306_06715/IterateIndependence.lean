@@ -10,6 +10,8 @@ module
    original authors is implied. See README.md.
 -/
 
+public import PaperLib.Optimization.FirstOrder.Smoothness
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Probability.Independence.Integration
 public import Papers.arxiv_2306_06715.Defs
 
@@ -48,7 +50,7 @@ convergence analysis of FedDec (`arXiv:2306.06715v1`):
 
 ## Source correspondence
 
-- `versions/arxiv/3_model_and_algorithm.tex` (`\label{alg:feddec}`, lines 42–88, 127–130).
+- `versions/arxiv/3_model_and_algorithm.tex` (Algorithm 1, lines 42–88, 127–130).
 - `versions/arxiv/8_A2_proofs.tex` (lines 21–23, 105–106, 118–119, 157–162).
 
 ## Formalization Notes

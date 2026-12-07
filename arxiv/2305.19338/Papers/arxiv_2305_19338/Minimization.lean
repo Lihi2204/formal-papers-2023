@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Papers.arxiv_2305_19338.ConcavityKernel
 /-!
 # Concavity of `F_{k,m}` on `M_φ`
 
-This module formalizes Proposition `\ref{concavity}` of `arXiv:2305.19338v1` (Section 3,
+This module formalizes Proposition `\ref{concavity}` of `arXiv:2305.19338v2` (Section 3,
 lines 438–548): concavity of `F_{k,m}` on `M_φ` for every integer `k ≥ 3` under standard Lean
 axioms.
 
@@ -38,7 +38,7 @@ axioms.
 
 ## Source correspondence
 
-* Section 3 (`arXiv:2305.19338v1`, lines 438–548): `concavity`, `concavity_real`.
+* Section 3 (`arXiv:2305.19338v2`, lines 438–548): `concavity`, `concavity_real`.
 
 ## Formalization Notes
 
@@ -323,7 +323,7 @@ private lemma concavity_finComb {k m : ℕ} (hk : 3 ≤ k) {φ : ℝ} {a b : ℝ
       (neg_nonpos.mpr (mul_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg)) hg_nonpos
   linarith [hdiff, hdiff_nonneg]
 
-/-- Proposition `\ref{concavity}` (`arXiv:2305.19338v1`, Section 3): for every integer `k ≥ 3`,
+/-- Proposition `\ref{concavity}` (`arXiv:2305.19338v2`, Section 3): for every integer `k ≥ 3`,
 the functional `F_{k,m}` is concave on the moment space `M_φ`. -/
 theorem concavity (k m : ℕ) (hk : 3 ≤ k) {φ : ℝ} {a b : ℝ≥0∞} (hab : a + b = 1)
     {μ ν : ProbabilityMeasure (Set.Icc (0 : ℝ) 1)} (hμ : μ ∈ M_phi φ) (hν : ν ∈ M_phi φ) :

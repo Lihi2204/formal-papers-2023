@@ -18,61 +18,44 @@ import PaperLib.Analysis.Variational.HistoryDependent.VariationalInequality
 
 Spatial finite-element discretization, uniform time stepping, right-rectangle discrete Volterra
 relaxation, the fully discrete displacement variational inequality $\mathcal{P}_1^{Vh}$, its
-equivalence with the sequential nonsmooth convex subdifferential optimization problem
-$\mathcal{P}_1^{Oh}$, isotropic Lamé and plane-strain elasticity tensors, constant scalar
-relaxation tensors, and a concrete two-dimensional viscoelastic contact benchmark.
+equivalence with the sequential convex subdifferential optimization problem $\mathcal{P}_1^{Oh}$,
+isotropic elasticity and constant scalar relaxation tensors, and a concrete 2D benchmark.
 
 ## Main declarations
 
-- `Papers.arxiv_2309_04356.lameElasticityTensor`, `toMatrix_apply_lameElasticityTensor_ae`,
-  `isUniformlyEllipticTensor_lameElasticityTensor`, `isotropicElasticityTensor`,
-  `toMatrix_apply_isotropicElasticityTensor_two_ae`,
-  `isUniformlyEllipticTensor_isotropicElasticityTensor`,
-  `not_isUniformlyEllipticTensor_isotropicElasticityTensor_zero`, `constantScalarRelaxationTensor`,
-  `applyFourthOrderTensor_constantScalarRelaxationTensor`,
-  `toMatrix_apply_constantScalarRelaxationTensor_ae`.
-- `Papers.arxiv_2309_04356.IsPiecewiseAffineFEMSubspace`, `discreteTimeStep`,
-  `discreteTimeNode`, `discreteTimeLag`, `discreteStressRelaxationSum`, `discreteRelaxationOp`,
-  `discreteRelaxationHistory`, `discreteRelaxationPrevOp`, `discreteRelaxationOp_eq_history_add`,
-  `inner_discreteRelaxationOp_constantScalar`.
+- `Papers.arxiv_2309_04356.lameElasticityTensor`, `isotropicElasticityTensor`,
+  `constantScalarRelaxationTensor`, `IsPiecewiseAffineFEMSubspace`, `discreteRelaxationOp`.
 - `Papers.arxiv_2309_04356.IsDiscreteDisplacementSolution`,
   `existsUnique_isDiscreteDisplacementSolution_of_stepCoercive`,
-  `existsUnique_isDiscreteDisplacementSolution_constantScalar`,
-  `existsUnique_isDiscreteDisplacementSolution_of_smallStep`, `discreteDisplacementSolution`.
-- `Papers.arxiv_2309_04356.discreteStepCostFunctional`, `convexOn_discreteStepCostFunctional`,
-  `IsDiscreteOptimizationSolution`, `isDiscreteOptimizationSolution_iff_forall_le`,
+  `existsUnique_isDiscreteDisplacementSolution_of_smallStep`,
+  `existsUnique_isDiscreteDisplacementSolution_constantScalar`, `discreteDisplacementSolution`.
+- `Papers.arxiv_2309_04356.discreteStepCostFunctional`, `IsDiscreteOptimizationSolution`,
   `isDiscreteOptimizationSolution_iff_isDiscreteDisplacementSolution`,
   `existsUnique_isDiscreteOptimizationSolution`.
-- `Papers.arxiv_2309_04356.unitDiskDomain`, `unitDiskClampedArc`, `unitDiskTractionArc`,
-  `unitDiskContactArc`, `benchmarkElasticityTensor`, `benchmarkViscoelasticRelaxationTensor`,
-  `benchmarkElasticRelaxationTensor`, `benchmarkYieldLimit`, `benchmarkBodyForce`,
-  `benchmarkTractionForce`, `benchmarkForceTrajectory`,
+- `Papers.arxiv_2309_04356.unitDiskDomain`, `benchmarkElasticityTensor`,
+  `benchmarkViscoelasticRelaxationTensor`,
   `existsUnique_benchmark_continuous_and_discrete_solutions`.
 
 ## Source correspondence
 
 Formalizes `main.tex` (`arXiv:2309.04356v1`), Section 6:
-- `\eqref{Vh}` (lines 971–980): `IsPiecewiseAffineFEMSubspace`, `isPiecewiseAffineFEMSubspace_bot`.
-- Lines 981–997, `\eqref{P1_disc}`: `discreteTimeStep`, `discreteTimeNode`, `discreteTimeLag`,
+- Unnumbered finite-element space $V^h$ (lines 971–980): `IsPiecewiseAffineFEMSubspace`.
+- `(6.1)` (Problem $\mathcal{P}_1^{Vh}$, lines 981–997): `discreteTimeStep`, `discreteTimeNode`,
   `IsDiscreteDisplacementSolution`, `existsUnique_isDiscreteDisplacementSolution_of_stepCoercive`,
-  `existsUnique_isDiscreteDisplacementSolution_constantScalar`,
-  `existsUnique_isDiscreteDisplacementSolution_of_smallStep`, `discreteDisplacementSolution`.
-- `\eqref{elastic_tensor}`, `\eqref{relaxation_tensor}` (lines 1020–1034): `lameElasticityTensor`,
-  `toMatrix_apply_lameElasticityTensor_ae`, `isUniformlyEllipticTensor_lameElasticityTensor`,
-  `isotropicElasticityTensor`, `toMatrix_apply_isotropicElasticityTensor_two_ae`,
-  `isUniformlyEllipticTensor_isotropicElasticityTensor`, `constantScalarRelaxationTensor`,
-  `toMatrix_apply_constantScalarRelaxationTensor_ae`.
-- `\eqref{eq:integral}`, `\eqref{eq:Sh}` (lines 1040–1052): `discreteStressRelaxationSum`,
-  `discreteRelaxationOp`, `discreteRelaxationHistory`, `discreteRelaxationPrevOp`,
-  `inner_discreteRelaxationOp_eq`, `discreteRelaxationOp_eq_history_add`,
-  `discreteRelaxationHistory_constantScalar_eq_prev`, `inner_discreteRelaxationOp_constantScalar`.
-- `\eqref{L}`, Problem $\mathcal{P}_1^{Oh}$, and equivalence with $\mathcal{P}_1^{Vh}$
-  (lines 1053–1074): `discreteStepCostFunctional`, `convexOn_discreteStepCostFunctional`,
-  `IsDiscreteOptimizationSolution`, `isDiscreteOptimizationSolution_iff_forall_le`,
+  `existsUnique_isDiscreteDisplacementSolution_of_smallStep`,
+  `existsUnique_isDiscreteDisplacementSolution_constantScalar`, `discreteDisplacementSolution`.
+- `(6.2)`, `(6.3)` (lines 1020–1034): `lameElasticityTensor`, `isotropicElasticityTensor`,
+  `isUniformlyEllipticTensor_isotropicElasticityTensor`, `constantScalarRelaxationTensor`.
+- Unnumbered right-rectangle quadrature and `(6.4)` (lines 1040–1052):
+  `discreteStressRelaxationSum`, `discreteRelaxationOp`, `discreteRelaxationHistory`,
+  `inner_discreteRelaxationOp_constantScalar`.
+- Unnumbered cost functional $\mathcal{L}_i$, Problem $\mathcal{P}_1^{Oh}$, and equivalence with
+  $\mathcal{P}_1^{Vh}$ (lines 1053–1074): `discreteStepCostFunctional`,
+  `convexOn_discreteStepCostFunctional`, `IsDiscreteOptimizationSolution`,
   `isDiscreteOptimizationSolution_iff_clarkeGradSubdiff`,
   `isDiscreteOptimizationSolution_iff_isDiscreteDisplacementSolution`,
   `existsUnique_isDiscreteOptimizationSolution`.
-- Two-dimensional benchmark (lines 999–1035, 1116–1119): `unitDiskDomain`, `unitDiskClampedArc`,
+- 2D benchmark parameters (lines 999–1035, 1116–1119): `unitDiskDomain`, `unitDiskClampedArc`,
   `unitDiskTractionArc`, `unitDiskContactArc`, `benchmarkElasticityTensor`,
   `benchmarkViscoelasticRelaxationTensor`, `benchmarkElasticRelaxationTensor`,
   `benchmarkYieldLimit`, `benchmarkTractionForce`, `benchmarkForceTrajectory`,
@@ -80,7 +63,22 @@ Formalizes `main.tex` (`arXiv:2309.04356v1`), Section 6:
 
 ## Formalization Notes
 
-None.
+- **Step coercivity for $\mathcal{P}_1^{Vh}$ (`(6.1)`, `(6.4)`)**: Under the right-rectangle
+  quadrature `(6.4)`, the current unknown $\mathbf{u}_i^{hk}$ enters `(6.1)` through
+  $A + k\,\mathcal{B}(0)$ ($k = T / N$), which need not be coercive for general $\mathcal{B}$ at
+  coarse steps (e.g. $\mathcal{B}(0) = -\mathcal{A}$, $k = 1$). Unique solvability is proved under
+  step coercivity of $A + k\,\mathcal{B}(0)$
+  (`existsUnique_isDiscreteDisplacementSolution_of_stepCoercive`), the small-step bound
+  $k\|\widetilde{\mathcal{B}}(0)\|_{\mathcal{L}(Q)} < m_{\mathcal{A}}$
+  (`existsUnique_isDiscreteDisplacementSolution_of_smallStep`), and unconditionally for constant
+  scalar $\mathcal{B}(t) = b\,\mathrm{Id}$ with $b \ge 0$
+  (`existsUnique_isDiscreteDisplacementSolution_constantScalar`), covering `(6.3)` ($b = 10^4, 0$).
+- **2D benchmark domain (Section 6, Figure 1)**: The cross-section $\Omega \subset \mathbb{R}^2$
+  is shown schematically in Figure 1 without an analytic boundary formula;
+  `existsUnique_benchmark_continuous_and_discrete_solutions` instantiates the exact Section 6
+  parameters ($E = 10^4$, $\kappa = 0.4$, $F = 10$, $b = 10^4$ and $0$, $\mathbf{f}_0 = \mathbf{0}$,
+  $f_{2,y}(t) = 10\sin t$, $T = 5$) on the smooth Lipschitz unit disk `unitDiskDomain` with
+  positive-measure boundary partition $(\Gamma_1, \Gamma_2, \Gamma_3)$.
 -/
 
 public section

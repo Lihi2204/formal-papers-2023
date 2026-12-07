@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Denis Janković, Jean-Gabriel Hartmann,
    Mario Ruben, Paul-Antoine Hervieux, "Noisy Qudit vs Multiple Qubits : Conditions on Gate
-   Efficiency for Enhancing Fidelity", arXiv:2302.04543 (v1), https://arxiv.org/abs/2302.04543,
+   Efficiency for Enhancing Fidelity", arXiv:2302.04543 (v4), https://arxiv.org/abs/2302.04543,
    DOI: https://doi.org/10.1038/s41534-024-00829-6. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Normed.Operator.NormedSpace
 /-!
 # Single-Qudit Average Gate Infidelity, Kraus Expansion, and Spin-j Noise Channels
 
-Formalization of Section 2.2, Appendix A.2, and Section 3.3 of `arXiv:2302.04543v1`
+Formalization of Section 2.2, Appendix A.2, and Section 3.3 of `arXiv:2302.04543v4`
 (Janković, Hartmann, Ruben, Hervieux, *Noisy Qudit vs Multiple Qubits : Conditions on Gate
 Efficiency for Enhancing Fidelity*).
 
@@ -49,7 +49,7 @@ Efficiency for Enhancing Fidelity*).
 
 ## Source correspondence
 
-Corresponds to `aipsamp.tex` (`arXiv:2302.04543v1`):
+Corresponds to `aipsamp.tex` (`arXiv:2302.04543v4`):
 * Section 2.2 (L261--L325): `\label{eq:krausfid}`, and dimension-robustness remark (L324).
 * Appendix A.2 (L832--L854): `\label{apdx:puredephkraus}`, `\label{eq:Error112}`.
 * Section 3.3 (L489--L501) & `\label{fig:diffLs}`: unitary basis invariance, orthogonal

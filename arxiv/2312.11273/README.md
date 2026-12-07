@@ -1,14 +1,16 @@
-# On Non-Negative Auto-Correlated Integer Demand Processes (`arXiv:2312.11273v1`)
+# On Non-Negative Auto-Correlated Integer Demand Processes (`arXiv:2312.11273v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, constructions, lemmas, theorems, and
 inventory-theoretic results in **Lotte van Hezewijk, Nico Dellaert, and Willem van Jaarsveld**,
-*"On non-negative auto-correlated integer demand processes"* (`arXiv:2312.11273v1`, 2023).
+*"On non-negative auto-correlated integer demand processes"* (`arXiv:2312.11273v2`, 2023).
 
 ## Formalization Notes
 
 Notes on boundary conditions and formula adjustments identified while formalizing
 Lotte van Hezewijk, Nico Dellaert, and Willem van Jaarsveld,
-*"On non-negative auto-correlated integer demand processes"* (`arXiv:2312.11273v1`, 2023).
+*"On non-negative auto-correlated integer demand processes"* (`arXiv:2312.11273v2`, 2023).
 Every item below refers to the compiled preprint and is paired with both a verified
 counterexample and the corresponding amended statement under standard Lean axioms.
 
@@ -117,7 +119,7 @@ counterexample and the corresponding amended statement under standard Lean axiom
 - **Title**: *On non-negative auto-correlated integer demand processes*
 - **Author(s)**: Lotte van Hezewijk, Nico Dellaert, Willem van Jaarsveld
 - **Copyright**: Copyright © 2023 Lotte van Hezewijk, Nico Dellaert, Willem van Jaarsveld (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.11273 (`arXiv:2312.11273v1`); arXiv stat.AP (2023)
+- **Source**: https://arxiv.org/abs/2312.11273 (`arXiv:2312.11273v2`); arXiv stat.AP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

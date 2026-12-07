@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 N. S. Witte, "An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
-its Probabilistic Origins", arXiv:2306.10655v4, https://arxiv.org/abs/2306.10655. Original
+its Probabilistic Origins", arXiv:2306.10655v2, https://arxiv.org/abs/2306.10655. Original
 paper copyright (c) 2023 N. S. Witte, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,12 +16,12 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Super-Exponential Growth of `dCoeff` and `fCoeff` and PPE Divergence (`arXiv:2306.10655v4`)
+# Super-Exponential Growth of `dCoeff` and `fCoeff` and PPE Divergence (`arXiv:2306.10655v2`)
 
 Formalization of Section 4.1 (`dGrowth`, `fGrowth`, Eqs. (4.20)–(4.22), and divergence of the
 formal Padé-type power product expansion) from N. S. Witte, *An Infinite Product of the Incomplete
 Beta Function-type Hypergeometric Function and its Probabilistic Origins*
-(`2f1_products_v-4.tex`, `arXiv:2306.10655v4`, lines 1272–1408),
+(`2f1_products_v-4.tex`, `arXiv:2306.10655v2`, lines 1272–1408),
 building on `Papers.arxiv_2306_10655.SuperExponentialBridge`.
 
 ## Main declarations
@@ -39,7 +39,7 @@ building on `Papers.arxiv_2306_10655.SuperExponentialBridge`.
 
 ## Source correspondence
 
-Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v4`):
+Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v2`):
 - `\label{dGrowth}`, `\label{d2tratio}`: `isBigO_neg_dCoeff_div_sub_one`, `tendsto_neg_dCoeff_div`,
   `tendsto_inv_mul_abs_dCoeff_rpow_inv`, `limsup_inv_mul_abs_dCoeff_rpow_inv`.
 - `\label{fGrowth}`, `\label{f2tratio}`:

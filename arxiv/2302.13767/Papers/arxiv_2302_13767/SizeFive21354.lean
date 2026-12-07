@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Du, Philip B. Zhang, "Enumerations of
    some pattern-avoiding Fishburn permutations", arXiv:2302.13767,
-   https://arxiv.org/abs/2302.13767v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.13767v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Choose.Sum
 # Enumeration of `F_n(321, 21354)`
 
 Main module for Subsection 4.2 of Yujie Du and Philip B. Zhang, *On enumeration of
-pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v1`, staged in
+pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v3`, staged in
 `Fishburn.tex`), completing the `π₃ ≠ k + 1` subcase of
 `F_n^{<k 1 \bar{2}>}(321, 21354)` and proving under standard Lean axioms that
 `|F_n(321, 21354)| = 2 ^ n - n.choose 2 - 1` for every `1 ≤ n`.
@@ -37,7 +37,7 @@ pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v1`, staged in
 
 ## Source correspondence
 
-- `Fishburn.tex` (`arXiv:2302.13767v1`), Subsection 4.2:
+- `Fishburn.tex` (`arXiv:2302.13767v3`), Subsection 4.2:
   Theorem  / `\eqref{eq21354}` (lines 951–956) and proof (lines 963–1068).
 
 ## Formalization Notes

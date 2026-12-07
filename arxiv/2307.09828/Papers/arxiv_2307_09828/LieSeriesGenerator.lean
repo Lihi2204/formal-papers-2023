@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Meljanac, S. Mignemi, "Realizations of
-   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v1),
+   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v2),
    https://arxiv.org/abs/2307.09828. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 # Lie-Series Generator and Directional Lie Derivative Action
 
 Formalization of the canonical Lie-series generator `G(x, p)` from Section 3 of Meljanac and
-Mignemi, *Realizations of the Yang-Poisson model on canonical phase space* (`arXiv:2307.09828v1`),
+Mignemi, *Realizations of the Yang-Poisson model on canonical phase space* (`arXiv:2307.09828v2`),
 its closed-form logarithmic-arctangent expression, uniqueness of its radial profile, its convergent
 power series expansion for `|z| < 1`, and the exact action of `L_G = {G, ·}` and its iterates on
 phase-space functions.

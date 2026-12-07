@@ -1,7 +1,9 @@
-# Equations over Solvable Groups (`arXiv:2303.13240v1`)
+# Equations over Solvable Groups (`arXiv:2303.13240v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 A complete Lean 4 formalization of Anton A. Klyachko, Mikhail A. Mikheenko, and Vitaly A. Roman'kov,
-*Equations over solvable groups* (`arXiv:2303.13240v1`, *Journal of Algebra*, 638 (2024), 739–750),
+*Equations over solvable groups* (`arXiv:2303.13240v3`, *Journal of Algebra*, 638 (2024), 739–750),
 carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
 `sorry`s and zero custom axioms.
 
@@ -10,7 +12,7 @@ carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sou
 - **Title**: *Equations over solvable groups*
 - **Author(s)**: Anton A. Klyachko, Mikhail A. Mikheenko, Vitaly A. Roman'kov
 - **Copyright**: Copyright © 2023 Anton A. Klyachko, Mikhail A. Mikheenko, Vitaly A. Roman'kov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.13240 (`arXiv:2303.13240v1`); DOI: https://doi.org/10.1016/j.jalgebra.2023.10.004; Journal of Algebra, 638 (2024), 739-750
+- **Source**: https://arxiv.org/abs/2303.13240 (`arXiv:2303.13240v3`); DOI: https://doi.org/10.1016/j.jalgebra.2023.10.004; Journal of Algebra, 638 (2024), 739-750
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sou
 
 Complete formalization of every definition, lemma, proposition, main theorem (both simplified and
 full forms), remark, and corollary in `RAZR-U-E.TEX`
-(`arXiv:2303.13240v1`).
+(`arXiv:2303.13240v3`).
 
 ## Module Map (`Papers.arxiv_2303_13240`)
 
@@ -57,7 +59,7 @@ full forms), remark, and corollary in `RAZR-U-E.TEX`
 ## Formalization Notes
 
 All formalizable definitions, lemmas, propositions, main theorems, and corollaries in the compiled
-source `RAZR-U-E.TEX` (`arXiv:2303.13240v1`, *Equations over solvable
+source `RAZR-U-E.TEX` (`arXiv:2303.13240v3`, *Equations over solvable
 groups* by Anton A. Klyachko, Mikhail A. Mikheenko, and Vitaly A. Roman'kov) are mathematically
 sound and were formalized directly under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).

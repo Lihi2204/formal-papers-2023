@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Masha Naslidnyk, Motonobu Kanagawa, Toni
    Karvonen, Maren Mahsereci, "Comparing Scale Parameter Estimators for Gaussian Process
    Interpolation with the Brownian Motion Prior: Leave-One-Out Cross Validation and Maximum
-   Likelihood", arXiv:2307.07466 (v1), https://arxiv.org/abs/2307.07466, DOI:
+   Likelihood", arXiv:2307.07466 (v3), https://arxiv.org/abs/2307.07466, DOI:
    https://doi.org/10.1137/23M1586884. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 
 This module develops reusable Gaussian-process second-moment identities and power-difference
 inequalities shared across the random-setting scale-estimator rate proofs (`Random.lean`) and the
-credible-interval calibration analysis (`CredibleIntervals.lean`) of `arXiv:2307.07466v1`:
+credible-interval calibration analysis (`CredibleIntervals.lean`) of `arXiv:2307.07466v3`:
 
 1. **Bilinear second moments and estimator integrability**: exact
    $\mathbb{E}[(\sum_i c_i f(x_i))^2]$ evaluation, almost-sure boundary vanishing

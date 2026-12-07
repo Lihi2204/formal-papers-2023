@@ -1,5 +1,7 @@
 # `arxiv-2307.11134` — Exact Convergence Rate of the Last Iterate in Subgradient Methods
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Moslem Zamani and François Glineur, *"Exact convergence rate of the last iterate in subgradient methods"*, `arXiv:2307.11134v1` (`subgradient-last-arxiv.tex`).

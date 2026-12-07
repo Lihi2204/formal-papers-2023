@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Probability.Independence.InfinitePi
 Constructs a concrete, genuinely non-degenerate Decentralized Federated Learning instance
 (`m = 4` sparse cycle network, `d = 2` non-convex heterogeneous smooth objective, and
 `Bool`-valued Bernoulli(1/2) mini-batch sampling on an infinite product probability space) and
-verifies that all standing and local convergence hypotheses of `arXiv:2302.04083v1` (*Improving
+verifies that all standing and local convergence hypotheses of `arXiv:2302.04083v2` (*Improving
 the Model Consistency of Decentralized Federated Learning*) hold simultaneously.
 
 ## Main declarations
@@ -59,7 +59,7 @@ the Model Consistency of Decentralized Federated Learning*) hold simultaneously.
 ## Source correspondence
 
 Instantiates the problem setting and assumptions in `main.tex`
-(`arXiv:2302.04083v1`), Sections 3–4 (gossip-matrix specification at `main.tex:341-348`,
+(`arXiv:2302.04083v2`), Sections 3–4 (gossip-matrix specification at `main.tex:341-348`,
 Definition `\label{noniid_para}` at `main.tex:350-356`, Assumption `\label{Lipschitzian_gradient}`
 at `main.tex:358-363`, Assumption `\label{Bounded_variance}` at `main.tex:366-373`, and
 Theorem `\label{th:conve_DFedSAM}` / Corollary `\label{co:mgs}` at `main.tex:382-488`).

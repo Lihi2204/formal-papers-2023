@@ -32,8 +32,8 @@ Section 4.2 and Lemma 4 of `arXiv:2311.13219v1` fail for `dualCertMatrix` at
 
 ## Source correspondence
 
-Corresponds to `Adversarial_PhaseLift.tex`, Lemma 4
-(`\label{dual1}`, lines 745–757) and Section 4.2 (lines 853–942) of `arXiv:2311.13219v1`.
+Corresponds to `Adversarial_PhaseLift.tex`, Lemma 4 (`Adversarial_PhaseLift.tex:744-758`)
+and Section 4.2 (`Adversarial_PhaseLift.tex:852-942`) of `arXiv:2311.13219v1`.
 
 ## Formalization Notes
 

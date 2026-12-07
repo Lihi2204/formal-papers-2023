@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the solution of the
    Kolmogorov-Feller equation arising in the model of biological evolution", arXiv:2305.16010
-   (v1), https://arxiv.org/abs/2305.16010v1. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2305.16010v2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 This module formalizes the Cauchy problem representation Eq. (3) and core
 analytical properties of `cauchySol` from Olga S. Rozanova, *"On the solution of the
-Kolmogorov-Feller equation arising in the model of biological evolution"*, `arXiv:2305.16010v1`
+Kolmogorov-Feller equation arising in the model of biological evolution"*, `arXiv:2305.16010v2`
 (`Vestnik_eng.tex`, lines 135–163 and 218), proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 

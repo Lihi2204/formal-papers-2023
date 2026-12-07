@@ -52,7 +52,7 @@ Tracking and Forecasting* (`arXiv:2301.05504v1`,
     `Papers.arxiv_2301_05504.exact_dmd_nonzero_eigenvalue_iff`,
     `Papers.arxiv_2301_05504.exact_dmd_eigenpair_converse_of_conj`,
     `Papers.arxiv_2301_05504.exact_dmd_nonzero_eigenvalue_conj_iff`.
-  - Subsection 2.1.1 (`\label{eqn:h(x)=xkxk-1xk-d-1}`, lines 242–266):
+  - Subsection 2.1.1 (Eq. (2.13)–(2.14), lines 242–266):
     `Papers.arxiv_2301_05504.hankelEmbed`, `Papers.arxiv_2301_05504.hankelHeadProj`,
     `Papers.arxiv_2301_05504.hankelHeadProjMatrix`,
     `Papers.arxiv_2301_05504.hankelDataMatrix`, `Papers.arxiv_2301_05504.hankelShiftMatrix`,
@@ -69,7 +69,7 @@ Tracking and Forecasting* (`arXiv:2301.05504v1`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_05504
 
@@ -163,7 +163,7 @@ def hankelEmbed {d n : ℕ} {R : Type*} (x : ℕ → Fin n → R) (k : ℕ) : Fi
 /-- Definitional expansion of `Papers.arxiv_2301_05504.hankelEmbed`. -/
 theorem hankelEmbed_def {d n : ℕ} {R : Type*} (x : ℕ → Fin n → R) (k : ℕ) :
     hankelEmbed (d := d) x k =
-      fun idx ↦ x (k - (finProdFinEquiv.symm idx).1.1) (finProdFinEquiv.symm idx).2 := rfl
+      fun idx ↦ x (k - (finProdFinEquiv.symm idx).1.1) (finProdFinEquiv.symm idx).2 := by rfl
 
 /-- Evaluation of `Papers.arxiv_2301_05504.hankelEmbed` on a `(block, coordinate)` index via
 `finProdFinEquiv`. -/
@@ -179,12 +179,12 @@ def hankelHeadProj {d n : ℕ} {R : Type*} (hd : 0 < d) (z : Fin (d * n) → R) 
 
 /-- Definitional expansion of `Papers.arxiv_2301_05504.hankelHeadProj`. -/
 theorem hankelHeadProj_def {d n : ℕ} {R : Type*} (hd : 0 < d) (z : Fin (d * n) → R) :
-    hankelHeadProj hd z = fun i ↦ z (finProdFinEquiv (⟨0, hd⟩, i)) := rfl
+    hankelHeadProj hd z = fun i ↦ z (finProdFinEquiv (⟨0, hd⟩, i)) := by rfl
 
 /-- Coordinate evaluation of `Papers.arxiv_2301_05504.hankelHeadProj`. -/
 @[simp, grind =]
 theorem hankelHeadProj_apply {d n : ℕ} {R : Type*} (hd : 0 < d) (z : Fin (d * n) → R)
-    (i : Fin n) : hankelHeadProj hd z i = z (finProdFinEquiv (⟨0, hd⟩, i)) := rfl
+    (i : Fin n) : hankelHeadProj hd z i = z (finProdFinEquiv (⟨0, hd⟩, i)) := by rfl
 
 /-- Extracting the head block from `hankelEmbed x k` recovers `x k`. -/
 @[simp, grind =]
@@ -201,14 +201,14 @@ def hankelHeadProjMatrix {d n : ℕ} {R : Type*} [Zero R] [One R] (hd : 0 < d) :
 /-- Definitional expansion of `Papers.arxiv_2301_05504.hankelHeadProjMatrix`. -/
 theorem hankelHeadProjMatrix_def {d n : ℕ} {R : Type*} [Zero R] [One R] (hd : 0 < d) :
     hankelHeadProjMatrix (n := n) (R := R) hd =
-      Matrix.of fun i idx ↦ if idx = finProdFinEquiv (⟨0, hd⟩, i) then (1 : R) else 0 := rfl
+      Matrix.of fun i idx ↦ if idx = finProdFinEquiv (⟨0, hd⟩, i) then (1 : R) else 0 := by rfl
 
 /-- Entrywise evaluation of `Papers.arxiv_2301_05504.hankelHeadProjMatrix`. -/
 @[simp, grind =]
 theorem hankelHeadProjMatrix_apply {d n : ℕ} {R : Type*} [Zero R] [One R] (hd : 0 < d)
     (i : Fin n) (idx : Fin (d * n)) :
     hankelHeadProjMatrix (R := R) hd i idx =
-      if idx = finProdFinEquiv (⟨0, hd⟩, i) then (1 : R) else 0 := rfl
+      if idx = finProdFinEquiv (⟨0, hd⟩, i) then (1 : R) else 0 := by rfl
 
 /-- Block `0` coordinates under `finProdFinEquiv` coincide with the first `n` row indices. -/
 theorem hankelHeadProj_eq_castLE {d n : ℕ} {R : Type*} (hd : 0 < d) (z : Fin (d * n) → R)
@@ -232,13 +232,13 @@ def hankelDataMatrix {d n : ℕ} (m : ℕ) {R : Type*} (_hd : 1 ≤ d) (x : ℕ 
 
 /-- Definitional expansion of `Papers.arxiv_2301_05504.hankelDataMatrix`. -/
 theorem hankelDataMatrix_def {d n : ℕ} (m : ℕ) {R : Type*} (hd : 1 ≤ d) (x : ℕ → Fin n → R) :
-    hankelDataMatrix m hd x = Matrix.of fun idx j ↦ hankelEmbed x (d - 1 + j.1) idx := rfl
+    hankelDataMatrix m hd x = Matrix.of fun idx j ↦ hankelEmbed x (d - 1 + j.1) idx := by rfl
 
 /-- Entrywise evaluation of `Papers.arxiv_2301_05504.hankelDataMatrix`. -/
 @[simp, grind =]
 theorem hankelDataMatrix_apply {d n : ℕ} (m : ℕ) {R : Type*} (hd : 1 ≤ d) (x : ℕ → Fin n → R)
     (idx : Fin (d * n)) (j : Fin (m - d)) :
-    hankelDataMatrix m hd x idx j = hankelEmbed x (d - 1 + j.1) idx := rfl
+    hankelDataMatrix m hd x idx j = hankelEmbed x (d - 1 + j.1) idx := by rfl
 
 /-- Block-coordinate evaluation of `Papers.arxiv_2301_05504.hankelDataMatrix`. -/
 theorem hankelDataMatrix_apply_finProdFinEquiv {d n : ℕ} (m : ℕ) {R : Type*} (hd : 1 ≤ d)
@@ -254,13 +254,13 @@ def hankelShiftMatrix {d n : ℕ} (m : ℕ) {R : Type*} (_hd : 1 ≤ d) (x : ℕ
 
 /-- Definitional expansion of `Papers.arxiv_2301_05504.hankelShiftMatrix`. -/
 theorem hankelShiftMatrix_def {d n : ℕ} (m : ℕ) {R : Type*} (hd : 1 ≤ d) (x : ℕ → Fin n → R) :
-    hankelShiftMatrix m hd x = Matrix.of fun idx j ↦ hankelEmbed x (d + j.1) idx := rfl
+    hankelShiftMatrix m hd x = Matrix.of fun idx j ↦ hankelEmbed x (d + j.1) idx := by rfl
 
 /-- Entrywise evaluation of `Papers.arxiv_2301_05504.hankelShiftMatrix`. -/
 @[simp, grind =]
 theorem hankelShiftMatrix_apply {d n : ℕ} (m : ℕ) {R : Type*} (hd : 1 ≤ d) (x : ℕ → Fin n → R)
     (idx : Fin (d * n)) (j : Fin (m - d)) :
-    hankelShiftMatrix m hd x idx j = hankelEmbed x (d + j.1) idx := rfl
+    hankelShiftMatrix m hd x idx j = hankelEmbed x (d + j.1) idx := by rfl
 
 /-- Block-coordinate evaluation of `Papers.arxiv_2301_05504.hankelShiftMatrix`. -/
 theorem hankelShiftMatrix_apply_finProdFinEquiv {d n : ℕ} (m : ℕ) {R : Type*} (hd : 1 ≤ d)
@@ -338,7 +338,7 @@ def hankelBlockDiagOp (d : ℕ) {n : ℕ} {R : Type*} [Mul R] [Zero R] [One R]
 theorem hankelBlockDiagOp_def (d : ℕ) {n : ℕ} {R : Type*} [Mul R] [Zero R] [One R]
     (A : Matrix (Fin n) (Fin n) R) :
     hankelBlockDiagOp d A =
-      Matrix.reindex finProdFinEquiv finProdFinEquiv ((1 : Matrix (Fin d) (Fin d) R) ⊗ₖ A) := rfl
+      Matrix.reindex finProdFinEquiv finProdFinEquiv ((1 : Matrix (Fin d) (Fin d) R) ⊗ₖ A) := by rfl
 
 /-- Block-coordinate evaluation of `Papers.arxiv_2301_05504.hankelBlockDiagOp`. -/
 @[simp, grind =]

@@ -16,7 +16,7 @@ public import PaperLib.Combinatorics.SimpleGraph.WeakDegeneracy
 
 This module formalizes under standard Lean axioms the explicit degree-lifting graph construction
 and regularity-lifting weak degeneracy bound from Section 3 of Yuxuan Yang, *Weak degeneracy of
-regular graphs* (`arXiv:2309.12670v1`).
+regular graphs* (`arXiv:2309.12670v2`).
 
 Given a simple graph `G` on `V` and `d : ℕ`, `Papers.arxiv_2309_12670.yangLiftGraph G d` is the
 simple graph on `V × Fin (d + 2)` obtained by taking `d + 1` disjoint copies of `G` on the nonzero
@@ -45,7 +45,7 @@ G.weakDegeneracy + 1`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2309.12670v1`, Section 3:
+Corresponds to `arXiv:2309.12670v2`, Section 3:
 - Explicit construction of $G'$ on $V(G) \times \{0, 1, \dots, d + 1\}$ (Figure 3):
   `yangLiftGraph`, `instDecidableRelYangLiftGraphAdj`, `yangLiftGraph_def`, `yangLiftGraph_adj`,
   `yangLiftGraph_adj_mk`, `yangLiftGraph_isIndepSet_zero`, `yangLiftGraph_comap_zero`,

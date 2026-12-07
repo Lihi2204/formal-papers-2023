@@ -1,8 +1,10 @@
 # Extremal Growth of Multiple Toeplitz Operators and Applications to Numerical Stability of Approximation Schemes
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled LaTeX source of Yash Rastogi, *Extremal Growth of Multiple Toeplitz Operators and Applications to Numerical Stability of Approximation Schemes* (`arXiv:2309.01759v1`, `sn-article.tex`), together with their formalized counterexamples and repairs.
+The notes below record mathematical discrepancies identified in the compiled LaTeX source of Yash Rastogi, *Extremal Growth of Multiple Toeplitz Operators and Applications to Numerical Stability of Approximation Schemes* (`arXiv:2309.01759v3`, `sn-article.tex`), together with their formalized counterexamples and repairs.
 
 ### 1. Section 4.3, Lemma 4.1 (Resolvent Conjugation Commutator Argument)
 
@@ -51,14 +53,14 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 - **Title**: *Extremal Growth of Multiple Toeplitz Operators and Applications to Numerical Stability of Approximation Schemes*
 - **Author(s)**: Yash Rastogi
 - **Copyright**: Copyright © 2023 Yash Rastogi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.01759 (`arXiv:2309.01759v1`); arXiv math.NA (2023)
+- **Source**: https://arxiv.org/abs/2309.01759 (`arXiv:2309.01759v3`); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This formalization covers all definitions, remarks, lemmas, propositions, theorems, and corollaries of Sections 2–7 of `arXiv:2309.01759v1` inside `namespace Papers.arxiv_2309_01759`, exported through [Papers/arxiv_2309_01759.lean](Papers/arxiv_2309_01759/). All theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers all definitions, remarks, lemmas, propositions, theorems, and corollaries of Sections 2–7 of `arXiv:2309.01759v3` inside `namespace Papers.arxiv_2309_01759`, exported through [Papers/arxiv_2309_01759.lean](Papers/arxiv_2309_01759/). All theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The paper investigates the quantitative relationship between the power bound
 $$M(A) = \sup_{n \ge 0} \lVert A^n \rVert$$

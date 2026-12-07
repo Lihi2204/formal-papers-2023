@@ -1,9 +1,0 @@
-✔ [8476/8480] Built Papers.arxiv_2306_01698.WiredMarkovChain (4.1s)
-✖ [8478/8480] Building Papers.arxiv_2306_01698.Hyperuniformity (4.5s)
-trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2306_01698/Hyperuniformity.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2306_01698/Hyperuniformity.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2306_01698/Hyperuniformity.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2306_01698/Hyperuniformity.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2306_01698/Hyperuniformity.setup.json --json
-error: Papers/arxiv_2306_01698/Hyperuniformity.lean:35:100: This line exceeds the 100 character limit, please shorten it!
-
-Note: This linter can be disabled with `set_option linter.style.longLine false`
-Some required targets logged failures:
-- Papers.arxiv_2306_01698.Hyperuniformity
-error: build failed

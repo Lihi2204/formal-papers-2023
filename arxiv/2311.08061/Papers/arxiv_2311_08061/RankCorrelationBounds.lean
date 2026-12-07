@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shital Saha and Suchandan Kayal,
 "Copula-based extropy measures, properties and dependence in bivariate distributions",
-arXiv:2311.08061 (v1), https://arxiv.org/abs/2311.08061.
+arXiv:2311.08061 (v2), https://arxiv.org/abs/2311.08061.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Daniels' Universal Inequality Between Spearman's Rho and Kendall's Tau
 
 This module formalizes Daniels' universal inequality (`\label{eq5.3}`, Daniels 1950; cited in
-Section 5, line 1044 of Saha and Kayal, `arXiv:2311.08061v1`), proving
+Section 5, line 1044 of Saha and Kayal, `arXiv:2311.08061v2`), proving
 `-1 ≤ 3 * τ - 2 * ρ ≤ 1` for every bivariate probability measure `π` with atom-free marginals
 (`daniels_ineq`) and for every copula `C` (`Copula.daniels_ineq`), together with `L^2`
 probability-integral-transform identities used in rank-correlation inequalities.

@@ -21,7 +21,7 @@ public import PaperLib.Combinatorics.SimpleGraph.RootedTreeAut
 Formalizes the preliminary definitions and foundational level-counting and closed-ball intersection
 bounds from Sections 1 and 2 (`main.tex:110, 219`) of Sandip
 Das, Sk Samim Islam, Ritam M Mitra, and Sanchita Paul, *Burning a binary tree and its
-generalization* (`arXiv:2308.02825v1`), on canonical `SimpleGraph` trees `(T, hT, o)`.
+generalization* (`arXiv:2308.02825v2`), on canonical `SimpleGraph` trees `(T, hT, o)`.
 
 ## Main declarations
 

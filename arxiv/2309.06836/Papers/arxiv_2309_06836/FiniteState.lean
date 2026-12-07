@@ -49,6 +49,15 @@ for finite-state quantum systems* (`arXiv:2309.06836v1`), under standard Lean ax
   `redRhoPlus`, `redRhoMinus`, `eigenvalueFinset_redSpinA`, `eigenvalueFinset_redSpinB`,
   `redSpin_satisfies_degeneracy_ineq`, `not_isStateDistinguishable_kirkwoodDiracDist2_redSpin`.
 
+## Source correspondence
+
+Corresponds to `umekawa-lee-hatano.tex` (`arXiv:2309.06836v1`):
+- Subsections 2.1, 3.2, and 3.4 (Equations (12), (21)–(22), and (48), lines 189, 234–245,
+  579–590, and 838): marginal consistency, Lie–Trotter limit, and Wigner non-discreteness.
+- Section 5, Subsections 5.1–5.2 (Propositions 5.1–5.2, Corollaries 5.1–5.2, and
+  Equations (160)–(171), lines 1511–1640): `kirkwoodDiracDist_eq_sum_delta`,
+  `dsupport_kirkwoodDiracDist_subset`, degeneracy bounds, and `redSpinA`/`redSpinB`.
+
 ## Formalization notes
 
 In Proposition 5.1, Equation (165) (lines 1560–1563) writes the `n`-observable Kirkwood-Dirac
@@ -782,8 +791,8 @@ theorem sum_kirkwoodDiracCoeff_eq_trace {n : ℕ} {m : Type*} [Fintype m] [Decid
     rw [← hlhs, h0, hrhs]
   rw [← Matrix.trace_sum, ← Finset.sum_mul, hsum1, Matrix.one_mul]
 
-/-- Erratum refutation (line 1561): the factorized product ansatz
-`∏_{k=1}^n ∑_l c_{kl} δ(x_k - α_{kl})` claimed in the proof of Proposition 5.1 fails for the
+/-- Printed-ansatz refutation (Equation (165), line 1561): the factorized product ansatz
+`∏_{k=1}^n ∑_l c_{kl} δ(x_k - α_{kl})` written in the proof of Proposition 5.1 fails for the
 spin-1/2 Kirkwood-Dirac distribution `K_{z+}` of `(J₁, J₂)`. -/
 theorem kirkwoodDirac_product_ansatz_counterexample :
     ¬ ∃ c : Fin 2 → ℝ → ℂ,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Szilárd Csaba László, "On the convergence
    of an inertial proximal algorithm with a Tikhonov regularization term", arXiv:2302.02115,
-   https://arxiv.org/abs/2302.02115v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.02115v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.Subdifferential
 
 Formalization of the two compiled remarks (`\label{comACR1}` and the unregularized weak
 convergence remark) from Szilárd Csaba László's preprint *On the convergence of an inertial
-proximal algorithm with a Tikhonov regularization term* (`arXiv:2302.02115v1`): when $c = 0$ (no
+proximal algorithm with a Tikhonov regularization term* (`arXiv:2302.02115v4`): when $c = 0$ (no
 Tikhonov regularization, so $c_k \equiv 0$ and the parameter $p$ drops out), all rates, weighted
 summability estimates, and weak convergence to a global minimizer hold without any restriction on
 $p$ (and in particular without requiring $c > q(1 - q)$ when $p = 2$). All results are proved under

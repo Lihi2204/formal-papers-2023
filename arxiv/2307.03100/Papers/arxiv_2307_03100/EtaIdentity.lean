@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. S. Dowker, "Note on a numerical equality
-   regarding the eta invariant on Berger spheres", arXiv:2307.03100 (v1),
+   regarding the eta invariant on Berger spheres", arXiv:2307.03100 (v2),
    https://arxiv.org/abs/2307.03100. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.RingTheory.PowerSeries.Derivative
 
 This module formalizes under standard Lean axioms the core equivalence, analytic generating
 series, spin-factor identity, and benchmark evaluations of J. S. Dowker, *"Note on a numerical
-equality regarding the eta invariant on Berger spheres"*, `arXiv:2307.03100v1`:
+equality regarding the eta invariant on Berger spheres"*, `arXiv:2307.03100v2`:
 
 1. **Three independent definitions of the Berger-sphere Dirac $\eta$-invariant and their
    equivalence**:
@@ -88,7 +88,7 @@ equality regarding the eta invariant on Berger spheres"*, `arXiv:2307.03100v1`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.03100v1`):
+- `main.tex` (`arXiv:2307.03100v2`):
   - Section 1, round-sphere vanishing (line 2364): `bergerEta_zero_right`.
   - Section 2, eq. `(Wein)` and monomial scaling (lines 2386–2400): `weingartSeries`,
     `bergerEta`, `weingartSeries_eq`, `weingartGenFun`,

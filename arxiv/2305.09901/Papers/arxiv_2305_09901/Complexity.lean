@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yushen Huang, Ertai Luo, Stanley Bak, Yifan
    Sun, "On the Difficulty of Intersection Checking with Polynomial Zonotopes", arXiv:2305.09901
-   (v1), https://arxiv.org/abs/2305.09901. Public domain dedication under CC0 1.0
+   (v2), https://arxiv.org/abs/2305.09901. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # NP-Completeness of Bilinear Polynomial Zonotope Optimization and Halfspace Checking
 
 Formalizes the Karp reductions and $\mathrm{NP}$-hardness / $\mathrm{NP}$-completeness results of
-Section 3 of `arXiv:2305.09901v1` under standard Lean axioms:
+Section 3 of `arXiv:2305.09901v2` under standard Lean axioms:
 - **Karp reduction & $\mathrm{NP}$-completeness (Theorem 1)**: `rowMajorEdgeList`,
   `rowMajorBipartiteOptPZ`, `edgeBipartizationToBilinearPZOpt`,
   `edgeBipartizationToBilinearPZOpt_mem_iff`,
@@ -48,7 +48,7 @@ Section 3 of `arXiv:2305.09901v1` under standard Lean axioms:
 
 ## Source correspondence
 
-- `problem_formulation.tex` (Section 3, `arXiv:2305.09901v1`):
+- `problem_formulation.tex` (Section 3, `arXiv:2305.09901v2`):
   - Theorem 1 (lines 104–167): `edgeBipartizationToBilinearPZOpt`,
     `edgeBipartizationToBilinearPZOpt_mem_iff`,
     `computableInPolyTime_edgeBipartizationToBilinearPZOpt`, `bilinearPZOptLanguage_isNPHard`,

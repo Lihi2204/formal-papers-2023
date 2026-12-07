@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marta Zagorowska, Paola Falugi, Edward
    O'Dwyer, Eric C. Kerrigan, "Automatic scenario generation for efficient solution of robust
-   optimal control problems", arXiv:2303.08540 (v1), https://arxiv.org/abs/2303.08540, DOI:
+   optimal control problems", arXiv:2303.08540 (v3), https://arxiv.org/abs/2303.08540, DOI:
    https://doi.org/10.1002/rnc.7038. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 # Inexact Local Reduction, Scenario Similarity, and Constraint-Violation Bounds
 
 Formalization of Section 3.5.1 (Definition 3.1, Algorithm 3, Theorem 3.3, Theorem 3.4, and
-Equations (20)–(32)) of Zagorowska, Falugi, O'Dwyer, and Kerrigan (`arXiv:2303.08540v1`) under
+Equations (20)–(32)) of Zagorowska, Falugi, O'Dwyer, and Kerrigan (`arXiv:2303.08540v3`) under
 standard Lean axioms: scenario similarity (`AreSimilarScenarios`), tolerance-filtered inexact local
 reduction (`RobustControlProblem.IsInexactLocalReductionSeq` with `finite_H`,
 `isRobustToScenarios`, `isRobustSolution_or_exists_similar_of_stationary`), uniform stage-constraint

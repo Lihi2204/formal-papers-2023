@@ -21,34 +21,34 @@ import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Sharpness Counterexamples for Section 5 and Appendix G (FedDRO)
+# Sharpness Counterexamples for Section 5 and Appendix F (FedDRO)
 
 Constructs four genuine Algorithm 2 (`FedDRO`) counterexamples on `(FedDROHistSpace,
 fedDROHistMeasure)` under standard Lean axioms establishing that the unrepaired statements of
-Theorem 5.1, Theorem G.1, Lemma G.3, Lemma G.5, Lemma G.6, and Theorem G.7 in arXiv:2311.12652v1
+Theorem 5.1, Theorem F.1, Lemma F.2, Lemma F.4, Lemma F.5, and Theorem F.6 in arXiv:2311.12652v1
 each fail under their stated assumptions without the sharp hypothesis repairs proved in
 `DescentLemmas`:
 
-* `descent_phi_unrepaired_false_of_bg_lt_one` (App. G, Lem. G.3):
+* `descent_phi_unrepaired_false_of_bg_lt_one` (App. F, Lem. F.2):
   the unrepaired coefficient $4 B_g^4 L_f^2 \eta^t$ on the $\bar{y}^t$ tracking error (in place of
   $4 B_g^2 L_f^2 \eta^t$) fails when $B_g = 1 / 10 < 1$.
 * `radSyncH`, `radSyncF`, `radSyncG`, `radSyncGradHStoch`, `radSyncGStoch`, `radSyncAdjJacGStoch`,
-  `descent_y_unrepaired_false_at_sync` (App. G, Lem. G.5):
+  `descent_y_unrepaired_false_at_sync` (App. F, Lem. F.4):
   the unrepaired inner-embedding recursion omits client-drift reset across synchronization rounds
   $(t + 1) \bmod I = 0$ and fails under $B_g = 1 \ge 1$, $T = 800 \ge T_{\mathrm{th}}$, and
   $\beta \in (0, 1)$.
-* `descent_potential_unrepaired_false_of_beta_gt_one` (App. G, Lem. G.6 & Thm. G.7):
+* `descent_potential_unrepaired_false_of_beta_gt_one` (App. F, Lem. F.5 & Thm. F.6):
   both the one-step and telescoped Lyapunov potential bounds fail when $\beta = c_\beta \eta = 10 >
   1$ despite $T = 1600 \ge T_{\mathrm{th}}$ and all stated step-size bounds holding.
-* `fedDRO_convergence_unrepaired_false_of_beta_gt_one` (Sec. 5, Thm. 5.1, `\label{Thm: FL}` &
-  App. G, Thm. G.1):
-  both the main-text Theorem 5.1 stationarity bound and the Appendix G Theorem G.1 stationarity
+* `fedDRO_convergence_unrepaired_false_of_beta_gt_one` (Sec. 5, Thm. 5.1 &
+  App. F, Thm. F.1):
+  both the main-text Theorem 5.1 stationarity bound and the Appendix F Theorem F.1 stationarity
   bound are strictly violated when $T = 4 \times 10^8 \ge T_{\mathrm{th}}$ omits $\beta \le 1$
   ($\beta = 2 > 1$), producing a persistent 2-cycle in $\bar{y}^t$ that freezes $\bar{x}^t$ at a
   point of unit gradient norm.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators Gradient InnerProductSpace
@@ -64,7 +64,7 @@ private lemma integral_const_prob {α : Type*} {_ : MeasurableSpace α} (μ : Me
     [IsProbabilityMeasure μ] (c : ℝ) : (∫ _ : α, c ∂μ) = c := by
   rw [integral_const, probReal_univ, one_smul]
 
-/-! ## Section 1: Lemma G.3 Counterexample (`descent_phi_unrepaired_false_of_bg_lt_one`) -/
+/-! ## Section 1: Lemma F.2 Counterexample (`descent_phi_unrepaired_false_of_bg_lt_one`) -/
 
 private noncomputable def sinOuter1D (y : ℝ^1) : ℝ := Real.sin (y 0)
 private lemma gradient_sinOuter1D (y : ℝ^1) : gradient sinOuter1D y = vec1 (Real.cos (y 0)) :=
@@ -84,7 +84,7 @@ private lemma lipAssump_bg_lt_one :
     fun _ ↦ ⟨by norm_num, fun x₁ x₂ ↦ by
       rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num)]⟩⟩
 
-/-- Counterexample on `fedDROHistMeasure` demonstrating that the unrepaired Lemma G.3 bound (with
+/-- Counterexample on `fedDROHistMeasure` demonstrating that the unrepaired Lemma F.2 bound (with
 coefficient $4 B_g^4 L_f^2 \eta^0$ on the $\bar{y}^0$ tracking error in place of
 $4 B_g^2 L_f^2 \eta^0$, `main.tex` lines 961–964) is strictly violated when $B_g = 1/10 < 1$. -/
 theorem descent_phi_unrepaired_false_of_bg_lt_one :
@@ -172,25 +172,25 @@ theorem descent_phi_unrepaired_false_of_bg_lt_one :
   rw [integral_const_prob, integral_const_prob, integral_const_prob, integral_const_prob, sub_self]
   dsimp only [η]; nlinarith
 
-/-! ## Section 2: Lemma G.5 Synchronization Counterexample (`descent_y_unrepaired_false_at_sync`) -/
+/-! ## Section 2: Lemma F.4 Synchronization Counterexample (`descent_y_unrepaired_false_at_sync`) -/
 
 /-- Two-client linear local objectives $h_0(x) = x_0$, $h_1(x) = -x_0$. -/
 def radSyncH (k : Fin 2) (x : ℝ^1) : ℝ := if k = 0 then x 0 else -(x 0)
 
 /-- Unfolding lemma for `radSyncH`. -/
-theorem radSyncH_def (k : Fin 2) (x : ℝ^1) : radSyncH k x = if k = 0 then x 0 else -(x 0) := rfl
+theorem radSyncH_def (k : Fin 2) (x : ℝ^1) : radSyncH k x = if k = 0 then x 0 else -(x 0) := by rfl
 
 /-- Zero outer function $f(y) = 0$ for the synchronization counterexample. -/
 def radSyncF (_ : ℝ^1) : ℝ := 0
 
 /-- Unfolding lemma for `radSyncF`. -/
-theorem radSyncF_def (y : ℝ^1) : radSyncF y = 0 := rfl
+theorem radSyncF_def (y : ℝ^1) : radSyncF y = 0 := by rfl
 
 /-- Zero mean inner mappings $g_k(x) = 0$ for the synchronization counterexample. -/
 def radSyncG (_ : Fin 2) (_ : ℝ^1) : ℝ^1 := 0
 
 /-- Unfolding lemma for `radSyncG`. -/
-theorem radSyncG_def (k : Fin 2) (x : ℝ^1) : radSyncG k x = 0 := rfl
+theorem radSyncG_def (k : Fin 2) (x : ℝ^1) : radSyncG k x = 0 := by rfl
 
 /-- Exact local gradient estimator for `radSyncH`. -/
 noncomputable def radSyncGradHStoch (k : Fin 2) (x : ℝ^1) (_ : Unit) : ℝ^1 :=
@@ -198,7 +198,7 @@ noncomputable def radSyncGradHStoch (k : Fin 2) (x : ℝ^1) (_ : Unit) : ℝ^1 :
 
 /-- Unfolding lemma for `radSyncGradHStoch`. -/
 theorem radSyncGradHStoch_def (k : Fin 2) (x : ℝ^1) (u : Unit) :
-    radSyncGradHStoch k x u = gradient (radSyncH k) x := rfl
+    radSyncGradHStoch k x u = gradient (radSyncH k) x := by rfl
 
 /-- Zero-mean Rademacher stochastic inner mapping $g_k(x; b) = \mathrm{radSign}(b)\sin x_0$. -/
 noncomputable def radSyncGStoch (_ : Fin 2) (x : ℝ^1) (b : Bool) : ℝ^1 :=
@@ -206,7 +206,7 @@ noncomputable def radSyncGStoch (_ : Fin 2) (x : ℝ^1) (b : Bool) : ℝ^1 :=
 
 /-- Unfolding lemma for `radSyncGStoch`. -/
 theorem radSyncGStoch_def (k : Fin 2) (x : ℝ^1) (b : Bool) :
-    radSyncGStoch k x b = vec1 (radSign b * Real.sin (x 0)) := rfl
+    radSyncGStoch k x b = vec1 (radSign b * Real.sin (x 0)) := by rfl
 
 /-- Samplewise adjoint Jacobian $(\mathrm{radSign}(b)\cos x_0)\,\mathrm{id}$ of `radSyncGStoch`. -/
 noncomputable def radSyncAdjJacGStoch (_ : Fin 2) (x : ℝ^1) (b : Bool) : ℝ^1 →L[ℝ] ℝ^1 :=
@@ -215,7 +215,7 @@ noncomputable def radSyncAdjJacGStoch (_ : Fin 2) (x : ℝ^1) (b : Bool) : ℝ^1
 /-- Unfolding lemma for `radSyncAdjJacGStoch`. -/
 theorem radSyncAdjJacGStoch_def (k : Fin 2) (x : ℝ^1) (b : Bool) :
     radSyncAdjJacGStoch k x b =
-      (radSign b * Real.cos (x 0)) • ContinuousLinearMap.id ℝ (ℝ^1) := rfl
+      (radSign b * Real.cos (x 0)) • ContinuousLinearMap.id ℝ (ℝ^1) := by rfl
 
 private lemma gradient_radSyncF (y : ℝ^1) : gradient radSyncF y = 0 :=
   (gradient_fin1_of_hasDerivAt y (hasDerivAt_const (y 0) (0 : ℝ))).trans vec1_zero
@@ -352,11 +352,11 @@ private lemma integral_radSync_batch_sq :
     integral_add (integrable_const _) (hcross_int.const_mul _), integral_const_prob,
     integral_const_mul, hcross_eq, mul_zero, add_zero]
 
-/-- Counterexample on the two-client Rademacher process demonstrating that the unrepaired Lemma G.5
+/-- Counterexample on the two-client Rademacher process demonstrating that the unrepaired Lemma F.4
 bound (`main.tex` lines 1179–1183, 1250–1252) is strictly violated on a synchronization step
 $(t + 1) \bmod I = 0$ under Assumptions 1–3 and the exact step-size, momentum, and horizon regime
 ($T \ge T_{\mathrm{th}}$, $\eta = \sqrt{|b|K/T}$, $\beta = c_\beta \eta \in (0, 1)$, $B_g \ge 1$)
-of Theorem G.1. -/
+of Theorem F.1. -/
 theorem descent_y_unrepaired_false_at_sync :
     ∃ (h : Fin 2 → ℝ^1 → ℝ) (f : ℝ^1 → ℝ) (g : Fin 2 → ℝ^1 → ℝ^1)
       (gradHStoch : Fin 2 → ℝ^1 → Unit → ℝ^1) (gStoch : Fin 2 → ℝ^1 → Bool → ℝ^1)
@@ -536,7 +536,7 @@ theorem descent_y_unrepaired_false_at_sync :
       1 / 2 from hdrift10]
   simp_rw [hη_val, hβ_val]; nlinarith
 
-/-! ## Section 3: Lemma G.6 & Theorem G.7 Potential Counterexample
+/-! ## Section 3: Lemma F.5 & Theorem F.6 Potential Counterexample
 (`descent_potential_unrepaired_false_of_beta_gt_one`) -/
 
 private noncomputable def highCurvCosF (y : ℝ^1) : ℝ := (1 / 10 : ℝ) * (1 - Real.cos (10 * y 0))
@@ -577,10 +577,10 @@ private lemma lipAssump_beta_gt_one :
     fun _ ↦ ⟨zero_lt_one, fun _ _ ↦ by simp⟩⟩
 
 /-- Counterexample on `fedDROHistMeasure` demonstrating that both the one-step potential descent
-bound of Lemma G.6 (`main.tex` lines 1264–1274) and the telescoped potential bound of Theorem G.7
+bound of Lemma F.5 (`main.tex` lines 1264–1274) and the telescoped potential bound of Theorem F.6
 (`main.tex` lines 1297–1308) are strictly violated when $\beta = c_\beta \eta = 10 > 1$, even when
-Assumptions 1–3, $B_g \ge 1$, both step-size upper bounds of Lemma G.6, the step-size bound of
-Theorem G.7, and $T = 1600 \ge T_{\mathrm{th}}$ of Theorem G.1 all hold simultaneously. -/
+Assumptions 1–3, $B_g \ge 1$, both step-size upper bounds of Lemma F.5, the step-size bound of
+Theorem F.6, and $T = 1600 \ge T_{\mathrm{th}}$ of Theorem F.1 all hold simultaneously. -/
 theorem descent_potential_unrepaired_false_of_beta_gt_one :
     ∃ (h : Fin 1 → ℝ^1 → ℝ) (f : ℝ^1 → ℝ) (g : Fin 1 → ℝ^1 → ℝ^1)
       (gradHStoch : Fin 1 → ℝ^1 → Unit → ℝ^1) (gStoch : Fin 1 → ℝ^1 → Unit → ℝ^1)
@@ -746,7 +746,7 @@ theorem descent_potential_unrepaired_false_of_beta_gt_one :
     integral_const_prob, Finset.sum_const_zero, hV_eq, hη_val, phiSmoothConst_def]
   push_cast; refine ⟨by nlinarith, lt_of_lt_of_le (by nlinarith) hV1_le⟩
 
-/-! ## Section 4: Theorem 5.1 & Theorem G.1 Stationarity Counterexample
+/-! ## Section 4: Theorem 5.1 & Theorem F.1 Stationarity Counterexample
 (`fedDRO_convergence_unrepaired_false_of_beta_gt_one`) -/
 
 private noncomputable def veryHighCurvCosF (y : ℝ^1) : ℝ :=
@@ -793,7 +793,7 @@ private lemma lipAssump_conv_beta_gt_one :
     fun _ ↦ ⟨zero_lt_one, fun _ _ ↦ by simp⟩⟩
 
 /-- Counterexample on `fedDROHistMeasure` demonstrating that the main stationarity convergence
-bounds of both Theorem G.1 (`main.tex` lines 932–946) and Theorem 5.1 (`main.tex` lines 536–547,
+bounds of both Theorem F.1 (`main.tex` lines 932–946) and Theorem 5.1 (`main.tex` lines 536–547,
 1399–1404) are strictly violated when $T = 4 \times 10^8 \ge T_{\mathrm{th}}$ omits $\beta \le 1$:
 with $\beta = c_\beta \eta = 2 > 1$, the inner-embedding tracker $\bar{y}^t$ oscillates in a
 period-2 cycle between $0$ and $\mathrm{vec1}(\pi / 100)$ where $\nabla f(\bar{y}^t) = 0$, freezing

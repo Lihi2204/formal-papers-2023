@@ -9,8 +9,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richeek Das, Aaron Jerry Ninan, Adithya
    Bhaskar, Ajit Rajwade, "Performance Bounds for LASSO under Multiplicative Noise: Applications
-   to Pooled RT-PCR Testing", arXiv:2305.17429v1 (staged May 27, 2023 source),
-   https://arxiv.org/abs/2305.17429v1, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
+   to Pooled RT-PCR Testing", arXiv:2305.17429v2 (staged May 27, 2023 source),
+   https://arxiv.org/abs/2305.17429v2, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.Moments.Bernstein
 /-!
 # Concentration Inequalities for Multiplicative Log-Normal RT-PCR Lasso
 
-High-probability concentration lemmas from Das–Ninan–Bhaskar–Rajwade (`arXiv:2305.17429v1`),
+High-probability concentration lemmas from Das–Ninan–Bhaskar–Rajwade (`arXiv:2305.17429v2`),
 *Performance Bounds for LASSO under Multiplicative LogNormal Noise: Applications to Pooled RT-PCR
 Testing*, `supplemental.tex` Sec. 3:
 
@@ -75,37 +75,39 @@ Testing*, `supplemental.tex` Sec. 3:
 
 Corresponds to `supplemental.tex` (Sec. 3):
 
-* `\label{lemma:bernsteinbernoulli}`, `\label{bernoullibernstein}`:
+* `Supplemental Lemma 4`, `Supplemental Eq. (42)`:
   `Papers.arxiv_2305_17429.measureReal_sum_ge_and_le_neg_of_abs_le`,
   `Papers.arxiv_2305_17429.measureReal_sum_bernoulli_sub_quantile_le`.
-* `\label{T2interbound}`: `Papers.arxiv_2305_17429.surrogateGramError_mulVec_tail`,
+* `Supplemental Lemma 1`: `Papers.arxiv_2305_17429.surrogateGramError_mulVec_tail`,
   `Papers.arxiv_2305_17429.exists_surrogateGramError_mulVec_tail`.
-* `\label{t1kboundmain}`, `\label{eqn:t1Wx1}`:
+* `Supplemental Eq. (36)`, `Supplemental Eq. (40)`:
   `Papers.arxiv_2305_17429.rtPcrSurrogate_t1_coord_tail`,
   `Papers.arxiv_2305_17429.rtPcrSurrogate_t1_sup_xStar_tail`.
-* `\label{eqn:l1sumrel}`, `\label{t1infty}`:
+* `Supplemental Eq. (45)`, `Supplemental Eq. (49)`:
   `Papers.arxiv_2305_17429.bernoulli_sum_mul_xStar_lower_tail`,
   `Papers.arxiv_2305_17429.rtPcrLinearized_sum_Ax_upper_tail`,
   `Papers.arxiv_2305_17429.vecL1Norm_le_rtPcrSignalL1Est_tail`,
   `Papers.arxiv_2305_17429.rtPcrSurrogate_t1_sup_est_tail`.
-* `\label{lemma:T2}`, `\label{t2bound}`:
+* `Supplemental Lemma 5`, `Supplemental Eq. (50)`:
   `Papers.arxiv_2305_17429.rtPcrSurrogate_t2_sup_est_tail`,
   `Papers.arxiv_2305_17429.exists_rtPcrSurrogate_t2_sup_est_tail`.
 
 ## Formalization notes
 
-* `\label{basicbernstein}` (`supplemental.tex:582`): general zero-mean bounded independent
+* `Supplemental Eq. (41)` (`supplemental.tex:582`): general zero-mean bounded independent
   variables need not have equal upper and lower tail probabilities (`P(S ≥ t) = P(S ≤ -t)` fails
   for asymmetric variables such as centered `Ber(q)` with `q ≠ 1/2`); both tails satisfy the
   Bernstein upper bound separately
   (`Papers.arxiv_2305_17429.measureReal_sum_ge_and_le_neg_of_abs_le`).
-* `\label{t1kmod}` (`supplemental.tex:528`): non-strict `≥` on the failure event fails when the
-  conditional variance vanishes; strict `<` holds unconditionally (giving `≤` on the good
+* `Supplemental Eq. (38)` (`supplemental.tex:528`): non-strict `≥` on the failure event fails when
+  the conditional variance vanishes; strict `<` holds unconditionally (giving `≤` on the good
   complement, used in `Papers.arxiv_2305_17429.rtPcrSurrogate_t1_sup_xStar_tail`, while
-  `Papers.arxiv_2305_17429.rtPcrSurrogate_t1_coord_tail` proves `\label{t1kboundmain}` verbatim
-  from the repaired `\label{eq:ryaxmod}`).
-* `\label{1ax}` (`supplemental.tex:636`): strict `<` fails when `xStar = 0` or `A *ᵥ xStar = 0`;
-  repaired with `≤`.
+  `Papers.arxiv_2305_17429.rtPcrSurrogate_t1_coord_tail` proves `Supplemental Eq. (36)` verbatim
+  from the repaired `Supplemental Eq. (35)`).
+* `Supplemental Eq. (47)` (`supplemental.tex:636`): under `Supplemental Eq. (46)`
+  (`nq ≥ 4 max(q, 1 - q) θ`), strict `<` holds for `xStar ≠ 0`, `σ > 0` and fails only at
+  the degenerate boundary `xStar = 0` or `σ = 0`; `rtPcrLinearized_sum_Ax_upper_tail` proves the
+  unconditional `≤` form without `Supplemental Eq. (46)`.
 -/
 
 public section

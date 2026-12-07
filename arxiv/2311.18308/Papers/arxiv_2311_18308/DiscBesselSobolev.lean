@@ -37,7 +37,7 @@ the open 2D disc $D_0 = \{x \in \mathbb{R}^2 \mid \|x\| < R_0\}$ extends smoothl
 $\mathbb{R}^2$ as a finite linear combination of canonical unit-disk Bessel eigenmodes
 `Real.unitDiskBesselCosMode` and `Real.unitDiskBesselSinMode`, and hence lies in
 $W^{k,2}(D_0)$ for every $k \in \mathbb{N}$ ($H^2(D_0) \cap H^\infty(D_0)$) in Section 3 of
-Yongqian Han (`arXiv:2311.18308v1`), under standard Lean axioms.
+Yongqian Han (`arXiv:2311.18308v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Yongqian Han (`arXiv:2311.18308v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3 of `main.tex` (`arXiv:2311.18308v1`, lines 395–420):
+* Section 3 of `main.tex` (`arXiv:2311.18308v2`, lines 395–420):
   2D disc Dirichlet eigenfunctions belong to $H^2(D_0) \cap H^\infty(D_0)$.
 
 ## Formalization Notes

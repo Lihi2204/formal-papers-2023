@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,12 +23,12 @@ Compactness and convexity of `ocpControlSet`, control-affine decomposition
 `ocpField_eq_controlAffine`, joint `ContDiff` smoothness, running-cost `IntervalIntegrable` guard,
 global Carathéodory well-posedness and positive invariance in `coinfOmega`, mosquito-total
 conservation along `IsOCPSolution`, and formal refutation of fixed terminal reachability
-(`X(T) = X_f` in `\label{model_ocp}`).
+(`X(T) = X_f` in Eq. (4.1)).
 
 ## Formalization Notes
 
-* `\label{model_ocp}` (`Template3.tex:877`) prescribes a fixed terminal condition `X(T) = X_f`,
-  whereas `\label{Prop_existence_OCP}` (`Template3.tex:907`) and `\label{Prop-OCP-2}` /
+* Eq. (4.1) (`Template3.tex:877`) prescribes a fixed terminal condition `X(T) = X_f`,
+  whereas Proposition 4 (`Template3.tex:907`) and Proposition 5 /
   Appendix A.8 (`Template3.tex:919, 1498`, `p_i(T) = 0`) use the free-terminal problem from
   `X(0) = X₀`. Moreover, `isOCPSolution_mosquito_sum_eq_div` shows `S_m(t) + I_m(t) = Λ_m / μ_m`
   is invariant when `S_m(0) + I_m(0) = Λ_m / μ_m`, making strictly interior states
@@ -400,7 +400,7 @@ theorem intervalIntegrable_ocpLagrangian
     (hsq_int 1 d₂)).add (hsq_int 2 d₃)).congr fun t _ ↦ by simp [ocpLagrangian_def]
 
 /-- **Global existence, uniqueness, `coinfOmega` positive invariance, and Lagrangian integrability**
-for the controlled HIV/ZIKV system `\label{model_ocp}` under any Lebesgue-measurable admissible
+for the controlled HIV/ZIKV system Eq. (4.1) under any Lebesgue-measurable admissible
 control `η` on `[0, T]`. -/
 theorem existsUnique_isOCPSolution
     {Λ β_m β_z β_h σ₁ σ₂ μ μ_z μ_h μ_hz δ_z ω₁ ω₂ ε Λ_m α_m μ_m
@@ -561,7 +561,7 @@ theorem existsUnique_isOCPSolution
     rw [uIcc_of_le ht.1] at hs; rw [ODE.clampCube_eq_self hB_big (hX_big s ⟨hs.1, hs.2.trans ht.2⟩)]
   exact fun t ht ↦ (hY_eq ht).trans (hX_eq ht).symm
 
-/-- Along any admissible Carathéodory solution `X` of the controlled system `\label{model_ocp}`
+/-- Along any admissible Carathéodory solution `X` of the controlled system Eq. (4.1)
 with initial total mosquito population `X₀ 6 + X₀ 7 = Λ_m / μ_m` (`0 < μ_m`), the total mosquito
 population remains identically invariant: `X t 6 + X t 7 = Λ_m / μ_m` for all `t ∈ Icc 0 T`. -/
 theorem isOCPSolution_mosquito_sum_eq_div
@@ -639,7 +639,7 @@ theorem isOCPSolution_mosquito_sum_eq_div
   linarith
 
 /-- Positive-parameter refutation of the fixed terminal-state constraint `X(T) = X_f` in
-`\label{model_ocp}` (`Template3.tex:877`): for `X₀ = coinfDFE 8 1 4 1 ∈ coinfOmega` (`N_m(0) = 4`),
+Eq. (4.1) (`Template3.tex:877`): for `X₀ = coinfDFE 8 1 4 1 ∈ coinfOmega` (`N_m(0) = 4`),
 the strictly positive interior target `X_f = (1, …, 1) ∈ coinfOmega` (`N_m = 2`) is unreachable at
 `T = 1` under any admissible control `η` and solution `X` satisfying `IsOCPSolution`. -/
 theorem exists_ocp_terminal_state_unreachable :

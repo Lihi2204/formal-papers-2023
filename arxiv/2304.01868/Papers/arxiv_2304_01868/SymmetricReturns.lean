@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Przemysław Berk, Frank Trujillo, "On the
    ergodicity of infinite antisymmetric extensions of symmetric IETs", arXiv:2304.01868,
-   https://arxiv.org/abs/2304.01868v1, DOI: https://doi.org/10.4171/jems/1635. Original paper
+   https://arxiv.org/abs/2304.01868v4, DOI: https://doi.org/10.4171/jems/1635. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2304_01868.Defs
 Formalizes the combinatorial structure of minimal symmetric returns along Rauzy–Veech orbits of
 symmetric interval exchange transformations, used to prove the center-position renormalization
 lemma in Przemysław Berk and Frank Trujillo, *"On the ergodicity of infinite antisymmetric
-extensions of symmetric IETs"* (`arXiv:2304.01868v1`, *J. Eur. Math. Soc.*, 2025), under standard
+extensions of symmetric IETs"* (`arXiv:2304.01868v4`, *J. Eur. Math. Soc.*, 2025), under standard
 Lean axioms:
 
 1. **Deletion invariants and first bottom-return rigidity**:
@@ -50,7 +50,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `one-half_v6_essential_one.tex` (`arXiv:2304.01868v1`), Section 6
+- `one-half_v6_essential_one.tex` (`arXiv:2304.01868v4`), Section 6
   (`\label{sc:centers}`, combinatorial prerequisite for Lemma 6.1
   `\label{lem: positions_of_centers}`).
 

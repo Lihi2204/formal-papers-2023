@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.MeasurableSpace.Analytic
 /-!
 # Parabolic Graph Dimension of Fractional Brownian Motion (`arXiv:2312.13800`, Remark 7.3)
 
-This module formalizes Remark 7.3 of Kern–Pleschberger (`arXiv:2312.13800v1`, `main.tex:956-975`)
+This module formalizes Remark 7.3 of Kern–Pleschberger (`arXiv:2312.13800v2`, `main.tex:956-975`)
 together with the underlying Euclidean graph Hausdorff dimension formula for $d$-dimensional
 fractional Brownian motion $B^H$ of Hurst index $H \in (0, 1]$ (`[NeZero d]`, $\alpha = 1 / H$),
 all proved directly under standard Lean axioms.

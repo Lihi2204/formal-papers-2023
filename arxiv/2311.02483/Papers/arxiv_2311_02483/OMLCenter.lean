@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu, "Centers of
-   quantum-Wajsberg algebras", arXiv:2311.02483v1, https://arxiv.org/abs/2311.02483. Public domain
+   quantum-Wajsberg algebras", arXiv:2311.02483v2, https://arxiv.org/abs/2311.02483. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -17,7 +17,7 @@ public import PaperLib.Order.Lattice.InvolutionKleeneLattice
 # The OML-Center of Quantum-Wajsberg Algebras
 
 This module formalizes Section 5 (*The OML-center of quantum-Wajsberg algebras*) of L. C. Ciungu,
-*Centers of quantum-Wajsberg algebras* (`arXiv:2311.02483v1`) on canonical
+*Centers of quantum-Wajsberg algebras* (`arXiv:2311.02483v2`) on canonical
 `QuantumWajsbergAlgebra`, `Ortholattice`, `ComplOrthomodularLattice`, and `OrthomodularLattice`
 carriers under standard Lean axioms.
 
@@ -55,7 +55,7 @@ $x = x^* \to x$.
 ## Source correspondence
 
 Corresponds to Section 5 of L. C. Ciungu, *Centers of quantum-Wajsberg algebras*
-(`arXiv:2311.02483v1`) (Example 5.13 and Remark 5.14 are formalized in `Examples.lean`):
+(`arXiv:2311.02483v2`) (Example 5.13 and Remark 5.14 are formalized in `Examples.lean`):
 
 - Section 5 inline (`main.tex` line 788): `zero_mem_omlCenterSet`, `one_mem_omlCenterSet`.
 - Lemma 5.1: `bCompl_mem_omlCenterSet`, `bCompl_mem_omlCenterSet_iff`,

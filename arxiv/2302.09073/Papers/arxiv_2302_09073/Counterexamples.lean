@@ -26,16 +26,16 @@ witnessing the Section 2--3 repairs documented in `README.md#formalization-notes
 standing and local hypotheses of Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`):
 
 1. `rem1_and_lemAux1_2_counterexample`: reversed complementary Simonenko inequalities in
-   `Remark \ref{rem1}` (`main.tex:467-468`) and `Lemma \ref{Aux1}(2)` (`main.tex:853`).
-2. `lem1_5_counterexample`: omitted complementary tildes on `(g^-, g^+)` in `Lemma \ref{lem1}(5)`
+   `Remark 2.4` (`main.tex:467-468`) and `Lemma 4.2(2)` (`main.tex:853`).
+2. `lem1_5_counterexample`: omitted complementary tildes on `(g^-, g^+)` in `Lemma 2.5(5)`
    (`main.tex:502-505`).
-3. `lem55_counterexample`: failure of `Lemma \ref{lem55}` (`main.tex:521-523`) for `g^- = 3 / 2 < 2`
+3. `lem55_counterexample`: failure of `Lemma 2.8` (`main.tex:521-523`) for `g^- = 3 / 2 < 2`
    without radial density monotonicity `MonotoneOn (a x y) (Ioi 0)`.
 4. `thm2_and_thm1_without_twoPointA1_counterexample`: failure of both bounded-domain
-   `Theorem \ref{thm2}(1)` and whole-space `Theorem \ref{thm1}(1)` (`main.tex:316-318, 575-579`)
+   `Theorem 2.13(1)` and whole-space `Theorem 1.1(1)` (`main.tex:316-318, 575-579`)
    when two-point `(A1)` continuity is omitted.
 5. `lem2_2_without_subcritical_upper_counterexample`: failure of polynomial upper scaling for
-   `\widehat{G}_x^*` (`Lemma \ref{lem2}(2)`, `main.tex:554-558`) when `s * g^+ < d` is omitted.
+   `\widehat{G}_x^*` (`Lemma 2.10(2)`, `main.tex:554-558`) when `s * g^+ < d` is omitted.
 -/
 
 namespace Papers.arxiv_2302_09073
@@ -179,10 +179,10 @@ theorem lipschitz_radial_tent_ce {d : ℕ} (c : EuclideanSpace ℝ (Fin d))
       ≤ H * (k * ‖x - y‖) := mul_le_mul_of_nonneg_left h0 hH.le
     _ = k * H * ‖x - y‖ := by ring
 
-/-! ### 1. Counterexample to un-repaired `Remark \ref{rem1}` and `Lemma \ref{Aux1}(2)` -/
+/-! ### 1. Counterexample to un-repaired `Remark 2.4` and `Lemma 4.2(2)` -/
 
-/-- Counterexample to un-repaired `Remark \ref{rem1}` (`main.tex:467-468`) and
-`Lemma \ref{Aux1}(2)` (`main.tex:853`): for the double-phase kernel `a(x,y,t) = 1 + t` in `ℝ³`
+/-- Counterexample to un-repaired `Remark 2.4` (`main.tex:467-468`) and
+`Lemma 4.2(2)` (`main.tex:853`): for the double-phase kernel `a(x,y,t) = 1 + t` in `ℝ³`
 with `s = 3 / 4`, `g^- = 2 < g^+ = 3`, `\widetilde{g}^- = 2 > 3 / 2 = \widetilde{g}^+`, so the
 un-swapped complementary Simonenko inequality is impossible. -/
 theorem rem1_and_lemAux1_2_counterexample :
@@ -203,9 +203,9 @@ theorem rem1_and_lemAux1_2_counterexample :
   rintro ⟨hlo, hhi⟩
   linarith [hlo.trans hhi]
 
-/-! ### 2. Counterexample to un-repaired `Lemma \ref{lem1}(5)` -/
+/-! ### 2. Counterexample to un-repaired `Lemma 2.5(5)` -/
 
-/-- Counterexample to un-repaired `Lemma \ref{lem1}(5)` (`main.tex:502-505`): for `d = 3`,
+/-- Counterexample to un-repaired `Lemma 2.5(5)` (`main.tex:502-505`): for `d = 3`,
 `s = 3 / 4`, `g^- = 2`, `g^+ = 3`, and `G(x,y,t) = |t|^3 / 3` (`\widetilde{\widehat{G}}_x(t) =
 (2 / 3) |t|^{3 / 2}`), all standing assumptions hold, yet on a ball `B` of measure `3 / 2` the
 function `u = 4 • 1_B ∈ L^{\widetilde{\widehat{G}}_x}(ℝ³)` has Luxemburg norm `‖u‖ = 4` and
@@ -362,9 +362,9 @@ theorem lem1_5_counterexample :
   rw [hu_norm, hJ_u, simonenkoLower_of_one_le (by norm_num : (2 : ℝ) ≤ 3) (by norm_num)] at hlo
   norm_num at hlo
 
-/-! ### 3. Counterexample to un-repaired `Lemma \ref{lem55}` (`g^- < 2`) -/
+/-! ### 3. Counterexample to un-repaired `Lemma 2.8` (`g^- < 2`) -/
 
-/-- Counterexample to un-repaired `Lemma \ref{lem55}` (`main.tex:521-523`): for `d = 3`,
+/-- Counterexample to un-repaired `Lemma 2.8` (`main.tex:521-523`): for `d = 3`,
 `s = 1 / 2`, `g^- = g^+ = 3 / 2 < 2`, and `a(x,y,t) = t^{-1/2}` (`G(x,y,t) = (2/3) |t|^{3/2}`),
 all standing hypotheses hold, yet at `τ = 9 ≠ 0` and `σ = 1 ≠ 0` one has
 `(g(9) - g(1))(9 - 1) = 16 < 64 / 3 = 4 G((9 - 1) / 2)`. -/
@@ -407,10 +407,10 @@ theorem lem55_counterexample :
   rw [h9, h4]
   norm_num
 
-/-! ### 4. Counterexample to `Theorem \ref{thm2}(1)` and `Theorem \ref{thm1}(1)` without `(A1)` -/
+/-! ### 4. Counterexample to `Theorem 2.13(1)` and `Theorem 1.1(1)` without `(A1)` -/
 
-/-- Counterexample to both bounded-domain `Theorem \ref{thm2}(1)` (`main.tex:575-579`) and
-whole-space `Theorem \ref{thm1}(1)` (`main.tex:316-318`) when `TwoPointA1` is omitted: in `ℝ³`
+/-- Counterexample to both bounded-domain `Theorem 2.13(1)` (`main.tex:575-579`) and
+whole-space `Theorem 1.1(1)` (`main.tex:316-318`) when `TwoPointA1` is omitted: in `ℝ³`
 with `s = 3 / 4`, `g^- = 2`, `g^+ = 3 < 4 = g^-_*` (`s * g^+ = 9 / 4 < 3`), the diagonal-jump
 density `a(x,x,t) = t`, `a(x,y,t) = 1` (`x ≠ y`) satisfies `AssumesG14`, `AssumesBf`, `s * g^+ < d`,
 `AssumesG5`, and `MonotoneOn`, yet neither `W^{3/4, G}(B_1(0))` nor `W^{3/4, G}(ℝ³)` embeds
@@ -1009,9 +1009,9 @@ theorem thm2_and_thm1_without_twoPointA1_counterexample :
       simp only [musielakLuxemburgNorm_def, eMusielakLuxemburgNorm_def, setLIntegral_univ]
     rwa [heq]
 
-/-! ### 5. Counterexample to `Lemma \ref{lem2}(2)` without `s * g^+ < d` -/
+/-! ### 5. Counterexample to `Lemma 2.10(2)` without `s * g^+ < d` -/
 
-/-- Counterexample to `Lemma \ref{lem2}(2)` without the subcritical upper bound `s * g^+ < d`
+/-- Counterexample to `Lemma 2.10(2)` without the subcritical upper bound `s * g^+ < d`
 (`main.tex:554-558` vs `main.tex:316, 575`): in `ℝ²` with `s = 2 / 3`, `g^- = 2`, `g^+ = 3 < 6 =
 g^-_*` (`s * g^+ = 2 = d`), the double-phase kernel `a(x,y,t) = 1 + t` satisfies `AssumesG14`,
 `AssumesBf`, `TwoPointA1`, `AssumesG5`, and `MonotoneOn`, yet `\widehat{G}_x^*` grows

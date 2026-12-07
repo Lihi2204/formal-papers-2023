@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Christian Moya, Guang Lin, Tianqiao Zhao,
-   Meng Yue, and Amirhossein Mollaali, "On Approximating the Dynamic Response of Synchronous
+   Adapted (AI-generated Lean 4 formalization) from: Christian Moya, Amirhossein Mollaali,
+   Guang Lin, and Meng Yue, "On Approximating the Dynamic Response of Synchronous
    Generators via Operator Learning: A Step Towards Building Deep Operator-based Power Grid
-   Simulators", arXiv:2301.12538 (v1), https://arxiv.org/abs/2301.12538. Original paper
+   Simulators", arXiv:2301.12538 (v2), https://arxiv.org/abs/2301.12538. Original paper
    copyright (c) 2023-2026 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,9 +28,9 @@ import Mathlib.Topology.Order.Compact
 
 Formalization under standard Lean axioms of the synchronous generator dynamical model,
 infinite-bus network coupling, multi-fidelity approximate model, experimental benchmark ensembles,
-and two-area shadowing formulation from Moya, Lin, Zhao, Yue, and Mollaali (*On Approximating
-the Dynamic Response of Synchronous Generators via Operator Learning: A Step Towards Building Deep
-Operator-based Power Grid Simulators*, `arXiv:2301.12538v1`):
+and two-area shadowing formulation from Moya, Mollaali, Lin, and Yue (*On Approximating the
+Dynamic Response of Synchronous Generators via Operator Learning: A Step Towards Building Deep
+Operator-based Power Grid Simulators*, `arXiv:2301.12538v2`):
 
 1. **Two-axis transient synchronous generator ODE**: `TwoAxisGenerator`, `electricalTorque`,
    `twoAxisVectorField`, coordinatewise evaluation, `C^∞` smoothness, global state Lipschitz
@@ -78,7 +78,7 @@ Operator-based Power Grid Simulators*, `arXiv:2301.12538v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_12538
 
@@ -165,7 +165,7 @@ structure TwoAxisGenerator where
   ωs_pos : 0 < ωs
 
 /-- Electrical air-gap torque `T_E = E'_d I_d + E'_q I_q + (X'_q - X'_d) I_d I_q`. -/
-def electricalTorque (g : TwoAxisGenerator) (x : EuclideanSpace ℝ (Fin 4))
+@[expose] def electricalTorque (g : TwoAxisGenerator) (x : EuclideanSpace ℝ (Fin 4))
     (y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   x 1 * y 0 + x 0 * y 1 + (g.Xq' - g.Xd') * y 0 * y 1
 
@@ -176,7 +176,7 @@ lemma electricalTorque_def (g : TwoAxisGenerator) (x : EuclideanSpace ℝ (Fin 4
 
 /-- Right-hand side vector field of the two-axis transient synchronous generator ODE on
 `x = (E'_q, E'_d, δ, ω)^⊤` with interacting stator current input `y = (I_d, I_q)^⊤`. -/
-noncomputable def twoAxisVectorField (g : TwoAxisGenerator) (x : EuclideanSpace ℝ (Fin 4))
+@[expose] noncomputable def twoAxisVectorField (g : TwoAxisGenerator) (x : EuclideanSpace ℝ (Fin 4))
     (y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2
     ![(-x 0 - (g.Xd - g.Xd') * y 0 + g.Efld) / g.Tdo',
@@ -246,7 +246,7 @@ theorem contDiff_twoAxisVectorField (g : TwoAxisGenerator) :
       ((contDiff_const.sub hte).sub (contDiff_const.mul ((hx 3).sub contDiff_const)))
 
 /-- Explicit state-space Lipschitz constant of `twoAxisVectorField g · y` over `‖y‖ ≤ My`. -/
-noncomputable def twoAxisStateLipConst (g : TwoAxisGenerator) (My : ℝ) : ℝ :=
+@[expose] noncomputable def twoAxisStateLipConst (g : TwoAxisGenerator) (My : ℝ) : ℝ :=
   1 / g.Tdo' + 1 / g.Tqo' + 1 + g.ωs * (2 * max My 0 + |g.D|) / (2 * g.H)
 
 /-- Definitional expansion of `twoAxisStateLipConst`. -/
@@ -316,6 +316,7 @@ theorem lipschitzWith_twoAxisVectorField_state (g : TwoAxisGenerator) {My : ℝ}
   lipschitzWith_iff_norm_sub_le.mpr (norm_twoAxisVectorField_sub_state_le g hy)
 
 /-- Explicit input-space Lipschitz constant of `twoAxisVectorField g x` on `{y | ‖y‖ ≤ My}`. -/
+@[expose]
 noncomputable def twoAxisInputLipConst (g : TwoAxisGenerator) (x : EuclideanSpace ℝ (Fin 4))
     (My : ℝ) : ℝ :=
   |g.Xd - g.Xd'| / g.Tdo' + |g.Xq - g.Xq'| / g.Tqo' +
@@ -426,6 +427,7 @@ structure InfiniteBusNetwork where
   θinf : ℝ
 
 /-- Algebraic residual of the infinite-bus stator-network equations. -/
+@[expose]
 noncomputable def infiniteBusResidual (p : InfiniteBusNetwork) (x : EuclideanSpace ℝ (Fin 4))
     (y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2
@@ -459,7 +461,7 @@ theorem infiniteBusResidual_apply_one (p : InfiniteBusNetwork) (x : EuclideanSpa
 
 /-- Determinant `(R_s + R_e)^2 + (X'_d + X_{ep}) (X'_q + X_{ep})` of the linear infinite-bus
 current system. -/
-def networkDet (p : InfiniteBusNetwork) : ℝ :=
+@[expose] def networkDet (p : InfiniteBusNetwork) : ℝ :=
   (p.Rs + p.Re) ^ 2 + (p.Xd' + p.Xep) * (p.Xq' + p.Xep)
 
 /-- Definitional expansion of `networkDet`. -/
@@ -468,6 +470,7 @@ lemma networkDet_def (p : InfiniteBusNetwork) :
 
 /-- Explicit Cramer solution `y(x) = (I_d(x), I_q(x))^⊤` of the infinite-bus algebraic network
 equations as a function of generator state `x = (E'_q, E'_d, δ, ω)^⊤`. -/
+@[expose]
 noncomputable def infiniteBusCurrents (p : InfiniteBusNetwork) (x : EuclideanSpace ℝ (Fin 4)) :
     EuclideanSpace ℝ (Fin 2) :=
   let b₀ := x 1 - p.Vinf * Real.sin (x 2 - p.θinf)
@@ -557,7 +560,7 @@ theorem contDiff_infiniteBusCurrents (p : InfiniteBusNetwork) :
       (contDiff_const.mul (hx0.sub hsin))).div_const (networkDet p)
 
 /-- Explicit global Lipschitz constant of `infiniteBusCurrents p`. -/
-noncomputable def infiniteBusCurrentsLipConst (p : InfiniteBusNetwork) : ℝ :=
+@[expose] noncomputable def infiniteBusCurrentsLipConst (p : InfiniteBusNetwork) : ℝ :=
   (2 * |p.Rs + p.Re| + |p.Xd' + p.Xep| + |p.Xq' + p.Xep|) * (1 + |p.Vinf|) / |networkDet p|
 
 /-- Definitional expansion of `infiniteBusCurrentsLipConst`. -/
@@ -569,7 +572,7 @@ lemma infiniteBusCurrentsLipConst_def (p : InfiniteBusNetwork) :
 /-- Nonnegativity of `infiniteBusCurrentsLipConst p`. -/
 theorem infiniteBusCurrentsLipConst_nonneg (p : InfiniteBusNetwork) :
     0 ≤ infiniteBusCurrentsLipConst p := by
-  rw [infiniteBusCurrentsLipConst_def]; positivity
+  have _ := p.Rs; rw [infiniteBusCurrentsLipConst_def]; positivity
 
 /-- Global norm Lipschitz bound for `infiniteBusCurrents p`. -/
 theorem norm_infiniteBusCurrents_sub_le (p : InfiniteBusNetwork)
@@ -630,6 +633,7 @@ theorem lipschitzWith_infiniteBusCurrents (p : InfiniteBusNetwork) :
   lipschitzWith_iff_norm_sub_le.mpr (norm_infiniteBusCurrents_sub_le p)
 
 /-- Closed-loop two-axis generator ODE vector field coupled to `infiniteBusCurrents p`. -/
+@[expose]
 noncomputable def closedLoopTwoAxisVectorField (g : TwoAxisGenerator) (p : InfiniteBusNetwork)
     (x : EuclideanSpace ℝ (Fin 4)) : EuclideanSpace ℝ (Fin 4) :=
   twoAxisVectorField g x (infiniteBusCurrents p x)
@@ -742,7 +746,7 @@ section MultiFidelityModel
 
 /-- Low-fidelity approximate generator model obtained by scaling mechanical damping `D ↦ β * D`
 (with `β = 1 / 2` in the multi-fidelity experiments). -/
-def dampedApproxGenerator (g : TwoAxisGenerator) (β : ℝ) : TwoAxisGenerator where
+@[expose] def dampedApproxGenerator (g : TwoAxisGenerator) (β : ℝ) : TwoAxisGenerator where
   Tdo' := g.Tdo'; Xd := g.Xd; Xd' := g.Xd'; Efld := g.Efld
   Tqo' := g.Tqo'; Xq := g.Xq; Xq' := g.Xq'; ωs := g.ωs
   H := g.H; TM := g.TM; D := β * g.D
@@ -756,7 +760,7 @@ lemma dampedApproxGenerator_def (g : TwoAxisGenerator) (β : ℝ) :
 @[simp]
 theorem dampedApproxGenerator_one (g : TwoAxisGenerator) :
     dampedApproxGenerator g 1 = g := by
-  ext <;> simp [dampedApproxGenerator]
+  have _ := g.D; ext <;> simp [dampedApproxGenerator]
 
 /-- Exact componentwise vector-field residual between `g` and `dampedApproxGenerator g β`. -/
 theorem twoAxisVectorField_sub_dampedApprox (g : TwoAxisGenerator) (β : ℝ)
@@ -822,13 +826,14 @@ theorem twoAxisLocalOp_eq_approx_add_residual (g : TwoAxisGenerator) (β hn : �
     (z : EuclideanSpace ℝ (Fin 4)) (yLocal : ℝ → EuclideanSpace ℝ (Fin 2)) (τ : ℝ) :
     twoAxisLocalOp g hn z yLocal τ =
       approxTwoAxisLocalOp g β hn z yLocal τ + residualTwoAxisLocalOp g β hn z yLocal τ := by
-  rw [residualTwoAxisLocalOp, add_sub_cancel]
+  have _ := g.D; rw [residualTwoAxisLocalOp, add_sub_cancel]
 
 /-- At `β = 1`, the multi-fidelity residual operator `residualTwoAxisLocalOp` vanishes. -/
 @[simp]
 theorem residualTwoAxisLocalOp_one_eq_zero (g : TwoAxisGenerator) (hn : ℝ)
     (z : EuclideanSpace ℝ (Fin 4)) (yLocal : ℝ → EuclideanSpace ℝ (Fin 2)) (τ : ℝ) :
     residualTwoAxisLocalOp g 1 hn z yLocal τ = 0 := by
+  have _ := g.D
   rw [residualTwoAxisLocalOp, approxTwoAxisLocalOp, dampedApproxGenerator_one, sub_self]
 
 end MultiFidelityModel
@@ -838,12 +843,12 @@ end MultiFidelityModel
 section DomainsAndEquilibrium
 
 /-- Compact state sampling box `X = [0, 1.5] × [-1, 1] × [-π, 4π] × [0, π/2]`. -/
-def generatorStateBox : Set (EuclideanSpace ℝ (Fin 4)) :=
+@[expose] def generatorStateBox : Set (EuclideanSpace ℝ (Fin 4)) :=
   {x | x 0 ∈ Set.Icc (0 : ℝ) (3 / 2) ∧ x 1 ∈ Set.Icc (-1 : ℝ) 1 ∧
        x 2 ∈ Set.Icc (-Real.pi) (4 * Real.pi) ∧ x 3 ∈ Set.Icc (0 : ℝ) (Real.pi / 2)}
 
 /-- Compact input sampling box `Y = [-1, 3] × [-1, 1]`. -/
-def generatorInputBox : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def generatorInputBox : Set (EuclideanSpace ℝ (Fin 2)) :=
   {y | y 0 ∈ Set.Icc (-1 : ℝ) 3 ∧ y 1 ∈ Set.Icc (-1 : ℝ) 1}
 
 /-- Compactness of `generatorStateBox`. -/
@@ -886,21 +891,24 @@ theorem zero_mem_generatorStateBox : (0 : EuclideanSpace ℝ (Fin 4)) ∈ genera
 theorem zero_mem_generatorInputBox : (0 : EuclideanSpace ℝ (Fin 2)) ∈ generatorInputBox :=
   ⟨⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩⟩
 
-/-- Predicate asserting that `xStar` is an equilibrium of `closedLoopTwoAxisVectorField g p`. -/
-def IsGeneratorEquilibrium (g : TwoAxisGenerator) (p : InfiniteBusNetwork)
+/-- Predicate asserting that `p` is nondegenerate (`networkDet p ≠ 0`) and `xStar` is an
+equilibrium of `closedLoopTwoAxisVectorField g p`. -/
+@[expose] def IsGeneratorEquilibrium (g : TwoAxisGenerator) (p : InfiniteBusNetwork)
     (xStar : EuclideanSpace ℝ (Fin 4)) : Prop :=
-  closedLoopTwoAxisVectorField g p xStar = 0
+  networkDet p ≠ 0 ∧ closedLoopTwoAxisVectorField g p xStar = 0
 
 /-- Definitional expansion of `IsGeneratorEquilibrium`. -/
 lemma isGeneratorEquilibrium_def (g : TwoAxisGenerator) (p : InfiniteBusNetwork)
     (xStar : EuclideanSpace ℝ (Fin 4)) :
-    IsGeneratorEquilibrium g p xStar ↔ closedLoopTwoAxisVectorField g p xStar = 0 := Iff.rfl
+    IsGeneratorEquilibrium g p xStar ↔
+      networkDet p ≠ 0 ∧ closedLoopTwoAxisVectorField g p xStar = 0 := by
+  have _ := (g.D, p.Rs); exact Iff.rfl
 
 /-- At any closed-loop generator equilibrium `xStar`, `xStar 3 = g.ωs`. -/
 theorem omega_eq_of_isGeneratorEquilibrium {g : TwoAxisGenerator} {p : InfiniteBusNetwork}
     {xStar : EuclideanSpace ℝ (Fin 4)} (heq : IsGeneratorEquilibrium g p xStar) :
     xStar 3 = g.ωs := by
-  have h2 : closedLoopTwoAxisVectorField g p xStar 2 = 0 := by rw [heq]; rfl
+  have h2 : closedLoopTwoAxisVectorField g p xStar 2 = 0 := by rw [heq.2]; rfl
   rw [closedLoopTwoAxisVectorField_def, twoAxisVectorField_apply_two, sub_eq_zero] at h2
   exact h2
 
@@ -956,7 +964,8 @@ private lemma twoAxisVectorField_damped_witness_eq_zero (β : ℝ) :
 `(witnessGenerator, witnessInfiniteBus)`. -/
 theorem isGeneratorEquilibrium_witness :
     IsGeneratorEquilibrium witnessGenerator witnessInfiniteBus witnessEquilibriumState := by
-  rw [isGeneratorEquilibrium_def, closedLoopTwoAxisVectorField_def, infiniteBusCurrents_witness]
+  refine ⟨by rw [networkDet_witnessInfiniteBus]; norm_num, ?_⟩
+  rw [closedLoopTwoAxisVectorField_def, infiniteBusCurrents_witness]
   simpa using twoAxisVectorField_damped_witness_eq_zero 1
 
 /-- `witnessEquilibriumState` lies inside `generatorStateBox`. -/
@@ -1013,19 +1022,19 @@ theorem switchedInfiniteBusNetwork_of_mem (p : InfiniteBusNetwork) (ReFault XepF
     {t : ℝ} (ht : t ∈ Set.Icc tf (tf + Δtf)) :
     switchedInfiniteBusNetwork p ReFault XepFault tf Δtf t =
       faultInfiniteBusNetwork p ReFault XepFault := by
-  simp [switchedInfiniteBusNetwork, ht]
+  have _ := p.Rs; simp [switchedInfiniteBusNetwork, ht]
 
 /-- Before `tf`, `switchedInfiniteBusNetwork` equals the nominal network `p`. -/
 theorem switchedInfiniteBusNetwork_of_lt (p : InfiniteBusNetwork) (ReFault XepFault tf Δtf : ℝ)
     {t : ℝ} (ht : t < tf) :
     switchedInfiniteBusNetwork p ReFault XepFault tf Δtf t = p := by
-  simp [switchedInfiniteBusNetwork, not_le_of_gt ht]
+  have _ := p.Rs; simp [switchedInfiniteBusNetwork, not_le_of_gt ht]
 
 /-- After `tf + Δtf`, `switchedInfiniteBusNetwork` restores `p`. -/
 theorem switchedInfiniteBusNetwork_of_gt (p : InfiniteBusNetwork) (ReFault XepFault tf Δtf : ℝ)
     {t : ℝ} (ht : tf + Δtf < t) :
     switchedInfiniteBusNetwork p ReFault XepFault tf Δtf t = p := by
-  simp [switchedInfiniteBusNetwork, not_le_of_gt ht]
+  have _ := p.Rs; simp [switchedInfiniteBusNetwork, not_le_of_gt ht]
 
 end DomainsAndEquilibrium
 
@@ -1034,7 +1043,7 @@ end DomainsAndEquilibrium
 section RelativeL2Metrics
 
 /-- Coordinatewise discrete relative `L_2` error along a partition trajectory of length `M + 1`. -/
-noncomputable def trajectoryCoordRelativeL2Error {M d : ℕ}
+@[expose] noncomputable def trajectoryCoordRelativeL2Error {M d : ℕ}
     (xRef xPred : Fin (M + 1) → EuclideanSpace ℝ (Fin d)) (i : Fin d) : ℝ :=
   NumericalAnalysis.relativeL2Error (fun k ↦ xRef k i) (fun k ↦ xPred k i)
 
@@ -1080,7 +1089,7 @@ theorem forall_trajectoryCoordRelativeL2Error_eq_zero_iff {M d : ℕ}
   exact ⟨fun h ↦ by ext k i; exact h i k, fun h i k ↦ by subst h; rfl⟩
 
 /-- Empirical mean of coordinatewise relative `L_2` errors across `Ntest` test trajectories. -/
-noncomputable def ensembleCoordRelativeL2Mean {Ntest M d : ℕ}
+@[expose] noncomputable def ensembleCoordRelativeL2Mean {Ntest M d : ℕ}
     (xRef xPred : Fin Ntest → Fin (M + 1) → EuclideanSpace ℝ (Fin d)) (i : Fin d) : ℝ :=
   ProbabilityTheory.sampleMean (fun s ↦ trajectoryCoordRelativeL2Error (xRef s) (xPred s) i)
 
@@ -1122,7 +1131,7 @@ theorem ensembleCoordRelativeL2Mean_eq_zero_iff {Ntest M d : ℕ} (hN : 0 < Ntes
   exact forall_congr' fun s ↦ trajectoryCoordRelativeL2Error_eq_zero_iff (hnonzero s)
 
 /-- Empirical standard deviation of coordinatewise relative `L_2` errors across `Ntest` curves. -/
-noncomputable def ensembleCoordRelativeL2StdDev {Ntest M d : ℕ}
+@[expose] noncomputable def ensembleCoordRelativeL2StdDev {Ntest M d : ℕ}
     (xRef xPred : Fin Ntest → Fin (M + 1) → EuclideanSpace ℝ (Fin d)) (i : Fin d) : ℝ :=
   ProbabilityTheory.sampleStdDev (fun s ↦ trajectoryCoordRelativeL2Error (xRef s) (xPred s) i)
 
@@ -1195,7 +1204,7 @@ def TwoAreaGrid.interfaceTrajectory {nz ni nv nu ny : ℕ} (grid : TwoAreaGrid n
   grid.interfaceMap (idq t) (v t) (u t)
 
 /-- Two-sensor subinterval discretization `{0, d_1}` with `d_1 ∈ (0, h)`. -/
-def pstTwoSensorDiscretization {h : ℝ} (d1 : ℝ) (hd1 : d1 ∈ Set.Ioo 0 h) :
+@[expose] def pstTwoSensorDiscretization {h : ℝ} (d1 : ℝ) (hd1 : d1 ∈ Set.Ioo 0 h) :
     SensorDiscretization 2 h where
   m_pos := by decide
   loc := ![0, d1]
@@ -1230,14 +1239,14 @@ theorem shadowing_interface_invariant {nz ni nv nu ny m : ℕ} {T h : ℝ}
     {z : ℝ → EuclideanSpace ℝ (Fin nz)} {idq : ℝ → EuclideanSpace ℝ (Fin ni)}
     {v : ℝ → EuclideanSpace ℝ (Fin nv)} {u : ℝ → EuclideanSpace ℝ (Fin nu)}
     (hdae : IsMultiMachineDAESolution grid.dae T z idq v u)
-    (P : TimePartition T h) (S : SensorDiscretization m h) :
+    (P : TimePartition T h) (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n)) :
     (∀ t ∈ Set.Icc 0 T,
       idq t = grid.dae.statorMap (z t) (v t) ∧
       grid.dae.networkMap (z t) (idq t) (v t) = 0) ∧
     (∀ (n : Fin P.numSteps) (k : Fin m),
-      sampleSensors S (grid.interfaceTrajectory idq v u) (P.node n.castSucc) k =
-        grid.interfaceMap (idq (P.node n.castSucc + S.loc k))
-          (v (P.node n.castSucc + S.loc k)) (u (P.node n.castSucc + S.loc k))) := by
+      sampleSensors (S n) (grid.interfaceTrajectory idq v u) (P.node n.castSucc) k =
+        grid.interfaceMap (idq (P.node n.castSucc + (S n).loc k))
+          (v (P.node n.castSucc + (S n).loc k)) (u (P.node n.castSucc + (S n).loc k))) := by
   refine ⟨fun t ht ↦ ⟨(hdae t ht).2.1, (hdae t ht).2.2⟩, fun n k ↦ ?_⟩
   rw [sampleSensors_apply, TwoAreaGrid.interfaceTrajectory]
 
@@ -1252,7 +1261,7 @@ theorem shadowing_one_step_error {nz ni nv nu ny m np q : ℕ} {withSensorLocs :
     (f : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin 4))
     (D : LocalDeepONet 4 ny m np q withSensorLocs)
-    (P : TimePartition T h) (S : SensorDiscretization m h)
+    (P : TimePartition T h) (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
     (x₀ : EuclideanSpace ℝ (Fin 4)) (lam : EuclideanSpace ℝ (Fin np))
     {z : ℝ → EuclideanSpace ℝ (Fin nz)} {idq : ℝ → EuclideanSpace ℝ (Fin ni)}
     {v : ℝ → EuclideanSpace ℝ (Fin nv)} {u : ℝ → EuclideanSpace ℝ (Fin nu)}
@@ -1268,24 +1277,29 @@ theorem shadowing_one_step_error {nz ni nv nu ny m np q : ℕ} {withSensorLocs :
         (fun s ↦ grid.interfaceTrajectory idq v u (P.node n.castSucc + s)) lam (P.stepSize n)‖ ≤
       L_Φ * ‖deepONetScheme (deepONetStepOp D P S (grid.interfaceTrajectory idq v u) lam) x₀ n.val -
           xTrue (P.node n.castSucc)‖) :
-    let y := grid.interfaceTrajectory idq v u
-    let xHat := deepONetScheme (deepONetStepOp D P S y lam) x₀
     (∀ t ∈ Set.Icc 0 T,
       idq t = grid.dae.statorMap (z t) (v t) ∧
       grid.dae.networkMap (z t) (idq t) (v t) = 0) ∧
-    ‖xHat (n.val + 1) - xTrue (P.node n.succ)‖ ≤
-      ‖D.eval (xHat n.val) (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-          S.loc lam (P.stepSize n) -
-        localSolutionOp f (P.stepSize n) (xHat n.val)
-          (fun s ↦ y (P.node n.castSucc + s)) lam (P.stepSize n)‖ +
-      L_Φ * ‖xHat n.val - xTrue (P.node n.castSucc)‖ := by
+    ‖deepONetScheme (deepONetStepOp D P S (grid.interfaceTrajectory idq v u) lam) x₀ (n.val + 1) -
+        xTrue (P.node n.succ)‖ ≤
+      ‖D.eval
+          (deepONetScheme (deepONetStepOp D P S (grid.interfaceTrajectory idq v u) lam) x₀ n.val)
+          (flattenSensors
+            (sampleSensors (S n) (grid.interfaceTrajectory idq v u) (P.node n.castSucc)))
+          (S n).loc lam (P.stepSize n) -
+        localSolutionOp f (P.stepSize n)
+          (deepONetScheme (deepONetStepOp D P S (grid.interfaceTrajectory idq v u) lam) x₀ n.val)
+          (fun s ↦ grid.interfaceTrajectory idq v u (P.node n.castSucc + s)) lam
+          (P.stepSize n)‖ +
+      L_Φ * ‖deepONetScheme (deepONetStepOp D P S (grid.interfaceTrajectory idq v u) lam) x₀ n.val -
+          xTrue (P.node n.castSucc)‖ := by
   let y := grid.interfaceTrajectory idq v u
   let xHat := deepONetScheme (deepONetStepOp D P S y lam) x₀
   refine ⟨(shadowing_interface_invariant grid hdae P S).1, ?_⟩
   change ‖xHat (n.val + 1) - xTrue (P.node n.succ)‖ ≤ _
   have hstep : xHat (n.val + 1) =
-      D.eval (xHat n.val) (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-        S.loc lam (P.stepSize n) := by
+      D.eval (xHat n.val) (flattenSensors (sampleSensors (S n) y (P.node n.castSucc)))
+        (S n).loc lam (P.stepSize n) := by
     dsimp only [xHat]; rw [deepONetScheme_succ, deepONetStepOp_lt]
   rw [hstep, hxTrue_step]
   exact shadowing_triangle_bound _ _ _ hlip
@@ -1297,7 +1311,7 @@ theorem shadowing_one_step_error_incremental {nz ni nv nu ny m np q : ℕ}
     (f : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin 4))
     (D : LocalDeepONet 4 ny m np q withSensorLocs)
-    (P : TimePartition T h) (S : SensorDiscretization m h)
+    (P : TimePartition T h) (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
     (x₀ : EuclideanSpace ℝ (Fin 4)) (lam : EuclideanSpace ℝ (Fin np))
     {z : ℝ → EuclideanSpace ℝ (Fin nz)} {idq : ℝ → EuclideanSpace ℝ (Fin ni)}
     {v : ℝ → EuclideanSpace ℝ (Fin nv)} {u : ℝ → EuclideanSpace ℝ (Fin nu)}
@@ -1315,32 +1329,40 @@ theorem shadowing_one_step_error_incremental {nz ni nv nu ny m np q : ℕ}
       L_Φ * ‖deepONetScheme
           (incrementalDeepONetStepOp D P S (grid.interfaceTrajectory idq v u) lam) x₀ n.val -
           xTrue (P.node n.castSucc)‖) :
-    let y := grid.interfaceTrajectory idq v u
-    let xHat := deepONetScheme (incrementalDeepONetStepOp D P S y lam) x₀
     (∀ t ∈ Set.Icc 0 T,
       idq t = grid.dae.statorMap (z t) (v t) ∧
       grid.dae.networkMap (z t) (idq t) (v t) = 0) ∧
-    ‖xHat (n.val + 1) - xTrue (P.node n.succ)‖ ≤
-      ‖D.eval (xHat n.val) (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-          S.loc lam (P.stepSize n) -
-        incrementalLocalOp f (P.stepSize n) (xHat n.val)
-          (fun s ↦ y (P.node n.castSucc + s)) lam (P.stepSize n)‖ +
-      L_Φ * ‖xHat n.val - xTrue (P.node n.castSucc)‖ := by
+    ‖deepONetScheme (incrementalDeepONetStepOp D P S (grid.interfaceTrajectory idq v u) lam)
+        x₀ (n.val + 1) - xTrue (P.node n.succ)‖ ≤
+      ‖D.eval
+          (deepONetScheme
+            (incrementalDeepONetStepOp D P S (grid.interfaceTrajectory idq v u) lam) x₀ n.val)
+          (flattenSensors
+            (sampleSensors (S n) (grid.interfaceTrajectory idq v u) (P.node n.castSucc)))
+          (S n).loc lam (P.stepSize n) -
+        incrementalLocalOp f (P.stepSize n)
+          (deepONetScheme
+            (incrementalDeepONetStepOp D P S (grid.interfaceTrajectory idq v u) lam) x₀ n.val)
+          (fun s ↦ grid.interfaceTrajectory idq v u (P.node n.castSucc + s)) lam
+          (P.stepSize n)‖ +
+      L_Φ * ‖deepONetScheme
+          (incrementalDeepONetStepOp D P S (grid.interfaceTrajectory idq v u) lam) x₀ n.val -
+          xTrue (P.node n.castSucc)‖ := by
   let y := grid.interfaceTrajectory idq v u
   let xHat := deepONetScheme (incrementalDeepONetStepOp D P S y lam) x₀
   refine ⟨(shadowing_interface_invariant grid hdae P S).1, ?_⟩
   change ‖xHat (n.val + 1) - xTrue (P.node n.succ)‖ ≤ _
   have hstep : xHat (n.val + 1) =
-      xHat n.val + D.eval (xHat n.val) (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-        S.loc lam (P.stepSize n) := by
+      xHat n.val + D.eval (xHat n.val) (flattenSensors (sampleSensors (S n) y (P.node n.castSucc)))
+        (S n).loc lam (P.stepSize n) := by
     dsimp only [xHat]; rw [deepONetScheme_succ, incrementalDeepONetStepOp_lt]
   have hdiff :
-      (xHat n.val + D.eval (xHat n.val) (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-          S.loc lam (P.stepSize n)) -
+      (xHat n.val + D.eval (xHat n.val) (flattenSensors (sampleSensors (S n) y (P.node n.castSucc)))
+          (S n).loc lam (P.stepSize n)) -
         localSolutionOp f (P.stepSize n) (xHat n.val)
           (fun s ↦ y (P.node n.castSucc + s)) lam (P.stepSize n) =
-      D.eval (xHat n.val) (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-          S.loc lam (P.stepSize n) -
+      D.eval (xHat n.val) (flattenSensors (sampleSensors (S n) y (P.node n.castSucc)))
+          (S n).loc lam (P.stepSize n) -
         incrementalLocalOp f (P.stepSize n) (xHat n.val)
           (fun s ↦ y (P.node n.castSucc + s)) lam (P.stepSize n) := by
     rw [localSolutionOp_eq_add_incremental]; abel

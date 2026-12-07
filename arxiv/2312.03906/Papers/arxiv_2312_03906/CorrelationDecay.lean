@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 
 Formalizes Section 4 of Gamarnik--Smedira (`arXiv:2312.03906v1`) under standard Lean axioms:
 the prefix products $B_j$, suffix sums $A_j$, numerator/denominator split identities, partial
-derivative bounds, the discrete $\ell^1$ gradient bound `\label{gradient}` in terms of
+derivative bounds, the discrete $\ell^1$ gradient bound (Theorem 15) in terms of
 `corrDecayRatioFactor`, directional derivatives along linear interpolations, and the mean-value
 contraction theorem for `recursionMap`.
 
@@ -48,18 +48,17 @@ contraction theorem for `recursionMap`.
 
 ## Source correspondence
 
-- `sections/correlation_decay.tex` (lines 7–193): equations
-  `\label{eq:derivative}`,
-  Lemmas `\label{AB Bound}`,
-  Theorems `\label{loose}`, and `\label{gradient}`.
+- `sections/correlation_decay.tex` (lines 7–193): Equations `(9)`–`(13)`,
+  Lemmas 9–12, and Theorems 13–15.
 
 ## Formalization Notes
 
-- For finite $N$, the bound $L_b \le (1-\alpha)N$ in Lemma `\label{upper}`
-  (`correlation_decay.tex:85`) misses $+1$ from indexing $0 \le m \le M$; the sharp finite-$N$
-  bounds use $M + 1 = \lfloor (1-\alpha)N \rfloor + 1$ and $A + 1 = \lfloor \alpha N \rfloor + 1$,
-  giving `corrDecayRatioFactor` in `\label{gradient}`. When $\alpha N \in \mathbb{N}$ and
-  $0 < \alpha \le 1/2$, `partialDerivF_tighter_bound_of_int` recovers the continuous expression.
+- For finite $N$, the bound $L_b \le (1-\alpha)N$ in Lemma 12
+  (`sections/correlation_decay.tex:85`) misses $+1$ from indexing $0 \le m \le M$; the sharp
+  finite-$N$ bounds use $M + 1 = \lfloor (1-\alpha)N \rfloor + 1$ and
+  $A + 1 = \lfloor \alpha N \rfloor + 1$, giving `corrDecayRatioFactor` in Theorem 15.
+  When $\alpha N \in \mathbb{N}$ and $0 < \alpha \le 1/2$, `partialDerivF_tighter_bound_of_int`
+  recovers the continuous expression.
 -/
 
 public section
@@ -220,7 +219,7 @@ private lemma mid_split_eq {d : ℕ} (j : Fin d)
         ⟨i.1, Nat.lt_of_lt_of_le i.2 j.2⟩) = tup := by
   funext i; exact dite_eq_left i.2
 
-/-- **Split Identity for `recursionNum`** (`\label{eq:Un}`, `sections/correlation_decay.tex:21`):
+/-- **Split Identity for `recursionNum`** (Equation `(10)`, `sections/correlation_decay.tex:21`):
 for any coordinate `j : Fin d`, `recursionNum M N d y n` decomposes as a sum over prefixes
 `tup : Fin (j.1 + 1) → ℕ` in `allowedRange M N n` of `B_j * y^j * A_j`. -/
 theorem recursionNum_eq_sum_prefixProdB_suffixSumA (M N d : ℕ)
@@ -576,7 +575,7 @@ private lemma tailSum_le_one_aux {V : Type*} [DecidableEq V] {G : SimpleGraph V}
       exact mul_le_of_le_one_right (feasibleMarginalDist_nonneg hy ⟨k, hk⟩ _) hih
     exact le_trans (Finset.sum_le_sum hstep) (sum_allowedRange_le_one hnd hvsβ hy hk p n)
 
-/-- **Lemma (`\label{AB Bound}`, suffix bound)** (`sections/correlation_decay.tex:31–38`):
+/-- **Lemma 9 (AB Bound, suffix bound)** (`sections/correlation_decay.tex:31–38`):
 for any feasible marginal distribution `y`, $A_j(n, \bar{n}_j) \le 1$. -/
 theorem suffixSumA_le_one {V : Type*} [DecidableEq V] {G : SimpleGraph V}
     {U : Finset V} {α : ℝ} {N : ℕ} {β : V → Option ℕ} {vs : List V}
@@ -588,7 +587,7 @@ theorem suffixSumA_le_one {V : Type*} [DecidableEq V] {G : SimpleGraph V}
   rw [← tailSum_eq_suffixSumA]
   exact tailSum_le_one_aux hnd hvsβ hy n (vs.length - (j.1 + 1)) (j.1 + 1) tup rfl
 
-/-- **Lemma (`\label{AB Bound}`, prefix bound)** (`sections/correlation_decay.tex:31–38`):
+/-- **Lemma 9 (AB Bound, prefix bound)** (`sections/correlation_decay.tex:31–38`):
 for any feasible marginal distribution `y` with `α ≤ 1/2`,
 $B_j(\bar{n}_{j-1}) \le \frac{1}{(\lfloor \alpha N \rfloor + 1)^{j.1}}$. -/
 theorem prefixProdB_le {V : Type*} [DecidableEq V] {G : SimpleGraph V}
@@ -634,7 +633,7 @@ private lemma tailSum_congr_of_alpha (M N d : ℕ) {α : ℝ}
       tailSum_congr_of_alpha M N d hy n m (k + 1)
         (Fin.snoc p₁ x) (Fin.snoc p₂ x) (by omega) hsnoc]
 
-/-- **Lemma (`\label{AB Same}`, suffix invariance)** (`sections/correlation_decay.tex:45–52`):
+/-- **Lemma 10 (AB Same, suffix invariance)** (`sections/correlation_decay.tex:45–52`):
 if `y` is prefix-$\alpha$-invariant and all entries of `tup₁, tup₂` are at most `⌊α N⌋`, then
 `suffixSumA M N d y n j tup₁ = suffixSumA M N d y n j tup₂`. -/
 theorem suffixSumA_eq_of_le_alphaFloor (M N d : ℕ) {α : ℝ}
@@ -647,7 +646,7 @@ theorem suffixSumA_eq_of_le_alphaFloor (M N d : ℕ) {α : ℝ}
   exact tailSum_congr_of_alpha M N d hy n (d - (j.1 + 1)) (j.1 + 1) tup₁ tup₂ rfl
     fun i ↦ Or.inr ⟨h1 i, h2 i⟩
 
-/-- **Lemma (`\label{AB Same}`, prefix invariance)** (`sections/correlation_decay.tex:45–52`):
+/-- **Lemma 10 (AB Same, prefix invariance)** (`sections/correlation_decay.tex:45–52`):
 if `y` is prefix-$\alpha$-invariant and all entries of `p₁, p₂` are at most `⌊α N⌋`, then
 `prefixProdB d y j p₁ = prefixProdB d y j p₂`. -/
 theorem prefixProdB_eq_of_le_alphaFloor (d : ℕ) {α : ℝ} {N : ℕ}
@@ -661,7 +660,7 @@ theorem prefixProdB_eq_of_le_alphaFloor (d : ℕ) {α : ℝ} {N : ℕ}
   refine Finset.prod_congr rfl fun r _ ↦ ?_
   exact hy ⟨r.1, lt_trans r.2 j.2⟩ _ _ fun i ↦ Or.inr ⟨h1 _, h2 _⟩
 
-/-- **Lemma (`\label{upper}`, numerator)** (`sections/correlation_decay.tex:84`):
+/-- **Lemma 12 (upper bound, numerator)** (`sections/correlation_decay.tex:84`):
 for any feasible marginal distribution `y`, $U_n(\mathbf{y}) \le 1$. -/
 theorem recursionNum_le_one {V : Type*} [DecidableEq V] {G : SimpleGraph V}
     {U : Finset V} {α : ℝ} {N : ℕ} {β : V → Option ℕ} {vs : List V}
@@ -672,7 +671,7 @@ theorem recursionNum_le_one {V : Type*} [DecidableEq V] {G : SimpleGraph V}
   rw [← tailSum_zero]
   exact tailSum_le_one_aux hnd hvsβ hy n vs.length 0 finZeroElim (Nat.sub_zero _)
 
-/-- **Lemma (`\label{upper}`, denominator)** (`sections/correlation_decay.tex:85`):
+/-- **Lemma 12 (upper bound, denominator)** (`sections/correlation_decay.tex:85`):
 for any feasible marginal distribution `y`,
 $L_b(\mathbf{y}) \le \lfloor (1-\alpha)N \rfloor + 1$. -/
 theorem recursionDenom_le_allowedUpper_add_one {V : Type*} [DecidableEq V] {G : SimpleGraph V}
@@ -691,7 +690,7 @@ theorem recursionDenom_le_allowedUpper_add_one {V : Type*} [DecidableEq V] {G : 
   rw [Finset.sum_const, Nat.card_Icc, Nat.sub_zero, nsmul_eq_mul, mul_one]
   exact_mod_cast Nat.add_le_add_right (min_le_left M (N - b)) 1
 
-/-- **Lemma (`\label{upper}`, $\partial U_n$)** (`sections/correlation_decay.tex:86`):
+/-- **Lemma 12 (upper bound, $\partial U_n$)** (`sections/correlation_decay.tex:86`):
 for any feasible marginal distribution `y` with `α ≤ 1/2`,
 $\partial U_n / \partial y^j(\bar{n}_j) \le \frac{1}{(\lfloor \alpha N \rfloor + 1)^{j.1}}$. -/
 theorem partialDerivU_le {V : Type*} [DecidableEq V] {G : SimpleGraph V}
@@ -710,7 +709,7 @@ theorem partialDerivU_le {V : Type*} [DecidableEq V] {G : SimpleGraph V}
     exact le_trans (mul_le_of_le_one_right hB0 hA) hB
   · positivity
 
-/-- **Lemma (`\label{upper}`, $\partial L_b$)** (`sections/correlation_decay.tex:86`):
+/-- **Lemma 12 (upper bound, $\partial L_b$)** (`sections/correlation_decay.tex:86`):
 for any feasible marginal distribution `y` with `α ≤ 1/2`,
 $\partial L_b / \partial y^j(\bar{n}_j) \le
 \frac{\lfloor (1-\alpha)N \rfloor + 1}{(\lfloor \alpha N \rfloor + 1)^{j.1}}$. -/
@@ -743,7 +742,7 @@ private lemma abs_sub_le_of_nonneg_le {a b c : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ 
     (hb0 : 0 ≤ b) (hb : b ≤ c) : |a - b| ≤ c := by
   rw [abs_le]; constructor <;> linarith
 
-/-- **Theorem (Loose Partial Bound)** (`\label{loose}`, `sections/correlation_decay.tex:106–110`):
+/-- **Theorem 13 (Loose Partial Bound)** (`sections/correlation_decay.tex:106–110`):
 for any feasible marginal distribution `y`, $0 \le \alpha \le 1/2$, and $b \le M$,
 $|\partial f_{n,b}(\mathbf{y}) / \partial y^j(\bar{n}_j)| \le
 \frac{\lfloor (1-\alpha)N \rfloor + 1}{(\lfloor \alpha N \rfloor + 1)^{j.1 + 2}}$. -/
@@ -841,8 +840,7 @@ private lemma prod_tuple_le_inv_pow {V : Type*} [DecidableEq V] {G : SimpleGraph
     (by positivity)) hA2 hA20 (by positivity)
   rwa [mul_one, mul_one, div_mul_div_comm, one_mul, ← pow_succ] at hmul
 
-/-- **Theorem (Tighter Partial Bound)** (`\label{tighter}`,
-`sections/correlation_decay.tex:123–164`):
+/-- **Theorem 14 (Tighter Partial Bound)** (`sections/correlation_decay.tex:123–164`):
 on tuples $\bar{n}_j \in [0, \lfloor \alpha N \rfloor]^{j+1}$, prefix-$\alpha$-invariance induces
 cancellation, yielding
 $|\partial f_{n,b}(\mathbf{y}) / \partial y^j(\bar{n}_j)| \le
@@ -1100,7 +1098,7 @@ theorem partialDerivF_tighter_bound_of_int {V : Type*} [DecidableEq V] {G : Simp
     exact div_le_div_of_nonneg_right hpoly_mul (by positivity)
   exact le_trans htight (by rw [hrewrite]; exact le_trans hmid hfinal)
 
-/-- **Theorem (Bounded Gradient)** (`\label{gradient}`, `sections/correlation_decay.tex:171–193`):
+/-- **Theorem 15 (Bounded Gradient)** (`sections/correlation_decay.tex:171–193`):
 for any `n ≤ ⌊(1 - α)N⌋`, `0 ≤ α ≤ 1/2`, `b ≤ ⌊(1 - α)N⌋`, and any prefix-$\alpha$-invariant
 feasible marginal distribution `y`,
 $\|\nabla f_{n,b}(\mathbf{y})\|_1 \le \mathrm{corrDecayRatioFactor}(d, M + 1, A + 1)$. -/
@@ -1351,34 +1349,30 @@ theorem hasDerivAt_recursionMap_line (M N b d : ℕ)
   simp_rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun tup _ ↦ by ring
 
-/-- **Mean-Value Contraction for `recursionMap`** (`sections/algorithms.tex:66–73`):
+/-- **Mean-Value Contraction from an Explicit Gradient Bound**:
 for any two prefix-$\alpha$-invariant feasible marginal distributions `x` and `y` with
-$0 \le \alpha \le 1/2$ and $b \le \lfloor (1-\alpha)N \rfloor$,
-$|f_{n,b}(\mathbf{x}) - f_{n,b}(\mathbf{y})| \le
-\mathrm{corrDecayRatioFactor}(d, M+1, A+1) \|\mathbf{x} - \mathbf{y}\|_\infty$
-for every `n : ℕ` (including `n > min M (N - b)` and `vs.length = 0`). -/
-theorem recursionMap_contraction {V : Type*} [DecidableEq V] {G : SimpleGraph V}
+$0 \le \alpha \le 1/2$ and $b \le \lfloor (1-\alpha)N \rfloor$, if every convex-segment
+interpolant satisfies $\|\nabla f_{n,b}(\mathbf{z})\|_1 \le c$ (with $0 \le c$), then
+$|f_{n,b}(\mathbf{x}) - f_{n,b}(\mathbf{y})| \le c \|\mathbf{x} - \mathbf{y}\|_\infty$. -/
+theorem recursionMap_contraction_of_gradBound {V : Type*} [DecidableEq V] {G : SimpleGraph V}
     {U : Finset V} {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1 / 2) {N b : ℕ}
     (hb : b ≤ allowedUpper α N) {β : V → Option ℕ}
     (hβ : IsFeasibleAssign G U (allowedUpper α N) N β) {vs : List V}
-    (hnd : vs.Nodup) (hvsβ : ∀ u ∈ vs, β u = none)
     {x y : ∀ j : Fin vs.length, (Fin (j.1 + 1) → ℕ) → ℝ}
     (hx : IsFeasibleMarginalDist G U α N β vs x) (hx_inv : IsPrefixAlphaInvariant α N x)
     (hy : IsFeasibleMarginalDist G U α N β vs y) (hy_inv : IsPrefixAlphaInvariant α N y)
-    (n : ℕ) :
+    {n : ℕ} {c : ℝ} (hc0 : 0 ≤ c)
+    (hgrad_bound : ∀ {z : ∀ j : Fin vs.length, (Fin (j.1 + 1) → ℕ) → ℝ},
+      IsFeasibleMarginalDist G U α N β vs z → IsPrefixAlphaInvariant α N z →
+      n ≤ min (allowedUpper α N) (N - b) →
+      gradL1Norm (allowedUpper α N) N b vs.length z n ≤ c) :
     |recursionMap (allowedUpper α N) N b vs.length x n -
         recursionMap (allowedUpper α N) N b vs.length y n| ≤
-      corrDecayRatioFactor vs.length (allowedUpper α N + 1) (alphaFloor α N + 1) *
-        supNormDiff vs.length (allowedUpper α N) x y := by
+      c * supNormDiff vs.length (allowedUpper α N) x y := by
   let M := allowedUpper α N
-  let A := alphaFloor α N
   let d := vs.length
-  have hAM : A ≤ M := alphaFloor_le_allowedUpper hα1 N
-  have hc0 : 0 ≤ corrDecayRatioFactor d (M + 1) (A + 1) :=
-    corrDecayRatioFactor_nonneg d (Nat.add_le_add_right hAM 1) (Nat.succ_pos A)
   by_cases hn : n ≤ min M (N - b)
-  · have hnM : n ≤ M := hn.trans (min_le_left _ _)
-    let z : ℝ → ∀ j : Fin d, (Fin (j.1 + 1) → ℕ) → ℝ :=
+  · let z : ℝ → ∀ j : Fin d, (Fin (j.1 + 1) → ℕ) → ℝ :=
       fun s j tup ↦ (1 - s) * y j tup + s * x j tup
     let f : ℝ → ℝ := fun s ↦ recursionMap M N b d (z s) n
     let f' : ℝ → ℝ := fun s ↦
@@ -1409,8 +1403,7 @@ theorem recursionMap_contraction {V : Type*} [DecidableEq V] {G : SimpleGraph V}
       dsimp only [f]; rw [hz0]
     have hslope : f' s = recursionMap M N b d x n - recursionMap M N b d y n := by
       simpa [hf1, hf0] using hs_eq
-    have hgrad := gradL1Norm_le_corrDecayRatioFactor hα0 hα1 hb hβ hnd hvsβ
-      (hz_feas s ⟨hs.1.le, hs.2.le⟩) (hz_inv s) hnM
+    have hgrad := hgrad_bound (hz_feas s ⟨hs.1.le, hs.2.le⟩) (hz_inv s) hn
     have hbound : |f' s| ≤ gradL1Norm M N b d (z s) n * supNormDiff d M x y := by
       refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
       have h1 :
@@ -1432,6 +1425,33 @@ theorem recursionMap_contraction {V : Type*} [DecidableEq V] {G : SimpleGraph V}
     exact le_trans hbound (mul_le_mul_of_nonneg_right hgrad (supNormDiff_nonneg d M x y))
   · rw [recursionMap_def, ite_eq_right hn, recursionMap_def, ite_eq_right hn, sub_zero, abs_zero]
     exact mul_nonneg hc0 (supNormDiff_nonneg d M x y)
+
+/-- **Mean-Value Contraction for `recursionMap`** (`sections/algorithms.tex:66–73`):
+for any two prefix-$\alpha$-invariant feasible marginal distributions `x` and `y` with
+$0 \le \alpha \le 1/2$ and $b \le \lfloor (1-\alpha)N \rfloor$,
+$|f_{n,b}(\mathbf{x}) - f_{n,b}(\mathbf{y})| \le
+\mathrm{corrDecayRatioFactor}(d, M+1, A+1) \|\mathbf{x} - \mathbf{y}\|_\infty$
+for every `n : ℕ` (including `n > min M (N - b)` and `vs.length = 0`). -/
+theorem recursionMap_contraction {V : Type*} [DecidableEq V] {G : SimpleGraph V}
+    {U : Finset V} {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1 / 2) {N b : ℕ}
+    (hb : b ≤ allowedUpper α N) {β : V → Option ℕ}
+    (hβ : IsFeasibleAssign G U (allowedUpper α N) N β) {vs : List V}
+    (hnd : vs.Nodup) (hvsβ : ∀ u ∈ vs, β u = none)
+    {x y : ∀ j : Fin vs.length, (Fin (j.1 + 1) → ℕ) → ℝ}
+    (hx : IsFeasibleMarginalDist G U α N β vs x) (hx_inv : IsPrefixAlphaInvariant α N x)
+    (hy : IsFeasibleMarginalDist G U α N β vs y) (hy_inv : IsPrefixAlphaInvariant α N y)
+    (n : ℕ) :
+    |recursionMap (allowedUpper α N) N b vs.length x n -
+        recursionMap (allowedUpper α N) N b vs.length y n| ≤
+      corrDecayRatioFactor vs.length (allowedUpper α N + 1) (alphaFloor α N + 1) *
+        supNormDiff vs.length (allowedUpper α N) x y := by
+  have hAM : alphaFloor α N ≤ allowedUpper α N := alphaFloor_le_allowedUpper hα1 N
+  have hc0 : 0 ≤ corrDecayRatioFactor vs.length (allowedUpper α N + 1) (alphaFloor α N + 1) :=
+    corrDecayRatioFactor_nonneg vs.length (Nat.add_le_add_right hAM 1) (Nat.succ_pos _)
+  exact recursionMap_contraction_of_gradBound hα0 hα1 hb hβ hx hx_inv hy hy_inv hc0
+    fun hz hz_inv hn' ↦
+      gradL1Norm_le_corrDecayRatioFactor hα0 hα1 hb hβ hnd hvsβ hz hz_inv
+        (hn'.trans (min_le_left _ _))
 
 end Contraction
 

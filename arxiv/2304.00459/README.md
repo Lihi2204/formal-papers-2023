@@ -1,5 +1,7 @@
 # Fast Convergence of Random Reshuffling under Over-Parameterization and the Polyak-Łojasiewicz Condition
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, propositions, and convergence theorems in Chen Fan, Christos Thrampoulidis, and Mark Schmidt, *Fast Convergence of Random Reshuffling under Over-Parameterization and the Polyak-Łojasiewicz Condition* (`arXiv:2304.00459v1`).
 
 ## Source & Attribution

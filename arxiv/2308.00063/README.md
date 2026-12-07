@@ -1,5 +1,7 @@
 # Isospectral Reductions of Non-negative Matrices (`arXiv:2308.00063v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Alexandre Baraviera, Pedro Duarte, Longmei Shu, and Maria Joana Torres,
 *Isospectral Reductions of Non-negative Matrices* (`arXiv:2308.00063v3`, submitted 14 March 2025),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

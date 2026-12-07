@@ -812,7 +812,7 @@ theorem isStripConformalMap_def (w : BridgeWalk) (φ : ℂ → ℂ) :
       BijOn φ {z : ℂ | 0 ≤ z.im} (closure (stripDomain w)) ∧
       BijOn φ {z : ℂ | z.im = 0} (frontier (stripDomain w)) ∧
       BijOn (fun x : ℝ => φ (x : ℂ)) (Icc 0 1) (topArc w) ∧
-      Tendsto φ (cobounded ℂ ⊓ 𝓟 {z : ℂ | 0 ≤ z.im}) (cobounded ℂ) := Iff.rfl
+      Tendsto φ (cobounded ℂ ⊓ 𝓟 {z : ℂ | 0 ≤ z.im}) (cobounded ℂ) := by rfl
 
 theorem IsStripConformalMap.continuousOn {w : BridgeWalk} {φ : ℂ → ℂ}
     (h : IsStripConformalMap w φ) : ContinuousOn φ {z : ℂ | 0 ≤ z.im} := h.1
@@ -1354,7 +1354,7 @@ theorem isLowerStripConformalMap_def (w : BridgeWalk) (φ : ℂ → ℂ) :
       BijOn φ {z : ℂ | z.im ≤ 0} (closure (stripDomain w)) ∧
       BijOn φ {z : ℂ | z.im = 0} (frontier (stripDomain w)) ∧
       BijOn (fun x : ℝ => φ (x : ℂ)) (Icc 0 1) (topArc w) ∧
-      Tendsto φ (cobounded ℂ ⊓ 𝓟 {z : ℂ | z.im ≤ 0}) (cobounded ℂ) := Iff.rfl
+      Tendsto φ (cobounded ℂ ⊓ 𝓟 {z : ℂ | z.im ≤ 0}) (cobounded ℂ) := by rfl
 
 theorem IsLowerStripConformalMap.continuousOn {w : BridgeWalk} {φ : ℂ → ℂ}
     (h : IsLowerStripConformalMap w φ) : ContinuousOn φ {z : ℂ | z.im ≤ 0} := h.1

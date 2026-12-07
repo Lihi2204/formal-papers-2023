@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ling-Hua Chang, Po-Ning Chen, Fady Alajaji,
    "On Decoder Ties for the Binary Symmetric Channel with Arbitrarily Distributed Input",
-   arXiv:2303.08175 (v1), https://arxiv.org/abs/2303.08175v1, DOI:
+   arXiv:2303.08175 (v2), https://arxiv.org/abs/2303.08175v2, DOI:
    https://doi.org/10.3390/e25040668. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Fiber Cardinality and Mass Ratio Bounds (Proposition 9 and Appendix B)
 
 This file formalizes the third-level fiber analysis of Chang, Chen, and Alajaji
-(`arXiv:2303.08175v1`, Section III-D and Appendix B):
+(`arXiv:2303.08175v2`, Section III-D and Appendix B):
 
 - **Appendix B witness construction**: For $u^n \in \mathcal{T}_{j|i}(k)$, flipping an
   appropriate bit of $u^n$ in $\mathscr{S}_{i,j}^{(\eta_k)}$ where $u^n$ agrees with

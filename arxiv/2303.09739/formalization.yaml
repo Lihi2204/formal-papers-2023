@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2303_09739"
-  description: "Lean 4 formalization of \"New results about the Inverse Eigenvalue Problem of a Graph\" by Roberto C. Díaz and Ana I. Julio (arXiv:2303.09739v3), covering complete-graph prescribed-diagonal constructions, lollipop and generalized barbell graph spectra, and spectral realizations for cluster-clique and join-clique-union graphs."
+  description: "Lean 4 formalization of \"New results about the Inverse Eigenvalue Problem of a Graph\" by Roberto C. Díaz and Ana I. Julio (arXiv:2303.09739v1), covering complete-graph prescribed-diagonal constructions, lollipop and generalized barbell graph spectra, and spectral realizations for cluster-clique and join-clique-union graphs."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2303.09739"
     source_category: "arxiv"
     arxiv: "2303.09739"
-    arxiv_version: "v3"
+    arxiv_version: "v1"
     doi: "10.1142/s0219498827502483"
     venue: "Journal of Algebra and Its Applications"
 

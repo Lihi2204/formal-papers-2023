@@ -1,13 +1,15 @@
 # On $(n, \sigma)$-Equivalence Relation Between Skew Constacyclic Codes
 
-Lean 4 formalization of the preprint `arXiv:2311.17527v1` in `Papers.arxiv_2311_17527`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the preprint `arXiv:2311.17527v2` in `Papers.arxiv_2311_17527`.
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies encountered while formalizing
 Hassan Ou-azzou, Mustapha Najmeddine, and Nuh Aydin,
 *"On $(n,\sigma)-$equivalence relation between skew constacyclic codes"*,
-`arXiv:2311.17527v1` (`main.tex`), together with the
+`arXiv:2311.17527v2` (`main.tex`), together with the
 corresponding formal counterexamples and amended statements in
 `Papers.arxiv_2311_17527`.
 
@@ -18,7 +20,7 @@ corresponding formal counterexamples and amended statements in
 - **Source location**: `main.tex`, Theorem 4, Item 2
   (lines 318–328), proof of `(1) => (2)` (lines 339–393), Corollary 1 (lines 425–434), and
   Corollary 2 (lines 441–443).
-- **Note**: As noted in Section 1 of `arXiv:2311.17527v1` (line 131), the principal left
+- **Note**: As noted in Section 1 of `arXiv:2311.17527v2` (line 131), the principal left
   ideal $\langle x^n - \mu \rangle = \mathbb{F}_q[x, \sigma](x^n - \mu)$ is in general not a
   two-sided ideal of $\mathbb{F}_q[x, \sigma]$, so the left-module quotient
   $\mathbb{F}_q[x, \sigma] / \langle x^n - \mu \rangle$ does not inherit an associative ring or
@@ -123,7 +125,7 @@ corresponding formal counterexamples and amended statements in
 - **Title**: *On $(n,\sigma)-$equivalence relation between skew constacyclic codes*
 - **Author(s)**: Hassan Ou-azzou, Mustapha Najmeddine, Nuh Aydin
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2311.17527 (`arXiv:2311.17527v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2311.17527 (`arXiv:2311.17527v2`); arXiv cs.IT (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -131,12 +133,12 @@ corresponding formal counterexamples and amended statements in
 ## Mathematical Scope
 
 Every definition, remark, proposition, theorem, corollary, and worked example in Sections 2–5 of
-`arXiv:2311.17527v1` is formalized in `Papers.arxiv_2311_17527` on shared `Mathlib`, `TauCeti`,
+`arXiv:2311.17527v2` is formalized in `Papers.arxiv_2311_17527` on shared `Mathlib`, `TauCeti`,
 and `PaperLib` algebraic and coding-theoretic carriers (`TauCeti.LinearCode`,
 `TauCeti.IsConstacyclicCode`, `TauCeti.IsCyclicCode`, `TauCeti.IsQuasiTwistedCode`,
 `TauCeti.IsMonomialEquivalent`, `TauCeti.OreExtension`, `TwoSidedIdeal`, and `GaloisField`).
 
-- **Statement discrepancies**: Four statement discrepancies in `arXiv:2311.17527v1` — the
+- **Statement discrepancies**: Four statement discrepancies in `arXiv:2311.17527v2` — the
   left-module vs. associative-algebra structure on $\mathbb{F}_q[x, \sigma] / \langle x^n - \mu \rangle$
   in Theorem 4(2) and Corollary 1, the exponent $(q - 1) / \gcd([n]_s, q - 1)$ in Proposition 3,
   parameter vs. monomial-equivalence uniqueness in Theorem 5(2), and the coprimality hypothesis

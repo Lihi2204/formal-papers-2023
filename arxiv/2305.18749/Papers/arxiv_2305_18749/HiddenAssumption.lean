@@ -29,14 +29,18 @@ qualification `A \cap \mathrm{dom}\, f \neq \emptyset` fails.
   `A \cap \mathrm{dom}\, f = \emptyset`.
 * `Papers.arxiv_2305_18749.rem1_cone_add_barrierCone`,
   `Papers.arxiv_2305_18749.rem1_closure_cone_add_barrierCone`,
-  `Papers.arxiv_2305_18749.rem1_union`, `Papers.arxiv_2305_18749.rem1_add`, and
-  `Papers.arxiv_2305_18749.rem1`: equivalent cone reformulations from Remark 1.
+  `Papers.arxiv_2305_18749.rem1_union`, `Papers.arxiv_2305_18749.rem1_add`,
+  `Papers.arxiv_2305_18749.rem1`,
+  `Papers.arxiv_2305_18749.rem1_closure_cone_add_barrierCone_empty_false`,
+  `Papers.arxiv_2305_18749.rem1_add_empty_false`, and
+  `Papers.arxiv_2305_18749.rem1_empty_false`: equivalent cone reformulations from
+  Remark 4.3 and empty-index counterexamples for the sum-form identities.
 
 ## Source correspondence
 
 `main.tex` (Section 4, lines 1834–1998):
-* Theorem `\label{thm2}` (lines 1886–1975): `Papers.arxiv_2305_18749.thm2`.
-* Remark `\label{rem1}` (lines 1976–1990):
+* Theorem 4.9 (lines 1886–1975): `Papers.arxiv_2305_18749.thm2`.
+* Remark 4.3 (lines 1976–1990):
   `Papers.arxiv_2305_18749.rem1_cone_add_barrierCone`,
   `Papers.arxiv_2305_18749.rem1_closure_cone_add_barrierCone`,
   `Papers.arxiv_2305_18749.rem1_union`, `Papers.arxiv_2305_18749.rem1_add`,
@@ -44,7 +48,15 @@ qualification `A \cap \mathrm{dom}\, f \neq \emptyset` fails.
 
 ## Formalization Notes
 
-None.
+* In Remark 4.3 (`main.tex`, lines 1976–1990), the sum-form closure identities
+  `\overline{\mathrm{cone}\,\Omega + \mathrm{barr}\, C} =
+  \overline{\mathrm{cone}}(\Omega + \mathrm{barr}\, C)` and
+  `\overline{\mathrm{dom}\, f^\star + \mathrm{cone}(\Omega + \mathrm{barr}\, C)} \times
+  \mathbb{R}` fail when `I = \emptyset`, since `\Omega = \emptyset` makes
+  `\Omega + \mathrm{barr}\, C = \emptyset` (`rem1_closure_cone_add_barrierCone_empty_false`,
+  `rem1_add_empty_false`, `rem1_empty_false`). The declarations
+  `rem1_closure_cone_add_barrierCone`, `rem1_add`, and `rem1` require `[Nonempty I]`, while
+  `rem1_cone_add_barrierCone` and `rem1_union` hold for arbitrary `I`.
 -/
 
 public section
@@ -454,7 +466,7 @@ theorem rem1_closure_cone_add_barrierCone {I X : Type*} [AddCommGroup X] [Module
     exact mem_closure_of_tendsto htend (Eventually.of_forall hseq)
   exact Subset.antisymm (closure_minimal hsub2 isClosed_closure) (closure_mono hsub1)
 
-/-- First Remark 1 formulation of Theorem `\ref{thm2}`: replacing `\mathrm{cone}\,\Omega +
+/-- First Remark 4.3 formulation of Theorem 4.9 (`thm2`): replacing `\mathrm{cone}\,\Omega +
 \mathrm{barr}\, C` by `\mathrm{cone}(\Omega \cup \mathrm{barr}\, C)`. -/
 theorem rem1_union {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
     [IsTopologicalAddGroup X] [ContinuousSMul ℝ X] [LocallyConvexSpace ℝ X]
@@ -471,7 +483,7 @@ theorem rem1_union {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpa
             Set (WeakDual ℝ X))) ×ˢ (univ : Set ℝ) := by
   rw [thm2 hCne hCcl hCc hf_ hf, add_assoc, rem1_cone_add_barrierCone]
 
-/-- Second Remark 1 formulation of Theorem `\ref{thm2}` (for `[Nonempty I]`): replacing
+/-- Second Remark 4.3 formulation of Theorem 4.9 (`thm2`, for `[Nonempty I]`): replacing
 `\mathrm{cone}\,\Omega + \mathrm{barr}\, C` by `\mathrm{cone}(\Omega + \mathrm{barr}\, C)`. -/
 theorem rem1_add {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
     [IsTopologicalAddGroup X] [ContinuousSMul ℝ X] [LocallyConvexSpace ℝ X] [Nonempty I]
@@ -497,8 +509,8 @@ theorem rem1_add {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace
     rw [← closure_add_closure, rem1_closure_cone_add_barrierCone C hf_, closure_add_closure]
   rw [thm2 hCne hCcl hCc hf_ hf, add_assoc, hcl]
 
-/-- **Remark 1**: cone union and closure identities together with the two
-equivalent formulations of Theorem `\ref{thm2}`. -/
+/-- **Remark 4.3** (`rem1`): cone union and closure identities together with the two
+equivalent formulations of Theorem 4.9 (`thm2`). -/
 theorem rem1 {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
     [IsTopologicalAddGroup X] [ContinuousSMul ℝ X] [LocallyConvexSpace ℝ X] [Nonempty I]
     {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
@@ -532,6 +544,203 @@ theorem rem1 {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
     rem1_union hCne hCcl hCc hf_ hf, rem1_add hCne hCcl hCc hf_ hf⟩
 
 end Remark1
+
+/-! ### Empty-index counterexamples for Remark 4.3 -/
+
+section EmptyIndexCounterexamples
+
+/-- Counterexample to Remark 4.3 (`rem1_closure_cone_add_barrierCone`) when `I` is empty:
+for `C = \{0\} \subseteq \mathbb{R}`, `\mathrm{barr}\, C = X^\ast`, whereas
+`\Omega + \mathrm{barr}\, C = \emptyset` so `\overline{\mathrm{cone}}(\Omega + \mathrm{barr}\, C) =
+\{0\}`. -/
+theorem rem1_closure_cone_add_barrierCone_empty_false :
+    ¬ ∀ (I : Type) (C : Set ℝ) (f_ : I → ℝ → EReal),
+      C.Nonempty → IsClosed C → Convex ℝ C → (∀ i, IsLscConvexProper (f_ i)) →
+        closure ((PointedCone.hull ℝ (domUnion f_) : Set (WeakDual ℝ ℝ)) +
+            barrierCone (weakDualPairing ℝ ℝ).flip C) =
+          closure (PointedCone.hull ℝ
+            (domUnion f_ + barrierCone (weakDualPairing ℝ ℝ).flip C) : Set (WeakDual ℝ ℝ)) := by
+  intro hall
+  have h := hall Empty {(0 : ℝ)} Empty.elim ⟨0, rfl⟩ isClosed_singleton (convex_singleton 0)
+    fun i ↦ i.elim
+  have hdom_empty : domUnion (Empty.elim : Empty → ℝ → EReal) = ∅ := by
+    ext φ; simp only [mem_domUnion_iff, mem_empty_iff_false, iff_false]
+    rintro ⟨i, -⟩; exact i.elim
+  have hbot : PointedCone.hull ℝ (domUnion (Empty.elim : Empty → ℝ → EReal)) = ⊥ := by
+    rw [hdom_empty]; exact eq_bot_iff.2 (Submodule.span_le.2 (empty_subset _))
+  have hadd_empty : domUnion (Empty.elim : Empty → ℝ → EReal) +
+      barrierCone (weakDualPairing ℝ ℝ).flip {(0 : ℝ)} = ∅ := by
+    rw [hdom_empty, Set.empty_add]
+  have hbot2 : PointedCone.hull ℝ
+      (domUnion (Empty.elim : Empty → ℝ → EReal) +
+        barrierCone (weakDualPairing ℝ ℝ).flip {(0 : ℝ)}) = ⊥ := by
+    rw [hadd_empty]; exact eq_bot_iff.2 (Submodule.span_le.2 (empty_subset _))
+  rw [hbot, Submodule.bot_coe, Set.singleton_add, hbot2, Submodule.bot_coe,
+    closure_singleton] at h
+  simp only [zero_add, image_id'] at h
+  let φ₁ : WeakDual ℝ ℝ := StrongDual.toWeakDual (ContinuousLinearMap.id ℝ ℝ)
+  have hφ₁_barr : φ₁ ∈ barrierCone (weakDualPairing ℝ ℝ).flip {(0 : ℝ)} := by
+    rw [mem_barrierCone_iff]
+    have hconj : fenchelConjugate (weakDualPairing ℝ ℝ).flip (erealIndicator {(0 : ℝ)}) φ₁ = 0 := by
+      refine le_antisymm (fenchelConjugate_le _ fun x ↦ ?_) ?_
+      · by_cases hx : x = 0
+        · subst hx; simp
+        · rw [erealIndicator_of_notMem (by simpa using hx)]
+          simp
+      · have h0 :=
+          sub_le_fenchelConjugate (weakDualPairing ℝ ℝ).flip (erealIndicator {(0 : ℝ)}) 0 φ₁
+        rw [weakDualPairing_flip_apply, map_zero, EReal.coe_zero,
+          erealIndicator_of_mem (mem_singleton (0 : ℝ)), sub_zero] at h0
+        exact h0
+    rw [hconj]
+    exact EReal.zero_ne_top
+  have hmem : φ₁ ∈ closure (barrierCone (weakDualPairing ℝ ℝ).flip {(0 : ℝ)}) :=
+    subset_closure hφ₁_barr
+  rw [h, mem_singleton_iff] at hmem
+  have heval : φ₁ 1 = (0 : WeakDual ℝ ℝ) 1 := congrArg (fun ψ : WeakDual ℝ ℝ ↦ ψ 1) hmem
+  have h1 : φ₁ 1 = 1 := by simp [φ₁, StrongDual.toWeakDual_apply]
+  have h0 : (0 : WeakDual ℝ ℝ) 1 = 0 := rfl
+  linarith
+
+/-- Counterexample to the sum-form equivalence of Remark 4.3 (`rem1_add`) when `I` is empty:
+on `\mathbb{R}^2` with `C = \mathbb{R}_+ \times \{0\}` and
+`f = \delta_{(-\infty, -1] \times \{1\}}`, `A \cap \mathrm{dom}\, f = \emptyset`, yet
+`((-1, 0), 0)` lies in `\overline{\mathrm{epi}\, f^\star + K}` while `(-1, 0)` does not lie in
+`\overline{\mathrm{dom}\, f^\star + \mathrm{cone}(\Omega + \mathrm{barr}\, C)}`. -/
+theorem rem1_add_empty_false :
+    ¬ ∀ (I : Type) (C : Set (ℝ × ℝ)) (f_ : I → (ℝ × ℝ) → EReal) (f : (ℝ × ℝ) → EReal),
+      C.Nonempty → IsClosed C → Convex ℝ C →
+      (∀ i, IsLscConvexProper (f_ i)) → IsLscConvexProper f →
+      (solutionSet C f_ ∩ {x : ℝ × ℝ | f x ≠ ⊤} = ∅ ↔
+        closure ({p : WeakDual ℝ (ℝ × ℝ) × ℝ |
+            fenchelConjugate (weakDualPairing ℝ (ℝ × ℝ)).flip f p.1 ≤ (p.2 : EReal)} +
+          charCone C f_) =
+          closure ({φ : WeakDual ℝ (ℝ × ℝ) |
+              fenchelConjugate (weakDualPairing ℝ (ℝ × ℝ)).flip f φ ≠ ⊤} +
+            (PointedCone.hull ℝ
+              (domUnion f_ + barrierCone (weakDualPairing ℝ (ℝ × ℝ)).flip C) :
+              Set (WeakDual ℝ (ℝ × ℝ)))) ×ˢ (univ : Set ℝ)) := by
+  intro hall
+  let C : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 ≤ p.1 ∧ p.2 = 0}
+  let D : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 ≤ -1 ∧ p.2 = 1}
+  let f : (ℝ × ℝ) → EReal := erealIndicator D
+  have hCne : C.Nonempty := ⟨(0, 0), le_rfl, rfl⟩
+  have hCcl : IsClosed C :=
+    (isClosed_le continuous_const continuous_fst).inter
+      (isClosed_eq continuous_snd continuous_const)
+  have hCc : Convex ℝ C := by
+    intro x hx y hy a b ha hb hab
+    exact ⟨add_nonneg (mul_nonneg ha hx.1) (mul_nonneg hb hy.1), by
+      simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul, hx.2, hy.2, mul_zero, add_zero]⟩
+  have hDne : D.Nonempty := ⟨(-1, 1), le_rfl, rfl⟩
+  have hDcl : IsClosed D :=
+    (isClosed_le continuous_fst continuous_const).inter
+      (isClosed_eq continuous_snd continuous_const)
+  have hDc : Convex ℝ D := by
+    intro x hx y hy a b ha hb hab
+    refine ⟨?_, ?_⟩
+    · have h1 : a * x.1 ≤ a * (-1) := mul_le_mul_of_nonneg_left hx.1 ha
+      have h2 : b * y.1 ≤ b * (-1) := mul_le_mul_of_nonneg_left hy.1 hb
+      simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
+      linarith
+    · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul, hx.2, hy.2, mul_one]
+      exact hab
+  have hf : IsLscConvexProper f := isLscConvexProper_erealIndicator_iff.2 ⟨hDne, hDc, hDcl⟩
+  have heqv := hall Empty C Empty.elim f hCne hCcl hCc (fun i ↦ i.elim) hf
+  have hdisj : solutionSet C (Empty.elim : Empty → (ℝ × ℝ) → EReal) ∩ {x | f x ≠ ⊤} = ∅ := by
+    ext x
+    simp only [mem_inter_iff, mem_solutionSet_iff, mem_ofPred_eq, mem_empty_iff_false, iff_false,
+      not_and]
+    rintro ⟨hxC, -⟩ hfx
+    have hxD : x ∈ D := by
+      by_contra hnot
+      exact hfx (erealIndicator_of_notMem hnot)
+    have h01 : (0 : ℝ) = 1 := hxC.2.symm.trans hxD.2
+    norm_num at h01
+  have heq := heqv.1 hdisj
+  let φ₀ : WeakDual ℝ (ℝ × ℝ) := StrongDual.toWeakDual (-ContinuousLinearMap.fst ℝ ℝ ℝ)
+  have hφ₀_lhs : (φ₀, (0 : ℝ)) ∈ closure ({p : WeakDual ℝ (ℝ × ℝ) × ℝ |
+      fenchelConjugate (weakDualPairing ℝ (ℝ × ℝ)).flip f p.1 ≤ (p.2 : EReal)} +
+      charCone C (Empty.elim : Empty → (ℝ × ℝ) → EReal)) := by
+    refine subset_closure ?_
+    refine ⟨((0 : WeakDual ℝ (ℝ × ℝ)), (0 : ℝ)), ?_, (φ₀, (0 : ℝ)), ?_, by simp⟩
+    · rw [mem_ofPred_eq]
+      refine fenchelConjugate_le _ fun x ↦ ?_
+      by_cases hx : x ∈ D
+      · simp [f, erealIndicator_of_mem hx]
+      · simp [f, erealIndicator_of_notMem hx]
+    · rw [charCone_def]
+      refine PointedCone.subset_hull (subset_union_left ?_)
+      rw [mem_ofPred_eq]
+      refine fenchelConjugate_le _ fun x ↦ ?_
+      by_cases hx : x ∈ C
+      · rw [erealIndicator_of_mem hx, sub_zero, weakDualPairing_flip_apply, EReal.coe_zero,
+          EReal.coe_nonpos]
+        have hval : φ₀ x = -x.1 := rfl
+        linarith [hx.1]
+      · simp [erealIndicator_of_notMem hx]
+  rw [heq] at hφ₀_lhs
+  have hφ₀_cl := hφ₀_lhs.1
+  have hdom_empty : domUnion (Empty.elim : Empty → (ℝ × ℝ) → EReal) = ∅ := by
+    ext φ; simp only [mem_domUnion_iff, mem_empty_iff_false, iff_false]
+    rintro ⟨i, -⟩; exact i.elim
+  have hbot : PointedCone.hull ℝ
+      (domUnion (Empty.elim : Empty → (ℝ × ℝ) → EReal) +
+        barrierCone (weakDualPairing ℝ (ℝ × ℝ)).flip C) = ⊥ := by
+    rw [hdom_empty, Set.empty_add]
+    exact eq_bot_iff.2 (Submodule.span_le.2 (empty_subset _))
+  rw [hbot, Submodule.bot_coe, Set.add_singleton] at hφ₀_cl
+  simp only [add_zero, image_id'] at hφ₀_cl
+  have hsub : {φ : WeakDual ℝ (ℝ × ℝ) |
+      fenchelConjugate (weakDualPairing ℝ (ℝ × ℝ)).flip f φ ≠ ⊤} ⊆
+      {ψ : WeakDual ℝ (ℝ × ℝ) | 0 ≤ ψ (1, 0)} := by
+    intro ψ hψ
+    rw [mem_ofPred_eq] at hψ ⊢
+    by_contra hneg
+    push Not at hneg
+    apply hψ
+    refine top_le_iff.1 (EReal.ge_of_forall_gt_iff_ge.1 fun z _ ↦ ?_)
+    set t : ℝ := min (-1) ((z + 1 - ψ (0, 1)) / ψ (1, 0))
+    have ht_le : t ≤ -1 := min_le_left _ _
+    have ht_mem : (t, (1 : ℝ)) ∈ D := ⟨ht_le, rfl⟩
+    have hsub_le := sub_le_fenchelConjugate (weakDualPairing ℝ (ℝ × ℝ)).flip f (t, 1) ψ
+    rw [show f (t, 1) = 0 from erealIndicator_of_mem ht_mem, sub_zero,
+      weakDualPairing_flip_apply] at hsub_le
+    refine le_trans (EReal.coe_le_coe_iff.2 ?_) hsub_le
+    have hdecomp : (t, (1 : ℝ)) = t • ((1 : ℝ), (0 : ℝ)) + ((0 : ℝ), (1 : ℝ)) := by
+      ext <;> simp
+    rw [hdecomp, map_add, map_smul, smul_eq_mul]
+    have hdiv : (z + 1 - ψ (0, 1)) / ψ (1, 0) ≥ t := min_le_right _ _
+    have hmul := mul_le_mul_of_nonpos_left hdiv hneg.le
+    rw [mul_div_cancel₀ _ hneg.ne] at hmul
+    linarith
+  have hcl_sub : closure {φ : WeakDual ℝ (ℝ × ℝ) |
+      fenchelConjugate (weakDualPairing ℝ (ℝ × ℝ)).flip f φ ≠ ⊤} ⊆
+      {ψ : WeakDual ℝ (ℝ × ℝ) | 0 ≤ ψ (1, 0)} :=
+    closure_minimal hsub
+      (isClosed_le continuous_const (WeakDual.eval_continuous (𝕜 := ℝ) (1, 0)))
+  have hnonneg : 0 ≤ φ₀ (1, 0) := hcl_sub hφ₀_cl
+  have heval : φ₀ (1, 0) = -1 := rfl
+  linarith
+
+/-- Counterexample to Remark 4.3 (`rem1`) when `I` is empty. -/
+theorem rem1_empty_false :
+    ¬ ∀ (I : Type) (C : Set ℝ) (f_ : I → ℝ → EReal) (f : ℝ → EReal),
+      C.Nonempty → IsClosed C → Convex ℝ C →
+      (∀ i, IsLscConvexProper (f_ i)) → IsLscConvexProper f →
+      ((PointedCone.hull ℝ (domUnion f_) : Set (WeakDual ℝ ℝ)) +
+          barrierCone (weakDualPairing ℝ ℝ).flip C =
+        (PointedCone.hull ℝ (domUnion f_ ∪ barrierCone (weakDualPairing ℝ ℝ).flip C) :
+          Set (WeakDual ℝ ℝ))) ∧
+      (closure ((PointedCone.hull ℝ (domUnion f_) : Set (WeakDual ℝ ℝ)) +
+          barrierCone (weakDualPairing ℝ ℝ).flip C) =
+        closure (PointedCone.hull ℝ
+          (domUnion f_ + barrierCone (weakDualPairing ℝ ℝ).flip C) : Set (WeakDual ℝ ℝ))) := by
+  intro hall
+  exact rem1_closure_cone_add_barrierCone_empty_false fun I C f_ hCne hCcl hCc hf_ ↦
+    (hall I C f_ (0 : ℝ → EReal) hCne hCcl hCc hf_ isLscConvexProper_zero).2
+
+end EmptyIndexCounterexamples
 
 end Papers.arxiv_2305_18749
 

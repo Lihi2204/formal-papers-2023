@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ Formalizes Remarks 3.3–3.4, the Rhombus Corollary (Corollary 3.5), the scaling
 Corollary 3.6 (`\eqref{eq:scalingInv}`), the parallelogram isoperimetric inequality Theorem 3.7,
 and the area bound Corollary 3.8 from Section 3 of
 Corentin Léna and Jonathan Rohleder, *"Estimates for the lowest Neumann eigenvalues of
-parallelograms and domains of constant width"* (`arXiv:2305.11799v1`), under standard Lean axioms.
+parallelograms and domains of constant width"* (`arXiv:2305.11799v4`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ parallelograms and domains of constant width"* (`arXiv:2305.11799v1`), under sta
 ## Source correspondence
 
 Corresponds to Section 3 (`main.tex:596-736`) of `main.tex`
-(`arXiv:2305.11799v1`): Remarks 3.3–3.4 (`main.tex:596-605`), Corollaries 3.5–3.6
+(`arXiv:2305.11799v4`): Remarks 3.3–3.4 (`main.tex:596-605`), Corollaries 3.5–3.6
 (`main.tex:609-634`), Theorem 3.7 (`main.tex:642-648`), and Corollary 3.8 (`main.tex:730-736`).
 -/
 

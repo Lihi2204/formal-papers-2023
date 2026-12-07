@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasmin Fiedler, Christian Weiß, "Weak
-   Poissonian box correlations of higher order", arXiv:2312.11105 (v1),
+   Poissonian box correlations of higher order", arXiv:2312.11105 (v2),
    https://arxiv.org/abs/2312.11105. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Proof that $(k, 1)$-Poissonian box correlations for any $k \ge 2$ imply uniform 
 modulo $1$ (`Real.IsEquidistributedModOne`), together with the resulting equidistribution theorems
 for $(k, 1)$-Poissonian correlations and classical Poissonian pair correlations and explicit
 interval-counting limit corollaries on $[a, b)$ and $[a, b]$ from Fiedler and Weiß, *"Weak
-Poissonian box correlations of higher order"* (`arXiv:2312.11105v1`), formalized under standard
+Poissonian box correlations of higher order"* (`arXiv:2312.11105v2`), formalized under standard
 Lean axioms.
 
 ## Main declarations
@@ -47,7 +47,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2312.11105v1`, Section 1):
+* `main.tex` (`arXiv:2312.11105v2`, Section 1):
   - `\label{thm:ALP:GL}` (lines 89–96): `isEquidistributedModOne_of_hasPoissonianPairCorr`,
     `tendsto_card_Ico_div_of_hasPoissonianPairCorr`,
     `tendsto_card_Icc_div_of_hasPoissonianPairCorr`.

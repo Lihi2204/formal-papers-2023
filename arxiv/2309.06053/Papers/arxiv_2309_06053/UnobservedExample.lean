@@ -23,7 +23,7 @@ public import Papers.arxiv_2309_06053.GraphExpansionTheorems
 
 This module formalizes the 7-vertex DAG with unobserved variables `U₁, U₂` and its 5-vertex
 latent-projection ADMG from Appendix D (`fig:unobserved`, `main.tex:3565–4285`) of
-`arXiv:2309.06053v2` (*Confounder selection via iterative graph expansion* by F. Richard Guo and
+`arXiv:2309.06053v3` (*Confounder selection via iterative graph expansion* by F. Richard Guo and
 Qingyuan Zhao) on `Statistics.DirectedMixedGraph` under standard Lean axioms:
 
 - **DAG and latent projection**: `figUnobservedDAG` on `Fin 7` (`0 = X, 1 = Y, 2 = B, 3 = D,

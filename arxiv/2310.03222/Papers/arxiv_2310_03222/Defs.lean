@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Frieze, Wesley Pegden, "The Bright
-   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v2,
+   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v1,
    DOI: https://doi.org/10.37236/12651. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Topology.UniformSpace.Cauchy
 # Ahlfors Regularity, Tour Bridges, and Nearest-Neighbor Heuristic
 
 Foundational definitions, canonical `PaperLib` carrier bridges, and Nearest-Neighbor TSP
-heuristic APIs for `arXiv:2310.03222v2` (*"The Bright Side of Simple Heuristics for the TSP"*
+heuristic APIs for `arXiv:2310.03222v1` (*"The Bright Side of Simple Heuristics for the TSP"*
 by Alan Frieze and Wesley Pegden):
 
 1. **Open-ball `d`-Ahlfors regularity up to diameter (`IsDiamAhlforsRegularWith`,

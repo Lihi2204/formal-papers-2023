@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fattah Sakuldee, Behnam Tonekaboni, "Noise
-   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v1),
-   https://arxiv.org/abs/2307.02059v1. Original paper copyright (c) 2023 the author(s), licensed
+   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v4),
+   https://arxiv.org/abs/2307.02059v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 # Bosonic Ladder Operators, Canonical Commutation Relations, and Fock Basis
 
 Foundational continuous-variable operator definitions on `CVHilbert := L²(ℝ; ℂ)` and its Schwartz
-core `𝓢(ℝ, ℂ)` for `arXiv:2307.02059v1`:
+core `𝓢(ℝ, ℂ)` for `arXiv:2307.02059v4`:
 
 * Phase-space complex coordinate `phaseCoord x p = (x + i p) / √2` (Sec. 2.3, `main.tex:115`).
 * Complexified Hermite Schwartz functions `hermiteSchwartzℂ n`, vacuum vector `vacuumVec`, and

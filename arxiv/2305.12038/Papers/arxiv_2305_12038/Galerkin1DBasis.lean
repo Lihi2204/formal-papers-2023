@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahdi Esmaily, Dongjie Jia,
    "Stabilized finite element methods for the time-spectral convection-diffusion equation",
-   arXiv:2305.12038 (v1), https://arxiv.org/abs/2305.12038v1. Original paper copyright (c) 2023
+   arXiv:2305.12038 (v4), https://arxiv.org/abs/2305.12038v4. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -48,7 +48,7 @@ from `PaperLib.NumericalAnalysis.FiniteElement.BrambleHilbert`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.12038v1`, Section 2.3 & Appendix A):
+* `main.tex` (`arXiv:2305.12038v4`, Section 2.3 & Appendix A):
   * : `hatBasisFun_eq_left`, `hatBasisFun_eq_right`,
     `hatBasisFun_eq_zero_of_not_mem_Icc`, `hatDeriv`, `hatDeriv_eq_deriv_hatBasisFun_of_mem_Ioo`.
   * , : `p1Eval`, `p1Deriv`.

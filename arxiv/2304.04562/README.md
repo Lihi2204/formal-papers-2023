@@ -1,9 +1,11 @@
-# Degrees of Closed Points on Hypersurfaces (`arXiv:2304.04562`)
+# Degrees of Closed Points on Hypersurfaces (`arXiv:2304.04562v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 Source checked: `IOHDDFUFE_v8_-_post_referee_reports.tex`
-(`arXiv:2304.04562`, DOI `10.1002/mana.202300160`, Francesca Balestrieri, *Degrees of closed
+(`arXiv:2304.04562v2`, DOI `10.1002/mana.202300160`, Francesca Balestrieri, *Degrees of closed
 points on hypersurfaces*).
 
 ### 1. Lemma 2.7 (lines 475–486): missing hypothesis `d ≥ 2`
@@ -73,9 +75,9 @@ DOI `10.1002/mana.202300160`) in Lean 4 inside `namespace Papers.arxiv_2304_0456
 
 - **External theorems and open conjectures as explicit hypotheses**: Corollary 1.3 takes the
   Coray–Ma theorem (`CorayMaSmoothCubicSurface`) as an explicit `Prop` hypothesis, while the
-  `d = 3` case of Question 1.1 and the degree-`1` refinement of Corollary 1.3 take
+  `d = 3` case of Question 1.1 and its specialization to smooth cubic surfaces are formulated via
   `CasselsSwinnertonDyerConjecture` and `SmoothCubicSurfaceCasselsSwinnertonDyerConjecture`
-  (defined in `Papers/arxiv_2304_04562/Hypersurfaces.lean`) as explicit `Prop` hypotheses.
+  (defined in `Papers/arxiv_2304_04562/Hypersurfaces.lean`) as explicit `Prop` definitions.
 - **Discrepancies and repairs**: Two statements/proof steps in the source text require extra
   hypotheses (Lemma 2.7 requires `2 ≤ d`; the quadratic-extension step at line 413 of Corollary 1.3
   requires that `k` admits a quadratic extension). Both are documented with compiling counterexamples
@@ -132,7 +134,7 @@ parameterized as explicit `Prop` hypotheses.
 | Springer's theorem (`L382-383`) | `isIsotropicOver_iff_of_odd_finrank_degree_two`, `springer_projectiveZeroSet_degree_two`, `springer_projectiveHypersurface_degree_two` | `MainTheorems`, `Hypersurfaces` |
 | Question 1.1 (Section 1) | `QuestionOneOne`, `questionOneOne_three_iff_casselsSwinnertonDyer` | `Hypersurfaces` |
 | Question 1.2 (Section 1) | `QuestionOneTwo`, `questionOneTwo_of_badPartitions_eq_empty` | `Hypersurfaces` |
-| Corollary 1.3 (`L410-414`) | `exists_projectiveZeroSet_deg_one_five_ten_smooth_cubic_surface`, `exists_projectiveZeroSet_deg_one_or_ten_of_exists_quadratic`, `exists_projectiveZeroSet_deg_one_or_ten_numberField`, `exists_projectiveZeroSet_deg_one_or_ten_finite`, `exists_projectiveZeroSet_deg_one_smooth_cubic_surface_of_csd` (plus `*_rationalPoint_*` scheme forms and `cor1_3_quadratic_extension_counterexample`) | `Hypersurfaces`, `FieldExtensions` |
+| Corollary 1.3 (`L410-414`) | `exists_projectiveZeroSet_deg_one_five_ten_smooth_cubic_surface`, `exists_projectiveZeroSet_deg_one_or_ten_of_exists_quadratic`, `exists_projectiveZeroSet_deg_one_or_ten_numberField`, `exists_projectiveZeroSet_deg_one_or_ten_finite` (plus `*_rationalPoint_*` scheme forms and `cor1_3_quadratic_extension_counterexample`) | `Hypersurfaces`, `FieldExtensions` |
 | Remark 1.4 (`L422-423`) | `exists_isotropic_extension_of_distinct_primes_symmetric`, `exists_projectiveZeroSet_extension_of_distinct_primes_symmetric` | `MainTheorems`, `Hypersurfaces` |
 | Definition 2.1 (`L438-441`) | `extendForm`, `evalScalar`, `evalScalar_tmul` | `Forms` |
 | Definition 2.2 (`L442-443`) | `IsIsotropic`, `IsAnisotropic`, `IsIsotropicOver`, `IsAnisotropicOver` | `Forms` |

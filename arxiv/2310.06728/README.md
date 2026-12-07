@@ -1,5 +1,7 @@
 # Fuzzy Semigroups via Semigroups (`arXiv:2310.06728v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 See `## Formalization Notes` (`None.`).

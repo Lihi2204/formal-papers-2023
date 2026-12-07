@@ -23,24 +23,24 @@ Formalization of the weighted Korobov Hilbert space `KorobovSpace d α γ` on
 `UnitAddTorus.WeightedFourierSpace d (QMC.korobovWeight α γ)`, its standard point-evaluation
 information `standardInfoKorobov`, orthonormal Hilbert bases, canonical embedding `korobovEmbedL2`
 into `Lp ℂ 2 (volume : Measure (UnitAddTorus (Fin d)))`, `DiagonalOperatorData` connection, finite
-pilot projection `T_korobov`, and pilot-sample cone `korobovCone` from Section 4.3.2 (`L1427-1465`)
-of David Krieg and Peter Kritzer, *Homogeneous algorithms and solvable problems on cones*
-(`arXiv:2311.15767`).
+pilot projection `korobovProj`, and pilot-sample cone `korobovCone` from Section 4.3.2
+(`L1427-1465`) of David Krieg and Peter Kritzer, *Homogeneous algorithms and solvable problems
+on cones* (`arXiv:2311.15767`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2311.15767».KorobovSpace`,
-  `Papers.«arxiv-2311.15767».korobovPosFact`,
-  `Papers.«arxiv-2311.15767».korobovInvSummableFact`,
-  `Papers.«arxiv-2311.15767».standardInfoKorobov`.
-* `Papers.«arxiv-2311.15767».korobovHilbertBasis`,
-  `Papers.«arxiv-2311.15767».korobovBasis`,
-  `Papers.«arxiv-2311.15767».korobovL2Basis`,
-  `Papers.«arxiv-2311.15767».korobovEmbedL2`,
-  `Papers.«arxiv-2311.15767».korobovDiagonalData`.
-* `Papers.«arxiv-2311.15767».korobovPilotSet`,
-  `Papers.«arxiv-2311.15767».T_korobov`,
-  `Papers.«arxiv-2311.15767».korobovCone`.
+* `Papers.arxiv_2311_15767.KorobovSpace`,
+  `Papers.arxiv_2311_15767.korobovPosFact`,
+  `Papers.arxiv_2311_15767.korobovInvSummableFact`,
+  `Papers.arxiv_2311_15767.standardInfoKorobov`.
+* `Papers.arxiv_2311_15767.korobovHilbertBasis`,
+  `Papers.arxiv_2311_15767.korobovBasis`,
+  `Papers.arxiv_2311_15767.korobovL2Basis`,
+  `Papers.arxiv_2311_15767.korobovEmbedL2`,
+  `Papers.arxiv_2311_15767.korobovDiagonalData`.
+* `Papers.arxiv_2311_15767.korobovPilotSet`,
+  `Papers.arxiv_2311_15767.korobovProj`,
+  `Papers.arxiv_2311_15767.korobovCone`.
 
 ## Source correspondence
 
@@ -48,7 +48,7 @@ of David Krieg and Peter Kritzer, *Homogeneous algorithms and solvable problems 
   - Section 4.3.2 (`L1431-1445`): `KorobovSpace`, `korobovPosFact`, `korobovInvSummableFact`,
     `standardInfoKorobov`.
   - Section 4.3.2 (`L1447-1465`): `korobovHilbertBasis`, `korobovL2Basis`, `korobovEmbedL2`,
-    `korobovDiagonalData`, `korobovPilotSet`, `T_korobov`, `korobovCone`.
+    `korobovDiagonalData`, `korobovPilotSet`, `korobovProj`, `korobovCone`.
 
 ## Formalization notes
 
@@ -474,14 +474,14 @@ theorem korobovPilotSet_nonempty {d : ℕ} {α : ℝ} {γ : Finset (Fin d) → �
 
 /-- Pilot frequency projection `T : KorobovSpace d α γ →L[ℂ] KorobovSpace d α γ` onto
 `𝒜_{d, M}` (`L1465`). -/
-def T_korobov (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ) (M : ℝ)
+def korobovProj (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ) (M : ℝ)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)] :
     KorobovSpace d α γ →L[ℂ] KorobovSpace d α γ :=
   UnitAddTorus.WeightedFourierSpace.freqProj (korobovPilotSet d α γ M)
 
 theorem T_korobov_def (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ) (M : ℝ)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)] :
-    T_korobov d α γ M =
+    korobovProj d α γ M =
       UnitAddTorus.WeightedFourierSpace.freqProj (korobovPilotSet d α γ M) := by
   rfl
 
@@ -489,20 +489,20 @@ theorem T_korobov_def (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ) (M : �
 theorem T_korobov_coeff (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ) (M : ℝ)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)]
     (f : KorobovSpace d α γ) (k : Fin d → ℤ) :
-    (T_korobov d α γ M f).coeff k =
+    (korobovProj d α γ M f).coeff k =
       if k ∈ korobovPilotSet d α γ M then f.coeff k else 0 :=
   UnitAddTorus.WeightedFourierSpace.coeff_freqProj (korobovPilotSet d α γ M) f k
 
 theorem T_korobov_apply (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ) (M : ℝ)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)] (f : KorobovSpace d α γ) :
-    T_korobov d α γ M f =
+    korobovProj d α γ M f =
       ∑ k ∈ korobovPilotSet d α γ M,
         f.coeff k • UnitAddTorus.WeightedFourierSpace.fourierMode k :=
   UnitAddTorus.WeightedFourierSpace.freqProj_eq_sum_fourierMode (korobovPilotSet d α γ M) f
 
 theorem T_korobov_eq_hilbert_proj (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ) (M : ℝ)
     [hr : Fact (∀ k, 0 < QMC.korobovWeight α γ k)] :
-    T_korobov d α γ M =
+    korobovProj d α γ M =
       (korobovHilbertBasis d α γ).toUnconditionalSchauderBasis.proj
         (korobovPilotSet d α γ M) := by
   classical
@@ -532,7 +532,7 @@ theorem T_korobov_eq_hilbert_proj (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → 
 theorem T_korobov_eq_basisProj (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ) (M : ℝ)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)]
     [Fact (Summable fun k ↦ (QMC.korobovWeight α γ k)⁻¹)] :
-    (korobovDiagonalData d α γ).basisProj (korobovPilotSet d α γ M) = T_korobov d α γ M := by
+    (korobovDiagonalData d α γ).basisProj (korobovPilotSet d α γ M) = korobovProj d α γ M := by
   dsimp only [korobovDiagonalData]
   rw [diagonalOperatorDataOfHilbert_basisProj, ← T_korobov_eq_hilbert_proj]
 
@@ -540,17 +540,17 @@ theorem T_korobov_eq_basisProj (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ
 def korobovCone (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ) (M t : ℝ)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)] :
     Set (KorobovSpace d α γ) :=
-  inflationCone (T_korobov d α γ M) t
+  inflationCone (korobovProj d α γ M) t
 
 theorem korobovCone_def (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ) (M t : ℝ)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)] :
-    korobovCone d α γ M t = inflationCone (T_korobov d α γ M) t := by
+    korobovCone d α γ M t = inflationCone (korobovProj d α γ M) t := by
   rfl
 
 @[simp]
 theorem mem_korobovCone_iff (d : ℕ) (α : ℝ) (γ : Finset (Fin d) → ℝ) (M t : ℝ)
     [Fact (∀ k, 0 < QMC.korobovWeight α γ k)] (f : KorobovSpace d α γ) :
-    f ∈ korobovCone d α γ M t ↔ ‖f‖ ≤ t * ‖T_korobov d α γ M f‖ :=
+    f ∈ korobovCone d α γ M t ↔ ‖f‖ ≤ t * ‖korobovProj d α γ M f‖ :=
   mem_inflationCone_iff
 
 end EmbeddingAndDiagonal

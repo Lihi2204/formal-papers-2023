@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blanquicett, Janko Gravner, David
    Sivakoff, Luke Wilson, "Two-dimensional supercritical growth dynamics with one-dimensional
-   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v1, DOI:
+   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v2, DOI:
    https://doi.org/10.1214/25-aap2198. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ and upper power $s + 1 - (2 s + 1) / (r + 1)$ when $s > r / 2$), all under stand
 
 ## Source correspondence
 
-`lng2.tex` (`arXiv:2305.04378v1`):
+`lng2.tex` (`arXiv:2305.04378v2`):
 - `\label{sec-L-finite}`, `\label{lemma-L1}` (lines 2472–2504).
 - `\label{lemma-L4}` (lines 2880–2900): upper bounds and $s \le r / 2$ pure critical power.
 

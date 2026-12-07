@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 Formalizes the distributed relative-error observer-based consensus controller, closed-loop error
 and observer-error dynamics, observer gain LMI, traditional Laplacian consensus, and spectral-radius
-and Euclidean norm bounds from `Optimal-Consensus0922.tex` (`arXiv:2309.12577v1`).
+and Euclidean norm bounds from `Optimal-Consensus0922.tex` (`arXiv:2309.12577v2`).
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evangelos Vlachos, Aryan Kaushik, Yonina C.
    Eldar, George C. Alexandropoulos, "Time-Domain Channel Estimation for Extremely Large MIMO
-   THz Communication Systems Under Dual-Wideband Fading Conditions", arXiv:2310.14745 (v1),
+   THz Communication Systems Under Dual-Wideband Fading Conditions", arXiv:2310.14745 (v2),
    https://arxiv.org/abs/2310.14745. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ This module formalizes the Frobenius matrix bracket, the completing-the-square e
 beamspace $\mathbf{Z}$-subproblem, the quadratic perturbation expansion and closed-form
 stationarity optimality for the channel $\mathbf{H}$-subproblem, and the Moore–Penrose
 pseudoinverse and block-diagonal projection characterization of $\mathcal{OP}_2$ in
-Section III.B and Section III.D of `arXiv:2310.14745v1`.
+Section III.B and Section III.D of `arXiv:2310.14745v2`.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ open Complex Matrix
 
 /-- Symmetrized Hermitian matrix product $\langle \mathbf{X}, \mathbf{Y} \rangle =
 \mathbf{X}^{\mathrm{H}} \mathbf{Y} + \mathbf{Y}^{\mathrm{H}} \mathbf{X}$ defined in
-Table I (`manuscript.tex:60`) of `arXiv:2310.14745v1`. -/
+Table I (`manuscript.tex:60`) of `arXiv:2310.14745v2`. -/
 @[expose] def hermitianSymProd {m n : Type*} [Fintype m] (X Y : Matrix m n ℂ) : Matrix n n ℂ :=
   Xᴴ * Y + Yᴴ * X
 

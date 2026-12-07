@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Wang, Xiangru Xu, "Immersion and
    Invariance-based Disturbance Observer and Its Application to Safe Control", arXiv:2309.06718
-   (v1), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Smoothness, right-invertibility, dynamic surface filtering, relative-degree and singularity
 analysis, Theorem 1 / Proposition 1 instantiation, universal CBF-QP feasibility, and joint
-initial-state satisfiability for Example 1 of `arXiv:2309.06718v1`, proved under standard Lean
+initial-state satisfiability for Example 1 of `arXiv:2309.06718v2`, proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2309.06718v1`), Section V:
+From `main.tex` (`arXiv:2309.06718v2`), Section V:
 * Example 1 (`\label{sim:numericalsystem}`, eq. (29), lines 596–645): `ex1Drift`, `ex1InputMat`,
   `ex1DistMat`, `ex1Ref`, `ex1InitState`, `ex1Barrier1`, `ex1Barrier2`, `ex1_validIIDOBParams`,
   `ex1_iidob_globallyUUB`, `ex1_tracking_globallyUUB`, `ex1_cbfqp_feasible_barrier1`,

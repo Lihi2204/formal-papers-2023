@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2306_00196.ContinuousVirtualChain
 
 This module formalizes the uniformized exponential-timer disagreement-period decomposition of the
 embedded `FTVA-CT` Markov chain (`ftvaCTJointMatrix`) from Appendix F.2–F.4
-(`CT-proof-neurips23f.tex`) of `arXiv:2306.00196v1`:
+(`CT-proof-neurips23f.tex`) of `arXiv:2306.00196v3`:
 
 1. **Disagreement-event / continuation-step decomposition (`ctDisArmStep`, `ctContArmStep`,
    `ctDisMatrix`, `ctContMatrix`)**: splits `ftvaCTJointMatrix G π (ctTimerRate G) sel` for each
@@ -30,7 +30,7 @@ and `ctLFSyncSurv`,
    `∑' k, ctArmDisagreeSurv G π sel i k y ≤ (2 * N * ctTimerRate G) * ctMaxMeanSyncTime hG hπ`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -44,6 +44,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Per-arm uniformization rate `γ = 2 * maxExitRate G + 1` ensuring
 `2 * γ = 4 * maxExitRate G + 2 ≥ 3 * maxExitRate G`. -/
+@[expose]
 noncomputable def ctTimerRate (G : S → Fin 2 → S → ℝ) : ℝ := 2 * maxExitRate G + 1
 
 lemma ctTimerRate_def (G : S → Fin 2 → S → ℝ) : ctTimerRate G = 2 * maxExitRate G + 1 := rfl
@@ -76,6 +77,7 @@ theorem two_mul_maxExitRate_le_two_mul_nat_mul_ctTimerRate {N : ℕ} (hN : 0 < N
 when `a = aHat`, zero; when `a ≠ aHat ∧ s = sHat`, captures uncoupled real jumps (`G s a s' / r`)
 and virtual jumps (`G sHat aHat sHat' / r`); when `a ≠ aHat ∧ s ≠ sHat`, captures real jumps
 (`G s a s' / r`) and exponential timer ticks (`ctExitRate G s aHat / r`) on the diagonal. -/
+@[expose]
 noncomputable def ctDisArmStep (G : S → Fin 2 → S → ℝ) (r : ℝ)
     (s : S) (a : Fin 2) (sHat : S) (aHat : Fin 2) (s' sHat' : S) : ℝ :=
   if a = aHat then 0
@@ -103,6 +105,7 @@ lemma ctDisArmStep_apply (G : S → Fin 2 → S → ℝ) (r : ℝ)
         else 0 := rfl
 
 /-- Single-arm continuation sub-kernel `ctCoupledArmStep - ctDisArmStep`. -/
+@[expose]
 noncomputable def ctContArmStep (G : S → Fin 2 → S → ℝ) (r : ℝ)
     (s : S) (a : Fin 2) (sHat : S) (aHat : Fin 2) (s' sHat' : S) : ℝ :=
   ctCoupledArmStep G r s a sHat aHat s' sHat' - ctDisArmStep G r s a sHat aHat s' sHat'
@@ -272,6 +275,7 @@ theorem sum_ctDisArmStep_eq (G : S → Fin 2 → S → ℝ) (r : ℝ)
       simp_rw [hsplit, Finset.sum_add_distrib, hsum_real, hsum_diag, add_div]
 
 /-- $N$-arm single-coordinate disagreement-event step on arm `i`. -/
+@[expose]
 noncomputable def ftvaCTDisArmStep {N : ℕ} (G : S → Fin 2 → S → ℝ) (γ_arm : ℝ) (i : Fin N)
     (s : Fin N → S) (a : Fin N → Fin 2) (sHat : Fin N → S) (aHat : Fin N → Fin 2)
     (s' sHat' : Fin N → S) : ℝ :=
@@ -291,6 +295,7 @@ lemma ftvaCTDisArmStep_apply {N : ℕ} (G : S → Fin 2 → S → ℝ) (γ_arm :
         else if s' j = s j ∧ sHat' j = sHat j then 1 else 0 := rfl
 
 /-- $N$-arm single-coordinate continuation step on arm `i`. -/
+@[expose]
 noncomputable def ftvaCTContArmStep {N : ℕ} (G : S → Fin 2 → S → ℝ) (γ_arm : ℝ) (i : Fin N)
     (s : Fin N → S) (a : Fin N → Fin 2) (sHat : Fin N → S) (aHat : Fin N → Fin 2)
     (s' sHat' : Fin N → S) : ℝ :=
@@ -411,6 +416,7 @@ private lemma sum_ftvaCTContArmStep_coord {N : ℕ} (G : S → Fin 2 → S → �
   · intro hi; exact (hi (Finset.mem_univ i)).elim
 
 /-- Disagreement-event sub-matrix for arm `i` extracted from `ftvaCTJointMatrix G π γ_arm sel`. -/
+@[expose]
 noncomputable def ctDisMatrix {N : ℕ} (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (γ_arm : ℝ) (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (i : Fin N) : Matrix ((Fin N → S) × (Fin N → S)) ((Fin N → S) × (Fin N → S)) ℝ :=
@@ -441,6 +447,7 @@ lemma ctDisMatrix_apply {N : ℕ} (G : S → Fin 2 → S → ℝ) (π : Matrix S
             ftvaCTDisArmStep G γ_arm i x.1 (sel x.1 x.2 aHat) x.2 aHat y.1 y.2 := rfl
 
 /-- Continuation sub-matrix `ftvaCTJointMatrix - ctDisMatrix i` for arm `i`. -/
+@[expose]
 noncomputable def ctContMatrix {N : ℕ} (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (γ_arm : ℝ) (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (i : Fin N) : Matrix ((Fin N → S) × (Fin N → S)) ((Fin N → S) × (Fin N → S)) ℝ :=
@@ -755,6 +762,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- `k`-step survival probability (in uniformized steps at per-arm rate `ctTimerRate G`) of a
 continuous-time disagreement period for arm `i` starting from joint state `y`. -/
+@[expose]
 noncomputable def ctArmDisagreeSurv {N : ℕ} (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (i : Fin N) : ℕ → (Fin N → S) × (Fin N → S) → ℝ
@@ -824,6 +832,7 @@ theorem ctArmDisagreeSurv_nonneg {N : ℕ} {G : S → Fin 2 → S → ℝ} (hG :
 
 /-- `k`-step synchronization survival probability of the continuous-time leader-and-follower chain
 `ctLeaderFollowerMatrix G π Γ` at uniformization rate `Γ`. -/
+@[expose]
 noncomputable def ctLFSyncSurv (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ) (Γ : ℝ) :
     ℕ → S × S → ℝ
   | 0, p => if p.1 = p.2 then 0 else 1

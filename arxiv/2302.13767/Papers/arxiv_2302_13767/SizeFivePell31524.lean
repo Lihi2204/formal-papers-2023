@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Du, Philip B. Zhang, "Enumerations of
    some pattern-avoiding Fishburn permutations", arXiv:2302.13767,
-   https://arxiv.org/abs/2302.13767v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.13767v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Data.Fintype.Prod
 # Pell Enumeration of `F_n(321, 31524)`
 
 Formalization of Subsection 4.4 from Yujie Du and Philip B. Zhang, *Enumerations of some
-pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v1`, staged in
+pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v3`, staged in
 `Fishburn.tex`), proving under standard Lean axioms that
 `|F_n(321, 31524)| = (Nat.pell n + Nat.pell (n - 1) + 1) / 2` for all `1 ≤ n`.
 
@@ -38,7 +38,7 @@ pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v1`, staged in
 
 ## Source correspondence
 
-- `Fishburn.tex` (`arXiv:2302.13767v1`, Subsection 4.4,
+- `Fishburn.tex` (`arXiv:2302.13767v3`, Subsection 4.4,
   lines 1137–1182):
   - Theorem  and double-sum identity `\eqref{eq:A}` (lines 1138–1182):
     `Papers.arxiv_2302_13767.card_fishburnAvoiding_perm321_perm31524_eq_pellQ`,

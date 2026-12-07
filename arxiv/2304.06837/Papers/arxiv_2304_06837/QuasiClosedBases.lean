@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Todd Bichoupan, "Independence of Essential
-   Sets in Finite Implication Bases", arXiv:2304.06837, https://arxiv.org/abs/2304.06837v1.
+   Sets in Finite Implication Bases", arXiv:2304.06837, https://arxiv.org/abs/2304.06837v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2304_06837.ClosureAndQuasiClosed
 
 This module formalizes the core structural characterization of implication bases via quasi-closed
 sets and the independence of essential-set implication groups from Todd Bichoupan,
-*Independence of Essential Sets in Finite Implication Bases* (`arXiv:2304.06837v1`), under
+*Independence of Essential Sets in Finite Implication Bases* (`arXiv:2304.06837v2`), under
 standard Lean axioms.
 
 ## Main declarations

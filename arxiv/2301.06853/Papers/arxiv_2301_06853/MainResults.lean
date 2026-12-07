@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Friedrich Pillichshammer, "The
    BMO-discrepancy suffers from the curse of dimensionality", arXiv:2301.06853,
-   https://arxiv.org/abs/2301.06853v1, DOI: https://doi.org/10.1016/j.jco.2023.101739. Original
+   https://arxiv.org/abs/2301.06853v3, DOI: https://doi.org/10.1016/j.jco.2023.101739. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ discrepancies, and a concrete planar regular-grid witness, proved under standard
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2301.06853v1`), lines 170–172
+* `main.tex` (`arXiv:2301.06853v3`), lines 170–172
   and lines 216–223:
   - Attainment, initial-discrepancy equality, and inverse-discrepancy comparison (lines 217–221):
     `discAttainmentSet_bmoDiscrepancy_nonempty`,
@@ -69,7 +69,7 @@ discrepancies, and a concrete planar regular-grid witness, proved under standard
     `not_isWeaklyTractable_bmoDiscrepancy`,
     `not_isPolynomiallyTractable_bmoDiscrepancy`,
     `bmoDiscrepancy_planar_grid_witness`.
-* `main.tex` (`arXiv:2301.06853v1`), lines 225–227:
+* `main.tex` (`arXiv:2301.06853v3`), lines 225–227:
   - Roth-type lower bounds for extreme $L_2$-discrepancy, star $L_2$-discrepancy, and
     $\mathrm{BMO}$-discrepancy:
     `roth_lower_bound_normL2ExtremeDiscrepancy`,
@@ -82,7 +82,7 @@ discrepancies, and a concrete planar regular-grid witness, proved under standard
 * Intermediate proof-step notes are recorded in `Papers/arxiv_2301_06853/README.md`
   (`## Formalization Notes`), with supporting formalizations in `TractabilityBounds` and
   `ExtremeMonteCarlo`. In particular, line 222 of `main.tex`
-  (`arXiv:2301.06853v1`) writes $N_{L_2^{\mathrm{extr}}}(\varepsilon, d) \ge (9 / 4)^d
+  (`arXiv:2301.06853v3`) writes $N_{L_2^{\mathrm{extr}}}(\varepsilon, d) \ge (9 / 4)^d
   (1 - \varepsilon^2)$ as an intermediate step in deducing the bound
   $N_{\mathrm{BMO}}(\varepsilon, d) \ge (4 / 3)^d (1 - \varepsilon^2)$ stated on line 171. For the
   ordered extreme $L_2$-discrepancy defined on lines 91–93, the sharp Warnock lower bound has base

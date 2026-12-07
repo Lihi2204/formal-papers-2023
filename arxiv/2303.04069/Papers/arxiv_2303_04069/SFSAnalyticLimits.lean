@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 Formalizes the Fubini integral-exchange formula, large-point limit for
 `P(N, i_N)`, fixed-frequency `O(N^{1 - α})` bound for `Q(N, i)`, and large-family interval
-limits for `P(N, i)` and `Q(N, i)` (`arXiv:2303.04069v1`, `2023-03-07`) under standard Lean
+limits for `P(N, i)` and `Q(N, i)` (`arXiv:2303.04069v2`, `2023-03-07`) under standard Lean
 axioms.
 -/
 

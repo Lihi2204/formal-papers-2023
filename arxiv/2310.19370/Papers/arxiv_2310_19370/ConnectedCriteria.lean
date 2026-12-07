@@ -37,7 +37,7 @@ on finite commutative groups.
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 3:
+`arXiv:2310.19370v2`, Section 3:
 
 * Section 3, Theorem 3.5 (`\label{thm3.3}`):
   `IsGenCayleySet.connected_genCayleyGraph_iff_coset`.

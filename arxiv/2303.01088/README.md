@@ -1,5 +1,7 @@
 # The Asymptotic Relation Between the First Crossing Point and the Last Exit Time of Gaussian Order Statistics Sequences (`arXiv:2303.01088v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhijun Ning and Zhongquan Tan, *The asymptotic relation between the first crossing point and the last exit time of Gaussian order statistics sequences* (`arXiv:2303.01088v1`). All compiled definitions, lemmas, theorems, and corollaries are formalized inside `namespace Papers.arxiv_2303_01088` and exported via `Papers/arxiv-2303.01088.lean`, proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external megatheorem axioms.
 
 ## Source & Attribution

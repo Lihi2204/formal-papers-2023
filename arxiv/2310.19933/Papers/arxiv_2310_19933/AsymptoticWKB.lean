@@ -44,7 +44,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Formalizes the real-phase WKB asymptotic reduction as `ε → 0⁺` of the rescaled phenotype-structured
 haptotaxis PIDE–ODE system from T. Lorenzi, F. R. Macfarlane, and K. J. Painter, *Derivation and
 travelling wave analysis of phenotype-structured haptotaxis models of cancer invasion*
-(`arXiv:2310.19933v2`), under standard Lean axioms.
+(`arXiv:2310.19933v3`), under standard Lean axioms.
 
 ## Main declarations (`namespace Papers.arxiv_2310_19933`)
 
@@ -72,7 +72,7 @@ travelling wave analysis of phenotype-structured haptotaxis models of cancer inv
 
 ## Formalization Notes
 
-In `arXiv:2310.19933v2` (Section 4.2, lines 392 and 405), differentiating
+In `arXiv:2310.19933v3` (Section 4.2, lines 392 and 405), differentiating
 `R(y, ρ) = α (r(y) - ρ / ρ_max)` in Eq. (4.9) and Eq. (4.10) omits the
 proliferation factor `α` when `α ≠ 1`; see `leadingOrderHJ_y_deriv_unscaled_counterexample`,
 `dominantPhenotype_transport_unscaled_counterexample`, and `strictConcaveOn_deriv2_eq_zero_example`.

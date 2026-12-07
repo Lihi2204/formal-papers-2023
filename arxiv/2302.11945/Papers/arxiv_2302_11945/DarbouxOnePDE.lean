@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Differential-Operator Realization of the 2D Darboux Space $D_{\mathrm{I}}$
 
 Formalizes the 2D differential-operator realization of the Darboux space $D_{\mathrm{I}}$ from
-Section 3.1 (lines 246–261) of `arXiv:2302.11945v1`:
+Section 3.1 (lines 246–261) of `arXiv:2302.11945v2`:
 
 * `darbouxOneDomain`, `darbouxOnePhi1`, `ham1`, `pdeX₁`, `pdeX₂`, `pdeF`: smooth differential
   operators on `SmoothSection (darbouxOneDomain α β)`.
@@ -444,7 +444,7 @@ theorem paperEqC1PDE_def (α β c₁ : ℝ) :
       pdeF α β c₁ ^ 2 + pdeX₁ α β ^ 4 + c₁ • pdeX₁ α β ^ 2 -
         β • (ham1 α β c₁ * pdeX₁ α β ^ 2) - α • (ham1 α β c₁ * pdeX₂ α β c₁) := by rfl
 
-/-- Literal Casimir expression `K₁` from line 260 of `arXiv:2302.11945v1`. -/
+/-- Literal Casimir expression `K₁` from line 260 of `arXiv:2302.11945v2`. -/
 noncomputable def paperK₁ (α β c₁ : ℝ) :
     Module.End ℝ (SmoothSection (darbouxOneDomain α β)) :=
   pdeF α β c₁ ^ 2 - α • (ham1 α β c₁ * pdeX₂ α β c₁) -
@@ -655,7 +655,7 @@ private lemma ham1_yx4 :
     smul_smul, mul_smul_comm, hprod]
   exact congrArg (· • _) (by norm_num)
 
-/-- Counterexample showing literal Casimir `paperK₁ 1 0 0` from line 260 of `arXiv:2302.11945v1`
+/-- Counterexample showing literal Casimir `paperK₁ 1 0 0` from line 260 of `arXiv:2302.11945v2`
 fails to commute with `pdeX₁ 1 0` on `coordY _ * coordX _ ^ 4`. -/
 theorem erratum_paperK₁_not_commute : comm (pdeX₁ 1 0) (paperK₁ 1 0 0) ≠ 0 := by
   have hK1 : paperK₁ 1 0 0 =

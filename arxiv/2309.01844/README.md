@@ -1,5 +1,7 @@
 # Effectiveness of Walker's Cancellation Theorem (`arXiv:2309.01844`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Layth Al-Hellawi, Rachael Alvir, Barbara F. Csima, and Xinyue Xie, *"Effectiveness of Walker's Cancellation Theorem"* ([`arXiv:2309.01844`](https://arxiv.org/abs/2309.01844), compiled source `Draft2.tex`). All declarations reside in `namespace Papers.arxiv_2309_01844` and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of Layth Al-Hellawi, Rachael Alvir, Barbara F. Csima, an
 - **Title**: *Effectiveness of Walker's Cancellation Theorem*
 - **Author(s)**: Layth Al-Hellawi, Rachael Alvir, Barbara F. Csima, Xinyue Xie
 - **Copyright**: Copyright © 2023 Layth Al-Hellawi, Rachael Alvir, Barbara F. Csima, Xinyue Xie (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.01844 (`arXiv:2309.01844`); arXiv math.LO (2023)
+- **Source**: https://arxiv.org/abs/2309.01844 (`arXiv:2309.01844v1`); arXiv math.LO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

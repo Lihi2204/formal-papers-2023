@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -60,27 +60,27 @@ variable {V : Type*}
 /-! ### Degree-sum identity, maximal paths & cycles, and Lemma 17 (`lm:v3`) -/
 
 /-- Exact degree-excess identity for graphs with minimum degree at least 2:
-`∑ v, (deg(v) - 2) + 2 * ω(G) = 2 * feedbackEdgeNum G`. -/
+`∑ v, (deg(v) - 2) + 2 * ω(G) = 2 * SimpleGraph.fesNum G`. -/
 theorem sum_degree_sub_two_eq [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (hmin : ∀ v : V, 2 ≤ G.degree v) :
-    (∑ v : V, (G.degree v - 2)) + 2 * Nat.card G.ConnectedComponent = 2 * feedbackEdgeNum G := by
+    (∑ v : V, (G.degree v - 2)) + 2 * Nat.card G.ConnectedComponent = 2 * SimpleGraph.fesNum G := by
   have hsum : (∑ v : V, (G.degree v - 2)) + 2 * Fintype.card V = 2 * G.edgeFinset.card := by
     have h1 : ∑ v : V, ((G.degree v - 2) + 2) = ∑ v : V, G.degree v :=
       Finset.sum_congr rfl fun v _ => Nat.sub_add_cancel (hmin v)
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_comm,
       G.sum_degrees_eq_twice_card_edges] at h1
     exact h1
-  have hcyc := feedbackEdgeNum_add_card_verts G
+  have hcyc := SimpleGraph.fesNum_add_card_verts G
   omega
 
 /-- First part of Lemma 17 (`lm:v3`, `main.tex:852`): in any nonempty graph with minimum degree
-at least 2, `|V_{≥3}| ≤ 2 * feedbackEdgeNum G - 2` (and `1 ≤ feedbackEdgeNum G`). -/
+at least 2, `|V_{≥3}| ≤ 2 * SimpleGraph.fesNum G - 2` (and `1 ≤ SimpleGraph.fesNum G`). -/
 theorem card_deg_ge_three_le [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (hmin : ∀ v : V, 2 ≤ G.degree v) :
-    (Finset.univ.filter fun v : V => 3 ≤ G.degree v).card ≤ 2 * feedbackEdgeNum G ∧
+    (Finset.univ.filter fun v : V => 3 ≤ G.degree v).card ≤ 2 * SimpleGraph.fesNum G ∧
     (Nonempty V →
-      (Finset.univ.filter fun v : V => 3 ≤ G.degree v).card ≤ 2 * feedbackEdgeNum G - 2 ∧
-      1 ≤ feedbackEdgeNum G) := by
+      (Finset.univ.filter fun v : V => 3 ≤ G.degree v).card ≤ 2 * SimpleGraph.fesNum G - 2 ∧
+      1 ≤ SimpleGraph.fesNum G) := by
   have hsum := sum_degree_sub_two_eq G hmin
   have hle : (Finset.univ.filter fun v : V => 3 ≤ G.degree v).card ≤ ∑ v : V, (G.degree v - 2) := by
     calc (Finset.univ.filter fun v : V => 3 ≤ G.degree v).card
@@ -119,13 +119,13 @@ $\mathrm{fen}(C_3) = 1$, yet possesses $1$ maximal cycle while $3\,\mathrm{fen}(
 theorem lemma_v3_counterexample :
     let G : SimpleGraph (Fin 3) := ⊤
     (∀ v : Fin 3, 2 ≤ G.degree v) ∧
-    feedbackEdgeNum G = 1 ∧
+    SimpleGraph.fesNum G = 1 ∧
     Nat.card (MaximalChain G) = 1 ∧
-    3 * feedbackEdgeNum G - 3 < Nat.card (MaximalChain G) := by
+    3 * SimpleGraph.fesNum G - 3 < Nat.card (MaximalChain G) := by
   let G : SimpleGraph (Fin 3) := ⊤
   have hdeg : ∀ v : Fin 3, G.degree v = 2 := fun v => by fin_cases v <;> decide
-  have hfen : feedbackEdgeNum G = 1 := by
-    have hcyc := feedbackEdgeNum_add_card_verts G
+  have hfen : SimpleGraph.fesNum G = 1 := by
+    have hcyc := SimpleGraph.fesNum_add_card_verts G
     have hE : G.edgeFinset.card = 3 := by decide
     have hCC : Nat.card G.ConnectedComponent = 1 := by
       have : Subsingleton G.ConnectedComponent :=
@@ -570,9 +570,9 @@ For every finite simple graph $G$ in which every vertex has degree at least $2$:
 theorem lemma_v3_repaired [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (hmin : ∀ v : V, 2 ≤ G.degree v) :
     (Nonempty V → (Finset.univ.filter fun v : V => 3 ≤ G.degree v).card ≤
-      2 * feedbackEdgeNum G - 2) ∧
-    Nat.card (MaximalChain G) ≤ 3 * feedbackEdgeNum G ∧
-    (2 ≤ feedbackEdgeNum G → Nat.card (MaximalChain G) ≤ 3 * feedbackEdgeNum G - 3) := by
+      2 * SimpleGraph.fesNum G - 2) ∧
+    Nat.card (MaximalChain G) ≤ 3 * SimpleGraph.fesNum G ∧
+    (2 ≤ SimpleGraph.fesNum G → Nat.card (MaximalChain G) ≤ 3 * SimpleGraph.fesNum G - 3) := by
   classical
   have hV3 := card_deg_ge_three_le G hmin
   refine ⟨fun hne => (hV3.2 hne).1, ?_⟩
@@ -833,11 +833,11 @@ theorem lemma_v3_repaired [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
   -- i.e. `C3.card + 3 * Comp3.card + 3 * Comp2.card ≤ 3 * fen`, and `C2.card ≤ Comp2.card`
   -- so `C3.card + C2.card + 3 * Comp3.card + 2 * Comp2.card ≤ 3 * fen`!
   have hmain_ineq : Fintype.card (MaximalChain G) + 3 * Comp3.card + 2 * Comp2.card ≤
-      3 * feedbackEdgeNum G := by
+      3 * SimpleGraph.fesNum G := by
     rw [hC_split]; omega
   rw [Nat.card_eq_fintype_card]
   refine ⟨by omega, fun hfen2 => ?_⟩
-  -- If `2 ≤ feedbackEdgeNum G`, we cannot have `Comp3.card = 0` AND `Comp2.card ≤ 1`!
+  -- If `2 ≤ SimpleGraph.fesNum G`, we cannot have `Comp3.card = 0` AND `Comp2.card ≤ 1`!
   have hcomp_ge : 3 ≤ 3 * Comp3.card + 2 * Comp2.card := by
     by_contra hlt
     have h30 : Comp3.card = 0 := by omega
@@ -863,7 +863,8 @@ path on $L + 2$ vertices ($L \ge 3$), then $|V(G)| \le |E(G)| \le 3 (L + 1)\,\ma
 theorem card_le_of_no_long_deg2_path [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hmin : ∀ v : V, 2 ≤ G.degree v)
     {L : ℕ} (hL : 3 ≤ L) (hno : ∀ p : Fin (L + 2) ↪ V, ¬ IsInnerDegTwoPath G (L + 2) p) :
-    Fintype.card V ≤ G.edgeFinset.card ∧ G.edgeFinset.card ≤ 3 * (L + 1) * feedbackEdgeNum G := by
+    Fintype.card V ≤ G.edgeFinset.card ∧
+      G.edgeFinset.card ≤ 3 * (L + 1) * SimpleGraph.fesNum G := by
   classical
   -- First, `2 * |V| ≤ ∑ deg = 2 * |E|`, so `|V| ≤ |E|`.
   have hV_le_E : Fintype.card V ≤ G.edgeFinset.card := by
@@ -978,7 +979,7 @@ theorem card_le_of_no_long_deg2_path [Fintype V] (G : SimpleGraph V)
   rw [Nat.card_eq_fintype_card] at hv3
   calc G.edgeFinset.card
       ≤ (L + 1) * Fintype.card (MaximalChain G) := hbound
-    _ ≤ (L + 1) * (3 * feedbackEdgeNum G) := Nat.mul_le_mul_left _ hv3
-    _ = 3 * (L + 1) * feedbackEdgeNum G := by ring
+    _ ≤ (L + 1) * (3 * SimpleGraph.fesNum G) := Nat.mul_le_mul_left _ hv3
+    _ = 3 * (L + 1) * SimpleGraph.fesNum G := by ring
 
 end Papers.arxiv_2308_00501

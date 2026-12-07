@@ -34,7 +34,7 @@ the uniform `n`-dependent strict lower temperature bound `θ_n(t, x) ≥ θ_hat 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.1–4.2, Proposition `\label{aproxex}` and proof of Theorem 4.3 (`\label{twosz}`):
+  * Section 4.1–4.2, Proposition 4.2 and proof of Theorem 4.3:
     positivity of half-Galerkin temperatures.
 
 -/

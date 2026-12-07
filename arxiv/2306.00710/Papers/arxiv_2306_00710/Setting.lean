@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Fabio V. Difonzo, "Set-Valued Analysis of
-Generalized Barycentric Coordinates and Their Geometric Properties", arXiv:2306.00710 (v1),
+Generalized Barycentric Coordinates and Their Geometric Properties", arXiv:2306.00710 (v2),
 https://arxiv.org/abs/2306.00710. Original paper copyright (c) 2023 Fabio V. Difonzo, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 # Setting for Set-Valued Generalized Barycentric Coordinates
 
 This module formalizes Section 2 (`Setting`) of Fabio V. Difonzo, *Set-Valued Analysis of
-Generalized Barycentric Coordinates and Their Geometric Properties* (`arXiv:2306.00710v1`).
+Generalized Barycentric Coordinates and Their Geometric Properties* (`arXiv:2306.00710v2`).
 
 Given $n$ vertices $v_1, \dots, v_n \in \mathbb{R}^d$ arranged as the columns of a $d \times n$
 matrix $V : \mathrm{Matrix}\;(\mathrm{Fin}\;d)\;(\mathrm{Fin}\;n)\;\mathbb{R}$, we construct:
@@ -107,7 +107,7 @@ matrix $V : \mathrm{Matrix}\;(\mathrm{Fin}\;d)\;(\mathrm{Fin}\;n)\;\mathbb{R}$, 
 
 ## Source correspondence
 
-Source: `setValuedAnalysisBC_3.tex` (`arXiv:2306.00710v1`,
+Source: `setValuedAnalysisBC_3.tex` (`arXiv:2306.00710v2`,
 Section 2, lines 122–171).
 
 - Section 2, lines 124–132 and `\label{eq:N}`: `Papers.arxiv_2306_00710.onesVec`,
@@ -150,13 +150,13 @@ Section 2, lines 122–171).
 
 ## Formalization Notes
 
-- **Section 2, line 126 (`arXiv:2306.00710v1`)**: The matrix $V := \begin{bmatrix} v_1 & \cdots &
+- **Section 2, line 126 (`arXiv:2306.00710v2`)**: The matrix $V := \begin{bmatrix} v_1 & \cdots &
   v_n \end{bmatrix}$ assembled from $n$ column vectors $v_i \in \mathbb{R}^d$ is written as an
   element of $\mathbb{R}^{n \times d}$ instead of $\mathbb{R}^{d \times n}$ (as confirmed by the
   block system $\begin{bmatrix} V \\ \mathbf{1}^\top \end{bmatrix} \lambda = \begin{bmatrix} p \\
   1 \end{bmatrix}$ for $\lambda \in \mathbb{R}^n$ and $p \in \mathbb{R}^d$ in `\label{eq:gbc}`);
   `Papers.arxiv_2306_00710.gbcMatrix` models $V$ with type `Matrix (Fin d) (Fin n) ℝ`.
-- **Section 2, lines 156–160 (`arXiv:2306.00710v1`)**: The text claims that both $\Lambda(p)$ and
+- **Section 2, lines 156–160 (`arXiv:2306.00710v2`)**: The text claims that both $\Lambda(p)$ and
   $\Gamma(p)$ are independent of the chosen feasible coordinate vector $\tau(p)$, writing
   $\tau'(p) + N c' + N \Gamma(p) = \tau'(p) + N \Gamma(p)$ when $\tau(p) = \tau'(p) + N c'$.
   While $\Lambda(p) = \tau(p) + N \Gamma_\tau(p) = \tau'(p) + N \Gamma_{\tau'}(p)$ is independent

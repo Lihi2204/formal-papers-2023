@@ -1,14 +1,16 @@
-# A Connection Between Tempering and Entropic Mirror Descent (`arXiv:2310.11914v1`)
+# A Connection Between Tempering and Entropic Mirror Descent (`arXiv:2310.11914v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Nicolas Chopin, Francesca R. Crucinio, and Anna Korba,
-*A connection between Tempering and Entropic Mirror Descent* (`arXiv:2310.11914v1`), built on
+*A connection between Tempering and Entropic Mirror Descent* (`arXiv:2310.11914v3`), built on
 canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `main_arxiv.tex`
 of Nicolas Chopin, Francesca R. Crucinio, and Anna Korba, *A connection between Tempering and
-Entropic Mirror Descent* (`arXiv:2310.11914v1`).
+Entropic Mirror Descent* (`arXiv:2310.11914v3`).
 
 ### 1. Product Index Placement in Proposition 1 (`eq:rate_md`, `main_arxiv.tex:193`)
 
@@ -129,7 +131,7 @@ Entropic Mirror Descent* (`arXiv:2310.11914v1`).
 - **Title**: *A connection between Tempering and Entropic Mirror Descent*
 - **Author(s)**: Nicolas Chopin, Francesca R. Crucinio, Anna Korba
 - **Copyright**: Copyright © 2023 Nicolas Chopin, Francesca R. Crucinio, Anna Korba (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.11914 (`arXiv:2310.11914v1`); arXiv stat.CO (2023)
+- **Source**: https://arxiv.org/abs/2310.11914 (`arXiv:2310.11914v3`); arXiv stat.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -142,7 +144,7 @@ Entropic Mirror Descent* (`arXiv:2310.11914v1`).
   - **Gaussian examples, dimension scaling, SMC & adaptive importance sampling** (`Sections 3.2, 4 & 5`, `Appendix D`): product-measure Fisher scaling (`temperingFisherInfo_pi`), discrete `Θ(d^{1/2})` adaptive step-count bounds (`adaptiveSchedule_step_bounds`), closed-form 1D and `d`-dimensional Gaussian tempering laws and continuous ODEs (`hasDerivAt_gaussian_var_ode`, `hasDerivAt_gaussian_mean_ode`), SMC mirror-weight proportionality (`smcWeight_eq_mirror_weight_ae`), ESS bounds and empirical `χ²` identity (`one_le_effectiveSampleSize`, `effectiveSampleSize_le_card`, `card_div_effectiveSampleSize_sub_one`), empirical KL and Fisher estimators (`empiricalKL_nonneg`, `empiricalFisherInfo_eq_variance`), particle and KDE measure normalization (`isProbabilityMeasure_empiricalParticleMeasure`, `integral_kdeEstimate`, `integral_kdeEstimate_varying`, `tendsto_pmd_weight_of_tendsto_density`), safe SRAIS proposal normalization (`safeProposal_integral_eq_one`, `tendsto_safeProposal`), and non-differentiability of total variation's generator `|t - 1|` at `1`.
   - **Intended-domain non-vacuity witnesses**: explicit non-degenerate Gaussian and `[0, 1]` continuous-density witnesses verifying joint hypothesis satisfiability for Proposition 1 (`exists_prop_rate_md_gaussian_witness`), Proposition 2 (`exists_prop_fdiv_gaussian_witness`), and first variation / one-step KL descent (`exists_klDiv_decrease_mirrorDescent_witness`).
 - **Non-theorem elements outside formal scope**: Figures 1–3 simulation plots, empirical runtime comparisons, informal algorithmic pseudocode (Algorithms 1–3), and heuristic citations of external Markov-kernel particle $L^1$ Monte Carlo constants (`Del Moral 2004, Theorem 7.4.3`; `Dai et al. 2016, Theorem 5`, whose kernel regularity hypotheses are not stated in the preprint) are not formalized as theorems; the Figure 1 analytical rate bound `rateCoeffGeneral_le_one_sub_scheduleOfStepSize` and all deterministic structural identities of SMC, PMD, and SRAIS are proved.
-- **Discrepancies**: Seven compiled-source notes and statement adjustments in `arXiv:2310.11914v1` are recorded in `## Formalization Notes` with verified repairs (and compiling counterexamples where applicable).
+- **Discrepancies**: Seven compiled-source notes and statement adjustments in `arXiv:2310.11914v3` are recorded in `## Formalization Notes` with verified repairs (and compiling counterexamples where applicable).
 
 ## Module Map
 

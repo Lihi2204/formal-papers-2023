@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -24,11 +24,11 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 
 /-!
-# Inner Parallel Bodies, McMullen's Lemma, and Quadratic Upper Support (`arXiv:2303.06265v1`)
+# Inner Parallel Bodies, McMullen's Lemma, and Quadratic Upper Support (`arXiv:2303.06265v2`)
 
 This module formalizes the first part of Section 3 of Daniel Azagra, Anthony Cappello, and
 Piotr Hajłasz, *A geometric approach to second-order differentiability of convex functions*
-(`arXiv:2303.06265v1`): convexity and compactness of inner parallel bodies `K_r` and rolling-ball
+(`arXiv:2303.06265v2`): convexity and compactness of inner parallel bodies `K_r` and rolling-ball
 unions `K(r)`, boundary metric-projection surjectivity and Hausdorff-measure bounds, McMullen's
 boundary approximation lemma `μHE[n - 1] (∂K \ ∂K(r)) → 0`, quadratic first-order differentiability
 from a $C^{1,1}$ upper touching function, and the Rademacher-free proof of almost-everywhere
@@ -63,7 +63,7 @@ $\mathbb{R}^n$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`), Section 3
+Corresponds to `main.tex` (`arXiv:2303.06265v2`), Section 3
 (`\label{S3}`, lines 372–501):
 - Lemma `\label{T18}`: `Papers.arxiv_2303_06265.convex_innerParallelBody`, plus rolling-ball
   union properties (`Papers.arxiv_2303_06265.convex_ballUnionBody`,

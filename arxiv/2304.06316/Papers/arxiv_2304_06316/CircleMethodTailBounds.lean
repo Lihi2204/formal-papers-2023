@@ -11,6 +11,7 @@ module
 
 public import Papers.arxiv_2304_06316.CircleMethodDecomposition
 
+import Papers.arxiv_2304_06316.ParameterBounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -20,8 +21,8 @@ import Mathlib.Data.ZMod.Units
 # Farey-Tail and Small-Arc Error Bounds (`b-error-2`, `b-error-3`)
 
 This module proves the uniform Farey-tail chord integral estimate for `1 ≤ k ≤ 12` and
-establishes the explicit error bounds of Lemmas `\ref{b-error-2}` (`L1073–1082`) and
-`\ref{b-error-3}` (`L1124–1133`) of `main.tex` (`arXiv:2304.06316v1`)
+establishes the explicit error bounds of Lemmas 4.3 (`L1073–1082`) and
+Lemma 4.4 (`L1124–1133`) of `main.tex` (`arXiv:2304.06316v1`)
 for `crankS1Tail`, `crankS2Tail`, `crankHatS1Err`, and `crankHatS2Err` under standard Lean axioms.
 
 ## Main declarations
@@ -41,10 +42,10 @@ for `crankS1Tail`, `crankS2Tail`, `crankHatS1Err`, and `crankHatS2Err` under sta
 - `main.tex` (`arXiv:2304.06316v1`):
   - Farey tail integral bound (`L1058–1070`, `L1086–1120`):
     `Papers.«arxiv-2304.06316».norm_chordMainIntegrand_tail_add_le`.
-  - Lemma `\ref{b-error-2}` (`L1073–1082`): `Papers.«arxiv-2304.06316».explicitErrT6`,
+  - Lemma 4.3 (`L1073–1082`): `Papers.«arxiv-2304.06316».explicitErrT6`,
     `Papers.«arxiv-2304.06316».explicitErrT7`, `Papers.«arxiv-2304.06316».norm_crankS1Tail_le`,
     `Papers.«arxiv-2304.06316».norm_crankS2Tail_le`.
-  - Lemma `\ref{b-error-3}` (`L1124–1133`): `Papers.«arxiv-2304.06316».explicitErrT8`,
+  - Lemma 4.4 (`L1124–1133`): `Papers.«arxiv-2304.06316».explicitErrT8`,
     `Papers.«arxiv-2304.06316».explicitErrT9`, `Papers.«arxiv-2304.06316».norm_crankHatS1Err_le`,
     `Papers.«arxiv-2304.06316».norm_crankHatS2Err_le`.
 
@@ -54,8 +55,8 @@ At `main.tex:597, 967, 1086`, the source writes `Re(1 / z) < p` and `|z| ≤ √
 tail `1 / (p (N + p)) ≤ |Φ| ≤ 1 / (p N)`, whereas `Re(1 / z) / p` can reach `1.494` and
 `n |z|²` can reach `2.5`. Keeping the exact factor `2 π (1 - k / (24 n))` in `chordMainIntegrand`,
 `Papers.«arxiv-2304.06316».norm_chordMainIntegrand_tail_add_le` proves the combined tail bound
-literally for all `1 ≤ k ≤ 12`, `1 ≤ n`, and `1 ≤ p ≤ Nat.sqrt n`, so Lemmas `\ref{b-error-2}` and
-`\ref{b-error-3}` hold verbatim.
+literally for all `1 ≤ k ≤ 12`, `1 ≤ n`, and `1 ≤ p ≤ Nat.sqrt n`, so Lemmas 4.3 and
+Lemma 4.4 hold verbatim.
 -/
 
 public section
@@ -868,7 +869,7 @@ theorem norm_chordMainIntegrand_tail_add_le {k p n pL pR : ℕ}
           (by norm_num) (by norm_num; linarith) (by norm_num) (by norm_num) (by norm_num)
           (by norm_num) (by norm_num [expPoly3]) (by norm_num [expPoly3]) (by norm_num [expPoly3])
 
-/-! ### 3. Explicit Farey-Tail Error Bounds (`\ref{b-error-2}`) -/
+/-! ### 3. Explicit Farey-Tail Error Bounds (Lemma 4.3) -/
 
 private lemma one_sub_pi_sq_div_24_pos : 0 < 1 - Real.pi ^ 2 / 24 := by
   have hpi := Real.pi_lt_d4
@@ -1107,7 +1108,7 @@ private lemma norm_fareyTailInt_le {k p n h : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤
     (lt_fareyLeftDenom_add (h : ℤ) hp1) (lt_fareyRightDenom_add (h : ℤ) hp1) ht0 htk
 
 /-- Explicit bound $\tilde{T}_6(k, c, n)$ for the Farey-tail error $S_{1\mathrm{err}}$ in Lemma
-`\ref{b-error-2}` (`L1076`). -/
+Lemma 4.3 (`L1076`). -/
 noncomputable def explicitErrT6 (k c n : ℕ) : ℝ :=
   8 * (2 : ℝ) ^ (((k : ℝ) - 2) / 4) * Real.exp (2 * Real.pi + (k : ℝ) * Real.pi / 12) *
     (1 + Real.log (((c : ℝ) - 1) / 2)) * (n : ℝ) ^ ((2 - (k : ℝ)) / 4) /
@@ -1174,7 +1175,7 @@ theorem norm_crankS1Tail_le {k a c n : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12) (h
   rw [explicitErrT6_def]; dsimp only [K]; rw [← hrpow]; ring
 
 /-- Explicit bound $\tilde{T}_7(k, c, n)$ for the Farey-tail error $S_{2\mathrm{err}}$ in Lemma
-`\ref{b-error-2}` (`L1080`). -/
+Lemma 4.3 (`L1080`). -/
 noncomputable def explicitErrT7 (k c n : ℕ) : ℝ :=
   16 * (2 : ℝ) ^ (((k : ℝ) - 2) / 4) * Real.exp (2 * Real.pi) * (n : ℝ) ^ ((2 - (k : ℝ)) / 4) *
     (Real.exp (2 * Real.pi * deltaZero c k) / (1 - Real.exp (-2 * Real.pi / (c : ℝ))))
@@ -1254,10 +1255,10 @@ theorem norm_crankS2Tail_le {k a c n : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12) (_
       (n : ℝ) ^ ((2 - (k : ℝ)) / 4) := by rw [← Real.rpow_add hn_pos]; congr 1; ring
   rw [explicitErrT7_def]; dsimp only [K, G]; rw [← hrpow]; ring
 
-/-! ### 4. Explicit Small-Arc Contour Error Bounds (`\ref{b-error-3}`) -/
+/-! ### 4. Explicit Small-Arc Contour Error Bounds (Lemma 4.4) -/
 
 /-- Explicit bound $\tilde{T}_8(k, c, n)$ for the small-arc error $\hat{S}_{1\mathrm{err}}$ in
-Lemma `\ref{b-error-3}` (`L1127`). -/
+Lemma 4.4 (`L1127`). -/
 noncomputable def explicitErrT8 (k c n : ℕ) : ℝ :=
   4 * ((2 : ℝ) ^ (((k : ℝ) + 6) / 4) / ((k : ℝ) + 2) +
       (2 : ℝ) ^ (((k : ℝ) + 4) / 4) / (k : ℝ)) *
@@ -1312,7 +1313,7 @@ theorem norm_crankHatS1Err_le {k a c n : ℕ} (hk1 : 1 ≤ k) (hk12 : k ≤ 12) 
   rw [explicitErrT8_def]; dsimp only [Ck]; rw [← hrpow]; ring
 
 /-- Explicit bound $\tilde{T}_9(k, c, n)$ for the small-arc error $\hat{S}_{2\mathrm{err}}$ in
-Lemma `\ref{b-error-3}` (`L1131`). -/
+Lemma 4.4 (`L1131`). -/
 noncomputable def explicitErrT9 (k c n : ℕ) : ℝ :=
   8 * ((2 : ℝ) ^ (((k : ℝ) + 6) / 4) / ((k : ℝ) + 2) +
       (2 : ℝ) ^ (((k : ℝ) + 4) / 4) / (k : ℝ)) *

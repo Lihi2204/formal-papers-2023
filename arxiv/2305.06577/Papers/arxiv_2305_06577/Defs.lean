@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Byrne, Lawrence Ong, Parastoo
-   Sadeghi, Badri N. Vellambi, "Preferential Pliable Index Coding", arXiv:2305.06577 (v1),
-   https://arxiv.org/abs/2305.06577v1. Original paper copyright (c) 2023 the author(s), licensed
+   Sadeghi, Badri N. Vellambi, "Preferential Pliable Index Coding", arXiv:2305.06577 (v2),
+   https://arxiv.org/abs/2305.06577v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 This module formalizes Section II and the bipartite graph carrier
 from Section III-A of Byrne–Ong–Sadeghi–Vellambi, *Preferential Pliable Index Coding*
-(`arXiv:2305.06577v1`):
+(`arXiv:2305.06577v2`):
 
 1. **Preference matrix and side information** (`PPICODProblem`, `PPICODProblem.prefVector`,
    `PPICODProblem.sideInfo`, `PPICODProblem.unknownMessages`, `PPICODProblem.prefRank`,
@@ -91,7 +91,7 @@ from Section III-A of Byrne–Ong–Sadeghi–Vellambi, *Preferential Pliable In
 
 ## Source correspondence
 
-- `PPICOD-ISIT-extended.tex` (`arXiv:2305.06577v1`), Section II
+- `PPICOD-ISIT-extended.tex` (`arXiv:2305.06577v2`), Section II
   (, lines 198–287) and Section III-A (lines 353–357):
   - Definition 1 (lines 210–231): `PPICODProblem`, `PPICODProblem.prefVector`,
     `PPICODProblem.sideInfo`, `PPICODProblem.unknownMessages`, `PPICODProblem.prefRank`

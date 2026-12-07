@@ -43,24 +43,24 @@ Equation" (`arXiv:2304.14074v1`), proved under standard Lean axioms.
   `Papers.arxiv_2304_14074.npaIICoarseOp_sub_self_le`,
   `Papers.arxiv_2304_14074.npaI_lte_order_one`,
   `Papers.arxiv_2304_14074.npaII_lte_order_one`: repaired uniform `O(ΔT)` LTE difference
-  bounds (`\ref{LTE}`, `\ref{LTE2}`).
+  bounds (Lemma 3.14, `Parareal_for_CH.tex:430–446`; Lemma 3.19, `Parareal_for_CH.tex:533–540`).
 
 ## Source correspondence
 
-* `Parareal_for_CH.tex` (`arXiv:2304.14074v1`, Section 3,
-  lines 430–540):
-  * Lemma `\ref{LTE}` (lines 430–446): `npaI_lte_order_one`
-  * Lemma `\ref{LTE2}` (lines 533–540): `npaII_lte_order_one`
+* `Parareal_for_CH.tex` (`arXiv:2304.14074v1`, Section 3, `Parareal_for_CH.tex:430–540`):
+  * Lemma 3.14 (`Parareal_for_CH.tex:430–446`): `npaI_lte_order_one`
+  * Lemma 3.19 (`Parareal_for_CH.tex:533–540`): `npaII_lte_order_one`
 
 ## Formalization Notes
 
-* Lemma `\ref{LTE}` and Lemma `\ref{LTE2}` assert an `O(ΔT²)` local truncation error difference
-  for `F - G` with the linearized coarse propagators `P_1` and `P_3^m`; this module proves the
-  corrected uniform `O(ΔT)` bounds (`npaI_lte_order_one`, `npaII_lte_order_one`), while the
-  quadratic refutations appear in `Papers.arxiv_2304_14074.NonlinearPararealCounterexamples`.
+* Lemma 3.14 (`Parareal_for_CH.tex:430–435`) and Lemma 3.19 (`Parareal_for_CH.tex:533–538`)
+  assert an `O(ΔT²)` local truncation error difference for `F - G` with the linearized coarse
+  propagators `P_1` and `P_3^m`; this module proves the corrected uniform `O(ΔT)` bounds
+  (`npaI_lte_order_one`, `npaII_lte_order_one`), while the quadratic refutations appear in
+  `Papers.arxiv_2304_14074.NonlinearPararealCounterexamples`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.L2Operator RealInnerProductSpace
 
@@ -558,6 +558,7 @@ theorem npaI_lte_order_one (Nx : ℕ) {h ε : ℝ} (hh : h ≠ 0) (hε : 0 < ε)
     ∃ C ≥ 0, ∀ {ΔT : ℝ}, 0 < ΔT → ΔT ≤ h ^ 2 / 8 → ∀ {J : ℕ}, 1 ≤ J →
       ∀ u : EuclideanSpace ℝ (Fin (Nx - 2)),
         ‖npaIFineOp Nx h ΔT ε J u - npaICoarseOp Nx h ΔT ε u‖ ≤ C * ΔT * (‖u‖ ^ 3 + ‖u‖) := by
+  simp_rw [npaIFineOp_def]
   refine lte_order_one_of_coarse Nx hh hε (ε ^ 2 * (4 / h ^ 2) ^ 2)
     (fun ΔT u ↦ npaICoarseOp Nx h ΔT ε u) fun {ΔT} hΔT u ↦ ?_
   calc ‖npaICoarseOp Nx h ΔT ε u - u‖ ≤ ΔT * (ε ^ 2 * (4 / h ^ 2) ^ 2) * ‖u‖ :=
@@ -569,6 +570,7 @@ theorem npaII_lte_order_one (Nx : ℕ) {h ε : ℝ} (hh : h ≠ 0) (hε : 0 < ε
     ∃ C ≥ 0, ∀ {ΔT : ℝ}, 0 < ΔT → ΔT ≤ h ^ 2 / 8 → ∀ {J : ℕ}, 1 ≤ J →
       ∀ u : EuclideanSpace ℝ (Fin (Nx - 2)),
         ‖npaIIFineOp Nx h ΔT ε J u - npaIICoarseOp Nx h ΔT ε m u‖ ≤ C * ΔT * (‖u‖ ^ 3 + ‖u‖) := by
+  simp_rw [npaIIFineOp_def]
   refine lte_order_one_of_coarse Nx hh hε ((m : ℝ) * (ε ^ 2 * (4 / h ^ 2) ^ 2))
     (fun ΔT u ↦ npaIICoarseOp Nx h ΔT ε m u) fun {ΔT} hΔT u ↦ ?_
   calc ‖npaIICoarseOp Nx h ΔT ε m u - u‖ ≤ (m : ℝ) * ΔT * (ε ^ 2 * (4 / h ^ 2) ^ 2) * ‖u‖ :=

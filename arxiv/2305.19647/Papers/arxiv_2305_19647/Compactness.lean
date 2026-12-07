@@ -52,9 +52,11 @@ non-vacuity checks.
 - `isBounded_image_of_isSeqIStarContinuous`, `isIStarBounded_of_mem_image`: real-valued
   sequentially $\mathcal{I}^*$-continuous images of sequentially $\mathcal{I}^*$-compact sets are
   bounded and every sequence therein is $\mathcal{I}^*$-bounded (Theorem 15).
-- `IsSeqIStarCompact.prod`, `isSeqIStarCompact_prod_iff`, `IsSeqIStarCompact.image`,
+- `IsSeqIStarCompact.prod`, `isSeqIStarCompact_prod_iff`,
+  `exists_isSeqIStarCompact_prod_not_isSeqIStarCompact`, `IsSeqIStarCompact.image`,
   `IsSeqIStarCompact.range`: preservation of sequential $\mathcal{I}^*$-compactness under
-  products and sequentially $\mathcal{I}^*$-continuous maps (Lemma 1 and Theorem 16).
+  products (with counterexample when a factor is empty) and sequentially
+  $\mathcal{I}^*$-continuous maps (Lemma 1 and Theorem 16).
 - `IsIStarOpen.anti`, `iStarTopology_eq`, `iStarTopology_le_of_le`: invariance of
   $\tau_{\mathcal{I}^*}$ across ideals on $\mathbb{N}$ and order comparison
   $\tau_{\mathcal{I}^*} \le \tau_{\mathcal{J}^*}$ for $\mathcal{I} \le \mathcal{J}$ (Theorem 17
@@ -80,7 +82,8 @@ non-vacuity checks.
     `isIBounded_of_isBounded_range`, `isIStarBounded_of_isBounded_range`.
   - `main.tex:495-502` (Theorem 15): `isBounded_image_of_isSeqIStarContinuous`,
     `isIStarBounded_of_mem_image`.
-  - `main.tex:504-512` (Lemma 1): `IsSeqIStarCompact.prod`, `isSeqIStarCompact_prod_iff`.
+  - `main.tex:504-512` (Lemma 1): `IsSeqIStarCompact.prod`, `isSeqIStarCompact_prod_iff`,
+    `exists_isSeqIStarCompact_prod_not_isSeqIStarCompact`.
   - `main.tex:514-516` (Theorem 16): `IsSeqIStarCompact.image`, `IsSeqIStarCompact.range`.
   - `main.tex:517-529` (Theorem 17 & Corollary 4): `IsIStarOpen.anti`,
     `iStarTopology_eq`, `iStarTopology_le_of_le`.
@@ -88,7 +91,7 @@ non-vacuity checks.
     `iStarTendsto_of_forall_subseq`, `exists_iStarTendsto_subseq_not_iStarTendsto`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
@@ -628,6 +631,29 @@ theorem isSeqIStarCompact_prod_iff [Nonempty X] [Nonempty Y] (I : Order.Ideal (S
     rcases hXY (x := fun n ↦ (x₀, y n)) (fun _ ↦ Set.mem_univ _) with ⟨p, _, φ, hφ, hlim⟩
     exact ⟨p.2, Set.mem_univ _, φ, hφ, continuous_snd.continuousAt.tendsto.comp hlim⟩
 
+/-- Without `[Nonempty X] [Nonempty Y]`, the reverse implication of **Lemma 1**
+(`main.tex:504-512`) fails: `Empty × ℝ` is vacuously sequentially $\mathcal{I}^*$-compact,
+whereas `ℝ` is not sequentially $\mathcal{I}^*$-compact. -/
+theorem exists_isSeqIStarCompact_prod_not_isSeqIStarCompact (I : Order.Ideal (Set ℕ)) :
+    IsSeqIStarCompact I (Set.univ : Set (Empty × ℝ)) ∧
+      ¬ IsSeqIStarCompact I (Set.univ : Set ℝ) := by
+  refine ⟨fun z _ ↦ Empty.elim (z 0).1, fun hR ↦ ?_⟩
+  rw [isSeqIStarCompact_iff_isSeqCompact] at hR
+  rcases hR (x := fun n : ℕ ↦ (n : ℝ)) (fun _ ↦ Set.mem_univ _) with ⟨a, _, φ, hφ, hlim⟩
+  rw [Metric.tendsto_atTop] at hlim
+  rcases hlim 1 zero_lt_one with ⟨N, hN⟩
+  obtain ⟨K, hK⟩ := exists_nat_gt (|a| + 1)
+  let k : ℕ := max N K
+  have hball : |(φ k : ℝ) - a| < 1 := by
+    simpa [Real.dist_eq] using hN k (le_max_left N K)
+  have hk_le : (k : ℝ) ≤ (φ k : ℝ) := Nat.cast_le.mpr (hφ.id_le k)
+  have hK_le : (K : ℝ) ≤ (k : ℝ) := Nat.cast_le.mpr (le_max_right N K)
+  have hle : (φ k : ℝ) ≤ |((φ k : ℝ) - a)| + |a| := by
+    calc (φ k : ℝ) = |((φ k : ℝ) - a) + a| := by
+          rw [sub_add_cancel, abs_of_nonneg (Nat.cast_nonneg _)]
+      _ ≤ |((φ k : ℝ) - a)| + |a| := abs_add_le _ _
+  linarith
+
 /-- **Theorem 16** (`main.tex:514-516`): The image of a sequentially $\mathcal{I}^*$-compact
 subset under a sequentially $\mathcal{I}^*$-continuous mapping is sequentially
 $\mathcal{I}^*$-compact. -/
@@ -677,7 +703,8 @@ of $\mathbb{N}$, then every $\mathcal{J}^*$-open set is $\mathcal{I}^*$-open, so
 `iStarTopology I ≤ iStarTopology J` (and by `iStarTopology_eq`, both topologies coincide). -/
 theorem iStarTopology_le_of_le {I J : Order.Ideal (Set ℕ)} (hIJ : I ≤ J) :
     (iStarTopology I : TopologicalSpace X) ≤ iStarTopology J :=
-  fun _ hU ↦ IsIStarOpen.anti hIJ hU
+  fun _ hU ↦ (isOpen_iStarTopology_iff _ _).mpr
+    (IsIStarOpen.anti hIJ ((isOpen_iStarTopology_iff _ _).mp hU))
 
 /-- **Theorem 18** (`main.tex:530-535`): If every subsequence of $(x_n)$ is
 $\mathcal{I}^*$-convergent to $x_0$, then $(x_n)$ is $\mathcal{I}^*$-convergent to $x_0$. -/

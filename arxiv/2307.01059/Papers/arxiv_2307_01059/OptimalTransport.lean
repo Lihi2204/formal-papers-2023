@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tan Van Vu, Tomotaka Kuwahara, Keiji Saito,
    "Optimal light cone for macroscopic particle transport in long-range systems: A quantum speed
-   limit approach", arXiv:2307.01059 (v1), https://arxiv.org/abs/2307.01059, DOI:
+   limit approach", arXiv:2307.01059 (v2), https://arxiv.org/abs/2307.01059, DOI:
    https://doi.org/10.22331/q-2024-09-25-1483. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Discrete Kantorovich--Rubinstein Duality, Unified Speed Limit, and Fock-Graph Transport Cost
 
 Formalizes the optimal-transport foundations from `main.tex`
-(`arXiv:2307.01059v1`), Appendix `\label{app:method}`.
+(`arXiv:2307.01059v2`), Appendix `\label{app:method}`.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Formalizes the optimal-transport foundations from `main.tex`
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2307.01059v1`), Lemma 5
+Corresponds to `main.tex` (`arXiv:2307.01059v2`), Lemma 5
 (`\label{lem:KR.dual}`, Eq. `\label{eq:lem.dual}`) and Appendix `\label{app:method}`
 (Eq. `\label{eq:prim.sl}` and Eqs. (35)--(38)).
 

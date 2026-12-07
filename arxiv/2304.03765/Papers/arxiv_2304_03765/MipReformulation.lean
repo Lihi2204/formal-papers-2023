@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seth Brown, Saumya Sinha, Andrew Schaefer,
    "Markov Decision Process Design: A Framework for Integrating Strategic and Operational
-   Decisions", arXiv:2304.03765 (v1), https://arxiv.org/abs/2304.03765v1. Original paper
+   Decisions", arXiv:2304.03765 (v4), https://arxiv.org/abs/2304.03765v4. Original paper
    copyright (c) 2023 Seth Brown, Saumya Sinha, and Andrew J. Schaefer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ public import PaperLib.Optimization.IntegerProgramming.BlockFixing
 Formalization of the single-level nonlinear and Big-$M$ mixed-integer linear reformulations
 (`\eqref{eqn:mip_reform}`, ll. 313–327) and Big-$M$ parameter validity results (l. 353) in
 Section 2.2 of Seth Brown, Saumya Sinha, and Andrew Schaefer, *Markov Decision Process Design: A
-Framework for Integrating Strategic and Operational Decisions* (`arXiv:2304.03765v1`), built on
+Framework for Integrating Strategic and Operational Decisions* (`arXiv:2304.03765v4`), built on
 `Papers.arxiv_2304_03765.BilevelFormulation`, `Papers.arxiv_2304_03765.DualBellmanLP`, and
 `PaperLib.Optimization.IntegerProgramming.BlockFixing`.
 

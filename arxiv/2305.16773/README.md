@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2305.16773v1`
+# Formalization of `arXiv:2305.16773v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Geometric and spectral analysis on weighted digraphs*
 - **Author(s)**: Fernando Lledó, Ignacio Sevillano
 - **Copyright**: Copyright © 2023 Fernando Lledó, Ignacio Sevillano (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.16773 (`arXiv:2305.16773v1`); DOI: https://doi.org/10.1016/j.laa.2024.01.016; Linear Algebra and its Applications 687 (2024) 252-280
+- **Source**: https://arxiv.org/abs/2305.16773 (`arXiv:2305.16773v2`); DOI: https://doi.org/10.1016/j.laa.2024.01.016; Linear Algebra and its Applications 687 (2024) 252-280
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Overview & Scope
 
 This directory formalizes Fernando Lledó and Ignacio Sevillano, *Geometric and spectral analysis on
-weighted digraphs* (`arXiv:2305.16773v1`), covering all definitions, propositions, lemmas,
+weighted digraphs* (`arXiv:2305.16773v2`), covering all definitions, propositions, lemmas,
 theorems, corollaries, remarks, and concrete examples in Sections 2–4 under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or conjecture
 hypotheses.
@@ -30,7 +32,7 @@ carriers:
   `Matrix.BlockTriangular.charpoly`, and `Module.End.IsSimpleEigenvalue` (`Mathlib` and
   `PaperLib.LinearAlgebra.Eigenspace.Defective`).
 
-Minor repairable discrepancies in the source text (`arXiv:2305.16773v1`) are documented collegially
+Minor repairable discrepancies in the source text (`arXiv:2305.16773v2`) are documented collegially
 with compiling counterexamples and sharp repairs under `## Formalization Notes` below.
 
 ## Module Map
@@ -87,22 +89,22 @@ with compiling counterexamples and sharp repairs under `## Formalization Notes` 
 ## Formalization Notes
 
 All discrepancies noted below between the compiled source `main.tex`
-(`arXiv:2305.16773v1`) and the formalized results are repairable, so every theorem, proposition,
+(`arXiv:2305.16773v2`) and the formalized results are repairable, so every theorem, proposition,
 lemma, corollary, and example in Sections 2–4 is proved in full under standard Lean axioms:
 
-1. **Proposition 3.16 (`prop:spec_par`, `main.tex:1492–1499`, `arXiv:2305.16773v1`) — coincident source and sink:**
+1. **Proposition 3.16 (`prop:spec_par`, `main.tex:1492–1499`, `arXiv:2305.16773v2`) — coincident source and sink:**
    The statement writes $\sigma(\mathcal{L}_G^+) = \bigcup_{i=1}^f \sigma(\mathcal{L}_{F_i}^+) \cup \sigma(\mathcal{L}_{T \sqcup S}^+)$ (where $\sigma$ counts algebraic multiplicities, `main.tex:848`) without excluding $F_i = S_j$. Whenever a strongly connected component is both a source and a sink, $F$ and $T \cup S$ overlap and the multiset union double-counts its eigenvalues (witnessed on the directed 3-cycle in `Papers.arxiv_2305_16773.prop_spec_par_counterexample_of_coincident_source_sink`, where the summed root multiset has cardinality $6 \neq 3$). The proof at `main.tex:1501` explicitly restricts to non-coincident sources and sinks. We formalize both the unconditional complement factorizations on $V \setminus F$ and $V \setminus S$ (`WeightedDigraph.charpoly_lapIn_eq_compress_mul_prod_sources`, `WeightedDigraph.roots_charpoly_lapIn_eq_compress_add_sum_sources`, and `lapOut` duals in `Compression.lean`) and the exact paper identities under `F ≠ S` disjointness (`WeightedDigraph.prop_spec_par_lapIn`, `WeightedDigraph.prop_spec_par_lapOut`, `WeightedDigraph.prop_spec_par_roots_lapIn`, `WeightedDigraph.prop_spec_par_roots_lapOut`).
 
-2. **Section 4 (`sec:flows`), item (ii) (`main.tex:1947`, `arXiv:2305.16773v1`) — incoming arcs at the source:**
+2. **Section 4 (`sec:flows`), item (ii) (`main.tex:1947`, `arXiv:2305.16773v2`) — incoming arcs at the source:**
    The text defines $\operatorname{val}(\eta)$ as the net flow out of the source $x$ (`main.tex:1943–1944`), but displays $\sum_{a \in A_x^-} \eta(a) = \sum_{a \in K^+} \eta(a) - \sum_{a \in K^-} \eta(a) = -\langle d\mathbf{1}_X, \eta/c \rangle_{\ell_2(A, c)}$ without subtracting $\sum_{a \in A_x^+} \eta(a)$. On networks where $x$ carries a self-loop (`Papers.arxiv_2305_16773.flow_val_counterexample_of_selfLoop`) or a nonzero incoming arc (`Papers.arxiv_2305_16773.flow_val_counterexample_of_inArc`), $\sum_{a \in A_x^-} \eta(a) = 2 \neq 1 = -\langle d\mathbf{1}_X, \eta/c \rangle$. Using `Papers.arxiv_2305_16773.netFlowOut` (outgoing minus incoming sum) makes the entire equality chain unconditional (`netFlowOut_eq_cut_sub`, `netFlowOut_eq_neg_inner_dGrad_adjoint`, `netFlowOut_eq_neg_inner_dGrad` in `Flows.lean`), and the outgoing-only formula holds under `G.inEdges x = ∅` or `∑ a ∈ G.inEdges x, η a = 0` (`sum_outEdges_eq_neg_inner_dGrad_of_inEdges_empty`, `sum_outEdges_eq_neg_inner_dGrad_of_sum_inEdges_eq_zero`).
 
-3. **Abstract (`main.tex:763`) and Introduction (`main.tex:831`, `arXiv:2305.16773v1`) — `0 ∈ σ(L±)`:**
+3. **Abstract (`main.tex:763`) and Introduction (`main.tex:831`, `arXiv:2305.16773v2`) — `0 ∈ σ(L±)`:**
    Both passages state that for an acyclic digraph with combinatorial weights the spectrum lies in the set of "non-zero integers", whereas Proposition 3.22 (`main.tex:1808–1809`) proves $\sigma(\mathcal{L}^\pm) \subset \mathbb{N}_0$. For any nonempty finite digraph, constant functions lie in $\ker \mathcal{L}^\pm$ so $0 \in \sigma(\mathcal{L}^\pm)$ (`Papers.arxiv_2305_16773.WeightedDigraph.not_spectrum_lapIn_ofCombinatorial_subset_nonzero_int`, `Papers.arxiv_2305_16773.WeightedDigraph.not_spectrum_lapOut_ofCombinatorial_subset_nonzero_int`, and `Papers.arxiv_2305_16773.zero_mem_spectrum_ofCombinatorial_acyclic`). Proposition 3.22 holds as stated with $\mathbb{N}_0$ (`WeightedDigraph.spectrum_lapIn_ofCombinatorial_subset_nat_of_isAcyclic`, `WeightedDigraph.spectrum_lapOut_ofCombinatorial_subset_nat_of_isAcyclic`).
 
-4. **Remark 3.10 (`rem:dir_com`) (i) (`main.tex:1414–1415`, `arXiv:2305.16773v1`) — simple directed paths vs. walks:**
+4. **Remark 3.10 (`rem:dir_com`) (i) (`main.tex:1414–1415`, `arXiv:2305.16773v2`) — simple directed paths vs. walks:**
    Definition 3.9 (`def:dir_comp`, `main.tex:1407–1409`) defines directed components via directed paths from $F$ to $S$, where Definition 3.1 (`def:dir_path`, `main.tex:1231–1235`) requires pairwise distinct vertices, and Remark 3.10 (`rem:dir_com`) (i) asserts $G = \bigcup_j \vec{G}_j'$. With vertex-simple paths, an interior cycle vertex need not lie on any simple path from $F$ to $S$ (`Papers.arxiv_2305_16773.WeightedDigraph.exists_not_covered_by_simple_dirComponentVerts` in `Connectivity.lean`). Replacing simple paths by directed walks (`WeightedDigraph.dirComponentWalkVerts`) yields full vertex and arc covering (`iUnion_dirComponentWalkVerts`, `exists_dirComponentWalkVerts_of_arc`), while Remark 3.10 (`rem:dir_com`) (iii) and Proposition 3.11 (`prop:d-connected`) hold for `dirComponentVerts` directly (`unique_dirComponentVerts_iff`, `IsDConnected.unique_dirComponentVerts`).
 
-5. **Displayed matrix, spectrum, and set-notation discrepancies in examples and definitions (`arXiv:2305.16773v1`):**
+5. **Displayed matrix, spectrum, and set-notation discrepancies in examples and definitions (`arXiv:2305.16773v2`):**
    - Example 2.13 (`exa:w_digrph`, `main.tex:1170–1185`) and Section 3 (`main.tex:1224`): On `wDigrphExa`, the $(1,1)$-entry of $\mathcal{L}^+$ is $3$ rather than $2$ (`wDigrphExa_lapInMatrix_zero_zero`), the $(1,1)$-entry of $\mathcal{L}^-$ is $2$ rather than $1$, row 2 of $\mathcal{L}^-$ is $(-\frac{3}{\sqrt{2}}, 6, -\frac{4}{\sqrt{6}}, -\frac{5}{\sqrt{8}})$ rather than $(-\frac{\sqrt{3}}{\sqrt{2}}, \frac{3}{2}, -\frac{\sqrt{4}}{\sqrt{6}}, -\frac{\sqrt{5}}{\sqrt{8}})$ (`wDigrphExa_lapOutMatrix_entries`, matching the paper's displayed $\mathcal{L} = \mathcal{L}^+ + \mathcal{L}^-$ at `main.tex:1195–1201`), and the characteristic polynomial of $\mathcal{L}^-$ is $X^2(X^2 - 8X + 9)$ so $-0.5 \notin \sigma(\mathcal{L}^-)$ and $3 \notin \sigma(\mathcal{L}^-)$ (`wDigrphExa_lapOut_charpoly`, `wDigrphExa_neg_half_not_mem_spectrum_lapOut`, `wDigrphExa_three_not_mem_spectrum_lapOut`).
    - Example 3.17 (`exa:spec_par`) (2) (`main.tex:1620–1621`): $\sigma(\mathcal{L}_{G_2}^-)$ lists $0$ once rather than twice; its algebraic multiplicity is $2$, matching the two sinks (`specParG2_charpoly_lapOut`, `specParG2_rootMultiplicity_zero_lapOut`).
    - Example 3.21 (`exa:ef_l_d_est`, `main.tex:1797`): $\sigma(\mathcal{L}^+)$ lists $-1$ instead of a second $1$; its exact characteristic polynomial is $X(X - 1)^2(X^2 - 3X + 1)^2$, so $-1 \notin \sigma(\mathcal{L}^+)$ and $1$ has multiplicity $2$ (`efEstExa_charpoly_lapIn`, `efEstExa_spectrum_and_multiplicities`).

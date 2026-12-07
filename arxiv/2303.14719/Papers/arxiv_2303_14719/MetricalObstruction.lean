@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Shirandami, "Dense forests
-   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v1),
+   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v2),
    https://arxiv.org/abs/2303.14719, DOI: https://doi.org/10.1007/s00209-023-03331-5. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ Complete, `sorry`-free Lean 4 formalization under standard Lean axioms of the bi
 covering lemma, the Erratum 3 counterexample to the literal
 monotonic-increasing hypothesis, and the sharp repaired quantitative visibility obstruction from
 Section 4 of Victor Shirandami, *Dense Forests Constructed
-from Grids* (`arXiv:2303.14719v1`, `main.tex`, lines 450–512).
+from Grids* (`arXiv:2303.14719v2`, `main.tex`, lines 450–512).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ from Grids* (`arXiv:2303.14719v1`, `main.tex`, lines 450–512).
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2303.14719v1`, lines 450–512):
+Anchored to `main.tex` (`arXiv:2303.14719v2`, lines 450–512):
 - Lemma `\label{spherical caps lemma}` (lines 456–461): `exists_biSphericalCap_cover_le`.
 - Proposition `\label{complicated proposition}` (lines 467–511): refuted literally under
   monotonic increasing `f` with `f(2ε)/f(ε) ≪ 1` by

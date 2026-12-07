@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adam Doliwa, "B\"{a}cklund transformations
-   as integrable discretization. The geometric approach", arXiv:2308.15959 (v1),
-   https://arxiv.org/abs/2308.15959v1, DOI: https://doi.org/10.46298/ocnmp.12215. Original paper
+   as integrable discretization. The geometric approach", arXiv:2308.15959 (v3),
+   https://arxiv.org/abs/2308.15959v3, DOI: https://doi.org/10.46298/ocnmp.12215. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the discrete reduction of fundamental transformations and the elementary
 3-cube connection to `DiscreteConjugateNets` in
 Section 3.4 of Adam Doliwa, *"Bäcklund transformations as integrable discretization. The geometric
-approach"*, `arXiv:2308.15959v1`, together with two-dimensional congruence collinearity and a
+approach"*, `arXiv:2308.15959v3`, together with two-dimensional congruence collinearity and a
 concrete three-dimensional witness, under standard Lean axioms.
 
 ## Main declarations
@@ -49,7 +49,7 @@ concrete three-dimensional witness, under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `OCNMP_Special_1_Doliwa.tex` (`arXiv:2308.15959v1`):
+Corresponds to `OCNMP_Special_1_Doliwa.tex` (`arXiv:2308.15959v3`):
 * Section 3.4 (`\label{eq:fund-Xa-b}`, lines 760–808): discrete reduction connecting directly to
   `\label{eq:Laplace-dis}`, and `\label{eq:MQL-Q}`.
 * Section 3.1/3.3 (`\label{fig:fund-uv}`, lines 540–569): congruence line containing `r`, `r̂`,

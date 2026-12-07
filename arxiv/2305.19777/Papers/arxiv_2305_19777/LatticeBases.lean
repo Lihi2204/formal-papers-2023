@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yael Eisenberg, Itamar Rot, and Muli Safra, "On the Shortest Lattice Vector vs. the Shortest
-Basis", arXiv:2305.19777 (v1), https://arxiv.org/abs/2305.19777v1. Original paper copyright (c) 2023
+Basis", arXiv:2305.19777 (v2), https://arxiv.org/abs/2305.19777v2. Original paper copyright (c) 2023
 Yael Eisenberg, Itamar Rot, and Muli Safra, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import TauCeti.Topology.MetricSpace.DiscreteAddSubgroup
 # Lattice Bases, Shortest Bases, and $\ell^q$ Successive Minima
 
 This module formalizes Section 2.2 (`Lattices`, `main.tex:325–374`) of Yael Eisenberg, Itamar Rot,
-and Muli Safra, *On the Shortest Lattice Vector vs. the Shortest Basis*, `arXiv:2305.19777v1`:
+and Muli Safra, *On the Shortest Lattice Vector vs. the Shortest Basis*, `arXiv:2305.19777v2`:
 column-generated lattices `colSubmodule`, matrix bases `IsLatticeBasis`, and
 $\mathrm{GL}_k(\mathbb{Z})$ basis equivalence; shortest $\ell^q$-bases (`maxColLqNorm`,
 `shortestBasisLength`) and $\ell^{q'}$-minimal bases (`lqBasisLength`, `IsMinLqBasis`); and
@@ -52,7 +52,7 @@ $\ell^q$ successive minima `lqSuccessiveMin` with simultaneous attainment.
 
 ## Source correspondence
 
-Corresponds to Section 2.2 of `main.tex` (`arXiv:2305.19777v1`):
+Corresponds to Section 2.2 of `main.tex` (`arXiv:2305.19777v2`):
 - `main.tex:327–339` (lattices, matrix bases, and $\mathrm{GL}_k(\mathbb{Z})$ equivalence):
   `colSubmodule`, `IsLatticeBasis`, `discreteTopology_iff_exists_isLatticeBasis`,
   `colSubmodule_eq_iff_exists_gl`, `isLatticeBasis_iff_exists_gl`.
@@ -67,7 +67,7 @@ Corresponds to Section 2.2 of `main.tex` (`arXiv:2305.19777v1`):
 
 ## Formalization Notes
 
-Minor statement clarification in Section 2.2 of `arXiv:2305.19777v1`:
+Minor statement clarification in Section 2.2 of `arXiv:2305.19777v2`:
 - On `main.tex:371–373`, $\mathbb{N}$ denotes $1 \le q$ as on
   `main.tex:292`, and successive minima are $0$-indexed in Lean (`i < k` for $1 \le i \le k$).
 -/

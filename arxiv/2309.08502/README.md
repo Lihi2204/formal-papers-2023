@@ -1,16 +1,18 @@
-# Irreducibility via Location of Zeros (`arXiv:2309.08502v1`)
+# Irreducibility via Location of Zeros (`arXiv:2309.08502v2`)
 
-Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the preprint *Irreducibility via location of zeros* by Jitender Singh and Sanjeev Kumar (`arXiv:2309.08502v1`, source file `JSSK2023v4.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the preprint *Irreducibility via location of zeros* by Jitender Singh and Sanjeev Kumar (`arXiv:2309.08502v2`, source file `JSSK2023v4.tex`).
 
 ## Formalization Notes
 
-Adapted (AI-generated Lean 4 formalization) from: Jitender Singh and Sanjeev Kumar, *Irreducibility via location of zeros*, `arXiv:2309.08502` (`arXiv:2309.08502v1`, https://arxiv.org/abs/2309.08502). Original paper copyright © 2023 Jitender Singh, Sanjeev Kumar, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode; provided without warranties under Section 5). No endorsement by the original authors is implied. See `README.md` for full attribution details.
+Adapted (AI-generated Lean 4 formalization) from: Jitender Singh and Sanjeev Kumar, *Irreducibility via location of zeros*, `arXiv:2309.08502` (`arXiv:2309.08502v2`, https://arxiv.org/abs/2309.08502). Original paper copyright © 2023 Jitender Singh, Sanjeev Kumar, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode; provided without warranties under Section 5). No endorsement by the original authors is implied. See `README.md` for full attribution details.
 
-All theorems, corollaries, lemmas, and equivalence remarks in Sections 1 and 2, together with Examples 3, 4, 5, and 6 in Section 3 of `JSSK2023v4.tex` (`arXiv:2309.08502v1`), hold as stated and are proved unconditionally under standard Lean axioms. Below we record two localized proof-step discrepancies in Section 3, Examples 1 and 2, when invoking Theorems 1 and 2 for $\ell \ge 2$, together with our higher-order irreducibility and annular zero-separation formalizations bypassing those gaps.
+All theorems, corollaries, lemmas, and equivalence remarks in Sections 1 and 2, together with Examples 3, 4, 5, and 6 in Section 3 of `JSSK2023v4.tex` (`arXiv:2309.08502v2`), hold as stated and are proved unconditionally under standard Lean axioms. Below we record two localized proof-step discrepancies in Section 3, Examples 1 and 2, when invoking Theorems 1 and 2 for $\ell \ge 2$, together with our higher-order irreducibility and annular zero-separation formalizations bypassing those gaps.
 
 ---
 
-### 1. Section 3, Example 1 (`JSSK2023v4.tex`, lines 288–300, `arXiv:2309.08502v1`)
+### 1. Section 3, Example 1 (`JSSK2023v4.tex`, lines 288–300, `arXiv:2309.08502v2`)
 
 - **Compiled source passage**: For positive integers $\ell$, $k \ge m + \ell$, $m > \ell$, $d \ge 1$, and a prime $p \ge 1 + d$ with $\gcd(p, \ell) = 1$ and $\gcd(k, \ell) = 1$, Example 1 defines
   $$
@@ -29,7 +31,7 @@ All theorems, corollaries, lemmas, and equivalence remarks in Sections 1 and 2, 
 
 ---
 
-### 2. Section 3, Example 2 (`JSSK2023v4.tex`, lines 301–314, `arXiv:2309.08502v1`)
+### 2. Section 3, Example 2 (`JSSK2023v4.tex`, lines 301–314, `arXiv:2309.08502v2`)
 
 - **Compiled source passage**: For positive integers $\ell \ge 2$, $j > \ell$, $k \ge 2(m + \ell) + j$, $m \ge j + 1$, $d \ge 1$, and a prime $p \ge 1 + d$ with $\gcd(p, \ell - 1) = 1$ and $\gcd(k, \ell) = 1$, Example 2 defines
   $$
@@ -52,14 +54,14 @@ All theorems, corollaries, lemmas, and equivalence remarks in Sections 1 and 2, 
 - **Title**: *Irreducibility via location of zeros*
 - **Author(s)**: Jitender Singh, Sanjeev Kumar
 - **Copyright**: Copyright © 2023 Jitender Singh, Sanjeev Kumar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.08502 (`arXiv:2309.08502`, `arXiv:2309.08502v1`); arXiv math.NT (2023)
+- **Source**: https://arxiv.org/abs/2309.08502 (`arXiv:2309.08502`, `arXiv:2309.08502v2`); arXiv math.NT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification Summary
 
-Every theorem, lemma, corollary, equivalence remark, and parametric example in `arXiv:2309.08502v1` is formalized directly on canonical univariate polynomials `ℤ[X]`, `ℝ[X]`, and `ℂ[X]` inside `namespace Papers.arxiv_2309_08502`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiom assumptions:
+Every theorem, lemma, corollary, equivalence remark, and parametric example in `arXiv:2309.08502v2` is formalized directly on canonical univariate polynomials `ℤ[X]`, `ℝ[X]`, and `ℂ[X]` inside `namespace Papers.arxiv_2309_08502`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiom assumptions:
 
 - **Section 1 (Introduction — Theorem A, Theorems 1–3, Remark, Corollaries 4–6)**:
   - **Theorem A**: Irreducibility of $f_m(z) = z^m - z^{m-1} - \dots - z - 1 \in \mathbb{Z}[z]$ for all $m \ge 2$ (`irreducible_millerPoly`), together with the paper's Bernoulli-inequality real-zero localization in $(2 - 2^{-(m-1)}, 2)$ (`existsUnique_real_root_millerPoly_mem_Ioo`) and Aziz–Mohammad / Eneström–Kakeya unit-disk enclosure of the quotient polynomial (`norm_lt_one_of_aeval_millerQuotient_eq_zero`).

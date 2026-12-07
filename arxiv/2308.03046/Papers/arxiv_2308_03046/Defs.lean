@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Sanjeev Kumar, Jitender Singh, "On a factorization result of Stefanescu--II", arXiv:2308.03046
-(v1), https://arxiv.org/abs/2308.03046v1. Original paper copyright (c) 2023 the author(s), licensed
+(v2), https://arxiv.org/abs/2308.03046v1. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import TauCeti.RingTheory.Valuation.AddValuation
 # Newton Index, Secant Slopes, and Discrete-Valuation Bridges
 
 Core definitions and foundational properties for the Newton index formalism in Section 1 of
-S. Kumar and J. Singh, *On a factorization result of \c{S}tef\u{a}nescu--II* (`arXiv:2308.03046v1`).
+S. Kumar and J. Singh, *On a factorization result of \c{S}tef\u{a}nescu--II* (`arXiv:2308.03046v2`).
 
 For a commutative domain $R$ equipped with an integer-valued additive valuation
 $v : R \to \mathbb{Z} \cup \{\infty\}$ (in particular `IsDiscreteValuationRing.dvrIntAddVal R` on a

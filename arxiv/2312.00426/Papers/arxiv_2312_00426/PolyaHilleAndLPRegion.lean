@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federico Zullo, "Integral representations
-   and zeros of the Lommel function and the hypergeometric $_1F_2$ function", arXiv:2312.00426v1,
-   https://arxiv.org/abs/2312.00426v1. Original paper copyright (c) 2023 the author(s), licensed
+   and zeros of the Lommel function and the hypergeometric $_1F_2$ function", arXiv:2312.00426v3,
+   https://arxiv.org/abs/2312.00426v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,12 +20,12 @@ import Papers.arxiv_2312_00426.Hypergeometric1F2LP
 import Papers.arxiv_2312_00426.Hypergeometric1F2Zeros
 
 /-!
-# Pólya--Hille Proposition and Laguerre--Pólya Regions (`arXiv:2312.00426v1`, Section 4)
+# Pólya--Hille Proposition and Laguerre--Pólya Regions (`arXiv:2312.00426v3`, Section 4)
 
 Formalization of the Pólya--Hille Proposition (`Lommel.tex:518-520`) and Proposition `\ref{reg}`
 / Figure `\ref{fig3}` (`Lommel.tex:533-543`) for `₁F₂(a₁; b₁, b₂; z)` from Federico Zullo's
 *Integral representations and zeros of the Lommel function and the hypergeometric $_1F_2$ function*
-(`arXiv:2312.00426v1`).
+(`arXiv:2312.00426v3`).
 
 ## Main declarations
 

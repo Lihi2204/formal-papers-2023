@@ -1,5 +1,7 @@
 # Fibonacci or Lucas Numbers That Are Products of Two Lucas or Two Fibonacci Numbers (`arXiv:2312.02577v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line numbers and labels refer to the staged compiled LaTeX source
@@ -14,12 +16,16 @@ Corollaries 2–3, all of which hold as stated.
   $B = \max\{|b_1|, \dots, |b_s|\}$, before stating Matveev's lower bound in Theorem 1.
 - **Discrepancy and counterexample**: Matveev (2000) requires integer exponents $b_j \in \mathbb{Z}$
   when $B = \max_j |b_j|$ is the naive absolute-value bound. Allowing rational exponents $b_j \in
-  \mathbb{Q} \setminus \{0\}$ with $|b_j| \le B = 1$ permits fractional exponents $(1, 1/N)$ on
-  $\eta = (2, 3)$ over $\mathcal{F} = \mathbb{Q}$ ($D = 1$) whose non-vanishing form $2^1 \cdot
-  3^{1/N}$—or $(1/N, 1/N)$ with $B$ normalized—makes $|\Lambda|$ arbitrarily small for fixed
-  $(D, B, A)$. In `Papers.arxiv_2312_02577.exists_rat_exp_matveev_counterexample`, an explicit
-  rational pair $b \in (\mathbb{Q} \setminus \{0\})^2$ on $\eta = (2, 3)$ over $\mathbb{Q}$ with
-  $\max_j |b_j| = 1$ and $\Lambda \ne 0$ violates the Theorem 1 lower bound.
+  \mathbb{Q} \setminus \{0\}$ with $|b_j| \le B = 1$ permits fractional exponents
+  $b = (1, -p / N)$ with $p = \lfloor N \log 2 / \log 3 \rfloor$ ($1 \le p < N$) on
+  $\eta = (2, 3)$ over $\mathcal{F} = \mathbb{Q}$ ($D = 1$), for which $\max_j |b_j| = 1$,
+  $0 < \log 2 - (p / N) \log 3 < (\log 3) / N$ (since $2^N \ne 3^p$), and the non-vanishing form
+  $\Lambda = 2^1 \cdot 3^{-p / N} - 1 \ne 0$ can be made arbitrarily small as $N \to \infty$ for
+  fixed $(D, B, A)$. In `Papers.arxiv_2312_02577.exists_rat_exp_matveev_counterexample`, choosing
+  $N = \lceil 4 e^{M + 1} \rceil + 4$ (where $M$ is the Matveev bound for $s = 2$, $D = 1$, $B = 1$,
+  $A = (2, 2)$) yields an explicit rational pair $b = (1, -p / N) \in (\mathbb{Q} \setminus \{0\})^2$
+  on $\eta = (2, 3)$ over $\mathbb{Q}$ with $\max_j |b_j| = 1$ and $\Lambda \ne 0$ violating the
+  Theorem 1 lower bound.
 - **Formalized statement**: Restricting $b : \mathrm{Fin}\, s \to \mathbb{Z}$ to integer exponents
   (the only case used in Section 3, where $b = (-k, n + m, 1)$ or $(-k, n, 1)$) yields Matveev's
   theorem (`Papers.arxiv_2312_02577.matveev_theorem_real_field` and

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander V. Gheorghiu, David J. Pym,
-   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v1,
-   https://arxiv.org/abs/2301.02125v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v3,
+   https://arxiv.org/abs/2301.02125v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 Formalizes the Section 5 boundary counterexamples for polarized tractability, term-restricted
 synthetic $\forall_{\mathrm{L}}$-instantiation, the Figure 7 $\bot_{\mathrm{R}}$ rule, and
 world-invariance in propositional encoding adequacy from Alexander V. Gheorghiu and David J. Pym,
-*Defining Logical Systems via Algebraic Constraints on Proofs* (`arXiv:2301.02125v1`).
+*Defining Logical Systems via Algebraic Constraints on Proofs* (`arXiv:2301.02125v3`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ world-invariance in propositional encoding adequacy from Alexander V. Gheorghiu 
 
 ## Formalization notes
 
-- **Polarity of tractable theory clauses (`arXiv:2301.02125v1`, Section 5.1, Definition 5.6
+- **Polarity of tractable theory clauses (`arXiv:2301.02125v3`, Section 5.1, Definition 5.6
    and Example 5.7 )**:
   Definition 5.6 requires every sentence in a tractable theory $\Omega$ to be *negative* under
   $N ::= A \mid N \wedge N \mid P \Rightarrow N \mid \forall X\, N$, and Example 5.7 states that
@@ -66,19 +66,19 @@ world-invariance in propositional encoding adequacy from Alexander V. Gheorghiu 
   `sampleGeomClause_isTractableClause_not_isNegative`); `IsTractableClause` in
   `RelationalCalculusTheory.lean` generalizes this to preserve tractability of
   $\Omega_{\mathcal{K}}$.
-- **Side condition on synthetic $\forall_{\mathrm{L}}$ (`arXiv:2301.02125v1`, Section 5.2,
+- **Side condition on synthetic $\forall_{\mathrm{L}}$ (`arXiv:2301.02125v3`, Section 5.2,
   paragraph before Definition 5.8  and Proposition 5.9
   )**: Restricting the term $T$ in synthetic $\forall_{\mathrm{L}}$
   to terms occurring in $\Pi \triangleright \Sigma$ leaves $\emptyset \triangleright \{Q\}$
   unprovable from $\Omega = \{\forall x\, R(x),\, \forall x (R(x) \Rightarrow Q)\}$ even though
   $\Omega \vdash_{\mathrm{G3c}} Q$ (`termRestricted_g3cTheory_incomplete`); `HereditaryDecomp.allL`
   omits this restriction so Proposition 5.9 holds unconditionally.
-- **Premise of $\bot_{\mathrm{R}}$ in Figure 7 (`arXiv:2301.02125v1`, Section 5.2, Figure 7
+- **Premise of $\bot_{\mathrm{R}}$ in Figure 7 (`arXiv:2301.02125v3`, Section 5.2, Figure 7
   )**: Rule $\bot_{\mathrm{R}}$ prints premise
   $\bot, \Pi \triangleright \Sigma, \bot$ for conclusion $\Pi \triangleright \Sigma, (x : \bot)$,
   which together with $\bot_{\mathrm{L}}$ derives the Kripke-invalid sequent
   $\emptyset \triangleright (x : \bot)$ (`rkLitBotR_unsound`).
-- **World-invariance in propositional encoding adequacy (`arXiv:2301.02125v1`, Section 5.3,
+- **World-invariance in propositional encoding adequacy (`arXiv:2301.02125v3`, Section 5.3,
   Definitions 5.16–5.17 and Theorem 5.18 )**: Without
   closure of basic rules under world-variable renaming (`BasicRelationalCalculus.IsWorldInvariant`),
   a $\nu(\mathrm{R})$-proof need not lift to an $\mathrm{R}$-reduction

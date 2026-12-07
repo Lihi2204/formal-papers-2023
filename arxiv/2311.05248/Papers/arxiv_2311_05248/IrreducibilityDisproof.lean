@@ -13,33 +13,33 @@ module
 public import Papers.arxiv_2311_05248.RandomWalkKernel
 
 /-!
-# Formal Disproofs of Proposition 6 (`\label{irreducibility}`)
+# Formal Disproofs of Proposition 6 (`main.tex:403-405`)
 
 This module commits 0-`sorry` standard-Lean-axioms disproofs of both parts of Proposition 6
-(`\label{irreducibility}`, `main.tex:403-405`, `main.tex:420-430`) of Tianjin Li, *A General
+(`main.tex:403-405`, `main.tex:420-430`) of Tianjin Li, *A General
 Space of Belief Updates for Model Misspecification in Bayesian Networks* (`arXiv:2311.05248v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».d5Digraph`, `Papers.«arxiv-2311.05248».d5BoolCPT`,
-  `Papers.«arxiv-2311.05248».irreducibility_not_irreducible`: 5-vertex weakly connected DAG
+- `Papers.arxiv_2311_05248.d5Digraph`, `Papers.arxiv_2311_05248.d5BoolCPT`,
+  `Papers.arxiv_2311_05248.irreducibility_not_irreducible`: 5-vertex weakly connected DAG
   witness refuting both `Kernel.IsIrreducible Measure.count` and reaching `nullWalkPoint`.
-- `Papers.«arxiv-2311.05248».d6Digraph`, `Papers.«arxiv-2311.05248».d6BoolCPT`,
-  `Papers.«arxiv-2311.05248».d6_standing_hypotheses`,
-  `Papers.«arxiv-2311.05248».irreducibility_step_reversibility_false`: 6-vertex weakly connected
+- `Papers.arxiv_2311_05248.d6Digraph`, `Papers.arxiv_2311_05248.d6BoolCPT`,
+  `Papers.arxiv_2311_05248.d6_standing_hypotheses`,
+  `Papers.arxiv_2311_05248.irreducibility_step_reversibility_false`: 6-vertex weakly connected
   DAG satisfying `isolatedParams = ∅`, `(undirectedModuleGraph D X P).Connected`, and the
-  `post_unique` assumption (`uniqueParams`) for **every** partition `P`, refuting both 1-step
+  Proposition 4 assumption (`uniqueParams`) for **every** partition `P`, refuting both 1-step
   reversibility (`0 < κ s₁ {s₂} ∧ κ s₂ {s₁} = 0`) and `Kernel.IsReversible κ π`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2311.05248v1`):
-  - Proposition (`\label{irreducibility}`, `main.tex:403-405`, `main.tex:420-430`):
+  - Proposition 6 (`main.tex:403-405`, `main.tex:420-430`):
     refuted in `irreducibility_not_irreducible` and `irreducibility_step_reversibility_false`.
 
 ## Formalization notes
 
-Proposition 6 (`\label{irreducibility}`, `main.tex:403-405`) is irreparably false on both claims:
+Proposition 6 (`main.tex:403-405`) is irreparably false on both claims:
 (1) Step 2(b) can split a block `K` into sub-modules `K₁, K₂` with disjoint `moduleVertices` and
     no edge in `G_M'` between them, whereas Step 2(a) can only merge modules joined by an edge in
     `G_M`. Even when `D` is weakly connected with `Θ_S = ∅` and connected
@@ -213,7 +213,7 @@ private lemma moduleVertices_d5_right :
             rw [TauCeti.ArrowWalk.vertices_nil, List.mem_singleton] at hz; subst hz; simp⟩⟩)
     · exact subset_moduleVertices d5Digraph d5DataNodes {3} (Finset.mem_singleton_self 3)
 
-/-- **Formal Disproof of Irreducibility (`\label{irreducibility}`, `main.tex:403-405, 427-430`)**:
+/-- **Formal Disproof of Irreducibility (Proposition 6, `main.tex:403-405, 427-430`)**:
 on the 5-vertex weakly connected DAG `d5Digraph`, for every transition-probability choice `p`,
 splitting `nullWalkPoint d5Digraph d5DataNodes_nonempty` yields a 2-module absorbing state
 `s_split` from which `nullWalkPoint` is unreachable (`κ s_split {nullWalkPoint} = 0` and
@@ -752,7 +752,7 @@ theorem d6_standing_hypotheses (P : Finpartition d6DataNodes) :
   · exact ⟨1, h1U, (h1mem B).mpr hxB⟩
   · exact ⟨4, h4U, (h4mem B).mpr hxB⟩
 
-/-- **Formal Disproof of Step-Level & Markov Reversibility (`\label{irreducibility}`,
+/-- **Formal Disproof of Step-Level & Markov Reversibility (Proposition 6,
 `main.tex:403-405, 420-430`)**: on the 6-vertex weakly connected DAG `d6Digraph` (which satisfies
 `d6_standing_hypotheses` for every partition), splitting `{2, 3}` in `P₁ = {{2, 3}, {5}}` moves
 from `s₁` to `s₂` with positive probability `0 < κ s₁ {s₂}`, whereas `M({2}) ∩ M({3}) = ∅`

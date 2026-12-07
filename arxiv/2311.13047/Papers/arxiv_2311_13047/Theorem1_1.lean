@@ -22,24 +22,24 @@ import Papers.arxiv_2311_13047.UpperBoundN
 /-!
 # Full Statements of Lemma 3.1 and Theorem 1.1
 
-This module proves the complete statement of Lemma `\label{lem3.1}` (`main.tex:276–279`) for all
-$s \ge 0$, and the full statement of Theorem `\label{1.1}` (`main.tex:58–64`) for all $k \ge 2$
+This module proves the complete statement of Lemma 3.1 (`main.tex:276–279`) for all
+$s \ge 0$, and the full statement of Theorem 1.1 (`main.tex:58–64`) for all $k \ge 2$
 and $n \ge k + 1$, combining `Sec3Bounds` (the case $P(L_n^{(k)}) \ge 8$) and `Theorem1_2`
 (the case $P(L_n^{(k)}) \le 7$, where $n \le 15$).
 
 ## Main declarations
 
-- `Papers.arxiv_2311_13047.lemma3_1`: Lemma `\label{lem3.1}` (`main.tex:276–279`) for all
+- `Papers.arxiv_2311_13047.lemma3_1`: Lemma 3.1 (`main.tex:276–279`) for all
   $s \ge 0$.
-- `Papers.arxiv_2311_13047.theorem1_1_nat`: Theorem `\label{1.1}` for natural numbers
+- `Papers.arxiv_2311_13047.theorem1_1_nat`: Theorem 1.1 for natural numbers
   $n \ge k + 1$.
-- `Papers.arxiv_2311_13047.theorem1_1`: Theorem `\label{1.1}` (`main.tex:58–64`) for integer
+- `Papers.arxiv_2311_13047.theorem1_1`: Theorem 1.1 (`main.tex:58–64`) for integer
   indices $n \ge k + 1$.
 
 ## Source correspondence
 
-- Lemma `\label{lem3.1}` (`main.tex:276–279`): `lemma3_1`.
-- Theorem `\label{1.1}` (`main.tex:58–64`): `theorem1_1_nat`, `theorem1_1`.
+- Lemma 3.1 (`main.tex:276–279`): `lemma3_1`.
+- Theorem 1.1 (`main.tex:58–64`): `theorem1_1_nat`, `theorem1_1`.
 -/
 
 public section
@@ -48,7 +48,7 @@ open Finset
 
 namespace Papers.arxiv_2311_13047
 
-/-- Lemma `\label{lem3.1}` (`main.tex:276–279`) for all $s \in \mathbb{N}$: if $k \ge 2$,
+/-- Lemma 3.1 (`main.tex:276–279`) for all $s \in \mathbb{N}$: if $k \ge 2$,
 $n \ge k + 1$, and $L_n^{(k)} = \prod_{i=0}^{s-1} p_{i+1}^{\beta_i}$, then
 $$\log n < 35 s \log s + 3 s \log k + 3 \log(12 s + k).$$ -/
 theorem lemma3_1 {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) (β : Fin s → ℕ)
@@ -86,7 +86,7 @@ theorem lemma3_1 {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) (β : Fin s →
     linarith
   · exact lemma3_1_of_two_le hk hn hs β hfact
 
-/-- Theorem `\label{1.1}` (`main.tex:58–64`) in natural-number index form: for all $k \ge 2$ and
+/-- Theorem 1.1 (`main.tex:58–64`) in natural-number index form: for all $k \ge 2$ and
 $n \ge k + 1$,
 $$\frac{1}{86} \log \log n < P(L_n^{(k)}).$$ -/
 theorem theorem1_1_nat {k n : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) :
@@ -123,7 +123,7 @@ theorem theorem1_1_nat {k n : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) :
     linarith
   · exact theorem1_1_of_eight_le_lpf hk hn (by omega)
 
-/-- Theorem `\label{1.1}` (`main.tex:58–64`): for all $k \ge 2$ and $n \ge k + 1$,
+/-- Theorem 1.1 (`main.tex:58–64`): for all $k \ge 2$ and $n \ge k + 1$,
 $$\frac{1}{86} \log \log n < P(L_n^{(k)}).$$ -/
 theorem theorem1_1 {k : ℕ} {n : ℤ} (hk : 2 ≤ k) (hn : (k : ℤ) + 1 ≤ n) :
     (1 / 86 : ℝ) * Real.log (Real.log (n : ℝ)) < (largestPrimeFactor (genLucas k n) : ℝ) := by

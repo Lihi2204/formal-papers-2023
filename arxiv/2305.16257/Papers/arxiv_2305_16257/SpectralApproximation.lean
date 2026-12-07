@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baojian Zhou, Yifan Sun, Reza Babanezhad,
-   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v1),
+   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v2),
    https://arxiv.org/abs/2305.16257. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,9 @@ public import Papers.arxiv_2305_16257.MatrixSpectralBounds
 import Mathlib.Algebra.Order.Star.Real
 
 /-!
-# Spectral Approximation Guarantees (`arXiv:2305.16257v1`)
+# Spectral Approximation Guarantees (`arXiv:2305.16257v2`)
 
-Formalizes Appendix B.3 (`thm:bounding-error`) of Zhou, Sun, and Babanezhad (`arXiv:2305.16257v1`)
+Formalizes Appendix B.3 (`thm:bounding-error`) of Zhou, Sun, and Babanezhad (`arXiv:2305.16257v2`)
 under standard Lean axioms, together with computable counterexamples refuting both the omitted `α`
 factor on `K_2` and the claim that `‖R_ε‖_2 < 1` guarantees positive semidefiniteness of
 `symMat M_ε` on the connected 4-vertex graph `w4Graph`.

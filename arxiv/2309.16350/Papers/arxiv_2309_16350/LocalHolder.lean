@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,9 +19,9 @@ import Mathlib.Topology.Compactness.Compact
 /-!
 # Local Intrinsic Hölder Spaces and Boundary Exit Radii on Kolmogorov Groups
 
-Formalization of Section 5 (boundary exit radii $\delta_z, \delta_{\Omega_0}$, Definitions 5.1–5.2,
+Formalization of Section 5 (boundary exit radii $\delta_z, \delta_{\Omega_0}$, Definitions 13–14,
 inhomogeneous local norm $\|u\|_{\widetilde{C}^\alpha(K)}$, and base-regime local spatial Hölder
-and continuity estimates via Lemma 5.4) of Manfredini–Pagliarani–Polidoro (`arXiv:2309.16350v1`),
+and continuity estimates via Lemma 17) of Manfredini–Pagliarani–Polidoro (`arXiv:2309.16350v2`),
 under standard Lean axioms.
 -/
 
@@ -1124,7 +1124,7 @@ private lemma connectMap_step_bounds {B : BlockDrift d}
   exact ⟨hρ.le, by linarith⟩
 
 /-- Local spatial Hölder bound in the base regime $0 < \alpha \le \min(1, \vartheta)$ via
-Lemma `5.4` (`exists_connectMap_eq`). -/
+Lemma `17` (`exists_connectMap_eq`). -/
 theorem local_holder_x_le_min {B : BlockDrift d} (hB : B.NonDegenerate)
     {Ω K : Set (KolmogorovGroup B.toCLM)} (hΩ : IsOpen Ω) (hK : IsCompact K)
     (hKne : K.Nonempty) (hKΩ : K ⊆ Ω) {θ α : ℝ} (hθ : 0 < θ) (hα : 0 < α)

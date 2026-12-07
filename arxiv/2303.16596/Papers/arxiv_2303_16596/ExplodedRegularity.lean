@@ -48,7 +48,7 @@ Manish Pandey, *Connectivity of random graphs after centrality-based vertex remo
 ## Source correspondence
 
 - `new.tex` (`arXiv:2303.16596v1`):
-  `\label{giant component condition and the proportion of giant}` and Section 3.1 (lines
+  Theorem A.2 and Appendix C.1 (lines
   212–286, 684–780).
 -/
 
@@ -634,7 +634,7 @@ def rSetWeak (p : PMF ℕ) (r : ℕ → ℝ) : Set (ℕ → ℕ → ℝ) :=
   {rn | (∀ n, IsRemovalSeq (rn n)) ∧
     ∀ j : ℕ, 1 ≤ j → 0 < (p j).toReal → Tendsto (fun n ↦ rn n j) atTop (𝓝 (r j))}
 
-@[simp] theorem mem_rSetWeak_iff {p : PMF ℕ} {r : ℕ → ℝ} {rn : ℕ → ℕ → ℝ} :
+theorem mem_rSetWeak_iff {p : PMF ℕ} {r : ℕ → ℝ} {rn : ℕ → ℕ → ℝ} :
     rn ∈ rSetWeak p r ↔ (∀ n, IsRemovalSeq (rn n)) ∧
       ∀ j : ℕ, 1 ≤ j → 0 < (p j).toReal → Tendsto (fun n ↦ rn n j) atTop (𝓝 (r j)) := by
   unfold rSetWeak; rfl

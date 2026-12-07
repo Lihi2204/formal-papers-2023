@@ -1,5 +1,7 @@
 # Co-Büchi Barrier Certificates for Discrete-time Dynamical Systems (`arXiv:2311.07695`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Co-Büchi Barrier Certificates for Discrete-time Dynamical Systems* by
 Vishnu Murali, Ashutosh Trivedi, and Majid Zamani (`arXiv:2311.07695v1`). All definitions,
 theorems, corollaries, lemmas, counterexamples, and case-study certificate verifications live
@@ -19,28 +21,13 @@ are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
 ## Scope & Upstream Reuse
 
 Every mathematical definition, theorem, lemma, and corollary in `main.tex` (`arXiv:2311.07695v1`) is
-formalized under standard Lean axioms, together with verified concrete examples (Examples 1, 3,
-and 4) and continuous-interval verifications of the room-temperature CBBCs from Case Studies 6.1
-and 6.2. The algorithmic CEGIS synthesis loop in Section 5.1 and runtime benchmarks / empirical
-plots in Section 6 are implementation procedures rather than mathematical claims and are outside
-the scope of formal proof. One sign discrepancy in the sum-of-squares transition inequalities of
-Lemma 2 (Equations (34)–(35)) is documented with a compiling counterexample and a repaired
-theorem in [Formalization Notes](#formalization-notes) below.
-
-Two additional implementation notes:
-- **Case Study 6.2 numerical rounding (`main.tex:593-600`)**: Case Study 6.1's exact printed
-  polynomial satisfies Definition 3.1 across the full interval $[17, 40]$
-  (`roomTempVisit_isCoBuchiBarrier`). In Case Study 6.2, the printed coefficient $-0.01770\, x i
-  \ell$ reflects rounding of $-0.4 \times 0.0442 = -0.01768$ (a $2 \times 10^{-5}$ discrepancy,
-  $|-0.01770 - (-0.01768)| = 0.00002$, that slightly breaks non-increase near $x = 40$); using
-  the unrounded product $-0.01768$ makes the polynomial satisfy Definition 4.1 across $[17, 40]$
-  (`roomTempAut_isProductCoBuchiBarrier`).
-- **Lifting Theorem proof construction (`main.tex:618-621, 773-827`)**: Theorem 4
-  (`thm:subsumption`) holds unconditionally as stated, and is formalized both as
-  `lifting_theorem_unroll` ($k = 0$ on $\mathcal{A}'_b$) and `lifting_theorem` ($k = 1$ directly on
-  $\mathcal{A}_b$). The formal proof uses loop erasure on timed product executions together with
-  inductive reachability (`CounterReachable`) in the counter-extended synchronous product, avoiding
-  extra compactness or distinct-middle-state side conditions.
+formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with
+verified concrete examples (Examples 1, 3, and 4) and continuous-space verifications of the
+room-temperature CBBCs from Case Studies 6.1 and 6.2. The algorithmic CEGIS synthesis loop in
+Section 5.1 and runtime benchmarks / empirical plots in Section 6 are implementation procedures
+rather than mathematical claims and are outside the scope of formal proof. Local repairs (the
+inverted transition signs in Lemma 2, and decimal rounding in Example 1 and Case Study 6.2) are
+documented in [Formalization Notes](#formalization-notes) below.
 
 The formalization directly reuses upstream library carriers:
 
@@ -76,7 +63,6 @@ The formalization directly reuses upstream library carriers:
 - `Papers/arxiv_2311_07695/Examples.lean`: verified Examples 1, 3, and 4 (strict separation
   between CBBCs and the state triplet approach), continuous-space Case Studies 6.1 and 6.2, and
   polynomial SOS non-vacuity witnesses.
-- `Papers/arxiv_2311_07695.lean`: top-level re-export module.
 
 ## Main Results
 
@@ -142,3 +128,25 @@ single-system SOS Equations (29)–(30) (`main.tex:509-510`).
   (`ProductSOSCertificate`) restores soundness, proved in
   `Papers.arxiv_2311_07695.isProductCoBuchiBarrier_of_sos` (with continuous-space polynomial
   non-vacuity witness `Papers.arxiv_2311_07695.sosProductWitness_nonempty`).
+
+### Numerical rounding, notation, and proof construction notes (`arXiv:2311.07695v1`)
+
+- **Example 1 (`main.tex:329`)**: The source prints
+  $\mathcal{B}(x, i) = -0.166 i^2 - x + 0.8333 i + 0.33 x y - 0.66$, with $y$ in place of $i$ and
+  truncated decimal approximations of $-1/6$, $5/6$, $1/3$, and $-2/3$ (with the truncated
+  decimals, $\mathcal{B}(0, 1) = -0.166 + 0.8333 - 0.66 = 0.0073 > 0$, slightly violating
+  Equation (7)). The formalization uses the exact rational polynomial
+  $\mathcal{B}(x, i) = -\tfrac{1}{6} i^2 - x + \tfrac{5}{6} i + \tfrac{1}{3} x i - \tfrac{2}{3}$
+  (`example31CBBC`).
+- **Case Studies 6.1 & 6.2 (`main.tex:563, 609`)**: Case Study 6.1's exact printed polynomial
+  satisfies Definition 3.1 across the full interval $[17, 40]$ (`roomTempVisit_isCoBuchiBarrier`).
+  In Case Study 6.2 (`main.tex:609`), the printed coefficient $-0.01770\, x i \ell$ reflects
+  rounding of $-0.4 \times 0.0442 = -0.01768$ (a $2 \times 10^{-5}$ discrepancy that slightly
+  breaks non-increase near $x = 40$); using the unrounded product $-0.01768$ makes the polynomial
+  satisfy Definition 4.1 across $[17, 40]$ (`roomTempAut_isProductCoBuchiBarrier`).
+- **Lifting Theorem proof construction (`main.tex:618-621, 773-827`)**: Theorem 4
+  (`thm:subsumption`) holds unconditionally as stated, and is formalized both as
+  `lifting_theorem_unroll` ($k = 0$ on $\mathcal{A}'_b$) and `lifting_theorem` ($k = 1$ directly on
+  $\mathcal{A}_b$). The formal proof uses loop erasure on timed product executions together with
+  inductive reachability (`CounterReachable`) in the counter-extended synchronous product, avoiding
+  extra compactness or distinct-middle-state side conditions.

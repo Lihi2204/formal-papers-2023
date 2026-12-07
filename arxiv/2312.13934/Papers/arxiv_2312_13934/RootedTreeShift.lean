@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 This module formalizes the recalled Grosse-Erdmann–Papathanasiou characterization of hypercyclic
 and weakly mixing backward shifts on rooted directed trees over $\ell^p(V, \mu)$
 ($1 < p < \infty$, $1/p + 1/q = 1$) from Section 1 (`\cite[Theorem 4.3]{grpap}`) of
-`arXiv:2312.13934v1`, proved under standard Lean axioms:
+`arXiv:2312.13934v2`, proved under standard Lean axioms:
 
 1. **Rooted directed trees and iterate structure**: `IsRootedDirectedTree G root` (empty parent
    set at `root`, unique parent off `root`, reachability from `root`) automatically yields
@@ -52,7 +52,7 @@ and weakly mixing backward shifts on rooted directed trees over $\ell^p(V, \mu)$
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Section 1,
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Section 1,
 Theorem `\cite[Theorem 4.3]{grpap}`):
 `rootedTree_isHypercyclic_iff_isTopologicallyWeaklyMixing_and_tendsto`.
 

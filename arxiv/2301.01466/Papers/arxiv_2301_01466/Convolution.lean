@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "A Probabilistic Perspective on Feller, Pollard and the Complete
-Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v1,
+Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v2,
 https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 Nomvelo Karabo Sibisi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 
 This module formalizes Section 4 and Proposition 3 of Section 5 of Nomvelo Karabo Sibisi,
 *A Probabilistic Perspective on Feller, Pollard and the Complete Monotonicity of the
-Mittag-Leffler Function* (`arXiv:2301.01466v1`).
+Mittag-Leffler Function* (`arXiv:2301.01466v2`).
 
 It develops the causal (half-line) Laplace convolution, the Laplace convolution theorem for
 nonnegative measurable functions, the Riemann–Liouville fractional power kernels
@@ -74,7 +74,7 @@ All declarations below are in `Papers.arxiv_2301_01466`:
 
 ## Source correspondence
 
-In `MittagLeffler.tex` (`arXiv:2301.01466v1`):
+In `MittagLeffler.tex` (`arXiv:2301.01466v2`):
 - `\label{eq:convolution}`: `causalConv`, `causalConv_def`, `causalConv_of_nonpos`,
   `causalConv_nonneg`, `causalConv_comm`, `measurable_causalConv`,
   `aestronglyMeasurable_causalConv`, `integrableOn_exp_neg_mul_causalConv`, `laplace_causalConv`

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Pickard, Can Chen, Cooper Stansbury,
    Amit Surana, Anthony M. Bloch, Indika Rajapakse, "Kronecker Product of Tensors and
-   Hypergraphs: Structure and Dynamics", arXiv:2305.03875v2, https://arxiv.org/abs/2305.03875,
+   Hypergraphs: Structure and Dynamics", arXiv:2305.03875v4, https://arxiv.org/abs/2305.03875,
    DOI: https://doi.org/10.1137/23m1592547. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ Formalization of symmetric rank-one tensors, orthonormal vector bases, orthogona
 (`main.tex:660, 673, 782, 801`), and continuous-time homogeneous polynomial / hypergraph ODEs,
 modal decoupling, and closed-form scalar and vector trajectories (`main.tex:645–669`, Section 3.1.2,
 Definition 3.4 Part 1) from Pickard, Chen, Stansbury, Surana, Bloch, and Rajapakse,
-*Kronecker Product of Tensors and Hypergraphs: Structure and Dynamics* (`arXiv:2305.03875v2`).
+*Kronecker Product of Tensors and Hypergraphs: Structure and Dynamics* (`arXiv:2305.03875v4`).
 
 ## Main declarations
 

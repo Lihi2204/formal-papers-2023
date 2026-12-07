@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahdi Esmaily, Dongjie Jia,
    "Stabilized finite element methods for the time-spectral convection-diffusion equation",
-   arXiv:2305.12038 (v1), https://arxiv.org/abs/2305.12038v1. Original paper copyright (c) 2023
+   arXiv:2305.12038 (v4), https://arxiv.org/abs/2305.12038v4. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Complex.Sqrt
 
 This module formalizes the augmented SUPG (ASU) modified parameters, steady-state limits,
 1D ASU weak form, and convection-diffusion-reaction equivalences from Section 2.8 and Section 3
-of Esmaily and Jia (`arXiv:2305.12038v1`). The Appendix C
+of Esmaily and Jia (`arXiv:2305.12038v4`). The Appendix C
 algebraic derivation, factorization, and non-singularity are formalized in
 `Papers.arxiv_2305_12038.AugmentedSUPG1DDerivation`, and 1D nodal exactness and uniqueness are
 formalized in `Papers.arxiv_2305_12038.AugmentedSUPG1D`.
@@ -50,7 +50,7 @@ formalized in `Papers.arxiv_2305_12038.AugmentedSUPG1D`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.12038v1`):
+* `main.tex` (`arXiv:2305.12038v4`):
   * Section 2.8, –: `asuGamma`,
     `asuAlphaHat`, `asuBetaHat`, `asuKappaExact`, `asuOmegaExact`, `asuTauExact`, `asuTauDiff`,
     `asuKappaTerm`, `asu1DWeakForm`, and parameter identities.

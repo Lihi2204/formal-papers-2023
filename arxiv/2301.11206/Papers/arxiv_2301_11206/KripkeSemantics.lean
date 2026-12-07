@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dafa Li, "Simplifying the axiomatization
    for the ordered affine geometry via a theorem prover", arXiv:2301.11206,
-   https://arxiv.org/abs/2301.11206v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2301.11206v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,10 +18,10 @@ public import Papers.arxiv_2301_11206.IntuitionisticLogic
 Single-world semantic equivalence bridges, a two-world constant-domain Kripke countermodel
 refuting intuitionistic provability of direction excluded middle
 `∀ l m, Undir(l, m) ∨ ¬ Undir(l, m)`, and syntactic consistency proofs for the directed-line
-axiom systems of Jan von Plato and Dafa Li (`arXiv:2301.11206v1`), built on
+axiom systems of Jan von Plato and Dafa Li (`arXiv:2301.11206v2`), built on
 `PaperLib.Logic.Intuitionistic.Predicate.Kripke` under standard Lean axioms.
 
-## Source correspondence (`main.tex`, `arXiv:2301.11206v1`)
+## Source correspondence (`main.tex`, `arXiv:2301.11206v2`)
 
 - Section 2, eqs. (1)–(9): `validInKripke_singleWorld_sentenceI5_iff`–`sentenceW4_iff`,
   `validInKripke_singleWorld_sentenceConv_iff`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gilda Rech Bansimba, Regis Freguin
    Babindamana, Basile Guy R. Bossoto, "A Continued Fraction-Hyperbola based Attack on RSA
-   cryptosystem", arXiv:2304.03957 (v1), https://arxiv.org/abs/2304.03957v1. Original paper
+   cryptosystem", arXiv:2304.03957 (v2), https://arxiv.org/abs/2304.03957v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ axioms.
 
 ## Source correspondence
 
-* `Attack_Hyperbola_RSA.tex`, Section 2.3 (lines 467–529) of `arXiv:2304.03957v1`:
+* `Attack_Hyperbola_RSA.tex`, Section 2.3 (lines 467–529) of `arXiv:2304.03957v2`:
   * Algorithm 1 (`\label{attack}`, lines 470–499): `decimalDigitCount`, `attackDelta`,
     `attackPerturbedRatio`, `ratConvergents`, `mem_ratConvergents_iff`,
     `length_ratConvergents_eq_euclidSteps`, `candidateSum`, `isNontrivialFactorHit`,
@@ -72,7 +72,7 @@ axioms.
 
 ## Formalization Notes
 
-* In Algorithm 1 (lines 484 and 492 of `arXiv:2304.03957v1`), when a convergent
+* In Algorithm 1 (lines 484 and 492 of `arXiv:2304.03957v2`), when a convergent
   $c = \alpha'_{i3} / \alpha'_{j3}$ satisfies $g = \gcd(n, \alpha'_{i3} + \alpha'_{j3}) \notin
   \{1, n\}$, returning $(\alpha'_{i3} + \alpha'_{j3}, g)$ and computing
   $\psi = (\alpha'_{i3} + \alpha'_{j3} - 1)(g - 1)$ either duplicates $g$ when

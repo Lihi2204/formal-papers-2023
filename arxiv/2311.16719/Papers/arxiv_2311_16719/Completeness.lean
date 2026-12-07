@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Gu, Alexander V. Gheorghiu, David J.
    Pym, "Proof-theoretic Semantics for the Logic of Bunched Implications", arXiv:2311.16719
-   (v1), https://arxiv.org/abs/2311.16719v1. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2311.16719v2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.EquivFin
 # Completeness of BI with Respect to Base-Extension Semantics
 
 Formalization of Section 5 (`sec:completeness`) of *Proof-theoretic Semantics for the Logic of
-Bunched Implications* (`arXiv:2311.16719v1`): atomic completeness (`AtComp`), subformula-closed
+Bunched Implications* (`arXiv:2311.16719v2`): atomic completeness (`AtComp`), subformula-closed
 sets and atomizing maps `flat`/`nat`, the natural base `naturalBase`, the eight flat-connective
 characterizations, flat equivalence (`Flat`) for formulas and bunches, sharpening (`Nat`) from
 `naturalBase` to `NBIProves`, and completeness of `NBI` with respect to `Valid` over any infinite
@@ -62,7 +62,7 @@ atom type under standard Lean axioms.
 
 ## Formalization Notes
 
-In Figure 5 (`fig:baseN`) and line 1884 of `arXiv:2311.16719v1`, the natural base is presented
+In Figure 5 (`fig:baseN`) and line 1884 of `arXiv:2311.16719v2`, the natural base is presented
 with non-contextual `bot-elim` `(Δ♭ ▷ ⊥♭) ⇒ (Δ♭ ▷ p)` and with rule context bunches restricted to
 `Bunches(Ξ)`. Here `naturalBase` uses the corrected contextual `bot-elim` schema
 `(S ▷ ⊥♭) ⇒ (U(S) ▷ p)` and arbitrary `At`-bunch rule contexts `S, T, U` in place of the

@@ -16,8 +16,8 @@ public import Papers.arxiv_2305_18749.ReverseFarkas
 /-!
 # Inconsistency, Existence, and Asymptotic Optimality (arXiv:2305.18749v1)
 
-Formalization of Section 5 (`Proposition \ref{prop1}`, `Corollary \ref{corol2}`, and
-`Proposition \ref{prop2}`) from N. Dinh, M. A. Goberna, and M. Volle,
+Formalization of Section 5 (Proposition 5.1, Corollary 5.2, and
+Proposition 5.3) from N. Dinh, M. A. Goberna, and M. Volle,
 *Around a Farkas type Lemma* (`arXiv:2305.18749v1`), characterizing system inconsistency,
 system consistency via Fenchel conjugate graphs and epigraphs, and asymptotic optimality for the
 linearly perturbed problem `(P_{x^*})`.
@@ -34,9 +34,9 @@ linearly perturbed problem `(P_{x^*})`.
 ## Source correspondence
 
 `main.tex` (Section 5, lines 2098–2187):
-* `Proposition \ref{prop1}` (lines 2098–2116): `Papers.arxiv_2305_18749.prop1`.
-* `Corollary \ref{corol2}` (lines 2121–2143): `Papers.arxiv_2305_18749.corol2`.
-* `Proposition \ref{prop2}` (lines 2162–2187): `Papers.arxiv_2305_18749.prop2`.
+* Proposition 5.1 (lines 2098–2116): `Papers.arxiv_2305_18749.prop1`.
+* Corollary 5.2 (lines 2121–2143): `Papers.arxiv_2305_18749.corol2`.
+* Proposition 5.3 (lines 2162–2187): `Papers.arxiv_2305_18749.prop2`.
 
 ## Formalization Notes
 
@@ -138,7 +138,7 @@ section ConsistencyAndExistence
 variable {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
   [IsTopologicalAddGroup X] [ContinuousSMul ℝ X] [LocallyConvexSpace ℝ X]
 
-/-- **Proposition 1** (`\label{prop1}`, The closure of the characteristic cone of inconsistent
+/-- **Proposition 5.1** (`prop1`, The closure of the characteristic cone of inconsistent
 systems): four-way equivalence characterizing `solutionSet C f_ = ∅` via `closure (charCone C f_)`
 and the dual cones built from `domUnion f_` and `barrierCone _ C`. -/
 theorem prop1 {C : Set X} {f_ : I → X → EReal}
@@ -214,7 +214,7 @@ theorem prop1 {C : Set X} {f_ : I → X → EReal}
     tfae_have 1 ↔ 4 := iff_of_false h1 h4
     tfae_finish
 
-/-- **Corollary 2** (`\label{corol2}`, Existence theorem, Dinh–Goberna–López [Theorem 3.1]):
+/-- **Corollary 5.2** (`corol2`, Existence theorem, Dinh–Goberna–López [Theorem 3.1]):
 four-way characterization of consistency `(solutionSet C f_).Nonempty` via graphs and epigraphs of
 Fenchel conjugates. -/
 theorem corol2 {C : Set X} {f_ : I → X → EReal}
@@ -313,7 +313,7 @@ section Optimality
 variable {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
   [IsTopologicalAddGroup X] [ContinuousSMul ℝ X] [LocallyConvexSpace ℝ X]
 
-/-- **Proposition 2** (`\label{prop2}`, Asymptotic optimality condition): for `\overline{x} ∈
+/-- **Proposition 5.3** (`prop2`, Asymptotic optimality condition): for `\overline{x} ∈
 A ∩ dom f` and `x^* ∈ X^*`, `\overline{x}` is optimal for `(P_{x^*})` iff
 `(x^*, x^*(\overline{x}) - f(\overline{x})) ∈ closure (epi f^\star + K)`. -/
 theorem prop2 {C : Set X} {f_ : I → X → EReal} {f : X → EReal}

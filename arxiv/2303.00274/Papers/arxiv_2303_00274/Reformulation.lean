@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Wang, "Locally Optimal Eigenvectors of
-   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v1. Original paper
+   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 This module formalizes the separable coordinate reformulation, KKT stationarity equivalence,
 local optimality equivalences, and block stationary-point carriers of Lei Wang, *"Locally Optimal
-Eigenvectors of Regular Simplex Tensors"* (`arXiv:2303.00274v1`), proved under standard Lean
+Eigenvectors of Regular Simplex Tensors"* (`arXiv:2303.00274v2`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ axioms.
 
 ## Source correspondence
 
-Compiled source in `HOS_tri.tex` (`arXiv:2303.00274v1`):
+Compiled source in `HOS_tri.tex` (`arXiv:2303.00274v2`):
 - `HOS_tri.tex:432-676`: `simplexCoordMap`, `simplexCoordInv`,
   `simplexScaleFactor`, `reformulatedObj`, `reformulatedFeasibleSet`, `dotProduct_simplexCoordMap`,
   `simplexCoordMap_dotProduct_onesVec`, `simplexCoordHomeomorph`,

@@ -32,7 +32,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 Formalization of `Algorithm 4`, `Remark 3.24` (`main.tex:1308-1346`), and
 `Section 4` (`\label{sec:6}`, `main.tex:1348-1431`, Nonconvex Image Restoration) of
-`arXiv:2307.15596v1` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
+`arXiv:2307.15596v2` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
 Boris S. Mordukhovich, Vo Thanh Phat, and Dat Ba Tran), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 

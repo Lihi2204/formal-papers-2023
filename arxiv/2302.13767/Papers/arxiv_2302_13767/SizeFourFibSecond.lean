@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Du, Philip B. Zhang, "Enumerations of
    some pattern-avoiding Fishburn permutations", arXiv:2302.13767,
-   https://arxiv.org/abs/2302.13767v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.13767v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2302_13767.SizeFourFibFirst
 # Fibonacci Enumerations of `F_n(321, 1423, 4123)` and `F_n(321, 3124, 4123)`
 
 Subsections 3.6 and 3.7 from Yujie Du and Philip B. Zhang, *On enumeration of pattern-avoiding
-Fishburn permutations* (`arXiv:2302.13767v1`, staged in
+Fishburn permutations* (`arXiv:2302.13767v3`, staged in
 `Fishburn.tex`), proved under standard Lean axioms:
 
 - **Subsection 3.6 (`F_n(321, 1423, 4123)`)**:
@@ -47,7 +47,7 @@ Fishburn permutations* (`arXiv:2302.13767v1`, staged in
 
 ## Source correspondence
 
-- `Fishburn.tex` (`arXiv:2302.13767v1`, Subsections 3.6–3.7,
+- `Fishburn.tex` (`arXiv:2302.13767v3`, Subsections 3.6–3.7,
   lines 717–842):
   -  (lines 723–737): `Papers.arxiv_2302_13767.prop_1423_4123_1`.
   - Unlabelled Proposition (`|F_n^{(2)}(321, 1423, 4123)| = F_n - 1`, lines 740–776):

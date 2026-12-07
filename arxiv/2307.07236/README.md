@@ -1,5 +1,7 @@
 # On Orbits and Bi-Invariant Subsets of Binary $G$-Spaces (`arXiv:2307.07236`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pavel S. Gevorgyan and A. A. Nazaryan, *"On Orbits and Bi-invariant
 Subsets of Binary $G$-Spaces"* (`arXiv:2307.07236`).
 
@@ -16,7 +18,7 @@ None.
 
 - **Title**: *On Orbits and Bi-invariant Subsets of Binary $G$-Spaces*
 - **Authors**: Pavel S. Gevorgyan, A. A. Nazaryan
-- **Source**: https://arxiv.org/abs/2307.07236 (`arXiv:2307.07236`, staged source dated
+- **Source**: https://arxiv.org/abs/2307.07236 (`arXiv:2307.07236v1`, staged source dated
   2023-07-14); published in *Mathematical Notes*, 109:1 (2021), 38–45
   (DOI: `10.1134/S0001434621010053`, https://doi.org/10.1134/S0001434621010053)
 - **Copyright**: Copyright © 2021/2023 Pavel S. Gevorgyan and A. A. Nazaryan (retained under the

@@ -1,13 +1,15 @@
 # A Hidden Convexity in Continuum Mechanics, with Application to Classical, Continuous-Time, Rate-(In)Dependent Plasticity
 
-Lean 4 formalization of Amit Acharya, *A Hidden Convexity in Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent plasticity* (`arXiv:2310.03201v1`), built on `Mathlib`, `TauCeti`, and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorem axioms.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Amit Acharya, *A Hidden Convexity in Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent plasticity* (`arXiv:2310.03201v3`), built on `Mathlib`, `TauCeti`, and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorem axioms.
 
 ## Source & Attribution
 
 - **Title**: *A Hidden Convexity in Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent plasticity*
 - **Author(s)**: Amit Acharya
 - **Copyright**: Copyright © 2023 Amit Acharya (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.03201 (`arXiv:2310.03201v1`); arXiv math.AP (2023)
+- **Source**: https://arxiv.org/abs/2310.03201 (`arXiv:2310.03201v3`); arXiv math.AP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -44,7 +46,7 @@ Root umbrella module: `Papers/arxiv_2310_03201.lean` (re-exporting all 16 leaf m
 
 ## Formalization Notes
 
-1. **Product-rule hardening-derivative term in Section 4 DtP stationarity (`dual_cont_mech_plasticity.tex:346`, `arXiv:2310.03201v1`)**:
+1. **Product-rule hardening-derivative term in Section 4 DtP stationarity (`dual_cont_mech_plasticity.tex:346`, `arXiv:2310.03201v3`)**:
    In the rate-dependent pre-dual functional `\eqref{eq:S_hat_rd}` (`dual_cont_mech_plasticity.tex:328`), the hardening term $-\Gamma^\alpha h_{\alpha\beta}(g) r^\beta(F, P, g)$ depends on $g$ through both $h_{\alpha\beta}(g)$ and $r^\beta(F, P, g)$. In the displayed fifth DtP stationarity equation $\partial \mathcal{L}_H / \partial g^\alpha = 0$ at `dual_cont_mech_plasticity.tex:346`, the product-rule term $-\Gamma^\kappa (\partial h_{\kappa\beta} / \partial g^\alpha) r^\beta$ is omitted (in contrast to Section 5, `dual_cont_mech_plasticity.tex:437`, where the corresponding $\partial h_{\alpha\beta} / \partial g^\mu$ term is included).
    - **Counterexample**: `Papers.arxiv_2310_03201.rateDependent_line346_omitted_hardening_deriv_counterexample` constructs an explicit smooth rate-dependent model on the 3D unit ball $B(0, 1) \subset \mathbb{R}^3$ (with linear hardening $h_{00}(g) = g_0$) and a primal point `U_printed` satisfying all five printed equations (including `rdPrintedStationaryG = 0`) at which the directional derivative of $\mathcal{L}_H$ along $e_0$ in $g$ equals $-1 \neq 0$ and true DtP stationarity fails.
    - **Sharp repair and equivalence**: `Papers.arxiv_2310_03201.IsRateDependentDtPStationary` restores the missing $-\Gamma^\kappa (\partial h_{\kappa\beta}/\partial g^\alpha) r^\beta$ term; `Papers.arxiv_2310_03201.rateDependentLagrangian_stationary_iff` proves exact equivalence with vanishing directional derivatives of $\mathcal{L}_H$, `Papers.arxiv_2310_03201.isRateDependentDtPStationary_fifth_eq_printed_of_const_hardening` confirms equivalence with the printed equation whenever $\partial h_{\kappa\beta}/\partial g^\alpha = 0$, and all downstream Section 4 chain-rule, Euler–Lagrange recovery, converse, and dual-existence theorems are proved for the repaired system.

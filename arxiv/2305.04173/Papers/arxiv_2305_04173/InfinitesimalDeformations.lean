@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahico Saito, Emanuele Zappala,
-   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v3, https://arxiv.org/abs/2305.04173v3.
+   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v5, https://arxiv.org/abs/2305.04173v5.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes infinitesimal deformations of associative, Yang–Baxter,
 $\mathrm{IY}$, and braided algebras over $\mathbb{k}[\![\hbar]\!]/(\hbar^2)$ and proves their
 classification by the second Yang–Baxter Hochschild cohomology group $H^2_{\mathrm{YBH}}(V, V)$
 (Sections 3.1 and 3.4 of Masahico Saito and Emanuele Zappala, *Yang-Baxter Hochschild Cohomology*,
-`arXiv:2305.04173v3`), under standard Lean axioms:
+`arXiv:2305.04173v5`), under standard Lean axioms:
 
 1. **Base-change extensionality and tensor-leg compatibility on `DeformMod k V n`**:
    pure-tensor extensionality (`ext1_deformMod`, `ext2_deformMod`, `ext3_deformMod`), three-fold

@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2312.00605v1` — Edge Modes, Extended TQFT, and Measurement-Based Quantum Computation
+# Formalization of `arXiv:2312.00605v4` — Edge Modes, Extended TQFT, and Measurement-Based Quantum Computation
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Edge modes, extended TQFT, and measurement based quantum computation*
 - **Author(s)**: Gabriel Wong
 - **Copyright**: Copyright © 2023 Gabriel Wong (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.00605 (`arXiv:2312.00605v1`); DOI: https://doi.org/10.1007/JHEP06(2025)205
+- **Source**: https://arxiv.org/abs/2312.00605 (`arXiv:2312.00605v4`); DOI: https://doi.org/10.1007/JHEP06(2025)205
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Overview
 
 This package formalizes all mathematical constructions, identities, and theorems of Gabriel Wong's
-`arXiv:2312.00605v1` (`main.tex`, Sections 2–7 and Appendices A–B) under **standard Lean axioms**
+`arXiv:2312.00605v4` (`main.tex`, Sections 2–7 and Appendices A–B) under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), documenting six minor repairable typographical or
 normalization slips under `## Formalization Notes` below with explicit genuine-carrier
 counterexamples in [`ErrataWitnesses.lean`](Papers/arxiv_2312_00605/ErrataWitnesses.lean).
@@ -89,13 +91,13 @@ General paper-independent foundations authored for this formalization live in `P
 
 All discrepancies below are relative to the compiled LaTeX source of Gabriel Wong,
 *"Edge modes, extended TQFT, and measurement based quantum computation"*,
-[`arXiv:2312.00605v1`](https://arxiv.org/abs/2312.00605) (DOI `10.1007/JHEP06(2025)205`).
+[`arXiv:2312.00605v4`](https://arxiv.org/abs/2312.00605) (DOI `10.1007/JHEP06(2025)205`).
 Each item is a minor repairable typographical or normalization slip: the literal compiled formula
 is refuted on its genuine mathematical carrier in [`ErrataWitnesses.lean`](Papers/arxiv_2312_00605/ErrataWitnesses.lean),
 and its sharp repaired form together with all downstream consequences are proved under standard
 Lean axioms.
 
-1. **Comultiplication sign in $\mathbb{Z}_n$ matter Frobenius algebra (`main.tex:612`, `arXiv:2312.00605v1`)**
+1. **Comultiplication sign in $\mathbb{Z}_n$ matter Frobenius algebra (`main.tex:612`, `arXiv:2312.00605v4`)**
    - **Compiled formula (`|q⟩ ↦ ∑ r, |q+r⟩ ⊗ |r⟩`)**: For $n \ge 3$, the literal `+` formula fails
      both the counit axiom $(\epsilon \otimes \mathrm{id}) \circ \delta = \mathrm{id}$ and the
      Frobenius relation $(\mathrm{id} \otimes \mu) \circ (\delta \otimes \mathrm{id}) = \delta \circ \mu$,
@@ -106,14 +108,14 @@ Lean axioms.
      coalgebra and `ExtendedFrobeniusAlgebra` for every $n \ge 1$ (`znMatter_isFrobenius`,
      `znMatterExtendedFrobenius`).
 
-2. **Repeated-subscript typo in projective representation law (`main.tex:672`, `arXiv:2312.00605v1`)**
+2. **Repeated-subscript typo in projective representation law (`main.tex:672`, `arXiv:2312.00605v4`)**
    - **Compiled formula (`V_{g₁} V_{g₁} = b(g₁, g₂) V_{g₁ g₂}`)**: Setting both left-hand factors
      to $V_{g_1}$ gives $V_{g_1}^2$ instead of $V_{g_1} V_{g_2}$.
    - **Counterexample**: `Papers.arxiv_2312_00605.erratum_eq672_repeated_subscript` for
      $g_1 = (1, 0)$ and $g_2 = (0, 1)$ in `KleinFour` (`X^2 = 1 ≠ X Z`).
    - **Sharp repair**: `V_{g₁} V_{g₂} = b(g₁, g₂) V_{g₁ g₂}` (`pauliBasisMat_mul`, `capKet_mul`).
 
-3. **Upper-index typos in the global SPT symmetry charges $Q_1, Q_2$ (`main.tex:1163–1164`, `arXiv:2312.00605v1`)**
+3. **Upper-index typos in the global SPT symmetry charges $Q_1, Q_2$ (`main.tex:1163–1164`, `arXiv:2312.00605v4`)**
    - **Compiled formula (`Q₁ = ∏_{a=1}^{N-1} X_{2a-1}`, `Q₂ = ∏_{a=1}^{2N} X_{2a}`)**: On a $2N$-qubit
      ring (indexed $1, \dots, 2N$), $Q_1$ omits the final odd-indexed qubit $X_{2N-1}$ while $Q_2$
      runs up to site $4N$ beyond the $2N$-qubit Hilbert space.
@@ -125,7 +127,7 @@ Lean axioms.
      and `chargeQ2` ($\prod_{k=0}^{N-1} X_{2k+1}$) satisfy `commute_chargeQ1_clusterStabilizer`,
      `commute_chargeQ2_clusterStabilizer`, `chargeQ1_qubitFluxState`, and `chargeQ2_qubitFluxState`.
 
-4. **Missing cocycle factor $b(h, h^{-1})^{-1}$ in right regular / two-site gauge action (`main.tex:938` & `main.tex:1206`, `arXiv:2312.00605v1`)**
+4. **Missing cocycle factor $b(h, h^{-1})^{-1}$ in right regular / two-site gauge action (`main.tex:938` & `main.tex:1206`, `arXiv:2312.00605v4`)**
    - **Compiled formula (`r(h)|g⟩ = b(g, h)|gh⁻¹⟩` and `b(h, g_{i+1}) b(g_i, h⁻¹) |g_i h⁻¹⟩ |h g_{i+1}⟩`)**:
      Using the unnormalized scalar `b(g, h⁻¹)` / `b(g, h)` fails to match `(rightInvMul)`
      multiplication by `dualOf b h = b(h, h⁻¹)⁻¹ |h⁻¹⟩` and fails to preserve the normalized
@@ -138,7 +140,7 @@ Lean axioms.
      `LocalClusterGates.lean`) restores `bondGaugeOp_comp_encodingMap` and
      `qubitFluxState_bulkGauge` for all $h \in \mathrm{KleinFour}$.
 
-5. **Omitted overall $\pm 1$ phase in closed-loop teleportation operator equality (`main.tex:1520`, `arXiv:2312.00605v1`)**
+5. **Omitted overall $\pm 1$ phase in closed-loop teleportation operator equality (`main.tex:1520`, `arXiv:2312.00605v4`)**
    - **Compiled formula (`U_{s₄ s₃ s₂ s₁} = Z^{s₅} X^{s₆}`)**: Under $s_5 = s_1 \oplus s_3$ and
      $s_6 = s_2 \oplus s_4$, $U_{s_4 s_3 s_2 s_1} = X^{s_4} Z^{s_3} X^{s_2} Z^{s_1}$ equals
      $Z^{s_5} X^{s_6}$ only up to a projective sign $(-1)^{s_3 s_2 \oplus s_5 s_6}$ coming from
@@ -148,7 +150,7 @@ Lean axioms.
    - **Sharp repair**: `mpsGateOp_comp_of_xor`, `mpsGateOp_eq_smul_z_comp_x`, and
      `loop_twisted_gate_eq` make the exact projective sign explicit.
 
-6. **Index typo in adapted-basis stabilizer update (`main.tex:1599`, `arXiv:2312.00605v1`)**
+6. **Index typo in adapted-basis stabilizer update (`main.tex:1599`, `arXiv:2312.00605v4`)**
    - **Compiled formula (`h'_{i-1} = g h_i`)**: Writing $h'_i = h_i g^{-1}$ together with
      $h'_{i-1} = g h_i$ breaks conservation of the local pair product $h'_i h'_{i-1}$.
    - **Counterexample**: `Papers.arxiv_2312_00605.erratum_eq1599_stabilizer_index_typo` with

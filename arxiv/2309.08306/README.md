@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2309.08306v1`
+# Formalization of `arXiv:2309.08306v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Yuxia Liang and Jonathan R. Partington, *Cyclic nearly invariant subspaces
-for semigroups of isometries* (`main.tex`, `arXiv:2309.08306v1`). Every numbered
+for semigroups of isometries* (`main.tex`, `arXiv:2309.08306v2`). Every numbered
 definition, lemma, proposition, theorem, corollary, remark, and example in the paper is formalized
 inside `namespace Papers.arxiv_2309_08306` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with five verified mathematical discrepancies in the compiled
@@ -11,17 +13,17 @@ source text formally disproved and replaced by sharp repaired characterizations 
 ## Formalization Notes
 
 Five mathematical discrepancies were discovered in Yuxia Liang and Jonathan R. Partington,
-*Cyclic nearly invariant subspaces for semigroups of isometries* (`arXiv:2309.08306v1`, `main.tex`;
+*Cyclic nearly invariant subspaces for semigroups of isometries* (`arXiv:2309.08306v2`, `main.tex`;
 published in *Mathematische Zeitschrift*, 2024, DOI `10.1007/s00209-024-03534-4`). Each is
 formally disproved under all standing and local hypotheses and paired with a sharp adjusted
 characterization verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
-1. **Theorems 2.8 & 2.9 (`main.tex:221–228`, `main.tex:231–240`) and Remark 2.10 (`main.tex:242–244`)**: Omitted the Beurling forward-invariant branch $(\varphi \circ \psi_1) H^2(\mathbb{D})$ (disproved by `Papers.arxiv_2309_08306.beurling_counterexample_not_modelSpace_hitt_branch`; repaired by the full two-branch and non-$T_{\psi_1}$-invariant single-branch characterizations).
+1. **Theorems 2.8 & 2.9 (`main.tex:221–228`, `main.tex:231–240`) and Remark 2.10 (`main.tex:242–244`)**: Omitted the Beurling forward-invariant branch $(\varphi \circ \psi_1) H^2(\mathbb{D})$ (disproved for Theorems 2.8–2.9 by `Papers.arxiv_2309_08306.beurling_counterexample_not_modelSpace_hitt_branch` and for Remark 2.10's infinite-generator semigroup by `Papers.arxiv_2309_08306.beurling_counterexample_list_prod_not_modelSpace_hitt_branch`; repaired by the full two-branch and non-$T_{\psi_1}$-invariant single-branch characterizations).
 2. **Remark 2.5(2) (`main.tex:200–202`)**: Non-model-space property of $C_\psi(K_\theta)$ for $\theta(0) \neq 0$ fails when $a = 0$ or $\theta$ is unimodular constant (disproved by `Papers.arxiv_2309_08306.map_modelSpace_eq_modelSpace_at_center_zero_counterexample` and `Papers.arxiv_2309_08306.map_modelSpace_one_eq_modelSpace_one_counterexample`; sharp iff in `Papers.arxiv_2309_08306.forall_map_modelSpace_ne_iff_of_diskFunction_zero_ne_zero`).
 3. **Lemma 3.9 (`main.tex:378–379`)**: Sufficiency requires $k$ to be an outer Smirnov ratio (disproved for general $k \in H(\mathbb{D})$ by `Papers.arxiv_2309_08306.atomicSingularInner_counterexample_lem_ker`; adjusted formulation in `Papers.arxiv_2309_08306.camara_partington_ker_toeplitz_iff`).
 4. **Propositions 4.6, 4.7, 4.9 and Theorems 4.8, 4.10 (`main.tex:432–454`, `main.tex:458–470`, `main.tex:473–474`, `main.tex:482–484`, `main.tex:487–489`)**: Evaluating boundary $\overline{z} = 1/z$ at $z = 0$ missed a codimension-$1$ orthogonal complement for every unit-circle zero $w \neq 1$ (and every finite imaginary-axis zero $i y_k \in i\mathbb{R}$). Formally disproved by `Papers.arxiv_2309_08306.diskSpanA_add_circle_ne_modelSpace_of_ne_one`, `Papers.arxiv_2309_08306.diskSpanA_diskCirclePoly_ne_modelSpace_of_exists_ne_one`, `Papers.arxiv_2309_08306.diskSpanA_toeplitz_mul_diskCirclePoly_ne_of_exists_ne_one`, `Papers.arxiv_2309_08306.halfPlaneSpanN_halfPlaneImagZeroRational_ne_halfPlaneModelSpace`, and `Papers.arxiv_2309_08306.halfPlaneSpanN_halfPlaneToeplitz_imagZeroRational_ne`; exact sharp characterizations proved in `DiskPolySpan.lean`, `DiskRationalOuter.lean`, and `HalfPlaneRationalOuter.lean`.
-5. **Example 4.12(1)–(2) (`main.tex:498–508`)**: In (1), the invertible multiplier is $\widetilde{F}_m(s) = (1+s) F_m(s)$ rather than $F_m(s)$ (disproved by `Papers.arxiv_2309_08306.not_isUnit_halfPlaneInvOneAdd` and `Papers.arxiv_2309_08306.ex411F_zero_map_ne_halfPlaneSpanN`); in (2), the cyclic generator is $H_m(s)/(1+s)$ and $H_m$ need not be invertible for $m \ge 3$ (disproved by `Papers.arxiv_2309_08306.not_memLp_two_ex411H_singleton` and `Papers.arxiv_2309_08306.exists_strictMono_three_terms_not_isUnit_ex411H`; repaired under $H_m \in H^\infty(\mathbb{C}_+)^\times$, with automatic two-term validity).
+5. **Example 4.12(1)–(2) (`main.tex:498–508`)**: In (1), the invertible multiplier is $\widetilde{F}_m(s) = (1+s) F_m(s)$ rather than $F_m(s)$ (disproved for every $m \in \mathbb{N}_0$, including all $m \ge 1$, by `Papers.arxiv_2309_08306.not_isUnit_ex411FLinf` and `Papers.arxiv_2309_08306.ex411FLinf_map_ne_halfPlaneSpanN`); in (2), the cyclic generator is $H_m(s)/(1+s)$ and $H_m$ need not be invertible for $m \ge 3$ (disproved by `Papers.arxiv_2309_08306.not_memLp_two_ex411H_singleton` and `Papers.arxiv_2309_08306.exists_strictMono_three_terms_not_isUnit_ex411H`; repaired under $H_m \in H^\infty(\mathbb{C}_+)^\times$, with automatic two-term validity).
 
 ---
 
@@ -29,7 +31,7 @@ characterization verified in Lean 4 under standard Lean axioms (`propext`, `Clas
 
 - **Source location**: `main.tex` lines 221–228
   (Theorem 2.8), lines 231–240 (Theorem 2.9), and
-  lines 242–244 (Remark 2.10), `arXiv:2309.08306v1`.
+  lines 242–244 (Remark 2.10), `arXiv:2309.08306v2`.
 - **Note**: In Hitt's characterization of closed nearly $S^*$-invariant subspaces
   $M \subseteq H^2(\mathbb{D})$ (Theorem 1.1), the $S^*$-invariant subspace $K$ can be either a
   proper model space $K_\theta$ ($\theta$ inner) or the full space $K = H^2(\mathbb{D})$ (yielding
@@ -39,15 +41,20 @@ characterization verified in Lean 4 under standard Lean axioms (`propext`, `Clas
   $M = (\varphi \circ \psi_1) H^2(\mathbb{D})$ with $\varphi$ inner and $\varphi(0) \neq 0$,
   $\varphi(\psi_1(a_k)) \neq 0$. Because no model space $K_\theta$ contains a nonzero
   shift-invariant subspace, this Beurling branch is strictly disjoint from the model-space branch.
-- **Formal counterexample**:
-  `Papers.arxiv_2309_08306.beurling_counterexample_not_modelSpace_hitt_branch`
-  (`Papers/arxiv_2309_08306/DiscreteSemigroup/ArbitrarySemigroup.lean`) constructs
-  $\psi_1(z) = -z$ ($a_1 = 0$), $\psi_2(z) = (1/3 - z)/(1 - z/3)$ ($a_2 = 1/3 \neq a_1$), and
-  $b(z) = (1/2 - z)/(1 - z/2)$, and proves that $M = (b \circ \psi_1) H^2(\mathbb{D})$ is closed,
-  nontrivial ($M \neq \bot, \top$), and nearly $T_{\psi_1^m \psi_2^n}^{-1}$-invariant for all
-  $m, n \in \mathbb{N}$, yet $M \neq C_{\psi_1}(\mathrm{ran}\,\Phi)$ for every inner $\theta$,
-  every $u_0 \in H^2(\mathbb{D})$, and every linear multiplication map
-  $\Phi : K_\theta \to H^2(\mathbb{D})$ realizing $k \mapsto u_0 k$.
+- **Formal counterexamples**:
+  - `Papers.arxiv_2309_08306.beurling_counterexample_not_modelSpace_hitt_branch`
+    (`Papers/arxiv_2309_08306/DiscreteSemigroup/ArbitrarySemigroup.lean`) constructs
+    $\psi_1(z) = -z$ ($a_1 = 0$), $\psi_2(z) = (1/3 - z)/(1 - z/3)$ ($a_2 = 1/3 \neq a_1$), and
+    $b(z) = (1/2 - z)/(1 - z/2)$, and proves that $M = (b \circ \psi_1) H^2(\mathbb{D})$ is
+    closed, nontrivial ($M \neq \bot, \top$), and nearly $T_{\psi_1^m \psi_2^n}^{-1}$-invariant for
+    all $m, n \in \mathbb{N}$ (Theorems 2.8–2.9), yet $M \neq C_{\psi_1}(\mathrm{ran}\,\Phi)$ for
+    every inner $\theta$, every $u_0 \in H^2(\mathbb{D})$, and every linear multiplication map
+    $\Phi : K_\theta \to H^2(\mathbb{D})$ realizing $k \mapsto u_0 k$.
+  - `Papers.arxiv_2309_08306.beurling_counterexample_list_prod_not_modelSpace_hitt_branch`
+    (`Papers/arxiv_2309_08306/DiscreteSemigroup/ArbitrarySemigroup.lean`) extends the same
+    counterexample $M = (b \circ \psi_0) H^2(\mathbb{D})$ to the injective infinite sequence
+    `Papers.arxiv_2309_08306.beurlingSeqCenters` ($a_0 = 0$, $a_{k+1} = 1/(k+3)$) and all finite
+    operator words $\prod_i T_{\psi_{k_i}^{m_i}}^{-1}$ of Remark 2.10.
 - **Formalization**: Both the complete two-branch characterizations
   (`Papers.arxiv_2309_08306.isClosed_and_isNearlyInvariant_single_iff`,
   `Papers.arxiv_2309_08306.isClosed_and_isNearlyInvariant_semigroup_two_iff`,
@@ -64,7 +71,7 @@ characterization verified in Lean 4 under standard Lean axioms (`propext`, `Clas
 ### 2. Degenerate Cases in Remark 2.5(2)
 
 - **Source location**: `main.tex` lines 200–202 (Remark 2.5(2)),
-  `arXiv:2309.08306v1`.
+  `arXiv:2309.08306v2`.
 - **Note**: Remark 2.5(2) asserts that whenever $\theta(0) \neq 0$, $C_\psi(K_\theta)$ is not
   a model space. This fails in two degenerate cases: (a) when $\psi$ fixes the origin ($a = 0$),
   since $C_\psi$ is unitary and $C_\psi(K_\theta) = K_{\theta \circ \psi}$; and (b) when $\theta$ is
@@ -87,7 +94,7 @@ characterization verified in Lean 4 under standard Lean axioms (`propext`, `Clas
 ### 3. Omitted Outer-Smirnov-Ratio Hypothesis in Lemma 3.9
 
 - **Source location**: `main.tex` lines 378–379 (Lemma 3.9,
-  citing `[CaP3, Theorem 3.3]`), `arXiv:2309.08306v1`.
+  citing `[CaP3, Theorem 3.3]`), `arXiv:2309.08306v2`.
 - **Note**: Lemma 3.9 states the equivalence for a general analytic function
   $k \in H(\mathbb{D})$, omitting the hypothesis from `[CaP3, Theorem 3.3]` that $k$ be a ratio of
   outer functions (in the Smirnov class with no inner factor). Without this hypothesis, the
@@ -118,7 +125,7 @@ characterization verified in Lean 4 under standard Lean axioms (`propext`, `Clas
   Eq. (4.2)), lines 458–470 (Proposition 4.7),
   lines 473–474 (Theorem 4.8), lines 482–484
   (Proposition 4.9), and lines 487–489 (Theorem 4.10),
-  `arXiv:2309.08306v1`.
+  `arXiv:2309.08306v2`.
 - **Note**: In the proof of Proposition 4.6 (`main.tex:451–452`), the boundary identity
   $(\overline{z} + \overline{w}) f(z) = \alpha(-w \phi^\delta(-w)\overline{z} - \phi^\delta(z))$ on
   $\mathbb{T}$ is evaluated at "$z = 0$" by setting $\overline{z} = 0$, yielding
@@ -196,15 +203,16 @@ characterization verified in Lean 4 under standard Lean axioms (`propext`, `Clas
 ### 5. Multiplier Normalization and Invertibility Issues in Example 4.12(1)–(2)
 
 - **Source location**: `main.tex` lines 498–508
-  (Example 4.12(1) and (2)), `arXiv:2309.08306v1`.
+  (Example 4.12(1) and (2)), `arXiv:2309.08306v2`.
 - **Note**:
   1. In Example 4.12(1) (`main.tex:501–503`), the paper defines
      $F_m(s) = \sum_{k=0}^m (1 + s)^{-(k+1)}$, claims $F_m$ is invertible, and writes
      $N(F_m) = F_m K_{\frac{1-s}{1+s} e^{-\delta s}}$. Because $F_m(i y) = O(|y|^{-1}) \to 0$ as
      $|y| \to \infty$, $F_m$ is not invertible in $L^\infty(i\mathbb{R})$ (nor in
-     $H^\infty(\mathbb{C}_+)$), and multiplying $K_{\frac{1-s}{1+s} e^{-\delta s}}$ by $F_m$ gives
-     the wrong subspace (already at $m = 0$, $F_0(s) = (1 + s)^{-1}$ yields
-     $(1+s)^{-1} K_\theta \neq K_\theta = N((1+s)^{-1})$). The true invertible factor in
+     $H^\infty(\mathbb{C}_+)$, and multiplying $K_{\frac{1-s}{1+s} e^{-\delta s}}$ by $F_m$ gives
+     the wrong subspace for every $m \ge 1$ (already at $m = 1$,
+     $F_1(s) = (1 + s)^{-1} + (1 + s)^{-2}$ yields
+     $F_1 K_\theta \neq \widetilde{F}_1 K_\theta = N(F_1)$). The true invertible factor in
      $H^\infty(\mathbb{C}_+)^\times$ is $\widetilde{F}_m(s) = (1 + s) F_m(s) = \sum_{k=0}^m (1 + s)^{-k}$.
   2. In Example 4.12(2) (`main.tex:505–508`), the paper omits the factor $(1 + s)^{-1}$ inside
      $N(\cdot)$ (writing $N(H_m)$, whereas $H_m \notin H^2(\mathbb{C}_+)$) and asserts without
@@ -213,10 +221,13 @@ characterization verified in Lean 4 under standard Lean axioms (`propext`, `Clas
      on the imaginary axis $i\mathbb{R}$ and fail to be invertible in $L^\infty(i\mathbb{R})$ (and
      hence in $H^\infty(\mathbb{C}_+)$).
 - **Formal counterexamples**:
-  - `Papers.arxiv_2309_08306.not_isUnit_halfPlaneInvOneAdd` and
-    `Papers.arxiv_2309_08306.ex411F_zero_map_ne_halfPlaneSpanN`
-    (`Papers/arxiv_2309_08306/HalfPlaneRationalOuter.lean`) disprove invertibility of $F_0$ and the
-    literal equality $F_0 K_\theta = N(F_0)$.
+  - `Papers.arxiv_2309_08306.not_isUnit_ex411FLinf` and
+    `Papers.arxiv_2309_08306.ex411FLinf_map_ne_halfPlaneSpanN`
+    (`Papers/arxiv_2309_08306/HalfPlaneRationalOuter.lean`) disprove invertibility of $F_m$ and
+    the literal equality $F_m K_\theta = N(F_m)$ for every $m \in \mathbb{N}_0$ (covering all
+    $m \ge 1$ in the stated domain $\mathbb{N} = \{1, 2, \dots\}$, with $m = 0$ also specialized in
+    `Papers.arxiv_2309_08306.not_isUnit_halfPlaneInvOneAdd` and
+    `Papers.arxiv_2309_08306.ex411F_zero_map_ne_halfPlaneSpanN`).
   - `Papers.arxiv_2309_08306.not_memLp_two_ex411H_singleton` shows $H_1 \notin L^2(\mathbb{R})$
     (hence $H_m \notin H^2(\mathbb{C}_+)$).
   - `Papers.arxiv_2309_08306.exists_strictMono_three_terms_not_isUnit_ex411H` constructs explicit
@@ -241,7 +252,7 @@ characterization verified in Lean 4 under standard Lean axioms (`propext`, `Clas
 - **Title**: *Cyclic nearly invariant subspaces for semigroups of isometries*
 - **Author(s)**: Yuxia Liang, Jonathan R. Partington
 - **Copyright**: Copyright © 2023 Yuxia Liang, Jonathan R. Partington (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.08306v1 (`arXiv:2309.08306v1`, 2023); DOI: https://doi.org/10.1007/s00209-024-03534-4 (*Mathematische Zeitschrift*, 2024)
+- **Source**: https://arxiv.org/abs/2309.08306v2 (`arXiv:2309.08306v2`, 2023); DOI: https://doi.org/10.1007/s00209-024-03534-4 (*Mathematische Zeitschrift*, 2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -250,7 +261,6 @@ characterization verified in Lean 4 under standard Lean axioms (`propext`, `Clas
 
 ### Paper Modules (`Papers/arxiv_2309_08306/`)
 
-- `Papers/arxiv_2309_08306.lean`: Umbrella module re-exporting the package.
 - `Papers/arxiv_2309_08306/Defs.lean`: Definition 1.2 (near $\{T(t)^*\}$-invariance for $C_0$-semigroups), Theorem 1.1 (Hitt's theorem), commutative shift/Laplace/Cayley diagram, and cyclic spans $[f]_s$, $N(g)$, $A(h)$.
 - `Papers/arxiv_2309_08306/DiscreteSemigroup/Basic.lean`: Theorems 2.1 and 2.3, Corollaries 2.2 and 2.4 (automorphism composition operators on Toeplitz kernels and model spaces).
 - `Papers/arxiv_2309_08306/DiscreteSemigroup/ModelSpaceComplement.lean`: Proposition 2.6 ($K_{z(\theta\circ\psi)} \ominus C_\psi(K_\theta)$) and strict inclusion (2.2).

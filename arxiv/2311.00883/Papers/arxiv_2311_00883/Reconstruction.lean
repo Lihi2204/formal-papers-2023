@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Gabriel Farcas, Rayomand P. Gundevia,
    Ramakanth Munipalli, Karen E. Willcox, "Domain decomposition for data-driven reduced modeling
-   of large-scale systems", arXiv:2311.00883 (v1), https://arxiv.org/abs/2311.00883v1, DOI:
+   of large-scale systems", arXiv:2311.00883 (v2), https://arxiv.org/abs/2311.00883v2, DOI:
    https://doi.org/10.2514/1.J063715. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,7 +70,7 @@ unity descending to $\mathrm{AddCircle}(2\pi)$.
 
 ## Formalization Notes
 
-In Section 3.2.3, Eq. (9) (`\label{eq:DD_recon_func}`, line 324 of `arXiv:2311.00883v1`), the
+In Section 3.2.3, Eq. (9) (`\label{eq:DD_recon_func}`, line 324 of `arXiv:2311.00883v2`), the
 domain guard of the third piecewise branch (for $i = 2, 3$) is printed as
 $x^{(i)}_{\mathrm{left}} < x < x^{(i-1)}_{\mathrm{right}}$ rather than
 $x^{(i-1)}_{\mathrm{right}} < x < x^{(i)}_{\mathrm{left}}$. Because adjacent subdomain interiors

@@ -1,5 +1,7 @@
 # Formalization of *Sumsets and entropy revisited* (`arXiv:2306.13403v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the formalized manuscript `GMT-2026-revision.tex` (*Sumsets and entropy revisited* by Ben Green, Freddie Manners, and Terence Tao, `arXiv:2306.13403v3`). Every theorem, proposition, lemma, and corollary in `arXiv:2306.13403v3` holds verbatim as stated and is proved without weakening.

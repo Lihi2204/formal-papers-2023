@@ -1,8 +1,10 @@
-# Quantifying Synergy and Redundancy in Multiplex Networks (`arXiv:2306.01645v1`)
+# Quantifying Synergy and Redundancy in Multiplex Networks (`arXiv:2306.01645v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All mathematical definitions, lemmas, and theorems in the Materials and Methods section and Appendix Section 1 ("Supplementary proofs") of `arXiv:2306.01645v1` hold as stated under the paper's standing conventions. We record one illustrative diagram discrepancy in Figure 1:
+All mathematical definitions, lemmas, and theorems in the Materials and Methods section and Appendix Section 1 ("Supplementary proofs") of `arXiv:2306.01645v2` hold as stated under the paper's standing conventions. We record one illustrative diagram discrepancy in Figure 1:
 
 1. **Figure 1(C) (`arXiv_version_UPDATED.tex`, Figure 1 environment, `Figures/Figure0_ToyNetworks.png`) — Highlighted path lengths between nodes $A$ and $G$**:
    - **Compiled source**: In Figure 1, Network 1 (`toyNet1`) and Network 2 (`toyNet2`) are seven-vertex connected undirected graphs on $\{A, B, C, D, E, F, G\}$ (`0, …, 6`). Panel (C) ("Redundant") highlights the path $A\text{--}B\text{--}C\text{--}D\text{--}G$ in Network 1 (4 edges) alongside $A\text{--}B\text{--}D\text{--}G$ in Network 2 (3 edges) and $A\text{--}B\text{--}D\text{--}G$ in the joint network (3 edges) in dark blue as an example of equal-length redundant shortest paths.
@@ -14,14 +16,14 @@ All mathematical definitions, lemmas, and theorems in the Materials and Methods 
 - **Title**: *Quantifying synergy and redundancy in multiplex networks*
 - **Author(s)**: Andrea I. Luppi, Eckehard Olbrich, Conor Finn, Laura E. Suárez, Fernando E. Rosas, Pedro A. M. Mediano, Jürgen Jost
 - **Copyright**: Copyright © 2023 Andrea I. Luppi, Eckehard Olbrich, Conor Finn, Laura E. Suárez, Fernando E. Rosas, Pedro A. M. Mediano, Jürgen Jost (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.01645 (`arXiv:2306.01645v1`); arXiv cs.SI (2023)
+- **Source**: https://arxiv.org/abs/2306.01645 (`arXiv:2306.01645v2`); arXiv cs.SI (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the mathematical framework, definitions, lemmas, theorems, schematic Figure 1 toy multiplex networks, and redundancy-lattice benchmarks of `arXiv:2306.01645v1` in Lean 4 inside `namespace Papers.arxiv_2306_01645`, proved solely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero external megatheorems, and zero unproved conjecture hypotheses.
+This directory formalizes the mathematical framework, definitions, lemmas, theorems, schematic Figure 1 toy multiplex networks, and redundancy-lattice benchmarks of `arXiv:2306.01645v2` in Lean 4 inside `namespace Papers.arxiv_2306_01645`, proved solely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero external megatheorems, and zero unproved conjecture hypotheses.
 
 - **Formalized mathematical content**:
   - Graph-theoretic pairwise shortest-path efficiency $f(\omega; \mathcal{E})$, global efficiency $F(\mathcal{E}) = \mathbb{E}[f(\Omega; \mathcal{E})]$ (Eq. (1)), marginal utility gain $\Delta F(\mathcal{E}_1 \mid \mathcal{E}_2)$ (Eq. (2)), layer unions $\mathcal{E}^a = \bigcup_{i \in a} \mathcal{E}_i$, the Small-World Propensity index bound $\mathrm{SWP} \in [0, 1]$, and Appendix Theorem 1 (non-negativity of $f$).

@@ -1,5 +1,7 @@
 # On the Performance Analysis of RIS-Empowered Communications Over Nakagami-$m$ Fading
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dimitris Selimis, Kostas P. Peppas, George C. Alexandropoulos, and Fotis I. Lazarakis, *On the Performance Analysis of RIS-Empowered Communications Over Nakagami-$m$ Fading* (`arXiv:2309.11893v1`, *IEEE Communications Letters*, Vol. 25, No. 7, pp. 2191–2195, July 2021).
 
 ## Source & Attribution

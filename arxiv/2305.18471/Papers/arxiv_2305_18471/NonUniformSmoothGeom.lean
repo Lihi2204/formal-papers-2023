@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Wang, Huishuai Zhang, Zhi-Ming Ma,
    Wei Chen, "Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed
-   Assumptions", arXiv:2305.18471 (v1), https://arxiv.org/abs/2305.18471. Original paper
+   Assumptions", arXiv:2305.18471 (v2), https://arxiv.org/abs/2305.18471. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Geometry and Helpers for `(L₀, L₁)`-Smooth AdaGrad-Norm (`arXiv:2305.18471v1`)
+# Geometry and Helpers for `(L₀, L₁)`-Smooth AdaGrad-Norm (`arXiv:2305.18471v2`)
 
 Formalization of Lemma 4 (`lem: descent_nonsmooth`, `Appendix.tex:451–457`), ball-chaining
 gradient estimates under `(L₀, L₁)`-smoothness, and measurability/integrability infrastructure for

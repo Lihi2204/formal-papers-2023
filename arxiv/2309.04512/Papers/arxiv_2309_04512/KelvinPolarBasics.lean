@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paolo Vannucci, "Elastic bounds for
-   anisotropic layers", arXiv:2309.04512 (v1), https://arxiv.org/abs/2309.04512, DOI:
+   anisotropic layers", arXiv:2309.04512 (v2), https://arxiv.org/abs/2309.04512, DOI:
    https://doi.org/10.1098/rspa.2023.0662. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Kelvin Notation and Verchery's Polar Parametrization
 
 Formalizes Section 1 and the kinematic/tensor-representation part of Section 2 of Paolo Vannucci,
-*Elastic bounds for anisotropic layers* (`arXiv:2309.04512v1`):
+*Elastic bounds for anisotropic layers* (`arXiv:2309.04512v2`):
 
 - Three-dimensional Kelvin $6 \times 6$ stiffness matrix of a fourth-order elastic tensor,
   3D isotropic Lamé/technical modulus bounds, and necessary bounds for 3D triclinic and

@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2305.17585"
     source_category: "arxiv"
     arxiv: "2305.17585"
+    arxiv_version: "v2"
     submitted_date: "2023-05-27"
     venue: "Journal of Integer Sequences, Vol. 27 (2024),Article 24.5.5"
 

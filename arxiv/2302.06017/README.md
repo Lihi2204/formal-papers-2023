@@ -1,5 +1,7 @@
 # On the $q$-Binomial Identities Involving the Legendre Symbol Modulo $3$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alexander Berkovich, *"On the $q$-binomial identities involving the Legendre symbol modulo $3$"* (`arXiv:2302.06017`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -19,7 +21,7 @@ Statement discrepancy noted during formalization of Alexander Berkovich, *"On th
 - **Title**: *On the q-binomial identities involving the Legendre symbol modulo 3*
 - **Author(s)**: Alexander Berkovich
 - **Copyright**: Copyright © 2024 Alexander Berkovich (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.06017 (`arXiv:2302.06017`); DOI: https://doi.org/10.1016/j.disc.2023.113824; Discrete Mathematics (Rank #107)
+- **Source**: https://arxiv.org/abs/2302.06017 (`arXiv:2302.06017v1`); DOI: https://doi.org/10.1016/j.disc.2023.113824; Discrete Mathematics (Rank #107)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

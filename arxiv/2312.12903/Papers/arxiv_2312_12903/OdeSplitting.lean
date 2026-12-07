@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifei Duan, Yongqiang Cai, "A Minimal
-   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v1),
+   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v2),
    https://arxiv.org/abs/2312.12903. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 Formalization of Section 3.2 (`\label{sec:proof}`, error estimation and splitting methods),
 Section 3.3, and the Appendix proofs of Lemmas 4–6 in
 Yifei Duan and Yongqiang Cai, *A Minimal Control Family of Dynamical Systems for Universal
-Approximation* (`arXiv:2312.12903v1`):
+Approximation* (`arXiv:2312.12903v2`):
 
 * `domainEnlargement`, `isCompact_domainEnlargement`, `ode_error_estimation`: uniform closeness of
   autonomous ODE flow maps $\phi_{f_1}^t$ and $\phi_{f_2}^t$ on a compact set $\Omega$ over
@@ -46,7 +46,7 @@ Approximation* (`arXiv:2312.12903v1`):
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2312.12903v1`):
+* `root.tex` (`arXiv:2312.12903v2`):
   - Lemma 4 (`root.tex:546-558` and `root.tex:976-1020`):
     `domainEnlargement`, `isCompact_domainEnlargement`, `ode_error_estimation`.
   - Eqs. (20)–(21) and Lemma 5 (`root.tex:563-583`, `root.tex:1022-1058`):

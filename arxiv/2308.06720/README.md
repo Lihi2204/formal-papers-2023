@@ -1,13 +1,15 @@
 # Joint Beamforming and Antenna Movement Design for Moveable Antenna Systems Based on Statistical CSI
 
-Lean 4 formalization of **`arXiv:2308.06720v1`** by Xintai Chen, Biqian Feng, Yongpeng Wu, Derrick Wing Kwan Ng, and Robert Schober.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **`arXiv:2308.06720v2`** by Xintai Chen, Biqian Feng, Yongpeng Wu, Derrick Wing Kwan Ng, and Robert Schober.
 
 ## Source & Attribution
 
 - **Title**: *Joint Beamforming and Antenna Movement Design for Moveable Antenna Systems Based on Statistical CSI*
 - **Author(s)**: Xintai Chen, Biqian Feng, Yongpeng Wu, Derrick Wing Kwan Ng, Robert Schober
 - **Copyright**: Copyright © 2023 Xintai Chen, Biqian Feng, Yongpeng Wu, Derrick Wing Kwan Ng, Robert Schober (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.06720 (`arXiv:2308.06720v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2308.06720 (`arXiv:2308.06720v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -51,7 +53,7 @@ All formalized definitions, propositions, lemmas, and theorems in `Papers/arxiv_
 
 ### Proposition 1 (Section III-B) and Appendix Equation (31): Active vs. Inactive Power Constraint in Water-Filling Multiplier Selection
 
-- **Source location**: `Joint_Beamforming_and_Antenna_Movement_Design_for_Moveable_Antenna_Systems_Based_on_Statistical_CSI_final.tex` (`arXiv:2308.06720v1`), Section III-B, Proposition 1 (, lines 243–253) and Appendix, equation (31) (lines 423–429).
+- **Source location**: `Joint_Beamforming_and_Antenna_Movement_Design_for_Moveable_Antenna_Systems_Based_on_Statistical_CSI_final.tex` (`arXiv:2308.06720v2`), Section III-B, Proposition 1 (, lines 243–253) and Appendix, equation (31) (lines 423–429).
 - **Observation**:
   Proposition 1 states that the optimal solution $\bar{\boldsymbol{Q}}^t$ of Subproblem (18),
   $$\max_{\boldsymbol{Q} \succeq \boldsymbol{0},\, \operatorname{Tr}(\boldsymbol{Q}) \leq P} \bar{f}_Q^t(\boldsymbol{Q}), \qquad \bar{f}_Q^t(\boldsymbol{Q}) = a_Q^t \|\boldsymbol{Q}\|_F^2 + \operatorname{Tr}\left((\boldsymbol{B}_Q^t)^H \boldsymbol{Q}\right) + c_Q^t,$$

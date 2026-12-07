@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Greg Bodwin, Lily Wang, "Improved Shortest Path Restoration Lemmas for Multiple Edge
-   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v1),
-   https://arxiv.org/abs/2309.07964v1. Original paper copyright (c) 2023 the author(s), licensed
+   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v2),
+   https://arxiv.org/abs/2309.07964v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,10 +15,10 @@ import Mathlib.Tactic.Ring
 import Papers.arxiv_2309_07964.BaselineRestoration
 
 /-!
-# Section 3 Counterexample & Sharpness Witnesses (`arXiv:2309.07964v1`, Section 3)
+# Section 3 Counterexample & Sharpness Witnesses (`arXiv:2309.07964v2`, Section 3)
 
 Explicit counterexample witnessing the Section 3 `G_f` construction discrepancy in
-`arXiv:2309.07964v1`, alongside a sharpness witness for the `ℕ`-valued variant `IsRestorableNat`:
+`arXiv:2309.07964v2`, alongside a sharpness witness for the `ℕ`-valued variant `IsRestorableNat`:
 
 1. Literal graph `literalTexGf g` (`0 ≤ k ≤ g - 3` chord indexing with single-edge outer spine
    `E₃`): at `g = 4` (`f = 8`, `N = 31` vertices), the chord set `F = E₁ ∪ E₂` has only
@@ -42,7 +42,7 @@ Explicit counterexample witnessing the Section 3 `G_f` construction discrepancy 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2309.07964v1`, Section 3):
+Corresponds to `main.tex` (`arXiv:2309.07964v2`, Section 3):
 - Literal `G_f` definition: `literalTexGf`,
   `literalTexGf_counterexample`.
 - Domain sharpness for `IsRestorableNat`: `isRestorableNat_trunc_counterexample`.

@@ -1,5 +1,7 @@
 # Optimal Power Assignment for MIMO Channels Under Joint Total and Per-Group Power Constraints
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical definitions,
 constructions, algorithms, lemmas, propositions, theorems, and concrete multi-antenna benchmarks of
 **`arXiv:2305.01106v1`**, verified under standard Lean axioms (`propext`, `Classical.choice`,

@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2306.12378"
     source_category: "arxiv"
     arxiv: "2306.12378"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     submitted_date: "2023-06-21"
     doi: "10.1007/s10958-023-06422-0"
     venue: "Journal of Mathematical Sciences (2023)"

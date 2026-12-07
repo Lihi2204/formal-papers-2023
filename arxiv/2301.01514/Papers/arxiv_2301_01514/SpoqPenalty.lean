@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Zheng, Emilie Chouzenoux, Laurent
    Duval, "PENDANTSS: PEnalized Norm-ratios Disentangling Additive Noise, Trend and Sparse
-   Spikes", arXiv:2301.01514 (v1), https://arxiv.org/abs/2301.01514v1, DOI:
+   Spikes", arXiv:2301.01514 (v2), https://arxiv.org/abs/2301.01514v2, DOI:
    https://doi.org/10.1109/LSP.2023.3251891. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Formalization of the Smoothed $p$-Over-$q$ (SPOQ) and Smoothed One-Over-Two (SOOT) norm-ratio
 sparsity penalties, their differential regularity, local minimality at the origin, trust-region
 majorization-minimization (MM) quadratic bounds, and trust-region radius domain analysis from
-Zheng, Chouzenoux, and Duval (`arXiv:2301.01514v1`).
+Zheng, Chouzenoux, and Duval (`arXiv:2301.01514v2`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Zheng, Chouzenoux, and Duval (`arXiv:2301.01514v1`).
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2301.01514v1`) and
+Anchored to `main.tex` (`arXiv:2301.01514v2`) and
 `supplementary_final.tex`:
 
 - `main.tex`, Section II-B (`main.tex:208–235`), Eqs. (6)–(9): `ellPAlpha`, `ellQEta`,

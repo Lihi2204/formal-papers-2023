@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2305.16569"
     source_category: "arxiv"
     arxiv: "2305.16569"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-05-25"
     updated_date: "2023-10-28"
     venue: "Neural Information Processing System 2023"

@@ -33,7 +33,7 @@ hidden qualification at a point `x^\ast` via recession directions.
 ## Source correspondence
 
 `main.tex` (Section 4, lines 1999–2092):
-* Theorem `\label{thm3}` (lines 1999–2085): `Papers.arxiv_2305_18749.thm3`,
+* Theorem 4.10 (lines 1999–2085): `Papers.arxiv_2305_18749.thm3`,
   `Papers.arxiv_2305_18749.recessionCone_solutionSet_eq`,
   `Papers.arxiv_2305_18749.thm3_iv_iff_v`, `Papers.arxiv_2305_18749.thm3_of_nonempty`.
 
@@ -264,7 +264,7 @@ theorem recessionCone_solutionSet_eq {I X : Type*} [AddCommGroup X] [Module ℝ 
     exact iff_of_eq (by simpa only [SetLike.mem_coe, mem_ofPred_eq] using hmem_iff)
   rw [hBC, hB_eq]
 
-/-- Moreover part of Theorem `\ref{thm3}`: when `A = solutionSet C f_` is nonempty, condition
+/-- Moreover part of Theorem 4.10 (`thm3`): when `A = solutionSet C f_` is nonempty, condition
 `(iv)` of `thm3` is equivalent to `(v)`
 (`∃ d ∈ A^\infty, f^\infty(d) < \langle x^\ast, d\rangle`). -/
 theorem thm3_iv_iff_v {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
@@ -278,7 +278,7 @@ theorem thm3_iv_iff_v {I X : Type*} [AddCommGroup X] [Module ℝ X] [Topological
         recessionFun f d < (xStar d : EReal)) := by
   rw [recessionCone_solutionSet_eq hCcl hCc hf_ hAne]
 
-/-- Full five-way equivalence of Theorem `\ref{thm3}` when `A = solutionSet C f_` is nonempty:
+/-- Full five-way equivalence of Theorem 4.10 (`thm3`) when `A = solutionSet C f_` is nonempty:
 conditions `(i)`, `(ii)`, `(iii)`, `(iv)`, and `(v)` are mutually equivalent. -/
 theorem thm3_of_nonempty {I X : Type*} [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
     [IsTopologicalAddGroup X] [ContinuousSMul ℝ X] [LocallyConvexSpace ℝ X]

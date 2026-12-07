@@ -1,5 +1,7 @@
 # LRCs: Duality, LP Bounds, and Field Size (`arXiv:2309.03676v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record minor statement discrepancies and implicit dimension hypotheses identified while formalizing `GJR.tex` (`arXiv:2309.03676v1`), together with the corresponding Lean 4 declarations and counterexamples in `namespace Papers.arxiv_2309_03676`.

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2301.02210v1` (*A Repulsive Bounded-Confidence Model of Opinion Dynamics in Polarized Communities*)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below apply to the compiled source `ex_article.tex` (`arXiv:2301.02210v1`, submitted 2023-01-05). Compiling Lean 4 counterexamples on genuine `SignedOpinionNetwork` and community-spread carriers are formalized in [`Errata.lean`](Papers/arxiv_2301_02210/Errata.lean), and amended statements are proved in [`StepComparison.lean`](Papers/arxiv_2301_02210/StepComparison.lean) and [`SpreadMetrics.lean`](Papers/arxiv_2301_02210/SpreadMetrics.lean).

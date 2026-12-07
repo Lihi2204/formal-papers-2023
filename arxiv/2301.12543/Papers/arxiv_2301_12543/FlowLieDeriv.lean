@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 Intrinsic trajectory Lie-derivative calculus (`flowPullback`, `HasFlowLieDerivAt`, `flowLieDeriv`,
 `HasFlowScalarLieDerivAt`, `flowScalarLieDeriv`), bridges to manifold Lie brackets and normed-space
 variational equations, Lemma 4.1 trajectory gauge covariance, and Section 5 exponential gauge
-transformations for Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
+transformations for Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v3`
 (`lyapunov.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -52,15 +52,15 @@ transformations for Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
 
 ## Source correspondence
 
-* Section 4 (`\label{lemma0}`, `\label{eq:traject0}`–`\label{eq:cgt}`, lines 424–465 of
-  `arXiv:2301.12543v2`): `lemma_trajectory_gauge`.
-* Section 4 (`\label{eq:alt:def:lie:derivative}`–`\label{eq:cgt2}`, lines 567–673 of
-  `arXiv:2301.12543v2`): `flowPullback`, `HasFlowLieDerivAt`, `flowLieDeriv`,
+* Section 4, Lemma 4.1 (Eqs. (9)–(12), lines 504–545 of
+  `arXiv:2301.12543v3`): `lemma_trajectory_gauge`.
+* Section 4, Lemma 4.2 (Lie-derivative and commutator equations, lines 670–779 of
+  `arXiv:2301.12543v3`): `flowPullback`, `HasFlowLieDerivAt`, `flowLieDeriv`,
   `HasFlowScalarLieDerivAt`, `flowScalarLieDeriv`, `hasFlowLieDerivAt_mlieBracket`,
   `hasFlowLieDerivAt_commutator_iff`, `hasFlowLieDerivAt_modelSpace_iff`,
   `hasFlowLieDerivAt_smul_gauge`, `hasFlowLieDerivAt_normalizeVectorField`,
   `tendsto_timeAverage_gauge_iff_atTop`, `tendsto_timeAverage_gauge_iff_atBot`.
-* Section 5 (`\label{lgauge}`, lines 954–960 of `arXiv:2301.12543v2`):
+* Section 5 (gauge invariance, lines 1044–1064 of `arXiv:2301.12543v3`):
   `hasFlowLieDerivAt_exp_smul_gauge`.
 
 ## Formalization notes

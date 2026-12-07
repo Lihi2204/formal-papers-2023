@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.Basic
 Conforming $d$-dimensional simplicial triangulations, nodal hat basis functions, the
 $H^1$-conforming $P_1$ finite element space, and the continuous/lumped mass and stiffness operators
 from Arjun Vijaywargiya and Guosheng Fu, *Two Finite Element Approaches for the Porous Medium
-Equation that are Positivity Preserving and Energy Stable* (`arXiv:2303.14216`,
+Equation that are Positivity Preserving and Energy Stable* (`arXiv:2303.14216v1`,
 `main.tex`):
 1. `SimplicialMesh`: conforming simplicial triangulation with finite element cover,
    disjoint element interiors, and face-intersection conformity, together with Lebesgue measure and
@@ -87,7 +87,7 @@ Equation that are Positivity Preserving and Energy Stable* (`arXiv:2303.14216`,
   and edge-based stiffness $\mathcal{A}_h$ (9).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_14216
 
@@ -163,10 +163,14 @@ theorem setIntegral_closure_eq_sum_elems {E : Type*} [NormedAddCommGroup E] [Nor
     (mesh : SimplicialMesh Ω) {f : EuclideanSpace ℝ (Fin d) → E}
     (hf : IntegrableOn f (closure Ω)) :
     ∫ x in closure Ω, f x = ∑ K ∈ mesh.elems, ∫ x in K.closedSimplex, f x := by
+  have hdisj :
+      (mesh.elems : Set (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)).Pairwise fun K₁ K₂ ↦
+      volume (K₁.closedSimplex ∩ K₂.closedSimplex) = 0 :=
+    fun K₁ hK₁ K₂ hK₂ hne ↦ mesh.aeDisjoint_closedSimplex hK₁ hK₂ hne
+  have hmeas : ∀ K ∈ mesh.elems, NullMeasurableSet K.closedSimplex volume :=
+    fun K _ ↦ K.measurableSet_closedSimplex.nullMeasurableSet
   rw [← mesh.cover] at hf ⊢
-  exact TauCeti.MeasureTheory.integral_biUnion_finset₀ mesh.elems
-    (fun K₁ hK₁ K₂ hK₂ hne ↦ mesh.aeDisjoint_closedSimplex hK₁ hK₂ hne)
-    (fun K _ ↦ K.measurableSet_closedSimplex.nullMeasurableSet) hf
+  exact TauCeti.MeasureTheory.integral_biUnion_finset₀ mesh.elems hdisj hmeas hf
 
 /-- A Bochner integral of a function continuous on `closure Ω` decomposes as the sum of integrals
 over the mesh elements. -/
@@ -217,14 +221,14 @@ noncomputable def vertices (mesh : SimplicialMesh Ω) : Finset (EuclideanSpace �
 theorem vertices_def (mesh : SimplicialMesh Ω) :
     mesh.vertices =
       let _ := Classical.decEq (EuclideanSpace ℝ (Fin d))
-      mesh.elems.biUnion fun K ↦ Finset.univ.image K.points := rfl
+      mesh.elems.biUnion fun K ↦ Finset.univ.image K.points := by rfl
 
 /-- Membership characterization for `SimplicialMesh.vertices`. -/
 @[grind =]
 theorem mem_vertices_iff (mesh : SimplicialMesh Ω) (v : EuclideanSpace ℝ (Fin d)) :
     v ∈ mesh.vertices ↔ ∃ K ∈ mesh.elems, ∃ i : Fin (d + 1), K.points i = v := by
   let _ := Classical.decEq (EuclideanSpace ℝ (Fin d))
-  simp [vertices_def]
+  simp [mesh.vertices_def]
 
 /-- Every mesh vertex belongs to `closure Ω`. -/
 theorem mem_closure_of_mem_vertices (mesh : SimplicialMesh Ω)
@@ -251,7 +255,7 @@ theorem edges_def (mesh : SimplicialMesh Ω) :
       let _ := Classical.decEq (EuclideanSpace ℝ (Fin d))
       mesh.elems.biUnion fun K ↦
         ((Finset.univ : Finset (Fin (d + 1) × Fin (d + 1))).filter fun p ↦ p.1 < p.2).image
-          fun p ↦ s(K.points p.1, K.points p.2) := rfl
+          fun p ↦ s(K.points p.1, K.points p.2) := by rfl
 
 /-- Membership characterization for `SimplicialMesh.edges`. -/
 @[grind =]
@@ -303,19 +307,20 @@ noncomputable def vertexPatchElems (mesh : SimplicialMesh Ω) (v : EuclideanSpac
 
 /-- Definitional unfolding of `SimplicialMesh.vertexPatchElems`. -/
 theorem vertexPatchElems_def (mesh : SimplicialMesh Ω) (v : EuclideanSpace ℝ (Fin d)) :
-    mesh.vertexPatchElems v = mesh.elems.filter fun K ↦ v ∈ Set.range K.points := rfl
+    mesh.vertexPatchElems v = mesh.elems.filter fun K ↦ v ∈ Set.range K.points := by rfl
 
 /-- Membership characterization for `SimplicialMesh.vertexPatchElems`. -/
 @[simp, grind =]
 theorem mem_vertexPatchElems_iff (mesh : SimplicialMesh Ω) (v : EuclideanSpace ℝ (Fin d))
     (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     K ∈ mesh.vertexPatchElems v ↔ K ∈ mesh.elems ∧ v ∈ Set.range K.points := by
-  simp [vertexPatchElems_def]
+  simp [mesh.vertexPatchElems_def]
 
 /-- Every element in `mesh.vertexPatchElems v` belongs to `mesh.elems`. -/
 theorem vertexPatchElems_subset (mesh : SimplicialMesh Ω) (v : EuclideanSpace ℝ (Fin d)) :
-    mesh.vertexPatchElems v ⊆ mesh.elems :=
-  Finset.filter_subset _ _
+    mesh.vertexPatchElems v ⊆ mesh.elems := by
+  rw [mesh.vertexPatchElems_def]
+  exact Finset.filter_subset _ _
 
 /-- The vertex patch element set at `v` is nonempty if and only if `v ∈ mesh.vertices`. -/
 theorem vertexPatchElems_nonempty_iff (mesh : SimplicialMesh Ω) (v : EuclideanSpace ℝ (Fin d)) :
@@ -361,12 +366,12 @@ def vertexPatch (mesh : SimplicialMesh Ω) (v : EuclideanSpace ℝ (Fin d)) :
 
 /-- Definitional unfolding of `SimplicialMesh.vertexPatch`. -/
 theorem vertexPatch_def (mesh : SimplicialMesh Ω) (v : EuclideanSpace ℝ (Fin d)) :
-    mesh.vertexPatch v = ⋃ K ∈ mesh.vertexPatchElems v, K.closedSimplex := rfl
+    mesh.vertexPatch v = ⋃ K ∈ mesh.vertexPatchElems v, K.closedSimplex := by rfl
 
 /-- Membership characterization for `SimplicialMesh.vertexPatch`. -/
 theorem mem_vertexPatch_iff (mesh : SimplicialMesh Ω) (v x : EuclideanSpace ℝ (Fin d)) :
     x ∈ mesh.vertexPatch v ↔ ∃ K ∈ mesh.vertexPatchElems v, x ∈ K.closedSimplex := by
-  simp [vertexPatch_def]
+  simp [mesh.vertexPatch_def]
 
 /-- The volume $|S_v|$ of the vertex patch of `v`. -/
 noncomputable def vertexPatchVolume (mesh : SimplicialMesh Ω) (v : EuclideanSpace ℝ (Fin d)) :
@@ -375,7 +380,7 @@ noncomputable def vertexPatchVolume (mesh : SimplicialMesh Ω) (v : EuclideanSpa
 
 /-- Definitional unfolding of `SimplicialMesh.vertexPatchVolume`. -/
 theorem vertexPatchVolume_def (mesh : SimplicialMesh Ω) (v : EuclideanSpace ℝ (Fin d)) :
-    mesh.vertexPatchVolume v = volume.real (mesh.vertexPatch v) := rfl
+    mesh.vertexPatchVolume v = volume.real (mesh.vertexPatch v) := by rfl
 
 /-- The vertex patch volume equals the sum of the volumes of the elements incident to `v`. -/
 theorem vertexPatchVolume_eq_sum (mesh : SimplicialMesh Ω) (v : EuclideanSpace ℝ (Fin d)) :
@@ -403,7 +408,7 @@ noncomputable def totalEdgeWeight [NeZero d] (mesh : SimplicialMesh Ω)
 /-- Definitional unfolding of `SimplicialMesh.totalEdgeWeight`. -/
 theorem totalEdgeWeight_def [NeZero d] (mesh : SimplicialMesh Ω)
     (e : Sym2 (EuclideanSpace ℝ (Fin d))) :
-    mesh.totalEdgeWeight e = ∑ K ∈ mesh.elems, localEdgeWeight K e := rfl
+    mesh.totalEdgeWeight e = ∑ K ∈ mesh.elems, localEdgeWeight K e := by rfl
 
 /-- Only elements having `e` as an edge contribute to `mesh.totalEdgeWeight e`. -/
 theorem totalEdgeWeight_eq_sum_filter [NeZero d] (mesh : SimplicialMesh Ω)
@@ -438,13 +443,13 @@ def IsDelaunay (mesh : SimplicialMesh Ω) : Prop :=
 /-- Definitional unfolding of `SimplicialMesh.IsDelaunay`. -/
 theorem isDelaunay_def (mesh : SimplicialMesh Ω) :
     mesh.IsDelaunay =
-      ∀ K ∈ mesh.elems, ∀ v ∈ mesh.vertices, K.circumradius ≤ dist K.circumcenter v := rfl
+      ∀ K ∈ mesh.elems, ∀ v ∈ mesh.vertices, K.circumradius ≤ dist K.circumcenter v := by rfl
 
 /-- Characterization of `SimplicialMesh.IsDelaunay`. -/
 @[grind =]
 theorem isDelaunay_iff (mesh : SimplicialMesh Ω) :
     mesh.IsDelaunay ↔
-      ∀ K ∈ mesh.elems, ∀ v ∈ mesh.vertices, K.circumradius ≤ dist K.circumcenter v := Iff.rfl
+      ∀ K ∈ mesh.elems, ∀ v ∈ mesh.vertices, K.circumradius ≤ dist K.circumcenter v := by rfl
 
 /-- Any $d$-simplex `K` (`d ≥ 1`) forms a single-element conforming Delaunay mesh on
 `interior K.closedSimplex`. -/
@@ -464,10 +469,14 @@ def ofSimplex [NeZero d] (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     simp only [Finset.mem_singleton] at h₁ h₂
     rw [h₁, h₂, Set.inter_self, Set.inter_self, Affine.Simplex.closedSimplex_def]
 
+/-- Definitional unfolding of the element set of `SimplicialMesh.ofSimplex`. -/
+theorem ofSimplex_def [NeZero d] (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
+    (ofSimplex K).elems = {K} := by rfl
+
 /-- The element set of `SimplicialMesh.ofSimplex K` is `{K}`. -/
 @[simp]
 theorem elems_ofSimplex [NeZero d] (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
-    (ofSimplex K).elems = {K} := rfl
+    (ofSimplex K).elems = {K} := by rfl
 
 /-- Every single-simplex mesh is Delaunay. -/
 theorem isDelaunay_ofSimplex [NeZero d] (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
@@ -626,7 +635,7 @@ theorem hatBasis_def [NeZero d] (mesh : SimplicialMesh Ω)
         (fun hx ↦
           let K := Classical.choose (Set.mem_iUnion₂.mp (mesh.cover.symm ▸ hx))
           ∑ i : Fin (d + 1), if K.points i = v then K.barycentricAffine i x else 0)
-        (fun _ ↦ 0) := rfl
+        (fun _ ↦ 0) := by rfl
 
 /-- On any element `K ∈ mesh.elems` containing `x`, `mesh.hatBasis v x` equals the local
 barycentric sum on `K`. -/
@@ -646,7 +655,7 @@ theorem hatBasis_eq_of_mem_closedSimplex [NeZero d] (mesh : SimplicialMesh Ω)
 theorem hatBasis_eq_zero_of_notMem_closure [NeZero d] (mesh : SimplicialMesh Ω)
     (v : EuclideanSpace ℝ (Fin d)) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∉ closure Ω) :
     mesh.hatBasis v x = 0 := by
-  rw [hatBasis_def]
+  rw [mesh.hatBasis_def]
   split_ifs
   rfl
 
@@ -738,7 +747,7 @@ def p1Space (mesh : SimplicialMesh Ω) : Submodule ℝ (EuclideanSpace ℝ (Fin 
 theorem mem_p1Space_iff (mesh : SimplicialMesh Ω) (w : EuclideanSpace ℝ (Fin d) → ℝ) :
     w ∈ mesh.p1Space ↔ ContinuousOn w (closure Ω) ∧ (∀ x ∉ closure Ω, w x = 0) ∧
       ∀ K ∈ mesh.elems, ∃ a : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ, Set.EqOn w a K.closedSimplex :=
-  Iff.rfl
+  by rfl
 
 /-- Every function in `mesh.p1Space` is continuous on `closure Ω`. -/
 theorem continuousOn_of_mem_p1Space (mesh : SimplicialMesh Ω)
@@ -845,12 +854,12 @@ noncomputable def p1NodalEquiv [NeZero d] (mesh : SimplicialMesh Ω) :
 @[simp, grind =]
 theorem p1NodalEquiv_apply [NeZero d] (mesh : SimplicialMesh Ω)
     (w : mesh.p1Space) (v : mesh.vertices) :
-    mesh.p1NodalEquiv w v = (w : EuclideanSpace ℝ (Fin d) → ℝ) v.1 := rfl
+    mesh.p1NodalEquiv w v = (w : EuclideanSpace ℝ (Fin d) → ℝ) v.1 := by rfl
 
 /-- Evaluation of `mesh.p1NodalEquiv.symm` as a linear combination of nodal hat basis functions. -/
 theorem p1NodalEquiv_symm_apply [NeZero d] (mesh : SimplicialMesh Ω) (c : mesh.vertices → ℝ) :
     (mesh.p1NodalEquiv.symm c : EuclideanSpace ℝ (Fin d) → ℝ) =
-      ∑ v : mesh.vertices, c v • mesh.hatBasis v.1 := rfl
+      ∑ v : mesh.vertices, c v • mesh.hatBasis v.1 := by rfl
 
 /-- Evaluating `mesh.p1NodalEquiv.symm c` at a mesh vertex `v` recovers `c v`. -/
 @[simp, grind =]
@@ -866,19 +875,19 @@ noncomputable def oneP1 (_mesh : SimplicialMesh Ω) : EuclideanSpace ℝ (Fin d)
 
 /-- Definitional unfolding of `SimplicialMesh.oneP1`. -/
 theorem oneP1_def (mesh : SimplicialMesh Ω) :
-    mesh.oneP1 = Set.indicator (closure Ω) (fun _ ↦ 1) := rfl
+    mesh.oneP1 = Set.indicator (closure Ω) (fun _ ↦ 1) := by rfl
 
 /-- On `closure Ω`, `mesh.oneP1` evaluates to `1`. -/
 @[simp, grind =]
 theorem oneP1_apply_of_mem (mesh : SimplicialMesh Ω)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ closure Ω) : mesh.oneP1 x = 1 :=
-  Set.indicator_of_mem hx _
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ closure Ω) : mesh.oneP1 x = 1 := by
+  rw [mesh.oneP1_def]; exact Set.indicator_of_mem hx _
 
 /-- Outside `closure Ω`, `mesh.oneP1` evaluates to `0`. -/
 @[simp, grind =]
 theorem oneP1_apply_of_notMem (mesh : SimplicialMesh Ω)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∉ closure Ω) : mesh.oneP1 x = 0 :=
-  Set.indicator_of_notMem hx _
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∉ closure Ω) : mesh.oneP1 x = 0 := by
+  rw [mesh.oneP1_def]; exact Set.indicator_of_notMem hx _
 
 /-- The indicator function `mesh.oneP1` belongs to `mesh.p1Space`. -/
 theorem oneP1_mem_p1Space (mesh : SimplicialMesh Ω) : mesh.oneP1 ∈ mesh.p1Space := by
@@ -922,9 +931,7 @@ theorem gradient_oneP1_eq_zero [NeZero d] (mesh : SimplicialMesh Ω)
   rw [mesh.gradient_eq_localGrad_of_mem_p1Space mesh.oneP1_mem_p1Space hK hx, localGrad_def]
   have hpt : ∀ i : Fin (d + 1), mesh.oneP1 (K.points i) = 1 := fun i ↦
     mesh.oneP1_apply_of_mem (mesh.closedSimplex_subset_closure hK (K.point_mem_closedSimplex i))
-  simp_rw [hpt]
-  change localGrad K (fun _ ↦ 1) = 0
-  exact localGrad_const K 1
+  simp_rw [hpt]; simp only [one_smul, K.sum_barycentricGrad]
 
 end SimplicialMesh
 
@@ -943,7 +950,7 @@ noncomputable def harmonicAvg (γ : EuclideanSpace ℝ (Fin d) → ℝ)
 
 /-- Definitional unfolding of `harmonicAvg`. -/
 theorem harmonicAvg_def (γ : EuclideanSpace ℝ (Fin d) → ℝ) (a b : EuclideanSpace ℝ (Fin d)) :
-    harmonicAvg γ a b = (∫ t in (0 : ℝ)..1, (γ (AffineMap.lineMap a b t))⁻¹)⁻¹ := rfl
+    harmonicAvg γ a b = (∫ t in (0 : ℝ)..1, (γ (AffineMap.lineMap a b t))⁻¹)⁻¹ := by rfl
 
 /-- The segment harmonic average is symmetric in its endpoints. -/
 theorem harmonicAvg_comm (γ : EuclideanSpace ℝ (Fin d) → ℝ) (a b : EuclideanSpace ℝ (Fin d)) :
@@ -1025,12 +1032,12 @@ noncomputable def edgeHarmonicAvg (γ : EuclideanSpace ℝ (Fin d) → ℝ) :
 
 /-- Definitional unfolding of `edgeHarmonicAvg`. -/
 theorem edgeHarmonicAvg_def (γ : EuclideanSpace ℝ (Fin d) → ℝ) :
-    edgeHarmonicAvg γ = Sym2.lift ⟨harmonicAvg γ, harmonicAvg_comm γ⟩ := rfl
+    edgeHarmonicAvg γ = Sym2.lift ⟨harmonicAvg γ, harmonicAvg_comm γ⟩ := by rfl
 
 /-- Evaluation of `edgeHarmonicAvg` on an edge `s(a, b)`. -/
 @[simp, grind =]
 theorem edgeHarmonicAvg_mk (γ : EuclideanSpace ℝ (Fin d) → ℝ) (a b : EuclideanSpace ℝ (Fin d)) :
-    edgeHarmonicAvg γ s(a, b) = harmonicAvg γ a b := rfl
+    edgeHarmonicAvg γ s(a, b) = harmonicAvg γ a b := by rfl
 
 /-- Edge difference product $\delta_E(\alpha)\delta_E(\beta) =
 (\alpha(a) - \alpha(b))(\beta(a) - \beta(b))$ lifted to unordered edges `Sym2`. -/
@@ -1040,12 +1047,12 @@ def edgeDiffProd (α β : EuclideanSpace ℝ (Fin d) → ℝ) :
 
 /-- Definitional unfolding of `edgeDiffProd`. -/
 theorem edgeDiffProd_def (α β : EuclideanSpace ℝ (Fin d) → ℝ) :
-    edgeDiffProd α β = Sym2.lift ⟨fun a b ↦ (α a - α b) * (β a - β b), fun _ _ ↦ by ring⟩ := rfl
+    edgeDiffProd α β = Sym2.lift ⟨fun a b ↦ (α a - α b) * (β a - β b), fun _ _ ↦ by ring⟩ := by rfl
 
 /-- Evaluation of `edgeDiffProd` on an edge `s(a, b)`. -/
 @[simp, grind =]
 theorem edgeDiffProd_mk (α β : EuclideanSpace ℝ (Fin d) → ℝ) (a b : EuclideanSpace ℝ (Fin d)) :
-    edgeDiffProd α β s(a, b) = (α a - α b) * (β a - β b) := rfl
+    edgeDiffProd α β s(a, b) = (α a - α b) * (β a - β b) := by rfl
 
 /-- `edgeDiffProd` is symmetric in `α` and `β`. -/
 theorem edgeDiffProd_comm (α β : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -1091,23 +1098,24 @@ noncomputable def mass (_mesh : SimplicialMesh Ω)
 
 /-- Definitional unfolding of `SimplicialMesh.mass`. -/
 theorem mass_def (mesh : SimplicialMesh Ω) (α β : EuclideanSpace ℝ (Fin d) → ℝ) :
-    mesh.mass α β = ∫ x in closure Ω, α x * β x := rfl
+    mesh.mass α β = ∫ x in closure Ω, α x * β x := by rfl
 
 /-- `mesh.mass` is symmetric. -/
 theorem mass_comm (mesh : SimplicialMesh Ω) (α β : EuclideanSpace ℝ (Fin d) → ℝ) :
-    mesh.mass α β = mesh.mass β α := by simp_rw [mass_def, mul_comm]
+    mesh.mass α β = mesh.mass β α := by simp_rw [mesh.mass_def, mul_comm]
 
 /-- `mesh.mass` is nonnegative on the diagonal. -/
 theorem mass_self_nonneg (mesh : SimplicialMesh Ω) (α : EuclideanSpace ℝ (Fin d) → ℝ) :
-    0 ≤ mesh.mass α α :=
-  setIntegral_nonneg _root_.isClosed_closure.measurableSet fun _ _ ↦ mul_self_nonneg _
+    0 ≤ mesh.mass α α := by
+  rw [mesh.mass_def]
+  exact setIntegral_nonneg _root_.isClosed_closure.measurableSet fun _ _ ↦ mul_self_nonneg _
 
 /-- `mesh.mass` is additive in its first argument under integrability. -/
 theorem mass_add_left (mesh : SimplicialMesh Ω) {α₁ α₂ β : EuclideanSpace ℝ (Fin d) → ℝ}
     (h₁ : IntegrableOn (fun x ↦ α₁ x * β x) (closure Ω))
     (h₂ : IntegrableOn (fun x ↦ α₂ x * β x) (closure Ω)) :
     mesh.mass (α₁ + α₂) β = mesh.mass α₁ β + mesh.mass α₂ β := by
-  rw [mass_def, mass_def, mass_def, ← integral_add h₁ h₂]
+  rw [mesh.mass_def, mesh.mass_def, mesh.mass_def, ← integral_add h₁ h₂]
   exact setIntegral_congr_fun _root_.isClosed_closure.measurableSet fun _ _ ↦ by simp [add_mul]
 
 /-- `mesh.mass` is additive in its second argument under integrability. -/
@@ -1121,7 +1129,7 @@ theorem mass_add_right (mesh : SimplicialMesh Ω) {α β₁ β₂ : EuclideanSpa
 /-- `mesh.mass` is homogeneous in its first argument. -/
 theorem mass_smul_left (mesh : SimplicialMesh Ω) (c : ℝ) (α β : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.mass (c • α) β = c * mesh.mass α β := by
-  rw [mass_def, mass_def, ← smul_eq_mul, ← integral_smul]
+  rw [mesh.mass_def, mesh.mass_def, ← smul_eq_mul, ← integral_smul]
   exact setIntegral_congr_fun _root_.isClosed_closure.measurableSet
     fun _ _ ↦ by simp [smul_eq_mul, mul_assoc]
 
@@ -1144,27 +1152,32 @@ noncomputable def stiffness (_mesh : SimplicialMesh Ω)
 
 /-- Definitional unfolding of `SimplicialMesh.stiffness`. -/
 theorem stiffness_def (mesh : SimplicialMesh Ω) (γ α β : EuclideanSpace ℝ (Fin d) → ℝ) :
-    mesh.stiffness γ α β = ∫ x in closure Ω, γ x * ⟪∇ α x, ∇ β x⟫ := rfl
+    mesh.stiffness γ α β = ∫ x in closure Ω, γ x * ⟪∇ α x, ∇ β x⟫ := by rfl
 
 /-- `mesh.stiffness` is symmetric in `α` and `β`. -/
 theorem stiffness_comm (mesh : SimplicialMesh Ω) (γ α β : EuclideanSpace ℝ (Fin d) → ℝ) :
-    mesh.stiffness γ α β = mesh.stiffness γ β α := by simp_rw [stiffness_def, real_inner_comm]
+    mesh.stiffness γ α β = mesh.stiffness γ β α := by simp_rw [mesh.stiffness_def, real_inner_comm]
 
 /-- `mesh.stiffness` is nonnegative on the diagonal when `γ ≥ 0` on `closure Ω`. -/
 theorem stiffness_self_nonneg (mesh : SimplicialMesh Ω) {γ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hγ : ∀ x ∈ closure Ω, 0 ≤ γ x) (α : EuclideanSpace ℝ (Fin d) → ℝ) :
-    0 ≤ mesh.stiffness γ α α :=
-  setIntegral_nonneg _root_.isClosed_closure.measurableSet
+    0 ≤ mesh.stiffness γ α α := by
+  rw [mesh.stiffness_def]
+  exact setIntegral_nonneg _root_.isClosed_closure.measurableSet
     fun x hx ↦ mul_nonneg (hγ x hx) real_inner_self_nonneg
 
 /-- `mesh.stiffness` is homogeneous in `α`. -/
 theorem stiffness_smul_left (mesh : SimplicialMesh Ω) (c : ℝ)
     (γ α β : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.stiffness γ (c • α) β = c * mesh.stiffness γ α β := by
-  rw [stiffness_def, stiffness_def, ← smul_eq_mul, ← integral_smul]
+  rw [mesh.stiffness_def, mesh.stiffness_def, ← smul_eq_mul, ← integral_smul]
   refine setIntegral_congr_fun _root_.isClosed_closure.measurableSet fun x _ ↦ ?_
-  rw [TauCeti.gradient_const_smul, real_inner_smul_left]
-  simp only [starRingEnd_apply, star_trivial, smul_eq_mul]; ring
+  have hgrad : ∇ (c • α) x = c • ∇ α x := TauCeti.gradient_const_smul c
+  have hinner : ⟪c • ∇ α x, ∇ β x⟫ = c * ⟪∇ α x, ∇ β x⟫ := by
+    rw [real_inner_smul_left]
+  rw [hgrad, hinner]
+  simp only [smul_eq_mul]
+  ring
 
 /-- `mesh.stiffness` is homogeneous in `β`. -/
 theorem stiffness_smul_right (mesh : SimplicialMesh Ω) (c : ℝ)
@@ -1184,9 +1197,7 @@ theorem stiffness_oneP1_left (mesh : SimplicialMesh Ω) (γ β : EuclideanSpace 
     have hae : ∀ᵐ x ∂volume,
         ∀ K ∈ mesh.elems, x ∈ K.closedSimplex → x ∈ interior K.closedSimplex :=
       (ae_ball_iff mesh.elems.countable_toSet).mpr fun K _ ↦ by
-        filter_upwards [interior_ae_eq_closedSimplex K] with x hx hxK
-        rw [hx]
-        exact hxK
+        filter_upwards [interior_ae_eq_closedSimplex K] with x hx hxK; rwa [hx]
     refine setIntegral_eq_zero_of_ae_eq_zero ?_
     filter_upwards [hae] with x hx hxcl
     obtain ⟨K, hK, hxK⟩ := Set.mem_iUnion₂.mp (mesh.cover.symm ▸ hxcl)
@@ -1209,14 +1220,12 @@ theorem stiffness_eq_sum_elems [NeZero d] (mesh : SimplicialMesh Ω)
         fun x ↦ γ x * ⟪localGrad K α, localGrad K β⟫ := fun K hK ↦ by
     rw [Filter.EventuallyEq, ae_restrict_iff' K.measurableSet_closedSimplex]
     filter_upwards [interior_ae_eq_closedSimplex K] with x hx hxK
-    have hxint : x ∈ interior K.closedSimplex := by rw [hx]; exact hxK
-    rw [mesh.gradient_eq_localGrad_of_mem_p1Space hα hK hxint,
-      mesh.gradient_eq_localGrad_of_mem_p1Space hβ hK hxint]
+    rw [mesh.gradient_eq_localGrad_of_mem_p1Space hα hK (hx.mpr hxK),
+      mesh.gradient_eq_localGrad_of_mem_p1Space hβ hK (hx.mpr hxK)]
   have hint_cl : IntegrableOn (fun x ↦ γ x * ⟪∇ α x, ∇ β x⟫) (closure Ω) := by
     rw [← mesh.cover]
-    refine integrableOn_finset_iUnion.mpr fun K hK ↦ ?_
-    exact ((hγ.mono_set (mesh.closedSimplex_subset_closure hK)).mul_const _).congr
-      (hcongr K hK).symm
+    exact integrableOn_finset_iUnion.mpr fun K hK ↦
+      ((hγ.mono_set (mesh.closedSimplex_subset_closure hK)).mul_const _).congr (hcongr K hK).symm
   rw [stiffness_def, mesh.setIntegral_closure_eq_sum_elems hint_cl]
   refine Finset.sum_congr rfl fun K hK ↦ ?_
   rw [integral_congr_ae (hcongr K hK), integral_mul_const]
@@ -1253,33 +1262,34 @@ noncomputable def lumpedMass (mesh : SimplicialMesh Ω)
 /-- Definitional unfolding of `SimplicialMesh.lumpedMass`. -/
 theorem lumpedMass_def (mesh : SimplicialMesh Ω) (α β : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.lumpedMass α β = ∑ K ∈ mesh.elems, ∑ i : Fin (d + 1),
-      (K.volume / ((d : ℝ) + 1)) * (α (K.points i) * β (K.points i)) := rfl
+      (K.volume / ((d : ℝ) + 1)) * (α (K.points i) * β (K.points i)) := by rfl
 
 /-- `mesh.lumpedMass` is symmetric. -/
 theorem lumpedMass_comm (mesh : SimplicialMesh Ω) (α β : EuclideanSpace ℝ (Fin d) → ℝ) :
-    mesh.lumpedMass α β = mesh.lumpedMass β α := by simp_rw [lumpedMass_def, mul_comm (α _)]
+    mesh.lumpedMass α β = mesh.lumpedMass β α := by simp_rw [mesh.lumpedMass_def, mul_comm (α _)]
 
 /-- `mesh.lumpedMass` is nonnegative on the diagonal. -/
 theorem lumpedMass_self_nonneg (mesh : SimplicialMesh Ω) (α : EuclideanSpace ℝ (Fin d) → ℝ) :
-    0 ≤ mesh.lumpedMass α α :=
-  Finset.sum_nonneg fun K _ ↦ Finset.sum_nonneg fun i _ ↦
+    0 ≤ mesh.lumpedMass α α := by
+  rw [mesh.lumpedMass_def]
+  exact Finset.sum_nonneg fun K _ ↦ Finset.sum_nonneg fun i _ ↦
     mul_nonneg (div_nonneg K.volume_pos.le (by positivity)) (mul_self_nonneg _)
 
 /-- `mesh.lumpedMass` is additive in its first argument. -/
 theorem lumpedMass_add_left (mesh : SimplicialMesh Ω) (α₁ α₂ β : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.lumpedMass (α₁ + α₂) β = mesh.lumpedMass α₁ β + mesh.lumpedMass α₂ β := by
-  simp only [lumpedMass_def, Pi.add_apply, add_mul, mul_add, Finset.sum_add_distrib]
+  simp only [mesh.lumpedMass_def, Pi.add_apply, add_mul, mul_add, Finset.sum_add_distrib]
 
 /-- `mesh.lumpedMass` is additive in its second argument. -/
 theorem lumpedMass_add_right (mesh : SimplicialMesh Ω) (α β₁ β₂ : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.lumpedMass α (β₁ + β₂) = mesh.lumpedMass α β₁ + mesh.lumpedMass α β₂ := by
-  simp only [lumpedMass_def, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+  simp only [mesh.lumpedMass_def, Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
 /-- `mesh.lumpedMass` is homogeneous in its first argument. -/
 theorem lumpedMass_smul_left (mesh : SimplicialMesh Ω) (c : ℝ)
     (α β : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.lumpedMass (c • α) β = c * mesh.lumpedMass α β := by
-  simp only [lumpedMass_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  simp only [mesh.lumpedMass_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun K _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
 
 /-- `mesh.lumpedMass` is homogeneous in its second argument. -/
@@ -1306,20 +1316,15 @@ theorem lumpedMass_eq_sum_vertexPatch (mesh : SimplicialMesh Ω)
   let g : EuclideanSpace ℝ (Fin d) → ℝ := fun v ↦ K.volume / ((d : ℝ) + 1) * (α v * β v)
   have hzero : ∀ v ∈ mesh.vertices, v ∉ Finset.univ.image K.points →
       (if v ∈ Set.range K.points then g v else 0) = 0 := fun v _ hv ↦ by
-    have hnr : v ∉ Set.range K.points := by
-      rintro ⟨i, rfl⟩
-      exact hv (Finset.mem_image_of_mem K.points (Finset.mem_univ i))
+    have hnr : v ∉ Set.range K.points := fun ⟨i, hi⟩ ↦
+      hv (hi ▸ Finset.mem_image_of_mem K.points (Finset.mem_univ i))
     simp [hnr]
   have hsum_eq : ∑ i : Fin (d + 1), g (K.points i) =
       ∑ v ∈ mesh.vertices, if v ∈ Set.range K.points then g v else 0 := by
-    rw [← Finset.sum_image (f := g) fun i _ j _ h ↦ K.independent.injective h]
-    calc ∑ v ∈ Finset.univ.image K.points, g v
-        = ∑ v ∈ Finset.univ.image K.points, if v ∈ Set.range K.points then g v else 0 :=
-          Finset.sum_congr rfl fun v hv ↦ by
-            obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hv
-            simp
-      _ = ∑ v ∈ mesh.vertices, if v ∈ Set.range K.points then g v else 0 :=
-          Finset.sum_subset hsub hzero
+    rw [← Finset.sum_image (f := g) fun i _ j _ h ↦ K.independent.injective h,
+      ← Finset.sum_subset hsub hzero]
+    refine Finset.sum_congr rfl fun v hv ↦ ?_
+    obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hv; simp
   refine hsum_eq.trans (Finset.sum_congr rfl fun v _ ↦ ?_)
   split_ifs <;> rfl
 
@@ -1342,20 +1347,20 @@ theorem edgeStiffness_def [NeZero d] (mesh : SimplicialMesh Ω)
         localEdgeWeight K s(K.points i, K.points j) *
           edgeHarmonicAvg γ s(K.points i, K.points j) *
           edgeDiffProd α β s(K.points i, K.points j)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- `mesh.edgeStiffness` is symmetric in `α` and `β`. -/
 theorem edgeStiffness_comm [NeZero d] (mesh : SimplicialMesh Ω)
     (γ α β : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.edgeStiffness γ α β = mesh.edgeStiffness γ β α := by
-  simp_rw [edgeStiffness_def, edgeDiffProd_comm α β]
+  simp_rw [mesh.edgeStiffness_def, edgeDiffProd_comm α β]
 
 /-- `mesh.edgeStiffness` is additive in `α`. -/
 theorem edgeStiffness_add_left [NeZero d] (mesh : SimplicialMesh Ω)
     (γ α₁ α₂ β : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.edgeStiffness γ (α₁ + α₂) β =
       mesh.edgeStiffness γ α₁ β + mesh.edgeStiffness γ α₂ β := by
-  simp only [edgeStiffness_def, edgeDiffProd_add_left]
+  simp only [mesh.edgeStiffness_def, edgeDiffProd_add_left]
   simp_rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun K _ ↦ Finset.sum_congr rfl fun i _ ↦
     Finset.sum_congr rfl fun j _ ↦ ?_
@@ -1373,7 +1378,7 @@ theorem edgeStiffness_add_right [NeZero d] (mesh : SimplicialMesh Ω)
 theorem edgeStiffness_smul_left [NeZero d] (mesh : SimplicialMesh Ω) (c : ℝ)
     (γ α β : EuclideanSpace ℝ (Fin d) → ℝ) :
     mesh.edgeStiffness γ (c • α) β = c * mesh.edgeStiffness γ α β := by
-  simp only [edgeStiffness_def, edgeDiffProd_smul_left, Finset.mul_sum]
+  simp only [mesh.edgeStiffness_def, edgeDiffProd_smul_left, Finset.mul_sum]
   refine Finset.sum_congr rfl fun K _ ↦ Finset.sum_congr rfl fun i _ ↦
     Finset.sum_congr rfl fun j _ ↦ ?_
   split_ifs <;> ring

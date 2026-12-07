@@ -11,7 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2302_06275.SojournGrid
 public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -26,17 +25,17 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 # One-Dimensional Heat Kernels and Half-Line Boundary Value Problems
 
 Formalization of the one-dimensional heat and complementary error function kernels and the
-positive and negative half-line initial-boundary value problem solutions (`\eqref{w+}`,
-`\eqref{w-}`) in Section 5.1 of Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee,
+positive and negative half-line initial-boundary value problem solutions (`(5.5)`,
+`(5.6)`) in Section 5.1 of Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee,
 *Random walk with heterogeneous sojourn time*
 (`SojournTime_arxiv.tex`).
 
 ## Main declarations
 
 - **One-dimensional heat and complementary error kernels**: `heatKernel1D`,
-  `heatKernel1D_pde`, `erfcKernel1D`, `erfcKernel1D_dt`, `erfcKernel1D_dz`,
-  `erfcKernel1D_dzz`, `erfcKernel1D_pde`, `erfcKernel1DExt`, `erfcKernel1DExt_dt`,
-  `erfcKernel1DExt_dz`, `erfcKernel1DExt_dzz`, `erfcKernel1DExt_pde`.
+  `heatKernel1D_pde`, `erfcKernel1D`, `erfcKernel1DDt`, `erfcKernel1DDz`,
+  `erfcKernel1DDzz`, `erfcKernel1D_pde`, `erfcKernel1DExt`, `erfcKernel1DExtDt`,
+  `erfcKernel1DExtDz`, `erfcKernel1DExtDzz`, `erfcKernel1DExt_pde`.
 - **Half-line initial-boundary value solutions**: `halfLineSolPos`, `halfLineSolNeg`,
   `halfLineSolPos_pde`, `halfLineSolPos_deriv_pde`, `halfLineSolNeg_pde`,
   `halfLineSolNeg_deriv_pde`.
@@ -44,8 +43,8 @@ positive and negative half-line initial-boundary value problem solutions (`\eqre
 ## Source correspondence
 
 - `SojournTime_arxiv.tex` (Section 5.1, lines 663–689).
-- `\eqref{w+}`: `halfLineSolPos`, `halfLineSolPos_pde`, `halfLineSolPos_deriv_pde`.
-- `\eqref{w-}`: `halfLineSolNeg`, `halfLineSolNeg_pde`, `halfLineSolNeg_deriv_pde`.
+- `(5.5)`: `halfLineSolPos`, `halfLineSolPos_pde`, `halfLineSolPos_deriv_pde`.
+- `(5.6)`: `halfLineSolNeg`, `halfLineSolNeg_pde`, `halfLineSolNeg_deriv_pde`.
 -/
 
 public noncomputable section
@@ -156,39 +155,58 @@ theorem erfcKernel1D_def (c s z : ℝ) :
   unfold erfcKernel1D; rfl
 
 /-- Time derivative formula for `erfcKernel1D` on `s > 0`. -/
-def erfcKernel1D_dt (c s z : ℝ) : ℝ :=
+def erfcKernel1DDt (c s z : ℝ) : ℝ :=
   (z / (Real.sqrt (4 * Real.pi * c) * s * Real.sqrt s)) * Real.exp (-z ^ 2 / (4 * c * s))
 
-/-- Definitional unfolding lemma for `erfcKernel1D_dt`. -/
-theorem erfcKernel1D_dt_def (c s z : ℝ) :
-    erfcKernel1D_dt c s z =
+/-- Definitional unfolding lemma for `erfcKernel1DDt`. -/
+theorem erfcKernel1DDt_def (c s z : ℝ) :
+    erfcKernel1DDt c s z =
       (z / (Real.sqrt (4 * Real.pi * c) * s * Real.sqrt s)) * Real.exp (-z ^ 2 / (4 * c * s)) := by
-  unfold erfcKernel1D_dt; rfl
+  unfold erfcKernel1DDt; rfl
+
+/-- Backward-compatible definitional unfolding lemma for `erfcKernel1DDt`. -/
+theorem erfcKernel1D_dt_def (c s z : ℝ) :
+    erfcKernel1DDt c s z =
+      (z / (Real.sqrt (4 * Real.pi * c) * s * Real.sqrt s)) * Real.exp (-z ^ 2 / (4 * c * s)) :=
+  erfcKernel1DDt_def c s z
 
 /-- First spatial derivative formula for `erfcKernel1D` on `s > 0`. -/
-def erfcKernel1D_dz (c s z : ℝ) : ℝ :=
+def erfcKernel1DDz (c s z : ℝ) : ℝ :=
   (-1 / Real.sqrt (Real.pi * c * s)) * Real.exp (-z ^ 2 / (4 * c * s))
 
-/-- Definitional unfolding lemma for `erfcKernel1D_dz`. -/
-theorem erfcKernel1D_dz_def (c s z : ℝ) :
-    erfcKernel1D_dz c s z =
+/-- Definitional unfolding lemma for `erfcKernel1DDz`. -/
+theorem erfcKernel1DDz_def (c s z : ℝ) :
+    erfcKernel1DDz c s z =
       (-1 / Real.sqrt (Real.pi * c * s)) * Real.exp (-z ^ 2 / (4 * c * s)) := by
-  unfold erfcKernel1D_dz; rfl
+  unfold erfcKernel1DDz; rfl
+
+/-- Backward-compatible definitional unfolding lemma for `erfcKernel1DDz`. -/
+theorem erfcKernel1D_dz_def (c s z : ℝ) :
+    erfcKernel1DDz c s z =
+      (-1 / Real.sqrt (Real.pi * c * s)) * Real.exp (-z ^ 2 / (4 * c * s)) :=
+  erfcKernel1DDz_def c s z
 
 /-- Second spatial derivative formula for `erfcKernel1D` on `s > 0`. -/
-def erfcKernel1D_dzz (c s z : ℝ) : ℝ :=
+def erfcKernel1DDzz (c s z : ℝ) : ℝ :=
   (z / (2 * c * Real.sqrt (Real.pi * c) * s * Real.sqrt s)) * Real.exp (-z ^ 2 / (4 * c * s))
 
-/-- Definitional unfolding lemma for `erfcKernel1D_dzz`. -/
-theorem erfcKernel1D_dzz_def (c s z : ℝ) :
-    erfcKernel1D_dzz c s z =
+/-- Definitional unfolding lemma for `erfcKernel1DDzz`. -/
+theorem erfcKernel1DDzz_def (c s z : ℝ) :
+    erfcKernel1DDzz c s z =
       (z / (2 * c * Real.sqrt (Real.pi * c) * s * Real.sqrt s)) *
         Real.exp (-z ^ 2 / (4 * c * s)) := by
-  unfold erfcKernel1D_dzz; rfl
+  unfold erfcKernel1DDzz; rfl
+
+/-- Backward-compatible definitional unfolding lemma for `erfcKernel1DDzz`. -/
+theorem erfcKernel1D_dzz_def (c s z : ℝ) :
+    erfcKernel1DDzz c s z =
+      (z / (2 * c * Real.sqrt (Real.pi * c) * s * Real.sqrt s)) *
+        Real.exp (-z ^ 2 / (4 * c * s)) :=
+  erfcKernel1DDzz_def c s z
 
 /-- Time derivative of `erfcKernel1D c · z` for `0 < c` and `0 < s`. -/
 theorem hasDerivAt_erfcKernel1D_time {c s z : ℝ} (hc : 0 < c) (hs : 0 < s) :
-    HasDerivAt (fun r ↦ erfcKernel1D c r z) (erfcKernel1D_dt c s z) s := by
+    HasDerivAt (fun r ↦ erfcKernel1D c r z) (erfcKernel1DDt c s z) s := by
   have h4c : 0 < 4 * c := by positivity
   have h4cs : 0 < 4 * c * s := by positivity
   have harg : HasDerivAt (fun r ↦ z / Real.sqrt (4 * c * r))
@@ -202,7 +220,7 @@ theorem hasDerivAt_erfcKernel1D_time {c s z : ℝ} (hc : 0 < c) (hs : 0 < s) :
         -(z / (2 * s * Real.sqrt (4 * c * s)))) s :=
     (hasDerivAt_erfc (z / Real.sqrt (4 * c * s))).comp s harg
   refine hcomp.congr_deriv ?_
-  rw [erfcKernel1D_dt_def]
+  rw [erfcKernel1DDt_def]
   have hsq1 : Real.sqrt (4 * c * s) = 2 * Real.sqrt c * Real.sqrt s := by
     rw [show 4 * c * s = (2 ^ 2 * c) * s by ring, Real.sqrt_mul (by positivity),
       Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num)]
@@ -220,7 +238,7 @@ theorem hasDerivAt_erfcKernel1D_time {c s z : ℝ} (hc : 0 < c) (hs : 0 < s) :
 
 /-- First spatial derivative of `erfcKernel1D c s ·` for `0 < c` and `0 < s`. -/
 theorem hasDerivAt_erfcKernel1D_space {c s z : ℝ} (hc : 0 < c) (hs : 0 < s) :
-    HasDerivAt (fun w ↦ erfcKernel1D c s w) (erfcKernel1D_dz c s z) z := by
+    HasDerivAt (fun w ↦ erfcKernel1D c s w) (erfcKernel1DDz c s z) z := by
   have h4cs : 0 < 4 * c * s := by positivity
   have harg : HasDerivAt (fun w ↦ w / Real.sqrt (4 * c * s)) (1 / Real.sqrt (4 * c * s)) z := by
     simpa using (hasDerivAt_id z).div_const (Real.sqrt (4 * c * s))
@@ -229,7 +247,7 @@ theorem hasDerivAt_erfcKernel1D_space {c s z : ℝ} (hc : 0 < c) (hs : 0 < s) :
         (1 / Real.sqrt (4 * c * s))) z :=
     (hasDerivAt_erfc (z / Real.sqrt (4 * c * s))).comp z harg
   refine hcomp.congr_deriv ?_
-  rw [erfcKernel1D_dz_def]
+  rw [erfcKernel1DDz_def]
   have hsq1 : Real.sqrt (4 * c * s) = 2 * Real.sqrt c * Real.sqrt s := by
     rw [show 4 * c * s = (2 ^ 2 * c) * s by ring, Real.sqrt_mul (by positivity),
       Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num)]
@@ -246,7 +264,7 @@ theorem hasDerivAt_erfcKernel1D_space {c s z : ℝ} (hc : 0 < c) (hs : 0 < s) :
 
 /-- Second spatial derivative of `erfcKernel1D c s ·` for `0 < c` and `0 < s`. -/
 theorem hasDerivAt_erfcKernel1D_space_deriv {c s z : ℝ} (hc : 0 < c) (hs : 0 < s) :
-    HasDerivAt (fun w ↦ erfcKernel1D_dz c s w) (erfcKernel1D_dzz c s z) z := by
+    HasDerivAt (fun w ↦ erfcKernel1DDz c s w) (erfcKernel1DDzz c s z) z := by
   have harg : HasDerivAt (fun w ↦ -w ^ 2 / (4 * c * s)) (-z / (2 * c * s)) z := by
     have hsq := (hasDerivAt_pow 2 z).neg.div_const (4 * c * s)
     refine hsq.congr_deriv ?_
@@ -256,7 +274,7 @@ theorem hasDerivAt_erfcKernel1D_space_deriv {c s z : ℝ} (hc : 0 < c) (hs : 0 <
       (Real.exp (-z ^ 2 / (4 * c * s)) * (-z / (2 * c * s))) z :=
     (Real.hasDerivAt_exp _).comp z harg
   refine (hexp.const_mul (-1 / Real.sqrt (Real.pi * c * s))).congr_deriv ?_
-  rw [erfcKernel1D_dzz_def]
+  rw [erfcKernel1DDzz_def]
   have hsq1 : Real.sqrt (Real.pi * c * s) = Real.sqrt (Real.pi * c) * Real.sqrt s := by
     rw [Real.sqrt_mul (by positivity)]
   rw [hsq1]
@@ -266,8 +284,8 @@ theorem hasDerivAt_erfcKernel1D_space_deriv {c s z : ℝ} (hc : 0 < c) (hs : 0 <
 
 /-- `erfcKernel1D` solves the 1D heat equation `∂_s E = c ∂_{zz} E`. -/
 theorem erfcKernel1D_pde {c s z : ℝ} (hc : 0 < c) (hs : 0 < s) :
-    erfcKernel1D_dt c s z = c * erfcKernel1D_dzz c s z := by
-  rw [erfcKernel1D_dt_def, erfcKernel1D_dzz_def]
+    erfcKernel1DDt c s z = c * erfcKernel1DDzz c s z := by
+  rw [erfcKernel1DDt_def, erfcKernel1DDzz_def]
   have hsq : Real.sqrt (4 * Real.pi * c) = 2 * Real.sqrt (Real.pi * c) := by
     rw [show 4 * Real.pi * c = 2 ^ 2 * (Real.pi * c) by ring, Real.sqrt_mul (by positivity),
       Real.sqrt_sq (by norm_num)]
@@ -346,46 +364,61 @@ theorem erfcKernel1DExt_def (c s z : ℝ) :
   unfold erfcKernel1DExt; rfl
 
 /-- Zero-extended time derivative of `erfcKernel1DExt`. -/
-def erfcKernel1DExt_dt (c s z : ℝ) : ℝ :=
-  if 0 < s then erfcKernel1D_dt c s z else 0
+def erfcKernel1DExtDt (c s z : ℝ) : ℝ :=
+  if 0 < s then erfcKernel1DDt c s z else 0
 
-/-- Definitional unfolding lemma for `erfcKernel1DExt_dt`. -/
+/-- Definitional unfolding lemma for `erfcKernel1DExtDt`. -/
+theorem erfcKernel1DExtDt_def (c s z : ℝ) :
+    erfcKernel1DExtDt c s z = if 0 < s then erfcKernel1DDt c s z else 0 := by
+  unfold erfcKernel1DExtDt; rfl
+
+/-- Backward-compatible definitional unfolding lemma for `erfcKernel1DExtDt`. -/
 theorem erfcKernel1DExt_dt_def (c s z : ℝ) :
-    erfcKernel1DExt_dt c s z = if 0 < s then erfcKernel1D_dt c s z else 0 := by
-  unfold erfcKernel1DExt_dt; rfl
+    erfcKernel1DExtDt c s z = if 0 < s then erfcKernel1DDt c s z else 0 :=
+  erfcKernel1DExtDt_def c s z
 
 /-- Zero-extended first spatial derivative of `erfcKernel1DExt`. -/
-def erfcKernel1DExt_dz (c s z : ℝ) : ℝ :=
-  if 0 < s then erfcKernel1D_dz c s z else 0
+def erfcKernel1DExtDz (c s z : ℝ) : ℝ :=
+  if 0 < s then erfcKernel1DDz c s z else 0
 
-/-- Definitional unfolding lemma for `erfcKernel1DExt_dz`. -/
+/-- Definitional unfolding lemma for `erfcKernel1DExtDz`. -/
+theorem erfcKernel1DExtDz_def (c s z : ℝ) :
+    erfcKernel1DExtDz c s z = if 0 < s then erfcKernel1DDz c s z else 0 := by
+  unfold erfcKernel1DExtDz; rfl
+
+/-- Backward-compatible definitional unfolding lemma for `erfcKernel1DExtDz`. -/
 theorem erfcKernel1DExt_dz_def (c s z : ℝ) :
-    erfcKernel1DExt_dz c s z = if 0 < s then erfcKernel1D_dz c s z else 0 := by
-  unfold erfcKernel1DExt_dz; rfl
+    erfcKernel1DExtDz c s z = if 0 < s then erfcKernel1DDz c s z else 0 :=
+  erfcKernel1DExtDz_def c s z
 
 /-- Zero-extended second spatial derivative of `erfcKernel1DExt`. -/
-def erfcKernel1DExt_dzz (c s z : ℝ) : ℝ :=
-  if 0 < s then erfcKernel1D_dzz c s z else 0
+def erfcKernel1DExtDzz (c s z : ℝ) : ℝ :=
+  if 0 < s then erfcKernel1DDzz c s z else 0
 
-/-- Definitional unfolding lemma for `erfcKernel1DExt_dzz`. -/
+/-- Definitional unfolding lemma for `erfcKernel1DExtDzz`. -/
+theorem erfcKernel1DExtDzz_def (c s z : ℝ) :
+    erfcKernel1DExtDzz c s z = if 0 < s then erfcKernel1DDzz c s z else 0 := by
+  unfold erfcKernel1DExtDzz; rfl
+
+/-- Backward-compatible definitional unfolding lemma for `erfcKernel1DExtDzz`. -/
 theorem erfcKernel1DExt_dzz_def (c s z : ℝ) :
-    erfcKernel1DExt_dzz c s z = if 0 < s then erfcKernel1D_dzz c s z else 0 := by
-  unfold erfcKernel1DExt_dzz; rfl
+    erfcKernel1DExtDzz c s z = if 0 < s then erfcKernel1DDzz c s z else 0 :=
+  erfcKernel1DExtDzz_def c s z
 
 /-- `erfcKernel1DExt` solves the 1D heat equation `∂_s E = c ∂_{zz} E` for all `s : ℝ`. -/
 theorem erfcKernel1DExt_pde {c s z : ℝ} (hc : 0 < c) :
-    erfcKernel1DExt_dt c s z = c * erfcKernel1DExt_dzz c s z := by
-  rw [erfcKernel1DExt_dt_def, erfcKernel1DExt_dzz_def]
+    erfcKernel1DExtDt c s z = c * erfcKernel1DExtDzz c s z := by
+  rw [erfcKernel1DExtDt_def, erfcKernel1DExtDzz_def]
   split_ifs with hs
   · exact erfcKernel1D_pde hc hs
   · ring
 
 private theorem abs_erfcKernel1DExt_dt_le {c s z : ℝ} (hc : 0 < c) (hz : 0 < z) :
-    |erfcKernel1DExt_dt c s z| ≤
+    |erfcKernel1DExtDt c s z| ≤
       (27 * (4 * c) ^ 3 / (Real.sqrt (4 * Real.pi * c) * z ^ 5)) * |s| * Real.sqrt |s| := by
-  rw [erfcKernel1DExt_dt_def]
+  rw [erfcKernel1DExtDt_def]
   split_ifs with hs
-  · rw [erfcKernel1D_dt_def, abs_mul, abs_of_pos (Real.exp_pos _), abs_of_pos hs]
+  · rw [erfcKernel1DDt_def, abs_mul, abs_of_pos (Real.exp_pos _), abs_of_pos hs]
     have hden_pos : 0 < Real.sqrt (4 * Real.pi * c) * s * Real.sqrt s := by positivity
     rw [abs_of_pos (div_pos hz hden_pos)]
     have hexp := exp_neg_div_le_cube (a := z ^ 2 / (4 * c)) (s := s) (by positivity) hs
@@ -408,11 +441,11 @@ private theorem abs_erfcKernel1DExt_dt_le {c s z : ℝ} (hc : 0 < c) (hz : 0 < z
   · simp only [abs_zero]; positivity
 
 private theorem abs_erfcKernel1DExt_dz_le {c s z : ℝ} (hc : 0 < c) (hz : 0 < z) :
-    |erfcKernel1DExt_dz c s z| ≤
+    |erfcKernel1DExtDz c s z| ≤
       (27 * (4 * c) ^ 3 / (Real.sqrt (Real.pi * c) * z ^ 6)) * s ^ 2 * Real.sqrt |s| := by
-  rw [erfcKernel1DExt_dz_def]
+  rw [erfcKernel1DExtDz_def]
   split_ifs with hs
-  · rw [erfcKernel1D_dz_def, abs_mul, abs_of_pos (Real.exp_pos _), abs_of_pos hs, abs_div,
+  · rw [erfcKernel1DDz_def, abs_mul, abs_of_pos (Real.exp_pos _), abs_of_pos hs, abs_div,
       abs_neg, abs_one, abs_of_pos (Real.sqrt_pos.mpr (by positivity))]
     have hexp := exp_neg_div_le_cube (a := z ^ 2 / (4 * c)) (s := s) (by positivity) hs
     have hrew : -z ^ 2 / (4 * c * s) = -(z ^ 2 / (4 * c)) / s := by ring
@@ -433,7 +466,7 @@ private theorem abs_erfcKernel1DExt_dz_le {c s z : ℝ} (hc : 0 < c) (hz : 0 < z
   · simp only [abs_zero]; positivity
 
 private theorem hasDerivAt_erfcKernel1DExt_time {c s z : ℝ} (hc : 0 < c) (hz : 0 < z) :
-    HasDerivAt (fun r ↦ erfcKernel1DExt c r z) (erfcKernel1DExt_dt c s z) s := by
+    HasDerivAt (fun r ↦ erfcKernel1DExt c r z) (erfcKernel1DExtDt c s z) s := by
   rcases lt_trichotomy s 0 with hs | rfl | hs
   · have hev : (fun r ↦ erfcKernel1DExt c r z) =ᶠ[𝓝 s] fun _ ↦ (0 : ℝ) := by
       filter_upwards [Iio_mem_nhds hs] with r hr
@@ -441,11 +474,11 @@ private theorem hasDerivAt_erfcKernel1DExt_time {c s z : ℝ} (hc : 0 < c) (hz :
       split_ifs
       · linarith [mem_Iio.mp hr]
       · rfl
-    rw [erfcKernel1DExt_dt_def]
+    rw [erfcKernel1DExtDt_def]
     split_ifs
     · linarith
     · exact (hasDerivAt_const s (0 : ℝ)).congr_of_eventuallyEq hev
-  · rw [erfcKernel1DExt_dt_def]
+  · rw [erfcKernel1DExtDt_def]
     split_ifs
     · linarith
     · rw [hasDerivAt_iff_tendsto_slope_zero]; simp only [zero_add]
@@ -486,14 +519,14 @@ private theorem hasDerivAt_erfcKernel1DExt_time {c s z : ℝ} (hc : 0 < c) (hz :
       split_ifs
       · rfl
       · exact absurd hr ‹_›
-    rw [erfcKernel1DExt_dt_def]
+    rw [erfcKernel1DExtDt_def]
     split_ifs
     · exact (hasDerivAt_erfcKernel1D_time hc hs).congr_of_eventuallyEq hev
     · exact absurd hs ‹_›
 
 private theorem hasDerivAt_erfcKernel1DExt_space {c s z : ℝ} (hc : 0 < c) :
-    HasDerivAt (fun w ↦ erfcKernel1DExt c s w) (erfcKernel1DExt_dz c s z) z := by
-  rw [erfcKernel1DExt_dz_def]
+    HasDerivAt (fun w ↦ erfcKernel1DExt c s w) (erfcKernel1DExtDz c s z) z := by
+  rw [erfcKernel1DExtDz_def]
   split_ifs with hs
   · have hfun : (fun w ↦ erfcKernel1DExt c s w) = fun w ↦ erfcKernel1D c s w := by
       ext w; rw [erfcKernel1DExt_def]; split_ifs; rfl
@@ -503,18 +536,18 @@ private theorem hasDerivAt_erfcKernel1DExt_space {c s z : ℝ} (hc : 0 < c) :
     rw [hfun]; exact hasDerivAt_const z (0 : ℝ)
 
 private theorem hasDerivAt_erfcKernel1DExt_space_deriv {c s z : ℝ} (hc : 0 < c) :
-    HasDerivAt (fun w ↦ erfcKernel1DExt_dz c s w) (erfcKernel1DExt_dzz c s z) z := by
-  rw [erfcKernel1DExt_dzz_def]
+    HasDerivAt (fun w ↦ erfcKernel1DExtDz c s w) (erfcKernel1DExtDzz c s z) z := by
+  rw [erfcKernel1DExtDzz_def]
   split_ifs with hs
-  · have hfun : (fun w ↦ erfcKernel1DExt_dz c s w) = fun w ↦ erfcKernel1D_dz c s w := by
-      ext w; rw [erfcKernel1DExt_dz_def]; split_ifs; rfl
+  · have hfun : (fun w ↦ erfcKernel1DExtDz c s w) = fun w ↦ erfcKernel1DDz c s w := by
+      ext w; rw [erfcKernel1DExtDz_def]; split_ifs; rfl
     rw [hfun]; exact hasDerivAt_erfcKernel1D_space_deriv hc hs
-  · have hfun : (fun w ↦ erfcKernel1DExt_dz c s w) = fun _ ↦ (0 : ℝ) := by
-      ext w; rw [erfcKernel1DExt_dz_def]; split_ifs; rfl
+  · have hfun : (fun w ↦ erfcKernel1DExtDz c s w) = fun _ ↦ (0 : ℝ) := by
+      ext w; rw [erfcKernel1DExtDz_def]; split_ifs; rfl
     rw [hfun]; exact hasDerivAt_const z (0 : ℝ)
 
 private theorem continuousOn_erfcKernel1DExt_dt {c z₀ : ℝ} (hc : 0 < c) (hz₀ : 0 < z₀) :
-    ContinuousOn (fun p : ℝ × ℝ ↦ erfcKernel1DExt_dt c p.2 p.1)
+    ContinuousOn (fun p : ℝ × ℝ ↦ erfcKernel1DExtDt c p.2 p.1)
       (Metric.closedBall z₀ (z₀ / 2) ×ˢ univ) := by
   rw [continuousOn_iff_continuous_domRestrict, continuous_iff_continuousAt]
   rintro ⟨⟨w, s⟩, hw_mem, _⟩
@@ -523,17 +556,17 @@ private theorem continuousOn_erfcKernel1DExt_dt {c z₀ : ℝ} (hc : 0 < c) (hz�
   have hwp : 0 < w := by linarith
   rcases lt_trichotomy s 0 with hs | rfl | hs
   · have hev : (Metric.closedBall z₀ (z₀ / 2) ×ˢ univ).domRestrict
-        (fun p : ℝ × ℝ ↦ erfcKernel1DExt_dt c p.2 p.1) =ᶠ[𝓝 ⟨(w, s), ⟨hw_mem, trivial⟩⟩]
+        (fun p : ℝ × ℝ ↦ erfcKernel1DExtDt c p.2 p.1) =ᶠ[𝓝 ⟨(w, s), ⟨hw_mem, trivial⟩⟩]
         fun _ ↦ (0 : ℝ) := by
       have hnhds : ((univ : Set ℝ) ×ˢ Iio (0 : ℝ)) ∈ 𝓝 (w, s) :=
         (isOpen_univ.prod isOpen_Iio).mem_nhds ⟨trivial, hs⟩
       filter_upwards [continuousAt_subtype_val.preimage_mem_nhds hnhds] with ⟨⟨w', s'⟩, _⟩ hmem
-      simp only [domRestrict_apply, erfcKernel1DExt_dt_def]
+      simp only [domRestrict_apply, erfcKernel1DExtDt_def]
       split_ifs
       · linarith [mem_Iio.mp hmem.2]
       · rfl
     exact continuousAt_const.congr hev.symm
-  · rw [ContinuousAt, domRestrict_apply, erfcKernel1DExt_dt_def]
+  · rw [ContinuousAt, domRestrict_apply, erfcKernel1DExtDt_def]
     split_ifs
     · linarith
     · refine tendsto_zero_iff_norm_tendsto_zero.mpr ?_
@@ -554,12 +587,12 @@ private theorem continuousOn_erfcKernel1DExt_dt {c z₀ : ℝ} (hc : 0 < c) (hz�
           (mul_le_mul_of_nonneg_right hle (abs_nonneg _)) (Real.sqrt_nonneg _)
       · simpa using hlim.tendsto ⟨(w, 0), ⟨hw_mem, trivial⟩⟩
   · have hev : (Metric.closedBall z₀ (z₀ / 2) ×ˢ univ).domRestrict
-        (fun p : ℝ × ℝ ↦ erfcKernel1DExt_dt c p.2 p.1) =ᶠ[𝓝 ⟨(w, s), ⟨hw_mem, trivial⟩⟩]
-        fun q ↦ erfcKernel1D_dt c q.1.2 q.1.1 := by
+        (fun p : ℝ × ℝ ↦ erfcKernel1DExtDt c p.2 p.1) =ᶠ[𝓝 ⟨(w, s), ⟨hw_mem, trivial⟩⟩]
+        fun q ↦ erfcKernel1DDt c q.1.2 q.1.1 := by
       have hnhds : ((univ : Set ℝ) ×ˢ Ioi (0 : ℝ)) ∈ 𝓝 (w, s) :=
         (isOpen_univ.prod isOpen_Ioi).mem_nhds ⟨trivial, hs⟩
       filter_upwards [continuousAt_subtype_val.preimage_mem_nhds hnhds] with ⟨⟨w', s'⟩, _⟩ hmem
-      simp only [domRestrict_apply, erfcKernel1DExt_dt_def]
+      simp only [domRestrict_apply, erfcKernel1DExtDt_def]
       split_ifs
       · rfl
       · exact absurd hmem.2 ‹_›
@@ -578,19 +611,19 @@ private theorem continuousOn_erfcKernel1DExt_dt {c z₀ : ℝ} (hc : 0 < c) (hz�
         exact this.ne'
       · exact (continuous_const.mul hsnd).continuousAt
       · exact (mul_pos (by positivity) hs).ne'
-    simpa only [erfcKernel1D_dt_def] using hcont
+    simpa only [erfcKernel1DDt_def] using hcont
 
 private theorem continuous_erfcKernel1DExt_dt {c z : ℝ} (hc : 0 < c) (hz : 0 < z) :
-    Continuous (fun s ↦ erfcKernel1DExt_dt c s z) := by
-  have hcomp : (fun s ↦ erfcKernel1DExt_dt c s z) =
-      (fun p : ℝ × ℝ ↦ erfcKernel1DExt_dt c p.2 p.1) ∘ (fun s ↦ (z, s)) := rfl
+    Continuous (fun s ↦ erfcKernel1DExtDt c s z) := by
+  have hcomp : (fun s ↦ erfcKernel1DExtDt c s z) =
+      (fun p : ℝ × ℝ ↦ erfcKernel1DExtDt c p.2 p.1) ∘ (fun s ↦ (z, s)) := rfl
   rw [hcomp]
   exact (continuousOn_erfcKernel1DExt_dt hc hz).comp_continuous
     (continuous_const.prodMk continuous_id)
     (fun _ ↦ ⟨Metric.mem_closedBall_self (half_pos hz).le, trivial⟩)
 
 private theorem continuousOn_erfcKernel1DExt_dz {c z₀ : ℝ} (hc : 0 < c) (hz₀ : 0 < z₀) :
-    ContinuousOn (fun p : ℝ × ℝ ↦ erfcKernel1DExt_dz c p.2 p.1)
+    ContinuousOn (fun p : ℝ × ℝ ↦ erfcKernel1DExtDz c p.2 p.1)
       (Metric.closedBall z₀ (z₀ / 2) ×ˢ univ) := by
   rw [continuousOn_iff_continuous_domRestrict, continuous_iff_continuousAt]
   rintro ⟨⟨w, s⟩, hw_mem, _⟩
@@ -599,17 +632,17 @@ private theorem continuousOn_erfcKernel1DExt_dz {c z₀ : ℝ} (hc : 0 < c) (hz�
   have hwp : 0 < w := by linarith
   rcases lt_trichotomy s 0 with hs | rfl | hs
   · have hev : (Metric.closedBall z₀ (z₀ / 2) ×ˢ univ).domRestrict
-        (fun p : ℝ × ℝ ↦ erfcKernel1DExt_dz c p.2 p.1) =ᶠ[𝓝 ⟨(w, s), ⟨hw_mem, trivial⟩⟩]
+        (fun p : ℝ × ℝ ↦ erfcKernel1DExtDz c p.2 p.1) =ᶠ[𝓝 ⟨(w, s), ⟨hw_mem, trivial⟩⟩]
         fun _ ↦ (0 : ℝ) := by
       have hnhds : ((univ : Set ℝ) ×ˢ Iio (0 : ℝ)) ∈ 𝓝 (w, s) :=
         (isOpen_univ.prod isOpen_Iio).mem_nhds ⟨trivial, hs⟩
       filter_upwards [continuousAt_subtype_val.preimage_mem_nhds hnhds] with ⟨⟨w', s'⟩, _⟩ hmem
-      simp only [domRestrict_apply, erfcKernel1DExt_dz_def]
+      simp only [domRestrict_apply, erfcKernel1DExtDz_def]
       split_ifs
       · linarith [mem_Iio.mp hmem.2]
       · rfl
     exact continuousAt_const.congr hev.symm
-  · rw [ContinuousAt, domRestrict_apply, erfcKernel1DExt_dz_def]
+  · rw [ContinuousAt, domRestrict_apply, erfcKernel1DExtDz_def]
     split_ifs
     · linarith
     · refine tendsto_zero_iff_norm_tendsto_zero.mpr ?_
@@ -630,12 +663,12 @@ private theorem continuousOn_erfcKernel1DExt_dz {c z₀ : ℝ} (hc : 0 < c) (hz�
           (mul_le_mul_of_nonneg_right hle (sq_nonneg _)) (Real.sqrt_nonneg _)
       · simpa using hlim.tendsto ⟨(w, 0), ⟨hw_mem, trivial⟩⟩
   · have hev : (Metric.closedBall z₀ (z₀ / 2) ×ˢ univ).domRestrict
-        (fun p : ℝ × ℝ ↦ erfcKernel1DExt_dz c p.2 p.1) =ᶠ[𝓝 ⟨(w, s), ⟨hw_mem, trivial⟩⟩]
-        fun q ↦ erfcKernel1D_dz c q.1.2 q.1.1 := by
+        (fun p : ℝ × ℝ ↦ erfcKernel1DExtDz c p.2 p.1) =ᶠ[𝓝 ⟨(w, s), ⟨hw_mem, trivial⟩⟩]
+        fun q ↦ erfcKernel1DDz c q.1.2 q.1.1 := by
       have hnhds : ((univ : Set ℝ) ×ˢ Ioi (0 : ℝ)) ∈ 𝓝 (w, s) :=
         (isOpen_univ.prod isOpen_Ioi).mem_nhds ⟨trivial, hs⟩
       filter_upwards [continuousAt_subtype_val.preimage_mem_nhds hnhds] with ⟨⟨w', s'⟩, _⟩ hmem
-      simp only [domRestrict_apply, erfcKernel1DExt_dz_def]
+      simp only [domRestrict_apply, erfcKernel1DExtDz_def]
       split_ifs
       · rfl
       · exact absurd hmem.2 ‹_›
@@ -653,22 +686,22 @@ private theorem continuousOn_erfcKernel1DExt_dz {c z₀ : ℝ} (hc : 0 < c) (hz�
       · exact (Real.sqrt_pos.mpr (by positivity)).ne'
       · exact (continuous_const.mul hsnd).continuousAt
       · exact (mul_pos (by positivity) hs).ne'
-    simpa only [erfcKernel1D_dz_def] using hcont
+    simpa only [erfcKernel1DDz_def] using hcont
 
 private theorem continuous_erfcKernel1DExt_dz {c z : ℝ} (hc : 0 < c) (hz : 0 < z) :
-    Continuous (fun s ↦ erfcKernel1DExt_dz c s z) := by
-  have hcomp : (fun s ↦ erfcKernel1DExt_dz c s z) =
-      (fun p : ℝ × ℝ ↦ erfcKernel1DExt_dz c p.2 p.1) ∘ (fun s ↦ (z, s)) := rfl
+    Continuous (fun s ↦ erfcKernel1DExtDz c s z) := by
+  have hcomp : (fun s ↦ erfcKernel1DExtDz c s z) =
+      (fun p : ℝ × ℝ ↦ erfcKernel1DExtDz c p.2 p.1) ∘ (fun s ↦ (z, s)) := rfl
   rw [hcomp]
   exact (continuousOn_erfcKernel1DExt_dz hc hz).comp_continuous
     (continuous_const.prodMk continuous_id)
     (fun _ ↦ ⟨Metric.mem_closedBall_self (half_pos hz).le, trivial⟩)
 
 private theorem continuousOn_erfcKernel1DExt_dzz {c z₀ : ℝ} (hc : 0 < c) (hz₀ : 0 < z₀) :
-    ContinuousOn (fun p : ℝ × ℝ ↦ erfcKernel1DExt_dzz c p.2 p.1)
+    ContinuousOn (fun p : ℝ × ℝ ↦ erfcKernel1DExtDzz c p.2 p.1)
       (Metric.closedBall z₀ (z₀ / 2) ×ˢ univ) := by
-  have heq : (fun p : ℝ × ℝ ↦ erfcKernel1DExt_dzz c p.2 p.1) =
-      fun p ↦ c⁻¹ * erfcKernel1DExt_dt c p.2 p.1 := by
+  have heq : (fun p : ℝ × ℝ ↦ erfcKernel1DExtDzz c p.2 p.1) =
+      fun p ↦ c⁻¹ * erfcKernel1DExtDt c p.2 p.1 := by
     ext p; rw [erfcKernel1DExt_pde hc, inv_mul_cancel_left₀ hc.ne']
   rw [heq]
   exact continuousOn_const.mul (continuousOn_erfcKernel1DExt_dt hc hz₀)
@@ -708,7 +741,7 @@ end HeatAndErfcKernels
 
 section HalfLineBVP
 
-/-- Half-line initial-boundary value solution on `{y > 0}` (`\eqref{w+}`). -/
+/-- Half-line initial-boundary value solution on `{y > 0}` (`(5.5)`). -/
 def halfLineSolPos (f g g' : ℝ → ℝ) (t y : ℝ) : ℝ :=
   ((1 / Real.sqrt (2 * Real.pi * t)) *
       ∫ ξ in Ioi (0 : ℝ),
@@ -728,7 +761,7 @@ theorem halfLineSolPos_def (f g g' : ℝ → ℝ) (t y : ℝ) :
         g 0 * erfc (y / Real.sqrt (2 * t)) := by
   unfold halfLineSolPos; rfl
 
-/-- Half-line initial-boundary value solution on `{y < 0}` (`\eqref{w-}`). -/
+/-- Half-line initial-boundary value solution on `{y < 0}` (`(5.6)`). -/
 def halfLineSolNeg (f g g' : ℝ → ℝ) (t y : ℝ) : ℝ :=
   ((-1 / (2 * Real.sqrt (Real.pi * t))) *
       ∫ ξ in Ioi (0 : ℝ),
@@ -807,6 +840,7 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
     {t z : ℝ} (ht : 0 < t) (hz : 0 < z) :
     ∃ u_t u_zz : ℝ,
       HasDerivAt (fun s ↦ halfLineHeatSol c φ g g' s z) u_t t ∧
+      DifferentiableAt ℝ (halfLineHeatSol c φ g g' t) z ∧
       HasDerivAt (fun x ↦ deriv (halfLineHeatSol c φ g g' t) x) u_zz z ∧
       u_t = c * u_zz := by
   obtain ⟨R₀, hR₀⟩ := hφ_supp.isCompact.bddAbove
@@ -895,8 +929,8 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
   let K_t : ℝ → ℝ → ℝ := fun s r ↦
     heatKernel1D c s r * (r ^ 2 / (4 * c * s ^ 2) - 1 / (2 * s))
   let I1_t : ℝ := ∫ ξ in Ioc (0 : ℝ) R, φ ξ * (K_t t (z - ξ) - K_t t (z + ξ))
-  let I2_t : ℝ := ∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExt_dt c (t - η) z
-  let I3_t : ℝ := g 0 * erfcKernel1D_dt c t z
+  let I2_t : ℝ := ∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExtDt c (t - η) z
+  let I3_t : ℝ := g 0 * erfcKernel1DDt c t z
   have hI1_time : HasDerivAt (fun s ↦
       ∫ ξ in Ioc (0 : ℝ) R, φ ξ * (heatKernel1D c s (z - ξ) - heatKernel1D c s (z + ξ)))
       I1_t t := by
@@ -922,7 +956,7 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
       ∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExt c (s - η) z) I2_t t := by
     refine hasDerivAt_setIntegral_Ioc_of_continuous (half_pos zero_lt_one)
       (fun s η ↦ g' η * erfcKernel1DExt c (s - η) z)
-      (fun s η ↦ g' η * erfcKernel1DExt_dt c (s - η) z) ?_ ?_ ?_
+      (fun s η ↦ g' η * erfcKernel1DExtDt c (s - η) z) ?_ ?_ ?_
     · intro s _
       refine (hg'_cont.mul ?_).continuousOn
       have hdiff_all : Differentiable ℝ (fun η ↦ erfcKernel1DExt c (s - η) z) := fun η ↦
@@ -954,8 +988,8 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
   let K_xx : ℝ → ℝ := fun r ↦ heatKernel1D c t r * (r ^ 2 / (4 * c ^ 2 * t ^ 2) - 1 / (2 * c * t))
   let u_x : ℝ → ℝ := fun w ↦
     (∫ ξ in Ioc (0 : ℝ) R, φ ξ * (K_x (w - ξ) - K_x (w + ξ))) +
-    (∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExt_dz c (t - η) w) +
-    g 0 * erfcKernel1D_dz c t w
+    (∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExtDz c (t - η) w) +
+    g 0 * erfcKernel1DDz c t w
   have ht_mem : t ∈ Metric.ball t (min (t / 2) (1 / 2)) := Metric.mem_ball_self hδt
   have hu_x_deriv : ∀ w ∈ Metric.ball z (z / 8),
       HasDerivAt (fun x ↦ halfLineHeatSol c φ g g' t x) (u_x w) w := by
@@ -982,10 +1016,10 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
         exact (ha.sub hb).const_mul (φ ξ)
     have h2 : HasDerivAt (fun x ↦
         ∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExt c (t - η) x)
-        (∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExt_dz c (t - η) w) w := by
+        (∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExtDz c (t - η) w) w := by
       refine hasDerivAt_setIntegral_Ioc_of_continuous (half_pos hwp)
         (fun x η ↦ g' η * erfcKernel1DExt c (t - η) x)
-        (fun x η ↦ g' η * erfcKernel1DExt_dz c (t - η) x) ?_ ?_ ?_
+        (fun x η ↦ g' η * erfcKernel1DExtDz c (t - η) x) ?_ ?_ ?_
       · intro x hx
         rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hx
         have hxp : 0 < x := by linarith
@@ -994,7 +1028,7 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
           ((hasDerivAt_erfcKernel1DExt_time hc hxp).comp η
             ((hasDerivAt_id η).const_sub t)).differentiableAt
         exact hdiff_all.continuous
-      · have hsub : ContinuousOn (fun p : ℝ × ℝ ↦ g' p.2 * erfcKernel1DExt_dz c (t - p.2) p.1)
+      · have hsub : ContinuousOn (fun p : ℝ × ℝ ↦ g' p.2 * erfcKernel1DExtDz c (t - p.2) p.1)
             (Metric.closedBall z (z / 2) ×ˢ Icc 0 T) := by
           refine (hg'_cont.continuousOn.comp continuousOn_snd fun _ _ ↦ mem_univ _).mul ?_
           exact (continuousOn_erfcKernel1DExt_dz hc hz).comp
@@ -1006,7 +1040,7 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
         constructor <;> linarith
       · intro η _ x _
         exact (hasDerivAt_erfcKernel1DExt_space hc).const_mul (g' η)
-    have h3 : HasDerivAt (fun x ↦ g 0 * erfcKernel1D c t x) (g 0 * erfcKernel1D_dz c t w) w :=
+    have h3 : HasDerivAt (fun x ↦ g 0 * erfcKernel1D c t x) (g 0 * erfcKernel1DDz c t w) w :=
       (hasDerivAt_erfcKernel1D_space hc ht).const_mul (g 0)
     have hfun : (fun x ↦ halfLineHeatSol c φ g g' t x) = fun x ↦
         (∫ ξ in Ioc (0 : ℝ) R, φ ξ * (heatKernel1D c t (x - ξ) - heatKernel1D c t (x + ξ))) +
@@ -1017,8 +1051,8 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
     exact (h1.add h2).add h3
   -- Second spatial derivative at `z`
   let I1_zz : ℝ := ∫ ξ in Ioc (0 : ℝ) R, φ ξ * (K_xx (z - ξ) - K_xx (z + ξ))
-  let I2_zz : ℝ := ∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExt_dzz c (t - η) z
-  let I3_zz : ℝ := g 0 * erfcKernel1D_dzz c t z
+  let I2_zz : ℝ := ∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExtDzz c (t - η) z
+  let I3_zz : ℝ := g 0 * erfcKernel1DDzz c t z
   have hI1_zz : HasDerivAt (fun x ↦ ∫ ξ in Ioc (0 : ℝ) R, φ ξ * (K_x (x - ξ) - K_x (x + ξ)))
       I1_zz z := by
     refine hasDerivAt_setIntegral_Ioc_of_continuous (half_pos hz)
@@ -1036,11 +1070,11 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
         have h := (hasDerivAt_heatKernel1D_space_deriv hc ht).comp x ((hasDerivAt_id x).add_const ξ)
         simpa only [Function.comp_def, id_eq, mul_one, K_x, K_xx] using h
       exact (ha.sub hb).const_mul (φ ξ)
-  have hI2_zz : HasDerivAt (fun x ↦ ∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExt_dz c (t - η) x)
+  have hI2_zz : HasDerivAt (fun x ↦ ∫ η in Ioc (0 : ℝ) T, g' η * erfcKernel1DExtDz c (t - η) x)
       I2_zz z := by
     refine hasDerivAt_setIntegral_Ioc_of_continuous (half_pos hz)
-      (fun x η ↦ g' η * erfcKernel1DExt_dz c (t - η) x)
-      (fun x η ↦ g' η * erfcKernel1DExt_dzz c (t - η) x) ?_ ?_ ?_
+      (fun x η ↦ g' η * erfcKernel1DExtDz c (t - η) x)
+      (fun x η ↦ g' η * erfcKernel1DExtDzz c (t - η) x) ?_ ?_ ?_
     · intro x hx
       rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hx
       have hxp : 0 < x := by linarith
@@ -1053,7 +1087,7 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
           (le_trans (Metric.mem_closedBall.mp hp.1) (by linarith)), mem_univ _⟩)
     · intro η _ x _
       exact (hasDerivAt_erfcKernel1DExt_space_deriv hc).const_mul (g' η)
-  have hI3_zz : HasDerivAt (fun x ↦ g 0 * erfcKernel1D_dz c t x) I3_zz z :=
+  have hI3_zz : HasDerivAt (fun x ↦ g 0 * erfcKernel1DDz c t x) I3_zz z :=
     (hasDerivAt_erfcKernel1D_space_deriv hc ht).const_mul (g 0)
   have hzz_all : HasDerivAt (fun x ↦ deriv (halfLineHeatSol c φ g g' t) x)
       (I1_zz + I2_zz + I3_zz) z := by
@@ -1061,7 +1095,8 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
       filter_upwards [Metric.ball_mem_nhds z (by positivity : 0 < z / 8)] with x hx
       exact (hu_x_deriv x hx).deriv
     exact ((hI1_zz.add hI2_zz).add hI3_zz).congr_of_eventuallyEq hev
-  refine ⟨I1_t + I2_t + I3_t, I1_zz + I2_zz + I3_zz, htime_all, hzz_all, ?_⟩
+  refine ⟨I1_t + I2_t + I3_t, I1_zz + I2_zz + I3_zz, htime_all,
+    (hu_x_deriv z (Metric.mem_ball_self (by positivity))).differentiableAt, hzz_all, ?_⟩
   have h1_eq : I1_t = c * I1_zz := by
     dsimp [I1_t, I1_zz]
     rw [← integral_const_mul]
@@ -1083,7 +1118,7 @@ private theorem halfLineHeatSol_pde {c : ℝ} {φ g g' : ℝ → ℝ} (hc : 0 < 
   ring
 
 /-- The positive half-line solution `halfLineSolPos` solves `∂_t w_+ = (1 / 2) ∂_{yy} w_+`
-for `t > 0` and `y > 0` (`\eqref{w+}`). -/
+for `t > 0` and `y > 0` (`(5.5)`). -/
 theorem halfLineSolPos_pde {f g g' : ℝ → ℝ} (hf_cont : Continuous f)
     (hf_supp : HasCompactSupport f) (hg'_cont : Continuous g') {t y : ℝ}
     (ht : 0 < t) (hy : 0 < y) :
@@ -1093,7 +1128,7 @@ theorem halfLineSolPos_pde {f g g' : ℝ → ℝ} (hf_cont : Continuous f)
       w_t = (1 / 2) * w_yy := by
   have hφ_cont : Continuous (fun ξ ↦ (1 / 2 : ℝ) * f ξ) := continuous_const.mul hf_cont
   have hφ_supp : HasCompactSupport (fun ξ ↦ (1 / 2 : ℝ) * f ξ) := hf_supp.comp_left (by simp)
-  obtain ⟨u_t, u_zz, hut, huzz, hpde⟩ :=
+  obtain ⟨u_t, u_zz, hut, _, huzz, hpde⟩ :=
     halfLineHeatSol_pde (by norm_num : (0 : ℝ) < 1 / 2) hφ_cont hφ_supp hg'_cont ht hy
   have hfun_t : (fun s ↦ halfLineSolPos f g g' s y) =
       fun s ↦ halfLineHeatSol (1 / 2) (fun ξ ↦ (1 / 2) * f ξ) g g' s y := by
@@ -1118,7 +1153,7 @@ theorem halfLineSolPos_deriv_pde {f g g' : ℝ → ℝ} (hf_cont : Continuous f)
   rw [hwt.deriv, hwyy.deriv, hpde]
 
 /-- The negative half-line solution `halfLineSolNeg` solves `∂_t w_- = ∂_{yy} w_-`
-for `t > 0` and `y < 0` (`\eqref{w-}`). -/
+for `t > 0` and `y < 0` (`(5.6)`). -/
 theorem halfLineSolNeg_pde {f g g' : ℝ → ℝ} (hf_cont : Continuous f)
     (hf_supp : HasCompactSupport f) (hg'_cont : Continuous g') {t y : ℝ}
     (ht : 0 < t) (hy : y < 0) :
@@ -1129,44 +1164,26 @@ theorem halfLineSolNeg_pde {f g g' : ℝ → ℝ} (hf_cont : Continuous f)
   have hφ_cont : Continuous (fun ξ ↦ f (-ξ)) := hf_cont.comp continuous_neg
   have hφ_supp : HasCompactSupport (fun ξ ↦ f (-ξ)) := by
     simpa [Function.comp_def] using hf_supp.comp_homeomorph (Homeomorph.neg ℝ)
-  obtain ⟨u_t, u_zz, hut, huzz, hpde⟩ :=
+  obtain ⟨u_t, u_zz, hut, _, huzz, hpde⟩ :=
     halfLineHeatSol_pde zero_lt_one hφ_cont hφ_supp hg'_cont ht (neg_pos.mpr hy)
   have hev_t : (fun s ↦ halfLineSolNeg f g g' s y) =ᶠ[𝓝 t]
       fun s ↦ halfLineHeatSol 1 (fun ξ ↦ f (-ξ)) g g' s (-y) := by
     filter_upwards [Ioi_mem_nhds ht] with s _
     exact halfLineSolNeg_eq_halfLineHeatSol
-  have hderiv_x : ∀ x : ℝ,
-      deriv (halfLineSolNeg f g g' t) x =
-        -deriv (halfLineHeatSol 1 (fun ξ ↦ f (-ξ)) g g' t) (-x) := by
-    intro x
+  have hev_x : (fun x ↦ deriv (halfLineSolNeg f g g' t) x) =ᶠ[𝓝 y]
+      fun x ↦ -deriv (halfLineHeatSol 1 (fun ξ ↦ f (-ξ)) g g' t) (-x) := by
+    filter_upwards [Iio_mem_nhds hy] with x hx
     have hfun : halfLineSolNeg f g g' t =
         (halfLineHeatSol 1 (fun ξ ↦ f (-ξ)) g g' t) ∘ Neg.neg := by
       ext w; exact halfLineSolNeg_eq_halfLineHeatSol
+    obtain ⟨_, _, _, hdiff, _, _⟩ :=
+      halfLineHeatSol_pde zero_lt_one hφ_cont hφ_supp hg'_cont ht (neg_pos.mpr hx)
     rw [hfun]
-    by_cases hdiff : DifferentiableAt ℝ (halfLineHeatSol 1 (fun ξ ↦ f (-ξ)) g g' t) (-x)
-    · have hcomp := hdiff.hasDerivAt.comp x (hasDerivAt_neg x)
-      simpa using hcomp.deriv
-    · have hndiff : ¬ DifferentiableAt ℝ
-          ((halfLineHeatSol 1 (fun ξ ↦ f (-ξ)) g g' t) ∘ Neg.neg) x := by
-        intro h
-        have h' : DifferentiableAt ℝ
-            ((halfLineHeatSol 1 (fun ξ ↦ f (-ξ)) g g' t) ∘ Neg.neg) (-(-x)) := by
-          rwa [neg_neg]
-        have hcomp := h'.hasDerivAt.comp (-x) (hasDerivAt_neg (-x))
-        have hrew : ((halfLineHeatSol 1 (fun ξ ↦ f (-ξ)) g g' t) ∘ Neg.neg) ∘ Neg.neg =
-            halfLineHeatSol 1 (fun ξ ↦ f (-ξ)) g g' t := by
-          ext w; simp
-        rw [hrew] at hcomp
-        exact hdiff hcomp.differentiableAt
-      rw [deriv_zero_of_not_differentiableAt hndiff, deriv_zero_of_not_differentiableAt hdiff,
-        neg_zero]
+    have hcomp := hdiff.hasDerivAt.comp x (hasDerivAt_neg x)
+    simpa [Function.comp_def] using hcomp.deriv
   have hzz_neg : HasDerivAt (fun x ↦ deriv (halfLineSolNeg f g g' t) x) u_zz y := by
-    have hfun : (fun x ↦ deriv (halfLineSolNeg f g g' t) x) =
-        fun x ↦ -deriv (halfLineHeatSol 1 (fun ξ ↦ f (-ξ)) g g' t) (-x) :=
-      funext hderiv_x
-    rw [hfun]
     have hcomp := (huzz.comp y (hasDerivAt_neg y)).neg
-    refine hcomp.congr_deriv ?_
+    refine (hcomp.congr_of_eventuallyEq hev_x).congr_deriv ?_
     ring
   refine ⟨u_t, u_zz, hut.congr_of_eventuallyEq hev_t, hzz_neg, ?_⟩
   linarith

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaus Vertovec, Kostas Margellos, "State
-   Aggregation for Distributed Value Iteration in Dynamic Programming", arXiv:2303.10675 (v1),
-   https://arxiv.org/abs/2303.10675v1, DOI: https://doi.org/10.1109/LCSYS.2023.3285655. Original
+   Aggregation for Distributed Value Iteration in Dynamic Programming", arXiv:2303.10675 (v3),
+   https://arxiv.org/abs/2303.10675v3, DOI: https://doi.org/10.1109/LCSYS.2023.3285655. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of Algorithm 1 (Distributed Value Iteration, including threshold-g
 with bounded intercommunication fallback), Algorithm 2 (`Agent-Update` with in-place Gauss-Seidel
 local Bellman sweep), Assumption 1 (periodic communication network connectivity), and the global
 aggregated Bellman operator $\widehat{T}$ from Sections II-B and III of Vertovec and Margellos
-(`arXiv:2303.10675v1`).
+(`arXiv:2303.10675v3`).
 
 ## Main declarations
 

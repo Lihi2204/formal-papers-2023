@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matias D. Cattaneo, Jason M. Klusowski,
-   Boris Shigida, "On the Implicit Bias of Adam", arXiv:2309.00079 (v1),
+   Boris Shigida, "On the Implicit Bias of Adam", arXiv:2309.00079 (v4),
    https://arxiv.org/abs/2309.00079. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes the global $O(h^2)$ backward-error-analysis bounds for al
 optimization algorithms (RMSProp and Adam, with $\varepsilon$ outside and inside the square root),
 the main backward error analysis theorem for modified Adam, piecewise modified ODE existence via
 Picard–Lindelöf (both global and finite-horizon local-ball), and concrete non-degenerate
-mini-batch joint non-vacuity witnesses for *On the Implicit Bias of Adam* (`arXiv:2309.00079v1`)
+mini-batch joint non-vacuity witnesses for *On the Implicit Bias of Adam* (`arXiv:2309.00079v4`)
 by Matias D. Cattaneo, Jason M. Klusowski, and Boris Shigida.
 
 ## Main declarations

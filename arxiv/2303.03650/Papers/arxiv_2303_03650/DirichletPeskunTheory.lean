@@ -23,7 +23,7 @@ $\lambda_2(L, \pi)$, relaxation time $t_{\mathrm{rel}}(L, \pi)$, and eigentime i
 stationary average hitting times $t_{\mathrm{av}}(L, \pi)$ for Michael C. H. Choi and
 Geoffrey Wolfer, *Systematic Approaches to Generate Reversiblizations of Markov Chains*
 (`arXiv:2303.03650v4`). (Asymptotic variance $\sigma^2(h, L, \pi)$ and the Leisen--Mira Peskun
-ordering theorem are developed in `Papers.«arxiv-2303.03650».AsymptoticVariance`.)
+ordering theorem are developed in `Papers.arxiv_2303_03650.AsymptoticVariance`.)
 
 ## Main declarations
 
@@ -58,11 +58,10 @@ ordering theorem are developed in `Papers.«arxiv-2303.03650».AsymptoticVarianc
 ## Source correspondence
 
 * `paper.tex` (`arXiv:2303.03650v4`), Section 3.5
-  (`\label{subsec:MCAMGMHM}`, `\label{eq:quadraticform}`, `\label{def:spectralgap}`,
-  `\label{thm:Peskun}`) and Section 4.3 (`\label{eq:maxminTV}`).
+  (Eqs. (3.17)–(3.18) and Theorem 3.7, lines 1063–1169) and Section 4.3 (Eq. (4.10), line 1692).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix ENNReal NNReal Topology
 
@@ -82,15 +81,15 @@ variable {X : Type*}
 /-- Off-diagonal Peskun ordering on square real matrices: `(PeskunDominates L₁ L₂)`
 ($L_1 \succeq L_2$) holds when $L_2(x, y) \le L_1(x, y)$ for every pair of distinct states
 $x \ne y$. -/
-def PeskunDominates (L₁ L₂ : Matrix X X ℝ) : Prop :=
+@[expose] def PeskunDominates (L₁ L₂ : Matrix X X ℝ) : Prop :=
   ∀ ⦃x y : X⦄, x ≠ y → L₂ x y ≤ L₁ x y
 
 /-- Definitional expansion of `PeskunDominates`. -/
 theorem peskunDominates_def (L₁ L₂ : Matrix X X ℝ) :
-    PeskunDominates L₁ L₂ ↔ ∀ ⦃x y : X⦄, x ≠ y → L₂ x y ≤ L₁ x y := Iff.rfl
+    PeskunDominates L₁ L₂ ↔ ∀ ⦃x y : X⦄, x ≠ y → L₂ x y ≤ L₁ x y := by rfl
 @[simp, grind =]
 theorem peskunDominates_iff {L₁ L₂ : Matrix X X ℝ} :
-    PeskunDominates L₁ L₂ ↔ ∀ ⦃x y : X⦄, x ≠ y → L₂ x y ≤ L₁ x y := Iff.rfl
+    PeskunDominates L₁ L₂ ↔ ∀ ⦃x y : X⦄, x ≠ y → L₂ x y ≤ L₁ x y := by rfl
 /-- Off-diagonal entry comparison extracted from `(PeskunDominates L₁ L₂)`. -/
 theorem PeskunDominates.apply {L₁ L₂ : Matrix X X ℝ} (h : PeskunDominates L₁ L₂)
     {x y : X} (hxy : x ≠ y) : L₂ x y ≤ L₁ x y := h hxy
@@ -524,21 +523,21 @@ noncomputable def genSpectralGap (π : X → ℝ) (L : Matrix X X ℝ) : ℝ :=
 /-- Definitional expansion of `genSpectralGap`. -/
 theorem genSpectralGap_def (π : X → ℝ) (L : Matrix X X ℝ) :
     genSpectralGap π L = sInf {r : ℝ | ∃ f : X → ℝ, (∑ x, π x * f x = 0) ∧
-      (∑ x, π x * f x ^ 2 = 1) ∧ r = l2Inner π ((-L) *ᵥ f) f} := rfl
+      (∑ x, π x * f x ^ 2 = 1) ∧ r = l2Inner π ((-L) *ᵥ f) f} := by rfl
 /-- Relaxation time $t_{\mathrm{rel}}(L, \pi) = \lambda_2(L, \pi)^{-1}$ in `ℝ≥0∞` (equal to `⊤`
 when `genSpectralGap π L ≤ 0`). -/
 noncomputable def genRelaxationTimeENNReal (π : X → ℝ) (L : Matrix X X ℝ) : ℝ≥0∞ :=
   (ENNReal.ofReal (genSpectralGap π L))⁻¹
 /-- Definitional expansion of `genRelaxationTimeENNReal`. -/
 theorem genRelaxationTimeENNReal_def (π : X → ℝ) (L : Matrix X X ℝ) :
-    genRelaxationTimeENNReal π L = (ENNReal.ofReal (genSpectralGap π L))⁻¹ := rfl
+    genRelaxationTimeENNReal π L = (ENNReal.ofReal (genSpectralGap π L))⁻¹ := by rfl
 /-- Real relaxation time $t_{\mathrm{rel}}(L, \pi) = 1 / \lambda_2(L, \pi)$ (guard with
 `0 < genSpectralGap π L`). -/
 noncomputable def genRelaxationTime (π : X → ℝ) (L : Matrix X X ℝ) : ℝ :=
   1 / genSpectralGap π L
 /-- Definitional expansion of `genRelaxationTime`. -/
 theorem genRelaxationTime_def (π : X → ℝ) (L : Matrix X X ℝ) :
-    genRelaxationTime π L = 1 / genSpectralGap π L := rfl
+    genRelaxationTime π L = 1 / genSpectralGap π L := by rfl
 private lemma exists_unit_meanZero_vec [Nontrivial X] {π : X → ℝ} (hπ : IsProbDist π)
     (hπ_pos : ∀ x, 0 < π x) :
     ∃ f : X → ℝ, (∑ x, π x * f x = 0) ∧ (∑ x, π x * f x ^ 2 = 1) := by
@@ -804,10 +803,10 @@ noncomputable def symmNegGenerator (π : X → ℝ) (L : Matrix X X ℝ) : Matri
   Matrix.of fun x y ↦ √(π x) * (-L x y) / √(π y)
 /-- Definitional expansion of `symmNegGenerator`. -/
 theorem symmNegGenerator_def (π : X → ℝ) (L : Matrix X X ℝ) :
-    symmNegGenerator π L = Matrix.of fun x y ↦ √(π x) * (-L x y) / √(π y) := rfl
+    symmNegGenerator π L = Matrix.of fun x y ↦ √(π x) * (-L x y) / √(π y) := by rfl
 @[simp, grind =]
 theorem symmNegGenerator_apply (π : X → ℝ) (L : Matrix X X ℝ) (x y : X) :
-    symmNegGenerator π L x y = √(π x) * (-L x y) / √(π y) := rfl
+    symmNegGenerator π L x y = √(π x) * (-L x y) / √(π y) := by rfl
 /-- When $\pi > 0$ and $L \in \mathcal{L}(\pi)$, `symmNegGenerator π L` is symmetric. -/
 theorem isSymm_symmNegGenerator [Fintype X] {π : X → ℝ} (hπ_pos : ∀ x, 0 < π x)
     {L : Matrix X X ℝ} (hL : IsReversibleGenerator π L) : (symmNegGenerator π L).IsSymm := by
@@ -865,7 +864,7 @@ noncomputable def symmNegGeneratorRestrict [DecidableEq X] {π : X → ℝ} (hπ
 theorem coe_symmNegGeneratorRestrict_apply [DecidableEq X] {π : X → ℝ} (hπ_pos : ∀ x, 0 < π x)
     {L : Matrix X X ℝ} (hL : IsReversibleGenerator π L) (v : meanZeroSubmodule π) :
     ((symmNegGeneratorRestrict hπ_pos hL v : meanZeroSubmodule π) : EuclideanSpace ℝ X) =
-      (symmNegGenerator π L).toEuclideanLin (v : EuclideanSpace ℝ X) := rfl
+      (symmNegGenerator π L).toEuclideanLin (v : EuclideanSpace ℝ X) := by rfl
 
 /-- The restriction of `symmNegGenerator π L` to `meanZeroSubmodule π` is symmetric. -/
 theorem isSymmetric_symmNegGeneratorRestrict [DecidableEq X] {π : X → ℝ} (hπ_pos : ∀ x, 0 < π x)
@@ -1150,7 +1149,8 @@ private lemma hittingLaplace_diff_quot_le [DecidableEq X] [Nonempty X]
         rw [Real.norm_of_nonneg (expNegENNReal_nonneg lam _)]; exact expNegENNReal_le_one hlam.le _)
   have hint := MeasureTheory.integral_mono_ae ((MeasureTheory.integrable_const 1).sub hint_exp)
     ((MeasureTheory.integrable_toReal_of_lintegral_ne_top
-      (measurable_ctmcHittingTime A).aemeasurable hlt_top.ne).const_mul lam)
+      (measurable_ctmcHittingTime A).aemeasurable
+      (by simpa [ctmcExpectedHittingTime_def, P] using hlt_top.ne)).const_mul lam)
     (hae_lt.mono fun ω hω ↦ by
       simp only [Pi.sub_apply]
       rw [expNegENNReal_def, ite_eq_right hω.ne]
@@ -1378,7 +1378,7 @@ theorem ctmcAvgHittingTime_toReal_eq_sum_inv_eigenvalues [Nontrivial X] [Decidab
     apply Subtype.ext; ext x; rw [coe_symmNegGeneratorRestrict_apply]
     have hm := congrFun (symmNegGenerator_mulVec_sqrt_mul hπ_pos L (fun z ↦ √(π y) * g y z)) x
     have hLg : ((-L) *ᵥ (fun z ↦ √(π y) * g y z)) x = √(π y) * e_target y x := by
-      have hsm : (fun z ↦ √(π y) * g y z) = √(π y) • g y := rfl
+      have hsm : (fun z ↦ √(π y) * g y z) = √(π y) • g y := by rfl
       rw [hsm, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul, congrFun (hg_eq y) x]
     rw [hLg] at hm; simpa [Matrix.toLpLin_apply, u_vec, v_vec] using hm
   have hinner_b : ∀ j (y : X),

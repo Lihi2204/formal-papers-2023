@@ -48,10 +48,10 @@ of `main.tex` (`arXiv:2304.06316v1`) under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - `\eqref{C-k}` (`L350`), `\eqref{C-k-t}` (`L354`): Appell--Lerch and $\eta/\vartheta$ forms.
-  - Proposition `\ref{trans}` (`L358--433`): Farey-cusp transformation for $c \mid p$ and
+  - Eq. (2.5) (`L350`), Eq. (2.6) (`L354`): Appell--Lerch and $\eta/\vartheta$ forms.
+  - Proposition 2.1 (`L358--433`): Farey-cusp transformation for $c \mid p$ and
     $c \nmid p$.
-  - `\eqref{S-2-2}`--`\eqref{S-2-3}` (`L975--990`) and `\eqref{C-k-v}` (`L671--678`, `L1009--1044`):
+  - Eq. (4.7)--Eq. (4.8) (`L975--990`) and Eq. (3.6) (`L671--678`, `L1009--1044`):
     series splits and geometric tail bounds.
 
 ## Formalization notes
@@ -530,7 +530,7 @@ private lemma qTheta_mul_appellSum_eq (τ : ℂ) (hτ : 0 < τ.im) (ω : ℂ)
     (IsZLattice.isCompact_range_of_periodic L.lattice H hH.continuous
       fun z w hw ↦ hperL w hw z).isBounded ω 0
 
-/-- Appell--Lerch series representation `\eqref{C-k}` of $C_k(x; q)$: for $q \ne 0$,
+/-- Appell--Lerch series representation Eq. (2.5) of $C_k(x; q)$: for $q \ne 0$,
 $\lVert q \rVert < 1$, $x \ne 0$, and $x q^n \ne 1$ for all $n \in \mathbb{Z}$,
 $C_k(x; q) = \frac{1 - x}{(q; q)_\infty^k} \sum_{n \in \mathbb{Z}}
 \frac{(-1)^n q^{n(n+1)/2}}{1 - x q^n}$. -/
@@ -596,7 +596,7 @@ theorem kCrankGenSeries_eq_tsum_of_norm_eq_one (k : ℕ) {x q : ℂ} (hq0 : q �
       exact pow_lt_one₀ (norm_nonneg q) hq (by omega : n.toNat ≠ 0)
     linarith
 
-/-- Modular representation `\eqref{C-k-t}` of $C_k(e^{2\pi i \omega}; e^{2\pi i \tau})$ in terms
+/-- Modular representation Eq. (2.6) of $C_k(e^{2\pi i \omega}; e^{2\pi i \tau})$ in terms
 of $\eta(\tau)$ and $\vartheta(\omega; \tau)$ for $\mathrm{Im}\,\tau > 0$ and
 $\omega \notin \mathbb{Z} + \mathbb{Z}\tau$. -/
 theorem kCrankGenSeries_eq_eta_div_jacobiOddTheta (k : ℕ) {ω τ : ℂ} (hτ : 0 < τ.im)
@@ -674,7 +674,7 @@ private lemma rat_not_mem_lattice {a : ℤ} {c : ℕ} (hc : 0 < c) (ha : ¬ (c :
     exact_mod_cast (div_eq_iff (Nat.cast_ne_zero.mpr hc.ne' : (c : ℂ) ≠ 0)).mp heq
   exact ha ⟨m, by linarith⟩
 
-/-- Intermediate $\eta / \vartheta$ transformation `\eqref{c-k}` at $\tau_1 = (h + iz)/p$. -/
+/-- Intermediate $\eta / \vartheta$ transformation Eq. (2.8) at $\tau_1 = (h + iz)/p$. -/
 theorem kCrankGenSeries_tauOne_aux (k : ℕ) {c p : ℕ} (hc : 0 < c) (hp : 0 < p) (a : ℤ)
     (ha : ¬ (c : ℤ) ∣ a) {h h' : ℤ} (hh' : h * h' ≡ -1 [ZMOD (p : ℤ)]) {z : ℂ} (hz : 0 < z.re) :
     kCrankGenSeries k (Complex.exp (2 * Real.pi * Complex.I * ((a : ℂ) / (c : ℂ))))
@@ -1168,7 +1168,7 @@ private lemma appell_neg_term_eq {x q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) 
     pow_add, show (-1 : ℂ) ^ (m + 1) = -((-1 : ℂ) ^ m) by rw [pow_succ]; ring]
   field_simp [hx0, hqm, hden']; ring
 
-/-- Bilateral split of `kCrankGenSeries k x q - 1` (`\eqref{S-2-2}`) on `‖x‖ = 1`, `x ≠ 1`,
+/-- Bilateral split of `kCrankGenSeries k x q - 1` (Eq. (4.7)) on `‖x‖ = 1`, `x ≠ 1`,
 `q ≠ 0`, `‖q‖ < 1`. -/
 theorem kCrankGenSeries_sub_one_eq (k : ℕ) {x q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
     (hxnorm : ‖x‖ = 1) (hx1 : x ≠ 1) :
@@ -1297,7 +1297,7 @@ private lemma one_sub_r_mul_one_add_le_of_neg {r a u : ℝ} (hr0 : 0 ≤ r) (hr1
           4 * (1 - u) * (m * (1 + r ^ 2) - r ^ 2 * (1 + u)) by
           rw [show a = -m by dsimp [m]; ring]; ring]
 
-/-- Root-of-unity paired-fraction norm bound (`\eqref{S-2-3}`) for odd $c > 0$ and
+/-- Root-of-unity paired-fraction norm bound (Eq. (4.8)) for odd $c > 0$ and
 $\lVert w \rVert < 1$. -/
 theorem norm_one_sub_div_add_inv_le {c : ℕ} (hc : 0 < c) (hc_odd : Odd c) (h : ℤ)
     {w : ℂ} (hw : ‖w‖ < 1) :
@@ -1418,7 +1418,7 @@ private lemma summable_exp_tri_div (d : ℕ) :
     linarith
   exact div_le_div₀ (pow_nonneg (Real.exp_pos _).le _) hnum (by linarith) hden
 
-/-- Uniform error bound (`\eqref{S-2-2}`, `\eqref{S-2-3}`, `L993`) for
+/-- Uniform error bound (Eq. (4.7), Eq. (4.8), `L993`) for
 `kCrankGenSeries k (e^{2πi h/c}) q - 1` when `Odd c`, `c ∤ h`, `q ≠ 0`, and `‖q‖ ≤ exp(-π)`. -/
 theorem norm_kCrankGenSeries_exp_sub_one_le (k : ℕ) {c : ℕ} (hc : 0 < c) (hc_odd : Odd c)
     (h : ℤ) (hh : ¬ (c : ℤ) ∣ h) {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ ≤ Real.exp (-Real.pi)) :

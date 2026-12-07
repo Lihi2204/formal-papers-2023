@@ -1,5 +1,7 @@
 # Hopf-Like Bifurcation in a Wave Equation at a Removable Singularity (`arxiv-2302.12092`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of N. Kosovalić & B. Pigott,
 *Hopf-like bifurcation in a wave equation at a removable singularity*,
 Journal of Differential Equations (2023),
@@ -10,7 +12,7 @@ Journal of Differential Equations (2023),
 - **Title**: *Hopf-Like Bifurcation in a Wave Equation at a Removable Singularity*
 - **Author(s)**: Nemanja Kosovalic, Brian Pigott
 - **Copyright**: Copyright © 2023 Nemanja Kosovalic, Brian Pigott (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.12092 (`arXiv:2302.12092v1`); Journal of Differential Equations (2023), DOI: https://doi.org/10.1016/j.jde.2023.06.026
+- **Source**: https://arxiv.org/abs/2302.12092 (`arXiv:2302.12092v2`); Journal of Differential Equations (2023), DOI: https://doi.org/10.1016/j.jde.2023.06.026
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source article. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -79,11 +81,11 @@ Umbrella module: [`Papers.arxiv_2302_12092`](Papers/arxiv_2302_12092/).
 
 Every numbered theorem, proposition, lemma, and assumption in
 `revision_2023.tex`
-(`arXiv:2302.12092v1`) is proved in full under standard Lean axioms (`propext`,
+(`arXiv:2302.12092v2`) is proved in full under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). Four intermediate formulas and notations in the source text
 required sharp mathematical repairs alongside explicit Lean counterexamples:
 
-### 1. Spatial Parity and Banach Algebra Constant in `\eqref{algebra}` (`revision_2023.tex:177-181`, `arXiv:2302.12092v1`)
+### 1. Spatial Parity and Banach Algebra Constant in `\eqref{algebra}` (`revision_2023.tex:177-181`, `arXiv:2302.12092v2`)
 
 * **Source claim**: Line 178 states that for $s > 1$, multiplication on $H^s(\mathbb{T}^2)$ is
   inherited by $X^s$ with $\|vw\|_{X^s} \le 2^{2s} \|v\|_{X^s} \|w\|_{X^s}$. Because elements of
@@ -105,7 +107,7 @@ required sharp mathematical repairs alongside explicit Lean counterexamples:
   estimates (`nonlinear_zero`, `contraction`, `good_re_sol`, `est_der_nonlinear_map`,
   `est_der_rangeeq`, `Fest`, `bes_sol`, `aux_maintheorem`, `maintheorem`).
 
-### 2. $L^2((0, 2\pi)^2)$ Normalization $\pi^{-2}$ in `\eqref{bifeqRHS}`–`\eqref{be2}` (`revision_2023.tex:731-786`, `arXiv:2302.12092v1`)
+### 2. $L^2((0, 2\pi)^2)$ Normalization $\pi^{-2}$ in `\eqref{bifeqRHS}`–`\eqref{be2}` (`revision_2023.tex:731-786`, `arXiv:2302.12092v2`)
 
 * **Source claim**: Equations `\eqref{bifeqRHS}`–`\eqref{bifeq4}`, line 780, and `\eqref{be2}`
   write the $L^2((0, 2\pi)^2)$ orthogonal projection coefficients onto $\sin(t)\sin(x)$ and
@@ -125,7 +127,7 @@ required sharp mathematical repairs alongside explicit Lean counterexamples:
   establishes the exact equivalence with the operator-level bifurcation equations (`Fest`,
   `bes_sol`, `aux_maintheorem`, `maintheorem`).
 
-### 3. Rational Multiplier Ratio Bound in Lemma `\ref{est_der_nonlinear_map}` (`revision_2023.tex:661-664, 680`, `arXiv:2302.12092v1`)
+### 3. Rational Multiplier Ratio Bound in Lemma `\ref{est_der_nonlinear_map}` (`revision_2023.tex:661-664, 680`, `arXiv:2302.12092v2`)
 
 * **Source claim**: In proving Lemma `\ref{est_der_nonlinear_map}`, line 680 states that for
   $(n, k) \in A$ with $k \le K_p + 1$, the second ratio in `\eqref{alpha_rational_exp}`,
@@ -149,7 +151,7 @@ required sharp mathematical repairs alongside explicit Lean counterexamples:
   ([`Bifurcation.lean`](Papers/arxiv_2302_12092/Bifurcation.lean)), `Papers.arxiv_2302_12092.aux_maintheorem`, and
   `Papers.arxiv_2302_12092.maintheorem` ([`MainTheorem.lean`](Papers/arxiv_2302_12092/MainTheorem.lean)).
 
-### 4. Asymptotic Relation $x \approx y$ in `revision_2023.tex:141`,  (`revision_2023.tex:121`), and  (`revision_2023.tex:204`) (`arXiv:2302.12092v1`)
+### 4. Asymptotic Relation $x \approx y$ in `revision_2023.tex:141`,  (`revision_2023.tex:121`), and  (`revision_2023.tex:204`) (`arXiv:2302.12092v2`)
 
 * **Source claim**: Line 141 defines `$x \approx y$ means that there is an $\epsilon > 0$ for which $|x - y| < \epsilon$`,
   which holds for every $(x, y) \in \mathbb{R}^2$ (taking $\epsilon = |x - y| + 1$) and thus places

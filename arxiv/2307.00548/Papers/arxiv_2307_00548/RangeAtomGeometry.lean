@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: João Domingos, João Xavier, "Robust Target
-   Localization in 2D: A Value-at-Risk Approach", arXiv:2307.00548 (v1),
+   Localization in 2D: A Value-at-Risk Approach", arXiv:2307.00548 (v2),
    https://arxiv.org/abs/2307.00548. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 /-!
 # Range-Deviation Atom Geometry and Majorizer Parametrization
 
-Section 3.2 (`subsection: Parametrizing`) of Domingos and Xavier (`arXiv:2307.00548v1`):
+Section 3.2 (`subsection: Parametrizing`) of Domingos and Xavier (`arXiv:2307.00548v2`):
 first-order differentiability and non-stationarity analysis of the range-deviation atoms
 `f_m(x) = |y_m - ‖x - a_m‖|`, the non-differentiable circle parametrization
 `\eqref{eqn:computations_1}`–`\eqref{eqn:circle_parametrization}` (with non-negative range
@@ -53,7 +53,7 @@ assumption), the equal-value locus `E_{m₁, m₂}` decomposition via
 
 ## Source correspondence
 
-* `main_new.tex` (`arXiv:2307.00548v1`):
+* `main_new.tex` (`arXiv:2307.00548v2`):
   - Equations `\eqref{eqn:majorizer_concrete_case_1}`–`\eqref{eqn:circle_parametrization}`:
     `hasFDerivAt_rangeDeviationLoss`, `fderiv_rangeDeviationLoss_ne_zero`,
     `nonDiffRangeAtom_eq`, `nonDiffSphere_eq_circleParam`.

@@ -27,7 +27,7 @@ import Mathlib.Probability.StrongLaw
 # First-Order Limiting Widths, Background Facts, and PrPl-EB Limits (arXiv:2310.01547)
 
 Formalizes the first-order asymptotic width calculations from Shekhar and Ramdas (2023,
-arXiv:2310.01547v1) together with the background probability results and PrPl-EB limiting
+arXiv:2310.01547v2) together with the background probability results and PrPl-EB limiting
 behavior:
 - First-order limiting widths of the Hoeffding, Bernstein, and Maurer–Pontil empirical Bernstein
   (MP-EB) confidence intervals, including almost-sure convergence of `empVarianceUnbiased` to the

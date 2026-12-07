@@ -1,5 +1,7 @@
 # A Solution to the 7-Prince's Tour Problem (`arXiv:2307.16868v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the definitions, chessboard graphs, small-board tours and obstructions, $8 \times 8$ and $2n \times 2n$ ($1 \le n \le 4$) classifications, constructive asymptotic $k$-prince tour theorem, and general open problem from Lorenzo Mella, *A solution to the 7-prince's tour problem* (`arXiv:2307.16868v1`, 2023).
 
 ## Source & Attribution

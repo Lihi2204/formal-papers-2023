@@ -30,39 +30,40 @@ import Mathlib.Data.Fintype.Pi
 # Treewidth and Pathwidth Inclusions for $\mathcal{L}_t$ and $\mathcal{L}_t^+$
 
 This module completes the structural inclusions between bounded pathwidth, bounded treewidth,
-$\mathcal{L}_t$, and $\mathcal{L}_t^+$, together with Theorems `thm:main2`, `thm:main3`, and
-the upper bounds of Theorem `thm:main` from `arXiv:2302.10538`:
+$\mathcal{L}_t$, and $\mathcal{L}_t^+$, together with Theorems 1.2 and 1.3 (`thm:main2`,
+`thm:main3`) and the upper bounds of Theorem 1.1 (`thm:main`) from `final-theoretics.tex`
+(`arXiv:2302.10538v3`):
 
-* `diagExcept` ($\boldsymbol{K}_j$, `eq:kj`, `fig:kj`) and `diagAll`: diagonal atomic
+* `diagExcept` ($\boldsymbol{K}_j$, `eq:kj`, Figure 3 / `fig:kj`) and `diagAll`: diagonal atomic
   bilabelled graphs, their homomorphism tensor identities, and fresh-label gluing isomorphisms.
-* `underlyingLasserre_of_hasPathwidthLe` (`lem:pw`): for `1 ≤ t`, every finite graph of
-  pathwidth at most `2 * t - 1` underlies a simple graph in $\mathcal{L}_t$.
-* `underlyingLasserrePlus_of_hasTreewidthLe` (`lem:tw2t`): for `1 ≤ t`, every finite graph of
-  treewidth at most `2 * t - 1` underlies a simple graph in $\mathcal{L}_t^+$.
-* `underlyingLasserre_of_hasTreewidthLe` (`lem:twt`): for `1 ≤ t`, every finite graph of
-  treewidth at most `t - 1` underlies a simple graph in $\mathcal{L}_t$.
-* `minorClosed_lasserre_treewidth`, `homIndist_lasserre_equiv` (`thm:main2`),
-  `minorClosed_lasserrePlus_treewidth`, `homIndist_lasserrePlus_equiv` (`thm:main3`), and the
-  implications of `fig:relationship` and Theorem `thm:main` relating `SheraliAdamsEquiv`,
-  `LasserrePlusEquiv`, and `LasserreEquiv`.
+* `underlyingLasserre_of_hasPathwidthLe` (Lemma 4.17 / `lem:pw`): for `1 ≤ t`, every finite graph
+  of pathwidth at most `2 * t - 1` underlies a simple graph in $\mathcal{L}_t$.
+* `underlyingLasserrePlus_of_hasTreewidthLe` (Lemma 4.18 / `lem:tw2t`): for `1 ≤ t`, every finite
+  graph of treewidth at most `2 * t - 1` underlies a simple graph in $\mathcal{L}_t^+$.
+* `underlyingLasserre_of_hasTreewidthLe` (Lemma 4.19 / `lem:twt`): for `1 ≤ t`, every finite graph
+  of treewidth at most `t - 1` underlies a simple graph in $\mathcal{L}_t$.
+* `minorClosed_lasserre_treewidth`, `homIndist_lasserre_equiv` (Theorem 1.2 / `thm:main2`),
+  `minorClosed_lasserrePlus_treewidth`, `homIndist_lasserrePlus_equiv` (Theorem 1.3 / `thm:main3`),
+  and the implications of Figure 1 (`fig:relationship`) and Theorem 1.1 (`thm:main`) relating
+  `SheraliAdamsEquiv`, `LasserrePlusEquiv`, and `LasserreEquiv`.
 
 ## Source correspondence
 
-Corresponds to Section 1 (`thm:main`, `thm:main2`, `thm:main3`, `fig:relationship`), Section 4.1
-(`lem:pw`, `lem:tw2t`, `lem:twt`), and Appendix C (`eq:kj`, `fig:kj`, proofs of `lem:pw`,
-`lem:tw2t`, `lem:twt`) of `lasserre-arxiv.tex`
-(`arXiv:2302.10538`).
+Corresponds to Section 1.1 (Theorems 1.1, 1.2, 1.3, Figure 1 / `thm:main`, `thm:main2`,
+`thm:main3`, `fig:relationship`), Section 3.2 (`eq:kj`, Figure 3 / `fig:kj`), and Section 4.3
+(Lemmas 4.17, 4.18, 4.19 / `lem:pw`, `lem:tw2t`, `lem:twt`) of `final-theoretics.tex`
+(`arXiv:2302.10538v3`).
 
 ## Formalization notes
 
-In the proof of Lemma `lem:twt` (`lasserre-arxiv.tex`), the
+In the proof of Lemma 4.19 (`lem:twt`, `final-theoretics.tex:1376`), the
 formula for $\boldsymbol{F}_i'$ contains a minor subscript typo writing $\boldsymbol{F}$ in
 place of $\boldsymbol{F}_i$ inside
 $\boldsymbol{I}^{j_i, t+j_i} \odot (\boldsymbol{K}_{j_i} \cdot \boldsymbol{F}_i \cdot
 \boldsymbol{K}_{j_i})$; the formalization uses the intended factor $\boldsymbol{F}_i$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -82,7 +83,7 @@ section DiagExcept
 /-- The atomic `(t, t)`-bilabelled graph $\boldsymbol{K}_j$ (`eq:kj`, `fig:kj`) identifying
 `inLabel i` with `outLabel i` for all `i ≠ j` while keeping `inLabel j` (`some j`) and
 `outLabel j` (`none`) distinct. -/
-def diagExcept (t : ℕ) (j : Fin t) : BilabelledGraph t t where
+@[expose] def diagExcept (t : ℕ) (j : Fin t) : BilabelledGraph t t where
   Vertex := Option (Fin t)
   finite := inferInstance
   graph := LoopGraph.bot _
@@ -113,7 +114,7 @@ lemma isSimple_diagExcept (t : ℕ) (j : Fin t) : (diagExcept t j).IsSimple := f
 
 /-- The edgeless diagonal atomic `(t, t)`-bilabelled graph identifying `inLabel i` and
 `outLabel i` for all `i : Fin t`. -/
-def diagAll (t : ℕ) : BilabelledGraph t t where
+@[expose] def diagAll (t : ℕ) : BilabelledGraph t t where
   Vertex := Fin t
   finite := inferInstance
   graph := LoopGraph.bot _
@@ -233,7 +234,7 @@ abbrev addFreshBothLabels {t : ℕ} (F : BilabelledGraph t t) (j : Fin t) : Bila
     (fun i ↦ if i = j then .inr () else .inl (F.outLabel i))
 
 /-- Left series composition `(diagExcept t j).series F` is isomorphic to `addFreshInLabel F j`. -/
-def diagExceptSeriesIso (t : ℕ) (j : Fin t) (F : BilabelledGraph t t) :
+@[expose] def diagExceptSeriesIso (t : ℕ) (j : Fin t) (F : BilabelledGraph t t) :
     ((diagExcept t j).series F).Iso (addFreshInLabel F j) := by
   let fwdRaw : (diagExcept t j).Vertex ⊕ F.Vertex → F.Vertex ⊕ Unit
     | .inl none => .inl (F.inLabel j)
@@ -270,7 +271,7 @@ def diagExceptSeriesIso (t : ℕ) (j : Fin t) (F : BilabelledGraph t t) :
 
 /-- Right series composition `F.series (diagExcept t j)` is isomorphic to
 `addFreshOutLabel F j`. -/
-def seriesDiagExceptIso (t : ℕ) (j : Fin t) (F : BilabelledGraph t t) :
+@[expose] def seriesDiagExceptIso (t : ℕ) (j : Fin t) (F : BilabelledGraph t t) :
     (F.series (diagExcept t j)).Iso (addFreshOutLabel F j) := by
   let fwdRaw : F.Vertex ⊕ (diagExcept t j).Vertex → F.Vertex ⊕ Unit
     | .inl v => .inl v
@@ -297,19 +298,19 @@ def seriesDiagExceptIso (t : ℕ) (j : Fin t) (F : BilabelledGraph t t) :
     · rw [diagExcept_outLabel_ne t hi]; simp [fwdRaw, hi]
 
 /-- Right congruence isomorphism for series composition. -/
-def seriesIsoRight {k l m : ℕ} (F₁ : BilabelledGraph k l)
+@[expose] def seriesIsoRight {k l m : ℕ} (F₁ : BilabelledGraph k l)
     {F₂ F₂' : BilabelledGraph l m} (e : F₂.Iso F₂') : (F₁.series F₂).Iso (F₁.series F₂') :=
   swapIso ((series_swap_iso F₁ F₂).trans
     ((series_iso_left (swapIso e) F₁.swap).trans (series_swap_iso F₁ F₂').symm))
 
 /-- Right congruence isomorphism for parallel composition. -/
-def parallelIsoRight {k l : ℕ} (F₁ : BilabelledGraph k l)
+@[expose] def parallelIsoRight {k l : ℕ} (F₁ : BilabelledGraph k l)
     {F₂ F₂' : BilabelledGraph k l} (e : F₂.Iso F₂') :
     (F₁.parallel F₂).Iso (F₁.parallel F₂') :=
   (parallel_comm_iso F₁ F₂).trans ((parallel_iso_left e F₁).trans (parallel_comm_iso F₂' F₁))
 
 /-- Auxiliary parallel-gluing isomorphism identifying the fresh in-label and out-label vertex. -/
-def parallelAtomicIFreshIso {t : ℕ} (j : Fin t) (F : BilabelledGraph t t) :
+@[expose] def parallelAtomicIFreshIso {t : ℕ} (j : Fin t) (F : BilabelledGraph t t) :
     ((atomicI t (joinFin t (.inl j)) (joinFin t (.inr j))).parallel
       (addFreshInLabel (addFreshOutLabel F j) j)).Iso (addFreshBothLabels F j) := by
   let A := atomicI t (joinFin t (.inl j)) (joinFin t (.inr j))
@@ -391,7 +392,7 @@ def parallelAtomicIFreshIso {t : ℕ} (j : Fin t) (F : BilabelledGraph t t) :
 
 /-- Gluing isomorphism used in Lemma `lem:twt`:
 `I^{j, t+j} ⊙ (K_j · F · K_j)` is bilabelled-isomorphic to `addFreshBothLabels F j`. -/
-def atomicI_parallel_diagExcept_series_diagExcept_iso (t : ℕ) (j : Fin t)
+@[expose] def atomicI_parallel_diagExcept_series_diagExcept_iso (t : ℕ) (j : Fin t)
     (F : BilabelledGraph t t) :
     ((atomicI t (joinFin t (.inl j)) (joinFin t (.inr j))).parallel
       ((diagExcept t j).series (F.series (diagExcept t j)))).Iso (addFreshBothLabels F j) :=
@@ -1334,8 +1335,8 @@ private lemma tree_decomposition_realization_t {t : ℕ} (ht : 1 ≤ t) :
     · change (eP ((A.parallel B_all).outLabel i)).1 = (x i).1
       rw [← labelAt_inr, hLP, concatTuple_inr]
 
-/-- **Lemma `lem:twt`**: for `t ≥ 1`, every finite simple graph of treewidth at most `t - 1`
-underlies a simple bilabelled graph in $\mathcal{L}_t$. Note that `lasserre-arxiv.tex:1598` has a
+/-- **Lemma 4.19 (`lem:twt`)**: for `t ≥ 1`, every finite simple graph of treewidth at most `t - 1`
+underlies a simple bilabelled graph in $\mathcal{L}_t$. Note that `final-theoretics.tex:1376` has a
 minor subscript typo writing $\boldsymbol{F}$ in place of $\boldsymbol{F}_i$ inside
 $\boldsymbol{I}^{j_i, t+j_i} \odot (\boldsymbol{K}_{j_i} \cdot \boldsymbol{F}_i \cdot
 \boldsymbol{K}_{j_i})$. -/

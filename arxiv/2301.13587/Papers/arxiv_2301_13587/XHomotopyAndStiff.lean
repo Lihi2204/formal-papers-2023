@@ -41,15 +41,16 @@ and `\times`-homotopy equivalences `\mathcal{W}_\times`), contractibility of int
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2, Definition 2.1 (`\label{defn-fold,stiff,contractible}`): `FoldsTo`, `deleteVertex`,
+  - Section 2, Definition 2.1 (`main.tex:165–172`): `FoldsTo`, `deleteVertex`,
     `foldHom`, `IsStiff`.
-  - Section 2, contractibility of `I_n`: `foldsDownTo_intervalGraph_loopPoint`.
-  - Section 2, Definition 2.3: `XHomotopic`, `IsXHomotopyEquiv`, `xHomotopyEquivProperty`.
-  - Section 2, stiff subgraphs (`\cite[Proposition 6.6]{x-htpy}`): `exists_isStiffSubgraph`,
-    `stiffSubgraph_iso_of_isXHomotopyEquiv`.
+  - Section 2, contractibility of `I_n` (`main.tex:179`): `foldsDownTo_intervalGraph_loopPoint`.
+  - Section 2, Definition 2.3 (`main.tex:182–184`): `XHomotopic`, `IsXHomotopyEquiv`,
+    `xHomotopyEquivProperty`.
+  - Section 2, stiff subgraphs (`main.tex:187`; Dochtermann 2009, Proposition 6.6):
+    `exists_isStiffSubgraph`, `stiffSubgraph_iso_of_isXHomotopyEquiv`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_13587
 
@@ -58,16 +59,16 @@ open CategoryTheory CategoryTheory.Limits
 namespace FinSymGraph
 
 /-- The neighborhood set `N(v) = {w \in V(G) | vw \in E(G)}` of a vertex `v` in `G`. -/
-def neighborSet (G : FinSymGraph) (v : G.V) : Set G.V :=
+@[expose] def neighborSet (G : FinSymGraph) (v : G.V) : Set G.V :=
   {w : G.V | G.Adj v w}
 
 /-- Membership characterization for `neighborSet`. -/
 @[simp] theorem mem_neighborSet_iff (G : FinSymGraph) (v w : G.V) :
-    w ∈ G.neighborSet v ↔ G.Adj v w := Iff.rfl
+    w ∈ G.neighborSet v ↔ G.Adj v w := by rfl
 
 /-- Vertex `v` folds to vertex `v'` in `G` (Definition 2.1) if `v \neq v'` and
 `N(v) \subseteq N(v')`. -/
-def FoldsTo (G : FinSymGraph) (v v' : G.V) : Prop :=
+@[expose] def FoldsTo (G : FinSymGraph) (v v' : G.V) : Prop :=
   v ≠ v' ∧ G.neighborSet v ⊆ G.neighborSet v'
 
 /-- Definitional unfolding of `FoldsTo`. -/
@@ -82,7 +83,7 @@ theorem FoldsTo.isLoopedAt_target {G : FinSymGraph} {v v' : G.V}
   exact h.2 h2
 
 /-- The vertex-deleted induced subgraph `G - v` on `{x : G.V | x \neq v}`. -/
-noncomputable def deleteVertex (G : FinSymGraph) (v : G.V) : FinSymGraph :=
+@[expose] noncomputable def deleteVertex (G : FinSymGraph) (v : G.V) : FinSymGraph :=
   @FinSymGraph.induce G {x : G.V | x ≠ v} (by classical exact inferInstance)
 
 /-- Adjacency in `G.deleteVertex v` coincides with adjacency in `G`. -/
@@ -93,7 +94,7 @@ noncomputable def deleteVertex (G : FinSymGraph) (v : G.V) : FinSymGraph :=
   exact Digraph.induce_adj
 
 /-- Auxiliary vertex map for `foldHom`: sends `v` to `v'` and fixes `x ≠ v`. -/
-noncomputable def foldVertex (G : FinSymGraph) (v v' : G.V) (h : G.FoldsTo v v')
+@[expose] noncomputable def foldVertex (G : FinSymGraph) (v v' : G.V) (h : G.FoldsTo v v')
     (x : G.V) : (G.deleteVertex v).V := by
   classical
   exact if hx : x = v then ⟨v', h.1.symm⟩ else ⟨x, hx⟩
@@ -113,7 +114,7 @@ private theorem foldVertex_of_ne (G : FinSymGraph) (v v' : G.V) (h : G.FoldsTo v
 
 /-- The canonical fold morphism `f : G ⟶ G - v` mapping `v \mapsto v'` and fixing all other
 vertices (Definition 2.1). -/
-noncomputable def foldHom (G : FinSymGraph) (v v' : G.V) (h : G.FoldsTo v v') :
+@[expose] noncomputable def foldHom (G : FinSymGraph) (v v' : G.V) (h : G.FoldsTo v v') :
     G ⟶ G.deleteVertex v where
   toFun := foldVertex G v v' h
   map_rel' {x y} hadj := by
@@ -144,7 +145,7 @@ theorem foldHom_apply_of_ne (G : FinSymGraph) (v v' : G.V) (h : G.FoldsTo v v')
   foldVertex_of_ne G v v' h hx
 
 /-- The canonical unfold inclusion `G - v ⟶ G`. -/
-noncomputable def unfoldHom (G : FinSymGraph) (v : G.V) : G.deleteVertex v ⟶ G :=
+@[expose] noncomputable def unfoldHom (G : FinSymGraph) (v : G.V) : G.deleteVertex v ⟶ G :=
   @FinSymGraph.induceHom G {x : G.V | x ≠ v} (by classical exact inferInstance)
 
 /-- Evaluation of `unfoldHom`. -/
@@ -165,15 +166,14 @@ theorem unfoldHom_comp_foldHom (G : FinSymGraph) (v v' : G.V) (h : G.FoldsTo v v
   exact foldHom_apply_of_ne G v v' h hx
 
 /-- A graph `G` is stiff (Definition 2.1) if no vertex in `G` folds to another vertex. -/
-def IsStiff (G : FinSymGraph) : Prop :=
+@[expose] def IsStiff (G : FinSymGraph) : Prop :=
   ∀ ⦃v v' : G.V⦄, ¬ G.FoldsTo v v'
 
 /-- Definitional unfolding of `IsStiff`. -/
 lemma isStiff_def (G : FinSymGraph) : G.IsStiff = ∀ ⦃v v' : G.V⦄, ¬ G.FoldsTo v v' := rfl
 
 /-- Characterization of `IsStiff`. -/
-theorem isStiff_iff (G : FinSymGraph) : G.IsStiff ↔ ∀ ⦃v v' : G.V⦄, ¬ G.FoldsTo v v' :=
-  Iff.rfl
+theorem isStiff_iff (G : FinSymGraph) : G.IsStiff ↔ ∀ ⦃v v' : G.V⦄, ¬ G.FoldsTo v v' := by rfl
 
 /-- Isomorphisms preserve and reflect `IsStiff`. -/
 theorem isStiff_iff_of_iso {G H : FinSymGraph} (e : G ≅ H) : G.IsStiff ↔ H.IsStiff := by
@@ -339,13 +339,13 @@ theorem FoldsDownToSubset.toFoldsDownTo {G : FinSymGraph} {S : Set G.V}
 
 /-- A stiff subgraph of `G` (Section 2, `main.tex:187`): a vertex subset `S \subseteq V(G)` whose
 induced subgraph is stiff and to which `G` itself folds down by deleting vertices outside `S`. -/
-def IsStiffSubgraph (G : FinSymGraph) (S : Set G.V) [Fintype S] : Prop :=
+@[expose] def IsStiffSubgraph (G : FinSymGraph) (S : Set G.V) [Fintype S] : Prop :=
   (G.induce S).IsStiff ∧ FoldsDownToSubset G S
 
 /-- Two morphisms `f, g : A ⟶ B` are `\times`-homotopic (Definition 2.3) if there exists
 `n \in \mathbb{N}` and a graph map `F : A \times I_n ⟶ B` with `F(a, 0) = f(a)` and
 `F(a, n) = g(a)`. -/
-def XHomotopic {A B : FinSymGraph} (f g : A ⟶ B) : Prop :=
+@[expose] def XHomotopic {A B : FinSymGraph} (f g : A ⟶ B) : Prop :=
   ∃ (n : ℕ) (F : A.prod (intervalGraph n) ⟶ B),
     (∀ a : A.V, F (a, (0 : Fin (n + 1))) = f a) ∧ (∀ a : A.V, F (a, Fin.last n) = g a)
 
@@ -436,7 +436,7 @@ theorem XHomotopic.comp {A B C : FinSymGraph} {f₁ f₂ : A ⟶ B} {g₁ g₂ :
 
 /-- A morphism `f : A ⟶ B` is a `\times`-homotopy equivalence (Definition 2.3) if it admits a
 two-sided `\times`-homotopy inverse `g : B ⟶ A`. -/
-def IsXHomotopyEquiv {A B : FinSymGraph} (f : A ⟶ B) : Prop :=
+@[expose] def IsXHomotopyEquiv {A B : FinSymGraph} (f : A ⟶ B) : Prop :=
   ∃ g : B ⟶ A, XHomotopic (f ≫ g) (𝟙 A) ∧ XHomotopic (g ≫ f) (𝟙 B)
 
 /-- Definitional unfolding of `IsXHomotopyEquiv`. -/
@@ -445,7 +445,7 @@ lemma isXHomotopyEquiv_def {A B : FinSymGraph} (f : A ⟶ B) :
       ∃ g : B ⟶ A, XHomotopic (f ≫ g) (𝟙 A) ∧ XHomotopic (g ≫ f) (𝟙 B) := rfl
 
 /-- The class `\mathcal{W}_\times` of `\times`-homotopy equivalences in `FinSymGraph`. -/
-def xHomotopyEquivProperty : MorphismProperty FinSymGraph :=
+@[expose] def xHomotopyEquivProperty : MorphismProperty FinSymGraph :=
   fun _ _ f ↦ IsXHomotopyEquiv f
 
 /-- Every isomorphism is a `\times`-homotopy equivalence. -/
@@ -664,7 +664,7 @@ theorem exists_isStiffSubgraph (G : FinSymGraph) :
         .step (fun ⟨h, _⟩ ↦ h rfl) hfold (hpre.symm ▸ hS'_folds)⟩
 
 /-- Any two stiff subgraphs of `\times`-homotopy equivalent graphs are isomorphic
-(`\cite[Proposition 6.6]{x-htpy}`). -/
+(`main.tex:187`; Dochtermann 2009, Proposition 6.6). -/
 theorem stiffSubgraph_iso_of_isXHomotopyEquiv {G H : FinSymGraph} {f : G ⟶ H}
     (hf : IsXHomotopyEquiv f) {S : Set G.V} [Fintype S] (hS : G.IsStiffSubgraph S)
     {T : Set H.V} [Fintype T] (hT : H.IsStiffSubgraph T) :
@@ -675,7 +675,8 @@ theorem stiffSubgraph_iso_of_isXHomotopyEquiv {G H : FinSymGraph} {f : G ⟶ H}
   have hiso : IsIso (iS ≫ f ≫ rT) := isIso_of_isXHomotopyEquiv_of_isStiff hS.1 hT.1 hcomp
   exact ⟨asIso (iS ≫ f ≫ rT)⟩
 
-/-- All stiff subgraphs of a single graph `G` are isomorphic (`\cite[Proposition 6.6]{x-htpy}`). -/
+/-- All stiff subgraphs of a single graph `G` are isomorphic (`main.tex:187`; Dochtermann 2009,
+Proposition 6.6). -/
 theorem stiffSubgraph_iso_self {G : FinSymGraph} {S T : Set G.V} [Fintype S] [Fintype T]
     (hS : G.IsStiffSubgraph S) (hT : G.IsStiffSubgraph T) :
     Nonempty (G.induce S ≅ G.induce T) :=

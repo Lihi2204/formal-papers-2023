@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2302.02102`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record the compiled-source statement discrepancies identified while formalizing
@@ -41,9 +43,8 @@ and amended formulations.
 
 ### 2. Unfiltered Cartesian Product $M \times N$ and $k^2$ Subproblems in Algorithm 1
 
-- **Source location**: `main.tex`, Section 3.2, Algorithm 1
-  (`\label{alg1}`, `CompletePathGeneration`, lines 6–8 at `lines 222–224`, with finalized parameter
-  `k = 3` at `line 211`).
+- **Source location**: `main.tex`, Section 3.2, Algorithm 1 (`CompletePathGeneration`, lines 6–8 at
+  `lines 222–224`, with finalized parameter `k = 3` at `line 211`).
 - **Note**: Lines 6–8 of Algorithm 1 select $k$ nearest entry stops $M \subseteq s_i$ and
   $k$ nearest exit stops $N \subseteq s_i$, and solve $k^2$ Path-TSP instances across all endpoint
   pairs $(v_o, v_d) \in M \times N$. Two edge cases make unconstrained iteration over $M \times N$
@@ -68,45 +69,62 @@ and amended formulations.
     every zone of the non-degenerate 3-zone, 6-stop instance `sampleDeliveryInstance` with
     `k = paperDefaultK = 3`: each 2-stop zone has `M = N`, `(M ∩ N).Nonempty`, diagonal
     infeasibility in `M ×ˢ N`, and `2` feasible distinct off-diagonal pairs.
-- **Formalized statement**: Return `[v]` directly for singleton zones
-  (`Papers.arxiv_2302_02102.alg1ZoneStopSequence_singleton`), and for $|s_i| \geq 2$ and $k \geq 2$ filter
-  candidate pairs to `Papers.arxiv_2302_02102.distinctEndpointPairs M N` ($v_o \neq v_d$). This filtered
-  candidate pair set is guaranteed nonempty (`Papers.arxiv_2302_02102.alg1_distinctEndpointPairs_nonempty`)
-  and yields a Path-ILP feasible optimal intra-zone stop sequence minimizing travel time over all
-  distinct endpoint pairs (`Papers.arxiv_2302_02102.alg1ZoneStopSequence_optimal`).
+- **Formalized statement**: Filter candidate pairs to `Papers.arxiv_2302_02102.distinctEndpointPairs M N`
+  ($v_o \neq v_d$), optimizing over all distinct endpoint pairs whenever
+  `distinctEndpointPairs M N` is nonempty (`alg1ZoneStopSequence_optimal_of_nonempty`, covering
+  every $|s_i| \geq 2$, $k \geq 2$ via `alg1_distinctEndpointPairs_nonempty` as well as $k = 1$ with
+  $M \neq N$, witnessed by `sampleDeliveryInstance_alg1_k1_distinct_witness`), and returning
+  `(I.zoneStopSet z).toList` (`[v]` for singleton zones, `alg1ZoneStopSequence_singleton`) when
+  `distinctEndpointPairs M N` is empty.
+
+### 3. Routine Modeling & Domain-Guard Choices
+
+Where Section 3 of `main.tex` leaves operational details implicit, the formalization makes explicit
+choices:
+- **Depot-to-zone Euclidean distance (Section 3.2, `line 182`)**: Heuristic 1 checks the `h` closest
+  zones by Euclidean distance from the depot (`stopCoord 0`) to each zone's centroid `zoneCentroid z`
+  (`zoneCentroidDistFromDepot`).
+- **Multi-package stop volumes (Section 3.3, `line 256`)**: `DeliveryInstance.packageDims` records
+  a `List (ℝ × ℝ × ℝ)` of `(depth, width, height)` triples per stop and `DeliveryInstance.stopVolume`
+  sums `depth × width × height` across all packages at the stop (`multiPackage_volume_reversal_witness`).
+- **Algorithm 1 boundary wrap-around (Section 3.2, `line 220`)**: `nextLocation` wraps the final
+  zone `s_n` back to depot `0` (`INIT`) along the anchored zone tour `(0, s_1, ..., s_n)`.
+- **Tie-breaking, rounding, and division guards**: `nearestLabeledStop` and `kSmallestFinset`
+  break ties deterministically; `prefixCount` rounds `p%` of stops via ceiling `min n ⌈n * p / 100⌉`;
+  and Eqs. (4)–(5) include explicit denominator positivity guards `0 < pPlus` and `0 < vPlus`
+  (`shouldReverseByServiceTime_iff_mul`, `shouldReverseByVolume_iff_mul`) to guard Lean totalized
+  division.
 
 ## Source & Attribution
 
 - **Title**: *Amazon Last-Mile Delivery Trajectory Prediction Using Hierarchical TSP with Customized Cost Matrix*
 - **Authors**: Xiaotong Guo, Baichuan Mo, Qingyi Wang
 - **Copyright**: Copyright © 2023 Xiaotong Guo, Baichuan Mo, Qingyi Wang (retained under CC BY 4.0; no separate verbatim copyright notice is printed in the LaTeX source)
-- **Source**: [https://arxiv.org/abs/2302.02102](https://arxiv.org/abs/2302.02102) (`arXiv:2302.02102`, source dated `2023-02-04` in `SOURCE_LICENSE.txt`; no DOI or external journal reference is supplied)
+- **Source**: [https://arxiv.org/abs/2302.02102](https://arxiv.org/abs/2302.02102) (`arXiv:2302.02102v1`, source dated `2023-02-04` in `SOURCE_LICENSE.txt`; no DOI or external journal reference is supplied)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work is provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 formalization (`Papers/arxiv_2302_02102.lean` and `Papers/arxiv_2302_02102/*.lean`) and companion documentation (`README.md`) are an AI-generated adaptation translating and formalizing the mathematical definitions, integer linear programming formulations, heuristics, algorithms, and route-processing properties from the source preprint into Lean 4, including repaired constraints for the two source discrepancies documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 formalization (`Papers/arxiv_2302_02102/*.lean`) and companion documentation (`README.md`) are an AI-generated adaptation translating and formalizing the mathematical definitions, integer linear programming formulations, heuristics, algorithms, and route-processing properties from the source preprint into Lean 4, including repaired constraints for the two source discrepancies documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized Scope**: All formal mathematical definitions, optimization problems, cost-matrix heuristics, algorithmic pipelines, and structural theorems in Section 3 (`\label{sec_data}`, Tour-TSP `\label{eq:Tour_TSP}`, customized zone cost heuristics 1–3, Path-TSP `\label{eq:Path_TSP}`, Algorithm 1 `\label{alg1}`, and Section 3.3 post-processing `\label{sec_post_process}`) of `main.tex` are formalized faithfully on canonical `EuclideanSpace ℝ (Fin 2)`, `Matrix`, `Finset`, `List`, and `Digraph` carriers.
+- **Formalized Scope**: All formal mathematical definitions, optimization problems, cost-matrix heuristics, algorithmic pipelines, and structural theorems in Section 3 (Data, Tour-TSP, customized zone cost heuristics 1–3, Path-TSP, Algorithm 1, and Section 3.3 post-processing) of `main.tex` are formalized faithfully on canonical `EuclideanSpace ℝ (Fin 2)`, `Matrix`, `Finset`, `List`, and `Digraph` carriers.
 - **Repairs for Source Discrepancies**: Literal Eqs. (3f)–(3g) and the unfiltered `M × N` loop of Algorithm 1 in Section 3.2 admit no feasible solutions in general; both are formally disproved and repaired cleanly (see `## Formalization Notes`).
-- **Out of Scope of Formal Proof**: Empirical dataset frequencies and Amazon Challenge experiments on the 6,112 routes (Sections 1, 2, 3.1 lines 130–136, and 4), machine learning architecture discussions, external solver engineering notes (GLPK, Julia/JuMP, Cython), and the `%`-commented scoring formula at `lines 270–274` of `main.tex` (which is excluded from compilation in the PDF).
-- **Routine Formalization Choices**: Where the paper leaves routine operational details unspecified—tie-breaking among equidistant labeled stops (`fillMissingZoneId`), tie-breaking on the `k`-closest candidate sets (`kSmallestFinset`), integer rounding for `p%` of stops (ceiling `prefixCount`), and explicit denominator positivity guards `p^+ > 0`, `v^+ > 0` in Eqs. (4)–(5) (`shouldReverseByServiceTime_iff_mul`, `shouldReverseByVolume_iff_mul`)—explicit standard choices and guards are used so that totalized Lean division never introduces vacuous reversals.
+- **Empirical & Implementation Prose**: Sections 1, 2, 3.1 (`lines 130–136`), and 4 present empirical Amazon Challenge dataset frequencies, Cython/Julia/JuMP/GLPK engineering notes, and experimental benchmarks containing no formal definitions or theorem/lemma statements; the `%`-commented draft lines `270–274` of `main.tex` are absent from the compiled manuscript.
 
 ## Section-to-Module Mapping
 
 | Paper section (`main.tex`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
-| General Tour-TSP & Path-TSP cutset/cycle/path foundations | `PaperLib.Optimization.TravelingSalesman.Tour`, `PaperLib.Optimization.TravelingSalesman.Path` | `tourCost`, `IsTourILPFeasible`, `isTourILPFeasible_iff_exists_directedCycle_head`, `exists_optimal_anchored_directedCycle`, `IsPathILPFeasible`, `isPathILPFeasible_iff_exists_directedPathFromTo`, `exists_optimal_directedPathFromTo` |
-| Section 3.1 (`\label{sec_data}`, `lines 105–137`), Zone IDs, Eq. (1), Figure 1, missing ID imputation | `Papers.arxiv_2302_02102.Zones` | `MajorZone`, `HasMajorDiffOne`, `InnerZone`, `innerZoneDist`, `HasInnerDiffOne`, `ZoneId`, `IsSameMajorZone`, `IsInnerAdjacent`, `IsMajorAdjacent`, `SatisfiesAdjacentRule`, `firstAppearanceZones`, `nearestLabeledStop`, `fillMissingZoneId`, `DeliveryInstance`, `zoneStopSet`, `zoneCentroid`, `sampleDeliveryInstance` |
-| Section 3.2 Tour-TSP (`\label{eq:Tour_TSP}`, `lines 146–190`) & Heuristics 1–3 (`(h, α, β, γ) = (9, 1.04, 3.8, 2.5)`) | `Papers.arxiv_2302_02102.ZoneTSP` | `IsAmongKClosestBy`, `IsKSmallestSubset`, `kSmallestFinset`, `DeliveryInstance.avgPairTravelTime`, `DeliveryInstance.zoneAvgTravelTime`, `ZoneHeuristicParams`, `paperDefaultZoneParams`, `DeliveryInstance.InDepotTopH`, `DeliveryInstance.modifiedZoneTravelTime`, `IsZoneTourFeasible`, `IsValidZoneSequence`, `exists_optimal_zoneSeq`, `optimalZoneSequence`, heuristic witnesses |
-| Section 3.2 Intra-Zone Path-TSP (`\label{eq:Path_TSP}`, `lines 190–210`) & Algorithm 1 (`\label{alg1}`, `lines 211–234`, `k = 3`) | `Papers.arxiv_2302_02102.IntraZonePath` | `IsLiteralEq3PathTSPFeasible`, `not_exists_literal_eq3_feasible`, `literal_eq3_fin3_counterexample`, `IsIntraZonePathFeasible`, `optimalIntraZonePath`, `paperDefaultK`, `entryCandidateSet`, `exitCandidateSet`, `distinctEndpointPairs`, `alg1_singleton_failure`, `alg1_pigeonhole_overlap`, `alg1_distinctEndpointPairs_nonempty`, `alg1ZoneStopSequence`, `completeStopSequence`, `firstAppearanceZones_completeStopSequence_eq`, `hierarchicalRouteStops` |
-| Section 3.3 Post-Processing (`\label{sec_post_process}`, `lines 240–264`), Eqs. (4)–(5) (`p = 15, θ = 1.22, η = 3`), Validity & Fallback, Full Pipeline | `Papers.arxiv_2302_02102.PostProcess` | `PostProcessParams`, `paperDefaultPostParams`, `DeliveryInstance.stopVolume`, `customerStops`, `reverseCustomerStops`, `naive_reverse_fails_validity`, `prefixCount`, `ShouldReverseByServiceTime`, `ShouldReverseByVolume`, `postProcessReversal`, `IsValidRouteSequence`, `zoneIdCmp`, `zoneIdLe`, `zoneSortedFallbackSequence`, `zoneSortedFallbackSequence_contiguous`, `applyPostProcessing`, `hierarchicalTSPPipeline`, `hierarchicalTSPPipeline_spec` |
-| Umbrella re-export | `Papers.arxiv_2302_02102` | Re-exports `Zones`, `ZoneTSP`, `IntraZonePath`, and `PostProcess` |
+| General Tour-TSP & Path-TSP cutset/cycle/path foundations | `PaperLib.Optimization.Combinatorial.TravelingSalesman.Tour`, `PaperLib.Optimization.Combinatorial.TravelingSalesman.Path` | `tourCost`, `IsTourILPFeasible`, `isTourILPFeasible_iff_exists_directedCycle_head`, `exists_optimal_anchored_directedCycle`, `IsPathILPFeasible`, `isPathILPFeasible_iff_exists_directedPathFromTo`, `exists_optimal_directedPathFromTo` |
+| Section 3.1 (`lines 105–137`), Zone IDs, Eq. (1), Figure 1, missing ID imputation | `Papers.arxiv_2302_02102.Zones` | `MajorZone`, `HasMajorDiffOne`, `InnerZone`, `innerZoneDist`, `HasInnerDiffOne`, `ZoneId`, `IsSameMajorZone`, `IsInnerAdjacent`, `IsMajorAdjacent`, `SatisfiesAdjacentRule`, `firstAppearanceZones`, `nearestLabeledStop`, `fillMissingZoneId`, `DeliveryInstance`, `zoneStopSet`, `zoneCentroid`, `sampleDeliveryInstance` |
+| Section 3.2 Tour-TSP (`lines 146–190`) & Heuristics 1–3 (`(h, α, β, γ) = (9, 1.04, 3.8, 2.5)`) | `Papers.arxiv_2302_02102.ZoneTSP` | `IsAmongKClosestBy`, `IsKSmallestSubset`, `kSmallestFinset`, `DeliveryInstance.avgPairTravelTime`, `DeliveryInstance.zoneAvgTravelTime`, `ZoneHeuristicParams`, `paperDefaultZoneParams`, `DeliveryInstance.InDepotTopH`, `DeliveryInstance.modifiedZoneTravelTime`, `IsZoneTourFeasible`, `IsValidZoneSequence`, `exists_optimal_zoneSeq`, `optimalZoneSequence`, heuristic witnesses |
+| Section 3.2 Intra-Zone Path-TSP (`lines 190–210`) & Algorithm 1 (`lines 211–234`, `k = 3`) | `Papers.arxiv_2302_02102.IntraZonePath` | `IsLiteralEq3PathTSPFeasible`, `not_exists_literal_eq3_feasible`, `literal_eq3_fin3_counterexample`, `IsIntraZonePathFeasible`, `optimalIntraZonePath`, `paperDefaultK`, `entryCandidateSet`, `exitCandidateSet`, `distinctEndpointPairs`, `alg1_singleton_failure`, `alg1_pigeonhole_overlap`, `alg1_distinctEndpointPairs_nonempty`, `alg1ZoneStopSequence`, `alg1ZoneStopSequence_optimal_of_nonempty`, `completeStopSequence`, `firstAppearanceZones_completeStopSequence_eq`, `hierarchicalRouteStops` |
+| Section 3.3 Post-Processing (`lines 240–264`), Eqs. (4)–(5) (`p = 15, θ = 1.22, η = 3`), Validity & Fallback, Full Pipeline | `Papers.arxiv_2302_02102.PostProcess` | `PostProcessParams`, `paperDefaultPostParams`, `DeliveryInstance.stopVolume`, `customerStops`, `reverseCustomerStops`, `naive_reverse_fails_validity`, `prefixCount`, `ShouldReverseByServiceTime`, `ShouldReverseByVolume`, `postProcessReversal`, `IsValidRouteSequence`, `zoneIdCmp`, `zoneIdLe`, `zoneSortedFallbackSequence`, `zoneSortedFallbackSequence_contiguous`, `applyPostProcessing`, `hierarchicalTSPPipeline`, `hierarchicalTSPPipeline_spec` |
 
 ## Building & Checking
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.arxiv_2302_02102'
+lake exe axioms --module 'Papers.arxiv_2302_02102.PostProcess'
 ```

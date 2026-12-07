@@ -25,7 +25,7 @@ public import TauCeti.Combinatorics.SimpleGraph.Sum
 
 Foundational definitions, chain predicates, concrete graph families, and structural classes for
 "Singleton Coalition Graph Chains" by Davood Bakhshesh, Michael A. Henning, and Dinabandhu
-Pradhan (`arXiv:2304.07606`).
+Pradhan (`arXiv:2304.07606v1`).
 
 ## Main declarations
 
@@ -44,21 +44,24 @@ Pradhan (`arXiv:2304.07606`).
 
 ## Source correspondence
 
-Formalizes Section 1 (`\label{ob:ob1}`, SP-graphs, SC-graphs, $G$-SC chains, $L_{\mathrm{SCC}}$),
-Section 2, Section 3,
-and Section 4 concrete graphs ($M_1, M_2, M_3, M_4$, and $(K_2 + \overline{K}_{n-2}) + e$) of
-`arXiv:2304.07606` (version pinned in `arXiv:2304.07606`).
+Formalizes Section 1 (`Observation 1`, `Singleton_Coalition_15_April_2023.tex:298-301`;
+SP-graphs, SC-graphs, $G$-SC chains, $L_{\mathrm{SCC}}$, lines 230--245), Section 2
+(Definitions 1--2, lines 282--315), Section 3 (Definitions 3--4, lines 347--535), and Section 4
+concrete graphs ($M_1, M_2, M_3, M_4$, and $(K_2 + \overline{K}_{n-2}) + e$, lines 777--936) of
+`arXiv:2304.07606v1` (`Singleton_Coalition_15_April_2023.tex`).
 
 ## Formalization Notes
 
-`\label{def-f2}` part (c) requires both $L_1 \ne \emptyset$ and $R_2 \ne \emptyset$, which
-excludes graphs with $L_2 \ne \emptyset$ and $L_1 = \emptyset$ or $R_2 = \emptyset$ (such as
-$K_3 \oplus K_3$). Both the literal family `IsInF2` (`IsInF23`) and the repaired family
-`IsInF2Repaired` (`IsInF23Repaired`) are provided here; explicit counterexamples are formalized in
-the downstream minimum-degree-two module.
+1. `observation_one` drops the unused `IsSingletonPartitionGraph G` and `x ≠ y` hypotheses from
+   Observation 1 (`Singleton_Coalition_15_April_2023.tex:298-301`) as a strict generalization.
+2. Definition 3(c) (`Singleton_Coalition_15_April_2023.tex:370-375`) requires both
+   $L_1 \ne \emptyset$ and $R_2 \ne \emptyset$, which excludes graphs with $L_2 \ne \emptyset$ and
+   $L_1 = \emptyset$ or $R_2 = \emptyset$ (such as $K_3 \oplus K_3$). Both the literal family
+   `IsInF2` (`IsInF23`) and the repaired family `IsInF2Repaired` (`IsInF23Repaired`) are provided
+   here; explicit counterexamples are formalized in `Papers.arxiv_2304_07606.MinDegreeTwo`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07606
 
@@ -109,7 +112,7 @@ lemma graphMinDegree_eq_of_iso [Fintype V] [Fintype W] {G : SimpleGraph V} {H : 
 
 end Helpers
 
-/-! ### 2. Singleton-Partition Graphs, Observation `\label{ob:ob1}`, and SC-Graphs -/
+/-! ### 2. Singleton-Partition Graphs, Observation 1, and SC-Graphs -/
 
 section SingletonCoalition
 
@@ -201,8 +204,8 @@ lemma isSingletonPartitionGraph_of_iso [Fintype V] [Fintype W] {G : SimpleGraph 
     IsSingletonPartitionGraph H :=
   (isSingletonPartitionGraph_iff_of_iso e).mp hG
 
-instance instDecidableIsSingletonPartitionGraph [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] : Decidable (IsSingletonPartitionGraph G) :=
+instance instDecidableIsSingletonPartitionGraph [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : Decidable (IsSingletonPartitionGraph G) :=
   decidable_of_iff
     (∀ u : V, G.IsUniversal u ∨
       ∃ v : V, G.IsCoalition (({u} : Finset V) : Set V) (({v} : Finset V) : Set V))
@@ -251,7 +254,7 @@ theorem observation_one {G : SimpleGraph V} {x y : V} (hx : ¬ G.IsUniversal x)
 
 /-- The **singleton coalition graph** of `G` on `V`: two vertices `u` and `v` are adjacent if and
 only if `{u}` and `{v}` form a coalition in `G`. -/
-def singletonCoalitionGraph (G : SimpleGraph V) : SimpleGraph V where
+@[expose] def singletonCoalitionGraph (G : SimpleGraph V) : SimpleGraph V where
   Adj u v := G.IsCoalition ({u} : Set V) ({v} : Set V)
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨fun _ h ↦ Set.disjoint_singleton.mp h.1 rfl⟩
@@ -288,11 +291,11 @@ def singletonCoalitionGraphIso {G : SimpleGraph V} {H : SimpleGraph W} (e : G �
 
 @[simp]
 lemma singletonCoalitionGraphIso_apply {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
-    (u : V) : singletonCoalitionGraphIso e u = e u := rfl
+    (u : V) : singletonCoalitionGraphIso e u = e u := by rfl
 
 @[simp]
 lemma singletonCoalitionGraphIso_symm_apply {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
-    (w : W) : (singletonCoalitionGraphIso e).symm w = e.symm w := rfl
+    (w : W) : (singletonCoalitionGraphIso e).symm w = e.symm w := by rfl
 
 instance instDecidableRelSingletonCoalitionGraphAdj [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] : DecidableRel (singletonCoalitionGraph G).Adj :=
@@ -385,18 +388,18 @@ section Chains
 variable {V W : Type*}
 
 /-- The `i`-th iterated singleton coalition graph starting from `G`. -/
-def iterSingletonCoalitionGraph (G : SimpleGraph V) : ℕ → SimpleGraph V
+@[expose] def iterSingletonCoalitionGraph (G : SimpleGraph V) : ℕ → SimpleGraph V
   | 0 => G
   | i + 1 => singletonCoalitionGraph (iterSingletonCoalitionGraph G i)
 
 @[simp]
 lemma iterSingletonCoalitionGraph_zero (G : SimpleGraph V) :
-    iterSingletonCoalitionGraph G 0 = G := rfl
+    iterSingletonCoalitionGraph G 0 = G := by rfl
 
 @[simp]
 lemma iterSingletonCoalitionGraph_succ (G : SimpleGraph V) (i : ℕ) :
     iterSingletonCoalitionGraph G (i + 1) =
-      singletonCoalitionGraph (iterSingletonCoalitionGraph G i) := rfl
+      singletonCoalitionGraph (iterSingletonCoalitionGraph G i) := by rfl
 
 lemma iterSingletonCoalitionGraph_step_comm (G : SimpleGraph V) (i : ℕ) :
     iterSingletonCoalitionGraph (singletonCoalitionGraph G) i =
@@ -421,7 +424,7 @@ def iterSingletonCoalitionGraphIso {G : SimpleGraph V} {H : SimpleGraph W} (e : 
 
 @[simp]
 lemma iterSingletonCoalitionGraphIso_zero_apply {G : SimpleGraph V} {H : SimpleGraph W}
-    (e : G ≃g H) (u : V) : iterSingletonCoalitionGraphIso e 0 u = e u := rfl
+    (e : G ≃g H) (u : V) : iterSingletonCoalitionGraphIso e 0 u = e u := by rfl
 
 /-- `G` has a maximal finite SC-chain of length `m` (`G_0 → G_1 → ... → G_m`) if `G_i` is an
 SP-graph for all `i < m` and `G_m` is not an SP-graph. -/
@@ -432,7 +435,7 @@ def IsMaxFiniteSCChain [Fintype V] (G : SimpleGraph V) (m : ℕ) : Prop :=
 lemma isMaxFiniteSCChain_def [Fintype V] (G : SimpleGraph V) (m : ℕ) :
     IsMaxFiniteSCChain G m =
       ((∀ i < m, IsSingletonPartitionGraph (iterSingletonCoalitionGraph G i)) ∧
-        ¬ IsSingletonPartitionGraph (iterSingletonCoalitionGraph G m)) := rfl
+        ¬ IsSingletonPartitionGraph (iterSingletonCoalitionGraph G m)) := by rfl
 
 lemma isMaxFiniteSCChain_unique [Fintype V] {G : SimpleGraph V} {m₁ m₂ : ℕ}
     (h₁ : IsMaxFiniteSCChain G m₁) (h₂ : IsMaxFiniteSCChain G m₂) : m₁ = m₂ := by
@@ -537,7 +540,7 @@ def HasMaxSCChain1 [Fintype V] {W₁ : Type*} (G : SimpleGraph V) (H₁ : Simple
 
 lemma hasMaxSCChain1_def [Fintype V] {W₁ : Type*} (G : SimpleGraph V) (H₁ : SimpleGraph W₁) :
     HasMaxSCChain1 G H₁ =
-      (IsMaxFiniteSCChain G 1 ∧ Nonempty (iterSingletonCoalitionGraph G 1 ≃g H₁)) := rfl
+      (IsMaxFiniteSCChain G 1 ∧ Nonempty (iterSingletonCoalitionGraph G 1 ≃g H₁)) := by rfl
 
 /-- Maximal length-2 `G`-SC chain `G → H₁ → H₂`. -/
 def HasMaxSCChain2 [Fintype V] {W₁ W₂ : Type*} (G : SimpleGraph V)
@@ -551,7 +554,7 @@ lemma hasMaxSCChain2_def [Fintype V] {W₁ W₂ : Type*} (G : SimpleGraph V)
     HasMaxSCChain2 G H₁ H₂ =
       (IsMaxFiniteSCChain G 2 ∧
         Nonempty (iterSingletonCoalitionGraph G 1 ≃g H₁) ∧
-        Nonempty (iterSingletonCoalitionGraph G 2 ≃g H₂)) := rfl
+        Nonempty (iterSingletonCoalitionGraph G 2 ≃g H₂)) := by rfl
 
 /-- Maximal length-3 `G`-SC chain `G → H₁ → H₂ → H₃`. -/
 def HasMaxSCChain3 [Fintype V] {W₁ W₂ W₃ : Type*} (G : SimpleGraph V)
@@ -567,7 +570,7 @@ lemma hasMaxSCChain3_def [Fintype V] {W₁ W₂ W₃ : Type*} (G : SimpleGraph V
       (IsMaxFiniteSCChain G 3 ∧
         Nonempty (iterSingletonCoalitionGraph G 1 ≃g H₁) ∧
         Nonempty (iterSingletonCoalitionGraph G 2 ≃g H₂) ∧
-        Nonempty (iterSingletonCoalitionGraph G 3 ≃g H₃)) := rfl
+        Nonempty (iterSingletonCoalitionGraph G 3 ≃g H₃)) := by rfl
 
 /-- Maximal length-4 `G`-SC chain `G → H₁ → H₂ → H₃ → H₄`. -/
 def HasMaxSCChain4 [Fintype V] {W₁ W₂ W₃ W₄ : Type*} (G : SimpleGraph V)
@@ -587,7 +590,7 @@ lemma hasMaxSCChain4_def [Fintype V] {W₁ W₂ W₃ W₄ : Type*} (G : SimpleGr
         Nonempty (iterSingletonCoalitionGraph G 1 ≃g H₁) ∧
         Nonempty (iterSingletonCoalitionGraph G 2 ≃g H₂) ∧
         Nonempty (iterSingletonCoalitionGraph G 3 ≃g H₃) ∧
-        Nonempty (iterSingletonCoalitionGraph G 4 ≃g H₄)) := rfl
+        Nonempty (iterSingletonCoalitionGraph G 4 ≃g H₄)) := by rfl
 
 /-- Maximal length-5 `G`-SC chain `G → H₁ → H₂ → H₃ → H₄ → H₅`. -/
 def HasMaxSCChain5 [Fintype V] {W₁ W₂ W₃ W₄ W₅ : Type*} (G : SimpleGraph V)
@@ -609,7 +612,7 @@ lemma hasMaxSCChain5_def [Fintype V] {W₁ W₂ W₃ W₄ W₅ : Type*} (G : Sim
         Nonempty (iterSingletonCoalitionGraph G 2 ≃g H₂) ∧
         Nonempty (iterSingletonCoalitionGraph G 3 ≃g H₃) ∧
         Nonempty (iterSingletonCoalitionGraph G 4 ≃g H₄) ∧
-        Nonempty (iterSingletonCoalitionGraph G 5 ≃g H₅)) := rfl
+        Nonempty (iterSingletonCoalitionGraph G 5 ≃g H₅)) := by rfl
 
 /-- Infinite `G`-SC chain `G → H → H → ⋯` stabilizing up to isomorphism from step `1` onward. -/
 def HasInfiniteConstSCChain [Fintype V] {W₁ : Type*} (G : SimpleGraph V)
@@ -621,7 +624,7 @@ lemma hasInfiniteConstSCChain_def [Fintype V] {W₁ : Type*} (G : SimpleGraph V)
     (H : SimpleGraph W₁) :
     HasInfiniteConstSCChain G H =
       ((∀ i : ℕ, IsSingletonPartitionGraph (iterSingletonCoalitionGraph G i)) ∧
-        ∀ i : ℕ, 1 ≤ i → Nonempty (iterSingletonCoalitionGraph G i ≃g H)) := rfl
+        ∀ i : ℕ, 1 ≤ i → Nonempty (iterSingletonCoalitionGraph G i ≃g H)) := by rfl
 
 /-- Infinite alternating `G`-SC chain `H₀ → H₁ → H₀ → H₁ → ⋯`. -/
 def HasInfiniteAltSCChain [Fintype V] {W₀ W₁ : Type*} (G : SimpleGraph V)
@@ -635,7 +638,7 @@ lemma hasInfiniteAltSCChain_def [Fintype V] {W₀ W₁ : Type*} (G : SimpleGraph
     HasInfiniteAltSCChain G H₀ H₁ =
       ((∀ i : ℕ, IsSingletonPartitionGraph (iterSingletonCoalitionGraph G i)) ∧
         ∀ k : ℕ, Nonempty (iterSingletonCoalitionGraph G (2 * k) ≃g H₀) ∧
-          Nonempty (iterSingletonCoalitionGraph G (2 * k + 1) ≃g H₁)) := rfl
+          Nonempty (iterSingletonCoalitionGraph G (2 * k + 1) ≃g H₁)) := by rfl
 
 lemma HasMaxSCChain1.sccLength_eq [Fintype V] {W₁ : Type*} {G : SimpleGraph V}
     {H₁ : SimpleGraph W₁} (h : HasMaxSCChain1 G H₁) : sccLength G = 1 :=
@@ -757,7 +760,7 @@ section ConcreteGraphs
 
 /-- Graph on `Fin n` obtained from `K_1 ∪ K_{n-1}` by adding a single edge joining vertex `0` to
 vertex `1` (used for `n ≥ 3`). -/
-def pendantCompleteGraph (n : ℕ) : SimpleGraph (Fin n) where
+@[expose] def pendantCompleteGraph (n : ℕ) : SimpleGraph (Fin n) where
   Adj u v := u ≠ v ∧ ((0 < u.1 ∧ 0 < v.1) ∨ (u.1 = 0 ∧ v.1 = 1) ∨ (u.1 = 1 ∧ v.1 = 0))
   symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, by tauto⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -773,7 +776,8 @@ instance instDecidableRelPendantCompleteGraphAdj (n : ℕ) :
     (u ≠ v ∧ ((0 < u.1 ∧ 0 < v.1) ∨ (u.1 = 0 ∧ v.1 = 1) ∨ (u.1 = 1 ∧ v.1 = 0)))
 
 /-- Symmetric adjacency predicate on `Fin n` for index pair `(a, b)`. -/
-def pairNatAdj (a b : ℕ) {n : ℕ} (u v : Fin n) : Prop := (u.1 = a ∧ v.1 = b) ∨ (u.1 = b ∧ v.1 = a)
+@[expose] def pairNatAdj (a b : ℕ) {n : ℕ} (u v : Fin n) : Prop :=
+  (u.1 = a ∧ v.1 = b) ∨ (u.1 = b ∧ v.1 = a)
 
 @[simp, grind =]
 lemma pairNatAdj_iff (a b : ℕ) {n : ℕ} (u v : Fin n) :
@@ -782,12 +786,13 @@ lemma pairNatAdj_iff (a b : ℕ) {n : ℕ} (u v : Fin n) :
 lemma pairNatAdj_symm {a b n : ℕ} {u v : Fin n} (h : pairNatAdj a b u v) : pairNatAdj a b v u :=
   h.elim (fun h1 ↦ Or.inr ⟨h1.2, h1.1⟩) fun h2 ↦ Or.inl ⟨h2.2, h2.1⟩
 
-instance instDecidablePairNatAdj (a b n : ℕ) (u v : Fin n) : Decidable (pairNatAdj a b u v) :=
+instance instDecidablePairNatAdj (a b n : ℕ) (u v : Fin n) :
+    Decidable (pairNatAdj a b u v) :=
   inferInstanceAs <| Decidable ((u.1 = a ∧ v.1 = b) ∨ (u.1 = b ∧ v.1 = a))
 
 /-- The 5-vertex graph `M_1` (house graph: 4-cycle `0-1-2-3-0` plus vertex `4` joined to `0` and
 `1`). -/
-def m1Graph : SimpleGraph (Fin 5) where
+@[expose] def m1Graph : SimpleGraph (Fin 5) where
   Adj u v := pairNatAdj 0 1 u v ∨ pairNatAdj 1 2 u v ∨ pairNatAdj 2 3 u v ∨
     pairNatAdj 3 0 u v ∨ pairNatAdj 0 4 u v ∨ pairNatAdj 1 4 u v
   symm := ⟨fun _ _ h ↦ h.imp pairNatAdj_symm fun h ↦ h.imp pairNatAdj_symm fun h ↦
@@ -805,7 +810,7 @@ instance instDecidableRelM1GraphAdj : DecidableRel m1Graph.Adj := fun u v ↦
     pairNatAdj 3 0 u v ∨ pairNatAdj 0 4 u v ∨ pairNatAdj 1 4 u v)
 
 /-- The 5-vertex graph `M_2`, obtained from `M_1` by adding the edge `{2, 4}`. -/
-def m2Graph : SimpleGraph (Fin 5) where
+@[expose] def m2Graph : SimpleGraph (Fin 5) where
   Adj u v := m1Graph.Adj u v ∨ pairNatAdj 2 4 u v
   symm := ⟨fun _ _ h ↦ h.imp (fun h1 ↦ h1.symm) pairNatAdj_symm⟩
   loopless := ⟨fun _ h ↦ h.elim (m1Graph.loopless.irrefl _) fun h2 ↦ by
@@ -820,7 +825,7 @@ instance instDecidableRelM2GraphAdj : DecidableRel m2Graph.Adj := fun u v ↦
 
 /-- The graph `M_3` on `Fin n` (`n ≥ 5`): triangle `{0, 1, 2}`, pendant edge `{0, 3}`, and
 pendant edges `{2, k}` for `4 ≤ k`. -/
-def m3Graph (n : ℕ) : SimpleGraph (Fin n) where
+@[expose] def m3Graph (n : ℕ) : SimpleGraph (Fin n) where
   Adj u v := u ≠ v ∧ ((u.1 < 3 ∧ v.1 < 3) ∨ (u.1 = 0 ∧ v.1 = 3) ∨ (u.1 = 3 ∧ v.1 = 0) ∨
     (u.1 = 2 ∧ 4 ≤ v.1) ∨ (v.1 = 2 ∧ 4 ≤ u.1))
   symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, by tauto⟩⟩
@@ -836,7 +841,7 @@ instance instDecidableRelM3GraphAdj (n : ℕ) : DecidableRel (m3Graph n).Adj := 
     (u.1 = 3 ∧ v.1 = 0) ∨ (u.1 = 2 ∧ 4 ≤ v.1) ∨ (v.1 = 2 ∧ 4 ≤ u.1)))
 
 /-- The graph `M_4` on `Fin n` (`n ≥ 6`), obtained from `M_3` by adding edge `{1, 4}`. -/
-def m4Graph (n : ℕ) : SimpleGraph (Fin n) where
+@[expose] def m4Graph (n : ℕ) : SimpleGraph (Fin n) where
   Adj u v := (m3Graph n).Adj u v ∨ (u.1 = 1 ∧ v.1 = 4) ∨ (u.1 = 4 ∧ v.1 = 1)
   symm := ⟨fun _ _ h ↦ h.elim (fun h1 ↦ Or.inl h1.symm) fun h2 ↦ Or.inr (by tauto)⟩
   loopless := ⟨fun _ h ↦ h.elim (fun h1 ↦ (m3Graph n).loopless.irrefl _ h1) fun h2 ↦ by omega⟩
@@ -850,7 +855,7 @@ instance instDecidableRelM4GraphAdj (n : ℕ) : DecidableRel (m4Graph n).Adj := 
   inferInstanceAs <| Decidable ((m3Graph n).Adj u v ∨ (u.1 = 1 ∧ v.1 = 4) ∨ (u.1 = 4 ∧ v.1 = 1))
 
 /-- Extra edge predicate on `Fin 2 ⊕ Fin m` joining `.inr 0` and `.inr 1`. -/
-def botEdgeAdj (m : ℕ) : Fin 2 ⊕ Fin m → Fin 2 ⊕ Fin m → Prop
+@[expose] def botEdgeAdj (m : ℕ) : Fin 2 ⊕ Fin m → Fin 2 ⊕ Fin m → Prop
   | .inr i, .inr j => (i.1 = 0 ∧ j.1 = 1) ∨ (i.1 = 1 ∧ j.1 = 0)
   | _, _ => False
 
@@ -875,7 +880,7 @@ instance instDecidableBotEdgeAdj (m : ℕ) (u v : Fin 2 ⊕ Fin m) :
 
 /-- The graph `(K_2 + \overline{K}_{n-2}) + e` on `Fin 2 ⊕ Fin (n - 2)` (`n ≥ 4`), obtained
 from `K_2.join \overline{K}_{n-2}` by adding one edge inside the independent set. -/
-def joinBotPlusEdgeGraph (n : ℕ) : SimpleGraph (Fin 2 ⊕ Fin (n - 2)) where
+@[expose] def joinBotPlusEdgeGraph (n : ℕ) : SimpleGraph (Fin 2 ⊕ Fin (n - 2)) where
   Adj u v := ((⊤ : SimpleGraph (Fin 2)).join (⊥ : SimpleGraph (Fin (n - 2)))).Adj u v ∨
     botEdgeAdj (n - 2) u v
   symm := ⟨fun u v h ↦ h.elim (fun h1 ↦ Or.inl h1.symm) fun h2 ↦ Or.inr (by
@@ -964,7 +969,7 @@ lemma isInF1_def (G : SimpleGraph V) :
         (Q.Nonempty → ∃ q₁ ∈ Q, ∃ q₂ ∈ Q, q₁ ≠ q₂) ∧
         G.neighborSet x = {y} ∧ G.neighborSet w = P ∪ Q ∧
         (∀ p ∈ P, ∀ u ∈ P ∪ Q, u ≠ p → G.Adj p u) ∧
-        (∀ q ∈ Q, G.Adj y q) ∧ (∀ q : Q, ¬ (G.induce Q).IsUniversal q)) := rfl
+        (∀ q ∈ Q, G.Adj y q) ∧ (∀ q : Q, ¬ (G.induce Q).IsUniversal q)) := by rfl
 
 lemma IsInF1.of_iso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) (hG : IsInF1 G) :
     IsInF1 H := by
@@ -1018,7 +1023,7 @@ lemma isInH1_def (H : SimpleGraph V) :
         (Q₁.Nonempty → ∃ q₁ ∈ Q₁, ∃ q₂ ∈ Q₁, q₁ ≠ q₂) ∧
         H.IsBipartiteWith {x₁, y₁} (P₁ ∪ {w₁} ∪ Q₁) ∧
         (∀ b ∈ P₁ ∪ {w₁} ∪ Q₁, H.Adj y₁ b) ∧
-        (∀ b ∈ P₁ ∪ {w₁} ∪ Q₁, H.Adj x₁ b ↔ b ∈ P₁ ∪ {w₁})) := rfl
+        (∀ b ∈ P₁ ∪ {w₁} ∪ Q₁, H.Adj x₁ b ↔ b ∈ P₁ ∪ {w₁})) := by rfl
 
 lemma IsInH1.of_iso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) (hG : IsInH1 G) :
     IsInH1 H := by
@@ -1065,7 +1070,7 @@ lemma isInF21_def [Fintype V] (G : SimpleGraph V) :
         x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ Disjoint ({x, y, z} : Set V) R₁ ∧
         {x, y, z} ∪ R₁ = Set.univ ∧ R₁.Nonempty ∧ G.neighborSet x = {y, z} ∧ ¬ G.Adj y z ∧
         (∀ r ∈ R₁, G.Adj y r ∧ G.Adj z r) ∧ graphMinDegree G = 2 ∧
-        (∀ v : V, ¬ G.IsUniversal v)) := rfl
+        (∀ v : V, ¬ G.IsUniversal v)) := by rfl
 
 lemma IsInF21.of_iso [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
     (hG : IsInF21 G) : IsInF21 H := by
@@ -1100,7 +1105,7 @@ lemma isInF22_def [Fintype V] (G : SimpleGraph V) :
         {x, y, z} ∪ L₁ ∪ R₁ = Set.univ ∧ L₁.Nonempty ∧ R₁.Nonempty ∧
         G.neighborSet x = {y, z} ∧ ¬ G.Adj y z ∧
         (∀ u ∈ L₁ ∪ R₁, G.Adj y u) ∧ (∀ r ∈ R₁, G.Adj z r) ∧ (∀ l ∈ L₁, ¬ G.Adj z l) ∧
-        G.IsClique L₁ ∧ graphMinDegree G = 2 ∧ (∀ v : V, ¬ G.IsUniversal v)) := rfl
+        G.IsClique L₁ ∧ graphMinDegree G = 2 ∧ (∀ v : V, ¬ G.IsUniversal v)) := by rfl
 
 lemma IsInF22.of_iso [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
     (hG : IsInF22 G) : IsInF22 H := by
@@ -1163,7 +1168,7 @@ lemma isInF23Core_def [Fintype V] (G : SimpleGraph V) (x y z : V)
         (G.Adj y z ∧
           (∀ l ∈ L₁, (∀ l' ∈ L₁, l' ≠ l → G.Adj l l') ∨ (∀ r₂ ∈ R₂, G.Adj l r₂)) ∧
           (∀ r₂ ∈ R₂, (∀ l ∈ L₁, G.Adj r₂ l) ∨ (∀ r₂' ∈ R₂, r₂' ≠ r₂ → G.Adj r₂ r₂')))) ∧
-      graphMinDegree G = 2 ∧ (∀ v : V, ¬ G.IsUniversal v)) := rfl
+      graphMinDegree G = 2 ∧ (∀ v : V, ¬ G.IsUniversal v)) := by rfl
 
 private lemma IsInF23Core.of_iso [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) {x y z : V} {L₁ R₁ R₂ L₂ W₀ : Set V}
@@ -1221,7 +1226,7 @@ private lemma IsInF23Core.of_iso [Fintype V] [Fintype W] {G : SimpleGraph V} {H 
           exact e.map_adj_iff.mpr (r2r2 r₂' hr₂' fun heq ↦ hne (congrArg e heq))
   · exact hnu (e.symm v) ((isUniversal_map_iff e (e.symm v)).mp (by simpa using hv))
 
-/-- Literal compiled `\label{def-f2}` part (c) subfamily
+/-- Literal compiled Definition 3(c) (`Singleton_Coalition_15_April_2023.tex:370-375`) subfamily
 $\mathcal{F}_2^3 \subseteq \mathcal{F}_2$. -/
 def IsInF23 [Fintype V] (G : SimpleGraph V) : Prop :=
   ∃ x y z : V, ∃ L₁ R₁ R₂ L₂ W : Set V,
@@ -1230,7 +1235,7 @@ def IsInF23 [Fintype V] (G : SimpleGraph V) : Prop :=
 lemma isInF23_def [Fintype V] (G : SimpleGraph V) :
     IsInF23 G =
       (∃ x y z : V, ∃ L₁ R₁ R₂ L₂ W : Set V,
-        L₁.Nonempty ∧ R₂.Nonempty ∧ IsInF23Core G x y z L₁ R₁ R₂ L₂ W) := rfl
+        L₁.Nonempty ∧ R₂.Nonempty ∧ IsInF23Core G x y z L₁ R₁ R₂ L₂ W) := by rfl
 
 /-- Repaired subfamily $\mathcal{F}_{2,\mathrm{rep}}^3$, relaxing $L_1 \ne \emptyset \wedge
 R_2 \ne \emptyset$ to $(L_1 \cup L_2) \ne \emptyset \wedge (R_2 \cup L_2) \ne \emptyset$. -/
@@ -1241,7 +1246,7 @@ def IsInF23Repaired [Fintype V] (G : SimpleGraph V) : Prop :=
 lemma isInF23Repaired_def [Fintype V] (G : SimpleGraph V) :
     IsInF23Repaired G =
       (∃ x y z : V, ∃ L₁ R₁ R₂ L₂ W : Set V,
-        (L₁ ∪ L₂).Nonempty ∧ (R₂ ∪ L₂).Nonempty ∧ IsInF23Core G x y z L₁ R₁ R₂ L₂ W) := rfl
+        (L₁ ∪ L₂).Nonempty ∧ (R₂ ∪ L₂).Nonempty ∧ IsInF23Core G x y z L₁ R₁ R₂ L₂ W) := by rfl
 
 lemma IsInF23.isInF23Repaired [Fintype V] {G : SimpleGraph V} (h : IsInF23 G) :
     IsInF23Repaired G := by
@@ -1268,7 +1273,7 @@ def IsInF2 [Fintype V] (G : SimpleGraph V) : Prop :=
   IsInF21 G ∨ IsInF22 G ∨ IsInF23 G
 
 lemma isInF2_def [Fintype V] (G : SimpleGraph V) :
-    IsInF2 G = (IsInF21 G ∨ IsInF22 G ∨ IsInF23 G) := rfl
+    IsInF2 G = (IsInF21 G ∨ IsInF22 G ∨ IsInF23 G) := by rfl
 
 /-- Repaired family $\mathcal{F}_{2,\mathrm{rep}} = \mathcal{F}_2^1 \cup \mathcal{F}_2^2 \cup
 \mathcal{F}_{2,\mathrm{rep}}^3$. -/
@@ -1276,7 +1281,7 @@ def IsInF2Repaired [Fintype V] (G : SimpleGraph V) : Prop :=
   IsInF21 G ∨ IsInF22 G ∨ IsInF23Repaired G
 
 lemma isInF2Repaired_def [Fintype V] (G : SimpleGraph V) :
-    IsInF2Repaired G = (IsInF21 G ∨ IsInF22 G ∨ IsInF23Repaired G) := rfl
+    IsInF2Repaired G = (IsInF21 G ∨ IsInF22 G ∨ IsInF23Repaired G) := by rfl
 
 lemma IsInF2.isInF2Repaired [Fintype V] {G : SimpleGraph V} (h : IsInF2 G) : IsInF2Repaired G :=
   h.imp id fun h23 ↦ h23.imp id IsInF23.isInF23Repaired
@@ -1322,7 +1327,7 @@ lemma isInH21_def (H : SimpleGraph V) :
         x' ≠ y' ∧ x' ≠ z' ∧ y' ≠ z' ∧ Disjoint ({x', y', z'} : Set V) R₁' ∧
         {x', y', z'} ∪ R₁' = Set.univ ∧ R₁'.Nonempty ∧
         H.IsClique {x', y', z'} ∧ H.IsIndepSet R₁' ∧
-        (∀ r ∈ R₁', H.Adj y' r ∧ H.Adj z' r)) := rfl
+        (∀ r ∈ R₁', H.Adj y' r ∧ H.Adj z' r)) := by rfl
 
 lemma IsInH21.of_iso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) (hG : IsInH21 G) :
     IsInH21 H := by
@@ -1354,7 +1359,7 @@ lemma isInH22_def (H : SimpleGraph V) :
         Disjoint ({x', y', z'} : Set V) L₁' ∧ Disjoint ({x', y', z'} : Set V) R₁' ∧
         {x', y', z'} ∪ R₁' ∪ L₁' = Set.univ ∧ R₁'.Nonempty ∧ L₁'.Nonempty ∧
         H.Adj y' x' ∧ H.Adj y' z' ∧ ¬ H.Adj x' z' ∧ H.IsIndepSet (L₁' ∪ R₁') ∧
-        (∀ r ∈ R₁', H.Adj y' r) ∧ (∀ l ∈ L₁', ¬ H.Adj y' l) ∧ (∀ l ∈ L₁', H.Adj z' l)) := rfl
+        (∀ r ∈ R₁', H.Adj y' r) ∧ (∀ l ∈ L₁', ¬ H.Adj y' l) ∧ (∀ l ∈ L₁', H.Adj z' l)) := by rfl
 
 lemma IsInH22.of_iso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) (hG : IsInH22 G) :
     IsInH22 H := by
@@ -1397,7 +1402,7 @@ lemma isInH23_def (H : SimpleGraph V) :
         {x', y', z'} ∪ L₁' ∪ R₁' ∪ R₂' ∪ W' = Set.univ ∧ W'.Nonempty ∧
         H.IsIndepSet (L₁' ∪ R₁' ∪ R₂' ∪ W') ∧ ¬ H.Adj x' y' ∧ ¬ H.Adj x' z' ∧
         (∀ w ∈ W', H.Adj x' w) ∧ (∀ u ∈ L₁' ∪ R₁' ∪ R₂', ¬ H.Adj x' u) ∧
-        (∀ u ∈ L₁' ∪ R₁' ∪ R₂', H.Adj y' u ∨ H.Adj z' u)) := rfl
+        (∀ u ∈ L₁' ∪ R₁' ∪ R₂', H.Adj y' u ∨ H.Adj z' u)) := by rfl
 
 lemma IsInH23.of_iso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) (hG : IsInH23 G) :
     IsInH23 H := by
@@ -1430,7 +1435,7 @@ def IsInH2 (H : SimpleGraph V) : Prop :=
   IsInH21 H ∨ IsInH22 H ∨ IsInH23 H
 
 lemma isInH2_def (H : SimpleGraph V) :
-    IsInH2 H = (IsInH21 H ∨ IsInH22 H ∨ IsInH23 H) := rfl
+    IsInH2 H = (IsInH21 H ∨ IsInH22 H ∨ IsInH23 H) := by rfl
 
 lemma IsInH21.iff_of_iso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     IsInH21 G ↔ IsInH21 H := ⟨IsInH21.of_iso e, IsInH21.of_iso e.symm⟩

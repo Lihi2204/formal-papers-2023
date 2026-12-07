@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omar Al Ghattas, Jiajun Bao, Daniel
-   Sanz-Alonso, "Ensemble Kalman Filters with Resampling", arXiv:2308.08751 (v1),
+   Sanz-Alonso, "Ensemble Kalman Filters with Resampling", arXiv:2308.08751 (v2),
    https://arxiv.org/abs/2308.08751, DOI: https://doi.org/10.1137/23M1594935. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ Proves deterministic rank and effective-dimension bounds for `sampleCov`, `kalma
 and `combinedAnalysisCov`, the $L^q$ operator-norm bound for the centered Bessel-corrected
 Gaussian sample covariance, block-matrix operator-norm and effective-dimension helpers, and the
 Gaussian sample cross-covariance $L^q$ bounds (`\label{lem:CrossCovarianceBound}`) for
-*Ensemble Kalman Filters with Resampling* (`arXiv:2308.08751v1`), using standard Lean axioms
+*Ensemble Kalman Filters with Resampling* (`arXiv:2308.08751v2`), using standard Lean axioms
 only.
 
 ## Main declarations

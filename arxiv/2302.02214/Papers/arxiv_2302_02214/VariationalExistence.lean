@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadja Gruber, Johannes Schwab, Sebastien
    Court, Elke Gizewski, Markus Haltmeier, "Variational multichannel multiclass segmentation
-   using unsupervised lifting with CNNs", arXiv:2302.02214 (v1),
+   using unsupervised lifting with CNNs", arXiv:2302.02214 (v2),
    https://arxiv.org/abs/2302.02214. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -93,7 +93,7 @@ Lebesgue volume, `K : ℕ` the number of lifted channels, `φ : FeatureMaps E Ω
 ## Source correspondence
 
 Formalizes the variational existence, feature-perturbation stability, and vanishing-regularisation
-convergence to `Q`-minimising solutions referenced in Section 2 (`arXiv:2302.02214v1`) and proved
+convergence to `Q`-minimising solutions referenced in Section 2 (`arXiv:2302.02214v2`) and proved
 in the companion framework of Gruber, Schwab, Court, Gizewski, and Haltmeier (2022).
 
 ## Formalization Notes
@@ -103,7 +103,7 @@ None.
 ## References
 
 * N. Gruber, J. Schwab, S. Court, E. Gizewski, M. Haltmeier, *Variational multichannel multiclass
-  segmentation using unsupervised lifting with CNNs*, arXiv:2302.02214v1 (2023).
+  segmentation using unsupervised lifting with CNNs*, arXiv:2302.02214v2 (2023).
 * N. Gruber, J. Schwab, S. Court, E. Gizewski, M. Haltmeier, *A Joint Variational Multichannel
   Multiphase Segmentation Framework*, arXiv:2202.04680 (2022).
 -/

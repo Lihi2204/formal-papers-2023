@@ -1,9 +1,0 @@
-✔ [7944/7950] Built Papers.arxiv_2312_02577.LucasNumber (5.6s)
-✔ [7946/7950] Built Papers.arxiv_2312_02577.MainResults (4.5s)
-✔ [7948/7950] Built Papers.arxiv_2312_02577.BasicTools (8.5s)
-Build completed successfully (7950 jobs).
-duplicate-declarations: checked 4 local modules and 6386 dependency modules; no duplicate declarations.
-axioms: audited 311 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.NumberField.matveev_reducedDegree_linearForm_log"]
-[«arxiv-2312-02577»/Papers_arxiv_2312_02577:default] Axiom audit: 1646 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.NumberTheory.DiophantineApproximation.Matveev.0.PaperLib.NumberField.matveev_reducedDegree_linearForm_log.megatheoremAx, propext]
--- Linting passed for «arxiv-2312-02577»/Papers_arxiv_2312_02577:default.

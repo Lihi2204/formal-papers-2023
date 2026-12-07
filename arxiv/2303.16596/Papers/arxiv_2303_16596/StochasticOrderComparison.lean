@@ -55,7 +55,7 @@ namespace Papers.arxiv_2303_16596
 open Filter Topology ProbabilityTheory.ConfigurationModel
 open scoped BigOperators ENNReal NNReal
 
-/-! ### 1. Finite $\varepsilon$-Transformation Chains and Lemma 3.14 -/
+/-! ### 1. Finite $\varepsilon$-Transformation Chains and Lemma C.5 -/
 
 /-- Application of a finite sequence of `(i, j, ε)` $\varepsilon$-transformations to a removal
 sequence `r`. -/
@@ -517,7 +517,7 @@ private lemma stochDomAlpha_approx {p : PMF ℕ} {α : ℝ} {r r' : ℕ → ℝ}
       ge_of_tendsto' hv_lim fun n ↦ hv_le (φ n),
       ge_of_tendsto' he_lim fun n ↦ he_le (φ n)⟩
 
-/-- **Lemma 3.14** (`\label{characterization of alpha sequences order}`), extinction parameter:
+/-- **Lemma C.5** (`new.tex` lines 1388–1390), extinction parameter:
 for $\alpha$-sequences with `StochDomAlpha p r' r`, `etaParam p r' ≤ etaParam p r`. -/
 theorem etaParam_le_of_stochDomAlpha {p : PMF ℕ} {α : ℝ} {r r' : ℕ → ℝ} (hp0 : p 0 = 0)
     (hmean : Summable (fun j : ℕ ↦ (j : ℝ) * (p j).toReal))
@@ -525,7 +525,7 @@ theorem etaParam_le_of_stochDomAlpha {p : PMF ℕ} {α : ℝ} {r r' : ℕ → �
     etaParam p r' ≤ etaParam p r :=
   (stochDomAlpha_approx hp0 hmean hr hr' hdom).1
 
-/-- **Lemma 3.14**, vertex giant proportion: for $\alpha$-sequences with `StochDomAlpha p r' r`,
+/-- **Lemma C.5**, vertex giant proportion: for $\alpha$-sequences with `StochDomAlpha p r' r`,
 `giantVertexProp p r ≤ giantVertexProp p r'`. -/
 theorem giantVertexProp_le_of_stochDomAlpha {p : PMF ℕ} {α : ℝ} {r r' : ℕ → ℝ} (hp0 : p 0 = 0)
     (hmean : Summable (fun j : ℕ ↦ (j : ℝ) * (p j).toReal))
@@ -533,7 +533,7 @@ theorem giantVertexProp_le_of_stochDomAlpha {p : PMF ℕ} {α : ℝ} {r r' : ℕ
     giantVertexProp p r ≤ giantVertexProp p r' :=
   (stochDomAlpha_approx hp0 hmean hr hr' hdom).2.1
 
-/-- **Lemma 3.14**, edge giant proportion: for $\alpha$-sequences with `StochDomAlpha p r' r`,
+/-- **Lemma C.5**, edge giant proportion: for $\alpha$-sequences with `StochDomAlpha p r' r`,
 `giantEdgeProp p r ≤ giantEdgeProp p r'`. -/
 theorem giantEdgeProp_le_of_stochDomAlpha {p : PMF ℕ} {α : ℝ} {r r' : ℕ → ℝ} (hp0 : p 0 = 0)
     (hmean : Summable (fun j : ℕ ↦ (j : ℝ) * (p j).toReal))
@@ -541,9 +541,9 @@ theorem giantEdgeProp_le_of_stochDomAlpha {p : PMF ℕ} {α : ℝ} {r r' : ℕ �
     giantEdgeProp p r ≤ giantEdgeProp p r' :=
   (stochDomAlpha_approx hp0 hmean hr hr' hdom).2.2
 
-/-! ### 2. Theorem 1.18, Strict Critical Threshold Gap, and Erratum 6(a) -/
+/-! ### 2. Theorem A.4, Strict Critical Threshold Gap, and Formalization Note 6 -/
 
-/-- **Theorem 1.18** (`\label{theorem-comparison-rs}`): for any $\alpha$-sequences `r`, `r'`
+/-- **Theorem A.4** (`new.tex` lines 435–442): for any $\alpha$-sequences `r`, `r'`
 satisfying `StochDomAlpha p r' r`, top removal minimizes and bottom removal maximizes both
 `giantVertexProp` and `giantEdgeProp`, and `barAlphaCrit p ≤ underAlphaCrit p`. -/
 theorem stochastic_comparison_alphaSeq {p : PMF ℕ} {α : ℝ} {r r' : ℕ → ℝ} (hp0 : p 0 = 0)
@@ -675,7 +675,7 @@ private lemma exists_pmf_mul_top_ne_bottom {p : PMF ℕ} {α : ℝ} (hp0 : p 0 =
       mul_zero] at hj_eq
     linarith
 
-/-- Repaired strict critical threshold gap (`Theorem 1.18`, `new.tex` line 441): when `1 < nu` and
+/-- Repaired strict critical threshold gap (Theorem A.4, `new.tex` line 441): when `1 < nu` and
 no single degree carries probability `1` (`∀ d : ℕ, (p d).toReal < 1`),
 $\bar{\alpha}_c < \underline{\alpha}_c$. -/
 theorem barAlphaCrit_lt_underAlphaCrit {p : PMF ℕ} (hp0 : p 0 = 0)
@@ -811,9 +811,9 @@ theorem barAlphaCrit_lt_underAlphaCrit {p : PMF ℕ} (hp0 : p 0 = 0)
       exact hsum_lt)
   exact (alpha_lt_underAlphaCrit_iff hp0 hmean hα).mpr hnu_lt
 
-/-- **Erratum 6(a)** (`PMF.pure 3` witness for Theorem 1.18): `barAlphaCrit < underAlphaCrit`
-requires non-degeneracy (`∀ d : ℕ, (p d).toReal < 1`), since on `p = PMF.pure 3` we have
-`1 < nuOrigENNReal p` and `barAlphaCrit p = 1 / 2 = underAlphaCrit p`. -/
+/-- **Formalization note 6** (`PMF.pure 3` witness for Theorem A.4):
+`barAlphaCrit < underAlphaCrit` requires non-degeneracy (`∀ d : ℕ, (p d).toReal < 1`), since on
+`p = PMF.pure 3` we have `1 < nuOrigENNReal p` and `barAlphaCrit p = 1 / 2 = underAlphaCrit p`. -/
 theorem erratum_barAlphaCrit_eq_underAlphaCrit_pure3 :
     let p : PMF ℕ := PMF.pure 3
     p 0 = 0 ∧ Summable (fun j : ℕ ↦ (j : ℝ) * (p j).toReal) ∧
@@ -823,7 +823,7 @@ theorem erratum_barAlphaCrit_eq_underAlphaCrit_pure3 :
   obtain ⟨hp0, hmean, hnu, hbar, hunder, _⟩ := erratum_crit_sInf_pure3
   exact ⟨hp0, hmean, hnu, hbar, hunder, hbar.trans hunder.symm⟩
 
-/-! ### 3. Lemma 3.15 and Corollary 1.19 (General Stochastic Dominance Comparison) -/
+/-! ### 3. Lemma C.6 and Corollary A.4 (General Stochastic Dominance Comparison) -/
 
 private noncomputable def upperTailExcess (p : PMF ℕ) (r r' : ℕ → ℝ) (K : ℕ) : ℝ :=
   ∑' i : ℕ, if K ≤ i then (p i).toReal * (r' i - r i) else 0
@@ -832,7 +832,7 @@ private noncomputable def prefixMinExcess (p : PMF ℕ) (r r' : ℕ → ℝ) (ε
   | 0 => ε
   | K + 1 => min (prefixMinExcess p r r' ε K) (upperTailExcess p r r' (K + 1))
 
-/-- **Lemma 3.15** (`\label{Comparison in two arbitrary sequences of [0,1]}`): if `r` is an
+/-- **Lemma C.6** (`new.tex` lines 1403–1405): if `r` is an
 `α`-sequence, `r'` is an `(α + ε)`-sequence with `0 < ε`, and `StochDomAlpha p r r'`, then there
 exists an `ε`-sequence `δ` with `r + δ` an `(α + ε)`-sequence and `StochDomAlpha p (r + δ) r'`. -/
 theorem exists_delta_stochDomAlpha {p : PMF ℕ} {α ε : ℝ} {r r' : ℕ → ℝ} (hp0 : p 0 = 0)
@@ -1066,7 +1066,7 @@ private lemma giantProp_le_of_stochDomAlpha_general_aux {p : PMF ℕ} {r r' : �
           (giantEdgeProp_le_of_stochDomAlpha hp0 hmean hr'_alpha hrδ_alpha hδ_dom).trans
             (giantEdgeProp_anti hp0 hmean hr hrδ_rem hr_le)⟩
 
-/-- **Corollary 1.19** (`\label{general comparison}`), vertex giant proportion: for arbitrary
+/-- **Corollary A.4** (`new.tex` lines 445–447), vertex giant proportion: for arbitrary
 removal sequences `r, r' : ℕ → ℝ` with `StochDomAlpha p r r'`,
 `giantVertexProp p r' ≤ giantVertexProp p r`. -/
 theorem giantVertexProp_le_of_stochDomAlpha_general {p : PMF ℕ} {r r' : ℕ → ℝ} (hp0 : p 0 = 0)
@@ -1075,7 +1075,7 @@ theorem giantVertexProp_le_of_stochDomAlpha_general {p : PMF ℕ} {r r' : ℕ �
     giantVertexProp p r' ≤ giantVertexProp p r :=
   (giantProp_le_of_stochDomAlpha_general_aux hp0 hmean hr hr' hdom).1
 
-/-- **Corollary 1.19** (`\label{general comparison}`), edge giant proportion: for arbitrary
+/-- **Corollary A.4** (`new.tex` lines 445–447), edge giant proportion: for arbitrary
 removal sequences `r, r' : ℕ → ℝ` with `StochDomAlpha p r r'`,
 `giantEdgeProp p r' ≤ giantEdgeProp p r`. -/
 theorem giantEdgeProp_le_of_stochDomAlpha_general {p : PMF ℕ} {r r' : ℕ → ℝ} (hp0 : p 0 = 0)

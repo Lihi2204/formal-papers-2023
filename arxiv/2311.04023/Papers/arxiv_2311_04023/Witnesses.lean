@@ -17,7 +17,7 @@ public import Papers.arxiv_2311_04023.MainResults
 # Concrete Intended-Domain Witnesses
 
 Constructs concrete weight-dependent random connection models on $\mathbb{R}^d \times (0, 1)$
-and verifies the hypotheses and conclusions of Theorem 1 (`arXiv:2311.04023v2`) non-vacuously.
+and verifies the hypotheses and conclusions of Theorem 1 (`arXiv:2311.04023v3`) non-vacuously.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ and verifies the hypotheses and conclusions of Theorem 1 (`arXiv:2311.04023v2`) 
 ## Source correspondence
 
 - `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex`
-  (Sections 2–3, `arXiv:2311.04023v2`):
+  (Sections 2–3, `arXiv:2311.04023v3`):
   - Non-vacuous classical WDRCM instances of Theorem 1: `trivialZeroClassicalWDRCM`,
     `gilbertClassicalWDRCM`, `markWeightedClassicalWDRCM`.
 

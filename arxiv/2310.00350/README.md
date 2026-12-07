@@ -1,5 +1,7 @@
 # Cluster-Persistence for Weighted Graphs (`arXiv:2310.00350v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Omer Bobrowski** and **Primoz Skraba**, *Cluster-Persistence for Weighted Graphs* (`arXiv:2310.00350v1`), exported via `Papers/arxiv_2310_00350.lean` inside `namespace Papers.arxiv_2310_00350`.
 
 ## Scope

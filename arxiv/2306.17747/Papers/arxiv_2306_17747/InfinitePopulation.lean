@@ -4,8 +4,8 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tim Booker, Manuel Miranda, Jesús A. Moreno
    López, José María Ramos Fernández, Max Reddel, Valeria Widler, Filippo Zimmaro, Alberto
    Antonioni, The Anh Han, "Discriminatory or Samaritan -- which AI is needed for humanity? An
-   Evolutionary Game Theory Analysis of Hybrid Human-AI populations", arXiv:2306.17747 (v1),
-   https://arxiv.org/abs/2306.17747v1. Original paper copyright (c) 2023 the author(s), licensed
+   Evolutionary Game Theory Analysis of Hybrid Human-AI populations", arXiv:2306.17747 (v2),
+   https://arxiv.org/abs/2306.17747v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FieldSimp
 # Hybrid Human-AI Evolutionary Prisoner's Dilemma: Infinite-Population Replicator Dynamics
 
 Formalization of the well-mixed infinite-population replicator dynamics for hybrid human-AI
-populations (`arXiv:2306.17747v1`, Sections 2.3 and 3.3).
+populations (`arXiv:2306.17747v2`, Sections 2.3 and 3.3).
 
 ## Main results
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,12 +26,12 @@ Z_{B, B_{22} e_i} u\big)$
 on open $\Omega$ for $\delta > 1 + \vartheta$, together with its uniform inhomogeneous-norm step
 estimate (`step_XBi_of_IH_loc`), its homogeneous constant-$1$ Galilean specialization
 (`step_XBi_galilean_of_IH_loc`), and the compact-domain spatial partial induction helper
-(`partialXB_seminorm_le_of_step_on`) from Section 5 of `arXiv:2309.16350v1` under standard
+(`partialXB_seminorm_le_of_step_on`) from Section 5 of `arXiv:2309.16350v2` under standard
 Lean axioms.
 
 ## Source correspondence
 
-* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v1`):
+* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v2`):
   - Section 5 (`eq:commutator2`, `th:main_loc`): `step_XBi_of_IH_loc`,
     `step_XBi_galilean_of_IH_loc`, `partialXB_seminorm_le_of_step_on`.
 -/

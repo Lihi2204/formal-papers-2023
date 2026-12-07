@@ -48,21 +48,23 @@ Stoelinga (*Cost-damage analysis of attack trees*, `arXiv:2304.05812v1`):
 ## Source correspondence
 
 - `camready_heavy.tex` (`arXiv:2304.05812v1`, Section 4):
-  - `\label{def:cd}`: `CdAttackTree`, `CdAttackTree.totalCost`, `CdAttackTree.totalDamage`
-  - `\label{ex:bank2}`, `\label{fig:bank1}`: `FactoryNode`, `factoryAT`, `factoryCD`
-  - `\label{fig:dummy}`: `HigherUpLeftNode`, `higherUpLeftCD`, `higherUpMidCD`, `higherUpRightCD`
+  - Definition 4 (`camready_heavy.tex:359`): `CdAttackTree`, `CdAttackTree.totalCost`,
+    `CdAttackTree.totalDamage`
+  - Example 1 & Figure 1 (`camready_heavy.tex:153, 369`): `FactoryNode`, `factoryAT`, `factoryCD`
+  - Figure 2 (`camready_heavy.tex:391`): `HigherUpLeftNode`, `higherUpLeftCD`, `higherUpMidCD`,
+    `higherUpRightCD`
   - Section 4.1: `paretoMin`, `AttrPair`, `CdAttackTree.evalAttr`,
     `CdAttackTree.cdpf`, `CdAttackTree.dgc`, `CdAttackTree.cgd`
-  - `\label{eq:DgC}`, `\label{eq:CgD}`: `CdAttackTree.dgc_eq_sup_cdpf`,
+  - Equations (1)–(2) (`camready_heavy.tex:437–440`): `CdAttackTree.dgc_eq_sup_cdpf`,
     `CdAttackTree.cgd_eq_inf_cdpf`
-  - `\label{ex:bank3}`, `\label{eq:bankpf}`: `factory_cdpf`, `factory_dgc_two`
+  - Example 2 & Eq. (3) (`camready_heavy.tex:447–454`): `factory_cdpf`, `factory_dgc_two`
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_05812
 
@@ -76,7 +78,7 @@ def paretoMin {α : Type*} [Preorder α] (X : Set α) : Set α :=
 
 /-- Definitional unfolding of `paretoMin`. -/
 lemma paretoMin_def {α : Type*} [Preorder α] (X : Set α) :
-    paretoMin X = {x | Minimal (· ∈ X) x} := rfl
+    paretoMin X = {x | Minimal (· ∈ X) x} := by rfl
 
 /-- Membership characterization for `paretoMin`. -/
 @[simp, grind =]
@@ -131,7 +133,7 @@ instance instPartialOrder : PartialOrder AttrPair where
 
 /-- Characterization of `≤` on `AttrPair`. -/
 @[simp, grind =]
-theorem le_iff (p q : AttrPair) : p ≤ q ↔ p.cost ≤ q.cost ∧ q.damage ≤ p.damage := Iff.rfl
+theorem le_iff (p q : AttrPair) : p ≤ q ↔ p.cost ≤ q.cost ∧ q.damage ≤ p.damage := by rfl
 
 /-- Characterization of `<` on `AttrPair`. -/
 theorem lt_iff (p q : AttrPair) :
@@ -175,7 +177,7 @@ noncomputable def totalCost (C : CdAttackTree V) (x : C.tree.Attack) : NNReal :=
 
 /-- Definitional unfolding of `CdAttackTree.totalCost`. -/
 lemma totalCost_def (C : CdAttackTree V) (x : C.tree.Attack) :
-    C.totalCost x = ∑ v : C.tree.Bas, if x v then C.cost v else 0 := rfl
+    C.totalCost x = ∑ v : C.tree.Bas, if x v then C.cost v else 0 := by rfl
 
 /-- Total damage `d̂(x) = ∑_{v ∈ N} S(x, v) d(v)` of an attack `x` on `C`. -/
 noncomputable def totalDamage (C : CdAttackTree V) (x : C.tree.Attack) : NNReal :=
@@ -183,21 +185,22 @@ noncomputable def totalDamage (C : CdAttackTree V) (x : C.tree.Attack) : NNReal 
 
 /-- Definitional unfolding of `CdAttackTree.totalDamage`. -/
 lemma totalDamage_def (C : CdAttackTree V) (x : C.tree.Attack) :
-    C.totalDamage x = ∑ v : V, if C.tree.structureFun x v then C.damage v else 0 := rfl
+    C.totalDamage x = ∑ v : V, if C.tree.structureFun x v then C.damage v else 0 := by rfl
 
 /-- Total cost of the empty attack is zero. -/
 @[simp]
 theorem totalCost_bot (C : CdAttackTree V) : C.totalCost (fun _ ↦ false) = 0 := by
-  simp [totalCost_def]
+  simp [C.totalCost_def]
 
 /-- Total damage of the empty attack is zero. -/
 @[simp]
 theorem totalDamage_bot (C : CdAttackTree V) : C.totalDamage (fun _ ↦ false) = 0 := by
-  simp [totalDamage_def]
+  simp [C.totalDamage_def]
 
 /-- Total cost is monotone in the attack vector `x`. -/
 theorem totalCost_mono (C : CdAttackTree V) {x y : C.tree.Attack} (hxy : x ≤ y) :
     C.totalCost x ≤ C.totalCost y := by
+  rw [C.totalCost_def, C.totalCost_def]
   refine Finset.sum_le_sum fun v _ ↦ ?_
   by_cases hxv : x v = true
   · have hyv : y v = true := Bool.eq_true_of_true_le (hxv ▸ hxy v)
@@ -220,20 +223,20 @@ noncomputable def evalAttr (C : CdAttackTree V) (x : C.tree.Attack) : AttrPair :
 
 /-- Definitional unfolding of `CdAttackTree.evalAttr`. -/
 lemma evalAttr_def (C : CdAttackTree V) (x : C.tree.Attack) :
-    C.evalAttr x = ⟨C.totalCost x, C.totalDamage x⟩ := rfl
+    C.evalAttr x = ⟨C.totalCost x, C.totalDamage x⟩ := by rfl
 
 /-- Cost coordinate of `evalAttr`. -/
 @[simp]
 theorem evalAttr_cost (C : CdAttackTree V) (x : C.tree.Attack) :
-    (C.evalAttr x).cost = C.totalCost x := rfl
+    (C.evalAttr x).cost = C.totalCost x := by rfl
 
 /-- Damage coordinate of `evalAttr`. -/
 @[simp]
 theorem evalAttr_damage (C : CdAttackTree V) (x : C.tree.Attack) :
-    (C.evalAttr x).damage = C.totalDamage x := rfl
+    (C.evalAttr x).damage = C.totalDamage x := by rfl
 
 /-- Restriction of a cd-AT `C` to the sub-attack tree `C.tree.subtree v`. -/
-def subtree (C : CdAttackTree V) (v : V) : CdAttackTree (C.tree.subtreeNodes v) where
+@[expose] def subtree (C : CdAttackTree V) (v : V) : CdAttackTree (C.tree.subtreeNodes v) where
   tree := C.tree.subtree v
   cost b := C.cost ⟨b.1.1, b.2⟩
   damage w := C.damage w.1
@@ -243,7 +246,7 @@ noncomputable def cdpf (C : CdAttackTree V) : Set AttrPair :=
   paretoMin (Set.range C.evalAttr)
 
 /-- Definitional unfolding of `CdAttackTree.cdpf`. -/
-lemma cdpf_def (C : CdAttackTree V) : C.cdpf = paretoMin (Set.range C.evalAttr) := rfl
+lemma cdpf_def (C : CdAttackTree V) : C.cdpf = paretoMin (Set.range C.evalAttr) := by rfl
 
 /-- Maximum damage given cost constraint `U` (DgC): `sup {d̂(x) | ĉ(x) ≤ U}`.
 Using `sSup` on `ℝ≥0` is exact since the feasible set is finite and contains `fun _ ↦ false`. -/
@@ -253,7 +256,7 @@ noncomputable def dgc (C : CdAttackTree V) (U : NNReal) : NNReal :=
 /-- Definitional unfolding of `CdAttackTree.dgc`. -/
 lemma dgc_def (C : CdAttackTree V) (U : NNReal) :
     C.dgc U = sSup {d : NNReal | ∃ x : C.tree.Attack, C.totalCost x ≤ U ∧ C.totalDamage x = d} :=
-  rfl
+  by rfl
 
 /-- Minimal cost given damage constraint `L` (CgD): `inf {ĉ(x) | d̂(x) ≥ L}` as an element of
 `WithTop ℝ≥0` (`⊤` when infeasible, i.e., `L > d̂(1)`). -/
@@ -264,7 +267,7 @@ noncomputable def cgd (C : CdAttackTree V) (L : NNReal) : WithTop NNReal :=
 /-- Definitional unfolding of `CdAttackTree.cgd`. -/
 lemma cgd_def (C : CdAttackTree V) (L : NNReal) :
     C.cgd L = sInf ((fun x : C.tree.Attack ↦ (C.totalCost x : WithTop NNReal)) ''
-      {x : C.tree.Attack | L ≤ C.totalDamage x}) := rfl
+      {x : C.tree.Attack | L ≤ C.totalDamage x}) := by rfl
 
 /-- For any cost budget `U`, there exists an attack maximizing `totalDamage` within `U`. -/
 theorem exists_attack_dgc (C : CdAttackTree V) (U : NNReal) :
@@ -386,7 +389,7 @@ instance instFintypeFactoryNode : Fintype FactoryNode :=
   Fintype.ofEquiv (Fin 5) factoryNodeEquivFin.symm
 
 /-- Adjacency relation for `factoryAT`. -/
-def factoryAdj : FactoryNode → FactoryNode → Prop
+@[expose] def factoryAdj : FactoryNode → FactoryNode → Prop
   | .ps, .ca => True
   | .ps, .dr => True
   | .dr, .pb => True
@@ -409,7 +412,7 @@ lemma factory_acyclic : (Digraph.mk factoryAdj).IsAcyclic := by
   exact lt_irrefl _ (htr hvv)
 
 /-- Concrete five-node factory attack tree (`ps = OR(ca, dr)`, `dr = AND(pb, fd)`). -/
-def factoryAT : AttackTree FactoryNode where
+@[expose] def factoryAT : AttackTree FactoryNode where
   graph := ⟨factoryAdj⟩
   root := .ps
   nodeType
@@ -442,7 +445,7 @@ def factoryAT : AttackTree FactoryNode where
 
 /-- Cost and damage decoration on `factoryAT` with BAS costs `(1, 3, 2)` and node damages
 `(200, 0, 100, 0, 10)`. -/
-noncomputable def factoryCD : CdAttackTree FactoryNode where
+@[expose] noncomputable def factoryCD : CdAttackTree FactoryNode where
   tree := factoryAT
   cost b := match b.1 with
     | .ca => 1
@@ -632,13 +635,13 @@ instance instFintypeDummyLeftNode : Fintype DummyLeftNode :=
   Fintype.ofEquiv (Fin 3) dummyLeftNodeEquivFin.symm
 
 /-- Adjacency relation for `higherUpLeftAT`. -/
-def dummyLeftAdj : DummyLeftNode → DummyLeftNode → Prop
+@[expose] def dummyLeftAdj : DummyLeftNode → DummyLeftNode → Prop
   | .top, .left => True
   | .top, .right => True
   | _, _ => False
 
 /-- Three-node OR attack tree with root `top` over two BAS leaves `left` and `right`. -/
-def higherUpLeftAT : AttackTree DummyLeftNode where
+@[expose] def higherUpLeftAT : AttackTree DummyLeftNode where
   graph := ⟨dummyLeftAdj⟩
   root := .top
   nodeType | .top => .or | .left => .bas | .right => .bas

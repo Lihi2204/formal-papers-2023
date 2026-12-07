@@ -4,7 +4,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
    Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
-   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   Transport", arXiv:2307.00321 (v2), https://arxiv.org/abs/2307.00321. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2307_00321.Rounding
 # Euclidean Sinkhorn--Knopp Coordinate Updates, Algorithm 1, and Arithmetic Complexity
 
 Formalizes Section 3.2 (Equations (4)–(6), Algorithm 1 `main.tex:186-208`, and
-Proposition 1) of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321v1`):
+Proposition 1) of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321v2`):
 
 * `Papers.arxiv_2307_00321.rowPosSum`, `Papers.arxiv_2307_00321.colPosSum`: row and column
   piecewise-linear marginal sums $f_i(\lambda)$ and $g_j(\mu)$ in Equation (4), bridged to

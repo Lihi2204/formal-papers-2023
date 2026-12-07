@@ -121,7 +121,7 @@ lemma negLabelCount_le_card [Fintype ιL] (yL : ιL → ℝ) :
   classical
   exact (Finset.card_filter_le _ _).trans_eq Finset.card_univ
 
-/-- Big-$M$ formula `M(f) = 2 √(2f) max_{i ∈ [1, N]} ‖x^i‖ + 1` from Lemma `\label{theob}`. -/
+/-- Big-$M$ formula `M(f) = 2 √(2f) max_{i ∈ [1, N]} ‖x^i‖ + 1` from Lemma 1. -/
 noncomputable def bigMBound [Fintype ιL] [Fintype ιU] [Nonempty (ιL ⊕ ιU)]
     (xL : ιL → H) (xU : ιU → H) (f : ℝ) : ℝ :=
   2 * Real.sqrt (2 * f) * dataMaxNorm xL xU + 1

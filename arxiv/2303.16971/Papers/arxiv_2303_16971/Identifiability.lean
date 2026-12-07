@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk Tasche, "Sparse joint shift in
-   multinomial classification", arXiv:2303.16971 (v1), https://arxiv.org/abs/2303.16971, DOI:
+   multinomial classification", arXiv:2303.16971 (v3), https://arxiv.org/abs/2303.16971, DOI:
    https://doi.org/10.3934/fods.2024012. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Function.ConditionalLExpectation
 
 Formalizes identifiability, the binary conditional-variance rank characterization, statistical
 sufficiency, and inheritance of conditional distribution invariance for sparse joint shift (SJS)
-from Dirk Tasche, *Sparse joint shift in multinomial classification* (`arXiv:2303.16971v1`).
+from Dirk Tasche, *Sparse joint shift in multinomial classification* (`arXiv:2303.16971v3`).
 
 ## Main declarations
 
@@ -52,11 +52,11 @@ from Dirk Tasche, *Sparse joint shift in multinomial classification* (`arXiv:230
 
 ## Source correspondence
 
-* `SparseJointShift.tex` (`arXiv:2303.16971v1`): Section 4.2 and Appendix B.
+* `SparseJointShift.tex` (`arXiv:2303.16971v3`): Section 4.2 and Appendix B.
 
 ## Formalization Notes
 
-In Lemma 4.8 (`\label{le:binary}`, `arXiv:2303.16971v1`), for general `G ≠ ⊥`, `\label{eq:binary}`
+In Lemma 4.8 (`\label{le:binary}`, `arXiv:2303.16971v3`), for general `G ≠ ⊥`, `\label{eq:binary}`
 is equivalent to `0 < P[rank R = 2]` (`prob_condExpBayesMatrix_rank_eq_two_pos_iff`); the `= 1`
 equivalence holds when `G = ⊥` (`prob_condExpMatrix_rank_eq_two_eq_one_iff_of_bot`), while
 `P[rank R = 2] = 1 → P[P[A_1 | H] = P[A_1 | G]] < 1` holds for all `G ≤ H`

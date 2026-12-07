@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diego Cifuentes, Jan Draisma, Oskar
    Henriksson, Annachiara Korchmaros, Kaie Kubjas, "3D genome reconstruction from partially
-   phased Hi-C data", arXiv:2301.11764 (v1), https://arxiv.org/abs/2301.11764v1, DOI:
+   phased Hi-C data", arXiv:2301.11764 (v2), https://arxiv.org/abs/2301.11764v2, DOI:
    https://doi.org/10.1007/s11538-024-01263-7. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ This module formalizes the first three stages of the SNLC diploid 3D genome reco
 method (ChromSDE estimation of unambiguous beads, numerical algebraic geometry preliminary
 estimation of ambiguous beads with multi-system consensus selection, and global partially phased
 local optimization) from Cifuentes, Draisma, Henriksson, Korchmaros, and Kubjas,
-*3D genome reconstruction from partially phased Hi-C data* (`arXiv:2301.11764v1`), proved under
+*3D genome reconstruction from partially phased Hi-C data* (`arXiv:2301.11764v2`), proved under
 standard Lean axioms.
 
 ## Main declarations

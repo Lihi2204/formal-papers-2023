@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Achim Ilchmann, Jonas Kirchhoff, Manuel
    Schaller, "Port-Hamiltonian descriptor systems are relative generically controllable and
-   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v1, DOI:
+   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v2, DOI:
    https://doi.org/10.1007/s00498-024-00392-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Relative Genericity of Positive Definite Matrices and Port-Hamiltonian Matrix Pairs
 
-Lemmas 3.5–3.10 of Section 3 of `arXiv:2302.05156v1` (Ilchmann, Kirchhoff, and Schaller): Euclidean
+Lemmas 3.5–3.10 of Section 3 of `arXiv:2302.05156v2` (Ilchmann, Kirchhoff, and Schaller): Euclidean
 openness of positive definite matrices inside Hermitian matrices, relative genericity of definite
 matrices in semidefinite cones, unitary SVD block decompositions of Hamiltonian-symmetric pairs
 `(E, Q)` (`Eᴴ Q = Qᴴ E`), and relative genericity of full-rank and positive-definite pairs.
@@ -41,7 +41,7 @@ matrices in semidefinite cones, unitary SVD block decompositions of Hamiltonian-
 
 ## Formalization Notes
 
-* In Lemma 3.6 (`eq:proof3` of `arXiv:2302.05156v1`), the display writes unstarred `T E^* Q T` with
+* In Lemma 3.6 (`eq:proof3` of `arXiv:2302.05156v2`), the display writes unstarred `T E^* Q T` with
   bottom block height `ℓ - k`, whereas `E^* Q ∈ 𝕂^{n × n}` has `n - k` bottom rows and requires
   `T^*` on the left as in `eq:proof8`. `exists_counterexample_eq_proof3_unstarred` refutes unstarred
   `T E^* Q T` for all orthogonal SVD pairs `(P, T)` on a rational rank-`2` pair `E = Q`.

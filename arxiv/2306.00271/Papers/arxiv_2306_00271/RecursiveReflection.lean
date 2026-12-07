@@ -51,7 +51,7 @@ recurrence for RHEED/TRHEPD simulations from Section 2.2 of Kudo, Yamamoto, and 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_00271
 
@@ -62,7 +62,7 @@ section SliceDiscretization
 variable {n : Type*} [Fintype n]
 
 /-- Midpoint $\frac{z_i + z_{i+1}}{2}$ of slice `i` in the piecewise-constant approximation. -/
-noncomputable def sliceMidpoint (z : ℕ → ℝ) (i : ℕ) : ℝ :=
+@[expose] noncomputable def sliceMidpoint (z : ℕ → ℝ) (i : ℕ) : ℝ :=
   (z i + z (i + 1)) / 2
 
 /-- Definitional expansion of `sliceMidpoint`. -/
@@ -70,8 +70,8 @@ lemma sliceMidpoint_def (z : ℕ → ℝ) (i : ℕ) :
     sliceMidpoint z i = (z i + z (i + 1)) / 2 := rfl
 
 /-- Slice transfer matrix $\hat{A}_i = \exp((z_{i+1} - z_i) A((z_i + z_{i+1})/2))$ for slice `i`. -/
-noncomputable def sliceTransferMatrix [DecidableEq n] (U : ℝ → Matrix n n ℂ) (Γ : Matrix n n ℂ)
-    (z : ℕ → ℝ) (i : ℕ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
+@[expose] noncomputable def sliceTransferMatrix [DecidableEq n] (U : ℝ → Matrix n n ℂ)
+    (Γ : Matrix n n ℂ) (z : ℕ → ℝ) (i : ℕ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
   NormedSpace.exp (((z (i + 1) - z i : ℝ) : ℂ) • scatteringGen (U (sliceMidpoint z i)) Γ)
 
 /-- Definitional expansion of `sliceTransferMatrix`. -/
@@ -87,7 +87,7 @@ theorem isUnit_sliceTransferMatrix [DecidableEq n] (U : ℝ → Matrix n n ℂ) 
 
 /-- Cumulative bottom-to-top transfer matrix product
 $\hat{A}_{k-1} \hat{A}_{k-2} \cdots \hat{A}_0$ across the first `k` slices (`1` when `k = 0`). -/
-def totalTransferMatrix [DecidableEq n] (Ahat : ℕ → Matrix (n ⊕ n) (n ⊕ n) ℂ) :
+@[expose] def totalTransferMatrix [DecidableEq n] (Ahat : ℕ → Matrix (n ⊕ n) (n ⊕ n) ℂ) :
     ℕ → Matrix (n ⊕ n) (n ⊕ n) ℂ
   | 0 => 1
   | k + 1 => Ahat k * totalTransferMatrix Ahat k
@@ -173,7 +173,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 $\hat{R}_0 = \hat{Z}_0 \hat{X}_0^{-1}$ and
 $\hat{R}_{i+1} = (\hat{Z}_{i+1} + \hat{W}_{i+1}\hat{R}_i)
 (\hat{X}_{i+1} + \hat{Y}_{i+1}\hat{R}_i)^{-1}$ (`eq:ri1`). -/
-noncomputable def recursiveReflectionMatrix (Ahat : ℕ → Matrix (n ⊕ n) (n ⊕ n) ℂ) :
+@[expose] noncomputable def recursiveReflectionMatrix (Ahat : ℕ → Matrix (n ⊕ n) (n ⊕ n) ℂ) :
     ℕ → Matrix n n ℂ
   | 0 => (Ahat 0).toBlocks₂₁ * ((Ahat 0).toBlocks₁₁)⁻¹
   | i + 1 =>

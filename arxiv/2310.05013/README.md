@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2310.05013v1`
+# Formalization of `arXiv:2310.05013v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Xiang Li, Hanxiang Shen, Weiguo Gao, and Yingzhou Li,
-*Resource Efficient Boolean Function Solver on Quantum Computer* (`arXiv:2310.05013v1`,
+*Resource Efficient Boolean Function Solver on Quantum Computer* (`arXiv:2310.05013v3`,
 Quantum 8, 1500, 2024; DOI `10.22331/q-2024-10-10-1500`), inside `namespace Papers.arxiv_2310_05013`.
 
 ## Formalization Notes
 
-The following discrepancies in `main.tex` (`arXiv:2310.05013v1`)
+The following discrepancies in `main.tex` (`arXiv:2310.05013v3`)
 were identified during formalization under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`). Each entry cites the compiled source location, states the amended statement proved
 in Lean, and references a compiling counterexample demonstrating the discrepancy under the paper's
@@ -98,7 +100,7 @@ standing assumptions.
 - **Title**: *Resource Efficient Boolean Function Solver on Quantum Computer*
 - **Author(s)**: Xiang Li, Hanxiang Shen, Weiguo Gao, Yingzhou Li
 - **Copyright**: Copyright © 2023 Xiang Li, Hanxiang Shen, Weiguo Gao, Yingzhou Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.05013 (`arXiv:2310.05013v1`); DOI: https://doi.org/10.22331/q-2024-10-10-1500; Quantum 8, 1500 (2024)
+- **Source**: https://arxiv.org/abs/2310.05013 (`arXiv:2310.05013v3`); DOI: https://doi.org/10.22331/q-2024-10-10-1500; Quantum 8, 1500 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2305_18194.HypergeometricSums
 public import PaperLib.Probability.ProbabilityMassFunction.ProductDistribution
+import Papers.arxiv_2305_18194.Defs
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -41,13 +42,13 @@ This module formalizes the sound probabilistic constructions and identities in S
 5. **Exact univariate and bivariate marginals & $(p, q)$-moments** (`pq_fermiDirac_marginal_fst`,
    `pq_fermiDirac_mean_fst`, `pq_fermiDirac_var_fst`, `pq_fermiDirac_bivariate_marginal`,
    `pq_fermiDirac_mixed_moment`, `pq_fermiDirac_cov`) (repaired `main.tex:474-732`) live in
-   `Papers.«arxiv-2305.18194».FermiDiracMoments`.
+   `Papers.arxiv_2305_18194.FermiDiracMoments`.
 
 Formal disproofs of Theorems 3.1--3.5 and Section 3.2(b) live in
-`Papers.«arxiv-2305.18194».FermiDiracRefutations`.
+`Papers.arxiv_2305_18194.FermiDiracRefutations`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal
 
@@ -58,10 +59,10 @@ section SingleUrnUniform
 /-- Canonical single-urn $(p, q)$-uniform weight
 $p^{r - 1 - j} q^j / [r]_{p, q}$ on `Fin r` (repaired `main.tex:377-390`). -/
 noncomputable def singleUrnWeight (p q : ℝ) (r : ℕ) (j : Fin r) : ℝ :=
-  (p ^ (r - 1 - j.1) * q ^ j.1) / pqNumber p q r
+  (p ^ (r - 1 - j.1) * q ^ j.1) / QCalculus.pqInt p q r
 
 lemma singleUrnWeight_def (p q : ℝ) (r : ℕ) (j : Fin r) :
-    singleUrnWeight p q r j = (p ^ (r - 1 - j.1) * q ^ j.1) / pqNumber p q r :=
+    singleUrnWeight p q r j = (p ^ (r - 1 - j.1) * q ^ j.1) / QCalculus.pqInt p q r := by
   rfl
 
 /-- Verification that `singleUrnWeight p q r` satisfies `ProbabilityTheory.IsProbDist` for
@@ -69,12 +70,12 @@ $0 < p$, $0 \le q$, and $1 \le r$. -/
 lemma isProbDist_singleUrnWeight {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {r : ℕ} (hr : 1 ≤ r) :
     ProbabilityTheory.IsProbDist (singleUrnWeight p q r) := by
   rw [ProbabilityTheory.isProbDist_iff]
-  have hden : 0 < pqNumber p q r := pqNumber_pos hp hq hr
+  have hden : 0 < QCalculus.pqInt p q r := pqInt_pos_of_nonneg hp hq hr
   refine ⟨fun j ↦ ?_, ?_⟩
   · rw [singleUrnWeight_def]
     exact div_nonneg (mul_nonneg (pow_nonneg hp.le _) (pow_nonneg hq _)) hden.le
   · simp_rw [singleUrnWeight_def, ← Finset.sum_div]
-    rw [Fin.sum_univ_eq_sum_range (fun j ↦ p ^ (r - 1 - j) * q ^ j) r, ← pqNumber_def]
+    rw [Fin.sum_univ_eq_sum_range (fun j ↦ p ^ (r - 1 - j) * q ^ j) r, ← QCalculus.pqInt_def]
     exact div_self hden.ne'
 
 /-- Canonical `PMF (Fin r)` for the single-urn $(p, q)$-uniform distribution (`main.tex:376-391`
@@ -85,7 +86,8 @@ noncomputable def singleUrnPMF {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {r : ℕ}
 
 lemma toReal_singleUrnPMF_apply {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {r : ℕ} (hr : 1 ≤ r)
     (j : Fin r) :
-    ((singleUrnPMF hp hq hr) j).toReal = (p ^ (r - 1 - j.1) * q ^ j.1) / pqNumber p q r := by
+    ((singleUrnPMF hp hq hr) j).toReal =
+      (p ^ (r - 1 - j.1) * q ^ j.1) / QCalculus.pqInt p q r := by
   rw [singleUrnPMF,
     ProbabilityTheory.IsProbDist.toReal_toPMF_apply (isProbDist_singleUrnWeight hp hq hr),
     singleUrnWeight_def]
@@ -110,7 +112,7 @@ theorem charalambides_singleUrn_hasSum {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) {
   convert hgeom using 1
   have hsub : 1 - q ≠ 0 := sub_ne_zero.mpr hq1.ne'
   have h1q : 1 - q ^ r ≠ 0 := sub_ne_zero.mpr hqr1.ne'
-  have hnum := sub_mul_pqNumber 1 q r
+  have hnum := QCalculus.sub_mul_pqInt (1 : ℝ) q r
   simp only [one_pow] at hnum
   rw [← hnum]
   field_simp [hsub, h1q]
@@ -125,7 +127,7 @@ noncomputable def bernoulliSuccessProb (τ₁ τ₂ θ : ℝ) (i : ℕ) : ℝ :=
   (θ * τ₂ ^ i) / (τ₁ ^ i + θ * τ₂ ^ i)
 
 lemma bernoulliSuccessProb_def (τ₁ τ₂ θ : ℝ) (i : ℕ) :
-    bernoulliSuccessProb τ₁ τ₂ θ i = (θ * τ₂ ^ i) / (τ₁ ^ i + θ * τ₂ ^ i) :=
+    bernoulliSuccessProb τ₁ τ₂ θ i = (θ * τ₂ ^ i) / (τ₁ ^ i + θ * τ₂ ^ i) := by
   rfl
 
 lemma bernoulliSuccessProb_nonneg {τ₁ τ₂ θ : ℝ} (hτ₁ : 0 < τ₁) (hτ₂ : 0 < τ₂) (hθ : 0 < θ)
@@ -155,7 +157,7 @@ noncomputable def bernoulliTrialDist (τ₁ τ₂ θ : ℝ) (i : ℕ) : Fin 2 �
 
 lemma bernoulliTrialDist_def (τ₁ τ₂ θ : ℝ) (i : ℕ) :
     bernoulliTrialDist τ₁ τ₂ θ i =
-      ProbabilityTheory.binaryPrior (1 - bernoulliSuccessProb τ₁ τ₂ θ i) :=
+      ProbabilityTheory.binaryPrior (1 - bernoulliSuccessProb τ₁ τ₂ θ i) := by
   rfl
 
 lemma isProbDist_bernoulliTrialDist {τ₁ τ₂ θ : ℝ} (hτ₁ : 0 < τ₁) (hτ₂ : 0 < τ₂) (hθ : 0 < θ)
@@ -212,7 +214,7 @@ noncomputable def bernoulliSumDenom (τ₁ τ₂ θ : ℝ) (k : ℕ) : ℝ :=
   ∏ i : Fin (k + 1), (τ₁ ^ i.1 + θ * τ₂ ^ i.1)
 
 lemma bernoulliSumDenom_def (τ₁ τ₂ θ : ℝ) (k : ℕ) :
-    bernoulliSumDenom τ₁ τ₂ θ k = ∏ i : Fin (k + 1), (τ₁ ^ i.1 + θ * τ₂ ^ i.1) :=
+    bernoulliSumDenom τ₁ τ₂ θ k = ∏ i : Fin (k + 1), (τ₁ ^ i.1 + θ * τ₂ ^ i.1) := by
   rfl
 
 lemma bernoulliSumDenom_pos {τ₁ τ₂ θ : ℝ} (hτ₁ : 0 < τ₁) (hτ₂ : 0 < τ₂) (hθ : 0 < θ) (k : ℕ) :
@@ -235,25 +237,6 @@ lemma mem_support_bernoulliProdPMF (k : ℕ) {τ₁ τ₂ θ : ℝ} (hτ₁ : 0 
     x ∈ (bernoulliProdPMF k hτ₁ hτ₂ hθ).support := by
   rw [PMF.mem_support_iff, bernoulliProdPMF, ProbabilityTheory.prodPMF_apply]
   exact Finset.prod_ne_zero_iff.mpr fun i _ ↦ bernoulliTrialPMF_ne_zero hτ₁ hτ₂ hθ i.1 (x i)
-
-private lemma pqNumber_comm (p q : ℝ) (n : ℕ) : pqNumber p q n = pqNumber q p n := by
-  rw [pqNumber_def, pqNumber_def, ← Finset.sum_range_reflect]
-  refine Finset.sum_congr rfl fun j hj ↦ ?_
-  have hj_lt : j < n := Finset.mem_range.mp hj
-  have hsub : n - 1 - (n - 1 - j) = j := by omega
-  rw [hsub]
-  ring
-
-private lemma pqFactorial_comm (p q : ℝ) : ∀ n : ℕ, pqFactorial p q n = pqFactorial q p n
-  | 0 => rfl
-  | n + 1 => by rw [pqFactorial_succ, pqFactorial_succ, pqFactorial_comm p q n, pqNumber_comm]
-
-private lemma pqBinom_comm {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (m n : ℕ) :
-    pqBinom p q m n = pqBinom q p m n := by
-  rcases le_or_gt n m with hle | hlt
-  · rw [pqBinom_eq_factorial_div hp hq.le hle, pqBinom_eq_factorial_div hq hp.le hle,
-      pqFactorial_comm p q m, pqFactorial_comm p q n, pqFactorial_comm p q (m - n)]
-  · rw [pqBinom_eq_zero_of_lt p q hlt, pqBinom_eq_zero_of_lt q p hlt]
 
 private lemma sum_fin_val_eq_choose_two (k : ℕ) :
     ∑ i : Fin (k + 1), i.1 = (k + 1).choose 2 := by
@@ -497,7 +480,7 @@ theorem pq_bernoulli_sum_law (p q θ : ℝ) (hp : 0 < p) (hq : 0 < q) (hθ : 0 <
     ∀ k n : ℕ, n ≤ k + 1 →
       ∑ x : Fin (k + 1) → Fin 2 with binarySum x = n,
         ((bernoulliProdPMF k hp hq hθ) x).toReal =
-      pqBinom p q (k + 1) n *
+      QCalculus.pqBinom p q (k + 1) n *
         (θ ^ n * p ^ ((k + 1 - n).choose 2) * q ^ (n.choose 2)) /
         bernoulliSumDenom p q θ k := by
   intro k n _
@@ -515,7 +498,7 @@ theorem pq_bernoulli_sum_law (p q θ : ℝ) (hp : 0 < p) (hq : 0 < q) (hθ : 0 <
     refine Finset.sum_congr rfl fun x hx ↦ ?_
     rw [prod_bernoulli_weights_factor p q θ hq k n x (Finset.mem_filter.mp hx).2]
   rw [hsum_congr, ← qBinom_eq_sum_binary_desc (p / q) (k + 1) n, ← qBinom_eq_qAnalogue_qBinom,
-    ← pqBinom_eq_pow_mul_qBinom hq.ne' p, pqBinom_comm hq hp]
+    ← pqBinom_eq_pow_mul_qBinom hq.ne' p, QCalculus.pqBinom_comm q p]
   ring
 
 end BernoulliTrialsAndSumLaw
@@ -531,7 +514,8 @@ q^{\sum (k-j+1) x_j - \binom{n}{2}}}{\binom{k+1}{n}_{p, q}}$ on the band and $0$
 noncomputable def pqFermiDiracWeight (p q : ℝ) (k n : ℕ) (x : Fin k → Fin 2) : ℝ :=
   if n - 1 ≤ binarySum x ∧ binarySum x ≤ n then
     (p ^ (n * (k + 1 - n) - (weightedDescSum (fun j ↦ (x j : ℕ)) - n * (n - 1) / 2)) *
-      q ^ (weightedDescSum (fun j ↦ (x j : ℕ)) - n * (n - 1) / 2)) / pqBinom p q (k + 1) n
+      q ^ (weightedDescSum (fun j ↦ (x j : ℕ)) - n * (n - 1) / 2)) /
+      QCalculus.pqBinom p q (k + 1) n
   else 0
 
 lemma pqFermiDiracWeight_def (p q : ℝ) (k n : ℕ) (x : Fin k → Fin 2) :
@@ -539,8 +523,8 @@ lemma pqFermiDiracWeight_def (p q : ℝ) (k n : ℕ) (x : Fin k → Fin 2) :
       if n - 1 ≤ binarySum x ∧ binarySum x ≤ n then
         (p ^ (n * (k + 1 - n) - (weightedDescSum (fun j ↦ (x j : ℕ)) - n * (n - 1) / 2)) *
           q ^ (weightedDescSum (fun j ↦ (x j : ℕ)) - n * (n - 1) / 2)) /
-          pqBinom p q (k + 1) n
-      else 0 :=
+          QCalculus.pqBinom p q (k + 1) n
+      else 0 := by
   rfl
 
 lemma isProbDist_pqFermiDiracWeight {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {k n : ℕ}
@@ -551,10 +535,10 @@ lemma isProbDist_pqFermiDiracWeight {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {k n
   · rw [pqFermiDiracWeight_def]
     split_ifs
     · exact div_nonneg (mul_nonneg (pow_nonneg hp.le _) (pow_nonneg hq _))
-        (pqBinom_pos hp hq hnk).le
+        (pqBinom_pos_of_nonneg hp hq hnk).le
     · exact le_rfl
   · simp_rw [pqFermiDiracWeight_def, ← Finset.sum_filter, ← Finset.sum_div]
-    rw [← pq_hs1_band_repaired hp.ne' q hnk, div_self (pqBinom_pos hp hq hnk).ne']
+    rw [← pq_hs1_band_repaired hp.ne' q hnk, div_self (pqBinom_pos_of_nonneg hp hq hnk).ne']
 
 /-- Canonical `PMF (Fin k → Fin 2)` for the multivariate discrete $(p, q)$-Fermi--Dirac
 distribution of the first kind (`main.tex:406` repaired), via
@@ -665,7 +649,7 @@ theorem pq_bernoulli_cond_eq_fermiDirac {p q θ : ℝ} (hp : 0 < p) (hq : 0 < q)
         ((bernoulliProdPMF k hp hq hθ) z).toReal) =
       (p ^ (weightedDescSum (fun j ↦ (x j : ℕ)) - n * (n - 1) / 2) *
         q ^ (n * (k + 1 - n) - (weightedDescSum (fun j ↦ (x j : ℕ)) - n * (n - 1) / 2))) /
-        pqBinom p q (k + 1) n ∧
+        QCalculus.pqBinom p q (k + 1) n ∧
     ((bernoulliProdPMF k hp hq hθ)
         (Fin.snoc x ⟨n - binarySum x, by omega⟩)).toReal /
       (∑ z : Fin (k + 1) → Fin 2 with binarySum z = n,
@@ -711,11 +695,12 @@ theorem pq_bernoulli_cond_eq_fermiDirac {p q θ : ℝ} (hp : 0 < p) (hq : 0 < q)
       ((bernoulliProdPMF k hp hq hθ) xfull).toReal /
         (∑ z : Fin (k + 1) → Fin 2 with binarySum z = n,
           ((bernoulliProdPMF k hp hq hθ) z).toReal) =
-        (p ^ E * q ^ (n * (k + 1 - n) - E)) / pqBinom p q (k + 1) n := by
+        (p ^ E * q ^ (n * (k + 1 - n) - E)) / QCalculus.pqBinom p q (k + 1) n := by
     rw [hsum_eval, hnum_eval]
     have hden_ne : bernoulliSumDenom p q θ k ≠ 0 := (bernoulliSumDenom_pos hp hq hθ k).ne'
     have hfac_ne : θ ^ n * p ^ (k + 1 - n).choose 2 * q ^ n.choose 2 ≠ 0 := by positivity
-    have hbin_ne : pqBinom p q (k + 1) n ≠ 0 := (pqBinom_pos hp hq.le hnk).ne'
+    have hbin_ne : QCalculus.pqBinom p q (k + 1) n ≠ 0 :=
+      (pqBinom_pos_of_nonneg hp hq.le hnk).ne'
     have hdiv_pow : (p / q) ^ E = p ^ E / q ^ E := div_pow p q E
     have hqE : q ^ E ≠ 0 := pow_ne_zero E hq.ne'
     have hadd : n * (k + 1 - n) = (n * (k + 1 - n) - E) + E := (Nat.sub_add_cancel hE_le).symm
@@ -731,11 +716,13 @@ theorem pq_bernoulli_cond_eq_fermiDirac {p q θ : ℝ} (hp : 0 < p) (hq : 0 < q)
     ite_eq_left_iff.mpr (fun h ↦ (h hx).elim), ← pqBinom_inv hp hq hnk]
   set F := n * (k + 1 - n) - E
   have hadd : n * (k + 1 - n) = F + E := (Nat.sub_add_cancel hE_le).symm
-  have hbin_ne : pqBinom p q (k + 1) n ≠ 0 := (pqBinom_pos hp hq.le hnk).ne'
+  have hbin_ne : QCalculus.pqBinom p q (k + 1) n ≠ 0 :=
+    (pqBinom_pos_of_nonneg hp hq.le hnk).ne'
   have hp_ne : p ≠ 0 := hp.ne'
   have hq_ne : q ≠ 0 := hq.ne'
-  change p ^ E * q ^ F / pqBinom p q (k + 1) n =
-    p⁻¹ ^ F * q⁻¹ ^ E / ((p * q)⁻¹ ^ (n * (k + 1 - n)) * pqBinom p q (k + 1) n)
+  change p ^ E * q ^ F / QCalculus.pqBinom p q (k + 1) n =
+    p⁻¹ ^ F * q⁻¹ ^ E /
+      ((p * q)⁻¹ ^ (n * (k + 1 - n)) * QCalculus.pqBinom p q (k + 1) n)
   rw [inv_pow, inv_pow, mul_inv, mul_pow, inv_pow, inv_pow, hadd, pow_add, pow_add]
   field_simp [hbin_ne, hp_ne, hq_ne]
 

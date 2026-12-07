@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vishnu Murali, Ashutosh Trivedi, Majid
    Zamani, "Co-Buchi Barrier Certificates for Discrete-time Dynamical Systems",
-   arXiv:2311.07695, https://arxiv.org/abs/2311.07695. Original paper copyright (c) 2023 the
+   arXiv:2311.07695v1, https://arxiv.org/abs/2311.07695. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 # Discrete-Time Dynamical Systems, Barrier Certificates, and Co-Büchi Barrier Certificates
 
 This module formalizes Sections 2.2–2.4 and Section 3 of Murali, Trivedi, and Zamani,
-*Co-Büchi Barrier Certificates for Discrete-time Dynamical Systems* (`arXiv:2311.07695`,
+*Co-Büchi Barrier Certificates for Discrete-time Dynamical Systems* (`arXiv:2311.07695v1`,
 `main.tex:200-322`), together with the nondeterministic transition-system generalization used in
 Section 4 (`main.tex:355-397`).
 
@@ -180,7 +180,7 @@ theorem traces_le_uca_of_le_boundedUCA {X Q Symbol : Type*} (S : DiscreteSystem 
     (L : X → Symbol) (A : NA.Buchi Q Symbol) (k : ℕ)
     (h : S.traces L ≤ language (toBoundedUCA A k)) :
     S.traces L ≤ language (toUCA A) :=
-  h.trans (language_boundedUCA_le_uca A k)
+  fun _ hw ↦ language_boundedUCA_le_uca A k (h (show _ ∈ S.traces L from hw))
 
 /-- Corollary 2 (`cor:UCA_NBA`, `main.tex:255-258`): if `TR(\Sys, \Ll) ⊆ L(\Aa_c)`, then no trace
 of `\Sys` belongs to the language of the NBA `\Aa_b`. -/
@@ -188,7 +188,7 @@ theorem traces_disjoint_buchi_of_le_uca {X Q Symbol : Type*} [Finite Q] (S : Dis
     (L : X → Symbol) (A : NA.Buchi Q Symbol) (h : S.traces L ≤ language (toUCA A)) :
     ∀ w ∈ S.traces L, w ∉ language A := by
   intro w hw hmem
-  have huca : w ∈ language (toUCA A) := h hw
+  have huca : w ∈ language (toUCA A) := h (show w ∈ S.traces L from hw)
   rw [language_buchi_eq_compl_uca] at hmem
   exact hmem huca
 
@@ -404,7 +404,7 @@ theorem visitsAtMost_iff_counterSystem_isSafe {X : Type*} (S : DiscreteSystem X)
 /-! ### Nondeterministic transition systems (used for Sections 3–4) -/
 
 /-- A nondeterministic discrete-time transition system `(\hX, \hX_0, \hf)` (`main.tex:359-364`),
-generalizing `DiscreteSystem` to a transition relation `rel : X → X → Prop`. -/
+generalizing `DiscreteSystem` to a transition relation `rel : Set (X × X)`. -/
 @[ext]
 structure NondetSystem (X : Type*) where
   /-- The state set `\hX`. -/
@@ -414,9 +414,9 @@ structure NondetSystem (X : Type*) where
   /-- Initial states lie in the state set. -/
   init_subset : init ⊆ stateSet
   /-- The nondeterministic one-step transition relation. -/
-  rel : X → X → Prop
+  rel : Set (X × X)
   /-- Transitions preserve the state set. -/
-  rel_mapsTo : ∀ {x y : X}, x ∈ stateSet → rel x y → y ∈ stateSet
+  rel_mapsTo : ∀ {x y : X}, x ∈ stateSet → (x, y) ∈ rel → y ∈ stateSet
 
 namespace NondetSystem
 
@@ -427,7 +427,7 @@ structure IsStateSeq (xs : ωSequence X) : Prop where
   /-- The initial state lies in `S.init`. -/
   init_mem : xs 0 ∈ S.init
   /-- Consecutive states are related by `S.rel`. -/
-  rel_step : ∀ t : ℕ, S.rel (xs t) (xs (t + 1))
+  rel_step : ∀ t : ℕ, (xs t, xs (t + 1)) ∈ S.rel
 
 /-- Every state in a state sequence of `S` belongs to `S.stateSet`. -/
 theorem IsStateSeq.mem_stateSet {S : NondetSystem X} {xs : ωSequence X} (h : S.IsStateSeq xs)
@@ -446,9 +446,9 @@ structure IsCoBuchiBarrier (visitSet : Set X) (k : ℕ) (B : X → ℕ → ℝ) 
   /-- Strictly positive on `visitSet` at counter `k + 1`. -/
   exceed_pos : ∀ x ∈ visitSet, 0 < B x (k + 1)
   /-- Non-increasing on transitions landing outside `visitSet`. -/
-  step_not_mem : ∀ x ∈ S.stateSet, ∀ y, S.rel x y → ∀ i ≤ k, y ∉ visitSet → B y i - B x i ≤ 0
+  step_not_mem : ∀ x ∈ S.stateSet, ∀ y, (x, y) ∈ S.rel → ∀ i ≤ k, y ∉ visitSet → B y i - B x i ≤ 0
   /-- Non-increasing (with counter increment) on transitions landing inside `visitSet`. -/
-  step_mem : ∀ x ∈ S.stateSet, ∀ y, S.rel x y → ∀ i ≤ k, y ∈ visitSet → B y (i + 1) - B x i ≤ 0
+  step_mem : ∀ x ∈ S.stateSet, ∀ y, (x, y) ∈ S.rel → ∀ i ≤ k, y ∈ visitSet → B y (i + 1) - B x i ≤ 0
 
 /-- Nondeterministic version of Theorem 2 (`main.tex:302-318`, `main.tex:395-396`): a CBBC on a
 nondeterministic system `S` guarantees that every state sequence visits `visitSet` at most `k`
@@ -495,8 +495,8 @@ def DiscreteSystem.toNondetSystem {X : Type*} (S : DiscreteSystem X) : NondetSys
   stateSet := S.stateSet
   init := S.init
   init_subset := S.init_subset
-  rel x y := y = S.step x
-  rel_mapsTo hx hxy := hxy ▸ S.step_mapsTo hx
+  rel := { p : X × X | p.2 = S.step p.1 }
+  rel_mapsTo hx hxy := Eq.subst (motive := (· ∈ S.stateSet)) hxy.symm (S.step_mapsTo hx)
 
 /-! ### Co-Büchi Barrier Certificates (Definition 3.1 and Theorem 2) -/
 
@@ -527,8 +527,14 @@ theorem visitsAtMost_of_isCoBuchiBarrier {X : Type*} {S : DiscreteSystem X} {vis
     { init_not_mem := hB.init_not_mem
       init_mem := hB.init_mem
       exceed_pos := hB.exceed_pos
-      step_not_mem := fun x hx y hxy i hi hnot ↦ hxy ▸ hB.step_not_mem x hx i hi (hxy ▸ hnot)
-      step_mem := fun x hx y hxy i hi hmem ↦ hxy ▸ hB.step_mem x hx i hi (hxy ▸ hmem) }
+      step_not_mem := fun x hx y hxy i hi hnot ↦ by
+        have hy : y = S.step x := hxy
+        rw [hy] at hnot ⊢
+        exact hB.step_not_mem x hx i hi hnot
+      step_mem := fun x hx y hxy i hi hmem ↦ by
+        have hy : y = S.step x := hxy
+        rw [hy] at hmem ⊢
+        exact hB.step_mem x hx i hi hmem }
   have hxsn : S.toNondetSystem.IsStateSeq xs := ⟨hxs.init_mem, hxs.step_eq⟩
   exact NondetSystem.visitsAtMost_of_isCoBuchiBarrier hBn hxsn
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omar Al Ghattas, Jiajun Bao, Daniel
-   Sanz-Alonso, "Ensemble Kalman Filters with Resampling", arXiv:2308.08751 (v1),
+   Sanz-Alonso, "Ensemble Kalman Filters with Resampling", arXiv:2308.08751 (v2),
    https://arxiv.org/abs/2308.08751, DOI: https://doi.org/10.1137/23M1594935. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ Formalizes Theorem 3.1 (`\label{thm:MultiStepPOEnKFBounds}`), the deterministic 
 $\mathsf{REnKF}$ remark (`\label{as}`, `\eqref{eq:SRBounds}`), its zero-noise specialization,
 the sharp repair of `\eqref{eq:covtracebound}`, the standard-Lean-axioms disproof of the
 literal `\eqref{eq:covtracebound}` upper bound (`c₃ r₂(Σ^{(0)})`), and standing-hypothesis
-non-vacuity for *Ensemble Kalman Filters with Resampling* (`arXiv:2308.08751v1`), using standard
+non-vacuity for *Ensemble Kalman Filters with Resampling* (`arXiv:2308.08751v2`), using standard
 Lean axioms only.
 
 ## Main declarations

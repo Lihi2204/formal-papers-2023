@@ -38,7 +38,7 @@ the Section 5 uniqueness theorem of Bies and Cieślak (`arXiv:2303.12522`).
 ## Source correspondence
 
 * `main.tex`:
-  * Section 5, proof of Theorem 5.1 (identities preceding `\eqref{uniin2}` and `\eqref{uniin1}`).
+  * Section 5, proof of Theorem 5.1 (identities preceding Eqs. (40) and (41)).
 
 -/
 

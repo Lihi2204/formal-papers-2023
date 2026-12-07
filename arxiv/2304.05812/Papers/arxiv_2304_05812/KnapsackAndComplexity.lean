@@ -33,16 +33,21 @@ realization of monotone functions vanishing at `0`.
 
 - CDDP box (L494–496) & reductions (L498): `CddpSatisfiable`, `cddpSatisfiable_iff_le_dgc`,
   `cddpSatisfiable_iff_cgd_le`, `cddpSatisfiable_iff_exists_mem_cdpf`
-- `\label{thm:npcomplete}` (L500–502, Appendix B L1254–1264): `CddpInstance`, `encodeCddp`,
+- Theorem 1 (L500–502, Appendix B L1254–1264): `CddpInstance`, `encodeCddp`,
   `cddpLanguage_inNP`, `treelikeCddpLanguage_inNP`, `knapsackDecision_to_treelikeCddp`,
   `partitionToTreelikeCddp`, `treelikeCddpLanguage_isNPComplete`, `cddpLanguage_isNPComplete`
-- `\label{thm:increasing}` (L508–510, Appendix A `\label{app:increasing}` L1228–1252):
-  `increasingCdAT`, `increasingCdAT_basEquiv`, `increasingCdAT_totalDamage_eq`,
+- Theorem 2 (L508–510, Appendix A L1228–1252):
+  `increasingCdAT`, `increasingCdATBasEquiv`, `increasingCdAT_totalDamage_eq`,
   `increasing_counterexample_nonzero_bot`, `increasing_counterexample_empty`
 
 ## Formalization Notes
 
-- Theorem 2 (`\label{thm:increasing}`, L508–510) / Appendix A (L1233–1252): setting
+- Theorem 1 (`camready_heavy.tex:494-502`, Appendix B `1254-1264`): Turing-machine decision
+  languages `cddpLanguage` and `treelikeCddpLanguage` specialize `CddpInstance` weights and
+  thresholds from `ℝ≥0` to binary-encoded `ℕ` (`encodeCddp`), matching `BinaryKnapsack` and
+  standard finite computational encoding (rational instances reduce to `ℕ` by clearing
+  denominators).
+- Theorem 2 (`camready_heavy.tex:508–510`, Appendix A L1233–1252): setting
   `A_1 = \mathrm{AND}(\varnothing)` for `x^1 = 0`, `d(O_1) = f(x^1)` evaluates an empty
   conjunction to `1`; under Def. 1, internal gates need `≥ 1` child, so
   `B ≠ \varnothing` and `\hat{d}(0) = 0` (`CdAttackTree.totalDamage_bot`). Thus `X ≠ \varnothing`,
@@ -203,7 +208,7 @@ noncomputable def increasingCdAT (X : Type*) [Fintype X] [DecidableEq X] [Nonemp
               fun _ ↦ rfl⟩ }, cost := fun _ ↦ 0
     damage | .orGate j => f (e ⟨j.1 + 1, by omega⟩) - f (e ⟨j.1, by omega⟩) | _ => 0 }
 /-- Canonical bijection between the basic attack steps of `increasingCdAT` and `X`. -/
-noncomputable def increasingCdAT_basEquiv (X : Type*) [Fintype X] [DecidableEq X] [Nonempty X]
+noncomputable def increasingCdATBasEquiv (X : Type*) [Fintype X] [DecidableEq X] [Nonempty X]
     (f : (X → Bool) → NNReal) (hf : Monotone f) : (increasingCdAT X f hf).tree.Bas ≃ X where
   toFun | ⟨.bas x, _⟩ => x | ⟨.top, h⟩ | ⟨.orGate _, h⟩ | ⟨.andGate _, h⟩ => nomatch h
   invFun x := ⟨.bas x, rfl⟩
@@ -213,11 +218,11 @@ private lemma increasingCdAT_orGate_iff {X : Type*} [Fintype X] [DecidableEq X] 
     (f : (X → Bool) → NNReal) (hf : Monotone f) (x : X → Bool)
     (hkpos : 0 < ((increasingEnum f hf).symm x).1) (j : Fin (Fintype.card (X → Bool) - 1)) :
     (increasingCdAT X f hf).tree.structureFun
-      (fun b ↦ x (increasingCdAT_basEquiv X f hf b)) (.orGate j) = true ↔
+      (fun b ↦ x (increasingCdATBasEquiv X f hf b)) (.orGate j) = true ↔
       j.1 ≤ ((increasingEnum f hf).symm x).1 - 1 := by
   let m := Fintype.card (X → Bool); have hm2 : 2 ≤ m := two_le_card_bool_fun X
   let e := increasingEnum f hf; let C := increasingCdAT X f hf
-  let x' : C.tree.Attack := fun b ↦ x (increasingCdAT_basEquiv X f hf b)
+  let x' : C.tree.Attack := fun b ↦ x (increasingCdATBasEquiv X f hf b)
   let k : Fin m := e.symm x; have hkx : e k = x := e.apply_symm_apply x
   have hkpos' : 0 < k.1 := hkpos; have hklt : k.1 < m := k.isLt
   let i₀ : Fin (m - 1) := ⟨k.1 - 1, by omega⟩
@@ -245,13 +250,13 @@ private lemma increasingCdAT_orGate_iff {X : Type*} [Fintype X] [DecidableEq X] 
     have hik' : i.1 + 1 ≤ k.1 := Fin.le_def.mp hik; change j.1 ≤ k.1 - 1; omega
 /-- For any nonempty finite set `X` and any nondecreasing function `f : (X → Bool) → ℝ≥0` with
 `f (fun _ ↦ false) = 0`, the total damage function of `increasingCdAT X f hf` equals `f` under
-`increasingCdAT_basEquiv`. -/
+`increasingCdATBasEquiv`. -/
 theorem increasingCdAT_totalDamage_eq (X : Type*) [Fintype X] [DecidableEq X] [Nonempty X]
     (f : (X → Bool) → NNReal) (hf : Monotone f) (hf0 : f (fun _ ↦ false) = 0) (x : X → Bool) :
-    (increasingCdAT X f hf).totalDamage (fun b ↦ x (increasingCdAT_basEquiv X f hf b)) = f x := by
+    (increasingCdAT X f hf).totalDamage (fun b ↦ x (increasingCdATBasEquiv X f hf b)) = f x := by
   let m := Fintype.card (X → Bool); have hm2 : 2 ≤ m := two_le_card_bool_fun X
   let e := increasingEnum f hf; let C := increasingCdAT X f hf
-  let x' : C.tree.Attack := fun b ↦ x (increasingCdAT_basEquiv X f hf b)
+  let x' : C.tree.Attack := fun b ↦ x (increasingCdATBasEquiv X f hf b)
   let k : Fin m := e.symm x; have hkx : e k = x := e.apply_symm_apply x
   rcases Nat.eq_zero_or_pos k.1 with hk0 | hkpos
   · have hxbot : x = fun _ ↦ false := by
@@ -360,8 +365,10 @@ theorem cddpSatisfiable_iff_exists_mem_cdpf {V : Type*} [Fintype V] (C : CdAttac
   refine ⟨fun ⟨x, hxU, hxL⟩ ↦ ?_, fun ⟨p, hp, hpU, hpL⟩ ↦ ?_⟩
   · obtain ⟨p, hp, hple⟩ := exists_mem_paretoMin_le (Set.finite_range C.evalAttr) ⟨x, rfl⟩
     have hle := (AttrPair.le_iff p (C.evalAttr x)).mp hple
-    exact ⟨p, hp, hle.1.trans hxU, hxL.trans hle.2⟩
-  · rcases paretoMin_subset _ hp with ⟨x, hx⟩
+    rw [C.evalAttr_cost, C.evalAttr_damage] at hle
+    exact ⟨p, C.cdpf_def ▸ hp, hle.1.trans hxU, hxL.trans hle.2⟩
+  · rw [C.cdpf_def] at hp
+    rcases paretoMin_subset _ hp with ⟨x, hx⟩
     exact ⟨x, le_of_eq_of_le ((C.evalAttr_cost x).symm.trans (congrArg AttrPair.cost hx)) hpU,
       le_of_le_of_eq hpL ((C.evalAttr_damage x).symm.trans (congrArg AttrPair.damage hx)).symm⟩
 /-- Finite, binary-encodable instance of the Cost-Damage Decision Problem (`CDDP`). -/
@@ -631,9 +638,9 @@ private abbrev ple := pbin hf hg computableInPolyTime_le_unary
 private abbrev plt := pbin hf hg computableInPolyTime_lt_unary
 private abbrev pmod2 := pbin hf (pconst 2) computableInPolyTime_mod_unary
 end PolyTimeHelpers
-private lemma nodeTypeCode_bas : (nodeTypeEquivFinThree .bas).1 = 0 := rfl
-private lemma nodeTypeCode_or : (nodeTypeEquivFinThree .or).1 = 1 := rfl
-private lemma nodeTypeCode_and : (nodeTypeEquivFinThree .and).1 = 2 := rfl
+private lemma nodeTypeCode_bas : (nodeTypeEquivFinThree .bas).1 = 0 := by rfl
+private lemma nodeTypeCode_or : (nodeTypeEquivFinThree .or).1 = 1 := by rfl
+private lemma nodeTypeCode_and : (nodeTypeEquivFinThree .and).1 = 2 := by rfl
 private lemma list_range_add (a b : ℕ) :
     List.range (a + b) = List.range a ++ (List.range b).map (a + ·) := by
   induction b with | zero => simp | succ b ih =>

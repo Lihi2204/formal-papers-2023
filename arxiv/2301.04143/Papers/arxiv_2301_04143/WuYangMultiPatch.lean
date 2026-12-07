@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex S. Arvanitakis, "Topological defects
-   as lagrangian correspondences", arXiv:2301.04143 (v1), https://arxiv.org/abs/2301.04143v1, DOI:
+   as lagrangian correspondences", arXiv:2301.04143 (v3), https://arxiv.org/abs/2301.04143v3, DOI:
    https://doi.org/10.1103/PhysRevD.107.066016. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 # Multi-Patch Wu–Yang Invariance Modulo `2πℤ` and Cotangent Witness
 
 This module proves full partition-independence modulo `2πℤ` for `wuYangPartitionAction` across
-arbitrary refinements and patch choices (`alvarez1985topological`, `arXiv:2301.04143v1` Sec. 2),
+arbitrary refinements and patch choices (`alvarez1985topological`, `arXiv:2301.04143v3` Sec. 2),
 and constructs a concrete two-patch `WuYangPatchSystem` on `(T^* ℝ, ω)`, under standard Lean
 axioms.
 

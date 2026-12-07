@@ -1,5 +1,7 @@
 # On the Convergence of Stochastic Gradient Descent for Linear Inverse Problems in Banach Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **B. Jin and Z. Kereta**, *On the Convergence of Stochastic Gradient Descent for Linear Inverse Problems in Banach Spaces* (`arXiv:2302.05197v1`, compiled from `SGD.tex`).
 
 ## Source & Attribution

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,11 +16,11 @@ public import Papers.arxiv_2306_06159.FiveDimHodge
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 /-!
-# Appendix D Example 2 (`h^{1,1}=1, h^{1,3}=111`) for `arXiv:2306.06159v1`
+# Appendix D Example 2 (`h^{1,1}=1, h^{1,3}=111`) for `arXiv:2306.06159v2`
 
 Formalizes the first five-dimensional reflexive polytope example from Appendix D of
 Berglund--He--Heyes--Hirst--Jejjala--Lukas, *New Calabi--Yau Manifolds from Genetic Algorithms*
-(`arXiv:2306.06159v1`), proving reflexivity, dual polytope identification, lattice point and facet
+(`arXiv:2306.06159v2`), proving reflexivity, dual polytope identification, lattice point and facet
 interior counts (`123` primal, `7` dual, `6` facet-interior), exact Batyrev four-fold Hodge and
 Euler numbers `(h^{1,1}, h^{1,2}, h^{1,3}, h^{2,2}, χ) = (1, 0, 111, 492, 720)`, and membership in
 the `h^{1,1} = 1` and mirror `h^{3,1} = 1` classes under standard Lean axioms.

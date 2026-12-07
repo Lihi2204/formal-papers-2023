@@ -33,30 +33,34 @@ import Papers.arxiv_2302_10538.LasserreSystems
 /-!
 # Inner-Product Compatibility, Homomorphism Indistinguishability, and Lasserre Equivalences
 
-This module formalizes Section 6 (`sec:hi`) and Appendix B.4 (`app:hi`) together with the main
-equivalence theorems (`thm:summary`, `thm:summary-pos`) of `arXiv:2302.10538`:
+This module formalizes Section 4 (`sec:hi`) together with the main equivalence theorems
+(Theorems 3.1 and 3.2 / `thm:summary`, `thm:summary-pos`) of `final-theoretics.tex`
+(`arXiv:2302.10538v3`):
 * `InnerProductCompatible`, `innerProductCompatible_inLasserre`,
   `innerProductCompatible_inLasserrePlus`: inner-product compatibility for classes of
-  `(t, t)`-bilabelled graphs and proofs for $\mathcal{L}_t$ and $\mathcal{L}_t^+$ (`lem:ipc`).
+  `(t, t)`-bilabelled graphs and proofs for $\mathcal{L}_t$ and $\mathcal{L}_t^+$ (Lemma 4.5 /
+  `lem:ipc`).
 * `tensorSpan`, `homIndistBilabelled_iff_exists_sumPreserving_linearEquiv`: characterization of
   homomorphism indistinguishability over an inner-product compatible class containing
-  $\boldsymbol{J}$ via a sum-preserving linear isomorphism between tensor spans (`thm:ipc`).
+  $\boldsymbol{J}$ via a sum-preserving linear isomorphism between tensor spans (Theorem 4.6 /
+  `thm:ipc`).
 * `homIndistBilabelled_inLasserre_iff_partiallyTEquivalent`,
   `homIndistBilabelled_inLasserrePlus_iff_tEquivalent`: characterization of homomorphism
   indistinguishability over $\mathcal{L}_t$ and $\mathcal{L}_t^+$ via partial $t$-equivalence and
-  $t$-equivalence (`thm:hi-l`, `thm:hi-l-pos`).
+  $t$-equivalence (Theorems 4.3, 4.4 / `thm:hi-l`, `thm:hi-l-pos`).
 * `lasserreEquiv_tfae`, `lasserreEquiv_simple_tfae`, `lasserrePlusEquiv_tfae`,
   `lasserrePlusEquiv_simple_tfae`: the five equivalent characterizations of level-`t` Lasserre
-  feasibility without and with non-negativity constraints (`thm:summary`, `thm:summary-pos`).
+  feasibility without and with non-negativity constraints (Theorems 3.1, 3.2 / `thm:summary`,
+  `thm:summary-pos`).
 
 ## Source correspondence
 
 Corresponds to Section 3 (Theorems 3.1, 3.2 / `thm:summary`, `thm:summary-pos`) and Section 4
-(Theorems 4.2, 4.3, 4.5, Lemma 4.4 / `thm:hi-l`, `thm:hi-l-pos`, `lem:ipc`, `thm:ipc`) of
-`final-theoretics.tex` (`arXiv:2302.10538`).
+(Theorems 4.3, 4.4, Lemma 4.5, Theorem 4.6 / `thm:hi-l`, `thm:hi-l-pos`, `lem:ipc`, `thm:ipc`) of
+`final-theoretics.tex` (`arXiv:2302.10538v3`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -68,7 +72,7 @@ section InnerProductCompatibility
 /-- A class `S` of `(t, t)`-bilabelled graphs is inner-product compatible if for all `R, F ∈ S`,
 the trace graph $\mathrm{tr}(R \cdot F^*)$ is isomorphic to the underlying unlabelled graph of
 some `T ∈ S`. -/
-def InnerProductCompatible {t : ℕ} (S : BilabelledGraph t t → Prop) : Prop :=
+@[expose] def InnerProductCompatible {t : ℕ} (S : BilabelledGraph t t → Prop) : Prop :=
   ∀ R F : BilabelledGraph t t, S R → S F →
     ∃ T : BilabelledGraph t t, S T ∧ Nonempty ((R.series F.swap).traceGraph.Iso T.graph)
 
@@ -175,7 +179,7 @@ section InnerProductTheorem
 
 /-- The $\mathbb{C}$-linear span $\mathbb{C}\mathcal{S}_G$ of homomorphism tensors `F.homTensor G`
 for `F ∈ S`. -/
-def tensorSpan (t : ℕ) (S : BilabelledGraph t t → Prop) {V : Type*} (G : SimpleGraph V) :
+@[expose] def tensorSpan (t : ℕ) (S : BilabelledGraph t t → Prop) {V : Type*} (G : SimpleGraph V) :
     Submodule ℂ (Matrix (Fin t → V) (Fin t → V) ℂ) :=
   Submodule.span ℂ {M : Matrix (Fin t → V) (Fin t → V) ℂ |
     ∃ F : BilabelledGraph t t, S F ∧ M = F.homTensor G}

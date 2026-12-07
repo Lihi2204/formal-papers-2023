@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sergei Drozdov, "Egan conjecture holds",
-arXiv:2310.10816 (arXiv:2310.10816v1, 2023-10-16), https://arxiv.org/abs/2310.10816v1.
+arXiv:2310.10816 (arXiv:2310.10816v2, 2023-10-16), https://arxiv.org/abs/2310.10816v2.
 Original paper copyright © 2023 Sergei Drozdov, licensed under Creative Commons Attribution 4.0
 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ (legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (see Section 5
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Two-Sided Lorentz Singular Value Decomposition and Lorentz Cone Reduction
 
 This module formalizes the hyperbolic singular-value factorization and Lorentz cone reduction from
-Sergei Drozdov's proof of Egan's conjecture (`arXiv:2310.10816v1`, Section 2, Steps 2–4):
+Sergei Drozdov's proof of Egan's conjecture (`arXiv:2310.10816v2`, Section 2, Steps 2–4):
 
 1. **Two-by-two hyperbolic boosts (`lorentzBoost2`, `lorentzDiag2`, `lorentzJ2`)**:
    group law, Lorentz signature preservation, and the counterexample showing that
@@ -61,7 +61,7 @@ Sergei Drozdov's proof of Egan's conjecture (`arXiv:2310.10816v1`, Section 2, St
 
 ## Formalization Notes
 
-* In `arXiv:2310.10816v1`, Section 2, Step 3, the `2 × 2` Lorentz SVD lemma states strict
+* In `arXiv:2310.10816v2`, Section 2, Step 3, the `2 × 2` Lorentz SVD lemma states strict
   positivity assumptions `|Z - Y| > 0` and `|Z + Y| > 0` and asserts `|Z - Y| > |Z + Y|` for
   `Y = c sin α`, `Z = -b sin α`. When `b = c` (symmetric radii) one has `|Z + Y| = 0`, and when
   `α = 0` (concentric spheres) both `|Z - Y| = 0` and `|Z + Y| = 0`

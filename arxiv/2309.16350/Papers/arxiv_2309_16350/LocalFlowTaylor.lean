@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,13 +22,13 @@ import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
-# Local Flow Taylor Bounds and Remark 5.2 on Kolmogorov Groups
+# Local Flow Taylor Bounds and Remark 15 on Kolmogorov Groups
 
 Local intrinsic derivatives (`XBiDeriv`, `iterYBDeriv`, `iterZBDeriv`, `partialVB`, `partialXB`,
 `mixedDerivB`), Kolmogorov quasi-distance `quasiDistB`, local Taylor polynomial
-`intrinsicTaylorPolyB`, Remark 5.2 monotonicity (`inLocalIntrinsicHolder_mono`,
+`intrinsicTaylorPolyB`, Remark 15 monotonicity (`inLocalIntrinsicHolder_mono`,
 `localInhomogeneousNorm_mono`), continuity on $\Omega$ for all $\alpha > 0$, linearity, and local
-Taylor remainder bounds along $e^{\tau Y_B}$ from Section 5 of `arXiv:2309.16350v1` under
+Taylor remainder bounds along $e^{\tau Y_B}$ from Section 5 of `arXiv:2309.16350v2` under
 standard Lean axioms.
 -/
 
@@ -543,7 +543,7 @@ theorem inLocalIntrinsicHolder_zero (B : BlockDrift d) (Ω : Set (KolmogorovGrou
 
 end LocalStructure
 
-/-! ### 3. Remark 5.2 Monotonicity, Continuity on $\Omega$, Subdomain Restriction, Linearity -/
+/-! ### 3. Remark 15 Monotonicity, Continuity on $\Omega$, Subdomain Restriction, Linearity -/
 
 section LocalMonotonicityAndContinuity
 
@@ -841,7 +841,7 @@ theorem continuousOn_of_inLocalIntrinsicHolder {B : BlockDrift d} (hB : B.NonDeg
     ContinuousOn u Ω :=
   (local_mono_and_cont_aux hB hΩ hθ (Nat.ceil (α / min 1 θ)) α hα le_rfl).1 u hu
 
-/-- Remark 5.2 (space inclusion): $C^\alpha(\Omega) \subseteq C^{\alpha'}(\Omega)$ for
+/-- Remark 15 (space inclusion): $C^\alpha(\Omega) \subseteq C^{\alpha'}(\Omega)$ for
 $0 < \alpha' \le \alpha$. -/
 theorem inLocalIntrinsicHolder_mono {B : BlockDrift d} (hB : B.NonDegenerate)
     {Ω : Set (KolmogorovGroup B.toCLM)} (hΩ : IsOpen Ω) {θ α' α : ℝ} (hθ : 0 < θ) (hα' : 0 < α')
@@ -851,7 +851,7 @@ theorem inLocalIntrinsicHolder_mono {B : BlockDrift d} (hB : B.NonDegenerate)
   exact ((local_mono_and_cont_aux hB hΩ hθ (Nat.ceil (α / min 1 θ)) α
     (hα'.trans hlt) le_rfl).2 α' hα' hlt).choose_spec.2 u hu |>.1
 
-/-- Remark 5.2 (inhomogeneous norm bound): there exists $C \ge 1$ depending only on $B, \Omega,
+/-- Remark 15 (inhomogeneous norm bound): there exists $C \ge 1$ depending only on $B, \Omega,
 \vartheta, \alpha, \alpha'$ such that $\|u\|_{\widetilde{C}^{\alpha'}(K)} \le C
 \|u\|_{\widetilde{C}^\alpha(K)}$ for every compact $K \subseteq \Omega$. -/
 theorem localInhomogeneousNorm_mono {B : BlockDrift d} (hB : B.NonDegenerate)

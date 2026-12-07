@@ -1,16 +1,18 @@
-# Counting Rotational Sets for Laminations of the Unit Disk from First Principles (`arXiv:2309.11660v1`)
+# Counting Rotational Sets for Laminations of the Unit Disk from First Principles (`arXiv:2309.11660v2`)
 
-Lean 4 formalization of *Counting Rotational Sets for Laminations of the Unit Disk from First Principles* (`arXiv:2309.11660v1`) by John C. Mayer, Michael J. Moorman, Gabriel B. Quijano, and Matthew C. Williams.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Counting Rotational Sets for Laminations of the Unit Disk from First Principles* (`arXiv:2309.11660v2`) by John C. Mayer, Michael J. Moorman, Gabriel B. Quijano, and Matthew C. Williams.
 
 ## Formalization Notes
 
-All main results of Mayer, Moorman, Quijano, and Williams, *Counting Rotational Sets for Laminations of the Unit Disk from First Principles* (`arXiv:2309.11660v1`, `main.tex`), hold as stated. Below we record two minor prose statement discrepancies in intermediate lemmas (Lemma 22 and Lemma 24 under the shared `[thm]` counter) inside the proof of Theorem 21 (`\label{count}`, Section 3.1), both of which are clarified later in the authors' own proof and lead to the exact Theorem 21 formula.
+All main results of Mayer, Moorman, Quijano, and Williams, *Counting Rotational Sets for Laminations of the Unit Disk from First Principles* (`arXiv:2309.11660v2`, `main.tex`), hold as stated. Below we record two minor prose statement discrepancies in intermediate lemmas (Lemma 22 and Lemma 24 under the shared `[thm]` counter) inside the proof of Theorem 21 (`\label{count}`, Section 3.1), both of which are clarified later in the authors' own proof and lead to the exact Theorem 21 formula.
 
 ---
 
 ### 1. Section 3.1, Lemma 22 in the Proof of Theorem 21 (`main.tex`, lines 344–358) — Multiset vs. Subset Placements $P$
 
-- **Source statement (`arXiv:2309.11660v1`, `main.tex`, lines 344–346 & 356)**:
+- **Source statement (`arXiv:2309.11660v2`, `main.tex`, lines 344–346 & 356)**:
   Lemma 22 inside the proof of Theorem 21 states that $|\mathcal{B}| = |P|$ when $P$ is defined as *"the set of all sets composed of $d - 2$ non-negative integers less than or equal to $qk$, such that each one contains at least one element from each non-zero congruence class modulo $k$."*
 - **Context in the source proof**:
   Immediately following Lemma 22 (`main.tex`, line 360), the authors note that *"more than one [pre-image] can be placed [in a gap] for a valid rotational set"*, and in the completion step (`main.tex`, lines 439–440) they explicitly allow duplicate gap labels, counting $\binom{d + q - 2}{d - 2 - i}$ multiset completions for each $i$-element intra-group support $g \in \gamma_i$.
@@ -24,7 +26,7 @@ All main results of Mayer, Moorman, Quijano, and Williams, *Counting Rotational 
 
 ### 2. Section 3.1, Lemma 24 in the Proof of Theorem 21 (`main.tex`, lines 410–435) — $|\gamma_i|$ vs. Fiber-Weighted Rotational-Set Count
 
-- **Source statement (`arXiv:2309.11660v1`, `main.tex`, lines 410–415)**:
+- **Source statement (`arXiv:2309.11660v2`, `main.tex`, lines 410–415)**:
   Lemma 24 inside the proof of Theorem 21 states that *"the count of sets in $\mathcal{B}$ such that each $B \in \mathcal{B}$ has $i$ pre-images in its intra-group gaps is given by"*
   $$\sum_{j = 0}^{k - 1} (-1)^j \binom{k - 1}{j} \binom{q(k - 1 - j)}{i}.$$
 - **Context in the source proof**:
@@ -42,16 +44,16 @@ All main results of Mayer, Moorman, Quijano, and Williams, *Counting Rotational 
 - **Title**: *Counting Rotational Sets for Laminations of the Unit Disk from First Principles*
 - **Author(s)**: John C. Mayer, Michael J. Moorman, Gabriel B. Quijano, Matthew C. Williams
 - **Copyright**: Copyright © 2023 John C. Mayer, Michael J. Moorman, Gabriel B. Quijano, Matthew C. Williams (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.11660 (`arXiv:2309.11660v1`, `arXiv:2309.11660v1`); arXiv math.DS (2023-09-20)
+- **Source**: https://arxiv.org/abs/2309.11660 (`arXiv:2309.11660v2`, `arXiv:2309.11660v2`); arXiv math.DS (2023-09-20)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, propositions, intermediate lemmas, main theorems, and concrete Section 3.3 examples in `main.tex` (`arXiv:2309.11660v1`) are formalized in `namespace Papers.arxiv_2309_11660` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or conditional hypotheses.
+All definitions, propositions, intermediate lemmas, main theorems, and concrete Section 3.3 examples in `main.tex` (`arXiv:2309.11660v2`) are formalized in `namespace Papers.arxiv_2309_11660` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or conditional hypotheses.
 
-Note that the prose discussions of complex polynomial Julia sets, external rays, and the Mandelbrot set in Section 1.1 and at the end of Section 3.3 (Figure 1 and the third row of Figure 5) are motivational background rather than theorem statements in `arXiv:2309.11660v1`, and Section 3.4 poses open research questions for future work. All mathematical definitions, propositions, lemmas, counting theorems, maximal-set enumeration results, and rotational polygon / pullback lamination examples in Sections 1.2–3.3 are formalized.
+Note that the prose discussions of complex polynomial Julia sets, external rays, and the Mandelbrot set in Section 1.1 and at the end of Section 3.3 (Figure 1 and the third row of Figure 5) are motivational background rather than theorem statements in `arXiv:2309.11660v2`, and Section 3.4 poses open research questions for future work. All mathematical definitions, propositions, lemmas, counting theorems, maximal-set enumeration results, and rotational polygon / pullback lamination examples in Sections 1.2–3.3 are formalized.
 
 ## Shared Mathematical Foundations
 

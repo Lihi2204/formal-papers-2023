@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Shanpu Shen, Matteo Nerini,
    Marco Di Renzo, Bruno Clerckx, "Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Mutual Coupling: Modeling and Optimization", arXiv:2310.02708 (v1),
-   https://arxiv.org/abs/2310.02708v1. Original paper copyright (c) 2023 the author(s), licensed
+   Mutual Coupling: Modeling and Optimization", arXiv:2310.02708 (v3),
+   https://arxiv.org/abs/2310.02708v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import PaperLib.Analysis.PDE.WaveguideScattering.CayleyImpedance
 /-!
 # Mutual-Coupling-Aware BD-RIS Channel Model (Section II)
 
-Formalizes Section II.A–II.B of `FINAL_VERSION.tex` (`arXiv:2310.02708v1`), connecting the
+Formalizes Section II.A–II.B of `FINAL_VERSION.tex` (`arXiv:2310.02708v3`), connecting the
 general scattering-parameter multiport network model (`eq:general_channel`) to the simplified
 unilateral scattering model (`eq:channel`) and impedance-parameter channel model (`eq:channel1`).
 
@@ -52,7 +52,7 @@ unilateral scattering model (`eq:channel`) and impedance-parameter channel model
 
 ## Source correspondence
 
-- `FINAL_VERSION.tex` (`arXiv:2310.02708v1`), Section II.A (`lines 130–175`, `eq:z_blkdiag`,
+- `FINAL_VERSION.tex` (`arXiv:2310.02708v3`), Section II.A (`lines 130–175`, `eq:z_blkdiag`,
   `eq:z_cons`, `eq:theta_z`, `eq:general_channel`) and Section II.B (`lines 178–236`,
   Assumptions 1–3, Results 1–2, `eq:channel`, `eq:s2z` (6a)–(6d), `eq:channel1`, Remark 1).
 

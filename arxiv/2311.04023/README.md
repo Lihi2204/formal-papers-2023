@@ -1,29 +1,31 @@
 # Only long edges can erase the subcritical annulus-crossing phase of weight-dependent random connection models (`arXiv:2311.04023`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Emmanuel Jacob's paper proving the dichotomy between $\widehat{\lambda}_c = 0$ and $\widehat{\lambda}_c > 0$ in classical and generalized weight-dependent random connection models (WDRCMs) on $\mathbb{R}^d \times (0, 1)$, proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 None.
 
-All mathematical definitions, lemmas, and theorems in `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex` (`arXiv:2311.04023v2`) formalized cleanly as stated without requiring statement modifications.
+All mathematical definitions, lemmas, and theorems in `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex` (`arXiv:2311.04023v3`) formalized cleanly as stated without requiring statement modifications.
 
 ## Source & Attribution
 
 - **Title**: Only long edges can erase the subcritical annulus-crossing phase of weight-dependent random connection models
 - **Author(s)**: Emmanuel Jacob
 - **Copyright**: Copyright © 2023 Emmanuel Jacob, retained under CC BY 4.0
-- **Source**: https://arxiv.org/abs/2311.04023 (`arXiv:2311.04023v2`, `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex`)
+- **Source**: https://arxiv.org/abs/2311.04023 (`arXiv:2311.04023v3`, `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ (legalcode: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work and this adapted formalization are provided without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2311_04023/` and `Papers/arxiv_2311_04023.lean`, together with `Papers/arxiv_2311_04023/README.md`, constitute an AI-generated formalization adapted from `arXiv:2311.04023v2` with mathematical statements and proofs translated into Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2311_04023/` and `Papers/arxiv_2311_04023.lean`, together with `Papers/arxiv_2311_04023/README.md`, constitute an AI-generated formalization adapted from `arXiv:2311.04023v3` with mathematical statements and proofs translated into Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Overview & Mathematical Scope
 
 For a marked Poisson point process $\mathcal{X}$ of intensity $\lambda > 0$ on $\mathbb{R}^d \times (0, 1)$ and an independent symmetric edge-connection kernel $\mathbf{p}(\mathbf{x}, \mathbf{y}, \mathcal{X} \setminus \{\mathbf{x}, \mathbf{y}\})$, let $C(r) := \{B(0, r) \leftrightarrow B(0, 2r)^\complement\}$ denote the annulus-crossing event, $L(r, c) := \{\exists \mathbf{x} \sim \mathbf{y},\; |x| < r,\; |y - x| > c r\}$ denote the long-edge event, and $H(\lambda, c)$ denote $\limsup_{r \to \infty} \mathbb{P}_\lambda(L(r, c)) > 0$ (with $H(\lambda) := H(\lambda, 1)$). The critical annulus-crossing intensity is
 $$\widehat{\lambda}_c := \sup\left\{\lambda > 0 : \lim_{r \to \infty} \mathbb{P}_\lambda(C(r)) = 0\right\}.$$
 
-All formalizable definitions, lemmas, and theorems in `arXiv:2311.04023v2` are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All formalizable definitions, lemmas, and theorems in `arXiv:2311.04023v3` are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Scale invariance of $H(\lambda, c)$** (`hasLongEdgesAt_iff_hasLongEdges`): for every $\lambda > 0$ and $c > 0$, $H(\lambda, c) \iff H(\lambda)$, proved via compact covering of scaled Euclidean balls and translation invariance.
 2. **Intensity invariance of $H(\lambda)$ in classical WDRCMs** (`hasLongEdges_classical_congr`): via independent $(\lambda / \lambda')$-thinning of the Poisson vertex set (`thinConfig`, `longEdgeProbReal_classical_thinning_le`), $(\lambda/\lambda')^2 \mathbb{P}_{\lambda'}(L(r, 1)) \le \mathbb{P}_\lambda(L(r, 1)) \le \mathbb{P}_{\lambda'}(L(r, 1))$ for $0 < \lambda \le \lambda'$, so $H(\lambda)$ is independent of $\lambda > 0$.

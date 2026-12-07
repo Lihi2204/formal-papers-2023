@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Liqun Qi, Xiangke Wang, Chunfeng Cui, "Augmented Quaternion and Augmented Unit Quaternion
-   Optimization", arXiv:2301.03174 (v1), https://arxiv.org/abs/2301.03174. Original paper
+   Optimization", arXiv:2301.03174 (v2), https://arxiv.org/abs/2301.03174. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ Real-analytic (`C^ω`) and smooth (`C^∞`) 6-dimensional manifold and Lie group
 augmented unit quaternions `AugmentedUnitQuaternion` (`𝔸𝕌`), together with the identification of
 its tangent space at the identity `T_e(𝔸𝕌)` with the 6-dimensional space of augmented vector
 quaternions `AugmentedVectorQuaternion` (`𝔸𝕍`), from `main.tex`
-(`arXiv:2301.03174v1`, Sections 3 and 4), proved under standard Lean axioms:
+(`arXiv:2301.03174v2`, Sections 3 and 4), proved under standard Lean axioms:
 
 * **Main declarations**: `quatEuclideanEquiv`, `norm_quatEuclideanEquiv_sq`,
   `quatEuclideanEquiv_mem_sphere_iff`, `unitQuatSphereHomeomorph`,
@@ -46,7 +46,7 @@ quaternions `AugmentedVectorQuaternion` (`𝔸𝕍`), from `main.tex`
   `AugmentedUnitQuaternion.kinematicCurve`, `AugmentedUnitQuaternion.avqCurve`,
   `AugmentedUnitQuaternion.range_mvfderiv_toAQ_one`,
   `AugmentedUnitQuaternion.tangentSpaceOneEquivAVQ`.
-* **Source correspondence** (`arXiv:2301.03174v1`):
+* **Source correspondence** (`arXiv:2301.03174v2`):
   Section 3 (Theorem 3.6) and Section 4 (`T_e(𝔸𝕌) = 𝔸𝕍`, Eq. (17)).
 -/
 

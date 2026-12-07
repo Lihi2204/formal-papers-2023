@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jingcheng Lu and Eitan Tadmor, "Revisting high-resolution schemes with van Albada slope limiter",
-arXiv:2304.00437 (v1), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
+arXiv:2304.00437 (v2), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2304_00437.SemiDiscreteTVD
 
 Formalization of the fully discrete non-staggered MUSCL–van Albada Forward Euler and strong
 stability preserving Runge–Kutta (SSPRK3) TVD theory from Section 3.2.2 of Lu and Tadmor
-(arXiv:2304.00437v1):
+(arXiv:2304.00437v2):
 
 1. **Fully discrete Forward Euler MUSCL–van Albada step on `ℤ` and literal-index refutation**:
    `musclVanAlbadaFEStep`, identification with `forwardEulerStep` applied to `musclVanAlbadaRHS`,
@@ -70,7 +70,7 @@ stability preserving Runge–Kutta (SSPRK3) TVD theory from Section 3.2.2 of Lu 
 
 ## Source correspondence
 
-Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v1),
+Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v2),
 Section 3.2.2 (`\label{eq:MUSCL FE}` and its SSP Runge–Kutta extension):
 - Infinite-lattice Forward Euler MUSCL–van Albada TVD, maximum principle, and literal-index typo
   counterexample: `musclVanAlbadaFEStep`, `musclVanAlbadaFEStep_eq_forwardEulerStep`,

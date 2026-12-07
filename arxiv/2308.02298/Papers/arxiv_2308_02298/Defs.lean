@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia Zhu, Yifeng Xiong, Junsheng Mu, Ronghui
    Zhang, Xiaojun Jing, "Efficient Spectrum Sharing Between Coexisting OFDM Radar and Downlink
-   Multiuser Communication Systems", arXiv:2308.02298 (v1), https://arxiv.org/abs/2308.02298.
+   Multiuser Communication Systems", arXiv:2308.02298 (v2), https://arxiv.org/abs/2308.02298.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,22 +58,22 @@ communication system across $N$ subcarriers and $K$ communication users.
 
 ## Source correspondence
 
-- `cuReceivedSignal`: `\label{CU-Signal}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
-- `subcarrierRate`: `\label{subcarrier-rate-n}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
-- `userRate`: `\label{subcarrier-rate-k}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
-- `radarReceivedSignal`: `\label{Radar-Signal}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
-- `radarSINR`: `\label{SINR}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
-- `origSumRate`: `\label{O-main}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
-- `IsBinarySharing`: `\label{O-1}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
-- `IsExclusiveSharing`: `\label{O-2}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
+- `cuReceivedSignal`: `\label{CU-Signal}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
+- `subcarrierRate`: `\label{subcarrier-rate-n}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
+- `userRate`: `\label{subcarrier-rate-k}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
+- `radarReceivedSignal`: `\label{Radar-Signal}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
+- `radarSINR`: `\label{SINR}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
+- `origSumRate`: `\label{O-main}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
+- `IsBinarySharing`: `\label{O-1}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
+- `IsExclusiveSharing`: `\label{O-2}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
 - `IsOrigFeasible`: `\label{Optimization Problem}` (`\label{O-1}`, `\label{O-2}`,
   `\label{SINR-Constraint}`, `\label{O-4}`, `\label{O-5}`, `\label{O-6}`, `\label{O-7}`) in
-  `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
+  `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
 - `relaxedSubcarrierRate`: `\label{subcarrier-rate-n-1}` in `Main-Sharing_V1.2.tex`
-  (`arXiv:2308.02298v1`).
-- `relaxedSumRate`: `\label{O-main-re}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
+  (`arXiv:2308.02298v2`).
+- `relaxedSumRate`: `\label{O-main-re}` in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
 - `IsRelaxedFeasible` and `IsRelaxedSubcarrierSumFeasible`: `\label{Optimization Problem re}`
-  (`\label{O-re-1}` through `\label{O-re-5}`) in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
+  (`\label{O-re-1}` through `\label{O-re-5}`) in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
 -/
 
 @[expose] public section

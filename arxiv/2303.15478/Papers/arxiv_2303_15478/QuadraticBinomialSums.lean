@@ -9,8 +9,11 @@ module
    original authors is implied. See README.md. -/
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Papers.arxiv_2303_15478.FloorGenerating
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Data.Int.Fib.Basic
+public import PaperLib.Data.Int.Lucas
 
+import Papers.arxiv_2303_15478.FloorGenerating
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -50,9 +53,9 @@ differential-operator identities, and Fibonacci and Lucas quadratic floor-binomi
 * `main.tex` (`arXiv:2303.15478v1`), Section 4:
   * Squared-floor Fibonacci and Lucas infinite series (lines 930–940).
   * Binomial transform ordinary generating function `S_u^*(z, k)` and `S_u^*(z, 2)` (lines 942–956;
-    note that line 944 writes `\lfloor n/k \rfloor^2` inside the `j`-sum as a typographical variant
-    for `a_{\lfloor j/k \rfloor} = \lfloor j/k \rfloor^2`).
-  * `\label{thm_bin2}`, and differential-operator remark (lines 958–1059).
+    note that line 944 writes `⌊n / k⌋^2` inside the `j`-sum as a typographical variant
+    for `a_{⌊j / k⌋} = ⌊j / k⌋^2`).
+  * Theorem 27 (Equation (33)) and differential-operator Remark 6 (lines 958–1059).
   * Fibonacci and Lucas quadratic floor sums (lines 1063–1082).
 
 ## Formalization Notes

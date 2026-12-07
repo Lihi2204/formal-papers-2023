@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2312.00994` — *A New Upper Bound For the Growth Factor in Gaussian Elimination with Complete Pivoting*
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Ankit Bisain, Alan Edelman, and John Urschel, *A New Upper Bound For the Growth Factor in Gaussian Elimination with Complete Pivoting* ([arXiv:2312.00994](https://arxiv.org/abs/2312.00994))
 - **Source**: `main.tex`
 - **Root umbrella**: [`Papers/arxiv-2312.00994.lean`](Papers/arxiv_2312_00994/) (`Papers.arxiv_2312_00994`)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgenii Reznichenko, "Almost
-   paratopological groups", arXiv:2306.06241v1, https://arxiv.org/abs/2306.06241. Original paper
+   paratopological groups", arXiv:2306.06241v2, https://arxiv.org/abs/2306.06241. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.Separation.Regular
 # Definitions, Extent, $\omega$-Cellularity, $\Sigma$-Spaces, and Mal'tsev Operations
 
 This module formalizes Section 2 (`defs.tex`) and the Mal'tsev operation definitions from Section 1
-(`intro.tex`) of Evgenii Reznichenko, *Almost paratopological groups* (`arXiv:2306.06241v1`):
+(`intro.tex`) of Evgenii Reznichenko, *Almost paratopological groups* (`arXiv:2306.06241v2`):
 
 - Topological indistinguishability (`Inseparable`) and $T_0$ separation quotients
   (`SeparationQuotient`);

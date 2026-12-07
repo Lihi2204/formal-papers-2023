@@ -1,12 +1,14 @@
 # Category Theory in Isabelle/HOL as a Basis for Meta-logical Investigation
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Authors**: Jonas Bayer, Aleksey Gonus, Christoph Benzmüller, and Dana S. Scott
 - **Title**: *Category Theory in Isabelle/HOL as a Basis for Meta-logical Investigation*
-- **Source**: `arXiv:2306.09074v1` (CICM 2023, Lecture Notes in Computer Science, vol. 14101, pp. 69–83, Springer, 2023, DOI: `10.1007/978-3-031-42753-4_5`)
+- **Source**: `arXiv:2306.09074v2` (CICM 2023, Lecture Notes in Computer Science, vol. 14101, pp. 69–83, Springer, 2023, DOI: `10.1007/978-3-031-42753-4_5`)
 
-All definitions, constructions, propositions, theorems, and concrete models from Sections 2–4 of `arXiv:2306.09074v1` (including Figures 1, 2, and 3) are formalized in `namespace Papers.arxiv_2306_09074` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Results are established both in the paper's one-sorted free-logic framework (`FreeCategory`, `FreeFunctor`, `FreeNatTrans1`, `FreeNatTrans2`, `FreeTopos`, `FreeMonoidalCategory`, `FreeBraidedMonoidalCategory`, `FreeSymmetricMonoidalCategory`, `FreeLeftClosedMonoidal`, `FreeSMCC`, `SymmetricMonClosedCat`) and on `Mathlib`'s canonical `CategoryTheory` carriers (`Category`, `Functor`, `NatTrans`, `NatIso`, `HasBinaryProducts`, `HasBinaryCoproducts`, `HasSubobjectClassifier`, `RegularMono`, `MonoidalCategory`, `BraidedCategory`, `SymmetricCategory`, `MonoidalClosed`).
+All definitions, constructions, propositions, theorems, and concrete models from Sections 2–4 of `arXiv:2306.09074v2` (including Figures 1, 2, and 3) are formalized in `namespace Papers.arxiv_2306_09074` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Results are established both in the paper's one-sorted free-logic framework (`FreeCategory`, `FreeFunctor`, `FreeNatTrans1`, `FreeNatTrans2`, `FreeTopos`, `FreeMonoidalCategory`, `FreeBraidedMonoidalCategory`, `FreeSymmetricMonoidalCategory`, `FreeLeftClosedMonoidal`, `FreeSMCC`, `SymmetricMonClosedCat`) and on `Mathlib`'s canonical `CategoryTheory` carriers (`Category`, `Functor`, `NatTrans`, `NatIso`, `HasBinaryProducts`, `HasBinaryCoproducts`, `HasSubobjectClassifier`, `RegularMono`, `MonoidalCategory`, `BraidedCategory`, `SymmetricCategory`, `MonoidalClosed`).
 
 Repairable typographical discrepancies in Definition 3(4) (`paper.tex:176`), Figure 2 (`paper.tex:215`), Definition 9(2,4,5) (`paper.tex:307, 309, 310`), and the bracketed heading of Proposition 2 (`paper.tex:378`) are documented in `## Formalization Notes`, together with formal obstruction lemmas for the literal printed formulas and complete proofs of the amended statements and all downstream results.
 
@@ -14,13 +16,13 @@ Repairable typographical discrepancies in Definition 3(4) (`paper.tex:176`), Fig
 
 ## Formalization Notes
 
-**Paper**: Jonas Bayer, Aleksey Gonus, Christoph Benzmüller, and Dana S. Scott, *"Category Theory in Isabelle/HOL as a Basis for Meta-logical Investigation"*, `arXiv:2306.09074v1` (CICM 2023, LNCS vol. 14101, pp. 69–83, DOI: `10.1007/978-3-031-42753-4_5`).
+**Paper**: Jonas Bayer, Aleksey Gonus, Christoph Benzmüller, and Dana S. Scott, *"Category Theory in Isabelle/HOL as a Basis for Meta-logical Investigation"*, `arXiv:2306.09074v2` (CICM 2023, LNCS vol. 14101, pp. 69–83, DOI: `10.1007/978-3-031-42753-4_5`).
 
-All discrepancies noted below are repairable typographical slips in the LaTeX exposition or screenshot figures of `arXiv:2306.09074v1`. In each case, both the formal obstruction (and concrete counterexample) for the literal printed formula and the amended statement (together with all downstream results and concrete models) are proved in `namespace Papers.arxiv_2306_09074` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All discrepancies noted below are repairable typographical slips in the LaTeX exposition or screenshot figures of `arXiv:2306.09074v2`. In each case, both the formal obstruction (and concrete counterexample) for the literal printed formula and the amended statement (together with all downstream results and concrete models) are proved in `namespace Papers.arxiv_2306_09074` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
-### 1. Definition 3, Item (4) (`def:nat1`, `paper.tex:176`, `arXiv:2306.09074v1`)
+### 1. Definition 3, Item (4) (`def:nat1`, `paper.tex:176`, `arXiv:2306.09074v2`)
 
 - **Location**: Section 2.2, Definition 3 (`def:nat1`, `paper.tex:168-179`), item (4) (`paper.tex:176`).
 - **Printed formulas (`paper.tex:172-177`)**:
@@ -49,7 +51,7 @@ All discrepancies noted below are repairable typographical slips in the LaTeX ex
 
 ---
 
-### 2. Figure 2 Subobject Classifier Typing (`fig:topos`, `paper.tex:215`, `topos.png`, `arXiv:2306.09074v1`)
+### 2. Figure 2 Subobject Classifier Typing (`fig:topos`, `paper.tex:215`, `topos.png`, `arXiv:2306.09074v2`)
 
 - **Location**: Section 3, Figure 2 (`fig:topos`, `paper.tex:213-218`, `topos.png`), `toposProperty`.
 - **Printed formula**:
@@ -69,7 +71,7 @@ All discrepancies noted below are repairable typographical slips in the LaTeX ex
 
 ---
 
-### 3. Definition 9, Items (2), (4), and (5) (`def:left_cs_isa`, `paper.tex:307, 309, 310`, `arXiv:2306.09074v1`)
+### 3. Definition 9, Items (2), (4), and (5) (`def:left_cs_isa`, `paper.tex:307, 309, 310`, `arXiv:2306.09074v2`)
 
 - **Location**: Section 4.2, Definition 9 (`def:left_cs_isa`, `paper.tex:302-312`).
 - **Printed formulas**:
@@ -96,7 +98,7 @@ All discrepancies noted below are repairable typographical slips in the LaTeX ex
 
 ---
 
-### 4. Proposition 2 Heading vs. Body (`prop:double_neg_as_nat_is`, `paper.tex:378-381`, `arXiv:2306.09074v1`)
+### 4. Proposition 2 Heading vs. Body (`prop:double_neg_as_nat_is`, `paper.tex:378-381`, `arXiv:2306.09074v2`)
 
 - **Location**: Section 4.3, Proposition 2 (`prop:double_neg_as_nat_is`, `paper.tex:378-381`).
 - **Note**:
@@ -107,10 +109,10 @@ All discrepancies noted below are repairable typographical slips in the LaTeX ex
 - **Title**: *Category Theory in Isabelle/HOL as a Basis for Meta-logical Investigation*
 - **Authors / Creators**: Jonas Bayer, Aleksey Gonus, Christoph Benzmüller, and Dana S. Scott (attribution to the original authors)
 - **Copyright**: Copyright © 2023 The Author(s) (Jonas Bayer, Aleksey Gonus, Christoph Benzmüller, Dana S. Scott)
-- **Source URI**: https://arxiv.org/abs/2306.09074 (`arXiv:2306.09074v1`); published in *Intelligent Computer Mathematics (CICM 2023)*, LNCS vol. 14101, pp. 69–83, DOI: https://doi.org/10.1007/978-3-031-42753-4_5
+- **Source URI**: https://arxiv.org/abs/2306.09074 (`arXiv:2306.09074v2`); published in *Intelligent Computer Mathematics (CICM 2023)*, LNCS vol. 14101, pp. 69–83, DOI: https://doi.org/10.1007/978-3-031-42753-4_5
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is licensed under CC BY 4.0 without warranties or representations of any kind as described in Section 5 of the CC BY 4.0 legal code (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Adaptation / Modification Notice**: This directory and `Papers/arxiv-2306.09074.lean` constitute an AI-generated adaptation (Lean 4 formalization and accompanying documentation) derived from the `arXiv:2306.09074v1` preprint. Mathematical definitions, figures, propositions, and proofs have been translated into Lean 4 and bridged to `Mathlib`.
+- **Adaptation / Modification Notice**: This directory and `Papers/arxiv-2306.09074.lean` constitute an AI-generated adaptation (Lean 4 formalization and accompanying documentation) derived from the `arXiv:2306.09074v2` preprint. Mathematical definitions, figures, propositions, and proofs have been translated into Lean 4 and bridged to `Mathlib`.
 - **Non-endorsement**: Nothing in this adaptation implies that the original authors or licensors endorse this formalization or any use made of the work.
 
 ---

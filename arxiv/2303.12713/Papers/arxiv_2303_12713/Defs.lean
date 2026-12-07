@@ -11,7 +11,7 @@ module
 -/
 
 public import PaperLib.LinearAlgebra.Matrix.ApproximateRankBounds
-public import Mathlib.Data.Set.Card
+public import PaperLib.LinearAlgebra.Matrix.HadamardMatrix.Conjecture
 
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -24,10 +24,14 @@ Sylvester row partitions, partial Hadamard matrices, $m$-Hadamardesque matrices,
 Representation Vectors studied in Sara Botelho-Andrade, Peter G. Casazza, Desai Cheng, Tin Tran,
 and Janet Tremain, *Real matrices whose columns have equal modulus coordinates*
 (`arXiv:2303.12713v1`), built on canonical `Matrix.IsHadamard`, `Matrix.kronecker`,
-`Matrix.sylvesterMatrix`, `Matrix.ExistsHadamard`, and `Matrix.HadamardConjecture` carriers.
+`Matrix.sylvesterMatrix`, `PaperLib.Matrix.ExistsHadamard`, and `PaperLib.Matrix.HadamardConjecture`
+carriers.
 
 ## Main declarations
 
+- `Papers.arxiv_2303_12713.existsHadamard_iff`,
+  `Papers.arxiv_2303_12713.hadamardConjecture_iff`: unfolding equivalences for
+  `PaperLib.Matrix.ExistsHadamard` and `PaperLib.Matrix.HadamardConjecture`.
 - `Papers.arxiv_2303_12713.IsPartialHadamard`: $m \times n$ matrices with entries in $\{\pm 1\}$
   and pairwise orthogonal rows.
 - `Papers.arxiv_2303_12713.pairIdx`, `Papers.arxiv_2303_12713.upperTriangularEquiv`:
@@ -51,47 +55,36 @@ and Janet Tremain, *Real matrices whose columns have equal modulus coordinates*
 ## Source correspondence
 
 - `main.tex` (L93–L96, L104–L106, L135–L143, L170):
-  canonical `Matrix.IsHadamard`, `Matrix.HadamardConjecture`, `Matrix.kronecker`, and
+  canonical `Matrix.IsHadamard`, `PaperLib.Matrix.HadamardConjecture`, `Matrix.kronecker`, and
   `IsPartialHadamard`.
 - `main.tex` (L206–L231):
   `pairIdx`, `upperTriangularEquiv`, `colPairwiseProduct`, `colPairwiseMatrix`,
   `rowPairwiseDotProduct`.
 - `main.tex` (L244–L295, L446–L450):
   `truthTable`, `colPairwiseTruthTable`, `sylvesterRows`, `ctRows`, `ctComplementRows`.
-- `main.tex` (`def2` L466–L469, `def1` L479–L483):
+- `main.tex` (Definition 2.14 at L466–L469, Definition 2.15 at L479–L483):
   `IsHadamardesque`, `colRepVec`.
 
 ## Formalization Notes
 
 None in this module (see `Classification.lean` and `README.md#formalization-notes` for first-row
-normalization and
-repeated-column notes on Section 2.2).
+normalization and repeated-column notes on Section 2.2).
 -/
 
 public section
 
-namespace Matrix
-
-/-- There exists a real Hadamard matrix of order `n`. -/
-def ExistsHadamard (n : ℕ) : Prop :=
-  ∃ H : Matrix (Fin n) (Fin n) ℝ, H.IsHadamard
-
-theorem existsHadamard_iff {n : ℕ} :
-    ExistsHadamard n ↔ ∃ H : Matrix (Fin n) (Fin n) ℝ, H.IsHadamard :=
-  Iff.rfl
-
-/-- The Hadamard Conjecture: for every positive integer `n`, there exists a real Hadamard matrix
-of order `4 * n`. -/
-def HadamardConjecture : Prop :=
-  ∀ n : ℕ, 0 < n → ExistsHadamard (4 * n)
-
-theorem hadamardConjecture_iff :
-    HadamardConjecture ↔ ∀ n : ℕ, 0 < n → ExistsHadamard (4 * n) :=
-  Iff.rfl
-
-end Matrix
-
 namespace Papers.arxiv_2303_12713
+
+/-- Unfolding characterization of `PaperLib.Matrix.ExistsHadamard`. -/
+theorem existsHadamard_iff {n : ℕ} :
+    PaperLib.Matrix.ExistsHadamard n ↔ ∃ H : Matrix (Fin n) (Fin n) ℝ, H.IsHadamard :=
+  PaperLib.Matrix.existsHadamard_iff n
+
+/-- Unfolding characterization of `PaperLib.Matrix.HadamardConjecture`. -/
+theorem hadamardConjecture_iff :
+    PaperLib.Matrix.HadamardConjecture ↔
+      ∀ n : ℕ, 0 < n → PaperLib.Matrix.ExistsHadamard (4 * n) :=
+  PaperLib.Matrix.hadamardConjecture_iff
 
 /-! ### 1. Partial Hadamard Matrices -/
 
@@ -107,7 +100,7 @@ lemma isPartialHadamard_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) :
         Pairwise fun i₁ i₂ : Fin m ↦ dotProduct (M i₁) (M i₂) = 0) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPartialHadamard_iff {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℝ} :
     IsPartialHadamard M ↔
       (∀ i j, M i j = 1 ∨ M i j = -1) ∧
@@ -178,6 +171,11 @@ a strict pair $i < j$ in $\mathrm{Fin}\,m$, matching the $1$-indexed formula
 $\frac{(r_j - 1)(r_j - 2)}{2} + r_i$ for $r_i = i + 1$ and $r_j = j + 1$. -/
 def pairIdx {m : ℕ} (i j : Fin m) (hij : i < j) : Fin (m * (m - 1) / 2) :=
   ⟨j.val * (j.val - 1) / 2 + i.val, tri_add_lt hij j.isLt⟩
+
+lemma pairIdx_def {m : ℕ} (i j : Fin m) (hij : i < j)
+    (h : j.val * (j.val - 1) / 2 + i.val < m * (m - 1) / 2) :
+    pairIdx i j hij = ⟨j.val * (j.val - 1) / 2 + i.val, h⟩ := by
+  rfl
 
 @[simp, grind =]
 theorem val_pairIdx {m : ℕ} (i j : Fin m) (hij : i < j) :
@@ -429,7 +427,7 @@ lemma sylvesterRows_def (k : ℕ) :
     sylvesterRows k = Set.range (Matrix.sylvesterMatrix k) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_sylvesterRows_iff {k : ℕ} {r : Fin (2 ^ k) → ℝ} :
     r ∈ sylvesterRows k ↔ ∃ i : Fin (2 ^ k), Matrix.sylvesterMatrix k i = r :=
   Iff.rfl
@@ -442,7 +440,7 @@ lemma ctRows_def (m : ℕ) :
     ctRows m = Set.range (colPairwiseTruthTable m) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_ctRows_iff {m : ℕ} {r : Fin (2 ^ (m - 1)) → ℝ} :
     r ∈ ctRows m ↔ ∃ q : Fin (m * (m - 1) / 2), colPairwiseTruthTable m q = r :=
   Iff.rfl
@@ -456,7 +454,7 @@ lemma ctComplementRows_def (m : ℕ) :
     ctComplementRows m = sylvesterRows (m - 1) \ ctRows m := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_ctComplementRows_iff {m : ℕ} {r : Fin (2 ^ (m - 1)) → ℝ} :
     r ∈ ctComplementRows m ↔ r ∈ sylvesterRows (m - 1) ∧ r ∉ ctRows m :=
   Iff.rfl
@@ -476,7 +474,7 @@ lemma isHadamardesque_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) :
         0 < p ∧ (fun i ↦ M i j) = p • (fun i ↦ truthTable m i k) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isHadamardesque_iff {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℝ} :
     IsHadamardesque M ↔
       ∀ j : Fin n, ∃ (k : Fin (2 ^ (m - 1))) (p : ℝ),

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Farhodjon Arzikulov, Utkirbek Khakimov,
-   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v1,
+   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v4,
    https://arxiv.org/abs/2310.11519. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -25,9 +25,9 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Examples for Almost Inner Rickart Algebras (`arXiv:2310.11519v1`)
+# Examples for Almost Inner Rickart Algebras (`arXiv:2310.11519v4`)
 
-Formalization of Examples 1–4 from `arXiv:2310.11519v1`
+Formalization of Examples 1–4 from `arXiv:2310.11519v4`
 ("On some counterparts of Rickart $*$-algebras", by F. N. Arzikulov and U. I. Khakimov):
 
 1. **Example 1**: Every (not necessarily unital) associative algebra that is an almost inner

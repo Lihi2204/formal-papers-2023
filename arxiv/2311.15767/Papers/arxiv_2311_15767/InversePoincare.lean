@@ -1120,7 +1120,7 @@ private lemma exists_varAlg_invPoincare_L2 {t : ℝ} (ht : 0 < t) {ε : ℝ} (h�
   let t' : ℝ := Real.sqrt (1 + t ^ 2)
   have ht' : 0 < t' := Real.sqrt_pos.mpr (by positivity)
   obtain ⟨_, hsol⟩ := thm_solvable_full (generalConeAss_sobolevEmbedL2 ht')
-    standardInfoW12_nonempty isUniformlySolvable_sobolevEmbedL2 isUniformlySolvable_sobolevEmbedL2
+    isUniformlySolvable_sobolevEmbedL2 isUniformlySolvable_sobolevEmbedL2
   obtain ⟨A', hA'_eps, hA'_cost⟩ := hsol ε hε
   let hsub := invPoincareCone_subset_inflationCone t
   refine ⟨restrictVarAlg hsub A', fun f hf ↦ ?_, fun f hf hf0 ↦ ?_⟩

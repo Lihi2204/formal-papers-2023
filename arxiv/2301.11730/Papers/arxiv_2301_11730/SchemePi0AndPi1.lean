@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanislav Kruglik, Son Hoang Dau, Han Mao
    Kiah, Huaxiong Wang, "Two-Server Private Information Retrieval with Optimized Download Rate
-   and Result Verification", arXiv:2301.11730 (v1), https://arxiv.org/abs/2301.11730v1. Original
+   and Result Verification", arXiv:2301.11730 (v3), https://arxiv.org/abs/2301.11730v3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Schemes $\Pi_0$ and $\Pi_1$ (`arXiv:2301.11730v1`, Sections 2.2 and 3.1)
+# Schemes $\Pi_0$ and $\Pi_1$ (`arXiv:2301.11730v3`, Sections 2.2 and 3.1)
 
 This module formalizes the capacity-achieving non-verifiable two-server PIR scheme $\Pi_0$
 (Section 2.2) and the information-theoretically privately verifiable two-server PIR scheme $\Pi_1$

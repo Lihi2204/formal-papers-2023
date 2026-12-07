@@ -1,7 +1,9 @@
-# Accelerating Value Iteration with Anchoring (`arXiv:2305.16569v1`)
+# Accelerating Value Iteration with Anchoring (`arXiv:2305.16569v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Jongmin Lee and Ernest K. Ryu, *Accelerating Value Iteration with
-Anchoring*, `arXiv:2305.16569v1` (NeurIPS 2023), verified without `sorry` under **standard Lean
+Anchoring*, `arXiv:2305.16569v2` (NeurIPS 2023), verified without `sorry` under **standard Lean
 axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -9,14 +11,14 @@ axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Accelerating Value Iteration with Anchoring*
 - **Author(s)**: Jongmin Lee, Ernest K. Ryu
 - **Copyright**: Copyright © 2023 Jongmin Lee, Ernest K. Ryu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.16569 (`arXiv:2305.16569v1`); Neural Information Processing System 2023
+- **Source**: https://arxiv.org/abs/2305.16569 (`arXiv:2305.16569v2`); Neural Information Processing System 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Verification Status
 
-- **Compiled source**: `AnchoredVI.tex` (`arXiv:2305.16569v1`,
+- **Compiled source**: `AnchoredVI.tex` (`arXiv:2305.16569v2`,
   lines `1–2001`; `Appendix.tex` and `defs.tex` in the tarball are uncompiled orphans and are not
   part of the compiled paper). The manuscript contains no figures.
 - **Formalization scope**: All 32 compiled facts, lemmas, and theorems—together with the
@@ -90,7 +92,7 @@ Shared canonical carriers imported from `PaperLib`:
 ## Formalization Notes
 
 This document records mathematical discrepancies found in the compiled source manuscript
-`AnchoredVI.tex` (`arXiv:2305.16569v1`, *Accelerating Value
+`AnchoredVI.tex` (`arXiv:2305.16569v2`, *Accelerating Value
 Iteration with Anchoring* by Jongmin Lee and Ernest K. Ryu) where the compiled claim is literally
 false under all stated hypotheses, together with verified standard-Lean-axioms counterexamples
 and repairs in `Papers.arxiv_2305_16569`.
@@ -98,7 +100,7 @@ and repairs in `Papers.arxiv_2305_16569`.
 ### 1. Swapped convex weights in Lemma `lem::Anc-VIC-1-1-H2` (repaired)
 
 - **Source location**: `AnchoredVI.tex:1002–1006` (and lines
-  `1098, 1111` in the $Q$-space proof), `arXiv:2305.16569v1`.
+  `1098, 1111` in the $Q$-space proof), `arXiv:2305.16569v2`.
 - **Literal source statement**: For $0 < \gamma < 1$ and $0 \le \alpha \le 1$, assuming
   $\bar{U} \le U - (1 - \alpha)\tilde{U} - \alpha \hat{U}^\star$, the lemma asserts the existence
   of a nonexpansive linear operator $\hat{\mathcal{P}}_H$ such that
@@ -126,7 +128,7 @@ and repairs in `Papers.arxiv_2305_16569`.
 
 ### 2. Strict inequality at $k = 0$ in the comparison with standard Value Iteration (repaired)
 
-- **Source location**: `AnchoredVI.tex:291–295`, `arXiv:2305.16569v1`.
+- **Source location**: `AnchoredVI.tex:291–295`, `arXiv:2305.16569v2`.
 - **Literal source statement**: Immediately after Theorem `thm::Anc-VIE` (stated for
   $k = 0, 1, \dots$), the manuscript asserts that if $\gamma \ge 1/2$, both rates of Theorem 1
   are strictly faster than the standard Value Iteration bound $\gamma^k(1+\gamma)$, writing

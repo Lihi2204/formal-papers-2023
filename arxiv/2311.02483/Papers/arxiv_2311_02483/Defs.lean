@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu, "Centers of
-   quantum-Wajsberg algebras", arXiv:2311.02483v1, https://arxiv.org/abs/2311.02483. Public domain
+   quantum-Wajsberg algebras", arXiv:2311.02483v2, https://arxiv.org/abs/2311.02483. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ public import Mathlib.Order.CompleteLattice.Defs
 This module defines bundled subalgebras of a quantum-Wajsberg algebra together with the commuting
 relation, the commutative (Wajsberg) center set, quasi-linearity, and the orthomodular (OML) center
 set and operations studied in L. C. Ciungu, *Centers of quantum-Wajsberg algebras*
-(`arXiv:2311.02483v1`), all proved under standard Lean axioms.
+(`arXiv:2311.02483v2`), all proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ set and operations studied in L. C. Ciungu, *Centers of quantum-Wajsberg algebra
 ## Source correspondence
 
 Corresponds to core definitions in L. C. Ciungu, *Centers of quantum-Wajsberg algebras*
-(`arXiv:2311.02483v1`):
+(`arXiv:2311.02483v2`):
 
 - Subalgebras of quantum-Wajsberg algebras (Sections 3 and 5): `QWSubalgebra`.
 - Definition 3.1: `Commutes`.

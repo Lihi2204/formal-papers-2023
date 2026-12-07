@@ -17,7 +17,7 @@ public import Mathlib.CategoryTheory.Adjunction.Reflective
 /-!
 # Large Scale Regular Spaces, Induced Asymptotic Resemblances, and Reflective Category Theory
 
-This module formalizes Section 6 (`\label{s5}`) of Shahab Kalantari, *"A concept for resemblance in
+This module formalizes Section 6 of Shahab Kalantari, *"A concept for resemblance in
 large scale geometry"* (`arXiv:2301.09092v1`), under standard Lean axioms.
 
 ## Main declarations
@@ -48,11 +48,11 @@ large scale geometry"* (`arXiv:2301.09092v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex`, `\label{s5}` (§6, lines 409–463), under standing
+- `main.tex`, Section 6 (§6, lines 409–463), under standing
   nonemptiness (§3, line 147) and connectedness (§3, line 261) conventions.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2301_09092
 open Set CategoryTheory
 open scoped SetRel ENNReal Quiver CategoryTheory
@@ -66,7 +66,7 @@ section LSRegularity
 whenever $\mathcal{A} \in \mathfrak{C}$ contains $A_1 \cup A_2$ for nonempty $A_1, A_2 \subseteq X$,
 there exist $\mathcal{A}_1, \mathcal{A}_2 \in \mathfrak{C}$ with $A_1 \in \mathcal{A}_1$,
 $A_2 \in \mathcal{A}_2$, and $\mathcal{A} \subseteq \mathcal{A}_1 \vee \mathcal{A}_2$. -/
-def IsLSRegular {X : Type*} (ℭ : LargeScaleResemblance X) : Prop :=
+@[expose] def IsLSRegular {X : Type*} (ℭ : LargeScaleResemblance X) : Prop :=
   ∀ ⦃𝒜 : Set (Set X)⦄, 𝒜 ∈ ℭ → ∀ ⦃A₁ A₂ : Set X⦄,
     A₁.Nonempty → A₂.Nonempty → A₁ ∪ A₂ ∈ 𝒜 →
       ∃ 𝒜₁ ∈ ℭ, ∃ 𝒜₂ ∈ ℭ, A₁ ∈ 𝒜₁ ∧ A₂ ∈ 𝒜₂ ∧ 𝒜 ⊆ familyJoin 𝒜₁ 𝒜₂
@@ -267,20 +267,22 @@ private lemma pair_singleton_mem_of_pair_empty_mem {X : Type*} {ℭ : LargeScale
 /-- The **asymptotic resemblance** $\lambda_{\mathfrak{C}}$ (`asrOfLSR`) induced by a connected
 LS-regular large scale resemblance $\mathfrak{C}$ on $X$, defined by
 $A \lambda_{\mathfrak{C}} B \iff \{A, B\} \in \mathfrak{C}$. -/
-def asrOfLSR {X : Type u} {ℭ : LargeScaleResemblance X}
+@[expose] def asrOfLSR {X : Type u} {ℭ : LargeScaleResemblance X}
     (hconn : IsLSRConnected ℭ) (hreg : IsLSRegular ℭ) : AsymptoticResemblance X where
-  Rel A B := ({A, B} : Set (Set X)) ∈ ℭ
-  iseqv :=
-    { refl := fun A ↦ by rw [pair_eq_singleton]; exact ℭ.singleton_mem A
-      symm := fun {A B} h ↦ by rwa [pair_comm B A]
+  carrier := {p : Set X × Set X | ({p.1, p.2} : Set (Set X)) ∈ ℭ}
+  iseqv' :=
+    { refl := fun A ↦ by
+        change ({A, A} : Set (Set X)) ∈ ℭ; rw [pair_eq_singleton]; exact ℭ.singleton_mem A
+      symm := fun {A B} h ↦ by change ({B, A} : Set (Set X)) ∈ ℭ; rwa [pair_comm B A]
       trans := fun h₁ h₂ ↦ ℭ.pair_mem_trans h₁ h₂ }
-  union_rel := by
+  union_rel' := by
     intro A₁ A₂ B₁ B₂ h₁ h₂
+    change ({A₁ ∪ A₂, B₁ ∪ B₂} : Set (Set X)) ∈ ℭ
     refine ℭ.subset_mem (ℭ.familyJoin_mem h₁ h₂) fun S hS ↦ ?_
     rcases mem_insert_iff.mp hS with rfl | hSB
     · exact ⟨A₁, Or.inl rfl, A₂, Or.inl rfl, rfl⟩
     · rw [mem_singleton_iff.mp hSB]; exact ⟨B₁, Or.inr rfl, B₂, Or.inr rfl, rfl⟩
-  exists_union_split := by
+  exists_union_split' := by
     intro A₁ A₂ B hA₁ hA₂ hB hrel
     obtain ⟨b₀, hb₀⟩ := hB
     obtain ⟨𝒜₁, h𝒜₁, 𝒜₂, h𝒜₂, hA₁_mem, hA₂_mem, hsub⟩ :=
@@ -495,7 +497,7 @@ private lemma encard_image_le_mul {X : Type u} {R : SetRel X X} {n : ℕ}
 /-- The **bounded-degree (uniformly locally finite) coarse structure** on a type $X$: an entourage
 $E \subseteq X \times X$ is controlled iff there exists $n \in \mathbb{N}$ such that every slice
 $E(\{x\})$ and $E^{-1}(\{x\})$ has cardinality at most $n$. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def boundedDegreeCoarseSpace (X : Type u) : CoarseSpace X :=
   CoarseSpace.ofIsControlled
     {E : SetRel X X | ∃ n : ℕ, ∀ x : X, (E.image {x}).encard ≤ n ∧ (E.inv.image {x}).encard ≤ n}
@@ -647,12 +649,12 @@ theorem not_asrOfCoarse_boundedDegreeCoarseSpace_nat_rel_singleton_empty :
   simp only [SetRel.image_empty_right, singleton_subset_iff, mem_empty_iff_false] at h0
 
 /-- The $i$-th dyadic block $U_i = \{i + 1, \dots, 2(i + 1)\} \subseteq \mathbb{N}$. -/
-def dyadicBlock (i : ℕ) : Set ℕ := Set.Icc (i + 1) (2 * (i + 1))
+@[expose] def dyadicBlock (i : ℕ) : Set ℕ := Set.Icc (i + 1) (2 * (i + 1))
 theorem dyadicBlock_def (i : ℕ) : dyadicBlock i = Set.Icc (i + 1) (2 * (i + 1)) := rfl
 @[simp, grind =] theorem mem_dyadicBlock_iff {i x : ℕ} :
     x ∈ dyadicBlock i ↔ i + 1 ≤ x ∧ x ≤ 2 * (i + 1) := Iff.rfl
 /-- The family $\mathcal{U} = \{U_i \mid i \in \mathbb{N}\}$ of dyadic blocks in $\mathbb{N}$. -/
-def dyadicBlockFamily : Set (Set ℕ) := Set.range dyadicBlock
+@[expose] def dyadicBlockFamily : Set (Set ℕ) := Set.range dyadicBlock
 theorem dyadicBlockFamily_def : dyadicBlockFamily = Set.range dyadicBlock := rfl
 @[simp, grind =] theorem mem_dyadicBlockFamily_iff {U : Set ℕ} :
     U ∈ dyadicBlockFamily ↔ ∃ i : ℕ, dyadicBlock i = U := Iff.rfl
@@ -768,7 +770,7 @@ section ALSRAndCategories
 /-- A large scale resemblance $\mathfrak{C}$ on $X$ is an **A-LS.R space** if $\mathfrak{C}$ is
 LS-regular and every subset family $\mathcal{A} \subseteq \mathcal{P}(X)$ whose pairs belong to
 $\mathfrak{C}$ itself belongs to $\mathfrak{C}$. -/
-def IsALSRSpace {X : Type*} (ℭ : LargeScaleResemblance X) : Prop :=
+@[expose] def IsALSRSpace {X : Type*} (ℭ : LargeScaleResemblance X) : Prop :=
   IsLSRegular ℭ ∧ ∀ ⦃𝒜 : Set (Set X)⦄, (∀ A ∈ 𝒜, ∀ B ∈ 𝒜, ({A, B} : Set (Set X)) ∈ ℭ) → 𝒜 ∈ ℭ
 theorem isALSRSpace_def {X : Type*} (ℭ : LargeScaleResemblance X) :
     IsALSRSpace ℭ ↔ IsLSRegular ℭ ∧
@@ -865,7 +867,8 @@ structure LSRegularCat : Type (u + 1) where
   toLSRCat : LSRCat.{u}
   /-- Proof that the underlying LS.R structure is LS-regular. -/
   isLSRegular : IsLSRegular toLSRCat.lsr
-instance LSRegularCat.instCategory : CategoryTheory.Category.{u} LSRegularCat.{u} where
+instance LSRegularCat.instCategory :
+    CategoryTheory.Category.{u} LSRegularCat.{u} where
   Hom X Y := LSRCat.Hom X.toLSRCat Y.toLSRCat
   id _ := ⟨id, IsLSRMap.id⟩; comp f g := ⟨g.hom ∘ f.hom, g.isLSRMap.comp f.isLSRMap⟩
 /-- Full subcategory inclusion functor $\mathbf{R} \hookrightarrow \mathbf{L}$. -/
@@ -1061,7 +1064,7 @@ def alsrCatEquivASRCat : ALSRCat.{u} ≌ ASRCat.{u} where
 /-- Reflector functor $\mathbf{R} \to \mathbf{A}$ (`LSRegularCat ⥤ ALSRCat`) sending $(X,
 \mathfrak{C})$ to $(X, \tilde{\mathfrak{C}})$ where $\tilde{\mathfrak{C}} =
 \mathfrak{C}_{\lambda_{\mathfrak{C}}}$. -/
-def lsRegularReflectorFunctor : LSRegularCat.{u} ⥤ ALSRCat.{u} where
+@[expose] def lsRegularReflectorFunctor : LSRegularCat.{u} ⥤ ALSRCat.{u} where
   obj X :=
     let Λ := asrOfLSR X.toLSRCat.isConnected X.isLSRegular
     ⟨⟨@LSRCat.mk X.toLSRCat.carrier X.toLSRCat.nonempty (asrLSR Λ)

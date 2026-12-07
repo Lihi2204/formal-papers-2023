@@ -1,5 +1,7 @@
 # New Euclidean and Hermitian Self-Dual Cyclic Codes with Square-Root-Like Minimum Distances
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Hao Chen, *New Euclidean and Hermitian Self-Dual Cyclic Codes with Square-Root-Like Minimum Distances* (`arXiv:2306.14342v1`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

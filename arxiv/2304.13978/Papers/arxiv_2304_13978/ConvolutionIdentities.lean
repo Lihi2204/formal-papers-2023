@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masato Kobayashi, "Applications of
-   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v1),
+   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v2),
    https://arxiv.org/abs/2304.13978. Original paper copyright (c) 2023 Masato Kobayashi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import TauCeti.NumberTheory.ModularForms.CongruenceSubgroups.Basic
 This module formalizes the divisor-sum convolution identities, level-$2$ modular/elliptic
 identities, and numerical verifications from Section 1.2 and Section 3 of Masato Kobayashi,
 *Applications of Ramanujan's work on Eisenstein series*
-(`main.tex`, `arXiv:2304.13978v1`):
+(`main.tex`, `arXiv:2304.13978v2`):
 
 1. **Weight-$8$ Eisenstein convolution ($\sigma_7$ as $\sigma_3 * \sigma_3$, Theorem
    `\label{t9}`)**:
@@ -80,7 +80,7 @@ identities, and numerical verifications from Section 1.2 and Section 3 of Masato
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2304.13978v1`):
+Corresponds to `main.tex` (`arXiv:2304.13978v2`):
 
 * Section 1.2 Theorem (`\label{t9}`, lines 1253–1270):
   `sigmaNorm_seven_eq_conv_sigmaNorm_three`, `sigma_seven_eq_add_conv_sigma_three`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chuan He, Le Peng, Ju Sun, "Federated
-   Learning with Convex Global and Local Constraints", arXiv:2310.10117 (v1),
+   Learning with Convex Global and Local Constraints", arXiv:2310.10117 (v3),
    https://arxiv.org/abs/2310.10117. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Outer-loop optimality guarantees, resolvent approximation bounds, iterate boundedness, general
 inexact proximal point step-size bounds, and $\mathcal{O}(\max\{\epsilon_1^{-2},
-\epsilon_2^{-2}\})$ outer iteration complexity for `arXiv:2310.10117v1` under standard Lean
+\epsilon_2^{-2}\})$ outer iteration complexity for `arXiv:2310.10117v3` under standard Lean
 axioms.
 
 ## Main declarations

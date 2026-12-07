@@ -33,7 +33,7 @@ locally asymptotically stable pitchfork branches $x^\pm(\lambda) = (\pm\sqrt{\la
 for $\lambda \in (0, 2)$, and the unconditional cancellation theorem refuting
 $y_s(\lambda) \sim \lambda^{\hat{p}}$ along `ex2BranchPos` from Section 5 (Example 5.1) of
 Sören von der Gracht, Eddie Nijholt, and Bob Rink, *Higher order interactions lead to "reluctant"
-synchrony breaking* (`arXiv:2311.17186v2`), under standard Lean axioms.
+synchrony breaking* (`arXiv:2311.17186v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ synchrony breaking* (`arXiv:2311.17186v2`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 5 Example 5.1 (`arXiv:2311.17186v2`, `examples/ex2.tex`, `main.tex`
+- Section 5 Example 5.1 (`arXiv:2311.17186v3`, `examples/ex2.tex`, `main.tex`
   lines 784–862): `Hypernetwork.ex2Core`, `Hypernetwork.ex2Net`, `Hypernetwork.ex2CoreG`,
   `Hypernetwork.ex2CoreField_eq_zero_iff_of_neg`,
   `Hypernetwork.isAsympStableEquilibrium_ex2CoreField_zero`,
@@ -69,7 +69,7 @@ synchrony breaking* (`arXiv:2311.17186v2`), under standard Lean axioms.
 
 ## Formalization Notes
 
-- **Cancellation of the $O(\lambda^{1/2})$ linear core sum in Example 5.1 (`arXiv:2311.17186v2`,
+- **Cancellation of the $O(\lambda^{1/2})$ linear core sum in Example 5.1 (`arXiv:2311.17186v3`,
   Theorem 4.2 `\label{mainbifurcation}` vs. Example 5.1 `\label{systembifwithpara2c}`)**:
   Theorem 4.2 asserts that for generic $F$, $y_0(\lambda), y_1(\lambda) \sim \lambda^{\hat{p}}$
   where $\hat{p} = \min(s_1, \dots, s_n, 1)$ (`paperHatOrder`). Along the pitchfork branch

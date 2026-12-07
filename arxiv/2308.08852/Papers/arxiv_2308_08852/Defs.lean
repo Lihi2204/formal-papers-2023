@@ -524,7 +524,7 @@ def primalFeasibleSet (p : ℕ) : Set (PrimalSpace p) :=
 theorem primalFeasibleSet_def (p : ℕ) : primalFeasibleSet p =
     {X | primalTheta X = primalZ X + symSumCLM p (primalV X) ∧
       (primalTheta X : Matrix (Fin p) (Fin p) ℝ).PosSemidef} := by rfl
-@[simp, grind =] theorem mem_primalFeasibleSet_iff {p : ℕ} (X : PrimalSpace p) :
+@[grind =] theorem mem_primalFeasibleSet_iff {p : ℕ} (X : PrimalSpace p) :
     X ∈ primalFeasibleSet p ↔ primalTheta X = primalZ X + symSumCLM p (primalV X) ∧
       (primalTheta X : Matrix (Fin p) (Fin p) ℝ).PosSemidef := by rfl
 section
@@ -563,7 +563,7 @@ def IsPrimalOptimal (X : PrimalSpace p) : Prop :=
     IsMinOn (fun X' : PrimalSpace p ↦
       primalObj S D lam₁ lam₂ lam₃ lam₄ lam₅ (primalTheta X') (primalZ X') (primalV X'))
       {X' : PrimalSpace p | primalTheta X' = primalZ X' + symSumCLM p (primalV X')} X
-@[simp, grind =] theorem isPrimalOptimal_iff (X : PrimalSpace p) :
+@[grind =] theorem isPrimalOptimal_iff (X : PrimalSpace p) :
     IsPrimalOptimal S D lam₁ lam₂ lam₃ lam₄ lam₅ X ↔ X ∈ primalFeasibleSet p ∧
       IsMinOn (fun X' : PrimalSpace p ↦
         primalObj S D lam₁ lam₂ lam₃ lam₄ lam₅ (primalTheta X') (primalZ X') (primalV X'))
@@ -615,7 +615,7 @@ theorem dualFeasibleSet_def : dualFeasibleSet S =
     {X | S - dualOmega X + dualY X = 0 ∧ dualGamma X - dualY X = 0 ∧
       dualLambda X - symSumAdjCLM p (dualY X) = 0 ∧
       (dualOmega X : Matrix (Fin p) (Fin p) ℝ).PosSemidef} := by rfl
-@[simp, grind =] theorem mem_dualFeasibleSet_iff (X : DualSpace p) : X ∈ dualFeasibleSet S ↔
+@[grind =] theorem mem_dualFeasibleSet_iff (X : DualSpace p) : X ∈ dualFeasibleSet S ↔
     S - dualOmega X + dualY X = 0 ∧ dualGamma X - dualY X = 0 ∧
       dualLambda X - symSumAdjCLM p (dualY X) = 0 ∧
       (dualOmega X : Matrix (Fin p) (Fin p) ℝ).PosSemidef := by rfl
@@ -625,7 +625,7 @@ def IsDualOptimal (X : DualSpace p) : Prop :=
     IsMinOn (fun X' : DualSpace p ↦
       dualMinObj D lam₁ lam₂ lam₃ lam₄ lam₅ (dualOmega X') (dualGamma X') (dualLambda X'))
       (dualFeasibleSet S) X
-@[simp, grind =] theorem isDualOptimal_iff (X : DualSpace p) :
+@[grind =] theorem isDualOptimal_iff (X : DualSpace p) :
     IsDualOptimal S D lam₁ lam₂ lam₃ lam₄ lam₅ X ↔ X ∈ dualFeasibleSet S ∧
       IsMinOn (fun X' : DualSpace p ↦
         dualMinObj D lam₁ lam₂ lam₃ lam₄ lam₅ (dualOmega X') (dualGamma X') (dualLambda X'))
@@ -655,7 +655,7 @@ def IsDhglKKT (Θ Z : SymMatrix p) (V : Matrix (Fin p) (Fin p) ℝ) (Y Ω : SymM
     symSumAdjCLM p Y ∈ TauCeti.subdifferential (innerₗ (Matrix (Fin p) (Fin p) ℝ))
       (fun V' ↦ (hubGroupPenalty D lam₂ lam₃ lam₄ lam₅ V' : EReal)) V ∧
     (Θ : Matrix (Fin p) (Fin p) ℝ).PosSemidef ∧ (Ω : Matrix (Fin p) (Fin p) ℝ).PosSemidef
-@[simp, grind =] theorem isDhglKKT_iff (Θ Z : SymMatrix p) (V : Matrix (Fin p) (Fin p) ℝ)
+@[grind =] theorem isDhglKKT_iff (Θ Z : SymMatrix p) (V : Matrix (Fin p) (Fin p) ℝ)
     (Y Ω : SymMatrix p) : IsDhglKKT S D lam₁ lam₂ lam₃ lam₄ lam₅ Θ Z V Y Ω ↔
       Z + symSumCLM p V = Θ ∧ S - Ω + Y = 0 ∧
         (Θ : Matrix (Fin p) (Fin p) ℝ) * (Ω : Matrix (Fin p) (Fin p) ℝ) = 1 ∧

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meng Hua, Qingqing Wu, Wen Chen, Zesong
    Fei, Hing Cheung So, Chau Yuen, "Intelligent Reflecting Surface Assisted Localization:
-   Performance Analysis and Algorithm Design", arXiv:2307.09232 (v1),
+   Performance Analysis and Algorithm Design", arXiv:2307.09232 (v2),
    https://arxiv.org/abs/2307.09232. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # Proposition 1 Closed-Form CRBs and Optimal Sensor/Element Resource Allocation
 
 This module formalizes Section II.D of Meng Hua et al., *"Intelligent Reflecting Surface Assisted
-Localization: Performance Analysis and Algorithm Design"* (`arXiv:2307.09232v1`), proving:
+Localization: Performance Analysis and Algorithm Design"* (`arXiv:2307.09232v2`), proving:
 1. Proposition 1 (`\label{CRB_tau}`, Eqs. (22)–(23)): under the unit-modulus
    optimal IRS phase-shift vector `θ^opt` and zero waveform score cross-correlation
    `∫ sdot * star s = 0`, the 4×4 channel Fisher information matrix decouples into a diagonal
@@ -62,7 +62,7 @@ Localization: Performance Analysis and Algorithm Design"* (`arXiv:2307.09232v1`)
 
 ## Source correspondence
 
-- `OneIRSforlocalization.tex` (`arXiv:2307.09232v1`),
+- `OneIRSforlocalization.tex` (`arXiv:2307.09232v2`),
   Section II.D (`\label{CRB_tau}`, lines 251–270).
 
 ## Formalization Notes

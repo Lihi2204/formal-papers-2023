@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alexey Semenov, Alexander Shen, Nikolay
 Vereshchagin, "Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)",
-arXiv:2303.13185 (v1), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
+arXiv:2303.13185 (v2), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.Computability.Primrec.Bitwise
 This module formalizes the rational probability mass models and dyadic level-set conversion from
 Section 2 (*Двухчастные описания и структурная функция Колмогорова*,
 compiled line 346) and Section 3 of Semenov, Shen, and Vereshchagin, *Kolmogorov's Last Discovery?
-(Kolmogorov and algorithmic statistics)* (`arXiv:2303.13185v1`):
+(Kolmogorov and algorithmic statistics)* (`arXiv:2303.13185v2`):
 
 - **Rational probability mass functions**: `Papers.«arxiv-2303.13185».IsRatPMF` on
   `List Bool →₀ ℚ`, canonical binary encoding `Papers.«arxiv-2303.13185».encodeRatDist`, partial
@@ -32,7 +32,7 @@ compiled line 346) and Section 3 of Semenov, Shen, and Vereshchagin, *Kolmogorov
   `Papers.«arxiv-2303.13185».exists_finset_of_isRatPMF` and
   `Papers.«arxiv-2303.13185».plainComplexity_le_plainComplexityDist_add_log`.
 
-## Main declarations & source correspondence (`arXiv:2303.13185v1`, Sections 2–3)
+## Main declarations & source correspondence (`arXiv:2303.13185v2`, Sections 2–3)
 
 - `Papers.«arxiv-2303.13185».IsRatPMF`, `Papers.«arxiv-2303.13185».encodeRatDist`,
   `Papers.«arxiv-2303.13185».decodeRatDist`, `Papers.«arxiv-2303.13185».plainComplexityDist`,

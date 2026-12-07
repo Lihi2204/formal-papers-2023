@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Higher-order
    generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlev\'e equations",
-   arXiv:2304.03467 (v1), https://arxiv.org/abs/2304.03467v1. Original paper copyright (c) 2023
+   arXiv:2304.03467 (v5), https://arxiv.org/abs/2304.03467v5. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # $(n + 1)$-Dimensional CAC System, Gauge Equivalence, Weyl Symmetry, and Periodic Reduction
 
 Formalizes Section 2 (`main.tex:644-938`) and the periodic-reduction $\omega$-variable bridge of
-Section 3 (`main.tex:1032-1182`, `1235-1366`, `1455-1625`) of Nakazono (`arXiv:2304.03467v1`),
+Section 3 (`main.tex:1032-1182`, `1235-1366`, `1455-1625`) of Nakazono (`arXiv:2304.03467v5`),
 reusing `Papers.arxiv_2304_03467.LatticeSymmetry`.
 -/
 

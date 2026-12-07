@@ -1,5 +1,7 @@
 # Formalization of arXiv:2309.10104 — *Strong greedoid structure of $r$-removed $P$-orderings*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Dmitrii Krachun and Rozalina Mirgalimova, *Strong greedoid structure of $r$-removed $P$-orderings* ([arXiv:2309.10104v1](https://arxiv.org/abs/2309.10104v1), September 2023; subsequently published in *The Electronic Journal of Combinatorics*, 2024)
 - **Source**: `main.tex` (arXiv:2309.10104v1)
 - **Module root**: `Papers.arxiv_2309_10104` (all declarations live in `namespace Papers.arxiv_2309_10104.UltraTriple`)

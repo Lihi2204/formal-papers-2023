@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Xie, Hengtao He, Shenghui Song, Yonina
    C. Eldar, "Model-Driven Sensing-Node Selection and Power Allocation for Tracking Maneuvering
-   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v1),
+   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v2),
    https://arxiv.org/abs/2307.04977. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import PaperLib.Analysis.Matrix.LogDet
 import Mathlib.Analysis.Matrix.Order
 
 /-!
-# Repaired Convex Regret Analysis for DAN (`arXiv:2307.04977v1`, Section III-B & Appendix A)
+# Repaired Convex Regret Analysis for DAN (`arXiv:2307.04977v2`, Section III-B & Appendix A)
 
 Formalizes the sharp repaired `O(√L)` convergence/regret bound for the Deep-Alternative-Network
 (DAN) iterates on the convex log-det PCRLB objective `logDetCost` (`ρ = 0`), after restoring the
@@ -27,7 +27,7 @@ and verifying joint non-vacuity on the 4D NCV + 2-SN instance
 (`dan_convex_regret_repaired_nonvacuity`)
 for Section III-B and Appendix A of Lei Xie, Hengtao He, Shenghui Song, and Yonina C. Eldar,
 *Model-Driven Sensing-Node Selection and Power Allocation for Tracking Maneuvering Targets in
-Perceptive Mobile Networks*, `arXiv:2307.04977v1`.
+Perceptive Mobile Networks*, `arXiv:2307.04977v2`.
 
 All results are proved under standard Lean axioms.
 
@@ -46,7 +46,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2307.04977v1`):
+Compiled `main.tex` (`arXiv:2307.04977v2`):
 - Section III-B (`main.tex:1168-1208`) and Appendix A (`main.tex:1725-2095`): repaired
   convex regret bound.
 

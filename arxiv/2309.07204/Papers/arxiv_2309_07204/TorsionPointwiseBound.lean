@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Koymans, Jesse Thorner, "Bounds for
-   moments of $$\ell $$-torsion in class groups", arXiv:2309.07204,
-   https://arxiv.org/abs/2309.07204, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   moments of $\ell$-torsion in class groups", arXiv:2309.07204v1,
+   https://arxiv.org/abs/2309.07204v1, DOI: https://doi.org/10.1007/s00208-024-02839-3. Original
+   paper copyright © 2023–2024 Peter Koymans, Jesse Thorner, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,11 +31,11 @@ import TauCeti.RingTheory.DedekindDomain.Factorization
 /-!
 # Pointwise $\ell$-Torsion Class Group Bound via Minkowski Unit-Log Cells
 
-This module formalizes Section 3 (Definition 3.1, Lemma 3.2 `\label{lMinkowski}`, and Theorem 3.3
-`\label{tFW}`) of Peter Koymans and Jesse Thorner, *Bounds for moments of $\ell$-torsion in class
-groups* (`TorsionV7.tex`, lines 316–418):
+This module formalizes Section 3 (Definition 3.1, Lemma 3.2, and Theorem 3.3) of Peter Koymans
+and Jesse Thorner, *Bounds for moments of $\ell$-torsion in class groups* (`TorsionV7.tex`,
+lines 316–418):
 
-1. **Minkowski-reduced lattice bases (Definition 3.1 & Lemma 3.2 `\label{lMinkowski}`) and
+1. **Minkowski-reduced lattice bases (Definition 3.1 & Lemma 3.2) and
    bounded-diameter unit-log cell partition**:
    Re-exporting `PaperLib.NumberTheory.GeometryOfNumbers.MinkowskiBasis` provides
    `ZLattice.IsMinkowskiBasis` and `ZLattice.exists_isMinkowskiBasis_of_discrete` (specialized on
@@ -43,8 +43,8 @@ groups* (`TorsionV7.tex`, lines 316–418):
    subgroups). Transporting `TauCeti.euclideanUnitLattice K` to
    `EuclideanSpace ℝ (Fin (Units.rank K))` via an orthonormal basis of `TauCeti.euclideanLogSpace K`
    yields a Minkowski-reduced `ℤ`-basis `b` (`ZLattice.exists_isMinkowskiBasis`) whose basis vectors
-   satisfy a uniform degree-only lower bound `c_low(D) ≤ ‖b j‖` (equation `(3.4)` /
-   `\label{eLowerui}`). Partitioning the fundamental parallelepiped `[0, 1)^{Units.rank K}` into
+   satisfy a uniform degree-only lower bound `c_low(D) ≤ ‖b j‖` (equation `(3.4)`). Partitioning
+   the fundamental parallelepiped `[0, 1)^{Units.rank K}` into
    `n = ∏ i, max 1 ⌈‖b i‖⌉` equal boxes gives `1 ≤ n ≤ C_reg(D) * Units.regulator K` cells of
    coordinatewise difference at most `D = [K : ℚ]`.
 2. **Cauchy–Schwarz fiber bound and off-diagonal injection into
@@ -53,9 +53,8 @@ groups* (`TorsionV7.tex`, lines 316–418):
    `Z` to `(quotient class in Cl_K / Cl_K[ℓ], cell index of a generator of 𝔟_j * 𝔓^ℓ)` and
    applying Cauchy–Schwarz across finite fibers yields an injective map from off-diagonal fiber
    pairs `(𝔓₁, 𝔓₂)` into `relDegOnePowerGenSet k K ℓ (Real.exp (D ^ 2) * Z ^ ℓ)`. This proves
-   the regulator-quotient lower bound analogous to equations `(3.2)` (`\label{eClaim}`) and
-   `(3.6)` (`\label{eqn:final_sum}`).
-3. **Theorem 3.3 (`\label{tFW}`) and intended-domain quadratic witness ($d = 2, \ell = 2$)**:
+   the regulator-quotient lower bound analogous to equations `(3.2)` and `(3.6)`.
+3. **Theorem 3.3 and intended-domain quadratic witness ($d = 2, \ell = 2$)**:
    Combining the regulator-quotient bound with the uniform class-number-regulator upper bound
    `exists_classNumber_mul_regulator_le_discr_rpow` establishes both the general field-extension
    statement (`exists_classGroupTorsionCard_le_of_relDegOnePrimeCount_pos`) and the verbatim
@@ -66,7 +65,7 @@ groups* (`TorsionV7.tex`, lines 316–418):
 
 ## Main declarations
 
-- `Papers.arxiv_2309_07204.exists_isMinkowskiBasis_euclidean`: Lemma 3.2 (`\label{lMinkowski}`)
+- `Papers.arxiv_2309_07204.exists_isMinkowskiBasis_euclidean`: Lemma 3.2
   on `Submodule ℤ (EuclideanSpace ℝ (Fin n))` for arbitrary discrete subgroups of rank $m \le n$.
 - `Papers.arxiv_2309_07204.exists_unitLogCellPartition`: existence of a degree-only constant
   `C_reg > 0` such that every number field `K` of degree `D` admits a finite cell index type `ι`
@@ -78,7 +77,7 @@ groups* (`TorsionV7.tex`, lines 316–418):
 - `Papers.arxiv_2309_07204.exists_classGroupTorsionCard_le_of_relDegOnePrimeCount_pos`:
   general pointwise $\ell$-torsion bound over any number field `k` for `d ≥ 1`, `ℓ ≥ 1`.
 - `Papers.arxiv_2309_07204.exists_classGroupTorsionCard_le_of_mem_extFamily`:
-  Theorem 3.3 (`\label{tFW}`) for any subfamily `S ⊆ NumberField.extFamily k Ω d` with
+  Theorem 3.3 for any subfamily `S ⊆ NumberField.extFamily k Ω d` with
   `2 ≤ d`, `2 ≤ ℓ`.
 - `Papers.arxiv_2309_07204.gaussianRationals_torsionPointwiseBound_witness`: intended-domain
   quadratic ($d = 2, \ell = 2$) witness on $\mathbb{Q}(i) \subseteq \mathbb{C}$ inhabiting
@@ -89,14 +88,14 @@ groups* (`TorsionV7.tex`, lines 316–418):
 ## Source correspondence
 
 - `TorsionV7.tex`:
-  - Section 3, lines 316–327 (Definition 3.1, Lemma 3.2 `\label{lMinkowski}`):
+  - Section 3, lines 316–327 (Definition 3.1, Lemma 3.2):
     `ZLattice.IsMinkowskiBasis`, `ZLattice.exists_isMinkowskiBasis_of_discrete`,
     `exists_isMinkowskiBasis_euclidean`.
-  - Section 3, lines 359–390 (`\label{eOrthogonal}`, `\label{eLowerui}`, `\label{eqn:upper_prod}`):
+  - Section 3, lines 359–390 (Equations `(3.3)`, `(3.4)`, `(3.5)`):
     `exists_unitLogCellPartition`.
-  - Section 3, lines 354–357 and 392–418 (`\label{eClaim}`, `\label{eqn:final_sum}`):
+  - Section 3, lines 354–357 and 392–418 (Equations `(3.2)`, `(3.6)`):
     `exists_quotientCard_mul_regulator_ge_of_relDegOnePrimeCount_pos`.
-  - Section 3, lines 340–346 (Theorem 3.3, `\label{tFW}`):
+  - Section 3, lines 340–346 (Theorem 3.3):
     `exists_classGroupTorsionCard_le_of_relDegOnePrimeCount_pos`,
     `exists_classGroupTorsionCard_le_of_mem_extFamily`.
 
@@ -126,7 +125,7 @@ namespace Papers.arxiv_2309_07204
 
 section UnitLogCells
 
-/-- **Lemma 3.2 (`\label{lMinkowski}` of `TorsionV7.tex`)**: every discrete $\mathbb{Z}$-submodule
+/-- **Lemma 3.2 of `TorsionV7.tex`**: every discrete $\mathbb{Z}$-submodule
 $\mathcal{L} \subseteq \mathbb{R}^n$ (of arbitrary rank
 $m = \dim_{\mathbb{R}} \mathrm{span}_{\mathbb{R}}(\mathcal{L}) \le n$, without assuming full rank)
 admits a Minkowski-reduced $\mathbb{Z}$-basis (`ZLattice.IsMinkowskiBasis`). -/
@@ -164,7 +163,7 @@ private lemma exists_uniform_regulator_lower_bound (D : ℕ) :
 
 /-- Every nonzero vector `v ∈ TauCeti.euclideanUnitLattice K` has Euclidean norm at least
 `PaperLib.algRelHeightLowerBound [K : ℚ] / Real.sqrt [K : ℚ]`
-(equation `(3.4)` / `\label{eLowerui}`). -/
+(equation `(3.4)`). -/
 private lemma algRelHeightLowerBound_div_sqrt_le_norm_of_mem_euclideanUnitLattice
     (K : Type*) [Field K] [NumberField K] {v : TauCeti.euclideanLogSpace K}
     (hvL : v ∈ TauCeti.euclideanUnitLattice K) (hv0 : v ≠ 0) :
@@ -727,8 +726,8 @@ private lemma sq_card_le_card_target_mul_card_add_offDiag {α β : Type*} [Decid
     exact_mod_cast (hsum_sq.trans (by rw [hsplit, hdiag, hoff_eq]))
   rwa [hsum_sq_R] at hcs
 
-/-- **Regulator-quotient lower bound** (analogous to equations `(3.2)` `\label{eClaim}` and
-`(3.6)` `\label{eqn:final_sum}` of `TorsionV7.tex`): for every number field `k` and degrees
+/-- **Regulator-quotient lower bound** (analogous to equations `(3.2)` and `(3.6)` of
+`TorsionV7.tex`): for every number field `k` and degrees
 `d ≥ 1`, `ℓ ≥ 1`, with `D = d * [k : ℚ]` and `c_tFW = Real.exp (D ^ 2)`, there exists
 `C_reg > 0` depending only on `D` such that every extension `K / k` of degree `d` and every
 `Z > 0` with `0 < relDegOnePrimeCount k K Z` satisfy
@@ -946,11 +945,11 @@ theorem exists_quotientCard_mul_regulator_ge_of_relDegOnePrimeCount_pos
 
 end FiberBound
 
-/-! ### 3. Theorem 3.3 (`\label{tFW}`): Pointwise Bound on $|\mathrm{Cl}_K[\ell]|$ -/
+/-! ### 3. Theorem 3.3: Pointwise Bound on $|\mathrm{Cl}_K[\ell]|$ -/
 
 section Theorem33
 
-/-- **Pointwise $\ell$-torsion bound** (Theorem 3.3, `\label{tFW}`, general extension form):
+/-- **Pointwise $\ell$-torsion bound** (Theorem 3.3, general extension form):
 for every base number field `k`, extension degree `d ≥ 1`, and torsion exponent `ℓ ≥ 1`, there
 exists an explicit constant `c_tFW > 0` (namely `Real.exp ((d * [k : ℚ]) ^ 2)`) such that for
 every `ε > 0`, there exists `C > 0` depending only on `k`, `d`, `ε` such that every degree-`d`
@@ -1019,7 +1018,7 @@ theorem exists_classGroupTorsionCard_le_of_relDegOnePrimeCount_pos
   refine hdiv.trans_eq ?_
   field_simp [hπ_pos.ne']
 
-/-- **Theorem 3.3 (`\label{tFW}`)** of Koymans–Thorner for a subfamily
+/-- **Theorem 3.3** of Koymans–Thorner for a subfamily
 `S ⊆ NumberField.extFamily k Ω d`: for every base number field `k`, ambient field `Ω / k`,
 `d ≥ 2`, `ℓ ≥ 2`, and `S ⊆ NumberField.extFamily k Ω d`, there exists `c_tFW > 0` such that for
 every `ε > 0`, there exists `C > 0` such that for every `K ∈ S` and every `Z > 0` with

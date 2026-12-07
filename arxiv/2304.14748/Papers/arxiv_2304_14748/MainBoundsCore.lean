@@ -134,8 +134,8 @@ noncomputable def rkhsTailEnergy {𝕜 H D : Type*} [RCLike 𝕜] [NormedAddComm
 theorem rkhsTailEnergy_def {𝕜 H D : Type*} [RCLike 𝕜] [NormedAddCommGroup H]
     [InnerProductSpace 𝕜 H] [CompleteSpace H] [RKHS 𝕜 H D 𝕜] [MeasurableSpace D]
     {ϱ : Measure D} (sys : SingularSystem 𝕜 H D ϱ) (m : ℕ) (x : D) :
-    rkhsTailEnergy sys m x = ∑' k : ℕ, if m ≤ k then sys.σ k ^ 2 * ‖sys.η k x‖ ^ 2 else 0 := by
-  rfl
+    rkhsTailEnergy sys m x =
+      ∑' k : ℕ, if m ≤ k then sys.σ k ^ 2 * ‖sys.η k x‖ ^ 2 else 0 := by rfl
 
 private lemma tsum_ite_le_eq_tsum_add {α : Type*} [AddCommMonoid α] [TopologicalSpace α]
     (m : ℕ) (g : ℕ → α) :

@@ -12,7 +12,6 @@ module
 public import Mathlib.Probability.Distributions.Binomial
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
-public import Papers.arxiv_2309_03986.Defs
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
@@ -65,7 +64,8 @@ theorem prodBernoulliWeight_def {n : ℕ} (p : Fin n → ℝ) (y : Fin n → Boo
 theorem prodBernoulliWeight_nonneg {n : ℕ} {p : Fin n → ℝ} (hp : ∀ i, p i ∈ Set.Icc 0 1)
     (y : Fin n → Bool) :
     0 ≤ prodBernoulliWeight p y :=
-  Finset.prod_nonneg fun i _ ↦ by cases y i <;> [exact sub_nonneg.mpr (hp i).2; exact (hp i).1]
+  Finset.prod_nonneg fun i _ ↦ by
+    cases y i <;> [exact sub_nonneg.mpr (hp i).right; exact (hp i).left]
 
 theorem sum_prodBernoulliWeight_eq_one {n : ℕ} (p : Fin n → ℝ) :
     ∑ y : Fin n → Bool, prodBernoulliWeight p y = 1 := by
@@ -129,7 +129,7 @@ theorem prodBernoulli_expectation_mono :
   | n + 1, p, q, hp0, hpq, hq1, f, hf => by
     let e : (Fin (n + 1) → Bool) ≃ Bool × (Fin n → Bool) :=
       { toFun := fun y ↦ (y 0, Fin.tail y)
-        invFun := fun p ↦ Fin.cons p.1 p.2
+        invFun := fun p ↦ Fin.cons p.fst p.snd
         left_inv := fun y ↦ Fin.cons_self_tail y
         right_inv := fun ⟨b, y'⟩ ↦ by ext <;> simp }
     let fMid : (Fin n → Bool) → ℝ :=
@@ -228,7 +228,7 @@ theorem prodBernoulli_countTrue_eq_binomial (n : ℕ) (q : unitInterval) (A : Se
     rw [← Finset.sum_fiberwise_of_maps_to (g := Finset.card) (t := Finset.Iic n)
       (fun s _ ↦ Finset.mem_Iic.mpr (by simpa using s.card_le_univ))]
     refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun s hs ↦ ?_
-    rw [(Finset.mem_filter.mp hs).2]
+    rw [(Finset.mem_filter.mp hs).right]
   have hcard : ∀ k ∈ Finset.Iic n,
       (Finset.univ.filter (fun s : Finset (Fin n) ↦ s.card = k)).card = n.choose k := fun k _ ↦ by
     rw [show Finset.univ.filter (fun s : Finset (Fin n) ↦ s.card = k) =
@@ -254,7 +254,7 @@ probabilities `p : Fin n → unitInterval`. -/
 noncomputable def prodBernoulliPMF (n : ℕ) (p : Fin n → unitInterval) : PMF (Fin n → Bool) :=
   PMF.ofFintype (fun y ↦ ENNReal.ofReal (prodBernoulliWeight (fun i ↦ (p i : ℝ)) y)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun y _ ↦
-      prodBernoulliWeight_nonneg (fun i ↦ (p i).2) y),
+      prodBernoulliWeight_nonneg (fun i ↦ (p i).property) y),
       sum_prodBernoulliWeight_eq_one, ENNReal.ofReal_one])
 
 theorem prodBernoulliPMF_apply {n : ℕ} (p : Fin n → unitInterval) (y : Fin n → Bool) :
@@ -276,7 +276,7 @@ theorem integral_prodBernoulliPMF {n : ℕ} (p : Fin n → unitInterval)
   rw [MeasureTheory.integral_fintype (Integrable.of_finite)]
   refine Finset.sum_congr rfl fun y _ ↦ ?_
   rw [Measure.real_def, PMF.toMeasure_apply_singleton _ _ .of_discrete, prodBernoulliPMF_apply,
-    ENNReal.toReal_ofReal (prodBernoulliWeight_nonneg (fun i ↦ (p i).2) y), smul_eq_mul]
+    ENNReal.toReal_ofReal (prodBernoulliWeight_nonneg (fun i ↦ (p i).property) y), smul_eq_mul]
 
 theorem prodBernoulliPMF_countTrue_eq_binomial (n : ℕ) (q : unitInterval) (A : Set ℕ) :
     (prodBernoulliPMF n fun _ ↦ q).toMeasure.real {y : Fin n → Bool | boolCountTrue y ∈ A} =

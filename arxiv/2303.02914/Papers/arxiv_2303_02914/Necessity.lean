@@ -38,25 +38,24 @@ non-oscillating whenever `a_{3-k}` is not eventually almost-everywhere zero.
 
 ## Main declarations
 
-* `Papers.«arxiv-2303.02914».exists_bounded_properSolution_not_isOscillatingOn_k1`: existence of a
+* `Papers.arxiv_2303_02914.exists_bounded_properSolution_not_isOscillatingOn_k1`: existence of a
   bounded proper solution on `[T, ∞)` (`T ≥ 1`) with `x₁ → 1`, `x₂ → 0`, and
   `¬ IsOscillatingOn T x₁ x₂` when `ConvergesMomentIntegral n₂ a₂` and
   `ConvergesNestedMomentIntegral n₁ n₂ a₁ a₂ lam₁` hold.
-* `Papers.«arxiv-2303.02914».theorem2_necessity_k1`: strict non-oscillation (`IsNonOscillatingOn`)
+* `Papers.arxiv_2303_02914.theorem2_necessity_k1`: strict non-oscillation (`IsNonOscillatingOn`)
   in the `k = 1` case when `a₂` is not almost-everywhere zero on any tail `(T', ∞)`.
-* `Papers.«arxiv-2303.02914».exists_bounded_properSolution_not_isOscillatingOn`: combined `k = 1`
+* `Papers.arxiv_2303_02914.exists_bounded_properSolution_not_isOscillatingOn`: combined `k = 1`
   and `k = 2` (via `swapSolution`) counterexample to oscillation of all bounded proper solutions.
-* `Papers.«arxiv-2303.02914».theorem2_necessity`: full necessity contrapositive of Theorem 3.2
+* `Papers.arxiv_2303_02914.theorem2_necessity`: full necessity contrapositive of Theorem 3.2
   covering both `k = 1` and `k = 2`.
 
 ## Source correspondence
 
 * B. V. K. Bharadwaj and P. K. Baruah, *Oscillation Criteria for Higher Order Coupled Systems*,
   `arXiv:2303.02914v1` (`main.tex`):
-  - Theorem 3.2 (`main.tex:420-427`, `\label{theorem2 for simp osc system}`), necessity proof
-    (`main.tex:428-594`): `exists_bounded_properSolution_not_isOscillatingOn_k1`,
-    `theorem2_necessity_k1`, `exists_bounded_properSolution_not_isOscillatingOn`,
-    `theorem2_necessity`.
+  - Theorem 3.2 (`main.tex:420-427`), necessity proof (`main.tex:428-594`):
+    `exists_bounded_properSolution_not_isOscillatingOn_k1`, `theorem2_necessity_k1`,
+    `exists_bounded_properSolution_not_isOscillatingOn`, `theorem2_necessity`.
 -/
 
 public section

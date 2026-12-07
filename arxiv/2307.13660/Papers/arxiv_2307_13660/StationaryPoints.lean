@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladyslav Oles, "Computing the
-   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v1),
+   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v4),
    https://arxiv.org/abs/2307.13660. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module formalizes the stationary-point analysis and almost-sure uniqueness of the
 Frank--Wolfe linear minimization subproblem for the quadratic relaxation $\sigma_c$ on the
 bi-mapping polytope $\mathcal{S}$ from Section 3.2 and Appendix A of Vladyslav Oles,
-*Computing the Gromov--Hausdorff distance using gradient methods* (`arXiv:2307.13660v1`), using
+*Computing the Gromov--Hausdorff distance using gradient methods* (`arXiv:2307.13660v4`), using
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

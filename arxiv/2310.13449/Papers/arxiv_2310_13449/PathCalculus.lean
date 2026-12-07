@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiquan Ren, "Differential Calculus on
    Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology",
-   arXiv:2310.13449 (v1, arXiv:2310.13449v1), https://arxiv.org/abs/2310.13449. Original paper
+   arXiv:2310.13449 (v1, arXiv:2310.13449v2), https://arxiv.org/abs/2310.13449. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import TauCeti.LinearAlgebra.ExteriorPower.Basic
 
 Formalization of the first part of Section 2 (`\label{s2}`, lines 240–277) of Shiquan Ren,
 *Differential Calculus on Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent
-Homology* (`arXiv:2310.13449v1`, `main.tex`), covering elementary
+Homology* (`arXiv:2310.13449v2`, `main.tex`), covering elementary
 $n$-paths and graded path chain modules ($\Lambda_n(V)$, $\Lambda_*(V)$), vertex partial
 derivatives $\frac{\partial}{\partial v}$ and partial differentiations $dv$ with square-zero and
 anticommutativity over general commutative rings, exterior algebra actions on $\Lambda_*(V)$, and

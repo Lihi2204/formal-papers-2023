@@ -1,5 +1,7 @@
 # Capacity of the Treelike Sign Perceptrons Neural Networks with One Hidden Layer – RDT Based Upper Bounds
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Mihailo Stojnic, *"Capacity of the treelike sign perceptrons neural networks with one hidden layer – RDT based upper bounds"*, `arXiv:2312.08244` (`arXiv:2312.08244v1`, published in *IEEE Transactions on Information Theory*, DOI `10.1109/tit.2026.3732615`).
 
 ## Source & Attribution

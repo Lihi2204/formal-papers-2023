@@ -52,7 +52,7 @@ $A$-computability theorem of Marta Llorente, María Eugenia Mera, and Manuel Mor
 None in Lemma 8, Lemma 9, Theorem 10, or Remark 11.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_08298
 
@@ -383,12 +383,20 @@ theorem exists_approxRadius_sierpinskiMeasure_closedBall_le {k : ℕ} (hk : 1 �
 /-- Finite candidate set of pairs $(x, d)$ at stage $k$:
 $x \in A_k \cap S_{01}$ and $d = |y - x|$ with $y \in A_k$ and
 $\frac{\sqrt{3}}{16} \le d \le \frac{\sqrt{3}}{8} + 2^{1-k}$. -/
+@[expose]
 noncomputable def discreteCenteredCandidates (k : ℕ) :
     Finset ((EuclideanSpace ℝ (Fin 2)) × ℝ) :=
   ((@Finset.filter _ (fun x ↦ x ∈ sierpinskiCylinder [0, 1]) (Classical.decPred _)
       (sierpinskiApproxFinset k) ×ˢ
       sierpinskiApproxFinset k).image (fun p ↦ (p.1, dist p.2 p.1))).filter fun q ↦
     Real.sqrt 3 / 16 ≤ q.2 ∧ q.2 ≤ Real.sqrt 3 / 8 + (1 / 2 : ℝ) ^ (k - 1)
+
+lemma discreteCenteredCandidates_def (k : ℕ) :
+    discreteCenteredCandidates k =
+      ((@Finset.filter _ (fun x ↦ x ∈ sierpinskiCylinder [0, 1]) (Classical.decPred _)
+          (sierpinskiApproxFinset k) ×ˢ
+          sierpinskiApproxFinset k).image (fun p ↦ (p.1, dist p.2 p.1))).filter fun q ↦
+        Real.sqrt 3 / 16 ≤ q.2 ∧ q.2 ≤ Real.sqrt 3 / 8 + (1 / 2 : ℝ) ^ (k - 1) := rfl
 
 private lemma cylinderTip_three_mem_approxSet {k : ℕ} (hk : 3 ≤ k) (a b c : Fin 3) :
     wordMap sierpinskiSim [a, b] (sierpinskiVertex c) ∈ sierpinskiApproxFinset k := by
@@ -442,11 +450,19 @@ theorem discreteCenteredCandidates_nonempty {k : ℕ} (hk : 4 ≤ k) :
 
 /-- Discrete approximation $C_k$ of $C^s(S)$ at iteration $k$:
 $C_k = \min \{(\theta_{\mu_k}^s(x, d))^{-1} : (x, d) \in \text{candidates}_k\}$. -/
+@[expose]
 noncomputable def discreteCenteredApprox (k : ℕ) : ℝ :=
   if h : (discreteCenteredCandidates k).Nonempty then
     (discreteCenteredCandidates k).inf' h fun q ↦
       ((closedBallDensity (sierpinskiApproxMeasure k) sierpinskiDim q.1 q.2)⁻¹).toReal
   else 0
+
+lemma discreteCenteredApprox_def (k : ℕ) :
+    discreteCenteredApprox k =
+      if h : (discreteCenteredCandidates k).Nonempty then
+        (discreteCenteredCandidates k).inf' h fun q ↦
+          ((closedBallDensity (sierpinskiApproxMeasure k) sierpinskiDim q.1 q.2)⁻¹).toReal
+      else 0 := rfl
 
 /-- Every $k \ge 4$ admits a candidate pair $(x_k, d_k)$ minimizing $C_k$. -/
 theorem exists_discreteCenteredMinimizer {k : ℕ} (hk : 4 ≤ k) :
@@ -461,18 +477,33 @@ theorem exists_discreteCenteredMinimizer {k : ℕ} (hk : 4 ≤ k) :
   simp only [discreteCenteredApprox, dite_eq_left_of_eq_true (eq_true hne), hmin]
 
 /-- Lower scaling factor $K_k = \left(1 + \frac{2^{5-k}}{\sqrt{3}}\right)^{-s}$. -/
+@[expose]
 noncomputable def discreteCenteredScaleFactor (k : ℕ) : ℝ :=
   (1 + (1 / 2 : ℝ) ^ (k - 1) * (16 / Real.sqrt 3)) ^ (-sierpinskiDim)
 
+lemma discreteCenteredScaleFactor_def (k : ℕ) :
+    discreteCenteredScaleFactor k =
+      (1 + (1 / 2 : ℝ) ^ (k - 1) * (16 / Real.sqrt 3)) ^ (-sierpinskiDim) := rfl
+
 /-- Lower bound $C_k^{\inf} = K_k C_k$. -/
+@[expose]
 noncomputable def discreteCenteredLowerBound (k : ℕ) : ℝ :=
   discreteCenteredScaleFactor k * discreteCenteredApprox k
 
+lemma discreteCenteredLowerBound_def (k : ℕ) :
+    discreteCenteredLowerBound k = discreteCenteredScaleFactor k * discreteCenteredApprox k := rfl
+
 /-- Upper bound $C_k^{\sup} = \frac{(2 d_k)^s}{\mu_k(B(x_k, d_k - 2^{-k}))}$. -/
+@[expose]
 noncomputable def discreteCenteredUpperBound (k : ℕ)
     (x_k : EuclideanSpace ℝ (Fin 2)) (d_k : ℝ) : ℝ :=
   (2 * d_k) ^ sierpinskiDim /
     (sierpinskiApproxMeasure k (Metric.closedBall x_k (d_k - (1 / 2 : ℝ) ^ k))).toReal
+
+lemma discreteCenteredUpperBound_def (k : ℕ) (x_k : EuclideanSpace ℝ (Fin 2)) (d_k : ℝ) :
+    discreteCenteredUpperBound k x_k d_k =
+      (2 * d_k) ^ sierpinskiDim /
+        (sierpinskiApproxMeasure k (Metric.closedBall x_k (d_k - (1 / 2 : ℝ) ^ k))).toReal := rfl
 
 private lemma inv_closedBallDensity_approx_eq_div {k : ℕ} (hk : 1 ≤ k)
     (x : EuclideanSpace ℝ (Fin 2)) {d : ℝ} (hd : 0 < d) :
@@ -488,7 +519,7 @@ private lemma inv_closedBallDensity_approx_eq_div {k : ℕ} (hk : 1 ≤ k)
     ENNReal.toReal_div, ENNReal.ofReal_rpow_of_pos (by positivity),
     ENNReal.toReal_ofReal (by positivity)]
 
-/-- Theorem 10 (`\label{theorem bounds discrete}` / `\label{Csbounds}`): for every $k \ge 4$ and
+/-- Theorem 10 (Eq. (24)): for every $k \ge 4$ and
 every ball $B(x_k, d_k)$ minimizing $C_k$,
 $C_k^{\inf} \le C^s(S) \le C_k^{\sup}$. -/
 theorem discreteCentered_bounds {k : ℕ} (hk : 4 ≤ k)

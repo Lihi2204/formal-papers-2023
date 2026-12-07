@@ -30,7 +30,7 @@ approximations to prove the pointwise almost-everywhere momentum equation
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.2, proof of Theorem 4.4 (`\label{weakex}`), passage to the limit in the momentum
+  * Section 4.2, proof of Theorem 4.4 (Eq. (26)), passage to the limit in the momentum
     equation.
 
 -/

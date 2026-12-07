@@ -1,5 +1,7 @@
 # Common End Points of Multivalued Mappings in Ordered Metric Spaces (`arXiv:2305.09570v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Talat Nazir and Sergei Silvestrov, *"Common end points of multivalued
 mappings in ordered metric spaces"* (`arXiv:2305.09570v1`).
 

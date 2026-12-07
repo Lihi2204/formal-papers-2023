@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2308.15013`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line and label references below are to `main.tex` (`arXiv:2308.15013`, `Some identities on degenerate harmonic and degenerate higher-order harmonic numbers` by Taekyun Kim and Dae San Kim). Each item records a missing convergence/domain hypothesis or minor typesetting discrepancy in the source text, the corresponding Lean counterexample theorem (proved under standard Lean axioms), and the repaired domain formalized in `Papers/arxiv_2308_15013/`.
@@ -49,7 +51,7 @@ All line and label references below are to `main.tex` (`arXiv:2308.15013`, `Some
 - **Title**: *Some identities on degenerate harmonic and degenerate higher-order harmonic numbers*
 - **Author(s)**: Taekyun Kim, Dae San Kim
 - **Copyright**: Copyright © 2023 Taekyun Kim, Dae San Kim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.15013 (`arXiv:2308.15013`); arXiv math.NT (2023)
+- **Source**: https://arxiv.org/abs/2308.15013 (`arXiv:2308.15013v1`); arXiv math.NT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

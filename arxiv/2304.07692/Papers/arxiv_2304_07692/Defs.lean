@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Quotient.Basic
 /-!
 # Distinguished Submodule Classes and Radicals (Section 1)
 
-This module formalizes Section 1 (`\label{dcsm}`, `main.tex:61-108`) of Amartya Goswami,
+This module formalizes Section 1 (`main.tex:61-108`) of Amartya Goswami,
 *Topological properties of some classes of submodules* (`arXiv:2304.07692v1`).
 
 For a module $M$ over a commutative ring $R$, we reuse the canonical `Mathlib` and `PaperLib`
@@ -73,7 +73,7 @@ carriers `Submodule R M`, `N.colon Set.univ` (the annihilator ideal $(N : M)$ of
 
 - Standing setting and $(N : M)$ (`main.tex:67-68`): `Submodule.colon`,
   `Submodule.mem_colon_univ_iff`.
-- Definition 1.1 (`\label{dcsm}`, `main.tex:72-105`):
+- Definition 1.1 (`main.tex:72-105`):
   - Maximal: `IsCoatom`, `maximalClass`.
   - Prime: `Submodule.IsPrime`, `primeClass`.
   - Semiprime (intersection of prime submodules): `IsPrimeInter`, `semiprimeClass`.
@@ -171,7 +171,7 @@ def IsPrimeInter (N : Submodule R M) : Prop :=
 theorem isPrimeInter_def {N : Submodule R M} :
     IsPrimeInter N = (N ≠ ⊤ ∧ ∃ S : Set (Submodule R M), (∀ P ∈ S, P.IsPrime) ∧ N = sInf S) := rfl
 
-@[simp, grind =] theorem isPrimeInter_iff {N : Submodule R M} :
+@[grind =] theorem isPrimeInter_iff {N : Submodule R M} :
     IsPrimeInter N ↔ N ≠ ⊤ ∧ ∃ S : Set (Submodule R M), (∀ P ∈ S, P.IsPrime) ∧ N = sInf S :=
   Iff.rfl
 
@@ -215,7 +215,7 @@ def IsPrimeRadical (N : Submodule R M) : Prop := N ≠ ⊤ ∧ N = primeRadical 
 theorem isPrimeRadical_def {N : Submodule R M} :
     IsPrimeRadical N = (N ≠ ⊤ ∧ N = primeRadical N) := rfl
 
-@[simp, grind =] theorem isPrimeRadical_iff {N : Submodule R M} :
+@[grind =] theorem isPrimeRadical_iff {N : Submodule R M} :
     IsPrimeRadical N ↔ N ≠ ⊤ ∧ N = primeRadical N := Iff.rfl
 
 /-- Every prime-radical submodule is proper. -/
@@ -252,7 +252,7 @@ theorem isExtraordinary_def {N : Submodule R M} :
         ∀ ⦃L K : Submodule R M⦄, IsPrimeInter L → IsPrimeInter K → L ⊓ K ≤ N → L ≤ N ∨ K ≤ N) :=
   rfl
 
-@[simp, grind =] theorem isExtraordinary_iff {N : Submodule R M} :
+@[grind =] theorem isExtraordinary_iff {N : Submodule R M} :
     IsExtraordinary N ↔
       N ≠ ⊤ ∧
         ∀ ⦃L K : Submodule R M⦄, IsPrimeInter L → IsPrimeInter K → L ⊓ K ≤ N → L ≤ N ∨ K ≤ N :=
@@ -275,7 +275,7 @@ def IsCompletelyIrreducible (N : Submodule R M) : Prop :=
 theorem isCompletelyIrreducible_def {N : Submodule R M} :
     IsCompletelyIrreducible N = (N ≠ ⊤ ∧ ∀ ⦃S : Set (Submodule R M)⦄, N = sInf S → N ∈ S) := rfl
 
-@[simp, grind =] theorem isCompletelyIrreducible_iff {N : Submodule R M} :
+@[grind =] theorem isCompletelyIrreducible_iff {N : Submodule R M} :
     IsCompletelyIrreducible N ↔ N ≠ ⊤ ∧ ∀ ⦃S : Set (Submodule R M)⦄, N = sInf S → N ∈ S := Iff.rfl
 
 /-- `IsCompletelyIrreducible` coincides with complete meet-irreducibility `CompleteInfIrred` in
@@ -344,7 +344,7 @@ def IsMinimalProper (N : Submodule R M) : Prop := N ≠ ⊤ ∧ IsAtom N
 /-- Definitional unfolding of `IsMinimalProper`. -/
 theorem isMinimalProper_def {N : Submodule R M} : IsMinimalProper N = (N ≠ ⊤ ∧ IsAtom N) := rfl
 
-@[simp, grind =] theorem isMinimalProper_iff {N : Submodule R M} :
+@[grind =] theorem isMinimalProper_iff {N : Submodule R M} :
     IsMinimalProper N ↔ N ≠ ⊤ ∧ IsAtom N := Iff.rfl
 
 /-- Every minimal proper submodule is proper. -/
@@ -365,7 +365,7 @@ def IsMinimalAndPrime (N : Submodule R M) : Prop := IsMinimalProper N ∧ N.IsPr
 theorem isMinimalAndPrime_def {N : Submodule R M} :
     IsMinimalAndPrime N = (IsMinimalProper N ∧ N.IsPrime) := rfl
 
-@[simp, grind =] theorem isMinimalAndPrime_iff {N : Submodule R M} :
+@[grind =] theorem isMinimalAndPrime_iff {N : Submodule R M} :
     IsMinimalAndPrime N ↔ IsMinimalProper N ∧ N.IsPrime := Iff.rfl
 
 /-- Every minimal-and-prime submodule is a minimal proper submodule. -/
@@ -387,7 +387,7 @@ def IsMinPrime (N : Submodule R M) : Prop := Minimal Submodule.IsPrime N
 /-- Definitional unfolding of `IsMinPrime`. -/
 theorem isMinPrime_def {N : Submodule R M} : IsMinPrime N = Minimal Submodule.IsPrime N := rfl
 
-@[simp, grind =] theorem isMinPrime_iff {N : Submodule R M} :
+@[grind =] theorem isMinPrime_iff {N : Submodule R M} :
     IsMinPrime N ↔ Minimal Submodule.IsPrime N := Iff.rfl
 
 /-- Every minimal prime submodule is prime. -/
@@ -457,7 +457,7 @@ def IsProperClass (D : Set (Submodule R M)) : Prop := (⊤ : Submodule R M) ∉ 
 theorem isProperClass_def {D : Set (Submodule R M)} :
     IsProperClass D = ((⊤ : Submodule R M) ∉ D) := rfl
 
-@[simp, grind =] theorem isProperClass_iff {D : Set (Submodule R M)} :
+@[grind =] theorem isProperClass_iff {D : Set (Submodule R M)} :
     IsProperClass D ↔ ∀ ⦃N : Submodule R M⦄, N ∈ D → N ≠ ⊤ :=
   ⟨fun hD _ hN htop ↦ hD (htop ▸ hN), fun h htop ↦ h htop rfl⟩
 
@@ -533,9 +533,9 @@ theorem fgProperClass_def : fgProperClass R M = {N : Submodule R M | N ≠ ⊤ �
     N ∈ minimalAndPrimeClass R M ↔ IsMinimalAndPrime N := Iff.rfl
 @[simp, grind =] theorem mem_minPrimeClass_iff {N : Submodule R M} :
     N ∈ minPrimeClass R M ↔ IsMinPrime N := Iff.rfl
-@[simp, grind =] theorem mem_cyclicProperClass_iff {N : Submodule R M} :
+@[grind =] theorem mem_cyclicProperClass_iff {N : Submodule R M} :
     N ∈ cyclicProperClass R M ↔ N ≠ ⊤ ∧ N.IsPrincipal := Iff.rfl
-@[simp, grind =] theorem mem_fgProperClass_iff {N : Submodule R M} :
+@[grind =] theorem mem_fgProperClass_iff {N : Submodule R M} :
     N ∈ fgProperClass R M ↔ N ≠ ⊤ ∧ N.FG := Iff.rfl
 
 /-- `properClass` is a proper class of submodules. -/

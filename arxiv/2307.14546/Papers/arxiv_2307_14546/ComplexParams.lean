@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert C. Elliott, Witold A. Krzymień,
    "Corrections, Improvements, and Comments on Some Gradshteyn and Ryzhik Integrals",
-   arXiv:2307.14546 (v1), https://arxiv.org/abs/2307.14546. Original paper copyright (c) 2023
+   arXiv:2307.14546 (v3), https://arxiv.org/abs/2307.14546. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2307_14546.Derivation
 
 /-!
-# Complex-Parameter Integrals (`arXiv:2307.14546v1`, Section 5)
+# Complex-Parameter Integrals (`arXiv:2307.14546v3`, Section 5)
 
 Formalization of the complex-parameter extensions (`p, q, a, b : ℂ`) from the second half of
-Section 5 of Elliott and Krzymień (`arXiv:2307.14546v1`):
+Section 5 of Elliott and Krzymień (`arXiv:2307.14546v3`):
 
 * Decomposition of Eq. (5.7) into `f₁` (`e^{+imx}`) and `f₂` (`e^{-imx}`)
   with `sinIntegral = (i / 2) * (f₁ - f₂)` and `cosIntegral = (1 / 2) * (f₁ + f₂)`.

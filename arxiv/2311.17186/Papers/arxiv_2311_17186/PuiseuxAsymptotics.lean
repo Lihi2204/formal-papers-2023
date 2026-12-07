@@ -23,7 +23,7 @@ Formalizes fully synchrony-breaking steady-state branches, their order of asynch
 the formal Puiseux-type branch ansatz (`Hypernetwork.HasPuiseuxAnsatz`), and component-order
 invariants $\hat{p}$ (`Hypernetwork.paperHatOrder`) and $\tilde{p}$
 (`Hypernetwork.genericComponentOrder`) from Section 4 of Sören von der Gracht, Eddie Nijholt, and
-Bob Rink, *Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v2`).
+Bob Rink, *Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v3`).
 
 ## Main declarations
 

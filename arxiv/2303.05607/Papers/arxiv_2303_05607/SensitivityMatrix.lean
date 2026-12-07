@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dinesh Krishnamoorthy, "An Improved Data
    Augmentation Scheme for Model Predictive Control Policy Approximation", arXiv:2303.05607
-   (v1), https://arxiv.org/abs/2303.05607v1, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
+   (v2), https://arxiv.org/abs/2303.05607v2, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 # KKT Jacobian Matrix, Nonsingularity, Sensitivity Identity, and Regularity of `compactKKTMap`
 
 Matrix-level and differential-calculus foundations for the compact active KKT residual map in
-Section II.A of `arXiv:2303.05607v1`:
+Section II.A of `arXiv:2303.05607v2`:
 
 1. **KKT Matrix Symmetry & Block Action**: `coordSecondDerivW_eq_hessianMatrix`, `kktMatrix_isSymm`,
    and explicit block actions `kktMatrix_mulVec_ofPrimalDual_apply{_w,_eq,_ineq,}`.
@@ -37,7 +37,7 @@ Section II.A of `arXiv:2303.05607v1`:
 
 ## Source correspondence
 
-Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v1`,
+Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v2`,
 lines 183–246): `\label{Eq:KKTcompact}`, and `\eqref{Eq:SensitivityUpdate1}`. See
 `Papers/arxiv_2303_05607/README.md` for formalization notes.
 -/

@@ -37,7 +37,7 @@ Deep learning methods for Magnetic Resonance Imaging Reconstruction and Synthesi
   balls in finite-dimensional real normed spaces.
 - `gdBacktrackExp`, `gdBacktrackStep`, `gdBacktrackStep_decrease_of_isLipschitzGradOn`,
   `le_gdBacktrackStep_of_isLipschitzGradOn`: constructive backtracking line search under
-  domain-restricted `TauCeti.IsLipschitzGradOn` smoothness.
+  domain-restricted `PaperLib.Optimization.IsLipschitzGradOn` smoothness.
 - `sum_le_mul_sub_of_le_mul_diff`, `tendsto_zero_of_le_mul_diff`,
   `finite_and_ncard_le_of_le_mul_diff`: telescoping gradient-norm decay and finite exceedance
   cardinality bounds for monotone descent sequences.
@@ -46,19 +46,14 @@ Deep learning methods for Magnetic Resonance Imaging Reconstruction and Synthesi
 
 - `tex/chapter4.tex` (lines 435–441, 1136, 1219–1288): `(a4)`, Algorithm 1 line search, and
   Lemma `lem:inner` telescoping framework.
-- `tex/chapter5.tex` (lines 112, 133–139, 185–191): coercivity assumption and Algorithm 2 line
-  search.
+- `tex/chapter5.tex` (lines 112, 133–139, 185–191): coercivity assumption and Chapter 5 Algorithm 1
+  line search.
 -/
 
 open Filter Set
 open scoped InnerProductSpace Topology
 
 public section
-
-namespace TauCeti
-export PaperLib.Optimization (IsLipschitzGradOn isLipschitzGradOn_iff
-  isLipschitzGradOn_univ_iff_hasLipschitzGrad)
-end TauCeti
 
 namespace Papers.arxiv_2303_01515
 
@@ -160,7 +155,7 @@ theorem gdBacktrackStep_def (φ : E → ℝ) (g : E → E) (x : E) (αInit ρ a 
   rfl
 
 private theorem sufficient_decrease_of_isLipschitzGradOn {L : ℝ} {φ : E → ℝ} {g : E → E}
-    {C : Set E} (hL : TauCeti.IsLipschitzGradOn L φ g C) (hC : Convex ℝ C)
+    {C : Set E} (hL : PaperLib.Optimization.IsLipschitzGradOn L φ g C) (hC : Convex ℝ C)
     {x : E} (hx : x ∈ C) {α a : ℝ} (hα0 : 0 ≤ α) (ha : 0 < a)
     (hα_le : α ≤ 1 / (L / 2 + 1 / a)) (hx_step : x - α • g x ∈ C) :
     φ (x - α • g x) - φ x ≤ -(1 / a) * ‖(x - α • g x) - x‖ ^ 2 := by
@@ -198,11 +193,11 @@ private theorem trial_mem_closedBall {x g : E} {R₀ R αInit α : ℝ}
     _ ≤ R₀ + αInit * ‖g‖ := add_le_add hx (mul_le_mul_of_nonneg_right hα_le (norm_nonneg g))
     _ ≤ R := hR
 
-/-- Under `TauCeti.IsLipschitzGradOn L φ g (Metric.closedBall 0 R)` with `x ∈ closedBall 0 R₀`
-and `R₀ + αInit * ‖g x‖ ≤ R`, the backtracking line search finds a valid exponent `k` in finitely
-many steps. -/
+/-- Under `PaperLib.Optimization.IsLipschitzGradOn L φ g (Metric.closedBall 0 R)` with
+`x ∈ closedBall 0 R₀` and `R₀ + αInit * ‖g x‖ ≤ R`, the backtracking line search finds a valid
+exponent `k` in finitely many steps. -/
 theorem gdBacktrackExp_exists_of_isLipschitzGradOn {L R₀ R : ℝ} {φ : E → ℝ} {g : E → E}
-    (hL : TauCeti.IsLipschitzGradOn L φ g (Metric.closedBall (0 : E) R))
+    (hL : PaperLib.Optimization.IsLipschitzGradOn L φ g (Metric.closedBall (0 : E) R))
     {x : E} (hx : x ∈ Metric.closedBall (0 : E) R₀)
     {αInit ρ a : ℝ} (hα0 : 0 < αInit) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a)
     (hR : R₀ + αInit * ‖g x‖ ≤ R) :
@@ -245,7 +240,7 @@ theorem gdBacktrackStep_le_init (φ : E → ℝ) (g : E → E) (x : E)
 /-- Under `IsLipschitzGradOn` on `closedBall 0 R`, the accepted backtracking step satisfies the
 sufficient-decrease inequality. -/
 theorem gdBacktrackStep_decrease_of_isLipschitzGradOn {L R₀ R : ℝ} {φ : E → ℝ} {g : E → E}
-    (hL : TauCeti.IsLipschitzGradOn L φ g (Metric.closedBall (0 : E) R))
+    (hL : PaperLib.Optimization.IsLipschitzGradOn L φ g (Metric.closedBall (0 : E) R))
     {x : E} (hx : x ∈ Metric.closedBall (0 : E) R₀)
     {αInit ρ a : ℝ} (hα0 : 0 < αInit) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a)
     (hR : R₀ + αInit * ‖g x‖ ≤ R) :
@@ -261,7 +256,7 @@ theorem gdBacktrackStep_decrease_of_isLipschitzGradOn {L R₀ R : ℝ} {φ : E �
 /-- Under `IsLipschitzGradOn L φ g (closedBall 0 R)`, the accepted backtracking step size satisfies
 `min αInit (ρ / (L / 2 + 1 / a)) ≤ gdBacktrackStep φ g x αInit ρ a`. -/
 theorem le_gdBacktrackStep_of_isLipschitzGradOn {L R₀ R : ℝ} {φ : E → ℝ} {g : E → E}
-    (hL : TauCeti.IsLipschitzGradOn L φ g (Metric.closedBall (0 : E) R))
+    (hL : PaperLib.Optimization.IsLipschitzGradOn L φ g (Metric.closedBall (0 : E) R))
     {x : E} (hx : x ∈ Metric.closedBall (0 : E) R₀)
     {αInit ρ a : ℝ} (hα0 : 0 < αInit) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a)
     (hR : R₀ + αInit * ‖g x‖ ≤ R) :
@@ -301,7 +296,7 @@ theorem le_gdBacktrackStep_of_isLipschitzGradOn {L R₀ R : ℝ} {φ : E → ℝ
 /-- Weakened backtracking step-size lower bound `min αInit (ρ / (2 / a + L)) ≤ gdBacktrackStep`,
 matching the denominator `2 / a + L` appearing in Chapter 4 Lemma 3 (`lem:inner`). -/
 theorem le_gdBacktrackStep_of_isLipschitzGradOn_add {L R₀ R : ℝ} {φ : E → ℝ} {g : E → E}
-    (hL : TauCeti.IsLipschitzGradOn L φ g (Metric.closedBall (0 : E) R))
+    (hL : PaperLib.Optimization.IsLipschitzGradOn L φ g (Metric.closedBall (0 : E) R))
     {x : E} (hx : x ∈ Metric.closedBall (0 : E) R₀)
     {αInit ρ a : ℝ} (hα0 : 0 < αInit) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a)
     (hR : R₀ + αInit * ‖g x‖ ≤ R) :
@@ -317,6 +312,115 @@ theorem le_gdBacktrackStep_of_isLipschitzGradOn_add {L R₀ R : ℝ} {φ : E →
     div_le_div_of_nonneg_left hρ0.le h1 h2
   exact (min_le_min_left αInit hdiv).trans
     (le_gdBacktrackStep_of_isLipschitzGradOn hL hx hα0 hρ0 hρ1 ha hR)
+
+/-- Under `PaperLib.Optimization.IsLipschitzGradOn L φ g (Metric.closedBall 0 (R₀ + 1))` with
+`x ∈ closedBall 0 R₀` and `‖g x‖ ≤ G₀`, backtracking finds an accepted exponent `k` in finitely
+many steps without needing any upper bound on `αInit`. -/
+theorem gdBacktrackExp_exists_of_isLipschitzGradOn_add_one {L R₀ G₀ : ℝ} {φ : E → ℝ} {g : E → E}
+    (hL : PaperLib.Optimization.IsLipschitzGradOn L φ g (Metric.closedBall (0 : E) (R₀ + 1)))
+    {x : E} (hx : x ∈ Metric.closedBall (0 : E) R₀) (hG₀ : 0 ≤ G₀) (hgx : ‖g x‖ ≤ G₀)
+    {αInit ρ a : ℝ} (hα0 : 0 < αInit) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a) :
+    ∃ k : ℕ, φ (x - (ρ ^ k * αInit) • g x) - φ x ≤
+      -(1 / a) * ‖(x - (ρ ^ k * αInit) • g x) - x‖ ^ 2 := by
+  have hL0 : 0 ≤ L := hL.nonneg
+  have hcoeff_pos : 0 < L / 2 + 1 / a := by positivity
+  have hG_pos : 0 < G₀ + 1 := by linarith
+  let αThresh := min (1 / (G₀ + 1)) (1 / (L / 2 + 1 / a))
+  have hThresh_pos : 0 < αThresh := lt_min (one_div_pos.mpr hG_pos) (one_div_pos.mpr hcoeff_pos)
+  have htend : Tendsto (fun k : ℕ ↦ ρ ^ k * αInit) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hρ0.le hρ1).mul_const αInit
+  obtain ⟨k, hk⟩ := (htend.eventually (gt_mem_nhds hThresh_pos)).exists
+  have hstep_pos : 0 ≤ ρ ^ k * αInit := mul_nonneg (pow_nonneg hρ0.le k) hα0.le
+  have hk_G : ρ ^ k * αInit ≤ 1 / (G₀ + 1) := hk.le.trans (min_le_left _ _)
+  have hk_L : ρ ^ k * αInit ≤ 1 / (L / 2 + 1 / a) := hk.le.trans (min_le_right _ _)
+  have hstep_norm : (ρ ^ k * αInit) * ‖g x‖ ≤ 1 := by
+    have hmul : (ρ ^ k * αInit) * ‖g x‖ ≤ (1 / (G₀ + 1)) * G₀ :=
+      mul_le_mul hk_G hgx (norm_nonneg _) (by positivity)
+    have hle1 : (1 / (G₀ + 1)) * G₀ ≤ 1 := by
+      rw [one_div, inv_mul_le_one₀ hG_pos]
+      linarith
+    exact hmul.trans hle1
+  have hx_mem : x ∈ Metric.closedBall (0 : E) (R₀ + 1) := by
+    rw [Metric.mem_closedBall, dist_zero_right] at hx ⊢
+    linarith
+  have hmem : x - (ρ ^ k * αInit) • g x ∈ Metric.closedBall (0 : E) (R₀ + 1) :=
+    trial_mem_closedBall hx hstep_pos le_rfl (by linarith)
+  exact ⟨k, sufficient_decrease_of_isLipschitzGradOn hL (convex_closedBall 0 (R₀ + 1)) hx_mem
+    hstep_pos ha hk_L hmem⟩
+
+/-- Under `IsLipschitzGradOn L φ g (closedBall 0 (R₀ + 1))` with `x ∈ closedBall 0 R₀` and
+`‖g x‖ ≤ G₀`, the accepted backtracking step satisfies the sufficient-decrease inequality for
+every `αInit > 0`. -/
+theorem gdBacktrackStep_decrease_of_isLipschitzGradOn_add_one
+    {L R₀ G₀ : ℝ} {φ : E → ℝ} {g : E → E}
+    (hL : PaperLib.Optimization.IsLipschitzGradOn L φ g (Metric.closedBall (0 : E) (R₀ + 1)))
+    {x : E} (hx : x ∈ Metric.closedBall (0 : E) R₀) (hG₀ : 0 ≤ G₀) (hgx : ‖g x‖ ≤ G₀)
+    {αInit ρ a : ℝ} (hα0 : 0 < αInit) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a) :
+    let α := gdBacktrackStep φ g x αInit ρ a
+    φ (x - α • g x) - φ x ≤ -(1 / a) * ‖(x - α • g x) - x‖ ^ 2 := by
+  classical
+  have hex := gdBacktrackExp_exists_of_isLipschitzGradOn_add_one hL hx hG₀ hgx hα0 hρ0 hρ1 ha
+  change φ (x - (ρ ^ gdBacktrackExp φ g x αInit ρ a * αInit) • g x) - φ x ≤
+    -(1 / a) * ‖(x - (ρ ^ gdBacktrackExp φ g x αInit ρ a * αInit) • g x) - x‖ ^ 2
+  rw [gdBacktrackExp_def, dite_eq_left hex]
+  exact Nat.find_spec hex
+
+/-- Under `IsLipschitzGradOn L φ g (closedBall 0 (R₀ + 1))` with `x ∈ closedBall 0 R₀` and
+`‖g x‖ ≤ G₀`, the accepted backtracking step size satisfies
+`min αInit (min (ρ / (G₀ + 1)) (ρ / (L / 2 + 1 / a))) ≤ gdBacktrackStep φ g x αInit ρ a`. -/
+theorem le_gdBacktrackStep_of_isLipschitzGradOn_add_one
+    {L R₀ G₀ : ℝ} {φ : E → ℝ} {g : E → E}
+    (hL : PaperLib.Optimization.IsLipschitzGradOn L φ g (Metric.closedBall (0 : E) (R₀ + 1)))
+    {x : E} (hx : x ∈ Metric.closedBall (0 : E) R₀) (hG₀ : 0 ≤ G₀) (hgx : ‖g x‖ ≤ G₀)
+    {αInit ρ a : ℝ} (hα0 : 0 < αInit) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a) :
+    min αInit (min (ρ / (G₀ + 1)) (ρ / (L / 2 + 1 / a))) ≤ gdBacktrackStep φ g x αInit ρ a := by
+  classical
+  have hex := gdBacktrackExp_exists_of_isLipschitzGradOn_add_one hL hx hG₀ hgx hα0 hρ0 hρ1 ha
+  rw [gdBacktrackStep_def, gdBacktrackExp_def, dite_eq_left hex]
+  cases hk : Nat.find hex with
+  | zero =>
+    rw [pow_zero, one_mul]
+    exact min_le_left _ _
+  | succ k =>
+    have hfail : ¬ (φ (x - (ρ ^ k * αInit) • g x) - φ x ≤
+        -(1 / a) * ‖(x - (ρ ^ k * αInit) • g x) - x‖ ^ 2) :=
+      Nat.find_min hex (hk ▸ Nat.lt_succ_self k)
+    have hstep_pos : 0 ≤ ρ ^ k * αInit := mul_nonneg (pow_nonneg hρ0.le k) hα0.le
+    have hL0 : 0 ≤ L := hL.nonneg
+    have hG_pos : 0 < G₀ + 1 := by linarith
+    have hx_mem : x ∈ Metric.closedBall (0 : E) (R₀ + 1) := by
+      rw [Metric.mem_closedBall, dist_zero_right] at hx ⊢
+      linarith
+    have hgt : min (1 / (G₀ + 1)) (1 / (L / 2 + 1 / a)) < ρ ^ k * αInit := by
+      by_contra hle
+      push Not at hle
+      have hk_G : ρ ^ k * αInit ≤ 1 / (G₀ + 1) := hle.trans (min_le_left _ _)
+      have hk_L : ρ ^ k * αInit ≤ 1 / (L / 2 + 1 / a) := hle.trans (min_le_right _ _)
+      have hstep_norm : (ρ ^ k * αInit) * ‖g x‖ ≤ 1 := by
+        have hmul : (ρ ^ k * αInit) * ‖g x‖ ≤ (1 / (G₀ + 1)) * G₀ :=
+          mul_le_mul hk_G hgx (norm_nonneg _) (by positivity)
+        have hle1 : (1 / (G₀ + 1)) * G₀ ≤ 1 := by
+          rw [one_div, inv_mul_le_one₀ hG_pos]
+          linarith
+        exact hmul.trans hle1
+      have hmem : x - (ρ ^ k * αInit) • g x ∈ Metric.closedBall (0 : E) (R₀ + 1) :=
+        trial_mem_closedBall hx hstep_pos le_rfl (by linarith)
+      exact hfail (sufficient_decrease_of_isLipschitzGradOn hL (convex_closedBall 0 (R₀ + 1)) hx_mem
+        hstep_pos ha hk_L hmem)
+    have hmul : min (ρ / (G₀ + 1)) (ρ / (L / 2 + 1 / a)) < ρ ^ (k + 1) * αInit := by
+      rw [pow_succ']
+      rcases lt_or_ge (1 / (G₀ + 1)) (1 / (L / 2 + 1 / a)) with hcmp | hcmp
+      · have h1 : 1 / (G₀ + 1) < ρ ^ k * αInit := by rwa [min_eq_left hcmp.le] at hgt
+        have h2 : ρ / (G₀ + 1) < ρ * (ρ ^ k * αInit) := by
+          calc ρ / (G₀ + 1) = ρ * (1 / (G₀ + 1)) := by ring
+            _ < ρ * (ρ ^ k * αInit) := mul_lt_mul_of_pos_left h1 hρ0
+        exact (min_le_left _ _).trans_lt (by simpa [mul_assoc] using h2)
+      · have h1 : 1 / (L / 2 + 1 / a) < ρ ^ k * αInit := by rwa [min_eq_right hcmp] at hgt
+        have h2 : ρ / (L / 2 + 1 / a) < ρ * (ρ ^ k * αInit) := by
+          calc ρ / (L / 2 + 1 / a) = ρ * (1 / (L / 2 + 1 / a)) := by ring
+            _ < ρ * (ρ ^ k * αInit) := mul_lt_mul_of_pos_left h1 hρ0
+        exact (min_le_right _ _).trans_lt (by simpa [mul_assoc] using h2)
+    exact (min_le_right _ _).trans hmul.le
 
 end BacktrackingLineSearch
 

@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 Fourier-reconstructed classical solutions `IsFourierLinearInviscidSol` of the linearized inviscid
 Generalized Hughes forward-backward system on $\mathbb{R}^2 \times [0, T]$ and its uniform-in-$T$
 $L^2(\mathbb{R}^2)$ and $L^\infty(\mathbb{R}^2)$ algebraic decay stability theorem under standard
-Lean axioms (`arXiv:2310.06449v1`, Section 1.2.1, Proposition 1.1 `\label{nina}`).
+Lean axioms (`arXiv:2310.06449v2`, Section 1.2.1, Proposition 1.1).
 -/
 
 public section

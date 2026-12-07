@@ -1,26 +1,28 @@
 # Foundational Theories of Hesitant Fuzzy Sets and Families of Hesitant Fuzzy Sets
 
-Lean 4 formalization of `arXiv:2311.04256v1`:
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2311.04256v4`:
 
 - **Title**: Foundational theories of hesitant fuzzy sets and families of hesitant fuzzy sets
 - **Authors**: Shizhan Lu, Zeshui Xu, Zhu Fu, Longsheng Cheng, and Tongbin Yang
-- **Version**: `arXiv:2311.04256v1`
+- **Version**: `arXiv:2311.04256v4`
 
 ## Formalization Notes
 
-Three minor intermediate multiset-listing omissions occur in Example 2.32 (`A.tex:979,981`, `arXiv:2311.04256v1`), where $U = \{x\}$, $A(x) = \{0.1, 0.2, 0.3\}$, $B(x) = \{0.3, 0.4, 0.5\}$, and $C(x) = \{0.3, 0.45, 0.5\}$. Under the paper's multiplicity-preserving definitions of hesitant fuzzy union and intersection (Definition 2.6, `A.tex:178-184`, and Section 2.1 consistency convention, `A.tex:211-212`), each of the three displayed multisets below omits one copy of $0.5$. All downstream conclusions of Example 2.32 ($\neq_m$, $\neq$, $\neq_n$, and the membership distinction $0.4 \notin ((A \cap B) \cup C)(x)$ vs. $0.4 \in ((A \cup C) \cap (B \cup C))(x)$) remain valid and are proved in `Papers/arxiv_2311_04256/Equality.lean` (`exam1`, `exam1_not_eq`).
+Three minor intermediate multiset-listing omissions occur in Example 2.32 (`A.tex:979,981`, `arXiv:2311.04256v4`), where $U = \{x\}$, $A(x) = \{0.1, 0.2, 0.3\}$, $B(x) = \{0.3, 0.4, 0.5\}$, and $C(x) = \{0.3, 0.45, 0.5\}$. Under the paper's multiplicity-preserving definitions of hesitant fuzzy union and intersection (Definition 2.6, `A.tex:178-184`, and Section 2.1 consistency convention, `A.tex:211-212`), each of the three displayed multisets below omits one copy of $0.5$. All downstream conclusions of Example 2.32 ($\neq_m$, $\neq$, $\neq_n$, and the membership distinction $0.4 \notin ((A \cap B) \cup C)(x)$ vs. $0.4 \in ((A \cup C) \cap (B \cup C))(x)$) remain valid and are proved in `Papers/arxiv_2311_04256/Equality.lean` (`exam1`, `exam1_not_eq`).
 
-1. **Example 2.32 (`A.tex:979`, `arXiv:2311.04256v1`) — `((A \cup B) \cap C)(x)`**:
+1. **Example 2.32 (`A.tex:979`, `arXiv:2311.04256v4`) — `((A \cup B) \cap C)(x)`**:
    - **Printed listing**: $\{0.3, 0.3, 0.3, 0.4, 0.45, 0.5\}$ (6 elements).
    - **Exact multiset**: $\{0.3, 0.3, 0.3, 0.4, 0.45, 0.5, 0.5\}$ (7 elements), since $(A \cup B)(x) = \{0.3, 0.3, 0.4, 0.5\}$ and $C(x) = \{0.3, 0.45, 0.5\}$ both contain $0.5$ and $\inf((A \cup B)^+(x), C^+(x)) = 0.5$.
    - **Lean verification**: `Papers.arxiv_2311_04256.exam1_errata_inter_union_AB_C` (`Papers/arxiv_2311_04256/Equality.lean`), proved under standard Lean axioms.
 
-2. **Example 2.32 (`A.tex:979`, `arXiv:2311.04256v1`) — `((A \cap C) \cup (B \cap C))(x)`**:
+2. **Example 2.32 (`A.tex:979`, `arXiv:2311.04256v4`) — `((A \cap C) \cup (B \cap C))(x)`**:
    - **Printed listing**: $\{0.3, 0.3, 0.3, 0.3, 0.4, 0.45, 0.5\}$ (7 elements).
    - **Exact multiset**: $\{0.3, 0.3, 0.3, 0.3, 0.4, 0.45, 0.5, 0.5\}$ (8 elements), since $(A \cap C)(x) = \{0.1, 0.2, 0.3, 0.3\}$ and $(B \cap C)(x) = \{0.3, 0.3, 0.4, 0.45, 0.5, 0.5\}$ and $\sup((A \cap C)^-(x), (B \cap C)^-(x)) = 0.3$.
    - **Lean verification**: `Papers.arxiv_2311_04256.exam1_errata_union_inter_AC_BC` (`Papers/arxiv_2311_04256/Equality.lean`), proved under standard Lean axioms.
 
-3. **Example 2.32 (`A.tex:981`, `arXiv:2311.04256v1`) — `((A \cup C) \cap (B \cup C))(x)`**:
+3. **Example 2.32 (`A.tex:981`, `arXiv:2311.04256v4`) — `((A \cup C) \cap (B \cup C))(x)`**:
    - **Printed listing**: $\{0.3, 0.3, 0.3, 0.3, 0.4, 0.45, 0.45, 0.5, 0.5\}$ (9 elements).
    - **Exact multiset**: $\{0.3, 0.3, 0.3, 0.3, 0.4, 0.45, 0.45, 0.5, 0.5, 0.5\}$ (10 elements), since $(A \cup C)(x) = \{0.3, 0.3, 0.45, 0.5\}$ and $(B \cup C)(x) = \{0.3, 0.3, 0.4, 0.45, 0.5, 0.5\}$ and $\inf((A \cup C)^+(x), (B \cup C)^+(x)) = 0.5$.
    - **Lean verification**: `Papers.arxiv_2311_04256.exam1_errata_inter_union_AC_BC` (`Papers/arxiv_2311_04256/Equality.lean`), proved under standard Lean axioms.
@@ -30,16 +32,16 @@ Three minor intermediate multiset-listing omissions occur in Example 2.32 (`A.te
 - **Title**: Foundational theories of hesitant fuzzy sets and families of hesitant fuzzy sets
 - **Authors**: Shizhan Lu, Zeshui Xu, Zhu Fu, Longsheng Cheng, Tongbin Yang
 - **Copyright**: Copyright © 2023–2025 Shizhan Lu, Zeshui Xu, Zhu Fu, Longsheng Cheng, Tongbin Yang (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2311.04256 (`arXiv:2311.04256v1`)
+- **Source**: https://arxiv.org/abs/2311.04256 (`arXiv:2311.04256v4`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   - Canonical URL: https://creativecommons.org/licenses/by/4.0/
   - Legal Code: https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: The original work is licensed as-is without warranties of any kind; see Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2311_04256.lean` and `Papers/arxiv_2311_04256/*.lean`) and companion documentation (`Papers/arxiv_2311_04256/README.md`) constitute an AI-generated formalization adapted from the source preprint `arXiv:2311.04256v1`. No endorsement by or affiliation with the original authors, copyright holders, or licensors is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2311_04256.lean` and `Papers/arxiv_2311_04256/*.lean`) and companion documentation (`Papers/arxiv_2311_04256/README.md`) constitute an AI-generated formalization adapted from the source preprint `arXiv:2311.04256v4`. No endorsement by or affiliation with the original authors, copyright holders, or licensors is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, remarks, propositions, theorems, and examples in Sections 2 and 3 of `arXiv:2311.04256v1` strictly inside `namespace Papers.arxiv_2311_04256` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no imported megatheorems and no unformalized sections (Section 4 is a prose conclusion with no mathematical claims). Three minor intermediate multiset-listing omissions in Example 2.32 (`A.tex:979,981`) are documented and corrected in `## Formalization Notes`; all downstream conclusions hold as stated.
+This formalization covers all definitions, remarks, propositions, theorems, and examples in Sections 2 and 3 of `arXiv:2311.04256v4` strictly inside `namespace Papers.arxiv_2311_04256` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no imported megatheorems and no unformalized sections (Section 4 is a prose conclusion with no mathematical claims). Three minor intermediate multiset-listing omissions in Example 2.32 (`A.tex:979,981`) are documented and corrected in `## Formalization Notes`; all downstream conclusions hold as stated.
 
 1. **Core definitions and hesitant fuzzy sets (Section 2.1)**:
    - Fuzzy sets (`FuzzySet U`) realized as the canonical shared carrier `PaperLib.Logic.ManyValued.FuzzySet.LFuzzySet unitInterval U` with pointwise subset (`FuzzySet.Subset`), union (`FuzzySet.union`), and intersection (`FuzzySet.inter`).

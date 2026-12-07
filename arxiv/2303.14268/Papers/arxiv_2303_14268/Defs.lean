@@ -40,7 +40,7 @@ import Mathlib.Tactic.Ring
 
 Foundational definitions, Reinhardt/topological properties, 2D boundedness consequences,
 reduced matrix invariants, combinatorial polynomials, and generalized Hartogs triangles from
-Rasha Almughrabi, *Bergman Kernels of Two Dimensional Monomial Polyhedra* (`arXiv:2303.14268v3`),
+Rasha Almughrabi, *Bergman Kernels of Two Dimensional Monomial Polyhedra* (`arXiv:2303.14268v1`),
 proved under standard Lean axioms.
 
 ## Source correspondence (`paperv3.tex`)

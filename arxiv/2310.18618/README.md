@@ -1,16 +1,18 @@
 # Subspace Projection Regularization for Large-Scale Bayesian Linear Inverse Problems
 
-Lean 4 formalization of Haibo Li, *"Subspace projection regularization for large-scale Bayesian linear inverse problems"*, `arXiv:2310.18618v1` (`2023-10-28`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Haibo Li, *"Subspace projection regularization for large-scale Bayesian linear inverse problems"*, `arXiv:2310.18618v2` (`2023-10-28`).
 
 ## Formalization Notes
 
-The notes below record four minor typographical and parameter-regime discrepancies encountered while formalizing Haibo Li, *"Subspace projection regularization for large-scale Bayesian linear inverse problems"*, `arXiv:2310.18618v1` (`2023-10-28`, `manuscript.tex`). None of these items affect the main qualitative conclusions or the statements of Theorems 4.1–4.3; each item below records the compiled source location in `arXiv:2310.18618v1`, the mathematical reason for the discrepancy, a compiling Lean counterexample satisfying the paper's standing assumptions, and the repaired Lean theorem.
+The notes below record four minor typographical and parameter-regime discrepancies encountered while formalizing Haibo Li, *"Subspace projection regularization for large-scale Bayesian linear inverse problems"*, `arXiv:2310.18618v2` (`2023-10-28`, `manuscript.tex`). None of these items affect the main qualitative conclusions or the statements of Theorems 4.1–4.3; each item below records the compiled source location in `arXiv:2310.18618v2`, the mathematical reason for the discrepancy, a compiling Lean counterexample satisfying the paper's standing assumptions, and the repaired Lean theorem.
 
 ---
 
 ### 1. Missing Square-Root Exponent in Step 2 of Algorithm 3.1
 
-- **Source location**: Section 3.1, Algorithm 3.1, Step 2 (`manuscript.tex`, line 393, `arXiv:2310.18618v1`).
+- **Source location**: Section 3.1, Algorithm 3.1, Step 2 (`manuscript.tex`, line 393, `arXiv:2310.18618v2`).
 - **Note**: After setting $\bar{\boldsymbol{s}} = \boldsymbol{M}^{-1} \boldsymbol{b}$ in Step 1, Step 2 prints
   $$\beta_1 = \bar{\boldsymbol{s}}^\top \boldsymbol{b}, \qquad \boldsymbol{u}_1 = \boldsymbol{b} / \beta_1, \qquad \bar{\boldsymbol{u}}_1 = \bar{\boldsymbol{s}} / \beta_1,$$
   omitting the exponent $1/2$ on $\bar{\boldsymbol{s}}^\top \boldsymbol{b} = \|\boldsymbol{b}\|_{\boldsymbol{M}^{-1}}^2$. By contrast, the defining `gen-GKB` relation (3.2) (`manuscript.tex`, lines 361–365) requires $\beta_1 \boldsymbol{u}_1 = \boldsymbol{b}$ with unit weighted norm $\|\boldsymbol{u}_1\|_{\boldsymbol{M}^{-1}} = 1$ (consistent with Step 8 on line 399, which writes $\beta_{i+1} = (\boldsymbol{s}^\top \bar{\boldsymbol{s}})^{1/2}$). With the unrooted scalar $\beta_1 = \bar{\boldsymbol{s}}^\top \boldsymbol{b}$, the vector $\boldsymbol{u}_1 = \boldsymbol{b} / \beta_1$ has $\boldsymbol{M}^{-1}$-norm $\|\boldsymbol{b}\|_{\boldsymbol{M}^{-1}}^{-1}$, which differs from $1$ whenever $\|\boldsymbol{b}\|_{\boldsymbol{M}^{-1}} \neq 1$.
@@ -21,7 +23,7 @@ The notes below record four minor typographical and parameter-regime discrepanci
 
 ### 2. Equality Sign in Place of Upper Bound in Equation (4.6)
 
-- **Source location**: Section 4, Equation (4.6) (`manuscript.tex`, lines 762–765, `arXiv:2310.18618v1`).
+- **Source location**: Section 4, Equation (4.6) (`manuscript.tex`, lines 762–765, `arXiv:2310.18618v2`).
 - **Note**: Equation (4.6) writes
   $$\|\boldsymbol{\Delta}_k\|_2 \le \|\boldsymbol{D}_2\|_2 \|\boldsymbol{H}_{k2} \boldsymbol{H}_{k1}^{-1}\|_2 \|\boldsymbol{D}_1^{-1}\|_2 = \frac{\sigma_{k+1}}{\sigma_k} \frac{\max_{k+1 \le i \le r} |\boldsymbol{u}_{A,i}^\top \boldsymbol{L}_M \boldsymbol{b}|}{\min_{1 \le i \le k} |\boldsymbol{u}_{A,i}^\top \boldsymbol{L}_M \boldsymbol{b}|} \|\boldsymbol{H}_{k2} \boldsymbol{H}_{k1}^{-1}\|_2.$$
   Since $\boldsymbol{D}_2 = \mathrm{diag}(\sigma_{k+1} c_{k+1}, \dots, \sigma_r c_r)$ and $\boldsymbol{D}_1 = \mathrm{diag}(\sigma_1 c_1, \dots, \sigma_k c_k)$ with $c_i = \boldsymbol{u}_{A,i}^\top \boldsymbol{L}_M \boldsymbol{b}$ and $\sigma_1 \ge \cdots \ge \sigma_r > 0$, one has $\|\boldsymbol{D}_2\|_2 = \max_{k+1 \le i \le r} (\sigma_i |c_i|) \le \sigma_{k+1} \max_{k+1 \le i \le r} |c_i|$ and $\|\boldsymbol{D}_1^{-1}\|_2 = (\min_{1 \le i \le k} \sigma_i |c_i|)^{-1} \le (\sigma_k \min_{1 \le i \le k} |c_i|)^{-1}$. Whenever the singular values $\sigma_i$ and Fourier magnitudes $|c_i|$ attain their extrema at different indices, the second relation is a strict inequality $<$ rather than an equality $=$.
@@ -32,7 +34,7 @@ The notes below record four minor typographical and parameter-regime discrepanci
 
 ### 3. Decay-Rate Threshold $\alpha \ge \frac{\ln 2}{2}$ in the Asymptotic Lagrange Bound
 
-- **Source location**: Section 4, unnumbered display following line 809 (`manuscript.tex`, lines 811–812, `arXiv:2310.18618v1`).
+- **Source location**: Section 4, unnumbered display following line 809 (`manuscript.tex`, lines 811–812, `arXiv:2310.18618v2`).
 - **Note**: Under the exponential singular-value model $\sigma_i = \gamma_0 e^{-\alpha i}$ ($\alpha > 0$), lines 783–786 establish the exact identity
   $$|L_{i_0}^{(k)}(0)| = \left(\prod_{j=1}^{i_0 - 1} \frac{1}{1 - e^{-2 j \alpha}}\right) \left(\prod_{j=1}^{k - i_0} \frac{1}{e^{2 j \alpha} - 1}\right).$$
   Lines 811–812 then write $|L_{i_0}^{(k)}(0)| \le \prod_{j=1}^{i_0 - 1} \frac{1}{1 - e^{-2 j \alpha}}$ when $k - i_0$ remains bounded. At $i_0 = k$ the second product is empty and equality holds for every $\alpha > 0$, whereas for $i_0 < k$ dropping the second product requires $e^{2 j \alpha} - 1 \ge 1$ for $j \ge 1$, i.e., $e^{2\alpha} \ge 2$ ($\alpha \ge \frac{\ln 2}{2}$). When $0 < \alpha < \frac{\ln 2}{2}$ and $i_0 < k$, each factor with $e^{2 j \alpha} < 2$ satisfies $\frac{1}{e^{2 j \alpha} - 1} > 1$, reversing the inequality (while the asymptotic $k \to \infty$ growth conclusion for fixed $k - i_0$ remains valid up to the constant factor $\prod_{j=1}^{k - i_0} \frac{1}{e^{2 j \alpha} - 1}$).
@@ -43,7 +45,7 @@ The notes below record four minor typographical and parameter-regime discrepanci
 
 ### 4. Missing Inverse Exponent on $\boldsymbol{M}$ in Equation (4.14) of the Proof of Theorem 4.3
 
-- **Source location**: Section 4, Proof of Theorem 4.3, lines 893–904 including Equation (4.14) (`manuscript.tex`, `arXiv:2310.18618v1`).
+- **Source location**: Section 4, Proof of Theorem 4.3, lines 893–904 including Equation (4.14) (`manuscript.tex`, `arXiv:2310.18618v2`).
 - **Note**: In transforming the generalized Lanczos starting vector $\alpha_1 \beta_1 \boldsymbol{v}_1 = \boldsymbol{N} \boldsymbol{A}^\top \boldsymbol{M}^{-1} \boldsymbol{b}$ (proved in Theorem 4.2, line 837) into whitened coordinates $\tilde{\boldsymbol{x}} = \boldsymbol{L}_N \boldsymbol{x}$ with $\boldsymbol{M}^{-1} = \boldsymbol{L}_M^\top \boldsymbol{L}_M$ and $\boldsymbol{N}^{-1} = \boldsymbol{L}_N^\top \boldsymbol{L}_N$, lines 893–904 write $\boldsymbol{L}_N^{-\top} \boldsymbol{A}^\top \boldsymbol{M} \boldsymbol{b}$ (with $\boldsymbol{M}$ in place of $\boldsymbol{M}^{-1}$) in Equation (4.14) and in the identity claiming $\boldsymbol{L}_N^{-\top} \boldsymbol{A}^\top \boldsymbol{M} \boldsymbol{b} = (\boldsymbol{L}_M \boldsymbol{A} \boldsymbol{L}_N^{-1})^\top \boldsymbol{L}_M \boldsymbol{b}$. Because $(\boldsymbol{L}_M \boldsymbol{A} \boldsymbol{L}_N^{-1})^\top \boldsymbol{L}_M \boldsymbol{b} = \boldsymbol{L}_N^{-\top} \boldsymbol{A}^\top (\boldsymbol{L}_M^\top \boldsymbol{L}_M) \boldsymbol{b} = \boldsymbol{L}_N^{-\top} \boldsymbol{A}^\top \boldsymbol{M}^{-1} \boldsymbol{b}$, the subsequent pseudoinverse simplification $(\boldsymbol{L}_M \boldsymbol{A} \boldsymbol{L}_N^{-1})^\dagger \boldsymbol{L}_M \boldsymbol{b}$ on line 905 uses the intended $\boldsymbol{M}^{-1}$ expression, so the statement of Theorem 4.3 holds without modification.
 - **Lean counterexample**: `Papers.arxiv_2310_18618.erratum_nm_eq_rhs_exponent` in `Papers/arxiv-2310.18618/FilterFactors.lean` ($\boldsymbol{M} = \mathrm{diag}(4, 1)$, $\boldsymbol{L}_M = \mathrm{diag}(1/2, 1)$, $\boldsymbol{N} = \mathrm{diag}(9, 1)$, $\boldsymbol{L}_N = \mathrm{diag}(1/3, 1)$, $\boldsymbol{A} = \boldsymbol{I}_2$, and $\boldsymbol{b} = (2, 0)^\top$, where the $1$-step whitened CG solution $\boldsymbol{f}_1 = \boldsymbol{L}_N \boldsymbol{x}_1$ satisfies $(\boldsymbol{L}_N^{-\top} \boldsymbol{A}^\top \boldsymbol{M}^{-1} \boldsymbol{A} \boldsymbol{L}_N^{-1}) \boldsymbol{f}_1 = (3/2, 0)^\top = \boldsymbol{L}_N^{-\top} \boldsymbol{A}^\top \boldsymbol{M}^{-1} \boldsymbol{b} \neq (24, 0)^\top = \boldsymbol{L}_N^{-\top} \boldsymbol{A}^\top \boldsymbol{M} \boldsymbol{b}$).
 - **Amended Lean formulation**: `Papers.arxiv_2310_18618.whitened_normalEq_rhs_eq`, `Papers.arxiv_2310_18618.spr_filtered_gsvd_expansion_normalized`, and `Papers.arxiv_2310_18618.spr_filtered_gsvd_expansion_standard` in `Papers/arxiv-2310.18618/FilterFactors.lean`.
@@ -53,14 +55,14 @@ The notes below record four minor typographical and parameter-regime discrepanci
 - **Title**: *Subspace projection regularization for large-scale Bayesian linear inverse problems*
 - **Author(s)**: Haibo Li
 - **Copyright**: Copyright © 2023 Haibo Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.18618 (`arXiv:2310.18618v1`, submitted 2023-10-28; arXiv `math.NA`, 2023; note that the staged source in the source archive is pinned to the `2023-10-28` `v1` e-print)
+- **Source**: https://arxiv.org/abs/2310.18618 (`arXiv:2310.18618v2`, submitted 2023-10-28; arXiv `math.NA`, 2023; note that the staged source in the source archive is pinned to the `2023-10-28` `v1` e-print)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, iterative algorithms, lemmas, propositions, theorems, and remarks in Sections 1–4 of `arXiv:2310.18618v1` — together with the projected generalized hybrid Tikhonov equivalence (5.1) and isotropic/diagonal Gaussian noise expectation formulas in Section 5 — are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using no external `megatheorem` axioms and no unproven conjecture assumptions. The empirical MATLAB benchmark experiments in Section 5 (`gravity`, `shaw`, `PRdiffusion`, and `PRspherical`, including quadrature/FEM discretizations and plotted reconstruction curves) are numerical illustrations and are not formalized.
+All mathematical definitions, iterative algorithms, lemmas, propositions, theorems, and remarks in Sections 1–4 of `arXiv:2310.18618v2` — together with the projected generalized hybrid Tikhonov equivalence (5.1) and isotropic/diagonal Gaussian noise expectation formulas in Section 5 — are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using no external `megatheorem` axioms and no unproven conjecture assumptions. The empirical MATLAB benchmark experiments in Section 5 (`gravity`, `shaw`, `PRdiffusion`, and `PRspherical`, including quadrature/FEM discretizations and plotted reconstruction curves) are numerical illustrations and are not formalized.
 
 All paper-specific declarations live in `namespace Papers.arxiv_2310_18618` and are exported through the top-level umbrella `Papers/arxiv-2310.18618.lean`.
 

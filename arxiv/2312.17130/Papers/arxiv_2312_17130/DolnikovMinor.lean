@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Raphael Steiner, "Hadwiger’s conjecture and
-   topological bounds", arXiv:2312.17130 (v1), https://arxiv.org/abs/2312.17130, DOI:
+   topological bounds", arXiv:2312.17130 (v2), https://arxiv.org/abs/2312.17130, DOI:
    https://doi.org/10.1016/j.ejc.2024.104033. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 
 This module formalizes Section 2 (Theorem 3) and the accompanying Section 1
 tightness observation of Raphael Steiner, *"Hadwiger's conjecture and topological bounds"*
-(`arXiv:2312.17130v1`):
+(`arXiv:2312.17130v2`):
 
 1. **Crown graphs $K_{n,n}^*$ and clique minors (`crownGraph_hasCliqueMinor`,
    `isMinor_completeJoin`, `hasCliqueMinor_completeJoin_completeGraph_crownGraph`)**: for the

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery,
-   and Joshua Zelinsky, "On 2-Near Perfect Numbers", arXiv:2310.01305 (v1),
-   https://arxiv.org/abs/2310.01305v1. Copyright (c) 2023 the authors, licensed
+   and Joshua Zelinsky, "On 2-Near Perfect Numbers", arXiv:2310.01305 (v3),
+   https://arxiv.org/abs/2310.01305v3. Copyright (c) 2023 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
    warranties (Section 5). Modifications: AI-generated Lean 4 formalization;
@@ -18,7 +18,7 @@ public import PaperLib.NumberTheory.ArithmeticFunction.NearPerfect
 Formalization under standard Lean axioms of the preparatory lemmas, divisor-type taxonomy, and
 Cases 1, 2, 4, 6 (together with the complete $j = 1$ elimination in Case 3) from Section 3 of
 Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery, and Joshua Zelinsky,
-*On 2-Near Perfect Numbers* (`arXiv:2310.01305v1`).
+*On 2-Near Perfect Numbers* (`arXiv:2310.01305v3`).
 
 ## Main declarations
 

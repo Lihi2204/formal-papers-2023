@@ -46,13 +46,14 @@ axioms:
 ## Source correspondence
 
 * `Calogero.tex:84–105`: `A2Q2FlowODE`, `A2Q2RelFlowODE`, `isLaxPairAt_a2LaxM2_of_flow`,
-  `isLaxPairAt_a2LaxM2_iff_relFlow`, `isLaxPairAt_a2LaxM2_iff`.
+  `isLaxPairAt_a2LaxM2_iff_relFlow`, `isLaxPairAt_a2LaxM2_iff_gaugeFlow`, `isLaxPairAt_a2LaxM2_iff`.
 * `Calogero.tex:107–117`: `anCharge_one_eq_sum`, `a2Charge_one_eq_a2Q1`–`a2Charge_five_eq_a2Q5`.
 * `Calogero.tex:118–131`: `hamiltonianVectorField_a2Q2`, `hamiltonianVectorField_a2Q3`,
   `poissonBracket_a2Q1_a2Q2`, `poissonBracket_a2Q1_a2Q3`, `poissonBracket_a2Q2_a2Q3_eq`,
   `poissonBracket_comCoord_anCharge`.
 * `Calogero.tex:132–156`: `A2Q3FlowODE`, `A2Q3RelFlowODE`, `isLaxPairAt_a2LaxM3Calogero_iff`,
-  `isLaxPairAt_a2LaxM3CM_iff`.
+  `isLaxPairAt_a2LaxM3Calogero_iff_gaugeFlow`, `isLaxPairAt_a2LaxM3CM_iff`,
+  `isLaxPairAt_a2LaxM3CM_iff_gaugeFlow`.
 -/
 
 public section
@@ -1259,62 +1260,46 @@ private theorem cm_comm_alg (s s1 s2 s3 c1 c2 c3 p0 p1 p2 : ℝ) (hs1 : s1 ≠ 0
       Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im,
       Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero, zero_sub, one_mul,
       add_zero, zero_add, neg_zero]
-  · ring
-  · ring
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (-p2 * s ^ 2 * s2 ^ 2) * hc1 +
+  all_goals try ring1
+  all_goals (field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def])
+  · linear_combination (-p2 * s ^ 2 * s2 ^ 2) * hc1 +
       (-s ^ 2 * s1 * (c1 * c2 * p0 * s2 + c1 * c2 * p1 * s2 + c2 ^ 2 * p1 * s1 +
         p0 * s1 * s2 ^ 2)) * hc2
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (-c1 * s ^ 3 * s1 ^ 2 * s2 ^ 2) * hc1
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (-s ^ 2 * s2 ^ 2 * (c1 ^ 2 * p0 * s2 ^ 2 +
+  · linear_combination (-c1 * s ^ 3 * s1 ^ 2 * s2 ^ 2) * hc1
+  · linear_combination (-s ^ 2 * s2 ^ 2 * (c1 ^ 2 * p0 * s2 ^ 2 +
         2 * c1 * c2 * p0 * s1 * s2 + p0 * s1 ^ 2 * s2 ^ 2 + p2 * s1 ^ 2)) * hc1 +
       (s ^ 2 * s1 ^ 2 * (2 * c1 * c2 * p2 * s1 * s2 + c2 ^ 2 * p2 * s1 ^ 2 +
         p0 * s2 ^ 2 + p2 * s1 ^ 2 * s2 ^ 2)) * hc2
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (-s ^ 3 * s2 * (c1 ^ 3 * c2 * s2 ^ 3 + 2 * c1 ^ 2 * c2 ^ 2 * s1 * s2 ^ 2 +
+  · linear_combination (-s ^ 3 * s2 * (c1 ^ 3 * c2 * s2 ^ 3 + 2 * c1 ^ 2 * c2 ^ 2 * s1 * s2 ^ 2 +
         c1 ^ 2 * s1 * s2 ^ 4 + 3 * c1 * c2 * s1 ^ 2 * s2 ^ 3 + c1 * c2 * s1 ^ 2 * s2 -
         2 * c2 ^ 4 * s1 ^ 3 + 2 * c2 ^ 2 * s1 ^ 3 * s2 ^ 2 + 2 * c2 ^ 2 * s1 ^ 3 +
         s1 ^ 3 * s2 ^ 4 + s1 ^ 3 * s2 ^ 2)) * hc1 +
       (s ^ 3 * s1 ^ 2 * (c1 * c2 ^ 3 * s1 ^ 2 + 3 * c1 * c2 * s1 ^ 2 * s2 ^ 2 +
         c1 * c2 * s2 ^ 2 + 3 * c2 ^ 2 * s1 ^ 3 * s2 + 2 * c2 ^ 2 * s1 * s2 +
         s1 ^ 3 * s2 ^ 3 + s1 * s2 ^ 3)) * hc2
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (-p2 * s ^ 2 * s2 ^ 2) * hc1 +
+  · linear_combination (-p2 * s ^ 2 * s2 ^ 2) * hc1 +
       (-s ^ 2 * s1 * (c1 * c2 * p0 * s2 + c1 * c2 * p1 * s2 + c2 ^ 2 * p1 * s1 +
         p0 * s1 * s2 ^ 2)) * hc2
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (c1 * s ^ 3 * s1 ^ 2 * s2 ^ 2) * hc1
-  · ring
-  · ring
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (s ^ 2 * s2 * (c1 ^ 2 * p1 * s2 + c1 * c2 * p1 * s1 +
+  · linear_combination (c1 * s ^ 3 * s1 ^ 2 * s2 ^ 2) * hc1
+  · linear_combination (s ^ 2 * s2 * (c1 ^ 2 * p1 * s2 + c1 * c2 * p1 * s1 +
         c1 * c2 * p2 * s1 + p2 * s1 ^ 2 * s2)) * hc1 +
       (p0 * s ^ 2 * s1 ^ 2) * hc2
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (c2 * s ^ 3 * s1 ^ 2 * s2 ^ 2) * hc2
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (-s ^ 2 * s2 ^ 2 * (c1 ^ 2 * p0 * s2 ^ 2 +
+  · linear_combination (c2 * s ^ 3 * s1 ^ 2 * s2 ^ 2) * hc2
+  · linear_combination (-s ^ 2 * s2 ^ 2 * (c1 ^ 2 * p0 * s2 ^ 2 +
         2 * c1 * c2 * p0 * s1 * s2 + p0 * s1 ^ 2 * s2 ^ 2 + p2 * s1 ^ 2)) * hc1 +
       (s ^ 2 * s1 ^ 2 * (2 * c1 * c2 * p2 * s1 * s2 + c2 ^ 2 * p2 * s1 ^ 2 +
         p0 * s2 ^ 2 + p2 * s1 ^ 2 * s2 ^ 2)) * hc2
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (s ^ 3 * s2 * (c1 ^ 3 * c2 * s2 ^ 3 + 2 * c1 ^ 2 * c2 ^ 2 * s1 * s2 ^ 2 +
+  · linear_combination (s ^ 3 * s2 * (c1 ^ 3 * c2 * s2 ^ 3 + 2 * c1 ^ 2 * c2 ^ 2 * s1 * s2 ^ 2 +
         c1 ^ 2 * s1 * s2 ^ 4 + 3 * c1 * c2 * s1 ^ 2 * s2 ^ 3 + c1 * c2 * s1 ^ 2 * s2 -
         2 * c2 ^ 4 * s1 ^ 3 + 2 * c2 ^ 2 * s1 ^ 3 * s2 ^ 2 + 2 * c2 ^ 2 * s1 ^ 3 +
         s1 ^ 3 * s2 ^ 4 + s1 ^ 3 * s2 ^ 2)) * hc1 +
       (-s ^ 3 * s1 ^ 2 * (c1 * c2 ^ 3 * s1 ^ 2 + 3 * c1 * c2 * s1 ^ 2 * s2 ^ 2 +
         c1 * c2 * s2 ^ 2 + 3 * c2 ^ 2 * s1 ^ 3 * s2 + 2 * c2 ^ 2 * s1 * s2 +
         s1 ^ 3 * s2 ^ 3 + s1 * s2 ^ 3)) * hc2
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (s ^ 2 * s2 * (c1 ^ 2 * p1 * s2 + c1 * c2 * p1 * s1 +
+  · linear_combination (s ^ 2 * s2 * (c1 ^ 2 * p1 * s2 + c1 * c2 * p1 * s1 +
         c1 * c2 * p2 * s1 + p2 * s1 ^ 2 * s2)) * hc1 +
       (p0 * s ^ 2 * s1 ^ 2) * hc2
-  · field_simp [hs1, hs2, hs3]; rw [hs3_def, hc3_def]
-    linear_combination (-c2 * s ^ 3 * s1 ^ 2 * s2 ^ 2) * hc2
-  · ring
-  · ring
+  · linear_combination (-c2 * s ^ 3 * s1 ^ 2 * s2 ^ 2) * hc2
 
 private theorem adCommutator_a2LaxL_a2LaxM3CM {g : ℝ} (hg : 0 ≤ g) (x : PhaseSpace 3)
     (h0 : x.1 0 - x.1 1 ≠ 0) (h1 : x.1 1 - x.1 2 ≠ 0) (h2 : x.1 0 - x.1 2 ≠ 0) :
@@ -1428,6 +1413,79 @@ theorem isLaxPairAt_a2LaxM3CM_iff {g : ℝ} (hg : 0 < g)
       A2Q3FlowODE calogeroMoserF calogeroMoserFp g q p t := by
   rw [isLaxPairAt_a2LaxM3CM_iff_relFlow hg hq h0 h1 h2]
   exact ⟨fun h ↦ a2Q3FlowODE_of_rel_and_com h hcom, a2Q3FlowODE_implies_rel⟩
+
+private lemma inner_a2Root_ones (j : Fin 3) :
+    ⟪a2Root j, (WithLp.toLp 2 (fun _ ↦ (1 : ℝ)) : EuclideanSpace ℝ (Fin 3))⟫_ℝ = 0 := by
+  fin_cases j <;> simp
+
+private lemma a2Root_rel_derivs {q : ℝ → EuclideanSpace ℝ (Fin 3)} {t : ℝ}
+    (hq : ∃ w, HasDerivAt q w t) (j : Fin 3) :
+    ∃ v : ℝ, HasDerivAt (fun s ↦ ⟪a2Root j, q s⟫_ℝ) v t :=
+  let ⟨_, hw⟩ := hq; ⟨_, (innerSL ℝ (a2Root j)).hasFDerivAt.comp_hasDerivAt t hw⟩
+
+private theorem relFlow_iff_exists_comShift {q : ℝ → EuclideanSpace ℝ (Fin 3)}
+    {v : EuclideanSpace ℝ (Fin 3)} {t : ℝ} (hq : ∃ w, HasDerivAt q w t) :
+    (∀ j : Fin 3, HasDerivAt (fun s ↦ ⟪a2Root j, q s⟫_ℝ) ⟪a2Root j, v⟫_ℝ t) ↔
+      ∃ c : ℝ, HasDerivAt q (v + c • WithLp.toLp 2 (fun _ : Fin 3 ↦ (1 : ℝ))) t := by
+  refine ⟨fun hrel ↦ ?_, fun ⟨c, hqc⟩ j ↦ ?_⟩
+  · obtain ⟨w, hw⟩ := hq
+    refine ⟨((w 0 + w 1 + w 2) - (v 0 + v 1 + v 2)) / 3, hasDerivAt_of_rel_and_com
+      (fun j ↦ by simpa [inner_add_right, inner_smul_right, inner_a2Root_ones j] using hrel j)
+      ?_⟩
+    have hp := fun i : Fin 3 ↦ (EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt.comp_hasDerivAt t hw
+    exact ((hp 0 |>.add (hp 1)).add (hp 2)).congr_deriv (by simp; ring)
+  · refine ((innerSL ℝ (a2Root j)).hasFDerivAt.comp_hasDerivAt t hqc).congr_deriv ?_
+    change ⟪a2Root j, _⟫_ℝ = _
+    rw [inner_add_right, inner_smul_right, inner_a2Root_ones j, mul_zero, add_zero]
+
+/-- Unconditional full-coordinate $Q_2$-flow Lax pair equivalence modulo center-of-mass velocity
+gauge (`Calogero.tex:102`): `(a2LaxL, a2LaxM2)` is a Lax pair iff `q̇ = p + c • (1,1,1)` for some
+`c : ℝ` and `ṗ = -∇_q Q_2`. -/
+theorem isLaxPairAt_a2LaxM2_iff_gaugeFlow {f fp : ℝ → ℝ} {g : ℝ} (hg : 0 < g)
+    {q p : ℝ → EuclideanSpace ℝ (Fin 3)} {t : ℝ}
+    (hq : ∃ w, HasDerivAt q w t)
+    (hf : ∀ j : Fin 3, HasDerivAt f (fp ⟪a2Root j, q t⟫_ℝ) ⟪a2Root j, q t⟫_ℝ)
+    (ha1 : f ⟪a2Root 0, q t⟫_ℝ ≠ 0) (ha2 : f ⟪a2Root 1, q t⟫_ℝ ≠ 0)
+    (hfp : ∀ j : Fin 3, fp ⟪a2Root j, q t⟫_ℝ ≠ 0)
+    (hcompat : a2M2Compat f fp (q t)) :
+    Matrix.IsLaxPairAt (fun s ↦ a2LaxL f g (q s, p s)) (fun s ↦ a2LaxM2 f fp g (q s)) t ↔
+      (∃ c : ℝ, HasDerivAt q (p t + c • WithLp.toLp 2 (fun _ : Fin 3 ↦ (1 : ℝ))) t) ∧
+        HasDerivAt p (-a2Q2GradQ f fp g (q t)) t := by
+  rw [isLaxPairAt_a2LaxM2_iff_relFlow hg (a2Root_rel_derivs hq) hf ha1 ha2 hfp hcompat,
+    A2Q2RelFlowODE, relFlow_iff_exists_comShift hq, hasDerivAt_euclideanSpace_iff]
+  simp [a2Q2GradQ_apply]
+
+/-- Unconditional full-coordinate $Q_3$-flow Lax pair equivalence modulo center-of-mass velocity
+gauge for rational Calogero (`Calogero.tex:156`). -/
+theorem isLaxPairAt_a2LaxM3Calogero_iff_gaugeFlow {g : ℝ} (hg : 0 < g)
+    {q p : ℝ → EuclideanSpace ℝ (Fin 3)} {t : ℝ}
+    (hq : ∃ w, HasDerivAt q w t)
+    (h0 : q t 0 - q t 1 ≠ 0) (h1 : q t 1 - q t 2 ≠ 0) (h2 : q t 0 - q t 2 ≠ 0) :
+    Matrix.IsLaxPairAt (fun s ↦ a2LaxL calogeroF g (q s, p s))
+        (fun s ↦ a2LaxM3Calogero g (q s, p s)) t ↔
+      (∃ c : ℝ, HasDerivAt q
+          (a2Q3GradP calogeroF g (q t, p t) +
+            c • WithLp.toLp 2 (fun _ : Fin 3 ↦ (1 : ℝ))) t) ∧
+        HasDerivAt p (-a2Q3GradQ calogeroF calogeroFp g (q t, p t)) t := by
+  rw [isLaxPairAt_a2LaxM3Calogero_iff_relFlow hg (a2Root_rel_derivs hq) h0 h1 h2, A2Q3RelFlowODE,
+    relFlow_iff_exists_comShift hq, hasDerivAt_euclideanSpace_iff]
+  rfl
+
+/-- Unconditional full-coordinate $Q_3$-flow Lax pair equivalence modulo center-of-mass velocity
+gauge for hyperbolic Calogero–Moser (`Calogero.tex:156`). -/
+theorem isLaxPairAt_a2LaxM3CM_iff_gaugeFlow {g : ℝ} (hg : 0 < g)
+    {q p : ℝ → EuclideanSpace ℝ (Fin 3)} {t : ℝ}
+    (hq : ∃ w, HasDerivAt q w t)
+    (h0 : q t 0 - q t 1 ≠ 0) (h1 : q t 1 - q t 2 ≠ 0) (h2 : q t 0 - q t 2 ≠ 0) :
+    Matrix.IsLaxPairAt (fun s ↦ a2LaxL calogeroMoserF g (q s, p s))
+        (fun s ↦ a2LaxM3CM g (q s, p s)) t ↔
+      (∃ c : ℝ, HasDerivAt q
+          (a2Q3GradP calogeroMoserF g (q t, p t) +
+            c • WithLp.toLp 2 (fun _ : Fin 3 ↦ (1 : ℝ))) t) ∧
+        HasDerivAt p (-a2Q3GradQ calogeroMoserF calogeroMoserFp g (q t, p t)) t := by
+  rw [isLaxPairAt_a2LaxM3CM_iff_relFlow hg (a2Root_rel_derivs hq) h0 h1 h2, A2Q3RelFlowODE,
+    relFlow_iff_exists_comShift hq, hasDerivAt_euclideanSpace_iff]
+  rfl
 
 end Papers.arxiv_2307_15210
 

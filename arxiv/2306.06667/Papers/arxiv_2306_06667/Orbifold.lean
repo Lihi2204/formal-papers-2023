@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Doron Gepner,
    "Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of
-   the same weighted projective space", arXiv:2306.06667 (v1), https://arxiv.org/abs/2306.06667v1,
+   the same weighted projective space", arXiv:2306.06667 (v2), https://arxiv.org/abs/2306.06667v2,
    DOI: https://doi.org/10.1016/j.nuclphysb.2023.116313. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ Scheme-theoretic construction of quasi-homogeneous hypersurfaces $X_W \subseteq 
 graded polynomial automorphisms inducing scheme isomorphisms over $\mathrm{Spec}(K)$, diagonal
 finite-group symmetries $G_0 \le G \le G_{\mathrm{tot}}$, $G$-invariant affine open covers via
 power-graded radical `Proj` morphisms, glued orbifold quotients $X_W / G$, and dense torus-chart
-birationality for Belavin and Gepner (`arXiv:2306.06667v1`, Sections 1, 3, and 4).
+birationality for Belavin and Gepner (`arXiv:2306.06667v2`, Sections 1, 3, and 4).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ birationality for Belavin and Gepner (`arXiv:2306.06667v1`, Sections 1, 3, and 4
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.06667v1`):
+- `main.tex` (`arXiv:2306.06667v2`):
   - Lines 98--145: weighted projective hypersurface $X_W \subseteq \mathbb{P}_{k_1,\dots,k_m}$,
     grading symmetry $g_0$, admissible group $G_0 \subseteq G \subseteq G_{\mathrm{tot}}$, and
     orbifold quotient $X_W / G$.

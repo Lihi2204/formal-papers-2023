@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Peregudin, Igor Furtat, "New
    Dualities in Linear Systems and Optimal Output Control under Bounded Disturbances",
-   arXiv:2302.09413 (v1), https://arxiv.org/abs/2302.09413. Original paper copyright (c) 2023
+   arXiv:2302.09413 (v2), https://arxiv.org/abs/2302.09413. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,12 +26,12 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.SMul
 import TauCeti.LinearAlgebra.Matrix.DotProduct
 
 /-!
-# Trace/Max Dualities, System Norms, and Illustrative Example (`arXiv:2302.09413v1`)
+# Trace/Max Dualities, System Norms, and Illustrative Example (`arXiv:2302.09413v2`)
 
 Formalization of Section 2.2 (Remark 1, Propositions 1–2), Section 2.3 (Propositions 3–4,
 Theorem 5), and Section 2.4 (illustrative example) of Alexey Peregudin and Igor Furtat,
 *New Dualities in Linear Systems and Optimal Output Control under Bounded Disturbances*
-(`arXiv:2302.09413v1`, `main.tex`).
+(`arXiv:2302.09413v2`, `main.tex`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Theorem 5), and Section 2.4 (illustrative example) of Alexey Peregudin and Igor 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2302.09413v1`), Sections 2.2–2.4
+Corresponds to `main.tex` (`arXiv:2302.09413v2`), Sections 2.2–2.4
 (lines 361–590) and Appendix A.1 (lines 1205–1257):
 - `\label{remark1}`, `\label{pr:trace}`:
   `Papers.arxiv_2302_09413.trace_mul_eq_trace_of_isAlphaEq`,

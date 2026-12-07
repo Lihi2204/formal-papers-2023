@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Hasheminejad, Pouria Ramazi,
-   "Equilibration of Coordinating Imitation and Best-Response Dynamics", arXiv:2306.03243 (v1),
-   https://arxiv.org/abs/2306.03243v1, DOI: https://doi.org/10.1109/LCSYS.2023.3292049. Original
+   "Equilibration of Coordinating Imitation and Best-Response Dynamics", arXiv:2306.03243 (v3),
+   https://arxiv.org/abs/2306.03243v3, DOI: https://doi.org/10.1109/LCSYS.2023.3292049. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ contradiction (`contradiction_of_controlled_path`, `contradiction_of_controlled_
 
 Formalizes the special-branch energy-like section-count argument of Proposition `prop_starlike`
 (`main.tex:520-628`) and its two-sided generalization in Theorem `th_sparseThree`
-(`main.tex:650-662`) of `arXiv:2306.03243v1`.
+(`main.tex:650-662`) of `arXiv:2306.03243v3`.
 
 ## Formalization Notes
 

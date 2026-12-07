@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pierre Marion, Raphaël Berthier,
    "Leveraging the two timescale regime to demonstrate convergence of neural networks",
-   arXiv:2304.09576 (v1), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
+   arXiv:2304.09576 (v2), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Piecewise-constant target function class $\mathcal{F}_{n, \Delta v, \Delta f, M}$ and rescaled
 $C^2$ sigmoid-like activations for Pierre Marion and Raphaël Berthier, *"Leveraging the
-two-timescale regime to demonstrate convergence of neural networks"* (`arXiv:2304.09576v1`):
+two-timescale regime to demonstrate convergence of neural networks"* (`arXiv:2304.09576v2`):
 
 1. **Piecewise-constant target class** (`IsPiecewiseConstantSpec`, `piecewiseConstantClass`,
    `targetBreakpoints`, `targetPieceVal`): Definition 1,
@@ -44,7 +44,7 @@ two-timescale regime to demonstrate convergence of neural networks"* (`arXiv:230
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.09576v1`): Section 2
+- `main.tex` (`arXiv:2304.09576v2`): Section 2
   (`\label{def:piecewise-constant}`, `main.tex:174-206`), Section 4.2 (`\sigma_0`,
   `main.tex:314-318`), and Appendix A (`\sigma_\eta`, `main.tex:623-670`).
 

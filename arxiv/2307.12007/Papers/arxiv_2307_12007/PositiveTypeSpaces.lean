@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subham De, "Meromorphic Continuation Of
-   Global Zeta Function For Number Fields", arXiv:2307.12007 (v1),
-   https://arxiv.org/abs/2307.12007v1, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
+   Global Zeta Function For Number Fields", arXiv:2307.12007 (v3),
+   https://arxiv.org/abs/2307.12007v3, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.MetricSpace.Equicontinuity
 
 This module formalizes the positive-type function spaces $V(G)$ and $V^1(G)$ entering Theorem 1.3.3
 (`main.tex` lines 278–283) of Subham De, *Meromorphic Continuation Of Global Zeta
-Function For Number Fields* (`arXiv:2307.12007v1`), together with the Riemann–Lebesgue lemma and
+Function For Number Fields* (`arXiv:2307.12007v3`), together with the Riemann–Lebesgue lemma and
 Stone–Weierstrass density of $\{ \hat{a} \mid a \in C_c(G_0, \mathbb{C}) \}$ in
 $C_0(\widehat{G_0}, \mathbb{C})$ used in `Papers.arxiv_2307_12007.FourierInversion`.
 
@@ -48,7 +48,7 @@ $C_0(\widehat{G_0}, \mathbb{C})$ used in `Papers.arxiv_2307_12007.FourierInversi
 
 ## Source correspondence
 
-* Section 1.3 (`arXiv:2307.12007v1`, lines 278–283):
+* Section 1.3 (`arXiv:2307.12007v3`, lines 278–283):
   - Theorem 1.3.3 (line 279): `positiveTypeSubmodule`, `positiveTypeL1Submodule`,
     `continuous_of_mem_positiveTypeSubmodule`, `selfConv_mem_positiveTypeL1Submodule`.
 -/

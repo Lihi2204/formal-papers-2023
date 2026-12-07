@@ -63,7 +63,7 @@ theorem exists_deformationMapping_iso {T₁ T₂ T₃ : EdgeMergeTree V}
       rw [← e.toTreeIso.map_iterate_parent hv k, hk]
   let hiso23 : TreeIso (T₂.restrictRooted M.K₂ M.hK₂.subset M.hK₂.root_mem)
       (T₃.restrictRooted K₃ hsub₃ hr₃) :=
-    TreeIso.of_isAncestor_iff e.toFun e.invFun
+    TreeIso.ofIsAncestorIff e.toFun e.invFun
       (fun v hv ↦ by rw [restrictRooted_verts] at hv ⊢; exact Finset.mem_image_of_mem e.toFun hv)
       (fun w hw ↦ by
         rw [restrictRooted_verts] at hw ⊢
@@ -177,7 +177,7 @@ theorem exists_deformationMapping_iso {T₁ T₂ T₃ : EdgeMergeTree V}
         by rw [← hact_eq x hxV]; exact hxpr.2.2⟩
   let hiso23' : TreeIso (T₂.restrict M.K₂ M.hK₂).toRootedTree
       (T₃.restrict K₃ hK₃).toRootedTree :=
-    TreeIso.of_isAncestor_iff e.toFun e.invFun
+    TreeIso.ofIsAncestorIff e.toFun e.invFun
       (fun v hv ↦ by rw [restrict_verts] at hv ⊢; exact Finset.mem_image_of_mem e.toFun hv)
       (fun w hw ↦ by
         rw [restrict_verts] at hw ⊢
@@ -233,7 +233,7 @@ theorem exists_deformationMapping_relabel {T₁ T₂ : EdgeMergeTree V}
       by simpa [hT₃_tree] using hrd, by simpa [hT₃_tree] using hid, by simpa [hT₃_tree] using hlp⟩
   let hiso23 : TreeIso (T₂.restrict M.K₂ M.hK₂).toRootedTree
       (T₃.restrict M.K₂ hK₃).toRootedTree :=
-    TreeIso.of_isAncestor_iff id id
+    TreeIso.ofIsAncestorIff id id
       (fun _ h ↦ by simpa [restrict_verts] using h)
       (fun _ h ↦ by simpa [restrict_verts] using h)
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (by simp [T₃])
@@ -356,7 +356,7 @@ theorem exists_deformationMapping_insert {T₁ T₂ T₃ : EdgeMergeTree V}
       K₂ := M.K₂
       hK₁ := M.hK₁
       hK₂ := hK₃
-      iso := M.iso.trans (T₃.contract_restrictTreeIso c hc hKsub M.hK₂ hK₃) }
+      iso := M.iso.trans (T₃.contractRestrictTreeIso c hc hKsub M.hK₂ hK₃) }
   refine ⟨M', ?_⟩
   rw [M'.cost_eq_totalPersistence_sub_two_savedWeight,
     M.cost_eq_totalPersistence_sub_two_savedWeight]
@@ -376,7 +376,7 @@ theorem exists_deformationMapping_insert {T₁ T₂ T₃ : EdgeMergeTree V}
     rw [DeformationMapping.savedWeight_eq_sum, DeformationMapping.savedWeight_eq_sum]
     refine Finset.sum_le_sum fun v hv ↦ ?_
     have hfv : M'.iso.toFun v = M.iso.toFun v := by
-      change (T₃.contract_restrictTreeIso c hc hKsub M.hK₂ hK₃).toFun (M.iso.toFun v) = _
+      change (T₃.contractRestrictTreeIso c hc hKsub M.hK₂ hK₃).toFun (M.iso.toFun v) = _
       rw [T₃.contract_restrictTreeIso_toFun]
     rw [hfv]
     have hvK : v ∈ M.K₁ := (Finset.mem_erase.mp hv).2
@@ -408,10 +408,10 @@ theorem exists_deformationMapping_contract_subset {T₁ T₂ : EdgeMergeTree V}
       K₂ := M.K₂
       hK₁ := M.hK₁
       hK₂ := hK₃
-      iso := M.iso.trans (T₂.contract_restrictTreeIso c hc hKsub hK₃ M.hK₂).symm }
+      iso := M.iso.trans (T₂.contractRestrictTreeIso c hc hKsub hK₃ M.hK₂).symm }
   refine ⟨M', ?_⟩
   have hfv_eq : ∀ v, M'.iso.toFun v = M.iso.toFun v := fun v ↦ by
-    change (T₂.contract_restrictTreeIso c hc hKsub hK₃ M.hK₂).invFun (M.iso.toFun v) = _
+    change (T₂.contractRestrictTreeIso c hc hKsub hK₃ M.hK₂).invFun (M.iso.toFun v) = _
     rw [T₂.contract_restrictTreeIso_invFun]; rfl
   have hfv_mem : ∀ v ∈ M.K₁.erase T₁.root, M.iso.toFun v ∈ M.K₂.erase T₂.root := fun v hv ↦ by
     rw [Finset.mem_erase] at hv ⊢
@@ -1104,7 +1104,7 @@ theorem exists_deformationMapping_contract_inner {T₁ T₂ : EdgeMergeTree V}
     have hK₂' : T₂.ValidSubset (M.K₂.erase c) := hdrop_valid T₂ M.hK₂ hcK hc.2.1 hc_degK hpar_ne
     let hiso' : TreeIso (T₁.restrict (M.K₁.erase c₁) hK₁').toRootedTree
         (T₂.restrict (M.K₂.erase c) hK₂').toRootedTree := by
-      refine TreeIso.of_isAncestor_iff M.iso.toFun M.iso.invFun ?_ ?_ ?_ ?_ ?_ ?_
+      refine TreeIso.ofIsAncestorIff M.iso.toFun M.iso.invFun ?_ ?_ ?_ ?_ ?_ ?_
       · intro v hv
         rw [restrict_verts, Finset.mem_erase] at hv ⊢
         refine ⟨fun h ↦ hv.1 (by

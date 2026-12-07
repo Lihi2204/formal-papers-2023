@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexei Rybkin, Efim Pelinovsky, Noah
    Palmer, "Inverse problem for the nonlinear long wave runup on a plane sloping beach",
-   arXiv:2304.04975 (v1), https://arxiv.org/abs/2304.04975v1. Original paper copyright (c) 2023
+   arXiv:2304.04975 (v2), https://arxiv.org/abs/2304.04975v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # Nonlinear Shallow Water Equations on a Plane Sloping Beach
 
 This module formalizes the one-dimensional nonlinear shallow water equations (SWE) on a plane
-sloping beach from Section 2 of Rybkin, Pelinovsky, and Palmer (`arXiv:2304.04975v1`), together
+sloping beach from Section 2 of Rybkin, Pelinovsky, and Palmer (`arXiv:2304.04975v2`), together
 with the total perturbed water depth, conservative divergence equivalence, bridge to the canonical
 Saint-Venant operators in `PDE.ShallowWater`, dimensional scaling, moving shoreline trajectory and
 kinematic shoreline velocity identity on open and closed time intervals, standard initial data, and
@@ -52,7 +52,7 @@ exact accelerating planar-slope wave witnesses.
 
 ## Source correspondence
 
-* `RybkinetalAML2023.tex` (`arXiv:2304.04975v1`, Section 2):
+* `RybkinetalAML2023.tex` (`arXiv:2304.04975v2`, Section 2):
   * `\label{Fig:1}`: `totalDepth`, `wetDomain`, `isOpen_wetDomain`.
   * `\label{SWE1}`: `IsShallowWaterSolution`, `hasDerivAt_totalDepth_mul`,
     `curriedPartialX_totalDepth_mul`, `continuity_eq_iff_hasDerivAt`,

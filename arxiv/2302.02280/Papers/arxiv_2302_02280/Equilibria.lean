@@ -36,7 +36,7 @@ antimicrobial resistance (AMR) model, under standard Lean axioms.
 
 ## Source correspondence
 
-* `Main.tex` (`arXiv:2302.02280v1`):
+* `Main.tex` (`arXiv:2302.02280v2`):
   * Section 3 (Eqs. (5)–(6)): thresholds and threshold ODE.
   * Section 3.1 (Theorem 2, Eqs. (10)–(15)) and Appendix A.2: equilibria
     $\mathbf{P}_0, \mathbf{P}_1, \mathbf{P}^*$.

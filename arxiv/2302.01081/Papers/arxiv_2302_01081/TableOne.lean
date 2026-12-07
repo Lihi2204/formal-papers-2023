@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Author: Amartya Goswami.
-   Title: "$k$-spaces of non-domain-valued geometric points", arXiv:2302.01081 (v1),
-   https://arxiv.org/abs/2302.01081v1 (Applied General Topology 25(2) (2024), 375-383).
+   Title: "$k$-spaces of non-domain-valued geometric points", arXiv:2302.01081 (v2),
+   https://arxiv.org/abs/2302.01081v2 (Applied General Topology 25(2) (2024), 375-383).
    Copyright © 2023 Amartya Goswami. Licensed under Creative Commons Attribution 4.0
    International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
    (legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -19,7 +19,7 @@ public import Mathlib.Data.ZMod.Basic
 # Example 2.1 and Table 1: Algebraic Subsets and Minimal-Degree Polynomials over `ℤ/4ℤ`
 
 This module formalizes Section 2, Example 2.1 and Table 1 of Amartya Goswami,
-*"$k$-spaces of non-domain-valued geometric points"* (`arXiv:2302.01081v1`).
+*"$k$-spaces of non-domain-valued geometric points"* (`arXiv:2302.01081v2`).
 
 Over the commutative ring `ℤ/4ℤ` (which has zero divisors), every subset `T ⊆ ℤ/4ℤ` is an
 algebraic subset cut out by a single monic polynomial `∏ a ∈ T, (X - C a)` listed in Column 4

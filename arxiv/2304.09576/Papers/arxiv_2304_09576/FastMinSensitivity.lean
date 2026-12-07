@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pierre Marion, Raphaël Berthier,
    "Leveraging the two timescale regime to demonstrate convergence of neural networks",
-   arXiv:2304.09576 (v1), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
+   arXiv:2304.09576 (v2), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,11 +32,11 @@ import Papers.arxiv_2304_09576.HessianSpectrum
 Sensitivity bound for $a_\eta^*(u)$ (Lemma 3), envelope theorem for $u \mapsto L_\eta(a_\eta^*(u),
 u)$ (Remark 1), and global Lipschitz regularity of the reduced slow vector field on
 $\mathcal{U}_\eta$ (Proposition 2) for Pierre Marion and Raphaël Berthier
-(*`arXiv:2304.09576v1`*).
+(*`arXiv:2304.09576v2`*).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.09576v1`): Remark 1 (`main.tex:299-305`),
+- `main.tex` (`arXiv:2304.09576v2`): Remark 1 (`main.tex:299-305`),
   Proposition 2 (`\label{prop:good-definition-fast-slow}`, `main.tex:386-388, 1067-1079`),
   and Lemma 3 (`\label{lemma:bound-change-speed-a-star}`, `main.tex:704-748`).
 

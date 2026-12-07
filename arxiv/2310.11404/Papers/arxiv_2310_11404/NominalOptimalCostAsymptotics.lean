@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Gramlich, Carsten W. Scherer, Hannah
    Häring, Christian Ebenbauer, "Synthesis of constrained robust feedback policies and model
-   predictive control", arXiv:2310.11404v1, https://arxiv.org/abs/2310.11404. Original paper
+   predictive control", arXiv:2310.11404v2, https://arxiv.org/abs/2310.11404. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,11 +15,11 @@ public import Papers.arxiv_2310_11404.NominalLosslessAndAsymptotics
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# Appendix B: Asymptotic Optimal Value Tightness (`arXiv:2310.11404v1`)
+# Appendix B: Asymptotic Optimal Value Tightness (`arXiv:2310.11404v2`)
 
 Formalization of Appendix B (`main.tex:1173-1207`) of Dennis Gramlich, Carsten W. Scherer,
 Hannah Häring, and Christian Ebenbauer, *Synthesis of constrained robust feedback policies and
-model predictive control* (`arXiv:2310.11404v1`, `math.OC`, 2023): shifting the terminal matrix
+model predictive control* (`arXiv:2310.11404v2`, `math.OC`, 2023): shifting the terminal matrix
 `P_f` by `t • e_1 e_1ᵀ` shifts the open-loop objective Eq. (3) by `+t`; under strict
 feasibility of Eq. (3), any feasible (in particular, optimal) trajectory `u` can be
 approximated arbitrarily closely by strictly feasible trajectories, so `\tilde{\nu}^{-1} - t`

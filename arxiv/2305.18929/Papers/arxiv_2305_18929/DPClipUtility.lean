@@ -16,6 +16,8 @@ public import Mathlib.Probability.ProductMeasure
 public import TauCeti.Probability.Distributions.Gaussian.Moments
 public import Papers.arxiv_2305_18929.DPClipLyapunov
 
+import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
+
 /-!
 # DP-Clip21-GD Stochastic Lyapunov Convergence and Utility Guarantees
 
@@ -59,25 +61,23 @@ formalized under standard Lean axioms.
 ## Source correspondence
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`):
-* Appendix L (`thm:DPclipEF21_utility`, `\eqref{eq:stepsize_DP_clipped_EF21}`) and Appendix P
-  (`\eqref{eq:descentIneq_DP_clipped_EF21_utility}`, lines 2218–2229): `dpClip21Beta1`,
+* Appendix L (Theorem L.2, Eq. (66)) and Appendix P (Eq. (87), lines 2218–2229): `dpClip21Beta1`,
   `dpClip21Beta2`, `dpClip21_unroll_contraction`, `dpClip21_gaussian_utility_convergence`,
   `dpClip21_gaussian_utility_convergence_explicit`, `dpClip21_gaussian_utility_sigmaMin`,
   `dpClip21_gaussian_utility_sigmaMin_explicit`, `dpClip21_utility_sigmaMin_eq_contradiction`,
   `dpClip21_gaussian_utility_sigmaMin_of_private`,
   `dpClip21_gaussian_utility_sigmaMin_explicit_of_private`.
-* Appendix M (`thm:DP-clippedEF21`, `\eqref{eq:descentIneq_DP_clipped_EF21}`) and Appendix N.2
-  (`\eqref{eq:DP_DescentIneq_final_Case1}`): `dpClip21GaussianVecMeasure`,
+* Appendix M (Theorem M.1, Eq. (69)) and Appendix N.2 (Eq. (82)): `dpClip21GaussianVecMeasure`,
   `dpClip21GaussianTrajMeasure`, `dpClip21_expected_step_descent`,
   `dpClip21_expected_step_descent_explicit`, `dpClip21_gaussian_step_descent`,
   `dpClip21_gaussian_step_descent_explicit`.
 
 ## Formalization Notes
 
-* Both `thm:DP-clippedEF21` and `thm:DPclipEF21_utility` inherit the implicit third stepsize
-  branch `γ ≤ φ_0 / (B - τ / 2)^2` in `\eqref{eq:stepsize_DP_clipped_EF21}` (`DPClipClaims`) and
-  the Case-2 Lyapunov omission in Appendix N.2 (`DPClipLyapunov`). Both results are proved under
-  `B ≤ τ ∨ γ * (B - τ / 2)^2 ≤ F_0` and under `2 * LMax * γ * max 0 (B - τ / 2) ≤ τ / 8`.
+* Both Theorem M.1 and Theorem L.2 inherit the implicit third stepsize branch
+  `γ ≤ φ_0 / (B - τ / 2)^2` in Eq. (66) (`DPClipClaims`) and the Case (2) Lyapunov omission in
+  Appendix N.2 (`DPClipLyapunov`). Both results are proved under `B ≤ τ ∨ γ * (B - τ / 2)^2 ≤ F_0`
+  and under `2 * LMax * γ * max 0 (B - τ / 2) ≤ τ / 8`.
 * Because `δ ≤ exp (-ε / 8)` forces `6 * τ^2 < σ_min^2(K)` while the utility noise-radius cap
   forces `ν ≤ τ / 4` (`dpClip21_utility_sigmaMin_eq_contradiction`), the privacy-calibrated utility
   theorems assume `min (ν^2) (σ^2) ≤ σ_min^2(K)` (or deduce it automatically in the `_of_private`

@@ -1,5 +1,7 @@
 # Formalization of Ballantine–Merca (`arXiv:2302.01253v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Cristina Ballantine and Mircea Merca, *"$6$-regular partitions: new combinatorial properties, congruences, and linear inequalities"* (`arXiv:2302.01253v1`).
 
 ## Source & Attribution

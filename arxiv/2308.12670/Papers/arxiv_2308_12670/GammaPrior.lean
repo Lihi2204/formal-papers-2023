@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Collin Drent, Melvin Drent, Geert-Jan van
    Houtum, "Optimal data pooling for shared learning in maintenance operations",
-   arXiv:2308.12670 (v1), https://arxiv.org/abs/2308.12670v1. Original paper copyright (c) 2023
+   arXiv:2308.12670 (v2), https://arxiv.org/abs/2308.12670v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,13 +14,13 @@ public import TauCeti.Probability.Distributions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Initial Gamma Prior and Conjugate Hyperparameter Updating (`arXiv:2308.12670v1`)
+# Initial Gamma Prior and Conjugate Hyperparameter Updating (`arXiv:2308.12670v2`)
 
 This module formalizes the initial Gamma prior distribution $\Lambda \sim \mathrm{Gamma}(\alpha_0,
 \beta_0)$ and the pooled conjugate hyperparameter updating scheme of Section 2
 (`\label{cbmPoolFormulation}` and Equation `\label{updatingChap5}`) of Collin Drent, Melvin Drent,
 and Geert-Jan van Houtum, *Optimal data pooling for shared learning in maintenance operations*
-(`arXiv:2308.12670v1`, `paper.tex`).
+(`arXiv:2308.12670v2`, `paper.tex`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ and Geert-Jan van Houtum, *Optimal data pooling for shared learning in maintenan
 
 ## Source correspondence
 
-`paper.tex` (`arXiv:2308.12670v1`):
+`paper.tex` (`arXiv:2308.12670v2`):
 * Section 2: `GammaPrior`, `GammaPrior.priorMeasure`,
   `instIsProbabilityMeasurePriorMeasure`, `GammaPrior.mean`, `GammaPrior.cv`,
   `GammaPrior.ofMeanCv`, `integral_id_priorMeasure`, `variance_id_priorMeasure`,

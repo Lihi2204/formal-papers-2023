@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pierre Marion, Raphaël Berthier,
    "Leveraging the two timescale regime to demonstrate convergence of neural networks",
-   arXiv:2304.09576 (v1), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
+   arXiv:2304.09576 (v2), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ public import Papers.arxiv_2304_09576.TargetAndActivation
 
 Core network, loss, initialization, and maximal-trajectory definitions for Pierre Marion and
 Raphaël Berthier, *"Leveraging the two-timescale regime to demonstrate convergence of neural
-networks"* (`arXiv:2304.09576v1`):
+networks"* (`arXiv:2304.09576v2`):
 
 1. **Separated neuron domain, shallow network, loss, Hessian, and fast-layer minimizer**
    (`WeightVec`, `PosVec`, `extPos`, `neuronGap`, `unitCubePos`, `validPosSet`, `evalNet`,
@@ -49,7 +49,7 @@ networks"* (`arXiv:2304.09576v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.09576v1`): Section 2
+- `main.tex` (`arXiv:2304.09576v2`): Section 2
   (`\label{eq:gf-recovery}`, `main.tex:201-216`), Section 5.1 (`\label{eq:two-timescale-limit}`,
   `\Delta(u)`, `\mathcal{U}`, `main.tex:366-401`), and Appendix A (`f_\eta`,
   `L_\eta`, `H_\eta`, `b_\eta`, `\mathcal{U}_\eta`, `main.tex:617-640`).

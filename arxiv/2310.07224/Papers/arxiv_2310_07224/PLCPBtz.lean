@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jake Roth, Ying Cui, "On $O(n)$ Algorithms
-   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v1),
+   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v2),
    https://arxiv.org/abs/2310.07224, DOI: https://doi.org/10.1007/s12532-024-00273-9. Original
    paper Copyright (c) 2024 Jake Roth, Ying Cui, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ Linear-time dual-to-primal reconstruction (`plcpBtzUpdate`), literal loop counte
 (`exists_plcpBtzLiteral_counterexample_fin4`), and Appendix C.1 contiguous-basis minimum-ratio
 tests, affine budget evaluation, and Schur-complement updates from Section 3.1, Appendix B.1, and
 Appendix C.1 of Jake Roth and Ying Cui, *On $O(n)$ Algorithms for Projection onto the Top-$k$-sum
-Constraint* (`arXiv:2310.07224v1`).
+Constraint* (`arXiv:2310.07224v2`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ Constraint* (`arXiv:2310.07224v1`).
 
 ## Source correspondence
 
-Read against `topksum.tex` (`arXiv:2310.07224v1`):
+Read against `topksum.tex` (`arXiv:2310.07224v2`):
 
 - Appendix C.1 (`\label{apx:detail:plcp}`, unlabelled
   optimal-parameter equation on line 2015, and Schur-complement updates): `plcpMinRatioLeft`,

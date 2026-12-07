@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Module
 
 This module defines the explicit policy gradient `gradC` and proves the second-order Taylor
 expansion of `costFun`, Fréchet differentiability of `costFun` on the interior of `Lambda`, and
-continuity of `costFun` on `Lambda` (Lemma 6.4 of `arXiv:2303.08431v1`) under standard Lean
+continuity of `costFun` on `Lambda` (Lemma 6.4 of `arXiv:2303.08431v5`) under standard Lean
 axioms, re-exporting `MomentPerturbation`.
 
 ## Main declarations
@@ -44,7 +44,7 @@ axioms, re-exporting `MomentPerturbation`.
 ## Source correspondence
 
 * `arxiv.tex`, Lemma 6.4 (`\label{lemma: grad of cost function}`, lines 554--595, 608--624),
-  `arXiv:2303.08431v1`.
+  `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

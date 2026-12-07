@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiacai Liu, Wenye Li, Dachao Lin, Ke Wei,
    Zhihua Zhang, "On the Convergence of Projected Policy Gradient for Any Constant Step Sizes",
-   arXiv:2311.01104 (v1), https://arxiv.org/abs/2311.01104v1. Original paper copyright (c) 2023
+   arXiv:2311.01104 (v6), https://arxiv.org/abs/2311.01104v6. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Probability Simplex Projection, Policy Gradient, Prototype Update, and Support Properties
 
 Simplex projection lemmas, directional policy gradient differentiation, and policy-update mechanics
-from Sections 1, 2.2, and 2.3 of `arXiv:2311.01104v1`, formulated on `Optimization.projSimplex` and
+from Sections 1, 2.2, and 2.3 of `arXiv:2311.01104v6`, formulated on `Optimization.projSimplex` and
 `PMF`:
 - KKT water-filling characterization of `projSimplexPMF` (Lemma 2.6 / `\ref{proj}`);
 - translation / shift invariance (Remark `\ref{proj_property_1}`);

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron J. Gutknecht, Abdullah Makkeh,
    Michael Wibral, "From Babel to Boole: The Logical Organization of Information
-   Decompositions", arXiv:2306.00734 (v1), https://arxiv.org/abs/2306.00734v1. Original paper
+   Decompositions", arXiv:2306.00734 (v2), https://arxiv.org/abs/2306.00734v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 # Semi-Lattices, Domain-Restricted Partner Measures, and Base-Concept Inversion
 
 This module completes the formalization of Sections 4 and 5 of Gutknecht, Makkeh, and Wibral
-(`arXiv:2306.00734v1`) under standard Lean axioms, building on `LatticesAndProperties` (and
+(`arXiv:2306.00734v2`) under standard Lean axioms, building on `LatticesAndProperties` (and
 re-exporting `measureOfCondition_suffSupersetTrue_eq_redundancy` from `LogicalScheme`):
 
 1. **Section 4 / 5 bridges and domain-restricted partner theorems**:

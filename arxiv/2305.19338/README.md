@@ -1,16 +1,18 @@
-# `arXiv:2305.19338v1` — The Union-Closed Sets Conjecture for Non-Uniform Distributions
+# `arXiv:2305.19338v2` — The Union-Closed Sets Conjecture for Non-Uniform Distributions
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Masoud Zargar, *"The union-closed sets conjecture for non-uniform
-distributions"* (`arXiv:2305.19338v1`, `main.tex`). All theorems,
+distributions"* (`arXiv:2305.19338v2`, `main.tex`). All theorems,
 propositions, lemmas, and corollaries of the paper (Sections 1–6) are formalized unconditionally
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside
 `namespace Papers.arxiv_2305_19338`.
 
 ## Formalization Notes
 
-The notes below record two analytic discrepancies identified in Masoud Zargar, *"The union-closed sets conjecture for non-uniform distributions"* (`arXiv:2305.19338v1`, `main.tex`), together with the explicit counterexamples and amended bounds formalized in [`Papers/arxiv_2305_19338/Errata.lean`](Papers/arxiv_2305_19338/Errata.lean). Neither discrepancy affects the truth of the paper's theorems (`functionalthm`, `mainprop`, `mainthm`, `maincor`, `mainthmA`), which are proved unconditionally under standard Lean axioms via the direct arguments in `TypeI.lean` and `TypeIII.lean`.
+The notes below record two analytic discrepancies identified in Masoud Zargar, *"The union-closed sets conjecture for non-uniform distributions"* (`arXiv:2305.19338v2`, `main.tex`), together with the explicit counterexamples and amended bounds formalized in [`Papers/arxiv_2305_19338/Errata.lean`](Papers/arxiv_2305_19338/Errata.lean). Neither discrepancy affects the truth of the paper's theorems (`functionalthm`, `mainprop`, `mainthm`, `maincor`, `mainthmA`), which are proved unconditionally under standard Lean axioms via the direct arguments in `TypeI.lean` and `TypeIII.lean`.
 
-### 1. Section 4 (`arXiv:2305.19338v1`, lines 668–670): Integral evaluation and second-derivative upper bound
+### 1. Section 4 (`arXiv:2305.19338v2`, lines 668–670): Integral evaluation and second-derivative upper bound
 
 In the proof of concavity of $\phi \mapsto F_{k,m}(\delta_\phi)$ on $[0, 1/2]$, Section 4 (`main.tex`, lines 668–669) writes
 $$2 \int_0^1 (2 - x)\log(2\phi - (2 - x)\phi^2)\,dx = -\frac{8(1 - \phi^2)\log(2(1 - \phi)) + 2(4 - \phi^2)\log(2 - \phi) + \phi(3\phi - 6\phi\log\phi + 4)}{4\phi^2},$$
@@ -22,7 +24,7 @@ and substitutes this expression into the claimed second-derivative upper bound (
   $$2 \int_0^1 (2 - x)\log(2\phi - (2 - x)\phi^2)\,dx = \frac{2(4 - \phi^2)\log(\phi(2 - \phi)) - 8(1 - \phi^2)\log(2\phi(1 - \phi)) - \phi(3\phi + 4)}{2\phi^2}.$$
   In [`TypeI.lean`](Papers/arxiv_2305_19338/TypeI.lean), concavity of $\phi \mapsto F_{k,m}(\delta_\phi)$ on $[0, 1/2]$ for all $k \ge 5$, $1 \le m \le \sqrt{k}$ is proved directly by retaining the negative quadratic sum in $d^2/d\phi^2 F_{k,m}(\delta_\phi)$ and bounding the logarithmic sum termwise (`typeIValDeriv2_le`, `typeIDeriv2Upper_neg`).
 
-### 2. Section 6 (`arXiv:2305.19338v1`, lines 854–865): `k`-derivative lower bound on Type III slices
+### 2. Section 6 (`arXiv:2305.19338v2`, lines 854–865): `k`-derivative lower bound on Type III slices
 
 In the proof of Type III positivity (`main.tex`, lines 854–865), Section 6 bounds $\frac{\partial}{\partial k}\left(k^3 \frac{\partial}{\partial k} B(k; x, \phi)\right)$ from below by
 $$-\left(\frac{1-\phi}{1-x}\right)^2\left(\frac{x}{2}\left(x-(4-x)\log\left(\frac{x(4-x)}{2}\right)\right)+\frac{3x^2}{k}+\frac{x^2\log x}{2}-x(x-2)\log\left(\frac{x((2-x)k-x)}{k}\right)\right)$$
@@ -36,7 +38,7 @@ $$-\left(\frac{1-\phi}{1-x}\right)^2\left(\frac{x}{2}\left(x-(4-x)\log\left(\fra
 - **Title**: *The union-closed sets conjecture for non-uniform distributions*
 - **Author(s)**: Masoud Zargar
 - **Copyright**: Copyright © 2023 Masoud Zargar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.19338 (`arXiv:2305.19338v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2305.19338 (`arXiv:2305.19338v2`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -44,7 +46,7 @@ $$-\left(\frac{1-\phi}{1-x}\right)^2\left(\frac{x}{2}\left(x-(4-x)\log\left(\fra
 ## Scope
 
 - Formalizes every compiled theorem, proposition, lemma, and corollary in Sections 1–6 of
-  `arXiv:2305.19338v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+  `arXiv:2305.19338v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Equivalence between Frankl's union-closed sets conjecture (`Conjecture \ref{ucconj}`, expressed
   via `Finset.FranklUnionClosedConjecture` from `PaperLib.Combinatorics.SetFamily.UnionClosed`)
   and the $t = 1$ intersection-closed formulation (`ucconj_iff_infClosed`,

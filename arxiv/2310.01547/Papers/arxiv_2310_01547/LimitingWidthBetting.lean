@@ -18,7 +18,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Outer Fan Enclosure and Concentration Events for Betting CIs (arXiv:2310.01547, App. B.1–B.2)
 
 Formalizes Appendix B.1 (`lemma:betting-CI-1`) and Appendix B.2 (`lemma:betting-CI-2`) from
-Shekhar and Ramdas (2023, arXiv:2310.01547v1):
+Shekhar and Ramdas (2023, arXiv:2310.01547v2):
 - Fan-inequality outer enclosure `bettingCI ⊆ fanCI` and `O(1/√n)` limiting-width bound `2 c₁`
   (`lemma_betting_CI_1`, `lemma_betting_CI_1_trunc`).
 - Concentration of the empirical mean, empirical variance, and PrPl-EB weighted mean

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Romain Chor, Milad Sefidgaran, and
    Abdellatif Zaidi, "More Communication Does Not Result in Smaller Generalization Error in
-   Federated Learning", arXiv:2304.12216 (v1), https://arxiv.org/abs/2304.12216. Original paper
+   Federated Learning", arXiv:2304.12216 (v2), https://arxiv.org/abs/2304.12216. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,10 +20,10 @@ import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Compiling Counterexamples for Source Discrepancies in `arXiv:2304.12216v1`
+# Compiling Counterexamples for Source Discrepancies in `arXiv:2304.12216v2`
 
 This module constructs genuine, fully verified counterexamples on `EuclideanSpace ℝ (Fin 1)`
-satisfying every standing and local assumption of `arXiv:2304.12216v1` (continuously differentiable
+satisfying every standing and local assumption of `arXiv:2304.12216v2` (continuously differentiable
 and strictly convex potential `F(w) = (1 / 2) * ‖w‖ ^ 2`, `1`-smooth gradient, Bregman divergence
 loss `halfNormSqLoss1D`, symmetric Rademacher probability distribution `rademacher1D`, positive
 parameters `0 < K`, `0 < R`, `0 < τ`, positive step sizes `η > 0`, data-independent initialization
@@ -73,7 +73,7 @@ compiled source:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.12216v1`):
+- `main.tex` (`arXiv:2304.12216v2`):
   - Section IV-A and Appendix A.2: `erratum_lemma_term_A_counterexample`.
   - Section II-B (`\label{th:multi_rounds}`, item `(i)`):
     `erratum_th_multi_rounds_round1_init_counterexample`.

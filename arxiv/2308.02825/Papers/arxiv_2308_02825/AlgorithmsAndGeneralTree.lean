@@ -19,7 +19,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 Formalizes the burning number upper bounds for full binary trees that are not perfect (FBTNP) and
 general trees from Sections 5.1, 5.2, and 6 (`main.tex:389-839`) of Sandip Das, Sk Samim Islam,
 Ritam M Mitra, and Sanchita Paul, *Burning a
-binary tree and its generalization* (`arXiv:2308.02825v1`), proved under standard Lean axioms.
+binary tree and its generalization* (`arXiv:2308.02825v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

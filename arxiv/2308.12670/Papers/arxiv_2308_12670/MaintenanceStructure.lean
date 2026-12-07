@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Collin Drent, Melvin Drent, Geert-Jan van
    Houtum, "Optimal data pooling for shared learning in maintenance operations",
-   arXiv:2308.12670 (v1), https://arxiv.org/abs/2308.12670v1. Original paper copyright (c) 2023
+   arXiv:2308.12670 (v2), https://arxiv.org/abs/2308.12670v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,12 +14,12 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Structural Properties, Asymptotic Control Limits, and Pooling Savings (`arXiv:2308.12670v1`)
+# Structural Properties, Asymptotic Control Limits, and Pooling Savings (`arXiv:2308.12670v2`)
 
 Formalizes Section 4, Propositions 1–3, Appendix A.2–A.4, Figure 1,
 and Section 5's relative-savings definition of Collin Drent, Melvin Drent,
 and Geert-Jan van Houtum, *Optimal data pooling for shared learning in maintenance operations*
-(`arXiv:2308.12670v1`, `paper.tex`) under standard Lean axioms.
+(`arXiv:2308.12670v2`, `paper.tex`) under standard Lean axioms.
 
 ## Main declarations
 

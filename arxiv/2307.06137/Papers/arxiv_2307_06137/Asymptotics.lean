@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryo Okano, Masaaki Imaizumi,
    "Distribution-on-Distribution Regression with Wasserstein Metric: Multivariate Gaussian
-   Case", arXiv:2307.06137 (v1), https://arxiv.org/abs/2307.06137. Original paper copyright (c)
+   Case", arXiv:2307.06137 (v3), https://arxiv.org/abs/2307.06137. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.Probability.Independence.InfinitePi
 # Consistency and Asymptotic Normality of Half-Vectorized Regression Estimators
 
 Formalization of Appendix C (Theorem 4, Theorem 5, Remark 2, `draft_arXiv.tex:1445-1560`) of
-`arXiv:2307.06137v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+`arXiv:2307.06137v3` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 

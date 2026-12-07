@@ -44,15 +44,15 @@ witness for `transSym` on `WeightedL2 (piSym_pos hq)` under standard Lean axioms
 ## Source correspondence
 
 * `Error_term.tex` Section 4.3 (lines 936--1006):
-  `\label{thm:sym_spec}` (lines 960--1006); see `SymmetricConvergence.lean` for moments and
-  `\label{cor:sym_converg}` / `\label{rmk:explainFG15}` (lines 1011--1061).
+  `thm:sym_spec` (lines 960--1006); see `SymmetricConvergence.lean` for moments and
+  `cor:sym_converg` / `rmk:explainFG15` (lines 1011--1061).
 
 ## Formalization Notes
 
-* Section 4.3 (`Error_term.tex` lines 994--996, inside the proof of `\label{thm:sym_spec}`):
+* Section 4.3 (`Error_term.tex` lines 994--996, inside the proof of `thm:sym_spec`):
   `sym_spec_proof_even_part_erratum_counterexample` shows that `μ_even ∈ ℓ²(π₀(q²))` annihilating
   `(q²)^{ki}` for all `k ≥ 1` need not be orthogonal to `V_{(q²)^{-1}}` or lie in `ℂ ∙ π₀(q²)`
-  (witnessed for every `q > 1` by `i ↦ eulerB (q²) i`). Theorem `\label{thm:sym_spec}` itself
+  (witnessed for every `q > 1` by `i ↦ eulerB (q²) i`). Theorem `thm:sym_spec` itself
   holds unconditionally and is proved via `key_lemma_seq` with base `q²` and `m = -1/2, 1/2`.
 -/
 
@@ -1112,7 +1112,8 @@ theorem isHilbertSchmidtOp_symOp {q : ℝ} (hq : 1 < q) : IsHilbertSchmidtOp (sy
 theorem transSym_isHilbertSchmidtMarkov {q : ℝ} (hq : 1 < q) :
     IsHilbertSchmidtMarkov (piSym_pos hq) (transSym q)
       (transSym_isMarkovMatrix hq) (transSym_isReversible hq) :=
-  ⟨transSym_isIrreducible hq, transSym_isAperiodicDiag hq, isHilbertSchmidtOp_symOp hq⟩
+  ⟨transSym_isIrreducible hq, (transSym_isAperiodicDiag hq).isAperiodic,
+    isHilbertSchmidtOp_symOp hq⟩
 
 /-- Exact Hilbert--Schmidt norm squared `‖P_sym‖_HS^2 = (q^2 + 1) / (q^2 - 1)`. -/
 theorem symOp_hilbertSchmidtNorm_sq_eq {q : ℝ} (hq : 1 < q) :

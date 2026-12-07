@@ -23,7 +23,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2306.01380"
     source_category: "arxiv"
-    arxiv: "2306.01380v2"
+    arxiv: "2306.01380"
+    arxiv_version: "v1"
     submitted_date: "2023-11-28"
     doi: "10.1142/s0219498825501233"
     venue: "Journal of Algebra and Its Applications"

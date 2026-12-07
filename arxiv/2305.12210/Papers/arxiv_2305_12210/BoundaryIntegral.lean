@@ -732,7 +732,7 @@ theorem isInteriorBoundaryGrid_def {m : ℕ} (a b : ℝ) (x : Fin (m + 2) → �
       (a < b ∧ StrictMono x ∧ x 0 = a ∧ x (Fin.last (m + 1)) = b) := by rfl
 
 /-- Logical characterization of `IsInteriorBoundaryGrid`. -/
-@[simp, grind =]
+@[grind =]
 theorem isInteriorBoundaryGrid_iff {m : ℕ} {a b : ℝ} {x : Fin (m + 2) → ℝ} :
     IsInteriorBoundaryGrid a b x ↔
       a < b ∧ StrictMono x ∧ x 0 = a ∧ x (Fin.last (m + 1)) = b := by rfl

@@ -22,13 +22,13 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Mass Conservation and Energy Decay for Weak Solutions (`Theorem \ref{thmL1L2}`)
+# Mass Conservation and Energy Decay for Weak Solutions (`Theorem 4.2`)
 
 Continuum `L^2` energy functionals `e(t; w)` and `e(t; v)`, smooth-solution energy dissipation,
 `L^1(\mathbb{R})` and `L^2(\mathbb{R})` convergence of the piecewise-constant random-walk
 interpolants `w_1^{\varepsilon_k}`, total probability mass conservation
 `\int_\mathbb{R} \tau(y) w(t, y)\,dy = 1`, and energy dissipation `e(t; w) \le e(0; w)` and
-`e(t; v) \le e(0; v)` (`Theorem \ref{thmL1L2}`) for Section 4 of Jaywan Chung, Yong-Jung Kim,
+`e(t; v) \le e(0; v)` (`Theorem 4.2`) for Section 4 of Jaywan Chung, Yong-Jung Kim,
 and Min-Gi Lee, *Random walk with heterogeneous sojourn time*
 (`SojournTime_arxiv.tex`).
 
@@ -39,7 +39,7 @@ and Min-Gi Lee, *Random walk with heterogeneous sojourn time*
   `hasDerivAt_energyW_of_smooth_pde`, `exists_nondegenerate_smooth_energy_decay`.
 - **`L^1` and `L^2` convergence of piecewise-constant interpolants**:
   `tendsto_interpW1_L1`, `tendsto_interpW1_L2`.
-- **Mass conservation and energy dissipation (`Theorem \ref{thmL1L2}`)**:
+- **Mass conservation and energy dissipation (`Theorem 4.2`)**:
   `integral_tau_mul_eq_one`, `energyW_le_init`, `energyV_le_init`, `thmL1L2_of_contDiff`,
   `exists_nondegenerate_thmL1L2`.
 
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2302_06275
 section EnergyDefinitions
 
 /-- Continuum `L^2` energy functional `e(t; w) = \frac{1}{2} \int_\mathbb{R} \tau(y) w(t, y)^2\,dy`
-for `\eqref{eqnw}` (Section 4.3, line 564). -/
+for `(4.1)` (Section 4.3, line 564). -/
 def energyW (w : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ y, tauSojourn y * (w t y) ^ 2
 
@@ -70,7 +70,7 @@ theorem energyW_def (w : ℝ → ℝ → ℝ) (t : ℝ) :
   unfold energyW; rfl
 
 /-- Continuum `L^2` energy functional
-`e(t; v) = \frac{1}{2} \int_\mathbb{R} v(t, x)^2 / \tau(x)\,dx` for `\eqref{eqnv}`
+`e(t; v) = \frac{1}{2} \int_\mathbb{R} v(t, x)^2 / \tau(x)\,dx` for `(4.3)`
 (Section 4.3, line 620). -/
 def energyV (v : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ x, gammaDiff x * (v t x) ^ 2
@@ -693,7 +693,7 @@ private lemma interpW1_tail_bound {w₀ : ℝ → ℝ} (hw₀_int : Integrable w
 
 end DiscreteContinuumBounds
 
-/-! ### `L^1` and `L^2` Convergence and Energy Dissipation (`Theorem \ref{thmL1L2}`) -/
+/-! ### `L^1` and `L^2` Convergence and Energy Dissipation (`Theorem 4.2`) -/
 
 section TheoremL1L2
 
@@ -895,7 +895,7 @@ private lemma integrable_abs_slice_w {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ 
 /-- **`L^1(\mathbb{R})` convergence of piecewise-constant random-walk interpolants**:
 for compactly supported `w_0 \in W^{2,\infty}(\mathbb{R})`, along any subsequence `\varphi`
 converging locally uniformly to `w`, `w_1^{\varepsilon_{\varphi(k)}}(t, \cdot) \to w(t, \cdot)`
-in `L^1(\mathbb{R})` for every `t \ge 0` (`Theorem \ref{thmL1L2}`). -/
+in `L^1(\mathbb{R})` for every `t \ge 0` (`Theorem 4.2`). -/
 theorem tendsto_interpW1_L1 {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : ℝ}
     (hw₀' : ∀ x, HasDerivAt w₀ (w₀' x) x)
     (hC₀ : ∀ x, |w₀ x| ≤ C₀)
@@ -1127,7 +1127,7 @@ theorem tendsto_interpW1_L1 {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : ℝ}
 /-- **`L^2(\mathbb{R})` convergence of piecewise-constant random-walk interpolants**:
 under the hypotheses of `tendsto_interpW1_L1`,
 `w_1^{\varepsilon_{\varphi(k)}}(t, \cdot) \to w(t, \cdot)` in `L^2(\mathbb{R})` for every
-`t \ge 0` (`Theorem \ref{thmL1L2}`). -/
+`t \ge 0` (`Theorem 4.2`). -/
 theorem tendsto_interpW1_L2 {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : ℝ}
     (hw₀' : ∀ x, HasDerivAt w₀ (w₀' x) x)
     (hC₀ : ∀ x, |w₀ x| ≤ C₀)
@@ -1170,7 +1170,7 @@ theorem tendsto_interpW1_L2 {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : ℝ}
       _ ≤ (2 * C₀) * |interpW1 w₀ (ε (φ k)) t y - w t y| :=
           mul_le_mul_of_nonneg_right (hdiff_bdd y) (abs_nonneg _)
 
-/-- **Mass conservation (`Theorem \ref{thmL1L2}`(1))**: if `w_0 \in W^{2,\infty}(\mathbb{R})` has
+/-- **Mass conservation (`Theorem 4.2`(1))**: if `w_0 \in W^{2,\infty}(\mathbb{R})` has
 compact support and `\int_\mathbb{R} \tau(y) w_0(y)\,dy = 1`, then
 `\int_\mathbb{R} \tau(y) w(t, y)\,dy = 1` for every `t \ge 0`. -/
 theorem integral_tau_mul_eq_one {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : ℝ}
@@ -1302,7 +1302,7 @@ private lemma tendsto_energyW_interpW1 {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C�
     exact mul_le_mul_of_nonneg_right h1 (abs_nonneg _)
   linarith
 
-/-- **Energy dissipation for `\eqref{eqnw}` (`Theorem \ref{thmL1L2}`(2))**: if
+/-- **Energy dissipation for `(4.1)` (`Theorem 4.2`(2))**: if
 `w_0 \in W^{2,\infty}(\mathbb{R})` has compact support, then `e(t; w) \le e(0; w)` for every
 `t \ge 0`. -/
 theorem energyW_le_init {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : ℝ}
@@ -1324,7 +1324,7 @@ theorem energyW_le_init {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : ℝ}
     (tendsto_energyW_interpW1 hw₀' hC₀ hC₁ hC₂ hw₀_supp hε_pos hε_lim hφ hw_unif le_rfl)
     (Eventually.of_forall fun k ↦ energyW_interpW1_le_init hw₀_supp (hε_pos (φ k)) t)
 
-/-- **Energy dissipation for `\eqref{eqnv}` (`Theorem \ref{thmL1L2}`(2))**: for
+/-- **Energy dissipation for `(4.3)` (`Theorem 4.2`(2))**: for
 `v(t, x) = \tau(x) w(t, x)`, `e(t; v) \le e(0; v)` for every `t \ge 0`. -/
 theorem energyV_le_init {w₀ w₀' : ℝ → ℝ} {C₀ C₁ C₂ : ℝ}
     (hw₀' : ∀ x, HasDerivAt w₀ (w₀' x) x)
@@ -1365,7 +1365,7 @@ private lemma w2inf_bounds_of_contDiff_supp {w₀ : ℝ → ℝ}
     (fun z _ ↦ hC₂ z) convex_univ (mem_univ y) (mem_univ x)
   simpa [Real.norm_eq_abs] using hlip
 
-/-- **Mass conservation and energy dissipation (`Theorem \ref{thmL1L2}`, `C_c^\infty(\mathbb{R})`
+/-- **Mass conservation and energy dissipation (`Theorem 4.2`, `C_c^\infty(\mathbb{R})`
 form)**: for `w_0 \in C_c^\infty(\mathbb{R})` with `\int_\mathbb{R} \tau(y) w_0(y)\,dy = 1`,
 along any locally uniformly convergent subsequence `w^{\varepsilon_{\varphi(k)}} \to w`,
 mass is conserved and both `e(t; w)` and `e(t; \tau w)` are bounded by their initial values
@@ -1389,9 +1389,9 @@ theorem thmL1L2_of_contDiff {w₀ : ℝ → ℝ}
     fun _ ht ↦ energyW_le_init hw₀' hC₀ hC₁ hC₂ hw₀_supp hε_pos hε_lim hφ hw_unif ht,
     fun _ ht ↦ energyV_le_init hw₀' hC₀ hC₁ hC₂ hw₀_supp hε_pos hε_lim hφ hw_unif ht⟩
 
-/-- Unconditional non-degenerate non-vacuity witness for `Theorem \ref{thmL1L2}`: using the smooth
+/-- Unconditional non-degenerate non-vacuity witness for `Theorem 4.2`: using the smooth
 compactly supported probability datum `bumpCounterexampleW0` (with `w_0'(0) \neq 0`), there exists
-a weak solution `w` of `\eqref{eqnw}` with strictly positive initial energy `e(0; w) > 0` that
+a weak solution `w` of `(4.1)` with strictly positive initial energy `e(0; w) > 0` that
 conserves total probability mass and satisfies both `e(t; w) \le e(0; w)` and
 `e(t; \tau w) \le e(0; \tau w)` for all `t \ge 0`. -/
 theorem exists_nondegenerate_thmL1L2 :

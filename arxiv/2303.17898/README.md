@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2303.17898v1`
+# Formalization of `arXiv:2303.17898v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All notes below refer strictly to the compiled text of François Rottenberg, *Information-Theoretic Study of Time-Domain Energy-Saving Techniques in Radio Access*, `arXiv:2303.17898v1` (`main.tex` `\input` graph stopping at `\end{document}`).
+All notes below refer strictly to the compiled text of François Rottenberg, *Information-Theoretic Study of Time-Domain Energy-Saving Techniques in Radio Access*, `arXiv:2303.17898v2` (`main.tex` `\input` graph stopping at `\end{document}`).
 
 ### 1. Finite-Frame Peak-Constrained Greedy Clipping (Proposition 2, `prop:optimal`)
 
@@ -49,14 +51,14 @@ The source statements implicitly exclude certain degenerate parameter corners (w
 - **Title**: *Information-Theoretic Study of Time-Domain Energy-Saving Techniques in Radio Access*
 - **Author(s)**: François Rottenberg
 - **Copyright**: Copyright © 2023 François Rottenberg (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.17898 (`arXiv:2303.17898v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2303.17898 (`arXiv:2303.17898v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all compiled mathematical definitions, assumptions `(As1)`–`(As6)`, lemmas, propositions, theorems, and corollaries of François Rottenberg's paper (`arXiv:2303.17898v1`, `Section/Introduction.tex`, `Section/Power_consumption_model.tex`, `Section/Opt_allocation.tex`, `Section/Reducing_P_sleep.tex`, `Section/TDMA.tex`, and `Section/Appendix.tex`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or unproved assumptions.
+This formalization covers all compiled mathematical definitions, assumptions `(As1)`–`(As6)`, lemmas, propositions, theorems, and corollaries of François Rottenberg's paper (`arXiv:2303.17898v2`, `Section/Introduction.tex`, `Section/Power_consumption_model.tex`, `Section/Opt_allocation.tex`, `Section/Reducing_P_sleep.tex`, `Section/TDMA.tex`, and `Section/Appendix.tex`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or unproved assumptions.
 
 Two statement discrepancies identified during formalization (Proposition 2 / `prop:optimal` in `Section/Opt_allocation.tex` and the upper index of $\mathcal{S}_R$ in `Section/Reducing_P_sleep.tex`) are shown not to hold as stated via counterexample and replaced by repaired optimality theorems; see `## Formalization Notes`. Compiled numerical parameters from Tables 1 and 2 (`supplyEfficiency_table1_eq`, `table2Thresh`, `table2Power`, `table2_isSuccessiveSleep`, `table2_fixedFrame_isBigO`) are formalized directly; Python-generated simulation plots illustrating the analytical regimes are numerical evaluations rather than mathematical theorems.
 

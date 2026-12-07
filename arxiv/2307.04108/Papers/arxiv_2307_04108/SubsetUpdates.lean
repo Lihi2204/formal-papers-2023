@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoav Kolumbus, Menahem Levy, Noam Nisan,
    "Asynchronous Proportional Response Dynamics in Markets with Adversarial Scheduling",
-   arXiv:2307.04108 (v1), https://arxiv.org/abs/2307.04108. Original paper copyright (c) 2023
+   arXiv:2307.04108 (v2), https://arxiv.org/abs/2307.04108. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.InformationTheory.KullbackLeibler.KLFun
 # Simultaneous Play by Subsets of Agents and Potential Monotonicity
 
 This module formalizes the subset proportional response analysis for Kolumbus, Levy, and Nisan
-(`arXiv:2307.04108v1`) under standard Lean axioms:
+(`arXiv:2307.04108v2`) under standard Lean axioms:
 - Coordinatewise and subset-bid Kullback–Leibler divergences (`InformationTheory.discreteKLDiv`,
   `bidKLDiv`) and Gibbs' equality/positivity characterizations on equal-sum nonnegative vectors
   with support domination (`discreteKLDiv_eq_zero_iff`, `discreteKLDiv_pos_of_ne`,
@@ -59,7 +59,7 @@ This module formalizes the subset proportional response analysis for Kolumbus, L
 
 ## Formalization Notes
 
-In `\label{lemma:kl_div_bids}` (`arXiv:2307.04108v1`, Appendix C), the inequality
+In `\label{lemma:kl_div_bids}` (`arXiv:2307.04108v2`, Appendix C), the inequality
 $D(p \Vert p') \le D(b_v \Vert b'_v)$ holds unconditionally on feasible bid profiles with support
 domination, whereas the equality clause ("with equality only when $b_v = b'_v$") requires positive
 outside-$v$ bid mass $\sum_{k \notin v} b'_{kj} > 0$ on goods where $b_v$ and $b'_v$ differ (for

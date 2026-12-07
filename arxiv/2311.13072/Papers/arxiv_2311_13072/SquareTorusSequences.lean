@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Kagey, William Keehn, "Counting
-   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v1),
-   https://arxiv.org/abs/2311.13072v1. Original paper copyright (c) 2023 the author(s), licensed
+   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v2),
+   https://arxiv.org/abs/2311.13072v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Square Torus Tiling Sequences and Illustrations
 
 This module formalizes the square-torus tiling evaluations of Peter Kagey and William Keehn,
-*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v1`), under
+*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v2`), under
 standard Lean axioms:
 
 1. **Square-torus subgroups, fixed-point sums, and Burnside evaluators** (`rot90Subgroup`,
@@ -71,10 +71,10 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2311.13072v1`):
+- `main.tex` (`arXiv:2311.13072v2`):
   - Section 1.1 (`main.tex:179-183`), $2 \times 2$ Truchet torus count `17`:
     `truchet_2x2_torus_count`, `truchet_2x2_torus_truchetTile`.
-- `Subsections/Tables/nXnTorus.tex` (`arXiv:2311.13072v1`,
+- `Subsections/Tables/nXnTorus.tex` (`arXiv:2311.13072v2`,
   Appendix A.5):
   - Proposition A.5.1.1 (`\label{seq:nXnTorus_r_f__r_f}`, OEIS A255016):
     `prop_nXnTorus_r_f_r_f`.
@@ -107,7 +107,7 @@ standard Lean axioms:
   - Proposition A.5.4.1 (`\label{seq:nXnTorus_rf__rf}`, OEIS A255015): `prop_nXnTorus_rf_rf`.
   - Proposition A.5.4.2 (`\label{seq:nXnTorus_rf__id}`, OEIS A367530): `prop_nXnTorus_rf_id`.
 - `Subsections/AppendixIllustrations/nXnTorus.tex`
-  (`arXiv:2311.13072v1`, Appendix B.5):
+  (`arXiv:2311.13072v2`, Appendix B.5):
   - Illustrations B.5.1.1–B.5.4.2 (`nXnTorus.tex:1-124`): `illustrations_B_5_counts`.
 
 ## Formalization Notes

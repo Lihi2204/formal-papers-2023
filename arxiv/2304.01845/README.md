@@ -1,5 +1,7 @@
 # Quotient Quantum-Wajsberg Algebras (`arXiv:2304.01845`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (under standard Lean axioms) of Lavinia Corina Ciungu, *Quotient
 quantum-Wajsberg algebras*, `arXiv:2304.01845`.
 
@@ -8,7 +10,7 @@ quantum-Wajsberg algebras*, `arXiv:2304.01845`.
 - **Title**: *Quotient quantum-Wajsberg algebras*
 - **Author(s)**: Lavinia Corina Ciungu
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2304.01845 (`arXiv:2304.01845`); arXiv math.QA (2023)
+- **Source**: https://arxiv.org/abs/2304.01845 (`arXiv:2304.01845v3`); arXiv math.QA (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Convex.KreinMilman
 # Appendix B Example 1 and LaTeX Discrepancy Witnesses
 
 Formalizes the 3-dimensional reflexive lattice polytope example from Appendix B of Berglund–He–
-Heyes–Hirst–Jejjala–Lukas (`arXiv:2306.06159v1`), verifying reflexivity, canonical inward facet
+Heyes–Hirst–Jejjala–Lukas (`arXiv:2306.06159v2`), verifying reflexivity, canonical inward facet
 normals, unique lexicographic maximization, Step 3 column sorting, Step 5 Hermite normal form,
 `canonicalNormalForm ex1V = ex1NF_tex`, and the three LaTeX discrepancy witnesses in the printed
 matrices `PM`, `M`, and `V^{max}` under standard Lean axioms.
@@ -35,7 +35,7 @@ matrices `PM`, `M`, and `V^{max}` under standard Lean axioms.
 ## Source correspondence
 
 Formalizes `appendices.tex`, Section `\label{sec:NF}` (Appendix B,
-Example 1, `appendices.tex:83-154`) of `arXiv:2306.06159v1`.
+Example 1, `appendices.tex:83-154`) of `arXiv:2306.06159v2`.
 
 ## Formalization notes
 

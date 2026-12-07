@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alberto De Marchi, "Mixed-integer linearity in nonlinear optimization: a trust region approach",
-arXiv:2310.17285 (v1), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
+arXiv:2310.17285 (v3), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
 De Marchi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,11 +22,11 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Sequences
 
 /-!
-# Necessary Optimality Conditions and Properties of Noncritical Points (`arXiv:2310.17285v1`)
+# Necessary Optimality Conditions and Properties of Noncritical Points (`arXiv:2310.17285v3`)
 
 This module formalizes Proposition `\label{prop:necessary}`, the B-stationarity equivalence for
 `I = ∅`, and Lemma `\label{lem:noncritical}` from Section 2.2 of Alberto De Marchi, *Mixed-integer
-linearity in nonlinear optimization: a trust region approach* (`arXiv:2310.17285v1`):
+linearity in nonlinear optimization: a trust region approach* (`arXiv:2310.17285v3`):
 
 - Necessary first-order optimality condition: every PL-local minimizer `IsPLLocalMin` (and hence
   every global minimizer `IsPLGlobalMin`) of a differentiable objective linear in the
@@ -58,7 +58,7 @@ linearity in nonlinear optimization: a trust region approach* (`arXiv:2310.17285
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2310.17285v1`):
+Corresponds to `manuscript.tex` (`arXiv:2310.17285v3`):
 - Proposition `\label{prop:necessary}`: `IsPLLocalMin.isCritical`, `IsPLGlobalMin.isCritical`,
   `nonvacuity_localMin_isCritical`.
 - B-stationarity coincidence for `I = ∅` (Section 2.2):

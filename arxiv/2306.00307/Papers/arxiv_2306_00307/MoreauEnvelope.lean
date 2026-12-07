@@ -1,10 +1,10 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Minibatch
-   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307,
+   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Mini-Batch
+   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307v3,
    https://arxiv.org/abs/2306.00307, DOI: https://doi.org/10.1137/23m1576372. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,17 +17,17 @@ public import Papers.arxiv_2306_00307.WeakConvexity
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# Relaxed Moreau Envelope, Bridge to `paramMoreauEnv`, and Stationarity (`arXiv:2306.00307`)
+# Relaxed Moreau Envelope, Bridge to `paramMoreauEnv`, and Stationarity (`arXiv:2306.00307v3`)
 
-This module formalizes the full-sample relaxed Moreau envelope `\label{nlprxvhgm}`, its proximal
-mapping `\label{nluhzh}`, the repaired Corollary `\label{nlproxmp}` (valid for `0 ≤ μ < γ`),
-and the Section 3.1 normal-cone stationarity relation (`lines 495–496`) in Xianjin Yang and
-Houman Owhadi, *A Minibatch Method for Solving Nonlinear PDEs with Gaussian Processes*
-(`arXiv:2306.00307`, `StochasticGP.tex`):
+This module formalizes the full-sample relaxed Moreau envelope (Eq. (3.13)), its proximal
+mapping (Eq. (3.12)), the repaired Corollary 3.9 (valid for `0 ≤ μ < γ`),
+and the Section 3.1 normal-cone stationarity relation (`MinibatchGP.tex:509-510`) in Xianjin Yang
+and Houman Owhadi, *A Mini-Batch Method for Solving Nonlinear PDEs with Gaussian Processes*
+(`arXiv:2306.00307v3`, `MinibatchGP.tex`):
 
 1. **Full-sample Moreau envelope and proximal mapping**:
    `relaxedMoreauEnv` (via `sInf`), `relaxedProx`, `relaxedMoreauEnv_eq_eval`,
-   `relaxedMoreauEnv_le`, and reduction to `reducedFullObj` (`\label{nldefpsi}`,
+   `relaxedMoreauEnv_le`, and reduction to `reducedFullObj` (Eq. (3.15),
    `relaxedMoreauEnv_eq_reducedFullObj`, `relaxedMoreauEnv_eq_sInf_reducedFullObj`).
 2. **Exact convexification bridge to `Optimization.Bilevel.paramMoreauEnv` / `paramProxSol`**:
    for `μ = U_f * H_f < γ`, shifting `ψ(z) := reducedFullObj phi f y lam beta z` to the convex
@@ -35,13 +35,13 @@ Houman Owhadi, *A Minibatch Method for Solving Nonlinear PDEs with Gaussian Proc
    `Optimization.Bilevel.paramProxSol` at parameter `(γ - μ)⁻¹` and center `(γ / (γ - μ)) • zBar`,
    and `relaxedMoreauEnv` with `Optimization.Bilevel.paramMoreauEnv` minus
    `(γ * μ / (2 * (γ - μ))) * ‖zBar‖ ^ 2`.
-3. **Repaired Corollary `nlproxmp` (`0 ≤ μ < γ`) and Section 3.1 `C¹`-smoothness
-   (`lines 493–494`)**:
+3. **Repaired Corollary 3.9 (`0 ≤ μ < γ`) and Section 3.1 `C¹`-smoothness
+   (`MinibatchGP.tex:507-508`)**:
    `hasGradientAt_relaxedMoreauEnv`, `differentiable_relaxedMoreauEnv`,
    `continuous_relaxedMoreauEnv`, `norm_relaxedProx_snd_sub_le`,
    `continuous_relaxedProx_snd`, `contDiff_one_relaxedMoreauEnv`,
    `exists_isMinOn_relaxedMoreauEnv`, and `relaxedMoreauEnv_eq_sInf_reducedFullObj`.
-4. **Section 3.1 normal-cone stationarity (`lines 495–496`)**:
+4. **Section 3.1 normal-cone stationarity (`MinibatchGP.tex:509-510`)**:
    `exists_normalCone_add_gradient_eq_gradient_relaxedMoreauEnv`, proving that at
    `zHat = (relaxedProx ... gamma zBar).2`, there exists
    `n ∈ Optimization.normalCone (Optimization.productSet X) zHat` with
@@ -61,20 +61,20 @@ Houman Owhadi, *A Minibatch Method for Solving Nonlinear PDEs with Gaussian Proc
 
 ## Source correspondence
 
-- Equations `\label{nluhzh}` and `\label{nlprxvhgm}` (`lines 668–677`): `relaxedProx`,
-  `relaxedMoreauEnv`.
-- Corollary `\label{nlproxmp}` (`lines 689–719`, Eq. `\label{nldefpsi}`):
+- Equations (3.12) and (3.13) (`MinibatchGP.tex:690-698`): `relaxedProx`, `relaxedMoreauEnv`.
+- Corollary 3.9 (`MinibatchGP.tex:710-726`, Eq. (3.15)):
   `relaxedMoreauEnv_eq_reducedFullObj`, `hasGradientAt_relaxedMoreauEnv`,
   `gradient_relaxedMoreauEnv_eq`.
-- Section 3.1 (`lines 493–494`): `norm_relaxedProx_snd_sub_le`,
+- Section 3.1 (`MinibatchGP.tex:507-508`): `norm_relaxedProx_snd_sub_le`,
   `continuous_relaxedProx_snd`, `contDiff_one_relaxedMoreauEnv`.
-- Section 3.1 (`lines 495–496`): `exists_normalCone_add_gradient_eq_gradient_relaxedMoreauEnv`.
+- Section 3.1 (`MinibatchGP.tex:509-510`):
+  `exists_normalCone_add_gradient_eq_gradient_relaxedMoreauEnv`.
 
 ## Formalization Notes
 
-Corollary `\label{nlproxmp}` in `StochasticGP.tex` (`line 691`) states only `γ > 0` instead of
+Corollary 3.9 in `MinibatchGP.tex` (`line 712`) states only `γ > 0` instead of
 `γ > μ = U_f * H_f`; a counterexample when `0 < γ ≤ μ` is proved in `Counterexamples.lean`. Here
-we formalize Corollary `\label{nlproxmp}` under the repaired condition `U_f * H_f < γ`.
+we formalize Corollary 3.9 under the repaired condition `U_f * H_f < γ`.
 -/
 
 public section
@@ -93,7 +93,7 @@ section RelaxedMoreauDefs
 variable {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 variable {N : ℕ} {n : Fin N → ℕ}
 
-/-- Full-sample relaxed Moreau envelope `φ_{1/ρ}(zBar)` (`\label{nlprxvhgm}`, line 676):
+/-- Full-sample relaxed Moreau envelope `φ_{1/ρ}(zBar)` (`MinibatchGP.tex:695`, Eq. (3.13)):
 `inf_{(u, z) ∈ U × X} {φ(u, z) + (ρ / 2) ‖z - zBar‖²}`. -/
 def relaxedMoreauEnv
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -115,7 +115,7 @@ theorem relaxedMoreauEnv_def
         relaxedObj phi f y lam beta p.1 p.2 + (rho / 2) * ‖p.2 - zBar‖ ^ 2) ''
           (Set.univ ×ˢ Optimization.productSet X)) := by rfl
 
-/-- Full-sample proximal minimizer `(uHat, zHat)` (`\label{nluhzh}`, line 671):
+/-- Full-sample proximal minimizer `(uHat, zHat)` (`MinibatchGP.tex:690`, Eq. (3.12)):
 selects a constrained minimizer of `φ(u, z) + (ρ / 2) ‖z - zBar‖²` over
 `Set.univ ×ˢ Optimization.productSet X` when one exists, and defaults to `(0, zBar)` otherwise. -/
 def relaxedProx
@@ -281,7 +281,7 @@ private lemma exists_relaxedProx_min (hN : 0 < N)
   exact ⟨(uHat, zHat), ⟨Set.mem_univ _, hzHat⟩, hmin⟩
 
 /-- Reduction of `relaxedMoreauEnv` and `relaxedProx` to the finite-dimensional objective
-`reducedFullObj` (Corollary `\label{nlproxmp}`, lines 700–702). -/
+`reducedFullObj` (Corollary 3.9, `MinibatchGP.tex:720-723`). -/
 theorem relaxedMoreauEnv_eq_reducedFullObj (hN : 0 < N)
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
@@ -310,7 +310,8 @@ theorem relaxedMoreauEnv_eq_reducedFullObj (hN : 0 < N)
   rw [relaxedObj_eq_reducedFullObj_add hN phi f y hlam hbeta p.1 p.2, ← hiff.1]
   simp
 
-/-- Finite-dimensional `sInf` representation of `relaxedMoreauEnv` (`\label{nlproxmp}`, line 702):
+/-- Finite-dimensional `sInf` representation of `relaxedMoreauEnv` (Corollary 3.9,
+`MinibatchGP.tex:723`):
 `φ_{1/ρ}(zBar) = inf_{z ∈ X} {ψ(z) + (ρ / 2) ‖z - zBar‖²}`. -/
 theorem relaxedMoreauEnv_eq_sInf_reducedFullObj (hN : 0 < N)
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -373,6 +374,7 @@ private lemma continuousOn_reducedFullObj
   have hcont_lin : Continuous fun z : LatentSpace n ↦
       toFlatVec Finset.univ (restrictBox Finset.univ z) := by
     refine continuous_pi fun p ↦ ?_
+    simp_rw [toFlatVec_apply, restrictBox_apply]
     have h1 : Continuous fun z : LatentSpace n ↦ z p.1.1 :=
       (continuous_apply p.1.1).comp (PiLp.continuousLinearEquiv 2 ℝ _).continuous
     have h2 : Continuous fun w : EuclideanSpace ℝ (Fin (n p.1.1)) ↦ w p.2 :=
@@ -443,7 +445,8 @@ private lemma shiftedReducedObj_setup
       ContinuousOn (shiftedReducedObj phi f y lam beta (U_f * H_f) ())
         (Optimization.productSet X) ∧
       0 < (gamma - U_f * H_f)⁻¹ := by
-  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf.2.2.1 i).continuous.continuousOn
+  have hcont : ∀ i, ContinuousOn (f i) (X i) :=
+    fun i ↦ ((regularObservations_iff.mp hf).2.2.1 i).continuous.continuousOn
   exact ⟨Optimization.nonempty_productSet_iff.mpr hXn,
     Optimization.isClosed_productSet (fun i ↦ (hXc i).isClosed),
     convexOn_shiftedReducedObj phi hlam.le hbeta.le hXconv hf,
@@ -465,7 +468,8 @@ theorem relaxedProx_eq_paramProxSol (hN : 0 < N)
         (shiftedReducedObj phi f y lam beta (U_f * H_f))
         (Optimization.productSet X) (gamma - U_f * H_f)⁻¹ ()
         ((gamma / (gamma - U_f * H_f)) • zBar) := by
-  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf.2.2.1 i).continuous.continuousOn
+  have hcont : ∀ i, ContinuousOn (f i) (X i) :=
+    fun i ↦ ((regularObservations_iff.mp hf).2.2.1 i).continuous.continuousOn
   have hred := relaxedMoreauEnv_eq_reducedFullObj hN phi f y hlam hbeta gamma hXc hXn hcont zBar
   have hex := exists_relaxedProx_min hN phi f y hlam hbeta gamma hXc hXn hcont zBar
   set zHat := (relaxedProx phi f y X lam beta gamma zBar).2
@@ -500,7 +504,8 @@ theorem relaxedMoreauEnv_eq_paramMoreauEnv_sub (hN : 0 < N)
           (Optimization.productSet X) (gamma - U_f * H_f)⁻¹ ()
           ((gamma / (gamma - U_f * H_f)) • zBar) -
         (gamma * (U_f * H_f) / (2 * (gamma - U_f * H_f))) * ‖zBar‖ ^ 2 := by
-  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf.2.2.1 i).continuous.continuousOn
+  have hcont : ∀ i, ContinuousOn (f i) (X i) :=
+    fun i ↦ ((regularObservations_iff.mp hf).2.2.1 i).continuous.continuousOn
   have hred := relaxedMoreauEnv_eq_reducedFullObj hN phi f y hlam hbeta gamma hXc hXn hcont zBar
   obtain ⟨hXne, hXcl, hconv, hcont_s, hα⟩ :=
     shiftedReducedObj_setup phi hlam hbeta hgamma hXconv hXc hXn hf
@@ -511,7 +516,7 @@ theorem relaxedMoreauEnv_eq_paramMoreauEnv_sub (hN : 0 < N)
   rw [shifted_proxObj_identity (reducedFullObj phi f y lam beta) hgamma zBar _, hred.2]
   ring
 
-/-- **Repaired Corollary `nlproxmp`** (`lines 689–719`): for `U_f * H_f < γ`,
+/-- **Repaired Corollary 3.9** (`MinibatchGP.tex:710-726`): for `U_f * H_f < γ`,
 `relaxedMoreauEnv phi f y X lam beta gamma` is Fréchet differentiable everywhere on `LatentSpace n`
 with gradient `γ • (zBar - (relaxedProx phi f y X lam beta gamma zBar).2)`. -/
 theorem hasGradientAt_relaxedMoreauEnv (hN : 0 < N)
@@ -635,7 +640,8 @@ theorem norm_relaxedProx_snd_sub_le (hN : 0 < N)
   have hlip := Optimization.Bilevel.norm_paramProxSol_sub_le_right hXne hXcl hconv hcont_s hα
     ((gamma / (gamma - U_f * H_f)) • z₁) ((gamma / (gamma - U_f * H_f)) • z₂)
   have hgm : 0 < gamma - U_f * H_f := sub_pos.mpr hgamma
-  have hg_nonneg : 0 ≤ gamma := (mul_nonneg hf.1 hf.2.1).trans hgamma.le
+  have hf_tuple := regularObservations_iff.mp hf
+  have hg_nonneg : 0 ≤ gamma := (mul_nonneg hf_tuple.1 hf_tuple.2.1).trans hgamma.le
   have hcoef : 0 ≤ gamma / (gamma - U_f * H_f) := div_nonneg hg_nonneg hgm.le
   rw [← smul_sub, norm_smul, Real.norm_of_nonneg hcoef] at hlip
   exact hlip
@@ -653,7 +659,9 @@ theorem continuous_relaxedProx_snd (hN : 0 < N)
   rw [Metric.continuous_iff]
   intro z₀ ε hε
   set C := gamma / (gamma - U_f * H_f)
-  have hC : 0 < C := div_pos ((mul_nonneg hf.1 hf.2.1).trans_lt hgamma) (sub_pos.mpr hgamma)
+  have hf_tuple := regularObservations_iff.mp hf
+  have hC : 0 < C :=
+    div_pos ((mul_nonneg hf_tuple.1 hf_tuple.2.1).trans_lt hgamma) (sub_pos.mpr hgamma)
   refine ⟨ε / C, div_pos hε hC, fun z hz ↦ ?_⟩
   rw [dist_eq_norm] at hz ⊢
   calc ‖(relaxedProx phi f y X lam beta gamma z).2 -
@@ -688,9 +696,8 @@ theorem contDiff_one_relaxedMoreauEnv (hN : 0 < N)
     continuous_id.sub (continuous_relaxedProx_snd hN phi hlam hbeta hgamma hXconv hXc hXn hf)
   exact (InnerProductSpace.toDual ℝ (LatentSpace n)).continuous.comp (hcont_sub.const_smul gamma)
 
-/-- Existence of a global constrained minimizer of `relaxedMoreauEnv` over `Optimization.productSet
-X`
-(justifying `min_{z ∈ X} φ_{1/ρ}(z)` in Theorem `\label{nlmt}`). -/
+/-- Existence of a global constrained minimizer of `relaxedMoreauEnv` over
+`Optimization.productSet X` (justifying `min_{z ∈ X} φ_{1/ρ}(z)` in Theorem 3.10). -/
 theorem exists_isMinOn_relaxedMoreauEnv (hN : 0 < N)
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
@@ -721,6 +728,7 @@ private lemma differentiable_reducedFullObj
       toFlatVec Finset.univ (restrictBox Finset.univ z)) := by
     rw [differentiable_pi]
     intro p
+    simp_rw [toFlatVec_apply, restrictBox_apply]
     have h1 : Differentiable ℝ (fun z : LatentSpace n ↦ z p.1.1) :=
       ((ContinuousLinearMap.proj (R := ℝ) p.1.1).comp
         (PiLp.continuousLinearEquiv 2 ℝ
@@ -793,7 +801,7 @@ private lemma normalCone_of_isMinOn_hasFDerivAt
     exact div_nonneg (sub_nonneg.mpr hm) ht.1.le
   exact ge_of_tendsto hslope (mem_of_superset (Ioo_mem_nhdsGT zero_lt_one) hge)
 
-/-- **Section 3.1 normal-cone stationarity** (`lines 495–496`):
+/-- **Section 3.1 normal-cone stationarity** (`MinibatchGP.tex:509-510`):
 for `zHat = (relaxedProx phi f y X lam beta gamma zBar).2`, there exists a normal vector
 `n ∈ Optimization.normalCone (Optimization.productSet X) zHat` such that
 `gradient (reducedFullObj phi f y lam beta) zHat + n = gradient (relaxedMoreauEnv ...) zBar`,
@@ -810,11 +818,12 @@ theorem exists_normalCone_add_gradient_eq_gradient_relaxedMoreauEnv (hN : 0 < N)
       gradient (reducedFullObj phi f y lam beta) zHat + n_cone =
         gradient (relaxedMoreauEnv phi f y X lam beta gamma) zBar := by
   intro zHat
-  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf.2.2.1 i).continuous.continuousOn
+  have hf_tuple := regularObservations_iff.mp hf
+  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf_tuple.2.2.1 i).continuous.continuousOn
   have hex := exists_relaxedProx_min hN phi f y hlam hbeta gamma hXc hXn hcont zBar
   have hzHat : zHat ∈ Optimization.productSet X := relaxedProx_snd_mem hex
   have hred := relaxedMoreauEnv_eq_reducedFullObj hN phi f y hlam hbeta gamma hXc hXn hcont zBar
-  have hdiff_ψ := differentiable_reducedFullObj phi y lam beta hf.2.2.1 zHat
+  have hdiff_ψ := differentiable_reducedFullObj phi y lam beta hf_tuple.2.2.1 zHat
   have hgrad_ψ : HasFDerivAt (reducedFullObj phi f y lam beta)
       (innerSL ℝ (gradient (reducedFullObj phi f y lam beta) zHat)) zHat := by
     refine hdiff_ψ.hasGradientAt.hasFDerivAt.congr_fderiv ?_

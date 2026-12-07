@@ -20,8 +20,8 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 /-!
 # Solvability and Symmetry of Discrete Tensor Lyapunov Equations
 
-This module formalizes the solvability theory of Section 5.1 (`\label{disclyap}`, equations
-`\label{lyaptenequa}`, lines 781–797) of Hamadi, Jbilou, and Ratnani,
+This module formalizes the solvability theory of Section 5.1 (Section 5,
+Eq. (50), lines 781–797) of Hamadi, Jbilou, and Ratnani,
 *A model reduction method for large-scale linear multidimensional dynamical systems*
 (`arXiv:2305.09361`), inside `namespace Papers.arxiv_2305_09361`:
 
@@ -50,7 +50,7 @@ Corresponds to `ML_MOR_arxiv_ver.tex`, Section 5.1 (lines 781–797):
   a counterexample (`section5_diag_eig_solvability_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_09361
 

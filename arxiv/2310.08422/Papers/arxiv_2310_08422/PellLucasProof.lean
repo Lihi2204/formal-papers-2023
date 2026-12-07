@@ -16,11 +16,12 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.NumberTheory.Height.NumberField
 
 /-!
-# Proof of Theorem `\label{Main1}`: Pell-Lucas Numbers as Differences of Two Repdigits
+# Proof of Theorem 2: Pell-Lucas Numbers as Differences of Two Repdigits
 
-This module proves the Pell-Lucas classification of Section 4 of Bilizimbéyé Edjeou and Bernadette
-Faye, *"Pell and Pell-Lucas Numbers as difference of two repdigits"* (`arXiv:2310.08422v1`),
-together with the explicit refutation of the source claim `Q_1 = 5 = 11 - 6`.
+This module proves the Pell-Lucas classification of the unnumbered section "Proof of Theorem 2" of
+Bilizimbéyé Edjeou and Bernadette Faye, *"Pell and Pell-Lucas Numbers as difference of two
+repdigits"* (`arXiv:2310.08422v1`), together with the explicit refutation of the source claim
+`Q_1 = 5 = 11 - 6`.
 
 For every `k : ℕ`, `Q_k` is expressible as a difference of two base-`10` repdigits
 `a₁ · (10^n - 1) / 9 - a₂ · (10^m - 1) / 9` (`n ≥ 2`, `m ≥ 1`, `1 ≤ a₁, a₂ ≤ 9`) if and only if
@@ -48,11 +49,11 @@ For `k ≥ 66`:
 * `Papers.arxiv_2310_08422.pellLucas_repdigit_diff_witnesses`: explicit repdigit-difference
   identities for `Q_0, Q_1, Q_2, Q_3, Q_4, Q_5, Q_7`.
 * `Papers.arxiv_2310_08422.pellLucas_one_ne_five`: concrete refutation `Q_1 ≠ 5` of
-  `\label{Main1}`'s claim `Q_1 = 5 = 11 - 6`.
+  Theorem 2's claim `Q_1 = 5 = 11 - 6`.
 
 ## Source correspondence
 
-* `main.tex`, Section 4:
+* `main.tex`, unnumbered section "Proof of Theorem 2":
   `Papers.arxiv_2310_08422.pellLucas_repdigit_diff_iff`,
   `Papers.arxiv_2310_08422.pellLucas_mem_repaired_iff`,
   `Papers.arxiv_2310_08422.pellLucas_mem_of_isPellLucasRepdigitDiff`,
@@ -61,13 +62,13 @@ For `k ≥ 66`:
 
 ## Formalization Notes
 
-* Theorem `\label{Main1}` (`arXiv:2310.08422v1`) lists `Q_k ∈ {2, 5, 6, 14, 34, 82, 478}` with
+* Theorem 2 (`arXiv:2310.08422v1`) lists `Q_k ∈ {2, 5, 6, 14, 34, 82, 478}` with
   `Q_1 = 5 = 11 - 6`, whereas `Q_1 = 2` (`Papers.arxiv_2310_08422.pellLucas_one_ne_five`) and
   every Pell-Lucas number satisfies `Q_n % 4 = 2`
   (`Papers.arxiv_2310_08422.pellLucas_ne_five`).
-* Section 4 contains minor intermediate parameter/index slips (`q_{70}/q_{38}`, `q_{68}/q_{69}`,
-  `B = 10` in `\label{eq:10b}` vs `α`, and the `a = 0.1` slip before `\label{eq:9b}`) handled
-  directly without changing the classification.
+* The unnumbered section "Proof of Theorem 2" contains minor intermediate parameter/index slips
+  (`q_{70}/q_{38}`, `q_{68}/q_{69}`, `B = 10` in Equation (29) vs `α`, and the `a = 0.1` slip
+  before Equation (25)) handled directly without changing the classification.
 -/
 
 public section
@@ -1023,9 +1024,9 @@ private theorem pellLucas_k_lt_65 {k a₁ a₂ n m : ℕ} (hk : 66 ≤ k) (ha₁
   have hk65 : k < 65 := by exact_mod_cast hdp'
   omega
 
-/-! ### Main Theorem `\label{Main1}`, Repaired Classification, and Counterexample -/
+/-! ### Main Theorem (Theorem 2), Repaired Classification, and Counterexample -/
 
-/-- **Refutation of `\label{Main1}`'s claim `Q_1 = 5 = 11 - 6` (`arXiv:2310.08422v1`)**:
+/-- **Refutation of Theorem 2's claim `Q_1 = 5 = 11 - 6` (`arXiv:2310.08422v1`)**:
 `Q_1 = 2 ≠ 5`. -/
 theorem pellLucas_one_ne_five : Nat.pellLucas 1 ≠ 5 := pellLucas_ne_five 1
 
@@ -1052,9 +1053,9 @@ theorem pellLucas_repdigit_diff_iff (k : ℕ) :
     exact pellLucas_k_lt_65 hk66 ha₁1 ha₁9 ha₂1 ha₂9 hm hmn hnk hd0 hd19 hk_boot heq
 
 /-- **Sharp value classification of Pell-Lucas numbers expressible as differences of two repdigits
-(`\label{Main1}`, repaired)**: `Q_k` is expressible as a difference of two base-`10` repdigits
+(Theorem 2, repaired)**: `Q_k` is expressible as a difference of two base-`10` repdigits
 (`n ≥ 2`, `m ≥ 1`, `1 ≤ a₁, a₂ ≤ 9`) if and only if `Q_k ∈ {2, 6, 14, 34, 82, 478}` (without
-the spurious entry `5` of `\label{Main1}`, since `Q_1 = 2 ≠ 5`). -/
+the spurious entry `5` of Theorem 2, since `Q_1 = 2 ≠ 5`). -/
 theorem pellLucas_mem_repaired_iff (k : ℕ) :
     IsPellLucasRepdigitDiff k ↔ Nat.pellLucas k ∈ ({2, 6, 14, 34, 82, 478} : Finset ℕ) := by
   refine ⟨fun h ↦ ?_, fun hmem ↦ ?_⟩
@@ -1082,7 +1083,7 @@ theorem pellLucas_mem_of_isPellLucasRepdigitDiff (k : ℕ) (h : IsPellLucasRepdi
 
 /-- Explicit base-`10` repdigit-difference identities for all seven solutions `Q_0 = Q_1 = 2`,
 `Q_2 = 6 = 11 - 5`, `Q_3 = 14 = 22 - 8`, `Q_4 = 34 = 111 - 77`, `Q_5 = 82 = 88 - 6`, and
-`Q_7 = 478 = 555 - 77` (`\label{Main1}`, with `Q_1 = 2 = 11 - 9`). -/
+`Q_7 = 478 = 555 - 77` (Theorem 2, with `Q_1 = 2 = 11 - 9`). -/
 theorem pellLucas_repdigit_diff_witnesses :
     (Nat.pellLucas 0 : ℤ) = (1 * Nat.repunit 10 2 : ℤ) - (9 * Nat.repunit 10 1 : ℤ) ∧
     (Nat.pellLucas 1 : ℤ) = (1 * Nat.repunit 10 2 : ℤ) - (9 * Nat.repunit 10 1 : ℤ) ∧

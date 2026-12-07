@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,15 +38,14 @@ the three-compartment HIV/AIDS submodel and five-compartment ZIKV submodel on
 
 ## Source correspondence
 
-* Paper: `arXiv:2309.12385v1` (`Template3.tex`).
-* HIV/AIDS submodel `\label{sec-hiv-only}`: `\label{model-hiv}`, `\label{jacobian-hiv}`
-  (`Template3.tex:298-401`).
-* ZIKV submodel `\label{sec-zikv-only}`: `\label{model-zikv}`, `\label{R_{z}}`, `\label{R_{z12}}`,
-  `\label{jacobian-zikv}` (`Template3.tex:420-691`).
+* Paper: `arXiv:2309.12385v2` (`Template3.tex`).
+* HIV/AIDS submodel (Section 2.1): Eq. (2.2), Eq. (2.8) (`Template3.tex:298-401`).
+* ZIKV submodel (Section 2.2): Eq. (2.9), Eq. (2.12), Eq. (2.13), Eq. (2.15)
+  (`Template3.tex:420-691`).
 
 ## Formalization Notes
 
-* In `\label{endemic-zikv}` (`Template3.tex:600, 683`), the printed fifth coordinate of the ZIKV
+* In Eq. (2.24) (`Template3.tex:600, 683`), the printed fifth coordinate of the ZIKV
   endemic equilibrium omits a factor of `μ_m` in the denominator; `zikvEndemic` uses the exact
   equilibrium coordinate `α_m * Λ_m * μ * R* / (μ_m * (μ_m * δ_z + α_m * μ * R*))` while
   `zikvEndemicPrinted` records the printed tuple for formal refutation.
@@ -382,7 +381,7 @@ theorem zikvVMatrix_def (μ μ_z δ_z μ_m : ℝ) :
     zikvVMatrix μ μ_z δ_z μ_m = Matrix.of ![![δ_z + μ + μ_z, 0], ![0, μ_m]] := by rfl
 
 /-- Sexual-transmission component `R_{z_1} = β_z * Λ / (2 * μ * (μ_z + δ_z + μ))` of the ZIKV
-reproduction number (`\label{R_{z12}}`). -/
+reproduction number (Eq. (2.13)). -/
 noncomputable def zikvRz1 (Λ β_z μ μ_z δ_z : ℝ) : ℝ :=
   β_z * Λ / (2 * μ * (μ_z + δ_z + μ))
 
@@ -390,7 +389,7 @@ theorem zikvRz1_def (Λ β_z μ μ_z δ_z : ℝ) :
     zikvRz1 Λ β_z μ μ_z δ_z = β_z * Λ / (2 * μ * (μ_z + δ_z + μ)) := by rfl
 
 /-- Vector-borne squared component `R̄_{z_2} = β_m * α_m * Λ_m * Λ / (μ * μ_m^2 * (μ_z + δ_z + μ))`
-of the ZIKV reproduction number (`\label{R_{z12}}`). -/
+of the ZIKV reproduction number (Eq. (2.13)). -/
 noncomputable def zikvRz2Bar (Λ β_m μ μ_z δ_z Λ_m α_m μ_m : ℝ) : ℝ :=
   β_m * α_m * Λ_m * Λ / (μ * μ_m ^ 2 * (μ_z + δ_z + μ))
 
@@ -399,7 +398,7 @@ theorem zikvRz2Bar_def (Λ β_m μ μ_z δ_z Λ_m α_m μ_m : ℝ) :
       β_m * α_m * Λ_m * Λ / (μ * μ_m ^ 2 * (μ_z + δ_z + μ)) := by rfl
 
 /-- Radical component `R_{z_2} = √(R_{z_1}^2 + R̄_{z_2})` of the ZIKV reproduction number
-(`\label{R_{z12}}`). -/
+(Eq. (2.13)). -/
 noncomputable def zikvRz2 (Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ) : ℝ :=
   Real.sqrt ((zikvRz1 Λ β_z μ μ_z δ_z) ^ 2 + zikvRz2Bar Λ β_m μ μ_z δ_z Λ_m α_m μ_m)
 
@@ -408,7 +407,7 @@ theorem zikvRz2_def (Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ) :
       Real.sqrt ((zikvRz1 Λ β_z μ μ_z δ_z) ^ 2 + zikvRz2Bar Λ β_m μ μ_z δ_z Λ_m α_m μ_m) := by
   rfl
 
-/-- Basic reproduction number `R_z = R_{z_1} + R_{z_2}` of the ZIKV submodel (`\label{R_{z}}`). -/
+/-- Basic reproduction number `R_z = R_{z_1} + R_{z_2}` of the ZIKV submodel (Eq. (2.12)). -/
 noncomputable def zikvRz (Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ) : ℝ :=
   zikvRz1 Λ β_z μ μ_z δ_z + zikvRz2 Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m
 
@@ -473,7 +472,7 @@ theorem zikvRStar_def (Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ) :
           4 * zikvQuadA Λ β_z μ μ_z δ_z α_m * zikvQuadC Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m)) /
         (2 * zikvQuadA Λ β_z μ μ_z δ_z α_m) := by rfl
 
-/-- Repaired ZIKV endemic equilibrium `E_z*` (`\label{endemic-zikv}` with the exact fifth
+/-- Repaired ZIKV endemic equilibrium `E_z*` (Eq. (2.24) with the exact fifth
 coordinate `I_m* = α_m * Λ_m * μ * R* / (μ_m * (μ_m * δ_z + α_m * μ * R*))` satisfying
 `α_m * I_z* * S_m* = μ_m * I_m*`). -/
 noncomputable def zikvEndemic (Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ) :
@@ -522,7 +521,7 @@ theorem zikvEndemic_def (Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ) :
         (μ_m * (μ_m * δ_z + α_m * μ * zikvRStar Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m))) *
         zikvRStar Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m := by rfl
 
-/-- Printed tuple in `\label{endemic-zikv}` (`Template3.tex:600, 683`), which omits the factor
+/-- Printed tuple in Eq. (2.24) (`Template3.tex:600, 683`), which omits the factor
 `μ_m` in the denominator of the fifth coordinate. -/
 noncomputable def zikvEndemicPrinted (Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ) :
     EuclideanSpace ℝ (Fin 5) :=

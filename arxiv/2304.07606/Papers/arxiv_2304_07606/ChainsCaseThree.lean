@@ -15,37 +15,41 @@ public import Papers.arxiv_2304_07606.ChainsCaseTwo
 import Mathlib.Tactic.FinCases
 
 /-!
-# Minimum Degree Two Chains: The Family $\mathcal{H}_2^3$ (Repaired `\label{lemcase3}`)
+# Minimum Degree Two Chains: The Family $\mathcal{H}_2^3$ (Repaired Lemma 3)
 
-Formalization of repaired Lemma `\label{lemcase3}` (classification of singleton coalition graph
-chains when $\delta(G) = 2$, $G$ has no full vertex, and $\mathrm{CG}(G, \Gamma_1) \in
-\mathcal{H}_2^3$ is an SP-graph) for "Singleton Coalition Graph Chains" by Davood Bakhshesh,
-Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606`), proved under standard Lean axioms.
+Formalization of repaired Lemma 3 (`Singleton_Coalition_15_April_2023.tex:942-993`;
+classification of singleton coalition graph chains when $\delta(G) = 2$, $G$ has no full vertex,
+and $\mathrm{CG}(G, \Gamma_1) \in \mathcal{H}_2^3$ is an SP-graph) for "Singleton Coalition Graph
+Chains" by Davood Bakhshesh, Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606v1`),
+proved under standard Lean axioms.
 
 ## Main declarations
 
 - **Concrete chains for $C_5$, $K_{3, n-3}$, and $(K_1 \cup K_2) + \overline{K}_{n-3}$**:
   `cycleGraph_five_chain_props`, `completeBipartiteGraph_three_chain_props`,
   `not_isSingletonPartitionGraph_k1_sum_k2_join_bot`, `k1SumK2JoinBot_chain_props`.
-- **Repaired `\label{lemcase3}`**: `scChain_of_isInH23`.
+- **Repaired Lemma 3**: `scChain_of_isInH23`.
 
 ## Source correspondence
 
-Corresponds to Subsection 4.3, `\label{lemcase3}` (lines 942--990) of `arXiv:2304.07606`
-(`Singleton_Coalition_15_April_2023.tex`). Main Theorem `\label{thmlsccfinal}`, counterexamples to
-literal `\label{lemcase3}` parts (f), (h)--(u), and (w), and Section 1 introductory examples
+Corresponds to Subsection 4.3, Lemma 3 (lines 942--993) of `arXiv:2304.07606v1`
+(`Singleton_Coalition_15_April_2023.tex`). Main Theorem 12 (lines 998--1001), counterexamples to
+literal Lemma 3 parts (f), (h)--(u), and (w), and Section 1 introductory examples
 ($C_4$, $C_5$, $P_3$) live in `Papers.arxiv_2304_07606.ChainsMinDegreeTwo`.
 
 ## Formalization Notes addressed
 
-1. **`\label{lemcase3}` part (f)**: $\mathrm{CG}(K_{2,3}, \Gamma_1) \cong K_2 + \overline{K}_3$
-   (not $\overline{K}_2 + K_3$) is not an SP-graph.
-2. **`\label{lemcase3}` parts (h)--(u)**: When $\delta(B) = 2$, $|W'| \ge 3$, and $X' = \emptyset$,
-   $\mathrm{CG}(B, \Gamma_1)$ is never an SP-graph (`h23_deg_two_large_not_sp`), yielding a
-   maximal length-2 chain `HasMaxSCChain2 G B (CG(B, Γ₁))`.
-3. **`\label{lemcase3}` part (w)**: $\mathrm{CG}(P_3 + \overline{K}_{n-3}, \Gamma_1) \cong
-   K_1 \cup (K_2 + \overline{K}_{n-3})$ rather than $K_1 \cup K_{2, n-3}$; the terminal graph is
-   still non-SP, so chain length remains `3`.
+1. **Lemma 3 part (f)** (`Singleton_Coalition_15_April_2023.tex:951,986`):
+   $\mathrm{CG}(K_{2,3}, \Gamma_1) \cong K_2 + \overline{K}_3$ (not $\overline{K}_2 + K_3$) is
+   not an SP-graph.
+2. **Lemma 3 parts (h)--(u)** (`Singleton_Coalition_15_April_2023.tex:954-968,988-990`): When
+   $\delta(B) = 2$, $|W'| \ge 3$, and $X' = \emptyset$, $\mathrm{CG}(B, \Gamma_1)$ is never an
+   SP-graph (`h23_deg_two_large_not_sp`), yielding a maximal length-2 chain
+   `HasMaxSCChain2 G B (CG(B, Γ₁))`.
+3. **Lemma 3 part (w)** (`Singleton_Coalition_15_April_2023.tex:970,992`):
+   $\mathrm{CG}(P_3 + \overline{K}_{n-3}, \Gamma_1) \cong K_1 \cup (K_2 + \overline{K}_{n-3})$
+   rather than $K_1 \cup K_{2, n-3}$; the terminal graph is still non-SP, so chain length remains
+   `3`.
 -/
 
 public section
@@ -392,7 +396,7 @@ lemma k1SumK2JoinBot_chain_props {k : ℕ} (hk : 3 ≤ k) :
 
 end CaseH23Chains
 
-/-! ### 2. Structural Classification for $B \in \mathcal{H}_2^3$ (Repaired `\label{lemcase3}`) -/
+/-! ### 2. Structural Classification for $B \in \mathcal{H}_2^3$ (Repaired Lemma 3) -/
 
 section CaseH23Main
 
@@ -443,7 +447,8 @@ private lemma not_exists_two_universal_of_isInH23 {H : SimpleGraph V} (h : IsInH
 
 /-- For any SP-graph `B` on `V = {x', y', z'} ∪ W'` with `W'` independent, `|W'| ≥ 3`,
 `¬ B.Adj x' y'`, `¬ B.Adj x' z'`, `∀ w ∈ W', B.Adj x' w`, and `δ(B) = 2`, the singleton coalition
-graph `CG(B, Γ₁)` is never an SP-graph (correcting `\label{lemcase3}` parts (h)--(u)). -/
+graph `CG(B, Γ₁)` is never an SP-graph (correcting Lemma 3 parts (h)--(u),
+`Singleton_Coalition_15_April_2023.tex:954-968`). -/
 private lemma h23_deg_two_large_not_sp [Fintype V] {B : SimpleGraph V}
     (hspB : IsSingletonPartitionGraph B) {x' y' z' : V} {W' : Set V}
     (hxy : x' ≠ y') (hxz : x' ≠ z') (hyz : y' ≠ z')
@@ -1019,7 +1024,8 @@ private lemma h23_deg_three_cases [Fintype V] {B : SimpleGraph V} {x' y' z' : V}
 an SP-graph with $\delta(G) = 2$ and no full vertex, and $B = \mathrm{CG}(G, \Gamma_1) \in
 \mathcal{H}_2^3$ is an SP-graph.
 
-Includes the exact repairs to compiled `\label{lemcase3}` parts (f), (h)--(u), and (w):
+Includes the exact repairs to compiled Lemma 3 (`Singleton_Coalition_15_April_2023.tex:942-993`)
+parts (f), (h)--(u), and (w):
 - In case $\delta(B) = 2$, $|W'| \ge 3$, $X' = \emptyset$, $\mathrm{CG}(B, \Gamma_1)$ is never an
   SP-graph, giving the maximal length-2 chain `HasMaxSCChain2 G B (CG(B, Γ₁))` (also covering the
   length-2 terminal branches when $G \in \mathcal{F}_2^2$ with $B \in \mathcal{H}_2^2 \cap
@@ -1072,7 +1078,8 @@ theorem scChain_of_isInH23 [Fintype V] {G : SimpleGraph V}
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr (Or.inl h))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-    · obtain ⟨hmax, ⟨e1⟩, ⟨e2⟩, ⟨e3⟩⟩ := h
+    · rw [hasMaxSCChain3_def] at h
+      obtain ⟨hmax, ⟨e1⟩, ⟨e2⟩, ⟨e3⟩⟩ := h
       have eM2 : m2Graph ≃g
           ((⊥ : SimpleGraph (Fin 2)).join
             ((⊥ : SimpleGraph (Fin 1)) ⊕g (⊤ : SimpleGraph (Fin 2)))) :=
@@ -1087,12 +1094,24 @@ theorem scChain_of_isInH23 [Fintype V] {G : SimpleGraph V}
             · obtain rfl := Subsingleton.elim a 0; rfl
             · fin_cases j <;> rfl
           map_rel_iff' := fun {u v} ↦ by fin_cases u <;> fin_cases v <;> decide }
-      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hmax, ⟨e1.trans eM2⟩, ⟨e2⟩, ⟨e3⟩⟩)))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h.1, h.2.1, ⟨Iso.refl⟩⟩))))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h.1, h.2.1, ⟨Iso.refl⟩⟩))))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h.1, h.2.1, ⟨Iso.refl⟩⟩))))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h.1, h.2.1, ⟨Iso.refl⟩⟩))))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h.1, h.2.1, ⟨Iso.refl⟩⟩))))))
+      refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ?_)))))
+      rw [hasMaxSCChain3_def]
+      exact ⟨hmax, ⟨e1.trans eM2⟩, ⟨e2⟩, ⟨e3⟩⟩
+    · rw [hasMaxSCChain2_def] at h
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by
+        rw [hasMaxSCChain2_def]; exact ⟨h.1, h.2.1, ⟨Iso.refl⟩⟩)))))))
+    · rw [hasMaxSCChain2_def] at h
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by
+        rw [hasMaxSCChain2_def]; exact ⟨h.1, h.2.1, ⟨Iso.refl⟩⟩)))))))
+    · rw [hasMaxSCChain2_def] at h
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by
+        rw [hasMaxSCChain2_def]; exact ⟨h.1, h.2.1, ⟨Iso.refl⟩⟩)))))))
+    · rw [hasMaxSCChain2_def] at h
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by
+        rw [hasMaxSCChain2_def]; exact ⟨h.1, h.2.1, ⟨Iso.refl⟩⟩)))))))
+    · rw [hasMaxSCChain2_def] at h
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by
+        rw [hasMaxSCChain2_def]; exact ⟨h.1, h.2.1, ⟨Iso.refl⟩⟩)))))))
   · classical
     rw [isInF23Repaired_def] at hF23
     rcases hF23 with ⟨x, y, z, L₁, R₁, R₂, L₂, W, hL, hR, hcore⟩

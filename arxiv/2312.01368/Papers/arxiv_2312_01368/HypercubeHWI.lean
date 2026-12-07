@@ -779,6 +779,81 @@ theorem hypercube_hwi_inequality (N : ℕ) (ν : Measure (Fin N → Bool))
             field_simp
             ring
 
+private lemma klDiv_hypercubeUniformMeasure_ne_top (N : ℕ) (ν : Measure (Fin N → Bool))
+    [IsProbabilityMeasure ν] :
+    InformationTheory.klDiv ν (hypercubeUniformMeasure N) ≠ ⊤ := by
+  refine InformationTheory.klDiv_ne_top_iff.mpr ⟨?_, Integrable.of_finite⟩
+  refine Measure.AbsolutelyContinuous.mk fun s _ hμs ↦ ?_
+  have hsub : ∀ x ∈ s, False := fun x hx ↦ by
+    have hpos_x : 0 < (hypercubeUniformMeasure N).real {x} := by
+      rw [hypercubeUniformMeasure_real_singleton]; positivity
+    have h0 : (hypercubeUniformMeasure N) {x} = 0 :=
+      nonpos_iff_eq_zero.mp (hμs ▸ measure_mono (Set.singleton_subset_iff.mpr hx))
+    simp [Measure.real, h0] at hpos_x
+  simp [Set.eq_empty_iff_forall_notMem.mpr hsub]
+
+/-- Extended-nonnegative Bobkov–Tetali modified log-Sobolev inequality on the discrete hypercube,
+valid for all probability measures `ν` without a full-support assumption. -/
+theorem hypercube_modified_log_sobolev_ennreal (N : ℕ) (ν : Measure (Fin N → Bool))
+    [IsProbabilityMeasure ν] :
+    InformationTheory.klDiv ν (hypercubeUniformMeasure N) ≤
+      ENNReal.ofReal (1 / 2 : ℝ) * hypercubeFisherInfoENNReal N ν := by
+  by_cases hpos : ∀ x : Fin N → Bool, 0 < ν.real {x}
+  · rw [← ENNReal.ofReal_toReal (klDiv_hypercubeUniformMeasure_ne_top N ν),
+      hypercubeFisherInfoENNReal_of_pos N _ hpos, ← ENNReal.ofReal_mul (by positivity)]
+    exact ENNReal.ofReal_le_ofReal (hypercube_modified_log_sobolev N ν hpos)
+  · have htop : hypercubeFisherInfoENNReal N ν = ⊤ :=
+      (hypercubeFisherInfoENNReal_eq_top_iff N ν).mpr (not_forall.mp hpos)
+    rw [htop, ENNReal.mul_top (ENNReal.ofReal_ne_zero_iff.2 (by positivity))]
+    exact le_top
+
+/-- **Theorem 3.1 (`ℝ≥0∞` form, `main.tex`, lines 203–205)**:
+for every probability measure `ν` on `Fin N → Bool` (without a full-support assumption) satisfying
+`4 W_1(ν, μ) ≤ I(ν | μ)` in `ℝ≥0∞`,
+`H(ν | μ) + 2 W_1(ν, μ) ≤ 2 √W_1(ν, μ) * I(ν | μ) ^ (1 / 2)`. -/
+theorem hypercube_hwi_inequality_ennreal (N : ℕ) (ν : Measure (Fin N → Bool))
+    [IsProbabilityMeasure ν]
+    (hreg : ENNReal.ofReal (4 * hypercubeW1 N ν (hypercubeUniformMeasure N)) ≤
+      hypercubeFisherInfoENNReal N ν) :
+    InformationTheory.klDiv ν (hypercubeUniformMeasure N) +
+        ENNReal.ofReal (2 * hypercubeW1 N ν (hypercubeUniformMeasure N)) ≤
+      ENNReal.ofReal (2 * Real.sqrt (hypercubeW1 N ν (hypercubeUniformMeasure N))) *
+        (hypercubeFisherInfoENNReal N ν) ^ (1 / 2 : ℝ) := by
+  set W := hypercubeW1 N ν (hypercubeUniformMeasure N)
+  have hW0 : 0 ≤ W := hypercubeW1_nonneg N ν (hypercubeUniformMeasure N)
+  by_cases hpos : ∀ x : Fin N → Bool, 0 < ν.real {x}
+  · have hI0 : 0 ≤ hypercubeFisherInfo N ν := hypercubeFisherInfo_nonneg N ν hpos
+    have hreg_real : 4 * W ≤ hypercubeFisherInfo N ν := by
+      rw [hypercubeFisherInfoENNReal_of_pos N _ hpos] at hreg
+      exact (ENNReal.ofReal_le_ofReal_iff hI0).mp hreg
+    have hreal := hypercube_hwi_inequality N ν hpos hreg_real
+    have hadd : (InformationTheory.klDiv ν (hypercubeUniformMeasure N)).toReal + 2 * W ≤
+        (2 * Real.sqrt W) * Real.sqrt (hypercubeFisherInfo N ν) := by
+      rw [Real.sqrt_mul hW0] at hreal; linarith
+    have hrhs_eq : ENNReal.ofReal (2 * Real.sqrt W) *
+          (hypercubeFisherInfoENNReal N ν) ^ (1 / 2 : ℝ) =
+        ENNReal.ofReal ((2 * Real.sqrt W) * Real.sqrt (hypercubeFisherInfo N ν)) := by
+      rw [hypercubeFisherInfoENNReal_of_pos N _ hpos,
+        ENNReal.ofReal_rpow_of_nonneg hI0 (by norm_num), ← Real.sqrt_eq_rpow,
+        ← ENNReal.ofReal_mul (mul_nonneg (by norm_num) (Real.sqrt_nonneg _))]
+    rw [← ENNReal.ofReal_toReal (klDiv_hypercubeUniformMeasure_ne_top N ν),
+      ← ENNReal.ofReal_add ENNReal.toReal_nonneg (by positivity), hrhs_eq]
+    exact ENNReal.ofReal_le_ofReal hadd
+  · have htop : hypercubeFisherInfoENNReal N ν = ⊤ :=
+      (hypercubeFisherInfoENNReal_eq_top_iff N ν).mpr (not_forall.mp hpos)
+    obtain ⟨x₀, hx₀⟩ := not_forall.mp hpos
+    have hν_ne : ν ≠ hypercubeUniformMeasure N := by
+      intro heq
+      have hpos_x : 0 < (hypercubeUniformMeasure N).real {x₀} := by
+        rw [hypercubeUniformMeasure_real_singleton]; positivity
+      exact hx₀ (heq ▸ hpos_x)
+    have hW_pos : 0 < W := lt_of_le_of_ne hW0 fun h0 ↦
+      hν_ne ((hypercubeW1_eq_zero_iff N ν (hypercubeUniformMeasure N)).mp h0.symm)
+    have hcoeff_pos : ENNReal.ofReal (2 * Real.sqrt W) ≠ 0 :=
+      ENNReal.ofReal_ne_zero_iff.2 (mul_pos (by norm_num) (Real.sqrt_pos.mpr hW_pos))
+    rw [htop, ENNReal.top_rpow_of_pos (by norm_num), ENNReal.mul_top hcoeff_pos]
+    exact le_top
+
 /-! ### Part 4: Young MLSI Improvement, Transport-Information Regime, and Witness -/
 
 /-- The HWI upper bound `2 √(W_1 I) - 2 W_1` is always at most the modified log-Sobolev bound

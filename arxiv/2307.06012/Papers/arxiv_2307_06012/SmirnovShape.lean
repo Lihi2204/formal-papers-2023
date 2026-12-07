@@ -2,26 +2,25 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pavel S. Gevorgyan, "Yu. M. Smirnov's
-   General Equivariant Shape Theory", arXiv:2307.06012, https://arxiv.org/abs/2307.06012, DOI:
-   https://doi.org/10.1016/j.topol.2013.04.015. Original paper copyright (c) 2023 the author(s),
-   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   General Equivariant Shape Theory", arXiv:2307.06012 (v4), https://arxiv.org/abs/2307.06012,
+   DOI: https://doi.org/10.1016/j.topol.2013.04.015. Original paper copyright (c) 2023 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2307_06012.EquivariantRetractDefs
 public import Papers.arxiv_2307_06012.PseudometricQuotient
-public import PaperLib.Topology.Circle.Bruschlinsky
-public import PaperLib.Topology.Circle.FixedPoint
-public import PaperLib.Topology.Circle.Geodesic
-public import PaperLib.Topology.Circle.MapDegree
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Papers.arxiv_2307_06012.EquivariantRetractExtension
 
 /-!
 # Smirnov's Associated Inverse System and Density of $\mathrm{H}\text{-}G\text{-}\mathrm{ANR}$
 
 This module formalizes Section 4 (lines 377–436) and Section 5 (lines 437–456,
-Theorem 5) of P. S. Gevorgyan, *Yu. M. Smirnov's General Equivariant Shape Theory*
-(`arXiv:2307.06012v1`), together with concrete non-vacuity verification on the continuous rotation
+Theorem 6) of P. S. Gevorgyan, *Yu. M. Smirnov's General Equivariant Shape Theory*
+(`arXiv:2307.06012v4`), together with concrete non-vacuity verification on the continuous rotation
 action of `Circle` on itself:
 
 1. **Smirnov's index poset $\Lambda(G, X)$** (`SmirnovIndex`): pairs $(\mu, U)$ where
@@ -31,16 +30,16 @@ action of `Circle` on itself:
    nonempty directed partial order.
 2. **Smirnov's $\mathrm{H}\text{-}G\text{-}\mathrm{ANR}$ inverse system**
    (`smirnovInverseSystem`, `smirnovProj`): the inverse system
-   $\{X_\lambda, [p_{\lambda\lambda'}], \Lambda\}$ in `CategoryTheory.EquivariantANRCat G` and its
+   $\{X_\lambda, [p_{\lambda\lambda'}], \Lambda\}$ in `EquivariantANRCat G` and its
    canonical projections $[p_\lambda] : X \to X_\lambda$.
-3. **Main Theorem** (`isAssociatedInverseSystem_smirnov`):
+3. **Main Theorem (Theorem 5)** (`isAssociatedInverseSystem_smirnov`):
    Smirnov's inverse system $\{X_\lambda, [p_{\lambda\lambda'}], \Lambda\}$ in
    $\mathrm{H}\text{-}G\text{-}\mathrm{ANR}$ is associated with $X$ in the sense of Morita.
 4. **Density of $\mathrm{H}\text{-}G\text{-}\mathrm{ANR}$ in
-   $\mathrm{H}\text{-}G\text{-}\mathrm{TOP}$ (Section 5, Theorem 5)**
+   $\mathrm{H}\text{-}G\text{-}\mathrm{TOP}$ (Section 5, Theorem 6)**
    (`isDenseSubcategory_equivariantANR`):
-   `CategoryTheory.isEquivariantANRObjectProperty G` is a dense full subcategory of
-   `CategoryTheory.EquivariantHomotopyCat G`.
+   `isEquivariantANRObjectProperty G` is a dense full subcategory of
+   `EquivariantHomotopyCat G`.
 5. **Intended-domain non-vacuity witness** (`CircleWitness.smirnov_circle_witness`):
    joint satisfaction of all standing compact-group hypotheses and nontriviality of the associated
    inverse system on the continuous non-discrete group `Circle` acting freely on `Circle`.
@@ -51,9 +50,9 @@ action of `Circle` on itself:
   pairs $(\mu, U)$.
 * `Papers.arxiv_2307_06012.smirnovInverseSystem`, `Papers.arxiv_2307_06012.smirnovProj`:
   the inverse system functor `Λᵒᵖ ⥤ EquivariantANRCat G` and cone maps `X ⟶ X_λ`.
-* `Papers.arxiv_2307_06012.isAssociatedInverseSystem_smirnov`: main theorem
+* `Papers.arxiv_2307_06012.isAssociatedInverseSystem_smirnov`: main theorem (Theorem 5)
   proving Morita's conditions $1^\circ$, $2^\circ$, and $3^\circ$.
-* `Papers.arxiv_2307_06012.isDenseSubcategory_equivariantANR`: Section 5 Theorem 5 proving that
+* `Papers.arxiv_2307_06012.isDenseSubcategory_equivariantANR`: Section 5 Theorem 6 proving that
   $\mathrm{H}\text{-}G\text{-}\mathrm{ANR}$ is a dense subcategory of
   $\mathrm{H}\text{-}G\text{-}\mathrm{TOP}$.
 * `Papers.arxiv_2307_06012.CircleWitness.smirnov_circle_witness`: intended-domain non-vacuity
@@ -61,13 +60,13 @@ action of `Circle` on itself:
 
 ## Source correspondence
 
-* Source file: `main.tex` (`arXiv:2307.06012v1`):
+* Source file: `main.tex` (`arXiv:2307.06012v4`):
   * Section 4, index set $\Lambda$ and inverse system
     $\{X_\lambda, [p_{\lambda\lambda'}], \Lambda\}$ (lines 377–390):
     `SmirnovIndex`, `SmirnovIndex.instPartialOrder`, `SmirnovIndex.instIsDirectedOrder`,
     `smirnovStageMap`, `smirnovInverseSystem`, `smirnovProj`.
-  * `\label{th-main}` (lines 392–435): `isAssociatedInverseSystem_smirnov`.
-  * Section 5, Theorem 5 (lines 448–450): `isDenseSubcategory_equivariantANR`.
+  * Theorem 5 (`main.tex:392-435`): `isAssociatedInverseSystem_smirnov`.
+  * Section 5, Theorem 6 (lines 448–450): `isDenseSubcategory_equivariantANR`.
 
 ## Formalization Notes
 
@@ -77,10 +76,11 @@ $X_\lambda = U$ is unconditionally a $G$-ANR space for arbitrary compact topolog
 (see `README.md#formalization-notes`, Item 3).
 -/
 
-@[expose] public section
+public section
 
-open CategoryTheory MulAction Opposite OptimalTransport PaperLib PaperLib.MulAction
-  PaperLib.OptimalTransport PaperLib.TopologicalSpace Set TopologicalSpace Topology
+open CategoryTheory MulAction Opposite OptimalTransport PaperLib Set TopologicalSpace Topology
+open PaperLib.MulAction (RightShiftSpace)
+open PaperLib.TopologicalSpace (FixedBasepoint)
 
 noncomputable section
 
@@ -155,7 +155,7 @@ instance instPartialOrder : PartialOrder (SmirnovIndex G X) where
     subst hU
     rfl
 
-@[simp, grind =]
+@[grind =]
 theorem le_iff {k₁ k₂ : SmirnovIndex G X} :
     k₁ ≤ k₂ ↔ ∃ h : k₁.μ ≤ k₂.μ,
       ∀ u : k₂.U,
@@ -163,7 +163,7 @@ theorem le_iff {k₁ k₂ : SmirnovIndex G X} :
   Iff.rfl
 
 /-- Canonical base index $(\perp, \top) \in \Lambda(G, X)$. -/
-def base : SmirnovIndex G X where
+@[expose] def base : SmirnovIndex G X where
   μ := ⊥
   U := ⊤
   isOpen_U := isOpen_univ
@@ -218,6 +218,7 @@ theorem isEquivariantANR_smirnovStage (k : SmirnovIndex G X) :
   isEquivariantANR_rightShiftSpace_open k.isOpen_U
 
 /-- Stage embedding $i_\lambda : X_\mu \to X_\lambda = U$. -/
+@[expose]
 def smirnovEmbedStage (k : SmirnovIndex G X) : EquivariantMap G k.μ.MetricQuotient k.U where
   toContinuousMap :=
     ⟨fun q ↦ ⟨k.μ.embedEquivariantMap q, k.range_subset ⟨q, rfl⟩⟩,
@@ -229,6 +230,7 @@ theorem smirnovEmbedStage_coe (k : SmirnovIndex G X) (q : k.μ.MetricQuotient) :
     (smirnovEmbedStage k q : k.μ.Envelope) = k.μ.embedEquivariantMap q := rfl
 
 /-- Canonical equivariant projection $p_\lambda = i_\lambda \circ p_\mu : X \to X_\lambda$. -/
+@[expose]
 def smirnovProjMap (k : SmirnovIndex G X) : EquivariantMap G X k.U :=
   (smirnovEmbedStage k).comp k.μ.quotientMap
 
@@ -239,6 +241,7 @@ theorem smirnovProjMap_coe (k : SmirnovIndex G X) (x : X) :
 /-- Equivariant transition map
 $p_{\lambda\lambda'} = \bar{p}_{\mu\mu'}|_{U'} : X_{\lambda'} \to X_\lambda$
 for $\lambda \le \lambda'$. -/
+@[expose]
 def smirnovStageMap {k₁ k₂ : SmirnovIndex G X} (h : k₁ ≤ k₂) : EquivariantMap G k₂.U k₁.U where
   toContinuousMap :=
     ⟨fun u ↦ ⟨ContinuousInvariantPseudometric.envelopeTransition h.1 u.1, h.2 u⟩,
@@ -304,12 +307,13 @@ variable (G X) in
 /-- Bundled stage object `(X_λ, isEquivariantANR_smirnovStage)` in
 `EquivariantANRCat.{max u v, v} G`. -/
 abbrev smirnovStageObj (k : SmirnovIndex G X) : EquivariantANRCat.{max u v, v} G where
-  obj := ⟨TopGSpace.of G k.U⟩
+  obj := ⟨PaperLib.MulAction.TopGSpace.of G k.U⟩
   property := isEquivariantANR_smirnovStage k
 
 variable (G X) in
 /-- Smirnov's inverse system $\{X_\lambda, [p_{\lambda\lambda'}], \Lambda\}$ in the category
 $\mathrm{H}\text{-}G\text{-}\mathrm{ANR}$. -/
+@[expose]
 def smirnovInverseSystem : (SmirnovIndex G X)ᵒᵖ ⥤ EquivariantANRCat.{max u v, v} G where
   obj k := smirnovStageObj G X (unop k)
   map {k₂ k₁} f := ObjectProperty.homMk
@@ -341,6 +345,18 @@ def smirnovInverseSystem : (SmirnovIndex G X)ᵒᵖ ⥤ EquivariantANRCat.{max u
           (smirnovStageMap (leOfHom g.unop))
     rw [← EquivariantHomotopyCat.homMk_comp, smirnovStageMap_comp]
 
+@[simp]
+theorem smirnovInverseSystem_obj (k : SmirnovIndex G X) :
+    (smirnovInverseSystem G X).obj (op k) = smirnovStageObj G X k := rfl
+
+@[simp]
+theorem smirnovInverseSystem_map {k₁ k₂ : SmirnovIndex G X} (f : k₁ ⟶ k₂) :
+    (smirnovInverseSystem G X).map f.op = ObjectProperty.homMk
+      (EquivariantHomotopyCat.homMk
+        (X := (smirnovStageObj G X k₂).obj)
+        (Y := (smirnovStageObj G X k₁).obj)
+        (smirnovStageMap (leOfHom f))) := rfl
+
 end SmirnovSystem
 
 /-! ### 2. Main Theorem and Subcategory Density -/
@@ -365,6 +381,7 @@ private noncomputable def rangeEquivariantHomeomorph {Y Z : Type*} [TopologicalS
 
 /-- Canonical projection morphism $[p_\lambda] : X \to X_\lambda$ in
 `EquivariantHomotopyCat.{max u v, v} G` for `X : EquivariantHomotopyCat.{max u v, v} G`. -/
+@[expose]
 def smirnovProj (X : EquivariantHomotopyCat.{max u v, v} G)
     (k : SmirnovIndex G X.toTopGSpace) :
     X ⟶ ((smirnovInverseSystem G X.toTopGSpace).obj (op k)).obj :=
@@ -372,7 +389,14 @@ def smirnovProj (X : EquivariantHomotopyCat.{max u v, v} G)
     (X := X) (Y := (smirnovStageObj G X.toTopGSpace k).obj)
     (smirnovProjMap k)
 
-/-- **Main Theorem**: for any compact topological group $G$ and any $G$-space
+@[simp]
+theorem smirnovProj_eq (X : EquivariantHomotopyCat.{max u v, v} G)
+    (k : SmirnovIndex G X.toTopGSpace) :
+    smirnovProj X k = EquivariantHomotopyCat.homMk
+      (X := X) (Y := (smirnovStageObj G X.toTopGSpace k).obj)
+      (smirnovProjMap k) := rfl
+
+/-- **Main Theorem (Theorem 5)**: for any compact topological group $G$ and any $G$-space
 $X$, Smirnov's inverse system $\{X_\lambda, [p_{\lambda\lambda'}], \Lambda\}$ in
 $\mathrm{H}\text{-}G\text{-}\mathrm{ANR}$ is associated with $X$. -/
 theorem isAssociatedInverseSystem_smirnov (X : EquivariantHomotopyCat.{max u v, v} G) :
@@ -399,11 +423,14 @@ theorem isAssociatedInverseSystem_smirnov (X : EquivariantHomotopyCat.{max u v, 
     induction f using EquivariantHomotopyCat.hom_ind with | h f₀ =>
     let QT := Q.obj.toTopGSpace
     have hQ : IsEquivariantANR G QT := Q.property
-    have : MetrizableSpace QT := hQ.metrizableSpace
+    have : MetrizableSpace QT :=
+      PaperLib.TopologicalSpace.IsEquivariantANR.metrizableSpace hQ
+    have hcontQ : ContinuousSMul G QT :=
+      PaperLib.TopologicalSpace.IsEquivariantANR.continuousSMul hQ
     let mQ₀ : MetricSpace QT := metrizableSpaceMetric QT
-    let mQ : MetricSpace QT := @MulAction.supDistMetricSpace G QT _ _ _ mQ₀ _ hQ.continuousSMul
+    let mQ : MetricSpace QT := @supDistMetricSpace G QT _ _ _ mQ₀ _ hcontQ
     have hIsoQ : @IsIsometricSMul G QT mQ.toPseudoEMetricSpace _ :=
-      @MulAction.isIsometricSMul_supDist G QT _ _ _ mQ₀.toPseudoMetricSpace _ hQ.continuousSMul
+      @isIsometricSMul_supDist G QT _ _ _ mQ₀.toPseudoMetricSpace _ hcontQ
     let μ : ContinuousInvariantPseudometric G XT :=
       @ContinuousInvariantPseudometric.comap G XT _ _ QT mQ _ hIsoQ f₀
     let φ : EquivariantMap G μ.MetricQuotient QT :=
@@ -416,7 +443,7 @@ theorem isAssociatedInverseSystem_smirnov (X : EquivariantHomotopyCat.{max u v, 
     let eh := rangeEquivariantHomeomorph μ.embedEquivariantMap
       μ.isClosedEmbedding_embedEquivariantMap
     obtain ⟨U, hU_open, hAU, hExt, hExt_eq⟩ :=
-      hQ.exists_extension hA_cl (φ.comp eh.symm.toEquivariantMap)
+      TopologicalSpace.IsEquivariantANR.exists_extension hQ hA_cl (φ.comp eh.symm.toEquivariantMap)
     let k : SmirnovIndex G XT := ⟨μ, U, hU_open, hAU⟩
     refine ⟨k, ObjectProperty.homMk
       (EquivariantHomotopyCat.homMk (X := (smirnovStageObj G XT k).obj) (Y := Q.obj) hExt), ?_⟩
@@ -452,11 +479,14 @@ theorem isAssociatedInverseSystem_smirnov (X : EquivariantHomotopyCat.{max u v, 
     obtain ⟨F⟩ := heq
     let QT := Q.obj.toTopGSpace
     have hQ : IsEquivariantANR G QT := Q.property
-    have : MetrizableSpace QT := hQ.metrizableSpace
+    have : MetrizableSpace QT :=
+      PaperLib.TopologicalSpace.IsEquivariantANR.metrizableSpace hQ
+    have hcontQ : ContinuousSMul G QT :=
+      PaperLib.TopologicalSpace.IsEquivariantANR.continuousSMul hQ
     let mQ₀ : MetricSpace QT := metrizableSpaceMetric QT
-    let mQ : MetricSpace QT := @MulAction.supDistMetricSpace G QT _ _ _ mQ₀ _ hQ.continuousSMul
+    let mQ : MetricSpace QT := @supDistMetricSpace G QT _ _ _ mQ₀ _ hcontQ
     have hIsoQ : @IsIsometricSMul G QT mQ.toPseudoEMetricSpace _ :=
-      @MulAction.isIsometricSMul_supDist G QT _ _ _ mQ₀.toPseudoMetricSpace _ hQ.continuousSMul
+      @isIsometricSMul_supDist G QT _ _ _ mQ₀.toPseudoMetricSpace _ hcontQ
     -- Equip C(unitInterval, QT) with the supremum metric induced by mQ and pointwise G-action
     let mCIQ : MetricSpace C(unitInterval, QT) :=
       @ContinuousMap.instMetricSpace unitInterval _ _ QT mQ
@@ -580,8 +610,8 @@ theorem isAssociatedInverseSystem_smirnov (X : EquivariantHomotopyCat.{max u v, 
       change ψ (g • q) t = g • ψ q t
       have hgs := ψ.map_smul g q
       exact congrArg (fun γ : C(unitInterval, QT) ↦ γ t) hgs
-    let H_A' : EquivariantHomotopy (f_U₀.comp (EquivariantMap.subtypeVal G A'))
-        (g_U₀.comp (EquivariantMap.subtypeVal G A')) :=
+    let H_A' : EquivariantHomotopy (f_U₀.comp (PaperLib.EquivariantMap.subtypeVal G A'))
+        (g_U₀.comp (PaperLib.EquivariantMap.subtypeVal G A')) :=
       { toFun := fun p ↦ H_Q_fun (p.1, eh'.symm p.2)
         continuous_toFun := hH_Q_cont.comp
           (continuous_fst.prodMk (eh'.symm.continuous.comp continuous_snd))
@@ -600,10 +630,11 @@ theorem isAssociatedInverseSystem_smirnov (X : EquivariantHomotopyCat.{max u v, 
         prop' := fun t g a ↦ by
           change H_Q_fun (t, eh'.symm (g • a)) = g • H_Q_fun (t, eh'.symm a)
           rw [eh'.symm.map_smul, h_smul_Q] }
-    -- Apply Theorem 2 (equivariant homotopy extension on closed invariant A' ⊆ U₀)
+    -- Apply Theorem 1 (equivariant homotopy extension on closed invariant A' ⊆ U₀)
     have : MetrizableSpace U₀ := IsEmbedding.subtypeVal.metrizableSpace
     obtain ⟨V₀, hV₀_open, hA'V₀, Htilde, -⟩ :=
-      hQ.exists_equivariantHomotopy_restrict hA'_cl f_U₀ g_U₀ H_A'
+      TopologicalSpace.IsEquivariantANR.exists_equivariantHomotopy_restrict
+        hQ hA'_cl f_U₀ g_U₀ H_A'
     -- Push V₀ ⊆ U₀ forward to an open invariant subset V ⊆ E_{μ'}(X)
     let V_set : Set μ'.Envelope := Subtype.val '' (V₀ : Set U₀)
     have hV_open : IsOpen V_set := hU₀_open.isOpenMap_subtype_val _ hV₀_open
@@ -628,10 +659,10 @@ theorem isAssociatedInverseSystem_smirnov (X : EquivariantHomotopyCat.{max u v, 
             ((continuous_subtype_val.subtype_mk hVU₀).subtype_mk hVV₀)⟩
         map_smul' := fun _ _ ↦ rfl }
     have hf_comp : h₀.comp (smirnovStageMap hkk') =
-        (f_U₀.comp (EquivariantMap.subtypeVal G V₀)).comp ιV := by
+        (f_U₀.comp (PaperLib.EquivariantMap.subtypeVal G V₀)).comp ιV := by
       ext v; rfl
     have hg_comp : h₁.comp (smirnovStageMap hkk') =
-        (g_U₀.comp (EquivariantMap.subtypeVal G V₀)).comp ιV := by
+        (g_U₀.comp (PaperLib.EquivariantMap.subtypeVal G V₀)).comp ιV := by
       ext v; rfl
     refine ⟨k', hkk', ?_⟩
     apply (isEquivariantANRObjectProperty.{max u v, v} G).hom_ext
@@ -649,12 +680,12 @@ theorem isAssociatedInverseSystem_smirnov (X : EquivariantHomotopyCat.{max u v, 
 
 end MainTheorem
 
-/-- **Section 5, Theorem 5**: for any compact topological group $G$, the full subcategory
+/-- **Section 5, Theorem 6**: for any compact topological group $G$, the full subcategory
 $\mathrm{H}\text{-}G\text{-}\mathrm{ANR}$ is a dense subcategory of
 $\mathrm{H}\text{-}G\text{-}\mathrm{TOP}$. -/
 theorem isDenseSubcategory_equivariantANR (G : Type v) [Group G] [TopologicalSpace G]
     [CompactSpace G] [IsTopologicalGroup G] :
-    (isEquivariantANRObjectProperty.{max u v, v} G).IsDenseSubcategory.{max u v} := by
+    IsDenseSubcategory.{max u v} (isEquivariantANRObjectProperty.{max u v, v} G) := by
   rw [ObjectProperty.isDenseSubcategory_iff]
   intro X
   exact ⟨SmirnovIndex G X.toTopGSpace, inferInstance, inferInstance, inferInstance,
@@ -667,14 +698,24 @@ namespace CircleWitness
 
 /-- Bundled `EquivariantHomotopyCat Circle` object for `Circle` acting freely on itself by left
 multiplication. -/
+@[expose]
 def circleObj : EquivariantHomotopyCat.{0, 0} Circle :=
-  ⟨TopGSpace.of Circle Circle⟩
+  ⟨PaperLib.MulAction.TopGSpace.of Circle Circle⟩
+
+@[simp]
+theorem circleObj_toTopGSpace :
+    circleObj.toTopGSpace = PaperLib.MulAction.TopGSpace.of Circle Circle := rfl
 
 /-- Open `Circle`-invariant subset of nowhere-vanishing continuous real-valued functions in
 `RightShiftSpace Circle ℝ`. -/
+@[expose]
 def nowhereVanishingSub : SubMulAction Circle (RightShiftSpace Circle ℝ) where
   carrier := {φ : RightShiftSpace Circle ℝ | ∀ g : Circle, φ g ≠ 0}
   smul_mem' h _ hφ g := hφ (g * h)
+
+theorem mem_nowhereVanishingSub (φ : RightShiftSpace Circle ℝ) :
+    φ ∈ (nowhereVanishingSub : Set (RightShiftSpace Circle ℝ)) ↔ ∀ g : Circle, φ g ≠ 0 :=
+  Iff.rfl
 
 /-- `nowhereVanishingSub` is open in `RightShiftSpace Circle ℝ`. -/
 theorem isOpen_nowhereVanishingSub :
@@ -695,11 +736,22 @@ theorem isOpen_nowhereVanishingSub :
   rw [hψ0, zero_sub, abs_neg] at hd
   linarith
 
+/-- `nowhereVanishingSub` is a `Circle`-ANR space. -/
+theorem isEquivariantANR_nowhereVanishingSub :
+    IsEquivariantANR Circle nowhereVanishingSub :=
+  isEquivariantANR_rightShiftSpace_open isOpen_nowhereVanishingSub
+
 /-- Infinite-dimensional `Circle`-ANR object `nowhereVanishingSub` in
 `EquivariantANRCat.{0, 0} Circle`. -/
+@[expose]
 def nowhereVanishingANR : EquivariantANRCat.{0, 0} Circle where
-  obj := ⟨TopGSpace.of Circle nowhereVanishingSub⟩
-  property := isEquivariantANR_rightShiftSpace_open isOpen_nowhereVanishingSub
+  obj := ⟨PaperLib.MulAction.TopGSpace.of Circle nowhereVanishingSub⟩
+  property := isEquivariantANR_nowhereVanishingSub
+
+@[simp]
+theorem nowhereVanishingANR_obj :
+    nowhereVanishingANR.obj = ⟨PaperLib.MulAction.TopGSpace.of Circle nowhereVanishingSub⟩ :=
+  rfl
 
 /-- **Intended-domain non-vacuity verification**: on the non-discrete compact Lie group `Circle`
 acting freely by rotations on `Circle`, `circleObj` has a nontrivial hom-set into the
@@ -712,8 +764,8 @@ theorem smirnov_circle_witness :
       Nontrivial (circleObj ⟶ nowhereVanishingANR.obj) ∧
       IsAssociatedInverseSystem (isEquivariantANRObjectProperty.{0, 0} Circle) circleObj
         (smirnovInverseSystem Circle circleObj.toTopGSpace) (smirnovProj circleObj) ∧
-      (isEquivariantANRObjectProperty.{0, 0} Circle).IsDenseSubcategory.{0} := by
-  refine ⟨inferInstance, ?_, isFreeAction_self Circle, ?_,
+      IsDenseSubcategory.{0} (isEquivariantANRObjectProperty.{0, 0} Circle) := by
+  refine ⟨⟨1, -1, (Circle.neg_ne_self (1 : Circle)).symm⟩, ?_, isFreeAction_self Circle, ?_,
     isAssociatedInverseSystem_smirnov circleObj, isDenseSubcategory_equivariantANR Circle⟩
   · -- Circle is connected and nontrivial, hence not discrete
     intro hdisc

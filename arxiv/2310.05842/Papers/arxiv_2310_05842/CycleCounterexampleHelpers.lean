@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Gesine Reinert, David Wipf,
    Mihai Cucuringu, "Robust Angular Synchronization via Directed Graph Neural Networks",
-   arXiv:2310.05842 (v1), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
+   arXiv:2310.05842 (v2), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Papers.arxiv_2310_05842.CycleAndEvaluation
 import Papers.arxiv_2310_05842.LossStationarity
 
 /-!
-# `n = 5, k = 2` Tie-Jump Construction for `CycleWitnesses` (`arXiv:2310.05842v1`)
+# `n = 5, k = 2` Tie-Jump Construction for `CycleWitnesses` (`arXiv:2310.05842v2`)
 
 Internal helper definitions and neighborhood/ray estimates (`tie5A` / `tie5R` / `tie5D`) supporting
 the `n = 5, k = 2` tie-jump counterexamples for `unweightedCycleLoss` and `cycleLoss` in

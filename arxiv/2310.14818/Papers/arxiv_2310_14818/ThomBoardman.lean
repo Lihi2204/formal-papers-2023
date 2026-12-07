@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mike R Jeffrey, "Elementary catastrophes
    underlying bifurcations of vector fields and PDEs", arXiv:2310.14818,
-   https://arxiv.org/abs/2310.14818v1, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
+   https://arxiv.org/abs/2310.14818v2, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Data.Nat.Choose.Basic
 
 Formalization of Sections `\label{sec:B}`, the $\mathcal{B}$-vanishing part of
 `\label{sec:morin}`, and `\label{sec:count}` of Mike R. Jeffrey,
-*Elementary catastrophes underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v1`),
+*Elementary catastrophes underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v2`),
 developing the iterated Thom-Boardman minor systems, hyperplane row-replacement invariance, and the
 adjugate directional derivation filtration on $\mathbb{R}^n$ under standard Lean axioms.
 
@@ -51,11 +51,11 @@ adjugate directional derivation filtration on $\mathbb{R}^n$ under standard Lean
 
 ## Source correspondence
 
-* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v1`):
+* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v2`):
   - Sections `\label{sec:B}`, and `\label{sec:count}`.
   - Sections `\label{sec:morin}` and `\label{sec:proofs}`.
 
-## Formalization Notes (`BG-TB-unifiedR.tex`, `arXiv:2310.14818v1`)
+## Formalization Notes (`BG-TB-unifiedR.tex`, `arXiv:2310.14818v2`)
 
 * `\label{thm:Br}` (L662-664, L723): writes $\nabla\mathcal{B}_{2,k}(0;0)=0$ where scalar
   vanishing $\mathcal{B}_{2,k}(0;0)=0$ is intended and used in `\label{thm:Brall}` (L729); for a

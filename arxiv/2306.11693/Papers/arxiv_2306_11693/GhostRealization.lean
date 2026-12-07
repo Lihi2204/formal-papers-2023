@@ -17,7 +17,7 @@ public import Papers.arxiv_2306_11693.SuperWExtension
 # Chiral Free-Ghost Wick Calculus and $\mathcal{N}=2$ Pole Matching
 
 This module formalizes the complete free-ghost realization analysis of Section 4.1
-(`(4.3)`--`(4.14d)`, `\eqref{G-OPE}`--`\eqref{B-const-d}`, `arXiv:2306.11693v4`, lines 518--658)
+(`(4.3)`--`(4.14d)`, `\eqref{G-OPE}`--`\eqref{B-const-d}`, `arXiv:2306.11693v2`, lines 518--658)
 of Pavel Drozdov and Taro Kimura, *Structure of deformed $w_{1+\infty}$ symmetry and topological
 generalization in Celestial CFT* under standard Lean axioms.
 
@@ -68,7 +68,7 @@ generalization in Celestial CFT* under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4.1 Equations `(4.4)`--`(4.10)` (`\eqref{ghost-OPE}`--`(4.10)`, `arXiv:2306.11693v4`,
+* Section 4.1 Equations `(4.4)`--`(4.10)` (`\eqref{ghost-OPE}`--`(4.10)`, `arXiv:2306.11693v2`,
   lines 543--596): `ghostWickChannelITriple`, `ghostWickChannelIDoubleCB`,
   `ghostWickChannelIDoubleCDB`, `ghostWickChannelIITriple`, `ghostWickChannelIIDoubleCB`,
   `ghostWickChannelIIDoubleCDB`, `ghostWickTripleCoeff`, `ghostWickDoubleCB_Coeff`,
@@ -79,7 +79,7 @@ generalization in Celestial CFT* under standard Lean axioms.
   `wInftyGhostBilinear_ope_closure`, `printedGhostBilinear_wickCoeffs_eq`,
   `printedGhostBilinear_triplePole_ne_zero_counterexample`.
 * Section 4.1 Equations `(4.3)` (`\eqref{G-OPE}`), `(4.12)` (`\eqref{GG-real}`), `(4.13)`, and
-  `(4.14a)`--`(4.14d)` (`\eqref{B-const-a}`--`\eqref{B-const-d}`, `arXiv:2306.11693v4`,
+  `(4.14a)`--`(4.14d)` (`\eqref{B-const-a}`--`\eqref{B-const-d}`, `arXiv:2306.11693v2`,
   lines 518--655): `fermionicOPESingularTerm_zero_eq`, `fermionicOPESingularTerm_one_eq`,
   `fermionicOPESingular_zero_one_eq`, `fermionicOPESingular_zero_one_match_iff`,
   `fermionicOPESingular_zero_one_eq_realization`, `fermionicOPESingularTerm_one_match_iff`,
@@ -89,7 +89,7 @@ generalization in Celestial CFT* under standard Lean axioms.
 ## Formalization Notes
 
 * Section 4.1 Equations `(4.5)`--`(4.7)` (`\eqref{realization-intro-1}`--`\eqref{realization-ope1}`,
-  `arXiv:2306.11693v4`, lines 549--576): with the printed bilinear weights $\alpha(q, k) = q + 2$
+  `arXiv:2306.11693v2`, lines 549--576): with the printed bilinear weights $\alpha(q, k) = q + 2$
   and $\beta(q, k) = k + 1$, the free-ghost Wick contraction produces a non-vanishing triple pole
   $2(q_1 - q_2)(m + 1) (z - w)^{-1}(\bar z - \bar w)^{-3} :\!c_m b_{m + q_1 + q_2 - 2}\!:$
   (equal to $-2 \ne 0$ at $q_1 = 2, q_2 = 3, m = 0$) and a double-pole
@@ -98,7 +98,7 @@ generalization in Celestial CFT* under standard Lean axioms.
   (`printedGhostBilinear_triplePole_ne_zero_counterexample`), whereas the shifted weights
   $\alpha(q, k) = q + k + c, \beta(q, k) = k + c$ cancel the triple pole and close on $w_{1+\infty}$
   (`wInftyGhostBilinear_ope_closure`).
-* Section 4.1 Equation `(4.14b)` (`arXiv:2306.11693v4`, lines 644--646): matching the $p = 1$
+* Section 4.1 Equation `(4.14b)` (`arXiv:2306.11693v2`, lines 644--646): matching the $p = 1$
   fermionic OPE `\eqref{G-OPE}` (`(4.3)`) against `\eqref{GG-real}` (`(4.12)`) requires
   $(q_2 - 1)\tilde B_{q_1, q_2}^{1, 0} + (q_1 - 1)\tilde B_{q_1, q_2}^{1, 1} = -2(q_1 + q_2 - 2)$,
   which with $\tilde B_{q_1, q_2}^{1, 1} = -2$ fixes $\tilde B_{q_1, q_2}^{1, 0} = -2$ (for

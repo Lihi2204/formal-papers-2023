@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Suk, Christoph Brune, Jelmer M.
    Wolterink, "SE(3) symmetry lets graph neural networks learn arterial velocity estimation from
-   small datasets", arXiv:2302.08780 (v1), https://arxiv.org/abs/2302.08780, DOI:
+   small datasets", arXiv:2302.08780 (v3), https://arxiv.org/abs/2302.08780, DOI:
    https://doi.org/10.1007/978-3-031-35302-4_46. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Section 3.3 (steerable $\mathrm{O}(3)$ representations, Clebsch–Gordan products,
 position-dependent neighborhoods, geometric `NeuralNetwork.SteerableMPNNLayer` instances, and
 $\mathrm{E}(3)$/$\mathrm{SE}(3)$ equivariance) and Section 3.3.1 (FPS hierarchy, mean pooling,
-copy-back extension, and skip concatenation) of `arXiv:2302.08780v1` under standard Lean axioms.
+copy-back extension, and skip concatenation) of `arXiv:2302.08780v3` under standard Lean axioms.
 
 ## Source correspondence
 * Section 3.3: `scalarO3Rep`, `vecO3Rep`, `scalarVecO3Rep`, `harmonicO3Rep`, `directSumO3Rep`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anita Arora, Rajiv Mishra, "Eccentric graph
-   of trees and their Cartesian products", arXiv:2309.06338v2, https://arxiv.org/abs/2309.06338,
+   of trees and their Cartesian products", arXiv:2309.06338v1, https://arxiv.org/abs/2309.06338,
    DOI: https://doi.org/10.1016/j.disc.2024.114062. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import TauCeti.Combinatorics.SimpleGraph.Acyclic
 # Kronecker Factorization and Singularity of Shifted Tree Eccentricity Matrices (Section 5A)
 
 Formalizes Section 5A (`\label{sec:Invertibilty of EG}`, `Verson2.tex:2149-2245`) of Anita Arora
-and Rajiv Mishra, *Eccentric graph of trees and their Cartesian products* (`arXiv:2309.06338v2`):
+and Rajiv Mishra, *Eccentric graph of trees and their Cartesian products* (`arXiv:2309.06338v1`):
 **Definition 6** (`kronecker_apply_eq`, `det_kronecker_eq`), hypercube antidiagonal Kronecker
 factorization (`shiftedEccentMatrix`, `hypercubeAntidiag`,
 `eccentMatrix_boxProd_boxPower_pathGraph_two_eq_kronecker`, star/`P₄` invertibility), and

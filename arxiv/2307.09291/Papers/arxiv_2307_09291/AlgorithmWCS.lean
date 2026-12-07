@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Jin, Emmanuel J. Candès, "Model-free
    selective inference under covariate shift via weighted conformal p-values", arXiv:2307.09291
-   (v1), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2307_09291.WeightedPValuesMeasure
 # Algorithm 1 (Weighted Conformalized Selection), Auxiliary P-Values, and Leave-One-Out Invariance
 
 This module formalizes Algorithm 1 (`\label{alg:bh}`, Weighted Conformalized Selection, `WCS`)
-from Jin and Candès (`arXiv:2307.09291v1`) under standard Lean axioms, building on the weighted
+from Jin and Candès (`arXiv:2307.09291v2`) under standard Lean axioms, building on the weighted
 conformal p-values in `Papers.arxiv-2307.09291.WeightedPValues` and the second-step pruning
 procedures in `Papers.arxiv-2307.09291.Pruning`:
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Rahman polynomials",
-   arXiv:2310.17853 (arXiv:2310.17853v1), https://arxiv.org/abs/2310.17853, DOI:
+   arXiv:2310.17853 (arXiv:2310.17853v2), https://arxiv.org/abs/2310.17853, DOI:
    https://doi.org/10.1007/s11139-024-00966-8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Papers.arxiv_2310_17853.ReversibleMarkov
 /-!
 # Rahman Polynomials: Degree-One Eigenpolynomials and System Parameters
 
-Formalization of Section 3.1 of Ryu Sasaki, *Rahman polynomials*, `arXiv:2310.17853v1`
+Formalization of Section 3.1 of Ryu Sasaki, *Rahman polynomials*, `arXiv:2310.17853v2`
 (`main.tex`, lines 581--796), under standard Lean axioms.
 
 ## Main declarations
@@ -46,7 +46,7 @@ Formalization of Section 3.1 of Ryu Sasaki, *Rahman polynomials*, `arXiv:2310.17
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2310.17853v1`):
+Source file: `main.tex` (`arXiv:2310.17853v2`):
 
 - `\label{lam1eq}`--`\label{P1ort}`, Theorem `\label{uformula}` (`main.tex:594-718`):
   `rahmanHypergeom_single_one`, `isLeftEigenvector_degOne_type1`, `isLeftEigenvector_degOne_type2`,

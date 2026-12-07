@@ -40,13 +40,13 @@ proof-step erratum counterexample `Θ(2, 3, 3)` needed for Theorem `\label{delta
   `Papers.arxiv_2312_04797.erratum_thetaTwoThreeThreeGraph_isolated_after_cycle_swap`,
   `Papers.arxiv_2312_04797.signlessLapEigenvalueCount_thetaTwoThreeThreeGraph`, and
   `Papers.arxiv_2312_04797.maxMatchingSize_thetaTwoThreeThreeGraph`: counterexample `Θ(2, 3, 3)`
-  to the literal cycle-replacement claim in `arXiv:2312.04797v1` line 424 together with its exact
+  to the literal cycle-replacement claim in `arXiv:2312.04797v2` line 424 together with its exact
   `[0, 1)` signless Laplacian multiplicity (`2`) and matching number (`3`).
 
 ## Source correspondence & errata
 
 * `main.tex` lines 347–405 and 424 (`\label{bcn}`, and the `Θ(2, 3, 3)` case of `\label{delta2}`).
-* **Erratum (`arXiv:2312.04797v1` line 424, proof of `\label{delta2}`)**: when `|V(C)| = 5` and
+* **Erratum (`arXiv:2312.04797v2` line 424, proof of `\label{delta2}`)**: when `|V(C)| = 5` and
   `H - v` has a unique isolated vertex `v'`, taking `C' = v v' v_1' P v_1 v` along the longer
   `C`-path `P` need not leave `G - V(C')` free of isolated vertices; on `Θ(2, 3, 3)`
   (`thetaTwoThreeThreeGraph`) with `C = 0-1-2-3-4-0`, `v = 5`, `v' = 6`, `v_1 = 0`, `v_1' = 2`,
@@ -364,7 +364,7 @@ theorem maxMatchingSize_thetaTwoThreeThreeGraph :
     (show M.card = 3 by decide) ▸ hM.card_le_maxMatchingSize
   omega
 
-/-- Erratum counterexample for `arXiv:2312.04797v1` line 424 (proof of Theorem `\label{delta2}`):
+/-- Erratum counterexample for `arXiv:2312.04797v2` line 424 (proof of Theorem `\label{delta2}`):
 on `Θ(2, 3, 3)` (`thetaTwoThreeThreeGraph`), which is connected with `minDegree = 2` and not
 isomorphic to `C_5`, choosing the `5`-cycle `C = 0-1-2-3-4-0` leaves `H = {5, 6}` with no
 isolated vertices; taking `v = 5` (`N_C(v) = {0}`), `v' = 6` (`N_C(v') = {2}`), and the longer

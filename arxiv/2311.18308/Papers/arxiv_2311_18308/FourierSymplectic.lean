@@ -21,7 +21,7 @@ import TauCeti.Analysis.Fourier.Decay
 /-!
 # Complex Moving-Frame Expansion and Fourier Symbol of the $(1,2)$-Symplectic Representation
 
-Complements `SymplecticRep` (`arXiv:2311.18308v1`, Section 1, lines 130–165) under standard Lean
+Complements `SymplecticRep` (`arXiv:2311.18308v2`, Section 1, lines 130–165) under standard Lean
 axioms by proving:
 1. The $L^1$–Fourier equivalence between physical-space divergence-freeness
    $\nabla \cdot u = 0$ and vanishing of the Fourier divergence symbol
@@ -65,7 +65,7 @@ axioms by proving:
 
 ## Source correspondence
 
-* Section 1 (`main.tex`, `arXiv:2311.18308v1`, lines 118–165):
+* Section 1 (`main.tex`, `arXiv:2311.18308v2`, lines 118–165):
   * Equations (1.2)–(1.3) (`NS2`, `NS2-F`): `spatialDiv_eq_zero_iff_fourierDivFreeSymbol_eq_zero`.
   * Moving frame and Equation (1.4) (`Sym-Rep-12`):
     `movingFrame_expansion_complex_of_cross_ne_zero`, `movingFrame_complex_coeff_unique`,

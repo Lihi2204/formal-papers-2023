@@ -41,17 +41,17 @@ RIP, and uniform Rademacher-sign dual certificates:
 ## Source correspondence
 
 Corresponds to `Adversarial_PhaseLift.tex`, Section 2
-(`Theorem 1` `\label{theorem}`, `Theorem 2` `\label{theorem2}`) and Section 5.2 of
-`arXiv:2311.13219v1`.
+(`Theorem 1` at `Adversarial_PhaseLift.tex:239`, `Theorem 2` at `Adversarial_PhaseLift.tex:249`)
+and Section 5.2 of `arXiv:2311.13219v1`.
 
 ## Formalization Notes
 
 In `arXiv:2311.13219v1` Section 2, the leading-eigenvector bound states
 `min(‖x₀‖₂, ‖ξ‖₁ / (m ‖x₀‖₂))` unconditionally; `theorem2_stable_recovery` establishes the
 unconditional two-regime bounds (`O(√noise)` and `O(noise / ‖x₀‖₂)`) together with the
-bounded-SNR `min` bound under `‖ξ‖₁ / m ≤ ‖x₀‖₂²`, while `not_unconditional_eigenvector_min_bound`
-refutes the unrestricted `min` formula with probability `1` under all standing assumptions of
-Theorem 2 and arbitrary `x₀ ≠ 0`.
+bounded-SNR `min` bound under `‖ξ‖₁ / m ≤ K_err * ‖x₀‖₂²`, while
+`not_unconditional_eigenvector_min_bound` refutes the unrestricted `min` formula with
+probability `1` under all standing assumptions of Theorem 2 and arbitrary `x₀ ≠ 0`.
 -/
 
 public section
@@ -567,7 +567,7 @@ private lemma p_thm2_dim_zero {m : ℕ} {S : Finset (Fin m)} {γ : ℝ} (hγ_nn 
             4 * Real.sqrt (K_err * noise_ratio) ∧
           (x₀ ≠ 0 → min (vecNorm (x_hat - x₀)) (vecNorm (x_hat + x₀)) ≤
             4 * K_err * (noise_ratio / vecNorm x₀)) ∧
-          (x₀ ≠ 0 → noise_ratio ≤ (vecNorm x₀) ^ 2 →
+          (x₀ ≠ 0 → noise_ratio ≤ K_err * (vecNorm x₀) ^ 2 →
             min (vecNorm (x_hat - x₀)) (vecNorm (x_hat + x₀)) ≤
               4 * K_err * min (vecNorm x₀) (noise_ratio / vecNorm x₀))} := by
   intro K_err
@@ -588,7 +588,7 @@ private lemma p_thm2_dim_zero {m : ℕ} {S : Finset (Fin m)} {γ : ℝ} (hγ_nn 
           4 * Real.sqrt (K_err * noise_ratio) ∧
         (x₀ ≠ 0 → min (vecNorm (x_hat - x₀)) (vecNorm (x_hat + x₀)) ≤
           4 * K_err * (noise_ratio / vecNorm x₀)) ∧
-        (x₀ ≠ 0 → noise_ratio ≤ (vecNorm x₀) ^ 2 →
+        (x₀ ≠ 0 → noise_ratio ≤ K_err * (vecNorm x₀) ^ 2 →
           min (vecNorm (x_hat - x₀)) (vecNorm (x_hat + x₀)) ≤
             4 * K_err * min (vecNorm x₀) (noise_ratio / vecNorm x₀))} := by
     intro p hp
@@ -639,7 +639,7 @@ objective value at most that of `x₀ x₀ᵀ`:
 2. unconditional `min(‖x_hat - x₀‖₂, ‖x_hat + x₀‖₂) ≤ 4 √((thm2ErrC1 / γ + thm2ErrC2) (‖ξ‖₁ / m))`,
 3. for `x₀ ≠ 0`,
    `min(‖x_hat - x₀‖₂, ‖x_hat + x₀‖₂) ≤ 4 (thm2ErrC1 / γ + thm2ErrC2) (‖ξ‖₁ / (m ‖x₀‖₂))`,
-4. under bounded SNR (`x₀ ≠ 0` and `‖ξ‖₁ / m ≤ ‖x₀‖₂²`),
+4. under bounded SNR (`x₀ ≠ 0` and `‖ξ‖₁ / m ≤ (thm2ErrC1 / γ + thm2ErrC2) * ‖x₀‖₂²`),
    `min(‖x_hat - x₀‖₂, ‖x_hat + x₀‖₂) ≤ 4 (thm2ErrC1 / γ + thm2ErrC2) min(‖x₀‖₂, ‖ξ‖₁ / (m ‖x₀‖₂))`.
 -/
 theorem theorem2_stable_recovery {m n : ℕ} {s γ : ℝ} (hs0 : 0 ≤ s) (hγ : 0 < γ)
@@ -663,7 +663,7 @@ theorem theorem2_stable_recovery {m n : ℕ} {s γ : ℝ} (hs0 : 0 ≤ s) (hγ :
           (x₀ ≠ 0 →
             min (vecNorm (x_hat - x₀)) (vecNorm (x_hat + x₀)) ≤
               4 * K_err * (noise_ratio / vecNorm x₀)) ∧
-          (x₀ ≠ 0 → noise_ratio ≤ (vecNorm x₀) ^ 2 →
+          (x₀ ≠ 0 → noise_ratio ≤ K_err * (vecNorm x₀) ^ 2 →
             min (vecNorm (x_hat - x₀)) (vecNorm (x_hat + x₀)) ≤
               4 * K_err * min (vecNorm x₀) (noise_ratio / vecNorm x₀))} := by
   intro K_err
@@ -756,7 +756,8 @@ theorem theorem2_stable_recovery {m n : ℕ} {s γ : ℝ} (hs0 : 0 ≤ s) (hγ :
       _ = 4 * K_err * (vecL1 ξ / (m : ℝ) / vecNorm x₀) := by
           rw [Real.mul_self_sqrt zero_le_two]; ring
   · have hsnr := leadingEigenvectorEstimate_error_le_min hX_psd hx₀
-      (div_nonneg (vecL1_nonneg ξ) hm_pos_real.le) hSNR hfrob
+      (div_nonneg (vecL1_nonneg ξ) hm_pos_real.le)
+      (by rwa [max_eq_left hK_ge1]) hfrob
     rwa [max_eq_left hK_ge1] at hsnr
 
 /-- **Exact Noiseless PhaseLift Recovery with Adversarial Sparse Outliers**:

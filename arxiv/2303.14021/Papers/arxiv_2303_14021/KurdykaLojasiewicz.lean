@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ewa Bednarczuk, Giovanni Bruccola, Gabriele
    Scrivanti, The Hung Tran, "Forward-Backward algorithms for weakly convex problems",
-   arXiv:2303.14021 (v1), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
+   arXiv:2303.14021 (v3), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Topology.MetricSpace.Ekeland
 Formalizes Definition 8, Proposition 3, the
 quadratic KL example (`13_arxiv.tex:834`), and Appendix A — Lemma 6
 and Theorem 3 — of Bednarczuk, Bruccola, Scrivanti, and Tran,
-*Forward-Backward algorithms for weakly convex problems* (`arXiv:2303.14021v1`,
+*Forward-Backward algorithms for weakly convex problems* (`arXiv:2303.14021v3`,
 `13_arxiv.tex`), strictly inside
 `namespace Papers.arxiv_2303_14021` under standard Lean axioms.
 
@@ -50,7 +50,7 @@ and Theorem 3 — of Bednarczuk, Bruccola, Scrivanti, and Tran,
 
 ## Source correspondence
 
-Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
+Anchored to `13_arxiv.tex` (`arXiv:2303.14021v3`):
 
 * `13_arxiv.tex:788`, Definition 8 (`\label{def:KL:2}`, `13_arxiv.tex:790–798`):
   `IsDesingularisation`, `isDesingularisation_const_mul`, `liftDesingularisation`,
@@ -68,11 +68,11 @@ Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
 
 ## Formalization notes
 
-* Definition 8 (`\label{def:KL:2}`, `13_arxiv.tex:788–798`, `arXiv:2303.14021v1`): because
+* Definition 8 (`\label{def:KL:2}`, `13_arxiv.tex:788–798`, `arXiv:2303.14021v3`): because
   `IsDesingularisation r₀ φ` constrains `φ` only on `[0, r₀)`, `HasProxKLAt` and
   `cor_sh_versus_kl_i_imp_ii` use `liftDesingularisationOn r₀ φ h` (setting `φ ∘ h` to `⊤`
   whenever `h ∉ [0, r₀)`) so values of `φ` outside `[0, r₀)` cannot shrink `∂_{ρ/2}(φ ∘ h)(x)`.
-* Proposition 3 (`\label{cor:sh_versus_kl}`, `13_arxiv.tex:817–825`, `arXiv:2303.14021v1`): for
+* Proposition 3 (`\label{cor:sh_versus_kl}`, `13_arxiv.tex:817–825`, `arXiv:2303.14021v3`): for
   `φ(t) = (1 / μ) * t` (`μ > 0`), scaling `h ∈ Γ_ρ(X)` produces `(1 / μ) * h ∈ Γ_{ρ / μ}(X)`, so
   `∂_{ρ / (2 * μ)}((1 / μ) * h)(x) = (1 / μ) • ∂_{ρ / 2} h(x)` rather than `∂_{ρ / 2}((1 / μ) * h)`.
   Consequently `(ii) ⇒ (i)` holds for all `μ > 0` with scaled modulus `ρ / (2 * μ)`

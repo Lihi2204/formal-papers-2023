@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "A higher-order
    generalization of an $A_4^{(1)}$-surface type $q$-Painlev\'e equation with
    $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry",
-   arXiv:2312.16431 (v1), https://arxiv.org/abs/2312.16431. Original paper copyright (c) 2023
+   arXiv:2312.16431 (v3), https://arxiv.org/abs/2312.16431. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Embedding $\widetilde{W}((A_2\rtimes A_1)^{(1)}\times A_1^{(1)})$ in $\widetilde{W}(A_4^{(1)})$
 
-Formalizes Remark 3.3 (`\label{remark:A4_A2A1A1}`, `N = 1`) of Nakazono (`arXiv:2312.16431v1`):
+Formalizes Remark 3.3 (`\label{remark:A4_A2A1A1}`, `N = 1`) of Nakazono (`arXiv:2312.16431v3`):
 abstract realization (`remark33_group_relations`), concrete $\widetilde{W}(A_4^{(1)})$ action on
 `RatFuncA4 K` (`a4S`, `a4Sigma`, `a4Iota`), coordinates (`a0Emb`..`f2Emb`), $N=1$ laws, and
 infinite order of $w_0 w_1$ and $\mu_0 \mu_1$.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiashuo Jiang, "Constant Approximation for
    Network Revenue Management with Markovian-Correlated Customer Arrivals", arXiv:2305.05829
-   (v1), https://arxiv.org/abs/2305.05829v1. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2305.05829v3. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Source Counterexamples for Unqualified Hypotheses and Literal Equations
 
 Concrete counterexamples establishing necessity of the hypothesis qualifications and equation
-repairs in `README.md#formalization-notes` for `arXiv:2305.05829v1` under standard Lean axioms:
+repairs in `README.md#formalization-notes` for `arXiv:2305.05829v3` under standard Lean axioms:
 
 1. `lem_lowerbound_false_nonint_cap` (`sec:problem` vs. `lem:lowerbound`): `C = ![3 / 2]` (`≥ 1`).
 2. `thm_CR_false_nonint_cap` (`sec:problem` vs. `thm:CR`): `C = ![7 / 4, 1, 1]` (`≥ 1`, `L = 3`).

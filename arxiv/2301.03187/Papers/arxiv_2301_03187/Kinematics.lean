@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Oussama Sifour, Soulaimane Berkane, and Abdelhamid Tayebi, "Modeling of Four-Winged Micro
-Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187.
+Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 This module formalizes the mathematical notation, mechanical configuration space, and desired
 wing flapping kinematics for a dragonfly-inspired four-winged micro ornithopter from
-`arXiv:2301.03187v1`:
+`arXiv:2301.03187v2`:
 
 1. **Notation, cross-product algebra, orthogonal projections, and Rodrigues formula**:
    standard basis vectors `stdBasis3`, element-wise sign `vecSign`,
@@ -108,7 +108,7 @@ wing flapping kinematics for a dragonfly-inspired four-winged micro ornithopter 
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2301.03187v1`):
+From `main.tex` (`arXiv:2301.03187v2`):
 - Section 2 (`\label{sec2}`, lines 107–130): `stdBasis3`, `vecSign`,
   `orthogonalProjectionMatrix`, `rodriguesMatrix`,
   `exp_crossProductMatrix_eq_rodrigues`.

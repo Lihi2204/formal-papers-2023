@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subhankar Mondal, M. Thamban Nair, "A
    source identification problem in a bi-parabolic equation: convergence rates and some optimal
-   results", arXiv:2304.08035 (v1), https://arxiv.org/abs/2304.08035v1. Original paper copyright
+   results", arXiv:2304.08035 (v2), https://arxiv.org/abs/2304.08035v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Group.Tannery
 
 Formalization of Sections 1–2 (Preliminaries) of Subhankar Mondal and M. Thamban Nair,
 *A source identification problem in a bi-parabolic equation: convergence rates and some optimal
-results* (`arXiv:2304.08035v1`).
+results* (`arXiv:2304.08035v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ results* (`arXiv:2304.08035v1`).
 
 ## Source correspondence
 
-Corresponds to compiled `main.tex` (`arXiv:2304.08035v1`),
+Corresponds to compiled `main.tex` (`arXiv:2304.08035v2`),
 Sections 1–2 (lines 174–335):
 - Equations (2.1): `IsDirichletLaplacianEigensystem`,
   `exists_isDirichletLaplacianEigensystem`, `exists_unitSquareDomain_eigensystem`.

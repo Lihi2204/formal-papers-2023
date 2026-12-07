@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anna Melnykova, Patricia Reynaud-Bouret,
    Adeline Samson, "Non-asymptotic statistical test of the diffusion coefficient of stochastic
-   differential equations", arXiv:2307.10888 (v1), https://arxiv.org/abs/2307.10888. Original
+   differential equations", arXiv:2307.10888 (v2), https://arxiv.org/abs/2307.10888. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Probability.Quantile
 import TauCeti.Probability.Quantile.Map
 
 /-!
-# 1D Non-centered Quadratic Test (`arXiv:2307.10888v1`, Section 2.1)
+# 1D Non-centered Quadratic Test (`arXiv:2307.10888v2`, Section 2.1)
 
 Formalization of Lemma `lemma:properties_xi` (exact Gaussian law and independence of the
 normalized increments, scaled noncentral chi-squared law of `‖ξ‖²` and `S`, Marcum Q-function
@@ -48,7 +48,7 @@ necessary and sufficient Type II separability condition), under standard Lean ax
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2307.10888v1`):
+* `main_arxiv.tex` (`arXiv:2307.10888v2`):
   `lemma:properties_xi` (L200–L221), `eq:markum_q_function` (L215–L218), and
   `prop:separability` (L233–L258).
 

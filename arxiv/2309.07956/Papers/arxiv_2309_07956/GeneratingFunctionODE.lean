@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mykola Semenyakin, Yevheniia Cheipesh, and
    Yaroslav Herasymenko, "Classifying fermionic states via many-body correlation measures",
-   arXiv:2309.07956v1, https://arxiv.org/abs/2309.07956v1, DOI:
+   arXiv:2309.07956v3, https://arxiv.org/abs/2309.07956v3, DOI:
    https://doi.org/10.22331/q-2025-04-15-1705, Quantum 9, 1705 (2025). Original paper copyright
    (c) 2025 Mykola Semenyakin, Yevheniia Cheipesh, and Yaroslav Herasymenko, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Positivity
 
 Closed-form integral representation of the non-Slater ansatz generating function
 $F(x_1, \dots, x_k)$ and its rescaled univariate trajectory $f(\lambda) = F(x_1\lambda, \dots,
-x_k\lambda^k)$ from Theorem 3 (`arXiv:2309.07956v1`, main text Eq. (21) and Appendix I
+x_k\lambda^k)$ from Theorem 3 (`arXiv:2309.07956v3`, main text Eq. (21) and Appendix I
 Eqs. (83), (95)–(100)), together with local smoothness on $(-\delta, \delta)$ and the iterated
 derivative Taylor-coefficient uniqueness theorem identifying `ansatzScaledFunc` with
 `degreeTaylorCoeff` and `wickTaylorCoeff`.

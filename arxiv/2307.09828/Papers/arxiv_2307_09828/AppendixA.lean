@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Meljanac, S. Mignemi, "Realizations of
-   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v1),
+   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v2),
    https://arxiv.org/abs/2307.09828. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic
 This module formalizes the combinatorial and polynomial identities for positive integer
 compositions, ordered prefix products, and generalized binomial polynomials from Meljanac and
 Mignemi, *Realizations of the Yang-Poisson model on canonical phase space*
-(`arXiv:2307.09828v1`), proved under standard Lean axioms.
+(`arXiv:2307.09828v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ Mignemi, *Realizations of the Yang-Poisson model on canonical phase space*
 ## Source correspondence
 
 Formalizes the combinatorial definitions, inductive recurrence, iterated derivative formulas,
-and Taylor expansion used in the perturbative Lie-series realization of `arXiv:2307.09828v1`.
+and Taylor expansion used in the perturbative Lie-series realization of `arXiv:2307.09828v2`.
 -/
 
 @[expose] public section

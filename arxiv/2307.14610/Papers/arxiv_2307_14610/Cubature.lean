@@ -24,13 +24,13 @@ cubature formulas via generalized sampling on combinatorial graphs* (`arXiv:2307
    real nonnegative numbers.
 2. **Weighted sample Banach space `(\mathbb{R}^{|J|}, |||\cdot|||)` and positive cone**:
    `SampleVec`, `nonnegSampleCone`, and `SampleVec.basis`.
-3. **Real Paley–Wiener subspace and cubature defect functional** (Eqs. `\label{functional}`):
+3. **Real Paley–Wiener subspace and cubature defect functional** (Eq. (6.2)):
 `realPaleyWienerSubspace`, `realSampleLinearMap`,
    `cubatureDefectFunctional`, and `cubatureDefect_lower_bound_on_paleyWiener`.
 4. **Lower bound on `\mathcal{F} \cap (\mathcal{U} + \mathcal{C})`** (Lemma 6.2):
 `cubatureDefect_bddBelow_on_closedBall_add_cone`.
 5. **Exact positive cubature formula on `G.paleyWiener ω`** (Theorem 6.3, and
-   cutoff bound `\label{01}`): `exists_positive_cubature_weights` (applying
+   cutoff bound Eq. (1.1)): `exists_positive_cubature_weights` (applying
    `ConvexCone.exists_continuousLinearMap_extension_of_closedBall_bddBelow` from
    `PaperLib.Analysis.Normed.BanachLattice.BauerNamioka` and extending from real to all
    complex-valued signals in `G.paleyWiener ω`) and `exists_cutoff_freq_positive_cubature`.
@@ -50,18 +50,23 @@ cubature formulas via generalized sampling on combinatorial graphs* (`arXiv:2307
 ## Source correspondence
 
 - Section 6:
-  - Eq.: `cubatureDefectFunctional`.
-  - Eq.: `cubatureDefect_lower_bound_on_paleyWiener`.
+  - Eq. (6.2): `cubatureDefectFunctional`.
+  - Eq. (6.5): `cubatureDefect_lower_bound_on_paleyWiener`.
   - Lemma 6.2: `cubatureDefect_bddBelow_on_closedBall_add_cone`.
   - Theorem 6.3: `exists_positive_cubature_weights`.
-  - Eq.: `exists_cutoff_freq_positive_cubature`.
+  - Eq. (1.1): `exists_cutoff_freq_positive_cubature`.
 
 ## Formalization Notes
 
-None.
+- Lemma 6.2 (`main.tex` line 581) states the lower bound `\Theta(\mathcal{F} \cap (\mathcal{U} +
+  \mathcal{C})) > 2\gamma / (\gamma - 1) = -2\gamma / (1 - \gamma)` for `0 < \gamma < 1 / 2`,
+  while the final line of its proof (`main.tex` line 628) weakens `\gamma` to `1` to write
+  `-2 / (1 - \gamma)`. `cubatureDefect_bddBelow_on_closedBall_add_cone` proves the tighter
+  bound `-(2 * \gamma / (1 - \gamma)) ≤ \Theta(y)` for all `0 ≤ \gamma < 1 / 2` (using `≤` so
+  that the `\gamma = 0` boundary case `\Theta(0) = 0` is included).
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Real Pointwise
 
@@ -75,6 +80,7 @@ variable {V J : Type*} [Fintype V] [Fintype J]
 
 /-- A `ClusterSampling` family `Ξ` is **positive** if each normalized sampling functional
 `f ↦ ⟪ζ_j, f⟫_ℂ` maps real-valued nonnegative graph signals to real nonnegative numbers. -/
+@[expose]
 def IsNonnegClusterSampling (P : ClusterPartition V J) (Ξ : ClusterSampling P) : Prop :=
   ∀ j : J, ∀ f : EuclideanSpace ℂ V,
     (∀ v : V, (f v).im = 0 ∧ 0 ≤ (f v).re) →
@@ -115,6 +121,7 @@ section RealToComplex
 variable {V : Type*}
 
 /-- Helper to embed a real signal `u : V → ℝ` into `EuclideanSpace ℂ V`. -/
+@[expose]
 noncomputable def realToComplexSignal (u : V → ℝ) : EuclideanSpace ℂ V :=
   WithLp.toLp 2 fun v : V ↦ (u v : ℂ)
 
@@ -225,7 +232,7 @@ def basis (P : ClusterPartition V J) [DecidableEq J] (j : J) : SampleVec P :=
 
 theorem norm_basis (P : ClusterPartition V J) [DecidableEq J] (j : J) :
     ‖basis P j‖ = ((P.cluster j).card : ℝ) := by
-  rw [norm_def, weightedSampleL1Norm_def, Finset.sum_eq_single j]
+  rw [norm_def (P := P), weightedSampleL1Norm_def P, Finset.sum_eq_single j]
   · simp [basis]
   · intro i _ hi
     simp [basis, hi]
@@ -256,13 +263,15 @@ def nonnegSampleCone (P : ClusterPartition V J) : ConvexCone ℝ (SampleVec P) w
   add_mem' _ ha _ hb j := add_nonneg (ha j) (hb j)
 
 theorem nonnegSampleCone_pointed (P : ClusterPartition V J) :
-    (nonnegSampleCone P).Pointed :=
-  fun _ ↦ le_rfl
+    (nonnegSampleCone P).Pointed := by
+  change ∀ j : J, (0 : ℝ) ≤ (0 : SampleVec P).val j
+  exact fun _ ↦ le_rfl
 
 theorem basis_mem_nonnegSampleCone (P : ClusterPartition V J) [DecidableEq J] (j : J) :
-    SampleVec.basis P j ∈ nonnegSampleCone P := fun i ↦ by
-  dsimp [nonnegSampleCone, SampleVec.basis]
-  split_ifs <;> norm_num
+    SampleVec.basis P j ∈ nonnegSampleCone P := fun i ↦
+  show 0 ≤ (SampleVec.basis P j).val i from by
+    dsimp [SampleVec.basis]
+    split_ifs <;> norm_num
 
 end SampleSpace
 
@@ -335,7 +344,7 @@ theorem realSampleLinearMap_injective [Nonempty J] (G : WeightedGraph V)
   ext v
   exact Complex.ofReal_injective (congrFun (congrArg WithLp.ofLp hsig) v)
 
-/-- The cubature defect functional `\Theta` (`\label{functional}`, `main.tex` line 559) on the
+/-- The cubature defect functional `\Theta` (Eq. (6.2), `main.tex` line 559) on the
 sample range `\mathcal{F} = \mathcal{R}(Q_{\mathbb{R}})`:
 `\Theta(y) = \sum_{v \in V} (Q_{\mathbb{R}}^{-1} y)(v) -
   \frac{1 - 2\gamma}{1 - \gamma} \sum_{j \in J} y_j |S_j|`. -/
@@ -414,7 +423,7 @@ theorem cubatureDefectFunctional_apply_realSample [Nonempty J] (G : WeightedGrap
   rw [hinv]
   rfl
 
-/-- **Inequality (`\label{formula1}`, `main.tex` line 605)**: for any `0 ≤ ω`,
+/-- **Inequality (Eq. (6.5), `main.tex` line 605)**: for any `0 ≤ ω`,
 `γ = √ω * C_Ξ < 1`, and any real Paley–Wiener signal `u ∈ realPaleyWienerSubspace G ω`,
 setting `y_j = (⟪ζ_j, u⟫_ℂ).re`,
 `(γ / (1 - γ)) * ∑_{j ∈ J} (y_j - |y_j|) * |S_j| ≤
@@ -482,10 +491,11 @@ theorem cubatureDefect_lower_bound_on_paleyWiener [Nonempty J] (G : WeightedGrap
   rw [hright]
   nlinarith
 
-/-- **Lemma 6.2 (`\label{lowerbound}`, `main.tex` line 578)**: if `IsNonnegClusterSampling P Ξ`,
+/-- **Lemma 6.2 (`main.tex` line 578)**: if `IsNonnegClusterSampling P Ξ`,
 `0 ≤ ω`, and `γ = √ω * C_Ξ < 1 / 2`, then the cubature defect functional `\Theta` is bounded below
-by `-2 / (1 - γ)` (in fact by `-2γ / (1 - γ)`) on `\mathcal{F} \cap (\mathcal{U} + \mathcal{C})`.
--/
+by `-2γ / (1 - γ) = 2γ / (γ - 1)` on `\mathcal{F} \cap (\mathcal{U} + \mathcal{C})`.
+(Note: the proof in `main.tex` line 628 weakens `γ` to `1` to write `-2 / (1 - γ)`, whereas the
+tighter bound `-2γ / (1 - γ)` stated in Lemma 6.2 holds directly prior to that weakening.) -/
 theorem cubatureDefect_bddBelow_on_closedBall_add_cone [Nonempty J] (G : WeightedGraph V)
     (P : ClusterPartition V J) (hconn : IsConnectedPartition G P) (Ξ : ClusterSampling P)
     (hpos : IsNonnegClusterSampling P Ξ) {ω : ℝ} (hω : 0 ≤ ω)
@@ -494,7 +504,7 @@ theorem cubatureDefect_bddBelow_on_closedBall_add_cone [Nonempty J] (G : Weighte
     (hy : (y : SampleVec P) ∈
       Metric.closedBall (0 : SampleVec P) 1 + (nonnegSampleCone P : Set (SampleVec P))) :
     let γ : ℝ := Real.sqrt ω * clusterL1Const P G Ξ;
-    -(2 / (1 - γ)) ≤
+    -(2 * γ / (1 - γ)) ≤
       cubatureDefectFunctional G P hconn Ξ hpos hω (lt_trans hγ_half one_half_lt_one) γ y := by
   intro γ
   have hγ : γ < 1 := by linarith
@@ -541,24 +551,18 @@ theorem cubatureDefect_bddBelow_on_closedBall_add_cone [Nonempty J] (G : Weighte
               |(⟪normalizedSampleVec P Ξ j, realToComplexSignal u.1⟫_ℂ).re|) *
               ((P.cluster j).card : ℝ) :=
           Finset.sum_le_sum fun j _ ↦ hterm_ge j
-  have hcoeff_le : γ / (1 - γ) ≤ 1 / (1 - γ) :=
-    div_le_div_of_nonneg_right (by linarith) h1γ_pos.le
   have h_end :
-      -(2 / (1 - γ)) ≤
+      -(2 * γ / (1 - γ)) ≤
         (γ / (1 - γ)) *
           ∑ j : J,
             ((⟪normalizedSampleVec P Ξ j, realToComplexSignal u.1⟫_ℂ).re -
               |(⟪normalizedSampleVec P Ξ j, realToComplexSignal u.1⟫_ℂ).re|) *
               ((P.cluster j).card : ℝ) := by
-    calc -(2 / (1 - γ))
-        = (1 / (1 - γ)) * (-2) := by ring
-      _ ≤ (1 / (1 - γ)) * (-2 * weightedSampleL1Norm P g.val) := by
-          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          nlinarith [weightedSampleL1Norm_nonneg P g.val]
+    calc -(2 * γ / (1 - γ))
+        = (γ / (1 - γ)) * (-2) := by ring
       _ ≤ (γ / (1 - γ)) * (-2 * weightedSampleL1Norm P g.val) := by
-          have hneg : -2 * weightedSampleL1Norm P g.val ≤ 0 := by
-            nlinarith [weightedSampleL1Norm_nonneg P g.val]
-          exact mul_le_mul_of_nonpos_right hcoeff_le hneg
+          refine mul_le_mul_of_nonneg_left ?_ (div_nonneg hγ_nonneg h1γ_pos.le)
+          nlinarith [weightedSampleL1Norm_nonneg P g.val]
       _ ≤ (γ / (1 - γ)) *
             ∑ j : J,
               ((⟪normalizedSampleVec P Ξ j, realToComplexSignal u.1⟫_ℂ).re -
@@ -569,7 +573,7 @@ theorem cubatureDefect_bddBelow_on_closedBall_add_cone [Nonempty J] (G : Weighte
 
 /-! ### Exact Positive Cubature Formula on `G.paleyWiener ω` (Theorem 6.3) -/
 
-/-- **Theorem 6.3 (`\label{cub-fla}`, `main.tex` line 635)**:
+/-- **Theorem 6.3 (`main.tex` line 635)**:
 Suppose `IsNonnegClusterSampling P Ξ`, `0 ≤ ω`, and `γ = √ω * C_Ξ < 1 / 2`. Then there exist
 strictly positive cubature weights `ϖ : J → ℝ` satisfying
 `((1 - 2γ) / (1 - γ)) * |S_j| ≤ ϖ_j ≤ ((3 - 2γ) / (1 - γ)) * |S_j|`
@@ -597,7 +601,14 @@ theorem exists_positive_cubature_weights [Nonempty J] (G : WeightedGraph V)
       (LinearMap.range (realSampleLinearMap G P Ξ ω))
       (cubatureDefectFunctional G P hconn Ξ hpos hω hγ γ)
       hM_nonneg
-      (cubatureDefect_bddBelow_on_closedBall_add_cone G P hconn Ξ hpos hω hγ_half)
+      (fun y hy ↦ by
+        have htight :=
+          cubatureDefect_bddBelow_on_closedBall_add_cone G P hconn Ξ hpos hω hγ_half y hy
+        have hle : -(2 / (1 - γ)) ≤ -(2 * γ / (1 - γ)) := by
+          have : 2 * γ / (1 - γ) ≤ 2 / (1 - γ) :=
+            div_le_div_of_nonneg_right (by linarith) h1γ_pos.le
+          linarith
+        exact hle.trans htight)
   have hcard_pos : ∀ j : J, (0 : ℝ) < ((P.cluster j).card : ℝ) := fun j ↦ by
     have h2 := P.two_le_card j
     exact Nat.cast_pos.mpr (by omega)
@@ -707,7 +718,7 @@ theorem exists_positive_cubature_weights [Nonempty J] (G : WeightedGraph V)
           rw [hinner_decomp j]
           ring
 
-/-- **Cutoff frequency corollary (`\label{01}`, `main.tex` line 643)**: for any target parameter
+/-- **Cutoff frequency corollary (Eq. (1.1), `main.tex` line 643)**: for any target parameter
 `0 < γ₀ < 1 / 2`, if `0 < clusterL1Const P G Ξ` and `ω = (γ₀ / clusterL1Const P G Ξ) ^ 2`, then
 `G.paleyWiener ω` admits an exact positive cubature formula with weights in
 `[((1 - 2γ₀)/(1 - γ₀)) |S_j|, ((3 - 2γ₀)/(1 - γ₀)) |S_j|]`. -/

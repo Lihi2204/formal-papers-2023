@@ -63,7 +63,7 @@ the paper's actual carrier with the corresponding repaired result:
     `CocountableIntervalMap.chosenSection`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_08491
 
@@ -94,11 +94,11 @@ theorem errataTentMap_def :
             min_le_of_left_le x.1.2.2⟩,
           Continuous.subtype_mk
             ((continuous_subtype_val.comp continuous_subtype_val).min
-              (continuous_const.sub (continuous_subtype_val.comp continuous_subtype_val))) _⟩ :=
+              (continuous_const.sub (continuous_subtype_val.comp continuous_subtype_val))) _⟩ := by
   rfl
 
 /-- The domain of `errataTentMap` is `Set.univ`. -/
-@[simp, grind =] theorem dom_errataTentMap : errataTentMap.dom = Set.univ := rfl
+@[simp, grind =] theorem dom_errataTentMap : errataTentMap.dom = Set.univ := by rfl
 
 /-- Every point of `unitInterval` belongs to `errataTentMap.dom`. -/
 theorem mem_dom_errataTentMap (x : unitInterval) : x ∈ errataTentMap.dom := Set.mem_univ x
@@ -106,7 +106,7 @@ theorem mem_dom_errataTentMap (x : unitInterval) : x ∈ errataTentMap.dom := Se
 /-- Real-valued pointwise evaluation of `errataTentMap`. -/
 @[simp, grind =] theorem coe_apply_errataTentMap (x : unitInterval)
     (hx : x ∈ errataTentMap.dom) :
-    (errataTentMap.apply x hx : ℝ) = min (x : ℝ) (1 - (x : ℝ)) :=
+    (errataTentMap.apply x hx : ℝ) = min (x : ℝ) (1 - (x : ℝ)) := by
   rfl
 
 /-- For `(x : ℝ) ≤ 1 / 2`, `errataTentMap` fixes `x`. -/

@@ -1,5 +1,7 @@
 # Hypocoercivity for Linear ODEs and Strong Stability for Runge--Kutta Methods (`arXiv:2310.19758`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Franz Achleitner, Anton Arnold, and Ansgar Jüngel, *Hypocoercivity for
 Linear ODEs and Strong Stability for Runge--Kutta Methods*, `arXiv:2310.19758`
 (`RK-kreta_arXiv.tex`), proved under standard Lean axioms (`propext`,

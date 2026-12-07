@@ -14,6 +14,8 @@ module
 
 public import Papers.arxiv_2303_15459.VariationalPDE
 
+import Papers.arxiv_2303_15459.VariationalOpenZero
+import Papers.arxiv_2303_15459.VariationalBump
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.MeasureTheory.Integral.Bochner.Basic

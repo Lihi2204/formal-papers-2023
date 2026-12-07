@@ -91,7 +91,7 @@ Zheng, *"Derivations and Hochschild cohomology of zigzag algebras"* (`arXiv:2303
 ## Source correspondence
 
 Section 4 of `main.tex` (`arXiv:2303.00349v1`):
-- Corollary (`main.tex:339-341`): `finrank_hochschild_one_brauerTree_of_isNondegenerate`,
+- Corollary 4.4 (`main.tex:339-341`): `finrank_hochschild_one_brauerTree_of_isNondegenerate`,
   `finrank_hochschild_one_fullBrauerTree_of_isNondegenerate`,
   `finrank_hochschild_one_fullBrauerTree_of_two_le_card_polygon`,
   `finrank_hochschild_one_brauerTree_of_two_le_card_polygon`,
@@ -101,14 +101,14 @@ Section 4 of `main.tex` (`arXiv:2303.00349v1`):
   specializations `finrank_hochschild_one_pathBrauerTree_of_two_le`,
   `finrank_hochschild_one_pathBrauerTree_full_of_two_le`, and
   `intendedDomain_pathBrauerTree3_benchmark`).
-- Remark (1) (`main.tex:344-345`): `isNoetherianRing_zigzagAlgebra`,
+- Remarks 4.5(1) (`main.tex:344-345`): `isNoetherianRing_zigzagAlgebra`,
   `finrank_hochschild_zero_of_isDerivedMoritaEquivalent_zigzagAlgebra`,
   `finrank_hochschild_one_of_isDerivedMoritaEquivalent_zigzagAlgebra`,
   `finrank_hochschild_one_of_isDerivedMoritaEquivalent_zigzagAlgebra_of_two_ne_zero`,
   `finrank_hochschild_one_of_isUnboundedDerivedEquivalent_zigzagAlgebra`,
   `finrank_hochschild_one_of_isBoundedDerivedEquivalent_zigzagAlgebra`,
   `finrank_hochschild_one_of_isBoundedFgDerivedEquivalent_zigzagAlgebra`.
-- Remark (2) (`main.tex:347-348`): path-tree transfers
+- Remarks 4.5(2) (`main.tex:347-348`): path-tree transfers
   `finrank_hochschild_zero_pathBrauerTree_full`, `finrank_hochschild_one_pathBrauerTree_of_two_le`,
   and `finrank_hochschild_one_pathBrauerTree_full_of_two_le` complementing
   `finrank_hochschild_zero_typeAZigzagAlgebra` and `finrank_hochschild_one_typeAZigzagAlgebra` in
@@ -116,10 +116,10 @@ Section 4 of `main.tex` (`arXiv:2303.00349v1`):
 
 ## Formalization Notes
 
-- **Corollary (`main.tex:339-341`)**: Stated without excluding the degenerate single-edge
+- **Corollary 4.4 (`main.tex:339-341`)**: Stated without excluding the degenerate single-edge
   multiplicity-one Brauer tree ($e = |\Gamma_1| = 1$, which corresponds under Rickard's theorem to
   the single-vertex type-$A_1$ zigzag algebra $Z(A_1) \cong K[\varepsilon]/(\varepsilon^2)$ where
-  Theorem 3.5's standing hypothesis $|\Gamma_0| > 1$ fails).
+  Theorem 4.3's standing hypothesis $|\Gamma_0| > 1$ fails).
   - For the unpruned single-edge multiplicity-one Brauer tree algebra
     `BrauerConfiguration.allTruncatedEdgeBrauerConfig.FullBrauerAlgebra (ZMod 2)` over
     $\mathbb{F}_2$, $\dim_{\mathbb{F}_2} \mathrm{HH}^1 = 2 \neq 1$
@@ -133,9 +133,9 @@ Section 4 of `main.tex` (`arXiv:2303.00349v1`):
     $2 \le |\Gamma_1|$), both `Γ.BrauerAlgebra K` and `Γ.FullBrauerAlgebra K` have
     $\dim_K \mathrm{HH}^1 = 1$ in all characteristics; (b) when $(2 : K) \neq 0$,
     `Γ.FullBrauerAlgebra K` has $\dim_K \mathrm{HH}^1 = 1$ for all $e \ge 1$.
-- **Remark (1) (`main.tex:344-345`)**: Implicitly carries Theorem 3.5's tree and $|\Gamma_0| > 1$
-  hypotheses on $\Gamma$: on the one-vertex tree `(⊥ : SimpleGraph (Fin 1))` over $\mathbb{F}_2$,
-  $\dim_{\mathbb{F}_2} \mathrm{HH}^1 = 2 \neq 1$
+- **Remarks 4.5(1) (`main.tex:344-345`)**: Implicitly carries Theorem 4.3's tree and
+  $|\Gamma_0| > 1$ hypotheses on $\Gamma$: on the one-vertex tree `(⊥ : SimpleGraph (Fin 1))`
+  over $\mathbb{F}_2$, $\dim_{\mathbb{F}_2} \mathrm{HH}^1 = 2 \neq 1$
   (`finrank_hochschild_one_zigzagAlgebra_fin1_zmod2_ne_one`), and on the connected $3$-cycle
   `(⊤ : SimpleGraph (Fin 3))`, $\dim_K \mathrm{HH}^1 = 2 \neq 1$
   (`finrank_hochschild_one_zigzagAlgebra_completeGraph_fin3`).

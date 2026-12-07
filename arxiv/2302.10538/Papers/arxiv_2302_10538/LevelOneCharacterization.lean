@@ -38,7 +38,9 @@ import TauCeti.RingTheory.Polynomial.PrescribedPowerSums
 /-!
 # Level-1 Lasserre Characterization, Connectedness Invariance, and Main Sandwich Theorem
 
-Formalizes `prop:l1plus`, `lem:connected`, `thm:main4`, and `thm:main` of `arXiv:2302.10538`.
+Formalizes Theorem 4.20 (`prop:l1plus`), Corollary 4.22 (`lem:connected`), Theorem 1.5
+(`thm:main4`), Theorem 1.1 (`thm:main`), and remaining Figure 1 (`fig:relationship`) inclusions
+from `final-theoretics.tex` (`arXiv:2302.10538v3`).
 -/
 
 public section

@@ -1,5 +1,7 @@
 # Moment Generating Stirling Numbers of the First Kind and Applications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Ludwig Frank, *Moment Generating Stirling Numbers of the first kind and Applications* ([`arXiv:2310.12607v1`](https://arxiv.org/abs/2310.12607v1)).
 
 ## Formalization Notes

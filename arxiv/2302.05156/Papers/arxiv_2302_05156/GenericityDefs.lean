@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Achim Ilchmann, Jonas Kirchhoff, Manuel
    Schaller, "Port-Hamiltonian descriptor systems are relative generically controllable and
-   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v1, DOI:
+   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v2, DOI:
    https://doi.org/10.1007/s00498-024-00392-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 # Genericity, Relative Genericity, and Matrix Minor Definitions
 
 This module defines the topological, measure-theoretic, algebraic, and relative genericity notions
-and order-`d` matrix minors studied in Subsection 2.3 and Section 3 of `arXiv:2302.05156v1`
+and order-`d` matrix minors studied in Subsection 2.3 and Section 3 of `arXiv:2302.05156v2`
 (Ilchmann, Kirchhoff, and Schaller, *Port-Hamiltonian descriptor systems are relative generically
 controllable and stabilizable*).
 

@@ -42,7 +42,7 @@ Ittai Abraham, *Fever: Optimal Responsive View Synchronisation* (`arXiv:2301.098
   `GST + Δ`).
 * `FeverExecution.lemma5_latency`: Worst-case latency `t* - GST` is at most
   `3 * k * x * Δ * f + (3 * x + 6) * δ = O(Δ * f + δ)` for all `0 ≤ f ≤ t`.
-* `FeverExecution.theorem1_fever`: Theorem 1 (`\label{t1}`, lines 164–172), together with
+* `FeverExecution.theorem1_fever`: Theorem 1 (Section 1, lines 164–172), together with
   specializations `theorem1_f_zero` (`O(n)` words, `O(δ)` latency) and `theorem1_f_eq_t`
   (`O(n²)` words, `O(Δ * n)` latency).
 -/
@@ -677,7 +677,7 @@ private theorem lemma5_word_complexity_from {t_start : ℝ} (hstart_ge : 0 ≤ t
     exact E.feverWordCount_le_of_window (v₀ := 0) hv₁_init hstart_ge
       (fun _ _ _ _ _ _ _ => Nat.zero_le _) hvc_cut hbyz_mid hv₁_div_le htStar_le
 
-/-- **Lemma 5 (Part 1: Word Complexity)** (`\label{lem5}`, Section 4 line 490 of
+/-- **Lemma 5 (Part 1: Word Complexity)** (Section 4, line 490 of
 `arXiv:2301.09881`): in `(GST + 2 * δ, t*]` (and hence in `(GST + 2 * Δ, t*]`), correct processors
 send at most `(f + 6) * n = O(fn + n)` Fever protocol words across all views `< V`.
 
@@ -722,7 +722,7 @@ theorem lemma5_word_complexity_of_pre_gst_vc
 
 /-! ### Lemma 5 Part 2: Worst-Case Latency `O(Δ * f + δ)` -/
 
-/-- **Lemma 5 (Latency, `f > 0` case)** (`\label{lem5}`, Section 4 line 492): whenever `f > 0`,
+/-- **Lemma 5 (Latency, `f > 0` case)** (Section 4, line 492): whenever `f > 0`,
 `t* - GST ≤ (f + 2) * k * Γ ≤ 3 * k * x * Δ * f`. -/
 theorem lemma5_latency_pos_faults (hf : 0 < E.toRawTrace.actualFaults) :
     E.tStar - E.gst ≤ ((E.toRawTrace.actualFaults + 2 : ℕ) : ℝ) * (P.k : ℝ) * P.Γ ∧
@@ -990,7 +990,7 @@ private theorem highest_pre_gst_view_in_epoch (u : ℕ) :
       rw [heq] at hprod
       exact ⟨tp, hprod, hle⟩
 
-/-- **Lemma 5 (Latency, `f = 0` case — Optimistic Responsiveness)** (`\label{lem5}`, Section 4
+/-- **Lemma 5 (Latency, `f = 0` case — Optimistic Responsiveness)** (Section 4,
 line 492 of `arXiv:2301.09881`): when `f = 0` and at least `t + 1` processors have started by
 `GST` (`HasStartedByGST`), the latency is at most `(3 * x + 6) * δ = O(δ)`. -/
 theorem lemma5_latency_zero_faults (hf0 : E.toRawTrace.actualFaults = 0)
@@ -1237,7 +1237,7 @@ theorem lemma5_latency_zero_faults (hf0 : E.toRawTrace.actualFaults = 0)
           ⟨S, hSc, fun q hq => le_of_lt (by linarith [hSreach q hq])⟩
         linarith
 
-/-- **Lemma 5 (Part 2: Unified Worst-Case Latency)** (`\label{lem5}`, Section 4 line 492 of
+/-- **Lemma 5 (Part 2: Unified Worst-Case Latency)** (Section 4, line 492 of
 `arXiv:2301.09881`): for all `0 ≤ f ≤ t` and actual post-GST delay `0 < δ ≤ Δ` (assuming
 `HasStartedByGST` when `f = 0`), the worst-case latency satisfies
 `t* - GST ≤ 3 * k * x * Δ * f + (3 * x + 6) * δ = O(Δ * f + δ)`. -/
@@ -1253,9 +1253,9 @@ theorem lemma5_latency (hstart : E.HasStartedByGST) :
     have hpos : 0 ≤ (3 * P.x + 6) * E.δ := mul_nonneg (by linarith [P.hx]) (le_of_lt E.hδ_pos)
     linarith
 
-/-! ### Theorem 1 (`\label{t1}`, Section 1 lines 164–172) -/
+/-! ### Theorem 1 (Section 1, lines 164–172) -/
 
-/-- **Theorem 1** (`\label{t1}`, Section 1 lines 164–172 of `arXiv:2301.09881`):
+/-- **Theorem 1** (Section 1, lines 164–172 of `arXiv:2301.09881`):
 Fever achieves optimal resilience `t = ⌊(n - 1) / 3⌋` in the partial synchrony model with
 maximum delay `Δ` after `GST` and partial initial clock synchronisation `(†_{Γ, 0})`, such that
 for every execution with `0 ≤ f ≤ t` Byzantine processors, actual post-GST delay `δ ≤ Δ`, and

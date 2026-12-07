@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Defazio, Konstantin Mishchenko,
-   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v1),
+   "Learning-Rate-Free Learning by D-Adaptation", arXiv:2301.07733 (v5),
    https://arxiv.org/abs/2301.07733. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2301_07733.CoreTheory
 # Non-Asymptotic Convergence of Dual Averaging with D-Adaptation
 
 Formalization of the non-asymptotic convergence theory for Dual Averaging with D-Adaptation in
-`opt2022.tex` (`arXiv:2301.07733v1`), proved under standard Lean
+`opt2022.tex` (`arXiv:2301.07733v5`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -62,7 +62,7 @@ axioms.
 
 ## Formalization Notes
 
-In `thm:main_nonasymp` (`opt2022.tex:177, 932, 938, 951`) of `arXiv:2301.07733v1`, the intermediate
+In `thm:main_nonasymp` (`opt2022.tex:177, 932, 938, 951`) of `arXiv:2301.07733v5`, the intermediate
 data-dependent bound for the modified stepsize `γ_{k+1} = 1 / √(G^2 + ∑_{i=0}^k ‖g_i‖^2)` is
 written with `√(∑_{k=0}^t ‖g_k‖^2)` instead of `√(G^2 + ∑_{k=0}^t ‖g_k‖^2)`. Because the leading
 term in `lem:putting-together` contributes `2 D d_{t+1} / γ_{t+1} = 2 D d_{t+1} √(G^2 + ∑_{k=0}^t

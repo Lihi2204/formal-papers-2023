@@ -30,7 +30,7 @@ severely ill-posed Fredholm integral equations of the first kind* (`arXiv:2307.0
    $f(t) = \frac{1}{2t\sqrt{2\pi t}} \exp(-1/(8t))$ on $(0, \infty)$, its identification with
    `TauCeti.Probability.levyPDFReal 0 (1 / 4)`, unit total mass, and exact Laplace transform
    $\int_0^\infty e^{-st} f(t)\,\mathrm{d}t = \exp(-\sqrt{s/2})$ for $s \ge 0$.
-2. **Literal printed formula in `\label{13}`** (`literalLogNormalEq13`): algebraic power-law
+2. **Literal printed formula in Eq. (12)** (`literalLogNormalEq13`): algebraic power-law
    reduction $f_{\mathrm{lit}}(t; S, \theta) = \frac{\theta^{-1/(2S)}}{\sqrt{2\pi S}}\,
    t^{1/(2S)-1}$ on $(0, \infty)$ and refutation of the stated unimodal, probability-density, and
    Dirac-limit properties under $S > 1$ and $\theta > 0$.
@@ -56,7 +56,7 @@ severely ill-posed Fredholm integral equations of the first kind* (`arXiv:2307.0
   `not_integrableOn_literalLogNormalEq13`,
   `dirac_real_Ioo_eq_one`,
   `tendsto_integral_literalLogNormalEq13_Ioo_zero`: analysis of the literal
-  printed expression in `\label{13}` for $S > 1$ and $\theta > 0$.
+  printed expression in Eq. (12) for $S > 1$ and $\theta > 0$.
 * `logNormalPrecisionPDF`,
   `logNormalPrecisionPDF_eq_logNormalPDFReal`,
   `integrableOn_logNormalPrecisionPDF`,
@@ -80,21 +80,21 @@ severely ill-posed Fredholm integral equations of the first kind* (`arXiv:2307.0
 
 ## Source correspondence
 
-* Section 4, `\label{fig1}` (`kryzhniy_ArXiv_v3.tex`, lines 148--155):
+* Section 4, Figure 1 (`kryzhniy_ArXiv_v3.tex`, lines 148--155):
   `kryzhniyLevyPreimage`,
   `kryzhniyLevyPreimage_eq_levyPDFReal`,
   `kryzhniyLevyPreimage_pos`, `kryzhniyLevyPreimage_nonneg`,
   `integrableOn_kryzhniyLevyPreimage`,
   `integral_kryzhniyLevyPreimage_eq_one`,
   `laplaceRelaxationOp_kryzhniyLevyPreimage`.
-* Section 4, `\label{13}` literal printed formula (`kryzhniy_ArXiv_v3.tex`, lines 166--171):
+* Section 4, Eq. (12) literal printed formula (`kryzhniy_ArXiv_v3.tex`, lines 166--171):
   `literalLogNormalEq13`, `literalLogNormalEq13_eq_rpow`,
   `strictAntiOn_literalLogNormalEq13`,
   `not_exists_isMaxOn_literalLogNormalEq13`,
   `not_integrableOn_literalLogNormalEq13`,
   `dirac_real_Ioo_eq_one`,
   `tendsto_integral_literalLogNormalEq13_Ioo_zero`.
-* Section 4, `\label{12}` and `\label{13}` precision-parametrized log-normal model
+* Section 4, Eqs. (11)--(12) precision-parametrized log-normal model
   (`kryzhniy_ArXiv_v3.tex`, lines 157--171): `logNormalPrecisionPDF`,
   `logNormalPrecisionPDF_eq_logNormalPDFReal`,
   `integrableOn_logNormalPrecisionPDF`,
@@ -112,14 +112,14 @@ severely ill-posed Fredholm integral equations of the first kind* (`arXiv:2307.0
   `nmrRelaxationOp_logNormalMixture`,
   `laplaceRelaxationOp_logNormalMixture_pos`,
   `nmrRelaxationOp_logNormalMixture_pos`.
-* Section 4, `\label{fig5}`
+* Section 4, Figures 2--5
   (`kryzhniy_ArXiv_v3.tex`, lines 175--212): `fig2LaplaceMixture`,
   `fig3LaplaceMixture`, `fig4NmrMixture`,
   `fig5NmrMixture` and their positivity, total-mass, and transform lemmas.
 
 ## Formalization Notes
 
-* Section 4, Equation (12) (`\label{13}`, `kryzhniy_ArXiv_v3.tex`, lines 166--171): the printed
+* Section 4, Equation (12) (`kryzhniy_ArXiv_v3.tex`, lines 166--171): the printed
   formula $f(t; S, \theta) = \frac{1}{t\sqrt{2\pi S}}
   \exp\bigl(\frac{\log t - \log \theta}{2S}\bigr)$
   contains a typographical discrepancy relative to the precision-parametrized log-normal density
@@ -138,7 +138,7 @@ severely ill-posed Fredholm integral equations of the first kind* (`arXiv:2307.0
   $S \to \infty$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -152,7 +152,7 @@ section LevyLaplacePair
 /-- Analytical pre-image density
 $f(t) = \frac{1}{2t\sqrt{2\pi t}}\exp(-1/(8t))$ for $t > 0$ (and $0$ for $t \le 0$) whose Laplace
 transform on $[0, \infty)$ is $\exp(-\sqrt{s/2})$. -/
-noncomputable def kryzhniyLevyPreimage (t : ℝ) : ℝ :=
+@[expose] noncomputable def kryzhniyLevyPreimage (t : ℝ) : ℝ :=
   if 0 < t then 1 / (2 * t * Real.sqrt (2 * Real.pi * t)) * Real.exp (-1 / (8 * t)) else 0
 theorem kryzhniyLevyPreimage_def (t : ℝ) :
     kryzhniyLevyPreimage t =
@@ -192,8 +192,9 @@ theorem kryzhniyLevyPreimage_pos {t : ℝ} (ht : 0 < t) : 0 < kryzhniyLevyPreima
 
 /-- Nonnegativity of `kryzhniyLevyPreimage` on $\mathbb{R}$. -/
 theorem kryzhniyLevyPreimage_nonneg (t : ℝ) : 0 ≤ kryzhniyLevyPreimage t := by
-  rw [kryzhniyLevyPreimage_eq_levyPDFReal]
-  exact TauCeti.Probability.levyPDFReal_nonneg 0 (1 / 4) t
+  rcases le_or_gt t 0 with ht | ht
+  · rw [kryzhniyLevyPreimage_of_nonpos ht]
+  · exact (kryzhniyLevyPreimage_pos ht).le
 
 private lemma integrable_kryzhniyLevyPreimage : Integrable kryzhniyLevyPreimage volume := by
   have hint : Integrable (fun x ↦ (TauCeti.Probability.levyPDF 0 (1 / 4) x).toReal) volume :=
@@ -251,14 +252,14 @@ theorem laplaceRelaxationOp_kryzhniyLevyPreimage {s : ℝ} (hs : 0 ≤ s) :
 
 end LevyLaplacePair
 
-/-! ### 2. Literal Printed Formula in `\label{13}` and Counterexample Properties -/
+/-! ### 2. Literal Printed Formula in Eq. (12) and Counterexample Properties -/
 
 section LiteralLogNormalEq13
 
 /-- The literal printed expression
 $f_{\mathrm{lit}}(t; S, \theta) = \frac{1}{t\sqrt{2\pi S}}
 \exp\bigl(\frac{\log t - \log\theta}{2S}\bigr)$. -/
-noncomputable def literalLogNormalEq13 (S θ t : ℝ) : ℝ :=
+@[expose] noncomputable def literalLogNormalEq13 (S θ t : ℝ) : ℝ :=
   1 / (t * Real.sqrt (2 * Real.pi * S)) * Real.exp ((Real.log t - Real.log θ) / (2 * S))
 
 theorem literalLogNormalEq13_def (S θ t : ℝ) :
@@ -399,7 +400,7 @@ section LogNormalPrecision
 /-- Precision-parametrized log-normal probability density
 $f(t; S, \theta) = \frac{\sqrt{S/(2\pi)}}{t}\exp\bigl(-\frac{S}{2}(\log t - \log\theta)^2\bigr)$
 for precision $S > 0$, median scale $\theta > 0$, and $t > 0$ (and $0$ outside that domain). -/
-noncomputable def logNormalPrecisionPDF (S θ t : ℝ) : ℝ :=
+@[expose] noncomputable def logNormalPrecisionPDF (S θ t : ℝ) : ℝ :=
   if 0 < S ∧ 0 < θ ∧ 0 < t then
     Real.sqrt (S / (2 * Real.pi)) / t * Real.exp (-S * (Real.log t - Real.log θ) ^ 2 / 2)
   else 0
@@ -517,7 +518,7 @@ theorem integral_logNormalPrecisionPDF_eq_one {S θ : ℝ} (hS : 0 < S) (hθ : 0
     lintegral_logNormalPDF_eq_one (Real.log θ) hv, ENNReal.toReal_one]
 
 /-- Unique global mode $t_{\max}(S, \theta) = \theta \exp(-1/S)$ of `logNormalPrecisionPDF S θ`. -/
-noncomputable def logNormalMode (S θ : ℝ) : ℝ :=
+@[expose] noncomputable def logNormalMode (S θ : ℝ) : ℝ :=
   θ * Real.exp (-1 / S)
 
 theorem logNormalMode_def (S θ : ℝ) :
@@ -689,7 +690,7 @@ section LogNormalMixtureAndBenchmarks
 
 /-- Finite linear combination of precision-parametrized log-normal densities
 $f(t) = \sum_{i=1}^k a_i f(t; S_i, \theta_i)$. -/
-noncomputable def logNormalMixture {k : ℕ} (a S θ : Fin k → ℝ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def logNormalMixture {k : ℕ} (a S θ : Fin k → ℝ) (t : ℝ) : ℝ :=
   ∑ i : Fin k, a i * logNormalPrecisionPDF (S i) (θ i) t
 
 theorem logNormalMixture_def {k : ℕ} (a S θ : Fin k → ℝ) (t : ℝ) :
@@ -789,28 +790,28 @@ theorem nmrRelaxationOp_logNormalMixture_pos {k : ℕ} [Nonempty (Fin k)] {a S �
 
 /-- Three-peak Laplace benchmark distribution with weights $a = [1, 2, 6]$, precisions
 $S = [10, 13, 15]$, and scales $\theta = [0.1, 1, 10]$. -/
-noncomputable def fig2LaplaceMixture (t : ℝ) : ℝ :=
+@[expose] noncomputable def fig2LaplaceMixture (t : ℝ) : ℝ :=
   logNormalMixture ![1, 2, 6] ![10, 13, 15] ![0.1, 1, 10] t
 theorem fig2LaplaceMixture_def (t : ℝ) :
     fig2LaplaceMixture t = logNormalMixture ![1, 2, 6] ![10, 13, 15] ![0.1, 1, 10] t := rfl
 
 /-- Two-peak Laplace benchmark distribution with weights $a = [1, 6]$, precisions $S = [10, 5]$,
 and scales $\theta = [0.2, 1]$. -/
-noncomputable def fig3LaplaceMixture (t : ℝ) : ℝ :=
+@[expose] noncomputable def fig3LaplaceMixture (t : ℝ) : ℝ :=
   logNormalMixture ![1, 6] ![10, 5] ![0.2, 1] t
 theorem fig3LaplaceMixture_def (t : ℝ) :
     fig3LaplaceMixture t = logNormalMixture ![1, 6] ![10, 5] ![0.2, 1] t := rfl
 
 /-- Three-peak NMR relaxometry benchmark distribution with weights $a = [1, 4, 10]$, precisions
 $S = [10, 13, 15]$, and scales $\theta = [0.1, 3, 10]$. -/
-noncomputable def fig4NmrMixture (t : ℝ) : ℝ :=
+@[expose] noncomputable def fig4NmrMixture (t : ℝ) : ℝ :=
   logNormalMixture ![1, 4, 10] ![10, 13, 15] ![0.1, 3, 10] t
 theorem fig4NmrMixture_def (t : ℝ) :
     fig4NmrMixture t = logNormalMixture ![1, 4, 10] ![10, 13, 15] ![0.1, 3, 10] t := rfl
 
 /-- Overlapping three-peak NMR relaxometry benchmark distribution with weights $a = [2, 15, 50]$,
 precisions $S = [3, 3, 3]$, and scales $\theta = [0.1, 0.4, 1.5]$. -/
-noncomputable def fig5NmrMixture (t : ℝ) : ℝ :=
+@[expose] noncomputable def fig5NmrMixture (t : ℝ) : ℝ :=
   logNormalMixture ![2, 15, 50] ![3, 3, 3] ![0.1, 0.4, 1.5] t
 theorem fig5NmrMixture_def (t : ℝ) :
     fig5NmrMixture t = logNormalMixture ![2, 15, 50] ![3, 3, 3] ![0.1, 0.4, 1.5] t := rfl

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Vacek, Erin Carson, Kirk M.
    Soodhalter, "The Effect of Approximate Coarsest-Level Solves on the Convergence of Multigrid
-   V-Cycle Methods", arXiv:2306.06182 (v2, arXiv:2306.06182v2), https://arxiv.org/abs/2306.06182,
+   V-Cycle Methods", arXiv:2306.06182 (v2, arXiv:2306.06182v3), https://arxiv.org/abs/2306.06182,
    DOI: https://doi.org/10.1137/23m1578255, SIAM Journal on Scientific Computing (2024).
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2306_06182.Hierarchy
 
 Formalization of the foundational perturbation framework in Section 3 of Petr Vacek, Erin Carson,
 and Kirk M. Soodhalter, *The Effect of Approximate Coarsest-Level Solves on the Convergence of
-Multigrid V-Cycle Methods* (`arXiv:2306.06182v2`, *SIAM Journal on Scientific Computing*, 2024,
+Multigrid V-Cycle Methods* (`arXiv:2306.06182v3`, *SIAM Journal on Scientific Computing*, 2024,
 `doi:10.1137/23m1578255`), proved under standard Lean axioms.
 
 This module establishes the recursive exact V-cycle error propagation matrix $\mathbf{E}$ (with its
@@ -64,7 +64,7 @@ witness.
 
 ## Source correspondence
 
-- `ex_article_current.tex` (`arXiv:2306.06182v2`):
+- `ex_article_current.tex` (`arXiv:2306.06182v3`):
   - Section `\label{sec:inV-cycle_analysis}` & Footnote 1:
     `exVCycleErrorMatrix`, `exVCycleErrorMatrix_one`,
     `exVCycleErrorMatrix_one_eq_twoGridErrorMatrix`, `exVCycleStep_error_eq`,

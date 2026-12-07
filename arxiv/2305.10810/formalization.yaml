@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2305.10810"
-  description: "Lean 4 formalization of \"On the Geometric Convergence of Byzantine-Resilient Distributed Optimization Algorithms\" (arXiv:2305.10810v2)."
+  description: "Lean 4 formalization of \"On the Geometric Convergence of Byzantine-Resilient Distributed Optimization Algorithms\" (arXiv:2305.10810v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2305.10810"
     source_category: "arxiv"
     arxiv: "2305.10810"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.1137/23m1573410"
     submitted_date: "2023-05-18"
     updated_date: "2024-12-25"

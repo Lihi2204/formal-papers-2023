@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabian Schaipp, Robert M. Gower, Michael
-   Ulbrich, "A Stochastic Proximal Polyak Step Size", arXiv:2301.04935 (v1),
-   https://arxiv.org/abs/2301.04935v1. Original paper copyright (c) 2023 the author(s), licensed
+   Ulbrich, "A Stochastic Proximal Polyak Step Size", arXiv:2301.04935 (v2),
+   https://arxiv.org/abs/2301.04935v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -48,7 +48,7 @@ spaces:
 ## Source correspondence
 
 Fabian Schaipp, Robert M. Gower, and Michael Ulbrich, *"A Stochastic Proximal Polyak Step Size"*,
-`arXiv:2301.04935v1`: Section 4.3.1, `prop:one-sided-model-reg` (bundled model properties
+`arXiv:2301.04935v2`: Section 4.3.1, `prop:one-sided-model-reg` (bundled model properties
 `(B1)`–`(B4)` with Appendix B `prop:one-sided-model-reg-appendix`) and `cor:davis-weakly-convex`,
 adapting the model-based weakly convex Moreau-envelope analysis of Davis and Drusvyatskiy (2019) to
 `ProxSPS`. Composite objectives reuse `TauCeti.erealCompositeObj` and `TauCeti.compositeObj`.

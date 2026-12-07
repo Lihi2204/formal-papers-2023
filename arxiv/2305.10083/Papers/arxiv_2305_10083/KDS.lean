@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.SetAlgebra
 # Sufficiency of Kernel-Based Dirichlet Conditioning for Exchangeability
 
 This module proves the sufficiency criterion of Berti, Dreassi, Leisen, Pratelli, and Rigo (2023)
-for kernel-based Dirichlet sequences as stated in Sariev and Savov (`arXiv:2305.10083v1`): a
+for kernel-based Dirichlet sequences as stated in Sariev and Savov (`arXiv:2305.10083v4`): a
 balanced measure-valued Pólya urn sequence (MVPS) whose normalized replacement kernel agrees
 $\nu$-almost everywhere with a regular conditional distribution of $\nu$ given a
 sub-$\sigma$-algebra $\mathcal{G} \le \mathcal{X}$ is exchangeable, and every coordinate $X_n$ has
@@ -38,8 +38,8 @@ marginal law $\nu$.
 
 ## Source correspondence
 
-- `\label{result:balance:conditional_distribution}` in
-  `manuscript_submit_arxiv.tex`:
+- Section 3.1, Theorem 3.5 (lines 224–226) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `IsMVPS.exchangeable_of_isBalanced_of_isRegularCondDist`,
   `IsBalancedMVPS.exchangeable_of_isRegularCondDist`.
 
@@ -48,7 +48,7 @@ marginal law $\nu$.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -470,7 +470,7 @@ theorem IsMVPS.map_coord_eq_of_isBalanced_of_isRegularCondDist
   have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
   have hκ_prob : ∀ x, IsProbabilityMeasure (κ x) :=
     fun x ↦ @IsMarkovKernel.isProbabilityMeasure 𝕏 𝕏 𝒢 m𝕏 κ hκ.1 x
-  rcases hbal with ⟨m, hm_pos, hm_ae⟩
+  rcases isBalancedKernel_iff.mp hbal with ⟨m, hm_pos, hm_ae⟩
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     rcases n with _ | n
@@ -574,9 +574,9 @@ theorem IsMVPS.exchangeable_of_isBalanced_of_isRegularCondDist [StandardBorelSpa
   have hθ_pos := h.theta_pos
   have hκ_prob : ∀ x, IsProbabilityMeasure (κ x) :=
     fun x ↦ @IsMarkovKernel.isProbabilityMeasure 𝕏 𝕏 𝒢 m𝕏 κ hκ.1 x
-  rcases hbal with ⟨m, hm_pos, hm_ae⟩
+  rcases isBalancedKernel_iff.mp hbal with ⟨m, hm_pos, hm_ae⟩
   have hmarg : ∀ k, P.map (X k) = ν :=
-    fun k ↦ h.map_coord_eq_of_isBalanced_of_isRegularCondDist ⟨m, hm_pos, hm_ae⟩ h𝒢 hκ hRκ k
+    fun k ↦ h.map_coord_eq_of_isBalanced_of_isRegularCondDist hbal h𝒢 hκ hRκ k
   refine (h.exchangeable_iff_twoStep_symm).mpr ⟨?_, ?_⟩
   · let C₁ : Set (Set 𝕏) := insert Set.univ (countableGeneratingSet 𝕏)
     have hC₁_meas : ∀ A ∈ C₁, MeasurableSet A := by
@@ -708,6 +708,7 @@ theorem IsMVPS.exchangeable_of_isBalanced_of_isRegularCondDist [StandardBorelSpa
     have hS_eq : ∀ S : Set Ω, MeasurableSet[prefixSigma X n] S →
         ∫ ω in S, f12 ω ∂P = ∫ ω in S, f21 ω ∂P := by
       intro S hS
+      rw [prefixSigma_def] at hS
       rcases hS with ⟨T, hT_meas, rfl⟩
       have hstep : ∀ (D1 D2 : Set 𝕏), MeasurableSet D1 → MeasurableSet D2 →
           ∫ ω in prefixTuple X n ⁻¹' T,
@@ -723,8 +724,10 @@ theorem IsMVPS.exchangeable_of_isBalanced_of_isRegularCondDist [StandardBorelSpa
         let SA : Set Ω := (prefixTuple X n ⁻¹' T) ∩ (X n ⁻¹' D1)
         have hSA_meas1 : MeasurableSet[prefixSigma X (n + 1)] SA := by
           have hS_le : MeasurableSet[prefixSigma X (n + 1)] (prefixTuple X n ⁻¹' T) :=
-            prefixSigma_mono (X := X) (Nat.le_succ n) _ ⟨T, hT_meas, rfl⟩
+            prefixSigma_mono (X := X) (Nat.le_succ n) _
+              (by rw [prefixSigma_def]; exact ⟨T, hT_meas, rfl⟩)
           have hD1_le : MeasurableSet[prefixSigma X (n + 1)] (X n ⁻¹' D1) := by
+            rw [prefixSigma_def]
             refine ⟨(fun xs : Fin (n + 1) → 𝕏 ↦ xs (Fin.last n)) ⁻¹' D1,
               (measurable_pi_apply (Fin.last n)) hD1, ?_⟩
             ext ω; simp [prefixTuple_apply]
@@ -794,7 +797,11 @@ theorem IsMVPS.exchangeable_of_isBalanced_of_isRegularCondDist [StandardBorelSpa
             (Finset.measurable_sum Finset.univ fun i _ ↦
               hm_κD2.comp ((measurable_pi_apply i).comp measurable_fst)))).add
             (measurable_const.mul (hm_κD2.comp measurable_snd))).div_const _
-        change ∫ ω in SA, g_pair (prefixTuple X n ω, X n ω) ∂P = _
+        rw [show (∫ ω in SA, (θ * ν.real D2 + m * ∑ i : Fin n, (κ (X i.1 ω)).real D2 +
+            m * (κ (X n ω)).real D2) / (θ + (n + 1 : ℝ) * m) ∂P) =
+            ∫ ω in SA, g_pair (prefixTuple X n ω, X n ω) ∂P from
+          setIntegral_congr_ae hSA_meas_Ω
+            (Eventually.of_forall fun ω _ ↦ by simp [g_pair, prefixTuple_apply])]
         rw [hSA_eq_m, ← setIntegral_map (hT_meas.prod hD1) hm_g.aestronglyMeasurable
           ((h.measurable_prefixTuple n).prodMk (h.measurable_coord n)).aemeasurable]
         have : IsMarkovKernel (mvpsPredictiveKernel θ ν R n) :=
@@ -833,6 +840,9 @@ theorem IsMVPS.exchangeable_of_isBalanced_of_isRegularCondDist [StandardBorelSpa
           intro i
           have hmarg_i : (P.map (prefixTuple X n)).map (fun xs : Fin n → 𝕏 ↦ xs i) = ν := by
             rw [Measure.map_map (measurable_pi_apply i) (h.measurable_prefixTuple n)]
+            have hcomp : (fun xs : Fin n → 𝕏 ↦ xs i) ∘ prefixTuple X n = X i.1 :=
+              funext fun ω ↦ prefixTuple_apply X n ω i
+            rw [hcomp]
             exact hmarg i.1
           exact ae_of_ae_map (measurable_pi_apply i).aemeasurable
             (by rw [hmarg_i]; exact hRκ.and hm_ae)
@@ -975,6 +985,9 @@ theorem IsMVPS.exchangeable_of_isBalanced_of_isRegularCondDist [StandardBorelSpa
           intro i
           have hmarg_i : (P.map (prefixTuple X n)).map (fun xs : Fin n → 𝕏 ↦ xs i) = ν := by
             rw [Measure.map_map (measurable_pi_apply i) (h.measurable_prefixTuple n)]
+            have hcomp : (fun xs : Fin n → 𝕏 ↦ xs i) ∘ prefixTuple X n = X i.1 :=
+              funext fun ω ↦ prefixTuple_apply X n ω i
+            rw [hcomp]
             exact hmarg i.1
           exact ae_of_ae_map (measurable_pi_apply i).aemeasurable
             (by rw [hmarg_i]; exact isRegularCondDist_iter_symm h𝒢 hκ hA hB)
@@ -1015,7 +1028,8 @@ theorem IsBalancedMVPS.exchangeable_of_isRegularCondDist [StandardBorelSpace �
     (h𝒢 : 𝒢 ≤ m𝕏) {κ : Kernel[𝒢, m𝕏] 𝕏 𝕏}
     (hκ : IsRegularCondDist 𝒢 id κ ν) (hRκ : ∀ᵐ x ∂ν, normalizeKernel R x = κ x) :
     TauCeti.Probability.Exchangeable P X :=
-  h.1.exchangeable_of_isBalanced_of_isRegularCondDist h.2 h𝒢 hκ hRκ
+  (isBalancedMVPS_iff.mp h).1.exchangeable_of_isBalanced_of_isRegularCondDist
+    (isBalancedMVPS_iff.mp h).2 h𝒢 hκ hRκ
 
 end KDSSufficiency
 

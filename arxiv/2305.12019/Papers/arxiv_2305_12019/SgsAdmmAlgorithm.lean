@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Srivathsan Amruth, Xin Yee Lam, "A Foray
    into Parallel Optimisation Algorithms for High Dimension Low Sample Space Generalized
-   Distance Weighted Discrimination problems", arXiv:2305.12019,
+   Distance Weighted Discrimination problems", arXiv:2305.12019v1,
    https://arxiv.org/abs/2305.12019. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,13 +24,13 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Inexact Symmetric Gauss–Seidel ADMM for Generalized DWD: Algorithm 1 Formulation
 
 This module formalizes Section 3.0 and the matrix/KKT prerequisites of Section 3.1 of Amruth and
-Lam (`arXiv:2305.12019`):
+Lam (`arXiv:2305.12019v1`):
 
-1. **Three-Block Reformulation `\eqref{eq-gen}` and Augmented Lagrangian `L_σ` (Section 3.0)**:
+1. **Three-Block Reformulation (Eq. (7)) and Augmented Lagrangian `L_σ` (Section 3.0)**:
    infinity indicator functions `\delta_B`, `\delta_{\mathbb{R}^n_+}`, auxiliary variable `u = w`
-   with scaling constraint `D(w - u) = 0`, equivalence with `\eqref{eq-primal}`, and the
+   with scaling constraint `D(w - u) = 0`, equivalence with Eq. (4), and the
    augmented Lagrangian `L_σ(r, w, β, ξ, u; α, ρ)`.
-2. **Algorithm 1 Subproblems, Linear System `\eqref{eq-linsys}`, and Closed-Form Updates**:
+2. **Algorithm 1 Subproblems, Linear System Eq. (8), and Closed-Form Updates**:
    exact equivalence between Step 1a/1c stationarity, `L_σ` minimization, and the linear system
    `A [w; β] = h̄^k`, reuse criterion from Step 1a to Step 1c (`≤ 5 ε_k`), closed-form Step 2
    updates for `u^{k+1}` (unit-ball projection) and `ξ^{k+1}` (nonnegative orthant projection)
@@ -46,9 +46,8 @@ Lam (`arXiv:2305.12019`):
 
 ## Source correspondence
 
-Read against `HDLSS_DWD.tex`
-(`arXiv:2305.12019`, Sections 3.0–3.1):
-* Section 3.0 (`\label{eq-gen}`, `L_σ`, Algorithm 1, lines 587–801): `infinityIndicator`,
+Read against `HDLSS_DWD.tex` (`arXiv:2305.12019v1`, Sections 3.0–3.1):
+* Section 3.0 (Eq. (7), `L_σ`, Algorithm 1, lines 587–801): `infinityIndicator`,
   `unitBallSet`, `nonnegOrthant`, `IsReformulatedFeasible`, `reformulatedPrimalObjEReal`,
   `isReformulatedFeasible_iff_isPrimalFeasible`, `augLagrangianSigma`,
   `augLagrangianSigma_eq_coe_of_feasible`, `algoLinsysMatrix`, `linsysRhs`,
@@ -80,7 +79,7 @@ open scoped BigOperators ENNReal NNReal RealInnerProductSpace
 
 noncomputable section
 
-/-! ### 1. Three-block reformulation `\eqref{eq-gen}` and augmented Lagrangian `L_σ` -/
+/-! ### 1. Three-block reformulation (Eq. (7)) and augmented Lagrangian `L_σ` -/
 
 /-- Extended-real infinity indicator function `δ_C(x) = 0` if `x ∈ C` and `+∞` otherwise
 (lines 590–595). -/
@@ -119,7 +118,7 @@ theorem mem_nonnegOrthant_iff {n : ℕ} {ξ : Fin n → ℝ} :
     ξ ∈ nonnegOrthant n ↔ ∀ i : Fin n, 0 ≤ ξ i :=
   Iff.rfl
 
-/-- Feasible set of the three-block reformulated Generalized DWD problem `\eqref{eq-gen}`:
+/-- Feasible set of the three-block reformulated Generalized DWD problem Eq. (7):
 `Zᵀ w + β y + ξ - r = 0`, `D(w - u) = 0`, `u ∈ B`, `ξ ∈ ℝ^n_+`, and `r > 0` (lines 620–640). -/
 def IsReformulatedFeasible {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ)
     (D : Matrix (Fin d) (Fin d) ℝ) (y : Fin n → ℝ)
@@ -130,15 +129,15 @@ def IsReformulatedFeasible {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ)
     ξ ∈ nonnegOrthant n ∧
     (∀ i : Fin n, 0 < r i)
 
-/-- Extended-real objective `∑ᵢ θ_q(rᵢ) + C ⟪e, ξ⟫ + δ_B(u) + δ_{ℝ^n_+}(ξ)` of `\eqref{eq-gen}`
+/-- Extended-real objective `∑ᵢ θ_q(rᵢ) + C ⟪e, ξ⟫ + δ_B(u) + δ_{ℝ^n_+}(ξ)` of Eq. (7)
 (line 622). -/
 def reformulatedPrimalObjEReal {d n : ℕ} (q C : ℝ) (e r ξ : Fin n → ℝ)
     (u : EuclideanSpace ℝ (Fin d)) : EReal :=
   primalObjEReal q C e r ξ + infinityIndicator (unitBallSet d) u +
     infinityIndicator (nonnegOrthant n) ξ
 
-/-- When `D = μ • 1` with `μ ≠ 0`, feasibility for `\eqref{eq-gen}` is equivalent to `w = u`
-together with primal feasibility for `\eqref{eq-primal}`. -/
+/-- When `D = μ • 1` with `μ ≠ 0`, feasibility for Eq. (7) is equivalent to `w = u`
+together with primal feasibility for Eq. (4). -/
 theorem isReformulatedFeasible_iff_isPrimalFeasible {d n : ℕ}
     {Z : Matrix (Fin d) (Fin n) ℝ} {μ : ℝ} (hμ : μ ≠ 0) {y : Fin n → ℝ}
     {r ξ : Fin n → ℝ} {w u : EuclideanSpace ℝ (Fin d)} {β : ℝ} :
@@ -185,7 +184,7 @@ theorem reformulatedPrimalObjEReal_eq_coe_primalObj {d n : ℕ} (q C : ℝ) (e :
   rw [reformulatedPrimalObjEReal_eq_primalObjEReal q C e r ξ hu hξ,
     primalObjEReal_eq_coe_of_pos q C e hr ξ]
 
-/-- Augmented Lagrangian `L_σ(r, w, β, ξ, u; α, ρ)` associated with `\eqref{eq-gen}`
+/-- Augmented Lagrangian `L_σ(r, w, β, ξ, u; α, ρ)` associated with Eq. (7)
 (lines 649–654). -/
 def augLagrangianSigma {d n : ℕ} (q C : ℝ) (e : Fin n → ℝ)
     (Z : Matrix (Fin d) (Fin n) ℝ) (D : Matrix (Fin d) (Fin d) ℝ) (y : Fin n → ℝ)
@@ -219,7 +218,7 @@ theorem augLagrangianSigma_eq_coe_of_feasible {d n : ℕ} (q C : ℝ) (e : Fin n
     primalObjEReal_eq_coe_of_pos q C e hr ξ, ← EReal.coe_add]
   congr 1; ring
 
-/-! ### 2. Algorithm 1 subproblems, linear system `\eqref{eq-linsys}`, and closed-form updates -/
+/-! ### 2. Algorithm 1 subproblems, linear system Eq. (8), and closed-form updates -/
 
 /-- Stacked `(d + 1)`-dimensional vector `[w; β] : Fin d ⊕ Unit → ℝ`. -/
 def linsysVec {d : ℕ} (w : EuclideanSpace ℝ (Fin d)) (β : ℝ) : Fin d ⊕ Unit → ℝ :=
@@ -235,7 +234,7 @@ theorem linsysVec_inr {d : ℕ} (w : EuclideanSpace ℝ (Fin d)) (β : ℝ) :
     linsysVec w β (Sum.inr ()) = β := by
   simp [linsysVec]
 
-/-- Coefficient matrix `A = [[Z Zᵀ + D² + T, Z y], [(Z y)ᵀ, yᵀ y]]` in `\eqref{eq-linsys}`
+/-- Coefficient matrix `A = [[Z Zᵀ + D² + T, Z y], [(Z y)ᵀ, yᵀ y]]` in Eq. (8)
 (lines 705–706). -/
 def algoLinsysMatrix {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ)
     (D T : Matrix (Fin d) (Fin d) ℝ) (y : Fin n → ℝ) :
@@ -246,7 +245,7 @@ def algoLinsysMatrix {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ)
     (Matrix.of fun (_ : Unit) (j : Fin d) ↦ (Z *ᵥ y) j)
     (Matrix.of fun (_ _ : Unit) ↦ y ⬝ᵥ y)
 
-/-- Right-hand side vector `h̄^k` in `\eqref{eq-linsys}` (lines 709–713). -/
+/-- Right-hand side vector `h̄^k` in Eq. (8) (lines 709–713). -/
 def linsysRhs {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ)
     (D T : Matrix (Fin d) (Fin d) ℝ) (y : Fin n → ℝ) (σ : ℝ)
     (r ξ α : Fin n → ℝ) (w u ρ : EuclideanSpace ℝ (Fin d)) :
@@ -506,7 +505,7 @@ private lemma quad_step1a_eq {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ)
       σ * ((1 / 2 : ℝ) * ((a1 - a0) + (b1 - b0) + (c1 - c0))) := fun _ _ _ _ _ _ ↦ by ring
   rw [hlhs_split, h1, h2, h3, hlin_rhs, hquad_rhs, add_dotProduct, hca, hgD, haa, hdD]; ring
 
-/-- **Exact Step 1a optimality (`\eqref{eq-linsys}`, lines 702–715)**: when `0 < σ`, `D` is
+/-- **Exact Step 1a optimality (Eq. (8), lines 702–715)**: when `0 < σ`, `D` is
 symmetric, and `T` is symmetric positive semidefinite, `(w, β)` minimizes the Step 1a quadratic
 objective `L_σ(r^k, w, β, ξ^k, u^k; α^k, ρ^k) + (σ / 2) ‖w - w^k‖_T^2` if and only if
 `A [w; β] = h̄^k`. -/
@@ -592,7 +591,7 @@ theorem step1a_exact_iff_linsys {d n : ℕ} (Z : Matrix (Fin d) (Fin n) ℝ)
     have hpsd := hA_psd (linsysVec (w' - w) (β' - β))
     nlinarith
 
-/-- **Step 1a `L_σ` optimality bridge (`\eqref{eq-linsys}`, lines 696–715)**: when `0 < σ`,
+/-- **Step 1a `L_σ` optimality bridge (Eq. (8), lines 696–715)**: when `0 < σ`,
 `D` is symmetric, `T` is positive semidefinite, `r > 0`, `ξ ∈ ℝ^n_+`, and `u ∈ B`, `(w, β)`
 minimizes `L_σ(r, w', β', ξ, u; α, ρ) + (σ / 2) ‖w' - wk‖_T^2` over all `(w', β')` if and only
 if `A [w; β] = h̄^k`. -/
@@ -944,7 +943,7 @@ theorem step3UpdateRho_def {d : ℕ} (D : Matrix (Fin d) (Fin d) ℝ) (σ τ : �
   rfl
 
 /-- Predicate recording a primal–dual iterate sequence generated by **Algorithm 1**
-(`inexact sGS-ADMM for \eqref{eq-gen}`, lines 686–786) with `D = μ • 1` (`μ ≠ 0`),
+(inexact sGS-ADMM for Eq. (7), lines 686–786) with `D = μ • 1` (`μ ≠ 0`),
 symmetric positive semidefinite `T`, golden-ratio dual step size `τ ∈ (0, (1 + √5) / 2)`,
 and summable nonnegative nonincreasing tolerance sequence `ε`. -/
 def IsAlgorithm1Sequence {d n : ℕ} (q C : ℝ) (e : Fin n → ℝ)
@@ -1215,7 +1214,7 @@ theorem cstBBt_posDef (d n : ℕ) {μ : ℝ} (hμ : μ ≠ 0) :
 
 /-! ### 4. Reformulated dual, KKT lifting, and duality (`Theorem 1`) -/
 
-/-- Dual feasible region of `\eqref{eq-gen}`: `α ∈ F_D` and `Z α + Dᵀ ρ = 0` (lines 620–640). -/
+/-- Dual feasible region of Eq. (7): `α ∈ F_D` and `Z α + Dᵀ ρ = 0` (lines 620–640). -/
 @[expose] def IsReformulatedDualFeasible {d n : ℕ} (C : ℝ) (e : Fin n → ℝ)
     (Z : Matrix (Fin d) (Fin n) ℝ) (D : Matrix (Fin d) (Fin d) ℝ)
     (y α : Fin n → ℝ) (ρ : EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -1228,7 +1227,7 @@ theorem isReformulatedDualFeasible_def {d n : ℕ} (C : ℝ) (e : Fin n → ℝ)
       IsDualFeasible C e y α ∧ Z *ᵥ α + Dᵀ *ᵥ ρ.ofLp = 0 :=
   Iff.rfl
 
-/-- Dual maximization objective `κ ∑ᵢ αᵢ^(q / (q + 1)) - ‖Dᵀ ρ‖` of `\eqref{eq-gen}`. -/
+/-- Dual maximization objective `κ ∑ᵢ αᵢ^(q / (q + 1)) - ‖Dᵀ ρ‖` of Eq. (7). -/
 @[expose] def reformulatedDualObj {d n : ℕ} (q : ℝ) (D : Matrix (Fin d) (Fin d) ℝ)
     (α : Fin n → ℝ) (ρ : EuclideanSpace ℝ (Fin d)) : ℝ :=
   dualKappa q * (∑ i : Fin n, (α i) ^ (q / (q + 1))) - ‖WithLp.toLp 2 (Dᵀ *ᵥ ρ.ofLp)‖
@@ -1295,7 +1294,7 @@ private lemma reformulated_primal_dual_identity {d n : ℕ} (q C : ℝ) (e : Fin
     exact congrArg₂ (· - ·) (Finset.sum_congr rfl fun _ _ ↦ by ring) rfl
   rw [Finset.sum_add_distrib, primalObj_def, hident]; linarith
 
-/-- **Reformulated Weak Duality (`\eqref{eq-gen}`)**: for any reformulated primal-feasible
+/-- **Reformulated Weak Duality (Eq. (7))**: for any reformulated primal-feasible
 `(r, ξ, w, u, β)` and reformulated dual-feasible `(α, ρ)`,
 `reformulatedDualObj q D α ρ ≤ primalObj q C e r ξ`. -/
 theorem reformulated_weak_duality {d n : ℕ} {q C : ℝ} (hq : 0 < q) {e : Fin n → ℝ}
@@ -1318,7 +1317,7 @@ theorem reformulated_weak_duality {d n : ℕ} {q C : ℝ} (hq : 0 < q) {e : Fin 
       (by rw [norm_neg]; exact mul_le_of_le_one_left (norm_nonneg _) hu)
   rw [reformulatedDualObj_def]; linarith
 
-/-- KKT optimality system for the three-block reformulated problem `\eqref{eq-gen}` with
+/-- KKT optimality system for the three-block reformulated problem Eq. (7) with
 multipliers `(α, ρ)`. -/
 def IsReformulatedKKT {d n : ℕ} (q C : ℝ) (e : Fin n → ℝ)
     (Z : Matrix (Fin d) (Fin n) ℝ) (D : Matrix (Fin d) (Fin d) ℝ) (y : Fin n → ℝ)
@@ -1386,7 +1385,7 @@ theorem IsReformulatedKKT.duality_gap_zero {d n : ℕ} {q C : ℝ} (hq : 0 < q) 
   have hid := reformulated_primal_dual_identity q C e hfeas hDwu hyα hstat
   rw [reformulatedDualObj_def]; linarith
 
-/-- Any reformulated KKT tuple yields a global minimizer of `\eqref{eq-gen}`. -/
+/-- Any reformulated KKT tuple yields a global minimizer of Eq. (7). -/
 theorem IsReformulatedKKT.primal_optimal {d n : ℕ} {q C : ℝ} (hq : 0 < q) {e : Fin n → ℝ}
     {Z : Matrix (Fin d) (Fin n) ℝ} {D : Matrix (Fin d) (Fin d) ℝ} {y r ξ : Fin n → ℝ}
     {w u : EuclideanSpace ℝ (Fin d)} {β : ℝ} {α : Fin n → ℝ} {ρ : EuclideanSpace ℝ (Fin d)}
@@ -1408,8 +1407,8 @@ theorem IsReformulatedKKT.dual_optimal {d n : ℕ} {q C : ℝ} (hq : 0 < q) {e :
   rw [← hkkt.duality_gap_zero hq]
   exact reformulated_weak_duality hq hkkt.1 hd'
 
-/-- Every KKT solution `(r, w, β, ξ, α)` of `\eqref{eq-optimality}` lifts via `u = w` and
-`ρ = -(μ⁻¹ • Z α)` to a KKT point of the reformulated problem `\eqref{eq-gen}`. -/
+/-- Every KKT solution `(r, w, β, ξ, α)` of Eq. (6) lifts via `u = w` and
+`ρ = -(μ⁻¹ • Z α)` to a KKT point of the reformulated problem Eq. (7). -/
 theorem isReformulatedKKT_of_isDwdKKT {d n : ℕ} {q C μ : ℝ} (hμ : μ ≠ 0)
     {e : Fin n → ℝ} {Z : Matrix (Fin d) (Fin n) ℝ} {y r : Fin n → ℝ}
     {w : EuclideanSpace ℝ (Fin d)} {β : ℝ} {ξ α : Fin n → ℝ}

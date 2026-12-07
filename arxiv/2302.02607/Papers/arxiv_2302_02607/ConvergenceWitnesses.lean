@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Wilder Lavington, Sharan Vaswani,
    Reza Babanezhad, Mark Schmidt, Nicolas Le Roux, "Target-based Surrogates for Stochastic
-   Optimization", arXiv:2302.02607 (v1), https://arxiv.org/abs/2302.02607v1. Original paper
+   Optimization", arXiv:2302.02607 (v2), https://arxiv.org/abs/2302.02607v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Genuine-carrier counterexamples refuting the two compiled statement discrepancie
 `Sections/Stochastic.tex` (`prop:gd_sc_bnd`, lines 43 and 54; see `README.md#formalization-notes`),
 together with an
 intended-domain two-sample instantiation of `sso_constant_stepsize_bound` via `ssoAlg1TargetSeq`
-for `arXiv:2302.02607v1` under standard Lean axioms.
+for `arXiv:2302.02607v2` under standard Lean axioms.
 
 ## Main declarations
 

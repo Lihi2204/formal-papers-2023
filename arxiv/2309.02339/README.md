@@ -1,5 +1,7 @@
 # LDP Polygons and the Number 12 Revisited (`arXiv:2309.02339`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the combinatorial results and examples in:
 
 - **Authors**: Ulrike Bücking, Christian Haase, Karin Schaller, Jan-Hendrik de Wiljes
@@ -40,7 +42,7 @@ Reusable smooth planar fan infrastructure (Theorem `12thm` and dual edge chain d
 - **Title**: *LDP Polygons and the Number 12 Revisited*
 - **Authors**: Ulrike Bücking, Christian Haase, Karin Schaller, Jan-Hendrik de Wiljes
 - **Copyright**: Copyright © 2025 Ulrike Bücking, Christian Haase, Karin Schaller, and Jan-Hendrik de Wiljes (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: [https://arxiv.org/abs/2309.02339](https://arxiv.org/abs/2309.02339) (`arXiv:2309.02339`), published in *The Electronic Journal of Combinatorics* (2025-09-05), DOI [https://doi.org/10.37236/12783](https://doi.org/10.37236/12783)
+- **Source**: [https://arxiv.org/abs/2309.02339](https://arxiv.org/abs/2309.02339) (`arXiv:2309.02339v1`), published in *The Electronic Journal of Combinatorics* (2025-09-05), DOI [https://doi.org/10.37236/12783](https://doi.org/10.37236/12783)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source material is provided "as-is" without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules, [`../arxiv-2309.02339.lean`](Papers/arxiv_2309_02339/), this `README.md` are an AI-generated Lean 4 formalization adapted from the source paper above, translating and formalizing its mathematical definitions, proofs, and examples into Lean 4.

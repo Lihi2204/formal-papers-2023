@@ -1,5 +1,7 @@
 # The Frobenius Problem for the Proth Numbers (`arXiv:2311.12462v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source specification: `TheFrobeniusProblemForTheProthNumbers.tex` (`arXiv:2311.12462v1`, compiled Sections 1–6 up to `\end{document}`).

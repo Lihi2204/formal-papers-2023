@@ -7,7 +7,7 @@ public import Papers.arxiv_2307_00961.Defs
 
 Formalization of the main constructions, characterizations, functoriality, and examples of
 embedding tensors on 3-Hom-Lie algebras from Section 2 of *Embedding tensors on 3-Hom-Lie algebras*
-(`arXiv:2307.00961`).
+(`arXiv:2307.00961v1`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ embedding tensors on 3-Hom-Lie algebras from Section 2 of *Embedding tensors on 
   - Example 2.15 (lines 354–356): `EmbeddingTensor.projPiAdjoint`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_00961
 
@@ -77,7 +77,7 @@ def hemisemidirectTwist (α : L →ₗ[K] L) (β : V →ₗ[K] V) : (L × V) →
 
 @[simp]
 lemma hemisemidirectTwist_apply (α : L →ₗ[K] L) (β : V →ₗ[K] V) (p : L × V) :
-    hemisemidirectTwist α β p = (α p.1, β p.2) := rfl
+    hemisemidirectTwist α β p = (α p.1, β p.2) := by rfl
 
 /-- The hemisemidirect product trilinear bracket
 `[(x, u), (y, v), (z, w)]_ρ = ([x, y, z], ρ(x, y)(w))` on `L × V`. -/
@@ -111,7 +111,7 @@ def hemisemidirectBracket (A : ThreeHomLieAlgebra K L)
 @[simp]
 lemma hemisemidirectBracket_apply (A : ThreeHomLieAlgebra K L)
     (ρ : L [⋀^Fin 2]→ₗ[K] (V →ₗ[K] V)) (p q r : L × V) :
-    hemisemidirectBracket A ρ p q r = (A.br p.1 q.1 r.1, alt2 ρ p.1 q.1 r.2) := rfl
+    hemisemidirectBracket A ρ p q r = (A.br p.1 q.1 r.1, alt2 ρ p.1 q.1 r.2) := by rfl
 
 /-- Exact characterization of when the hemisemidirect product `(L × V, [·, ·, ·]_ρ, α ⊕ β)`
 satisfies the 3-Hom-Leibniz algebra axioms: it holds if and only if `(ρ, β)` satisfies twist
@@ -202,12 +202,12 @@ def ThreeHomLieRep.hemisemidirect {A : ThreeHomLieAlgebra K L}
 @[simp]
 lemma ThreeHomLieRep.hemisemidirect_bracket {A : ThreeHomLieAlgebra K L}
     (R : ThreeHomLieRep A V) (p q r : L × V) :
-    R.hemisemidirect.bracket p q r = (A.br p.1 q.1 r.1, R.act p.1 q.1 r.2) := rfl
+    R.hemisemidirect.bracket p q r = (A.br p.1 q.1 r.1, R.act p.1 q.1 r.2) := by rfl
 
 @[simp]
 lemma ThreeHomLieRep.hemisemidirect_twist {A : ThreeHomLieAlgebra K L}
     (R : ThreeHomLieRep A V) (p : L × V) :
-    R.hemisemidirect.twist p = (A.twist p.1, R.twist p.2) := rfl
+    R.hemisemidirect.twist p = (A.twist p.1, R.twist p.2) := by rfl
 
 end Hemisemidirect
 
@@ -308,6 +308,12 @@ def IsEmbeddingTensor {A : ThreeHomLieAlgebra K L} (R : ThreeHomLieRep A V) (T :
   (∀ u : V, T (R.twist u) = A.twist (T u)) ∧
   (∀ u v w : V, A.br (T u) (T v) (T w) = T (R.act (T u) (T v) w))
 
+lemma isEmbeddingTensor_iff {A : ThreeHomLieAlgebra K L} (R : ThreeHomLieRep A V)
+    (T : V →ₗ[K] L) :
+    IsEmbeddingTensor R T ↔
+      (∀ u : V, T (R.twist u) = A.twist (T u)) ∧
+      (∀ u v w : V, A.br (T u) (T v) (T w) = T (R.act (T u) (T v) w)) := by rfl
+
 /-- An embedding tensor on a 3-Hom-Lie algebra `(L, [·, ·, ·], α)` with respect to a representation
 `(V; ρ, β)` is a `K`-linear map `T : V →ₗ[K] L` satisfying `T ∘ β = α ∘ T` and
 `[Tu, Tv, Tw] = T(ρ(Tu, Tv)w)`. -/
@@ -386,7 +392,7 @@ theorem isEmbeddingTensor_iff_graph_isSubalgebra {A : ThreeHomLieAlgebra K L}
 
 /-- The induced trilinear bracket `[u, v, w]_T = ρ(Tu, Tv)w` on `V` associated to an embedding
 tensor `T`. -/
-def EmbeddingTensor.inducedBracket {A : ThreeHomLieAlgebra K L} {R : ThreeHomLieRep A V}
+@[expose] def EmbeddingTensor.inducedBracket {A : ThreeHomLieAlgebra K L} {R : ThreeHomLieRep A V}
     (T : EmbeddingTensor A R) : V →ₗ[K] V →ₗ[K] V →ₗ[K] V where
   toFun u :=
     { toFun := fun v ↦ R.act (T u) (T v)
@@ -405,12 +411,12 @@ def EmbeddingTensor.inducedBracket {A : ThreeHomLieAlgebra K L} {R : ThreeHomLie
 @[simp]
 lemma EmbeddingTensor.inducedBracket_apply {A : ThreeHomLieAlgebra K L} {R : ThreeHomLieRep A V}
     (T : EmbeddingTensor A R) (u v w : V) :
-    T.inducedBracket u v w = R.act (T u) (T v) w := rfl
+    T.inducedBracket u v w = R.act (T u) (T v) w := by rfl
 
 /-- An embedding tensor `T` induces a 3-Hom-Leibniz algebra structure `(V, [·, ·, ·]_T, β)` on `V`
 with `[u, v, w]_T = ρ(Tu, Tv)w`. -/
-def EmbeddingTensor.inducedThreeHomLeibniz {A : ThreeHomLieAlgebra K L} {R : ThreeHomLieRep A V}
-    (T : EmbeddingTensor A R) : ThreeHomLeibnizAlgebra K V where
+@[expose] def EmbeddingTensor.inducedThreeHomLeibniz {A : ThreeHomLieAlgebra K L}
+    {R : ThreeHomLieRep A V} (T : EmbeddingTensor A R) : ThreeHomLeibnizAlgebra K V where
   bracket := T.inducedBracket
   twist := R.twist
   map_bracket := fun u v w ↦ by
@@ -445,12 +451,12 @@ def EmbeddingTensor.inducedThreeHomLeibniz {A : ThreeHomLieAlgebra K L} {R : Thr
 @[simp]
 lemma EmbeddingTensor.inducedThreeHomLeibniz_bracket {A : ThreeHomLieAlgebra K L}
     {R : ThreeHomLieRep A V} (T : EmbeddingTensor A R) (u v w : V) :
-    T.inducedThreeHomLeibniz.bracket u v w = R.act (T u) (T v) w := rfl
+    T.inducedThreeHomLeibniz.bracket u v w = R.act (T u) (T v) w := by rfl
 
 @[simp]
 lemma EmbeddingTensor.inducedThreeHomLeibniz_twist {A : ThreeHomLieAlgebra K L}
     {R : ThreeHomLieRep A V} (T : EmbeddingTensor A R) :
-    T.inducedThreeHomLeibniz.twist = R.twist := rfl
+    T.inducedThreeHomLeibniz.twist = R.twist := by rfl
 
 /-- Any embedding tensor `T` is a homomorphism of 3-Hom-Leibniz algebras from `(V, [·, ·, ·]_T, β)`
 to `(L, [·, ·, ·], α)`. -/
@@ -531,7 +537,7 @@ def EmbeddingTensor.idAdjoint (A : ThreeHomLieAlgebra K L) :
 
 @[simp]
 lemma EmbeddingTensor.idAdjoint_apply (A : ThreeHomLieAlgebra K L) (x : L) :
-    EmbeddingTensor.idAdjoint A x = x := rfl
+    EmbeddingTensor.idAdjoint A x = x := by rfl
 
 /-- A derivation of a 3-Hom-Lie algebra `(L, [·, ·, ·], α)` is a linear map `D : L →ₗ[K] L`
 commuting with `α` and satisfying `D([x, y, z]) = [Dx, y, z] + [x, Dy, z] + [x, y, Dz]`. -/
@@ -555,7 +561,7 @@ def EmbeddingTensor.ofSquareZeroDerivation (A : ThreeHomLieAlgebra K L) (D : L �
 @[simp]
 lemma EmbeddingTensor.ofSquareZeroDerivation_apply (A : ThreeHomLieAlgebra K L) (D : L →ₗ[K] L)
     (hD : A.IsDerivation D) (hsq : D.comp D = 0) (u : L) :
-    EmbeddingTensor.ofSquareZeroDerivation A D hD hsq u = D u := rfl
+    EmbeddingTensor.ofSquareZeroDerivation A D hD hsq u = D u := by rfl
 
 /-- If `f : V →ₗ[K] L` satisfies `α(f(u)) = f(β(u))` and `f(ρ(x, f(u))v) = [x, f(u), f(v)]` for
 all `x ∈ L` and `u, v ∈ V`, then `f` is an embedding tensor on `A` with respect to `(V; ρ, β)`. -/
@@ -617,12 +623,12 @@ def ThreeHomLieAlgebra.piAdjointRep (A : ThreeHomLieAlgebra K L) (n : ℕ) :
 @[simp]
 lemma ThreeHomLieAlgebra.piAdjointRep_act (A : ThreeHomLieAlgebra K L) (n : ℕ)
     (x y : L) (v : Fin n → L) (i : Fin n) :
-    (A.piAdjointRep n).act x y v i = A.br x y (v i) := rfl
+    (A.piAdjointRep n).act x y v i = A.br x y (v i) := by rfl
 
 @[simp]
 lemma ThreeHomLieAlgebra.piAdjointRep_twist (A : ThreeHomLieAlgebra K L) (n : ℕ)
     (v : Fin n → L) (i : Fin n) :
-    (A.piAdjointRep n).twist v i = A.twist (v i) := rfl
+    (A.piAdjointRep n).twist v i = A.twist (v i) := by rfl
 
 /-- The summation map `T(x₁, ..., xₙ) = ∑ i, xᵢ` is an embedding tensor on `A` with respect to
 `(⊕ⁿ L; ρ, ⊕ⁿ α)`. -/
@@ -641,7 +647,7 @@ def EmbeddingTensor.sumPiAdjoint (A : ThreeHomLieAlgebra K L) (n : ℕ) :
 
 @[simp]
 lemma EmbeddingTensor.sumPiAdjoint_apply (A : ThreeHomLieAlgebra K L) (n : ℕ) (v : Fin n → L) :
-    EmbeddingTensor.sumPiAdjoint A n v = ∑ i : Fin n, v i := rfl
+    EmbeddingTensor.sumPiAdjoint A n v = ∑ i : Fin n, v i := by rfl
 
 /-- The `i`-th coordinate projection `Tᵢ(x₁, ..., xₙ) = xᵢ` is an embedding tensor on `A` with
 respect to `(⊕ⁿ L; ρ, ⊕ⁿ α)`. -/
@@ -654,7 +660,7 @@ def EmbeddingTensor.projPiAdjoint (A : ThreeHomLieAlgebra K L) (n : ℕ) (i : Fi
 @[simp]
 lemma EmbeddingTensor.projPiAdjoint_apply (A : ThreeHomLieAlgebra K L) (n : ℕ) (i : Fin n)
     (v : Fin n → L) :
-    EmbeddingTensor.projPiAdjoint A n i v = v i := rfl
+    EmbeddingTensor.projPiAdjoint A n i v = v i := by rfl
 
 end Examples
 

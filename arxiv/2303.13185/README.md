@@ -1,7 +1,9 @@
 # Kolmogorov's Last Discovery? (Kolmogorov and Algorithmic Statistics)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, intermediate propositions, and main theorems
-in **arXiv:2303.13185v1**.
+in **arXiv:2303.13185v2**.
 
 ## Source & Attribution
 
@@ -10,7 +12,7 @@ in **arXiv:2303.13185v1**.
 - **Authors**: Alexey Semenov, Alexander Shen, and Nikolay Vereshchagin
 - **Copyright**: Copyright © 2023 Alexey Semenov, Alexander Shen, Nikolay Vereshchagin (retained
   under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2303.13185 (`arXiv:2303.13185v1`, submitted March 23, 2023; arXiv
+- **Source**: https://arxiv.org/abs/2303.13185 (`arXiv:2303.13185v2`, submitted March 23, 2023; arXiv
   metadata also lists an updated date of October 17, 2023, and this formalization pins the staged
   `v1` source under `arXiv:2303.13185`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
@@ -21,13 +23,13 @@ in **arXiv:2303.13185v1**.
   Liability) of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2303_13185/` and
   the companion `README.md` file constitute an AI-generated formalization adapted from
-  `arXiv:2303.13185v1`, translating the paper's mathematical definitions, propositions, and
+  `arXiv:2303.13185v2`, translating the paper's mathematical definitions, propositions, and
   theorems into machine-checked Lean 4 proofs. No endorsement by or affiliation with the original
   authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-- Throughout `arXiv:2303.13185v1` (following Kolmogorov's 1965 convention noted in Section 1),
+- Throughout `arXiv:2303.13185v2` (following Kolmogorov's 1965 convention noted in Section 1),
   $K(x)$ denotes **plain** Kolmogorov complexity (`Computability.plainComplexity` on the normalized
   optimal universal plain machine `Computability.univPlainMachine`); prefix-free comparisons via
   `Computability.prefixComplexity` are also provided where relevant.
@@ -52,7 +54,7 @@ in **arXiv:2303.13185v1**.
 ## Formalization Notes
 
 1. **Domain restriction in Section 4 (`k ↦ k + H_k(x) - K(x)` vs. `min_{K(S) ≤ k} δ(x | S)`)**:
-   - **Compiled source location**: `arXiv:2303.13185v1`, Section 4
+   - **Compiled source location**: `arXiv:2303.13185v2`, Section 4
      (`kolmogorov-algorithmic-statistics.tex`, lines 591–612).
    - **Divergence & mathematical analysis**: The second curve bullet displays
      $k \mapsto k + H_k(x) - K(x)$ (`Papers.arxiv_2303_13185.rawStructureCurve`) and immediately
@@ -77,7 +79,7 @@ in **arXiv:2303.13185v1**.
        $k \le C(x)$ (`restrictedUpperGraph`):
        `Papers.arxiv_2303_13185.exists_restrictedUpperGraph_optCurve_rawStructureCurve_equiv`.
 2. **Endnote 13 coordinate shift (`(m - s, s)` vs. `(m - s, m - C(x))`)**:
-   - **Compiled source location**: `arXiv:2303.13185v1`, Endnote 13
+   - **Compiled source location**: `arXiv:2303.13185v2`, Endnote 13
      (`kolmogorov-algorithmic-statistics.tex`, lines 611–612).
    - **Divergence & mathematical analysis**: Endnote 13 describes the Gács–Tromp–Vitányi
      sublevel enumeration curve by marking $(m - s, s)$ ("complexity $m - s$ and size $s$"),
@@ -96,7 +98,7 @@ in **arXiv:2303.13185v1**.
        equivalence with `optCurve`: `Papers.arxiv_2303_13185.enumUpperGraph` and
        `Papers.arxiv_2303_13185.exists_enumUpperGraph_optCurve_equiv`.
 3. **Blum-measure invariance shift in Section 1 ($O(1)$ vs. $O(\log n)$ in $k$)**:
-   - **Compiled source location**: `arXiv:2303.13185v1`, Section 1
+   - **Compiled source location**: `arXiv:2303.13185v2`, Section 1
      (`kolmogorov-algorithmic-statistics.tex`, lines 200–206).
    - **Divergence & mathematical analysis**: Section 1 states that resource-bounded complexity at
      budget $B(k)$ becomes machine-independent up to arbitrary computable transformations of
@@ -129,7 +131,7 @@ in **arXiv:2303.13185v1**.
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2303.13185v1`) | Lean Module | Principal Declarations (`Papers.arxiv_2303_13185.*`) |
+| Paper Section (`arXiv:2303.13185v2`) | Lean Module | Principal Declarations (`Papers.arxiv_2303_13185.*`) |
 | :--- | :--- | :--- |
 | Preliminaries & Endnotes 2, 12 (Kolmogorov–Levin chain rule & mutual-information symmetry) | `PaperLib.Computability.KolmogorovComplexity.Symmetry` | `Computability.plainComplexityPair`, `Computability.plainMutualInfo`, `Computability.abs_plainComplexityPair_sub_add_le_log2`, `Computability.abs_sub_plainMutualInfo_le_log2` |
 | Section 1 (Part I): Time-bounded complexity & computational depth | `Papers/arxiv_2303_13185/ResourceBounded.lean` | `univPlainStep`, `plainComplexityBounded`, `exists_computable_slow_decompression`, `plainDepth`, `bennettDepth` |

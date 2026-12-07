@@ -1,5 +1,7 @@
 # Longest Common Subsequence with Gap Constraints (`arXiv:2304.05270`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Duncan Adamson, Maria Kosche, Tore Koß, Florin Manea, and
 Stefan Siemer, *"Longest Common Subsequence with Gap Constraints"* (`arXiv:2304.05270`), using
 the standard-basis unit-cost Word-RAM model (`Cslib.WordRAM`) and `Cslib`'s longest common

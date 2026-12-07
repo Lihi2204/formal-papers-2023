@@ -1,26 +1,28 @@
-# Improving the Model Consistency of Decentralized Federated Learning (`arXiv:2302.04083v1`)
+# Improving the Model Consistency of Decentralized Federated Learning (`arXiv:2302.04083v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Improving the Model Consistency of Decentralized Federated Learning*
 - **Author(s)**: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo Yuan, Xueqian Wang, Dacheng Tao
 - **Copyright**: Copyright © 2023 Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo Yuan, Xueqian Wang, Dacheng Tao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.04083 (`arXiv:2302.04083v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2302.04083 (`arXiv:2302.04083v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes the mathematical definitions, assumptions, preliminary mixing/drift lemmas, non-convex convergence theorems, and asymptotic rate corollaries of `arXiv:2302.04083v1` (pinned to version `v1`, matching `main.tex`).
+This directory formalizes the mathematical definitions, assumptions, preliminary mixing/drift lemmas, non-convex convergence theorems, and asymptotic rate corollaries of `arXiv:2302.04083v2` (pinned to version `v1`, matching `main.tex`).
 
 All mathematical statements in Sections 3–4 and Appendix D (`main.tex:234-496`, `main.tex:772-1247`) are formalized on canonical shared carriers (`EuclideanSpace ℝ (Fin d)`, `SimpleGraph (Fin m)`, `Matrix (Fin m) (Fin m) ℝ`, `doublyStochastic ℝ (Fin m)`, `Matrix.completeConsensus (Fin m)`, `TauCeti.HasLipschitzGrad`, `MeasureTheory.Measure`, `ProbabilityTheory.iIndepFun`, `Asymptotics.IsBigO`). Empirical evaluation sections, datasets, tables, and plots (Section 5, Tables 1–6, Figures 1–5) are empirical ML benchmarks outside the mathematical theorem scope.
 
-Several literal inequalities printed in `arXiv:2302.04083v1` fail under the stated hypotheses on valid Euclidean/graph/probability instances; repaired statements carrying exact missing hypotheses and sharp constants are proved under standard Lean axioms, and every discrepancy is paired with a compiling counterexample on genuine canonical carriers (see [Formalization Notes](#formalization-notes)).
+Several literal inequalities printed in `arXiv:2302.04083v2` fail under the stated hypotheses on valid Euclidean/graph/probability instances; repaired statements carrying exact missing hypotheses and sharp constants are proved under standard Lean axioms, and every discrepancy is paired with a compiling counterexample on genuine canonical carriers (see [Formalization Notes](#formalization-notes)).
 
 ## Formalization Notes
 
-This section records places where literal printed statements in `main.tex` (`arXiv:2302.04083v1`) require repaired hypotheses or sharp constants under standard Lean axioms, together with compiling counterexamples on canonical carriers:
+This section records places where literal printed statements in `main.tex` (`arXiv:2302.04083v2`) require repaired hypotheses or sharp constants under standard Lean axioms, together with compiling counterexamples on canonical carriers:
 
 1. **Two-point bounded-variance inequality (`main.tex:370`, Assumption 4.4)**
    - **Printed statement**: Assumption 4.4 states $\mathbb{E}_{\xi_i}\|\nabla F_i(\mathbf{y}; \xi_i) - \nabla f_i(\mathbf{x})\|^2 \le \sigma_l^2$ with independent free points $\mathbf{y}$ and $\mathbf{x}$ rather than $\mathbf{y} = \mathbf{x}$.

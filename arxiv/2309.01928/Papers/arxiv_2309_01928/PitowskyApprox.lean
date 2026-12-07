@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laszlo E. Szabo, Marton Gomori, Zalan
-   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v1),
-   https://arxiv.org/abs/2309.01928v1. Original paper copyright (c) 2025 the author(s), licensed
+   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v3),
+   https://arxiv.org/abs/2309.01928v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,12 +16,12 @@ public import Papers.arxiv_2309_01928.Defs
 import Mathlib.Tactic.Linarith
 
 /-!
-# Quantum Trace, Hilbert Marginal Bounds, and Pitowsky Approximation (`arXiv:2309.01928v1`)
+# Quantum Trace, Hilbert Marginal Bounds, and Pitowsky Approximation (`arXiv:2309.01928v3`)
 
 This module formalizes the Hilbert-space trace/projection operators, the general Hilbert marginal
 bound underlying the Theorem 9 boundary caveat, and Section 6, Lemma 8 of László E. Szabó, Márton
 Gömöri, and Zalán Gyenis, *Questionable and Unquestionable in Quantum Mechanics*
-(`arXiv:2309.01928v1`):
+(`arXiv:2309.01928v3`):
 
 1. **Pure-state rank-1 operators and quantum trace**:
    `pureStateOp`, `quantumTrace`, `quantumTrace_eq_inner`, `subspaceProjOp`,

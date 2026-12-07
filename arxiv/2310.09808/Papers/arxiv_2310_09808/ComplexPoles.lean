@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 # Inverse Z-Transforms of Rational Terms with Complex Conjugate Poles
 
 This module formalizes Section 3.3, Appendix A, and Appendix B of Vaez--Hosseini--Jamshidi
-(`arXiv:2310.09808v1`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under
+(`arXiv:2310.09808v3`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under
 standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2310.09808v1`):
+Source: `main.tex` (`arXiv:2310.09808v3`):
 
 - Theorem `\ref{f0_theorem}` (`\eqref{main_theorem}`, L242--253): `paperF0`, `paperF0_def`,
   `hasUnilateralZTransformOn_paperF0`, `eq_paperF0_of_hasUnilateralZTransformOn`.

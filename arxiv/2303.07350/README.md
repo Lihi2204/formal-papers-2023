@@ -1,14 +1,16 @@
 # Hypergeometric Identities Related to Ruijsenaars Systems (`arXiv:2303.07350`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of the mathematical content of *"Hypergeometric identities related to
 Ruijsenaars systems"* by N. Belousov, S. Derkachov, S. Kharchev, and S. Khoroshkin (*Journal of
-Algebra*, 2024; `arXiv:2303.07350v2`).
+Algebra*, 2024; `arXiv:2303.07350v3`).
 
 ## Formalization Notes
 
 During the line-by-line formalization of N. Belousov, S. Derkachov, S. Kharchev, and
 S. Khoroshkin, *"Hypergeometric identities related to Ruijsenaars systems"* (*Journal of Algebra*,
-2024, DOI `10.1016/j.jalgebra.2023.09.033`, `arXiv:2303.07350v2`), three minor typographical slips
+2024, DOI `10.1016/j.jalgebra.2023.09.033`, `arXiv:2303.07350v3`), three minor typographical slips
 in intermediate formulas of the source LaTeX (`main.tex`) were identified, refuted with concrete
 machine-checked counterexamples in Lean 4, and repaired with exact corrected statements. None of
 these typographical slips affects the validity of the paper's main theorems `(1.2)`, `(1.3)`,
@@ -87,7 +89,7 @@ these typographical slips affects the validity of the paper's main theorems `(1.
 - **Authors**: N. Belousov, S. Derkachov, S. Kharchev, S. Khoroshkin
 - **Copyright**: Copyright (c) 2024 N. Belousov, S. Derkachov, S. Kharchev, S. Khoroshkin (original
   work copyright retained by the authors)
-- **Preprint**: `arXiv:2303.07350v2` — <https://arxiv.org/abs/2303.07350>
+- **Preprint**: `arXiv:2303.07350v3` — <https://arxiv.org/abs/2303.07350>
 - **Published journal article**: *Journal of Algebra*, Volume 638, pp. 918–930 (2024), DOI:
   <https://doi.org/10.1016/j.jalgebra.2023.09.033>
 - **Source license**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —

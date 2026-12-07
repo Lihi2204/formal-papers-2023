@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,10 +16,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.Complex.HardySpace.HalfPlaneHilbert.Multipliers
 public import PaperLib.Analysis.Complex.HardySpace.ToeplitzKernel.Multiplier
-public import Papers.arxiv_2309_08306.Defs
 
 import PaperLib.Analysis.Complex.HardySpace.Beurling
+import Papers.arxiv_2309_08306.Defs
 import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -35,7 +36,7 @@ singular inner counterexample to unqualified analytic sufficiency, model-space s
 and lower-boundedness / closed-range theory of boundary-zero multipliers on
 $K_{\theta_{r,\delta}}$ and $K_{z^r \phi^\delta}$ from Sections 3 and 4 of Y. Liang and
 J. R. Partington, *Cyclic nearly invariant subspaces for semigroups of isometries*
-(`main.tex`, lines 377–390 and 424–430, arXiv:2309.08306v1), under
+(`main.tex`, lines 377–390 and 424–430, arXiv:2309.08306v2), under
 standard Lean axioms.
 
 ## Main declarations
@@ -43,14 +44,13 @@ standard Lean axioms.
   `Papers.arxiv_2309_08306.camara_partington_ker_toeplitz_iff_of_isOuterSmirnovRatio`,
   `Papers.arxiv_2309_08306.atomicSingularInner_counterexample_lem_ker`,
   `Papers.arxiv_2309_08306.crofoot_modelSpace_eq_ker_and_modelSpace`:
-  Lemma 3.9 (`\label{lem ker}`), formalized counterexample, and Remark 3.10
-  (`\label{rem model}`).
+  Lemma 3.9, formalized counterexample, and Remark 3.10.
 - `Papers.arxiv_2309_08306.IsOuterHalfPlane`,
   `Papers.arxiv_2309_08306.IsHalfPlaneCarlesonMultiplierFor`,
   `Papers.arxiv_2309_08306.isHalfPlaneCarlesonMultiplierFor_iff_isCarlesonMultiplierFor`,
   `Papers.arxiv_2309_08306.mul_ker_halfPlaneToeplitz_eq_iff_of_isUnit_multiplier`,
   `Papers.arxiv_2309_08306.crofoot_halfPlaneModelSpace`:
-  half-plane outer/Carleson transfer, Câmara–Partington, and Crofoot (`\label{prop G}`).
+  half-plane outer/Carleson transfer, Câmara–Partington, and Crofoot (Proposition 3.11).
 - `Papers.arxiv_2309_08306.toeplitz_star_mapsTo_modelSpace`,
   `Papers.arxiv_2309_08306.modelSpace_mul_orth_decomp`,
   `Papers.arxiv_2309_08306.halfPlaneModelSpace_mul`,
@@ -62,16 +62,14 @@ standard Lean axioms.
   `Papers.arxiv_2309_08306.isClosed_map_halfPlaneToeplitz_prod_halfPlaneImagZeroFactor`,
   `Papers.arxiv_2309_08306.exists_norm_le_toeplitz_prod_circle_zero_modelSpace`,
   `Papers.arxiv_2309_08306.isClosed_map_toeplitz_prod_circle_zero_modelSpace`:
-  Section 4 model-space lemmas (`\label{lem Hinfinity}`, `\label{u12}`, `\label{lem fgu}`,
-  `\label{rem fg}`) and boundary-zero lower bounds.
+  Section 4 model-space lemmas (Lemmas 4.2–4.4 and Remark 4.5) and boundary-zero lower bounds.
 
 ## Source correspondence
-`main.tex` (arXiv:2309.08306v1): Lemma 3.9 (`\label{lem ker}`,
-lines 378–379), Remark 3.10 (`\label{rem model}`, lines 382–383), Proposition 3.11 transfer
-(`\label{prop G}`, lines 386–390), and Lemmas 4.2–4.4 / Remark 4.5 (lines 426–429).
+`main.tex` (arXiv:2309.08306v2): Lemma 3.9 (lines 378–379), Remark 3.10 (lines 382–383),
+Proposition 3.11 transfer (lines 386–390), and Lemmas 4.2–4.4 / Remark 4.5 (lines 426–429).
 
 ## Formalization notes
-Lemma 3.9 (`\label{lem ker}`, `main.tex:378–379`, citing `[CaP3, Theorem 3.3]`): the
+Lemma 3.9 (`main.tex:378–379`, citing `[CaP3, Theorem 3.3]`): the
 $(\Leftarrow)$ direction requires $k$ to be an outer Smirnov ratio
 (`Hardy.IsOuterSmirnovRatio k`), not merely $k \in H(\mathbb{D})$ with holomorphic nonvanishing
 reciprocal on $\mathbb{D}$; verified by `atomicSingularInner_counterexample_lem_ker` using
@@ -356,7 +354,7 @@ theorem isHalfPlaneCarlesonMultiplierFor_def (G : ℝ → ℂ) (X : Submodule �
           ∫ y : ℝ, ‖G y * (f : Lp ℂ 2 (volume : Measure ℝ)) y‖ ^ 2 ≤ C * ‖f‖ ^ 2) := by rfl
 
 /-- Propositional characterization of `IsHalfPlaneCarlesonMultiplierFor`. -/
-@[simp, grind =] theorem isHalfPlaneCarlesonMultiplierFor_iff
+@[grind =] theorem isHalfPlaneCarlesonMultiplierFor_iff
     {G : ℝ → ℂ} {X : Submodule ℂ HalfPlaneHardy} :
     IsHalfPlaneCarlesonMultiplierFor G X ↔
       AEStronglyMeasurable G volume ∧

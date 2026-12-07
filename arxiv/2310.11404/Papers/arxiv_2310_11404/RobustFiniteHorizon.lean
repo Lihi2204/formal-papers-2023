@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Gramlich, Carsten W. Scherer, Hannah
    Häring, Christian Ebenbauer, "Synthesis of constrained robust feedback policies and model
-   predictive control", arXiv:2310.11404v1, https://arxiv.org/abs/2310.11404. Original paper
+   predictive control", arXiv:2310.11404v2, https://arxiv.org/abs/2310.11404. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ Formalization of Section 3 (Eq. (9), Eq. (11),
 Eq. (12), Eq. (10), Eq. (13),
 Eq. (14), Proposition 3.1 `prop:PreliminaryRobustInequaities`,
 Theorem 3.2 `thm:RobustPeakGainControllerSynthesis`, and Eq. (18)) of
-`arXiv:2310.11404v1` (*Synthesis of constrained robust feedback policies and model predictive
+`arXiv:2310.11404v2` (*Synthesis of constrained robust feedback policies and model predictive
 control*).
 
 ## Main declarations

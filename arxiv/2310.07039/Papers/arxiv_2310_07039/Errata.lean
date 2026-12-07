@@ -22,33 +22,44 @@ mathematical statements and proofs translated and formalized in Lean 4; no endor
 original authors is implied. See README.md.
 -/
 
+public import Mathlib.Probability.Process.Filtration
+public import Mathlib.Topology.MetricSpace.Snowflaking
 public import Papers.arxiv_2310_07039.Defs
+public import Papers.arxiv_2310_07039.RateSequence
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.MeasureTheory.Measure.Dirac.Def
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2310_07039.OnlineRateCore
 import Papers.arxiv_2310_07039.SnowflakingCover
+import TauCeti.Probability.Independence.DisjointBlocks
 import TauCeti.Probability.Independence.InfinitePi
 
 /-!
 # Source Counterexamples and Discrepancies (`README.md#formalization-notes`)
 
 Compiling counterexamples on genuine canonical carriers satisfying all standing and local
-assumptions of `arXiv:2310.07039v1` documenting three statement discrepancies in
+assumptions of `arXiv:2310.07039v1` documenting four statement discrepancies in
 `autosam.tex`:
 
-1. **Isolated points (`Theorem \ref{lemma:general}`, `Lemma \ref{lemma:lacki rule}`,
-   `Theorem \ref{thm:lacki}`)**: on `𝓧 = {0} ∪ [1, 2]` with continuous uniform noise on `[-1, 1]`
-   and nested uniformly dense grid `isoSample`, all three conclusions fail with positive
-   probability unless `𝓧` has no isolated points (`Consistency.lean`).
-2. **Quantifier order in online learning (`Corollary \ref{cor:online}`,
-   `Corollary \ref{lem:mult online}`)**: `\lim_{n → ∞} \sup_{f ∈ \overline{Lip}(L*, d, M*)} E[...]`
-   fails because the horizon `n` precedes `f` in the supremum; both deterministic-state
-   (`lem:mult online`) and stochastic-NARX (`cor:online`) counterexamples exhibit error `≥ 9` on
-   events of constant positive probability.
-3. **Un-absoluted odd moments (`Lemma \ref{lemma:tech conv equiv}`)**: for odd `p`,
+1. **Isolated points (Theorem 3.2, Lemma 5.2, Theorem 5.3)**: on `𝓧 = {0} ∪ [1, 2]` with
+   continuous uniform noise on `[-1, 1]` and nested uniformly dense grid `isoSample`, all three
+   conclusions fail with positive probability unless `𝓧` has no isolated points
+   (`Consistency.lean`).
+2. **Quantifier order in online learning (Corollary 4.1, Corollary 6.3)**:
+   $\lim_{n \to \infty} \sup_{f \in \overline{\mathrm{Lip}}(L^*, \mathfrak{d}, M^*)}$
+   $\mathbb{E}[\dots]$ fails because the horizon `n` precedes `f` in the supremum; both
+   deterministic-state (Corollary 6.3) and stochastic-NARX (Corollary 4.1) counterexamples
+   exhibit error `≥ 9` on events of constant positive probability.
+3. **Un-absoluted odd moments (Lemma C.1)**: for odd `p`,
    `E[(f(x_{n+1}) - ĝ_n(x_{n+1}))^p] = 0` for symmetric noise while `P(|...| > 1 / 2) = 1`.
+4. **Markov-style conditioning in regular sampling (Definition 4.2, Corollary 4.3)**:
+   conditioning only on `σ(x_k)` (even with `M = 1`, `N = 0`, `C = 1 / 2`, and `x_{k+1}`
+   independent of `x_k`) is strictly weaker than filtration-level `IsRegularSampling`
+   (`DoeblinSampling.lean`) and does not yield the online convergence rate `convRateSeq`.
 
 ## Main declarations
 
@@ -56,15 +67,18 @@ assumptions of `arXiv:2310.07039v1` documenting three statement discrepancies in
 - `Papers.arxiv_2310_07039.multi_online_uniform_sup_counterexample`
 - `Papers.arxiv_2310_07039.cor_online_uniform_sup_counterexample`
 - `Papers.arxiv_2310_07039.odd_power_moment_prob_equiv_counterexample`
+- `Papers.arxiv_2310_07039.markov_regularSampling_online_rate_counterexample`
 
 ## Source correspondence
 
-- `\label{lemma:general}`, `\label{thm:lacki}` (`autosam.tex:259-470`):
-  `isolated_point_general_lacki_counterexample`.
-- `\label{cor:online}` (`autosam.tex:504-510`), `\label{lem:mult online}` (`autosam.tex:744-750`):
+- Theorem 3.2 (`autosam.tex:252-257`), Lemma 5.2 (`autosam.tex:580-583`), Theorem 5.3
+  (`autosam.tex:654-657`): `isolated_point_general_lacki_counterexample`.
+- Corollary 4.1 (`autosam.tex:479-482`), Corollary 6.3 (`autosam.tex:744-750`):
   `cor_online_uniform_sup_counterexample`, `multi_online_uniform_sup_counterexample`.
-- `\label{lemma:tech conv equiv}` (`autosam.tex:1459-1472`):
+- Lemma C.1 (`autosam.tex:1459-1472`):
   `odd_power_moment_prob_equiv_counterexample`.
+- Definition 4.2, Corollary 4.3 (`autosam.tex:524-555`):
+  `markov_regularSampling_online_rate_counterexample`.
 
 ## Formalization Notes
 
@@ -72,7 +86,7 @@ See `README.md#formalization-notes` for full details on each statement discrepan
 corresponding sharp repair.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -202,6 +216,7 @@ private lemma aemeasurable_lipschitzInterp_range {Ω : Type*} [MeasurableSpace �
     AEMeasurable (fun ω ↦ lipschitzInterp I hI (fun i ↦ s i ω) (fun i ↦ y i ω) L (x ω)) P := by
   have hdist : ∀ i ∈ I, AEMeasurable (fun ω ↦ L * dist (x ω) (s i ω)) P := fun i hi ↦
     (aemeasurable_const (b := L)).mul (hx.dist (hs i hi))
+  simp only [lipschitzInterp_def, lipschitzCeiling_def, lipschitzFloor_def]
   exact ((aemeasurable_finset_inf' I hI _ fun i hi ↦ (hy i hi).add (hdist i hi)).add
     (aemeasurable_finset_sup' I hI _ fun i hi ↦ (hy i hi).sub (hdist i hi))).div_const 2
 
@@ -226,7 +241,7 @@ private lemma lipschitzInterp_le_of_ceil_floor {I : Finset ℕ} (hI : I.Nonempty
 
 end CounterexampleHelpers
 
-/-! ### Erratum 1: Isolated Points in `lemma:general`, `lemma:lacki rule`, and `thm:lacki` -/
+/-! ### 1. Isolated Points in Theorem 3.2, Lemma 5.2, and Theorem 5.3 -/
 
 section IsolatedPointErratum
 
@@ -483,7 +498,7 @@ theorem isolated_point_general_lacki_counterexample :
 
 end IsolatedPointErratum
 
-/-! ### Erratum 2: Quantifier Order in `cor:online` and `lem:mult online` -/
+/-! ### 2. Quantifier Order in Corollary 4.1 and Corollary 6.3 -/
 
 section OnlineSupOrderErratum
 
@@ -608,6 +623,7 @@ theorem multi_online_uniform_sup_counterexample :
     let y : ℕ → ℝ := fun i ↦ detCounterFn n (x i) + e i ω 0
     have hceil : lipschitzCeiling (Finset.range (n + 1)) hI x y 20 (x (n + 1)) ≤ 12 := by
       have hnI : n ∈ Finset.range (n + 1) := Finset.mem_range.mpr (Nat.lt_succ_self n)
+      rw [lipschitzCeiling_def]
       refine (Finset.inf'_le (fun i ↦ y i + 20 * dist (x (n + 1)) (x i)) hnI).trans ?_
       have hdist : dist (x (n + 1)) (x n) = 1 / 2 := by
         rw [hxn1, hxn, Real.dist_eq, abs_of_pos (by norm_num)]; norm_num
@@ -623,8 +639,8 @@ theorem multi_online_uniform_sup_counterexample :
     have hinterp := lipschitzInterp_le_of_ceil_floor hI hceil hfloor
     have hfx : detCounterFn n (x (n + 1)) = 11 := by rw [hxn1]; exact detCounterFn_one n
     dsimp [Z]
-    simp only [Finset.sum_fin_eq_sum_range, Finset.sum_range_one, Nat.lt_one_iff, ↓reduceDIte]
-    rw [hfx, abs_of_nonneg (by linarith)]; linarith
+    rw [Fin.sum_univ_one, multiLipschitzInterp_apply, hfx, abs_of_nonneg (by linarith)]
+    linarith
   have hZ_aem : AEMeasurable Z P := by
     have hterm : AEMeasurable (fun ω : ℕ → ℝ ↦ |detCounterFn n (x (n + 1)) -
         lipschitzInterp (Finset.range (n + 1)) hI x
@@ -634,7 +650,7 @@ theorem multi_online_uniform_sup_counterexample :
           (fun i _ ↦ (aemeasurable_const (b := _)).add (measurable_pi_apply i).aemeasurable)
           20 _ (aemeasurable_const (b := _))))
     refine hterm.congr (ae_of_all _ fun ω ↦ ?_)
-    dsimp [Z]; simp
+    dsimp [Z]; rw [Fin.sum_univ_one, multiLipschitzInterp_apply]
   have hZ_int : Integrable Z P := by
     refine Integrable.mono' (integrable_const 41) hZ_aem.aestronglyMeasurable ?_
     filter_upwards [hae_I] with ω hω
@@ -648,9 +664,7 @@ theorem multi_online_uniform_sup_counterexample :
       (fun u hu v hv ↦ by
         rw [Real.dist_eq, abs_le]; constructor <;> linarith [hu.1, hu.2, hv.1, hv.2])
       (show x (n + 1) ∈ Set.Icc (0 : ℝ) 1 by rw [hxn1]; simp)
-    dsimp [Z]
-    simp only [Finset.sum_fin_eq_sum_range, Finset.sum_range_one, Nat.lt_one_iff, ↓reduceDIte]
-    rw [abs_sub_comm]; linarith
+    rw [Fin.sum_univ_one, multiLipschitzInterp_apply, abs_sub_comm]; linarith
   have hle : (9 : ℝ) ≤ ∫ ω, Z ω ∂P := by
     simpa using integral_mono_ae (integrable_const 9) hZ_int hae_err
   exact hle
@@ -818,6 +832,7 @@ theorem cor_online_uniform_sup_counterexample :
     have hceil : lipschitzCeiling (Finset.range (n + 1)) hI (fun i ↦ x i ω) y 20 (x (n + 1) ω) ≤
         12 := by
       have hnI : n ∈ Finset.range (n + 1) := Finset.mem_range.mpr (Nat.lt_succ_self n)
+      rw [lipschitzCeiling_def]
       refine (Finset.inf'_le (fun i ↦ y i + 20 * dist (x (n + 1) ω) (x i ω)) hnI).trans ?_
       have hdist : dist (x (n + 1) ω) (x n ω) = 1 / 2 := by
         rw [hxn1_val, hxn_val, Real.dist_eq, abs_of_pos (by norm_num)]; norm_num
@@ -900,7 +915,7 @@ theorem cor_online_uniform_sup_counterexample :
 
 end OnlineSupOrderErratum
 
-/-! ### Erratum 3: Un-Absoluted Odd Moments in `lemma:tech conv equiv` -/
+/-! ### 3. Un-Absoluted Odd Moments in Lemma C.1 -/
 
 section OddMomentErratum
 
@@ -960,5 +975,507 @@ theorem odd_power_moment_prob_equiv_counterexample :
     linarith
 
 end OddMomentErratum
+
+/-! ### 4. Markov-Style Conditioning in Definition 4.2 and Corollary 4.3 -/
+
+section MarkovRegularSamplingErratum
+
+open Metric.Snowflaking (toSnowflaking ofSnowflaking)
+open TauCeti.Probability (blockSigma blockSigma_le blockSigma_mono measurable_blockSigma_of_mem
+  indep_blockSigma_of_disjoint iIndepFun_eval_infinitePi)
+
+private noncomputable def errUnitMeasure : Measure ℝ :=
+  volume.withDensity ((Set.Icc (0 : ℝ) 1).indicator fun _ ↦ (1 : ℝ≥0∞))
+
+private lemma isProbabilityMeasure_errUnitMeasure : IsProbabilityMeasure errUnitMeasure := by
+  refine ⟨?_⟩
+  rw [errUnitMeasure, withDensity_apply _ MeasurableSet.univ, setLIntegral_univ,
+    lintegral_indicator measurableSet_Icc, setLIntegral_const, Real.volume_Icc]
+  simp
+
+private def towerIdx (k : ℕ) : ℕ :=
+  let r := Nat.log 2 (Nat.log 2 k)
+  if 2 ≤ r ∧ k = 2 ^ (2 ^ r) then r else k % 2
+
+private lemma towerIdx_tower (m : ℕ) : towerIdx (2 ^ (2 ^ (m + 2))) = m + 2 := by
+  have hlog : Nat.log 2 (Nat.log 2 (2 ^ (2 ^ (m + 2)))) = m + 2 := by
+    rw [Nat.log_pow (by decide), Nat.log_pow (by decide)]
+  simp only [towerIdx, hlog]
+  split_ifs with h <;> [rfl; exact absurd ⟨by omega, trivial⟩ h]
+
+private lemma towerIdx_lt_of_lt {m k : ℕ} (hk : k < 2 ^ (2 ^ (m + 2))) :
+    towerIdx k < m + 2 := by
+  dsimp only [towerIdx]; split_ifs with h
+  · by_contra hm
+    have hpow : 2 ^ (2 ^ (m + 2)) ≤ 2 ^ (2 ^ (Nat.log 2 (Nat.log 2 k))) :=
+      Nat.pow_le_pow_right (by decide) (Nat.pow_le_pow_right (by decide) (by omega))
+    omega
+  · exact (Nat.mod_lt k (by decide : 0 < 2)).trans_le (by omega)
+
+private lemma even_two_pow_two_pow {r : ℕ} (_hr : 2 ≤ r) : Even (2 ^ (2 ^ r)) := by
+  have hpos : 0 < 2 ^ r := pow_pos (by decide) r
+  rw [← Nat.sub_add_cancel hpos, pow_succ' (2 : ℕ)]; exact even_two_mul _
+
+private lemma towerIdx_ne_succ (k : ℕ) : towerIdx k ≠ towerIdx (k + 1) := by
+  dsimp only [towerIdx]; split_ifs with h1 h2 h2
+  · obtain ⟨a, ha⟩ := even_two_pow_two_pow h1.1; obtain ⟨b, hb⟩ := even_two_pow_two_pow h2.1
+    rw [← h1.2] at ha; rw [← h2.2] at hb; omega
+  · have := Nat.mod_lt (k + 1) (by decide : 0 < 2); omega
+  · have := Nat.mod_lt k (by decide : 0 < 2); omega
+  · omega
+
+private lemma hasRegularBallGeom_unitIcc :
+    let _ : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
+    HasRegularBallGeom {v : PiLp 1 (fun _ : Fin 1 ↦ ℝ) | v 0 ∈ Set.Icc (0 : ℝ) 1} := by
+  let _ : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
+  let 𝓧 : Set (PiLp 1 (fun _ : Fin 1 ↦ ℝ)) := {v | v 0 ∈ Set.Icc (0 : ℝ) 1}
+  have hcomp : IsCompact 𝓧 := by
+    have heq : 𝓧 = (fun t : ℝ ↦ WithLp.toLp 1 (fun _ : Fin 1 ↦ t)) '' Set.Icc (0 : ℝ) 1 := by
+      ext v; simp only [𝓧, Set.mem_ofPred_eq, Set.mem_image]
+      exact ⟨fun hv ↦ ⟨v 0, hv, by ext i; fin_cases i; rfl⟩, fun ⟨t, ht, htv⟩ ↦ htv ▸ ht⟩
+    rw [heq]
+    exact isCompact_Icc.image
+      ((PiLp.continuousLinearEquiv 1 ℝ (fun _ : Fin 1 ↦ ℝ)).symm.continuous.comp
+        (continuous_pi fun _ ↦ continuous_id))
+  refine ⟨hcomp, fun _ hx _ hy c₁ c₂ hc₁ hc₂ hsum ↦ (convex_Icc (0 : ℝ) 1) hx hy hc₁ hc₂ hsum,
+    1, zero_lt_one, 1 / 4, ⟨by norm_num, by norm_num⟩, fun x hx r hr ↦ ?_⟩
+  have hball_vol : haarPiLp 1 1 (Metric.ball x r) = ENNReal.ofReal (2 * r) := by
+    have hpre : (WithLp.toLp 1) ⁻¹' Metric.ball x r =
+        Set.pi Set.univ fun _ : Fin 1 ↦ Set.Ioo (x 0 - r) (x 0 + r) := by
+      ext w
+      simp only [Set.mem_preimage, Metric.mem_ball, dist_eq_norm, PiLp.norm_eq_of_L1,
+        Fin.sum_univ_one, PiLp.sub_apply, Real.norm_eq_abs, Set.mem_pi, Set.mem_univ,
+        forall_true_left, Fin.forall_fin_one, Set.mem_Ioo, abs_lt]
+      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩, fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩⟩
+    rw [haarPiLp_def, Measure.map_apply (WithLp.measurable_toLp 1 _) measurableSet_ball, hpre,
+      MeasureTheory.volume_pi_pi, Fin.prod_univ_one, Real.volume_Ioo,
+      show x 0 + r - (x 0 - r) = 2 * r by ring]
+  let lo : ℝ := if x 0 ≤ 1 / 2 then x 0 else x 0 - r / 2
+  let hi : ℝ := if x 0 ≤ 1 / 2 then x 0 + r / 2 else x 0
+  let Q : Set (PiLp 1 (fun _ : Fin 1 ↦ ℝ)) := {v | v 0 ∈ Set.Ioo lo hi}
+  have hQ_sub : Q ⊆ Metric.ball x r ∩ 𝓧 := fun y hy ↦ by
+    refine ⟨?_, ?_⟩
+    · rw [Metric.mem_ball, dist_eq_norm, PiLp.norm_eq_of_L1, Fin.sum_univ_one,
+        PiLp.sub_apply, Real.norm_eq_abs, abs_lt]
+      dsimp [Q, lo, hi] at hy
+      split_ifs at hy <;> exact ⟨by linarith [hy.1, hy.2, hr.1], by linarith [hy.1, hy.2, hr.1]⟩
+    · dsimp [Q, lo, hi, 𝓧] at hy ⊢
+      split_ifs at hy <;> [exact ⟨by linarith [hx.1, hy.1], by linarith [hy.2, hr.2]⟩;
+        exact ⟨by linarith [hy.1, hr.2], by linarith [hx.2, hy.2]⟩]
+  have hQ_vol : haarPiLp 1 1 Q = ENNReal.ofReal (r / 2) := by
+    have hQm : MeasurableSet Q :=
+      measurableSet_Ioo.preimage (PiLp.continuous_apply 1 _ 0).measurable
+    have hpre : (WithLp.toLp 1) ⁻¹' Q = Set.pi Set.univ fun _ : Fin 1 ↦ Set.Ioo lo hi := by
+      ext w
+      simp only [Q, Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ,
+        forall_true_left, Fin.forall_fin_one]
+    rw [haarPiLp_def, Measure.map_apply (WithLp.measurable_toLp 1 _) hQm, hpre,
+      MeasureTheory.volume_pi_pi, Fin.prod_univ_one, Real.volume_Ioo,
+      show hi - lo = r / 2 by dsimp [lo, hi]; split_ifs <;> ring]
+  have hball_toReal : (haarPiLp 1 1 (Metric.ball x r)).toReal = 2 * r := by
+    rw [hball_vol, ENNReal.toReal_ofReal (by linarith [hr.1])]
+  have hQ_toReal : (haarPiLp 1 1 Q).toReal = r / 2 := by
+    rw [hQ_vol, ENNReal.toReal_ofReal (by linarith [hr.1])]
+  have hfin : haarPiLp 1 1 (Metric.ball x r) ≠ ⊤ := hball_vol ▸ ENNReal.ofReal_ne_top
+  have hfin_inter : haarPiLp 1 1 (Metric.ball x r ∩ 𝓧) ≠ ⊤ :=
+    ((measure_mono Set.inter_subset_left).trans_lt hfin.lt_top).ne
+  have hmono := (ENNReal.toReal_mono hfin_inter (measure_mono hQ_sub)).trans_eq' hQ_toReal
+  linarith only [hball_toReal, hmono]
+
+/-- Markov-style conditioning on `σ(x_k)` alone (`P(x_{k + 1} ∈ A | x_k) = μ(A) > (1 / 2) μ(A)`,
+even with stride `M = 1`, `N = 0`, `x_{k + 1}` independent of `x_k`, and `IsRegularSampling`
+conditional probabilities satisfied on all events generated by `x_k`), together with causal
+adaptedness of `(x_k)` and `(e_k)` to filtration `ℱ`, `HasRegularBallGeom [0, 1]`,
+`IsBoundaryNoise e P 1 1`, and a bounded `32`-Lipschitz function `f` on `[0, 1]`, does NOT imply
+`convRateSeq 1 1 1 n` convergence of the online Lipschitz interpolator.
+Demonstrates why `DoeblinSampling.IsRegularSampling` requires conditioning on all `ℱ k`-measurable
+events rather than `σ(x_k)` alone (Definition 4.2, Corollary 4.3). -/
+theorem markov_regularSampling_online_rate_counterexample :
+    ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : Measure Ω) (ℱ : Filtration ℕ mΩ)
+      (x : ℕ → Ω → PiLp 1 (fun _ : Fin 1 ↦ ℝ)) (e : ℕ → Ω → ℝ)
+      (𝓧bar : Set (PiLp 1 (fun _ : Fin 1 ↦ ℝ)))
+      (f : PiLp 1 (fun _ : Fin 1 ↦ ℝ) → ℝ),
+      IsProbabilityMeasure P ∧ @HasRegularBallGeom 1 1 ⟨le_rfl⟩ 𝓧bar ∧
+      (∀ k, Measurable[ℱ k] (x k)) ∧ (∀ k, ∀ᵐ ω ∂P, x k ω ∈ 𝓧bar) ∧
+      (∀ k, Measurable[ℱ (k + 1)] (e k)) ∧
+      (∀ k, Indep (ℱ k) (MeasurableSpace.comap (e k) inferInstance) P) ∧
+      IsBoundaryNoise e P 1 1 ∧
+      (∀ k, ∀ B : Set (PiLp 1 (fun _ : Fin 1 ↦ ℝ)), MeasurableSet B →
+        ∀ A ⊆ 𝓧bar, MeasurableSet A →
+          P.real (x k ⁻¹' B ∩ {ω | x (k + 1) ω ∈ A}) =
+            (haarPiLp 1 1 A).toReal * P.real (x k ⁻¹' B)) ∧
+      (∀ k, ∀ B : Set (PiLp 1 (fun _ : Fin 1 ↦ ℝ)), MeasurableSet B →
+        ∀ A ⊆ 𝓧bar, MeasurableSet A →
+          (1 / 2 : ℝ) * (haarPiLp 1 1 A).toReal * P.real (x k ⁻¹' B) ≤
+            P.real (x k ⁻¹' B ∩ {ω | x (k + 1) ω ∈ A})) ∧
+      LipschitzOnWith 32 (f ∘ ofSnowflaking)
+        (toSnowflaking '' 𝓧bar :
+          Set (Metric.Snowflaking (PiLp 1 (fun _ : Fin 1 ↦ ℝ)) 1 zero_lt_one le_rfl)) ∧
+      ¬ ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ n in atTop, (convRateSeq 1 1 1 n)⁻¹ *
+        ∫ ω, |f (x (n + 1) ω) - lipschitzInterp
+          (X := Metric.Snowflaking (PiLp 1 (fun _ : Fin 1 ↦ ℝ)) 1 zero_lt_one le_rfl)
+          (Finset.range (n + 1)) ⟨0, Finset.mem_range.mpr (Nat.succ_pos n)⟩
+          (fun i ↦ toSnowflaking (x i ω)) (fun i ↦ f (x i ω) + e i ω) 32
+          (toSnowflaking (x (n + 1) ω))| ∂P ≤ C := by
+  let _ : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
+  have hμ_unit : IsProbabilityMeasure errUnitMeasure := isProbabilityMeasure_errUnitMeasure
+  have hμ_unif : IsProbabilityMeasure errUnifMeasure := isProbabilityMeasure_errUnifMeasure
+  let μ_coord : ℕ → Measure ℝ := fun n ↦ if Even n then errUnitMeasure else errUnifMeasure
+  have hμ_coord : ∀ n, IsProbabilityMeasure (μ_coord n) := fun n ↦ by
+    dsimp [μ_coord]; split_ifs <;> assumption
+  let P : Measure (ℕ → ℝ) := Measure.infinitePi μ_coord
+  have hP : IsProbabilityMeasure P := by dsimp [P]; infer_instance
+  let Z : ℕ → (ℕ → ℝ) → ℝ := fun n ω ↦ ω n
+  have hZ_indep : iIndepFun Z P := iIndepFun_eval_infinitePi μ_coord
+  have hZ_map : ∀ n, Measure.map (Z n) P = μ_coord n :=
+    fun n ↦ Measure.infinitePi_map_eval μ_coord n
+  let S_filt : ℕ → Set ℕ := fun k ↦ {n | Even n ∨ n < 2 * k}
+  let ℱ : Filtration ℕ inferInstance := ⟨fun k ↦ blockSigma Z (S_filt k),
+    fun _ _ hkl ↦ blockSigma_mono fun _ hn ↦ hn.imp id (fun h ↦ lt_of_lt_of_le h (by omega)),
+    fun _ ↦ blockSigma_le _ fun i _ ↦ measurable_pi_apply i⟩
+  let x : ℕ → (ℕ → ℝ) → PiLp 1 (fun _ : Fin 1 ↦ ℝ) :=
+    fun k ω ↦ WithLp.toLp 1 (fun _ : Fin 1 ↦ ω (2 * towerIdx k))
+  let e : ℕ → (ℕ → ℝ) → ℝ := fun k ω ↦ ω (2 * k + 1)
+  let 𝓧bar : Set (PiLp 1 (fun _ : Fin 1 ↦ ℝ)) := {v | v 0 ∈ Set.Icc (0 : ℝ) 1}
+  let f : PiLp 1 (fun _ : Fin 1 ↦ ℝ) → ℝ := fun v ↦ 32 * max 0 (1 / 8 - |v 0 - 1 / 2|)
+  have hx_meas : ∀ k, Measurable[ℱ k] (x k) := fun k ↦ by
+    have hev : 2 * towerIdx k ∈ S_filt k := Or.inl (even_two_mul (towerIdx k))
+    exact (WithLp.measurable_toLp 1 _).comp
+      ((@measurable_pi_iff (ℕ → ℝ) (Fin 1) (fun _ ↦ ℝ) (ℱ k) _ _).mpr fun _ ↦
+        measurable_blockSigma_of_mem (Z := Z) (S := S_filt k) hev)
+  have heven_map : ∀ j : ℕ, Measure.map (Z (2 * j)) P = errUnitMeasure := fun j ↦ by
+    rw [hZ_map (2 * j)]; dsimp [μ_coord]; simp only [even_two_mul j, ↓reduceIte]
+  have hodd_map : ∀ k : ℕ, Measure.map (e k) P = errUnifMeasure := fun k ↦ by
+    change Measure.map (Z (2 * k + 1)) P = _
+    rw [hZ_map (2 * k + 1)]; dsimp [μ_coord]
+    simp only [Nat.not_even_iff_odd.mpr (odd_two_mul_add_one k), ↓reduceIte]
+  have hx_mem : ∀ k, ∀ᵐ ω ∂P, x k ω ∈ 𝓧bar := fun k ↦ by
+    rw [ae_iff, show {ω : ℕ → ℝ | ¬ x k ω ∈ 𝓧bar} =
+        Z (2 * towerIdx k) ⁻¹' (Set.Icc (0 : ℝ) 1)ᶜ from rfl,
+      ← Measure.map_apply (measurable_pi_apply _) isClosed_Icc.measurableSet.compl,
+      heven_map (towerIdx k), errUnitMeasure, withDensity_apply _ isClosed_Icc.measurableSet.compl]
+    exact le_antisymm ((setLIntegral_mono' isClosed_Icc.measurableSet.compl fun t ht ↦
+      (Set.indicator_of_notMem ht _).le).trans (by simp)) bot_le
+  have he_meas : ∀ k, Measurable[ℱ (k + 1)] (e k) := fun k ↦
+    measurable_blockSigma_of_mem (Z := Z) (S := S_filt (k + 1)) (Or.inr (by omega))
+  have he_indep : ∀ k, Indep (ℱ k) (MeasurableSpace.comap (e k) inferInstance) P := fun k ↦
+    indep_of_indep_of_le_right (indep_blockSigma_of_disjoint hZ_indep measurable_pi_apply
+      (Set.disjoint_singleton_right.mpr fun h ↦ by rcases h with ⟨r, hr⟩ | hlt <;> omega))
+      (measurable_blockSigma_of_mem (Z := Z) (i := 2 * k + 1) (Set.mem_singleton _)).comap_le
+  have he_noise : IsBoundaryNoise e P 1 1 :=
+    isBoundaryNoise_of_uniform one_pos (hZ_indep.precomp fun _ _ h ↦ by omega)
+      (fun k ↦ measurable_pi_apply (2 * k + 1)) fun k ↦ by
+        rw [hodd_map k]; simp [errUnifMeasure, one_div]
+  have hx_prob : ∀ k, ∀ A ⊆ 𝓧bar, MeasurableSet A → P (x (k + 1) ⁻¹' A) = haarPiLp 1 1 A := by
+    intro k A hA𝓧 hAm
+    let A₀ : Set ℝ := (fun t : ℝ ↦ WithLp.toLp 1 (fun _ : Fin 1 ↦ t)) ⁻¹' A
+    have hA₀_m : MeasurableSet A₀ :=
+      (hAm.preimage (WithLp.measurable_toLp 1 _)).preimage
+        (measurable_pi_iff.mpr fun _ ↦ measurable_id)
+    have hZ_m : Measurable (Z (2 * towerIdx (k + 1))) := measurable_pi_apply _
+    have hpre_eq : (WithLp.toLp 1) ⁻¹' A = (MeasurableEquiv.funUnique (Fin 1) ℝ) ⁻¹' A₀ := by
+      ext w; simp only [A₀, Set.mem_preimage]
+      rw [show (fun _ : Fin 1 ↦ (MeasurableEquiv.funUnique (Fin 1) ℝ) w) = w from
+        funext fun i ↦ by fin_cases i; rfl]
+    have hvol_eq : volume ((MeasurableEquiv.funUnique (Fin 1) ℝ) ⁻¹' A₀) = volume A₀ :=
+      (volume_preserving_funUnique (Fin 1) ℝ).measure_preimage hA₀_m.nullMeasurableSet
+    have hdens : ∫⁻ t in A₀, (Set.Icc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ≥0∞)) t ∂volume =
+        ∫⁻ _ in A₀, (1 : ℝ≥0∞) ∂volume :=
+      setLIntegral_congr_fun hA₀_m fun t ht ↦ by
+        have htI : t ∈ Set.Icc (0 : ℝ) 1 := hA𝓧 ht
+        rw [Set.indicator_of_mem htI]
+    rw [show x (k + 1) ⁻¹' A = Z (2 * towerIdx (k + 1)) ⁻¹' A₀ from rfl,
+      ← Measure.map_apply hZ_m hA₀_m, heven_map, errUnitMeasure, withDensity_apply _ hA₀_m,
+      hdens, setLIntegral_one, haarPiLp_def, Measure.map_apply (WithLp.measurable_toLp 1 _) hAm,
+      hpre_eq, hvol_eq]
+  have hmarkov : ∀ k, ∀ B : Set (PiLp 1 (fun _ : Fin 1 ↦ ℝ)), MeasurableSet B →
+      ∀ A ⊆ 𝓧bar, MeasurableSet A →
+        P.real (x k ⁻¹' B ∩ {ω | x (k + 1) ω ∈ A}) =
+          (haarPiLp 1 1 A).toReal * P.real (x k ⁻¹' B) := by
+    intro k B hBm A hA𝓧 hAm
+    have hind : IndepFun (x k) (x (k + 1)) P := by
+      have hne : 2 * towerIdx k ≠ 2 * towerIdx (k + 1) := fun h ↦ towerIdx_ne_succ k (by omega)
+      have hcomp : Measurable (fun t : ℝ ↦ WithLp.toLp 1 (fun _ : Fin 1 ↦ t)) :=
+        (WithLp.measurable_toLp 1 _).comp (measurable_pi_iff.mpr fun _ ↦ measurable_id)
+      exact (hZ_indep.indepFun hne).comp hcomp hcomp
+    have hinter := hind.measure_inter_preimage_eq_mul B A hBm hAm
+    rw [Measure.real, show {ω | x (k + 1) ω ∈ A} = x (k + 1) ⁻¹' A from rfl, hinter,
+      hx_prob k A hA𝓧 hAm, ENNReal.toReal_mul, mul_comm, Measure.real]
+  have hf_lip : LipschitzOnWith 32 (f ∘ ofSnowflaking)
+      (toSnowflaking '' 𝓧bar :
+        Set (Metric.Snowflaking (PiLp 1 (fun _ : Fin 1 ↦ ℝ)) 1 zero_lt_one le_rfl)) := by
+    refine (LipschitzWith.of_dist_le_mul fun u v ↦ ?_).lipschitzOnWith
+    rw [NNReal.coe_ofNat, Function.comp_apply, Function.comp_apply, Real.dist_eq]
+    have hduv : |ofSnowflaking u 0 - ofSnowflaking v 0| = dist u v := by
+      change |ofSnowflaking u 0 - ofSnowflaking v 0| =
+        dist (toSnowflaking (ofSnowflaking u)) (toSnowflaking (ofSnowflaking v))
+      rw [Metric.Snowflaking.dist_toSnowflaking_toSnowflaking, Real.rpow_one, dist_eq_norm,
+        PiLp.norm_eq_of_L1, Fin.sum_univ_one, PiLp.sub_apply, Real.norm_eq_abs]
+    dsimp only [f]
+    rw [← mul_sub, abs_mul, show |(32 : ℝ)| = 32 by norm_num]
+    refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+    have h1 := ((LipschitzWith.id.const_max (0 : ℝ)).dist_le_mul
+      (1 / 8 - |ofSnowflaking u 0 - 1 / 2|) (1 / 8 - |ofSnowflaking v 0 - 1 / 2|))
+    simp only [NNReal.coe_one, one_mul, Real.dist_eq] at h1
+    refine h1.trans ?_
+    rw [show (1 / 8 - |ofSnowflaking u 0 - 1 / 2|) - (1 / 8 - |ofSnowflaking v 0 - 1 / 2|) =
+        -(|ofSnowflaking u 0 - 1 / 2| - |ofSnowflaking v 0 - 1 / 2|) by ring, abs_neg, ← hduv]
+    simpa [sub_sub_sub_cancel_right] using
+      abs_abs_sub_abs_le_abs_sub (ofSnowflaking u 0 - 1 / 2) (ofSnowflaking v 0 - 1 / 2)
+  refine ⟨ℕ → ℝ, inferInstance, P, ℱ, x, e, 𝓧bar, f, hP, hasRegularBallGeom_unitIcc,
+    hx_meas, hx_mem, he_meas, he_indep, he_noise, hmarkov, fun k B hB A hA𝓧 hAm ↦ ?_,
+    hf_lip, ?_⟩
+  · rw [hmarkov k B hB A hA𝓧 hAm]
+    exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_left ENNReal.toReal_nonneg (by norm_num))
+      ENNReal.toReal_nonneg
+  · rintro ⟨C, _, hC⟩
+    rw [Filter.eventually_atTop] at hC; obtain ⟨N₀, hN₀⟩ := hC
+    have hf_range : ∀ v, 0 ≤ f v ∧ f v ≤ 4 := fun v ↦ by
+      dsimp only [f]
+      refine ⟨mul_nonneg (by norm_num) (le_max_left _ _), ?_⟩
+      have : max 0 (1 / 8 - |v 0 - 1 / 2|) ≤ 1 / 8 :=
+        max_le (by norm_num) (by linarith [abs_nonneg (v 0 - 1 / 2)])
+      linarith
+    have hmain : ∀ m : ℕ, 3 ≤ m → N₀ ≤ 2 ^ (2 ^ (m + 2)) - 1 →
+        (9 / 65536 : ℝ) * ((3 / 2 : ℝ) ^ m) ≤ C := by
+      intro m hm hmN
+      let n : ℕ := 2 ^ (2 ^ (m + 2)) - 1
+      have hpow_ge : 2 ^ (8 * m + 1) ≤ 2 ^ (2 ^ (m + 2)) := by
+        refine Nat.pow_le_pow_right (by decide) ?_
+        clear hN₀ hmN; induction m, hm using Nat.le_induction with
+        | base => decide | succ k _ ih => rw [pow_succ']; omega
+      have hn_ge : 2 ^ (8 * m) ≤ n := by dsimp [n]; rw [pow_succ'] at hpow_ge; omega
+      have hn_succ : n + 1 = 2 ^ (2 ^ (m + 2)) :=
+        Nat.sub_add_cancel (Nat.one_le_pow _ _ (by decide))
+      let S_ev : ℕ → Set ℝ := fun j ↦
+        if j = 0 then Set.Icc (23 / 64 : ℝ) (3 / 8)
+        else if j ≤ m + 1 then Set.Icc (5 / 8 : ℝ) 1 else Set.Icc (15 / 32 : ℝ) (17 / 32)
+      let E_m : Set (ℕ → ℝ) := ⋂ j ∈ Finset.range (m + 3), (Z (2 * j)) ⁻¹' S_ev j
+      have hS_meas : ∀ j, MeasurableSet (S_ev j) := fun j ↦ by
+        dsimp [S_ev]; split_ifs <;> exact measurableSet_Icc
+      have hE_meas : MeasurableSet E_m :=
+        MeasurableSet.biInter (Finset.countable_toSet (Finset.range (m + 3)))
+          fun j _ ↦ (hS_meas j).preimage (measurable_pi_apply (2 * j))
+      have hE_prob : P.real E_m = (3 / 8192 : ℝ) * ((3 / 8 : ℝ) ^ m) := by
+        have hind_ev : iIndepFun (fun j ω ↦ Z (2 * j) ω) P :=
+          hZ_indep.precomp fun i j (h : 2 * i = 2 * j) ↦ by omega
+        have hP_eq : P E_m = ∏ j ∈ Finset.range (m + 3), P ((Z (2 * j)) ⁻¹' S_ev j) :=
+          hind_ev.measure_inter_preimage_eq_mul (Finset.range (m + 3)) (sets := S_ev)
+            fun j _ ↦ hS_meas j
+        have hcomp : ∀ j, P ((Z (2 * j)) ⁻¹' S_ev j) = volume (Set.Icc (0 : ℝ) 1 ∩ S_ev j) :=
+          fun j ↦ by
+            rw [← Measure.map_apply (measurable_pi_apply (2 * j)) (hS_meas j), heven_map j,
+              errUnitMeasure, withDensity_apply _ (hS_meas j),
+              lintegral_indicator measurableSet_Icc, Measure.restrict_restrict measurableSet_Icc,
+              setLIntegral_one, Set.inter_comm]
+        have h0 : P ((Z (2 * 0)) ⁻¹' S_ev 0) = ENNReal.ofReal (1 / 64 : ℝ) := by
+          rw [hcomp 0]; dsimp [S_ev]
+          rw [Set.inter_eq_right.mpr (Set.Icc_subset_Icc (by norm_num) (by norm_num)),
+            Real.volume_Icc]; norm_num
+        have hm2 : P ((Z (2 * (m + 2))) ⁻¹' S_ev (m + 2)) = ENNReal.ofReal (1 / 16 : ℝ) := by
+          rw [hcomp (m + 2)]; dsimp [S_ev]; split_ifs <;> try omega
+          rw [Set.inter_eq_right.mpr (Set.Icc_subset_Icc (by norm_num) (by norm_num)),
+            Real.volume_Icc]; norm_num
+        have hmid : ∀ j ∈ Finset.Icc 1 (m + 1),
+            P ((Z (2 * j)) ⁻¹' S_ev j) = ENNReal.ofReal (3 / 8 : ℝ) := fun j hj ↦ by
+          rw [Finset.mem_Icc] at hj; rw [hcomp j]; dsimp [S_ev]; split_ifs <;> try omega
+          rw [Set.inter_eq_right.mpr (Set.Icc_subset_Icc (by norm_num) (by norm_num)),
+            Real.volume_Icc]; norm_num
+        rw [Measure.real, hP_eq, show Finset.range (m + 3) = insert (m + 2) (Finset.range (m + 2))
+            from Finset.range_add_one, Finset.prod_insert Finset.notMem_range_self,
+          show Finset.range (m + 2) = insert 0 (Finset.Icc 1 (m + 1)) from by
+            ext j; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]; omega,
+          Finset.prod_insert (by simp), h0, hm2, Finset.prod_congr rfl hmid, Finset.prod_const,
+          Nat.card_Icc, show m + 1 + 1 - 1 = m + 1 by omega, ENNReal.toReal_mul,
+          ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_ofReal (by norm_num),
+          ENNReal.toReal_ofReal (by norm_num), ENNReal.toReal_ofReal (by norm_num)]
+        ring
+      have hI : (Finset.range (n + 1)).Nonempty := ⟨0, Finset.mem_range.mpr (Nat.succ_pos n)⟩
+      let S := Metric.Snowflaking (PiLp 1 (fun _ : Fin 1 ↦ ℝ)) 1 zero_lt_one le_rfl
+      let G : (ℕ → ℝ) → ℝ := fun ω ↦ |f (x (n + 1) ω) - lipschitzInterp (X := S)
+        (Finset.range (n + 1)) hI (fun i ↦ toSnowflaking (x i ω)) (fun i ↦ f (x i ω) + e i ω) 32
+        (toSnowflaking (x (n + 1) ω))|
+      have hx_m : ∀ k, Measurable (x k) := fun k ↦ (hx_meas k).mono (ℱ.le k) le_rfl
+      have he_m : ∀ k, Measurable (e k) := fun k ↦ measurable_pi_apply (2 * k + 1)
+      have hf_m : Measurable f := by dsimp [f]; fun_prop
+      have hG_aem : AEMeasurable G P := by
+        have hdist_m : ∀ i ∈ Finset.range (n + 1),
+            AEMeasurable (fun ω ↦ dist (toSnowflaking (x (n + 1) ω) : S)
+              (toSnowflaking (x i ω))) P := fun i _ ↦ by
+          simpa only [Metric.Snowflaking.dist_toSnowflaking_toSnowflaking, Real.rpow_one] using
+            ((hx_m (n + 1)).dist (hx_m i)).aemeasurable
+        have hy_m : ∀ i ∈ Finset.range (n + 1), AEMeasurable (fun ω ↦ f (x i ω) + e i ω) P :=
+          fun i _ ↦ ((hf_m.comp (hx_m i)).add (he_m i)).aemeasurable
+        have him : AEMeasurable (fun ω ↦ lipschitzInterp (X := S) (Finset.range (n + 1)) hI
+            (fun i ↦ toSnowflaking (x i ω)) (fun i ↦ f (x i ω) + e i ω) 32
+            (toSnowflaking (x (n + 1) ω))) P := by
+          simp only [lipschitzInterp_def, lipschitzCeiling_def, lipschitzFloor_def]
+          exact ((aemeasurable_finset_inf' (Finset.range (n + 1)) hI
+              (fun i ω ↦ (f (x i ω) + e i ω) +
+                32 * dist (toSnowflaking (x (n + 1) ω) : S) (toSnowflaking (x i ω)))
+              fun i hi ↦ (hy_m i hi).add ((hdist_m i hi).const_mul 32)).add
+            (aemeasurable_finset_sup' (Finset.range (n + 1)) hI
+              (fun i ω ↦ (f (x i ω) + e i ω) -
+                32 * dist (toSnowflaking (x (n + 1) ω) : S) (toSnowflaking (x i ω)))
+              fun i hi ↦ (hy_m i hi).sub ((hdist_m i hi).const_mul 32))).div_const 2
+        exact continuous_abs.measurable.comp_aemeasurable
+          ((hf_m.comp (hx_m (n + 1))).aemeasurable.sub him)
+      have he_bdd : ∀ᵐ ω ∂P, ∀ i ∈ Finset.range (n + 1), |e i ω| ≤ 1 :=
+        (eventually_all_finset (Finset.range (n + 1))).mpr fun i _ ↦ by
+          filter_upwards [(isGeneralNoise_iff e P 1).mp he_noise.isGeneralNoise |>.2.2.2.1 i]
+            with ω hω using abs_le.mpr hω
+      have hG_int : Integrable G P := by
+        refine Integrable.mono' (integrable_const (9 : ℝ)) hG_aem.aestronglyMeasurable ?_
+        filter_upwards [he_bdd] with ω heω
+        rw [Real.norm_of_nonneg (abs_nonneg _)]
+        let s' : ℕ → S := fun i ↦ toSnowflaking (x i ω)
+        let y' : ℕ → ℝ := fun i ↦ f (x i ω) + e i ω
+        obtain ⟨i₀, hi₀, hce⟩ :=
+          Finset.exists_mem_eq_inf' hI fun i ↦ y' i + 32 * dist (s' (n + 1)) (s' i)
+        obtain ⟨i₁, hi₁, hfl⟩ :=
+          Finset.exists_mem_eq_sup' hI fun i ↦ y' i - 32 * dist (s' (n + 1)) (s' i)
+        have hc1 : lipschitzCeiling (Finset.range (n + 1)) hI s' y' 32 (s' (n + 1)) ≤
+            y' i₁ + 32 * dist (s' (n + 1)) (s' i₁) := by
+          rw [lipschitzCeiling_def]
+          exact Finset.inf'_le (fun i ↦ y' i + 32 * dist (s' (n + 1)) (s' i)) hi₁
+        have hf1 : y' i₀ - 32 * dist (s' (n + 1)) (s' i₀) ≤
+            lipschitzFloor (Finset.range (n + 1)) hI s' y' 32 (s' (n + 1)) := by
+          rw [lipschitzFloor_def]
+          exact Finset.le_sup' (fun i ↦ y' i - 32 * dist (s' (n + 1)) (s' i)) hi₀
+        have hc0 : lipschitzCeiling (Finset.range (n + 1)) hI s' y' 32 (s' (n + 1)) =
+            y' i₀ + 32 * dist (s' (n + 1)) (s' i₀) := by rw [lipschitzCeiling_def, hce]
+        have hf0 : lipschitzFloor (Finset.range (n + 1)) hI s' y' 32 (s' (n + 1)) =
+            y' i₁ - 32 * dist (s' (n + 1)) (s' i₁) := by rw [lipschitzFloor_def, hfl]
+        have hi₀_b := abs_le.mp (heω i₀ hi₀); have hi₁_b := abs_le.mp (heω i₁ hi₁)
+        have hinterp_abs : |lipschitzInterp (X := S) (Finset.range (n + 1)) hI s' y' 32
+            (s' (n + 1))| ≤ 5 := by
+          rw [lipschitzInterp_def, abs_le]
+          constructor <;> linarith [(hf_range (x i₀ ω)).1, (hf_range (x i₁ ω)).2]
+        have htri := abs_sub (f (x (n + 1) ω)) (lipschitzInterp (X := S) (Finset.range (n + 1)) hI
+          s' y' 32 (s' (n + 1)))
+        rw [abs_of_nonneg (hf_range _).1] at htri; linarith [(hf_range (x (n + 1) ω)).2]
+      have hG_ge : ∀ᵐ ω ∂(P.restrict E_m), (3 / 4 : ℝ) ≤ G ω := by
+        rw [ae_restrict_iff' hE_meas]
+        filter_upwards [he_bdd] with ω heω hωE
+        have hω0 : ω 0 ∈ Set.Icc (23 / 64 : ℝ) (3 / 8) := by
+          simpa [S_ev, Z] using Set.mem_iInter₂.mp hωE 0 (Finset.mem_range.mpr (by omega))
+        have hωm2 : ω (2 * (m + 2)) ∈ Set.Icc (15 / 32 : ℝ) (17 / 32) := by
+          simpa [S_ev, Z] using Set.mem_iInter₂.mp hωE (m + 2) (Finset.mem_range.mpr (by omega))
+        have hx_n1 : x (n + 1) ω 0 = ω (2 * (m + 2)) := by simp [x, hn_succ, towerIdx_tower]
+        have hx0 : x 0 ω 0 = ω 0 := by simp [x, towerIdx]
+        have hf_n1 : 3 ≤ f (x (n + 1) ω) := by
+          rw [show f (x (n + 1) ω) = 32 * max 0 (1 / 8 - |ω (2 * (m + 2)) - 1 / 2|) by
+            simp [f, hx_n1]]
+          have habs : |ω (2 * (m + 2)) - 1 / 2| ≤ 1 / 32 :=
+            abs_le.mpr ⟨by linarith [hωm2.1], by linarith [hωm2.2]⟩
+          linarith [le_max_right (0 : ℝ) (1 / 8 - |ω (2 * (m + 2)) - 1 / 2|)]
+        have hdist_0 : dist (toSnowflaking (x (n + 1) ω) : S)
+            (toSnowflaking (x 0 ω)) ≤ 11 / 64 := by
+          rw [Metric.Snowflaking.dist_toSnowflaking_toSnowflaking, Real.rpow_one, dist_eq_norm,
+            PiLp.norm_eq_of_L1, Fin.sum_univ_one, PiLp.sub_apply, Real.norm_eq_abs, hx_n1, hx0,
+            abs_le]
+          exact ⟨by linarith [hωm2.1, hω0.2], by linarith [hωm2.2, hω0.1]⟩
+        have hf_x0 : f (x 0 ω) = 0 := by
+          have : 1 / 8 ≤ |ω 0 - 1 / 2| := le_trans (by linarith [hω0.2]) (neg_le_abs _)
+          dsimp only [f]; rw [hx0, max_eq_left (by linarith)]; norm_num
+        have hceil : lipschitzCeiling (X := S) (Finset.range (n + 1)) hI
+            (fun i ↦ toSnowflaking (x i ω)) (fun i ↦ f (x i ω) + e i ω) 32
+            (toSnowflaking (x (n + 1) ω)) ≤ 13 / 2 := by
+          have hi0 : 0 ∈ Finset.range (n + 1) := Finset.mem_range.mpr (Nat.succ_pos n)
+          rw [lipschitzCeiling_def]; refine (Finset.inf'_le _ hi0).trans ?_
+          linarith [(abs_le.mp (heω 0 hi0)).2]
+        have hfloor : lipschitzFloor (X := S) (Finset.range (n + 1)) hI
+            (fun i ↦ toSnowflaking (x i ω)) (fun i ↦ f (x i ω) + e i ω) 32
+            (toSnowflaking (x (n + 1) ω)) ≤ -2 := by
+          rw [lipschitzFloor_def, Finset.sup'_le_iff]; intro i hi
+          have hi_lt : towerIdx i < m + 2 := towerIdx_lt_of_lt (hn_succ ▸ Finset.mem_range.mp hi)
+          have hfi : f (x i ω) = 0 ∧
+              3 / 32 ≤ dist (toSnowflaking (x (n + 1) ω) : S) (toSnowflaking (x i ω)) := by
+            rw [Metric.Snowflaking.dist_toSnowflaking_toSnowflaking, Real.rpow_one, dist_eq_norm,
+              PiLp.norm_eq_of_L1, Fin.sum_univ_one, PiLp.sub_apply, Real.norm_eq_abs, hx_n1]
+            change f (x i ω) = 0 ∧ 3 / 32 ≤ |ω (2 * (m + 2)) - ω (2 * towerIdx i)|
+            rcases Nat.eq_zero_or_pos (towerIdx i) with hz | hpos
+            · have hle : 1 / 8 - |ω 0 - 1 / 2| ≤ 0 := by
+                have hneg : (1 / 8 : ℝ) ≤ -(ω 0 - 1 / 2) := by linarith [hω0.2]
+                linarith [hneg.trans (neg_le_abs (ω 0 - 1 / 2))]
+              have hfx0 : f (x i ω) = 0 := by
+                change 32 * max 0 (1 / 8 - |ω (2 * towerIdx i) - 1 / 2|) = 0
+                rw [hz, mul_zero, max_eq_left hle]; norm_num
+              rw [hz, mul_zero]
+              exact ⟨hfx0, le_trans (by linarith [hωm2.1, hω0.2]) (le_abs_self _)⟩
+            · have hωj : ω (2 * towerIdx i) ∈ Set.Icc (5 / 8 : ℝ) 1 := by
+                have hj := Set.mem_iInter₂.mp hωE (towerIdx i) (Finset.mem_range.mpr (by omega))
+                have hS : S_ev (towerIdx i) = Set.Icc (5 / 8 : ℝ) 1 := by
+                  dsimp [S_ev]; split_ifs <;> first | omega | rfl
+                dsimp [Z] at hj; rw [hS] at hj; exact hj
+              have hle : 1 / 8 - |ω (2 * towerIdx i) - 1 / 2| ≤ 0 := by
+                have hpos' : (1 / 8 : ℝ) ≤ ω (2 * towerIdx i) - 1 / 2 := by linarith [hωj.1]
+                linarith [hpos'.trans (le_abs_self (ω (2 * towerIdx i) - 1 / 2))]
+              have hfx0 : f (x i ω) = 0 := by
+                change 32 * max 0 (1 / 8 - |ω (2 * towerIdx i) - 1 / 2|) = 0
+                rw [max_eq_left hle]; norm_num
+              exact ⟨hfx0, le_trans (by linarith [hωj.1, hωm2.2]) (neg_le_abs _)⟩
+          linarith [(abs_le.mp (heω i hi)).2]
+        have hinterp : lipschitzInterp (X := S) (Finset.range (n + 1)) hI
+            (fun i ↦ toSnowflaking (x i ω)) (fun i ↦ f (x i ω) + e i ω) 32
+            (toSnowflaking (x (n + 1) ω)) ≤ 9 / 4 := by
+          rw [lipschitzInterp_def]; linarith
+        change 3 / 4 ≤ |f (x (n + 1) ω) - _|; exact le_trans (by linarith) (le_abs_self _)
+      have hint_ge : (9 / 32768 : ℝ) * ((3 / 8 : ℝ) ^ m) ≤ ∫ ω, G ω ∂P := calc
+        (9 / 32768 : ℝ) * ((3 / 8 : ℝ) ^ m) = (3 / 4 : ℝ) * P.real E_m := by rw [hE_prob]; ring
+        _ = ∫ _ in E_m, (3 / 4 : ℝ) ∂P := by rw [setIntegral_const, smul_eq_mul, mul_comm]
+        _ ≤ ∫ ω in E_m, G ω ∂P := setIntegral_mono_ae_restrict
+            (integrableOn_const (hs := measure_ne_top P E_m)) hG_int.integrableOn hG_ge
+        _ ≤ ∫ ω, G ω ∂P := setIntegral_le_integral hG_int (ae_of_all _ fun _ ↦ abs_nonneg _)
+      have hn_two : 2 ≤ n := le_trans (Nat.le_self_pow (by omega) 2) hn_ge
+      have hconv_le : convRateSeq 1 1 1 n ≤ 2 / ((4 : ℝ) ^ m) := by
+        have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
+        have hn4 : ((4 : ℝ) ^ m) ^ 4 ≤ (n : ℝ) := by
+          have hpow4 : ((4 : ℕ) ^ m) ^ 4 = 2 ^ (8 * m) := by
+            rw [← pow_mul, show (4 : ℕ) = 2 ^ 2 by decide, ← pow_mul]; congr 1; ring
+          exact_mod_cast (hpow4.symm ▸ hn_ge)
+        have hsqrt_n : ((4 : ℝ) ^ m) ^ 2 ≤ Real.sqrt (n : ℝ) := Real.le_sqrt_of_sq_le (by
+          linarith [hn4, show (((4 : ℝ) ^ m) ^ 2) ^ 2 = ((4 : ℝ) ^ m) ^ 4 by ring])
+        have hlog_le : Real.log (n : ℝ) ≤ 2 * Real.sqrt (n : ℝ) := by
+          have hl := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hn_pos)
+          rw [← Real.sq_sqrt hn_pos.le, Real.log_pow]; norm_num; linarith
+        have hfrac : Real.log (n : ℝ) / (n : ℝ) ≤ 4 / ((4 : ℝ) ^ m) ^ 2 := by
+          have h2 : 2 * Real.sqrt (n : ℝ) / (n : ℝ) = 2 / Real.sqrt (n : ℝ) := by
+            rw [eq_div_iff (Real.sqrt_ne_zero'.mpr hn_pos), div_mul_eq_mul_div, mul_assoc 2,
+              Real.mul_self_sqrt hn_pos.le, mul_div_cancel_right₀ _ hn_pos.ne']
+          exact (((div_le_div_of_nonneg_right hlog_le hn_pos.le).trans_eq h2).trans
+            (div_le_div_of_nonneg_left (by norm_num) (by positivity) hsqrt_n)).trans
+            (div_le_div_of_nonneg_right (by norm_num) (by positivity))
+        have hrhs : (4 / ((4 : ℝ) ^ m) ^ 2) ^ (1 / 2 : ℝ) = 2 / ((4 : ℝ) ^ m) := by
+          rw [← Real.sqrt_eq_rpow, Real.sqrt_div (by norm_num), Real.sqrt_sq (by positivity),
+            show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+        rw [show convRateSeq 1 1 1 n = (Real.log (n : ℝ) / (n : ℝ)) ^ (1 / 2 : ℝ) by
+          rw [convRateSeq_def]; norm_num]
+        exact (Real.rpow_le_rpow (div_nonneg (Real.log_nonneg (by
+          exact_mod_cast (by omega : 1 ≤ n))) hn_pos.le) hfrac (by norm_num)).trans_eq hrhs
+      have hconv_pos : 0 < convRateSeq 1 1 1 n := convRateSeq_pos_of_two_le 1 hn_two
+      have hinv_ge : (4 : ℝ) ^ m / 2 ≤ (convRateSeq 1 1 1 n)⁻¹ := by
+        rw [show (4 : ℝ) ^ m / 2 = (2 / (4 : ℝ) ^ m)⁻¹ by rw [inv_div]]
+        exact inv_anti₀ hconv_pos hconv_le
+      calc (9 / 65536 : ℝ) * ((3 / 2 : ℝ) ^ m)
+          = ((4 : ℝ) ^ m / 2) * ((9 / 32768 : ℝ) * ((3 / 8 : ℝ) ^ m)) := by
+            rw [show ((4 : ℝ) ^ m / 2) * ((9 / 32768 : ℝ) * ((3 / 8 : ℝ) ^ m)) =
+                (9 / 65536 : ℝ) * ((4 : ℝ) ^ m * (3 / 8 : ℝ) ^ m) by ring, ← mul_pow]; norm_num
+        _ ≤ (convRateSeq 1 1 1 n)⁻¹ * ∫ ω, G ω ∂P :=
+            mul_le_mul hinv_ge hint_ge (by positivity) (by positivity)
+        _ ≤ C := hN₀ n hmN
+    obtain ⟨m₀, hm₀⟩ := (Filter.tendsto_atTop_atTop.mp (tendsto_pow_atTop_atTop_of_one_lt
+      (by norm_num : (1 : ℝ) < 3 / 2))) (C * (65536 / 9 : ℝ) + 1)
+    let m : ℕ := max m₀ (max 3 N₀)
+    have hpow_m : m ≤ 2 ^ (2 ^ (m + 2)) - 1 := by
+      have h1 : m + 2 < 2 ^ (m + 2) := Nat.lt_two_pow_self
+      have h2 : 2 ^ (m + 2) < 2 ^ (2 ^ (m + 2)) := Nat.lt_two_pow_self
+      omega
+    have hbd := hmain m (le_trans (le_max_left _ _) (le_max_right _ _))
+      (le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hpow_m)
+    have hm_large := hm₀ m (le_max_left _ _)
+    linarith
+
+end MarkovRegularSamplingErratum
 
 end Papers.arxiv_2310_07039

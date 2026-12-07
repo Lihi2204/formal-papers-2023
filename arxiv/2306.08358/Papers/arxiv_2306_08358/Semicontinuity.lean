@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dietmar Ferger, "On semi-continuity and
    continuity of the smallest and largest minimizing point of real convex functions with
-   applications in probability and statistics", arXiv:2306.08358 (v1),
-   https://arxiv.org/abs/2306.08358v1. Original paper copyright (c) 2023 the author(s), licensed
+   applications in probability and statistics", arXiv:2306.08358 (v2),
+   https://arxiv.org/abs/2306.08358v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -123,7 +123,7 @@ smallest and largest minimizing-point functionals `ConvexFun.smallestMin` ($\sig
 
 ## Formalization Notes
 
-* In the proof of Proposition `\label{semi}` (line 321 of `arXiv:2306.08358v1`), the displayed
+* In the proof of Proposition `\label{semi}` (line 321 of `arXiv:2306.08358v2`), the displayed
   superlevel intersection for $\tau$ writes $\bigcap_{x < t \in \mathbb{Q}}$ instead of
   $\bigcap_{t < x,\, t \in \mathbb{Q}}$ immediately after citing
   $D^- f(x) = \sup_{t < x} \frac{f(t) - f(x)}{t - x}$; `ConvexFun.setOf_le_largestMin_eq_iInter_rat`

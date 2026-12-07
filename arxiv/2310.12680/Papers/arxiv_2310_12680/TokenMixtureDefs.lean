@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Puneesh Deora, Rouzbeh Ghaderi, Hossein
    Taheri, Christos Thrampoulidis, "On the Optimization and Generalization of Multi-head
-   Attention", arXiv:2310.12680 (v1), https://arxiv.org/abs/2310.12680v1. Original paper copyright
+   Attention", arXiv:2310.12680 (v2), https://arxiv.org/abs/2310.12680v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Definitions and foundational norm identities for the tokenized-mixture model (`m
 Assumption 3 (`ass:data`), first-phase gradient-descent initialization (`eq:init`), target
 directions $(\mathbf{U}_\star, \mathbf{W}_\star)$ and normalized optimal weights
 $(\mathbf{U}_{\mathrm{opt}}, \mathbf{W}_{\mathrm{opt}})$, and the margin quantities $\gamma_\star$,
-$\gamma_{\mathrm{attn}}$, and $\gamma_{\mathrm{lin}}$ for `arXiv:2310.12680v1`.
+$\gamma_{\mathrm{attn}}$, and $\gamma_{\mathrm{lin}}$ for `arXiv:2310.12680v2`.
 
 ## Main declarations
 

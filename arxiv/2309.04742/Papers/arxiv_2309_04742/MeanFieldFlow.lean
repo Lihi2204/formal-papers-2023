@@ -11,31 +11,46 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Measure.FiniteMeasure
 public import Papers.arxiv_2309_04742.MeanFieldExistence
 public import TauCeti.MeasureTheory.OptimalTransport.ContinuityEquation.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Probability.Distributions.Gaussian.Fernique
+import PaperLib.Analysis.ODE.NonautonomousFlow
+import Papers.arxiv_2309_04742.MeanFieldFlowContinuity
 import TauCeti.Analysis.Matrix.Frobenius
+import TauCeti.MeasureTheory.OptimalTransport.ContinuityEquation.Endpoint
 import TauCeti.Probability.Distributions.Gaussian.Affine
+import TauCeti.Probability.Moments.Covariance
 
 /-!
 # Mean-Field Particle Propagator, Affine Flow, Gaussian Pushforward, and Continuity PDE
 
 Linear propagator congruence `A_s P₀ A_sᵀ = P_s`, global well-posedness and exact affine formula
-for the mean-field particle ODE (`Proposition C.2` part 2, `equ:aldi mf particles`), Gaussian and
-product-Gaussian law propagation, and weak continuity-equation PDE (`Proposition 3.2`,
-`Proposition C.1`, `equ:second_order_mf_pde`) for Diksha Bhandari, Jakiw Pidstrigach, and Sebastian
-Reich, *Affine Invariant ensemble transform methods to improve predictive uncertainty in neural
-networks* (`arXiv:2309.04742v1`), proved under standard Lean axioms.
+for the mean-field particle ODE (`Proposition 5` part 2, `prop:ips_existence`,
+`equ:aldi mf particles`), Gaussian and product-Gaussian law propagation, and existence and global
+uniqueness for the weak continuity-equation PDE (`Proposition 2`, `Proposition 4`,
+`prop:mfl_odes_existence`, `equ:second_order_mf_pde`) for Diksha Bhandari, Jakiw Pidstrigach,
+and Sebastian Reich, *Affine Invariant ensemble transform methods to improve predictive uncertainty
+in neural networks* (`arXiv:2309.04742v2`), proved under standard Lean axioms.
 
 ## Source correspondence
-- `journal.tex` (`arXiv:2309.04742v1`): Section 3.1 (lines 400,
-  460–491), Section 3.2 (lines 569–572), and Appendix C.1 (lines 1453–1456, 1521–1556).
+- `journal.tex` (`arXiv:2309.04742v2`): Section 3.1 (lines 400, 460–491), Section 3.2
+  (Proposition 2, lines 569–572), and Appendix C.1 (Proposition 4, lines 1453–1460;
+  Proposition 5, lines 1521–1556).
 
 ## Formalization notes
-See `Papers/arxiv_2309_04742/Errata.lean` and `Papers/arxiv_2309_04742/README.md` for the
-prior-precision sign typo in `equ:aldi mf particles` (line 487).
+See `Papers/arxiv_2309_04742/Errata.lean` and `README.md` for:
+- the literal display discrepancies in Equation (22) (`equ:second_order_mf_pde`,
+  `journal.tex:465–466`), which omits the covariance prefactor `P_s` in front of
+  `P_prior⁻¹ (η + m_s - 2 m_prior)` and writes `+ (η - m_s)` instead of `- (η - m_s)` inside
+  `+(1/2) div(...)` relative to `-div(μ_s • aldiDrift μ_s)` (formalized in
+  `isContinuityEquation_meanFieldMeasure`, `eq_meanFieldMeasure_of_isContinuityEquation`,
+  `eq_meanFieldMeasure_of_isContinuityEquation_Ici`, and
+  `existsUnique_isContinuityEquation_meanFieldMeasure`); and
+- the prior-precision sign typo in Equation (24) (`equ:aldi mf particles`,
+  `journal.tex:487`).
 -/
 
 public section
@@ -329,7 +344,7 @@ private lemma isGlobalODESolutionIci_affine {P_prior : Matrix (Fin D) (Fin D) �
     (posSemidef_meanFieldCov Φ d m_prior P_prior m₀ hP₀ s), add_sub_cancel_left,
     toEuclideanLin_mul', LinearMap.comp_apply]
 
-/-- **Proposition C.2 Part 2 (`prop:ips_existence`, `equ:aldi mf particles`)**: unique global
+/-- **Proposition 5 Part 2 (`prop:ips_existence`, `equ:aldi mf particles`)**: unique global
 mean-field particle ODE solution on `[0, ∞)` for `P_prior.PosDef` and `P₀.PosSemidef`. -/
 theorem existsUnique_global_aldiMeanFieldParticleODE {P_prior : Matrix (Fin D) (Fin D) ℝ}
     (hPprior : P_prior.PosDef) (m₀ : EuclideanSpace ℝ (Fin D))
@@ -508,7 +523,7 @@ theorem measurePreserving_pi_aldiMeanFieldFlow {J : ℕ} {P_prior : Matrix (Fin 
   MeasureTheory.measurePreserving_pi _ _ fun _ ↦
     measurePreserving_aldiMeanFieldFlow Φ d m_prior hPprior m₀ hP₀ hs
 
-/-- **Weak continuity-equation PDE (`Proposition 3.2`, `Proposition C.1`,
+/-- **Weak continuity-equation PDE (`Proposition 2`, `Proposition 4`, `prop:mfl_odes_existence`,
 `equ:second_order_mf_pde`)**: `meanFieldMeasure` solves the continuity equation for `aldiDrift`. -/
 theorem isContinuityEquation_meanFieldMeasure {P_prior : Matrix (Fin D) (Fin D) ℝ}
     (hPprior : P_prior.PosDef) (m₀ : EuclideanSpace ℝ (Fin D))
@@ -593,5 +608,289 @@ theorem isContinuityEquation_meanFieldMeasure {P_prior : Matrix (Fin D) (Fin D) 
     exact ENNReal.mul_lt_top hB_int.hasFiniteIntegral measure_Ioo_lt_top
 
 end MeanFieldParticleFlowAndPDE
+
+section ContinuityPDEUniqueness
+
+variable {D N : ℕ} (Φ : Matrix (Fin D) (Fin N) ℝ) (d : EuclideanSpace ℝ (Fin N))
+  (m_prior : EuclideanSpace ℝ (Fin D))
+
+/-- `meanFieldMeasure` wrapped as a `FiniteMeasure` curve. -/
+def meanFieldFiniteMeasure (P_prior : Matrix (Fin D) (Fin D) ℝ)
+    (m₀ : EuclideanSpace ℝ (Fin D)) (P₀ : Matrix (Fin D) (Fin D) ℝ) (s : ℝ) :
+    FiniteMeasure (EuclideanSpace ℝ (Fin D)) :=
+  ⟨meanFieldMeasure Φ d m_prior P_prior m₀ P₀ s, inferInstance⟩
+
+@[simp] theorem meanFieldFiniteMeasure_coe (P_prior : Matrix (Fin D) (Fin D) ℝ)
+    (m₀ : EuclideanSpace ℝ (Fin D)) (P₀ : Matrix (Fin D) (Fin D) ℝ) (s : ℝ) :
+    (meanFieldFiniteMeasure Φ d m_prior P_prior m₀ P₀ s :
+      Measure (EuclideanSpace ℝ (Fin D))) =
+      meanFieldMeasure Φ d m_prior P_prior m₀ P₀ s := by
+  dsimp [meanFieldFiniteMeasure]
+
+private lemma meanFieldMeasure_eq_map_aldiMeanFieldFlow (P_prior : Matrix (Fin D) (Fin D) ℝ)
+    (m₀ : EuclideanSpace ℝ (Fin D)) (P₀ : Matrix (Fin D) (Fin D) ℝ) (s : ℝ) :
+    meanFieldMeasure Φ d m_prior P_prior m₀ P₀ s =
+      (multivariateGaussian m₀ P₀).map
+        (aldiMeanFieldFlow Φ d m_prior P_prior m₀ P₀ s) := by
+  classical
+  by_cases h : P_prior.PosDef ∧ P₀.PosSemidef ∧ 0 ≤ s
+  · exact (map_aldiMeanFieldFlow_multivariateGaussian Φ d m_prior h.1 m₀ h.2.1 h.2.2).symm
+  · have hflow : aldiMeanFieldFlow Φ d m_prior P_prior m₀ P₀ s = id := by
+      ext ω i; simp [aldiMeanFieldFlow, h]
+    rw [hflow, Measure.map_id, meanFieldMeasure_def,
+      meanFieldMean_eq_of_not Φ d m_prior P_prior m₀ P₀ h,
+      meanFieldCov_eq_of_not Φ d m_prior P_prior m₀ P₀ h]
+
+/-- Global narrow continuity of `s ↦ meanFieldFiniteMeasure Φ d m_prior P_prior m₀ P₀ s`. -/
+theorem continuous_meanFieldFiniteMeasure (P_prior : Matrix (Fin D) (Fin D) ℝ)
+    (m₀ : EuclideanSpace ℝ (Fin D)) (P₀ : Matrix (Fin D) (Fin D) ℝ) :
+    Continuous (meanFieldFiniteMeasure Φ d m_prior P_prior m₀ P₀) := by
+  rw [FiniteMeasure.continuous_iff_forall_continuous_integral]
+  intro f
+  rw [continuous_iff_continuousAt]
+  intro s₀
+  have hfn : (fun s ↦ ∫ x, f x ∂(meanFieldFiniteMeasure Φ d m_prior P_prior m₀ P₀ s :
+      Measure (EuclideanSpace ℝ (Fin D)))) =
+      fun s ↦ ∫ ω, f (aldiMeanFieldFlow Φ d m_prior P_prior m₀ P₀ s ω)
+        ∂(multivariateGaussian m₀ P₀) := by
+    ext s
+    rw [meanFieldFiniteMeasure_coe,
+      meanFieldMeasure_eq_map_aldiMeanFieldFlow Φ d m_prior P_prior m₀ P₀ s,
+      integral_map (continuous_aldiMeanFieldFlow Φ d m_prior P_prior m₀ P₀ s).aemeasurable
+        f.continuous.aestronglyMeasurable]
+  rw [hfn]
+  refine MeasureTheory.continuousAt_of_dominated (bound := fun _ ↦ ‖f‖) ?_ ?_ ?_ ?_
+  · exact Eventually.of_forall fun s ↦
+      (f.continuous.comp (continuous_aldiMeanFieldFlow Φ d m_prior P_prior m₀ P₀ s)
+        ).aestronglyMeasurable
+  · exact Eventually.of_forall fun _ ↦ Eventually.of_forall fun ω ↦
+      f.norm_coe_le_norm (aldiMeanFieldFlow Φ d m_prior P_prior m₀ P₀ _ ω)
+  · exact integrable_const ‖f‖
+  · refine Eventually.of_forall fun ω ↦ f.continuous.continuousAt.comp ?_
+    exact ((continuous_uncurry_aldiMeanFieldFlow Φ d m_prior P_prior m₀ P₀).comp
+      (continuous_id.prodMk continuous_const)).continuousAt
+
+/-- Uniform second-moment integrability and bound for `meanFieldMeasure` on `[0, T]`. -/
+theorem exists_bound_integral_sq_meanFieldMeasure (P_prior : Matrix (Fin D) (Fin D) ℝ)
+    (m₀ : EuclideanSpace ℝ (Fin D)) {P₀ : Matrix (Fin D) (Fin D) ℝ} (hP₀ : P₀.PosSemidef)
+    (T : ℝ) :
+    ∃ M : ℝ, ∀ s ∈ Set.Icc 0 T,
+      Integrable (fun x : EuclideanSpace ℝ (Fin D) ↦ ‖x‖ ^ 2)
+        (meanFieldMeasure Φ d m_prior P_prior m₀ P₀ s) ∧
+      ∫ x, ‖x‖ ^ 2 ∂(meanFieldMeasure Φ d m_prior P_prior m₀ P₀ s) ≤ M := by
+  have hcont : Continuous (fun s ↦
+      ‖meanFieldMean Φ d m_prior P_prior m₀ P₀ s‖ ^ 2 +
+        (meanFieldCov Φ d m_prior P_prior m₀ P₀ s).trace) := by
+    refine ((continuous_meanFieldMean Φ d m_prior P_prior m₀ P₀).norm.pow 2).add ?_
+    simp_rw [Matrix.trace, Matrix.diag_apply]
+    exact continuous_finset_sum_aux Finset.univ fun i _ ↦
+      (continuous_id.matrix_elem i i).comp (continuous_meanFieldCov Φ d m_prior P_prior m₀ P₀)
+  obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := T)).exists_bound_of_continuousOn
+    hcont.continuousOn
+  refine ⟨M, fun s hs ↦ ⟨?_, ?_⟩⟩
+  · exact (IsGaussian.memLp_id _ 2 (by simp)).integrable_norm_pow (by norm_num)
+  · have hmem2 : MemLp id 2 (meanFieldMeasure Φ d m_prior P_prior m₀ P₀ s) :=
+      IsGaussian.memLp_id _ 2 (by simp)
+    have h2 := TauCeti.integral_norm_sub_sq_eq_norm_integral_sub_sq_add_trace_covMatrix
+      (meanFieldMeasure Φ d m_prior P_prior m₀ P₀ s) hmem2 0
+    simp only [sub_zero] at h2
+    rw [h2, ← measureMean_def, measureMean_meanFieldMeasure, ← measureCov_def,
+      measureCov_meanFieldMeasure Φ d m_prior P_prior m₀ hP₀ s]
+    exact (le_abs_self _).trans (hM s hs)
+
+open scoped Matrix.Norms.Frobenius
+
+/-- **Weak continuity-equation PDE uniqueness (`Proposition 2`, `Proposition 4`,
+`prop:mfl_odes_existence`, `equ:second_order_mf_pde`)**: any narrowly continuous curve `ν` of
+finite measures on `[0, T]` with initial law `multivariateGaussian m₀ P₀`, uniform second-moment
+bound on `[0, T]`, and solving the McKean–Vlasov continuity PDE `TauCeti.IsContinuityEquation` for
+`aldiDrift` agrees with `meanFieldMeasure` everywhere on `[0, T]`. -/
+theorem eq_meanFieldMeasure_of_isContinuityEquation
+    {P_prior : Matrix (Fin D) (Fin D) ℝ} (hPprior : P_prior.PosDef)
+    (m₀ : EuclideanSpace ℝ (Fin D)) {P₀ : Matrix (Fin D) (Fin D) ℝ} (hP₀ : P₀.PosSemidef)
+    {ν : ℝ → FiniteMeasure (EuclideanSpace ℝ (Fin D))} {T : ℝ} (hT : 0 ≤ T)
+    (hν_cont : ContinuousOn ν (Set.Icc 0 T))
+    (hν_init : (ν 0 : Measure (EuclideanSpace ℝ (Fin D))) = multivariateGaussian m₀ P₀)
+    (hν_mom2 : ∃ M : ℝ, ∀ s ∈ Set.Icc 0 T,
+      Integrable (fun x : EuclideanSpace ℝ (Fin D) ↦ ‖x‖ ^ 2)
+        (ν s : Measure (EuclideanSpace ℝ (Fin D))) ∧
+      ∫ x, ‖x‖ ^ 2 ∂(ν s : Measure (EuclideanSpace ℝ (Fin D))) ≤ M)
+    (hν_pde : TauCeti.IsContinuityEquation (fun s ↦ (ν s : Measure (EuclideanSpace ℝ (Fin D))))
+      (fun s x ↦ aldiDrift Φ d m_prior P_prior
+        (ν s : Measure (EuclideanSpace ℝ (Fin D))) x) 0 T) :
+    ∀ s ∈ Set.Icc 0 T,
+      (ν s : Measure (EuclideanSpace ℝ (Fin D))) =
+        meanFieldMeasure Φ d m_prior P_prior m₀ P₀ s := by
+  obtain ⟨M2, hm2⟩ := hν_mom2
+  have hprob : ∀ s ∈ Set.Icc 0 T,
+      (ν s : Measure (EuclideanSpace ℝ (Fin D))) Set.univ = 1 := fun s hs ↦ by
+    rw [hν_pde.measure_univ_eq hν_cont ⟨le_rfl, hT⟩ hs, hν_init]
+    exact IsProbabilityMeasure.measure_univ
+  obtain ⟨K_v, hKv, _, hv_bd⟩ :=
+    uniform_drift_bounds_of_integral_sq_le Φ d m_prior P_prior hprob hm2
+  obtain ⟨B4, hB4, hm4⟩ := uniform_quartic_moment_of_isContinuityEquation Φ d m_prior m₀ hT hKv
+    hν_cont hν_init hν_pde hv_bd
+  obtain ⟨hL_cont, hc_cont⟩ := continuousOn_driftLinOf_and_driftShiftOf Φ d m_prior P_prior
+    hB4 hprob hν_cont hm4
+  let L_ν : ℝ → Matrix (Fin D) (Fin D) ℝ :=
+    fun s ↦ driftLinOf Φ P_prior (ν s : Measure (EuclideanSpace ℝ (Fin D)))
+  let c_ν : ℝ → EuclideanSpace ℝ (Fin D) :=
+    fun s ↦ driftShiftOf Φ d m_prior P_prior (ν s : Measure (EuclideanSpace ℝ (Fin D)))
+  obtain ⟨M, γ, hM0, hγ0, hM_cont, hγ_cont, hM_unit, hM_deriv, hγ_deriv, hgauss⟩ :=
+    clampedPropagator_eq_gaussian hT m₀ hP₀ hL_cont hc_cont hν_cont hν_init
+      (fun _ _ x ↦ aldiDrift_eq_driftLinOf_add_driftShiftOf Φ d m_prior P_prior _ x) hν_pde
+  let m_t : ℝ → EuclideanSpace ℝ (Fin D) := fun s ↦ (M s).toEuclideanLin m₀ + γ s
+  let P_t : ℝ → Matrix (Fin D) (Fin D) ℝ := fun s ↦ M s * P₀ * (M s)ᵀ
+  let Q_t : ℝ → Matrix (Fin D) (Fin D) ℝ := fun s ↦
+    Φ * measureExpMat (ν s : Measure (EuclideanSpace ℝ (Fin D))) (logisticWeightMat Φ) * Φᵀ +
+      P_prior⁻¹
+  have hPprior_symm : P_prior.IsSymm := hPprior.isHermitian.isSymm
+  have hP0_symm : P₀.IsSymm := hP₀.isHermitian.isSymm
+  have hPt_psd : ∀ s, (P_t s).PosSemidef := fun s ↦ by
+    simpa [P_t] using hP₀.mul_mul_conjTranspose_same (M s)
+  have hL_eq : ∀ s ∈ Set.Icc 0 T,
+      L_ν s = (1 / 2 : ℝ) • 1 - (1 / 2 : ℝ) • (P_t s * Q_t s) := fun s hs ↦ by
+    dsimp only [L_ν, P_t, Q_t]
+    rw [driftLinOf_def, hgauss s hs, ← measureCov_def,
+      measureCov_multivariateGaussian _ (hPt_psd s)]
+  have hQ_symm : ∀ s ∈ Set.Icc 0 T, (Q_t s).IsSymm := fun s _ ↦ by
+    dsimp only [Q_t]
+    rw [Matrix.IsSymm, Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_mul,
+      Matrix.transpose_transpose, (isSymm_measureExpMat_logisticWeightMat Φ _).eq,
+      Matrix.transpose_nonsing_inv, hPprior_symm.eq, Matrix.mul_assoc]
+  let BQ : ℝ := matOpNorm Φ ^ 2 * (1 / 4 : ℝ) + matOpNorm P_prior⁻¹
+  have hQ_bd : ∀ s ∈ Set.Icc 0 T, matOpNorm (Q_t s) ≤ BQ := fun s hs ↦ by
+    have : IsProbabilityMeasure (ν s : Measure (EuclideanSpace ℝ (Fin D))) := ⟨hprob s hs⟩
+    dsimp only [Q_t, BQ]
+    refine (matOpNorm_add_le _ _).trans (add_le_add ?_ le_rfl)
+    calc matOpNorm (Φ * measureExpMat (ν s : Measure (EuclideanSpace ℝ (Fin D)))
+          (logisticWeightMat Φ) * Φᵀ)
+      _ ≤ matOpNorm (Φ * measureExpMat (ν s : Measure (EuclideanSpace ℝ (Fin D)))
+            (logisticWeightMat Φ)) * matOpNorm Φᵀ := matOpNorm_mul_le _ _
+      _ ≤ (matOpNorm Φ * matOpNorm (measureExpMat (ν s : Measure (EuclideanSpace ℝ (Fin D)))
+            (logisticWeightMat Φ))) * matOpNorm Φᵀ :=
+          mul_le_mul_of_nonneg_right (matOpNorm_mul_le _ _) (matOpNorm_nonneg _)
+      _ = matOpNorm Φ ^ 2 * matOpNorm (measureExpMat (ν s : Measure (EuclideanSpace ℝ (Fin D)))
+            (logisticWeightMat Φ)) := by rw [matOpNorm_transpose]; ring
+      _ ≤ matOpNorm Φ ^ 2 * (1 / 4 : ℝ) :=
+          mul_le_mul_of_nonneg_left (matOpNorm_measureExpMat_logisticWeightMat_le Φ _)
+            (sq_nonneg _)
+  have hker : ∀ s ∈ Set.Icc 0 T,
+      LinearMap.ker (P_t s).toEuclideanLin = LinearMap.ker P₀.toEuclideanLin :=
+    ker_conj_eq_of_inv_linear_ode hT hP0_symm hM0 hM_cont hM_unit hM_deriv hL_eq hQ_symm hQ_bd
+  let S := LinearMap.ker P₀.toEuclideanLin
+  have hsol_t : ODE.IsLocalForwardODESol (meanFieldRHS Φ d m_prior P_prior)
+      (fixedKernelPSDSet S) (m₀, P₀) T (fun s ↦ (m_t s, P_t s)) := by
+    refine ⟨hT, by simp [m_t, P_t, hM0, hγ0], fun s hs ↦ mem_fixedKernelPSDSet.mpr
+      ⟨hPt_psd s, hker s hs⟩, fun s hs ↦ ?_⟩
+    have hPs_psd : (P_t s).PosSemidef := hPt_psd s
+    have hPs_symm : (P_t s).IsSymm := hPs_psd.isHermitian.isSymm
+    have hL_lin : L_ν s = meanFieldLinGen Φ P_prior (m_t s) (P_t s) := by
+      dsimp only [L_ν]
+      rw [hgauss s hs]
+      exact driftLinOf_multivariateGaussian Φ P_prior (m_t s) hPs_psd
+    have hm_rhs : (L_ν s).toEuclideanLin (m_t s) + c_ν s =
+        meanFieldMeanRHS Φ d m_prior P_prior (m_t s) (P_t s) := by
+      dsimp only [L_ν, c_ν]
+      rw [← aldiDrift_eq_driftLinOf_add_driftShiftOf, hgauss s hs, ← aldiMeanFieldParticleRHS_def]
+      have h0 := aldiMeanFieldParticleRHS_eq_meanRHS_add_linGen Φ d m_prior P_prior (m_t s)
+        hPs_psd (m_t s)
+      simpa [sub_self] using h0
+    have hm_d : HasDerivAt m_t (meanFieldMeanRHS Φ d m_prior P_prior (m_t s) (P_t s)) s := by
+      have hm1 := hasDerivWithinAt_toEuclideanLin_const
+        ((hM_deriv s hs).hasDerivWithinAt (s := Set.univ)) m₀
+      rw [hasDerivWithinAt_univ] at hm1
+      refine (hm1.add (hγ_deriv s hs)).congr_deriv ?_
+      rw [← hm_rhs, toEuclideanLin_mul', LinearMap.comp_apply, map_add]
+      abel
+    have hP_d : HasDerivAt P_t (meanFieldCovRHS Φ P_prior (m_t s) (P_t s)) s := by
+      have hP1 : HasDerivAt P_t (L_ν s * P_t s + P_t s * (L_ν s)ᵀ) s := by
+        have hP1' := hasDerivWithinAt_matrix_conj (P₀ := P₀)
+          ((hM_deriv s hs).hasDerivWithinAt (s := Set.univ))
+        simpa only [HasDerivAt, HasDerivWithinAt, nhdsWithin_univ] using hP1'
+      refine hP1.congr_deriv ?_
+      rw [hL_lin, lyapunov_meanFieldCovRHS_eq hPprior_symm hPs_symm (m_t s)]
+    rw [meanFieldRHS_apply]
+    exact (HasDerivAt.prodMk hm_d hP_d).hasDerivWithinAt
+  have hsol_ref : ODE.IsLocalForwardODESol (meanFieldRHS Φ d m_prior P_prior)
+      (fixedKernelPSDSet S) (m₀, P₀) T
+      (fun s ↦ (meanFieldMean Φ d m_prior P_prior m₀ P₀ s,
+        meanFieldCov Φ d m_prior P_prior m₀ P₀ s)) :=
+    (isGlobalForwardODESol_meanField Φ d m_prior hPprior m₀ hP₀).restrict_Icc hT
+  have heq_ode := ODE.eqOn_Icc_of_locallyLipschitzOn
+    (locallyLipschitzOn_meanFieldRHS Φ d m_prior P_prior S) hsol_t hsol_ref
+  intro s hs
+  have heq_s := heq_ode hs
+  have hfst : m_t s = meanFieldMean Φ d m_prior P_prior m₀ P₀ s := congrArg Prod.fst heq_s
+  have hsnd : P_t s = meanFieldCov Φ d m_prior P_prior m₀ P₀ s := congrArg Prod.snd heq_s
+  rw [hgauss s hs]
+  change multivariateGaussian (m_t s) (P_t s) = meanFieldMeasure Φ d m_prior P_prior m₀ P₀ s
+  rw [hfst, hsnd, meanFieldMeasure_def]
+
+/-- **Global weak continuity-equation PDE uniqueness (`Proposition 2`, `Proposition 4`,
+`prop:mfl_odes_existence`, `equ:second_order_mf_pde`)**: any narrowly continuous curve `ν` on
+`[0, ∞)` with initial law `multivariateGaussian m₀ P₀`, locally bounded second moments on each
+`[0, T]`, and solving the weak continuity PDE on every `[0, T]` coincides with `meanFieldMeasure`
+for all `s ≥ 0`. -/
+theorem eq_meanFieldMeasure_of_isContinuityEquation_Ici
+    {P_prior : Matrix (Fin D) (Fin D) ℝ} (hPprior : P_prior.PosDef)
+    (m₀ : EuclideanSpace ℝ (Fin D)) {P₀ : Matrix (Fin D) (Fin D) ℝ} (hP₀ : P₀.PosSemidef)
+    {ν : ℝ → FiniteMeasure (EuclideanSpace ℝ (Fin D))}
+    (hν_cont : ContinuousOn ν (Set.Ici 0))
+    (hν_init : (ν 0 : Measure (EuclideanSpace ℝ (Fin D))) = multivariateGaussian m₀ P₀)
+    (hν_mom2 : ∀ T : ℝ, 0 ≤ T → ∃ M : ℝ, ∀ s ∈ Set.Icc 0 T,
+      Integrable (fun x : EuclideanSpace ℝ (Fin D) ↦ ‖x‖ ^ 2)
+        (ν s : Measure (EuclideanSpace ℝ (Fin D))) ∧
+      ∫ x, ‖x‖ ^ 2 ∂(ν s : Measure (EuclideanSpace ℝ (Fin D))) ≤ M)
+    (hν_pde : ∀ T : ℝ, 0 ≤ T →
+      TauCeti.IsContinuityEquation (fun s ↦ (ν s : Measure (EuclideanSpace ℝ (Fin D))))
+        (fun s x ↦ aldiDrift Φ d m_prior P_prior
+          (ν s : Measure (EuclideanSpace ℝ (Fin D))) x) 0 T) :
+    ∀ s : ℝ, 0 ≤ s →
+      (ν s : Measure (EuclideanSpace ℝ (Fin D))) =
+        meanFieldMeasure Φ d m_prior P_prior m₀ P₀ s :=
+  fun s hs ↦ eq_meanFieldMeasure_of_isContinuityEquation Φ d m_prior hPprior m₀ hP₀ hs
+    (hν_cont.mono Set.Icc_subset_Ici_self) hν_init (hν_mom2 s hs) (hν_pde s hs)
+    s ⟨hs, le_rfl⟩
+
+/-- **Global existence and uniqueness for the weak continuity-equation PDE (`Proposition 2`,
+`Proposition 4`, `prop:mfl_odes_existence`, `equ:second_order_mf_pde`)**: `meanFieldFiniteMeasure`
+is a narrowly continuous, locally second-moment-bounded weak solution on `[0, ∞)` starting at
+`multivariateGaussian m₀ P₀`, and every other such weak solution agrees with it for all `s ≥ 0`. -/
+theorem existsUnique_isContinuityEquation_meanFieldMeasure
+    {P_prior : Matrix (Fin D) (Fin D) ℝ} (hPprior : P_prior.PosDef)
+    (m₀ : EuclideanSpace ℝ (Fin D)) {P₀ : Matrix (Fin D) (Fin D) ℝ} (hP₀ : P₀.PosSemidef) :
+    let μ := meanFieldFiniteMeasure Φ d m_prior P_prior m₀ P₀
+    ContinuousOn μ (Set.Ici 0) ∧
+    (μ 0 : Measure (EuclideanSpace ℝ (Fin D))) = multivariateGaussian m₀ P₀ ∧
+    (∀ T : ℝ, 0 ≤ T → ∃ M : ℝ, ∀ s ∈ Set.Icc 0 T,
+      Integrable (fun x : EuclideanSpace ℝ (Fin D) ↦ ‖x‖ ^ 2)
+        (μ s : Measure (EuclideanSpace ℝ (Fin D))) ∧
+      ∫ x, ‖x‖ ^ 2 ∂(μ s : Measure (EuclideanSpace ℝ (Fin D))) ≤ M) ∧
+    (∀ T : ℝ, 0 ≤ T →
+      TauCeti.IsContinuityEquation (fun s ↦ (μ s : Measure (EuclideanSpace ℝ (Fin D))))
+        (fun s x ↦ aldiDrift Φ d m_prior P_prior
+          (μ s : Measure (EuclideanSpace ℝ (Fin D))) x) 0 T) ∧
+    ∀ ν : ℝ → FiniteMeasure (EuclideanSpace ℝ (Fin D)),
+      ContinuousOn ν (Set.Ici 0) →
+      (ν 0 : Measure (EuclideanSpace ℝ (Fin D))) = multivariateGaussian m₀ P₀ →
+      (∀ T : ℝ, 0 ≤ T → ∃ M : ℝ, ∀ s ∈ Set.Icc 0 T,
+        Integrable (fun x : EuclideanSpace ℝ (Fin D) ↦ ‖x‖ ^ 2)
+          (ν s : Measure (EuclideanSpace ℝ (Fin D))) ∧
+        ∫ x, ‖x‖ ^ 2 ∂(ν s : Measure (EuclideanSpace ℝ (Fin D))) ≤ M) →
+      (∀ T : ℝ, 0 ≤ T →
+        TauCeti.IsContinuityEquation (fun s ↦ (ν s : Measure (EuclideanSpace ℝ (Fin D))))
+          (fun s x ↦ aldiDrift Φ d m_prior P_prior
+            (ν s : Measure (EuclideanSpace ℝ (Fin D))) x) 0 T) →
+      ∀ s : ℝ, 0 ≤ s → (ν s : Measure (EuclideanSpace ℝ (Fin D))) = μ s :=
+  ⟨(continuous_meanFieldFiniteMeasure Φ d m_prior P_prior m₀ P₀).continuousOn,
+   by simp [meanFieldFiniteMeasure_coe, meanFieldMeasure_zero],
+   fun T _ ↦ exists_bound_integral_sq_meanFieldMeasure Φ d m_prior P_prior m₀ hP₀ T,
+   fun T hT ↦ isContinuityEquation_meanFieldMeasure Φ d m_prior hPprior m₀ hP₀ 0 T le_rfl hT,
+   fun _ hνc hν0 hνm hνp s hs ↦
+     eq_meanFieldMeasure_of_isContinuityEquation_Ici Φ d m_prior hPprior m₀ hP₀
+       hνc hν0 hνm hνp s hs⟩
+
+end ContinuityPDEUniqueness
 
 end Papers.arxiv_2309_04742

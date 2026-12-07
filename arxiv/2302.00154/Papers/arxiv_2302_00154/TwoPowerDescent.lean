@@ -24,7 +24,7 @@ import Mathlib.Tactic.IntervalCases
 # Powers-of-Two Machin Descent and Gaussian-Integer Classification
 
 This module formalizes the rational-tangent denominator bound, single-term irrationality, and
-Gaussian-integer power extraction in Section 2 (`\label{sec:powers2}`) of Gasull, Luca, and
+Gaussian-integer power extraction in Section 2 of Gasull, Luca, and
 Varona, *Three essays on Machin's type formulas* (`arXiv:2302.00154v2`), proved under standard
 Lean axioms (and re-exporting `PaperLib.NumberTheory.Diophantine.TwoPowerShift` for downstream
 Section 2 modules).
@@ -43,7 +43,7 @@ Section 2 modules).
   reduction and coprime power extraction in `GaussianInt`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_00154
 
@@ -53,7 +53,7 @@ open Real
 
 /-- A rational number `z : ℚ` is a powers-of-two shift rational if `z = 2 ^ a / b` or
 `z = b / 2 ^ a` for some `a : ℤ` and positive integer `b : ℕ` (`1 ≤ b`). -/
-def IsTwoPowerShiftRat (z : ℚ) : Prop :=
+@[expose] def IsTwoPowerShiftRat (z : ℚ) : Prop :=
   ∃ a : ℤ, ∃ b : ℕ, 1 ≤ b ∧ (z = (2 : ℚ) ^ a / (b : ℚ) ∨ z = (b : ℚ) / (2 : ℚ) ^ a)
 
 /-- Definitional unfolding of `IsTwoPowerShiftRat`. -/
@@ -635,7 +635,7 @@ theorem gaussianInt_four_pow_eq_of_arctan_eq {a₁ b₁ a₂ b₂ u₁ : ℕ} {u
   rw [hsW_mul] at hW4
   simpa only [W, α, β, A₁, A₂, mul_pow, ← pow_mul, Nat.mul_comm _ 4] using hW4
 
-/-- Twelfth-power consequence (`\label{eq:u1u2}`, L304–305): under the hypotheses of
+/-- Twelfth-power consequence (Equation (12), L304–305): under the hypotheses of
 `gaussianInt_four_pow_eq_of_arctan_eq`, raising to the `12`-th power also equates the Gaussian
 integer product with its conjugate. -/
 theorem gaussianInt_twelve_pow_eq_of_arctan_eq {a₁ b₁ a₂ b₂ u₁ : ℕ} {u₂ : ℤ} {q : ℚ}

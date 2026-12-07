@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaosong Liu, "Fisher zeros and critical
-   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414,
+   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414v2,
    https://arxiv.org/abs/2312.05414. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Polynomial Representation and Factorization of the Partition Function
 
 Formalization of Sections 1.4 and 3 of Shaosong Liu, *Fisher Zeros and its Critical Behavior for
-the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v1`), under standard Lean axioms.
+the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v2`), under standard Lean axioms.
 
 We define the integer polynomial sequences $\tilde{U}_n, \tilde{V}_n, M_n \in \mathbb{Z}[X]$
 satisfying $y^{3^n} U_n(y) = \tilde{U}_n(y^4)$, $y^{3^n} V_n(y) = \tilde{V}_n(y^4)$, and
@@ -62,17 +62,17 @@ factorizations for $M_0, M_1, M_2$.
 
 ## Source correspondence
 
-- Section 1.4 (`\label{property of Mn}`, eq. (1.2)): `polyUtilde`,
+- Section 1.4 (Theorem 1.2, eq. (1.2)): `polyUtilde`,
   `polyVtilde`, `polyM`, `y_pow_mul_partialPartitionU_eq`, `y_pow_mul_partialPartitionV_eq`,
   `y_pow_mul_partitionFun_eq`, `partitionFun_eq_two_mul_polyM_div`, `polyM_recurrence`.
-- Section 1.4 (`\label{coefficients of Mn}`, Corollary 1.3): `polyM_monic`, `natDegree_polyM`,
+- Section 1.4 (Corollary 1.3): `polyM_monic`, `natDegree_polyM`,
   `two_pow_dvd_polyM_comp_two_X_add_one`, `ratPartitionFun`, `natDegree_ratPartitionFun`,
   `evalP1_ratPartitionFun_finite`.
-- Section 1.4 (`\label{examples of polynomials}`, eq. (1.4)): `polyM_zero`, `polyM_one`,
+- Section 1.4 (eq. (1.3)): `polyM_zero`, `polyM_one`,
   `polyM_two`.
-- Section 3: `polyG`, `evalG`, `polyT`.
-- Section 3: `polyT_factorization`, `aeval_polyT_eq_prod`.
-- Section 3: `mobiusPhi`, `mobiusPhiInv`,
+- Section 3 (Definition 3.1): `polyG`, `evalG`, `polyT`.
+- Section 3 (Theorem 3.2): `polyT_factorization`, `aeval_polyT_eq_prod`.
+- Section 3 (Theorem 3.3, eq. (3.1)): `mobiusPhi`, `mobiusPhiInv`,
   `evalG_mobiusPhi`, `polyT_monic`, `natDegree_polyT`, `aeval_polyM_eq_polyT_comp_mobiusPhi`.
 
 ## Formalization Notes
@@ -80,7 +80,7 @@ factorizations for $M_0, M_1, M_2$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_05414
 
@@ -89,7 +89,7 @@ open Polynomial
 /-! ### Polynomial Representation of $U_n, V_n, Z_n$ and Recurrence for $M_n$ -/
 
 /-- Coupled recursive pair $(\tilde{U}_n, \tilde{V}_n) \in \mathbb{Z}[X] \times \mathbb{Z}[X]$. -/
-noncomputable def polyUVPair : ℕ → ℤ[X] × ℤ[X]
+@[expose] noncomputable def polyUVPair : ℕ → ℤ[X] × ℤ[X]
   | 0 => (X, 1)
   | n + 1 =>
     let (u, v) := polyUVPair n
@@ -97,11 +97,11 @@ noncomputable def polyUVPair : ℕ → ℤ[X] × ℤ[X]
 
 /-- Integer polynomial $\tilde{U}_n \in \mathbb{Z}[X]$ representing $y^{3^n} U_n(y) =
 \tilde{U}_n(y^4)$. -/
-noncomputable def polyUtilde (n : ℕ) : ℤ[X] := (polyUVPair n).1
+@[expose] noncomputable def polyUtilde (n : ℕ) : ℤ[X] := (polyUVPair n).1
 
 /-- Integer polynomial $\tilde{V}_n \in \mathbb{Z}[X]$ representing $y^{3^n} V_n(y) =
 \tilde{V}_n(y^4)$. -/
-noncomputable def polyVtilde (n : ℕ) : ℤ[X] := (polyUVPair n).2
+@[expose] noncomputable def polyVtilde (n : ℕ) : ℤ[X] := (polyUVPair n).2
 
 @[simp]
 theorem polyUtilde_zero : polyUtilde 0 = X := rfl
@@ -124,7 +124,7 @@ theorem polyVtilde_succ (n : ℕ) :
 
 /-- Numerator polynomial $M_n := \tilde{U}_n + 3 \tilde{V}_n \in \mathbb{Z}[X]$ satisfying
 $y^{3^n} Z_n(y) = 2 M_n(y^4)$. -/
-noncomputable def polyM (n : ℕ) : ℤ[X] := polyUtilde n + 3 * polyVtilde n
+@[expose] noncomputable def polyM (n : ℕ) : ℤ[X] := polyUtilde n + 3 * polyVtilde n
 
 theorem polyM_def (n : ℕ) : polyM n = polyUtilde n + 3 * polyVtilde n := rfl
 
@@ -430,12 +430,12 @@ theorem polyM_recurrence (n : ℕ) {x : ℂ} (hx : x ≠ -3) :
 /-! ### Conjugated Polynomials $T_n(z)$ and Product Factorization -/
 
 /-- Auxiliary quadratic polynomial $g(z) := z^2 + z \in \mathbb{Z}[X]$. -/
-noncomputable def polyG : ℤ[X] := X ^ 2 + X
+@[expose] noncomputable def polyG : ℤ[X] := X ^ 2 + X
 
 theorem polyG_def : polyG = X ^ 2 + X := rfl
 
 /-- Complex evaluation $g(z) = z^2 + z$ of `polyG`. -/
-def evalG (z : ℂ) : ℂ := z ^ 2 + z
+@[expose] def evalG (z : ℂ) : ℂ := z ^ 2 + z
 
 theorem evalG_def (z : ℂ) : evalG z = z ^ 2 + z := rfl
 
@@ -448,7 +448,7 @@ theorem aeval_polyG (z : ℂ) : Polynomial.aeval z polyG = evalG z := by
 
 /-- Conjugated polynomial sequence $T_n \in \mathbb{Z}[X]$ defined recursively by $T_0(z) = z + 1$
 and $T_{n+1}(z) = (z + 2)^{3^n} T_n(g(z))$. -/
-noncomputable def polyT : ℕ → ℤ[X]
+@[expose] noncomputable def polyT : ℕ → ℤ[X]
   | 0 => X + 1
   | n + 1 => (X + 2) ^ (3 ^ n) * (polyT n).comp polyG
 
@@ -514,7 +514,7 @@ theorem aeval_polyT_eq_prod (n : ℕ) (z : ℂ) :
 /-! ### Möbius Conjugacy $\phi$, Monicity, Degrees, and Relation Between $M_n$ and $T_n$ -/
 
 /-- Möbius transformation $\phi(x) := \frac{4}{x - 1}$ conjugating $f$ to $g$. -/
-noncomputable def mobiusPhi (x : ℂ) : ℂ := 4 / (x - 1)
+@[expose] noncomputable def mobiusPhi (x : ℂ) : ℂ := 4 / (x - 1)
 
 theorem mobiusPhi_def (x : ℂ) : mobiusPhi x = 4 / (x - 1) := rfl
 
@@ -522,7 +522,7 @@ theorem mobiusPhi_def (x : ℂ) : mobiusPhi x = 4 / (x - 1) := rfl
 theorem mobiusPhi_apply (x : ℂ) : mobiusPhi x = 4 / (x - 1) := rfl
 
 /-- Inverse Möbius transformation $\phi^{-1}(z) := \frac{z + 4}{z}$. -/
-noncomputable def mobiusPhiInv (z : ℂ) : ℂ := (z + 4) / z
+@[expose] noncomputable def mobiusPhiInv (z : ℂ) : ℂ := (z + 4) / z
 
 theorem mobiusPhiInv_def (z : ℂ) : mobiusPhiInv z = (z + 4) / z := rfl
 
@@ -1044,7 +1044,7 @@ theorem polyM_two :
 
 /-- Rational function representation $Z_n(y) = 2 M_n(y^4) / y^{3^n} \in K(X)$
 (Corollary 1.3). -/
-noncomputable def ratPartitionFun (K : Type*) [Field K] (n : ℕ) : RatFunc K :=
+@[expose] noncomputable def ratPartitionFun (K : Type*) [Field K] (n : ℕ) : RatFunc K :=
   algebraMap K[X] (RatFunc K) (2 * ((polyM n).map (algebraMap ℤ K)).comp (X ^ 4)) /
     algebraMap K[X] (RatFunc K) (X ^ (3 ^ n))
 

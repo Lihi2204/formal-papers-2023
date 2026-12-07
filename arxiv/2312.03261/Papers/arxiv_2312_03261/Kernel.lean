@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 Constructs the canonical Mellin-Barnes kernel `mellinKernelLog` on `kuznetsovLogDomain` and its
 principal branch `mellinKernel` on `kuznetsovDomain` for a Kuznetsov kernel `g`
-(`IsKuznetsovKernel`), and proves Theorem 1(i) and Theorem 1(ii) of `arXiv:2312.03261v1`.
+(`IsKuznetsovKernel`), and proves Theorem 1(i) and Theorem 1(ii) of `arXiv:2312.03261v2`.
 
 ## Main declarations
 
@@ -56,11 +56,11 @@ principal branch `mellinKernel` on `kuznetsovDomain` for a Kuznetsov kernel `g`
 
 ## Source correspondence
 
-* Section 2, Theorem 1 (parts (i) and (ii)) of `arXiv:2312.03261v1`.
+* Section 2, Theorem 1 (parts (i) and (ii)) of `arXiv:2312.03261v2`.
 
 ## Formalization notes
 
-* In `arXiv:2312.03261v1`, Section 2, Theorem 1(ii), uniform convergence of the two infinite
+* In `arXiv:2312.03261v2`, Section 2, Theorem 1(ii), uniform convergence of the two infinite
   series holds on compact subsets of `1 - a < Re(s) < a` rather than uniformly across the entire
   open strip.
 -/
@@ -151,7 +151,7 @@ theorem isOpen_kuznetsovLogDomain (a b : ℝ) : IsOpen (kuznetsovLogDomain a b) 
     (isOpen_lt (continuous_abs.comp (Complex.continuous_im.comp continuous_snd)) continuous_const)
 
 /-- The principal-branch domain
-`{(s, x) ∈ ℂ × ℂ | -a < Re s ∧ x ≠ 0 ∧ |arg x| < π / 2 - b}` from `arXiv:2312.03261v1` (4). -/
+`{(s, x) ∈ ℂ × ℂ | -a < Re s ∧ x ≠ 0 ∧ |arg x| < π / 2 - b}` from `arXiv:2312.03261v2` (4). -/
 def kuznetsovDomain (a b : ℝ) : Set (ℂ × ℂ) :=
   {p | -a < p.1.re ∧ p.2 ≠ 0 ∧ |Complex.arg p.2| < Real.pi / 2 - b}
 
@@ -164,7 +164,7 @@ theorem kuznetsovDomain_def (a b : ℝ) : kuznetsovDomain a b =
 theorem mem_kuznetsovDomain {a b : ℝ} {p : ℂ × ℂ} : p ∈ kuznetsovDomain a b ↔
     -a < p.1.re ∧ p.2 ≠ 0 ∧ |Complex.arg p.2| < Real.pi / 2 - b := by exact Iff.rfl
 
-/-- The exact hypotheses of Theorem 1 in `arXiv:2312.03261v1` on a meromorphic odd kernel
+/-- The exact hypotheses of Theorem 1 in `arXiv:2312.03261v2` on a meromorphic odd kernel
 function `g : ℂ → ℂ` in the strip `|Re z| < a` with parameters `a > 1 / 2` and `b < π / 2`. -/
 structure IsKuznetsovKernel (a b : ℝ) (g : ℂ → ℂ) : Prop where
   ha : (1 / 2 : ℝ) < a
@@ -533,7 +533,7 @@ theorem exists_norm_mellinKernelLog_le_on_compact {a b : ℝ} {g : ℂ → ℂ}
     exact ⟨1, zero_lt_one, fun s hs ↦ absurd (hKne ▸ hs) (Set.notMem_empty s)⟩
 
 /-- Pointwise exponential decay of `mellinKernelLog a g s u` in `Re u` for any `γ ∈ I_s`
-(`arXiv:2312.03261v1`, proof of Theorem 1(i)). -/
+(`arXiv:2312.03261v2`, proof of Theorem 1(i)). -/
 theorem exists_norm_mellinKernelLog_le {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g)
     {s : ℂ} {γ : ℝ} (hγ : γ ∈ Set.Ioo (max 0 s.re / 2) ((a + s.re) / 2)) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ u : ℂ, |u.im| ≤ Real.pi / 2 - b - ε →
@@ -730,7 +730,7 @@ private lemma mellinKernel_ofReal_eq_mellinInv {a b : ℝ} {g : ℂ → ℂ}
   simp only [smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_ofNat]
   congr 1; exact integral_congr_ae (.of_forall fun y ↦ by dsimp only; rw [← neg_mul]; ring)
 
-/-- Forward Mellin transform of `x ↦ mellinKernel a g s x` (`arXiv:2312.03261v1`, Theorem 1(i)):
+/-- Forward Mellin transform of `x ↦ mellinKernel a g s x` (`arXiv:2312.03261v2`, Theorem 1(i)):
 for `-a < Re s` and `max 0 (Re s) / 2 < Re w < (a + Re s) / 2`, the Mellin transform equals
 `Γ(w) g(2w - s)`. -/
 theorem hasMellin_mellinKernel {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g)
@@ -847,7 +847,7 @@ theorem eqOn_mellinKernelLog_of_hasMellin {a b : ℝ} {g : ℂ → ℂ} (hg : Is
   exact fun u hu ↦ hF_an.eqOn_of_preconnected_of_mem_closure hK_an hU_conv.isPreconnected h0U
     hmem_clos hu
 
-/-- **Theorem 1(i)** of `arXiv:2312.03261v1` on the universal logarithmic covering domain
+/-- **Theorem 1(i)** of `arXiv:2312.03261v2` on the universal logarithmic covering domain
 `kuznetsovLogDomain a b` (valid for all `b < π / 2`, including `b < -π / 2`). -/
 theorem theorem_1_part_i_log {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g) :
     ∃ h : ℂ → ℂ → ℂ,
@@ -857,7 +857,7 @@ theorem theorem_1_part_i_log {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKern
   ⟨mellinKernelLog a g, analyticOnNhd_mellinKernelLog hg,
     fun _ _ hs hw_lo hw_hi ↦ hasMellin_mellinKernelLog hg hs hw_lo hw_hi⟩
 
-/-- **Theorem 1(i)** of `arXiv:2312.03261v1` on the slit-plane principal branch
+/-- **Theorem 1(i)** of `arXiv:2312.03261v2` on the slit-plane principal branch
 `{p ∈ kuznetsovDomain a b | p.2 ∈ Complex.slitPlane}`. -/
 theorem theorem_1_part_i_slitPlane {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g) :
     ∃ h : ℂ → ℂ → ℂ,
@@ -868,7 +868,7 @@ theorem theorem_1_part_i_slitPlane {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznets
   ⟨mellinKernel a g, analyticOnNhd_mellinKernel_slitPlane hg,
     fun _ _ hs hw_lo hw_hi ↦ hasMellin_mellinKernel hg hs hw_lo hw_hi⟩
 
-/-- **Theorem 1(i)** of `arXiv:2312.03261v1` on the full principal-branch domain
+/-- **Theorem 1(i)** of `arXiv:2312.03261v2` on the full principal-branch domain
 `kuznetsovDomain a b` when `-π / 2 ≤ b`. -/
 theorem theorem_1_part_i {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g)
     (hb_lo : -(Real.pi / 2) ≤ b) :
@@ -1215,7 +1215,7 @@ private lemma tendsto_const_add_nhdsWithin (s p : ℂ) :
       nhdsWithin_le_nhds)
     (by filter_upwards [self_mem_nhdsWithin] with z hz h; exact hz (add_left_cancel h))
 
-/-- **Theorem 1(ii)** of `arXiv:2312.03261v1` in logarithmic coordinates (`τ = exp u`), valid
+/-- **Theorem 1(ii)** of `arXiv:2312.03261v2` in logarithmic coordinates (`τ = exp u`), valid
 across the full covering sector `|Im u| < π / 2 - b` (including when `b < -π / 2`) and for all
 `s ∈ ℂ \ {0, 1}` in the open vertical strip `1 - a < Re s < a`. -/
 theorem theorem_1_part_ii_log {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g)
@@ -1401,7 +1401,7 @@ private lemma log_pi_mul_tau_mul_sq {τ : ℂ} (hτ : τ ≠ 0) (n : ℕ) :
     Real.log_mul Real.pi_ne_zero (by positivity), Real.log_pow]
   push_cast; ring
 
-/-- **Theorem 1(ii)** of `arXiv:2312.03261v1` in principal-branch coordinates for
+/-- **Theorem 1(ii)** of `arXiv:2312.03261v2` in principal-branch coordinates for
 `τ ∈ Complex.slitPlane` with `|arg τ| < π / 2 - b` and `s ∈ ℂ \ {0, 1}` in `1 - a < Re s < a`. -/
 theorem theorem_1_part_ii {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g)
     {τ s : ℂ} (hτ_slit : τ ∈ Complex.slitPlane) (hτ_arg : |Complex.arg τ| < Real.pi / 2 - b)
@@ -1455,7 +1455,7 @@ private lemma completedRiemannZeta_eq_pi_mul_Gamma_mul_zeta {s : ℂ} (hs0 : s �
     Complex.Gamma_ne_zero fun k hk ↦ hs_even k (by linear_combination 2 * hk)
   exact mul_div_cancel₀ _ (mul_ne_zero hpi hΓ)
 
-/-- **Theorem 1(ii)** of `arXiv:2312.03261v1` written explicitly with
+/-- **Theorem 1(ii)** of `arXiv:2312.03261v2` written explicitly with
 `π^{-s/2} Γ(s/2) ζ(s)` on the left-hand side (logarithmic coordinates). -/
 theorem theorem_1_part_ii_zeta_log {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g)
     {u s : ℂ} (hu : |u.im| < Real.pi / 2 - b) (hs_lo : 1 - a < s.re) (hs_hi : s.re < a)
@@ -1470,7 +1470,7 @@ theorem theorem_1_part_ii_zeta_log {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznets
   rw [completedRiemannZeta_eq_pi_mul_Gamma_mul_zeta hs0 hs_even]
   exact theorem_1_part_ii_log hg hu hs_lo hs_hi hs0 hs1
 
-/-- **Theorem 1(ii)** of `arXiv:2312.03261v1` written explicitly with
+/-- **Theorem 1(ii)** of `arXiv:2312.03261v2` written explicitly with
 `π^{-s/2} Γ(s/2) ζ(s)` on the left-hand side (principal-branch coordinates on `slitPlane`). -/
 theorem theorem_1_part_ii_zeta {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g)
     {τ s : ℂ} (hτ_slit : τ ∈ Complex.slitPlane) (hτ_arg : |Complex.arg τ| < Real.pi / 2 - b)

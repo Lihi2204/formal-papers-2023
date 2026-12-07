@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wouter Jongeneel, Daniel Kuhn, Mengmeng Li,
-   "A Large Deviations Perspective on Policy Gradient Algorithms", arXiv:2311.07411v1,
-   https://arxiv.org/abs/2311.07411v1. Original paper copyright (c) 2023 the author(s), licensed
+   "A Large Deviations Perspective on Policy Gradient Algorithms", arXiv:2311.07411v3,
+   https://arxiv.org/abs/2311.07411v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,11 +26,11 @@ import TauCeti.Probability.Martingale.MaximalInequality.L2
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Formalization Notes and Counterexamples for `arXiv:2311.07411v1`
+# Formalization Notes and Counterexamples for `arXiv:2311.07411v3`
 
 This module formalizes genuine-carrier counterexamples on `Fin 2 × Fin 2` for the four
 mathematical errata in Jongeneel, Kuhn, and Li, *A Large Deviations Perspective on Policy Gradient
-Algorithms* (`arXiv:2311.07411v1`, `mainVDec9.tex`), under
+Algorithms* (`arXiv:2311.07411v3`, `mainVDec9.tex`), under
 standard Lean axioms:
 
 1. `Papers.arxiv_2311_07411.erratum_1_plus_entropy_no_softmax_min`: Section 2 (`L150`) writes

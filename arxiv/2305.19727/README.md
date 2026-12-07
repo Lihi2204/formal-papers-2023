@@ -1,5 +1,7 @@
 # Unbalanced Low-rank Optimal Transport Solvers (`arXiv:2305.19727v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Below we record six minor Case-1 typographical, sign, or formula discrepancies in displayed

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Suresh Manjanath Hegde, Shashanka
-   Kulamarva, "A Graph-Theoretic Model for a Generic Three-Jug Puzzle", arXiv:2308.13868 (v1),
+   Kulamarva, "A Graph-Theoretic Model for a Generic Three-Jug Puzzle", arXiv:2308.13868 (v4),
    https://arxiv.org/abs/2308.13868. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2308_13868.Defs
 /-!
 # Edge-Pour Equivalence and Walk Transport
 
-This module proves Theorem 1 of Hegde and Kulamarva (`arXiv:2308.13868v1`,
+This module proves Theorem 1 of Hegde and Kulamarva (`arXiv:2308.13868v4`,
 Section 3) together with length-preserving walk and path transport between the measurable-pour
 digraph `pourDigraph Q` and the model graph `jugGraph Q`:
 
@@ -43,7 +43,7 @@ digraph `pourDigraph Q` and the model graph `jugGraph Q`:
 
 ## Source correspondence
 
-- `ThreeJug.tex` (`arXiv:2308.13868v1`):
+- `ThreeJug.tex` (`arXiv:2308.13868v4`):
   - Section 3, Theorem 1:
     `jugGraph_adj_iff_isMeasurablePour` and `threeJugPuzzle_adj_iff` (the equivalence holds for
     arbitrary `JugQuadruple`s without requiring `Q.IsAdmissible`, strictly generalizing the

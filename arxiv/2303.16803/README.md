@@ -1,5 +1,7 @@
 # On the Sufficient Conditions for the S-Shaped Buckley--Leverett Function (`arXiv:2303.16803v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 `sorry`-free Lean 4 (`v4.36.0`) formalization of Nikita Rastegaev, *On the sufficient conditions for the S-shaped Buckley--Leverett function* (`arXiv:2303.16803v2`, submitted 2023-03-29, updated 2023-05-27; `main.tex`). All sound results of Sections 2–3 and Appendix B are proved under standard Lean axioms; two un-repaired source claims (Theorem 2 without convexity and Appendix B.2's general parameter claim $m_b \in \mathcal{M}$ for all $\alpha, \eta \ge 2$) are formally refuted in [`Errata.lean`](Papers/arxiv_2303_16803/Errata.lean) and documented in [Formalization Notes](#formalization-notes) alongside their repaired versions.
 
 ## Source & Attribution
@@ -17,13 +19,6 @@
 - **Umbrella target**: `Papers.arxiv_2303_16803` ([`Papers/arxiv_2303_16803.lean`](Papers/arxiv_2303_16803/)), with all declarations strictly inside `namespace Papers.arxiv_2303_16803`.
 - **Coverage**: Every formalizable sound statement of Section 2 (Definition 1, Remark 1, Lemma 1, Theorem 1, repaired Theorem 2, Corollary 1), Section 3 (Theorem 3, Equation (5), and all three counterexample families), and Appendix B (Appendix B.1 Modified Brooks--Corey, Appendix B.2 Brooks--Corey / Corey / Chen et al. including Lemmas 2–3 and failure of `(C3)` for $1 < \alpha < 2$, and Appendix B.3 Chierici relative mobility models) is formalized on canonical Mathlib and PaperLib real-analysis carriers (`ℝ`, `Set.Icc`, `Set.Ioo`, `ContDiffOn`, `deriv`, `derivWithin`, `StrictAntiOn`, `StrictConvexOn`, `StrictConcaveOn`, and `ConservationLaw.IsSShapedFlow` from `PaperLib.Analysis.ConservationLaw.BuckleyLeverett`). Appendix A contains only plot figures illustrating the three Section 3 counterexamples, whose analytical inflection-point properties are proved in [`Counterexamples.lean`](Papers/arxiv_2303_16803/Counterexamples.lean).
 - **Regularity note (Definition 1, [Formalization Notes](#formalization-notes) §3)**: Definition 1 (`main.tex:87–95`) is formalized with `C¹[0, 1] ∩ C²(0, 1)` regularity (`IsConvexMobility` / `IsMobilityClass`) rather than `C²[0, 1]` (which fails for $s^a$ when $1 < a < 2$, proved in `Papers.arxiv_2303_16803.not_contDiffOn_two_rpow_Icc`), so that power laws $A s^a$ ($a > 1$) from Remark 1, Section 3, and Appendix B.1 are covered while Theorem 1, Lemma 1, and Corollary 1 hold without $C^3$ smoothness.
-
-## Refuted Key Results
-
-Two statements in `main.tex` (`arXiv:2303.16803v2`) are false as written under all standing and local hypotheses and are formally refuted under standard Lean axioms in [`Errata.lean`](Papers/arxiv_2303_16803/Errata.lean) (see [Formalization Notes](#formalization-notes) §§1–2 for full mathematical explanations and sharp repairs):
-
-- **Theorem 2 (`main.tex:234–259`, `arXiv:2303.16803v2`)**: Product closure of `(C4*)` for positive increasing functions on $(0, 1)$ without convexity fails for $m_1(s) = s^2$ and $m_2(s) = 1 - (1 - s)^3$ (refuting both strict and weak antitonicity of $(m_1 m_2)'' / (m_1 m_2)'$): proved in `Papers.arxiv_2303_16803.refutes_thm_closed`, `Papers.arxiv_2303_16803.not_hasC4Star_thm2Counterexample_mul`, and `Papers.arxiv_2303_16803.not_antitoneOn_deriv_deriv_div_deriv_thm2Counterexample_mul`. Repaired with $C^2$ regularity and $0 \le m_i''$ in `Papers.arxiv_2303_16803.hasC4Star_mul_of_nonneg_secondDeriv`; Corollary 1 (`Papers.arxiv_2303_16803.IsMobilityClass.mul`) holds unconditionally.
-- **Appendix B.2 general parameter claim (`main.tex:425`, `main.tex:462`, `arXiv:2303.16803v2`)**: Membership $m_b(s) = s^\eta (1 - (1 - s)^\alpha) \in \mathcal{M}$ for all $\alpha, \eta \ge 2$ (equivalently $0 < \lambda \le 2, \eta \ge 2$) fails at $(\eta, \alpha) = (2, 3)$ ($\lambda = 1$) and across the entire strip $\eta > 1, \alpha \in (2, 3)$ ($1 < \lambda < 2$): proved in `Papers.arxiv_2303_16803.refutes_appendixB2_general`, `Papers.arxiv_2303_16803.not_isMobilityClass_brooksCorey_two_three`, `Papers.arxiv_2303_16803.not_isMobilityClass_brooksCorey_of_Ioo_two_three`, and `Papers.arxiv_2303_16803.not_antitoneOn_deriv_deriv_div_deriv_brooksCorey_of_Ioo_two_three`. Downstream results not formalized (depend on refuted Theorem 2 / Appendix B.2 general claim): unrestricted $m_b \in \mathcal{M}$ for arbitrary $\alpha, \eta \ge 2$; instead, repaired membership and S-shapedness are proved for $\alpha = 2, \eta \ge 2$ (including Corey's model $(\eta, \alpha) = (2, 2)$) and membership for $(\eta, \alpha) = (3, 3)$ in [`MobilityModels.lean`](Papers/arxiv_2303_16803/MobilityModels.lean).
 
 | Module | Source section (`main.tex`) | Key Lean declarations (`Papers.arxiv_2303_16803.*`) |
 | :--- | :--- | :--- |
@@ -43,7 +38,7 @@ lake env .lake/build/bin/module-system 'Papers.arxiv_2303_16803'
 
 ## Formalization Notes
 
-This section records verified statement discrepancies and modeling conventions in Nikita Rastegaev, *On the sufficient conditions for the S-shaped Buckley--Leverett function* (`arXiv:2303.16803v2`, submitted `2023-03-29`, updated `2023-05-27`; `main.tex`), together with compiling Lean 4 counterexamples and repaired statements.
+This section records verified statement discrepancies and modeling conventions in Nikita Rastegaev, *On the sufficient conditions for the S-shaped Buckley--Leverett function* (`arXiv:2303.16803v2`, submitted `2023-03-29`, updated `2023-05-27`; `main.tex`), together with compiling Lean 4 counterexamples (proved under standard Lean axioms in [`Errata.lean`](Papers/arxiv_2303_16803/Errata.lean)) and repaired statements.
 
 ---
 
@@ -70,7 +65,7 @@ This section records verified statement discrepancies and modeling conventions i
   - More generally, for every $\eta > 1$ and $\alpha \in (2, 3)$ ($1 < \lambda < 2$), `Papers.arxiv_2303_16803.not_antitoneOn_deriv_deriv_div_deriv_brooksCorey_of_Ioo_two_three` and `Papers.arxiv_2303_16803.not_isMobilityClass_brooksCorey_of_Ioo_two_three` prove $m_b \notin \mathcal{M}$ via the asymptotic expansion of $(m_b''(s) - (\eta - 1) m_b'(s)) / (1 - s)^{\alpha - 2}$ as $s \to 1^-$.
 - **Repaired statements (`Papers/arxiv_2303_16803/MobilityModels.lean`)**:
   - The standalone lemmas in Appendix B.2 hold as stated: Lemma 2 ($n_\alpha$ satisfies `HasC4Star` for all $\alpha > 1$, `hasC4Star_brooksCoreyBracket`), failure of `(C3)` for $1 < \alpha < 2$ (`not_isConvexMobility_brooksCoreyOil_of_Ioo_one_two`), and Lemma 3 ($m_b$ satisfies $m_b'' > 0$ on $(0, 1)$ and strict convexity on $[0, 1]$ for all $\alpha, \eta \ge 2$: `deriv_deriv_brooksCoreyOil_pos`, `isConvexMobility_brooksCoreyOil_of_two_le`, `strictConvexOn_brooksCoreyOil_of_two_le`).
-  - For $\alpha = 2$ ($\lambda = 2$) and all $\eta \ge 2$, $m_b \in \mathcal{M}$ and the associated fractional flow is S-shaped (`isMobilityClass_brooksCoreyOil_two`, `isSShaped_brooksCorey_two`, `isSShaped_corey`, `existsUnique_isSShapedFlow_corey`), covering Corey's original model $(\eta, \alpha) = (2, 2)$; moreover, $(\eta, \alpha) = (3, 3)$ also belongs to $\mathcal{M}$ (`isMobilityClass_brooksCoreyOil_three_three`).
+  - Downstream results not formalized (depending on the general Theorem 2 / Appendix B.2 claim): unrestricted $m_b \in \mathcal{M}$ for arbitrary $\alpha, \eta \ge 2$; instead, for $\alpha = 2$ ($\lambda = 2$) and all $\eta \ge 2$, $m_b \in \mathcal{M}$ and the associated fractional flow is S-shaped (`isMobilityClass_brooksCoreyOil_two`, `isSShaped_brooksCorey_two`, `isSShaped_corey`, `existsUnique_isSShapedFlow_corey`), covering Corey's original model $(\eta, \alpha) = (2, 2)$; moreover, $(\eta, \alpha) = (3, 3)$ also belongs to $\mathcal{M}$ (`isMobilityClass_brooksCoreyOil_three_three`).
 
 ---
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Greg Bodwin, Lily Wang, "Improved Shortest Path Restoration Lemmas for Multiple Edge
-   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v1),
-   https://arxiv.org/abs/2309.07964v1. Original paper copyright (c) 2023 the author(s), licensed
+   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v2),
+   https://arxiv.org/abs/2309.07964v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Combinatorics.SimpleGraph.Paths
 
 /-!
-# Computable Bipartite Matching and Hall Certificates (`arXiv:2309.07964v1`, Section 6)
+# Computable Bipartite Matching and Hall Certificates (`arXiv:2309.07964v2`, Section 6)
 
 Computable algorithmic building blocks for the Hall-matching and fault-reduction subroutines in
 Section 6 of the paper:
@@ -37,7 +37,7 @@ Section 6 of the paper:
 ## Source correspondence
 
 Corresponds to the primal-dual bipartite matching / Hall certificate subroutine cited in
-`main.tex` (`arXiv:2309.07964v1`, Section 6, lines 746–761 and 827–839).
+`main.tex` (`arXiv:2309.07964v2`, Section 6, lines 746–761 and 827–839).
 
 ## Formalization Notes
 

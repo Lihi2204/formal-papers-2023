@@ -33,8 +33,8 @@ Elena Sherman, *"Minimally Comparing Relational Abstract Domains"* (`arXiv:2305.
   `PrecisionOutcome`: semantic entailment-based precision comparison relations (`⪯`, `≡`, `≺`, `≻`,
   `≺≻`) matching Sections 1, 2.2, and 5 (`main.tex:196–202, 702–709, 800–835`).
 - `DependsOn`: semantic variable-support condition for a model set.
-- `IsCommonVarFixedPoint` and `IsMinimalCommonVarFixedPoint`: Equation (1) (`\label{probDef}`,
-  `main.tex:456–458`) and its minimal solution above `S₀ = dv₁ ∪ dv₂`.
+- `IsCommonVarFixedPoint` and `IsMinimalCommonVarFixedPoint`: Equation (1) (`main.tex:456–458`)
+  and its minimal solution above `S₀ = dv₁ ∪ dv₂`.
 - `BoundedBy`, `WeaklyExtensiveOn`, `ExtensiveOn`, `AdditiveOn`, `IdempotentOn`, and
   `MonotoneOnSubsets`: algebraic properties of variable-minimization operators `X ↦ V(Δ(I, X))`.
 - `CommonVarState`, `initState`, `step`, `runFuel`, `Terminates`, `commonVarSetState`, and
@@ -186,7 +186,7 @@ theorem dependsOn_inter {Var Val : Type*} {M₁ M₂ : Set (Var → Val)} {S₁ 
 
 /-! ### Equation (1) and variable-operator properties -/
 
-/-- Equation (1) (`\label{probDef}`, `main.tex:456–458`): `S` is a common fixed point of the
+/-- Equation (1) (`main.tex:456–458`): `S` is a common fixed point of the
 variable-minimization operators `f₁` and `f₂`, i.e., `S = f₁ S = f₂ S`. -/
 def IsCommonVarFixedPoint {Var : Type*} (f₁ f₂ : Finset Var → Finset Var) (S : Finset Var) :
     Prop :=
@@ -536,13 +536,11 @@ theorem domainCommonVarSet_eq {Var Val₁ Val₂ : Type*} [DecidableEq Var]
 
 /-- Evaluates `totalDeltaCost` in terms of `calls1` and `calls2`. -/
 theorem totalDeltaCost_eq {Var : Type*} (c₁ c₂ : ℕ) (st : CommonVarState Var) :
-    totalDeltaCost c₁ c₂ st = st.calls1 * c₁ + st.calls2 * c₂ := by
-  rfl
+    totalDeltaCost c₁ c₂ st = st.calls1 * c₁ + st.calls2 * c₂ := by rfl
 
 /-- Evaluates `RelationalDomain.varDelta` as `V(Δ(I, X))`. -/
 theorem varDelta_eq {Var Val : Type*} (D : RelationalDomain Var Val) (I : D.State)
-    (X : Finset Var) : D.varDelta I X = D.vars (D.delta I X) := by
-  rfl
+    (X : Finset Var) : D.varDelta I X = D.vars (D.delta I X) := by rfl
 
 @[simp]
 theorem PrecisionOutcome.holds_equiv {Var Val : Type*} (M₁ M₂ : Set (Var → Val)) :

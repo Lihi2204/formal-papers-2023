@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanwen Yao, Waleed Abu Laban, Christian
    Häger, Alexandre Graell i Amat, Henry D. Pfister, "Belief Propagation Decoding of Quantum
-   LDPC Codes with Guided Decimation", arXiv:2312.10950 (v1), https://arxiv.org/abs/2312.10950v1.
+   LDPC Codes with Guided Decimation", arXiv:2312.10950 (v2), https://arxiv.org/abs/2312.10950v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes Section 6 (`\label{sec:QBPGD}`, Equations (37)–(43), and Algorithm 3
 `\label{alg:Q-BPGD}`) of Yao, Abu Laban, Häger, Graell i Amat, and Pfister, *Belief Propagation
-Decoding of Quantum LDPC Codes with Guided Decimation* (`arXiv:2312.10950v1`), under standard
+Decoding of Quantum LDPC Codes with Guided Decimation* (`arXiv:2312.10950v2`), under standard
 Lean axioms on canonical `PaperLib` carriers (`Matrix.pauliI`/`X`/`Z`/`Y`,
 `Matrix.pauliHermSingle`, `Matrix.pauliHermOp`, `Matrix.pauliOp`, `QuantumCode.symplecticPairing`,
 `QuantumCode.IsCSSPair`, and `CodingTheory.TannerGraph`).

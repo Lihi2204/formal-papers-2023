@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Yashvanth, Chandra R. Murthy, "Does an
-   IRS Degrade Out-of-Band Performance?", arXiv:2302.12616 (v1),
+   IRS Degrade Out-of-Band Performance?", arXiv:2302.12616 (v2),
    https://arxiv.org/abs/2302.12616, DOI: https://doi.org/10.1109/SPAWC53906.2023.10304535.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ This module formalizes the ergodic spectral efficiency characterization in Secti
 (`\label{sec:OOB_perf_analysis}`, Theorem `\label{thm:rate_characterization}`, Equations (8)–(9),
 and the $N^2$ vs. $N$ SNR scaling laws on lines 150–154) and its complete proof in Appendix A
 (`\label{sec:app-1}`, Equations (15)–(19)) of L. Yashvanth and C. R. Murthy, *"Does an IRS Degrade
-Out-of-Band Performance?"* (`arXiv:2302.12616v1`).
+Out-of-Band Performance?"* (`arXiv:2302.12616v2`).
 
 1. **Coherent In-Band Channel Power Gain (`\label{eq:op_X_mean_expand}`,
    `\label{eq:expectation_iid_airtel}`)**: algebraic expansion `coherentChannelGain_expand`,
@@ -55,7 +55,7 @@ Out-of-Band Performance?"* (`arXiv:2302.12616v1`).
 
 ## Source correspondence
 
-- `IRS_arxiv_june.tex` (`arXiv:2302.12616v1`):
+- `IRS_arxiv_june.tex` (`arXiv:2302.12616v2`):
   - Appendix A (`\label{sec:app-1}`), Equations `\label{eq:op_X_mean_expand}`,
     `\label{eq:expectation_iid_airtel}`, `\label{eq:expectation_iid_jio}`:
     `coherentChannelGain_expand`, `expectedInBandGain`,

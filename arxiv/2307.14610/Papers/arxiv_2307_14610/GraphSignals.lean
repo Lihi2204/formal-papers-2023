@@ -66,10 +66,10 @@ discrete Green / Dirichlet energy identity
 ## Source correspondence
 
 - Section 2:
-  - Eq.: `WeightedGraph.gradEnergy`, `WeightedGraph.gradNorm`.
-  - Eq.: `WeightedGraph.laplacian`.
-  - Eq.: `WeightedGraph.re_inner_laplacian_self_eq_gradEnergy`.
-  - Definition 2 and Eq.: `WeightedGraph.paleyWiener`,
+  - Eq. (2.1): `WeightedGraph.gradEnergy`, `WeightedGraph.gradNorm`.
+  - Eq. (2.2): `WeightedGraph.laplacian`.
+  - Eq. (2.3): `WeightedGraph.re_inner_laplacian_self_eq_gradEnergy`.
+  - Definition 2 and Eq. (2.4): `WeightedGraph.paleyWiener`,
     `WeightedGraph.gradNorm_le_sqrt_mul_norm_of_mem_paleyWiener`.
   - Definition 3: `WeightedGraph.variationSublevel`,
     `WeightedGraph.paleyWiener_subset_variationSublevel`.
@@ -79,7 +79,7 @@ discrete Green / Dirichlet energy identity
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 
@@ -109,6 +109,7 @@ theorem weight_pos_of_ne_zero {u v : V} (h : G.weight u v ≠ 0) : 0 < G.weight 
   lt_of_le_of_ne (G.weight_nonneg u v) h.symm
 
 /-- The underlying simple graph on `V` whose edges are pairs `{u, v}` with `G.weight u v ≠ 0`. -/
+@[expose]
 def toSimpleGraph : SimpleGraph V where
   Adj u v := G.weight u v ≠ 0
   symm := ⟨fun _ _ h ↦ by rwa [G.weight_symm]⟩
@@ -132,6 +133,7 @@ abbrev Connected : Prop :=
 
 /-- The induced weighted subgraph on a subset `S : Finset V` of vertices, keeping weights between
 vertices in `S`. -/
+@[expose]
 def inducedSubgraph (S : Finset V) : WeightedGraph S where
   weight u v := G.weight u.1 v.1
   weight_nonneg u v := G.weight_nonneg u.1 v.1
@@ -160,6 +162,7 @@ section Norms
 variable {V : Type*} [Fintype V]
 
 /-- The $\ell^1(G)$ norm `∑ v, ‖f v‖` of a complex-valued signal `f : V → ℂ`. -/
+@[expose]
 noncomputable def l1Norm (f : V → ℂ) : ℝ :=
   ∑ v : V, ‖f v‖
 
@@ -210,6 +213,7 @@ namespace WeightedGraph
 variable {V : Type*} [Fintype V] (G : WeightedGraph V)
 
 /-- The weighted Dirichlet / gradient energy `(1 / 2) ∑_{u, v} ‖f u - f v‖^2 * w(u, v)`. -/
+@[expose]
 noncomputable def gradEnergy (f : V → ℂ) : ℝ :=
   (1 / 2 : ℝ) * ∑ u : V, ∑ v : V, ‖f u - f v‖ ^ 2 * G.weight u v
 
@@ -232,6 +236,7 @@ theorem gradEnergy_add_const (f : V → ℂ) (c : ℂ) :
   simp [gradEnergy]
 
 /-- The weighted gradient norm `‖∇ f‖_{\ell^2(G)}`. -/
+@[expose]
 noncomputable def gradNorm (f : V → ℂ) : ℝ :=
   Real.sqrt (G.gradEnergy f)
 
@@ -256,6 +261,7 @@ theorem gradNorm_add_const (f : V → ℂ) (c : ℂ) :
 
 /-- The weighted combinatorial Laplace operator `(L f)(v) = ∑_u (f(v) - f(u)) w(v, u)` on
 `EuclideanSpace ℂ V`. -/
+@[expose]
 noncomputable def laplacian : EuclideanSpace ℂ V →ₗ[ℂ] EuclideanSpace ℂ V where
   toFun f := WithLp.toLp 2 fun v ↦ ∑ u : V, (f v - f u) * (G.weight v u : ℂ)
   map_add' f g := by
@@ -396,6 +402,7 @@ variable (V : Type*) [Fintype V]
 
 /-- The normalized constant function `φ₀(v) = 1 / √|V|` on `V`, corresponding to the zero
 eigenvalue of the graph Laplacian. -/
+@[expose]
 noncomputable def zeroEigenfunction : EuclideanSpace ℂ V :=
   WithLp.toLp 2 fun _ : V ↦ ((1 / Real.sqrt (Fintype.card V : ℝ) : ℝ) : ℂ)
 
@@ -419,7 +426,7 @@ theorem norm_zeroEigenfunction [Nonempty V] : ‖zeroEigenfunction V‖ = 1 := b
 theorem WeightedGraph.laplacian_zeroEigenfunction (G : WeightedGraph V) :
     G.laplacian (zeroEigenfunction V) = 0 := by
   ext v
-  simp [WeightedGraph.laplacian_apply]
+  simp [G.laplacian_apply]
 
 end ZeroEigenfunction
 
@@ -430,6 +437,7 @@ section ConjSignal
 variable {V : Type*}
 
 /-- Entrywise complex conjugation on `EuclideanSpace ℂ V`. -/
+@[expose]
 noncomputable def conjSignal (f : EuclideanSpace ℂ V) : EuclideanSpace ℂ V :=
   WithLp.toLp 2 fun v ↦ star (f v)
 
@@ -447,6 +455,7 @@ variable {V : Type*} [Fintype V] (G : WeightedGraph V)
 /-- **Paley–Wiener space of bandlimited signals**:
 $\mathbf{E}_\omega(G) \subset \ell^2(G)$ is the point-spectral subspace of the weighted Laplacian
 `G.laplacian` selected by `(-∞, ω]` (equivalently `[0, ω]` since `L ≥ 0`). -/
+@[expose]
 noncomputable def paleyWiener (ω : ℝ) : Submodule ℂ (EuclideanSpace ℂ V) :=
   Module.End.pointSpectralSubspace G.laplacian (Set.Iic ω)
 
@@ -470,7 +479,7 @@ theorem coe_starProjection_paleyWiener (ω : ℝ) :
       G.isSymmetric_laplacian.cfc ((Set.Iic ω).indicator 1) :=
   G.isSymmetric_laplacian.coe_starProjection_pointSpectralSubspace (Set.Iic ω)
 
-/-- **Bernstein gradient inequality** (`\label{B}` for `t = 1/2`): every bandlimited signal
+/-- **Bernstein gradient inequality** (Eq. (2.4) for `t = 1/2`): every bandlimited signal
 `f ∈ G.paleyWiener ω` (with `0 ≤ ω`) satisfies `‖∇ f‖_{\ell^2(G)} ≤ √ω · ‖f‖_{\ell^2(G)}`. -/
 theorem gradNorm_le_sqrt_mul_norm_of_mem_paleyWiener {ω : ℝ} (hω : 0 ≤ ω)
     {f : EuclideanSpace ℂ V} (hf : f ∈ G.paleyWiener ω) :
@@ -548,6 +557,7 @@ theorem imSignal_mem_paleyWiener {ω : ℝ} {f : EuclideanSpace ℂ V} (hf : f �
 /-- **Variation sublevel set**:
 $\mathcal{X}_\tau(G) = \{f \in \ell^2(G) : \|\nabla f\|_{\ell^2(G)} \le
 \sqrt{\tau} \|f\|_{\ell^2(G)}\}$. -/
+@[expose]
 def variationSublevel (τ : ℝ) : Set (EuclideanSpace ℂ V) :=
   {f : EuclideanSpace ℂ V | G.gradNorm f ≤ Real.sqrt τ * ‖f‖}
 

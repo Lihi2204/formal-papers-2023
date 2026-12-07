@@ -41,7 +41,7 @@ import TauCeti.LinearAlgebra.RootSystem.GeckConstruction.ChevalleyInvolution
 
 Formalization of the semisimple existence direction cited in Theorem 4.3 (`\label{x}`,
 `main.tex:469`, citing Lauret 2003, Theorem 4.3) of Zhiqi Chen, Saiyu Wang, and Hui Zhang,
-*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v1`), proved in Lean with
+*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v3`), proved in Lean with
 standard Lean axioms via compact real forms of complex semisimple Lie algebras.
 
 ## Main declarations

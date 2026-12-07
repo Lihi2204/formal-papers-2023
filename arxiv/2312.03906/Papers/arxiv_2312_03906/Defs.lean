@@ -42,7 +42,7 @@ partition functions $Z(G, \beta)$, and marginal probabilities $x(G, v \leftarrow
 
 ## Formalization Notes
 
-- Equation `\label{bound-alpha}` (`sections/definitions.tex:26`) writes exponent `d` in place of
+- Equation `(1)` (`sections/definitions.tex:26`) writes exponent `d` in place of
   `\Delta`; `corrDecayFactor Δ α` uses the intended maximum degree `Δ`.
 -/
 

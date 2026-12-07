@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Robert L. Strawderman, Benjamin R. Baer,
    "On the Role of Volterra Integral Equations in Self-Consistent, Product-Limit, Inverse
    Probability of Censoring Weighted, and Redistribution-to-the-Right Estimators for the
-   Survival Function", arXiv:2301.09020 (v1), https://arxiv.org/abs/2301.09020. Original paper
+   Survival Function", arXiv:2301.09020 (v4), https://arxiv.org/abs/2301.09020. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Formalization under standard Lean axioms of Section 2.2 and the
 left-continuous self-consistency Remark of Section 2.1 in Robert L. Strawderman and
 Benjamin R. Baer, *On the Role of Volterra Integral Equations in Self-Consistent, Product-Limit,
 Inverse Probability of Censoring Weighted, and Redistribution-to-the-Right Estimators for the
-Survival Function* (`arXiv:2301.09020v1`).
+Survival Function* (`arXiv:2301.09020v4`).
 
 ## Main declarations
 
@@ -74,7 +74,7 @@ Survival Function* (`arXiv:2301.09020v1`).
 
 ## Source correspondence
 
-Cited from compiled `main.tex` (`arXiv:2301.09020v1`):
+Cited from compiled `main.tex` (`arXiv:2301.09020v4`):
 - Section 2.2: overall section scope.
 - `\eqref{SC2}`–`\eqref{SC2a}` and `\eqref{Khat}`: `naiveSurvival_eq_atRiskPlusCount_div`,
   `sum_censor_div_eq_integral`, `isSelfConsistent_iff_integral`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jake A. Soloff, Rina Foygel Barber, Rebecca
-   Willett, "Bagging Provides Assumption-free Stability", arXiv:2301.12600 (v1),
+   Willett, "Bagging Provides Assumption-free Stability", arXiv:2301.12600 (v3),
    https://arxiv.org/abs/2301.12600. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Data.Finset.Powerset
 
 Formalizes the average-case stability guarantees for subbagging and the hypergeometric lower bound
 proving tightness of the stability rate from Jake A. Soloff, Rina Foygel Barber, and Rebecca
-Willett, *"Bagging Provides Assumption-free Stability"*, `arXiv:2301.12600v1`.
+Willett, *"Bagging Provides Assumption-free Stability"*, `arXiv:2301.12600v3`.
 
 ## Main declarations
 

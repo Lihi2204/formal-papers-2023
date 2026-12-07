@@ -21,7 +21,7 @@ import Mathlib.Topology.MetricSpace.Basic
 
 Formalization of Section 4 (*Conclusion*) of Yongqian Han, *Symplectic Representation and Turbulent
 Global Solutions of Incompressible Navier-Stokes Equations in $\mathbb{R}^3$*
-(`arXiv:2311.18308v1`), under standard Lean axioms.
+(`arXiv:2311.18308v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ Global Solutions of Incompressible Navier-Stokes Equations in $\mathbb{R}^3$*
 
 ## Source correspondence
 
-* Section 4 (`main.tex`, `arXiv:2311.18308v1`, lines 530–626):
+* Section 4 (`main.tex`, `arXiv:2311.18308v2`, lines 530–626):
   * Equation (4.1): `reynoldsTimePath`, `turbulentDoubleFilter`,
     `turbulentPathFilter`, `tendsto_turbulentDoubleFilter_iff_eps_delta`,
     `neBot_turbulentPathFilter`.
@@ -81,7 +81,7 @@ Global Solutions of Incompressible Navier-Stokes Equations in $\mathbb{R}^3$*
 
 ## Formalization Notes
 
-* Section 4 (`main.tex`, `arXiv:2311.18308v1`, lines 570–571,
+* Section 4 (`main.tex`, `arXiv:2311.18308v2`, lines 570–571,
   598–599, 613–614) states without excluding trivial parameters that the double limit
   $\lim_{(\nu, 1/t) \to (0, 0)} u_{ns}(t, x)$ does not exist for $u_{ns}$ in
   $\mathbb{X}_{NS}^{2R}$, $\mathbb{X}_{NS}$, $\mathbb{X}^s_{NS}$, $\mathbb{Y}_{NS}$, or

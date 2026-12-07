@@ -79,7 +79,7 @@ axioms.
   (`generalDROInnerObj_chiSq_le_repaired`, `generalDROInnerObj_chiSq_optSimplex_eq_repaired`).
 -/
 
-@[expose] public section
+public section
 
 open Convexity
 open scoped BigOperators
@@ -96,7 +96,7 @@ def generalDROInnerObj {m : ℕ} (loss : Fin m → ℝ) (lam : ℝ)
 theorem generalDROInnerObj_def {m : ℕ} (loss : Fin m → ℝ) (lam : ℝ)
     (divUniform : (Fin m → ℝ) → ℝ) (p : Fin m → ℝ) :
     generalDROInnerObj loss lam divUniform p =
-      (∑ i : Fin m, p i * loss i) - lam * divUniform p := rfl
+      (∑ i : Fin m, p i * loss i) - lam * divUniform p := by rfl
 
 /-- Constructor for a point of `StdSimplex ℝ (Fin m)` from a nonnegative weight function summing to
 $1$. -/
@@ -113,7 +113,7 @@ noncomputable def mkStdSimplex {m : ℕ} (p : Fin m → ℝ)
 @[simp]
 theorem mkStdSimplex_weights_apply {m : ℕ} (p : Fin m → ℝ)
     (hnonneg : ∀ i : Fin m, 0 ≤ p i) (hsum : ∑ i : Fin m, p i = 1) (i : Fin m) :
-    (mkStdSimplex p hnonneg hsum).weights i = p i := rfl
+    (mkStdSimplex p hnonneg hsum).weights i = p i := by rfl
 
 /-! ## Section 1: KL-Divergence Regularized DRO -/
 
@@ -166,7 +166,7 @@ noncomputable def klDROSoftmaxSimplex {m d : ℕ} (hm : 0 < m)
 theorem klDROSoftmaxSimplex_weights {m d : ℕ} (hm : 0 < m)
     (loss : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) (lam : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin m) :
-    (klDROSoftmaxSimplex hm loss lam x).weights i = klDROSoftmaxDist loss lam x i := rfl
+    (klDROSoftmaxSimplex hm loss lam x).weights i = klDROSoftmaxDist loss lam x i := by rfl
 
 private lemma mul_log_sub_mul_log_le {p q c : ℝ} (hp : 0 ≤ p) (hq : 0 < q) (hc : 0 < c) :
     p * Real.log (q * c) - p * Real.log (p * c) ≤ q - p := by
@@ -516,7 +516,7 @@ theorem chiSqDROOptSimplex_weights {m d : ℕ} (hm : 0 < m)
     (loss : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) {lam : ℝ} (hlam : 0 < lam)
     (x : EuclideanSpace ℝ (Fin d))
     (hdom : ∀ i : Fin m, chiSqDROInnerObj loss x - loss i x ≤ lam) (i : Fin m) :
-    (chiSqDROOptSimplex hm loss hlam x hdom).weights i = chiSqDROOptWeights loss lam x i := rfl
+    (chiSqDROOptSimplex hm loss hlam x hdom).weights i = chiSqDROOptWeights loss lam x i := by rfl
 
 /-- When $\lambda > 0$ satisfies $\bar{\ell}(x) - \ell_i(x) \le \lambda$ for every $i$, the valid
 simplex point `chiSqDROOptSimplex` attains `chiSqDRORepairedCompositeObj` on

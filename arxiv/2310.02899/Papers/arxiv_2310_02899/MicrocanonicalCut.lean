@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ Case-1 errata counterexamples refuting the literal entropy upper bound (`main.te
 literal Fundamental Inequality (`main.tex:298`), together with the sharp `c`-cut Radon–Nikodym
 decomposition of `microMeasureRaw` into an absolutely continuous part `microCutACRaw` and a
 monochromatic-tail singular part `microCutSingRaw`, and the pointwise `L^∞` density bound
-`microPartitionFn_mul_exp_le` under standard Lean axioms (`arXiv:2310.02899v1`). The normalized
+`microPartitionFn_mul_exp_le` under standard Lean axioms (`arXiv:2310.02899v2`). The normalized
 relative entropy bound, singular tail weight decay, repaired Fundamental Inequality, and locally
 uniform convergence corollary live in `Papers.arxiv_2310_02899.FundamentalInequality`.
 
@@ -46,7 +46,7 @@ uniform convergence corollary live in `Papers.arxiv_2310_02899.FundamentalInequa
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - `thm:fundamental inequality` (`main.tex:296-300`, `859-908`):
   `literal_fundamental_inequality_298_false`, `microCutACRaw_eq_withDensity`,

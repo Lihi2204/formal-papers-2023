@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv_2309_06338"
-  description: "Complete Lean 4 formalization of Anita Arora and Rajiv Mishra, *Eccentric graph of trees and their Cartesian products*, pinned to the latest arXiv TeX source `arXiv:2309.06338v2` (`Verson2.tex`)."
+  description: "Complete Lean 4 formalization of Anita Arora and Rajiv Mishra, *Eccentric graph of trees and their Cartesian products*, pinned to the latest arXiv TeX source `arXiv:2309.06338v1` (`Verson2.tex`)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2309.06338"
     source_category: "arxiv"
     arxiv: "2309.06338"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     language: "en"
 
 automation:

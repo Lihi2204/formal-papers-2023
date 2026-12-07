@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Raphael Steiner, "Hadwiger’s conjecture and
-   topological bounds", arXiv:2312.17130 (v1), https://arxiv.org/abs/2312.17130, DOI:
+   topological bounds", arXiv:2312.17130 (v2), https://arxiv.org/abs/2312.17130, DOI:
    https://doi.org/10.1016/j.ejc.2024.104033. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ public import Mathlib.Data.Sym.Sym2
 # Foundational Definitions, Box Complexes, Zig-Zag Bounds, and Kneser Representations
 
 This module formalizes the foundational definitions and combinatorial bounds from Section 1 of
-Raphael Steiner, *"Hadwiger's conjecture and topological bounds"* (`arXiv:2312.17130v1`):
+Raphael Steiner, *"Hadwiger's conjecture and topological bounds"* (`arXiv:2312.17130v2`):
 
 1. **Hadwiger's conjecture (`hadwigerConjecture_iff_ge_one`)**: equivalence between canonical
    `SimpleGraph.HadwigerConjecture` and the positive-integer formulation for finite graphs `G` with

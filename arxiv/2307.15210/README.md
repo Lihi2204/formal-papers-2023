@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.15210v1`: Integrable Scattering Theory with Higher Derivative Hamiltonians
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Integrable scattering theory with higher derivative Hamiltonians*
@@ -30,24 +32,28 @@ with higher derivative Hamiltonians* (`arXiv:2307.15210v1`), inside `namespace P
   - For the numerical trajectories plotted in Figures 1–5, spatial ordering, momentum multiset
     conservation, asymptotic velocity ordering, and all reported asymptotic coordinate, momentum,
     and phase-shift values are proved analytically and by certified rational enclosures.
-  - Section 6 verifies the quantum $Q_3$ ladder action for individual Bessel–Gegenbauer modes and
-    arbitrary finite superpositions (matching the termwise formal series manipulations of
+  - Section 6 verifies the quantum $Q_2$ eigenvalue equation and $Q_3$ ladder action for
+    individual Bessel–Gegenbauer modes, arbitrary finite superpositions, and convergent infinite
+    series $\psi = \sum_{\ell=0}^\infty N_\ell \psi_\ell$ (including $N_\ell = 1$, matching
     `Calogero.tex:532–543`).
-  - Thirteen statement/normalization/table discrepancies identified in `arXiv:2307.15210v1` are
-    repaired in the main formalization and documented with compiling counterexamples in
-    [Formalization Notes](#formalization-notes) and [`ErrataCounterexamples.lean`](Papers/arxiv_2307_15210/ErrataCounterexamples.lean).
+  - Fourteen statement, normalization, gauge, and table discrepancies identified in
+    `arXiv:2307.15210v1` are repaired in the main formalization and documented with compiling
+    counterexamples in [Formalization Notes](#formalization-notes) and
+    [`ErrataCounterexamples.lean`](Papers/arxiv_2307_15210/ErrataCounterexamples.lean).
 
 ## Module Map
 
-- [`Papers/arxiv_2307_15210.lean`](Papers/arxiv_2307_15210/) — Top-level module exporting all nine
-  submodules.
+- [`Papers/arxiv_2307_15210/`](Papers/arxiv_2307_15210/) — Directory containing the nine
+  formalization modules listed below.
 - [`Defs.lean`](Papers/arxiv_2307_15210/Defs.lean) — `PhaseSpace`, $A_n$ positive roots, `cmsHamiltonian`,
   `IsCalogeroFactorization` (verified for rational, hyperbolic, trigonometric potentials),
   `anLaxMatrix`, `anCharge`, `comCoord`, and $A_2$ Lax operators and explicit charges $Q_1, \dots, Q_5$.
 - [`LaxAndCharges.lean`](Papers/arxiv_2307_15210/LaxAndCharges.lean) — Hermitian eigenvalue trace representation of
   `anCharge`, $A_2$ trace identities (`Q_1`–`Q_5`), Poisson involution $\{Q_i, Q_j\} = 0$
   ($1 \le i, j \le 3$), general $A_n$ center-of-mass bracket $\{\chi, Q_{m+1}\} = m Q_m$, and
-  equivalences between $Q_2/Q_3$ Lax pairs and Hamilton's equations.
+  equivalences between $Q_2/Q_3$ Lax pairs and Hamilton's equations (unconditional on relative
+  coordinates and modulo center-of-mass velocity gauge, and full-coordinate with fixed center-of-mass
+  velocity).
 - [`HigherChargeScattering.lean`](Papers/arxiv_2307_15210/HigherChargeScattering.lean) — Topological spatial ordering and
   uniform separation bounds, Lax isospectrality and asymptotic momentum multiset equality via
   Newton/Vieta identities, asymptotic velocity ordering (`(p_i^\pm)^{m-1}`), two-particle
@@ -66,8 +72,8 @@ with higher derivative Hamiltonians* (`arXiv:2307.15210v1`), inside `namespace P
   $R$-invariant functions, and commutativity $[Q_2, Q_3] = 0$ on $C^5$ wavefunctions.
 - [`QuantumScattering.lean`](Papers/arxiv_2307_15210/QuantumScattering.lean) — Coupling parameter `calogeroParamA`,
   Bessel–Gegenbauer $Q_2$ eigenmodes (`quantumQ2Polar_quantumMode`), ladder coefficients
-  (`ladderCoeffA`, `ladderCoeffB`), and the $Q_3$ ladder identity on individual modes and finite
-  superpositions.
+  (`ladderCoeffA`, `ladderCoeffB`), and the $Q_3$ ladder identity on individual modes, finite
+  superpositions, and infinite series.
 - [`EllipticAndExtra.lean`](Papers/arxiv_2307_15210/EllipticAndExtra.lean) — Elliptic $1/\mathrm{sn}(k, x)$
   factorization and involution, full $5 \times 5$ charge involution on $A_2$, spatial ordering along
   arbitrary $A_n$ $H = Q_m$ Lax flows, Figure 1 Marchioro intercept bounds, and $A_2$-Calogero
@@ -82,7 +88,7 @@ All entries below apply to the compiled source `Calogero.tex`
 [`ErrataCounterexamples.lean`](Papers/arxiv_2307_15210/ErrataCounterexamples.lean) verified under standard Lean axioms.
 
 1. **$A_2$-Calogero $Q_3$ Lax $M$-operator normalization (`Calogero.tex:134–147`)**:
-   Equations (144) and (146) define
+   `Calogero.tex:144, 146` define
    `m_i = -i √g ∑_{j ≠ i} h(q_i - q_j)(p_i + p_j)` inside a matrix already multiplied by overall
    prefactor `i √g`, and `Z_i = Z = g f(q_1 - q_2) f(q_1 - q_3) f(q_2 - q_3)`. Under `M`
    pre-multiplied by `i √g`, the duplicate `-i √g` in `m_i` and the missing `-i √g` in `Z` break
@@ -95,8 +101,8 @@ All entries below apply to the compiled source `Calogero.tex`
      [`ErrataCounterexamples.lean`](Papers/arxiv_2307_15210/ErrataCounterexamples.lean).
 
 2. **$A_2$-Calogero–Moser $Q_3$ Lax $M$-operator normalization and sign (`Calogero.tex:149–155`)**:
-   In equations (150) and (153), `m_1` and `m_3` carry an extra `i √g` inside the `i √g`
-   prefactor, `Z` omits `-i √g` as in (146), and `m_3` prints `[f^2(q_1 - q_2) - f^2(q_1 - q_3)] p_1`
+   At `Calogero.tex:150, 153`, `m_1` and `m_3` carry an extra `i √g` inside the `i √g`
+   prefactor, `Z` omits `-i √g` as at `Calogero.tex:146`, and `m_3` prints `[f^2(q_1 - q_2) - f^2(q_1 - q_3)] p_1`
    instead of `[f^2(q_1 - q_3) - f^2(q_1 - q_2)] p_1` (with `h = -f'`).
    - **Repair**: Remove the inner `i √g` in `m_1, m_3`, reverse the `f^2` difference in `m_3` to
      `f^2(q_1 - q_3) - f^2(q_1 - q_2)`, and take `Z = -i √g f_1 f_2 f_3` (`a2LaxM3CM`, verified
@@ -105,8 +111,8 @@ All entries below apply to the compiled source `Calogero.tex`
      [`ErrataCounterexamples.lean`](Papers/arxiv_2307_15210/ErrataCounterexamples.lean).
 
 3. **Exponent `m` instead of `m - 1` in asymptotic momentum ordering (`Calogero.tex:171`)**:
-   The text right above (171) correctly derives $\dot{q}_i \sim (p_i^\pm)^{m-1}$, but display
-   (171) prints $(p_i^-)^m < (p_{i+1}^-)^m$ and $(p_i^+)^m > (p_{i+1}^+)^m$. That fails for even
+   The text right above `Calogero.tex:171` correctly derives $\dot{q}_i \sim (p_i^\pm)^{m-1}$, but
+   Eq. (28) (`Calogero.tex:171`) prints $(p_i^-)^m < (p_{i+1}^-)^m$ and $(p_i^+)^m > (p_{i+1}^+)^m$. That fails for even
    $m$ on negative momenta (such as $m = 2$, `(-2)^1 < (-1)^1` while `(-2)^2 > (-1)^2`) and for odd
    $m = 3$ on the Figure 1–2 benchmark momenta `a2SamplePQ3`.
    - **Repair**: Use exponent `m - 1` (`asymptotic_higher_charge_velocity_ordering`,
@@ -125,18 +131,19 @@ All entries below apply to the compiled source `Calogero.tex`
 
 5. **Sign of `K t` in the $t < t_0$ two-particle asymptote (`Calogero.tex:235`)**:
    For $t < t_0$ and $K > 0$, the relative separation $q = q_2 - q_1 > 0$ behaves as
-   $q(t) \sim -K t + (q_2^- - q_1^-)$ as $t \to -\infty$, matching the upper minus sign in
-   (226)–(227); the printed $q(t) = K t + q_2^- - q_1^-$ is negative as $t \to -\infty$.
+   $q(t) \sim -K t + (q_2^- - q_1^-)$ as $t \to -\infty$, matching the upper minus sign at
+   `Calogero.tex:226–227`; the printed $q(t) = K t + q_2^- - q_1^-$ is negative as $t \to -\infty$.
    - **Repair**: Upper branch uses `-q` in `K (t - a^-) = -q` as `t → -∞`
      (`tendsto_calogeroQuadrature_asymptote`, `tendsto_calogeroMoserQuadrature_asymptote`).
    - **Counterexample**: `twoBody_linear_asymptote_atBot_counterexample` in
      [`ErrataCounterexamples.lean`](Papers/arxiv_2307_15210/ErrataCounterexamples.lean).
 
 6. **Printed equality $a_{CM}^- = a_{CM}^+$ (`Calogero.tex:239`)**:
-   Equation (239) writes $a_{CM}^- = a_{CM}^+$, contradicting the turning-point matching equation
-   (231) $a_{CM}^- = \frac{1}{K} \ln(1 + 4g / k^2) + a_{CM}^+$ whenever $g > 0, k > 0, K \neq 0$
-   (which produces $\delta_2^{CM} = -\delta_1^{CM} = \frac{1}{2} \ln(1 + 4g / k^2)$ in (244)).
-   - **Repair**: Retain the matching relation from (231) (`calogeroMoser_turning_point_match`).
+   `Calogero.tex:239` writes $a_{CM}^- = a_{CM}^+$, contradicting the turning-point matching relation
+   Eq. (44) (`Calogero.tex:231`), $a_{CM}^- = \frac{1}{K} \ln(1 + 4g / k^2) + a_{CM}^+$, whenever
+   $g > 0, k > 0, K \neq 0$ (which produces $\delta_2^{CM} = -\delta_1^{CM} = \frac{1}{2} \ln(1 + 4g / k^2)$
+   at `Calogero.tex:244`).
+   - **Repair**: Retain the matching relation from Eq. (44) (`calogeroMoser_turning_point_match`).
    - **Counterexample**: `calogeroMoser_matching_const_counterexample` in
      [`ErrataCounterexamples.lean`](Papers/arxiv_2307_15210/ErrataCounterexamples.lean).
 
@@ -157,7 +164,7 @@ All entries below apply to the compiled source `Calogero.tex`
 
 8. **Velocity coefficient in $A_2$-Calogero $H = Q_3$ shift $\delta_1$ (`Calogero.tex:359`)**:
    Line 359 prints $\delta_1 = \lim_{t \to \infty}[q_1(t) - q_3(-t) - 2(p_2^a)^2 t] = 0$, whereas
-   (348) and (353) give $q_1(t) \sim q_3^a + (p_3^a)^2 t$ and $q_3(-t) \sim q_3^a - (p_3^a)^2 t$,
+   `Calogero.tex:348, 353` give $q_1(t) \sim q_3^a + (p_3^a)^2 t$ and $q_3(-t) \sim q_3^a - (p_3^a)^2 t$,
    requiring $-2(p_3^a)^2 t$.
    - **Repair**: Subtract $2(p_3^a)^2 t$ (`a2Calogero_q3_asymp_phaseShift_eq_zero`).
    - **Counterexample**: `calogero_q3_delta1_paper_counterexample` in
@@ -175,14 +182,14 @@ All entries below apply to the compiled source `Calogero.tex`
 10. **$A_2$-CM $H = Q_2$ ordering contradiction (`Calogero.tex:383`)**:
     Line 383 states the ordering $q_3 > q_2 > q_1$ alongside $p_3^- > p_2^- > p_1^-$. For
     $\dot{q}_i = p_i$, $q_3(t) > q_2(t) > q_1(t)$ for all $t$ forces $p_3^- \le p_2^- \le p_1^-$. The
-    remainder of the paper uses $q_1 > q_2 > q_3$ (eq. (165)), which matches $p_3^- > p_2^- > p_1^-$.
+    remainder of the paper uses $q_1 > q_2 > q_3$ (Eq. (27), `Calogero.tex:165`), which matches $p_3^- > p_2^- > p_1^-$.
     - **Repair**: Consistently use $q_1 > q_2 > q_3$ (`q i > q j` for `i < j`, e.g.,
       `calogeroMoser_spatial_ordering_of_isLaxPair`).
     - **Counterexample**: `a2CM_ordering_contradiction` in
       [`ErrataCounterexamples.lean`](Papers/arxiv_2307_15210/ErrataCounterexamples.lean).
 
 11. **Swapped $A_2$-CM $H = Q_3$ phase shifts $\delta_2, \delta_3$ (`Calogero.tex:405–406`)**:
-    Lines (405)–(406) print $\delta_2 = 0.28929$ and $\delta_3 = 0.29334$. Computing the displayed
+    `Calogero.tex:405–406` print $\delta_2 = 0.28929$ and $\delta_3 = 0.29334$. Computing the displayed
     expressions $\delta_2 = \Delta_{21} - \Delta_{23} = (q_2^a)^+ - (q_2^a)^-$ and
     $\delta_3 = \Delta_{31} + \Delta_{32} = (q_1^a)^+ - (q_3^a)^-$ from the reported asymptotic
     momenta and Figure 3 caption values yields $\delta_2 \approx 0.29334$ and $\delta_3 \approx
@@ -199,7 +206,7 @@ All entries below apply to the compiled source `Calogero.tex`
       $9 g \csc^2(3\phi)$). The printed expression differs from Cartesian $Q_3$ and fails
       $[Q_2, Q_3] = 0$.
     - `Calogero.tex:534, 536, 542`: With $Q_2 = \frac{1}{2}(-\Delta + \frac{9g}{r^2\sin^2(3\phi)})$
-      as in (522), an eigenfunction of $Q_2 \psi = E \psi$ requires radial argument $\sqrt{2E}\,r$
+      as at `Calogero.tex:522`, an eigenfunction of $Q_2 \psi = E \psi$ requires radial argument $\sqrt{2E}\,r$
       (using $\sqrt{E}\,r$ yields eigenvalue $E/2$), coupling parameter
       $a = \frac{1}{2}\sqrt{4g + 1}$ (the printed $a = \frac{1}{2}\sqrt{2g + 1}$ uses the $2g$
       potential convention), and upper ladder coefficient
@@ -220,9 +227,11 @@ All entries below apply to the compiled source `Calogero.tex`
     $p_7 = 1.000$; `Calogero.tex:473`, where the prose refers to them as "six") gives
     $\Delta_{23} \approx 0.828855$ (`∈ (0.828, 0.829)`) and $\Delta_{56} \approx 0.696642$
     (`∈ (0.696, 0.697)`), whereas the printed table (`Calogero.tex:478–482`) lists `0.836` and
-    `0.698` (attributable to pre-truncation numerical momentum precision). Diagonal entries
-    $\Delta_{ii}^{CM}$ (`★`) diverge to $+\infty$ as $p_j \to p_i$ for $g > 0$ and are excluded
-    from the overall shift sums.
+    `0.698`. For $\Delta_{56}$, the difference from `0.698` is attributable to 3-digit rounding
+    of `a6SampleP` (exact initial-data Lax eigenvalues yield $\Delta_{56} \approx 0.69767$,
+    rounding to `0.698`), whereas printed $\Delta_{23} = 0.836$ differs even from the exact
+    initial-data eigenvalue value ($\approx 0.82644$). Diagonal entries $\Delta_{ii}^{CM}$ (`★`)
+    diverge to $+\infty$ as $p_j \to p_i$ for $g > 0$ and are excluded from the overall shift sums.
     - **Repair**: Certified rational enclosures for all 21 upper-triangular table entries on
       `a6SampleP` and `a6SampleG` (`a6CM_table_bounds` in
       [`CalogeroMoserScattering.lean`](Papers/arxiv_2307_15210/CalogeroMoserScattering.lean)), plus diagonal singularity
@@ -230,4 +239,20 @@ All entries below apply to the compiled source `Calogero.tex`
       `overallPhaseShift_congr_offDiag`) in
       [`HigherChargeScattering.lean`](Papers/arxiv_2307_15210/HigherChargeScattering.lean).
     - **Counterexample**: `a6CM_table_discrepancies_counterexample` in
+      [`ErrataCounterexamples.lean`](Papers/arxiv_2307_15210/ErrataCounterexamples.lean).
+
+14. **Center-of-mass velocity gauge in full-coordinate Lax pair equivalences (`Calogero.tex:102, 156`)**:
+    Because `a2LaxL`, `a2LaxM2`, `a2LaxM3Calogero`, and `a2LaxM3CM` depend on positions `q` only
+    through the root differences `q_i - q_j`, shifting `q(t) ↦ q(t) + c(t) · (1, 1, 1)` leaves
+    `L` and `M` unchanged and preserves the Lax equation `dL/dt = [L, M]`, while altering
+    $\dot{q}_i$ by $\dot{c}(t)$. Consequently, `dL/dt = [L, M]` alone is equivalent to the
+    relative-coordinate and momentum equations (and to full-coordinate Hamilton's equations modulo
+    an arbitrary center-of-mass velocity shift), not to the full-coordinate ODEs without fixing the
+    center-of-mass velocity $\dot{\chi}$.
+    - **Repair**: Unconditional relative-coordinate equivalences (`isLaxPairAt_a2LaxM2_iff_relFlow`,
+      `isLaxPairAt_a2LaxM3Calogero_iff_relFlow`, `isLaxPairAt_a2LaxM3CM_iff_relFlow`),
+      unconditional full-coordinate gauge equivalences (`*_iff_gaugeFlow`), and full-coordinate
+      equivalences (`*_iff`) conditioned on `hcom : HasDerivAt (comCoord ∘ (q, p)) ...` in
+      [`LaxAndCharges.lean`](Papers/arxiv_2307_15210/LaxAndCharges.lean).
+    - **Counterexample**: `laxPair_full_coord_without_hcom_counterexample` in
       [`ErrataCounterexamples.lean`](Papers/arxiv_2307_15210/ErrataCounterexamples.lean).

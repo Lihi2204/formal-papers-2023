@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2309.01702`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Pascal Remy and Maria Suwińska, *On Gevrey regularity of solutions
 for inhomogeneous nonlinear moment partial differential equations* (`arXiv:2309.01702v1`, submitted
 2023-09-04, `nonlinear_moment_PDE_V11.tex`).

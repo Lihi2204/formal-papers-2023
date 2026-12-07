@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard A. Moser, Michael Lunglmayr,
    "Spiking Neural Networks in the Alexiewicz Topology: A New Perspective on Analysis and Error
-   Bounds", arXiv:2305.05772 (v1), https://arxiv.org/abs/2305.05772v1. Original paper copyright
+   Bounds", arXiv:2305.05772 (v2), https://arxiv.org/abs/2305.05772v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 Formalizes the discrete-time leaky integrate-and-fire (LIF) model from Section 2
 (Algorithm 1, Eq. (8), `AlexSNN.tex:291-321`) of Moser & Lunglmayr
-(`arXiv:2305.05772v1`), contrasting the literal Step 1–3 recurrence of Algorithm 1 with the
+(`arXiv:2305.05772v2`), contrasting the literal Step 1–3 recurrence of Algorithm 1 with the
 post-reset exponential decay recurrence.
 
 ## Main declarations

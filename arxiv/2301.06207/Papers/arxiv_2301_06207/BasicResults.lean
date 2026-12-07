@@ -19,9 +19,9 @@ This module formalizes the main theorems of Section 2 and the Section 1 separati
 Matthias Walter, *The Binary Linearization Complexity of Pseudo-Boolean Functions*
 (`arXiv:2301.06207v3`):
 
-1. **Linear system `\eqref{eq_system}`, Theorem 6, and Corollary 7**
+1. **Linear system (Equation (6)), Theorem 6, and Corollary 7**
    (Section 2, `Binary-Linearizations.tex:247-276`):
-   - The linear equation system `\eqref{eq_system}` (`SatisfiesLinearizationSystem`) and its
+   - The linear equation system (6) (`SatisfiesLinearizationSystem`) and its
      equivalence with size-$k$ linearizations
      (`hasLinearizationOfSize_of_satisfiesLinearizationSystem`,
      `exists_satisfiesLinearizationSystem_of_hasLinearizationOfSize`,
@@ -52,7 +52,7 @@ Matthias Walter, *The Binary Linearization Complexity of Pseudo-Boolean Function
      $\mathrm{lc}_{\mathcal{C}}(f) = 1$, and arbitrary-$n$ extension `orComplementFn`
      achieving $\mathrm{lc}_{\mathcal{C}}(f) = 1$ and
      $\mathrm{lc}_{\mathcal{M}}(f) = 2^{|\iota|} - |\iota| - 1$ for $|\iota| \ge 2$.
-4. **Partial Sum Sets $\mathrm{pss}(w)$ and Theorem 8 (, Section 2,
+4. **Partial Sum Sets $\mathrm{pss}(w)$ and Theorem 8 (Section 2,
    `Binary-Linearizations.tex:284-323`)**:
    - Partial sum set `partialSumSet` ($\mathrm{pss}(w)$) and nonlinear-part range
      `nonlinearRange`.
@@ -67,19 +67,19 @@ Matthias Walter, *The Binary Linearization Complexity of Pseudo-Boolean Function
      `nonvacuity_section1_section2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_06207
 
 open scoped BigOperators
-open Optimization.PseudoBoolean MeasureTheory
+open PaperLib.Optimization.PseudoBoolean MeasureTheory
 
-/-! ### System `\eqref{eq_system}`, Theorem 6 (`thm_null_set`), and Corollary 7 -/
+/-! ### System (6), Theorem 6 (`thm_null_set`), and Corollary 7 -/
 
 section RandomPolynomials
 
-/-- The linear equation system `\eqref{eq_system}` from the proof of Theorem 6
-(, Section 2, `Binary-Linearizations.tex:259`):
+/-- The linear equation system (6) from the proof of Theorem 6
+(Section 2, `Binary-Linearizations.tex:259`):
 $\bar{x}^{\intercal} a + \beta + \sum_{g \in \mathcal{G}} c_g g(\bar{x}) = f(\bar{x})$ for all
 $\bar{x} \in \{0, 1\}^\iota$, with $\mathrm{supp}(c) \subseteq \mathcal{G}$. -/
 def SatisfiesLinearizationSystem {ι : Type*} [Fintype ι]
@@ -89,7 +89,7 @@ def SatisfiesLinearizationSystem {ι : Type*} [Fintype ι]
     ∀ xBar : ι → Bool, affineFn a β xBar + c.sum (fun g cg ↦ cg * g xBar) = f xBar
 
 /-- When $\mathcal{G} \subseteq \mathcal{B}$, the auxiliary sum $\sum_g c_g g(\bar{x})$ in
-`\eqref{eq_system}` equals $\sum_{g \in \mathrm{supp}(c) : g(\bar{x}) = 1} c_g$. -/
+Equation (6) equals $\sum_{g \in \mathrm{supp}(c) : g(\bar{x}) = 1} c_g$. -/
 lemma sum_eq_sum_filter_eq_one_of_subset_booleanFamily {ι : Type*}
     {G : Set ((ι → Bool) → ℝ)} (hGB : G ⊆ booleanFamily ι)
     {c : ((ι → Bool) → ℝ) →₀ ℝ} (hc : (↑c.support : Set ((ι → Bool) → ℝ)) ⊆ G)
@@ -101,7 +101,7 @@ lemma sum_eq_sum_filter_eq_one_of_subset_booleanFamily {ι : Type*}
   refine Finset.sum_congr rfl fun g hg ↦ ?_
   rcases hGB (hc hg) xBar with h | h <;> simp [h]
 
-/-- Every solution $(a, \beta, c)$ to `\eqref{eq_system}` yields a linearization of size
+/-- Every solution $(a, \beta, c)$ to Equation (6) yields a linearization of size
 $|\mathrm{supp}(c)|$ (Section 2, proof of Theorem 6, `Binary-Linearizations.tex:262-263`). -/
 lemma hasLinearizationOfSize_of_satisfiesLinearizationSystem {ι : Type*} [Fintype ι]
     {G : Set ((ι → Bool) → ℝ)} {f : (ι → Bool) → ℝ}
@@ -117,7 +117,7 @@ lemma hasLinearizationOfSize_of_satisfiesLinearizationSystem {ι : Type*} [Finty
   exact (Fintype.sum_equiv e _ _ fun _ ↦ rfl).symm
 
 /-- Conversely, every linearization of size $k$ yields a solution $(a, \beta, c)$ to
-`\eqref{eq_system}` with $|\mathrm{supp}(c)| \le k$ (Section 2, proof of Theorem 6,
+Equation (6) with $|\mathrm{supp}(c)| \le k$ (Section 2, proof of Theorem 6,
 `Binary-Linearizations.tex:264`). -/
 lemma exists_satisfiesLinearizationSystem_of_hasLinearizationOfSize {ι : Type*} [Fintype ι]
     {G : Set ((ι → Bool) → ℝ)} {f : (ι → Bool) → ℝ} {k : ℕ}
@@ -148,7 +148,7 @@ lemma exists_satisfiesLinearizationSystem_of_hasLinearizationOfSize {ι : Type*}
     exact Finset.sum_congr rfl fun i _ ↦ Finsupp.sum_single_index (zero_mul _)
 
 /-- Equivalence between `HasLinearizationOfSize G f k` and solutions $(a, \beta, c)$ of
-`\eqref{eq_system}` with $|\mathrm{supp}(c)| \le k$ for any nonempty family $\mathcal{G}$. -/
+Equation (6) with $|\mathrm{supp}(c)| \le k$ for any nonempty family $\mathcal{G}$. -/
 theorem hasLinearizationOfSize_iff_exists_satisfiesLinearizationSystem {ι : Type*} [Fintype ι]
     {G : Set ((ι → Bool) → ℝ)} (hG : G.Nonempty) (f : (ι → Bool) → ℝ) (k : ℕ) :
     HasLinearizationOfSize G f k ↔
@@ -659,7 +659,7 @@ theorem existsUnique_multilinear_mvPolynomial_eval_eq {ι : Type*} [Finite ι]
       rw [← heval_c, mobiusCoeff_evalCube]
     rw [← hc, hq_eq]
 
-/-- **Proposition 4 (`MvPolynomial` form, , Section 2,
+/-- **Proposition 4 (`MvPolynomial` form, Section 2,
 `Binary-Linearizations.tex:213-218`)**:
 for any $f : \{0, 1\}^\iota \to \mathbb{R}$ and the unique multilinear polynomial $p$ agreeing
 with $f$ on $\{0, 1\}^\iota$, $\mathrm{lc}_{\mathcal{M}}(f)$ equals the number of degree-$\ge 2$
@@ -950,7 +950,7 @@ section ArbitraryFunctions
 /-- The partial sum set $\mathrm{pss}(w) = \{\sum_{i \in I} w_i \mid I \subseteq
 \{1, \dots, k\}\}$ of a vector $w \in \mathbb{R}^k$
 (Section 2, `Binary-Linearizations.tex:284-285`). -/
-def partialSumSet {k : ℕ} (w : Fin k → ℝ) : Set ℝ :=
+@[expose] def partialSumSet {k : ℕ} (w : Fin k → ℝ) : Set ℝ :=
   {s : ℝ | ∃ I : Finset (Fin k), s = ∑ i ∈ I, w i}
 
 @[simp]
@@ -971,7 +971,7 @@ lemma partialSumSet_zero (w : Fin 0 → ℝ) :
   rw [Subsingleton.elim I ∅, Finset.sum_empty]
 
 /-- The range $Y = \{\widetilde{f}(x) \mid x \in \{0, 1\}^\iota\}$ of the nonlinear part of $f$
-(Section 2, Theorem 8, , `Binary-Linearizations.tex:289`). -/
+(Section 2, Theorem 8, `Binary-Linearizations.tex:289`). -/
 def nonlinearRange {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f : (ι → Bool) → ℝ) : Set ℝ :=
   Set.range (nonlinearPart f)
@@ -1024,8 +1024,7 @@ theorem hasLinearizationOfSize_pureNonlinearBooleanFamily_of_nonlinearRange_subs
   exact (hasLinearizationOfSize_nonlinearPart_iff
     (pureNonlinearBooleanFamily ι) f k).mp hnl
 
-/-- **Forward direction of Theorem 8 (,
-`Binary-Linearizations.tex:287-308`)**:
+/-- **Forward direction of Theorem 8 (`Binary-Linearizations.tex:287-308`)**:
 if $w \in \mathbb{R}^k$ satisfies $\mathrm{pss}(w) \supseteq Y$, then $f$ admits a size-$k$
 linearization over $\mathcal{B}$. -/
 theorem hasLinearizationOfSize_booleanFamily_of_nonlinearRange_subset
@@ -1036,7 +1035,7 @@ theorem hasLinearizationOfSize_booleanFamily_of_nonlinearRange_subset
   hasLinearizationOfSize_mono pureNonlinearBooleanFamily_subset_booleanFamily
     (hasLinearizationOfSize_pureNonlinearBooleanFamily_of_nonlinearRange_subset hw)
 
-/-- **Theorem 8 upper bound (, `Binary-Linearizations.tex:287-308`)**:
+/-- **Theorem 8 upper bound (`Binary-Linearizations.tex:287-308`)**:
 for every $w \in \mathbb{R}^k$ with $\mathrm{pss}(w) \supseteq Y$,
 $\mathrm{lc}_{\mathcal{B}}(f) \le k$. -/
 theorem thm_arbitrary_le {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -1323,7 +1322,7 @@ theorem linComplexity_lt_sInf_partialSumSet_counterexampleFn3 :
   · exact not_exists_fin1_nonlinearRange_counterexampleFn3_subset hw
 
 /-- Direct refutation of the literal unshifted reverse direction of Theorem 8
-(, Section 2, `Binary-Linearizations.tex:287-323`; see
+(Section 2, `Binary-Linearizations.tex:287-323`; see
 `Papers/arxiv_2301_06207/README.md` `## Formalization Notes`): it does not hold in general that
 $\mathrm{lc}_{\mathcal{B}}(f)$ equals $\min \{k \mid \exists w \in \mathbb{R}^k,
 \mathrm{pss}(w) \supseteq \mathrm{range}(\widetilde{f})\}$. -/

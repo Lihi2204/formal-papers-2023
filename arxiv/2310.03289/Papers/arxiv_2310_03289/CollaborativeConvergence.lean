@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brooks A. Butler, Philip E. Paré,
    "Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems",
-   arXiv:2310.03289 (v1), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
+   arXiv:2310.03289 (v3), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,13 +18,13 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Repaired Star Convergence and Networked SIS Collaborative Safety Synthesis
 
 Formalization of the multi-round repaired 3-node star convergence theorem for Section 4
-(`\label{sec:colab_safety}`, Theorem 2 `\label{thm:colab_alg_convergence}`) and the direct
+(Theorem 2) and the direct
 Section 5-to-Section 4 bridges connecting the networked SIS epidemic model (`NetworkedSIS`) to
 `IsAdmissibleControlSet`, `IsWeaklyNonInterferingAt`, `IsTerminallyInfeasibleState`,
 `collabSafetyStep` / `collabSafetyOuterLoop`, and
 `decentralized_collab_forward_invariant` (Corollary 1) from Brooks A. Butler and Philip E. Paré,
 *"Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems"*
-(`arXiv:2310.03289v1`), verified under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2310.03289v3`), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -53,16 +53,15 @@ Section 5-to-Section 4 bridges connecting the networked SIS epidemic model (`Net
 ## Source correspondence
 
 * `main.tex`:
-  - Section 4 (`\label{sec:colab_safety}`, Theorem 2 `\label{thm:colab_alg_convergence}`,
-    lines 630–673): `thm2_repaired_star_converges`.
-  - Section 5 (`\label{sec:applications}`, lines 748–759): `sis_isAdmissibleControlSet`,
+  - Section 4 (Theorem 2, lines 630–673): `thm2_repaired_star_converges`.
+  - Section 5 (lines 748–759): `sis_isAdmissibleControlSet`,
     `sis_isWeaklyNonInterferingAt_iff`, `sis_isWeaklyNonInterferingAt_of_safe_pos`,
     `sisBenchmark3_init_not_terminallyInfeasible`, `sisBenchmark3_init_collabSafety_oneStep`,
     `sis_decentralized_collab_forward_invariant`, `sisBenchmark3_equilibrium_trajectory_witness`.
 
 ## Formalization Notes
 
-* On `starCounterNet`, Algorithm 3 (`\label{alg:coordinate}`, line 560) traps source node `0` in an
+* On `starCounterNet`, Algorithm 3 (`line 560`) traps source node `0` in an
   unsafe interval unless source nodes (`inNeighbors = ∅`) filter to locally self-viable controls;
   `thm2_repaired_star_converges` proves convergence of `collabSafetyOuterLoop` under that source
   filter (`README.md#formalization-notes` §4).
@@ -73,7 +72,7 @@ Section 5-to-Section 4 bridges connecting the networked SIS epidemic model (`Net
   (`README.md#formalization-notes` §2).
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped InnerProductSpace RealInnerProductSpace
@@ -109,8 +108,10 @@ theorem thm2_repaired_star_converges (K τ : ℕ) :
   classical
   intro w U_self st
   obtain ⟨hw0, hw2, hsum_w⟩ := star_w_vals w rfl
-  have hk01 : (1 : Fin 3) ∈ outNeighbors starCounterGraph 0 := by simp
-  have hk21 : (1 : Fin 3) ∈ outNeighbors starCounterGraph 2 := by simp
+  have hk01 : (1 : Fin 3) ∈ outNeighbors starCounterGraph 0 := by
+    simp [mem_outNeighbors_iff, starCounterGraph_adj]
+  have hk21 : (1 : Fin 3) ∈ outNeighbors starCounterGraph 2 := by
+    simp [mem_outNeighbors_iff, starCounterGraph_adj]
   have hU0 : U_self 0 = {u | u 0 ∈ Icc (0 : ℝ) (1 / 16)} := by
     ext u
     have hmem : u ∈ starCounterNet.controlSet 0 ↔ u 0 ∈ Icc (0 : ℝ) 1 := Iff.rfl
@@ -229,7 +230,8 @@ theorem thm2_repaired_star_converges (K τ : ℕ) :
         rw [collaborateRoundCoord_def] at hlt
         interval_cases l
         · rfl
-        · exfalso; rw [starCounterNet_graph] at hl_in; simp at hl_in
+        · exfalso; rw [starCounterNet_graph] at hl_in
+          exact self_notMem_inNeighbors _ _ hl_in
         · change 0 < (coordinateStep (U_self 2) (outCouplingCoeff starCounterNet starBarriers
             starInitState 2) (st0'.reqOut 2) (fun k ↦ collabDeltaMsg st0' cbar0 w k.1
               ⟨2, mem_inNeighbors_iff_mem_outNeighbors.mpr k.2⟩)).adjOut _ at hlt
@@ -262,7 +264,8 @@ theorem thm2_repaired_star_converges (K τ : ℕ) :
       interval_cases l
       · exact ⟨fun h ↦ (h rfl).elim,
           fun h ↦ absurd (show (0 : Fin 3) = 2 from congrArg Subtype.val h) (by decide)⟩
-      · exfalso; rw [starCounterNet_graph] at hl; simp at hl
+      · exfalso; rw [starCounterNet_graph] at hl
+        exact self_notMem_inNeighbors _ _ hl
       · exact ⟨fun _ ↦ Subtype.ext rfl,
           fun _ h ↦ absurd (show (2 : Fin 3) = 0 from h) (by decide)⟩
     have hfin1 : (Finset.univ : Finset (inNeighbors starCounterNet.graph 1)) =
@@ -271,7 +274,8 @@ theorem thm2_repaired_star_converges (K τ : ℕ) :
       simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
       interval_cases j
       · exact Or.inl (Subtype.ext rfl)
-      · exfalso; rw [starCounterNet_graph] at hj; simp at hj
+      · exfalso; rw [starCounterNet_graph] at hj
+        exact self_notMem_inNeighbors _ _ hj
       · exact Or.inr (Subtype.ext rfl)
     have hdel1 : responsibilityDeficit 1 (cbar0 1) (r1.reqIn 1) = -3 / 16 := by
       rw [responsibilityDeficit_def, hc1, hfin1,
@@ -324,7 +328,8 @@ theorem thm2_repaired_star_converges (K τ : ℕ) :
       intro ⟨i, hi⟩ k; interval_cases i
       · change (collaborateRoundCoord U_self _ cbar0 w r1 0).adjOut k = 0
         rw [collaborateRoundCoord_def, hc2_0]
-      · exfalso; rcases k with ⟨k, hk⟩; rw [starCounterNet_graph] at hk; simp at hk
+      · exfalso; rcases k with ⟨k, hk⟩; rw [starCounterNet_graph] at hk
+        simp at hk
       · change (collaborateRoundCoord U_self _ cbar0 w r1 2).adjOut k = 0
         rw [collaborateRoundCoord_def, hc2_2]
     have hloop : collaborateLoop U_self
@@ -405,7 +410,8 @@ theorem thm2_repaired_star_converges (K τ : ℕ) :
         (maxCapability starCounterNet 0 (starBarriers 0) (fun _ ↦ 0) id id
           (twoHopProj starCounterGraph (fun _ ↦ 1) 0 starInitState) (r2.controlSets 0)) _
       rw [responsibilityDeficit_def, hcb1_0, Finset.sum_eq_zero (fun ⟨j, hj⟩ _ ↦ by
-        exfalso; rw [starCounterNet_graph] at hj; simp at hj), sub_zero]
+        exfalso; rw [starCounterNet_graph] at hj
+        simp at hj), sub_zero]
     · change 0 ≤ responsibilityDeficit 1
         (maxCapability starCounterNet 1 (starBarriers 1) (fun _ ↦ 0) id id
           (twoHopProj starCounterGraph (fun _ ↦ 1) 1 starInitState) (r2.controlSets 1))
@@ -417,7 +423,8 @@ theorem thm2_repaired_star_converges (K τ : ℕ) :
         (maxCapability starCounterNet 2 (starBarriers 2) (fun _ ↦ 0) id id
           (twoHopProj starCounterGraph (fun _ ↦ 1) 2 starInitState) (r2.controlSets 2)) _
       rw [responsibilityDeficit_def, hcb1_2, Finset.sum_eq_zero (fun ⟨j, hj⟩ _ ↦ by
-        exfalso; rw [starCounterNet_graph] at hj; simp at hj)]
+        exfalso; rw [starCounterNet_graph] at hj
+        simp at hj)]
       norm_num
   rcases hst1 with ⟨hs1_0, hs1_1, hs1_2, _, _, hs1_del⟩
   have hst_eq : st = step st0 := collabSafetyOuterLoop_succ_pos hs1_del
@@ -428,7 +435,8 @@ theorem thm2_repaired_star_converges (K τ : ℕ) :
     simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
     interval_cases j
     · exact Or.inl (Subtype.ext rfl)
-    · exfalso; rw [starCounterNet_graph] at hj; simp at hj
+    · exfalso; rw [starCounterNet_graph] at hj
+      exact self_notMem_inNeighbors _ _ hj
     · exact Or.inr (Subtype.ext rfl)
   refine ⟨hs1_del, fun i ↦ ?_, ?_⟩
   · fin_cases i
@@ -461,7 +469,8 @@ theorem thm2_repaired_star_converges (K τ : ℕ) :
       rw [ccbfPsi2_eq_grouped]
       rcases i with ⟨i, hi⟩; interval_cases i
       · rw [Finset.sum_eq_zero (fun ⟨j, hj⟩ _ ↦ by
-          exfalso; rw [starCounterNet_graph] at hj; simp at hj), zero_add]
+          exfalso; rw [starCounterNet_graph] at hj
+          simp at hj), zero_add]
         change 0 ≤ ccbfSelfCapability starCounterNet 0 (starBarriers 0) (fun _ ↦ 0) id id
           (twoHopProj starCounterGraph (fun _ ↦ 1) 0 starInitState) (u_safe 0)
         rw [star_eval_all.1]; simp [u_safe]; norm_num
@@ -480,7 +489,8 @@ theorem thm2_repaired_star_converges (K τ : ℕ) :
           hc0, hc2, star_eval_all.2.1]
         simp [inNeighborControlProj_apply, u_safe, PiLp.inner_apply, Finset.univ_unique]; norm_num
       · rw [Finset.sum_eq_zero (fun ⟨j, hj⟩ _ ↦ by
-          exfalso; rw [starCounterNet_graph] at hj; simp at hj), zero_add]
+          exfalso; rw [starCounterNet_graph] at hj
+          simp at hj), zero_add]
         change 0 ≤ ccbfSelfCapability starCounterNet 2 (starBarriers 2) (fun _ ↦ 0) id id
           (twoHopProj starCounterGraph (fun _ ↦ 1) 2 starInitState) (u_safe 2)
         rw [star_eval_all.2.2]; simp [u_safe]; norm_num

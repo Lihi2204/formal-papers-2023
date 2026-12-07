@@ -1,6 +1,6 @@
 /-
 Copyright (c) 2026 Lean Formalization Authors. Released under CC0 1.0 Universal.
-Source: arXiv:2303.09739v3 (CC0 1.0) — R. C. Díaz, A. I. Julio,
+Source: arXiv:2303.09739v1 (CC0 1.0) — R. C. Díaz, A. I. Julio,
 "New results about the Inverse Eigenvalue Problem of a Graph",
 J. Algebra Appl. (2026), doi:10.1142/s0219498827502483.
 -/

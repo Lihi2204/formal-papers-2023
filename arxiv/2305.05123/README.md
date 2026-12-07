@@ -1,5 +1,7 @@
 # Nonexpansive and Noncontractive Mappings on the Set of Quantum Pure States (`arXiv:2305.05123v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michiya Mori and Peter Šemrl, *"Nonexpansive and noncontractive mappings on the set of quantum pure states"* (`arXiv:2305.05123v1`).
 
 ## Formalization Notes

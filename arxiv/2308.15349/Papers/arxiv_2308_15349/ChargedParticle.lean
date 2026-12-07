@@ -31,12 +31,28 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinFour
 Section 5.3 (`Main_Elsarticle.tex` lines 1109–1321, Eqs. 48–59) of Eldred, Gay-Balmaz, Huraka,
 and Putkaradze (`arXiv:2308.15349v1`) under standard Lean axioms: `magneticPoisson6D`,
 `magneticPoisson4D`, `rpow_three_halves_eq_sqrt_pow_three`, `benchmarkCanonicalMomentum`,
-`magIntegratedPhi`, `magT1`, `magT2`, `magT2_comp_magT1_eq_iff`, and errata counterexamples
+`magIntegratedPhi`, `magT1`, `magT2`, `magT2_comp_magT1_eq_iff`, and discrepancy counterexamples
 `magT1Printed_zero_ne_id`, `not_hasDerivAt_magT1Printed_hamiltonianVec`,
 `not_isPoissonMap_magT1Printed`, and `planarAngMom_lieDeriv_ne_printed_of_mass_two`.
+
+## Source correspondence
+
+- `Main_Elsarticle.tex` (`arXiv:2308.15349v1`, lines 1109–1321):
+  Section 5.3, Eqs. (48)–(59).
+
+## Formalization Notes
+
+- Eq. (52) (`Main_Elsarticle.tex:1176`): under Eq. (48) (`Main_Elsarticle.tex:1111-1134`) and
+  Eq. (49) (`Main_Elsarticle.tex:1139-1141`), radial planar motion satisfies
+  $\dot{M}_3 = -(q / m) B_3(r) r \dot{r}$ rather than $-q B_3(r) r \dot{r}$ when $m \neq 1$
+  (`planarAngMom_lieDeriv_ne_printed_of_mass_two`, `hasDerivAt_planarAngMom_radial`).
+- Eqs. (56) and (58) (`Main_Elsarticle.tex:1225-1237,1279-1281`): in $\mathbf{T}_1$, row 4
+  prints $x_1(0)$ instead of $x_2(0)$ and rows 1–2 omit the $\alpha_2, \alpha_1$ weights on
+  $\Delta\Phi$ (`magT1Printed_zero_ne_id`, `not_hasDerivAt_magT1Printed_hamiltonianVec`,
+  `not_isPoissonMap_magT1Printed`, `magT1`, `magT2_comp_magT1_eq_iff`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2308_15349
 open PaperLib PaperLib.Dynamics Dynamics Filter Function Matrix MeasureTheory TauCeti
@@ -151,11 +167,11 @@ private lemma isPoissonOperatorField_of_schouten {n : ℕ}
 /-- Momentum projection `(p₁, p₂, p₃)` from `(p₁, p₂, p₃, x₁, x₂, x₃) ∈ ℝ⁶`. -/
 def magMom (u : Fin 6 → ℝ) : Fin 3 → ℝ := fun i ↦ u ⟨i, by omega⟩
 @[simp, grind =] theorem magMom_apply (u : Fin 6 → ℝ) (i : Fin 3) :
-    magMom u i = u ⟨i, by omega⟩ := rfl
+    magMom u i = u ⟨i, by omega⟩ := by rfl
 /-- Position projection `(x₁, x₂, x₃)` from `(p₁, p₂, p₃, x₁, x₂, x₃) ∈ ℝ⁶`. -/
 def magPos (u : Fin 6 → ℝ) : Fin 3 → ℝ := fun i ↦ u ⟨i + 3, by omega⟩
 @[simp, grind =] theorem magPos_apply (u : Fin 6 → ℝ) (i : Fin 3) :
-    magPos u i = u ⟨i + 3, by omega⟩ := rfl
+    magPos u i = u ⟨i + 3, by omega⟩ := by rfl
 /-- 6D phase-space state vector `(p₁, p₂, p₃, x₁, x₂, x₃)` assembled from `p, x : Fin 3 → ℝ`. -/
 def magState (p x : Fin 3 → ℝ) : Fin 6 → ℝ :=
   fun k ↦ if hk : (k : ℕ) < 3 then p ⟨k, hk⟩ else x ⟨(k : ℕ) - 3, by omega⟩
@@ -179,7 +195,7 @@ def magneticPoisson6D (q m : ℝ) (B : (Fin 3 → ℝ) → Fin 3 → ℝ) (u : F
       if hi : (i : ℕ) < 3 then if hj : (j : ℕ) < 3 then
         -(q / m) * crossProductMatrix ℝ (B (magPos u)) ⟨i, hi⟩ ⟨j, hj⟩
         else if (i : ℕ) + 3 = (j : ℕ) then -1 else 0
-      else if (i : ℕ) = (j : ℕ) + 3 then 1 else 0 := rfl
+      else if (i : ℕ) = (j : ℕ) + 3 then 1 else 0 := by rfl
 /-- Momentum components of `(magneticPoisson6D q m B u).mulVec v`. -/
 theorem magMom_magneticPoisson6D_mulVec (q m : ℝ) (B : (Fin 3 → ℝ) → Fin 3 → ℝ)
     (u v : Fin 6 → ℝ) : magMom ((magneticPoisson6D q m B u).mulVec v) =
@@ -341,12 +357,12 @@ theorem isPoissonOperatorField_magneticPoisson6D_vertical (q m : ℝ) {B3 : (Fin
 
 /-- Planar momentum `(p₁, p₂)` extracted from `y = (p₁, p₂, x₁, x₂) ∈ ℝ⁴`. -/
 def planarMom (y : Fin 4 → ℝ) : Fin 2 → ℝ := ![y 0, y 1]
-@[simp, grind =] theorem planarMom_zero (y : Fin 4 → ℝ) : planarMom y 0 = y 0 := rfl
-@[simp, grind =] theorem planarMom_one (y : Fin 4 → ℝ) : planarMom y 1 = y 1 := rfl
+@[simp, grind =] theorem planarMom_zero (y : Fin 4 → ℝ) : planarMom y 0 = y 0 := by rfl
+@[simp, grind =] theorem planarMom_one (y : Fin 4 → ℝ) : planarMom y 1 = y 1 := by rfl
 /-- Planar position `(x₁, x₂)` extracted from `y = (p₁, p₂, x₁, x₂) ∈ ℝ⁴`. -/
 def planarPos (y : Fin 4 → ℝ) : Fin 2 → ℝ := ![y 2, y 3]
-@[simp, grind =] theorem planarPos_zero (y : Fin 4 → ℝ) : planarPos y 0 = y 2 := rfl
-@[simp, grind =] theorem planarPos_one (y : Fin 4 → ℝ) : planarPos y 1 = y 3 := rfl
+@[simp, grind =] theorem planarPos_zero (y : Fin 4 → ℝ) : planarPos y 0 = y 2 := by rfl
+@[simp, grind =] theorem planarPos_one (y : Fin 4 → ℝ) : planarPos y 1 = y 3 := by rfl
 private lemma differentiable_planarPos : Differentiable ℝ planarPos :=
   differentiable_pi.mpr <| forall_fin_two (differentiable_apply 2) (differentiable_apply 3)
 /-- Planar embedding `(p₁, p₂, x₁, x₂) ↦ (p₁, p₂, 0, x₁, x₂, 0)` from `ℝ⁴` into `ℝ⁶`. -/
@@ -667,14 +683,14 @@ private lemma grad_magTestH2 (β : Fin 2 → ℝ) (y : Fin 4 → ℝ) :
 def magT1Printed (B3 : (Fin 2 → ℝ) → ℝ) (t : ℝ) (α : Fin 2 → ℝ) (y : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![-magQuadrature B3 t (planarPos y) α + y 0, magQuadrature B3 t (planarPos y) α + y 1,
     α 0 * t + y 2, α 1 * t + y 2]
-/-- Erratum counterexample 1: at `t = 0` with `x₀ = (0, 1)`, `magT1Printed` ≠ `id`. -/
+/-- Discrepancy counterexample 1: at `t = 0` with `x₀ = (0, 1)`, `magT1Printed` ≠ `id`. -/
 theorem magT1Printed_zero_ne_id (B3 : (Fin 2 → ℝ) → ℝ) (α p₀ : Fin 2 → ℝ) :
     magT1Printed B3 0 α ![p₀ 0, p₀ 1, 0, 1] = ![p₀ 0, p₀ 1, 0, 0] ∧
       magT1Printed B3 0 α ![p₀ 0, p₀ 1, 0, 1] ≠ ![p₀ 0, p₀ 1, 0, 1] := by
   have heval : magT1Printed B3 0 α ![p₀ 0, p₀ 1, 0, 1] = ![p₀ 0, p₀ 1, 0, 0] := by
     ext i; fin_cases i <;> simp [magT1Printed]
   exact ⟨heval, fun h ↦ by have h3 := congrFun (heval.symm.trans h) 3; norm_num at h3⟩
-/-- Erratum counterexample 2a: at `y₀ = 0`, `α = (1, 0)`, `B₃ = 1`, `magT1Printed` fails ODE. -/
+/-- Discrepancy counterexample 2a: at `y₀ = 0`, `α = (1, 0)`, `B₃ = 1`, `magT1Printed` fails ODE. -/
 theorem not_hasDerivAt_magT1Printed_hamiltonianVec :
     ¬ HasDerivAt (fun t ↦ magT1Printed (fun _ ↦ 1) t ![1, 0] 0)
       (noncanonicalHamiltonianVec (magneticPoisson4D 1 1 (fun _ ↦ 1))
@@ -686,7 +702,7 @@ theorem not_hasDerivAt_magT1Printed_hamiltonianVec :
       (magTestH1 ![1, 0]) 0 0 = 0 by rw [noncanonicalHamiltonianVec_apply, grad_magTestH1]; simp
       [magneticPoisson4D, Matrix.mulVec, dotProduct, Fin.sum_univ_four]] at hd0
   have hneg1 : (-1 : ℝ) = 0 := (hasDerivAt_id (0 : ℝ)).neg.unique hd0; norm_num at hneg1
-/-- Erratum counterexample 2b: for `B₃(x) = x₁`, `t = 1`, `α = (1, 0)`, not a Poisson map. -/
+/-- Discrepancy counterexample 2b: for `B₃(x) = x₁`, `t = 1`, `α = (1, 0)`, not a Poisson map. -/
 theorem not_isPoissonMap_magT1Printed :
     ¬ Dynamics.IsPoissonMap (magneticPoisson4D 1 1 (fun x ↦ x 0))
       (magneticPoisson4D 1 1 (fun x ↦ x 0)) (magT1Printed (fun x ↦ x 0) 1 ![1, 0]) := by

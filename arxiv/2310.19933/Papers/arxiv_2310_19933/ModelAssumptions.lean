@@ -35,7 +35,7 @@ Formalizes the phenotype trade-off assumptions, homogeneous and phenotype-struct
 PDE–ODE systems, zero-flux boundary and initial bounds, and the time-rescaled asymptotic system
 under standard Lean axioms from T. Lorenzi, F. R. Macfarlane, and K. J. Painter, *Derivation and
 travelling wave analysis of phenotype-structured haptotaxis models of cancer invasion*
-(`arXiv:2310.19933v2`, `arXiv:2310.19933`).
+(`arXiv:2310.19933v3`, `arXiv:2310.19933`).
 
 ## Main declarations
 

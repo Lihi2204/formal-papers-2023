@@ -1,5 +1,7 @@
 # Unlimited Category Theories for Mathematics are Inconsistent (`arXiv:2301.10952v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of William H. Wheeler's expository and foundational paper presenting Michael
 Ernst's theorem on the inconsistency of unlimited category theories satisfying Solomon Feferman's
 requirements `(R1)`–`(R3)`.

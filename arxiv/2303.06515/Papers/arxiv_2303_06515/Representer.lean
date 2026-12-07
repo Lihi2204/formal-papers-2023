@@ -19,9 +19,9 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Representer Theorems for Regularized Single- and Multi-Stage Kernel Problems
 
-Formalizes Proposition 1 (`\label{repthmsingle}`, `\eqref{repsingleoriginaleq}`,
-`\eqref{repsingleform}`, `\eqref{repsinglefinaleq}`, `\eqref{repsingleform2}`) from Appendix A and
-the multistage empirical regularized formulation `\eqref{directemp}` ($\mathbf{u}_t(\cdot) =
+Formalizes Proposition 1 (Eq. (22),
+Eq. (23), Eq. (24), Eq. (25)) from Appendix A and
+the multistage empirical regularized formulation Eq. (3) ($\mathbf{u}_t(\cdot) =
 \mathbf{A}_t \mathbf{K}_t(\mathbf{Z}_t, \cdot)$) from Section 3 of Dimitris Bertsimas and
 Kimberly Villalobos Carballo, *"Multistage Stochastic Optimization via Kernels"*
 (`arXiv:2303.06515v1`).
@@ -32,7 +32,7 @@ Kimberly Villalobos Carballo, *"Multistage Stochastic Optimization via Kernels"*
   \tilde{\mathbf{z}}]$.
 * `Papers.arxiv_2303_06515.singleEmpRegObj`, `Papers.arxiv_2303_06515.singleKernelExpansion`,
   `Papers.arxiv_2303_06515.singleKernelParamObj`: single-dimensional regularized objective
-  `\eqref{repsingleoriginaleq}` and finite-dimensional reduction `\eqref{repsinglefinaleq}`.
+  Eq. (22) and finite-dimensional reduction Eq. (24).
 * `Papers.arxiv_2303_06515.iInf_singleEmpRegObj_eq_iInf_singleKernelParamObj`,
   `Papers.arxiv_2303_06515.exists_singleKernelExpansion_isMinOn_of_exists_isMinOn`,
   `Papers.arxiv_2303_06515.exists_isMinOn_singleEmpRegObj_of_pos`: infimum equivalence for all
@@ -42,7 +42,7 @@ Kimberly Villalobos Carballo, *"Multistage Stochastic Optimization via Kernels"*
   `Papers.arxiv_2303_06515.multistageSampleSubspace`,
   `Papers.arxiv_2303_06515.multistageSampleProj`,
   `Papers.arxiv_2303_06515.multistageEmpRegObj`: multistage kernel subspace, orthogonal
-  projection, and regularized empirical loss `\eqref{directemp}`.
+  projection, and regularized empirical loss Eq. (3).
 * `Papers.arxiv_2303_06515.iInf_multistageEmpRegObj_eq_iInf_matrix`,
   `Papers.arxiv_2303_06515.mem_multistageSampleSubspace_of_isMinOn_multistageEmpRegObj`,
   `Papers.arxiv_2303_06515.exists_isMinOn_multistageEmpRegObj_of_lipschitz`: multistage matrix
@@ -50,21 +50,21 @@ Kimberly Villalobos Carballo, *"Multistage Stochastic Optimization via Kernels"*
 
 ## Source correspondence
 
-* Appendix A, Proposition 1 (`\label{repthmsingle}`, `\eqref{repsingleoriginaleq}`–
-  `\eqref{repsingleform2}`, lines 805–826): `singleEmpRegObj`, `singleKernelParamObj`,
+* Appendix A, Proposition 1 (Eq. (22)–
+  Eq. (25), lines 805–826): `singleEmpRegObj`, `singleKernelParamObj`,
   `iInf_singleEmpRegObj_eq_iInf_singleKernelParamObj`,
   `exists_singleKernelExpansion_isMinOn_of_exists_isMinOn`,
   `exists_isMinOn_singleEmpRegObj_of_pos`.
-* Section 3 (`\eqref{directemp}`, lines 261–270): `multistageEmpRegObj`,
+* Section 3 (Eq. (3), lines 261–270): `multistageEmpRegObj`,
   `multistageKernelExpansion`, `iInf_multistageEmpRegObj_eq_iInf_matrix`,
   `exists_isMinOn_multistageEmpRegObj_of_lipschitz`.
 
 ## Formalization Notes
 
-* **Appendix A, Proposition 1 (`\label{repthmsingle}`, line 806)**: Proposition 1 asserts
+* **Appendix A, Proposition 1 (line 806)**: Proposition 1 asserts
   existence of an attained minimizer for *any* arbitrary loss $c$ and *any* $\lambda \ge 0$.
   For $\lambda = 0$ with $c(y, z) = e^{-y}$, or for $\lambda > 0$ with a discontinuous loss, the
-  infimum need not be attained. The infimum reduction `\eqref{repsinglefinaleq}` holds for all
+  infimum need not be attained. The infimum reduction Eq. (24) holds for all
   $\lambda \ge 0$ and arbitrary $c$, and attained minimizers exist whenever either a global
   minimizer exists on $\mathcal{H}$ or $\lambda > 0$ with continuous bounded-below/Lipschitz loss
   (see `ErrataWitnesses.lean` for compiling counterexamples).
@@ -143,7 +143,7 @@ end FiniteDimCoerciveHelper
 
 section SingleDimRepresenter
 
-/-- Single-dimensional regularized empirical objective (`\eqref{repsingleoriginaleq}`):
+/-- Single-dimensional regularized empirical objective (Eq. (22)):
 $\frac{1}{N} \sum_{n=1}^N c(h(\mathbf{z}^n), \mathbf{z}^n) +
 \frac{\lambda}{2} \|h\|_{\mathcal{H}}^2$. -/
 def singleEmpRegObj {Z H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -157,7 +157,7 @@ theorem singleEmpRegObj_def {Z H : Type*} [NormedAddCommGroup H] [InnerProductSp
   rw [singleEmpRegObj]
 
 /-- Finite kernel expansion $h_{\mathbf{a}}(\cdot) = \sum_{n=1}^N a_n K(\mathbf{z}^n, \cdot)$
-(`\eqref{repsingleform}`). -/
+(Eq. (23)). -/
 def singleKernelExpansion {Z H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] [RKHS ℝ H Z ℝ] {N : ℕ} (z : Fin N → Z) (a : Fin N → ℝ) : H :=
   ∑ n : Fin N, a n • RKHS.scalarKer H (z n)
@@ -167,7 +167,7 @@ theorem singleKernelExpansion_def {Z H : Type*} [NormedAddCommGroup H] [InnerPro
     singleKernelExpansion (H := H) z a = ∑ n : Fin N, a n • RKHS.scalarKer H (z n) := by
   rw [singleKernelExpansion]
 
-/-- Finite-dimensional kernelized optimization objective (`\eqref{repsinglefinaleq}`):
+/-- Finite-dimensional kernelized optimization objective (Eq. (24)):
 $\frac{1}{N} \sum_{n=1}^N c((\mathbf{K}[\mathbf{z}, \mathbf{z}]\mathbf{a})_n, \mathbf{z}^n) +
 \frac{\lambda}{2} \mathbf{a}^\top \mathbf{K}[\mathbf{z}, \mathbf{z}] \mathbf{a}$. -/
 def singleKernelParamObj {Z : Type*} {N : ℕ} (K : Z → Z → ℝ) (c : ℝ → Z → ℝ)
@@ -259,7 +259,7 @@ theorem singleEmpRegObj_sampleProj_lt_of_notMem {Z H : Type*} [NormedAddCommGrou
   refine RKHS.regObjective_sampleProj_lt_of_notMem (fun {a} ha {b} _ hab ↦ ?_) hh
   exact mul_lt_mul_of_pos_left (pow_lt_pow_left₀ hab ha two_ne_zero) (div_pos hlam two_pos)
 
-/-- **Proposition 1 (Infimum reduction `\eqref{repsingleoriginaleq}`–`\eqref{repsinglefinaleq}`)**:
+/-- **Proposition 1 (Infimum reduction Eq. (22)–Eq. (24))**:
 for every loss $c$ bounded below on the functional problem and every $\lambda \ge 0$, the
 functional infimum over $\mathcal{H}$ equals the finite-dimensional infimum over $\mathbf{a} \in
 \mathbb{R}^N$. -/
@@ -287,9 +287,9 @@ theorem iInf_singleEmpRegObj_eq_iInf_singleKernelParamObj {Z H : Type*} [NormedA
       exact hB ⟨_, rfl⟩
     exact (ciInf_le hbdd_a a).trans hle
 
-/-- Whenever any global minimizer exists for `\eqref{repsingleoriginaleq}` at $\lambda \ge 0$,
-there exists a finite kernel expansion `\eqref{repsingleform}` that minimizes both the functional
-problem and the finite-dimensional quadratic problem `\eqref{repsinglefinaleq}`. -/
+/-- Whenever any global minimizer exists for Eq. (22) at $\lambda \ge 0$,
+there exists a finite kernel expansion Eq. (23) that minimizes both the functional
+problem and the finite-dimensional quadratic problem Eq. (24). -/
 theorem exists_singleKernelExpansion_isMinOn_of_exists_isMinOn {Z H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] [RKHS ℝ H Z ℝ] {N : ℕ}
     (c : ℝ → Z → ℝ) (z : Fin N → Z) {lam : ℝ} (hlam : 0 ≤ lam)
@@ -404,7 +404,7 @@ section MultistageRepresenter
 variable {X : Type*} {T : ℕ} {W : Fin T → Type*}
 variable (H : Fin T → Type*) [∀ t, NormedAddCommGroup (H t)] {r : Fin T → ℕ}
 
-/-- Multistage regularized empirical objective `\eqref{directemp}` over `ProductRKHS H r`:
+/-- Multistage regularized empirical objective Eq. (3) over `ProductRKHS H r`:
 $\frac{1}{N} \sum_{n=1}^N c(\mathbf{u}(\mathbf{z}^n), \mathbf{z}^n) +
 \frac{\lambda}{2} \|\mathbf{u}\|_{\mathcal{H}}^2$. -/
 def multistageEmpRegObj [∀ t, FunLike (H t) (PrefixData X W t) ℝ] {N : ℕ}
@@ -423,7 +423,7 @@ variable [∀ t, InnerProductSpace ℝ (H t)] [∀ t, CompleteSpace (H t)]
   [∀ t, RKHS ℝ (H t) (PrefixData X W t) ℝ]
 
 /-- Multistage matrix-parametrized kernel expansion $\mathbf{u}_t(\cdot) =
-\mathbf{A}_t \mathbf{K}_t(\mathbf{Z}_t, \cdot)$ (`Section 3`, `\eqref{repsingleform2}`). -/
+\mathbf{A}_t \mathbf{K}_t(\mathbf{Z}_t, \cdot)$ (`Section 3`, Eq. (25)). -/
 def multistageKernelExpansion {N : ℕ} (S : Fin N → FullData X W)
     (A : (t : Fin T) → Matrix (Fin (r t)) (Fin N) ℝ) : ProductRKHS H r :=
   WithLp.toLp 2 fun t ↦ WithLp.toLp 2 fun i ↦
@@ -610,7 +610,7 @@ theorem multistageEmpRegObj_sampleProj_le {N : ℕ} (c : DecisionVec T r → Ful
     (pow_le_pow_left₀ (norm_nonneg _) (norm_multistageSampleProj_le H S u) 2)
     (div_nonneg hlam zero_le_two)
 
-/-- **Multistage Representer Theorem (Infimum equivalence `\eqref{directemp}`)**: for any cost $c$
+/-- **Multistage Representer Theorem (Infimum equivalence Eq. (3))**: for any cost $c$
 and any $\lambda \ge 0$, the functional infimum over `ProductRKHS H r` equals the infimum over
 matrix representations $\mathbf{u}_t(\cdot) = \mathbf{A}_t \mathbf{K}_t(\mathbf{S}_t, \cdot)$. -/
 theorem iInf_multistageEmpRegObj_eq_iInf_matrix {N : ℕ}
@@ -632,7 +632,7 @@ theorem iInf_multistageEmpRegObj_eq_iInf_matrix {N : ℕ}
     exact (ciInf_le hbddA A).trans hle
 
 /-- **Multistage Representer Theorem (Minimizer structure)**: when $\lambda > 0$, every global
-minimizer of `\eqref{directemp}` belongs to `multistageSampleSubspace H S`, and thus takes the
+minimizer of Eq. (3) belongs to `multistageSampleSubspace H S`, and thus takes the
 matrix form $\mathbf{u}_t(\cdot) = \mathbf{A}_t \mathbf{K}_t(\mathbf{S}_t, \cdot)$. -/
 theorem mem_multistageSampleSubspace_of_isMinOn_multistageEmpRegObj {N : ℕ}
     (c : DecisionVec T r → FullData X W → ℝ) (S : Fin N → FullData X W) {lam : ℝ}
@@ -652,7 +652,7 @@ theorem mem_multistageSampleSubspace_of_isMinOn_multistageEmpRegObj {N : ℕ}
   exact hlt.not_ge (hu trivial)
 
 /-- **Multistage Representer Theorem (Attainment under Lipschitz or bounded-below loss)**: for
-$\lambda > 0$ and any $C$-Lipschitz continuous stagewise cost $c$, `\eqref{directemp}` attains a
+$\lambda > 0$ and any $C$-Lipschitz continuous stagewise cost $c$, Eq. (3) attains a
 global minimizer of the matrix form $\mathbf{u}_t(\cdot) =
 \mathbf{A}_t \mathbf{K}_t(\mathbf{S}_t, \cdot)$. -/
 theorem exists_isMinOn_multistageEmpRegObj_of_lipschitz {N : ℕ}

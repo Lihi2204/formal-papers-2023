@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2309.07512`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *Nonlinear delayed forcing drives a non-delayed Duffing oscillator*
 - **Authors**: Mattia Coccolo and Miguel A. F. Sanjuán
 - **Identifier**: `arXiv:2309.07512` (published DOI `10.1016/j.cnsns.2023.107635`; compiled TeX source `Coccolo_Sanjuan_review_1.tex`, lines 1–278 before `\end{document}`)
@@ -69,7 +71,7 @@ $$\tau = \frac{\arccos\bigl((\omega^2 - \alpha(1 + 3(x_*^{DS})^2))/\gamma\bigr)}
 - **Title**: *Nonlinear delayed forcing drives a non-delayed Duffing oscillator*
 - **Author(s)**: Mattia Coccolo, Miguel A. F. Sanjuán
 - **Copyright**: Copyright © 2023 Mattia Coccolo, Miguel A. F. Sanjuán (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.07512 (`arXiv:2309.07512`); DOI: https://doi.org/10.1016/j.cnsns.2023.107635
+- **Source**: https://arxiv.org/abs/2309.07512 (`arXiv:2309.07512v1`); DOI: https://doi.org/10.1016/j.cnsns.2023.107635
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

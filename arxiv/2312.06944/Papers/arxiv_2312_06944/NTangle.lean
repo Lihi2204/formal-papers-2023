@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isaac Dobes, Naihuan Jing, "Qubits as
-   Hypermatrices and Entanglement", arXiv:2312.06944 (v1), https://arxiv.org/abs/2312.06944,
+   Hypermatrices and Entanglement", arXiv:2312.06944 (v3), https://arxiv.org/abs/2312.06944,
    DOI: https://doi.org/10.1088/1402-4896/ad3989. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Hyperdeterminants and $n$-Tangles of $2n$-Qubit States
 
 This module formalizes Section 4 of Isaac Dobes and Naihuan Jing, *"Qubits as Hypermatrices and
-Entanglement"* (`arXiv:2312.06944v1`), relating Cayley's combinatorial hyperdeterminant
+Entanglement"* (`arXiv:2312.06944v3`), relating Cayley's combinatorial hyperdeterminant
 $\mathrm{hdet}(\widehat{\psi})$ of pure $2n$-qubit states to the $n$-tangle
 $\tau_n(\psi) = |\langle \psi | \widetilde{\psi} \rangle|^2$ via the $2n$-fold Kronecker product
 of the Pauli-$Y$ matrix $\sigma_y^{\otimes 2n}$.
@@ -66,7 +66,7 @@ of the Pauli-$Y$ matrix $\sigma_y^{\otimes 2n}$.
 
 ## Source correspondence
 
-Corresponds to Section 4 of `arXiv:2312.06944v1` (lines 293–499):
+Corresponds to Section 4 of `arXiv:2312.06944v3` (lines 293–499):
 * Spin-flip operator and $n$-tangle (lines 294–304): `pauliYTensorPow`, `spinFlipKet`, `nTangle`.
 * Quadratic form matrix $\widehat{\mathrm{Ent}}_n$ (lines 306–322): `entMatrix`,
   `isSymm_entMatrix`, `dotProduct_entMatrix_mulVec`, `dotProduct_ketLexEquiv_entMatrix_mulVec`,

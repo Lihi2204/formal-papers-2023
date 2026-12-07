@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong-fu Chou, "Early-Stopped Technique for
-   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v1),
+   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v4),
    https://arxiv.org/abs/2306.08533. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,7 +26,7 @@ This module develops fast kernel-computable binary exponentiation, guarded Heron
 square-root, iterative binomial-weighted summation, and scaled integer sandwich evaluators for
 `Papers.arxiv_2306_08533.malfunctionKLApprox` and
 `Papers.arxiv_2306_08533.malfunctionBinomialApprox` from Hong-fu Chou, *Early-Stopped
-Technique for BCH Decoding Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v1`),
+Technique for BCH Decoding Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v4`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -61,7 +61,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 Provides the certified kernel-reduction arithmetic infrastructure for the numerical malfunction
-evaluations in `esbm010821.tex` (`arXiv:2306.08533v1`),
+evaluations in `esbm010821.tex` (`arXiv:2306.08533v4`),
 Section 2.2 (Equations (4)–(5), lines 127–135) and Section 4 (lines 188–220).
 -/
 

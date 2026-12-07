@@ -1,5 +1,7 @@
 # Convexity and Monotonicity of the PMF of the Poisson Distribution of Order $k$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of S. R. Mane's preprint *Convexity and monotonicity of the probability mass
 function of the Poisson distribution of order $k$* (`arXiv:2310.05671`, dated 2023-10-09; compiled
 source `CC23_8.tex`).
@@ -84,7 +86,7 @@ paper's standing assumptions ($k \ge 2$, $\lambda > 0$).
 - **Title**: *Convexity and monotonicity of the probability mass function of the Poisson
   distribution of order $k$*
 - **Author / Creator**: S. R. Mane
-- **Source**: [arXiv:2310.05671](https://arxiv.org/abs/2310.05671) (`arXiv:2310.05671`, preprint
+- **Source**: [arXiv:2310.05671v1](https://arxiv.org/abs/2310.05671) (`arXiv:2310.05671`, preprint
   dated 2023-10-09; staged source `CC23_8.tex`; no separate version
   suffix is recorded in `SOURCE_LICENSE.txt`)
 - **Copyright**: Copyright © 2023 S. R. Mane (retained under CC BY 4.0)

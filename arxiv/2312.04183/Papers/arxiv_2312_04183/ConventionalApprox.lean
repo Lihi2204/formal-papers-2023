@@ -25,19 +25,19 @@ import PaperLib.LinearAlgebra.Matrix.Woodbury
 /-!
 # Conventional ZF and MMSE Receiver Approximations and Rank-One Decomposition
 
-Formalizes Section III-B (`\label{sec:EX_B}`, Eqs. `\eqref{eq:Ex ZF}`–`\eqref{eq:Ex MMSE app.}`)
+Formalizes Section III-B (Eqs. (21)–(28))
 of Amin Radbord, Italo Atzeni, and Antti Tölli, *"Enhanced Uplink Data Detection for Massive MIMO
 with 1-Bit ADCs: Analysis and Joint Detection"* (`arXiv:2312.04183v3`) under standard Lean axioms.
 
 ## Main declarations & Source correspondence
 
-* `\eqref{eq:Ex ZF}`–`\eqref{eq:Ex MMSE}`: `expectedSoftSymbolZF`, `expectedSoftSymbolMMSE`,
+* Eq. (21)–(22): `expectedSoftSymbolZF`, `expectedSoftSymbolMMSE`,
   `integrable_softEstimatedUE_zfReceiver`, `integrable_softEstimatedUE_mmseReceiver`.
-* `\eqref{eq:Ex ZF app.}`–`\eqref{eq:Eh_hat}`: `col_zfReceiver_of_col_orthogonal`,
+* Eq. (24)–(25): `col_zfReceiver_of_col_orthogonal`,
   `softEstimatedUE_zfReceiver_of_col_orthogonal`, `expectedChannelEstNormSq_re_pos`,
   `integral_normSq_blmmseChannelEstUE_eq_expectedChannelEstNormSq`, `zfClosedFormApprox`,
   `zfClosedFormApprox_eq_formula`, `zfClosedFormApprox_iidRayleigh`.
-* `\eqref{eq:x_1 MMSE}`–`\eqref{eq:Ex MMSE app.}`: `interferingChannelMat`,
+* Eq. (26)–(28): `interferingChannelMat`,
   `mmseInterferenceGram`, `mmseGram_inv_eq_sherman_morrison`,
   `softEstimatedUE_mmseReceiver_eq_sherman_morrison`, `softEstimatedUE_mmseReceiver_fin_two`,
   `star_col_mul_mmseInterferenceGram_inv_fin_two`, `softEstimatedUE_mmseReceiver_of_col_orthogonal`,

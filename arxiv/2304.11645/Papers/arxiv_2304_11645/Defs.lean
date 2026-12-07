@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Fang and Xiying Yuan,
-   "Turán problems for linear forests and cliques", arXiv:2304.11645v1,
-   https://arxiv.org/abs/2304.11645v1. Original paper copyright (c) 2023 Tao Fang and Xiying Yuan,
+   "Turán problems for linear forests and cliques", arXiv:2304.11645v2,
+   https://arxiv.org/abs/2304.11645v2. Original paper copyright (c) 2023 Tao Fang and Xiying Yuan,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -18,10 +18,10 @@ import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 import Mathlib.Data.Finset.Max
 
 /-!
-# Core Definitions and Preliminaries for `arXiv:2304.11645v1`
+# Core Definitions and Preliminaries for `arXiv:2304.11645v2`
 
 This module formalizes the foundational definitions from Sections 1 and 2 of Tao Fang and Xiying
-Yuan, *"Turán problems for linear forests and cliques"* (`arXiv:2304.11645v1`), on canonical
+Yuan, *"Turán problems for linear forests and cliques"* (`arXiv:2304.11645v2`), on canonical
 `Mathlib` and `PaperLib` carriers (`SimpleGraph`, `SimpleGraph.IsLinearForest`,
 `SimpleGraph.CliqueFree`, `SimpleGraph.turanGraph`, `SimpleGraph.turanNumber`,
 `SimpleGraph.kelmans`, `SimpleGraph.rotateEdges`).

@@ -1,13 +1,15 @@
 # Northcott Numbers for Generalized Weighted Weil Heights (`arxiv-2308.03981`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Masao Okazaki and Kaoru Sano,
-*Northcott numbers for generalized weighted Weil heights* (`arXiv:2308.03981v1`,
+*Northcott numbers for generalized weighted Weil heights* (`arXiv:2308.03981v2`,
 DOI: `10.4064/aa230919-9-7`, Acta Arithmetica).
 
 ## Formalization Notes
 
 Paper: Masao Okazaki and Kaoru Sano, *Northcott numbers for generalized weighted Weil heights*,
-`arXiv:2308.03981v1` (DOI: `10.4064/aa230919-9-7`, Acta Arithmetica).
+`arXiv:2308.03981v2` (DOI: `10.4064/aa230919-9-7`, Acta Arithmetica).
 Compiled source: `main.tex`.
 
 1. **Section 4.1, Lemma 4.1(2) (`main.tex`, lines 770–785)**
@@ -47,7 +49,7 @@ Compiled source: `main.tex`.
 - **Title**: *Northcott numbers for generalized weighted Weil heights*
 - **Author(s)**: Masao Okazaki, Kaoru Sano
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2308.03981v1 (`arXiv:2308.03981v1`); DOI: https://doi.org/10.4064/aa230919-9-7; Acta Arithmetica
+- **Source**: https://arxiv.org/abs/2308.03981v2 (`arXiv:2308.03981v2`); DOI: https://doi.org/10.4064/aa230919-9-7; Acta Arithmetica
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -15,6 +15,7 @@ module
 -/
 
 public import Papers.arxiv_2302_06814.AnalyticResultantLifting
+public import Papers.arxiv_2302_06814.TarskiCAD
 public import TauCeti.Geometry.RealAlgebraic.CAD.Lazard.Existence
 public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Basic
 import Mathlib.Data.Finset.Sort
@@ -27,14 +28,16 @@ import TauCeti.Geometry.RealAlgebraic.Stack.Map
 /-!
 # Cylindrical Algebraic Decomposition, Equational Constraints, and Point-Curtain Lifting
 
-This module formalizes Section 3 (`\ref{sec:CAD}`, `main.tex:244-360`) of Davenport–Tonks–Uncu
+This module formalizes Section 3 (`main.tex:244-360`) of Davenport–Tonks–Uncu
 (`arXiv:2302.06814`), including:
 
 * **Sign-invariant CAD quantifier elimination** (`main.tex:251-259`): sample-point truth
   determination for `Q = ∃` (`cad_exists_step`), `Q = ∀` (`cad_forall_step`), and general
   quantifier blocks (`cad_quantifier_step`), the Tarski-formula disjunction over true base cells
-  `⋁_{i : Φ₀(Cᵢ) ≡ true} TF(Cᵢ)` (`cad_qe_tarski_formula_disjunction`), and full CAD quantifier
-  elimination (`exists_isQESolution_cad`) built on `TauCeti.exists_isCAD_lazardValuationReindex_eq`.
+  `⋁_{i : Φ₀(Cᵢ) ≡ true} TF(Cᵢ)` (`cad_qe_tarski_formula_disjunction`,
+  `cad_qe_tarski_formula_disjunction_tarski`), and full CAD quantifier elimination
+  (`exists_isQESolution_cad`, and `exists_isQESolution_cad_tarski` preserving
+  `RealFormula.IsTarski`).
 * **Equational constraints, Gröbner bases, and Partial CAD** (`main.tex:274-292, 332-345`):
   truth-invariance on the EC variety (`truthInvariantOn_ec_of_signInvariant_on_zeroSet`), ideal
   variety invariance under Gröbner-basis replacement (`zeroSet_iInter_eq_of_ideal_span_eq`),
@@ -69,7 +72,9 @@ This module formalizes Section 3 (`\ref{sec:CAD}`, `main.tex:244-360`) of Davenp
 * `Papers.arxiv_2302_06814.cad_exists_step`
 * `Papers.arxiv_2302_06814.cad_forall_step`
 * `Papers.arxiv_2302_06814.cad_qe_tarski_formula_disjunction`
+* `Papers.arxiv_2302_06814.cad_qe_tarski_formula_disjunction_tarski`
 * `Papers.arxiv_2302_06814.exists_isQESolution_cad`
+* `Papers.arxiv_2302_06814.exists_isQESolution_cad_tarski`
 * `Papers.arxiv_2302_06814.thm_point_curtains_nonvacuity_witness`
 -/
 
@@ -1070,53 +1075,26 @@ theorem zeroSet_iInter_eq_of_ideal_span_eq {n : ℕ}
   rw [hker P, hker Q, hspan]
 
 /-- **McCallum resultant propagation (`main.tex:287`, McCallum 2001)**:
-If `f₁` and `f₂` vanish simultaneously at `(α, y) ∈ ℝⁿ⁺¹`, then their resultant with respect to
-the last variable `x_{n+1}` vanishes at `α ∈ ℝⁿ` (provided at least one of the polynomials has
-non-vanishing leading coefficient at `α`, or more generally whenever the specialized polynomials
-have the same degrees as the generic ones). -/
+If `f₁` and `f₂` vanish simultaneously at `(α, y) ∈ ℝⁿ⁺¹` and at least one has positive formal
+degree in the last variable `x_{n+1}`, then their resultant with respect to `x_{n+1}` vanishes at
+`α ∈ ℝⁿ` unconditionally (even when leading coefficients vanish at `α`). -/
 theorem resultant_eval_eq_zero_of_common_root {n : ℕ}
     (f₁ f₂ : MvPolynomial (Fin (n + 1)) ℝ) (α : Fin n → ℝ) (y : ℝ)
     (hf₁ : MvPolynomial.eval (Fin.snoc α y) f₁ = 0)
     (hf₂ : MvPolynomial.eval (Fin.snoc α y) f₂ = 0)
-    (hdeg₁ : ((lastVarEquiv n f₁).map (MvPolynomial.eval α)).natDegree =
-      (lastVarEquiv n f₁).natDegree)
-    (hdeg₂ : ((lastVarEquiv n f₂).map (MvPolynomial.eval α)).natDegree =
-      (lastVarEquiv n f₂).natDegree)
     (hpos : 0 < (lastVarEquiv n f₁).natDegree ∨ 0 < (lastVarEquiv n f₂).natDegree) :
     MvPolynomial.eval α ((lastVarEquiv n f₁).resultant (lastVarEquiv n f₂)) = 0 := by
   let p₁ := (lastVarEquiv n f₁).map (MvPolynomial.eval α)
   let p₂ := (lastVarEquiv n f₂).map (MvPolynomial.eval α)
   change MvPolynomial.eval α ((lastVarEquiv n f₁).resultant (lastVarEquiv n f₂)
     (lastVarEquiv n f₁).natDegree (lastVarEquiv n f₂).natDegree) = 0
-  rw [← Polynomial.resultant_map_map, ← hdeg₁, ← hdeg₂]
-  have hr₁ : p₁.IsRoot y := by
-    rw [Polynomial.IsRoot.def, eval_map_lastVarEquiv]
-    exact hf₁
-  have hr₂ : p₂.IsRoot y := by
-    rw [Polynomial.IsRoot.def, eval_map_lastVarEquiv]
-    exact hf₂
-  have hlin₁ : Polynomial.X - Polynomial.C y ∣ p₁ := Polynomial.dvd_iff_isRoot.mpr hr₁
-  have hlin₂ : Polynomial.X - Polynomial.C y ∣ p₂ := Polynomial.dvd_iff_isRoot.mpr hr₂
-  have hnotcop : ¬ IsCoprime p₁ p₂ := by
-    rintro ⟨u, v, huv⟩
-    have hdvd1 : Polynomial.X - Polynomial.C y ∣ (1 : Polynomial ℝ) := by
-      rw [← huv]
-      exact dvd_add (dvd_mul_of_dvd_right hlin₁ u) (dvd_mul_of_dvd_right hlin₂ v)
-    have h0 : (1 : Polynomial ℝ).IsRoot y := Polynomial.dvd_iff_isRoot.mp hdvd1
-    simp [Polynomial.IsRoot.def] at h0
-  have hne : p₁ ≠ 0 ∨ p₂ ≠ 0 := by
-    rcases hpos with h1 | h2
-    · left
-      intro h0
-      have h0' : p₁.natDegree = 0 := by rw [h0, Polynomial.natDegree_zero]
-      have h0'' : (lastVarEquiv n f₁).natDegree = 0 := hdeg₁.symm.trans h0'
-      omega
-    · right
-      intro h0
-      have h0' : p₂.natDegree = 0 := by rw [h0, Polynomial.natDegree_zero]
-      have h0'' : (lastVarEquiv n f₂).natDegree = 0 := hdeg₂.symm.trans h0'
-      omega
-  exact Polynomial.resultant_eq_zero_iff.mpr ⟨hne, hnotcop⟩
+  rw [← Polynomial.resultant_map_map]
+  obtain ⟨u, v, -, -, huv⟩ := Polynomial.exists_mul_add_mul_eq_C_resultant p₁ p₂
+    Polynomial.natDegree_map_le Polynomial.natDegree_map_le (by omega)
+  have hev := congrArg (Polynomial.eval y) huv
+  have hp₁ : p₁.eval y = 0 := (eval_map_lastVarEquiv f₁ α y).trans hf₁
+  have hp₂ : p₂.eval y = 0 := (eval_map_lastVarEquiv f₂ α y).trans hf₂
+  simpa [p₁, p₂, hp₁, hp₂] using hev.symm
 
 /-! ### Sign-Invariant CAD Quantifier Elimination and Partial CAD (`main.tex:251-259, 332-345`) -/
 
@@ -1256,8 +1234,8 @@ theorem exists_realFormula_of_isSemialgebraic {n : ℕ} {S : Set (Fin n → ℝ)
 
 /-- **CAD solution formula construction (`main.tex:256-259`)**:
 Given a CAD `𝒟` of `ℝⁿ⁰` on which a predicate `P : (Fin n₀ → ℝ) → Prop` is truth-invariant, each
-cell `C ∈ 𝒟` admits a defining Tarski formula `TF(C) : RealFormula n₀`, and the finite
-disjunction `⋁_{C ∈ 𝒟, P(C) ≡ true} TF(C)` defines `{y | P y}` exactly. -/
+cell `C ∈ 𝒟` admits a defining formula `TF(C) : RealFormula n₀`, and the finite disjunction
+`⋁_{C ∈ 𝒟, P(C) ≡ true} TF(C)` defines `{y | P y}` exactly. -/
 theorem cad_qe_tarski_formula_disjunction {n₀ : ℕ} {𝒟 : Set (Set (Fin n₀ → ℝ))}
     (h𝒟 : TauCeti.IsCAD n₀ 𝒟) {P : (Fin n₀ → ℝ) → Prop}
     (hP : ∀ C ∈ 𝒟, ∀ x ∈ C, ∀ y ∈ C, P x ↔ P y) :
@@ -1266,42 +1244,16 @@ theorem cad_qe_tarski_formula_disjunction {n₀ : ℕ} {𝒟 : Set (Set (Fin n�
       (∀ C ∈ 𝒟, (∀ y ∈ C, P y) → C ∈ L) ∧
       (∀ C ∈ 𝒟, (TF C).solutionSet = C) ∧
       ∀ y : Fin n₀ → ℝ, (RealFormula.bigOr (L.map TF)).Holds y ↔ P y := by
-  classical
-  have hTF : ∀ C : Set (Fin n₀ → ℝ), ∃ Ψ : RealFormula n₀, C ∈ 𝒟 → Ψ.solutionSet = C := by
-    intro C
-    by_cases hC : C ∈ 𝒟
-    · obtain ⟨Ψ, hΨ⟩ := exists_realFormula_of_isSemialgebraic (h𝒟.isSemialgebraic hC)
-      exact ⟨Ψ, fun _ ↦ hΨ⟩
-    · exact ⟨.false, fun h ↦ (hC h).elim⟩
-  choose TF hTF_spec using hTF
-  let trueSet : Set (Set (Fin n₀ → ℝ)) := {C ∈ 𝒟 | ∀ y ∈ C, P y}
-  have hfin : trueSet.Finite := h𝒟.finite.subset (Set.sep_subset _ _)
-  let L : List (Set (Fin n₀ → ℝ)) := hfin.toFinset.toList
-  refine ⟨L, TF, ?_, ?_, fun C hC ↦ hTF_spec C hC, ?_⟩
-  · intro C hCL
-    exact hfin.mem_toFinset.mp (Finset.mem_toList.mp hCL)
-  · intro C hC hPC
-    exact Finset.mem_toList.mpr (hfin.mem_toFinset.mpr ⟨hC, hPC⟩)
-  · intro y
-    rw [RealFormula.holds_bigOr_iff]
-    constructor
-    · rintro ⟨Ψ, hΨ, hy⟩
-      rw [List.mem_map] at hΨ
-      obtain ⟨C, hCL, rfl⟩ := hΨ
-      obtain ⟨hC, hPC⟩ := hfin.mem_toFinset.mp (Finset.mem_toList.mp hCL)
-      have hyC : y ∈ C := by
-        rw [← hTF_spec C hC]
-        exact (RealFormula.mem_solutionSet _ _).mpr hy
-      exact hPC y hyC
-    · intro hPy
-      obtain ⟨C, hC, hyC⟩ := Set.mem_sUnion.mp (h𝒟.isPartition.sUnion_eq_univ ▸ Set.mem_univ y)
-      have hPC : ∀ z ∈ C, P z := fun z hz ↦ (hP C hC y hyC z hz).mp hPy
-      have hCL : C ∈ L := Finset.mem_toList.mpr (hfin.mem_toFinset.mpr ⟨hC, hPC⟩)
-      refine ⟨TF C, List.mem_map_of_mem hCL, ?_⟩
-      rw [← RealFormula.mem_solutionSet, hTF_spec C hC]
-      exact hyC
+  obtain ⟨L, TF, hL, hC, hTF, -, hiff⟩ := cad_qe_disjunction_aux h𝒟 hP
+    (CellProp := fun _ ↦ True)
+    (fun C hC' ↦ by
+      obtain ⟨Ψ, hΨ⟩ := exists_realFormula_of_isSemialgebraic (h𝒟.isSemialgebraic hC')
+      exact ⟨Ψ, trivial, hΨ⟩)
+    trivial (fun _ _ ↦ trivial)
+  exact ⟨L, TF, hL, hC, fun C hC' ↦ (hTF C hC').2, hiff⟩
 
-/-- Inductive projection of truth-invariance through `m` CAD lifting levels (`main.tex:256`). -/
+/-- Inductive projection of truth-invariance through `m` CAD lifting levels (`main.tex:256`),
+preserving `IsTarskiCAD` when supplied. -/
 private theorem cad_evalQuantifiers_truthInvariant {n₀ : ℕ} :
     ∀ (m : ℕ) (Q : Fin m → Quantifier) (P : (Fin (n₀ + m) → ℝ) → Prop)
       (𝒞 : Set (Set (Fin (n₀ + m) → ℝ))),
@@ -1309,10 +1261,11 @@ private theorem cad_evalQuantifiers_truthInvariant {n₀ : ℕ} :
       (∀ U ∈ 𝒞, ∀ x ∈ U, ∀ y ∈ U, P (x ∘ Fin.revPerm.symm) ↔ P (y ∘ Fin.revPerm.symm)) →
       ∃ 𝒟 : Set (Set (Fin n₀ → ℝ)),
         TauCeti.IsCAD n₀ 𝒟 ∧
+        (IsTarskiCAD (n₀ + m) 𝒞 → IsTarskiCAD n₀ 𝒟) ∧
         ∀ C ∈ 𝒟, ∀ x ∈ C, ∀ y ∈ C,
           evalQuantifiers Q P (x ∘ Fin.revPerm.symm) ↔
             evalQuantifiers Q P (y ∘ Fin.revPerm.symm)
-  | 0, _, _, 𝒞, h𝒞, hP => ⟨𝒞, h𝒞, hP⟩
+  | 0, _, _, 𝒞, h𝒞, hP => ⟨𝒞, h𝒞, id, hP⟩
   | m + 1, Q, P, 𝒞, h𝒞, hP => by
     have hstep := cad_quantifier_step h𝒞 (Q (Fin.last m)) hP
     have hP' : ∀ C ∈ Set.image Fin.tail '' 𝒞, ∀ x ∈ C, ∀ y ∈ C,
@@ -1326,15 +1279,16 @@ private theorem cad_evalQuantifiers_truthInvariant {n₀ : ℕ} :
         simpa only [Fin.tail_cons, Fin.cons_zero] using
           (Fin.snoc_tail_comp_rev (Fin.cons t z)).symm
       simpa only [hrew] using hstep C hC x hx y hy
-    exact cad_evalQuantifiers_truthInvariant m (Fin.init Q)
+    obtain ⟨𝒟, h𝒟, h𝒟t, h𝒟ti⟩ := cad_evalQuantifiers_truthInvariant m (Fin.init Q)
       (fun z ↦ (Q (Fin.last m)).apply (fun t ↦ P (Fin.snoc z t)))
       (Set.image Fin.tail '' 𝒞) h𝒞.image_tail hP'
+    exact ⟨𝒟, h𝒟, fun h ↦ h𝒟t h.image_tail, h𝒟ti⟩
 
 /-- **Complete Sign-Invariant Lazard CAD Quantifier Elimination (`main.tex:251-259`)**:
 Every prenex real formula `Φ : PrenexFormula n₀ m` admits a quantifier-free `RealFormula n₀`
 solving `Φ` (`IsQESolution Φ Ψ`), constructed via a Lazard-valuation-invariant CAD of `ℝ^{n₀ + m}`
-projected down to `ℝ^{n₀}` and assembled as the disjunction of Tarski formulas of true base cells.
--/
+projected down to `ℝ^{n₀}` and assembled as the disjunction of defining formulas of true base
+cells. -/
 theorem exists_isQESolution_cad {n₀ m : ℕ} (Φ : PrenexFormula n₀ m) :
     ∃ Ψ : RealFormula n₀, IsQESolution Φ Ψ := by
   classical
@@ -1352,10 +1306,53 @@ theorem exists_isQESolution_cad {n₀ m : ℕ} (Φ : PrenexFormula n₀ m) :
     rw [truthInvariantOn_iff] at hti
     intro x hx y hy
     simpa only [RealFormula.holds_rename] using hti x hx y hy
-  obtain ⟨𝒟, h𝒟, h𝒟_ti⟩ := cad_evalQuantifiers_truthInvariant m Φ.quantifiers Φ.matrix.Holds 𝒞
+  obtain ⟨𝒟, h𝒟, -, h𝒟_ti⟩ := cad_evalQuantifiers_truthInvariant m Φ.quantifiers Φ.matrix.Holds 𝒞
     h𝒞 hP_ti
   obtain ⟨L, TF, -, -, -, hdisj⟩ := cad_qe_tarski_formula_disjunction h𝒟 h𝒟_ti
   refine ⟨(RealFormula.bigOr (L.map TF)).rename Fin.revPerm, ?_⟩
+  rw [isQESolution_iff]
+  intro y
+  rw [RealFormula.holds_rename, hdisj (y ∘ Fin.revPerm), PrenexFormula.holds_iff]
+  have hcomp : (y ∘ Fin.revPerm) ∘ Fin.revPerm.symm = y := by
+    ext i; simp [Function.comp_def]
+  rw [hcomp]
+
+/-- **Tarski-preserving CAD Quantifier Elimination (`main.tex:189, 251-259`)**:
+If `Φ : PrenexFormula n₀ m` has a Tarski matrix (`Φ.matrix.IsTarski`, i.e., integer polynomial
+coefficients), then CAD quantifier elimination produces an equivalent quantifier-free **Tarski**
+formula `Ψ : RealFormula n₀` (`Ψ.IsTarski ∧ IsQESolution Φ Ψ`). -/
+theorem exists_isQESolution_cad_tarski {n₀ m : ℕ} (Φ : PrenexFormula n₀ m)
+    (hΦ : Φ.matrix.IsTarski) :
+    ∃ Ψ : RealFormula n₀, Ψ.IsTarski ∧ IsQESolution Φ Ψ := by
+  classical
+  have hZ : ∀ p : Φ.matrix.polys, ∃ q : MvPolynomial (Fin (n₀ + m)) ℤ,
+      MvPolynomial.map (Int.castRingHom ℝ) q = p.1 := fun p ↦
+    RealFormula.isTarski_iff.mp hΦ p.1 p.2
+  choose q hq using hZ
+  let P : Finset (MvPolynomial (Fin (n₀ + m)) ℤ) :=
+    Finset.univ.image fun p : Φ.matrix.polys ↦ MvPolynomial.rename Fin.revPerm.symm (q p)
+  obtain ⟨𝒞, h𝒞, h𝒞_tarski, hsi⟩ := exists_isCAD_signInvariant_tarski P
+  have hP_ti : ∀ U ∈ 𝒞, ∀ x ∈ U, ∀ y ∈ U,
+      Φ.matrix.Holds (x ∘ Fin.revPerm.symm) ↔ Φ.matrix.Holds (y ∘ Fin.revPerm.symm) := by
+    intro U hU
+    have hti := truthInvariantOn_of_signInvariant_polys
+      (Φ.matrix.rename Fin.revPerm.symm) (E := U) (by
+        intro g hg
+        obtain ⟨p, hp, rfl⟩ := (RealFormula.mem_polys_rename _ _ _).mp hg
+        have hsi' := hsi _ (Finset.mem_image_of_mem _ (Finset.mem_univ ⟨p, hp⟩)) U hU
+        convert hsi' using 2 with y
+        have hp_eq : p = MvPolynomial.map (Int.castRingHom ℝ) (q ⟨p, hp⟩) :=
+          (hq ⟨p, hp⟩).symm
+        conv_lhs => rw [hp_eq, ← MvPolynomial.map_rename, MvPolynomial.eval_map])
+    rw [truthInvariantOn_iff] at hti
+    intro x hx y hy
+    simpa only [RealFormula.holds_rename] using hti x hx y hy
+  obtain ⟨𝒟, h𝒟, h𝒟_tarski, h𝒟_ti⟩ := cad_evalQuantifiers_truthInvariant m Φ.quantifiers
+    Φ.matrix.Holds 𝒞 h𝒞 hP_ti
+  obtain ⟨L, TF, -, -, -, hdisj_tarski, hdisj⟩ :=
+    cad_qe_tarski_formula_disjunction_tarski h𝒟 (h𝒟_tarski h𝒞_tarski) h𝒟_ti
+  refine ⟨(RealFormula.bigOr (L.map TF)).rename Fin.revPerm,
+    RealFormula.isTarski_rename Fin.revPerm hdisj_tarski, ?_⟩
   rw [isQESolution_iff]
   intro y
   rw [RealFormula.holds_rename, hdisj (y ∘ Fin.revPerm), PrenexFormula.holds_iff]

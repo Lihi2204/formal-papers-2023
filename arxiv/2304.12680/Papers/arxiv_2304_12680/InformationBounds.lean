@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prathamesh Mayekar, Jonathan Scarlett,
    Vincent Y. F. Tan, "Communication-Constrained Bandits under Additive Gaussian Noise",
-   arXiv:2304.12680 (v1), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
+   arXiv:2304.12680 (v2), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Information-Theoretic Divergence and AWGN Capacity Bounds
 
 Information-theoretic lemmas for the minimax regret lower bound of Mayekar, Scarlett, and Tan
-(`arXiv:2304.12680v1`, Section 3 and Appendix B) under standard Lean axioms (`propext`,
+(`arXiv:2304.12680v2`, Section 3 and Appendix B) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 * **Fact 1 (`\ref{fact1}`)**: relative entropy bounded by Pearson $\chi^2$-divergence

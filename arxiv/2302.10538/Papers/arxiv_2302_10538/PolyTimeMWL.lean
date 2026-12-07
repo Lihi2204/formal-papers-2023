@@ -29,11 +29,11 @@ import Mathlib.Data.Fintype.Prod
 
 Defines base-`n` indexing, `List Bool` equivalence-matrix initialization, $\mathfrak{S}_{2t}$
 half-round refinement, multiset-counting full-round refinement, and `mwlMatrixRun`, and proves its
-round-`r` correctness invariant (`mwlMatrixRun_correct`, Theorem `thm:main5`, Section 8 of
-`lasserre-arxiv.tex`, `arXiv:2302.10538`).
+round-`r` correctness invariant (`mwlMatrixRun_correct`, Theorem 1.4 / `thm:main5`, Section 5 of
+`final-theoretics.tex`, `arXiv:2302.10538v3`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -42,11 +42,11 @@ open SimpleGraph
 section BaseNIndexing
 
 /-- Decode `idx : ℕ` in base `n` into a `k`-tuple of vertices in `Fin n`. -/
-def tupleOfNat (n k idx : ℕ) (hn : 0 < n) : Fin k → Fin n :=
+@[expose] def tupleOfNat (n k idx : ℕ) (hn : 0 < n) : Fin k → Fin n :=
   fun i ↦ ⟨(idx / n ^ i.1) % n, Nat.mod_lt _ hn⟩
 
 /-- Encode a `k`-tuple `v : Fin k → Fin n` in base `n`. -/
-def natOfTuple (n k : ℕ) (v : Fin k → Fin n) : ℕ :=
+@[expose] def natOfTuple (n k : ℕ) (v : Fin k → Fin n) : ℕ :=
   ∑ i : Fin k, (v i).1 * n ^ i.1
 
 private lemma tupleOfNat_succ_apply (n k idx : ℕ) (hn : 0 < n) (i : Fin k) :
@@ -93,17 +93,17 @@ lemma tupleOfNat_natOfTuple {n k : ℕ} (hn : 0 < n) (v : Fin k → Fin n) :
         rw [add_comm, Nat.mul_add_div hn, Nat.div_eq_of_lt (v 0).2, add_zero], ih]
 
 /-- Equivalence between `Fin (n ^ k)` and `Fin k → Fin n` for `0 < n`. -/
-def finPowEquivTuple (n k : ℕ) (hn : 0 < n) : Fin (n ^ k) ≃ (Fin k → Fin n) where
+@[expose] def finPowEquivTuple (n k : ℕ) (hn : 0 < n) : Fin (n ^ k) ≃ (Fin k → Fin n) where
   toFun idx := tupleOfNat n k idx.1 hn; invFun v := ⟨natOfTuple n k v, natOfTuple_lt v⟩
   left_inv idx := Fin.ext (natOfTuple_tupleOfNat hn idx.2); right_inv v :=
     tupleOfNat_natOfTuple hn v
 
 /-- Decode `idx : ℕ` into a pair of `t`-tuples in `(Fin t → Fin n) × (Fin t → Fin n)`. -/
-def pairOfNat (n t idx : ℕ) (hn : 0 < n) : (Fin t → Fin n) × (Fin t → Fin n) :=
+@[expose] def pairOfNat (n t idx : ℕ) (hn : 0 < n) : (Fin t → Fin n) × (Fin t → Fin n) :=
   (tupleOfNat n t (idx % n ^ t) hn, tupleOfNat n t (idx / n ^ t) hn)
 
 /-- Encode a pair of `t`-tuples into a natural number `< n ^ (2 * t)`. -/
-def natOfPair (n t : ℕ) (p : (Fin t → Fin n) × (Fin t → Fin n)) : ℕ :=
+@[expose] def natOfPair (n t : ℕ) (p : (Fin t → Fin n) × (Fin t → Fin n)) : ℕ :=
   natOfTuple n t p.1 + n ^ t * natOfTuple n t p.2
 
 lemma natOfPair_lt {n t : ℕ} (p : (Fin t → Fin n) × (Fin t →
@@ -112,7 +112,7 @@ lemma natOfPair_lt {n t : ℕ} (p : (Fin t → Fin n) × (Fin t →
     natOfTuple_lt p.2; nlinarith
 
 /-- Equivalence between `Fin (n ^ (2 * t))` and `(Fin t → Fin n) × (Fin t → Fin n)`. -/
-def finPairEquiv (n t : ℕ) (hn : 0 < n) :
+@[expose] def finPairEquiv (n t : ℕ) (hn : 0 < n) :
     Fin (n ^ (2 * t)) ≃ (Fin t → Fin n) × (Fin t → Fin n) where
   toFun idx := pairOfNat n t idx.1 hn; invFun p := ⟨natOfPair n t p, natOfPair_lt p⟩
   left_inv idx := Fin.ext <| by
@@ -158,11 +158,11 @@ lemma natOfTuple_concatTuple {n t : ℕ} (u v : Fin t → Fin n) :
     rw [concatTuple_inr, joinFin_inr]; simp only [Fin.val_cast, Fin.val_natAdd, pow_add]; ring
 
 /-- Apply permutation `σ : Equiv.Perm (Fin (2 * t))` to a base-`n` index in `[0, n ^ (2 * t))`. -/
-def permIdxBase (n t : ℕ) (σ : Equiv.Perm (Fin (2 * t))) (idx : ℕ) : ℕ :=
+@[expose] def permIdxBase (n t : ℕ) (σ : Equiv.Perm (Fin (2 * t))) (idx : ℕ) : ℕ :=
   ((List.finRange (2 * t)).map fun k ↦ ((idx / n ^ (σ k).1) % n) * n ^ k.1).sum
 
 /-- Apply permutation `σ` to an index `a ∈ [0, 2 * n ^ (2 * t))`. -/
-def permIdx (n t : ℕ) (σ : Equiv.Perm (Fin (2 * t))) (a : ℕ) : ℕ :=
+@[expose] def permIdx (n t : ℕ) (σ : Equiv.Perm (Fin (2 * t))) (a : ℕ) : ℕ :=
   let N := n ^ (2 * t)
   if a < N then permIdxBase n t σ a else N + permIdxBase n t σ (a - N)
 
@@ -187,7 +187,7 @@ lemma permIdx_lt {n t a : ℕ} (hn : 0 < n) (σ : Equiv.Perm (Fin (2 * t))) :
   · have := permIdxBase_eq_natOfPair hn σ (idx := a - n ^ (2 * t)) ▸ natOfPair_lt _; omega
 
 /-- Row-extension index `rowPair n t a w` replacing the second `t`-tuple of `a` with `w`. -/
-def rowPair (n t a w : ℕ) : ℕ :=
+@[expose] def rowPair (n t a w : ℕ) : ℕ :=
   let Nt := n ^ t; let N := n ^ (2 * t)
   if a < N then (a % Nt) + Nt * w else N + ((a - N) % Nt) + Nt * w
 
@@ -196,7 +196,7 @@ lemma rowPair_apply (n t a w : ℕ) : rowPair n t a w =
     else n ^ (2 * t) + ((a - n ^ (2 * t)) % n ^ t) + n ^ t * w := rfl
 
 /-- Column-extension index `colPair n t w a` replacing the first `t`-tuple of `a` with `w`. -/
-def colPair (n t w a : ℕ) : ℕ :=
+@[expose] def colPair (n t w a : ℕ) : ℕ :=
   let Nt := n ^ t; let N := n ^ (2 * t)
   if a < N then w + Nt * (a / Nt) else N + w + Nt * ((a - N) / Nt)
 
@@ -223,13 +223,14 @@ end BaseNIndexing
 
 section MatrixAlgorithm
 /-- Extract the vertex count of `I : SimpleGraph.FinGraph` from its encoding length. -/
-noncomputable def nOf (I : SimpleGraph.FinGraph) : ℕ :=
+@[expose] noncomputable def nOf (I : SimpleGraph.FinGraph) : ℕ :=
   Nat.sqrt (SimpleGraph.encodeFinGraph I).length
 
 @[simp] lemma nOf_eq (I : SimpleGraph.FinGraph) : nOf I = I.1 := by
   rw [nOf, SimpleGraph.length_encodeFinGraph, Nat.sqrt_eq]
 
 /-- Adjacency bit of vertex pair `(u, v)` in `p.1` (if `a < N`) or `p.2` (if `N ≤ a`). -/
+@[expose]
 noncomputable def adjBit (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph) (n N a u v : ℕ) : Bool :=
   if a < N then (SimpleGraph.encodeFinGraph p.1).getD (u * n + v) false
   else (SimpleGraph.encodeFinGraph p.2).getD (u * n + v) false
@@ -239,7 +240,7 @@ lemma adjBit_apply (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph) (n N a u v
     else (SimpleGraph.encodeFinGraph p.2).getD (u * n + v) false := rfl
 
 /-- Initial equivalence-matrix entry at flattened index `ab` comparing atomic relation types. -/
-noncomputable def mwlInitEntry (t : ℕ)
+@[expose] noncomputable def mwlInitEntry (t : ℕ)
     (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph) (ab : ℕ) : Bool :=
   let n := nOf p.1; let N := n ^ (2 * t); let Mdim := 2 * N
   let a := ab / Mdim; let b := ab % Mdim
@@ -250,7 +251,7 @@ noncomputable def mwlInitEntry (t : ℕ)
     (decide (ai = aj) == decide (bi = bj)) && (adjBit p n N a ai aj == adjBit p n N b bi bj)
 
 /-- Initial round-`0` equivalence matrix `M₀` of size `(2 * N) * (2 * N)`. -/
-noncomputable def mwlInitMatrix (t : ℕ)
+@[expose] noncomputable def mwlInitMatrix (t : ℕ)
     (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph) : List Bool :=
   let Mdim := 2 * (nOf p.1) ^ (2 * t)
   (List.range (Mdim * Mdim)).map (fun ab ↦ mwlInitEntry t p ab)
@@ -261,25 +262,25 @@ noncomputable def mwlInitMatrix (t : ℕ)
 
 /-- Half-round equivalence-matrix entry at flattened index `ab` enforcing
 $\mathfrak{S}_{2t}$-invariance. -/
-noncomputable def mwlHalfEntry (t : ℕ) (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph)
+@[expose] noncomputable def mwlHalfEntry (t : ℕ) (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph)
     (M : List Bool) (ab : ℕ) : Bool :=
   let n := nOf p.1; let Mdim := 2 * n ^ (2 * t)
   (Finset.univ : Finset (Equiv.Perm (Fin (2 * t)))).toList.all fun σ ↦
     M.getD (permIdx n t σ (ab / Mdim) * Mdim + permIdx n t σ (ab % Mdim)) false
 
 /-- Half-round equivalence matrix `M' = mwlHalfMatrix t p M`. -/
-noncomputable def mwlHalfMatrix (t : ℕ) (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph)
+@[expose] noncomputable def mwlHalfMatrix (t : ℕ) (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph)
     (M : List Bool) : List Bool :=
   let Mdim := 2 * (nOf p.1) ^ (2 * t)
   (List.range (Mdim * Mdim)).map (fun ab ↦ mwlHalfEntry t p M ab)
 
 /-- Check whether the `w`-extended half-color pair of `x` matches the `w₁`-extended pair of `y`. -/
-def mwlMatchPair (n t Mdim : ℕ) (M' : List Bool) (x w y w₁ : ℕ) : Bool :=
+@[expose] def mwlMatchPair (n t Mdim : ℕ) (M' : List Bool) (x w y w₁ : ℕ) : Bool :=
   M'.getD (rowPair n t x w * Mdim + rowPair n t y w₁) false &&
     M'.getD (colPair n t w x * Mdim + colPair n t w₁ y) false
 
 /-- Check equality of `w`-extension half-color multisets at indices `a` and `b`. -/
-def mwlSameMultiset (n t : ℕ) (M' : List Bool) (a b : ℕ) : Bool :=
+@[expose] def mwlSameMultiset (n t : ℕ) (M' : List Bool) (a b : ℕ) : Bool :=
   let Nt := n ^ t; let Mdim := 2 * n ^ (2 * t)
   let c1 := (List.range Nt).all fun w₁ ↦ decide
     (((List.range Nt).filter fun w ↦ mwlMatchPair n t Mdim M' a w a w₁).length =
@@ -290,7 +291,7 @@ def mwlSameMultiset (n t : ℕ) (M' : List Bool) (a b : ℕ) : Bool :=
   c1 && c2
 
 /-- Full-round equivalence-matrix refinement step `M_r ↦ M_{r+1}`. -/
-noncomputable def mwlFullStep (t : ℕ) (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph)
+@[expose] noncomputable def mwlFullStep (t : ℕ) (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph)
     (M : List Bool) : List Bool :=
   let n := nOf p.1; let Mdim := 2 * n ^ (2 * t); let M' := mwlHalfMatrix t p M
   (List.range (Mdim * Mdim)).map fun ab ↦
@@ -302,7 +303,7 @@ noncomputable def mwlFullStep (t : ℕ) (p : SimpleGraph.FinGraph × SimpleGraph
   simp [mwlFullStep]
 /-- Iterated equivalence matrix after `n₁ ^ (2 * t)` full rounds of
 $t$-dimensional $\mathsf{mwl}$. -/
-noncomputable def mwlMatrixRun (t : ℕ)
+@[expose] noncomputable def mwlMatrixRun (t : ℕ)
     (p : SimpleGraph.FinGraph × SimpleGraph.FinGraph) : List Bool :=
   Computability.iterUnary (fun q ↦ mwlFullStep t q.1.1 q.2) (mwlInitMatrix t)
     p ((nOf p.1) ^ (2 * t))
@@ -345,7 +346,7 @@ private lemma encodeFinGraph_getD (I : SimpleGraph.FinGraph) (i j : Fin I.1) :
   simpa [SimpleGraph.encodeFinGraph_def I, f] using haux (List.finRange I.1) i.1 (by simp)
 
 /-- Color of a disjoint-sum pair `(u, v)` in `G` (`.inl`) or `H` (`.inr`) at round `r`. -/
-noncomputable def sumColor {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def sumColor {V : Type*} [Fintype V] [DecidableEq V]
     (G H : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel H.Adj] (t r : ℕ) :
     (Fin t → V) × (Fin t → V) ⊕ (Fin t → V) × (Fin t → V) → MWLColor t r
   | .inl a => mwlColor G t r a.1 a.2 | .inr b => mwlColor H t r b.1 b.2
@@ -374,7 +375,7 @@ private noncomputable def sumBag {V : Type*} [Fintype V] [DecidableEq V]
   | .inr b => Finset.univ.val.map fun w ↦ (mwlHalfColor H t r b.1 w, mwlHalfColor H t r w b.2)
 
 /-- Decode index `a < 2 * n ^ (2 * t)` into a disjoint-sum pair of `t`-tuples. -/
-noncomputable def decodeSumPair (n t a : ℕ) (hn : 0 < n) :
+@[expose] noncomputable def decodeSumPair (n t a : ℕ) (hn : 0 < n) :
     (Fin t → Fin n) × (Fin t → Fin n) ⊕ (Fin t → Fin n) × (Fin t → Fin n) :=
   if a < n ^ (2 * t) then .inl (pairOfNat n t a hn)
   else .inr (pairOfNat n t (a - n ^ (2 * t)) hn)
@@ -476,7 +477,7 @@ lemma filter_range_length_eq_count {N : ℕ} {α : Type*} [Fintype α] (e : Fin 
       e.apply_symm_apply x⟩
 
 /-- Correctness invariant for the flattened round-`r` equivalence matrix `M`. -/
-def MatrixCorrect (t n : ℕ) (hn : 0 < n) (G H : SimpleGraph (Fin n))
+@[expose] def MatrixCorrect (t n : ℕ) (hn : 0 < n) (G H : SimpleGraph (Fin n))
     (r : ℕ) (M : List Bool) : Prop :=
   let _ := Classical.decRel G.Adj; let _ := Classical.decRel H.Adj
   let Mdim := 2 * n ^ (2 * t)

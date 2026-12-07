@@ -20,7 +20,7 @@ import TauCeti.Probability.Independence.InfinitePi
 
 This module formalizes Section 3.1 (`\label{SSscms}`, Definition 3.1 & lines 231–248) and
 Remark 3.2(iii) (`\label{Rscm}`, lines 257–269) of Park, Buchholz, Schölkopf, and Muandet,
-*A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v1`), built directly on
+*A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v3`), built directly on
 `ProbabilityTheory.CausalSpace` (`PaperLib.Statistics.Causal.CausalSpace`),
 `Papers.arxiv_2305_17139.AcyclicSCM`, and `buildExogenousCausalSpace`, under standard Lean axioms:
 

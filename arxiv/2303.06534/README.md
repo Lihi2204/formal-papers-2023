@@ -1,5 +1,7 @@
 # Every Arithmetic Progression Contains Infinitely Many $b$-Niven Numbers
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Joshua Harrington, Matthew Litman, and Tony W. H. Wong
 - **Publication**: *Bull. Aust. Math. Soc.* **109** (2024), 409–413 (DOI: `10.1017/S0004972723000758`)
 - **e-Print**: `arXiv:2303.06534v1` (`arXiv:2303.06534v1`)

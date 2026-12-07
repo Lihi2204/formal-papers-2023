@@ -18,10 +18,10 @@ import Mathlib.Tactic.Ring
 
 
 /-!
-# Section 1 (`thm:bar21Motivic`): Unramifiedness of $\{1, \overline{2}\}_\ell$ Families
+# Section 1 (Theorem 1.2): Unramifiedness of $\{1, \overline{2}\}_\ell$ Families
 
-This module proves Theorem 1.2 (`thm:bar21Motivic`) of Ce Xu and Jianqiang Zhao, *On some
-unramified families of motivic Euler sums* (`arXiv:2309.06925v1`), without assuming
+This module proves Theorem 1.2 of Ce Xu and Jianqiang Zhao, *On some
+unramified families of motivic Euler sums* (`arXiv:2309.06925v3`), without assuming
 `MultipleZeta.HiroseSatoAlternatingTwoOneConjecture`.
 
 ## Main declarations
@@ -40,16 +40,15 @@ unramified families of motivic Euler sums* (`arXiv:2309.06925v1`), without assum
 
 ## Source correspondence
 
-Corresponds to Section 1 (`\label{thm:bar21Motivic}`) and Sections 5--6 of
-`main.tex` (`arXiv:2309.06925v1`):
-- Theorem 1.2 (`\label{thm:bar21Motivic}`): `thm_bar21Motivic`
+Corresponds to Section 1 and Sections 5--6 of `main.tex` (`arXiv:2309.06925v3`):
+- Theorem 1.2: `thm_bar21Motivic`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 

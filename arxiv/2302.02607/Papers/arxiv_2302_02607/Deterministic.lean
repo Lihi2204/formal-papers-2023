@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Wilder Lavington, Sharan Vaswani,
    Reza Babanezhad, Mark Schmidt, Nicolas Le Roux, "Target-based Surrogates for Stochastic
-   Optimization", arXiv:2302.02607 (v1), https://arxiv.org/abs/2302.02607v1. Original paper
+   Optimization", arXiv:2302.02607 (v2), https://arxiv.org/abs/2302.02607v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Deterministic target-surrogate optimization, inner GD sufficient decrease, `m = 1` parametric GD
 equivalence, `O(1 / T)` stationarity convergence, and linear regression Newton interpolation for
-`arXiv:2302.02607v1` under standard Lean axioms.
+`arXiv:2302.02607v2` under standard Lean axioms.
 
 ## Main declarations
 - `apply_innerGDStep_le_sub`, `apply_innerGDLoop_le_sub`, `apply_innerGDLoop_le_sub_norm_sq`:

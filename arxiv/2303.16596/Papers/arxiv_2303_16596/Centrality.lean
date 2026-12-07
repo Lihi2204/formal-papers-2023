@@ -46,10 +46,9 @@ Hofstad and Manish Pandey, *Connectivity of random graphs after centrality-based
 
 ## Source correspondence
 
-- `new.tex` (`arXiv:2303.16596v1`): lines 35--48 (centrality and
-  degree centrality), `\label{page rank equation}`, `\label{page rank solution}`,
-  `\label{power-iteration-PageRank}`, `\label{finite radius pagerank}` (lines 53--96), and
-  lines 104--111 (strictly local centrality).
+- `new.tex` (`arXiv:2303.16596v1`): Definition A.1 (lines 35--48, centrality and
+  degree centrality), Definition A.2, Eqs. (A.1)--(A.3), and the power-iteration formula
+  (lines 53--96), and Definition A.3 (lines 104--111, strictly local centrality).
 -/
 
 public section

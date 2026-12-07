@@ -29,26 +29,31 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Basic
 # Uniqueness, Positivity of Arbitrary Solutions, and Main Theorem (`arXiv:2303.12522`)
 
 This module proves Section 5 uniqueness via Gronwall's inequality (`unique_weak_solution_1d`),
-completes Theorem 4.6 (`\label{positivity+}`) for arbitrary `IsWeakSolution1D` solutions by
-combining `exists_positive_weak_solution_1d` with Section 5 uniqueness, and assembles
-Theorem 1.1 (`\label{main_theorem}`) of Bies and Cieślak (`arXiv:2303.12522`).
+derives `T`-independent Remark 4.5 `L^\infty` exponential bounds for arbitrary solutions
+(`weak_solution_linfty_bounds_uniform`), completes Theorem 4.6 for
+arbitrary `IsWeakSolution1D` solutions by combining `exists_positive_weak_solution_1d` with
+Section 5 uniqueness, and assembles Theorem 1.3 of Bies and Cieślak
+(`arXiv:2303.12522`).
 
 ## Main declarations
 
 * `Papers.«arxiv-2303.12522».unique_weak_solution_1d`: Section 5 Theorem 5.1 (uniqueness of any
   two `IsWeakSolution1D` solutions sharing initial data `(u₀, v₀, θ₀)`).
-* `Papers.«arxiv-2303.12522».weak_solution_temperature_positivity`: Theorem 4.6
-  (`\label{positivity+}`), establishing uniform strict positivity `θ(t, x) ≥ θ_hat > 0` on
+* `Papers.«arxiv-2303.12522».weak_solution_linfty_bounds_uniform`: Remark 4.5 (`T`-independent
+  `L^\infty` exponential bounds for arbitrary `IsWeakSolution1D` solutions).
+* `Papers.«arxiv-2303.12522».weak_solution_temperature_positivity`: Theorem 4.6,
+  establishing uniform strict positivity `θ(t, x) ≥ θ_hat > 0` on
   `[0, T] × [a, b]` for every `IsWeakSolution1D` solution.
-* `Papers.«arxiv-2303.12522».main_theorem_1d`: Theorem 1.1 (`\label{main_theorem}`), combining
+* `Papers.«arxiv-2303.12522».main_theorem_1d`: Theorem 1.3, combining
   global existence, strict positivity of temperature, and uniqueness.
 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 1, Theorem 1.1 (`\label{main_theorem}`): `main_theorem_1d`.
-  * Section 4.3, Theorem 4.6 (`\label{positivity+}`): `weak_solution_temperature_positivity`.
-  * Section 5, Theorem 5.1 (`\label{uniin2}`–`\label{prawie}`): `unique_weak_solution_1d`.
+  * Section 1, Theorem 1.3: `main_theorem_1d`.
+  * Section 4.2, Remark 4.5: `weak_solution_linfty_bounds_uniform`.
+  * Section 4.3, Theorem 4.6: `weak_solution_temperature_positivity`.
+  * Section 5, Theorem 5.1 (Eqs. (40)–(42)): `unique_weak_solution_1d`.
 
 -/
 
@@ -332,7 +337,38 @@ theorem unique_weak_solution_1d {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
   · exact ae_zero_of_bochner_primitive_eq hT hθt₁_lp hθt₂_lp
       hθ₁_ftc hθ₂_ftc fun t ht ↦ by rw [(hall t ht).2.2]
 
-/-- **Section 4.3, Theorem 4.6 (`\label{positivity+}`):** Every `IsWeakSolution1D` solution has
+/-- **Remark 4.5 (`T`-independent exponential `L^\infty` bounds for arbitrary solutions):**
+For fixed regular positive initial data `(u₀, v₀, θ₀)`, there exist constants `C₁, C₂ ≥ 0`
+independent of `T > 0` such that every `IsWeakSolution1D` solution `(u, u_t, u_tt, θ, θ_t)` on
+`[0, T]` satisfies
+`‖u(t, ·)‖_{L^\infty}, ‖u_t(t, ·)‖_{L^\infty}, ‖θ(t, ·)‖_{L^\infty} ≤ C₁ exp(C₂ t)`
+for all `t ∈ [0, T]` and `x ∈ [a, b]`. -/
+theorem weak_solution_linfty_bounds_uniform {a b μ : ℝ} (hab : a < b)
+    {u₀ : Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}
+    {v₀ : W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    {θ₀ : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+    (hdata : IsInitialDataRegular1D a b hab u₀ θ₀) :
+    ∃ C₁ C₂ : ℝ, 0 ≤ C₁ ∧ 0 ≤ C₂ ∧
+      ∀ {T : ℝ}, 0 < T →
+        ∀ {u : ℝ → Wkp volume ⟨Ioo a b, isOpen_Ioo⟩ 2 2}
+          {u_t : ℝ → W1p0 volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+          {u_tt : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b))}
+          {θ : ℝ → W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
+          {θ_t : ℝ → Lp ℝ 2 (volume.restrict (Ioo a b))},
+          IsWeakSolution1D a b T μ hab u₀ v₀ θ₀ u u_t u_tt θ θ_t →
+          ∀ t ∈ Icc 0 T, ∀ x : Icc a b,
+            |W1p.intervalRepresentativeL hab (Wkp.firstOrder 1 (u t)) x| ≤ C₁ * Real.exp (C₂ * t) ∧
+            |W1p.intervalRepresentativeL hab (u_t t).1 x| ≤ C₁ * Real.exp (C₂ * t) ∧
+            |W1p.intervalRepresentativeL hab (θ t) x| ≤ C₁ * Real.exp (C₂ * t) := by
+  obtain ⟨C₁, C₂, hC₁, hC₂, hbd⟩ :=
+    exists_weak_solution_linfty_bounds_uniform (v₀ := v₀) (μ := μ) hab hdata
+  refine ⟨C₁, C₂, hC₁, hC₂, fun {T} hT {u u_t u_tt θ θ_t} hsol t ht x ↦ ?_⟩
+  obtain ⟨u', u_t', u_tt', θ', θ_t', hsol', hbd'⟩ := hbd hT
+  have huniq := (unique_weak_solution_1d hab hT hsol hsol').1 t ht
+  rw [huniq.1, huniq.2.1, huniq.2.2]
+  exact hbd' t ht x
+
+/-- **Section 4.3, Theorem 4.6:** Every `IsWeakSolution1D` solution has
 uniformly strictly positive temperature `θ(t, x) ≥ θ_hat > 0` for all `(t, x) ∈ [0, T] × [a, b]`,
 obtained by uniqueness against the positive solution from `exists_positive_weak_solution_1d`. -/
 theorem weak_solution_temperature_positivity {a b T μ : ℝ} (hab : a < b) (hT : 0 < T)
@@ -354,7 +390,7 @@ theorem weak_solution_temperature_positivity {a b T μ : ℝ} (hab : a < b) (hT 
   rw [(huniq t ht).2.2]
   exact hpos t ht x
 
-/-- **Main Theorem (Theorem 1.1, `\label{main_theorem}`):** For any `a < b`, `T > 0`, `μ : ℝ`,
+/-- **Main Theorem (Theorem 1.3):** For any `a < b`, `T > 0`, `μ : ℝ`,
 and regular strictly positive initial data `(u₀, v₀, θ₀)`, there exists a unique global-in-time
 solution `(u, u_t, u_tt, θ, θ_t)` in the sense of Definition 1.2 (`IsWeakSolution1D`) with
 uniformly strictly positive temperature `θ(t, x) ≥ θ_hat > 0` on `[0, T] × [a, b]`. -/

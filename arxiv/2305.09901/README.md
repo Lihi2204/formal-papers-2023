@@ -1,10 +1,12 @@
 # On the Difficulty of Intersection Checking with Polynomial Zonotopes
 
-Lean 4 formalization of Yushen Huang, Ertai Luo, Stanley Bak, and Yifan Sun, *"On the Difficulty of Intersection Checking with Polynomial Zonotopes"* (`arXiv:2305.09901v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yushen Huang, Ertai Luo, Stanley Bak, and Yifan Sun, *"On the Difficulty of Intersection Checking with Polynomial Zonotopes"* (`arXiv:2305.09901v2`).
 
 ## Formalization Notes
 
-1. **Negative-branch sign in Example 3 and Eq. (9) (`convergence_analysis.tex`, Section 5, lines 76–96 of `arXiv:2305.09901v1`)**
+1. **Negative-branch sign in Example 3 and Eq. (9) (`convergence_analysis.tex`, Section 5, lines 76–96 of `arXiv:2305.09901v2`)**
    - **Compiled statement**: For the 1-dimensional polynomial zonotope $\mathcal{PZ} = \{\alpha_1^E \mid \alpha_1 \in [-1, 1]\}$ with $G_D = [1]$ and exponent $E \ge 1$, Example 3 writes the split binomial expansion (Eq. (9))
      $$\left(\pm \frac{1+\alpha}{2}\right)^{E} = \frac{\pm 1}{2^E} + \frac{1}{2^{E}}\sum_{j=1}^{E} \binom{E}{j} (\pm 1)^j\alpha_k^j$$
      and deduces the negative-branch dependent generator matrix
@@ -28,14 +30,14 @@ Lean 4 formalization of Yushen Huang, Ertai Luo, Stanley Bak, and Yifan Sun, *"O
 - **Title**: *On the Difficulty of Intersection Checking with Polynomial Zonotopes*
 - **Author(s)**: Yushen Huang, Ertai Luo, Stanley Bak, Yifan Sun
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2305.09901 (`arXiv:2305.09901v1`); arXiv eess.SY (2023)
+- **Source**: https://arxiv.org/abs/2305.09901 (`arXiv:2305.09901v2`); arXiv eess.SY (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage**: Full formalization of Sections 2–5 of `arXiv:2305.09901v1`:
+- **Coverage**: Full formalization of Sections 2–5 of `arXiv:2305.09901v2`:
   - **Section 2 (`Defs.lean`)**: Zonotopes (`Zonotope`), sparse polynomial zonotopes (`PolynomialZonotope`), Minkowski sum decomposition $\mathcal{PZ} = \mathcal{Z}_I \oplus \mathcal{PZ}_D$ (`PolynomialZonotope.toSet_eq_add`), $\ell_1$-normed embeddings (`toSetLp`), and Example 1 (`example1PZ`).
   - **Section 3 (`Optimization.lean`, `EdgeBipartization.lean`, `BitEncoding.lean`, `ComplexityVerifier.lean`, `Complexity.lean`)**: Linear optimization decomposition and attainment (`PolynomialZonotope.sInf_dotProduct_eq_add`, `PolynomialZonotope.exists_mem_dotProduct_eq_sInf`), halfspace disjointness (`PolynomialZonotope.disjoint_halfspace_iff_lt_sInf`), Example 2 (`example2Halfspace`), multi-affine and bilinear corner attainment (`multiAffineEval_attains_corner`, `PolynomialZonotope.IsBilinear.sInf_dotProduct_eq`), Minimum Edge-Deletion Graph Bipartization $\mathrm{NP}$-completeness (`edgeBipartizationLanguage_isNPComplete`), variational reduction (`bipartiteOptPZ`, `minEdgeDeletionBipartite_eq_add_sInf`), Turing-machine bit-string encoding and $\mathrm{NP}$ membership (`bilinearPZOptLanguage_inNP`), polynomial-time Karp reduction and unconditional $\mathrm{NP}$-completeness of bilinear polynomial zonotope linear optimization (`edgeBipartizationToBilinearPZOpt`, `bilinearPZOptLanguage_isNPComplete`, Theorem 1), and unconditional $\mathrm{NP}$-completeness / $\mathrm{NP}$-hardness of bilinear and general polynomial zonotope halfspace intersection checking (`bilinearPZHalfspaceLanguage_isNPComplete`, `pzHalfspaceLanguage_isNPHard`, Corollary 1).
   - **Section 4 (`Refinement.lean`)**: Zonotope overapproximation (`PolynomialZonotope.zonotopeApprox`, `PolynomialZonotope.subset_zonotopeApprox`), factor bisection (`PolynomialZonotope.splitWithSign`, `splitLeft`, `splitRight`), exact split union identity (`PolynomialZonotope.toSet_eq_splitLeft_union_splitRight`), strict non-monotonicity counterexample (`pzNonMono`, `pzNonMono_zonotopeApprox_ssubset_union`, `pzNonMono_hausdorffDist_lt`), and exponential divergence of overapproximation error on odd Chebyshev polynomials (`chebyshevOddPZ`, `chebyshevOddPZ_hausdorffDist_ge`, `tendsto_chebyshevOddPZ_hausdorffDist`).
@@ -43,7 +45,7 @@ Lean 4 formalization of Yushen Huang, Ertai Luo, Stanley Bak, and Yifan Sun, *"O
 
 ## Section-to-Module Mapping
 
-| Paper Section | Source File (`arXiv:2305.09901v1`) | Lean Module | Key Declarations |
+| Paper Section | Source File (`arXiv:2305.09901v2`) | Lean Module | Key Declarations |
 | --- | --- | --- | --- |
 | §2 Preliminaries | `prelimary.tex` | `Papers/arxiv_2305_09901/Defs.lean` | `Zonotope`, `PolynomialZonotope`, `PolynomialZonotope.toSet_eq_add`, `example1PZ` |
 | §3 Problem Formulation (Opt. & Variational) | `problem_formulation.tex` | `Papers/arxiv_2305_09901/Optimization.lean` | `PolynomialZonotope.sInf_dotProduct_eq_add`, `PolynomialZonotope.disjoint_halfspace_iff_lt_sInf`, `multiAffineEval_attains_corner`, `PolynomialZonotope.IsBilinear.sInf_dotProduct_eq`, `bipartiteOptPZ`, `minEdgeDeletionBipartite_eq_add_sInf` |

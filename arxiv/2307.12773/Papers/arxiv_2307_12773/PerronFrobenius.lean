@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Heson, Shannon Starr, Jacob Thornton,
    "Violation of Ferromagnetic Ordering of Energy Levels in Spin Rings for the Singlet",
-   arXiv:2307.12773 (v1), https://arxiv.org/abs/2307.12773. Original paper copyright (c) 2023
+   arXiv:2307.12773 (v5), https://arxiv.org/abs/2307.12773. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2307_12773.MomentumCommutators
 # Perron–Frobenius Singlet Ground State, Symmetries, and Six-Site Witness
 
 Formalizes Lemma 2.3 (`lem:first`, Section 2, lines 434–445) of Heson, Starr, and Thornton
-(`arXiv:2307.12773v1`), establishing existence, strict positivity in the Hulthén bracket basis, and
+(`arXiv:2307.12773v5`), establishing existence, strict positivity in the Hulthén bracket basis, and
 non-degeneracy of the spin-singlet ground state $\Theta_L$ of $H^{\mathrm{FM}}(T_L)$ for every even
 $L$, together with the open-chain Perron–Frobenius ground-state theorem in every highest-weight
 sector, the exact $\mathcal{T}$, $\mathcal{R}$, $\mathcal{F}$, and $\mathcal{T}\mathcal{R}

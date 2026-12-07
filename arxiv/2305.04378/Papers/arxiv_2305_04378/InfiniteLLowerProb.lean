@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blanquicett, Janko Gravner, David
    Sivakoff, Luke Wilson, "Two-dimensional supercritical growth dynamics with one-dimensional
-   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v1, DOI:
+   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v2, DOI:
    https://doi.org/10.1214/25-aap2198. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ L-shaped zero-set `infiniteLZeroSet r s₁ s₂` with minimal counts `(0, r)` an
 
 ## Source correspondence
 
-`lng2.tex` (`arXiv:2305.04378v1`):
+`lng2.tex` (`arXiv:2305.04378v2`):
 - `\label{lemma-L-inf-lb3}` (lines 3106–3173): `withHighProb_infL_inert`.
 - `\label{lemma-L-inf-lb4}` (lines 3197–3210): `infL_lb4`.
 - `\label{lemma-L-inf-lb5}` (lines 3220–3252): `infL_lb5`.

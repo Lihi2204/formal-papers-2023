@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhan Jiang, "The doubly asymmetric simple
    exclusion process, the colored Boolean process, and the restricted random growth model",
-   arXiv:2312.09427 (arXiv:2312.09427v1), https://arxiv.org/abs/2312.09427v1. Original paper
+   arXiv:2312.09427 (arXiv:2312.09427v2), https://arxiv.org/abs/2312.09427v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2312_09427.TwoParticle
 
 This module formalizes Table 1, Example 1.6, Figure 1 right ($\mathrm{DASEP}(3, 2, 2)$),
 Figure 2 ($\mathrm{CBP}(3, 2, 2)$), and Figure 3 ($\mathrm{RRG}(n, 2, 2)$) from
-`dasep.tex` (`arXiv:2312.09427v1`), proved under standard Lean
+`dasep.tex` (`arXiv:2312.09427v2`), proved under standard Lean
 axioms.
 
 ## Main declarations (in `Papers.arxiv_2312_09427`)
@@ -32,7 +32,7 @@ axioms.
 
 ## Source correspondence
 
-`dasep.tex` (`arXiv:2312.09427v1`):
+`dasep.tex` (`arXiv:2312.09427v2`):
 * Section 1, Figure 1 right (, `dasep.tex:164–221`):
   `figure_1_right_dasep322`.
 * Section 1, Table 1 (, `dasep.tex:253–281`) & Example 1.6 (`dasep.tex:283–290`):

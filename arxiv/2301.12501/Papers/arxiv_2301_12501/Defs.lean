@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: L. Angelani and R. Garra,
-"G-fractional diffusion on bounded domains in $\mathbb{R}^d$", arXiv:2301.12501 (v1),
+"G-fractional diffusion on bounded domains in $\mathbb{R}^d$", arXiv:2301.12501 (v2),
 https://arxiv.org/abs/2301.12501 (Fractal Fract. 2023, 7, 235). Original paper copyright (c) 2023
 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ continuous on $[0, \infty)$, differentiable on $(0, \infty)$ with $g'(t) > 0$), 
 witnesses (classical Caputo $g(t) = t$, power-law $g(t) = t^\beta$, Erdélyi–Kober $g(t) = t^2$, and
 the bounded Dodson relaxation scale $g(t) = (1 - e^{-\beta t}) / \beta$), and the polymorphic
 Hilbert-basis Mittag-Leffler modal propagator $P_{\alpha, D}(s)$ for $g$-fractional diffusion
-(`arXiv:2301.12501v1`).
+(`arXiv:2301.12501v2`).
 
 ## Main declarations
 

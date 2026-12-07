@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia Zhu, Yifeng Xiong, Junsheng Mu, Ronghui
    Zhang, Xiaojun Jing, "Efficient Spectrum Sharing Between Coexisting OFDM Radar and Downlink
-   Multiuser Communication Systems", arXiv:2308.02298 (v1), https://arxiv.org/abs/2308.02298.
+   Multiuser Communication Systems", arXiv:2308.02298 (v2), https://arxiv.org/abs/2308.02298.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,17 +55,17 @@ exclusively to the user with smaller effective noise-plus-interference ratio $\z
 ## Source correspondence
 
 - `relaxedSubcarrierRate_eq_logb_otherUsersPower`: Equation (9) in `Main-Sharing_V1.2.tex`
-  (`arXiv:2308.02298v1`).
+  (`arXiv:2308.02298v2`).
 - `twoUser_logb_rate_le`: `\label{11}` (Equation (10)) in `Main-Sharing_V1.2.tex`
-  (`arXiv:2308.02298v1`).
+  (`arXiv:2308.02298v2`).
 - `twoUserShareFn` and `twoUserShareFn_le`: `\label{10}` (Equation (11)) in
-  `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
+  `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
 - `hasDerivAt_twoUserShareFn`: `\label{18}` (Equation (12)) in `Main-Sharing_V1.2.tex`
-  (`arXiv:2308.02298v1`).
+  (`arXiv:2308.02298v2`).
 - `twoUserShareDerivDiff_le_zero`: `\label{leq}` (Equation (13)) in `Main-Sharing_V1.2.tex`
-  (`arXiv:2308.02298v1`).
+  (`arXiv:2308.02298v2`).
 - `twoUserShareDerivTerm1_le_zero_iff_eta` and `twoUserShareDeriv_le_zero_of_lt_half`:
-  `\label{eta}` (Equation (14)) in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v1`).
+  `\label{eta}` (Equation (14)) in `Main-Sharing_V1.2.tex` (`arXiv:2308.02298v2`).
 -/
 
 @[expose] public section

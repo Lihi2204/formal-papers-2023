@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Explicit Bergman Kernel of Two-Dimensional Monomial Polyhedra
 
 This module formalizes Theorems 1 and 2 from
-Rasha Almughrabi, *Bergman Kernels of Two Dimensional Monomial Polyhedra* (`arXiv:2303.14268v3`),
+Rasha Almughrabi, *Bergman Kernels of Two Dimensional Monomial Polyhedra* (`arXiv:2303.14268v1`),
 proved under standard Lean axioms.
 
 ## Main declarations

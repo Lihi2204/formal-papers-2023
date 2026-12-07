@@ -1,30 +1,32 @@
 # Modeling Model Predictive Control: A Category Theoretic Framework for Multistage Control Problems
 
-Lean 4 formalization of *Modeling Model Predictive Control: A Category Theoretic Framework for Multistage Control Problems* (`arXiv:2305.03820v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Modeling Model Predictive Control: A Category Theoretic Framework for Multistage Control Problems* (`arXiv:2305.03820v2`).
 
 ## Formalization Notes
 
-Source paper: Tyler Hanks, Baike She, Matthew Hale, Evan Patterson, Matthew Klawonn, and James Fairbanks, *Modeling Model Predictive Control: A Category Theoretic Framework for Multistage Control Problems*, `arXiv:2305.03820v1` (2023-05-05).
+Source paper: Tyler Hanks, Baike She, Matthew Hale, Evan Patterson, Matthew Klawonn, and James Fairbanks, *Modeling Model Predictive Control: A Category Theoretic Framework for Multistage Control Problems*, `arXiv:2305.03820v2` (2023-05-05).
 
 ### Formalization notes
 
 None.
 
-All compiled mathematical definitions, propositions, theorems, and examples in `arXiv:2305.03820v1` hold as stated under the paper's standing conventions (in particular, the extended-real convention $+\infty + (-\infty) = +\infty$ stated explicitly in the proof of the category theorem for $\mathbf{Conv}$, formalized via Moreau's upper addition `EReal.upperAdd`).
+All compiled mathematical definitions, propositions, theorems, and examples in `arXiv:2305.03820v2` hold as stated under the paper's standing conventions (in particular, the extended-real convention $+\infty + (-\infty) = +\infty$ stated explicitly in the proof of the category theorem for $\mathbf{Conv}$, formalized via Moreau's upper addition `EReal.upperAdd`).
 
 ## Source & Attribution
 
 - **Title**: *Modeling Model Predictive Control: A Category Theoretic Framework for Multistage Control Problems*
 - **Author(s)**: Tyler Hanks, Baike She, Matthew Hale, Evan Patterson, Matthew Klawonn, James Fairbanks
 - **Copyright**: Copyright © 2023 Tyler Hanks, Baike She, Matthew Hale, Evan Patterson, Matthew Klawonn, James Fairbanks (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.03820 (`arXiv:2305.03820v1`, submitted 2023-05-05); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2305.03820 (`arXiv:2305.03820v2`, submitted 2023-05-05); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, constructions, propositions, theorems, string-diagram compositions, and examples in `arXiv:2305.03820v1` are formalized inside `namespace Papers.arxiv_2305_03820` and verified completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no custom axioms, and no external axiomatic pillars.
+All mathematical definitions, constructions, propositions, theorems, string-diagram compositions, and examples in `arXiv:2305.03820v2` are formalized inside `namespace Papers.arxiv_2305_03820` and verified completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no custom axioms, and no external axiomatic pillars.
 
 - **Mathematical results covered**:
   - Section II: receding horizon and moving horizon MPC problems (`def:mpc`), single-stage MPC subproblems, deterministic rollout equivalence, and the constrained finite-horizon LQR running example (`ex:running`).

@@ -14,6 +14,7 @@ public import Papers.arxiv_2306_06715.LocalConvergenceLemmas
 public import Papers.arxiv_2306_06715.QuadraticInstance
 
 import Mathlib.MeasureTheory.Function.L2Space
+import Papers.arxiv_2306_06715.UsefulBounds
 
 /-!
 # Main Convergence Theorem and Joint Non-Vacuity for FedDec
@@ -48,8 +49,7 @@ from `Papers.arxiv_2306_06715.QuadraticInstance` (`arXiv:2306.06715v1`).
 
 ## Source correspondence
 
-- `versions/arxiv/4_analysis.tex` (`\label{theo:convergence_non-iid_partial_participation}`,
-  lines 5–24, 97–136).
+- `versions/arxiv/4_analysis.tex` (Theorem 1, eq. (9), lines 5–24, 97–136).
 - `versions/arxiv/3_model_and_algorithm.tex` (line 64).
 
 ## Formalization Notes
@@ -258,7 +258,7 @@ theorem fedDec_one_step_recurrence [IsProbabilityMeasure μP] [NeZero n] [NeZero
       (4 / (K : ℝ)) * (η t) ^ 2 * α * (H : ℝ) * G ^ 2 := by
     by_cases hdvd : H ∣ t + 1
     · have hlem3 := difference_averages H hH z₁ hF_smooth hgrad_meas hW_meas hW_ds hW_symm
-        hW_iid hξ_meas hS_meas hS_unif η hη_nonneg hη_anti hη_step h_indep hgrad_pt_L2 hgrad_var
+        hW_iid hξ_meas hS_meas hS_unif η hη_anti hη_step h_indep hgrad_pt_L2 hgrad_var
         hZ_mem hgrad_energy hlam2 (by omega : 1 ≤ t + 1) hdvd
       have hrev : ∫ ω, ‖fedDecAvg n (fedDecZ H z₁ gradEst W ξ S η (t + 1) ω) -
             fedDecAvg n (fedDecX H z₁ gradEst W ξ S η (t + 1) ω)‖ ^ 2 ∂μP =
@@ -292,7 +292,7 @@ theorem fedDec_one_step_recurrence [IsProbabilityMeasure μP] [NeZero n] [NeZero
     hW_meas hW_ds hξ_meas hS_meas η h_indep hgrad_pt_L2 hgrad_unbiased hgrad_var ht
     (hη_nonneg t ht) hηL
   have hlem2 := bound_local_to_avg_z H hH z₁ hF_smooth hgrad_meas hW_meas hW_ds hW_symm hW_iid
-    hξ_meas hS_meas η hη_nonneg hη_anti hη_step h_indep hgrad_pt_L2 hgrad_var hZ_mem hgrad_energy
+    hξ_meas hS_meas η hη_anti hη_step h_indep hgrad_pt_L2 hgrad_var hZ_mem hgrad_energy
     hlam2 ht
   have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
   have hlem2_div : (2 / (n : ℝ)) *
@@ -311,7 +311,7 @@ theorem fedDec_one_step_recurrence [IsProbabilityMeasure μP] [NeZero n] [NeZero
       6 * L * fedDecHeterogeneity F zStar zLocalStar + fedDecAvgSigmaSq σ / (n : ℝ))
   linarith [hsrv_bound, hlem1, hlem2_div]
 
-/-- Expected squared-distance decay (`\label{eq:final_inequality}`, `4_analysis.tex:126-129`):
+/-- Expected squared-distance decay (eq. (9), `4_analysis.tex:126-129`):
 both the sharper `max`-form bound and the additive-sum bound hold for all `1 ≤ t`. -/
 theorem fedDec_expected_norm_sq_le [IsProbabilityMeasure μP] [NeZero n] [NeZero K]
     (H : ℕ) (hH : 1 ≤ H) (z₁ : EuclideanSpace ℝ (Fin d)) {L μ : ℝ} (hL : 0 < L) (hμ : 0 < μ)
@@ -390,8 +390,7 @@ theorem fedDec_expected_norm_sq_le [IsProbabilityMeasure μP] [NeZero n] [NeZero
   rw [one_div_mul_eq_div]
   exact div_le_div_of_nonneg_right hmax_le hden_pos.le
 
-/-- **Theorem 1** (`\label{theo:convergence_non-iid_partial_participation}`,
-`versions/arxiv/4_analysis.tex:5-15`):
+/-- **Theorem 1** (`versions/arxiv/4_analysis.tex:5-15`):
 under Assumption 1 (`hF_smooth`, `hF_conv`, `hgrad_unbiased`, `hgrad_var`, `hZ_mem`,
 `hgrad_energy`), Assumption 2 (`hW_ds`, `hW_symm`, `hW_iid`, `hlam2`), uniform server sampling
 with replacement (`hS_unif`), and diminishing stepsize

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pierre Marion, Raphaël Berthier,
    "Leveraging the two timescale regime to demonstrate convergence of neural networks",
-   arXiv:2304.09576 (v1), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
+   arXiv:2304.09576 (v2), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ Two-phase discontinuity attraction and non-collision gradient control for pertur
 trajectories $\dot{u}(\tau) = -(\nabla_u L_\eta)(a_0^*(u(\tau)), u(\tau)) + \text{perturbation}$,
 shared by Proposition 3 and Phase 2 of Theorem 1 in Pierre Marion and Raphaël Berthier,
 *"Leveraging the two-timescale regime
-to demonstrate convergence of neural networks"* (`arXiv:2304.09576v1`), proved under standard
+to demonstrate convergence of neural networks"* (`arXiv:2304.09576v2`), proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -42,7 +42,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.09576v1`): Appendix B.3 (`1081-1245`,
+- `main.tex` (`arXiv:2304.09576v2`): Appendix B.3 (`1081-1245`,
   proof of Proposition `\ref{prop:final-control-slow-system}`) and Appendix B.6 (`1488-1495`,
   Phase 2 of Theorem `\ref{thm:main}`).
 

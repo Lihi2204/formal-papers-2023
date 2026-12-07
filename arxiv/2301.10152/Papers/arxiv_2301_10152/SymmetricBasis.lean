@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "How Jellyfish
-   Characterise Alternating Group Equivariant Neural Networks", arXiv:2301.10152 (v1),
+   Characterise Alternating Group Equivariant Neural Networks", arXiv:2301.10152 (v2),
    https://arxiv.org/abs/2301.10152. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2301_10152.TensorAction
 # Set Partitions and the Standard Basis of $\mathrm{Hom}_{S_n}(V^{\otimes k}, V^{\otimes l})$
 
 This module formalizes Section 5 of Pearce-Crump, *How Jellyfish Characterise Alternating Group
-Equivariant Neural Networks* (`arXiv:2301.10152v1`) for $V = \mathbb{R}^n$.
+Equivariant Neural Networks* (`arXiv:2301.10152v2`) for $V = \mathbb{R}^n$.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Equivariant Neural Networks* (`arXiv:2301.10152v1`) for $V = \mathbb{R}^n$.
 
 ## Source correspondence
 
-Source file: `jellyfish.tex` (`arXiv:2301.10152v1`):
+Source file: `jellyfish.tex` (`arXiv:2301.10152v2`):
 * Section 5.1: `SetPartition`, `RestrictedSetPartition`,
   `restrictedBellNumber`, `card_restrictedSetPartition`, `card_restrictedSetPartition_pos`.
 * Section 5.2: `concatTuple`, `leftTuple`,

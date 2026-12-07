@@ -1,5 +1,7 @@
 # Statistical Depth and Support Medians for Fuzzy Data (`arXiv:2310.13478v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Luis González-De La Fuente, Alicia Nieto-Reyes, and Pedro Terán**, *"Statistical depth and support medians for fuzzy data"*, `arXiv:2310.13478v1` (2023), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joannes Vermant, Klara Stokes, "Structural
-   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v1),
-   https://arxiv.org/abs/2305.07588v1. Original paper copyright (c) 2023 the author(s), licensed
+   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v3),
+   https://arxiv.org/abs/2305.07588v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -56,7 +56,7 @@ Section 4.1 (`dist-group`, `E(d)-self_normalising`, `continuous-dist-group`, and
 
 ## Source correspondence
 
-Section 4.1 (`sec: bar-joints`) of `arXiv:2305.07588v1` (`First_revision27August2024.tex`):
+Section 4.1 (`sec: bar-joints`) of `arXiv:2305.07588v3` (`First_revision27August2024.tex`):
 * Euclidean group $E(d)$ & closed stabilizers (L853–863): `HomogeneousEuclideanGroup`,
   `euclidEquivHomogeneous`, `isClosed_stabilizer`.
 * Lemma `\label{dist-group}` (L864–871): `norm_sub_eq_iff_exists_affineIsometryEquiv`,

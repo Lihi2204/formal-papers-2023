@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Swati
 Bhattacharya, K. V. S. Hari, and Yonina C. Eldar, "Unfolding for Joint Channel Estimation and Symbol
-Detection in MIMO Communication Systems", arXiv:2308.08917 (v1), https://arxiv.org/abs/2308.08917v1.
+Detection in MIMO Communication Systems", arXiv:2308.08917 (v2), https://arxiv.org/abs/2308.08917v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ public import Papers.arxiv_2308_08917.SystemModel
 /-!
 # MAP-JED Relaxation and JED-AM Alternating Minimization
 
-Formalizes Section III-B of `arXiv:2308.08917v1` (Bhattacharya, Hari, and Eldar):
+Formalizes Section III-B of `arXiv:2308.08917v2` (Bhattacharya, Hari, and Eldar):
 
 1. **MAP-JED discrete problem and convex box relaxation
    (`Papers.arxiv_2308_08917.jed_discrete_relaxation_le`,
@@ -60,7 +60,7 @@ Formalizes Section III-B of `arXiv:2308.08917v1` (Bhattacharya, Hari, and Eldar)
 
 ## Source correspondence
 
-- `arXiv:2308.08917v1` (`doubleColumn_finalJournal_ver1.tex`), Section III-B, Eqs. (7)–(8) and
+- `arXiv:2308.08917v2` (`doubleColumn_finalJournal_ver1.tex`), Section III-B, Eqs. (7)–(8) and
   Algorithm 1.
 
 ## Formalization Notes

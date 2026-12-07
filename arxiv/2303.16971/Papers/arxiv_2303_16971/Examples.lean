@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk Tasche, "Sparse joint shift in
-   multinomial classification", arXiv:2303.16971 (v1), https://arxiv.org/abs/2303.16971, DOI:
+   multinomial classification", arXiv:2303.16971 (v3), https://arxiv.org/abs/2303.16971, DOI:
    https://doi.org/10.3934/fods.2024012. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,11 +20,11 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
-# Concrete Examples and Joint Non-Vacuity Witnesses for `arXiv:2303.16971v1`
+# Concrete Examples and Joint Non-Vacuity Witnesses for `arXiv:2303.16971v3`
 
 Constructs finite probability models on `Bool × Bool × Bool` (`(Y, X₁, X₂)`) via `PMF.ofFintype`
 and `PMF.toMeasure` for Dirk Tasche, *Sparse joint shift in multinomial classification*
-(`arXiv:2303.16971v1`).
+(`arXiv:2303.16971v3`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ and `PMF.toMeasure` for Dirk Tasche, *Sparse joint shift in multinomial classifi
 
 ## Source correspondence
 
-* `SparseJointShift.tex` (`arXiv:2303.16971v1`): Sections 4.2–4.3
+* `SparseJointShift.tex` (`arXiv:2303.16971v3`): Sections 4.2–4.3
   and Section 5 (`\label{th:ident}`, Example 4.14 L896–940, Remark 5.2 L1269–1277).
 
 ## Formalization Notes

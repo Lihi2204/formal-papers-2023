@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dinesh Krishnamoorthy, "An Improved Data
    Augmentation Scheme for Model Predictive Control Policy Approximation", arXiv:2303.05607
-   (v1), https://arxiv.org/abs/2303.05607v1, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
+   (v2), https://arxiv.org/abs/2303.05607v2, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Pow
 /-!
 # Intended-Domain Witnesses Across the Full MPC and Predictor–Corrector Pipeline
 
-Concrete, non-degenerate intended-domain instantiations covering `arXiv:2303.05607v1`:
+Concrete, non-degenerate intended-domain instantiations covering `arXiv:2303.05607v2`:
 1. **Constrained Parametric NLP (`demoNLP`)**: QP `J(w, p) = (1 / 2) * (w_0 - p_0)^2 + w_1^2`
    with `w_0 + w_1 - (1 + p_0) = 0` and `w_0 ≤ 0`, verifying $C^3$/$C^2$ regularity, KKT, LICQ,
    strict complementarity, SSOSC, `kktMatrix` nonsingularity, Fiacco $C^2$/$C^1$ local branch,

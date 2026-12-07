@@ -28,7 +28,7 @@ Formalizes the iterated tower of finite type-consistent order-$2$ hypernetworks
 synchrony-breaking steady-state branches of every odd integer order $2m + 1 \in \{3, 5, 7, \dots\}$,
 and hence of arbitrarily high reluctance order, under standard Lean axioms from Section 5 (Remark 6)
 of Sören von der Gracht, Eddie Nijholt, and Bob Rink, *Higher order interactions lead to
-"reluctant" synchrony breaking* (`arXiv:2311.17186v2`).
+"reluctant" synchrony breaking* (`arXiv:2311.17186v3`).
 
 ## Main declarations
 

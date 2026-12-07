@@ -20,15 +20,15 @@ import Mathlib.Basic.Real.Basic
 /-!
 # Event-Triggered Intermittent Safety Filters
 
-Formalization of Section 5 ("Event-Triggered Intermittent Safety Filter", equations
-`\eqref{trigger:filter_on}`–`\eqref{eq:filter_inc}`, Assumption 1, and Theorem 1) of:
+Formalization of Section 5 ("Event-Triggered Intermittent Safety Filter", Eqs. (14)–(16) at
+`main.tex:481-499`, Assumption 5 at `main.tex:502-509`, and Theorem 6 at `main.tex:513-525`) of:
 Pio Ong and Aaron D. Ames, *"Intermittent Safety Filters for Event-Triggered Safety Maneuvers with
 Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
 
 ## Main declarations
 
-* **Filter-on and filter-off event-trigger functionals (`\eqref{trigger:filter_on}`,
-  `\eqref{trigger:filter_off}`)**:
+* **Filter-on and filter-off event-trigger functionals (Eq. (14) at `main.tex:481-486`,
+  Eq. (15) at `main.tex:489-494`)**:
   `Papers.arxiv_2304_08684.filterOnTriggerFn`,
   `Papers.arxiv_2304_08684.filterOnTriggerFn_def`,
   `Papers.arxiv_2304_08684.filterOnTriggerFn_apply`,
@@ -40,8 +40,8 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
   `Papers.arxiv_2304_08684.filterOffTriggerFn_def`,
   `Papers.arxiv_2304_08684.filterOffTriggerFn_apply`,
   `Papers.arxiv_2304_08684.filterOffTriggerFn_nonpos_iff`.
-* **Safety-promoting QP filter and Nominal Safety assumption (`\eqref{eq:filter_inc}`,
-  Assumption 1)**:
+* **Safety-promoting QP filter and Nominal Safety assumption (Eq. (16) at `main.tex:496-499`,
+  Assumption 5 at `main.tex:502-509`)**:
   `Papers.arxiv_2304_08684.IsSafetyPromotingControl`,
   `Papers.arxiv_2304_08684.isSafetyPromotingControl_def`,
   `Papers.arxiv_2304_08684.isSafetyPromotingControl_iff`,
@@ -57,7 +57,7 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
   `Papers.arxiv_2304_08684.NominalSafetyAssumption`,
   `Papers.arxiv_2304_08684.nominalSafetyAssumption_def`,
   `Papers.arxiv_2304_08684.nominalSafetyAssumption_iff`.
-* **Intermittent event-triggered trajectories and Theorem 1**:
+* **Intermittent event-triggered trajectories and Theorem 6 (`main.tex:513-525`)**:
   `Papers.arxiv_2304_08684.IsEventTriggeredIntermittentTrajectory`,
   `Papers.arxiv_2304_08684.IsLiteralEventTriggeredIntermittentTrajectory`,
   `Papers.arxiv_2304_08684.exists_filterOffTrigger_of_bufferedFilter`,
@@ -67,26 +67,25 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
 
 ## Formalization Notes
 
-* **`arXiv:2304.08684v1` Section 5, eq. `\eqref{trigger:filter_off}`
-  (`\eqref{eq:filter_off_cond}`)**:
-  The printed off-trigger function `\Xi_\off(x) = \Xi_\on(x) - c` with `t_i^\off = \min \{t \ge
-  t_i^\on \mid \Xi_\off(x(t)) \le 0\}` triggers whenever `\Xi_\on(x(t)) \le c` rather than
-  `\Xi_\on(x(t)) \ge c`. Consequently: (1) starting from a safe state with `\Xi_\on(x(t_0^\on)) >
-  c`, the safety-promoting controller drives `h` and `\Xi_\on` upward so `\Xi_\off(x(t)) > 0` for
-  all `t ≥ t_0^\on`, and `t_0^\off` fails to exist; (2) at any on-trigger time `t_i^\on` (`i ≥ 1`)
-  where `\Xi_\on(x(t_i^\on)) ≤ 0 < c`, the literal off-trigger fires immediately with
-  `t_i^\off = t_i^\on` and `\Xi_\on(x(t_i^\off)) ≤ 0 < c`, causing Zeno accumulation
-  `t_{i+1}^\on = t_i^\off = 1` and zero off-period MIET. Formal counterexamples and the
-  sign-repaired periodic witness are given in `IntermittentFilterCounterexamples.lean`
+* **`arXiv:2304.08684v1` Section 5, Eq. (15) (specifically Eq. (15b), `main.tex:487-494`)**:
+  The printed off-trigger function `Ξ_off(x) = Ξ_on(x) - c` with `t_i^off = min {t ≥ t_i^on |
+  Ξ_off(x(t)) ≤ 0}` triggers whenever `Ξ_on(x(t)) ≤ c` rather than `Ξ_on(x(t)) ≥ c`.
+  Consequently: (1) starting from a safe state with `Ξ_on(x(t_0^on)) > c`, the safety-promoting
+  controller drives `h` and `Ξ_on` upward so `Ξ_off(x(t)) > 0` for all `t ≥ t_0^on`, and
+  `t_0^off` fails to exist; (2) at any on-trigger time `t_i^on` (`i ≥ 1`) where
+  `Ξ_on(x(t_i^on)) ≤ 0 < c`, the literal off-trigger fires immediately with `t_i^off = t_i^on` and
+  `Ξ_on(x(t_i^off)) ≤ 0 < c`, causing Zeno accumulation `t_{i+1}^on = t_i^off = 1` and zero
+  off-period MIET. Formal counterexamples and the sign-repaired periodic witness are given in
+  `IntermittentFilterCounterexamples.lean`
   (`Papers.arxiv_2304_08684.literalFilterOffTrigger_nonexistence_counterexample`,
   `Papers.arxiv_2304_08684.literalFilterOffTrigger_counterexample`, and
   `Papers.arxiv_2304_08684.repairedFilterOffTrigger_witness`). Sign-repaired trigger
-  `filterOffTriggerFn` (`c - \Xi_\on(x)`) and Theorem 1 proofs:
+  `filterOffTriggerFn` (`c - Ξ_on(x)`) and Theorem 6 proofs:
   `exists_filterOffTrigger_of_bufferedFilter`, `exists_filterOffTrigger_of_lipschitz`,
   `intermittentSafetyFilter_miet_and_safety`, `intermittentSafetyFilter_of_minimizer`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 
@@ -96,9 +95,9 @@ namespace Papers.arxiv_2304_08684
 
 section FilterTriggerAndQpDefs
 
-/-- Filter-on trigger functional (`\eqref{trigger:filter_on}`):
+/-- Filter-on trigger functional (Eq. (14), `main.tex:481-486`):
 `Ξ_on(x) = lieDeriv (fun y ↦ f y (kNom x)) h x - ‖fderiv ℝ h x‖ * dBar + α (h x)`. -/
-noncomputable def filterOnTriggerFn {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] noncomputable def filterOnTriggerFn {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → U → E) (kNom : E → U) (h : E → ℝ) (dBar : ℝ) (α : ℝ → ℝ) (x : E) : ℝ :=
   Dynamics.cbfCondition f h dBar α x (kNom x)
 
@@ -124,8 +123,8 @@ theorem filterOnTriggerFn_eq_greedyTriggerFn
       greedyTriggerFn (fun y ↦ f y (kNom y)) h dBar α x := rfl
 
 /-- Literal filter-off trigger functional printed in `arXiv:2304.08684v1`
-`\eqref{trigger:filter_off}`: `Ξ_on(x) - c` (see `literalFilterOffTrigger_counterexample`). -/
-noncomputable def literalFilterOffTriggerFn
+Eq. (15b) (`main.tex:492`): `Ξ_on(x) - c` (see `literalFilterOffTrigger_counterexample`). -/
+@[expose] noncomputable def literalFilterOffTriggerFn
     {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → U → E) (kNom : E → U) (h : E → ℝ) (dBar : ℝ) (α : ℝ → ℝ)
     (c : ℝ) (x : E) : ℝ :=
@@ -149,7 +148,7 @@ theorem literalFilterOffTriggerFn_apply
 
 /-- Sign-repaired filter-off trigger functional `c - Ξ_on(x)` so that `Ξ_off(x) ≤ 0` iff
 `c ≤ Ξ_on(x)`. -/
-noncomputable def filterOffTriggerFn
+@[expose] noncomputable def filterOffTriggerFn
     {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → U → E) (kNom : E → U) (h : E → ℝ) (dBar : ℝ) (α : ℝ → ℝ)
     (c : ℝ) (x : E) : ℝ :=
@@ -182,8 +181,9 @@ theorem filterOffTriggerFn_nonpos_iff
   rw [filterOffTriggerFn_apply, sub_nonpos]
 
 /-- Feedback controller `k` satisfying the buffered safety-promoting constraint
-`b ≤ lieDeriv (fun y ↦ f y (k x)) h x - ‖fderiv ℝ h x‖ * dBar` on `S` (`\eqref{eq:filter_inc}`). -/
-def IsSafetyPromotingControl {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+`b ≤ lieDeriv (fun y ↦ f y (k x)) h x - ‖fderiv ℝ h x‖ * dBar` on `S`
+(Eq. (16), `main.tex:496-499`). -/
+@[expose] def IsSafetyPromotingControl {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → U → E) (h : E → ℝ) (dBar b : ℝ) (S : Set E) (k : E → U) : Prop :=
   ∀ x ∈ S, b ≤ Dynamics.lieDeriv (fun y ↦ f y (k x)) h x - ‖fderiv ℝ h x‖ * dBar
 
@@ -201,10 +201,10 @@ theorem isSafetyPromotingControl_iff {E U : Type*} [NormedAddCommGroup E] [Norme
       ∀ x ∈ S, b ≤ Dynamics.lieDeriv (fun y ↦ f y (k x)) h x - ‖fderiv ℝ h x‖ * dBar := Iff.rfl
 
 /-- A control input `uStar : U` is a minimum-norm safety-promoting QP filter minimizer
-(`\eqref{eq:filter_inc}`) at state `x : E` if it satisfies the buffered Lie-derivative constraint
-`b ≤ lieDeriv (fun y ↦ f y uStar) h x - ‖fderiv ℝ h x‖ * dBar` and minimizes `‖u - kNom x‖ ^ 2`
-among all feasible controls `u`. -/
-def IsSafetyPromotingMinimizer {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+(Eq. (16), `main.tex:496-499`) at state `x : E` if it satisfies the buffered Lie-derivative
+constraint `b ≤ lieDeriv (fun y ↦ f y uStar) h x - ‖fderiv ℝ h x‖ * dBar` and minimizes
+`‖u - kNom x‖ ^ 2` among all feasible controls `u`. -/
+@[expose] def IsSafetyPromotingMinimizer {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [SeminormedAddCommGroup U] (f : E → U → E) (h : E → ℝ) (dBar b : ℝ)
     (kNom : E → U) (x : E) (uStar : U) : Prop :=
   (b ≤ Dynamics.lieDeriv (fun y ↦ f y uStar) h x - ‖fderiv ℝ h x‖ * dBar) ∧
@@ -233,7 +233,7 @@ theorem isSafetyPromotingMinimizer_iff {E U : Type*} [NormedAddCommGroup E] [Nor
           b ≤ Dynamics.lieDeriv (fun y ↦ f y u) h x - ‖fderiv ℝ h x‖ * dBar →
           ‖uStar - kNom x‖ ^ 2 ≤ ‖u - kNom x‖ ^ 2 := Iff.rfl
 
-/-- Any feedback law `k` solving `\eqref{eq:filter_inc}` pointwise on `S` satisfies
+/-- Any feedback law `k` solving Eq. (16) (`main.tex:496-499`) pointwise on `S` satisfies
 `IsSafetyPromotingControl f h dBar b S k`. -/
 theorem IsSafetyPromotingMinimizer.isSafetyPromotingControl
     {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [SeminormedAddCommGroup U]
@@ -242,10 +242,10 @@ theorem IsSafetyPromotingMinimizer.isSafetyPromotingControl
     IsSafetyPromotingControl f h dBar b S k :=
   fun x hx ↦ (hk x hx).1
 
-/-- Closed-form minimum-norm Euclidean QP safety-promoting filter (`\eqref{eq:filter_inc}`):
+/-- Closed-form minimum-norm Euclidean QP safety-promoting filter (Eq. (16) (`main.tex:496-499`)):
 minimizes `‖u - kNom x‖ ^ 2` subject to `b ≤ lieDeriv (fun y ↦ f₀ y + g y u) h x -
 ‖fderiv ℝ h x‖ * dBar`. -/
-noncomputable def safetyPromotingFilter {n m : ℕ}
+@[expose] noncomputable def safetyPromotingFilter {n m : ℕ}
     (f₀ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (h : EuclideanSpace ℝ (Fin n) → ℝ) (dBar b : ℝ)
@@ -288,7 +288,7 @@ theorem safetyPromotingFilter_buffered {n m : ℕ}
   rw [safetyPromotingFilter_def]
   linarith
 
-/-- Minimum-norm QP optimality of `safetyPromotingFilter` for `\eqref{eq:filter_inc}`. -/
+/-- Minimum-norm QP optimality of `safetyPromotingFilter` for Eq. (16) (`main.tex:496-499`). -/
 theorem safetyPromotingFilter_minimizer {n m : ℕ}
     (f₀ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n))
@@ -314,7 +314,8 @@ theorem safetyPromotingFilter_minimizer {n m : ℕ}
   rw [Dynamics.cbfCondition_apply]
   linarith
 
-/-- Uniqueness of the control-affine safety-promoting QP minimizer for `\eqref{eq:filter_inc}`. -/
+/-- Uniqueness of the control-affine safety-promoting QP minimizer for Eq. (16)
+(`main.tex:496-499`). -/
 theorem eq_safetyPromotingFilter_of_minimizer {n m : ℕ}
     {f₀ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n)}
@@ -331,9 +332,9 @@ theorem eq_safetyPromotingFilter_of_minimizer {n m : ℕ}
     rw [Dynamics.cbfCondition_apply] at hv
     linarith
 
-/-- Assumption 1 (Nominal Safety): there exists `hBar > 0` such that
+/-- Assumption 5 (Nominal Safety, `main.tex:502-509`): there exists `hBar > 0` such that
 `c ≤ filterOnTriggerFn f kNom h dBar α x` for every `x ∈ Dynamics.safeSet h` with `hBar ≤ h x`. -/
-def NominalSafetyAssumption {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def NominalSafetyAssumption {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → U → E) (kNom : E → U) (h : E → ℝ) (dBar : ℝ) (α : ℝ → ℝ)
     (c hBar : ℝ) : Prop :=
   0 < hBar ∧
@@ -365,7 +366,7 @@ theorem nominalSafetyAssumption_iff {E U : Type*} [NormedAddCommGroup E] [Normed
 
 end FilterTriggerAndQpDefs
 
-/-! ### Event-Triggered Intermittent Trajectories and Theorem 1 -/
+/-! ### Event-Triggered Intermittent Trajectories and Theorem 6 -/
 
 section IntermittentFilterTheorems
 
@@ -376,7 +377,7 @@ section IntermittentFilterTheorems
 `IsEventTrigger (filterOnTriggerFn f kNom h dBar α) x (tOff i) (tOn (i + 1))`, and whose
 finite-switch terminal ray keeps `0 < filterOnTriggerFn f kNom h dBar α (x s)` for all
 `s ≥ tOff n`. -/
-def IsEventTriggeredIntermittentTrajectory
+@[expose] def IsEventTriggeredIntermittentTrajectory
     {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → U → E) (k kNom : E → U) (h : E → ℝ) (dBar : ℝ) (α : ℝ → ℝ)
     (c : ℝ) (d : ℝ → E) (N : ℕ∞) (tOn tOff : ℕ → ℝ) (x : ℝ → E) : Prop :=
@@ -388,8 +389,8 @@ def IsEventTriggeredIntermittentTrajectory
   (∀ n : ℕ, N = n → ∀ s ≥ tOff n, 0 < filterOnTriggerFn f kNom h dBar α (x s))
 
 /-- Event-triggered intermittent safety-filtered trajectory using the literal printed off-trigger
-`literalFilterOffTriggerFn` (`Ξ_on - c`) from `arXiv:2304.08684v1` `\eqref{trigger:filter_off}`. -/
-def IsLiteralEventTriggeredIntermittentTrajectory
+`literalFilterOffTriggerFn` (`Ξ_on - c`) from `arXiv:2304.08684v1` Eq. (15b) (`main.tex:492`). -/
+@[expose] def IsLiteralEventTriggeredIntermittentTrajectory
     {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → U → E) (k kNom : E → U) (h : E → ℝ) (dBar : ℝ) (α : ℝ → ℝ)
     (c : ℝ) (d : ℝ → E) (N : ℕ∞) (tOn tOff : ℕ → ℝ) (x : ℝ → E) : Prop :=
@@ -478,7 +479,7 @@ private lemma mem_safeSet_of_safetyPromotingControl_open
   have hs₁_mem : s₁ ∈ S := ⟨⟨ht0s.trans hss₁.le, hs₁t₂⟩, hs₁_safe⟩
   exact not_lt_of_ge (le_csSup hSbdd hs₁_mem) hss₁
 
-/-- **Theorem 1, Part 1 (Finite-Time Occurrence of `t_i^off`)**:
+/-- **Theorem 6, Part 1 (Finite-Time Occurrence of `t_i^off`)**:
 Under a safety-promoting controller `IsSafetyPromotingControl f h dBar b V k` (`0 < b`) and
 `NominalSafetyAssumption f kNom h dBar α c hBar`, along any closed-loop trajectory of `k`
 starting from `x tOn ∈ Dynamics.safeSet h`, the barrier value reaches `hBar` within time
@@ -549,7 +550,7 @@ theorem exists_filterOffTrigger_of_bufferedFilter
   · exact htOff_least.2 ⟨⟨hts, hs_le⟩, hsoff⟩
   · exact htOff_least.1.1.2.trans hs_gt
 
-/-- **Theorem 1, Part 1 under Proposition 1's Lipschitz hypothesis**:
+/-- **Theorem 6, Part 1 under Proposition 1's Lipschitz hypothesis**:
 derives continuity of `filterOnTriggerFn f kNom h dBar α ∘ x` along `[tOn, tOn + T]` directly
 from `LipschitzOnWith L (filterOnTriggerFn f kNom h dBar α) (Dynamics.safeSet h)` and forward
 invariance under `IsSafetyPromotingControl`, yielding `tOff ∈ [tOn, tOn + T]` with no separate
@@ -580,7 +581,7 @@ theorem exists_filterOffTrigger_of_lipschitz
     hΞ_lip.continuousOn.comp hflow.2.1 hsafe
   exact exists_filterOffTrigger_of_bufferedFilter hV hsub hhDiff hb hk hnom hxOn hflow hd hΞCont
 
-/-- **Theorem 1, Part 2 (Off-Period MIET and Global Forward Invariance)**:
+/-- **Theorem 6, Part 2 (Off-Period MIET and Global Forward Invariance)**:
 Along any event-triggered intermittent trajectory `htraj` under a safety-promoting controller
 `IsSafetyPromotingControl f h dBar b V k` (`0 < b`), bounded closed-loop nominal dynamics
 `‖f z (kNom z)‖ ≤ B` on `Dynamics.safeSet h`, and `L`-Lipschitz filter-on trigger functional
@@ -712,8 +713,8 @@ theorem intermittentSafetyFilter_miet_and_safety
     rw [← filterOnTriggerFn_eq_greedyTriggerFn]
     exact htail_trig n rfl t ht
 
-/-- **Theorem 1 (Unifying Minimizer Formulation)**:
-Combines Theorem 1 Parts 1 and 2 directly under the pointwise safety-promoting QP minimizer
+/-- **Theorem 6 (Unifying Minimizer Formulation)**:
+Combines Theorem 6 Parts 1 and 2 directly under the pointwise safety-promoting QP minimizer
 hypothesis `∀ z ∈ V, IsSafetyPromotingMinimizer f h dBar b kNom z (k z)` and
 `NominalSafetyAssumption f kNom h dBar α c hBar`:
 1. Every switch-off state satisfies `x (tOff i) ∈ Dynamics.safeSet h` and

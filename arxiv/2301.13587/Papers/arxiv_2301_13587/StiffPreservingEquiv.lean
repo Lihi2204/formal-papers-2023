@@ -15,23 +15,25 @@ public import Papers.arxiv_2301_13587.QuasiCofibrations
 /-!
 # Stiff-Subgraph-Preserving Weak Equivalences `\mathcal{W}`
 
-Formalizes Definition 4.1, Proposition 4.2, Corollary 4.2a, and Lemma 4.3(1)–(2) of Goyal and
-Santhanam, *Cofibration category structures on the category of graphs* (`arXiv:2301.13587v1`).
+Formalizes Definition 4.1, Proposition 4.2, Corollary 4.3, and Lemma 4.4(1)–(2) of Goyal and
+Santhanam, *Cofibration category structures on the category of graphs* (`arXiv:2301.13587v2`).
 
 ## Main Results
 
 - `FinSymGraph.restrictToImage` and `FinSymGraph.stiffPreservingEquivProperty` (`\mathcal{W}`,
-  Definition 4.1).
+  Definition 4.1, `main.tex:434–436`).
 - `FinSymGraph.not_hasTwoOutOfThree_stiffPreservingEquivProperty`,
   `FinSymGraph.not_hasTwoOutOfSix_stiffPreservingEquivProperty`, and
   `FinSymGraph.no_cofibrationCategoryStructure_stiffPreservingEquiv` (Proposition 4.2 &
-  Corollary 4.2a): `\mathcal{W}` fails the 2-out-of-3 and 2-out-of-6 properties.
+  Corollary 4.3, `main.tex:441–444, 523–525`): `\mathcal{W}` fails the 2-out-of-3 and
+  2-out-of-6 properties.
 - `FinSymGraph.stiffPreservingEquivProperty_comp`,
   `FinSymGraph.isIso_mem_stiffPreservingEquivProperty`, and
-  `FinSymGraph.unfoldHom_mem_stiffPreservingEquivProperty` (Lemma 4.3(1)–(2)).
+  `FinSymGraph.unfoldHom_mem_stiffPreservingEquivProperty` (Lemma 4.4(1)–(2),
+  `main.tex:529–538`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_13587
 
@@ -42,17 +44,18 @@ namespace FinSymGraph
 /-! ### Definition 4.1: Stiff-Subgraph-Preserving Weak Equivalences `\mathcal{W}` -/
 
 /-- Restriction of a graph morphism `f : A ⟶ B` to induced subgraphs `A[T] ⟶ B[f(T)]`. -/
-def restrictToImage {A B : FinSymGraph} (f : A ⟶ B)
+@[expose] def restrictToImage {A B : FinSymGraph} (f : A ⟶ B)
     (T : Set A.V) [Fintype T] [Fintype (f '' T)] :
     A.induce T ⟶ B.induce (f '' T) where
   toFun x := ⟨f x.1, ⟨x.1, x.2, rfl⟩⟩
   map_rel' h := (induce_adj _ _ _ _).mpr (map_adj f ((induce_adj _ _ _ _).mp h))
 
-/-- **Definition 4.1 (`arXiv:2301.13587`, Definition 4.1)**:
+/-- **Definition 4.1 (`arXiv:2301.13587v2`, `main.tex:434–436`)**:
 The class `\mathcal{W}` of morphisms `f : A ⟶ B` such that for every induced subgraph
 `T ⊆ A` isomorphic to a stiff subgraph `A_s`, the restriction `f|_T : A[T] ⟶ B[f(T)]` is an
-isomorphism and `B[f(T)]` is isomorphic to a stiff subgraph `B_s`. -/
-def stiffPreservingEquivProperty : MorphismProperty FinSymGraph :=
+isomorphism and `B[f(T)]` is isomorphic to a stiff subgraph `B_s`. (Both `T` and `f(T)` are
+modeled as induced subgraphs, matching `main.tex:518`, `main.tex:541`, and `main.tex:586`.) -/
+@[expose] def stiffPreservingEquivProperty : MorphismProperty FinSymGraph :=
   fun A B f ↦ ∀ (S_A : Set A.V) [Fintype S_A] (S_B : Set B.V) [Fintype S_B],
     A.IsStiffSubgraph S_A → B.IsStiffSubgraph S_B →
     ∀ (T : Set A.V) [Fintype T] [Fintype (f '' T)],
@@ -140,7 +143,7 @@ theorem stiffPreservingEquivProperty_of_stiff_domain {A B : FinSymGraph} (f : A 
   obtain ⟨eB⟩ := stiffSubgraph_iso_self hS₀ hSB
   exact ⟨eImg ≪≫ e0 ≪≫ eB⟩
 
-/-! ### Proposition 4.2 and Corollary 4.2a: `\mathcal{W}` Fails 2-out-of-3 and 2-out-of-6 -/
+/-! ### Proposition 4.2 and Corollary 4.3: `\mathcal{W}` Fails 2-out-of-3 and 2-out-of-6 -/
 
 /-- Construct a `FinSymGraph` on `Fin n` from a symmetric relation. -/
 abbrev finGraph {n : ℕ} (r : Fin n → Fin n → Prop) (hsymm : ∀ ⦃i j⦄, r i j → r j i) :
@@ -360,7 +363,7 @@ theorem prop42CoreSet_isStiffSubgraph :
   exact ⟨inferInstance, ⟨(isStiff_iff_of_iso eCoreA).mpr prop42GraphA_isStiff, hfolds⟩, ⟨eCoreA⟩⟩
 
 /-- Canonical inclusion `f : A ⟶ B` in Proposition 4.2 (`arXiv:2301.13587`, p. 9). -/
-def prop42Incl : prop42GraphA ⟶ prop42GraphB where
+@[expose] def prop42Incl : prop42GraphA ⟶ prop42GraphB where
   toFun := prop42Inc6
   map_rel' {i j} h := by
     change finEdgeAdj prop42EdgesA i j at h
@@ -369,7 +372,7 @@ def prop42Incl : prop42GraphA ⟶ prop42GraphB where
 
 /-- Retraction `g : B ⟶ C` (`B = C`) in Proposition 4.2 sending `{a,d,x} ↦ x`, `{c,e,y} ↦ y`,
 `{b,z} ↦ z`, and fixing `1, 2, 3`. -/
-def prop42Retr : prop42GraphB ⟶ prop42GraphB where
+@[expose] def prop42Retr : prop42GraphB ⟶ prop42GraphB where
   toFun := ![(0 : Fin 11), 0, 3, 3, 0, 7, 7, 7, 8, 9, 10]
   map_rel' {i j} h := by
     change finEdgeAdj prop42EdgesB i j at h
@@ -450,16 +453,16 @@ theorem not_hasTwoOutOfSix_stiffPreservingEquivProperty :
     ¬ stiffPreservingEquivProperty.HasTwoOutOfSix :=
   fun h26 ↦ not_hasTwoOutOfThree_stiffPreservingEquivProperty h26.hasTwoOutOfThree
 
-/-- **Corollary (`arXiv:2301.13587`, Corollary 4.2a)**:
+/-- **Corollary 4.3 (`arXiv:2301.13587v2`, `main.tex:523–525`)**:
 `(FinSymGraph, \mathcal{W})` cannot be equipped with a cofibration category structure. -/
 theorem no_cofibrationCategoryStructure_stiffPreservingEquiv
     (S : CofibrationCategoryStructure FinSymGraph)
     (hW : S.weakEquivalences = stiffPreservingEquivProperty) : False :=
   not_hasTwoOutOfSix_stiffPreservingEquivProperty (hW ▸ S.twoOutOfSix)
 
-/-! ### Lemma 4.3(1)–(2): Composition, Isomorphisms, Unfolds, and Fold Counterexample -/
+/-! ### Lemma 4.4(1)–(2): Composition, Isomorphisms, Unfolds, and Fold Counterexample -/
 
-/-- **Lemma 4.3(1) (`arXiv:2301.13587`, Lemma 4.3(1))**:
+/-- **Lemma 4.4(1) (`arXiv:2301.13587v2`, `main.tex:533`)**:
 `\mathcal{W}` is closed under composition. -/
 theorem stiffPreservingEquivProperty_comp {A B C : FinSymGraph} {f : A ⟶ B} {g : B ⟶ C}
     (hf : stiffPreservingEquivProperty f) (hg : stiffPreservingEquivProperty g) :
@@ -489,7 +492,7 @@ theorem stiffPreservingEquivProperty_comp {A B C : FinSymGraph} {f : A ⟶ B} {g
     simpa [Category.assoc] using this
   exact ⟨hiso_fg, ⟨eCast ≪≫ egfT⟩⟩
 
-/-- **Lemma 4.3(2a) (`arXiv:2301.13587`, Lemma 4.3(2))**:
+/-- **Lemma 4.4(2) (`arXiv:2301.13587v2`, `main.tex:534`)**:
 Every isomorphism belongs to `\mathcal{W}`. -/
 theorem isIso_mem_stiffPreservingEquivProperty {A B : FinSymGraph} (f : A ⟶ B) [IsIso f] :
     stiffPreservingEquivProperty f := by
@@ -503,7 +506,7 @@ theorem isIso_mem_stiffPreservingEquivProperty {A B : FinSymGraph} (f : A ⟶ B)
   obtain ⟨eAB⟩ := stiffSubgraph_iso_of_isXHomotopyEquiv (isXHomotopyEquiv_of_isIso f) hSA hSB
   exact ⟨(asIso (restrictToImage f T)).symm ≪≫ eT ≪≫ eAB⟩
 
-/-- **Lemma 4.3(2b) (`arXiv:2301.13587`, Lemma 4.3(2))**:
+/-- **Lemma 4.4(2) (`arXiv:2301.13587v2`, `main.tex:534`)**:
 Every unfold inclusion `G - v ⟶ G` belongs to `\mathcal{W}`. -/
 theorem unfoldHom_mem_stiffPreservingEquivProperty (G : FinSymGraph) (v : G.V)
     (hv : ∃ v', G.FoldsTo v v') :
@@ -524,7 +527,7 @@ abbrev lem43LoopStarEdges : List (Fin 4 × Fin 4) :=
   [(0, 0), (0, 1), (0, 2), (1, 1), (2, 2), (3, 3)]
 
 /-- 4-vertex looped graph on `{0, 1, 2, 3}` with loops at all vertices and edges `(0, 1)`, `(0, 2)`.
-Its stiff subgraph is `K_1^\circ \sqcup K_1^\circ` (`{2, 3}`), while `{1, 2} \cong G_s` folds
+Its stiff subgraph is `K_1^\circ \sqcup K_1^\circ` (`{0, 3}`), while `{1, 2} \cong G_s` folds
 via `1 ↦ 0` to `{0, 2}` (which has an edge `(0, 2)` and is not isomorphic to `G_s`). -/
 abbrev lem43LoopStarGraph : FinSymGraph :=
   finGraph (finEdgeAdj lem43LoopStarEdges) fun _ _ h ↦ h.symm
@@ -537,7 +540,8 @@ theorem isStiff_lem43LoopStarCore : lem43LoopStarCore.IsStiff := by
   intro i j ⟨hne, hsub⟩
   exact hne (@hsub i rfl).symm
 
-/-- **Counterexample to Lemma 4.3(2) for folds and `\times`-homotopy equivalences**:
+/-- **Counterexample to Lemma 4.4(2) for folds and `\times`-homotopy equivalences**
+(`arXiv:2301.13587v2`, `main.tex:534`):
 In `lem43LoopStarGraph`, vertex `1` folds to `0`, so `foldHom lem43LoopStarGraph 1 0` is a fold
 map (and hence a `\times`-homotopy equivalence), yet it does NOT belong to `\mathcal{W}` because
 the stiff subgraph copy `T = {1, 2} \cong K_1^\circ \sqcup K_1^\circ` maps onto `{0, 2}`,
@@ -685,7 +689,7 @@ theorem foldHom_loopStar_not_mem_stiffPreservingEquivProperty :
   have h02 : (0 : Fin 4) ≠ (2 : Fin 4) := by decide
   exact h02 (congrArg (fun z : (B.induce (f '' T)).V ↦ (z.1.1 : Fin 4)) hvEq)
 
-/-- Explicit refutation of Lemma 4.3(2) (`arXiv:2301.13587v1`, `main.tex:534`) for fold maps:
+/-- Explicit refutation of Lemma 4.4(2) (`arXiv:2301.13587v2`, `main.tex:534`) for fold maps:
 there exists a finite graph `G` with a valid fold `v ↦ v'` whose fold morphism
 `G.foldHom v v' h` does not lie in `\mathcal{W}`. -/
 theorem exists_foldHom_not_mem_stiffPreservingEquivProperty :
@@ -699,7 +703,7 @@ theorem exists_foldHom_not_mem_stiffPreservingEquivProperty :
   exact ⟨lem43LoopStarGraph, (1 : Fin 4), (0 : Fin 4), hfold,
     foldHom_loopStar_not_mem_stiffPreservingEquivProperty.2⟩
 
-/-- Explicit refutation of Lemma 4.3(2) (`arXiv:2301.13587v1`, `main.tex:534`) for
+/-- Explicit refutation of Lemma 4.4(2) (`arXiv:2301.13587v2`, `main.tex:534`) for
 `\times`-homotopy equivalences: `\mathcal{W}_\times` is not a subclass of `\mathcal{W}`. -/
 theorem not_xHomotopyEquivProperty_le_stiffPreservingEquivProperty :
     ¬ (xHomotopyEquivProperty ≤ stiffPreservingEquivProperty) := by

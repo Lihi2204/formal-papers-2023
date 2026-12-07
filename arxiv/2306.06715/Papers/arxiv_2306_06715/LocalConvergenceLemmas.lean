@@ -10,6 +10,7 @@ module
    original authors is implied. See README.md.
 -/
 
+public import PaperLib.Probability.MarkovChain.FiniteMixing
 public import Papers.arxiv_2306_06715.StochasticAnalysis
 
 import Mathlib.MeasureTheory.Function.L2Space
@@ -42,7 +43,13 @@ Formalizes Lemmas 1–3 (`versions/arxiv/4_analysis.tex` and `versions/arxiv/8_A
 
 ## Formalization Notes
 
-None in this module.
+- Lemmas 2 and 3 (`versions/arxiv/4_analysis.tex:56-75`) state only `η t ≤ 2 * η (t + H)` in the
+  lemma statements, while the proof in Appendix A.2 (`versions/arxiv/8_A2_proofs.tex:147`)
+  explicitly uses that the stepsizes `η` are monotonically decreasing (`hη_anti`). Monotonicity is
+  necessary (counterexamples in `Errata.lean`), and together with `η s ≤ 2 * η (s + H)` it implies
+  `0 ≤ η s` for all `1 ≤ s`, so no separate nonnegativity hypothesis is needed.
+- Lemma 1 (`versions/arxiv/4_analysis.tex:43-50`) also uses `0 ≤ η t` (as holds for Algorithm 1's
+  positive diminishing stepsizes `η t = 2 / (μ * (γ + t))`).
 -/
 
 public section
@@ -218,7 +225,7 @@ section LocalLemmas
 variable {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
 variable {μP : Measure Ω} {d n K : ℕ}
 
-/-- Lemma 1 (`\label{lem:bound_avg_to_optim}`, `4_analysis.tex:43-50`):
+/-- Lemma 1 (`4_analysis.tex:43-50`):
 one-step descent of the expected squared distance from the post-mixing average iterate
 $\overline{\mathbf{x}}^{t+1}$ to the global minimizer $\mathbf{z}^*$ whenever
 $0 \le \eta_t \le \frac{1}{4L}$. -/
@@ -366,7 +373,7 @@ private lemma consensus_drift_bounds [IsProbabilityMeasure μP] [NeZero n]
       IdentDistrib (fun ω (i j : Fin n) ↦ W t ω i j) (fun ω (i j : Fin n) ↦ W 1 ω i j) μP μP)
     {ξ : ℕ → Fin n → Ω → Ξ} (hξ_meas : ∀ t i, Measurable (ξ t i))
     {S : ℕ → Fin K → Ω → Fin n} (hS_meas : ∀ t l, Measurable (S t l))
-    (η : ℕ → ℝ) (hη_nonneg : ∀ s, 1 ≤ s → 0 ≤ η s)
+    (η : ℕ → ℝ)
     (hη_anti : ∀ ⦃s₁ s₂⦄, 1 ≤ s₁ → s₁ ≤ s₂ → η s₂ ≤ η s₁)
     (hη_step : ∀ s, 1 ≤ s → η s ≤ 2 * η (s + H))
     (h_indep : iIndepFun (fedDecRandFamily W ξ S) μP)
@@ -506,11 +513,11 @@ private lemma consensus_drift_bounds [IsProbabilityMeasure μP] [NeZero n]
         _ = (n : ℝ) * G ^ 2 := by rw [sum_const, card_fin, nsmul_eq_mul]
     have hmul := mul_le_mul_of_nonneg_left henergy_sum (mul_nonneg hα (sq_nonneg (η s)))
     linarith [hDX_le, hmul]
-  exact consensus_drift_recurrence hH hα hη_nonneg hη_anti hη_step hDZ1 hDZ_dvd hDZ_not_dvd hstep
+  exact consensus_drift_recurrence hH hα hη_anti hη_step hDZ1 hDZ_dvd hDZ_not_dvd hstep
 
-/-- Lemma 2 (`\label{lem:bound_local_to_avg_z}`, `4_analysis.tex:56-60`):
-for stepsizes satisfying `0 ≤ η s`, antitone, and `η s ≤ 2 * η (s + H)` (`1 ≤ H`),
-`𝔼[∑ᵢ ‖zᵢᵗ - z̄ᵗ‖²] ≤ ηₜ² * 4 * α * H * n * G²` for all `1 ≤ t`. -/
+/-- Lemma 2 (`4_analysis.tex:56-60`):
+for antitone stepsizes satisfying `η s ≤ 2 * η (s + H)` (`1 ≤ H`, which automatically implies
+`0 ≤ η s`), `𝔼[∑ᵢ ‖zᵢᵗ - z̄ᵗ‖²] ≤ ηₜ² * 4 * α * H * n * G²` for all `1 ≤ t`. -/
 theorem bound_local_to_avg_z [IsProbabilityMeasure μP] [NeZero n]
     (H : ℕ) (hH : 1 ≤ H) (z₁ : EuclideanSpace ℝ (Fin d)) {L : ℝ}
     {F : Fin n → EuclideanSpace ℝ (Fin d) → ℝ}
@@ -524,7 +531,7 @@ theorem bound_local_to_avg_z [IsProbabilityMeasure μP] [NeZero n]
       IdentDistrib (fun ω (i j : Fin n) ↦ W t ω i j) (fun ω (i j : Fin n) ↦ W 1 ω i j) μP μP)
     {ξ : ℕ → Fin n → Ω → Ξ} (hξ_meas : ∀ t i, Measurable (ξ t i))
     {S : ℕ → Fin K → Ω → Fin n} (hS_meas : ∀ t l, Measurable (S t l))
-    (η : ℕ → ℝ) (hη_nonneg : ∀ s, 1 ≤ s → 0 ≤ η s)
+    (η : ℕ → ℝ)
     (hη_anti : ∀ ⦃s₁ s₂⦄, 1 ≤ s₁ → s₁ ≤ s₂ → η s₂ ≤ η s₁)
     (hη_step : ∀ s, 1 ≤ s → η s ≤ 2 * η (s + H))
     (h_indep : iIndepFun (fedDecRandFamily W ξ S) μP)
@@ -543,7 +550,7 @@ theorem bound_local_to_avg_z [IsProbabilityMeasure μP] [NeZero n]
       (η t) ^ 2 * 4 * fedDecAlpha (expectedMixGram μP (W 1)).secondEigenvalueAbs *
         (H : ℝ) * (n : ℝ) * G ^ 2 :=
   (consensus_drift_bounds H hH z₁ hF_smooth hgrad_meas hW_meas hW_ds hW_symm hW_iid hξ_meas
-    hS_meas η hη_nonneg hη_anti hη_step h_indep hgrad_pt_L2 hgrad_var hZ_mem hgrad_energy hlam2).1
+    hS_meas η hη_anti hη_step h_indep hgrad_pt_L2 hgrad_var hZ_mem hgrad_energy hlam2).1
     t ht
 
 /-- Pre-broadcast consensus drift bound (`8_A2_proofs.tex:150, 164`):
@@ -561,7 +568,7 @@ theorem bound_local_to_avg_x [IsProbabilityMeasure μP] [NeZero n]
       IdentDistrib (fun ω (i j : Fin n) ↦ W t ω i j) (fun ω (i j : Fin n) ↦ W 1 ω i j) μP μP)
     {ξ : ℕ → Fin n → Ω → Ξ} (hξ_meas : ∀ t i, Measurable (ξ t i))
     {S : ℕ → Fin K → Ω → Fin n} (hS_meas : ∀ t l, Measurable (S t l))
-    (η : ℕ → ℝ) (hη_nonneg : ∀ s, 1 ≤ s → 0 ≤ η s)
+    (η : ℕ → ℝ)
     (hη_anti : ∀ ⦃s₁ s₂⦄, 1 ≤ s₁ → s₁ ≤ s₂ → η s₂ ≤ η s₁)
     (hη_step : ∀ s, 1 ≤ s → η s ≤ 2 * η (s + H))
     (h_indep : iIndepFun (fedDecRandFamily W ξ S) μP)
@@ -580,12 +587,12 @@ theorem bound_local_to_avg_x [IsProbabilityMeasure μP] [NeZero n]
       (η t) ^ 2 * 4 * fedDecAlpha (expectedMixGram μP (W 1)).secondEigenvalueAbs *
         (H : ℝ) * (n : ℝ) * G ^ 2 :=
   (consensus_drift_bounds H hH z₁ hF_smooth hgrad_meas hW_meas hW_ds hW_symm hW_iid hξ_meas
-    hS_meas η hη_nonneg hη_anti hη_step h_indep hgrad_pt_L2 hgrad_var hZ_mem hgrad_energy hlam2).2
+    hS_meas η hη_anti hη_step h_indep hgrad_pt_L2 hgrad_var hZ_mem hgrad_energy hlam2).2
     t ht hdvd
 
-/-- Lemma 3 (`\label{lem:difference_averages}`, `4_analysis.tex:71-75`):
-at synchronization rounds `t ∈ ℋ` (`1 ≤ t`, `H ∣ t`) with stepsizes satisfying `0 ≤ η s`,
-antitone, and `η s ≤ 2 * η (s + H)`,
+/-- Lemma 3 (`4_analysis.tex:71-75`):
+at synchronization rounds `t ∈ ℋ` (`1 ≤ t`, `H ∣ t`) with antitone stepsizes satisfying
+`η s ≤ 2 * η (s + H)` (which automatically implies `0 ≤ η s`),
 `𝔼[‖x̄ᵗ - z̄ᵗ‖²] ≤ (K : ℝ)⁻¹ * ηₜ² * 4 * α * H * G²`. -/
 theorem difference_averages [IsProbabilityMeasure μP] [NeZero n] [NeZero K]
     (H : ℕ) (hH : 1 ≤ H) (z₁ : EuclideanSpace ℝ (Fin d)) {L : ℝ}
@@ -601,7 +608,7 @@ theorem difference_averages [IsProbabilityMeasure μP] [NeZero n] [NeZero K]
     {ξ : ℕ → Fin n → Ω → Ξ} (hξ_meas : ∀ t i, Measurable (ξ t i))
     {S : ℕ → Fin K → Ω → Fin n} (hS_meas : ∀ t l, Measurable (S t l))
     (hS_unif : ∀ t, 2 ≤ t → H ∣ t → ∀ l (i : Fin n), (μP (S t l ⁻¹' {i})).toReal = (n : ℝ)⁻¹)
-    (η : ℕ → ℝ) (hη_nonneg : ∀ s, 1 ≤ s → 0 ≤ η s)
+    (η : ℕ → ℝ)
     (hη_anti : ∀ ⦃s₁ s₂⦄, 1 ≤ s₁ → s₁ ≤ s₂ → η s₂ ≤ η s₁)
     (hη_step : ∀ s, 1 ≤ s → η s ≤ 2 * η (s + H))
     (h_indep : iIndepFun (fedDecRandFamily W ξ S) μP)
@@ -634,7 +641,7 @@ theorem difference_averages [IsProbabilityMeasure μP] [NeZero n] [NeZero K]
   · have hvar := integral_norm_fedDecAvg_sub_sq_eq H z₁ hF_smooth hgrad_meas hW_meas hW_ds
       hξ_meas hS_meas hS_unif η h_indep hgrad_pt_L2 hgrad_var ht2 hdvd
     have hdrift := bound_local_to_avg_x H hH z₁ hF_smooth hgrad_meas hW_meas hW_ds hW_symm hW_iid
-      hξ_meas hS_meas η hη_nonneg hη_anti hη_step h_indep hgrad_pt_L2 hgrad_var hZ_mem
+      hξ_meas hS_meas η hη_anti hη_step h_indep hgrad_pt_L2 hgrad_var hZ_mem
       hgrad_energy hlam2 ht2 hdvd
     have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
     have hmul := mul_le_mul_of_nonneg_left hdrift

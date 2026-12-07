@@ -48,21 +48,21 @@ multi-layer cones defined from a countable partition of an unconditional Schaude
 
 ## Main declarations
 
-* `Papers.«arxiv-2311.15767».IsLayerPartition`,
-  `Papers.«arxiv-2311.15767».layerProj`,
-  `Papers.«arxiv-2311.15767».hasSum_layerProj`,
-  `Papers.«arxiv-2311.15767».multiLayerCone`,
-  `Papers.«arxiv-2311.15767».isCone_multiLayerCone`,
-  `Papers.«arxiv-2311.15767».basis_mem_multiLayerCone_of_mem_one`.
-* `Papers.«arxiv-2311.15767».norm_layerProj_one_le_proj_union`,
-  `Papers.«arxiv-2311.15767».tsum_norm_layerProj_tail_le`,
-  `Papers.«arxiv-2311.15767».norm_le_of_mem_multiLayerCone`,
-  `Papers.«arxiv-2311.15767».multiLayerCone_subset_inflationCone`,
-  `Papers.«arxiv-2311.15767».multiLayerCone_subset_inflationCone_of_zero_empty`.
-* `Papers.«arxiv-2311.15767».multiLayerCone_weaklySolvable_and_cost`,
-  `Papers.«arxiv-2311.15767».multiLayerCone_weaklySolvable_and_cost_of_zero_empty`,
-  `Papers.«arxiv-2311.15767».multiLayerCone_witness`,
-  `Papers.«arxiv-2311.15767».multiLayerCone_of_zero_empty_witness`.
+* `Papers.arxiv_2311_15767.IsLayerPartition`,
+  `Papers.arxiv_2311_15767.layerProj`,
+  `Papers.arxiv_2311_15767.hasSum_layerProj`,
+  `Papers.arxiv_2311_15767.multiLayerCone`,
+  `Papers.arxiv_2311_15767.isCone_multiLayerCone`,
+  `Papers.arxiv_2311_15767.basis_mem_multiLayerCone_of_mem_one`.
+* `Papers.arxiv_2311_15767.norm_layerProj_one_le_proj_union`,
+  `Papers.arxiv_2311_15767.tsum_norm_layerProj_tail_le`,
+  `Papers.arxiv_2311_15767.norm_le_of_mem_multiLayerCone`,
+  `Papers.arxiv_2311_15767.multiLayerCone_subset_inflationCone`,
+  `Papers.arxiv_2311_15767.multiLayerCone_subset_inflationCone_of_zero_empty`.
+* `Papers.arxiv_2311_15767.multiLayerCone_weaklySolvable_and_cost`,
+  `Papers.arxiv_2311_15767.multiLayerCone_weaklySolvable_and_cost_of_zero_empty`,
+  `Papers.arxiv_2311_15767.multiLayerCone_witness`,
+  `Papers.arxiv_2311_15767.multiLayerCone_of_zero_empty_witness`.
 
 ## Source correspondence
 
@@ -507,7 +507,7 @@ private lemma cor_cost_on_cone_subset {𝕂 : Type*} [RCLike 𝕂] {I ℱ 𝒢 :
     [NormedAddCommGroup 𝒢] [NormedSpace 𝕂 𝒢] [CompleteSpace 𝒢]
     (d : DiagonalOperatorData 𝕂 (I := I) (ℱ := ℱ) (𝒢 := 𝒢))
     (I₀ : Finset I) (hI₀ : I₀.Nonempty)
-    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L) (hΛ_ne : Λ.Nonempty)
+    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L)
     {t' : ℝ} (ht' : 0 < t')
     (hS : IsUniformlySolvable d.S (Metric.closedBall (0 : ℱ) 1) Λ)
     {C : Set ℱ} (hsub : C ⊆ inflationCone (d.basisProj I₀) t') :
@@ -524,7 +524,7 @@ private lemma cor_cost_on_cone_subset {𝕂 : Type*} [RCLike 𝕂] {I ℱ 𝒢 :
           ∀ f ∈ C, f ≠ 0 →
             (A.cost f : ℕ∞) ≤
               2 * infoComp (min ε₀ (c * ε / ‖f‖)) d.S (Metric.closedBall (0 : ℱ) 1) Λ := by
-  obtain ⟨hε₀, hc, _, hbound⟩ := cor_cost_on_cone d I₀ hI₀ hΛ hΛ_ne ht' hS
+  obtain ⟨hε₀, hc, _, hbound⟩ := cor_cost_on_cone d I₀ hI₀ hΛ ht' hS
   have hcost : ∀ ε : ℝ, 0 < ε →
       ∃ A : VarAlg 𝕂 ℱ 𝒢 Λ C,
         IsEpsApprox A d.S ε ∧
@@ -563,7 +563,7 @@ theorem multiLayerCone_weaklySolvable_and_cost {𝕂 : Type*} [RCLike 𝕂] {I �
     (d : DiagonalOperatorData 𝕂 (I := I) (ℱ := ℱ) (𝒢 := 𝒢))
     {I_part : ℕ → Finset I} (hpart : IsLayerPartition I_part)
     (hI₀ : (I_part 0 ∪ I_part 1).Nonempty)
-    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L) (hΛ_ne : Λ.Nonempty)
+    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L)
     {t v : ℝ} (ht : 0 ≤ t) (hv0 : 0 ≤ v) (hv1 : v < 1)
     (hS : IsUniformlySolvable d.S (Metric.closedBall (0 : ℱ) 1) Λ) :
     let I₀ := I_part 0 ∪ I_part 1
@@ -592,7 +592,7 @@ theorem multiLayerCone_weaklySolvable_and_cost {𝕂 : Type*} [RCLike 𝕂] {I �
   have hsub : C_tilde ⊆ inflationCone T t' := by
     simpa only [C_tilde, T, I₀, DiagonalOperatorData.basisProj_def, t', K] using
       multiLayerCone_subset_inflationCone d.u hpart ht hv0 hv1
-  exact cor_cost_on_cone_subset d I₀ hI₀ hΛ hΛ_ne ht'_pos hS hsub
+  exact cor_cost_on_cone_subset d I₀ hI₀ hΛ ht'_pos hS hsub
 
 /-- When `I_part 0 = ∅` and `I_part 1` is nonempty, solvability and complexity carry over on
 `multiLayerCone d.u I_part t v` using `I₁ := I_part 1` and `t' := 1 + t * v / (1 - v)`. -/
@@ -603,7 +603,7 @@ theorem multiLayerCone_weaklySolvable_and_cost_of_zero_empty {𝕂 : Type*} [RCL
     (d : DiagonalOperatorData 𝕂 (I := I) (ℱ := ℱ) (𝒢 := 𝒢))
     {I_part : ℕ → Finset I} (hpart : IsLayerPartition I_part) (h0 : I_part 0 = ∅)
     (hI₁ : (I_part 1).Nonempty)
-    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L) (hΛ_ne : Λ.Nonempty)
+    {Λ : Set (ℱ → 𝕂)} (hΛ : ∀ L ∈ Λ, IsLinearMap 𝕂 L)
     {t v : ℝ} (ht : 0 ≤ t) (hv0 : 0 ≤ v) (hv1 : v < 1)
     (hS : IsUniformlySolvable d.S (Metric.closedBall (0 : ℱ) 1) Λ) :
     let I₁ := I_part 1
@@ -630,7 +630,7 @@ theorem multiLayerCone_weaklySolvable_and_cost_of_zero_empty {𝕂 : Type*} [RCL
   have hsub : C_tilde ⊆ inflationCone T t' := by
     simpa only [C_tilde, T, I₁, DiagonalOperatorData.basisProj_def, ← layerProj_def, t'] using
       multiLayerCone_subset_inflationCone_of_zero_empty d.u hpart h0 hv0 hv1 t
-  exact cor_cost_on_cone_subset d I₁ hI₁ hΛ hΛ_ne ht'_pos hS hsub
+  exact cor_cost_on_cone_subset d I₁ hI₁ hΛ ht'_pos hS hsub
 
 end CarryOverSolvability
 
@@ -985,7 +985,7 @@ theorem multiLayerCone_witness :
       layerProj d.u witnessPart 1 f ≠ 0 ∧ layerProj d.u witnessPart 2 f ≠ 0 := by
     rw [hd_u]
     exact ⟨_, witness_cone_elem_mem hpart hk₁ hk₂⟩
-  obtain ⟨hε₀, hc, hweak, hcost⟩ := multiLayerCone_weaklySolvable_and_cost d hpart hI₀ hΛ hΛ_ne
+  obtain ⟨hε₀, hc, hweak, hcost⟩ := multiLayerCone_weaklySolvable_and_cost d hpart hI₀ hΛ
     ht hv0 hv1 hS
   exact ⟨witnessSeqSpace_not_finiteDimensional, witnessSigma_strictAnti, hpart, hne, hI₀, hΛ,
     hΛ_ne, ht, hv0, hv1, hS, hAss, hcone_elem, hε₀, hc, hweak, hcost⟩
@@ -1069,7 +1069,7 @@ theorem multiLayerCone_of_zero_empty_witness :
     rw [hd_u]
     exact ⟨_, witness_cone_elem_mem hpart hk₁ hk₂⟩
   obtain ⟨hε₀, hc, hweak, hcost⟩ := multiLayerCone_weaklySolvable_and_cost_of_zero_empty d hpart h0
-    hI₁ hΛ hΛ_ne ht hv0 hv1 hS
+    hI₁ hΛ ht hv0 hv1 hS
   exact ⟨witnessSeqSpace_not_finiteDimensional, witnessSigma_strictAnti, hpart, h0, hne, hI₁, hΛ,
     hΛ_ne, ht, hv0, hv1, hS, hAss, hcone_elem, hε₀, hc, hweak, hcost⟩
 

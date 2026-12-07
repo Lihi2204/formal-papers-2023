@@ -1,16 +1,18 @@
-# Yang–Baxter Hochschild Cohomology (`arXiv:2305.04173v4`)
+# Yang–Baxter Hochschild Cohomology (`arXiv:2305.04173v5`)
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Authors**: Masahico Saito and Emanuele Zappala
 - **Title**: *Yang-Baxter Hochschild Cohomology*
-- **Source version**: `arXiv:2305.04173v4` (`YBHoch_arXiv_v4.tex`)
+- **Source version**: `arXiv:2305.04173v5` (`YBHoch_arXiv_v4.tex`)
 - **Namespace**: `Papers.arxiv_2305_04173`
 - **Entry point**: `Papers/arxiv_2305_04173.lean`
 
 ## Formalization Notes
 
 The notes below document conventions and algebraic repairs relative to Masahico Saito and Emanuele
-Zappala, *Yang-Baxter Hochschild Cohomology* (`arXiv:2305.04173v4`, `YBHoch_arXiv_v4.tex`),
-including two typographical/labeling discrepancies from `arXiv:2305.04173v3` that were already
+Zappala, *Yang-Baxter Hochschild Cohomology* (`arXiv:2305.04173v5`, `YBHoch_arXiv_v4.tex`),
+including two typographical/labeling discrepancies from `arXiv:2305.04173v5` that were already
 resolved in `v4` and one degree-3 differential discrepancy in Section 6.1 that remains in `v4`.
 Self-contained Lean 4 counterexamples on genuine mathematical carriers are provided in
 `Papers/arxiv_2305_04173/ErrataCounterexamples.lean`, alongside the repaired statements proved in
@@ -21,14 +23,14 @@ this formalization.
 ### 1. Coordinate Expansion of the Group-Heap Yang–Baxter Operator (Resolved in `v4`)
 
 - **Source location**: Section 2.1, Example 2.5 (`arXiv:2305.04173v3`; fixed in
-  `arXiv:2305.04173v4`).
+  `arXiv:2305.04173v5`).
 - **Note**: In Example 2.5, a group $G$ equipped with the heap ternary operation
   $T(x, y, z) = x y^{-1} z$ induces on $X = G \times G$ the rack operation
   $(x, y) * (u, v) = (T(x, u, v),\, T(y, u, v)) = (x u^{-1} v,\, y u^{-1} v)$.
-  In `arXiv:2305.04173v3`, the rightmost coordinate expression for the induced Yang–Baxter map on
+  In `arXiv:2305.04173v5`, the rightmost coordinate expression for the induced Yang–Baxter map on
   $k[X]^{\otimes 2}$ omitted the factor $v$ in the first coordinate, writing
   $R((x, y) \otimes (u, v)) := (u, v) \otimes [(x, y) * (u, v)] = (u, v) \otimes (x u^{-1},\, y u^{-1} v)$.
-  This typo was corrected in `arXiv:2305.04173v4` to
+  This typo was corrected in `arXiv:2305.04173v5` to
   $R((x, y) \otimes (u, v)) := (u, v) \otimes [(x, y) * (u, v)] = (u, v) \otimes (x u^{-1} v,\, y u^{-1} v)$.
 - **Counterexample on genuine carriers**: On the infinite cyclic group
   $G = \mathrm{Multiplicative}\,\mathbb{Z}$ over $k = \mathbb{Z}$, the literal `v3` coordinate
@@ -46,13 +48,13 @@ this formalization.
 ### 2. $\mathrm{YI}$ and $\mathrm{IY}$ Naming Convention Between `v3` and `v4` (Resolved in `v4`)
 
 - **Source location**: Section 2, Definition 2.1 (Equations (1) and (2)), and Section 3.3
-  (`arXiv:2305.04173v3` vs. `arXiv:2305.04173v4`).
-- **Note**: In `arXiv:2305.04173v3`, Definition 2.1 labeled
+  (`arXiv:2305.04173v5` vs. `arXiv:2305.04173v5`).
+- **Note**: In `arXiv:2305.04173v5`, Definition 2.1 labeled
   $(\mu \otimes \mathbb{1})(\mathbb{1} \otimes R)(R \otimes \mathbb{1}) = R(\mathbb{1} \otimes \mu)$
   as $\mathrm{YI}$ and
   $(\mathbb{1} \otimes \mu)(R \otimes \mathbb{1})(\mathbb{1} \otimes R) = R(\mu \otimes \mathbb{1})$
   as $\mathrm{IY}$, whereas the Section 3.3 display formulas for $\delta^2_{\mathrm{YI}}$ and
-  $\delta^2_{\mathrm{IY}}$ interchanged those two laws. In `arXiv:2305.04173v4`, this discrepancy
+  $\delta^2_{\mathrm{IY}}$ interchanged those two laws. In `arXiv:2305.04173v5`, this discrepancy
   was resolved by swapping Equations (1) and (2) in Definition 2.1 so that
   $$(\mathbb{1} \otimes \mu)(R \otimes \mathbb{1})(\mathbb{1} \otimes R) = R(\mu \otimes \mathbb{1})
   \quad (\text{Equation (1), }\mathrm{YI}), \qquad
@@ -87,7 +89,7 @@ this formalization.
 
 ### 3. Mixed Degree-3 Differential Formulas in Section 6.1
 
-- **Source location**: `arXiv:2305.04173v4` (`YBHoch_arXiv_v4.tex`), Section 6.1 (used in
+- **Source location**: `arXiv:2305.04173v5` (`YBHoch_arXiv_v4.tex`), Section 6.1 (used in
   Proposition 6.1, Lemma 6.6, and Theorem 6.8).
 - **Note**: In the algebraic display formulas for the mixed third differentials in Section 6.1
   (present in both `v3` and `v4`):
@@ -116,8 +118,8 @@ this formalization.
 ## Source & Attribution
 
 Adapted (AI-generated Lean 4 formalization) from Masahico Saito and Emanuele Zappala,
-*"Yang-Baxter Hochschild Cohomology"*, `arXiv:2305.04173v4`
-(https://arxiv.org/abs/2305.04173v4). Original paper copyright (c) 2025 the author(s), licensed
+*"Yang-Baxter Hochschild Cohomology"*, `arXiv:2305.04173v5`
+(https://arxiv.org/abs/2305.04173v5). Original paper copyright (c) 2025 the author(s), licensed
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
@@ -125,7 +127,7 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 ## Scope
 
 Every definition, construction, example, lemma, proposition, theorem, and corollary in Sections 2–6
-and Appendices A–B of `arXiv:2305.04173v4` is formalized in Lean 4 under standard Lean axioms
+and Appendices A–B of `arXiv:2305.04173v5` is formalized in Lean 4 under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or unproved
 conjecture hypotheses. Where the paper presents diagrammatic isotopy proofs in Appendices A–B and
 Sections 3–6, this formalization proves the corresponding algebraic tensor identities over an

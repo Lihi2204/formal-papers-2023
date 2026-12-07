@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahdi Esmaily, Dongjie Jia,
    "Stabilized finite element methods for the time-spectral convection-diffusion equation",
-   arXiv:2305.12038 (v1), https://arxiv.org/abs/2305.12038v1. Original paper copyright (c) 2023
+   arXiv:2305.12038 (v4), https://arxiv.org/abs/2305.12038v4. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 # Multidimensional Time-Spectral Differential Operators, Strong Splitting, and Galerkin Forms
 
 This module formalizes the differential operators, real-imaginary strong PDE splitting, and
-Galerkin weak forms from Section 3 of Esmaily and Jia (`arXiv:2305.12038v1`),
+Galerkin weak forms from Section 3 of Esmaily and Jia (`arXiv:2305.12038v4`),
 covering:
 
 1. Euclidean Fréchet gradient and divergence (`euclidGrad`, `euclidDiv`) and real $L^2(\Omega)$
@@ -50,7 +50,7 @@ formalized in `Papers.arxiv_2305_12038.MultiDimStabilized`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.12038v1`, Section 3):
+* `main.tex` (`arXiv:2305.12038v4`, Section 3):
   * , , : `complexStrongResidualMD`,
     `complexStrongResidualMD_eq_resReal_add_I_mul_resImag`, `complexStrongPDE_iff_real_imag`.
   * , , : `galerkinFormMD`,

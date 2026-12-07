@@ -1,7 +1,9 @@
 # A Mixed-Integer Approximation of Robust Optimization Problems with Mixed-Integer Adjustments
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Jan Kronqvist, Boda Li, and Jan Rolfes, *"A mixed-integer approximation
-of robust optimization problems with mixed-integer adjustments"*, `arXiv:2302.13962v1` (published in
+of robust optimization problems with mixed-integer adjustments"*, `arXiv:2302.13962v2` (published in
 *Optimization and Engineering*, DOI: `10.1007/s11081-023-09843-7`).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ of robust optimization problems with mixed-integer adjustments"*, `arXiv:2302.13
 - **Title**: *A mixed-integer approximation of robust optimization problems with mixed-integer adjustments*
 - **Author(s)**: Jan Kronqvist, Boda Li, Jan Rolfes
 - **Copyright**: Copyright © 2023 Jan Kronqvist, Boda Li, Jan Rolfes (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.13962 (`arXiv:2302.13962v1`); DOI: https://doi.org/10.1007/s11081-023-09843-7; Springer Mathematics Journals (Rank #176)
+- **Source**: https://arxiv.org/abs/2302.13962 (`arXiv:2302.13962v2`); DOI: https://doi.org/10.1007/s11081-023-09843-7; Springer Mathematics Journals (Rank #176)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -27,7 +29,7 @@ renewable ambiguity set $\Omega(R)$ in the forecast-error parameter $R$ are form
 
 ### Formalization Notes
 
-1. **Nonnegativity normalization $h \geq 0$ and coordinate shift in Theorems 1 and 2 (`Ass: bounds_on_h_and_beta`, `math_theory.tex:42-46,77,80`, `arXiv:2302.13962v1`)**:
+1. **Nonnegativity normalization $h \geq 0$ and coordinate shift in Theorems 1 and 2 (`Ass: bounds_on_h_and_beta`, `math_theory.tex:42-46,77,80`, `arXiv:2302.13962v2`)**:
    Assumption 1 (`Ass: bounds_on_h_and_beta`, `math_theory.tex:42-46`) places general box bounds
    $h^- \leq h \leq h^+$ on $\Omega$ without restricting the sign of $h$, whereas the bounded
    second-level reformulation Eq. (6) (`Obj: second-level_with_beta_bounds`, `math_theory.tex:77,80`)
@@ -51,7 +53,7 @@ renewable ambiguity set $\Omega(R)$ in the forecast-error parameter $R$ are form
    coordinate-shifted reduction ($h \mapsto h - h^-$, $b_0 \mapsto b_0 + B_h^\top h^-$,
    $b_\Omega \mapsto b_\Omega - A_\Omega^\top h^-$, $h^- \mapsto 0$, $h^+ \mapsto h^+ - h^-$) for
    arbitrary signed $h \in \Omega$.
-2. **Summed McCormick dual constraint (5c) and (8c) (`math_theory.tex:56,111`, `arXiv:2302.13962v1`)**:
+2. **Summed McCormick dual constraint (5c) and (8c) (`math_theory.tex:56,111`, `arXiv:2302.13962v2`)**:
    In the single-level McCormick LP relaxation (`Prob: McCormick_relaxation_three_level_program`,
    Eq. (5c)) and single-level MIP relaxation (`Prob: single_level_MIP_general`, Eq. (8c)), the dual
    constraint corresponding to $\beta \in \mathbb{R}^J$ in the McCormick-relaxed second-level LP
@@ -64,7 +66,7 @@ renewable ambiguity set $\Omega(R)$ in the forecast-error parameter $R$ are form
    (`Papers.arxiv_2302_13962.unsummed_constraint_5c_not_upper_bound_counterexample`). The summed
    constraint is used in `Papers.arxiv_2302_13962.thm_linear_single_level_approximation_general`
    and `Papers.arxiv_2302_13962.thm_single_level_MIP_general`.
-3. **Upper-bound inequality $(*)$ vs. Ky Fan minimax remark (`math_theory.tex:140-147`, `arXiv:2302.13962v1`)**:
+3. **Upper-bound inequality $(*)$ vs. Ky Fan minimax remark (`math_theory.tex:140-147`, `arXiv:2302.13962v2`)**:
    In the proof of Theorem 2 (`Thm: single_level_MIP_general`), the headline upper bound
    $\min_{y' \in \{0,1\}^l} \max_{h \in \Omega} \min_{y \in \mathcal{Y}(x,h,y')} c^\top y \geq
    \max_{h \in \Omega} \min_{y \in \mathcal{Y}(x,h)} c^\top y$ holds unconditionally by the max-min
@@ -75,7 +77,7 @@ renewable ambiguity set $\Omega(R)$ in the forecast-error parameter $R$ are form
    whereas over the non-convex discrete set $\{0, 1\}^l$ strict inequality can occur
    (`Papers.arxiv_2302_13962.discrete_binary_minimax_gap_counterexample` and
    `Papers.arxiv_2302_13962.weaklyConnected_discrete_minimax_gap_counterexample`).
-4. **Lemma 1 dual multiplier bounds (`Lemma: betabounds_powerflow`, `powersystems_theory.tex:135-182`, `arXiv:2302.13962v1`)**:
+4. **Lemma 1 dual multiplier bounds (`Lemma: betabounds_powerflow`, `powersystems_theory.tex:135-182`, `arXiv:2302.13962v2`)**:
    - **(a) Generator indexing across $\mathcal{N}_G$ and $\mathcal{N}_{DG}$**: In
      `powersystems_theory.tex:136,149`, $\beta_{i,t}^+$ is written with $r_i^{+, t}, r_i^{-, t}$
      sharing the index $i$ with $f_i^+, f_i^-$, whereas conventional generators $\mathcal{N}_G$ and
@@ -114,7 +116,7 @@ renewable ambiguity set $\Omega(R)$ in the forecast-error parameter $R$ are form
      even when $0 \leq \beta_{i, t}^+$ and $P_{DG_i, \min}^t < P_{DG_i, \max}^t$, intertemporal
      battery storage coupling across periods can force $\beta_{DG_i, t}^* > \beta_{i, t}^+$
      (`Papers.arxiv_2302_13962.lemma_betabounds_upper_storage_counterexample`).
-5. **5-bus benchmark rounding residual (`Fig: 5-bus_system`, `computational_results.tex:8-39`, `arXiv:2302.13962v1`)**:
+5. **5-bus benchmark rounding residual (`Fig: 5-bus_system`, `computational_results.tex:8-39`, `arXiv:2302.13962v2`)**:
    In Figure 1, the 2-decimal displayed branch flow $p_{14} = 1.53$ leaves a $0.01$ nodal balance
    residual at buses $b_1$ and $b_4$ (exact nodal balance holds across all five buses with
    $p_{14} = 1.54$; verified in `Papers.arxiv_2302_13962.case5_network_power_balance_witness`).

@@ -1,8 +1,0 @@
-Build completed successfully (8012 jobs).
-duplicate-declarations: checked 5 local modules and 6416 dependency modules; no duplicate declarations.
-axioms: audited 212 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","AdelicCurve.integral_le_of_hasHGap_of_isColumnBounding"]
-[«arxiv-2308-02998»/Papers_arxiv_2308_02998:default] Axiom audit: 1057 declarations checked; axioms used: [_private.PaperLib.NumberTheory.AdelicCurve.DysonApproximation.0.AdelicCurve.integral_le_of_hasHGap_of_isColumnBounding.megatheoremAx, Quot.sound, Classical.choice, propext]
--- Linting passed for «arxiv-2308-02998»/Papers_arxiv_2308_02998:default.
-OK   /work/paper/formalization.yaml
-eligible for public

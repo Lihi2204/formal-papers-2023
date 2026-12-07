@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Seth Ireland, "A Bijection Between Strongly Stable and Totally Symmetric Partitions",
-arXiv:2302.02505 (v1), https://arxiv.org/abs/2302.02505v1. Original paper copyright (c) 2023
+arXiv:2302.02505 (v2), https://arxiv.org/abs/2302.02505v2. Original paper copyright (c) 2023
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 # Section 5 (Part II): Bijections Between Strongly Stable and Totally Symmetric Partitions
 
 Formalization of the main partition bijections in Section 5 of Seth Ireland's paper
-*A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v1`),
+*A Bijection Between Strongly Stable and Totally Symmetric Partitions* (`arXiv:2302.02505v2`),
 proving Theorem 1 (bijections between strongly stable $d$-dimensional partitions and totally
 symmetric $d$-dimensional partitions preserving minimal bounding-box side length, across all
 partitions, and inside any hypercube box $[0, n - 1]^d$), field independence of the construction
@@ -43,7 +43,7 @@ identity).
 ## Source correspondence
 
 Corresponds to the partition-level results in Section 5 of `main.tex`
-(`arXiv:2302.02505v1`, lines 555–580):
+(`arXiv:2302.02505v2`, lines 555–580):
 - **Theorem 1 (lines 555–568)**: `stronglyStablePartitionBoxEquivPos`,
   `stronglyStablePartitionBoxEquivPos_def`, `stronglyStablePartitionBoxEquivPos_eq_over_field`,
   `stronglyStablePartitionBoxEquiv`, `stronglyStablePartitionBoxEquiv_of_pos`,
@@ -111,7 +111,7 @@ private lemma mem_fieldComp_iff (K : Type*) [Field K] {d n : ℕ} (hd : 0 < d) (
     stronglyStableIdealEquivPartition_coe_symm_apply, mem_partitionToIdeal_iff,
     Classical.not_not]
 
-/-- **Theorem 1 (positive box side length)** (`arXiv:2302.02505v1`, Section 5): bijection
+/-- **Theorem 1 (positive box side length)** (`arXiv:2302.02505v2`, Section 5): bijection
 $\varphi \circ (\Omega \circ \Lambda) \circ \varphi^{-1} : \tilde{\mathcal{B}}_d(n) \simeq
 \tilde{\mathcal{T}}_d(n)$ between strongly stable $d$-dimensional partitions and totally symmetric
 $d$-dimensional partitions of positive minimal bounding-box side length `n > 0`. -/
@@ -157,7 +157,7 @@ private lemma mem_stronglyStablePartitionBoxEquivPos_prefixSum_iff {d n : ℕ}
   rw [hsort, equivFunOnFinite_symm_coe, MvPolynomial.prefixDiff_prefixSum] at h
   exact h
 
-/-- **Theorem 1 (arbitrary box side length)** (`arXiv:2302.02505v1`, Section 5): bijection
+/-- **Theorem 1 (arbitrary box side length)** (`arXiv:2302.02505v2`, Section 5): bijection
 $\tilde{\mathcal{B}}_d(n) \simeq \tilde{\mathcal{T}}_d(n)$ between strongly stable $d$-dimensional
 partitions and totally symmetric $d$-dimensional partitions of arbitrary minimal bounding-box side
 length `n` (for `d > 0`). -/
@@ -182,7 +182,7 @@ theorem stronglyStablePartitionBoxEquiv_of_pos {d n : ℕ} (hd : 0 < d) (hn : 0 
     stronglyStablePartitionBoxEquiv (n := n) hd = stronglyStablePartitionBoxEquivPos hd hn :=
   dite_eq_left hn
 
-/-- **Remark 5.8 (cell correspondence)** (`arXiv:2302.02505v1`, Section 5): for `0 < n`,
+/-- **Remark 5.8 (cell correspondence)** (`arXiv:2302.02505v2`, Section 5): for `0 < n`,
 `prefixSum α` belongs to the totally symmetric image partition
 `stronglyStablePartitionBoxEquiv hd P` if and only if `α` belongs to the strongly stable input
 partition `P`. -/
@@ -193,7 +193,7 @@ theorem mem_stronglyStablePartitionBoxEquiv_prefixSum_iff {d n : ℕ} (hd : 0 < 
   rw [stronglyStablePartitionBoxEquiv_of_pos hd hn]
   exact mem_stronglyStablePartitionBoxEquivPos_prefixSum_iff hd hn P α
 
-/-- **Remark 5.8 (orbit-to-volume identity)** (`arXiv:2302.02505v1`, Section 5): the number of
+/-- **Remark 5.8 (orbit-to-volume identity)** (`arXiv:2302.02505v2`, Section 5): the number of
 $S_d$-orbits of the totally symmetric image partition `stronglyStablePartitionBoxEquiv hd P` equals
 the volume of the strongly stable partition `P`. -/
 theorem orbitCount_stronglyStablePartitionBoxEquiv {d n : ℕ} (hd : 0 < d)
@@ -231,7 +231,7 @@ theorem orbitCount_stronglyStablePartitionBoxEquiv {d n : ℕ} (hd : 0 < d)
     rw [hQbot, hPbot, isTotallySymmetric_bot.orbitCount_eq_card_filter_monotone]
     simp
 
-/-- **Theorem 1 (global bijection)** (`arXiv:2302.02505v1`, Section 5): bijection between all
+/-- **Theorem 1 (global bijection)** (`arXiv:2302.02505v2`, Section 5): bijection between all
 $d$-dimensional strongly stable partitions and all $d$-dimensional totally symmetric partitions
 (for `d > 0`). -/
 noncomputable def stronglyStableEquivTotallySymmetric {d : ℕ} (hd : 0 < d) :
@@ -280,7 +280,7 @@ noncomputable def stronglyStableEquivTotallySymmetric {d : ℕ} (hd : 0 < d) :
       _ = Q.1 := congrArg Subtype.val ((stronglyStablePartitionBoxEquiv hd).apply_symm_apply Q')
 
 /-- `stronglyStableEquivTotallySymmetric` preserves the minimal bounding-box side length
-`minBoxSide` (**Theorem 1**, `arXiv:2302.02505v1`, Section 5). -/
+`minBoxSide` (**Theorem 1**, `arXiv:2302.02505v2`, Section 5). -/
 theorem minBoxSide_stronglyStableEquivTotallySymmetric {d : ℕ} (hd : 0 < d)
     (P : {P : MultidimYoungDiagram d // P.IsStronglyStable}) :
     (stronglyStableEquivTotallySymmetric hd P).1.minBoxSide = P.1.minBoxSide :=
@@ -289,14 +289,14 @@ theorem minBoxSide_stronglyStableEquivTotallySymmetric {d : ℕ} (hd : 0 < d)
 
 /-- Orbit-to-volume identity for `stronglyStableEquivTotallySymmetric`: the $S_d$-orbit count of
 the totally symmetric image equals the volume of the strongly stable partition (**Remark 5.8**,
-`arXiv:2302.02505v1`, Section 5). -/
+`arXiv:2302.02505v2`, Section 5). -/
 theorem orbitCount_stronglyStableEquivTotallySymmetric {d : ℕ} (hd : 0 < d)
     (P : {P : MultidimYoungDiagram d // P.IsStronglyStable}) :
     (stronglyStableEquivTotallySymmetric hd P).1.orbitCount = P.1.volume :=
   orbitCount_stronglyStablePartitionBoxEquiv hd ⟨P.1, ⟨hasMinBoxSide_minBoxSide P.1, P.2⟩⟩
 
 /-- Box-bounded bijection between strongly stable partitions in `[0, n - 1]^d` and totally
-symmetric partitions in `[0, n - 1]^d` (for `d > 0`; **Theorem 1**, `arXiv:2302.02505v1`,
+symmetric partitions in `[0, n - 1]^d` (for `d > 0`; **Theorem 1**, `arXiv:2302.02505v2`,
 Section 5). -/
 noncomputable def boxStronglyStableEquivBoxTotallySymmetric {d n : ℕ} (hd : 0 < d) :
     {P : BoxMultidimDiagram d n // P.1.IsStronglyStable} ≃
@@ -328,7 +328,7 @@ noncomputable def boxStronglyStableEquivBoxTotallySymmetric {d n : ℕ} (hd : 0 
       ((stronglyStableEquivTotallySymmetric hd).apply_symm_apply ⟨Q.1.1, Q.2⟩))
 
 /-- Orbit-to-volume identity for `boxStronglyStableEquivBoxTotallySymmetric` (**Remark 5.8**,
-`arXiv:2302.02505v1`, Section 5). -/
+`arXiv:2302.02505v2`, Section 5). -/
 theorem orbitCount_boxStronglyStableEquivBoxTotallySymmetric {d n : ℕ} (hd : 0 < d)
     (P : {P : BoxMultidimDiagram d n // P.1.IsStronglyStable}) :
     (boxStronglyStableEquivBoxTotallySymmetric hd P).1.1.orbitCount = P.1.1.volume :=

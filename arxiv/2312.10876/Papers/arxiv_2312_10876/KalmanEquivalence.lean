@@ -23,14 +23,14 @@ residuated lattices* (`arXiv:2312.10876v1`):
 
 - `TenseICRDLHom`, `TenseDRLHom`: homomorphisms of tense ICRDL-algebras and tense DRL-algebras.
 - `KalmanAlgebra.map`, `ConeAlgebra.map`: functorial action of `K` and `C` on morphisms (Lemma 24,
-  `\label{tDRL to tICRL}`, morphism part).
+  morphism part).
 - `alphaHom`, `alphaInvHom`, `alphaNatIso`: the natural isomorphism `α_L : L ≅ C(K(L))`
-  (Lemma 25, `\label{lemma alpha map}`).
+  (Lemma 25).
 - `HasCKMul`, `betaFun`, `betaFun_injective`, `hasCKMul_iff_betaFun_surjective`, `betaHom`,
   `betaHom_injective`, `betaHom_mono`, `hasCKMul_iff_betaHom_surjective`, `betaNatIso`: condition
-  `(CK^\cdot)`, Lemma 26 (`\label{CMS_lemma}`), and Lemma 27.
+  `(CK^\cdot)`, Lemma 26, and Lemma 27.
 - `StrongTenseICRDLCat`, `TenseDRLCatC`, `kalmanFunctor`, `coneFunctor`, `kalmanConeEquivalence`
-  (Theorem 28, `\label{equivalence theorem}`), plus the unconditioned adjunction `coneKalmanAdj`
+  (Theorem 28), plus the unconditioned adjunction `coneKalmanAdj`
   between `TenseDRLCat` and `StrongTenseICRDLCat` (`C ⊣ K`) used in Section 7.
 
 ## Main declarations
@@ -48,17 +48,17 @@ Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 5
 (lines 601–686):
 
 - Functor `K` on morphisms (lines 601–602): `KalmanAlgebra.map`, `kalmanFunctor`.
-- Lemma 24 morphism part (`\label{tDRL to tICRL}`, lines 614–627): `ConeAlgebra.map`,
+- Lemma 24 morphism part (lines 614–627): `ConeAlgebra.map`,
   `coneFunctor`.
-- Lemma 25 (`\label{lemma alpha map}`, lines 632–645): `alphaHom`, `alphaInvHom`, `alphaNatIso`.
-- Condition `(CK^\cdot)` and Lemma 26 (`\label{CMS_lemma}`, lines 648–661): `betaFun`,
+- Lemma 25 (lines 632–645): `alphaHom`, `alphaInvHom`, `alphaNatIso`.
+- Condition `(CK^\cdot)` and Lemma 26 (lines 648–661): `betaFun`,
   `betaFun_injective`, `HasCKMul`, `hasCKMul_iff_betaFun_surjective`,
   `hasCKMul_iff_betaHom_surjective`.
 - Lemma 27 (lines 666–680): `betaHom`, `betaHom_injective`, `betaHom_mono`, `betaNatIso`.
-- Theorem 28 (`\label{equivalence theorem}`, lines 684–686): `kalmanConeEquivalence`.
+- Theorem 28 (lines 684–686): `kalmanConeEquivalence`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10876
 
@@ -121,6 +121,7 @@ theorem ext {f g : TenseICRDLHom L M} (h : ∀ x, f x = g x) : f = g :=
 
 variable (L) in
 /-- Identity tense ICRDL-homomorphism. -/
+@[expose]
 def id : TenseICRDLHom L L where
   toFun x := x
   map_sup' _ _ := rfl
@@ -135,6 +136,7 @@ def id : TenseICRDLHom L L where
   map_P' _ := rfl
 
 /-- Composition of tense ICRDL-homomorphisms. -/
+@[expose]
 def comp (g : TenseICRDLHom M N) (f : TenseICRDLHom L M) : TenseICRDLHom L N where
   toFun x := g (f x)
   map_sup' x y := by simp
@@ -224,6 +226,7 @@ lemma monotone (f : TenseDRLHom A B) : Monotone f := by
 
 variable (A) in
 /-- Identity tense DRL-homomorphism. -/
+@[expose]
 def id : TenseDRLHom A A where
   toFun x := x
   map_sup' _ _ := rfl
@@ -237,6 +240,7 @@ def id : TenseDRLHom A A where
   map_H' _ := rfl
 
 /-- Composition of tense DRL-homomorphisms. -/
+@[expose]
 def comp (g : TenseDRLHom B C) (f : TenseDRLHom A B) : TenseDRLHom A C where
   toFun x := g (f x)
   map_sup' x y := by simp
@@ -260,6 +264,7 @@ end TenseDRLHom
 /-! ### Functorial Action of `K` and `C` on Morphisms -/
 
 /-- Action of Kalman's functor `K` on morphisms: `K(f)(x, y) := (f x, f y)`. -/
+@[expose]
 def KalmanAlgebra.map {L M : Type*} [StrongTenseICRDLAlgebra L] [StrongTenseICRDLAlgebra M]
     (f : TenseICRDLHom L M) : TenseDRLHom (KalmanAlgebra L) (KalmanAlgebra M) where
   toFun x := ⟨f x.fst, f x.snd, by rw [← f.map_mul, x.mul_eq_bot, f.map_bot]⟩
@@ -283,6 +288,7 @@ def KalmanAlgebra.map {L M : Type*} [StrongTenseICRDLAlgebra L] [StrongTenseICRD
 
 /-- Action of the upper-cone functor `C` on tense DRL-homomorphisms: `C(f)(x) := f(x)` is a
 tense ICRDL-homomorphism `ConeAlgebra A → ConeAlgebra B`. -/
+@[expose]
 def ConeAlgebra.map {A B : Type*} [TenseDRLAlgebra A] [TenseDRLAlgebra B] (f : TenseDRLHom A B) :
     TenseICRDLHom (ConeAlgebra A) (ConeAlgebra B) where
   toFun x := ⟨f x.val, f.map_center.symm.trans_le (f.monotone x.center_le)⟩
@@ -305,6 +311,7 @@ def ConeAlgebra.map {A B : Type*} [TenseDRLAlgebra A] [TenseDRLAlgebra B] (f : T
 section Equivalence
 
 /-- Natural isomorphism forward component `α_L : L → C(K(L))` sending `x ↦ (x, 0)`. -/
+@[expose]
 def alphaHom (L : Type*) [StrongTenseICRDLAlgebra L] :
     TenseICRDLHom L (ConeAlgebra (KalmanAlgebra L)) where
   toFun x := ⟨⟨x, ⊥, mul_bot x⟩, ⟨bot_le, le_rfl⟩⟩
@@ -320,6 +327,7 @@ def alphaHom (L : Type*) [StrongTenseICRDLAlgebra L] :
   map_P' _ := ConeAlgebra.ext (KalmanAlgebra.ext rfl (by simp))
 
 /-- Inverse map `α_L⁻¹ : C(K(L)) → L` sending `(x, 0) ↦ x`. -/
+@[expose]
 def alphaInvHom (L : Type*) [StrongTenseICRDLAlgebra L] :
     TenseICRDLHom (ConeAlgebra (KalmanAlgebra L)) L where
   toFun u := u.val.fst
@@ -344,6 +352,7 @@ def alphaInvHom (L : Type*) [StrongTenseICRDLAlgebra L] :
     (u : ConeAlgebra (KalmanAlgebra L)) : alphaInvHom L u = u.val.fst := rfl
 
 /-- Underlying map `β_A : A → K(C(A))` sending `x ↦ (x ⊔ c, ~x ⊔ c)` for any `DRLAlgebra A`. -/
+@[expose]
 def betaFun (A : Type*) [DRLAlgebra A] (x : A) : KalmanAlgebra (ConeAlgebra A) :=
   ⟨⟨x ⊔ DRLAlgebra.center, le_sup_right⟩,
    ⟨DRLAlgebra.inv x ⊔ DRLAlgebra.center, le_sup_right⟩, by
@@ -380,6 +389,7 @@ theorem betaFun_injective (A : Type*) [DRLAlgebra A] :
 
 /-- For any tense DRL-algebra `A`, the map `β_A : A → K(C(A))` sending `x ↦ (x ⊔ c, ~x ⊔ c)` is
 a tense DRL-homomorphism. -/
+@[expose]
 def betaHom (A : Type*) [TenseDRLAlgebra A] :
     TenseDRLHom A (KalmanAlgebra (ConeAlgebra A)) where
   toFun := betaFun A
@@ -431,6 +441,7 @@ theorem betaHom_injective (A : Type*) [TenseDRLAlgebra A] :
 
 /-- Condition `(CK^\cdot)`: for every `x, y ≥ c` with `x ·_C y ≤ c`, there exists `z ∈ A` such
 that `z ⊔ c = x` and `~z ⊔ c = y`. -/
+@[expose]
 def HasCKMul (A : Type*) [DRLAlgebra A] : Prop :=
   ∀ x y : ConeAlgebra A, x * y ≤ ⊥ →
     ∃ z : A, z ⊔ DRLAlgebra.center = x.val ∧ DRLAlgebra.inv z ⊔ DRLAlgebra.center = y.val
@@ -465,6 +476,7 @@ theorem kalman_hasCKMul (L : Type*) [StrongTenseICRDLAlgebra L] :
   · apply KalmanAlgebra.ext (by simp) (by simp [hy])
 
 /-- Inverse `β_A⁻¹ : K(C(A)) → A` when `A` satisfies `(CK^\cdot)`. -/
+@[expose]
 noncomputable def betaInvHom {A : Type*} [TenseDRLAlgebra A] (hCK : HasCKMul A) :
     TenseDRLHom (KalmanAlgebra (ConeAlgebra A)) A where
   toFun p := Function.surjInv ((hasCKMul_iff_betaHom_surjective A).mp hCK) p
@@ -572,6 +584,7 @@ instance : Category.{u} TenseDRLCatC.{u} where
   assoc _ _ _ := rfl
 
 /-- Kalman functor `K : tICRDL_s ⥤ tDRL_c`. -/
+@[expose]
 def kalmanFunctor : StrongTenseICRDLCat.{u} ⥤ TenseDRLCatC.{u} where
   obj L := ⟨KalmanAlgebra L, kalman_hasCKMul L⟩
   map f := KalmanAlgebra.map f
@@ -579,6 +592,7 @@ def kalmanFunctor : StrongTenseICRDLCat.{u} ⥤ TenseDRLCatC.{u} where
   map_comp _ _ := TenseDRLHom.ext fun _ ↦ KalmanAlgebra.ext rfl rfl
 
 /-- Upper-cone functor `C : tDRL_c ⥤ tICRDL_s`. -/
+@[expose]
 def coneFunctor : TenseDRLCatC.{u} ⥤ StrongTenseICRDLCat.{u} where
   obj A := ⟨ConeAlgebra A⟩
   map f := ConeAlgebra.map f
@@ -586,6 +600,7 @@ def coneFunctor : TenseDRLCatC.{u} ⥤ StrongTenseICRDLCat.{u} where
   map_comp _ _ := TenseICRDLHom.ext fun _ ↦ ConeAlgebra.ext rfl
 
 /-- Natural isomorphism `α : 𝟭 tICRDL_s ≅ K ⋙ C`. -/
+@[expose]
 def alphaNatIso :
     𝟭 StrongTenseICRDLCat.{u} ≅ kalmanFunctor.{u} ⋙ coneFunctor.{u} :=
   NatIso.ofComponents
@@ -598,6 +613,7 @@ def alphaNatIso :
     (fun f ↦ TenseICRDLHom.ext fun _ ↦ ConeAlgebra.ext (KalmanAlgebra.ext rfl f.map_bot.symm))
 
 /-- Natural isomorphism `β : 𝟭 tDRL_c ≅ C ⋙ K`. -/
+@[expose]
 noncomputable def betaNatIso :
     𝟭 TenseDRLCatC.{u} ≅ coneFunctor.{u} ⋙ kalmanFunctor.{u} :=
   NatIso.ofComponents
@@ -619,6 +635,7 @@ noncomputable def betaNatIso :
 
 /-- Categorical equivalence between `tICRDL_s` and `tDRL_c` via the Kalman functor `K` and the
 upper-cone functor `C`, with unit isomorphism `α` and counit isomorphism `β⁻¹`. -/
+@[expose]
 noncomputable def kalmanConeEquivalence :
     StrongTenseICRDLCat.{u} ≌ TenseDRLCatC.{u} where
   functor := kalmanFunctor.{u}
@@ -650,6 +667,7 @@ noncomputable def kalmanConeEquivalence :
         exact (inf_bot_eq _).symm
 
 /-- Full Kalman functor `K : tICRDL_s ⥤ tDRL` into all tense DRL-algebras. -/
+@[expose]
 def kalmanFunctorFull : StrongTenseICRDLCat.{u} ⥤ TenseDRLCat.{u} where
   obj L := ⟨KalmanAlgebra L⟩
   map f := KalmanAlgebra.map f
@@ -657,6 +675,7 @@ def kalmanFunctorFull : StrongTenseICRDLCat.{u} ⥤ TenseDRLCat.{u} where
   map_comp _ _ := TenseDRLHom.ext fun _ ↦ KalmanAlgebra.ext rfl rfl
 
 /-- Full upper-cone functor `C : tDRL ⥤ tICRDL_s` on all tense DRL-algebras. -/
+@[expose]
 def coneFunctorFull : TenseDRLCat.{u} ⥤ StrongTenseICRDLCat.{u} where
   obj A := ⟨ConeAlgebra A⟩
   map f := ConeAlgebra.map f
@@ -665,6 +684,7 @@ def coneFunctorFull : TenseDRLCat.{u} ⥤ StrongTenseICRDLCat.{u} where
 
 /-- Adjunction `C ⊣ K` between `tDRL` and `tICRDL_s` (`coneFunctorFull ⊣ kalmanFunctorFull`) with
 unit `β_A : A → K(C(A))` and counit `α_L⁻¹ : C(K(L)) → L`. -/
+@[expose]
 def coneKalmanAdj : coneFunctorFull.{u} ⊣ kalmanFunctorFull.{u} :=
   Adjunction.mkOfUnitCounit
     { unit :=

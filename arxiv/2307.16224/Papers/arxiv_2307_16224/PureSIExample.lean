@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,12 +19,12 @@ import Mathlib.RingTheory.PrincipalIdealDomain
 import Mathlib.SetTheory.Cardinal.Ordinal
 
 /-!
-# Non-Summand Pure Strongly Invariant Subgroups (Subsection 2.1, Example `\label{pure}`)
+# Non-Summand Pure Strongly Invariant Subgroups (Subsection 2.1, Example 2.21)
 
-This module formalizes Example `\label{pure}` (`main.tex:439-445`) from Subsection 2.1 of Chekhlov
-and Danchev (`arXiv:2307.16224`):
+This module formalizes Example 2.21 (`main.tex:439-445`) from Subsection 2.1 of Chekhlov and
+Danchev (`arXiv:2307.16224v1`):
 
-1. **Erratum witness (`rankOneAmalgam`, `isCompl_right_rankOneAmalgam`)**: the rank-$2$
+1. **Discrepancy witness (`rankOneAmalgam`, `isCompl_right_rankOneAmalgam`)**: the rank-$2$
    amalgamation $\langle A \oplus B, p^{-1}(a + b) \rangle$ constructed in `main.tex:442-445`
    (for rank-$1$ subgroups $A, B \le \mathbb{Q}$ with $a \in A \setminus pA$,
    $b \in B \setminus pB$, and $\tau(A) \le \tau(B)$) always splits over $\{0\} \times B$, because
@@ -39,27 +39,27 @@ and Danchev (`arXiv:2307.16224`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Subsection 2.1, Example `\label{pure}` (L439–445): `rankOneAmalgam`,
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Subsection 2.1, Example 2.21 (`main.tex:439-445`): `rankOneAmalgam`,
     `isCompl_right_rankOneAmalgam`, `padicPullbackGroup`,
     `exists_isISI_pure_siSubgroup_not_summand`
 
 ## Formalization Notes
 
-- In Subsection 2.1 (`main.tex:442-445`), the proof of Example `\label{pure}` claims that $\{0\}
-  \times B$ is not a direct summand of $\langle A \oplus B, p^{-1}(a + b) \rangle$. In fact,
-  $\{0\} \times B$ always has a complementary summand (`isCompl_right_rankOneAmalgam`). The
-  headline claim holds via `padicPullbackGroup` (`exists_isISI_pure_siSubgroup_not_summand`).
+- In Subsection 2.1 (`main.tex:442-445`), the proof of Example 2.21 claims that $\{0\} \times B$
+  is not a direct summand of $\langle A \oplus B, p^{-1}(a + b) \rangle$. In fact, $\{0\} \times B$
+  always has a complementary summand (`isCompl_right_rankOneAmalgam`). The headline claim holds
+  via `padicPullbackGroup` (`exists_isISI_pure_siSubgroup_not_summand`).
 -/
 
 public section
 
 namespace Papers.arxiv_2307_16224
 
-section RankOneAmalgamErratum
+section RankOneAmalgamDiscrepancy
 
 /-- The rank-$2$ amalgamation $\langle A \oplus B, p^{-1}(a + b) \rangle \le \mathbb{Q} \times
-\mathbb{Q}$ from the proof of Example `\label{pure}` (`main.tex:443`). -/
+\mathbb{Q}$ from the proof of Example 2.21 (`main.tex:443`). -/
 @[expose] def rankOneAmalgam (p : ℕ) (A B : AddSubgroup ℚ) (a b : ℚ) :
     AddSubgroup (ℚ × ℚ) :=
   AddSubgroup.closure
@@ -270,7 +270,7 @@ private lemma exists_multiplier_of_baerType_le {p : ℕ} (hp : p.Prime)
     _ = ((u : ℚ) * (r.num : ℚ) + (v : ℚ) * (r.den : ℚ)) * a₀ := by rw [hrx]; ring
     _ = a₀ := by rw [huv_q, one_mul]
 
-/-- Erratum witness for Example `\label{pure}` (`main.tex:442-445`): whenever $A, B \le \mathbb{Q}$
+/-- Discrepancy witness for Example 2.21 (`main.tex:442-445`): whenever $A, B \le \mathbb{Q}$
 satisfy $a_0 \in A \setminus pA$, $b_0 \in B \setminus pB$, and
 $\tau_A(a_0) \le \tau_B(b_0)$ (in particular when $\tau(A) < \tau(B)$), the subgroup
 $\{0\} \times B$ is always a direct summand of `rankOneAmalgam p A B a₀ b₀`. -/
@@ -369,8 +369,8 @@ theorem isCompl_right_rankOneAmalgam {p : ℕ} (hp : p.Prime)
 
 /-- Concrete non-vacuity witness for `isCompl_right_rankOneAmalgam`: with $p = 2$,
 $A = \mathbb{Z}$, and $B = \mathrm{ratTypeSubgroup}\,(q \mapsto \mathbf{1}_{q \ne 2} \cdot \infty)$,
-all hypotheses of Example `\label{pure}` hold (including $\tau(A) < \tau(B)$), yet $\{0\} \times B$
-is still a direct summand of `rankOneAmalgam 2 A B 1 1`. -/
+all hypotheses of Example 2.21 (`main.tex:439-445`) hold (including $\tau(A) < \tau(B)$), yet
+$\{0\} \times B$ is still a direct summand of `rankOneAmalgam 2 A B 1 1`. -/
 theorem isCompl_right_rankOneAmalgam_concrete :
     let A : AddSubgroup ℚ := AddSubgroup.zmultiples 1
     let χ₂ : CharacteristicSeq := fun q ↦ if q.1 = 2 then 0 else ⊤
@@ -418,7 +418,7 @@ theorem isCompl_right_rankOneAmalgam_concrete :
     simp at h3
   exact ⟨hA1, hB1, hlt, isCompl_right_rankOneAmalgam Nat.prime_two hA1 hAp hB1 hle⟩
 
-end RankOneAmalgamErratum
+end RankOneAmalgamDiscrepancy
 
 section ExamplePure
 
@@ -1135,7 +1135,7 @@ private lemma exists_unliftable_padicQuotHom :
   rw [hcard1, hcard2] at hle
   exact not_le_of_gt (Cardinal.cantor ((2 : Cardinal.{0}) ^ ℵ₀)) hle
 
-/-- Example `\label{pure}` (`main.tex:439-445`): there exists a torsion-free ISI-group $G$ having
+/-- Example 2.21 (`main.tex:439-445`): there exists a torsion-free ISI-group $G$ having
 a proper non-zero pure strongly invariant subgroup $H$ that is not a direct summand of $G$. -/
 theorem exists_isISI_pure_siSubgroup_not_summand :
     ∃ (G : Type) (_ : AddCommGroup G) (H : AddSubgroup G),

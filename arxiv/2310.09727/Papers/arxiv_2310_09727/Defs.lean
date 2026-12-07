@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Tao Liu, Ruida Zhou, P. R.
    Kumar, Shahin Shahrampour, "Provably Fast Convergence of Independent Natural Policy Gradient
-   for Markov Potential Games", arXiv:2310.09727 (v1), https://arxiv.org/abs/2310.09727v1.
+   for Markov Potential Games", arXiv:2310.09727 (v2), https://arxiv.org/abs/2310.09727v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ This module formalizes multi-agent stochastic games, decentralized product polic
 policy parameterization, value/action-value/advantage and marginalized value functions, state
 visitation distributions, infinite-horizon trajectory series, performance difference lemmas,
 Markov potential games, Nash and $\varepsilon$-Nash optimality conditions, NE-gap bounds, and
-exploration/distribution mismatch bounds for `arXiv:2310.09727v1`, under standard Lean axioms.
+exploration/distribution mismatch bounds for `arXiv:2310.09727v2`, under standard Lean axioms.
 -/
 
 public section

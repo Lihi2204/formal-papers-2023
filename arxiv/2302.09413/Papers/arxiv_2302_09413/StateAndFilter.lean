@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Peregudin, Igor Furtat, "New
    Dualities in Linear Systems and Optimal Output Control under Bounded Disturbances",
-   arXiv:2302.09413 (v1), https://arxiv.org/abs/2302.09413. Original paper copyright (c) 2023
+   arXiv:2302.09413 (v2), https://arxiv.org/abs/2302.09413. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,11 +19,11 @@ import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.Topology.Algebra.Order.Field
 
 /-!
-# Optimal State-Feedback and Filtering with Respect to the $\varepsilon$-Norm (`arXiv:2302.09413v1`)
+# Optimal State-Feedback and Filtering with Respect to the $\varepsilon$-Norm (`arXiv:2302.09413v2`)
 
 Formalization of Section 3 (Synthesis: State-Feedback and Filtering) and the corresponding Appendix
 proofs of Alexey Peregudin and Igor Furtat, *New Dualities in Linear Systems and Optimal Output
-Control under Bounded Disturbances* (`arXiv:2302.09413v1`,
+Control under Bounded Disturbances* (`arXiv:2302.09413v2`,
 `main.tex`).
 
 ## Main declarations
@@ -79,7 +79,7 @@ Control under Bounded Disturbances* (`arXiv:2302.09413v1`,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2302.09413v1`), Section 3 and Appendix Subsection
+Corresponds to `main.tex` (`arXiv:2302.09413v2`), Section 3 and Appendix Subsection
 "Proofs for Section 3":
 - Proposition 5:
   `Papers.arxiv_2302_09413.existsUnique_stateFeedbackRiccati_of_shift_stabilizable`,

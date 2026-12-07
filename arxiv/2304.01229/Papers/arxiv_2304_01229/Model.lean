@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ait Sadi Nassima and Chemlal Rezki,
 "Dynamical properties of a cellular automaton model of language shift in Algeria",
-arXiv:2304.01229 (v1), https://arxiv.org/abs/2304.01229. Original paper copyright (c) 2023
+arXiv:2304.01229 (v2), https://arxiv.org/abs/2304.01229. Original paper copyright (c) 2023
 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
 Section 5). Modifications: mathematical statements and proofs translated and formalized in
@@ -14,7 +14,7 @@ public import PaperLib.Dynamics.SymbolicDynamics.Cocycle
 # Cellular Automaton Model of Language Shift and Dynamical Properties
 
 This module formalizes the two-dimensional four-state cellular automaton model of language shift on
-`(ℤ × ℤ) → Fin 4` studied by Ait Sadi and Chemlal (`arXiv:2304.01229v1`), together with the Von
+`(ℤ × ℤ) → Fin 4` studied by Ait Sadi and Chemlal (`arXiv:2304.01229v2`), together with the Von
 Neumann and Moore neighborhoods of Section 2.1, the periodic-point notions of Section 2, the
 Moore-neighborhood sums and local transition rule of Section 3, the dynamical properties of
 Section 3.1 (surjectivity and absence of strictly periodic points), and the sharp parameter
@@ -72,31 +72,31 @@ neighborhood count reaches the threshold `Pz` or `Pe`.
 
 ## Source correspondence
 
-* `arXiv:2304.01229v1`, Section 2.1, Figures 1–2 (`\label{fig:Neumann neighboor}`, l. 228–246):
+* `arXiv:2304.01229v2`, Section 2.1, Figures 1–2 (`\label{fig:Neumann neighboor}`, l. 228–246):
   `z2VonNeumann`, `card_z2VonNeumann`,
   `z2VonNeumann_subset_z2Box_one`, `card_z2Box_one`.
-* `arXiv:2304.01229v1`, Section 2.1 (l. 263–269): `IsPeriodicOfPeriod`, `IsStrictlyPeriodic`,
+* `arXiv:2304.01229v2`, Section 2.1 (l. 263–269): `IsPeriodicOfPeriod`, `IsStrictlyPeriodic`,
   `IsUltimatelyPeriodic`, `IsSpatiallyPeriodic`, `IsStrictlyTemporallyPeriodic`,
   `isStrictlyTemporallyPeriodic_iff_exists_pos`.
-* `arXiv:2304.01229v1`, Section 3, Table 1 (`\label{tab:my_label}`, l. 350–384):
+* `arXiv:2304.01229v2`, Section 3, Table 1 (`\label{tab:my_label}`, l. 350–384):
   `langStateEncode`, `langStateEquiv`, `arabicBit`, `englishBit`.
-* `arXiv:2304.01229v1`, Section 3, Notation 3 (l. 387–408): `sigmaZero`, `sigmaOne`.
-* `arXiv:2304.01229v1`, Section 3, Figure 3 (`\label{fig:my_label}`, l. 411–429):
+* `arXiv:2304.01229v2`, Section 3, Notation 3 (l. 387–408): `sigmaZero`, `sigmaOne`.
+* `arXiv:2304.01229v2`, Section 3, Figure 3 (`\label{fig:my_label}`, l. 411–429):
   `languageShiftStep`, `languageShiftLocalRule`, `languageShiftCA`.
-* `arXiv:2304.01229v1`, Section 3.1, Proposition 4 (l. 436–467):
+* `arXiv:2304.01229v2`, Section 3.1, Proposition 4 (l. 436–467):
   `languageShiftCA_nine_nine_apply`, `isFixedPt_languageShiftCA_nine_nine`.
-* `arXiv:2304.01229v1`, Section 3.1, Proposition 5 (l. 469–568): `ringThreeConfig`,
+* `arXiv:2304.01229v2`, Section 3.1, Proposition 5 (l. 469–568): `ringThreeConfig`,
   `not_exists_languageShiftCA_eq_ringThreeConfig_of_lt_nine`, `not_surjective_languageShiftCA`,
   `surjective_languageShiftCA_iff`.
-* `arXiv:2304.01229v1`, Section 3.1, Proposition 6 and Figure 4 (`\label{1}`, l. 570–602):
+* `arXiv:2304.01229v2`, Section 3.1, Proposition 6 and Figure 4 (`\label{1}`, l. 570–602):
   `isFixedPt_of_isPeriodicPt_languageShiftCA`, `not_isStrictlyPeriodic_languageShiftCA`,
   `not_exists_isStrictlyPeriodic_languageShiftCA`,
   `not_isStrictlyPeriodic_and_not_isSpatiallyPeriodic_languageShiftCA`.
-* `arXiv:2304.01229v1`, Section 3.2 (l. 618): `fixedPoints_languageShiftCA_zero_zero`,
+* `arXiv:2304.01229v2`, Section 3.2 (l. 618): `fixedPoints_languageShiftCA_zero_zero`,
   `finite_fixedPoints_languageShiftCA_of_le_one`, `singleThreeOneConfig`,
   `isFixedPt_singleThreeOneConfig_of_two_le`, `infinite_fixedPoints_languageShiftCA_of_two_le`,
   `infinite_fixedPoints_languageShiftCA_iff`.
-* `arXiv:2304.01229v1`, Section 4 (l. 806–808): `isStrictlyTemporallyPeriodic_languageShiftCA_iff`,
+* `arXiv:2304.01229v2`, Section 4 (l. 806–808): `isStrictlyTemporallyPeriodic_languageShiftCA_iff`,
   `not_isStrictlyTemporallyPeriodic_languageShiftCA_of_le_one`,
   `not_isSpatiallyPeriodic_singleThreeOneConfig`,
   `isStrictlyTemporallyPeriodic_singleThreeOneConfig_of_two_le`,
@@ -104,7 +104,7 @@ neighborhood count reaches the threshold `Pz` or `Pe`.
 
 ## Formalization Notes
 
-* `arXiv:2304.01229v1`, Section 3.2 (l. 618): the introductory prose statement that the
+* `arXiv:2304.01229v2`, Section 3.2 (l. 618): the introductory prose statement that the
   cellular automaton $K$ admits infinitely many fixed points requires at least one threshold
   parameter to be at least `2` (`2 ≤ Pz ∨ 2 ≤ Pe`, proved in
   `infinite_fixedPoints_languageShiftCA_iff`). When `Pz ≤ 1` and `Pe ≤ 1`, every fixed point of
@@ -112,7 +112,7 @@ neighborhood count reaches the threshold `Pz` or `Pe`.
   is finite with at most four elements (`finite_fixedPoints_languageShiftCA_of_le_one`), and at
   `(Pz, Pe) = (0, 0)` the constant configuration `allThreeConfig` is the unique fixed point
   (`fixedPoints_languageShiftCA_zero_zero`).
-* `arXiv:2304.01229v1`, Section 4 (l. 806–808): the concluding summary states that the
+* `arXiv:2304.01229v2`, Section 4 (l. 806–808): the concluding summary states that the
   cellular automaton has no strictly temporally periodic points for any values of `Pz` and `Pe`.
   Proposition 6 in Section 3.1 (l. 570–602) establishes that no configuration has minimal temporal
   period `p ≥ 2` (`not_isStrictlyPeriodic_languageShiftCA`,

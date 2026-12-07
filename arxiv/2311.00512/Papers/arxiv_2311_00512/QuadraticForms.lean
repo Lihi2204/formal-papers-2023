@@ -30,7 +30,7 @@ import TauCeti.LinearAlgebra.QuadraticForm.Radical
 
 This module formalizes Section 2 (and the Negative Latin Square parameter definition from
 Section 1) of Davis, Huczynska, Johnson, and Polhill, *"Denniston partial difference sets exist
-in the odd prime case"* (`arXiv:2311.00512v1`), proved entirely under standard Lean axioms.
+in the odd prime case"* (`arXiv:2311.00512v3`), proved entirely under standard Lean axioms.
 
 ## Main declarations
 

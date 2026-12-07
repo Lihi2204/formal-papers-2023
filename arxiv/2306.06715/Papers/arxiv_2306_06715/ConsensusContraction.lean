@@ -10,7 +10,12 @@ module
    original authors is implied. See README.md.
 -/
 
+public import PaperLib.Optimization.FirstOrder.Smoothness
+public import PaperLib.Probability.MarkovChain.FiniteMixing
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Papers.arxiv_2306_06715.Defs
+
+import Papers.arxiv_2306_06715.UsefulBounds
 
 /-!
 # Deterministic Optimization Progress and Consensus Contraction for FedDec
@@ -28,7 +33,7 @@ Establishes the deterministic algebraic and geometric steps underlying Appendix 
 
 ## Main declarations
 
-- **Deterministic one-step optimization progress (`\label{lem:bound_avg_to_optim}` steps)**:
+- **Deterministic one-step optimization progress (Lemma 1 steps)**:
   - `Papers.arxiv_2306_06715.norm_avg_grad_sq_le`:
     $\|\frac{1}{n}\sum_i \nabla F_i(\mathbf{z}_i)\|^2 \le \frac{1}{n}\sum_i 2L(F_i(\mathbf{z}_i) -
     F_i(\mathbf{z}_i^*))$.
@@ -39,8 +44,7 @@ Establishes the deterministic algebraic and geometric steps underlying Appendix 
     2\eta \frac{1}{n}\sum_i(F_i(\mathbf{z}_i) - F_i(\mathbf{z}^*))$ for $0 \le \eta \le 1/(4L)$.
   - `Papers.arxiv_2306_06715.bound_avg_to_optim_pointwise`: deterministic contraction of
     $\|\overline{\mathbf{z}} - \mathbf{z}^* - \frac{\eta}{n}\sum_i \nabla F_i(\mathbf{z}_i)\|^2$.
-- **Deterministic consensus contraction & drift recurrence (`\label{lem:bound_local_to_avg_z}`,
-  `\label{lem:difference_averages}` steps)**:
+- **Deterministic consensus contraction & drift recurrence (Lemmas 2–3 steps)**:
   - `Papers.arxiv_2306_06715.sum_norm_fedDecMix_sub_avg_sq_eq`: coordinatewise quadratic-form
     identity for symmetric doubly-stochastic mixing.
   - `Papers.arxiv_2306_06715.sum_coord_quad_le_secondEigenvalueAbs`: coordinatewise spectral-gap
@@ -54,9 +58,8 @@ Establishes the deterministic algebraic and geometric steps underlying Appendix 
 
 ## Source correspondence
 
-- `versions/arxiv/8_A2_proofs.tex` (`\label{eq:term_1}`, lines
-  25–76 for `\label{lem:bound_avg_to_optim}`; lines 98–150 for `\label{lem:bound_local_to_avg_z}`;
-  lines 154–165 for `\label{lem:difference_averages}`).
+- `versions/arxiv/8_A2_proofs.tex` (eq. (15), lines 25–76 for Lemma 1; lines 98–150 for Lemma 2;
+  lines 154–165 for Lemma 3).
 
 ## Formalization Notes
 
@@ -103,7 +106,7 @@ private lemma norm_avg_sq_le {n : ℕ} [NeZero n] {E : Type*} [NormedAddCommGrou
   have hmul := mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr hn_pos.le)
   rwa [← mul_assoc, inv_mul_cancel₀ hn_pos.ne', one_mul] at hmul
 
-/-- Squared norm bound on the agent-averaged gradient (`\eqref{eq:bound_norm_grad_Fi}`,
+/-- Squared norm bound on the agent-averaged gradient (eq. (16),
 `8_A2_proofs.tex:33-38`): for `L`-smooth local objectives `F i` with global minimizers
 `zLocalStar i`, `‖(n : ℝ)⁻¹ • ∑ i, gradient (F i) (z i)‖ ^ 2` is at most
 `(n : ℝ)⁻¹ * ∑ i, 2 * L * (F i (z i) - F i (zLocalStar i))`. -/
@@ -601,16 +604,24 @@ private lemma drift_unroll_X {H n : ℕ} {α G : ℝ} (hα : 0 ≤ α) {η DZ DX
   push_cast
   linarith
 
+private lemma stepsize_nonneg_of_anti_step {H : ℕ} {η : ℕ → ℝ}
+    (hη_anti : ∀ ⦃s₁ s₂⦄, 1 ≤ s₁ → s₁ ≤ s₂ → η s₂ ≤ η s₁)
+    (hη_step : ∀ s, 1 ≤ s → η s ≤ 2 * η (s + H)) :
+    ∀ s, 1 ≤ s → 0 ≤ η s := fun s hs ↦ by
+  have h1 : η s ≤ 2 * η (s + H) := hη_step s hs
+  have h2 : η (s + H) ≤ η s := hη_anti hs (Nat.le_add_right s H)
+  linarith
+
 private lemma stepsize_sq_tb_le {H : ℕ} {η : ℕ → ℝ}
-    (hη_nonneg : ∀ s, 1 ≤ s → 0 ≤ η s)
     (hη_anti : ∀ ⦃s₁ s₂⦄, 1 ≤ s₁ → s₁ ≤ s₂ → η s₂ ≤ η s₁)
     (hη_step : ∀ s, 1 ≤ s → η s ≤ 2 * η (s + H))
     {tb t : ℕ} (htb : 1 ≤ tb) (ht : 1 ≤ t) (hle : t ≤ tb + H) :
     (η tb) ^ 2 ≤ 4 * (η t) ^ 2 := by
+  have hη_nn := stepsize_nonneg_of_anti_step hη_anti hη_step tb htb
   have h1 : η tb ≤ 2 * η (tb + H) := hη_step tb htb
   have h2 : η (tb + H) ≤ η t := hη_anti ht hle
   have hle2 : η tb ≤ 2 * η t := by linarith
-  have hsq := pow_le_pow_left₀ (hη_nonneg tb htb) hle2 2
+  have hsq := pow_le_pow_left₀ hη_nn hle2 2
   linarith [show (2 * η t) ^ 2 = 4 * (η t) ^ 2 by ring]
 
 /-- Consensus drift recurrence for the post-broadcast iterate sequence `DZ`
@@ -620,7 +631,6 @@ private lemma stepsize_sq_tb_le {H : ℕ} {η : ℕ → ℝ}
 every `t ≥ 1` satisfies `DZ t ≤ (η t) ^ 2 * 4 * α * H * n * G ^ 2`. -/
 theorem consensus_drift_recurrence_Z {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (hα : 0 ≤ α)
     {η DZ DX : ℕ → ℝ}
-    (hη_nonneg : ∀ s, 1 ≤ s → 0 ≤ η s)
     (hη_anti : ∀ ⦃s₁ s₂⦄, 1 ≤ s₁ → s₁ ≤ s₂ → η s₂ ≤ η s₁)
     (hη_step : ∀ s, 1 ≤ s → η s ≤ 2 * η (s + H))
     (hDZ1 : DZ 1 = 0)
@@ -628,6 +638,7 @@ theorem consensus_drift_recurrence_Z {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (h�
     (hDZ_not_dvd : ∀ t, 2 ≤ t → ¬ H ∣ t → DZ t = DX t)
     (hstep : ∀ s, 1 ≤ s → DX (s + 1) ≤ DZ s + α * (η s) ^ 2 * (n : ℝ) * G ^ 2) :
     ∀ t, 1 ≤ t → DZ t ≤ (η t) ^ 2 * 4 * α * (H : ℝ) * (n : ℝ) * G ^ 2 := by
+  have hη_nonneg := stepsize_nonneg_of_anti_step hη_anti hη_step
   have hC : 0 ≤ α * (n : ℝ) * G ^ 2 := by positivity
   intro t ht
   rcases eq_or_lt_of_le ht with rfl | ht2
@@ -645,7 +656,7 @@ theorem consensus_drift_recurrence_Z {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (h�
         have hunroll := drift_unroll_Z hα hη_nonneg hη_anti hDZ_not_dvd hstep le_rfl hDZ1 k hnodvd
         rw [htk] at hunroll
         have hkH : (k : ℝ) ≤ (H : ℝ) := by exact_mod_cast (by omega : k ≤ H)
-        have hη_sq := stepsize_sq_tb_le hη_nonneg hη_anti hη_step le_rfl ht (by omega : t ≤ 1 + H)
+        have hη_sq := stepsize_sq_tb_le hη_anti hη_step le_rfl ht (by omega : t ≤ 1 + H)
         have h1 : (k : ℝ) * (η 1) ^ 2 ≤ (H : ℝ) * (4 * (η t) ^ 2) :=
           mul_le_mul hkH hη_sq (sq_nonneg _) (Nat.cast_nonneg H)
         have h2 := mul_le_mul_of_nonneg_right h1 hC
@@ -678,7 +689,7 @@ theorem consensus_drift_recurrence_Z {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (h�
           (by omega : 1 ≤ tb) hDZ_tb k hnodvd
         rw [htb_eq] at hunroll
         have hkH : (k : ℝ) ≤ (H : ℝ) := by exact_mod_cast hk_lt.le
-        have hη_sq := stepsize_sq_tb_le hη_nonneg hη_anti hη_step
+        have hη_sq := stepsize_sq_tb_le hη_anti hη_step
           (by omega : 1 ≤ tb) ht (by omega : t ≤ tb + H)
         have h1 : (k : ℝ) * (η tb) ^ 2 ≤ (H : ℝ) * (4 * (η t) ^ 2) :=
           mul_le_mul hkH hη_sq (sq_nonneg _) (Nat.cast_nonneg H)
@@ -691,7 +702,6 @@ synchronization rounds `H ∣ t` (`2 ≤ t`, `8_A2_proofs.tex:150, 164`):
 `DX t ≤ (η t) ^ 2 * 4 * α * H * n * G ^ 2`. -/
 theorem consensus_drift_recurrence_X {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (hα : 0 ≤ α)
     {η DZ DX : ℕ → ℝ}
-    (hη_nonneg : ∀ s, 1 ≤ s → 0 ≤ η s)
     (hη_anti : ∀ ⦃s₁ s₂⦄, 1 ≤ s₁ → s₁ ≤ s₂ → η s₂ ≤ η s₁)
     (hη_step : ∀ s, 1 ≤ s → η s ≤ 2 * η (s + H))
     (hDZ1 : DZ 1 = 0)
@@ -699,6 +709,7 @@ theorem consensus_drift_recurrence_X {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (h�
     (hDZ_not_dvd : ∀ t, 2 ≤ t → ¬ H ∣ t → DZ t = DX t)
     (hstep : ∀ s, 1 ≤ s → DX (s + 1) ≤ DZ s + α * (η s) ^ 2 * (n : ℝ) * G ^ 2) :
     ∀ t, 2 ≤ t → H ∣ t → DX t ≤ (η t) ^ 2 * 4 * α * (H : ℝ) * (n : ℝ) * G ^ 2 := by
+  have hη_nonneg := stepsize_nonneg_of_anti_step hη_anti hη_step
   have hC : 0 ≤ α * (n : ℝ) * G ^ 2 := by positivity
   intro t ht2 hdvd
   rcases eq_or_lt_of_le hH with hH1 | hH2
@@ -713,7 +724,7 @@ theorem consensus_drift_recurrence_X {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (h�
       · exact hDZ_dvd s hs2 (one_dvd s)
     have hst := hstep s hs1
     rw [hts, hDZ_s, zero_add] at hst
-    have hη_sq := stepsize_sq_tb_le hη_nonneg hη_anti hη_step hs1 (by omega : 1 ≤ t)
+    have hη_sq := stepsize_sq_tb_le hη_anti hη_step hs1 (by omega : 1 ≤ t)
       (by omega : t ≤ s + 1)
     have hmul := mul_le_mul_of_nonneg_right hη_sq hC
     push_cast
@@ -736,7 +747,7 @@ theorem consensus_drift_recurrence_X {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (h�
         (by omega : 1 ≤ k) hnodvd
       rw [hHk] at hunroll
       have hkH : (k : ℝ) ≤ (H : ℝ) := by exact_mod_cast (by omega : k ≤ H)
-      have hη_sq := stepsize_sq_tb_le hη_nonneg hη_anti hη_step le_rfl (by omega : 1 ≤ H)
+      have hη_sq := stepsize_sq_tb_le hη_anti hη_step le_rfl (by omega : 1 ≤ H)
         (by omega : H ≤ 1 + H)
       have h1 : (k : ℝ) * (η 1) ^ 2 ≤ (H : ℝ) * (4 * (η H) ^ 2) :=
         mul_le_mul hkH hη_sq (sq_nonneg _) (Nat.cast_nonneg H)
@@ -761,7 +772,7 @@ theorem consensus_drift_recurrence_X {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (h�
       have hunroll := drift_unroll_X hα hη_nonneg hη_anti hDZ_not_dvd hstep
         (by omega : 1 ≤ tb) hDZ_tb hH hnodvd
       rw [htb_eq] at hunroll
-      have hη_sq := stepsize_sq_tb_le hη_nonneg hη_anti hη_step
+      have hη_sq := stepsize_sq_tb_le hη_anti hη_step
         (by omega : 1 ≤ tb) (by omega : 1 ≤ H * q) (by omega : H * q ≤ tb + H)
       have h1 : (H : ℝ) * (η tb) ^ 2 ≤ (H : ℝ) * (4 * (η (H * q)) ^ 2) :=
         mul_le_mul_of_nonneg_left hη_sq (Nat.cast_nonneg H)
@@ -774,7 +785,6 @@ theorem consensus_drift_recurrence_X {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (h�
 `(η t) ^ 2 * 4 * α * H * n * G ^ 2`. -/
 theorem consensus_drift_recurrence {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (hα : 0 ≤ α)
     {η DZ DX : ℕ → ℝ}
-    (hη_nonneg : ∀ s, 1 ≤ s → 0 ≤ η s)
     (hη_anti : ∀ ⦃s₁ s₂⦄, 1 ≤ s₁ → s₁ ≤ s₂ → η s₂ ≤ η s₁)
     (hη_step : ∀ s, 1 ≤ s → η s ≤ 2 * η (s + H))
     (hDZ1 : DZ 1 = 0)
@@ -783,8 +793,8 @@ theorem consensus_drift_recurrence {H n : ℕ} (hH : 1 ≤ H) {α G : ℝ} (hα 
     (hstep : ∀ s, 1 ≤ s → DX (s + 1) ≤ DZ s + α * (η s) ^ 2 * (n : ℝ) * G ^ 2) :
     (∀ t, 1 ≤ t → DZ t ≤ (η t) ^ 2 * 4 * α * (H : ℝ) * (n : ℝ) * G ^ 2) ∧
       (∀ t, 2 ≤ t → H ∣ t → DX t ≤ (η t) ^ 2 * 4 * α * (H : ℝ) * (n : ℝ) * G ^ 2) :=
-  ⟨consensus_drift_recurrence_Z hH hα hη_nonneg hη_anti hη_step hDZ1 hDZ_dvd hDZ_not_dvd hstep,
-   consensus_drift_recurrence_X hH hα hη_nonneg hη_anti hη_step hDZ1 hDZ_dvd hDZ_not_dvd hstep⟩
+  ⟨consensus_drift_recurrence_Z hH hα hη_anti hη_step hDZ1 hDZ_dvd hDZ_not_dvd hstep,
+   consensus_drift_recurrence_X hH hα hη_anti hη_step hDZ1 hDZ_dvd hDZ_not_dvd hstep⟩
 
 end ConsensusContraction
 

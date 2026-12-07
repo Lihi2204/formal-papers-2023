@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruizhong Wei, "Combinatorial Analysis of
-   Coded Caching Schemes", arXiv:2311.15178 (v1), https://arxiv.org/abs/2311.15178. Original
+   Coded Caching Schemes", arXiv:2311.15178 (v2), https://arxiv.org/abs/2311.15178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -60,7 +60,7 @@ general empty-cell sharing and maximum-frequency bounds. (The $F = 5$ cases are 
 
 ## Source correspondence
 
-Corresponds to `optimal-4.tex` (`arXiv:2311.15178v1`), Section 4.1
+Corresponds to `optimal-4.tex` (`arXiv:2311.15178v2`), Section 4.1
 (`$s(F,K,Z)$ for small $F$`, lines 889–1110):
 * Lemma `\label{l.share}` (lines 904–911): `Papers.arxiv_2311_15178.sharesEmptyCell`,
   `Papers.arxiv_2311_15178.sharedSymbols`, `Papers.arxiv_2311_15178.card_sharedSymbols_le_sub`,
@@ -84,7 +84,7 @@ Corresponds to `optimal-4.tex` (`arXiv:2311.15178v1`), Section 4.1
 
 ## Formalization Notes
 
-In Example `\label{e.553}` (left $5 \times 5$ grid, lines 967–979 of `arXiv:2311.15178v1`),
+In Example `\label{e.553}` (left $5 \times 5$ grid, lines 967–979 of `arXiv:2311.15178v2`),
 symbol `1` is placed at $(0, 0)$ and $(4, 2)$ while symbol `3` (rather than an empty cell) is
 placed at $(0, 2)$, violating condition 4 of Definition `\label{def-PDA}`. The valid replacement
 array `example44Left` establishes the stated value $s(5, 5, 3) = 4$.

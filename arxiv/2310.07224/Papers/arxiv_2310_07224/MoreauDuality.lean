@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jake Roth, Ying Cui, "On $O(n)$ Algorithms
-   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v1),
+   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v2),
    https://arxiv.org/abs/2310.07224, DOI: https://doi.org/10.1007/s12532-024-00273-9. Original
    paper Copyright (c) 2024 Jake Roth, Ying Cui, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2310_07224.Formulations
 
 Moreau–Yosida proximal decomposition, closed-form Fenchel conjugate, and dual-cone projection
 characterization for the top-$k$-sum sublevel set from Section 2.1 of Jake Roth and Ying Cui,
-*On $O(n)$ Algorithms for Projection onto the Top-$k$-sum Constraint* (`arXiv:2310.07224v1`):
+*On $O(n)$ Algorithms for Projection onto the Top-$k$-sum Constraint* (`arXiv:2310.07224v2`):
 
 1. **Proximal indicator and Moreau decomposition**: identification of `TauCeti.proximalMap` of
    `MonotoneOperator.indicatorEReal (topKSumBall n k r)` at unit step size with `projTopKSumBall`,
@@ -46,7 +46,7 @@ characterization for the top-$k$-sum sublevel set from Section 2.1 of Jake Roth 
 
 ## Source correspondence
 
-Read against `topksum.tex` (`arXiv:2310.07224v1`):
+Read against `topksum.tex` (`arXiv:2310.07224v2`):
 
 - Section 2.1, Moreau decomposition and support function (`\label{lem:conjugate_unsorted}` and
   dual projection / KKT LCP formulation on lines 564–566): `proximalMap_indicator_topKSumBall`,

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eyvindur A. Palsson, Edward Yu, "On Optimal
-   Point Sets Determining Distinct Triangles", arXiv:2308.13107 (v1),
-   https://arxiv.org/abs/2308.13107v1, DOI: https://doi.org/10.37236/12360. Original paper
+   Point Sets Determining Distinct Triangles", arXiv:2308.13107 (v2),
+   https://arxiv.org/abs/2308.13107v2, DOI: https://doi.org/10.37236/12360. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2308_13107.Defs
 
 Formalization of Section 2 (`\label{lem.case-splitter}` and `\label{lem.hexagon-regularizer}`)
 together with the regular-hexagon distinct-triangle baseline (`distinctTriangleCount = 3`) and
-diameter-endpoint normalization helpers for `arXiv:2308.13107v1`.
+diameter-endpoint normalization helpers for `arXiv:2308.13107v2`.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ diameter-endpoint normalization helpers for `arXiv:2308.13107v1`.
 
 ## Source correspondence
 
-`DistinctTriangles.tex` (`arXiv:2308.13107v1`):
+`DistinctTriangles.tex` (`arXiv:2308.13107v2`):
 * Section 2: `case_splitter_order`, `case_splitter`,
   `case_splitter_quad_shapes`.
 * Section 2: `distinctTriangleCount_regular_six`,

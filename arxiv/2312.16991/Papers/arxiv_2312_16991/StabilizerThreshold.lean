@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuanchen Zhao, Dong E. Liu, "Extracting
    Error Thresholds through the Framework of Approximate Quantum Error Correction Condition",
-   arXiv:2312.16991 (v1), https://arxiv.org/abs/2312.16991, DOI:
+   arXiv:2312.16991 (v2), https://arxiv.org/abs/2312.16991, DOI:
    https://doi.org/10.1103/PhysRevResearch.6.043258. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -32,7 +32,7 @@ witness. All results are proved under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Yuanchen Zhao and Dong E. Liu, *"Extracting Error Thresholds through the Framework
-of Approximate Quantum Error Correction Condition"*, `arXiv:2312.16991v1`, Main Text Lemma 2,
+of Approximate Quantum Error Correction Condition"*, `arXiv:2312.16991v2`, Main Text Lemma 2,
 Eq. (11), Theorem 2, Remark (p. 425), and Supplemental Information Secs. SII.C–SII.D
 (Eqs. S46–S61, S65, Theorem 3).
 -/

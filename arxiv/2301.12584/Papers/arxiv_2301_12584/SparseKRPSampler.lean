@@ -27,13 +27,17 @@ under standard Lean axioms:
    `SparseKRPSampler.sampleBatchLowMem_least_squares_guarantee`)**: drawing `J` samples via
    `ks.sampleBatch J` or low-memory `ks.sampleBatchLowMem J` from `krpBatchMeasure J N` achieves
    `(1 + ε)` Frobenius optimality with probability at least `1 - δ`.
-2. **End-to-end Corollary A.1 complexity bounds (`sparseKrpConstructOps`,
-   `sparseKrpStorageScalars`, `sparseKrpSampleBatchOps`, `sparseKrpScratchScalars`,
-   `sparse_input_krp_modification`)**: explicit non-asymptotic and `Asymptotics.IsBigO` bounds for
-   construction (`O(R ∑_j nnz(U_j))`), persistent storage (`≤ 4 ∑_j nnz(U_j)` matching
+2. **End-to-end Corollary A.1 complexity, instrumented execution cost, and `IsBigO` bounds
+   (`sparseKrpConstructOps`, `sparseKrpStorageScalars`, `sparseKrpSampleBatchOps`,
+   `sparseKrpScratchScalars`, `constructSparseKRPSamplerWithCost`,
+   `SparseKRPSampler.updateEntryWithCost`, `SparseKRPSampler.sampleBatchLowMemWithCost`,
+   `sparse_input_krp_modification`)**: explicit non-asymptotic, `Asymptotics.IsBigO` (including
+   unguarded `1 + log` forms), and executed operation-count bounds for construction
+   (`O(R ∑_j nnz(U_j))`), persistent storage (`≤ 4 ∑_j nnz(U_j)` matching
    `∑_j (ks.Z j).storageScalars`), `J`-draw batch sampling
-   (`O(N R^3 + J ∑_k R^2 log max(I_k, R))`), scratch space (`O(R^3)`), and single-entry path
-   updates (`O(R log(I_j / R))`), together with arbitrary-subfamily and low-memory guarantees.
+   (`O(N R^3 + J ∑_k R^2 log max(I_k, R))`), scratch space (`O(R^3)`), and single-entry updates
+   (`O(R log(I_j / R))` under `U_j[r, c] ≠ 0 ∨ u_hat = 0`, or `O(R nnz(U_j))` rebuild fallback on
+   zero-to-nonzero leaf overflow), together with arbitrary-subfamily and low-memory guarantees.
 3. **Concrete non-degenerate sparse KRP witness (`sparseKrpWitness_verification`)**: `N = 2`,
    `R = 2`, `I = ![8, 4]` sparse factor matrices simultaneously exercising multi-leaf (`L_0 = 3`),
    single-leaf zero-stored-Gram (`L_1 = 1`, `rootGram = none`), exact persistent storage
@@ -42,25 +46,32 @@ under standard Lean axioms:
 ## Main declarations
 
 - `Papers.arxiv_2301_12584.SparseKRPSampler.sampleBatch_least_squares_guarantee`,
-  `SparseKRPSampler.sampleBatchLowMem_least_squares_guarantee`.
+  `SparseKRPSampler.sampleBatchLowMem_least_squares_guarantee`, `SparseKRPSampler.depthBound`.
 - `Papers.arxiv_2301_12584.sparseKrpConstructOps`, `sparseKrpStorageScalars`,
   `constructSparseKRPSampler_storageScalars`, `sparseKrpSampleBatchOps`, `sparseKrpScratchScalars`,
-  `sparseKrpConstructOps_isBigO`, `sparseKrpStorageScalars_isBigO`,
-  `sparseKrpSampleBatchOps_isBigO`, `sparseKrpScratchScalars_isBigO`,
+  `constructSparseKRPSamplerWithCost`, `SparseKRPSampler.updateEntryWithCost`,
+  `SparseKRPSampler.sampleBatchLowMemWithCost`, `sparseKrpConstructOps_isBigO`,
+  `sparseKrpStorageScalars_isBigO`, `sparseKrpSampleBatchOps_isBigO`,
+  `sparseKrpSampleBatchOps_isBigO_oneAdd`, `sparseKrpScratchScalars_isBigO`,
   `sparseKrpSingleUpdateOps_isBigO`, `sparseKrpSingleUpdateOps_isBigO_atTop`,
-  `sparse_input_krp_modification`.
+  `sparseKrpSingleUpdateOps_isBigO_oneAdd`, `sparse_input_krp_modification`.
 - `Papers.arxiv_2301_12584.sparseKrpWitnessU1`, `sparseKrpWitnessDims`,
   `sparseKrpWitnessFactors`, `sparseKrpWitnessSampler`, `sparseKrpWitness_verification`.
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Section 1 (Theorem 1.1 `\label{thm:main_krp_res}`, lines 194–203) &
-  Appendix A.8 (`\label{appendix:sparse_input_extension}`, Corollary A.1
-  `\label{cor:sparse_inputs}`, lines 1563–1664).
+- `neurips_2023.tex`, Section 1 (Theorem 1.1, lines 194–203) & Appendix A.8 (Corollary A.1,
+  lines 1563–1664).
 
 ## Formalization Notes
 
-None.
+- Single-entry updates (`SparseKRPSampler.updateEntryWithCost`) execute the in-place
+  `O(R log(I_j / R))` path update whenever leaf capacity `≤ R^2` is preserved (guaranteed under
+  `U j r c ≠ 0 ∨ u_hat = 0`), and fall back to rebuilding `Z j` in `O(R nnz(U_j))` on
+  zero-to-nonzero leaf overflow (`erratumSparseOverflow_witness` in `SparseSampler.lean`).
+- Unshifted `Real.log` asymptotic bounds (`sparseKrpSingleUpdateOps_isBigO` on `2 * R ≤ I`,
+  `sparseKrpSampleBatchOps_isBigO` on `2 ≤ max (I_k) R`) carry sharp positivity guards; the
+  shifted `1 + log` theorems (`*_isBigO_oneAdd`) hold for all positive dimensions.
 -/
 
 public section
@@ -365,6 +376,68 @@ theorem sparseKrpSampleBatchOps_isBigO {N : ℕ} :
             ((J : ℝ) * ∑ k : Fin N, (R : ℝ) ^ 2 * Real.log ((max (p.1 k) R : ℕ) : ℝ)) := by ring
   linarith
 
+/-- Unguarded `J`-sample batch time bound over `{0 < R ∧ ∀ k, 0 < I k}` using
+`1 + Real.log (max (I_k, R))` (removing the `2 ≤ max (I_k, R)` guard needed only when
+`I_k = R = 1`). -/
+theorem sparseKrpSampleBatchOps_isBigO_oneAdd {N : ℕ} :
+    (fun p : Σ (I : Fin N → ℕ) (R _J : ℕ), ∀ k : Fin N, Matrix (Fin (I k)) (Fin R) ℝ ↦
+      (sparseKrpSampleBatchOps p.2.2.2 p.2.2.1 : ℝ))
+      =O[𝓟 {p : Σ (I : Fin N → ℕ) (R _J : ℕ), ∀ k : Fin N, Matrix (Fin (I k)) (Fin R) ℝ |
+        0 < p.2.1 ∧ ∀ k : Fin N, 0 < p.1 k}]
+    (fun p : Σ (I : Fin N → ℕ) (R _J : ℕ), ∀ k : Fin N, Matrix (Fin (I k)) (Fin R) ℝ ↦
+      (N : ℝ) * (p.2.1 : ℝ) ^ 3 +
+        (p.2.2.1 : ℝ) * ∑ k : Fin N, (p.2.1 : ℝ) ^ 2 *
+          (1 + Real.log ((max (p.1 k) p.2.1 : ℕ) : ℝ))) := by
+  rw [Asymptotics.isBigO_principal]
+  refine ⟨28 * (3 / Real.log 2 + 1), fun p ⟨hR, _⟩ ↦ ?_⟩
+  set R := p.2.1
+  set J := p.2.2.1
+  set U := p.2.2.2
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have h3_pos : 0 < 3 / Real.log 2 := div_pos (by norm_num) hlog2_pos
+  have hnat : (sparseKrpSampleBatchOps U J : ℝ) ≤
+      28 * ((N : ℝ) * (R : ℝ) ^ 3 +
+        (J : ℝ) * ∑ k : Fin N, (R : ℝ) ^ 2 * ((Nat.clog 2 (max (p.1 k) R) : ℝ) + 1)) := by
+    exact_mod_cast sparseKrpSampleBatchOps_le U hR J
+  have hsum_le : (∑ k : Fin N, (R : ℝ) ^ 2 * ((Nat.clog 2 (max (p.1 k) R) : ℝ) + 1)) ≤
+      (3 / Real.log 2 + 1) *
+        ∑ k : Fin N, (R : ℝ) ^ 2 * (1 + Real.log ((max (p.1 k) R : ℕ) : ℝ)) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun k _ ↦ ?_
+    set M : ℕ := max (p.1 k) R
+    have hM1 : 1 ≤ M := le_trans hR (le_max_right _ _)
+    have hlog_nn : 0 ≤ Real.log (M : ℝ) := Real.log_nonneg (by exact_mod_cast hM1)
+    have hc : (Nat.clog 2 M : ℝ) + 1 ≤ (3 / Real.log 2 + 1) * (1 + Real.log (M : ℝ)) := by
+      by_cases hM2 : 2 ≤ M
+      · have hcl := clog_add_one_le_three_div_log_two hM2
+        nlinarith
+      · have hM_eq : M = 1 := by omega
+        rw [hM_eq]; norm_num; linarith
+    calc (R : ℝ) ^ 2 * ((Nat.clog 2 M : ℝ) + 1)
+        ≤ (R : ℝ) ^ 2 * ((3 / Real.log 2 + 1) * (1 + Real.log (M : ℝ))) :=
+          mul_le_mul_of_nonneg_left hc (sq_nonneg _)
+      _ = (3 / Real.log 2 + 1) * ((R : ℝ) ^ 2 * (1 + Real.log (M : ℝ))) := by ring
+  have hrhs_nn : 0 ≤ (N : ℝ) * (R : ℝ) ^ 3 +
+      (J : ℝ) * ∑ k : Fin N, (R : ℝ) ^ 2 * (1 + Real.log ((max (p.1 k) R : ℕ) : ℝ)) := by
+    refine add_nonneg (by positivity) (mul_nonneg (Nat.cast_nonneg J) ?_)
+    refine Finset.sum_nonneg fun k _ ↦ mul_nonneg (sq_nonneg _) ?_
+    linarith [Real.log_nonneg (by exact_mod_cast le_trans hR (le_max_right (p.1 k) R) :
+      (1 : ℝ) ≤ (max (p.1 k) R : ℕ))]
+  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg hrhs_nn]
+  have hpre_le : (N : ℝ) * (R : ℝ) ^ 3 ≤ (3 / Real.log 2 + 1) * ((N : ℝ) * (R : ℝ) ^ 3) := by
+    nlinarith [(by positivity : 0 ≤ (N : ℝ) * (R : ℝ) ^ 3)]
+  have hJ_le : (J : ℝ) * ∑ k : Fin N, (R : ℝ) ^ 2 * ((Nat.clog 2 (max (p.1 k) R) : ℝ) + 1) ≤
+      (3 / Real.log 2 + 1) *
+        ((J : ℝ) * ∑ k : Fin N, (R : ℝ) ^ 2 * (1 + Real.log ((max (p.1 k) R : ℕ) : ℝ))) := by
+    calc (J : ℝ) * ∑ k : Fin N, (R : ℝ) ^ 2 * ((Nat.clog 2 (max (p.1 k) R) : ℝ) + 1)
+        ≤ (J : ℝ) * ((3 / Real.log 2 + 1) *
+            ∑ k : Fin N, (R : ℝ) ^ 2 * (1 + Real.log ((max (p.1 k) R : ℕ) : ℝ))) :=
+          mul_le_mul_of_nonneg_left hsum_le (Nat.cast_nonneg J)
+      _ = (3 / Real.log 2 + 1) *
+            ((J : ℝ) * ∑ k : Fin N, (R : ℝ) ^ 2 * (1 + Real.log ((max (p.1 k) R : ℕ) : ℝ))) := by
+          ring
+  linarith
+
 /-- Temporary scalar scratch space used during loop-interchanged `SparseKRPSampler` batch sampling:
 one first-stage tree `E_k` (`storageScalars R R 1` scalars) plus `3 * R ^ 2` Gram and eigenvector
 workspace scalars. -/
@@ -400,7 +473,7 @@ theorem sparseKrpScratchScalars_le (R : ℕ) : sparseKrpScratchScalars R ≤ 5 *
 theorem sparseKrpScratchScalars_isBigO :
     (fun R : ℕ ↦ (sparseKrpScratchScalars R : ℝ)) =O[Filter.atTop] (fun R : ℕ ↦ (R : ℝ) ^ 3) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨5, Filter.Eventually.of_forall fun R ↦ ?_⟩
+  refine ⟨5, Filter.eventually_atTop.mpr ⟨0, fun R _ ↦ ?_⟩⟩
   have hle : (sparseKrpScratchScalars R : ℝ) ≤ 5 * (R : ℝ) ^ 3 := by
     exact_mod_cast sparseKrpScratchScalars_le R
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
@@ -495,17 +568,379 @@ theorem sparseKrpSingleUpdateOps_isBigO_atTop (R : ℕ)
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg hrhs_nn]
   exact hle
 
-/-- **Corollary A.1 (`\label{cor:sparse_inputs}`, Sparse-Input Khatri-Rao Modification)**:
+/-- Unguarded multivariate sparse single-entry update bound over `{0 < R}` with
+`1 + max 0 (Real.log (I / R))` (removing the `2 * R ≤ I` guard needed only for unshifted
+`Real.log (I / R)`). -/
+theorem sparseKrpSingleUpdateOps_isBigO_oneAdd :
+    (fun p : Σ (I R : ℕ), Matrix (Fin I) (Fin R) ℝ ↦ (sparseSingleUpdateOps p.2.2 : ℝ))
+      =O[𝓟 {p : Σ (I R : ℕ), Matrix (Fin I) (Fin R) ℝ | 0 < p.2.1}]
+    (fun p : Σ (I R : ℕ), Matrix (Fin I) (Fin R) ℝ ↦
+      (p.2.1 : ℝ) * (1 + max 0 (Real.log ((p.1 : ℝ) / (p.2.1 : ℝ))))) := by
+  rw [Asymptotics.isBigO_principal]
+  refine ⟨50 / Real.log 2, fun p hR ↦ ?_⟩
+  have hR_pos : (0 : ℝ) < (p.2.1 : ℝ) := Nat.cast_pos.mpr hR
+  have hlog_nn : 0 ≤ max 0 (Real.log ((p.1 : ℝ) / (p.2.1 : ℝ))) := le_max_left _ _
+  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
+  by_cases h2R : 2 * p.2.1 ≤ p.1
+  · have h1 := sparseSingleUpdateOps_le_real_log_div p.2.2 h2R
+    have hx2 : 2 ≤ (p.1 : ℝ) / (p.2.1 : ℝ) := (le_div_iff₀ hR_pos).mpr (by exact_mod_cast h2R)
+    have hlog_ge : 0 ≤ Real.log ((p.1 : ℝ) / (p.2.1 : ℝ)) := Real.log_nonneg (by linarith)
+    have hle1 : Real.log ((p.1 : ℝ) / (p.2.1 : ℝ)) ≤
+        1 + max 0 (Real.log ((p.1 : ℝ) / (p.2.1 : ℝ))) :=
+      le_trans (le_max_right _ _) (by linarith)
+    calc (sparseSingleUpdateOps p.2.2 : ℝ)
+        ≤ (50 / Real.log 2) * ((p.2.1 : ℝ) * Real.log ((p.1 : ℝ) / (p.2.1 : ℝ))) := h1
+      _ ≤ (50 / Real.log 2) *
+          ((p.2.1 : ℝ) * (1 + max 0 (Real.log ((p.1 : ℝ) / (p.2.1 : ℝ))))) := by
+          gcongr
+  · have hlt : p.1 < 2 * p.2.1 := not_le.mp h2R
+    have hK_le : (p.1 + p.2.1 - 1) / p.2.1 ≤ 2 := by
+      rw [Nat.div_le_iff_le_mul_add_pred hR]; omega
+    have hclog : Nat.clog 2 ((p.1 + p.2.1 - 1) / p.2.1) ≤ 1 :=
+      le_trans (Nat.clog_mono_right 2 hK_le) (by decide)
+    have hnat : sparseSingleUpdateOps p.2.2 ≤ 20 * p.2.1 := by
+      have := sparseSingleUpdateOps_le p.2.2; nlinarith
+    have h20_50 : (20 : ℝ) ≤ 50 / Real.log 2 := by
+      have hlog2_le : Real.log 2 ≤ 1 :=
+        (Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)).trans (by norm_num)
+      rw [le_div_iff₀ (Real.log_pos (by norm_num))]; nlinarith
+    have h1_le : (1 : ℝ) ≤ 1 + max 0 (Real.log ((p.1 : ℝ) / (p.2.1 : ℝ))) := by linarith
+    have hdiv_nn : 0 ≤ (50 : ℝ) / Real.log 2 :=
+      div_nonneg (by norm_num) (Real.log_pos (by norm_num)).le
+    calc (sparseSingleUpdateOps p.2.2 : ℝ)
+        ≤ 20 * (p.2.1 : ℝ) := by exact_mod_cast hnat
+      _ ≤ (50 / Real.log 2) * (p.2.1 : ℝ) := mul_le_mul_of_nonneg_right h20_50 hR_pos.le
+      _ ≤ (50 / Real.log 2) *
+          ((p.2.1 : ℝ) * (1 + max 0 (Real.log ((p.1 : ℝ) / (p.2.1 : ℝ))))) :=
+        mul_le_mul_of_nonneg_left
+          (by simpa using mul_le_mul_of_nonneg_left h1_le hR_pos.le) hdiv_nn
+
+/-! ### Instrumented Execution Cost Wrappers for `SparseKRPSampler` -/
+
+/-- Tree depth invariant asserting every `ks.Z j` satisfies `SparseRowSampler.depthBound`. -/
+def SparseKRPSampler.depthBound {N R : ℕ} {I : Fin N → ℕ} (ks : SparseKRPSampler I R) : Prop :=
+  ∀ j : Fin N, (ks.Z j).depthBound
+
+/-- `constructSparseKRPSampler` satisfies `depthBound`. -/
+theorem constructSparseKRPSampler_depthBound {N R : ℕ} {I : Fin N → ℕ}
+    (U : ∀ j : Fin N, Matrix (Fin (I j)) (Fin R) ℝ)
+    (hI : ∀ j : Fin N, 0 < I j) (hR : 0 < R) :
+    (constructSparseKRPSampler U hI hR).depthBound := by
+  intro j
+  rw [constructSparseKRPSampler_Z]
+  exact buildSparseRowSampler_depthBound (U j) (hI j) hR
+
+/-- `SparseKRPSampler.updateEntry` preserves `depthBound` (in both no-overflow and overflow
+branches). -/
+theorem SparseKRPSampler.updateEntry_depthBound {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (hdb : ks.depthBound) (j : Fin N) (r : Fin (I j))
+    (c : Fin R) (u_hat : ℝ) : (ks.updateEntry j r c u_hat).depthBound := by
+  intro j'
+  rcases eq_or_ne j' j with rfl | hj
+  · rw [ks.updateEntry_Z_self]; exact (ks.Z j').updateEntry_depthBound (hdb j') r c u_hat
+  · rw [ks.updateEntry_Z_of_ne hj]; exact hdb j'
+
+/-- `SparseKRPSampler.updateFactor` preserves `depthBound`. -/
+theorem SparseKRPSampler.updateFactor_depthBound {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (hdb : ks.depthBound) (j : Fin N)
+    (U_new : Matrix (Fin (I j)) (Fin R) ℝ) : (ks.updateFactor j U_new).depthBound := by
+  intro j'
+  rcases eq_or_ne j' j with rfl | hj
+  · rw [ks.updateFactor_Z_self]
+    exact buildSparseRowSampler_depthBound U_new (ks.hI j') ks.hR
+  · rw [ks.updateFactor_Z_of_ne hj]; exact hdb j'
+
+/-- `SparseKRPSampler.restrictSubfamily` preserves `depthBound`. -/
+theorem SparseKRPSampler.restrictSubfamily_depthBound {M N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (hdb : ks.depthBound) (e : Fin M ↪ Fin N) :
+    (ks.restrictSubfamily e).depthBound := by
+  intro m
+  rw [ks.restrictSubfamily_Z]
+  exact hdb (e m)
+
+/-- Instrumented `constructSparseKRPSampler` pairing the constructed `SparseKRPSampler` with its
+executed construction operation count. -/
+noncomputable def constructSparseKRPSamplerWithCost {N R : ℕ} {I : Fin N → ℕ}
+    (U : ∀ j : Fin N, Matrix (Fin (I j)) (Fin R) ℝ)
+    (hI : ∀ j : Fin N, 0 < I j) (hR : 0 < R) : SparseKRPSampler I R × ℕ :=
+  (constructSparseKRPSampler U hI hR,
+    ∑ j : Fin N, (buildSparseRowSamplerWithCost (U j) (hI j) hR).2)
+
+/-- First component of `constructSparseKRPSamplerWithCost` equals `constructSparseKRPSampler`. -/
+@[simp]
+theorem constructSparseKRPSamplerWithCost_fst {N R : ℕ} {I : Fin N → ℕ}
+    (U : ∀ j : Fin N, Matrix (Fin (I j)) (Fin R) ℝ)
+    (hI : ∀ j : Fin N, 0 < I j) (hR : 0 < R) :
+    (constructSparseKRPSamplerWithCost U hI hR).1 = constructSparseKRPSampler U hI hR := by rfl
+
+/-- Executed construction cost of `constructSparseKRPSamplerWithCost` equals
+`sparseKrpConstructOps U ≤ 4 * R * ∑ j, matrixNnz (U j)`. -/
+theorem constructSparseKRPSamplerWithCost_snd_le {N R : ℕ} {I : Fin N → ℕ}
+    (U : ∀ j : Fin N, Matrix (Fin (I j)) (Fin R) ℝ)
+    (hI : ∀ j : Fin N, 0 < I j) (hR : 0 < R) :
+    (constructSparseKRPSamplerWithCost U hI hR).2 = sparseKrpConstructOps U ∧
+      (constructSparseKRPSamplerWithCost U hI hR).2 ≤ 4 * R * ∑ j : Fin N, matrixNnz (U j) := by
+  have heq : (constructSparseKRPSamplerWithCost U hI hR).2 = sparseKrpConstructOps U := by
+    dsimp only [constructSparseKRPSamplerWithCost]
+    rw [sparseKrpConstructOps_def]
+    exact Finset.sum_congr rfl fun j _ ↦ (buildSparseRowSamplerWithCost_snd_le (U j) (hI j) hR).1
+  exact ⟨heq, heq ▸ sparseKrpConstructOps_le U⟩
+
+/-- Instrumented single-entry update pairing `ks.updateEntry j r c u_hat` with its executed cost
+`(ks.Z j).updateEntryOps r c u_hat` (covering both in-place path update and overflow rebuild). -/
+noncomputable def SparseKRPSampler.updateEntryWithCost {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (j : Fin N) (r : Fin (I j)) (c : Fin R) (u_hat : ℝ) :
+    SparseKRPSampler I R × ℕ :=
+  (ks.updateEntry j r c u_hat, (ks.Z j).updateEntryOps r c u_hat)
+
+/-- First component of `ks.updateEntryWithCost` equals `ks.updateEntry`. -/
+@[simp]
+theorem SparseKRPSampler.updateEntryWithCost_fst {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (j : Fin N) (r : Fin (I j)) (c : Fin R) (u_hat : ℝ) :
+    (ks.updateEntryWithCost j r c u_hat).1 = ks.updateEntry j r c u_hat := by rfl
+
+/-- Under `ks.U j r c ≠ 0 ∨ u_hat = 0` and `ks.depthBound`, `ks.updateEntryWithCost` executes the
+in-place path update in `≤ 10 * R * (Nat.clog 2 ⌈I j / R⌉ + 1)` operations. -/
+theorem SparseKRPSampler.updateEntryWithCost_snd_of_no_overflow {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (hdb : ks.depthBound) (j : Fin N) (r : Fin (I j)) (c : Fin R)
+    (u_hat : ℝ) (hno : ks.U j r c ≠ 0 ∨ u_hat = 0) :
+    (ks.updateEntryWithCost j r c u_hat).2 ≤ 10 * R * (Nat.clog 2 ((I j + R - 1) / R) + 1) := by
+  have hno' : (ks.Z j).U r c ≠ 0 ∨ u_hat = 0 := by rwa [ks.hZ_U j]
+  simpa only [SparseKRPSampler.updateEntryWithCost, SparseRowSampler.updateEntryWithCost_snd]
+    using (ks.Z j).updateEntryWithCost_snd_of_no_overflow (hdb j) r c u_hat hno'
+
+/-- On zero-to-nonzero leaf overflow (`¬ (ks.Z j).tree.LeafCapacityPreserved (ks.U j) r c u_hat`),
+`ks.updateEntryWithCost` executes the rebuild fallback in `≤ 4 * R * (matrixNnz (ks.U j) + 1)`
+operations. -/
+theorem SparseKRPSampler.updateEntryWithCost_snd_of_overflow {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (j : Fin N) (r : Fin (I j)) (c : Fin R) (u_hat : ℝ)
+    (hovf : ¬ (ks.Z j).tree.LeafCapacityPreserved (ks.U j) r c u_hat) :
+    (ks.updateEntryWithCost j r c u_hat).2 ≤ 4 * R * (matrixNnz (ks.U j) + 1) := by
+  have hovf' : ¬ (ks.Z j).tree.LeafCapacityPreserved (ks.Z j).U r c u_hat := by
+    rwa [ks.hZ_U j]
+  have hle := ((ks.Z j).updateEntryWithCost_snd_of_overflow r c u_hat hovf').2
+  rw [SparseRowSampler.updateEntryWithCost_snd, ks.hZ_U j] at hle
+  exact hle
+
+/-- Instrumented single-mode transition of `SparseKRPSampler.krpStepUpdate`. -/
+noncomputable def SparseKRPSampler.krpStepUpdateWithCost {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) {k : ℕ} (hk : k < N) (E_k : RowSampler R R 1)
+    (st : KRPPrefix I k × (Fin R → ℝ)) (p : ℝ × ℝ) :
+    (KRPPrefix I (k + 1) × (Fin R → ℝ)) × ℕ :=
+  let hY := krpFutureGram_posSemidef ks.U ⟨k, hk⟩
+  let uRes := E_k.querySampleWithCost st.2 p.1
+  let h2 := fun r ↦ psdEigenvectorMatrix hY r uRes.1 * st.2 r
+  let tRes := (ks.Z ⟨k, hk⟩).querySampleWithCost h2 p.2
+  ((prefixSnoc hk st.1 tRes.1, st.2 * ks.U ⟨k, hk⟩ tRes.1), uRes.2 + tRes.2 + R)
+
+private theorem SparseKRPSampler.krpStepUpdateWithCost_fst {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) {k : ℕ} (hk : k < N) (E_k : RowSampler R R 1)
+    (st : KRPPrefix I k × (Fin R → ℝ)) (p : ℝ × ℝ) :
+    (ks.krpStepUpdateWithCost hk E_k st p).1 = ks.krpStepUpdate hk E_k st p := by
+  simp only [SparseKRPSampler.krpStepUpdateWithCost, SparseKRPSampler.krpStepUpdate_def,
+    RowSampler.querySampleWithCost_fst, SparseRowSampler.querySampleWithCost_fst]
+
+/-- Instrumented outer-mode loop-interchanged recursion of `SparseKRPSampler.sampleBatchLowMemAux`.
+-/
+noncomputable def SparseKRPSampler.sampleBatchLowMemAuxWithCost {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) :
+    ∀ (k : ℕ), k ≤ N → (Fin J → KRPPrefix I k × (Fin R → ℝ)) × ℕ
+  | 0, _ => (fun _ ↦ (prefixZero, 1), 0)
+  | k + 1, hk1 =>
+    let prev := ks.sampleBatchLowMemAuxWithCost J ω k (Nat.le_of_succ_le hk1)
+    let kFin : Fin N := ⟨k, hk1⟩
+    let E_res := buildRowSamplerWithCost
+      (psdScaledEigTranspose (krpFutureGram_posSemidef ks.U kFin))
+      (ks.factorGram kFin) (ks.factorGram_posSemidef kFin) Nat.one_pos ks.hR
+    let gramCost :=
+      if (ks.Z kFin).rootGram.isSome then 0 else 2 * R * matrixNnz (ks.U kFin)
+    let setupCost := gramCost + 3 * R ^ 3 + E_res.2
+    let steps := fun d ↦ ks.krpStepUpdateWithCost hk1 E_res.1 (prev.1 d) (ω d kFin)
+    (fun d ↦ (steps d).1, prev.2 + setupCost + ∑ d : Fin J, (steps d).2)
+
+private theorem SparseKRPSampler.sampleBatchLowMemAuxWithCost_fst {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) (k : ℕ) (hk : k ≤ N) :
+    (ks.sampleBatchLowMemAuxWithCost J ω k hk).1 = ks.sampleBatchLowMemAux J ω k hk := by
+  induction k with
+  | zero =>
+    rw [SparseKRPSampler.sampleBatchLowMemAux_zero]; rfl
+  | succ k ih =>
+    funext d
+    simp only [SparseKRPSampler.sampleBatchLowMemAuxWithCost,
+      SparseKRPSampler.sampleBatchLowMemAux_succ, buildRowSamplerWithCost_fst,
+      ← SparseKRPSampler.stage1Sampler_def, SparseKRPSampler.krpStepUpdateWithCost_fst]
+    rw [ih (Nat.le_of_succ_le hk)]
+
+/-- Instrumented low-memory `J`-sample sparse KRP batch query pairing `ks.sampleBatchLowMem J ω`
+with its executed scalar operation count. -/
+noncomputable def SparseKRPSampler.sampleBatchLowMemWithCost {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) :
+    (Fin J → ∀ k : Fin N, Fin (I k)) × ℕ :=
+  let res := ks.sampleBatchLowMemAuxWithCost J ω N le_rfl
+  (fun d ↦ prefixFullEquiv (res.1 d).1, res.2)
+
+/-- First component of `ks.sampleBatchLowMemWithCost J ω` equals `ks.sampleBatchLowMem J ω`. -/
+@[simp]
+theorem SparseKRPSampler.sampleBatchLowMemWithCost_fst {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) :
+    (ks.sampleBatchLowMemWithCost J ω).1 = ks.sampleBatchLowMem J ω := by
+  dsimp only [SparseKRPSampler.sampleBatchLowMemWithCost]
+  rw [ks.sampleBatchLowMem_def, ks.sampleBatchLowMemAuxWithCost_fst]
+
+private theorem SparseKRPSampler.sampleBatchLowMemAuxWithCost_snd_le {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (hdb : ks.depthBound) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ)
+    (k : ℕ) (hk : k ≤ N) :
+    (ks.sampleBatchLowMemAuxWithCost J ω k hk).2 ≤
+      k * (5 * R ^ 3 + buildOps R R 1) +
+        J * ∑ a : Fin N, if a.1 < k then
+          28 * (R ^ 2 * (Nat.clog 2 (max (I a) R) + 1)) else 0 := by
+  induction k with
+  | zero => simp [SparseKRPSampler.sampleBatchLowMemAuxWithCost]
+  | succ k ih =>
+    have hk_le : k ≤ N := Nat.le_of_succ_le hk
+    have ih' := ih hk_le
+    let kFin : Fin N := ⟨k, hk⟩
+    have hsetup :
+        (if (ks.Z kFin).rootGram.isSome then 0 else 2 * R * matrixNnz (ks.U kFin)) +
+          3 * R ^ 3 +
+          (buildRowSamplerWithCost
+            (psdScaledEigTranspose (krpFutureGram_posSemidef ks.U kFin))
+            (ks.factorGram kFin) (ks.factorGram_posSemidef kFin) Nat.one_pos ks.hR).2 ≤
+          5 * R ^ 3 + buildOps R R 1 := by
+      have hg : (if (ks.Z kFin).rootGram.isSome then 0 else 2 * R * matrixNnz (ks.U kFin)) ≤
+          2 * R ^ 3 := by
+        split_ifs with hsome
+        · exact Nat.zero_le _
+        · have hnone : (ks.Z kFin).rootGram = none := Option.not_isSome_iff_eq_none.mp hsome
+          exact (ks.singleLeaf_gram_ops_le kFin hnone).2.2
+      have hb := (buildRowSamplerWithCost_snd_le
+        (psdScaledEigTranspose (krpFutureGram_posSemidef ks.U kFin))
+        (ks.factorGram kFin) (ks.factorGram_posSemidef kFin) Nat.one_pos ks.hR).1
+      omega
+    have hstep (d : Fin J) :
+        (ks.krpStepUpdateWithCost hk
+          (buildRowSamplerWithCost
+            (psdScaledEigTranspose (krpFutureGram_posSemidef ks.U kFin))
+            (ks.factorGram kFin) (ks.factorGram_posSemidef kFin) Nat.one_pos ks.hR).1
+          ((ks.sampleBatchLowMemAuxWithCost J ω k hk_le).1 d) (ω d kFin)).2 ≤
+          28 * (R ^ 2 * (Nat.clog 2 (max (I kFin) R) + 1)) := by
+      dsimp only [SparseKRPSampler.krpStepUpdateWithCost]
+      set E_k := (buildRowSamplerWithCost
+        (psdScaledEigTranspose (krpFutureGram_posSemidef ks.U kFin))
+        (ks.factorGram kFin) (ks.factorGram_posSemidef kFin) Nat.one_pos ks.hR).1
+      have hE_tree : ∀ t, E_k.tree = some t → t.depth ≤ Nat.clog 2 ((R + 1 - 1) / 1) := by
+        dsimp only [E_k]; rw [buildRowSamplerWithCost_fst]
+        exact fun t ht ↦ buildRowSampler_tree_depth_le _ _ _ Nat.one_pos ks.hR ht
+      have hE := RowSampler.querySampleWithCost_snd_le E_k
+        ((ks.sampleBatchLowMemAuxWithCost J ω k hk_le).1 d).2 (ω d kFin).1 ks.hR hE_tree
+      simp only [Nat.add_sub_cancel, Nat.div_one, one_mul] at hE
+      have hZ := (ks.Z kFin).querySampleWithCost_snd_le (hdb kFin)
+        (fun r ↦ psdEigenvectorMatrix (krpFutureGram_posSemidef ks.U kFin) r
+          (E_k.querySampleWithCost ((ks.sampleBatchLowMemAuxWithCost J ω k hk_le).1 d).2
+            (ω d kFin).1).1 *
+          ((ks.sampleBatchLowMemAuxWithCost J ω k hk_le).1 d).2 r)
+        (ω d kFin).2
+      have hc1 : Nat.clog 2 R ≤ Nat.clog 2 (max (I kFin) R) :=
+        Nat.clog_mono_right 2 (le_max_right (I kFin) R)
+      have hc2 : Nat.clog 2 ((I kFin + R - 1) / R) ≤ Nat.clog 2 (max (I kFin) R) :=
+        Nat.clog_mono_right 2 (ceilDiv_le_max_local ks.hR)
+      have hR2 : R ≤ R ^ 2 := by nlinarith [ks.hR]
+      have hterm1 : 11 * (R ^ 2 * Nat.clog 2 R + R ^ 2) ≤
+          11 * (R ^ 2 * (Nat.clog 2 (max (I kFin) R) + 1)) := by
+        have : R ^ 2 * Nat.clog 2 R ≤ R ^ 2 * Nat.clog 2 (max (I kFin) R) :=
+          Nat.mul_le_mul_left _ hc1
+        nlinarith
+      have hterm2 : 16 * (R ^ 2 * Nat.clog 2 ((I kFin + R - 1) / R) + R ^ 2) ≤
+          16 * (R ^ 2 * (Nat.clog 2 (max (I kFin) R) + 1)) := by
+        have : R ^ 2 * Nat.clog 2 ((I kFin + R - 1) / R) ≤
+            R ^ 2 * Nat.clog 2 (max (I kFin) R) :=
+          Nat.mul_le_mul_left _ hc2
+        nlinarith
+      have hterm3 : R ≤ R ^ 2 * (Nat.clog 2 (max (I kFin) R) + 1) := by nlinarith
+      linarith
+    have hsum_d : (∑ d : Fin J,
+        (ks.krpStepUpdateWithCost hk
+          (buildRowSamplerWithCost
+            (psdScaledEigTranspose (krpFutureGram_posSemidef ks.U kFin))
+            (ks.factorGram kFin) (ks.factorGram_posSemidef kFin) Nat.one_pos ks.hR).1
+          ((ks.sampleBatchLowMemAuxWithCost J ω k hk_le).1 d) (ω d kFin)).2) ≤
+        J * (28 * (R ^ 2 * (Nat.clog 2 (max (I kFin) R) + 1))) := by
+      calc (∑ d : Fin J, _)
+          ≤ ∑ _d : Fin J, 28 * (R ^ 2 * (Nat.clog 2 (max (I kFin) R) + 1)) :=
+            Finset.sum_le_sum fun d _ ↦ hstep d
+        _ = J * (28 * (R ^ 2 * (Nat.clog 2 (max (I kFin) R) + 1))) := by simp
+    have hsum_split :
+        (∑ a : Fin N, if a.1 < k + 1 then 28 * (R ^ 2 * (Nat.clog 2 (max (I a) R) + 1)) else 0) =
+        (∑ a : Fin N, if a.1 < k then 28 * (R ^ 2 * (Nat.clog 2 (max (I a) R) + 1)) else 0) +
+          28 * (R ^ 2 * (Nat.clog 2 (max (I kFin) R) + 1)) := by
+      have hk_eq : ∀ a : Fin N,
+          (if a.1 < k + 1 then 28 * (R ^ 2 * (Nat.clog 2 (max (I a) R) + 1)) else 0) =
+          (if a.1 < k then 28 * (R ^ 2 * (Nat.clog 2 (max (I a) R) + 1)) else 0) +
+            (if a = kFin then 28 * (R ^ 2 * (Nat.clog 2 (max (I a) R) + 1)) else 0) := by
+        intro a
+        by_cases h1 : a.1 < k
+        · have hne : a ≠ kFin := fun h ↦ by subst h; simp [kFin] at h1
+          have h2 : a.1 < k + 1 := Nat.lt_succ_of_lt h1
+          simp [h1, h2, hne]
+        · by_cases h2 : a = kFin
+          · subst h2; simp [kFin]
+          · have h3 : ¬ (a.1 < k + 1) := by
+              intro hlt
+              have : a.1 = k := by omega
+              exact h2 (Fin.ext this)
+            simp [h1, h2, h3]
+      simp only [hk_eq, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+    dsimp only [SparseKRPSampler.sampleBatchLowMemAuxWithCost]
+    have htot := Nat.add_le_add (Nat.add_le_add ih' hsetup) hsum_d
+    have heq : k * (5 * R ^ 3 + buildOps R R 1) +
+        J * ∑ a : Fin N,
+          (if a.1 < k then 28 * (R ^ 2 * (Nat.clog 2 (max (I a) R) + 1)) else 0) +
+        (5 * R ^ 3 + buildOps R R 1) + J * (28 * (R ^ 2 * (Nat.clog 2 (max (I kFin) R) + 1))) =
+        (k + 1) * (5 * R ^ 3 + buildOps R R 1) +
+        J * ∑ a : Fin N,
+          (if a.1 < k + 1 then 28 * (R ^ 2 * (Nat.clog 2 (max (I a) R) + 1)) else 0) := by
+      rw [hsum_split]; ring
+    exact le_trans htot heq.le
+
+/-- Executed batch operation count of `ks.sampleBatchLowMemWithCost J ω` satisfies the Corollary
+A.1 bound `28 * (N * R^3 + J * ∑ k, R^2 * (Nat.clog 2 (max (I k) R) + 1))` under
+`ks.depthBound`. -/
+theorem SparseKRPSampler.sampleBatchLowMemWithCost_snd_le {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (hdb : ks.depthBound) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) :
+    (ks.sampleBatchLowMemWithCost J ω).2 ≤
+      28 * (N * R ^ 3 + J * ∑ k : Fin N, R ^ 2 * (Nat.clog 2 (max (I k) R) + 1)) := by
+  have haux := ks.sampleBatchLowMemAuxWithCost_snd_le hdb J ω N le_rfl
+  have hb1 : buildOps R R 1 ≤ 3 * R ^ 3 := by
+    calc buildOps R R 1 ≤ 3 * R * R ^ 2 := buildOps_le (I := R) (R := R) Nat.one_pos
+      _ = 3 * R ^ 3 := by ring
+  have hsetup : N * (5 * R ^ 3 + buildOps R R 1) ≤ 8 * (N * R ^ 3) := by
+    have : 5 * R ^ 3 + buildOps R R 1 ≤ 8 * R ^ 3 := by omega
+    calc N * (5 * R ^ 3 + buildOps R R 1) ≤ N * (8 * R ^ 3) := Nat.mul_le_mul_left N this
+      _ = 8 * (N * R ^ 3) := by ring
+  have hsum : (∑ a : Fin N, if a.1 < N then
+      28 * (R ^ 2 * (Nat.clog 2 (max (I a) R) + 1)) else 0) =
+      28 * ∑ a : Fin N, R ^ 2 * (Nat.clog 2 (max (I a) R) + 1) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun a _ ↦ by simp [a.2]
+  dsimp only [SparseKRPSampler.sampleBatchLowMemWithCost]
+  rw [hsum] at haux
+  nlinarith
+
+/-- **Corollary A.1 (Sparse-Input Khatri-Rao Modification)**:
 for sparse input matrices `U j ∈ ℝ^{I_j × R}` (`0 < I j`, `0 < R`), `constructSparseKRPSampler`
 produces `ks : SparseKRPSampler I R` achieving:
 1. Exact single-sample, `J`-sample low-memory batch, and arbitrary-subfamily product leverage-score
    distributions (`rowLeveragePMF`),
-2. Path-based single-entry updates (`ks.updateEntry`) preserving tree depth/segments when
-   `U j r c ≠ 0 ∨ u_hat = 0` in `≤ 10 * R * (Nat.clog 2 ((I j + R - 1) / R) + 1)` ops,
-3. Construction operations `sparseKrpConstructOps U ≤ 4 * R * ∑ j, matrixNnz (U j)`,
+2. Instrumented single-entry updates (`ks.updateEntryWithCost`) executing the in-place path update
+   (`depth` and `segments` preserved) in `≤ 10 * R * (Nat.clog 2 ⌈I j / R⌉ + 1)` ops when
+   `U j r c ≠ 0 ∨ u_hat = 0`, and falling back to `buildSparseRowSampler` in
+   `≤ 4 * R * (matrixNnz (U j) + 1)` ops on zero-to-nonzero leaf overflow,
+3. Instrumented construction `(constructSparseKRPSamplerWithCost U hI hR).2 ≤ 4 * R * ∑ j,
+   matrixNnz (U j)`,
 4. Persistent storage `∑ j, (ks.Z j).storageScalars = sparseKrpStorageScalars U ≤
    4 * ∑ j, matrixNnz (U j)`,
-5. Batch sampling ops `≤ 28 * (N * R ^ 3 + J * ∑ k, R ^ 2 * (Nat.clog 2 (max (I k) R) + 1))`, and
+5. Instrumented batch sampling ops
+   `≤ 28 * (N * R^3 + J * ∑ k, R^2 * (Nat.clog 2 (max (I k) R) + 1))`, and
 6. Sampling scratch space `sparseKrpScratchScalars R ≤ 5 * R ^ 3`. -/
 theorem sparse_input_krp_modification {N R : ℕ} {I : Fin N → ℕ}
     (U : ∀ j : Fin N, Matrix (Fin (I j)) (Fin R) ℝ)
@@ -523,22 +958,30 @@ theorem sparse_input_krp_modification {N R : ℕ} {I : Fin N → ℕ}
           Measure.pi fun _ : Fin J ↦ (rowLeveragePMF hSub).toMeasure) ∧
       (∀ (j : Fin N) (r : Fin (I j)) (c : Fin R) (u_hat : ℝ),
         (ks.updateEntry j r c u_hat).U = Function.update U j (matrixUpdateEntry (U j) r c u_hat) ∧
+        (ks.updateEntryWithCost j r c u_hat).1 = ks.updateEntry j r c u_hat ∧
         (U j r c ≠ 0 ∨ u_hat = 0 →
           ((ks.updateEntry j r c u_hat).Z j).tree.depth = (ks.Z j).tree.depth ∧
-          ((ks.updateEntry j r c u_hat).Z j).segments = (ks.Z j).segments) ∧
-        sparseSingleUpdateOps (U j) ≤ 10 * R * (Nat.clog 2 ((I j + R - 1) / R) + 1)) ∧
-      sparseKrpConstructOps U ≤ 4 * R * ∑ j : Fin N, matrixNnz (U j) ∧
+          ((ks.updateEntry j r c u_hat).Z j).segments = (ks.Z j).segments ∧
+          (ks.updateEntryWithCost j r c u_hat).2 ≤ 10 * R * (Nat.clog 2 ((I j + R - 1) / R) + 1)) ∧
+        (¬ (ks.Z j).tree.LeafCapacityPreserved (U j) r c u_hat →
+          (ks.updateEntryWithCost j r c u_hat).2 ≤ 4 * R * (matrixNnz (U j) + 1))) ∧
+      ((constructSparseKRPSamplerWithCost U hI hR).1 = ks ∧
+        (constructSparseKRPSamplerWithCost U hI hR).2 ≤ 4 * R * ∑ j : Fin N, matrixNnz (U j)) ∧
       ((∑ j : Fin N, (ks.Z j).storageScalars) = sparseKrpStorageScalars U ∧
         sparseKrpStorageScalars U ≤ 4 * ∑ j : Fin N, matrixNnz (U j)) ∧
-      (∀ J : ℕ, sparseKrpSampleBatchOps U J ≤
-        28 * (N * R ^ 3 + J * ∑ k : Fin N, R ^ 2 * (Nat.clog 2 (max (I k) R) + 1))) ∧
+      (∀ (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ),
+        (ks.sampleBatchLowMemWithCost J ω).1 = ks.sampleBatchLowMem J ω ∧
+        (ks.sampleBatchLowMemWithCost J ω).2 ≤
+          28 * (N * R ^ 3 + J * ∑ k : Fin N, R ^ 2 * (Nat.clog 2 (max (I k) R) + 1))) ∧
       sparseKrpScratchScalars R ≤ 5 * R ^ 3 := by
   let ks := constructSparseKRPSampler U hI hR
   have hU : ks.U = U := constructSparseKRPSampler_U U hI hR
+  have hdb : ks.depthBound := constructSparseKRPSampler_depthBound U hI hR
   refine ⟨ks, hU, fun hA ↦ ?_, fun e hSub J ↦ ?_, fun j r c u_hat ↦ ?_,
-    sparseKrpConstructOps_le U,
+    ⟨rfl, (constructSparseKRPSamplerWithCost_snd_le U hI hR).2⟩,
     ⟨constructSparseKRPSampler_storageScalars U hI hR, sparseKrpStorageScalars_le U⟩,
-    sparseKrpSampleBatchOps_le U hR, sparseKrpScratchScalars_le R⟩
+    fun J ω ↦ ⟨ks.sampleBatchLowMemWithCost_fst J ω,
+      ks.sampleBatchLowMemWithCost_snd_le hdb J ω⟩, sparseKrpScratchScalars_le R⟩
   · have hA' : krpFin ks.U ≠ 0 := by rwa [hU]
     have hone := ks.map_sampleOne_eq_rowLeveragePMF hA'
     have hbatch := ks.map_sampleBatchLowMem_eq_productMeasure hA'
@@ -550,10 +993,12 @@ theorem sparse_input_krp_modification {N R : ℕ} {I : Fin N → ℕ}
     have hsub_batch := ks.map_sampleSubfamilyBatch_eq_productMeasure e hSub' J
     have hpmf : rowLeveragePMF hSub' = rowLeveragePMF hSub := by ext i; simp [hU]
     simpa only [hpmf] using hsub_batch
-  · refine ⟨by rw [ks.updateEntry_U, hU], fun hno ↦ ?_, sparseSingleUpdateOps_le (U j)⟩
-    have hno' : ks.U j r c ≠ 0 ∨ u_hat = 0 := by rwa [hU]
-    obtain ⟨_, _, hdp, _, hsg⟩ := ks.updateEntry_of_no_overflow j r c u_hat hno'
-    exact ⟨hdp, hsg⟩
+  · refine ⟨by rw [ks.updateEntry_U, hU], rfl, fun hno ↦ ?_, fun hovf ↦ ?_⟩
+    · have hno' : ks.U j r c ≠ 0 ∨ u_hat = 0 := by rwa [hU]
+      obtain ⟨_, _, hdp, _, hsg⟩ := ks.updateEntry_of_no_overflow j r c u_hat hno'
+      exact ⟨hdp, hsg, ks.updateEntryWithCost_snd_of_no_overflow hdb j r c u_hat hno'⟩
+    · have hovf' : ¬ (ks.Z j).tree.LeafCapacityPreserved (ks.U j) r c u_hat := by rwa [hU]
+      simpa [hU] using ks.updateEntryWithCost_snd_of_overflow j r c u_hat hovf'
 
 /-! ### 3. Concrete Non-Degenerate Sparse KRP Witness (`N = 2, R = 2, I = ![8, 4]`) -/
 

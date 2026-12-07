@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2311.09042v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A necessary and sufficient condition for the existence of a properly coloured $f$-factor in an edge-coloured graph* (`arXiv:2311.09042v1`) in `namespace Papers.arxiv_2311_09042`, built on `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Formalization Notes

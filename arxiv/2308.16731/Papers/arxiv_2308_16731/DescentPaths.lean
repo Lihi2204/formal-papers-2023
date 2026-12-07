@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pierre-David Letourneau, Dalton Jones, Matthew Morse, M. Harper Langston, "An Efficient Framework
 for Global Non-Convex Polynomial Optimization over the Hypercube", arXiv:2308.16731
-(arXiv:2308.16731v1), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
+(arXiv:2308.16731v2), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Papers.arxiv_2308_16731.MeasureExtension
 
 Factorized descent paths in the two-product measure mixture set `measureMixtureSet D 2`
 (`\mathcal{S}_2`) and sharp total-variation local-to-global optimality characterizations for
-polynomial optimization over `[-1, 1]^D` (`arXiv:2308.16731v1`,
+polynomial optimization over `[-1, 1]^D` (`arXiv:2308.16731v2`,
 `main.tex`):
 
 1. **Descent paths in `measureMixtureSet D 2` (`\mathcal{S}_2`)**:
@@ -68,7 +68,7 @@ polynomial optimization over `[-1, 1]^D` (`arXiv:2308.16731v1`,
 
 ## Source correspondence
 
-- `\label{prop:descentmeasure}`, `\label{eq:descent_case2}` (`arXiv:2308.16731v1`):
+- `\label{prop:descentmeasure}`, `\label{eq:descent_case2}` (`arXiv:2308.16731v2`):
   `Papers.«arxiv-2308.16731».exists_descent_path_measureMixtureSet_two`.
 - `\label{cor:descentmeasure}`, `\label{eq:measure_equal_val}`:
   `Papers.«arxiv-2308.16731».IsTVLocalMinOn`,
@@ -83,7 +83,7 @@ polynomial optimization over `[-1, 1]^D` (`arXiv:2308.16731v1`,
 
 ## Formalization Notes
 
-- In `\label{cor:descentmeasure}` (`arXiv:2308.16731v1`), the first sentence states that a
+- In `\label{cor:descentmeasure}` (`arXiv:2308.16731v2`), the first sentence states that a
   two-product mixture `μ = μ^{(0)} + μ^{(1)} ∈ \mathcal{S}_2` is a global minimum if and only if
   *either* `α^{(0)} ≠ 0` and `(1 / α^{(0)}) μ^{(0)}` is a local minimum *or* `α^{(1)} ≠ 0` and
   `(1 / α^{(1)}) μ^{(1)}` is a local minimum. As the second sentence of `\label{cor:descentmeasure}`

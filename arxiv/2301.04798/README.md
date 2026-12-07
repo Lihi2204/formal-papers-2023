@@ -1,5 +1,7 @@
 # Coloured and Dependent Planar Matchings of Random Bipartite Graphs (`arXiv:2301.04798v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Ghurumuruhan Ganesan, *"Coloured and Dependent Planar Matchings of Random Bipartite Graphs"*, `arXiv:2301.04798v1` (11 January 2023, `icrtam_234_fin.tex`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

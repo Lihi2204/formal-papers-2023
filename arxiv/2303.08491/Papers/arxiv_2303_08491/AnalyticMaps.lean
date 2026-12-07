@@ -92,7 +92,7 @@ $\mathcal{P}(\omega)/\mathit{fin}$* (`arXiv:2303.08491v4`):
     `CocountableIntervalMap.countable_imageS_of_mk_ne_continuum`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_08491
 
@@ -118,7 +118,8 @@ structure CocountableIntervalMap : Type where
 namespace CocountableIntervalMap
 
 /-- Pointwise evaluation of `f : CocountableIntervalMap` at `x ∈ f.dom`. -/
-def apply (f : CocountableIntervalMap) (x : unitInterval) (hx : x ∈ f.dom) : unitInterval :=
+@[expose] def apply (f : CocountableIntervalMap) (x : unitInterval) (hx : x ∈ f.dom) :
+    unitInterval :=
   f.toContinuousMap ⟨x, hx⟩
 
 /-- Definitional unfolding of `CocountableIntervalMap.apply`. -/
@@ -149,7 +150,7 @@ theorem ext {f g : CocountableIntervalMap} (hdom : f.dom = g.dom)
   exact ContinuousMap.ext fun ⟨x, hx⟩ ↦ happly x hx hx
 
 /-- The moved-point locus $S(f) = \{x \in \mathrm{dom}(f) \mid f(x) \ne x\}$. -/
-def S (f : CocountableIntervalMap) : Set unitInterval :=
+@[expose] def S (f : CocountableIntervalMap) : Set unitInterval :=
   {x : unitInterval | ∃ hx : x ∈ f.dom, f.apply x hx ≠ x}
 
 /-- Definitional unfolding of `CocountableIntervalMap.S`. -/
@@ -158,7 +159,7 @@ lemma S_def (f : CocountableIntervalMap) :
   rfl
 
 /-- The fixed-point locus $E(f) = \{x \in \mathrm{dom}(f) \mid f(x) = x\}$. -/
-def E (f : CocountableIntervalMap) : Set unitInterval :=
+@[expose] def E (f : CocountableIntervalMap) : Set unitInterval :=
   {x : unitInterval | ∃ hx : x ∈ f.dom, f.apply x hx = x}
 
 /-- Definitional unfolding of `CocountableIntervalMap.E`. -/
@@ -167,7 +168,7 @@ lemma E_def (f : CocountableIntervalMap) :
   rfl
 
 /-- The image $f[S(f)]$ of the moved-point locus $S(f)$ under $f$. -/
-def imageS (f : CocountableIntervalMap) : Set unitInterval :=
+@[expose] def imageS (f : CocountableIntervalMap) : Set unitInterval :=
   {y : unitInterval | ∃ x : unitInterval, ∃ hx : x ∈ f.dom, f.apply x hx ≠ x ∧ f.apply x hx = y}
 
 /-- Definitional unfolding of `CocountableIntervalMap.imageS`. -/
@@ -178,7 +179,7 @@ lemma imageS_def (f : CocountableIntervalMap) :
   rfl
 
 /-- The image $f[T \cap \mathrm{dom}(f)]$ of an arbitrary subset $T \subseteq [0, 1]$ under $f$. -/
-def image (f : CocountableIntervalMap) (T : Set unitInterval) : Set unitInterval :=
+@[expose] def image (f : CocountableIntervalMap) (T : Set unitInterval) : Set unitInterval :=
   {y : unitInterval | ∃ x ∈ T, ∃ hx : x ∈ f.dom, f.apply x hx = y}
 
 /-- Definitional unfolding of `CocountableIntervalMap.image`. -/

@@ -10,7 +10,10 @@ module
    Non-endorsement: Neither the authors nor licensors endorse this adaptation. -/
 
 public import Papers.arxiv_2303_18052.ConstantGainObserver
+public import Papers.arxiv_2303_18052.FullOrderExistence
 public import Papers.arxiv_2303_18052.ReducedOrderObserver
+
+import Papers.arxiv_2303_18052.FullOrderObserver
 
 /-!
 # Three-Dimensional Set-Valued Lur'e System Benchmarks (Examples 2 and 3)
@@ -59,7 +62,7 @@ Observer for Set-valued Lur'e Systems and Chattering Removing* (`arXiv:2303.1805
 
 ## Main declarations
 
-- System and observer definitions (`Papers.«arxiv-2303.18052»` namespace): `example2A`, `example3A`,
+- System and observer definitions (`Papers.arxiv_2303_18052` namespace): `example2A`, `example3A`,
   `example2B`, `example2C`, `example2F`, `example2F1`, `example2F2`, `example2Feedback`,
   `example2Theta`, `example3Theta`, `example2Control`, `example2Q`, `example2P`, `example2L`,
   `example2K`, `example2H`, `example2X0`, `example2XTilde0`, `example3XTilde0`.
@@ -95,7 +98,7 @@ Observer for Set-valued Lur'e Systems and Chattering Removing* (`arXiv:2303.1805
     `isLureReducedObserverAssump4Prime_example3`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set ODE
 open scoped Matrix MatrixOrder InnerProductSpace Pointwise Topology
@@ -113,7 +116,7 @@ noncomputable def example2A : Matrix (Fin 3) (Fin 3) ℝ :=
 
 /-- Definitional unfolding of `example2A`. -/
 theorem example2A_def :
-    example2A = Matrix.of ![![-11, 5, 0], ![9, -10, 0], ![0, 0, -11]] := rfl
+    example2A = Matrix.of ![![-11, 5, 0], ![9, -10, 0], ![0, 0, -11]] := by rfl
 
 /-- Linear state matrix $A \in \mathbb{R}^{3 \times 3}$ for Example 3 (`Adly_Le_R1.tex:925-929`),
 with entries $A_{11} = -1.1$, $A_{12} = 5$, $A_{21} = 9$, $A_{22} = -1$, $A_{33} = -1.1$. -/
@@ -122,28 +125,28 @@ noncomputable def example3A : Matrix (Fin 3) (Fin 3) ℝ :=
 
 /-- Definitional unfolding of `example3A`. -/
 theorem example3A_def :
-    example3A = Matrix.of ![![-(11 / 10), 5, 0], ![9, -1, 0], ![0, 0, -(11 / 10)]] := rfl
+    example3A = Matrix.of ![![-(11 / 10), 5, 0], ![9, -1, 0], ![0, 0, -(11 / 10)]] := by rfl
 
 /-- Feedback input matrix $B = (2, -3, 4)^{\mathrm{T}} \in \mathbb{R}^{3 \times 1}$ shared by
 Examples 2 and 3. -/
 noncomputable def example2B : Matrix (Fin 3) (Fin 1) ℝ := Matrix.of ![![2], ![-3], ![4]]
 
 /-- Definitional unfolding of `example2B`. -/
-theorem example2B_def : example2B = Matrix.of ![![2], ![-3], ![4]] := rfl
+theorem example2B_def : example2B = Matrix.of ![![2], ![-3], ![4]] := by rfl
 
 /-- Feedback output matrix $C = (5, -3, 4) \in \mathbb{R}^{1 \times 3}$ shared by Examples 2 and 3.
 -/
 noncomputable def example2C : Matrix (Fin 1) (Fin 3) ℝ := Matrix.of ![![5, -3, 4]]
 
 /-- Definitional unfolding of `example2C`. -/
-theorem example2C_def : example2C = Matrix.of ![![5, -3, 4]] := rfl
+theorem example2C_def : example2C = Matrix.of ![![5, -3, 4]] := by rfl
 
 /-- Measurable linear output matrix $F = (1, 0, 0) \in \mathbb{R}^{1 \times 3}$ shared by
 Examples 2 and 3. -/
 noncomputable def example2F : Matrix (Fin 1) (Fin 3) ℝ := Matrix.of ![![1, 0, 0]]
 
 /-- Definitional unfolding of `example2F`. -/
-theorem example2F_def : example2F = Matrix.of ![![1, 0, 0]] := rfl
+theorem example2F_def : example2F = Matrix.of ![![1, 0, 0]] := by rfl
 
 /-- Smooth state-and-control nonlinearity
 $(x, u) \mapsto (3 u_1 + 0.8 \sin x_2,\; 2 u_1 + 0.9 \cos x_1,\; -u_1 + 0.8 \sin x_3)^{\mathrm{T}}$
@@ -160,14 +163,14 @@ theorem example2F1_def :
     example2F1 = fun x u ↦ WithLp.toLp 2
       ![3 * u 0 + (4 / 5) * Real.sin (x 1),
         2 * u 0 + (9 / 10) * Real.cos (x 0),
-        -u 0 + (4 / 5) * Real.sin (x 2)] := rfl
+        -u 0 + (4 / 5) * Real.sin (x 2)] := by rfl
 
 @[simp, grind =]
 theorem example2F1_apply (x : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 1)) :
     example2F1 x u = WithLp.toLp 2
       ![3 * u 0 + (4 / 5) * Real.sin (x 1),
         2 * u 0 + (9 / 10) * Real.cos (x 0),
-        -u 0 + (4 / 5) * Real.sin (x 2)] := rfl
+        -u 0 + (4 / 5) * Real.sin (x 2)] := by rfl
 
 /-- Uncertainty input matrix map $(x, u) \mapsto (3 \sin x_2, 0, 0)^{\mathrm{T}} \in
 \mathbb{R}^{3 \times 1}$ shared by Examples 2 and 3. -/
@@ -177,11 +180,11 @@ noncomputable def example2F2 :
 
 /-- Definitional unfolding of `example2F2`. -/
 theorem example2F2_def :
-    example2F2 = fun x _ ↦ Matrix.of ![![3 * Real.sin (x 1)], ![0], ![0]] := rfl
+    example2F2 = fun x _ ↦ Matrix.of ![![3 * Real.sin (x 1)], ![0], ![0]] := by rfl
 
 @[simp, grind =]
 theorem example2F2_apply (x : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 1)) :
-    example2F2 x u = Matrix.of ![![3 * Real.sin (x 1)], ![0], ![0]] := rfl
+    example2F2 x u = Matrix.of ![![3 * Real.sin (x 1)], ![0], ![0]] := by rfl
 
 /-- Set-valued relay-plus-linear feedback operator on `EuclideanSpace ℝ (Fin 1)` taking value
 $[-5, 5]$ at $x_1 = 0$ and $\{\mathrm{sign}(x_1)(2|x_1| + 5)\}$ for $x_1 \neq 0$. -/
@@ -196,7 +199,7 @@ theorem example2Feedback_def (x : EuclideanSpace ℝ (Fin 1)) :
     example2Feedback x = by
       classical
       exact if x 0 = 0 then {w | |w 0| ≤ 5}
-        else {WithLp.toLp 2 ![scalarSgn (x 0) * (2 * |x 0| + 5)]} := rfl
+        else {WithLp.toLp 2 ![scalarSgn (x 0) * (2 * |x 0| + 5)]} := by rfl
 
 @[simp]
 theorem example2Feedback_zero :
@@ -214,12 +217,12 @@ noncomputable def example2Theta :
   fun _ _ _ ↦ WithLp.toLp 2 ![3]
 
 /-- Definitional unfolding of `example2Theta`. -/
-theorem example2Theta_def : example2Theta = fun _ _ _ ↦ WithLp.toLp 2 ![3] := rfl
+theorem example2Theta_def : example2Theta = fun _ _ _ ↦ WithLp.toLp 2 ![3] := by rfl
 
 @[simp, grind =]
 theorem example2Theta_apply (t : ℝ) (x : EuclideanSpace ℝ (Fin 3))
     (u : EuclideanSpace ℝ (Fin 1)) :
-    example2Theta t x u = WithLp.toLp 2 ![3] := rfl
+    example2Theta t x u = WithLp.toLp 2 ![3] := by rfl
 
 /-- Bounded sinusoidal unknown disturbance $\theta(t) = 3 \sin t$ for Example 3
 (`Adly_Le_R1.tex:930`). -/
@@ -228,50 +231,51 @@ noncomputable def example3Theta :
   fun t _ _ ↦ WithLp.toLp 2 ![3 * Real.sin t]
 
 /-- Definitional unfolding of `example3Theta`. -/
-theorem example3Theta_def : example3Theta = fun t _ _ ↦ WithLp.toLp 2 ![3 * Real.sin t] := rfl
+theorem example3Theta_def : example3Theta = fun t _ _ ↦ WithLp.toLp 2 ![3 * Real.sin t] := by rfl
 
 @[simp, grind =]
 theorem example3Theta_apply (t : ℝ) (x : EuclideanSpace ℝ (Fin 3))
     (u : EuclideanSpace ℝ (Fin 1)) :
-    example3Theta t x u = WithLp.toLp 2 ![3 * Real.sin t] := rfl
+    example3Theta t x u = WithLp.toLp 2 ![3 * Real.sin t] := by rfl
 
 /-- Smooth sinusoidal control input $u(t) = 8 \cos t$ shared by Examples 2 and 3. -/
 noncomputable def example2Control : ℝ → EuclideanSpace ℝ (Fin 1) :=
   fun t ↦ WithLp.toLp 2 ![8 * Real.cos t]
 
 /-- Definitional unfolding of `example2Control`. -/
-theorem example2Control_def : example2Control = fun t ↦ WithLp.toLp 2 ![8 * Real.cos t] := rfl
+theorem example2Control_def : example2Control = fun t ↦ WithLp.toLp 2 ![8 * Real.cos t] := by rfl
 
 @[simp, grind =]
-theorem example2Control_apply (t : ℝ) : example2Control t = WithLp.toLp 2 ![8 * Real.cos t] := rfl
+theorem example2Control_apply (t : ℝ) :
+    example2Control t = WithLp.toLp 2 ![8 * Real.cos t] := by rfl
 
 /-- Symmetric positive-definite passivity matrix $Q = \mathrm{diag}(5/2, 1, 1)$ satisfying
 $B^{\mathrm{T}} Q = C$ for Theorem 3(iii) uniqueness (`Adly_Le_R1.tex:891-898`). -/
 noncomputable def example2Q : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![5 / 2, 1, 1]
 
 /-- Definitional unfolding of `example2Q`. -/
-theorem example2Q_def : example2Q = Matrix.diagonal ![5 / 2, 1, 1] := rfl
+theorem example2Q_def : example2Q = Matrix.diagonal ![5 / 2, 1, 1] := by rfl
 
 /-- Symmetric positive-definite Lyapunov matrix $P = I_3 \in \mathbb{R}^{3 \times 3}$ shared by
 Examples 2 and 3. -/
 noncomputable def example2P : Matrix (Fin 3) (Fin 3) ℝ := 1
 
 /-- Definitional unfolding of `example2P`. -/
-theorem example2P_def : example2P = 1 := rfl
+theorem example2P_def : example2P = 1 := by rfl
 
 /-- Linear output-injection gain matrix $L = (0, 14, 0)^{\mathrm{T}} \in \mathbb{R}^{3 \times 1}$
 shared by Examples 2 and 3. -/
 noncomputable def example2L : Matrix (Fin 3) (Fin 1) ℝ := Matrix.of ![![0], ![14], ![0]]
 
 /-- Definitional unfolding of `example2L`. -/
-theorem example2L_def : example2L = Matrix.of ![![0], ![14], ![0]] := rfl
+theorem example2L_def : example2L = Matrix.of ![![0], ![14], ![0]] := by rfl
 
 /-- Passivity output-injection gain matrix $K = (3) \in \mathbb{R}^{1 \times 1}$ satisfying
 $B^{\mathrm{T}} P = C - K F$. -/
 noncomputable def example2K : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of ![![3]]
 
 /-- Definitional unfolding of `example2K`. -/
-theorem example2K_def : example2K = Matrix.of ![![3]] := rfl
+theorem example2K_def : example2K = Matrix.of ![![3]] := by rfl
 
 /-- Uncertainty matching matrix map $h(x, u) = (3 \sin x_2) \in \mathbb{R}^{1 \times 1}$ satisfying
 $f_2(x, u)^{\mathrm{T}} P = h(x, u) F$. -/
@@ -280,31 +284,31 @@ noncomputable def example2H :
   fun x _ ↦ Matrix.of ![![3 * Real.sin (x 1)]]
 
 /-- Definitional unfolding of `example2H`. -/
-theorem example2H_def : example2H = fun x _ ↦ Matrix.of ![![3 * Real.sin (x 1)]] := rfl
+theorem example2H_def : example2H = fun x _ ↦ Matrix.of ![![3 * Real.sin (x 1)]] := by rfl
 
 @[simp, grind =]
 theorem example2H_apply (x : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 1)) :
-    example2H x u = Matrix.of ![![3 * Real.sin (x 1)]] := rfl
+    example2H x u = Matrix.of ![![3 * Real.sin (x 1)]] := by rfl
 
 /-- Plant initial state $x_0 = (3, 2, 1)^{\mathrm{T}}$ shared by Examples 2 and 3. -/
 noncomputable def example2X0 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![3, 2, 1]
 
 /-- Definitional unfolding of `example2X0`. -/
-theorem example2X0_def : example2X0 = WithLp.toLp 2 ![3, 2, 1] := rfl
+theorem example2X0_def : example2X0 = WithLp.toLp 2 ![3, 2, 1] := by rfl
 
 /-- Observer initial state $\tilde{x}_0 = (15, -20, 11)^{\mathrm{T}}$ for Example 2
 (`Adly_Le_R1.tex:911`). -/
 noncomputable def example2XTilde0 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![15, -20, 11]
 
 /-- Definitional unfolding of `example2XTilde0`. -/
-theorem example2XTilde0_def : example2XTilde0 = WithLp.toLp 2 ![15, -20, 11] := rfl
+theorem example2XTilde0_def : example2XTilde0 = WithLp.toLp 2 ![15, -20, 11] := by rfl
 
 /-- Observer initial state $\tilde{x}_0 = (15, 27, 16)^{\mathrm{T}}$ for Example 3
 (`Adly_Le_R1.tex:979`). -/
 noncomputable def example3XTilde0 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![15, 27, 16]
 
 /-- Definitional unfolding of `example3XTilde0`. -/
-theorem example3XTilde0_def : example3XTilde0 = WithLp.toLp 2 ![15, 27, 16] := rfl
+theorem example3XTilde0_def : example3XTilde0 = WithLp.toLp 2 ![15, 27, 16] := by rfl
 
 end ExampleDefinitions
 
@@ -760,8 +764,10 @@ theorem isLureObserverLMIAssump4With_example2_reduced :
     IsLureObserverLMIAssump4With example2A example2B example2C example2F example2F2
       (9 / 10) (1 / 5) example2P example2L example2K example2H := by
   rw [isLureObserverLMIAssump4With_iff]
+  have hEx2 := isLureObserverLMIAssump4With_iff.mp
+    (isLureObserverLMIAssump4_iff.mp isLureObserverLMIAssump4_example2)
   refine ⟨by norm_num, by rw [example2P_def]; exact Matrix.PosDef.one, ?_,
-    isLureObserverLMIAssump4_example2.2.2.2.1, isLureObserverLMIAssump4_example2.2.2.2.2⟩
+    hEx2.2.2.2.1, hEx2.2.2.2.2⟩
   have hEq : example2P * (example2A - example2L * example2F) +
       (example2A - example2L * example2F)ᵀ * example2P +
       (9 / 10 : ℝ) • example2P ^ 2 + (9 / 10 : ℝ) • 1 + (1 / 5 : ℝ) • 1 =
@@ -938,8 +944,10 @@ theorem isLureObserverLMIAssump4With_example3 :
     IsLureObserverLMIAssump4With example3A example2B example2C example2F example2F2
       (9 / 10) (1 / 5) example2P example2L example2K example2H := by
   rw [isLureObserverLMIAssump4With_iff]
+  have hEx2 := isLureObserverLMIAssump4With_iff.mp
+    (isLureObserverLMIAssump4_iff.mp isLureObserverLMIAssump4_example2)
   refine ⟨by norm_num, by rw [example2P_def]; exact Matrix.PosDef.one, ?_,
-    isLureObserverLMIAssump4_example2.2.2.2.1, isLureObserverLMIAssump4_example2.2.2.2.2⟩
+    hEx2.2.2.2.1, hEx2.2.2.2.2⟩
   have hEq : example2P * (example3A - example2L * example2F) +
       (example3A - example2L * example2F)ᵀ * example2P +
       (9 / 10 : ℝ) • example2P ^ 2 + (9 / 10 : ℝ) • 1 + (1 / 5 : ℝ) • 1 =

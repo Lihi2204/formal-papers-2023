@@ -36,8 +36,10 @@ and M. Volle, *Around a Farkas type Lemma* (`arXiv:2305.18749v1`).
   normal cone `N_D(a)`.
 * `Papers.arxiv_2305_18749.ineq_iff_mem_epigraph_fenchelConjugate_add_erealIndicator`,
   `Papers.arxiv_2305_18749.ineq_zero_iff_mem_epigraph`,
-  `Papers.arxiv_2305_18749.pointedCone_hull_epiUnion_eq_of_nonempty`,
+* `Papers.arxiv_2305_18749.pointedCone_hull_epiUnion_eq_of_nonempty`,
   `Papers.arxiv_2305_18749.pointedCone_hull_epiUnion_eq`,
+  `Papers.arxiv_2305_18749.pointedCone_hull_epiUnion_eq_finset`,
+  `Papers.arxiv_2305_18749.pointedCone_hull_epiUnion_eq_empty_false`,
   `Papers.arxiv_2305_18749.fst_image_epigraph_add_charCone`,
   `Papers.arxiv_2305_18749.closure_epigraph_add_charCone_subset_prod_univ`,
   `Papers.arxiv_2305_18749.negPolar_epiUnion_eq_iInter`,
@@ -50,22 +52,26 @@ and M. Volle, *Around a Farkas type Lemma* (`arXiv:2305.18749v1`).
 * Section 2 (lines 1261–1445): `fst_image_pointedCone_hull`,
   `zero_mem_epigraph_fenchelConjugate_erealIndicator`,
   `add_mem_epigraph_fenchelConjugate_erealIndicator`,
-  `smul_mem_epigraph_fenchelConjugate_erealIndicator`, `normalCone` characterizations, Eq.
+  `smul_mem_epigraph_fenchelConjugate_erealIndicator`, `normalCone` characterizations,
   `ineq_iff_mem_epigraph_fenchelConjugate_add_erealIndicator`,
-  `ineq_zero_iff_mem_epigraph`, Eq. `charCone_eq_add`, Eq.
-  `pointedCone_hull_epiUnion_eq`.
+  `ineq_zero_iff_mem_epigraph`, Eq. (2.11) (`charCone_eq_add`), Eq. (2.12)
+  (`pointedCone_hull_epiUnion_eq`, `pointedCone_hull_epiUnion_eq_finset`).
 * Section 4 (lines 1578–1580, 1840–1885):
   `iSup_pos_smul_eq_erealIndicator_inequalitySolutionSet`, `domUnion_eq_fst_image_epiUnion`,
-  `fst_image_epigraph_add_charCone`, Eq.
-  `closure_epigraph_add_charCone_subset_prod_univ`, Eq.
-  `negPolar_epiUnion_eq_iInter`.
+  `fst_image_epigraph_add_charCone`, Eq. (4.3)
+  (`closure_epigraph_add_charCone_subset_prod_univ`), Eq. (4.4)
+  (`negPolar_epiUnion_eq_iInter`).
 * Section 5 (lines 2110–2115, 2149–2165): `fenchelConjugate_zero_weakDualPairing`,
   `epigraph_fenchelConjugate_zero_weakDualPairing`, `charCone_add_zero_nonneg_eq`,
   `IsOptimalPerturbed.mem_solutionSet`, `IsOptimalPerturbed.isMinOn`.
 
 ## Formalization Notes
 
-None.
+* Eq. (2.12) (`main.tex`, lines 1430–1436) writes `\mathrm{cone}\,\Delta` as a union over
+  nonempty finite subsets `J ∈ \mathcal{J}` of `I`, which fails when `I = \emptyset`
+  (`pointedCone_hull_epiUnion_eq_empty_false`). `pointedCone_hull_epiUnion_eq` requires
+  `[Nonempty I]`, while `pointedCone_hull_epiUnion_eq_finset` holds for arbitrary `I` by allowing
+  empty `J : Finset I`.
 -/
 
 public section
@@ -180,7 +186,7 @@ theorem smul_mem_charCone {C : Set X} {f_ : I → X → EReal} {r : ℝ} (hr : 0
   rw [mem_charCone_iff] at hp ⊢
   exact PointedCone.smul_mem _ hr hp
 
-/-- Eq. (3.2): `K = \mathrm{epi}\,\delta_C^\star + \mathrm{cone}\,\Delta`. -/
+/-- Eq. (2.11): `K = \mathrm{epi}\,\delta_C^\star + \mathrm{cone}\,\Delta`. -/
 theorem charCone_eq_add (C : Set X) (f_ : I → X → EReal) :
     charCone C f_ =
       {p : WeakDual ℝ X × ℝ |
@@ -250,8 +256,8 @@ theorem domUnion_eq_fst_image_epiUnion (f_ : I → X → EReal) :
   · rintro ⟨_, r, ⟨i, hi⟩, rfl⟩
     exact ⟨i, ne_top_of_le_ne_top (EReal.coe_ne_top r) hi⟩
 
-/-- Simp characterization of membership in `normalCone`. -/
-@[simp, grind =]
+/-- Equivalence characterization of membership in `normalCone`. -/
+@[grind =]
 theorem mem_normalCone_iff {D : Set X} {a : X} {φ : WeakDual ℝ X} :
     φ ∈ normalCone D a ↔ a ∈ D ∧ ∀ x ∈ D, φ (x - a) ≤ 0 := by
   rw [normalCone_def, mem_subdifferential_iff]
@@ -275,7 +281,7 @@ theorem mem_normalCone_iff {D : Set X} {a : X} {φ : WeakDual ℝ X} :
 /-- When `a ∈ D`, `φ ∈ N_D(a)` if and only if `φ (x - a) ≤ 0` for all `x ∈ D`. -/
 theorem mem_normalCone_iff_forall_le {D : Set X} {a : X} (ha : a ∈ D) {φ : WeakDual ℝ X} :
     φ ∈ normalCone D a ↔ ∀ x ∈ D, φ (x - a) ≤ 0 := by
-  simp [ha]
+  simp [mem_normalCone_iff, ha]
 
 /-- Support-function characterization of the normal cone: `φ ∈ N_D(a)` if and only if `a ∈ D`
 and `\delta_D^\star(\varphi) = \varphi(a)`. -/
@@ -312,7 +318,7 @@ theorem IsOptimalPerturbed.isMinOn {C : Set X} {f_ : I → X → EReal} {f : X �
     IsMinOn (fun x ↦ f x - (xStar x : EReal)) (solutionSet C f_) xBar :=
   (isOptimalPerturbed_iff.1 h).2
 
-/-- Perturbed reverse Farkas inequality equivalence (Eq. (3.1) for arbitrary `x^*`): when
+/-- Perturbed reverse Farkas inequality equivalence (Eq. (2.10) for arbitrary `x^*`): when
 `f` never takes `⊥`, `(∀ x ∈ A, s ≤ f x - x^* x)` iff
 `(x^*, -s) ∈ \mathrm{epi}\,(f + \delta_A)^\star`. -/
 theorem ineq_iff_mem_epigraph_fenchelConjugate_add_erealIndicator {C : Set X} {f_ : I → X → EReal}
@@ -347,7 +353,7 @@ theorem ineq_iff_mem_epigraph_fenchelConjugate_add_erealIndicator {C : Set X} {f
       rw [← EReal.coe_sub, EReal.coe_le_coe_iff]
       linarith
 
-/-- Eq. (3.1): when `f` never takes `⊥`, `(∀ x ∈ A, s ≤ f x)` iff
+/-- Eq. (2.10): when `f` never takes `⊥`, `(∀ x ∈ A, s ≤ f x)` iff
 `(0_{X^*}, -s) ∈ \mathrm{epi}\,(f + \delta_A)^\star`. -/
 theorem ineq_zero_iff_mem_epigraph {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
     (hf_bot : ∀ x, f x ≠ ⊥) (s : ℝ) :
@@ -363,7 +369,7 @@ theorem ineq_zero_iff_mem_epigraph {C : Set X} {f_ : I → X → EReal} {f : X �
     rw [show (0 : WeakDual ℝ X) x = 0 from rfl, EReal.coe_zero, sub_zero]
   exact heq.symm.trans h
 
-/-- Eq. (2.10), finite-sum characterization of `\mathrm{cone}\,\Delta` whenever `\Delta` is
+/-- Eq. (2.12), finite-sum characterization of `\mathrm{cone}\,\Delta` whenever `\Delta` is
 nonempty. -/
 theorem pointedCone_hull_epiUnion_eq_of_nonempty {f_ : I → X → EReal}
     (hne : (epiUnion f_).Nonempty) :
@@ -493,7 +499,7 @@ private lemma exists_mem_dom_fenchelConjugate {g : X → EReal} (hg : IsLscConve
   rw [hemp, image_empty, sSup_empty, recessionFun_zero hg_prop] at hrec
   exact EReal.zero_ne_bot hrec
 
-/-- Eq. (2.10): when `I` is nonempty and `f_i ∈ \Gamma(X)` for all `i ∈ I`,
+/-- Eq. (2.12): when `I` is nonempty and `f_i ∈ \Gamma(X)` for all `i ∈ I`,
 `\mathrm{cone}\,\Delta` consists of all finite nonnegative combinations of elements of
 `\mathrm{epi}\, f_j^\star`. -/
 theorem pointedCone_hull_epiUnion_eq [IsTopologicalAddGroup X] [ContinuousSMul ℝ X]
@@ -510,6 +516,73 @@ theorem pointedCone_hull_epiUnion_eq [IsTopologicalAddGroup X] [ContinuousSMul �
   refine pointedCone_hull_epiUnion_eq_of_nonempty ?_
   exact ⟨(φ₀, (fenchelConjugate (weakDualPairing ℝ X).flip (f_ i₀) φ₀).toReal),
     mem_epiUnion_iff.2 ⟨i₀, EReal.le_coe_toReal hφ₀⟩⟩
+
+/-- Variant of Eq. (2.12) (`pointedCone_hull_epiUnion_eq`) without `[Nonempty I]`, allowing the
+finite index subset `J : Finset I` to be empty. -/
+theorem pointedCone_hull_epiUnion_eq_finset [IsTopologicalAddGroup X] [ContinuousSMul ℝ X]
+    [LocallyConvexSpace ℝ X] {f_ : I → X → EReal}
+    (hf : ∀ i : I, IsLscConvexProper (f_ i)) :
+    (PointedCone.hull ℝ (epiUnion f_) : Set (WeakDual ℝ X × ℝ)) =
+      {p : WeakDual ℝ X × ℝ | ∃ J : Finset I,
+        ∃ (lam : I → ℝ) (q : I → WeakDual ℝ X × ℝ),
+          (∀ j ∈ J, 0 ≤ lam j ∧
+            fenchelConjugate (weakDualPairing ℝ X).flip (f_ j) (q j).1 ≤ ((q j).2 : EReal)) ∧
+          p = ∑ j ∈ J, lam j • q j} := by
+  by_cases hI : Nonempty I
+  · rw [pointedCone_hull_epiUnion_eq hf]
+    ext p
+    simp only [mem_ofPred_eq]
+    constructor
+    · rintro ⟨J, -, lam, q, hq, rfl⟩
+      exact ⟨J, lam, q, hq, rfl⟩
+    · rintro ⟨J, lam, q, hq, rfl⟩
+      rcases J.eq_empty_or_nonempty with rfl | hJ
+      · obtain ⟨i₀⟩ := hI
+        obtain ⟨φ₀, hφ₀⟩ := exists_mem_dom_fenchelConjugate (hf i₀)
+        refine ⟨{i₀}, Finset.singleton_nonempty i₀, fun _ ↦ 0,
+          fun _ ↦ (φ₀, (fenchelConjugate (weakDualPairing ℝ X).flip (f_ i₀) φ₀).toReal),
+          fun j hj ↦ ?_, by simp⟩
+        simp only [Finset.mem_singleton] at hj
+        subst hj
+        exact ⟨le_rfl, EReal.le_coe_toReal hφ₀⟩
+      · exact ⟨J, hJ, lam, q, hq, rfl⟩
+  · have hEmpty : IsEmpty I := not_nonempty_iff.1 hI
+    have hepi_empty : epiUnion f_ = ∅ := by
+      ext p; simp only [mem_epiUnion_iff, mem_empty_iff_false, iff_false]
+      rintro ⟨i, -⟩; exact hEmpty.elim i
+    have hhull_bot : PointedCone.hull ℝ (epiUnion f_) = ⊥ := by
+      rw [hepi_empty]; exact eq_bot_iff.2 (Submodule.span_le.2 (empty_subset _))
+    rw [hhull_bot, Submodule.bot_coe]
+    ext p
+    simp only [mem_singleton_iff, mem_ofPred_eq]
+    constructor
+    · rintro rfl
+      exact ⟨∅, fun _ ↦ 0, fun j ↦ hEmpty.elim j,
+        fun j hj ↦ (Finset.notMem_empty j hj).elim, by simp⟩
+    · rintro ⟨J, _, _, -, rfl⟩
+      rw [Finset.eq_empty_of_isEmpty J, Finset.sum_empty]
+
+/-- Counterexample to Eq. (2.12) (`pointedCone_hull_epiUnion_eq`) when `I` is empty:
+`\mathrm{cone}\,\Delta = \{0\}`, whereas the union over nonempty finite subsets `J ∈ \mathcal{J}`
+is empty. -/
+theorem pointedCone_hull_epiUnion_eq_empty_false :
+    ¬ ∀ (I : Type) (f_ : I → ℝ → EReal),
+      (∀ i : I, IsLscConvexProper (f_ i)) →
+        (PointedCone.hull ℝ (epiUnion f_) : Set (WeakDual ℝ ℝ × ℝ)) =
+          {p : WeakDual ℝ ℝ × ℝ | ∃ J : Finset I, J.Nonempty ∧
+            ∃ (lam : I → ℝ) (q : I → WeakDual ℝ ℝ × ℝ),
+              (∀ j ∈ J, 0 ≤ lam j ∧
+                fenchelConjugate (weakDualPairing ℝ ℝ).flip (f_ j) (q j).1 ≤ ((q j).2 : EReal)) ∧
+              p = ∑ j ∈ J, lam j • q j} := by
+  intro hall
+  have heq := hall Empty Empty.elim fun i ↦ i.elim
+  have h0 : (0 : WeakDual ℝ ℝ × ℝ) ∈
+      (PointedCone.hull ℝ (epiUnion (Empty.elim : Empty → ℝ → EReal)) :
+        Set (WeakDual ℝ ℝ × ℝ)) :=
+    (PointedCone.hull ℝ _).zero_mem
+  rw [heq, mem_ofPred_eq] at h0
+  rcases h0 with ⟨J, ⟨j, -⟩, -⟩
+  exact j.elim
 
 private lemma fst_image_add {E' : Type*} [Add E'] (S T : Set (E' × ℝ)) :
     Prod.fst '' (S + T) = (Prod.fst '' S) + (Prod.fst '' T) := by
@@ -571,7 +644,7 @@ theorem closure_epigraph_add_charCone_subset_prod_univ (C : Set X) (f_ : I → X
   rw [fst_image_epigraph_add_charCone] at hsub
   simpa [closure_prod_eq, closure_univ] using closure_mono hsub
 
-/-- Eq. (4.1): `\Delta^- = \bigcap_{i \in I} (\mathrm{epi}\, f_i^\star)^-` in `X × ℝ`. -/
+/-- Eq. (4.4): `\Delta^- = \bigcap_{i \in I} (\mathrm{epi}\, f_i^\star)^-` in `X × ℝ`. -/
 theorem negPolar_epiUnion_eq_iInter (f_ : I → X → EReal) :
     negPolar (prodPairing (weakDualPairing ℝ X).flip).flip (epiUnion f_) =
       ⋂ i : I, negPolar (prodPairing (weakDualPairing ℝ X).flip).flip

@@ -1,5 +1,7 @@
 # Asynchronous Distributed Optimization via ADMM with Efficient Communication (`arXiv:2309.04585`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (with standard axioms `propext`, `Classical.choice`, `Quot.sound`) of
 *Asynchronous Distributed Optimization via ADMM with Efficient Communication* (`arXiv:2309.04585`,
 staged 2023-09-08 source `main.tex`).
@@ -55,7 +57,7 @@ and amended theorems are proved in [`Algorithm.lean`](Papers/arxiv_2309_04585/Al
 - **Title**: Asynchronous Distributed Optimization via ADMM with Efficient Communication
 - **Authors**: Apostolos I. Rikos, Wei Jiang, Themistoklis Charalambous, and Karl H. Johansson
 - **Copyright**: Copyright © 2023 the authors (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2309.04585](https://arxiv.org/abs/2309.04585) (`arXiv:2309.04585`, staged source dated 2023-09-08)
+- **Source**: [https://arxiv.org/abs/2309.04585](https://arxiv.org/abs/2309.04585) (`arXiv:2309.04585v1`, staged source dated 2023-09-08)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source paper and this formalization are provided without warranties of any kind, as set forth in Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv-2309.04585.lean`, `Papers/arxiv-2309.04585/*.lean`, and `Papers/arxiv-2309.04585/README.md`) is an AI-generated adaptation and translation of the mathematical definitions, statements, and proofs from the source preprint into Lean 4. Repaired theorem statements and compiling counterexamples are documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.

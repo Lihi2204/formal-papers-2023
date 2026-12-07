@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -58,11 +58,11 @@ This module formalizes Theorem 2.8 and Theorem 2.9 of Y. Liang and J. R. Parting
 ## Source correspondence
 
 - `main.tex`, Subsection 2.1 (lines 221–240):
-  - `\label{thm Tpsi}` (Theorem 2.8, line 221):
+  - Theorem 2.8 (line 221):
     `Papers.arxiv_2309_08306.isClosed_and_isNearlyInvariant_single_iff`,
     `Papers.arxiv_2309_08306.isClosed_and_isNearlyInvariant_single_modelSpace_branch_iff`,
     `Papers.arxiv_2309_08306.map_hitt_range_specific_form`.
-  - `\label{discrete}` (Theorem 2.9, line 231):
+  - Theorem 2.9 (line 231):
     `Papers.arxiv_2309_08306.isNearlyInvariant_semigroup_two_iff`,
     `Papers.arxiv_2309_08306.isClosed_and_isNearlyInvariant_semigroup_two_iff`,
     `isClosed_and_isNearlyInvariant_semigroup_two_modelSpace_branch_iff`,

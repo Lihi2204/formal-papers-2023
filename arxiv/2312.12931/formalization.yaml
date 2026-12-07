@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2312.12931"
-  description: "Lean 4 formalization of \"Spectral synthesis of the invariant Laplacian and complexified spherical harmonics\" (arXiv:2312.12931v1)."
+  description: "Lean 4 formalization of \"Spectral synthesis of the invariant Laplacian and complexified spherical harmonics\" (arXiv:2312.12931v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2312.12931"
     source_category: "arxiv"
     arxiv: "2312.12931"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.4064/sm240507-14-1"
 
 related_formalizations:

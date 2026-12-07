@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2303.04886`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Mihai-Silviu Lazorec, *"Some density results involving the average order of a finite group"* (`arXiv:2303.04886`, *Communications in Algebra*, DOI `10.1080/00927872.2023.2189962`), verified strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero extra axioms and zero `sorry`s.
 
 ## Formalization Notes
@@ -39,7 +41,7 @@ Reference source: Mihai-Silviu Lazorec, *"Some density results involving the ave
 - **Title**: *Some density results involving the average order of a finite group*
 - **Author(s)**: Mihai-Silviu Lazorec
 - **Copyright**: Copyright © 2023 Mihai-Silviu Lazorec (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.04886 (`arXiv:2303.04886`); DOI: https://doi.org/10.1080/00927872.2023.2189962; Communications in Algebra
+- **Source**: https://arxiv.org/abs/2303.04886 (`arXiv:2303.04886v1`); DOI: https://doi.org/10.1080/00927872.2023.2189962; Communications in Algebra
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

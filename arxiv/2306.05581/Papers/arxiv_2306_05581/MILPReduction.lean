@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Qinshuang Wei, Zhenyu Gao, John-Paul Clarke, and Ufuk Topcu,
    "Risk-aware Urban Air Mobility Network Design with Overflow Redundancy",
-   arXiv:2306.05581 (v1), https://arxiv.org/abs/2306.05581.
+   arXiv:2306.05581 (v2), https://arxiv.org/abs/2306.05581.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 Formalization of the Big-$M$ linearization matrices `\Lambda_1, \Lambda_2, \Lambda_3`, the
 Mixed-Integer Linear Program (MILP) reformulation, uniform Big-$M$ existence, and exact
 MILP-to-bi-level equivalence and attainment theorems from Section 4.2 of
-Wei, Gao, Clarke, and Topcu (`arXiv:2306.05581v1`).
+Wei, Gao, Clarke, and Topcu (`arXiv:2306.05581v2`).
 
 ## Main declarations
 

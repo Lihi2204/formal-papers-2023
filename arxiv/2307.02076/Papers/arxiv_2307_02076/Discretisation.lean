@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kenneth M. Mayer, Laura Cottatellucci,
    Robert Schober, "Optimal Transmit Antenna Deployment and Power Allocation for Wireless Power
-   Supply in an Indoor Space", arXiv:2307.02076 (v1), https://arxiv.org/abs/2307.02076, DOI:
+   Supply in an Indoor Space", arXiv:2307.02076 (v2), https://arxiv.org/abs/2307.02076, DOI:
    https://doi.org/10.1109/OJCOMS.2024.3407861. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -63,12 +63,12 @@ Rician small-scale fading channel and spatial correlation matrix.
 
 ## Source correspondence
 
-* `Text/System_Discretisation.tex` (`arXiv:2307.02076v1`,
+* `Text/System_Discretisation.tex` (`arXiv:2307.02076v2`,
   Section IV): discretised epigraph problem eq. `(Problem: Epigraph General Problem Discrete)`,
   uniform `(N + 1)²` / `(N + 1)` level-of-discretisation grids, `10⁻⁶` weight thresholding, and
   consecutive relative objective difference.
 * `Text/Performance_Sensitivity_Analysis.tex`
-  (`arXiv:2307.02076v1`, Section V.B–C): `1/1` benchmark optimality (`M-OPT = M-FF`), benchmark
+  (`arXiv:2307.02076v2`, Section V.B–C): `1/1` benchmark optimality (`M-OPT = M-FF`), benchmark
   schemes `M-FF`, `M-UNI`, and `M-S75`, Rician fading eq. `(eq: Rician Fading Channel)`, and spatial
   correlation matrix eq. `(eq: Spatial Correlation Matrix)`.
 -/

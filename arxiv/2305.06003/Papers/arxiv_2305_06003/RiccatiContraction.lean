@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jintao Sun, Michael Cantoni, "On Riccati
-   contraction in time-varying linear-quadratic control", arXiv:2305.06003 (v1),
+   contraction in time-varying linear-quadratic control", arXiv:2305.06003 (v2),
    https://arxiv.org/abs/2305.06003. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.LinearAlgebra.Matrix.Woodbury
 /-!
 # Time-Varying Riccati Operator and Contraction in the Riemannian Metric
 
-This module formalizes Section 1 and Section 2 (`\label{sec:contraction}`) of `arXiv:2305.06003v1`:
+This module formalizes Section 1 and Section 2 (`\label{sec:contraction}`) of `arXiv:2305.06003v2`:
 
 - Infinite-horizon time-varying linear-quadratic cost built directly on canonical
   `Matrix.ltvTrajectory` and `Matrix.ltvLqrCost`, discrete-time Riccati operator

@@ -23,7 +23,7 @@ import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 This module proves the localized Flaxman--Kalai--McMahan spherical Stokes identity on a closed ball
 `Metric.closedBall x r` and the resulting `e₁ ≤ h * r` zeroth-order smoothing-bias bound from
-Section 6.7 of `arXiv:2303.08431v1`.
+Section 6.7 of `arXiv:2303.08431v5`.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Section 6.7 of `arXiv:2303.08431v1`.
 ## Source correspondence
 
 * `arxiv.tex`, Section 6.7 (`\label{eq:e_1}`,
-  `arxiv.tex:1261--1273`), `arXiv:2303.08431v1`.
+  `arxiv.tex:1261--1273`), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

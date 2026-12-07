@@ -11,14 +11,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.PDE.NeumannEvolution.Compactness
-public import Papers.arxiv_2303_12522.Defs
+public import PaperLib.Analysis.PDE.IntervalHeat.Linear
+public import PaperLib.Analysis.PDE.IntervalHeat.Modes
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.MetricSpace.Contracting
+import PaperLib.Analysis.PDE.NeumannEvolution.Compactness
 import TauCeti.MeasureTheory.Function.L2Space
 import TauCeti.MeasureTheory.Function.Lp.Norm
 import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
@@ -28,7 +29,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 
 This module establishes short-time existence of half-Galerkin approximate solutions on
 $[0, \tau]$ via the Banach fixed-point theorem (`ContractingWith`), supporting Section 4.1,
-Proposition 4.2 (`\label{aproxex}`) of Bies and Cieślak (*Global-in-time regular unique
+Proposition 4.2 of Bies and Cieślak (*Global-in-time regular unique
 solutions with positive temperature to the 1d thermoelasticity*, `arXiv:2303.12522`).
 
 ## Main declarations
@@ -39,7 +40,7 @@ solutions with positive temperature to the 1d thermoelasticity*, `arXiv:2303.125
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.1, Proposition `\label{aproxex}` (local-in-time contraction step):
+  * Section 4.1, Proposition 4.2 (local-in-time contraction step):
     `exists_local_approx_solution`.
 
 -/

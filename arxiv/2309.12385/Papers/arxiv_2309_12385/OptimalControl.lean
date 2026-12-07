@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,12 +15,12 @@ public import Papers.arxiv_2309_12385.OptimalControlWellPosed
 import PaperLib.Optimization.Control.TrajectoryCompactness
 
 /-!
-# Optimal Control Coercivity and Existence (`\label{Prop_existence_OCP}`, Appendix A.7)
+# Optimal Control Coercivity and Existence (Proposition 4, Appendix A.7)
 
 Quadratic control coercivity and existence of an optimal control pair `(η_star, X_star)`
-minimizing `ocpCost` over admissible controls on `[0, T]` (`\label{Prop_existence_OCP}`,
-Appendix A.7). Per `\label{Prop_existence_OCP}` (`Template3.tex:907`, initial condition `X_0`)
-and `\label{Prop-OCP-2}` (`Template3.tex:919, 1498`, `p(T) = 0`), this formalization solves the
+minimizing `ocpCost` over admissible controls on `[0, T]` (Proposition 4,
+Appendix A.7). Per Proposition 4 (`Template3.tex:907`, initial condition `X_0`)
+and Proposition 5 (`Template3.tex:919, 1498`, `p(T) = 0`), this formalization solves the
 free-terminal problem `IsOCPSolution` (cf. `exists_ocp_terminal_state_unreachable` in
 `OptimalControlWellPosed.lean` regarding the fixed terminal condition `X(T) = X_f` in `877`).
 -/
@@ -33,7 +33,7 @@ open Filter Function MeasureTheory Metric Set
 open scoped NNReal Topology
 
 
-/-! ### 2. Coercivity and Optimal Control Existence (`\label{Prop_existence_OCP}`, Appendix A.7) -/
+/-! ### 2. Coercivity and Optimal Control Existence (Proposition 4, Appendix A.7) -/
 
 /-- **Quadratic control coercivity of `ocpCost` (Appendix A.7)**: for nonnegative state weights
 `c₁..c₅` and any continuous trajectory `X` valued in `ODE.nonnegOrthant (Fin 8)` on `[0, T]`,
@@ -138,7 +138,7 @@ private lemma intervalIntegrable_smul_of_admissible
   rw [norm_smul, Real.norm_eq_abs]
   exact (mul_le_of_le_one_left (norm_nonneg _) hwk).trans ((hM s (hsub hs)).trans (le_max_left M 0))
 
-/-- **Existence of an optimal control pair `(η_star, X_star)` (`\label{Prop_existence_OCP}`,
+/-- **Existence of an optimal control pair `(η_star, X_star)` (Proposition 4,
 Appendix A.7)**: for `0 ≤ T`, admissible bounds `η_i^max ∈ [0, 1]`, nonnegative state weights
 `c₁..c₅`, strictly positive quadratic control weights `d₁, d₂, d₃ > 0`, and initial state
 `X₀ ∈ coinfOmega Λ μ Λ_m μ_m`, there exists an admissible control `η_star` and associated

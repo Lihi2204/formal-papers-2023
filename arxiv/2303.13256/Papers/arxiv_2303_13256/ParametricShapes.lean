@@ -42,6 +42,12 @@ open PaperLib
 
 section DoubleExample
 
+/-- Dedicated sort for Example 5 (`nat`). -/
+inductive DblSort : Type
+  /-- Natural-number sort `nat`. -/
+  | nat
+  deriving DecidableEq
+
 /-- Symbols for Example 5 (`ex:find-int-double`, `main.tex:1862–1866`):
 `0 : nat`, `s : nat ⇒ nat`, and `dbl : nat ⇒ nat`. -/
 inductive DblSym : Type
@@ -57,16 +63,16 @@ instance instFintypeDblSym : Fintype DblSym where
   elems := {.zero, .suc, .dbl}
   complete x := by cases x <;> simp
 
-/-- Syntax signature for `DblSym` over sort `Unit`. -/
-abbrev dblSig : SyntaxSignature Unit DblSym where
+/-- Syntax signature for `DblSym` over sort `DblSort`. -/
+abbrev dblSig : SyntaxSignature DblSort DblSym where
   arity
-    | .zero => .base ()
-    | .suc => .arrow () (.base ())
-    | .dbl => .arrow () (.base ())
+    | .zero => .base .nat
+    | .suc => .arrow .nat (.base .nat)
+    | .dbl => .arrow .nat (.base .nat)
 
 /-- Rule `dbl 0 → 0` (`main.tex:1864`). -/
 abbrev ruleDblZero : RewriteRule dblSig (fun _ ↦ ℕ) where
-  ty := .base ()
+  ty := .base .nat
   lhs := .app (.sym DblSym.dbl) (.sym DblSym.zero)
   rhs := .sym DblSym.zero
   headSym := .dbl
@@ -75,7 +81,7 @@ abbrev ruleDblZero : RewriteRule dblSig (fun _ ↦ ℕ) where
 
 /-- Rule `dbl (s x) → s (s (dbl x))` (`main.tex:1865–1866`). -/
 abbrev ruleDblSuc : RewriteRule dblSig (fun _ ↦ ℕ) where
-  ty := .base ()
+  ty := .base .nat
   lhs := .app (.sym DblSym.dbl) (.app (.sym DblSym.suc) (.var 0))
   rhs := .app (.sym DblSym.suc) (.app (.sym DblSym.suc) (.app (.sym DblSym.dbl) (.var 0)))
   headSym := .dbl
@@ -111,16 +117,18 @@ structure DblParams : Type where
 /-- Parametric tuple interpretation `J(P)` of Example 5 (`main.tex:1869–1877`). -/
 @[expose]
 def dblParamSymInterp (P : DblParams) :
-    ∀ f : DblSym, TypeInterp (natTupleKey (fun _ : Unit ↦ 1) (fun _ ↦ le_rfl)) (dblSig.arity f)
+    ∀ f : DblSym,
+      TypeInterp (natTupleKey (fun _ : DblSort ↦ 1) (fun _ ↦ le_rfl)) (dblSig.arity f)
   | .zero =>
-    mkBaseTuple (natTupleKey (fun _ : Unit ↦ 1) (fun _ ↦ le_rfl)) 0 (fun _ : Fin 1 ↦ P.a₀)
+    mkBaseTuple (natTupleKey (fun _ : DblSort ↦ 1) (fun _ ↦ le_rfl))
+      0 (fun _ : Fin 1 ↦ P.a₀)
   | .suc =>
-    ⟨zeroPrefixCost₁ (natTupleKey (fun _ : Unit ↦ 1) (fun _ ↦ le_rfl))
+    ⟨zeroPrefixCost₁ (natTupleKey (fun _ : DblSort ↦ 1) (fun _ ↦ le_rfl))
         (fun _ ↦ 0) (fun _ ↦ le_rfl),
       ⟨fun x : Fin 1 → ℕ ↦ fun _ : Fin 1 ↦ x 0 + P.b₀,
         fun hx _ ↦ Nat.add_le_add_right (hx 0) P.b₀⟩⟩
   | .dbl =>
-    ⟨zeroPrefixCost₁ (natTupleKey (fun _ : Unit ↦ 1) (fun _ ↦ le_rfl))
+    ⟨zeroPrefixCost₁ (natTupleKey (fun _ : DblSort ↦ 1) (fun _ ↦ le_rfl))
         (fun x ↦ P.c₁ * x 0 + P.c₀)
         (fun hx ↦ Nat.add_le_add_right (Nat.mul_le_mul_left P.c₁ (hx 0)) P.c₀),
       ⟨fun x : Fin 1 → ℕ ↦ fun _ : Fin 1 ↦ P.d₁ * x 0 + P.d₀,
@@ -133,7 +141,7 @@ hold over `ℕ`:
 * `C₁`: `∀ x ∈ ℕ, c₁ x + c₁ b₀ + c₀ > c₁ x + c₀ ∧ d₁ x + d₁ b₀ + d₀ ≥ d₁ x + d₀ + 2 b₀`. -/
 theorem dbl_compatible_iff_constraints (P : DblParams) :
     let J : CostSizeTupleAlgebra.{0, 0, 0} dblSig :=
-      ⟨natTupleKey (fun _ : Unit ↦ 1) (fun _ ↦ le_rfl), dblParamSymInterp P⟩
+      ⟨natTupleKey (fun _ : DblSort ↦ 1) (fun _ ↦ le_rfl), dblParamSymInterp P⟩
     IsCompatible dblTRS J ↔
       (P.c₁ * P.a₀ + P.c₀ > 0 ∧ P.d₁ * P.a₀ + P.d₀ ≥ P.a₀) ∧
         (∀ x : ℕ,
@@ -157,26 +165,26 @@ theorem dbl_compatible_iff_constraints (P : DblParams) :
     change P.d₁ * (x + P.b₀) + P.d₀ ≥ ((P.d₁ * x + P.d₀) + P.b₀) + P.b₀ at hs
     rw [Nat.mul_add] at hc hs
     exact ⟨by omega, by omega⟩
-  · have hz : (α.toFun (ι := ()) 0).cost.cost = 0 :=
-      (isZeroCostTuple_base_iff _).mp (α.zero_cost (ι := ()) 0)
+  · have hz : (α.toFun (ι := DblSort.nat) 0).cost.cost = 0 :=
+      (isZeroCostTuple_base_iff _).mp (α.zero_cost (ι := DblSort.nat) 0)
     rcases hρ with rfl | rfl
     · rw [tupleGt_base_iff]
       refine ⟨?_, fun _ ↦ hC₀.2⟩
       change 0 + 0 + (P.c₁ * P.a₀ + P.c₀) > 0
       have := hC₀.1
       omega
-    · have hC₁x := hC₁ ((α.toFun (ι := ()) 0).size 0)
+    · have hC₁x := hC₁ ((α.toFun (ι := DblSort.nat) 0).size 0)
       rw [tupleGt_base_iff]
       refine ⟨?_, fun _ ↦ ?_⟩
-      · change 0 + (0 + (α.toFun (ι := ()) 0).cost.cost + 0) +
-            (P.c₁ * ((α.toFun (ι := ()) 0).size 0 + P.b₀) + P.c₀) >
-          0 + (0 + (0 + (α.toFun (ι := ()) 0).cost.cost +
-            (P.c₁ * (α.toFun (ι := ()) 0).size 0 + P.c₀)) + 0) + 0
+      · change 0 + (0 + (α.toFun (ι := DblSort.nat) 0).cost.cost + 0) +
+            (P.c₁ * ((α.toFun (ι := DblSort.nat) 0).size 0 + P.b₀) + P.c₀) >
+          0 + (0 + (0 + (α.toFun (ι := DblSort.nat) 0).cost.cost +
+            (P.c₁ * (α.toFun (ι := DblSort.nat) 0).size 0 + P.c₀)) + 0) + 0
         rw [Nat.mul_add]
         have := hC₁x.1
         omega
-      · change P.d₁ * ((α.toFun (ι := ()) 0).size 0 + P.b₀) + P.d₀ ≥
-          ((P.d₁ * (α.toFun (ι := ()) 0).size 0 + P.d₀) + P.b₀) + P.b₀
+      · change P.d₁ * ((α.toFun (ι := DblSort.nat) 0).size 0 + P.b₀) + P.d₀ ≥
+          ((P.d₁ * (α.toFun (ι := DblSort.nat) 0).size 0 + P.d₀) + P.b₀) + P.b₀
         rw [Nat.mul_add]
         have := hC₁x.2
         omega
@@ -186,11 +194,11 @@ yielding polynomial (`𝒪(n^k)`, specifically `𝒪(n)`) innermost runtime comp
 theorem dbl_exists_witness_and_poly_irc :
     ∃ P : DblParams,
       IsCompatible dblTRS
-        ⟨natTupleKey (fun _ : Unit ↦ 1) (fun _ ↦ le_rfl), dblParamSymInterp P⟩ ∧
+        ⟨natTupleKey (fun _ : DblSort ↦ 1) (fun _ ↦ le_rfl), dblParamSymInterp P⟩ ∧
       ∃ k : ℕ, HasBigOBound (irc dblTRS) (fun n : ℕ ↦ n ^ k) := by
   let P : DblParams := ⟨0, 1, 1, 1, 0, 2⟩
   have hcomp : IsCompatible dblTRS
-      ⟨natTupleKey (fun _ : Unit ↦ 1) (fun _ ↦ le_rfl), dblParamSymInterp P⟩ :=
+      ⟨natTupleKey (fun _ : DblSort ↦ 1) (fun _ ↦ le_rfl), dblParamSymInterp P⟩ :=
     (dbl_compatible_iff_constraints P).mpr
       ⟨⟨by decide, by decide⟩, fun x ↦ ⟨by dsimp [P]; omega, by dsimp [P]; omega⟩⟩
   have hc0 : IsConstructor dblTRS .zero := by
@@ -198,7 +206,7 @@ theorem dbl_exists_witness_and_poly_irc :
   have hcs : IsConstructor dblTRS .suc := by
     rw [isConstructor_iff]; intro ρ hρ hh; rcases hρ with rfl | rfl <;> cases hh
   have hsound : IsSoundInnermostAlgebra dblTRS
-      ⟨natTupleKey (fun _ : Unit ↦ 1) (fun _ ↦ le_rfl), dblParamSymInterp P⟩ := by
+      ⟨natTupleKey (fun _ : DblSort ↦ 1) (fun _ ↦ le_rfl), dblParamSymInterp P⟩ := by
     refine ⟨fun c hc ↦ ?_, Or.inl fun ρ hρ ↦ ?_⟩
     · cases c with
       | zero => rfl
@@ -279,22 +287,36 @@ variable {B : Type u} {K : B → ℕ}
 
 /-- Componentwise dominance `xs ⊒ ys` on `ArgSizeTuple K args` (`x_{ij} ≥ y_{ij}` for all
 `i, j`). -/
+@[expose]
 def ArgSizeGe {K : B → ℕ} : ∀ {args : List B}, ArgSizeTuple K args → ArgSizeTuple K args → Prop
   | [], _, _ => True
   | _ :: _, (x, rx), (y, ry) => (∀ j, x j ≥ y j) ∧ ArgSizeGe rx ry
 
+@[simp]
+theorem argSizeGe_nil (xs ys : ArgSizeTuple K []) : ArgSizeGe xs ys :=
+  trivial
+
+theorem argSizeGe_cons_iff {ι : B} {rest : List B}
+    (x y : Fin (K ι) → ℕ) (rx ry : ArgSizeTuple K rest) :
+    ArgSizeGe (K := K) (args := ι :: rest) (x, rx) (y, ry) ↔
+      (∀ j, x j ≥ y j) ∧ ArgSizeGe rx ry :=
+  Iff.rfl
+
 /-- Scalar functional `F : ArgSizeTuple K args → ℕ` is weakly monotonic if `xs ⊒ ys` implies
 `F(xs) ≥ F(ys)`. -/
+@[expose]
 def IsWeaklyMonotonicScalar {args : List B} (F : ArgSizeTuple K args → ℕ) : Prop :=
   ∀ {xs ys : ArgSizeTuple K args}, ArgSizeGe xs ys → F xs ≥ F ys
 
 /-- Scalar functional `F : ArgSizeTuple K args → ℕ` is additively bounded if
 `∃ a, ∀ xs, F(xs) ≤ a + argSizeSum xs` (`main.tex:2033–2035`). -/
+@[expose]
 def IsAdditivelyBoundedScalar {args : List B} (F : ArgSizeTuple K args → ℕ) : Prop :=
   ∃ a : ℕ, ∀ xs : ArgSizeTuple K args, F xs ≤ a + argSizeSum xs
 
 /-- Scalar functional `F : ArgSizeTuple K args → ℕ` is polynomially bounded if
 `∃ a d, ∀ xs, F(xs) ≤ a * (1 + argSizeSum xs)^d` (`main.tex:1839–1846`). -/
+@[expose]
 def IsPolynomiallyBoundedScalar {args : List B} (F : ArgSizeTuple K args → ℕ) : Prop :=
   ∃ a d : ℕ, ∀ xs : ArgSizeTuple K args, F xs ≤ a * (1 + argSizeSum xs) ^ d
 
@@ -306,15 +328,39 @@ inductive ArgCoordIdx (K : B → ℕ) : List B → Type u
   | tail {ι : B} {rest : List B} (idx : ArgCoordIdx K rest) : ArgCoordIdx K (ι :: rest)
 
 /-- Read coordinate `x_{ij}` from `xs : ArgSizeTuple K args`. -/
+@[expose]
 def getArgCoord {K : B → ℕ} : ∀ {args : List B}, ArgSizeTuple K args → ArgCoordIdx K args → ℕ
   | _ :: _, (x, _), .head j => x j
   | _ :: _, (_, rest), .tail idx => getArgCoord rest idx
 
+@[simp]
+theorem getArgCoord_head {ι : B} {rest : List B}
+    (x : Fin (K ι) → ℕ) (rx : ArgSizeTuple K rest) (j : Fin (K ι)) :
+    getArgCoord (K := K) (args := ι :: rest) (x, rx) (.head j) = x j :=
+  rfl
+
+@[simp]
+theorem getArgCoord_tail {ι : B} {rest : List B}
+    (x : Fin (K ι) → ℕ) (rx : ArgSizeTuple K rest) (idx : ArgCoordIdx K rest) :
+    getArgCoord (K := K) (args := ι :: rest) (x, rx) (.tail idx) = getArgCoord rx idx :=
+  rfl
+
 /-- Finite list of all coordinate indices `(i, j)` in `args`. -/
+@[expose]
 def allArgCoords (K : B → ℕ) : ∀ (args : List B), List (ArgCoordIdx K args)
   | [] => []
   | ι :: rest =>
     (List.finRange (K ι)).map .head ++ (allArgCoords K rest).map .tail
+
+@[simp]
+theorem allArgCoords_nil : allArgCoords K [] = [] :=
+  rfl
+
+@[simp]
+theorem allArgCoords_cons (ι : B) (rest : List B) :
+    allArgCoords K (ι :: rest) =
+      (List.finRange (K ι)).map .head ++ (allArgCoords K rest).map .tail :=
+  rfl
 
 /-- `getArgCoord xs idx ≤ argSizeSum xs` for every coordinate index `idx`. -/
 theorem getArgCoord_le_argSizeSum {K : B → ℕ} :
@@ -348,6 +394,7 @@ theorem argSizeSum_mono {K : B → ℕ} :
 /-- Definition 13(1) (`def:int-shapes`, *additive class*, `main.tex:2039–2046`):
 `λ x₁ … xₘ. ∑_{i, j} x_{ij} + b₀ + f(x⃗)` where `f` is additively bounded and weakly
 monotonic. -/
+@[expose]
 def IsAdditiveShape {args : List B} (Φ : ArgSizeTuple K args → ℕ) : Prop :=
   ∃ (b₀ : ℕ) (f : ArgSizeTuple K args → ℕ),
     IsWeaklyMonotonicScalar f ∧ IsAdditivelyBoundedScalar f ∧
@@ -356,6 +403,7 @@ def IsAdditiveShape {args : List B} (Φ : ArgSizeTuple K args → ℕ) : Prop :=
 /-- Definition 13(2) (`def:int-shapes`, *linear class*, `main.tex:2048–2054`):
 `λ x₁ … xₘ. ∑_{i, j} a_{ij} x_{ij} f_{ij}(x⃗)` where each `f_{ij}` is additively bounded and
 weakly monotonic. -/
+@[expose]
 def IsLinearShape {args : List B} (Φ : ArgSizeTuple K args → ℕ) : Prop :=
   ∃ (a : ArgCoordIdx K args → ℕ) (f : ArgCoordIdx K args → ArgSizeTuple K args → ℕ),
     (∀ idx, IsWeaklyMonotonicScalar (f idx) ∧ IsAdditivelyBoundedScalar (f idx)) ∧
@@ -363,6 +411,7 @@ def IsLinearShape {args : List B} (Φ : ArgSizeTuple K args → ℕ) : Prop :=
 
 /-- Definition 13(3) (`def:int-shapes`, *simple class*, `main.tex:2056–2063`):
 `λ x₁ … xₘ. ∑_{i, j} a_{ij} x_{ij}^{k_{ij}} f_{ij}(x⃗)` with `k_{ij} ∈ {0, 1}`. -/
+@[expose]
 def IsSimpleShape {args : List B} (Φ : ArgSizeTuple K args → ℕ) : Prop :=
   ∃ (a k : ArgCoordIdx K args → ℕ) (f : ArgCoordIdx K args → ArgSizeTuple K args → ℕ),
     (∀ idx, k idx ≤ 1) ∧
@@ -373,6 +422,7 @@ def IsSimpleShape {args : List B} (Φ : ArgSizeTuple K args → ℕ) : Prop :=
 
 /-- Definition 13(4) (`def:int-shapes`, *quadratic class*, `main.tex:2065–2075`):
 `λ x₁ … xₘ. ∑_{i, j} a_{ij} x_{ij}^{k_{ij}} f_{ij}(x⃗)` with `k_{ij} ∈ {0, 1, 2}`. -/
+@[expose]
 def IsQuadraticShape {args : List B} (Φ : ArgSizeTuple K args → ℕ) : Prop :=
   ∃ (a k : ArgCoordIdx K args → ℕ) (f : ArgCoordIdx K args → ArgSizeTuple K args → ℕ),
     (∀ idx, k idx ≤ 2) ∧
@@ -383,6 +433,7 @@ def IsQuadraticShape {args : List B} (Φ : ArgSizeTuple K args → ℕ) : Prop :
 
 /-- Definition 13(5) (`def:int-shapes`, *simple quadratic class*, `main.tex:2077–2092`):
 sum of an `IsSimpleShape` functional and an `IsQuadraticShape` functional. -/
+@[expose]
 def IsSimpleQuadraticShape {args : List B} (Φ : ArgSizeTuple K args → ℕ) : Prop :=
   ∃ (Φ₁ Φ₂ : ArgSizeTuple K args → ℕ),
     IsSimpleShape Φ₁ ∧ IsQuadraticShape Φ₂ ∧ ∀ xs, Φ xs = Φ₁ xs + Φ₂ xs

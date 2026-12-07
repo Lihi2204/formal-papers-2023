@@ -87,7 +87,7 @@ of `parabolicResidual`, classical initial-boundary value problem satisfaction vi
   `isClassicalParabolicSolutionOn_fitzhughNagumoExact`,
   `isClassicalParabolicSolutionOn_newellWhiteheadExact`,
   `boundaryIntegralLHS_fitzhughNagumoExact`.
-* Section 3.2, Example 2 (lines 487–543, `\label{10}` and `\label{exact2}`):
+* Section 3.2, Example 2 (Eqs. (35)–(36), lines 487–543):
   `genFitzhughNagumoExact`, `spaceDeriv_genFitzhughNagumoExact`,
   `spaceLaplacian_genFitzhughNagumoExact`, `timeDeriv_genFitzhughNagumoExact`,
   `printedExampleTwoResidual_eq_neg_half`,
@@ -95,7 +95,7 @@ of `parabolicResidual`, classical initial-boundary value problem satisfaction vi
   `parabolicResidual_genFitzhughNagumoExact_eq_zero`,
   `isClassicalParabolicSolutionOn_genFitzhughNagumoExact`,
   `boundaryIntegralLHS_genFitzhughNagumoExact`.
-* Section 3.3, Example 3 (lines 544–558, `\label{fisher}` and `\label{fisheric}`):
+* Section 3.3, Example 3 (Eqs. (37)–(38), lines 544–558):
   `printedGeneralizedFisherCandidate`, `printedGeneralizedFisherCandidate_residual_ne_zero`,
   `not_isClassicalParabolicSolutionOn_printedGeneralizedFisherCandidate`,
   `generalizedFisherExact`, `parabolicResidual_generalizedFisherExact_eq_zero`,
@@ -109,7 +109,7 @@ of `parabolicResidual`, classical initial-boundary value problem satisfaction vi
 * In `arXiv:2305.12210v1`, Section 3.2 (Example 2, line 491), the time-dependent
   generalized FitzHugh–Nagumo equation is printed as
   $u_t + \cos(t) u_x - \cos(t) u_{xx} - 2\cos(t)(u(1 - u)(\rho - u)) = 0$ ($\eta(t) = 2\cos(t)$).
-  Substituting the profile `genFitzhughNagumoExact` (`\label{exact2}`, line 495) yields residual
+  Substituting the profile `genFitzhughNagumoExact` (Eq. (36), line 495) yields residual
   $-4\cos(t) u(1 - u)(\rho - u)$, which evaluates to $-1 / 2 \neq 0$ at $(x, t) = (0, 0) \in
   [-1, 1] \times [0, 1]$ for Table 2's parameter $\rho = 1$. With the opposite reaction sign
   $+2\cos(t) u(1 - u)(\rho - u)$ ($\eta(t) = -2\cos(t)$, matching the cited Triki–Wazwaz 2013 and
@@ -589,11 +589,25 @@ theorem not_isClassicalParabolicSolutionOn_printedExampleTwo :
         (fun s ↦ genFitzhughNagumoExact 1 1 s)
         (genFitzhughNagumoExact 1) := by
   intro hsol
-  have hx : (0 : ℝ) ∈ Set.Icc (-1 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
-  have ht : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have hx : (0 : ℝ) ∈ Set.Ioo (-1 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have ht : (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
   have hzero := hsol.residual_eq_zero hx ht
-  rw [printedExampleTwoResidual_eq_neg_half] at hzero
-  norm_num at hzero
+  rw [parabolicResidual_printedExampleTwo] at hzero
+  have hcos : Real.cos (1 / 2) ≠ 0 :=
+    (Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_gt_three],
+      by linarith [Real.pi_gt_three]⟩).ne'
+  have hu : genFitzhughNagumoExact 1 0 (1 / 2) ∈ Set.Ioo (0 : ℝ) 1 := by
+    rw [genFitzhughNagumoExact_eq_mul_logisticTanh, one_mul]
+    exact ⟨logisticTanh_pos _, logisticTanh_lt_one _⟩
+  have hreact : fitzhughNagumoReaction 1 (genFitzhughNagumoExact 1 0 (1 / 2)) ≠ 0 := by
+    rw [ne_eq, fitzhughNagumoReaction_eq_zero_iff]
+    have hu0 := hu.1.ne'
+    have hu1 := hu.2.ne
+    tauto
+  have hne : -4 * Real.cos (1 / 2) *
+      fitzhughNagumoReaction 1 (genFitzhughNagumoExact 1 0 (1 / 2)) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) hcos) hreact
+  exact hne hzero
 
 /-- With the repaired reaction coefficient $\eta(t) = -2\cos t$ (corresponding to
 $u_t + \cos(t) u_x - \cos(t) u_{xx} + 2\cos(t)\,u(1 - u)(\rho - u) = 0$), `genFitzhughNagumoExact`
@@ -816,9 +830,47 @@ theorem not_isClassicalParabolicSolutionOn_printedGeneralizedFisherCandidate :
         (fun s ↦ printedGeneralizedFisherCandidate 2 2 s)
         (printedGeneralizedFisherCandidate 2) := by
   intro hsol
-  have ht : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
-  exact printedGeneralizedFisherCandidate_residual_ne_zero
-    (hsol.residual_eq_zero sqrt_six_div_two_mem_Icc ht)
+  let x0 : ℝ := (3 / 4 : ℝ) * Real.sqrt 6
+  let t0 : ℝ := (1 / 4 : ℝ)
+  have hsq6 : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  have hx_pos : 0 < x0 := by positivity
+  have hx_sq : x0 ^ 2 < 2 ^ 2 := by dsimp [x0]; rw [mul_pow, hsq6]; norm_num
+  have hx_lt : x0 < 2 := by nlinarith
+  have hx : x0 ∈ Set.Ioo (-2 : ℝ) 2 := ⟨by linarith, hx_lt⟩
+  have ht : t0 ∈ Set.Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have hne6 : Real.sqrt 6 ≠ 0 := by positivity
+  have harg0 : -(1 / Real.sqrt 6) * x0 + (t0 + 1 / 2) = 0 := by
+    dsimp [x0, t0]; field_simp [hne6]; ring
+  have heval : printedGeneralizedFisherCandidate 2 x0 t0 = 1 / 2 := by
+    rw [printedGeneralizedFisherCandidate_two_eq_logisticTanh, harg0, logisticTanh_zero]
+  have hdt : timeDeriv (printedGeneralizedFisherCandidate 2) x0 t0 = 1 / 2 := by
+    have hd : HasDerivAt (fun s ↦ printedGeneralizedFisherCandidate 2 x0 s) (1 / 2) t0 := by
+      have hfun : (fun s ↦ printedGeneralizedFisherCandidate 2 x0 s) =
+          fun s ↦ logisticTanh (1 * s + (-(1 / Real.sqrt 6) * x0 + 1 / 2)) := by
+        ext s; rw [printedGeneralizedFisherCandidate_two_eq_logisticTanh]; congr 1; ring
+      rw [hfun]
+      convert hasDerivAt_affine_logisticTanh 1 (-(1 / Real.sqrt 6) * x0 + 1 / 2) t0 using 1
+      have harg' : 1 * t0 + (-(1 / Real.sqrt 6) * x0 + 1 / 2) = 0 := by linarith [harg0]
+      rw [harg', logisticTanh_zero]; norm_num
+    exact HasDerivAt.timeDeriv_eq hd
+  have hlap : spaceLaplacian (printedGeneralizedFisherCandidate 2) x0 t0 = 0 := by
+    have h1 : ∀ y, HasDerivAt (fun z ↦ printedGeneralizedFisherCandidate 2 z t0)
+        (2 * (-(1 / Real.sqrt 6)) *
+          logisticTanh (-(1 / Real.sqrt 6) * y + (t0 + 1 / 2)) *
+          (1 - logisticTanh (-(1 / Real.sqrt 6) * y + (t0 + 1 / 2)))) y := fun y ↦ by
+      have hfun : (fun z ↦ printedGeneralizedFisherCandidate 2 z t0) =
+          fun z ↦ logisticTanh (-(1 / Real.sqrt 6) * z + (t0 + 1 / 2)) :=
+        funext fun z ↦ printedGeneralizedFisherCandidate_two_eq_logisticTanh z t0
+      rw [hfun]
+      exact hasDerivAt_affine_logisticTanh (-(1 / Real.sqrt 6)) (t0 + 1 / 2) y
+    refine spaceLaplacian_eq_of_hasDerivAt h1 ?_
+    have h2 := hasDerivAt_deriv_affine_logisticTanh (-(1 / Real.sqrt 6)) (t0 + 1 / 2) x0
+    convert h2 using 1
+    rw [harg0, logisticTanh_zero]; norm_num
+  have hzero := hsol.residual_eq_zero hx ht
+  rw [parabolicResidual_generalizedFisher, hdt, hlap, heval, generalizedFisherReaction_two,
+    allenCahnReaction_apply] at hzero
+  norm_num at hzero
 
 /-- Exact solitary-wave profile
 $$u(x, t) = \left\{\frac{1}{2}\tanh\left[-\frac{\alpha}{2\sqrt{2\alpha + 4}}

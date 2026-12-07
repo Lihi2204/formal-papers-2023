@@ -77,17 +77,21 @@ variable {V W U : Type*} [DecidableEq V] [DecidableEq W] [DecidableEq U]
 
 /-- Iterating `parent` keeps vertices inside `verts`. -/
 theorem iterate_parent_mem (T : RootedTree V) {v : V} (hv : v ∈ T.verts) :
-    ∀ k : ℕ, T.parent^[k] v ∈ T.verts
-  | 0 => hv
-  | k + 1 => by
+    ∀ k : ℕ, T.parent^[k] v ∈ T.verts := by
+  intro k
+  induction k with
+  | zero => exact hv
+  | succ k ih =>
     rw [Function.iterate_succ_apply']
-    exact T.parent_mem _ (T.iterate_parent_mem hv k)
+    exact T.parent_mem _ ih
 
 /-- Iterating `parent` on `root` stays at `root`. -/
 @[simp]
-theorem iterate_parent_root (T : RootedTree V) : ∀ k : ℕ, T.parent^[k] T.root = T.root
-  | 0 => rfl
-  | k + 1 => by rw [Function.iterate_succ_apply', T.iterate_parent_root k, T.parent_root]
+theorem iterate_parent_root (T : RootedTree V) : ∀ k : ℕ, T.parent^[k] T.root = T.root := by
+  intro k
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [Function.iterate_succ_apply', ih, T.parent_root]
 
 /-- Once `parent^[k] v = root`, all further iterates remain at `root`. -/
 theorem iterate_parent_eq_root_of_le (T : RootedTree V) {v : V} {k m : ℕ}
@@ -107,7 +111,7 @@ theorem mem_children {T : RootedTree V} {p c : V} :
 
 /-- Children of `p` belong to `verts`. -/
 theorem children_subset (T : RootedTree V) (p : V) : T.children p ⊆ T.verts :=
-  Finset.filter_subset _ _
+  Finset.filter_subset _ T.verts
 
 /-- The child-degree `deg_T(p)` of a node `p` (`main.tex:351`). -/
 def deg (T : RootedTree V) (p : V) : ℕ :=
@@ -122,7 +126,8 @@ theorem deg_eq_card_children (T : RootedTree V) (p : V) : T.deg p = (T.children 
 
 /-- Characterization of `IsLeaf`. -/
 theorem isLeaf_iff (T : RootedTree V) {v : V} :
-    T.IsLeaf v ↔ v ∈ T.verts ∧ v ≠ T.root ∧ T.deg v = 0 := Iff.rfl
+    T.IsLeaf v ↔ v ∈ T.verts ∧ v ≠ T.root ∧ T.deg v = 0 :=
+  Iff.refl (v ∈ T.verts ∧ v ≠ T.root ∧ T.deg v = 0)
 
 instance instDecidableIsLeaf (T : RootedTree V) (v : V) : Decidable (T.IsLeaf v) := by
   unfold IsLeaf; infer_instance
@@ -598,8 +603,7 @@ def totalPersistence (T : EdgeMergeTree V) : ℝ :=
 
 /-- Sum expression for `totalPersistence`. -/
 theorem totalPersistence_eq_sum (T : EdgeMergeTree V) :
-    T.totalPersistence = ∑ v ∈ T.verts.erase T.root, T.weight v := by
-  rfl
+    T.totalPersistence = ∑ v ∈ T.verts.erase T.root, T.weight v := by rfl
 
 /-- Total persistence of `⊥` is `0`. -/
 @[simp]
@@ -623,14 +627,18 @@ def pathWeight (T : EdgeMergeTree V) : List V → ℝ
 /-- `pathWeight` distributes over appending a single vertex to a nonempty path. -/
 theorem pathWeight_append_singleton (T : EdgeMergeTree V) :
     ∀ (p : List V), p ≠ [] → ∀ v : V,
-      T.pathWeight (p ++ [v]) = T.pathWeight p + T.weight v
-  | [], hp, _ => absurd rfl hp
-  | [_], _, v => by simp [pathWeight]
-  | _ :: b :: rest, _, v => by
-    change T.weight b + T.pathWeight ((b :: rest) ++ [v]) =
-      T.weight b + T.pathWeight (b :: rest) + T.weight v
-    rw [pathWeight_append_singleton T (b :: rest) (List.cons_ne_nil _ _) v]
-    ring
+      T.pathWeight (p ++ [v]) = T.pathWeight p + T.weight v := by
+  intro p hp v
+  induction p with
+  | nil => exact absurd rfl hp
+  | cons a rest ih =>
+    cases rest with
+    | nil => simp [pathWeight]
+    | cons b rest' =>
+      change T.weight b + T.pathWeight ((b :: rest') ++ [v]) =
+        T.weight b + T.pathWeight (b :: rest') + T.weight v
+      rw [ih (List.cons_ne_nil _ _)]
+      ring
 
 /-- The cumulative edge weight along the root-to-`v` path. -/
 def rootPathWeight (T : EdgeMergeTree V) (v : V) : ℝ :=
@@ -639,7 +647,7 @@ def rootPathWeight (T : EdgeMergeTree V) (v : V) : ℝ :=
 /-- The root has cumulative path weight `0`. -/
 @[simp]
 theorem rootPathWeight_root (T : EdgeMergeTree V) : T.rootPathWeight T.root = 0 := by
-  simp [rootPathWeight, pathWeight]
+  rw [rootPathWeight, T.pathFromRoot_root]; rfl
 
 /-- For a non-root vertex `v`, `rootPathWeight v = rootPathWeight (parent v) + weight v`. -/
 theorem rootPathWeight_of_ne_root (T : EdgeMergeTree V) {v : V} (hv : v ∈ T.verts)
@@ -841,11 +849,13 @@ theorem injOn {T₁ : RootedTree V} {T₂ : RootedTree W} (e : TreeIso T₁ T₂
 /-- `TreeIso` preserves iterated `parent`. -/
 theorem map_iterate_parent {T₁ : RootedTree V} {T₂ : RootedTree W} (e : TreeIso T₁ T₂)
     {v : V} (hv : v ∈ T₁.verts) :
-    ∀ k : ℕ, e.toFun (T₁.parent^[k] v) = T₂.parent^[k] (e.toFun v)
-  | 0 => rfl
-  | k + 1 => by
+    ∀ k : ℕ, e.toFun (T₁.parent^[k] v) = T₂.parent^[k] (e.toFun v) := by
+  intro k
+  induction k with
+  | zero => rfl
+  | succ k ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
-      e.map_parent _ (T₁.iterate_parent_mem hv k), e.map_iterate_parent hv k]
+      e.map_parent _ (T₁.iterate_parent_mem hv k), ih]
 
 /-- `TreeIso` preserves `IsAncestor`. -/
 theorem map_isAncestor_iff {T₁ : RootedTree V} {T₂ : RootedTree W} (e : TreeIso T₁ T₂)

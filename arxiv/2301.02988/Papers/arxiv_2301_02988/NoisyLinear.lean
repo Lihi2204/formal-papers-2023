@@ -40,8 +40,9 @@ This module formalizes the quantum noisy linear problem (NLP / LWE) algorithms a
   noise-vs-modulus condition (such as `6 t ≤ q`) is required.
 - **Proposition 4** (`main.tex:170-206`): single-shot quantum recovery (`proposition_4_main`),
   boosted `NLP-A(L, M)` failure probability union bound (`proposition_4_nlp_algorithm_fail_bound`),
-  high-probability recovery (`proposition_4_high_probability`), and linearithmic sample-size
-  reduction `⌈√(C d log d)⌉ < d` for sufficiently large `d` (`sample_size_reduction_lt`).
+  high-probability recovery (`proposition_4_high_probability`), joint parameter existence
+  (`proposition_4_exists_parameters`), and linearithmic sample-size reduction
+  `⌈√(C d log d)⌉ < d` for sufficiently large `d` (`sample_size_reduction_lt`).
 -/
 
 public section
@@ -1283,6 +1284,52 @@ theorem proposition_4_high_probability {mStar q t L M : ℕ} [Fact (Nat.Prime q)
       _ = (2 / η)⁻¹ := by rw [Real.exp_log (by positivity)]
       _ = η / 2 := by field_simp
   linarith
+
+/-- For any `η > 0`, `t ≥ 1`, and prime `q ≥ 6 * t`, there exist repetition counts `L, M`
+satisfying both hypotheses of `proposition_4_high_probability`, so `NLP-A(L, M)` succeeds with
+probability at least `1 - η`. -/
+theorem proposition_4_exists_parameters {mStar q t : ℕ} [Fact (Nat.Prime q)]
+    (ht : 1 ≤ t) (hqt : 6 * t ≤ q)
+    (x : Fin mStar → ZMod q) (δ : (Fin mStar → ZMod q) → ZMod q)
+    (hδ : ∀ a, modAbs (δ a) ≤ t)
+    (noiseDist : PMF (ZMod q)) (hnoise : ∀ e ∈ noiseDist.support, modAbs e ≤ t)
+    {η : ℝ} (hη0 : 0 < η) :
+    ∃ L M : ℕ,
+      20 * (t : ℝ) * Real.log (2 / η) ≤ L ∧
+      ((3 * (t : ℝ)) / q) ^ M * L ≤ η / 2 ∧
+      1 - η ≤
+        (nlpAlgorithmPMF (V := Finset.univ) Finset.univ_nonempty x δ noiseDist t M L
+          (some x)).toReal := by
+  let L : ℕ := Nat.ceil (20 * (t : ℝ) * Real.log (2 / η))
+  have hL : 20 * (t : ℝ) * Real.log (2 / η) ≤ L := Nat.le_ceil _
+  have hq_pos : (0 : ℝ) < q := Nat.cast_pos.mpr (Fact.out : Nat.Prime q).pos
+  have hr0 : 0 ≤ (3 * (t : ℝ)) / q := by positivity
+  have hr1 : (3 * (t : ℝ)) / q < 1 := by
+    rw [div_lt_one hq_pos]
+    have hqt' : (6 * t : ℝ) ≤ q := by exact_mod_cast hqt
+    have ht_pos : (0 : ℝ) < t := Nat.cast_pos.mpr ht
+    linarith
+  by_cases hL0 : L = 0
+  · have hL' : 20 * (t : ℝ) * Real.log (2 / η) ≤ ((0 : ℕ) : ℝ) := by
+      rw [hL0] at hL; exact hL
+    have hM' : ((3 * (t : ℝ)) / q) ^ 0 * ((0 : ℕ) : ℝ) ≤ η / 2 := by
+      simp only [pow_zero, CharP.cast_eq_zero, mul_zero]
+      positivity
+    exact ⟨0, 0, hL', hM',
+      proposition_4_high_probability ht hqt x δ hδ noiseDist hnoise hη0 hL' hM'⟩
+  have hL_pos : (0 : ℝ) < L := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hL0)
+  have htend : Filter.Tendsto (fun M : ℕ => ((3 * (t : ℝ)) / q) ^ M)
+      Filter.atTop (nhds 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1
+  have hball : Set.Iio (η / (2 * (L : ℝ))) ∈ nhds (0 : ℝ) :=
+    Iio_mem_nhds (by positivity)
+  obtain ⟨M, hM0⟩ := (htend.eventually hball).exists
+  have hM : ((3 * (t : ℝ)) / q) ^ M * L ≤ η / 2 := by
+    have hlt : ((3 * (t : ℝ)) / q) ^ M < η / (2 * (L : ℝ)) := hM0
+    have hmul := (lt_div_iff₀ (by positivity : (0 : ℝ) < 2 * L)).mp hlt
+    linarith
+  exact ⟨L, M, hL, hM,
+    proposition_4_high_probability ht hqt x δ hδ noiseDist hnoise hη0 hL hM⟩
 
 /-- Linearithmic sample-size reduction (`main.tex:66,175`): for any constant `C > 0`,
 the reduced dimension `m* = ⌈√(C d log d)⌉` satisfies `m* < d` for all sufficiently large `d`. -/

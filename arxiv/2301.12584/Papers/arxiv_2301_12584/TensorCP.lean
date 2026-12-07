@@ -66,10 +66,9 @@ Grigori, Buluc, and Demmel (`arXiv:2301.12584`) under standard Lean axioms:
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Section 3.3 (Eq. 766 and Corollary 3.3
-  `\label{cor:downsampled_cpals_complexity}`), Section 4.3 (line 926 `tensorFit`), Appendix A.1,
-  and Appendix A.10 (`\label{appendix:als_cp_decomp}`, Eq. 1684 `cpTensor`, Eq. 1706
-  `matricizeLinearIdx` / `matricize`, Algorithm 6 `\label{alg:als_algorithm}` `alsColNorms`,
+- `neurips_2023.tex`, Section 3.3 (line 766 and Corollary 3.3, lines 783–798), Section 4.3
+  (line 926 `tensorFit`), Appendix A.1, and Appendix A.9 (lines 1665–1762: line 1684 `cpTensor`,
+  line 1706 `matricizeLinearIdx` / `matricize`, Algorithm 6 `CP-ALS` `alsColNorms`,
   `alsRenormalizeMatrix`, `cpAlsExactUpdate`, and `sketched_cpAls_mode_guarantee`).
 
 ## Formalization Notes
@@ -115,7 +114,7 @@ theorem cpTensor_apply_eq_dotProduct_krpFin {N R : ℕ} {I : Fin N → ℕ} (σ 
     cpTensor σ U i = σ ⬝ᵥ krpFin U i := by simp [cpTensor_apply, dotProduct, krpFin_apply]
 
 /-- Generalized inner-product representation of `cpTensor` on `1 × R` row matrices
-`⟨σᵀ, U₁[i₁, :], ..., U_N[i_N, :]⟩` matching Appendix A.10, Eq. (1684). -/
+`⟨σᵀ, U₁[i₁, :], ..., U_N[i_N, :]⟩` matching Appendix A.9, Eq. (1684). -/
 theorem cpTensor_eq_genInnerFin {N R : ℕ} {I : Fin N → ℕ} (σ : Fin R → ℝ)
     (U : ∀ k : Fin N, Matrix (Fin (I k)) (Fin R) ℝ) (i : ∀ k : Fin N, Fin (I k)) :
     cpTensor σ U i =
@@ -236,7 +235,7 @@ section MatricizationAndLeaveOneOut
 /-- Mode indices excluding a fixed mode `j : Fin N`. -/
 abbrev OtherModes (N : ℕ) (j : Fin N) : Type := {k : Fin N // k ≠ j}
 
-/-- Zero-indexed mixed-radix column index for mode-`j` matricization matching Appendix A.10,
+/-- Zero-indexed mixed-radix column index for mode-`j` matricization matching Appendix A.9,
 Eq. (1706) (`u - 1` in 1-indexed notation): `∑_{k ≠ j} i_k * ∏_{m < k, m ≠ j} I_m`. -/
 def matricizeLinearIdx {N : ℕ} (I : Fin N → ℕ) (j : Fin N)
     (i_rem : ∀ k : OtherModes N j, Fin (I k.1)) : ℕ :=
@@ -446,7 +445,7 @@ def tupleSplitEquiv {N : ℕ} (I : Fin N → ℕ) (j : Fin N) :
   left_inv i := tupleInsert_eta j i
   right_inv p := Prod.ext (tupleInsert_self j p.1 p.2) (funext (tupleInsert_other j p.1 p.2))
 
-/-- Mode-`j` matricization `mat(T, j)` of shape `I j × ∏_{k ≠ j} I k` (Appendix A.10, Eq. 1706). -/
+/-- Mode-`j` matricization `mat(T, j)` of shape `I j × ∏_{k ≠ j} I k` (Appendix A.9, Eq. 1706). -/
 noncomputable def matricize {N : ℕ} {I : Fin N → ℕ} (T : TensorFin I) (j : Fin N) :
     Matrix (Fin (I j)) (Fin (∏ k ∈ Finset.univ.erase j, I k)) ℝ :=
   Matrix.of fun i_j u ↦ T (tupleInsert j i_j ((matricizeColEquiv I j).symm u))
@@ -886,7 +885,7 @@ theorem tensorFrobeniusNorm_cpAlsStep_le {N R : ℕ} {I : Fin N → ℕ} (σ : F
   rw [cpTensor_alsRenormalizeMatrix U j X_star, ← cpTensor_one_update_mul_diagonal σ U j]
   exact tensorFrobeniusNorm_cpAlsExactUpdate_le U T j (U j * Matrix.diagonal σ)
 
-/-- **Sketched mode-`j` CP-ALS subproblem guarantee** (Section 3.3 & Appendix A.10, combining
+/-- **Sketched mode-`j` CP-ALS subproblem guarantee** (Section 3.3 & Appendix A.9, combining
 Theorem 2.1 with CP mode-`j` matricization): for nonzero `krpLeaveOneOut U j`, `ε, δ ∈ (0, 1)`,
 and `36 * R * max (Real.log (R / δ)) (1 / (ε * δ)) ≤ J`, with probability at least `1 - δ` under
 `J` i.i.d. draws from `rowLeveragePMF hU`, any sketched least-squares minimizer `X_hat` of

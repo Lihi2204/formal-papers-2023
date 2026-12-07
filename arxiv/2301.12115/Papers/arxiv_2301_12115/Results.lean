@@ -64,7 +64,7 @@ unit-diameter disk.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2301.12115v1):
+- `main.tex` (arXiv:2301.12115v2):
   - Section 4 (Equation (14), lines 326–357): `countForcing`,
     `vectorForcing`, `pairCosForcing`, `isDelayedVolterraSol_expectedRenyiCount`,
     `isDelayedVolterraSol_expectedRenyiVectorSum`, `isDelayedVolterraSol_expectedRenyiPairCosSum`,

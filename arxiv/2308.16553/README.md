@@ -1,5 +1,7 @@
 # *The seating couple problem in even case* (`arXiv:2308.16553v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mariusz Meszka, Anita Pasotti, and Marco Antonio Pellegrini, *The seating couple problem in even case* (`arXiv:2308.16553v1`, `main.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero megatheorem axioms, and zero conjecture axioms.
 
 ## Source & Attribution

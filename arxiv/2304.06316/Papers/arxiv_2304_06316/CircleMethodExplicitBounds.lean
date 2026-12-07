@@ -11,14 +11,15 @@ module
 
 public import Papers.arxiv_2304_06316.CircleMethodErrBounds
 
+import Papers.arxiv_2304_06316.Transformation
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Explicit Lemma `\ref{b-error-1}` Bounds $\tilde{T}_4$ and $\tilde{T}_5$
+# Explicit Lemma 4.2 Bounds $\tilde{T}_4$ and $\tilde{T}_5$
 
 This module establishes the explicit error bounds $\tilde{T}_4$ (`explicitErrT4`) on `crankS2`
-and $\tilde{T}_5$ (`explicitErrT5`) on `crankTerr` of Lemma `\ref{b-error-1}` (`L948–1049`) of
+and $\tilde{T}_5$ (`explicitErrT5`) on `crankTerr` of Lemma 4.2 (`L948–1049`) of
 `main.tex` (`arXiv:2304.06316v1`) for all `2 ≤ k ≤ 12` under
 standard Lean axioms.
 
@@ -32,7 +33,7 @@ standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - Lemma `\ref{b-error-1}` (`L948–963`, `L965–1049`):
+  - Lemma 4.2 (`L948–963`, `L965–1049`):
     `explicitErrT4`, `explicitErrT5`, `norm_crankS2_le`, `norm_crankTerr_le`.
 
 ## Formalization notes
@@ -40,7 +41,7 @@ standard Lean axioms.
 In `main.tex` (`L967`, `L971`, `L1037`), the proof uses $\mathrm{Re}(1/z) < p$ on the Farey arc
 (which fails at $\Phi = 0$, where $\mathrm{Re}(1/z) = n/p$). In `norm_crankS2_le` we factor $q_1$
 out of $C_k(\zeta_c^{ah'}; q_1) - 1$ so the combined $1/(pz)$ coefficient is $k/12 - 2 \le -1 < 0$,
-proving Lemma `\ref{b-error-1}` literally for all `2 ≤ k ≤ 12` using only
+proving Lemma 4.2 literally for all `2 ≤ k ≤ 12` using only
 $\mathrm{Re}(1/z) \ge p/2$.
 -/
 
@@ -91,7 +92,7 @@ private lemma norm_sum_filter_Icc_sqrt_le (n : ℕ) (P : ℕ → Prop) [Decidabl
         rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ Real.sqrt (n : ℝ) * B := mul_le_mul_of_nonneg_right hcard hB
 
-/-- Explicit bound $\tilde{T}_4(k, c, n)$ for $S_2$ in Lemma `\ref{b-error-1}` (`L953`). -/
+/-- Explicit bound $\tilde{T}_4(k, c, n)$ for $S_2$ in Lemma 4.2 (`L953`). -/
 noncomputable def explicitErrT4 (k c n : ℕ) : ℝ :=
   (2 : ℝ) ^ (((k : ℝ) + 6) / 4) * Real.exp (2 * Real.pi + (k : ℝ) * Real.pi / 12) *
     (n : ℝ) ^ ((2 - (k : ℝ)) / 4) *
@@ -394,7 +395,7 @@ theorem norm_crankS2_le {k a c n : ℕ} (hk2 : 2 ≤ k) (hk12 : k ≤ 12) (hodd 
           rw [h2pow]; gcongr
   gcongr
 
-/-- Explicit bound $\tilde{T}_5(k, c, n)$ for $T_{\mathrm{err}}$ in `\ref{b-error-1}` (`L957`).
+/-- Explicit bound $\tilde{T}_5(k, c, n)$ for $T_{\mathrm{err}}$ in Lemma 4.2 (`L957`).
 -/
 noncomputable def explicitErrT5 (k c n : ℕ) : ℝ :=
   8 * (2 : ℝ) ^ (((k : ℝ) - 2) / 4) * Real.exp (2 * Real.pi) * (n : ℝ) ^ ((2 - (k : ℝ)) / 4) *

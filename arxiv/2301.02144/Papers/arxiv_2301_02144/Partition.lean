@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nishant Kumar, Sudhan Majhi, and
 Ashish K. Upadhyay, "A Direct and New Construction of Near-Optimal Multiple ZCZ Sequence Sets",
-arXiv:2301.02144 (v1), https://arxiv.org/abs/2301.02144v1. Original paper copyright (c) 2023 the
+arXiv:2301.02144 (v2), https://arxiv.org/abs/2301.02144v2. Original paper copyright (c) 2023 the
 author(s), licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -24,7 +24,7 @@ This module formalizes the variable partition $(J, J_s, I)$, path permutation $\
 $(\gamma_1, \gamma_2)$, and the path-restricted generalised Boolean function class
 `IsRestrictedPathGBF` from Section II-D (Lemma 2, Equation (5)) and Example 1 of Nishant Kumar,
 Sudhan Majhi, and Ashish K. Upadhyay, *"A Direct and New Construction of Near-Optimal Multiple ZCZ
-Sequence Sets"* (`arXiv:2301.02144v1`). It also proves the intrinsic graph-theoretic
+Sequence Sets"* (`arXiv:2301.02144v2`). It also proves the intrinsic graph-theoretic
 characterization of `IsRestrictedPathGBF` via `restrictedGBFGraph`: deleting $J$ yields $s$
 isolated vertices in $J_s$ together with a path on $I$ having end vertices $\gamma_1, \gamma_2$.
 

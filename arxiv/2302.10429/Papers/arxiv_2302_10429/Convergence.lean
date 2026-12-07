@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yan Sun, Li Shen, Tiansheng Huang, Liang
    Ding, Dacheng Tao, "FedSpeed: Larger Local Interval, Less Communication Round, and Higher
-   Generalization Accuracy", arXiv:2302.10429 (v1), https://arxiv.org/abs/2302.10429v1. Original
+   Generalization Accuracy", arXiv:2302.10429 (v2), https://arxiv.org/abs/2302.10429v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
 Quadratic Lyapunov potential `fedSpeedLyapunov`, one-round Lyapunov descent
 `fedSpeedLyapunov_succ_le`, repaired Theorem 4.4 in both full-trajectory
 (`Finset.range T`) and round-`1` (`Finset.Ico 1 T`) forms, and `O(1 / T)` Corollary 4.5 fast
-convergence rates for `arXiv:2302.10429v1`
+convergence rates for `arXiv:2302.10429v2`
 (`text/convergence_analysis.tex:29-44`, `text/appendix.tex:625-661`).
 
 ## Main declarations
@@ -51,7 +51,7 @@ convergence rates for `arXiv:2302.10429v1`
 ## Formalization notes
 
 * Theorem 4.4 (`text/convergence_analysis.tex:30-38`, `text/appendix.tex:45, 587-661`,
-  `arXiv:2302.10429v1`): under `0 < η_l ≤ λ`, `λ / η_l ≤ K`, `λ L ≤ 1 / 64`, `0 ≤ α ≤ 1`, and
+  `arXiv:2302.10429v2`): under `0 < η_l ≤ λ`, `λ / η_l ≤ K`, `λ L ≤ 1 / 64`, `0 ≤ α ≤ 1`, and
   `α^2 L^2 ρ^2 ≤ 1 / 12`, replacing the false `a = 1` local-drift contraction with direct
   stepwise local-offset bounding plus `13 / 40` controller-drift contraction yields
   `fedSpeedLyapunov` (with `128 λ^3 L^2` scaling on `controllerDriftSq`), giving

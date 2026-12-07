@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giacomo Albi, Federica Ferrarese, Claudia
-   Totzeck, "Kinetic based optimization enhanced by genetic dynamics", arXiv:2306.09199 (v1),
-   https://arxiv.org/abs/2306.09199v1. Original paper copyright (c) 2023 the author(s), licensed
+   Totzeck, "Kinetic based optimization enhanced by genetic dynamics", arXiv:2306.09199 (v2),
+   https://arxiv.org/abs/2306.09199v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,12 +21,12 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
-# Intended-Domain Non-Vacuity Witnesses for GKBO (`arXiv:2306.09199v1`)
+# Intended-Domain Non-Vacuity Witnesses for GKBO (`arXiv:2306.09199v2`)
 
 This module constructs explicit, non-degenerate joint witnesses on `EuclideanSpace ℝ (Fin 1)`
 establishing intended-domain non-vacuity for both the static moment/Hurwitz hypotheses and the
 time-dependent classical PDE solution predicate of Giacomo Albi, Federica Ferrarese, and Claudia
-Totzeck, *Kinetic based optimization enhanced by genetic dynamics* (`arXiv:2306.09199v1`),
+Totzeck, *Kinetic based optimization enhanced by genetic dynamics* (`arXiv:2306.09199v2`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. `intervalBoxDensity` and `exists_nondegenerate_gkbo_regime`: explicit piecewise-constant

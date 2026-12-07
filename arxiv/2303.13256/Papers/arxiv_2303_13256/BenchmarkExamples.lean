@@ -32,8 +32,8 @@ non-vacuity witness for Lemma 8(i) (`irc_isBigO_log`), under standard Lean axiom
 * `Papers.«arxiv-2303.13256».toyTRS_isCompatible` and
   `Papers.«arxiv-2303.13256».toyTRS_runtime_complexity_bounds`: compatibility across all 13
   two-sort (`nat`/`list`) rules of Example 1, linear `𝒪(n)` innermost runtime complexity bounds
-  for `R_add`, `R_minus`, and `R_append`, and polynomial `𝒪(n^k)` innermost runtime complexity
-  for the full 13-rule TRS (including `quot`, `sum`, and `rev`).
+  for `R_add`, `R_minus`, and `R_append`, and explicit quadratic `𝒪(n^2)` innermost runtime
+  complexity bounds for `R_quot`, `R_sum`, `R_rev`, and the full 13-rule `toyTRS`.
 * `Papers.«arxiv-2303.13256».nonvacuity_irc_isBigO_log`: non-degenerate joint-hypothesis witness
   for Lemma 8(i) (`irc_isBigO_log`).
 -/
@@ -282,14 +282,29 @@ abbrev ruleRevCons : RewriteRule toySig (fun _ ↦ ℕ) where
 @[expose]
 def toyAddTRS : TRS toySig (fun _ ↦ ℕ) := {ruleAddZero, ruleAddSuc}
 
-/-- Sub-TRS `R_minus` (`main.tex:857–867`). -/
+/-- Sub-TRS `R_minus` (`main.tex:857–867`, `1776–1780`). -/
 @[expose]
 def toyMinusTRS : TRS toySig (fun _ ↦ ℕ) :=
   {ruleMinusZeroRight, ruleMinusZeroLeft, ruleMinusSuc}
 
-/-- Sub-TRS `R_append` (`main.tex:851–854`). -/
+/-- Sub-TRS `R_append` (`main.tex:851–854`, `1776–1780`). -/
 @[expose]
 def toyAppendTRS : TRS toySig (fun _ ↦ ℕ) := {ruleAppendNil, ruleAppendCons}
+
+/-- Sub-TRS `R_quot` (including helper `minus`, `main.tex:857–867`, `1779–1780`). -/
+@[expose]
+def toyQuotTRS : TRS toySig (fun _ ↦ ℕ) :=
+  {ruleMinusZeroRight, ruleMinusZeroLeft, ruleMinusSuc, ruleQuotZero, ruleQuotSuc}
+
+/-- Sub-TRS `R_sum` (including helper `add`, `main.tex:845–850`, `1779–1780`). -/
+@[expose]
+def toySumTRS : TRS toySig (fun _ ↦ ℕ) :=
+  {ruleAddZero, ruleAddSuc, ruleSumNil, ruleSumCons}
+
+/-- Sub-TRS `R_rev` (including helper `append`, `main.tex:851–856`, `1779–1780`). -/
+@[expose]
+def toyRevTRS : TRS toySig (fun _ ↦ ℕ) :=
+  {ruleAppendNil, ruleAppendCons, ruleRevNil, ruleRevCons}
 
 /-- Full 13-rule two-sort TRS of Example 1 (`ex:toy-trs`, `main.tex:844–868`). -/
 @[expose]
@@ -753,27 +768,27 @@ theorem toyTRS_sound_and_constructors_additive :
 /-- Example 4 (`ex:int-def-symbols`, `main.tex:1776–1780`) & non-degenerate multi-sort
 joint-hypothesis non-vacuity theorem for Lemma 8(ii) and Lemma 8(iii):
 * `irc(R_add)`, `irc(R_minus)`, and `irc(R_append)` are linearly bounded (`𝒪(n)`), and
-* the full 13-rule two-sort `toyTRS` (including `quot`, `sum`, and `rev`) has polynomial
-  innermost runtime complexity `irc(toyTRS) ∈ 𝒪(n^k)`. -/
+* `irc(R_quot)`, `irc(R_sum)`, `irc(R_rev)`, and the full 13-rule two-sort `toyTRS` all satisfy
+  explicit quadratic innermost runtime complexity bounds `𝒪(n^2)`. -/
 theorem toyTRS_runtime_complexity_bounds :
     HasBigOBound (irc toyAddTRS) (fun n : ℕ ↦ n) ∧
       HasBigOBound (irc toyMinusTRS) (fun n : ℕ ↦ n) ∧
       HasBigOBound (irc toyAppendTRS) (fun n : ℕ ↦ n) ∧
-      (∃ k : ℕ, HasBigOBound (irc toyTRS) (fun n : ℕ ↦ n ^ k)) := by
+      HasBigOBound (irc toyQuotTRS) (fun n : ℕ ↦ n ^ 2) ∧
+      HasBigOBound (irc toySumTRS) (fun n : ℕ ↦ n ^ 2) ∧
+      HasBigOBound (irc toyRevTRS) (fun n : ℕ ↦ n ^ 2) ∧
+      HasBigOBound (irc toyTRS) (fun n : ℕ ↦ n ^ 2) := by
   let zeroBotTuple (f : ToySym) : TypeInterp (natTupleKey toyK toyK_pos) (toySig.arity f) :=
     ⟨zeroCost toyKey (toySig.arity f),
       (sizeQuasiOrderedSetWithMin toyKey (toySig.arity f)).bot⟩
-  let linearInterpFor (active : ToySym → Bool) :
+  let symInterpFor (active : ToySym → Bool) :
       ∀ f : ToySym, TypeInterp (natTupleKey toyK toyK_pos) (toySig.arity f) := fun f ↦
     match f with
     | .zero => toySymInterp .zero
     | .suc => toySymInterp .suc
     | .nil => toySymInterp .nil
     | .cons => toySymInterp .cons
-    | .add => if active .add then toySymInterp .add else zeroBotTuple .add
-    | .minus => if active .minus then toySymInterp .minus else zeroBotTuple .minus
-    | .append => if active .append then toySymInterp .append else zeroBotTuple .append
-    | f => zeroBotTuple f
+    | f => if active f then toySymInterp f else zeroBotTuple f
   have hzero_bot_add : ∀ (f : ToySym),
       IsZeroCostTuple toyKey (zeroBotTuple f) ∧ IsAdditiveTuple (zeroBotTuple f) := by
     intro f
@@ -831,11 +846,166 @@ theorem toyTRS_runtime_complexity_bounds :
         0 + ((∑ j : Fin (toyK .list), q j) + ((∑ j : Fin (toyK .list), l j) + 0))
       rw [sum_mkListSz, sum_fin2_eq, sum_fin2_eq]
       omega
+  have quadOfAdd : ∀ {σ : SimpleType ToySort}
+      {fc : CostCarrier (natTupleKey toyK toyK_pos) σ},
+      IsAdditiveCost fc →
+      ∃ a : ℕ, ∀ xs, ∀ e ∈ evalCostComponents fc xs, e ≤ a * (1 + argSizeSum xs) ^ 2 := by
+    intro σ fc ⟨a, ha⟩
+    refine ⟨a + 1, fun xs e he ↦ ?_⟩
+    have h1 : e ≤ a + argSizeSum xs := ha xs e he
+    have hpow : 1 ≤ (1 + argSizeSum xs) ^ 2 := Nat.one_le_pow 2 _ (by omega)
+    have ha' : a ≤ a * (1 + argSizeSum xs) ^ 2 := by
+      simpa using Nat.mul_le_mul_left a hpow
+    have h2 : 1 + argSizeSum xs ≤ (1 + argSizeSum xs) ^ 2 := by
+      rw [Nat.pow_two]; exact Nat.le_mul_self _
+    calc
+      e ≤ a + argSizeSum xs := h1
+      _ ≤ a * (1 + argSizeSum xs) ^ 2 + 1 * (1 + argSizeSum xs) ^ 2 := by
+        rw [Nat.one_mul]; exact Nat.add_le_add ha' (by omega)
+      _ = (a + 1) * (1 + argSizeSum xs) ^ 2 := by rw [Nat.add_mul]
+  have hquad_cost : ∀ f : ToySym,
+      ∃ a : ℕ, ∀ (xs : ArgSizeTuple toyK (toySig.arity f).argSorts),
+        ∀ e ∈ evalCostComponents (toySymInterp f).cost xs, e ≤ a * (1 + argSizeSum xs) ^ 2 := by
+    intro f
+    let ofAdd := @quadOfAdd
+    cases f with
+    | zero =>
+      exact ⟨0, fun _ e he ↦ by
+        change e ∈ [0] at he
+        simp only [List.mem_singleton] at he
+        omega⟩
+    | suc =>
+      exact ⟨0, fun ⟨_, ⟨⟩⟩ e he ↦ by
+        change e ∈ [0, 0] at he
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+        rcases he with rfl | rfl <;> omega⟩
+    | nil =>
+      exact ⟨0, fun _ e he ↦ by
+        change e ∈ [0] at he
+        simp only [List.mem_singleton] at he
+        omega⟩
+    | cons =>
+      exact ⟨0, fun ⟨_, _, ⟨⟩⟩ e he ↦ by
+        change e ∈ [0, 0, 0] at he
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+        rcases he with rfl | rfl | rfl <;> omega⟩
+    | add => exact ofAdd hadd_add.1
+    | minus => exact ofAdd hminus_add.1
+    | append => exact ofAdd happend_add.1
+    | quot =>
+      refine ⟨1, fun xs e he ↦ ?_⟩
+      rcases xs with ⟨x, y, ⟨⟩⟩
+      change e ∈ [0, 0, x 0 + x 0 * y 0 + 1] at he
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+      change e ≤ 1 * (1 + ((∑ j : Fin (toyK .nat), x j) +
+        ((∑ j : Fin (toyK .nat), y j) + 0))) ^ 2
+      rw [sum_fin1_eq, sum_fin1_eq, Nat.one_mul, Nat.pow_two]
+      have hmul : x 0 * y 0 ≤ (x 0 + (y 0 + 0)) * (1 + (x 0 + (y 0 + 0))) :=
+        Nat.mul_le_mul (by omega) (by omega)
+      rw [Nat.add_mul 1 (x 0 + (y 0 + 0)), Nat.one_mul]
+      rcases he with rfl | rfl | rfl <;> omega
+    | sum =>
+      refine ⟨2, fun xs e he ↦ ?_⟩
+      rcases xs with ⟨q, ⟨⟩⟩
+      change e ∈ [0, 2 * q 0 + q 0 * q 1 + 1] at he
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+      change e ≤ 2 * (1 + ((∑ j : Fin (toyK .list), q j) + 0)) ^ 2
+      rw [sum_fin2_eq, Nat.pow_two]
+      have hmul : q 0 * q 1 ≤ (1 + (q 0 + q 1 + 0)) * (1 + (q 0 + q 1 + 0)) :=
+        Nat.mul_le_mul (by omega) (by omega)
+      have hlin : 1 + 2 * q 0 ≤ (1 + (q 0 + q 1 + 0)) * (1 + (q 0 + q 1 + 0)) := by
+        rw [Nat.add_mul 1 (q 0 + q 1 + 0), Nat.mul_add (q 0 + q 1 + 0) 1, Nat.one_mul,
+          Nat.mul_one]
+        omega
+      rw [Nat.two_mul]
+      rcases he with rfl | rfl <;> omega
+    | rev =>
+      refine ⟨2, fun xs e he ↦ ?_⟩
+      rcases xs with ⟨q, ⟨⟩⟩
+      change e ∈ [0, q 0 + q 0 * (q 0 + 1) / 2 + 1] at he
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+      change e ≤ 2 * (1 + ((∑ j : Fin (toyK .list), q j) + 0)) ^ 2
+      rw [sum_fin2_eq, Nat.pow_two]
+      have hdiv : q 0 * (q 0 + 1) / 2 ≤ q 0 * (q 0 + 1) := Nat.div_le_self _ 2
+      have hmul : q 0 * (q 0 + 1) ≤ (1 + (q 0 + q 1 + 0)) * (1 + (q 0 + q 1 + 0)) :=
+        Nat.mul_le_mul (by omega) (by omega)
+      have hlin : q 0 + 1 ≤ (1 + (q 0 + q 1 + 0)) * (1 + (q 0 + q 1 + 0)) := by
+        rw [Nat.add_mul 1 (q 0 + q 1 + 0), Nat.one_mul]
+        omega
+      rw [Nat.two_mul]
+      rcases he with rfl | rfl <;> omega
   obtain ⟨_, hctr_add⟩ := toyTRS_sound_and_constructors_additive
   have hcompat_all := toyTRS_isCompatible
-  refine ⟨?_, ?_, ?_, ?_⟩
+  have hquad_of_active : ∀ (R' : TRS toySig (fun _ ↦ ℕ)) (active : ToySym → Bool),
+      IsCompatible R' ⟨natTupleKey toyK toyK_pos, symInterpFor active⟩ →
+      IsConstructorTRS R' →
+      (∀ c : ToySym, IsConstructor R' c →
+        c = .zero ∨ c = .suc ∨ c = .nil ∨ c = .cons ∨ active c = false) →
+      HasBigOBound (irc R') (fun n : ℕ ↦ n ^ 2) := by
+    intro R' active hcompR' hctrsR' hctrR'
+    refine irc_isBigO_pow R' (symInterpFor active) hcompR' ⟨?_, Or.inl hctrsR'⟩ ?_ 2 ?_
+    · intro c hc
+      rcases hctrR' c hc with rfl | rfl | rfl | rfl | hfalse
+      · exact (hctr_add .zero (Or.inl rfl)).1
+      · exact (hctr_add .suc (Or.inr (Or.inl rfl))).1
+      · exact (hctr_add .nil (Or.inr (Or.inr (Or.inl rfl)))).1
+      · exact (hctr_add .cons (Or.inr (Or.inr (Or.inr rfl)))).1
+      · cases c <;> simp_all [symInterpFor, (hzero_bot_add _).1]
+    · intro c hc
+      rcases hctrR' c hc with rfl | rfl | rfl | rfl | hfalse
+      · exact (hctr_add .zero (Or.inl rfl)).2
+      · exact (hctr_add .suc (Or.inr (Or.inl rfl))).2
+      · exact (hctr_add .nil (Or.inr (Or.inr (Or.inl rfl)))).2
+      · exact (hctr_add .cons (Or.inr (Or.inr (Or.inr rfl)))).2
+      · cases c <;> simp_all [symInterpFor, (hzero_bot_add _).2]
+    · intro f _
+      have hother : ∀ g : ToySym, g ≠ .zero → g ≠ .suc → g ≠ .nil → g ≠ .cons →
+          symInterpFor active g = toySymInterp g ∨
+            symInterpFor active g = zeroBotTuple g := by
+        intro g h0 hs hn hc
+        have hEq : symInterpFor active g =
+            if active g then toySymInterp g else zeroBotTuple g := by
+          cases g <;> first
+            | exact absurd rfl h0
+            | exact absurd rfl hs
+            | exact absurd rfl hn
+            | exact absurd rfl hc
+            | rfl
+        rw [hEq]
+        cases active g
+        · exact Or.inr rfl
+        · exact Or.inl rfl
+      have hquad_sym : symInterpFor active f = toySymInterp f ∨
+          symInterpFor active f = zeroBotTuple f := by
+        cases f with
+        | zero => exact Or.inl rfl
+        | suc => exact Or.inl rfl
+        | nil => exact Or.inl rfl
+        | cons => exact Or.inl rfl
+        | add => exact hother .add (by decide) (by decide) (by decide) (by decide)
+        | minus => exact hother .minus (by decide) (by decide) (by decide) (by decide)
+        | quot => exact hother .quot (by decide) (by decide) (by decide) (by decide)
+        | append => exact hother .append (by decide) (by decide) (by decide) (by decide)
+        | sum => exact hother .sum (by decide) (by decide) (by decide) (by decide)
+        | rev => exact hother .rev (by decide) (by decide) (by decide) (by decide)
+      rcases hquad_sym with hEq | hEq
+      · rw [hEq]; exact hquad_cost f
+      · rw [hEq]; exact quadOfAdd (hzero_bot_add f).2.1
+  have hc0 : ∀ {R' : TRS toySig (fun _ ↦ ℕ)},
+      (∀ ρ ∈ R', ρ.headSym ≠ .zero) → IsConstructor R' .zero := fun h ↦
+    (isConstructor_iff).mpr h
+  have hcs : ∀ {R' : TRS toySig (fun _ ↦ ℕ)},
+      (∀ ρ ∈ R', ρ.headSym ≠ .suc) → IsConstructor R' .suc := fun h ↦
+    (isConstructor_iff).mpr h
+  have hcn : ∀ {R' : TRS toySig (fun _ ↦ ℕ)},
+      (∀ ρ ∈ R', ρ.headSym ≠ .nil) → IsConstructor R' .nil := fun h ↦
+    (isConstructor_iff).mpr h
+  have hcc : ∀ {R' : TRS toySig (fun _ ↦ ℕ)},
+      (∀ ρ ∈ R', ρ.headSym ≠ .cons) → IsConstructor R' .cons := fun h ↦
+    (isConstructor_iff).mpr h
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- (1) `irc toyAddTRS ∈ 𝒪(n)`
-    let symAdd := linearInterpFor (· == .add)
+    let symAdd := symInterpFor (· == .add)
     refine irc_isBigO_linear toyAddTRS symAdd ?_ ⟨?_, Or.inl ?_⟩ ?_
     · intro ρ hρ α
       rcases hρ with rfl | rfl
@@ -855,14 +1025,14 @@ theorem toyTRS_runtime_complexity_bounds :
       | append => exact (hzero_bot_add .append).1
       | sum => exact (hzero_bot_add .sum).1
       | rev => exact (hzero_bot_add .rev).1
-    · have hc0 : IsConstructor toyAddTRS .zero := by
-        rw [isConstructor_iff]; intro ρ hρ hh; rcases hρ with rfl | rfl <;> cases hh
-      have hcs : IsConstructor toyAddTRS .suc := by
-        rw [isConstructor_iff]; intro ρ hρ hh; rcases hρ with rfl | rfl <;> cases hh
+    · have h0 : IsConstructor toyAddTRS .zero :=
+        hc0 fun ρ hρ ↦ by rcases hρ with rfl | rfl <;> decide
+      have hs : IsConstructor toyAddTRS .suc :=
+        hcs fun ρ hρ ↦ by rcases hρ with rfl | rfl <;> decide
       intro ρ hρ
       rcases hρ with rfl | rfl
-      · exact .app (.app (.sym ToySym.add) (.var 0)) (.sym hc0)
-      · exact .app (.app (.sym ToySym.add) (.var 0)) (.app (.sym hcs) (.var 1))
+      · exact .app (.app (.sym ToySym.add) (.var 0)) (.sym h0)
+      · exact .app (.app (.sym ToySym.add) (.var 0)) (.app (.sym hs) (.var 1))
     · intro f
       cases f with
       | zero => exact (hctr_add .zero (Or.inl rfl)).2
@@ -876,7 +1046,7 @@ theorem toyTRS_runtime_complexity_bounds :
       | sum => exact (hzero_bot_add .sum).2
       | rev => exact (hzero_bot_add .rev).2
   · -- (2) `irc toyMinusTRS ∈ 𝒪(n)`
-    let symMinus := linearInterpFor (· == .minus)
+    let symMinus := symInterpFor (· == .minus)
     refine irc_isBigO_linear toyMinusTRS symMinus ?_ ⟨?_, Or.inl ?_⟩ ?_
     · intro ρ hρ α
       rcases hρ with rfl | rfl | rfl
@@ -899,15 +1069,15 @@ theorem toyTRS_runtime_complexity_bounds :
       | append => exact (hzero_bot_add .append).1
       | sum => exact (hzero_bot_add .sum).1
       | rev => exact (hzero_bot_add .rev).1
-    · have hc0 : IsConstructor toyMinusTRS .zero := by
-        rw [isConstructor_iff]; intro ρ hρ hh; rcases hρ with rfl | rfl | rfl <;> cases hh
-      have hcs : IsConstructor toyMinusTRS .suc := by
-        rw [isConstructor_iff]; intro ρ hρ hh; rcases hρ with rfl | rfl | rfl <;> cases hh
+    · have h0 : IsConstructor toyMinusTRS .zero :=
+        hc0 fun ρ hρ ↦ by rcases hρ with rfl | rfl | rfl <;> decide
+      have hs : IsConstructor toyMinusTRS .suc :=
+        hcs fun ρ hρ ↦ by rcases hρ with rfl | rfl | rfl <;> decide
       intro ρ hρ
       rcases hρ with rfl | rfl | rfl
-      · exact .app (.app (.sym ToySym.minus) (.var 0)) (.sym hc0)
-      · exact .app (.app (.sym ToySym.minus) (.sym hc0)) (.var 1)
-      · exact .app (.app (.sym ToySym.minus) (.app (.sym hcs) (.var 0))) (.app (.sym hcs) (.var 1))
+      · exact .app (.app (.sym ToySym.minus) (.var 0)) (.sym h0)
+      · exact .app (.app (.sym ToySym.minus) (.sym h0)) (.var 1)
+      · exact .app (.app (.sym ToySym.minus) (.app (.sym hs) (.var 0))) (.app (.sym hs) (.var 1))
     · intro f
       cases f with
       | zero => exact (hctr_add .zero (Or.inl rfl)).2
@@ -921,7 +1091,7 @@ theorem toyTRS_runtime_complexity_bounds :
       | sum => exact (hzero_bot_add .sum).2
       | rev => exact (hzero_bot_add .rev).2
   · -- (3) `irc toyAppendTRS ∈ 𝒪(n)`
-    let symAppend := linearInterpFor (· == .append)
+    let symAppend := symInterpFor (· == .append)
     refine irc_isBigO_linear toyAppendTRS symAppend ?_ ⟨?_, Or.inl ?_⟩ ?_
     · intro ρ hρ α
       rcases hρ with rfl | rfl
@@ -945,14 +1115,14 @@ theorem toyTRS_runtime_complexity_bounds :
           ⟨ruleAppendNil, Or.inl rfl, rfl⟩ hc)
       | sum => exact (hzero_bot_add .sum).1
       | rev => exact (hzero_bot_add .rev).1
-    · have hcn : IsConstructor toyAppendTRS .nil := by
-        rw [isConstructor_iff]; intro ρ hρ hh; rcases hρ with rfl | rfl <;> cases hh
-      have hcc : IsConstructor toyAppendTRS .cons := by
-        rw [isConstructor_iff]; intro ρ hρ hh; rcases hρ with rfl | rfl <;> cases hh
+    · have hn : IsConstructor toyAppendTRS .nil :=
+        hcn fun ρ hρ ↦ by rcases hρ with rfl | rfl <;> decide
+      have hc : IsConstructor toyAppendTRS .cons :=
+        hcc fun ρ hρ ↦ by rcases hρ with rfl | rfl <;> decide
       intro ρ hρ
       rcases hρ with rfl | rfl
-      · exact .app (.app (.sym ToySym.append) (.sym hcn)) (.var 1)
-      · exact .app (.app (.sym ToySym.append) (.app (.app (.sym hcc) (.var 0)) (.var 0))) (.var 1)
+      · exact .app (.app (.sym ToySym.append) (.sym hn)) (.var 1)
+      · exact .app (.app (.sym ToySym.append) (.app (.app (.sym hc) (.var 0)) (.var 0))) (.var 1)
     · intro f
       cases f with
       | zero => exact (hctr_add .zero (Or.inl rfl)).2
@@ -965,122 +1135,168 @@ theorem toyTRS_runtime_complexity_bounds :
       | append => exact happend_add
       | sum => exact (hzero_bot_add .sum).2
       | rev => exact (hzero_bot_add .rev).2
-  · -- (4) `∃ k, irc toyTRS ∈ 𝒪(n^k)` via Lemma 8(iii)
-    refine irc_isBigO_poly toyTRS toySymInterp toyTRS_isCompatible
-      toyTRS_sound_and_constructors_additive.1 ?_ ?_
+  · -- (4) `irc toyQuotTRS ∈ 𝒪(n^2)`
+    let actQuot : ToySym → Bool := fun f ↦ f == .minus || f == .quot
+    refine hquad_of_active toyQuotTRS actQuot ?_ ?_ ?_
+    · intro ρ hρ α
+      rcases hρ with rfl | rfl | rfl | rfl | rfl
+      · exact hcompat_all ruleMinusZeroRight (Or.inr (Or.inr (Or.inl rfl))) ⟨α.toFun, α.zero_cost⟩
+      · exact hcompat_all ruleMinusZeroLeft (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+          ⟨α.toFun, α.zero_cost⟩
+      · exact hcompat_all ruleMinusSuc (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
+          ⟨α.toFun, α.zero_cost⟩
+      · exact hcompat_all ruleQuotZero
+          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))) ⟨α.toFun, α.zero_cost⟩
+      · exact hcompat_all ruleQuotSuc
+          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))
+          ⟨α.toFun, α.zero_cost⟩
+    · have h0 : IsConstructor toyQuotTRS .zero :=
+        hc0 fun ρ hρ ↦ by rcases hρ with rfl | rfl | rfl | rfl | rfl <;> decide
+      have hs : IsConstructor toyQuotTRS .suc :=
+        hcs fun ρ hρ ↦ by rcases hρ with rfl | rfl | rfl | rfl | rfl <;> decide
+      intro ρ hρ
+      rcases hρ with rfl | rfl | rfl | rfl | rfl
+      · exact .app (.app (.sym ToySym.minus) (.var 0)) (.sym h0)
+      · exact .app (.app (.sym ToySym.minus) (.sym h0)) (.var 1)
+      · exact .app (.app (.sym ToySym.minus) (.app (.sym hs) (.var 0))) (.app (.sym hs) (.var 1))
+      · exact .app (.app (.sym ToySym.quot) (.sym h0)) (.app (.sym hs) (.var 1))
+      · exact .app (.app (.sym ToySym.quot) (.app (.sym hs) (.var 0))) (.app (.sym hs) (.var 1))
     · intro c hc
-      by_cases hmem : c ∈ ({.zero, .suc, .nil, .cons} : Set ToySym)
-      · exact (hctr_add c hmem).2
-      · exfalso
-        cases c with
-        | zero => exact hmem (Or.inl rfl)
-        | suc => exact hmem (Or.inr (Or.inl rfl))
-        | nil => exact hmem (Or.inr (Or.inr (Or.inl rfl)))
-        | cons => exact hmem (Or.inr (Or.inr (Or.inr rfl)))
-        | add =>
-          exact not_isConstructor_of_isDefinedSymbol (R := toyTRS) ⟨ruleAddZero, Or.inl rfl, rfl⟩ hc
-        | minus =>
-          exact not_isConstructor_of_isDefinedSymbol (R := toyTRS)
-            ⟨ruleMinusZeroRight, Or.inr (Or.inr (Or.inl rfl)), rfl⟩ hc
-        | quot =>
-          exact not_isConstructor_of_isDefinedSymbol (R := toyTRS)
-            ⟨ruleQuotZero, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))), rfl⟩ hc
-        | append =>
-          exact not_isConstructor_of_isDefinedSymbol (R := toyTRS)
-            ⟨ruleAppendNil,
-              Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))), rfl⟩ hc
-        | sum =>
-          exact not_isConstructor_of_isDefinedSymbol (R := toyTRS)
-            ⟨ruleSumNil,
-              Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-                (Or.inr (Or.inr (Or.inl rfl))))))))), rfl⟩ hc
-        | rev =>
-          exact not_isConstructor_of_isDefinedSymbol (R := toyTRS)
-            ⟨ruleRevNil,
-              Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-                (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))))))), rfl⟩ hc
-    · intro f _
-      cases f with
-      | zero =>
-        exact ⟨(hctr_add .zero (Or.inl rfl)).2.1.isPolynomiallyBoundedCost,
-          (hctr_add .zero (Or.inl rfl)).2.2.isLinearlyBoundedSize.isPolynomiallyBoundedSize⟩
-      | suc =>
-        exact ⟨(hctr_add .suc (Or.inr (Or.inl rfl))).2.1.isPolynomiallyBoundedCost,
-          (hctr_add .suc (Or.inr (Or.inl rfl))).2.2.isLinearlyBoundedSize.isPolynomiallyBoundedSize⟩
-      | nil =>
-        exact ⟨(hctr_add .nil (Or.inr (Or.inr (Or.inl rfl)))).2.1.isPolynomiallyBoundedCost,
-          (hctr_add .nil
-            (Or.inr (Or.inr (Or.inl rfl)))).2.2.isLinearlyBoundedSize.isPolynomiallyBoundedSize⟩
-      | cons =>
-        exact ⟨(hctr_add .cons (Or.inr (Or.inr (Or.inr rfl)))).2.1.isPolynomiallyBoundedCost,
-          (hctr_add .cons
-            (Or.inr (Or.inr (Or.inr rfl)))).2.2.isLinearlyBoundedSize.isPolynomiallyBoundedSize⟩
-      | add =>
-        exact ⟨hadd_add.1.isPolynomiallyBoundedCost,
-          hadd_add.2.isLinearlyBoundedSize.isPolynomiallyBoundedSize⟩
+      cases c with
+      | zero => exact Or.inl rfl
+      | suc => exact Or.inr (Or.inl rfl)
+      | nil => exact Or.inr (Or.inr (Or.inl rfl))
+      | cons => exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
       | minus =>
-        exact ⟨hminus_add.1.isPolynomiallyBoundedCost,
-          hminus_add.2.isLinearlyBoundedSize.isPolynomiallyBoundedSize⟩
-      | append =>
-        exact ⟨happend_add.1.isPolynomiallyBoundedCost,
-          happend_add.2.isLinearlyBoundedSize.isPolynomiallyBoundedSize⟩
+        exact False.elim (not_isConstructor_of_isDefinedSymbol (R := toyQuotTRS)
+          ⟨ruleMinusZeroRight, Or.inl rfl, rfl⟩ hc)
       | quot =>
-        refine ⟨⟨1, 2, fun xs e he ↦ ?_⟩, ⟨1, 1, fun xs l ↦ ?_⟩⟩
-        · rcases xs with ⟨x, y, ⟨⟩⟩
-          change e ∈ [0, 0, x 0 + x 0 * y 0 + 1] at he
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at he
-          change e ≤ 1 * (1 + ((∑ j : Fin (toyK .nat), x j) +
-            ((∑ j : Fin (toyK .nat), y j) + 0))) ^ 2
-          rw [sum_fin1_eq, sum_fin1_eq, Nat.one_mul, Nat.pow_two]
-          have hmul : x 0 * y 0 ≤ (x 0 + (y 0 + 0)) * (1 + (x 0 + (y 0 + 0))) :=
-            Nat.mul_le_mul (by omega) (by omega)
-          rw [Nat.add_mul 1 (x 0 + (y 0 + 0)), Nat.one_mul]
-          rcases he with rfl | rfl | rfl <;> omega
-        · rcases xs with ⟨x, y, ⟨⟩⟩
-          rw [fin_toyK_nat_eq_zero l]
-          change x 0 ≤ 1 * (1 + ((∑ j : Fin (toyK .nat), x j) +
-            ((∑ j : Fin (toyK .nat), y j) + 0))) ^ 1
-          rw [sum_fin1_eq, sum_fin1_eq, Nat.one_mul, Nat.pow_one]
-          omega
+        exact False.elim (not_isConstructor_of_isDefinedSymbol (R := toyQuotTRS)
+          ⟨ruleQuotZero, Or.inr (Or.inr (Or.inr (Or.inl rfl))), rfl⟩ hc)
+      | add => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+      | append => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+      | sum => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+      | rev => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+  · -- (5) `irc toySumTRS ∈ 𝒪(n^2)`
+    let actSum : ToySym → Bool := fun f ↦ f == .add || f == .sum
+    refine hquad_of_active toySumTRS actSum ?_ ?_ ?_
+    · intro ρ hρ α
+      rcases hρ with rfl | rfl | rfl | rfl
+      · exact hcompat_all ruleAddZero (Or.inl rfl) ⟨α.toFun, α.zero_cost⟩
+      · exact hcompat_all ruleAddSuc (Or.inr (Or.inl rfl)) ⟨α.toFun, α.zero_cost⟩
+      · exact hcompat_all ruleSumNil
+          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+            (Or.inr (Or.inr (Or.inl rfl)))))))))) ⟨α.toFun, α.zero_cost⟩
+      · exact hcompat_all ruleSumCons
+          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+            (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))))))) ⟨α.toFun, α.zero_cost⟩
+    · have h0 : IsConstructor toySumTRS .zero :=
+        hc0 fun ρ hρ ↦ by rcases hρ with rfl | rfl | rfl | rfl <;> decide
+      have hs : IsConstructor toySumTRS .suc :=
+        hcs fun ρ hρ ↦ by rcases hρ with rfl | rfl | rfl | rfl <;> decide
+      have hn : IsConstructor toySumTRS .nil :=
+        hcn fun ρ hρ ↦ by rcases hρ with rfl | rfl | rfl | rfl <;> decide
+      have hc : IsConstructor toySumTRS .cons :=
+        hcc fun ρ hρ ↦ by rcases hρ with rfl | rfl | rfl | rfl <;> decide
+      intro ρ hρ
+      rcases hρ with rfl | rfl | rfl | rfl
+      · exact .app (.app (.sym ToySym.add) (.var 0)) (.sym h0)
+      · exact .app (.app (.sym ToySym.add) (.var 0)) (.app (.sym hs) (.var 1))
+      · exact .app (.sym ToySym.sum) (.sym hn)
+      · exact .app (.sym ToySym.sum) (.app (.app (.sym hc) (.var 0)) (.var 0))
+    · intro c hc
+      cases c with
+      | zero => exact Or.inl rfl
+      | suc => exact Or.inr (Or.inl rfl)
+      | nil => exact Or.inr (Or.inr (Or.inl rfl))
+      | cons => exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+      | add =>
+        exact False.elim (not_isConstructor_of_isDefinedSymbol (R := toySumTRS)
+          ⟨ruleAddZero, Or.inl rfl, rfl⟩ hc)
       | sum =>
-        refine ⟨⟨2, 2, fun xs e he ↦ ?_⟩, ⟨1, 2, fun xs l ↦ ?_⟩⟩
-        · rcases xs with ⟨q, ⟨⟩⟩
-          change e ∈ [0, 2 * q 0 + q 0 * q 1 + 1] at he
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at he
-          change e ≤ 2 * (1 + ((∑ j : Fin (toyK .list), q j) + 0)) ^ 2
-          rw [sum_fin2_eq, Nat.pow_two]
-          have hmul : q 0 * q 1 ≤ (1 + (q 0 + q 1 + 0)) * (1 + (q 0 + q 1 + 0)) :=
-            Nat.mul_le_mul (by omega) (by omega)
-          have hlin : 1 + 2 * q 0 ≤ (1 + (q 0 + q 1 + 0)) * (1 + (q 0 + q 1 + 0)) := by
-            rw [Nat.add_mul 1 (q 0 + q 1 + 0), Nat.mul_add (q 0 + q 1 + 0) 1, Nat.one_mul,
-              Nat.mul_one]
-            omega
-          rw [Nat.two_mul]
-          rcases he with rfl | rfl <;> omega
-        · rcases xs with ⟨q, ⟨⟩⟩
-          rw [fin_toyK_nat_eq_zero l]
-          change q 0 * q 1 ≤ 1 * (1 + ((∑ j : Fin (toyK .list), q j) + 0)) ^ 2
-          rw [sum_fin2_eq, Nat.one_mul, Nat.pow_two]
-          exact Nat.mul_le_mul (by omega) (by omega)
+        exact False.elim (not_isConstructor_of_isDefinedSymbol (R := toySumTRS)
+          ⟨ruleSumNil, Or.inr (Or.inr (Or.inl rfl)), rfl⟩ hc)
+      | minus => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+      | quot => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+      | append => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+      | rev => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+  · -- (6) `irc toyRevTRS ∈ 𝒪(n^2)`
+    let actRev : ToySym → Bool := fun f ↦ f == .append || f == .rev
+    refine hquad_of_active toyRevTRS actRev ?_ ?_ ?_
+    · intro ρ hρ α
+      rcases hρ with rfl | rfl | rfl | rfl
+      · exact hcompat_all ruleAppendNil
+          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))))
+          ⟨α.toFun, α.zero_cost⟩
+      · exact hcompat_all ruleAppendCons
+          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))))
+          ⟨α.toFun, α.zero_cost⟩
+      · exact hcompat_all ruleRevNil
+          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+            (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))))))) ⟨α.toFun, α.zero_cost⟩
+      · exact hcompat_all ruleRevCons
+          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+            (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))))))))) ⟨α.toFun, α.zero_cost⟩
+    · have hn : IsConstructor toyRevTRS .nil :=
+        hcn fun ρ hρ ↦ by rcases hρ with rfl | rfl | rfl | rfl <;> decide
+      have hc : IsConstructor toyRevTRS .cons :=
+        hcc fun ρ hρ ↦ by rcases hρ with rfl | rfl | rfl | rfl <;> decide
+      intro ρ hρ
+      rcases hρ with rfl | rfl | rfl | rfl
+      · exact .app (.app (.sym ToySym.append) (.sym hn)) (.var 1)
+      · exact .app (.app (.sym ToySym.append) (.app (.app (.sym hc) (.var 0)) (.var 0))) (.var 1)
+      · exact .app (.sym ToySym.rev) (.sym hn)
+      · exact .app (.sym ToySym.rev) (.app (.app (.sym hc) (.var 0)) (.var 0))
+    · intro c hc
+      cases c with
+      | zero => exact Or.inl rfl
+      | suc => exact Or.inr (Or.inl rfl)
+      | nil => exact Or.inr (Or.inr (Or.inl rfl))
+      | cons => exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+      | append =>
+        exact False.elim (not_isConstructor_of_isDefinedSymbol (R := toyRevTRS)
+          ⟨ruleAppendNil, Or.inl rfl, rfl⟩ hc)
       | rev =>
-        refine ⟨⟨2, 2, fun xs e he ↦ ?_⟩, ⟨1, 1, fun xs l ↦ ?_⟩⟩
-        · rcases xs with ⟨q, ⟨⟩⟩
-          change e ∈ [0, q 0 + q 0 * (q 0 + 1) / 2 + 1] at he
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at he
-          change e ≤ 2 * (1 + ((∑ j : Fin (toyK .list), q j) + 0)) ^ 2
-          rw [sum_fin2_eq, Nat.pow_two]
-          have hdiv : q 0 * (q 0 + 1) / 2 ≤ q 0 * (q 0 + 1) := Nat.div_le_self _ 2
-          have hmul : q 0 * (q 0 + 1) ≤ (1 + (q 0 + q 1 + 0)) * (1 + (q 0 + q 1 + 0)) :=
-            Nat.mul_le_mul (by omega) (by omega)
-          have hlin : q 0 + 1 ≤ (1 + (q 0 + q 1 + 0)) * (1 + (q 0 + q 1 + 0)) := by
-            rw [Nat.add_mul 1 (q 0 + q 1 + 0), Nat.one_mul]
-            omega
-          rw [Nat.two_mul]
-          rcases he with rfl | rfl <;> omega
-        · rcases xs with ⟨q, ⟨⟩⟩
-          change q l ≤ 1 * (1 + ((∑ j : Fin (toyK .list), q j) + 0)) ^ 1
-          rw [sum_fin2_eq, Nat.one_mul, Nat.pow_one]
-          rcases fin_toyK_list_cases l with rfl | rfl <;> omega
+        exact False.elim (not_isConstructor_of_isDefinedSymbol (R := toyRevTRS)
+          ⟨ruleRevNil, Or.inr (Or.inr (Or.inl rfl)), rfl⟩ hc)
+      | add => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+      | minus => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+      | quot => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+      | sum => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+  · -- (7) `irc toyTRS ∈ 𝒪(n^2)` via explicit-degree Lemma 8(iii)
+    refine irc_isBigO_pow toyTRS toySymInterp toyTRS_isCompatible
+      toyTRS_sound_and_constructors_additive.1 ?_ 2 fun f _ ↦ hquad_cost f
+    intro c hc
+    by_cases hmem : c ∈ ({.zero, .suc, .nil, .cons} : Set ToySym)
+    · exact (hctr_add c hmem).2
+    · exfalso
+      cases c with
+      | zero => exact hmem (Or.inl rfl)
+      | suc => exact hmem (Or.inr (Or.inl rfl))
+      | nil => exact hmem (Or.inr (Or.inr (Or.inl rfl)))
+      | cons => exact hmem (Or.inr (Or.inr (Or.inr rfl)))
+      | add =>
+        exact not_isConstructor_of_isDefinedSymbol (R := toyTRS) ⟨ruleAddZero, Or.inl rfl, rfl⟩ hc
+      | minus =>
+        exact not_isConstructor_of_isDefinedSymbol (R := toyTRS)
+          ⟨ruleMinusZeroRight, Or.inr (Or.inr (Or.inl rfl)), rfl⟩ hc
+      | quot =>
+        exact not_isConstructor_of_isDefinedSymbol (R := toyTRS)
+          ⟨ruleQuotZero, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))), rfl⟩ hc
+      | append =>
+        exact not_isConstructor_of_isDefinedSymbol (R := toyTRS)
+          ⟨ruleAppendNil,
+            Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))), rfl⟩ hc
+      | sum =>
+        exact not_isConstructor_of_isDefinedSymbol (R := toyTRS)
+          ⟨ruleSumNil,
+            Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+              (Or.inr (Or.inr (Or.inl rfl))))))))), rfl⟩ hc
+      | rev =>
+        exact not_isConstructor_of_isDefinedSymbol (R := toyTRS)
+          ⟨ruleRevNil,
+            Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+              (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))))))), rfl⟩ hc
 
 /-- Dedicated 3-symbol signature for `nonvacuity_irc_isBigO_log`. -/
 inductive LogWitnessSym : Type
@@ -1111,28 +1327,28 @@ theorem nonvacuity_irc_isBigO_log :
       (∀ f : F, IsLogarithmicallyBoundedSize (symInterp f).size) ∧
       (∀ f : F, IsAdditiveCost (symInterp f).cost) ∧
       HasBigOBound (irc R) (Nat.log 2) := by
-  let sig : SyntaxSignature Unit LogWitnessSym :=
+  let sig : SyntaxSignature ToySort LogWitnessSym :=
     { arity := fun
-        | .zero => .base ()
-        | .half => .arrow () (.base ())
-        | .step => .arrow () (.base ()) }
+        | .zero => .base .nat
+        | .half => .arrow .nat (.base .nat)
+        | .step => .arrow .nat (.base .nat) }
   let r₀ : RewriteRule sig (fun _ ↦ ℕ) :=
-    { ty := .base ()
+    { ty := .base .nat
       lhs := .app (.sym LogWitnessSym.step) (.sym LogWitnessSym.zero)
       rhs := .sym LogWitnessSym.zero
       headSym := .step
       lhs_head := rfl
       vars_rhs_subset := fun _ hv ↦ False.elim hv }
   let r₁ : RewriteRule sig (fun _ ↦ ℕ) :=
-    { ty := .base ()
+    { ty := .base .nat
       lhs := .app (.sym LogWitnessSym.step) (.app (.sym LogWitnessSym.half) (.var 0))
       rhs := .sym LogWitnessSym.zero
       headSym := .step
       lhs_head := rfl
       vars_rhs_subset := fun _ hv ↦ False.elim hv }
   let R : TRS sig (fun _ ↦ ℕ) := {r₀, r₁}
-  let K : Unit → ℕ := fun _ ↦ 1
-  have hK : ∀ ι : Unit, 1 ≤ K ι := fun _ ↦ le_rfl
+  let K : ToySort → ℕ := fun _ ↦ 1
+  have hK : ∀ ι : ToySort, 1 ≤ K ι := fun _ ↦ le_rfl
   let key := natTupleKey K hK
   let symInterp : ∀ f : LogWitnessSym, TypeInterp key (sig.arity f)
     | .zero => mkBaseTuple key 0 (fun _ : Fin 1 ↦ 0)
@@ -1145,8 +1361,8 @@ theorem nonvacuity_irc_isBigO_log :
         ⟨fun _ : Fin 1 → ℕ ↦ fun _ : Fin 1 ↦ 0, fun _ _ ↦ le_rfl⟩⟩
   have hcomp : IsCompatible R ⟨key, symInterp⟩ := by
     intro ρ hρ α
-    have hz : (α.toFun (ι := ()) 0).cost.cost = 0 :=
-      (isZeroCostTuple_base_iff _).mp (α.zero_cost (ι := ()) 0)
+    have hz : (α.toFun (ι := ToySort.nat) 0).cost.cost = 0 :=
+      (isZeroCostTuple_base_iff _).mp (α.zero_cost (ι := ToySort.nat) 0)
     rcases hρ with rfl | rfl
     · rw [tupleGt_base_iff]
       refine ⟨?_, fun _ ↦ le_rfl⟩
@@ -1154,8 +1370,8 @@ theorem nonvacuity_irc_isBigO_log :
       omega
     · rw [tupleGt_base_iff]
       refine ⟨?_, fun _ ↦ le_rfl⟩
-      change 0 + (0 + (α.toFun (ι := ()) 0).cost.cost + 0) +
-        (Nat.log 2 (1 + (α.toFun (ι := ()) 0).size 0) + 1) > 0
+      change 0 + (0 + (α.toFun (ι := ToySort.nat) 0).cost.cost + 0) +
+        (Nat.log 2 (1 + (α.toFun (ι := ToySort.nat) 0).size 0) + 1) > 0
       omega
   have hc0 : IsConstructor R .zero := by
     rw [isConstructor_iff]; intro ρ hρ hh; rcases hρ with rfl | rfl <;> cases hh
@@ -1207,7 +1423,7 @@ theorem nonvacuity_irc_isBigO_log :
       change e ≤ 1 + ((∑ j : Fin 1, x j) + 0)
       rw [hx]
       rcases he with rfl | rfl <;> omega
-  exact ⟨Unit, LogWitnessSym, inferInstance, sig, K, hK, R, symInterp, ⟨r₀, Or.inl rfl⟩,
+  exact ⟨ToySort, LogWitnessSym, inferInstance, sig, K, hK, R, symInterp, ⟨r₀, Or.inl rfl⟩,
     hcomp, hsound, hlog, hadd_c,
     irc_isBigO_log R symInterp hcomp hsound hlog hadd_c⟩
 

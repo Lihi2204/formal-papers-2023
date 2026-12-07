@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ali Jadbabaie, Suvrit Sra,
-   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v1),
-   https://arxiv.org/abs/2305.15659v1. Original paper copyright (c) 2023 the author(s), licensed
+   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v3),
+   https://arxiv.org/abs/2305.15659v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -35,9 +35,8 @@ non-degenerate domain object without vacuity.
 
 ## Source correspondence
 
-- End-to-end joint non-vacuity verification of `\label{thm:RS}` and `\label{thm:SAM}` on an
-  interpolating valley satisfying `\label{as:local}`, and
-  `\label{rmk:well_define}`: `main_ICML.tex` (Sections 2--4).
+- End-to-end joint non-vacuity verification of Theorem 1 and Theorem 2 on an
+  interpolating valley satisfying Assumption 1 and Remark 2: `main_ICML.tex` (Sections 2--4).
 
 ## Formalization Notes
 
@@ -75,16 +74,16 @@ theorem ellipticValley_joint_escape_witness :
         (rsMeasure (EuclideanSpace ℝ (Fin 2)) T_rs).real
           {ω : RSSampleSpace (EuclideanSpace ℝ (Fin 2)) T_rs |
             IsApproxFlatLocalMin ellipseLoss ellipsePhi ε (Real.sqrt ε)
-              (rsOutput ellipseLoss η_rs (1 / smoothnessBounds_ellipse.beta)
+              (rsOutput ellipseLoss η_rs (1 / smoothnessBoundsEllipse.beta)
                 ρ_rs eps0_rs x0 T_rs ω)} ∧
       (1 / 5 : ℝ) * eps0_sam ≤ C_init * Real.sqrt ε ∧
       (1 / 2 : ℝ) ≤
         (samMeasure 2 T_sam).real
           {ω : SAMSampleSpace 2 T_sam |
-            samOutput ellipseLoss ellipseSampleLoss η_sam (1 / smoothnessBounds_ellipse.beta)
+            samOutput ellipseLoss ellipseSampleLoss η_sam (1 / smoothnessBoundsEllipse.beta)
               ρ_sam eps0_sam x0 T_sam ω ∈ Metric.thickening (1 / 4) ellipseXStar ∧
             IsApproxFlatLocalMin ellipseLoss ellipsePhi ((1 / 5 : ℝ) * eps0_sam) (Real.sqrt ε / 2)
-              (samOutput ellipseLoss ellipseSampleLoss η_sam (1 / smoothnessBounds_ellipse.beta)
+              (samOutput ellipseLoss ellipseSampleLoss η_sam (1 / smoothnessBoundsEllipse.beta)
                 ρ_sam eps0_sam x0 T_sam ω)} ∧
       (∀ xHat : EuclideanSpace ℝ (Fin 2), xHat ∈ Metric.thickening (1 / 4) ellipseXStar →
         IsApproxFlatLocalMin ellipseLoss ellipsePhi (C_init * Real.sqrt ε)
@@ -97,9 +96,9 @@ theorem ellipticValley_joint_escape_witness :
           gdIter T_gd ∈ Metric.thickening (1 / 4) ellipseXStar ∧
           IsApproxFlatLocalMin ellipseLoss ellipsePhi ε (Real.sqrt ε) (gdIter T_gd)) := by
   let hnb := localMinimaNeighborhood_ellipse
-  let sb := smoothnessBounds_ellipse
+  let sb := smoothnessBoundsEllipse
   let her := empiricalRiskLoss_ellipse
-  let ssb := sampleSmoothnessBounds_ellipse
+  let ssb := sampleSmoothnessBoundsEllipse
   obtain ⟨ζ_rs, hζ_rs_mem, ε_max_rs, hε_rs_pos, C_η_rs, hCη_rs_pos, C_ρ_rs, hCρ_rs_pos,
       C_eps0_rs, hCeps0_rs_pos, C_T_rs, hCT_rs_pos, hrs⟩ :=
     rs_escape_sharp_minima hnb sb
@@ -175,12 +174,13 @@ theorem ellipticValley_joint_escape_witness :
     have h64 : (64 : ℝ) ≤ sb.beta := sixtyFour_le_smoothnessBounds_ellipse_beta
     exact div_le_div_of_nonneg_left zero_le_one (by norm_num) (by linarith)
   have hwd :
-      ∀ (T' : ℕ) (samples : Fin T' → Fin 2 × ℝ), (∀ s : Fin T', |(samples s).2| ≤ 1) →
+      ∀ (T' : ℕ), T' ≤ T_sam + 1 → ∀ (samples : Fin T' → Fin 2 × ℝ),
+        (∀ s : Fin T', (samples s).2 ∈ ({-1, 1} : Set ℝ)) →
         ∀ t (ht : t ≤ T') (i : Fin 2),
           gradient (ellipseSampleLoss i)
             (samIterate ellipseLoss ellipseSampleLoss η_sam (1 / sb.beta) ρ_sam eps0_sam
               x0 samples t ht) ≠ 0 := by
-    intro T' samples _ t ht i
+    intro T' _ samples _ t ht i
     exact (samIterate_sampleGrad_ne_zero_ellipse hη_sam_pos hη_sam_le hη'_pos hη'_le
       (by linarith) (by linarith) samples t ht).2 i
   have hrs_prob := hrs hε_pos hε_le_rs hδ_pos hδ_lt hx0_rs

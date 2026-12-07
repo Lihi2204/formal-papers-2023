@@ -20,43 +20,49 @@ public import TauCeti.Algebra.Lie.Sl2.Killing
 This module formalizes the conjugation automorphisms of $\mathfrak{sl}(2, \mathbb{R})$, the
 1-dimensional and 2-dimensional orbit lemmas, the 5-dimensional degenerate subalgebra
 classification on $T^*\mathfrak{sl}(2, \mathbb{R})$, the model 4-dimensional degenerate
-subalgebras, and the counterexamples to the literal 4-space list in `main.tex:682-685` from
+subalgebras, and the counterexamples to the literal 4-space list in `main.tex:708-710` from
 Section 3 of Ait Brik and Boucetta (`arXiv:2302.09660v1`).
 
 ## Source correspondence
 
-* Lemma `\ref{le1}`(2) (`main.tex:615`).
-* Lemma `\ref{le3}`(1) (`main.tex:681, 695-701`).
-* Model subalgebras and counterexamples for Lemma `\ref{le3}`(2) (`main.tex:682-685`).
+* Lemma 3.1(2) (`main.tex:641`).
+* Lemma 3.3(1) (`main.tex:707, 721-727`).
+* Model subalgebras and counterexamples for Lemma 3.3(2) (`main.tex:708-710`).
 
 ## Formalization Notes
 
-* **Case 1 — Lemma `\ref{le3}`(2) (`main.tex:682-685`)**: Among the four model spaces listed in
-  `main.tex:683-684`, $\mathrm{span}\{e_1, e_3, e_1^*, e_2^*\}$ is not closed under the Lie
-  bracket (`not_lie_mem_span_e1_e3_e1star_e2star`), and the elliptic 4-dimensional degenerate Lie
-  subalgebra $\mathbb{R}(e_1 - e_2) \oplus \mathfrak{sl}(2, \mathbb{R})^*$ lies outside the
-  $T^*F$-orbits of all four listed subspaces (`counterexample_four_dim_degenerate_cotangentSl2`).
-  The complete 5-orbit classification is proved in `CotangentSl2.lean`.
+* **Lemma 3.3(2) (`main.tex:708-710`)**: Among the four model spaces listed in
+  `main.tex:709-710`, $\mathrm{span}\{e_1, e_3, e_1^*, e_2^*\}$ is not closed under the Lie
+  bracket (`not_lie_mem_span_e1_e3_e1star_e2star`), and neither the elliptic 4-dimensional
+  degenerate Lie subalgebra $\mathbb{R}(e_1 - e_2) \oplus \mathfrak{sl}(2, \mathbb{R})^*$
+  (`counterexample_four_dim_degenerate_cotangentSl2`) nor the twisted parabolic 4-dimensional
+  degenerate Lie subalgebra $\mathrm{span}\{e_1, -e_3 + e_1^*, e_2^*, e_3^*\}$
+  (`counterexample_four_dim_degenerate_twisted_cotangentSl2`) lies in the $T^*F$-orbit of any
+  of the four listed subspaces. The 5-orbit classification is proved in `CotangentSl2.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 namespace Papers.arxiv_2302_09660
 
 open LieAlgebra Matrix Module
+open scoped Papers.arxiv_2302_09660
 
 section Sl2Cotangent
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 /-- Standard basis `(e₁, e₂, e₃)` of `LieAlgebra.SpecialLinear.sl (Fin 2) ℝ`. -/
-def sl2StdBasis : Module.Basis (Fin 3) ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
+@[expose] def sl2StdBasis : Module.Basis (Fin 3) ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
   TauCeti.slFinTwoBasis ℝ
 
 lemma sl2StdBasis_def : sl2StdBasis = TauCeti.slFinTwoBasis ℝ := (rfl)
 
 /-- Dual basis `(e₁*, e₂*, e₃*)` of `Module.Dual ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)`. -/
-def sl2DualStdBasis (i : Fin 3) : Module.Dual ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
+@[expose] def sl2DualStdBasis (i : Fin 3) :
+    Module.Dual ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
   sl2StdBasis.coord i
 
 lemma sl2DualStdBasis_def (i : Fin 3) : sl2DualStdBasis i = sl2StdBasis.coord i := (rfl)
@@ -121,20 +127,23 @@ lemma sl2_ext_entries {A B : LieAlgebra.SpecialLinear.sl (Fin 2) ℝ}
   · simp only [Fin.mk_one]
     rw [TauCeti.val_one_one_eq_neg_val_zero_zero A, TauCeti.val_one_one_eq_neg_val_zero_zero B, h00]
 
+open TauCeti (lie_slFinTwoBasis_zero_one) in
 lemma lie_sl2_01 : ⁅sl2StdBasis 0, sl2StdBasis 1⁆ = sl2StdBasis 2 :=
-  TauCeti.lie_slFinTwoBasis_zero_one ℝ
+  lie_slFinTwoBasis_zero_one ℝ
 
 lemma lie_sl2_10 : ⁅sl2StdBasis 1, sl2StdBasis 0⁆ = -sl2StdBasis 2 := by
   rw [← lie_skew (sl2StdBasis 1) (sl2StdBasis 0), lie_sl2_01]
 
+open TauCeti (lie_slFinTwoBasis_two_zero) in
 lemma lie_sl2_20 : ⁅sl2StdBasis 2, sl2StdBasis 0⁆ = (2 : ℝ) • sl2StdBasis 0 :=
-  TauCeti.lie_slFinTwoBasis_two_zero ℝ
+  lie_slFinTwoBasis_two_zero ℝ
 
 lemma lie_sl2_02 : ⁅sl2StdBasis 0, sl2StdBasis 2⁆ = -((2 : ℝ) • sl2StdBasis 0) := by
   rw [← lie_skew (sl2StdBasis 0) (sl2StdBasis 2), lie_sl2_20]
 
+open TauCeti (lie_slFinTwoBasis_two_one) in
 lemma lie_sl2_21 : ⁅sl2StdBasis 2, sl2StdBasis 1⁆ = -((2 : ℝ) • sl2StdBasis 1) :=
-  TauCeti.lie_slFinTwoBasis_two_one ℝ
+  lie_slFinTwoBasis_two_one ℝ
 
 lemma lie_sl2_12 : ⁅sl2StdBasis 1, sl2StdBasis 2⁆ = (2 : ℝ) • sl2StdBasis 1 := by
   rw [← lie_skew (sl2StdBasis 1) (sl2StdBasis 2), lie_sl2_21, neg_neg]
@@ -160,7 +169,7 @@ lemma lie_sl2_dual (i j : Fin 3) :
       Finsupp.single_apply, smul_eq_mul] <;> norm_num
 
 /-- `LieAlgebra.SpecialLinear.sl (Fin 2) ℝ` is a simple real Lie algebra. -/
-instance instIsSimpleSl2Real :
+scoped instance instIsSimpleSl2Real :
     LieAlgebra.IsSimple ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) where
   eq_bot_or_eq_top I := by
     by_cases hbot : I = ⊥
@@ -464,7 +473,7 @@ theorem exists_aut_sl2_one_dim {X : LieAlgebra.SpecialLinear.sl (Fin 2) ℝ} (hX
               linarith
 
 /-- Standard Borel 2-dimensional subalgebra `span{e₁, e₃}` of `𝔰𝔩(2, ℝ)`. -/
-def sl2BorelSubalg : LieSubalgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
+@[expose] def sl2BorelSubalg : LieSubalgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
   { LinearMap.ker (sl2DualStdBasis 1) with
     lie_mem' {u v} hu hv := by
       have hu1 : sl2StdBasis.repr u 1 = 0 := LinearMap.mem_ker.mp hu
@@ -694,147 +703,348 @@ theorem exists_aut_sl2_two_dim_subalg
 
 /-- Canonical 5-dimensional degenerate Lie subalgebra `span{e₁, e₃} ⊕ 𝔰𝔩(2, ℝ)*` of
 `T*𝔰𝔩(2, ℝ)`. -/
-def sl2FiveDegSubalg :
+@[expose] def sl2FiveDegSubalg :
     LieSubalgebra ℝ (CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)) :=
   sl2BorelSubalg.comap
-    { toFun z := z.fst
-      map_add' _ _ := rfl
-      map_smul' _ _ := rfl
-      map_lie' := rfl }
+    { toFun z := z.act
+      map_add' _ _ := by simp
+      map_smul' _ _ := by simp
+      map_lie' := by simp }
 
 /-- First 4-dimensional degenerate Lie subalgebra `ℝ e₁ ⊕ 𝔰𝔩(2, ℝ)*` of `T*𝔰𝔩(2, ℝ)`. -/
-def sl2FourDegE1 :
+@[expose] def sl2FourDegE1 :
     LieSubalgebra ℝ (CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)) where
-  carrier := {z | z.fst ∈ ℝ ∙ sl2StdBasis 0}
+  carrier := {z | z.act ∈ ℝ ∙ sl2StdBasis 0}
   zero_mem' := by simp
   add_mem' {x y} hx hy := by
-    change (x + y).fst ∈ ℝ ∙ sl2StdBasis 0
-    rw [CotangentLieAlgebra.fst_add]; exact Submodule.add_mem _ hx hy
+    change (x + y).act ∈ ℝ ∙ sl2StdBasis 0
+    rw [LieAlgebra.DoubleExtension.add_act]; exact Submodule.add_mem _ hx hy
   smul_mem' c {x} hx := by
-    change (c • x).fst ∈ ℝ ∙ sl2StdBasis 0
-    rw [CotangentLieAlgebra.fst_smul]; exact Submodule.smul_mem _ c hx
+    change (c • x).act ∈ ℝ ∙ sl2StdBasis 0
+    rw [LieAlgebra.DoubleExtension.smul_act]; exact Submodule.smul_mem _ c hx
   lie_mem' {x y} hx hy := by
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hx
     obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp hy
-    change (⁅x, y⁆).fst ∈ ℝ ∙ sl2StdBasis 0
-    rw [CotangentLieAlgebra.fst_lie, ← ha, ← hb, smul_lie, lie_smul, lie_self, smul_zero, smul_zero]
+    change (⁅x, y⁆).act ∈ ℝ ∙ sl2StdBasis 0
+    rw [LieAlgebra.DoubleExtension.lie_act, ← ha, ← hb, smul_lie, lie_smul, lie_self, smul_zero,
+      smul_zero]
     exact Submodule.zero_mem _
 
 /-- Twisted parabolic 4-dimensional degenerate Lie subalgebra
 `span{e₁, -e₃ + e₁*, e₂*, e₃*}` of `T*𝔰𝔩(2, ℝ)`. -/
-def sl2FourDegTwisted :
+@[expose] def sl2FourDegTwisted :
     LieSubalgebra ℝ (CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)) where
-  carrier := {z | sl2StdBasis.repr z.fst 1 = 0 ∧
-    sl2StdBasis.repr z.fst 2 + z.snd (sl2StdBasis 0) = 0}
+  carrier := {z | sl2StdBasis.repr z.act 1 = 0 ∧
+    sl2StdBasis.repr z.act 2 + z.dual (sl2StdBasis 0) = 0}
   zero_mem' := by simp
   add_mem' {x y} hx hy :=
     ⟨by simp [hx.1, hy.1], by
-      simp only [CotangentLieAlgebra.fst_add, CotangentLieAlgebra.snd_add, map_add,
+      simp only [LieAlgebra.DoubleExtension.add_act, LieAlgebra.DoubleExtension.add_dual, map_add,
         Finsupp.add_apply, LinearMap.add_apply]
       linarith [hx.2, hy.2]⟩
   smul_mem' c {x} hx :=
     ⟨by simp [hx.1], by
-      simp only [CotangentLieAlgebra.fst_smul, CotangentLieAlgebra.snd_smul, map_smul,
-        Finsupp.smul_apply, LinearMap.smul_apply, smul_eq_mul]
+      simp only [LieAlgebra.DoubleExtension.smul_act, LieAlgebra.DoubleExtension.smul_dual,
+        map_smul, Finsupp.smul_apply, LinearMap.smul_apply, smul_eq_mul]
       linear_combination c * hx.2⟩
   lie_mem' {x y} hx hy := by
-    have hx_fst : x.fst = sl2StdBasis.repr x.fst 0 • sl2StdBasis 0 +
-        sl2StdBasis.repr x.fst 2 • sl2StdBasis 2 := by
-      have h := sl2_eq_sum_repr x.fst
+    have hx_act : x.act = sl2StdBasis.repr x.act 0 • sl2StdBasis 0 +
+        sl2StdBasis.repr x.act 2 • sl2StdBasis 2 := by
+      have h := sl2_eq_sum_repr x.act
       rwa [hx.1, zero_smul, add_zero] at h
-    have hy_fst : y.fst = sl2StdBasis.repr y.fst 0 • sl2StdBasis 0 +
-        sl2StdBasis.repr y.fst 2 • sl2StdBasis 2 := by
-      have h := sl2_eq_sum_repr y.fst
+    have hy_act : y.act = sl2StdBasis.repr y.act 0 • sl2StdBasis 0 +
+        sl2StdBasis.repr y.act 2 • sl2StdBasis 2 := by
+      have h := sl2_eq_sum_repr y.act
       rwa [hy.1, zero_smul, add_zero] at h
     refine ⟨?_, ?_⟩
-    · change sl2StdBasis.repr (⁅x, y⁆).fst 1 = 0
-      rw [CotangentLieAlgebra.fst_lie, hx_fst, hy_fst]
+    · change sl2StdBasis.repr (⁅x, y⁆).act 1 = 0
+      rw [LieAlgebra.DoubleExtension.lie_act, hx_act, hy_act]
       simp [add_lie, lie_add, smul_lie, lie_smul, lie_self, lie_sl2_02, lie_sl2_20]
-    · change sl2StdBasis.repr (⁅x, y⁆).fst 2 + (⁅x, y⁆).snd (sl2StdBasis 0) = 0
-      have hfst2 : sl2StdBasis.repr (⁅x, y⁆).fst 2 = 0 := by
-        rw [CotangentLieAlgebra.fst_lie, hx_fst, hy_fst]
+    · change sl2StdBasis.repr (⁅x, y⁆).act 2 + (⁅x, y⁆).dual (sl2StdBasis 0) = 0
+      have hact2 : sl2StdBasis.repr (⁅x, y⁆).act 2 = 0 := by
+        rw [LieAlgebra.DoubleExtension.lie_act, hx_act, hy_act]
         simp [add_lie, lie_add, smul_lie, lie_smul, lie_self, lie_sl2_02, lie_sl2_20]
-      rw [hfst2, zero_add, CotangentLieAlgebra.snd_lie_apply]
-      have hs1 : ⁅x.fst, sl2StdBasis 0⁆ = (2 * sl2StdBasis.repr x.fst 2) • sl2StdBasis 0 := by
-        conv_lhs => rw [hx_fst]
+      rw [hact2, zero_add, CotangentLieAlgebra.dual_lie_apply]
+      have hs1 : ⁅x.act, sl2StdBasis 0⁆ = (2 * sl2StdBasis.repr x.act 2) • sl2StdBasis 0 := by
+        conv_lhs => rw [hx_act]
         simp only [add_lie, smul_lie, lie_self, lie_sl2_20, smul_zero, zero_add, smul_smul]
         ring_nf
-      have hs2 : ⁅y.fst, sl2StdBasis 0⁆ = (2 * sl2StdBasis.repr y.fst 2) • sl2StdBasis 0 := by
-        conv_lhs => rw [hy_fst]
+      have hs2 : ⁅y.act, sl2StdBasis 0⁆ = (2 * sl2StdBasis.repr y.act 2) • sl2StdBasis 0 := by
+        conv_lhs => rw [hy_act]
         simp only [add_lie, smul_lie, lie_self, lie_sl2_20, smul_zero, zero_add, smul_smul]
         ring_nf
       rw [hs1, hs2, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-      linear_combination -2 * y.snd (sl2StdBasis 0) * hx.2 + 2 * x.snd (sl2StdBasis 0) * hy.2
+      linear_combination -2 * y.dual (sl2StdBasis 0) * hx.2 + 2 * x.dual (sl2StdBasis 0) * hy.2
 
 /-- Hyperbolic 4-dimensional degenerate Lie subalgebra `ℝ e₃ ⊕ 𝔰𝔩(2, ℝ)*` of `T*𝔰𝔩(2, ℝ)`. -/
-def sl2FourDegE3 :
+@[expose] def sl2FourDegE3 :
     LieSubalgebra ℝ (CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)) where
-  carrier := {z | z.fst ∈ ℝ ∙ sl2StdBasis 2}
+  carrier := {z | z.act ∈ ℝ ∙ sl2StdBasis 2}
   zero_mem' := by simp
   add_mem' {x y} hx hy := by
-    change (x + y).fst ∈ ℝ ∙ sl2StdBasis 2
-    rw [CotangentLieAlgebra.fst_add]; exact Submodule.add_mem _ hx hy
+    change (x + y).act ∈ ℝ ∙ sl2StdBasis 2
+    rw [LieAlgebra.DoubleExtension.add_act]; exact Submodule.add_mem _ hx hy
   smul_mem' c {x} hx := by
-    change (c • x).fst ∈ ℝ ∙ sl2StdBasis 2
-    rw [CotangentLieAlgebra.fst_smul]; exact Submodule.smul_mem _ c hx
+    change (c • x).act ∈ ℝ ∙ sl2StdBasis 2
+    rw [LieAlgebra.DoubleExtension.smul_act]; exact Submodule.smul_mem _ c hx
   lie_mem' {x y} hx hy := by
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hx
     obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp hy
-    change (⁅x, y⁆).fst ∈ ℝ ∙ sl2StdBasis 2
-    rw [CotangentLieAlgebra.fst_lie, ← ha, ← hb, smul_lie, lie_smul, lie_self, smul_zero, smul_zero]
+    change (⁅x, y⁆).act ∈ ℝ ∙ sl2StdBasis 2
+    rw [LieAlgebra.DoubleExtension.lie_act, ← ha, ← hb, smul_lie, lie_smul, lie_self, smul_zero,
+      smul_zero]
     exact Submodule.zero_mem _
 
 /-- Elliptic 4-dimensional degenerate Lie subalgebra `ℝ(e₁ - e₂) ⊕ 𝔰𝔩(2, ℝ)*` of `T*𝔰𝔩(2, ℝ)`. -/
-def sl2FourDegElliptic :
+@[expose] def sl2FourDegElliptic :
     LieSubalgebra ℝ (CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)) where
-  carrier := {z | z.fst ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1)}
+  carrier := {z | z.act ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1)}
   zero_mem' := by simp
   add_mem' {x y} hx hy := by
-    change (x + y).fst ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1)
-    rw [CotangentLieAlgebra.fst_add]; exact Submodule.add_mem _ hx hy
+    change (x + y).act ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1)
+    rw [LieAlgebra.DoubleExtension.add_act]; exact Submodule.add_mem _ hx hy
   smul_mem' c {x} hx := by
-    change (c • x).fst ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1)
-    rw [CotangentLieAlgebra.fst_smul]; exact Submodule.smul_mem _ c hx
+    change (c • x).act ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1)
+    rw [LieAlgebra.DoubleExtension.smul_act]; exact Submodule.smul_mem _ c hx
   lie_mem' {x y} hx hy := by
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hx
     obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp hy
-    change (⁅x, y⁆).fst ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1)
-    rw [CotangentLieAlgebra.fst_lie, ← ha, ← hb, smul_lie, lie_smul, lie_self, smul_zero, smul_zero]
+    change (⁅x, y⁆).act ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1)
+    rw [LieAlgebra.DoubleExtension.lie_act, ← ha, ← hb, smul_lie, lie_smul, lie_self, smul_zero,
+      smul_zero]
     exact Submodule.zero_mem _
 
 /-- Split 4-dimensional degenerate Lie subalgebra `span{e₁, e₃, e₂*, e₃*}` of `T*𝔰𝔩(2, ℝ)`. -/
-def sl2FourDegSplit :
+@[expose] def sl2FourDegSplit :
     LieSubalgebra ℝ (CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)) where
-  carrier := {z | sl2StdBasis.repr z.fst 1 = 0 ∧ z.snd (sl2StdBasis 0) = 0}
+  carrier := {z | sl2StdBasis.repr z.act 1 = 0 ∧ z.dual (sl2StdBasis 0) = 0}
   zero_mem' := by simp
   add_mem' hx hy := ⟨by simp [hx.1, hy.1], by simp [hx.2, hy.2]⟩
   smul_mem' c _ hx := ⟨by simp [hx.1], by simp [hx.2]⟩
   lie_mem' {x y} hx hy := by
-    have hx_fst : x.fst = sl2StdBasis.repr x.fst 0 • sl2StdBasis 0 +
-        sl2StdBasis.repr x.fst 2 • sl2StdBasis 2 := by
-      have h := sl2_eq_sum_repr x.fst
+    have hx_act : x.act = sl2StdBasis.repr x.act 0 • sl2StdBasis 0 +
+        sl2StdBasis.repr x.act 2 • sl2StdBasis 2 := by
+      have h := sl2_eq_sum_repr x.act
       rwa [hx.1, zero_smul, add_zero] at h
-    have hy_fst : y.fst = sl2StdBasis.repr y.fst 0 • sl2StdBasis 0 +
-        sl2StdBasis.repr y.fst 2 • sl2StdBasis 2 := by
-      have h := sl2_eq_sum_repr y.fst
+    have hy_act : y.act = sl2StdBasis.repr y.act 0 • sl2StdBasis 0 +
+        sl2StdBasis.repr y.act 2 • sl2StdBasis 2 := by
+      have h := sl2_eq_sum_repr y.act
       rwa [hy.1, zero_smul, add_zero] at h
     refine ⟨?_, ?_⟩
-    · change sl2StdBasis.repr (⁅x, y⁆).fst 1 = 0
-      rw [CotangentLieAlgebra.fst_lie, hx_fst, hy_fst]
+    · change sl2StdBasis.repr (⁅x, y⁆).act 1 = 0
+      rw [LieAlgebra.DoubleExtension.lie_act, hx_act, hy_act]
       simp [add_lie, lie_add, smul_lie, lie_smul, lie_self, lie_sl2_02, lie_sl2_20]
-    · change (⁅x, y⁆).snd (sl2StdBasis 0) = 0
-      rw [CotangentLieAlgebra.snd_lie_apply]
-      have hs1 : ⁅x.fst, sl2StdBasis 0⁆ = (2 * sl2StdBasis.repr x.fst 2) • sl2StdBasis 0 := by
-        conv_lhs => rw [hx_fst]
+    · change (⁅x, y⁆).dual (sl2StdBasis 0) = 0
+      rw [CotangentLieAlgebra.dual_lie_apply]
+      have hs1 : ⁅x.act, sl2StdBasis 0⁆ = (2 * sl2StdBasis.repr x.act 2) • sl2StdBasis 0 := by
+        conv_lhs => rw [hx_act]
         simp only [add_lie, smul_lie, lie_self, lie_sl2_20, smul_zero, zero_add, smul_smul]
         ring_nf
-      have hs2 : ⁅y.fst, sl2StdBasis 0⁆ = (2 * sl2StdBasis.repr y.fst 2) • sl2StdBasis 0 := by
-        conv_lhs => rw [hy_fst]
+      have hs2 : ⁅y.act, sl2StdBasis 0⁆ = (2 * sl2StdBasis.repr y.act 2) • sl2StdBasis 0 := by
+        conv_lhs => rw [hy_act]
         simp only [add_lie, smul_lie, lie_self, lie_sl2_20, smul_zero, zero_add, smul_smul]
         ring_nf
       simp [hs1, hs2, hx.2, hy.2]
 
 /-! ### Classification of 5-dimensional degenerate subalgebras -/
+
+private lemma finrank_ker_dual_eq_finrank_comap_inl
+    {L : Type*} [LieRing L] [LieAlgebra ℝ L]
+    (H : LieSubalgebra ℝ (CotangentLieAlgebra ℝ L)) :
+    Module.finrank ℝ (LinearMap.ker
+      ({ toFun := fun z : H ↦ z.1.dual
+         map_add' := fun _ _ ↦ rfl
+         map_smul' := fun _ _ ↦ rfl } : H →ₗ[ℝ] Module.Dual ℝ L)) =
+      Module.finrank ℝ (H.comap (CotangentLieAlgebra.inl (K := ℝ))) := by
+  let sndMap : H →ₗ[ℝ] Module.Dual ℝ L :=
+    { toFun z := z.1.dual, map_add' _ _ := rfl, map_smul' _ _ := rfl }
+  let e : (H.comap (CotangentLieAlgebra.inl (K := ℝ))) ≃ₗ[ℝ] LinearMap.ker sndMap :=
+    { toFun u := ⟨⟨CotangentLieAlgebra.inl u.1, u.2⟩, by
+        change (CotangentLieAlgebra.inl (K := ℝ) u.1).dual = 0
+        exact CotangentLieAlgebra.dual_inl u.1⟩
+      map_add' u v := Subtype.ext (Subtype.ext (map_add _ u.1 v.1))
+      map_smul' c u := Subtype.ext (Subtype.ext (map_smul _ c u.1))
+      invFun z := ⟨z.1.1.act, by
+        have hz0 : z.1.1.dual = 0 := z.2
+        have heq : CotangentLieAlgebra.inl (K := ℝ) z.1.1.act = z.1.1 :=
+          CotangentLieAlgebra.ext (by simp) (by simp [hz0])
+        change CotangentLieAlgebra.inl z.1.1.act ∈ H
+        rw [heq]; exact z.1.2⟩
+      left_inv u := Subtype.ext (by simp)
+      right_inv z := Subtype.ext (Subtype.ext (CotangentLieAlgebra.ext (by simp)
+        (by simp [show z.1.1.dual = 0 from z.2]))) }
+  exact e.finrank_eq.symm
+
+private lemma comap_inl_map_autLift
+    {L : Type*} [LieRing L] [LieAlgebra ℝ L]
+    (F : L ≃ₗ⁅ℝ⁆ L) (H : LieSubalgebra ℝ (CotangentLieAlgebra ℝ L)) :
+    (H.map (CotangentLieAlgebra.autLift F).toLieHom).comap (CotangentLieAlgebra.inl (K := ℝ)) =
+      (H.comap (CotangentLieAlgebra.inl (K := ℝ))).map F.toLieHom := by
+  ext u
+  change CotangentLieAlgebra.inl u ∈ H.map (CotangentLieAlgebra.autLift F).toLieHom ↔
+    u ∈ (H.comap (CotangentLieAlgebra.inl (K := ℝ))).map F.toLieHom
+  rw [mem_map_lieSubalgebra, mem_map_lieSubalgebra]
+  constructor
+  · rintro ⟨z, hz, hzF⟩
+    refine ⟨z.act, ?_, ?_⟩
+    · have hz0 : z.dual = 0 := by
+        ext w
+        have h := congrArg (fun q : CotangentLieAlgebra ℝ L ↦ q.dual (F w)) hzF
+        change ((CotangentLieAlgebra.autLift F) z).dual (F w) =
+          (CotangentLieAlgebra.inl u).dual (F w) at h
+        simpa using h
+      have heq : CotangentLieAlgebra.inl z.act = z :=
+        CotangentLieAlgebra.ext (by simp) (by simp [hz0])
+      change CotangentLieAlgebra.inl z.act ∈ H
+      rw [heq]; exact hz
+    · simpa using congrArg LieAlgebra.DoubleExtension.act hzF
+  · rintro ⟨x, hx, hxF⟩
+    exact ⟨CotangentLieAlgebra.inl x, hx,
+      CotangentLieAlgebra.ext (by simpa using hxF) (by ext w; simp)⟩
+
+private lemma five_deg_sl2_orth_dual_ne_zero
+    (H' : LieSubalgebra ℝ (CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)))
+    (hdimH' : Module.finrank ℝ H' = 5)
+    (hker_comap : Module.finrank ℝ (H'.comap (CotangentLieAlgebra.inl (K := ℝ))) = 2)
+    {p₀ : CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)}
+    (hp₀_orth : p₀ ∈ (CotangentLieAlgebra.metric ℝ
+      (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)).orthogonal H'.toSubmodule)
+    (hp₀_ne : p₀ ≠ 0) :
+    p₀.dual ≠ 0 := by
+  let M := CotangentLieAlgebra.metric ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)
+  intro hdual0
+  have heval_zero : ∀ z ∈ H', z.dual p₀.act = 0 := fun z hz ↦ by
+    have hm := (M.mem_orthogonal_iff.mp hp₀_orth) z hz
+    change M z p₀ = 0 at hm
+    simpa [M, hdual0] using hm
+  have hp₀_act_ne : p₀.act ≠ 0 := fun hf0 ↦ hp₀_ne (CotangentLieAlgebra.ext hf0 hdual0)
+  let ev : Module.Dual ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) →ₗ[ℝ] ℝ :=
+    { toFun α := α p₀.act, map_add' _ _ := rfl, map_smul' _ _ := rfl }
+  let sndH' : H' →ₗ[ℝ] Module.Dual ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
+    { toFun z := z.1.dual, map_add' _ _ := rfl, map_smul' _ _ := rfl }
+  have hrng_ker : LinearMap.range sndH' ≤ LinearMap.ker ev := by
+    rintro _ ⟨z, rfl⟩
+    exact heval_zero z.1 z.2
+  have hsurj_ev : LinearMap.range ev = ⊤ := by
+    rw [eq_top_iff]
+    intro r _
+    have hne_repr : ∃ i, sl2StdBasis.repr p₀.act i ≠ 0 := by
+      by_contra! hall
+      exact hp₀_act_ne (sl2StdBasis.repr.injective (by ext i; simp [hall i]))
+    obtain ⟨i, hi⟩ := hne_repr
+    refine ⟨(r / sl2StdBasis.repr p₀.act i) • sl2DualStdBasis i, ?_⟩
+    simp [ev, sl2DualStdBasis, div_mul_cancel₀ r hi]
+  have hker_ev : Module.finrank ℝ (LinearMap.ker ev) = 2 := by
+    have hr := LinearMap.finrank_range_add_finrank_ker ev
+    rw [hsurj_ev, finrank_top, Module.finrank_self, Subspace.dual_finrank_eq,
+      finrank_sl2Real] at hr
+    omega
+  have hker_sndH' : Module.finrank ℝ (LinearMap.ker sndH') = 2 := by
+    rw [finrank_ker_dual_eq_finrank_comap_inl H', hker_comap]
+  have hrkH' := LinearMap.finrank_range_add_finrank_ker sndH'
+  have hle_rng := Submodule.finrank_mono hrng_ker
+  rw [hdimH', hker_sndH'] at hrkH'
+  omega
+
+private lemma five_deg_sl2_eq_borel_of_orth
+    (H' : LieSubalgebra ℝ (CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)))
+    (P : Submodule ℝ (CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)))
+    (hP_def : P = (CotangentLieAlgebra.metric ℝ
+      (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)).orthogonal H'.toSubmodule)
+    (he2_H' : CotangentLieAlgebra.inl (sl2StdBasis 2) ∈ H')
+    (hP_le_H' : P ≤ H'.toSubmodule)
+    (w : CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ))
+    (hwP : w ∈ P)
+    (hw_dual : w.dual = sl2DualStdBasis 1)
+    (hw_span : ∀ p ∈ P, ∃ r : ℝ, p = r • w) :
+    H' = sl2FiveDegSubalg := by
+  let M := CotangentLieAlgebra.metric ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)
+  have hM : IsQuadraticLieForm M := inferInstance
+  have hmem_orth : ∀ {x y}, x ∈ P → y ∈ H' → M y x = 0 := fun {_ y} hx hy ↦
+    (M.mem_orthogonal_iff.mp (hP_def ▸ hx)) y hy
+  have hw_iso : M w w = 0 := hmem_orth hwP (hP_le_H' hwP)
+  have hw_act1 : sl2StdBasis.repr w.act 1 = 0 := by
+    simp only [M, CotangentLieAlgebra.metric_apply, hw_dual, sl2DualStdBasis,
+      Module.Basis.coord_apply] at hw_iso
+    linarith
+  have hP_stab : ∀ u ∈ H', ⁅u, w⁆ ∈ P := by
+    intro u hu
+    rw [hP_def, M.mem_orthogonal_iff]
+    intro y hy
+    rw [hM.isSymm.eq y ⁅u, w⁆, hM.lieInvariant.apply_lie_cyclic hM.isSymm y u w]
+    exact hmem_orth hwP (H'.lie_mem hy hu)
+  obtain ⟨r₃, hr₃⟩ := hw_span ⁅CotangentLieAlgebra.inl (sl2StdBasis 2), w⁆ (hP_stab _ he2_H')
+  have hr₃_val : r₃ = 2 := by
+    have hs := congrArg (fun z : CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) ↦
+      z.dual (sl2StdBasis 1)) hr₃
+    have hl : (⁅CotangentLieAlgebra.inl (K := ℝ) (sl2StdBasis 2), w⁆).dual =
+        ⁅sl2StdBasis 2, w.dual⁆ := by ext q; simp
+    rw [hl, hw_dual, lie_sl2_dual 2 1] at hs
+    simpa [hw_dual, sl2DualStdBasis] using hs.symm
+  have hw_act2 : sl2StdBasis.repr w.act 2 = 0 := by
+    have hf := congrArg (fun z : CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) ↦
+      sl2StdBasis.repr z.act 2) hr₃
+    rw [hr₃_val, LieAlgebra.DoubleExtension.lie_act, CotangentLieAlgebra.act_inl,
+      LieAlgebra.DoubleExtension.smul_act] at hf
+    conv_lhs at hf => rw [sl2_eq_sum_repr w.act]
+    simp only [lie_add, lie_smul, lie_self, lie_sl2_20, lie_sl2_21, smul_zero, add_zero, smul_neg,
+      map_add, map_smul, map_neg, sl2StdBasis.repr_self, Finsupp.add_apply, Finsupp.smul_apply,
+      Finsupp.neg_apply, Finsupp.single_apply, smul_eq_mul] at hf
+    norm_num at hf
+    linarith
+  let a := sl2StdBasis.repr w.act 0
+  have hw_act : w.act = a • sl2StdBasis 0 := by
+    have h := sl2_eq_sum_repr w.act
+    simpa [hw_act1, hw_act2] using h
+  have hH'_orth : H'.toSubmodule = M.orthogonal P :=
+    hP_def ▸ (M.orthogonal_orthogonal hM.nondegenerate hM.isRefl H'.toSubmodule).symm
+  have ha0 : a = 0 := by
+    let z₀ : CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
+      CotangentLieAlgebra.mk ((-a) • sl2StdBasis 1) (sl2DualStdBasis 0)
+    have hz₀_H' : z₀ ∈ H' := by
+      change z₀ ∈ H'.toSubmodule
+      rw [hH'_orth, M.mem_orthogonal_iff]
+      intro p hp
+      obtain ⟨r, rfl⟩ := hw_span p hp
+      simp [M, z₀, hw_act, hw_dual, sl2DualStdBasis]
+    have he3s_H' : CotangentLieAlgebra.inr (sl2DualStdBasis 2) ∈ H' := by
+      change CotangentLieAlgebra.inr (sl2DualStdBasis 2) ∈ H'.toSubmodule
+      rw [hH'_orth, M.mem_orthogonal_iff]
+      intro p hp
+      obtain ⟨r, rfl⟩ := hw_span p hp
+      simp [M, hw_act, hw_dual, sl2DualStdBasis]
+    have hbr_mem : ⁅CotangentLieAlgebra.inr (sl2DualStdBasis 2), z₀⁆ ∈ H'.toSubmodule :=
+      H'.lie_mem he3s_H' hz₀_H'
+    rw [hH'_orth, M.mem_orthogonal_iff] at hbr_mem
+    have hm := hbr_mem w hwP
+    have hbr_eq : ⁅CotangentLieAlgebra.inr (sl2DualStdBasis 2), z₀⁆ =
+        CotangentLieAlgebra.inr (a • sl2DualStdBasis 0) := by
+      refine CotangentLieAlgebra.ext (by simp [z₀]) ?_
+      have hs : (⁅CotangentLieAlgebra.inr (sl2DualStdBasis 2), z₀⁆).dual =
+          -⁅z₀.act, sl2DualStdBasis 2⁆ := by ext q; simp
+      rw [hs, CotangentLieAlgebra.dual_inr]
+      dsimp only [z₀]
+      rw [CotangentLieAlgebra.act_mk, neg_smul, neg_lie, neg_neg, smul_lie, lie_sl2_dual 1 2]
+    rw [hbr_eq] at hm
+    simp only [M, CotangentLieAlgebra.metric_apply, CotangentLieAlgebra.act_inr,
+      CotangentLieAlgebra.dual_inr, map_zero, zero_add, hw_act, map_smul, sl2DualStdBasis,
+      Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, smul_eq_mul] at hm
+    norm_num at hm
+    nlinarith
+  have hw_eq : w = CotangentLieAlgebra.inr (sl2DualStdBasis 1) :=
+    CotangentLieAlgebra.ext (by simp [hw_act, ha0]) (by simp [hw_dual])
+  ext z
+  change z ∈ H'.toSubmodule ↔ sl2StdBasis.repr z.act 1 = 0
+  rw [hH'_orth, M.mem_orthogonal_iff]
+  constructor
+  · intro hz
+    have hm := hz w hwP
+    rw [hw_eq] at hm
+    simpa [M, sl2DualStdBasis] using hm
+  · intro hz p hp
+    obtain ⟨r, rfl⟩ := hw_span p hp
+    rw [hw_eq]
+    simp [M, sl2DualStdBasis, hz]
 
 /-- Every 5-dimensional degenerate Lie subalgebra of `T*𝔰𝔩(2, ℝ)` is mapped by `T*F` for some
 automorphism `F` of `𝔰𝔩(2, ℝ)` onto `sl2FiveDegSubalg = span{e₁, e₃} ⊕ 𝔰𝔩(2, ℝ)*`. -/
@@ -860,25 +1070,13 @@ theorem exists_autLift_map_eq_of_finrank_five_degenerate_cotangentSl2
     have hf := Submodule.finrank_lt_finrank_of_lt hlt
     rwa [finrank_top, finrank_sl2Real] at hf
   let sndRes : H →ₗ[ℝ] Module.Dual ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
-    { toFun z := z.1.snd, map_add' _ _ := rfl, map_smul' _ _ := rfl }
-  let eKer : K₀ ≃ₗ[ℝ] LinearMap.ker sndRes :=
-    { toFun u := ⟨⟨CotangentLieAlgebra.inl u.1, u.2⟩, by simp [sndRes]⟩
-      map_add' u v := Subtype.ext (Subtype.ext (map_add _ u.1 v.1))
-      map_smul' c u := Subtype.ext (Subtype.ext (map_smul _ c u.1))
-      invFun z := ⟨z.1.1.fst, by
-        have hz0 : z.1.1.snd = 0 := z.2
-        have heq : CotangentLieAlgebra.inl z.1.1.fst = z.1.1 :=
-          CotangentLieAlgebra.ext (by simp) (by simp [hz0])
-        change CotangentLieAlgebra.inl z.1.1.fst ∈ H
-        rw [heq]; exact z.1.2⟩
-      left_inv u := Subtype.ext (by simp)
-      right_inv z := Subtype.ext (Subtype.ext (CotangentLieAlgebra.ext (by simp)
-        (by simp [show z.1.1.snd = 0 from z.2]))) }
+    { toFun z := z.1.dual, map_add' _ _ := rfl, map_smul' _ _ := rfl }
+  have hker_sndRes : Module.finrank ℝ (LinearMap.ker sndRes) = Module.finrank ℝ K₀ :=
+    finrank_ker_dual_eq_finrank_comap_inl H
   have hrk := LinearMap.finrank_range_add_finrank_ker sndRes
   have hrng_le : Module.finrank ℝ (LinearMap.range sndRes) ≤ 3 :=
     (Submodule.finrank_le _).trans (by rw [Subspace.dual_finrank_eq, finrank_sl2Real])
   have hdimK₀ : Module.finrank ℝ K₀ = 2 := by
-    have hk := eKer.finrank_eq
     omega
   obtain ⟨F, hF⟩ := exists_aut_sl2_two_dim_subalg K₀ hdimK₀
   refine ⟨F, ?_⟩
@@ -922,176 +1120,41 @@ theorem exists_autLift_map_eq_of_finrank_five_degenerate_cotangentSl2
   let bP : Module.Basis (Fin 1) ℝ P := (Module.finBasis ℝ P).reindex (finCongr hdimP)
   let p₀ := (bP 0).1
   have hp₀_ne : p₀ ≠ 0 := fun h ↦ bP.ne_zero 0 (Subtype.ext h)
-  have hp₀_snd_ne : p₀.snd ≠ 0 := by
-    intro hsnd0
-    have heval_zero : ∀ z ∈ H', z.snd p₀.fst = 0 := fun z hz ↦ by
-      have hm := (M.mem_orthogonal_iff.mp (bP 0).2) z hz
-      change M z p₀ = 0 at hm
-      simpa [M, hsnd0] using hm
-    have hp₀_fst_ne : p₀.fst ≠ 0 := fun hf0 ↦ hp₀_ne (CotangentLieAlgebra.ext hf0 hsnd0)
-    let ev : Module.Dual ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) →ₗ[ℝ] ℝ :=
-      { toFun α := α p₀.fst, map_add' _ _ := rfl, map_smul' _ _ := rfl }
-    let sndH' : H' →ₗ[ℝ] Module.Dual ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
-      { toFun z := z.1.snd, map_add' _ _ := rfl, map_smul' _ _ := rfl }
-    have hrng_ker : LinearMap.range sndH' ≤ LinearMap.ker ev := by
-      rintro _ ⟨z, rfl⟩
-      exact heval_zero z.1 z.2
-    have hsurj_ev : LinearMap.range ev = ⊤ := by
-      rw [eq_top_iff]
-      intro r _
-      have hne_repr : ∃ i, sl2StdBasis.repr p₀.fst i ≠ 0 := by
-        by_contra! hall
-        exact hp₀_fst_ne (sl2StdBasis.repr.injective (by ext i; simp [hall i]))
-      obtain ⟨i, hi⟩ := hne_repr
-      refine ⟨(r / sl2StdBasis.repr p₀.fst i) • sl2DualStdBasis i, ?_⟩
-      simp [ev, sl2DualStdBasis, div_mul_cancel₀ r hi]
-    have hker_ev : Module.finrank ℝ (LinearMap.ker ev) = 2 := by
-      have hr := LinearMap.finrank_range_add_finrank_ker ev
-      rw [hsurj_ev, finrank_top, Module.finrank_self, Subspace.dual_finrank_eq,
-        finrank_sl2Real] at hr
-      omega
-    have hker_sndH' : Module.finrank ℝ (LinearMap.ker sndH') = 2 := by
-      let eK : (K₀.map F.toLieHom) ≃ₗ[ℝ] LinearMap.ker sndH' :=
-        { toFun u := ⟨⟨CotangentLieAlgebra.inl u.1, by
-            obtain ⟨x, hx, hxF⟩ := (mem_map_lieSubalgebra _ _ _).mp u.2
-            exact (mem_map_lieSubalgebra _ _ _).mpr ⟨CotangentLieAlgebra.inl x, hx,
-              CotangentLieAlgebra.ext (by simpa using hxF) (by ext w; simp)⟩⟩, by simp [sndH']⟩
-          map_add' u v := Subtype.ext (Subtype.ext (map_add _ u.1 v.1))
-          map_smul' c u := Subtype.ext (Subtype.ext (map_smul _ c u.1))
-          invFun z := ⟨z.1.1.fst, by
-            obtain ⟨y, hy, hyF⟩ := (mem_map_lieSubalgebra _ _ _).mp z.1.2
-            have hy_snd : y.snd = 0 := by
-              ext w
-              have h := congrArg (fun q : G ↦ q.snd (F w)) hyF
-              have hz0 : z.1.1.snd = 0 := z.2
-              simpa [hz0] using h
-            refine (mem_map_lieSubalgebra _ _ _).mpr
-              ⟨y.fst, ?_, by simpa using congrArg CotangentLieAlgebra.fst hyF⟩
-            have heq : CotangentLieAlgebra.inl y.fst = y :=
-              CotangentLieAlgebra.ext (by simp) (by simp [hy_snd])
-            change CotangentLieAlgebra.inl y.fst ∈ H
-            rw [heq]; exact hy⟩
-          left_inv u := Subtype.ext (by simp)
-          right_inv z := Subtype.ext (Subtype.ext (CotangentLieAlgebra.ext (by simp)
-            (by simp [show z.1.1.snd = 0 from z.2]))) }
-      rw [← eK.finrank_eq, hF]
-      exact finrank_sl2BorelSubalg
-    have hrkH' := LinearMap.finrank_range_add_finrank_ker sndH'
-    have hle_rng := Submodule.finrank_mono hrng_ker
-    rw [hdimH', hker_sndH'] at hrkH'
-    omega
-  have hp₀_e0 : p₀.snd (sl2StdBasis 0) = 0 := by
+  have hp₀_dual_ne : p₀.dual ≠ 0 :=
+    five_deg_sl2_orth_dual_ne_zero H' hdimH'
+      (by rw [comap_inl_map_autLift, hF]; exact finrank_sl2BorelSubalg) (bP 0).2 hp₀_ne
+  have hp₀_e0 : p₀.dual (sl2StdBasis 0) = 0 := by
     have hm := (M.mem_orthogonal_iff.mp (bP 0).2) _ he0_H'
     simpa [M] using hm
-  have hp₀_e2 : p₀.snd (sl2StdBasis 2) = 0 := by
+  have hp₀_e2 : p₀.dual (sl2StdBasis 2) = 0 := by
     have hm := (M.mem_orthogonal_iff.mp (bP 0).2) _ he2_H'
     simpa [M] using hm
-  have hp₀_e1_ne : p₀.snd (sl2StdBasis 1) ≠ 0 := by
+  have hp₀_e1_ne : p₀.dual (sl2StdBasis 1) ≠ 0 := by
     intro h1
-    apply hp₀_snd_ne
-    rw [sl2Dual_eq_sum p₀.snd, hp₀_e0, h1, hp₀_e2]
+    apply hp₀_dual_ne
+    rw [sl2Dual_eq_sum p₀.dual, hp₀_e0, h1, hp₀_e2]
     simp
   let w : CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
-    (p₀.snd (sl2StdBasis 1))⁻¹ • p₀
+    (p₀.dual (sl2StdBasis 1))⁻¹ • p₀
   have hwP : w ∈ P := P.smul_mem _ (bP 0).2
-  have hw_snd : w.snd = sl2DualStdBasis 1 := by
-    change (p₀.snd (sl2StdBasis 1))⁻¹ • p₀.snd = sl2DualStdBasis 1
-    conv_lhs => rw [sl2Dual_eq_sum p₀.snd]
+  have hw_dual : w.dual = sl2DualStdBasis 1 := by
+    change (p₀.dual (sl2StdBasis 1))⁻¹ • p₀.dual = sl2DualStdBasis 1
+    conv_lhs => rw [sl2Dual_eq_sum p₀.dual]
     simp [hp₀_e0, hp₀_e2, smul_smul, inv_mul_cancel₀ hp₀_e1_ne]
   have hw_span : ∀ p ∈ P, ∃ r : ℝ, p = r • w := by
     intro p hp
     have hsp := (bP.sum_repr ⟨p, hp⟩).symm
     rw [Fin.sum_univ_one] at hsp
-    refine ⟨bP.repr ⟨p, hp⟩ 0 * p₀.snd (sl2StdBasis 1), ?_⟩
+    refine ⟨bP.repr ⟨p, hp⟩ 0 * p₀.dual (sl2StdBasis 1), ?_⟩
     have hp_eq : p = bP.repr ⟨p, hp⟩ 0 • p₀ := congrArg Subtype.val hsp
     conv_lhs => rw [hp_eq]
     simp [w, smul_smul, mul_assoc, mul_inv_cancel₀ hp₀_e1_ne]
-  have hw_iso : M w w = 0 := (M.mem_orthogonal_iff.mp hwP) w (hP_le_H' hwP)
-  have hw_fst1 : sl2StdBasis.repr w.fst 1 = 0 := by
-    simp only [M, CotangentLieAlgebra.metric_apply, hw_snd, sl2DualStdBasis,
-      Module.Basis.coord_apply] at hw_iso
-    linarith
-  have hP_stab : ∀ u ∈ H', ⁅u, w⁆ ∈ P := by
-    intro u hu
-    rw [M.mem_orthogonal_iff]
-    intro y hy
-    rw [hM.isSymm.eq y ⁅u, w⁆, hM.lieInvariant.apply_lie_cyclic hM.isSymm y u w]
-    exact (M.mem_orthogonal_iff.mp hwP) ⁅y, u⁆ (H'.lie_mem hy hu)
-  obtain ⟨r₃, hr₃⟩ := hw_span ⁅CotangentLieAlgebra.inl (sl2StdBasis 2), w⁆ (hP_stab _ he2_H')
-  have hr₃_val : r₃ = 2 := by
-    have hs := congrArg (fun z : G ↦ z.snd (sl2StdBasis 1)) hr₃
-    have hl : (⁅CotangentLieAlgebra.inl (K := ℝ) (sl2StdBasis 2), w⁆).snd =
-        ⁅sl2StdBasis 2, w.snd⁆ := by ext q; simp
-    rw [hl, hw_snd, lie_sl2_dual 2 1] at hs
-    simpa [hw_snd, sl2DualStdBasis] using hs.symm
-  have hw_fst2 : sl2StdBasis.repr w.fst 2 = 0 := by
-    have hf := congrArg (fun z : G ↦ sl2StdBasis.repr z.fst 2) hr₃
-    rw [hr₃_val, CotangentLieAlgebra.fst_lie, CotangentLieAlgebra.fst_inl,
-      CotangentLieAlgebra.fst_smul (2 : ℝ) w] at hf
-    conv_lhs at hf => rw [sl2_eq_sum_repr w.fst]
-    simp only [lie_add, lie_smul, lie_self, lie_sl2_20, lie_sl2_21, smul_zero, add_zero, smul_neg,
-      map_add, map_smul, map_neg, sl2StdBasis.repr_self, Finsupp.add_apply, Finsupp.smul_apply,
-      Finsupp.neg_apply, Finsupp.single_apply, smul_eq_mul] at hf
-    norm_num at hf
-    linarith
-  let a := sl2StdBasis.repr w.fst 0
-  have hw_fst : w.fst = a • sl2StdBasis 0 := by
-    have h := sl2_eq_sum_repr w.fst
-    simpa [hw_fst1, hw_fst2] using h
-  have hH'_orth : H'.toSubmodule = M.orthogonal P :=
-    (M.orthogonal_orthogonal hM.nondegenerate hM.isRefl H'.toSubmodule).symm
-  have ha0 : a = 0 := by
-    let z₀ : CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) :=
-      ⟨(-a) • sl2StdBasis 1, sl2DualStdBasis 0⟩
-    have hz₀_H' : z₀ ∈ H' := by
-      change z₀ ∈ H'.toSubmodule
-      rw [hH'_orth, M.mem_orthogonal_iff]
-      intro p hp
-      obtain ⟨r, rfl⟩ := hw_span p hp
-      simp [M, z₀, hw_fst, hw_snd, sl2DualStdBasis]
-    have he3s_H' : CotangentLieAlgebra.inr (sl2DualStdBasis 2) ∈ H' := by
-      change CotangentLieAlgebra.inr (sl2DualStdBasis 2) ∈ H'.toSubmodule
-      rw [hH'_orth, M.mem_orthogonal_iff]
-      intro p hp
-      obtain ⟨r, rfl⟩ := hw_span p hp
-      simp [M, hw_fst, hw_snd, sl2DualStdBasis]
-    have hbr_mem : ⁅CotangentLieAlgebra.inr (sl2DualStdBasis 2), z₀⁆ ∈ H'.toSubmodule :=
-      H'.lie_mem he3s_H' hz₀_H'
-    rw [hH'_orth, M.mem_orthogonal_iff] at hbr_mem
-    have hm := hbr_mem w hwP
-    have hbr_eq : ⁅CotangentLieAlgebra.inr (sl2DualStdBasis 2), z₀⁆ =
-        CotangentLieAlgebra.inr (a • sl2DualStdBasis 0) := by
-      refine CotangentLieAlgebra.ext (by simp [z₀]) ?_
-      have hs : (⁅CotangentLieAlgebra.inr (sl2DualStdBasis 2), z₀⁆).snd =
-          -⁅z₀.fst, sl2DualStdBasis 2⁆ := by ext q; simp
-      rw [hs, CotangentLieAlgebra.snd_inr]
-      dsimp only [z₀]
-      rw [neg_smul, neg_lie, neg_neg, smul_lie, lie_sl2_dual 1 2]
-    rw [hbr_eq] at hm
-    simp only [M, CotangentLieAlgebra.metric_apply, CotangentLieAlgebra.fst_inr,
-      CotangentLieAlgebra.snd_inr, map_zero, zero_add, hw_fst, map_smul, sl2DualStdBasis,
-      Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, smul_eq_mul] at hm
-    norm_num at hm
-    nlinarith
-  have hw_eq : w = CotangentLieAlgebra.inr (sl2DualStdBasis 1) :=
-    CotangentLieAlgebra.ext (by simp [hw_fst, ha0]) (by simp [hw_snd])
-  ext z
-  change z ∈ H'.toSubmodule ↔ sl2StdBasis.repr z.fst 1 = 0
-  rw [hH'_orth, M.mem_orthogonal_iff]
-  constructor
-  · intro hz
-    have hm := hz w hwP
-    rw [hw_eq] at hm
-    simpa [M, sl2DualStdBasis] using hm
-  · intro hz p hp
-    obtain ⟨r, rfl⟩ := hw_span p hp
-    rw [hw_eq]
-    simp [M, sl2DualStdBasis, hz]
+  exact five_deg_sl2_eq_borel_of_orth H' P rfl he2_H' hP_le_H' w hwP hw_dual hw_span
 
 /-! ### Counterexamples and repaired 5-orbit classification for 4-dimensional degenerate
 subalgebras -/
 
-/-- The third model subspace `span{e₁, e₃, e₁*, e₂*}` listed in `main.tex:683` is not closed under
+/-- The third model subspace `span{e₁, e₃, e₁*, e₂*}` listed in `main.tex:709` is not closed under
 the Lie bracket of `T*𝔰𝔩(2, ℝ)`, because `[e₁, e₁*] = 2 e₃*`. -/
 theorem not_lie_mem_span_e1_e3_e1star_e2star :
     let G := CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)
@@ -1105,31 +1168,32 @@ theorem not_lie_mem_span_e1_e3_e1star_e2star :
   intro G W
   refine ⟨Submodule.subset_span (by simp), Submodule.subset_span (by simp), ?_⟩
   let φ : G →ₗ[ℝ] ℝ :=
-    { toFun z := z.snd (sl2StdBasis 2)
+    { toFun z := z.dual (sl2StdBasis 2)
       map_add' _ _ := by simp [G]
       map_smul' _ _ := by simp [G] }
   have hW_ker : W ≤ LinearMap.ker φ := by
     rw [Submodule.span_le]
-    rintro z (rfl | rfl | rfl | rfl) <;>
-      simp [φ, sl2DualStdBasis]
+    intro z hz
+    change z.dual (sl2StdBasis 2) = 0
+    rcases hz with rfl | rfl | rfl | rfl <;> simp [sl2DualStdBasis]
   intro hmem
   have h0 : φ ⁅CotangentLieAlgebra.inl (sl2StdBasis 0),
       CotangentLieAlgebra.inr (sl2DualStdBasis 0)⁆ = 0 := hW_ker hmem
   have hs : (⁅(CotangentLieAlgebra.inl (sl2StdBasis 0) : G),
-      CotangentLieAlgebra.inr (sl2DualStdBasis 0)⁆).snd =
+      CotangentLieAlgebra.inr (sl2DualStdBasis 0)⁆).dual =
       ⁅sl2StdBasis 0, sl2DualStdBasis 0⁆ := by ext q; simp
   change (⁅(CotangentLieAlgebra.inl (sl2StdBasis 0) : G),
-      CotangentLieAlgebra.inr (sl2DualStdBasis 0)⁆).snd (sl2StdBasis 2) = 0 at h0
+      CotangentLieAlgebra.inr (sl2DualStdBasis 0)⁆).dual (sl2StdBasis 2) = 0 at h0
   rw [hs, lie_sl2_dual 0 0] at h0
   simp [sl2DualStdBasis] at h0
 
 private lemma finrank_sl2FourDegElliptic : Module.finrank ℝ sl2FourDegElliptic = 4 := by
   let e : (ℝ × Module.Dual ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)) ≃ₗ[ℝ] sl2FourDegElliptic :=
-    { toFun p := ⟨⟨p.1 • (sl2StdBasis 0 - sl2StdBasis 1), p.2⟩,
+    { toFun p := ⟨CotangentLieAlgebra.mk (p.1 • (sl2StdBasis 0 - sl2StdBasis 1)) p.2,
         Submodule.mem_span_singleton.mpr ⟨p.1, rfl⟩⟩
-      map_add' p q := Subtype.ext (CotangentLieAlgebra.ext (by simp [add_smul]) rfl)
-      map_smul' r p := Subtype.ext (CotangentLieAlgebra.ext (by simp [mul_smul]) rfl)
-      invFun z := (sl2StdBasis.repr z.1.fst 0, z.1.snd)
+      map_add' p q := Subtype.ext (CotangentLieAlgebra.ext (by simp [add_smul]) (by simp))
+      map_smul' r p := Subtype.ext (CotangentLieAlgebra.ext (by simp [mul_smul]) (by simp))
+      invFun z := (sl2StdBasis.repr z.1.act 0, z.1.dual)
       left_inv p := by
         ext
         · simp
@@ -1138,10 +1202,10 @@ private lemma finrank_sl2FourDegElliptic : Module.finrank ℝ sl2FourDegElliptic
         apply Subtype.ext
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp z.2
         refine CotangentLieAlgebra.ext ?_ rfl
-        have hc0 : sl2StdBasis.repr z.1.fst 0 = c := by
+        have hc0 : sl2StdBasis.repr z.1.act 0 = c := by
           rw [← hc]; simp
         dsimp only
-        rw [hc0, hc] }
+        rw [CotangentLieAlgebra.act_mk, hc0, hc] }
   rw [← e.finrank_eq, Module.finrank_prod, Module.finrank_self, Subspace.dual_finrank_eq,
     finrank_sl2Real]
 
@@ -1158,9 +1222,50 @@ private lemma killingForm_aut_apply {L : Type*} [LieRing L] [LieAlgebra ℝ L]
     rw [F.map_lie, F.map_lie, F.apply_symm_apply]
   rw [hconj, LinearMap.trace_conj']
 
-/-- Genuine-carrier counterexample to the literal 4-space list in `main.tex:682-685`: the elliptic
+private lemma not_map_autLift_contains_e0_e2
+    (H : Submodule ℝ (CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)))
+    (v₀ : LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)
+    (h_inl : ∀ u, CotangentLieAlgebra.inl u ∈ H → u ∈ ℝ ∙ v₀)
+    (F : LieAlgebra.SpecialLinear.sl (Fin 2) ℝ ≃ₗ⁅ℝ⁆ LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)
+    (h0 : CotangentLieAlgebra.inl (sl2StdBasis 0) ∈
+      H.map (CotangentLieAlgebra.autLift F).toLinearMap)
+    (h2 : CotangentLieAlgebra.inl (sl2StdBasis 2) ∈
+      H.map (CotangentLieAlgebra.autLift F).toLinearMap) : False := by
+  obtain ⟨y₀, hy₀, hy₀F⟩ := Submodule.mem_map.mp h0
+  obtain ⟨y₂, hy₂, hy₂F⟩ := Submodule.mem_map.mp h2
+  have hy₀F' : CotangentLieAlgebra.autLift F y₀ = CotangentLieAlgebra.inl (sl2StdBasis 0) := hy₀F
+  have hy₂F' : CotangentLieAlgebra.autLift F y₂ = CotangentLieAlgebra.inl (sl2StdBasis 2) := hy₂F
+  have hy₀_dual : y₀.dual = 0 := by
+    ext q
+    have hq : (CotangentLieAlgebra.autLift F y₀).dual (F q) = 0 := by rw [hy₀F']; simp
+    simpa using hq
+  have hy₂_dual : y₂.dual = 0 := by
+    ext q
+    have hq : (CotangentLieAlgebra.autLift F y₂).dual (F q) = 0 := by rw [hy₂F']; simp
+    simpa using hq
+  have hy₀_inl : CotangentLieAlgebra.inl y₀.act ∈ H := by
+    convert hy₀ using 1
+    exact CotangentLieAlgebra.ext rfl hy₀_dual.symm
+  have hy₂_inl : CotangentLieAlgebra.inl y₂.act ∈ H := by
+    convert hy₂ using 1
+    exact CotangentLieAlgebra.ext rfl hy₂_dual.symm
+  obtain ⟨c₀, hc₀⟩ := Submodule.mem_span_singleton.mp (h_inl y₀.act hy₀_inl)
+  obtain ⟨c₂, hc₂⟩ := Submodule.mem_span_singleton.mp (h_inl y₂.act hy₂_inl)
+  have hf0 : F (c₀ • v₀) = sl2StdBasis 0 := by
+    rw [hc₀]; simpa using congrArg LieAlgebra.DoubleExtension.act hy₀F
+  have hf2 : F (c₂ • v₀) = sl2StdBasis 2 := by
+    rw [hc₂]; simpa using congrArg LieAlgebra.DoubleExtension.act hy₂F
+  have hc₀_ne : c₀ ≠ 0 := by
+    intro h0'; rw [h0', zero_smul, map_zero] at hf0
+    exact sl2StdBasis.ne_zero 0 hf0.symm
+  have hrel : sl2StdBasis 2 = (c₂ / c₀) • sl2StdBasis 0 := by
+    rw [← hf2, ← hf0, map_smul, map_smul, smul_smul, div_mul_cancel₀ _ hc₀_ne]
+  have hr := congrArg (fun u ↦ sl2StdBasis.repr u 2) hrel
+  simp at hr
+
+/-- Genuine-carrier counterexample to the literal 4-space list in `main.tex:708-710`: the elliptic
 4-dimensional Lie subalgebra `sl2FourDegElliptic = ℝ(e₁ - e₂) ⊕ 𝔰𝔩(2, ℝ)*` is metric-degenerate,
-yet no `F ∈ Aut(𝔰𝔩(2, ℝ))` maps it onto any of the four subspaces listed in `main.tex:683-684`. -/
+yet no `F ∈ Aut(𝔰𝔩(2, ℝ))` maps it onto any of the four subspaces listed in `main.tex:709-710`. -/
 theorem counterexample_four_dim_degenerate_cotangentSl2 :
     let G := CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)
     let M := CotangentLieAlgebra.metric ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)
@@ -1179,94 +1284,181 @@ theorem counterexample_four_dim_degenerate_cotangentSl2 :
     let z₀ : G := CotangentLieAlgebra.inr (sl2DualStdBasis 2)
     have hz₀_ne : z₀ ≠ 0 := by
       intro h0
-      have h := congrArg (fun z : G ↦ z.snd (sl2StdBasis 2)) h0
+      have h := congrArg (fun z : G ↦ z.dual (sl2StdBasis 2)) h0
       simp [z₀, sl2DualStdBasis] at h
     have hz₀_mem : z₀ ∈ sl2FourDegElliptic.toSubmodule ⊓
         M.orthogonal sl2FourDegElliptic.toSubmodule := by
       refine ⟨?_, M.mem_orthogonal_iff.mpr fun y hy ↦ ?_⟩
-      · change z₀.fst ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1)
+      · change z₀.act ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1)
         simp [z₀]
-      · change y.fst ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1) at hy
+      · change y.act ∈ ℝ ∙ (sl2StdBasis 0 - sl2StdBasis 1) at hy
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hy
         simp [M, z₀, ← hc, sl2DualStdBasis]
     rw [hbot, Submodule.mem_bot] at hz₀_mem
     exact hz₀_ne hz₀_mem
   · rintro ⟨F, hcases⟩
     let g₀ := sl2StdBasis 0 - sl2StdBasis 1
-    have hg₀_ell : CotangentLieAlgebra.inl g₀ ∈ sl2FourDegElliptic.toSubmodule := by
-      change (CotangentLieAlgebra.inl g₀).fst ∈ ℝ ∙ g₀
-      rw [CotangentLieAlgebra.fst_inl]
-      exact Submodule.mem_span_singleton_self g₀
+    have h_inl_eq : ∀ u : LieAlgebra.SpecialLinear.sl (Fin 2) ℝ,
+        CotangentLieAlgebra.inl u ∈ sl2FourDegElliptic.toSubmodule → u ∈ ℝ ∙ g₀ := by
+      intro u hu
+      change (CotangentLieAlgebra.inl u).act ∈ ℝ ∙ g₀ at hu
+      simpa using hu
     have hg₀_mem : CotangentLieAlgebra.inl (F g₀) ∈
         sl2FourDegElliptic.toSubmodule.map (CotangentLieAlgebra.autLift F).toLinearMap :=
-      ⟨CotangentLieAlgebra.inl g₀, hg₀_ell,
+      ⟨CotangentLieAlgebra.inl g₀, by
+        change (CotangentLieAlgebra.inl g₀).act ∈ ℝ ∙ g₀
+        rw [CotangentLieAlgebra.act_inl]; exact Submodule.mem_span_singleton_self g₀,
         CotangentLieAlgebra.ext (by simp) (by ext q; simp)⟩
     have hκ_neg : killingForm ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ) g₀ g₀ = -8 := by
       simp only [g₀, map_sub, LinearMap.sub_apply, sl2StdBasis, TauCeti.killingForm_slFinTwoBasis]
       norm_num
     rcases hcases with h1 | h2 | h3 | h4
     · rw [h1] at hg₀_mem
-      change (CotangentLieAlgebra.inl (F g₀)).fst ∈ ℝ ∙ sl2StdBasis 0 at hg₀_mem
-      rw [CotangentLieAlgebra.fst_inl] at hg₀_mem
+      change (CotangentLieAlgebra.inl (F g₀)).act ∈ ℝ ∙ sl2StdBasis 0 at hg₀_mem
+      rw [CotangentLieAlgebra.act_inl] at hg₀_mem
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hg₀_mem
       have hκ := killingForm_aut_apply F g₀ g₀
       simp only [← hc, map_smul, LinearMap.smul_apply, smul_eq_mul, sl2StdBasis,
         TauCeti.killingForm_slFinTwoBasis, hκ_neg] at hκ
       norm_num at hκ
     · rw [h2] at hg₀_mem
-      change (CotangentLieAlgebra.inl (F g₀)).fst ∈ ℝ ∙ sl2StdBasis 2 at hg₀_mem
-      rw [CotangentLieAlgebra.fst_inl] at hg₀_mem
+      change (CotangentLieAlgebra.inl (F g₀)).act ∈ ℝ ∙ sl2StdBasis 2 at hg₀_mem
+      rw [CotangentLieAlgebra.act_inl] at hg₀_mem
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hg₀_mem
       have hκ := killingForm_aut_apply F g₀ g₀
       simp only [← hc, map_smul, LinearMap.smul_apply, smul_eq_mul, sl2StdBasis,
         TauCeti.killingForm_slFinTwoBasis, hκ_neg] at hκ
       norm_num at hκ
       nlinarith [sq_nonneg c]
-    · have he0_W3 : CotangentLieAlgebra.inl (sl2StdBasis 0) ∈ W₃ :=
-        Submodule.subset_span (by simp)
-      have he2_W3 : CotangentLieAlgebra.inl (sl2StdBasis 2) ∈ W₃ :=
-        Submodule.subset_span (by simp)
-      rw [← h3] at he0_W3 he2_W3
-      obtain ⟨z₀, hz₀, hz₀F⟩ := Submodule.mem_map.mp he0_W3
-      obtain ⟨z₂, hz₂, hz₂F⟩ := Submodule.mem_map.mp he2_W3
-      change z₀.fst ∈ ℝ ∙ g₀ at hz₀
-      change z₂.fst ∈ ℝ ∙ g₀ at hz₂
-      obtain ⟨c₀, hc₀⟩ := Submodule.mem_span_singleton.mp hz₀
-      obtain ⟨c₂, hc₂⟩ := Submodule.mem_span_singleton.mp hz₂
-      have hf0 : F (c₀ • g₀) = sl2StdBasis 0 := by
-        rw [hc₀]; simpa using congrArg CotangentLieAlgebra.fst hz₀F
-      have hf2 : F (c₂ • g₀) = sl2StdBasis 2 := by
-        rw [hc₂]; simpa using congrArg CotangentLieAlgebra.fst hz₂F
-      have hc₀_ne : c₀ ≠ 0 := by
-        intro h0; rw [h0, zero_smul, map_zero] at hf0
-        exact sl2StdBasis.ne_zero 0 hf0.symm
-      have hrel : sl2StdBasis 2 = (c₂ / c₀) • sl2StdBasis 0 := by
-        rw [← hf2, ← hf0, map_smul, map_smul, smul_smul, div_mul_cancel₀ _ hc₀_ne]
-      have hr := congrArg (fun u ↦ sl2StdBasis.repr u 2) hrel
-      simp at hr
-    · have he0 : CotangentLieAlgebra.inl (sl2StdBasis 0) ∈ sl2FourDegSplit.toSubmodule :=
-        ⟨by simp, by simp⟩
-      have he2 : CotangentLieAlgebra.inl (sl2StdBasis 2) ∈ sl2FourDegSplit.toSubmodule :=
-        ⟨by simp, by simp⟩
-      rw [← h4] at he0 he2
-      obtain ⟨z₀, hz₀, hz₀F⟩ := Submodule.mem_map.mp he0
-      obtain ⟨z₂, hz₂, hz₂F⟩ := Submodule.mem_map.mp he2
-      change z₀.fst ∈ ℝ ∙ g₀ at hz₀
-      change z₂.fst ∈ ℝ ∙ g₀ at hz₂
-      obtain ⟨c₀, hc₀⟩ := Submodule.mem_span_singleton.mp hz₀
-      obtain ⟨c₂, hc₂⟩ := Submodule.mem_span_singleton.mp hz₂
-      have hf0 : F (c₀ • g₀) = sl2StdBasis 0 := by
-        rw [hc₀]; simpa using congrArg CotangentLieAlgebra.fst hz₀F
-      have hf2 : F (c₂ • g₀) = sl2StdBasis 2 := by
-        rw [hc₂]; simpa using congrArg CotangentLieAlgebra.fst hz₂F
-      have hc₀_ne : c₀ ≠ 0 := by
-        intro h0; rw [h0, zero_smul, map_zero] at hf0
-        exact sl2StdBasis.ne_zero 0 hf0.symm
-      have hrel : sl2StdBasis 2 = (c₂ / c₀) • sl2StdBasis 0 := by
-        rw [← hf2, ← hf0, map_smul, map_smul, smul_smul, div_mul_cancel₀ _ hc₀_ne]
-      have hr := congrArg (fun u ↦ sl2StdBasis.repr u 2) hrel
-      simp at hr
+    · exact not_map_autLift_contains_e0_e2 _ g₀ h_inl_eq F
+        (h3.symm ▸ Submodule.subset_span (by simp)) (h3.symm ▸ Submodule.subset_span (by simp))
+    · exact not_map_autLift_contains_e0_e2 _ g₀ h_inl_eq F
+        (h4.symm ▸ ⟨by simp, by simp⟩) (h4.symm ▸ ⟨by simp, by simp⟩)
 
+private lemma finrank_sl2FourDegTwisted : Module.finrank ℝ sl2FourDegTwisted = 4 := by
+  let e : (Fin 4 → ℝ) ≃ₗ[ℝ] sl2FourDegTwisted :=
+    { toFun c := ⟨CotangentLieAlgebra.mk
+        (c 0 • sl2StdBasis 0 + c 1 • sl2StdBasis 2)
+        ((-c 1) • sl2DualStdBasis 0 + c 2 • sl2DualStdBasis 1 + c 3 • sl2DualStdBasis 2),
+        by simp, by simp [sl2DualStdBasis]⟩
+      map_add' a b := Subtype.ext (CotangentLieAlgebra.ext
+        (by simp [add_smul]; module)
+        (by ext q; simp; ring))
+      map_smul' r a := Subtype.ext (CotangentLieAlgebra.ext
+        (by simp [smul_add, mul_smul])
+        (by ext q; simp; ring))
+      invFun z := ![sl2StdBasis.repr z.1.act 0, sl2StdBasis.repr z.1.act 2,
+        z.1.dual (sl2StdBasis 1), z.1.dual (sl2StdBasis 2)]
+      left_inv c := by
+        ext j
+        fin_cases j <;> simp [sl2DualStdBasis]
+      right_inv z := by
+        apply Subtype.ext
+        refine CotangentLieAlgebra.ext ?_ ?_
+        · have h := sl2_eq_sum_repr z.1.act
+          rw [z.2.1, zero_smul, add_zero] at h
+          simpa using h.symm
+        · ext q
+          have hd := sl2Dual_eq_sum z.1.dual
+          have hq0 : z.1.dual (sl2StdBasis 0) = -sl2StdBasis.repr z.1.act 2 := by
+            linarith [z.2.2]
+          conv_rhs => rw [hd]
+          simp [hq0, sl2DualStdBasis] }
+  rw [← e.finrank_eq, Module.finrank_fin_fun]
+
+/-- Second genuine-carrier counterexample to the literal 4-space list in `main.tex:708-710`: the
+twisted parabolic 4-dimensional Lie subalgebra
+`sl2FourDegTwisted = span{e₁, -e₃ + e₁*, e₂*, e₃*}` is metric-degenerate, yet no
+`F ∈ Aut(𝔰𝔩(2, ℝ))` maps it onto any of the four subspaces listed in `main.tex:709-710`. -/
+theorem counterexample_four_dim_degenerate_twisted_cotangentSl2 :
+    let G := CotangentLieAlgebra ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)
+    let M := CotangentLieAlgebra.metric ℝ (LieAlgebra.SpecialLinear.sl (Fin 2) ℝ)
+    let W₃ : Submodule ℝ G := Submodule.span ℝ
+      {CotangentLieAlgebra.inl (sl2StdBasis 0), CotangentLieAlgebra.inl (sl2StdBasis 2),
+       CotangentLieAlgebra.inr (sl2DualStdBasis 0), CotangentLieAlgebra.inr (sl2DualStdBasis 1)}
+    Module.finrank ℝ sl2FourDegTwisted = 4 ∧
+      sl2FourDegTwisted.toSubmodule ⊓ M.orthogonal sl2FourDegTwisted.toSubmodule ≠ ⊥ ∧
+      ¬ ∃ F : LieAlgebra.SpecialLinear.sl (Fin 2) ℝ ≃ₗ⁅ℝ⁆ LieAlgebra.SpecialLinear.sl (Fin 2) ℝ,
+        let H' := sl2FourDegTwisted.toSubmodule.map (CotangentLieAlgebra.autLift F).toLinearMap
+        H' = sl2FourDegE1.toSubmodule ∨ H' = sl2FourDegE3.toSubmodule ∨
+          H' = W₃ ∨ H' = sl2FourDegSplit.toSubmodule := by
+  intro G M W₃
+  refine ⟨finrank_sl2FourDegTwisted, ?_, ?_⟩
+  · intro hbot
+    let z₀ : G := CotangentLieAlgebra.inr (sl2DualStdBasis 1)
+    have hz₀_ne : z₀ ≠ 0 := by
+      intro h0
+      have h := congrArg (fun z : G ↦ z.dual (sl2StdBasis 1)) h0
+      simp [z₀, sl2DualStdBasis] at h
+    have hz₀_mem : z₀ ∈ sl2FourDegTwisted.toSubmodule ⊓
+        M.orthogonal sl2FourDegTwisted.toSubmodule := by
+      refine ⟨⟨by simp [z₀], by simp [z₀, sl2DualStdBasis]⟩, M.mem_orthogonal_iff.mpr fun y hy ↦ ?_⟩
+      simp [M, z₀, sl2DualStdBasis, hy.1]
+    rw [hbot, Submodule.mem_bot] at hz₀_mem
+    exact hz₀_ne hz₀_mem
+  · rintro ⟨F, hcases⟩
+    have h_inl_eq : ∀ u : LieAlgebra.SpecialLinear.sl (Fin 2) ℝ,
+        CotangentLieAlgebra.inl u ∈ sl2FourDegTwisted.toSubmodule →
+        u ∈ ℝ ∙ sl2StdBasis 0 := by
+      intro u hu
+      have hu1 : sl2StdBasis.repr u 1 = 0 := hu.1
+      have hu2 : sl2StdBasis.repr u 2 = 0 := by simpa using hu.2
+      have h := sl2_eq_sum_repr u
+      rw [hu1, hu2, zero_smul, zero_smul, add_zero, add_zero] at h
+      exact Submodule.mem_span_singleton.mpr ⟨sl2StdBasis.repr u 0, h.symm⟩
+    rcases hcases with h1 | h2 | h3 | h4
+    · have hz_all : ∀ i : Fin 3, sl2DualStdBasis i (F (sl2StdBasis 0)) = 0 := by
+        intro i
+        have hi_mem : CotangentLieAlgebra.inr (sl2DualStdBasis i) ∈ sl2FourDegE1.toSubmodule := by
+          change (CotangentLieAlgebra.inr (sl2DualStdBasis i) : G).act ∈ ℝ ∙ sl2StdBasis 0; simp
+        rw [← h1] at hi_mem
+        obtain ⟨yi, hyi, hyiF⟩ := Submodule.mem_map.mp hi_mem
+        have hyi_act : yi.act = 0 := by
+          have hact : F yi.act = 0 := by
+            simpa using congrArg LieAlgebra.DoubleExtension.act hyiF
+          exact F.injective (hact.trans (map_zero F).symm)
+        have hyi_dual0 : yi.dual (sl2StdBasis 0) = 0 := by
+          have h2 := hyi.2
+          rw [hyi_act, map_zero, Finsupp.zero_apply, zero_add] at h2
+          exact h2
+        have hyiF' :
+            CotangentLieAlgebra.autLift F yi = CotangentLieAlgebra.inr (sl2DualStdBasis i) := hyiF
+        have hdi : (CotangentLieAlgebra.autLift F yi).dual (F (sl2StdBasis 0)) = 0 := by
+          simpa using hyi_dual0
+        rw [hyiF'] at hdi
+        simpa using hdi
+      have hF0 : F (sl2StdBasis 0) = 0 := by
+        rw [sl2_eq_sum_repr (F (sl2StdBasis 0))]
+        have h0 := hz_all 0; have h1' := hz_all 1; have h2' := hz_all 2
+        simp only [sl2DualStdBasis_apply] at h0 h1' h2'
+        simp [h0, h1', h2']
+      exact sl2StdBasis.ne_zero 0 (F.injective (hF0.trans (map_zero F).symm))
+    · have he2_E3 : CotangentLieAlgebra.inl (sl2StdBasis 2) ∈ sl2FourDegE3.toSubmodule := by
+        change (CotangentLieAlgebra.inl (sl2StdBasis 2) : G).act ∈ ℝ ∙ sl2StdBasis 2
+        rw [CotangentLieAlgebra.act_inl]
+        exact Submodule.mem_span_singleton_self _
+      rw [← h2] at he2_E3
+      obtain ⟨y, hy, hyF⟩ := Submodule.mem_map.mp he2_E3
+      have hyF' : CotangentLieAlgebra.autLift F y = CotangentLieAlgebra.inl (sl2StdBasis 2) := hyF
+      have hy_dual : y.dual = 0 := by
+        ext q
+        have hq : (CotangentLieAlgebra.autLift F y).dual (F q) = 0 := by rw [hyF']; simp
+        simpa using hq
+      have hy_inl : CotangentLieAlgebra.inl y.act ∈ sl2FourDegTwisted.toSubmodule := by
+        convert hy using 1
+        exact CotangentLieAlgebra.ext rfl hy_dual.symm
+      obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (h_inl_eq y.act hy_inl)
+      have hFe : F (c • sl2StdBasis 0) = sl2StdBasis 2 := by
+        rw [hc]; simpa using congrArg LieAlgebra.DoubleExtension.act hyF
+      have hκ := killingForm_aut_apply F (c • sl2StdBasis 0) (c • sl2StdBasis 0)
+      rw [hFe] at hκ
+      simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, sl2StdBasis,
+        TauCeti.killingForm_slFinTwoBasis] at hκ
+      norm_num at hκ
+    · exact not_map_autLift_contains_e0_e2 _ (sl2StdBasis 0) h_inl_eq F
+        (h3.symm ▸ Submodule.subset_span (by simp)) (h3.symm ▸ Submodule.subset_span (by simp))
+    · exact not_map_autLift_contains_e0_e2 _ (sl2StdBasis 0) h_inl_eq F
+        (h4.symm ▸ ⟨by simp, by simp⟩) (h4.symm ▸ ⟨by simp, by simp⟩)
 
 end Sl2Cotangent
 

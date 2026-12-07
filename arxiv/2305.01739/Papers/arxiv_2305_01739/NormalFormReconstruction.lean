@@ -49,7 +49,7 @@ unconditional `-2` witnesses for Algorithm B.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.01739v1`, Sections 3.2 and 4):
+- `main.tex` (`arXiv:2305.01739v2`, Sections 3.2 and 4):
   - Rank of `\mathcal{U}_s^\ell` (`\eqref{Us_bas}`): `card_finsupp_degree_eq`,
     `gvfLevelHadamardSubmodule`, `gvfLevelBasis`, `levelSubmodule_eq_sum_hadamardSMul`,
     `hadamard_sum_paramTerm_eq_zero_iff_of_nonneg`.

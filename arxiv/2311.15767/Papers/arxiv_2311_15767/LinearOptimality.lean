@@ -23,23 +23,23 @@ David Krieg and Peter Kritzer, *Homogeneous algorithms and solvable problems on 
 
 ## Main declarations
 
-* `Papers.«arxiv-2311.15767».nonempty_infoMapping_of_nonempty`,
-  `Papers.«arxiv-2311.15767».nonempty_infoMapping_zero`: nonemptiness helpers for `InfoMapping`.
-* `Papers.«arxiv-2311.15767».lem_non_ada_of_alg`, `Papers.«arxiv-2311.15767».lem_non_ada_add`,
-  `Papers.«arxiv-2311.15767».lem_non_ada_of_pos`,
-  `Papers.«arxiv-2311.15767».lem_non_ada_literal_counterexample`: Lemma 1 (`lem:non-ada`), its
+* `Papers.arxiv_2311_15767.nonempty_infoMapping_of_nonempty`,
+  `Papers.arxiv_2311_15767.nonempty_infoMapping_zero`: nonemptiness helpers for `InfoMapping`.
+* `Papers.arxiv_2311_15767.lem_non_ada_of_alg`, `Papers.arxiv_2311_15767.lem_non_ada_add`,
+  `Papers.arxiv_2311_15767.lem_non_ada_of_pos`,
+  `Papers.arxiv_2311_15767.lem_non_ada_literal_counterexample`: Lemma 1 (`lem:non-ada`), its
   sharp repairs, and the counterexample when `minErr = 0` is unattained.
-* `Papers.«arxiv-2311.15767».exists_homNonAdap_alg_of_err_le`,
-  `Papers.«arxiv-2311.15767».thm_main`, `Papers.«arxiv-2311.15767».thm_main_pos`: Theorem 1
+* `Papers.arxiv_2311_15767.exists_homNonAdap_alg_of_err_le`,
+  `Papers.arxiv_2311_15767.thm_main`, `Papers.arxiv_2311_15767.thm_main_pos`: Theorem 1
   (`thm:main`) and explicit algorithm extraction bounds.
-* `Papers.«arxiv-2311.15767».isLinearProblem_closedBall`,
-  `Papers.«arxiv-2311.15767».relErr_eq_worstCaseErr_of_isPosHomogeneous`,
-  `Papers.«arxiv-2311.15767».norm_sub_le_worstCaseErr_mul_norm`,
-  `Papers.«arxiv-2311.15767».relErr_zero_truncation_le`,
-  `Papers.«arxiv-2311.15767».cor_error_notions`: full-space error bound and Corollary 1
+* `Papers.arxiv_2311_15767.isLinearProblem_closedBall`,
+  `Papers.arxiv_2311_15767.relErr_eq_worstCaseErr_of_isPosHomogeneous`,
+  `Papers.arxiv_2311_15767.norm_sub_le_worstCaseErr_mul_norm`,
+  `Papers.arxiv_2311_15767.relErr_zero_truncation_le`,
+  `Papers.arxiv_2311_15767.cor_error_notions`: full-space error bound and Corollary 1
   (`cor:error-notions`).
-* `Papers.«arxiv-2311.15767».infoComp_closedBall_scale`,
-  `Papers.«arxiv-2311.15767».infoComp_closedBall_two_mul_scale`: ball-scaling complexity bounds.
+* `Papers.arxiv_2311_15767.infoComp_closedBall_scale`,
+  `Papers.arxiv_2311_15767.infoComp_closedBall_two_mul_scale`: ball-scaling complexity bounds.
 
 ## Source correspondence
 

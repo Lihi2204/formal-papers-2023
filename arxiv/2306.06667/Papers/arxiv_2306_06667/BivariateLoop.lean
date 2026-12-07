@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Doron Gepner,
    "Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of
-   the same weighted projective space", arXiv:2306.06667 (v1), https://arxiv.org/abs/2306.06667v1,
+   the same weighted projective space", arXiv:2306.06667 (v2), https://arxiv.org/abs/2306.06667v2,
    DOI: https://doi.org/10.1016/j.nuclphysb.2023.116313. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Algebra.Polynomial.Derivative
 /-!
 # General Fermat Key Equations and Bivariate Loop-to-Fermat Correspondence
 
-Formalization of Section 2 of Belavin and Gepner (`arXiv:2306.06667v1`, `main.tex:151-270`):
+Formalization of Section 2 of Belavin and Gepner (`arXiv:2306.06667v2`, `main.tex:151-270`):
 1. Equivalence between the Fermat Key equations (`main.tex:213-220`) and equality of
    $W_1^0(f_a(y))$ with a chiral deformation of $W_2^0(y) = \sum_i y_i^{A_i}$, Jacobian derivative
    bridge, weak Key equation, weighted hypersurface isomorphism, and equation-to-parameter count.
@@ -48,7 +48,7 @@ Formalization of Section 2 of Belavin and Gepner (`arXiv:2306.06667v1`, `main.te
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.06667v1`, Section 2, lines 151--270).
+- `main.tex` (`arXiv:2306.06667v2`, Section 2, lines 151--270).
 
 ## Formalization Notes
 

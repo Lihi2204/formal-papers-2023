@@ -56,7 +56,7 @@ and `Fin n → Fin d`.
   - Section 2.3 (lines 307–357): `mckinneyProfileProb`, `exactTripleProb`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,13 +74,13 @@ def pairMatchEvent {ι κ : Type*} (i j : ι) : Set (ι → κ) :=
   {f | f i = f j}
 
 theorem pairMatchEvent_def {ι κ : Type*} (i j : ι) :
-    pairMatchEvent i j = ({f | f i = f j} : Set (ι → κ)) :=
+    pairMatchEvent i j = ({f | f i = f j} : Set (ι → κ)) := by
   rfl
 
 @[simp, grind =]
 theorem mem_pairMatchEvent_iff {ι κ : Type*} {i j : ι} {f : ι → κ} :
-    f ∈ pairMatchEvent i j ↔ f i = f j :=
-  Iff.rfl
+    f ∈ pairMatchEvent i j ↔ f i = f j := by
+  exact Iff.rfl
 
 @[simp]
 theorem pairMatchEvent_self {ι κ : Type*} (i : ι) :
@@ -96,16 +96,16 @@ def tripleMatchEvent {ι κ : Type*} (i j k : ι) : Set (ι → κ) :=
   {f | f i = f j ∧ f j = f k}
 
 theorem tripleMatchEvent_def {ι κ : Type*} (i j k : ι) :
-    tripleMatchEvent i j k = ({f | f i = f j ∧ f j = f k} : Set (ι → κ)) :=
+    tripleMatchEvent i j k = ({f | f i = f j ∧ f j = f k} : Set (ι → κ)) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_tripleMatchEvent_iff {ι κ : Type*} {i j k : ι} {f : ι → κ} :
-    f ∈ tripleMatchEvent i j k ↔ f i = f j ∧ f j = f k :=
-  Iff.rfl
+    f ∈ tripleMatchEvent i j k ↔ f i = f j ∧ f j = f k := by
+  exact Iff.rfl
 
 theorem tripleMatchEvent_eq_inter {ι κ : Type*} (i j k : ι) :
-    tripleMatchEvent (κ := κ) i j k = pairMatchEvent i j ∩ pairMatchEvent j k :=
+    tripleMatchEvent (κ := κ) i j k = pairMatchEvent i j ∩ pairMatchEvent j k := by
   rfl
 
 /-- The event `B^r_b` that day `b : κ` is the birthday of **exactly** `r` individuals in `ι`. -/
@@ -113,13 +113,13 @@ def exactDayMatchEvent {ι κ : Type*} (r : ℕ) (b : κ) : Set (ι → κ) :=
   {f | {i : ι | f i = b}.ncard = r}
 
 theorem exactDayMatchEvent_def {ι κ : Type*} (r : ℕ) (b : κ) :
-    exactDayMatchEvent r b = ({f | {i : ι | f i = b}.ncard = r} : Set (ι → κ)) :=
+    exactDayMatchEvent r b = ({f | {i : ι | f i = b}.ncard = r} : Set (ι → κ)) := by
   rfl
 
 @[simp, grind =]
 theorem mem_exactDayMatchEvent_iff {ι κ : Type*} {r : ℕ} {b : κ} {f : ι → κ} :
-    f ∈ exactDayMatchEvent r b ↔ {i : ι | f i = b}.ncard = r :=
-  Iff.rfl
+    f ∈ exactDayMatchEvent r b ↔ {i : ι | f i = b}.ncard = r := by
+  exact Iff.rfl
 
 /-- Finite-filter characterization of `exactDayMatchEvent` when `ι` is finite and `κ` has
 decidable equality. -/
@@ -137,13 +137,13 @@ def exactSubsetMatchEvent {ι κ : Type*} (S : Finset ι) : Set (ι → κ) :=
   {f | ∃ b : κ, ∀ i : ι, f i = b ↔ i ∈ S}
 
 theorem exactSubsetMatchEvent_def {ι κ : Type*} (S : Finset ι) :
-    exactSubsetMatchEvent S = ({f | ∃ b : κ, ∀ i : ι, f i = b ↔ i ∈ S} : Set (ι → κ)) :=
+    exactSubsetMatchEvent S = ({f | ∃ b : κ, ∀ i : ι, f i = b ↔ i ∈ S} : Set (ι → κ)) := by
   rfl
 
 @[simp, grind =]
 theorem mem_exactSubsetMatchEvent_iff {ι κ : Type*} {S : Finset ι} {f : ι → κ} :
-    f ∈ exactSubsetMatchEvent S ↔ ∃ b : κ, ∀ i : ι, f i = b ↔ i ∈ S :=
-  Iff.rfl
+    f ∈ exactSubsetMatchEvent S ↔ ∃ b : κ, ∀ i : ι, f i = b ↔ i ∈ S := by
+  exact Iff.rfl
 
 /-- Alternative two-part formulation of `exactSubsetMatchEvent` for nonempty subsets `S`:
 all members of `S` share a birthday, and no member outside `S` shares that birthday. -/
@@ -198,7 +198,7 @@ def exactMatchCount {ι κ : Type*} (r : ℕ) (f : ι → κ) : ℕ :=
   {b : κ | {i : ι | f i = b}.ncard = r}.ncard
 
 theorem exactMatchCount_def {ι κ : Type*} (r : ℕ) (f : ι → κ) :
-    exactMatchCount r f = {b : κ | {i : ι | f i = b}.ncard = r}.ncard :=
+    exactMatchCount r f = {b : κ | {i : ι | f i = b}.ncard = r}.ncard := by
   rfl
 
 /-- Finite-filter formula for `exactMatchCount`. -/
@@ -321,7 +321,7 @@ theorem tripleIncExcTerm_def (n d k : ℕ) :
     tripleIncExcTerm n d k =
       (1 / (k.factorial : ℝ)) *
         (∏ j ∈ Finset.range k, ((n - 3 * j).choose 3 : ℝ)) *
-        (((d.descFactorial k : ℝ) * ((d - k : ℕ) : ℝ) ^ (n - 3 * k)) / (d : ℝ) ^ n) :=
+        (((d.descFactorial k : ℝ) * ((d - k : ℕ) : ℝ) ^ (n - 3 * k)) / (d : ℝ) ^ n) := by
   rfl
 
 @[simp]
@@ -337,7 +337,7 @@ def bonferroniUpper (n d m : ℕ) : ℝ :=
 
 theorem bonferroniUpper_def (n d m : ℕ) :
     bonferroniUpper n d m =
-      ∑ k ∈ Finset.Icc 1 (2 * m - 1), (-1 : ℝ) ^ (k - 1) * tripleIncExcTerm n d k :=
+      ∑ k ∈ Finset.Icc 1 (2 * m - 1), (-1 : ℝ) ^ (k - 1) * tripleIncExcTerm n d k := by
   rfl
 
 /-- The `m`-th Bonferroni lower bound `v_m(n, d) = ∑_{k=1}^{2m} (-1)^{k-1} q_k(n, d)` for the
@@ -347,7 +347,7 @@ def bonferroniLower (n d m : ℕ) : ℝ :=
 
 theorem bonferroniLower_def (n d m : ℕ) :
     bonferroniLower n d m =
-      ∑ k ∈ Finset.Icc 1 (2 * m), (-1 : ℝ) ^ (k - 1) * tripleIncExcTerm n d k :=
+      ∑ k ∈ Finset.Icc 1 (2 * m), (-1 : ℝ) ^ (k - 1) * tripleIncExcTerm n d k := by
   rfl
 
 /-- Hocking and Schwetman's (1986) formula `p_k(n, d)` for the probability of `k` double birthdays
@@ -362,7 +362,7 @@ theorem hockingSchwetmanProb_def (n d k : ℕ) :
     hockingSchwetmanProb n d k =
       (1 / (k.factorial : ℝ)) *
         (∏ j ∈ Finset.range k, ((n - 2 * j).choose 2 : ℝ)) *
-        ((d.descFactorial (n - k) : ℝ) / (d : ℝ) ^ n) :=
+        ((d.descFactorial (n - k) : ℝ) / (d : ℝ) ^ n) := by
   rfl
 
 @[simp]
@@ -383,7 +383,7 @@ theorem mckinneyProfileProb_def (n M r : ℕ) (c : ℕ → ℕ) :
     mckinneyProfileProb n M r c =
       ((n.factorial : ℝ) /
         (∏ i ∈ Finset.Ico 1 r, ((c i).factorial : ℝ) * ((i.factorial : ℝ) ^ (c i)))) *
-        ((M.descFactorial (∑ i ∈ Finset.Ico 1 r, c i) : ℝ) / (M : ℝ) ^ n) :=
+        ((M.descFactorial (∑ i ∈ Finset.Ico 1 r, c i) : ℝ) / (M : ℝ) ^ n) := by
   rfl
 
 /-- Exact probability `τ_k(n, d)` that there are `k` triple birthdays (days shared by **exactly**
@@ -393,7 +393,7 @@ def exactTripleProb (n d k : ℕ) : ℝ :=
 
 theorem exactTripleProb_def (n d k : ℕ) :
     exactTripleProb n d k =
-      (uniformOn (Set.univ : Set (Fin n → Fin d))).real {f | exactMatchCount 3 f = k} :=
+      (uniformOn (Set.univ : Set (Fin n → Fin d))).real {f | exactMatchCount 3 f = k} := by
   rfl
 
 end Formulas

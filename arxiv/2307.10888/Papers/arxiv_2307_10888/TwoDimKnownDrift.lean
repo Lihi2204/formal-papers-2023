@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anna Melnykova, Patricia Reynaud-Bouret,
    Adeline Samson, "Non-asymptotic statistical test of the diffusion coefficient of stochastic
-   differential equations", arXiv:2307.10888 (v1), https://arxiv.org/abs/2307.10888. Original
+   differential equations", arXiv:2307.10888 (v2), https://arxiv.org/abs/2307.10888. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,10 +32,10 @@ import TauCeti.Probability.Moments.Chebyshev
 import TauCeti.Probability.Moments.Variance
 
 /-!
-# Two-Dimensional Known-Drift Diffusion Tests (`arXiv:2307.10888v1`, Sections 3.1–3.2)
+# Two-Dimensional Known-Drift Diffusion Tests (`arXiv:2307.10888v2`, Sections 3.1–3.2)
 
 Formalization under standard Lean axioms of Sections 3.1–3.2 and the 2D Appendix proofs of
-`arXiv:2307.10888v1`:
+`arXiv:2307.10888v2`:
 
 * `prop:P`: mutual independence and bivariate diagonal Gaussian law of `centeredIncr2D`.
 * `prop:law_of_determinant`: exact exponential law of `√(pairDetSq2D)`, density, CDF, mean
@@ -60,7 +60,7 @@ Formalization under standard Lean axioms of Sections 3.1–3.2 and the 2D Append
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2307.10888v1`):
+* `main_arxiv.tex` (`arXiv:2307.10888v2`):
   `prop:P` (L583–L588), `prop:law_of_determinant` (L609–L625, Appendix L988–L1011),
   `thm:sub_gaussian` / `thm:chebyshev_bound` (L630–L644, Appendix L1031–L1094), `prop:u_exp`
   (L1016–L1028), and `thm:2d_test` (L655–L713).

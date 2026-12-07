@@ -19,18 +19,18 @@ import TauCeti.Probability.Moments.Covariance
 # Estimator Convergence and A Priori Moment Bounds for ALDI
 
 Uniform-in-time, $J$-independent $L^p(\Omega)$ convergence rates for the mean-field particle
-estimators (`prop:convergence_estimators` Items 1–5), uniform $L^p(\Omega)$ moment bounds for the
-interacting particle system empirical covariance (`prop:convergence_estimators` Items 6–7), and the
-$J$-independent a priori $L^p(\Omega)$ bound on $\Delta_s^2$ and $\Delta_s$
-(`prop:apriori_moment_bound`) for Diksha Bhandari, Jakiw Pidstrigach, and Sebastian Reich, *Affine
-Invariant ensemble transform methods to improve predictive uncertainty in neural networks*
-(`arXiv:2309.04742v1`), under standard Lean axioms.
+estimators (Proposition 6 `prop:convergence_estimators` Items 1–5), uniform $L^p(\Omega)$ moment
+bounds for the interacting particle system empirical covariance (Proposition 6
+`prop:convergence_estimators` Items 6–7), and the $J$-independent a priori $L^p(\Omega)$ bound on
+$\Delta_s^2$ and $\Delta_s$ (Proposition 3 `prop:apriori_moment_bound`) for Diksha Bhandari, Jakiw
+Pidstrigach, and Sebastian Reich, *Affine Invariant ensemble transform methods to improve predictive
+uncertainty in neural networks* (`arXiv:2309.04742v2`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `journal.tex` (`arXiv:2309.04742v1`): Section 3.2
-  (`prop:apriori_moment_bound`, lines 651–656), Section C.2 (lines 1558–1636), and Section C.3
-  (`prop:convergence_estimators`, lines 1802–1949).
+- `journal.tex` (`arXiv:2309.04742v2`): Section 3.2 (Proposition 3
+  `prop:apriori_moment_bound`, lines 651–656), Appendix C.2 (lines 1558–1636), and Appendix C.3
+  (Proposition 6 `prop:convergence_estimators`, lines 1802–1949).
 
 ## Formalization notes
 
@@ -52,7 +52,7 @@ private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
 private abbrev piGauss {D : ℕ} (m₀ : Vec D) (P₀ : Mat D) (J : ℕ) :=
   Measure.pi fun _ : Fin J ↦ multivariateGaussian m₀ P₀
 
-/-! ### 5. Proposition C.3: Convergence of Mean-Field Estimators and IPS Moments -/
+/-! ### 5. Proposition 6: Convergence of Mean-Field Estimators and IPS Moments -/
 
 section EstimatorConvergence
 
@@ -161,7 +161,7 @@ private lemma integral_eta_entry_mul_sub_cov_eq_zero {J : ℕ} {s : ℝ} (hs : 0
   rw [integral_sub hint (integrable_const _), integral_const, probReal_univ, one_smul, hcov,
     sub_self]
 
-/-- **Proposition C.3 Item 1** (`prop:convergence_estimators`):
+/-- **Proposition 6 Item 1** (`prop:convergence_estimators`):
 `‖empMean (η_s) - m_s‖_p ≤ C_{p,T} * J^(-1/2)` uniformly for `J ≥ 1` and `s ∈ [0, T]`. -/
 theorem estimator_mean_convergence (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (J : ℕ), 0 < J → ∀ s ∈ Set.Icc 0 T,
@@ -191,7 +191,7 @@ theorem estimator_mean_convergence (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     ‖empMean (fun j ↦ aldiMeanFieldFlow Φ d m_prior P_prior m₀ P₀ s (ω j)) - m_s‖ from
       funext fun ω ↦ by rw [← empMean_sub_const hJ _ m_s, empMean_eq_smul_sum]] at hmain
 
-/-- **Proposition C.3 Item 2** (`prop:convergence_estimators`):
+/-- **Proposition 6 Item 2** (`prop:convergence_estimators`):
 `‖√tr(P_{η_s}) - √tr(P_s)‖_p ≤ C_{p,T} * J^(-1/4)` uniformly for `J ≥ 1` and `s ∈ [0, T]`. -/
 theorem estimator_trace_sqrt_convergence (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (J : ℕ), 0 < J → ∀ s ∈ Set.Icc 0 T,
@@ -273,7 +273,7 @@ theorem estimator_trace_sqrt_convergence (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hJ) (by norm_num)
   nlinarith
 
-/-- **Proposition C.3 Item 3 (Frobenius norm)** (`prop:convergence_estimators`):
+/-- **Proposition 6 Item 3 (Frobenius norm)** (`prop:convergence_estimators`):
 `‖matFrobNorm (empCov (η_s) - P_s)‖_p ≤ C_{p,T} * J^(-1/2)` uniformly for `J ≥ 1`, `s ∈ [0, T]`. -/
 theorem estimator_cov_matFrobNorm_convergence (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (J : ℕ), 0 < J → ∀ s ∈ Set.Icc 0 T,
@@ -347,7 +347,7 @@ theorem estimator_cov_matFrobNorm_convergence (p : ℝ) (hp : 1 ≤ p) (T : ℝ)
   exact (hmono.trans (rvLpNorm_add_le hp hA_lp hB_lp)).trans ((add_le_add hmat_bd hB_bd).trans_eq
     (by ring))
 
-/-- **Proposition C.3 Item 3 (Operator norm)** (`prop:convergence_estimators`):
+/-- **Proposition 6 Item 3 (Operator norm)** (`prop:convergence_estimators`):
 `‖matOpNorm (empCov (η_s) - P_s)‖_p ≤ C_{p,T} * J^(-1/2)` uniformly for `J ≥ 1`, `s ∈ [0, T]`. -/
 theorem estimator_cov_matOpNorm_convergence (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (J : ℕ), 0 < J → ∀ s ∈ Set.Icc 0 T,
@@ -363,7 +363,7 @@ theorem estimator_cov_matOpNorm_convergence (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     (memLp_matFrobNorm_empCov_sub (J := J) Φ d m_prior hPprior m₀ hP₀ p hs.1)).trans
     (hbdd J hJ s hs)⟩
 
-/-- **Proposition C.3 Item 4** (`prop:convergence_estimators`):
+/-- **Proposition 6 Item 4** (`prop:convergence_estimators`):
 `‖‖measureExp (empMeasure η_s) (logisticProb Φ) - measureExp μ_s (logisticProb Φ)‖‖_p ≤
 C_p * J^(-1/2)` uniformly for `J ≥ 1` and `s ≥ 0`. -/
 theorem estimator_prob_convergence (p : ℝ) (hp : 1 ≤ p) :
@@ -411,7 +411,7 @@ theorem estimator_prob_convergence (p : ℝ) (hp : 1 ≤ p) :
         Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul,
         inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hJ.ne'), one_smul]] at hmain
 
-/-- **Proposition C.3 Item 5** (`prop:convergence_estimators`):
+/-- **Proposition 6 Item 5** (`prop:convergence_estimators`):
 `‖matOpNorm (measureExpMat (empMeasure η_s) (logisticWeightMat Φ) - measureExpMat μ_s ...)‖_p
 ≤ C_p * J^(-1/2)` uniformly for `J ≥ 1` and `s ≥ 0`. -/
 theorem estimator_weightMat_convergence (p : ℝ) (hp : 1 ≤ p) :
@@ -465,7 +465,7 @@ theorem estimator_weightMat_convergence (p : ℝ) (hp : 1 ≤ p) :
       P_prior m₀ P₀ s (logisticWeightMat Φ) hcont R_s) (memLp_matFrobNorm_avg_eta_sub Φ d m_prior
       P_prior m₀ P₀ hp s (logisticWeightMat Φ) hcont R_s hLp)).trans hmain
 
-/-- **Proposition C.3 Item 6** (`prop:convergence_estimators`):
+/-- **Proposition 6 Item 6** (`prop:convergence_estimators`):
 `‖√tr(P_{θ_s})‖_p ≤ C_{p,T} * (1 + J^(-1/4))` uniformly for `J ≥ 1` and `s ∈ [0, T]`. -/
 theorem ips_trace_sqrt_moment_le (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (J : ℕ), 0 < J → ∀ s ∈ Set.Icc 0 T,
@@ -490,7 +490,7 @@ theorem ips_trace_sqrt_moment_le (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
         (by linarith [le_abs_self (Real.sqrt (empCov ω).trace - Real.sqrt P₀.trace)])
         (Real.sqrt_nonneg _))) htr0_bd
 
-/-- **Proposition C.3 Item 7 (Frobenius norm)** (`prop:convergence_estimators`):
+/-- **Proposition 6 Item 7 (Frobenius norm)** (`prop:convergence_estimators`):
 `‖matFrobNorm (empCov (θ_s))‖_p ≤ C_{p,T} * (1 + J^(-1/2))` uniformly for `J ≥ 1`, `s ∈ [0, T]`. -/
 theorem ips_cov_matFrobNorm_moment_le (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (J : ℕ), 0 < J → ∀ s ∈ Set.Icc 0 T,
@@ -517,7 +517,7 @@ theorem ips_cov_matFrobNorm_moment_le (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
       rw [abs_of_nonneg (matFrobNorm_nonneg _), abs_of_nonneg (matFrobNorm_nonneg _)]
       exact hbd.trans (mul_le_mul_of_nonneg_left htri (Real.exp_pos _).le)) hcov0_bd
 
-/-- **Proposition C.3 Item 7 (Operator norm)** (`prop:convergence_estimators`, corrected with outer
+/-- **Proposition 6 Item 7 (Operator norm)** (`prop:convergence_estimators`, corrected with outer
 `L^p(Ω)` norm per `Errata.lean`):
 `‖matOpNorm (empCov (θ_s))‖_p ≤ C_{p,T} * (1 + J^(-1/2))` uniformly for `J ≥ 1` and `s ∈ [0, T]`. -/
 theorem ips_cov_matOpNorm_moment_le (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
@@ -531,7 +531,7 @@ theorem ips_cov_matOpNorm_moment_le (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     (memLp_matFrobNorm_empCov_aldiFlow (J := J) Φ d m_prior hPprior m₀ hP₀ hJ p hs.1)).trans
     (hbdd J hJ s hs)⟩
 
-/-- **Bundled Proposition C.3** (`prop:convergence_estimators`, Items 1–7): uniform-in-`s ∈ [0, T]`
+/-- **Bundled Proposition 6** (`prop:convergence_estimators`, Items 1–7): uniform-in-`s ∈ [0, T]`
 and `J`-independent `L^p(Ω)` convergence bounds for mean-field estimators and IPS moments. -/
 theorem proposition_convergence_estimators (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (J : ℕ), 0 < J → ∀ s ∈ Set.Icc 0 T,
@@ -579,11 +579,11 @@ theorem proposition_convergence_estimators (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     ⟨(h7f J hJ s hs).trans (hle (by positivity) (by simp [C])),
      (h7o J hJ s hs).trans (hle (by positivity) (by simp [C]))⟩⟩
 
-/-! ### 6. Proposition `prop:apriori_moment_bound`: Uniform A Priori $L^p$ Bounds -/
+/-! ### 6. Proposition 3 (`prop:apriori_moment_bound`): Uniform A Priori $L^p$ Bounds -/
 
-/-- **Proposition `prop:apriori_moment_bound` (quadratic form)** (`journal.tex:651–656, 1558–1636`):
-`(1 / J) ∑_j ‖θ_s^j - η_s^j‖^2` belongs to `L^p(Ω)` and has `L^p(Ω)` norm bounded independently
-of `J ≥ 1` and `s ∈ [0, T]`. -/
+/-- **Proposition 3 (`prop:apriori_moment_bound`) (quadratic form)**
+(`journal.tex:651–656, 1558–1636`): `(1 / J) ∑_j ‖θ_s^j - η_s^j‖^2` belongs to `L^p(Ω)` and has
+`L^p(Ω)` norm bounded independently of `J ≥ 1` and `s ∈ [0, T]`. -/
 theorem apriori_avg_norm_sq_diff_moment_bound (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (J : ℕ), 0 < J → ∀ s ∈ Set.Icc 0 T,
       MemLp (fun ω : Fin J → EuclideanSpace ℝ (Fin D) ↦
@@ -623,9 +623,9 @@ theorem apriori_avg_norm_sq_diff_moment_bound (p : ℝ) (hp : 1 ≤ p) (T : ℝ)
   refine ⟨hdiff_lp, htri.trans ((add_le_add (mul_le_mul_of_nonneg_left h0_bd (by positivity))
     (mul_le_mul_of_nonneg_left hs_bd zero_le_two)).trans_eq (by ring))⟩
 
-/-- **Proposition `prop:apriori_moment_bound` (RMS `Δ_s` corollary)** (`journal.tex:600, 651–656`):
-`Δ_s = √((1 / J) ∑_j ‖θ_s^j - η_s^j‖^2)` belongs to `L^p(Ω)` and has `L^p(Ω)` norm bounded
-independently of `J ≥ 1` and `s ∈ [0, T]`. -/
+/-- **Proposition 3 (`prop:apriori_moment_bound`) (RMS `Δ_s` corollary)**
+(`journal.tex:600, 651–656`): `Δ_s = √((1 / J) ∑_j ‖θ_s^j - η_s^j‖^2)` belongs to `L^p(Ω)` and has
+`L^p(Ω)` norm bounded independently of `J ≥ 1` and `s ∈ [0, T]`. -/
 theorem apriori_rms_diff_moment_bound (p : ℝ) (hp : 1 ≤ p) (T : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (J : ℕ), 0 < J → ∀ s ∈ Set.Icc 0 T,
       MemLp (fun ω : Fin J → EuclideanSpace ℝ (Fin D) ↦

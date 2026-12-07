@@ -83,7 +83,7 @@ elliptic curve over `F` with base point `[0 : 1 : 0]`.
 
 Formalizes Section 2 (`main.tex` lines 96–120) of David Kurniadi Angdinata and Junyan Xu,
 *An Elementary Formal Proof of the Group Law on Weierstrass Elliptic Curves in any Characteristic*,
-`arXiv:2302.10640v1`:
+`arXiv:2302.10640v2`:
 
 * Geometric definition of an elliptic curve (`main.tex` lines 99–100): `IsEllipticCurveOver` and
   its accessors `IsEllipticCurveOver.isSmoothProjectiveVarietyOver`,

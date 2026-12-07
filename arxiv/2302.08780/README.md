@@ -1,20 +1,22 @@
 # $\mathrm{SE}(3)$ Symmetry Lets Graph Neural Networks Learn Arterial Velocity Estimation from Small Datasets
 
-Lean 4 formalization of the mathematical definitions, architecture constructions, and equivariance and invariance theorems from `arXiv:2302.08780v1` (Suk, Brune, and Wolterink, FIMH 2023).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, architecture constructions, and equivariance and invariance theorems from `arXiv:2302.08780v3` (Suk, Brune, and Wolterink, FIMH 2023).
 
 ## Source & Attribution
 
 - **Title**: *SE(3) symmetry lets graph neural networks learn arterial velocity estimation from small datasets*
 - **Author(s)**: Julian Suk, Christoph Brune, Jelmer M. Wolterink
 - **Copyright**: Copyright © 2023 Julian Suk, Christoph Brune, Jelmer M. Wolterink (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.08780 (`arXiv:2302.08780v1`); DOI: https://doi.org/10.1007/978-3-031-35302-4_46
+- **Source**: https://arxiv.org/abs/2302.08780 (`arXiv:2302.08780v3`); DOI: https://doi.org/10.1007/978-3-031-35302-4_46
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Mathematical Scope
 
-This directory formalizes the mathematical content of `arXiv:2302.08780v1` across six modular Lean 4 files backed by reusable `PaperLib` foundations:
+This directory formalizes the mathematical content of `arXiv:2302.08780v3` across six modular Lean 4 files backed by reusable `PaperLib` foundations:
 
 1. **3D Euclidean Symmetry Groups ($\mathrm{O}(3)$, $\mathrm{SO}(3)$, $\mathrm{E}(3)$, $\mathrm{SE}(3)$) and Nearest-Neighbor Geometry Descriptors (Section 3.1, Section 3.2, Corollary 1, Appendix Proof of Corollary 1)**:
    - Models 3D Euclidean space as `Vec3 := EuclideanSpace ℝ (Fin 3)`, the orthogonal group `O3 := Matrix.orthogonalGroup (Fin 3) ℝ`, the special orthogonal group `SO3 := Matrix.specialOrthogonalGroup (Fin 3) ℝ`, the Euclidean group `E3 := Vec3 ≃ᵃⁱ[ℝ] Vec3`, and the special Euclidean group `SE3 := Multiplicative Vec3 ⋊[Matrix.SpecialOrthogonalGroup.specialEuclideanAction 3] SO3` together with their isometric actions (`so3ToO3`, `se3ToE3`, `e3OrthPart`, `se3RotPart`, `o3Act`, `so3Act`, `se3Act`, `isEquivariant_restrict_se3`, `isEquivariant_comp_se3`).

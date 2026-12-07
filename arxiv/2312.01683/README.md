@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2312.01683v1`: *Copositivity criteria of a class of fourth order 3-dimensional symmetric tensors*
+# Formalization of `arXiv:2312.01683v3`: *Copositivity criteria of a class of fourth order 3-dimensional symmetric tensors*
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization of:
 
 - **Authors**: Yisheng Song, Jinjie Liu
 - **Title**: *Copositivity criteria of a class of fourth order 3-dimensional symmetric tensors*
-- **Preprint**: `arXiv:2312.01683v1` (https://arxiv.org/abs/2312.01683)
+- **Preprint**: `arXiv:2312.01683v3` (https://arxiv.org/abs/2312.01683)
 
 All theorems, propositions, lemmas, corollaries, counterexamples, and amended statements are
 formalized inside `namespace Papers.arxiv_2312_01683` on the canonical shared carriers
@@ -14,12 +16,12 @@ formalized inside `namespace Papers.arxiv_2312_01683` on the canonical shared ca
 ## Formalization Notes
 
 This file records minor, repairable mathematical discrepancies identified in the compiled source
-`main.tex` (`arXiv:2312.01683v1`, *"Copositivity criteria of a class
+`main.tex` (`arXiv:2312.01683v3`, *"Copositivity criteria of a class
 of fourth order 3-dimensional symmetric tensors"* by Yisheng Song and Jinjie Liu), together with
 the formal counterexamples and sharp amended theorems proved under standard Lean axioms in
 `namespace Papers.arxiv_2312_01683`.
 
-1. **Theorem 1.3 Part 1 (`main.tex:194-195`, `arXiv:2312.01683v1`) — Zero-diagonal boundary failure in the non-strict copositivity criterion**:
+1. **Theorem 1.3 Part 1 (`main.tex:194-195`, `arXiv:2312.01683v3`) — Zero-diagonal boundary failure in the non-strict copositivity criterion**:
    - **Source claim**: For a 3rd-order 2-dimensional symmetric tensor $\mathcal{T} = (t_{ijk})$,
      `main.tex:194-195` states that $\mathcal{T}$ is copositive if and only if $t_{111} \ge 0$,
      $t_{222} \ge 0$, and either ($t_{112} \ge 0$ and $t_{122} \ge 0$) or
@@ -38,7 +40,7 @@ the formal counterexamples and sharp amended theorems proved under standard Lean
      ($t_{222} = 0 \implies t_{122} > 0$) to the discriminant branch, proved in
      `Papers.arxiv_2312_01683.IsSymmetric.isCopositive_three_two_iff_all`.
 
-2. **Theorem 3.3(2) and Theorem 3.4(2) (`main.tex:358-425`, `main.tex:428-433`, `arXiv:2312.01683v1`) — Missing alternative sufficient/necessary branch in Case (2)**:
+2. **Theorem 3.3(2) and Theorem 3.4(2) (`main.tex:358-425`, `main.tex:428-433`, `arXiv:2312.01683v3`) — Missing alternative sufficient/necessary branch in Case (2)**:
    - **Source claim**: Let $\mathcal{T} = (t_{ijkl})$ be a 4th-order 3-dimensional symmetric tensor
      satisfying the standing hypotheses of Section 3.1 ($|t_{ijkl}| = 1$, $t_{iiii} = 1$, and
      $t_{iiij} = t_{ijjj} = 1$ for all $i \neq j$). In Theorem 3.3(2), when two of
@@ -66,7 +68,7 @@ the formal counterexamples and sharp amended theorems proved under standard Lean
      `Papers.arxiv_2312_01683.thm33_iff_repaired`, and
      `Papers.arxiv_2312_01683.thm34_iff_repaired`) are proved.
 
-3. **Theorem 3.7(2) and Theorem 3.8(3) (`main.tex:462-467, 480-487, 524-536`; `main.tex:541-547`, `arXiv:2312.01683v1`) — Omitted third clause $t_{1112} = 1 \lor t_{1222} = 1$ in Case (2)**:
+3. **Theorem 3.7(2) and Theorem 3.8(3) (`main.tex:462-467, 480-487, 524-536`; `main.tex:541-547`, `arXiv:2312.01683v3`) — Omitted third clause $t_{1112} = 1 \lor t_{1222} = 1$ in Case (2)**:
    - **Source claim**: Let $\mathcal{T} = (t_{ijkl})$ be a 4th-order 3-dimensional symmetric
      $\pm 1$ tensor with $t_{iiii} = t_{iijj} = 1$ for all $i, j$. In Theorem 3.7(2), when two of
      $\{t_{1123}, t_{1223}, t_{1233}\}$ equal $-1$ and one equals $1$ (say
@@ -94,7 +96,7 @@ the formal counterexamples and sharp amended theorems proved under standard Lean
      `Papers.arxiv_2312_01683.thm38_iff_repaired`, and
      `Papers.arxiv_2312_01683.thm38_isCopositive`.
 
-4. **Theorem 3.11(1) and Theorem 3.11(2) (`main.tex:581-589`, `arXiv:2312.01683v1`) — Omitted lower bounds on remaining $t_{iijj}$ / $t_{iiij}$ entries (and Theorem 3.7(2) pairing condition)**:
+4. **Theorem 3.11(1) and Theorem 3.11(2) (`main.tex:581-589`, `arXiv:2312.01683v3`) — Omitted lower bounds on remaining $t_{iijj}$ / $t_{iiij}$ entries (and Theorem 3.7(2) pairing condition)**:
    - **Source claim**: Theorem 3.11 applies diagonal rescaling to Theorems 3.4(2) and 3.8(3).
      - In Part (1) (`main.tex:586-587`), the paper states lower bounds on $t_{iiij} \ge t_{iiii}^{3/4} t_{jjjj}^{1/4}$
        and on the single matching pair $t_{iijj} \ge \sqrt{t_{iiii} t_{jjjj}}$ (e.g. $t_{1122}$ in
@@ -124,7 +126,7 @@ the formal counterexamples and sharp amended theorems proved under standard Lean
      conditions in Part (2) (`Papers.arxiv_2312_01683.thm311_part2_isCopositive`) establishes
      both parts across all three branches (a), (b), and (c).
 
-5. **Theorem 3.12(v)–(vii) (`main.tex:611-619`, `arXiv:2312.01683v1`) — Missing cross terms in the parenthetical compact forms**:
+5. **Theorem 3.12(v)–(vii) (`main.tex:611-619`, `arXiv:2312.01683v3`) — Missing cross terms in the parenthetical compact forms**:
    - **Source claim**: Items (v), (vi), and (vii) each state a valid expanded strict inequality on
      $\mathbb{R}^3_+ \setminus \{0\}$, followed by a parenthetical compact rewrite:
      - (v) `main.tex:613`: $(x_1 - x_2 + x_3)^4 > 12(x_1^2x_2^2 + x_2^2x_3^2)$ (drops
@@ -145,7 +147,7 @@ the formal counterexamples and sharp amended theorems proved under standard Lean
      `Papers.arxiv_2312_01683.thm312_vi_compact_repaired`, and
      `Papers.arxiv_2312_01683.thm312_vii_compact_repaired` prove the exact compact forms.
 
-6. **Theorem 3.13(d) (`main.tex:637-640`, `arXiv:2312.01683v1`) — Typographical term error on the RHS of the expanded form**:
+6. **Theorem 3.13(d) (`main.tex:637-640`, `arXiv:2312.01683v3`) — Typographical term error on the RHS of the expanded form**:
    - **Source claim**: The compact inequality $(x_2 + x_3 - x_1)^4 \ge 8x_2^2x_3(x_2 - 3x_1)$ in
      Theorem 3.13(d) (`main.tex:639`) and the left-hand side of the expanded display (`main.tex:637`)
      are exact, but the right-hand side of the expanded display (`main.tex:638`) prints
@@ -155,7 +157,7 @@ the formal counterexamples and sharp amended theorems proved under standard Lean
      `Papers.arxiv_2312_01683.thm313_d_compact` proves the compact inequality and its exact
      equality condition $(x_1 = x_2 \land x_3 = 0) \lor (x_2 = 0 \land x_1 = x_3)$.
 
-7. **Theorem 3.14(f) (`main.tex:656-658`, `arXiv:2312.01683v1`) — Copy-paste index typo in the equality condition**:
+7. **Theorem 3.14(f) (`main.tex:656-658`, `arXiv:2312.01683v3`) — Copy-paste index typo in the equality condition**:
    - **Source claim**: Theorem 3.14(f) states $(x_3 + x_2 - x_1)^4 \ge 8(x_2x_3^3 - x_1x_3^3)$
      with equality if and only if "$x_2 = 0$ and $x_1 = x_3$" (copied from item (e) without
      permuting indices). At $(x_1, x_2, x_3) = (1, 0, 1)$, the left-hand side is $0$ while the
@@ -170,7 +172,7 @@ the formal counterexamples and sharp amended theorems proved under standard Lean
 - **Title**: *Copositivity criteria of a class of fourth order 3-dimensional symmetric tensors*
 - **Author(s)**: Yisheng Song, Jinjie Liu
 - **Copyright**: Copyright © 2023 Yisheng Song, Jinjie Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.01683 (`arXiv:2312.01683v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2312.01683 (`arXiv:2312.01683v3`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

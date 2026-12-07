@@ -1,13 +1,15 @@
-# Asymptotically Optimal Synthesis of Reversible Circuits (`arXiv:2302.06074v1`)
+# Asymptotically Optimal Synthesis of Reversible Circuits (`arXiv:2302.06074v3`)
 
-Lean 4 (`v4.36.0`) formalization of Xian Wu and Lvzhou Li, *"Asymptotically optimal synthesis of reversible circuits"* (`arXiv:2302.06074v1`), proving all definitions, lemmas, remarks, worked examples, and main theorems of the paper unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Xian Wu and Lvzhou Li, *"Asymptotically optimal synthesis of reversible circuits"* (`arXiv:2302.06074v3`), proving all definitions, lemmas, remarks, worked examples, and main theorems of the paper unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Asymptotically optimal synthesis of reversible circuits*
 - **Author(s)**: Xian Wu, Lvzhou Li
 - **Copyright**: Copyright © 2023 Xian Wu and Lvzhou Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.06074 (`arXiv:2302.06074v1`); DOI: https://doi.org/10.1016/j.ic.2024.105235
+- **Source**: https://arxiv.org/abs/2302.06074 (`arXiv:2302.06074v3`); DOI: https://doi.org/10.1016/j.ic.2024.105235
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -62,6 +64,6 @@ All declarations live inside `namespace Papers.arxiv_2302_06074` across the foll
 
 ## Formalization Notes
 
-1. **Global phase in Section 4 over `sec4GateLibrary` (Theorem 13, `main.tex:656-721`, `arXiv:2302.06074v1`)**:
+1. **Global phase in Section 4 over `sec4GateLibrary` (Theorem 13, `main.tex:656-721`, `arXiv:2302.06074v3`)**:
    On `n ≥ 4` qubits, every elementary gate in the comparison library `sec4GateLibrary = {NOT, CNOT, H, controlled-V_1, R_x(θ), R_y(θ), R_z(θ)}` embeds into `U(2^n)` with determinant `1` (each 1-qubit gate has `det ∈ {1, -1}` raised to the even power `2^{n-1}`, `CNOT` has `det = -1` raised to `2^{n-2}`, and `controlled-V_1` has `det = i` raised to `2^{n-2}`, which is a multiple of `4` for `n ≥ 4`). This is proved in `Papers.arxiv_2302_06074.sec4GateLibrary_det_eq_one`. Consequently, no circuit over `sec4GateLibrary` on `n ≥ 4` qubits can equal the permutation matrix of an odd permutation such as a single transposition `Equiv.swap a b` (`a ≠ b`) with exact global phase `1` (`Papers.arxiv_2302_06074.odd_perm_not_exact_sec4`), even though such permutations satisfy all standing and local hypotheses of Theorem 13 (`|S_f| = 2 ≤ 2^{n/2 - 1}`, witnessed explicitly on `n = 4` qubits by `Papers.arxiv_2302_06074.odd_perm_sec4_obstruction_witness`). As is standard in quantum circuit synthesis, Theorem 13 holds up to global phase over `sec4GateLibrary` (`ComputesPermUpToPhase`, which implies exact deterministic computational-basis measurement `C.measure x = PMF.pure (f x)` via `ComputesPermUpToPhase.measure_eq_pure`), proved in `Papers.arxiv_2302_06074.rest_part_synthesis_sec4` (and `Papers.arxiv_2302_06074.rest_part_synthesis_sec4_log2` for base-2 logarithm). Over the paper's main library `mainGateLibrary n` (where `controlled-V_{n-2}` has determinant `-1` on `n` qubits), the same `2^{n/2 - 1} (4n + 64 log n + C)` bound also holds with exact global phase `1` (`Papers.arxiv_2302_06074.rest_part_synthesis_main`).
 

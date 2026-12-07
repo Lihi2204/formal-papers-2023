@@ -1,5 +1,7 @@
 # Research for a Set of Particular Primitive Pythagorean Triples
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yasushi Ieno's preprint `arXiv:2310.06060v1`, characterizing all positive
 primitive Pythagorean triples $(x, y, z)$ with leg difference $y - x = 7$ via second-order linear
 recurrences, generalized Pell orbits in $\mathbb{Z}[\sqrt{2}]$, and bidirectional integer sequence

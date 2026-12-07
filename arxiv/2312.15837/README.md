@@ -1,7 +1,9 @@
 # A Data Driven Koopman–Schur Decomposition for Computational Analysis of Nonlinear Dynamics
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Zlatko Drmač** and **Igor Mezić**, *"A Data Driven Koopman–Schur
-Decomposition for Computational Analysis of Nonlinear Dynamics"*, `arXiv:2312.15837v1` (2023; DOI:
+Decomposition for Computational Analysis of Nonlinear Dynamics"*, `arXiv:2312.15837v2` (2023; DOI:
 https://doi.org/10.1137/24m1672584, *SIAM Journal on Scientific Computing*), proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -10,7 +12,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *A Data Driven Koopman–Schur Decomposition for Computational Analysis of Nonlinear Dynamics*
 - **Author(s)**: Zlatko Drmač, Igor Mezić
 - **Copyright**: Copyright © 2023 Zlatko Drmač, Igor Mezić (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.15837 (`arXiv:2312.15837v1`, 2023); DOI: https://doi.org/10.1137/24m1672584; *SIAM Journal on Scientific Computing*
+- **Source**: https://arxiv.org/abs/2312.15837 (`arXiv:2312.15837v2`, 2023); DOI: https://doi.org/10.1137/24m1672584; *SIAM Journal on Scientific Computing*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` and `formalization.yaml` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Scope & Foundations
 
 Every mathematical definition, lemma, proposition, theorem, corollary, remark, and algorithm in
-Sections 1–5 of `arXiv:2312.15837v1` (`KSD.tex`) is formalized inside
+Sections 1–5 of `arXiv:2312.15837v2` (`KSD.tex`) is formalized inside
 `namespace Papers.arxiv_2312_15837` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero additional axioms or external megatheorems. In particular, Dunford bounded
 Borel resolutions of the identity, the Wermer–Mackey similarity theorem (1954), Pólya's
@@ -58,13 +60,13 @@ documented with compiling counterexamples and sharp repaired statements under
 ## Formalization Notes
 
 Three minor source-statement clarifications and implicit operator-class hypotheses in
-`KSD.tex` (`arXiv:2312.15837v1`) are documented below with compiling
+`KSD.tex` (`arXiv:2312.15837v2`) are documented below with compiling
 counterexamples on canonical carriers and sharp repaired theorems proved under standard Lean axioms:
 
 ### 1. Strict Inequality vs. Equality in the $2 \times 2$ Perturbed Jordan Spectral Condition Number
 
 - **Compiled source location**: Section 1 ("A quandary about the eigenvectors"),
-  `KSD.tex:105–112` (`arXiv:2312.15837v1`).
+  `KSD.tex:105–112` (`arXiv:2312.15837v2`).
 - **Source statement**: For $\epsilon > 0$ small and
   $$\widetilde{G} = \begin{pmatrix} 1 & 1 \\ \sqrt{\epsilon} & -\sqrt{\epsilon} \end{pmatrix}, \qquad \widetilde{G}^{-1} = \frac{1}{2} \begin{pmatrix} 1 & 1/\sqrt{\epsilon} \\ 1 & -1/\sqrt{\epsilon} \end{pmatrix},$$
   line 112 writes the strict inequality $\|\widetilde{G}\|_2 \|\widetilde{G}^{-1}\|_2 > 1/\sqrt{\epsilon}$.
@@ -96,7 +98,7 @@ counterexamples on canonical carriers and sharp repaired theorems proved under s
 
 ### 2. Implicit Operator-Class Hypotheses in Section 3.2 (Galerkin Resolvent and Spectral Convergence)
 
-Section 3.2 (`KSD.tex:349–404` in `arXiv:2312.15837v1`) summarizes infinite-dimensional Galerkin
+Section 3.2 (`KSD.tex:349–404` in `arXiv:2312.15837v2`) summarizes infinite-dimensional Galerkin
 convergence of $\mathbb{U}_N = P_N \mathbb{U} P_N$ when orthogonal projections $P_N \to I$ strongly
 on a Hilbert space $\mathcal{H}$. Four steps in this summary rely on additional operator-class
 hypotheses beyond strong convergence $P_N \to I$:
@@ -238,7 +240,7 @@ hypotheses beyond strong convergence $P_N \to I$:
 ### 3. Substitution of Orthonormal DMD Schur Modes Prior to $\boldsymbol{\Psi}_x = \mathbf{X}^T$ in Corollary 2
 
 - **Compiled source location**: Section 4.4.1 ("Choosing a subset of modes"), Corollary 2,
-  `KSD.tex:1049–1063` (`arXiv:2312.15837v1`).
+  `KSD.tex:1049–1063` (`arXiv:2312.15837v2`).
 - **Source statement**: For $B = \Xi^T(:, [i_1, \dots, i_\ell])$,
   $C = \boldsymbol{\zeta}_x(:, [i_1, \dots, i_\ell])$, and $\Omega = \mathrm{diag}(\omega_i)_{i=1}^m$
   with $\omega_i > 0$, Corollary 2 writes the optimal Frobenius weight vector (line 1054) as

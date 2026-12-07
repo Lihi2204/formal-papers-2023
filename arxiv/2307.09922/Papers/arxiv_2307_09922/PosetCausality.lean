@@ -12,6 +12,7 @@ module
 
 public import PaperLib.Combinatorics.SimpleGraph.AcyclicOrientation
 public import Mathlib.Combinatorics.Enumerative.IncidenceAlgebra
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.LinearAlgebra.Matrix.Block
 
 /-!
@@ -33,8 +34,9 @@ Grids* (`arXiv:2307.09922`):
    matrices $P_{11}, P_{12}, P_{21}, P_{22}$, closed-loop transfer matrix $T_{zw}$, and
    poset-causality ($A \in I_A(\Psi)$, $B \in I_B(\Psi) \implies P_{22} \in I_{P_{22}}(\Psi)$,
    `lti_posetCausal_of_blockIncidence`, Result 3).
-4. **Special information structures**: hierarchical, coordinated (`IsCoordinatedPoset`), dual
-   coordinated (`IsDualCoordinatedPoset`), and leader-follower (`IsLeaderFollowerPoset`) posets.
+4. **Special information structures**: hierarchical (`IsDirectedTree`, `IsHierarchicalPoset`),
+   coordinated (`IsCoordinatedPoset`), dual coordinated (`IsDualCoordinatedPoset`), and
+   leader-follower (`IsLeaderFollowerPoset`) posets.
 
 ## Main declarations
 
@@ -46,31 +48,37 @@ Grids* (`arXiv:2307.09922`):
   `Papers.arxiv_2307_09922.InBlockIncidenceAlgebra.inv`,
   `Papers.arxiv_2307_09922.lti_posetCausal_of_blockIncidence`,
   `Papers.arxiv_2307_09922.closedLoopTransfer_eq`
-- `Papers.arxiv_2307_09922.IsCoordinatedPoset`,
+- `Papers.arxiv_2307_09922.IsDirectedTree`,
+  `Papers.arxiv_2307_09922.IsHierarchicalPoset`,
+  `Papers.arxiv_2307_09922.IsCoordinatedPoset`,
   `Papers.arxiv_2307_09922.IsDualCoordinatedPoset`,
   `Papers.arxiv_2307_09922.IsLeaderFollowerPoset`
 
 ## Source correspondence
 
 - `ACDCPSCC.tex` Section 2: `upstreamSet`,
-  `incidenceMatrix_inBlockIncidenceAlgebra`, `dag_induces_partialOrder`,
-  `acyclicOrientation_induces_poset`, `exists_acyclicOrientation`.
-- `ACDCPSCC.tex` Section 2.1 (`\label{PCNL}`, eq. `\ref{SysNL}`): `IsNonlinearPosetCausal`,
-  `isNonlinearPosetCausal_affine_iff`.
-- `ACDCPSCC.tex` Section 2.2 (`\label{PCLTI}`, eqs. `\ref{SysLin}`, `\ref{Tzw}`):
+  `incidenceAlgebra_matrix_mem`, `dag_induces_partialOrder`,
+  `acyclicOrientationPoset`, `exists_acyclicOrientation`.
+- `ACDCPSCC.tex` Section 2.1 (eq. (1)): `IsNonlinearPosetCausal`,
+  `isNonlinearPosetCausal_linear_iff`.
+- `ACDCPSCC.tex` Section 2.2 (eqs. (2), (3)):
   `InBlockIncidenceAlgebra`, `InBlockIncidenceAlgebra.inv`, `transferP11`, `transferP12`,
   `transferP21`, `transferP22`, `closedLoopTransfer`, `lti_posetCausal_of_blockIncidence`,
   `closedLoopTransfer_eq`.
 - `ACDCPSCC.tex` Section 2.3:
-  `IsCoordinatedPoset`, `IsDualCoordinatedPoset`, `IsLeaderFollowerPoset`,
-  `IsLeaderFollowerPoset.toIsCoordinatedPoset`, `IsCoordinatedPoset.blockTriangular`.
+  `IsDirectedTree`, `IsHierarchicalPoset`, `IsDirectedTree.isAcyclic`,
+  `IsDirectedTree.isHierarchicalPoset`, `IsCoordinatedPoset`, `IsDualCoordinatedPoset`,
+  `IsLeaderFollowerPoset`, `IsCoordinatedPoset.toIsHierarchicalPoset`,
+  `IsHierarchicalPoset.toIsCoordinatedPoset_of_depth_le_one`,
+  `IsLeaderFollowerPoset.toIsCoordinatedPoset`, `IsHierarchicalPoset.blockTriangular`,
+  `IsCoordinatedPoset.blockTriangular`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Function Matrix Relation
 
@@ -81,7 +89,7 @@ namespace Papers.arxiv_2307_09922
 section PosetsAndGraphs
 
 /-- The upstream cone $\uparrow a = \{b \in P \mid b \le a\}$ of an element $a$ in a poset $P$. -/
-def upstreamSet {P : Type*} [PartialOrder P] (a : P) : Set P := Set.Iic a
+@[expose] def upstreamSet {P : Type*} [PartialOrder P] (a : P) : Set P := Set.Iic a
 
 /-- Membership characterization for the upstream cone $\uparrow a$. -/
 @[simp] theorem mem_upstreamSet_iff {P : Type*} [PartialOrder P] {a b : P} :
@@ -95,8 +103,8 @@ theorem dag_induces_partialOrder {V : Type*} {D : Digraph V} (hD : D.IsAcyclic) 
 
 /-- Every acyclic orientation `ρ` of a simple graph `G` induces a canonical poset
 `ρ.InducedPoset` on the vertex carrier `V`. -/
-def acyclicOrientationPoset {V : Type*} {G : SimpleGraph V} (ρ : G.AcyclicOrientation) :
-    Type _ :=
+@[expose] def acyclicOrientationPoset {V : Type*} {G : SimpleGraph V}
+    (ρ : G.AcyclicOrientation) : Type _ :=
   ρ.InducedPoset
 
 /-- Result 2: Every simple undirected graph admits at least one acyclic
@@ -115,7 +123,7 @@ section NonlinearPosetCausal
 poset-causal with respect to a partial order `(P, ≤)` if for every subsystem `p : P`, the state
 derivatives $\dot{x}_r$ and outputs $z_q$ belonging to `p` depend only on state components $x_s$
 and input components $u_l$ in upstream subsystems $\uparrow p = \{b \in P \mid b \le p\}$. -/
-def IsNonlinearPosetCausal {P ιX ιU ιZ R : Type*} [PartialOrder P]
+@[expose] def IsNonlinearPosetCausal {P ιX ιU ιZ R : Type*} [PartialOrder P]
     (idxX : ιX → P) (idxU : ιU → P) (idxZ : ιZ → P)
     (f : (ιX → R) → (ιU → R) → (ιX → R))
     (h : (ιX → R) → (ιU → R) → (ιZ → R)) : Prop :=
@@ -163,7 +171,7 @@ section BlockIncidenceAlgebra
 order `(P, ≤)` under row assignment `gR : ιR → P` and column assignment `gC : ιC → P` if
 `M r c = 0` whenever `¬ (gC c ≤ gR r)` (i.e., column block `gC c` is not upstream of row block
 `gR r`). -/
-def InBlockIncidenceAlgebra {P ιR ιC R : Type*} [PartialOrder P] [Zero R]
+@[expose] def InBlockIncidenceAlgebra {P ιR ιC R : Type*} [PartialOrder P] [Zero R]
     (M : Matrix ιR ιC R) (gR : ιR → P) (gC : ιC → P) : Prop :=
   ∀ r c, ¬ (gC c ≤ gR r) → M r c = 0
 
@@ -369,32 +377,32 @@ section TransferMatrices
 variable {ιX ιU ιW ιZ R : Type*} [Fintype ιX] [DecidableEq ιX] [CommRing R]
 
 /-- The resolvent matrix $\mathcal{A}(s) = (sI - A)^{-1}$. -/
-noncomputable def resolvent (A : Matrix ιX ιX R) (s : R) : Matrix ιX ιX R :=
+@[expose] noncomputable def resolvent (A : Matrix ιX ιX R) (s : R) : Matrix ιX ιX R :=
   (s • (1 : Matrix ιX ιX R) - A)⁻¹
 
 /-- Open-loop transfer block $P_{11}(s) = C \mathcal{A}(s) F$ from disturbance $w$ to output $z$. -/
-noncomputable def transferP11 (A : Matrix ιX ιX R) (C : Matrix ιZ ιX R)
+@[expose] noncomputable def transferP11 (A : Matrix ιX ιX R) (C : Matrix ιZ ιX R)
     (F : Matrix ιX ιW R) (s : R) : Matrix ιZ ιW R :=
   C * resolvent A s * F
 
 /-- Open-loop transfer block $P_{12}(s) = C \mathcal{A}(s) B + D$ from input $u$ to output $z$. -/
-noncomputable def transferP12 (A : Matrix ιX ιX R) (B : Matrix ιX ιU R)
+@[expose] noncomputable def transferP12 (A : Matrix ιX ιX R) (B : Matrix ιX ιU R)
     (C : Matrix ιZ ιX R) (D : Matrix ιZ ιU R) (s : R) : Matrix ιZ ιU R :=
   C * resolvent A s * B + D
 
 /-- Open-loop transfer block $P_{21}(s) = \mathcal{A}(s) F$ from disturbance $w$ to state $x$. -/
-noncomputable def transferP21 (A : Matrix ιX ιX R) (F : Matrix ιX ιW R) (s : R) :
+@[expose] noncomputable def transferP21 (A : Matrix ιX ιX R) (F : Matrix ιX ιW R) (s : R) :
     Matrix ιX ιW R :=
   resolvent A s * F
 
 /-- Open-loop transfer block $P_{22}(s) = \mathcal{A}(s) B$ from input $u$ to state $x$. -/
-noncomputable def transferP22 (A : Matrix ιX ιX R) (B : Matrix ιX ιU R) (s : R) :
+@[expose] noncomputable def transferP22 (A : Matrix ιX ιX R) (B : Matrix ιX ιU R) (s : R) :
     Matrix ιX ιU R :=
   resolvent A s * B
 
 /-- Closed-loop transfer matrix $T_{zw}(s) = P_{11} + P_{12} K (I - P_{22} K)^{-1} P_{21}$ under
 static state feedback $u = K x$. -/
-noncomputable def closedLoopTransfer [Fintype ιU]
+@[expose] noncomputable def closedLoopTransfer [Fintype ιU]
     (A : Matrix ιX ιX R) (B : Matrix ιX ιU R) (C : Matrix ιZ ιX R)
     (D : Matrix ιZ ιU R) (F : Matrix ιX ιW R) (K : Matrix ιU ιX R) (s : R) :
     Matrix ιZ ιW R :=
@@ -403,7 +411,7 @@ noncomputable def closedLoopTransfer [Fintype ιU]
 
 /-- Result 3: If $A \in I_A(\Psi)$ and $B \in I_B(\Psi)$, then the plant
 transfer matrix $P_{22}(s) = (sI - A)^{-1} B$ belongs to $I_{P_{22}}(\Psi)$, i.e., the LTI
-system (`\ref{SysLin}`) is poset-causal. -/
+system (eq. (2)) is poset-causal. -/
 theorem lti_posetCausal_of_blockIncidence {P : Type*} [PartialOrder P]
     (A : Matrix ιX ιX R) (B : Matrix ιX ιU R) (s : R) {gX : ιX → P} {gU : ιU → P}
     [Invertible (s • (1 : Matrix ιX ιX R) - A)]
@@ -428,7 +436,7 @@ theorem closedLoop_stateMatrix_inBlockIncidence {P : Type*} [PartialOrder P] [Fi
   hA.add (hB.mul hK)
 
 /-- Algebraic equivalence between the closed-loop state-space transfer matrix
-$(C + D K)(sI - (A + B K))^{-1} F$ and eq. (`\ref{Tzw}`)
+$(C + D K)(sI - (A + B K))^{-1} F$ and eq. (3)
 $P_{11} + P_{12} K (I - P_{22} K)^{-1} P_{21}$. -/
 theorem closedLoopTransfer_eq [Fintype ιU]
     (A : Matrix ιX ιX R) (B : Matrix ιX ιU R) (C : Matrix ιZ ιX R)
@@ -503,22 +511,212 @@ end BlockIncidenceAlgebra
 
 section SpecialCases
 
+/-- Section 2.3.1 (Hierarchical systems): a directed graph `D : Digraph P` is a single directed
+tree rooted at `r : P` if `D` is oriented (asymmetric), its underlying simple graph
+`D.toSimpleGraphInclusive` is a tree (`SimpleGraph.IsTree`), and every vertex is reachable from
+the root `r` along directed arcs. -/
+@[expose] def IsDirectedTree {P : Type*} (D : Digraph P) (r : P) : Prop :=
+  D.IsOriented ∧ D.toSimpleGraphInclusive.IsTree ∧ ∀ v : P, ReflTransGen D.Adj r v
+
+/-- A poset `(P, ≤)` is *hierarchical* with root `r : P` if `r` is the unique minimum element
+(`∀ i, r ≤ i`) and every upstream cone `Set.Iic i` is linearly ordered (`∀ a b, a ≤ i → b ≤ i →
+a ≤ b ∨ b ≤ a`), corresponding to the reachability poset of a directed tree rooted at `r`. -/
+@[expose] def IsHierarchicalPoset {P : Type*} [PartialOrder P] (r : P) : Prop :=
+  (∀ i : P, r ≤ i) ∧ (∀ i a b : P, a ≤ i → b ≤ i → a ≤ b ∨ b ≤ a)
+
+private theorem adj_toSimpleGraphInclusive {P : Type*} {D : Digraph P} (hloop : D.IsLoopless)
+    {u v : P} (h : D.Adj u v) : D.toSimpleGraphInclusive.Adj u v :=
+  ⟨hloop.ne_of_adj h, Or.inl h⟩
+
+private def arrowWalkToSimpleWalk {P : Type*} {D : Digraph P} (hloop : D.IsLoopless)
+    {s t : P} (p : TauCeti.ArrowWalk D.AdjHom s t) : D.toSimpleGraphInclusive.Walk s t :=
+  @Quiver.Path.rec P ⟨D.AdjHom⟩ s (fun t _ ↦ D.toSimpleGraphInclusive.Walk s t)
+    .nil (fun _ e ih ↦ ih.concat (adj_toSimpleGraphInclusive hloop e.down)) t p
+
+private theorem arrowWalkToSimpleWalk_nil {P : Type*} {D : Digraph P} (hloop : D.IsLoopless)
+    (s : P) : arrowWalkToSimpleWalk hloop (TauCeti.ArrowWalk.nil s) = .nil := rfl
+
+private theorem arrowWalkToSimpleWalk_cons {P : Type*} {D : Digraph P} (hloop : D.IsLoopless)
+    {s b c : P} (p : TauCeti.ArrowWalk D.AdjHom s b) (e : D.AdjHom b c) :
+    arrowWalkToSimpleWalk hloop (TauCeti.ArrowWalk.cons p e) =
+      (arrowWalkToSimpleWalk hloop p).concat (adj_toSimpleGraphInclusive hloop e.down) := rfl
+
+private theorem arrowWalkToSimpleWalk_support {P : Type*} {D : Digraph P}
+    (hloop : D.IsLoopless) {s t : P} (p : TauCeti.ArrowWalk D.AdjHom s t) :
+    (arrowWalkToSimpleWalk hloop p).support = p.vertices := by
+  let : Quiver P := ⟨D.AdjHom⟩
+  induction p with
+  | nil => rfl
+  | cons p e ih =>
+    rw [arrowWalkToSimpleWalk_cons, SimpleGraph.Walk.support_concat, ih,
+      TauCeti.ArrowWalk.vertices_cons, List.concat_eq_append]
+
+private theorem mem_edges_arrowWalkToSimpleWalk {P : Type*} {D : Digraph P}
+    (hloop : D.IsLoopless) {s t : P} (p : TauCeti.ArrowWalk D.AdjHom s t)
+    {e : Sym2 P} (he : e ∈ (arrowWalkToSimpleWalk hloop p).edges) :
+    ∃ a b : P, ∃ h : D.Adj a b, ⟨a, b, ⟨h⟩⟩ ∈ p.arrows ∧ e = s(a, b) := by
+  let : Quiver P := ⟨D.AdjHom⟩
+  induction p with
+  | nil => simp [arrowWalkToSimpleWalk_nil] at he
+  | @cons b c p f ih =>
+    rw [arrowWalkToSimpleWalk_cons, SimpleGraph.Walk.edges_concat, List.concat_eq_append,
+      List.mem_append, List.mem_singleton] at he
+    rcases he with he | rfl
+    · obtain ⟨x, y, hxy, hmem, rfl⟩ := ih he
+      exact ⟨x, y, hxy, by rw [TauCeti.ArrowWalk.arrows_cons, List.mem_append]; exact Or.inl hmem,
+        rfl⟩
+    · exact ⟨b, c, f.down, by
+        rw [TauCeti.ArrowWalk.arrows_cons, List.mem_append, List.mem_singleton]
+        exact Or.inr rfl, rfl⟩
+
+private theorem source_mem_arrowWalk_vertices {P : Type*} {D : Digraph P}
+    {s t : P} (p : TauCeti.ArrowWalk D.AdjHom s t) : s ∈ p.vertices := by
+  let : Quiver P := ⟨D.AdjHom⟩
+  induction p with
+  | nil => simp
+  | cons p e ih =>
+    rw [TauCeti.ArrowWalk.vertices_cons, List.concat_eq_append, List.mem_append]
+    exact Or.inl ih
+
+private theorem reflTransGen_to_target_of_mem_vertices {P : Type*} {D : Digraph P}
+    {s t : P} (p : TauCeti.ArrowWalk D.AdjHom s t) {z : P} (hz : z ∈ p.vertices) :
+    ReflTransGen D.Adj z t := by
+  let : Quiver P := ⟨D.AdjHom⟩
+  induction p with
+  | nil =>
+    simp only [TauCeti.ArrowWalk.vertices_nil, List.mem_singleton] at hz
+    subst hz
+    exact .refl
+  | @cons x y p e ih =>
+    rw [TauCeti.ArrowWalk.vertices_cons, List.concat_eq_append, List.mem_append,
+      List.mem_singleton] at hz
+    rcases hz with hz | rfl
+    · exact (ih hz).tail e.down
+    · exact .refl
+
+private theorem reflTransGen_of_mem_arrowWalk_vertices {P : Type*} {D : Digraph P}
+    {s t : P} (p : TauCeti.ArrowWalk D.AdjHom s t) {a b : P}
+    (ha : a ∈ p.vertices) (hb : b ∈ p.vertices) :
+    ReflTransGen D.Adj a b ∨ ReflTransGen D.Adj b a := by
+  let : Quiver P := ⟨D.AdjHom⟩
+  induction p with
+  | nil =>
+    simp only [TauCeti.ArrowWalk.vertices_nil, List.mem_singleton] at ha hb
+    subst ha hb
+    exact Or.inl .refl
+  | @cons x y p e ih =>
+    rw [TauCeti.ArrowWalk.vertices_cons, List.concat_eq_append, List.mem_append,
+      List.mem_singleton] at ha hb
+    rcases ha with ha | rfl <;> rcases hb with hb | rfl
+    · exact ih ha hb
+    · exact Or.inl ((reflTransGen_to_target_of_mem_vertices p ha).tail e.down)
+    · exact Or.inr ((reflTransGen_to_target_of_mem_vertices p hb).tail e.down)
+    · exact Or.inl .refl
+
+/-- Every directed tree is an acyclic digraph. -/
+theorem IsDirectedTree.isAcyclic {P : Type*} {D : Digraph P} {r : P}
+    (hT : IsDirectedTree D r) : D.IsAcyclic := by
+  intro v hvv
+  rcases Relation.TransGen.head'_iff.mp hvv with ⟨u, hvu, huv⟩
+  obtain ⟨p⟩ := Digraph.nonempty_arrowWalk_iff_reflTransGen.mpr huv
+  obtain ⟨q, hq_path, -⟩ := p.exists_isPath_arrows_subset
+  let w := arrowWalkToSimpleWalk hT.1.isLoopless q
+  have hnot_edge : s(v, u) ∉ w.edges := by
+    intro hmem
+    obtain ⟨a, b, hab, hmem_arr, heq⟩ :=
+      mem_edges_arrowWalkToSimpleWalk hT.1.isLoopless q hmem
+    rcases Sym2.eq_iff.mp heq.symm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact hq_path.source_ne_target_of_mem_arrows hmem_arr rfl
+    · exact hT.1.not_adj_symm hvu hab
+  have hadjG : D.toSimpleGraphInclusive.Adj v u :=
+    adj_toSimpleGraphInclusive hT.1.isLoopless hvu
+  have hbridge : D.toSimpleGraphInclusive.IsBridge s(v, u) :=
+    (SimpleGraph.isAcyclic_iff_forall_adj_isBridge.mp hT.2.1.isAcyclic) hadjG
+  have hreach_del : (D.toSimpleGraphInclusive.deleteEdges {s(v, u)}).Reachable u v :=
+    ⟨w.toDeleteEdge s(v, u) hnot_edge⟩
+  exact (SimpleGraph.isBridge_iff.mp hbridge) hreach_del.symm
+
+/-- Every directed tree `D` rooted at `r` induces a hierarchical poset on `P` (where `a ≤ b`
+means `ReflTransGen D.Adj a b`): `r` reaches every vertex and the upstream cone of every vertex is
+a chain. -/
+theorem IsDirectedTree.isHierarchicalPoset {P : Type*} {D : Digraph P} {r : P}
+    (hT : IsDirectedTree D r) :
+    let _ : PartialOrder P :=
+      { le := ReflTransGen D.Adj
+        le_refl := fun _ ↦ .refl
+        le_trans := fun _ _ _ ↦ .trans
+        le_antisymm := fun _ _ ↦ hT.isAcyclic.eq_of_reflTransGen }
+    IsHierarchicalPoset r := by
+  intro _
+  refine ⟨hT.2.2, fun i a b hai hbi ↦ ?_⟩
+  obtain ⟨p₁⟩ := Digraph.nonempty_arrowWalk_iff_reflTransGen.mpr (hT.2.2 a)
+  obtain ⟨p₂⟩ := Digraph.nonempty_arrowWalk_iff_reflTransGen.mpr hai
+  obtain ⟨q₁⟩ := Digraph.nonempty_arrowWalk_iff_reflTransGen.mpr (hT.2.2 b)
+  obtain ⟨q₂⟩ := Digraph.nonempty_arrowWalk_iff_reflTransGen.mpr hbi
+  let p := p₁.comp p₂
+  let q := q₁.comp q₂
+  have hp_path : p.IsPath := hT.isAcyclic.isPath_arrowWalk p
+  have hq_path : q.IsPath := hT.isAcyclic.isPath_arrowWalk q
+  let wp := arrowWalkToSimpleWalk hT.1.isLoopless p
+  let wq := arrowWalkToSimpleWalk hT.1.isLoopless q
+  have hwp_path : wp.IsPath := by
+    rw [SimpleGraph.Walk.isPath_def, arrowWalkToSimpleWalk_support]
+    exact (TauCeti.ArrowWalk.isPath_def p).mp hp_path
+  have hwq_path : wq.IsPath := by
+    rw [SimpleGraph.Walk.isPath_def, arrowWalkToSimpleWalk_support]
+    exact (TauCeti.ArrowWalk.isPath_def q).mp hq_path
+  have hw_eq : wp = wq :=
+    (hT.2.1.existsUnique_path r i).unique hwp_path hwq_path
+  have hsupp_eq : p.vertices = q.vertices := by
+    have h1 : wp.support = wq.support := congrArg SimpleGraph.Walk.support hw_eq
+    rwa [arrowWalkToSimpleWalk_support, arrowWalkToSimpleWalk_support] at h1
+  have ha_mem : a ∈ p.vertices := by
+    rw [TauCeti.ArrowWalk.vertices_comp, List.mem_append]
+    exact Or.inr (source_mem_arrowWalk_vertices p₂)
+  have hb_mem : b ∈ p.vertices := by
+    rw [hsupp_eq, TauCeti.ArrowWalk.vertices_comp, List.mem_append]
+    exact Or.inr (source_mem_arrowWalk_vertices q₂)
+  exact reflTransGen_of_mem_arrowWalk_vertices p ha_mem hb_mem
+
 /-- A poset `(P, ≤)` is *coordinated* with coordinator `c : P` if `c` is
 the unique minimum element (`∀ i, c ≤ i`) and all non-coordinator elements `i ≠ c` are mutually
 incomparable (`∀ i j, i ≠ c → j ≠ c → i ≤ j → i = j`). -/
-def IsCoordinatedPoset {P : Type*} [PartialOrder P] (c : P) : Prop :=
+@[expose] def IsCoordinatedPoset {P : Type*} [PartialOrder P] (c : P) : Prop :=
   (∀ i : P, c ≤ i) ∧ (∀ i j : P, i ≠ c → j ≠ c → i ≤ j → i = j)
 
 /-- A poset `(P, ≤)` is *dual-coordinated* with central downstream subsystem `s : P` if `s` is the
 unique maximum element (`∀ i, i ≤ s`) and all upstream coordinators `i ≠ s` are mutually
 incomparable (`∀ i j, i ≠ s → j ≠ s → i ≤ j → i = j`). -/
-def IsDualCoordinatedPoset {P : Type*} [PartialOrder P] (s : P) : Prop :=
+@[expose] def IsDualCoordinatedPoset {P : Type*} [PartialOrder P] (s : P) : Prop :=
   (∀ i : P, i ≤ s) ∧ (∀ i j : P, i ≠ s → j ≠ s → i ≤ j → i = j)
 
 /-- A poset `(P, ≤)` is a *leader-follower* poset with leader `l` and
 follower `f` if `l < f` and every element of `P` equals `l` or `f`. -/
-def IsLeaderFollowerPoset {P : Type*} [PartialOrder P] (l f : P) : Prop :=
+@[expose] def IsLeaderFollowerPoset {P : Type*} [PartialOrder P] (l f : P) : Prop :=
   l < f ∧ ∀ x : P, x = l ∨ x = f
+
+/-- Section 2.3.2: every coordinated poset is a hierarchical poset of depth at most one. -/
+theorem IsCoordinatedPoset.toIsHierarchicalPoset {P : Type*} [PartialOrder P] {c : P}
+    (hc : IsCoordinatedPoset c) :
+    IsHierarchicalPoset c ∧ ∀ a b : P, c < a → ¬ a < b := by
+  refine ⟨⟨hc.1, fun i a b hai hbi ↦ ?_⟩, fun a b hca hab ↦ ?_⟩
+  · by_cases hac : a = c
+    · subst hac; exact Or.inl (hc.1 b)
+    · by_cases hbc : b = c
+      · subst hbc; exact Or.inr (hc.1 a)
+      · have hic : i ≠ c := fun h ↦ hac (le_antisymm (h ▸ hai) (hc.1 a))
+        rw [hc.2 a i hac hic hai, hc.2 b i hbc hic hbi]
+        exact Or.inl le_rfl
+  · exact hab.ne (hc.2 a b hca.ne' (hca.trans hab).ne' hab.le)
+
+/-- Section 2.3.2: conversely, every hierarchical poset of depth at most one is a coordinated
+poset. -/
+theorem IsHierarchicalPoset.toIsCoordinatedPoset_of_depth_le_one {P : Type*} [PartialOrder P]
+    {r : P} (hr : IsHierarchicalPoset r) (hdepth : ∀ a b : P, r < a → ¬ a < b) :
+    IsCoordinatedPoset r := by
+  refine ⟨hr.1, fun i j hir _ hij ↦ ?_⟩
+  have hri : r < i := lt_of_le_of_ne (hr.1 i) (Ne.symm hir)
+  exact eq_of_le_of_not_lt hij (hdepth i j hri)
 
 /-- Every leader-follower poset is a coordinated poset with coordinator `l`. -/
 theorem IsLeaderFollowerPoset.toIsCoordinatedPoset {P : Type*} [PartialOrder P] {l f : P}
@@ -541,50 +739,44 @@ theorem IsCoordinatedPoset.dual {P : Type*} [PartialOrder P] {c : P}
        (fun h ↦ hi (OrderDual.ofDual_inj.mp h))
        hij).symm⟩
 
+/-- In a hierarchical poset with root `r`, every matrix in `InBlockIncidenceAlgebra M g g` is
+`Matrix.BlockTriangular` with respect to the root indicator `fun i ↦ decide (g i = r)`. -/
+theorem IsHierarchicalPoset.blockTriangular {P ι R : Type*} [PartialOrder P] [DecidableEq P]
+    [Zero R] {r : P} (hr : IsHierarchicalPoset r) {M : Matrix ι ι R} {g : ι → P}
+    (hM : InBlockIncidenceAlgebra M g g) :
+    M.BlockTriangular (fun i ↦ decide (g i = r)) := by
+  intro i j hij
+  dsimp only at hij
+  have hj : g j ≠ r := by
+    intro hjr
+    have h1 : decide (g j = r) = true := decide_eq_true hjr
+    rw [h1] at hij
+    cases hi' : decide (g i = r) <;> rw [hi'] at hij <;> exact absurd hij (by decide)
+  have hi : g i = r := by
+    by_contra hir
+    have h2 : decide (g i = r) = false := decide_eq_false hir
+    rw [h2] at hij
+    cases hj' : decide (g j = r) <;> rw [hj'] at hij <;> exact absurd hij (by decide)
+  refine hM i j fun hji ↦ hj ?_
+  rw [hi] at hji
+  exact le_antisymm hji (hr.1 (g j))
+
 /-- In a coordinated poset with coordinator `c`, every matrix in `InBlockIncidenceAlgebra M g g`
 is `Matrix.BlockTriangular` with respect to the indicator `fun i ↦ decide (g i = c)` (putting
 the coordinator block first). -/
 theorem IsCoordinatedPoset.blockTriangular {P ι R : Type*} [PartialOrder P] [DecidableEq P]
     [Zero R] {c : P} (hc : IsCoordinatedPoset c) {M : Matrix ι ι R} {g : ι → P}
     (hM : InBlockIncidenceAlgebra M g g) :
-    M.BlockTriangular (fun i ↦ decide (g i = c)) := by
-  intro i j hij
-  dsimp only at hij
-  have hj : g j ≠ c := by
-    intro hjc
-    have h1 : decide (g j = c) = true := decide_eq_true hjc
-    rw [h1] at hij
-    cases hi' : decide (g i = c) <;> rw [hi'] at hij <;> exact absurd hij (by decide)
-  have hi : g i = c := by
-    by_contra hic
-    have h2 : decide (g i = c) = false := decide_eq_false hic
-    rw [h2] at hij
-    cases hj' : decide (g j = c) <;> rw [hj'] at hij <;> exact absurd hij (by decide)
-  refine hM i j fun hji ↦ hj ?_
-  rw [hi] at hji
-  exact le_antisymm hji (hc.1 (g j))
+    M.BlockTriangular (fun i ↦ decide (g i = c)) :=
+  hc.toIsHierarchicalPoset.1.blockTriangular hM
 
 /-- In a leader-follower poset `l < f`, every matrix in `InBlockIncidenceAlgebra M g g` is
 `Matrix.BlockTriangular` with respect to `fun i ↦ decide (g i = l)`. -/
 theorem IsLeaderFollowerPoset.blockTriangular {P ι R : Type*} [PartialOrder P] [DecidableEq P]
     [Zero R] {l f : P} (hlf : IsLeaderFollowerPoset l f) {M : Matrix ι ι R} {g : ι → P}
     (hM : InBlockIncidenceAlgebra M g g) :
-    M.BlockTriangular (fun i ↦ decide (g i = l)) := by
-  intro i j hij
-  dsimp only at hij
-  have hj : g j ≠ l := by
-    intro hjl
-    have h1 : decide (g j = l) = true := decide_eq_true hjl
-    rw [h1] at hij
-    cases hi' : decide (g i = l) <;> rw [hi'] at hij <;> exact absurd hij (by decide)
-  have hi : g i = l := by
-    by_contra hil
-    have h2 : decide (g i = l) = false := decide_eq_false hil
-    rw [h2] at hij
-    cases hj' : decide (g j = l) <;> rw [hj'] at hij <;> exact absurd hij (by decide)
-  have hjf : g j = f := (hlf.2 (g j)).resolve_left hj
-  refine hM i j fun hji ↦ hlf.1.not_ge ?_
-  rwa [hi, hjf] at hji
+    M.BlockTriangular (fun i ↦ decide (g i = l)) :=
+  hlf.toIsCoordinatedPoset.blockTriangular hM
 
 end SpecialCases
 

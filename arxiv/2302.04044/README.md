@@ -1,5 +1,7 @@
 # Three Fibonacci-Chain Aperiodic Algebras (`arXiv:2302.04044`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Daniele Corradetti, David Chester, Raymond Aschheim, and Klee Irwin,
 *Three Fibonacci-Chain Aperiodic Algebras* (`arXiv:2302.04044`, 2023-02-08,
 DOI [`10.2989/16073606.2023.2178984`](https://doi.org/10.2989/16073606.2023.2178984),
@@ -8,7 +10,7 @@ DOI [`10.2989/16073606.2023.2178984`](https://doi.org/10.2989/16073606.2023.2178
 Every module in `Papers.arxiv_2302_04044` compiles with zero `sorry`s under standard Lean
 axioms. All sound definitions, algebraic laws, tables, Lie-algebra / Virasoro-extension results,
 and non-unitality / non-simplicity theorems across Sections 2–6 are formalized faithfully. Three
-source claims are formally refuted under standard Lean axioms (`## Refuted Key Results`): (1) the
+source claims are formally negated under standard Lean axioms (`## Formalization Notes`): (1) the
 Section 5–6 claim that the quasiaddition algebras and their consecutive-element truncation satisfy
 the general Jordan identity (`IsCommJordan`) on linear combinations (only basis-generator instances
 hold), (2) the Section 4 prose assertion that the integer-indexed Witt structure constants are
@@ -20,7 +22,7 @@ omitted because the truncated algebra fails `IsCommJordan`.
 
 - **Title**: *Three Fibonacci-Chain Aperiodic Algebras*
 - **Authors / Creators**: Daniele Corradetti, David Chester, Raymond Aschheim, and Klee Irwin
-- **Source**: [`arXiv:2302.04044`](https://arxiv.org/abs/2302.04044) (submitted 2023-02-08),
+- **Source**: [`arXiv:2302.04044v1`](https://arxiv.org/abs/2302.04044) (submitted 2023-02-08),
   DOI [`10.2989/16073606.2023.2178984`](https://doi.org/10.2989/16073606.2023.2178984)
 - **Copyright**: Copyright © 2023 the author(s), retained under the source license
 - **License**: Creative Commons Attribution 4.0 International (**CC BY 4.0**),
@@ -31,54 +33,9 @@ omitted because the truncated algebra fails `IsCommJordan`.
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2302_04044.lean`,
   `Papers/arxiv_2302_04044/*.lean`, `README.md`, and `formalization.yaml`) is an AI-generated
   adaptation translating the mathematical definitions, claims, and tables of the source paper into
-  Lean 4 using `Mathlib` and supporting `PaperLib` modules; verified statement discrepancies,
-  repairs, and refuted claims are recorded below under `## Refuted Key Results` and
-  `## Formalization Notes`.
+  Lean 4 using `Mathlib` and supporting `PaperLib` modules; verified statement discrepancies and
+  repairs are recorded below under `## Formalization Notes`.
 - **Non-Endorsement**: No endorsement by the original authors or publisher is implied.
-
-## Refuted Key Results
-
-- **Section 5 Jordan identity (`Final-3.2-Aperiodic-Algebras.tex:648-661`, `arXiv:2302.04044`):**
-  The claim that $\mathfrak{J}(\mathcal{F})$ and $\mathfrak{J}(\mathcal{F}_{\alpha,\beta})$ satisfy
-  the general Jordan identity (`IsCommJordan`) over $\mathbb{R}$ fails on linear combinations such
-  as $a = L_0 + L_1$, $b = L_2$. Disproved under standard Lean axioms by
-  `Papers.arxiv_2302_04044.not_isCommJordan_quasicrystalJordan_Ioc_zero_one`,
-  `Papers.arxiv_2302_04044.not_isCommJordan_explicitQuasicrystalJordan_one_zero`,
-  `Papers.arxiv_2302_04044.not_isCommJordan_explicitQuasicrystalJordan_zero_zero`, and
-  `Papers.arxiv_2302_04044.not_isCommJordan_explicitQuasicrystalJordan_half_zero`, with
-  standing-hypothesis non-vacuity witness `Papers.arxiv_2302_04044.quasicrystalJordan_nonvacuity`
-  (while basis-generator idempotency and basis-generator Jordan identities hold in
-  `QuasicrystalJordan.gen_mul_gen_mul_sq` and `ExplicitQuasicrystalJordan.gen_mul_gen_mul_sq`).
-- **Section 6 consecutive-truncation Jordan identity (`Final-3.2-Aperiodic-Algebras.tex:784-789`, `arXiv:2302.04044`):**
-  The claim that restricting $\mathfrak{J}(\mathcal{F}_{1,0})$ to consecutive integer indices with
-  out-of-range products set to $0$ preserves the Jordan identity fails on linear combinations under
-  both truncation conventions: coordinate-projection truncation (`TruncatedQuasicrystalJordan` on
-  `[-1, 1]` at $a = L_0 + L_1$, $b = L_0$) and all-or-nothing truncation
-  (`StrictTruncatedQuasicrystalJordan`, setting $L_x \circ L_y = 0$ if either $x \vdash y$ or
-  $y \vdash x$ falls outside `[lo, hi]`, on `[-1, 2]` at $a = L_0 + L_1$, $b = L_0$ and on
-  `[-4, 4]` at $a = L_{-3} + L_{-2}$, $b = L_{-3}$). Disproved under standard Lean axioms by
-  `Papers.arxiv_2302_04044.not_isCommJordan_truncatedQuasicrystalJordan`,
-  `Papers.arxiv_2302_04044.not_forall_isCommJordan_truncatedQuasicrystalJordan`,
-  `Papers.arxiv_2302_04044.not_isCommJordan_strictTruncatedQuasicrystalJordan_neg_one_two`,
-  `Papers.arxiv_2302_04044.not_isCommJordan_strictTruncatedQuasicrystalJordan_neg_four_four`, and
-  `Papers.arxiv_2302_04044.not_forall_isCommJordan_strictTruncatedQuasicrystalJordan`, with
-  standing-hypothesis non-vacuity witnesses
-  `Papers.arxiv_2302_04044.truncatedQuasicrystalJordan_nonvacuity` and
-  `Papers.arxiv_2302_04044.strictTruncatedQuasicrystalJordan_nonvacuity`.
-- **Section 4 irrationality of Witt structure constants (`Final-3.2-Aperiodic-Algebras.tex:538-540`, `arXiv:2302.04044`):**
-  The prose claim that the structure constants of $\mathfrak{W}(\mathcal{F}_{\alpha,\beta})$ are
-  generally irrational Dirichlet integers is false for the integer-indexed bracket `(4.2)`, whose
-  basis coordinates are all integers (`0` or `n - m`). Disproved by
-  `Papers.arxiv_2302_04044.exists_int_and_not_irrational_toFinsupp_witt_bracket_gen`.
-Downstream results not formalized (depend on refuted Section 6 Jordan identity claim,
-`Papers.arxiv_2302_04044.not_isCommJordan_truncatedQuasicrystalJordan` and
-`Papers.arxiv_2302_04044.not_isCommJordan_strictTruncatedQuasicrystalJordan_neg_one_two`): the
-Section 6 conclusion (`Final-3.2-Aperiodic-Algebras.tex:788-790`, `arXiv:2302.04044`) that the
-consecutive-element finite-dimensional truncation falls into Svinolupov's theorem's hypothesis
-(`[Sv93, Thm. 1.1]`) for generalized symmetries of the multifield KdV system `(6.1)` is omitted
-because the truncated algebra does not satisfy `IsCommJordan`. (Section 1 is introductory
-literature background, and the closing remark in `Final-3.2-Aperiodic-Algebras.tex:790` is an
-unproved heuristic physics expectation.)
 
 ## Formalization Notes
 
@@ -114,7 +71,9 @@ unproved heuristic physics expectation.)
    Counterexample: `Papers.arxiv_2302_04044.bracket_gen_jacobi_term_ne_add`; repaired Jacobi proof:
    `Papers.arxiv_2302_04044.quasicrystalLie_jacobi` (`Papers/arxiv_2302_04044/QuasicrystalLie.lean`).
 6. **Integrality of Witt structure constants (`Final-3.2-Aperiodic-Algebras.tex:538-540`, `arXiv:2302.04044`):**
-   Under `(4.2)`, $[L_n, L_m]$ has integer coordinates (`0` or `n - m`), and the basis map
+   The prose claim that the structure constants of $\mathfrak{W}(\mathcal{F}_{\alpha,\beta})$ are
+   generally irrational Dirichlet integers does not hold for the integer-indexed bracket `(4.2)`:
+   $[L_n, L_m]$ has integer coordinates (`0` or `n - m`), and the basis map
    `Papers.arxiv_2302_04044.quasicrystalLieLinearEquivAperiodicWitt` does not preserve the `(3.2)`
    vs `(4.2)` brackets (`Papers.arxiv_2302_04044.exists_int_and_not_irrational_toFinsupp_witt_bracket_gen`,
    `Papers.arxiv_2302_04044.not_map_lie_quasicrystalLieLinearEquivAperiodicWitt`); verified bracket
@@ -136,8 +95,15 @@ unproved heuristic physics expectation.)
    (`Papers.arxiv_2302_04044.QuasicrystalJordan.gen_mul_gen_mul_sq`,
    `Papers.arxiv_2302_04044.ExplicitQuasicrystalJordan.gen_mul_gen_mul_sq`,
    `Papers.arxiv_2302_04044.TruncatedQuasicrystalJordan.gen_mul_gen_mul_sq`,
-   `Papers.arxiv_2302_04044.StrictTruncatedQuasicrystalJordan.gen_mul_gen_mul_sq`), whereas
-   `IsCommJordan` fails on linear combinations over $\mathbb{R}$, disproved by
+   `Papers.arxiv_2302_04044.StrictTruncatedQuasicrystalJordan.gen_mul_gen_mul_sq`). However,
+   `IsCommJordan` fails on linear combinations over $\mathbb{R}$ for $\mathfrak{J}(\mathcal{F})$
+   and $\mathfrak{J}(\mathcal{F}_{\alpha,\beta})$ (e.g., at $a = L_0 + L_1$, $b = L_2$) as well as
+   for consecutive integer truncations under both truncation conventions: coordinate-projection
+   truncation (`TruncatedQuasicrystalJordan` on `[-1, 1]` at $a = L_0 + L_1$, $b = L_0$) and
+   all-or-nothing truncation (`StrictTruncatedQuasicrystalJordan`, setting $L_x \circ L_y = 0$ if
+   either $x \vdash y$ or $y \vdash x$ falls outside `[lo, hi]`, on `[-1, 2]` at $a = L_0 + L_1$,
+   $b = L_0$ and on `[-4, 4]` at $a = L_{-3} + L_{-2}$, $b = L_{-3}$). Disproved under standard
+   Lean axioms by
    `Papers.arxiv_2302_04044.not_isCommJordan_explicitQuasicrystalJordan_one_zero`,
    `Papers.arxiv_2302_04044.not_isCommJordan_explicitQuasicrystalJordan_zero_zero`,
    `Papers.arxiv_2302_04044.not_isCommJordan_explicitQuasicrystalJordan_half_zero`,
@@ -152,6 +118,15 @@ unproved heuristic physics expectation.)
    `Papers.arxiv_2302_04044.truncatedQuasicrystalJordan_nonvacuity`, and
    `Papers.arxiv_2302_04044.strictTruncatedQuasicrystalJordan_nonvacuity`
    (`Papers/arxiv_2302_04044/QuasicrystalJordanTruncation.lean`).
+   Downstream results not formalized (depend on the Section 6 Jordan identity claim,
+   `Papers.arxiv_2302_04044.not_isCommJordan_truncatedQuasicrystalJordan` and
+   `Papers.arxiv_2302_04044.not_isCommJordan_strictTruncatedQuasicrystalJordan_neg_one_two`): the
+   Section 6 conclusion (`Final-3.2-Aperiodic-Algebras.tex:788-790`, `arXiv:2302.04044`) that the
+   consecutive-element finite-dimensional truncation falls into Svinolupov's theorem's hypothesis
+   (`[Sv93, Thm. 1.1]`) for generalized symmetries of the multifield KdV system `(6.1)` is omitted
+   because the truncated algebra does not satisfy `IsCommJordan`. (Section 1 is introductory
+   literature background, and the closing remark in `Final-3.2-Aperiodic-Algebras.tex:790` is an
+   unproved heuristic physics expectation.)
 9. **Sign of integer part $n'$ (`Final-3.2-Aperiodic-Algebras.tex:688`, `arXiv:2302.04044`):**
    Line 668 defines $\mathcal{F}(n) = n' + \tau n$ (so $n' = \mathcal{F}(n) - \tau n$), whereas
    line 688 writes $n' = \tau n - \mathcal{F}(n)$. Counterexample:

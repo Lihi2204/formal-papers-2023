@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Frieze, Wesley Pegden, "The Bright
-   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v2,
+   Side of Simple Heuristics for the TSP", arXiv:2310.03222, https://arxiv.org/abs/2310.03222v1,
    DOI: https://doi.org/10.37236/12651. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2310_03222.Greedy
 
 Formalization of the deterministic worst-case `O(n ^ (1 - 1 / d))` tour-length upper bound for both
 the Nearest-Neighbor and Greedy Traveling Salesperson heuristics on metrically bounded `d`-Ahlfors
-regular spaces (`1 < d`) for `arXiv:2310.03222v2` (*"The Bright Side of Simple Heuristics for the
+regular spaces (`1 < d`) for `arXiv:2310.03222v1` (*"The Bright Side of Simple Heuristics for the
 TSP"* by Alan Frieze and Wesley Pegden).
 
 Following `main.tex:219-248`, the proof proceeds in four stages:
@@ -54,18 +54,18 @@ Following `main.tex:219-248`, the proof proceeds in four stages:
 
 ## Source correspondence
 
-* `main.tex:219-225` (`arXiv:2310.03222v2`): `IsStarBallFamily`, `IsStarBallFamily.min_le_dist`,
+* `main.tex:219-225` (`arXiv:2310.03222v1`): `IsStarBallFamily`, `IsStarBallFamily.min_le_dist`,
   `IsNearestNeighborTour.isStarBallFamily`, `IsGreedyTour.isStarBallFamily`.
-* `\eqref{e.ballbound}` (`main.tex:230-236`, `arXiv:2310.03222v2`): `dyadicShell`,
+* `\eqref{e.ballbound}` (`main.tex:230-236`, `arXiv:2310.03222v1`): `dyadicShell`,
   `pairwiseDisjoint_half_balls_dyadicShell`, `card_dyadicShell_le`.
-* `\label{t.NN}` (`main.tex:172-174, 212-248`, `arXiv:2310.03222v2`):
+* `\label{t.NN}` (`main.tex:172-174, 212-248`, `arXiv:2310.03222v1`):
   `sum_radii_le_of_isStarBallFamily`, `theorem2_heuristics_upper_bound`,
   `theorem2_heuristics_upper_bound_ahlfors`.
 
 ## Formalization Notes
 
 Two standing hypotheses used in the proof of `\label{t.NN}` (`main.tex:212-248` on
-`arXiv:2310.03222v2`) are omitted from the formal display of `\label{t.NN}` (`main.tex:172-174`):
+`arXiv:2310.03222v1`) are omitted from the formal display of `\label{t.NN}` (`main.tex:172-174`):
 1. **`1 < d`**: stated in the abstract and surrounding prose (`main.tex:148, 156, 243`) and used in
    the geometric-series bound with factor `1 / (2 ^ (d - 1) - 1)` (`main.tex:240`).
 2. **`[IsFiniteMeasure μ]`**: used in `\eqref{e.ballbound}` (`main.tex:233-235`) when bounding the

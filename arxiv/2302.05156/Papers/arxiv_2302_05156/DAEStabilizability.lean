@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Achim Ilchmann, Jonas Kirchhoff, Manuel
    Schaller, "Port-Hamiltonian descriptor systems are relative generically controllable and
-   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v1, DOI:
+   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v2, DOI:
    https://doi.org/10.1007/s00498-024-00392-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import PaperLib.Optimization.Control.Riccati.ContinuousExistence
 /-!
 # Algebraic Characterizations of Stabilizability for Descriptor Systems
 
-This module proves Proposition 2.2 (`Prop:Stab`) of `arXiv:2302.05156v1` (Ilchmann, Kirchhoff,
+This module proves Proposition 2.2 (`Prop:Stab`) of `arXiv:2302.05156v2` (Ilchmann, Kirchhoff,
 and Schaller, *Port-Hamiltonian descriptor systems are relative generically controllable and
 stabilizable*), establishing closed-right-half-plane Hautus rank equivalences over `[RCLike 𝕜]` for
 complete, strong, and behavioural stabilizability of linear differential-algebraic systems.
@@ -965,7 +965,7 @@ private theorem isCompletelyStabilizable_full_trajectories {E A : Matrix (Fin �
   · exact tendsto_mulVec_atTop_zero Q hy_lim
   · simpa using hv_lim.add (tendsto_mulVec_atTop_zero (-(F₀ * Q)) hy_lim)
 
-/-- **Proposition 2.2(i)** (`Prop:Stab`, `arXiv:2302.05156v1`): `(E, A, B)` is completely
+/-- **Proposition 2.2(i)** (`Prop:Stab`, `arXiv:2302.05156v2`): `(E, A, B)` is completely
 stabilizable if and only if `rk [E, B] = rk [E, A, B]` and `rk [λ E - A, B] = rk [E, A, B]` for
 all `λ ∈ cl(ℂ_+)`. -/
 theorem isCompletelyStabilizable_iff_rank (E A : Matrix (Fin ℓ) (Fin n) 𝕜)
@@ -989,7 +989,7 @@ theorem isCompletelyStabilizable_iff_rank (E A : Matrix (Fin ℓ) (Fin n) 𝕜)
       exact ⟨(x, u), hbeh, hx_cont.continuousAt, hx0,
         tendsto_eLpNorm_atTop_zero_of_tendsto_zero hx_cont hx_lim⟩⟩
 
-/-- **Proposition 2.2(ii)** (`Prop:Stab`, `arXiv:2302.05156v1`): `(E, A, B)` is strongly
+/-- **Proposition 2.2(ii)** (`Prop:Stab`, `arXiv:2302.05156v2`): `(E, A, B)` is strongly
 stabilizable if and only if `rk [E, A Z, B] = rk [E, A, B]` for every kernel basis matrix `Z` and
 `rk [λ E - A, B] = rk [E, A, B]` for all `λ ∈ cl(ℂ_+)`. -/
 theorem isStronglyStabilizable_iff_rank (E A : Matrix (Fin ℓ) (Fin n) 𝕜)
@@ -1146,7 +1146,7 @@ private lemma isBehaviourallyStabilizable_iff_rank_aux :
           rw [hpC z, hpR]; constructor <;> intro h <;> omega
       · exact isBehaviourallyStabilizable_iff_of_freelyInitializable heq
 
-/-- **Proposition 2.2(iii)** (`Prop:Stab`, `arXiv:2302.05156v1`): `(E, A, B)` is behaviourally
+/-- **Proposition 2.2(iii)** (`Prop:Stab`, `arXiv:2302.05156v2`): `(E, A, B)` is behaviourally
 stabilizable if and only if `rk_ℂ [λ E - A, B] = rk_{𝕜(x)} [x E - A, B]` for all
 `λ ∈ cl(ℂ_+)`. -/
 theorem isBehaviourallyStabilizable_iff_rank (E A : Matrix (Fin ℓ) (Fin n) 𝕜)

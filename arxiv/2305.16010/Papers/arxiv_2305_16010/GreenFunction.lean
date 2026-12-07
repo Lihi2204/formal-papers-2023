@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the solution of the
    Kolmogorov-Feller equation arising in the model of biological evolution", arXiv:2305.16010
-   (v1), https://arxiv.org/abs/2305.16010v1. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2305.16010v2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Laplace PDE, Series Representation, and Inhomogeneous PDE for the Green's Function
 
 Formalization of Sections 2.1–2.2 of Olga S. Rozanova, *"On the solution of the Kolmogorov-Feller
-equation arising in the model of biological evolution"*, `arXiv:2305.16010v1`
+equation arising in the model of biological evolution"*, `arXiv:2305.16010v2`
 (`Vestnik_eng.tex`, lines 166–207), under standard Lean axioms:
 
 * Laplace transform of `kfOperator`, repaired Laplace PDE, initial data, and

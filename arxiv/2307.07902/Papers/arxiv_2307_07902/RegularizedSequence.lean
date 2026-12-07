@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "On the regularization of
-   sequences and associated weight functions", arXiv:2307.07902 (v1),
+   sequences and associated weight functions", arXiv:2307.07902 (v3),
    https://arxiv.org/abs/2307.07902, DOI: https://doi.org/10.36045/j.bbms.230808. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Formalization of Sections 5.5, 5.6, and 5.9 (together with trace stability from Section 5.8) of
 Gerhard Schindl, *"On the regularization of sequences and associated weight functions"*
-(`arXiv:2307.07902v1`) under standard Lean axioms, together with counterexamples and sharp repairs
+(`arXiv:2307.07902v3`) under standard Lean axioms, together with counterexamples and sharp repairs
 for the Section 5.5 and Section 5.6 discrepancies (Errata 3 and 4).
 
 ## Main declarations
@@ -50,20 +50,20 @@ for the Section 5.5 and Section 5.6 discrepancies (Errata 3 and 4).
 
 ## Source correspondence
 
-* `arXiv:2307.07902v1`, Section 5.9 (`\label{regsequfromtracesect}`, L1104–1155): reconstruction
+* `arXiv:2307.07902v3`, Section 5.9 (`\label{regsequfromtracesect}`, L1104–1155): reconstruction
   of `a^φ` from `A^φ`.
-* `arXiv:2307.07902v1`, Section 5.5 (`\label{defregsect}`,
+* `arXiv:2307.07902v3`, Section 5.5 (`\label{defregsect}`,
   L912–973) and Section 5.8 (`\label{tracefctstable}`, L1098–1103): line set `𝓛`, `(α)`–`(γ)`,
   and trace stability.
-* `arXiv:2307.07902v1`, Section 5.6 (`\label{comparisonregequ}`, L974–988): comparison between
+* `arXiv:2307.07902v3`, Section 5.6 (`\label{comparisonregequ}`, L974–988): comparison between
   regularizing functions.
 
 ## Formalization Notes
 
-* `arXiv:2307.07902v1`, Section 5.5, property `(γ)` (L944, L972): claims `a^φ_p = a_p` iff `p` is
+* `arXiv:2307.07902v3`, Section 5.5, property `(γ)` (L944, L972): claims `a^φ_p = a_p` iff `p` is
   a principal index, which fails when an intermediate `S_p` lies on a limiting jump segment `L_i`
   above a discontinuity index; see `discontinuityEqualCounterexample_props`.
-* `arXiv:2307.07902v1`, Section 5.6, Eq. `(5.7)` (`\label{comparisonregequ}`, L981–984): claims
+* `arXiv:2307.07902v3`, Section 5.6, Eq. `(5.7)` (`\label{comparisonregequ}`, L981–984): claims
   `a^c ≤ a^φ ≤ a` unconditionally, which fails when `blowupPoint φ < slopeLiminf a`; see
   `regularizedSeq_sqSeq_inv_sub_zero` and `IsRegularizingFun.convexMinorant_le_regularizedSeq`.
 -/

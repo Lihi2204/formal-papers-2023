@@ -1,14 +1,16 @@
-# Consensus Graph-Based Multi-View Clustering Using Low-Rank Non-Convex Norm (`arXiv:2312.11157v1`)
+# Consensus Graph-Based Multi-View Clustering Using Low-Rank Non-Convex Norm (`arXiv:2312.11157v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record four minor statement and notation discrepancies identified in the compiled LaTeX source (`Main.tex`) of Alaeddine Zahir, Khalide Jbilou, and Ahmed Ratnani, *"A low-rank non-convex norm method for multiview graph clustering"* (`arXiv:2312.11157v1`), together with compiling Lean counterexamples on genuine carriers and sharp amended formulations in [`ErrataWitnesses.lean`](Papers/arxiv_2312_11157/ErrataWitnesses.lean).
+The notes below record four minor statement and notation discrepancies identified in the compiled LaTeX source (`Main.tex`) of Alaeddine Zahir, Khalide Jbilou, and Ahmed Ratnani, *"A low-rank non-convex norm method for multiview graph clustering"* (`arXiv:2312.11157v2`), together with compiling Lean counterexamples on genuine carriers and sharp amended formulations in [`ErrataWitnesses.lean`](Papers/arxiv_2312_11157/ErrataWitnesses.lean).
 
 ---
 
 ### 1. Sum of Smallest Laplacian Eigenvalues vs. Exact Laplacian Rank
 
-- **Source location**: `Main.tex` (`arXiv:2312.11157v1`), Section 4.4, line 258:
+- **Source location**: `Main.tex` (`arXiv:2312.11157v2`), Section 4.4, line 258:
   > *"Since, $\sum_{i=1}^c \mathbf{v}_i(L_U)=0$ is equivalent to $\operatorname{rank}(L_U)=n-c$, where $\mathbf{v}_i$ corresponds to the i-th smallest eigenvalue."*
 - **Note**: For a positive-semidefinite graph Laplacian $L_S \in \mathbb{R}^{n \times n}$ and $c \le n$, all eigenvalues $\mathbf{v}_1(L_S) \le \dots \le \mathbf{v}_n(L_S)$ are nonnegative, so $\sum_{i=1}^c \mathbf{v}_i(L_S) = 0$ holds if and only if at least $c$ eigenvalues vanish, i.e. $\operatorname{rank}(L_S) \le n - c$ (at least $c$ connected components). When the graph has strictly more than $c$ connected components, $\sum_{i=1}^c \mathbf{v}_i(L_S) = 0$ still holds while $\operatorname{rank}(L_S) < n - c$.
 - **Counterexample & repair ([`ErrataWitnesses.lean`](Papers/arxiv_2312_11157/ErrataWitnesses.lean))**:
@@ -19,7 +21,7 @@ The notes below record four minor statement and notation discrepancies identifie
 
 ### 2. Asymptotic Limits of the Tensor t-Gamma Quasi-Norm
 
-- **Source location**: `Main.tex` (`arXiv:2312.11157v1`), Section 4.3, lines 159–160 (cf. Section 2, unnumbered display equation on line 98):
+- **Source location**: `Main.tex` (`arXiv:2312.11157v2`), Section 4.3, lines 159–160 (cf. Section 2, unnumbered display equation on line 98):
   > *"its limits are exactly the tubal rank when $\gamma \to 0$, and the tensor nuclear norm when $\gamma \to +\infty$."*
 - **Note**: With the $1 / N_3$ normalization in Section 2 (unnumbered display equation on line 98), $\|\mathcal{X}\|_{t-\gamma} = \frac{1}{N_3} \sum_{n_3=1}^{N_3} \|\widetilde{X}^{(n_3)}\|_\gamma$, each positive singular value $\sigma_i(\widetilde{X}^{(k)}) > 0$ contributes $(1 + \gamma)\sigma_i / (\gamma + \sigma_i) \to 1$ as $\gamma \to 0^+$ and $\to \sigma_i$ as $\gamma \to +\infty$. Consequently:
   1. As $\gamma \to 0^+$, $\|\mathcal{X}\|_{t-\gamma}$ converges to the **tensor average rank** $\operatorname{rank}_{\mathrm{a}}(\mathcal{X}) = \frac{1}{N_3} \sum_{k=1}^{N_3} \operatorname{rank}(\widetilde{X}^{(k)})$, which coincides with the tubal rank $\operatorname{rank}_{\mathrm{t}}(\mathcal{X}) = \max_k \operatorname{rank}(\widetilde{X}^{(k)})$ only when all mode-3 Fourier slices have equal rank.
@@ -32,7 +34,7 @@ The notes below record four minor statement and notation discrepancies identifie
 
 ### 3. Exponent in the Normalized Affinity Formula
 
-- **Source location**: `Main.tex` (`arXiv:2312.11157v1`), Section 3 Eq. (5) (line 133) and Section 4.4 (lines 229–232):
+- **Source location**: `Main.tex` (`arXiv:2312.11157v2`), Section 3 Eq. (5) (line 133) and Section 4.4 (lines 229–232):
   > *$A^{(v)}=D^{(v)^{-0.5}}S^{(v)}D^{(v)^{0.5}}$ ... "since $H^{(v)}$ is symmetric"*
 - **Note**: Because of the positive exponent $+0.5$ on the right factor $D^{(v)^{0.5}}$, $A^{(v)} = D^{(v)^{-0.5}} S^{(v)} D^{(v)^{0.5}}$ is not symmetric in general even when $S^{(v)}$ is symmetric with positive degrees, which prevents $H^{(v)} = \lambda A^{(v)} + \frac{1}{2} P^{(v)}(\mathcal{T}(:,v,:) + \mathcal{T}(:,v,:)^\top) P^{(v)} - \frac{1}{2} P^{(v)} \overline{F}^{(v)} \overline{F}^{(v)\top} P^{(v)}$ from being symmetric. Using the symmetric normalization $A^{(v)} = D^{(v)^{-0.5}} S^{(v)} D^{(v)^{-0.5}}$ restores symmetry of both $A^{(v)}$ and $H^{(v)}$.
 - **Counterexample & repair ([`ErrataWitnesses.lean`](Papers/arxiv_2312_11157/ErrataWitnesses.lean))**:
@@ -43,7 +45,7 @@ The notes below record four minor statement and notation discrepancies identifie
 
 ### 4. Simplex Penalty Exponent and Regularization Scaling in Graph Learning Subproblems
 
-- **Source location**: `Main.tex` (`arXiv:2312.11157v1`), Section 3 Eq. (3) (line 116), Section 4.4 Eq. (8) (line 181), and Section 4.4 Eqs. (18) (line 261), (19) (lines 271–275), and (20) (line 278):
+- **Source location**: `Main.tex` (`arXiv:2312.11157v2`), Section 3 Eq. (3) (line 116), Section 4.4 Eq. (8) (line 181), and Section 4.4 Eqs. (18) (line 261), (19) (lines 271–275), and (20) (line 278):
   > *Eq. (3): $\min_{\mathbf{s}_i} \sum_{j=1}^n \|\mathbf{x}_i^{(v)} - \mathbf{x}_j^{(v)}\|_2^2 S_{ij}^{(v)} + \gamma s_{ij}$; Eq. (18): $\min_{S, Q} \sum_{j=1}^n (\sum_{v=1}^V \|\overline{\mathbf{f}}_i^{(v)} - \overline{\mathbf{f}}_j^{(v)}\|_2^2 S_{ij}^{(v)} + \gamma s_{ij}) + \lambda \operatorname{Tr}(Q^\top L_S Q)$; Eq. (19): $\min_{s_i} \|s_i + \frac{1}{2 V \gamma} d_i\|_2^2$, with $d_{i,j} = \lambda \|\mathbf{q}_i - \mathbf{q}_j\|_2^2 + \sum_{v=1}^V \|\overline{\mathbf{f}}_i^{(v)} - \overline{\mathbf{f}}_j^{(v)}\|_2^2$, and Eq. (20): $s_{ij} = \bigl(-\frac{d_{ij}}{2\gamma} + \eta_i\bigr)_+$*.
 - **Note**:
   1. Both Eq. (3) and Eq. (18) print a linear term $+\gamma s_{ij}$ on the probability simplex $\sum_{j=1}^n s_{ij} = 1$ (and Eq. (18) also omits the outer sum $\sum_{i=1}^n$ and writes $S_{ij}^{(v)}$ in place of $s_{ij}$). On the simplex, $\sum_{j=1}^n \gamma s_{ij} = \gamma$ is constant, so the water-filling updates in Eq. (8) and Eq. (20) minimize the quadratic penalty $+\gamma s_{ij}^2$ rather than linear $+\gamma s_{ij}$.
@@ -59,16 +61,16 @@ The notes below record four minor statement and notation discrepancies identifie
 - **Title**: *A low-rank non-convex norm method for multiview graph clustering*
 - **Author(s)**: Alaeddine Zahir, Khalide Jbilou, Ahmed Ratnani
 - **Copyright**: Copyright © 2023 Alaeddine Zahir, Khalide Jbilou, Ahmed Ratnani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.11157 (`arXiv:2312.11157v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2312.11157 (`arXiv:2312.11157v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This directory contains a Lean 4 formalization of the mathematical theory, optimization models, alternating subproblem solvers, spectral graph characterizations, and iterative algorithms in Alaeddine Zahir, Khalide Jbilou, and Ahmed Ratnani, *"A low-rank non-convex norm method for multiview graph clustering"* (`arXiv:2312.11157v1`), proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a Lean 4 formalization of the mathematical theory, optimization models, alternating subproblem solvers, spectral graph characterizations, and iterative algorithms in Alaeddine Zahir, Khalide Jbilou, and Ahmed Ratnani, *"A low-rank non-convex norm method for multiview graph clustering"* (`arXiv:2312.11157v2`), proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
-All mathematical definitions, objectives, subproblem derivations, Theorem 4.1, and Algorithms 1 and 2 from Sections 2, 3, and 4.1–4.5 of `arXiv:2312.11157v1` are formalized. Section 5 of the paper reports empirical clustering metrics and runtime plots on benchmark datasets (`100Leaves`, `3Sources`, `HW`) and contains no mathematical theorems. Four minor formula discrepancies in `arXiv:2312.11157v1` are analyzed with compiling Lean counterexamples and sharp amended theorems in `## Formalization Notes` and [`ErrataWitnesses.lean`](Papers/arxiv_2312_11157/ErrataWitnesses.lean).
+All mathematical definitions, objectives, subproblem derivations, Theorem 4.1, and Algorithms 1 and 2 from Sections 2, 3, and 4.1–4.5 of `arXiv:2312.11157v2` are formalized. Section 5 of the paper reports empirical clustering metrics and runtime plots on benchmark datasets (`100Leaves`, `3Sources`, `HW`) and contains no mathematical theorems. Four minor formula discrepancies in `arXiv:2312.11157v2` are analyzed with compiling Lean counterexamples and sharp amended theorems in `## Formalization Notes` and [`ErrataWitnesses.lean`](Papers/arxiv_2312_11157/ErrataWitnesses.lean).
 
 ## Module Structure
 

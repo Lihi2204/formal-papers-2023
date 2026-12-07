@@ -1,5 +1,7 @@
 # Distributed Video Coding Based on Polar Codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Grigorii Trofimiuk, Evgeny Belyaev, and Peter Trifonov, *Distributed Video Coding Based on Polar Codes*, IEEE Communications Letters, vol. 27, no. 3, pp. 836–840, 2023 (`arXiv:2301.07566v1`).
 
 ## Source & Attribution

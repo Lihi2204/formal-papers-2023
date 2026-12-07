@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Dobson, "Models, metrics, and their
-   formulas for typical electric power system resilience events", arXiv:2303.07930 (v1),
+   formulas for typical electric power system resilience events", arXiv:2303.07930 (v2),
    https://arxiv.org/abs/2303.07930, DOI: https://doi.org/10.1109/TPWRS.2023.3300125. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Lognormal Rate Restore Process and Typical Resilience Event Example
 
 Formalizes Section III-B (`Lognormal rate restore process`) and Section V (`Typical resilience
-event example`) of Dobson (`arXiv:2303.07930v1`): the shifted lognormal restoration density and
+event example`) of Dobson (`arXiv:2303.07930v2`): the shifted lognormal restoration density and
 cumulative curve, mean restoration time, area metric $\overline{A}$, inflection point
 $t_{\mathrm{inflect}} = r_a + e^{\mu - \sigma^2}$, second-derivative convexity/concavity
 analysis, local minimum time $t_*$ via the quadratic log-equation, exact nadir metric
@@ -48,7 +48,7 @@ American NERC TADS transmission event parameters.
 
 ## Source correspondence
 
-* `relatemetricsARXIV2.tex` (`arXiv:2303.07930v1`), Section III-B,
+* `relatemetricsARXIV2.tex` (`arXiv:2303.07930v2`), Section III-B,
   Equations `(averageRlognormal)`, `(areaRlognormal)`, `(202)`, `(210)`, `(tNlognormal0)`,
   `(tNlognormal)`, `(238)`, `(242)`, and Section V, lines 314–341.
 -/

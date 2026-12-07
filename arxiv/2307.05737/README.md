@@ -1,5 +1,7 @@
 # D'Alembert-Lagrange Principle for Point Masses Yields Weighted Balancing Unit Vectors in $\mathbb{R}^3$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Anastasios N. Zachos, *D'Alembert-Lagrange principle for point masses yields a system of weighted balancing unit vectors in the three dimensional Euclidean Space* (`arXiv:2307.05737v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

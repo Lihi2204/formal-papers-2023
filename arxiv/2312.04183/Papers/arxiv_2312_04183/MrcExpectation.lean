@@ -26,10 +26,10 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 /-!
 # Expected Soft-Estimated Symbols with MRC, Proposition 1, and Appendix A
 
-Formalizes Section III-A (Theorem 1 `\label{thm:main}`, Eqs. `\eqref{eq:Ex MRC}`,
-`\eqref{eq:Crrp}`), quantized pilot covariance (Eq. `\eqref{eq:Crp}` and i.i.d. Rayleigh form
-`\eqref{eq:Phi}`), and Appendix A (`\label{sec:App A}`, Proposition 1 `\label{prop1}` / Eq.
-`\eqref{Prepos}`, channel whitening, and sign cross-correlation symmetries) of Amin Radbord,
+Formalizes Section III-A (Theorem 1 Eqs. (18),
+(20)), quantized pilot covariance (Eq. (19) and i.i.d. Rayleigh form
+Eq. (70)), and Appendix A (Proposition 1 / Eq.
+(51), channel whitening, and sign cross-correlation symmetries) of Amin Radbord,
 Italo Atzeni, and Antti Tölli, *"Enhanced Uplink Data Detection for Massive MIMO with 1-Bit ADCs:
 Analysis and Joint Detection"* (`arXiv:2312.04183v3`).
 
@@ -38,8 +38,8 @@ Analysis and Joint Detection"* (`arXiv:2312.04183v3`).
 * `Papers.«arxiv-2312.04183».ae_dotProduct_ne_zero_multivariateGaussian`,
   `Papers.«arxiv-2312.04183».integrable_sign_dotProduct_mul_sign_dotProduct_multivariateGaussian`,
   `Papers.«arxiv-2312.04183».integral_sign_dotProduct_mul_sign_dotProduct_multivariateGaussian`:
-  almost-sure nonvanishing, integrability, and Proposition 1 (`\label{prop1}`, Eq.
-  `\eqref{Prepos}`).
+  almost-sure nonvanishing, integrability, and Proposition 1 (Eq.
+  (51)).
 * `Papers.«arxiv-2312.04183».ChannelNoiseIdx`,
   `Papers.«arxiv-2312.04183».map_whitened_properComplexGaussianMeasure_eq_channelNoiseLaw`:
   joint $\mathcal{CN}(\mathbf{0}, \mathbf{I})$ whitening via $\mathbf{C}_{\mathbf{h}}^{1/2}$.
@@ -47,8 +47,8 @@ Analysis and Joint Detection"* (`arXiv:2312.04183v3`).
   `Papers.«arxiv-2312.04183».integral_sign_data_im_mul_pilot_re_eq_neg_re_mul_im`,
   `Papers.«arxiv-2312.04183».integral_sign_pilot_re_mul_pilot_re_eq_im_mul_im`,
   `Papers.«arxiv-2312.04183».integral_sign_pilot_re_mul_pilot_im_eq_neg_im_mul_re`:
-  Appendix A sign cross-correlation symmetries (`\eqref{eq:Er_m rp_n,u (1)}`,
-  `\eqref{eq:Erp_mu rp_nv (1)}`).
+  Appendix A sign cross-correlation symmetries (Eq. (53),
+  (63)).
 * `Papers.«arxiv-2312.04183».integrable_quantizedPilotVec_mul_star`,
   `Papers.«arxiv-2312.04183».integral_quantizedPilotVec_mul_star_eq_closedForm`,
   `Papers.«arxiv-2312.04183».integral_quantizedPilotVec_mul_star_iidRayleigh`,
@@ -59,7 +59,7 @@ Analysis and Joint Detection"* (`arXiv:2312.04183v3`).
 * `Papers.«arxiv-2312.04183».expectedSoftSymbolMRC`,
   `Papers.«arxiv-2312.04183».expectedSoftSymbolMRC_eq_formula`,
   `Papers.«arxiv-2312.04183».expectedSoftSymbolMRC_canonical_eq_formula`:
-  Theorem 1 (`\label{thm:main}`, Eq. `\eqref{eq:Ex MRC}`).
+  Theorem 1 (Eq. (18)).
 * `Papers.«arxiv-2312.04183».witnessChannelCov`, `Papers.«arxiv-2312.04183».witnessPilotMat`,
   `Papers.«arxiv-2312.04183».witnessTransmitVec`,
   `Papers.«arxiv-2312.04183».mrcExpectation_nonvacuity_witness`:
@@ -136,7 +136,7 @@ theorem integrable_sign_dotProduct_mul_sign_dotProduct_multivariateGaussian
     nlinarith [abs_sign_le_one (a₁ ⬝ᵥ z.ofLp), abs_sign_le_one (a₂ ⬝ᵥ z.ofLp),
       abs_nonneg (Real.sign (a₁ ⬝ᵥ z.ofLp)), abs_nonneg (Real.sign (a₂ ⬝ᵥ z.ofLp))]
 
-/-- **Proposition 1 (`\label{prop1}`, Eq. `\eqref{Prepos}`)**: for
+/-- **Proposition 1 (Eq. (51))**: for
 $\boldsymbol{\zeta} \sim \mathcal{N}(\mathbf{0}, \gamma \mathbf{I})$ with $\gamma > 0$ and
 nonzero $\mathbf{a}_1, \mathbf{a}_2 \in \mathbb{R}^N$,
 $\mathbb{E}[\mathrm{sgn}(\mathbf{a}_1^{\mathrm{T}} \boldsymbol{\zeta})\,
@@ -802,7 +802,7 @@ theorem integral_sign_pilot_re_mul_pilot_im_eq_neg_im_mul_re {K_idx M_idx τ_idx
     (receivedPilotVec_whitened_eq_linSignal ρ _ P v n)]
 
 /-- **Closed-form cross-covariance $\mathbf{C}_{\mathbf{r}\mathbf{r}_{\mathrm{p}}}$** (Eq.
-`\eqref{eq:Crrp}`): for $\rho \ge 0$, PSD channel covariances $\mathbf{C}_{\mathbf{h}_k}$, and
+(20)): for $\rho \ge 0$, PSD channel covariances $\mathbf{C}_{\mathbf{h}_k}$, and
 unit-modulus pilots $|P_{u,k}|^2 = 1$,
 $\mathbb{E}[r_m r_{\mathrm{p}, (u, n)}^*] = (\rho K + 1) (\Omega(\Re[\eta_{m, n, u}]) +
 j\,\Omega(\Im[\eta_{m, n, u}]))$. -/
@@ -851,7 +851,7 @@ theorem integral_quantizedDataVec_mul_star_quantizedPilotVec_eq_closedForm
   rw [← heta, Complex.div_ofReal_re, Complex.div_ofReal_im]
 
 /-- **Closed-form quantized pilot covariance $\mathbf{C}_{\mathbf{r}_{\mathrm{p}}}$** (Eq.
-`\eqref{eq:Crp}`): for $\rho \ge 0$, PSD channel covariances $\mathbf{C}_{\mathbf{h}_k}$, and
+(19)): for $\rho \ge 0$, PSD channel covariances $\mathbf{C}_{\mathbf{h}_k}$, and
 unit-modulus pilots $|P_{u,k}|^2 = 1$,
 $\mathbb{E}[r_{\mathrm{p}, p} r_{\mathrm{p}, q}^*] = [\mathbf{C}_{\mathbf{r}_{\mathrm{p}}}]_{p,q}$.
 -/
@@ -931,7 +931,7 @@ theorem integral_quantizedPilotVec_mul_star_eq_closedForm
       -(zetaParam ρ C_h P m n u v).im by simp] at him
     dsimp only; rw [← omegaArcsin_neg, ← hre, ← him]
 
-/-- **i.i.d. Rayleigh quantized pilot covariance** (Appendix B, Eq. `\eqref{eq:Phi}`): when
+/-- **i.i.d. Rayleigh quantized pilot covariance** (Appendix B, Eq. (70)): when
 $\mathbf{C}_{\mathbf{h}_k} = \mathbf{I}_M$, $\rho \ge 0$, and $\sum_k |P_{u,k}|^2 = K$,
 $\mathbb{E}[r_{\mathrm{p},(u,m)} r_{\mathrm{p},(v,n)}^*]$ vanishes for $m \neq n$, equals
 $\rho K + 1$ for $(u,m) = (v,n)$, and equals $(\rho K + 1)(\Omega(\dots) - j\Omega(\dots))$ for
@@ -1097,7 +1097,7 @@ private lemma softEstimatedUE_mrc_blmmse_expand (ρ : ℝ) {M_idx K_idx τ_idx :
           (C_rp⁻¹ * A_p * (kroneckerPilotUE M_idx P k).map star * C_h k) p m *
             (r m * star (r_p p)) := by rw [hMk_conj]
 
-/-- **Theorem 1 (`\label{thm:main}`, Eq. `\eqref{eq:Ex MRC}`)**: for $\rho \ge 0$, PSD channel
+/-- **Theorem 1 (Eq. (18))**: for $\rho \ge 0$, PSD channel
 covariances $\mathbf{C}_{\mathbf{h}_k}$, unit-modulus pilots $|P_{u,k}|^2 = 1$, and Hermitian
 $\mathbf{A}_{\mathrm{p}}, \mathbf{C}_{\mathbf{r}_{\mathrm{p}}}$,
 $\mathsf{E}_k^{(\mathrm{MRC})}(\mathbf{x}, \mathbf{P}) =
@@ -1169,7 +1169,7 @@ theorem expectedSoftSymbolMRC_eq_formula_trace_comm
           (C_rp⁻¹ * A_p * (kroneckerPilotUE M_idx P k).map star * C_h k)) := by
   rw [expectedSoftSymbolMRC_eq_formula hρ K hC hP hA hCrp x k, Matrix.trace_mul_comm]
 
-/-- Specialization of Theorem 1 (`\label{thm:main}`, Eq. `\eqref{eq:Ex MRC}`) with
+/-- Specialization of Theorem 1 (Eq. (18)) with
 `pilotBussgangGain` and `quantizedPilotCovClosedForm`. -/
 theorem expectedSoftSymbolMRC_canonical_eq_formula
     {ρ : ℝ} (hρ : 0 ≤ ρ) (K : ℕ) {M_idx K_idx τ_idx : Type*}
@@ -1395,7 +1395,7 @@ theorem posDef_quantizedPilotCovClosedForm_witness :
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
   rw [hsplit]; norm_num; linarith
 
-/-- Intended-domain non-vacuity witness for Theorem 1 (`\label{thm:main}`): at $\rho = 1$,
+/-- Intended-domain non-vacuity witness for Theorem 1: at $\rho = 1$,
 $K = M = \tau = 2$, `witnessChannelCov`, `witnessPilotMat`, and `witnessTransmitVec` jointly satisfy
 all hypotheses of Theorem 1 with non-diagonal complex Hermitian covariances,
 $\mathbf{C}_{\mathbf{r}_{\mathrm{p}}}$ is positive definite (hence invertible), and the Theorem 1

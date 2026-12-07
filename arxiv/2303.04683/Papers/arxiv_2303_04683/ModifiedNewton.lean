@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Zhao, Xinyu Zhou, Yang Li, Liangxin
    Qian, "Optimizing Utility-Energy Efficiency for the Metaverse over Wireless Networks under
-   Physical Layer Security", arXiv:2303.04683 (v1), https://arxiv.org/abs/2303.04683. Original
+   Physical Layer Security", arXiv:2303.04683 (v2), https://arxiv.org/abs/2303.04683. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the second half of Section 5.1 (`\label{secTransforming}`, lines 1350–1453),
 Section 5.2 (`\label{secproveP1v2}`, lines 1455–1564), and Appendix A (`\label{appbothequal}`,
-lines 2846–2959) of `arXiv:2303.04683v1`:
+lines 2846–2959) of `arXiv:2303.04683v2`:
 
 1. **Residual Vector and Parametric Fixed-Point Conditions (§5.1)**:
    `FDMANetwork.phi1`, `FDMANetwork.phi2`, `FDMANetwork.phiEqZero_iff`,

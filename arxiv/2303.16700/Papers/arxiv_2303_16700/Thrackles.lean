@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    "Disjointness graphs of segments in R^2 are almost all hamiltonian",
-   arXiv:2303.16700 (v1), https://arxiv.org/abs/2303.16700v1.
+   arXiv:2303.16700 (v2), https://arxiv.org/abs/2303.16700v2.
    Copyright (c) 2023 J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -19,7 +19,7 @@ public import Papers.arxiv_2303_16700.SegmentGraphs
 Geometric thrackles, independence numbers, and the vertex-connectivity lower bound function and
 minimum-degree bound for the edge disjointness graph $D(P)$, adapted from Section 2 of J. Leaños,
 Christophe Ndjatchi, and L. M. Ríos-Castro, *Disjointness graphs of segments in $\mathbb{R}^2$ are
-almost all hamiltonian* (`arXiv:2303.16700v1`).
+almost all hamiltonian* (`arXiv:2303.16700v2`).
 
 ## Main declarations
 

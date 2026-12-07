@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabian Schaipp, Robert M. Gower, Michael
-   Ulbrich, "A Stochastic Proximal Polyak Step Size", arXiv:2301.04935 (v1),
-   https://arxiv.org/abs/2301.04935v1. Original paper copyright (c) 2023 the author(s), licensed
+   Ulbrich, "A Stochastic Proximal Polyak Step Size", arXiv:2301.04935 (v2),
+   https://arxiv.org/abs/2301.04935v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -44,14 +44,14 @@ step-size iterations on weakly convex composite objectives `TauCeti.erealComposi
 ## Source correspondence
 
 Fabian Schaipp, Robert M. Gower, and Michael Ulbrich, *"A Stochastic Proximal Polyak Step Size"*,
-`arXiv:2301.04935v1`: Section 4.3.2 (`thm:exact-nonconv-reg`,
+`arXiv:2301.04935v2`: Section 4.3.2 (`thm:exact-nonconv-reg`,
 `eqn:moreau-env-recurse-reg`, min-iterate and uniform-iterate rates) and Appendix A.3 (proof of
 `thm:exact-nonconv-reg`). Composite objectives reuse `TauCeti.erealCompositeObj` and
 `TauCeti.compositeObj`.
 
 ## Formalization Notes
 
-In `arXiv:2301.04935v1`, Appendix A.3 drops the `(1 + α_k * λ)` factor multiplying
+In `arXiv:2301.04935v2`, Appendix A.3 drops the `(1 + α_k * λ)` factor multiplying
 `‖x^{k+1} - x̂^k‖²` when `λ > 0`, making all three literal `λ = 0`-form bounds of
 `thm:exact-nonconv-reg` fail for `λ > 0` (`proxSPS_exact_nonconv_reg_pos_lam_counterexample`).
 Both the exact `λ = 0` statements and repaired `λ ≥ 0` bounds with `1 + α_k * λ` retained are

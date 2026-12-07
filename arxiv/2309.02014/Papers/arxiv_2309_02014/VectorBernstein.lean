@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary Frangella, Pratik Rathore, Shipu
    Zhao, Madeleine Udell, "PROMISE: Preconditioned Stochastic Optimization Methods by
-   Incorporating Scalable Curvature Estimates", arXiv:2309.02014v1,
+   Incorporating Scalable Curvature Estimates", arXiv:2309.02014v3,
    https://arxiv.org/abs/2309.02014. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 # Dimension-Free Vector Bernstein Concentration for PROMISE
 
 Formalizes the dimension-free vector Bernstein concentration inequalities and high-probability
-quantile inversions used in the local convergence analysis of SketchySVRG (`arXiv:2309.02014v1`)
+quantile inversions used in the local convergence analysis of SketchySVRG (`arXiv:2309.02014v3`)
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Independent Euclidean vector Bernstein inequalities**: sharp `4 * exp` and `8 * exp`

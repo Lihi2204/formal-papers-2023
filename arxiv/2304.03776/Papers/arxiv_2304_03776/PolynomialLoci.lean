@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ramona Anton, Nicolae Mihalache, and François
-Vigneron, "A short ODE proof of the Fundamental Theorem of Algebra", arXiv:2304.03776 (v1),
-https://arxiv.org/abs/2304.03776v1. Original paper copyright (c) 2023 the author(s), licensed under
+Vigneron, "A short ODE proof of the Fundamental Theorem of Algebra", arXiv:2304.03776 (v2),
+https://arxiv.org/abs/2304.03776v2. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors

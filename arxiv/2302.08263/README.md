@@ -1,7 +1,9 @@
 # Meta-Auto-Decoder: A Meta-Learning Based Reduced Order Model for Solving Parametric Partial Differential Equations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Zhanhong Ye, Xiang Huang, Hongsheng Liu, Bin Dong
-* **Source**: `arXiv:2302.08263v1` (2023-02-16; *Communications on Applied Mathematics and Computation*, DOI `10.1007/s42967-023-00293-7`)
+* **Source**: `arXiv:2302.08263v2` (2023-02-16; *Communications on Applied Mathematics and Computation*, DOI `10.1007/s42967-023-00293-7`)
 * **Umbrella module**: `Papers.arxiv_2302_08263` (`Papers/arxiv_2302_08263.lean`)
 
 ## Source & Attribution
@@ -9,14 +11,14 @@
 - **Title**: *Meta-Auto-Decoder: A Meta-Learning Based Reduced Order Model for Solving Parametric Partial Differential Equations*
 - **Author(s)**: Zhanhong Ye, Xiang Huang, Hongsheng Liu, Bin Dong
 - **Copyright**: Copyright © 2023 Zhanhong Ye, Xiang Huang, Hongsheng Liu, Bin Dong (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.08263 (`arXiv:2302.08263v1`); DOI: https://doi.org/10.1007/s42967-023-00293-7; Communications on Applied Mathematics and Computation (2023)
+- **Source**: https://arxiv.org/abs/2302.08263 (`arXiv:2302.08263v2`); DOI: https://doi.org/10.1007/s42967-023-00293-7; Communications on Applied Mathematics and Computation (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes the mathematical theory, variational formulations, neural network decoder architectures, and parametric PDE operator and solution-manifold benchmarks of `arXiv:2302.08263v1` in `namespace Papers.arxiv_2302_08263` using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). No custom axioms, imported megatheorems, or open-conjecture hypotheses are used.
+This directory formalizes the mathematical theory, variational formulations, neural network decoder architectures, and parametric PDE operator and solution-manifold benchmarks of `arXiv:2302.08263v2` in `namespace Papers.arxiv_2302_08263` using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). No custom axioms, imported megatheorems, or open-conjecture hypotheses are used.
 
 Specifically:
 

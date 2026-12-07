@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuming Chen, Daniel Sanz-Alonso, Rebecca
-   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961,
+   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961v1,
    https://arxiv.org/abs/2301.11961, DOI: https://doi.org/10.1088/1361-6420/acff14. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,11 +19,9 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 /-!
 # Evaluation Metrics and Coordinate Observation Operators
 
-Formalizes the state-space evaluation metrics and
-full/partial
-coordinate observation operators (`\label{ssec:L63}`, line 557) of Yuming Chen, Daniel Sanz-Alonso,
-and Rebecca Willett, *Reduced-Order Autodifferentiable Ensemble Kalman Filters*
-(`ROAD-EnKF.tex`, Section 5):
+Formalizes the state-space evaluation metrics and full/partial coordinate observation operators
+(Subsection 5.1, line 557) of Yuming Chen, Daniel Sanz-Alonso, and Rebecca Willett,
+*Reduced-Order Autodifferentiable Ensemble Kalman Filters* (`ROAD-EnKF.tex`, Section 5):
 1. **Evaluation metrics**: burn-in horizon `defaultBurnIn`, reconstruction error
    `reconstructionRMSE`, and lead-time forecast error `forecastRMSE` built from
    `ProbabilityTheory.ensembleMean`, with coordinatewise square-sum identities, denominator
@@ -62,9 +60,9 @@ and Rebecca Willett, *Reduced-Order Autodifferentiable Ensemble Kalman Filters*
 ## Source correspondence
 
 Corresponds to `ROAD-EnKF.tex`:
-- Section 5 (`\label{sec:numerical}`, lines 515–528):
+- Section 5 (lines 515–528):
   `defaultBurnIn`, `reconstructionRMSE`, `forecastRMSE`, and their metric properties.
-- Subsection 5.1 (`\label{ssec:L63}`, line 557): `fullObsMatrix`, `partialObsMatrix`, and
+- Subsection 5.1 (line 557): `fullObsMatrix`, `partialObsMatrix`, and
   their rank/surjectivity/kernel characterizations.
 
 ## Formalization Notes
@@ -72,7 +70,7 @@ Corresponds to `ROAD-EnKF.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped ENNReal Matrix RealInnerProductSpace
@@ -86,8 +84,8 @@ section EvaluationMetrics
 /-- Default burn-in length $T_b = \lfloor T / 5 \rfloor$ discarding transient initialization errors
 in `reconstructionRMSE` (`ROAD-EnKF.tex`, Section 5, line 521). -/
 def defaultBurnIn (T : ℕ) : ℕ := T / 5
-lemma defaultBurnIn_def : defaultBurnIn = fun T ↦ T / 5 := rfl
-@[simp, grind =] lemma defaultBurnIn_apply (T : ℕ) : defaultBurnIn T = T / 5 := rfl
+lemma defaultBurnIn_def : defaultBurnIn = fun T ↦ T / 5 := by rfl
+@[simp, grind =] lemma defaultBurnIn_apply (T : ℕ) : defaultBurnIn T = T / 5 := by rfl
 
 /-- For every positive horizon $T > 0$, $T_b = \lfloor T / 5 \rfloor < T$. -/
 theorem defaultBurnIn_lt {T : ℕ} (hT : 0 < T) : defaultBurnIn T < T :=
@@ -107,7 +105,7 @@ lemma reconstructionRMSE_def {ι du : Type*} [Fintype du] {N : ℕ} (Itest : Fin
     reconstructionRMSE Itest Tb T uEns uTrue =
       Real.sqrt (((Fintype.card du : ℝ) * (Itest.card : ℝ) * ((T : ℝ) - (Tb : ℝ)))⁻¹ *
         ∑ t ∈ Finset.Icc Tb T, ∑ i ∈ Itest,
-          ‖WithLp.toLp 2 (ensembleMean fun n ↦ (uEns i t n).ofLp) - uTrue i t‖ ^ 2) := rfl
+          ‖WithLp.toLp 2 (ensembleMean fun n ↦ (uEns i t n).ofLp) - uTrue i t‖ ^ 2) := by rfl
 
 private lemma norm_sq_mean_sub_eq_coord_sum {du : Type*} [Fintype du] {N : ℕ}
     (ens : Fin N → EuclideanSpace ℝ du) (truth : EuclideanSpace ℝ du) :
@@ -118,7 +116,7 @@ private lemma norm_sq_mean_sub_eq_coord_sum {du : Type*} [Fintype du] {N : ℕ}
 
 /-- Coordinatewise square-sum expansion of `reconstructionRMSE`, matching
 $\sum_{t=T_b}^T \sum_{i \in \mathcal{I}_{\mathrm{test}}} |\overline{u}_t^i - u_t^{i,\ast}|^2$ in
-`\label{eq:RMSE-r}`. -/
+Eq. (5.1). -/
 theorem reconstructionRMSE_eq_sqrt_coord_sum {ι du : Type*} [Fintype du] {N : ℕ}
     (Itest : Finset ι) (Tb T : ℕ) (uEns : ι → ℕ → Fin N → EuclideanSpace ℝ du)
     (uTrue : ι → ℕ → EuclideanSpace ℝ du) :
@@ -248,9 +246,9 @@ lemma forecastRMSE_def {ι du : Type*} [Fintype du] {N : ℕ} (Itest : Finset ι
       Real.sqrt (((Fintype.card du : ℝ) * (Itest.card : ℝ))⁻¹ *
         ∑ i ∈ Itest,
           ‖WithLp.toLp 2 (ensembleMean fun n ↦ (uEns i (T + t) n).ofLp) -
-            uTrue i (T + t)‖ ^ 2) := rfl
+            uTrue i (T + t)‖ ^ 2) := by rfl
 
-/-- Coordinatewise square-sum expansion of `forecastRMSE` matching `\label{eq:RMSE-f}`. -/
+/-- Coordinatewise square-sum expansion of `forecastRMSE` matching Eq. (5.2). -/
 theorem forecastRMSE_eq_sqrt_coord_sum {ι du : Type*} [Fintype du] {N : ℕ}
     (Itest : Finset ι) (T t : ℕ) (uEns : ι → ℕ → Fin N → EuclideanSpace ℝ du)
     (uTrue : ι → ℕ → EuclideanSpace ℝ du) :
@@ -328,9 +326,9 @@ section CoordinateObservationOperators
 (`ROAD-EnKF.tex`, Section 5.1, line 557). -/
 def fullObsMatrix (du : Type*) [DecidableEq du] : Matrix du du ℝ := 1
 lemma fullObsMatrix_def (du : Type*) [DecidableEq du] :
-    fullObsMatrix du = (1 : Matrix du du ℝ) := rfl
+    fullObsMatrix du = (1 : Matrix du du ℝ) := by rfl
 @[simp, grind =] lemma fullObsMatrix_apply (du : Type*) [DecidableEq du] (i j : du) :
-    fullObsMatrix du i j = (1 : Matrix du du ℝ) i j := rfl
+    fullObsMatrix du i j = (1 : Matrix du du ℝ) i j := by rfl
 
 @[simp, grind =] theorem fullObsMatrix_mulVec {du : Type*} [Fintype du] [DecidableEq du]
     (u : du → ℝ) : (fullObsMatrix du).mulVec u = u :=
@@ -348,7 +346,7 @@ row submatrix of $I_{d_u}$ at observed coordinates `emb : dy ↪ du` selected wi
 def partialObsMatrix {dy du : Type*} [DecidableEq du] (emb : dy ↪ du) : Matrix dy du ℝ :=
   (1 : Matrix du du ℝ).submatrix emb id
 lemma partialObsMatrix_def {dy du : Type*} [DecidableEq du] (emb : dy ↪ du) :
-    partialObsMatrix emb = (1 : Matrix du du ℝ).submatrix emb id := rfl
+    partialObsMatrix emb = (1 : Matrix du du ℝ).submatrix emb id := by rfl
 @[simp, grind =] lemma partialObsMatrix_apply {dy du : Type*} [DecidableEq du]
     (emb : dy ↪ du) (j : dy) (i : du) :
     partialObsMatrix emb j i = if emb j = i then 1 else 0 := by

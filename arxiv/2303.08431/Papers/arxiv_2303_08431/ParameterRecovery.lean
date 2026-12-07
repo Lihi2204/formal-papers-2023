@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Transforms
 This file formalizes the whitening analysis for the augmented covariate vector under the
 Gaussian-Dirac exploration law (`isSubgaussianTailVec_whitened_regFeature`) and the sharp repaired
 high-probability design-matrix invertibility and exact `(A, B, C)` and `K^{lin}` recovery theorem
-(`prop_inv_design_matrix_repaired`) from `arXiv:2303.08431v1`.
+(`prop_inv_design_matrix_repaired`) from `arXiv:2303.08431v5`.
 
 ## Main declarations
 

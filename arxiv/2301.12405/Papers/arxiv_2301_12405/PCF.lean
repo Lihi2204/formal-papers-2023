@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,28 +19,26 @@ public import Papers.arxiv_2301_12405.QuotientsAndWTypes
 # Scott's Model of PCF, Computational Adequacy, and Semidecidability
 
 Chapter 5, Section 5.2 (`mainmatter/applications.tex`, lines 373–1338) of Tom de Jong,
-*Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v1`),
+*Domain Theory in Constructive and Predicative Univalent Foundations* (`arXiv:2301.12405v8`),
 formalized under standard Lean axioms.
 
 ## Main declarations and source correspondence
 
-- , ,  → `PCFType`, `PCFTerm`,
-  `pcfNumeral`.
-- , ,  →
+- §5.2.1 (PCF types, `def:PCFterms`, `def:PCFnumerals`) → `PCFType`, `PCFTerm`, `pcfNumeral`.
+- §5.2.1 (`def:small-step`, `def:refltransclos`, `refltransreduce`) →
   `PCFSmallStepPre`, `PCFSmallStep`, `ReflTransPre`, `ReflTransClos`, `reflTransClosUniversalEquiv`,
   `reflTransClos_le_iff`, `PCFSteps`, `pcfSteps_congruence`.
--  → `pcfDenoteBundled`, `pcfDenoteType`, `pcfDenoteTerm`,
+- §5.2.2 (`densemnumeral`) → `pcfDenoteBundled`, `pcfDenoteType`, `pcfDenoteTerm`,
   `pcfDenoteTerm_numeral`.
-- , , ,
-  , ,  →
+- §5.2.3 (Soundness, `Adequacy`, `def:R`, `logicalrelationsmall-step`, `logicalrelationbottom`,
+  `mainlemma`) →
   `pcf_soundness`, `pcf_denote_k_zero_ne_k_succ_pred_zero`, `pcf_soundness_not_converse`,
   `pcfLogicalRel`, `pcfLogicalRelType`, `pcfLogicalRel_of_steps`, `pcfLogicalRel_bot`,
   `pcfLogicalRel_dirSup`, `pcfLogicalRel_fix`, `pcf_fundamental_theorem`,
   `pcf_computational_adequacy`, `pcf_denote_eq_numeral_iff`, `IsTotalFunctional`,
   `pcf_adequacy_of_totalFunctional`.
-- , ,
-  , ,
-   → `KStepPre`, `KStepClos`,
+- §5.2.4 (`kstep-refltransclos`, `refltransclos-k-step-refltransclos`,
+  `decidable-k-step-refl-trans-clos`, `semidecidability-of-PCF-props`) → `KStepPre`, `KStepClos`,
   `reflTransClosEquivTruncExistsKStepClos`, `IsSingleValuedRel`, `decidableType_kStepClos`,
   `pcfTermEquivWType`, `hasDecidableEqType_pcfTerm`, `pcfSmallStep_singleValued`,
   `decidableType_sigma_pcfSmallStep`, `pcf_isDefined_isSemidecidable`, `LiftingSemidecidable`,
@@ -48,13 +46,14 @@ formalized under standard Lean axioms.
 
 ## Foundational notes
 
-- In  (`mainmatter/applications.tex`, line 898), quantifying predicatively over
-  `d : ⟦τ⟧` in `Type 1` places the explicit subsingleton-type witness `pcfLogicalRelType` in
-  `Type 1` (`Omega.{1}`) without propositional resizing, paired with `pcfLogicalRel` in `Prop`.
+- In Definition 5.2.14 (`def:R`, `mainmatter/applications.tex`, line 893), quantifying
+  predicatively over `d : ⟦τ⟧` in `Type 1` places the explicit subsingleton-type witness
+  `pcfLogicalRelType` in `Type 1` (`Omega.{1}`) without propositional resizing, paired with
+  `pcfLogicalRel` in `Prop`.
 
 ## Formalization Notes
 
-- `mainmatter/applications.tex`, line 867 (`arXiv:2301.12405v1`): writes
+- `mainmatter/applications.tex`, line 867 (`arXiv:2301.12405v8`): writes
   `⟦k zero⟧ = ⟦k (succ (pred zero))⟧`, whereas `⟦pred zero⟧ = η(0)` makes the RHS `x ↦ η(1)`
   (`pcf_denote_k_zero_ne_k_succ_pred_zero`); swapping to `k (pred (succ zero))` repairs the example
   (`pcf_soundness_not_converse`).

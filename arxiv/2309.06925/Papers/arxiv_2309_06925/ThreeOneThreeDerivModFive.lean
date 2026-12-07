@@ -18,11 +18,11 @@ import Mathlib.Tactic.Ring
 
 
 /-!
-# Section 6 Derivation for $r \equiv 5 \pmod 6$ (`arXiv:2309.06925v1`)
+# Section 6 Derivation for $r \equiv 5 \pmod 6$ (`arXiv:2309.06925v3`)
 
 This module proves the Subsubsection 6.2.2 vanishing identity
 `deriv_mod_five_sumMotivicThreeOneThree` in Ce Xu and Jianqiang Zhao, *On some unramified families
-of motivic Euler sums* (`arXiv:2309.06925v1`): for odd $r \equiv 5 \pmod 6$ with $r < 3m + 1$,
+of motivic Euler sums* (`arXiv:2309.06925v3`): for odd $r \equiv 5 \pmod 6$ with $r < 3m + 1$,
 $$D_r \sum_{\substack{a+b=m \\ 2 \nmid b}} \zeta^{\mathfrak{m}}(3_a, 1, 3_b) = 0.$$
 
 ## Main declarations
@@ -32,16 +32,15 @@ $$D_r \sum_{\substack{a+b=m \\ 2 \nmid b}} \zeta^{\mathfrak{m}}(3_a, 1, 3_b) = 0
 
 ## Source correspondence
 
-Corresponds to Subsubsection 6.2.2 (`\label{sec:D_6n+5-1bar2k1}`) of
-`main.tex` (`arXiv:2309.06925v1`):
-- Subsubsection 6.2.2 (`\label{sec:D_6n+5-1bar2k1}`): `deriv_mod_five_sumMotivicThreeOneThree`
+Corresponds to Subsubsection 6.2.2 of `main.tex` (`arXiv:2309.06925v3`):
+- Subsubsection 6.2.2: `deriv_mod_five_sumMotivicThreeOneThree`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 

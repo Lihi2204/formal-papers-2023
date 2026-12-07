@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basharat Rashid, Majed Haddad, Shahid
    Mehraj Shah, "Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap
-   Channel with Incomplete CSI", arXiv:2306.09209 (v1), https://arxiv.org/abs/2306.09209.
+   Channel with Incomplete CSI", arXiv:2306.09209 (v2), https://arxiv.org/abs/2306.09209.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Papandriopoulos–Evans SCALE logarithmic lower bound, the dyadic
 log-power change of variables $P_{ij}^k = 2^{\tilde{P}_{ij}^k}$, and the transformed convex
-average-power feasible set from Section IV-A of Rashid, Haddad, and Shah (`arXiv:2306.09209v1`).
+average-power feasible set from Section IV-A of Rashid, Haddad, and Shah (`arXiv:2306.09209v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ average-power feasible set from Section IV-A of Rashid, Haddad, and Shah (`arXiv
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.09209v1`, Section IV-A):
+Anchored to `main.tex` (`arXiv:2306.09209v2`, Section IV-A):
 - `\label{eq:30}`–`\label{eq:31}` (lines 325–334): `scaleOmega`, `scaleOffsetNat`,
   `scaleOffsetLog2`, `scaleOmega_mul_log_add_offset_le`, `scaleOmega_mul_log_add_offset_eq_iff`,
   `scaleOmega_mul_log2_add_offset_le`, `scaleOmega_mul_log2_add_offset_eq_iff`.

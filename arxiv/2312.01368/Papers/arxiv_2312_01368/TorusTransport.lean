@@ -261,6 +261,52 @@ theorem torusFisherInfo_eq_zero_iff (N : ℕ) [NeZero N] (ν : Measure (ZMod N))
     refine Finset.sum_eq_zero fun x _ ↦ ?_
     simp
 
+/-- Extended-nonnegative discrete Fisher information `I(ν | μ)` along the simple random walk on
+`ZMod N` (`[NeZero N]`), equal to `ENNReal.ofReal (torusFisherInfo N ν)` when `ν` has full
+support and `⊤` otherwise. -/
+@[expose] noncomputable def torusFisherInfoENNReal (N : ℕ) [NeZero N]
+    (ν : Measure (ZMod N)) : ℝ≥0∞ := by
+  classical
+  exact if ∀ x : ZMod N, 0 < ν.real {x} then ENNReal.ofReal (torusFisherInfo N ν) else ⊤
+
+/-- Definitional unfolding lemma for `torusFisherInfoENNReal`. -/
+theorem torusFisherInfoENNReal_def (N : ℕ) [NeZero N] (ν : Measure (ZMod N)) :
+    torusFisherInfoENNReal N ν =
+      by
+        classical
+        exact if ∀ x : ZMod N, 0 < ν.real {x} then
+          ENNReal.ofReal (torusFisherInfo N ν)
+        else ⊤ := rfl
+
+/-- On strictly positive measures, `torusFisherInfoENNReal` equals
+`ENNReal.ofReal (torusFisherInfo N ν)`. -/
+theorem torusFisherInfoENNReal_of_pos (N : ℕ) [NeZero N] (ν : Measure (ZMod N))
+    (hν : ∀ x : ZMod N, 0 < ν.real {x}) :
+    torusFisherInfoENNReal N ν = ENNReal.ofReal (torusFisherInfo N ν) := by
+  classical
+  rw [torusFisherInfoENNReal_def]
+  simp [hν]
+
+/-- `torusFisherInfoENNReal N ν = ⊤` if and only if `ν` does not have full support. -/
+theorem torusFisherInfoENNReal_eq_top_iff (N : ℕ) [NeZero N] (ν : Measure (ZMod N)) :
+    torusFisherInfoENNReal N ν = ⊤ ↔ ∃ x : ZMod N, ¬ 0 < ν.real {x} := by
+  classical
+  rw [torusFisherInfoENNReal_def]
+  by_cases h : ∀ x : ZMod N, 0 < ν.real {x}
+  · simp [h]
+  · simp only [h, ↓reduceIte, true_iff]
+    exact not_forall.mp h
+
+/-- The uniform measure on `ZMod N` has zero extended-nonnegative discrete Fisher information. -/
+@[simp]
+theorem torusFisherInfoENNReal_uniform (N : ℕ) [NeZero N] :
+    torusFisherInfoENNReal N (torusUniformMeasure N) = 0 := by
+  have hpos : ∀ x : ZMod N, 0 < (torusUniformMeasure N).real {x} := fun x ↦ by
+    rw [torusUniformMeasure_real_singleton]
+    exact inv_pos.mpr (Nat.cast_pos.mpr (NeZero.pos N))
+  rw [torusFisherInfoENNReal_of_pos N _ hpos, (torusFisherInfo_eq_zero_iff N _ hpos).mpr rfl,
+    ENNReal.ofReal_zero]
+
 end FisherInformation
 
 section CycleGraphMetric

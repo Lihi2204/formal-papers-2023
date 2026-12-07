@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2309.06116"
     source_category: "arxiv"
     arxiv: "2309.06116"
+    arxiv_version: "v3"
     doi: "10.26493/1855-3974.3233.185"
     venue: "Ars Math. Contemp. 24(4): 4 (2024)"
 

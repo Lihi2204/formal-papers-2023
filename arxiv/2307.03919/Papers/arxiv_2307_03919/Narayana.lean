@@ -79,7 +79,7 @@ of Tripathy and Patel (arXiv:2307.03919), built on the supergolden ratio `Real.s
    non-integer rational coefficients, so `¬ IsIntegral ℤ cAlphaReal` (`not_isIntegral_cAlphaReal`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_03919
 
@@ -90,7 +90,7 @@ open scoped IntermediateField
 
 /-- Narayana's cows sequence `N_m`, defined by `N_0 = N_1 = N_2 = 1` and
 `N_{m + 3} = N_{m + 2} + N_m` for all `m : ℕ`. -/
-def narayana : ℕ → ℕ
+@[expose] def narayana : ℕ → ℕ
   | 0 => 1
   | 1 => 1
   | 2 => 1
@@ -246,38 +246,38 @@ theorem narayana_growth_bounds {m : ℕ} (hm : 1 ≤ m) :
 /-! ### 3. Binet coefficients, exact Binet formulas, and unshifted counterexamples -/
 
 /-- Binet denominator rational function `C_x = 1 / (x ^ 3 + 2)` on `ℂ`. -/
-noncomputable def cNarayana (x : ℂ) : ℂ := 1 / (x ^ 3 + 2)
+@[expose] noncomputable def cNarayana (x : ℂ) : ℂ := 1 / (x ^ 3 + 2)
 
 /-- Definitional expansion of `cNarayana`. -/
 theorem cNarayana_def (x : ℂ) : cNarayana x = 1 / (x ^ 3 + 2) := rfl
 
 /-- Complex Binet coefficient `cAlpha = 1 / (α ^ 3 + 2)` at `α = Real.supergoldenRatio`. -/
-noncomputable def cAlpha : ℂ := cNarayana Real.supergoldenRatio
+@[expose] noncomputable def cAlpha : ℂ := cNarayana Real.supergoldenRatio
 
 /-- Definitional expansion of `cAlpha`. -/
 theorem cAlpha_def : cAlpha = cNarayana Real.supergoldenRatio := rfl
 
 /-- Complex Binet coefficient `cBeta = 1 / (β ^ 3 + 2)` at `β = Complex.supergoldenConj`. -/
-noncomputable def cBeta : ℂ := cNarayana Complex.supergoldenConj
+@[expose] noncomputable def cBeta : ℂ := cNarayana Complex.supergoldenConj
 
 /-- Definitional expansion of `cBeta`. -/
 theorem cBeta_def : cBeta = cNarayana Complex.supergoldenConj := rfl
 
 /-- Complex Binet coefficient `cDelta = 1 / (δ ^ 3 + 2)` at
 `δ = starRingEnd ℂ Complex.supergoldenConj`. -/
-noncomputable def cDelta : ℂ := cNarayana (starRingEnd ℂ Complex.supergoldenConj)
+@[expose] noncomputable def cDelta : ℂ := cNarayana (starRingEnd ℂ Complex.supergoldenConj)
 
 /-- Definitional expansion of `cDelta`. -/
 theorem cDelta_def : cDelta = cNarayana (starRingEnd ℂ Complex.supergoldenConj) := rfl
 
 /-- Real Binet leading coefficient `cAlphaReal = 1 / (Real.supergoldenRatio ^ 3 + 2)`. -/
-noncomputable def cAlphaReal : ℝ := 1 / (Real.supergoldenRatio ^ 3 + 2)
+@[expose] noncomputable def cAlphaReal : ℝ := 1 / (Real.supergoldenRatio ^ 3 + 2)
 
 /-- Definitional expansion of `cAlphaReal`. -/
 theorem cAlphaReal_def : cAlphaReal = 1 / (Real.supergoldenRatio ^ 3 + 2) := rfl
 
 /-- Lagrange-interpolation Binet coefficient `p` at `Real.supergoldenRatio`. -/
-noncomputable def pNarayana : ℂ :=
+@[expose] noncomputable def pNarayana : ℂ :=
   Real.supergoldenRatio /
     ((Real.supergoldenRatio - Complex.supergoldenConj) *
       (Real.supergoldenRatio - starRingEnd ℂ Complex.supergoldenConj))
@@ -289,7 +289,7 @@ theorem pNarayana_def :
         (Real.supergoldenRatio - starRingEnd ℂ Complex.supergoldenConj)) := rfl
 
 /-- Lagrange-interpolation Binet coefficient `q` at `Complex.supergoldenConj`. -/
-noncomputable def qNarayana : ℂ :=
+@[expose] noncomputable def qNarayana : ℂ :=
   Complex.supergoldenConj /
     ((Complex.supergoldenConj - Real.supergoldenRatio) *
       (Complex.supergoldenConj - starRingEnd ℂ Complex.supergoldenConj))
@@ -302,7 +302,7 @@ theorem qNarayana_def :
 
 /-- Lagrange-interpolation Binet coefficient `r` at
 `starRingEnd ℂ Complex.supergoldenConj`. -/
-noncomputable def rNarayana : ℂ :=
+@[expose] noncomputable def rNarayana : ℂ :=
   starRingEnd ℂ Complex.supergoldenConj /
     ((starRingEnd ℂ Complex.supergoldenConj - Real.supergoldenRatio) *
       (starRingEnd ℂ Complex.supergoldenConj - Complex.supergoldenConj))
@@ -772,7 +772,7 @@ theorem cAlphaReal_lt_one_fifth : cAlphaReal < 1 / 5 := by
 
 /-- The monic integer cubic `X ^ 3 - 10 * X ^ 2 + 31 * X - 31`, which is the minimal polynomial
 of `cAlphaReal⁻¹ = Real.supergoldenRatio ^ 3 + 2`. -/
-noncomputable def cAlphaInvPoly : ℤ[X] :=
+@[expose] noncomputable def cAlphaInvPoly : ℤ[X] :=
   X ^ 3 - 10 * X ^ 2 + 31 * X - 31
 
 /-- Definitional expansion of `cAlphaInvPoly`. -/

@@ -12,20 +12,15 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Tactic.TFAE
-public import TauCeti.Analysis.Convex.FenchelMoreau
-public import TauCeti.Geometry.Symplectic.AlmostComplex
-
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+public import Mathlib.Data.List.TFAE
+public import PaperLib.Analysis.Convex.SymplecticBipotential
 
 /-!
 # Core Definitions for Dissipative Hamiltonian Dynamics and Bipotentials
 
 Shared structures and definitions for Marius Buliga, *Dissipation and the information content of
-the deviation from hamiltonian dynamics* (`arXiv:2304.14158v1`, Version: 27.04.2023).
+the deviation from hamiltonian dynamics* (`arXiv:2304.14158v2`, Version: 27.04.2023).
 
 ## Main declarations
 
@@ -54,9 +49,9 @@ the deviation from hamiltonian dynamics* (`arXiv:2304.14158v1`, Version: 27.04.2
 
 ## Formalization notes
 
-* `dissipationFunctional` (`\label{defdissip}`, `main.tex:433`) includes all three arguments
-  `(c τ, dc τ, dc τ - XH(c τ, τ))` of `b_ω^π`, matching `main.tex:462, 478`.
-* `infoContentGap` (`\label{icgap}`, `main.tex:474`) uses `dc τ - symplecticGradient B H (c τ) τ`,
+* `dissipationFunctional` (Definition 3.3, Eq. (14), `main.tex:433`) includes all three
+  arguments `(c τ, dc τ, dc τ - XH(c τ, τ))` of `b_ω^π`, matching `main.tex:478`.
+* `infoContentGap` (Eq. (17), `main.tex:474`) uses `dc τ - symplecticGradient B H (c τ) τ`,
   matching `main.tex:471, 478`.
 -/
 
@@ -68,130 +63,6 @@ namespace Papers.arxiv_2304_14158
 
 open MeasureTheory TauCeti
 
-/-! ### Private `EReal` and semicontinuity helpers -/
-
-section Helpers
-
-private lemma ereal_add_coe_le_coe_iff {a : EReal} {b c : ℝ} :
-    a + (b : EReal) ≤ (c : EReal) ↔ a ≤ ((c - b : ℝ) : EReal) := by
-  induction a with
-  | bot => simp
-  | top =>
-    rw [EReal.top_add_of_ne_bot (EReal.coe_ne_bot b)]
-    exact iff_of_false (not_le.2 (EReal.coe_lt_top c)) (not_le.2 (EReal.coe_lt_top (c - b)))
-  | coe r =>
-    rw [← EReal.coe_add, EReal.coe_le_coe_iff, EReal.coe_le_coe_iff]
-    exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
-
-private lemma ereal_add_coe_add_neg_coe (a : EReal) (b : ℝ) :
-    a + (b : EReal) + ((-b : ℝ) : EReal) = a := by
-  rw [add_assoc, ← EReal.coe_add, add_neg_cancel, EReal.coe_zero, add_zero]
-
-private lemma ereal_coe_lt_add_coe_iff {a : EReal} {b c : ℝ} :
-    (c : EReal) < a + (b : EReal) ↔ ((c - b : ℝ) : EReal) < a := by
-  induction a with
-  | bot => simp
-  | top =>
-    rw [EReal.top_add_of_ne_bot (EReal.coe_ne_bot b)]
-    exact iff_of_true (EReal.coe_lt_top c) (EReal.coe_lt_top (c - b))
-  | coe r =>
-    rw [← EReal.coe_add, EReal.coe_lt_coe_iff, EReal.coe_lt_coe_iff]
-    exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
-
-private lemma ereal_add_coe_eq_coe_iff {a : EReal} {b c : ℝ} :
-    a + (b : EReal) = (c : EReal) ↔ a = ((c - b : ℝ) : EReal) := by
-  induction a with
-  | bot =>
-    rw [EReal.bot_add]
-    exact iff_of_false (EReal.coe_ne_bot c).symm (EReal.coe_ne_bot (c - b)).symm
-  | top =>
-    rw [EReal.top_add_of_ne_bot (EReal.coe_ne_bot b)]
-    exact iff_of_false (EReal.coe_ne_top c).symm (EReal.coe_ne_top (c - b)).symm
-  | coe r =>
-    rw [← EReal.coe_add, EReal.coe_eq_coe_iff, EReal.coe_eq_coe_iff]
-    exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
-
-private lemma ereal_add_coe_le_add_coe_iff {a b : EReal} (c : ℝ) :
-    a + (c : EReal) ≤ b + (c : EReal) ↔ a ≤ b := by
-  constructor
-  · intro h
-    have h' := add_le_add h (le_refl ((-c : ℝ) : EReal))
-    rwa [ereal_add_coe_add_neg_coe, ereal_add_coe_add_neg_coe] at h'
-  · intro h
-    exact add_le_add h (le_refl (c : EReal))
-
-private lemma convex_epigraph_add_linear {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (g : E → EReal) (ℓ : E →ₗ[ℝ] ℝ)
-    (hg : Convex ℝ {p : E × ℝ | g p.1 ≤ (p.2 : EReal)}) :
-    Convex ℝ {p : E × ℝ | g p.1 + (ℓ p.1 : EReal) ≤ (p.2 : EReal)} := by
-  let T : (E × ℝ) →ₗ[ℝ] (E × ℝ) :=
-    LinearMap.prod (LinearMap.fst ℝ E ℝ)
-      (LinearMap.snd ℝ E ℝ - ℓ.comp (LinearMap.fst ℝ E ℝ))
-  have hpre : {p : E × ℝ | g p.1 + (ℓ p.1 : EReal) ≤ (p.2 : EReal)} =
-      T ⁻¹' {p : E × ℝ | g p.1 ≤ (p.2 : EReal)} := by
-    ext ⟨x, r⟩
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, T, LinearMap.prod_apply]
-    exact ereal_add_coe_le_coe_iff
-  rw [hpre]
-  exact hg.linear_preimage T
-
-private lemma convex_epigraph_add_const_coe {E : Type*} [AddCommGroup E] [Module ℝ E]
-    {g : E → EReal} (c : ℝ)
-    (hg : Convex ℝ {p : E × ℝ | g p.1 ≤ (p.2 : EReal)}) :
-    Convex ℝ {p : E × ℝ | g p.1 + (c : EReal) ≤ (p.2 : EReal)} := by
-  intro ⟨x₁, r₁⟩ hx₁ ⟨x₂, r₂⟩ hx₂ a b ha hb hab
-  simp only [Set.mem_ofPred_eq, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul] at hx₁ hx₂ ⊢
-  rw [ereal_add_coe_le_coe_iff] at hx₁ hx₂ ⊢
-  have hmem := hg (x := (x₁, r₁ - c)) hx₁ (y := (x₂, r₂ - c)) hx₂ ha hb hab
-  simp only [Set.mem_ofPred_eq, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul] at hmem
-  have heq : a * (r₁ - c) + b * (r₂ - c) = a * r₁ + b * r₂ - c := by
-    linear_combination -c * hab
-  rwa [heq] at hmem
-
-private lemma lowerSemicontinuous_add_continuous_coe {X : Type*} [TopologicalSpace X]
-    {g : X → EReal} {φ : X → ℝ} (hg_bot : ∀ x, g x ≠ ⊥)
-    (hg : LowerSemicontinuous g) (hφ : Continuous φ) :
-    LowerSemicontinuous fun x ↦ g x + (φ x : EReal) := by
-  intro x y hy
-  induction y with
-  | bot =>
-    filter_upwards with z
-    cases hgz : g z with
-    | bot => exact absurd hgz (hg_bot z)
-    | top =>
-      change (⊥ : EReal) < ⊤ + (φ z : EReal)
-      rw [EReal.top_add_of_ne_bot (EReal.coe_ne_bot _)]
-      exact bot_lt_top
-    | coe s =>
-      change (⊥ : EReal) < (s : EReal) + (φ z : EReal)
-      rw [← EReal.coe_add]
-      exact EReal.bot_lt_coe _
-  | top => exact absurd hy not_top_lt
-  | coe r =>
-    have hy' : (r : EReal) < g x + (φ x : EReal) := hy
-    rw [ereal_coe_lt_add_coe_iff] at hy'
-    obtain ⟨t, hrt, htg⟩ : ∃ t : ℝ, r - φ x < t ∧ (t : EReal) < g x := by
-      cases hgx : g x with
-      | bot => exact absurd hgx (hg_bot x)
-      | top => exact ⟨r - φ x + 1, by linarith, EReal.coe_lt_top _⟩
-      | coe s =>
-        rw [hgx, EReal.coe_lt_coe_iff] at hy'
-        exact ⟨(r - φ x + s) / 2, by linarith, by rw [EReal.coe_lt_coe_iff]; linarith⟩
-    have h1 : ∀ᶠ z in nhds x, (t : EReal) < g z := hg x (t : EReal) htg
-    have h2 : ∀ᶠ z in nhds x, r - t < φ z :=
-      hφ.continuousAt.eventually (isOpen_Ioi.mem_nhds (Set.mem_Ioi.2 (by linarith)))
-    filter_upwards [h1, h2] with z hz1 hz2
-    change (r : EReal) < g z + (φ z : EReal)
-    rw [ereal_coe_lt_add_coe_iff]
-    exact lt_trans (EReal.coe_lt_coe_iff.2 (by linarith)) hz1
-
-private lemma lowerSemicontinuous_add_const_coe {X : Type*} [TopologicalSpace X]
-    {g : X → EReal} (hg_bot : ∀ x, g x ≠ ⊥) (hg : LowerSemicontinuous g) (c : ℝ) :
-    LowerSemicontinuous fun x ↦ g x + (c : EReal) :=
-  lowerSemicontinuous_add_continuous_coe hg_bot hg continuous_const
-
-end Helpers
-
 /-! ### Information content -/
 
 section InfoContent
@@ -199,55 +70,37 @@ section InfoContent
 variable {E F : Type*}
 
 /-- Information content `I(x, y) = -ln π(x, y) ∈ (-∞, +∞]` for `π : E → F → ℝ`. -/
-@[expose] def infoContent (π : E → F → ℝ) (x : E) (y : F) : EReal :=
-  if 0 < π x y then ((-Real.log (π x y) : ℝ) : EReal) else ⊤
+abbrev infoContent : (E → F → ℝ) → E → F → EReal :=
+  PaperLib.Bipotential.infoContent
 
 /-- Defining formula for `infoContent`. -/
 theorem infoContent_def (π : E → F → ℝ) (x : E) (y : F) :
-    infoContent π x y = if 0 < π x y then ((-Real.log (π x y) : ℝ) : EReal) else ⊤ :=
-  rfl
+    infoContent π x y = if π x y ≤ 0 then ⊤ else ((-Real.log (π x y) : ℝ) : EReal) :=
+  PaperLib.Bipotential.infoContent_def π x y
 
 /-- Evaluation of `infoContent` at a positive likelihood value. -/
 theorem infoContent_of_pos {π : E → F → ℝ} {x : E} {y : F} (h : 0 < π x y) :
-    infoContent π x y = ((-Real.log (π x y) : ℝ) : EReal) := by
-  simp [infoContent_def, h]
+    infoContent π x y = ((-Real.log (π x y) : ℝ) : EReal) :=
+  PaperLib.Bipotential.infoContent_of_pos h
 
 /-- Evaluation of `infoContent` at a nonpositive likelihood value. -/
 theorem infoContent_of_nonpos {π : E → F → ℝ} {x : E} {y : F} (h : π x y ≤ 0) :
-    infoContent π x y = ⊤ := by
-  simp [infoContent_def, not_lt.2 h]
+    infoContent π x y = ⊤ :=
+  PaperLib.Bipotential.infoContent_of_nonpos h
 
 /-- `infoContent` never takes the value `⊥`. -/
-theorem infoContent_ne_bot (π : E → F → ℝ) (x : E) (y : F) : infoContent π x y ≠ ⊥ := by
-  rw [infoContent_def]
-  split_ifs
-  · exact EReal.coe_ne_bot _
-  · exact top_ne_bot
+theorem infoContent_ne_bot (π : E → F → ℝ) (x : E) (y : F) : infoContent π x y ≠ ⊥ :=
+  PaperLib.Bipotential.infoContent_ne_bot π x y
 
 /-- `infoContent` is nonnegative whenever `π x y ≤ 1`. -/
 theorem infoContent_nonneg_of_le_one {π : E → F → ℝ} {x : E} {y : F} (h : π x y ≤ 1) :
-    0 ≤ infoContent π x y := by
-  by_cases hpos : 0 < π x y
-  · rw [infoContent_of_pos hpos, ← EReal.coe_zero, EReal.coe_le_coe_iff, neg_nonneg]
-    exact Real.log_nonpos hpos.le h
-  · rw [infoContent_of_nonpos (not_lt.1 hpos)]
-    exact le_top
+    0 ≤ infoContent π x y :=
+  PaperLib.Bipotential.infoContent_nonneg_of_le_one h
 
 /-- `infoContent π x y = 0` if and only if `π x y = 1`. -/
 theorem infoContent_eq_zero_iff {π : E → F → ℝ} {x : E} {y : F} :
-    infoContent π x y = 0 ↔ π x y = 1 := by
-  by_cases hpos : 0 < π x y
-  · rw [infoContent_of_pos hpos, ← EReal.coe_zero, EReal.coe_eq_coe_iff, neg_eq_zero,
-      Real.log_eq_zero]
-    constructor
-    · rintro (h | h | h)
-      · linarith
-      · exact h
-      · linarith
-    · intro h
-      exact Or.inr (Or.inl h)
-  · rw [infoContent_of_nonpos (not_lt.1 hpos)]
-    exact iff_of_false EReal.top_ne_zero (fun h ↦ hpos (by linarith))
+    infoContent π x y = 0 ↔ π x y = 1 :=
+  PaperLib.Bipotential.infoContent_eq_zero_iff
 
 end InfoContent
 
@@ -260,13 +113,8 @@ variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module 
 /-- Algebraic bipotential conditions with respect to a bilinear duality pairing `d`:
 the Fenchel–Young bound `d(x, y) ≤ b(x, y)` and the left/right subdifferential equality
 characterizations. -/
-structure IsWeakBipotential (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ)
-    (b : E → F → EReal) : Prop where
-  le_bipotential : ∀ x y, (d x y : EReal) ≤ b x y
-  eq_duality_iff_mem_subdifferential_left :
-    ∀ x y, b x y = (d x y : EReal) ↔ y ∈ subdifferential d (fun w ↦ b w y) x
-  eq_duality_iff_mem_subdifferential_right :
-    ∀ x y, b x y = (d x y : EReal) ↔ x ∈ subdifferential d.flip (fun w ↦ b x w) y
+abbrev IsWeakBipotential (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (b : E → F → EReal) : Prop :=
+  PaperLib.Bipotential.IsWeakBipotential d b
 
 /-- Characterizing equivalence for `IsWeakBipotential`. -/
 theorem isWeakBipotential_def (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (b : E → F → EReal) :
@@ -274,18 +122,14 @@ theorem isWeakBipotential_def (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (b : E → F
       (∀ x y, (d x y : EReal) ≤ b x y) ∧
       (∀ x y, b x y = (d x y : EReal) ↔ y ∈ subdifferential d (fun w ↦ b w y) x) ∧
       (∀ x y, b x y = (d x y : EReal) ↔ x ∈ subdifferential d.flip (fun w ↦ b x w) y) :=
-  ⟨fun h ↦ ⟨h.1, h.2, h.3⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, h3⟩⟩
+  PaperLib.Bipotential.isWeakBipotential_def d b
 
 /-- A *bipotential* with respect to a duality pairing `d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ`:
 convex and lower semicontinuous in each variable separately, satisfying the Fenchel–Young bound
 and subdifferential equality equivalences. -/
-structure IsBipotential [TopologicalSpace E] [TopologicalSpace F]
-    (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (b : E → F → EReal) : Prop where
-  convex_left : ∀ y, Convex ℝ {p : E × ℝ | b p.1 y ≤ (p.2 : EReal)}
-  lowerSemicontinuous_left : ∀ y, LowerSemicontinuous fun x ↦ b x y
-  convex_right : ∀ x, Convex ℝ {p : F × ℝ | b x p.1 ≤ (p.2 : EReal)}
-  lowerSemicontinuous_right : ∀ x, LowerSemicontinuous fun y ↦ b x y
-  toIsWeakBipotential : IsWeakBipotential d b
+abbrev IsBipotential [TopologicalSpace E] [TopologicalSpace F]
+    (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (b : E → F → EReal) : Prop :=
+  PaperLib.Bipotential.IsBipotential d b
 
 /-- Characterizing equivalence for `IsBipotential`. -/
 theorem isBipotential_def [TopologicalSpace E] [TopologicalSpace F]
@@ -296,74 +140,60 @@ theorem isBipotential_def [TopologicalSpace E] [TopologicalSpace F]
       (∀ x, Convex ℝ {p : F × ℝ | b x p.1 ≤ (p.2 : EReal)}) ∧
       (∀ x, LowerSemicontinuous fun y ↦ b x y) ∧
       IsWeakBipotential d b :=
-  ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4, h.5⟩,
-    fun ⟨h1, h2, h3, h4, h5⟩ ↦ ⟨h1, h2, h3, h4, h5⟩⟩
+  PaperLib.Bipotential.isBipotential_def d b
 
-/-- A *likelihood pair* `π : E → F → [0, 1]` whose information content `I = -ln π` is convex
-and lower semicontinuous in each argument separately and attains `0` at every finite slice
-minimum. -/
-structure IsLikelihoodPair [TopologicalSpace E] [TopologicalSpace F]
-    (π : E → F → ℝ) : Prop where
-  mem_Icc : ∀ x y, π x y ∈ Set.Icc (0 : ℝ) 1
-  convex_left : ∀ y, Convex ℝ {p : E × ℝ | infoContent π p.1 y ≤ (p.2 : EReal)}
-  lowerSemicontinuous_left : ∀ y, LowerSemicontinuous fun x ↦ infoContent π x y
-  convex_right : ∀ x, Convex ℝ {p : F × ℝ | infoContent π x p.1 ≤ (p.2 : EReal)}
-  lowerSemicontinuous_right : ∀ x, LowerSemicontinuous fun y ↦ infoContent π x y
-  max_left_eq_one :
-    ∀ x y, infoContent π x y ≠ ⊤ →
-      (∀ w, infoContent π x y ≤ infoContent π w y) → π x y = 1
-  max_right_eq_one :
-    ∀ x y, infoContent π x y ≠ ⊤ →
-      (∀ w, infoContent π x y ≤ infoContent π x w) → π x y = 1
+/-- A *likelihood pair* `π : E → F → [0, 1]` whose existing slice maxima equal `0` or `1` and
+whose information content `I = -ln π` is convex and lower semicontinuous in each argument
+separately. -/
+abbrev IsLikelihoodPair [TopologicalSpace E] [TopologicalSpace F]
+    (π : E → F → ℝ) : Prop :=
+  PaperLib.Bipotential.IsLikelihoodPair π
 
 /-- Characterizing equivalence for `IsLikelihoodPair`. -/
 theorem isLikelihoodPair_def [TopologicalSpace E] [TopologicalSpace F] (π : E → F → ℝ) :
     IsLikelihoodPair π ↔
       (∀ x y, π x y ∈ Set.Icc (0 : ℝ) 1) ∧
+      (∀ x y, IsMaxOn (fun w ↦ π w y) Set.univ x → π x y = 0 ∨ π x y = 1) ∧
+      (∀ x y, IsMaxOn (π x) Set.univ y → π x y = 0 ∨ π x y = 1) ∧
       (∀ y, Convex ℝ {p : E × ℝ | infoContent π p.1 y ≤ (p.2 : EReal)}) ∧
       (∀ y, LowerSemicontinuous fun x ↦ infoContent π x y) ∧
       (∀ x, Convex ℝ {p : F × ℝ | infoContent π x p.1 ≤ (p.2 : EReal)}) ∧
-      (∀ x, LowerSemicontinuous fun y ↦ infoContent π x y) ∧
-      (∀ x y, infoContent π x y ≠ ⊤ →
-        (∀ w, infoContent π x y ≤ infoContent π w y) → π x y = 1) ∧
-      (∀ x y, infoContent π x y ≠ ⊤ →
-        (∀ w, infoContent π x y ≤ infoContent π x w) → π x y = 1) :=
-  ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4, h.5, h.6, h.7⟩,
-    fun ⟨h1, h2, h3, h4, h5, h6, h7⟩ ↦ ⟨h1, h2, h3, h4, h5, h6, h7⟩⟩
+      (∀ x, LowerSemicontinuous fun y ↦ infoContent π x y) :=
+  PaperLib.Bipotential.isLikelihoodPair_def π
 
 /-- Separable Fenchel bipotential `b_f(x, y) = f(x) + f⋆_d(y)`. -/
-@[expose] def fenchelBipotential (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ)
+abbrev fenchelBipotential (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ)
     (f : E → EReal) (x : E) (y : F) : EReal :=
-  f x + fenchelConjugate d f y
+  PaperLib.Bipotential.fenchelBipotential d f x y
 
 /-- Defining formula for `fenchelBipotential`. -/
 theorem fenchelBipotential_def (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ)
     (f : E → EReal) (x : E) (y : F) :
     fenchelBipotential d f x y = f x + fenchelConjugate d f y :=
-  rfl
+  PaperLib.Bipotential.fenchelBipotential_def d f x y
 
 /-- Bipotential `b_d(x, y) = I(x, y) + d(x, y)` associated to a likelihood pair `π` and duality
 pairing `d`. -/
-@[expose] def likelihoodBipotential (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ)
+abbrev likelihoodBipotential (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ)
     (π : E → F → ℝ) (x : E) (y : F) : EReal :=
-  infoContent π x y + (d x y : EReal)
+  PaperLib.Bipotential.likelihoodBipotential d π x y
 
 /-- Defining formula for `likelihoodBipotential`. -/
 theorem likelihoodBipotential_def (d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ)
     (π : E → F → ℝ) (x : E) (y : F) :
     likelihoodBipotential d π x y = infoContent π x y + (d x y : EReal) :=
-  rfl
+  PaperLib.Bipotential.likelihoodBipotential_def d π x y
 
 /-- Duality shift of a bipotential from pairing `d` to pairing `d'`. -/
-@[expose] def bipotentialShift (d d' : E →ₗ[ℝ] F →ₗ[ℝ] ℝ)
+abbrev bipotentialShift (d d' : E →ₗ[ℝ] F →ₗ[ℝ] ℝ)
     (b : E → F → EReal) (x : E) (y : F) : EReal :=
-  b x y + ((d' x y - d x y : ℝ) : EReal)
+  PaperLib.Bipotential.bipotentialShift d d' b x y
 
 /-- Defining formula for `bipotentialShift`. -/
 theorem bipotentialShift_eq_add (d d' : E →ₗ[ℝ] F →ₗ[ℝ] ℝ)
     (b : E → F → EReal) (x : E) (y : F) :
     bipotentialShift d d' b x y = b x y + ((d' x y - d x y : ℝ) : EReal) :=
-  rfl
+  PaperLib.Bipotential.bipotentialShift_eq_add d d' b x y
 
 /-- A separable Fenchel bipotential `f(x) + f⋆_d(y)` is a bipotential whenever `f` is proper,
 convex, and lower semicontinuous on a locally convex space whose continuous dual is represented
@@ -376,136 +206,8 @@ theorem isBipotential_fenchelBipotential [TopologicalSpace E] [IsTopologicalAddG
     (hf_conv : Convex ℝ {p : E × ℝ | f p.1 ≤ (p.2 : EReal)})
     (hf_lsc : LowerSemicontinuous f) (hf_bot : ∀ x, f x ≠ ⊥)
     (hf_top : ∃ x₀, f x₀ ≠ ⊤) :
-    IsBipotential d (fenchelBipotential d f) := by
-  obtain ⟨x₀, hx₀⟩ := hf_top
-  have hconj_bot : ∀ y, fenchelConjugate d f y ≠ ⊥ :=
-    fun y ↦ fenchelConjugate_ne_bot d hx₀ y
-  have hbic : fenchelConjugate d.flip (fenchelConjugate d f) = f :=
-    fenchelConjugate_flip_fenchelConjugate_eq hdRep hf_conv hf_lsc hf_bot
-  refine ⟨fun y ↦ ?_, fun y ↦ ?_, fun x ↦ ?_, fun x ↦ ?_,
-    ⟨fun x y ↦ ?_, fun x y ↦ ?_, fun x y ↦ ?_⟩⟩
-  · cases hcy : fenchelConjugate d f y with
-    | bot => exact absurd hcy (hconj_bot y)
-    | top =>
-      have hempty : {p : E × ℝ | fenchelBipotential d f p.1 y ≤ (p.2 : EReal)} = ∅ := by
-        ext ⟨w, r⟩
-        simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, fenchelBipotential_def,
-          hcy, EReal.add_top_of_ne_bot (hf_bot w), top_le_iff, EReal.coe_ne_top]
-      rw [hempty]
-      exact convex_empty
-    | coe c =>
-      simpa only [fenchelBipotential_def, hcy] using convex_epigraph_add_const_coe c hf_conv
-  · cases hcy : fenchelConjugate d f y with
-    | bot => exact absurd hcy (hconj_bot y)
-    | top =>
-      have hconst : (fun x ↦ fenchelBipotential d f x y) = fun _ ↦ (⊤ : EReal) := by
-        funext x
-        rw [fenchelBipotential_def, hcy, EReal.add_top_of_ne_bot (hf_bot x)]
-      rw [hconst]
-      exact lowerSemicontinuous_const
-    | coe c =>
-      simpa only [fenchelBipotential_def, hcy] using
-        lowerSemicontinuous_add_const_coe hf_bot hf_lsc c
-  · cases hfx : f x with
-    | bot => exact absurd hfx (hf_bot x)
-    | top =>
-      have hempty : {p : F × ℝ | fenchelBipotential d f x p.1 ≤ (p.2 : EReal)} = ∅ := by
-        ext ⟨w, r⟩
-        simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, fenchelBipotential_def,
-          hfx, EReal.top_add_of_ne_bot (hconj_bot w), top_le_iff, EReal.coe_ne_top]
-      rw [hempty]
-      exact convex_empty
-    | coe c =>
-      have hconv := convex_epigraph_add_const_coe c (convex_epigraph_fenchelConjugate d f)
-      simpa only [fenchelBipotential_def, hfx, add_comm] using hconv
-  · cases hfx : f x with
-    | bot => exact absurd hfx (hf_bot x)
-    | top =>
-      have hconst : (fun y ↦ fenchelBipotential d f x y) = fun _ ↦ (⊤ : EReal) := by
-        funext y
-        rw [fenchelBipotential_def, hfx, EReal.top_add_of_ne_bot (hconj_bot y)]
-      rw [hconst]
-      exact lowerSemicontinuous_const
-    | coe c =>
-      have hlsc := lowerSemicontinuous_add_const_coe hconj_bot
-        (lowerSemicontinuous_fenchelConjugate d hdR f) c
-      simpa only [fenchelBipotential_def, hfx, add_comm] using hlsc
-  · exact le_add_fenchelConjugate d (hf_bot x) (hconj_bot y)
-  · rw [fenchelBipotential_def, mem_subdifferential_iff]
-    constructor
-    · intro heq
-      have hsub : y ∈ subdifferential d f x :=
-        (mem_subdifferential_iff_add_fenchelConjugate_eq d).2 heq
-      rw [mem_subdifferential_iff] at hsub
-      refine ⟨by rw [fenchelBipotential_def, heq]; exact EReal.coe_ne_bot _,
-        by rw [fenchelBipotential_def, heq]; exact EReal.coe_ne_top _, fun w ↦ ?_⟩
-      cases hcy : fenchelConjugate d f y with
-      | bot => exact absurd hcy (hconj_bot y)
-      | top =>
-        rw [hcy, EReal.add_top_of_ne_bot (hf_bot x)] at heq
-        exact absurd heq (EReal.coe_ne_top _).symm
-      | coe c =>
-        have h' := add_le_add (hsub.2.2 w) (le_refl (c : EReal))
-        simpa only [fenchelBipotential_def, hcy, add_right_comm] using h'
-    · rintro ⟨_, hne_top, hle⟩
-      cases hcy : fenchelConjugate d f y with
-      | bot => exact absurd hcy (hconj_bot y)
-      | top =>
-        exfalso
-        apply hne_top
-        rw [fenchelBipotential_def, hcy, EReal.add_top_of_ne_bot (hf_bot x)]
-      | coe c =>
-        have hfx_top : f x ≠ ⊤ := by
-          intro hfx
-          exact hne_top (by simp [fenchelBipotential_def, hfx, hcy])
-        have hsub : y ∈ subdifferential d f x := by
-          rw [mem_subdifferential_iff]
-          refine ⟨hf_bot x, hfx_top, fun w ↦ ?_⟩
-          have hw := hle w
-          simp only [fenchelBipotential_def, hcy] at hw
-          rw [add_right_comm] at hw
-          exact (ereal_add_coe_le_add_coe_iff c).1 hw
-        have heq := (mem_subdifferential_iff_add_fenchelConjugate_eq d).1 hsub
-        rwa [hcy] at heq
-  · rw [fenchelBipotential_def, mem_subdifferential_iff]
-    constructor
-    · intro heq
-      have hsub : y ∈ subdifferential d f x :=
-        (mem_subdifferential_iff_add_fenchelConjugate_eq d).2 heq
-      have hsub' : x ∈ subdifferential d.flip (fenchelConjugate d f) y :=
-        mem_subdifferential_fenchelConjugate_of_mem_subdifferential d hsub
-      rw [mem_subdifferential_iff] at hsub'
-      refine ⟨by rw [fenchelBipotential_def, heq]; exact EReal.coe_ne_bot _,
-        by rw [fenchelBipotential_def, heq]; exact EReal.coe_ne_top _, fun w ↦ ?_⟩
-      cases hfx : f x with
-      | bot => exact absurd hfx (hf_bot x)
-      | top =>
-        rw [hfx, EReal.top_add_of_ne_bot (hconj_bot y)] at heq
-        exact absurd heq (EReal.coe_ne_top _).symm
-      | coe c =>
-        have h' := add_le_add (le_refl (c : EReal)) (hsub'.2.2 w)
-        simpa only [fenchelBipotential_def, hfx, add_assoc] using h'
-    · rintro ⟨_, hne_top, hle⟩
-      cases hfx : f x with
-      | bot => exact absurd hfx (hf_bot x)
-      | top =>
-        exfalso
-        apply hne_top
-        rw [fenchelBipotential_def, hfx, EReal.top_add_of_ne_bot (hconj_bot y)]
-      | coe c =>
-        have hcy_top : fenchelConjugate d f y ≠ ⊤ := by
-          intro hcy
-          exact hne_top (by simp [fenchelBipotential_def, hfx, hcy])
-        have hsub' : x ∈ subdifferential d.flip (fenchelConjugate d f) y := by
-          rw [mem_subdifferential_iff]
-          refine ⟨hconj_bot y, hcy_top, fun w ↦ ?_⟩
-          have hw := hle w
-          simp only [fenchelBipotential_def, hfx] at hw
-          rw [add_comm (c : EReal), add_comm (c : EReal), add_right_comm] at hw
-          exact (ereal_add_coe_le_add_coe_iff c).1 hw
-        have heq' := (mem_subdifferential_iff_add_fenchelConjugate_eq d.flip).1 hsub'
-        rw [hbic, add_comm, LinearMap.flip_apply] at heq'
-        rwa [hfx] at heq'
+    IsBipotential d (fenchelBipotential d f) :=
+  PaperLib.Bipotential.isBipotential_fenchelBipotential hdR hdRep hf_conv hf_lsc hf_bot hf_top
 
 /-- **Likelihood–bipotential equivalence**: for a function `π : E → F → [0, 1]` and a
 bilinear pairing `d` with continuous slices, `π` is a likelihood pair if and only if
@@ -514,143 +216,8 @@ theorem isLikelihoodPair_iff_isBipotential [TopologicalSpace E] [TopologicalSpac
     {d : E →ₗ[ℝ] F →ₗ[ℝ] ℝ}
     (hdL : ∀ y, Continuous (d.flip y)) (hdR : ∀ x, Continuous (d x))
     {π : E → F → ℝ} (hπ : ∀ x y, π x y ∈ Set.Icc (0 : ℝ) 1) :
-    IsLikelihoodPair π ↔ IsBipotential d (likelihoodBipotential d π) := by
-  have hsub_left (x : E) (y : F) :
-      y ∈ subdifferential d (fun w ↦ likelihoodBipotential d π w y) x ↔
-        infoContent π x y ≠ ⊤ ∧ ∀ w, infoContent π x y ≤ infoContent π w y := by
-    rw [mem_subdifferential_iff]
-    constructor
-    · rintro ⟨_, htop, hle⟩
-      have hItop : infoContent π x y ≠ ⊤ := by
-        intro h
-        apply htop
-        rw [likelihoodBipotential_def, h, EReal.top_add_of_ne_bot (EReal.coe_ne_bot _)]
-      refine ⟨hItop, fun w ↦ ?_⟩
-      have hw := hle w
-      rw [likelihoodBipotential_def, likelihoodBipotential_def, add_assoc, ← EReal.coe_add,
-        map_sub, LinearMap.sub_apply, add_sub_cancel] at hw
-      exact (ereal_add_coe_le_add_coe_iff (d w y)).1 hw
-    · rintro ⟨hItop, hle⟩
-      have hIbot := infoContent_ne_bot π x y
-      refine ⟨?_, ?_, fun w ↦ ?_⟩
-      · rw [likelihoodBipotential_def]
-        cases hI : infoContent π x y with
-        | bot => exact absurd hI hIbot
-        | top => exact absurd hI hItop
-        | coe r => rw [← EReal.coe_add]; exact EReal.coe_ne_bot _
-      · rw [likelihoodBipotential_def]
-        cases hI : infoContent π x y with
-        | bot => exact absurd hI hIbot
-        | top => exact absurd hI hItop
-        | coe r => rw [← EReal.coe_add]; exact EReal.coe_ne_top _
-      · rw [likelihoodBipotential_def, likelihoodBipotential_def, add_assoc, ← EReal.coe_add,
-          map_sub, LinearMap.sub_apply, add_sub_cancel]
-        exact (ereal_add_coe_le_add_coe_iff (d w y)).2 (hle w)
-  have hsub_right (x : E) (y : F) :
-      x ∈ subdifferential d.flip (fun w ↦ likelihoodBipotential d π x w) y ↔
-        infoContent π x y ≠ ⊤ ∧ ∀ w, infoContent π x y ≤ infoContent π x w := by
-    rw [mem_subdifferential_iff]
-    constructor
-    · rintro ⟨_, htop, hle⟩
-      have hItop : infoContent π x y ≠ ⊤ := by
-        intro h
-        apply htop
-        rw [likelihoodBipotential_def, h, EReal.top_add_of_ne_bot (EReal.coe_ne_bot _)]
-      refine ⟨hItop, fun w ↦ ?_⟩
-      have hw := hle w
-      rw [likelihoodBipotential_def, likelihoodBipotential_def, add_assoc, ← EReal.coe_add,
-        LinearMap.flip_apply, map_sub, add_sub_cancel] at hw
-      exact (ereal_add_coe_le_add_coe_iff (d x w)).1 hw
-    · rintro ⟨hItop, hle⟩
-      have hIbot := infoContent_ne_bot π x y
-      refine ⟨?_, ?_, fun w ↦ ?_⟩
-      · rw [likelihoodBipotential_def]
-        cases hI : infoContent π x y with
-        | bot => exact absurd hI hIbot
-        | top => exact absurd hI hItop
-        | coe r => rw [← EReal.coe_add]; exact EReal.coe_ne_bot _
-      · rw [likelihoodBipotential_def]
-        cases hI : infoContent π x y with
-        | bot => exact absurd hI hIbot
-        | top => exact absurd hI hItop
-        | coe r => rw [← EReal.coe_add]; exact EReal.coe_ne_top _
-      · rw [likelihoodBipotential_def, likelihoodBipotential_def, add_assoc, ← EReal.coe_add,
-          LinearMap.flip_apply, map_sub, add_sub_cancel]
-        exact (ereal_add_coe_le_add_coe_iff (d x w)).2 (hle w)
-  have heq_iff (x : E) (y : F) :
-      likelihoodBipotential d π x y = (d x y : EReal) ↔ π x y = 1 := by
-    rw [likelihoodBipotential_def, ereal_add_coe_eq_coe_iff, sub_self, EReal.coe_zero,
-      infoContent_eq_zero_iff]
-  constructor
-  · intro hL
-    refine ⟨fun y ↦ ?_, fun y ↦ ?_, fun x ↦ ?_, fun x ↦ ?_,
-      ⟨fun x y ↦ ?_, fun x y ↦ ?_, fun x y ↦ ?_⟩⟩
-    · exact convex_epigraph_add_linear (fun x ↦ infoContent π x y) (d.flip y) (hL.convex_left y)
-    · exact lowerSemicontinuous_add_continuous_coe (fun x ↦ infoContent_ne_bot π x y)
-        (hL.lowerSemicontinuous_left y) (hdL y)
-    · exact convex_epigraph_add_linear (fun y ↦ infoContent π x y) (d x) (hL.convex_right x)
-    · exact lowerSemicontinuous_add_continuous_coe (fun y ↦ infoContent_ne_bot π x y)
-        (hL.lowerSemicontinuous_right x) (hdR x)
-    · rw [likelihoodBipotential_def]
-      have hnn := infoContent_nonneg_of_le_one (hπ x y).2
-      simpa only [zero_add] using add_le_add hnn (le_refl (d x y : EReal))
-    · rw [heq_iff, hsub_left]
-      exact ⟨fun h1 ↦ ⟨by rw [infoContent_eq_zero_iff.2 h1]; exact EReal.zero_ne_top,
-          fun w ↦ by
-            rw [infoContent_eq_zero_iff.2 h1]
-            exact infoContent_nonneg_of_le_one (hπ w y).2⟩,
-        fun ⟨htop, hmin⟩ ↦ hL.max_left_eq_one x y htop hmin⟩
-    · rw [heq_iff, hsub_right]
-      exact ⟨fun h1 ↦ ⟨by rw [infoContent_eq_zero_iff.2 h1]; exact EReal.zero_ne_top,
-          fun w ↦ by
-            rw [infoContent_eq_zero_iff.2 h1]
-            exact infoContent_nonneg_of_le_one (hπ x w).2⟩,
-        fun ⟨htop, hmin⟩ ↦ hL.max_right_eq_one x y htop hmin⟩
-  · intro hB
-    have hneg_left (y : F) :
-        {p : E × ℝ | infoContent π p.1 y ≤ (p.2 : EReal)} =
-          {p : E × ℝ | likelihoodBipotential d π p.1 y +
-            ((-d.flip y) p.1 : EReal) ≤ (p.2 : EReal)} := by
-      ext ⟨x, r⟩
-      simp only [Set.mem_ofPred_eq, likelihoodBipotential_def, LinearMap.neg_apply,
-        LinearMap.flip_apply, ereal_add_coe_add_neg_coe]
-    have hneg_right (x : E) :
-        {p : F × ℝ | infoContent π x p.1 ≤ (p.2 : EReal)} =
-          {p : F × ℝ | likelihoodBipotential d π x p.1 +
-            ((-d x) p.1 : EReal) ≤ (p.2 : EReal)} := by
-      ext ⟨y, r⟩
-      simp only [Set.mem_ofPred_eq, likelihoodBipotential_def, LinearMap.neg_apply,
-        ereal_add_coe_add_neg_coe]
-    have hlsc_bot (x : E) (y : F) : likelihoodBipotential d π x y ≠ ⊥ := by
-      have hle := hB.toIsWeakBipotential.le_bipotential x y
-      intro hbot
-      rw [hbot] at hle
-      exact (EReal.coe_ne_bot (d x y)) (le_bot_iff.1 hle)
-    refine ⟨hπ, fun y ↦ ?_, fun y ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x y htop hmin ↦ ?_,
-      fun x y htop hmin ↦ ?_⟩
-    · rw [hneg_left y]
-      exact convex_epigraph_add_linear (fun x ↦ likelihoodBipotential d π x y)
-        (-d.flip y) (hB.convex_left y)
-    · have hlsc := lowerSemicontinuous_add_continuous_coe (fun x ↦ hlsc_bot x y)
-        (hB.lowerSemicontinuous_left y) (hdL y).neg
-      convert hlsc using 1
-      funext x
-      simp only [likelihoodBipotential_def, Pi.neg_apply, LinearMap.flip_apply,
-        ereal_add_coe_add_neg_coe]
-    · rw [hneg_right x]
-      exact convex_epigraph_add_linear (fun y ↦ likelihoodBipotential d π x y)
-        (-d x) (hB.convex_right x)
-    · have hlsc := lowerSemicontinuous_add_continuous_coe (fun y ↦ hlsc_bot x y)
-        (hB.lowerSemicontinuous_right x) (hdR x).neg
-      convert hlsc using 1
-      funext y
-      simp only [likelihoodBipotential_def, Pi.neg_apply, ereal_add_coe_add_neg_coe]
-    · exact (heq_iff x y).1
-        ((hB.toIsWeakBipotential.eq_duality_iff_mem_subdifferential_left x y).2
-          ((hsub_left x y).2 ⟨htop, hmin⟩))
-    · exact (heq_iff x y).1
-        ((hB.toIsWeakBipotential.eq_duality_iff_mem_subdifferential_right x y).2
-          ((hsub_right x y).2 ⟨htop, hmin⟩))
+    IsLikelihoodPair π ↔ IsBipotential d (likelihoodBipotential d π) :=
+  PaperLib.Bipotential.isLikelihoodPair_iff_isBipotential hdL hdR hπ
 
 end Bipotentials
 
@@ -661,112 +228,53 @@ namespace SymplecticForm
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- Maximal symplectic likelihood `π_max(z', z'') = exp(min 0 (ω(z', z'')))`. -/
-@[expose] def maxSymplecticLikelihood (ω : TauCeti.SymplecticForm V) (x y : V) : ℝ :=
-  Real.exp (min 0 (ω x y))
+abbrev maxSymplecticLikelihood (ω : TauCeti.SymplecticForm V) (x y : V) : ℝ :=
+  PaperLib.Bipotential.maxSymplecticLikelihood ω x y
 
 /-- Defining formula for `maxSymplecticLikelihood`. -/
 theorem maxSymplecticLikelihood_def (ω : TauCeti.SymplecticForm V) (x y : V) :
     maxSymplecticLikelihood ω x y = Real.exp (min 0 (ω x y)) :=
-  rfl
+  PaperLib.Bipotential.maxSymplecticLikelihood_def ω x y
 
 /-- `maxSymplecticLikelihood` is strictly positive. -/
 theorem maxSymplecticLikelihood_pos (ω : TauCeti.SymplecticForm V) (x y : V) :
     0 < maxSymplecticLikelihood ω x y :=
-  Real.exp_pos _
+  PaperLib.Bipotential.maxSymplecticLikelihood_pos ω x y
 
 /-- `maxSymplecticLikelihood` is bounded above by `1`. -/
 theorem maxSymplecticLikelihood_le_one (ω : TauCeti.SymplecticForm V) (x y : V) :
     maxSymplecticLikelihood ω x y ≤ 1 :=
-  Real.exp_le_one_iff.2 (min_le_left _ _)
+  PaperLib.Bipotential.maxSymplecticLikelihood_le_one ω x y
 
 /-- `maxSymplecticLikelihood ω x y = 1` if and only if `0 ≤ ω x y`. -/
 theorem maxSymplecticLikelihood_eq_one_iff (ω : TauCeti.SymplecticForm V) (x y : V) :
-    maxSymplecticLikelihood ω x y = 1 ↔ 0 ≤ ω x y := by
-  rw [maxSymplecticLikelihood_def, Real.exp_eq_one_iff, min_eq_left_iff]
+    maxSymplecticLikelihood ω x y = 1 ↔ 0 ≤ ω x y :=
+  PaperLib.Bipotential.maxSymplecticLikelihood_eq_one_iff ω x y
 
 /-- Collinear vectors `(x, c • x)` have maximal symplectic likelihood `1`. -/
 theorem maxSymplecticLikelihood_smul_right (ω : TauCeti.SymplecticForm V) (x : V) (c : ℝ) :
-    maxSymplecticLikelihood ω x (c • x) = 1 := by
-  rw [maxSymplecticLikelihood_eq_one_iff]
-  change 0 ≤ ω.toBilinForm x (c • x)
-  rw [map_smul, smul_eq_mul, ω.isAlt.self_eq_zero, mul_zero]
+    maxSymplecticLikelihood ω x (c • x) = 1 :=
+  PaperLib.Bipotential.maxSymplecticLikelihood_smul_right ω x c
 
 /-- Collinear vectors `(c • y, y)` have maximal symplectic likelihood `1`. -/
 theorem maxSymplecticLikelihood_smul_left (ω : TauCeti.SymplecticForm V) (y : V) (c : ℝ) :
-    maxSymplecticLikelihood ω (c • y) y = 1 := by
-  rw [maxSymplecticLikelihood_eq_one_iff]
-  change 0 ≤ ω.toBilinForm (c • y) y
-  rw [map_smul, LinearMap.smul_apply, smul_eq_mul, ω.isAlt.self_eq_zero, mul_zero]
+    maxSymplecticLikelihood ω (c • y) y = 1 :=
+  PaperLib.Bipotential.maxSymplecticLikelihood_smul_left ω y c
 
 /-- Minimal symplectic bipotential `b_ω^{min}(x, y) = max 0 (ω(x, y))`. -/
-@[expose] def minimalSymplecticBipotential (ω : TauCeti.SymplecticForm V) (x y : V) : ℝ :=
-  max 0 (ω x y)
+abbrev minimalSymplecticBipotential (ω : TauCeti.SymplecticForm V) (x y : V) : ℝ :=
+  PaperLib.Bipotential.minimalSymplecticBipotential ω x y
 
 /-- Defining formula for `minimalSymplecticBipotential`. -/
 theorem minimalSymplecticBipotential_def (ω : TauCeti.SymplecticForm V) (x y : V) :
     minimalSymplecticBipotential ω x y = max 0 (ω x y) :=
-  rfl
+  PaperLib.Bipotential.minimalSymplecticBipotential_def ω x y
 
 /-- `maxSymplecticLikelihood ω` is a likelihood pair whenever `ω` has continuous right slices. -/
 theorem isLikelihoodPair_maxSymplecticLikelihood [TopologicalSpace V]
     (ω : TauCeti.SymplecticForm V) (hωR : ∀ x, Continuous fun y ↦ ω x y) :
-    IsLikelihoodPair (maxSymplecticLikelihood ω) := by
-  have hωL : ∀ y, Continuous fun x ↦ ω x y := by
-    intro y
-    have heq : (fun x ↦ ω x y) = fun x ↦ -(ω y x) := by
-      funext x
-      linarith [ω.neg_eq x y]
-    rw [heq]
-    exact (hωR y).neg
-  have hinfo (x y : V) :
-      infoContent (maxSymplecticLikelihood ω) x y = ((max 0 (-ω x y) : ℝ) : EReal) := by
-    rw [infoContent_of_pos (maxSymplecticLikelihood_pos ω x y), maxSymplecticLikelihood_def,
-      Real.log_exp, EReal.coe_eq_coe_iff]
-    rcases le_total 0 (ω x y) with h | h
-    · rw [min_eq_left h, max_eq_left (by linarith), neg_zero]
-    · rw [min_eq_right h, max_eq_right (by linarith)]
-  refine ⟨fun x y ↦ ⟨(maxSymplecticLikelihood_pos ω x y).le,
-      maxSymplecticLikelihood_le_one ω x y⟩,
-    fun y ↦ ?_, fun y ↦ ?_, fun x ↦ ?_, fun x ↦ ?_,
-    fun x y _ hmin ↦ ?_, fun x y _ hmin ↦ ?_⟩
-  · intro ⟨x₁, r₁⟩ hx₁ ⟨x₂, r₂⟩ hx₂ a b ha hb hab
-    simp only [Set.mem_ofPred_eq, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul, hinfo,
-      EReal.coe_le_coe_iff, max_le_iff] at hx₁ hx₂ ⊢
-    constructor
-    · nlinarith
-    · have hlin : ω.toBilinForm (a • x₁ + b • x₂) y =
-          a * ω.toBilinForm x₁ y + b * ω.toBilinForm x₂ y := by
-        simp [map_add, map_smul, smul_eq_mul]
-      rw [hlin]
-      nlinarith
-  · have heq : (fun x ↦ infoContent (maxSymplecticLikelihood ω) x y) =
-        fun x ↦ ((max 0 (-ω x y) : ℝ) : EReal) := funext fun x ↦ hinfo x y
-    rw [heq]
-    exact (continuous_coe_real_ereal.comp (continuous_const.max (hωL y).neg)).lowerSemicontinuous
-  · intro ⟨y₁, r₁⟩ hy₁ ⟨y₂, r₂⟩ hy₂ a b ha hb hab
-    simp only [Set.mem_ofPred_eq, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul, hinfo,
-      EReal.coe_le_coe_iff, max_le_iff] at hy₁ hy₂ ⊢
-    constructor
-    · nlinarith
-    · have hlin : ω.toBilinForm x (a • y₁ + b • y₂) =
-          a * ω.toBilinForm x y₁ + b * ω.toBilinForm x y₂ := by
-        simp [map_add, map_smul, smul_eq_mul]
-      rw [hlin]
-      nlinarith
-  · have heq : (fun y ↦ infoContent (maxSymplecticLikelihood ω) x y) =
-        fun y ↦ ((max 0 (-ω x y) : ℝ) : EReal) := funext fun y ↦ hinfo x y
-    rw [heq]
-    exact (continuous_coe_real_ereal.comp (continuous_const.max (hωR x).neg)).lowerSemicontinuous
-  · have h0 := hmin 0
-    rw [hinfo, hinfo] at h0
-    have hω0 : ω 0 y = 0 := by change ω.toBilinForm 0 y = 0; simp
-    rw [hω0, neg_zero, max_self, EReal.coe_le_coe_iff, max_le_iff] at h0
-    exact (maxSymplecticLikelihood_eq_one_iff ω x y).2 (by linarith)
-  · have h0 := hmin 0
-    rw [hinfo, hinfo] at h0
-    have hω0 : ω x 0 = 0 := by change ω.toBilinForm x 0 = 0; simp
-    rw [hω0, neg_zero, max_self, EReal.coe_le_coe_iff, max_le_iff] at h0
-    exact (maxSymplecticLikelihood_eq_one_iff ω x y).2 (by linarith)
+    IsLikelihoodPair (maxSymplecticLikelihood ω) :=
+  PaperLib.Bipotential.isLikelihoodPair_maxSymplecticLikelihood ω hωR
 
 /-- Equivalence of three characterizations of temperedness for a likelihood pair `π` with respect
 to a symplectic form `ω`:
@@ -782,40 +290,8 @@ theorem tempered_bipotential_tfae (ω : TauCeti.SymplecticForm V)
       ∀ x y, 0 ≤ likelihoodBipotential ω.toBilinForm π x y,
       ∀ x y, (minimalSymplecticBipotential ω x y : EReal) ≤
         likelihoodBipotential ω.toBilinForm π x y
-    ] := by
-  tfae_have 1 → 2 := by
-    intro h x y
-    rw [likelihoodBipotential_def]
-    by_cases hpos : 0 < π x y
-    · have hxy := h x y
-      rw [maxSymplecticLikelihood_def, ← Real.log_le_iff_le_exp hpos, le_min_iff] at hxy
-      rw [infoContent_of_pos hpos, ← EReal.coe_add, ← EReal.coe_zero, EReal.coe_le_coe_iff]
-      change 0 ≤ -Real.log (π x y) + ω x y
-      linarith [hxy.2]
-    · rw [infoContent_of_nonpos (not_lt.1 hpos), EReal.top_add_of_ne_bot (EReal.coe_ne_bot _)]
-      exact le_top
-  tfae_have 2 → 3 := by
-    intro h x y
-    rw [minimalSymplecticBipotential_def]
-    rcases max_cases (0 : ℝ) (ω x y) with ⟨hm, _⟩ | ⟨hm, _⟩
-    · rw [hm, EReal.coe_zero]
-      exact h x y
-    · rw [hm, likelihoodBipotential_def]
-      have hnn := infoContent_nonneg_of_le_one (hπ x y).2
-      simpa only [zero_add] using add_le_add hnn (le_refl (ω x y : EReal))
-  tfae_have 3 → 1 := by
-    intro h x y
-    by_cases hpos : 0 < π x y
-    · have hxy := h x y
-      rw [minimalSymplecticBipotential_def, likelihoodBipotential_def] at hxy
-      have h0 : (0 : EReal) ≤ infoContent π x y + (ω x y : EReal) :=
-        le_trans (EReal.coe_le_coe_iff.2 (le_max_left _ _)) hxy
-      rw [infoContent_of_pos hpos, ← EReal.coe_add, ← EReal.coe_zero,
-        EReal.coe_le_coe_iff] at h0
-      rw [maxSymplecticLikelihood_def, ← Real.log_le_iff_le_exp hpos, le_min_iff]
-      exact ⟨Real.log_nonpos hpos.le (hπ x y).2, by linarith⟩
-    · exact le_trans (not_lt.1 hpos) (maxSymplecticLikelihood_pos ω x y).le
-  tfae_finish
+    ] :=
+  PaperLib.Bipotential.tempered_bipotential_tfae ω hπ
 
 end SymplecticForm
 

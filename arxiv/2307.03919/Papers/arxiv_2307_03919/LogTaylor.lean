@@ -46,7 +46,7 @@ Supports the numerical logarithm enclosures and Taylor remainder bounds in `arXi
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_03919
 

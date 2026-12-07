@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Oussama Sifour, Soulaimane Berkane, and Abdelhamid Tayebi, "Modeling of Four-Winged Micro
-Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187.
+Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 Formalizes Section 5.1, Appendix B, the $18 \times 18$ generalized inertia matrix
 $\mathbf{C}(\mathfrak{g})$ from Section 5.3, and the $\mathrm{SO}(3)$ row-gradient
-differentiation identity needed for Proposition 3 of `arXiv:2301.03187v1`:
+differentiation identity needed for Proposition 3 of `arXiv:2301.03187v2`:
 
 - **Inertia parameters**: `BodyInertiaParams`, `BodyInertiaParams.totalMass`,
   `wingInertiaCOM`, `wingInertiaCOM_transpose`,

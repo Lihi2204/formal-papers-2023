@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Ding, "f-Betas and Portfolio
-   Optimization with f-Divergence induced Risk Measures", arXiv:2302.00452 (v1),
+   Optimization with f-Divergence induced Risk Measures", arXiv:2302.00452 (v3),
    https://arxiv.org/abs/2302.00452. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ This module formalizes Section 2 properties of $f$-divergence induced risk measu
 invariance and unboundedness on $L^1(P)$ (`main_revised.tex:81`), Dommel--Pichler characterizing
 equations (`\eqref{chEq}`, `main_revised.tex:187-196`), and Entropic Value-at-Risk (`\eqref{EVaR}`,
 `main_revised.tex:168-173`) of Rui Ding, *"f-Betas and Portfolio Optimization with f-Divergence
-induced Risk Measures"* (`arXiv:2302.00452v1`).
+induced Risk Measures"* (`arXiv:2302.00452v3`).
 
 ## Main declarations
 

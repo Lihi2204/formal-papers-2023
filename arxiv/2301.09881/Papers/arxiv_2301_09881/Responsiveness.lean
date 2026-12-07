@@ -615,6 +615,173 @@ theorem section5_1_consecutive_honest_leaders {v fStar : ℕ} (hv : P.IsInitial 
     omega
   omega
 
+/-- Companion to `section5_1_consecutive_honest_leaders`: under the condition implicitly assumed
+in Section 5.1 (lines 504–505 of `arXiv:2301.09881`) that every correct processor has already
+reached view `≥ v` by `tp` and every earlier honest initial view `u < v` already broadcast its VC
+by `tp`, the exact `(f* + 4) * n` word bound holds over `(tp, tp']`. -/
+theorem section5_1_consecutive_honest_leaders_from_tp {v fStar : ℕ} (hv : P.IsInitial v)
+    (hlead : P.lead v ∉ E.byzantine) (hgst : E.gst ≤ E.tView v)
+    (hlead_next : P.lead (v + (fStar + 1) * P.k) ∉ E.byzantine)
+    (hbyz_between : ∀ j, 1 ≤ j → j ≤ fStar → P.lead (v + j * P.k) ∈ E.byzantine)
+    (hall_at_tp : ∀ {tp}, E.qcProd v = some tp →
+      ∀ q, q ∉ E.byzantine → ∃ w, E.toRawTrace.view q tp = some w ∧ v ≤ w)
+    (hpre_vc_tp : ∀ {tp}, E.qcProd v = some tp →
+      ∀ u, P.IsInitial u → u < v → P.lead u ∉ E.byzantine →
+        ∃ ts, E.vcSent u = some ts ∧ ts ≤ tp) :
+    ∃ tp tp', E.qcProd v = some tp ∧ E.qcProd (v + (fStar + 1) * P.k) = some tp' ∧
+      tp' - tp ≤ 3 * (P.k : ℝ) * P.x * P.Δ * (fStar : ℝ) +
+        2 * (P.k : ℝ) * ((P.k : ℝ) * (P.x + 1) + 2) * E.δ ∧
+      ∀ V : ℕ, E.toRawTrace.feverWordCount tp tp' V ≤ (fStar + 4) * P.n := by
+  classical
+  set v' := v + (fStar + 1) * P.k
+  have hv'_init : P.IsInitial v' := by
+    rw [P.isInitial_iff_dvd] at hv ⊢
+    exact dvd_add hv (dvd_mul_left P.k (fStar + 1))
+  obtain ⟨tp, tp', hprod_v, hprod_v', hlat, _⟩ :=
+    E.section5_1_consecutive_honest_leaders hv hlead hgst hlead_next hbyz_between
+  have htp0 : 0 ≤ tp := E.hqcProd_nonneg v tp hprod_v
+  have hk0 : 0 < P.k - 2 := by have := P.hk; omega
+  have htv'_gt : E.tView v < E.tView v' :=
+    E.tView_strict_mono hv'_init (by
+      dsimp only [v']
+      have := P.hk_pos
+      have : 0 < (fStar + 1) * P.k := Nat.mul_pos (Nat.succ_pos fStar) this
+      omega)
+  have hgst_v' : E.gst ≤ E.tView v' := le_trans hgst (le_of_lt htv'_gt)
+  obtain ⟨tp'', _, hprod'', htp''_le, htk', _, _, _⟩ :=
+    E.lemma4_honest_leader_qcs hv'_init hlead_next hgst_v' hk0
+  have htp'_le_tk : tp' ≤ E.tView (v' + P.k) := by
+    rw [Nat.add_zero] at hprod''
+    change E.qcProd v' = some tp' at hprod_v'
+    rw [hprod_v'] at hprod''
+    injection hprod'' with heq
+    rw [heq]
+    exact le_trans htp''_le htk'
+  refine ⟨tp, tp', hprod_v, hprod_v', hlat, fun V => ?_⟩
+  rw [E.toRawTrace.feverWordCount_eq]
+  let epochs := (Finset.Icc (v / P.k + 1) (v / P.k + fStar + 2)).image (· * P.k)
+  have hview_sub : ((correctSet P E.byzantine ×ˢ Finset.range V).filter fun pq =>
+      ∃ ts, E.viewMsgSent pq.1 pq.2 = some ts ∧ tp < ts ∧ ts ≤ tp') ⊆
+      correctSet P E.byzantine ×ˢ epochs := by
+    intro pq hpq
+    simp only [Finset.mem_filter, Finset.mem_product, mem_correctSet_iff] at hpq ⊢
+    rcases hpq with ⟨⟨hq, _⟩, ts, hsent, hts_gt, hts_le⟩
+    refine ⟨hq, ?_⟩
+    obtain ⟨hu_init, hts_reach, hqview⟩ := (E.hviewMsg_rule pq.1 pq.2 ts hq).mp hsent
+    have hts0 : 0 ≤ ts := le_trans htp0 (le_of_lt hts_gt)
+    have hv_lt : v + 1 ≤ pq.2 := by
+      obtain ⟨w₀, hw₀, hvw₀⟩ := hall_at_tp hprod_v pq.1 hq
+      have hw₀_le := E.view_monotonicity (le_of_lt hts_gt) hw₀ hqview
+      have hne_v : pq.2 ≠ v := by
+        intro heqv
+        rw [heqv] at hw₀_le
+        have hw₀_eq : w₀ = v := le_antisymm hw₀_le hvw₀
+        have hr_le := (E.viewMsgSent_of_view_eq_some hv hq htp0 (hw₀_eq ▸ hw₀)).2
+        rw [heqv] at hts_reach
+        linarith
+      omega
+    have hu_le : pq.2 ≤ v' + P.k := by
+      have hle_tk : ts ≤ E.tView (v' + P.k) := le_trans hts_le htp'_le_tk
+      rcases lt_or_eq_of_le hle_tk with hlt | heq
+      · exact le_of_lt ((E.view_lt_of_lt_tView hq hts0 hlt).2 pq.2 hqview)
+      · rw [heq] at hqview; exact E.lemma2_no_higher_view hq hqview
+    simp only [epochs, Finset.mem_image, Finset.mem_Icc]
+    refine ⟨pq.2 / P.k, ⟨?_, ?_⟩, ?_⟩
+    · have h1 := P.nextInitView_le_of_isInitial hu_init (show v < pq.2 by omega)
+      rw [P.nextInitView_eq_add_k hv] at h1
+      have h2 := Nat.div_le_div_right h1 (c := P.k)
+      rw [Nat.add_div_right _ P.hk_pos] at h2
+      exact h2
+    · have hv'k : (v' + P.k) / P.k = v / P.k + fStar + 2 := by
+        have hv_eq : v = (v / P.k) * P.k := by rw [← P.initView_eq, P.initView_eq_self hv]
+        have heq : v' + P.k = (v / P.k + fStar + 2) * P.k := by dsimp only [v']; nlinarith
+        rw [heq, Nat.mul_div_cancel _ P.hk_pos]
+      rw [← hv'k]
+      exact Nat.div_le_div_right hu_le
+    · rw [← P.initView_eq, P.initView_eq_self hu_init]
+  have hview_card : ((correctSet P E.byzantine ×ˢ Finset.range V).filter fun pq =>
+      ∃ ts, E.viewMsgSent pq.1 pq.2 = some ts ∧ tp < ts ∧ ts ≤ tp').card ≤
+      (fStar + 2) * P.n := by
+    have h1 := Finset.card_le_card hview_sub
+    rw [Finset.card_product] at h1
+    have hcorr_le : (correctSet P E.byzantine).card ≤ P.n := by
+      calc (correctSet P E.byzantine).card ≤ (Finset.univ : Finset (Fin P.n)).card :=
+            Finset.card_le_card (Finset.subset_univ _)
+        _ = P.n := by rw [Finset.card_univ, Fintype.card_fin]
+    have hep_le : epochs.card ≤ fStar + 2 := by
+      have h2 : epochs.card ≤ (Finset.Icc (v / P.k + 1) (v / P.k + fStar + 2)).card :=
+        Finset.card_image_le
+      rw [Nat.card_Icc] at h2; omega
+    calc _ ≤ (correctSet P E.byzantine).card * epochs.card := h1
+      _ ≤ P.n * (fStar + 2) := Nat.mul_le_mul hcorr_le hep_le
+      _ = (fStar + 2) * P.n := Nat.mul_comm _ _
+  have hvc_sub : ((Finset.range V).filter fun u =>
+      P.lead u ∉ E.byzantine ∧ ∃ ts, E.vcSent u = some ts ∧ tp < ts ∧ ts ≤ tp') ⊆
+      ({v, v'} : Finset ℕ) := by
+    intro u hu
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton] at hu ⊢
+    rcases hu with ⟨_, hlead_u, ts, hvc_u, hts_gt, hts_le⟩
+    have hu_init : P.IsInitial u := (E.hvcSent_valid u ts hvc_u).2
+    have hu_ge_v : v ≤ u := by
+      by_contra hlt; push Not at hlt
+      obtain ⟨ts', hvc', hts'_le⟩ := hpre_vc_tp hprod_v u hu_init hlt hlead_u
+      rw [hvc_u] at hvc'; injection hvc' with heq; linarith
+    have hu_le_v' : u ≤ v' := by
+      by_contra hgt; push Not at hgt
+      have hu_ge_k : v' + P.k ≤ u := by
+        have := P.nextInitView_le_of_isInitial hu_init hgt
+        rwa [P.nextInitView_eq_add_k hv'_init] at this
+      obtain ⟨⟨S, hSc, hSrecv⟩, _⟩ := E.hvc_broadcast u ts hlead_u hvc_u
+      obtain ⟨q, hqS, hqcorr⟩ := exists_correct_mem_of_card_ge E.hbyz hSc
+      obtain ⟨trv, hrecv, htrv_le⟩ := hSrecv q hqS
+      obtain ⟨ts_q, hsent_q, htsq_lt⟩ := E.hviewMsg_auth q u trv hqcorr hlead_u hrecv
+      obtain ⟨_, _, hqview⟩ := (E.hviewMsg_rule q u ts_q hqcorr).mp hsent_q
+      have htsq0 : 0 ≤ ts_q := (E.hviewMsgSent_valid q u ts_q hsent_q).1
+      have htsq_lt_tk : ts_q < E.tView (v' + P.k) :=
+        lt_of_lt_of_le (lt_of_lt_of_le htsq_lt htrv_le) (le_trans hts_le htp'_le_tk)
+      have := (E.view_lt_of_lt_tView hqcorr htsq0 htsq_lt_tk).2 u hqview
+      omega
+    rcases eq_or_lt_of_le hu_ge_v with rfl | hgt_v
+    · exact Or.inl rfl
+    · rcases eq_or_lt_of_le hu_le_v' with rfl | hlt_v'
+      · exact Or.inr rfl
+      · exfalso
+        have hu_eq : u = (u / P.k) * P.k := by rw [← P.initView_eq, P.initView_eq_self hu_init]
+        have hv_eq : v = (v / P.k) * P.k := by rw [← P.initView_eq, P.initView_eq_self hv]
+        have hj_ge : 1 ≤ u / P.k - v / P.k := by
+          have : v / P.k < u / P.k := by
+            by_contra hle; push Not at hle
+            have := Nat.mul_le_mul_right P.k hle; omega
+          omega
+        have hj_le : u / P.k - v / P.k ≤ fStar := by
+          have hv'div : v' / P.k = v / P.k + fStar + 1 := by
+            have heq : v' = (v / P.k + fStar + 1) * P.k := by dsimp only [v']; nlinarith
+            rw [heq, Nat.mul_div_cancel _ P.hk_pos]
+          have : u / P.k < v' / P.k := by
+            by_contra hge; push Not at hge
+            have hv'eq : v' = (v' / P.k) * P.k := by
+              rw [← P.initView_eq, P.initView_eq_self hv'_init]
+            have := Nat.mul_le_mul_right P.k hge
+            omega
+          omega
+        have hbyz := hbyz_between (u / P.k - v / P.k) hj_ge hj_le
+        have hidx : v + (u / P.k - v / P.k) * P.k = u := by
+          have : v / P.k ≤ u / P.k := by omega
+          have h1 : v + (u / P.k - v / P.k) * P.k = (v / P.k + (u / P.k - v / P.k)) * P.k := by
+            nlinarith
+          rw [h1, show v / P.k + (u / P.k - v / P.k) = u / P.k by omega]
+          exact hu_eq.symm
+        rw [hidx] at hbyz
+        exact hlead_u hbyz
+  have hvc_card : P.n * ((Finset.range V).filter fun u =>
+      P.lead u ∉ E.byzantine ∧ ∃ ts, E.vcSent u = some ts ∧ tp < ts ∧ ts ≤ tp').card ≤
+      2 * P.n := by
+    have h1 := le_trans (Finset.card_le_card hvc_sub) Finset.card_le_two
+    calc P.n * _ ≤ P.n * 2 := Nat.mul_le_mul_left P.n h1
+      _ = 2 * P.n := Nat.mul_comm _ _
+  have hsum : (fStar + 2) * P.n + 2 * P.n = (fStar + 4) * P.n := by ring
+  omega
+
 end FeverExecution
 
 end Papers.arxiv_2301_09881

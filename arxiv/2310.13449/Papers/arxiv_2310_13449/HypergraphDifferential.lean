@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiquan Ren, "Differential Calculus on
    Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology",
-   arXiv:2310.13449 (v1, arXiv:2310.13449v1), https://arxiv.org/abs/2310.13449. Original paper
+   arXiv:2310.13449 (v1, arXiv:2310.13449v2), https://arxiv.org/abs/2310.13449. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import TauCeti.RingTheory.KoszulComplex.Basis
 
 Formalization of the first part of Section 3 (`\label{s3}`, lines 490–599) of Shiquan Ren,
 *Differential Calculus on Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent
-Homology* (`arXiv:2310.13449v1`, `main.tex`), covering the
+Homology* (`arXiv:2310.13449v2`, `main.tex`), covering the
 simplicial and non-simplicial path decomposition $\Lambda_*(V) = \tilde{\Lambda}_*(V) \oplus
 \mathcal{O}_*(V)$, hyperedge chain modules $R_n(\mathcal{H})$ and $R_*(\Delta[V]) \simeq
 \tilde{\Lambda}_*(V)$, the exterior-power isomorphism $R_n(\Delta[V]) \simeq \bigwedge^{n+1}_R

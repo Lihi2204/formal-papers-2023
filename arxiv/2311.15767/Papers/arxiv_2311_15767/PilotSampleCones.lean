@@ -38,17 +38,17 @@ Kritzer, *Homogeneous algorithms and solvable problems on cones* (`arXiv:2311.15
 
 ## Main declarations
 
-* `Papers.«arxiv-2311.15767».seqEnorm`,
-  `Papers.«arxiv-2311.15767».seqEnorm_holder`,
-  `Papers.«arxiv-2311.15767».tailNorm`.
-* `Papers.«arxiv-2311.15767».PilotSampleData`,
-  `Papers.«arxiv-2311.15767».eq_comp_Hick_et_al`,
-  `Papers.«arxiv-2311.15767».PilotSampleData.isUniformlySolvable_of_tendsto_tailNorm`,
-  `Papers.«arxiv-2311.15767».PilotSampleData.adaptive_cost_bound`.
-* `Papers.«arxiv-2311.15767».WeightedSeqSpace`,
-  `Papers.«arxiv-2311.15767».WeightedSeqSpace.basis`,
-  `Papers.«arxiv-2311.15767».WeightedSeqSpace.inclusionCLM`,
-  `Papers.«arxiv-2311.15767».WeightedSeqSpace.pilotSampleData`.
+* `Papers.arxiv_2311_15767.seqEnorm`,
+  `Papers.arxiv_2311_15767.seqEnorm_holder`,
+  `Papers.arxiv_2311_15767.tailNorm`.
+* `Papers.arxiv_2311_15767.PilotSampleData`,
+  `Papers.arxiv_2311_15767.eq_comp_Hick_et_al`,
+  `Papers.arxiv_2311_15767.PilotSampleData.isUniformlySolvable_of_tendsto_tailNorm`,
+  `Papers.arxiv_2311_15767.PilotSampleData.adaptive_cost_bound`.
+* `Papers.arxiv_2311_15767.WeightedSeqSpace`,
+  `Papers.arxiv_2311_15767.WeightedSeqSpace.basis`,
+  `Papers.arxiv_2311_15767.WeightedSeqSpace.inclusionCLM`,
+  `Papers.arxiv_2311_15767.WeightedSeqSpace.pilotSampleData`.
 
 ## Source correspondence
 
@@ -870,7 +870,6 @@ theorem adaptive_cost_bound (n₁ : ℕ) {Λ : Set (ℱ → 𝕂)}
           infoComp (ε / (7 * t * ‖T f‖)) p.S (Metric.closedBall (0 : ℱ) 1) Λ := by
   classical
   intro T
-  have hΛ_ne : Λ.Nonempty := ⟨(p.u.coord 0 : ℱ → 𝕂), hΛ_sub ⟨0, rfl⟩⟩
   have hAss : GeneralConeAss 𝕂 p.S T Λ t :=
     ⟨ht, p.S.toLinearMap.isLinear, T.toLinearMap.isLinear, hΛ⟩
   let Q : Alg n₁ 𝕂 ℱ ℱ Λ :=
@@ -919,7 +918,7 @@ theorem adaptive_cost_bound (n₁ : ℕ) {Λ : Set (ℱ → 𝕂)}
         ENNReal.ofReal (ε / (2 * t * ‖q‖)) :=
     fun q hq ↦ ((hstep2 q).choose_spec.choose_spec hq).2.2
   obtain ⟨A, hA_eps, hA_cost0, hA_cost_ne, hA_eval0, _⟩ := varAlg_of_explicit_hom_algs
-    hAss hΛ_ne hε Q hQ_hom hQ_err kFn AFn hAFn_hom hAFn_err
+    hAss hε Q hQ_hom hQ_err kFn AFn hAFn_hom hAFn_err
   refine ⟨A, hA_eps, fun f hf hTf ↦ ?_, fun f hf hTf ↦ ?_⟩
   · have hq0 : Q.eval f = 0 := (hQ_eval f).trans hTf
     exact ⟨hA_cost0 f hf hq0, hA_eval0 f hq0⟩

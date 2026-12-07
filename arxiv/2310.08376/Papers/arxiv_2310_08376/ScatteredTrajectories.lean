@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clemens Etl, Mauro Ballicchia, Mihail
    Nedjalkov, Josef Weinbub, "Wigner transport in linear electromagnetic fields",
-   arXiv:2310.08376 (v1), https://arxiv.org/abs/2310.08376, DOI:
+   arXiv:2310.08376 (v2), https://arxiv.org/abs/2310.08376, DOI:
    https://doi.org/10.1088/1751-8121/ad29a8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes Sections 2.3.2 and 2.4.2 (together with the inductive trajectory geometry
 needed for Appendix C) of Clemens Etl, Mauro Ballicchia, Mihail Nedjalkov, and Josef Weinbub,
-*Wigner transport in linear electromagnetic fields* (`arXiv:2310.08376v1`):
+*Wigner transport in linear electromagnetic fields* (`arXiv:2310.08376v2`):
 
 * Recursive backward scattered trajectories `bwScatteredTrajectory` (`\label{eq:XnPnBw}`, Figure 1
   `\label{fig:trajectoryBW}`), terminal/initial evaluations, first- and second-iteration formulas,
@@ -46,10 +46,10 @@ needed for Appendix C) of Clemens Etl, Mauro Ballicchia, Mihail Nedjalkov, and J
 ## Source correspondence
 
 * Section 2.3.2 & Appendix C (`\label{eq:XnPnBw}`,
-  lines 476–519, 1058–1080 of `arXiv:2310.08376v1`): `bwScatteredTrajectory`,
+  lines 476–519, 1058–1080 of `arXiv:2310.08376v2`): `bwScatteredTrajectory`,
   `bwScatteredTrajectory_succ_zero`, `bwScatteredTrajectory_two_zero`,
   `bwScatteredTrajectory_cons_eq`.
-* Section 2.4.2 (`\label{fig:trajectoryFW}`, lines 587–600 of `arXiv:2310.08376v1`):
+* Section 2.4.2 (`\label{fig:trajectoryFW}`, lines 587–600 of `arXiv:2310.08376v2`):
   `fwScatteredTrajectoryFrom`, `fwScatteredTrajectory`, `fwScatteredTrajectory_succ_horizon`,
   `fwScatteredTrajectory_two_horizon`, `fwScatteredTrajectoryFrom_cons_eq`, `phaseShiftEquiv`,
   `scatteredFlowEquiv`, `bwScatteredTrajectory_zero_eq_scatteredFlowEquiv`,
@@ -101,7 +101,7 @@ variable {m : ℝ} {F : (Fin 2 → ℝ) → (Fin 2 → ℝ) → (Fin 2 → ℝ)}
 
 /-- Piecewise-Newtonian backward scattered phase-space trajectory `(p_n(t'), x_n(t'))` starting at
 terminal state `z = (p, x)` at horizon `T`, with `n` scattering events `(t, ij)`
-(`\label{eq:XnPnBw}`, lines 486–496 of `arXiv:2310.08376v1`; note that line 491 prints a minor
+(`\label{eq:XnPnBw}`, lines 486–496 of `arXiv:2310.08376v2`; note that line 491 prints a minor
 typographical slip `\xv_{n-1}(t_n) + \iv_n \Delta P` for the momentum argument of `\xv(...)`,
 whereas line 489 and Appendix C line 1077 write the intended `\pv_n(t_{n+1}) + \iv \Delta P`). -/
 noncomputable def bwScatteredTrajectory (Φ : NewtonianPhaseFlow m F) (ΔP ΔX T : ℝ)

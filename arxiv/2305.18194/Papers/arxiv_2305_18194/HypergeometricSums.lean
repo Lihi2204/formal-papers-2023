@@ -10,7 +10,8 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2305_18194.Defs
+public import PaperLib.Analysis.QCalculus.TwinNumber
+import Papers.arxiv_2305_18194.Defs
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -31,18 +32,18 @@ sum identities; formal disproofs of the refuted claims live in `HypergeometricRe
   identities (repairing the Section 4.1 Cauchy identity at `main.tex:1052`).
 - `qBinom_eq_sum_binary_desc`, `qBinom_band_sum_eq`, `pq_hs1_band_repaired`: the binary Hamming
   weight and sharp band sum identities ($n - 1 \le \sum_{j=1}^k r_j \le n$).
-- `charalambides_hs2`, `pq_hs2_repaired`: Charalambides' ($p = 1$) \eqref{hs2} identity and its
+- `charalambides_hs2`, `pq_hs2_repaired`: Charalambides' ($p = 1$) Eq. (6) identity and its
   repaired twin-basic $(p, q)$ form with $\tau_1^{k n}$ normalization.
 - `pq_hsa_repaired`, `pq_hsb_repaired`: repaired multivariate $\mathcal{R}(p, q)$-Cauchy
-  identities (requiring $\sum r_j = n$ when $\sum m_j = k + 1$ in \eqref{hsa} and replacing
-  $(m_j - 1)$ by $m_j$ when $\sum m_j = k$ in \eqref{hsb}).
+  identities (requiring $\sum r_j = n$ when $\sum m_j = k + 1$ in Eq. (8) and replacing
+  $(m_j - 1)$ by $m_j$ when $\sum m_j = k$ in Eq. (11)).
 
 ## Formal Disproofs (in `HypergeometricRefutations`)
 
 The corresponding standard-Lean-axioms disproofs (`refute_prop_2_1_hs1`,
 `refute_prop_2_1_hs1_js`, `refute_prop_2_1_hs2`, `refute_thm_2_2_hsa`, `refute_thm_2_2_hsa_js`,
 `refute_thm_2_2_hsb`, `refute_remark_2_3_a_*`, and `refute_cauchy_l1052`) are placed in
-`Papers.«arxiv-2305.18194».HypergeometricRefutations`.
+`Papers.arxiv_2305_18194.HypergeometricRefutations`.
 -/
 
 namespace Papers.arxiv_2305_18194
@@ -311,10 +312,10 @@ public theorem qBinom_cauchy_vandermonde' (q : ℝ) (m k n : ℕ) :
 $\binom{m + k}{n}_{p, q} = \sum_{r=0}^n p^{(m - r)(n - r)} q^{r (k - (n - r))}
 \binom{m}{r}_{p, q} \binom{k}{n - r}_{p, q}$. -/
 public theorem pq_cauchy_vandermonde {p : ℝ} (hp : p ≠ 0) (q : ℝ) (m k n : ℕ) :
-    pqBinom p q (m + k) n =
+    QCalculus.pqBinom p q (m + k) n =
       ∑ r ∈ Finset.range (n + 1),
-        p ^ ((m - r) * (n - r)) * q ^ (r * (k - (n - r))) * pqBinom p q m r *
-          pqBinom p q k (n - r) := by
+        p ^ ((m - r) * (n - r)) * q ^ (r * (k - (n - r))) * QCalculus.pqBinom p q m r *
+          QCalculus.pqBinom p q k (n - r) := by
   rw [pqBinom_eq_pow_mul_qBinom hp q, qBinom_eq_qAnalogue_qBinom, qBinom_cauchy_vandermonde',
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun r hr ↦ ?_
@@ -355,10 +356,10 @@ public theorem pq_cauchy_vandermonde {p : ℝ} (hp : p ≠ 0) (q : ℝ) (m k n :
 $\binom{m + k}{n}_{p, q} = \sum_{r=0}^n p^{r (k - (n - r))} q^{(m - r)(n - r)}
 \binom{m}{r}_{p, q} \binom{k}{n - r}_{p, q}$. -/
 public theorem pq_cauchy_vandermonde' {p : ℝ} (hp : p ≠ 0) (q : ℝ) (m k n : ℕ) :
-    pqBinom p q (m + k) n =
+    QCalculus.pqBinom p q (m + k) n =
       ∑ r ∈ Finset.range (n + 1),
-        p ^ (r * (k - (n - r))) * q ^ ((m - r) * (n - r)) * pqBinom p q m r *
-          pqBinom p q k (n - r) := by
+        p ^ (r * (k - (n - r))) * q ^ ((m - r) * (n - r)) * QCalculus.pqBinom p q m r *
+          QCalculus.pqBinom p q k (n - r) := by
   rw [add_comm m k, pq_cauchy_vandermonde hp q k m n, ← Finset.sum_range_reflect]
   refine Finset.sum_congr rfl fun r hr ↦ ?_
   have hrle : r ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
@@ -461,10 +462,10 @@ $\binom{A + B - 1 + n}{n}_{p, q} =
 \binom{B + n - r - 1}{n - r}_{p, q}$. -/
 public theorem pq_multiset_vandermonde {p : ℝ} (hp : p ≠ 0) (q : ℝ) {A B : ℕ}
     (hA : 1 ≤ A) (hB : 1 ≤ B) (n : ℕ) :
-    pqBinom p q (A + B - 1 + n) n =
+    QCalculus.pqBinom p q (A + B - 1 + n) n =
       ∑ r ∈ Finset.range (n + 1),
-        p ^ ((n - r) * A) * q ^ (B * r) * pqBinom p q (A + r - 1) r *
-          pqBinom p q (B + (n - r) - 1) (n - r) := by
+        p ^ ((n - r) * A) * q ^ (B * r) * QCalculus.pqBinom p q (A + r - 1) r *
+          QCalculus.pqBinom p q (B + (n - r) - 1) (n - r) := by
   rw [pqBinom_eq_pow_mul_qBinom hp q, qBinom_eq_qAnalogue_qBinom,
     qBinom_multiset_vandermonde (q / p) (A + n) A B n rfl hA hB, Finset.mul_sum]
   refine Finset.sum_congr rfl fun r hr ↦ ?_
@@ -623,7 +624,7 @@ public theorem qBinom_eq_sum_binary_desc (q : ℝ) :
 /-- Sharp binary band identity for `QAnalogue.qBinom`:
 $\binom{k + 1}{n}_q = \sum_{x \in \{0, 1\}^k, \, n - 1 \le \sum x_j \le n}
 q^{\sum_{j=1}^k (k - j + 1) x_j - \binom{n}{2}}$
-(correcting Proposition 2.1 \eqref{hs1} by restricting $\sum x_j \le n$ to the band
+(correcting Proposition 2.1 Eq. (4) by restricting $\sum x_j \le n$ to the band
 $n - 1 \le \sum x_j \le n$). -/
 public theorem qBinom_band_sum_eq (q : ℝ) (k n : ℕ) :
     QAnalogue.qBinom q (k + 1) n =
@@ -732,13 +733,13 @@ private lemma weightedDescSum_complement {k : ℕ} (x : Fin k → Fin 2) :
       = (k - j.1) * ((x j : ℕ) + (1 - (x j : ℕ))) := by ring
     _ = k - j.1 := by rw [h2, mul_one]
 
-/-- Repaired Proposition 2.1 \eqref{hs1} for $(p, q)$-binomials (for $p \ne 0$ and $n \le k + 1$):
+/-- Repaired Proposition 2.1 Eq. (4) for $(p, q)$-binomials (for $p \ne 0$ and $n \le k + 1$):
 $\binom{k + 1}{n}_{p, q} =
 \sum_{x \in \{0, 1\}^k, \, n - 1 \le \sum x_j \le n}
 p^{n(k + 1 - n) - (\sum (k - j + 1) x_j - \binom{n}{2})}
 q^{\sum (k - j + 1) x_j - \binom{n}{2}}$. -/
 public theorem pq_hs1_band_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) {k n : ℕ} (hnk : n ≤ k + 1) :
-    pqBinom p q (k + 1) n =
+    QCalculus.pqBinom p q (k + 1) n =
       ∑ x : Fin k → Fin 2 with n - 1 ≤ binarySum x ∧ binarySum x ≤ n,
         p ^ (n * (k + 1 - n) - (weightedDescSum (fun j ↦ (x j : ℕ)) - (n * (n - 1)) / 2)) *
           q ^ (weightedDescSum (fun j ↦ (x j : ℕ)) - (n * (n - 1)) / 2) := by
@@ -974,7 +975,7 @@ public theorem qBinom_hs2_eq (q : ℝ) :
         ring
     rw [hzero_case, hpos_case]
 
-/-- Charalambides' ($p = 1$) \eqref{hs2} identity:
+/-- Charalambides' ($p = 1$) Eq. (6) identity:
 $\sum_{r \in \{0, \dots, n\}^k, \sum r_j \le n} q^{\sum_{j=1}^k j r_j} = \binom{k + n}{n}_q$. -/
 public theorem charalambides_hs2 (q : ℝ) (k n : ℕ) :
     ∑ r : Fin k → Fin (n + 1) with (∑ j : Fin k, (r j : ℕ)) ≤ n,
@@ -1006,13 +1007,13 @@ public theorem charalambides_hs2 (q : ℝ) (k n : ℕ) :
       simpa using hrev.symm
     rw [hwt]
 
-/-- Repaired Proposition 2.1 \eqref{hs2} for $(p, q)$-binomials (for $p \ne 0$):
+/-- Repaired Proposition 2.1 Eq. (6) for $(p, q)$-binomials (for $p \ne 0$):
 $\binom{k + n}{n}_{p, q} =
 \sum_{r \in \{0, \dots, n\}^k, \sum r_j \le n}
 p^{k n - \sum_{j=1}^k j r_j} q^{\sum_{j=1}^k j r_j}$
 (the paper omits the required factor $\tau_1^{k n}$ and therefore fails whenever $\tau_1 \ne 1$). -/
 public theorem pq_hs2_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) (k n : ℕ) :
-    pqBinom p q (k + n) n =
+    QCalculus.pqBinom p q (k + n) n =
       ∑ r : Fin k → Fin (n + 1) with (∑ j : Fin k, (r j : ℕ)) ≤ n,
         p ^ (k * n - weightedAscSum (fun j ↦ (r j : ℕ))) *
           q ^ (weightedAscSum (fun j ↦ (r j : ℕ))) := by
@@ -1041,7 +1042,7 @@ public theorem pq_hs2_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) (k n : ℕ) :
         conv_lhs => rw [hadd, pow_add]
         exact mul_div_cancel_right₀ _ hpW
 
-/-- Repaired Theorem 2.2 \eqref{hsa}: exact multivariate $(p, q)$-Chu--Vandermonde block sum
+/-- Repaired Theorem 2.2 Eq. (8): exact multivariate $(p, q)$-Chu--Vandermonde block sum
 requiring $\sum_{j=1}^\nu r_j = n$ (whereas the paper uses $\sum r_j \le n$) when
 $\sum_{j=1}^\nu m_j = k + 1$. With $s_j = \sum_{i=1}^j r_i$ and $n_j = \sum_{i=1}^j m_i$,
 $\binom{k + 1}{n}_{p, q} =
@@ -1050,23 +1051,23 @@ $\binom{k + 1}{n}_{p, q} =
 \binom{m_j}{r_j}_{p, q}$. -/
 public theorem pq_hsa_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
     ∀ {ν : ℕ} (m : Fin ν → ℕ) (n : ℕ),
-      pqBinom p q (∑ j : Fin ν, m j) n =
+      QCalculus.pqBinom p q (∑ j : Fin ν, m j) n =
         ∑ r : Fin ν → Fin (n + 1) with
             (∀ j : Fin ν, (r j : ℕ) ≤ m j) ∧ (∑ j : Fin ν, (r j : ℕ)) = n,
           ∏ j : Fin ν,
             p ^ ((m j - (r j : ℕ)) * (n - prefixSum (fun i ↦ (r i : ℕ)) j)) *
               q ^ ((r j : ℕ) * ((∑ i : Fin ν, m i) - prefixSum m j -
                 (n - prefixSum (fun i ↦ (r i : ℕ)) j))) *
-              pqBinom p q (m j) (r j : ℕ)
+              QCalculus.pqBinom p q (m j) (r j : ℕ)
   | 0, m, n => by
     simp only [Fin.sum_univ_zero, Fin.prod_univ_zero]
     cases n with
     | zero =>
-      simp only [pqBinom_zero_right]
+      simp only [QCalculus.pqBinom_zero_right]
       rw [Finset.filter_true_of_mem (fun r _ ↦ ⟨fun j ↦ j.elim0, by simp⟩)]
       rw [Fintype.sum_unique]
     | succ n =>
-      simp only [pqBinom_zero_left_succ]
+      simp only [QCalculus.pqBinom_zero_succ]
       symm
       refine Finset.sum_eq_zero fun r hr ↦ ?_
       have h2 := (Finset.mem_filter.mp hr).2.2
@@ -1074,7 +1075,7 @@ public theorem pq_hsa_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
   | ν + 1, m, n => by
     rw [Fin.sum_univ_succ, pq_cauchy_vandermonde hp q (m 0) (∑ j : Fin ν, m j.succ) n]
     have ih : ∀ r₀ : ℕ,
-        pqBinom p q (∑ j : Fin ν, m j.succ) (n - r₀) =
+        QCalculus.pqBinom p q (∑ j : Fin ν, m j.succ) (n - r₀) =
           ∑ tl : Fin ν → Fin (n - r₀ + 1) with
               (∀ j : Fin ν, (tl j : ℕ) ≤ m j.succ) ∧
                 (∑ j : Fin ν, (tl j : ℕ)) = n - r₀,
@@ -1084,26 +1085,27 @@ public theorem pq_hsa_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
                 q ^ ((tl j : ℕ) * ((∑ i : Fin ν, m i.succ) -
                   prefixSum (Fin.tail m) j -
                   (n - r₀ - prefixSum (fun i ↦ (tl i : ℕ)) j))) *
-                pqBinom p q (m j.succ) (tl j : ℕ) :=
+                QCalculus.pqBinom p q (m j.succ) (tl j : ℕ) :=
       fun r₀ ↦ pq_hsa_repaired hp q (Fin.tail m) (n - r₀)
     have hsplit_lhs :
         (∑ r₀ ∈ Finset.range (n + 1),
           p ^ ((m 0 - r₀) * (n - r₀)) * q ^ (r₀ * ((∑ j : Fin ν, m j.succ) - (n - r₀))) *
-            pqBinom p q (m 0) r₀ * pqBinom p q (∑ j : Fin ν, m j.succ) (n - r₀)) =
+            QCalculus.pqBinom p q (m 0) r₀ *
+            QCalculus.pqBinom p q (∑ j : Fin ν, m j.succ) (n - r₀)) =
         ∑ r₀ : Fin (n + 1),
           ∑ tl : Fin ν → Fin (n + 1),
             if (r₀ : ℕ) ≤ m 0 ∧ (∀ j : Fin ν, (tl j : ℕ) ≤ m j.succ) ∧
                 (∑ j : Fin ν, (tl j : ℕ)) = n - (r₀ : ℕ) then
               (p ^ ((m 0 - (r₀ : ℕ)) * (n - (r₀ : ℕ))) *
                 q ^ ((r₀ : ℕ) * ((∑ j : Fin ν, m j.succ) - (n - (r₀ : ℕ)))) *
-                pqBinom p q (m 0) (r₀ : ℕ)) *
+                QCalculus.pqBinom p q (m 0) (r₀ : ℕ)) *
               ∏ j : Fin ν,
                 p ^ ((m j.succ - (tl j : ℕ)) *
                     (n - (r₀ : ℕ) - prefixSum (fun i ↦ (tl i : ℕ)) j)) *
                   q ^ ((tl j : ℕ) * ((∑ i : Fin ν, m i.succ) -
                     prefixSum (Fin.tail m) j -
                     (n - (r₀ : ℕ) - prefixSum (fun i ↦ (tl i : ℕ)) j))) *
-                  pqBinom p q (m j.succ) (tl j : ℕ)
+                  QCalculus.pqBinom p q (m j.succ) (tl j : ℕ)
             else 0 := by
       rw [← Fin.sum_univ_eq_sum_range]
       refine Finset.sum_congr rfl fun r₀ _ ↦ ?_
@@ -1115,28 +1117,28 @@ public theorem pq_hsa_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
                   (∑ j : Fin ν, (x j : ℕ)) = n - (r₀ : ℕ) then
                 (p ^ ((m 0 - (r₀ : ℕ)) * (n - (r₀ : ℕ))) *
                   q ^ ((r₀ : ℕ) * ((∑ j : Fin ν, m j.succ) - (n - (r₀ : ℕ)))) *
-                  pqBinom p q (m 0) (r₀ : ℕ)) *
+                  QCalculus.pqBinom p q (m 0) (r₀ : ℕ)) *
                 ∏ j : Fin ν,
                   p ^ ((m j.succ - (x j : ℕ)) *
                       (n - (r₀ : ℕ) - prefixSum (fun i ↦ (x i : ℕ)) j)) *
                     q ^ ((x j : ℕ) * ((∑ i : Fin ν, m i.succ) -
                       prefixSum (Fin.tail m) j -
                       (n - (r₀ : ℕ) - prefixSum (fun i ↦ (x i : ℕ)) j))) *
-                    pqBinom p q (m j.succ) (x j : ℕ)
+                    QCalculus.pqBinom p q (m j.succ) (x j : ℕ)
               else 0) =
             ∑ tl : Fin ν → Fin (n + 1),
               if (r₀ : ℕ) ≤ m 0 ∧ (∀ j : Fin ν, (tl j : ℕ) ≤ m j.succ) ∧
                   (∑ j : Fin ν, (tl j : ℕ)) = n - (r₀ : ℕ) then
                 (p ^ ((m 0 - (r₀ : ℕ)) * (n - (r₀ : ℕ))) *
                   q ^ ((r₀ : ℕ) * ((∑ j : Fin ν, m j.succ) - (n - (r₀ : ℕ)))) *
-                  pqBinom p q (m 0) (r₀ : ℕ)) *
+                  QCalculus.pqBinom p q (m 0) (r₀ : ℕ)) *
                 ∏ j : Fin ν,
                   p ^ ((m j.succ - (tl j : ℕ)) *
                       (n - (r₀ : ℕ) - prefixSum (fun i ↦ (tl i : ℕ)) j)) *
                     q ^ ((tl j : ℕ) * ((∑ i : Fin ν, m i.succ) -
                       prefixSum (Fin.tail m) j -
                       (n - (r₀ : ℕ) - prefixSum (fun i ↦ (tl i : ℕ)) j))) *
-                    pqBinom p q (m j.succ) (tl j : ℕ)
+                    QCalculus.pqBinom p q (m j.succ) (tl j : ℕ)
               else 0 := by
           rw [← Finset.sum_filter, ← Finset.sum_filter]
           refine Finset.sum_nbij'
@@ -1172,7 +1174,7 @@ public theorem pq_hsa_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
           · intro x _; rfl
         rw [← heq_sum]
       · have hlt : m 0 < (r₀ : ℕ) := Nat.lt_of_not_le hr₀
-        rw [pqBinom_eq_zero_of_lt p q hlt]
+        rw [QCalculus.pqBinom_eq_zero_of_lt p q hlt]
         simp [hr₀]
     rw [hsplit_lhs, Finset.sum_filter,
       ← (Fin.consEquiv (fun _ : Fin (ν + 1) ↦ Fin (n + 1))).sum_comp, Fintype.sum_prod_type]
@@ -1243,7 +1245,7 @@ public theorem pq_hsa_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
         else 0
       simp only [hcond, hR, ↓reduceIte]
 
-/-- Repaired Theorem 2.2 \eqref{hsb}: exact multivariate $(p, q)$-multiset Chu--Vandermonde
+/-- Repaired Theorem 2.2 Eq. (11): exact multivariate $(p, q)$-multiset Chu--Vandermonde
 identity for positive block sizes $m_j \ge 1$ with $\sum_{j=1}^\nu m_j = k$ (replacing the
 paper's erroneous $(m_j - 1)$ exponent on $\tau_1$ by $m_j$). With $s_j = \sum_{i=1}^j r_i$
 and $n_j = \sum_{i=1}^j m_i$:
@@ -1252,12 +1254,12 @@ $\binom{k + n}{n}_{p, q} =
 \prod_{j=1}^\nu p^{(n - s_j) m_j} q^{(k - n_j + 1) r_j} \binom{m_j + r_j - 1}{r_j}_{p, q}$. -/
 public theorem pq_hsb_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
     ∀ {ν : ℕ} (m : Fin ν → ℕ), (∀ j : Fin ν, 1 ≤ m j) → 1 ≤ ν → ∀ n : ℕ,
-      pqBinom p q ((∑ j : Fin ν, m j) + n) n =
+      QCalculus.pqBinom p q ((∑ j : Fin ν, m j) + n) n =
         ∑ r : Fin ν → Fin (n + 1) with (∑ j : Fin ν, (r j : ℕ)) ≤ n,
           ∏ j : Fin ν,
             p ^ ((n - prefixSum (fun i ↦ (r i : ℕ)) j) * m j) *
               q ^ (((∑ i : Fin ν, m i) - prefixSum m j + 1) * (r j : ℕ)) *
-              pqBinom p q (m j + (r j : ℕ) - 1) (r j : ℕ)
+              QCalculus.pqBinom p q (m j + (r j : ℕ) - 1) (r j : ℕ)
   | 0, _, _, hν, _ => absurd hν (by omega)
   | 1, m, hm, _, n => by
     have hm_sum : (∑ j : Fin 1, m j) = m 0 := Fin.sum_univ_one m
@@ -1268,9 +1270,9 @@ public theorem pq_hsb_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
           ∏ j : Fin 1,
             p ^ ((n - prefixSum (fun i ↦ (r i : ℕ)) j) * m j) *
               q ^ ((m 0 - prefixSum m j + 1) * (r j : ℕ)) *
-              pqBinom p q (m j + (r j : ℕ) - 1) (r j : ℕ)) =
+              QCalculus.pqBinom p q (m j + (r j : ℕ) - 1) (r j : ℕ)) =
         ∑ r₀ ∈ Finset.range (n + 1),
-          p ^ ((n - r₀) * m 0) * q ^ r₀ * pqBinom p q (m 0 + r₀ - 1) r₀ := by
+          p ^ ((n - r₀) * m 0) * q ^ r₀ * QCalculus.pqBinom p q (m 0 + r₀ - 1) r₀ := by
       rw [Finset.sum_filter, ← Fin.sum_univ_eq_sum_range]
       refine Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin (n + 1))) _ _ fun r ↦ ?_
       have hrle : (r 0 : ℕ) ≤ n := Nat.lt_succ_iff.mp (r 0).2
@@ -1285,14 +1287,14 @@ public theorem pq_hsb_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
     let B : ℕ := (∑ j : Fin (ν + 1), m j.succ) + 1
     have hB_pos : 1 ≤ B := Nat.succ_pos _
     have ih : ∀ n' : ℕ,
-        pqBinom p q ((∑ j : Fin (ν + 1), m j.succ) + n') n' =
+        QCalculus.pqBinom p q ((∑ j : Fin (ν + 1), m j.succ) + n') n' =
           ∑ tl : Fin (ν + 1) → Fin (n' + 1) with
               (∑ j : Fin (ν + 1), (tl j : ℕ)) ≤ n',
             ∏ j : Fin (ν + 1),
               p ^ ((n' - prefixSum (fun i ↦ (tl i : ℕ)) j) * m j.succ) *
                 q ^ (((∑ i : Fin (ν + 1), m i.succ) - prefixSum (Fin.tail m) j + 1) *
                   (tl j : ℕ)) *
-                pqBinom p q (m j.succ + (tl j : ℕ) - 1) (tl j : ℕ) :=
+                QCalculus.pqBinom p q (m j.succ + (tl j : ℕ) - 1) (tl j : ℕ) :=
       fun n' ↦ pq_hsb_repaired hp q (Fin.tail m) hm_tail (Nat.succ_pos ν) n'
     rw [Fin.sum_univ_succ]
     have hM : (m 0 + ∑ j : Fin (ν + 1), m j.succ) + n = m 0 + B - 1 + n := by
@@ -1301,18 +1303,18 @@ public theorem pq_hsb_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
     rw [hM, pq_multiset_vandermonde hp q hm0 hB_pos n]
     have hlhs_expand :
         (∑ r₀ ∈ Finset.range (n + 1),
-          p ^ ((n - r₀) * m 0) * q ^ (B * r₀) * pqBinom p q (m 0 + r₀ - 1) r₀ *
-            pqBinom p q (B + (n - r₀) - 1) (n - r₀)) =
+          p ^ ((n - r₀) * m 0) * q ^ (B * r₀) * QCalculus.pqBinom p q (m 0 + r₀ - 1) r₀ *
+            QCalculus.pqBinom p q (B + (n - r₀) - 1) (n - r₀)) =
         ∑ r₀ : Fin (n + 1),
           ∑ tl : Fin (ν + 1) → Fin (n + 1),
             if (∑ j : Fin (ν + 1), (tl j : ℕ)) ≤ n - (r₀ : ℕ) then
               p ^ ((n - (r₀ : ℕ)) * m 0) * q ^ (B * (r₀ : ℕ)) *
-                pqBinom p q (m 0 + (r₀ : ℕ) - 1) (r₀ : ℕ) *
+                QCalculus.pqBinom p q (m 0 + (r₀ : ℕ) - 1) (r₀ : ℕ) *
                 ∏ j : Fin (ν + 1),
                   p ^ ((n - (r₀ : ℕ) - prefixSum (fun i ↦ (tl i : ℕ)) j) * m j.succ) *
                     q ^ (((∑ i : Fin (ν + 1), m i.succ) - prefixSum (Fin.tail m) j + 1) *
                       (tl j : ℕ)) *
-                    pqBinom p q (m j.succ + (tl j : ℕ) - 1) (tl j : ℕ)
+                    QCalculus.pqBinom p q (m j.succ + (tl j : ℕ) - 1) (tl j : ℕ)
             else 0 := by
       rw [← Fin.sum_univ_eq_sum_range]
       refine Finset.sum_congr rfl fun r₀ _ ↦ ?_
@@ -1324,22 +1326,22 @@ public theorem pq_hsb_repaired {p : ℝ} (hp : p ≠ 0) (q : ℝ) :
           (∑ x : Fin (ν + 1) → Fin (n - (r₀ : ℕ) + 1),
             if (∑ j : Fin (ν + 1), (x j : ℕ)) ≤ n - (r₀ : ℕ) then
               p ^ ((n - (r₀ : ℕ)) * m 0) * q ^ (B * (r₀ : ℕ)) *
-                pqBinom p q (m 0 + (r₀ : ℕ) - 1) (r₀ : ℕ) *
+                QCalculus.pqBinom p q (m 0 + (r₀ : ℕ) - 1) (r₀ : ℕ) *
                 ∏ j : Fin (ν + 1),
                   p ^ ((n - (r₀ : ℕ) - prefixSum (fun i ↦ (x i : ℕ)) j) * m j.succ) *
                     q ^ (((∑ i : Fin (ν + 1), m i.succ) - prefixSum (Fin.tail m) j + 1) *
                       (x j : ℕ)) *
-                    pqBinom p q (m j.succ + (x j : ℕ) - 1) (x j : ℕ)
+                    QCalculus.pqBinom p q (m j.succ + (x j : ℕ) - 1) (x j : ℕ)
             else 0) =
           ∑ tl : Fin (ν + 1) → Fin (n + 1),
             if (∑ j : Fin (ν + 1), (tl j : ℕ)) ≤ n - (r₀ : ℕ) then
               p ^ ((n - (r₀ : ℕ)) * m 0) * q ^ (B * (r₀ : ℕ)) *
-                pqBinom p q (m 0 + (r₀ : ℕ) - 1) (r₀ : ℕ) *
+                QCalculus.pqBinom p q (m 0 + (r₀ : ℕ) - 1) (r₀ : ℕ) *
                 ∏ j : Fin (ν + 1),
                   p ^ ((n - (r₀ : ℕ) - prefixSum (fun i ↦ (tl i : ℕ)) j) * m j.succ) *
                     q ^ (((∑ i : Fin (ν + 1), m i.succ) - prefixSum (Fin.tail m) j + 1) *
                       (tl j : ℕ)) *
-                    pqBinom p q (m j.succ + (tl j : ℕ) - 1) (tl j : ℕ)
+                    QCalculus.pqBinom p q (m j.succ + (tl j : ℕ) - 1) (tl j : ℕ)
             else 0 := by
         rw [← Finset.sum_filter, ← Finset.sum_filter]
         refine Finset.sum_nbij'

@@ -48,12 +48,12 @@ unqualified generalized Euler--Lagrange and Hamiltonian statements.
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`,
-Section `\label{SecToHamilton}`):
+Section 2):
 - Jacobi-identity remark on the nonholonomic bracket:
   `jacobiator_nonholonomicOperatorField_heisenbergCartConstraint`,
   `not_satisfiesJacobiIdentity_heisenbergCartConstraint`,
   `not_isPoissonOperatorField_heisenbergCartConstraint`.
-- Section 2 counterexamples to unqualified `\eqref{EqEulerLagrange}` and `\label{PropHamiltonian}`:
+- Section 2 counterexamples to unqualified Proposition 2.1 (Eq. (2.6)) and Proposition 2.2:
   `riemannianKineticLagrangian`, `riemannianCounterexampleCurve`,
   `isLagrangeDalembertSolvedOn_riemannianCounterexampleCurve`,
   `not_isGeneralizedEulerLagrangeOn_riemannianCounterexampleCurve`,
@@ -63,16 +63,18 @@ Section `\label{SecToHamilton}`):
 ## Formalization Notes
 
 In `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 2),
-`\eqref{EqEulerLagrange}` and `\label{PropHamiltonian}` (`\eqref{EqHamilton}`) omit
+Proposition 2.1 (Eq. (2.6)) and Proposition 2.2 (Eq. (2.8)) omit
 $\partial L / \partial \dot{q}^{m+j} = 0$. `riemannianKineticLagrangian` with
 `heisenbergCartConstraint` satisfies all assumptions of Section 2, while
 `riemannianCounterexampleCurve` solves `IsLagrangeDalembertSolvedOn` (`λ = 0`) and fails
 `IsGeneralizedEulerLagrangeOn`, `IsRestrictedEulerLagrangeOn`, and `IsNonholonomicHamiltonOn`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
+
+open PaperLib
 
 namespace Nonholonomic
 
@@ -145,7 +147,7 @@ theorem jacobiator_nonholonomicOperatorField_heisenbergCartConstraint (qp : Fin 
     change nonholonomicOperatorField HeisenbergKepler.heisenbergCartConstraint w
       (Fin.castAdd 2 (Fin.natAdd 2 0)) (Fin.natAdd 3 0) = _
     rw [nonholonomicOperatorField_apply, Fin.addCases_left, Fin.addCases_right, Fin.addCases_right]
-    exact HeisenbergKepler.heisenbergCartConstraint_zero _ 0
+    simp [HeisenbergKepler.heisenbergCartConstraint_zero, qPart_apply]
   have h34 : Dynamics.noncanonicalBracket J (fun w ↦ w 3) (fun w ↦ w 4) = fun _ ↦ 0 := by
     ext w; rw [noncanonicalBracket_coord]; dsimp only [J, f]
     change nonholonomicOperatorField HeisenbergKepler.heisenbergCartConstraint w
@@ -203,10 +205,10 @@ noncomputable def riemannianKineticLagrangian (_q v : Fin (2 + 1) → ℝ) (_t :
   ((v 0) ^ 2 + (v 1) ^ 2 + (v 2) ^ 2) / 2
 
 theorem riemannianKineticLagrangian_def (q v : Fin (2 + 1) → ℝ) (t : ℝ) :
-    riemannianKineticLagrangian q v t = ((v 0) ^ 2 + (v 1) ^ 2 + (v 2) ^ 2) / 2 := rfl
+    riemannianKineticLagrangian q v t = ((v 0) ^ 2 + (v 1) ^ 2 + (v 2) ^ 2) / 2 := by rfl
 
 @[simp, grind =] theorem riemannianKineticLagrangian_apply (q v : Fin (2 + 1) → ℝ) (t : ℝ) :
-    riemannianKineticLagrangian q v t = ((v 0) ^ 2 + (v 1) ^ 2 + (v 2) ^ 2) / 2 := rfl
+    riemannianKineticLagrangian q v t = ((v 0) ^ 2 + (v 1) ^ 2 + (v 2) ^ 2) / 2 := by rfl
 
 /-- `riemannianKineticLagrangian` is `C^∞` in `(q, v, t)`. -/
 theorem contDiff_riemannianKineticLagrangian : ContDiff ℝ ⊤
@@ -302,15 +304,15 @@ noncomputable def riemannianLegendreInv (q : Fin (2 + 1) → ℝ) (p : Fin 2 →
 theorem riemannianLegendreInv_def (q : Fin (2 + 1) → ℝ) (p : Fin 2 → ℝ) (t : ℝ) :
     riemannianLegendreInv q p t = let d := 1 + ((q 0) ^ 2 + (q 1) ^ 2) / 4
       ![((1 + (q 0) ^ 2 / 4) * p 0 + (q 0 * q 1 / 4) * p 1) / d,
-        ((q 0 * q 1 / 4) * p 0 + (1 + (q 1) ^ 2 / 4) * p 1) / d] := rfl
+        ((q 0 * q 1 / 4) * p 0 + (1 + (q 1) ^ 2 / 4) * p 1) / d] := by rfl
 
 @[simp, grind =] theorem riemannianLegendreInv_zero (q : Fin (2 + 1) → ℝ) (p : Fin 2 → ℝ) (t : ℝ) :
     riemannianLegendreInv q p t 0 = ((1 + (q 0) ^ 2 / 4) * p 0 + (q 0 * q 1 / 4) * p 1) /
-      (1 + ((q 0) ^ 2 + (q 1) ^ 2) / 4) := rfl
+      (1 + ((q 0) ^ 2 + (q 1) ^ 2) / 4) := by rfl
 
 @[simp, grind =] theorem riemannianLegendreInv_one (q : Fin (2 + 1) → ℝ) (p : Fin 2 → ℝ) (t : ℝ) :
     riemannianLegendreInv q p t 1 = ((q 0 * q 1 / 4) * p 0 + (1 + (q 1) ^ 2 / 4) * p 1) /
-      (1 + ((q 0) ^ 2 + (q 1) ^ 2) / 4) := rfl
+      (1 + ((q 0) ^ 2 + (q 1) ^ 2) / 4) := by rfl
 
 /-- `riemannianLegendreInv` is `C^∞` in `(q, p, t)`. -/
 theorem contDiff_riemannianLegendreInv : ContDiff ℝ ⊤
@@ -362,12 +364,18 @@ theorem existsUnique_riemannianLegendre (q : Fin (2 + 1) → ℝ) (p : Fin 2 →
   intro vD hvD
   refine momentumForm_frameVector_injective_of_posDef (fun _ ↦ ((((diffCoord _ 0).fun_pow 2).fun_add
     ((diffCoord _ 1).fun_pow 2)).fun_add ((diffCoord _ 2).fun_pow 2)).mul_const (2⁻¹ : ℝ))
-    ((((((contDiff_apply ℝ (fun _ : Fin 3 ↦ ℝ) 0).pow 2).add ((contDiff_apply ℝ
-      (fun _ : Fin 3 ↦ ℝ) 1).pow 2)).add ((contDiff_apply ℝ (fun _ : Fin 3 ↦ ℝ) 2).pow
-        2)).div_const (2 : ℝ)).comp (contDiff_pi.mpr fun _ ↦ by
-      simp only [distVelocity_apply, Fin.sum_univ_two]
-      exact ((contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 0).mul contDiff_const).add
-        ((contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 1).mul contDiff_const)))
+    (by
+      rw [show (fun w : Fin 2 → ℝ ↦ restrictedLagrangian riemannianKineticLagrangian
+          HeisenbergKepler.heisenbergCartConstraint q w t) =
+          (fun u : Fin 3 → ℝ ↦ ((u 0) ^ 2 + (u 1) ^ 2 + (u 2) ^ 2) / 2) ∘
+            distVelocity HeisenbergKepler.heisenbergCartConstraint q from funext fun w ↦ by
+          rw [Function.comp_apply, restrictedLagrangian_apply, riemannianKineticLagrangian_apply]]
+      exact (((((contDiff_apply ℝ (fun _ : Fin 3 ↦ ℝ) 0).pow 2).add ((contDiff_apply ℝ
+        (fun _ : Fin 3 ↦ ℝ) 1).pow 2)).add ((contDiff_apply ℝ (fun _ : Fin 3 ↦ ℝ) 2).pow
+          2)).div_const (2 : ℝ)).comp (contDiff_pi.mpr fun _ ↦ by
+        simp only [distVelocity_apply, Fin.sum_univ_two]
+        exact ((contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 0).mul contDiff_const).add
+          ((contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 1).mul contDiff_const)))
     (fun w ↦ posDef_velHessianRestricted_riemannian q w t) (funext fun i ↦ ?_)
   dsimp only; rw [hvD i, momentumForm_distVelocity_riemannianLegendreInv]
 
@@ -376,16 +384,16 @@ counterexample. -/
 noncomputable def riemannianCounterexampleCurve (t : ℝ) : Fin (2 + 1) → ℝ := ![t, 1, -t / 2]
 
 theorem riemannianCounterexampleCurve_def (t : ℝ) :
-    riemannianCounterexampleCurve t = ![t, 1, -t / 2] := rfl
+    riemannianCounterexampleCurve t = ![t, 1, -t / 2] := by rfl
 
 @[simp, grind =] theorem riemannianCounterexampleCurve_zero (t : ℝ) :
-    riemannianCounterexampleCurve t 0 = t := rfl
+    riemannianCounterexampleCurve t 0 = t := by rfl
 
 @[simp, grind =] theorem riemannianCounterexampleCurve_one (t : ℝ) :
-    riemannianCounterexampleCurve t 1 = 1 := rfl
+    riemannianCounterexampleCurve t 1 = 1 := by rfl
 
 @[simp, grind =] theorem riemannianCounterexampleCurve_two (t : ℝ) :
-    riemannianCounterexampleCurve t 2 = -t / 2 := rfl
+    riemannianCounterexampleCurve t 2 = -t / 2 := by rfl
 
 private lemma hasDerivAt_riemannianCounterexampleCurve (t : ℝ) :
     HasDerivAt riemannianCounterexampleCurve ![1, 0, -1 / 2] t := by
@@ -416,10 +424,11 @@ theorem isLagrangeDalembertSolvedOn_riemannianCounterexampleCurve :
       rw [show (fun x ↦ riemannianKineticLagrangian x (deriv riemannianCounterexampleCurve t) t) =
         fun _ ↦ riemannianKineticLagrangian 0 (deriv riemannianCounterexampleCurve t) t from rfl,
         Dynamics.partialDeriv_const]
-  refine ⟨(hasDerivAt_riemannianCounterexampleCurve t).differentiableAt, fun j ↦ by
-    fin_cases j; simp [deriv_riemannianCounterexampleCurve, Fin.sum_univ_two,
-      HeisenbergKepler.heisenbergCartConstraint_zero,
-      HeisenbergKepler.heisenbergCartConstraint_one],
+  refine ⟨(hasDerivAt_riemannianCounterexampleCurve t).differentiableAt,
+    (isConstrainedVelocity_iff _ _ _).mpr fun j ↦ by
+      fin_cases j; simp [deriv_riemannianCounterexampleCurve, Fin.sum_univ_two,
+        HeisenbergKepler.heisenbergCartConstraint_zero,
+        HeisenbergKepler.heisenbergCartConstraint_one],
     fun i ↦ by rw [hcp, hcx]; simp [hasDerivAt_const], fun j ↦ by
     rw [hcp, hcx, add_zero]; exact hasDerivAt_const t _⟩
 
@@ -447,7 +456,8 @@ private lemma not_hasDerivAt_momentumForm_one_of_eq {rhs : ℝ} (hne : rhs ≠ -
 theorem not_isGeneralizedEulerLagrangeOn_riemannianCounterexampleCurve :
     ¬ IsGeneralizedEulerLagrangeOn riemannianKineticLagrangian
       HeisenbergKepler.heisenbergCartConstraint riemannianCounterexampleCurve Set.univ := by
-  intro hEL; have h1 := (hEL 0 (Set.mem_univ 0)).2.2 1
+  intro hEL; rw [isGeneralizedEulerLagrangeOn_iff] at hEL
+  have h1 := (hEL 0 (Set.mem_univ 0)).2.2 1
   rw [show frameDeriv HeisenbergKepler.heisenbergCartConstraint
       (fun x ↦ riemannianKineticLagrangian x (deriv riemannianCounterexampleCurve 0) 0)
       (riemannianCounterexampleCurve 0) 1 = 0 from by
@@ -463,7 +473,8 @@ $\frac{d}{dt} P\langle X_1 \rangle = -1/4 \neq 1/4 = X_1 (L|_{\mathcal{D}})$. -/
 theorem not_isRestrictedEulerLagrangeOn_riemannianCounterexampleCurve :
     ¬ IsRestrictedEulerLagrangeOn riemannianKineticLagrangian
       HeisenbergKepler.heisenbergCartConstraint riemannianCounterexampleCurve Set.univ := by
-  intro hREL; have h1 := (hREL 0 (Set.mem_univ 0)).2.2 1
+  intro hREL; rw [isRestrictedEulerLagrangeOn_iff] at hREL
+  have h1 := (hREL 0 (Set.mem_univ 0)).2.2 1
   rw [show frameDeriv HeisenbergKepler.heisenbergCartConstraint (fun x ↦ restrictedLagrangian
       riemannianKineticLagrangian HeisenbergKepler.heisenbergCartConstraint x
       (fun r ↦ deriv riemannianCounterexampleCurve 0 (Fin.castAdd 1 r)) 0)
@@ -493,7 +504,7 @@ theorem not_isRestrictedEulerLagrangeOn_riemannianCounterexampleCurve :
   exact not_hasDerivAt_momentumForm_one_of_eq (by norm_num) h1
 
 /-- Counterexample to the unqualified generalized Hamiltonian proposition
-`\label{PropHamiltonian}`: with $p_i = P\langle X_i \rangle$, `(q, p)` fails
+Proposition 2.2: with $p_i = P\langle X_i \rangle$, `(q, p)` fails
 `IsNonholonomicHamiltonOn` for the Legendre Hamiltonian because
 $\dot{p}_1(0) = -1/4 \neq 1/4 = -X_1 H(q(0), p(0))$. -/
 theorem not_isNonholonomicHamiltonOn_riemannianCounterexampleCurve :
@@ -504,7 +515,7 @@ theorem not_isNonholonomicHamiltonOn_riemannianCounterexampleCurve :
         (riemannianCounterexampleCurve t) (deriv riemannianCounterexampleCurve t) t
         (frameVector HeisenbergKepler.heisenbergCartConstraint i
           (riemannianCounterexampleCurve t))) Set.univ := by
-  intro hHam
+  intro hHam; rw [isNonholonomicHamiltonOn_iff] at hHam
   let p : ℝ → Fin 2 → ℝ := fun t i ↦ momentumForm riemannianKineticLagrangian
     (riemannianCounterexampleCurve t) (deriv riemannianCounterexampleCurve t) t
     (frameVector HeisenbergKepler.heisenbergCartConstraint i (riemannianCounterexampleCurve t))

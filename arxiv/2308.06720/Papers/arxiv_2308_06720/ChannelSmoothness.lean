@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xintai Chen, Biqian Feng, Yongpeng Wu,
    Derrick Wing Kwan Ng, Robert Schober, "Joint Beamforming and Antenna Movement Design for
-   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v1),
-   https://arxiv.org/abs/2308.06720v1. Original paper copyright (c) 2023 the author(s), licensed
+   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v2),
+   https://arxiv.org/abs/2308.06720v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -32,7 +32,7 @@ import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
 This module proves $C^2$ smoothness, Fréchet differentiability, explicit Hermitian covariance
 gradients, and Lipschitz continuity of the Hilbert-space gradient for the far-field
 movable-antenna MIMO channel model and achievable rate objectives (Section II-A, eqs. (2)–(10) of
-`arXiv:2308.06720v1`) on compact convex subsets of the joint position-covariance design space
+`arXiv:2308.06720v2`) on compact convex subsets of the joint position-covariance design space
 `JointDesignSpace m n`, under standard Lean axioms.
 
 ## Main declarations

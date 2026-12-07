@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathaniel Gallup, "The Grothendieck Ring of
-   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v1),
+   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v2),
    https://arxiv.org/abs/2304.06932. Original paper copyright (c) 2023 Nathaniel Gallup, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.RingTheory.MvPolynomial.RegularSequence
 
 This file formalizes Section 7.1 (Proposition 17) and Section 7.2 (Definition 12, Propositions
 18–20, Lemma 12, and Example 9) of Nathaniel Gallup, *The Grothendieck Ring of Certain
-Non-Noetherian Group-Graded Algebras via $K$-Series* (`arXiv:2304.06932v1`), proved under standard
+Non-Noetherian Group-Graded Algebras via $K$-Series* (`arXiv:2304.06932v2`), proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -64,7 +64,7 @@ Lean axioms.
   `canonicalKoszulComplex`, `natKoszulComplex`, `isFreeBDF_bdfKoszulComplex_X`,
   `koszulDifferential_koszulDual_exteriorPower_basis`. Note that `TauCeti.koszulDifferential` uses
   the standard `0`-based alternating sign `(-1)^k` (`k : Fin (n + 1)`), differing by `-1` from the
-  `1`-based `(-1)^ℓ` in `arXiv:2304.06932v1` (L1017) and having identical kernels and images.
+  `1`-based `(-1)^ℓ` in `arXiv:2304.06932v2` (L1017) and having identical kernels and images.
 * Section 7.2, Lemma 12 (`\label{lem: T is finite}`) and Proposition 19:
   `finite_coneLE_of_isBDFElementFamily`, `finite_nat_coneLE_of_isBDFElementFamily`,
   `gradedSupport_bdfKoszulComplex_X_subset_imageMonoid`,

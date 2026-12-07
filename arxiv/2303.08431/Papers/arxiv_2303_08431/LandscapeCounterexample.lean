@@ -40,7 +40,7 @@ genuine-carrier counterexample refuting Theorem 4.7's `δ` formula (`arxiv.tex:4
 ## Source correspondence
 
 * `arxiv.tex`, Section 4.2 (`\label{thm: landscape}`, lines
-  487--532 and 596--599), `arXiv:2303.08431v1`.
+  487--532 and 596--599), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

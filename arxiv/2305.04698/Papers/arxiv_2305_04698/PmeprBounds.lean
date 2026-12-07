@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abhishek Roy, Sudhan Majhi, "Direct
    Constructions of Multiple Shift Complementary Sets of Flexible Lengths", arXiv:2305.04698
-   (v1), https://arxiv.org/abs/2305.04698. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2305.04698. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,13 +16,13 @@ public import Papers.arxiv_2305_04698.MultiPrimeMscs
 /-!
 # PMEPR Upper Bounds for Multiple Shift Complementary Sets
 
-Formalization of Section III-B (`Bound for PMEPR`) of `arXiv:2305.04698v1` ("Direct
+Formalization of Section III-B (`Bound for PMEPR`) of `arXiv:2305.04698v2` ("Direct
 Constructions of Multiple Shift Complementary Sets of Flexible Lengths" by Abhishek Roy and
 Sudhan Majhi):
 
 1. **General MSCS PMEPR upper bounds**: formalizes the two-sequence MSCS PMEPR bound
    (`Papers.arxiv_2305_04698.lemma_xin_pmepr` and `Papers.arxiv_2305_04698.setPmepr_lemma_xin`)
-   and the repaired general $(M, L, S)$-MSCS PMEPR upper bound under either entrywise unit
+   and the normalized general $(M, L, S)$-MSCS PMEPR upper bound under either entrywise unit
    modulus (`Papers.arxiv_2305_04698.lemma_PMEPR`,
    `Papers.arxiv_2305_04698.setPmepr_lemma_PMEPR`) or total $\ell^2$ energy normalization
    (`Papers.arxiv_2305_04698.lemma_PMEPR_of_energy_le`,
@@ -77,15 +77,16 @@ Sudhan Majhi):
 ## Source correspondence
 
 Corresponds to `Abhishek_MSCS_v7.tex` (Section III-B):
-* Two-sequence MSCS PMEPR lemma (`\cite{xin}`): `Papers.arxiv_2305_04698.lemma_xin_pmepr` and
-  `Papers.arxiv_2305_04698.setPmepr_lemma_xin`.
-* `\label{lemma_PMEPR}` (repaired with unit-modulus or total-energy normalization):
-  `Papers.arxiv_2305_04698.lemma_PMEPR`,
+* Lemma 1 (two-sequence MSCS PMEPR bound; Xin and Fair 2004, `Abhishek_MSCS_v7.tex:604-606`):
+  `Papers.arxiv_2305_04698.lemma_xin_pmepr` and `Papers.arxiv_2305_04698.setPmepr_lemma_xin`.
+* Lemma 2 (`Abhishek_MSCS_v7.tex:608-610`, with explicit unit-modulus or total-energy
+  normalization): `Papers.arxiv_2305_04698.lemma_PMEPR`,
   `Papers.arxiv_2305_04698.lemma_PMEPR_of_energy_le`,
   `Papers.arxiv_2305_04698.setPmepr_lemma_PMEPR`, and
   `Papers.arxiv_2305_04698.setPmepr_lemma_PMEPR_of_energy_le`.
-* PMEPR bounds applied to `\label{thm_main}`, and
-  `\label{thm_gen_2}`: `Papers.arxiv_2305_04698.pmepr_thm_main`,
+* PMEPR bounds applied to Theorem 1 (`Abhishek_MSCS_v7.tex:336-347`), Theorem 2
+  (`Abhishek_MSCS_v7.tex:447-464`), Remark 2 (`Abhishek_MSCS_v7.tex:560-562`), and Theorem 3
+  (`Abhishek_MSCS_v7.tex:566-568`): `Papers.arxiv_2305_04698.pmepr_thm_main`,
   `Papers.arxiv_2305_04698.setPmepr_thm_main`, `Papers.arxiv_2305_04698.pmepr_thm_gen`,
   `Papers.arxiv_2305_04698.setPmepr_thm_gen`,
   `Papers.arxiv_2305_04698.pmepr_thm_gen_pairwise_ne`,
@@ -97,16 +98,16 @@ Corresponds to `Abhishek_MSCS_v7.tex` (Section III-B):
 
 ## Formalization Notes
 
-* In `\label{lemma_PMEPR}` of `arXiv:2305.04698v1`, the upper bound $\mathrm{PMEPR}(\mathbf{x}) \le
-  M S$ is stated for arbitrary complex $(M, L, S)$-MSCSs without an amplitude or energy
-  normalization hypothesis (disproved by
+* Section III-A (`Abhishek_MSCS_v7.tex:585-593`) introduces PMEPR with denominator $L$ for
+  $\mathbb{Z}_\lambda$-valued phase sequences (whose $\omega_\lambda$-phase codes are unimodular).
+  Because Definition 3 (`Abhishek_MSCS_v7.tex:223-229`) permits arbitrary complex MSCSs,
+  `Papers.arxiv_2305_04698.lemma_PMEPR` and `Papers.arxiv_2305_04698.lemma_PMEPR_of_energy_le`
+  make the implicit entrywise unit-modulus (`‖A i j‖ = 1`) or total $\ell^2$-energy
+  (`∑ i, ∑ j, ‖A i j‖ ^ 2 ≤ M * L`) normalization explicit (see
   `Papers.arxiv_2305_04698.not_pmepr_le_pmeprCounterFamily` in
-  `Papers/arxiv_2305_04698/ErrataCounterexamples.lean`). Here the bound is proved under either
-  entrywise unit modulus (`Papers.arxiv_2305_04698.lemma_PMEPR`) or total $\ell^2$ energy bound
-  $\sum_{i,j} \|A_{i,j}\|^2 \le M L$ (`Papers.arxiv_2305_04698.lemma_PMEPR_of_energy_le`).
-* All phase-coded constructions in `arXiv:2305.04698v1` are unimodular, so their PMEPR bounds
-  hold unconditionally under the repaired normalization hypotheses. See
-  `README.md#formalization-notes`.
+  `Papers/arxiv_2305_04698/ErrataCounterexamples.lean` for an unnormalized counterexample).
+* All phase-coded constructions in `arXiv:2305.04698v2` are unimodular, so their PMEPR bounds
+  hold unconditionally. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -150,7 +151,8 @@ end PrivateHelpers
 section GeneralMscsPmepr
 
 /-- Two-sequence MSCS PMEPR upper bound: every constituent sequence of a unimodular `(2, L, S)`-MSCS
-with `0 < L` satisfies `InformationTheory.ComplementarySeq.pmepr (A i) f df ≤ (2 * S : ℝ)`. -/
+with `0 < L` satisfies
+`PaperLib.InformationTheory.ComplementarySeq.pmepr (A i) f df ≤ (2 * S : ℝ)`. -/
 theorem lemma_xin_pmepr {L S : ℕ} (hL : 0 < L)
     {A : Fin 2 → Fin L → ℂ} (hA : ComplementarySeq.IsMultipleShiftComplementarySet 2 L S A)
     (hca : ∀ i : Fin 2, ∀ j : Fin L, ‖A i j‖ = 1) (f df : ℝ) (i : Fin 2) :
@@ -158,7 +160,7 @@ theorem lemma_xin_pmepr {L S : ℕ} (hL : 0 < L)
   ComplementarySeq.pmepr_le_of_two_mscs hL hA hca f df i
 
 /-- Family PMEPR upper bound for unimodular `(2, L, S)`-MSCSs with `0 < L`:
-`InformationTheory.ComplementarySeq.setPmepr A f df ≤ (2 * S : ℝ)`. -/
+`PaperLib.InformationTheory.ComplementarySeq.setPmepr A f df ≤ (2 * S : ℝ)`. -/
 theorem setPmepr_lemma_xin {L S : ℕ} (hL : 0 < L)
     {A : Fin 2 → Fin L → ℂ} (hA : ComplementarySeq.IsMultipleShiftComplementarySet 2 L S A)
     (hca : ∀ i : Fin 2, ∀ j : Fin L, ‖A i j‖ = 1) (f df : ℝ) :
@@ -166,18 +168,19 @@ theorem setPmepr_lemma_xin {L S : ℕ} (hL : 0 < L)
   simpa using
     ComplementarySeq.setPmepr_le_of_isMultipleShiftComplementarySet (by decide) hL hA hca f df
 
-/-- Repaired MSCS PMEPR upper bound under entrywise unit modulus: for a unimodular
+/-- Normalized MSCS PMEPR upper bound under entrywise unit modulus: for a unimodular
 `(M, L, S)`-MSCS with `0 < L`, every constituent sequence satisfies
-`InformationTheory.ComplementarySeq.pmepr (A i) f df ≤ (M * S : ℝ)`. -/
+`PaperLib.InformationTheory.ComplementarySeq.pmepr (A i) f df ≤ (M * S : ℝ)`. -/
 theorem lemma_PMEPR {M L S : ℕ} (hL : 0 < L)
     {A : Fin M → Fin L → ℂ} (hA : ComplementarySeq.IsMultipleShiftComplementarySet M L S A)
     (hca : ∀ i : Fin M, ∀ j : Fin L, ‖A i j‖ = 1) (f df : ℝ) (i : Fin M) :
     ComplementarySeq.pmepr (A i) f df ≤ (M * S : ℝ) :=
   ComplementarySeq.pmepr_le_of_isMultipleShiftComplementarySet hL hA hca f df i
 
-/-- Repaired MSCS PMEPR upper bound under a total energy bound
+/-- Normalized MSCS PMEPR upper bound under a total energy bound
 `∑ i, ∑ j, ‖A i j‖ ^ 2 ≤ (M * L : ℝ)`: for any `(M, L, S)`-MSCS with `0 < L`, every constituent
-sequence satisfies `InformationTheory.ComplementarySeq.pmepr (A i) f df ≤ (M * S : ℝ)`. -/
+sequence satisfies
+`PaperLib.InformationTheory.ComplementarySeq.pmepr (A i) f df ≤ (M * S : ℝ)`. -/
 theorem lemma_PMEPR_of_energy_le {M L S : ℕ} (hL : 0 < L)
     {A : Fin M → Fin L → ℂ} (hA : ComplementarySeq.IsMultipleShiftComplementarySet M L S A)
     (henergy : ∑ i : Fin M, ∑ j : Fin L, ‖A i j‖ ^ 2 ≤ (M * L : ℝ))
@@ -186,17 +189,17 @@ theorem lemma_PMEPR_of_energy_le {M L S : ℕ} (hL : 0 < L)
   ComplementarySeq.pmepr_le_of_isMultipleShiftComplementarySet_of_energy_le
     hL hA henergy f df i
 
-/-- Repaired family PMEPR upper bound for unimodular `(M, L, S)`-MSCSs with `0 < M` and `0 < L`:
-`InformationTheory.ComplementarySeq.setPmepr A f df ≤ (M * S : ℝ)`. -/
+/-- Normalized family PMEPR upper bound for unimodular `(M, L, S)`-MSCSs with `0 < M` and
+`0 < L`: `PaperLib.InformationTheory.ComplementarySeq.setPmepr A f df ≤ (M * S : ℝ)`. -/
 theorem setPmepr_lemma_PMEPR {M L S : ℕ} (hM : 0 < M) (hL : 0 < L)
     {A : Fin M → Fin L → ℂ} (hA : ComplementarySeq.IsMultipleShiftComplementarySet M L S A)
     (hca : ∀ i : Fin M, ∀ j : Fin L, ‖A i j‖ = 1) (f df : ℝ) :
     ComplementarySeq.setPmepr A f df ≤ (M * S : ℝ) :=
   ComplementarySeq.setPmepr_le_of_isMultipleShiftComplementarySet hM hL hA hca f df
 
-/-- Repaired family PMEPR upper bound for `(M, L, S)`-MSCSs with `0 < M`, `0 < L`, and total
+/-- Normalized family PMEPR upper bound for `(M, L, S)`-MSCSs with `0 < M`, `0 < L`, and total
 energy `∑ i, ∑ j, ‖A i j‖ ^ 2 ≤ (M * L : ℝ)`:
-`InformationTheory.ComplementarySeq.setPmepr A f df ≤ (M * S : ℝ)`. -/
+`PaperLib.InformationTheory.ComplementarySeq.setPmepr A f df ≤ (M * S : ℝ)`. -/
 theorem setPmepr_lemma_PMEPR_of_energy_le {M L S : ℕ} (hM : 0 < M) (hL : 0 < L)
     {A : Fin M → Fin L → ℂ} (hA : ComplementarySeq.IsMultipleShiftComplementarySet M L S A)
     (henergy : ∑ i : Fin M, ∑ j : Fin L, ‖A i j‖ ^ 2 ≤ (M * L : ℝ)) (f df : ℝ) :

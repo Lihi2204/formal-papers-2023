@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2312.00426"
-  description: "Lean 4 formalization of \"Integral representations and zeros of the Lommel function and the hypergeometric $_1F_2$ function\" (arXiv:2312.00426v1)."
+  description: "Lean 4 formalization of \"Integral representations and zeros of the Lommel function and the hypergeometric $_1F_2$ function\" (arXiv:2312.00426v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2312.00426"
     source_category: "arxiv"
     arxiv: "2312.00426"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     venue: "arXiv math.CA"
 
 related_formalizations:

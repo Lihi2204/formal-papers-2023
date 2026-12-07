@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian J. Eckhardt, Patrick Kappl, Anna
    Kauch, Karsten Held, "A functional-analysis derivation of the parquet equation",
-   arXiv:2305.16050 (v1), https://arxiv.org/abs/2305.16050, DOI:
+   arXiv:2305.16050 (v2), https://arxiv.org/abs/2305.16050, DOI:
    https://doi.org/10.21468/SciPostPhys.15.5.203. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -35,7 +35,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
 # First Legendre Transform, Dyson Equation, and 1PI Decompositions
 
-Formalization of Sections 2–3 of `Paper.tex` (arXiv:2305.16050v1):
+Formalization of Sections 2–3 of `Paper.tex` (arXiv:2305.16050v2):
 a reusable finite-dimensional strictly-convex Legendre diffeomorphism theorem
 (`openConvex_pairing_diffeo`), connected `n`-point Green's functions `G₁`–`G₄`, the first Legendre
 transform `Λ₁`, 1PI vertex functions `C₁`–`C₄`, the self-energy `Σ`, the first Legendre
@@ -67,7 +67,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 ## Source correspondence
 
 Corresponds to Sections 2 and 3 (`eq:definitionBeta` through `eq:beta4ViaGammas`) of
-`Paper.tex` (arXiv:2305.16050v1).
+`Paper.tex` (arXiv:2305.16050v2).
 
 ## Formalization Notes
 

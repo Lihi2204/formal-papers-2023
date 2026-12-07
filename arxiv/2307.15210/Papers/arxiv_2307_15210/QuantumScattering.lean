@@ -14,22 +14,26 @@ module
 
 public import PaperLib.Analysis.OrthogonalPolynomials.GegenbauerClassical
 public import PaperLib.Analysis.SpecialFunctions.Bessel
-public import Papers.arxiv_2307_15210.Defs
 public import Papers.arxiv_2307_15210.QuantumOperators
 
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2307_15210.Defs
 
 /-!
 # Quantum Mechanical Scattering Eigenmodes and Ladder Action in $A_2$-Calogero
 
 Second half of Section 6 of `arXiv:2307.15210v1` (`Calogero.tex:531–545`): Bessel–Gegenbauer
-eigenfunctions of $Q_2$ and the exact ladder action of $Q_3$ on individual eigenmodes and finite
-superpositions (incorporating repaired coupling conventions at `Calogero.tex:534, 536, 542`).
+eigenfunctions of $Q_2$ and the exact ladder action of $Q_3$ on individual eigenmodes, finite
+superpositions, and infinite series superpositions (incorporating repaired coupling conventions at
+`Calogero.tex:534, 536, 542`).
 -/
 
 public section
@@ -619,5 +623,873 @@ theorem quantumQ3Polar_sum_quantumMode {g E : ℝ} (hE : 0 < E) (hg : -1 / 4 < g
   rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
   exact congrArg _ (sum_ladder_reindex M N (fun ℓ ↦ (ladderCoeffA g ℓ : ℂ))
     (fun ℓ ↦ (ladderCoeffB g ℓ : ℂ)) (fun ℓ ↦ (quantumMode g E ℓ r φ : ℂ)))
+
+/-! ### Infinite-Series Superpositions (`Calogero.tex:533–539`) -/
+
+private noncomputable def tsumTerm (c : ℕ → ℂ) (A B : ℕ → ℝ → ℝ) (t θ : ℝ) : ℂ :=
+  ∑' ℓ : ℕ, c ℓ * ((A ℓ t * B ℓ θ : ℝ) : ℂ)
+
+private lemma polarDr_tsumTerm_on (c : ℕ → ℂ) {U : Set ℝ} (hU : IsOpen U)
+    (hUp : IsPreconnected U) {f : ℝ → ℝ → ℂ} {A0 A1 : ℕ → ℝ → ℝ} (B0 : ℕ → ℝ → ℝ)
+    {u : ℕ → ℝ} (hu : Summable u) {r θ : ℝ} (hr : r ∈ U)
+    (hf : ∀ x ∈ U, f x θ = tsumTerm c A0 B0 x θ)
+    (hA : ∀ ℓ, ∀ x ∈ U, HasDerivAt (A0 ℓ) (A1 ℓ x) x)
+    (hb : ∀ ℓ, ∀ x ∈ U, ‖c ℓ * ((A1 ℓ x * B0 ℓ θ : ℝ) : ℂ)‖ ≤ u ℓ)
+    (hs : Summable (fun ℓ ↦ c ℓ * ((A0 ℓ r * B0 ℓ θ : ℝ) : ℂ))) :
+    polarDr f r θ = tsumTerm c A1 B0 r θ := by
+  have hd : ∀ ℓ x, x ∈ U → HasDerivAt (fun y ↦ c ℓ * ((A0 ℓ y * B0 ℓ θ : ℝ) : ℂ))
+      (c ℓ * ((A1 ℓ x * B0 ℓ θ : ℝ) : ℂ)) x := fun ℓ x hx ↦ by
+    simpa [mul_assoc] using (hasDerivAt_ofReal_comp ((hA ℓ x hx).mul_const (B0 ℓ θ))).const_mul
+      (c ℓ)
+  have hts := hasDerivAt_tsum_of_isPreconnected hu hU hUp hd hb hr hs hr
+  have hev : (fun x ↦ f x θ) =ᶠ[nhds r] fun x ↦ tsumTerm c A0 B0 x θ :=
+    Filter.eventually_of_mem (hU.mem_nhds hr) hf
+  rw [polarDr_def, hev.deriv_eq]
+  exact hts.deriv
+
+private lemma polarDr_tsumTerm (c : ℕ → ℂ) {U : Set ℝ} (hU : IsOpen U)
+    (hUp : IsPreconnected U) {A0 A1 : ℕ → ℝ → ℝ} (B0 : ℕ → ℝ → ℝ)
+    {u : ℕ → ℝ} (hu : Summable u) {r θ : ℝ} (hr : r ∈ U)
+    (hA : ∀ ℓ, ∀ x ∈ U, HasDerivAt (A0 ℓ) (A1 ℓ x) x)
+    (hb : ∀ ℓ, ∀ x ∈ U, ‖c ℓ * ((A1 ℓ x * B0 ℓ θ : ℝ) : ℂ)‖ ≤ u ℓ)
+    (hs : Summable (fun ℓ ↦ c ℓ * ((A0 ℓ r * B0 ℓ θ : ℝ) : ℂ))) :
+    polarDr (tsumTerm c A0 B0) r θ = tsumTerm c A1 B0 r θ :=
+  polarDr_tsumTerm_on c hU hUp B0 hu hr (fun _ _ ↦ rfl) hA hb hs
+
+private lemma polarDphi_tsumTerm_on (c : ℕ → ℂ) {V : Set ℝ} (hV : IsOpen V)
+    (hVp : IsPreconnected V) {f : ℝ → ℝ → ℂ} (A0 : ℕ → ℝ → ℝ) {B0 B1 : ℕ → ℝ → ℝ}
+    {u : ℕ → ℝ} (hu : Summable u) {r θ : ℝ} (hθ : θ ∈ V)
+    (hf : ∀ y ∈ V, f r y = tsumTerm c A0 B0 r y)
+    (hB : ∀ ℓ, ∀ y ∈ V, HasDerivAt (B0 ℓ) (B1 ℓ y) y)
+    (hb : ∀ ℓ, ∀ y ∈ V, ‖c ℓ * ((A0 ℓ r * B1 ℓ y : ℝ) : ℂ)‖ ≤ u ℓ)
+    (hs : Summable (fun ℓ ↦ c ℓ * ((A0 ℓ r * B0 ℓ θ : ℝ) : ℂ))) :
+    polarDphi f r θ = tsumTerm c A0 B1 r θ := by
+  have hd : ∀ ℓ y, y ∈ V → HasDerivAt (fun z ↦ c ℓ * ((A0 ℓ r * B0 ℓ z : ℝ) : ℂ))
+      (c ℓ * ((A0 ℓ r * B1 ℓ y : ℝ) : ℂ)) y := fun ℓ y hy ↦ by
+    simpa [mul_assoc] using (hasDerivAt_ofReal_comp ((hB ℓ y hy).const_mul (A0 ℓ r))).const_mul
+      (c ℓ)
+  have hts := hasDerivAt_tsum_of_isPreconnected hu hV hVp hd hb hθ hs hθ
+  have hev : (fun y ↦ f r y) =ᶠ[nhds θ] fun y ↦ tsumTerm c A0 B0 r y :=
+    Filter.eventually_of_mem (hV.mem_nhds hθ) hf
+  rw [polarDphi_def, hev.deriv_eq]
+  exact hts.deriv
+
+private lemma polarDphi_tsumTerm (c : ℕ → ℂ) {V : Set ℝ} (hV : IsOpen V)
+    (hVp : IsPreconnected V) (A0 : ℕ → ℝ → ℝ) {B0 B1 : ℕ → ℝ → ℝ}
+    {u : ℕ → ℝ} (hu : Summable u) {r θ : ℝ} (hθ : θ ∈ V)
+    (hB : ∀ ℓ, ∀ y ∈ V, HasDerivAt (B0 ℓ) (B1 ℓ y) y)
+    (hb : ∀ ℓ, ∀ y ∈ V, ‖c ℓ * ((A0 ℓ r * B1 ℓ y : ℝ) : ℂ)‖ ≤ u ℓ)
+    (hs : Summable (fun ℓ ↦ c ℓ * ((A0 ℓ r * B0 ℓ θ : ℝ) : ℂ))) :
+    polarDphi (tsumTerm c A0 B0) r θ = tsumTerm c A0 B1 r θ :=
+  polarDphi_tsumTerm_on c hV hVp A0 hu hθ (fun _ _ ↦ rfl) hB hb hs
+
+private lemma gamma_add_nat_ge (a : ℝ) (ha : 1 ≤ a) (m : ℕ) :
+    (m.factorial : ℝ) * Real.Gamma a ≤ Real.Gamma (a + m) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Nat.cast_succ, ← add_assoc, Real.Gamma_add_one (by linarith), Nat.factorial_succ,
+      Nat.cast_mul, Nat.cast_succ]
+    have h1 := mul_le_mul (by linarith : 1 + (m : ℝ) ≤ a + m) ih
+      (mul_nonneg (Nat.cast_nonneg _) (Real.Gamma_pos_of_pos (by linarith)).le) (by linarith)
+    linarith
+
+private lemma nat_add_one_le_two_pow (n : ℕ) : (n : ℝ) + 1 ≤ (2 : ℝ) ^ n := by
+  induction n with
+  | zero => norm_num
+  | succ n ih =>
+    rw [Nat.cast_succ, pow_succ]
+    linarith [one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2) (n := n)]
+
+private lemma besselJ_uniform_bound {lam k r₀ r₁ : ℝ} (hlam : 1 / 2 < lam) (hk : 0 < k)
+    (hr₀ : 0 < r₀) (_hr₁ : r₀ ≤ r₁) :
+    ∃ C M : ℝ, 0 ≤ C ∧ 0 ≤ M ∧ ∀ ℓ : ℕ, ∀ t ∈ Set.Icc r₀ r₁, ∀ j ∈ ({-1, 0, 1} : Finset ℤ),
+      |Real.besselJ (3 * (lam + ℓ) + (j : ℝ)) (k * t)| ≤
+        C * M ^ ℓ / ((3 * ℓ).factorial : ℝ) := by
+  let Z : ℝ := max 1 (k * r₁ / 2)
+  let cΓ : ℝ := min (Real.Gamma (3 * lam))
+    (min (Real.Gamma (3 * lam + 1)) (Real.Gamma (3 * lam + 2)))
+  have hcΓ : 0 < cΓ := lt_min (Real.Gamma_pos_of_pos (by linarith))
+    (lt_min (Real.Gamma_pos_of_pos (by linarith)) (Real.Gamma_pos_of_pos (by linarith)))
+  refine ⟨Z ^ (3 * lam + 1) / cΓ, Z ^ 3, by positivity, by positivity, fun ℓ t ht j hj ↦ ?_⟩
+  have hkt_pos : 0 < k * t := mul_pos hk (lt_of_lt_of_le hr₀ ht.1)
+  have hj_lo : (-1 : ℝ) ≤ (j : ℝ) := by fin_cases hj <;> norm_num
+  have hj_hi : (j : ℝ) ≤ 1 := by fin_cases hj <;> norm_num
+  set μ : ℝ := 3 * (lam + ℓ) + (j : ℝ)
+  have hbd := Real.abs_besselJ_le_div_Gamma (by linarith [Nat.cast_nonneg (α := ℝ) ℓ] :
+    -1 / 2 < μ) hkt_pos
+  have hkt_le : k * t / 2 ≤ Z :=
+    le_trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left ht.2 hk.le) (by norm_num))
+      (le_max_right _ _)
+  have hnum : (k * t / 2) ^ μ ≤ Z ^ (3 * lam + 1) * (Z ^ 3) ^ ℓ := by
+    calc (k * t / 2) ^ μ ≤ Z ^ μ :=
+          Real.rpow_le_rpow (by positivity) hkt_le (by linarith [Nat.cast_nonneg (α := ℝ) ℓ])
+      _ ≤ Z ^ (3 * lam + 1 + 3 * (ℓ : ℝ)) :=
+          Real.rpow_le_rpow_of_exponent_le (le_max_left _ _) (by dsimp only [μ]; linarith)
+      _ = Z ^ (3 * lam + 1) * Z ^ (3 * (ℓ : ℝ)) := Real.rpow_add (by positivity) _ _
+      _ = Z ^ (3 * lam + 1) * (Z ^ 3) ^ ℓ := by
+        congr 1; rw [show (3 * (ℓ : ℝ)) = ((3 * ℓ : ℕ) : ℝ) by push_cast; ring,
+          Real.rpow_natCast, pow_mul]
+  have hγ_a : cΓ ≤ Real.Gamma (3 * lam + (j : ℝ) + 1) := by
+    fin_cases hj <;> dsimp only [cΓ]
+    · rw [show 3 * lam + ((-1 : ℤ) : ℝ) + 1 = 3 * lam by push_cast; ring]; exact min_le_left _ _
+    · rw [show 3 * lam + ((0 : ℤ) : ℝ) + 1 = 3 * lam + 1 by push_cast; ring]
+      exact (min_le_right _ _).trans (min_le_left _ _)
+    · rw [show 3 * lam + ((1 : ℤ) : ℝ) + 1 = 3 * lam + 2 by push_cast; ring]
+      exact (min_le_right _ _).trans (min_le_right _ _)
+  have hγ_le : ((3 * ℓ).factorial : ℝ) * cΓ ≤ Real.Gamma (μ + 1) := by
+    have h1 := gamma_add_nat_ge (3 * lam + (j : ℝ) + 1) (by linarith) (3 * ℓ)
+    have h2 : ((3 * ℓ).factorial : ℝ) * cΓ ≤
+        ((3 * ℓ).factorial : ℝ) * Real.Gamma (3 * lam + (j : ℝ) + 1) :=
+      mul_le_mul_of_nonneg_left hγ_a (Nat.cast_nonneg _)
+    have hμ_eq : 3 * lam + (j : ℝ) + 1 + ((3 * ℓ : ℕ) : ℝ) = μ + 1 := by
+      dsimp only [μ]; push_cast; ring
+    linarith [hμ_eq ▸ h1]
+  calc |Real.besselJ μ (k * t)| ≤ (k * t / 2) ^ μ / Real.Gamma (μ + 1) := hbd
+    _ ≤ (Z ^ (3 * lam + 1) * (Z ^ 3) ^ ℓ) / (((3 * ℓ).factorial : ℝ) * cΓ) :=
+      div_le_div₀ (by positivity) hnum (mul_pos (Nat.cast_pos.mpr (3 * ℓ).factorial_pos) hcΓ)
+        hγ_le
+    _ = (Z ^ (3 * lam + 1) / cΓ) * (Z ^ 3) ^ ℓ / ((3 * ℓ).factorial : ℝ) := by ring
+
+private lemma besselR_uniform_bound {lam k r₀ r₁ : ℝ} (hlam : 1 / 2 < lam) (hk : 0 < k)
+    (hr₀ : 0 < r₀) (hr₁ : r₀ ≤ r₁) :
+    ∃ C M : ℝ, 0 ≤ C ∧ 0 ≤ M ∧ ∀ ℓ : ℕ, ∀ t ∈ Set.Icc r₀ r₁,
+      let ν := 3 * (lam + ℓ)
+      |besselR0 ν k t| ≤ C * M ^ ℓ / ((3 * ℓ).factorial : ℝ) ∧
+      |besselR1 ν k t| ≤ C * M ^ ℓ / ((3 * ℓ).factorial : ℝ) ∧
+      |besselR2 ν k t| ≤ C * M ^ ℓ / ((3 * ℓ).factorial : ℝ) ∧
+      |besselR3 ν k t| ≤ C * M ^ ℓ / ((3 * ℓ).factorial : ℝ) := by
+  obtain ⟨CJ, MJ, hCJ, hMJ, hJ⟩ := besselJ_uniform_bound hlam hk hr₀ hr₁
+  let z₀ : ℝ := k * r₀; have hz₀ : 0 < z₀ := mul_pos hk hr₀
+  let L0 : ℝ := 3 * lam + 3; have hL0 : 0 ≤ L0 := by linarith
+  let K2 : ℝ := 1 / z₀ + (L0 ^ 2 / z₀ ^ 2 + 1)
+  let K3 : ℝ := 1 / z₀ + 3 * L0 ^ 2 / z₀ ^ 3 + ((L0 ^ 2 + 2) / z₀ ^ 2 + 1)
+  let C : ℝ := CJ * max (1 + k) (max (k ^ 2 * K2) (k ^ 3 * K3)); let M : ℝ := 4 * max 1 MJ
+  refine ⟨C, M, by positivity, by positivity, fun ℓ t ht ↦ ?_⟩
+  set ν := 3 * (lam + ℓ)
+  have hkt : z₀ ≤ k * t := mul_le_mul_of_nonneg_left ht.1 hk.le
+  have hkt_pos : 0 < k * t := lt_of_lt_of_le hz₀ hkt
+  have hJ0 : |Real.besselJ ν (k * t)| ≤ CJ * MJ ^ ℓ / ((3 * ℓ).factorial : ℝ) := by
+    simpa [ν] using hJ ℓ t ht 0 (by simp)
+  have hJm : |Real.besselJ (ν - 1) (k * t)| ≤ CJ * MJ ^ ℓ / ((3 * ℓ).factorial : ℝ) := by
+    simpa [ν, sub_eq_add_neg] using hJ ℓ t ht (-1) (by simp)
+  have hJp : |Real.besselJ (ν + 1) (k * t)| ≤ CJ * MJ ^ ℓ / ((3 * ℓ).factorial : ℝ) := by
+    simpa [ν] using hJ ℓ t ht 1 (by simp)
+  have hJd : |deriv (Real.besselJ ν) (k * t)| ≤ CJ * MJ ^ ℓ / ((3 * ℓ).factorial : ℝ) := by
+    rw [Real.deriv_besselJ_eq_sub_div ν hkt_pos, abs_div, abs_two]
+    exact (div_le_div_of_nonneg_right (abs_sub _ _) (by norm_num)).trans (by linarith)
+  have hν_nonneg : 0 ≤ ν := by dsimp only [ν]; linarith [Nat.cast_nonneg (α := ℝ) ℓ]
+  have hν_le : ν ≤ L0 * (2 : ℝ) ^ ℓ := by
+    calc ν = 3 * lam + 3 * (ℓ : ℝ) := by dsimp only [ν]; ring
+      _ ≤ (3 * lam + 3) * ((ℓ : ℝ) + 1) := by nlinarith [Nat.cast_nonneg (α := ℝ) ℓ]
+      _ ≤ L0 * (2 : ℝ) ^ ℓ := mul_le_mul_of_nonneg_left (nat_add_one_le_two_pow ℓ) hL0
+  have hν2_le : ν ^ 2 ≤ L0 ^ 2 * (4 : ℝ) ^ ℓ := by
+    calc ν ^ 2 ≤ (L0 * (2 : ℝ) ^ ℓ) ^ 2 := pow_le_pow_left₀ hν_nonneg hν_le 2
+      _ = L0 ^ 2 * (4 : ℝ) ^ ℓ := by rw [mul_pow, ← pow_mul, mul_comm ℓ 2, pow_mul]; norm_num
+  have h4pow : (1 : ℝ) ≤ (4 : ℝ) ^ ℓ := one_le_pow₀ (by norm_num)
+  have h4MJ : (4 : ℝ) ^ ℓ * MJ ^ ℓ ≤ M ^ ℓ := by
+    rw [← mul_pow]; exact pow_le_pow_left₀ (by positivity)
+      (mul_le_mul_of_nonneg_left (le_max_right _ _) (by norm_num)) _
+  have hpowM : ∀ A : ℝ, 0 ≤ A → A * (4 : ℝ) ^ ℓ * (CJ * MJ ^ ℓ / ((3 * ℓ).factorial : ℝ)) ≤
+      A * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) := fun A hA ↦ by
+    rw [show A * (4 : ℝ) ^ ℓ * (CJ * MJ ^ ℓ / ((3 * ℓ).factorial : ℝ)) =
+        A * (CJ * ((4 : ℝ) ^ ℓ * MJ ^ ℓ) / ((3 * ℓ).factorial : ℝ)) by ring]
+    exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left h4MJ hCJ) (Nat.cast_nonneg _)) hA
+  have hJM : CJ * MJ ^ ℓ / ((3 * ℓ).factorial : ℝ) ≤
+      CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ) :=
+    div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ hMJ (by nlinarith [le_max_left (1 : ℝ) MJ, le_max_right (1 : ℝ) MJ] :
+        MJ ≤ M) _) hCJ) (Nat.cast_nonneg _)
+  have hscale : ∀ A : ℝ, 0 ≤ A → A ≤ max (1 + k) (max (k ^ 2 * K2) (k ^ 3 * K3)) →
+      A * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) ≤ C * M ^ ℓ / ((3 * ℓ).factorial : ℝ) :=
+    fun A _ hA ↦ by
+      rw [show A * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) =
+          (CJ * A) * M ^ ℓ / ((3 * ℓ).factorial : ℝ) by ring]
+      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hA hCJ) (by positivity)) (Nat.cast_nonneg _)
+  have hinv1 : 1 / (k * t) ≤ 1 / z₀ := one_div_le_one_div_of_le hz₀ hkt
+  have hinv2 : 1 / (k * t) ^ 2 ≤ 1 / z₀ ^ 2 :=
+    one_div_le_one_div_of_le (sq_pos_of_pos hz₀) (pow_le_pow_left₀ hz₀.le hkt 2)
+  have hinv3 : 1 / (k * t) ^ 3 ≤ 1 / z₀ ^ 3 :=
+    one_div_le_one_div_of_le (pow_pos hz₀ 3) (pow_le_pow_left₀ hz₀.le hkt 3)
+  have hR0 : |besselR0 ν k t| ≤ C * M ^ ℓ / ((3 * ℓ).factorial : ℝ) := by
+    rw [besselR0]
+    calc |Real.besselJ ν (k * t)| ≤ 1 * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) := by
+          rw [one_mul]; exact hJ0.trans hJM
+      _ ≤ C * M ^ ℓ / ((3 * ℓ).factorial : ℝ) :=
+          hscale 1 (by norm_num) (le_trans (by linarith) (le_max_left _ _))
+  have hR1 : |besselR1 ν k t| ≤ C * M ^ ℓ / ((3 * ℓ).factorial : ℝ) := by
+    rw [besselR1, abs_mul, abs_of_pos hk]
+    exact (mul_le_mul_of_nonneg_left (hJd.trans hJM) hk.le).trans
+      (hscale k hk.le (le_trans (by linarith) (le_max_left _ _)))
+  have hR2 : |besselR2 ν k t| ≤ C * M ^ ℓ / ((3 * ℓ).factorial : ℝ) := by
+    rw [besselR2, abs_mul, abs_of_pos (pow_pos hk 2)]
+    have ha : |-deriv (Real.besselJ ν) (k * t) / (k * t) +
+        (ν ^ 2 / (k * t) ^ 2 - 1) * Real.besselJ ν (k * t)| ≤
+        |deriv (Real.besselJ ν) (k * t)| / (k * t) +
+          (ν ^ 2 / (k * t) ^ 2 + 1) * |Real.besselJ ν (k * t)| := by
+      have hsub : |ν ^ 2 / (k * t) ^ 2 - 1| ≤ ν ^ 2 / (k * t) ^ 2 + 1 :=
+        (abs_sub _ _).trans (by rw [abs_div, abs_of_nonneg (sq_nonneg ν),
+          abs_of_nonneg (sq_nonneg _), abs_one])
+      refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+      · rw [abs_div, abs_neg, abs_of_pos hkt_pos]
+      · rw [abs_mul]; exact mul_le_mul_of_nonneg_right hsub (abs_nonneg _)
+    have ht1 : |deriv (Real.besselJ ν) (k * t)| / (k * t) ≤
+        (1 / z₀) * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) := by
+      rw [div_eq_mul_inv, mul_comm, ← one_div]
+      exact mul_le_mul hinv1 (hJd.trans hJM) (abs_nonneg _) (by positivity)
+    have hv2 : ν ^ 2 / (k * t) ^ 2 + 1 ≤ (L0 ^ 2 / z₀ ^ 2 + 1) * (4 : ℝ) ^ ℓ := by
+      calc ν ^ 2 / (k * t) ^ 2 + 1
+          = ν ^ 2 * (1 / (k * t) ^ 2) + 1 := by ring
+        _ ≤ (L0 ^ 2 * (4 : ℝ) ^ ℓ) * (1 / z₀ ^ 2) + 1 :=
+            add_le_add (mul_le_mul hν2_le hinv2 (by positivity) (by positivity)) le_rfl
+        _ ≤ L0 ^ 2 * (4 : ℝ) ^ ℓ * (1 / z₀ ^ 2) + (4 : ℝ) ^ ℓ := by linarith [h4pow]
+        _ = (L0 ^ 2 / z₀ ^ 2 + 1) * (4 : ℝ) ^ ℓ := by ring
+    have ht2 : (ν ^ 2 / (k * t) ^ 2 + 1) * |Real.besselJ ν (k * t)| ≤
+        (L0 ^ 2 / z₀ ^ 2 + 1) * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) :=
+      (mul_le_mul hv2 hJ0 (abs_nonneg _) (by positivity)).trans (hpowM _ (by positivity))
+    have hsum : (1 / z₀) * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) +
+        (L0 ^ 2 / z₀ ^ 2 + 1) * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) =
+        K2 * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) := by dsimp only [K2]; ring
+    refine (mul_le_mul_of_nonneg_left (ha.trans ((add_le_add ht1 ht2).trans hsum.le))
+      (by positivity)).trans ?_
+    rw [← mul_assoc]
+    exact hscale (k ^ 2 * K2) (by positivity) (le_trans (le_max_left _ _) (le_max_right _ _))
+  have hR3 : |besselR3 ν k t| ≤ C * M ^ ℓ / ((3 * ℓ).factorial : ℝ) := by
+    rw [besselR3, abs_mul, abs_of_pos (pow_pos hk 3)]
+    have ha : |(1 / (k * t) - 3 * ν ^ 2 / (k * t) ^ 3) * Real.besselJ ν (k * t) +
+        ((ν ^ 2 + 2) / (k * t) ^ 2 - 1) * deriv (Real.besselJ ν) (k * t)| ≤
+        (1 / (k * t) + 3 * ν ^ 2 / (k * t) ^ 3) * |Real.besselJ ν (k * t)| +
+          ((ν ^ 2 + 2) / (k * t) ^ 2 + 1) * |deriv (Real.besselJ ν) (k * t)| := by
+      refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+      · rw [abs_mul]; exact mul_le_mul_of_nonneg_right ((abs_sub _ _).trans
+          (by rw [abs_of_pos (one_div_pos.mpr hkt_pos), abs_div,
+            abs_of_nonneg (by positivity : 0 ≤ 3 * ν ^ 2), abs_of_pos (pow_pos hkt_pos 3)]))
+          (abs_nonneg _)
+      · rw [abs_mul]; exact mul_le_mul_of_nonneg_right ((abs_sub _ _).trans
+          (by rw [abs_div, abs_of_nonneg (by positivity : 0 ≤ ν ^ 2 + 2),
+            abs_of_pos (pow_pos hkt_pos 2), abs_one])) (abs_nonneg _)
+    have hc1 : 1 / (k * t) + 3 * ν ^ 2 / (k * t) ^ 3 ≤
+        (1 / z₀ + 3 * L0 ^ 2 / z₀ ^ 3) * (4 : ℝ) ^ ℓ := by
+      have h1 : 1 / (k * t) ≤ (1 / z₀) * (4 : ℝ) ^ ℓ :=
+        hinv1.trans (le_mul_of_one_le_right (by positivity) h4pow)
+      have h2 : 3 * ν ^ 2 / (k * t) ^ 3 ≤ (3 * L0 ^ 2 / z₀ ^ 3) * (4 : ℝ) ^ ℓ := by
+        calc 3 * ν ^ 2 / (k * t) ^ 3 = (3 * ν ^ 2) * (1 / (k * t) ^ 3) := by ring
+          _ ≤ (3 * (L0 ^ 2 * (4 : ℝ) ^ ℓ)) * (1 / z₀ ^ 3) :=
+              mul_le_mul (mul_le_mul_of_nonneg_left hν2_le (by norm_num)) hinv3 (by positivity)
+                (by positivity)
+          _ = (3 * L0 ^ 2 / z₀ ^ 3) * (4 : ℝ) ^ ℓ := by ring
+      linarith
+    have hc2 : (ν ^ 2 + 2) / (k * t) ^ 2 + 1 ≤
+        ((L0 ^ 2 + 2) / z₀ ^ 2 + 1) * (4 : ℝ) ^ ℓ := by
+      have h1 : (ν ^ 2 + 2) / (k * t) ^ 2 ≤ ((L0 ^ 2 + 2) / z₀ ^ 2) * (4 : ℝ) ^ ℓ := by
+        calc (ν ^ 2 + 2) / (k * t) ^ 2 = (ν ^ 2 + 2) * (1 / (k * t) ^ 2) := by ring
+          _ ≤ (L0 ^ 2 * (4 : ℝ) ^ ℓ + 2 * (4 : ℝ) ^ ℓ) * (1 / z₀ ^ 2) :=
+              mul_le_mul (add_le_add hν2_le (le_mul_of_one_le_right (by norm_num) h4pow))
+                hinv2 (by positivity) (by positivity)
+          _ = ((L0 ^ 2 + 2) / z₀ ^ 2) * (4 : ℝ) ^ ℓ := by ring
+      linarith [h4pow]
+    have ht1 : (1 / (k * t) + 3 * ν ^ 2 / (k * t) ^ 3) * |Real.besselJ ν (k * t)| ≤
+        (1 / z₀ + 3 * L0 ^ 2 / z₀ ^ 3) * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) :=
+      (mul_le_mul hc1 hJ0 (abs_nonneg _) (by positivity)).trans (hpowM _ (by positivity))
+    have ht2 : ((ν ^ 2 + 2) / (k * t) ^ 2 + 1) * |deriv (Real.besselJ ν) (k * t)| ≤
+        ((L0 ^ 2 + 2) / z₀ ^ 2 + 1) * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) :=
+      (mul_le_mul hc2 hJd (abs_nonneg _) (by positivity)).trans (hpowM _ (by positivity))
+    have hsum3 : (1 / z₀ + 3 * L0 ^ 2 / z₀ ^ 3) * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) +
+        ((L0 ^ 2 + 2) / z₀ ^ 2 + 1) * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) =
+        K3 * (CJ * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) := by dsimp only [K3]; ring
+    refine (mul_le_mul_of_nonneg_left (ha.trans ((add_le_add ht1 ht2).trans hsum3.le))
+      (by positivity)).trans ?_
+    rw [← mul_assoc]
+    exact hscale (k ^ 3 * K3) (by positivity) (le_trans (le_max_right _ _) (le_max_right _ _))
+  exact ⟨hR0, hR1, hR2, hR3⟩
+
+private lemma eval_one_gegenbauerPoly_le {lam : ℝ} (hlam : 0 < lam) (n : ℕ) :
+    0 ≤ (Polynomial.gegenbauerPoly ℝ lam n).eval 1 ∧
+      (Polynomial.gegenbauerPoly ℝ lam n).eval 1 ≤ (1 + 2 * lam) ^ n := by
+  induction n with
+  | zero => simp [Polynomial.gegenbauerPoly_zero]
+  | succ n ih =>
+    have hstep : ((n : ℝ) + 1) * (Polynomial.gegenbauerPoly ℝ lam (n + 1)).eval 1 =
+        ((n : ℝ) + 2 * lam) * (Polynomial.gegenbauerPoly ℝ lam n).eval 1 := by
+      simp only [Polynomial.eval_one_gegenbauerPoly, Nat.cast_succ]
+      rw [show (n : ℝ) + 1 + 2 * lam - 1 = (n : ℝ) + 2 * lam by ring]
+      simpa [Nat.choose_one_right, nsmul_eq_mul, Ring.choose_one_right] using
+        Ring.choose_smul_choose ((n : ℝ) + 2 * lam) (show 1 ≤ n + 1 by omega)
+    have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+    have hnonneg : 0 ≤ (Polynomial.gegenbauerPoly ℝ lam (n + 1)).eval 1 := by
+      have hprod : 0 ≤ ((n : ℝ) + 2 * lam) * (Polynomial.gegenbauerPoly ℝ lam n).eval 1 :=
+        mul_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) n]) ih.1
+      nlinarith
+    have hle_ratio : (n : ℝ) + 2 * lam ≤ ((n : ℝ) + 1) * (1 + 2 * lam) := by
+      nlinarith [Nat.cast_nonneg (α := ℝ) n]
+    have hle : (Polynomial.gegenbauerPoly ℝ lam (n + 1)).eval 1 ≤ (1 + 2 * lam) ^ (n + 1) := by
+      rw [pow_succ']
+      have h1 : ((n : ℝ) + 1) * (Polynomial.gegenbauerPoly ℝ lam (n + 1)).eval 1 ≤
+          ((n : ℝ) + 1) * ((1 + 2 * lam) * (1 + 2 * lam) ^ n) := by
+        rw [hstep]
+        calc ((n : ℝ) + 2 * lam) * (Polynomial.gegenbauerPoly ℝ lam n).eval 1
+            ≤ ((n : ℝ) + 2 * lam) * (1 + 2 * lam) ^ n :=
+              mul_le_mul_of_nonneg_left ih.2 (by linarith [Nat.cast_nonneg (α := ℝ) n])
+          _ ≤ (((n : ℝ) + 1) * (1 + 2 * lam)) * (1 + 2 * lam) ^ n :=
+              mul_le_mul_of_nonneg_right hle_ratio (by positivity)
+          _ = ((n : ℝ) + 1) * ((1 + 2 * lam) * (1 + 2 * lam) ^ n) := by ring
+      exact le_of_mul_le_mul_left h1 hn1
+    exact ⟨hnonneg, hle⟩
+
+private lemma gegenPhi_uniform_bound {lam ε : ℝ} (hlam : 0 < lam) (hε : 0 < ε) :
+    ∃ C M : ℝ, 0 ≤ C ∧ 0 ≤ M ∧ ∀ ℓ : ℕ, ∀ θ : ℝ, ε ≤ Real.sin (3 * θ) →
+      |gegenPhi 0 lam ℓ θ| ≤ C * M ^ ℓ ∧ |gegenPhi 1 lam ℓ θ| ≤ C * M ^ ℓ ∧
+      |gegenPhi 2 lam ℓ θ| ≤ C * M ^ ℓ ∧ |gegenPhi 3 lam ℓ θ| ≤ C * M ^ ℓ := by
+  let S0 : ℝ := max 1 (ε⁻¹ ^ 3); have hS0 : 0 ≤ S0 := by positivity
+  let M : ℝ := 4 * (1 + 2 * (lam + 1)); let K0 : ℝ := 1; let K1 : ℝ := 3 * lam + 6 * lam
+  let K2 : ℝ := 9 * (lam + 1) ^ 2 + 9 * (1 + 2 * lam + lam)
+  let K3 : ℝ := 3 * |lam - 2| * K2 + 3 * (18 * (lam + 1) ^ 2 + 2 * lam * K2)
+  let C : ℝ := S0 * max (max K0 K1) (max K2 K3)
+  refine ⟨C, M, by positivity, by positivity, fun ℓ θ hsinθ ↦ ?_⟩
+  have hsin_pos : 0 < Real.sin (3 * θ) := lt_of_lt_of_le hε hsinθ
+  have hsin_le : Real.sin (3 * θ) ≤ 1 := Real.sin_le_one _
+  have hcos_le : |Real.cos (3 * θ)| ≤ 1 := Real.abs_cos_le_one _
+  have hsin2 : |1 - Real.cos (3 * θ) ^ 2| ≤ 1 := by
+    rw [show 1 - Real.cos (3 * θ) ^ 2 = Real.sin (3 * θ) ^ 2 by
+      linarith [Real.sin_sq_add_cos_sq (3 * θ)], abs_of_nonneg (sq_nonneg _)]
+    exact pow_le_one₀ hsin_pos.le hsin_le
+  have hsin_pow : ∀ m : ℕ, m ≤ 3 → Real.sin (3 * θ) ^ (lam - (m : ℝ)) ≤ S0 := fun m hm ↦ by
+    by_cases hxp : 0 ≤ lam - (m : ℝ)
+    · exact (Real.rpow_le_one hsin_pos.le hsin_le hxp).trans (le_max_left _ _)
+    · rw [not_le] at hxp
+      have hexp_le : (m : ℝ) - lam ≤ (3 : ℝ) := by
+        have : (m : ℝ) ≤ 3 := by exact_mod_cast hm
+        linarith
+      have h1 : (Real.sin (3 * θ))⁻¹ ^ ((m : ℝ) - lam) ≤ (max 1 ε⁻¹) ^ ((m : ℝ) - lam) :=
+        Real.rpow_le_rpow (inv_nonneg.mpr hsin_pos.le)
+          ((inv_le_inv₀ hsin_pos hε).mpr hsinθ |>.trans (le_max_right _ _)) (by linarith)
+      have h2 : (max 1 ε⁻¹) ^ ((m : ℝ) - lam) ≤ (max 1 ε⁻¹) ^ (3 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (le_max_left _ _) hexp_le
+      calc Real.sin (3 * θ) ^ (lam - (m : ℝ))
+          = (Real.sin (3 * θ))⁻¹ ^ ((m : ℝ) - lam) := by
+            rw [Real.inv_rpow hsin_pos.le, ← Real.rpow_neg hsin_pos.le, neg_sub]
+        _ ≤ (max 1 ε⁻¹) ^ (3 : ℝ) := h1.trans h2
+        _ = (max 1 ε⁻¹) ^ (3 : ℕ) := by norm_cast
+        _ ≤ S0 := by
+          rcases le_total (1 : ℝ) ε⁻¹ with h | h
+          · rw [max_eq_right h]; exact le_max_right _ _
+          · rw [max_eq_left h, one_pow]; exact le_max_left _ _
+  have hP0 : |(Polynomial.gegenbauerPoly ℝ lam ℓ).eval (Real.cos (3 * θ))| ≤
+      (1 + 2 * lam) ^ ℓ :=
+    (Polynomial.abs_gegenbauerPoly_eval_cos_le hlam ℓ (3 * θ)).trans
+      (eval_one_gegenbauerPoly_le hlam ℓ).2
+  have hP0_M : |(Polynomial.gegenbauerPoly ℝ lam ℓ).eval (Real.cos (3 * θ))| ≤ M ^ ℓ :=
+    hP0.trans (pow_le_pow_left₀ (by positivity) (by dsimp only [M]; linarith) _)
+  have hP1' : |(Polynomial.gegenbauerPoly ℝ lam ℓ).derivative.eval (Real.cos (3 * θ))| ≤
+      2 * lam * (1 + 2 * (lam + 1)) ^ ℓ := by
+    cases ℓ with
+    | zero =>
+      rw [Polynomial.derivative_gegenbauerPoly_zero, Polynomial.eval_zero, abs_zero]; positivity
+    | succ ℓ =>
+      rw [Polynomial.derivative_gegenbauerPoly, Polynomial.eval_mul, Polynomial.eval_C,
+        abs_mul, abs_of_pos (by linarith)]
+      have hbd := (Polynomial.abs_gegenbauerPoly_eval_cos_le (by linarith : 0 < lam + 1)
+        ℓ (3 * θ)).trans (eval_one_gegenbauerPoly_le (by linarith : 0 < lam + 1) ℓ).2
+      exact mul_le_mul_of_nonneg_left
+        (hbd.trans (pow_le_pow_right₀ (by linarith) (Nat.le_succ _))) (by positivity)
+  have hP1 : |(Polynomial.gegenbauerPoly ℝ lam ℓ).derivative.eval (Real.cos (3 * θ))| ≤
+      2 * lam * M ^ ℓ :=
+    hP1'.trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (by positivity) (by dsimp only [M]; linarith) _) (by positivity))
+  have hG0 : |gegenG0 lam ℓ θ| ≤ K0 * M ^ ℓ := by simpa [gegenG0, K0] using hP0_M
+  have hG1 : |gegenG1 lam ℓ θ| ≤ K1 * M ^ ℓ := by
+    rw [gegenG1]
+    have h1 : |3 * lam * Real.cos (3 * θ) *
+        (Polynomial.gegenbauerPoly ℝ lam ℓ).eval (Real.cos (3 * θ))| ≤ 3 * lam * M ^ ℓ := by
+      rw [abs_mul, abs_mul, abs_of_pos (by linarith)]
+      calc 3 * lam * |Real.cos (3 * θ)| *
+            |(Polynomial.gegenbauerPoly ℝ lam ℓ).eval (Real.cos (3 * θ))|
+          ≤ 3 * lam * 1 * M ^ ℓ :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hcos_le (by positivity)) hP0_M
+              (abs_nonneg _) (by positivity)
+        _ = 3 * lam * M ^ ℓ := by ring
+    have h2 : |3 * (1 - Real.cos (3 * θ) ^ 2) *
+        (Polynomial.gegenbauerPoly ℝ lam ℓ).derivative.eval (Real.cos (3 * θ))| ≤
+        6 * lam * M ^ ℓ := by
+      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3)]
+      calc 3 * |1 - Real.cos (3 * θ) ^ 2| *
+            |(Polynomial.gegenbauerPoly ℝ lam ℓ).derivative.eval (Real.cos (3 * θ))|
+          ≤ 3 * 1 * (2 * lam * M ^ ℓ) :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hsin2 (by norm_num)) hP1 (abs_nonneg _)
+              (by positivity)
+        _ = 6 * lam * M ^ ℓ := by ring
+    exact (abs_sub _ _).trans (by dsimp only [K1]; linarith)
+  have h2pow : (ℓ : ℝ) + 1 ≤ (2 : ℝ) ^ ℓ := nat_add_one_le_two_pow ℓ
+  have hlam_add : lam + (ℓ : ℝ) ≤ (lam + 1) * (2 : ℝ) ^ ℓ := by
+    nlinarith [Nat.cast_nonneg (α := ℝ) ℓ]
+  have hlam_sq : (lam + (ℓ : ℝ)) ^ 2 ≤ (lam + 1) ^ 2 * (4 : ℝ) ^ ℓ := by
+    calc (lam + (ℓ : ℝ)) ^ 2 ≤ ((lam + 1) * (2 : ℝ) ^ ℓ) ^ 2 :=
+          pow_le_pow_left₀ (by linarith [Nat.cast_nonneg (α := ℝ) ℓ]) hlam_add 2
+      _ = (lam + 1) ^ 2 * (4 : ℝ) ^ ℓ := by
+          rw [mul_pow, ← pow_mul, mul_comm ℓ 2, pow_mul]; norm_num
+  have hquad : (ℓ : ℝ) * ((ℓ : ℝ) + 2 * lam) + lam ≤ (1 + 2 * lam) * (4 : ℝ) ^ ℓ := by
+    have h4 : ((ℓ : ℝ) + 1) ^ 2 ≤ (4 : ℝ) ^ ℓ := by
+      calc ((ℓ : ℝ) + 1) ^ 2 ≤ ((2 : ℝ) ^ ℓ) ^ 2 := pow_le_pow_left₀ (by positivity) h2pow 2
+        _ = (4 : ℝ) ^ ℓ := by rw [← pow_mul, mul_comm ℓ 2, pow_mul]; norm_num
+    calc (ℓ : ℝ) * ((ℓ : ℝ) + 2 * lam) + lam
+        ≤ (1 + 2 * lam) * ((ℓ : ℝ) + 1) ^ 2 := by
+          have : 0 ≤ 2 * lam * (ℓ : ℝ) ^ 2 + 2 * (1 + lam) * (ℓ : ℝ) + (1 + lam) := by positivity
+          linarith
+      _ ≤ (1 + 2 * lam) * (4 : ℝ) ^ ℓ := mul_le_mul_of_nonneg_left h4 (by positivity)
+  have hcoeff2 : |9 * (lam + ℓ) ^ 2 * Real.cos (3 * θ) ^ 2 -
+      9 * ((ℓ : ℝ) * ((ℓ : ℝ) + 2 * lam) + lam)| ≤ K2 * (4 : ℝ) ^ ℓ := by
+    have h1 : |9 * (lam + ℓ) ^ 2 * Real.cos (3 * θ) ^ 2| ≤ 9 * (lam + 1) ^ 2 * (4 : ℝ) ^ ℓ := by
+      rw [abs_mul, abs_of_nonneg (by positivity)]
+      calc 9 * (lam + (ℓ : ℝ)) ^ 2 * |Real.cos (3 * θ) ^ 2|
+          = 9 * (lam + (ℓ : ℝ)) ^ 2 * |Real.cos (3 * θ)| ^ 2 := by rw [abs_pow]
+        _ ≤ 9 * ((lam + 1) ^ 2 * (4 : ℝ) ^ ℓ) * 1 ^ 2 :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hlam_sq (by norm_num))
+              (pow_le_pow_left₀ (abs_nonneg _) hcos_le 2) (by positivity) (by positivity)
+        _ = 9 * (lam + 1) ^ 2 * (4 : ℝ) ^ ℓ := by ring
+    have h2 : |9 * ((ℓ : ℝ) * ((ℓ : ℝ) + 2 * lam) + lam)| ≤ 9 * (1 + 2 * lam) * (4 : ℝ) ^ ℓ := by
+      rw [abs_of_nonneg (by positivity)]; nlinarith
+    have h4ge : (1 : ℝ) ≤ (4 : ℝ) ^ ℓ := one_le_pow₀ (by norm_num)
+    exact (abs_sub _ _).trans (by dsimp only [K2]; nlinarith)
+  have h4mul_le : (4 : ℝ) ^ ℓ * (1 + 2 * lam) ^ ℓ ≤ M ^ ℓ := by
+    rw [← mul_pow]; exact pow_le_pow_left₀ (by positivity) (by dsimp only [M]; linarith) _
+  have hG2' : |gegenG2 lam ℓ θ| ≤ K2 * M ^ ℓ := by
+    rw [gegenG2, abs_mul]
+    calc _ ≤ K2 * ((4 : ℝ) ^ ℓ * (1 + 2 * lam) ^ ℓ) := by
+          rw [← mul_assoc]; exact mul_le_mul hcoeff2 hP0 (abs_nonneg _) (by positivity)
+      _ ≤ K2 * M ^ ℓ := mul_le_mul_of_nonneg_left h4mul_le (by dsimp only [K2]; positivity)
+  have hG3' : |gegenG3 lam ℓ θ| ≤ K3 * M ^ ℓ := by
+    rw [gegenG3]
+    have ht1 : |3 * (lam - 2) * Real.cos (3 * θ) * gegenG2 lam ℓ θ| ≤
+        3 * |lam - 2| * K2 * M ^ ℓ := by
+      rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3)]
+      calc 3 * |lam - 2| * |Real.cos (3 * θ)| * |gegenG2 lam ℓ θ|
+          ≤ 3 * |lam - 2| * 1 * (K2 * M ^ ℓ) :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hcos_le (by positivity)) hG2' (abs_nonneg _)
+              (by positivity)
+        _ = 3 * |lam - 2| * K2 * M ^ ℓ := by ring
+    have ht2a : |18 * (lam + ℓ) ^ 2 * Real.cos (3 * θ) *
+        (Polynomial.gegenbauerPoly ℝ lam ℓ).eval (Real.cos (3 * θ))| ≤
+        18 * (lam + 1) ^ 2 * M ^ ℓ := by
+      rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 18),
+        abs_of_nonneg (sq_nonneg _)]
+      calc 18 * (lam + ℓ) ^ 2 * |Real.cos (3 * θ)| *
+            |(Polynomial.gegenbauerPoly ℝ lam ℓ).eval (Real.cos (3 * θ))|
+          ≤ 18 * ((lam + 1) ^ 2 * (4 : ℝ) ^ ℓ) * 1 * (1 + 2 * lam) ^ ℓ :=
+            mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left hlam_sq (by norm_num)) hcos_le
+              (abs_nonneg _) (by positivity)) hP0 (abs_nonneg _) (by positivity)
+        _ = 18 * (lam + 1) ^ 2 * ((4 : ℝ) ^ ℓ * (1 + 2 * lam) ^ ℓ) := by ring
+        _ ≤ 18 * (lam + 1) ^ 2 * M ^ ℓ := mul_le_mul_of_nonneg_left h4mul_le (by positivity)
+    have ht2b : |(9 * (lam + ℓ) ^ 2 * Real.cos (3 * θ) ^ 2 -
+        9 * ((ℓ : ℝ) * (ℓ + 2 * lam) + lam)) *
+        (Polynomial.gegenbauerPoly ℝ lam ℓ).derivative.eval (Real.cos (3 * θ))| ≤
+        2 * lam * K2 * M ^ ℓ := by
+      rw [abs_mul]
+      calc _ ≤ (K2 * (4 : ℝ) ^ ℓ) * (2 * lam * (1 + 2 * (lam + 1)) ^ ℓ) :=
+            mul_le_mul hcoeff2 hP1' (abs_nonneg _) (by dsimp only [K2]; positivity)
+        _ = 2 * lam * K2 * M ^ ℓ := by dsimp only [M]; rw [mul_pow]; ring
+    have ht2 : |3 * (1 - Real.cos (3 * θ) ^ 2) *
+        (18 * (lam + ℓ) ^ 2 * Real.cos (3 * θ) *
+            (Polynomial.gegenbauerPoly ℝ lam ℓ).eval (Real.cos (3 * θ)) +
+          (9 * (lam + ℓ) ^ 2 * Real.cos (3 * θ) ^ 2 -
+            9 * ((ℓ : ℝ) * (ℓ + 2 * lam) + lam)) *
+            (Polynomial.gegenbauerPoly ℝ lam ℓ).derivative.eval (Real.cos (3 * θ)))| ≤
+        3 * (18 * (lam + 1) ^ 2 + 2 * lam * K2) * M ^ ℓ := by
+      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3)]
+      calc 3 * |1 - Real.cos (3 * θ) ^ 2| * |_ + _|
+          ≤ 3 * 1 * (18 * (lam + 1) ^ 2 * M ^ ℓ + 2 * lam * K2 * M ^ ℓ) :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hsin2 (by norm_num))
+              ((abs_add_le _ _).trans (add_le_add ht2a ht2b)) (abs_nonneg _) (by positivity)
+        _ = 3 * (18 * (lam + 1) ^ 2 + 2 * lam * K2) * M ^ ℓ := by ring
+    exact (abs_sub _ _).trans (by dsimp only [K3]; linarith)
+  have hPhi : ∀ m : ℕ, m ≤ 3 → ∀ G K : ℝ, |G| ≤ K * M ^ ℓ →
+      K ≤ max (max K0 K1) (max K2 K3) →
+      |Real.sin (3 * θ) ^ (lam - (m : ℝ)) * G| ≤ C * M ^ ℓ := fun m hm G K hG hK ↦ by
+    rw [abs_mul, abs_of_pos (Real.rpow_pos_of_pos hsin_pos _)]
+    calc Real.sin (3 * θ) ^ (lam - (m : ℝ)) * |G|
+        ≤ S0 * (K * M ^ ℓ) := mul_le_mul (hsin_pow m hm) hG (abs_nonneg _) hS0
+      _ ≤ S0 * (max (max K0 K1) (max K2 K3) * M ^ ℓ) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hK (by positivity)) hS0
+      _ = C * M ^ ℓ := by dsimp only [C]; ring
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simpa [gegenPhi] using hPhi 0 (by omega) _ K0 hG0 (le_trans (le_max_left _ _) (le_max_left _ _))
+  · simpa [gegenPhi] using hPhi 1 (by omega) _ K1 hG1
+      (le_trans (le_max_right _ _) (le_max_left _ _))
+  · simpa [gegenPhi] using hPhi 2 (by omega) _ K2 hG2'
+      (le_trans (le_max_left _ _) (le_max_right _ _))
+  · simpa [gegenPhi] using hPhi 3 (by omega) _ K3 hG3'
+      (le_trans (le_max_right _ _) (le_max_right _ _))
+
+private lemma summable_exp_bound_div_fact (C M : ℝ) (hM : 0 ≤ M) :
+    Summable (fun ℓ : ℕ ↦ C * M ^ ℓ / ((3 * ℓ).factorial : ℝ)) := by
+  have h : Summable (fun ℓ : ℕ ↦ |C| * (M ^ ℓ / (ℓ.factorial : ℝ))) :=
+    (Real.summable_pow_div_factorial M).mul_left |C|
+  refine Summable.of_norm_bounded h fun ℓ ↦ ?_
+  rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_nonneg (pow_nonneg hM _),
+    abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)]
+  have hfac : (ℓ.factorial : ℝ) ≤ ((3 * ℓ).factorial : ℝ) := by
+    exact_mod_cast Nat.factorial_le (by omega : ℓ ≤ 3 * ℓ)
+  calc |C| * M ^ ℓ / ((3 * ℓ).factorial : ℝ)
+      ≤ |C| * M ^ ℓ / (ℓ.factorial : ℝ) :=
+        div_le_div_of_nonneg_left (mul_nonneg (abs_nonneg _) (pow_nonneg hM _))
+          (Nat.cast_pos.mpr ℓ.factorial_pos) hfac
+    _ = |C| * (M ^ ℓ / (ℓ.factorial : ℝ)) := by ring
+
+private noncomputable def besselRIdx (i : ℕ) (ν k r : ℝ) : ℝ :=
+  match i with
+  | 0 => besselR0 ν k r | 1 => besselR1 ν k r | 2 => besselR2 ν k r | _ => besselR3 ν k r
+
+private lemma quantumModeScaled_local_bounds {g k : ℝ} (hg : -1 / 4 < g) (hk : 0 < k)
+    (N : ℕ → ℂ) (hN : ∃ CN RN : ℝ, ∀ ℓ : ℕ, ‖N ℓ‖ ≤ CN * RN ^ ℓ)
+    {r φ : ℝ} (hr : 0 < r) (hsin : 0 < Real.sin (3 * φ)) :
+    let lam := calogeroParamA g + 1 / 2
+    ∃ (U V : Set ℝ) (u : ℕ → ℝ),
+      IsOpen U ∧ IsPreconnected U ∧ r ∈ U ∧ (∀ t ∈ U, 0 < t) ∧
+      IsOpen V ∧ IsPreconnected V ∧ φ ∈ V ∧ (∀ θ ∈ V, 0 < Real.sin (3 * θ)) ∧
+      Summable u ∧
+      (∀ ℓ : ℕ, ∀ t ∈ U, ∀ θ ∈ V,
+        ∀ i ∈ ({0, 1, 2, 3} : Finset ℕ), ∀ j ∈ ({0, 1, 2, 3} : Finset ℕ),
+          ‖N ℓ * ((besselRIdx i (3 * (lam + ℓ)) k t * gegenPhi j lam ℓ θ : ℝ) : ℂ)‖ ≤ u ℓ) := by
+  intro lam
+  have ha_pos : 0 < calogeroParamA g := by
+    rw [calogeroParamA_def]; exact mul_pos (by norm_num) (Real.sqrt_pos.mpr (by linarith))
+  have hlam : 1 / 2 < lam := by dsimp only [lam]; linarith
+  have hlam_pos : 0 < lam := by linarith
+  let U : Set ℝ := Set.Ioo (r / 2) (2 * r)
+  have hcont : ContinuousAt (fun θ ↦ Real.sin (3 * θ)) φ :=
+    (Real.continuous_sin.comp (continuous_const.mul continuous_id)).continuousAt
+  obtain ⟨δ, hδ_pos, hδ⟩ := Metric.continuousAt_iff.mp hcont (Real.sin (3 * φ) / 2) (by linarith)
+  let V : Set ℝ := Set.Ioo (φ - δ) (φ + δ)
+  have hV_sin : ∀ θ ∈ V, Real.sin (3 * φ) / 2 ≤ Real.sin (3 * θ) := fun θ hθ ↦ by
+    have h2 := hδ (x := θ) (by
+      rw [Real.dist_eq, abs_lt]; exact ⟨by linarith [hθ.1], by linarith [hθ.2]⟩)
+    rw [Real.dist_eq, abs_lt] at h2; linarith [h2.1]
+  obtain ⟨CR, MR, hCR, hMR, hR⟩ := besselR_uniform_bound hlam hk (by linarith : 0 < r / 2)
+    (by linarith : r / 2 ≤ 2 * r)
+  obtain ⟨CP, MP, hCP, hMP, hP⟩ := gegenPhi_uniform_bound hlam_pos
+    (by linarith : 0 < Real.sin (3 * φ) / 2)
+  obtain ⟨CN, RN, hNbd⟩ := hN
+  let u : ℕ → ℝ := fun ℓ ↦ |CN| * CR * CP * (|RN| * MR * MP) ^ ℓ / ((3 * ℓ).factorial : ℝ)
+  refine ⟨U, V, u, isOpen_Ioo, isPreconnected_Ioo, ⟨by linarith, by linarith⟩,
+    fun t ht ↦ by linarith [ht.1], isOpen_Ioo, isPreconnected_Ioo, ⟨by linarith, by linarith⟩,
+    fun θ hθ ↦ by linarith [hV_sin θ hθ],
+    summable_exp_bound_div_fact (|CN| * CR * CP) (|RN| * MR * MP) (by positivity), ?_⟩
+  intro ℓ t ht θ hθ i hi j hj
+  have hNt : ‖N ℓ‖ ≤ |CN| * |RN| ^ ℓ :=
+    (hNbd ℓ).trans ((le_abs_self _).trans (by rw [abs_mul, abs_pow]))
+  obtain ⟨hR0, hR1, hR2, hR3⟩ := hR ℓ t ⟨ht.1.le, ht.2.le⟩
+  obtain ⟨hP0, hP1, hP2, hP3⟩ := hP ℓ θ (hV_sin θ hθ)
+  have hAi : |besselRIdx i (3 * (lam + ℓ)) k t| ≤ CR * MR ^ ℓ / ((3 * ℓ).factorial : ℝ) := by
+    fin_cases hi <;> simpa [besselRIdx] using (by assumption)
+  have hPj : |gegenPhi j lam ℓ θ| ≤ CP * MP ^ ℓ := by fin_cases hj <;> assumption
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul]
+  calc ‖N ℓ‖ * (|besselRIdx i (3 * (lam + ℓ)) k t| * |gegenPhi j lam ℓ θ|)
+      ≤ (|CN| * |RN| ^ ℓ) * ((CR * MR ^ ℓ / ((3 * ℓ).factorial : ℝ)) * (CP * MP ^ ℓ)) :=
+        mul_le_mul hNt (mul_le_mul hAi hPj (abs_nonneg _) (by positivity)) (by positivity)
+          (by positivity)
+    _ = u ℓ := by dsimp only [u]; rw [mul_pow, mul_pow]; ring
+
+/-- Summability of the Bessel–Gegenbauer series with coefficients of at most exponential growth
+(`Calogero.tex:533–534`). -/
+theorem summable_quantumModeScaled {g k : ℝ} (hg : -1 / 4 < g) (hk : 0 < k)
+    (N : ℕ → ℂ) (hN : ∃ C R : ℝ, ∀ ℓ : ℕ, ‖N ℓ‖ ≤ C * R ^ ℓ)
+    {r φ : ℝ} (hr : 0 < r) (hsin : 0 < Real.sin (3 * φ)) :
+    Summable (fun ℓ : ℕ ↦ N ℓ * (quantumModeScaled g k ℓ r φ : ℂ)) := by
+  obtain ⟨U, V, u, _, _, hrU, _, _, _, hφV, _, hu, hbd⟩ :=
+    quantumModeScaled_local_bounds hg hk N hN hr hsin
+  refine Summable.of_norm_bounded hu fun ℓ ↦ ?_
+  have h0 := hbd ℓ r hrU φ hφV 0 (by simp) 0 (by simp)
+  rw [besselRIdx] at h0
+  rw [show (quantumModeScaled g k ℓ r φ : ℂ) = _ from
+    congrArg (fun f ↦ f r φ) (quantumModeScaled_eq_sep g k ℓ)]
+  exact h0
+
+/-- Summability of the energy-$E$ Bessel–Gegenbauer series (`Calogero.tex:533–534`). -/
+theorem summable_quantumMode {g E : ℝ} (hE : 0 < E) (hg : -1 / 4 < g)
+    (N : ℕ → ℂ) (hN : ∃ C R : ℝ, ∀ ℓ : ℕ, ‖N ℓ‖ ≤ C * R ^ ℓ)
+    {r φ : ℝ} (hr : 0 < r) (hsin : 0 < Real.sin (3 * φ)) :
+    Summable (fun ℓ : ℕ ↦ N ℓ * (quantumMode g E ℓ r φ : ℂ)) :=
+  summable_quantumModeScaled hg (Real.sqrt_pos.mpr (by linarith)) N hN hr hsin
+
+private lemma quantumQ3Polar_tsumTerm (c : ℕ → ℂ) {U V : Set ℝ}
+    (hU : IsOpen U) (hUp : IsPreconnected U) (hV : IsOpen V) (hVp : IsPreconnected V)
+    (A0 A1 A2 A3 B0 B1 B2 B3 : ℕ → ℝ → ℝ)
+    (hA1 : ∀ ℓ, ∀ t ∈ U, HasDerivAt (A0 ℓ) (A1 ℓ t) t)
+    (hA2 : ∀ ℓ, ∀ t ∈ U, HasDerivAt (A1 ℓ) (A2 ℓ t) t)
+    (hA3 : ∀ ℓ, ∀ t ∈ U, HasDerivAt (A2 ℓ) (A3 ℓ t) t)
+    (hB1 : ∀ ℓ, ∀ θ ∈ V, HasDerivAt (B0 ℓ) (B1 ℓ θ) θ)
+    (hB2 : ∀ ℓ, ∀ θ ∈ V, HasDerivAt (B1 ℓ) (B2 ℓ θ) θ)
+    (hB3 : ∀ ℓ, ∀ θ ∈ V, HasDerivAt (B2 ℓ) (B3 ℓ θ) θ)
+    {u : ℕ → ℝ} (hu : Summable u)
+    (hbd : ∀ ℓ : ℕ, ∀ t ∈ U, ∀ θ ∈ V,
+      (∀ A ∈ ({A0 ℓ t, A1 ℓ t, A2 ℓ t, A3 ℓ t} : Finset ℝ),
+        ∀ B ∈ ({B0 ℓ θ, B1 ℓ θ, B2 ℓ θ, B3 ℓ θ} : Finset ℝ),
+          ‖c ℓ * ((A * B : ℝ) : ℂ)‖ ≤ u ℓ))
+    (g : ℝ) {r φ : ℝ} (hr : r ∈ U) (hφ : φ ∈ V) :
+    quantumQ3Polar g (tsumTerm c A0 B0) r φ = ∑' ℓ : ℕ, c ℓ * q3ModeExpr g r φ (A0 ℓ r)
+      (A1 ℓ r) (A2 ℓ r) (A3 ℓ r) (B0 ℓ φ) (B1 ℓ φ) (B2 ℓ φ) (B3 ℓ φ) := by
+  have hs {X Y : ℕ → ℝ → ℝ} {t θ} (ht : t ∈ U) (hθ : θ ∈ V)
+      (hX : ∀ ℓ t, X ℓ t ∈ ({A0 ℓ t, A1 ℓ t, A2 ℓ t, A3 ℓ t} : Finset ℝ) := by intros; simp)
+      (hY : ∀ ℓ θ, Y ℓ θ ∈ ({B0 ℓ θ, B1 ℓ θ, B2 ℓ θ, B3 ℓ θ} : Finset ℝ) := by intros; simp) :
+      Summable (fun ℓ ↦ c ℓ * ((X ℓ t * Y ℓ θ : ℝ) : ℂ)) :=
+    Summable.of_norm_bounded hu fun ℓ ↦ hbd ℓ t ht θ hθ _ (hX ℓ t) _ (hY ℓ θ)
+  have dp1 t θ (ht : t ∈ U) (hθ : θ ∈ V) := polarDphi_tsumTerm c hV hVp A0 hu hθ hB1
+    (fun ℓ y hy ↦ hbd ℓ t ht y hy _ (by simp) _ (by simp)) (hs ht hθ)
+  have dp2 t θ (ht : t ∈ U) (hθ : θ ∈ V) := polarDphi_tsumTerm_on c hV hVp A0 hu hθ
+    (fun y hy ↦ dp1 t y ht hy) hB2 (fun ℓ y hy ↦ hbd ℓ t ht y hy _ (by simp) _ (by simp))
+    (hs ht hθ)
+  have dp3 := polarDphi_tsumTerm_on c hV hVp A0 hu hφ (fun y hy ↦ dp2 r y hr hy) hB3
+    (fun ℓ y hy ↦ hbd ℓ r hr y hy _ (by simp) _ (by simp)) (hs hr hφ)
+  have dr1 t (ht : t ∈ U) := polarDr_tsumTerm c hU hUp B0 hu ht hA1
+    (fun ℓ x hx ↦ hbd ℓ x hx φ hφ _ (by simp) _ (by simp)) (hs ht hφ)
+  have dr2 t (ht : t ∈ U) := polarDr_tsumTerm_on c hU hUp B0 hu ht dr1 hA2
+    (fun ℓ x hx ↦ hbd ℓ x hx φ hφ _ (by simp) _ (by simp)) (hs ht hφ)
+  have dr3 := polarDr_tsumTerm_on c hU hUp B0 hu hr dr2 hA3
+    (fun ℓ x hx ↦ hbd ℓ x hx φ hφ _ (by simp) _ (by simp)) (hs hr hφ)
+  have dr_dp t (ht : t ∈ U) := polarDr_tsumTerm_on c hU hUp B1 hu ht
+    (fun x hx ↦ dp1 x φ hx hφ) hA1 (fun ℓ x hx ↦ hbd ℓ x hx φ hφ _ (by simp) _ (by simp))
+    (hs ht hφ)
+  have dr2_dp := polarDr_tsumTerm_on c hU hUp B1 hu hr dr_dp hA2
+    (fun ℓ x hx ↦ hbd ℓ x hx φ hφ _ (by simp) _ (by simp)) (hs hr hφ)
+  have dr_dp2 := polarDr_tsumTerm_on c hU hUp B2 hu hr (fun x hx ↦ dp2 x φ hx hφ) hA1
+    (fun ℓ x hx ↦ hbd ℓ x hx φ hφ _ (by simp) _ (by simp)) (hs hr hφ)
+  rw [quantumQ3Polar_def, dp1 r φ hr hφ, dp3, dp2 r φ hr hφ, dr2_dp, dr_dp r hr, dr1 r hr,
+    dr_dp2, dr3, dr2 r hr]
+  dsimp only [tsumTerm]
+  have h_eq : ∀ ℓ : ℕ, c ℓ * q3ModeExpr g r φ (A0 ℓ r) (A1 ℓ r) (A2 ℓ r) (A3 ℓ r)
+      (B0 ℓ φ) (B1 ℓ φ) (B2 ℓ φ) (B3 ℓ φ) =
+      let pref : ℂ := Complex.I * ((Real.sin (3 * φ) : ℂ) /
+        (6 * (Real.sqrt 6 : ℂ) * (r : ℂ) ^ 3))
+      let S : ℂ := (Real.sin (3 * φ) : ℂ); let C : ℂ := (Real.cos (3 * φ) : ℂ)
+      pref * (((18 * (g : ℂ) / S ^ 2 + 16) * (c ℓ * ((A0 ℓ r * B1 ℓ φ : ℝ) : ℂ)) -
+        2 * (c ℓ * ((A0 ℓ r * B3 ℓ φ : ℝ) : ℂ)) -
+        12 * (C / S) * (c ℓ * ((A0 ℓ r * B2 ℓ φ : ℝ) : ℂ))) +
+        (r : ℂ) * (6 * (r : ℂ) * (c ℓ * ((A2 ℓ r * B1 ℓ φ : ℝ) : ℂ)) -
+          18 * (c ℓ * ((A1 ℓ r * B1 ℓ φ : ℝ) : ℂ)) -
+          3 * (C / S) * (18 * (g : ℂ) / S ^ 2 + 2) * (c ℓ * ((A1 ℓ r * B0 ℓ φ : ℝ) : ℂ)) +
+          6 * (C / S) * (c ℓ * ((A1 ℓ r * B2 ℓ φ : ℝ) : ℂ)) -
+          2 * (r : ℂ) * (C / S) * ((r : ℂ) * (c ℓ * ((A3 ℓ r * B0 ℓ φ : ℝ) : ℂ)) -
+            3 * (c ℓ * ((A2 ℓ r * B0 ℓ φ : ℝ) : ℂ))))) := fun ℓ ↦ by
+    simp only [q3ModeExpr, q3RealInner]; push_cast; ring
+  have s01 := hs hr hφ (X := A0) (Y := B1); have s02 := hs hr hφ (X := A0) (Y := B2)
+  have s03 := hs hr hφ (X := A0) (Y := B3); have s10 := hs hr hφ (X := A1) (Y := B0)
+  have s20 := hs hr hφ (X := A2) (Y := B0); have s30 := hs hr hφ (X := A3) (Y := B0)
+  have s11 := hs hr hφ (X := A1) (Y := B1); have s21 := hs hr hφ (X := A2) (Y := B1)
+  have s12 := hs hr hφ (X := A1) (Y := B2)
+  let S : ℂ := (Real.sin (3 * φ) : ℂ); let C : ℂ := (Real.cos (3 * φ) : ℂ)
+  simp_rw [h_eq]; rw [tsum_mul_left]; congr 1
+  · push_cast; ring
+  have ha1 := (s01.mul_left (18 * (g : ℂ) / S ^ 2 + 16)).sub (s03.mul_left 2)
+  have ha := ha1.sub (s02.mul_left (12 * (C / S)))
+  have hb1 := (s21.mul_left (6 * (r : ℂ))).sub (s11.mul_left 18)
+  have hb1' := hb1.sub (s10.mul_left (3 * (C / S) * (18 * (g : ℂ) / S ^ 2 + 2)))
+  have hb2 := hb1'.add (s12.mul_left (6 * (C / S)))
+  have hb3 := (s30.mul_left (r : ℂ)).sub (s20.mul_left 3)
+  have hb := (hb2.sub (hb3.mul_left (2 * (r : ℂ) * (C / S)))).mul_left (r : ℂ)
+  dsimp only [S, C] at ha1 ha hb1 hb1' hb2 hb3 hb
+  rw [Summable.tsum_add ha hb, Summable.tsum_sub ha1 (s02.mul_left _),
+    Summable.tsum_sub (s01.mul_left _) (s03.mul_left _)]
+  simp only [tsum_mul_left]
+  rw [Summable.tsum_sub hb2 (hb3.mul_left _), Summable.tsum_add hb1' (s12.mul_left _),
+    Summable.tsum_sub hb1 (s10.mul_left _), Summable.tsum_sub (s21.mul_left _) (s11.mul_left _)]
+  simp only [tsum_mul_left]
+  rw [Summable.tsum_sub (s30.mul_left _) (s20.mul_left _)]
+  simp only [tsum_mul_left]
+
+/-- Eigenvalue equation $Q_2 \psi = E \psi$ for the infinite series
+$\psi = \sum_{\ell=0}^\infty N_\ell \psi_\ell$ (`Calogero.tex:531–534`). -/
+theorem quantumQ2Polar_tsum_quantumMode {g E : ℝ} (hE : 0 < E) (hg : -1 / 4 < g)
+    (N : ℕ → ℂ) (hN : ∃ C R : ℝ, ∀ ℓ : ℕ, ‖N ℓ‖ ≤ C * R ^ ℓ)
+    {r φ : ℝ} (hr : 0 < r) (hsin : 0 < Real.sin (3 * φ)) :
+    quantumQ2Polar g (fun t θ ↦ ∑' ℓ : ℕ, N ℓ * (quantumMode g E ℓ t θ : ℂ)) r φ =
+      (E : ℂ) * ∑' ℓ : ℕ, N ℓ * (quantumMode g E ℓ r φ : ℂ) := by
+  let k := Real.sqrt (2 * E); let lam := calogeroParamA g + 1 / 2
+  have hk : 0 < k := Real.sqrt_pos.mpr (by linarith)
+  obtain ⟨U, V, u, hU, hUp, hrU, hU_pos, hV, hVp, hφV, hV_pos, hu, hbd⟩ :=
+    quantumModeScaled_local_bounds hg hk N hN hr hsin
+  let A0 (ℓ : ℕ) := besselR0 (3 * (lam + ℓ)) k; let A1 (ℓ : ℕ) := besselR1 (3 * (lam + ℓ)) k
+  let A2 (ℓ : ℕ) := besselR2 (3 * (lam + ℓ)) k
+  let B0 (ℓ : ℕ) := gegenPhi 0 lam ℓ; let B1 (ℓ : ℕ) := gegenPhi 1 lam ℓ
+  let B2 (ℓ : ℕ) := gegenPhi 2 lam ℓ
+  have hmode : (fun t θ ↦ ∑' ℓ : ℕ, N ℓ * (quantumMode g E ℓ t θ : ℂ)) = tsumTerm N A0 B0 := by
+    ext t θ; simp only [tsumTerm]; congr 1; ext ℓ; rw [quantumMode_eq_scaled]
+    exact congrArg (N ℓ * ·) (congrArg (fun f ↦ f t θ) (quantumModeScaled_eq_sep g k ℓ))
+  have hs (i j : ℕ) (hi : i ∈ ({0, 1, 2, 3} : Finset ℕ)) (hj : j ∈ ({0, 1, 2, 3} : Finset ℕ))
+      {t θ} (ht : t ∈ U) (hθ : θ ∈ V) :
+      Summable (fun ℓ ↦ N ℓ * ((besselRIdx i (3 * (lam + ℓ)) k t *
+        gegenPhi j lam ℓ θ : ℝ) : ℂ)) :=
+    Summable.of_norm_bounded hu fun ℓ ↦ hbd ℓ t ht θ hθ i hi j hj
+  have dr1 t (ht : t ∈ U) := polarDr_tsumTerm N hU hUp B0 hu ht
+    (fun ℓ x hx ↦ hasDerivAt_besselR0 _ k hk (hU_pos x hx)) (fun ℓ x hx ↦ by
+      simpa [besselRIdx, A1, B0, lam] using hbd ℓ x hx φ hφV 1 (by simp) 0 (by simp))
+    (hs 0 0 (by simp) (by simp) ht hφV)
+  have dr2 := polarDr_tsumTerm_on N hU hUp B0 hu hrU dr1
+    (fun ℓ x hx ↦ hasDerivAt_besselR1 _ k hk (hU_pos x hx)) (fun ℓ x hx ↦ by
+      simpa [besselRIdx, A2, B0, lam] using hbd ℓ x hx φ hφV 2 (by simp) 0 (by simp))
+    (hs 1 0 (by simp) (by simp) hrU hφV)
+  have dp1 θ (hθ : θ ∈ V) := polarDphi_tsumTerm N hV hVp A0 hu hθ
+    (fun ℓ y hy ↦ hasDerivAt_gegenPhi0 lam ℓ (hV_pos y hy).ne') (fun ℓ y hy ↦ by
+      simpa [besselRIdx, A0, B1, lam] using hbd ℓ r hrU y hy 0 (by simp) 1 (by simp))
+    (hs 0 0 (by simp) (by simp) hrU hθ)
+  have dp2 := polarDphi_tsumTerm_on N hV hVp A0 hu hφV dp1
+    (fun ℓ y hy ↦ hasDerivAt_gegenPhi1 lam ℓ (hV_pos y hy).ne') (fun ℓ y hy ↦ by
+      simpa [besselRIdx, A0, B2, lam] using hbd ℓ r hrU y hy 0 (by simp) 2 (by simp))
+    (hs 0 1 (by simp) (by simp) hrU hφV)
+  rw [hmode, quantumQ2Polar_def, dr2, dr1 r hrU, dp2]; dsimp only [tsumTerm]
+  have s00 := hs 0 0 (by simp) (by simp) hrU hφV; have s10 := hs 1 0 (by simp) (by simp) hrU hφV
+  have s20 := hs 2 0 (by simp) (by simp) hrU hφV; have s02 := hs 0 2 (by simp) (by simp) hrU hφV
+  simp only [besselRIdx] at s00 s10 s20 s02
+  have hterm : ∀ ℓ : ℕ, (1 / 2 : ℂ) * (-((N ℓ * ((A2 ℓ r * B0 ℓ φ : ℝ) : ℂ))) -
+      1 / (r : ℂ) * (N ℓ * ((A1 ℓ r * B0 ℓ φ : ℝ) : ℂ)) -
+      1 / (r : ℂ) ^ 2 * (N ℓ * ((A0 ℓ r * B2 ℓ φ : ℝ) : ℂ)) +
+      ((9 * g / (r ^ 2 * Real.sin (3 * φ) ^ 2) : ℝ) : ℂ) *
+        (N ℓ * ((A0 ℓ r * B0 ℓ φ : ℝ) : ℂ))) =
+      (E : ℂ) * (N ℓ * (quantumMode g E ℓ r φ : ℂ)) := fun ℓ ↦ by
+    have hq := quantumQ2Polar_quantumMode hE hg ℓ hr hsin; rw [quantumQ2Polar_def] at hq
+    have hsep : (fun t θ ↦ (quantumMode g E ℓ t θ : ℂ)) =
+        sumTerm Finset.univ (fun (_ : Unit) ↦ 1) (fun _ ↦ A0 ℓ) (fun _ ↦ B0 ℓ) := by
+      rw [sumTerm_unit]; ext t θ; rw [quantumMode_eq_scaled]
+      exact congrArg (fun f ↦ f t θ) (quantumModeScaled_eq_sep g k ℓ)
+    have hdr1 t (ht : t ∈ Set.Ioi 0) := polarDr_sumTerm Finset.univ (fun (_ : Unit) ↦ 1)
+      (fun _ ↦ B0 ℓ) (fun _ _ _ hx ↦ hasDerivAt_besselR0 (3 * (lam + ℓ)) k hk hx) ht φ
+    have hdr2 := polarDr_sumTerm_on Finset.univ (fun (_ : Unit) ↦ 1) isOpen_Ioi
+      (fun _ ↦ B0 ℓ) hr hdr1 (fun _ _ _ hx ↦ hasDerivAt_besselR1 (3 * (lam + ℓ)) k hk hx)
+    have hdp1 θ (hθ : θ ∈ sin3Pos) := polarDphi_sumTerm Finset.univ (fun (_ : Unit) ↦ 1)
+      (fun _ ↦ A0 ℓ) (V := sin3Pos) (fun _ _ _ hy ↦ hasDerivAt_gegenPhi0 lam ℓ hy.ne') hθ r
+    have hdp2 := polarDphi_sumTerm_on Finset.univ (fun (_ : Unit) ↦ 1) isOpen_sin3_pos
+      (fun _ ↦ A0 ℓ) hsin hdp1 (fun _ _ _ hy ↦ hasDerivAt_gegenPhi1 lam ℓ hy.ne')
+    rw [hsep, hdr2, hdr1 r hr, hdp2] at hq
+    simp only [sumTerm, Finset.univ_unique, Finset.sum_singleton, one_mul] at hq
+    have hm_eq : (quantumMode g E ℓ r φ : ℂ) = ((A0 ℓ r * B0 ℓ φ : ℝ) : ℂ) := by
+      have hc := congrArg (fun f ↦ f r φ) hsep; simpa [sumTerm] using hc
+    have hqN := congrArg (N ℓ * ·) hq
+    rw [hm_eq] at hqN ⊢; linear_combination hqN
+  dsimp only [A0, A1, A2, B0, B2] at hterm ⊢
+  rw [← tsum_mul_left, ← tsum_mul_left, ← tsum_mul_left, ← tsum_neg, ← Summable.tsum_sub s20.neg
+      (s10.mul_left _), ← Summable.tsum_sub ((s20.neg).sub (s10.mul_left _)) (s02.mul_left _),
+    ← Summable.tsum_add (((s20.neg).sub (s10.mul_left _)).sub (s02.mul_left _))
+      (s00.mul_left _), ← tsum_mul_left, tsum_congr hterm, tsum_mul_left]
+
+private lemma norm_ladderCoeffA_le {g : ℝ} (hg : -1 / 4 < g) (ℓ : ℕ) :
+    ‖(ladderCoeffA g ℓ : ℂ)‖ ≤ 2 := by
+  have ha : 0 < calogeroParamA g := by
+    rw [calogeroParamA_def]; exact mul_pos (by norm_num) (Real.sqrt_pos.mpr (by linarith))
+  have hden : 0 < 2 * (ℓ : ℝ) + 1 + 2 * calogeroParamA g := by positivity
+  rw [Complex.norm_real, Real.norm_eq_abs, ladderCoeffA_def, abs_of_nonneg (by positivity),
+    div_le_iff₀ hden]
+  nlinarith [Nat.cast_nonneg (α := ℝ) ℓ]
+
+private lemma norm_ladderCoeffB_le {g : ℝ} (hg : -1 / 4 < g) (ℓ : ℕ) :
+    ‖(ladderCoeffB g ℓ : ℂ)‖ ≤ 4 := by
+  have h2 : ‖(2 : ℂ)‖ = 2 := by norm_num
+  rw [ladderCoeffB_def, Complex.ofReal_sub, Complex.ofReal_ofNat]
+  exact (norm_sub_le _ _).trans (by linarith [norm_ladderCoeffA_le hg ℓ, h2])
+
+/-- Ladder action of $Q_3$ on the infinite series $\psi = \sum_{\ell=0}^\infty N_\ell \psi_\ell$,
+matching both equalities of `Calogero.tex:538`. -/
+theorem quantumQ3Polar_tsum_quantumMode {g E : ℝ} (hE : 0 < E) (hg : -1 / 4 < g)
+    (N : ℕ → ℂ) (hN : ∃ C R : ℝ, ∀ ℓ : ℕ, ‖N ℓ‖ ≤ C * R ^ ℓ)
+    {r φ : ℝ} (hr : 0 < r) (hsin : 0 < Real.sin (3 * φ)) :
+    let pref : ℂ := Complex.I * ((E * Real.sqrt E : ℝ) : ℂ) / (3 * (Real.sqrt 3 : ℂ))
+    quantumQ3Polar g (fun t θ ↦ ∑' ℓ : ℕ, N ℓ * (quantumMode g E ℓ t θ : ℂ)) r φ =
+        pref * ((∑' ℓ : ℕ, N ℓ * (ladderCoeffA g ℓ : ℂ) * (quantumMode g E (ℓ + 1) r φ : ℂ)) +
+          ∑' ℓ : ℕ, N (ℓ + 1) * (ladderCoeffB g (ℓ + 1) : ℂ) * (quantumMode g E ℓ r φ : ℂ)) ∧
+      quantumQ3Polar g (fun t θ ↦ ∑' ℓ : ℕ, N ℓ * (quantumMode g E ℓ t θ : ℂ)) r φ =
+        pref * ∑' ℓ : ℕ, ((if ℓ = 0 then 0 else N (ℓ - 1) * (ladderCoeffA g (ℓ - 1) : ℂ)) +
+          N (ℓ + 1) * (ladderCoeffB g (ℓ + 1) : ℂ)) * (quantumMode g E ℓ r φ : ℂ) := by
+  intro pref
+  let k := Real.sqrt (2 * E); let lam := calogeroParamA g + 1 / 2
+  have hk : 0 < k := Real.sqrt_pos.mpr (by linarith)
+  obtain ⟨U, V, u, hU, hUp, hrU, hU_pos, hV, hVp, hφV, hV_pos, hu, hbd⟩ :=
+    quantumModeScaled_local_bounds hg hk N hN hr hsin
+  let A0 (ℓ : ℕ) := besselR0 (3 * (lam + ℓ)) k; let A1 (ℓ : ℕ) := besselR1 (3 * (lam + ℓ)) k
+  let A2 (ℓ : ℕ) := besselR2 (3 * (lam + ℓ)) k; let A3 (ℓ : ℕ) := besselR3 (3 * (lam + ℓ)) k
+  let B0 (ℓ : ℕ) := gegenPhi 0 lam ℓ; let B1 (ℓ : ℕ) := gegenPhi 1 lam ℓ
+  let B2 (ℓ : ℕ) := gegenPhi 2 lam ℓ; let B3 (ℓ : ℕ) := gegenPhi 3 lam ℓ
+  have hmode : (fun t θ ↦ ∑' ℓ : ℕ, N ℓ * (quantumMode g E ℓ t θ : ℂ)) = tsumTerm N A0 B0 := by
+    ext t θ; simp only [tsumTerm]; congr 1; ext ℓ; rw [quantumMode_eq_scaled]
+    exact congrArg (N ℓ * ·) (congrArg (fun f ↦ f t θ) (quantumModeScaled_eq_sep g k ℓ))
+  have hbd' : ∀ ℓ : ℕ, ∀ t ∈ U, ∀ θ ∈ V,
+      ∀ A ∈ ({A0 ℓ t, A1 ℓ t, A2 ℓ t, A3 ℓ t} : Finset ℝ),
+      ∀ B ∈ ({B0 ℓ θ, B1 ℓ θ, B2 ℓ θ, B3 ℓ θ} : Finset ℝ),
+        ‖N ℓ * ((A * B : ℝ) : ℂ)‖ ≤ u ℓ := fun ℓ t ht θ hθ A hA B hB ↦ by
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hA hB
+    have hA' : ∃ i ∈ ({0, 1, 2, 3} : Finset ℕ), A = besselRIdx i (3 * (lam + ℓ)) k t := by
+      rcases hA with rfl | rfl | rfl | rfl
+      exacts [⟨0, by simp, rfl⟩, ⟨1, by simp, rfl⟩, ⟨2, by simp, rfl⟩, ⟨3, by simp, rfl⟩]
+    have hB' : ∃ j ∈ ({0, 1, 2, 3} : Finset ℕ), B = gegenPhi j lam ℓ θ := by
+      rcases hB with rfl | rfl | rfl | rfl
+      exacts [⟨0, by simp, rfl⟩, ⟨1, by simp, rfl⟩, ⟨2, by simp, rfl⟩, ⟨3, by simp, rfl⟩]
+    obtain ⟨i, hi, rfl⟩ := hA'; obtain ⟨j, hj, rfl⟩ := hB'; exact hbd ℓ t ht θ hθ i hi j hj
+  have hq3 := quantumQ3Polar_tsumTerm N hU hUp hV hVp A0 A1 A2 A3 B0 B1 B2 B3
+    (fun ℓ t ht ↦ hasDerivAt_besselR0 _ k hk (hU_pos t ht))
+    (fun ℓ t ht ↦ hasDerivAt_besselR1 _ k hk (hU_pos t ht))
+    (fun ℓ t ht ↦ hasDerivAt_besselR2 _ k hk (hU_pos t ht))
+    (fun ℓ θ hθ ↦ hasDerivAt_gegenPhi0 lam ℓ (hV_pos θ hθ).ne')
+    (fun ℓ θ hθ ↦ hasDerivAt_gegenPhi1 lam ℓ (hV_pos θ hθ).ne')
+    (fun ℓ θ hθ ↦ hasDerivAt_gegenPhi2 lam ℓ (hV_pos θ hθ).ne')
+    hu hbd' g hrU hφV
+  rw [hmode, hq3]
+  have hterm : ∀ ℓ : ℕ, N ℓ * q3ModeExpr g r φ (A0 ℓ r) (A1 ℓ r) (A2 ℓ r) (A3 ℓ r)
+      (B0 ℓ φ) (B1 ℓ φ) (B2 ℓ φ) (B3 ℓ φ) =
+      pref * (N ℓ * (ladderCoeffA g ℓ : ℂ) * (quantumMode g E (ℓ + 1) r φ : ℂ) +
+        (if ℓ = 0 then 0 else N ℓ * (ladderCoeffB g ℓ : ℂ) *
+          (quantumMode g E (ℓ - 1) r φ : ℂ))) := fun ℓ ↦ by
+    have hm := q3ModeExpr_mode hg.le hk ℓ hr hsin
+    dsimp only [lam, k, pref] at hm ⊢
+    rw [hm, ← mul_assoc, scale_Q3_prefactor E hE.le]
+    simp only [← quantumMode_eq_scaled]; split_ifs <;> ring
+  simp_rw [hterm, tsum_mul_left]
+  obtain ⟨CN, RN, hNbd⟩ := hN; let R' := max 1 |RN|; have hR' : 1 ≤ R' := le_max_left _ _
+  have hRN' (ℓ : ℕ) : ‖N ℓ‖ ≤ |CN| * R' ^ ℓ := ((hNbd ℓ).trans (le_abs_self _)).trans (by
+    rw [abs_mul, abs_pow]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) (le_max_right _ _) _)
+      (abs_nonneg _))
+  let Ma : ℕ → ℂ := fun m ↦ if m = 0 then 0 else N (m - 1) * (ladderCoeffA g (m - 1) : ℂ)
+  have hMa_bd : ∃ C R : ℝ, ∀ m : ℕ, ‖Ma m‖ ≤ C * R ^ m := ⟨2 * |CN|, R', fun m ↦ by
+    cases m with
+    | zero => simp only [Ma, ↓reduceIte, norm_zero, pow_zero, mul_one]; positivity
+    | succ m =>
+      simp only [Ma, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel,
+        norm_mul]
+      calc ‖N m‖ * ‖(ladderCoeffA g m : ℂ)‖ ≤ (|CN| * R' ^ m) * 2 :=
+            mul_le_mul (hRN' m) (norm_ladderCoeffA_le hg m) (norm_nonneg _) (by positivity)
+        _ ≤ 2 * |CN| * R' ^ (m + 1) := by
+          rw [mul_comm (|CN| * R' ^ m) 2, ← mul_assoc]
+          exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hR' (Nat.le_succ _)) (by positivity)⟩
+  have hsMa := summable_quantumMode hE hg Ma hMa_bd hr hsin
+  have hs1 : Summable (fun ℓ : ℕ ↦
+      N ℓ * (ladderCoeffA g ℓ : ℂ) * (quantumMode g E (ℓ + 1) r φ : ℂ)) :=
+    ((summable_nat_add_iff 1).mpr hsMa).congr fun ℓ ↦ by simp [Ma, mul_assoc]
+  let Mb : ℕ → ℂ := fun ℓ ↦ N (ℓ + 1) * (ladderCoeffB g (ℓ + 1) : ℂ)
+  have hMb_bd : ∃ C R : ℝ, ∀ ℓ : ℕ, ‖Mb ℓ‖ ≤ C * R ^ ℓ := ⟨4 * |CN| * R', R', fun ℓ ↦ by
+    dsimp only [Mb]; rw [norm_mul]
+    exact (mul_le_mul (hRN' _) (norm_ladderCoeffB_le hg _) (norm_nonneg _)
+      (by positivity)).trans_eq (by rw [pow_succ]; ring)⟩
+  have hsMb := summable_quantumMode hE hg Mb hMb_bd hr hsin
+  have hs2 : Summable (fun ℓ : ℕ ↦
+      if ℓ = 0 then 0 else N ℓ * (ladderCoeffB g ℓ : ℂ) * (quantumMode g E (ℓ - 1) r φ : ℂ)) := by
+    rw [← summable_nat_add_iff 1]; exact hsMb.congr fun ℓ ↦ by simp [Mb]
+  have hts1 : (∑' ℓ : ℕ, N ℓ * (ladderCoeffA g ℓ : ℂ) * (quantumMode g E (ℓ + 1) r φ : ℂ)) =
+      ∑' m : ℕ, Ma m * (quantumMode g E m r φ : ℂ) := by rw [hsMa.tsum_eq_zero_add]; simp [Ma]
+  have hts2 : (∑' ℓ : ℕ, if ℓ = 0 then 0 else
+      N ℓ * (ladderCoeffB g ℓ : ℂ) * (quantumMode g E (ℓ - 1) r φ : ℂ)) =
+      ∑' ℓ : ℕ, Mb ℓ * (quantumMode g E ℓ r φ : ℂ) := by rw [hs2.tsum_eq_zero_add]; simp [Mb]
+  rw [hs1.tsum_add hs2]; refine ⟨by rw [hts2], ?_⟩
+  rw [hts1, hts2, ← hsMa.tsum_add hsMb]; congr 1
+  exact tsum_congr fun ℓ ↦ by dsimp only [Ma, Mb]; ring
+
+/-- Unnormalized infinite-series $Q_3$ ladder identity (`N_\ell = 1`, `Calogero.tex:538`). -/
+theorem quantumQ3Polar_tsum_quantumMode_one {g E : ℝ} (hE : 0 < E) (hg : -1 / 4 < g)
+    {r φ : ℝ} (hr : 0 < r) (hsin : 0 < Real.sin (3 * φ)) :
+    let pref : ℂ := Complex.I * ((E * Real.sqrt E : ℝ) : ℂ) / (3 * (Real.sqrt 3 : ℂ))
+    quantumQ3Polar g (fun t θ ↦ ∑' ℓ : ℕ, (quantumMode g E ℓ t θ : ℂ)) r φ =
+        pref * ((∑' ℓ : ℕ, (ladderCoeffA g ℓ : ℂ) * (quantumMode g E (ℓ + 1) r φ : ℂ)) +
+          ∑' ℓ : ℕ, (ladderCoeffB g (ℓ + 1) : ℂ) * (quantumMode g E ℓ r φ : ℂ)) ∧
+      quantumQ3Polar g (fun t θ ↦ ∑' ℓ : ℕ, (quantumMode g E ℓ t θ : ℂ)) r φ =
+        pref * ∑' ℓ : ℕ, ((if ℓ = 0 then 0 else (ladderCoeffA g (ℓ - 1) : ℂ)) +
+          (ladderCoeffB g (ℓ + 1) : ℂ)) * (quantumMode g E ℓ r φ : ℂ) := by
+  simpa using quantumQ3Polar_tsum_quantumMode hE hg (fun _ ↦ 1) ⟨1, 1, fun _ ↦ by simp⟩ hr hsin
 
 end Papers.arxiv_2307_15210

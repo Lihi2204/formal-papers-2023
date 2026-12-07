@@ -1,5 +1,7 @@
 # Structure Constants and Chevalley Commutators for Type $F_4$ (`arXiv:2312.03439v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sergey G. Kolesnikov and Anna I. Polovinkina, *"The Table of the Structure Constants for the Complex Simple Lie Algebra of Type $F_4$ and its Application to the Calculation of Commutators in the Chevalley Group of Type $F_4$ over Fields and Rings"* (`arXiv:2312.03439v1`, 2023-12-06).
 
 ## Source & Attribution

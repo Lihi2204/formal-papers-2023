@@ -1,12 +1,14 @@
 # Higher-Order Generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-Surface Type $q$-Painlevé Equations
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record two minor formula discrepancies encountered in the compiled TeX of Nobutaka Nakazono, *Higher-order generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlevé equations* (`arXiv:2304.03467v1`, `main.tex`), together with the formal counterexamples and repairs verified in Lean 4 under standard Lean axioms.
+The notes below record two minor formula discrepancies encountered in the compiled TeX of Nobutaka Nakazono, *Higher-order generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlevé equations* (`arXiv:2304.03467v5`, `main.tex`), together with the formal counterexamples and repairs verified in Lean 4 under standard Lean axioms.
 
 ### 1. First Subequation of the $N = 1$ $q$-Painlevé V System (`\eqref{eqn:intro_dPV}`)
 
-- **Location**: `main.tex` (`arXiv:2304.03467v1`), Section 1, Equation `\eqref{eqn:intro_dPV}` (first subequation, lines 289–290).
+- **Location**: `main.tex` (`arXiv:2304.03467v5`), Section 1, Equation `\eqref{eqn:intro_dPV}` (first subequation, lines 289–290).
 - **Printed statement**: Under the $N = 1$ change of variables
   $$g_1 = \frac{c^3(t + p a_1^2 a_2 c G_2)}{p a_1^2 a_2 G_1}, \qquad g_2 = \frac{a_1 a_2^2 c t + G_1}{c^4 G_2}, \qquad \widetilde{\rule{0em}{0.5em}\hspace{0.4em}\,} = \overline{\overline{\rule{0em}{0.5em}\hspace{0.4em}\,}},$$
   the first subequation of `\eqref{eqn:intro_dPV}` is printed as
@@ -19,7 +21,7 @@ The notes below record two minor formula discrepancies encountered in the compil
 
 ### 2. Reduced-Generator Relation at $n = 2$ in the Proof of Lemma `\ref{lemma:lattice_Weyl}` (`\eqref{eqn:rels_s_pi_io_n=2}`)
 
-- **Location**: `main.tex` (`arXiv:2304.03467v1`), Section 2.1, proof of Lemma `\ref{lemma:lattice_Weyl}`, Equation `\eqref{eqn:rels_s_pi_io_n=2}` (lines 795–798).
+- **Location**: `main.tex` (`arXiv:2304.03467v5`), Section 2.1, proof of Lemma `\ref{lemma:lattice_Weyl}`, Equation `\eqref{eqn:rels_s_pi_io_n=2}` (lines 795–798).
 - **Printed statement**: In the case $n = 2$, the relations among the reduced generators $\{s_1, w_1, \pi\}$ are listed as
   $$s_1^2 = w_1^2 = \pi^\infty = 1, \quad (w_1 s_1)^2 = (\pi s_1)^\infty = (\pi w_1)^2 = 1, \quad (\pi^2 s_1)^2 = 1.$$
 - **Discrepancy and repair**: On $\mathbb{Z}^3$, $\pi(l_1, l_2, l_0) = (l_2 + 1, l_1, l_0)$ and $s_1(l_1, l_2, l_0) = (l_2, l_1, l_0)$, so $\pi^2(l_1, l_2, l_0) = (l_1 + 1, l_2 + 1, l_0)$ commutes with $s_1$. Consequently $(\pi^2 s_1)^2 = \pi^4 s_1^2 = \pi^4$, which sends $(0, 0, 0) \mapsto (2, 2, 0) \neq (0, 0, 0)$ and has infinite order (contradicting $\pi^\infty = 1$ in the same display). The actual relations satisfied by the generators—and used to deduce $(w_0 s_1)^2 = 1$ with $w_0 = \pi^2 w_1$—are the commutativity relation $\pi^2 s_1 = s_1 \pi^2$ together with the involution $(\pi^2 w_1 s_1)^2 = 1$. Lemma `\ref{lemma:lattice_Weyl}` itself and `\eqref{eqns:fundamental_A1A1}` are unaffected.
@@ -32,21 +34,21 @@ The notes below record two minor formula discrepancies encountered in the compil
 - **Title**: *Higher-order generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlev\'e equations*
 - **Author(s)**: Nobutaka Nakazono
 - **Copyright**: Copyright © 2023 Nobutaka Nakazono (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.03467 (`arXiv:2304.03467v1`); arXiv nlin.SI (2023)
+- **Source**: https://arxiv.org/abs/2304.03467 (`arXiv:2304.03467v5`); arXiv nlin.SI (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, lemmas, remarks, and all four main theorems of `arXiv:2304.03467v1` over an arbitrary field `K` (specializing immediately to $\mathbb{C}$), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms:
+This formalization covers all definitions, lemmas, remarks, and all four main theorems of `arXiv:2304.03467v5` over an arbitrary field `K` (specializing immediately to $\mathbb{C}$), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms:
 
 - **Section 1 (Introduction & $N = 1$ reductions)**: the $2N$-order $q$-difference systems $q\mathrm{P}^{(2N)}(A_6^{(1)})$ and $q\mathrm{P}^{(2N)}(A_4^{(1)})$, the $N = 1$ equivalence with the $A_6^{(1)}$-surface $q\mathrm{P}_{\mathrm{II}}$ equation (both globally with $F_1(0)^2 + 1 = 0$ and on the punctured domain $t \neq 0$, with rational and algebraically closed non-vacuity witnesses), and the $N = 1$ reduction to the $A_4^{(1)}$-surface $q\mathrm{P}_{\mathrm{V}}$ system (with an algebraically closed characteristic-zero non-vacuity witness and using the repaired first equation documented in `## Formalization Notes`).
 - **Section 2 (CAC partial difference system, symmetry, and Lax representation)**: the $(n + 1)$-dimensional partial difference system `\eqref{eqns:ABS_U}`, gauge equivalence with the $H3$/$D4$-type system `\eqref{eqns:ABS_u}`, 3D consistency (CAC property, with explicit non-zero denominator hypotheses and rational non-vacuity witnesses), the lattice automorphisms on $\mathbb{Z}^{n+1}$, full Coxeter and extended affine Weyl group isomorphisms onto the lattice transformation groups, lifted invariance of `\eqref{eqns:ABS_U}`, shift operators $T_0, \dots, T_n$, the Lax pair `\eqref{eqns:Weyl_phi}`, its compatibility equivalence with `\eqref{eqns:ABS_U}`, its extended affine Weyl invariance, and shift realizations.
 - **Section 3 (Periodic reductions & Theorems 1–2)**: birational representations of $\widetilde{W}((A_1 \times A_1)^{(1)})$ ($N = 1$) and $\widetilde{W}((A_{2N-1} \rtimes A_1)^{(1)})$ ($N \ge 1$) on the rational function field $K(a_0, \dots, a_{2N-1}, b, f_1, \dots, f_{2N})$, birational representations of $\widetilde{W}((A_{2N} \rtimes A_1)^{(1)})$ ($N \ge 1$) on $K(a_0, \dots, a_{2N}, b, c, f_1, \dots, f_{2N})$, the JNS2015 and JNS2016 correspondences at $N = 1$, explicit $\omega \to f$ derivations, translation actions $T_i$ and $\hat{T}_0$, and full proofs of **Theorem 1** and **Theorem 2**.
 - **Section 4 (Lax pairs & Theorems 3–4)**: direct algebraic Lax compatibility for all $N \ge 1$ over arbitrary fields `K` (plus $N = 1$ converse recovery, global solution compatibility, and birational field realization), full periodic-reduction derivations of both Lax pairs from the $(n + 1)$-dimensional CAC Lax system `\eqref{eqns:Weyl_phi}` (including the spectral shift identity $T_x = \hat{T}_0^{-1} T_0$ in Section 4.1 and the modified Jacobi theta sign gauge transformation in Section 4.3), proving **Theorem 3** and **Theorem 4**.
 
-Two minor formula discrepancies in `arXiv:2304.03467v1` are documented with explicit Lean counterexamples and repairs in `## Formalization Notes`.
+Two minor formula discrepancies in `arXiv:2304.03467v5` are documented with explicit Lean counterexamples and repairs in `## Formalization Notes`.
 
 ## Module Map
 

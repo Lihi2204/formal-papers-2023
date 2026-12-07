@@ -1,5 +1,7 @@
 # Multidimensional Integrable Deformations of Integrable PDEs (`arXiv:2305.08449v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Matteo Casati and Danda Zhang, *"Multidimensional Integrable Deformations of Integrable PDEs"* (`arXiv:2305.08449v1`, *J. Phys. A: Math. Theor.* **56** (2023), 505701, DOI `10.1088/1751-8121/ad0ac8`).
 
 All definitions and theorems are formalized inside `namespace Papers.arxiv_2305_08449` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`MvPolynomial`, `Derivation`, `RatFunc`, `Ideal.differentialSpan`, `TauCeti.OreExtension`, `PseudoDifferential.PseudoDiffOp`, and `IntegrablePDE`) and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

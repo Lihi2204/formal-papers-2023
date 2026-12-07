@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masato Kobayashi, "Applications of
-   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v1),
+   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v2),
    https://arxiv.org/abs/2304.13978. Original paper copyright (c) 2023 Masato Kobayashi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.NumberTheory.ModularForms.RamanujanFormula
 # Ramanujan's Weighted Pentagonal and Triangular Quotient Identities
 
 This module formalizes Section 2.1 of Masato Kobayashi, *Applications of Ramanujan's work on
-Eisenstein series* (`main.tex`, `arXiv:2304.13978v1`):
+Eisenstein series* (`main.tex`, `arXiv:2304.13978v2`):
 
 1. **Weighted pentagonal series $T_{2n}(q)$** (`ramanujanT`): definition on $\mathbb{C}$, Euler's
    pentagonal identity $T_0(q) = (q; q)_\infty = \prod_{n=1}^{\infty} (1 - q^n)$, unit-disc
@@ -49,7 +49,7 @@ Eisenstein series* (`main.tex`, `arXiv:2304.13978v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2304.13978v1`):
+Corresponds to `main.tex` (`arXiv:2304.13978v2`):
 
 * Section 2.1 Definition & Pentagonal Recurrence (lines 1353–1373):
   `ramanujanT`, `ramanujanT_zero_eq_qPochhammerInf`, `twentyfour_mul_q_mul_deriv_ramanujanT`.

@@ -26,7 +26,7 @@ import TauCeti.Analysis.Normed.Module.WeakSpace.SeqCompact
 
 Sections 5 and 6 of Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`):
 
-1. **Lions-type vanishing lemma (`Theorem \ref{lions}`, `main.tex:367-375`, `1085-1176`)**:
+1. **Lions-type vanishing lemma (`Theorem 1.4`, `main.tex:367-375`, `1085-1176`)**:
    both the general whole-space Sobolev formulation `thm_lions_sobolev` on
    `FractionalMusielakSobolev d s G Set.univ` and the weighted-space formulation `thm_lions` on
    `WeightedFractionalMusielakSobolev d s G V`, proved via lattice-cube superlinear interpolation
@@ -35,7 +35,7 @@ Sections 5 and 6 of Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`):
    ($W^{s, G_{x,y}}_{\mathrm{rad}}(\mathbb{R}^d)$, `main.tex:376-378`)**: pointwise and a.e.
    orthogonal-invariance characterizations (`IsRadiallySymmetricFn`, `IsRadiallySymmetric`),
    closed Banach subspace `radialSubmodule`, reflexivity, and weak sequential compactness.
-3. **Strauss radial compact embedding (`Theorem \ref{thms}`, `main.tex:380-383`, `1177-1222`)**:
+3. **Strauss radial compact embedding (`Theorem 1.5`, `main.tex:380-383`, `1177-1222`)**:
    compactness of `W^{s, G_{x,y}}_{\mathrm{rad}}(\mathbb{R}^d) \hookrightarrow
    L^{\widehat{A}_x}(\mathbb{R}^d)` without assuming spatial radial symmetry of `G_{x,y}`, using
    the spatially constant Orlicz minorant `C₁ * uniformMinorant gMinus gPlus`.
@@ -48,14 +48,14 @@ Sections 5 and 6 of Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`):
 
 ## Source correspondence
 
-Formalizes `Theorem \ref{lions}` and `Theorem \ref{thms}` (`main.tex:367-383`, `1085-1222`).
+Formalizes `Theorem 1.4` and `Theorem 1.5` (`main.tex:367-383`, `1085-1222`).
 
 ## Formalization Notes
 
-* Both theorems inherit `(A_1)`, `(\mathcal{B}_f)`, and `s * g^+ < d` from `Theorem \ref{thm2}` and
-  `Theorem \ref{thm1}`.
-* In the proof of `Theorem \ref{lions}` (`main.tex:1153-1162`), the contradiction step swaps `∀ k`
-  and `n`, and in `Theorem \ref{thms}` (`main.tex:1189`) `\eqref{2eq64}` treats `\widehat{G}_x` as
+* Both theorems inherit `(A_1)`, `(\mathcal{B}_f)`, and `s * g^+ < d` from `Theorem 2.13` and
+  `Theorem 1.1`.
+* In the proof of `Theorem 1.4` (`main.tex:1153-1162`), the contradiction step swaps `∀ k`
+  and `n`, and in `Theorem 1.5` (`main.tex:1189`) `(6.3)` treats `\widehat{G}_x` as
   radially invariant; both are resolved without extra hypotheses on `G_{x,y}` via lattice-cube
   superlinear interpolation and `HasUniformScalingBoundsOn.uniformMinorant_le`.
 -/
@@ -68,7 +68,7 @@ open scoped ENNReal NNReal Real RealInnerProductSpace
 noncomputable section
 public section
 
-/-! ### 1. Master concentration-vanishing engine and `Theorem \ref{lions}` -/
+/-! ### 1. Master concentration-vanishing engine and `Theorem 1.4` -/
 
 private lemma simonenkoLower_pos_ls {p q x : ℝ} (hp : 0 < p) (hpq : p ≤ q) (hx : 0 < x) :
     0 < simonenkoLower p q x := by
@@ -166,7 +166,7 @@ private lemma isCompactOperator_of_seq_precompact_ls {E F : Type*}
     tendsto_iff_dist_tendsto_zero.1 hlim
   simpa only [add_zero] using h1.add h2
 
-/-- Master vanishing theorem unifying `Theorem \ref{lions}` and `Theorem \ref{thms}`: if `u_n` is
+/-- Master vanishing theorem unifying `Theorem 1.4` and `Theorem 1.5`: if `u_n` is
 norm-bounded in `W^{s, G_{x,y}}(\mathbb{R}^d)` and `M_min : ℝ^d → ℝ → ℝ` is a nonnegative
 integrable minorant with positive threshold lower bounds whose uniform `r`-ball supremum tends to
 zero, then `u_n → 0` strongly in `L^{\widehat{A}_x}(\mathbb{R}^d)`. -/
@@ -820,9 +820,9 @@ theorem thm_lions_claim_repaired {d : ℕ} {s : ℝ}
   obtain ⟨k₀, hk₀⟩ := (hlim0.eventually (Iio_mem_nhds hM_vol)).exists
   exact hk₀.not_ge (hS_bound k₀)
 
-/-- General whole-space Sobolev formulation of `Theorem \ref{lions}` (`main.tex:367-375`,
+/-- General whole-space Sobolev formulation of `Theorem 1.4` (`main.tex:367-375`,
 `1085-1176`): any norm-bounded sequence `u_n` in `W^{s, G_{x,y}}(\mathbb{R}^d)` satisfying the
-vanishing ball condition `\eqref{lionss}` converges strongly to `0` in
+vanishing ball condition `(1.4)` converges strongly to `0` in
 `L^{\widehat{A}_x}(\mathbb{R}^d)` (without needing `u_n ⇀ 0` in `\mathbb{E}`). -/
 theorem thm_lions_sobolev {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -871,9 +871,9 @@ theorem thm_lions_sobolev {d : ℕ} {s : ℝ}
   rw [abs_of_pos hδ] at h2
   exact h2.trans h1
 
-/-- `Theorem \ref{lions}` (`main.tex:367-375`, proved at `main.tex:1085-1176`): for any sequence
+/-- `Theorem 1.4` (`main.tex:367-375`, proved at `main.tex:1085-1176`): for any sequence
 `u_n` in `\mathbb{E}` that is bounded in `W^{s, G_{x,y}}(\mathbb{R}^d)`, weakly convergent to `0`
-in `\mathbb{E}`, and satisfies `\eqref{lionss}`, `u_n → 0` strongly in
+in `\mathbb{E}`, and satisfies `(1.4)`, `u_n → 0` strongly in
 `L^{\widehat{A}_x}(\mathbb{R}^d)`. -/
 theorem thm_lions {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -912,7 +912,7 @@ theorem thm_lions {d : ℕ} {s : ℝ}
     simpa [Measure.restrict_univ] using coeFn_toFractionalMusielakSobolevCLM hV₁ (u n)
   exact setIntegral_congr_ae measurableSet_ball (hae.mono fun x hx _ ↦ by rw [hx])
 
-/-! ### 2. Radial subspace $W^{s, G_{x,y}}_{\mathrm{rad}}(\mathbb{R}^d)$ and `Theorem \ref{thms}` -/
+/-! ### 2. Radial subspace $W^{s, G_{x,y}}_{\mathrm{rad}}(\mathbb{R}^d)$ and `Theorem 1.5` -/
 
 /-- Pointwise radial symmetry (`main.tex:378`): `f x = f y` whenever `‖x‖ = ‖y‖`. -/
 @[expose]
@@ -1109,7 +1109,7 @@ theorem RadialFractionalMusielakSobolev.exists_subseq_weak_tendsto {d : ℕ} {s 
 
 /-- Continuous linear radial subcritical embedding operator
 `W^{s, G_{x,y}}_{\mathrm{rad}}(\mathbb{R}^d) →L[ℝ] L^{\widehat{A}_x}(\mathbb{R}^d)`
-(`Theorem \ref{thms}`). -/
+(`Theorem 1.5`). -/
 def radialSubcriticalEmbeddingCLM {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus C₁ C₂ β : ℝ}
@@ -1151,9 +1151,9 @@ theorem coeFn_radialSubcriticalEmbeddingCLM {d : ℕ} {s : ℝ}
       FractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) Set.univ) :=
   coeFn_subcriticalWholeSpaceEmbeddingCLM h hs_hi hbf ha1 hca hbf_A hsg hzero u.1
 
-/-- `Theorem \ref{thms}` (Strauss radial compact embedding, `main.tex:380-383`, proved at
+/-- `Theorem 1.5` (Strauss radial compact embedding, `main.tex:380-383`, proved at
 `main.tex:1177-1222`): under `(g_1)-(g_5)`, `(\mathcal{B}_f)`, `(A_1)`, `s * g^+ < d`, and
-`\widehat{A}_x` satisfying `(\mathcal{B}_f)`, `\eqref{cA}`, `\eqref{2eq60}`, and `\eqref{mla1b}`,
+`\widehat{A}_x` satisfying `(\mathcal{B}_f)`, `(1.1)`, `(1.2)`, and `(1.3)`,
 the radial embedding `W^{s, G_{x,y}}_{\mathrm{rad}}(\mathbb{R}^d) ↪
 L^{\widehat{A}_x}(\mathbb{R}^d)` is injective and compact (without assuming spatial radial
 symmetry of `G_{x,y}`). -/

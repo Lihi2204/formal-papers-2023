@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Rossafi, Fakhr-dine Nhari, Abdeslam
    Touri, "Continuous generalized atomic subspaces for operators in Hilbert spaces",
-   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v1. Original paper copyright (c) 2023 the
+   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 This module formalizes Section 2 (Theorems 5–8) of Mohamed Rossafi, Fakhr-dine Nhari, and
 Abdeslam Touri, *"Continuous generalized atomic subspaces for operators in Hilbert spaces"*
-(`arXiv:2306.03108v1`) under standard Lean axioms, together with a counterexample and sharp
+(`arXiv:2306.03108v2`) under standard Lean axioms, together with a counterexample and sharp
 repair for Theorem 8.
 
 ## Main declarations
@@ -30,11 +30,13 @@ repair for Theorem 8.
   `integral_canonicalDualGFusionOp_le`, `canonicalDualGFusionOp_resolution_and_bounds`.
 - Lower norm bound for resolutions of the identity — Theorem 6 (`Papers.arxiv_2306_03108`):
   `one_div_mul_norm_weakIntegral_sq_le`,
-  `one_div_mul_norm_sq_le_of_isContinuousResolutionOfIdentity`.
+  `one_div_mul_norm_sq_le_of_isContinuousResolutionOfIdentity`,
+  `one_div_mul_norm_weakIntegral_sq_le_lintegral`,
+  `one_div_mul_norm_sq_le_lintegral_of_isContinuousResolutionOfIdentity`.
 - Two-sided bounds under adjoint-intertwining — Theorem 7 (`Papers.arxiv_2306_03108`):
   `integrable_norm_sq_of_adjoint_comp_eq`, `integral_norm_sq_le_of_adjoint_comp_eq`,
   `resolution_bounds_of_adjoint_comp_eq`, `resolution_bounds_of_adjoint_comp_eq_sSup`.
-- Sufficient frame condition, erratum counterexample, and sharp repair — Theorem 8
+- Sufficient frame condition, counterexample, and sharp repair — Theorem 8
   (`Papers.arxiv_2306_03108`):
   `isContinuousGFusionFrameWithBounds_of_isContinuousResolutionOfIdentity`,
   `isContinuousGFusionFrame_of_isContinuousResolutionOfIdentity`,
@@ -50,8 +52,10 @@ From `RMOH.tex` (Section 2, lines 232–337):
   `isContinuousResolutionOfIdentity_canonicalDualGFusionOp`,
   `integrable_norm_canonicalDualGFusionOp_sq`, `lower_bound_integral_canonicalDualGFusionOp`,
   `integral_canonicalDualGFusionOp_le`, `canonicalDualGFusionOp_resolution_and_bounds`.
-- Theorem 6 (`\label{th1}`, lines 272–291): `one_div_mul_norm_weakIntegral_sq_le`,
-  `one_div_mul_norm_sq_le_of_isContinuousResolutionOfIdentity`.
+- Theorem 6 (lines 272–291): `one_div_mul_norm_weakIntegral_sq_le`,
+  `one_div_mul_norm_sq_le_of_isContinuousResolutionOfIdentity`,
+  `one_div_mul_norm_weakIntegral_sq_le_lintegral`,
+  `one_div_mul_norm_sq_le_lintegral_of_isContinuousResolutionOfIdentity`.
 - Theorem 7 (lines 292–308): `integrable_norm_sq_of_adjoint_comp_eq`,
   `integral_norm_sq_le_of_adjoint_comp_eq`, `resolution_bounds_of_adjoint_comp_eq`,
   `resolution_bounds_of_adjoint_comp_eq_sSup`.
@@ -62,6 +66,21 @@ From `RMOH.tex` (Section 2, lines 232–337):
 
 ## Formalization Notes
 
+- In Theorem 6 (`RMOH.tex`, lines 272–291), the `ℝ`-valued Bochner-integral statements
+  `one_div_mul_norm_weakIntegral_sq_le` and
+  `one_div_mul_norm_sq_le_of_isContinuousResolutionOfIdentity` take an explicit `Integrable`
+  hypothesis on `w ↦ (v w)^2 * ‖T w f‖^2` because Mathlib's Bochner integral defaults to `0` on
+  non-integrable functions. The extended-real (`ENNReal`) Lebesgue-integral counterparts
+  `one_div_mul_norm_weakIntegral_sq_le_lintegral` and
+  `one_div_mul_norm_sq_le_lintegral_of_isContinuousResolutionOfIdentity` hold without
+  `Integrable` (assuming only `AEMeasurable`). Note also that `RMOH.tex` line 289 omits `^2` in
+  its concluding display as a typographical slip, while line 275 states the squared bound.
+- In Theorem 7 (`RMOH.tex`, lines 292–308), the hypothesis `T_w^* χ_w π_{F(w)} = T_w` equates an
+  operator `U → U` with `T_w : U → U_w`, which requires `U_w = U` (consistent with `RMOH.tex`
+  line 152 conflating `B(U, U_w)` with `B(U)`). The formalization therefore specializes the fiber
+  spaces to `U_w = U`, includes explicit measurability hypotheses `hv_meas` (matching `RMOH.tex`
+  line 152) and `hmeasT`, and adds `BddAbove` for `sSup` totalization in
+  `resolution_bounds_of_adjoint_comp_eq_sSup`.
 - In Theorem 8 (`RMOH.tex`, lines 309–337), the proof sets `B = sup_{w ∈ Θ} v^2(w)` on line 336
   to deduce the upper Bessel bound, but the theorem statement omits essential boundedness of `v`
   (and places `∃ A > 0` inside `∀ f ∈ U` in item (1)). On `U = ℓ²(ℕ)` over `(ℕ, Measure.count)`
@@ -413,6 +432,50 @@ theorem one_div_mul_norm_sq_le_of_isContinuousResolutionOfIdentity
     (1 / D) * ‖f‖ ^ 2 ≤ ∫ w, (v w) ^ 2 * ‖T w f‖ ^ 2 ∂μ :=
   one_div_mul_norm_sq_le_of_hasWeakIntegral hframe T (hres f) hint
 
+/-- Extended-real (`ENNReal`) Lebesgue-integral form of Theorem 6 (`RMOH.tex:272-291`) for
+`weakIntegral`, requiring only `AEMeasurable` (no `Integrable` hypothesis). -/
+theorem one_div_mul_norm_weakIntegral_sq_le_lintegral
+    {C D : ℝ} (hframe : IsContinuousGFusionFrameWithBounds e μ F χ v C D)
+    (T : ∀ w : Θ, U →L[𝕜] U_w w)
+    (hres : IsContinuousResolutionOfIdentity μ
+      (fun w ↦ ((v w) ^ 2 : 𝕜) • ((F w : Submodule 𝕜 U).starProjection ∘L (χ w).adjoint ∘L T w)))
+    {f : U} (hmeasT : AEMeasurable (fun w ↦ (v w) ^ 2 * ‖T w f‖ ^ 2) μ) :
+    ENNReal.ofReal ((1 / D) * ‖weakIntegral 𝕜 μ
+        (fun w ↦ ((v w) ^ 2 : 𝕜) •
+          (F w : Submodule 𝕜 U).starProjection ((χ w).adjoint (T w f)))‖ ^ 2) ≤
+      ∫⁻ w, ENNReal.ofReal ((v w) ^ 2 * ‖T w f‖ ^ 2) ∂μ := by
+  by_cases hint : Integrable (fun w ↦ (v w) ^ 2 * ‖T w f‖ ^ 2) μ
+  · rw [← ofReal_integral_eq_lintegral_ofReal hint
+      (Eventually.of_forall fun _ ↦ mul_nonneg (sq_nonneg _) (sq_nonneg _))]
+    exact ENNReal.ofReal_le_ofReal (one_div_mul_norm_weakIntegral_sq_le hframe T hres hint)
+  · have htop : ∫⁻ w, ENNReal.ofReal ((v w) ^ 2 * ‖T w f‖ ^ 2) ∂μ = ⊤ := by
+      by_contra hlt
+      have hfin : HasFiniteIntegral (fun w ↦ (v w) ^ 2 * ‖T w f‖ ^ 2) μ := by
+        have hnn : ∀ w, ‖(v w) ^ 2 * ‖T w f‖ ^ 2‖ₑ =
+            ENNReal.ofReal ((v w) ^ 2 * ‖T w f‖ ^ 2) := fun w ↦ by
+          rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (mul_nonneg (sq_nonneg _) (sq_nonneg _))]
+        simpa only [HasFiniteIntegral, hnn] using lt_top_iff_ne_top.mpr hlt
+      exact hint ⟨hmeasT.aestronglyMeasurable, hfin⟩
+    rw [htop]
+    exact le_top
+
+/-- Extended-real (`ENNReal`) Lebesgue-integral form of Theorem 6 (`RMOH.tex:272-291`):
+`ENNReal.ofReal ((1 / D) * ‖f‖ ^ 2) ≤ ∫⁻ w, ENNReal.ofReal ((v w) ^ 2 * ‖T w f‖ ^ 2) ∂μ`,
+holding without an `Integrable` hypothesis. -/
+theorem one_div_mul_norm_sq_le_lintegral_of_isContinuousResolutionOfIdentity
+    {C D : ℝ} (hframe : IsContinuousGFusionFrameWithBounds e μ F χ v C D)
+    (T : ∀ w : Θ, U →L[𝕜] U_w w)
+    (hres : IsContinuousResolutionOfIdentity μ
+      (fun w ↦ ((v w) ^ 2 : 𝕜) • ((F w : Submodule 𝕜 U).starProjection ∘L (χ w).adjoint ∘L T w)))
+    {f : U} (hmeasT : AEMeasurable (fun w ↦ (v w) ^ 2 * ‖T w f‖ ^ 2) μ) :
+    ENNReal.ofReal ((1 / D) * ‖f‖ ^ 2) ≤
+      ∫⁻ w, ENNReal.ofReal ((v w) ^ 2 * ‖T w f‖ ^ 2) ∂μ := by
+  have heq : weakIntegral 𝕜 μ
+      (fun w ↦ ((v w) ^ 2 : 𝕜) •
+        (F w : Submodule 𝕜 U).starProjection ((χ w).adjoint (T w f))) = f := by
+    simpa only [smul_apply, comp_apply] using hres.weakIntegral_eq f
+  simpa only [heq] using one_div_mul_norm_weakIntegral_sq_le_lintegral hframe T hres hmeasT
+
 end ResolutionLowerBound
 
 /-! ### Section 2C: Two-sided bounds for adjoint-intertwining dual operators -/
@@ -502,8 +565,11 @@ theorem integral_norm_sq_le_of_adjoint_comp_eq
       exact inner_self_eq_zero.mp hff
     simp [hf0]
 
-/-- Two-sided frame-type bounds `(1 / D, D * E)` for a resolution of the identity generated by
-an adjoint-intertwining family `T_w^* ∘L χ_w ∘L π_{F(w)} = T_w` with `‖T_w‖^2 ≤ E`. -/
+/-- **Theorem 7 (`RMOH.tex:292-308`)**: two-sided frame-type bounds `(1 / D, D * E)` for a
+resolution of the identity generated by an adjoint-intertwining family
+`T_w^* ∘L χ_w ∘L π_{F(w)} = T_w` with `‖T_w‖^2 ≤ E`. The fiber spaces are specialized to `U_w = U`
+so that `T_w^* ∘L χ_w ∘L π_{F(w)} = T_w` is well-typed, with explicit measurability hypotheses
+`hv_meas` and `hmeasT`. -/
 theorem resolution_bounds_of_adjoint_comp_eq
     {C D : ℝ} (hframe : IsContinuousGFusionFrameWithBounds e μ F χ v C D)
     (T : Θ → U →L[𝕜] U)
@@ -522,8 +588,9 @@ theorem resolution_bounds_of_adjoint_comp_eq
     one_div_mul_norm_sq_le_of_isContinuousResolutionOfIdentity hframe T hres hint,
     integral_norm_sq_le_of_adjoint_comp_eq hframe T hres hadj hv_meas hmeasT hE f⟩
 
-/-- Specialization of `resolution_bounds_of_adjoint_comp_eq` to
-`E = sSup (Set.range fun w ↦ ‖T w‖ ^ 2)` under `BddAbove`. -/
+/-- **Theorem 7 (`RMOH.tex:292-308`, `sSup` form)**: specialization of
+`resolution_bounds_of_adjoint_comp_eq` to `E = sSup (Set.range fun w ↦ ‖T w‖ ^ 2)` under
+`BddAbove` (corresponding to `E < ∞`). -/
 theorem resolution_bounds_of_adjoint_comp_eq_sSup
     {C D : ℝ} (hframe : IsContinuousGFusionFrameWithBounds e μ F χ v C D)
     (T : Θ → U →L[𝕜] U)
@@ -858,7 +925,9 @@ theorem exists_isContinuousResolutionOfIdentity_not_isContinuousGFusionFrame :
       (fun n ↦ (v n : ℂ) •
         ((F n : Submodule ℂ U).starProjection ∘L (χ n).adjoint ∘L
           (χ n) ∘L (F n : Submodule ℂ U).starProjection)) := by
-    intro f g
+    intro f
+    rw [hasWeakIntegral_iff]
+    intro g
     simp_rw [hres_pt]
     have hsum_vec : HasSum (fun n : ℕ ↦ lp.single (E := fun _ : ℕ ↦ ℂ) 2 n (f n)) f :=
       lp.hasSum_single (E := fun _ : ℕ ↦ ℂ) (p := 2) ENNReal.ofNat_ne_top f

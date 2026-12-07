@@ -22,7 +22,7 @@ Definitions of the Ehrhart factor polynomials `varphiPoly` ($\varphi_{r,s,n}(t)$
 ($\psi_{r,s,n}(t)$), their degree bounds, and the telescoping Chu–Vandermonde identities relating
 lattice-slice alternating sums to `(varphiPoly r s n).eval t` and `(psiPoly r s n).eval t`, for
 Danai Deligeorgaki, Daniel McGinnis, and Andrés R. Vindas-Meléndez, *"Ehrhart Bounds for Panhandle
-and Paving Matroids through Enumeration of Chain Forests"* (`arXiv:2311.01640v2`), proved under
+and Paving Matroids through Enumeration of Chain Forests"* (`arXiv:2311.01640v3`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -34,7 +34,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - `\label{formula for positivity}`, `\label{phisrlt}` (lines 202–212):
   `varphiPoly`, `eval_varphiPoly`, `sum_panhandle_eq_eval_varphiPoly`.

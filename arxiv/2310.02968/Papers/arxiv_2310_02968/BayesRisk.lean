@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akira Horiguchi, Li Ma, Botond T. Szabó,
    "Sampling depth trade-off in function estimation under a two-level design", arXiv:2310.02968
-   (v1), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 Shared Gaussian atom orthogonality and Bayes-optimality infrastructure for `TwoLevelBayesSetup`,
 together with exact integrated Bayes risk, $L^2$ posterior-mean optimality, and two-sided
-asymptotic Bayes risk rate bounds for the population function $g$ in `arXiv:2310.02968v1`
+asymptotic Bayes risk rate bounds for the population function $g$ in `arXiv:2310.02968v3`
 under standard Lean axioms.
 
 ## Source correspondence

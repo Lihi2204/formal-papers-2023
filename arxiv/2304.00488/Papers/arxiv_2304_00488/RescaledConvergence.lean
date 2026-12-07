@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott Pesme, Nicolas Flammarion,
-   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v1),
+   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v2),
    https://arxiv.org/abs/2304.00488. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 This module formalizes Theorem 2 (`th:rescaled_time`, `Appendix/appendix.tex` §E, lines 617–679)
 from Scott Pesme and Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks*
-(`arXiv:2304.00488v1`) under standard Lean axioms, together with the counterexample and repair for
+(`arXiv:2304.00488v2`) under standard Lean axioms, together with the counterexample and repair for
 the supremum vs. infimum departure-time formula in the proof (`Appendix/appendix.tex` line 642):
 
 1. **Theorem 2 (`rescaled_time_convergence`, `exists_rescaled_time_convergence`)**: under
@@ -63,7 +63,7 @@ the supremum vs. infimum departure-time formula in the proof (`Appendix/appendix
 
 ## Formalization Notes
 
-In `Appendix/appendix.tex` line 642 (`arXiv:2304.00488v1`), the proof of Theorem 2 defines the
+In `Appendix/appendix.tex` line 642 (`arXiv:2304.00488v2`), the proof of Theorem 2 defines the
 saddle departure time as `τ_k := sup {τ | tHat τ ≤ t_k}` and asserts that `betaHat` cannot remain
 constant on `(τ_k, τ_k + ε)` for any `ε > 0`. Because `tHat = t_k` throughout the heteroclinic
 interval `[τ_k, τ'_k]` (`τ_k < τ'_k`), `sup {τ ≥ 0 | tHat τ ≤ t_k} = τ'_k > τ_k`, and `betaHat`

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason M. Klusowski, Jonathan W. Siegel,
-   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v1),
+   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v3),
    https://arxiv.org/abs/2307.07679, DOI: https://doi.org/10.1109/tit.2025.3564227.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Formalizes the step-size sequence `qParam` (`q_n = √(n^{-1 + 2β} - (n + 1)^{-1 + 2β})`), the
 auxiliary difference sequence `gammaParam` (`γ_n = q_n⁻¹ - q_{n-1}⁻¹`), and all asymptotic
-expansions in Section 3.2 of Klusowski and Siegel (`arXiv:2307.07679v1`):
+expansions in Section 3.2 of Klusowski and Siegel (`arXiv:2307.07679v3`):
 1. Positivity and exact square identities for `qParam` and `gammaParam`.
 2. Sharp two-term asymptotic expansion `qParam_asymptotics` and leading-order bound
    `qParam_sub_leading_isBigO`.
@@ -49,7 +49,7 @@ Every result in this module is proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-`matching-pursuit.tex` (`arXiv:2307.07679v1`):
+`matching-pursuit.tex` (`arXiv:2307.07679v3`):
 * `q-definition` (line 384), `q-asymptotics` (line 500), `gamma-asymptotics` (line 505),
   `inner-product-h-asymptotics` (line 509), `quotient-asymptotics` (line 519),
   `inductive-factor-asymptotics` (line 523), `eq-716` (line 847).

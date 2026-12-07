@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2305.05547v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Samir Mondal and K. C. Sivakumar,
 *"A short survey of $Z$-matrices and new results on the subclass of $F_0$-matrices"*
 (`arXiv:2305.05547v1`), verified entirely under standard Lean axioms (`propext`,

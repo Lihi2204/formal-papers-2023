@@ -1,6 +1,8 @@
 # A maximal inequality for local empirical processes under weak dependence (`arXiv:2307.01328v1`)
 
-Lean 4 formalization of Luis Alvarez and Cristine Pinto, *"A maximal inequality for local empirical processes under weak dependence"* (`arXiv:2307.01328v1`). This formalization proves all sound definitions, chaining/covariance/reduction lemmas, and the standalone Section 3 algebraic inequality (`Eq. (3)`), while establishing under **standard Lean axioms** that the paper's two main maximal inequalities (`Lemma 1` and `Theorem 1`) do not hold as stated under their standing hypotheses (see `## Refuted Key Results` and `## Formalization Notes`); downstream Section 3 rate claims depending on `Theorem 1` are omitted.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Luis Alvarez and Cristine Pinto, *"A maximal inequality for local empirical processes under weak dependence"* (`arXiv:2307.01328v1`). This formalization proves all sound definitions, chaining/covariance/reduction lemmas, and the standalone Section 3 algebraic inequality (`Eq. (3)`), while establishing under **standard Lean axioms** that the paper's two main maximal inequalities (`Lemma 1` and `Theorem 1`) do not hold as stated under their standing hypotheses (see `## Formalization Notes`); downstream Section 3 rate claims depending on `Theorem 1` are omitted.
 
 ## Formalization Notes
 
@@ -36,7 +38,7 @@ All references below are to the compiled text `document.tex` of Luis Alvarez and
 
 ### 3. Downstream Results Not Formalized and Section 3 Notes (`Section 3`, `document.tex:131–174`)
 
-- **Downstream results not formalized (depend on refuted `theorem_main`)**:
+- **Downstream results not formalized (depend on `theorem_main` via `Papers.arxiv_2307_01328.not_theorem_main`)**:
   - The uniform polynomial-entropy convergence rate (`Section 3`, `document.tex:159–163`) and its kernel density estimation specialization (`document.tex:167–174`) rely directly on `Theorem 1` (`Section 2`) and are omitted from formalization.
 - **Standalone sound inequality `Eq. (3)` (`document.tex:134–143`)**:
   - When $\delta \in (0, 1]$ (needed to invoke $\omega_n(\delta) \le C_n (1/\delta)^{v_n}$ from line 136), the upper bound `Eq. (3)` on $\psi_l(\delta)$ holds unconditionally for $q = 2$ and is formalized in `Papers/arxiv_2307_01328/SectionThreeUpper.lean` (`Papers.arxiv_2307_01328.thmPsiTerm_two_le_of_poly_covering`, `Papers.arxiv_2307_01328.thmPsiTerm_two_le_of_poly_covering_thmRange`).
@@ -56,15 +58,6 @@ All references below are to the compiled text `document.tex` of Luis Alvarez and
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Under all standing and local hypotheses of `arXiv:2307.01328v1`, both `Lemma 1` and `Theorem 1` are refuted by formal counterexamples constructed from a stationary lazy random walk on a bounded-degree high-girth expander graph coupled with i.i.d. $\mathrm{Unif}[0, 1]$ coordinates and the closed $r$-ball indicator class:
-
-- **Lemma 1** (`Appendix A`, `document.tex:189–205`, `arXiv:2307.01328v1`): refuted by `Papers.arxiv_2307_01328.not_lemma_maximal` (literal statement with `K ≤ upperLevel n`), `Papers.arxiv_2307_01328.not_lemma_maximal_strictLt` (even with `K < upperLevel n`), and explicit counterexample family `Papers.arxiv_2307_01328.counterexample_lemma_maximal`.
-- **Theorem 1** (`Section 2`, `document.tex:95–114`, `arXiv:2307.01328v1`): refuted by `Papers.arxiv_2307_01328.not_theorem_main` and explicit counterexample family `Papers.arxiv_2307_01328.counterexample_theorem_main`.
-- **Standing-hypothesis non-vacuity witness**: `Papers.arxiv_2307_01328.exists_standing_hypotheses_witness` shows that all standing hypotheses of `Lemma 1` and `Theorem 1` are jointly inhabited by the expander-walk construction; see `## Formalization Notes` for mathematical details on Step 2 (`document.tex:234–246`).
-- **Downstream results not formalized (depend on refuted `theorem_main` via `Papers.arxiv_2307_01328.not_theorem_main`)**: the Section 3 uniform convergence rate (`Section 3`, `document.tex:159–163`) and its kernel density estimation specialization (`document.tex:167–174`). The standalone Section 3 algebraic covering-number bound (`Eq. (3)`, `document.tex:138–143`) is sound when $\delta \in (0, 1]$ and is formalized in `Papers/arxiv_2307_01328/SectionThreeUpper.lean`.
 
 ## Scope
 

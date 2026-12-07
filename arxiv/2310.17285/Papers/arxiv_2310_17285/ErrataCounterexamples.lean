@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alberto De Marchi, "Mixed-integer linearity in nonlinear optimization: a trust region approach",
-arXiv:2310.17285 (v1), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
+arXiv:2310.17285 (v3), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
 De Marchi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,12 +21,12 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Counterexamples and Disproofs of Unqualified Statements (`arXiv:2310.17285v1`)
+# Counterexamples and Disproofs of Unqualified Statements (`arXiv:2310.17285v3`)
 
 This module formalizes explicit counterexamples and direct universal disproofs on canonical
 Euclidean carriers clarifying the exact boundary hypotheses required for four statements in
 Alberto De Marchi, *Mixed-integer linearity in nonlinear optimization: a trust region approach*
-(`arXiv:2310.17285v1`), verified under standard Lean axioms. See `Papers/arxiv-2310.17285/README.md`
+(`arXiv:2310.17285v3`), verified under standard Lean axioms. See `Papers/arxiv-2310.17285/README.md`
 (`## Formalization Notes`) for full discussion and sharp repaired theorems:
 
 1. **Trust-region criticality sandwich inequality (`lem:noncritical`, `\eqref{eq:sandwich}`,
@@ -74,7 +74,7 @@ Alberto De Marchi, *Mixed-integer linearity in nonlinear optimization: a trust r
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2310.17285v1`),
+Corresponds to `manuscript.tex` (`arXiv:2310.17285v3`),
 Section 2.2 (`manuscript.tex:386`), Lemma `\label{lem:noncritical}` (`\eqref{eq:sandwich}`,
 `manuscript.tex:405-419`), Lemma `\label{lem:partialTaylor}` (`manuscript.tex:605-630`),
 Lemma `\label{lem:noncriticalBoundedRadius}` (`manuscript.tex:839-846`), and

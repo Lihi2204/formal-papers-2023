@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kyriakos Destounis, Valentin Boyanov,
-   Rodrigo Panosso Macedo, "Pseudospectrum of de Sitter black holes", arXiv:2312.11630 (v1),
-   https://arxiv.org/abs/2312.11630v1, DOI: https://doi.org/10.1103/PhysRevD.109.044023. Original
+   Rodrigo Panosso Macedo, "Pseudospectrum of de Sitter black holes", arXiv:2312.11630 (v2),
+   https://arxiv.org/abs/2312.11630v2, DOI: https://doi.org/10.1103/PhysRevD.109.044023. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Reissner-Nordström-de Sitter Extremal Limits and Overtaking Instability
 
 Formalization of Sections 3.2 and 3.3 of Destounis, Boyanov, and Panosso Macedo,
-"Pseudospectrum of de Sitter black holes" (`arXiv:2312.11630v1`), under standard Lean axioms.
+"Pseudospectrum of de Sitter black holes" (`arXiv:2312.11630v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Formalization of Sections 3.2 and 3.3 of Destounis, Boyanov, and Panosso Macedo,
 ## Source correspondence
 
 Formalizes Sections 3.2 and 3.3 (`sec:RN-dS`, `sec:destabilization`, Figs. 6–8) of
-`arXiv:2312.11630v1` (`dS_pseudospectrum.tex`).
+`arXiv:2312.11630v2` (`dS_pseudospectrum.tex`).
 -/
 
 public section

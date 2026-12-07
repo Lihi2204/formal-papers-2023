@@ -27,9 +27,9 @@ standard Lean axioms.
 
 * `Papers.arxiv_2304_14074.discreteLaplacian`,
   `Papers.arxiv_2304_14074.laplacianEig`: the 1D Dirichlet discrete Laplacian
-  `D_h = -(1 / h²) T_{Nx - 2}` (`\eqref{D_h}`), its exact negative eigenvalues `λ_p < 0`,
-  symmetry, negative definiteness, invertibility, DST-I spectral diagonalization, and strict
-  antitonicity / injectivity of the spectrum.
+  `D_h = -(1 / h²) T_{Nx - 2}` (Eq. (3.2), `Parareal_for_CH.tex:132–141`), its exact negative
+  eigenvalues `λ_p < 0`, symmetry, negative definiteness, invertibility, DST-I spectral
+  diagonalization, and strict antitonicity / injectivity of the spectrum.
 * `Papers.arxiv_2304_14074.gFun`,
   `Papers.arxiv_2304_14074.polyDenomMatrix`,
   `Papers.arxiv_2304_14074.coarseAmplification`,
@@ -43,54 +43,57 @@ standard Lean axioms.
   `Papers.arxiv_2304_14074.unlinApprox2Step`,
   `Papers.arxiv_2304_14074.unlinApprox3Step`,
   `Papers.arxiv_2304_14074.unlinApprox3LitMat`: the pointwise cubic nonlinearity, the
-  unlinearized IMEX step operator (`\eqref{approx2}`), and the second linear-splitting step
-  (`\eqref{approx3}`) together with singularity witnesses for the literal equation missing `D_h`.
+  unlinearized IMEX step operator (Eq. (2.4), `Parareal_for_CH.tex:108–110`), and the second
+  linear-splitting step (Eq. (2.5), `Parareal_for_CH.tex:112–114`) together with singularity
+  witnesses for the literal equation missing `D_h`.
 * `Papers.arxiv_2304_14074.exists_unique_nonlinApprox1Step`,
   `Papers.arxiv_2304_14074.nonlinApprox1Step`,
   `Papers.arxiv_2304_14074.nonlinApprox1FineOp`: the uniquely determined nonlinear Eyre-type
-  scheme (`\eqref{approx1}`), its existence/uniqueness, and global Lipschitz continuity.
+  scheme (Eq. (2.3), `Parareal_for_CH.tex:104–106`), its existence/uniqueness, and global
+  Lipschitz continuity.
 * `Papers.arxiv_2304_14074.coOpNpa2Lit`,
   `Papers.arxiv_2304_14074.coOpNpa2`: the Newton-linearized NPA-II coarse propagator
-  `\eqref{co_op_npa2}` (literal source formula without `ε²` and corrected formula `P_3^m`).
+  (Eq. (3.19), `Parareal_for_CH.tex:514–516`; literal source formula without `ε²` and corrected
+  formula `P_3^m`).
 
 ## Source correspondence
 
 * `Parareal_for_CH.tex` (`arXiv:2304.14074v1`):
-  * Section 2.1 `\eqref{approx1}`: `exists_unique_nonlinApprox1Step`, `nonlinApprox1Step`,
-    `nonlinApprox1Step_spec`, `eq_nonlinApprox1Step_of_eq`, `nonlinApprox1Step_lipschitz`,
-    `nonlinApprox1FineOp`, `nonlinApprox1FineOp_lipschitz`
-  * Section 2.1 `\eqref{approx2}`: `unlinApprox2Mat`, `isUnit_unlinApprox2Mat`,
-    `unlinApprox2Step`, `unlinApprox2Step_spec`
-  * Section 2.1 `\eqref{approx3}`: `unlinApprox3Step`, `unlinApprox3Step_spec`,
-    `unlinApprox3Step_linearized`, `unlinApprox3LitMat`, `not_isUnit_unlinApprox3LitMat`,
-    `not_isUnit_unlinApprox3LitMat_fin2`
-  * Section 3 `\eqref{D_h}`, lines 159–164: `discreteLaplacian`, `laplacianEig`,
-    `isSymm_discreteLaplacian`, `neg_discreteLaplacian_posDef`, `isUnit_discreteLaplacian`,
-    `discreteLaplacian_eq_dstOneMatrix_mul_diagonal`, `laplacianEig_neg`,
-    `laplacianEig_strictAnti`, `laplacianEig_injective`,
+  * Section 2.1, Eq. (2.3) (`Parareal_for_CH.tex:104–106`): `exists_unique_nonlinApprox1Step`,
+    `nonlinApprox1Step`, `nonlinApprox1Step_spec`, `eq_nonlinApprox1Step_of_eq`,
+    `nonlinApprox1Step_lipschitz`, `nonlinApprox1FineOp`, `nonlinApprox1FineOp_lipschitz`
+  * Section 2.1, Eq. (2.4) (`Parareal_for_CH.tex:108–110`): `unlinApprox2Mat`,
+    `isUnit_unlinApprox2Mat`, `unlinApprox2Step`, `unlinApprox2Step_spec`
+  * Section 2.1, Eq. (2.5) (`Parareal_for_CH.tex:112–114`): `unlinApprox3Step`,
+    `unlinApprox3Step_spec`, `unlinApprox3Step_linearized`, `unlinApprox3LitMat`,
+    `not_isUnit_unlinApprox3LitMat`, `not_isUnit_unlinApprox3LitMat_fin2`
+  * Section 3, Eq. (3.2) (`Parareal_for_CH.tex:132–141`, lines 159–164): `discreteLaplacian`,
+    `laplacianEig`, `isSymm_discreteLaplacian`, `neg_discreteLaplacian_posDef`,
+    `isUnit_discreteLaplacian`, `discreteLaplacian_eq_dstOneMatrix_mul_diagonal`,
+    `laplacianEig_neg`, `laplacianEig_strictAnti`, `laplacianEig_injective`,
     `mulVec_discreteLaplacian_discreteSineMode`
-  * Section 3 `\eqref{fine_coarse_op1}`–`\eqref{fine_coarse_op2}`, lines 165–166: `gFun`,
-    `polyDenomMatrix`, `coarseAmplification`, `fineStepAmplification`, `fineAmplification`,
+  * Section 3, Eqs. (3.3a)–(3.4b) (`Parareal_for_CH.tex:146–166`): `gFun`, `polyDenomMatrix`,
+    `coarseAmplification`, `fineStepAmplification`, `fineAmplification`,
     `l2_opNorm_coarseAmplification_pos`, `l2_opNorm_coarseAmplification_lt_one`,
     `l2_opNorm_fine_sub_coarse_lt_one`
-  * Section 3 `\eqref{nonl_eq}`–`\eqref{co_op_npa2}`: `coOpNpa2Lit`, `coOpNpa2`,
+  * Section 3, Eqs. (3.17)–(3.19) (`Parareal_for_CH.tex:506–516`): `coOpNpa2Lit`, `coOpNpa2`,
     `coOpNpa2Lit_eq_coOpNpa2_one`, `l2_opNorm_coOpNpa2_le_one`, `l2_opNorm_coOpNpa2_lt_one`
 
 ## Formalization Notes
 
-1. In equation `\eqref{approx3}` (Section 2.1), the last term `+ 2 \Delta t u_j^{n+1}` omits
-   the discrete Laplacian `D_h` needed for the Cahn–Hilliard gradient flow (`+ 2 \Delta t D_h
+1. In Eq. (2.5) (Section 2.1, `Parareal_for_CH.tex:113`), the last term `+ 2 \Delta t u_j^{n+1}`
+   omits the discrete Laplacian `D_h` needed for the Cahn–Hilliard gradient flow (`+ 2 \Delta t D_h
    u_j^{n+1}`); the literal LHS matrix `unlinApprox3LitMat` fails invertibility on genuine grids
    such as `Nx = 4, h = 1, Δt = 4 / 7, ε = 1 / 2` (`not_isUnit_unlinApprox3LitMat_fin2`) and
    `Nx = 3, h = 1, Δt = 1, ε = 1 / 2` (`not_isUnit_unlinApprox3LitMat`), whereas the repaired
    operator `unlinApprox3Step` is unconditionally invertible and recovers
    `coarseAmplification ... 2`.
-2. In equation `\eqref{co_op_npa2}` (Section 3), the factor `\varepsilon^2` on
-   `\Delta T D_h^2` is omitted in print (`coOpNpa2Lit`), whereas `\eqref{Newton_iter}` and
-   `P_3` retain `\varepsilon^2` (`coOpNpa2`).
+2. In Eq. (3.19) (Section 3, `Parareal_for_CH.tex:515`), the factor `\varepsilon^2` on
+   `\Delta T D_h^2` is omitted in print (`coOpNpa2Lit`), whereas Eq. (3.18)
+   (`Parareal_for_CH.tex:511`) and `P_3` retain `\varepsilon^2` (`coOpNpa2`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.L2Operator RealInnerProductSpace
 
@@ -108,7 +111,7 @@ noncomputable def discreteLaplacian (Nx : ℕ) (h : ℝ) :
 
 /-- Definitional unfolding of `discreteLaplacian`. -/
 theorem discreteLaplacian_def (Nx : ℕ) (h : ℝ) :
-    discreteLaplacian Nx h = -(Matrix.dirichletLaplacian1D (Nx - 2) h) :=
+    discreteLaplacian Nx h = -(Matrix.dirichletLaplacian1D (Nx - 2) h) := by
   rfl
 
 /-- Entrywise stencil formula for `discreteLaplacian`, matching `(1 / h²) tridiag(1, -2, 1)`. -/
@@ -147,7 +150,7 @@ noncomputable def laplacianEig (Nx : ℕ) (h : ℝ) (p : Fin (Nx - 2)) : ℝ :=
 /-- Definitional unfolding of `laplacianEig`. -/
 theorem laplacianEig_def (Nx : ℕ) (h : ℝ) (p : Fin (Nx - 2)) :
     laplacianEig Nx h p =
-      (2 / h ^ 2) * (Real.cos (((p.1 + 1 : ℝ) * Real.pi) / ((Nx : ℝ) - 1)) - 1) :=
+      (2 / h ^ 2) * (Real.cos (((p.1 + 1 : ℝ) * Real.pi) / ((Nx : ℝ) - 1)) - 1) := by
   rfl
 
 /-- `laplacianEig Nx h p` equals `-(1 / h²) * Matrix.poissonTridiagEig (Nx - 2) p`. -/
@@ -302,7 +305,7 @@ noncomputable def gFun (ΔT ε : ℝ) (i : ℕ) (y : ℝ) : ℝ :=
 /-- Definitional unfolding of `gFun`. -/
 theorem gFun_def (ΔT ε : ℝ) (i : ℕ) (y : ℝ) :
     gFun ΔT ε i y =
-      (1 + (i : ℝ) * ΔT * y) / (1 + (i : ℝ) * ΔT * y + ε ^ 2 * ΔT * y ^ 2) :=
+      (1 + (i : ℝ) * ΔT * y) / (1 + (i : ℝ) * ΔT * y + ε ^ 2 * ΔT * y ^ 2) := by
   rfl
 
 /-- Positivity of `gFun ΔT ε i y` for `0 ≤ ΔT` and `0 ≤ y`. -/
@@ -330,7 +333,8 @@ noncomputable def polyDenomMatrix (Nx : ℕ) (h ΔT ε : ℝ) (i : ℕ) :
 /-- Definitional unfolding of `polyDenomMatrix`. -/
 theorem polyDenomMatrix_def (Nx : ℕ) (h ΔT ε : ℝ) (i : ℕ) :
     polyDenomMatrix Nx h ΔT ε i =
-      1 - ((i : ℝ) * ΔT) • discreteLaplacian Nx h + (ε ^ 2 * ΔT) • (discreteLaplacian Nx h ^ 2) :=
+      1 - ((i : ℝ) * ΔT) • discreteLaplacian Nx h +
+        (ε ^ 2 * ΔT) • (discreteLaplacian Nx h ^ 2) := by
   rfl
 
 private lemma isSymm_pow {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsSymm) (k : ℕ) :
@@ -397,7 +401,7 @@ noncomputable def coarseAmplification (Nx : ℕ) (h ΔT ε : ℝ) (i : ℕ) :
 /-- Definitional unfolding of `coarseAmplification`. -/
 theorem coarseAmplification_def (Nx : ℕ) (h ΔT ε : ℝ) (i : ℕ) :
     coarseAmplification Nx h ΔT ε i =
-      (polyDenomMatrix Nx h ΔT ε i)⁻¹ * (1 - ((i : ℝ) * ΔT) • discreteLaplacian Nx h) :=
+      (polyDenomMatrix Nx h ΔT ε i)⁻¹ * (1 - ((i : ℝ) * ΔT) • discreteLaplacian Nx h) := by
   rfl
 
 private lemma one_sub_smul_discreteLaplacian_eq_diag (Nx : ℕ) (h ΔT : ℝ) (i : ℕ) :
@@ -466,7 +470,7 @@ noncomputable def fineStepAmplification (Nx : ℕ) (h ΔT ε : ℝ) (J i : ℕ) 
 
 /-- Definitional unfolding of `fineStepAmplification`. -/
 theorem fineStepAmplification_def (Nx : ℕ) (h ΔT ε : ℝ) (J i : ℕ) :
-    fineStepAmplification Nx h ΔT ε J i = coarseAmplification Nx h (ΔT / (J : ℝ)) ε i :=
+    fineStepAmplification Nx h ΔT ε J i = coarseAmplification Nx h (ΔT / (J : ℝ)) ε i := by
   rfl
 
 /-- Fine amplification matrix `P_{J_i}` over `J` sub-steps of size `ΔT / J`. -/
@@ -476,7 +480,7 @@ noncomputable def fineAmplification (Nx : ℕ) (h ΔT ε : ℝ) (J i : ℕ) :
 
 /-- Definitional unfolding of `fineAmplification`. -/
 theorem fineAmplification_def (Nx : ℕ) (h ΔT ε : ℝ) (J i : ℕ) :
-    fineAmplification Nx h ΔT ε J i = (fineStepAmplification Nx h ΔT ε J i) ^ J :=
+    fineAmplification Nx h ΔT ε J i = (fineStepAmplification Nx h ΔT ε J i) ^ J := by
   rfl
 
 private lemma dstOneMatrix_mul_diagonal_pow (m : ℕ) (d : Fin m → ℝ) (k : ℕ) :
@@ -595,13 +599,13 @@ def entryCube {m : ℕ} (v : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (F
 
 /-- Definitional unfolding of `entryCube`. -/
 theorem entryCube_def {m : ℕ} (v : EuclideanSpace ℝ (Fin m)) :
-    entryCube v = WithLp.toLp 2 (fun j ↦ (v j) ^ 3) :=
+    entryCube v = WithLp.toLp 2 (fun j ↦ (v j) ^ 3) := by
   rfl
 
 /-- Component formula for `entryCube`. -/
 @[simp, grind =]
 theorem entryCube_apply {m : ℕ} (v : EuclideanSpace ℝ (Fin m)) (j : Fin m) :
-    entryCube v j = (v j) ^ 3 :=
+    entryCube v j = (v j) ^ 3 := by
   rfl
 
 /-- System matrix `I - Δt D_h diag(u^2) + ε² Δt D_h²` for the unlinearized IMEX scheme. -/
@@ -614,7 +618,7 @@ noncomputable def unlinApprox2Mat (Nx : ℕ) (h Δt ε : ℝ) (u : Fin (Nx - 2) 
 theorem unlinApprox2Mat_def (Nx : ℕ) (h Δt ε : ℝ) (u : Fin (Nx - 2) → ℝ) :
     unlinApprox2Mat Nx h Δt ε u =
       1 - Δt • (discreteLaplacian Nx h * Matrix.diagonal (fun j ↦ (u j) ^ 2)) +
-        (ε ^ 2 * Δt) • (discreteLaplacian Nx h ^ 2) :=
+        (ε ^ 2 * Δt) • (discreteLaplacian Nx h ^ 2) := by
   rfl
 
 /-- `unlinApprox2Mat Nx h Δt ε u` is invertible whenever `h ≠ 0` and `0 < Δt`. -/
@@ -653,7 +657,7 @@ noncomputable def unlinApprox2Step (Nx : ℕ) (h Δt ε : ℝ)
 theorem unlinApprox2Step_def (Nx : ℕ) (h Δt ε : ℝ) (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
     unlinApprox2Step Nx h Δt ε u =
       (unlinApprox2Mat Nx h Δt ε u.ofLp)⁻¹.toEuclideanLin
-        ((1 - Δt • discreteLaplacian Nx h).toEuclideanLin u) :=
+        ((1 - Δt • discreteLaplacian Nx h).toEuclideanLin u) := by
   rfl
 
 /-- `v = unlinApprox2Step Nx h Δt ε u` satisfies the linear IMEX difference equation when
@@ -713,7 +717,7 @@ theorem unlinApprox3Step_def (Nx : ℕ) (h Δt ε : ℝ) (u : EuclideanSpace ℝ
     unlinApprox3Step Nx h Δt ε u =
       (polyDenomMatrix Nx h Δt ε 2)⁻¹.toEuclideanLin
         ((1 - (3 * Δt) • discreteLaplacian Nx h).toEuclideanLin u +
-          Δt • (discreteLaplacian Nx h).toEuclideanLin (entryCube u)) :=
+          Δt • (discreteLaplacian Nx h).toEuclideanLin (entryCube u)) := by
   rfl
 
 /-- `v = unlinApprox3Step Nx h Δt ε u` satisfies the repaired convex-concave IMEX difference
@@ -780,7 +784,7 @@ noncomputable def unlinApprox3LitMat (Nx : ℕ) (h Δt ε : ℝ) :
 theorem unlinApprox3LitMat_def (Nx : ℕ) (h Δt ε : ℝ) :
     unlinApprox3LitMat Nx h Δt ε =
       (1 - 2 * Δt) • (1 : Matrix (Fin (Nx - 2)) (Fin (Nx - 2)) ℝ) +
-        (ε ^ 2 * Δt) • (discreteLaplacian Nx h ^ 2) :=
+        (ε ^ 2 * Δt) • (discreteLaplacian Nx h ^ 2) := by
   rfl
 
 /-- Counterexample showing that the literal LHS matrix `unlinApprox3LitMat` (missing `D_h` on
@@ -1200,7 +1204,7 @@ theorem nonlinApprox1Step_def (Nx : ℕ) (h Δt ε : ℝ) (u : EuclideanSpace �
     nonlinApprox1Step Nx h Δt ε u =
       if hcond : h ≠ 0 ∧ 0 < Δt ∧ 0 < ε then
         Classical.choose (exists_unique_nonlinApprox1Step Nx hcond.1 hcond.2.1 hcond.2.2 u)
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- `v = nonlinApprox1Step Nx h Δt ε u` satisfies the nonlinear Eyre-type difference equation
@@ -1281,7 +1285,7 @@ noncomputable def nonlinApprox1FineOp (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
 /-- Definitional unfolding of `nonlinApprox1FineOp`. -/
 theorem nonlinApprox1FineOp_def (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ)
     (u : EuclideanSpace ℝ (Fin (Nx - 2))) :
-    nonlinApprox1FineOp Nx h ΔT ε J u = (nonlinApprox1Step Nx h (ΔT / (J : ℝ)) ε)^[J] u :=
+    nonlinApprox1FineOp Nx h ΔT ε J u = (nonlinApprox1Step Nx h (ΔT / (J : ℝ)) ε)^[J] u := by
   rfl
 
 /-- Global Lipschitz continuity of `nonlinApprox1FineOp Nx h ΔT ε J` when `h ≠ 0`, `0 < ΔT`,
@@ -1324,7 +1328,7 @@ noncomputable def coOpNpa2Lit (Nx : ℕ) (h ΔT : ℝ) (m : ℕ) :
 theorem coOpNpa2Lit_def (Nx : ℕ) (h ΔT : ℝ) (m : ℕ) :
     coOpNpa2Lit Nx h ΔT m =
       ((1 + ΔT • discreteLaplacian Nx h ^ 2 - (3 * ΔT) • discreteLaplacian Nx h)⁻¹ *
-        (1 - (3 * ΔT) • discreteLaplacian Nx h)) ^ m :=
+        (1 - (3 * ΔT) • discreteLaplacian Nx h)) ^ m := by
   rfl
 
 /-- Corrected NPA-II coarse amplification matrix `P_3^m` retaining `ε²`. -/
@@ -1334,7 +1338,7 @@ noncomputable def coOpNpa2 (Nx : ℕ) (h ΔT ε : ℝ) (m : ℕ) :
 
 /-- Definitional unfolding of `coOpNpa2`. -/
 theorem coOpNpa2_def (Nx : ℕ) (h ΔT ε : ℝ) (m : ℕ) :
-    coOpNpa2 Nx h ΔT ε m = (coarseAmplification Nx h ΔT ε 3) ^ m :=
+    coOpNpa2 Nx h ΔT ε m = (coarseAmplification Nx h ΔT ε 3) ^ m := by
   rfl
 
 /-- `coOpNpa2Lit Nx h ΔT m` coincides with `coOpNpa2 Nx h ΔT 1 m`. -/

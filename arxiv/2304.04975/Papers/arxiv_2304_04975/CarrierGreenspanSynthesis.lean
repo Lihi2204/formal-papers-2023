@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexei Rybkin, Efim Pelinovsky, Noah
    Palmer, "Inverse problem for the nonlinear long wave runup on a plane sloping beach",
-   arXiv:2304.04975 (v1), https://arxiv.org/abs/2304.04975v1. Original paper copyright (c) 2023
+   arXiv:2304.04975 (v2), https://arxiv.org/abs/2304.04975v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ This module formalizes the local inverse-function synthesis of physical shallow 
 from solutions of the linear Carrier-Greenspan system, continuity extension of the hodograph
 correspondence up to the shoreline $\sigma = 0$, the transformed initial curve $\Gamma$, its
 zero-initial-velocity specialization, and an exact quadratic CG witness from Section 2 of
-Rybkin, Pelinovsky, and Palmer (`arXiv:2304.04975v1`).
+Rybkin, Pelinovsky, and Palmer (`arXiv:2304.04975v2`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Rybkin, Pelinovsky, and Palmer (`arXiv:2304.04975v1`).
 
 ## Source correspondence
 
-* `RybkinetalAML2023.tex` (`arXiv:2304.04975v1`, Section 2):
+* `RybkinetalAML2023.tex` (`arXiv:2304.04975v2`, Section 2):
   * Converse synthesis and shoreline continuity up to $\sigma = 0$: `swe_of_cg_linear_system`,
     `isCarrierGreenspanTransform_of_subset_closure`, `isCarrierGreenspanTransform_closure`,
     `cg_shoreline_at_sigma_zero_of_closure`.

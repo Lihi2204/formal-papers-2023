@@ -1,11 +1,13 @@
 # Formalization of arXiv:2306.02132v1 — *Formation Control with Unknown Directions and General Coupling Coefficients*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Zhen Li, Yang Tang, Yongqing Fan, and
 Tingwen Huang, *Formation Control with Unknown Directions and General Coupling Coefficients*
 (`arXiv:2306.02132v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s and zero custom axioms. All Section II, Section III-A, and
 appendix results hold as stated, while the unamended large-angle claims of Lemma 6 and Theorem 1 in Section III-B are refuted by explicit
-six-agent counterexamples (see `## Refuted Key Results` and `## Formalization Notes`), alongside
+six-agent counterexamples (see `## Formalization Notes`), alongside
 repaired small-angle and aligned (`θ = 0`) versions.
 
 ## Source & Attribution
@@ -54,38 +56,9 @@ repaired small-angle and aligned (`θ = 0`) versions.
   small-angle regime via the four-agent switching signed-graph square formation witness
   `Papers.arxiv_2306_02132.squareFormation_achieves_desired_shape`.
 
-## Refuted Key Results
-
-Two unamended large-angle claims in Section III-B of `P2a.tex`
-(`arXiv:2306.02132v1`) do not hold across arbitrary unknown angles `θ_k^i ∈ (-π / 2, π / 2]` and
-are refuted under all standing and local hypotheses using standard Lean axioms only (see
-`## Formalization Notes` below for full details):
-
-- **Lemma 6 (`\label{lemma6}`, `P2a.tex:245`, `arXiv:2306.02132v1`)**:
-  Refuted on a genuine six-agent circulant signed graph by
-  `Papers.arxiv_2306_02132.unamended_lemma6_counterexample`. Full repair under explicit
-  misalignment-distortion control is proved in
-  `Papers.arxiv_2306_02132.exists_nonneg_matrix_step_intertwining` (with aligned specialization
-  `Papers.arxiv_2306_02132.exists_nonneg_matrix_step_intertwining_aligned`).
-- **Theorem 1 (`\label{theorem1}`, `P2a.tex:263`, `arXiv:2306.02132v1`)**:
-  Refuted on the same six-agent system by
-  `Papers.arxiv_2306_02132.unamended_theorem1_counterexample`, where inter-agent formation errors
-  diverge to `+∞`. Full repair under explicit misalignment-distortion rate
-  `Papers.arxiv_2306_02132.effectiveErgodicRate α β ρ < 1` is proved in
-  `Papers.arxiv_2306_02132.formation_exponential_convergence` (with aligned specialization
-  `Papers.arxiv_2306_02132.formation_exponential_convergence_aligned`).
-- **Downstream results not formalized (depend on refuted `\label{lemma6}` and `\label{theorem1}`)**:
-  The unamended large-angle statements of `\label{lemma6}` and `\label{theorem1}` across arbitrary
-  `θ_k^i ∈ (-π / 2, π / 2]` are omitted (no conditional wrapper theorems are emitted); the sound
-  aligned specializations (`θ = 0`), the repaired small-angle theorems under
-  `Papers.arxiv_2306_02132.effectiveErgodicRate α β ρ < 1`, and the Section IV four-agent
-  small-angle switching square formation witness
-  `Papers.arxiv_2306_02132.squareFormation_achieves_desired_shape` are formalized in
-  [`Convergence.lean`](Papers/arxiv_2306_02132/Convergence.lean).
-
 ## Formalization Notes
 
-1. **Large-angle intertwining and convergence (`\label{lemma6}` and `\label{theorem1}`,
+1. **Large-angle intertwining and convergence (`\label{lemma6}` at `P2a.tex:245` and `\label{theorem1}` at `P2a.tex:263`,
    `P2a.tex:245–301`, `arXiv:2306.02132v1`)**:
    - `\label{lemma6}` states that under the conditions of `\label{lemma5}` (including
      `h_k ∈ (0, 1 / (2N)]` and arbitrary unknown agent rotation angles
@@ -136,7 +109,7 @@ are refuted under all standing and local hypotheses using standard Lean axioms o
      `Papers.arxiv_2306_02132.effectiveErgodicRate α β ρ < 1` in Theorem 1), while
      `Papers.arxiv_2306_02132.exists_nonneg_matrix_step_intertwining_aligned` and
      `Papers.arxiv_2306_02132.formation_exponential_convergence_aligned` establish the
-     unperturbed rate `1 - α + 2β` when `θ_k = 0` (`ρ = 0`).
+     unperturbed rate `1 - α + 2β` when `θ_k = 0` (`ρ = 0`). The unamended large-angle statements of `\label{lemma6}` and `\label{theorem1}` across arbitrary `θ_k^i ∈ (-π / 2, π / 2]` are omitted (no conditional wrapper theorems are emitted).
 2. **Out-Laplacian diagonal sign and in-neighbor orientation (`\label{S21}`,
    `P2a.tex:69`, `arXiv:2306.02132v1`)**:
    Subsection II-A defines `a^{ij} ≠ 0` when `(j, i) ∈ E`, then prints `N^i = {j ∈ V_G | (i, j) ∈ E}`

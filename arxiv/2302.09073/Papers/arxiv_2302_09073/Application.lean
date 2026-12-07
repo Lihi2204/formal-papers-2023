@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2302_09073.VariationalCalculus
 
+import Papers.arxiv_2302_09073.ReactionConvergence
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Convex.Deriv
 
@@ -22,19 +23,25 @@ import Mathlib.Analysis.Convex.Deriv
 Formalizes the variational compactness and existence theorems of Section 7
 (`main.tex:385-398`, `1252-1315`) of Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`):
 
-* Weight positivity structure `AssumesWeightBPos` (`main.tex:392-398`, `1307-1314`).
-* Coercivity and lower boundedness `lemv1_coercive` (`Lemma \ref{lemv1}`, `main.tex:1252-1266`).
-* Palais--Smale compactness `lemps_palais_smale` (`Lemma \ref{lemps}`, `main.tex:1267-1304`).
+* Minimal variational weight positivity predicate `AssumesWeightBVar` and local ball positivity
+  supplement `AssumesWeightBPos` (`main.tex:392-398`, `1307-1314`).
+* Coercivity and lower boundedness `lemv1_coercive` (`Lemma 7.4`, `main.tex:1252-1266`).
+* Palais--Smale compactness `lemps_palais_smale` (`Lemma 7.5`, `main.tex:1267-1304`).
 * Existence of a nontrivial global-minimum weak solution `thm_weak_solution_exists`
-  (`Theorem \ref{thmv}`, `main.tex:396-398`, `1305-1315`) and concrete joint non-vacuity witness
+  (`Theorem 1.6`, `main.tex:396-398`, `1305-1315`), negative-energy variant
+  `thm_weak_solution_exists_of_neg_energy`, ball-positivity corollary
+  `thm_weak_solution_exists_of_weightBPos`, and concrete joint non-vacuity witness
   `thmv_nonvacuous`.
 
 ## Formalization Notes
 
 * `main.tex:392-398, 1307-1314` omits any positivity hypothesis on `b \in L^{\delta'(\cdot)}(ℝ^d)`;
   when `b \le 0` a.e., `u = 0` is the unique weak solution
-  (`thmv_nonpos_weight_no_nontrivial_solution`). Local strict positivity of `b` on a ball where `V`
-  is integrable (`AssumesWeightBPos`) ensures `I(t v) < 0` for small `t > 0` and yields `u \ne 0`.
+  (`thmv_nonpos_weight_no_nontrivial_solution`). The minimal variational test-function
+  condition `AssumesWeightBVar` (existence of `v \in \mathbb{E}` with `b \ge 0` a.e. on
+  `{v \ne 0}` and `∫ (b(x)/p(x)) |v(x)|^{p(x)} dx > 0`, automatic when `b \ge 0` a.e. and
+  implied by local ball positivity `AssumesWeightBPos`) ensures `I(t v) < 0` for small `t > 0`
+  and yields `u \ne 0`.
 -/
 
 namespace Papers.arxiv_2302_09073
@@ -45,7 +52,34 @@ open scoped ENNReal NNReal Real RealInnerProductSpace
 noncomputable section
 public section
 
-/-- Local strict positivity supplement for `Theorem \ref{thmv}` (`main.tex:392-398, 1307-1314`):
+/-- Minimal variational test-function positivity condition for `Theorem 1.6`
+(`main.tex:392-398, 1307-1314`): there exists `v ∈ \mathbb{E}` such that `b(x) ≥ 0` a.e. on
+`{v ≠ 0}` and `∫_{\mathbb{R}^d} (b(x) / p(x)) |v(x)|^{p(x)} dx > 0`. When `b ≥ 0` a.e., the
+first condition holds automatically (`assumesWeightBVar_of_nonneg`). -/
+@[expose]
+def AssumesWeightBVar {d : ℕ} (s : ℝ)
+    (a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
+    (V p : EuclideanSpace ℝ (Fin d) → ℝ)
+    [Fact (IsGenNFunction (uncurryTwoPoint (twoPointNFunctionOfDensity a)))]
+    [Fact (IsGenNFunction (weightedDiagNFunction V (twoPointNFunctionOfDensity a)))]
+    (b : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
+  ∃ v : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V,
+    (∀ᵐ x ∂volume, v x ≠ 0 → 0 ≤ b x) ∧
+    0 < ∫ x, (p x)⁻¹ * b x * |v x| ^ p x ∂volume
+
+theorem assumesWeightBVar_of_nonneg {d : ℕ} {s : ℝ}
+    {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
+    {V p b : EuclideanSpace ℝ (Fin d) → ℝ}
+    [Fact (IsGenNFunction (uncurryTwoPoint (twoPointNFunctionOfDensity a)))]
+    [Fact (IsGenNFunction (weightedDiagNFunction V (twoPointNFunctionOfDensity a)))]
+    (hb_nn : ∀ᵐ x ∂volume, 0 ≤ b x)
+    (hv : ∃ v : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V,
+      0 < ∫ x, (p x)⁻¹ * b x * |v x| ^ p x ∂volume) :
+    AssumesWeightBVar s a V p b :=
+  let ⟨v, hv_pos⟩ := hv
+  ⟨v, hb_nn.mono fun _ hx _ ↦ hx, hv_pos⟩
+
+/-- Local strict positivity supplement for `Theorem 1.6` (`main.tex:392-398, 1307-1314`):
 in addition to `b ∈ L^{\delta'(\cdot)}(\mathbb{R}^d)`, there exists a closed ball `B_{r_0}(x_0)`
 (`r_0 > 0`) on which `V` is integrable and `b(x) ≥ b_0 > 0` a.e. -/
 @[expose]
@@ -57,10 +91,10 @@ def AssumesWeightBPos {d : ℕ} (V δ : EuclideanSpace ℝ (Fin d) → ℝ)
     IntegrableOn V (Metric.closedBall x₀ r₀) volume ∧
     ∀ᵐ x ∂volume.restrict (Metric.closedBall x₀ r₀), b₀ ≤ b x
 
-/-! ### 1. Coercivity (`Lemma \ref{lemv1}`) and Palais--Smale (`Lemma \ref{lemps}`) -/
+/-! ### 1. Coercivity (`Lemma 7.4`) and Palais--Smale (`Lemma 7.5`) -/
 
-/-- `Lemma \ref{lemv1}` (`main.tex:1252-1266`): under `(g_1)-(g_5)`, `(\mathcal{B}_f)`, `(A_1)`,
-`s * g^+ < d`, `(V_1)`, and `\eqref{B}`, `energyFunctional` is coercive on `\mathbb{E}` and
+/-- `Lemma 7.4` (`main.tex:1252-1266`): under `(g_1)-(g_5)`, `(\mathcal{B}_f)`, `(A_1)`,
+`s * g^+ < d`, `(V_1)`, and `(B)`, `energyFunctional` is coercive on `\mathbb{E}` and
 bounded from below on `\mathbb{E}`. -/
 theorem lemv1_coercive {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -231,8 +265,8 @@ theorem lemv1_coercive {d : ℕ} {s : ℝ}
       rw [energyFunctional_def]
       linarith
 
-/-- `Lemma \ref{lemps}` (`main.tex:1267-1304`): under `(g_1)-(g_5)`, `(\mathcal{B}_f)`, `(A_1)`,
-`s * g^+ < d`, `(V_1)-(V_2)`, and `\eqref{B}`, `energyFunctional` satisfies the Palais--Smale
+/-- `Lemma 7.5` (`main.tex:1267-1304`): under `(g_1)-(g_5)`, `(\mathcal{B}_f)`, `(A_1)`,
+`s * g^+ < d`, `(V_1)-(V_2)`, and `(B)`, `energyFunctional` satisfies the Palais--Smale
 condition on `\mathbb{E}` at every level `c ∈ ℝ`. -/
 theorem lemps_palais_smale {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -317,47 +351,9 @@ theorem lemps_palais_smale {d : ℕ} {s : ℝ}
   have hdI_diff : Tendsto (fun k ↦ (energyFDeriv h hs_hi hbf ha1 hV.1 hexp b (v k) -
       energyFDeriv h hs_hi hbf ha1 hV.1 hexp b u₀) (v k - u₀)) atTop (𝓝 0) := by
     simpa [sub_apply, sub_zero] using hdI_sub.sub hdI_u0
-  -- Step 4: Compact subcritical embedding gives strong convergence of the reaction term
-  let T_q := problemSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV.1 hexp
-  have hTq_lim : Tendsto (fun k ↦ T_q (v k)) atTop (𝓝 (T_q u₀)) :=
-    tendsto_problemSubcriticalEmbeddingCLM_of_weak_tendsto_of_bdd h hs_hi hbf ha1 hV hexp
-      ⟨M_bound, hv_bdd⟩ hw
-  let T_pos := (weightPosCLM hexp b).comp T_q
-  let T_neg := (weightNegCLM hexp b).comp T_q
-  have hTpos_lim : Tendsto (fun k ↦ T_pos (v k)) atTop (𝓝 (T_pos u₀)) :=
-    ((weightPosCLM hexp b).continuous.tendsto (T_q u₀)).comp hTq_lim
-  have hTneg_lim : Tendsto (fun k ↦ T_neg (v k)) atTop (𝓝 (T_neg u₀)) :=
-    ((weightNegCLM hexp b).continuous.tendsto (T_q u₀)).comp hTq_lim
-  have hFb_pos_pair : Tendsto (fun k ↦ (musielakModularFDeriv hexp.density_p.1 hexp.hp_lo
-      hexp.hp_le hexp.density_p.2 (T_pos (v k)) -
-      musielakModularFDeriv hexp.density_p.1 hexp.hp_lo hexp.hp_le hexp.density_p.2 (T_pos u₀))
-      (T_pos (v k) - T_pos u₀)) atTop (𝓝 0) := by
-    have hnorm0 : Tendsto (fun k ↦ ‖T_pos (v k) - T_pos u₀‖) atTop (𝓝 0) :=
-      tendsto_iff_norm_sub_tendsto_zero.1 hTpos_lim
-    have hdf0 : Tendsto (fun k ↦ ‖musielakModularFDeriv hexp.density_p.1 hexp.hp_lo hexp.hp_le
-        hexp.density_p.2 (T_pos (v k)) - musielakModularFDeriv hexp.density_p.1 hexp.hp_lo
-        hexp.hp_le hexp.density_p.2 (T_pos u₀)‖) atTop (𝓝 0) :=
-      tendsto_iff_norm_sub_tendsto_zero.1
-        (((continuous_musielakModularFDeriv hexp.density_p.1 hexp.hp_lo hexp.hp_le
-          hexp.density_p.2).tendsto (T_pos u₀)).comp hTpos_lim)
-    refine squeeze_zero_norm (fun k ↦ (musielakModularFDeriv hexp.density_p.1 hexp.hp_lo
-      hexp.hp_le hexp.density_p.2 (T_pos (v k)) - musielakModularFDeriv hexp.density_p.1 hexp.hp_lo
-      hexp.hp_le hexp.density_p.2 (T_pos u₀)).le_opNorm _) (by simpa using hdf0.mul hnorm0)
-  have hFb_neg_pair : Tendsto (fun k ↦ (musielakModularFDeriv hexp.density_p.1 hexp.hp_lo
-      hexp.hp_le hexp.density_p.2 (T_neg (v k)) -
-      musielakModularFDeriv hexp.density_p.1 hexp.hp_lo hexp.hp_le hexp.density_p.2 (T_neg u₀))
-      (T_neg (v k) - T_neg u₀)) atTop (𝓝 0) := by
-    have hnorm0 : Tendsto (fun k ↦ ‖T_neg (v k) - T_neg u₀‖) atTop (𝓝 0) :=
-      tendsto_iff_norm_sub_tendsto_zero.1 hTneg_lim
-    have hdf0 : Tendsto (fun k ↦ ‖musielakModularFDeriv hexp.density_p.1 hexp.hp_lo hexp.hp_le
-        hexp.density_p.2 (T_neg (v k)) - musielakModularFDeriv hexp.density_p.1 hexp.hp_lo
-        hexp.hp_le hexp.density_p.2 (T_neg u₀)‖) atTop (𝓝 0) :=
-      tendsto_iff_norm_sub_tendsto_zero.1
-        (((continuous_musielakModularFDeriv hexp.density_p.1 hexp.hp_lo hexp.hp_le
-          hexp.density_p.2).tendsto (T_neg u₀)).comp hTneg_lim)
-    refine squeeze_zero_norm (fun k ↦ (musielakModularFDeriv hexp.density_p.1 hexp.hp_lo
-      hexp.hp_le hexp.density_p.2 (T_neg (v k)) - musielakModularFDeriv hexp.density_p.1 hexp.hp_lo
-      hexp.hp_le hexp.density_p.2 (T_neg u₀)).le_opNorm _) (by simpa using hdf0.mul hnorm0)
+  -- Step 4: Truncation + Theorem 1.2 gives convergence of the reaction pairing to 0
+  have hFb_pair_lim := tendsto_reaction_pairing_zero h hs_hi hbf ha1 hV hexp b
+    ⟨M_bound, hv_bdd⟩ hw
   -- Step 5: Symmetric `(S_+)` convergence for both Gagliardo and weighted diagonal components
   let D_G : ℕ → ℝ := fun k ↦
     (musielakModularFDeriv h.isGenNFunctionDensity_univ h.hg_lo h.hg_le
@@ -378,8 +374,8 @@ theorem lemps_palais_smale {d : ℕ} {s : ℝ}
     musielakModularFDeriv_sub_apply_sub_nonneg hdV h.hg_lo h.hg_le
       (hasUniformSimonenkoBounds_weightedDiag h hV.1) _ _
   have hDGV_lim : Tendsto (fun k ↦ D_G k + D_V k) atTop (𝓝 0) := by
-    have hsum := hdI_diff.add (hFb_pos_pair.sub hFb_neg_pair)
-    rw [sub_zero, add_zero] at hsum
+    have hsum := hdI_diff.add hFb_pair_lim
+    rw [add_zero] at hsum
     exact hsum.congr fun k ↦
       energyFDeriv_sub_apply_sub h hs_hi hbf ha1 hV.1 hexp b (v k) u₀
   have hDG_conv := tendsto_of_limsup_musielakModularFDeriv_sub_le_zero
@@ -404,7 +400,7 @@ theorem lemps_palais_smale {d : ℕ} {s : ℝ}
   simpa only [WeightedFractionalMusielakSobolev.norm_def, add_zero] using
     hdq_norm0.add hto_norm0
 
-/-! ### 2. `Theorem \ref{thmv}` and joint non-vacuity witness -/
+/-! ### 2. `Theorem 1.6` and joint non-vacuity witness -/
 
 private lemma musielakModularFDeriv_le_sub_musielakIntegral {X : Type*} [MeasurableSpace X]
     {a : X → ℝ → ℝ} (ha : IsGenNFunctionDensity a) {ℓ m : ℝ} (hℓ : 1 < ℓ) (hℓm : ℓ ≤ m)
@@ -438,18 +434,13 @@ private lemma musielakModularFDeriv_le_sub_musielakIntegral {X : Type*} [Measura
     rw [slope_def_field, div_le_iff₀ (sub_pos.2 hgt)] at hsl
     linarith
 
-/-- `Theorem \ref{thmv}` (`main.tex:396-398`, proved at `main.tex:1305-1315`): under `(g_1)-(g_5)`,
-`(\mathcal{B}_f)`, `(A_1)`, `s * g^+ < d`, `(V_1)-(V_2)`, `AssumesProblemExponents`, and
-`AssumesWeightBPos` (`\eqref{B}` plus local strict positivity on a ball where `V` is integrable),
-Problem `(\mathcal{P})` admits a nontrivial weak solution `u₀ ∈ \mathbb{E} \setminus \{0\}`
-attaining the negative global minimum of `energyFunctional`. -/
-theorem thm_weak_solution_exists {d : ℕ} {s : ℝ}
+private lemma energyFunctional_b_integrable {d : ℕ} {s : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {gMinus gPlus C₁ C₂ β V₀ : ℝ} {V : EuclideanSpace ℝ (Fin d) → ℝ}
     (h : AssumesG14 d s Set.univ a gMinus gPlus) (hs_hi : s * gPlus < (d : ℝ))
     (hbf : AssumesBf Set.univ (twoPointNFunctionOfDensity a) C₁ C₂)
     (ha1 : TwoPointA1 d Set.univ (twoPointNFunctionOfDensity a) β)
-    (hV : AssumesV12 V V₀)
+    (hV₁ : AssumesV1 V V₀)
     {p δ : EuclideanSpace ℝ (Fin d) → ℝ} {pMinus pPlus δMinus δPlus : ℝ}
     (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
     [Fact (IsGenNFunction (uncurryTwoPoint (twoPointNFunctionOfDensity a)))]
@@ -457,111 +448,34 @@ theorem thm_weak_solution_exists {d : ℕ} {s : ℝ}
     [Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))]
     [Fact (IsGenNFunction (varPowerNFunction (conjExpVar δ)))]
     (b : MusielakOrliczSpace ℝ (varPowerNFunction (conjExpVar δ)) volume)
-    (hb_pos : AssumesWeightBPos V δ b) :
-    ∃ u₀ : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V,
-      u₀ ≠ 0 ∧
-      energyFunctional a V p b u₀ < 0 ∧
-      IsMinOn (energyFunctional a V p b) Set.univ u₀ ∧
-      IsWeakSolution a V p b u₀ := by
+    (v : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V) :
+    Integrable (fun x ↦ (p x)⁻¹ * b x * |v x| ^ p x) volume := by
   have : Fact (IsGenNFunction (genNFunctionOfDensity (uncurryTwoPoint a))) :=
     ⟨h.isGenNFunctionDensity_univ.isGenNFunction⟩
-  let hdV := isGenNFunctionDensity_weightedDiagDensity h hV.1
+  let hdV := isGenNFunctionDensity_weightedDiagDensity h hV₁
   have : Fact (IsGenNFunction (genNFunctionOfDensity (weightedDiagDensity V a))) :=
     ⟨hdV.isGenNFunction⟩
   have : Fact (IsGenNFunction (varPowerNFunction p)) := ⟨hexp.density_p.1.isGenNFunction⟩
-  let I := energyFunctional (d := d) (s := s) a V p b
-  -- Step 1: Global infimum `c_inf = ⨅ v, I v` is achieved at some `u₀ ∈ E`
-  obtain ⟨hcoercive, _, hbdd_below⟩ := lemv1_coercive h hs_hi hbf ha1 hV.1 hexp b
-  let c_inf : ℝ := ⨅ v : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V, I v
-  have hex_min_seq : ∀ n : ℕ,
-      ∃ w : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V,
-        I w < c_inf + 1 / ((n : ℝ) + 1) := fun n ↦
-    exists_lt_of_ciInf_lt (lt_add_of_pos_right c_inf (by positivity))
-  choose u_seq hu_seq using hex_min_seq
-  obtain ⟨R_m, hR_m_pos, hR_m⟩ := hcoercive (c_inf + 2)
-  have hu_bdd : ∀ n, ‖u_seq n‖ ≤ R_m := fun n ↦ by
-    by_contra hgt; push Not at hgt
-    have hge := hR_m (u_seq n) hgt.le
-    have hlt := hu_seq n
-    have h1 : 1 / ((n : ℝ) + 1) ≤ 1 := div_le_one_of_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
-      (by positivity)
-    linarith
-  obtain ⟨u₀, φ, hφ, hw⟩ := WeightedFractionalMusielakSobolev.exists_subseq_weak_tendsto
-    h.hg_lo h.hg_le h.hasUniformScalingBounds_univ
-    (hasUniformScalingBounds_weightedDiag h hV.1) ⟨R_m, hu_bdd⟩
-  let v_seq : ℕ → WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V :=
-    fun k ↦ u_seq (φ k)
-  let T_q := problemSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV.1 hexp
-  have hTq_lim : Tendsto (fun k ↦ T_q (v_seq k)) atTop (𝓝 (T_q u₀)) :=
-    tendsto_problemSubcriticalEmbeddingCLM_of_weak_tendsto_of_bdd h hs_hi hbf ha1 hV hexp
-      ⟨R_m, fun k ↦ hu_bdd (φ k)⟩ hw
-  have hFb_cont : Continuous (fun z : MusielakOrliczSpace ℝ
-      (varPowerNFunction fun x ↦ δ x * p x) volume ↦
-      musielakIntegral (varPowerNFunction p) (weightPosCLM hexp b z)
-        (volume.withDensity fun x ↦ ENNReal.ofReal (weightPos b x)) -
-      musielakIntegral (varPowerNFunction p) (weightNegCLM hexp b z)
-        (volume.withDensity fun x ↦ ENNReal.ofReal (weightNeg b x))) := by
-    have hc1 := (contDiff_one_musielakIntegral hexp.density_p.1 hexp.hp_lo hexp.hp_le
-      hexp.density_p.2).continuous.comp (weightPosCLM hexp b).continuous
-    have hc2 := (contDiff_one_musielakIntegral hexp.density_p.1 hexp.hp_lo hexp.hp_le
-      hexp.density_p.2).continuous.comp (weightNegCLM hexp b).continuous
-    exact hc1.sub hc2
-  have hFb_lim := (hFb_cont.tendsto (T_q u₀)).comp hTq_lim
-  let Λ_JV : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V →L[ℝ] ℝ :=
-    ((musielakModularFDeriv h.isGenNFunctionDensity_univ h.hg_lo h.hg_le
-        h.hasUniformSimonenkoBounds_univ (weightedDiffQuotDensityCLM a V u₀)).comp
-          (weightedDiffQuotDensityCLM a V)) +
-      ((musielakModularFDeriv hdV h.hg_lo h.hg_le
-        (hasUniformSimonenkoBounds_weightedDiag h hV.1) (weightedDiagDensityCLM a V u₀)).comp
-          (weightedDiagDensityCLM a V))
-  have hΛ_lim : Tendsto (fun k ↦ Λ_JV (v_seq k - u₀)) atTop (𝓝 0) := by
-    have hcont : Continuous (fun w : WeakSpace ℝ
-        (WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V) ↦
-        (topDualPairing ℝ
-          (WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V)).flip w Λ_JV) :=
-      WeakBilin.eval_continuous _ Λ_JV
-    have h1 : Tendsto (fun k ↦ Λ_JV (v_seq k)) atTop (𝓝 (Λ_JV u₀)) :=
-      (hcont.tendsto (toWeakSpace ℝ _ u₀)).comp hw
-    simpa [map_sub, sub_self] using h1.sub_const (Λ_JV u₀)
-  have hIu0_le : I u₀ ≤ c_inf := by
-    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-    have hinv0 : Tendsto (fun k : ℕ ↦ 1 / ((φ k : ℝ) + 1)) atTop (𝓝 0) :=
-      (tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds) :
-        Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) atTop (𝓝 0)).comp hφ.tendsto_atTop
-    obtain ⟨K, ⟨hK_Λ, hK_Fb⟩, hK_inv⟩ := (((Metric.tendsto_nhds.1 hΛ_lim (ε / 3)
-      (by positivity)).and
-      (Metric.tendsto_nhds.1 hFb_lim (ε / 3) (by positivity))).and
-      (hinv0.eventually (Iio_mem_nhds (show 0 < ε / 3 by positivity)))).exists
-    rw [Real.dist_eq, sub_zero, abs_lt] at hK_Λ
-    rw [Real.dist_eq, abs_lt] at hK_Fb
-    have hsubg1 := musielakModularFDeriv_le_sub_musielakIntegral h.isGenNFunctionDensity_univ
-      h.hg_lo h.hg_le h.hasUniformSimonenkoBounds_univ (weightedDiffQuotDensityCLM a V u₀)
-      (weightedDiffQuotDensityCLM a V (v_seq K))
-    have hsubg2 := musielakModularFDeriv_le_sub_musielakIntegral hdV h.hg_lo h.hg_le
-      (hasUniformSimonenkoBounds_weightedDiag h hV.1) (weightedDiagDensityCLM a V u₀)
-      (weightedDiagDensityCLM a V (v_seq K))
-    rw [← map_sub] at hsubg1 hsubg2
-    have hIk := (energyFunctional_eq_modular_diff h hs_hi hbf ha1 hV.1 hexp b (v_seq K)).2
-    have hIu0 := (energyFunctional_eq_modular_diff h hs_hi hbf ha1 hV.1 hexp b u₀).2
-    have hΛ_val : Λ_JV (v_seq K - u₀) =
-        musielakModularFDeriv h.isGenNFunctionDensity_univ h.hg_lo h.hg_le
-          h.hasUniformSimonenkoBounds_univ (weightedDiffQuotDensityCLM a V u₀)
-          (weightedDiffQuotDensityCLM a V (v_seq K - u₀)) +
-        musielakModularFDeriv hdV h.hg_lo h.hg_le
-          (hasUniformSimonenkoBounds_weightedDiag h hV.1) (weightedDiagDensityCLM a V u₀)
-          (weightedDiagDensityCLM a V (v_seq K - u₀)) := rfl
-    have hvk_lt : I (v_seq K) < c_inf + 1 / ((φ K : ℝ) + 1) := hu_seq (φ K)
-    change I u₀ ≤ c_inf + ε
-    dsimp only [I] at hvk_lt ⊢
-    rw [hIu0]
-    rw [hIk] at hvk_lt
-    dsimp only [Function.comp_def] at hK_Fb ⊢
-    linarith [hK_Λ.1, hK_Fb.2, hK_inv]
-  have his_min : IsMinOn I Set.univ u₀ := fun w _ ↦ hIu0_le.trans (ciInf_le hbdd_below w)
-  have hsol_u0 : IsWeakSolution a V p b u₀ :=
-    (fderiv_energyFunctional_eq_zero_iff h hs_hi hbf ha1 hV.1 hexp b u₀).1
-      (his_min.isLocalMin Filter.univ_mem).fderiv_eq_zero
-  -- Step 2: Construct radial Lipschitz tent v_test ∈ E on B_{r₀}(x₀) with I(t • v_test) < 0
+  exact (energyFunctional_eq_modular_diff h hs_hi hbf ha1 hV₁ hexp b v).1
+
+/-- Local ball positivity `AssumesWeightBPos` implies the minimal variational test-function
+condition `AssumesWeightBVar` via a radial Lipschitz tent function supported in `B_{r_0}(x_0)`. -/
+theorem assumesWeightBVar_of_weightBPos {d : ℕ} {s : ℝ}
+    {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
+    {gMinus gPlus C₁ C₂ β V₀ : ℝ} {V : EuclideanSpace ℝ (Fin d) → ℝ}
+    (h : AssumesG14 d s Set.univ a gMinus gPlus) (hs_hi : s * gPlus < (d : ℝ))
+    (hbf : AssumesBf Set.univ (twoPointNFunctionOfDensity a) C₁ C₂)
+    (ha1 : TwoPointA1 d Set.univ (twoPointNFunctionOfDensity a) β)
+    (hV₁ : AssumesV1 V V₀)
+    {p δ : EuclideanSpace ℝ (Fin d) → ℝ} {pMinus pPlus δMinus δPlus : ℝ}
+    (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
+    [Fact (IsGenNFunction (uncurryTwoPoint (twoPointNFunctionOfDensity a)))]
+    [Fact (IsGenNFunction (weightedDiagNFunction V (twoPointNFunctionOfDensity a)))]
+    [Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))]
+    [Fact (IsGenNFunction (varPowerNFunction (conjExpVar δ)))]
+    {b : MusielakOrliczSpace ℝ (varPowerNFunction (conjExpVar δ)) volume}
+    (hb_pos : AssumesWeightBPos V δ b) :
+    AssumesWeightBVar s a V p b := by
   obtain ⟨x₀, r₀, b₀, hr₀_pos, hb₀_pos, hV_int, hb_lb⟩ := hb_pos
   let B_cl : Set (EuclideanSpace ℝ (Fin d)) := Metric.closedBall x₀ r₀
   let φ_fn : EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ max 0 (1 - r₀⁻¹ * ‖x - x₀‖)
@@ -618,16 +532,16 @@ theorem thm_weak_solution_exists {d : ℕ} {s : ℝ}
       (integrable_indicator_iff isClosed_closedBall.measurableSet).2 (hV_int.const_mul C₂)
     have hmeas_fn : AEStronglyMeasurable
         (fun x ↦ V x * diagTrace (twoPointNFunctionOfDensity a) x ‖φ_fn x‖) volume :=
-      (hV.1.1.mul (h.isGenNFunction_univ.diagTrace.measurable_comp
+      (hV₁.1.mul (h.isGenNFunction_univ.diagTrace.measurable_comp
         hφ_lip.continuous.norm.measurable)).aestronglyMeasurable
     have hint_φ : Integrable
         (fun x ↦ V x * diagTrace (twoPointNFunctionOfDensity a) x ‖φ_fn x‖) volume := by
       refine hmaj.mono' hmeas_fn (Eventually.of_forall fun x ↦ ?_)
       have hNx := h.isGenNFunction_univ.diagTrace.isNFunction x
-      rw [Real.norm_of_nonneg (mul_nonneg (hV.1.pos x).le (hNx.nonneg _))]
+      rw [Real.norm_of_nonneg (mul_nonneg (hV₁.pos x).le (hNx.nonneg _))]
       by_cases hxB : x ∈ B_cl
       · rw [Set.indicator_of_mem hxB, mul_comm C₂ (V x)]
-        refine mul_le_mul_of_nonneg_left ?_ (hV.1.pos x).le
+        refine mul_le_mul_of_nonneg_left ?_ (hV₁.pos x).le
         have hle1 : ‖φ_fn x‖ ≤ 1 := by
           rw [Real.norm_of_nonneg (hφ_nn_le1 x).1]; exact (hφ_nn_le1 x).2
         exact (hNx.strictMonoOn_Ici.monotoneOn (norm_nonneg _) zero_le_one hle1).trans
@@ -635,17 +549,21 @@ theorem thm_weak_solution_exists {d : ℕ} {s : ℝ}
       · rw [Set.indicator_of_notMem hxB, hφ_zero_out x hxB, norm_zero, hNx.map_zero, mul_zero]
     exact hint_φ.congr (hw_coe.symm.mono fun x hx ↦ by dsimp only; rw [hx])
   obtain ⟨v_test, hv_test_eq⟩ :=
-    (mem_range_toFractionalMusielakSobolevCLM_iff h hV.1 w_sob).2 hw_V_int
+    (mem_range_toFractionalMusielakSobolevCLM_iff h hV₁ w_sob).2 hw_V_int
   have hv_coe : (⇑v_test : EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[volume] φ_fn := by
-    have h1 : ⇑(toFractionalMusielakSobolevCLM hV.1 v_test) =ᵐ[volume] ⇑v_test := by
-      simpa [Measure.restrict_univ] using coeFn_toFractionalMusielakSobolevCLM hV.1 v_test
+    have h1 : ⇑(toFractionalMusielakSobolevCLM hV₁ v_test) =ᵐ[volume] ⇑v_test := by
+      simpa [Measure.restrict_univ] using coeFn_toFractionalMusielakSobolevCLM hV₁ v_test
     rw [hv_test_eq] at h1
     exact h1.symm.trans hw_coe
-  let K_pos : ℝ := ∫ x, (p x)⁻¹ * b x * |v_test x| ^ p x ∂volume
-  have hFb_v_int := (energyFunctional_eq_modular_diff h hs_hi hbf ha1 hV.1 hexp b v_test).1
+  have hv_b_nn : ∀ᵐ x ∂volume, v_test x ≠ 0 → 0 ≤ b x := by
+    filter_upwards [hv_coe, ae_imp_of_ae_restrict hb_lb] with x hxv hxb hne
+    rw [hxv] at hne
+    by_cases hxB : x ∈ B_cl
+    · exact hb₀_pos.le.trans (hxb hxB)
+    · exact absurd (hφ_zero_out x hxB) hne
+  have hFb_v_int := energyFunctional_b_integrable h hs_hi hbf ha1 hV₁ hexp b v_test
   have hae_nonneg_v : ∀ᵐ x ∂volume, 0 ≤ (p x)⁻¹ * b x * |v_test x| ^ p x := by
-    have hb_imp := ae_imp_of_ae_restrict hb_lb
-    filter_upwards [hv_coe, hb_imp] with x hxv hxb
+    filter_upwards [hv_coe, ae_imp_of_ae_restrict hb_lb] with x hxv hxb
     rw [hxv]
     by_cases hxB : x ∈ B_cl
     · have hbx : 0 ≤ b x := hb₀_pos.le.trans (hxb hxB)
@@ -653,7 +571,7 @@ theorem thm_weak_solution_exists {d : ℕ} {s : ℝ}
         (Real.rpow_nonneg (abs_nonneg _) _)
     · rw [hφ_zero_out x hxB, abs_zero,
         Real.zero_rpow (zero_lt_one.trans (hexp.hp_gt_one x)).ne', mul_zero]
-  have hK_pos_gt0 : 0 < K_pos := by
+  have hK_pos_gt0 : 0 < ∫ x, (p x)⁻¹ * b x * |v_test x| ^ p x ∂volume := by
     let B_half : Set (EuclideanSpace ℝ (Fin d)) := Metric.ball x₀ (r₀ / 2)
     have hB_half_sub : B_half ⊆ B_cl :=
       (Metric.ball_subset_ball (half_le_self hr₀_pos.le)).trans Metric.ball_subset_closedBall
@@ -694,8 +612,184 @@ theorem thm_weak_solution_exists {d : ℕ} {s : ℝ}
     calc 0 < volume.real B_half * c_min := mul_pos hvol_pos hc_min_pos
       _ = ∫ x, B_half.indicator (fun _ ↦ c_min) x ∂volume := by
           rw [integral_indicator measurableSet_ball, setIntegral_const, smul_eq_mul]
-      _ ≤ K_pos := integral_mono_ae hmin_int hFb_v_int hle_ind
-  -- Step 3: Choose small t₀ ∈ (0, 1) so I(t₀ • v_test) < 0, hence I(u₀) < 0 and u₀ ≠ 0
+      _ ≤ ∫ x, (p x)⁻¹ * b x * |v_test x| ^ p x ∂volume :=
+          integral_mono_ae hmin_int hFb_v_int hle_ind
+  exact ⟨v_test, hv_b_nn, hK_pos_gt0⟩
+
+/-- Negative-energy formulation of `Theorem 1.6` (`main.tex:396-398`, `1305-1315`): if
+there exists `v ∈ \mathbb{E}` with `energyFunctional a V p b v < 0`, then `energyFunctional`
+attains its negative global minimum at a nontrivial weak solution `u₀ ∈ \mathbb{E} \setminus \{0\}`.
+-/
+theorem thm_weak_solution_exists_of_neg_energy {d : ℕ} {s : ℝ}
+    {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
+    {gMinus gPlus C₁ C₂ β V₀ : ℝ} {V : EuclideanSpace ℝ (Fin d) → ℝ}
+    (h : AssumesG14 d s Set.univ a gMinus gPlus) (hs_hi : s * gPlus < (d : ℝ))
+    (hbf : AssumesBf Set.univ (twoPointNFunctionOfDensity a) C₁ C₂)
+    (ha1 : TwoPointA1 d Set.univ (twoPointNFunctionOfDensity a) β)
+    (hV : AssumesV12 V V₀)
+    {p δ : EuclideanSpace ℝ (Fin d) → ℝ} {pMinus pPlus δMinus δPlus : ℝ}
+    (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
+    [Fact (IsGenNFunction (uncurryTwoPoint (twoPointNFunctionOfDensity a)))]
+    [Fact (IsGenNFunction (weightedDiagNFunction V (twoPointNFunctionOfDensity a)))]
+    [Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))]
+    [Fact (IsGenNFunction (varPowerNFunction (conjExpVar δ)))]
+    (b : MusielakOrliczSpace ℝ (varPowerNFunction (conjExpVar δ)) volume)
+    (hv_neg : ∃ v : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V,
+      energyFunctional a V p b v < 0) :
+    ∃ u₀ : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V,
+      u₀ ≠ 0 ∧
+      energyFunctional a V p b u₀ < 0 ∧
+      IsMinOn (energyFunctional a V p b) Set.univ u₀ ∧
+      IsWeakSolution a V p b u₀ := by
+  have : Fact (IsGenNFunction (genNFunctionOfDensity (uncurryTwoPoint a))) :=
+    ⟨h.isGenNFunctionDensity_univ.isGenNFunction⟩
+  let hdV := isGenNFunctionDensity_weightedDiagDensity h hV.1
+  have : Fact (IsGenNFunction (genNFunctionOfDensity (weightedDiagDensity V a))) :=
+    ⟨hdV.isGenNFunction⟩
+  have : Fact (IsGenNFunction (varPowerNFunction p)) := ⟨hexp.density_p.1.isGenNFunction⟩
+  let I := energyFunctional (d := d) (s := s) a V p b
+  -- Step 1: Global infimum `c_inf = ⨅ v, I v` is achieved at some `u₀ ∈ E`
+  obtain ⟨hcoercive, _, hbdd_below⟩ := lemv1_coercive h hs_hi hbf ha1 hV.1 hexp b
+  let c_inf : ℝ := ⨅ v : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V, I v
+  have hex_min_seq : ∀ n : ℕ,
+      ∃ w : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V,
+        I w < c_inf + 1 / ((n : ℝ) + 1) := fun n ↦
+    exists_lt_of_ciInf_lt (lt_add_of_pos_right c_inf (by positivity))
+  choose u_seq hu_seq using hex_min_seq
+  obtain ⟨R_m, hR_m_pos, hR_m⟩ := hcoercive (c_inf + 2)
+  have hu_bdd : ∀ n, ‖u_seq n‖ ≤ R_m := fun n ↦ by
+    by_contra hgt; push Not at hgt
+    have hge := hR_m (u_seq n) hgt.le
+    have hlt := hu_seq n
+    have h1 : 1 / ((n : ℝ) + 1) ≤ 1 := div_le_one_of_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
+      (by positivity)
+    linarith
+  obtain ⟨u₀, φ, hφ, hw⟩ := WeightedFractionalMusielakSobolev.exists_subseq_weak_tendsto
+    h.hg_lo h.hg_le h.hasUniformScalingBounds_univ
+    (hasUniformScalingBounds_weightedDiag h hV.1) ⟨R_m, hu_bdd⟩
+  let v_seq : ℕ → WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V :=
+    fun k ↦ u_seq (φ k)
+  let T_q := problemSubcriticalEmbeddingCLM h hs_hi hbf ha1 hV.1 hexp
+  have hFb_lim := tendsto_reaction_modular_diff h hs_hi hbf ha1 hV hexp b
+    ⟨R_m, fun k ↦ hu_bdd (φ k)⟩ hw
+  let Λ_JV : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V →L[ℝ] ℝ :=
+    ((musielakModularFDeriv h.isGenNFunctionDensity_univ h.hg_lo h.hg_le
+        h.hasUniformSimonenkoBounds_univ (weightedDiffQuotDensityCLM a V u₀)).comp
+          (weightedDiffQuotDensityCLM a V)) +
+      ((musielakModularFDeriv hdV h.hg_lo h.hg_le
+        (hasUniformSimonenkoBounds_weightedDiag h hV.1) (weightedDiagDensityCLM a V u₀)).comp
+          (weightedDiagDensityCLM a V))
+  have hΛ_lim : Tendsto (fun k ↦ Λ_JV (v_seq k - u₀)) atTop (𝓝 0) := by
+    have hcont : Continuous (fun w : WeakSpace ℝ
+        (WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V) ↦
+        (topDualPairing ℝ
+          (WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V)).flip w Λ_JV) :=
+      WeakBilin.eval_continuous _ Λ_JV
+    have h1 : Tendsto (fun k ↦ Λ_JV (v_seq k)) atTop (𝓝 (Λ_JV u₀)) :=
+      (hcont.tendsto (toWeakSpace ℝ _ u₀)).comp hw
+    simpa [map_sub, sub_self] using h1.sub_const (Λ_JV u₀)
+  have hIu0_le : I u₀ ≤ c_inf := by
+    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+    have hinv0 : Tendsto (fun k : ℕ ↦ 1 / ((φ k : ℝ) + 1)) atTop (𝓝 0) :=
+      (tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds) :
+        Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) atTop (𝓝 0)).comp hφ.tendsto_atTop
+    obtain ⟨K, ⟨hK_Λ, hK_Fb⟩, hK_inv⟩ := (((Metric.tendsto_nhds.1 hΛ_lim (ε / 3)
+      (by positivity)).and
+      (Metric.tendsto_nhds.1 hFb_lim (ε / 3) (by positivity))).and
+      (hinv0.eventually (Iio_mem_nhds (show 0 < ε / 3 by positivity)))).exists
+    rw [Real.dist_eq, sub_zero, abs_lt] at hK_Λ
+    rw [Real.dist_eq, abs_lt] at hK_Fb
+    have hsubg1 := musielakModularFDeriv_le_sub_musielakIntegral h.isGenNFunctionDensity_univ
+      h.hg_lo h.hg_le h.hasUniformSimonenkoBounds_univ (weightedDiffQuotDensityCLM a V u₀)
+      (weightedDiffQuotDensityCLM a V (v_seq K))
+    have hsubg2 := musielakModularFDeriv_le_sub_musielakIntegral hdV h.hg_lo h.hg_le
+      (hasUniformSimonenkoBounds_weightedDiag h hV.1) (weightedDiagDensityCLM a V u₀)
+      (weightedDiagDensityCLM a V (v_seq K))
+    rw [← map_sub] at hsubg1 hsubg2
+    have hIk := (energyFunctional_eq_modular_diff h hs_hi hbf ha1 hV.1 hexp b (v_seq K)).2
+    have hIu0 := (energyFunctional_eq_modular_diff h hs_hi hbf ha1 hV.1 hexp b u₀).2
+    have hΛ_val : Λ_JV (v_seq K - u₀) =
+        musielakModularFDeriv h.isGenNFunctionDensity_univ h.hg_lo h.hg_le
+          h.hasUniformSimonenkoBounds_univ (weightedDiffQuotDensityCLM a V u₀)
+          (weightedDiffQuotDensityCLM a V (v_seq K - u₀)) +
+        musielakModularFDeriv hdV h.hg_lo h.hg_le
+          (hasUniformSimonenkoBounds_weightedDiag h hV.1) (weightedDiagDensityCLM a V u₀)
+          (weightedDiagDensityCLM a V (v_seq K - u₀)) := rfl
+    have hvk_lt : I (v_seq K) < c_inf + 1 / ((φ K : ℝ) + 1) := hu_seq (φ K)
+    change I u₀ ≤ c_inf + ε
+    dsimp only [I] at hvk_lt ⊢
+    rw [hIu0]
+    rw [hIk] at hvk_lt
+    linarith [hK_Λ.1, hK_Fb.2, hK_inv]
+  have his_min : IsMinOn I Set.univ u₀ := fun w _ ↦ hIu0_le.trans (ciInf_le hbdd_below w)
+  have hsol_u0 : IsWeakSolution a V p b u₀ :=
+    (fderiv_energyFunctional_eq_zero_iff h hs_hi hbf ha1 hV.1 hexp b u₀).1
+      (his_min.isLocalMin Filter.univ_mem).fderiv_eq_zero
+  obtain ⟨w_t, hw_t_lt⟩ := hv_neg
+  have hIu0_lt0 : I u₀ < 0 := (his_min (mem_univ w_t)).trans_lt hw_t_lt
+  have hI0_eq0 : I 0 = 0 := by
+    have hae0 : (⇑(0 : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V))
+        =ᵐ[volume] 0 := by
+      simpa [Measure.restrict_univ] using WeightedFractionalMusielakSobolev.coeFn_zero
+        (d := d) (s := s) (G := twoPointNFunctionOfDensity a) (V := V)
+    dsimp only [I]
+    rw [energyFunctional_def]
+    have h1 : fracGagliardoIntegral d s (twoPointNFunctionOfDensity a) Set.univ
+        ⇑(0 : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V) = 0 := by
+      rw [fracGagliardoIntegral_congr_ae s _ WeightedFractionalMusielakSobolev.coeFn_zero,
+        fracGagliardoIntegral_def, fracDiffQuot_zero, musielakIntegral_def]
+      exact integral_eq_zero_of_ae (Eventually.of_forall fun z ↦ by
+        dsimp only
+        rw [Pi.zero_apply, norm_zero, (h.isGenNFunction_univ.isNFunction z).map_zero])
+    have h2 : ∫ x, V x * diagTrace (twoPointNFunctionOfDensity a) x
+        ‖(0 : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V) x‖ ∂volume =
+        0 := integral_eq_zero_of_ae (hae0.mono fun x hx ↦ by
+          dsimp only; rw [hx, Pi.zero_apply, norm_zero,
+            (h.isGenNFunction_univ.diagTrace.isNFunction x).map_zero, mul_zero])
+    have h3 : ∫ x, (p x)⁻¹ * b x *
+        |(0 : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V) x| ^ p x
+        ∂volume = 0 := integral_eq_zero_of_ae (hae0.mono fun x hx ↦ by
+          dsimp only; rw [hx, Pi.zero_apply, abs_zero,
+            Real.zero_rpow (zero_lt_one.trans (hexp.hp_gt_one x)).ne', mul_zero])
+    rw [h1, h2, h3, add_zero, sub_zero]
+  have hu0_ne0 : u₀ ≠ 0 := fun h0 ↦ by rw [h0, hI0_eq0] at hIu0_lt0; exact lt_irrefl 0 hIu0_lt0
+  exact ⟨u₀, hu0_ne0, hIu0_lt0, his_min, hsol_u0⟩
+
+/-- `Theorem 1.6` (`main.tex:396-398`, proved at `main.tex:1305-1315`): under `(g_1)-(g_5)`,
+`(\mathcal{B}_f)`, `(A_1)`, `s * g^+ < d`, `(V_1)-(V_2)`, `AssumesProblemExponents`, and the
+minimal variational test-function condition `AssumesWeightBVar` (`(B)` plus a test function
+`v ∈ \mathbb{E}` with `b ≥ 0` a.e. on `{v ≠ 0}` and `∫ (b(x)/p(x)) |v(x)|^{p(x)} dx > 0`),
+Problem `(\mathcal{P})` admits a nontrivial weak solution `u₀ ∈ \mathbb{E} \setminus \{0\}`
+attaining the negative global minimum of `energyFunctional`. -/
+theorem thm_weak_solution_exists {d : ℕ} {s : ℝ}
+    {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
+    {gMinus gPlus C₁ C₂ β V₀ : ℝ} {V : EuclideanSpace ℝ (Fin d) → ℝ}
+    (h : AssumesG14 d s Set.univ a gMinus gPlus) (hs_hi : s * gPlus < (d : ℝ))
+    (hbf : AssumesBf Set.univ (twoPointNFunctionOfDensity a) C₁ C₂)
+    (ha1 : TwoPointA1 d Set.univ (twoPointNFunctionOfDensity a) β)
+    (hV : AssumesV12 V V₀)
+    {p δ : EuclideanSpace ℝ (Fin d) → ℝ} {pMinus pPlus δMinus δPlus : ℝ}
+    (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
+    [Fact (IsGenNFunction (uncurryTwoPoint (twoPointNFunctionOfDensity a)))]
+    [Fact (IsGenNFunction (weightedDiagNFunction V (twoPointNFunctionOfDensity a)))]
+    [Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))]
+    [Fact (IsGenNFunction (varPowerNFunction (conjExpVar δ)))]
+    (b : MusielakOrliczSpace ℝ (varPowerNFunction (conjExpVar δ)) volume)
+    (hb_var : AssumesWeightBVar s a V p b) :
+    ∃ u₀ : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V,
+      u₀ ≠ 0 ∧
+      energyFunctional a V p b u₀ < 0 ∧
+      IsMinOn (energyFunctional a V p b) Set.univ u₀ ∧
+      IsWeakSolution a V p b u₀ := by
+  obtain ⟨v_test, hv_nonneg, hK_pos_gt0⟩ := hb_var
+  let K_pos : ℝ := ∫ x, (p x)⁻¹ * b x * |v_test x| ^ p x ∂volume
+  have hFb_v_int := energyFunctional_b_integrable h hs_hi hbf ha1 hV.1 hexp b v_test
+  have hae_nonneg_v : ∀ᵐ x ∂volume, 0 ≤ (p x)⁻¹ * b x * |v_test x| ^ p x := by
+    filter_upwards [hv_nonneg] with x hxb
+    by_cases hvx : v_test x = 0
+    · rw [hvx, abs_zero, Real.zero_rpow (zero_lt_one.trans (hexp.hp_gt_one x)).ne', mul_zero]
+    · exact mul_nonneg (mul_nonneg (inv_nonneg.2 (zero_lt_one.trans (hexp.hp_gt_one x)).le)
+        (hxb hvx)) (Real.rpow_nonneg (abs_nonneg _) _)
   let A_mod : ℝ := fracGagliardoIntegral d s (twoPointNFunctionOfDensity a) Set.univ v_test +
     ∫ x, V x * diagTrace (twoPointNFunctionOfDensity a) x ‖v_test x‖ ∂volume
   have hA_mod_nn : 0 ≤ A_mod := add_nonneg
@@ -768,7 +862,7 @@ theorem thm_weak_solution_exists {d : ℕ} {s : ℝ}
     have hsm : ⇑w_t =ᵐ[volume] t₀ • ⇑v_test :=
       (ae_imp_of_ae_restrict
         (WeightedFractionalMusielakSobolev.coeFn_smul t₀ v_test)).mono fun x hx ↦ hx (mem_univ x)
-    have hi_t := (energyFunctional_eq_modular_diff h hs_hi hbf ha1 hV.1 hexp b w_t).1
+    have hi_t := energyFunctional_b_integrable h hs_hi hbf ha1 hV.1 hexp b w_t
     rw [show K_pos = ∫ x, (p x)⁻¹ * b x * |v_test x| ^ p x ∂volume from rfl, ← integral_const_mul]
     refine integral_mono_ae (hFb_v_int.const_mul _) hi_t ?_
     filter_upwards [hsm, hae_nonneg_v] with x hx hnn
@@ -780,7 +874,7 @@ theorem thm_weak_solution_exists {d : ℕ} {s : ℝ}
         ≤ t₀ ^ p x * ((p x)⁻¹ * b x * |v_test x| ^ p x) :=
           mul_le_mul_of_nonneg_right hrp hnn
       _ = (p x)⁻¹ * b x * (t₀ ^ p x * |v_test x| ^ p x) := by ring
-  have hIt₀_lt : I w_t < 0 := by
+  have hIt₀_lt : energyFunctional a V p b w_t < 0 := by
     have ht_pow : t₀ ^ (gMinus - pPlus) ≤ K_pos / (2 * (A_mod + 1)) := by
       have hr := Real.rpow_le_rpow ht₀_pos.le (min_le_right _ _) hgap.le
       rwa [← Real.rpow_mul (by positivity), one_div_mul_cancel hgap.ne', Real.rpow_one] at hr
@@ -800,7 +894,7 @@ theorem thm_weak_solution_exists {d : ℕ} {s : ℝ}
           = t₀ ^ pPlus * (A_mod * t₀ ^ (gMinus - pPlus) - K_pos) := by ring
         _ < t₀ ^ pPlus * 0 := mul_lt_mul_of_pos_left (by linarith) ht_p_pos
         _ = 0 := mul_zero _
-    dsimp only [I, A_mod] at hJG_scale hJV_scale hFb_scale hstrict ⊢
+    dsimp only [A_mod] at hJG_scale hJV_scale hFb_scale hstrict ⊢
     rw [energyFunctional_def]
     linarith [add_mul (fracGagliardoIntegral d s (twoPointNFunctionOfDensity a) Set.univ ⇑v_test)
       (∫ x, V x * diagTrace (twoPointNFunctionOfDensity a) x ‖v_test x‖ ∂volume) (t₀ ^ gMinus),
@@ -808,36 +902,33 @@ theorem thm_weak_solution_exists {d : ℕ} {s : ℝ}
         (fracGagliardoIntegral d s (twoPointNFunctionOfDensity a) Set.univ ⇑v_test),
       mul_comm (t₀ ^ gMinus)
         (∫ x, V x * diagTrace (twoPointNFunctionOfDensity a) x ‖v_test x‖ ∂volume)]
-  have hIu0_lt0 : I u₀ < 0 := (his_min (mem_univ w_t)).trans_lt hIt₀_lt
-  have hI0_eq0 : I 0 = 0 := by
-    have hae0 : (⇑(0 : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V))
-        =ᵐ[volume] 0 := by
-      simpa [Measure.restrict_univ] using WeightedFractionalMusielakSobolev.coeFn_zero
-        (d := d) (s := s) (G := twoPointNFunctionOfDensity a) (V := V)
-    dsimp only [I]
-    rw [energyFunctional_def]
-    have h1 : fracGagliardoIntegral d s (twoPointNFunctionOfDensity a) Set.univ
-        ⇑(0 : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V) = 0 := by
-      rw [fracGagliardoIntegral_congr_ae s _ WeightedFractionalMusielakSobolev.coeFn_zero,
-        fracGagliardoIntegral_def, fracDiffQuot_zero, musielakIntegral_def]
-      exact integral_eq_zero_of_ae (Eventually.of_forall fun z ↦ by
-        dsimp only
-        rw [Pi.zero_apply, norm_zero, (h.isGenNFunction_univ.isNFunction z).map_zero])
-    have h2 : ∫ x, V x * diagTrace (twoPointNFunctionOfDensity a) x
-        ‖(0 : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V) x‖ ∂volume =
-        0 := integral_eq_zero_of_ae (hae0.mono fun x hx ↦ by
-          dsimp only; rw [hx, Pi.zero_apply, norm_zero,
-            (h.isGenNFunction_univ.diagTrace.isNFunction x).map_zero, mul_zero])
-    have h3 : ∫ x, (p x)⁻¹ * b x *
-        |(0 : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V) x| ^ p x
-        ∂volume = 0 := integral_eq_zero_of_ae (hae0.mono fun x hx ↦ by
-          dsimp only; rw [hx, Pi.zero_apply, abs_zero,
-            Real.zero_rpow (zero_lt_one.trans (hexp.hp_gt_one x)).ne', mul_zero])
-    rw [h1, h2, h3, add_zero, sub_zero]
-  have hu0_ne0 : u₀ ≠ 0 := fun h0 ↦ by rw [h0, hI0_eq0] at hIu0_lt0; exact lt_irrefl 0 hIu0_lt0
-  exact ⟨u₀, hu0_ne0, hIu0_lt0, his_min, hsol_u0⟩
+  exact thm_weak_solution_exists_of_neg_energy h hs_hi hbf ha1 hV hexp b ⟨w_t, hIt₀_lt⟩
 
-/-- Intended-domain joint non-vacuity check for `thm_weak_solution_exists` (`Theorem \ref{thmv}`):
+/-- Local ball-positivity specialization of `thm_weak_solution_exists` (`AssumesWeightBPos`). -/
+theorem thm_weak_solution_exists_of_weightBPos {d : ℕ} {s : ℝ}
+    {a : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
+    {gMinus gPlus C₁ C₂ β V₀ : ℝ} {V : EuclideanSpace ℝ (Fin d) → ℝ}
+    (h : AssumesG14 d s Set.univ a gMinus gPlus) (hs_hi : s * gPlus < (d : ℝ))
+    (hbf : AssumesBf Set.univ (twoPointNFunctionOfDensity a) C₁ C₂)
+    (ha1 : TwoPointA1 d Set.univ (twoPointNFunctionOfDensity a) β)
+    (hV : AssumesV12 V V₀)
+    {p δ : EuclideanSpace ℝ (Fin d) → ℝ} {pMinus pPlus δMinus δPlus : ℝ}
+    (hexp : AssumesProblemExponents s gMinus gPlus p δ pMinus pPlus δMinus δPlus)
+    [Fact (IsGenNFunction (uncurryTwoPoint (twoPointNFunctionOfDensity a)))]
+    [Fact (IsGenNFunction (weightedDiagNFunction V (twoPointNFunctionOfDensity a)))]
+    [Fact (IsGenNFunction (varPowerNFunction fun x ↦ δ x * p x))]
+    [Fact (IsGenNFunction (varPowerNFunction (conjExpVar δ)))]
+    (b : MusielakOrliczSpace ℝ (varPowerNFunction (conjExpVar δ)) volume)
+    (hb_pos : AssumesWeightBPos V δ b) :
+    ∃ u₀ : WeightedFractionalMusielakSobolev d s (twoPointNFunctionOfDensity a) V,
+      u₀ ≠ 0 ∧
+      energyFunctional a V p b u₀ < 0 ∧
+      IsMinOn (energyFunctional a V p b) Set.univ u₀ ∧
+      IsWeakSolution a V p b u₀ :=
+  thm_weak_solution_exists h hs_hi hbf ha1 hV hexp b
+    (assumesWeightBVar_of_weightBPos h hs_hi hbf ha1 hV.1 hexp hb_pos)
+
+/-- Intended-domain joint non-vacuity check for `thm_weak_solution_exists` (`Theorem 1.6`):
 concrete choice `d = 2`, `s = 1 / 2`, `g ≡ 3` (`g_* = 6`), `p ≡ 2`, `δ ≡ 3 / 2` (`δ p = 3 < 6`,
 `δ' = 3`), coercive potential `V(x) = 1 + ‖x‖^2`, and indicator weight `b = 1_{B_1(0)}` satisfying
 all hypotheses simultaneously and admitting a nontrivial weak solution. -/
@@ -905,7 +996,7 @@ theorem thmv_nonvacuous :
     hδ_lo := by norm_num
     hδ_le := le_rfl
     hg_le_δp := by norm_num
-    hδp_lt_crit := by norm_num [fracSobolevConjugateExp_def]
+    hδp_le_crit := by norm_num [fracSobolevConjugateExp_def]
     hp_bd := fun _ ↦ ⟨le_rfl, le_rfl⟩
     hδ_bd := fun _ ↦ ⟨le_rfl, le_rfl⟩ }
   have hG_f : Fact (IsGenNFunction (uncurryTwoPoint G)) := ⟨h14.isGenNFunction_univ⟩
@@ -937,7 +1028,7 @@ theorem thmv_nonvacuous :
         with x hx hxB
       rw [hx, Set.indicator_of_mem hxB]⟩
   obtain ⟨u₀, hu₀_ne, _, _, hsol⟩ :=
-    thm_weak_solution_exists h14 (by norm_num) hbf ha1 hV12 hexp b hb_pos
+    thm_weak_solution_exists_of_weightBPos h14 (by norm_num) hbf ha1 hV12 hexp b hb_pos
   exact ⟨h14, by norm_num, hbf, ha1, hV12, hexp, hG_f, hVG_f, hq_f, hc_f, b, hb_pos,
     u₀, hu₀_ne, hsol⟩
 

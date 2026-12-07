@@ -1,5 +1,7 @@
 # Analytical Approximations in Short Times of Exact Operational Solutions to Reaction–Diffusion Problems on Bounded Intervals
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kwassi Anani's paper (`arXiv:2305.12911`, 2023-05-22) on exact operational solutions and short-time analytical approximations for one-dimensional linear reaction–diffusion problems on bounded and unbounded intervals, proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms.
 
 ## Formalization Notes
@@ -47,7 +49,7 @@ A few typographical symbol slips in `template.tex` carry unambiguous mathematica
 - **Title**: *Analytical approximations in short times of exact operational solutions to reaction diffusion problems on bounded intervals*
 - **Author(s)**: Anani Kwassi
 - **Copyright**: Copyright © 2023 Anani Kwassi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.12911 (`arXiv:2305.12911`); arXiv math.AP (2023)
+- **Source**: https://arxiv.org/abs/2305.12911 (`arXiv:2305.12911v1`); arXiv math.AP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

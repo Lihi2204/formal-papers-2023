@@ -60,7 +60,7 @@ of arXiv:2311.12652v1 under standard Lean axioms.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators Gradient InnerProductSpace
@@ -71,7 +71,7 @@ namespace Papers.arxiv_2311_12652
 
 /-- A differentiable scalar function $\Phi : \mathbb{R}^d \to \mathbb{R}$ is $L$-Lipschitz smooth if
 $L > 0$ and $\|\nabla \Phi(x_1) - \nabla \Phi(x_2)\| \le L \|x_1 - x_2\|$ for all $x_1, x_2$. -/
-def IsLipschitzSmoothScalar {d : ℕ} (Φ : EuclideanSpace ℝ (Fin d) → ℝ) (L : ℝ) : Prop :=
+@[expose] def IsLipschitzSmoothScalar {d : ℕ} (Φ : EuclideanSpace ℝ (Fin d) → ℝ) (L : ℝ) : Prop :=
   Differentiable ℝ Φ ∧ 0 < L ∧
     ∀ x₁ x₂ : EuclideanSpace ℝ (Fin d), ‖gradient Φ x₁ - gradient Φ x₂‖ ≤ L * ‖x₁ - x₂‖
 
@@ -91,7 +91,7 @@ theorem IsLipschitzSmoothScalar.continuous {d : ℕ}
 /-- A differentiable vector-valued function $g : \mathbb{R}^d \to \mathbb{R}^{d_g}$ is $L$-Lipschitz
 smooth if $L > 0$ and $\|(\mathrm{D}g(x_1))^\dagger - (\mathrm{D}g(x_2))^\dagger\| \le
 L \|x_1 - x_2\|$ for all $x_1, x_2$. -/
-def IsLipschitzSmoothVec {d d_g : ℕ}
+@[expose] def IsLipschitzSmoothVec {d d_g : ℕ}
     (g : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d_g)) (L : ℝ) : Prop :=
   Differentiable ℝ g ∧ 0 < L ∧
     ∀ x₁ x₂ : EuclideanSpace ℝ (Fin d),
@@ -106,7 +106,7 @@ theorem IsLipschitzSmoothVec.continuous_adjointJacobian {d d_g : ℕ}
 
 /-- A mapping $\Phi : E \to F$ between seminormed groups is $B$-Lipschitz if $B > 0$ and
 $\|\Phi(x_1) - \Phi(x_2)\| \le B \|x_1 - x_2\|$ for all $x_1, x_2$. -/
-def IsLipschitzFun {E F : Type*} [SeminormedAddCommGroup E] [SeminormedAddCommGroup F]
+@[expose] def IsLipschitzFun {E F : Type*} [SeminormedAddCommGroup E] [SeminormedAddCommGroup F]
     (Φ : E → F) (B : ℝ) : Prop :=
   0 < B ∧ ∀ x₁ x₂ : E, ‖Φ x₁ - Φ x₂‖ ≤ B * ‖x₁ - x₂‖
 
@@ -135,7 +135,7 @@ $B$-mean-squared Lipschitz if $B > 0$, $\|\Phi(x_1; \cdot) - \Phi(x_2; \cdot)\|^
 $\mu$-integrable, and
 $\int_\Omega \|\Phi(x_1; \omega) - \Phi(x_2; \omega)\|^2 \,\mathrm{d}\mu(\omega) \le
 B^2 \|x_1 - x_2\|^2$ for all $x_1, x_2$. -/
-def IsMeanSquaredLipschitz {Ω E F : Type*} [MeasurableSpace Ω]
+@[expose] def IsMeanSquaredLipschitz {Ω E F : Type*} [MeasurableSpace Ω]
     [SeminormedAddCommGroup E] [SeminormedAddCommGroup F]
     (μ : Measure Ω) (Φ : E → Ω → F) (B : ℝ) : Prop :=
   0 < B ∧
@@ -509,7 +509,7 @@ def phiSmoothConst (L_h B_f L_g B_g L_f : ℝ) : ℝ := L_h + B_f * L_g + B_g ^ 
 
 /-- Unfolding lemma for `phiSmoothConst`. -/
 theorem phiSmoothConst_def (L_h B_f L_g B_g L_f : ℝ) :
-    phiSmoothConst L_h B_f L_g B_g L_f = L_h + B_f * L_g + B_g ^ 2 * L_f := rfl
+    phiSmoothConst L_h B_f L_g B_g L_f = L_h + B_f * L_g + B_g ^ 2 * L_f := by rfl
 
 /-- Positivity of `phiSmoothConst` under positive component constants. -/
 theorem phiSmoothConst_pos {L_h B_f L_g B_g L_f : ℝ}
@@ -724,18 +724,21 @@ def IsEpsStationaryPoint {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
   Integrable (fun ω ↦ ‖gradient Φ (x ω)‖ ^ 2) μ ∧ (∫ ω, ‖gradient Φ (x ω)‖ ^ 2 ∂μ) ≤ ε
 
 /-- Unfolding lemma for `IsEpsStationaryPoint`. -/
-@[simp] theorem isEpsStationaryPoint_iff {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
+theorem isEpsStationaryPoint_iff {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     (μ : Measure Ω) (Φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : Ω → EuclideanSpace ℝ (Fin d)) (ε : ℝ) :
     IsEpsStationaryPoint μ Φ x ε ↔
-      Integrable (fun ω ↦ ‖gradient Φ (x ω)‖ ^ 2) μ ∧ (∫ ω, ‖gradient Φ (x ω)‖ ^ 2 ∂μ) ≤ ε :=
-  Iff.rfl
+      Integrable (fun ω ↦ ‖gradient Φ (x ω)‖ ^ 2) μ ∧ (∫ ω, ‖gradient Φ (x ω)‖ ^ 2 ∂μ) ≤ ε := by
+  rfl
 
 /-- Total sample complexity $K b T$ across $K$ clients with batch size $b$ over $T$ iterations. -/
 def totalSampleComplexity (K b T : ℕ) : ℕ := K * b * T
 
 /-- Per-client sample complexity $b T$ with batch size $b$ over $T$ iterations. -/
 def clientSampleComplexity (b T : ℕ) : ℕ := b * T
+
+/-- Unfolding lemma for `clientSampleComplexity`. -/
+theorem clientSampleComplexity_def (b T : ℕ) : clientSampleComplexity b T = b * T := by rfl
 
 /-- Total sample complexity factors as $K$ times the per-client sample complexity. -/
 @[simp] theorem totalSampleComplexity_eq_mul_clientSampleComplexity (K b T : ℕ) :
@@ -746,6 +749,6 @@ def clientSampleComplexity (b T : ℕ) : ℕ := b * T
 def commRounds (T I : ℕ) : ℕ := T / I
 
 /-- Unfolding lemma for `commRounds`. -/
-@[simp] theorem commRounds_def (T I : ℕ) : commRounds T I = T / I := rfl
+theorem commRounds_def (T I : ℕ) : commRounds T I = T / I := by rfl
 
 end Papers.arxiv_2311_12652

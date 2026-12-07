@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Yumoto, Tatsuhiro Misumi, "Equivalence
-   of lattice operators and graph matrices", arXiv:2311.11320 (v1),
-   https://arxiv.org/abs/2311.11320v1, DOI: https://doi.org/10.1093/ptep/ptae009. Original paper
+   of lattice operators and graph matrices", arXiv:2311.11320 (v3),
+   https://arxiv.org/abs/2311.11320v3, DOI: https://doi.org/10.1093/ptep/ptae009. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 This module formalizes the one-dimensional anti-symmetrized adjacency diagonalization and Betti
 number bounds on `Digraph.directedCycle N` ($D_{\mathrm{c}}$) and `Digraph.orientedPath N`
 ($D_{\mathrm{p}}$) from Jun Yumoto and Tatsuhiro Misumi, *"Equivalence of lattice operators and
-graph matrices"* (`arXiv:2311.11320v1`), under standard Lean axioms: real-complex rank/nullity
+graph matrices"* (`arXiv:2311.11320v3`), under standard Lean axioms: real-complex rank/nullity
 invariance, unitary Fourier and discrete-sine diagonalizations, zero-mode parity counts,
 first-Betti lower bounds, special-parity Betti-sum equalities, and universal one-dimensional
 kernel upper bounds.

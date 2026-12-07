@@ -17,7 +17,7 @@ public import Papers.arxiv_2301_13587.CofibrationObstruction
 
 Provides graph invariants based on long degree-2 cycle chains and attached odd cycles used in
 Proposition 3.2 and Corollary 3.3 of Goyal and Santhanam,
-*Cofibration category structures on the category of graphs* (`arXiv:2301.13587v1`).
+*Cofibration category structures on the category of graphs* (`arXiv:2301.13587v2`).
 
 ## Main Results
 
@@ -32,7 +32,7 @@ Proposition 3.2 and Corollary 3.3 of Goyal and Santhanam,
   4-way cycle hubs on distinct or self-looped attachment vertices.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_13587
 
@@ -44,7 +44,7 @@ namespace FinSymGraph
 
 /-- `HasLongCycleHub4 G k` holds when `G` has a vertex `h` adjacent to 4 distinct vertices, each
 starting a cycle chain of length `k + 1`. -/
-def HasLongCycleHub4 (G : FinSymGraph) (k : ℕ) : Prop :=
+@[expose] def HasLongCycleHub4 (G : FinSymGraph) (k : ℕ) : Prop :=
   ∃ (h : G.V) (v : Fin 4 → G.V), Function.Injective v ∧
     (∀ i, G.Adj h (v i)) ∧ (∀ i, HasCycleChain G k (v i))
 
@@ -64,7 +64,7 @@ theorem hasLongCycleHub4_iff_of_iso {G H : FinSymGraph} (e : G ≅ H) (k : ℕ) 
 
 /-- `HasLooplessLongCycleHub4 G k` holds when `G` has a loopless vertex `h` adjacent to 4
 distinct vertices, each starting a cycle chain of length `k + 1`. -/
-def HasLooplessLongCycleHub4 (G : FinSymGraph) (k : ℕ) : Prop :=
+@[expose] def HasLooplessLongCycleHub4 (G : FinSymGraph) (k : ℕ) : Prop :=
   ∃ (h : G.V) (v : Fin 4 → G.V), ¬ G.Adj h h ∧ Function.Injective v ∧
     (∀ i, G.Adj h (v i)) ∧ (∀ i, HasCycleChain G k (v i))
 
@@ -84,7 +84,7 @@ theorem hasLooplessLongCycleHub4_iff_of_iso {G H : FinSymGraph} (e : G ≅ H) (k
 
 /-- `HasAttachedCycle G L u` holds when `G` contains an injective path `f 0, …, f (L - 1)` of
 loopless degree-2 vertices whose two endpoints are both adjacent to `u`. -/
-def HasAttachedCycle (G : FinSymGraph) (L : ℕ) (u : G.V) : Prop :=
+@[expose] def HasAttachedCycle (G : FinSymGraph) (L : ℕ) (u : G.V) : Prop :=
   ∃ (hL : 1 ≤ L) (f : Fin L → G.V), Function.Injective f ∧
     (∀ i, IsDeg2Loopless G (f i)) ∧
     (∀ i : Fin (L - 1), G.Adj (f ⟨i.1, by omega⟩) (f ⟨i.1 + 1, by omega⟩)) ∧
@@ -109,7 +109,7 @@ theorem hasAttachedCycle_iff_of_iso {G H : FinSymGraph} (e : G ≅ H) (L : ℕ) 
 
 /-- `HasAdjacentAttachedCycles G N` holds when `G` has two adjacent vertices `u, v` carrying
 attached cycles of lengths `2 * N + 1` and `2 * N + 3` respectively. -/
-def HasAdjacentAttachedCycles (G : FinSymGraph) (N : ℕ) : Prop :=
+@[expose] def HasAdjacentAttachedCycles (G : FinSymGraph) (N : ℕ) : Prop :=
   ∃ u v : G.V, G.Adj u v ∧ HasAttachedCycle G (2 * N) u ∧ HasAttachedCycle G (2 * N + 2) v
 
 /-- Isomorphisms preserve and reflect `HasAdjacentAttachedCycles`. -/

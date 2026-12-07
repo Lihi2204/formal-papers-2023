@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Dobson, "Models, metrics, and their
-   formulas for typical electric power system resilience events", arXiv:2303.07930 (v1),
+   formulas for typical electric power system resilience events", arXiv:2303.07930 (v2),
    https://arxiv.org/abs/2303.07930, DOI: https://doi.org/10.1109/TPWRS.2023.3300125. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Constant-Rate and Exponential-Rate Resilience Process Models
 
 Formalizes Sections III-A and III-C (and the corresponding event duration relations in Section VI)
-of Dobson (`arXiv:2303.07930v1`): closed-form cumulative curves, mean event times, area metrics,
+of Dobson (`arXiv:2303.07930v2`): closed-form cumulative curves, mean event times, area metrics,
 nadir formulas, and restore/event durations for constant-rate outage and restore processes and for
 constant-rate outage paired with exponential-rate restore processes.
 
@@ -61,7 +61,7 @@ constant-rate outage paired with exponential-rate restore processes.
 
 ## Source correspondence
 
-* `relatemetricsARXIV2.tex` (`arXiv:2303.07930v1`), Section III-A
+* `relatemetricsARXIV2.tex` (`arXiv:2303.07930v2`), Section III-A
   (lines 146–174), Section III-C (lines 244–264), and Section VI (line 354).
 -/
 

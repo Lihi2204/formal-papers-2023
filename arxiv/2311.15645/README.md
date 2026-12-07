@@ -1,5 +1,7 @@
 # Hagge Configurations and a Projective Generalization of Inversion
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Author**: Zoltán Szilasi
 * **Title**: *Hagge configurations and a projective generalization of inversion*
 * **arXiv**: [`arXiv:2311.15645v1`](https://arxiv.org/abs/2311.15645) (submitted 27 Nov 2023)

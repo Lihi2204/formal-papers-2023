@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marta Zagorowska, Paola Falugi, Edward
    O'Dwyer, Eric C. Kerrigan, "Automatic scenario generation for efficient solution of robust
-   optimal control problems", arXiv:2303.08540 (v1), https://arxiv.org/abs/2303.08540, DOI:
+   optimal control problems", arXiv:2303.08540 (v3), https://arxiv.org/abs/2303.08540, DOI:
    https://doi.org/10.1002/rnc.7038. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Convex.Deriv
 
 This module formalizes Sections 4.1 and 4.2 of Zagorowska, Falugi, O'Dwyer, and Kerrigan,
 *Automatic scenario generation for efficient solution of robust optimal control problems*
-(`arXiv:2303.08540v1`, DOI `10.1002/rnc.7038`), under standard Lean axioms, together with shared
+(`arXiv:2303.08540v3`, DOI `10.1002/rnc.7038`), under standard Lean axioms, together with shared
 `scalarVec`, coordinate smoothness, compact-box, and `smoothSat` helpers:
 
 1. **Interior worst-case scenario (Section 4.1)**: exact polynomial state rollout for
@@ -37,7 +37,7 @@ This module formalizes Sections 4.1 and 4.2 of Zagorowska, Falugi, O'Dwyer, and 
 
 ## Source correspondence
 
-Anchored to `mainArxiv.tex` (`arXiv:2303.08540v1`):
+Anchored to `mainArxiv.tex` (`arXiv:2303.08540v3`):
 - Section 4.1 (`\label{prop:NotBoundary}`, `\eqref{eq:UncertainDynamics}`–`\eqref{eq:SpecialPoly}`):
   `linearParametricProblem`, `linearParametric_rollout_x`, `specialPoly`,
   `specialPoly_strictConcaveOn`, `exists_unique_max_specialPoly_interior`,
@@ -52,7 +52,7 @@ Anchored to `mainArxiv.tex` (`arXiv:2303.08540v1`):
 
 ## Indexing notes
 
-In `arXiv:2303.08540v1`, two indexing conventions are aligned to 0-based `Fin N` stages:
+In `arXiv:2303.08540v3`, two indexing conventions are aligned to 0-based `Fin N` stages:
 (1) in Section 4.1 (`mainArxiv.tex`, lines 859, 872), $x_{k+1} = (A + d) x_k + B u_k$ with
 $x_0 = 0$ and inputs $u_0, \dots, u_4$ gives $\sum_{j=0}^4 u_{4-j}(-0.5 + d)^j$ at $x_5$ rather
 than $x_4$, so `interiorWorstCaseProblem` uses $N = 5$ and $g_4 = f_4$ (Section 2.3.1, line 187);

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blanquicett, Janko Gravner, David
    Sivakoff, Luke Wilson, "Two-dimensional supercritical growth dynamics with one-dimensional
-   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v1, DOI:
+   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v2, DOI:
    https://doi.org/10.1214/25-aap2198. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ $\gamma_c = (r - 1) s / r$ (`asymLineGamma r s`) unchanged.
 
 ## Source correspondence
 
-`lng2.tex` (`arXiv:2305.04378v1`):
+`lng2.tex` (`arXiv:2305.04378v2`):
 - `\label{sec-line-perturbed}` (lines 2399–2455):
   - `\label{prop-line-perturbed}` (lines 2403–2455): `prop_line_perturbed`,
     `prop_line_perturbed_of_isSupercriticalCrossRange`.

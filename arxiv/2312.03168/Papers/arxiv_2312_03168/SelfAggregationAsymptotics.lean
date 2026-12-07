@@ -17,8 +17,8 @@ import Mathlib.Tactic.FinCases
 /-!
 # Asymptotics of Two-Dimensional Self-Aggregations and Three-Dimensional Cube Ties
 
-This module formalizes the second half of Section 7.2 (`\label{prop62d}`, Table `\label{table:8}`,
-Remark 7.1, Example 7.1 `\label{table:9}`) and Section 7.3 (Figures 11–13) of Natasha
+This module formalizes the second half of Section 7.2 (Proposition 7.1, Table 9,
+Remark 7.1, Example 7.1, Table 10) and Section 7.3 (Figures 11–13) of Natasha
 Rozhkovskaya, *"Lattice aggregations of boxes and symmetric functions"*, `arXiv:2312.03168v1`.
 
 ## Main declarations
@@ -33,37 +33,45 @@ Rozhkovskaya, *"Lattice aggregations of boxes and symmetric functions"*, `arXiv:
   most frequent self-aggregation transition $[\lambda_0, \lambda_1] \mapsto
   [\lambda_0 + \lambda_1, \lambda_0]$ when $\lambda_1 + 3 < \lambda_0$.
 * `Papers.arxiv_2312_03168.mostFreqSelfAgg2DSeq`,
+  `Papers.arxiv_2312_03168.prop62d_part2_gap_counterexample`,
   `Papers.arxiv_2312_03168.mostFreqSelfAgg2DSeq_parts_eq_fib`,
   `Papers.arxiv_2312_03168.tendsto_mostFreqSelfAgg2DSeq_ratio`,
   `Papers.arxiv_2312_03168.tendsto_mostFreqSelfAgg2DSeq_prob`,
   `Papers.arxiv_2312_03168.tendsto_mostFreqSelfAgg2DSeq_prob_other`,
   `Papers.arxiv_2312_03168.table_ten_trajectory_ten_six`: Fibonacci representation, convergence of
   aspect ratios to $\varphi = (1 + \sqrt{5}) / 2$, convergence of transition probabilities to
-  $1/2 - 1/(\varphi + 1)$, vanishing of non-maximal probabilities, and the `[10, 6]` trajectory.
-* `Papers.arxiv_2312_03168.cube3`,
-  `Papers.arxiv_2312_03168.partitionTotalAttachments_cube3_self`,
-  `Papers.arxiv_2312_03168.isHighestWeightResult_cube3_self`,
-  `Papers.arxiv_2312_03168.card_strictAnti_cube3_highestWeight`,
-  `Papers.arxiv_2312_03168.card_strictAnti_cube3_twenty`,
-  `Papers.arxiv_2312_03168.card_strictAnti_cube3_thirty_two`: three-dimensional self-aggregation
-  tie multiplicities at cubic partitions $[a, a, a]$ (`171` for $a = 20$ and `465` for $a = 32$).
+  $1/2 - 1/(\varphi + 1)$, vanishing of non-maximal probabilities along moving sequences
+  $\nu_N \ne \lambda^{(N+1)}$, and the `[10, 6]` trajectory.
+* `Papers.arxiv_2312_03168.cube3`, `Papers.arxiv_2312_03168.isHighestWeightResult_cube3_self`,
+  `Papers.arxiv_2312_03168.isHighestWeightResult_cube3_self_iff`,
+  `Papers.arxiv_2312_03168.cube3HighestWeightEquiv`,
+  `Papers.arxiv_2312_03168.ncard_isHighestWeightResult_cube3_self`,
+  `Papers.arxiv_2312_03168.ncard_isHighestWeightResult_cube3_twenty`,
+  `Papers.arxiv_2312_03168.ncard_isHighestWeightResult_cube3_thirty_two`: three-dimensional
+  self-aggregation tie multiplicities at cubic partitions $[a, a, a]$ (`171` for $a = 20$ and
+  `465` for $a = 32$).
 
 ## Source correspondence
 
-* Section 7.2 (`\label{prop62d}`, Table `\label{table:8}`, Remark 7.1, Example 7.1
-  `\label{table:9}`, lines 1040–1152): `partitionProb_two_self_double`,
+* Section 7.2 (Proposition 7.1, Table 9, Remark 7.1, Example 7.1, Table 10,
+  lines 1040–1152): `partitionProb_two_self_double`,
   `partitionProb_two_self_add_head`, `isHighestWeightResult_two_self_of_add_three_lt`,
   `unique_isHighestWeightResult_two_self_of_add_three_lt`, `mostFreqSelfAgg2DSeq`,
-  `mostFreqSelfAgg2DSeq_parts_eq_fib`, `tendsto_mostFreqSelfAgg2DSeq_ratio`,
-  `tendsto_mostFreqSelfAgg2DSeq_prob`, `tendsto_mostFreqSelfAgg2DSeq_prob_other`,
-  `table_ten_trajectory_ten_six`.
+  `prop62d_part2_gap_counterexample`, `mostFreqSelfAgg2DSeq_parts_eq_fib`,
+  `tendsto_mostFreqSelfAgg2DSeq_ratio`, `tendsto_mostFreqSelfAgg2DSeq_prob`,
+  `tendsto_mostFreqSelfAgg2DSeq_prob_other`, `table_ten_trajectory_ten_six`.
 * Section 7.3 (Figures 11–13, lines 1156–1229): `cube3`, `partitionTotalAttachments_cube3_self`,
-  `isHighestWeightResult_cube3_self`, `card_strictAnti_cube3_highestWeight`,
-  `card_strictAnti_cube3_twenty`, `card_strictAnti_cube3_thirty_two`.
+  `isHighestWeightResult_cube3_self`, `isHighestWeightResult_cube3_self_iff`,
+  `cube3HighestWeightEquiv`, `ncard_isHighestWeightResult_cube3_self`,
+  `ncard_isHighestWeightResult_cube3_twenty`, `ncard_isHighestWeightResult_cube3_thirty_two`.
 
 ## Formalization Notes
 
-None.
+* In Proposition 7.1(2) (lines 1045–1060), $\lambda^{(1)}_1 - \lambda^{(1)}_2 >
+  3$ alone does not preserve the gap condition at $N = 2$ unless $3 < \lambda^{(1)}_2$
+  (`prop62d_part2_gap_counterexample` for $\lambda^{(1)} = [5, 1]$). Hence
+  `mostFreqSelfAgg2DSeq_step`, `tendsto_mostFreqSelfAgg2DSeq_prob`, and
+  `tendsto_mostFreqSelfAgg2DSeq_prob_other` include `3 < lam.parts 1`.
 -/
 
 public section
@@ -88,7 +96,7 @@ private lemma coordAttachmentCount_of_not_bounds_local {a b w : ℕ+}
   rfl
 
 /-- Exact transition probability to $[2a, 2b]$ in two-dimensional self-aggregation of $[a, b]$
-($b < a$, Table `\label{table:8}` row 1): $P^{[2a, 2b]}_{[a,b],[a,b]} = \frac{1}{2(a + b)}$. -/
+($b < a$, Table 9 row 1): $P^{[2a, 2b]}_{[a,b],[a,b]} = \frac{1}{2(a + b)}$. -/
 theorem partitionProb_two_self_double {a b : ℕ+} (hba : b < a) :
     let lam := mkPart2 a b hba.le
     let nu := mkPart2 (2 * a) (2 * b)
@@ -164,7 +172,7 @@ theorem partitionProb_two_self_double {a b : ℕ+} (hba : b < a) :
   ring
 
 /-- Exact transition probability to $[a + b, a]$ in two-dimensional self-aggregation of $[a, b]$
-($b < a$ and $a \ne 2b$, Table `\label{table:8}` last row):
+($b < a$ and $a \ne 2b$, Table 9 last row):
 $P^{[a + b, a]}_{[a,b],[a,b]} = \frac{a - b + 1}{2(a + b)}$. -/
 theorem partitionProb_two_self_add_head {a b : ℕ+} (hba : b < a) (hab2 : a ≠ 2 * b) :
     let lam := mkPart2 a b hba.le
@@ -559,8 +567,7 @@ def mostFreqSelfAgg2DSeq (lam : LengthPartition 2) : ℕ → LengthPartition 2
 
 @[simp]
 theorem mostFreqSelfAgg2DSeq_one (lam : LengthPartition 2) :
-    mostFreqSelfAgg2DSeq lam 1 = lam := by
-  simp [mostFreqSelfAgg2DSeq]
+    mostFreqSelfAgg2DSeq lam 1 = lam := by rfl
 
 theorem mostFreqSelfAgg2DSeq_succ_of_pos (lam : LengthPartition 2) {N : ℕ} (hN : 1 ≤ N) :
     mostFreqSelfAgg2DSeq lam (N + 1) =
@@ -600,7 +607,80 @@ theorem mostFreqSelfAgg2DSeq_step (lam : LengthPartition 2)
   rw [mostFreqSelfAgg2DSeq_succ_of_pos lam (by omega : 1 ≤ n + 1)]
   exact ⟨hn, hu.1, hu.2⟩
 
-/-- Fibonacci closed-form formula (`\label{prop62d}`, line 1099): for every $N \ge 2$,
+/-- Counterexample showing why `3 < lam.parts 1` is required in Proposition 7.1(2)
+(`mostFreqSelfAgg2DSeq_step`): for $\lambda^{(1)} = [5, 1]$, $\lambda^{(1)}_1 + 3 < \lambda^{(1)}_0$
+holds, yet $\lambda^{(2)} = [6, 5]$ transitions to $[11, 10]$ with higher probability ($3/22$) than
+to $\lambda^{(3)} = [11, 6]$ ($2/22$), so $\lambda^{(3)}$ is not a highest probability weight result
+of $[\lambda^{(2)}] + [\lambda^{(2)}]$. -/
+theorem prop62d_part2_gap_counterexample :
+    let lam := mkPart2 5 1 (by decide)
+    let s := mostFreqSelfAgg2DSeq lam
+    let alt := mkPart2 11 10 (by decide)
+    lam.parts 1 + 3 < lam.parts 0 ∧
+      partitionProb (s 2) (s 2) (s 3) < partitionProb (s 2) (s 2) alt ∧
+      ¬ IsHighestWeightResult (s 2) (s 2) (s 3) := by
+  intro lam s alt
+  have h51 : (5 : ℕ+) + 1 = 6 := by rw [← PNat.coe_inj]; simp
+  have h65 : (6 : ℕ+) + 5 = 11 := by rw [← PNat.coe_inj]; simp
+  have hs2 : s 2 = mkPart2 6 5 (by decide) := by
+    ext i; fin_cases i
+    · change (mostFreqSelfAgg2DSeq lam (1 + 1)).parts 0 = (mkPart2 6 5 _).parts 0
+      simp [mostFreqSelfAgg2DSeq_succ_of_pos lam (N := 1) (by decide), lam, h51]
+    · change (mostFreqSelfAgg2DSeq lam (1 + 1)).parts 1 = (mkPart2 6 5 _).parts 1
+      simp [mostFreqSelfAgg2DSeq_succ_of_pos lam (N := 1) (by decide), lam]
+  have hs3 : s 3 = mkPart2 11 6 (by decide) := by
+    have hs2' : mostFreqSelfAgg2DSeq lam 2 = mkPart2 6 5 (by decide) := hs2
+    ext i; fin_cases i
+    · change (mostFreqSelfAgg2DSeq lam (2 + 1)).parts 0 = (mkPart2 11 6 _).parts 0
+      simp [mostFreqSelfAgg2DSeq_succ_of_pos lam (N := 2) (by decide), hs2', h65]
+    · change (mostFreqSelfAgg2DSeq lam (2 + 1)).parts 1 = (mkPart2 11 6 _).parts 1
+      simp [mostFreqSelfAgg2DSeq_succ_of_pos lam (N := 2) (by decide), hs2']
+  have hprob_s3 : partitionProb (s 2) (s 2) (s 3) = 2 / 22 := by
+    have h1 := partitionProb_two_self_add_head (a := (6 : ℕ+)) (b := (5 : ℕ+))
+      (by decide) (by decide)
+    have hnu : mkPart2 (6 + 5) 6 (by rw [← PNat.coe_le_coe]; simp) = mkPart2 11 6 (by decide) := by
+      ext i; fin_cases i <;> simp [h65]
+    rw [hnu] at h1
+    rw [hs2, hs3]
+    simpa only [PNat.val_ofNat, Nat.cast_ofNat] using h1.trans (by norm_num)
+  have hprob_alt : partitionProb (s 2) (s 2) alt = 3 / 22 := by
+    rw [hs2]
+    have hlt : (mkPart2 6 5 (by decide)).parts 1 < (mkPart2 6 5 (by decide)).parts 0 := by
+      simp only [mkPart2_parts_zero, mkPart2_parts_one]; decide
+    have horb : partitionOrbit alt = {box2 11 10, box2 10 11} := by
+      simpa only [alt, mkPart2_parts_zero, mkPart2_parts_one] using partitionOrbit_two alt
+    have hne : box2 11 10 ≠ box2 10 11 := by rw [ne_eq, box2_eq_iff]; decide
+    rw [partitionProb_two_self_of_lt hlt, horb, Finset.sum_pair hne]
+    simp only [mkPart2_parts, mkPart2_parts_zero, mkPart2_parts_one]
+    have h55 : (5 : ℕ+) + 5 = 10 := by rw [← PNat.coe_inj]; simp
+    have h56 : (5 : ℕ+) + 6 = 11 := by rw [← PNat.coe_inj]; simp
+    have hT1 : (totalAttachments (box2 6 5) (box2 6 5) : ℝ) = 44 := by
+      rw [totalAttachments_two]; simp only [box2_zero, box2_one]; norm_num
+    have hT2 : (totalAttachments (box2 6 5) (box2 5 6) : ℝ) = 44 := by
+      rw [totalAttachments_two]; simp only [box2_zero, box2_one]; norm_num
+    have h1 : boxProb (box2 6 5) (box2 6 5) (box2 11 10) = 4 / 44 := by
+      simpa [h55, hT1] using boxProb_two_sub_first (box2 6 5) (box2 6 5) (z₀ := 11)
+        (by simp only [Fin.isValue, box2_zero]; decide)
+        (by simp only [Fin.isValue, box2_zero]; decide)
+    have h2 : boxProb (box2 6 5) (box2 6 5) (box2 10 11) = 0 := by
+      apply boxProb_two_otherwise <;>
+        simp only [ne_eq, box2_eq_iff, box2_zero, box2_one, ← PNat.coe_inj] <;> simp
+    have h3 : boxProb (box2 6 5) (box2 5 6) (box2 11 10) = 4 / 44 := by
+      simpa [h65, hT2] using boxProb_two_sub_second (box2 6 5) (box2 5 6) (z₁ := 10)
+        (by simp only [Fin.isValue, box2_one]; decide)
+        (by simp only [Fin.isValue, box2_one]; decide)
+    have h4 : boxProb (box2 6 5) (box2 5 6) (box2 10 11) = 4 / 44 := by
+      simpa [h56, hT2] using boxProb_two_sub_first (box2 6 5) (box2 5 6) (z₀ := 10)
+        (by simp only [Fin.isValue, box2_zero]; decide)
+        (by simp only [Fin.isValue, box2_zero]; decide)
+    rw [h1, h2, h3, h4]
+    norm_num
+  refine ⟨by simp only [lam, mkPart2_parts_zero, mkPart2_parts_one]; decide, ?_, fun hhw ↦ ?_⟩
+  · rw [hprob_s3, hprob_alt]; norm_num
+  · have hle := ((isHighestWeightResult_def _ _ _).mp hhw).2 alt
+    rw [hprob_s3, hprob_alt] at hle; norm_num at hle
+
+/-- Fibonacci closed-form formula (Proposition 7.1(2), line 1099): for every $N \ge 2$,
 $\lambda^{(N)}_0 = F_N \lambda_0 + F_{N - 1} \lambda_1$ and
 $\lambda^{(N)}_1 = F_{N - 1} \lambda_0 + F_{N - 2} \lambda_1$. -/
 theorem mostFreqSelfAgg2DSeq_parts_eq_fib (lam : LengthPartition 2) {N : ℕ} (hN : 2 ≤ N) :
@@ -658,7 +738,7 @@ private lemma tendsto_mostFreqSelfAgg2DSeq_snd_atTop (lam : LengthPartition 2) :
     nlinarith
   exact hM.le.trans (Nat.cast_le.mpr hnat)
 
-/-- Proposition 7.1(2) (`\label{prop62d}`, line 1104): the aspect ratio of the most frequent
+/-- Proposition 7.1(2) (line 1104): the aspect ratio of the most frequent
 self-aggregation rectangles converges to the golden ratio $\varphi = \frac{1 + \sqrt{5}}{2}$. -/
 theorem tendsto_mostFreqSelfAgg2DSeq_ratio (lam : LengthPartition 2) :
     Filter.Tendsto
@@ -735,7 +815,7 @@ theorem tendsto_mostFreqSelfAgg2DSeq_ratio (lam : LengthPartition 2) :
   rw [hrew]
   simpa using hdiv0.add tendsto_const_nhds
 
-/-- Proposition 7.1(2) (`\label{prop62d}`, line 1109): the transition probabilities along the most
+/-- Proposition 7.1(2) (line 1109): the transition probabilities along the most
 frequent two-dimensional self-aggregation sequence converge to
 $\frac{1}{2} - \frac{1}{\varphi + 1}$. -/
 theorem tendsto_mostFreqSelfAgg2DSeq_prob (lam : LengthPartition 2)
@@ -815,31 +895,25 @@ theorem tendsto_mostFreqSelfAgg2DSeq_prob (lam : LengthPartition 2)
   rw [← hlim]
   exact hnum.div hden hden_ne
 
-/-- Remark 7.1 (line 1115): for every fixed length-$2$ partition $\nu$, the transition probability
-$P^\nu_{\lambda^{(N)}, \lambda^{(N)}}$ converges to $0$ as $N \to \infty$. -/
+/-- Remark 7.1 (line 1115): for any sequence of partitions $\nu_N$ with
+$\nu_N \ne \lambda^{(N + 1)}$ eventually, the transition probability
+$P^{\nu_N}_{\lambda^{(N)}, \lambda^{(N)}}$ converges to $0$ as $N \to \infty$. -/
 theorem tendsto_mostFreqSelfAgg2DSeq_prob_other (lam : LengthPartition 2)
-    (h : lam.parts 1 + 3 < lam.parts 0) (h₂ : 3 < lam.parts 1) (nu : LengthPartition 2) :
+    (h : lam.parts 1 + 3 < lam.parts 0) (h₂ : 3 < lam.parts 1)
+    (nu : ℕ → LengthPartition 2)
+    (hnu : ∀ᶠ N : ℕ in Filter.atTop, nu N ≠ mostFreqSelfAgg2DSeq lam (N + 1)) :
     Filter.Tendsto
-      (fun N : ℕ ↦ partitionProb (mostFreqSelfAgg2DSeq lam N) (mostFreqSelfAgg2DSeq lam N) nu)
+      (fun N : ℕ ↦
+        partitionProb (mostFreqSelfAgg2DSeq lam N) (mostFreqSelfAgg2DSeq lam N) (nu N))
       Filter.atTop (nhds 0) := by
-  have hev_ne : ∀ᶠ N : ℕ in Filter.atTop, nu ≠ mostFreqSelfAgg2DSeq lam (N + 1) := by
-    filter_upwards [tendsto_mostFreqSelfAgg2DSeq_snd_atTop lam (Filter.eventually_gt_atTop
-      (nu.parts 0 : ℝ)), Filter.eventually_ge_atTop 1] with N hgt hN heq
-    simp only [Set.mem_preimage, Set.mem_ofPred_eq] at hgt
-    have h0 : (nu.parts 0 : ℝ) = ((mostFreqSelfAgg2DSeq lam (N + 1)).parts 0 : ℝ) := by
-      rw [heq]
-    rw [mostFreqSelfAgg2DSeq_succ_of_pos lam hN] at h0
-    simp only [mkPart2_parts_zero, PNat.add_coe, Nat.cast_add] at h0
-    have ha : (0 : ℝ) < ((mostFreqSelfAgg2DSeq lam N).parts 0 : ℝ) :=
-      Nat.cast_pos.mpr ((mostFreqSelfAgg2DSeq lam N).parts 0).pos
-    linarith
   have hlow : ∀ᶠ N : ℕ in Filter.atTop,
-      (0 : ℝ) ≤ partitionProb (mostFreqSelfAgg2DSeq lam N) (mostFreqSelfAgg2DSeq lam N) nu :=
+      (0 : ℝ) ≤
+        partitionProb (mostFreqSelfAgg2DSeq lam N) (mostFreqSelfAgg2DSeq lam N) (nu N) :=
     Filter.Eventually.of_forall fun _ ↦ partitionProb_nonneg _ _ _
   have hhigh : ∀ᶠ N : ℕ in Filter.atTop,
-      partitionProb (mostFreqSelfAgg2DSeq lam N) (mostFreqSelfAgg2DSeq lam N) nu ≤
+      partitionProb (mostFreqSelfAgg2DSeq lam N) (mostFreqSelfAgg2DSeq lam N) (nu N) ≤
         2 / ((mostFreqSelfAgg2DSeq lam N).parts 1 : ℝ) := by
-    filter_upwards [hev_ne, Filter.eventually_ge_atTop 1] with N hne hN
+    filter_upwards [hnu, Filter.eventually_ge_atTop 1] with N hne hN
     have hgap := (mostFreqSelfAgg2DSeq_step lam h h₂ hN).1
     have hba : (mostFreqSelfAgg2DSeq lam N).parts 1 < (mostFreqSelfAgg2DSeq lam N).parts 0 := by
       have h' : ((mostFreqSelfAgg2DSeq lam N).parts 1 : ℕ) + 3 <
@@ -851,11 +925,11 @@ theorem tendsto_mostFreqSelfAgg2DSeq_prob_other (lam : LengthPartition 2)
         mkPart2 ((mostFreqSelfAgg2DSeq lam N).parts 0)
           ((mostFreqSelfAgg2DSeq lam N).parts 1) hba.le := by
       ext i; fin_cases i <;> simp [mkPart2_parts_zero, mkPart2_parts_one]
-    have hne' : nu ≠ mkPart2 ((mostFreqSelfAgg2DSeq lam N).parts 0 +
+    have hne' : nu N ≠ mkPart2 ((mostFreqSelfAgg2DSeq lam N).parts 0 +
         (mostFreqSelfAgg2DSeq lam N).parts 1)
         ((mostFreqSelfAgg2DSeq lam N).parts 0) (by rw [← PNat.coe_le_coe]; simp) := by
       simpa [mostFreqSelfAgg2DSeq_succ_of_pos lam hN] using hne
-    have hle1 : partitionProb (mostFreqSelfAgg2DSeq lam N) (mostFreqSelfAgg2DSeq lam N) nu ≤
+    have hle1 : partitionProb (mostFreqSelfAgg2DSeq lam N) (mostFreqSelfAgg2DSeq lam N) (nu N) ≤
         2 / (((mostFreqSelfAgg2DSeq lam N).parts 0 : ℝ) +
           ((mostFreqSelfAgg2DSeq lam N).parts 1 : ℝ)) := by
       conv_lhs =>
@@ -875,7 +949,25 @@ theorem tendsto_mostFreqSelfAgg2DSeq_prob_other (lam : LengthPartition 2)
         (tendsto_mostFreqSelfAgg2DSeq_snd_atTop lam))
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper hlow hhigh
 
-/-- Example 7.1 / Table 10 (`\label{table:9}`, lines 1117–1151): exact partitions $\lambda^{(N)}$
+/-- Specialization of `tendsto_mostFreqSelfAgg2DSeq_prob_other` to a fixed length-$2$ partition
+$\nu$. -/
+theorem tendsto_mostFreqSelfAgg2DSeq_prob_other_const (lam : LengthPartition 2)
+    (h : lam.parts 1 + 3 < lam.parts 0) (h₂ : 3 < lam.parts 1) (nu : LengthPartition 2) :
+    Filter.Tendsto
+      (fun N : ℕ ↦ partitionProb (mostFreqSelfAgg2DSeq lam N) (mostFreqSelfAgg2DSeq lam N) nu)
+      Filter.atTop (nhds 0) := by
+  refine tendsto_mostFreqSelfAgg2DSeq_prob_other lam h h₂ (fun _ ↦ nu) ?_
+  filter_upwards [tendsto_mostFreqSelfAgg2DSeq_snd_atTop lam (Filter.eventually_gt_atTop
+    (nu.parts 0 : ℝ)), Filter.eventually_ge_atTop 1] with N hgt hN heq
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq] at hgt
+  have h0 : (nu.parts 0 : ℝ) = ((mostFreqSelfAgg2DSeq lam (N + 1)).parts 0 : ℝ) := by rw [heq]
+  rw [mostFreqSelfAgg2DSeq_succ_of_pos lam hN] at h0
+  simp only [mkPart2_parts_zero, PNat.add_coe, Nat.cast_add] at h0
+  have ha : (0 : ℝ) < ((mostFreqSelfAgg2DSeq lam N).parts 0 : ℝ) :=
+    Nat.cast_pos.mpr ((mostFreqSelfAgg2DSeq lam N).parts 0).pos
+  linarith
+
+/-- Example 7.1 / Table 10 (lines 1117–1151): exact partitions $\lambda^{(N)}$
 ($N = 1, \dots, 9$) and exact transition probabilities $P^{\lambda^{(N)}}_{\lambda^{(N-1)},
 \lambda^{(N-1)}}$ along the trajectory starting at $\lambda^{(0)} = [6, 4]$,
 $\lambda^{(1)} = [10, 6]$. -/
@@ -1161,6 +1253,239 @@ decreasing highest-weight results $[64, z_2, z_3]$ ($32 < z_3 < z_2 < 64$). -/
 theorem card_strictAnti_cube3_thirty_two :
     ((Finset.Ioo (32 : ℕ+) (2 * 32)).powersetCard 2).card = 465 := by
   rw [card_strictAnti_cube3_highestWeight]
+  decide
+
+private lemma cube3_attachmentCount_le_eight (a : ℕ+) (z : Fin 3 → ℕ+) :
+    attachmentCount (fun _ ↦ a) (fun _ ↦ a) z ≤ 8 := by
+  have h2a : (2 : ℕ+) * a = a + a := by rw [← PNat.coe_inj]; simp; omega
+  rw [attachmentCount_eq_prod_coord]
+  split_ifs with hex
+  · by_cases hb : ∀ i, a ≤ z i ∧ z i ≤ 2 * a
+    · rw [Fin.prod_univ_three]
+      have hle2 : ∀ i, coordAttachmentCount a a (z i) ≤ 2 := by
+        intro i
+        have hbi : max a a ≤ z i ∧ z i ≤ a + a := by simpa [h2a] using hb i
+        rw [coordAttachmentCount_of_bounds_local hbi]
+        split_ifs <;> simp
+      exact Nat.mul_le_mul (Nat.mul_le_mul (hle2 0) (hle2 1)) (hle2 2)
+    · obtain ⟨i₀, hi₀⟩ := not_forall.mp hb
+      have hi₀' : ¬(max a a ≤ z i₀ ∧ z i₀ ≤ a + a) := by simpa [h2a] using hi₀
+      have hi₀_cnt : coordAttachmentCount a a (z i₀) = 0 :=
+        coordAttachmentCount_of_not_bounds_local hi₀'
+      simp only [Fin.prod_univ_three]
+      fin_cases i₀ <;> simp_all
+  · exact Nat.zero_le 8
+
+/-- Exact characterization of all highest probability weight results of $[a, a, a] + [a, a, a]$
+when $3 \le a$: a partition $\nu$ is a highest-weight result if and only if $\nu = [2a, z_2, z_3]$
+with $a < z_3 < z_2 < 2a$. -/
+theorem isHighestWeightResult_cube3_self_iff {a : ℕ+} (ha : 3 ≤ (a : ℕ))
+    (nu : LengthPartition 3) :
+    IsHighestWeightResult (cube3 a) (cube3 a) nu ↔
+      nu.parts 0 = 2 * a ∧ a < nu.parts 2 ∧ nu.parts 2 < nu.parts 1 ∧ nu.parts 1 < 2 * a := by
+  constructor
+  · intro hnu
+    have h2a : (2 : ℕ+) * a = a + a := by rw [← PNat.coe_inj]; simp; omega
+    have hz₃ : a < a + 1 := by rw [← PNat.coe_lt_coe, PNat.add_coe]; simp
+    have hz₂₃ : a + 1 < a + 2 := by rw [← PNat.coe_lt_coe, PNat.add_coe, PNat.add_coe]; simp
+    have hz₂ : a + 2 < 2 * a := by
+      rw [← PNat.coe_lt_coe, PNat.add_coe, PNat.mul_coe]; simp; omega
+    obtain ⟨_, hprob0⟩ := isHighestWeightResult_cube3_self hz₃ hz₂₃ hz₂
+    have hle := ((isHighestWeightResult_def _ _ _).mp hnu).2
+      (mkPart3 (2 * a) (a + 2) (a + 1) hz₂.le hz₂₃.le)
+    rw [hprob0] at hle
+    have horb_lam : partitionOrbit (cube3 a) = {fun _ ↦ a} := by
+      have heq : cube3 a = ⟨fun _ ↦ a, fun _ _ _ ↦ le_rfl⟩ := by ext i; simp
+      rw [heq, partitionOrbit_const]
+    rw [partitionProb_def, partitionAttachmentCount_def, horb_lam, Finset.sum_singleton,
+      cube3_parts, partitionTotalAttachments_cube3_self] at hle
+    have ha_pos : (0 : ℝ) < (a : ℝ) := Nat.cast_pos.mpr a.pos
+    have hd1 : (0 : ℝ) < 24 * (a : ℝ) ^ 2 + 2 := by positivity
+    have h48_real : (48 : ℝ) ≤
+        ((∑ z ∈ partitionOrbit nu, attachmentCount (fun _ ↦ a) (fun _ ↦ a) z : ℕ) : ℝ) := by
+      have hdiv : 48 / (24 * (a : ℝ) ^ 2 + 2) = 24 / (12 * (a : ℝ) ^ 2 + 1) := by
+        have h1 : 24 * (a : ℝ) ^ 2 + 2 ≠ 0 := hd1.ne'
+        have h2 : 12 * (a : ℝ) ^ 2 + 1 ≠ 0 := by positivity
+        rw [div_eq_div_iff h1 h2]; ring
+      rw [← hdiv] at hle
+      have hle' : 48 / (24 * (a : ℝ) ^ 2 + 2) ≤
+          ((∑ z ∈ partitionOrbit nu, attachmentCount (fun _ ↦ a) (fun _ ↦ a) z : ℕ) : ℝ) /
+            (24 * (a : ℝ) ^ 2 + 2) := by
+        simpa [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using hle
+      exact (div_le_div_iff_of_pos_right hd1).mp hle'
+    have h48 : 48 ≤ ∑ z ∈ partitionOrbit nu, attachmentCount (fun _ ↦ a) (fun _ ↦ a) z := by
+      exact_mod_cast h48_real
+    have hcard_le : (partitionOrbit nu).card ≤ 6 := by
+      rw [partitionOrbit_def]
+      exact Finset.card_image_le.trans
+        (by simp only [Finset.card_univ, Fintype.card_perm, Fintype.card_fin]; decide)
+    have hsum_le : ∑ z ∈ partitionOrbit nu, attachmentCount (fun _ ↦ a) (fun _ ↦ a) z ≤
+        (partitionOrbit nu).card * 8 := by
+      calc
+        ∑ z ∈ partitionOrbit nu, attachmentCount (fun _ ↦ a) (fun _ ↦ a) z ≤
+            ∑ _z ∈ partitionOrbit nu, 8 :=
+          Finset.sum_le_sum fun z _ ↦ cube3_attachmentCount_le_eight a z
+        _ = (partitionOrbit nu).card * 8 := by rw [Finset.sum_const, smul_eq_mul]
+    have hcard_eq : (partitionOrbit nu).card = 6 := by omega
+    have hinj_perm : Function.Injective (fun σ : Equiv.Perm (Fin 3) ↦ nu.parts ∘ σ) := by
+      rw [← Set.injOn_univ, ← Finset.coe_univ]
+      apply Finset.injOn_of_card_image_eq
+      rw [← partitionOrbit_def, hcard_eq, Finset.card_univ, Fintype.card_perm, Fintype.card_fin]
+      decide
+    have hinj_parts : Function.Injective nu.parts := by
+      intro i j hij
+      by_contra hne
+      have hcomp : nu.parts ∘ Equiv.swap i j = nu.parts ∘ (1 : Equiv.Perm (Fin 3)) := by
+        ext k
+        simp only [Function.comp_apply, Equiv.Perm.coe_one, id_eq]
+        by_cases hki : k = i
+        · subst hki; simp [hij]
+        · by_cases hkj : k = j
+          · subst hkj; simp [hij]
+          · simp [Equiv.swap_apply_of_ne_of_ne hki hkj]
+      have hswap := congrArg (fun σ : Equiv.Perm (Fin 3) ↦ σ i) (hinj_perm hcomp)
+      simp only [Equiv.swap_apply_left, Equiv.Perm.coe_one, id_eq] at hswap
+      exact hne hswap.symm
+    have hparts_lt21 : nu.parts 2 < nu.parts 1 :=
+      lt_of_le_of_ne (nu.antitone (by decide)) (fun h ↦ absurd (hinj_parts h) (by decide))
+    have hparts_lt10 : nu.parts 1 < nu.parts 0 :=
+      lt_of_le_of_ne (nu.antitone (by decide)) (fun h ↦ absurd (hinj_parts h) (by decide))
+    have hcnt_parts : attachmentCount (fun _ ↦ a) (fun _ ↦ a) nu.parts = 8 := by
+      have hmem : nu.parts ∈ partitionOrbit nu := parts_mem_partitionOrbit nu
+      have hsplit := Finset.add_sum_erase (partitionOrbit nu)
+        (fun z ↦ attachmentCount (fun _ ↦ a) (fun _ ↦ a) z) hmem
+      have hrest : ∑ z ∈ (partitionOrbit nu).erase nu.parts,
+          attachmentCount (fun _ ↦ a) (fun _ ↦ a) z ≤ 40 := by
+        calc
+          ∑ z ∈ (partitionOrbit nu).erase nu.parts,
+              attachmentCount (fun _ ↦ a) (fun _ ↦ a) z ≤
+              ∑ _z ∈ (partitionOrbit nu).erase nu.parts, 8 :=
+            Finset.sum_le_sum fun z _ ↦ cube3_attachmentCount_le_eight a z
+          _ = 5 * 8 := by
+            rw [Finset.sum_const, smul_eq_mul, Finset.card_erase_of_mem hmem, hcard_eq]
+      have hle8 := cube3_attachmentCount_le_eight a nu.parts
+      omega
+    rw [attachmentCount_eq_prod_coord] at hcnt_parts
+    have hex : ∃ j, nu.parts j = a + a := by by_contra hnex; simp [hnex] at hcnt_parts
+    simp only [hex, ↓reduceIte, Fin.prod_univ_three] at hcnt_parts
+    have hcoord_gt : ∀ i : Fin 3, a < nu.parts i ∧ nu.parts i ≤ 2 * a := by
+      intro i
+      by_cases hb : max a a ≤ nu.parts i ∧ nu.parts i ≤ a + a
+      · have heq := coordAttachmentCount_of_bounds_local hb
+        by_cases hmax : nu.parts i = max a a
+        · simp only [hmax, ↓reduceIte, Int.sub_self, Int.natAbs_zero, zero_add] at heq
+          rw [← hmax] at heq
+          have hle2 : ∀ k, coordAttachmentCount a a (nu.parts k) ≤ 2 := fun k ↦ by
+            by_cases hbk : max a a ≤ nu.parts k ∧ nu.parts k ≤ a + a
+            · rw [coordAttachmentCount_of_bounds_local hbk]; split_ifs <;> simp
+            · rw [coordAttachmentCount_of_not_bounds_local hbk]; simp
+          fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at heq
+          · rw [heq] at hcnt_parts
+            have := Nat.mul_le_mul (Nat.mul_le_mul_left 1 (hle2 1)) (hle2 2); omega
+          · rw [heq] at hcnt_parts
+            have := Nat.mul_le_mul (Nat.mul_le_mul_right 1 (hle2 0)) (hle2 2); omega
+          · rw [heq] at hcnt_parts
+            have := Nat.mul_le_mul (Nat.mul_le_mul (hle2 0) (hle2 1)) (le_refl 1); omega
+        · rw [max_self] at hb hmax
+          exact ⟨lt_of_le_of_ne hb.1 (Ne.symm hmax), by simpa [h2a] using hb.2⟩
+      · have h0 := coordAttachmentCount_of_not_bounds_local hb
+        fin_cases i <;> simp_all
+    obtain ⟨j, hj⟩ := hex
+    have hj_le : nu.parts j ≤ nu.parts 0 := nu.antitone (Fin.zero_le j)
+    have h0_le : nu.parts 0 ≤ 2 * a := (hcoord_gt 0).2
+    have h0_eq : nu.parts 0 = 2 * a := le_antisymm h0_le (by simpa [h2a, hj] using hj_le)
+    refine ⟨h0_eq, (hcoord_gt 2).1, hparts_lt21, h0_eq ▸ hparts_lt10⟩
+  · rintro ⟨h0, h2, h21, h1⟩
+    have hnu_eq : nu = mkPart3 (2 * a) (nu.parts 1) (nu.parts 2) h1.le h21.le := by
+      ext i; fin_cases i <;> simp [h0]
+    rw [hnu_eq]
+    exact (isHighestWeightResult_cube3_self h2 h21 h1).1
+
+private lemma finset_card_two_min_lt_max {s : Finset ℕ+} (hs : s.card = 2)
+    (hne : s.Nonempty := Finset.card_pos.mp (by omega)) : s.min' hne < s.max' hne := by
+  refine lt_of_le_of_ne (Finset.min'_le _ _ (Finset.max'_mem _ hne)) fun heq ↦ ?_
+  have hsub1 : s ⊆ {s.min' hne} := fun x hx ↦ Finset.mem_singleton.mpr
+    (le_antisymm ((Finset.le_max' _ x hx).trans heq.symm.le) (Finset.min'_le _ x hx))
+  have := Finset.card_le_card hsub1
+  simp [hs] at this
+
+/-- Explicit bijection between the highest probability weight results of $[a, a, a] + [a, a, a]$
+(for $3 \le a$) and the $2$-element subsets of $\{a + 1, \dots, 2a - 1\}$. -/
+def cube3HighestWeightEquiv {a : ℕ+} (ha : 3 ≤ (a : ℕ)) :
+    {nu : LengthPartition 3 // IsHighestWeightResult (cube3 a) (cube3 a) nu} ≃
+      ↥((Finset.Ioo a (2 * a)).powersetCard 2) where
+  toFun nu :=
+    ⟨{nu.1.parts 1, nu.1.parts 2}, by
+      have h := (isHighestWeightResult_cube3_self_iff ha nu.1).mp nu.2
+      rw [Finset.mem_powersetCard]
+      refine ⟨?_, Finset.card_pair h.2.2.1.ne'⟩
+      intro x hx; simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      rcases hx with rfl | rfl
+      · exact Finset.mem_Ioo.mpr ⟨h.2.1.trans h.2.2.1, h.2.2.2⟩
+      · exact Finset.mem_Ioo.mpr ⟨h.2.1, h.2.2.1.trans h.2.2.2⟩⟩
+  invFun s :=
+    have hs := Finset.mem_powersetCard.mp s.2
+    have hne : s.1.Nonempty := Finset.card_pos.mp (by omega)
+    have hlt : s.1.min' hne < s.1.max' hne := finset_card_two_min_lt_max hs.2 hne
+    have hmin_gt : a < s.1.min' hne := (Finset.mem_Ioo.mp (hs.1 (Finset.min'_mem _ hne))).1
+    have hmax_lt : s.1.max' hne < 2 * a := (Finset.mem_Ioo.mp (hs.1 (Finset.max'_mem _ hne))).2
+    ⟨mkPart3 (2 * a) (s.1.max' hne) (s.1.min' hne) hmax_lt.le hlt.le,
+      (isHighestWeightResult_cube3_self hmin_gt hlt hmax_lt).1⟩
+  left_inv nu := by
+    apply Subtype.ext; ext i
+    have h := (isHighestWeightResult_cube3_self_iff ha nu.1).mp nu.2
+    have hne : ({nu.1.parts 1, nu.1.parts 2} : Finset ℕ+).Nonempty := by simp
+    have hmin : ({nu.1.parts 1, nu.1.parts 2} : Finset ℕ+).min' hne = nu.1.parts 2 :=
+      le_antisymm (Finset.min'_le _ _ (by simp)) (Finset.le_min' _ _ _ fun y hy ↦ by
+        rcases Finset.mem_insert.mp hy with rfl | hy
+        · exact h.2.2.1.le
+        · rw [Finset.mem_singleton.mp hy])
+    have hmax : ({nu.1.parts 1, nu.1.parts 2} : Finset ℕ+).max' hne = nu.1.parts 1 :=
+      le_antisymm (Finset.max'_le _ _ _ fun y hy ↦ by
+        rcases Finset.mem_insert.mp hy with rfl | hy
+        · exact le_rfl
+        · rw [Finset.mem_singleton.mp hy]; exact h.2.2.1.le) (Finset.le_max' _ _ (by simp))
+    dsimp only; fin_cases i
+    · simp only [Fin.zero_eta, mkPart3_parts_zero]; exact h.1.symm
+    · simp only [Fin.mk_one, mkPart3_parts_one]; exact hmax
+    · simp only [Fin.reduceFinMk, mkPart3_parts_two]; exact hmin
+  right_inv s := by
+    apply Subtype.ext
+    have hcard : s.1.card = 2 := (Finset.mem_powersetCard.mp s.2).2
+    have hne : s.1.Nonempty := Finset.card_pos.mp (by omega)
+    have hlt := finset_card_two_min_lt_max hcard hne
+    dsimp only; simp only [mkPart3_parts_one, mkPart3_parts_two]
+    apply Finset.eq_of_subset_of_card_le
+    · intro x hx; simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      rcases hx with rfl | rfl
+      · exact Finset.max'_mem _ hne
+      · exact Finset.min'_mem _ hne
+    · rw [Finset.card_pair hlt.ne', hcard]
+
+/-- Exact number of highest probability weight results of $[a, a, a] + [a, a, a]$ for $3 \le a$:
+$|\{\nu \mid \mathrm{IsHighestWeightResult}([a, a, a], [a, a, a], \nu)\}| = \binom{a - 1}{2}$. -/
+theorem ncard_isHighestWeightResult_cube3_self {a : ℕ+} (ha : 3 ≤ (a : ℕ)) :
+    ({nu : LengthPartition 3 | IsHighestWeightResult (cube3 a) (cube3 a) nu}).ncard =
+      Nat.choose ((a : ℕ) - 1) 2 := by
+  have heq : ({nu : LengthPartition 3 | IsHighestWeightResult (cube3 a) (cube3 a) nu}).ncard =
+      ((Finset.Ioo a (2 * a)).powersetCard 2).card := by
+    rw [Set.ncard_def, ← Set.ncard_coe_finset ((Finset.Ioo a (2 * a)).powersetCard 2),
+      Set.ncard_def]
+    exact Nat.card_congr (cube3HighestWeightEquiv ha)
+  rw [heq, card_strictAnti_cube3_highestWeight]
+
+/-- Figure 11 cube tie count: $[20, 20, 20] + [20, 20, 20]$ has exactly $\binom{19}{2} = 171$
+highest probability weight results. -/
+theorem ncard_isHighestWeightResult_cube3_twenty :
+    ({nu : LengthPartition 3 | IsHighestWeightResult (cube3 20) (cube3 20) nu}).ncard = 171 := by
+  rw [ncard_isHighestWeightResult_cube3_self (by decide)]
+  decide
+
+/-- Figure 13 cube tie count: $[32, 32, 32] + [32, 32, 32]$ has exactly $\binom{31}{2} = 465$
+highest probability weight results. -/
+theorem ncard_isHighestWeightResult_cube3_thirty_two :
+    ({nu : LengthPartition 3 | IsHighestWeightResult (cube3 32) (cube3 32) nu}).ncard = 465 := by
+  rw [ncard_isHighestWeightResult_cube3_self (by decide)]
   decide
 
 end ThreeDimSelfAgg

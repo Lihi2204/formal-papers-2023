@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Shanpu Shen, Matteo Nerini,
    Marco Di Renzo, Bruno Clerckx, "Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Mutual Coupling: Modeling and Optimization", arXiv:2310.02708 (v1),
-   https://arxiv.org/abs/2310.02708v1. Original paper copyright (c) 2023 the author(s), licensed
+   Mutual Coupling: Modeling and Optimization", arXiv:2310.02708 (v3),
+   https://arxiv.org/abs/2310.02708v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2310_02708.PassiveBounds
 # Sharp Convergence Repairs for Section III.C.3
 
 Formalizes the sharp monotonicity and convergence repairs for Section III.C.3 (`Convergence`,
-`FINAL_VERSION.tex`, lines 381–391) of `arXiv:2310.02708v1` under standard Lean axioms.
+`FINAL_VERSION.tex`, lines 381–391) of `arXiv:2310.02708v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Formalizes the sharp monotonicity and convergence repairs for Section III.C.3 (`
 
 ## Source correspondence
 
-- `FINAL_VERSION.tex` (`arXiv:2310.02708v1`): Section III.C.3 (`Convergence`, `lines 381–391`).
+- `FINAL_VERSION.tex` (`arXiv:2310.02708v3`): Section III.C.3 (`Convergence`, `lines 381–391`).
 
 ## Formalization Notes
 

@@ -118,8 +118,9 @@ theorem normalize_isCanonical {sig : RHLSignature.{0, 0}} {st : FinRHLState sig}
 
 /-- Normalization never increases the cardinality of any relation (`main.tex:277, 362`). -/
 theorem normalize_rels_card_le {sig : RHLSignature.{0, 0}} (st : FinRHLState sig) (r : sig.Rels) :
-    (st.normalize.rels r).card ≤ (st.rels r).card :=
-  Finset.card_image_le
+    (st.normalize.rels r).card ≤ (st.rels r).card := by
+  rw [FinRHLState.normalize_rels]
+  exact Finset.card_image_le (s := st.rels r)
 
 /-- Normalization is the identity on already-canonical states. -/
 theorem normalize_eq_self_of_isCanonical {sig : RHLSignature.{0, 0}} {st : FinRHLState sig}
@@ -154,15 +155,17 @@ representatives `ufRoots (st.uf s)`, and each relation holds on normalized tuple
 abbrev toRHLStructure {sig : RHLSignature.{0, 0}} (st : FinRHLState sig) :
     RHLStructure.{0, 0, 0} sig where
   carrier s := { x : ℕ // x < (st.uf s).size ∧ (st.uf s).rootD x = x }
-  interp r t := (fun i ↦ (t i).1) ∈ st.normalize.rels r
+  interp r := { t | (fun i ↦ (t i).1) ∈ st.normalize.rels r }
 
 /-- Normalizing a state preserves its represented RHL structure identically. -/
 theorem toRHLStructure_normalize {sig : RHLSignature.{0, 0}} (st : FinRHLState sig) :
     st.normalize.toRHLStructure = st.toRHLStructure := by
   dsimp only [toRHLStructure]
   congr 1
-  funext r t
+  funext r
+  ext t
   simp only [normalize_normalize_rels]
+  rfl
 
 /-- Canonical representative of an in-bounds identifier in `st.toRHLStructure`. -/
 @[expose]
@@ -258,6 +261,7 @@ def toHom {sig : RHLSignature.{0, 0}} {st₁ st₂ : FinRHLState sig} (h : Evolv
 theorem toHom_refl {sig : RHLSignature.{0, 0}} (st : FinRHLState sig) :
     (Evolves.refl st).toHom = RHLHom.id st.toRHLStructure := by
   ext s x
+  change (st.uf s).rootD x.1 = x.1
   exact x.2.2
 
 /-- Transitive evolution induces homomorphism composition. -/
@@ -273,7 +277,7 @@ theorem toHom_fromNormalize_comp_toNormalize {sig : RHLSignature.{0, 0}} (st : F
       RHLHom.id st.toRHLStructure := by
   ext s x
   simp only [RHLHom.comp_toFun, RHLHom.id_toFun, Evolves.toHom, FinRHLState.canonOf]
-  exact Batteries.UnionFind.rootD_rootD.trans x.2.2
+  exact (Batteries.UnionFind.rootD_rootD (self := st.uf s)).trans x.2.2
 
 /-- `toNormalize` is a left inverse to `fromNormalize` on homomorphisms. -/
 theorem toHom_toNormalize_comp_fromNormalize {sig : RHLSignature.{0, 0}} (st : FinRHLState sig) :
@@ -281,7 +285,7 @@ theorem toHom_toNormalize_comp_fromNormalize {sig : RHLSignature.{0, 0}} (st : F
       RHLHom.id st.normalize.toRHLStructure := by
   ext s x
   simp only [RHLHom.comp_toFun, RHLHom.id_toFun, Evolves.toHom, FinRHLState.canonOf]
-  exact Batteries.UnionFind.rootD_rootD.trans x.2.2
+  exact (Batteries.UnionFind.rootD_rootD (self := st.uf s)).trans x.2.2
 
 end Evolves
 
@@ -354,7 +358,9 @@ theorem mem_findMatches_iff {sig : RHLSignature.{0, 0}} (st : FinRHLState sig)
       (∀ v, ρ v ∈ ufRoots (st.uf (seq.premSort v))) ∧
       ∀ a ∈ seq.premise, MatchesAtomNat st ρ a := by
   classical
-  simp [findMatches]
+  change ρ ∈ (Fintype.piFinset fun v : Fin seq.nPrem ↦ ufRoots (st.uf (seq.premSort v))).filter
+    (fun ρ ↦ ∀ a ∈ seq.premise, MatchesAtomNat st ρ a) ↔ _
+  simp
 
 /-- Predicate checking whether a premise match `ρ` already has a canonical witness extending it
 to satisfy `seq.conclusion` in `st` (`main.tex:265-266`). -/
@@ -1451,32 +1457,32 @@ theorem naiveRHL_terminating_stronglyFree {sig : RHLSignature.{0, 0}}
 theorem FinRHLState.wellFormed_iff {sig : RHLSignature.{0, 0}} (st : FinRHLState sig) :
     st.WellFormed ↔
       ∀ (r : sig.Rels), ∀ t ∈ st.rels r, ∀ (i : Fin (sig.arity r).length),
-        t i < (st.uf (sig.arity r)[i]).size := Iff.rfl
+        t i < (st.uf (sig.arity r)[i]).size := by rfl
 
 /-- Characterization of `FinRHLState.IsCanonical`. -/
 theorem FinRHLState.isCanonical_iff {sig : RHLSignature.{0, 0}} (st : FinRHLState sig) :
     st.IsCanonical ↔
       st.WellFormed ∧
         ∀ (r : sig.Rels), ∀ t ∈ st.rels r, ∀ (i : Fin (sig.arity r).length),
-          (st.uf (sig.arity r)[i]).rootD (t i) = t i := Iff.rfl
+          (st.uf (sig.arity r)[i]).rootD (t i) = t i := by rfl
 
 /-- Characterization of `MatchesAtomNat` on a relation atom. -/
 theorem matchesAtomNat_rel_iff {sig : RHLSignature.{0, 0}} {α : Type*} {varSort : α → sig.Sorts}
     (st : FinRHLState sig) (ρ : α → ℕ) (r : sig.Rels)
     (args : Fin (sig.arity r).length → α) (hargs : ∀ i, varSort (args i) = (sig.arity r)[i]) :
     MatchesAtomNat st ρ (.rel r args hargs) ↔
-      FinRHLState.normTuple st.uf r (fun i ↦ ρ (args i)) ∈ st.normalize.rels r := Iff.rfl
+      FinRHLState.normTuple st.uf r (fun i ↦ ρ (args i)) ∈ st.normalize.rels r := by rfl
 
 /-- Characterization of `MatchesAtomNat` on an equality atom. -/
 theorem matchesAtomNat_eq_iff {sig : RHLSignature.{0, 0}} {α : Type*} {varSort : α → sig.Sorts}
     (st : FinRHLState sig) (ρ : α → ℕ) (u v : α) (heq : varSort u = varSort v) :
-    MatchesAtomNat st ρ (.eq u v heq) ↔ (st.uf (varSort u)).Equiv (ρ u) (ρ v) := Iff.rfl
+    MatchesAtomNat st ρ (.eq u v heq) ↔ (st.uf (varSort u)).Equiv (ρ u) (ρ v) := by rfl
 
 /-- Characterization of `MatchesAtomNat` on a sort atom. -/
 theorem matchesAtomNat_sort_iff {sig : RHLSignature.{0, 0}} {α : Type*} (varSort : α → sig.Sorts)
     (st : FinRHLState sig) (ρ : α → ℕ) (v : α) :
     MatchesAtomNat st ρ (RHLAtom.sort (varSort := varSort) v) ↔
-      ρ v < (st.uf (varSort v)).size := Iff.rfl
+      ρ v < (st.uf (varSort v)).size := by rfl
 
 /-- Characterization of `HasCanonExtension`. -/
 theorem hasCanonExtension_iff {sig : RHLSignature.{0, 0}} (st : FinRHLState sig)
@@ -1484,6 +1490,6 @@ theorem hasCanonExtension_iff {sig : RHLSignature.{0, 0}} (st : FinRHLState sig)
     HasCanonExtension st seq ρ ↔
       ∃ τ : Fin seq.nExt → ℕ,
         (∀ w, τ w ∈ ufRoots (st.uf (seq.extSort w))) ∧
-        ∀ a ∈ seq.conclusion, MatchesAtomNat st (Sum.elim ρ τ) a := Iff.rfl
+        ∀ a ∈ seq.conclusion, MatchesAtomNat st (Sum.elim ρ τ) a := by rfl
 
 end Papers.arxiv_2302_05792

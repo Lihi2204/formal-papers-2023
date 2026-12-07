@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "Stable Densities, Fractional Integrals and the Mittag-Leffler Function",
-arXiv:2304.00526v1 (2023), https://arxiv.org/abs/2304.00526v1. Original paper copyright (c) 2023
+arXiv:2304.00526v3 (2023), https://arxiv.org/abs/2304.00526v3. Original paper copyright (c) 2023
 Nomvelo Karabo Sibisi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 # Infinitely Divisible Distributions on the Nonnegative Half-Line
 
 This module formalizes Section 6 (Infinitely Divisible Distributions) of Nomvelo Karabo Sibisi,
-*Stable Densities, Fractional Integrals and the Mittag-Leffler Function* (`arXiv:2304.00526v1`),
+*Stable Densities, Fractional Integrals and the Mittag-Leffler Function* (`arXiv:2304.00526v3`),
 stated directly on the canonical carriers `ProbabilityTheory.IsInfinitelyDivisible`,
 `MeasureTheory.Measure.convolutionPower`, and `MeasureTheory.halfLineConv`. It establishes the
 Bernstein / Lévy–Khintchine infinite divisibility equivalence on $\mathbb{R}_{\ge 0}$, the

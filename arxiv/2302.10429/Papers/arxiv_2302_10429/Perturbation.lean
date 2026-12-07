@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yan Sun, Li Shen, Tiansheng Huang, Liang
    Ding, Dacheng Tao, "FedSpeed: Larger Local Interval, Less Communication Round, and Higher
-   Generalization Accuracy", arXiv:2302.10429 (v1), https://arxiv.org/abs/2302.10429v1. Original
+   Generalization Accuracy", arXiv:2302.10429 (v2), https://arxiv.org/abs/2302.10429v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Gradient Perturbation Analysis for FedSpeed
 
 Deterministic gradient-perturbation analysis on `EuclideanSpace ℝ (Fin d)` from Appendix A
-(`text/appendix.tex:5-48`) of `arXiv:2302.10429v1`. Merging an ascent gradient at
+(`text/appendix.tex:5-48`) of `arXiv:2302.10429v2`. Merging an ascent gradient at
 `x + ρ • ∇ ℒ_p(x)` with `∇ ℒ_p(x)` via weight `α` approximates the exact gradient
 `∇ ℒ_p(x) + β • ∇² ℒ_p(x) ∇ ℒ_p(x)` of `ℒ(x) = ℒ_p(x) + (β / 2) ‖∇ ℒ_p(x)‖ ^ 2` under `β = α * ρ`
 up to a sharp `O(ρ ^ 2)` Lipschitz-Hessian Taylor remainder.
@@ -47,7 +47,7 @@ up to a sharp `O(ρ ^ 2)` Lipschitz-Hessian Taylor remainder.
 
 ## Source correspondence
 
-From `text/appendix.tex` (`arXiv:2302.10429v1`, lines 5–48):
+From `text/appendix.tex` (`arXiv:2302.10429v2`, lines 5–48):
 * Appendix A.1 (`text/appendix.tex:5-9`): `gradPenalizedLoss`, `detAscentPoint`,
   `detQuasiGrad`, `stationary_point_consistency`.
 * Eq. (8) (`text/appendix.tex:10-13`): `hasGradientAt_gradPenalizedLoss`,

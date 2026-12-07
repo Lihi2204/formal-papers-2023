@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaojie Tang, Jing Yuan, Twumasi
    Mensah-Boateng, "Achieving Long-term Fairness in Submodular Maximization through
-   Randomization", arXiv:2304.04700, https://arxiv.org/abs/2304.04700. Original paper copyright
+   Randomization", arXiv:2304.04700v1, https://arxiv.org/abs/2304.04700. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 # Section 4 Core Geometry: Dimension-Only Cramer Bound and Central-Cut Ellipsoid Test
 
 This module provides the geometric and polyhedral core for Section 4 of *Achieving Long-term
-Fairness in Submodular Maximization through Randomization* (`arXiv:2304.04700`,
+Fairness in Submodular Maximization through Randomization* (`arXiv:2304.04700v1`,
 `main.tex:370-495`):
 
 ## Main definitions
@@ -441,6 +441,12 @@ dual point into an axis-aligned cube of side `ρ = η / slackScale` inside `C_R^
 def slackScale (α β : ι → ℝ) (b : ℕ) : ℝ :=
   1 + (Fintype.card ι : ℝ) * (b : ℝ) +
     (∑ t : ι, max (β t) 0) + (∑ t : ι, max (-α t) 0)
+
+omit [Fintype V] [DecidableEq V] in
+theorem slackScale_eq (α β : ι → ℝ) (b : ℕ) :
+    slackScale α β b =
+      1 + (Fintype.card ι : ℝ) * (b : ℝ) +
+        (∑ t : ι, max (β t) 0) + (∑ t : ι, max (-α t) 0) := by rfl
 
 theorem slackScale_ge_one (α β : ι → ℝ) (b : ℕ) : 1 ≤ slackScale α β b := by
   unfold slackScale

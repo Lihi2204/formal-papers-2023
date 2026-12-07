@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marta Zagorowska, Paola Falugi, Edward
    O'Dwyer, Eric C. Kerrigan, "Automatic scenario generation for efficient solution of robust
-   optimal control problems", arXiv:2303.08540 (v1), https://arxiv.org/abs/2303.08540, DOI:
+   optimal control problems", arXiv:2303.08540 (v3), https://arxiv.org/abs/2303.08540, DOI:
    https://doi.org/10.1002/rnc.7038. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 This module formalizes Sections 4.3 and 4.4 of Zagorowska, Falugi, O'Dwyer, and Kerrigan,
 *Automatic scenario generation for efficient solution of robust optimal control problems*
-(`arXiv:2303.08540v1`, DOI `10.1002/rnc.7038`), under standard Lean axioms:
+(`arXiv:2303.08540v3`, DOI `10.1002/rnc.7038`), under standard Lean axioms:
 
 1. **Single-zone residential building model (Section 4.3)**: three-state linear thermal dynamics
    with multiplicative matrix uncertainties $\delta_{i,j}, \eta_j$, initial-state uncertainties
@@ -36,7 +36,7 @@ This module formalizes Sections 4.3 and 4.4 of Zagorowska, Falugi, O'Dwyer, and 
 
 ## Source correspondence
 
-Anchored to `mainArxiv.tex` (`arXiv:2303.08540v1`):
+Anchored to `mainArxiv.tex` (`arXiv:2303.08540v3`):
 - Section 4.3 (`\eqref{eq:BuildingSimple}`–`\eqref{eq:SmoothSaturation}`, Table 1
   `\label{tbl:Uncertainties}`): `buildingA`, `buildingB`, `buildingW`, `buildingDistScale`,
   `buildingSat`, `buildingProblem`, `buildingCaseA`, `buildingCaseB`,

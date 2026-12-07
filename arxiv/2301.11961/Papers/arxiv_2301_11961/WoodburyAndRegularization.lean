@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuming Chen, Daniel Sanz-Alonso, Rebecca
-   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961,
+   Willett, "Reduced-order autodifferentiable ensemble Kalman filters", arXiv:2301.11961v1,
    https://arxiv.org/abs/2301.11961, DOI: https://doi.org/10.1088/1361-6420/acff14. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -84,17 +84,16 @@ Reduced-Order Autodifferentiable Ensemble Kalman Filters (ROAD-EnKF).
 ## Source correspondence
 
 Corresponds to `ROAD-EnKF.tex`:
-* `\label{ssec:enkf_loglike}`, `\label{eq:EnKF_loglike}`: `ensembleCrossCovarianceMatrix`,
+* Subsection 3.2, Eq. (3.9): `ensembleCrossCovarianceMatrix`,
   `enkfInnovationCov`, `enkfKalmanGain`, `posDef_enkfInnovationCov`,
   `log_multivariateGaussianPDFReal_enkfInnovationCov`, `enkfAnalysisParticle`.
-* `\label{ssec:computational_efficiency}`, `\label{eq:solve_system}` (and eq. 4.6, lines 419–437):
+* Subsection 4.2, Eq. (4.5) (and lines 419–437):
   `normalizedAnomalyMatrix`, `enkfEnsembleCapacitance`, `posDef_enkfEnsembleCapacitance`,
   `enkfInnovationCov_inv_eq_woodbury`, `log_det_enkfInnovationCov_eq_add`,
   `enkfLogLikelihoodStep_eq_woodbury`, `enkfInnovationCov_inv_smul_one`,
   `log_det_enkfInnovationCov_smul_one`, `enkfLinearSystemParticle`, `enkfCapacitanceSol`,
   `existsUnique_enkfEnsembleCapacitance_mulVec_eq`, `enkfAnalysisParticle_eq_of_linearSystem`.
-* `\label{ssec:latent_regularization}`, `\label{eq:aug_obs_model}`
-  (lines 440–470): `outputRescaledDecoder`, `inputRescaledDecoder`,
+* Subsection 4.3, Eq. (4.9) (lines 440–470): `outputRescaledDecoder`, `inputRescaledDecoder`,
   `exists_nonlinear_decoder_outputRescaled_ne`,
   `forall_outputRescaledDecoder_apply_smul_eq_iff`, `inputRescaledDecoder_apply_smul`,
   `exists_inputRescaledDecoder_norm_gt`, `augmentedObsVec`, `augmentedObsOp`, `augmentedObsCov`,
@@ -119,7 +118,7 @@ Corresponds to `ROAD-EnKF.tex`:
   matrix $W_0$): `inputRescaledDecoder_apply_smul` and `exists_inputRescaledDecoder_norm_gt` prove
   $D(c^{-1}(c z)) = D(z)$ for every map $D$ and $c \ne 0$ with arbitrarily large $\|c z\|$.
 -/
-@[expose] public section
+public section
 
 open MeasureTheory Matrix
 open scoped Matrix RealInnerProductSpace ENNReal NNReal
@@ -148,7 +147,7 @@ noncomputable def ensembleCrossCovarianceMatrix {N : ℕ} {dz dy : Type*}
 lemma ensembleCrossCovarianceMatrix_def {N : ℕ} {dz dy : Type*}
     (zf : Fin N → dz → ℝ) (yf : Fin N → dy → ℝ) :
     ensembleCrossCovarianceMatrix zf yf =
-      ((N : ℝ) - 1)⁻¹ • (ensembleAnomalyMatrix zf * (ensembleAnomalyMatrix yf)ᵀ) := rfl
+      ((N : ℝ) - 1)⁻¹ • (ensembleAnomalyMatrix zf * (ensembleAnomalyMatrix yf)ᵀ) := by rfl
 @[simp, grind =] lemma ensembleCrossCovarianceMatrix_apply {N : ℕ} {dz dy : Type*}
     (zf : Fin N → dz → ℝ) (yf : Fin N → dy → ℝ) (i : dz) (j : dy) :
     ensembleCrossCovarianceMatrix zf yf i j = ((N : ℝ) - 1)⁻¹ *
@@ -202,10 +201,10 @@ noncomputable def enkfInnovationCov {N : ℕ} {dy : Type*}
   ensembleCovarianceMatrix yf + R
 /-- Definitional unfolding of `enkfInnovationCov yf R`. -/
 lemma enkfInnovationCov_def {N : ℕ} {dy : Type*} (yf : Fin N → dy → ℝ) (R : Matrix dy dy ℝ) :
-    enkfInnovationCov yf R = ensembleCovarianceMatrix yf + R := rfl
+    enkfInnovationCov yf R = ensembleCovarianceMatrix yf + R := by rfl
 @[simp, grind =] lemma enkfInnovationCov_apply {N : ℕ} {dy : Type*}
     (yf : Fin N → dy → ℝ) (R : Matrix dy dy ℝ) (i j : dy) :
-    enkfInnovationCov yf R i j = ensembleCovarianceMatrix yf i j + R i j := rfl
+    enkfInnovationCov yf R i j = ensembleCovarianceMatrix yf i j + R i j := by rfl
 /-- Symmetry of `enkfInnovationCov yf R` whenever `R` is symmetric. -/
 theorem isSymm_enkfInnovationCov {N : ℕ} {dy : Type*} (yf : Fin N → dy → ℝ)
     {R : Matrix dy dy ℝ} (hR : R.IsSymm) : (enkfInnovationCov yf R).IsSymm :=
@@ -235,11 +234,11 @@ noncomputable def enkfKalmanGain {N : ℕ} {dz dy : Type*} [Fintype dy] [Decidab
 lemma enkfKalmanGain_def {N : ℕ} {dz dy : Type*} [Fintype dy] [DecidableEq dy]
     (zf : Fin N → dz → ℝ) (yf : Fin N → dy → ℝ) (R : Matrix dy dy ℝ) :
     enkfKalmanGain zf yf R =
-      ensembleCrossCovarianceMatrix zf yf * (enkfInnovationCov yf R)⁻¹ := rfl
+      ensembleCrossCovarianceMatrix zf yf * (enkfInnovationCov yf R)⁻¹ := by rfl
 @[simp, grind =] lemma enkfKalmanGain_apply {N : ℕ} {dz dy : Type*} [Fintype dy] [DecidableEq dy]
     (zf : Fin N → dz → ℝ) (yf : Fin N → dy → ℝ) (R : Matrix dy dy ℝ) (i : dz) (j : dy) :
     enkfKalmanGain zf yf R i j =
-      (ensembleCrossCovarianceMatrix zf yf * (enkfInnovationCov yf R)⁻¹) i j := rfl
+      (ensembleCrossCovarianceMatrix zf yf * (enkfInnovationCov yf R)⁻¹) i j := by rfl
 /-- Right-inverse cancellation $\widehat{\mathcal{K}}(\widehat{C}_{yy} + R) = \widehat{C}_{zy}$ for
 $N \ge 2$ and $R \succ 0$. -/
 theorem enkfKalmanGain_mul_enkfInnovationCov {N : ℕ} {dz dy : Type*} [Fintype dy]
@@ -297,7 +296,7 @@ noncomputable def normalizedAnomalyMatrix {N : ℕ} {ι : Type*}
   (Real.sqrt ((N : ℝ) - 1))⁻¹ • ensembleAnomalyMatrix x
 /-- Definitional unfolding of `normalizedAnomalyMatrix x`. -/
 lemma normalizedAnomalyMatrix_def {N : ℕ} {ι : Type*} (x : Fin N → ι → ℝ) :
-    normalizedAnomalyMatrix x = (Real.sqrt ((N : ℝ) - 1))⁻¹ • ensembleAnomalyMatrix x := rfl
+    normalizedAnomalyMatrix x = (Real.sqrt ((N : ℝ) - 1))⁻¹ • ensembleAnomalyMatrix x := by rfl
 @[simp, grind =] lemma normalizedAnomalyMatrix_apply {N : ℕ} {ι : Type*} (x : Fin N → ι → ℝ)
     (i : ι) (n : Fin N) :
     normalizedAnomalyMatrix x i n =
@@ -349,11 +348,11 @@ noncomputable def enkfEnsembleCapacitance {N : ℕ} {dy : Type*} [Fintype dy] [D
 lemma enkfEnsembleCapacitance_def {N : ℕ} {dy : Type*} [Fintype dy] [DecidableEq dy]
     (yf : Fin N → dy → ℝ) (R : Matrix dy dy ℝ) :
     enkfEnsembleCapacitance yf R =
-      1 + (normalizedAnomalyMatrix yf)ᵀ * R⁻¹ * normalizedAnomalyMatrix yf := rfl
+      1 + (normalizedAnomalyMatrix yf)ᵀ * R⁻¹ * normalizedAnomalyMatrix yf := by rfl
 @[simp, grind =] lemma enkfEnsembleCapacitance_apply {N : ℕ} {dy : Type*} [Fintype dy]
     [DecidableEq dy] (yf : Fin N → dy → ℝ) (R : Matrix dy dy ℝ) (m n : Fin N) :
     enkfEnsembleCapacitance yf R m n = (1 : Matrix (Fin N) (Fin N) ℝ) m n +
-      ((normalizedAnomalyMatrix yf)ᵀ * R⁻¹ * normalizedAnomalyMatrix yf) m n := rfl
+      ((normalizedAnomalyMatrix yf)ᵀ * R⁻¹ * normalizedAnomalyMatrix yf) m n := by rfl
 /-- Agreement of `enkfEnsembleCapacitance yf R` with `esrfPrecisionMatrix 0 R⁻¹` applied to
 `ensembleAnomalyMatrix yf` for $N \ge 2$. -/
 theorem enkfEnsembleCapacitance_eq_esrfPrecisionMatrix {N : ℕ} {dy : Type*} [Fintype dy]
@@ -491,12 +490,12 @@ lemma enkfAnalysisParticle_def {N : ℕ} {dz dy : Type*} [Fintype dy] [Decidable
     (zf : Fin N → dz → ℝ) (yf : Fin N → dy → ℝ) (R : Matrix dy dy ℝ)
     (y η : dy → ℝ) (n : Fin N) :
     enkfAnalysisParticle zf yf R y η n =
-      zf n + (enkfKalmanGain zf yf R).mulVec (y + η - yf n) := rfl
+      zf n + (enkfKalmanGain zf yf R).mulVec (y + η - yf n) := by rfl
 @[simp, grind =] lemma enkfAnalysisParticle_apply {N : ℕ} {dz dy : Type*} [Fintype dy]
     [DecidableEq dy] (zf : Fin N → dz → ℝ) (yf : Fin N → dy → ℝ) (R : Matrix dy dy ℝ)
     (y η : dy → ℝ) (n : Fin N) (i : dz) :
     enkfAnalysisParticle zf yf R y η n i =
-      zf n i + ((enkfKalmanGain zf yf R).mulVec (y + η - yf n)) i := rfl
+      zf n i + ((enkfKalmanGain zf yf R).mulVec (y + η - yf n)) i := by rfl
 
 /-- Linear-system EnKF analysis particle update
 $\widehat{z}_t^n + \widehat{C}_{zy,t} R_t^{-1}(\delta_t^n - Y_t u_t^n)$ avoiding explicit matrix
@@ -512,13 +511,13 @@ lemma enkfLinearSystemParticle_def {N : ℕ} {dz dy : Type*} [Fintype dy] [Decid
     (δ : dy → ℝ) (u : Fin N → ℝ) (n : Fin N) :
     enkfLinearSystemParticle zf yf R δ u n =
       zf n + (ensembleCrossCovarianceMatrix zf yf * R⁻¹).mulVec
-        (δ - (normalizedAnomalyMatrix yf).mulVec u) := rfl
+        (δ - (normalizedAnomalyMatrix yf).mulVec u) := by rfl
 @[simp, grind =] lemma enkfLinearSystemParticle_apply {N : ℕ} {dz dy : Type*} [Fintype dy]
     [DecidableEq dy] (zf : Fin N → dz → ℝ) (yf : Fin N → dy → ℝ) (R : Matrix dy dy ℝ)
     (δ : dy → ℝ) (u : Fin N → ℝ) (n : Fin N) (i : dz) :
     enkfLinearSystemParticle zf yf R δ u n i =
       zf n i + ((ensembleCrossCovarianceMatrix zf yf * R⁻¹).mulVec
-        (δ - (normalizedAnomalyMatrix yf).mulVec u)) i := rfl
+        (δ - (normalizedAnomalyMatrix yf).mulVec u)) i := by rfl
 
 /-- Canonical solution $u = (I_N + Y^\top R^{-1} Y)^{-1} Y^\top R^{-1} \delta \in \mathbb{R}^N$ of
 the $N \times N$ EnKF capacitance linear system. -/
@@ -529,11 +528,11 @@ noncomputable def enkfCapacitanceSol {N : ℕ} {dy : Type*} [Fintype dy] [Decida
 lemma enkfCapacitanceSol_def {N : ℕ} {dy : Type*} [Fintype dy] [DecidableEq dy]
     (yf : Fin N → dy → ℝ) (R : Matrix dy dy ℝ) (δ : dy → ℝ) :
     enkfCapacitanceSol yf R δ = (enkfEnsembleCapacitance yf R)⁻¹.mulVec
-      (((normalizedAnomalyMatrix yf)ᵀ * R⁻¹).mulVec δ) := rfl
+      (((normalizedAnomalyMatrix yf)ᵀ * R⁻¹).mulVec δ) := by rfl
 @[simp, grind =] lemma enkfCapacitanceSol_apply {N : ℕ} {dy : Type*} [Fintype dy] [DecidableEq dy]
     (yf : Fin N → dy → ℝ) (R : Matrix dy dy ℝ) (δ : dy → ℝ) (m : Fin N) :
     enkfCapacitanceSol yf R δ m = ((enkfEnsembleCapacitance yf R)⁻¹.mulVec
-      (((normalizedAnomalyMatrix yf)ᵀ * R⁻¹).mulVec δ)) m := rfl
+      (((normalizedAnomalyMatrix yf)ᵀ * R⁻¹).mulVec δ)) m := by rfl
 /-- Equivalence `(I_N + Y^\top R^{-1} Y) u = Y^\top R^{-1} \delta ↔ u = enkfCapacitanceSol yf R δ`
 whenever $R \succ 0$. -/
 theorem enkfEnsembleCapacitance_mulVec_eq_iff {N : ℕ} {dy : Type*} [Fintype dy] [DecidableEq dy]
@@ -628,9 +627,9 @@ noncomputable def outputRescaledDecoder {E F : Type*} [SMul ℝ F] (c : ℝ) (D 
   fun w ↦ c⁻¹ • D w
 /-- Definitional unfolding of `outputRescaledDecoder c D`. -/
 lemma outputRescaledDecoder_def {E F : Type*} [SMul ℝ F] (c : ℝ) (D : E → F) :
-    outputRescaledDecoder c D = fun w ↦ c⁻¹ • D w := rfl
+    outputRescaledDecoder c D = fun w ↦ c⁻¹ • D w := by rfl
 @[simp, grind =] lemma outputRescaledDecoder_apply {E F : Type*} [SMul ℝ F] (c : ℝ)
-    (D : E → F) (w : E) : outputRescaledDecoder c D w = c⁻¹ • D w := rfl
+    (D : E → F) (w : E) : outputRescaledDecoder c D w = c⁻¹ • D w := by rfl
 
 /-- Input-rescaled decoder $\widehat{D}_c(w) = D(c^{-1} \cdot w)$, repairing Section 4.3 (line 441)
 for general nonlinear decoders by absorbing $c^{-1}$ into the input scaling. -/
@@ -638,9 +637,9 @@ noncomputable def inputRescaledDecoder {E F : Type*} [SMul ℝ E] (c : ℝ) (D :
   fun w ↦ D (c⁻¹ • w)
 /-- Definitional unfolding of `inputRescaledDecoder c D`. -/
 lemma inputRescaledDecoder_def {E F : Type*} [SMul ℝ E] (c : ℝ) (D : E → F) :
-    inputRescaledDecoder c D = fun w ↦ D (c⁻¹ • w) := rfl
+    inputRescaledDecoder c D = fun w ↦ D (c⁻¹ • w) := by rfl
 @[simp, grind =] lemma inputRescaledDecoder_apply {E F : Type*} [SMul ℝ E] (c : ℝ)
-    (D : E → F) (w : E) : inputRescaledDecoder c D w = D (c⁻¹ • w) := rfl
+    (D : E → F) (w : E) : inputRescaledDecoder c D w = D (c⁻¹ • w) := by rfl
 
 /-- **Disproof of literal output rescaling on smooth nonlinear decoders (Erratum #2)**: there exist
 a $C^\infty$ nonlinear decoder $D : \mathbb{R}^1 \to \mathbb{R}^1$, a nonzero latent vector $z$, and
@@ -709,11 +708,11 @@ noncomputable def augmentedObsVec {dy dz : Type*} (y : EuclideanSpace ℝ dy) :
 /-- Definitional unfolding of `augmentedObsVec y`. -/
 lemma augmentedObsVec_def {dy dz : Type*} (y : EuclideanSpace ℝ dy) :
     (augmentedObsVec y : EuclideanSpace ℝ (dy ⊕ dz)) =
-      WithLp.toLp 2 (Sum.elim y.ofLp (0 : dz → ℝ)) := rfl
+      WithLp.toLp 2 (Sum.elim y.ofLp (0 : dz → ℝ)) := by rfl
 @[simp, grind =] lemma augmentedObsVec_inl {dy dz : Type*} (y : EuclideanSpace ℝ dy) (i : dy) :
-    (augmentedObsVec y : EuclideanSpace ℝ (dy ⊕ dz)).ofLp (Sum.inl i) = y.ofLp i := rfl
+    (augmentedObsVec y : EuclideanSpace ℝ (dy ⊕ dz)).ofLp (Sum.inl i) = y.ofLp i := by rfl
 @[simp, grind =] lemma augmentedObsVec_inr {dy dz : Type*} (y : EuclideanSpace ℝ dy) (j : dz) :
-    (augmentedObsVec y : EuclideanSpace ℝ (dy ⊕ dz)).ofLp (Sum.inr j) = 0 := rfl
+    (augmentedObsVec y : EuclideanSpace ℝ (dy ⊕ dz)).ofLp (Sum.inr j) = 0 := by rfl
 
 /-- Augmented observation map
 $\mathcal{H}^{\mathrm{aug}}(z) = [\mathcal{H}(z)^\top, z^\top]^\top \in
@@ -725,13 +724,13 @@ noncomputable def augmentedObsOp {dy dz : Type*}
 /-- Definitional unfolding of `augmentedObsOp obsOp z`. -/
 lemma augmentedObsOp_def {dy dz : Type*}
     (obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy) (z : EuclideanSpace ℝ dz) :
-    augmentedObsOp obsOp z = WithLp.toLp 2 (Sum.elim (obsOp z).ofLp z.ofLp) := rfl
+    augmentedObsOp obsOp z = WithLp.toLp 2 (Sum.elim (obsOp z).ofLp z.ofLp) := by rfl
 @[simp, grind =] lemma augmentedObsOp_inl {dy dz : Type*}
     (obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy) (z : EuclideanSpace ℝ dz) (i : dy) :
-    (augmentedObsOp obsOp z).ofLp (Sum.inl i) = (obsOp z).ofLp i := rfl
+    (augmentedObsOp obsOp z).ofLp (Sum.inl i) = (obsOp z).ofLp i := by rfl
 @[simp, grind =] lemma augmentedObsOp_inr {dy dz : Type*}
     (obsOp : EuclideanSpace ℝ dz → EuclideanSpace ℝ dy) (z : EuclideanSpace ℝ dz) (j : dz) :
-    (augmentedObsOp obsOp z).ofLp (Sum.inr j) = z.ofLp j := rfl
+    (augmentedObsOp obsOp z).ofLp (Sum.inr j) = z.ofLp j := by rfl
 
 /-- Block-diagonal augmented observation noise covariance
 $R^{\mathrm{aug}} = \mathrm{diag}(R, \sigma^2 I_{d_z}) \in
@@ -742,19 +741,20 @@ def augmentedObsCov {dy dz : Type*} [DecidableEq dz] (R : Matrix dy dy ℝ) (σ 
 /-- Definitional unfolding of `augmentedObsCov R σ`. -/
 lemma augmentedObsCov_def {dy dz : Type*} [DecidableEq dz] (R : Matrix dy dy ℝ) (σ : ℝ) :
     (augmentedObsCov R σ : Matrix (dy ⊕ dz) (dy ⊕ dz) ℝ) =
-      Matrix.fromBlocks R 0 0 ((σ ^ 2) • (1 : Matrix dz dz ℝ)) := rfl
+      Matrix.fromBlocks R 0 0 ((σ ^ 2) • (1 : Matrix dz dz ℝ)) := by rfl
 @[simp, grind =] lemma augmentedObsCov_inl_inl {dy dz : Type*} [DecidableEq dz]
     (R : Matrix dy dy ℝ) (σ : ℝ) (i₁ i₂ : dy) :
-    (augmentedObsCov R σ : Matrix (dy ⊕ dz) (dy ⊕ dz) ℝ) (Sum.inl i₁) (Sum.inl i₂) = R i₁ i₂ := rfl
+    (augmentedObsCov R σ : Matrix (dy ⊕ dz) (dy ⊕ dz) ℝ) (Sum.inl i₁) (Sum.inl i₂) = R i₁ i₂ :=
+  by rfl
 @[simp, grind =] lemma augmentedObsCov_inl_inr {dy dz : Type*} [DecidableEq dz]
     (R : Matrix dy dy ℝ) (σ : ℝ) (i : dy) (j : dz) :
-    augmentedObsCov R σ (Sum.inl i) (Sum.inr j) = 0 := rfl
+    augmentedObsCov R σ (Sum.inl i) (Sum.inr j) = 0 := by rfl
 @[simp, grind =] lemma augmentedObsCov_inr_inl {dy dz : Type*} [DecidableEq dz]
     (R : Matrix dy dy ℝ) (σ : ℝ) (j : dz) (i : dy) :
-    augmentedObsCov R σ (Sum.inr j) (Sum.inl i) = 0 := rfl
+    augmentedObsCov R σ (Sum.inr j) (Sum.inl i) = 0 := by rfl
 @[simp, grind =] lemma augmentedObsCov_inr_inr {dy dz : Type*} [DecidableEq dz]
     (R : Matrix dy dy ℝ) (σ : ℝ) (j₁ j₂ : dz) :
-    augmentedObsCov R σ (Sum.inr j₁) (Sum.inr j₂) = ((σ ^ 2) • (1 : Matrix dz dz ℝ)) j₁ j₂ := rfl
+    augmentedObsCov R σ (Sum.inr j₁) (Sum.inr j₂) = ((σ ^ 2) • (1 : Matrix dz dz ℝ)) j₁ j₂ := by rfl
 
 private lemma fromBlocks_diag_dotProduct_mulVec {dy dz : Type*} [Fintype dy] [Fintype dz]
     (A : Matrix dy dy ℝ) (D : Matrix dz dz ℝ) (v : dy ⊕ dz → ℝ) :

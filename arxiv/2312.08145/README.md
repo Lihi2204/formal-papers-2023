@@ -1,5 +1,7 @@
 # Formalization of *Some applications of a new approach to factorization* (`arXiv:2312.08145`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete Lean 4 formalization of Laura Cossu's paper *Some applications of a new approach to factorization* (`arXiv:2312.08145`), covering the abstract premonoid factorization framework, classical algebraic applications (unit-cancellative and Dedekind-finite monoids, direct-sum decompositions of modules of finite uniform dimension, the Lasker–Noether theorem, Halter-Koch's irreducible decomposition in $r$-Noetherian monoids, and reduced power monoids), idempotent and transposition factorizations in $\mathrm{r.fix}$-premonoids of finite transformation monoids (including Howie's theorem and its quantitative refinement), and reflection factorizations in orthogonal groups (recovering the Cartan–Dieudonné theorem).
 
 All definitions, lemmas, propositions, theorems, and corollaries are completely proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

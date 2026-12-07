@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Pilipovsky, Panagiotis Tsiotras,
-   "Data-Driven Robust Covariance Control for Uncertain Linear Systems", arXiv:2312.05833 (v1),
+   "Data-Driven Robust Covariance Control for Uncertain Linear Systems", arXiv:2312.05833 (v2),
    https://arxiv.org/abs/2312.05833. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 # Problem Formulation and Moment Reformulation for Covariance Control
 
 This module formalizes Section 2 of Joshua Pilipovsky and Panagiotis Tsiotras, *Data-Driven Robust
-Covariance Control for Uncertain Linear Systems* (`arXiv:2312.05833v1`), in standard Lean axioms:
+Covariance Control for Uncertain Linear Systems* (`arXiv:2312.05833v2`), in standard Lean axioms:
 
 1. **Discrete-Time Stochastic LTI System and Quadratic Objective**:
    Single-step state transition `ltiNextState`, recursive state trajectory `ltiStateTraj`, stage

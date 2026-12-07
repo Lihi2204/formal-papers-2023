@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.Topology.EMetricSpace.CurveLength
 
 Canonical definitions, geometric carriers, and spectral/metric formulas for Corentin Léna and
 Jonathan Rohleder, *"Estimates for the lowest Neumann eigenvalues of parallelograms and domains of
-constant width"* (`arXiv:2305.11799v1`), formulated on `EuclideanSpace ℝ (Fin 2)` and the
+constant width"* (`arXiv:2305.11799v4`), formulated on `EuclideanSpace ℝ (Fin 2)` and the
 variational Neumann Laplacian `TauCeti.PDE.neumannEigenvalue` under standard Lean axioms.
 
 ## Main declarations
@@ -49,7 +49,7 @@ variational Neumann Laplacian `TauCeti.PDE.neumannEigenvalue` under standard Lea
 ## Source correspondence
 
 Corresponds to Section 1 (`\label{conj}`, `main.tex:267-308`) and Section 3 parallelogram geometry
-(`main.tex:443-460`) of `main.tex` (`arXiv:2305.11799v1`).
+(`main.tex:443-460`) of `main.tex` (`arXiv:2305.11799v4`).
 -/
 
 public section

@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2311.08018`: *The unitary Cayley graph of a semiring*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: David Dolžan
 - **Source**: `arXiv:2311.08018v1` (submitted 2023-11-14)
 - **Umbrella module**: `Papers.arxiv_2311_08018` (`Papers/arxiv_2311_08018.lean`)

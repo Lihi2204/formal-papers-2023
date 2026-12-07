@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prin Phunyaphibarn, Junghyun Lee, Bohan
    Wang, Huishuai Zhang, Chulhee Yun, "Gradient Descent with Polyak's Momentum Finds Flatter
-   Minima via Large Catapults", arXiv:2311.15051 (v1), https://arxiv.org/abs/2311.15051v1.
+   Minima via Large Catapults", arXiv:2311.15051 (v3), https://arxiv.org/abs/2311.15051v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,14 +15,14 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
-# Polyak Heavy-Ball Asymptotic Upper Bound and Crossing Finiteness for `arXiv:2311.15051v1`
+# Polyak Heavy-Ball Asymptotic Upper Bound and Crossing Finiteness for `arXiv:2311.15051v3`
 
 Threshold-crossing finiteness (`τ_u < ∞`) via an elementary quartic Lyapunov invariant, the
 finite-horizon contraction inequality and `τ_u'(N)` crossing-time dichotomy, the asymptotic upper
 bound `u_∞ ≤ ū_∞ = C_u / (1 + η C_v)` and sharpness-reduction lower bound, the summability bridge
 for `C_v`, and intended-domain non-vacuity and boundary benchmarks from Prin Phunyaphibarn,
 Junghyun Lee, Bohan Wang, Huishuai Zhang, and Chulhee Yun, *Gradient Descent with Polyak's Momentum
-Finds Flatter Minima via Large Catapults* (`arXiv:2311.15051v1`).
+Finds Flatter Minima via Large Catapults* (`arXiv:2311.15051v3`).
 
 ## Main declarations
 

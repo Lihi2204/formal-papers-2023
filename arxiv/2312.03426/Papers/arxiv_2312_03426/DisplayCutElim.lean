@@ -14,8 +14,8 @@ public import Papers.arxiv_2312_03426.DisplayDefs
 /-!
 # Belnap's General Cut-Elimination Theorem for Display Calculi
 
-This module formalizes Belnap's General Cut-Elimination Theorem (`\label{thm:general-cut-elim}` in
-Section 2.6 of Lyon et al., `arXiv:2312.03426`):
+This module formalizes Belnap's General Cut-Elimination Theorem (Section 2.6,
+`main_BSL.tex:1858` of Lyon et al., `arXiv:2312.03426`):
 
 - Hole-marked structures and sequents (`substHole`, `liftStruct`, `substHoleSeq`), hole polarity
   tracking (`HolesOnlyAt`, `SeqHolesOnlyAt`), and linear formula-free pattern matching across
@@ -35,7 +35,7 @@ Section 2.6 of Lyon et al., `arXiv:2312.03426`):
 
 ## Source correspondence
 
-- `main.tex`: `left_parametric_cut`, `right_parametric_cut`,
+- `main_BSL.tex` (§2.6, line 1858): `left_parametric_cut`, `right_parametric_cut`,
   `cut_admissible`, `general_cut_elimination`.
 
 ## Formalization Notes
@@ -43,7 +43,7 @@ Section 2.6 of Lyon et al., `arXiv:2312.03426`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -68,16 +68,16 @@ lemma substHole_def (W : DisplayStruct F) (X : DisplayStruct (Option F)) :
   cases X with | form o => cases o <;> rfl | unit | star _ | bullet _ | circ _ _ => rfl
 
 @[simp, grind =] lemma substHole_form_none (W : DisplayStruct F) :
-    substHole W (.form none) = W := rfl
+    substHole W (.form none) = W := by rfl
 @[simp, grind =] lemma substHole_form_some (W : DisplayStruct F) (B : F) :
-    substHole W (.form (some B)) = .form B := rfl
-@[simp, grind =] lemma substHole_unit (W : DisplayStruct F) : substHole W .unit = .unit := rfl
+    substHole W (.form (some B)) = .form B := by rfl
+@[simp, grind =] lemma substHole_unit (W : DisplayStruct F) : substHole W .unit = .unit := by rfl
 @[simp, grind =] lemma substHole_star (W : DisplayStruct F) (X : DisplayStruct (Option F)) :
-    substHole W (.star X) = .star (substHole W X) := rfl
+    substHole W (.star X) = .star (substHole W X) := by rfl
 @[simp, grind =] lemma substHole_bullet (W : DisplayStruct F) (X : DisplayStruct (Option F)) :
-    substHole W (.bullet X) = .bullet (substHole W X) := rfl
+    substHole W (.bullet X) = .bullet (substHole W X) := by rfl
 @[simp, grind =] lemma substHole_circ (W : DisplayStruct F) (X Y : DisplayStruct (Option F)) :
-    substHole W (.circ X Y) = .circ (substHole W X) (substHole W Y) := rfl
+    substHole W (.circ X Y) = .circ (substHole W X) (substHole W Y) := by rfl
 
 /-- Lift a concrete structure into a hole-free `DisplayStruct (Option F)`. -/
 def liftStruct : DisplayStruct F → DisplayStruct (Option F)
@@ -91,14 +91,14 @@ lemma liftStruct_def (X : DisplayStruct F) :
       | .bullet X' => .bullet (liftStruct X')
       | .circ X' Y' => .circ (liftStruct X') (liftStruct Y') := by cases X <;> rfl
 
-@[simp, grind =] lemma liftStruct_form (B : F) : liftStruct (.form B) = .form (some B) := rfl
-@[simp, grind =] lemma liftStruct_unit : liftStruct (.unit : DisplayStruct F) = .unit := rfl
+@[simp, grind =] lemma liftStruct_form (B : F) : liftStruct (.form B) = .form (some B) := by rfl
+@[simp, grind =] lemma liftStruct_unit : liftStruct (.unit : DisplayStruct F) = .unit := by rfl
 @[simp, grind =] lemma liftStruct_star (X : DisplayStruct F) :
-    liftStruct (.star X) = .star (liftStruct X) := rfl
+    liftStruct (.star X) = .star (liftStruct X) := by rfl
 @[simp, grind =] lemma liftStruct_bullet (X : DisplayStruct F) :
-    liftStruct (.bullet X) = .bullet (liftStruct X) := rfl
+    liftStruct (.bullet X) = .bullet (liftStruct X) := by rfl
 @[simp, grind =] lemma liftStruct_circ (X Y : DisplayStruct F) :
-    liftStruct (.circ X Y) = .circ (liftStruct X) (liftStruct Y) := rfl
+    liftStruct (.circ X Y) = .circ (liftStruct X) (liftStruct Y) := by rfl
 
 /-- Substituting any structure into a lifted hole-free structure recovers the original structure. -/
 @[simp, grind =]
@@ -112,14 +112,14 @@ def substHoleSeq (W : DisplayStruct F) (S : DisplaySeq (Option F)) : DisplaySeq 
 
 /-- Definitional expansion of `substHoleSeq`. -/
 lemma substHoleSeq_def (W : DisplayStruct F) (S : DisplaySeq (Option F)) :
-    substHoleSeq W S = ⟨substHole W S.ant, substHole W S.suc⟩ := rfl
+    substHoleSeq W S = ⟨substHole W S.ant, substHole W S.suc⟩ := by rfl
 
 @[simp, grind =] lemma substHoleSeq_ant (W : DisplayStruct F) (S : DisplaySeq (Option F)) :
-    (substHoleSeq W S).ant = substHole W S.ant := rfl
+    (substHoleSeq W S).ant = substHole W S.ant := by rfl
 @[simp, grind =] lemma substHoleSeq_suc (W : DisplayStruct F) (S : DisplaySeq (Option F)) :
-    (substHoleSeq W S).suc = substHole W S.suc := rfl
+    (substHoleSeq W S).suc = substHole W S.suc := by rfl
 @[simp, grind =] lemma substHoleSeq_mk (W : DisplayStruct F) (X Y : DisplayStruct (Option F)) :
-    substHoleSeq W ⟨X, Y⟩ = ⟨substHole W X, substHole W Y⟩ := rfl
+    substHoleSeq W ⟨X, Y⟩ = ⟨substHole W X, substHole W Y⟩ := by rfl
 
 /-- Predicate stating that every hole `none` inside `X` occurs only at polarity `target`. -/
 def HolesOnlyAt (target : Polarity) : Polarity → DisplayStruct (Option F) → Prop
@@ -136,18 +136,18 @@ lemma holesOnlyAt_def (target cur : Polarity) (X : DisplayStruct (Option F)) :
   cases X with | form o => cases o <;> rfl | unit | star _ | bullet _ | circ _ _ => rfl
 
 @[simp, grind =] lemma holesOnlyAt_form_none (target cur : Polarity) :
-    HolesOnlyAt target cur (.form none : DisplayStruct (Option F)) = (cur = target) := rfl
+    HolesOnlyAt target cur (.form none : DisplayStruct (Option F)) = (cur = target) := by rfl
 @[simp, grind =] lemma holesOnlyAt_form_some (target cur : Polarity) (B : F) :
-    HolesOnlyAt target cur (.form (some B)) = True := rfl
+    HolesOnlyAt target cur (.form (some B)) = True := by rfl
 @[simp, grind =] lemma holesOnlyAt_unit (target cur : Polarity) :
-    HolesOnlyAt target cur (.unit : DisplayStruct (Option F)) = True := rfl
+    HolesOnlyAt target cur (.unit : DisplayStruct (Option F)) = True := by rfl
 @[simp, grind =] lemma holesOnlyAt_star (target cur : Polarity) (X : DisplayStruct (Option F)) :
-    HolesOnlyAt target cur (.star X) = HolesOnlyAt target cur.flip X := rfl
+    HolesOnlyAt target cur (.star X) = HolesOnlyAt target cur.flip X := by rfl
 @[simp, grind =] lemma holesOnlyAt_bullet (target cur : Polarity) (X : DisplayStruct (Option F)) :
-    HolesOnlyAt target cur (.bullet X) = HolesOnlyAt target cur X := rfl
+    HolesOnlyAt target cur (.bullet X) = HolesOnlyAt target cur X := by rfl
 @[simp, grind =] lemma holesOnlyAt_circ (target cur : Polarity) (X Y : DisplayStruct (Option F)) :
     HolesOnlyAt target cur (.circ X Y) =
-      (HolesOnlyAt target cur X ∧ HolesOnlyAt target cur Y) := rfl
+      (HolesOnlyAt target cur X ∧ HolesOnlyAt target cur Y) := by rfl
 
 /-- Every hole in a hole-marked sequent `S` occurs only at polarity `target`. -/
 def SeqHolesOnlyAt (target : Polarity) (S : DisplaySeq (Option F)) : Prop :=
@@ -155,9 +155,10 @@ def SeqHolesOnlyAt (target : Polarity) (S : DisplaySeq (Option F)) : Prop :=
 
 /-- Definitional expansion of `SeqHolesOnlyAt`. -/
 lemma seqHolesOnlyAt_def (target : Polarity) (S : DisplaySeq (Option F)) :
-    SeqHolesOnlyAt target S = (HolesOnlyAt target .ant S.ant ∧ HolesOnlyAt target .suc S.suc) := rfl
+    SeqHolesOnlyAt target S =
+      (HolesOnlyAt target .ant S.ant ∧ HolesOnlyAt target .suc S.suc) := by cases S; rfl
 
-@[simp, grind =] lemma seqHolesOnlyAt_iff (target : Polarity) (S : DisplaySeq (Option F)) :
+@[grind =] lemma seqHolesOnlyAt_iff (target : Polarity) (S : DisplaySeq (Option F)) :
     SeqHolesOnlyAt target S ↔ HolesOnlyAt target .ant S.ant ∧ HolesOnlyAt target .suc S.suc :=
   Iff.rfl
 

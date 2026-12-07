@@ -10,7 +10,7 @@ module
 -/
 
 public import Mathlib.Data.Nat.Log
-public import Papers.arxiv_2309_03986.Basic
+public import Papers.arxiv_2309_03986.Defs
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -22,7 +22,7 @@ This module formalizes the single-item sequential posterior-thresholding subrout
 knockout tournament subroutines (`\textsc{Tournament\_OR}`, Algorithm 2, and
 `\textsc{Tournament\_Max}`, Algorithm 5) from Banghua Zhu, Ziao Wang, Nadim Ghaddar, Jiantao Jiao,
 and Lele Wang, *"Noisy Computing of the $\mathsf{OR}$ and $\mathsf{MAX}$ Functions"*
-(`arXiv:2309.03986v1`), in Lean with standard axioms.
+(`arXiv:2309.03986v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,13 +39,11 @@ and Lele Wang, *"Noisy Computing of the $\mathsf{OR}$ and $\mathsf{MAX}$ Functio
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 3.2 (`\label{alg:checkbit}`, `\label{lemma:check-bit}`, `\label{alg:tournament_or}`,
-    `\label{lemma:tournament-or}`): `bayesUpdate`, `checkBitPosterior`, `checkBitThreshold`,
+  - Section 3.2: `bayesUpdate`, `checkBitPosterior`, `checkBitThreshold`,
     `checkBitErrorProb`, `checkBitExpectedQueries`, `tournamentOrErrorBound`,
     `tournamentOrExpectedQueries`, `checkBit_error_and_queries_bounds`,
     `tournamentOr_error_and_queries_bounds`.
-  - Section 4.2 (`\label{alg:noisycompare}`, `\label{lemma:noisy-compare}`,
-    `\label{alg:tournament_max}`, `\label{lemma:tournament}`): `tournamentMaxErrorBound`,
+  - Section 4.2: `tournamentMaxErrorBound`,
     `tournamentMaxExpectedQueries`, `tournamentMax_error_and_queries_bounds`.
 
 ## Formalization Notes
@@ -62,8 +60,8 @@ namespace Papers.arxiv_2309_03986
 /-! ### Sections 3.2 & 4.2: Subroutines `CheckBit` (Algorithm 1) and `NoisyCompare`
 (Algorithm 4) -/
 
-/-- One-step Bayesian posterior update in Line 5 and Line 7 of Algorithm 1 (`\textsc{CheckBit}`,
-`\label{alg:checkbit}`) and Algorithm 4 (`\textsc{NoisyCompare}`, `\label{alg:noisycompare}`):
+/-- One-step Bayesian posterior update in Line 5 and Line 7 of Algorithm 1 (`\textsc{CheckBit}`) and
+Algorithm 4 (`\textsc{NoisyCompare}`):
 $$\alpha \mapsto \begin{cases}
   \dfrac{(1-p)\alpha}{(1-p)\alpha + p(1-\alpha)}, & \text{if } \mathrm{obs} = \mathrm{true},\\[1ex]
   \dfrac{p\alpha}{p\alpha + (1-p)(1-\alpha)}, & \text{if } \mathrm{obs} = \mathrm{false}.
@@ -413,7 +411,7 @@ theorem gamblerRuinStepsFrom_zero_eq_checkBitExpectedQueries {δ p : ℝ}
     rw [div_eq_div_iff hden_ne hadd_ne]; field_simp [hrK_pos.ne']; ring
   rw [hfrac]; ring
 
-/-- **Lemma 3.1 (`\label{lemma:check-bit}`) and Lemma 4.1 (`\label{lemma:noisy-compare}`)**:
+/-- **Lemma 3.1 and Lemma 4.1**:
 for every $\delta \in (0, 1/2)$ and $p \in (0, 1/2)$, the `\textsc{CheckBit}` and
 `\textsc{NoisyCompare}` algorithms have error probability at most $\delta$ and expected query
 count at most
@@ -681,8 +679,7 @@ theorem tournamentOrExpectedQueries_def (n : ℕ) (δ p : ℝ) :
       if n = 0 then 0 else tournamentMaxExpectedQueries n δ p + checkBitExpectedQueries δ p := by
   unfold tournamentOrExpectedQueries; rfl
 
-/-- Universal constant $C = 20$ in Lemma 3.2 (`\label{lemma:tournament-or}`) and Lemma 4.2
-(`\label{lemma:tournament}`). -/
+/-- Universal constant $C = 20$ in Lemma 3.2 and Lemma 4.2. -/
 def tournamentConst : ℝ := 20
 
 /-- Definitional unfolding of `tournamentConst`. -/
@@ -706,8 +703,9 @@ private lemma tournamentMaxExpectedQueries_le_four_add_sixteen (n : ℕ) {δ p :
           ((2 * (2 * (i : ℝ) + 1)) / (2 : ℝ) ^ i) +
         ((n : ℝ) / (1 - 2 * p)) * ((1 : ℝ) / (2 : ℝ) ^ i) := by
     intro i _
-    have htol := tournamentRoundTol_bounds hδ0 hδ12 i
-    have hcb := checkBit_error_and_queries_bounds htol.1 htol.2.2 hp0 hp12
+    obtain ⟨htol_pos, _, htol_lt⟩ := tournamentRoundTol_bounds hδ0 hδ12 i
+    obtain ⟨_, _, hcb_qnn, hcb_q1, hcb_q2, _⟩ :=
+      checkBit_error_and_queries_bounds htol_pos htol_lt hp0 hp12
     have hlog_tol :
         Real.log (1 / tournamentRoundTol δ i) = (2 * (2 * (i : ℝ) + 1)) * Real.log (1 / δ) := by
       unfold tournamentRoundTol
@@ -715,13 +713,13 @@ private lemma tournamentMaxExpectedQueries_le_four_add_sixteen (n : ℕ) {δ p :
     have hcb_le :
         checkBitExpectedQueries (tournamentRoundTol δ i) p ≤
           (2 * (2 * (i : ℝ) + 1)) * Real.log (1 / δ) / bscKL p + 1 / (1 - 2 * p) := by
-      have h := hcb.2.2.2.1.trans hcb.2.2.2.2.1
+      have h := hcb_q1.trans hcb_q2
       rwa [hlog_tol] at h
     have hpairs := cast_tournamentPairs_le n i
     calc (tournamentPairs n i : ℝ) * checkBitExpectedQueries (tournamentRoundTol δ i) p
       _ ≤ ((n : ℝ) / (2 : ℝ) ^ i) *
             ((2 * (2 * (i : ℝ) + 1)) * Real.log (1 / δ) / bscKL p + 1 / (1 - 2 * p)) :=
-          mul_le_mul hpairs hcb_le hcb.2.2.1 (by positivity)
+          mul_le_mul hpairs hcb_le hcb_qnn (by positivity)
       _ = ((n : ℝ) * Real.log (1 / δ) / bscKL p) *
             ((2 * (2 * (i : ℝ) + 1)) / (2 : ℝ) ^ i) +
           ((n : ℝ) / (1 - 2 * p)) * ((1 : ℝ) / (2 : ℝ) ^ i) := by ring
@@ -760,7 +758,7 @@ private lemma tournamentMaxExpectedQueries_le_four_add_sixteen (n : ℕ) {δ p :
           2 * ((n : ℝ) * Real.log (1 / δ) / bscKL p) by ring]
   linarith
 
-/-- **Lemma 4.2 (`\label{lemma:tournament}`)**: for any $n \in \mathbb{N}$, $\delta \in (0, 1/2)$,
+/-- **Lemma 4.2**: for any $n \in \mathbb{N}$, $\delta \in (0, 1/2)$,
 and $p \in (0, 1/2)$, `\textsc{Tournament\_Max}` (Algorithm 5) has error probability at most
 $\delta$ and expected number of queries at most
 $$C\left(\frac{n}{1 - H(p)} + \frac{n \log(1/\delta)}{D_{\mathsf{KL}}(p \| 1-p)}\right)$$
@@ -776,14 +774,15 @@ theorem tournamentMax_error_and_queries_bounds (n : ℕ) {δ p : ℝ}
   set L : ℕ := Nat.clog 2 n
   have herr_nn : 0 ≤ tournamentMaxErrorBound n δ p := by
     refine Finset.sum_nonneg fun i _ ↦ ?_
-    have htol := tournamentRoundTol_bounds hδ0 hδ12 i
-    exact (checkBit_error_and_queries_bounds htol.1 htol.2.2 hp0 hp12).1
+    obtain ⟨htol_pos, _, htol_lt⟩ := tournamentRoundTol_bounds hδ0 hδ12 i
+    exact (checkBit_error_and_queries_bounds htol_pos htol_lt hp0 hp12).left
   have herr_le : tournamentMaxErrorBound n δ p ≤ δ := by
     calc tournamentMaxErrorBound n δ p
       _ ≤ ∑ i ∈ Finset.range L, δ * (1 / 2 : ℝ) ^ (i + 1) := by
           refine Finset.sum_le_sum fun i _ ↦ ?_
-          have htol := tournamentRoundTol_bounds hδ0 hδ12 i
-          exact (checkBit_error_and_queries_bounds htol.1 htol.2.2 hp0 hp12).2.1.trans htol.2.1
+          obtain ⟨htol_pos, htol_le, htol_lt⟩ := tournamentRoundTol_bounds hδ0 hδ12 i
+          exact (checkBit_error_and_queries_bounds htol_pos htol_lt hp0 hp12).right.left.trans
+            htol_le
       _ = (δ / 2) * ∑ i ∈ Finset.range L, (1 : ℝ) / (2 : ℝ) ^ i := by
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -792,9 +791,9 @@ theorem tournamentMax_error_and_queries_bounds (n : ℕ) {δ p : ℝ}
       _ = δ := by ring
   have hq_nn : 0 ≤ tournamentMaxExpectedQueries n δ p := by
     refine Finset.sum_nonneg fun i _ ↦ ?_
-    have htol := tournamentRoundTol_bounds hδ0 hδ12 i
-    exact mul_nonneg (Nat.cast_nonneg _)
-      (checkBit_error_and_queries_bounds htol.1 htol.2.2 hp0 hp12).2.2.1
+    obtain ⟨htol_pos, _, htol_lt⟩ := tournamentRoundTol_bounds hδ0 hδ12 i
+    obtain ⟨_, _, hcb_qnn, _⟩ := checkBit_error_and_queries_bounds htol_pos htol_lt hp0 hp12
+    exact mul_nonneg (Nat.cast_nonneg _) hcb_qnn
   have hq_le := tournamentMaxExpectedQueries_le_four_add_sixteen n hδ0 hδ12 hp0 hp12
   have hkl : 0 < bscKL p := bscKL_pos hp0 hp12
   have hent_pos : 0 < 1 - Real.binEntropy p := one_sub_binEntropy_pos p
@@ -804,7 +803,7 @@ theorem tournamentMax_error_and_queries_bounds (n : ℕ) {δ p : ℝ}
   refine ⟨herr_nn, herr_le, hq_nn, ?_⟩
   unfold tournamentConst; linarith
 
-/-- **Lemma 3.2 (`\label{lemma:tournament-or}`)**: for any $n \in \mathbb{N}$,
+/-- **Lemma 3.2**: for any $n \in \mathbb{N}$,
 $\delta \in (0, 1/2)$, and $p \in (0, 1/2)$, `\textsc{Tournament\_OR}` (Algorithm 2) has error
 probability at most $\delta$ (both on all-zero input via `checkBitErrorProb δ p ≤ δ` and on general
 input with half tolerance via `tournamentOrErrorBound n δ p ≤ δ`) and expected number of queries at
@@ -822,21 +821,24 @@ theorem tournamentOr_error_and_queries_bounds (n : ℕ) {δ p : ℝ}
         ((n : ℝ) / (1 - Real.binEntropy p) + (n : ℝ) * Real.log (1 / δ) / bscKL p) := by
   have hδ2_pos : 0 < δ / 2 := by linarith
   have hδ2_lt : δ / 2 < 1 / 2 := by linarith
-  have hmax_half := tournamentMax_error_and_queries_bounds n hδ2_pos hδ2_lt hp0 hp12
-  have hcb_half := checkBit_error_and_queries_bounds hδ2_pos hδ2_lt hp0 hp12
-  have hcb := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
-  have hmax := tournamentMax_error_and_queries_bounds n hδ0 hδ12 hp0 hp12
-  have herr_nn : 0 ≤ tournamentOrErrorBound n δ p := add_nonneg hmax_half.1 hcb_half.1
+  obtain ⟨hmax_half_nn, hmax_half_err, _⟩ :=
+    tournamentMax_error_and_queries_bounds n hδ2_pos hδ2_lt hp0 hp12
+  obtain ⟨hcb_half_nn, hcb_half_err, _⟩ :=
+    checkBit_error_and_queries_bounds hδ2_pos hδ2_lt hp0 hp12
+  obtain ⟨_, hcb_err, hcb_qnn, _, _, hcb_qbd⟩ :=
+    checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
+  obtain ⟨_, _, hmax_qnn, _⟩ := tournamentMax_error_and_queries_bounds n hδ0 hδ12 hp0 hp12
+  have herr_nn : 0 ≤ tournamentOrErrorBound n δ p := add_nonneg hmax_half_nn hcb_half_nn
   have herr_le : tournamentOrErrorBound n δ p ≤ δ := by
-    unfold tournamentOrErrorBound; linarith [hmax_half.2.1, hcb_half.2.1]
+    unfold tournamentOrErrorBound; linarith
   by_cases hn0 : n = 0
-  · subst hn0; simp [tournamentOrExpectedQueries, herr_nn, herr_le, hcb.2.1]
+  · subst hn0; simp [tournamentOrExpectedQueries, herr_nn, herr_le, hcb_err]
   · have hn1 : (1 : ℝ) ≤ (n : ℝ) := by
       exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn0
     have hq_nn : 0 ≤ tournamentOrExpectedQueries n δ p := by
       unfold tournamentOrExpectedQueries; simp only [hn0, ↓reduceIte]
-      exact add_nonneg hmax.2.2.1 hcb.2.2.1
-    refine ⟨herr_nn, herr_le, hcb.2.1, hq_nn, ?_⟩
+      exact add_nonneg hmax_qnn hcb_qnn
+    refine ⟨herr_nn, herr_le, hcb_err, hq_nn, ?_⟩
     unfold tournamentOrExpectedQueries; simp only [hn0, ↓reduceIte]
     have hkl : 0 < bscKL p := bscKL_pos hp0 hp12
     have hent_pos : 0 < 1 - Real.binEntropy p := one_sub_binEntropy_pos p
@@ -855,7 +857,7 @@ theorem tournamentOr_error_and_queries_bounds (n : ℕ) {δ p : ℝ}
         rw [show 3 * ((n : ℝ) * Real.log (1 / δ) / bscKL p) =
           (n : ℝ) * (3 * Real.log (1 / δ) / bscKL p) by ring]
         exact le_mul_of_one_le_left (by positivity) hn1
-      linarith [hcb.2.2.2.2.2]
+      linarith [hcb_qbd]
     have hfirst_nn : 0 ≤ (n : ℝ) / (1 - Real.binEntropy p) := by positivity
     have hsecond_nn : 0 ≤ (n : ℝ) * Real.log (1 / δ) / bscKL p := by positivity
     unfold tournamentConst; linarith

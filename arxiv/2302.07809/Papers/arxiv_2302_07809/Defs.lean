@@ -19,7 +19,7 @@ public import TauCeti.Analysis.Sobolev.W1p.Interval.Basic
 import TauCeti.Analysis.Sobolev.W1p.Interval.Trace
 
 /-!
-# Continuous Carriers, Bilinear Forms, and PDE Formulations for `arXiv:2302.07809v2`
+# Continuous Carriers, Bilinear Forms, and PDE Formulations for `arXiv:2302.07809v1`
 
 Shared continuous Sobolev space `H_0^1(0, 1)`, convection-diffusion bilinear forms, `L^2(0, 1)`
 forcing functionals, and 1D / multi-D PDE formulations for the model convection-diffusion problem.
@@ -33,7 +33,7 @@ forcing functionals, and 1D / multi-D PDE formulations for the model convection-
 
 ## Source correspondence
 
-`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v2`):
+`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v1`):
 * Section 1 (`\eqref{PDE_RD}`, `\eqref{eq:var1}`, `\eqref{eq:1d-model}`, `\eqref{VF1d}`)
 * Section 4.1 (`\eqref{VF1d-simplified-w}`, `\eqref{VF1d-reduced}`, `\eqref{VF1d-reduced2}`)
 -/

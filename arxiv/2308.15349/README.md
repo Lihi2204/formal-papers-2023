@@ -1,5 +1,7 @@
 # Lie-Poisson Neural Networks (LPNets): Data-Based Computing of Hamiltonian Systems with Symmetries
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, geometric derivations, and analytical test-case
 constructions of **Christopher Eldred, François Gay-Balmaz, Sofiia Huraka, and Vakhtang
 Putkaradze**, *"Lie-Poisson Neural Networks (LPNets): Data-Based Computing of Hamiltonian Systems
@@ -15,7 +17,7 @@ these discrepancies affect the core geometric Lie–Poisson or G-LPNets framewor
 cites the exact compiled location, references a compiling counterexample in
 `namespace Papers.arxiv_2308_15349`, and states the amended formula proved in Lean.
 
-1. **Section 2.1, Eq. (10) (`\label{canonical_bracket_eq}`, `Main_Elsarticle.tex` lines 524–536) —
+1. **Section 2.1, Eq. (10) (`Main_Elsarticle.tex` lines 524–536) —
    inverse sign on the canonical symplectic matrix $\mathbb{J}$**:
    With $\mathbf{u} = (\mathbf{q}, \mathbf{p})$ and
    $\mathbb{J} = \begin{pmatrix} 0 & \mathbb{I}_n \\ -\mathbb{I}_n & 0 \end{pmatrix}$ (matching
@@ -29,8 +31,7 @@ cites the exact compiled location, references a compiling counterexample in
    - *Amended statement*: `canonicalJMatrix_repaired_bracket_and_ode` (`LiePoissonBrackets.lean`),
      using $\mathbb{J}$ (as in Eq. (2)) rather than $\mathbb{J}^{-1}$.
 
-2. **Section 5.1, Eq. (29) and rotation convention (`\label{Euler_Simple_Hamiltonian}`,
-   `Main_Elsarticle.tex` lines 768–772)**:
+2. **Section 5.1, Eq. (29) and rotation convention (`Main_Elsarticle.tex` lines 768–772)**:
    Under the standard right-hand hat-map convention $\widehat{\mathbf{A}}\mathbf{v} = \mathbf{A} \times \mathbf{v}$
    (Eq. (50)) and right-hand rotation matrix
    $\mathbb{R}(\mathbf{n}, \phi) = \exp(\phi \widehat{\mathbf{n}})$, the linear rigid-body flow of
@@ -41,7 +42,7 @@ cites the exact compiled location, references a compiling counterexample in
    - *Amended statement*: `exp_neg_smul_crossProductMatrix_eq_rodriguesRotation` and
      `so3Geodesic_exact_reconstruction` (`RigidBody.lean`).
 
-3. **Section 5.1, Eq. (30) (`\label{SO3_A_def}`, `Main_Elsarticle.tex` lines 782–786) — sphere
+3. **Section 5.1, Eq. (30) (`Main_Elsarticle.tex` lines 782–786) — sphere
    radius and inverse-trigonometric angle in rigid-body data preparation**:
    Defining $\mathbf{A}_i = \frac{1}{h} \boldsymbol{\Pi}_i^0 \times \boldsymbol{\Pi}_i^f$ gives
    $|\mathbf{A}_i| h = |\boldsymbol{\Pi}_i^0|\,|\boldsymbol{\Pi}_i^f| \sin \theta_i$ rather than the
@@ -62,7 +63,7 @@ cites the exact compiled location, references a compiling counterexample in
    - *Counterexample*: `so3PredictionDivH_counterexample` (`RigidBody.lean`).
    - *Amended statement*: `so3Geodesic_exact_reconstruction` and `so3LPNetStep` (`RigidBody.lean`).
 
-5. **Section 5.2, Eq. (42) (`\label{alpha_shift}`, `Main_Elsarticle.tex` lines 1029–1033) —
+5. **Section 5.2, Eq. (42) (`Main_Elsarticle.tex` lines 1029–1033) —
    infinitesimal vs. finite-substep invariance under $\boldsymbol{\alpha} \mapsto \boldsymbol{\alpha} + k \nabla C$**:
    Because the affine Poisson matrix $\mathbb{B}(\mathbf{y})$ of Eq. (35) varies with $\mathbf{y}$
    and $\mathbf{T}_3 \circ \mathbf{T}_2 \circ \mathbf{T}_1$ applies three finite substeps
@@ -74,7 +75,7 @@ cites the exact compiled location, references a compiling counterexample in
    - *Amended statement*: `extPendulumB_mulVec_add_smul_grad_casimir` and
      `noncanonicalHamiltonianVec_add_mul_casimir` (`ExtendedPendulum.lean`).
 
-6. **Section 5.2, Eq. (44) (`\label{y_12_intermediate}`, `Main_Elsarticle.tex` line 1046) — linear
+6. **Section 5.2, Eq. (44) (`Main_Elsarticle.tex` line 1046) — linear
    term in $\Delta t$ for the intermediate coordinate $y_3^*$**:
    Applying $\mathbf{T}_1(\Delta t, \alpha_1, \cdot)$ followed by
    $\mathbf{T}_2(\Delta t, \alpha_2, \cdot)$ from Eq. (40) gives
@@ -86,9 +87,9 @@ cites the exact compiled location, references a compiling counterexample in
    - *Amended statement*: `extPendulumT2_extPendulumT1` and `extPendulumCompose_exactAlpha`
      (`ExtendedPendulum.lean`).
 
-7. **Section 5.3, Eq. (52) (`\label{generalized_momentum_evolution}`, `Main_Elsarticle.tex` line
+7. **Section 5.3, Eq. (52) (`Main_Elsarticle.tex` line
    1176) — mass factor $1 / m$ under the $(\mathbf{p}, \mathbf{x})$ bracket of Eq. (48)**:
-   Combining the Poisson matrix of Eq. (48) (`\label{charged_particle_eq}`, whose upper-left block
+   Combining the Poisson matrix of Eq. (48) (whose upper-left block
    is $-\frac{q}{m}\widehat{B}(\mathbf{x})$) with the Hamiltonian
    $H(\mathbf{x}, \mathbf{p}) = \frac{1}{2m}|\mathbf{p}|^2 + q\varphi(\mathbf{x})$ of Eq. (49)
    yields $\dot{\mathbf{x}} = \frac{1}{m}\mathbf{p}$ and
@@ -101,7 +102,7 @@ cites the exact compiled location, references a compiling counterexample in
    - *Amended statement*: `hasDerivAt_planarAngMom_radial` and
      `hasDerivAt_planarAngMom_radial_unitMass` (`ChargedParticle.lean`).
 
-8. **Section 5.3, Eqs. (56) and (58) (`\label{T1_charged_particle}`, `Main_Elsarticle.tex` lines
+8. **Section 5.3, Eqs. (56) and (58) (`Main_Elsarticle.tex` lines
    1225–1237 and 1279–1281) — $\boldsymbol{\alpha}$ weights and fourth-row initial coordinate in
    $\mathbf{T}_1$**:
    For $H_1 = \alpha_1 p_1 + \alpha_2 p_2$ under Eq. (48) with $q = m = 1$, the equations of motion
@@ -116,7 +117,7 @@ cites the exact compiled location, references a compiling counterexample in
    - *Amended statement*: `magT1`, `hasDerivAt_magT1`, `isPoissonMap_magT1`, and
      `magT2_comp_magT1_eq_iff` (`ChargedParticle.lean`).
 
-9. **Section 5.4, Eq. (65) (`\label{xi1_xi2_def}`, `Main_Elsarticle.tex` lines 1377–1380) — initial
+9. **Section 5.4, Eq. (65) (`Main_Elsarticle.tex` lines 1377–1380) — initial
    momentum $\mathbf{p}^0_j$ and norm in the moving-frame vector $\boldsymbol{\xi}^2_j$**:
    The printed formula $\boldsymbol{\xi}^2_j = (\mathbf{p}^f_j \times \boldsymbol{\xi}_1) / \|\mathbf{p}^0_j \times \mathbf{e}_1\|$
    uses $\mathbf{p}^f_j$ rather than $\mathbf{p}^0_j$ (so $\boldsymbol{\xi}^2_j$ is neither
@@ -130,7 +131,7 @@ cites the exact compiled location, references a compiling counterexample in
      (`KirchhoffUnderwater.lean`), setting
      $\boldsymbol{\xi}^2_j = (\mathbf{p}^0_j \times \boldsymbol{\xi}^1_j) / \|\mathbf{p}^0_j\|$.
 
-10. **Section 5.4, Eq. (68) (`\label{tildeb_def}`, `Main_Elsarticle.tex` lines 1399–1402) —
+10. **Section 5.4, Eq. (68) (`Main_Elsarticle.tex` lines 1399–1402) —
     rotated intermediate momentum $\boldsymbol{\Pi}^*$ in $\widetilde{b}^{1,2}$ and coadjoint shear
     vector $\mathbf{b}$**:
     Because Evaluation Step 5 (line 1425) updates
@@ -147,7 +148,7 @@ cites the exact compiled location, references a compiling counterexample in
 
 11. **Section 5.4, Evaluation Step 3 (`Main_Elsarticle.tex` line 1416) — duplicate division by
     $\|\mathbf{p}_0\|^2$ in the rotation angle $\phi$**:
-    Since Eq. (64) (`\label{A_calc_SE3}`, line 1372) already normalizes
+    Since Eq. (64) (line 1372) already normalizes
     $\mathbf{A}_j = \frac{1}{h}\frac{\mathbf{p}^0_j \times \mathbf{p}^f_j}{\|\mathbf{p}^0_j\|\,\|\mathbf{p}^f_j\|}$,
     one has $\|\mathbf{A}_j\| h = \sin \phi$, so the acute rotation angle is
     $\phi = \arcsin(\|\mathbf{A}\| h)$ rather than $\arcsin(\|\mathbf{A}\| h / \|\mathbf{p}_0\|^2)$
@@ -156,6 +157,28 @@ cites the exact compiled location, references a compiling counterexample in
     - *Counterexample*: `se3PrintedAngle_counterexample` (`KirchhoffUnderwater.lean`).
     - *Amended statement*: `se3EncodeFourParams`, `se3ReconstructFourParams`, and
       `se3FourParam_exact_reconstruction` (`KirchhoffUnderwater.lean`).
+
+12. **Section 3, Theorem 3.2 (`Main_Elsarticle.tex` lines 614–622) — explicit global-flow manifold
+    hypotheses**:
+    In the prose statement of Theorem 3.2 (citing Marsden–Ratiu Theorem 10.3.1), global existence of
+    the Hamiltonian flow $\phi_t^H$ for all $t \in \mathbb{R}$ implicitly assumes a smooth
+    finite-dimensional Hausdorff boundaryless Poisson manifold $(P, \{\cdot, \cdot\})$ and a complete
+    Hamiltonian vector field $X_H$. In Lean, `hamiltonianFlow_solves_and_preserves_bracket`
+    (`LiePoissonBrackets.lean`) makes these standard hypotheses explicit (`[FiniteDimensional ℝ E]`,
+    `[T2Space P]`, `[BoundarylessManifold I P]`, and
+    `hc : IsCompleteVectorField (hB.hamiltonianVectorField H)`), matching
+    `PaperLib.Geometry.Manifold.PoissonManifold.Flow`.
+
+13. **Sections 5.1 & 5.4 (`Main_Elsarticle.tex` lines 780–798 and 1375–1428) — explicit
+    non-collinearity and acute-angle domain guards for geodesic/frame reconstruction**:
+    The geodesic generator in Section 5.1 (`so3Geodesic_exact_reconstruction`, `RigidBody.lean`)
+    explicitly guards `0 < h` and `m₀ ⨯₃ mf ≠ 0` so that the normalized axis
+    $(\boldsymbol{\Pi}^0 \times \boldsymbol{\Pi}^f) / \|\boldsymbol{\Pi}^0 \times \boldsymbol{\Pi}^f\|$
+    is non-degenerate and $\theta \in (0, \pi)$. Likewise, the 4-parameter $SE(3)$ moving-frame
+    reconstruction in Section 5.4 (`se3FourParam_exact_reconstruction`, `KirchhoffUnderwater.lean`)
+    explicitly guards `0 < h`, `0 < ‖p₀‖²`, non-collinearity `p₀ ⨯₃ ![1, 0, 0] ≠ 0` and
+    `p₀ ⨯₃ pf ≠ 0`, and `0 ≤ p₀ ⬝ᵥ pf` (acute step angle $\phi \in (0, \pi / 2)$ where
+    $\arcsin(\sin \phi) = \phi$).
 
 ## Source & Attribution
 
@@ -172,7 +195,8 @@ cites the exact compiled location, references a compiling counterexample in
 - **Mathematical scope**: Covers the mathematical definitions, equations, propositions, theorems,
   remarks, coordinate-free Lie-group derivations, and analytical data-preparation/evaluation
   constructions across Sections 1–6 and Appendix A of `arXiv:2308.15349v1` (`Main_Elsarticle.tex`).
-  All declarations in `Papers/arxiv_2308_15349/` reside inside `namespace Papers.arxiv_2308_15349`.
+  All declarations in `Papers/arxiv_2308_15349/` reside inside `namespace Papers.arxiv_2308_15349`
+  and compile `sorry`-free under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Empirical boundary**: Numerical ODE reference integrations (SciPy BDF), neural-network training
   hyperparameters and optimization runs (TensorFlow / Keras Adam and SciPy BFGS), empirical MSE
   losses, Lyapunov-exponent estimates, and simulation plots in Figures 1–13 are numerical

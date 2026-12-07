@@ -50,27 +50,27 @@ subsystems, and the concrete Morris–Lecar (ML) and Wang–Buzsáki (WB) neuron
 ## Source correspondence
 
 - `ACGDSR_main_and_SI.tex`:
-  - Eq. `\eqref{eq:gencond}` (lines 157–172): `VectorGateMembrane`,
+  - Eq. (1) (lines 157–172): `VectorGateMembrane`,
     `VectorGateMembrane.vcVectorField`, `VectorGateMembrane.ccVectorField`,
     `VectorGateMembrane.vcSlowFastField`, `VectorGateMembrane.ccSlowFastField`,
     `VectorGateMembrane.isVCEquilibrium_iff_isCCEquilibrium`.
-  - Eq. `\eqref{eq:VCSRfast1}` (lines 540–543): `ConductanceMembrane`,
+  - SI Eq. (S2) (lines 540–543): `ConductanceMembrane`,
     `ConductanceMembrane.toVectorGateMembrane`, `ConductanceMembrane.vcVectorField`,
     `ConductanceMembrane.ccVectorField`.
-  - Eq. `\eqref{eq:VCSR}` (lines 181–187) & Eq. `\eqref{eq:VCSRfast1eq}` (lines 205–211):
+  - Eq. (2) (lines 181–187) & Eq. (4) (lines 205–211):
     `ConductanceMembrane.vcCurrent`, `ConductanceMembrane.vcSlowFastField`,
     `ConductanceMembrane.eqCurrent`, `ConductanceMembrane.isVCEquilibrium_iff`.
-  - Eq. `\eqref{eq:CCSR}` (lines 191–199), Eq. `\eqref{eq:VCSRI}` (lines 245–254), &
-    Eq. `\eqref{eq:VCSRIfasteq}` (lines 258–262): `ConductanceMembrane.ccSlowFastField`,
+  - Eq. (3) (lines 191–199), Eq. (6) (lines 245–254), &
+    Eq. (7) (lines 258–262): `ConductanceMembrane.ccSlowFastField`,
     `ConductanceMembrane.isCCEquilibrium_iff`,
     `ConductanceMembrane.isVCEquilibrium_iff_isCCEquilibrium`,
     `ConductanceMembrane.vcCurrent_eq_smoothed_sub_disturbance`, `hasDerivAt_smoothedVC_comp`.
-  - Eq. `\eqref{eq:ML}`–`\eqref{eq:inact}` (lines 332–347) & Table `\ref{tab:variables}`
+  - Main Text Morris–Lecar equations (lines 332–347) & Table I
     (lines 351–367): `MorrisLecarNeuron`, `mlMinf`, `mlWinf`, `mlTauW`,
     `MorrisLecarNeuron.toConductanceMembrane`, `MorrisLecarNeuron.vcVectorField_eq_ode`,
     `morrisLecarTypeI`, `morrisLecarTypeII`.
-  - Eq. `\eqref{eq:MLspikes}` (lines 486–492): `mlSpikePulse`, `mlSpikePulse_eq_heaviside_mul`.
-  - Eq. `\eqref{eq:WB}`–`\eqref{eq:inactWB}` (lines 373–394) & Table `\ref{tab:variablesWB}`
+  - SI Section S3, Eq. (S1) (lines 486–492): `mlSpikePulse`, `mlSpikePulse_eq_heaviside_mul`.
+  - Main Text Wang–Buzsáki equations (lines 373–394, incl. Eq. (13)) & Table II
     (lines 398–412): `WangBuzsakiNeuron`, `WangBuzsakiNeuron.toConductanceMembrane`,
     `WangBuzsakiNeuron.vcVectorField_eq_ode`, `wangBuzsakiDefault`.
   - SI Section S4 (line 532): `ivSlopeRatio`.
@@ -84,7 +84,7 @@ noncomputable section
 
 /-! ### General Vector-Gate Conductance-Based Membrane Model (Main Eq. (1)) -/
 
-/-- A general vector-gate conductance-based membrane model (`eq:gencond`) with channel index type
+/-- A general vector-gate conductance-based membrane model (Eq. (1)) with channel index type
 `ι`, per-channel gate index family `κ : ι → Type*`, positive capacitance `C`, channel currents
 `I_j(x_j, V)`, steady-state gating vectors `x_{\infty,j}(V)`, and positive diagonal relaxation
 rates `r_{j,k}(V) = 1 / \tau_{j,k}(V)`. -/
@@ -197,8 +197,8 @@ def VectorGateMembrane.ccVectorField (M : VectorGateMembrane ι κ) (I_h : ℝ)
   unfold VectorGateMembrane.ccVectorField
   rfl
 
-/-- Coupled slow-fast vector field of the voltage-clamped `VectorGateMembrane` (`eq:gencond`,
-`eq:VCSR`) on `(y, V_{\mathrm{h}})`. -/
+/-- Coupled slow-fast vector field of the voltage-clamped `VectorGateMembrane` (Eqs. (1)–(2))
+on `(y, V_{\mathrm{h}})`. -/
 def VectorGateMembrane.vcSlowFastField (M : VectorGateMembrane ι κ) (g_c ε Δ_V : ℝ)
     (z : (Option ((j : ι) × κ j) → ℝ) × ℝ) : (Option ((j : ι) × κ j) → ℝ) × ℝ :=
   (M.vcVectorField g_c z.2 z.1, ε * Δ_V)
@@ -213,8 +213,8 @@ def VectorGateMembrane.vcSlowFastField (M : VectorGateMembrane ι κ) (g_c ε Δ
     (M.vcSlowFastField g_c ε Δ_V z).2 = ε * Δ_V := by
   unfold VectorGateMembrane.vcSlowFastField; rfl
 
-/-- Coupled slow-fast vector field of the current-clamped `VectorGateMembrane` (`eq:gencond`,
-`eq:CCSR`) on `(y, I_{\mathrm{h}})`. -/
+/-- Coupled slow-fast vector field of the current-clamped `VectorGateMembrane` (Eqs. (1), (3))
+on `(y, I_{\mathrm{h}})`. -/
 def VectorGateMembrane.ccSlowFastField (M : VectorGateMembrane ι κ) (ε Δ_I : ℝ)
     (z : (Option ((j : ι) × κ j) → ℝ) × ℝ) : (Option ((j : ι) × κ j) → ℝ) × ℝ :=
   (M.ccVectorField z.2 z.1, ε * Δ_I)
@@ -327,7 +327,7 @@ noncomputable def hhSodiumMultiGateMembrane (C g_Na V_Na : ℝ) (hC : 0 < C)
 
 /-! ### Scalar-Gate Conductance-Based Membrane Model (SI Eq. (S2)) -/
 
-/-- A scalar-gate conductance-based membrane model (`eq:VCSRfast1`) with channel index type `ι`,
+/-- A scalar-gate conductance-based membrane model (SI Eq. (S2)) with channel index type `ι`,
 positive capacitance `C`, channel currents `I_j(x_j, V)`, steady-state gating curves
 `x_{\infty,j}(V)`, and positive relaxation rates `r_j(V) = 1 / \tau_j(V)`. -/
 @[ext]
@@ -465,7 +465,7 @@ def ConductanceMembrane.ccVectorField (M : ConductanceMembrane ι) (I_h : ℝ)
   rfl
 
 /-- Coupled slow-fast vector field of the voltage-clamped conductance-based membrane
-(`eq:gencond`, `eq:VCSR`) on `(Option ι → ℝ) × ℝ` with slow speed `\varepsilon \Delta_V`. -/
+(Eqs. (1)–(2)) on `(Option ι → ℝ) × ℝ` with slow speed `\varepsilon \Delta_V`. -/
 def ConductanceMembrane.vcSlowFastField (M : ConductanceMembrane ι) (g_c ε Δ_V : ℝ)
     (z : (Option ι → ℝ) × ℝ) : (Option ι → ℝ) × ℝ :=
   (M.vcVectorField g_c z.2 z.1, ε * Δ_V)
@@ -488,7 +488,7 @@ theorem ConductanceMembrane.vcSlowFastField_zero_eq_zero_iff (M : ConductanceMem
   simp [Prod.ext_iff]
 
 /-- Coupled slow-fast vector field of the current-clamped conductance-based membrane
-(`eq:gencond`, `eq:CCSR`) on `(Option ι → ℝ) × ℝ` with slow speed `\varepsilon \Delta_I`. -/
+(Eqs. (1), (3)) on `(Option ι → ℝ) × ℝ` with slow speed `\varepsilon \Delta_I`. -/
 def ConductanceMembrane.ccSlowFastField (M : ConductanceMembrane ι) (ε Δ_I : ℝ)
     (z : (Option ι → ℝ) × ℝ) : (Option ι → ℝ) × ℝ :=
   (M.ccVectorField z.2 z.1, ε * Δ_I)
@@ -603,7 +603,7 @@ theorem ConductanceMembrane.vcCurrent_eq_smoothed_sub_disturbance
 
 end GeneralModel
 
-/-- Chain rule for the recast smoothed VC current speed (Eq. `\eqref{eq:VCSRI}`, line 253):
+/-- Chain rule for the recast smoothed VC current speed (Eq. (6), line 253):
 when `\dot{V}_{\mathrm{h}}(t) = \varepsilon \Delta_V` and `I_{\mathrm{vc,sm}}` has derivative
 `dI_{\mathrm{sm}}` at `V_{\mathrm{h}}(t)`, the time derivative of
 `t \mapsto I_{\mathrm{vc,sm}}(V_{\mathrm{h}}(t))` equals `\varepsilon \Delta_{I,\mathrm{vc}}`
@@ -636,8 +636,9 @@ theorem vcCurrent_recast_sign_counterexample :
 
 /-! ### Morris–Lecar Model -/
 
-/-- The two-dimensional Morris–Lecar conductance-based neuron (`eq:ML`, `eq:inact`), with nonzero
-slope scales `V_2 \ne 0` and `V_4 \ne 0` guarding the hyperbolic activation arguments. -/
+/-- The two-dimensional Morris–Lecar conductance-based neuron (Main Text Morris–Lecar equations),
+with nonzero slope scales `V_2 \ne 0` and `V_4 \ne 0` guarding the hyperbolic activation
+arguments. -/
 @[ext]
 structure MorrisLecarNeuron where
   /-- Membrane capacitance `C` (pF). -/
@@ -861,7 +862,8 @@ theorem mlSpikePulse_eq_heaviside_mul (I_p t_i t_dur t : ℝ) :
 
 /-! ### Wang–Buzsáki Model -/
 
-/-- The three-dimensional Wang–Buzsáki inhibitory interneuron model (`eq:WB`, `eq:inactWB`). -/
+/-- The three-dimensional Wang–Buzsáki inhibitory interneuron model (Main Text Wang–Buzsáki
+equations, incl. Eq. (13)). -/
 @[ext]
 structure WangBuzsakiNeuron where
   /-- Membrane capacitance `C` (pF). -/
@@ -929,14 +931,14 @@ theorem wbBetaM_def (V : ℝ) : wbBetaM V = 4 * Real.exp (-(556 / 10000) * (V + 
   unfold wbBetaM; rfl
 
 /-- Wang–Buzsáki sodium inactivation opening rate `\alpha_h(V)` (correcting the `p` for `V`
-variable-name typo at line 387 of Eq. `\eqref{eq:inactWB}`). -/
+variable-name typo at line 387 of Eq. (13)). -/
 def wbAlphaH (V : ℝ) : ℝ :=
   (7 / 100) * Real.exp (-(1 / 20) * (V + 58))
 
 theorem wbAlphaH_def (V : ℝ) : wbAlphaH V = (7 / 100) * Real.exp (-(1 / 20) * (V + 58)) := by
   unfold wbAlphaH; rfl
 
-/-- Erratum check on Eq. `\eqref{eq:inactWB}` (line 387): `\alpha_h` genuinely varies with the
+/-- Erratum check on Eq. (13) (line 387): `\alpha_h` genuinely varies with the
 membrane potential `V` (`\alpha_h(-58) \ne \alpha_h(0)`), confirming `p` at line 387 is a typo
 for `V`. -/
 theorem wbAlphaH_ne_const : wbAlphaH (-58) ≠ wbAlphaH 0 := by

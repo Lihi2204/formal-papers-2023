@@ -20,7 +20,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 # Matrix Identities and Inner Products for Extended Gauss-Newton FWI
 
 This module formalizes Section 2 ("Notation and Preliminaries") of Ali Gholami,
-*An extended Gauss-Newton method for full waveform inversion* (`arXiv:2302.04124v1`):
+*An extended Gauss-Newton method for full waveform inversion* (`arXiv:2302.04124v2`):
 
 - Vector and Frobenius inner products and squared norms (`vecInner`, `vecNormSq`, `frobInner`,
   `frobNormSq`).
@@ -49,22 +49,22 @@ section InnerProducts
 variable {𝕜 : Type*} [RCLike 𝕜] {m n : Type*} [Fintype m] [Fintype n]
 
 /-- Complex-conjugate Euclidean inner product `⟨u, v⟩ = uᴴ v` on finite-dimensional column
-vectors (`2022_EGN.tex`, Section 2, line 130). -/
+vectors (`EGN_final_2024.tex`, Section 2, line 130). -/
 def vecInner (u v : n → 𝕜) : 𝕜 :=
   star u ⬝ᵥ v
 
 /-- Squared Euclidean 2-norm `‖u‖₂² = ⟨u, u⟩` on finite-dimensional column vectors
-(`2022_EGN.tex`, Section 2, line 130). -/
+(`EGN_final_2024.tex`, Section 2, line 130). -/
 def vecNormSq (u : n → 𝕜) : ℝ :=
   ∑ i : n, ‖u i‖ ^ 2
 
 /-- Frobenius inner product `⟨A, B⟩_F = trace(Aᴴ B)` on matrices
-(`2022_EGN.tex`, Section 2, line 131). -/
+(`EGN_final_2024.tex`, Section 2, line 131). -/
 def frobInner (A B : Matrix m n 𝕜) : 𝕜 :=
   (Aᴴ * B).trace
 
 /-- Squared Frobenius norm `‖A‖_F² = ∑_{i,j} ‖A i j‖²` on matrices
-(`2022_EGN.tex`, Section 2, line 131). -/
+(`EGN_final_2024.tex`, Section 2, line 131). -/
 def frobNormSq (A : Matrix m n 𝕜) : ℝ :=
   ∑ i : m, ∑ j : n, ‖A i j‖ ^ 2
 
@@ -241,8 +241,8 @@ section HadamardDiagonal
 
 variable {R m n : Type*} [CommRing R] [Fintype n] [DecidableEq n]
 
-/-- **Equation (1)** (`2022_EGN.tex`, eq. `Hadamard_diag`, citing Horn & Johnson 1994, p. 305):
-for `M × N` matrices `A, B` and an `N`-vector `u`, the `j`-th diagonal entry of
+/-- **Equation (1)** (`EGN_final_2024.tex`, eq. `Hadamard_diag`, citing Horn & Johnson 1994,
+p. 305): for `M × N` matrices `A, B` and an `N`-vector `u`, the `j`-th diagonal entry of
 `A * diagonal u * Bᵀ` equals the `j`-th entry of `(A ⊙ B) *ᵥ u`. -/
 theorem diag_mul_diagonal_mul_transpose (A B : Matrix m n R) (u : n → R) (j : m) :
     (A * Matrix.diagonal u * Bᵀ) j j = ((A ⊙ B) *ᵥ u) j := by
@@ -252,7 +252,7 @@ theorem diag_mul_diagonal_mul_transpose (A B : Matrix m n R) (u : n → R) (j : 
   refine Finset.sum_congr rfl fun k _ => ?_
   ring
 
-/-- Vector form of **Equation (1)** (`2022_EGN.tex`, eq. `Hadamard_diag`):
+/-- Vector form of **Equation (1)** (`EGN_final_2024.tex`, eq. `Hadamard_diag`):
 `Matrix.diag (A * diagonal u * Bᵀ) = (A ⊙ B) *ᵥ u`. -/
 theorem diag_eq_hadamard_mulVec (A B : Matrix m n R) (u : n → R) :
     Matrix.diag (A * Matrix.diagonal u * Bᵀ) = (A ⊙ B) *ᵥ u := by
@@ -283,7 +283,7 @@ private theorem isUnit_nonsing_inv_of_isUnit {K : Type*} [Fintype K] [DecidableE
   exact ⟨⟨A⁻¹, A, Matrix.nonsing_inv_mul A hdet, Matrix.mul_nonsing_inv A hdet⟩, rfl⟩
 
 /-- Bidirectional invertibility equivalence for Guttman's block-enlargement factors
-(`2022_EGN.tex`, Section 2, line 149): when `C` and `D` are invertible,
+(`EGN_final_2024.tex`, Section 2, line 149): when `C` and `D` are invertible,
 `D - V * C⁻¹ * U` is invertible if and only if `C - U * D⁻¹ * V` is invertible. -/
 theorem isUnit_sub_mul_inv_mul_iff {C : Matrix M M R} {D : Matrix N N R}
     (U : Matrix M N R) (V : Matrix N M R) (hC : IsUnit C) (hD : IsUnit D) :
@@ -299,7 +299,7 @@ theorem isUnit_sub_mul_inv_mul_iff {C : Matrix M M R} {D : Matrix N N R}
   have heq := Matrix.isUnit_add_mul_mul_iff (-V) U hD hCinv
   rwa [Matrix.nonsing_inv_nonsing_inv C hCdet] at heq
 
-/-- **Equation (2)** (`2022_EGN.tex`, eq. `Guttman_identity`, citing Guttman 1946):
+/-- **Equation (2)** (`EGN_final_2024.tex`, eq. `Guttman_identity`, citing Guttman 1946):
 for invertible `M × M` matrix `C` and `N × N` matrix `D` and rectangular matrices `U, V` such
 that `D - V * C⁻¹ * U` and `C - U * D⁻¹ * V` are invertible,
 `(D - V * C⁻¹ * U)⁻¹ * V * C⁻¹ = D⁻¹ * V * (C - U * D⁻¹ * V)⁻¹`. -/
@@ -335,7 +335,7 @@ theorem guttman_identity {C : Matrix M M R} {D : Matrix N N R}
     _ = D⁻¹ * V * (C - U * D⁻¹ * V)⁻¹ := by
           rw [Matrix.nonsing_inv_mul _ hLdet, Matrix.one_mul]
 
-/-- **Equation (3)** (`2022_EGN.tex`, eq. `Guttman_identity_sub`):
+/-- **Equation (3)** (`EGN_final_2024.tex`, eq. `Guttman_identity_sub`):
 push-through identity `(λ • 1 + V * U)⁻¹ * V = V * (λ • 1 + U * V)⁻¹` for any invertible
 scalar `λ : R` whenever `λ • 1 + V * U` and `λ • 1 + U * V` are invertible. -/
 theorem guttman_push_through {U : Matrix M N R} {V : Matrix N M R} {lam : R}
@@ -377,7 +377,7 @@ section PositiveDefiniteGramians
 variable {𝕜 : Type*} [RCLike 𝕜] {m n : Type*}
 
 /-- For `μ > 0`, the damped data-space Hessian `S * Sᴴ + (μ : 𝕜) • 1` is Hermitian
-positive definite (`2022_EGN.tex`, Section 3.1, eq. `Hessians`). -/
+positive definite (`EGN_final_2024.tex`, Section 3.1, eq. `Hessians`). -/
 theorem posDef_mul_conjTranspose_add_smul_one [Finite m] [Fintype n]
     [DecidableEq m] (S : Matrix m n 𝕜) {μ : ℝ} (hμ : 0 < μ) :
     (S * Sᴴ + (μ : 𝕜) • (1 : Matrix m m 𝕜)).PosDef := by
@@ -389,7 +389,7 @@ theorem posDef_mul_conjTranspose_add_smul_one [Finite m] [Fintype n]
   simpa [add_comm] using h1
 
 /-- For `μ > 0`, the damped normal-equation matrix `Sᴴ * S + (μ : 𝕜) • 1` is Hermitian
-positive definite (`2022_EGN.tex`, Section 3.1, line 259). -/
+positive definite (`EGN_final_2024.tex`, Section 3.1, line 259). -/
 theorem posDef_conjTranspose_mul_add_smul_one [Fintype m] [Finite n]
     [DecidableEq n] (S : Matrix m n 𝕜) {μ : ℝ} (hμ : 0 < μ) :
     (Sᴴ * S + (μ : 𝕜) • (1 : Matrix n n 𝕜)).PosDef := by
@@ -412,7 +412,7 @@ theorem isUnit_conjTranspose_mul_add_smul_one [Fintype m] [Fintype n] [Decidable
     IsUnit (Sᴴ * S + (μ : 𝕜) • (1 : Matrix n n 𝕜)) := by
   simpa using isUnit_mul_conjTranspose_add_smul_one Sᴴ hμ
 
-/-- Right-to-left push-through for damped Gramians (`2022_EGN.tex`, eq. `Guttman_identity_sub`
+/-- Right-to-left push-through for damped Gramians (`EGN_final_2024.tex`, eq. `Guttman_identity_sub`
 applied in eq. `dm_ext` → `Delta_m`):
 `(Sᴴ * S + (μ : 𝕜) • 1)⁻¹ * Sᴴ = Sᴴ * (S * Sᴴ + (μ : 𝕜) • 1)⁻¹`. -/
 theorem inv_conjTranspose_mul_add_smul_mul_conjTranspose [Fintype m] [Fintype n]
@@ -427,7 +427,7 @@ theorem inv_conjTranspose_mul_add_smul_mul_conjTranspose [Fintype m] [Fintype n]
   have hpt := guttman_push_through (U := S) (V := Sᴴ) hlam hL hR
   simpa [add_comm] using hpt
 
-/-- Left-to-right push-through for damped Gramians (`2022_EGN.tex`, eq. `Guttman_identity_sub`
+/-- Left-to-right push-through for damped Gramians (`EGN_final_2024.tex`, eq. `Guttman_identity_sub`
 applied to `U` in eq. `dm_ext` → `Delta_m`):
 `U * (Uᴴ * U + (μ : 𝕜) • 1)⁻¹ = (U * Uᴴ + (μ : 𝕜) • 1)⁻¹ * U`. -/
 theorem mul_inv_conjTranspose_mul_add_smul [Fintype m] [Fintype n]

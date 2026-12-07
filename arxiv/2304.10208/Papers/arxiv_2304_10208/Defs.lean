@@ -57,7 +57,7 @@ carriers (`PaperLib.Combinatorics.SimpleGraph.TotalListWeighting`), this module 
 
 ## Source correspondence
 
-Corresponds to Section 1 (`\section{Introduction}`, lines 45 and 54–65) of
+Corresponds to Section 1 ("Introduction", lines 45 and 54–65) of
 `main.tex` (`arXiv:2304.10208v1`).
 
 ## Formalization Notes

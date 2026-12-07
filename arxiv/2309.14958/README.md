@@ -1,10 +1,12 @@
 # Minimum Trace Norm of Real Symmetric and Hermitian Matrices with Zero Diagonal
 
-Lean 4 formalization of Mostafa Einollahzadeh, *Minimum trace norm of real symmetric and Hermitian matrices with zero diagonal* (`arXiv:2309.14958v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mostafa Einollahzadeh, *Minimum trace norm of real symmetric and Hermitian matrices with zero diagonal* (`arXiv:2309.14958v2`).
 
 ## Formalization Notes
 
-1. **Section 5, Remark 3 (p. 9, lines 714–721 of `Trace_norm_of_dig_zero_matrices.tex` in `arXiv:2309.14958v1`) — off-diagonal blocks in the even-order half-sign example**:
+1. **Section 5, Remark 3 (p. 9, lines 714–721 of `Trace_norm_of_dig_zero_matrices.tex` in `arXiv:2309.14958v2`) — off-diagonal blocks in the even-order half-sign example**:
    - **Source statement**: For even $n = 2m$ and $v \in \mathbb{R}^n$ defined by $v_i = 1$ for $i \le n/2$ and $v_i = -1$ for $i > n/2$, the remark writes the matrix $B = \mathbf{1}\mathbf{1}^* - v v^*$ in block form as
      $$B = \begin{bmatrix} 0 & 2 I_{n/2} \\ 2 I_{n/2} & 0 \end{bmatrix}$$
      and concludes that every real symmetric matrix $A$ of the block form
@@ -19,14 +21,14 @@ Lean 4 formalization of Mostafa Einollahzadeh, *Minimum trace norm of real symme
 - **Title**: *Minimum trace norm of real symmetric and Hermitian matrices with zero diagonal*
 - **Author(s)**: Mostafa Einollahzadeh
 - **Copyright**: Copyright © 2023 Mostafa Einollahzadeh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.14958 (`arXiv:2309.14958v1`); arXiv math.SP (2023)
+- **Source**: https://arxiv.org/abs/2309.14958 (`arXiv:2309.14958v2`); arXiv math.SP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-Every definition, lemma, proposition, theorem, corollary, extremal construction, and proof in `arXiv:2309.14958v1` (Sections 1–6) is formalized inside `namespace Papers.arxiv_2309_14958` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
+Every definition, lemma, proposition, theorem, corollary, extremal construction, and proof in `arXiv:2309.14958v2` (Sections 1–6) is formalized inside `namespace Papers.arxiv_2309_14958` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
 
 Main formalized results:
 - **Real symmetric trace-norm lower bound (Theorem 1)**: For every real symmetric $n \times n$ matrix $A$ with zero diagonal, $\|A\|_1 \ge \frac{2}{n} \sum_{i,j} |A_{ij}|$, with sharpness attained at $J_n - I_n$ for all $n > 1$, Haemers' Seidel energy lower bound $2n - 2$, and the general rank-one-plus-orthogonal equality family $J_n - B$ with sign-diagonal scaling invariance.

@@ -15,9 +15,9 @@ public import Papers.arxiv_2311_12634.QUniformOrderDistributions
 # Bivariate Extreme and $(k, r)$-th $q$-Order Statistic Distributions for $q$-Uniform Marginals
 
 Formalization of the explicit bivariate joint $q$-distribution functions and joint $q$-density
-functions of the extreme $q$-order statistics $(Y_{(1)}, Y_{(\nu)})$ (Theorem `\label{minmaxqunif}`)
+functions of the extreme $q$-order statistics $(Y_{(1)}, Y_{(\nu)})$ (Theorem 3.6)
 and of general pairs $(Y_{(k)}, Y_{(r)})$ for $1 \le k < r \le \nu$
-(Theorem `\label{jointkrqunif}`),
+(Theorem 3.8),
 together with their mixed partial $q$-derivative verifications and unit double Jackson $q$-integral
 normalizations, from Section 3.1 of Malvina Vamvakari, *On $q$-Order Statistics*
 (`arXiv:2311.12634`).
@@ -40,23 +40,28 @@ normalizations, from Section 3.1 of Malvina Vamvakari, *On $q$-Order Statistics*
 
 From `Vamvakari.tex` (Section 3.1, lines 730--947):
 
-* Theorem `\label{minmaxqunif}` (lines 730--768, `\label{jointminmax}`--`\label{jointdensminmax3}`):
+* Theorem 3.6 (lines 730--768, Eqs. (58)--(62)):
   `Papers.arxiv_2311_12634.qUniformMinMaxCDF`, `Papers.arxiv_2311_12634.qUniformMinMaxQDensity`,
   `Papers.arxiv_2311_12634.qDeriv_qUniformMinMaxCDF`,
   `Papers.arxiv_2311_12634.jacksonIntegral_qUniformMinMaxQDensity`.
-* Theorem `\label{jointkrqunif}` (lines 851--947):
+* Theorem 3.8 (lines 851--947):
   `Papers.arxiv_2311_12634.qUniformKRCDF`, `Papers.arxiv_2311_12634.qUniformKRQDensity`,
   `Papers.arxiv_2311_12634.qDeriv_qUniformKRCDF`,
   `Papers.arxiv_2311_12634.jacksonIntegral_qUniformKRQDensity`.
 
 ## Formalization Notes
 
-* Lines 922, 929, 938, 940 (proof of Theorem `\label{jointkrqunif}`): misprint the upper/lower
+* Theorem 3.6 (line 744): `Vamvakari.tex` states Eqs. (58), (59), and (62) for $\nu \ge 1$,
+  whereas at $\nu = 1$ `qUniformMinMaxQDensity` vanishes identically (since
+  $[\nu - 1]_q = [0]_q = 0$), so the double Jackson integral in Eq. (62) evaluates to $0 \ne 1$
+  (`Papers.arxiv_2311_12634.jacksonIntegral_qUniformMinMaxQDensity_one_ne`). Accordingly,
+  `qDeriv_qUniformMinMaxCDF` and `jacksonIntegral_qUniformMinMaxQDensity` require `2 ≤ ν`.
+* Lines 922, 929, 938, 940 (proof of Theorem 3.8): misprint the upper/lower
   limits of the last product as $\prod_{m=r}^{\nu-j}$ instead of $\prod_{m=1}^{\nu-r}$ (which is
-  correctly stated in Eq. `\label{jointdensitkrunif}`, line 863).
+  correctly stated in Eq. (66), line 863).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_12634
 
@@ -67,15 +72,30 @@ open QCalculus
 section MinMaxQUniform
 
 /-- Joint $q$-distribution function of $(Y_{(1)}, Y_{(\nu)})$ for $q$-uniform marginals on
-$[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. `\label{jointminmax}`). -/
+$[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. (58)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qUniformMinMaxCDF (q t : ℝ) (ν : ℕ) (y z : ℝ) : ℝ :=
   z ^ ν / t ^ ν - (z ^ ν / t ^ ν) * ∏ i : Fin ν, (1 - y / (q ^ (i : ℕ) * z))
 
+/-- Unfolding lemma for `qUniformMinMaxCDF`. -/
+theorem qUniformMinMaxCDF_def (q t : ℝ) (ν : ℕ) (y z : ℝ) :
+    qUniformMinMaxCDF q t ν y z =
+      z ^ ν / t ^ ν - (z ^ ν / t ^ ν) * ∏ i : Fin ν, (1 - y / (q ^ (i : ℕ) * z)) :=
+  rfl
+
 /-- Joint $q$-density function of $(Y_{(1)}, Y_{(\nu)})$ for $q$-uniform marginals on
-$[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. `\label{jointdensitminmax}`). -/
+$[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. (59)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qUniformMinMaxQDensity (q t : ℝ) (ν : ℕ) (y z : ℝ) : ℝ :=
   q ^ (1 - (ν : ℤ)) * QAnalogue.qInt q ν * QAnalogue.qInt q (ν - 1) * (z ^ (ν - 2) / t ^ ν) *
     ∏ i : Fin (ν - 2), (1 - y / (q ^ ((i : ℕ) + 1) * z))
+
+/-- Unfolding lemma for `qUniformMinMaxQDensity`. -/
+theorem qUniformMinMaxQDensity_def (q t : ℝ) (ν : ℕ) (y z : ℝ) :
+    qUniformMinMaxQDensity q t ν y z =
+      q ^ (1 - (ν : ℤ)) * QAnalogue.qInt q ν * QAnalogue.qInt q (ν - 1) *
+        (z ^ (ν - 2) / t ^ ν) * ∏ i : Fin (ν - 2), (1 - y / (q ^ ((i : ℕ) + 1) * z)) :=
+  rfl
 
 /-- Mixed partial $q$-derivative verification
 $\frac{\partial_q^2}{\partial_q z\,\partial_q y} F_{Y_{(1)}, Y_{(\nu)}}(y, z) =
@@ -99,10 +119,12 @@ theorem qDeriv_qUniformMinMaxCDF {q t y z : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (
     have hq_ne : q ^ (ν - 1) ≠ 0 := pow_ne_zero _ hq0.ne'
     have ht_ne : t ^ ν ≠ 0 := pow_ne_zero _ ht
     field_simp [hq_ne, ht_ne, hz']
-  rw [qDeriv_congr_ne_zero hz
-      (g := fun z' ↦ (QAnalogue.qInt q ν / (q ^ (ν - 1) * t ^ ν)) *
-        (z' ^ (ν - 1) * ∏ i : Fin (ν - 1), (1 - y / (q ^ (i : ℕ) * z'))))
-      (hy_step z hz) (hy_step (q * z) (mul_ne_zero hq0.ne' hz)),
+  have hcongr :
+      qDeriv q (fun z' ↦ qDeriv q (fun y' ↦ qUniformMinMaxCDF q t ν y' z') y) z =
+        qDeriv q (fun z' ↦ (QAnalogue.qInt q ν / (q ^ (ν - 1) * t ^ ν)) *
+          (z' ^ (ν - 1) * ∏ i : Fin (ν - 1), (1 - y / (q ^ (i : ℕ) * z')))) z := by
+    simp only [qDeriv_of_ne_zero hz, hy_step z hz, hy_step (q * z) (mul_ne_zero hq0.ne' hz)]
+  rw [hcongr,
     QCalculus.qDeriv_const_mul q _ _ hz,
     qDeriv_pow_mul_prod_one_sub_div hq0 hq1 hz (show 1 ≤ ν - 1 by omega),
     qUniformMinMaxQDensity]
@@ -288,6 +310,21 @@ theorem jacksonIntegral_qUniformMinMaxQDensity {q t : ℝ} (hq0 : 0 < q) (hq1 : 
   have hqi2_ne : QAnalogue.qInt q (ν - 1) ≠ 0 := (qInt_pos hq0.le (by omega)).ne'
   field_simp [hqnu_ne, hqnu2_ne, ht_ne, hqi1_ne, hqi2_ne]
 
+/-- Discrepancy at $\nu = 1$ for Theorem 3.6 (`Vamvakari.tex` line 744): at $\nu = 1$,
+`qUniformMinMaxQDensity` vanishes identically because $[\nu - 1]_q = [0]_q = 0$. -/
+@[simp]
+theorem qUniformMinMaxQDensity_one (q t y z : ℝ) :
+    qUniformMinMaxQDensity q t 1 y z = 0 := by
+  simp [qUniformMinMaxQDensity_def]
+
+/-- Discrepancy at $\nu = 1$ for Theorem 3.6 (`Vamvakari.tex` Eq. (62), line 744): the double
+Jackson $q$-integral of `qUniformMinMaxQDensity q t 1` evaluates to `0 ≠ 1`. -/
+theorem jacksonIntegral_qUniformMinMaxQDensity_one_ne (q t : ℝ) :
+    jacksonIntegral q
+        (fun z ↦ jacksonIntegral q (fun y ↦ qUniformMinMaxQDensity q t 1 y z)
+          (q ^ (1 - 1) * z)) t ≠ 1 := by
+  simp [jacksonIntegral_def]
+
 end MinMaxQUniform
 
 /-! ### Bivariate $(k, r)$-th joint distribution -/
@@ -295,15 +332,27 @@ end MinMaxQUniform
 section KRQUniform
 
 /-- Joint $q$-distribution function of $(Y_{(k)}, Y_{(r)})$ for $1 \le k < r \le \nu$ and
-$q$-uniform marginals on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. `\label{jointkrdistrunif}`). -/
+$q$-uniform marginals on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. (65)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qUniformKRCDF (q t : ℝ) (ν k r : ℕ) (y z : ℝ) : ℝ :=
   ∑ j ∈ Finset.Icc r ν, ∑ s ∈ Finset.Icc k j,
     QAnalogue.qMultinom q⁻¹ [s, j - s, ν - j] * (y ^ s / t ^ s) * (z ^ (j - s) / t ^ (j - s)) *
       (∏ i : Fin (j - s), (1 - y / (q ^ (i : ℕ) * z))) *
       (∏ m : Fin (ν - j), (1 - z / (q ^ (m : ℕ) * t)))
 
+/-- Unfolding lemma for `qUniformKRCDF`. -/
+theorem qUniformKRCDF_def (q t : ℝ) (ν k r : ℕ) (y z : ℝ) :
+    qUniformKRCDF q t ν k r y z =
+      ∑ j ∈ Finset.Icc r ν, ∑ s ∈ Finset.Icc k j,
+        QAnalogue.qMultinom q⁻¹ [s, j - s, ν - j] * (y ^ s / t ^ s) *
+          (z ^ (j - s) / t ^ (j - s)) *
+          (∏ i : Fin (j - s), (1 - y / (q ^ (i : ℕ) * z))) *
+          (∏ m : Fin (ν - j), (1 - z / (q ^ (m : ℕ) * t))) :=
+  rfl
+
 /-- Joint $q$-density function of $(Y_{(k)}, Y_{(r)})$ for $1 \le k < r \le \nu$ and $q$-uniform
-marginals on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. `\label{jointdensitkrunif}`). -/
+marginals on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. (66)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qUniformKRQDensity (q t : ℝ) (ν k r : ℕ) (y z : ℝ) : ℝ :=
   (q ^ (-((r : ℤ) * (ν - r)) - (k : ℤ) * (r - k)) * QAnalogue.qFactorial q ν /
       (QAnalogue.qFactorial q (k - 1) * QAnalogue.qFactorial q (r - k - 1) *
@@ -311,6 +360,17 @@ noncomputable def qUniformKRQDensity (q t : ℝ) (ν k r : ℕ) (y z : ℝ) : �
     (y ^ (k - 1) / t ^ r) * z ^ (r - k - 1) *
     (∏ i : Fin (r - k - 1), (1 - y / (q ^ ((i : ℕ) + 1) * z))) *
     (∏ m : Fin (ν - r), (1 - z / (q ^ (m : ℕ) * t)))
+
+/-- Unfolding lemma for `qUniformKRQDensity`. -/
+theorem qUniformKRQDensity_def (q t : ℝ) (ν k r : ℕ) (y z : ℝ) :
+    qUniformKRQDensity q t ν k r y z =
+      (q ^ (-((r : ℤ) * (ν - r)) - (k : ℤ) * (r - k)) * QAnalogue.qFactorial q ν /
+          (QAnalogue.qFactorial q (k - 1) * QAnalogue.qFactorial q (r - k - 1) *
+            QAnalogue.qFactorial q (ν - r))) *
+        (y ^ (k - 1) / t ^ r) * z ^ (r - k - 1) *
+        (∏ i : Fin (r - k - 1), (1 - y / (q ^ ((i : ℕ) + 1) * z))) *
+        (∏ m : Fin (ν - r), (1 - z / (q ^ (m : ℕ) * t))) :=
+  rfl
 
 private lemma qMultinom_triple_eq_qBinom_mul {q : ℝ} (hq0 : 0 < q) {ν j s : ℕ}
     (hsj : s ≤ j) (hjν : j ≤ ν) :
@@ -433,15 +493,17 @@ theorem qDeriv_qUniformKRCDF {q t y z : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (ht :
     field_simp [hfj_ne, hfnj_ne, hfk_ne, hfjk_ne, hq1_ne, hq2_ne, htj_ne, hzk_ne]
     simp only [mul_comm (q ^ _)]
     ring
-  rw [qDeriv_congr_ne_zero hz
-      (g := fun z' ↦ ∑ j ∈ Finset.Icc r ν,
-        (q ^ (-((j : ℤ) * (ν - j)) - (k : ℤ) * (j - k)) * QAnalogue.qFactorial q ν /
-            (QAnalogue.qFactorial q (k - 1) * QAnalogue.qFactorial q (j - k) *
-              QAnalogue.qFactorial q (ν - j))) *
-          (y ^ (k - 1) / t ^ j) *
-          (z' ^ (j - k) * ∏ i : Fin (j - k), (1 - y / (q ^ (i : ℕ) * z'))) *
-          (∏ m : Fin (ν - j), (1 - z' / (q ^ (m : ℕ) * t))))
-      (hy_step z hz) (hy_step (q * z) (mul_ne_zero hq0.ne' hz)),
+  have hcongr :
+      qDeriv q (fun z' ↦ qDeriv q (fun y' ↦ qUniformKRCDF q t ν k r y' z') y) z =
+        qDeriv q (fun z' ↦ ∑ j ∈ Finset.Icc r ν,
+          (q ^ (-((j : ℤ) * (ν - j)) - (k : ℤ) * (j - k)) * QAnalogue.qFactorial q ν /
+              (QAnalogue.qFactorial q (k - 1) * QAnalogue.qFactorial q (j - k) *
+                QAnalogue.qFactorial q (ν - j))) *
+            (y ^ (k - 1) / t ^ j) *
+            (z' ^ (j - k) * ∏ i : Fin (j - k), (1 - y / (q ^ (i : ℕ) * z'))) *
+            (∏ m : Fin (ν - j), (1 - z' / (q ^ (m : ℕ) * t)))) z := by
+    simp only [qDeriv_of_ne_zero hz, hy_step z hz, hy_step (q * z) (mul_ne_zero hq0.ne' hz)]
+  rw [hcongr,
     QCalculus.qDeriv_fun_sum _ q _ hz]
   let U : ℕ → ℝ := fun j ↦
     if j ≤ ν then

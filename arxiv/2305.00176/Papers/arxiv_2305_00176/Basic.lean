@@ -14,8 +14,8 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.LinearAlgebra.JordanNormalForm.Centralizer
-public import PaperLib.LinearAlgebra.JordanNormalForm.Decomposition
+public import PaperLib.LinearAlgebra.JordanNormalForm.Basic
+import PaperLib.LinearAlgebra.JordanNormalForm.Centralizer
 import Mathlib.LinearAlgebra.Eigenspace.Zero
 
 /-!
@@ -58,7 +58,7 @@ commuting nilpotent matrices over an arbitrary field `K` where `A` is similar to
 Corresponds to `main.tex` (`arXiv:2305.00176v1`):
 * Section 1 (`main.tex:34-81`): simultaneous similarity, commuting nilpotent pairs, direct sums,
   decomposability, `Stab(A)`, `NilC(A)`, and Jordan blocks `J_n`.
-* Section 2 (`main.tex:159-200`, equations `\eqref{B full form}` and `\eqref{B short form}`):
+* Section 2 (`main.tex:159-200`, Equations `(2)` and `(3)`):
   short-form representation of matrices commuting with `J_m ⊕ J_n`.
 
 ## Formalization Notes
@@ -66,7 +66,7 @@ Corresponds to `main.tex` (`arXiv:2305.00176v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_00176
 
@@ -78,7 +78,7 @@ section CoreDefinitions
 
 /-- Direct sum `M ⊕ N` of square matrices `M` (`m × m`) and `N` (`n × n`), indexed by
 `Fin (m + n)` via `finSumFinEquiv`. -/
-def directSum {m n : ℕ} {R : Type*} [Zero R] (M : Matrix (Fin m) (Fin m) R)
+@[expose] def directSum {m n : ℕ} {R : Type*} [Zero R] (M : Matrix (Fin m) (Fin m) R)
     (N : Matrix (Fin n) (Fin n) R) : Matrix (Fin (m + n)) (Fin (m + n)) R :=
   Matrix.reindex finSumFinEquiv finSumFinEquiv (Matrix.fromBlocks M 0 0 N)
 
@@ -135,7 +135,7 @@ theorem directSum_mul {m n : ℕ} {R : Type*} [Semiring R]
 
 /-- Two pairs `(A, B)` and `(C, D)` of `N × N` matrices are simultaneously similar if there is an
 invertible matrix `X` with `X⁻¹ * A * X = C` and `X⁻¹ * B * X = D`. -/
-def AreSimilarPairs {N : ℕ} {R : Type*} [Semiring R]
+@[expose] def AreSimilarPairs {N : ℕ} {R : Type*} [Semiring R]
     (A B C D : Matrix (Fin N) (Fin N) R) : Prop :=
   ∃ X : (Matrix (Fin N) (Fin N) R)ˣ, X.inv * A * X.val = C ∧ X.inv * B * X.val = D
 
@@ -205,7 +205,7 @@ theorem AreSimilarPairs.isSimilar_snd {N : ℕ} {R : Type*} [Semiring R]
 
 /-- A pair `(A, B)` of `N × N` matrices is a commuting nilpotent pair if `A * B = B * A`,
 `A ^ N = 0`, and `B ^ N = 0`. -/
-def IsCommutingNilpotentPair {N : ℕ} {R : Type*} [Semiring R]
+@[expose] def IsCommutingNilpotentPair {N : ℕ} {R : Type*} [Semiring R]
     (A B : Matrix (Fin N) (Fin N) R) : Prop :=
   A * B = B * A ∧ A ^ N = 0 ∧ B ^ N = 0
 
@@ -250,7 +250,7 @@ theorem AreSimilarPairs.isCommutingNilpotentPair_iff {N : ℕ} {R : Type*} [Semi
 
 /-- The nilpotent commutator `NilC(A)` of an `N × N` matrix `A`: all `N × N` matrices `B`
 satisfying `B ^ N = 0` and `A * B = B * A`. -/
-def nilpotentCommutator {N : ℕ} {R : Type*} [Semiring R]
+@[expose] def nilpotentCommutator {N : ℕ} {R : Type*} [Semiring R]
     (A : Matrix (Fin N) (Fin N) R) : Set (Matrix (Fin N) (Fin N) R) :=
   {B | B ^ N = 0 ∧ A * B = B * A}
 
@@ -270,7 +270,7 @@ theorem isCommutingNilpotentPair_iff_mem_nilpotentCommutator {N : ℕ} {R : Type
 
 /-- The stabilizer subgroup `Stab(A)` of `A` in `GL(N, R)`: units `X` satisfying
 `X⁻¹ * A * X = A`. -/
-def stabilizerSubgroup {N : ℕ} {R : Type*} [Semiring R]
+@[expose] def stabilizerSubgroup {N : ℕ} {R : Type*} [Semiring R]
     (A : Matrix (Fin N) (Fin N) R) : Subgroup (Matrix (Fin N) (Fin N) R)ˣ where
   carrier := {X | X.inv * A * X.val = A}
   mul_mem' {X Y} hX hY := by
@@ -350,7 +350,7 @@ theorem areSimilarPairs_same_fst_iff {N : ℕ} {R : Type*} [Semiring R]
 
 /-- A pair `(A, B)` of `N × N` matrices is decomposable if it is simultaneously similar to a
 non-trivial direct sum `(A₁ ⊕ A₂, B₁ ⊕ B₂)` with `0 < n₁`, `0 < n₂`, and `n₁ + n₂ = N`. -/
-def IsDecomposablePair {N : ℕ} {R : Type*} [Semiring R]
+@[expose] def IsDecomposablePair {N : ℕ} {R : Type*} [Semiring R]
     (A B : Matrix (Fin N) (Fin N) R) : Prop :=
   ∃ (n₁ n₂ : ℕ) (_ : 0 < n₁) (_ : 0 < n₂) (hsum : n₁ + n₂ = N)
     (A₁ B₁ : Matrix (Fin n₁) (Fin n₁) R) (A₂ B₂ : Matrix (Fin n₂) (Fin n₂) R),
@@ -359,7 +359,7 @@ def IsDecomposablePair {N : ℕ} {R : Type*} [Semiring R]
       (Matrix.reindex (finCongr hsum) (finCongr hsum) (directSum B₁ B₂))
 
 /-- A pair `(A, B)` of `N × N` matrices is indecomposable if it is not decomposable. -/
-def IsIndecomposablePair {N : ℕ} {R : Type*} [Semiring R]
+@[expose] def IsIndecomposablePair {N : ℕ} {R : Type*} [Semiring R]
     (A B : Matrix (Fin N) (Fin N) R) : Prop :=
   ¬ IsDecomposablePair A B
 
@@ -389,7 +389,7 @@ theorem isDecomposablePair_directSum {m n : ℕ} {R : Type*} [Semiring R]
   simpa using AreSimilarPairs.refl (directSum A₁ A₂) (directSum B₁ B₂)
 
 /-- The direct sum `J_m ⊕ J_n` of two nilpotent upper Jordan blocks of sizes `m` and `n`. -/
-def twoJordanBlock (m n : ℕ) (R : Type*) [Semiring R] :
+@[expose] def twoJordanBlock (m n : ℕ) (R : Type*) [Semiring R] :
     Matrix (Fin (m + n)) (Fin (m + n)) R :=
   directSum (Matrix.upperJordanBlock m 0) (Matrix.upperJordanBlock n 0)
 
@@ -438,7 +438,7 @@ end CoreDefinitions
 section ShortFormAlgebra
 
 /-- Truncated Cauchy product of coefficient sequences `p q : ℕ → R`. -/
-def polyMul {R : Type*} [Semiring R] (p q : ℕ → R) (k : ℕ) : R :=
+@[expose] def polyMul {R : Type*} [Semiring R] (p q : ℕ → R) (k : ℕ) : R :=
   ∑ i ∈ Finset.range (k + 1), p i * q (k - i)
 
 /-- Definitional expansion of `polyMul`. -/
@@ -447,7 +447,7 @@ theorem polyMul_def {R : Type*} [Semiring R] (p q : ℕ → R) (k : ℕ) :
   rfl
 
 /-- Right shift `t^s * p(t)` on coefficient sequences `p : ℕ → R`. -/
-def polyShift {R : Type*} [Zero R] (s : ℕ) (p : ℕ → R) (k : ℕ) : R :=
+@[expose] def polyShift {R : Type*} [Zero R] (s : ℕ) (p : ℕ → R) (k : ℕ) : R :=
   if s ≤ k then p (k - s) else 0
 
 /-- Evaluation of `polyShift`. -/
@@ -458,8 +458,8 @@ theorem polyShift_apply {R : Type*} [Zero R] (s : ℕ) (p : ℕ → R) (k : ℕ)
 
 /-- Construct the `(m + n) × (m + n)` block TA-matrix (for `n ≤ m`, `s = m - n`) from the
 four diagonal coefficient sequences `a, b, c, d : ℕ → R` representing rows `0` and `m`
-(equation `\eqref{B short form}` of the paper). -/
-def shortFormMatrix (m n : ℕ) {R : Type*} [Zero R] (a b c d : ℕ → R) :
+(Equation `(3)` of the paper). -/
+@[expose] def shortFormMatrix (m n : ℕ) {R : Type*} [Zero R] (a b c d : ℕ → R) :
     Matrix (Fin (m + n)) (Fin (m + n)) R :=
   Matrix.reindex finSumFinEquiv finSumFinEquiv
     (Matrix.fromBlocks
@@ -485,7 +485,7 @@ theorem shortFormMatrix_def (m n : ℕ) {R : Type*} [Zero R] (a b c d : ℕ → 
 
 /-- Extract the `k`-th upper-left diagonal coefficient `a_k` (`0 ≤ k < m`) of an `(m + n) × (m + n)`
 matrix `B`. -/
-def coeffA {m n : ℕ} {R : Type*} [Zero R]
+@[expose] def coeffA {m n : ℕ} {R : Type*} [Zero R]
     (B : Matrix (Fin (m + n)) (Fin (m + n)) R) (k : ℕ) : R :=
   if hk : k < m then
     B (finSumFinEquiv (Sum.inl ⟨0, Nat.zero_lt_of_lt hk⟩)) (finSumFinEquiv (Sum.inl ⟨k, hk⟩))
@@ -502,7 +502,7 @@ theorem coeffA_def {m n : ℕ} {R : Type*} [Zero R]
 
 /-- Extract the `k`-th upper-right diagonal coefficient `b_k` (`0 ≤ k < n`) of an
 `(m + n) × (m + n)` matrix `B`. -/
-def coeffB {m n : ℕ} {R : Type*} [Zero R] (hnm : n ≤ m)
+@[expose] def coeffB {m n : ℕ} {R : Type*} [Zero R] (hnm : n ≤ m)
     (B : Matrix (Fin (m + n)) (Fin (m + n)) R) (k : ℕ) : R :=
   if hk : k < n then
     B (finSumFinEquiv (Sum.inl ⟨0, Nat.lt_of_lt_of_le (Nat.zero_lt_of_lt hk) hnm⟩))
@@ -521,7 +521,7 @@ theorem coeffB_def {m n : ℕ} {R : Type*} [Zero R] (hnm : n ≤ m)
 
 /-- Extract the `k`-th lower-left diagonal coefficient `c_k` (`0 ≤ k < n`) of an `(m + n) × (m + n)`
 matrix `B` when `n ≤ m`. -/
-def coeffC {m n : ℕ} {R : Type*} [Zero R] (hnm : n ≤ m)
+@[expose] def coeffC {m n : ℕ} {R : Type*} [Zero R] (hnm : n ≤ m)
     (B : Matrix (Fin (m + n)) (Fin (m + n)) R) (k : ℕ) : R :=
   if hk : k < n then
     B (finSumFinEquiv (Sum.inr ⟨0, Nat.zero_lt_of_lt hk⟩))
@@ -540,7 +540,7 @@ theorem coeffC_def {m n : ℕ} {R : Type*} [Zero R] (hnm : n ≤ m)
 
 /-- Extract the `k`-th lower-right diagonal coefficient `d_k` (`0 ≤ k < n`) of an
 `(m + n) × (m + n)` matrix `B`. -/
-def coeffD {m n : ℕ} {R : Type*} [Zero R]
+@[expose] def coeffD {m n : ℕ} {R : Type*} [Zero R]
     (B : Matrix (Fin (m + n)) (Fin (m + n)) R) (k : ℕ) : R :=
   if hk : k < n then
     B (finSumFinEquiv (Sum.inr ⟨0, Nat.zero_lt_of_lt hk⟩)) (finSumFinEquiv (Sum.inr ⟨k, hk⟩))

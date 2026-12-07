@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marwa El Halabi, George Orfanides, Tim
-   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v1),
+   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v2),
    https://arxiv.org/abs/2305.11046. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 
 Formalization of Appendix E (`appendix-proofs.tex:434-476`) and the Appendix F supermodular
 non-positivity counterexample (`appendix-proofs.tex:663-668`) of El Halabi, Orfanides, and
-Hoheisel (`arXiv:2305.11046v1`) under standard Lean axioms:
+Hoheisel (`arXiv:2305.11046v2`) under standard Lean axioms:
 
 1. **Rounding failure at a continuous local minimum and DCA/CDCA fixed point**
    (`exRoundG`, `exRoundH`, `exRoundF`, `exRoundXHat` on `Fin 3`): for all `0 ≤ ε < α`,
@@ -70,7 +70,7 @@ Hoheisel (`arXiv:2305.11046v1`) under standard Lean axioms:
 ## Source correspondence
 
 Formalizes Appendix E (`appendix-proofs.tex:434-476`) and the final example of Appendix F
-(`appendix-proofs.tex:663-668`) of El Halabi–Orfanides–Hoheisel (`arXiv:2305.11046v1`):
+(`appendix-proofs.tex:663-668`) of El Halabi–Orfanides–Hoheisel (`arXiv:2305.11046v2`):
 
 * `appendix-proofs.tex` (`\label{ex:localMinRound}`, lines 437–451): `exRoundCover`, `exRoundG`,
   `exRoundH`, `exRoundF`, `exRoundXHat`, `isPolymatroidFn_exRoundG`, `isPolymatroidFn_exRoundH`,

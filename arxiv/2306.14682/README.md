@@ -1,14 +1,16 @@
 # Formalization of "A new variant of the Erdős-Gyárfás problem on $K_5$" (`arXiv:2306.14682`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Source paper**: Gennian Ge, Zixiang Xu, and Yixuan Zhang, *"A new variant of the Erdős-Gyárfás problem on $K_{5}$"*, `arXiv:2306.14682` (`v1`, `math.CO`, 2023), <https://arxiv.org/abs/2306.14682>.
 - **Copyright & license**: Original paper Copyright (c) 2023 Gennian Ge, Zixiang Xu, and Yixuan Zhang, licensed under the Creative Commons Attribution 4.0 International (`CC BY 4.0` / `CC-BY-4.0`) license (<https://creativecommons.org/licenses/by/4.0/>; legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>), provided without warranties.
-- **Adaptation & non-endorsement notice**: Adapted (AI-generated Lean 4 formalization) from `arXiv:2306.14682v1`. Modifications: mathematical definitions, propositions, claims, figures, and theorem proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. Formalization metadata is recorded in `Papers/arxiv-2306.14682/formalization.yaml`.
+- **Adaptation & non-endorsement notice**: Adapted (AI-generated Lean 4 formalization) from `arXiv:2306.14682v2`. Modifications: mathematical definitions, propositions, claims, figures, and theorem proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. Formalization metadata is recorded in `Papers/arxiv-2306.14682/formalization.yaml`.
 
 ## Overview & Scope
 
-This package provides a complete, `sorry`-free, zero-megatheorem Lean 4 formalization of `arXiv:2306.14682v1`. Motivated by Alon's graph-code extremal problem (`IsGraphCode`, `IsGraphCopy`, `graphCodeExtremal`, `graphCodeDensity`), the paper studies $f(n, H)$ (`oddColorRamseyNumber`), the minimum number of colors in an edge coloring of $K_n$ such that every copy of $H$ meets at least one color class in an odd number of edges (`HasOddColorClassFor`).
+This package provides a complete, `sorry`-free, zero-megatheorem Lean 4 formalization of `arXiv:2306.14682v2`. Motivated by Alon's graph-code extremal problem (`IsGraphCode`, `IsGraphCopy`, `graphCodeExtremal`, `graphCodeDensity`), the paper studies $f(n, H)$ (`oddColorRamseyNumber`), the minimum number of colors in an edge coloring of $K_n$ such that every copy of $H$ meets at least one color class in an odd number of edges (`HasOddColorClassFor`).
 
 Every mathematical definition, conjecture statement, numbered theorem, proposition, claim, figure configuration, and proof in Sections 1–4 of `main.tex` is formalized and proved from Mathlib and `PaperLib`:
 
@@ -38,5 +40,5 @@ Every mathematical definition, conjecture statement, numbered theorem, propositi
 
 ## Formalization Notes
 
-- **Subsection 4.5 opening sentence (`main.tex:454`, `arXiv:2306.14682v1`)**: The introductory sentence for the $k = 4$ case repeats the inline edge-color equalities of the $k = 3$ case from Subsection 4.4, whereas the immediately following itemized $\eta_2$ display (`main.tex:457–461`), the fourth graph of Figure 3.2 (`fig:possibleK5`), and the case analysis (`main.tex:467–482`) all use the intended $k = 4$ pairs $\{ab, cd\}$, $\{bc, ce\}$, $\{ad, de\}$, $\{bd, be\}$, $\{ac, ae\}$ (`fig32FourStars`).
+- **Subsection 4.5 opening sentence (`main.tex:454`, `arXiv:2306.14682v2`)**: The introductory sentence for the $k = 4$ case repeats the inline edge-color equalities of the $k = 3$ case from Subsection 4.4, whereas the immediately following itemized $\eta_2$ display (`main.tex:457–461`), the fourth graph of Figure 3.2 (`fig:possibleK5`), and the case analysis (`main.tex:467–482`) all use the intended $k = 4$ pairs $\{ab, cd\}$, $\{bc, ce\}$, $\{ad, de\}$, $\{bd, be\}$, $\{ac, ae\}$ (`fig32FourStars`).
 - **Explicit orientation coverage in Section 4 (`MainTheorem.lean`)**: Where the paper leaves symmetric $\eta_2$ or $\delta$-orientation branches to the reader (`main.tex:361, 377, 409, 438`), `MainTheorem.lean` discharges all branches explicitly via the cyclic symmetries of `fig32ZeroStars` and `fig32FiveStars`, bitwise complementation (`bitFlip`), and both orientations of $(a_h^{(2)}, c_h^{(2)})$ in Subsection 4.4 (`refute_three_at_h`).

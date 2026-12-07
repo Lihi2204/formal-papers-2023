@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2303_02548.Basic
-public import PaperLib.Combinatorics.SimpleGraph.Eulerian
 
+import PaperLib.Combinatorics.SimpleGraph.Eulerian
 import TauCeti.Combinatorics.Graph.Connectivity.Walk.Decomposition
 
 /-!
@@ -51,9 +51,9 @@ long `H`-paths or `H`-cycles under `3`-partite auxiliary graphs, and spanning cl
 
 ## Source correspondence
 
-Corresponds to Section 3 (`proposition:walk`, `lemma:tray-ciclo`, `theorem:dynamic-cycle` and its
-spanning corollary, the `(2d, d+1)` $H$-path/$H$-cycle theorem, and `theo:Dynamic Euler`) of
-`main.tex`.
+Corresponds to Section 3 of `main.tex`: Proposition 3 (`main.tex:190-192`), Corollary 4
+(`main.tex:207-209`), Theorem 5 (`main.tex:212-214`), Corollary 6 (`main.tex:227-229`), Theorem 7
+(`main.tex:231-233`), and Theorem 8 (`main.tex:272-274`).
 
 ## Formalization Notes
 
@@ -553,10 +553,10 @@ private lemma isCompleteMultipartite_of_forall_kPartite {V E C : Type*} {G : Gra
   let ⟨_, _, hk⟩ := hpart w hw
   hk.isCompleteMultipartite
 
-/-- **Walk-lifting proposition (`proposition:walk`) under `IsAdjDynamicEdgeSet`**: any walk `T`
-in `adjDynamicGraph G H c` lifts to an `H`-walk `p` in `G`; if its endpoints also form an
-adjacent-dynamic pair, `p` extends along `E_{v, u}` either by one edge to a closed `H`-walk or by
-two distinct parallel edges to a `1`-change closed dynamic `H`-walk. -/
+/-- **Walk-lifting proposition (Proposition 3, `main.tex:190-192`) under `IsAdjDynamicEdgeSet`**:
+any walk `T` in `adjDynamicGraph G H c` lifts to an `H`-walk `p` in `G`; if its endpoints also
+form an adjacent-dynamic pair, `p` extends along `E_{v, u}` either by one edge to a closed `H`-walk
+or by two distinct parallel edges to a `1`-change closed dynamic `H`-walk. -/
 theorem proposition_walk_adjDynamic {V E C : Type*} (G : Graph V E) [G.Loopless]
     (H : LoopedGraph C) (c : E(G) → C)
     (hpart : ∀ w ∈ V(G), ∃ k ≥ 2, IsCompleteKPartite (auxGraph G H c w) k)
@@ -585,8 +585,9 @@ theorem proposition_walk_adjDynamic {V E C : Type*} (G : Graph V E) [G.Loopless]
   · exact .inl ⟨e_n, he_n, hC_closed, hC_len, hC_supp⟩
   · exact .inr ⟨e_n, e_n', hne, hlink, hW_closed, hW_ch, hW_len, hW_supp⟩
 
-/-- **Verbatim walk-lifting proposition (`proposition:walk`)** when `H` is loopless and complete
-multipartite, phrased directly in terms of `dynamicGraph G H c` and `IsDynamicEdgeSet`. -/
+/-- **Verbatim walk-lifting proposition (Proposition 3, `main.tex:190-192`)** when `H` is loopless
+and complete multipartite, phrased directly in terms of `dynamicGraph G H c` and
+`IsDynamicEdgeSet`. -/
 theorem proposition_walk_loopless_completeMultipartite {V E C : Type*} (G : Graph V E)
     [G.Loopless] (H : LoopedGraph C) (hloop : H.loopSet = ∅)
     (hcm : H.toSimpleGraph.IsCompleteMultipartite) (c : E(G) → C)
@@ -631,10 +632,10 @@ theorem exists_dynamicHCycle_of_path_adjDynamic {V E C : Type*} (G : Graph V E) 
     exists_closedDynamicHWalk_of_walk_adjDynamic G H c hpart T huv
   exact ⟨W, hcyc hT, hch, hlen, hsupp⟩
 
-/-- **Path-to-cycle lifting corollary (`lemma:tray-ciclo`) under `IsAdjDynamicEdgeSet`**: any path
-`T` in `adjDynamicGraph G H c` lifts to an `H`-path `p` in `G`; if its endpoints form an
-adjacent-dynamic pair, `p` extends along `E_{v, u}` either by one edge to an `H`-cycle or by two
-distinct parallel edges to a `1`-change dynamic `H`-cycle. -/
+/-- **Path-to-cycle lifting corollary (Corollary 4, `main.tex:207-209`) under
+`IsAdjDynamicEdgeSet`**: any path `T` in `adjDynamicGraph G H c` lifts to an `H`-path `p` in `G`;
+if its endpoints form an adjacent-dynamic pair, `p` extends along `E_{v, u}` either by one edge to
+an `H`-cycle or by two distinct parallel edges to a `1`-change dynamic `H`-cycle. -/
 theorem corollary_tray_ciclo_adjDynamic {V E C : Type*} (G : Graph V E) [G.Loopless]
     (H : LoopedGraph C) (c : E(G) → C)
     (hpart : ∀ w ∈ V(G), ∃ k ≥ 2, IsCompleteKPartite (auxGraph G H c w) k)
@@ -663,8 +664,8 @@ theorem corollary_tray_ciclo_adjDynamic {V E C : Type*} (G : Graph V E) [G.Loopl
   · exact .inl ⟨e_n, he_n, hC_cyc hT, hC_len, hC_supp⟩
   · exact .inr ⟨e_n, e_n', hne, hlink, hW_cyc hT, hW_ch, hW_len, hW_supp⟩
 
-/-- **Verbatim path-to-cycle lifting corollary (`lemma:tray-ciclo`)** when `H` is loopless and
-complete multipartite, phrased directly in terms of `dynamicGraph G H c` and
+/-- **Verbatim path-to-cycle lifting corollary (Corollary 4, `main.tex:207-209`)** when `H` is
+loopless and complete multipartite, phrased directly in terms of `dynamicGraph G H c` and
 `IsDynamicEdgeSet`. -/
 theorem corollary_tray_ciclo_loopless_completeMultipartite {V E C : Type*} (G : Graph V E)
     [G.Loopless] (H : LoopedGraph C) (hloop : H.loopSet = ∅)
@@ -812,7 +813,7 @@ private lemma exists_spanning_isPath_of_eq_top {V : Type*} [Fintype V]
   have hj : e j = x := e.apply_symm_apply x
   simpa [hj] using hT_mem j.1 (by omega)
 
-/-- **Minimum dynamic degree theorem (`theorem:dynamic-cycle`) under `IsAdjDynamicEdgeSet`**:
+/-- **Minimum dynamic degree theorem (Theorem 5, `main.tex:212-214`) under `IsAdjDynamicEdgeSet`**:
 if `G` is finite, nonempty, `δ^*(G) ≥ d ≥ 2`, and every vertex auxiliary graph `G_u` is complete
 `k_u`-partite (`2 ≤ k_u`), then `G` has a dynamic `H`-cycle of length at least `d + 1` with at
 most one parallel-edge change. -/
@@ -838,7 +839,7 @@ theorem dynamicCycle_of_minDegree_adjDynamic {V E C : Type*} (G : Graph V E) [G.
     exists_dynamicHCycle_of_path_adjDynamic G H c hcm hT huv
   exact ⟨u.1, W, hW_cyc, hW_ch, by omega⟩
 
-/-- **Verbatim minimum dynamic degree theorem (`theorem:dynamic-cycle`)** when `H` is loopless
+/-- **Verbatim minimum dynamic degree theorem (Theorem 5, `main.tex:212-214`)** when `H` is loopless
 and complete multipartite, phrased directly in terms of `dynamicDegree G H c`. -/
 theorem dynamicCycle_of_minDegree_loopless_completeMultipartite {V E C : Type*}
     (G : Graph V E) [G.Loopless] (H : LoopedGraph C) (hloop : H.loopSet = ∅)
@@ -1385,10 +1386,11 @@ end LongHPathOrHCycle
 
 section DynamicEuler
 
-/-- **Dynamic Euler trail theorem (`theo:Dynamic Euler`) under `IsAdjDynamicEdgeSet`**: if `G` is
-finite, `adjDynamicGraph G H c` is connected with all dynamic degrees even, and every vertex
-auxiliary graph `G_u` is complete `k_u`-partite (`2 ≤ k_u`), then `G` admits a spanning closed
-dynamic `H`-trail with at most one parallel-edge change. -/
+/-- **Dynamic Euler trail theorem (Theorem 8, `main.tex:272-274`) under
+`IsAdjDynamicEdgeSet`**: if `G` is finite, `adjDynamicGraph G H c` is connected with all
+dynamic degrees even, and every vertex auxiliary graph `G_u` is complete `k_u`-partite
+(`2 ≤ k_u`), then `G` admits a spanning closed dynamic `H`-trail with at most one
+parallel-edge change. -/
 theorem spanningClosedDynamicHTrail_of_euler_adjDynamic {V E C : Type*} (G : Graph V E)
     [G.Loopless] (H : LoopedGraph C) (c : E(G) → C) [Finite V(G)]
     (hconn : (adjDynamicGraph G H c).Connected)
@@ -1457,8 +1459,8 @@ theorem spanningClosedDynamicHTrail_of_euler_adjDynamic {V E C : Type*} (G : Gra
     rw [hW_supp, List.mem_map]
     exact ⟨⟨z, hz⟩, List.mem_append_left _ hz_T', rfl⟩
 
-/-- **Verbatim dynamic Euler trail theorem (`theo:Dynamic Euler`)** when `H` is loopless and
-complete multipartite, phrased directly in terms of `dynamicGraph G H c` and
+/-- **Verbatim dynamic Euler trail theorem (Theorem 8, `main.tex:272-274`)** when `H` is loopless
+and complete multipartite, phrased directly in terms of `dynamicGraph G H c` and
 `dynamicDegree G H c`. -/
 theorem spanningClosedDynamicHTrail_of_euler_loopless_completeMultipartite {V E C : Type*}
     (G : Graph V E) [G.Loopless] (H : LoopedGraph C) (hloop : H.loopSet = ∅)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bikash Bhattacharjya, Hermie Monterde,
-   Hiranmoy Pal, "Quantum walks on blow-up graphs", arXiv:2308.13887 (v1),
+   Hiranmoy Pal, "Quantum walks on blow-up graphs", arXiv:2308.13887 (v2),
    https://arxiv.org/abs/2308.13887. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module develops the explicit sine-eigenvector spectral projections and vert
 support formula (`\eqref{supp}`) for `pathGraph n`, together with shared Kronecker-independence
 and odd integer-relation criteria for pretty good state transfer (PGST) in two-fold blow-ups
 `blowUp 2 G` from Sections 5 and 8 of Bikash Bhattacharjya, Hermie Monterde, and Hiranmoy Pal,
-*Quantum walks on blow-up graphs* (`arXiv:2308.13887v1`).
+*Quantum walks on blow-up graphs* (`arXiv:2308.13887v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ and odd integer-relation criteria for pretty good state transfer (PGST) in two-f
 
 ## Source correspondence
 
-Corresponds to `arXiv_Version_2.tex` (`arXiv:2308.13887v1`),
+Corresponds to `arXiv_Version_2.tex` (`arXiv:2308.13887v2`),
 Section 8 (`\eqref{supp}`) and Section 5 (Kronecker/odd-relation criteria for PGST).
 
 ## Formalization Notes

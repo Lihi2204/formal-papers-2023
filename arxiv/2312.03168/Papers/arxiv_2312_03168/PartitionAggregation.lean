@@ -60,12 +60,11 @@ modeled as non-increasing positive integer partitions of fixed length $l$.
 
 ## Source correspondence
 
-* Section 6.1 (Definitions 6.1–6.4 `\label{defp1}`, Example 6.1):
+* Section 6.1 (Definitions 6.1–6.4, Example 6.1):
   `LengthPartition`, `boxToLengthPartition`, `partitionOrbit`, `partitionOrbit_three_one_one`,
   `partitionOrbit_const`, `PartitionAggregatesTo`, `overlapFinset`, `PartitionAggregatesToComb`,
   `partitionAggregatesTo_iff_comb`.
-* Section 6.2 (`\label{sec23}`, Example 6.2 `\label{ex4-1}`,
-  Tables `\label{table:4}`–`\label{table:7}`): `partitionProb`, `partitionProb_eq_sum_perm`,
+* Section 6.2 (Example 6.2, Tables 4–7): `partitionProb`, `partitionProb_eq_sum_perm`,
   `partitionProb_table_four`, `partitionProb_table_five`, `partitionProb_table_six`,
   `partitionProb_table_seven`.
 * Section 6.3 (Proposition 6.1): `hasSum_partitionProb`, `tsum_partitionProb`, `partitionProb_comm`,
@@ -294,7 +293,10 @@ theorem mem_partitionOrbit_iff {l : ℕ} {lam : LengthPartition l} {x : Fin l �
 
 /-- Every partition's own tuple of parts belongs to its rotation orbit $[\lambda]$. -/
 theorem parts_mem_partitionOrbit {l : ℕ} (lam : LengthPartition l) :
-    lam.parts ∈ partitionOrbit lam := by simp
+    lam.parts ∈ partitionOrbit lam := by
+  simpa [partitionOrbit] using
+    Finset.mem_image_of_mem (fun σ : Equiv.Perm (Fin l) ↦ lam.parts ∘ σ)
+      (Finset.mem_univ (Equiv.refl _))
 
 /-- Every partition orbit $[\lambda]$ is nonempty. -/
 theorem partitionOrbit_nonempty {l : ℕ} (lam : LengthPartition l) :

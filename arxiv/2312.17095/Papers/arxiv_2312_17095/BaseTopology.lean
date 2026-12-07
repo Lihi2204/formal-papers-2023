@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ import Mathlib.Tactic.Linarith
 # Canonical `cs`-Topologies Induced by Bases and Moduli of Openness
 
 Formalization of the second half of Section 9 (lines 3955–4013) of Iosif Petrakis, "Topologies of
-open complemented subsets" (`arXiv:2312.17095v1`), under standard Lean axioms: relative bases on
+open complemented subsets" (`arXiv:2312.17095v2`), under standard Lean axioms: relative bases on
 `↥A` (`CSBase.restrict`, `CSBSpace.restrict`) and ambient restrictions (`CSBase.relBaseColl`,
 `CSBase.relβX`, `CSBase.relβEmpty`, `CSBase.relβInter`); canonical `𝒯_ℬ`-openness
 (`CSBase.IsOpen`, `CSBase.openColl`), moduli (`CSBase.OpenMod`, `CSBase.openModSet`,

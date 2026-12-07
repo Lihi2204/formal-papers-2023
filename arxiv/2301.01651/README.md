@@ -1,13 +1,15 @@
-# On the Convergence of Stochastic Gradient Descent in Low-precision Number Formats (`arXiv:2301.01651v1`)
+# On the Convergence of Stochastic Gradient Descent in Low-precision Number Formats (`arXiv:2301.01651v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 (`v4.36.0`) of Matteo Cacciola, Antonio Frangioni, Masoud Asgharian,
 Alireza Ghaffari, and Vahid Partovi Nia, *On the Convergence of Stochastic Gradient Descent in
-Low-precision Number Formats* (`arXiv:2301.01651v1`, `cs.LG`, 2023).
+Low-precision Number Formats* (`arXiv:2301.01651v2`, `cs.LG`, 2023).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies between statements or intermediate derivations
-in the compiled source (`main.tex`, `arXiv:2301.01651v1`) and the
+in the compiled source (`main.tex`, `arXiv:2301.01651v2`) and the
 statements formalized and proved in Lean 4.
 
 ### 1. Attainment of Lemma 7.1 Bound (Corollary 3, `main.tex:749-757`)
@@ -125,7 +127,7 @@ statements formalized and proved in Lean 4.
 
 ### 7. Subnormal Lower Bound and Rounding Error Sign in Eq. (2) (`main.tex:354-358`)
 
-- **Compiled statement**: Section 3.2 (Eq. (2), `main.tex:354-358`, `arXiv:2301.01651v1`)
+- **Compiled statement**: Section 3.2 (Eq. (2), `main.tex:354-358`, `arXiv:2301.01651v2`)
   defines $\mathbb{F} = \{\pm m \times \beta^{e-t}: 0 \le m < \beta^t,\, e_{\min} \le e \le
   e_{\max}\}$ without separate subnormal exponents and states that for
   $x \in [\beta^{e_{\min}-t}, \beta^{e_{\max}}(1 - \beta^{-t})]$ (and in particular for
@@ -189,7 +191,7 @@ statements formalized and proved in Lean 4.
 - **Title**: *On the Convergence of Stochastic Gradient Descent in Low-precision Number Formats*
 - **Author(s)**: Matteo Cacciola, Antonio Frangioni, Masoud Asgharian, Alireza Ghaffari, Vahid Partovi Nia
 - **Copyright**: Copyright © 2023 Matteo Cacciola, Antonio Frangioni, Masoud Asgharian, Alireza Ghaffari, Vahid Partovi Nia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.01651 (`arXiv:2301.01651v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2301.01651 (`arXiv:2301.01651v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied. See `README.md ## Formalization Notes`.
@@ -198,14 +200,14 @@ statements formalized and proved in Lean 4.
 
 All compiled mathematical definitions, lemmas, propositions, theorems, corollaries, and proofs from
 Sections 3–4 and Supplementary Materials Section 1 of `main.tex`
-(`arXiv:2301.01651v1`) are formalized inside `namespace Papers.arxiv_2301_01651` and proved under
+(`arXiv:2301.01651v2`) are formalized inside `namespace Papers.arxiv_2301_01651` and proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Empirical MNIST
 logistic-regression training runs and neural-network loss-landscape plots in Section 5 and
 Supplementary Materials Sections 2–3 lie outside the scope of formal proof, while the exact
 analytical radial objective $f(w) = 3\|w\|^{1/5}$ of Section 5.1 is instantiated as joint
 deterministic, stochastic, and floating-point witnesses in `ErrataAndWitnesses.lean`.
 
-Seven mathematical discrepancies identified in `arXiv:2301.01651v1` (`main.tex`), together with
+Seven mathematical discrepancies identified in `arXiv:2301.01651v2` (`main.tex`), together with
 the standard domain, convexity, adaptedness, and integrability hypotheses made explicit for
 soundness, are documented with compiling counterexamples and adjusted formulations in
 `## Formalization Notes`.
@@ -245,7 +247,7 @@ soundness, are documented with compiling counterexamples and adjusted formulatio
   `fpSgdStep_theorem2_sharp`, and `theorem3_indep` on the Section 5.1 model $f(w) = 3\|w\|^{1/5}$
   over $\mathbb{R}^{40}$.
 - **`## Formalization Notes`**: statement discrepancies and repairs for
-  `arXiv:2301.01651v1`.
+  `arXiv:2301.01651v2`.
 
 ### Supporting Reusable Modules
 

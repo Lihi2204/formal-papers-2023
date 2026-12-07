@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yash Rastogi, "Extremal Growth of Multiple
    Toeplitz Operators and Applications to Numerical Stability of Approximation Schemes",
-   arXiv:2309.01759, https://arxiv.org/abs/2309.01759v1. Original paper copyright (c) 2023 the
+   arXiv:2309.01759, https://arxiv.org/abs/2309.01759v3. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ This module establishes the self-adjointness and spectrum `[-1, 1]` of the Toepl
 `T_{(z+\bar{z})/2}`, the resolvent norm identity `‖(z I - T)⁻¹‖ = dist(z, σ(T))⁻¹` for
 self-adjoint Hilbert-space operators, and the resolvent estimates of Section 6.2 (Propositions 6.5,
 6.6, and 6.7) of Yash Rastogi, *Extremal Growth of Multiple Toeplitz Operators and Applications to
-Numerical Stability of Approximation Schemes* (`arXiv:2309.01759v1`). All results are proved under
+Numerical Stability of Approximation Schemes* (`arXiv:2309.01759v3`). All results are proved under
 standard Lean axioms.
 
 ## Main declarations

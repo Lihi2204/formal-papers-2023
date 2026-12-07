@@ -1,10 +1,12 @@
-# Newton-Type Algorithms for Inverse Optimization I (`arXiv:2302.13411v1`)
+# Newton-Type Algorithms for Inverse Optimization I (`arXiv:2302.13411v2`)
 
-Formalization of Kristóf Bérczi, Lydia Mirabel Mendoza-Cadena, and Kitti Varga, *Newton-type algorithms for inverse optimization I: weighted bottleneck Hamming distance and $\ell_\infty$-norm objectives* (`arXiv:2302.13411v1`, `main_part_1.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization of Kristóf Bérczi, Lydia Mirabel Mendoza-Cadena, and Kitti Varga, *Newton-type algorithms for inverse optimization I: weighted bottleneck Hamming distance and $\ell_\infty$-norm objectives* (`arXiv:2302.13411v2`, `main_part_1.tex`).
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `main_part_1.tex` (`arXiv:2302.13411v1`, Kristóf Bérczi, Lydia Mirabel Mendoza-Cadena, and Kitti Varga, *Newton-type algorithms for inverse optimization I: weighted bottleneck Hamming distance and $\ell_\infty$-norm objectives*).
+All references below are to the compiled LaTeX source `main_part_1.tex` (`arXiv:2302.13411v2`, Kristóf Bérczi, Lydia Mirabel Mendoza-Cadena, and Kitti Varga, *Newton-type algorithms for inverse optimization I: weighted bottleneck Hamming distance and $\ell_\infty$-norm objectives*).
 
 ### 1. Box-bound compatibility of the infinite-bound replacement constant $m$ in Section 2.1 (`lem:inv_min_cost_bottleneck_delta`)
 
@@ -52,7 +54,7 @@ All references below are to the compiled LaTeX source `main_part_1.tex` (`arXiv:
 - **Title**: *Newton-type algorithms for inverse optimization I: weighted bottleneck Hamming distance and $\ell_\infty$-norm objectives*
 - **Authors**: Kristóf Bérczi, Lydia Mirabel Mendoza-Cadena, and Kitti Varga
 - **Copyright**: Copyright © 2023 the authors (retained under the Creative Commons Attribution 4.0 International license).
-- **Source**: [arXiv:2302.13411v1](https://arxiv.org/abs/2302.13411) (`arXiv:2302.13411v1`, submitted 2023-02-26).
+- **Source**: [arXiv:2302.13411v2](https://arxiv.org/abs/2302.13411) (`arXiv:2302.13411v2`, submitted 2023-02-26).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The source preprint and this formalization are provided "as is", without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2302_13411.lean`, `Papers/arxiv_2302_13411/*.lean`, and `README.md`) is an AI-generated adaptation translated from the source preprint into Lean 4 (`v4.36.0`), including repaired hypotheses and pseudocode details documented in [Formalization Notes](#formalization-notes).
@@ -60,7 +62,7 @@ All references below are to the compiled LaTeX source `main_part_1.tex` (`arXiv:
 
 ## Scope
 
-- **Coverage**: Formalizes the complete mathematical content of Sections 1–4 of `main_part_1.tex` (`arXiv:2302.13411v1`) over finite ground sets `S` (`[Fintype S]`), feasible solution families `ℱ : Finset (Finset S)`, extended-real box bounds `ℓ : S → WithBot ℝ` and `u : S → WithTop ℝ`, positive weights `w : S → ℝ`, and arbitrary minimum-cost optimization oracles `𝒪 : (S → ℝ) → Finset S` (`IsMinCostOracle ℱ 𝒪`):
+- **Coverage**: Formalizes the complete mathematical content of Sections 1–4 of `main_part_1.tex` (`arXiv:2302.13411v2`) over finite ground sets `S` (`[Fintype S]`), feasible solution families `ℱ : Finset (Finset S)`, extended-real box bounds `ℓ : S → WithBot ℝ` and `u : S → WithTop ℝ`, positive weights `w : S → ℝ`, and arbitrary minimum-cost optimization oracles `𝒪 : (S → ℝ) → Finset S` (`IsMinCostOracle ℱ 𝒪`):
   - Weighted bottleneck Hamming distance structural lemmas (Lemmas 1–3), Newton-type Algorithm 1 and its `O(n)` oracle-call complexity (Theorem 4), multiple-cost extension in `O(k · n)` calls (Corollary 5), and Section 4 integrality.
   - Weighted $\ell_\infty$-norm structural lemmas (Lemmas 6–8), Newton-type Algorithm 2 and its step invariants (Lemmas 9–11), `O(n · ‖w‖₋₁)` oracle-call complexity for integer-reciprocal weights and `O(n²)` strongly polynomial unit-weight specialization (Theorem 12), multiple-cost extension in `O(k · n · ‖w‖₋₁)` calls (Corollary 13), unconstrained multi-cost min-max theorem (Theorem 14), and Section 4 unweighted integrality.
 - **Statement & pseudocode discrepancies**: Four compiled-source discrepancies (plus a scaling note on the step-size formula of Algorithm 2) are repaired and backed by compiling `Fin 2` counterexamples in [Formalization Notes](#formalization-notes).

@@ -45,12 +45,12 @@ Lean under standard Lean axioms.
 * `Papers.arxiv_2311_11774.hasDerivAt_moment1`, `Papers.arxiv_2311_11774.hasDerivAt_moment2`:
   interior derivatives $\dot{m}_1(s) = 0$ and $\dot{m}_2(s) = D(s)$ on $(t_k, t_{k+1})$.
 * `Papers.arxiv_2311_11774.tendsto_moment1_nhdsLT`, `Papers.arxiv_2311_11774.jump_moment1`:
-  left limit and jump formula `\eqref{eq:m_1_jump_formula}` for $m_1$ at $t_k$ ($k \ge 1$).
+  left limit and jump formula (Eq. (6)) for $m_1$ at $t_k$ ($k \ge 1$).
 * `Papers.arxiv_2311_11774.tendsto_moment2_nhdsLT`, `Papers.arxiv_2311_11774.jumpAt_moment2`:
-  left limit and jump formula `\eqref{eq:m_2_jump_formula}` for $m_2$ at $t_k$ ($k \ge 1$).
+  left limit and jump formula (Eq. (7)) for $m_2$ at $t_k$ ($k \ge 1$).
 * `Papers.arxiv_2311_11774.proposition_1`, `Papers.arxiv_2311_11774.moment1_eq_of_mem_Ico_sum`,
   `Papers.arxiv_2311_11774.moment2_eq_of_mem_Ico_sum`: closed-form representations of $m_0$,
-  $m_1$, and $m_2$ (Proposition 1, ).
+  $m_1$, and $m_2$ (Proposition 1).
 * `Papers.arxiv_2311_11774.corollary_1_centered_sq`,
   `Papers.arxiv_2311_11774.corollary_1_norm_sq`,
   `Papers.arxiv_2311_11774.tendsto_integral_moment1_sub_mean_sq_zero`: exact second-moment
@@ -70,9 +70,9 @@ Compiled source:
 - Lines 120–124: `moment0_eq_one`, `moment1_eq_of_mem_Ico`, `moment2_eq_of_mem_Ico`,
   `dissipation_eq_of_mem_Ico`, `continuousOn_moment1`, `continuousOn_moment2`,
   `continuousOn_dissipation`, `hasDerivAt_moment1`, `hasDerivAt_moment2`.
--  (lines 133–138): `tendsto_moment1_nhdsLT`, `jump_moment1`.
--  (lines 140–144): `tendsto_moment2_nhdsLT`, `jumpAt_moment2`.
--  (lines 125–128): `proposition_1`, `moment1_eq_of_mem_Ico_sum`,
+- Eq. (6) (lines 133–138): `tendsto_moment1_nhdsLT`, `jump_moment1`.
+- Eq. (7) (lines 140–144): `tendsto_moment2_nhdsLT`, `jumpAt_moment2`.
+- Proposition 1 (lines 125–128): `proposition_1`, `moment1_eq_of_mem_Ico_sum`,
   `moment2_eq_of_mem_Ico_sum`.
 - Corollary 1 (lines 147–149): `corollary_1_centered_sq`, `corollary_1_norm_sq`,
   `tendsto_integral_moment1_sub_mean_sq_zero`.
@@ -96,7 +96,7 @@ section IntervalCalculus
 variable {d : ℕ} {Ω : Type*}
 
 /-- Zeroth moment $m_0(s) = 1$ for every $s \in \mathbb{R}$ when $N_0 \ge 1$
-(Proposition 1(i), ). -/
+(Proposition 1(i)). -/
 theorem moment0_eq_one {N₀ : ℕ} (hN₀ : 1 ≤ N₀) (t : ℕ → ℝ) (s : ℝ) :
     moment0 N₀ t s = 1 := by
   rw [moment0_def, Finset.sum_const, nsmul_eq_mul, mul_one, Nat.card_Icc, Nat.add_sub_cancel]
@@ -468,7 +468,7 @@ theorem tendsto_moment1_nhdsLT {N₀ : ℕ} {t : ℕ → ℝ} (ht : ODE.IsImpuls
   exact (moment1_eq_of_mem_Ico ht ⟨hu.1.le, hu.2⟩).symm
 
 /-- Jump formula for the first moment at arrival time $t_k$ ($k \ge 1$)
-(`\eqref{eq:m_1_jump_formula}`, line 135):
+(Eq. (6), line 135):
 $$m_1(t_k) - m_1(t_{k-1}) = \frac{1}{N_0 + k} X_k - \frac{1}{N_0 + k} m_1(t_{k-1}).$$ -/
 theorem jump_moment1 {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ} (ht : ODE.IsImpulsiveGrid t)
     {ψ : ℝ → ℝ} {x₀ : ℕ → EuclideanSpace ℝ (Fin d)} {X : ℕ → Ω → EuclideanSpace ℝ (Fin d)}
@@ -553,7 +553,7 @@ theorem tendsto_moment2_nhdsLT {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → �
   exact (moment2_eq_of_mem_Ico ht ⟨hu.1.le, hu.2⟩).symm
 
 /-- Jump formula for the second moment at arrival time $t_k$ ($k \ge 1$)
-(`\eqref{eq:m_2_jump_formula}`, line 141):
+(Eq. (7), line 141):
 $$\Delta_j m_2(t_k) = \frac{1}{N_0 + k} \|X_k\|^2 - \frac{1}{N_0 + k} m_2(t_k^-).$$ -/
 theorem jumpAt_moment2 {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ} (ht : ODE.IsImpulsiveGrid t)
     {ψ : ℝ → ℝ} {ψ_min ψ_max : ℝ} (hψ : IsLipschitzBoundedWeight ψ ψ_min ψ_max)
@@ -731,7 +731,7 @@ private lemma moment2_grid_eq_sum {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ →
     ring
 
 /-- Closed-form expression for $m_1(s)$ on $s \in [t_k, t_{k+1})$
-(Proposition 1(ii), ). -/
+(Proposition 1(ii)). -/
 theorem moment1_eq_of_mem_Ico_sum {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ} (ht : ODE.IsImpulsiveGrid t)
     {ψ : ℝ → ℝ} {x₀ : ℕ → EuclideanSpace ℝ (Fin d)} {X : ℕ → Ω → EuclideanSpace ℝ (Fin d)}
     {x : ℕ → Ω → ℝ → EuclideanSpace ℝ (Fin d)} (hx : IsClassicalSolution N₀ t ψ x₀ X x)
@@ -744,7 +744,7 @@ theorem moment1_eq_of_mem_Ico_sum {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ →
   exact moment1_grid_eq_sum hN₀ ht hx ω k
 
 /-- Closed-form expression for $m_2(s)$ on $s \in [t_k, t_{k+1})$
-(Proposition 1(iii), ). -/
+(Proposition 1(iii)). -/
 theorem moment2_eq_of_mem_Ico_sum {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ → ℝ} (ht : ODE.IsImpulsiveGrid t)
     {ψ : ℝ → ℝ} {ψ_min ψ_max : ℝ} (hψ : IsLipschitzBoundedWeight ψ ψ_min ψ_max)
     {x₀ : ℕ → EuclideanSpace ℝ (Fin d)} {X : ℕ → Ω → EuclideanSpace ℝ (Fin d)}
@@ -762,8 +762,8 @@ theorem moment2_eq_of_mem_Ico_sum {N₀ : ℕ} (hN₀ : 1 ≤ N₀) {t : ℕ →
   have hgrid := moment2_grid_eq_sum hN₀ ht hψ hx ω k
   linarith
 
-/-- **Proposition 1 (, Section 3.1, lines 125–128).**
-For any classical solution of `\eqref{eq:main}`–`\eqref{eq:IC}` on an impulsive grid $\{t_k\}$,
+/-- **Proposition 1 (Section 3.1, lines 125–128).**
+For any classical solution of Eqs. (2)–(3) on an impulsive grid $\{t_k\}$,
 for every $k \ge 0$ and $s \in [t_k, t_{k+1})$,
 1. $m_0(s) = 1$,
 2. $m_1(s) = \frac{1}{N_0 + k}\left(\sum_{j=1}^{N_0} x_j^0 + \sum_{j=1}^k X_j\right)$,

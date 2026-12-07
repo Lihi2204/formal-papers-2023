@@ -1,5 +1,7 @@
 # Reflective Properties of Conic Sections via Local Isosceles Paths (`arXiv:2301.03695v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This repository directory formalizes Rajeev D. S. Raizada's paper *A simpler explanation of the reflective properties of conic sections, by following light rays along local isosceles paths* (`arXiv:2301.03695v2`) in Lean 4 on top of Mathlib's `InnerProductSpace`, `EuclideanGeometry`, `Asymptotics`, and `EuclideanSpace` libraries under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

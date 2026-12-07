@@ -11,17 +11,18 @@ module
 -/
 
 public import Papers.arxiv_2303_11984.SphereWedgeArithmetic
-public import Papers.arxiv_2303_11984.LexicographicPolyhedral
 public import Papers.arxiv_2303_11984.PathPolyhedralJoin
+public import PaperLib.Combinatorics.FailedZeroForcing.Products
 
+import Papers.arxiv_2303_11984.LexicographicPolyhedral
 import Mathlib.Topology.Constructions.SumProd
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Basic
 
 /-!
 # Independence Complexes of Lexicographic Products over Forests and Paths (Theorems 1.2 & 1.4)
 
-Formalization of Theorem 1.2 (`\label{forest wedge of spheres}`, `L159-164`, `L1018-1027`) and
-Theorem 1.4 (`\label{line theorem}`, `L187-199`, `L1029-1060`) from Kengo Okura, *On the Homotopy
+Formalization of Theorem 1.2 (`L159-164`, `L1018-1027`) and
+Theorem 1.4 (`L187-199`, `L1029-1060`) from Kengo Okura, *On the Homotopy
 Type of the Polyhedral Join over the Independence Complex of a Forest* (`arXiv:2303.11984v1`).
 
 ## Main declarations
@@ -162,7 +163,7 @@ def boolHomeomorphSphereZero : Bool ≃ₜ nSphereWedge 1 0 :=
     ⟨⟨fun b ↦ if b then 1 else 0, fun i ↦ decide (i = 1),
       fun b ↦ by cases b <;> decide, fun i ↦ by fin_cases i <;> decide⟩,
       continuous_of_discreteTopology, continuous_of_discreteTopology⟩
-  eBFin.trans (nSphereWedge_sphereZero_homeomorph 1).symm
+  eBFin.trans (nSphereWedgeSphereZeroHomeomorph 1).symm
 
 private lemma joinPow_punit_contractible :
     ∀ {m : ℕ}, 1 ≤ m → ContractibleSpace (TopJoin.joinPow PUnit.{1} m)
@@ -198,17 +199,17 @@ theorem cycle4_indepComplex_homotopyEquiv :
       (Homeomorph.setCongr ((IndexedTopJoin.coe_polyhedralJoinEmptySubcomplex
         (X := fun _ : Fin 4 ↦ PUnit.{1}) _).symm.trans (congrArg SetLike.coe (congrArg
           (IndexedTopJoin.polyhedralJoinEmptySubcomplex · (fun _ : Fin 4 ↦ PUnit.{1})) hC4))))
-  let eSup := polyhedralJoinEmptySubcomplex_sup_homeomorph
+  let eSup := polyhedralJoinEmptySubcomplexSupHomeomorph
     (L₁ := simplex ({0, 2} : Finset (Fin 4))) (L₂ := simplex ({1, 3} : Finset (Fin 4)))
     (X := fun _ : Fin 4 ↦ PUnit.{1})
     (by rw [vertices_simplex, vertices_simplex]; exact Set.disjoint_iff_forall_ne.2 (by decide))
-  let e02 := ((splittingTerm_simplex_homeomorph ({0, 2} : Finset (Fin 4))
+  let e02 := ((splittingTermSimplexHomeomorph ({0, 2} : Finset (Fin 4))
     (fun _ : Fin 4 ↦ PUnit.{1})).trans
-    (splittingTerm_homeomorph_iterSuspension_joinPow PUnit.{1} 0 _)).trans
+    (splittingTermHomeomorphIterSuspensionJoinPow PUnit.{1} 0 _)).trans
     (TopJoin.iterSuspensionHomeomorphCongr Homeomorph.ulift 0)
-  let e13 := ((splittingTerm_simplex_homeomorph ({1, 3} : Finset (Fin 4))
+  let e13 := ((splittingTermSimplexHomeomorph ({1, 3} : Finset (Fin 4))
     (fun _ : Fin 4 ↦ PUnit.{1})).trans
-    (splittingTerm_homeomorph_iterSuspension_joinPow PUnit.{1} 0 _)).trans
+    (splittingTermHomeomorphIterSuspensionJoinPow PUnit.{1} 0 _)).trans
     (TopJoin.iterSuspensionHomeomorphCongr Homeomorph.ulift 0)
   have hcard02 : (∑ i : Fin 4, if i ∈ ({0, 2} : Finset (Fin 4)) then 1 else 0) = 2 := by decide
   have hcard13 : (∑ i : Fin 4, if i ∈ ({1, 3} : Finset (Fin 4)) then 1 else 0) = 2 := by decide
@@ -234,7 +235,7 @@ end RealizationAndWitnessHelpers
 
 section Theorem12
 
-/-- Counterexample to Theorem 1.2 (`\label{forest wedge of spheres}`, `L159-164`):
+/-- Counterexample to Theorem 1.2 (`main.tex:159-164`):
 taking `G = (⊥ : SimpleGraph Empty)` and `H = (⊤ : SimpleGraph (Fin 2))`, `G` is a forest with no
 vertex adjacent to all others and `|I(H)| ≃ₜ nSphereWedge 1 0` is a wedge of spheres, yet
 `|I(G[H])|` is empty and hence not homotopy equivalent to any wedge sum of spheres. -/
@@ -252,7 +253,7 @@ theorem theorem_1_2_empty_forest_counterexample :
     (Eq.rec (motive := fun K _ ↦ AbstractSimplicialComplex.Realization H.indepComplex ≃ₜ
       AbstractSimplicialComplex.Realization K) (Homeomorph.refl _) hH_top |>.trans
       AbstractSimplicialComplex.realizationBotHomeomorph).trans
-      (nSphereWedge_sphereZero_homeomorph 1).symm
+      (nSphereWedgeSphereZeroHomeomorph 1).symm
   have hH_w : IsWedgeOfSpheres (AbstractSimplicialComplex.Realization H.indepComplex) :=
     isWedgeOfSpheres_of_homotopyEquiv eH.symm.toHomotopyEquiv (isWedgeOfSpheres_nSphereWedge 1 0)
   have hGH_bot : (G.lexProd H).indepComplex = (⊥ : AbstractSimplicialComplex (Empty × Fin 2)) :=
@@ -341,7 +342,7 @@ theorem theorem_1_2_forest_wedge_of_spheres {V : Type w} {W : Type v}
     isWedgeOfSpheres_wedgeSum pt
       (fun a ↦ hasHomotopyExtensionProperty_of_mem_skeletonLT_one (hpt a))
       fun a ↦ isWedgeOfSpheres_splittingTerm ⟨αH, inferInstance, dH, ⟨eH⟩⟩ (r a) (k a) (hone a)
-  let eReal := (lexicographic_polyhedral_join_realization (G := G) (H := H)).trans
+  let eReal := (lexicographicPolyhedralJoinRealizationHomeomorph (G := G) (H := H)).trans
     (Homeomorph.setCongr (IndexedTopJoin.coe_polyhedralJoinEmptySubcomplex (X := fun _ : V ↦ X)
       K).symm)
   exact isWedgeOfSpheres_of_homotopyEquiv (eReal.toHomotopyEquiv.trans eSplit).symm hW
@@ -376,7 +377,7 @@ end Theorem12
 section Theorem14
 
 /-- Sphere multiplicity `∑_{p ≥ 0} n^p * binom(p+1, 3(d - pk + 1) - m) * binom(d - pk + 1, p)`
-in Theorem 1.4 (`\label{line theorem}`, `L196`). -/
+in Theorem 1.4 (`main.tex:196`). -/
 @[expose] def lineCoeff (m n k d : ℕ) : ℕ :=
   ∑ p ∈ Finset.range (d + 2),
     n ^ p * zChoose ((p : ℤ) + 1) (3 * ((d : ℤ) - (p : ℤ) * k + 1) - m) *
@@ -606,7 +607,7 @@ theorem theorem_1_4_line_one {W : Type*} [Finite W] {H : SimpleGraph W} {n k : �
   have _ : RelCWComplex.Finite (univ : Set X) := realizationFiniteCW H.indepComplex
   obtain ⟨⟨e1⟩, _, _⟩ := theorem_1_3_path_small X
   obtain ⟨eH⟩ := hH
-  let eReal := (lexicographic_polyhedral_join_realization (G := SimpleGraph.pathGraph 1)
+  let eReal := (lexicographicPolyhedralJoinRealizationHomeomorph (G := SimpleGraph.pathGraph 1)
     (H := H)).trans (Homeomorph.setCongr (IndexedTopJoin.coe_polyhedralJoinEmptySubcomplex
       (X := fun _ : Fin 1 ↦ X) _).symm)
   exact ⟨(eReal.trans e1).toHomotopyEquiv.trans eH⟩
@@ -622,7 +623,7 @@ theorem theorem_1_4_line_two {W : Type*} [Finite W] {H : SimpleGraph W} {n k : �
   have _ : RelCWComplex.Finite (univ : Set X) := realizationFiniteCW H.indepComplex
   obtain ⟨_, ⟨e2⟩, _⟩ := theorem_1_3_path_small X
   obtain ⟨eH⟩ := hH
-  let eReal := (lexicographic_polyhedral_join_realization (G := SimpleGraph.pathGraph 2)
+  let eReal := (lexicographicPolyhedralJoinRealizationHomeomorph (G := SimpleGraph.pathGraph 2)
     (H := H)).trans (Homeomorph.setCongr (IndexedTopJoin.coe_polyhedralJoinEmptySubcomplex
       (X := fun _ : Fin 2 ↦ X) _).symm)
   let eSum : X ⊕ X ≃ₕ nSphereWedge n k ⊕ nSphereWedge n k :=
@@ -690,7 +691,7 @@ theorem theorem_1_4_line_three {W : Type*} [Finite W] {H : SimpleGraph W} {n k :
     ((TopJoin.homotopyEquivCongr eH eH).trans eJ2).trans
       ((show nSphereWedge (n ^ 2) (2 * (k + 1) - 1) ≃ₜ nSphereWedge (n ^ 2) (2 * k + 1) from
         hdim ▸ Homeomorph.refl _).toHomotopyEquiv)
-  let eReal := (lexicographic_polyhedral_join_realization (G := SimpleGraph.pathGraph 3)
+  let eReal := (lexicographicPolyhedralJoinRealizationHomeomorph (G := SimpleGraph.pathGraph 3)
     (H := H)).trans (Homeomorph.setCongr (IndexedTopJoin.coe_polyhedralJoinEmptySubcomplex
       (X := fun _ : Fin 3 ↦ X) _).symm)
   let eSum : TopJoin X X ⊕ X ≃ₕ nSphereWedge (n ^ 2) (2 * k + 1) ⊕ nSphereWedge n k :=
@@ -867,7 +868,7 @@ theorem theorem_1_4_line_large {m : ℕ} (hm : 4 ≤ m) {W : Type w} [Finite W]
     (TauCeti.WedgeSum.congrHomeomorph eSphere heSphere).trans
       (TauCeti.WedgeSum.equivHomeomorph
         (fun p : Σ d : Fin (m * (k + 1) + 1), Fin (lineCoeff m n k d) ↦ sphereBase p.1.1) eIdx)
-  let eReal := (lexicographic_polyhedral_join_realization (G := SimpleGraph.pathGraph m)
+  let eReal := (lexicographicPolyhedralJoinRealizationHomeomorph (G := SimpleGraph.pathGraph m)
     (H := H)).trans (Homeomorph.setCongr (IndexedTopJoin.coe_polyhedralJoinEmptySubcomplex
       (X := fun _ : Fin m ↦ X) _).symm)
   exact ⟨((eReal.toHomotopyEquiv.trans ePath).trans eW).trans

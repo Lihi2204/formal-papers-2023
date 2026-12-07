@@ -53,21 +53,21 @@ From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3):
 - Amplitude $J$, phase offset $\theta_0 \in [0, \pi)$, and three parameter regimes:
   `firstIntegralJ`, `existsUnique_phaseOffset`, `phaseOffset`,
   `hamiltonian_gt_of_general_regime`, `min_energy_regime_eq`, `degenerate_regime_eq`.
-- `\label{PropSurfaces}`, `\eqref{EqSurface}`, `\eqref{EqSurfaceMinH}`,
-  `\eqref{EqSurfaceMinF3}`: `invariantSurfaceCyl`, `invariantSurfaceCart`,
+- Theorem 3.4, Eq. (3.3), Eq. (3.4),
+  Eq. (3.5): `invariantSurfaceCyl`, `invariantSurfaceCart`,
   `invariantSurfaceCartBounded`, `invariantSurfaceCylBounded`, `mem_invariantSurfaceCyl_of_pos`,
   `ellipsoid_eq_of_min_energy`, `degenerate_line_of_F3_eq_zero`.
 
 ## Formalization Notes
 
 In `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3), the
-raw negative-energy surface equation `\eqref{EqSurface}` admits an unbounded outer sheet (proved
+raw negative-energy surface equation Eq. (3.3) admits an unbounded outer sheet (proved
 in `SurfaceQuarticBranches.lean`); restricting by the Korányi energy bound
 $\rho(x, y, z)^2 \le k / |H|$ selects the compact inner sheet `invariantSurfaceCartBounded`
 (`mem_invariantSurfaceCartBounded_of_neg_hamiltonian`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
@@ -85,7 +85,7 @@ noncomputable def firstIntegralJ (k : ℝ) (u : Fin 5 → ℝ) : ℝ :=
   √(firstIntegralF1 k u ^ 2 + firstIntegralF2 k u ^ 2)
 
 lemma firstIntegralJ_def (k : ℝ) (u : Fin 5 → ℝ) :
-    firstIntegralJ k u = √(firstIntegralF1 k u ^ 2 + firstIntegralF2 k u ^ 2) := rfl
+    firstIntegralJ k u = √(firstIntegralF1 k u ^ 2 + firstIntegralF2 k u ^ 2) := by rfl
 
 /-- Nonnegativity of `firstIntegralJ`. -/
 theorem firstIntegralJ_nonneg (k : ℝ) (u : Fin 5 → ℝ) : 0 ≤ firstIntegralJ k u :=
@@ -169,7 +169,7 @@ noncomputable def phaseOffset (F₁ F₂ : ℝ) : ℝ := by
 lemma phaseOffset_def (F₁ F₂ : ℝ) :
     phaseOffset F₁ F₂ = by
       classical
-      exact if h : 0 < √(F₁ ^ 2 + F₂ ^ 2) then (existsUnique_phaseOffset h).choose else 0 := rfl
+      exact if h : 0 < √(F₁ ^ 2 + F₂ ^ 2) then (existsUnique_phaseOffset h).choose else 0 := by rfl
 
 /-- `phaseOffset F₁ F₂` lies in `[0, π)`. -/
 theorem phaseOffset_mem_Ico (F₁ F₂ : ℝ) : phaseOffset F₁ F₂ ∈ Ico 0 Real.pi := by
@@ -306,12 +306,12 @@ def invariantSurfaceCyl (k H F₃ θ₀ : ℝ) : Set (ℝ × ℝ × ℝ) :=
 lemma invariantSurfaceCyl_def (k H F₃ θ₀ : ℝ) :
     invariantSurfaceCyl k H F₃ θ₀ =
       {p : ℝ × ℝ × ℝ | F₃ = 8 * p.2.2 ^ 2 * H + k * √(p.1 ^ 4 + 16 * p.2.2 ^ 2) -
-        √(k ^ 2 + 2 * H * F₃) * p.1 ^ 2 * Real.cos (2 * (p.2.1 - θ₀))} := rfl
+        √(k ^ 2 + 2 * H * F₃) * p.1 ^ 2 * Real.cos (2 * (p.2.1 - θ₀))} := by rfl
 
 @[simp, grind =] lemma mem_invariantSurfaceCyl_iff (k H F₃ θ₀ r θ z : ℝ) :
     (r, θ, z) ∈ invariantSurfaceCyl k H F₃ θ₀ ↔
       F₃ = 8 * z ^ 2 * H + k * √(r ^ 4 + 16 * z ^ 2) -
-        √(k ^ 2 + 2 * H * F₃) * r ^ 2 * Real.cos (2 * (θ - θ₀)) := Iff.rfl
+        √(k ^ 2 + 2 * H * F₃) * r ^ 2 * Real.cos (2 * (θ - θ₀)) := by rfl
 
 /-- Invariant surface in Cartesian coordinates `(x, y, z)`:
 `F₃ = 8 z^2 H + k √((x^2 + y^2)^2 + 16 z^2) - √(k^2 + 2 H F₃) (cos(2θ₀)(x^2 - y^2) +
@@ -327,13 +327,13 @@ lemma invariantSurfaceCart_def (k H F₃ θ₀ : ℝ) :
         F₃ = 8 * p.2.2 ^ 2 * H + k * √((p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + 16 * p.2.2 ^ 2) -
           √(k ^ 2 + 2 * H * F₃) *
             (Real.cos (2 * θ₀) * (p.1 ^ 2 - p.2.1 ^ 2) +
-              2 * Real.sin (2 * θ₀) * p.1 * p.2.1)} := rfl
+              2 * Real.sin (2 * θ₀) * p.1 * p.2.1)} := by rfl
 
 @[simp, grind =] lemma mem_invariantSurfaceCart_iff (k H F₃ θ₀ x y z : ℝ) :
     (x, y, z) ∈ invariantSurfaceCart k H F₃ θ₀ ↔
       F₃ = 8 * z ^ 2 * H + k * √((x ^ 2 + y ^ 2) ^ 2 + 16 * z ^ 2) -
         √(k ^ 2 + 2 * H * F₃) *
-          (Real.cos (2 * θ₀) * (x ^ 2 - y ^ 2) + 2 * Real.sin (2 * θ₀) * x * y) := Iff.rfl
+          (Real.cos (2 * θ₀) * (x ^ 2 - y ^ 2) + 2 * Real.sin (2 * θ₀) * x * y) := by rfl
 
 /-- Equivalence between Cartesian and cylindrical invariant surface membership under
 `(x, y, z) = (r cos θ, r sin θ, z)`. -/
@@ -364,11 +364,11 @@ def invariantSurfaceCartBounded (k H F₃ θ₀ : ℝ) : Set (ℝ × ℝ × ℝ)
 
 lemma invariantSurfaceCartBounded_def (k H F₃ θ₀ : ℝ) :
     invariantSurfaceCartBounded k H F₃ θ₀ =
-      invariantSurfaceCart k H F₃ θ₀ ∩ {p | rhoSq p ≤ k / |H|} := rfl
+      invariantSurfaceCart k H F₃ θ₀ ∩ {p | rhoSq p ≤ k / |H|} := by rfl
 
-@[simp, grind =] lemma mem_invariantSurfaceCartBounded_iff (k H F₃ θ₀ x y z : ℝ) :
+@[grind =] lemma mem_invariantSurfaceCartBounded_iff (k H F₃ θ₀ x y z : ℝ) :
     (x, y, z) ∈ invariantSurfaceCartBounded k H F₃ θ₀ ↔
-      (x, y, z) ∈ invariantSurfaceCart k H F₃ θ₀ ∧ rhoSq (x, y, z) ≤ k / |H| := Iff.rfl
+      (x, y, z) ∈ invariantSurfaceCart k H F₃ θ₀ ∧ rhoSq (x, y, z) ≤ k / |H| := by rfl
 
 /-- Physical bounded invariant surface in cylindrical coordinates for negative energy `H < 0`,
 selected by `√(r^4 + 16 z^2) ≤ k / |H|`. -/
@@ -377,11 +377,11 @@ def invariantSurfaceCylBounded (k H F₃ θ₀ : ℝ) : Set (ℝ × ℝ × ℝ) 
 
 lemma invariantSurfaceCylBounded_def (k H F₃ θ₀ : ℝ) :
     invariantSurfaceCylBounded k H F₃ θ₀ =
-      invariantSurfaceCyl k H F₃ θ₀ ∩ {p | √(p.1 ^ 4 + 16 * p.2.2 ^ 2) ≤ k / |H|} := rfl
+      invariantSurfaceCyl k H F₃ θ₀ ∩ {p | √(p.1 ^ 4 + 16 * p.2.2 ^ 2) ≤ k / |H|} := by rfl
 
-@[simp, grind =] lemma mem_invariantSurfaceCylBounded_iff (k H F₃ θ₀ r θ z : ℝ) :
+@[grind =] lemma mem_invariantSurfaceCylBounded_iff (k H F₃ θ₀ r θ z : ℝ) :
     (r, θ, z) ∈ invariantSurfaceCylBounded k H F₃ θ₀ ↔
-      (r, θ, z) ∈ invariantSurfaceCyl k H F₃ θ₀ ∧ √(r ^ 4 + 16 * z ^ 2) ≤ k / |H| := Iff.rfl
+      (r, θ, z) ∈ invariantSurfaceCyl k H F₃ θ₀ ∧ √(r ^ 4 + 16 * z ^ 2) ≤ k / |H| := by rfl
 
 /-- Equivalence between bounded Cartesian and cylindrical invariant surface membership under
 `(x, y, z) = (r cos θ, r sin θ, z)`. -/

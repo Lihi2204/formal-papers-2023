@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2312.01997"
     source_category: "arxiv"
     arxiv: "2312.01997"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-12-04"
     updated_date: "2024-01-25"
     doi: "10.1140/epjc/s10052-024-12420-6"

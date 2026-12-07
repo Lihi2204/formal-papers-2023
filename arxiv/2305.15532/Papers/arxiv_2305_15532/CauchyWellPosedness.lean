@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -45,7 +45,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 # Linear Nonautonomous Well-Posedness for the KdV--KdV System with Time-Dependent Delay
 
 This module establishes Section 2.1 (Theorem 2.1 and Theorem 2.2) of
-Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`): global mild and
+Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v3`): global mild and
 classical well-posedness on $[0, \infty)$ of the linearized KdV--KdV boundary-delay Cauchy problem
 $U'(t) = A(t) U(t)$, $U(0) = U_0$ in $H = L^2(0, L)^2 \times L^2(0, 1)$.
 
@@ -68,7 +68,7 @@ $U'(t) = A(t) U(t)$, $U(0) = U_0$ in $H = L^2(0, L)^2 \times L^2(0, 1)$.
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   Theorem 2.1 and Theorem 2.2 (Section 2.1, Eq. (2.1)).
 -/
 

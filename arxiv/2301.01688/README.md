@@ -1,5 +1,7 @@
 # Feedback Stabilization of Tank-Liquid System with Robustness to Surface Tension
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of all definitions, lemmas, propositions, and stabilization results from *Feedback Stabilization of Tank-Liquid System with Robustness to Surface Tension* (`arXiv:2301.01688v1`).
 
 ## Source & Attribution

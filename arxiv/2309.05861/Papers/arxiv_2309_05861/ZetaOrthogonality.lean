@@ -43,7 +43,7 @@ $\zeta_{A, B}^I$, the exact Euler product identity for $Z_{n, A, B}(s)$ with the
 dyadic and odd-prime correction factor `corrCoeff`, and the Dirichlet-character orthogonality and
 Möbius square-free factorization leading to the double-series representation in Section 2 of Eun
 Hye Lee and Ramin Takloo-Bighash, *A two variable zeta function associated to the space of binary
-forms of degree $d$* (`arXiv:2309.05861v1`), in Lean with standard axioms.
+forms of degree $d$* (`arXiv:2309.05861v3`), in Lean with standard axioms.
 
 ## Main declarations
 
@@ -76,7 +76,7 @@ forms of degree $d$* (`arXiv:2309.05861v1`), in Lean with standard axioms.
 
 ## Formalization Notes
 
-* Line 346 (`arXiv:2309.05861v1`): the product identity writes
+* Line 346 (`arXiv:2309.05861v3`): the product identity writes
   $a_{n, A, B}(s_1)\, L_{2AB}((-nB/\cdot), s_1)$, omitting $(1 + p^{-s_1})^{-1}$ for odd primes
   $p \mid B$ and the $p = 2$ Euler factor $(1 - (-nB/2) 2^{-s_1})^{-1}$ when $2 \nmid B$ (or
   $(1 + 2^{-s_1})^{-1}$ when $2 \mid B$). At $A = 1, B = 1, n = 1, s_1 = 2$, removing the

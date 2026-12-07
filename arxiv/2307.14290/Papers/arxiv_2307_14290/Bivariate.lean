@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Capaldo, Antonio Di Crescenzo,
    Alessandra Meoli, "Cumulative Information Generating Function and Generalized Gini
-   Functions", arXiv:2307.14290 (v1), https://arxiv.org/abs/2307.14290v1. Original paper copyright
+   Functions", arXiv:2307.14290 (v2), https://arxiv.org/abs/2307.14290v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 # Two-Dimensional Cumulative Information Generating Function: Core, Independence, and Odds
 
 Formalizes the foundational definitions and structural results of Section 6 of
-Capaldo–Di Crescenzo–Meoli (`arXiv:2307.14290v1`) under standard Lean axioms:
+Capaldo–Di Crescenzo–Meoli (`arXiv:2307.14290v2`) under standard Lean axioms:
 
 - **Bivariate CIGF and finiteness domain** (Definition 6.1):
   reusing `ProbabilityTheory.jointCdf` and `ProbabilityTheory.jointSurvival` from
@@ -58,7 +58,7 @@ Remarks 6.1–6.2, and Proposition 6.2) appear in `BivariateExamples.lean`,
 
 ## Source correspondence
 
-Formalizes `paper_arXiv.tex` (`arXiv:2307.14290v1`):
+Formalizes `paper_arXiv.tex` (`arXiv:2307.14290v2`):
 - Definition 6.1 (`\label{def G_(X,Y)}`, lines 1437–1457).
 - Proposition 6.1 (lines 1557–1563).
 - Eq. `\eqref{eq:odd2d}` (lines 1697–1711).

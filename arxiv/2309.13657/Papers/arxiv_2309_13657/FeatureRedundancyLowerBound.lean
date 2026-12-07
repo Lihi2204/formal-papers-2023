@@ -16,24 +16,22 @@ public import Papers.arxiv_2309_13657.GoodnessThresholdBound
 /-!
 # Theorem 1 Lower Bound on Nice Feature Subset Cardinality
 
-This module completes the formalization of Theorem 1 (`\label{red_free}`, equations (2.2)–(2.3)
-`\label{p_cond_axr}` and `\label{low_bound}`, `main.tex`, lines 245–253 and 323–344) from
-Ghurumuruhan Ganesan, *"A Probabilistic Model for Data Redundancy in the Feature Domain"*
-(`arXiv:2309.13657v1`), under standard Lean axioms:
+This module completes the formalization of Theorem 1 (equations `(2.2)`–`(2.3)`, `main.tex`,
+lines 245–253 and 323–344) from Ghurumuruhan Ganesan, *"A Probabilistic Model for Data
+Redundancy in the Feature Domain"* (`arXiv:2309.13657v1`), under standard Lean axioms:
 
-1. **Deterministic threshold bridge (`\label{theodora}`, equation (2.10))**:
+1. **Deterministic threshold bridge (equation `(2.10)`)**:
    - `exists_niceFeatureSet_of_threshold`: combining Lemma 2 with
      `badFractionAll_conflictConstraint_le` and
      `isNiceFeatureSet_of_isMutuallyGood_isConstrainedSet` to produce a nice feature set of
      cardinality $L \ge 1$ whenever $(1 - p)^{L - 1} / 4 > 2(L - 1)\tau / m^{1 - \gamma}$.
-2. **Closed-form asymptotic threshold & parameter estimates (`\label{mp_est}`, equation (2.11);
-   `\label{theo_two}`, equation (2.12))**:
+2. **Closed-form asymptotic threshold & parameter estimates (equations `(2.11)`–`(2.12)`)**:
    - `lowerBoundThreshold`: explicit finite threshold $M_0(\delta_1, \delta_2) \ge 2$ without
      non-constructive choice leakage.
    - `one_sub_rpow_threshold_eq` and `lowerBound_theta_pos`: exact continuous-threshold identity
      $m (1 - p)^R = m^{2\delta} \cdot (4\tau / p)$ and positivity of
      $\theta = 1 - 2\delta + \frac{\log(p / (4\tau))}{\log m}$.
-3. **Theorem 1 lower bound (`\label{red_free}`, equations (2.2)–(2.3)) and non-vacuity witness**:
+3. **Theorem 1 lower bound (equations `(2.2)`–`(2.3)`) and non-vacuity witness**:
    - `thm_red_free_lower_bound_without_tau_upper`: exact literal display (2.3) with
      $\delta = (1 - \delta_2) / 4$ for all $m \ge M_0(\delta_1, \delta_2)$ and
      $p \in [m^{-\delta_1}, 1)$, using only $\tau \ge 1$.
@@ -54,9 +52,9 @@ open scoped ProbabilityTheory NNReal ENNReal
 
 namespace Papers.arxiv_2309_13657
 
-/-! ### Section 1: Deterministic Threshold Bridge (`\label{theodora}`, equation (2.10)) -/
+/-! ### Section 1: Deterministic Threshold Bridge (equation `(2.10)`) -/
 
-/-- **Deterministic threshold bridge** (`\label{theodora}`, equation (2.10), `main.tex`,
+/-- **Deterministic threshold bridge** (equation `(2.10)`, `main.tex`,
 lines 323–326): on the good event where `maxConflictCard T ≤ τ * m ^ γ` and
 `goodFractionAll (graphGoodness (correlationGraph x)) (L - 1) ≥ (1 - p) ^ (L - 1) / 4`, the
 threshold inequality `(2 * (L - 1) * τ) / m ^ (1 - γ) < (1 - p) ^ (L - 1) / 4` implies
@@ -351,7 +349,7 @@ private lemma lowerBoundThreshold_spec {δ₁ δ₂ : ℝ} (hδ₁ : 0 < δ₁) 
       _ ≤ ((1 / 2) * (1 / (m : ℝ) ^ δ)) * (m : ℝ) ^ γ₀ := by gcongr
   exact ⟨h2m_le, h2log_le, by linarith⟩
 
-/-- **Parameter estimate `(2.11)` (`\label{mp_est}`, `main.tex`, lines 333–336)** for the exact
+/-- **Parameter estimate `(2.11)` (`main.tex`, lines 333–336)** for the exact
 continuous threshold `R = (1 - 2 * δ) * (log m / |log(1 - p)|) - log(4 * τ / p) / |log(1 - p)|`:
 `(1 - p) ^ R = (4 * τ / p) * m ^ (-(1 - 2 * δ))` and
 `m * (1 - p) ^ R = m ^ (2 * δ) * (4 * τ / p)`. -/
@@ -444,14 +442,14 @@ theorem lowerBound_theta_pos {δ₁ δ₂ : ℝ} (hδ₁ : 0 < δ₁) (hδ₂ : 
     (div_lt_iff₀ hlogm).mpr (by linarith)
   linarith
 
-/-! ### Section 3: Theorem 1 Lower Bound (`\label{red_free}`, equations (2.2)–(2.3)) -/
+/-! ### Section 3: Theorem 1 Lower Bound (equations (2.2)–(2.3)) -/
 
-/-- **Generalization of Theorem 1, Part 2 (`\label{red_free}`, equation (2.3)
-`\label{low_bound}`)**: for `0 < δ₁`, `0 < δ₂`, `2 * δ₁ + δ₂ < 1`, and
-`m ≥ lowerBoundThreshold δ₁ δ₂`, whenever `p ≥ m ^ (-δ₁)` (`p < 1`) and `T_conflict` is consistent
-with integrable maximum cardinality `1 ≤ τ := 𝔼[max_v #(T_conflict v)]` (without needing
-`τ ≤ m ^ δ₂`), setting `δ = (1 - δ₂) / 4 > 0`, with probability at least `1 - 1 / m ^ δ` we have
-the exact literal lower bound (2.3):
+/-- **Generalization of Theorem 1, Part 2** (equation (2.3), `main.tex`, lines 245–251): for
+`0 < δ₁`, `0 < δ₂`, `2 * δ₁ + δ₂ < 1`, and `m ≥ lowerBoundThreshold δ₁ δ₂`, whenever
+`p ≥ m ^ (-δ₁)` (`p < 1`) and `T_conflict` is consistent with integrable maximum cardinality
+`1 ≤ τ := 𝔼[max_v #(T_conflict v)]` (without needing `τ ≤ m ^ δ₂`), setting
+`δ = (1 - δ₂) / 4 > 0`, with probability at least `1 - 1 / m ^ δ` we have the exact literal
+lower bound (2.3):
 `N_m ≥ (1 - 2 * δ) * (log m / |log(1 - p)|) - log(4 * τ / p) / |log(1 - p)|`. -/
 theorem thm_red_free_lower_bound_without_tau_upper {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     {p : unitInterval} {P : Measure Ω} {X : Sym2 (Fin m) → Ω → ℕ}
@@ -718,13 +716,12 @@ theorem thm_red_free_lower_bound_without_tau_upper {Ω : Type*} [MeasurableSpace
     have hE_good_ge : 1 - 1 / (m : ℝ) ^ δ ≤ P.real E_good := by linarith
     exact hE_good_ge.trans (measureReal_mono hE_sub)
 
-/-- **Theorem 1, Part 2 (`\label{red_free}`, equations (2.2)–(2.3) `\label{p_cond_axr}` and
-`\label{low_bound}`)**: for `0 < δ₁`, `0 < δ₂`, `2 * δ₁ + δ₂ < 1`, and
-`m ≥ lowerBoundThreshold δ₁ δ₂`, whenever `p ≥ m ^ (-δ₁)` (`p < 1`) and `T_conflict` is consistent
-with integrable maximum cardinality `1 ≤ τ := 𝔼[max_v #(T_conflict v)] ≤ m ^ δ₂`, setting
-`δ = (1 - δ₂) / 4 > 0`, both `0 < 1 - 2 * δ + log(p / (4 * τ)) / log m` (`main.tex`, line 332)
-and the exact literal lower bound `(2.3)`:
-`1 - 1 / m ^ δ ≤ P.real {ω | (1 - 2 * δ) * (log m / |log(1 - p)|) -
+/-- **Theorem 1, Part 2** (equations (2.2)–(2.3), `main.tex`, lines 245–251): for `0 < δ₁`,
+`0 < δ₂`, `2 * δ₁ + δ₂ < 1`, and `m ≥ lowerBoundThreshold δ₁ δ₂`, whenever `p ≥ m ^ (-δ₁)`
+(`p < 1`) and `T_conflict` is consistent with integrable maximum cardinality
+`1 ≤ τ := 𝔼[max_v #(T_conflict v)] ≤ m ^ δ₂`, setting `δ = (1 - δ₂) / 4 > 0`, both
+`0 < 1 - 2 * δ + log(p / (4 * τ)) / log m` (`main.tex`, line 332) and the exact literal lower
+bound `(2.3)`: `1 - 1 / m ^ δ ≤ P.real {ω | (1 - 2 * δ) * (log m / |log(1 - p)|) -
 log(4 * τ / p) / |log(1 - p)| ≤ maxNiceSetCard (X · ω) (T_conflict ω)}` hold. -/
 theorem thm_red_free_lower_bound {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     {p : unitInterval} {P : Measure Ω} {X : Sym2 (Fin m) → Ω → ℕ}
@@ -779,28 +776,81 @@ theorem thm_red_free_lower_bound_of_one_le_maxConflictCard {Ω : Type*} [Measura
       show (1 : ℝ) ≤ (maxConflictCard (T_conflict ω) : ℝ) from by exact_mod_cast hT_card ω
   exact thm_red_free_lower_bound hX T_conflict hδ₁ hδ₂ hsum hm hp_low hp1 hT_cons hint hτ1 hτ2
 
-/-- **Existential form of Theorem 1, Part 2 (`\label{red_free}`, equation (2.3)
-`\label{low_bound}`)**: matching *"there is a constant δ > 0 such that..."*
-(`main.tex`, lines 249–252). -/
-theorem thm_red_free_lower_bound_exists {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
-    {p : unitInterval} {P : Measure Ω} {X : Sym2 (Fin m) → Ω → ℕ}
-    (hX : IsBernoulliEdgeFamily m p P X) (T_conflict : Ω → Fin m → Finset (Fin m))
-    {δ₁ δ₂ : ℝ} (hδ₁ : 0 < δ₁) (hδ₂ : 0 < δ₂) (hsum : 2 * δ₁ + δ₂ < 1)
-    (hm : lowerBoundThreshold δ₁ δ₂ ≤ m)
-    (hp_low : (m : ℝ) ^ (-δ₁) ≤ (p : ℝ)) (hp1 : (p : ℝ) < 1)
-    (hT_cons : ∀ ω : Ω, IsConsistentConflict (T_conflict ω))
-    (hint : Integrable (fun ω ↦ (maxConflictCard (T_conflict ω) : ℝ)) P)
-    (hτ1 : 1 ≤ P[fun ω ↦ (maxConflictCard (T_conflict ω) : ℝ)]) :
-    ∃ δ > 0,
-      let τ := P[fun ω ↦ (maxConflictCard (T_conflict ω) : ℝ)]
-      1 - 1 / (m : ℝ) ^ δ ≤
-        P.real {ω | (1 - 2 * δ) * (Real.log (m : ℝ) / |Real.log (1 - (p : ℝ))|) -
-          Real.log (4 * τ / (p : ℝ)) / |Real.log (1 - (p : ℝ))| ≤
-            (maxNiceSetCard (X · ω) (T_conflict ω) : ℝ)} :=
-  let ⟨hδ, hprob⟩ :=
-    thm_red_free_lower_bound_without_tau_upper hX T_conflict hδ₁ hδ₂ hsum hm hp_low hp1 hT_cons
-      hint hτ1
-  ⟨(1 - δ₂) / 4, hδ, hprob⟩
+section
+universe u
+
+/-- **Existential form of Theorem 1, Part 2 (`main.tex`, lines 245–253, displays `(2.2)`–`(2.3)`)**:
+for `0 < δ₁`, `0 < δ₂`, and `2 * δ₁ + δ₂ < 1`, there exists `δ` with `0 < δ < 1 / 2` (independent
+of `m`, `p`, `P`, `X`, and `T_conflict`) such that for every `m ≥ lowerBoundThreshold δ₁ δ₂` and
+all model hypotheses (`p ≥ m ^ (-δ₁)`, `p < 1`, `1 ≤ maxConflictCard`, `τ ≤ m ^ δ₂`), both the
+threshold slope `0 < 1 - 2 * δ + log(p / (4 * τ)) / log m` (`main.tex`, line 332) and the lower
+bound `(2.3)` hold. -/
+theorem thm_red_free_lower_bound_exists {δ₁ δ₂ : ℝ} (hδ₁ : 0 < δ₁) (hδ₂ : 0 < δ₂)
+    (hsum : 2 * δ₁ + δ₂ < 1) :
+    ∃ δ, 0 < δ ∧ δ < 1 / 2 ∧
+      ∀ {Ω : Type u} [MeasurableSpace Ω] {m : ℕ} {p : unitInterval} {P : Measure Ω}
+        {X : Sym2 (Fin m) → Ω → ℕ} (T_conflict : Ω → Fin m → Finset (Fin m)),
+        IsBernoulliEdgeFamily m p P X →
+        lowerBoundThreshold δ₁ δ₂ ≤ m →
+        (m : ℝ) ^ (-δ₁) ≤ (p : ℝ) →
+        (p : ℝ) < 1 →
+        (∀ ω : Ω, IsConsistentConflict (T_conflict ω)) →
+        (∀ ω : Ω, 1 ≤ maxConflictCard (T_conflict ω)) →
+        Integrable (fun ω ↦ (maxConflictCard (T_conflict ω) : ℝ)) P →
+        P[fun ω ↦ (maxConflictCard (T_conflict ω) : ℝ)] ≤ (m : ℝ) ^ δ₂ →
+        let τ := P[fun ω ↦ (maxConflictCard (T_conflict ω) : ℝ)]
+        let R := (1 - 2 * δ) * (Real.log (m : ℝ) / |Real.log (1 - (p : ℝ))|) -
+          Real.log (4 * τ / (p : ℝ)) / |Real.log (1 - (p : ℝ))|
+        0 < 1 - 2 * δ + Real.log ((p : ℝ) / (4 * τ)) / Real.log (m : ℝ) ∧
+        1 - 1 / (m : ℝ) ^ δ ≤ P.real {ω | R ≤ (maxNiceSetCard (X · ω) (T_conflict ω) : ℝ)} := by
+  refine ⟨(1 - δ₂) / 4, by linarith, by linarith, ?_⟩
+  intro Ω _ m p P X T_conflict hX hm hp_low hp1 hT_cons hT_card hint hτ2
+  exact (thm_red_free_lower_bound_of_one_le_maxConflictCard hX T_conflict hδ₁ hδ₂ hsum hm
+    hp_low hp1 hT_cons hT_card hint hτ2).2
+
+end
+
+/-- **Counterexample showing a large-`m` threshold is necessary for `θ > 0` (`main.tex`,
+line 332)**: for `m = 2`, `δ₁ = 1 / 4`, `δ₂ = 1 / 4`, `p = 2 ^ (-1 / 4 : ℝ)`, and
+`τ = 2 ^ (1 / 4 : ℝ)` (satisfying all standing hypotheses in `(2.2)`), for every `γ > 0` the
+proof's slope `θ = 1 - 2 * γ + log(p / (4 * τ)) / log m = 1 - 2 * γ - 5 / 2` is strictly
+negative. -/
+theorem counterexample_lower_bound_theta_nonpos :
+    let m : ℕ := 2
+    let δ₁ : ℝ := 1 / 4
+    let δ₂ : ℝ := 1 / 4
+    let hp_mem : (2 : ℝ) ^ (-1 / 4 : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
+      ⟨(Real.rpow_pos_of_pos (by norm_num) _).le,
+        Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (by norm_num)⟩
+    let p : unitInterval := ⟨(2 : ℝ) ^ (-1 / 4 : ℝ), hp_mem⟩
+    let τ : ℝ := (2 : ℝ) ^ (1 / 4 : ℝ)
+    0 < δ₁ ∧ 0 < δ₂ ∧ 2 * δ₁ + δ₂ < 1 ∧
+      (m : ℝ) ^ (-δ₁) ≤ (p : ℝ) ∧ (p : ℝ) < 1 ∧ 1 ≤ τ ∧ τ ≤ (m : ℝ) ^ δ₂ ∧
+      ∀ γ : ℝ, 0 < γ → 1 - 2 * γ + Real.log ((p : ℝ) / (4 * τ)) / Real.log (m : ℝ) < 0 := by
+  intro m δ₁ δ₂ hp_mem p τ
+  have hp_lt : (p : ℝ) < 1 :=
+    Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by norm_num)
+  have h1_le_τ : 1 ≤ τ := Real.one_le_rpow (by norm_num) (by norm_num)
+  have hm_neg : (m : ℝ) ^ (-δ₁) ≤ (p : ℝ) := by
+    change ((2 : ℕ) : ℝ) ^ (-(1 / 4 : ℝ)) ≤ (2 : ℝ) ^ (-1 / 4 : ℝ)
+    norm_num
+  have hτ_le : τ ≤ (m : ℝ) ^ δ₂ := by
+    change (2 : ℝ) ^ (1 / 4 : ℝ) ≤ ((2 : ℕ) : ℝ) ^ (1 / 4 : ℝ)
+    norm_num
+  refine ⟨by norm_num, by norm_num, by norm_num, hm_neg, hp_lt, h1_le_τ, hτ_le, ?_⟩
+  intro γ hγ
+  have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num)
+  have hquot : (p : ℝ) / (4 * τ) = (2 : ℝ) ^ (-5 / 2 : ℝ) := by
+    have h4 : (4 : ℝ) = (2 : ℝ) ^ (2 : ℝ) := by norm_num
+    change (2 : ℝ) ^ (-1 / 4 : ℝ) / (4 * (2 : ℝ) ^ (1 / 4 : ℝ)) = (2 : ℝ) ^ (-5 / 2 : ℝ)
+    rw [h4, ← Real.rpow_add (by norm_num), ← Real.rpow_sub (by norm_num)]
+    congr 1
+    norm_num
+  have hlog_quot : Real.log ((p : ℝ) / (4 * τ)) = (-5 / 2 : ℝ) * Real.log (2 : ℝ) := by
+    rw [hquot, Real.log_rpow (by norm_num)]
+  have hm2 : (m : ℝ) = 2 := by norm_num
+  rw [hm2, hlog_quot, mul_div_cancel_right₀ _ hlog2.ne']
+  linarith
 
 /-- **Non-vacuity witness for Theorem 1**: on the canonical Bernoulli
 product space `Ω = Sym2 (Fin m) → ℕ` with `p = 1 / 2`, `δ₁ = 1 / 4`, `δ₂ = 1 / 4`, and

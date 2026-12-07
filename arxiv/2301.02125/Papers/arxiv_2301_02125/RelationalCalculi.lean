@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander V. Gheorghiu, David J. Pym,
-   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v1,
-   https://arxiv.org/abs/2301.02125v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v3,
+   https://arxiv.org/abs/2301.02125v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 Formalization of fusion first-order languages, first-order definability of model-theoretic frame
 semantics, and the symbolic characterization of normal modal logic $K$ from Section 5.1 of
 Alexander V. Gheorghiu and David J. Pym, *Defining Logical Systems via Algebraic Constraints on
-Proofs* (`arXiv:2301.02125v1`):
+Proofs* (`arXiv:2301.02125v3`):
 1. Fusion languages (`FusionFunc`, `FusionRel`, `fusionLang`) combining a first-order frame
    language with a propositional alphabet, closed-term embeddings of object-logic formulas and
    contexts (`PropExpr.toFusionTerm`, `PropContext.toFusionTerm`), and satisfaction meta-atoms
@@ -61,7 +61,7 @@ Proofs* (`arXiv:2301.02125v1`):
 
 ## Formalization notes
 
-- **Empty-context unit clause in $\Omega_{\mathfrak{K}}$ (`arXiv:2301.02125v1`, Section 5.1,
+- **Empty-context unit clause in $\Omega_{\mathfrak{K}}$ (`arXiv:2301.02125v3`, Section 5.1,
   Example , lines 1042–1070)**: The 12-clause theory
   `modalKTheory` omits a clause for the nullary data-constructor `∅`, so `(x : p) ▷ (x : ∅)` is
   not a `MetaConsequence` of `modalKTheory` even though `p ⊩_K ∅` holds

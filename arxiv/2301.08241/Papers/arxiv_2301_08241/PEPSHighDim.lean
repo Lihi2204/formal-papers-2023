@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Jia, Angela Capel, "A generic quantum
-   Wielandt's inequality", arXiv:2301.08241 (v1), https://arxiv.org/abs/2301.08241, DOI:
+   Wielandt's inequality", arXiv:2301.08241 (v3), https://arxiv.org/abs/2301.08241, DOI:
    https://doi.org/10.22331/q-2024-05-02-1331. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 # Higher-Dimensional PEPS Injectivity Index: Generic Upper Bound and Logarithmic Lower Bound
 
 This module formalizes the higher-dimensional PEPS results in Section 5.2 (Corollary 3 and Remark 1)
-of Yifan Jia and Ángela Capel, *A generic quantum Wielandt's inequality* (`arXiv:2301.08241v1`),
+of Yifan Jia and Ángela Capel, *A generic quantum Wielandt's inequality* (`arXiv:2301.08241v3`),
 proved under standard Lean axioms:
 
 - `PEPSMDTensor`, `pepsHyperCubeContract`, `pepsHyperCubeGamma`, `IsNormalPEPSMD`,
@@ -387,7 +387,7 @@ theorem volume_preserving_pepsMDCoordEquiv (m g n : ℕ) :
     funext A ⟨k, legs⟩; rfl
   rwa [heq] at hcomp
 
-/-- Generic higher-dimensional PEPS injectivity index upper bound (`arXiv:2301.08241v1`):
+/-- Generic higher-dimensional PEPS injectivity index upper bound (`arXiv:2301.08241v3`):
 for `1 ≤ m`, `2 ^ m ≤ g`, and `1 ≤ n`, letting `d = natRoot m g` (`⌊g^{1/m}⌋`), outside a
 Lebesgue-null set of `A : PEPSMDTensor m g n`, `A` is normal and its injectivity index satisfies
 `pepsInjectivityIndexMD A ≤ max 1 (2 * Nat.clog d n)`. -/
@@ -463,7 +463,7 @@ theorem generic_pepsInjectivityIndexMD_le {m g n : ℕ} (hm : 1 ≤ m) (hg : 2 ^
   · exact not_lt_of_ge hidx hgt
 
 /-- Generic higher-dimensional PEPS injectivity index upper bound for `2 ≤ n`
-(`arXiv:2301.08241v1`): for `1 ≤ m`, `2 ^ m ≤ g`, and `2 ≤ n`, outside a Lebesgue-null set of
+(`arXiv:2301.08241v3`): for `1 ≤ m`, `2 ^ m ≤ g`, and `2 ≤ n`, outside a Lebesgue-null set of
 `A : PEPSMDTensor m g n`, `A` is normal and
 `pepsInjectivityIndexMD A ≤ 2 * Nat.clog (natRoot m g) n`. -/
 theorem generic_pepsInjectivityIndexMD_le_two_mul_clog {m g n : ℕ}
@@ -481,7 +481,7 @@ theorem generic_pepsInjectivityIndexMD_le_two_mul_clog {m g n : ℕ}
     max_eq_right (by omega)
   simpa only [hmax] using generic_pepsInjectivityIndexMD_le hm hg (by omega : 1 ≤ n)
 
-/-- Dimension-counting cardinality inequality in `m` dimensions (`arXiv:2301.08241v1`): if
+/-- Dimension-counting cardinality inequality in `m` dimensions (`arXiv:2301.08241v3`): if
 `pepsHyperCubeGamma (L := L) A` is injective, then `n ^ (2 * m * L ^ (m - 1)) ≤ g ^ (L ^ m)`. -/
 theorem pepsHyperCubeGamma_injective_card_le {m g n L : ℕ}
     {A : PEPSMDTensor m g n} (hinj : Function.Injective (pepsHyperCubeGamma (L := L) A)) :
@@ -497,7 +497,7 @@ theorem pepsHyperCubeGamma_injective_card_le {m g n L : ℕ}
   have hcod : Fintype.card ((Fin m → Fin L) → Fin g) = g ^ (L ^ m) := by simp [Fintype.card_fin]
   rwa [hdom, hcod] at hfin
 
-/-- Logarithmic lower bound on injectivity index in `m` dimensions (`arXiv:2301.08241v1`): if
+/-- Logarithmic lower bound on injectivity index in `m` dimensions (`arXiv:2301.08241v3`): if
 `1 ≤ m`, `2 ≤ g`, `2 ≤ n`, `1 ≤ L`, and `pepsHyperCubeGamma (L := L) A` is injective, then
 `2 * m * Real.logb g n ≤ L`. -/
 theorem pepsInjectivityIndexMD_ge_log {m g n L : ℕ} (hm : 1 ≤ m) (hg : 2 ≤ g) (hn : 2 ≤ n)
@@ -519,7 +519,7 @@ theorem pepsInjectivityIndexMD_ge_log {m g n L : ℕ} (hm : 1 ≤ m) (hg : 2 ≤
   rw [hLpow] at hdiv
   exact le_of_mul_le_mul_left (by linarith) hL_pos
 
-/-- Logarithmic lower bound on `pepsInjectivityIndexMD` (`arXiv:2301.08241v1`): every normal
+/-- Logarithmic lower bound on `pepsInjectivityIndexMD` (`arXiv:2301.08241v3`): every normal
 `m`-dimensional PEPS tensor `A` (`1 ≤ m`, `2 ≤ g`, `2 ≤ n`) satisfies
 `2 * m * Real.logb g n ≤ pepsInjectivityIndexMD A`. -/
 theorem pepsInjectivityIndexMD_ge_log_of_normal {m g n : ℕ} (hm : 1 ≤ m) (hg : 2 ≤ g) (hn : 2 ≤ n)

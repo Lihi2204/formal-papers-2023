@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,14 +12,17 @@ module
 
 public import Papers.arxiv_2306_00196.HeterogeneousDisagreement
 
+import PaperLib.Probability.CoveringHittingTimes.TailBounds
+import PaperLib.Probability.MarkovChain.CesaroLimit
+
 /-!
 # Heterogeneous Restless Bandits: Conversion Loss, Little's Law, and Theorem 3
 
-This module completes the formalization of Appendix H.2 of `arXiv:2306.00196v1`, building on
+This module completes the formalization of Appendix H.2 of `arXiv:2306.00196v3`, building on
 `HeterogeneousDisagreement` to establish the conversion-loss bound
-(`\eqref{eq:bound-by-disagreement-number-het}`), the bad-arm synchronization bound via
-heterogeneous Little's Law (`\eqref{eq:disagree-littles-law-het}`), and Theorem 3
-(`\label{thm:main-alg-het}`, `\eqref{eq:main-optimality-gap-het}`) both without and with the
+(Eq. (48)), the bad-arm synchronization bound via
+heterogeneous Little's Law (Eq. (49)), and Theorem 3
+(Theorem 3, Eq. (46)) both without and with the
 unichain assumption, together with an explicit unconditional 2-type joint non-vacuity witness:
 
 1. **Induced type-specific single-arm policies and real joint stationary distribution**:
@@ -28,7 +31,7 @@ unichain assumption, together with an explicit unconditional 2-type joint non-va
    `hetSingleArmRelReward`, `sum_virtual_reward_eq_hetSingleArmRelReward`,
    `hetSingleArmRelReward_inducedSingleArmPolicy`, and
    `exists_isHetFTVAStationaryDist_policyStationary`.
-2. **Conversion loss bound (`\eqref{eq:bound-by-disagreement-number-het}`) and bad-arm bounds**:
+2. **Conversion loss bound (Eq. (48)) and bad-arm bounds**:
    `hetSingleArmRelReward_sub_hetFTVAAverageReward_le`,
    `hetExpectedBadArms_le_hetAvgDisagreeRate_mul_hetMaxMeanSyncTime`, and
    `hetExpectedBadArms_le_half_hetMaxMeanSyncTime_mul_sqrt` (via genuine
@@ -39,6 +42,12 @@ unichain assumption, together with an explicit unconditional 2-type joint non-va
    `hetNArmAverageReward_sub_hetFTVAAverageReward_le_without_unichain`,
    `hetNArmAverageReward_sub_hetFTVAAverageReward_le_of_isHetSingleArmLPOptimal`,
    `exists_hetFTVAStationaryDist_optimality_gap_le`, and `exists_theorem3_het_witness`.
+4. **Cesàro time-average Theorem 3 and Appendix D**:
+   `hetFTVATrajectoryDist`, `hetFTVARealTrajectoryDist`,
+   `isHetNArmTrajectoryDist_hetFTVARealTrajectoryDist`,
+   `exists_hetFTVAStationaryDist_tendsto_cesaroAvg`,
+   `exists_hetFTVATrajectoryDist_optimality_gap_le`, and
+   `exists_hetFTVATrajectoryDist_of_realInit_without_unichain`.
 
 ## Main declarations
 
@@ -52,13 +61,18 @@ unichain assumption, together with an explicit unconditional 2-type joint non-va
   `hetNArmAverageReward_sub_hetFTVAAverageReward_le_without_unichain`,
   `hetNArmAverageReward_sub_hetFTVAAverageReward_le_of_isHetSingleArmLPOptimal`,
   `exists_hetFTVAStationaryDist_optimality_gap_le`, `exists_theorem3_het_witness`
+* `hetFTVATrajectoryDist`, `hetFTVARealTrajectoryDist`,
+  `isHetNArmTrajectoryDist_hetFTVARealTrajectoryDist`,
+  `exists_hetFTVAStationaryDist_tendsto_cesaroAvg`,
+  `exists_hetFTVATrajectoryDist_optimality_gap_le`,
+  `exists_hetFTVATrajectoryDist_of_realInit_without_unichain`
 
 ## Source correspondence
 
 * `heterogeneous-proof-neurips23f.tex`: Appendix H.2
-  (`\eqref{eq:single-arm-opt-def-het}`,
-  `\eqref{eq:main-optimality-gap-het}`, `\eqref{eq:het-pf-goal}`,
-  `\eqref{eq:bound-by-disagreement-number-het}`, `\eqref{eq:disagree-littles-law-het}`).
+  (Eq. (45),
+  Eq. (46), Eq. (47),
+  Eq. (48), Eq. (49)).
 
 ## Formalization notes
 
@@ -66,7 +80,7 @@ See `Papers/arxiv_2306_00196/README.md` (`## Formalization Notes`) regarding joi
 synchronization time (`HasFiniteSyncTime`) in Assumption 1.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -90,6 +104,7 @@ theorem isStationaryMeasure_hetInducedStateDist {K : ℕ}
 /-- Induced stationary joint distribution of real states and real actions
 $(\mathbf{S}(\infty), \mathbf{A}(\infty))$ on `(Fin N → S) × (Fin N → Fin 2)` under
 heterogeneous `FTVA({π_k})` with joint real-and-virtual state distribution `μ`. -/
+@[expose]
 def hetFTVARealJointDist {N K : ℕ} (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (μ : (Fin N → S) × (Fin N → S) → ℝ) (sa : (Fin N → S) × (Fin N → Fin 2)) : ℝ :=
@@ -139,6 +154,7 @@ theorem sum_hetFTVARealJointDist_mul {N K : ℕ} (π : Fin K → Matrix S (Fin 2
 
 /-- Long-run average reward per arm $V_N^{\mathrm{FTVA}(\{\bar{\pi}_k\})}$ of heterogeneous
 `FTVA({π_k})` under joint real-and-virtual state distribution `μ`. -/
+@[expose]
 noncomputable def hetFTVAAverageReward {N K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
     (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
@@ -318,6 +334,7 @@ end HetRealStationary
 
 /-- Relaxed single-armed average reward $V_1^{\mathrm{rel}}$
 $\sum_{k \in [K]} \beta_k \sum_{s, a} \nu_k(s) \bar{\pi}_k(a \mid s) r_k(s, a)$. -/
+@[expose]
 noncomputable def hetSingleArmRelReward {N K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
     (ν : Fin K → S → ℝ) (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K) : ℝ :=
   ∑ k : Fin K, typeFraction armType k * singleArmRewardWithInit (r k) (π k) (ν k)
@@ -393,12 +410,12 @@ theorem sum_virtual_reward_eq_hetSingleArmRelReward {N K : ℕ} (r : Fin K → S
     singleArmRewardWithInit_def]
 end HetInducedPoliciesAndRealDist
 
-/-! ### Part 2: Conversion Loss Bound (`\eqref{eq:bound-by-disagreement-number-het}`) -/
+/-! ### Part 2: Conversion Loss Bound (Eq. (48)) -/
 
 section HetConversionBound
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- **Equation `\eqref{eq:bound-by-disagreement-number-het}` (Appendix H.2):**
+/-- **Eq. (48) (Appendix H.2):**
 $V_1^{\mathrm{rel}} - V_N^{\mathrm{FTVA}(\{\bar{\pi}_k\})} \le \frac{2 r_{\max}}{N}
 \mathbb{E}[\text{\# bad arms}]$. -/
 theorem hetSingleArmRelReward_sub_hetFTVAAverageReward_le {N K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
@@ -522,7 +539,7 @@ variable [DecidableEq S] [MeasurableSpace S] [DiscreteMeasurableSpace S]
 private lemma two_div_sq_mul_half_mul_eq_het (a b s : ℝ) (hs : s ≠ 0) :
     (2 * a / (s * s)) * ((1 / 2) * b * s) = a * b / s := by field_simp [hs]
 
-/-- **Theorem 3 conversion loss bound (`\eqref{eq:het-pf-goal}`, Appendix H.2):**
+/-- **Theorem 3 conversion loss bound (Eq. (47), Appendix H.2):**
 $V_1^{\mathrm{rel}} - V_N^{\mathrm{FTVA}(\{\bar{\pi}_k\})} \le r_{\max}
 \overline{\tau}^{\mathrm{sync}}_{\max} / \sqrt{N}$. -/
 theorem hetSingleArmRelReward_sub_hetFTVAAverageReward_le_div_sqrt {N K B : ℕ} (hN : 0 < N)
@@ -552,14 +569,34 @@ theorem hetSingleArmRelReward_sub_hetFTVAAverageReward_le_div_sqrt {N K B : ℕ}
     _ = hetMaxAbsReward r * hetMaxMeanSyncTime hP hπ / Real.sqrt (N : ℝ) :=
         two_div_sq_mul_half_mul_eq_het _ _ _ hsqrt_ne
 
-/-- **Theorem 3 (`\label{thm:main-alg-het}`, `\eqref{eq:main-optimality-gap-het}`, unichain-free
+omit [DecidableEq S] [MeasurableSpace S] [DiscreteMeasurableSpace S] in
+private lemma het_budget_sum_of_inducedStateDist {N K B : ℕ}
+    {P : Fin K → S → Fin 2 → S → ℝ} {armType : Fin N → Fin K} {α : ℝ}
+    (hB : (B : ℝ) = α * (N : ℝ)) {yStar : Fin K → S × Fin 2 → ℝ}
+    (hFeas : IsHetSingleArmLPFeasible P (typeFraction armType) α yStar) :
+    ∑ i : Fin N, ∑ s : S,
+        inducedStateDist (yStar (armType i)) s *
+          inducedSingleArmPolicy (yStar (armType i)) s 1 = (B : ℝ) := by
+  have hα_sum : ∑ k : Fin K, typeFraction armType k *
+      ∑ s : S, inducedStateDist (yStar k) s * inducedSingleArmPolicy (yStar k) s 1 = α := by
+    calc ∑ k : Fin K, typeFraction armType k *
+            ∑ s : S, inducedStateDist (yStar k) s * inducedSingleArmPolicy (yStar k) s 1
+        = ∑ k : Fin K, ∑ s : S, typeFraction armType k * yStar k (s, 1) := by
+          refine Finset.sum_congr rfl fun k _ ↦ ?_
+          rw [sum_inducedStateDist_mul_inducedSingleArmPolicy_one (hFeas.isSingleArmLPFeasible k),
+            Finset.mul_sum]
+      _ = α := hFeas.budget
+  exact sum_arm_active_eq_budget_of_sum_typeFraction
+    (fun k ↦ inducedStateDist (yStar k)) (fun k ↦ inducedSingleArmPolicy (yStar k))
+    armType hα_sum hB
+
+/-- **Theorem 3 (Eq. (46), unichain-free
 optimality gap bound):** without assuming unichain MDPs, initializing virtual arms from
 `inducedStateDist (yStar k)` yields an $O(1/\sqrt{N})$ optimality gap. -/
 theorem hetNArmAverageReward_sub_hetFTVAAverageReward_le_without_unichain {N K B : ℕ}
     (hN : 0 < N) (r : Fin K → S → Fin 2 → ℝ)
     {P : Fin K → S → Fin 2 → S → ℝ} (hP : ∀ k : Fin K, IsMDPTransitionKernel (P k))
     {armType : Fin N → Fin K}
-    (hType : ∀ k : Fin K, (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty)
     {α : ℝ} (hB : (B : ℝ) = α * (N : ℝ)) {yStar : Fin K → S × Fin 2 → ℝ}
     (hyStar : IsHetSingleArmLPOptimal P r (typeFraction armType) α yStar)
     (hSA : ∀ k : Fin K, HasFiniteSyncTime (hP k)
@@ -582,22 +619,13 @@ theorem hetNArmAverageReward_sub_hetFTVAAverageReward_le_without_unichain {N K B
         Real.sqrt (N : ℝ) := by
   have hFeas := hyStar.isHetSingleArmLPFeasible; refine ⟨?_, ?_⟩
   · have hrel := hetNArmAverageReward_le_hetSingleArmLPObj_of_isHetSingleArmLPOptimal
-      hN hType hB hμOpt hyStar
+      hN hB hμOpt hyStar
     rw [← hetSingleArmRelReward_inducedSingleArmPolicy r hFeas] at hrel; linarith
-  · have hα_sum : ∑ k : Fin K, typeFraction armType k *
-            ∑ s : S, inducedStateDist (yStar k) s * inducedSingleArmPolicy (yStar k) s 1 = α := by
-      calc ∑ k : Fin K, typeFraction armType k *
-              ∑ s : S, inducedStateDist (yStar k) s * inducedSingleArmPolicy (yStar k) s 1
-          = ∑ k : Fin K, ∑ s : S, typeFraction armType k * yStar k (s, 1) := by
-            refine Finset.sum_congr rfl fun k _ ↦ ?_
-            rw [sum_inducedStateDist_mul_inducedSingleArmPolicy_one (hFeas.isSingleArmLPFeasible k),
-              Finset.mul_sum]
-        _ = α := hFeas.budget
-    exact hetSingleArmRelReward_sub_hetFTVAAverageReward_le_div_sqrt hN r hSA
+  · exact hetSingleArmRelReward_sub_hetFTVAAverageReward_le_div_sqrt hN r hSA
       (fun k ↦ isProbDist_inducedStateDist (hFeas.isSingleArmLPFeasible k))
-      (sum_arm_active_eq_budget_of_sum_typeFraction _ _ armType hα_sum hB) hsel hμ
+      (het_budget_sum_of_inducedStateDist hB hFeas) hsel hμ
 
-/-- **Theorem 3 (`\label{thm:main-alg-het}`, `\eqref{eq:main-optimality-gap-het}`, unichain
+/-- **Theorem 3 (Eq. (46), unichain
 optimality gap bound):** under unichain MDPs `hU` and `HasFiniteSyncTime` (`hSA`) for each induced
 type-specific policy $\bar{\pi}_k^*$, heterogeneous `FTVA` achieves an $O(1/\sqrt{N})$
 optimality gap. -/
@@ -605,7 +633,6 @@ theorem hetNArmAverageReward_sub_hetFTVAAverageReward_le_of_isHetSingleArmLPOpti
     (hN : 0 < N) (r : Fin K → S → Fin 2 → ℝ)
     {P : Fin K → S → Fin 2 → S → ℝ} (hU : ∀ k : Fin K, IsUnichainMDP (P k))
     {armType : Fin N → Fin K}
-    (hType : ∀ k : Fin K, (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty)
     {α : ℝ} (hB : (B : ℝ) = α * (N : ℝ)) {yStar : Fin K → S × Fin 2 → ℝ}
     (hyStar : IsHetSingleArmLPOptimal P r (typeFraction armType) α yStar)
     (hSA : ∀ k : Fin K, HasFiniteSyncTime (hU k).isMDPTransitionKernel
@@ -638,14 +665,13 @@ theorem hetNArmAverageReward_sub_hetFTVAAverageReward_le_of_isHetSingleArmLPOpti
       inducedStateDist_apply]
   rw [hstat_eq] at hμ ⊢
   exact hetNArmAverageReward_sub_hetFTVAAverageReward_le_without_unichain hN r
-    (fun k ↦ (hU k).isMDPTransitionKernel) hType hB hyStar hSA hsel hμ hμOpt
+    (fun k ↦ (hU k).isMDPTransitionKernel) hB hyStar hSA hsel hμ hμOpt
 
 /-- Unconditional existence of a stationary joint distribution and $O(1/\sqrt{N})$ optimality
 gap for heterogeneous `FTVA` under the canonical action selector `ftvaActionSelect B`. -/
 theorem exists_hetFTVAStationaryDist_optimality_gap_le {N K B : ℕ} (hN : 0 < N)
     (r : Fin K → S → Fin 2 → ℝ) {P : Fin K → S → Fin 2 → S → ℝ}
     (hU : ∀ k : Fin K, IsUnichainMDP (P k)) {armType : Fin N → Fin K}
-    (hType : ∀ k : Fin K, (Finset.univ.filter fun i : Fin N ↦ armType i = k).Nonempty)
     {α : ℝ} (hB : (B : ℝ) = α * (N : ℝ)) {yStar : Fin K → S × Fin 2 → ℝ}
     (hyStar : IsHetSingleArmLPOptimal P r (typeFraction armType) α yStar)
     (hSA : ∀ k : Fin K, HasFiniteSyncTime (hU k).isMDPTransitionKernel
@@ -679,7 +705,7 @@ theorem exists_hetFTVAStationaryDist_optimality_gap_le {N K B : ℕ} (hN : 0 < N
   refine ⟨μ, hμ, isHetNArmStationaryJointDist_hetFTVARealJointDist
     (fun k ↦ (hU k).isMDPTransitionKernel) hπOpt hsel hμ, fun μOpt hμOpt ↦ ?_⟩
   obtain ⟨h1, h2⟩ := hetNArmAverageReward_sub_hetFTVAAverageReward_le_of_isHetSingleArmLPOptimal
-    hN r hU hType hB hyStar hSA hsel hμ hμOpt
+    hN r hU hB hyStar hSA hsel hμ hμOpt
   exact h1.trans h2
 end Theorem3HeterogeneousOptimality
 
@@ -815,12 +841,9 @@ theorem exists_theorem3_het_witness :
                 isStochasticMatrix_inducedSingleArmPolicy
                   (hyStar.isHetSingleArmLPFeasible.nonneg k)) /
               Real.sqrt (2 : ℝ) := by
-  have hType : ∀ k : Fin 2, (Finset.univ.filter fun i : Fin 2 ↦ (id : Fin 2 →
-    Fin 2) i = k).Nonempty :=
-    fun k ↦ ⟨k, by simp⟩
   have hB : ((1 : ℕ) : ℝ) = (1 / 2 : ℝ) * ((2 : ℕ) : ℝ) := by norm_num
   obtain ⟨μ, hμ, hreal, hgap⟩ := exists_hetFTVAStationaryDist_optimality_gap_le (by omega : 0 < 2)
-    hetWitnessReward isUnichainMDP_hetWitnessKernel hType hB
+    hetWitnessReward isUnichainMDP_hetWitnessKernel hB
     isHetSingleArmLPOptimal_hetWitnessYStar hasFiniteSyncTime_hetWitness
   have hPne : hetWitnessKernel 0 ≠ hetWitnessKernel 1 := by
     intro h; have h0 := congrFun (congrFun (congrFun h 0) 0) 0
@@ -832,5 +855,462 @@ theorem exists_theorem3_het_witness :
     isUnichainMDP_hetWitnessKernel, isHetSingleArmLPOptimal_hetWitnessYStar,
     hasFiniteSyncTime_hetWitness, μ, hPne, hrne, hμ, hreal, hgap⟩
 end Theorem3HetWitness
+
+/-! ### Part 6: Cesàro Time-Average Formulation of Theorem 3 and Appendix D -/
+
+section HetCesaroTimeAverageOptimality
+variable {S : Type*} [Fintype S] [DecidableEq S]
+
+/-- Finite-time heterogeneous joint real-and-virtual trajectory distribution
+`μ_t = μ₀ ᵥ* hetFTVAJointMatrix^t` at discrete step `t : ℕ`. -/
+@[expose]
+noncomputable def hetFTVATrajectoryDist {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
+    (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
+    (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
+    (μ₀ : (Fin N → S) × (Fin N → S) → ℝ) (t : ℕ) : (Fin N → S) × (Fin N → S) → ℝ :=
+  μ₀ ᵥ* (hetFTVAJointMatrix P π armType sel ^ t)
+
+lemma hetFTVATrajectoryDist_def {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
+    (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
+    (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
+    (μ₀ : (Fin N → S) × (Fin N → S) → ℝ) (t : ℕ) :
+    hetFTVATrajectoryDist P π armType sel μ₀ t =
+      μ₀ ᵥ* (hetFTVAJointMatrix P π armType sel ^ t) := rfl
+
+/-- Induced finite-time heterogeneous real state-action trajectory distribution `(S(t), A(t))` at
+step `t : ℕ` under `FTVA({π_k})` starting from joint distribution `μ₀`. -/
+@[expose]
+noncomputable def hetFTVARealTrajectoryDist {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
+    (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
+    (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
+    (μ₀ : (Fin N → S) × (Fin N → S) → ℝ) (t : ℕ) : (Fin N → S) × (Fin N → Fin 2) → ℝ :=
+  hetFTVARealJointDist π armType sel (hetFTVATrajectoryDist P π armType sel μ₀ t)
+
+lemma hetFTVARealTrajectoryDist_def {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
+    (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
+    (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
+    (μ₀ : (Fin N → S) × (Fin N → S) → ℝ) (t : ℕ) :
+    hetFTVARealTrajectoryDist P π armType sel μ₀ t =
+      hetFTVARealJointDist π armType sel (hetFTVATrajectoryDist P π armType sel μ₀ t) := rfl
+
+omit [DecidableEq S] in
+private lemma isProbDist_hetFTVARealJointDist {N K : ℕ} {π : Fin K → Matrix S (Fin 2) ℝ}
+    (hπ : ∀ k : Fin K, IsStochasticMatrix (π k)) (armType : Fin N → Fin K)
+    (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
+    {ν : (Fin N → S) × (Fin N → S) → ℝ} (hν : IsProbDist ν) :
+    IsProbDist (hetFTVARealJointDist π armType sel ν) := by
+  rw [isProbDist_iff]
+  refine ⟨fun sa ↦ ?_, ?_⟩
+  · rw [hetFTVARealJointDist_apply]
+    exact Finset.sum_nonneg fun sHat _ ↦ mul_nonneg (hν.nonneg (sa.1, sHat))
+      (Finset.sum_nonneg fun aHat _ ↦ (isProbDist_hetVirtualActionDist hπ armType sHat).nonneg aHat)
+  · have htot := sum_hetFTVARealJointDist_mul π armType sel ν (fun _ ↦ 1)
+    simp_rw [mul_one, (isProbDist_hetVirtualActionDist hπ armType _).sum_eq_one, mul_one,
+      hν.sum_eq_one] at htot
+    exact htot
+
+private lemma isProbDist_vecMul_pow_hetFTVA {N K : ℕ} {P : Fin K → S → Fin 2 → S → ℝ}
+    (hP : ∀ k : Fin K, IsMDPTransitionKernel (P k)) {π : Fin K → Matrix S (Fin 2) ℝ}
+    (hπ : ∀ k : Fin K, IsStochasticMatrix (π k)) (armType : Fin N → Fin K)
+    (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
+    {μ₀ : (Fin N → S) × (Fin N → S) → ℝ} (hμ₀ : IsProbDist μ₀) (t : ℕ) :
+    IsProbDist (μ₀ ᵥ* (hetFTVAJointMatrix P π armType sel ^ t)) := by
+  have hM := (isStochasticMatrix_hetFTVAJointMatrix hP hπ armType sel).pow t
+  refine isProbDist_iff.mpr ⟨fun y ↦ ?_, ?_⟩
+  · rw [Matrix.vecMul, dotProduct]
+    exact Finset.sum_nonneg fun x _ ↦ mul_nonneg (hμ₀.nonneg x) (hM.nonneg x y)
+  · simp_rw [Matrix.vecMul, dotProduct]; rw [Finset.sum_comm]
+    simp_rw [← Finset.mul_sum, hM.row_sum, mul_one, hμ₀.sum_eq_one]
+
+/-- The real state-action trajectory generated by heterogeneous `FTVA({π_k})` from any initial
+probability distribution `μ₀` is a valid `IsHetNArmTrajectoryDist`. -/
+theorem isHetNArmTrajectoryDist_hetFTVARealTrajectoryDist {N K B : ℕ}
+    {P : Fin K → S → Fin 2 → S → ℝ} (hP : ∀ k : Fin K, IsMDPTransitionKernel (P k))
+    {π : Fin K → Matrix S (Fin 2) ℝ} (hπ : ∀ k : Fin K, IsStochasticMatrix (π k))
+    (armType : Fin N → Fin K)
+    {sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2)}
+    (hsel : ∀ s sHat aHat, IsFTVAActionSelection B aHat (sel s sHat aHat))
+    {μ₀ : (Fin N → S) × (Fin N → S) → ℝ} (hμ₀ : IsProbDist μ₀) :
+    IsHetNArmTrajectoryDist P armType B (hetFTVARealTrajectoryDist P π armType sel μ₀) := by
+  refine ⟨fun t ↦ isProbDist_hetFTVARealJointDist hπ armType sel
+    (isProbDist_vecMul_pow_hetFTVA hP hπ armType sel hμ₀ t), fun t sa hpos ↦ ?_, fun t i u ↦ ?_⟩
+  · rw [hetFTVARealTrajectoryDist_def, hetFTVARealJointDist_apply] at hpos
+    by_contra hne
+    have h0 :
+        ∑ sHat : Fin N → S, hetFTVATrajectoryDist P π armType sel μ₀ t (sa.1, sHat) *
+          ∑ aHat : Fin N → Fin 2 with sel sa.1 sHat aHat = sa.2,
+            hetVirtualActionDist π armType sHat aHat = 0 := by
+      refine Finset.sum_eq_zero fun sHat _ ↦ mul_eq_zero_of_right _
+        (Finset.sum_eq_zero fun aHat haHat ↦ ?_)
+      have hbud := (hsel sa.1 sHat aHat).1
+      rw [(Finset.mem_filter.mp haHat).2] at hbud
+      exact (hne hbud).elim
+    linarith
+  · let ν := hetFTVATrajectoryDist P π armType sel μ₀ t
+    have hsucc : hetFTVATrajectoryDist P π armType sel μ₀ (t + 1) =
+        ν ᵥ* hetFTVAJointMatrix P π armType sel := by
+      dsimp only [ν]
+      rw [hetFTVATrajectoryDist_def, hetFTVATrajectoryDist_def, pow_succ, ← Matrix.vecMul_vecMul]
+    have hLHS :
+        ∑ x : (Fin N → S) × (Fin N → Fin 2) with x.1 i = u,
+            hetFTVARealTrajectoryDist P π armType sel μ₀ (t + 1) x =
+          ∑ ssHat : (Fin N → S) × (Fin N → S), ν ssHat *
+            ∑ aHat : Fin N → Fin 2, hetVirtualActionDist π armType ssHat.2 aHat *
+              P (armType i) (ssHat.1 i) (sel ssHat.1 ssHat.2 aHat i) u := by
+      calc ∑ x : (Fin N → S) × (Fin N → Fin 2) with x.1 i = u,
+              hetFTVARealTrajectoryDist P π armType sel μ₀ (t + 1) x
+          = ∑ x : (Fin N → S) × (Fin N → Fin 2),
+              hetFTVARealJointDist π armType sel (ν ᵥ* hetFTVAJointMatrix P π armType sel) x *
+                (if x.1 i = u then 1 else 0) := by
+            rw [hetFTVARealTrajectoryDist_def, hsucc, Finset.sum_filter]
+            refine Finset.sum_congr rfl fun x _ ↦ by split_ifs <;> ring
+        _ = ∑ ssHat' : (Fin N → S) × (Fin N → S),
+              (ν ᵥ* hetFTVAJointMatrix P π armType sel) ssHat' *
+                ∑ aHat' : Fin N → Fin 2, hetVirtualActionDist π armType ssHat'.2 aHat' *
+                  (if ssHat'.1 i = u then 1 else 0) :=
+            sum_hetFTVARealJointDist_mul π armType sel (ν ᵥ* hetFTVAJointMatrix P π armType sel)
+              (fun x ↦ if x.1 i = u then 1 else 0)
+        _ = ∑ ssHat' : (Fin N → S) × (Fin N → S),
+              (ν ᵥ* hetFTVAJointMatrix P π armType sel) ssHat' *
+                (if ssHat'.1 i = u then 1 else 0) := by
+            refine Finset.sum_congr rfl fun ssHat' _ ↦ ?_; congr 1
+            rw [← Finset.sum_mul, (isProbDist_hetVirtualActionDist hπ armType ssHat'.2).sum_eq_one,
+              one_mul]
+        _ = ∑ ssHat : (Fin N → S) × (Fin N → S), ν ssHat *
+              ∑ ssHat' : (Fin N → S) × (Fin N → S),
+                hetFTVAJointMatrix P π armType sel ssHat ssHat' *
+                  (if ssHat'.1 i = u then 1 else 0) := by
+            simp_rw [Matrix.vecMul, dotProduct, Finset.sum_mul]; rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun ssHat _ ↦ ?_
+            simp_rw [mul_assoc, ← Finset.mul_sum]
+        _ = _ := by
+            refine Finset.sum_congr rfl fun ssHat _ ↦ ?_; congr 1
+            rcases ssHat with ⟨s, sHat⟩
+            rw [Fintype.sum_prod_type]
+            have hstep (s' : Fin N → S) :
+                ∑ sHat' : Fin N → S, hetFTVAJointMatrix P π armType sel (s, sHat) (s', sHat') *
+                    (if s' i = u then 1 else 0) =
+                  (∑ sHat' : Fin N → S,
+                    hetFTVAJointMatrix P π armType sel (s, sHat) (s', sHat')) *
+                    (if s' i = u then 1 else 0) := (Finset.sum_mul _ _ _).symm
+            have hvirt_marg (s' : Fin N → S) :
+                ∑ sHat' : Fin N → S, hetFTVAJointMatrix P π armType sel (s, sHat) (s', sHat') =
+                  ∑ aHat : Fin N → Fin 2, hetVirtualActionDist π armType sHat aHat *
+                    ∏ m : Fin N, P (armType m) (s m) (sel s sHat aHat m) (s' m) := by
+              simp_rw [hetFTVAJointMatrix_apply]; rw [Finset.sum_comm]
+              exact Finset.sum_congr rfl fun aHat _ ↦ by
+                rw [← Finset.mul_sum, sum_virtual_hetFTVACoupledStateStep_eq hP]
+            simp_rw [hstep, hvirt_marg, Finset.sum_mul]; rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun aHat _ ↦ ?_
+            simp_rw [mul_assoc, ← Finset.mul_sum]; congr 1
+            let g : Fin N → S → ℝ := fun m v ↦
+              P (armType m) (s m) (sel s sHat aHat m) v *
+                (if m = i then (if v = u then 1 else 0) else 1)
+            have hprod_g (s' : Fin N → S) :
+                (∏ m : Fin N, P (armType m) (s m) (sel s sHat aHat m) (s' m)) *
+                    (if s' i = u then 1 else 0) = ∏ m : Fin N, g m (s' m) := by
+              dsimp only [g]; rw [Finset.prod_mul_distrib, Finset.prod_ite_eq']; simp
+            simp_rw [hprod_g]
+            rw [← Fintype.prod_sum g, Finset.prod_eq_single i]
+            · simp [g]
+            · intro m _ hmi; simp [g, hmi, (hP (armType m)).sum_eq_one]
+            · intro hi; exact (hi (Finset.mem_univ i)).elim
+    rw [hLHS]; symm
+    calc ∑ s' : S, ∑ a : Fin 2,
+            armMarginal (hetFTVARealTrajectoryDist P π armType sel μ₀ t) i (s', a) *
+              P (armType i) s' a u
+        = ∑ s' : S, ∑ a : Fin 2, P (armType i) s' a u *
+            armMarginal (hetFTVARealJointDist π armType sel ν) i (s', a) :=
+          Finset.sum_congr rfl fun s' _ ↦ Finset.sum_congr rfl fun a _ ↦ mul_comm _ _
+      _ = ∑ x : (Fin N → S) × (Fin N → Fin 2), hetFTVARealJointDist π armType sel ν x *
+            P (armType i) (x.1 i) (x.2 i) u :=
+          sum_mul_armMarginal (hetFTVARealJointDist π armType sel ν)
+            (fun s' a ↦ P (armType i) s' a u) i
+      _ = _ := sum_hetFTVARealJointDist_mul π armType sel ν
+            (fun x ↦ P (armType i) (x.1 i) (x.2 i) u)
+
+private lemma sum_real_hetFTVATrajectoryDist_eq_hetProdStateDist {N K : ℕ}
+    {P : Fin K → S → Fin 2 → S → ℝ} (hP : ∀ k : Fin K, IsMDPTransitionKernel (P k))
+    {π : Fin K → Matrix S (Fin 2) ℝ} {ν : Fin K → S → ℝ}
+    (hstat : ∀ k : Fin K, IsStationaryMeasure (mdpPolicyTransitionMatrix (P k) (π k)) (ν k))
+    (armType : Fin N → Fin K)
+    (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
+    {μ₀ : (Fin N → S) × (Fin N → S) → ℝ}
+    (hμ₀_virt : ∀ sHat : Fin N → S,
+      (∑ s : Fin N → S, μ₀ (s, sHat)) = hetProdStateDist ν armType sHat)
+    (t : ℕ) (sHat : Fin N → S) :
+    (∑ s : Fin N → S, hetFTVATrajectoryDist P π armType sel μ₀ t (s, sHat)) =
+      hetProdStateDist ν armType sHat := by
+  induction t generalizing sHat with
+  | zero => simpa [hetFTVATrajectoryDist_def] using hμ₀_virt sHat
+  | succ t ih =>
+    have hsucc : hetFTVATrajectoryDist P π armType sel μ₀ (t + 1) =
+        hetFTVATrajectoryDist P π armType sel μ₀ t ᵥ* hetFTVAJointMatrix P π armType sel := by
+      rw [hetFTVATrajectoryDist_def, hetFTVATrajectoryDist_def, pow_succ, ← Matrix.vecMul_vecMul]
+    rw [hsucc]
+    exact sum_real_vecMul_hetFTVAJointMatrix hP hstat armType sel ih sHat
+
+/-- Given type-wise stationary distributions `ν` and initial joint distribution `μ₀` with virtual
+marginal `hetProdStateDist ν armType`, the Cesàro time-average of `hetFTVATrajectoryDist` converges
+to a stationary joint distribution `μInf` (`IsHetFTVAStationaryDist`), and the finite-horizon Cesàro
+average reward converges to `hetFTVAAverageReward r π armType sel μInf`. -/
+theorem exists_hetFTVAStationaryDist_tendsto_cesaroAvg {N K : ℕ} (r : Fin K → S → Fin 2 → ℝ)
+    {P : Fin K → S → Fin 2 → S → ℝ} (hP : ∀ k : Fin K, IsMDPTransitionKernel (P k))
+    {π : Fin K → Matrix S (Fin 2) ℝ} (hπ : ∀ k : Fin K, IsStochasticMatrix (π k))
+    {ν : Fin K → S → ℝ}
+    (hstat : ∀ k : Fin K, IsStationaryMeasure (mdpPolicyTransitionMatrix (P k) (π k)) (ν k))
+    (armType : Fin N → Fin K)
+    (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
+    {μ₀ : (Fin N → S) × (Fin N → S) → ℝ} (hμ₀_prob : IsProbDist μ₀)
+    (hμ₀_virt : ∀ sHat : Fin N → S,
+      (∑ s : Fin N → S, μ₀ (s, sHat)) = hetProdStateDist ν armType sHat) :
+    ∃ μInf : (Fin N → S) × (Fin N → S) → ℝ,
+      IsHetFTVAStationaryDist P π ν armType sel μInf ∧
+      Tendsto (hetNArmFiniteHorizonAvgReward r armType
+          (hetFTVARealTrajectoryDist P π armType sel μ₀))
+        atTop (𝓝 (hetFTVAAverageReward r π armType sel μInf)) := by
+  let hM := isStochasticMatrix_hetFTVAJointMatrix hP hπ armType sel
+  let μInf := μ₀ ᵥ* hM.cesaroLimit
+  have hlim := hM.tendsto_cesaro_vecMul_pow μ₀
+  refine ⟨μInf, ⟨hM.isProbDist_vecMul_cesaroLimit hμ₀_prob,
+    hM.isStationaryMeasure_vecMul_cesaroLimit μ₀, fun sHat ↦ ?_⟩, ?_⟩
+  · have hsum_const : ∀ T : ℕ, T ≥ 1 →
+        (∑ s : Fin N → S, ((1 / (T : ℝ)) •
+          ∑ t ∈ Finset.range T, μ₀ ᵥ* (hetFTVAJointMatrix P π armType sel ^ t)) (s, sHat)) =
+          hetProdStateDist ν armType sHat := fun T hT ↦ by
+      have hT_ne : (T : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      simp only [Pi.smul_apply, smul_eq_mul, Finset.sum_apply, ← Finset.mul_sum]
+      rw [Finset.sum_comm]
+      have hinner (t : ℕ) :
+          (∑ s : Fin N → S,
+            (μ₀ ᵥ* (hetFTVAJointMatrix P π armType sel ^ t)) (s, sHat)) =
+            hetProdStateDist ν armType sHat :=
+        sum_real_hetFTVATrajectoryDist_eq_hetProdStateDist hP hstat armType sel hμ₀_virt t sHat
+      simp_rw [hinner, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      field_simp [hT_ne]
+    have hsum_lim : Tendsto (fun T : ℕ ↦ ∑ s : Fin N → S, ((1 / (T : ℝ)) •
+        ∑ t ∈ Finset.range T, μ₀ ᵥ* (hetFTVAJointMatrix P π armType sel ^ t)) (s, sHat))
+        atTop (𝓝 (∑ s : Fin N → S, μInf (s, sHat))) :=
+      tendsto_finsetSum Finset.univ fun s _ ↦
+        (continuous_apply (s, sHat)).continuousAt.tendsto.comp hlim
+    have hconst_lim : Tendsto (fun T : ℕ ↦ ∑ s : Fin N → S, ((1 / (T : ℝ)) •
+        ∑ t ∈ Finset.range T, μ₀ ᵥ* (hetFTVAJointMatrix P π armType sel ^ t)) (s, sHat))
+        atTop (𝓝 (hetProdStateDist ν armType sHat)) :=
+      tendsto_const_nhds.congr' (eventually_atTop.mpr ⟨1, fun T hT ↦ (hsum_const T hT).symm⟩)
+    exact tendsto_nhds_unique hsum_lim hconst_lim
+  · have hrew : ∀ T : ℕ,
+        hetNArmFiniteHorizonAvgReward r armType
+            (hetFTVARealTrajectoryDist P π armType sel μ₀) T =
+          hetFTVAAverageReward r π armType sel ((1 / (T : ℝ)) •
+            ∑ t ∈ Finset.range T, μ₀ ᵥ* (hetFTVAJointMatrix P π armType sel ^ t)) := by
+      intro T
+      rw [hetNArmFiniteHorizonAvgReward_def, hetFTVAAverageReward_def]
+      simp_rw [hetFTVARealTrajectoryDist_def, hetNArmAverageReward_hetFTVARealJointDist,
+        hetFTVAAverageReward_def, hetFTVATrajectoryDist_def]
+      simp only [Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
+      have hswap :
+          ∑ t ∈ Finset.range T,
+            (1 / (N : ℝ)) * ∑ ssHat : (Fin N → S) × (Fin N → S),
+              (μ₀ ᵥ* (hetFTVAJointMatrix P π armType sel ^ t)) ssHat *
+                ∑ aHat : Fin N → Fin 2, hetVirtualActionDist π armType ssHat.2 aHat *
+                  ∑ i : Fin N, r (armType i) (ssHat.1 i) (sel ssHat.1 ssHat.2 aHat i) =
+            (1 / (N : ℝ)) * ∑ ssHat : (Fin N → S) × (Fin N → S),
+              (∑ t ∈ Finset.range T, (μ₀ ᵥ* (hetFTVAJointMatrix P π armType sel ^ t)) ssHat) *
+                ∑ aHat : Fin N → Fin 2, hetVirtualActionDist π armType ssHat.2 aHat *
+                  ∑ i : Fin N, r (armType i) (ssHat.1 i) (sel ssHat.1 ssHat.2 aHat i) := by
+        rw [← Finset.mul_sum]; congr 1; rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun ssHat _ ↦ (Finset.sum_mul ..).symm
+      rw [hswap, mul_left_comm]
+      congr 1; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun ssHat _ ↦ ?_; rw [mul_assoc]
+    have hcont : Continuous (fun μ : (Fin N → S) × (Fin N → S) → ℝ ↦
+        hetFTVAAverageReward r π armType sel μ) := by
+      simp only [hetFTVAAverageReward_def]
+      exact continuous_const.mul
+        (continuous_finsetSum _ fun ssHat _ ↦ (continuous_apply ssHat).mul_const _)
+    exact (hcont.continuousAt.tendsto.comp hlim).congr fun T ↦ (hrew T).symm
+
+/-- **Cesàro time-average Theorem 3:** in unichain MDPs `hU`, starting
+from any real initial states `s₀ : Fin N → S` and independent stationary virtual initialization,
+heterogeneous `FTVA` generates a valid `IsHetNArmTrajectoryDist` whose finite-horizon Cesàro
+average converges to `V_FTVA`, satisfying the $O(1/\sqrt{N})$ asymptotic optimality gap against all
+`IsHetNArmTrajectoryDist` competitors (without requiring every arm type `k : Fin K` to be
+non-empty). -/
+theorem exists_hetFTVATrajectoryDist_optimality_gap_le [MeasurableSpace S]
+    [DiscreteMeasurableSpace S] {N K B : ℕ} (hN : 0 < N)
+    (r : Fin K → S → Fin 2 → ℝ) {P : Fin K → S → Fin 2 → S → ℝ}
+    (hU : ∀ k : Fin K, IsUnichainMDP (P k)) (armType : Fin N → Fin K)
+    {α : ℝ} (hB : (B : ℝ) = α * (N : ℝ)) {yStar : Fin K → S × Fin 2 → ℝ}
+    (hyStar : IsHetSingleArmLPOptimal P r (typeFraction armType) α yStar)
+    (hSA : ∀ k : Fin K, HasFiniteSyncTime (hU k).isMDPTransitionKernel
+      (isStochasticMatrix_inducedSingleArmPolicy (hyStar.isHetSingleArmLPFeasible.nonneg k)))
+    (s₀ : Fin N → S) :
+    let πOpt := fun k ↦ inducedSingleArmPolicy (yStar k)
+    let hπOpt := fun k ↦
+      isStochasticMatrix_inducedSingleArmPolicy (hyStar.isHetSingleArmLPFeasible.nonneg k)
+    let νOpt := fun k ↦ policyStationary ((hU k).isUnichain_stochastic (hπOpt k))
+    let μ₀ : (Fin N → S) × (Fin N → S) → ℝ :=
+      fun ssHat ↦ (if ssHat.1 = s₀ then 1 else 0) * hetProdStateDist νOpt armType ssHat.2
+    let sel := fun _ _ aHat ↦ ftvaActionSelect B aHat
+    ∃ V_FTVA : ℝ,
+      IsHetNArmTrajectoryDist P armType B (hetFTVARealTrajectoryDist P πOpt armType sel μ₀) ∧
+      Tendsto (hetNArmFiniteHorizonAvgReward r armType
+          (hetFTVARealTrajectoryDist P πOpt armType sel μ₀))
+        atTop (𝓝 V_FTVA) ∧
+      (∀ μOpt : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ,
+        IsHetNArmTrajectoryDist P armType B μOpt →
+          ∀ ε > 0, ∀ᶠ T : ℕ in atTop,
+            hetNArmFiniteHorizonAvgReward r armType μOpt T - V_FTVA ≤
+              hetMaxAbsReward r *
+                hetMaxMeanSyncTime (fun k ↦ (hU k).isMDPTransitionKernel) hπOpt /
+                Real.sqrt (N : ℝ) + ε) ∧
+      (∀ μOpt : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ,
+        IsHetNArmTrajectoryDist P armType B μOpt →
+          ∀ VOpt : ℝ, Tendsto (hetNArmFiniteHorizonAvgReward r armType μOpt) atTop (𝓝 VOpt) →
+            VOpt - V_FTVA ≤
+              hetMaxAbsReward r *
+                hetMaxMeanSyncTime (fun k ↦ (hU k).isMDPTransitionKernel) hπOpt /
+                Real.sqrt (N : ℝ)) := by
+  intro πOpt hπOpt νOpt μ₀ sel
+  have hFeas := hyStar.isHetSingleArmLPFeasible
+  have hBN : B ≤ N := het_budget_le_arms_of_lpFeasible hN hFeas hB
+  have hsel : ∀ s sHat aHat, IsFTVAActionSelection B aHat (sel s sHat aHat) :=
+    fun _ _ aHat ↦ isFTVAActionSelection_ftvaActionSelect hBN aHat
+  have hνOpt_prob : ∀ k, IsProbDist (νOpt k) :=
+    fun k ↦ ((hU k).isUnichain_stochastic (hπOpt k)).isProbDist_stationary
+  have hνOpt_stat : ∀ k, IsStationaryMeasure (mdpPolicyTransitionMatrix (P k) (πOpt k)) (νOpt k) :=
+    fun k ↦ ((hU k).isUnichain_stochastic (hπOpt k)).isStationaryMeasure_stationary
+  have hμ₀_prob : IsProbDist μ₀ := by
+    refine isProbDist_iff.mpr ⟨fun ⟨s, sHat⟩ ↦ ?_, ?_⟩
+    · dsimp only [μ₀]
+      exact mul_nonneg (by split_ifs <;> norm_num)
+        ((isProbDist_hetProdStateDist hνOpt_prob armType).nonneg _)
+    · rw [Fintype.sum_prod_type, Finset.sum_congr rfl fun s _ ↦ show
+          (∑ sHat : Fin N → S, μ₀ (s, sHat)) = if s = s₀ then 1 else 0 from by
+        by_cases hs : s = s₀
+        · simp only [μ₀, hs, ite_true, one_mul,
+            (isProbDist_hetProdStateDist hνOpt_prob armType).sum_eq_one]
+        · simp [μ₀, hs]]
+      simp
+  have hμ₀_virt : ∀ sHat, (∑ s : Fin N → S, μ₀ (s, sHat)) = hetProdStateDist νOpt armType sHat := by
+    intro sHat
+    simp only [μ₀, ← Finset.sum_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, one_mul]
+  obtain ⟨μInf, hμInf, hlim⟩ := exists_hetFTVAStationaryDist_tendsto_cesaroAvg r
+    (fun k ↦ (hU k).isMDPTransitionKernel) hπOpt hνOpt_stat armType sel hμ₀_prob hμ₀_virt
+  have hstat_eq : νOpt = fun k : Fin K ↦ inducedStateDist (yStar k) := by
+    ext k s
+    rw [show νOpt k s = policyStationary ((hU k).isUnichain_stochastic (hπOpt k)) s from rfl,
+      policyStationary_inducedSingleArmPolicy (hU k) (hFeas.isSingleArmLPFeasible k),
+      inducedStateDist_apply]
+  have hbud_sum :
+      ∑ i : Fin N, ∑ s : S, νOpt (armType i) s * πOpt (armType i) s 1 = (B : ℝ) := by
+    rw [hstat_eq]
+    exact het_budget_sum_of_inducedStateDist hB hFeas
+  have hconv :
+      hetSingleArmLPObj r (typeFraction armType) yStar -
+          hetFTVAAverageReward r πOpt armType sel μInf ≤
+        hetMaxAbsReward r * hetMaxMeanSyncTime (fun k ↦ (hU k).isMDPTransitionKernel) hπOpt /
+          Real.sqrt (N : ℝ) := by
+    have hrel := hetSingleArmRelReward_sub_hetFTVAAverageReward_le_div_sqrt hN r hSA hνOpt_prob
+      hbud_sum hsel hμInf
+    rw [hstat_eq, hetSingleArmRelReward_inducedSingleArmPolicy r hFeas] at hrel
+    exact hrel
+  refine ⟨hetFTVAAverageReward r πOpt armType sel μInf,
+    isHetNArmTrajectoryDist_hetFTVARealTrajectoryDist
+      (fun k ↦ (hU k).isMDPTransitionKernel) hπOpt armType hsel hμ₀_prob,
+    hlim, fun μOpt hμOpt ε hε ↦ ?_, fun μOpt hμOpt VOpt hVOpt ↦ ?_⟩
+  · filter_upwards
+      [eventually_hetNArmFiniteHorizonAvgReward_le_hetSingleArmLPObj_add hN r hB hμOpt hyStar hε]
+      with T hT
+    linarith
+  · have hle :=
+      tendsto_hetNArmFiniteHorizonAvgReward_le_hetSingleArmLPObj_of_isHetSingleArmLPOptimal
+        hN r hB hμOpt hyStar hVOpt
+    linarith
+
+/-- **Cesàro time-average heterogeneous Appendix D:** without
+assuming `IsUnichainMDP`, starting from any `s₀ : Fin N → S` and independent virtual initialization
+`inducedStateDist (yStar k)`, heterogeneous `FTVA` achieves the $O(1/\sqrt{N})$ asymptotic
+optimality gap across all `IsHetNArmTrajectoryDist` competitors. -/
+theorem exists_hetFTVATrajectoryDist_of_realInit_without_unichain [MeasurableSpace S]
+    [DiscreteMeasurableSpace S] {N K B : ℕ} (hN : 0 < N)
+    (r : Fin K → S → Fin 2 → ℝ) {P : Fin K → S → Fin 2 → S → ℝ}
+    (hP : ∀ k : Fin K, IsMDPTransitionKernel (P k)) (armType : Fin N → Fin K)
+    {α : ℝ} (hB : (B : ℝ) = α * (N : ℝ)) {yStar : Fin K → S × Fin 2 → ℝ}
+    (hyStar : IsHetSingleArmLPOptimal P r (typeFraction armType) α yStar)
+    (hSA : ∀ k : Fin K, HasFiniteSyncTime (hP k)
+      (isStochasticMatrix_inducedSingleArmPolicy (hyStar.isHetSingleArmLPFeasible.nonneg k)))
+    (s₀ : Fin N → S) :
+    let πOpt := fun k ↦ inducedSingleArmPolicy (yStar k)
+    let hπOpt := fun k ↦
+      isStochasticMatrix_inducedSingleArmPolicy (hyStar.isHetSingleArmLPFeasible.nonneg k)
+    let νOpt := fun k ↦ inducedStateDist (yStar k)
+    let μ₀ : (Fin N → S) × (Fin N → S) → ℝ :=
+      fun ssHat ↦ (if ssHat.1 = s₀ then 1 else 0) * hetProdStateDist νOpt armType ssHat.2
+    let sel := fun _ _ aHat ↦ ftvaActionSelect B aHat
+    ∃ V_FTVA : ℝ,
+      IsHetNArmTrajectoryDist P armType B (hetFTVARealTrajectoryDist P πOpt armType sel μ₀) ∧
+      Tendsto (hetNArmFiniteHorizonAvgReward r armType
+          (hetFTVARealTrajectoryDist P πOpt armType sel μ₀))
+        atTop (𝓝 V_FTVA) ∧
+      (∀ μOpt : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ,
+        IsHetNArmTrajectoryDist P armType B μOpt →
+          ∀ ε > 0, ∀ᶠ T : ℕ in atTop,
+            hetNArmFiniteHorizonAvgReward r armType μOpt T - V_FTVA ≤
+              hetMaxAbsReward r * hetMaxMeanSyncTime hP hπOpt / Real.sqrt (N : ℝ) + ε) ∧
+      (∀ μOpt : ℕ → (Fin N → S) × (Fin N → Fin 2) → ℝ,
+        IsHetNArmTrajectoryDist P armType B μOpt →
+          ∀ VOpt : ℝ, Tendsto (hetNArmFiniteHorizonAvgReward r armType μOpt) atTop (𝓝 VOpt) →
+            VOpt - V_FTVA ≤
+              hetMaxAbsReward r * hetMaxMeanSyncTime hP hπOpt / Real.sqrt (N : ℝ)) := by
+  intro πOpt hπOpt νOpt μ₀ sel
+  have hFeas := hyStar.isHetSingleArmLPFeasible
+  have hBN : B ≤ N := het_budget_le_arms_of_lpFeasible hN hFeas hB
+  have hsel : ∀ s sHat aHat, IsFTVAActionSelection B aHat (sel s sHat aHat) :=
+    fun _ _ aHat ↦ isFTVAActionSelection_ftvaActionSelect hBN aHat
+  have hνOpt_prob : ∀ k, IsProbDist (νOpt k) :=
+    fun k ↦ isProbDist_inducedStateDist (hFeas.isSingleArmLPFeasible k)
+  have hνOpt_stat : ∀ k, IsStationaryMeasure (mdpPolicyTransitionMatrix (P k) (πOpt k)) (νOpt k) :=
+    fun k ↦ isStationaryMeasure_hetInducedStateDist hFeas k
+  have hμ₀_prob : IsProbDist μ₀ := by
+    refine isProbDist_iff.mpr ⟨fun ⟨s, sHat⟩ ↦ ?_, ?_⟩
+    · dsimp only [μ₀]
+      exact mul_nonneg (by split_ifs <;> norm_num)
+        ((isProbDist_hetProdStateDist hνOpt_prob armType).nonneg _)
+    · rw [Fintype.sum_prod_type, Finset.sum_congr rfl fun s _ ↦ show
+          (∑ sHat : Fin N → S, μ₀ (s, sHat)) = if s = s₀ then 1 else 0 from by
+        by_cases hs : s = s₀
+        · simp only [μ₀, hs, ite_true, one_mul,
+            (isProbDist_hetProdStateDist hνOpt_prob armType).sum_eq_one]
+        · simp [μ₀, hs]]
+      simp
+  have hμ₀_virt : ∀ sHat, (∑ s : Fin N → S, μ₀ (s, sHat)) = hetProdStateDist νOpt armType sHat := by
+    intro sHat
+    simp only [μ₀, ← Finset.sum_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, one_mul]
+  obtain ⟨μInf, hμInf, hlim⟩ := exists_hetFTVAStationaryDist_tendsto_cesaroAvg r
+    hP hπOpt hνOpt_stat armType sel hμ₀_prob hμ₀_virt
+  have hbud_sum :
+      ∑ i : Fin N, ∑ s : S, νOpt (armType i) s * πOpt (armType i) s 1 = (B : ℝ) :=
+    het_budget_sum_of_inducedStateDist hB hFeas
+  have hconv :
+      hetSingleArmLPObj r (typeFraction armType) yStar -
+          hetFTVAAverageReward r πOpt armType sel μInf ≤
+        hetMaxAbsReward r * hetMaxMeanSyncTime hP hπOpt / Real.sqrt (N : ℝ) := by
+    have hrel := hetSingleArmRelReward_sub_hetFTVAAverageReward_le_div_sqrt hN r hSA hνOpt_prob
+      hbud_sum hsel hμInf
+    rw [hetSingleArmRelReward_inducedSingleArmPolicy r hFeas] at hrel
+    exact hrel
+  refine ⟨hetFTVAAverageReward r πOpt armType sel μInf,
+    isHetNArmTrajectoryDist_hetFTVARealTrajectoryDist hP hπOpt armType hsel hμ₀_prob,
+    hlim, fun μOpt hμOpt ε hε ↦ ?_, fun μOpt hμOpt VOpt hVOpt ↦ ?_⟩
+  · filter_upwards
+      [eventually_hetNArmFiniteHorizonAvgReward_le_hetSingleArmLPObj_add hN r hB hμOpt hyStar hε]
+      with T hT
+    linarith
+  · have hle :=
+      tendsto_hetNArmFiniteHorizonAvgReward_le_hetSingleArmLPObj_of_isHetSingleArmLPOptimal
+        hN r hB hμOpt hyStar hVOpt
+    linarith
+
+end HetCesaroTimeAverageOptimality
 
 end Papers.arxiv_2306_00196

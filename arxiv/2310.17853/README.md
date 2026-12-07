@@ -1,5 +1,7 @@
 # Rahman Polynomials
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ryu Sasaki's *Rahman polynomials*, proving the construction, eigenvalue equations, orthogonality, completeness, and reversible Markov chain convergence of both multivariate Type (1) and Type (2) Rahman polynomials under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,14 +9,14 @@ Lean 4 formalization of Ryu Sasaki's *Rahman polynomials*, proving the construct
 - **Title**: *Rahman polynomials*
 - **Author(s)**: Ryu Sasaki
 - **Copyright**: Copyright © 2023 Ryu Sasaki (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.17853 (`arXiv:2310.17853` / `arXiv:2310.17853v1`, submitted 2023-10-26); DOI: https://doi.org/10.1007/s11139-024-00966-8; *The Ramanujan Journal*, Vol. 66, article 15, pp. 1--20 (2025).
+- **Source**: https://arxiv.org/abs/2310.17853 (`arXiv:2310.17853` / `arXiv:2310.17853v2`, submitted 2023-10-26); DOI: https://doi.org/10.1007/s11139-024-00966-8; *The Ramanujan Journal*, Vol. 66, article 15, pp. 1--20 (2025).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` ([Formalization Notes](#formalization-notes)) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical scope**: All compiled definitions, lemmas, propositions, theorems, and structural remarks in `main.tex` (`arXiv:2310.17853v1`) are formalized in namespace `Papers.arxiv_2310_17853`.
+- **Mathematical scope**: All compiled definitions, lemmas, propositions, theorems, and structural remarks in `main.tex` (`arXiv:2310.17853v2`) are formalized in namespace `Papers.arxiv_2310_17853`.
 - **Note on Type (2) positivity**: The source paper claims single-step strict entrywise positivity $K_n^{(2)}(\bm{x}, \bm{y}) > 0$ for all $\bm{x}, \bm{y} \in \mathcal{X}$ (Eq. (2.12)). For $n \ge 2$, single-step positivity can fail; we characterize single-step positivity sharply (`rahmanKernel2_pos_iff`), provide an explicit $n = 2, N = 1$ zero-entry witness (`rahmanKernel2_counterexample_dim2`), and prove unconditional two-step strict positivity (`rahmanKernel2_sq_pos`) and primitivity (`isPrimitive_rahmanKernel2`) so that all Perron--Frobenius spectral bounds, simplicity of eigenvalue $1$, and convergence to the stationary multinomial distribution hold for both $K_n^{(1)}$ and $K_n^{(2)}$. See [Formalization Notes](#formalization-notes).
 
 ## Module Map
@@ -52,11 +54,11 @@ Lean 4 formalization of Ryu Sasaki's *Rahman polynomials*, proving the construct
 
 ## Formalization Notes
 
-### 1. Single-step positivity of $K_n^{(2)}$ in Eq. (2.12) (`main.tex:326-329`, `arXiv:2310.17853v1`)
+### 1. Single-step positivity of $K_n^{(2)}$ in Eq. (2.12) (`main.tex:326-329`, `arXiv:2310.17853v2`)
 
 #### Statement discrepancy
 
-In Section 2.2 of `main.tex` (lines 326--329, `arXiv:2310.17853v1`, Eq. (2.12)), the second Markov transition matrix $K_n^{(2)}$ is written as strictly positive in a single step for every pair $\bm{x}, \bm{y} \in \mathcal{X}$:
+In Section 2.2 of `main.tex` (lines 326--329, `arXiv:2310.17853v2`, Eq. (2.12)), the second Markov transition matrix $K_n^{(2)}$ is written as strictly positive in a single step for every pair $\bm{x}, \bm{y} \in \mathcal{X}$:
 $$K_n^{(2)}(\bm{x}, \bm{y}; N, \bm{\alpha}, \bm{\beta}) \eqdef \sum_{\bm{z} \in \mathcal{X}} W_n(\bm{x} - \bm{z}; N - |\bm{y}|, \bm{\beta}) \prod_{i=1}^n W_1(z_i; y_i, \alpha_i) > 0,$$
 and Section 2.1 (Proposition 2.1, `main.tex:230-251`) invokes Perron's theorem on strictly positive matrices for the spectral properties and stationary convergence of the transition matrices.
 

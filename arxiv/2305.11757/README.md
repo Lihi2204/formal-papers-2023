@@ -1,5 +1,7 @@
 # Linear $\chi$-Binding Functions for $\{P_3 \cup P_2, \text{gem}\}$-Free Graphs (`arXiv:2305.11757v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of **Athmakoori Prashant, S. Francis Raj, and M. Gokulnath**, *"Linear $\chi$-binding functions for $\{P_3\cup P_2, gem\}$-free graphs"* (`arXiv:2305.11757v1`, main source file `p2p3gem_13.tex`, Figure 1 `p2p3gemfig3.eps`). All paper-specific definitions, intermediate lemmas, propositions, theorems, tightness constructions, and the counterexample justifying the $3 \le \ell$ repair of Lemma 3.3(iv) are formalized in `namespace Papers.arxiv_2305_11757` on canonical `SimpleGraph` carriers and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

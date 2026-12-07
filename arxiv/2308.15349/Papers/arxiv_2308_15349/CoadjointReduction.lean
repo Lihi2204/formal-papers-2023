@@ -52,14 +52,15 @@ formulas (`so3RightCoadjoint_inv_apply`, `se3RightCoadjoint_inv_apply`).
 ## Source correspondence
 
 - `Main_Elsarticle.tex` (`arXiv:2308.15349v1`, lines 1609–1662):
-  Appendix A, `\label{Lie_Poisson_eq2}`.
+  Appendix A, Eq. (78) (`Main_Elsarticle.tex:1620`), Eq. (79) (`Main_Elsarticle.tex:1624`), and
+  Eq. (80) (`Main_Elsarticle.tex:1647`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15349
@@ -503,6 +504,9 @@ theorem rightCoadjoint_mul (g k : G) (μ : StrongDual ℝ (GroupLieAlgebra I G))
 /-- Coadjoint orbit `{rightCoadjoint g μ₀ | g : G}` of `μ₀` in `StrongDual ℝ 𝔤`. -/
 def rightCoadjointOrbit (μ₀ : StrongDual ℝ (GroupLieAlgebra I G)) :
     Set (StrongDual ℝ (GroupLieAlgebra I G)) := {μ | ∃ g : G, rightCoadjoint g μ₀ = μ}
+/-- Membership characterization of `rightCoadjointOrbit μ₀`. -/
+theorem mem_rightCoadjointOrbit_iff (μ₀ μ : StrongDual ℝ (GroupLieAlgebra I G)) :
+    μ ∈ rightCoadjointOrbit μ₀ ↔ ∃ g : G, rightCoadjoint g μ₀ = μ := by rfl
 /-- Basepoint membership `μ₀ ∈ rightCoadjointOrbit μ₀`. -/
 theorem mem_rightCoadjointOrbit_self (μ₀ : StrongDual ℝ (GroupLieAlgebra I G)) :
     μ₀ ∈ rightCoadjointOrbit μ₀ := ⟨1, rightCoadjoint_one μ₀⟩
@@ -704,9 +708,9 @@ instance instGroupSpecialEuclideanThree : Group SpecialEuclideanThree where
     change g.rot.1 *ᵥ 0 + g.trans = g.trans; rw [Matrix.mulVec_zero, zero_add]
   inv_mul_cancel g := by ext1; exacts [inv_mul_cancel g.rot, add_neg_cancel _]
 @[simp] theorem SpecialEuclideanThree.inv_rot (g : SpecialEuclideanThree) : g⁻¹.rot = g.rot⁻¹ :=
-  (rfl)
+  by rfl
 @[simp] theorem SpecialEuclideanThree.inv_trans (g : SpecialEuclideanThree) :
-    g⁻¹.trans = -(g.rot⁻¹).1.mulVec g.trans := (rfl)
+    g⁻¹.trans = -(g.rot⁻¹).1.mulVec g.trans := by rfl
 
 /-- Semidirect adjoint action `Ad_{⟨Λ, b⟩}(ξ, v) = (Λ *ᵥ ξ, Λ *ᵥ v - (Λ *ᵥ ξ) ⨯₃ b)` of `SE(3)`. -/
 def se3Adjoint (g : SpecialEuclideanThree) :
@@ -752,7 +756,7 @@ def se3RightCoadjoint (g : SpecialEuclideanThree) :
 theorem se3DualEquiv_se3RightCoadjoint (g : SpecialEuclideanThree)
     (y x : (Fin 3 → ℝ) × (Fin 3 → ℝ)) :
     se3DualEquiv (se3RightCoadjoint g y) x = se3DualEquiv y (se3Adjoint g x) := by
-  simp [se3RightCoadjoint]
+  cases g; simp [se3RightCoadjoint]
 /-- Explicit `SE(3)` coadjoint identity
 `Ad*_{⟨Λ, b⟩⁻¹}(m, p) = (Λ *ᵥ m + b ⨯₃ (Λ *ᵥ p), Λ *ᵥ p)`. -/
 @[simp] theorem se3RightCoadjoint_inv_apply (Λ : Matrix.specialOrthogonalGroup (Fin 3) ℝ)

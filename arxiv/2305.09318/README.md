@@ -1,12 +1,14 @@
-# Conditional Rate-Distortion-Perception Trade-Off (`arXiv:2305.09318v1`)
+# Conditional Rate-Distortion-Perception Trade-Off (`arXiv:2305.09318v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the conditional rate-distortion-perception coding theorems,
-achievability and converse proofs, and unconstrained reductions from `arXiv:2305.09318v1`.
+achievability and converse proofs, and unconstrained reductions from `arXiv:2305.09318v2`.
 
 ## Formalization Notes
 
 The notes below record two mathematical statement discrepancies identified while formalizing
-`main.tex` (`arXiv:2305.09318v1`), together with explicit
+`main.tex` (`arXiv:2305.09318v2`), together with explicit
 counterexamples and verified repairs under the paper's standing assumptions.
 
 ### 1. Finite-$n$ Empirical vs. Coordinate-Marginal TV Inequality (Section II)
@@ -102,7 +104,7 @@ counterexamples and verified repairs under the paper's standing assumptions.
 - **Title**: *Conditional Rate-Distortion-Perception Trade-Off*
 - **Author(s)**: Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han
 - **Copyright**: Copyright © 2023 Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.09318 (`arXiv:2305.09318v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2305.09318 (`arXiv:2305.09318v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -113,7 +115,7 @@ counterexamples and verified repairs under the paper's standing assumptions.
   with no `sorry`s, no extra axioms, and no external axiomatized theorems.
 - All declarations lie strictly inside `namespace Papers.arxiv_2305_09318`.
 - **Converse hypothesis (Theorem 2.2 & Theorem 2.4)**: Following Theorem 2.2 and Theorem 2.4
-  of `arXiv:2305.09318v1`, the
+  of `arXiv:2305.09318v2`, the
   strong-perception converse (`IsAchievableStrongIID.mem_closure_strongRegion`) and matching
   informational lower bound (`infoStrongRDP_le_operationalStrongIIDRDP`) assume that $(Y^n, Z^n)$
   are jointly i.i.d. across block coordinates at each blocklength $n$ with an arbitrary

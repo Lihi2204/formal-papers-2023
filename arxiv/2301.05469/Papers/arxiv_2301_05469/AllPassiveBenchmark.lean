@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Min Fu, Weidong Mei, Rui Zhang,
    "Multi-Active/Passive-IRS Enabled Wireless Information and Power Transfer: Active IRS
-   Deployment and Performance Analysis", arXiv:2301.05469 (v1),
-   https://arxiv.org/abs/2301.05469v1. Original paper copyright (c) 2023 the author(s), licensed
+   Deployment and Performance Analysis", arXiv:2301.05469 (v2),
+   https://arxiv.org/abs/2301.05469v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # All-Passive-IRS Benchmark (Scheme 2)
 
 This module formalizes the all-passive-IRS (all-PIRS) benchmark (Scheme 2) for
-`arXiv:2301.05469v1` under standard Lean axioms, modeling $J$ passive IRSs of $N_p$ elements each
+`arXiv:2301.05469v2` under standard Lean axioms, modeling $J$ passive IRSs of $N_p$ elements each
 with total BS transmit power budget $P_t + N_a P_a$, deriving its closed-form channel
 factorization, stochastic Gaussian second-moment expectations, closed-form SNR
 $\gamma_{\mathrm{P}}$ and harvested RF power $Q_{\mathrm{P}}$, and proving global optimality over
@@ -44,7 +44,7 @@ $\Phi$.
 ## Source correspondence
 
 Corresponds to Sections III.D.2 and IV.D.2 (Scheme 2, Equations 22 and 31) of
-`Deployment_CL_final.tex` (`arXiv:2301.05469v1`).
+`Deployment_CL_final.tex` (`arXiv:2301.05469v2`).
 
 ## Formalization Notes
 

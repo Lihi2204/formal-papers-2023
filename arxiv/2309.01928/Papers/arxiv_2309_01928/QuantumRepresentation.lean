@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laszlo E. Szabo, Marton Gomori, Zalan
-   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v1),
-   https://arxiv.org/abs/2309.01928v1. Original paper copyright (c) 2025 the author(s), licensed
+   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v3),
+   https://arxiv.org/abs/2309.01928v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,11 +16,11 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
 /-!
-# Quantum Representation, Spectral Decomposition, and Theorem 9 Erratum (`arXiv:2309.01928v1`)
+# Quantum Representation, Spectral Decomposition, and Theorem 9 Erratum (`arXiv:2309.01928v3`)
 
 This module formalizes Section 6 (Theorems 9, 10, 11, and the functional-relabeling corollary) of
 László E. Szabó, Márton Gömöri, and Zalán Gyenis, *Questionable and Unquestionable in Quantum
-Mechanics* (`arXiv:2309.01928v1`):
+Mechanics* (`arXiv:2309.01928v3`):
 
 1. **Canonical representation space $\mathbb{R}^{\mathrm{ChoiceIdx}(S)}$ and outcome subspaces**:
    `coordSubspace`, `outcomeSubspace`, `outcomeSubspace_orthogonal` (equation (71)),

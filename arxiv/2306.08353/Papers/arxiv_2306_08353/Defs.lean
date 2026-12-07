@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yen-Chi Lee, Yun-Feng Lo, Jen-Ming Wu,
    Min-Hsiu Hsieh, "Characterizing First Arrival Position Channels: Noise Distribution and
-   Capacity Analysis", arXiv:2306.08353 (v1), https://arxiv.org/abs/2306.08353. Original paper
+   Capacity Analysis", arXiv:2306.08353 (v3), https://arxiv.org/abs/2306.08353. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,10 +23,10 @@ import Mathlib.MeasureTheory.Integral.Prod
 import TauCeti.Probability.Distributions.InverseGaussian.Transforms
 
 /-!
-# FAP Noise Kernel and VDFAP Probability Law (`arXiv:2306.08353v1`, Section II-B & II-C)
+# FAP Noise Kernel and VDFAP Probability Law (`arXiv:2306.08353v3`, Section II-B & II-C)
 
 This module formalizes Sections II-B and II-C (`section2-2.tex`) of Lee, Lo, Wu, and Hsieh
-(`arXiv:2306.08353v1`) under standard Lean axioms (re-exporting Section II-A from
+(`arXiv:2306.08353v3`) under standard Lean axioms (re-exporting Section II-A from
 `Papers.arxiv_2306_08353.SystemModel`):
 
 - Ambient `EuclideanSpace ℝ (Fin (d + 1))` vs planar `EuclideanSpace ℝ (Fin d)` coordinates,

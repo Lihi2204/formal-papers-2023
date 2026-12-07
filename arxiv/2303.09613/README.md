@@ -1,5 +1,7 @@
 # Stepwise Global Error Control in Euler's Method Using the DP853 Triple and the Taylor Remainder Term
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of J. S. C. Prentice, *"Stepwise global error control in Euler's method using the DP853 triple and the Taylor remainder term"*, `arXiv:2303.09613v1` (`v1`, 2023-03-16), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

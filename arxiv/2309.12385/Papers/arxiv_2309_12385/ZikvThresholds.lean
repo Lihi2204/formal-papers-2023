@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhoana P. Romero-Leiton, Idriss Sekkak,
    Julien Arino, Bouchra Nasri, "Mathematical modelling of the first HIV/ZIKV co-infection cases
-   in Colombia and Brazil", arXiv:2309.12385 (v1), https://arxiv.org/abs/2309.12385v1. Original
+   in Colombia and Brazil", arXiv:2309.12385 (v2), https://arxiv.org/abs/2309.12385v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,9 +16,9 @@ public import Papers.arxiv_2309_12385.Defs
 # ZIKV Reproduction Thresholds and Rational Threshold Comparisons
 
 Next-generation matrix inverse, complex operator spectrum and spectral radius `zikvRz`,
-sexual-transmission-free reduction, rational threshold comparisons `\label{lemmaR*}`
+sexual-transmission-free reduction, rational threshold comparisons in Lemma 1
 (Appendix A.3), vacuity of the `R_z* < 1`, `2 R_{z_1} > 1` branch, and formal counterexample to
-the printed inequality in `\label{lemmaR*}` item iii.
+the printed inequality in Lemma 1 item iii.
 
 ## Main declarations
 
@@ -34,15 +34,14 @@ the printed inequality in `\label{lemmaR*}` item iii.
 
 ## Source correspondence
 
-* Paper: `arXiv:2309.12385v1` (`Template3.tex`).
-* ZIKV submodel `\label{sec-zikv-only}`: `\label{DFE-zikv}`, `\label{R_{z}}`, `\label{R_{z12}}`,
-  and Remark
+* Paper: `arXiv:2309.12385v2` (`Template3.tex`).
+* ZIKV submodel (Section 2.2): Eq. (2.11), Eq. (2.12), Eq. (2.13), and Remark 1
   (`Template3.tex:447-506, 631-633`).
-* Appendix `\label{appendix:A3}` (`Template3.tex:1372-1383`).
+* Appendix A.3 (`Template3.tex:1372-1383`).
 
 ## Formalization Notes
 
-* In `\label{lemmaR*}` item iii (`Template3.tex:498`), when `R_z* > 1` and `2 R_{z_1} > 1`, the
+* In Lemma 1 item iii (`Template3.tex:498`), when `R_z* > 1` and `2 R_{z_1} > 1`, the
   reproduction number satisfies `R_z > 1` rather than `R_z < 1`; proved in `zikv_lemmaRStar_iii`
   and refuted in `exists_zikv_lemmaRStar_iii_counterexample`.
 -/
@@ -68,7 +67,7 @@ theorem zikvVMatrix_inv {μ μ_z δ_z μ_m : ℝ}
     simp [zikvVMatrix_def, Matrix.mul_apply, Fin.sum_univ_two, hκ, hμ_m.ne']
 
 /-- Complex spectrum `{R_{z_1} + R_{z_2}, R_{z_1} - R_{z_2}}` of the ZIKV next-generation operator
-`F V⁻¹` (`\label{R_{z}}`, `\label{R_{z12}}`). -/
+`F V⁻¹` (Eq. (2.12), Eq. (2.13)). -/
 theorem spectrum_zikvNextGenMatrix {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 ≤ Λ) (hβ_m : 0 ≤ β_m) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z) (hδ_z : 0 ≤ δ_z)
     (hΛ_m : 0 ≤ Λ_m) (hα_m : 0 ≤ α_m) (hμ_m : 0 < μ_m) :
@@ -127,7 +126,7 @@ theorem spectrum_zikvNextGenMatrix {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : �
   rw [hdet, mul_eq_zero, sub_eq_zero, sub_eq_zero]
 
 /-- The spectral radius of the ZIKV next-generation matrix `F V⁻¹` over `ℂ` equals
-`ENNReal.ofReal (zikvRz ...)` (`\label{R_{z}}`). -/
+`ENNReal.ofReal (zikvRz ...)` (Eq. (2.12)). -/
 theorem spectralRadius_zikvNextGenMatrix {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 ≤ Λ) (hβ_m : 0 ≤ β_m) (hβ_z : 0 ≤ β_z) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z)
     (hδ_z : 0 ≤ δ_z) (hΛ_m : 0 ≤ Λ_m) (hα_m : 0 ≤ α_m) (hμ_m : 0 < μ_m) :
@@ -166,7 +165,7 @@ theorem zikvRz_zero_beta_z (Λ β_m μ μ_z δ_z Λ_m α_m μ_m : ℝ) :
       Real.sqrt (zikvRz2Bar Λ β_m μ μ_z δ_z Λ_m α_m μ_m) := by
   simp [zikvRz_def, zikvRz2_def]
 
-/-! ### 2. Threshold Comparison Identities & Disproof (`\label{lemmaR*}`, Appendix A.3) -/
+/-! ### 2. Threshold Comparison Identities & Disproof (Lemma 1, Appendix A.3) -/
 
 private lemma zikvRz2Bar_nonneg {Λ β_m μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 ≤ Λ) (hβ_m : 0 ≤ β_m) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z) (hδ_z : 0 ≤ δ_z)
@@ -275,7 +274,7 @@ theorem one_lt_zikvRz_of_one_lt_zikvRzStar {Λ β_m β_z μ μ_z δ_z Λ_m α_m 
     rw [Real.sqrt_sq (by linarith)] at hsq
     linarith
 
-/-- Subcritical threshold implication (`\label{lemmaR*}` item i, Appendix `\label{appendix:A3}`):
+/-- Subcritical threshold implication (Lemma 1 item i, Appendix A.3):
 `R_z* < 1` implies both `2 R_{z_1} < 1` and `R_z < 1`. -/
 theorem zikv_lemmaRStar_i {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 ≤ Λ) (hβ_m : 0 ≤ β_m) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z) (hδ_z : 0 ≤ δ_z)
@@ -287,7 +286,7 @@ theorem zikv_lemmaRStar_i {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
   rw [zikvRzStar_def] at hStar
   linarith
 
-/-- First supercritical threshold case (`\label{lemmaR*}` item ii): `1 < R_z*` and
+/-- First supercritical threshold case (Lemma 1 item ii): `1 < R_z*` and
 `2 R_{z_1} < 1` imply `1 < R_z`. -/
 theorem zikv_lemmaRStar_ii {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hStar : 1 < zikvRzStar Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m)
@@ -301,7 +300,7 @@ theorem zikv_lemmaRStar_ii {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
   rw [Real.sqrt_sq (by dsimp [r₁]; linarith)] at hsq
   linarith
 
-/-- Repaired second supercritical threshold case (`\label{lemmaR*}` item iii): when `1 < R_z*` and
+/-- Repaired second supercritical threshold case (Lemma 1 item iii): when `1 < R_z*` and
 `1 < 2 R_{z_1}`, the basic reproduction number satisfies `1 < R_z` (not `R_z < 1`). -/
 theorem zikv_lemmaRStar_iii {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hStar : 1 < zikvRzStar Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m)
@@ -323,7 +322,7 @@ theorem zikv_lemmaRStar_iii {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     rw [Real.sq_sqrt hrad] at hsq
     nlinarith [hr1_pos]
 
-/-- Critical threshold implication (`\label{lemmaR*}` item iv): `R_z* = 1` implies `R_z = 1`. -/
+/-- Critical threshold implication (Lemma 1 item iv): `R_z* = 1` implies `R_z = 1`. -/
 theorem zikv_lemmaRStar_iv {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
     (hΛ : 0 ≤ Λ) (hβ_m : 0 ≤ β_m) (hμ : 0 < μ) (hμ_z : 0 ≤ μ_z) (hδ_z : 0 ≤ δ_z)
     (hΛ_m : 0 ≤ Λ_m) (hα_m : 0 ≤ α_m) (hμ_m : 0 < μ_m)
@@ -332,7 +331,7 @@ theorem zikv_lemmaRStar_iv {Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ}
   (zikvRzStar_eq_one_iff_zikvRz_eq_one hΛ hβ_m hμ hμ_z hδ_z hΛ_m hα_m hμ_m).mp hStar
 
 /-- Strictly positive parameter counterexample refuting the printed inequality `R_z < 1` in
-`\label{lemmaR*}` item iii (`Template3.tex:498`). -/
+Lemma 1 item iii (`Template3.tex:498`). -/
 theorem exists_zikv_lemmaRStar_iii_counterexample :
     ∃ Λ β_m β_z μ μ_z δ_z Λ_m α_m μ_m : ℝ,
       0 < Λ ∧ 0 < β_m ∧ 0 < β_z ∧ 0 < μ ∧ 0 < μ_z ∧ 0 < δ_z ∧ 0 < Λ_m ∧ 0 < α_m ∧ 0 < μ_m ∧

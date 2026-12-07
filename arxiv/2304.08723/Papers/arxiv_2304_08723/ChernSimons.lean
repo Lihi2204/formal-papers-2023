@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stephen Ebert, Christian Ferko, Zhengdi
    Sun, "Root-$T \overline{T}$ Deformed Boundary Conditions in Holography", arXiv:2304.08723
-   (v1), https://arxiv.org/abs/2304.08723, DOI: https://doi.org/10.1103/PhysRevD.107.126022.
+   (v3), https://arxiv.org/abs/2304.08723, DOI: https://doi.org/10.1103/PhysRevD.107.126022.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 /-!
 # Chern-Simons Formulation of Root-$T\overline{T}$ Deformed $\mathrm{AdS}_3$ Gravity
 
-Section 4.2 of Ebert, Ferko, and Sun (`arXiv:2304.08723v1`), covering $\mathfrak{sl}(2, \mathbb{R})$
+Section 4.2 of Ebert, Ferko, and Sun (`arXiv:2304.08723v3`), covering $\mathfrak{sl}(2, \mathbb{R})$
 Ba\~nados connections, coordinate and covariant root-$T\overline{T}$ approaches, and Errata 3
 and 4.
 

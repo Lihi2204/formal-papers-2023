@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marios Papachristou, M. Amin Rahimian,
-   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v1),
-   https://arxiv.org/abs/2306.15865v1, DOI: https://doi.org/10.1080/24725854.2024.2337068.
+   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v5),
+   https://arxiv.org/abs/2306.15865v5, DOI: https://doi.org/10.1080/24725854.2024.2337068.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ This module formalizes the orthogonal decomposition along the consensus line, sp
 of symmetric doubly stochastic mixing matrices on the orthogonal complement of $\mathbf{1}$,
 least-squares optimality of the centralized MVUE, and non-private Cost of Decentralization and
 convergence-time bounds from Marios Papachristou and M. Amin Rahimian, *Differentially Private
-Distributed Estimation and Learning* (`arXiv:2306.15865v1`, Sections `\label{sec:MVUE}` and
+Distributed Estimation and Learning* (`arXiv:2306.15865v5`, Sections `\label{sec:MVUE}` and
 `\label{app:rizk}`).
 
 ## Main declarations
@@ -45,7 +45,7 @@ Distributed Estimation and Learning* (`arXiv:2306.15865v1`, Sections `\label{sec
 
 ## Source correspondence
 
-From `linear_updates.tex` (`arXiv:2306.15865v1`):
+From `linear_updates.tex` (`arXiv:2306.15865v5`):
 
 - Section `\label{sec:MVUE}` (lines 387--433) and Subsection
   `\label{proof:theorem:cop_min_var_unbiased_estimation_signal}` (lines 688--736).

@@ -24,15 +24,15 @@ Stavrou, and Marios Kountouris, *Computation of Rate-Distortion-Perception Funct
 $f$-Divergence Perception Constraints* (`arXiv:2305.04604v1`), proved under standard Lean axioms
 on canonical `PMF X` and discrete channels `X → PMF X`:
 
-- **Lemma 1** (`\label{lemma: Minimization_Conditions}`, `man_v7_ISIT.tex:230-251`):
+- **Lemma 1** (Section III, `man_v7_ISIT.tex:230-251`):
   double-minimization representation (`fRdpf_eq_doubleMinObj`, `fRdpf_eq_sInf_doubleMinObj`),
   optimal marginal $q_{\hat{x}} = Q_{\hat{x}}$ (`doubleMinObj_inducedMarginal_le`,
   `doubleMinObj_eq_inducedMarginal_iff`), and optimal tilted channel $Q_{\hat{x}|x}$ over all
   finite-divergence channels (`doubleMinObj_eq_dualReducedObj_add`, `doubleMinObj_tiltedChannel_le`,
   `doubleMinObj_eq_tiltedChannel_iff`).
-- **Corollary 1** (`\label{cor: Minimization Conditions}`, `man_v7_ISIT.tex:257-272`):
+- **Corollary 1** (Section III, `man_v7_ISIT.tex:257-272`):
   reduced dual reformulation (`fRdpf_eq_dualReducedObj`, `fRdpf_eq_sInf_dualReducedObj`).
-- **Lemma 2** (`\label{lemma: opt_condition_q}`, `man_v7_ISIT.tex:322-332`):
+- **Lemma 2** (Section III, `man_v7_ISIT.tex:322-332`):
   Karush–Kuhn–Tucker optimality condition $c(\hat{x}) \le 1$ with equality on
   $\mathrm{supp}(q_{\hat{x}})$ (`scalingFactor_eq_one_of_le_one`,
   `lagrangianObj_tiltedChannel_le_of_scalingFactor_le_one`,

@@ -1285,4 +1285,20 @@ theorem lemma_6_counterexample :
     linarith
   linarith
 
+/-- Same concrete counterexample written directly with the literal `main.tex:303` Eq. (19)
+exponents `1 / p`, `p`, and `p - 1` (at `d = 2, p = 10, r = 11, m = 256, φ = |0⟩`). -/
+theorem lemma_6_counterexample_literal :
+    let d : ℕ := 2
+    let m : ℕ := 256
+    let p : ℝ := 10
+    let r : ℝ := 11
+    let φ : EuclideanSpace ℂ (Fin 2) := EuclideanSpace.single 0 1
+    ¬ (∫ U : Fin m → Matrix.unitaryGroup (Fin d) ℂ, randomizingDeviation p φ U
+          ∂(Measure.pi fun _ : Fin m => unitaryHaarMeasure d) ≤
+        ((d : ℝ) ^ (1 / p) / (m : ℝ) ^ p +
+          r / ((m : ℝ) ^ (p - 1) * (d : ℝ) ^ (1 / p))) ^ (1 / r)) := by
+  have h := lemma_6_counterexample
+  norm_num at h ⊢
+  exact h
+
 end Papers.arxiv_2301_02988

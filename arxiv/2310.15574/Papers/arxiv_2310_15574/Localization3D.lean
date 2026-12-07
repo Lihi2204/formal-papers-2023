@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meng Hua, Guangji Chen, Kaitao Meng,
    Shaodan Ma, Chau Yuen, Hing Cheung So, "3D Multi-Target Localization Via Intelligent
-   Reflecting Surface: Protocol and Analysis", arXiv:2310.15574 (v1),
-   https://arxiv.org/abs/2310.15574v1. Original paper copyright (c) 2023 the author(s), licensed
+   Reflecting Surface: Protocol and Analysis", arXiv:2310.15574 (v2),
+   https://arxiv.org/abs/2310.15574v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original

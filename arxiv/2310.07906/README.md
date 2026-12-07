@@ -1,5 +1,7 @@
 # Power Tracking Control of Heterogeneous Populations of TCLs with Partially Measured States (`arXiv:2310.07906v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhenhe Zhang, Jun Zheng, and Guchuan Zhu, *Power Tracking Control of Heterogeneous Populations of TCLs with Partially Measured States* (`arXiv:2310.07906v1`, 2023; IEEE Access, 2024). All definitions, lemmas, propositions, theorems, remarks, and joint non-vacuity witnesses are formalized in `Papers.arxiv_2310_07906` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms or `megatheorem` imports.
 
 ## Source & Attribution

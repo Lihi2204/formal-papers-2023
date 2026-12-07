@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 This module proves rollout cost continuity and uniform bounds (`C_max`), the deterministic
 truncation-horizon bias bound `e₅`, and defines the Frobenius policy-sphere measure and its
-canonical Euclidean isomorphism from Section 6.7 of `arXiv:2303.08431v1`.
+canonical Euclidean isomorphism from Section 6.7 of `arXiv:2303.08431v5`.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ canonical Euclidean isomorphism from Section 6.7 of `arXiv:2303.08431v1`.
 
 ## Source correspondence
 
-* `arxiv.tex`, Section 6.7 (`\label{eq:C_max}`, `arxiv.tex:1291--1312`), `arXiv:2303.08431v1`.
+* `arxiv.tex`, Section 6.7 (`\label{eq:C_max}`, `arxiv.tex:1291--1312`), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

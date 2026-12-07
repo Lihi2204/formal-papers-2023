@@ -1,8 +1,10 @@
 # Arithmetic Properties Modulo Powers of 2 for Overpartition $k$-Tuples with Odd Parts
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Manjil P. Saikia, Abhishek Sarma, and James A. Sellers,
 *Arithmetic properties modulo powers of $2$ for overpartition $k$-tuples with odd parts*,
-`arXiv:2312.12011v1` (`main.tex`).
+`arXiv:2312.12011v2` (`main.tex`).
 
 All compiled definitions, constructions, lemmas, propositions, and theorems in
 `main.tex` are formalized unconditionally in `namespace Papers.arxiv_2312_12011`
@@ -16,7 +18,7 @@ congruences (as noted in Section 8 Remark 8.2).
 
 - **Title:** Arithmetic properties modulo powers of $2$ for overpartition $k$-tuples with odd parts
 - **Authors:** Manjil P. Saikia, Abhishek Sarma, James A. Sellers
-- **Source:** [arXiv:2312.12011](https://arxiv.org/abs/2312.12011) (`arXiv:2312.12011v1`, math.NT, 2023)
+- **Source:** [arXiv:2312.12011](https://arxiv.org/abs/2312.12011) (`arXiv:2312.12011v2`, math.NT, 2023)
 - **License:** CC0 1.0 Universal Public Domain Dedication (`CC0-1.0`) —
   [license summary](https://creativecommons.org/publicdomain/zero/1.0/) and
   [legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode)
@@ -98,7 +100,7 @@ Reusable paper-independent theory added to `PaperLib/`:
 
 ## Formalization Notes
 
-1. **Counterexample to Conjecture 8.1 (`main.tex:906–917`, `arXiv:2312.12011v1`)**:
+1. **Counterexample to Conjecture 8.1 (`main.tex:906–917`, `arXiv:2312.12011v2`)**:
    The fourth congruence of Conjecture 8.1 (`main.tex:912`) asserts
    $\overline{OPT}_{2^i r}(8n + 4) \equiv 0 \pmod{2^{2i + 4}}$ for all $i \ge 1$, $n \ge 0$, and odd
    $r$. At $i = 1, r = 1, n = 0$, the exact value is $\overline{OPT}_2(4) = 32 \not\equiv 0 \pmod{64}$
@@ -108,14 +110,14 @@ Reusable paper-independent theory added to `PaperLib/`:
    `Papers.arxiv_2312_12011.conjecture_conj2i_nonvacuity`. Note that this is an open conjecture
    in Section 8 rather than a theorem, so no downstream theorem depends on it; Section 8
    Remark 8.2's first and fifth congruences are proved unconditionally.
-2. **Sign notation in Section 5 (Theorem 2.5 Part 2, `main.tex:736,754`, `arXiv:2312.12011v1`)**:
+2. **Sign notation in Section 5 (Theorem 2.5 Part 2, `main.tex:736,754`, `arXiv:2312.12011v2`)**:
    In the intermediate induction identities Equations (43) and (47),
    $(-1)^{\pm \delta (p - 1)/3}$ represents $(-1)^{\delta ((\pm p - 1)/3)} = (-1)^{2\delta r_0(p)} = 1$,
    where $r_0(p) = (\pm p - 1)/6 \in \mathbb{Z}$ is the Cui--Gu pivot. Both sides of
    Equations (43) and (47) carry $(-1)^\alpha 6 f_1 f_2$ /
    $(-1)^\alpha 6 f_p f_{2p}$ in `(ZMod 8)⟦X⟧`, and Theorem 2.5 (Part 2) holds
    as stated.
-3. **Intermediate series indices in Section 7 (Theorem 2.11, `main.tex:862,866,870`, `arXiv:2312.12011v1`)**:
+3. **Intermediate series indices in Section 7 (Theorem 2.11, `main.tex:862,866,870`, `arXiv:2312.12011v2`)**:
    The intermediate modulo-$16$ odd-part expressions written as $8 f_{32}$, $8 f_{16}$, and $8 f_2^3$
    in the proof of Theorem 2.11 come from evaluating $\sum_{n \ge 0} \overline{OPT}_4(n) q^n
    = 1 + 8 q f_8^3 \pmod{16}$ (`oddOverpartitionMultiSeries_four_zmod_sixteen`), which yields

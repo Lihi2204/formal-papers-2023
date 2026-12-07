@@ -1,5 +1,7 @@
 # Warped Product Quasi Bi-Slant Submanifolds of Kähler Manifolds (`arXiv:2309.07603`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified during the formalization of *Warped product Quasi Bi-slant Submanifolds of Kaehler Manifolds* by Mehraj Ahmad Lone and Prince Majeed (`arXiv:2309.07603v1`, submitted 2023-09-14, `quasi_bislant.tex`), together with compiling genuine-carrier counterexamples in [`Counterexamples.lean`](Papers/arxiv_2309_07603/Counterexamples.lean) and amended statements in `Papers.arxiv_2309_07603`.

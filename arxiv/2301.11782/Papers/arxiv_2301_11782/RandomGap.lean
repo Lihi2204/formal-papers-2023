@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frederik Broucke, Athanasios Kouroupis,
    Karl-Mikael Perfekt, "A note on Bohr’s theorem for Beurling integer systems",
-   arXiv:2301.11782, https://arxiv.org/abs/2301.11782v1, DOI:
+   arXiv:2301.11782, https://arxiv.org/abs/2301.11782v3, DOI:
    https://doi.org/10.1007/s00208-023-02756-x. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

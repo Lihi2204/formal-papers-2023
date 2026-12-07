@@ -742,32 +742,77 @@ theorem not_exists_literal_product_ratio_le {lam gam : ℕ → ℂ}
   linarith [ge_of_tendsto hlim (Eventually.of_forall fun l ↦ (hlow l).trans (hpow l))]
 
 /-- Disproof of literal necessity for positive strictly increasing radial sequences: there exist
-strictly increasing radial sequences `r, s : ℕ → ℝ` in `Set.Ioo (0 : ℝ) 1` satisfying
+disjoint strictly increasing radial sequences `r, s : ℕ → ℝ` in `Set.Ioo (0 : ℝ) 1` satisfying
 `IsTensorCarlesonSeq (fun k ↦ (r k : ℂ)) (fun l ↦ (s l : ℂ))` for which no `c ∈ Set.Ioo (0 : ℝ) 1`
 satisfies `(1 - ‖(r k : ℂ) * (s (l + 1) : ℂ)‖) / (1 - ‖(r k : ℂ) * (s l : ℂ)‖) ≤ c` for all
 `k, l : ℕ`. -/
 theorem exists_pos_strictMono_isTensorCarlesonSeq_not_literal_ratio :
     ∃ r s : ℕ → ℝ, (∀ k : ℕ, r k ∈ Ioo (0 : ℝ) 1) ∧ (∀ l : ℕ, s l ∈ Ioo (0 : ℝ) 1) ∧
       StrictMono r ∧ StrictMono s ∧
+      Disjoint (Set.range r) (Set.range s) ∧
       IsTensorCarlesonSeq (fun k : ℕ ↦ (r k : ℂ)) (fun l : ℕ ↦ (s l : ℂ)) ∧
       ¬ ∃ c ∈ Ioo (0 : ℝ) 1, ∀ k l : ℕ,
         (1 - ‖(r k : ℂ) * (s (l + 1) : ℂ)‖) / (1 - ‖(r k : ℂ) * (s l : ℂ)‖) ≤ c := by
-  let r : ℕ → ℝ := fun k ↦ 1 - (1 / 8 : ℝ) ^ (k + 1)
+  let r : ℕ → ℝ := fun k ↦ 1 - (1 / 2 : ℝ) ^ (k + 1)
+  let s : ℕ → ℝ := fun l ↦ 1 - (1 / 3 : ℝ) ^ (l + 1)
   have hr_mem : ∀ k : ℕ, r k ∈ Ioo (0 : ℝ) 1 := fun k ↦ by
-    have hpos : 0 < (1 / 8 : ℝ) ^ (k + 1) := by positivity
-    have hle : (1 / 8 : ℝ) ^ (k + 1) ≤ 1 / 8 := by
-      simpa using pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1 / 8) (by norm_num)
-        (Nat.succ_pos k)
+    have hpos : 0 < (1 / 2 : ℝ) ^ (k + 1) := by positivity
+    have hlt : (1 / 2 : ℝ) ^ (k + 1) < 1 :=
+      pow_lt_one₀ (by norm_num) (by norm_num) (Nat.succ_ne_zero k)
     exact ⟨by dsimp [r]; linarith, by dsimp [r]; linarith⟩
+  have hs_mem : ∀ l : ℕ, s l ∈ Ioo (0 : ℝ) 1 := fun l ↦ by
+    have hpos : 0 < (1 / 3 : ℝ) ^ (l + 1) := by positivity
+    have hlt : (1 / 3 : ℝ) ^ (l + 1) < 1 :=
+      pow_lt_one₀ (by norm_num) (by norm_num) (Nat.succ_ne_zero l)
+    exact ⟨by dsimp [s]; linarith, by dsimp [s]; linarith⟩
   have hr_mono : StrictMono r := strictMono_nat_of_lt_succ fun k ↦
     sub_lt_sub_left
       (pow_lt_pow_right_of_lt_one₀ (by norm_num) (by norm_num) (Nat.lt_succ_self (k + 1))) 1
-  have heq_dyad : (fun k : ℕ ↦ (r k : ℂ)) = Complex.dyadicBlaschkeSeq :=
-    funext fun k ↦ (Complex.dyadicBlaschkeSeq_apply k).symm
-  have htc : IsTensorCarlesonSeq (fun k : ℕ ↦ (r k : ℂ)) (fun l : ℕ ↦ (r l : ℂ)) :=
-    heq_dyad ▸ ⟨Complex.isUniformlySeparatedSeq_dyadicBlaschkeSeq,
-      Complex.isUniformlySeparatedSeq_dyadicBlaschkeSeq⟩
-  exact ⟨r, r, hr_mem, hr_mem, hr_mono, hr_mono, htc, fun ⟨c, hc, hle⟩ ↦
+  have hs_mono : StrictMono s := strictMono_nat_of_lt_succ fun l ↦
+    sub_lt_sub_left
+      (pow_lt_pow_right_of_lt_one₀ (by norm_num) (by norm_num) (Nat.lt_succ_self (l + 1))) 1
+  have hdisj : Disjoint (Set.range r) (Set.range s) := by
+    rw [Set.disjoint_left]
+    rintro _ ⟨k, rfl⟩ ⟨l, hkl⟩
+    have heq : (1 / 2 : ℝ) ^ (k + 1) = (1 / 3 : ℝ) ^ (l + 1) := by
+      dsimp [r, s] at hkl; linarith
+    have hreal : ((3 ^ (l + 1) : ℕ) : ℝ) = ((2 ^ (k + 1) : ℕ) : ℝ) := by
+      push_cast
+      rw [one_div_pow, one_div_pow, one_div, one_div, inv_inj] at heq
+      exact heq.symm
+    have hnat : 3 ^ (l + 1) = 2 ^ (k + 1) := Nat.cast_inj.mp hreal
+    have hodd : ∀ n : ℕ, 3 ^ n % 2 = 1 := fun n ↦ by
+      induction n with | zero => rfl | succ n ih => rw [pow_succ, Nat.mul_mod, ih]
+    have heven : 2 ^ (k + 1) % 2 = 0 := by rw [pow_succ]; omega
+    have hmod := congrArg (· % 2) hnat
+    rw [hodd (l + 1), heven] at hmod
+    exact one_ne_zero hmod
+  have hr_ball : ∀ k : ℕ, ((r k : ℂ)) ∈ ball (0 : ℂ) 1 := fun k ↦ by
+    rw [mem_ball_zero_iff, Complex.norm_of_nonneg (hr_mem k).1.le]
+    exact (hr_mem k).2
+  have hs_ball : ∀ l : ℕ, ((s l : ℂ)) ∈ ball (0 : ℂ) 1 := fun l ↦ by
+    rw [mem_ball_zero_iff, Complex.norm_of_nonneg (hs_mem l).1.le]
+    exact (hs_mem l).2
+  have hrat_r : ∀ k : ℕ, (1 - ‖(r (k + 1) : ℂ)‖) / (1 - ‖(r k : ℂ)‖) ≤ 1 / 2 := fun k ↦ by
+    rw [Complex.norm_of_nonneg (hr_mem (k + 1)).1.le, Complex.norm_of_nonneg (hr_mem k).1.le]
+    have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ (k + 1) := by positivity
+    have h1 : 1 - r (k + 1) = (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ (k + 1) := by
+      dsimp [r]; rw [pow_succ']; ring
+    have h2 : 1 - r k = (1 / 2 : ℝ) ^ (k + 1) := by dsimp [r]; ring
+    rw [h1, h2, mul_div_cancel_right₀ (1 / 2 : ℝ) hpos.ne']
+  have hrat_s : ∀ l : ℕ, (1 - ‖(s (l + 1) : ℂ)‖) / (1 - ‖(s l : ℂ)‖) ≤ 1 / 3 := fun l ↦ by
+    rw [Complex.norm_of_nonneg (hs_mem (l + 1)).1.le, Complex.norm_of_nonneg (hs_mem l).1.le]
+    have hpos : (0 : ℝ) < (1 / 3 : ℝ) ^ (l + 1) := by positivity
+    have h1 : 1 - s (l + 1) = (1 / 3 : ℝ) * (1 / 3 : ℝ) ^ (l + 1) := by
+      dsimp [s]; rw [pow_succ']; ring
+    have h2 : 1 - s l = (1 / 3 : ℝ) ^ (l + 1) := by dsimp [s]; ring
+    rw [h1, h2, mul_div_cancel_right₀ (1 / 3 : ℝ) hpos.ne']
+  have htc : IsTensorCarlesonSeq (fun k : ℕ ↦ (r k : ℂ)) (fun l : ℕ ↦ (s l : ℂ)) :=
+    ⟨Complex.isUniformlySeparatedSeq_of_one_sub_norm_succ_div_le hr_ball
+        ⟨by norm_num, by norm_num⟩ hrat_r,
+      Complex.isUniformlySeparatedSeq_of_one_sub_norm_succ_div_le hs_ball
+        ⟨by norm_num, by norm_num⟩ hrat_s⟩
+  exact ⟨r, s, hr_mem, hs_mem, hr_mono, hs_mono, hdisj, htc, fun ⟨c, hc, hle⟩ ↦
     not_exists_literal_product_ratio_le htc.mem_ball_left htc.mem_ball_right hc hle⟩
 
 /-- Repaired pair-injectivity: if `lam : ℕ → ℂ` and `gam : ℕ → ℂ` are injective, then the Cartesian

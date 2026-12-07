@@ -115,6 +115,7 @@ theorem ThreeDM2Instance.wellFormed_iff {inst : ThreeDM2Instance} :
 /-- `wellFormedBool` decides `ThreeDM2Instance.WellFormed`. -/
 theorem ThreeDM2Instance.wellFormedBool_eq_true_iff (inst : ThreeDM2Instance) :
     inst.wellFormedBool = true ↔ inst.WellFormed := by
+  rcases inst with ⟨r, sets, p⟩
   simp [wellFormedBool, WellFormed, validTripleBool_eq_true_iff, List.all_eq_true, List.mem_range]
 
 /-- A matching (set packing) in a `ThreeDM2Instance` is a collection of set indices whose triples

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Kagey, William Keehn, "Counting
-   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v1),
-   https://arxiv.org/abs/2311.13072v1. Original paper copyright (c) 2023 the author(s), licensed
+   tilings of the $n \times m$ grid, cylinder, and torus", arXiv:2311.13072 (v2),
+   https://arxiv.org/abs/2311.13072v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.GroupTheory.Index
 # Cylinder Tiling Sequences and Illustrations (Appendices A.3 and B.3)
 
 This module formalizes Appendices A.3 and B.3 of Peter Kagey and William Keehn,
-*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v1`), under
+*Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v2`), under
 standard Lean axioms:
 
 1. **Closed-form fixed-point evaluators and canonical-witness reductions** (`cylFxptOne`,
@@ -62,7 +62,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `Subsections/Tables/nXmCyl.tex` (`arXiv:2311.13072v1`):
+- `Subsections/Tables/nXmCyl.tex` (`arXiv:2311.13072v2`):
   - Proposition A.3.1.1, OEIS A368253 (`nXmCyl.tex:21-48`):
     `cylCountD4D4`, `prop_nXmCyl_rr_f_rr_f`.
   - Proposition A.3.1.2, OEIS A368254 (`nXmCyl.tex:49-73`):
@@ -88,12 +88,12 @@ standard Lean axioms:
   - Proposition A.3.5.1, OEIS A368264 (`nXmCyl.tex:322-346`):
     `cylCountBotBot`, `prop_nXmCyl_id_id`.
 - `Subsections/AppendixIllustrations/nXmCyl.tex`
-  (`arXiv:2311.13072v1`, `nXmCyl.tex:1-94`, Illustrations B.3.1.1–B.3.5.1):
+  (`arXiv:2311.13072v2`, `nXmCyl.tex:1-94`, Illustrations B.3.1.1–B.3.5.1):
   `counterexample_illus_nXmCyl_rr_f_id_2x2`, `illustrations_B_3_counts`.
 
 ## Formalization Notes
 
-In Appendix B.3, Illustration B.3.1.5 (`arXiv:2311.13072v1`,
+In Appendix B.3, Illustration B.3.1.5 (`arXiv:2311.13072v2`,
 `Subsections/AppendixIllustrations/nXmCyl.tex:35-41`), the caption
 states that there are $20$ tilings of the $2 \times 2$ cylinder up to $D_4 = \langle r^2, f \rangle$
 when $\mathcal{O}^{D_4}_{\mathbbm{1}} = 1$, whereas Proposition A.3.1.5 (row $2$, column $2$ of

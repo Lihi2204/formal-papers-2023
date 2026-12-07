@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. S. C. Prentice, "Enhancing the accuracy
-   of the Taylor polynomial by determining the remainder term", arXiv:2302.09216 (v1),
-   https://arxiv.org/abs/2302.09216v1. Original paper copyright (c) 2023 the author(s), licensed
+   of the Taylor polynomial by determining the remainder term", arXiv:2302.09216 (v4),
+   https://arxiv.org/abs/2302.09216v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalizes the global Lagrange branch existence, piecewise strict Lagrange selection, and
 quantitative initial-value root verification at `x_z = 1.0005` for `y₁(x) = exp(x / 5) sin x`
-on `[1, 10]` (`x₀ = 1`) in Section 4.1 of `arXiv:2302.09216v1` (`prentice_jsc_arxiv.tex:160-231`).
+on `[1, 10]` (`x₀ = 1`) in Section 4.1 of `arXiv:2302.09216v4` (`prentice_jsc_arxiv.tex:160-231`).
 
 ## Main declarations (`Papers.arxiv_2302_09216`)
 

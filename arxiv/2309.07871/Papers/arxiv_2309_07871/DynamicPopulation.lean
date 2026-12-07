@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feras Al Taha, Kiran Rokade, and Francesca
    Parise, "Gradient Dynamics in Linear Quadratic Network Games with Time-Varying Connectivity
-   and Population Fluctuation", arXiv:2309.07871 (v1), https://arxiv.org/abs/2309.07871. Original
+   and Population Fluctuation", arXiv:2309.07871 (v2), https://arxiv.org/abs/2309.07871. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Probability.Independence.Integration
 # Linear Quadratic Games over Dynamic Populations: Convergence and $\varepsilon$-Nash Guarantees
 
 This module formalizes Section 4 (`\label{sec:dyn_pop}`) and Appendix 7.3–7.4 of Al Taha, Rokade,
-and Parise (`arXiv:2309.07871v1`), analyzing projected gradient play when players randomly enter
+and Parise (`arXiv:2309.07871v2`), analyzing projected gradient play when players randomly enter
 and leave the game at each iteration:
 
 1. **Diagonal participation matrices $P^k \in \{0, 1\}^{N \times N}$ and $\bar{P}$**:
@@ -66,7 +66,7 @@ and leave the game at each iteration:
 
 ## Source correspondence
 
-Anchored to `ms.tex` (`arXiv:2309.07871v1`):
+Anchored to `ms.tex` (`arXiv:2309.07871v2`):
 
 * Section 4 participation matrices: `IsDiagIndicatorMatrix`, `isDiagIndicatorMatrix_def`,
   `isDiagIndicatorMatrix_iff`, `IsDiagPosProbMatrix`, `isDiagPosProbMatrix_def`,

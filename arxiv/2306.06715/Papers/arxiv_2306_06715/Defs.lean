@@ -12,12 +12,13 @@ module
 
 public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 public import Mathlib.Probability.Independence.Basic
-public import Papers.arxiv_2306_06715.UsefulBounds
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Papers.arxiv_2306_06715.UsefulBounds
 
 /-!
 # System Model, FedDec Algorithm, and Standing Assumptions

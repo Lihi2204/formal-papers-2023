@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florent Barret, Niccolò Torri,
    "Hydrodynamic limit of the Schelling model with spontaneous Glauber and Kawasaki dynamics",
-   arXiv:2302.09866v2, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
+   arXiv:2302.09866v4, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 # Spatial Gradient Estimates for the Damped Heat Semigroup and Mild Solutions
 
 Re-exports the damped periodic heat semigroup (`TorusDampedSemigroup`) and Duhamel modulus of
-continuity (`DuhamelModulus`) APIs for the Schelling hydrodynamic limit PDE (`arXiv:2302.09866v2`),
+continuity (`DuhamelModulus`) APIs for the Schelling hydrodynamic limit PDE (`arXiv:2302.09866v4`),
 and establishes spatial Fréchet differentiability, directional-derivative commutation, `C^1`
 regularity, and `O(√(t / γ))` gradient bounds under standard Lean axioms.
 

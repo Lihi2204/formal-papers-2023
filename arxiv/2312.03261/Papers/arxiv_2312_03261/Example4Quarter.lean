@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
 This module formalizes the quarter-rational (`r = 1 / 4`) closed-form hypergeometric identity
 (in terms of canonical `Complex.hypergeometric1F2`) in Example 4 of Alexey Kuznetsov,
-*Series expansions for the Riemann zeta function* (`arXiv:2312.03261v1`), working under
+*Series expansions for the Riemann zeta function* (`arXiv:2312.03261v2`), working under
 standard Lean axioms.
 
 ## Main declarations
@@ -35,7 +35,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 2, Example 4 (lines 531–540) of `arXiv:2312.03261v1`.
+* Section 2, Example 4 (lines 531–540) of `arXiv:2312.03261v2`.
 -/
 
 public section

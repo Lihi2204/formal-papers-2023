@@ -1,6 +1,8 @@
-# Formalization of *Embeddings and hyperplanes of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v1`)
+# Formalization of *Embeddings and hyperplanes of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v2`)
 
-Lean 4 (`v4.36.0`) formalization of Antonio Pasini's paper *Embeddings and hyperplanes of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (title in `main.tex`: *Embeddings and hyperplanes of the Lie geometry $A_{n,\{1,n\}}(\mathbb{F})$*, `arXiv:2306.17079v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Antonio Pasini's paper *Embeddings and hyperplanes of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (title in `main.tex`: *Embeddings and hyperplanes of the Lie geometry $A_{n,\{1,n\}}(\mathbb{F})$*, `arXiv:2306.17079v2`).
 
 All definitions, intermediate lemmas, propositions, main theorems, corollaries, open-conjecture predicates and implications, sharp repairs, and counterexample witnesses are formalized in `namespace Papers.arxiv_2306_17079` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms. Five source statement discrepancies requiring small-field, maximality, or characteristic hypotheses are documented in [Formalization Notes](#formalization-notes) together with formal counterexample witnesses and sharp repairs.
 
@@ -9,7 +11,7 @@ All definitions, intermediate lemmas, propositions, main theorems, corollaries, 
 - **Title**: *Embeddings and hyperplanes of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (compiled title in `main.tex`: *Embeddings and hyperplanes of the Lie geometry $A_{n,\{1,n\}}(\mathbb{F})$*)
 - **Author(s)**: Antonio Pasini
 - **Copyright**: Copyright © 2023 Antonio Pasini (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.17079 (`arXiv:2306.17079v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2306.17079 (`arXiv:2306.17079v2`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ All definitions, intermediate lemmas, propositions, main theorems, corollaries, 
 - **Axioms**: Every theorem and counterexample in `Papers.arxiv_2306_17079` uses only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Universe generality**: `PointHyperplaneFlag n F` lives in `Type u` when `F : Type u`. Relative and absolute universality, as well as the paper's three open conjectures (Conjecture 1.3, Conjecture 1.4, Conjecture 6.3), are defined over `Type u` and bridged in `ConjectureImplications.lean` to arbitrary division-ring and module universes via universe-shrinking (`exists_embeddingIso_type_u`) and `ULift` transport (`exists_embeddingIso_ulift`).
 - **Open conjectures**: Conjectures 1.3, 1.4, and 6.3 are represented as explicit `Prop` definitions (`NaturalEmbeddingAbsolutelyUniversalConjecture`, `UnifiedEmbeddingRelativelyUniversalConjecture`, `PolarizedEmbeddingsClassificationConjecture`) rather than axioms; the deduction Conjecture 6.3 → Conjecture 1.4 is proved unconditionally under standard Lean axioms (`unifiedRelUnivConjecture_of_polarized` and `isRelUnivUniv_unified_of_polarized`).
-- **Statement repairs**: Five auxiliary statements/remarks in `arXiv:2306.17079v1` omit edge-case hypotheses (the weight remark for $\mathbb{F}_4$, maximality of geometric hyperplanes on $(2, \mathbb{F}_2)$ affecting Proposition 1.5 and Proposition 2.3/Remark 4, and $\mathrm{char}(\mathbb{F}) \neq 2$ for the converse of Lemma 6.1). All five are witnessed by formal counterexamples and repaired sharply; see [Formalization Notes](#formalization-notes).
+- **Statement repairs**: Five auxiliary statements/remarks in `arXiv:2306.17079v2` omit edge-case hypotheses (the weight remark for $\mathbb{F}_4$, maximality of geometric hyperplanes on $(2, \mathbb{F}_2)$ affecting Proposition 1.5 and Proposition 2.3/Remark 4, and $\mathrm{char}(\mathbb{F}) \neq 2$ for the converse of Lemma 6.1). All five are witnessed by formal counterexamples and repaired sharply; see [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -65,17 +67,17 @@ All public declarations live in `namespace Papers.arxiv_2306_17079`:
 ## Formalization Notes
 
 All main theorems of Antonio Pasini, *Embeddings and hyperplanes of the Lie incidence geometry
-$A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v1`) — Theorem 1.6, Corollary 1.7, Theorem 1.8,
+$A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v2`) — Theorem 1.6, Corollary 1.7, Theorem 1.8,
 Corollary 1.9, Theorem 2.1, Proposition 4.1, and Theorem 6.2 — hold under their stated hypotheses
 (using the corrected form of Lemma 6.1 and Propositions 1.5 and 2.3 where applicable) and are proved
 under standard Lean axioms. Five auxiliary statements and inline remarks in `main.tex`
-(`arXiv:2306.17079v1`) require small-field, maximality, or characteristic hypotheses as documented
+(`arXiv:2306.17079v2`) require small-field, maximality, or characteristic hypotheses as documented
 below, with formal counterexample witnesses and sharp repairs committed in
 `Papers/arxiv_2306_17079/`.
 
 ### 1. Section 2.2 (`main.tex:248`) — Inline Weight Remark for Quotient Exponents
 
-- **Source statement (`arXiv:2306.17079v1`, `main.tex:248`)**: The parenthetical example states
+- **Source statement (`arXiv:2306.17079v2`, `main.tex:248`)**: The parenthetical example states
   that if $X \in \mathfrak{M}^{[+]}(\mathbb{F})$ contains $k \cdot \mathrm{id}_{\mathbb{F}}$ for
   $0 \le k < |\mathbb{F}|$, then $k = w(X)$.
 - **Discrepancy**: Over $\mathbb{F}_4$ (`GaloisField 2 2`, cardinality $4$) with $k = 2 < 4$, the
@@ -91,7 +93,7 @@ below, with formal counterexample witnesses and sharp repairs committed in
 
 ### 2. Section 1.3 (`main.tex:175`) — Maximality of Geometric Hyperplanes for $(n, \mathbb{F}) = (2, \mathbb{F}_2)$
 
-- **Source statement (`arXiv:2306.17079v1`, `main.tex:175`)**: States without restriction on
+- **Source statement (`arXiv:2306.17079v2`, `main.tex:175`)**: States without restriction on
   $(n, \mathbb{F})$ that all geometric hyperplanes of $A_{n,\{1,n\}}(\mathbb{F})$ are maximal
   subspaces (citing [Pas, Theorem 1.5]).
 - **Discrepancy**: On $(n, \mathbb{F}) = (2, \mathbb{F}_2)$ (`ZMod 2`), the 9-flag subset
@@ -112,7 +114,7 @@ below, with formal counterexample witnesses and sharp repairs committed in
 
 ### 3. Section 1.3, Proposition 1.5 (`main.tex:177–179`) — Preimages of Projective Hyperplanes
 
-- **Source statement (`arXiv:2306.17079v1`, `main.tex:177–179`)**: Claims that for every projective
+- **Source statement (`arXiv:2306.17079v2`, `main.tex:177–179`)**: Claims that for every projective
   embedding $\varepsilon$ of $A_{n,\{1,n\}}(\mathbb{F})$, the hyperplanes arising from $\varepsilon$
   are precisely the $\varepsilon$-preimages of projective hyperplanes.
 - **Discrepancy**: Proposition 1.5 relies on maximality of geometric hyperplanes (`main.tex:175`) and
@@ -129,7 +131,7 @@ below, with formal counterexample witnesses and sharp repairs committed in
 
 ### 4. Section 2.3.2, Proposition 2.3 (`main.tex:296–299`) and Remark 4 (`main.tex:655–658`)
 
-- **Source statements (`arXiv:2306.17079v1`, `main.tex:296–298`, `655–658`)**: Proposition 2.3
+- **Source statements (`arXiv:2306.17079v2`, `main.tex:296–298`, `655–658`)**: Proposition 2.3
   states unconditionally that for a quotient-defining subspace $K$ of $\varepsilon$, a hyperplane
   $\mathcal{H}$ of $\Gamma$ arises from $\varepsilon/K$ if and only if $\mathcal{H}$ arises
   from $\varepsilon$ and $K \le \langle \varepsilon(\mathcal{H}) \rangle$. Remark 4 (Sentence 1)
@@ -172,7 +174,7 @@ below, with formal counterexample witnesses and sharp repairs committed in
 
 ### 5. Section 6, Lemma 6.1 (`main.tex:633–637`) — Characteristic-2 Converse
 
-- **Source statement (`arXiv:2306.17079v1`, `main.tex:633–637`)**: States without restriction on
+- **Source statement (`arXiv:2306.17079v2`, `main.tex:633–637`)**: States without restriction on
   $\mathrm{char}(\mathbb{F})$ that $[S]$ defines a quotient of $\varepsilon_{\mathrm{nat}}$ only if
   every matrix in $S \setminus \{O\}$ has rank at least $3$.
 - **Discrepancy**: The forward implication holds for all $\sigma$ and all fields

@@ -1,5 +1,7 @@
 # Isomorphism Classes of Idempotent Evolution Algebras (`arXiv:2310.12368v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Yangjiang Wei and Yi Ming Zou**, *"Isomorphism classes of idempotent
 evolution algebras"*, `arXiv:2310.12368v1` (*Linear Algebra and its Applications*, 2023, DOI:
 https://doi.org/10.1016/j.laa.2023.06.006), proved under standard Lean axioms (`propext`,

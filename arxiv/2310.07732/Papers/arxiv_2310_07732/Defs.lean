@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shelby Cox, Mark Curiel, "The tropical
-   polytope is the set of all weighted tropical Fermat-Weber points", arXiv:2310.07732v1,
+   polytope is the set of all weighted tropical Fermat-Weber points", arXiv:2310.07732v2,
    https://arxiv.org/abs/2310.07732. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Quotient.Basic
 
 This module formalizes Section 2 (`sec:background`) of Shelby Cox and Mark Curiel,
 *The tropical polytope is the set of all weighted tropical Fermat–Weber points*
-(`arXiv:2310.07732v1`, under standard Lean axioms):
+(`arXiv:2310.07732v2`, under standard Lean axioms):
 
 1. **Tropical Projective Torus and Zero-Sum Hyperplane**:
    `onesSubmodule`, `TropProjTorus`, `toTropProjTorus`, the canonical linear equivalence

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanshen Xiao, Jun Wan, Srinivas Devadas,
    "Geometry of Sensitivity: Twice Sampling and Hybrid Clipping in Differential Privacy with
-   Optimal Gaussian Noise and Application to Deep Learning", arXiv:2309.02672 (v1),
-   https://arxiv.org/abs/2309.02672v1. Original paper copyright (c) 2023 the author(s), licensed
+   Optimal Gaussian Noise and Application to Deep Learning", arXiv:2309.02672 (v2),
+   https://arxiv.org/abs/2309.02672v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Probability.Moments.Variance
 # Measure-Theoretic Twice Sampling and Hybrid Clipping Mechanisms
 
 Measure-theoretic mechanisms, Rényi DP amplification bounds, and Gaussian noise variance
-identities for Sections 5.2 and 5.4 and Appendices I and J (`arXiv:2309.02672v1`) under standard
+identities for Sections 5.2 and 5.4 and Appendices I and J (`arXiv:2309.02672v2`) under standard
 Lean axioms: Algorithm 2 / Theorem 5.4 (`inputSubsampleMech`, `twiceSamplingMech`,
 `twiceSamplingClippedMech`, `isRenyiDP_inputSubsampleMech`, `isRenyiDP_twiceSamplingMech`) and
 Theorem 5.6 / Algorithms 3–4 (`anisoCoordSamplingMech`, `hybridClip`, `hybridTwiceSamplingMech`,

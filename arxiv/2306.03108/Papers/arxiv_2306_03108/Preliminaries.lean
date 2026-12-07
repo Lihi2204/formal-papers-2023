@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Rossafi, Fakhr-dine Nhari, Abdeslam
    Touri, "Continuous generalized atomic subspaces for operators in Hilbert spaces",
-   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v1. Original paper copyright (c) 2023 the
+   arXiv:2306.03108, https://arxiv.org/abs/2306.03108v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import PaperLib.Analysis.InnerProductSpace.DouglasFactorization
 
 This module formalizes the operator-theoretic preliminaries from Section 1 of Mohamed Rossafi,
 Fakhr-dine Nhari, and Abdeslam Touri, *"Continuous generalized atomic subspaces for operators in
-Hilbert spaces"* (`arXiv:2306.03108v1`) under standard Lean axioms, together with closed-subspace
+Hilbert spaces"* (`arXiv:2306.03108v2`) under standard Lean axioms, together with closed-subspace
 image measurability under invertible operators and weighted subspace projection families.
 
 ## Main declarations
@@ -52,13 +52,13 @@ image measurability under invertible operators and weighted subspace projection 
 
 From `RMOH.tex` (Section 1, lines 152–182):
 
-- Theorem 1 (`\label{lem1}`, lines 155–162): `douglas_endomorphism_tfae`,
+- Theorem 1 (lines 155–162): `douglas_endomorphism_tfae`,
   `range_le_iff_exists_pos_comp_adjoint_le`, `range_le_iff_exists_eq_comp`,
   `exists_pos_comp_adjoint_le_iff_exists_eq_comp`.
 - Theorem 2 (lines 163–168): `SelfAdjointOp`, `selfAdjoint_le_iff_re_inner`,
   `SelfAdjointOp.le_iff_re_inner`, `selfAdjoint_le_iff_inner_complex`,
   `SelfAdjointOp.le_iff_inner_complex`.
-- Theorem 3 (`\label{lem4}`, lines 169–175): `closureMapClosedSubmodule`,
+- Theorem 3 (lines 169–175): `closureMapClosedSubmodule`,
   `starProjection_comp_adjoint_eq_comp_closureMap`,
   `starProjection_closureMap_comp_of_adjoint_comp_self_eq_id`,
   `starProjection_closureMap_comp_of_mem_unitary`.
@@ -68,7 +68,7 @@ From `RMOH.tex` (Section 1, lines 152–182):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology ContinuousLinearMap
 open scoped InnerProductSpace ENNReal NNReal ComplexConjugate
@@ -193,12 +193,14 @@ def closureMapClosedSubmodule (T : U →L[𝕜] U) (V : ClosedSubmodule 𝕜 U) 
 theorem closureMapClosedSubmodule_def (T : U →L[𝕜] U) (V : ClosedSubmodule 𝕜 U) :
     closureMapClosedSubmodule T V =
       ⟨((V : Submodule 𝕜 U).map (T : U →ₗ[𝕜] U)).topologicalClosure,
-        Submodule.isClosed_topologicalClosure _⟩ := rfl
+        Submodule.isClosed_topologicalClosure _⟩ := by
+  rfl
 
 @[simp, grind =]
 theorem toSubmodule_closureMapClosedSubmodule (T : U →L[𝕜] U) (V : ClosedSubmodule 𝕜 U) :
     (closureMapClosedSubmodule T V : Submodule 𝕜 U) =
-      ((V : Submodule 𝕜 U).map (T : U →ₗ[𝕜] U)).topologicalClosure := rfl
+      ((V : Submodule 𝕜 U).map (T : U →ₗ[𝕜] U)).topologicalClosure := by
+  rfl
 
 @[simp, grind =]
 theorem mem_closureMapClosedSubmodule_iff {T : U →L[𝕜] U} {V : ClosedSubmodule 𝕜 U} {x : U} :
@@ -556,11 +558,13 @@ def restrictSubspaceOp (F : Θ → ClosedSubmodule 𝕜 U)
   (χ w) ∘L (F w : Submodule 𝕜 U).subtypeL
 
 theorem restrictSubspaceOp_def (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w)
-    (w : Θ) : restrictSubspaceOp F χ w = (χ w) ∘L (F w : Submodule 𝕜 U).subtypeL := rfl
+    (w : Θ) : restrictSubspaceOp F χ w = (χ w) ∘L (F w : Submodule 𝕜 U).subtypeL := by
+  rfl
 
 @[simp, grind =]
 theorem restrictSubspaceOp_apply (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w)
-    (w : Θ) (x : ↥(F w)) : restrictSubspaceOp F χ w x = χ w (x : U) := rfl
+    (w : Θ) (x : ↥(F w)) : restrictSubspaceOp F χ w x = χ w (x : U) := by
+  rfl
 
 section CompleteU
 
@@ -568,19 +572,20 @@ variable [CompleteSpace U]
 
 /-- The **weighted subspace-projection operator family**
 `w ↦ (v w : 𝕜) • (χ w ∘L π_{F(w)}) : U →L[𝕜] U_w w`. -/
-noncomputable def weightedProjFamily (F : Θ → ClosedSubmodule 𝕜 U)
+@[expose] noncomputable def weightedProjFamily (F : Θ → ClosedSubmodule 𝕜 U)
     (χ : ∀ w : Θ, U →L[𝕜] U_w w) (v : Θ → ℝ) (w : Θ) : U →L[𝕜] U_w w :=
   (v w : 𝕜) • ((χ w) ∘L (F w : Submodule 𝕜 U).starProjection)
 
 theorem weightedProjFamily_def (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w)
     (v : Θ → ℝ) (w : Θ) :
-    weightedProjFamily F χ v w = (v w : 𝕜) • ((χ w) ∘L (F w : Submodule 𝕜 U).starProjection) :=
+    weightedProjFamily F χ v w = (v w : 𝕜) • ((χ w) ∘L (F w : Submodule 𝕜 U).starProjection) := by
   rfl
 
 @[simp, grind =]
 theorem weightedProjFamily_apply (F : Θ → ClosedSubmodule 𝕜 U) (χ : ∀ w : Θ, U →L[𝕜] U_w w)
     (v : Θ → ℝ) (w : Θ) (f : U) :
-    weightedProjFamily F χ v w f = (v w : 𝕜) • χ w ((F w : Submodule 𝕜 U).starProjection f) := rfl
+    weightedProjFamily F χ v w f = (v w : 𝕜) • χ w ((F w : Submodule 𝕜 U).starProjection f) := by
+  rfl
 
 /-- Squared norm identity for `weightedProjFamily`. -/
 theorem norm_weightedProjFamily_apply_sq (F : Θ → ClosedSubmodule 𝕜 U)
@@ -610,13 +615,15 @@ noncomputable def extendSubspaceOp (F : Θ → ClosedSubmodule 𝕜 U)
   (χ₀ w) ∘L (F w : Submodule 𝕜 U).orthogonalProjectionOnto
 
 theorem extendSubspaceOp_def (F : Θ → ClosedSubmodule 𝕜 U) (χ₀ : ∀ w : Θ, ↥(F w) →L[𝕜] U_w w)
-    (w : Θ) : extendSubspaceOp F χ₀ w = (χ₀ w) ∘L (F w : Submodule 𝕜 U).orthogonalProjectionOnto :=
+    (w : Θ) :
+    extendSubspaceOp F χ₀ w = (χ₀ w) ∘L (F w : Submodule 𝕜 U).orthogonalProjectionOnto := by
   rfl
 
 @[simp, grind =]
 theorem extendSubspaceOp_apply (F : Θ → ClosedSubmodule 𝕜 U) (χ₀ : ∀ w : Θ, ↥(F w) →L[𝕜] U_w w)
     (w : Θ) (f : U) :
-    extendSubspaceOp F χ₀ w f = χ₀ w ((F w : Submodule 𝕜 U).orthogonalProjectionOnto f) := rfl
+    extendSubspaceOp F χ₀ w f = χ₀ w ((F w : Submodule 𝕜 U).orthogonalProjectionOnto f) := by
+  rfl
 
 @[simp]
 theorem restrictSubspaceOp_extendSubspaceOp (F : Θ → ClosedSubmodule 𝕜 U)

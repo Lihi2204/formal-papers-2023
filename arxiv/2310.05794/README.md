@@ -1,12 +1,14 @@
 # Computation-Limited Signals: A Channel Capacity Regime Constrained by Computational Complexity
 
-Lean 4 formalization of **Saulo Queiroz, João P. Vilela, and Edmundo Monteiro**, *Computation-Limited Signals: A Channel Capacity Regime Constrained by Computational Complexity* (`arXiv:2310.05794v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Saulo Queiroz, João P. Vilela, and Edmundo Monteiro**, *Computation-Limited Signals: A Channel Capacity Regime Constrained by Computational Complexity* (`arXiv:2310.05794v3`).
 
 ## Formalization Notes
 
 - **Title**: *Computation-Limited Signals: A Channel Capacity Regime Constrained by Computational Complexity*
 - **Authors**: Saulo Queiroz, João P. Vilela, and Edmundo Monteiro
-- **Version**: `arXiv:2310.05794v1`
+- **Version**: `arXiv:2310.05794v3`
 
 None.
 
@@ -15,14 +17,14 @@ None.
 - **Title**: *Computation-Limited Signals: A Channel Capacity Regime Constrained by Computational Complexity*
 - **Author(s)**: Saulo Queiroz, João P. Vilela, and Edmundo Monteiro
 - **Copyright**: Copyright © 2023 Saulo Queiroz, João P. Vilela, and Edmundo Monteiro (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: https://arxiv.org/abs/2310.05794 (`arXiv:2310.05794v1`, submitted 2023-10-09, revised 2024-03-25; published in *IEEE Communications Letters*, 2024, DOI: `10.1109/LCOMM.2024.3417711`)
+- **Source**: https://arxiv.org/abs/2310.05794 (`arXiv:2310.05794v3`, submitted 2023-10-09, revised 2024-03-25; published in *IEEE Communications Letters*, 2024, DOI: `10.1109/LCOMM.2024.3417711`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is licensed without warranties of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2310_05794.lean` and `Papers/arxiv_2310_05794/*.lean`) and companion documentation (`Papers/arxiv_2310_05794/README.md`) constitute an AI-generated mathematical formalization adapted from `arXiv:2310.05794v1`. All mathematical definitions, equations, case studies, lemmas, and theorems have been translated and formalized in Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2310_05794.lean` and `Papers/arxiv_2310_05794/*.lean`) and companion documentation (`Papers/arxiv_2310_05794/README.md`) constitute an AI-generated mathematical formalization adapted from `arXiv:2310.05794v3`. All mathematical definitions, equations, case studies, lemmas, and theorems have been translated and formalized in Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, equations, case studies, lemmas, and theorems of `arXiv:2310.05794v1` (Sections II through V) in namespace `Papers.arxiv_2310_05794`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all definitions, equations, case studies, lemmas, and theorems of `arXiv:2310.05794v3` (Sections II through V) in namespace `Papers.arxiv_2310_05794`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section II (Background and Rationale)**:
   - Limit-based asymptotic growth relations $f = \Theta(g)$, $f = o(g)$, $f = \omega(g)$, $f = O(g)$, and $f = \Omega(g)$ (`Eqs. (1)–(3)`), their symmetry, reflexivity, transitivity, mutual exclusivity, trichotomy under ratio-limit existence, and full `↔` equivalences with Mathlib's `Asymptotics` predicates (`IsBigO`, `IsLittleO`, `IsTheta`).

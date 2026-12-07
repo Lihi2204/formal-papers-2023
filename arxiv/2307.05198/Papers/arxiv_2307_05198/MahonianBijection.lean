@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hasan Arslan, Alnour Altoum, and Hilal Karakus
-Arslan, "An Inversion Statistic on the Hyperoctahedral Group", arXiv:2307.05198 (v1),
+Arslan, "An Inversion Statistic on the Hyperoctahedral Group", arXiv:2307.05198 (v2),
 https://arxiv.org/abs/2307.05198. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ slice-inversion statistic $\mathrm{inv}(w)$, the Mahonian equidistribution of $\
 the Adin–Roichman flag-major index $\mathrm{fmaj}$, the explicit statistic-preserving bijection
 $\phi : B_n \to B_n$, and the complete $48$-element $B_3$ enumeration and bijection table from
 Sections 2 and 3 of Hasan Arslan, Alnour Altoum, and Hilal Karakus Arslan, *"An Inversion Statistic
-on the Hyperoctahedral Group"* (`arXiv:2307.05198v1`).
+on the Hyperoctahedral Group"* (`arXiv:2307.05198v2`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ on the Hyperoctahedral Group"* (`arXiv:2307.05198v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2307.05198v1`):
+Corresponds to `main.tex` (`arXiv:2307.05198v2`):
 - Coxeter reduced-word length and Example 3.2 (Section 2, lines 102–115; Section 3, lines
   265–272): `invSum_eq_coxeterLength`, `invSum_longestElem`,
   `invSum_le_sq`, `invSum_eq_sq_iff`,

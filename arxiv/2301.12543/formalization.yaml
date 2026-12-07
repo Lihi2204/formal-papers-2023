@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2301.12543"
     source_category: "arxiv"
     arxiv: "2301.12543"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     submitted_date: "2026-01-09"
     updated_date: "2026-01-12"
     doi: "10.1088/1751-8121/ae1f6d"
@@ -51,14 +51,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Five Case-1 omitted-hypothesis clarifications with compiling counterexamples and repaired theorems; see Papers/arxiv_2301_12543/README.md (## Formalization Notes)."
+  divergences: "Sections 2–8 fully formalized; omitted-regularity and omitted-hypothesis clarifications (Def. 3.1 C¹ trajectory norm, Lemma 4.3, Props. 4.4–4.5, 6.2–6.3, 7.1–7.3, and Section 7 log-coefficient identity) with seven compiling counterexamples and repaired theorems, plus Section 8 commutator-paired vs. opposite-side genus-2 octagon quotient disclosure; see README.md (## Formalization Notes)."
 
 review:
   status: "agent-reviewed"

@@ -1,5 +1,7 @@
 # Better Prefix Authentication (`arXiv:2308.15058v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Aljoscha Meyer, *Better Prefix Authentication* (`arXiv:2308.15058v1`),
 covering linking schemes, prefix authentication, the binary and ternary skip list linking schemes
 (`SLLS_2` and `SLLS_3`), arbitrary integer-base generalizations `SLLS_b` (`b ≥ 2`), their

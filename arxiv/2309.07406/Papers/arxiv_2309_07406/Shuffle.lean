@@ -26,6 +26,7 @@ public import Papers.arxiv_2309_07406.Compare
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Perm.Basic
+import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -44,9 +45,12 @@ Figure 3), and the combined non-free gate upper bound (Section 5.3, L864) of `ar
   constructed over `Zhegalkin.signature` from `condSwapCircuit σ`, with exact non-free gate count
   `σ * (2 * q - 1) * 2 ^ (q - 1)` (`q ≥ 1`) and full data-independent universality
   (`benesEval_universal`) proved via fixed-point-free involution 2-coloring of `γ`-orbits.
-* **End-to-end `mSCS` circuit and combined gate upper bound (`mscsCircuit`,
-  `mscs_total_andCost_le_paper_bound`, L864)**:
-  `G_Sort + G_Compare + G_Shuffle ≤ σ * ((m * n / 2) * (log₂ (m * n)) ^ 2 + 8 * m * n / 3 + n)`.
+* **End-to-end `mSCS` circuit and combined gate upper bounds (`mscsCircuit`,
+  `eval_mscsCircuit`, `mscs_total_andCost_le_paper_bound`,
+  `mscs_total_andCost_le_unpadded_bound`, L864)**:
+  `cost ≤ σ * ((N_pad / 2) * (log₂ N_pad) ^ 2 + 8 * N_pad / 3 + n_pad)` for arbitrary `m ≥ 2`,
+  `n ≥ 1` (`N_pad = 2 ^ p ≥ m * n`, `n_pad = 2 ^ q ≥ n`), yielding
+  `σ * (N * (log₂ (2 * N)) ^ 2 + 16 * N / 3 + 2 * n)` purely in unpadded `N = m * n, n`.
 
 ## Main definitions
 
@@ -60,7 +64,8 @@ Figure 3), and the combined non-free gate upper bound (Section 5.3, L864) of `ar
 * `Papers.arxiv_2309_07406.shuffleDist_compare_eq_of_inter_eq`: positional privacy of Stage 3.
 * `Papers.arxiv_2309_07406.benesEval_universal`, `eval_benesCircuit`, `andCost_benesCircuit_eq`:
   universality, circuit evaluation agreement, and exact gate count of the Beneš network.
-* `Papers.arxiv_2309_07406.mscs_total_andCost_le_paper_bound`: the L864 combined gate upper bound.
+* `Papers.arxiv_2309_07406.mscs_total_andCost_le_paper_bound`,
+  `Papers.arxiv_2309_07406.mscs_total_andCost_le_unpadded_bound`: L864 combined gate upper bounds.
 -/
 
 public section
@@ -886,45 +891,220 @@ theorem eval_benesCircuit :
     · simp only [Fin.reduceEq, ↓reduceIte, Equiv.symm_apply_apply, Fin.append_right,
         oddHalf_eq_at]; rfl
 
-/-! ### End-to-End `mSCS` Circuit Composition and Combined Gate Bound (Section 5.3, L864) -/
+/-! ### Zero-Cost Padding & End-to-End `mSCS` Circuit Composition (Section 4 & Section 5.3, L864) -/
+
+private def padMaxOutWire (N P σ : ℕ) (h : N ≤ P) :
+    Fin (P * σ) → Fin (N * σ + (P - N) * σ) :=
+  Fin.cast (by rw [← Nat.add_mul, Nat.add_sub_cancel' h])
+
+private def padMaxCircuit (N P σ : ℕ) (h : N ≤ P) :
+    Circuit Zhegalkin.signature (N * σ) (P * σ) :=
+  let tail : Circuit Zhegalkin.signature 0 ((P - N) * σ) :=
+    Circuit.pi fun _ => constTrueCircuit 0
+  let comb : Circuit Zhegalkin.signature (N * σ + 0) (N * σ + (P - N) * σ) :=
+    (Circuit.id Zhegalkin.signature (N * σ)).parallel tail
+  (Circuit.wiring Zhegalkin.signature (padMaxOutWire N P σ h)).comp
+    (comb.comp (Circuit.wiring Zhegalkin.signature (Fin.cast (Nat.add_zero (N * σ)))))
+
+@[simp]
+private theorem andCost_padMaxCircuit (N P σ : ℕ) (h : N ≤ P) :
+    (padMaxCircuit N P σ h).program.cost andCost = 0 := by
+  simp only [padMaxCircuit, Circuit.cost_program_comp, Circuit.cost_program_wiring,
+    Circuit.cost_program_parallel, Circuit.cost_program_pi,
+    andCost_constTrueCircuit, Finset.sum_const_zero, add_zero]
+
+private theorem eval_padMaxCircuit (N P σ : ℕ) (h : N ≤ P) (v : Fin N → BitString σ) :
+    (padMaxCircuit N P σ h).eval Zhegalkin.interpretation (BitString.blocksEquiv.symm v) =
+      BitString.blocksEquiv.symm fun idx : Fin P =>
+        if hlt : idx.val < N then v ⟨idx.val, hlt⟩ else allOnesBitString σ := by
+  funext idx
+  obtain ⟨⟨i, b⟩, rfl⟩ := finProdFinEquiv.surjective idx
+  simp only [padMaxCircuit, Circuit.eval_comp, Circuit.eval_wiring, Circuit.eval_parallel,
+    Function.comp_apply, Function.comp_id, BitString.blocksEquiv_symm_apply, Equiv.symm_apply_apply]
+  by_cases hlt : i.val < N
+  · have hlt_mul : i.val * σ + b.val < N * σ := by
+      have hi1 : (i.val + 1) * σ ≤ N * σ := Nat.mul_le_mul_right σ hlt
+      nlinarith [b.isLt]
+    have hcast_eq : padMaxOutWire N P σ h (finProdFinEquiv (i, b)) =
+        Fin.castAdd ((P - N) * σ) ⟨i.val * σ + b.val, hlt_mul⟩ := by
+      apply Fin.ext
+      simp [padMaxOutWire]; ring
+    rw [hcast_eq, Fin.append_left]
+    have hin_eq : Fin.cast (Nat.add_zero (N * σ))
+        (Fin.castAdd 0 ⟨i.val * σ + b.val, hlt_mul⟩) =
+        finProdFinEquiv (⟨i.val, hlt⟩, b) := by
+      apply Fin.ext
+      simp; ring
+    simp only [Function.comp_apply]
+    rw [hin_eq, BitString.blocksEquiv_symm_apply]
+    simp [hlt]
+  · have hge_mul : N * σ ≤ i.val * σ + b.val := by
+      have hiN : N ≤ i.val := by omega
+      have hmul : N * σ ≤ i.val * σ := Nat.mul_le_mul_right σ hiN
+      omega
+    have hlt_tot : i.val * σ + b.val - N * σ < (P - N) * σ := by
+      have hiP : (i.val + 1) * σ ≤ P * σ := Nat.mul_le_mul_right σ i.isLt
+      have hbc : i.val * σ + b.val < P * σ := by nlinarith [b.isLt]
+      have hmulP : P * σ = N * σ + (P - N) * σ := by
+        rw [← Nat.add_mul, Nat.add_sub_cancel' h]
+      omega
+    have hcast_eq : padMaxOutWire N P σ h (finProdFinEquiv (i, b)) =
+        Fin.natAdd (N * σ) ⟨i.val * σ + b.val - N * σ, hlt_tot⟩ := by
+      apply Fin.ext
+      simp only [padMaxOutWire, Fin.val_cast, finProdFinEquiv_val', Fin.val_natAdd]
+      omega
+    rw [hcast_eq, Fin.append_right]
+    simp only [Circuit.eval_pi, eval_constTrueCircuit, hlt, ↓reduceDIte, allOnesBitString_apply]
+
+private def padZeroCircuit (N P σ : ℕ) (h : N ≤ P) :
+    Circuit Zhegalkin.signature (N * σ) (P * σ) :=
+  let tail : Circuit Zhegalkin.signature 0 ((P - N) * σ) :=
+    Circuit.pi fun _ => constFalseCircuit 0
+  let comb : Circuit Zhegalkin.signature (N * σ + 0) (N * σ + (P - N) * σ) :=
+    (Circuit.id Zhegalkin.signature (N * σ)).parallel tail
+  (Circuit.wiring Zhegalkin.signature (padMaxOutWire N P σ h)).comp
+    (comb.comp (Circuit.wiring Zhegalkin.signature (Fin.cast (Nat.add_zero (N * σ)))))
+
+@[simp]
+private theorem andCost_padZeroCircuit (N P σ : ℕ) (h : N ≤ P) :
+    (padZeroCircuit N P σ h).program.cost andCost = 0 := by
+  simp only [padZeroCircuit, Circuit.cost_program_comp, Circuit.cost_program_wiring,
+    Circuit.cost_program_parallel, Circuit.cost_program_pi,
+    andCost_constFalseCircuit, Finset.sum_const_zero, add_zero]
+
+private theorem eval_padZeroCircuit (N P σ : ℕ) (h : N ≤ P) (v : Fin N → BitString σ) :
+    (padZeroCircuit N P σ h).eval Zhegalkin.interpretation (BitString.blocksEquiv.symm v) =
+      BitString.blocksEquiv.symm fun idx : Fin P =>
+        if hlt : idx.val < N then v ⟨idx.val, hlt⟩ else zeroBitString σ := by
+  funext idx
+  obtain ⟨⟨i, b⟩, rfl⟩ := finProdFinEquiv.surjective idx
+  simp only [padZeroCircuit, Circuit.eval_comp, Circuit.eval_wiring, Circuit.eval_parallel,
+    Function.comp_apply, Function.comp_id, BitString.blocksEquiv_symm_apply, Equiv.symm_apply_apply]
+  by_cases hlt : i.val < N
+  · have hlt_mul : i.val * σ + b.val < N * σ := by
+      have hi1 : (i.val + 1) * σ ≤ N * σ := Nat.mul_le_mul_right σ hlt
+      nlinarith [b.isLt]
+    have hcast_eq : padMaxOutWire N P σ h (finProdFinEquiv (i, b)) =
+        Fin.castAdd ((P - N) * σ) ⟨i.val * σ + b.val, hlt_mul⟩ := by
+      apply Fin.ext
+      simp [padMaxOutWire]; ring
+    rw [hcast_eq, Fin.append_left]
+    have hin_eq : Fin.cast (Nat.add_zero (N * σ))
+        (Fin.castAdd 0 ⟨i.val * σ + b.val, hlt_mul⟩) =
+        finProdFinEquiv (⟨i.val, hlt⟩, b) := by
+      apply Fin.ext
+      simp; ring
+    simp only [Function.comp_apply]
+    rw [hin_eq, BitString.blocksEquiv_symm_apply]
+    simp [hlt]
+  · have hge_mul : N * σ ≤ i.val * σ + b.val := by
+      have hiN : N ≤ i.val := by omega
+      have hmul : N * σ ≤ i.val * σ := Nat.mul_le_mul_right σ hiN
+      omega
+    have hlt_tot : i.val * σ + b.val - N * σ < (P - N) * σ := by
+      have hiP : (i.val + 1) * σ ≤ P * σ := Nat.mul_le_mul_right σ i.isLt
+      have hbc : i.val * σ + b.val < P * σ := by nlinarith [b.isLt]
+      have hmulP : P * σ = N * σ + (P - N) * σ := by
+        rw [← Nat.add_mul, Nat.add_sub_cancel' h]
+      omega
+    have hcast_eq : padMaxOutWire N P σ h (finProdFinEquiv (i, b)) =
+        Fin.natAdd (N * σ) ⟨i.val * σ + b.val - N * σ, hlt_tot⟩ := by
+      apply Fin.ext
+      simp only [padMaxOutWire, Fin.val_cast, finProdFinEquiv_val', Fin.val_natAdd]
+      omega
+    rw [hcast_eq, Fin.append_right]
+    simp only [Circuit.eval_pi, eval_constFalseCircuit, hlt, ↓reduceDIte, zeroBitString_apply]
+
+private def sliceCircuit (N P σ : ℕ) (h : N ≤ P) :
+    Circuit Zhegalkin.signature (P * σ) (N * σ) :=
+  Circuit.wiring Zhegalkin.signature (Fin.castLE (Nat.mul_le_mul_right σ h))
+
+@[simp]
+private theorem andCost_sliceCircuit (N P σ : ℕ) (h : N ≤ P) :
+    (sliceCircuit N P σ h).program.cost andCost = 0 := by
+  simp only [sliceCircuit, Circuit.cost_program_wiring]
+
+private theorem eval_sliceCircuit (N P σ : ℕ) (h : N ≤ P) (v : Fin P → BitString σ) :
+    (sliceCircuit N P σ h).eval Zhegalkin.interpretation (BitString.blocksEquiv.symm v) =
+      BitString.blocksEquiv.symm fun idx : Fin N => v (Fin.castLE h idx) := by
+  funext idx
+  obtain ⟨⟨i, b⟩, rfl⟩ := finProdFinEquiv.surjective idx
+  have hcast : Fin.castLE (Nat.mul_le_mul_right σ h) (finProdFinEquiv (i, b)) =
+      finProdFinEquiv (Fin.castLE h i, b) := by
+    apply Fin.ext
+    simp
+  simp only [sliceCircuit, Circuit.eval_wiring, Function.comp_apply, hcast,
+    BitString.blocksEquiv_symm_apply, Equiv.symm_apply_apply]
 
 /-- Complete plain `mSCS` Boolean circuit composing Stage 1 (`kbsCircuit`), Stage 2
-(`compareCircuit`), and Stage 3 (`benesCircuit`) on `m` sets of `n = 2 ^ q` elements of `σ` bits
-(`m * n = 2 ^ p`), parameterized by the shuffle control bits `ctrl` (Section 4, Figure 3). -/
-def mscsCircuit (m p q k σ : ℕ) (hmn : m * 2 ^ q = 2 ^ p) :
-    Circuit Zhegalkin.signature (benesSwitches q + 2 ^ p * σ) (2 ^ q * σ) :=
-  let sortComp : Circuit Zhegalkin.signature (2 ^ p * σ) (2 ^ q * σ) :=
-    (compareCircuit m (2 ^ q) σ).comp
-      ((Circuit.wiring Zhegalkin.signature (Fin.cast (by rw [hmn]))).comp (kbsCircuit k p σ))
+(`compareCircuit`), and Stage 3 (`benesCircuit`) for arbitrary `m` parties and arbitrary set size
+`n` (`m * n ≤ 2 ^ p`, `n ≤ 2 ^ q`), using zero-cost `allOnesBitString`/`zeroBitString` padding
+for power-of-two sorting and Beneš networks (Section 4, Figure 3). -/
+def mscsCircuit (m n p q k σ : ℕ) (hmn : m * n ≤ 2 ^ p) (hn : n ≤ 2 ^ q) :
+    Circuit Zhegalkin.signature (benesSwitches q + (m * n) * σ) (2 ^ q * σ) :=
+  let stage1 := (kbsCircuit k p σ).comp (padMaxCircuit (m * n) (2 ^ p) σ hmn)
+  let stage2 := (compareCircuit m n σ).comp (sliceCircuit (m * n) (2 ^ p) σ hmn)
+  let stage3Pad := padZeroCircuit n (2 ^ q) σ hn
+  let sortComp : Circuit Zhegalkin.signature ((m * n) * σ) (2 ^ q * σ) :=
+    stage3Pad.comp (stage2.comp stage1)
   (benesCircuit q σ).comp ((Circuit.id Zhegalkin.signature (benesSwitches q)).parallel sortComp)
 
 /-- Exact non-free gate count of `mscsCircuit`: sum of Stage 1 (Sort), Stage 2 (Compare), and
-Stage 3 (Shuffle). -/
-theorem andCost_mscsCircuit (m p q k σ : ℕ) (hmn : m * 2 ^ q = 2 ^ p) :
-    (mscsCircuit m p q k σ hmn).program.cost andCost =
+Stage 3 (Shuffle), with zero overhead from padding. -/
+theorem andCost_mscsCircuit (m n p q k σ : ℕ) (hmn : m * n ≤ 2 ^ p) (hn : n ≤ 2 ^ q) :
+    (mscsCircuit m n p q k σ hmn hn).program.cost andCost =
       (kbsCircuit k p σ).program.cost andCost +
-      (compareCircuit m (2 ^ q) σ).program.cost andCost +
+      (compareCircuit m n σ).program.cost andCost +
       (benesCircuit q σ).program.cost andCost := by
   simp only [mscsCircuit, Circuit.cost_program_comp, Circuit.cost_program_parallel,
-    Circuit.cost_program_wiring, zero_add, add_zero]
+    Circuit.cost_program_wiring, andCost_padMaxCircuit, andCost_sliceCircuit,
+    andCost_padZeroCircuit, zero_add, add_zero]
+
+/-- **End-to-end evaluation of `mscsCircuit`** for arbitrary `m ≥ 1`, `n ≥ 1`
+(`m * n ≤ 2 ^ p`, `n ≤ 2 ^ q`): sorts the padded `m * n` inputs via `kbs`, extracts masked
+intersection elements via `compareMasked`, pads to `2 ^ q` with `0^σ`, and shuffles via
+`benesEval q ctrl`. -/
+theorem eval_mscsCircuit {m n : ℕ} (hm : 0 < m) (hn_pos : 0 < n) (p q k σ : ℕ)
+    (hmn : m * n ≤ 2 ^ p) (hn : n ≤ 2 ^ q) (ctrl : BitString (benesSwitches q))
+    (input : Fin (m * n) → BitString σ) :
+    let paddedInput : Fin (2 ^ p) → BitString σ := fun idx =>
+      if h : idx.val < m * n then input ⟨idx.val, h⟩ else allOnesBitString σ
+    let sorted : Fin (m * n) → BitString σ := fun idx =>
+      kbs bitStringToNat k p paddedInput (Fin.castLE hmn idx)
+    let cmpOut : Fin n → BitString σ := compareMasked hm hn_pos (zeroBitString σ) sorted
+    let paddedOut : Fin (2 ^ q) → BitString σ := fun idx =>
+      if h : idx.val < n then cmpOut ⟨idx.val, h⟩ else zeroBitString σ
+    (mscsCircuit m n p q k σ hmn hn).eval Zhegalkin.interpretation
+        (Fin.append ctrl (BitString.blocksEquiv.symm input)) =
+      BitString.blocksEquiv.symm (benesEval q ctrl paddedOut) := by
+  have hL : Fin.append ctrl (BitString.blocksEquiv.symm input) ∘
+      Fin.castAdd (m * n * σ) = ctrl :=
+    funext fun c => Fin.append_left _ _ c
+  have hR : Fin.append ctrl (BitString.blocksEquiv.symm input) ∘
+      Fin.natAdd (benesSwitches q) = BitString.blocksEquiv.symm input :=
+    funext fun c => Fin.append_right _ _ c
+  simp only [mscsCircuit, Circuit.eval_comp, Circuit.eval_parallel, Circuit.eval_wiring,
+    Function.comp_id, hL, hR, eval_padMaxCircuit, eval_kbsCircuit, eval_sliceCircuit,
+    eval_compareCircuit hm hn_pos, eval_padZeroCircuit, eval_benesCircuit]
 
 /-- **Combined non-free gate upper bound for `mSCS`** (Section 5.3, L864):
-for all `m ≥ 2`, `n = 2 ^ q` (`q : ℕ`), `m * n = 2 ^ p`, `k : ℕ`, and positive bit-length `σ ≥ 1`,
-the total non-free gate count of `mscsCircuit` satisfies
-`G_Sort + G_Compare + G_Shuffle ≤ σ * ((m * n / 2) * (log₂ (m * n)) ^ 2 + 8 * m * n / 3 + n)`. -/
-theorem mscs_total_andCost_le_paper_bound {m p q k σ : ℕ} (hm : 2 ≤ m) (hσ : 1 ≤ σ)
-    (hmn : m * 2 ^ q = 2 ^ p) :
-    let N : ℝ := (m * 2 ^ q : ℕ)
-    let n : ℝ := (2 ^ q : ℕ)
-    ((mscsCircuit m p q k σ hmn).program.cost andCost : ℝ) ≤
-      (σ : ℝ) * ((N / 2) * (Real.logb 2 N) ^ 2 + 8 * N / 3 + n) := by
+for all `m ≥ 2`, `n ≥ 1`, `σ ≥ 1`, and padded sizes `N_pad = 2 ^ p ≥ m * n`,
+`n_pad = 2 ^ q ≥ n` with `2 * n_pad ≤ N_pad` (automatically satisfied by `q = Nat.clog 2 n`), the
+non-free gate count of `mscsCircuit` satisfies
+`cost ≤ σ * ((N_pad / 2) * (log₂ N_pad) ^ 2 + 8 * N_pad / 3 + n_pad)`. -/
+theorem mscs_total_andCost_le_paper_bound {m n p q k σ : ℕ}
+    (hm : 2 ≤ m) (hn_pos : 1 ≤ n) (hσ : 1 ≤ σ)
+    (hmn : m * n ≤ 2 ^ p) (hn : n ≤ 2 ^ q) (hq_le : 2 * 2 ^ q ≤ 2 ^ p) :
+    let N_pad : ℝ := (2 ^ p : ℕ)
+    let n_pad : ℝ := (2 ^ q : ℕ)
+    ((mscsCircuit m n p q k σ hmn hn).program.cost andCost : ℝ) ≤
+      (σ : ℝ) * ((N_pad / 2) * (Real.logb 2 N_pad) ^ 2 + 8 * N_pad / 3 + n_pad) := by
   dsimp only
-  have hn_pos : 1 ≤ 2 ^ q := Nat.one_le_two_pow
   have hp_pos : 1 ≤ p := by
     by_contra hp0
     have hpeq : p = 0 := by omega
     rw [hpeq] at hmn
-    have : 2 * 1 ≤ m * 2 ^ q := Nat.mul_le_mul hm hn_pos
+    have : 2 * 1 ≤ m * n := Nat.mul_le_mul hm hn_pos
     omega
   rw [andCost_mscsCircuit, Nat.cast_add, Nat.cast_add]
   have hsort := andCost_kbsCircuit_real_eq k hp_pos σ
@@ -944,16 +1124,16 @@ theorem mscs_total_andCost_le_paper_bound {m p q k σ : ℕ} (hm : 2 ≤ m) (hσ
         (((2 ^ p : ℕ) : ℝ) / 2) * (p : ℝ) + 2 * ((2 ^ p : ℕ) : ℝ) - 2) := by
     rw [hsort, hlogN, hlogHalf]
     ring
-  have hcmp_le : ((compareCircuit m (2 ^ q) σ).program.cost andCost : ℝ) ≤
-      (σ : ℝ) * (((m * 2 ^ q : ℕ) : ℝ) + ((2 ^ q : ℕ) : ℝ)) := by
+  have hcmp_le : ((compareCircuit m n σ).program.cost andCost : ℝ) ≤
+      (σ : ℝ) * (((2 ^ p : ℕ) : ℝ) + ((2 ^ q : ℕ) : ℝ)) := by
     rw [andCost_compareCircuit (by omega) hn_pos hσ]
-    have hnat : ((m + 1) * σ - 1) * (2 ^ q - 1) + (2 * σ - 1) ≤ σ * (m * 2 ^ q + 2 ^ q) := by
+    have hnat : ((m + 1) * σ - 1) * (n - 1) + (2 * σ - 1) ≤ σ * (2 ^ p + 2 ^ q) := by
       have h1 : (m + 1) * σ - 1 ≤ (m + 1) * σ := Nat.sub_le _ _
       have h2 : 2 * σ - 1 ≤ 2 * σ := Nat.sub_le _ _
-      have h3 : ((m + 1) * σ - 1) * (2 ^ q - 1) ≤ (m + 1) * σ * (2 ^ q - 1) :=
+      have h3 : ((m + 1) * σ - 1) * (n - 1) ≤ (m + 1) * σ * (n - 1) :=
         Nat.mul_le_mul_right _ h1
-      have h4 : (m + 1) * σ * (2 ^ q - 1) + 2 * σ ≤ σ * (m * 2 ^ q + 2 ^ q) := by
-        cases h2q : 2 ^ q with
+      have h4 : (m + 1) * σ * (n - 1) + 2 * σ ≤ σ * (m * n + n) := by
+        cases hn_eq : n with
         | zero => omega
         | succ n' =>
           simp only [Nat.add_sub_cancel]
@@ -961,6 +1141,8 @@ theorem mscs_total_andCost_le_paper_bound {m p q k σ : ℕ} (hm : 2 ≤ m) (hσ
           rw [this]
           have hle : 2 * σ ≤ (m + 1) * σ := Nat.mul_le_mul_right σ (by omega)
           nlinarith
+      have hpad : σ * (m * n + n) ≤ σ * (2 ^ p + 2 ^ q) :=
+        Nat.mul_le_mul_left σ (Nat.add_le_add hmn hn)
       omega
     exact_mod_cast hnat
   have hshuf_le : ((benesCircuit q σ).program.cost andCost : ℝ) ≤
@@ -970,34 +1152,109 @@ theorem mscs_total_andCost_le_paper_bound {m p q k σ : ℕ} (hm : 2 ≤ m) (hσ
       Nat.mul_le_mul_left σ (benesSwitches_le q)
     exact_mod_cast hnat
   have hq_lt_p : q + 1 ≤ p := by
-    have h2 : 2 ^ (q + 1) ≤ 2 ^ p := by
-      rw [Nat.pow_succ, ← hmn, Nat.mul_comm]
-      exact Nat.mul_le_mul_right (2 ^ q) hm
+    have h2 : 2 ^ (q + 1) ≤ 2 ^ p := by rwa [Nat.pow_succ, Nat.mul_comm]
     exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp h2
-  have hN_eq : ((m * 2 ^ q : ℕ) : ℝ) = ((2 ^ p : ℕ) : ℝ) := by exact_mod_cast hmn
   have hdiff_ge : (((2 ^ p : ℕ) : ℝ) / 2) * (p : ℝ) - (q : ℝ) * ((2 ^ q : ℕ) : ℝ) ≥
       ((2 ^ p : ℕ) : ℝ) / 2 := by
     have h2q_le : ((2 ^ q : ℕ) : ℝ) ≤ ((2 ^ p : ℕ) : ℝ) / 2 := by
-      have h2 : 2 * 2 ^ q ≤ 2 ^ p := by rw [← hmn]; exact Nat.mul_le_mul_right _ hm
-      have h2r : (2 : ℝ) * ((2 ^ q : ℕ) : ℝ) ≤ ((2 ^ p : ℕ) : ℝ) := by exact_mod_cast h2
+      have h2r : (2 : ℝ) * ((2 ^ q : ℕ) : ℝ) ≤ ((2 ^ p : ℕ) : ℝ) := by
+        exact_mod_cast hq_le
       linarith
     have hqp : (q : ℝ) + 1 ≤ (p : ℝ) := by exact_mod_cast hq_lt_p
     have hq0 : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
     nlinarith
   have hσ0' : (0 : ℝ) ≤ (σ : ℝ) := Nat.cast_nonneg σ
   have hN0 : (0 : ℝ) ≤ ((2 ^ p : ℕ) : ℝ) := Nat.cast_nonneg _
-  rw [hN_eq, hlogN, hsort_eq]
-  rw [hN_eq] at hcmp_le
+  rw [hlogN, hsort_eq]
   nlinarith
 
-/-- Non-degenerate concrete witness for Stage 2 (`compareCircuit`) and Stage 3 (`benesCircuit`):
-for `m = 3, n = 4, σ = 8`, `compareCircuit 3 4 8` uses `(4 * 4 - 2) * 8 - 4 = 108` non-free gates
-and `benesCircuit 2 8` uses `8 * (2 * 2 - 1) * 2 = 48` non-free gates. -/
+private theorem two_pow_clog_lt_two_mul {n : ℕ} (hn : 1 ≤ n) : 2 ^ Nat.clog 2 n < 2 * n := by
+  by_cases hn1 : n = 1
+  · subst hn1; simp
+  · have hclog_pos : 0 < Nat.clog 2 n := Nat.clog_pos (by decide : 1 < 2) (by omega)
+    have hprev : 2 ^ (Nat.clog 2 n).pred < n :=
+      Nat.pow_pred_clog_lt_self 2 (by omega)
+    have hpow : 2 ^ Nat.clog 2 n = 2 * 2 ^ (Nat.clog 2 n).pred := by
+      cases hc : Nat.clog 2 n with
+      | zero => omega
+      | succ c => rw [Nat.pred_succ, Nat.pow_succ, Nat.mul_comm]
+    omega
+
+/-- **Unpadded combined gate upper bound via tight ceiling-log padding**
+(`p = ⌈log₂ (m * n)⌉`, `q = ⌈log₂ n⌉`): valid for ALL `m ≥ 2`, `n ≥ 1`, `σ ≥ 1` (without
+restricting `m` or `n` to powers of two), satisfying both the padded `N_pad, n_pad` bound and
+`cost ≤ σ * (N * (log₂ (2 * N)) ^ 2 + 16 * N / 3 + 2 * n)` where `N = m * n`. -/
+theorem mscs_total_andCost_le_unpadded_bound {m n k σ : ℕ}
+    (hm : 2 ≤ m) (hn_pos : 1 ≤ n) (hσ : 1 ≤ σ) :
+    let p := Nat.clog 2 (m * n)
+    let q := Nat.clog 2 n
+    let N : ℝ := (m * n : ℕ)
+    ((mscsCircuit m n p q k σ (Nat.le_pow_clog (by decide) _)
+        (Nat.le_pow_clog (by decide) _)).program.cost andCost : ℝ) ≤
+      (σ : ℝ) * (N * (Real.logb 2 (2 * N)) ^ 2 + 16 * N / 3 + 2 * (n : ℝ)) := by
+  intro p q N
+  have hn_lt : 2 ^ q < 2 * n := two_pow_clog_lt_two_mul hn_pos
+  have hmn_pos : 1 ≤ m * n := Nat.mul_pos (by omega) hn_pos
+  have hmn_lt : 2 ^ p < 2 * (m * n) := two_pow_clog_lt_two_mul hmn_pos
+  have hq_le : 2 * 2 ^ q ≤ 2 ^ p := by
+    by_cases hn1 : n = 1
+    · have hq0 : q = 0 := by simp [q, hn1]
+      have hle : 2 ≤ m * n := by nlinarith
+      have hmn_le : m * n ≤ 2 ^ p := Nat.le_pow_clog (by decide) _
+      simp [hq0]; omega
+    · have h2q : 2 ^ q < 2 * n := hn_lt
+      have h2n_le : 2 * n ≤ m * n := Nat.mul_le_mul_right n hm
+      have h2q_lt_p : 2 ^ q < 2 ^ p := lt_of_lt_of_le (lt_of_lt_of_le h2q h2n_le)
+        (Nat.le_pow_clog (by decide) _)
+      have hqp : q < p := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp h2q_lt_p
+      have hq1 : q + 1 ≤ p := hqp
+      have := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hq1
+      rwa [Nat.pow_succ, Nat.mul_comm] at this
+  have hpad := mscs_total_andCost_le_paper_bound (k := k) (σ := σ) hm hn_pos hσ
+    (Nat.le_pow_clog (by decide) (m * n)) (Nat.le_pow_clog (by decide) n) hq_le
+  have hNp_pos : (0 : ℝ) < ((2 ^ p : ℕ) : ℝ) := by positivity
+  have hNp_lt : ((2 ^ p : ℕ) : ℝ) < 2 * N := by
+    dsimp [N]
+    push_cast
+    exact_mod_cast hmn_lt
+  have hnq_lt : ((2 ^ q : ℕ) : ℝ) < 2 * (n : ℝ) := by exact_mod_cast hn_lt
+  have hlog_le : Real.logb 2 ((2 ^ p : ℕ) : ℝ) ≤ Real.logb 2 (2 * N) :=
+    Real.logb_le_logb_of_le (by norm_num) hNp_pos hNp_lt.le
+  have hlog_nn : 0 ≤ Real.logb 2 ((2 ^ p : ℕ) : ℝ) := by
+    have h1 : (1 : ℝ) ≤ ((2 ^ p : ℕ) : ℝ) := by exact_mod_cast Nat.one_le_two_pow
+    exact Real.logb_nonneg (by norm_num) h1
+  have hsq_le : (Real.logb 2 ((2 ^ p : ℕ) : ℝ)) ^ 2 ≤ (Real.logb 2 (2 * N)) ^ 2 := by
+    nlinarith
+  have hσ0 : (0 : ℝ) ≤ (σ : ℝ) := Nat.cast_nonneg σ
+  have hterm1 : (((2 ^ p : ℕ) : ℝ) / 2) * (Real.logb 2 ((2 ^ p : ℕ) : ℝ)) ^ 2 ≤
+      N * (Real.logb 2 (2 * N)) ^ 2 := by
+    have hhalf : ((2 ^ p : ℕ) : ℝ) / 2 ≤ N := by linarith
+    calc
+      (((2 ^ p : ℕ) : ℝ) / 2) * (Real.logb 2 ((2 ^ p : ℕ) : ℝ)) ^ 2
+        ≤ N * (Real.logb 2 ((2 ^ p : ℕ) : ℝ)) ^ 2 :=
+          mul_le_mul_of_nonneg_right hhalf (sq_nonneg _)
+      _ ≤ N * (Real.logb 2 (2 * N)) ^ 2 :=
+          mul_le_mul_of_nonneg_left hsq_le (Nat.cast_nonneg _)
+  have hinner :
+      (((2 ^ p : ℕ) : ℝ) / 2) * (Real.logb 2 ((2 ^ p : ℕ) : ℝ)) ^ 2 +
+        8 * ((2 ^ p : ℕ) : ℝ) / 3 + ((2 ^ q : ℕ) : ℝ) ≤
+      N * (Real.logb 2 (2 * N)) ^ 2 + 16 * N / 3 + 2 * (n : ℝ) := by
+    linarith
+  exact hpad.trans (mul_le_mul_of_nonneg_left hinner hσ0)
+
+/-- Non-degenerate concrete witness for Stage 2 (`compareCircuit`), Stage 3 (`benesCircuit`), and
+the 3-party padded `mscsCircuit` (`m = 3, n = 5, p = 4, q = 3, σ = 8`, where neither `m` nor `n`
+is a power of two). -/
 theorem compareShuffle_nonvacuity_witness :
     (compareCircuit 3 4 8).program.cost andCost = 108 ∧
-      (benesCircuit 2 8).program.cost andCost = 48 := by
-  refine ⟨?_, ?_⟩
+      (benesCircuit 2 8).program.cost andCost = 48 ∧
+      (mscsCircuit 3 5 4 3 2 8 (by decide) (by decide)).program.cost andCost =
+        (kbsCircuit 2 4 8).program.cost andCost + 139 + 160 := by
+  refine ⟨?_, ?_, ?_⟩
   · rw [andCost_compareCircuit_three_parties (by omega) (by omega)]
   · rw [andCost_benesCircuit_eq (by omega)]; rfl
+  · rw [andCost_mscsCircuit, andCost_compareCircuit_three_parties (by omega) (by omega),
+      andCost_benesCircuit_eq (by omega)]
+    norm_num
 
 end Papers.arxiv_2309_07406

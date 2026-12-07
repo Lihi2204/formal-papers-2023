@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk Tasche, "Sparse joint shift in
-   multinomial classification", arXiv:2303.16971 (v1), https://arxiv.org/abs/2303.16971, DOI:
+   multinomial classification", arXiv:2303.16971 (v3), https://arxiv.org/abs/2303.16971, DOI:
    https://doi.org/10.3934/fods.2024012. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.MeasurableSpace.Sup
 
 Formalizes the structural properties, density characterizations, nested feature monotonicity, and
 conditional posterior correction formula for sparse joint shift (SJS) from Dirk Tasche,
-*Sparse joint shift in multinomial classification* (`arXiv:2303.16971v1`).
+*Sparse joint shift in multinomial classification* (`arXiv:2303.16971v3`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ conditional posterior correction formula for sparse joint shift (SJS) from Dirk 
 
 ## Source correspondence
 
-* `SparseJointShift.tex` (`arXiv:2303.16971v1`):
+* `SparseJointShift.tex` (`arXiv:2303.16971v3`):
   Section 3 and Section 4.1.
 
 ## Formalization Notes

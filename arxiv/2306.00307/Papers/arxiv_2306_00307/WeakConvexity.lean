@@ -1,10 +1,10 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Minibatch
-   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307,
+   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Mini-Batch
+   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307v3,
    https://arxiv.org/abs/2306.00307, DOI: https://doi.org/10.1137/23m1576372. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,24 +20,23 @@ public import Papers.arxiv_2306_00307.Representer
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 
 /-!
-# Three-Point Inequality, Weak Convexity of GP Objectives, and Tuple Minimizers (`arXiv:2306.00307`)
+# Three-Point Inequality, Weak Convexity, and Tuple Minimizers (`arXiv:2306.00307v3`)
 
 This module formalizes the Section 3.1 proximal three-point inequality, the Section 3.3
-regularity assumptions, Lemma `\label{wcvxt}`, Corollary `\label{corovarphicv}`, and existence
+regularity assumptions, Lemma 3.4, Corollary 3.5, and existence
 and uniqueness of proximal minimizers for tuple-indexed mini-batches and the full-sample relaxed
-objective in Xianjin Yang and Houman Owhadi, *A Minibatch Method for Solving Nonlinear PDEs with
-Gaussian Processes* (`arXiv:2306.00307`, `StochasticGP.tex`):
+objective in Xianjin Yang and Houman Owhadi, *A Mini-Batch Method for Solving Nonlinear PDEs with
+Gaussian Processes* (`arXiv:2306.00307v3`, `MinibatchGP.tex`):
 
-1. **Bivariate strongly/weakly convex proximal three-point inequality (Lemma `wc3plemma`)**:
+1. **Bivariate strongly/weakly convex proximal three-point inequality (Lemma 3.1)**:
    `three_point_of_isBivariateWeaklyConvexOn` and `unique_isMinOn_of_isBivariateWeaklyConvexOn`,
    proved on arbitrary real inner product spaces directly via `IsBivariateWeaklyConvexOn`.
-2. **Regularity assumptions (`hypnlphibd` and `hypf`) and Remark 3.3**:
+2. **Regularity assumptions (Assumptions 1 and 2) and Remark 3.3**:
    `BoundedDualOps`, RKHS point-evaluation and PDE collocation operator-norm
    bounds (`norm_eval_eq_norm_kerFun`, `norm_eval_le_of_isScalarIdKernel`,
    `boundedDualOps_pointEval_of_isScalarIdKernel`, `boundedDualOps_pdeCollocationFunctional`), and
    `RegularObservations`.
-3. **Weak convexity of squared nonlinear residuals and GP objectives (Lemma `wcvxt` &
-   Corollary `corovarphicv`)**:
+3. **Weak convexity of squared nonlinear residuals and GP objectives (Lemma 3.4 & Corollary 3.5)**:
    `isWeaklyConvexOn_lossTerm`, `isWeaklyConvexOn_avg_lossTerm`,
    `isWeaklyConvexOn_tupleAvg_lossTerm`, `isWeaklyConvexOn_fullAvg_lossTerm`,
    `isBivariateWeaklyConvexOn_miniBatchObj`, `isBivariateWeaklyConvexOn_miniBatchTupleObj`,
@@ -68,16 +67,17 @@ Gaussian Processes* (`arXiv:2306.00307`, `StochasticGP.tex`):
 
 ## Source correspondence
 
-- Lemma `\label{wc3plemma}` (`lines 508–532`, Eq. `\label{wc3plemmafml}`):
+- Lemma 3.1 (`MinibatchGP.tex:522-546`, Eq. (3.1)):
   `three_point_of_isBivariateWeaklyConvexOn`, `unique_isMinOn_of_isBivariateWeaklyConvexOn`.
-- Assumption `\label{hypnlphibd}` (`lines 592–595`): `BoundedDualOps`.
-- Remark 3.3 (`lines 596–602`): `norm_eval_eq_norm_kerFun`, `norm_eval_le_of_isScalarIdKernel`,
-  `boundedDualOps_pointEval_of_isScalarIdKernel`, `boundedDualOps_pdeCollocationFunctional`.
-- Assumption `\label{hypf}` (`lines 605–613`, Eq. `\label{condfi}`): `RegularObservations`.
-- Lemma `\label{wcvxt}` (`lines 616–635`): `isWeaklyConvexOn_lossTerm`,
+- Assumption 1 (`MinibatchGP.tex:606-609`): `BoundedDualOps`.
+- Remark 3.3 (`MinibatchGP.tex:610-617`): `norm_eval_eq_norm_kerFun`,
+  `norm_eval_le_of_isScalarIdKernel`, `boundedDualOps_pointEval_of_isScalarIdKernel`,
+  `boundedDualOps_pdeCollocationFunctional`.
+- Assumption 2 (`MinibatchGP.tex:620-628`, Eq. (3.9)): `RegularObservations`.
+- Lemma 3.4 (`MinibatchGP.tex:631-650`): `isWeaklyConvexOn_lossTerm`,
   `isWeaklyConvexOn_avg_lossTerm`, `isWeaklyConvexOn_tupleAvg_lossTerm`,
   `isWeaklyConvexOn_fullAvg_lossTerm`.
-- Corollary `\label{corovarphicv}` (`lines 639–645`):
+- Corollary 3.5 (`MinibatchGP.tex:654-660`):
   `isBivariateWeaklyConvexOn_miniBatchObj`, `isBivariateWeaklyConvexOn_miniBatchTupleObj`,
   `isBivariateWeaklyConvexOn_relaxedObj`, `isBivariateWeaklyConvexOn_sampleObj`,
   `isWeaklyConvexOn_reducedFullObj`.
@@ -87,10 +87,10 @@ Gaussian Processes* (`arXiv:2306.00307`, `StochasticGP.tex`):
 None in the results formalized in this module. Note that `three_point_of_isBivariateWeaklyConvexOn`
 does not require `varpi < tau` (while `unique_isMinOn_of_isBivariateWeaklyConvexOn` uses
 `0 < gamma` and `varpi < tau`), and `RegularObservations` includes explicit nonnegativity
-`0 ≤ U_f` and `0 ≤ H_f` matching the intended meaning of `\label{hypf}`.
+`0 ≤ U_f` and `0 ≤ H_f` matching the intended meaning of Assumption 2.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,9 +98,6 @@ namespace Papers.arxiv_2306_00307
 
 open Filter InnerProductSpace Set
 open scoped BigOperators Matrix RealInnerProductSpace Topology
-
-/-- Compatibility alias for `PaperLib.Optimization.IsWeaklyConvexOn`. -/
-abbrev TauCeti.IsWeaklyConvexOn := @PaperLib.Optimization.IsWeaklyConvexOn
 
 /-! ### Lemma `wc3plemma`: Bivariate proximal three-point inequality -/
 
@@ -114,7 +111,7 @@ private lemma norm_convex_combo_sq {E : Type*} [NormedAddCommGroup E] [InnerProd
   conv_rhs => rw [← mul_one (a * ‖x‖ ^ 2), ← mul_one (b * ‖y‖ ^ 2), ← hab]
   ring
 
-/-- Proximal three-point inequality (Lemma `\label{wc3plemma}`):
+/-- Proximal three-point inequality (Lemma 3.1, `MinibatchGP.tex:522`):
 if `ϑ : U → Z → ℝ` is `gamma`-strongly convex in `u` and `varpi`-weakly convex in `z` on
 `Set.univ ×ˢ Xset` (i.e. `IsBivariateWeaklyConvexOn (-gamma) varpi Set.univ Xset`), and
 `(uHat, zHat) ∈ Set.univ ×ˢ Xset` minimizes `(u, z) ↦ ϑ u z + (tau / 2) * ‖z - zBar‖ ^ 2`
@@ -231,7 +228,7 @@ theorem three_point_of_isBivariateWeaklyConvexOn
   exact le_of_tendsto_of_tendsto tendsto_const_nhds hrhs_lim (Eventually.of_forall hstep)
 
 /-- Uniqueness of the proximal minimizer when `0 < gamma` and `varpi < tau`
-(Lemma `\label{wc3plemma}`). -/
+(Lemma 3.1, `MinibatchGP.tex:522`). -/
 theorem unique_isMinOn_of_isBivariateWeaklyConvexOn
     {U Z : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
     [NormedAddCommGroup Z] [InnerProductSpace ℝ Z]
@@ -267,7 +264,7 @@ theorem unique_isMinOn_of_isBivariateWeaklyConvexOn
 
 end LemmaWC3P
 
-/-! ### Assumptions 1 and 2 (`\label{hypnlphibd}` and `\label{hypf}`) -/
+/-! ### Assumptions 1 and 2 (`MinibatchGP.tex:606` and `MinibatchGP.tex:620`) -/
 
 section Assumptions
 
@@ -281,21 +278,22 @@ def BoundedDualOps (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U) (L : �
 
 /-- Definitional unfolding of `BoundedDualOps`. -/
 theorem boundedDualOps_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U) (L : ℝ) :
-    BoundedDualOps phi L = (0 < L ∧ ∀ i : Fin N, dualVecNorm (phi i) ≤ L) := rfl
+    BoundedDualOps phi L = (0 < L ∧ ∀ i : Fin N, dualVecNorm (phi i) ≤ L) := by rfl
 
 /-- Logical characterization of `BoundedDualOps`. -/
-@[simp, grind =]
+@[grind =]
 theorem boundedDualOps_iff {phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U} {L : ℝ} :
-    BoundedDualOps phi L ↔ 0 < L ∧ ∀ i : Fin N, dualVecNorm (phi i) ≤ L := Iff.rfl
+    BoundedDualOps phi L ↔ 0 < L ∧ ∀ i : Fin N, dualVecNorm (phi i) ≤ L := by
+  exact Iff.rfl
 
 /-- Dual operator norm of an RKHS point-evaluation functional `δ_x` equals the RKHS norm of its
-reproducing kernel section `κ(·, x)` (`lines 598–600`). -/
+reproducing kernel section `κ(·, x)` (`MinibatchGP.tex:612-615`). -/
 theorem norm_eval_eq_norm_kerFun {E : Type*} [CompleteSpace U] [RKHS ℝ U E ℝ] (x : E) :
     ‖RKHS.eval U x‖ = ‖RKHS.kerFun U x 1‖ := by
   rw [← (covOp U).norm_map (RKHS.eval U x), covOp_eval_eq_kerFun]
 
 /-- On an RKHS with scalar-times-identity kernel `k`, `k x x ≤ C ^ 2` with `0 ≤ C` implies
-`‖RKHS.eval U x‖ ≤ C` (`lines 597–601`). -/
+`‖RKHS.eval U x‖ ≤ C` (`MinibatchGP.tex:612-615`). -/
 theorem norm_eval_le_of_isScalarIdKernel {E : Type*} [CompleteSpace U] [RKHS ℝ U E ℝ]
     {k : E → E → ℝ} (hk : RKHS.IsScalarIdKernel U k) (x : E) {C : ℝ} (hC : 0 ≤ C)
     (hkx : k x x ≤ C ^ 2) :
@@ -306,18 +304,18 @@ theorem norm_eval_le_of_isScalarIdKernel {E : Type*} [CompleteSpace U] [RKHS ℝ
     _ ≤ C * ‖u‖ := mul_le_mul_of_nonneg_right (Real.sqrt_le_iff.mpr ⟨hC, hkx⟩) (norm_nonneg u)
 
 /-- Uniformly bounded diagonal kernel entries `k (pts i) (pts i) ≤ L ^ 2` with `0 < L` imply
-`BoundedDualOps` for a family of point-evaluation functionals (`lines 597–601`). -/
+`BoundedDualOps` for a family of point-evaluation functionals (`MinibatchGP.tex:611-616`). -/
 theorem boundedDualOps_pointEval_of_isScalarIdKernel {E : Type*} [CompleteSpace U] [RKHS ℝ U E ℝ]
     {k : E → E → ℝ} (hk : RKHS.IsScalarIdKernel U k) (pts : Fin N → E) {L : ℝ} (hL : 0 < L)
     (hk_bd : ∀ i : Fin N, k (pts i) (pts i) ≤ L ^ 2) :
     BoundedDualOps (n := fun _ ↦ 1) (fun i _ ↦ RKHS.eval U (pts i)) L := by
   refine ⟨hL, fun i ↦ ?_⟩
-  rw [dualVecNorm_def, Fin.sum_univ_one]
+  rw [dualVecNorm_def, Fin.sum_univ_one, Real.sqrt_sq (norm_nonneg _)]
   exact norm_eval_le_of_isScalarIdKernel hk (pts i) hL.le (hk_bd i)
 
 /-- Compositions `δ_{x_j} ∘ L_i` of point evaluations with bounded linear differential/boundary
 operators into `BoundedContinuousFunction E ℝ` satisfy `BoundedDualOps` whenever the operator-norm
-sums of `L_int` and `L_bdry` are bounded by `L > 0` (`lines 601–602`). -/
+sums of `L_int` and `L_bdry` are bounded by `L > 0` (`MinibatchGP.tex:616`). -/
 theorem boundedDualOps_pdeCollocationFunctional {E : Type*} [TopologicalSpace E]
     {N_Ω N_b D_b D_Ω : ℕ}
     (L_bdry : Fin D_b → U →L[ℝ] BoundedContinuousFunction E ℝ)
@@ -337,17 +335,35 @@ theorem boundedDualOps_pdeCollocationFunctional {E : Type*} [TopologicalSpace E]
     this (e.symm k)
   rintro (i | i)
   · rw [dualVecNorm_def]
-    refine (Finset.sum_le_sum fun j _ ↦ ?_).trans hint
-    refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg (L_int j)) fun {u} ↦ ?_
-    exact (BoundedContinuousFunction.norm_coe_le_norm (L_int j u) (x_int i)).trans
-      ((L_int j).le_opNorm u)
+    refine Real.sqrt_le_iff.mpr ⟨hL.le, ?_⟩
+    calc ∑ j : Fin D_Ω,
+          ‖pdeCollocationFunctional L_bdry L_int x_int x_bdry (Sum.inl i) j‖ ^ 2
+        ≤ ∑ j : Fin D_Ω, ‖L_int j‖ ^ 2 := by
+          refine Finset.sum_le_sum fun j _ ↦ pow_le_pow_left₀ (norm_nonneg _) ?_ 2
+          refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg (L_int j)) fun {u} ↦ ?_
+          rw [(pdeCollocationFunctional_def L_bdry L_int x_int x_bdry).1 i j u]
+          exact (BoundedContinuousFunction.norm_coe_le_norm (L_int j u) (x_int i)).trans
+            ((L_int j).le_opNorm u)
+      _ ≤ (∑ j : Fin D_Ω, ‖L_int j‖) ^ 2 :=
+          Finset.sum_sq_le_sq_sum_of_nonneg (fun j _ ↦ norm_nonneg _)
+      _ ≤ L ^ 2 :=
+          pow_le_pow_left₀ (Finset.sum_nonneg fun j _ ↦ norm_nonneg _) hint 2
   · rw [dualVecNorm_def]
-    refine (Finset.sum_le_sum fun j _ ↦ ?_).trans hbdry
-    refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg (L_bdry j)) fun {u} ↦ ?_
-    exact (BoundedContinuousFunction.norm_coe_le_norm (L_bdry j u) (x_bdry i)).trans
-      ((L_bdry j).le_opNorm u)
+    refine Real.sqrt_le_iff.mpr ⟨hL.le, ?_⟩
+    calc ∑ j : Fin D_b,
+          ‖pdeCollocationFunctional L_bdry L_int x_int x_bdry (Sum.inr i) j‖ ^ 2
+        ≤ ∑ j : Fin D_b, ‖L_bdry j‖ ^ 2 := by
+          refine Finset.sum_le_sum fun j _ ↦ pow_le_pow_left₀ (norm_nonneg _) ?_ 2
+          refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg (L_bdry j)) fun {u} ↦ ?_
+          rw [(pdeCollocationFunctional_def L_bdry L_int x_int x_bdry).2 i j u]
+          exact (BoundedContinuousFunction.norm_coe_le_norm (L_bdry j u) (x_bdry i)).trans
+            ((L_bdry j).le_opNorm u)
+      _ ≤ (∑ j : Fin D_b, ‖L_bdry j‖) ^ 2 :=
+          Finset.sum_sq_le_sq_sum_of_nonneg (fun j _ ↦ norm_nonneg _)
+      _ ≤ L ^ 2 :=
+          pow_le_pow_left₀ (Finset.sum_nonneg fun j _ ↦ norm_nonneg _) hbdry 2
 
-/-- Assumption 2 (`\label{hypf}`, Eq. `\label{condfi}`): each `f i` is `C¹` on
+/-- Assumption 2 (`MinibatchGP.tex:620-628`, Eq. (3.9)): each `f i` is `C¹` on
 `EuclideanSpace ℝ (Fin (n i))`, uniformly bounded on `X i` via `|f i x - y i| ≤ U_f`, and has
 quadratic Taylor remainder bounded by `(H_f / 2) * ‖w - x‖ ^ 2` on `X i`. -/
 def RegularObservations
@@ -368,10 +384,10 @@ theorem regularObservations_def
         (∀ i : Fin N, ContDiff ℝ 1 (f i)) ∧
         (∀ i : Fin N, ∀ x ∈ X i, |f i x - y i| ≤ U_f) ∧
         (∀ i : Fin N, ∀ x ∈ X i, ∀ w ∈ X i,
-          |f i w - f i x - ⟪gradient (f i) x, w - x⟫_ℝ| ≤ (H_f / 2) * ‖w - x‖ ^ 2)) := rfl
+          |f i w - f i x - ⟪gradient (f i) x, w - x⟫_ℝ| ≤ (H_f / 2) * ‖w - x‖ ^ 2)) := by rfl
 
 /-- Logical characterization of `RegularObservations`. -/
-@[simp, grind =]
+@[grind =]
 theorem regularObservations_iff
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
     {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {U_f H_f : ℝ} :
@@ -380,7 +396,8 @@ theorem regularObservations_iff
         (∀ i : Fin N, ContDiff ℝ 1 (f i)) ∧
         (∀ i : Fin N, ∀ x ∈ X i, |f i x - y i| ≤ U_f) ∧
         (∀ i : Fin N, ∀ x ∈ X i, ∀ w ∈ X i,
-          |f i w - f i x - ⟪gradient (f i) x, w - x⟫_ℝ| ≤ (H_f / 2) * ‖w - x‖ ^ 2) := Iff.rfl
+          |f i w - f i x - ⟪gradient (f i) x, w - x⟫_ℝ| ≤ (H_f / 2) * ‖w - x‖ ^ 2) := by
+  exact Iff.rfl
 
 end Assumptions
 
@@ -450,12 +467,12 @@ private lemma convexOn_coord_of_convexOn {X : ∀ i : Fin N, Set (EuclideanSpace
   ⟨Optimization.convex_productSet hX, fun _ hz _ hw _ _ ha hb hab ↦ hg.2 (hz i) (hw i) ha hb hab⟩
 
 /-- Single-coordinate nonlinear residual `z_i ↦ (1 / 2) * (f i z_i - y i) ^ 2` is
-`(U_f * H_f)`-weakly convex on `X i` (Lemma `\label{wcvxt}`). -/
+`(U_f * H_f)`-weakly convex on `X i` (Lemma 3.4, `MinibatchGP.tex:631`). -/
 theorem isWeaklyConvexOn_lossTerm
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
     {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {U_f H_f : ℝ}
     (hX : ∀ i, Convex ℝ (X i)) (hf : RegularObservations f y X U_f H_f) (i : Fin N) :
-    TauCeti.IsWeaklyConvexOn (U_f * H_f)
+    PaperLib.Optimization.IsWeaklyConvexOn (U_f * H_f)
       (fun w : EuclideanSpace ℝ (Fin (n i)) ↦ (1 / 2 : ℝ) * (f i w - y i) ^ 2) (X i) := by
   rcases regularObservations_iff.mp hf with ⟨hUf, hHf, _, hbd, htay⟩
   refine PaperLib.Optimization.isWeaklyConvexOn_iff.mpr ⟨mul_nonneg hUf hHf, ?_⟩
@@ -497,7 +514,7 @@ private lemma isWeaklyConvexOn_weighted_lossTerm
     {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {U_f H_f : ℝ}
     (hX : ∀ i, Convex ℝ (X i)) (hf : RegularObservations f y X U_f H_f)
     (w : Fin N → ℝ) (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∀ i, w i ≤ 1) :
-    TauCeti.IsWeaklyConvexOn (U_f * H_f)
+    PaperLib.Optimization.IsWeaklyConvexOn (U_f * H_f)
       (fun z : LatentSpace n ↦ ∑ i : Fin N, w i * ((1 / 2 : ℝ) * (f i (z i) - y i) ^ 2))
       (Optimization.productSet X) := by
   have hmu : 0 ≤ U_f * H_f := mul_nonneg hf.1 hf.2.1
@@ -539,13 +556,13 @@ private lemma isWeaklyConvexOn_weighted_lossTerm
   rw [hcombine, ← hnorm]
 
 /-- Average nonlinear residual `(I.card : ℝ)⁻¹ * ∑ i ∈ I, (1 / 2) * (f i (z i) - y i) ^ 2` is
-`(U_f * H_f)`-weakly convex on `Optimization.productSet X` (Lemma `\label{wcvxt}`). -/
+`(U_f * H_f)`-weakly convex on `Optimization.productSet X` (Lemma 3.4, `MinibatchGP.tex:631`). -/
 theorem isWeaklyConvexOn_avg_lossTerm
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
     {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {U_f H_f : ℝ}
     (hX : ∀ i, Convex ℝ (X i)) (hf : RegularObservations f y X U_f H_f)
     (I : Finset (Fin N)) :
-    TauCeti.IsWeaklyConvexOn (U_f * H_f)
+    PaperLib.Optimization.IsWeaklyConvexOn (U_f * H_f)
       (fun z : LatentSpace n ↦ (I.card : ℝ)⁻¹ * ∑ i ∈ I, (1 / 2 : ℝ) * (f i (z i) - y i) ^ 2)
       (Optimization.productSet X) := by
   have hmu : 0 ≤ U_f * H_f := mul_nonneg hf.1 hf.2.1
@@ -563,8 +580,8 @@ theorem isWeaklyConvexOn_avg_lossTerm
     simp only [w, ite_mul, zero_mul, Finset.sum_ite_mem, Finset.univ_inter, ← Finset.mul_sum]
   · rw [Finset.not_nonempty_iff_eq_empty] at hI
     subst hI
-    have hconst : TauCeti.IsWeaklyConvexOn (U_f * H_f) (fun _ : LatentSpace n ↦ (0 : ℝ))
-        (Optimization.productSet X) :=
+    have hconst : PaperLib.Optimization.IsWeaklyConvexOn (U_f * H_f)
+        (fun _ : LatentSpace n ↦ (0 : ℝ)) (Optimization.productSet X) :=
       (PaperLib.Optimization.isWeaklyConvexOn_of_convexOn
         (convexOn_const (0 : ℝ) (Optimization.convex_productSet hX))).mono
         hmu
@@ -575,13 +592,13 @@ theorem isWeaklyConvexOn_avg_lossTerm
 /-- Tuple-averaged nonlinear residual
 `(M : ℝ)⁻¹ * ∑ j : Fin M, (1 / 2) * (f (batch j) (z (batch j)) - y (batch j)) ^ 2` is
 `(U_f * H_f)`-weakly convex on `Optimization.productSet X`, even when `batch` has repeated indices
-(Lemma `\label{wcvxt}`). -/
+(Lemma 3.4, `MinibatchGP.tex:631`). -/
 theorem isWeaklyConvexOn_tupleAvg_lossTerm
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
     {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {U_f H_f : ℝ}
     (hX : ∀ i, Convex ℝ (X i)) (hf : RegularObservations f y X U_f H_f)
     {M : ℕ} (batch : Fin M → Fin N) :
-    TauCeti.IsWeaklyConvexOn (U_f * H_f)
+    PaperLib.Optimization.IsWeaklyConvexOn (U_f * H_f)
       (fun z : LatentSpace n ↦
         (M : ℝ)⁻¹ * ∑ j : Fin M, (1 / 2 : ℝ) * (f (batch j) (z (batch j)) - y (batch j)) ^ 2)
       (Optimization.productSet X) := by
@@ -589,8 +606,8 @@ theorem isWeaklyConvexOn_tupleAvg_lossTerm
   have hmu : 0 ≤ U_f * H_f := mul_nonneg hf.1 hf.2.1
   by_cases hM : M = 0
   · subst hM
-    have hconst : TauCeti.IsWeaklyConvexOn (U_f * H_f) (fun _ : LatentSpace n ↦ (0 : ℝ))
-        (Optimization.productSet X) :=
+    have hconst : PaperLib.Optimization.IsWeaklyConvexOn (U_f * H_f)
+        (fun _ : LatentSpace n ↦ (0 : ℝ)) (Optimization.productSet X) :=
       (PaperLib.Optimization.isWeaklyConvexOn_of_convexOn
         (convexOn_const (0 : ℝ) (Optimization.convex_productSet hX))).mono
         hmu
@@ -637,12 +654,12 @@ theorem isWeaklyConvexOn_tupleAvg_lossTerm
 
 /-- Full-sample nonlinear residual
 `(N : ℝ)⁻¹ * ∑ i : Fin N, (1 / 2) * (f i (z i) - y i) ^ 2` is `(U_f * H_f)`-weakly convex
-on `Optimization.productSet X` (Lemma `\label{wcvxt}`). -/
+on `Optimization.productSet X` (Lemma 3.4, `MinibatchGP.tex:631`). -/
 theorem isWeaklyConvexOn_fullAvg_lossTerm
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
     {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {U_f H_f : ℝ}
     (hX : ∀ i, Convex ℝ (X i)) (hf : RegularObservations f y X U_f H_f) :
-    TauCeti.IsWeaklyConvexOn (U_f * H_f)
+    PaperLib.Optimization.IsWeaklyConvexOn (U_f * H_f)
       (fun z : LatentSpace n ↦ (N : ℝ)⁻¹ * ∑ i : Fin N, (1 / 2 : ℝ) * (f i (z i) - y i) ^ 2)
       (Optimization.productSet X) := by
   simpa using isWeaklyConvexOn_avg_lossTerm hX hf Finset.univ
@@ -680,7 +697,7 @@ private lemma isBivariateWeaklyConvexOn_linearNormSq {U Z V : Type*}
 private lemma isBivariateWeaklyConvexOn_of_right {U Z : Type*}
     [NormedAddCommGroup U] [InnerProductSpace ℝ U]
     [NormedAddCommGroup Z] [InnerProductSpace ℝ Z]
-    {Xset : Set Z} {mu : ℝ} {h : Z → ℝ} (hh : TauCeti.IsWeaklyConvexOn mu h Xset) :
+    {Xset : Set Z} {mu : ℝ} {h : Z → ℝ} (hh : PaperLib.Optimization.IsWeaklyConvexOn mu h Xset) :
     Optimization.Bilevel.IsBivariateWeaklyConvexOn 0 mu Set.univ Xset
       (fun p : U × Z ↦ h p.2) := by
   rw [Optimization.Bilevel.isBivariateWeaklyConvexOn_iff]
@@ -693,7 +710,7 @@ private lemma isBivariateWeaklyConvexOn_of_right {U Z : Type*}
   ring
 
 /-- `miniBatchObj` is `lam`-strongly convex in `u` and `(U_f * H_f)`-weakly convex in `z` on
-`Set.univ ×ˢ Optimization.productSet X` (Corollary `\label{corovarphicv}`). -/
+`Set.univ ×ˢ Optimization.productSet X` (Corollary 3.5, `MinibatchGP.tex:654`). -/
 theorem isBivariateWeaklyConvexOn_miniBatchObj
     {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -756,7 +773,7 @@ theorem isBivariateWeaklyConvexOn_miniBatchObj
   simp only [Pi.add_apply, miniBatchObj_def]
 
 /-- `miniBatchTupleObj` is `lam`-strongly convex in `u` and `(U_f * H_f)`-weakly convex in `z` on
-`Set.univ ×ˢ Optimization.productSet X` (Corollary `\label{corovarphicv}`). -/
+`Set.univ ×ˢ Optimization.productSet X` (Corollary 3.5, `MinibatchGP.tex:654`). -/
 theorem isBivariateWeaklyConvexOn_miniBatchTupleObj
     {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -824,7 +841,7 @@ theorem isBivariateWeaklyConvexOn_miniBatchTupleObj
   simp only [Pi.add_apply, miniBatchTupleObj_def]
 
 /-- `relaxedObj` is `lam`-strongly convex in `u` and `(U_f * H_f)`-weakly convex in `z` on
-`Set.univ ×ˢ Optimization.productSet X` (Corollary `\label{corovarphicv}`). -/
+`Set.univ ×ˢ Optimization.productSet X` (Corollary 3.5, `MinibatchGP.tex:654`). -/
 theorem isBivariateWeaklyConvexOn_relaxedObj
     {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -841,7 +858,7 @@ theorem isBivariateWeaklyConvexOn_relaxedObj
   simp only [miniBatchObj_univ]
 
 /-- `sampleObj · · ξ` is `lam`-strongly convex in `u` and `(U_f * H_f)`-weakly convex in `z` on
-`Set.univ ×ˢ Optimization.productSet X` (Corollary `\label{corovarphicv}`). -/
+`Set.univ ×ˢ Optimization.productSet X` (Corollary 3.5, `MinibatchGP.tex:654`). -/
 theorem isBivariateWeaklyConvexOn_sampleObj
     {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -858,8 +875,8 @@ theorem isBivariateWeaklyConvexOn_sampleObj
   simp only [miniBatchObj_singleton]
 
 /-- The reduced full-sample finite-dimensional objective `reducedFullObj` is `(U_f * H_f)`-weakly
-convex on `Optimization.productSet X` (Corollary `\label{corovarphicv}` & Corollary
-`\label{nlproxmp}`). -/
+convex on `Optimization.productSet X` (Corollary 3.5 & Corollary 3.9,
+`MinibatchGP.tex:654,710`). -/
 theorem isWeaklyConvexOn_reducedFullObj
     {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -867,9 +884,9 @@ theorem isWeaklyConvexOn_reducedFullObj
     {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {U_f H_f : ℝ}
     {lam beta : ℝ} (hlam : 0 ≤ lam) (hbeta : 0 ≤ beta)
     (hX : ∀ i, Convex ℝ (X i)) (hf : RegularObservations f y X U_f H_f) :
-    TauCeti.IsWeaklyConvexOn (U_f * H_f) (reducedFullObj phi f y lam beta) (Optimization.productSet
-    X) := by
-  have hquad : TauCeti.IsWeaklyConvexOn 0
+    PaperLib.Optimization.IsWeaklyConvexOn (U_f * H_f) (reducedFullObj phi f y lam beta)
+      (Optimization.productSet X) := by
+  have hquad : PaperLib.Optimization.IsWeaklyConvexOn 0
       (fun z : LatentSpace n ↦
         (lam / 2) *
           (toFlatVec Finset.univ (restrictBox Finset.univ z) ⬝ᵥ
@@ -926,12 +943,12 @@ def tupleRestrictBox {M : ℕ} (batch : Fin M → Fin N) :
 
 /-- Definitional unfolding of `tupleRestrictBox`. -/
 theorem tupleRestrictBox_def {M : ℕ} (batch : Fin M → Fin N) (z : LatentSpace n) :
-    tupleRestrictBox batch z = WithLp.toLp 2 fun j : Fin M ↦ z (batch j) := rfl
+    tupleRestrictBox batch z = WithLp.toLp 2 fun j : Fin M ↦ z (batch j) := by rfl
 
 /-- Coordinate evaluation of `tupleRestrictBox`. -/
 @[simp, grind =]
 theorem tupleRestrictBox_apply {M : ℕ} (batch : Fin M → Fin N) (z : LatentSpace n) (j : Fin M) :
-    tupleRestrictBox batch z j = z (batch j) := rfl
+    tupleRestrictBox batch z j = z (batch j) := by rfl
 
 /-- Continuous linear tuple sampling operator `S_batch : U →L[ℝ] TupleBlockSpace n batch`. -/
 def tupleSamplingOp (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -943,13 +960,16 @@ def tupleSamplingOp (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
 /-- Definitional unfolding of `tupleSamplingOp`. -/
 theorem tupleSamplingOp_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     {M : ℕ} (batch : Fin M → Fin N) (u : U) :
-    tupleSamplingOp phi batch u = WithLp.toLp 2 fun j : Fin M ↦ evalVec (phi (batch j)) u := rfl
+    tupleSamplingOp phi batch u = WithLp.toLp 2 fun j : Fin M ↦ evalVec (phi (batch j)) u := by
+  ext j k
+  simp [tupleSamplingOp, evalVecCLM_apply]
 
 /-- Coordinate evaluation of `tupleSamplingOp`. -/
 @[simp, grind =]
 theorem tupleSamplingOp_apply (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     {M : ℕ} (batch : Fin M → Fin N) (u : U) (j : Fin M) :
-    tupleSamplingOp phi batch u j = evalVec (phi (batch j)) u := rfl
+    tupleSamplingOp phi batch u j = evalVec (phi (batch j)) u := by
+  simp [tupleSamplingOp, evalVecCLM_apply]
 
 private lemma norm_sq_tupleSamplingOp_sub
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -957,7 +977,8 @@ private lemma norm_sq_tupleSamplingOp_sub
     ‖tupleSamplingOp phi batch u - tupleRestrictBox batch z‖ ^ 2 =
       ∑ j : Fin M, ‖evalVec (phi (batch j)) u - z (batch j)‖ ^ 2 := by
   rw [PiLp.norm_sq_eq_of_L2]
-  rfl
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [PiLp.sub_apply, tupleSamplingOp_apply, tupleRestrictBox_apply]
 
 section CompleteTuple
 
@@ -984,7 +1005,7 @@ theorem tupleRepresenterMap_def (phi : ∀ i : Fin N, Fin (n i) → StrongDual �
           ((tupleSamplingOp phi batch).adjoint.comp (tupleSamplingOp phi batch))
           (ContinuousLinearMap.isPositive_adjoint_comp_self _)
           (div_pos (mul_pos hlam (Nat.cast_pos.mpr hM)) hbeta)).symm
-        ((tupleSamplingOp phi batch).adjoint (tupleRestrictBox batch z)) := rfl
+        ((tupleSamplingOp phi batch).adjoint (tupleRestrictBox batch z)) := by rfl
 
 /-- Continuity of `z ↦ tupleRepresenterMap phi batch hM hlam hbeta z`. -/
 theorem continuous_tupleRepresenterMap (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
@@ -1103,8 +1124,9 @@ theorem exists_isMinOn_miniBatchTupleObj
             z (batch j)‖ ^ 2 := by
     refine continuous_const.mul (continuous_finsetSum Finset.univ fun j _ ↦ ?_)
     have h1 : Continuous fun z : LatentSpace n ↦
-        evalVec (phi (batch j)) (tupleRepresenterMap phi batch hM hlam hbeta z) :=
-      (evalVecCLM (phi (batch j))).continuous.comp hcont_u
+        evalVec (phi (batch j)) (tupleRepresenterMap phi batch hM hlam hbeta z) := by
+      simp_rw [← evalVecCLM_apply]
+      exact (evalVecCLM (phi (batch j))).continuous.comp hcont_u
     have h2 : Continuous fun z : LatentSpace n ↦ z (batch j) :=
       (continuous_apply (batch j)).comp (PiLp.continuousLinearEquiv 2 ℝ _).continuous
     exact (h1.sub h2).norm.pow 2

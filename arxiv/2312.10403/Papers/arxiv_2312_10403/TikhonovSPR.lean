@@ -14,6 +14,7 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.Basic
 public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Papers.arxiv_2312_10403.WeightedSVD
 public import TauCeti.Analysis.InnerProductSpace.SingularValues
@@ -22,8 +23,8 @@ public import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Weighted Tikhonov Regularization, Subspace Projection Regularization, and Fredholm Quadrature
 
-This module formalizes Section 5 (`\label{sec5}`, Theorem 5.1 `\label{tikh1_sol}`, Subspace
-Projection Regularization `\label{spr}`, Remarks 5.1 and 5.2, and Truncated WSVD) and the
+This module formalizes Section 5 (Theorem 5.1 (Eq. (5.1)), Subspace
+Projection Regularization (Eq. (5.2)), Remarks 5.1 and 5.2, and Truncated WSVD) and the
 quadrature discretization and benchmark kernels of Section 6
 of Haibo Li, *Generalizing the SVD of a matrix under non-standard inner product and its
 applications to linear ill-posed problems* (`arXiv:2312.10403v1`), under standard Lean axioms.
@@ -38,7 +39,7 @@ applications to linear ill-posed problems* (`arXiv:2312.10403v1`), under standar
   expansion `x_λ = ∑_{i=1}^r (σᵢ² / (σᵢ² + λ)) ((uᵢᵀ b) / σᵢ) vᵢ` for `λ > 0`.
 * `IsSPRSol`, `IsMOrthonormalCols`, `colSubmodule`, `sprBasisSol`, `isSPRSol_sprBasisSol`,
   `existsUnique_isSPRSol_of_isMOrthonormalCols`, `isSPRSol_eye_krylov_iff`: Subspace Projection
-  Regularization (`\label{spr}`, Eq. 5.2) and Remarks 5.1–5.2.
+  Regularization (Eq. (5.2)) and Remarks 5.1–5.2.
 * `twsvdSol`, `WeightedSVD.rightLeadingCols`, `isMOrthonormalCols_rightLeadingCols`,
   `sprBasisSol_rightLeadingCols_eq_twsvdSol`, `isSPRSol_wsvd_subspace_twsvdSol`: Truncated WSVD
   (TWSVD) regularization as SPR on the leading right weighted singular subspace.
@@ -55,7 +56,7 @@ open scoped ComplexOrder
 
 public section
 
-/-! ### 1. Weighted Tikhonov Regularization (Eq. 1.7 `\label{tikh1}` & Theorem 5.1) -/
+/-! ### 1. Weighted Tikhonov Regularization (Eq. (1.7) & Theorem 5.1) -/
 
 /-- The weighted Tikhonov regularization objective `‖A x - b‖₂² + λ ‖x‖_M²`
 (Eq. 1.7). -/
@@ -126,8 +127,7 @@ theorem weightedTikhonovSol_def {m n : ℕ} (D : WeightedSVD m n) (b : Fin m →
           ((D.s i ^ 2 / (D.s i ^ 2 + lam)) *
             (dotProduct (fun r ↦ D.U r ⟨i.1, lt_of_lt_of_le i.2 (min_le_left m n)⟩) b / D.s i)) •
             (fun c ↦ D.V c ⟨i.1, lt_of_lt_of_le i.2 (min_le_right m n)⟩)
-        else 0 := by
-  rfl
+        else 0 := by rfl
 
 @[simp] theorem weightedTikhonovSol_apply {m n : ℕ} (D : WeightedSVD m n) (b : Fin m → ℝ)
     (lam : ℝ) (c : Fin n) :
@@ -137,11 +137,10 @@ theorem weightedTikhonovSol_def {m n : ℕ} (D : WeightedSVD m n) (b : Fin m →
           ((D.s i ^ 2 / (D.s i ^ 2 + lam)) *
             (dotProduct (fun r ↦ D.U r ⟨i.1, lt_of_lt_of_le i.2 (min_le_left m n)⟩) b / D.s i)) •
             (fun col ↦ D.V col ⟨i.1, lt_of_lt_of_le i.2 (min_le_right m n)⟩)
-        else 0) c := by
-  rfl
+        else 0) c := by rfl
 
 /-- Rank-indexed form of `weightedTikhonovSol` summing over `i < A.rank`
-(Eq. `\label{tikh1_sol}`). -/
+(Eq. (5.1)). -/
 theorem weightedTikhonovSol_eq_sum_range_rank {m n : ℕ} {D : WeightedSVD m n}
     {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosDef) {A : Matrix (Fin m) (Fin n) ℝ}
     (hD : D.IsWeightedSVD M A) (b : Fin m → ℝ) (lam : ℝ) :
@@ -312,7 +311,7 @@ theorem weightedTikhonovObjective_sub_weightedTikhonovSol {m n : ℕ} {D : Weigh
   rw [hres, hreg]
   linarith [hcross]
 
-/-- **Theorem 5.1 (`\label{tikh1_sol}`, global optimality)**: for `M.PosDef`,
+/-- **Theorem 5.1 (Eq. (5.1), global optimality)**: for `M.PosDef`,
 `D.IsWeightedSVD M A`, and `0 < lam`, `weightedTikhonovSol D b lam` attains the global minimum of
 `weightedTikhonovObjective A M b lam` on `ℝⁿ`. -/
 theorem isLeast_weightedTikhonovObjective {m n : ℕ} {D : WeightedSVD m n}
@@ -328,7 +327,7 @@ theorem isLeast_weightedTikhonovObjective {m n : ℕ} {D : WeightedSVD m n}
     mul_nonneg (le_of_lt hlam) (sq_nonneg _)
   linarith
 
-/-- **Theorem 5.1 (`\label{tikh1_sol}`, uniqueness)**: for `M.PosDef`, `D.IsWeightedSVD M A`, and
+/-- **Theorem 5.1 (Eq. (5.1), uniqueness)**: for `M.PosDef`, `D.IsWeightedSVD M A`, and
 `0 < lam`, `weightedTikhonovSol D b lam` is the unique global minimizer of
 `weightedTikhonovObjective A M b lam`. -/
 theorem weightedTikhonovObjective_eq_iff {m n : ℕ} {D : WeightedSVD m n}
@@ -347,7 +346,7 @@ theorem weightedTikhonovObjective_eq_iff {m n : ℕ} {D : WeightedSVD m n}
   have hnorm0 : weightedNorm M (x - weightedTikhonovSol D b lam) = 0 := sq_eq_zero_iff.mp hreg0
   exact sub_eq_zero.mp ((weightedNorm_eq_zero_iff hM (x - weightedTikhonovSol D b lam)).mp hnorm0)
 
-/-! ### 2. Subspace Projection Regularization (SPR, Eq. 5.2 `\label{spr}` & Remarks 5.1–5.2) -/
+/-! ### 2. Subspace Projection Regularization (SPR, Eq. (5.2) & Remarks 5.1–5.2) -/
 
 /-- Subspace projection regularization (SPR) solution predicate: `x ∈ S` minimizes
 `‖A y - b‖₂` over `y ∈ S`, and among all such `S`-constrained least-squares minimizers has
@@ -636,8 +635,7 @@ theorem twsvdSol_def {m n : ℕ} (D : WeightedSVD m n) (b : Fin m → ℝ) (k : 
         if (i : ℕ) < k ∧ 0 < D.s i then
           (dotProduct (fun r ↦ D.U r ⟨i.1, lt_of_lt_of_le i.2 (min_le_left m n)⟩) b / D.s i) •
             (fun c ↦ D.V c ⟨i.1, lt_of_lt_of_le i.2 (min_le_right m n)⟩)
-        else 0 := by
-  rfl
+        else 0 := by rfl
 
 @[simp] theorem twsvdSol_apply {m n : ℕ} (D : WeightedSVD m n) (b : Fin m → ℝ) (k : ℕ)
     (c : Fin n) :
@@ -646,8 +644,7 @@ theorem twsvdSol_def {m n : ℕ} (D : WeightedSVD m n) (b : Fin m → ℝ) (k : 
         if (i : ℕ) < k ∧ 0 < D.s i then
           (dotProduct (fun r ↦ D.U r ⟨i.1, lt_of_lt_of_le i.2 (min_le_left m n)⟩) b / D.s i) •
             (fun col ↦ D.V col ⟨i.1, lt_of_lt_of_le i.2 (min_le_right m n)⟩)
-        else 0) c := by
-  rfl
+        else 0) c := by rfl
 
 /-- At truncation index `k = 0`, `twsvdSol D b 0 = 0`. -/
 @[simp] theorem twsvdSol_zero {m n : ℕ} (D : WeightedSVD m n) (b : Fin m → ℝ) :
@@ -680,14 +677,12 @@ theorem WeightedSVD.rightLeadingCols_def {m n : ℕ} (D : WeightedSVD m n) {k : 
     (hk : k ≤ min m n) :
     D.rightLeadingCols hk =
       Matrix.of fun i (j : Fin k) ↦
-        D.V i ⟨j.1, lt_of_lt_of_le j.2 (le_trans hk (min_le_right m n))⟩ := by
-  rfl
+        D.V i ⟨j.1, lt_of_lt_of_le j.2 (le_trans hk (min_le_right m n))⟩ := by rfl
 
 @[simp] theorem WeightedSVD.rightLeadingCols_apply {m n : ℕ} (D : WeightedSVD m n) {k : ℕ}
     (hk : k ≤ min m n) (i : Fin n) (j : Fin k) :
     D.rightLeadingCols hk i j =
-      D.V i ⟨j.1, lt_of_lt_of_le j.2 (le_trans hk (min_le_right m n))⟩ := by
-  rfl
+      D.V i ⟨j.1, lt_of_lt_of_le j.2 (le_trans hk (min_le_right m n))⟩ := by rfl
 
 /-- The leading `k` right weighted singular vectors form an `M`-orthonormal matrix `V_k`. -/
 theorem isMOrthonormalCols_rightLeadingCols {m n : ℕ} {D : WeightedSVD m n}
@@ -1034,7 +1029,7 @@ theorem uniformGrid_mem_Icc {n : ℕ} (hn : 2 ≤ n) {a b : ℝ} (hab : a ≤ b)
     rwa [uniformGrid_last hn a b] at hle
 
 /-- Quadrature discretization matrix `A_{i,j} = K(s_i, p_j) w_j` of a Fredholm integral operator
-of the first kind (Section 6, Eq. 6.5, line 805). -/
+of the first kind (Section 6, Eq. (6.2), line 805). -/
 def fredholmQuadMatrix {m n : ℕ} (K : ℝ → ℝ → ℝ) (s : Fin m → ℝ) (p w : Fin n → ℝ) :
     Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦ K (s i) (p j) * w j
@@ -1050,7 +1045,7 @@ theorem fredholmQuadMatrix_def {m n : ℕ} (K : ℝ → ℝ → ℝ) (s : Fin m 
   rfl
 
 /-- Matrix-vector product `(A f)_i = ∑_j w_j K(s_i, p_j) f_j` for `fredholmQuadMatrix`
-(Eq. `\label{Fred_disc}`, line 794). -/
+(Eq. (1.4), line 794). -/
 theorem fredholmQuadMatrix_mulVec_apply {m n : ℕ} (K : ℝ → ℝ → ℝ) (s : Fin m → ℝ)
     (p w f : Fin n → ℝ) (i : Fin m) :
     (fredholmQuadMatrix K s p w *ᵥ f) i = ∑ j : Fin n, w j * K (s i) (p j) * f j := by
@@ -1058,26 +1053,23 @@ theorem fredholmQuadMatrix_mulVec_apply {m n : ℕ} (K : ℝ → ℝ → ℝ) (s
   refine Finset.sum_congr rfl fun j _ ↦ by ring
 
 /-- **Example 1 (`shaw`) kernel**:
-`K(s, t) = (cos s + cos t)² (sin(π (sin s + sin t)) / (π (sin s + sin t)))²`
-(Section 6, lines 738–739). -/
+`K(s, t) = (cos s + cos t)² sinc(π (sin s + sin t))²`, extending `sin u / u` continuously by `1`
+at `u = 0` (`s + t = 0`, etc.) (Section 6, lines 738–739). -/
 noncomputable def shawKernel (s t : ℝ) : ℝ :=
   (Real.cos s + Real.cos t) ^ 2 *
-    (Real.sin (Real.pi * (Real.sin s + Real.sin t)) /
-      (Real.pi * (Real.sin s + Real.sin t))) ^ 2
+    Real.sinc (Real.pi * (Real.sin s + Real.sin t)) ^ 2
 
 /-- Definitional expansion of `shawKernel`. -/
 theorem shawKernel_def (s t : ℝ) :
     shawKernel s t =
       (Real.cos s + Real.cos t) ^ 2 *
-        (Real.sin (Real.pi * (Real.sin s + Real.sin t)) /
-          (Real.pi * (Real.sin s + Real.sin t))) ^ 2 := by
+        Real.sinc (Real.pi * (Real.sin s + Real.sin t)) ^ 2 := by
   rfl
 
 @[simp] theorem shawKernel_apply (s t : ℝ) :
     shawKernel s t =
       (Real.cos s + Real.cos t) ^ 2 *
-        (Real.sin (Real.pi * (Real.sin s + Real.sin t)) /
-          (Real.pi * (Real.sin s + Real.sin t))) ^ 2 := by
+        Real.sinc (Real.pi * (Real.sin s + Real.sin t)) ^ 2 := by
   rfl
 
 /-- Nonnegativity of `shawKernel`. -/
@@ -1087,6 +1079,16 @@ theorem shawKernel_nonneg (s t : ℝ) : 0 ≤ shawKernel s t :=
 /-- Symmetry of `shawKernel`. -/
 theorem shawKernel_symm (s t : ℝ) : shawKernel s t = shawKernel t s := by
   simp only [shawKernel_apply, add_comm]
+
+/-- Continuous extension along the anti-diagonal `t = -s`: `shawKernel s (-s) = 4 cos² s`. -/
+theorem shawKernel_neg_self (s : ℝ) : shawKernel s (-s) = 4 * Real.cos s ^ 2 := by
+  simp only [shawKernel_apply, Real.cos_neg, Real.sin_neg, add_neg_cancel, mul_zero,
+    Real.sinc_zero, one_pow, mul_one]
+  ring
+
+/-- Non-degenerate value at the midpoint `(0, 0)` of `[-π/2, π/2]²`: `shawKernel 0 0 = 4`. -/
+theorem shawKernel_zero_zero : shawKernel 0 0 = 4 := by
+  simpa using shawKernel_neg_self 0
 
 /-- **Example 1 (`shaw`) exact solution** `f(t) = 2 exp(-6(t - 0.8)²) + exp(-2(t + 0.5)²)`
 (Section 6, line 740). -/

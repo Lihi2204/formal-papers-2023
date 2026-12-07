@@ -43,20 +43,20 @@ stated directly on the canonical carriers of
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.04109v1`):
-  - Section 1 definitions (`\label{intro}`, lines 218–224): `InSigmaSet`, `primeStep`,
+  - Section 1 definitions (`main.tex:218–224`): `InSigmaSet`, `primeStep`,
     `iterPrimeSet`, `IsGoodPrime`
-  - Claim (`\label{1.3}`, lines 225–230): `claim_1_3_not_cyclotomicThree_eq_three_pow`,
+  - Claim on Equation (2) (`main.tex:225–230`): `claim_1_3_not_cyclotomicThree_eq_three_pow`,
     `primeStep_nonempty_of_prime`
-  - Section 1 examples (lines 232–248): `isGoodPrime_thirty_one`, `isGoodPrime_thirteen`
-  - Proposition (`\label{P1.5}`, lines 278–284): `proposition_1_3`
-  - Conjecture (`\label{C1.6}`, lines 286–289): `AllPrimesGtSevenGood`
+  - Section 1 examples (`main.tex:232–248`): `isGoodPrime_thirty_one`, `isGoodPrime_thirteen`
+  - Proposition 1.3 (`main.tex:278–284`): `proposition_1_3`
+  - Conjecture 1.4 (`main.tex:286–289`): `AllPrimesGtSevenGood`
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_04109
 
@@ -65,12 +65,12 @@ def InSigmaSet (p : ℕ) : Prop :=
   p.Prime ∧ (p % 7 = 2 ∨ p % 7 = 4)
 
 /-- Definitional unfolding of `InSigmaSet`. -/
-theorem inSigmaSet_def (p : ℕ) : InSigmaSet p = (p.Prime ∧ (p % 7 = 2 ∨ p % 7 = 4)) :=
+theorem inSigmaSet_def (p : ℕ) : InSigmaSet p = (p.Prime ∧ (p % 7 = 2 ∨ p % 7 = 4)) := by
   rfl
 
-@[simp, grind =]
-theorem inSigmaSet_iff {p : ℕ} : InSigmaSet p ↔ p.Prime ∧ (p % 7 = 2 ∨ p % 7 = 4) :=
-  Iff.rfl
+@[grind =]
+theorem inSigmaSet_iff {p : ℕ} : InSigmaSet p ↔ p.Prime ∧ (p % 7 = 2 ∨ p % 7 = 4) := by
+  rfl
 
 /-- The one-step $\Phi_3$ prime-divisor operator $T(x) = \{q \text{ prime} : q \ne 3 \land
 q \mid \Phi_3(x)\}$, identified with `Nat.cyclotomicThreePrimeStep`. -/

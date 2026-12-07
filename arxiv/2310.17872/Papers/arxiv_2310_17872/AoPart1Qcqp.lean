@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liangxin Qian, Jun Zhao, "User Association
    and Resource Allocation in Large Language Model Based Mobile Edge Computing System over 6G
-   Wireless Communications", arXiv:2310.17872 (v1), https://arxiv.org/abs/2310.17872v1. Original
+   Wireless Communications", arXiv:2310.17872 (v3), https://arxiv.org/abs/2310.17872v3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the bilinear mixed-integer reformulation (Problems (4)–(6)), the standard
 QCQP reformulation (Problem `\mathcal{P}_2`, Theorem 1), and fixed-association LP convexity in
-`(φ, T)` from Section III-A of `arXiv:2310.17872v1` (Qian and Zhao,
+`(φ, T)` from Section III-A of `arXiv:2310.17872v3` (Qian and Zhao,
 2023). All proofs use only standard Lean axioms.
 
 ## Main declarations
@@ -60,7 +60,7 @@ QCQP reformulation (Problem `\mathcal{P}_2`, Theorem 1), and fixed-association L
 
 - Section III-A, Problems,,, Theorem 1 (`\label{prob6}`, constraints
   `\ref{x_constr1_qcqp}`–`\ref{T_constr_qcqp}`), and fixed-association substitution for `φ`
-  (`main.tex` lines 262–300, 323 of `arXiv:2310.17872v1`).
+  (`main.tex` lines 262–300, 323 of `arXiv:2310.17872v3`).
 -/
 
 public section

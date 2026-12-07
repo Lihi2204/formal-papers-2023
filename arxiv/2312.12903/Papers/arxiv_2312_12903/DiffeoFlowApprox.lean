@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifei Duan, Yongqiang Cai, "A Minimal
-   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v1),
+   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v2),
    https://arxiv.org/abs/2312.12903. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
 
 Formalization of Proposition 3 and Theorem 1 from Yifei Duan and Yongqiang Cai, *A Minimal
 Control Family of
-Dynamical Systems for Universal Approximation* (`arXiv:2312.12903v1`, Sections 2.2–2.3 and 3.3).
+Dynamical Systems for Universal Approximation* (`arXiv:2312.12903v2`, Sections 2.2–2.3 and 3.3).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Dynamical Systems for Universal Approximation* (`arXiv:2312.12903v1`, Sections 2
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2312.12903v1`):
+* `root.tex` (`arXiv:2312.12903v2`):
   - Proposition 3 (`root.tex:193-197`):
     `hasCUAP_flowHypothesisSpace_of_dense`.
   - Theorem 1 (`root.tex:204-211` and `root.tex:626-629`):

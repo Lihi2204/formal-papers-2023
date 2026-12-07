@@ -1,5 +1,7 @@
 # Introducing Memory to a Family of Multi-Step Multidimensional Iterative Methods with Weight Function
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. Cordero, E. G. Villalba, J. R. Torregrosa, and P. Triguero-Navarro, *"Introducing memory to a family of multi-step multidimensional iterative methods with weight function"* (`arXiv:2301.07991`, version `arXiv:2301.07991v1`, *Expositiones Mathematicae*, 2023), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

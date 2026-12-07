@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yan Sun, Li Shen, Tiansheng Huang, Liang
    Ding, Dacheng Tao, "FedSpeed: Larger Local Interval, Less Communication Round, and Higher
-   Generalization Accuracy", arXiv:2302.10429 (v1), https://arxiv.org/abs/2302.10429v1. Original
+   Generalization Accuracy", arXiv:2302.10429 (v2), https://arxiv.org/abs/2302.10429v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Measure.Count
 
 /-!
-# Canonical Counterexample Carriers and Global-Update Witnesses for `arXiv:2302.10429v1`
+# Canonical Counterexample Carriers and Global-Update Witnesses for `arXiv:2302.10429v2`
 
 Canonical `EuclideanSpace ℝ (Fin 1)` objective families, finite Rademacher probability spaces, and
-concrete counterexample witnesses for Discrepancies 1 and 2 of `arXiv:2302.10429v1`:
+concrete counterexample witnesses for Discrepancies 1 and 2 of `arXiv:2302.10429v2`:
 
 1. **Prox-decay weight positivity and global-update inequality under `λ < η_l ≤ 2λ`**:
    - At `η_l = 2, λ = 1, K = 2`, `proxWeightSum 2 1 2 = 0` despite `η_l ≤ 2λ` and `K ≥ λ / η_l`.
@@ -63,7 +63,7 @@ concrete counterexample witnesses for Discrepancies 1 and 2 of `arXiv:2302.10429
 ## Formalization notes
 
 Verifies concrete counterexamples on `EuclideanSpace ℝ (Fin 1)` for Discrepancies 1 and 2 in
-`arXiv:2302.10429v1`: (1) `η_l ≤ 2λ` vs. `η_l ≤ λ` in weight-positivity and
+`arXiv:2302.10429v2`: (1) `η_l ≤ 2λ` vs. `η_l ≤ λ` in weight-positivity and
 Lemma C.4, and (2) variance constant `P(12 σ_g^2 + σ_l^2)` in Lemma C.5.
 -/
 

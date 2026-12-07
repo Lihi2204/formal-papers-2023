@@ -25,10 +25,21 @@ Formalizes the outer `4`-gon boundary correspondence on $Q = M - \{e\}$ (`delete
 
 ## Main declarations
 
-* `Papers.«arxiv-2309.09999».colorable_four_iff_gt2g_east_or_slash_nonempty`
+* `Papers.arxiv_2309_09999.colorable_four_iff_gt2g_east_or_slash_nonempty`
   (`thm:4ColorableIfandOnlyIf`)
-* `Papers.«arxiv-2309.09999».isExtremumNon4ColorableMPG_iff_gt2g_east_slash_empty`
+* `Papers.arxiv_2309_09999.isExtremumNon4ColorableMPG_iff_gt2g_east_slash_empty`
   (`thm:4ColorableIfandOnlyIf2`)
+
+## Formalization notes
+
+* Both `colorable_four_iff_gt2g_east_or_slash_nonempty` and
+  `isExtremumNon4ColorableMPG_iff_gt2g_east_slash_empty` include `4 ≤ Nat.card V` (implicitly
+  assumed in `RGB2_nolineno.tex:588-601` so `Q = M - {e}` is `2`-connected and forms a `4`-semi-MPG,
+  excluding `K₃`).
+* `isExtremumNon4ColorableMPG_iff_gt2g_east_slash_empty` parameterizes the extremum order
+  `ω = Nat.card V₀` via an explicit witness `M₀ : PlanarMap G₀` satisfying
+  `IsExtremumNon4ColorableMPG M₀`, matching `RGB2_nolineno.tex:721-722` (where `ω` is defined
+  conditional on $e\mathcal{MPGN}4 \neq \emptyset$) without assuming the Four Color Theorem fails.
 -/
 
 public section

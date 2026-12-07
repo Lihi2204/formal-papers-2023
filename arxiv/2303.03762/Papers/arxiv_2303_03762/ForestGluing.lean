@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michitaka Furuya, Shoichi Tsuchiya, "A New
-   Strategy for Finding Spanning Trees without Small Degree Stems", arXiv:2303.03762v2,
+   Strategy for Finding Spanning Trees without Small Degree Stems", arXiv:2303.03762v4,
    https://arxiv.org/abs/2303.03762, DOI: https://doi.org/10.37236/13074. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -34,7 +34,7 @@ gluing across a vertex subset `S` and connected components of `G - S`.
 ## Source correspondence
 
 Corresponds to the forest-partition and core-to-component tree-gluing constructions in
-`arXiv:2303.03762v2` (`Part2_202412.tex`, `\label{lem-3-2}` lines
+`arXiv:2303.03762v4` (`Part2_202412.tex`, `\label{lem-3-2}` lines
 465–479, `\label{cl-3-case1-largedeg}` lines 758–770, Section 3 Case 2 lines 918–1046, and
 Section 4 lines 1225–1241).
 

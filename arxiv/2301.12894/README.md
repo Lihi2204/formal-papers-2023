@@ -1,8 +1,10 @@
 # Formalization of *F-transforms determined by overlap and grouping maps over a complete lattice*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formal verification in Lean 4 (`v4.36.0`) of the complete-lattice fuzzy transform theory
 developed by **Abha Tripathi, S. P. Tiwari, and Sutapa Mahato** in *F-transforms determined by
-overlap and grouping maps over a complete lattice* (`arXiv:2301.12894`).
+overlap and grouping maps over a complete lattice* (`arXiv:2301.12894v1`).
 
 ## Formalization Notes
 

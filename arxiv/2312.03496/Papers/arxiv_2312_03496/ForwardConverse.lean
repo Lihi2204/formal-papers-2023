@@ -26,8 +26,7 @@ This module completes the formalization of Section 2 (Theorem 1) of Mardal–Sog
 (`arXiv:2312.03496`) building on `Papers.arxiv_2312_03496.ForwardProblem` under standard Lean
 axioms:
 
-1. **Full variational-to-strong boundary converse (`\label{L1strong2Alt}`,
-   Theorem 1)**:
+1. **Full variational-to-strong boundary converse (Eq. (8), Theorem 1)**:
    - Local `C²` reduced-boundary regularity predicate `HasLocalC2ReducedBoundary`.
    - Pointwise natural Laplacian boundary condition `-Δ u = f` on `∂* Ω`
      (`isForwardStrong_laplacian_bdy_of_variational`).
@@ -113,9 +112,9 @@ private lemma false_of_ae_zero_and_ne_zero_on_ball_boundaryPerimeter
     exact measure_union_null h1 h2
   exact (boundaryPerimeterMeasure_ball_pos hy₀ hr).ne' hnull
 
-/-- **Variational-to-strong natural Laplacian boundary condition (`\label{L1strong3Alt}`,
-Theorem 1)**: under local `C²` reduced-boundary regularity, every smooth variational solution
-satisfies `-Δ u = f` pointwise everywhere on `∂* Ω`. -/
+/-- **Variational-to-strong natural Laplacian boundary condition (Eq. (9), Theorem 1)**:
+under local `C²` reduced-boundary regularity, every smooth variational solution satisfies
+`-Δ u = f` pointwise everywhere on `∂* Ω`. -/
 theorem isForwardStrong_laplacian_bdy_of_variational
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} {U : Set (EuclideanSpace ℝ (Fin d))}
     (hs : HasLocallyFinitePerimeterOn volume ⊤ (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -222,10 +221,9 @@ theorem isForwardStrong_laplacian_bdy_of_variational
       show c * (w y * normalDeriv s ρ y) = (c * w y) * normalDeriv s ρ y by ring]
     exact (mul_pos (hball hyB).2.1 (hV_sub ⟨(hball hyB).2.2, hyR⟩)).ne'
 
-/-- **Variational-to-strong natural Robin boundary condition (`\label{L1strong2Alt}`,
-Theorem 1)**: under local `C²` reduced-boundary regularity and continuity of `g` on `∂* Ω`,
-every smooth variational solution satisfies `α² u - ∂_n Δ u = α² g + ∂_n f` pointwise
-everywhere on `∂* Ω`. -/
+/-- **Variational-to-strong natural Robin boundary condition (Eq. (8), Theorem 1)**:
+under local `C²` reduced-boundary regularity and continuity of `g` on `∂* Ω`, every smooth
+variational solution satisfies `α² u - ∂_n Δ u = α² g + ∂_n f` pointwise everywhere on `∂* Ω`. -/
 theorem isForwardStrong_robin_bdy_of_variational
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} {U : Set (EuclideanSpace ℝ (Fin d))}
     (hs : HasLocallyFinitePerimeterOn volume ⊤ (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -326,7 +324,7 @@ theorem isForwardStrong_robin_bdy_of_variational
 
 /-- **Full variational-to-strong converse of Theorem 1**: under local `C²` reduced-boundary
 regularity and continuity of `g` on `∂* Ω`, every smooth variational solution `u` solves all
-three equations (`\label{L1strong1Alt}`–`\label{L1strong3Alt}`) of `IsForwardStrongSolution`. -/
+three equations (Eqs. (7)–(9)) of `IsForwardStrongSolution`. -/
 theorem isForwardStrong_of_variational
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} {U : Set (EuclideanSpace ℝ (Fin d))}
     (hs : HasLocallyFinitePerimeterOn volume ⊤ (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -353,11 +351,10 @@ theorem isForwardStrong_of_variational
     isForwardStrong_laplacian_bdy_of_variational
       hs hs_bdd hbdy hU hsub hu_glob hu hf hbf hbg hbu hlu hvar⟩
 
-/-- **Full Theorem 1 equivalence** (`\label{L1var}` ↔
-`\label{L1strong1Alt}`–`\label{L1strong3Alt}`): for a smooth function `u` on a bounded domain `Ω`
-with locally finite perimeter and local `C²` reduced boundary, `u` solves the variational problem
-in `V_α` if and only if `u` solves the full fourth-order biharmonic boundary value problem
-`IsForwardStrongSolution Ω α f g u`. -/
+/-- **Full Theorem 1 equivalence** (Eq. (6) ↔ Eqs. (7)–(9)): for a smooth function `u` on a
+bounded domain `Ω` with locally finite perimeter and local `C²` reduced boundary, `u` solves the
+variational problem in `V_α` if and only if `u` solves the full fourth-order biharmonic boundary
+value problem `IsForwardStrongSolution Ω α f g u`. -/
 theorem isForwardVariational_iff_strong
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} {U : Set (EuclideanSpace ℝ (Fin d))}
     (hs : HasLocallyFinitePerimeterOn volume ⊤ (Ω : Set (EuclideanSpace ℝ (Fin d))))

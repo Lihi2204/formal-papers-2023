@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 John Fry, Tom Brighton, and Silvio Fanzon, "Faster identification of faster Formula 1 drivers
-via time-rank duality", arXiv:2312.14637 (v1), https://arxiv.org/abs/2312.14637 (Economics
+via time-rank duality", arXiv:2312.14637 (v2), https://arxiv.org/abs/2312.14637 (Economics
 Letters, 237, 111671, 2024, https://doi.org/10.1016/j.econlet.2024.111671). Original paper
 copyright (c) 2023-2024 John Fry, Tom Brighton, and Silvio Fanzon, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
@@ -55,7 +55,7 @@ exponential distribution `expMeasure lam`.
 
 ## Source correspondence
 
-* Appendix, lines 298–335 (`arXiv:2312.14637v1`):
+* Appendix, lines 298–335 (`arXiv:2312.14637v2`):
   * Survival function $\Pr(T \ge x) = e^{-\lambda x^k}$ (line 317):
     `Papers.arxiv_2312_14637.measureReal_Ici_rateWeibullMeasure`,
     `Papers.arxiv_2312_14637.measureReal_Ioi_rateWeibullMeasure`.

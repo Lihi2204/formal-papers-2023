@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Boetius, Stefan Leue, Tobias Sutter,
    "A Robust Optimisation Perspective on Counterexample-Guided Repair of Neural Networks",
-   arXiv:2301.11342 (v1), https://arxiv.org/abs/2301.11342v1. Original paper copyright (c) 2023
+   arXiv:2301.11342 (v2), https://arxiv.org/abs/2301.11342v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.Polyhedron.Pi.Basic
 # Termination for Element-Wise Monotone Constraints
 
 This module formalizes Section 4.4 and Appendix A.4 of Boetius, Leue, and Sutter
-(`arXiv:2301.11342v1`), establishing finite-step termination and optimality of counterexample-guided
+(`arXiv:2301.11342v2`), establishing finite-step termination and optimality of counterexample-guided
 repair (Algorithm 1) when the constraint function `x ↦ fSat (net θ x)` is element-wise monotone
 and continuous on a hyper-rectangle and the verifier prefers extreme-point (vertex) global
 minimisers.

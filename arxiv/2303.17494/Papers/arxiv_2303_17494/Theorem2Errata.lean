@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Analysis.PSeries
 
 Formalizes concrete genuine-carrier counterexamples to the two source discrepancies in
 Sections 4.1 and 4.3 of Etienne Granet, *"Wavelet representation of hardcore bosons"*,
-`arXiv:2303.17494v1`, under standard Lean axioms:
+`arXiv:2303.17494v2`, under standard Lean axioms:
 
 1. `theorem2_transposed_arg_counterexample`: refutes the transposed argument order
    `ψ_t(α_{q_i}, x_i) ψ_t(α_{q_j}, y_i)^*` stated in `Eq. (633)` of `main.tex` against the true
@@ -34,7 +34,7 @@ Sections 4.1 and 4.3 of Etienne Granet, *"Wavelet representation of hardcore bos
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`):
+In `main.tex` (`arXiv:2303.17494v2`):
 * §4.3, `Eq. (633)` vs `Eq. (682)`: `theorem2_transposed_arg_counterexample`.
 * §4.1, `Eq. (587)` vs `Eq. (649)`: `cumulativeRDM_unsigned_sorted_counterexample`.
 -/

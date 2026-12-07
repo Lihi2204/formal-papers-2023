@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -12,7 +12,6 @@ module
 -/
 
 public import Mathlib.Data.ZMod.Basic
-public import Papers.arxiv_2301_11255.Defs
 public import Papers.arxiv_2301_11255.TorsionLiftAvg
 public import Papers.arxiv_2301_11255.WeylAction
 
@@ -23,19 +22,20 @@ import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Sequences
 import Papers.arxiv_2301_11255.BrotherTiles
 import Papers.arxiv_2301_11255.CountableAbelian
+import Papers.arxiv_2301_11255.Defs
 
 /-!
 # Core Prime-Torsion Lifting from Integer Periodic Decompositions
 
 Formalizes the averaging, density-`1` rigidity, and sign-locking contradiction steps for
 Theorem 8.3 of Tom Meyerovitch, Shrey Sanadhya, and Yaar
-Solomon, *Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis
+Solomon, *Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis
 2024:13).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`), Section 8.4
-(lines 1397–1411), `\label{thm:tiling_Z2_times_prime}`.
+Corresponds to `main.tex` (`arXiv:2301.11255v4`), Section 8.4
+(`main.tex:1397-1411`), Theorem 8.3.
 
 ## Formalization Notes
 

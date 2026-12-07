@@ -23,7 +23,7 @@ Formalization of the elementary symmetric range quantities $\Pi^n_{a,b}$, their 
 falling-factorial polynomial expansions, their interval-splitting identity, and the boundary
 convention discrepancy witness from Section 2 of Danai Deligeorgaki, Daniel McGinnis, and
 Andrés R. Vindas-Meléndez, *"Ehrhart Bounds for Panhandle and Paving Matroids through Enumeration
-of Chain Forests"* (`arXiv:2311.01640v2`), proved under standard Lean axioms.
+of Chain Forests"* (`arXiv:2311.01640v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ of Chain Forests"* (`arXiv:2311.01640v2`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - Lines 645–653 ($\Pi^n_{a,b}$ definition): `elemSymRange`, `elemSymRange_zero`,
   `elemSymRange_neg`, `elemSymRange_of_lt`, `elemSymRange_of_gt`.

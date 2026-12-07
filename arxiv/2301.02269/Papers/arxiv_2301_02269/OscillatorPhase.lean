@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Burgarth, Paolo Facchi, Robin
-   Hillier, Marilena Ligabò, "Taming the Rotating Wave Approximation", arXiv:2301.02269 (v1),
-   https://arxiv.org/abs/2301.02269v1, DOI: https://doi.org/10.22331/q-2024-02-21-1262. Original
+   Hillier, Marilena Ligabò, "Taming the Rotating Wave Approximation", arXiv:2301.02269 (v2),
+   https://arxiv.org/abs/2301.02269v2, DOI: https://doi.org/10.22331/q-2024-02-21-1262. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ conjugation identities and strong `L²(ℝ; ℂ)` differentiability.
 ## Source correspondence
 
 Formalizes the Schwartz-space `N`-representation and oscillator phase conjugation identities used
-in `RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v1`):
+in `RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v2`):
 - Appendix, `lines 389–390`: oscillator phase conjugation identities
   `e^{i θ a†a} a e^{-i θ a†a} = e^{-i θ} a` (`oscillatorPhase_annihilCLM`) and
   `e^{i θ a†a} a† e^{-i θ a†a} = e^{i θ} a†` (`oscillatorPhase_createCLM`).

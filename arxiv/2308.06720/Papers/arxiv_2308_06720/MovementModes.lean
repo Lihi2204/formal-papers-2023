@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xintai Chen, Biqian Feng, Yongpeng Wu,
    Derrick Wing Kwan Ng, Robert Schober, "Joint Beamforming and Antenna Movement Design for
-   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v1),
-   https://arxiv.org/abs/2308.06720v1. Original paper copyright (c) 2023 the author(s), licensed
+   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v2),
+   https://arxiv.org/abs/2308.06720v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2308_06720.CovarianceOptimization
 This module formalizes Section IV-A and IV-B (Linear and Planar Antenna Movement Modes,
 eqs. (23)–(27), Fig. 2), Problem (23) feasible covariance geometry (`psdTraceBall`), and a
 concrete 4-antenna (`M = N = 4`, Section V) full-pipeline intended-domain non-vacuity verification
-for `arXiv:2308.06720v1`. Section IV-C almost-sure CSSCA convergence lives in
+for `arXiv:2308.06720v2`. Section IV-C almost-sure CSSCA convergence lives in
 `Papers.arxiv_2308_06720.Convergence`.
 
 ## Main declarations

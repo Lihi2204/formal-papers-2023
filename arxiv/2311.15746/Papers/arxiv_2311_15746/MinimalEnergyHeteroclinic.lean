@@ -30,7 +30,7 @@ Formalization of the transit-time divergence and explicit global realization of 
 ($J = 0$) heteroclinic trajectories connecting the stationary poles $(0, 0, \pm z_0)$:
 - `minEnergyTransitTime k z₀ z` diverges to $+\infty$ as $z \to z_0^-$ and to $-\infty$ as
   $z \to (-z_0)^+$, defining a global bijection `minEnergyZ k z₀ : ℝ → Ioo (-z₀) z₀`.
-- `minEnergyHeteroclinic k z₀ θ_init` solves `\eqref{EqCylindrical}` globally on $\mathbb{R}$
+- `minEnergyHeteroclinic k z₀ θ_init` solves Eq. (3.1) globally on $\mathbb{R}$
   with $r(t) > 0$, $J = 0$, $H = -k / (4 z_0)$, and Cartesian limits $(0, 0, \pm z_0)$ as
   $t \to \pm\infty$.
 
@@ -44,8 +44,7 @@ Formalization of the transit-time divergence and explicit global realization of 
 
 ## Source correspondence
 
-From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3
-`\label{SecKepler}`):
+From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3):
 - Unlabelled $J = 0$ heteroclinic theorem (lines 974–1041, transit-time divergence and global
   heteroclinic trajectory): `tendsto_minEnergyTransitTime_atTop`,
   `tendsto_minEnergyTransitTime_atBot`, `existsUnique_minEnergyTransitTime`, `minEnergyZ`,
@@ -57,7 +56,7 @@ From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
@@ -271,25 +270,25 @@ lemma minEnergyHeteroclinic_def (k z₀ θ_init t : ℝ) :
       let z := minEnergyZ k z₀ t
       let r := √(2 * (z₀ ^ 2 - z ^ 2) / z₀)
       ![r, (1 / 2) * Real.log ((z₀ + z) / (z₀ - z)) + θ_init, z,
-        -√k * z * r / (2 * (z ^ 2 + z₀ ^ 2)), √k * (z₀ ^ 2 - z ^ 2) / (z ^ 2 + z₀ ^ 2)] := rfl
+        -√k * z * r / (2 * (z ^ 2 + z₀ ^ 2)), √k * (z₀ ^ 2 - z ^ 2) / (z ^ 2 + z₀ ^ 2)] := by rfl
 
 @[simp, grind =] lemma minEnergyHeteroclinic_zero (k z₀ θ_init t : ℝ) :
-    minEnergyHeteroclinic k z₀ θ_init t 0 = √(2 * (z₀ ^ 2 - (minEnergyZ k z₀ t) ^ 2) / z₀) := rfl
+    minEnergyHeteroclinic k z₀ θ_init t 0 = √(2 * (z₀ ^ 2 - (minEnergyZ k z₀ t) ^ 2) / z₀) := by rfl
 @[simp, grind =] lemma minEnergyHeteroclinic_one (k z₀ θ_init t : ℝ) :
     minEnergyHeteroclinic k z₀ θ_init t 1 =
-      (1 / 2) * Real.log ((z₀ + minEnergyZ k z₀ t) / (z₀ - minEnergyZ k z₀ t)) + θ_init := rfl
+      (1 / 2) * Real.log ((z₀ + minEnergyZ k z₀ t) / (z₀ - minEnergyZ k z₀ t)) + θ_init := by rfl
 @[simp, grind =] lemma minEnergyHeteroclinic_two (k z₀ θ_init t : ℝ) :
-    minEnergyHeteroclinic k z₀ θ_init t 2 = minEnergyZ k z₀ t := rfl
+    minEnergyHeteroclinic k z₀ θ_init t 2 = minEnergyZ k z₀ t := by rfl
 @[simp, grind =] lemma minEnergyHeteroclinic_three (k z₀ θ_init t : ℝ) :
     minEnergyHeteroclinic k z₀ θ_init t 3 =
       -√k * minEnergyZ k z₀ t * √(2 * (z₀ ^ 2 - (minEnergyZ k z₀ t) ^ 2) / z₀) /
-        (2 * ((minEnergyZ k z₀ t) ^ 2 + z₀ ^ 2)) := rfl
+        (2 * ((minEnergyZ k z₀ t) ^ 2 + z₀ ^ 2)) := by rfl
 @[simp, grind =] lemma minEnergyHeteroclinic_four (k z₀ θ_init t : ℝ) :
     minEnergyHeteroclinic k z₀ θ_init t 4 =
-      √k * (z₀ ^ 2 - (minEnergyZ k z₀ t) ^ 2) / ((minEnergyZ k z₀ t) ^ 2 + z₀ ^ 2) := rfl
+      √k * (z₀ ^ 2 - (minEnergyZ k z₀ t) ^ 2) / ((minEnergyZ k z₀ t) ^ 2 + z₀ ^ 2) := by rfl
 
 /-- For `0 < k`, `0 < z₀`, and any initial azimuth `θ_init : ℝ`, `minEnergyHeteroclinic k z₀ θ_init`
-is a global off-axis solution of `\eqref{EqCylindrical}` on `ℝ` with `J = 0`,
+is a global off-axis solution of Eq. (3.1) on `ℝ` with `J = 0`,
 `H = -k / (4 * z₀)`, and Cartesian endpoints `(0, 0, z₀)` as `t → +∞` and `(0, 0, -z₀)` as
 `t → -∞`. -/
 theorem minEnergyHeteroclinic_properties {k z₀ : ℝ} (hk : 0 < k) (hz₀ : 0 < z₀) (θ_init : ℝ) :
@@ -361,7 +360,8 @@ theorem minEnergyHeteroclinic_properties {k z₀ : ℝ} (hk : 0 < k) (hz₀ : 0 
     have hc3 : HasDerivAt (fun τ ↦ minEnergyHeteroclinic k z₀ θ_init τ 3)
         (cylKeplerField k (minEnergyHeteroclinic k z₀ θ_init t) 3) t := by
       have h0' : HasDerivAt (fun τ ↦ minEnergyHeteroclinic k z₀ θ_init τ 0)
-          (-√k * z * r / (2 * (z ^ 2 + z₀ ^ 2))) t := hc0
+          (-√k * z * r / (2 * (z ^ 2 + z₀ ^ 2))) t := by
+        simpa only [cylKeplerField_zero, minEnergyHeteroclinic_three] using hc0
       refine (((hz'.const_mul (-√k)).fun_mul h0').fun_div
         (((hz'.fun_pow 2).add_const (z₀ ^ 2)).const_mul 2) (by positivity)).congr_deriv ?_
       rw [cylKeplerField_three, minEnergyHeteroclinic_zero, minEnergyHeteroclinic_two,

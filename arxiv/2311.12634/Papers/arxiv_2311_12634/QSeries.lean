@@ -38,7 +38,9 @@ Malvina Vamvakari, *On $q$-Order Statistics* (`arXiv:2311.12634`).
   `Papers.arxiv_2311_12634.sum_powersetCard_add_one_qBinom`,
   `Papers.arxiv_2311_12634.sum_powersetCard_Icc_qBinom`,
   `Papers.arxiv_2311_12634.sum_powersetCard_qBinom_inv`,
-  `Papers.arxiv_2311_12634.sum_powersetCard_Icc_qBinom_inv`.
+  `Papers.arxiv_2311_12634.sum_powersetCard_Icc_qBinom_inv`,
+  `Papers.arxiv_2311_12634.summable_finset_card_pow_sum`,
+  `Papers.arxiv_2311_12634.tsum_finset_card_pow_sum`.
 * **Jackson $q$-calculus helpers**: `Papers.arxiv_2311_12634.jacksonIntegralIcc`,
   `Papers.arxiv_2311_12634.jacksonIntegralIoi`,
   `Papers.arxiv_2311_12634.tendsto_qDeriv_nhds_one`,
@@ -59,17 +61,18 @@ From `Vamvakari.tex` (Section 2.1, lines 62--178):
   `Papers.arxiv_2311_12634.qBinomReal`.
 * Lines 84--86: `Papers.arxiv_2311_12634.qInt_inv`, `Papers.arxiv_2311_12634.qFactorial_inv`,
   `Papers.arxiv_2311_12634.qBinom_inv`.
-* `\label{combinations}` (line 92): `Papers.arxiv_2311_12634.sum_powersetCard_qBinom`,
+* Eq. (2) (line 92): `Papers.arxiv_2311_12634.sum_powersetCard_qBinom`,
   `Papers.arxiv_2311_12634.sum_powersetCard_add_one_qBinom`,
   `Papers.arxiv_2311_12634.sum_powersetCard_Icc_qBinom`,
   `Papers.arxiv_2311_12634.sum_powersetCard_qBinom_inv`,
-  `Papers.arxiv_2311_12634.sum_powersetCard_Icc_qBinom_inv`.
-* `\label{qmultinomial}` & `\label{qmultinomial2}` (lines 121, 126--127):
+  `Papers.arxiv_2311_12634.sum_powersetCard_Icc_qBinom_inv`, and the infinite $k$-subset sum
+  `Papers.arxiv_2311_12634.tsum_finset_card_pow_sum`.
+* Eqs. (6) and (7) (lines 121, 126--127):
   `Papers.arxiv_2311_12634.qMultinom_eq_div_prod_qFactorial`,
   `Papers.arxiv_2311_12634.tailPairSum`, `Papers.arxiv_2311_12634.qMultinom_inv_eq_tailPairSum`,
   `Papers.arxiv_2311_12634.qMultinom_inv_eq_choose`,
   `Papers.arxiv_2311_12634.qMultinom_inv_three`.
-* `\label{qdiff}`, line 165, line 170, `\label{qintegr}` (lines 155--178):
+* Eqs. (11) and (13) (lines 155--178):
   `Papers.arxiv_2311_12634.tendsto_qDeriv_nhds_one`,
   `Papers.arxiv_2311_12634.jacksonIntegralIcc`, `Papers.arxiv_2311_12634.jacksonIntegralIoi`,
   `Papers.arxiv_2311_12634.summable_pow_mul_pow`,
@@ -86,7 +89,7 @@ From `Vamvakari.tex` (Section 2.1, lines 62--178):
   symbol on $[n-k]_q$; line 121 omits the factorial symbol on $[k_1]_q$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_12634
 
@@ -97,7 +100,7 @@ open QCalculus
 section RealQAnalogues
 
 /-- Real-parameter $q$-number $[t]_q = \frac{1 - q^t}{1 - q}$ for $q, t \in \mathbb{R}$. -/
-noncomputable def qReal (q t : ℝ) : ℝ := (1 - q ^ t) / (1 - q)
+@[expose, nolint defsWithUnderscore] noncomputable def qReal (q t : ℝ) : ℝ := (1 - q ^ t) / (1 - q)
 
 /-- Defining quotient formula for `QCalculus.qReal`. -/
 theorem qReal_def (q t : ℝ) : qReal q t = (1 - q ^ t) / (1 - q) := rfl
@@ -115,11 +118,11 @@ theorem qReal_one {q : ℝ} (hq : q ≠ 1) : qReal q 1 = 1 := by
 theorem qReal_natCast {q : ℝ} (hq : q ≠ 1) (n : ℕ) : qReal q (n : ℝ) = QAnalogue.qInt q n := by
   rw [qReal_def, Real.rpow_natCast, qInt_eq_one_sub_pow_div hq]
 
-/-- Nonvanishing of $[t]_q$ for $0 \le q$, $q \ne 1$, and $t \ne 0$. -/
-theorem qReal_ne_zero {q t : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≠ 1) (ht : t ≠ 0) : qReal q t ≠ 0 := by
+/-- Nonvanishing of $[t]_q$ for $0 < q$, $q \ne 1$, and $t \ne 0$. -/
+theorem qReal_ne_zero {q t : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (ht : t ≠ 0) : qReal q t ≠ 0 := by
   rw [qReal_def]
   have hqt : q ^ t ≠ 1 := fun h ↦ by
-    rw [← Real.one_rpow t, Real.rpow_left_inj hq0 zero_le_one ht] at h
+    rw [← Real.one_rpow t, Real.rpow_left_inj hq0.le zero_le_one ht] at h
     exact hq1 h
   exact div_ne_zero (sub_ne_zero.mpr hqt.symm) (sub_ne_zero.mpr hq1.symm)
 
@@ -141,7 +144,7 @@ theorem qReal_inv {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (t : ℝ) :
   ring
 
 /-- Real-parameter $q$-falling factorial $[x]_{q, k} = \prod_{j = 0}^{k - 1} [x - j]_q$. -/
-noncomputable def qFallingReal (q x : ℝ) (k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def qFallingReal (q x : ℝ) (k : ℕ) : ℝ :=
   ∏ j ∈ Finset.range k, qReal q (x - j)
 
 /-- Defining product formula for `QCalculus.qFallingReal`. -/
@@ -188,7 +191,7 @@ theorem qFallingReal_natCast_mul {q : ℝ} (hq : q ≠ 1) {m n : ℕ} (hnm : n �
     exact ih hle
 
 /-- Real-parameter Gaussian $q$-binomial coefficient $\binom{x}{n}_q = [x]_{q, n} / [n]_q!$. -/
-noncomputable def qBinomReal (q x : ℝ) (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def qBinomReal (q x : ℝ) (n : ℕ) : ℝ :=
   qFallingReal q x n / QAnalogue.qFactorial q n
 
 /-- Defining quotient formula for `QCalculus.qBinomReal`. -/
@@ -226,6 +229,7 @@ section QPochhammerAndInversion
 
 /-- Multiple $q$-shifted factorial
 $(a_1, \ldots, a_k; q)_n = \prod_{j=1}^k (a_j; q)_n$ over a commutative ring `R`. -/
+@[expose, nolint defsWithUnderscore]
 def qPochhammerMulti {R : Type*} [CommRing R] (as : List R) (q : R) (n : ℕ) : R :=
   (as.map fun a ↦ TauCeti.qPochhammer a q n).prod
 
@@ -351,7 +355,7 @@ private lemma choose_two_add (a b : ℕ) :
 $q^{-1}$-multinomial conversion formula, defined recursively by
 $\mathrm{tailPairSum}\,[] = 0$ and $\mathrm{tailPairSum}\,(a :: l) = a \cdot \sum l +
 \mathrm{tailPairSum}\,l$. -/
-def tailPairSum : List ℕ → ℕ
+@[expose, nolint defsWithUnderscore] def tailPairSum : List ℕ → ℕ
   | [] => 0
   | a :: l => a * l.sum + tailPairSum l
 
@@ -676,12 +680,180 @@ theorem sum_powersetCard_Icc_qBinom_inv {K : Type*} [Field K] {q : K} (hq : q �
 
 end SubsetSums
 
+section SubsetPowSums
+
+private noncomputable def finsetCardConsEquiv (k : ℕ) :
+    ℕ × {S' : Finset ℕ // S'.card = k} ≃ {S : Finset ℕ // S.card = k + 1} := by
+  classical
+  refine
+    { toFun := fun ⟨m, S'⟩ ↦ ⟨insert m (S'.1.image (· + (m + 1))), ?_⟩
+      invFun := fun S ↦
+        let m := S.1.min' (Finset.card_pos.mp (by rw [S.2]; exact Nat.succ_pos k))
+        ⟨m, ⟨(S.1.erase m).image (· - (m + 1)), ?_⟩⟩
+      left_inv := ?_
+      right_inv := ?_ }
+  · have hm_not : m ∉ S'.1.image (· + (m + 1)) := by
+      simp only [Finset.mem_image, not_exists, not_and]
+      intro x _ hx; omega
+    have hinj : Function.Injective (· + (m + 1)) := fun a b h ↦ by
+      dsimp at h; omega
+    rw [Finset.card_insert_of_notMem hm_not, Finset.card_image_of_injective _ hinj, S'.2]
+  · set m := S.1.min' (Finset.card_pos.mp (by rw [S.2]; exact Nat.succ_pos k))
+    have hm_mem : m ∈ S.1 := Finset.min'_mem _ _
+    have hinjOn : Set.InjOn (· - (m + 1)) (S.1.erase m : Set ℕ) := by
+      intro a ha b hb hab
+      have ha' : m < a := lt_of_le_of_ne (Finset.min'_le _ _ (Finset.mem_of_mem_erase ha))
+        (Finset.ne_of_mem_erase ha).symm
+      have hb' : m < b := lt_of_le_of_ne (Finset.min'_le _ _ (Finset.mem_of_mem_erase hb))
+        (Finset.ne_of_mem_erase hb).symm
+      dsimp at hab
+      omega
+    rw [Finset.card_image_of_injOn hinjOn, Finset.card_erase_of_mem hm_mem, S.2]
+    exact Nat.add_sub_cancel k 1
+  · intro ⟨m, ⟨S', hS'⟩⟩
+    ext1
+    · dsimp
+      have hne : (insert m (S'.image (· + (m + 1)))).Nonempty := Finset.insert_nonempty _ _
+      refine le_antisymm (Finset.min'_le _ _ (Finset.mem_insert_self _ _))
+        (Finset.le_min' _ _ _ fun y hy ↦ ?_)
+      rcases Finset.mem_insert.mp hy with rfl | hy'
+      · exact le_rfl
+      · obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hy'
+        omega
+    · apply Subtype.ext
+      dsimp
+      have hm_not : m ∉ S'.image (· + (m + 1)) := by
+        simp only [Finset.mem_image, not_exists, not_and]
+        intro x _ hx; omega
+      have hne : (insert m (S'.image (· + (m + 1)))).Nonempty := Finset.insert_nonempty _ _
+      have hmin : (insert m (S'.image (· + (m + 1)))).min' hne = m := by
+        refine le_antisymm (Finset.min'_le _ _ (Finset.mem_insert_self _ _))
+          (Finset.le_min' _ _ _ fun y hy ↦ ?_)
+        rcases Finset.mem_insert.mp hy with rfl | hy'
+        · exact le_rfl
+        · obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hy'
+          omega
+      rw [hmin, Finset.erase_insert hm_not, Finset.image_image]
+      ext x
+      simp only [Finset.mem_image, Function.comp_apply]
+      exact ⟨fun ⟨y, hy, hxy⟩ ↦ by convert hy using 1; omega, fun hx ↦ ⟨x, hx, by omega⟩⟩
+  · intro ⟨S, hS⟩
+    apply Subtype.ext
+    dsimp
+    set m := S.min' (Finset.card_pos.mp (by rw [hS]; exact Nat.succ_pos k))
+    have hm_mem : m ∈ S := Finset.min'_mem _ _
+    rw [Finset.image_image]
+    ext y
+    simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_erase, Function.comp_apply]
+    constructor
+    · rintro (rfl | ⟨x, ⟨hxm, hxS⟩, rfl⟩)
+      · exact hm_mem
+      · have hxgt : m < x := lt_of_le_of_ne (Finset.min'_le _ _ hxS) hxm.symm
+        convert hxS using 1; omega
+    · intro hy
+      rcases eq_or_lt_of_le (Finset.min'_le _ _ hy) with hmy | hmy
+      · exact Or.inl hmy.symm
+      · exact Or.inr ⟨y, ⟨hmy.ne', hy⟩, by omega⟩
+
+private lemma finsetCardConsEquiv_sum (k : ℕ) (m : ℕ) (S' : {S' : Finset ℕ // S'.card = k}) :
+    (∑ n ∈ (finsetCardConsEquiv k (m, S')).1, n) =
+      (k + 1) * m + k + ∑ x ∈ S'.1, x := by
+  classical
+  have hm_not : m ∉ S'.1.image (· + (m + 1)) := by
+    simp only [Finset.mem_image, not_exists, not_and]
+    intro x _ hx; omega
+  have hinj : Function.Injective (· + (m + 1)) := fun a b h ↦ by
+    dsimp at h; omega
+  change (∑ n ∈ insert m (S'.1.image (· + (m + 1))), n) = _
+  rw [Finset.sum_insert hm_not, Finset.sum_image (fun a _ b _ h ↦ hinj h),
+    Finset.sum_add_distrib, Finset.sum_const, S'.2, smul_eq_mul]
+  ring
+
+/-- Summability of $q^{\sum_{n \in S} n}$ over all $k$-element subsets $S \subset \mathbb{N}$
+when $0 < q < 1$. -/
+theorem summable_finset_card_pow_sum {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) :
+    ∀ k : ℕ, Summable fun S : {S : Finset ℕ // S.card = k} ↦ q ^ (∑ n ∈ S.1, n)
+  | 0 => (summable_of_finite_alias : _)
+  | k + 1 => by
+    have ih := summable_finset_card_pow_sum hq₀ hq₁ k
+    rw [← (finsetCardConsEquiv k).summable_iff]
+    have hgeom : Summable fun m : ℕ ↦ ‖(q ^ (k + 1)) ^ m * q ^ k‖ := by
+      have hqk1 : ‖q ^ (k + 1)‖ < 1 := by
+        rw [norm_pow, Real.norm_of_nonneg hq₀.le]
+        exact pow_lt_one₀ hq₀.le hq₁ (Nat.succ_ne_zero k)
+      exact ((summable_geometric_of_lt_one (norm_nonneg _) hqk1).mul_right ‖q ^ k‖).congr
+        fun m ↦ by simp only [norm_mul, norm_pow]
+    have hih_norm : Summable fun S' : {S' : Finset ℕ // S'.card = k} ↦
+        ‖q ^ (∑ n ∈ S'.1, n)‖ :=
+      ih.congr fun S' ↦ (Real.norm_of_nonneg (pow_nonneg hq₀.le _)).symm
+    refine (summable_mul_of_summable_norm hgeom hih_norm).congr fun p ↦ ?_
+    dsimp only [Function.comp_apply]
+    rw [finsetCardConsEquiv_sum, pow_add q ((k + 1) * p.1 + k), pow_add q ((k + 1) * p.1) k,
+      pow_mul]
+where
+  summable_of_finite_alias :
+      Summable fun S : {S : Finset ℕ // S.card = 0} ↦ q ^ (∑ n ∈ S.1, n) := by
+    have : Finite {S : Finset ℕ // S.card = 0} := by
+      refine Finite.of_equiv Unit ⟨fun _ ↦ ⟨∅, rfl⟩, fun _ ↦ (), fun _ ↦ rfl, ?_⟩
+      intro ⟨S, hS⟩; exact Subtype.ext (Finset.card_eq_zero.mp hS).symm
+    exact Summable.of_finite
+
+/-- Exact generating sum over $k$-element subsets of $\mathbb{N}$:
+$\sum_{|S| = k} q^{\sum_{n \in S} n} = \frac{q^{\binom{k}{2}}}{(1 - q)^k [k]_q!}$
+for $0 < q < 1$ and $k \in \mathbb{N}$. -/
+theorem tsum_finset_card_pow_sum {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) :
+    ∀ k : ℕ,
+      (∑' S : {S : Finset ℕ // S.card = k}, q ^ (∑ n ∈ S.1, n)) =
+        q ^ (k.choose 2) / ((1 - q) ^ k * QAnalogue.qFactorial q k)
+  | 0 => by
+    rw [tsum_eq_single (⟨∅, rfl⟩ : {S : Finset ℕ // S.card = 0})
+      fun ⟨S, hS⟩ hne ↦ absurd (Subtype.ext (Finset.card_eq_zero.mp hS)) hne]
+    simp
+  | k + 1 => by
+    have ih := tsum_finset_card_pow_sum hq₀ hq₁ k
+    rw [← (finsetCardConsEquiv k).tsum_eq]
+    have hgeom_val : Summable fun m : ℕ ↦ (q ^ (k + 1)) ^ m * q ^ k := by
+      have hqk1 : 0 ≤ q ^ (k + 1) := pow_nonneg hq₀.le _
+      have hqk1_lt : q ^ (k + 1) < 1 := pow_lt_one₀ hq₀.le hq₁ (Nat.succ_ne_zero k)
+      exact (summable_geometric_of_lt_one hqk1 hqk1_lt).mul_right (q ^ k)
+    have hgeom_norm : Summable fun m : ℕ ↦ ‖(q ^ (k + 1)) ^ m * q ^ k‖ :=
+      hgeom_val.congr fun m ↦ (Real.norm_of_nonneg (by positivity)).symm
+    have hih_norm : Summable fun S' : {S' : Finset ℕ // S'.card = k} ↦
+        ‖q ^ (∑ n ∈ S'.1, n)‖ :=
+      (summable_finset_card_pow_sum hq₀ hq₁ k).congr fun S' ↦
+        (Real.norm_of_nonneg (pow_nonneg hq₀.le _)).symm
+    have hprod := tsum_mul_tsum_of_summable_norm hgeom_norm hih_norm
+    have hcongr : (∑' p : ℕ × {S' : Finset ℕ // S'.card = k},
+        q ^ (∑ n ∈ (finsetCardConsEquiv k p).1, n)) =
+        ∑' p : ℕ × {S' : Finset ℕ // S'.card = k},
+          ((q ^ (k + 1)) ^ p.1 * q ^ k) * q ^ (∑ n ∈ p.2.1, n) := by
+      refine tsum_congr fun p ↦ ?_
+      rw [finsetCardConsEquiv_sum, pow_add q ((k + 1) * p.1 + k), pow_add q ((k + 1) * p.1) k,
+        pow_mul]
+    rw [hcongr, ← hprod, tsum_mul_right,
+      tsum_geometric_of_lt_one (pow_nonneg hq₀.le _) (pow_lt_one₀ hq₀.le hq₁ (Nat.succ_ne_zero k)),
+      ih]
+    have h1q : 1 - q ≠ 0 := (sub_pos.mpr hq₁).ne'
+    have hfac : QAnalogue.qFactorial q k ≠ 0 := (QCalculus.qFactorial_pos hq₀.le k).ne'
+    have h1qk : 1 - q ^ (k + 1) ≠ 0 :=
+      (sub_pos.mpr (pow_lt_one₀ hq₀.le hq₁ (Nat.succ_ne_zero k))).ne'
+    have hch : (k + 1).choose 2 = k.choose 2 + k := by
+      rw [Nat.choose_succ_succ' k 1, Nat.choose_one_right, add_comm]
+    rw [QAnalogue.qFactorial_succ, pow_succ (1 - q) k, hch, pow_add]
+    have hstep : (1 - q) ^ k * (1 - q) * (QAnalogue.qFactorial q k * QAnalogue.qInt q (k + 1)) =
+        ((1 - q) * QAnalogue.qInt q (k + 1)) * ((1 - q) ^ k * QAnalogue.qFactorial q k) := by ring
+    rw [hstep, QAnalogue.one_sub_mul_qInt]
+    field_simp
+
+end SubsetPowSums
+
 /-! ### Jackson $q$-derivative limit, definite/improper $q$-integrals, and linearity -/
 
 section QCalculusHelpers
 
 /-- Definite Jackson $q$-integral over $[a, b]$:
 $\int_a^b f(x)\,d_q x = \int_0^b f(x)\,d_q x - \int_0^a f(x)\,d_q x$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def jacksonIntegralIcc {𝕜 : Type*} [NormedField 𝕜] (q : 𝕜) (f : 𝕜 → 𝕜)
     (a b : 𝕜) : 𝕜 :=
   jacksonIntegral q f b - jacksonIntegral q f a
@@ -716,6 +888,7 @@ theorem jacksonIntegralIcc_add_jacksonIntegralIcc {𝕜 : Type*} [NormedField �
 
 /-- Improper Jackson $q$-integral over $[0, \infty)$:
 $\int_0^\infty f(x)\,d_q x = (1 - q) \sum_{n = -\infty}^\infty q^n f(q^n)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def jacksonIntegralIoi {𝕜 : Type*} [NormedField 𝕜] (q : 𝕜) (f : 𝕜 → 𝕜) : 𝕜 :=
   (1 - q) * ∑' n : ℤ, q ^ n * f (q ^ n)
 

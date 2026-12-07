@@ -23,7 +23,7 @@ identities for $M_k(m, n)$, $M_k(a, c; n)$, and $A_k(r; n)$
      `Papers.«arxiv-2304.06316».kCrankCount_neg`, Laurent-polynomial unit evaluation
      `Papers.«arxiv-2304.06316».evalLaurent`, and total sum
      `Papers.«arxiv-2304.06316».sum_Icc_kCrankCount`.
-2. **Combinatorial Bridge (`\eqref{eq-ck}`), Nonnegativity, and Bounds**:
+2. **Combinatorial Bridge (Eq. (1.1)), Nonnegativity, and Bounds**:
    - Combinatorial $k$-crank filter interpretation
      `Papers.«arxiv-2304.06316».kCrankCount_eq_card_filter_kCrank` ($k \ge 2$), residue-class
      nonnegativity and total sum `Papers.«arxiv-2304.06316».sum_range_kCrankModCount`, reality
@@ -55,9 +55,9 @@ identities for $M_k(m, n)$, $M_k(a, c; n)$, and $A_k(r; n)$
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - `\label{eq-ck}`: `Papers.«arxiv-2304.06316».kCrankCount_eq_card_filter_kCrank`,
+  - Eq. (1.1): `Papers.«arxiv-2304.06316».kCrankCount_eq_card_filter_kCrank`,
     `Papers.«arxiv-2304.06316».sum_Icc_kCrankCount`.
-  - `\label{C-k-2}` (`L561–565`): `Papers.«arxiv-2304.06316».sum_range_kCrankModCount`,
+  - Eq. (3.3) (`L561–565`): `Papers.«arxiv-2304.06316».sum_range_kCrankModCount`,
     `Papers.«arxiv-2304.06316».norm_kCrankModCount_sum_le`.
 
 ## Formalization notes
@@ -269,7 +269,7 @@ private lemma coeff_C_mul_T {a s m : ℤ} :
   rw [AddMonoidAlgebra.single_mul_single, zero_add, mul_one]
   exact Finsupp.single_apply
 
-/-- Combinatorial interpretation (`\eqref{eq-ck}`): for $k \ge 2$, $M_k(m, n)$ equals the number of
+/-- Combinatorial interpretation (Eq. (1.1)): for $k \ge 2$, $M_k(m, n)$ equals the number of
 $k$-colored partitions of $n$ with combinatorial $k$-crank equal to $m$. -/
 theorem kCrankCount_eq_card_filter_kCrank {k : ℕ} (hk : 2 ≤ k) (m : ℤ) (n : ℕ) :
     kCrankCount k m n =

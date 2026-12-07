@@ -3,17 +3,17 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_07278.CategoricalConcentration
 public import Papers.arxiv_2304_07278.FrankWolfe
 
+import Papers.arxiv_2304_07278.CategoricalConcentration
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -201,6 +201,48 @@ theorem sum_threshEmpiricalKernel_le_one {N : ℕ} {S A : Type*} [Fintype S]
   by_cases hgt : ξ < (visitCount sCurr aCurr s a : ℝ)
   · exact (sum_threshEmpiricalKernel_eq_one_of_gt hξ hgt).le
   · simp_rw [threshEmpiricalKernel_eq_zero_of_le (not_lt.mp hgt)]; norm_num
+
+/-- Unconditionally for any `ξ : ℝ`, `threshEmpiricalKernel` is substochastic
+(`∑ s', P̂_h(s' | s, a) ≤ 1`). -/
+theorem sum_threshEmpiricalKernel_le_one_all {N : ℕ} {S A : Type*} [Fintype S]
+    [DecidableEq S] [DecidableEq A] (ξ : ℝ) (sCurr : Fin N → S)
+    (aCurr : Fin N → A) (sNext : Fin N → S) (s : S) (a : A) :
+    ∑ s' : S, threshEmpiricalKernel ξ sCurr aCurr sNext s a s' ≤ 1 := by
+  by_cases hgt : 0 < visitCount sCurr aCurr s a
+  · have hpos : (0 : ℝ) < visitCount sCurr aCurr s a := Nat.cast_pos.mpr hgt
+    have hone : (1 : ℝ) ≤ visitCount sCurr aCurr s a := Nat.one_le_cast.mpr hgt
+    by_cases hξ : ξ < (visitCount sCurr aCurr s a : ℝ)
+    · simp_rw [threshEmpiricalKernel_apply, ite_eq_left_iff.mpr fun h ↦ absurd hξ h,
+        max_eq_left hone]
+      rw [← Finset.sum_div, Finset.sum_comm]
+      have hinner (n : Fin N) :
+          (∑ s' : S, if sCurr n = s ∧ aCurr n = a ∧ sNext n = s' then (1 : ℝ) else 0) =
+            if sCurr n = s ∧ aCurr n = a then 1 else 0 := by
+        by_cases h : sCurr n = s ∧ aCurr n = a <;> simp [← and_assoc, h]
+      have hnum : (∑ n : Fin N, if sCurr n = s ∧ aCurr n = a then (1 : ℝ) else 0) =
+          visitCount sCurr aCurr s a := by
+        rw [visitCount_eq_sum_ite, Nat.cast_sum]
+        simp_rw [Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+      simp_rw [hinner, hnum, div_self hpos.ne']
+      exact le_rfl
+    · simp_rw [threshEmpiricalKernel_eq_zero_of_le (not_lt.mp hξ)]; norm_num
+  · have h0 : visitCount sCurr aCurr s a = 0 := Nat.eq_zero_of_not_pos hgt
+    have hnone : ∀ n : Fin N, ¬ (sCurr n = s ∧ aCurr n = a) := by
+      intro n hn
+      have hle : 1 ≤ visitCount sCurr aCurr s a := by
+        rw [visitCount_eq_sum_ite]
+        exact Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ n) |>.trans_eq'
+          (by simp [hn])
+      omega
+    have hsum0 : ∀ s' : S, threshEmpiricalKernel ξ sCurr aCurr sNext s a s' = 0 := fun s' ↦ by
+      rw [threshEmpiricalKernel_apply]
+      split_ifs
+      · have hzero : (∑ n : Fin N, if sCurr n = s ∧ aCurr n = a ∧ sNext n = s' then (1 : ℝ) else
+            0) = 0 := Finset.sum_eq_zero fun n _ ↦ ite_eq_right_iff.mpr fun h ↦
+          (hnone n ⟨h.1, h.2.1⟩).elim
+        rw [hzero, zero_div]
+      · rfl
+    simp_rw [hsum0]; norm_num
 
 end ThresholdedKernel
 

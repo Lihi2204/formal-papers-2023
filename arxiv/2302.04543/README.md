@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2302.04543v4`: Noisy Qudit vs Multiple Qubits
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of the analytical theory in Denis Janković, Jean-Gabriel Hartmann, Mario Ruben, and Paul-Antoine Hervieux, *Noisy Qudit vs Multiple Qubits: Conditions on Gate Efficiency for Enhancing Fidelity* (`arXiv:2302.04543v4`), inside `namespace Papers.arxiv_2302_04543`.
 
 ## Formalization Notes

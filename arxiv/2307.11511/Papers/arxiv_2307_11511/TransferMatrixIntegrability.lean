@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Holger Frahm, Sascha Gehrmann, Rafael I.
    Nepomechie, Ana L. Retore, "The $D^{(2)}_{3}$ spin chain and its finite-size spectrum",
-   arXiv:2307.11511 (v1), https://arxiv.org/abs/2307.11511v1, DOI:
+   arXiv:2307.11511 (v2), https://arxiv.org/abs/2307.11511v2, DOI:
    https://doi.org/10.1007/JHEP11(2023)095. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -51,7 +51,7 @@ axioms:
 
 ## Source correspondence
 
-* `Paper.tex` (`arXiv:2307.11511v1`, Section 2.2 Eq. `\eqref{TT}`,
+* `Paper.tex` (`arXiv:2307.11511v2`, Section 2.2 Eq. `\eqref{TT}`,
   Section 2.4 Eq. `\eqref{onesiteshift}`, Section 5, and Appendix B Eq. `\eqref{transfasym}`).
 
 ## Formalization Notes

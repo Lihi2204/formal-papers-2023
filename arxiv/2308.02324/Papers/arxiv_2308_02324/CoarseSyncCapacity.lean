@@ -17,7 +17,7 @@ public import Papers.arxiv_2308_02324.CoarseSync
 # Worst-Case OFDM Ergodic and Outage Capacity
 
 Formalization of Section IV.A (`prop:C_worstcase`, `prop:C_out_worstcase`, and the `6 dB` margin
-remark) of Miretti, Caire, and Stańczak (`arXiv:2308.02324v1`), under standard Lean axioms.
+remark) of Miretti, Caire, and Stańczak (`arXiv:2308.02324v3`), under standard Lean axioms.
 
 * `counterexample_prop_C_worstcase_of_lt_half`, `counterexample_prop_C_worstcase`,
   `counterexample_prop_C_out_worstcase_of_lt_half`, `counterexample_prop_C_out_worstcase`: Case-1

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "The third positive
-   element in the greedy $B_h$-set", arXiv:2310.14426v2 (submitted 2023-11-18; manuscript dated
+   element in the greedy $B_h$-set", arXiv:2310.14426v3 (submitted 2023-11-18; manuscript dated
    November 19, 2023), https://arxiv.org/abs/2310.14426v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2310_14426.GreedyBh
 This module formalizes the exact determination $a_3(h) = h^2 + h + 1$ ($h \ge 1$) of the third
 positive element of the greedy $B_h$-set and the resulting upper bound
 $a_4(h) \le h^3 + h^2 + h + 1$ from Section 2 of Melvyn B. Nathanson, *The third positive element
-in the greedy $B_h$-set* (`arXiv:2310.14426v2`), together with concrete evaluations for small orders
+in the greedy $B_h$-set* (`arXiv:2310.14426v3`), together with concrete evaluations for small orders
 $h$ and an explicit infinite $B_3$-set witness. All declarations are scoped inside
 `namespace Papers.arxiv_2310_14426`.
 

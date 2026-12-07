@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Qinshuang Wei, Zhenyu Gao, John-Paul Clarke, and Ufuk Topcu,
    "Risk-aware Urban Air Mobility Network Design with Overflow Redundancy",
-   arXiv:2306.05581 (v1), https://arxiv.org/abs/2306.05581.
+   arXiv:2306.05581 (v2), https://arxiv.org/abs/2306.05581.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Quantitative Redundancy Metrics and End-to-End Case Study Witnesses
 
 Formalization of the three quantitative Urban Air Mobility (UAM) network redundancy metrics from
-Section 5.3 of Wei, Gao, Clarke, and Topcu (`arXiv:2306.05581v1`)—total
+Section 5.3 of Wei, Gao, Clarke, and Topcu (`arXiv:2306.05581v2`)—total
 and expected throughput enhancement (`\delta` and `\overline{\delta}`), travel alternative
 diversity, and maximum landing distance—together with end-to-end non-vacuity and separation
 witnesses across the full network-design pipeline.

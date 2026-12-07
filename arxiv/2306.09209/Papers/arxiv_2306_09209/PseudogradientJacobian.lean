@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basharat Rashid, Majed Haddad, Shahid
    Mehraj Shah, "Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap
-   Channel with Incomplete CSI", arXiv:2306.09209 (v1), https://arxiv.org/abs/2306.09209.
+   Channel with Incomplete CSI", arXiv:2306.09209 (v2), https://arxiv.org/abs/2306.09209.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the two-user second-order partial derivatives and pseudogradient Jacobian
 calculus (`\label{eq:18}`–`\label{eq:20}` and lines 214–233) from Section III-A of Rashid, Haddad,
-and Shah (`arXiv:2306.09209v1`):
+and Shah (`arXiv:2306.09209v2`):
 
 1. **Second-order partial derivatives and Jacobian matrix (`\label{eq:18}`–`\label{eq:20}`)**:
    `twoUserSecrecyJacDiag` (`\label{eq:18}`), `twoUserSecrecyJacCross` (`\label{eq:19}`),
@@ -56,7 +56,7 @@ and Shah (`arXiv:2306.09209v1`):
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.09209v1`, Section III-A):
+Anchored to `main.tex` (`arXiv:2306.09209v2`, Section III-A):
 - `\label{eq:18}`–`\label{eq:20}` (lines 198–233): `twoUserSecrecyJacDiag`,
   `twoUserSecrecyJacCross`, `twoUserSecrecyJacMatrix`, `hasDerivAt_avgUtilityPartialDeriv_*`,
   `hasFDerivAt_twoUserPosWeightedPseudogradient`, `twoUserSecrecyJacMatrix_transpose`,

@@ -1,10 +1,12 @@
 # Formalization of `arXiv:2312.03304`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Recurrent Neural Network ODE Output for Classification Problems Follows the Replicator Dynamics* by Julian Barreiro-Gomez and Jorge I. Poveda.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies and domain clarifications encountered while formalizing `lcsys.tex` (`arXiv:2312.03304v1`).
+The notes below record statement discrepancies and domain clarifications encountered while formalizing `lcsys.tex` (`arXiv:2312.03304v2`).
 
 ### 1. Vector-Valued Softmax Output Layer vs. Coordinatewise Scalar Layers (Definition 1, Eq. (1), vs. Theorem 1, Eq. (17))
 
@@ -33,15 +35,15 @@ The notes below record statement discrepancies and domain clarifications encount
 - **Title**: *Recurrent Neural Network ODE Output for Classification Problems Follows the Replicator Dynamics*
 - **Author(s)**: Julian Barreiro-Gomez, Jorge I. Poveda
 - **Copyright**: Copyright © 2023 Julian Barreiro-Gomez, Jorge I. Poveda (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.03304 (`arXiv:2312.03304v1`, submitted 2023-12-06); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2312.03304 (`arXiv:2312.03304v2`, submitted 2023-12-06); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization License**: Apache License 2.0 (`Apache-2.0`, see [`formalization.yaml`](formalization.yaml)), covering this Lean 4 formalization authored by Google DeepMind.
 - **Disclaimer of Warranties**: Both the source material and this adapted formalization are provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2312.03304v1` (`lcsys.tex`), translating and formalizing the mathematical definitions, assumptions, theorems, and remarks in Lean 4 using only standard Lean axioms (with statement clarifications documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2312.03304v2` (`lcsys.tex`), translating and formalizing the mathematical definitions, assumptions, theorems, and remarks in Lean 4 using only standard Lean axioms (with statement clarifications documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes all mathematical definitions, assumptions, remarks, and theorems in Sections 2 and 3 of `lcsys.tex` (`arXiv:2312.03304v1`), together with the architectural instantiations of Section 4 (`Experiment 1` and `MNIST`) and a concrete non-degenerate witness jointly inhabiting all hypotheses of Theorem 1. Empirical simulation plots in Section 4 (`Figs_2/...`, absent from the arXiv TeX archive) are numerical illustrations rather than mathematical theorems and are not formalized.
+- **Scope**: Formalizes all mathematical definitions, assumptions, remarks, and theorems in Sections 2 and 3 of `lcsys.tex` (`arXiv:2312.03304v2`), together with the architectural instantiations of Section 4 (`Experiment 1` and `MNIST`) and a concrete non-degenerate witness jointly inhabiting all hypotheses of Theorem 1. Empirical simulation plots in Section 4 (`Figs_2/...`, absent from the arXiv TeX archive) are numerical illustrations rather than mathematical theorems and are not formalized.
 
 ## Module Structure
 

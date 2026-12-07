@@ -1,19 +1,21 @@
-# The Third Positive Element in the Greedy $B_h$-Set (`arXiv:2310.14426v2`)
+# The Third Positive Element in the Greedy $B_h$-Set (`arXiv:2310.14426v3`)
 
-Lean 4 formalization of Melvyn B. Nathanson's paper *The third positive element in the greedy $B_h$-set* (`arXiv:2310.14426v2`). All paper declarations are scoped inside `namespace Papers.arxiv_2310_14426`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Melvyn B. Nathanson's paper *The third positive element in the greedy $B_h$-set* (`arXiv:2310.14426v3`). All paper declarations are scoped inside `namespace Papers.arxiv_2310_14426`.
 
 ## Formalization Notes
 
 None.
 
-All formalizable definitions, worked examples, lemmas, corollaries, and theorem statements in the compiled LaTeX source of Melvyn B. Nathanson, *The third positive element in the greedy $B_h$-set* (`arXiv:2310.14426v2`, `main.tex`, lines 1–523 up to `\end{document}`, submitted to arXiv `2023-11-18` with manuscript header date November 19, 2023) hold mathematically as stated and are proved under standard Lean axioms.
+All formalizable definitions, worked examples, lemmas, corollaries, and theorem statements in the compiled LaTeX source of Melvyn B. Nathanson, *The third positive element in the greedy $B_h$-set* (`arXiv:2310.14426v3`, `main.tex`, lines 1–523 up to `\end{document}`, submitted to arXiv `2023-11-18` with manuscript header date November 19, 2023) hold mathematically as stated and are proved under standard Lean axioms.
 
 ## Source & Attribution
 
 - **Title**: *The third positive element in the greedy $B_h$-set*
 - **Author**: Melvyn B. Nathanson (Department of Mathematics, Lehman College (CUNY))
 - **Copyright**: Copyright © 2023 Melvyn B. Nathanson (retained under the Creative Commons Attribution 4.0 International license; no separate copyright line appears in `main.tex`)
-- **Source**: [https://arxiv.org/abs/2310.14426v2](https://arxiv.org/abs/2310.14426v2) (`arXiv:2310.14426v2`; submitted to arXiv `2023-11-18`, manuscript LaTeX header dated November 19, 2023; compiled `main.tex`, lines 1–523 up to `\end{document}`; published in *Palestine Journal of Mathematics* 14 (2025), 213–216, arXiv metadata updated `2025-03-03`)
+- **Source**: [https://arxiv.org/abs/2310.14426v3](https://arxiv.org/abs/2310.14426v3) (`arXiv:2310.14426v3`; submitted to arXiv `2023-11-18`, manuscript LaTeX header dated November 19, 2023; compiled `main.tex`, lines 1–523 up to `\end{document}`; published in *Palestine Journal of Mathematics* 14 (2025), 213–216, arXiv metadata updated `2025-03-03`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Both the source preprint and this adapted formalization are provided without warranties of any kind (see Section 5 of CC BY 4.0, [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2310_14426.lean` and `Papers/arxiv_2310_14426/*.lean`), and `README.md` are an AI-generated Lean 4 formalization adapted from the source preprint, translating its mathematical definitions, worked examples, lemmas, corollaries, and theorem statements and proofs into machine-checked Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.

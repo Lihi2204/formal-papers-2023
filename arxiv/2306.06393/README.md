@@ -1,5 +1,7 @@
 # On the Required Radio Resources for Ultra-Reliable Communication in Highly Interfered Scenarios
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gilberto Berardinelli and Ramoni Adeogun, *On the required radio resources
 for ultra-reliable communication in highly interfered scenarios* (`arXiv:2306.06393v1`).
 

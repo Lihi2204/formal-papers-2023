@@ -1,5 +1,7 @@
 # Approximation Ineffectiveness of a Tour-Untangling Heuristic
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the worst-case and average-case approximation ratio bounds for the X-opt
 tour-untangling heuristic on the Euclidean Traveling Salesperson Problem.
 
@@ -7,7 +9,7 @@ tour-untangling heuristic on the Euclidean Traveling Salesperson Problem.
 
 The notes below record four minor mathematical discrepancies identified in the proofs of Section 3 of
 Bodo Manthey and Jesse van Rhijn, *"Approximation Ineffectiveness of a Tour-Untangling Heuristic"*
-(`arXiv:2302.11264v1`, `main.tex`), together with compiling Lean 4
+(`arXiv:2302.11264v3`, `main.tex`), together with compiling Lean 4
 counterexamples and amended formulations in `Papers/arxiv_2302_11264/PotentialCounterexample.lean`,
 `Papers/arxiv_2302_11264/AverageCaseLemmas.lean`, and `Papers/arxiv_2302_11264/AverageCase.lean`.
 None of the main theorem statements of the preprint are affected.
@@ -17,7 +19,7 @@ None of the main theorem statements of the preprint are affected.
 ### 1. Central Distance $d(x, u)$ in the Seven-Point Non-Monotonicity Construction
 
 - **Source location**: `main.tex`, Section 3 (`Average Case`, proof
-  of Theorem 3.1, lines 473, 483, and 547–548, `arXiv:2302.11264v1`).
+  of Theorem 3.1, lines 473, 483, and 547–548, `arXiv:2302.11264v3`).
 - **Note**: In the 7-point construction consisting of an equilateral triangle $abc$ of side
   length $1$ with centroid $x$, and three outer points $u, v, w$ placed at distance $L \gg 1$ from
   $b, c, a$ with small interior angle $\angle cub = \angle avc = \angle awb = 1 / L$, line 473
@@ -43,7 +45,7 @@ None of the main theorem statements of the preprint are affected.
 ### 2. Vertical Strip Width in $C_6$ When $\alpha \nmid n$
 
 - **Source location**: `main.tex`, Section 3 (`Average Case`, proof
-  of Theorem 3.3, lines 863–866, `arXiv:2302.11264v1`).
+  of Theorem 3.3, lines 863–866, `arXiv:2302.11264v3`).
 - **Note**: The proof partitions the central rectangle $C_6 = [c, 1 - c] \times [c, 1]$ into
   $k = \lfloor n / \alpha \rfloor$ vertical strips of width $\alpha \cdot \frac{1 - 2c}{n}$. When
   $\alpha$ does not divide $n$, $k \cdot \left(\alpha \cdot \frac{1 - 2c}{n}\right) < 1 - 2c$, so
@@ -62,7 +64,7 @@ None of the main theorem statements of the preprint are affected.
 ### 3. Conditioning on $|C_i \cap X| \ge 31$ ($i \in \{1, \dots, 5\}$) for Small $n$
 
 - **Source location**: `main.tex`, Section 3 (`Average Case`, proof
-  of Theorem 3.3, lines 869–886 and 921–955, `arXiv:2302.11264v1`).
+  of Theorem 3.3, lines 869–886 and 921–955, `arXiv:2302.11264v3`).
 - **Note**: The proof conditions on the event that each of the five boundary rectangles
   $C_1, \dots, C_5$ contains at least $31$ points, and then bounds the expected strip contribution
   $\mathbb{E}[\ell(P_{S_i}) \mid |S_i \cap X| \ge 2] \cdot \mathbb{P}(|S_i \cap X| \ge 2)$ using
@@ -84,7 +86,7 @@ None of the main theorem statements of the preprint are affected.
 ### 4. Exterior Endpoints in Rectangular Path Extension (Lemma 3)
 
 - **Source location**: `main.tex`, Section 3 (`Average Case`, Lemma 3, lines 644–681,
-  `arXiv:2302.11264v1`).
+  `arXiv:2302.11264v3`).
 - **Note**: The statement of Lemma 3 allows the extending endpoints $y_A \in S_A \subseteq A$ and
   $y_C \in S_C \subseteq C$ to lie anywhere in the closed rectangles $A$ and $C$ (where $A$ and $C$
   share distinct edges of $B$ and may meet at a corner), whereas line 678 of the proof invokes the
@@ -106,14 +108,14 @@ None of the main theorem statements of the preprint are affected.
 - **Title**: *Approximation Ineffectiveness of a Tour-Untangling Heuristic*
 - **Author(s)**: Bodo Manthey, Jesse van Rhijn
 - **Copyright**: Copyright © 2023 Bodo Manthey, Jesse van Rhijn (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.11264 (`arXiv:2302.11264v1`); arXiv cs.DS (2023)
+- **Source**: https://arxiv.org/abs/2302.11264 (`arXiv:2302.11264v3`); arXiv cs.DS (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized mathematical content (`arXiv:2302.11264v1`)**: All mathematical definitions,
+- **Formalized mathematical content (`arXiv:2302.11264v3`)**: All mathematical definitions,
   observations, lemmas, propositions, and theorems in `main.tex`
   (Sections 1.1, 2, and 3; Sections 4 and 5 consist solely of numerical simulations and
   qualitative discussion with no formal mathematical statements) are formalized and proved in
@@ -165,4 +167,4 @@ None of the main theorem statements of the preprint are affected.
   almost-sure general position in $[0, 1]^2$.
 
 See `## Formalization Notes` for mathematical notes on four proof discrepancies in Section 3 of
-`arXiv:2302.11264v1` together with their Lean counterexamples and amended statements.
+`arXiv:2302.11264v3` together with their Lean counterexamples and amended statements.

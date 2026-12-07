@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v1),
-https://arxiv.org/abs/2302.01003v1. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
+Ruiwen Dong, "Termination of linear loops under commutative updates", arXiv:2302.01003 (v2),
+https://arxiv.org/abs/2302.01003v2. Original paper copyright (c) 2023 Ruiwen Dong, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -30,7 +30,7 @@ import TauCeti.Computability.RE
 # Termination of Linear Loops Under Commutative Updates
 
 This module formalizes Section 3 Theorem 5 of Ruiwen Dong, *Termination of
-linear loops under commutative updates* (`arXiv:2302.01003v1`), proving genuine `Computable` and
+linear loops under commutative updates* (`arXiv:2302.01003v2`), proving genuine `Computable` and
 `ComputablePred` decidability of non-termination under standard Lean axioms together with the
 allowlisted Einsiedler–Mouat–Tuncel decidability pillar used in
 `Papers.arxiv_2302_01003.PositiveMembership`. The list-level computable primitives live in

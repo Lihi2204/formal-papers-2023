@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -19,14 +19,14 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Papers.arxiv_2303_06265.SmoothMax
 
 /-!
-# Global Convex Extension of Local $C^{1,1}$ and $C^k$ Convex Functions (`arXiv:2303.06265v1`)
+# Global Convex Extension of Local $C^{1,1}$ and $C^k$ Convex Functions (`arXiv:2303.06265v2`)
 
 This file proves that a convex function defined on an open ball $B^n(0, R) \subset \mathbb{R}^n$
 of class $C^{1,1}_{\mathrm{loc}}$ (or $C^k$, $k \in \mathbb{N} \cup \{\infty\}$) agrees on every
 strictly smaller closed ball $\overline{B}^n(0, r)$ ($0 < r < R$) with a globally convex function
 on $\mathbb{R}^n$ of class $C^{1,1}(\mathbb{R}^n)$ (respectively $C^k(\mathbb{R}^n)$).
 
-Following Section 6 of Azagra–Cappello–Hajłasz (`arXiv:2303.06265v1`), the extension is constructed
+Following Section 6 of Azagra–Cappello–Hajłasz (`arXiv:2303.06265v2`), the extension is constructed
 by choosing $\rho \in (r, R)$ and a quadratic barrier $q(x) = a\|x\|^2 - b$ ($a > 0$) lying strictly
 below $h - 1$ on $\overline{B}^n(0, r)$ and strictly above $h + 1$ on the sphere of radius $\rho$,
 and gluing $h$ with $q$ via the smooth maximum $\mathcal{M}(h(x), q(x))$ inside
@@ -43,7 +43,7 @@ $\overline{B}^n(0, \rho)$ and $q(x)$ outside.
 
 ## Source correspondence
 
-Formalized from `main.tex` (`arXiv:2303.06265v1`), Section 6:
+Formalized from `main.tex` (`arXiv:2303.06265v2`), Section 6:
 
 * Proposition `\label{T17}` (lines 771–815):
   `Papers.arxiv_2303_06265.exists_convex_isC11On_univ_eqOn_closedBall`.

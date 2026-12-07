@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ineke van der Berg, Andrea De Domenico,
    Giuseppe Greco, Krishna B. Manoorkar, Alessandra Palmigiano, Mattia Panettiere,
-   "Non-distributive description logic", arXiv:2307.09561 (v1), https://arxiv.org/abs/2307.09561v1.
+   "Non-distributive description logic", arXiv:2307.09561 (v3), https://arxiv.org/abs/2307.09561v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2307_09561.Termination
-public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Ring
 
@@ -42,8 +43,8 @@ $\mathrm{LE}$-$\mathcal{ALC}$ ABoxes.
 
 ## Source correspondence
 
-- `samplepaper.tex` (`arXiv:2307.09561v1`), Section 4.2 Finite Model
-  Property Corollary (lines 1093–1098) and Definition 4 (`\label{def:size}`, lines 900–902).
+- `samplepaper.tex` (`arXiv:2307.09561v3`), Section 4.2 Finite Model
+  Property Corollary (lines 1093–1098) and Definition 4 (lines 900–902).
 
 ## Formalization Notes
 
@@ -163,7 +164,7 @@ private lemma branchForce_size_le (k : ℕ) (m : Fin k) :
 
 private lemma badLeafAux_subformulas_card_le (k : ℕ) :
     ∀ ms : List (Fin k), (badLeafAux k ms).subformulas.card ≤ 4 * ms.length + 1
-  | [] => LEConcept.size_atom (.inl ()) |>.le
+  | [] => by simp [badLeafAux, ← LEConcept.size_def]
   | m :: ms => by
     let pair : LEConcept Bool Empty (ModelBlowupAtom k) :=
       (LEConcept.atom (.inr (.inl m))).and (.atom (.inr (.inr m)))

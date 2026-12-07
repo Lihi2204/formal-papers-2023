@@ -1,5 +1,7 @@
 # On Compact Subsets of the Reals (`arXiv:2312.13047v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of **Wojciech Bielas, Mateusz Kula, and Szymon Plewik**, *"On compact subsets of the reals"*, `arXiv:2312.13047v1` (`math.GN`, submitted 20 December 2023).
 
 All definitions, intermediate lemmas, propositions, theorems, corollaries, counterexamples, and non-vacuity witnesses are proved with zero `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2312_13047` and exported via `Papers/arxiv-2312.13047.lean`.

@@ -1,5 +1,7 @@
 # arXiv:2310.01658 — *Some equations involving the gamma function*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Sebastian Eterović and Adele Padgett, *Some equations involving the gamma function* (`arXiv:2310.01658`, *Transactions of the American Mathematical Society*, 2025), proved under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`, with zero custom or external axioms). Open transcendence conjectures discussed in Sections 2.2 and 2.3 (`Complex.LangRohrlichConjecture`, `Complex.SchanuelConjecture`, `GammaSchanuelConjecture`, `WeakAxSchanuelGammaConjecture`, and `GammaECConjecture`) are formalized as `Prop` predicates, while all unconditional theorems, propositions, lemmas, corollaries, examples, and statement-discrepancy counterexamples of the paper are proved under standard Lean axioms inside `namespace Papers.arxiv_2310_01658` (exported via [`Papers/arxiv-2310.01658.lean`](Papers/arxiv_2310_01658/)) on top of `Mathlib`, `TauCeti`, and reusable `PaperLib` modules.
 
 ## Formalization Notes
@@ -122,7 +124,7 @@ The notes below record statement discrepancies noted while formalizing Sebastian
 - **Title**: *Some equations involving the gamma function*
 - **Author(s)**: Sebastian Eterović, Adele Padgett
 - **Copyright**: Copyright © 2023 Sebastian Eterović, Adele Padgett (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.01658 (`arXiv:2310.01658`); DOI: https://doi.org/10.1090/tran/9361; *Transactions of the American Mathematical Society* (`transAMS.tex`)
+- **Source**: https://arxiv.org/abs/2310.01658 (`arXiv:2310.01658v2`); DOI: https://doi.org/10.1090/tran/9361; *Transactions of the American Mathematical Society* (`transAMS.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

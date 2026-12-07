@@ -39,8 +39,8 @@ Carballo, *"Multistage Stochastic Optimization via Kernels"* (`arXiv:2303.06515v
 
 ## Source correspondence
 
-* Appendix D (`\label{lower_bound}`, lines 1086–1121, `\eqref{lowerbound_constraint}`,
-  `\eqref{upperbound_constraint}`, `\eqref{lower_bound_problem}`): relaxation inequality and
+* Appendix D (lines 1086–1121, Eq. (51),
+  Eq. (52), Eq. (54)): relaxation inequality and
   closed-form two-stage dynamic programming solution.
 
 ## Formalization Notes
@@ -50,7 +50,7 @@ Carballo, *"Multistage Stochastic Optimization via Kernels"* (`arXiv:2303.06515v
   $[\sum_{i=1}^t (\alpha_i x_0 + \epsilon_i - u_i)]^+$ whereas lines 1098 and 1111 omit
   parentheses after the leading minus sign (`erratum_appendixD_backorder_sign_typo`).
 * **Appendix D, lines 1098–1100 vs. lines 1117–1121 (`arXiv:2303.06515v1`, stage-1 cap)**:
-  In the relaxed problem `\eqref{lower_bound_problem}` (lines 1098–1100, with $u_2 \ge 0$ dropped),
+  In the relaxed problem Eq. (54) (lines 1098–1100, with $u_2 \ge 0$ dropped),
   $u_1^{**}(x_0) = \alpha_1 x_0 + a_0$ paired with $u_2^*(x_0, \epsilon_1)$ satisfies
   $u_1 + u_2^* \le 200$ for all $u_1 \in \mathbb{R}$ and strictly outperforms the capped
   policy $u_1^*(x_0) = \min(\alpha_1 x_0 + a_0, 200)$ whenever $\alpha_1 x_0 + a_0 > 200$

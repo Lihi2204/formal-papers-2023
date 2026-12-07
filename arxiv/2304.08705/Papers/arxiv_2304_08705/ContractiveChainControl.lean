@@ -20,7 +20,7 @@ import Mathlib.Algebra.Ring.Parity
 /-!
 # Contractive Chain Control Sets on $\mathrm{Aff}(2,\mathbb{R})_+$
 
-This module formalizes Section 4 of Cavalheiro, Santana, and Cossich (`arXiv:2304.08705v1`),
+This module formalizes Section 4 of Cavalheiro, Santana, and Cossich (`arXiv:2304.08705v4`),
 determining the unique chain control set of the fiber-preserving discrete-time linear system
 $f_u(x, y) = (x, a(x - 1) + d y + g(u) x)$ on $\mathrm{Aff}(2,\mathbb{R})_+ \cong \mathbb{R}_+
 \times \mathbb{R}$ in the contractive regimes $0 < d < 1$ and $-1 < d < 0$, building on the

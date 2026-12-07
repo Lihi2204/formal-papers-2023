@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,14 +18,13 @@ public import Papers.arxiv_2309_16350.FlowTaylor
 
 The Hörmander commutator loop and six-box spatial Hölder estimate
 $|u(t,x,v) - u(t,x+h,v)| \le c \|u\|_{C^\alpha} \|h\|^{\alpha / (\vartheta + 1)}$
-for $\alpha \in (0, 1 + \vartheta]$ (Proposition 3.3) under standard Lean axioms.
+for $\alpha \in (0, 1 + \vartheta]$ (Proposition 12) under standard Lean axioms.
 
 ## Source correspondence
 
-* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v1`):
-  - Section 3, Proposition `prop:holder_x` (`\eqref{eq:claim}`, `\eqref{eq:gamma_k1_bis}`,
-    `\eqref{eq:gamma_k1_ter}`, `\eqref{eq-boxes}`): `expY_neg_expZ_neg_expY_expZ_step`,
-    `holder_x_of_le_one_add_theta`.
+* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v2`):
+  - Section 3, Proposition 12 (`prop:holder_x`, Eqs. (37)–(40)):
+    `expY_neg_expZ_neg_expY_expZ_step`, `holder_x_of_le_one_add_theta`.
 -/
 
 public section
@@ -37,7 +36,7 @@ namespace Papers.arxiv_2309_16350
 
 variable {d : ℕ}
 
-/-! ### Spatial Hölder Regularity — Proposition 3.3 (`prop:holder_x`) -/
+/-! ### Spatial Hölder Regularity — Proposition 12 (`prop:holder_x`) -/
 
 private lemma sum_inv_factorial_le_exp_one (s : Finset ℕ) :
     ∑ j ∈ s, (1 / (j.factorial : ℝ)) ≤ Real.exp 1 := by
@@ -59,7 +58,7 @@ private lemma sum_Icc1_eq_sub_zero {n : ℕ} (f : ℕ → ℝ) :
     exact ⟨fun ⟨h1, h2⟩ ↦ ⟨j - 1, by omega, by omega⟩, fun ⟨m, hm, h2⟩ ↦ ⟨by omega, by omega⟩⟩
   rw [hfilt, Finset.sum_image (fun _ _ _ _ h ↦ Nat.succ.inj h), add_sub_cancel_right]
 
-/-- Exact four-step commutator identity (`\eqref{eq:gamma_k1_bis}`–`\eqref{eq:gamma_k1_ter}`)
+/-- Exact four-step commutator identity (Eqs. (38)–(39))
 steering $(t, x, v)$ to $(t, x + h, v)$ via $e^{-\tau^\vartheta Y} e^{-\tau Z_w}
 e^{\tau^\vartheta Y} e^{\tau Z_w}(t, x, v)$ with $w = h / \|h\|$ and
 $\tau = \|h\|^{1 / (\vartheta + 1)}$. -/
@@ -84,7 +83,7 @@ theorem expY_neg_expZ_neg_expY_expZ_step {θ : ℝ} (hθ : 0 < θ)
       Real.rpow_one, smul_smul, mul_one_div_cancel hnorm_pos.ne', one_smul]
   · rfl
 
-/-- Proposition 3.3 (`\eqref{eq:claim}`): spatial Hölder bound
+/-- Proposition 12 (Eq. (37)): spatial Hölder bound
 $|u(t, x, v) - u(t, x + h, v)| \le c \|u\|_{C^\alpha} \|h\|^{\alpha / (\vartheta + 1)}$
 for $\alpha \in (0, 1 + \vartheta]$. -/
 theorem holder_x_of_le_one_add_theta {θ α : ℝ} (hθ : 0 < θ) (hα0 : 0 < α)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Quanyan Zhu, "Detection in
    Human-sensor Systems under Quantum Prospect Theory using Bayesian Persuasion Frameworks",
-   arXiv:2303.11566 (v1), https://arxiv.org/abs/2303.11566. Original paper copyright (c) 2023
+   arXiv:2303.11566 (v2), https://arxiv.org/abs/2303.11566. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Trace
 # Quantum Likelihood Ratio Test (QLRT) Optimality
 
 This module formalizes Section 3 of Hu and Zhu
-(`arXiv:2303.11566v1`):
+(`arXiv:2303.11566v2`):
 
 1. Construction of the Quantum Likelihood Ratio Test (QLRT) orthogonal projector
    $P^*_\tau = \sum_{\eta_j > 0} |\eta_j\rangle\langle\eta_j|$ onto the strictly positive
@@ -43,15 +43,17 @@ This module formalizes Section 3 of Hu and Zhu
 - `likelihoodDiff`, `isSymmetric_likelihoodDiff`, `qlrtSubspace`, `qlrtProjector`,
   `isStarProjection_qlrtProjector`, `isPositive_qlrtProjector`,
   `isPositive_one_sub_qlrtProjector`, `qlrtProjector_apply_eigenvectorBasis_of_pos`,
-  `qlrtProjector_apply_eigenvectorBasis_of_nonpos`, `qlrtProjector_eq_sum_rankOne`: spectral
+  `qlrtProjector_apply_eigenvectorBasis_of_nonpos`, `qlrtProjector_eq_sum_rankOne`,
+  `qlrtProjector_apply_of_eigenvector_pos`, `qlrtProjector_apply_of_eigenvector_nonpos`: spectral
   construction and characterization of the QLRT projector.
 - `quantum_neyman_pearson_ineq`, `helstrom_bayes_risk_le`: Quantum Neyman–Pearson dominance and
   Helstrom Bayes-risk optimality.
 - `qlrt_falseAlarmRate_le_of_detectionRate_eq`,
   `qlrt_falseAlarmRate_le_of_detectionRate_eq_zero`,
   `qlrt_falseAlarmRate_le_of_detectionRate_eq_of_nonneg`, `qlrt_optimal_matched_detection`,
-  `qlrt_optimal_power_weight`, `qlrt_optimal_linear_weight`,
+  `qlrt_optimal_power_weight`, `linearOptimalThreshold`, `qlrt_optimal_linear_weight`,
   `isOptimalReceiverMeasurement_qlrtProjector_linear`,
+  `isOptimalReceiverMeasurement_qlrtProjector_prospectWeight_one`,
   `isOptimalReceiverMeasurement_zero_linear`: sharp repaired Proposition 1 for $\tau \ge 0$ and
   linear-weight `IsOptimalReceiverMeasurement` optimality.
 - `antitone_falseAlarmRate_qlrtProjector`, `antitoneOn_detectionRate_qlrtProjector`: ROC
@@ -59,14 +61,15 @@ This module formalizes Section 3 of Hu and Zhu
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.11566v1`):
-  - `\label{prop:human_decision_rule}`, `\label{eq:optimal_decision_rule_prospect}`:
+- `main.tex` (`arXiv:2303.11566v2`):
+  - Proposition 1 (`main.tex:288-314`), Eq. (7) (`main.tex:291`):
     `qlrtProjector`, `qlrtProjector_eq_sum_rankOne`, `quantum_neyman_pearson_ineq`,
     `helstrom_bayes_risk_le`, `qlrt_falseAlarmRate_le_of_detectionRate_eq`,
     `qlrt_falseAlarmRate_le_of_detectionRate_eq_zero`,
     `qlrt_falseAlarmRate_le_of_detectionRate_eq_of_nonneg`, `qlrt_optimal_matched_detection`,
-    `qlrt_optimal_power_weight`, `qlrt_optimal_linear_weight`,
+    `qlrt_optimal_power_weight`, `linearOptimalThreshold`, `qlrt_optimal_linear_weight`,
     `isOptimalReceiverMeasurement_qlrtProjector_linear`,
+    `isOptimalReceiverMeasurement_qlrtProjector_prospectWeight_one`,
     `isOptimalReceiverMeasurement_zero_linear`, `antitone_falseAlarmRate_qlrtProjector`,
     `antitoneOn_detectionRate_qlrtProjector`
 
@@ -78,7 +81,7 @@ why Proposition 1 requires matching detection rates (or
 boundary randomization).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_11566
 
@@ -96,7 +99,7 @@ noncomputable def likelihoodDiff (ρ₁ ρ₀ : H →ₗ[ℂ] H) (τ : ℝ) : H 
 /-- Unfolding identity for `likelihoodDiff`. -/
 lemma likelihoodDiff_def (ρ₁ ρ₀ : H →ₗ[ℂ] H) (τ : ℝ) :
     likelihoodDiff ρ₁ ρ₀ τ = ρ₁ - (τ : ℂ) • ρ₀ :=
-  rfl
+  (rfl)
 
 /-- `likelihoodDiff ρ₁ ρ₀ τ` is symmetric whenever `ρ₁` and `ρ₀` are symmetric and `τ : ℝ`. -/
 theorem isSymmetric_likelihoodDiff {ρ₁ ρ₀ : H →ₗ[ℂ] H}
@@ -121,7 +124,7 @@ lemma qlrtSubspace_def {ρ₁ ρ₀ : H →ₗ[ℂ] H}
     (hρ₁ : ρ₁.IsSymmetric) (hρ₀ : ρ₀.IsSymmetric) (τ : ℝ) :
     qlrtSubspace hρ₁ hρ₀ τ =
       (isSymmetric_likelihoodDiff hρ₁ hρ₀ τ).positiveSpectralSubspace rfl :=
-  rfl
+  (rfl)
 
 /-- Quantum Likelihood Ratio Test (QLRT) orthogonal projection
 $P^*_\tau = \sum_{\eta_j > 0} |\eta_j\rangle\langle\eta_j|$ onto the strictly positive
@@ -134,7 +137,7 @@ noncomputable def qlrtProjector {ρ₁ ρ₀ : H →ₗ[ℂ] H}
 lemma qlrtProjector_def {ρ₁ ρ₀ : H →ₗ[ℂ] H}
     (hρ₁ : ρ₁.IsSymmetric) (hρ₀ : ρ₀.IsSymmetric) (τ : ℝ) :
     qlrtProjector hρ₁ hρ₀ τ = (qlrtSubspace hρ₁ hρ₀ τ).starProjection.toLinearMap :=
-  rfl
+  (rfl)
 
 /-- `qlrtProjector` is a self-adjoint idempotent (`IsStarProjection`). -/
 theorem isStarProjection_qlrtProjector {ρ₁ ρ₀ : H →ₗ[ℂ] H}
@@ -267,15 +270,83 @@ theorem qlrtProjector_eq_sum_rankOne {ρ₁ ρ₀ : H →ₗ[ℂ] H}
     rw [orthonormal_iff_ite.mp b.orthonormal i j]
     simp [hij]
 
+/-- Any eigenvector $v$ of $\rho_1 - \tau \rho_0$ with strictly positive real eigenvalue $c > 0$
+lies in the positive spectral subspace and satisfies $P^*_\tau v = v$. -/
+theorem qlrtProjector_apply_of_eigenvector_pos {ρ₁ ρ₀ : H →ₗ[ℂ] H}
+    (hρ₁ : ρ₁.IsSymmetric) (hρ₀ : ρ₀.IsSymmetric) (τ : ℝ)
+    {v : H} {c : ℝ} (hc : 0 < c)
+    (hv : likelihoodDiff ρ₁ ρ₀ τ v = (c : ℂ) • v) :
+    qlrtProjector hρ₁ hρ₀ τ v = v := by
+  set hD := isSymmetric_likelihoodDiff hρ₁ hρ₀ τ
+  set b := hD.eigenvectorBasis rfl
+  set η := hD.eigenvalues rfl
+  rw [qlrtProjector_def, ContinuousLinearMap.coe_coe, Submodule.starProjection_eq_self_iff,
+    qlrtSubspace_def, hD.mem_positiveSpectralSubspace_iff rfl]
+  intro i hi
+  have hne : b.toBasis.repr v i ≠ 0 := Finsupp.mem_support_iff.mp hi
+  have hinner_ne : ⟪b i, v⟫_ℂ ≠ 0 := by
+    change b.repr v i ≠ 0 at hne
+    rwa [b.repr_apply_apply] at hne
+  have hbi : likelihoodDiff ρ₁ ρ₀ τ (b i) = (η i : ℂ) • b i := hD.apply_eigenvectorBasis rfl i
+  have heq : (η i : ℂ) * ⟪b i, v⟫_ℂ = (c : ℂ) * ⟪b i, v⟫_ℂ := by
+    calc
+      (η i : ℂ) * ⟪b i, v⟫_ℂ = ⟪(η i : ℂ) • b i, v⟫_ℂ := by
+        rw [inner_smul_left, Complex.conj_ofReal]
+      _ = ⟪likelihoodDiff ρ₁ ρ₀ τ (b i), v⟫_ℂ := by rw [← hbi]
+      _ = ⟪b i, likelihoodDiff ρ₁ ρ₀ τ v⟫_ℂ := hD (b i) v
+      _ = (c : ℂ) * ⟪b i, v⟫_ℂ := by rw [hv, inner_smul_right]
+  have hη_eq : η i = c := Complex.ofReal_inj.mp (mul_right_cancel₀ hinner_ne heq)
+  dsimp [η] at hη_eq
+  rwa [hη_eq]
+
+/-- Any eigenvector $v$ of $\rho_1 - \tau \rho_0$ with nonpositive real eigenvalue $c \le 0$ is
+orthogonal to the positive spectral subspace and satisfies $P^*_\tau v = 0$. -/
+theorem qlrtProjector_apply_of_eigenvector_nonpos {ρ₁ ρ₀ : H →ₗ[ℂ] H}
+    (hρ₁ : ρ₁.IsSymmetric) (hρ₀ : ρ₀.IsSymmetric) (τ : ℝ)
+    {v : H} {c : ℝ} (hc : c ≤ 0)
+    (hv : likelihoodDiff ρ₁ ρ₀ τ v = (c : ℂ) • v) :
+    qlrtProjector hρ₁ hρ₀ τ v = 0 := by
+  set hD := isSymmetric_likelihoodDiff hρ₁ hρ₀ τ
+  set b := hD.eigenvectorBasis rfl
+  set η := hD.eigenvalues rfl
+  rw [qlrtProjector_def, ContinuousLinearMap.coe_coe,
+    Submodule.starProjection_apply_eq_zero_iff, qlrtSubspace_def, Submodule.mem_orthogonal']
+  intro u hu
+  rw [hD.mem_positiveSpectralSubspace_iff rfl] at hu
+  rw [← b.sum_repr u, inner_sum]
+  refine Finset.sum_eq_zero fun i _ ↦ ?_
+  rw [inner_smul_right]
+  by_cases hri : b.repr u i = 0
+  · simp [hri]
+  · have hmem : i ∈ (b.toBasis.repr u).support := Finsupp.mem_support_iff.mpr hri
+    have hpos : 0 < η i := hu i hmem
+    have hne_c : (η i : ℂ) ≠ (c : ℂ) := fun h ↦ by
+      have : η i = c := Complex.ofReal_inj.mp h
+      linarith
+    have hbi : likelihoodDiff ρ₁ ρ₀ τ (b i) = (η i : ℂ) • b i := hD.apply_eigenvectorBasis rfl i
+    have heq : (η i : ℂ) * ⟪b i, v⟫_ℂ = (c : ℂ) * ⟪b i, v⟫_ℂ := by
+      calc
+        (η i : ℂ) * ⟪b i, v⟫_ℂ = ⟪(η i : ℂ) • b i, v⟫_ℂ := by
+          rw [inner_smul_left, Complex.conj_ofReal]
+        _ = ⟪likelihoodDiff ρ₁ ρ₀ τ (b i), v⟫_ℂ := by rw [← hbi]
+        _ = ⟪b i, likelihoodDiff ρ₁ ρ₀ τ v⟫_ℂ := hD (b i) v
+        _ = (c : ℂ) * ⟪b i, v⟫_ℂ := by rw [hv, inner_smul_right]
+    have hsub : ((η i : ℂ) - (c : ℂ)) * ⟪b i, v⟫_ℂ = 0 := by linear_combination heq
+    have hzero : ⟪b i, v⟫_ℂ = 0 :=
+      (mul_eq_zero.mp hsub).resolve_left (sub_ne_zero.mpr hne_c)
+    have hzero_vb : ⟪v, b i⟫_ℂ = 0 := by
+      rw [← inner_conj_symm, hzero, map_zero]
+    simp [hzero_vb]
+
 end QLRTDefinition
 
 section NeymanPearsonAndOptimality
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
 
-/-- Quantum Neyman–Pearson / Helstrom Dominance Inequality (`\label{prop:human_decision_rule}`,
-eq. (9)): for any symmetric operators $\rho_1, \rho_0$, any threshold $\tau \in \mathbb{R}$, and any
-quantum effect $P'$ ($0 \le P' \le \mathbf{1}$),
+/-- Quantum Neyman–Pearson / Helstrom Dominance Inequality (Proposition 1 proof,
+`main.tex:307`): for any symmetric operators $\rho_1, \rho_0$, any threshold $\tau \in \mathbb{R}$,
+and any quantum effect $P'$ ($0 \le P' \le \mathbf{1}$),
 $$\tau \big(P_F(P^*_\tau) - P_F(P')\big) \le P_D(P^*_\tau) - P_D(P').$$ -/
 theorem quantum_neyman_pearson_ineq {ρ₁ ρ₀ : H →ₗ[ℂ] H}
     (hρ₁ : ρ₁.IsSymmetric) (hρ₀ : ρ₀.IsSymmetric) (τ : ℝ)
@@ -577,10 +648,25 @@ theorem qlrt_optimal_power_weight
   qlrt_optimal_matched_detection hρ₁ hρ₀ (monotoneOn_prospectWeight hε)
     hu₀₀ hu₁₁ hu₀₁ hu₁₀ hp hden hτ hP'₀ hP'₁ hPD
 
-/-- Global optimality of QLRT under linear probability weighting ($\epsilon = 1$, $w(z) = z$):
-at the Bayes likelihood-ratio threshold
+/-- Bayes-optimal linear-weight likelihood-ratio threshold
 $\tau^* = \frac{p_0 \mathrm{Re}\langle\Phi, \rho_0 \Phi\rangle (u_{01} - u_{00})}
-{p_1 \mathrm{Re}\langle\Phi, \rho_1 \Phi\rangle (u_{10} - u_{11})}$,
+{p_1 \mathrm{Re}\langle\Phi, \rho_1 \Phi\rangle (u_{10} - u_{11})}$. -/
+@[expose] noncomputable def linearOptimalThreshold {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] (u₀₀ u₀₁ u₁₀ u₁₁ : ℝ) (ρ₁ ρ₀ : E →ₗ[ℂ] E)
+    (p₀ p₁ : ℝ) (Φ : E) : ℝ :=
+  (p₀ * (⟪Φ, ρ₀ Φ⟫_ℂ).re * (u₀₁ - u₀₀)) /
+    (p₁ * (⟪Φ, ρ₁ Φ⟫_ℂ).re * (u₁₀ - u₁₁))
+
+/-- Unfolding identity for `linearOptimalThreshold`. -/
+lemma linearOptimalThreshold_def {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] (u₀₀ u₀₁ u₁₀ u₁₁ : ℝ) (ρ₁ ρ₀ : E →ₗ[ℂ] E)
+    (p₀ p₁ : ℝ) (Φ : E) :
+    linearOptimalThreshold u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ p₀ p₁ Φ =
+      (p₀ * (⟪Φ, ρ₀ Φ⟫_ℂ).re * (u₀₁ - u₀₀)) /
+        (p₁ * (⟪Φ, ρ₁ Φ⟫_ℂ).re * (u₁₀ - u₁₁)) := (rfl)
+
+/-- Global optimality of QLRT under linear probability weighting ($\epsilon = 1$, $w(z) = z$):
+at the Bayes likelihood-ratio threshold `linearOptimalThreshold`,
 the QLRT projector $P^*_{\tau^*}$ minimizes `humanWeightedRisk id` over all quantum effects
 $0 \le P' \le \mathbf{1}$ unconditionally (without requiring matched detection rates). -/
 theorem qlrt_optimal_linear_weight
@@ -591,12 +677,12 @@ theorem qlrt_optimal_linear_weight
     {p₀ p₁ : ℝ} (hp : IsValidPrior p₀ p₁) {Φ : H}
     (hpos₁ : 0 < p₁ * (⟪Φ, ρ₁ Φ⟫_ℂ).re)
     {P' : H →ₗ[ℂ] H} (hP'₀ : P'.IsPositive) (hP'₁ : (1 - P').IsPositive) :
-    let τ := (p₀ * (⟪Φ, ρ₀ Φ⟫_ℂ).re * (u₀₁ - u₀₀)) /
-      (p₁ * (⟪Φ, ρ₁ Φ⟫_ℂ).re * (u₁₀ - u₁₁))
     humanWeightedRisk id u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀
-        (qlrtProjector hρ₁.isPositive.isSymmetric hρ₀.isPositive.isSymmetric τ) p₀ p₁ Φ ≤
+        (qlrtProjector hρ₁.isPositive.isSymmetric hρ₀.isPositive.isSymmetric
+          (linearOptimalThreshold u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ p₀ p₁ Φ))
+        p₀ p₁ Φ ≤
       humanWeightedRisk id u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ P' p₀ p₁ Φ := by
-  intro τ
+  set τ := linearOptimalThreshold u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ p₀ p₁ Φ
   set h₁ := hρ₁.isPositive.isSymmetric
   set h₀ := hρ₀.isPositive.isSymmetric
   set P_star := qlrtProjector h₁ h₀ τ
@@ -616,7 +702,7 @@ theorem qlrt_optimal_linear_weight
   have hcoeff : 0 < q₁ * (u₁₀ - u₁₁) := mul_pos hq₁ hdiff₁
   have hrel : τ * (q₁ * (u₁₀ - u₁₁)) = q₀ * (u₀₁ - u₀₀) := by
     dsimp [τ, q₀, q₁]
-    rw [posteriorNormal_def, posteriorAbnormal_def]
+    rw [linearOptimalThreshold_def, posteriorNormal_def, posteriorAbnormal_def]
     have he₁_ne : e₁ ≠ 0 := hpos₁.ne'
     have hden_ne : e₀ + e₁ ≠ 0 := hden.ne'
     have hd₁_ne : u₁₀ - u₁₁ ≠ 0 := hdiff₁.ne'
@@ -653,13 +739,31 @@ theorem isOptimalReceiverMeasurement_qlrtProjector_linear
     {u₀₀ u₀₁ u₁₀ u₁₁ : ℝ} (hu₀₀ : u₀₀ < 0) (hu₁₁ : u₁₁ < 0) (hu₀₁ : 0 < u₀₁) (hu₁₀ : 0 < u₁₀)
     {p₀ p₁ : ℝ} (hp : IsValidPrior p₀ p₁) {Φ : H}
     (hpos₁ : 0 < p₁ * (⟪Φ, ρ₁ Φ⟫_ℂ).re) :
-    let τ := (p₀ * (⟪Φ, ρ₀ Φ⟫_ℂ).re * (u₀₁ - u₀₀)) /
-      (p₁ * (⟪Φ, ρ₁ Φ⟫_ℂ).re * (u₁₀ - u₁₁))
     IsOptimalReceiverMeasurement id u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀
-      (qlrtProjector hρ₁.isPositive.isSymmetric hρ₀.isPositive.isSymmetric τ) p₀ p₁ Φ := by
-  intro τ
-  exact ⟨isPositive_qlrtProjector _ _ _, isPositive_one_sub_qlrtProjector _ _ _,
+      (qlrtProjector hρ₁.isPositive.isSymmetric hρ₀.isPositive.isSymmetric
+        (linearOptimalThreshold u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ p₀ p₁ Φ))
+      p₀ p₁ Φ := by
+  have he₀ : 0 ≤ p₀ * (⟪Φ, ρ₀ Φ⟫_ℂ).re :=
+    mul_nonneg hp.p₀_nonneg (hρ₀.isPositive.re_inner_nonneg_right Φ)
+  exact ⟨by linarith, isPositive_qlrtProjector _ _ _, isPositive_one_sub_qlrtProjector _ _ _,
     fun P hP₀ hP₁ ↦ qlrt_optimal_linear_weight hρ₁ hρ₀ hu₀₀ hu₁₁ hu₀₁ hu₁₀ hp hpos₁ hP₀ hP₁⟩
+
+/-- Specialization of `isOptimalReceiverMeasurement_qlrtProjector_linear` written directly with
+the paper's weighting function `prospectWeight 1` ($w(z; 1) = z^1$). -/
+theorem isOptimalReceiverMeasurement_qlrtProjector_prospectWeight_one
+    {ρ₁ ρ₀ : H →ₗ[ℂ] H}
+    (hρ₁ : QuantumInformation.IsDensityOperator ρ₁)
+    (hρ₀ : QuantumInformation.IsDensityOperator ρ₀)
+    {u₀₀ u₀₁ u₁₀ u₁₁ : ℝ} (hu₀₀ : u₀₀ < 0) (hu₁₁ : u₁₁ < 0) (hu₀₁ : 0 < u₀₁) (hu₁₀ : 0 < u₁₀)
+    {p₀ p₁ : ℝ} (hp : IsValidPrior p₀ p₁) {Φ : H}
+    (hpos₁ : 0 < p₁ * (⟪Φ, ρ₁ Φ⟫_ℂ).re) :
+    IsOptimalReceiverMeasurement (prospectWeight 1) u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀
+      (qlrtProjector hρ₁.isPositive.isSymmetric hρ₀.isPositive.isSymmetric
+        (linearOptimalThreshold u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ p₀ p₁ Φ))
+      p₀ p₁ Φ := by
+  rw [prospectWeight_one_eq_id]
+  exact isOptimalReceiverMeasurement_qlrtProjector_linear
+    hρ₁ hρ₀ hu₀₀ hu₁₁ hu₀₁ hu₁₀ hp hpos₁
 
 /-- Boundary receiver optimality under linear probability weighting ($\epsilon = 1$) when the
 abnormal evidence vanishes ($p_1 \mathrm{Re}\langle\Phi, \rho_1 \Phi\rangle = 0$) and the normal
@@ -672,7 +776,7 @@ theorem isOptimalReceiverMeasurement_zero_linear
     (hzero₁ : p₁ * (⟪Φ, ρ₁ Φ⟫_ℂ).re = 0)
     (hpos₀ : 0 < p₀ * (⟪Φ, ρ₀ Φ⟫_ℂ).re) :
     IsOptimalReceiverMeasurement id u₀₀ u₀₁ u₁₀ u₁₁ ρ₁ ρ₀ 0 p₀ p₁ Φ := by
-  refine ⟨LinearMap.isPositive_zero, ?_, fun P hP₀ _ ↦ ?_⟩
+  refine ⟨by linarith, LinearMap.isPositive_zero, ?_, fun P hP₀ _ ↦ ?_⟩
   · simpa only [sub_zero] using LinearMap.isPositive_one
   · have hq₀ : posteriorNormal ρ₀ ρ₁ p₀ p₁ Φ = 1 := by
       rw [posteriorNormal_def, hzero₁, add_zero, div_self hpos₀.ne']

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.Tactic.Positivity
 import Papers.arxiv_2309_06325.SignalAndRates
 
 /-!
-# Concrete Smoothed Problem `P₃` and `P₃ → P₂` Convergence (`arXiv:2309.06325v1`, Section IV-A)
+# Concrete Smoothed Problem `P₃` and `P₃ → P₂` Convergence (`arXiv:2309.06325v4`, Section IV-A)
 
 Concrete instantiation of the smoothed Problem `P₃` matrix families and objectives from Section
-IV-A and Section IV-B of
-`arXiv:2309.06325v1` under standard Lean axioms:
+IV-A, Section IV-B, and Appendix A of
+`arXiv:2309.06325v4` under standard Lean axioms:
 
 1. **Concrete `P₃` constituent matrix families**: `stinP3CommonNum`, `stinP3CommonDen`,
    `stinP3PrivNum`, `stinP3PrivDen`, `stinP3LeakMat`, `stinP3BsNum`, `stinP3BsDen`, together with
@@ -49,15 +49,15 @@ IV-A and Section IV-B of
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.06325v1`):
-- Section IV-A, Eqs. (56)–(57) (`\label{LSE}`, lines 649–658).
-- Section IV-B, Eqs. `\label{lag_func}`, and `\label{Leak}` (lines 670, 686–690).
+In `main.tex` (`arXiv:2309.06325v4`):
+- Section IV-A, Eqs. (42)–(43) (lines 894–908).
+- Section IV-B, Eq. (44) (line 915) and Appendix A, Eqs. (58)–(61) (lines 1316–1319).
 
 ## Formalization Notes
 
 See `LogSumExp.lean`: `stinSatObjP3` sums common-stream rates over the `K^{sat}` decoders
-`commonDecoderFinset K_t_int` (rather than all `1..K_t`) and converges to `P₂` as `μ → 0⁺`
-rather than large `μ`.
+`commonDecoderFinset K_t_int` (matching Eq. (42) in `v4`) and converges to `P₂` as `μ → 0⁺`
+(as stated in Section IV-A line 899, whereas Section IV-C line 994 still states large `μ`).
 -/
 
 public section
@@ -70,7 +70,7 @@ open scoped ComplexOrder Topology
 /-! ### 1. Concrete `P₃` Matrix Families and Definiteness -/
 
 /-- Stage-1 common-stream numerator matrix family indexed by `Fin K_t ⊕ Fin K_s` for `P₃`
-(Section IV-B, Eqs. `\label{X_Y}`, lines 686–688). -/
+(Appendix A, Eqs. (58) and (60), lines 1316 and 1318). -/
 noncomputable def stinP3CommonNum {M : Type*} [DecidableEq M] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (g_hat : Fin K_s → M → ℂ) (Ψ_sat : Fin K_s → Matrix M M ℂ)
     (z_hat : Fin K_t → M → ℂ) (Φ_sat : Fin K_t → Matrix M M ℂ) (ω : Fin K_t → ℝ) :
@@ -91,7 +91,7 @@ theorem stinP3CommonNum_def {M : Type*} [DecidableEq M] {K_s K_t : ℕ}
         (fun u ↦ matScSat K_s (g_hat u) + matUcSat K_s P_s σ_sq (g_hat u) (Ψ_sat u)) := by rfl
 
 /-- Stage-1 common-stream denominator matrix family indexed by `Fin K_t ⊕ Fin K_s` for `P₃`
-(Section IV-B, Eqs. `\label{X_Y}`, lines 686–688). -/
+(Appendix A, Eq. (59), line 1317). -/
 noncomputable def stinP3CommonDen {M : Type*} [DecidableEq M] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (g_hat : Fin K_s → M → ℂ) (Ψ_sat : Fin K_s → Matrix M M ℂ)
     (z_hat : Fin K_t → M → ℂ) (Φ_sat : Fin K_t → Matrix M M ℂ) (ω : Fin K_t → ℝ) :
@@ -186,7 +186,7 @@ private lemma isHermitian_ofReal_smul_one_local {ι : Type*} [DecidableEq ι] (r
   simpa [Complex.real_smul] using Matrix.isHermitian_one.smul (IsSelfAdjoint.all r)
 
 /-- Every `stinP3CommonNum` matrix is Hermitian whenever `Ψ_sat` and `Φ_sat` are Hermitian. -/
-theorem isHermitian_stinP3CommonNum {M : Type*} [Finite M] [DecidableEq M] {K_s K_t : ℕ}
+theorem isHermitian_stinP3CommonNum {M : Type*} [DecidableEq M] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (g_hat : Fin K_s → M → ℂ) {Ψ_sat : Fin K_s → Matrix M M ℂ}
     (hΨ : ∀ u, (Ψ_sat u).IsHermitian) (z_hat : Fin K_t → M → ℂ)
     {Φ_sat : Fin K_t → Matrix M M ℂ} (hΦ : ∀ k, (Φ_sat k).IsHermitian) (ω : Fin K_t → ℝ)
@@ -200,7 +200,7 @@ theorem isHermitian_stinP3CommonNum {M : Type*} [Finite M] [DecidableEq M] {K_s 
       (isHermitian_matUcSat K_s P_s σ_sq (g_hat u) (hΨ u))
 
 /-- Every `stinP3CommonDen` matrix is Hermitian whenever `Ψ_sat` and `Φ_sat` are Hermitian. -/
-theorem isHermitian_stinP3CommonDen {M : Type*} [Finite M] [DecidableEq M] {K_s K_t : ℕ}
+theorem isHermitian_stinP3CommonDen {M : Type*} [DecidableEq M] {K_s K_t : ℕ}
     (P_s P_t σ_sq : ℝ) (g_hat : Fin K_s → M → ℂ) {Ψ_sat : Fin K_s → Matrix M M ℂ}
     (hΨ : ∀ u, (Ψ_sat u).IsHermitian) (z_hat : Fin K_t → M → ℂ)
     {Φ_sat : Fin K_t → Matrix M M ℂ} (hΦ : ∀ k, (Φ_sat k).IsHermitian) (ω : Fin K_t → ℝ)
@@ -324,8 +324,8 @@ theorem posDef_stinP3BsDen {N : Type*} [Finite N] [DecidableEq N] {K_t : ℕ}
 /-! ### 2. Concrete Problem `P₃` Objectives and `P₃ → P₂` Convergence -/
 
 /-- Concrete smoothed Stage-1 satellite objective `f₁(f̄)` of Problem `P₃` on the `K^{sat}`
-common-decoder set `commonDecoderFinset K_t_int` (Section IV-A, Eq. `\label{opt_prob_leak}`,
-line 656, and Eq. `\label{lag_func}`, line 670). -/
+common-decoder set `commonDecoderFinset K_t_int` (Section IV-A, Eq. (43), line 907, and
+Section IV-B, Eq. (44), line 915). -/
 noncomputable def stinSatObjP3 {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t)) (P_s P_t σ_sq μ ε_hat : ℝ) (ε ω : Fin K_t → ℝ)
     (g_hat : Fin K_s → M → ℂ) (Ψ_sat : Fin K_s → Matrix M M ℂ)
@@ -351,7 +351,7 @@ theorem stinSatObjP3_def {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
         (stinP3LeakMat K_s P_s P_t z_hat Φ_sat ε) f_bar := by rfl
 
 /-- Concrete Stage-2 BS objective `f₂(v̄)` of Problem `P₃`
-(Section IV-B, Eq. `\label{lag_func}`, line 670). -/
+(Section IV-B, Eq. (44), line 915). -/
 noncomputable def stinBsObjP3 {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
     (P_t σ_sq : ℝ) (h_hat : Fin K_t → N → ℂ) (Φ_bs : Fin K_t → Matrix N N ℂ)
     (v_bar : Fin K_t × N → ℂ) : ℝ :=
@@ -366,7 +366,7 @@ theorem stinBsObjP3_def {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
   rfl
 
 /-- Concrete full smoothed Problem `P₃` objective `f(f̄, v̄) = f₁(f̄) + f₂(v̄)`
-(Section IV-A, Eq. `\label{opt_prob_leak}`, line 656, and Eq. `\label{lag_func}`, line 670). -/
+(Section IV-A, Eq. (43), line 907, and Section IV-B, Eq. (44), line 915). -/
 noncomputable def stinProblemP3Obj {M N : Type*} [Fintype M] [DecidableEq M]
     [Fintype N] [DecidableEq N] {K_s K_t : ℕ} (K_t_int : Finset (Fin K_t))
     (P_s P_t σ_sq μ ε_hat : ℝ) (ε ω : Fin K_t → ℝ)
@@ -479,7 +479,7 @@ private lemma stinSatObjP3_eq_lse_add_decoupledPrivate {M : Type*} [Fintype M] [
   ring
 
 /-- `P₃` satellite objective upper-bounds `P₂` satellite objective for all `μ > 0`
-(Section IV-A, Eqs. (56)–(57)). -/
+(Section IV-A, Eqs. (42)–(43)). -/
 theorem distributedSatObjP2_le_stinSatObjP3 {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (hKs : 0 < K_s) (K_t_int : Finset (Fin K_t))
     (hDec : (commonDecoderFinset (K_s := K_s) K_t_int).Nonempty)
@@ -496,7 +496,7 @@ theorem distributedSatObjP2_le_stinSatObjP3 {M : Type*} [Fintype M] [DecidableEq
   exact add_le_add (inf'_le_lseMin hDec hμ _) le_rfl
 
 /-- Uniform LSE approximation gap `|f₁^{P₃}(f̄) - f₁^{P₂}(f̄)| ≤ μ * log K^{sat}`
-(Section IV-A, Eqs. (56)–(57)). -/
+(Section IV-A, Eqs. (42)–(43)). -/
 theorem abs_stinSatObjP3_sub_distributedSatObjP2_le {M : Type*} [Fintype M] [DecidableEq M]
     {K_s K_t : ℕ} (hKs : 0 < K_s) (K_t_int : Finset (Fin K_t))
     (hDec : (commonDecoderFinset (K_s := K_s) K_t_int).Nonempty)

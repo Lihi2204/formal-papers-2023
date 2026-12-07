@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2310.13971"
-  description: "Lean 4 formalization of \"A well-balanced second-order finite volume approximation for a coupled system of granular flow\" (arXiv:2310.13971v1)."
+  description: "Lean 4 formalization of \"A well-balanced second-order finite volume approximation for a coupled system of granular flow\" (arXiv:2310.13971v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2310.13971"
     source_category: "arxiv"
     arxiv: "2310.13971"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-10-21"
 
 classification:
@@ -45,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

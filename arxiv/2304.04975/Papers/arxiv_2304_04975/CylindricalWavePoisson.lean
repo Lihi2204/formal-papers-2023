@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexei Rybkin, Efim Pelinovsky, Noah
    Palmer, "Inverse problem for the nonlinear long wave runup on a plane sloping beach",
-   arXiv:2304.04975 (v1), https://arxiv.org/abs/2304.04975v1. Original paper copyright (c) 2023
+   arXiv:2304.04975 (v2), https://arxiv.org/abs/2304.04975v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalizes the spherical-mean 1D wave reduction and Poisson formula at $\sigma = 0$ for the
 cylindrical wave equation $\partial_\tau^2 \psi = \partial_\sigma^2 \psi +
 \sigma^{-1}\partial_\sigma \psi$ from Section 3 of Rybkin, Pelinovsky, and Palmer
-(`arXiv:2304.04975v1`). All declarations use standard Lean axioms.
+(`arXiv:2304.04975v2`). All declarations use standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ cylindrical wave equation $\partial_\tau^2 \psi = \partial_\sigma^2 \psi +
 
 ## Source correspondence
 
-* `RybkinetalAML2023.tex` (`arXiv:2304.04975v1`, Section 3, lines 253–290):
+* `RybkinetalAML2023.tex` (`arXiv:2304.04975v2`, Section 3, lines 253–290):
   `cylindricalSphericalMean`,
   `cylindricalSphericalMean_eq_abelWeightedMoment`, `cylindrical_trig_ibp_zero`,
   `cylindricalWave_sphericalMean_waveEq`, `cylindricalWave_poisson_at_origin`.

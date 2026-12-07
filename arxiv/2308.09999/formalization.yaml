@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2308.09999"
     source_category: "arxiv"
     arxiv: "2308.09999"
+    arxiv_version: "v1"
     venue: "Journal of Integer Sequences 27 (2024), Article 24.4.7"
 
 related_formalizations:

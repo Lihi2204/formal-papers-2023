@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Chehade, Shuzhou Wang, Zhenhua Wang,
    "Suzuki Type Estimates for Exponentiated Sums and Generalized Lie-Trotter Formulas in
-   JB-Algebras", arXiv:2306.13168 (v1), https://arxiv.org/abs/2306.13168v1, DOI:
+   JB-Algebras", arXiv:2306.13168 (v3), https://arxiv.org/abs/2306.13168v3, DOI:
    https://doi.org/10.1016/j.laa.2023.10.004. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -65,13 +65,13 @@ standard Lean axioms:
 ## Source correspondence
 
 * `main.tex`:
-  - `\label{PJBLie1}`, `\label{STformula2}` —
+  - Proposition 4.1 (Eq. (4.1)) —
     `Papers.arxiv_2306_13168.jordanBanach_tendsto_trotterProduct`
-  - Unlabelled odd-length triple Lie–Trotter proposition (`h_n(\{A_j\})`) —
+  - Proposition 4.2 (odd-length triple Lie–Trotter formula $h_n(\{A_j\})$) —
     `Papers.arxiv_2306_13168.jordanBanach_tendsto_oddTripleTrotterProduct`
-  - Unlabelled JB-algebra odd-length triple corollary —
+  - Corollary 4.3 (JB-algebra odd-length triple formula) —
     `Papers.arxiv_2306_13168.jbAlgebra_tendsto_oddTripleTrotterProduct`
-  - `\label{STformula}` (symmetrized Lie–Trotter corollary for positive `m`) —
+  - Corollary 4.4 (Eq. (4.4), symmetrized Lie–Trotter formula for positive `m`) —
     `Papers.arxiv_2306_13168.jordanBanach_tendsto_symmTrotterProduct`,
     `Papers.arxiv_2306_13168.jordanBanach_tendsto_symmTrotterProduct'`
 
@@ -80,7 +80,7 @@ standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

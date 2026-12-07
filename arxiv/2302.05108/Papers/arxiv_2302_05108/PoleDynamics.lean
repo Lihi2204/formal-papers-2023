@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshimasa Matsuno, "Multiphase solutions
    and their reductions for a nonlocal nonlinear Schr\"odinger equation with focusing
-   nonlinearity", arXiv:2302.05108 (v1), https://arxiv.org/abs/2302.05108v1. Original paper
+   nonlinearity", arXiv:2302.05108 (v2), https://arxiv.org/abs/2302.05108v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2302_05108.PoleReduction
 # Pole Dynamics and Calogero–Moser–Sutherland Reduction (Section 4.1)
 
 Formalizes Proposition 4.1 (`(4.2)`–`(4.5)`) and Remark 4.1 (`(4.6)`) of Matsuno
-(`arXiv:2302.05108v1`).
+(`arXiv:2302.05108v2`).
 
 ## Main declarations
 
@@ -28,7 +28,7 @@ Formalizes Proposition 4.1 (`(4.2)`–`(4.5)`) and Remark 4.1 (`(4.6)`) of Matsu
 
 ## Source correspondence
 
-- `preprintR.tex` (`arXiv:2302.05108v1`):
+- `preprintR.tex` (`arXiv:2302.05108v2`):
   Section 4.1 (Proposition 4.1 `(4.2)`–`(4.5)` and Remark 4.1 `(4.6)`).
 
 ## Formalization Notes

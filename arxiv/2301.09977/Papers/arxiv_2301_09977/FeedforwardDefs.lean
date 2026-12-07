@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saeed Damadi, Golnaz Moharrer, Mostafa
-   Cham, "The Backpropagation algorithm for a math student", arXiv:2301.09977 (v1),
-   https://arxiv.org/abs/2301.09977v1. Original paper copyright (c) 2023 the author(s), licensed
+   Cham, "The Backpropagation algorithm for a math student", arXiv:2301.09977 (v3),
+   https://arxiv.org/abs/2301.09977v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2301_09977.Operators
 Recalls single-layer parameter and input Jacobian operators from
 `PaperLib.NumericalAnalysis.NeuralNetwork.ParameterBackprop` and specializes
 `NeuralNetwork.ANNChain` and `NeuralNetwork.ANNChain.VectorActSchedule` to the 1-, 2-, and
-3-layer feedforward architectures (`z = Wᵀ x + b` convention) of `arXiv:2301.09977v1`
+3-layer feedforward architectures (`z = Wᵀ x + b` convention) of `arXiv:2301.09977v3`
 (Subsections 3.1–3.3).
 -/
 

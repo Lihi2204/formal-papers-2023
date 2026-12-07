@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,13 +17,13 @@ public import Papers.arxiv_2305_19179.ConvergenceRates
 # Estimate-Sequence Recursion and Accelerated Subroutine Step
 
 Formalization under standard Lean axioms of the accelerated estimate-sequence weights,
-estimate-sequence invariant (`\label{prop:recursion_phi}` in `missingproofs.tex:552-669`), and
-single accelerated backtracking subroutine step (`\label{alg:subroutine_acc}` in
-`accelerated_algorithm_full.tex:21-42`, `\label{prop:termination_algo}` in
+estimate-sequence invariant (Proposition 14 in `missingproofs.tex:552-669`), and
+single accelerated backtracking subroutine step (Algorithm 6 in
+`accelerated_algorithm_full.tex:21-42`, Proposition 13 in
 `missingproofs.tex:529-550`) for Damien Scieur, *Adaptive Quasi-Newton and Anderson Acceleration
-Framework with Explicit Global (Accelerated) Convergence Rates* (`arXiv:2305.19179v1`).
-Outer loop termination, parameter bounds (`\label{prop:bound_lambdas}`), and the accelerated rate
-(`\label{thm:rate_acc_sketch}`) live in `AcceleratedTrajectory.lean` and `AcceleratedRates.lean`.
+Framework with Explicit Global (Accelerated) Convergence Rates* (`arXiv:2305.19179v2`).
+Outer loop termination, parameter bounds (Proposition 15), and the accelerated rate
+(Theorem 8) live in `AcceleratedTrajectory.lean` and `AcceleratedRates.lean`.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ Outer loop termination, parameter bounds (`\label{prop:bound_lambdas}`), and the
   affine estimate sequence `φ_t(v)` and initial quadratic/cubic remainder coefficients
   `\tilde λ^{(1)}, \tilde λ^{(2)}`.
 * `recursion_phi_step_trial`, `recursion_phi_step`, `recursion_phi_step_b_succ`, `recursion_phi`:
-  single-step and inductive estimate-sequence invariants (`\label{prop:recursion_phi}`).
+  single-step and inductive estimate-sequence invariants (Proposition 14).
 * `AccelSubroutineStep`, `accelSubroutineStep_pos_M`, `accelSubroutineStep_bound`,
   `exists_accelSubroutineStep`: single backtracking subroutine step and smoothness bound
   `M_out < max (2 * M_in) (4 * L)`.
@@ -49,7 +49,7 @@ Outer loop termination, parameter bounds (`\label{prop:bound_lambdas}`), and the
   `accelTilLam1` uses `hessianMatrix f x₀`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,13 +73,13 @@ def accelCumWeight (t : ℕ) : ℝ := (t : ℝ) * ((t : ℝ) + 1) * ((t : ℝ) +
 def accelMixBeta (t : ℕ) : ℝ := 3 / ((t : ℝ) + 3)
 
 theorem accelStepWeight_def (t : ℕ) :
-    accelStepWeight t = ((t : ℝ) + 1) * ((t : ℝ) + 2) / 2 := rfl
+    accelStepWeight t = ((t : ℝ) + 1) * ((t : ℝ) + 2) / 2 := by with_unfolding_all rfl
 
 theorem accelCumWeight_def (t : ℕ) :
-    accelCumWeight t = (t : ℝ) * ((t : ℝ) + 1) * ((t : ℝ) + 2) / 6 := rfl
+    accelCumWeight t = (t : ℝ) * ((t : ℝ) + 1) * ((t : ℝ) + 2) / 6 := by with_unfolding_all rfl
 
 theorem accelMixBeta_def (t : ℕ) :
-    accelMixBeta t = 3 / ((t : ℝ) + 3) := rfl
+    accelMixBeta t = 3 / ((t : ℝ) + 3) := by with_unfolding_all rfl
 
 @[simp]
 theorem accelCumWeight_zero : accelCumWeight 0 = 0 := by simp [accelCumWeight_def]
@@ -199,6 +199,7 @@ variable {d N : ℕ}
 /-- Constant term `ℓ_t^(0)` of the accelerated estimate sequence (`missingproofs.tex:355-356`),
 initialized at `ℓ_1^(0) = f (x 1)` and updated at `t + 1 ≥ 2` by
 `b_t * (f (x (t + 1)) - ⟪∇f (x (t + 1)), x (t + 1)⟫)`. -/
+@[expose]
 def accelLinConst (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d)) : ℕ → ℝ
   | 0 => f (x 1)
@@ -208,6 +209,7 @@ def accelLinConst (f : EuclideanSpace ℝ (Fin d) → ℝ)
 
 /-- Linear slope `ℓ_t^(1)` of the accelerated estimate sequence (`missingproofs.tex:355-356`),
 initialized at `ℓ_1^(1) = 0` and updated at `t + 1 ≥ 2` by `b_t • ∇f (x (t + 1))`. -/
+@[expose]
 def accelLinVec (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d)) : ℕ → EuclideanSpace ℝ (Fin d)
   | 0 => 0
@@ -215,10 +217,10 @@ def accelLinVec (f : EuclideanSpace ℝ (Fin d) → ℝ)
   | t + 2 => accelLinVec f x (t + 1) + accelStepWeight (t + 1) • gradient f (x (t + 2))
 
 theorem accelLinConst_one (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : ℕ → EuclideanSpace ℝ (Fin d)) :
-    accelLinConst f x 1 = f (x 1) := rfl
+    accelLinConst f x 1 = f (x 1) := by with_unfolding_all rfl
 
 theorem accelLinVec_one (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : ℕ → EuclideanSpace ℝ (Fin d)) :
-    accelLinVec f x 1 = 0 := rfl
+    accelLinVec f x 1 = 0 := by with_unfolding_all rfl
 
 theorem accelLinConst_succ {t : ℕ} (ht : 1 ≤ t) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d)) :
@@ -232,6 +234,7 @@ theorem accelLinVec_succ {t : ℕ} (ht : 1 ≤ t) (f : EuclideanSpace ℝ (Fin d
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_zero_of_lt ht); rfl
 
 /-- Estimate-sequence function `φ_t(v)` (`missingproofs.tex:356`). -/
+@[expose]
 def accelPhi (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : ℕ → EuclideanSpace ℝ (Fin d))
     (lam₁ lam₂ : ℝ) (t : ℕ) (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
   accelObj (x 0) (accelLinConst f x t) (accelLinVec f x t) lam₁ lam₂ v
@@ -239,7 +242,8 @@ def accelPhi (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : ℕ → EuclideanSpac
 theorem accelPhi_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : ℕ → EuclideanSpace ℝ (Fin d))
     (lam₁ lam₂ : ℝ) (t : ℕ) (v : EuclideanSpace ℝ (Fin d)) :
     accelPhi f x lam₁ lam₂ t v =
-      accelObj (x 0) (accelLinConst f x t) (accelLinVec f x t) lam₁ lam₂ v := rfl
+      accelObj (x 0) (accelLinConst f x t) (accelLinVec f x t) lam₁ lam₂ v := by
+  with_unfolding_all rfl
 
 theorem accelPhi_one (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : ℕ → EuclideanSpace ℝ (Fin d))
     (lam₁ lam₂ : ℝ) (v : EuclideanSpace ℝ (Fin d)) :
@@ -281,7 +285,8 @@ theorem accelTilLam1_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (D₀ : Matrix
     (x₀ : EuclideanSpace ℝ (Fin d)) (L δ κ M₁ : ℝ) :
     accelTilLam1 f D₀ x₀ L δ κ M₁ =
       (δ / 2) * (L * κ + M₁ * κ ^ 2) +
-        ‖hessianMatrix f x₀ - gramProj D₀ * hessianMatrix f x₀ * gramProj D₀‖ := rfl
+        ‖hessianMatrix f x₀ - gramProj D₀ * hessianMatrix f x₀ * gramProj D₀‖ := by
+  with_unfolding_all rfl
 
 theorem accelTilLam1_nonneg (f : EuclideanSpace ℝ (Fin d) → ℝ) (D₀ : Matrix (Fin d) (Fin N) ℝ)
     (x₀ : EuclideanSpace ℝ (Fin d)) {L δ κ M₁ : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ) (hκ : 0 ≤ κ)
@@ -292,9 +297,9 @@ theorem accelTilLam1_nonneg (f : EuclideanSpace ℝ (Fin d) → ℝ) (D₀ : Mat
 `missingproofs.tex:564`). -/
 def accelTilLam2 (L M₁ : ℝ) : ℝ := M₁ + L
 
-theorem accelTilLam2_def (L M₁ : ℝ) : accelTilLam2 L M₁ = M₁ + L := rfl
+theorem accelTilLam2_def (L M₁ : ℝ) : accelTilLam2 L M₁ = M₁ + L := by with_unfolding_all rfl
 
-/-- Base-case (`t = 1`) upper bound for `\label{prop:recursion_phi}` (`missingproofs.tex:572-581`)
+/-- Base-case (`t = 1`) upper bound for Proposition 14 (`missingproofs.tex:572-581`)
 derived from `global_lower_bound_xplus`. -/
 theorem accelPhi_upper_one {L M₁ δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {x : ℕ → EuclideanSpace ℝ (Fin d)}
@@ -308,12 +313,13 @@ theorem accelPhi_upper_one {L M₁ δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) 
       accelCumWeight 1 * f w + ((lam₁ + accelTilLam1 f (dirMatrix y₀ z₀) (x 0) L δ κ M₁) / 2) *
           ‖w - x 0‖ ^ 2 +
         ((lam₂ + accelTilLam2 L M₁) / 6) * ‖w - x 0‖ ^ 3 := by
-  have hglb := global_lower_bound_xplus hf hP₀ hε₀ hκ₀ hM₁ hacc₀.2.2 hacc₀.2.1 w
+  have hglb := global_lower_bound_xplus hf hP₀ hε₀ hκ₀ hM₁
+    (backtrackAccept_iff.mp hacc₀).2.2 (backtrackAccept_iff.mp hacc₀).2.1 w
   dsimp only at hglb
   rw [accelPhi_one, accelCumWeight_one, one_mul, accelTilLam1_def, accelTilLam2_def]
   linarith only [hglb]
 
-/-- Inductive step for the upper bound in `\label{prop:recursion_phi}` (`missingproofs.tex:560`). -/
+/-- Inductive step for the upper bound in Proposition 14 (`missingproofs.tex:560`). -/
 theorem accelPhi_upper_step {t : ℕ} (ht : 1 ≤ t) {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf_diff : Differentiable ℝ f) (hf_conv : ConvexOn ℝ Set.univ f)
     {x : ℕ → EuclideanSpace ℝ (Fin d)} {lam₁ lam₂ lam₁' lam₂' til₁ til₂ : ℝ}
@@ -402,7 +408,8 @@ theorem accelPhiTrial_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     accelPhiTrial f x t x_next lam₁' lam₂' w =
       accelObj (x 0)
         (accelLinConst f x t + accelStepWeight t * (f x_next - ⟪gradient f x_next, x_next⟫_ℝ))
-        (accelLinVec f x t + accelStepWeight t • gradient f x_next) lam₁' lam₂' w := rfl
+        (accelLinVec f x t + accelStepWeight t • gradient f x_next) lam₁' lam₂' w := by
+  with_unfolding_all rfl
 
 theorem accelPhiTrial_eq_accelPhi {t : ℕ} (ht : 1 ≤ t) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d)) (lam₁' lam₂' : ℝ)
@@ -497,7 +504,7 @@ private lemma accelStepWeight_cube_div_cumWeight_succ_sq_le_prev {t : ℕ} (ht :
     (pow_le_pow_left₀ (accelStepWeight_pos t).le (accelStepWeight_le_succ t) 3)
     (sq_pos_of_pos hBt) (pow_le_pow_left₀ hBt.le (accelCumWeight_le_succ t) 2)
 
-/-- Trial form of the estimate-sequence invariant step (`\label{prop:recursion_phi}`):
+/-- Trial form of the estimate-sequence invariant step (Proposition 14):
 given `B_t * f(x_t) ≤ min_v φ_t(v)`, `y_t = (1 - β_t) x_t + β_t v_t`, `x_next = y_t + D α`,
 nondecreasing `λ_t ≤ λ_{t+1}`, and either `IsAccelLargeStep` with
 `λ_t^{(2)} ≥ (4 / √3) * (b_t^3 / B_{t+1}^2) * M_next` or `IsAccelSmallStep` with
@@ -676,7 +683,7 @@ theorem recursion_phi_step_trial {t : ℕ} {f : EuclideanSpace ℝ (Fin d) → �
         linarith only [hcs, hquad, hgrad_le, hrem3_nn]
   linarith only [hphi_lb, hgap_nn]
 
-/-- Estimate-sequence invariant single-step theorem (`\label{prop:recursion_phi}`):
+/-- Estimate-sequence invariant single-step theorem (Proposition 14):
 under the `(b_t, B_{t+1})` thresholds of `missingproofs.tex:646,665`,
 `B_{t+1} * f(x_{t+1}) ≤ accelPhi f x lam₁' lam₂' (t + 1) w` for all `w`. -/
 theorem recursion_phi_step {t : ℕ} (ht : 1 ≤ t) {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -735,7 +742,7 @@ theorem recursion_phi_step_b_succ {t : ℕ} (ht : 1 ≤ t) {f : EuclideanSpace �
       (mul_le_mul_of_nonneg_right (accelStepWeight_sq_div_cumWeight_succ_le_prev ht) hM.le)
       (add_nonneg (accelGamma_nonneg D G ε hM.le) (norm_nonneg _))
 
-/-- Full estimate-sequence invariant (`\label{prop:recursion_phi}`, `missingproofs.tex:552-566`):
+/-- Full estimate-sequence invariant (Proposition 14, `missingproofs.tex:552-566`):
 for every `i` with `1 ≤ i ≤ T`, `B_i f(x_i) ≤ φ_i(w)` and
 `φ_i(w) ≤ B_i f(w) + ((λ_i^(1) + til₁)/2) ‖w - x₀‖^2 + ((λ_i^(2) + til₂)/6) ‖w - x₀‖^3`. -/
 theorem recursion_phi {L M₁ δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -807,9 +814,10 @@ section AcceleratedAlgorithm
 
 variable {d N : ℕ}
 
-/-- Single backtracking execution of `alg:subroutine_acc` (`accelerated_algorithm_full.tex:21-42`)
+/-- Single backtracking execution of Algorithm 6 (`accelerated_algorithm_full.tex:21-42`)
 starting at trial smoothness `M_in`: accepts at least step `k` (`M_out = 2^k * M_in`) while no
 smaller index `j < k` admits an accepting minimizer. -/
+@[expose]
 def AccelSubroutineStep (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : Fin N → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d))
     (M_in : ℝ) (k : ℕ) (flag : AccelExitFlag) (M_out : ℝ)
@@ -843,7 +851,7 @@ theorem accelSubroutineStep_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
               (errorVector y z x) ((2 : ℝ) ^ j * M_in) x) Set.univ β ∧
               (IsAccelLargeStep f (dirMatrix y z) ((2 : ℝ) ^ j * M_in) x β ∨
                 IsAccelSmallStep f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x)
-                  ((2 : ℝ) ^ j * M_in) x β)) := rfl
+                  ((2 : ℝ) ^ j * M_in) x β)) := by with_unfolding_all rfl
 
 @[simp, grind =]
 theorem accelSubroutineStep_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -862,7 +870,7 @@ theorem accelSubroutineStep_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
               (errorVector y z x) ((2 : ℝ) ^ j * M_in) x) Set.univ β ∧
               (IsAccelLargeStep f (dirMatrix y z) ((2 : ℝ) ^ j * M_in) x β ∨
                 IsAccelSmallStep f (dirMatrix y z) (gradDiffMatrix f y z) (errorVector y z x)
-                  ((2 : ℝ) ^ j * M_in) x β) := Iff.rfl
+                  ((2 : ℝ) ^ j * M_in) x β) := by with_unfolding_all exact Iff.rfl
 
 theorem accelSubroutineStep_pos_M {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {y z : Fin N → EuclideanSpace ℝ (Fin d)} {x x_plus : EuclideanSpace ℝ (Fin d)}
@@ -871,7 +879,7 @@ theorem accelSubroutineStep_pos_M {f : EuclideanSpace ℝ (Fin d) → ℝ}
     0 < M_out := by
   rw [hstep.1]; positivity
 
-/-- Smoothness parameter bound (`\label{prop:termination_algo}`) for `AccelSubroutineStep`:
+/-- Smoothness parameter bound (Proposition 13) for `AccelSubroutineStep`:
 `M_out < max (2 * M_in) (4 * L)`. -/
 theorem accelSubroutineStep_bound {L M_in : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}

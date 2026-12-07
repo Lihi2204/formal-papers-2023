@@ -62,8 +62,9 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3.1 (Proposition 1 `\label{H}`), Section 2 & Section 6.1 (Theorem 3 `\label{theorem3}`
-  critical threshold comparison), and Appendix A.2 of `arXiv:2311.13219v1`.
+* Section 3.1 (Proposition 1, `Adversarial_PhaseLift.tex:425`), Section 2 & Section 6.1
+  (Theorem 3, `Adversarial_PhaseLift.tex:278` critical threshold comparison), and Appendix A.2 of
+  `arXiv:2311.13219v1`.
 
 ## Formalization Notes
 
@@ -376,6 +377,11 @@ local notation "cRatio_Icc" => criticalOutlierRatio_mem_Icc
 @[simp, grind =] theorem minBalanceFun_criticalOutlierRatio :
     minBalanceFun criticalOutlierRatio = 0 :=
   (Classical.choose_spec p_exists_root).1.2
+
+/-- Defining specification of $s^*$: $s^* \in [0, 1]$ and $\mathcal{H}^*(s^*) = 0$. -/
+theorem criticalOutlierRatio_spec :
+    criticalOutlierRatio ∈ Icc (0 : ℝ) 1 ∧ minBalanceFun criticalOutlierRatio = 0 :=
+  ⟨criticalOutlierRatio_mem_Icc, minBalanceFun_criticalOutlierRatio⟩
 
 /-- Strict interior membership $s^* \in (0, 1)$. -/
 theorem criticalOutlierRatio_mem_Ioo : criticalOutlierRatio ∈ Ioo (0 : ℝ) 1 := by

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ update rule (`partialVB_ZBiDeriv_eq_update`), directional velocity expansion
 (`localIterZBDeriv_eq_sum_partialVB`), multi-index local velocity Taylor remainder bound
 (`abs_sub_taylorZB_le`), and local mixed-derivative existence predicates (`localPartialXExists`,
 `localPartialVExists`, `localIterYExists`, `localMixedDerivExists`, `LocalSpatialPart1Qual`,
-`LocalPart1Qual`) for `arXiv:2309.16350v1` under standard Lean axioms.
+`LocalPart1Qual`) for `arXiv:2309.16350v2` under standard Lean axioms.
 -/
 
 public section
@@ -619,7 +619,8 @@ theorem abs_sub_taylorZB_le {B : BlockDrift d} (hB : B.NonDegenerate)
 
 /-! ### 3. Local Derivative Existence Predicates and Part-1 Regularity Specifications -/
 
-private def LocalFoldDiffExists {B : BlockDrift d}
+/-- Local iterated directional differentiability along a coordinate list. -/
+def LocalFoldDiffExists {B : BlockDrift d}
     (Diff : Fin d → (KolmogorovGroup B.toCLM → ℝ) → KolmogorovGroup B.toCLM → Prop)
     (Deriv : Fin d → (KolmogorovGroup B.toCLM → ℝ) → KolmogorovGroup B.toCLM → ℝ)
     (Ω : Set (KolmogorovGroup B.toCLM)) (idx : Fin d → ℕ) :
@@ -630,17 +631,48 @@ private def LocalFoldDiffExists {B : BlockDrift d}
         ∀ r < idx i, ∀ z ∈ Ω,
           Diff i ((Deriv i)^[r] (l.foldr (fun j f ↦ (Deriv j)^[idx j] f) u)) z
 
+@[simp] theorem localFoldDiffExists_nil {B : BlockDrift d}
+    (Diff : Fin d → (KolmogorovGroup B.toCLM → ℝ) → KolmogorovGroup B.toCLM → Prop)
+    (Deriv : Fin d → (KolmogorovGroup B.toCLM → ℝ) → KolmogorovGroup B.toCLM → ℝ)
+    (Ω : Set (KolmogorovGroup B.toCLM)) (idx : Fin d → ℕ)
+    (u : KolmogorovGroup B.toCLM → ℝ) :
+    LocalFoldDiffExists Diff Deriv Ω idx [] u ↔ True := by
+  rw [LocalFoldDiffExists]
+
+theorem localFoldDiffExists_cons {B : BlockDrift d}
+    (Diff : Fin d → (KolmogorovGroup B.toCLM → ℝ) → KolmogorovGroup B.toCLM → Prop)
+    (Deriv : Fin d → (KolmogorovGroup B.toCLM → ℝ) → KolmogorovGroup B.toCLM → ℝ)
+    (Ω : Set (KolmogorovGroup B.toCLM)) (idx : Fin d → ℕ) (i : Fin d) (l : List (Fin d))
+    (u : KolmogorovGroup B.toCLM → ℝ) :
+    LocalFoldDiffExists Diff Deriv Ω idx (i :: l) u ↔
+      LocalFoldDiffExists Diff Deriv Ω idx l u ∧
+        ∀ r < idx i, ∀ z ∈ Ω,
+          Diff i ((Deriv i)^[r] (l.foldr (fun j f ↦ (Deriv j)^[idx j] f) u)) z := by
+  rw [LocalFoldDiffExists]
+
 /-- Existence on $\Omega$ of all intermediate coordinate spatial derivatives along
 `partialXB B γ u`. -/
 def localPartialXExists (B : BlockDrift d) (Ω : Set (KolmogorovGroup B.toCLM))
     (γ : Fin d → ℕ) (u : KolmogorovGroup B.toCLM → ℝ) : Prop :=
   LocalFoldDiffExists (XBiDifferentiableAt B) (XBiDeriv B) Ω γ (List.finRange d) u
 
+theorem localPartialXExists_def (B : BlockDrift d) (Ω : Set (KolmogorovGroup B.toCLM))
+    (γ : Fin d → ℕ) (u : KolmogorovGroup B.toCLM → ℝ) :
+    localPartialXExists B Ω γ u =
+      LocalFoldDiffExists (XBiDifferentiableAt B) (XBiDeriv B) Ω γ (List.finRange d) u := by
+  rw [localPartialXExists]
+
 /-- Existence on $\Omega$ of all intermediate coordinate velocity derivatives along
 `partialVB B β u`. -/
 def localPartialVExists (B : BlockDrift d) (Ω : Set (KolmogorovGroup B.toCLM))
     (β : Fin d → ℕ) (u : KolmogorovGroup B.toCLM → ℝ) : Prop :=
   LocalFoldDiffExists (ZBiDifferentiableAt B) (ZBiDeriv B) Ω β (List.finRange d) u
+
+theorem localPartialVExists_def (B : BlockDrift d) (Ω : Set (KolmogorovGroup B.toCLM))
+    (β : Fin d → ℕ) (u : KolmogorovGroup B.toCLM → ℝ) :
+    localPartialVExists B Ω β u =
+      LocalFoldDiffExists (ZBiDifferentiableAt B) (ZBiDeriv B) Ω β (List.finRange d) u := by
+  rw [localPartialVExists]
 
 /-- Existence on $\Omega$ of all intermediate drift derivatives along `iterYBDeriv B k u`. -/
 def localIterYExists (B : BlockDrift d) (Ω : Set (KolmogorovGroup B.toCLM))

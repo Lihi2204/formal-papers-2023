@@ -22,7 +22,7 @@ import Mathlib.Logic.Relation
 
 Formalization of Section 5 and Theorem 1.4 from Danai Deligeorgaki, Daniel McGinnis, and Andrés
 R. Vindas-Meléndez, *"Ehrhart Bounds for Panhandle and Paving Matroids through Enumeration of
-Chain Forests"* (`arXiv:2311.01640v2`), proved under standard Lean axioms.
+Chain Forests"* (`arXiv:2311.01640v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Chain Forests"* (`arXiv:2311.01640v2`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - Lines 252–257 and 1332–1338 (Theorems 1.4 and 5.2 `\label{thm:UpperBound}`):
   `paving_isEhrhartPoly_and_coeff_le`, `paving_coeff_le_unif_fin`, `paving_coeff_le_unif`,

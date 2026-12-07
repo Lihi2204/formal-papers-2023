@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -77,11 +77,10 @@ building on the regularized log-design functionals in `Papers.arxiv_2304_07278.L
 
 ## Source correspondence
 
-Source files in `arXiv:2304.07278`:
+Source files in `arXiv:2304.07278v2`:
 
-- `algorithm.tex` (`\label{eq:learning-rates-alpha-intuition}`,
-  Algorithms `\label{alg:sub1}`, Lemma
-  `\label{lem:iteration-complexity-subroutine}`): `frankWolfeStepSize`, `IsFrankWolfeStopped`,
+- `algorithm.tex` (Section 3.2 learning rate, Algorithm 2,
+  Lemma 1): `frankWolfeStepSize`, `IsFrankWolfeStopped`,
   `frankWolfeRun`, `algSubroutineStep`, `algSubroutineStep_terminates`, `algSubroutineBehavior`,
   `algSubroutineBehavior_terminates`.
 - `proof-iteration-complexity.tex`:
@@ -103,7 +102,7 @@ None (note that `analysis.tex` line 82 writes equality between the unshifted fir
 implied `δf ≤ 2 |ℐ|` bound are proved here).
 -/
 
-@[expose] public section
+public section
 
 open Finset PaperLib.Optimization.SimplexMixture
 open scoped BigOperators
@@ -122,7 +121,7 @@ noncomputable def frankWolfeStepSize (D : ℕ) (g : ℝ) : ℝ :=
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.frankWolfeStepSize`. -/
 lemma frankWolfeStepSize_def (D : ℕ) (g : ℝ) :
-    frankWolfeStepSize D g = ((1 / (D : ℝ)) * g - 1) / (g - 1) :=
+    frankWolfeStepSize D g = ((1 / (D : ℝ)) * g - 1) / (g - 1) := by
   rfl
 
 @[simp, grind =]
@@ -394,7 +393,7 @@ noncomputable def frankWolfeGreedyPolicy [Nonempty Pol] (ε : ℝ) (dHat : Pol �
 lemma frankWolfeGreedyPolicy_def [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : Pol → ℝ) :
     frankWolfeGreedyPolicy ε dHat μ =
       (Finset.exists_max_image Finset.univ (logDesignFirstVar ε dHat μ)
-        Finset.univ_nonempty).choose :=
+        Finset.univ_nonempty).choose := by
   rfl
 
 /-- `frankWolfeGreedyPolicy` maximizes `logDesignFirstVar ε dHat μ` over all `π : Pol`. -/
@@ -427,7 +426,7 @@ lemma frankWolfeMixPMF_def (α : ℝ) (μ : PMF Pol) (π_t : Pol) :
       (convex_isProbDist μ.isProbDist_toProbDist (PMF.pure π_t).isProbDist_toProbDist
         (sub_nonneg.mpr (max_le zero_le_one (min_le_left 1 α)))
         (le_max_left 0 (min 1 α))
-        (sub_add_cancel 1 (max 0 (min 1 α)))).toPMF :=
+        (sub_add_cancel 1 (max 0 (min 1 α)))).toPMF := by
   rfl
 
 /-- When `0 ≤ α ≤ 1`, `frankWolfeMixPMF α μ π_t` has probability weights
@@ -454,16 +453,42 @@ theorem sum_toReal_frankWolfeMixPMF_mul {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α 
     split_ifs <;> simp <;> ring
   simp [hfun, Finset.sum_add_distrib, ← Finset.mul_sum]
 
+/-- Stopping predicate `g(greedy μ, dHat, μ) ≤ 2 |ℐ|` for a Frank–Wolfe subroutine with greedy
+oracle `greedy`. -/
+def IsFrankWolfeStoppedWith (greedy : PMF Pol → Pol) (ε : ℝ) (dHat : Pol → ℐ → ℝ)
+    (μ : PMF Pol) : Prop :=
+  logDesignRatio ε dHat μ.toProbDist (greedy μ) ≤ 2 * (Fintype.card ℐ : ℝ)
+
+/-- Unfolding formula for `Papers.arxiv_2304_07278.IsFrankWolfeStoppedWith`. -/
+lemma isFrankWolfeStoppedWith_def (greedy : PMF Pol → Pol) (ε : ℝ) (dHat : Pol → ℐ → ℝ)
+    (μ : PMF Pol) :
+    IsFrankWolfeStoppedWith greedy ε dHat μ =
+      (logDesignRatio ε dHat μ.toProbDist (greedy μ) ≤ 2 * (Fintype.card ℐ : ℝ)) := by
+  rfl
+
+/-- `IsFrankWolfeStoppedWith greedy ε dHat μ` holds iff every policy `π : Pol` has shifted ratio
+at most `2 * Fintype.card ℐ`, whenever `greedy μ` maximizes `logDesignFirstVar ε dHat μ`. -/
+lemma isFrankWolfeStoppedWith_iff_forall_le {greedy : PMF Pol → Pol} {ε : ℝ}
+    {dHat : Pol → ℐ → ℝ} {μ : PMF Pol}
+    (hgreedy : ∀ π : Pol,
+      logDesignFirstVar ε dHat μ.toProbDist π ≤
+        logDesignFirstVar ε dHat μ.toProbDist (greedy μ)) :
+    IsFrankWolfeStoppedWith greedy ε dHat μ ↔
+      ∀ π : Pol, logDesignRatioPMF ε dHat μ π ≤ 2 * (Fintype.card ℐ : ℝ) := by
+  rw [isFrankWolfeStoppedWith_def]
+  refine ⟨fun h π ↦ ?_, fun h ↦ by simpa [logDesignRatioPMF_def] using h (greedy μ)⟩
+  rw [logDesignRatioPMF_def]
+  exact ((logDesignRatio_le_logDesignRatio_iff ε dHat μ.toProbDist π _).mpr (hgreedy π)).trans h
+
 /-- Stopping predicate `g(π_t, dHat, μ) ≤ 2 |ℐ|` for the Frank–Wolfe subroutine. -/
 def IsFrankWolfeStopped [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : PMF Pol) : Prop :=
-  logDesignRatio ε dHat μ.toProbDist (frankWolfeGreedyPolicy ε dHat μ.toProbDist) ≤
-    2 * (Fintype.card ℐ : ℝ)
+  IsFrankWolfeStoppedWith (fun μ' ↦ frankWolfeGreedyPolicy ε dHat μ'.toProbDist) ε dHat μ
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.IsFrankWolfeStopped`. -/
 lemma isFrankWolfeStopped_def [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : PMF Pol) :
     IsFrankWolfeStopped ε dHat μ =
       (logDesignRatio ε dHat μ.toProbDist (frankWolfeGreedyPolicy ε dHat μ.toProbDist) ≤
-        2 * (Fintype.card ℐ : ℝ)) :=
+        2 * (Fintype.card ℐ : ℝ)) := by
   rfl
 
 /-- `IsFrankWolfeStopped ε dHat μ` holds iff every policy `π : Pol` has shifted ratio at most
@@ -472,20 +497,34 @@ lemma isFrankWolfeStopped_def [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → 
 lemma isFrankWolfeStopped_iff_forall_le [Nonempty Pol] {ε : ℝ} {dHat : Pol → ℐ → ℝ}
     {μ : PMF Pol} :
     IsFrankWolfeStopped ε dHat μ ↔
-      ∀ π : Pol, logDesignRatioPMF ε dHat μ π ≤ 2 * (Fintype.card ℐ : ℝ) := by
-  rw [isFrankWolfeStopped_def]
-  refine ⟨fun h π ↦ ?_, fun h ↦ h (frankWolfeGreedyPolicy ε dHat μ.toProbDist)⟩
-  rw [logDesignRatioPMF_def]
-  exact (le_logDesignRatio_frankWolfeGreedyPolicy ε dHat μ.toProbDist π).trans h
+      ∀ π : Pol, logDesignRatioPMF ε dHat μ π ≤ 2 * (Fintype.card ℐ : ℝ) :=
+  isFrankWolfeStoppedWith_iff_forall_le (le_logDesignFirstVar_frankWolfeGreedyPolicy ε dHat _)
+
+/-- One guarded Frank–Wolfe step with greedy oracle `greedy`: exits (returns `μ`) if
+`IsFrankWolfeStoppedWith greedy ε dHat μ`, and otherwise updates `(1 - α_t) μ + α_t δ_{π_t}`
+with `α_t = frankWolfeStepSize |ℐ| g`. -/
+noncomputable def frankWolfeStepWith (greedy : PMF Pol → Pol) (ε : ℝ) (dHat : Pol → ℐ → ℝ)
+    (μ : PMF Pol) : PMF Pol :=
+  let π_t := greedy μ
+  let g := logDesignRatio ε dHat μ.toProbDist π_t
+  if g ≤ 2 * (Fintype.card ℐ : ℝ) then μ
+  else frankWolfeMixPMF (frankWolfeStepSize (Fintype.card ℐ) g) μ π_t
+
+/-- Unfolding formula for `Papers.arxiv_2304_07278.frankWolfeStepWith`. -/
+lemma frankWolfeStepWith_def (greedy : PMF Pol → Pol) (ε : ℝ) (dHat : Pol → ℐ → ℝ)
+    (μ : PMF Pol) :
+    frankWolfeStepWith greedy ε dHat μ =
+      let π_t := greedy μ
+      let g := logDesignRatio ε dHat μ.toProbDist π_t
+      if g ≤ 2 * (Fintype.card ℐ : ℝ) then μ
+      else frankWolfeMixPMF (frankWolfeStepSize (Fintype.card ℐ) g) μ π_t := by
+  rfl
 
 /-- One guarded Frank–Wolfe step: exits (returns `μ`) if `IsFrankWolfeStopped ε dHat μ`, and
 otherwise updates `(1 - α_t) μ + α_t δ_{π_t}` with `α_t = frankWolfeStepSize |ℐ| g`. -/
 noncomputable def frankWolfeStep [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : PMF Pol) :
     PMF Pol :=
-  let π_t := frankWolfeGreedyPolicy ε dHat μ.toProbDist
-  let g := logDesignRatio ε dHat μ.toProbDist π_t
-  if g ≤ 2 * (Fintype.card ℐ : ℝ) then μ
-  else frankWolfeMixPMF (frankWolfeStepSize (Fintype.card ℐ) g) μ π_t
+  frankWolfeStepWith (fun μ' ↦ frankWolfeGreedyPolicy ε dHat μ'.toProbDist) ε dHat μ
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.frankWolfeStep`. -/
 lemma frankWolfeStep_def [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (μ : PMF Pol) :
@@ -493,32 +532,42 @@ lemma frankWolfeStep_def [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → ℝ) 
       let π_t := frankWolfeGreedyPolicy ε dHat μ.toProbDist
       let g := logDesignRatio ε dHat μ.toProbDist π_t
       if g ≤ 2 * (Fintype.card ℐ : ℝ) then μ
-      else frankWolfeMixPMF (frankWolfeStepSize (Fintype.card ℐ) g) μ π_t :=
+      else frankWolfeMixPMF (frankWolfeStepSize (Fintype.card ℐ) g) μ π_t := by
   rfl
 
-/-- Once `IsFrankWolfeStopped ε dHat μ` holds, `frankWolfeStep` leaves `μ` unchanged. -/
-theorem frankWolfeStep_eq_self_of_stopped [Nonempty Pol] {ε : ℝ} {dHat : Pol → ℐ → ℝ}
-    {μ : PMF Pol} (hstop : IsFrankWolfeStopped ε dHat μ) :
-    frankWolfeStep ε dHat μ = μ := by
-  rw [frankWolfeStep_def]
+/-- Once `IsFrankWolfeStoppedWith greedy ε dHat μ` holds, `frankWolfeStepWith` leaves `μ`
+unchanged. -/
+theorem frankWolfeStepWith_eq_self_of_stopped {greedy : PMF Pol → Pol} {ε : ℝ}
+    {dHat : Pol → ℐ → ℝ} {μ : PMF Pol} (hstop : IsFrankWolfeStoppedWith greedy ε dHat μ) :
+    frankWolfeStepWith greedy ε dHat μ = μ := by
+  rw [frankWolfeStepWith_def]
   dsimp only
   split_ifs with hle
   · rfl
   · exact False.elim (hle hstop)
 
-/-- **Per-iteration Frank–Wolfe progress**: whenever `2 ≤ Fintype.card ℐ`, `0 < ε`, `0 ≤ dHat`,
-and `¬ IsFrankWolfeStopped ε dHat μ`, a single step increases `logDesignObjPMF` by at least
-`9 / 100`. -/
-theorem nine_div_hundred_le_logDesignObjPMF_frankWolfeStep_sub [Nonempty Pol]
-    (hD : 2 ≤ Fintype.card ℐ) {ε : ℝ} {dHat : Pol → ℐ → ℝ} (hε : 0 < ε)
-    (hd : ∀ π i, 0 ≤ dHat π i) {μ : PMF Pol} (hnot : ¬ IsFrankWolfeStopped ε dHat μ) :
-    9 / 100 ≤ logDesignObjPMF ε dHat (frankWolfeStep ε dHat μ) - logDesignObjPMF ε dHat μ := by
-  let π_t := frankWolfeGreedyPolicy ε dHat μ.toProbDist
+/-- Once `IsFrankWolfeStopped ε dHat μ` holds, `frankWolfeStep` leaves `μ` unchanged. -/
+theorem frankWolfeStep_eq_self_of_stopped [Nonempty Pol] {ε : ℝ} {dHat : Pol → ℐ → ℝ}
+    {μ : PMF Pol} (hstop : IsFrankWolfeStopped ε dHat μ) :
+    frankWolfeStep ε dHat μ = μ :=
+  frankWolfeStepWith_eq_self_of_stopped hstop
+
+/-- **Per-iteration Frank–Wolfe progress** for `frankWolfeStepWith`: whenever
+`2 ≤ Fintype.card ℐ`, `0 < ε`, `0 ≤ dHat`, and `¬ IsFrankWolfeStoppedWith greedy ε dHat μ`,
+a single step increases `logDesignObjPMF` by at least `9 / 100`. -/
+theorem nine_div_hundred_le_logDesignObjPMF_frankWolfeStepWith_sub
+    (greedy : PMF Pol → Pol) (hD : 2 ≤ Fintype.card ℐ) {ε : ℝ} {dHat : Pol → ℐ → ℝ}
+    (hε : 0 < ε) (hd : ∀ π i, 0 ≤ dHat π i) {μ : PMF Pol}
+    (hnot : ¬ IsFrankWolfeStoppedWith greedy ε dHat μ) :
+    9 / 100 ≤
+      logDesignObjPMF ε dHat (frankWolfeStepWith greedy ε dHat μ) - logDesignObjPMF ε dHat μ := by
+  let π_t := greedy μ
   let D := Fintype.card ℐ
   let g := logDesignRatio ε dHat μ.toProbDist π_t
   have hg_gt : 2 * (D : ℝ) < g := not_le.mp hnot
-  have hStep : frankWolfeStep ε dHat μ = frankWolfeMixPMF (frankWolfeStepSize D g) μ π_t := by
-    rw [frankWolfeStep_def]
+  have hStep :
+      frankWolfeStepWith greedy ε dHat μ = frankWolfeMixPMF (frankWolfeStepSize D g) μ π_t := by
+    rw [frankWolfeStepWith_def]
     dsimp only
     split_ifs with hle
     · exact False.elim (hnot hle)
@@ -531,8 +580,8 @@ theorem nine_div_hundred_le_logDesignObjPMF_frankWolfeStep_sub [Nonempty Pol]
   have hx_nn : ∀ i : ℐ, 0 ≤ x i := fun i ↦
     div_nonneg (add_nonneg hε.le (hd π_t i))
       (add_sum_mul_pos hε μ.toProbDist_nonneg hd i).le
-  have hdiff : logDesignObjPMF ε dHat (frankWolfeStep ε dHat μ) - logDesignObjPMF ε dHat μ =
-      ∑ i : ℐ, Real.log (1 + α * (x i - 1)) := by
+  have hdiff : logDesignObjPMF ε dHat (frankWolfeStepWith greedy ε dHat μ) -
+      logDesignObjPMF ε dHat μ = ∑ i : ℐ, Real.log (1 + α * (x i - 1)) := by
     rw [hStep, logDesignObjPMF_apply, logDesignObjPMF_apply, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [sum_toReal_frankWolfeMixPMF_mul hα_Ioo.1.le hα_Ioo.2.le]
@@ -560,22 +609,56 @@ theorem nine_div_hundred_le_logDesignObjPMF_frankWolfeStep_sub [Nonempty Pol]
   change 9 / 100 ≤ ∑ i : ℐ, Real.log (1 + α * (x i - 1))
   linarith
 
+/-- **Per-iteration Frank–Wolfe progress**: whenever `2 ≤ Fintype.card ℐ`, `0 < ε`, `0 ≤ dHat`,
+and `¬ IsFrankWolfeStopped ε dHat μ`, a single step increases `logDesignObjPMF` by at least
+`9 / 100`. -/
+theorem nine_div_hundred_le_logDesignObjPMF_frankWolfeStep_sub [Nonempty Pol]
+    (hD : 2 ≤ Fintype.card ℐ) {ε : ℝ} {dHat : Pol → ℐ → ℝ} (hε : 0 < ε)
+    (hd : ∀ π i, 0 ≤ dHat π i) {μ : PMF Pol} (hnot : ¬ IsFrankWolfeStopped ε dHat μ) :
+    9 / 100 ≤ logDesignObjPMF ε dHat (frankWolfeStep ε dHat μ) - logDesignObjPMF ε dHat μ :=
+  nine_div_hundred_le_logDesignObjPMF_frankWolfeStepWith_sub _ hD hε hd hnot
+
+/-- Iterated Frank–Wolfe trajectory with greedy oracle `greedy`, starting from `PMF.pure πInit`. -/
+noncomputable def frankWolfeStateWith (greedy : PMF Pol → Pol) (ε : ℝ) (dHat : Pol → ℐ → ℝ)
+    (πInit : Pol) : ℕ → PMF Pol
+  | 0 => PMF.pure πInit
+  | t + 1 => frankWolfeStepWith greedy ε dHat (frankWolfeStateWith greedy ε dHat πInit t)
+
+@[simp, grind =]
+lemma frankWolfeStateWith_zero (greedy : PMF Pol → Pol) (ε : ℝ) (dHat : Pol → ℐ → ℝ)
+    (πInit : Pol) : frankWolfeStateWith greedy ε dHat πInit 0 = PMF.pure πInit := by rfl
+
+@[simp, grind =]
+lemma frankWolfeStateWith_succ (greedy : PMF Pol → Pol) (ε : ℝ) (dHat : Pol → ℐ → ℝ)
+    (πInit : Pol) (t : ℕ) :
+    frankWolfeStateWith greedy ε dHat πInit (t + 1) =
+      frankWolfeStepWith greedy ε dHat (frankWolfeStateWith greedy ε dHat πInit t) := by rfl
+
 /-- Iterated Frank–Wolfe trajectory starting from `PMF.pure πInit`. -/
 noncomputable def frankWolfeState [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (πInit : Pol) :
-    ℕ → PMF Pol
-  | 0 => PMF.pure πInit
-  | t + 1 => frankWolfeStep ε dHat (frankWolfeState ε dHat πInit t)
+    ℕ → PMF Pol :=
+  frankWolfeStateWith (fun μ' ↦ frankWolfeGreedyPolicy ε dHat μ'.toProbDist) ε dHat πInit
 
 @[simp, grind =]
 lemma frankWolfeState_zero [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (πInit : Pol) :
-    frankWolfeState ε dHat πInit 0 = PMF.pure πInit :=
-  rfl
+    frankWolfeState ε dHat πInit 0 = PMF.pure πInit := by rfl
 
 @[simp, grind =]
 lemma frankWolfeState_succ [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (πInit : Pol) (t : ℕ) :
     frankWolfeState ε dHat πInit (t + 1) =
-      frankWolfeStep ε dHat (frankWolfeState ε dHat πInit t) :=
-  rfl
+      frankWolfeStep ε dHat (frankWolfeState ε dHat πInit t) := by rfl
+
+/-- Output of running the Frank–Wolfe subroutine with greedy oracle `greedy` for up to `Tmax`
+iterations from `πInit`. -/
+noncomputable def frankWolfeRunWith (greedy : PMF Pol → Pol) (ε : ℝ) (dHat : Pol → ℐ → ℝ)
+    (Tmax : ℕ) (πInit : Pol) : PMF Pol :=
+  frankWolfeStateWith greedy ε dHat πInit Tmax
+
+/-- Unfolding formula for `Papers.arxiv_2304_07278.frankWolfeRunWith`. -/
+lemma frankWolfeRunWith_def (greedy : PMF Pol → Pol) (ε : ℝ) (dHat : Pol → ℐ → ℝ) (Tmax : ℕ)
+    (πInit : Pol) :
+    frankWolfeRunWith greedy ε dHat Tmax πInit =
+      frankWolfeStateWith greedy ε dHat πInit Tmax := by rfl
 
 /-- Output of running the Frank–Wolfe subroutine for up to `Tmax` iterations from `πInit`. -/
 noncomputable def frankWolfeRun [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (Tmax : ℕ)
@@ -584,26 +667,41 @@ noncomputable def frankWolfeRun [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ �
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.frankWolfeRun`. -/
 lemma frankWolfeRun_def [Nonempty Pol] (ε : ℝ) (dHat : Pol → ℐ → ℝ) (Tmax : ℕ) (πInit : Pol) :
-    frankWolfeRun ε dHat Tmax πInit = frankWolfeState ε dHat πInit Tmax :=
-  rfl
+    frankWolfeRun ε dHat Tmax πInit = frankWolfeState ε dHat πInit Tmax := by rfl
+
+/-- Once `frankWolfeStateWith` satisfies `IsFrankWolfeStoppedWith` at step `t₀`, it remains
+identical (and stopped) at all steps `t ≥ t₀`. -/
+theorem frankWolfeStateWith_eq_of_stopped_of_le {greedy : PMF Pol → Pol} {ε : ℝ}
+    {dHat : Pol → ℐ → ℝ} {πInit : Pol} {t₀ t : ℕ}
+    (hstop : IsFrankWolfeStoppedWith greedy ε dHat (frankWolfeStateWith greedy ε dHat πInit t₀))
+    (hle : t₀ ≤ t) :
+    frankWolfeStateWith greedy ε dHat πInit t = frankWolfeStateWith greedy ε dHat πInit t₀ := by
+  induction t, hle using Nat.le_induction with
+  | base => rfl
+  | succ k _ ih => rw [frankWolfeStateWith_succ, ih, frankWolfeStepWith_eq_self_of_stopped hstop]
 
 /-- Once `frankWolfeState` satisfies `IsFrankWolfeStopped` at step `t₀`, it remains identical (and
 stopped) at all steps `t ≥ t₀`. -/
 theorem frankWolfeState_eq_of_stopped_of_le [Nonempty Pol] {ε : ℝ} {dHat : Pol → ℐ → ℝ}
     {πInit : Pol} {t₀ t : ℕ}
     (hstop : IsFrankWolfeStopped ε dHat (frankWolfeState ε dHat πInit t₀)) (hle : t₀ ≤ t) :
-    frankWolfeState ε dHat πInit t = frankWolfeState ε dHat πInit t₀ := by
-  induction t, hle using Nat.le_induction with
-  | base => rfl
-  | succ k _ ih =>
-    rw [frankWolfeState_succ, ih, frankWolfeStep_eq_self_of_stopped hstop]
+    frankWolfeState ε dHat πInit t = frankWolfeState ε dHat πInit t₀ :=
+  frankWolfeStateWith_eq_of_stopped_of_le hstop hle
+
+/-- Stopping persists to all subsequent iterations `t ≥ t₀` for `frankWolfeStateWith`. -/
+theorem isFrankWolfeStoppedWith_frankWolfeStateWith_of_le {greedy : PMF Pol → Pol} {ε : ℝ}
+    {dHat : Pol → ℐ → ℝ} {πInit : Pol} {t₀ t : ℕ}
+    (hstop : IsFrankWolfeStoppedWith greedy ε dHat (frankWolfeStateWith greedy ε dHat πInit t₀))
+    (hle : t₀ ≤ t) :
+    IsFrankWolfeStoppedWith greedy ε dHat (frankWolfeStateWith greedy ε dHat πInit t) := by
+  rwa [frankWolfeStateWith_eq_of_stopped_of_le hstop hle]
 
 /-- Stopping persists to all subsequent iterations `t ≥ t₀`. -/
 theorem isFrankWolfeStopped_frankWolfeState_of_le [Nonempty Pol] {ε : ℝ} {dHat : Pol → ℐ → ℝ}
     {πInit : Pol} {t₀ t : ℕ}
     (hstop : IsFrankWolfeStopped ε dHat (frankWolfeState ε dHat πInit t₀)) (hle : t₀ ≤ t) :
-    IsFrankWolfeStopped ε dHat (frankWolfeState ε dHat πInit t) := by
-  rwa [frankWolfeState_eq_of_stopped_of_le hstop hle]
+    IsFrankWolfeStopped ε dHat (frankWolfeState ε dHat πInit t) :=
+  isFrankWolfeStoppedWith_frankWolfeStateWith_of_le hstop hle
 
 /-- Global lower bound `(Fintype.card ℐ : ℝ) * Real.log ε ≤ logDesignObjPMF ε dHat μ` when
 `0 < ε` and `0 ≤ dHat`. -/
@@ -611,8 +709,7 @@ theorem card_mul_log_le_logDesignObjPMF {ε : ℝ} {dHat : Pol → ℐ → ℝ}
     (hε : 0 < ε) (hd : ∀ π i, 0 ≤ dHat π i) (μ : PMF Pol) :
     (Fintype.card ℐ : ℝ) * Real.log ε ≤ logDesignObjPMF ε dHat μ := by
   rw [logDesignObjPMF_apply]
-  calc
-    (Fintype.card ℐ : ℝ) * Real.log ε = ∑ _i : ℐ, Real.log ε := by simp
+  calc (Fintype.card ℐ : ℝ) * Real.log ε = ∑ _i : ℐ, Real.log ε := by simp
     _ ≤ ∑ i : ℐ, Real.log (ε + ∑ π : Pol, (μ π).toReal * dHat π i) :=
         Finset.sum_le_sum fun i _ ↦ Real.log_le_log hε <|
           le_add_of_nonneg_right <| Finset.sum_nonneg fun π _ ↦
@@ -636,39 +733,69 @@ theorem logDesignObjPMF_le_card_mul_log {ε M : ℝ} {dHat : Pol → ℐ → ℝ
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun π _ ↦ (Finset.mul_sum _ _ _).symm
       have hle_M : (∑ π : Pol, (μ π).toReal * ∑ i : ℐ, dHat π i) ≤ M := by
-        calc
-          (∑ π : Pol, (μ π).toReal * ∑ i : ℐ, dHat π i)
-              ≤ ∑ π : Pol, (μ π).toReal * M :=
-                Finset.sum_le_sum fun π _ ↦
-                  mul_le_mul_of_nonneg_left (hd_sum π) ENNReal.toReal_nonneg
-          _ = (∑ π : Pol, (μ π).toReal) * M := (Finset.sum_mul _ _ _).symm
+        calc (∑ π : Pol, (μ π).toReal * ∑ i : ℐ, dHat π i)
+            ≤ ∑ π : Pol, (μ π).toReal * M :=
+              Finset.sum_le_sum fun π _ ↦
+                mul_le_mul_of_nonneg_left (hd_sum π) ENNReal.toReal_nonneg
           _ = M := by
-            have hsum1 : (∑ π : Pol, (μ π).toReal) = 1 := μ.isProbDist_toProbDist.sum_eq_one
-            rw [hsum1, one_mul]
-      calc
-        (∑ i : ℐ, y i) =
-            (Fintype.card ℐ : ℝ) * ε + ∑ i : ℐ, ∑ π : Pol, (μ π).toReal * dHat π i := by
-          simp [y, Finset.sum_add_distrib]
+              rw [← Finset.sum_mul]
+              simp_rw [← PMF.toProbDist_apply]
+              rw [μ.isProbDist_toProbDist.sum_eq_one, one_mul]
+      calc (∑ i : ℐ, y i) =
+          (Fintype.card ℐ : ℝ) * ε + ∑ i : ℐ, ∑ π : Pol, (μ π).toReal * dHat π i := by
+            simp [y, Finset.sum_add_distrib]
         _ ≤ (Fintype.card ℐ : ℝ) * ε + M := by rw [hswap]; linarith
-        _ = (Fintype.card ℐ : ℝ) * c := by
-          simp only [c]; field_simp [hD_pos.ne']
+        _ = (Fintype.card ℐ : ℝ) * c := by simp only [c]; field_simp [hD_pos.ne']
     have hterm : ∀ i : ℐ, Real.log (y i) ≤ Real.log c + y i / c - 1 := fun i ↦ by
       have hy_pos : 0 < y i := add_sum_mul_pos hε μ.toProbDist_nonneg hd i
       have h := Real.log_le_sub_one_of_pos (div_pos hy_pos hc_pos)
-      rw [Real.log_div hy_pos.ne' hc_pos.ne'] at h
-      linarith
-    calc
-      logDesignObjPMF ε dHat μ = ∑ i : ℐ, Real.log (y i) := logDesignObjPMF_apply ε dHat μ
+      rw [Real.log_div hy_pos.ne' hc_pos.ne'] at h; linarith
+    calc logDesignObjPMF ε dHat μ = ∑ i : ℐ, Real.log (y i) := logDesignObjPMF_apply ε dHat μ
       _ ≤ ∑ i : ℐ, (Real.log c + y i / c - 1) := Finset.sum_le_sum fun i _ ↦ hterm i
       _ = (Fintype.card ℐ : ℝ) * Real.log c + (∑ i : ℐ, y i) / c - (Fintype.card ℐ : ℝ) := by
           simp [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.sum_div]
       _ ≤ (Fintype.card ℐ : ℝ) * Real.log c + ((Fintype.card ℐ : ℝ) * c) / c -
-            (Fintype.card ℐ : ℝ) := by
-          gcongr
+            (Fintype.card ℐ : ℝ) := by gcongr
       _ = (Fintype.card ℐ : ℝ) * Real.log c := by
           rw [mul_div_cancel_right₀ _ hc_pos.ne', add_sub_cancel_right]
-  · have : IsEmpty ℐ := not_nonempty_iff.mp hℐ
-    simp
+  · have : IsEmpty ℐ := not_nonempty_iff.mp hℐ; simp
+
+/-- **Frank–Wolfe iteration complexity bound** (`2 ≤ Fintype.card ℐ`) for `frankWolfeStateWith`.
+-/
+theorem exists_le_isFrankWolfeStoppedWith_frankWolfeStateWith (greedy : PMF Pol → Pol)
+    (hD : 2 ≤ Fintype.card ℐ) {ε M : ℝ} {dHat : Pol → ℐ → ℝ} (hε : 0 < ε) (hM : 0 ≤ M)
+    (hd : ∀ π i, 0 ≤ dHat π i) (hd_sum : ∀ π, (∑ i : ℐ, dHat π i) ≤ M) (πInit : Pol) :
+    ∃ t ≤ ⌊(100 / 9 : ℝ) * (Fintype.card ℐ : ℝ) *
+        (Real.log (1 / ε) + Real.log (ε + M / (Fintype.card ℐ : ℝ)))⌋₊,
+      IsFrankWolfeStoppedWith greedy ε dHat (frankWolfeStateWith greedy ε dHat πInit t) := by
+  let B : ℝ := (100 / 9 : ℝ) * (Fintype.card ℐ : ℝ) *
+    (Real.log (1 / ε) + Real.log (ε + M / (Fintype.card ℐ : ℝ)))
+  let T : ℕ := ⌊B⌋₊
+  by_contra! hnone
+  have hgain : ∀ k ≤ T + 1,
+      (k : ℝ) * (9 / 100) ≤
+        logDesignObjPMF ε dHat (frankWolfeStateWith greedy ε dHat πInit k) -
+          logDesignObjPMF ε dHat (frankWolfeStateWith greedy ε dHat πInit 0) := by
+    intro k hk
+    induction k with
+    | zero => simp
+    | succ m ih =>
+      have hm_le : m ≤ T := Nat.lt_succ_iff.mp hk
+      have hm_ih := ih (Nat.le_of_succ_le hk)
+      have hstep := nine_div_hundred_le_logDesignObjPMF_frankWolfeStepWith_sub greedy hD hε hd
+        (hnone m hm_le)
+      rw [frankWolfeStateWith_succ, Nat.cast_add, Nat.cast_one]
+      linarith
+  have hT1 := hgain (T + 1) le_rfl
+  have hlo := card_mul_log_le_logDesignObjPMF hε hd (frankWolfeStateWith greedy ε dHat πInit 0)
+  have hhi := logDesignObjPMF_le_card_mul_log hε hM hd hd_sum
+    (frankWolfeStateWith greedy ε dHat πInit (T + 1))
+  have hlog_inv : Real.log (1 / ε) = -Real.log ε := by rw [one_div, Real.log_inv]
+  have hle_B : (T : ℝ) + 1 ≤ B := by
+    rw [Nat.cast_add, Nat.cast_one] at hT1
+    simp only [B, hlog_inv]
+    linarith
+  linarith [Nat.lt_floor_add_one B]
 
 /-- **Frank–Wolfe iteration complexity bound** (`2 ≤ Fintype.card ℐ`): for any `0 < ε`,
 `0 ≤ dHat`, and `∀ π, ∑ i, dHat π i ≤ M` (`0 ≤ M`), the stopping condition triggers at some
@@ -678,34 +805,8 @@ theorem exists_le_isFrankWolfeStopped_frankWolfeState [Nonempty Pol] (hD : 2 ≤
     (hd_sum : ∀ π, (∑ i : ℐ, dHat π i) ≤ M) (πInit : Pol) :
     ∃ t ≤ ⌊(100 / 9 : ℝ) * (Fintype.card ℐ : ℝ) *
         (Real.log (1 / ε) + Real.log (ε + M / (Fintype.card ℐ : ℝ)))⌋₊,
-      IsFrankWolfeStopped ε dHat (frankWolfeState ε dHat πInit t) := by
-  let B : ℝ := (100 / 9 : ℝ) * (Fintype.card ℐ : ℝ) *
-    (Real.log (1 / ε) + Real.log (ε + M / (Fintype.card ℐ : ℝ)))
-  let T : ℕ := ⌊B⌋₊
-  by_contra! hnone
-  have hgain : ∀ k ≤ T + 1,
-      (k : ℝ) * (9 / 100) ≤
-        logDesignObjPMF ε dHat (frankWolfeState ε dHat πInit k) -
-          logDesignObjPMF ε dHat (frankWolfeState ε dHat πInit 0) := by
-    intro k hk
-    induction k with
-    | zero => simp
-    | succ m ih =>
-      have hm_le : m ≤ T := Nat.lt_succ_iff.mp hk
-      have hm_ih := ih (Nat.le_of_succ_le hk)
-      have hstep := nine_div_hundred_le_logDesignObjPMF_frankWolfeStep_sub hD hε hd (hnone m hm_le)
-      rw [frankWolfeState_succ, Nat.cast_add, Nat.cast_one]
-      linarith
-  have hT1 := hgain (T + 1) le_rfl
-  have hlo := card_mul_log_le_logDesignObjPMF hε hd (frankWolfeState ε dHat πInit 0)
-  have hhi := logDesignObjPMF_le_card_mul_log hε hM hd hd_sum
-    (frankWolfeState ε dHat πInit (T + 1))
-  have hlog_inv : Real.log (1 / ε) = -Real.log ε := by rw [one_div, Real.log_inv]
-  have hle_B : (T : ℝ) + 1 ≤ B := by
-    rw [Nat.cast_add, Nat.cast_one] at hT1
-    simp only [B, hlog_inv]
-    linarith
-  linarith [Nat.lt_floor_add_one B]
+      IsFrankWolfeStopped ε dHat (frankWolfeState ε dHat πInit t) :=
+  exists_le_isFrankWolfeStoppedWith_frankWolfeStateWith _ hD hε hM hd hd_sum πInit
 
 /-- Corollary of `exists_le_isFrankWolfeStopped_frankWolfeState`: for any `Tmax` at least the
 iteration-complexity threshold, `frankWolfeRun ε dHat Tmax πInit` satisfies
@@ -720,38 +821,37 @@ theorem isFrankWolfeStopped_frankWolfeRun [Nonempty Pol] (hD : 2 ≤ Fintype.car
   obtain ⟨t, ht, hstop⟩ := exists_le_isFrankWolfeStopped_frankWolfeState hD hε hM hd hd_sum πInit
   exact isFrankWolfeStopped_frankWolfeState_of_le hstop (ht.trans hTmax)
 
-private lemma isFrankWolfeStopped_pure_of_subsingleton [Nonempty Pol] [Subsingleton Pol]
-    {ε : ℝ} {dHat : Pol → ℐ → ℝ} (hε : 0 < ε) (hd : ∀ π i, 0 ≤ dHat π i) (πInit : Pol) :
-    IsFrankWolfeStopped ε dHat (PMF.pure πInit) := by
-  rw [isFrankWolfeStopped_iff_forall_le]
-  intro π
-  rw [logDesignRatioPMF_apply]
+private lemma isFrankWolfeStoppedWith_pure_of_subsingleton [Subsingleton Pol]
+    {greedy : PMF Pol → Pol} {ε : ℝ} {dHat : Pol → ℐ → ℝ} (hε : 0 < ε)
+    (hd : ∀ π i, 0 ≤ dHat π i) (πInit : Pol) :
+    IsFrankWolfeStoppedWith greedy ε dHat (PMF.pure πInit) := by
+  rw [isFrankWolfeStoppedWith_def, logDesignRatio_apply]
   have hterm : ∀ i : ℐ,
-      (ε + dHat π i) / (ε + ∑ π' : Pol, ((PMF.pure πInit) π').toReal * dHat π' i) = 1 := fun i ↦ by
+      (ε + dHat (greedy (PMF.pure πInit)) i) /
+        (ε + ∑ π' : Pol, ((PMF.pure πInit).toProbDist π') * dHat π' i) = 1 := fun i ↦ by
     classical
-    have hsum : (∑ π' : Pol, ((PMF.pure πInit) π').toReal * dHat π' i) = dHat π i := by
-      rw [Fintype.sum_subsingleton _ πInit, PMF.pure_apply_self, ENNReal.toReal_one, one_mul,
-        Subsingleton.elim πInit π]
-    rw [hsum, div_self (by linarith [hd π i])]
+    have hsum : (∑ π' : Pol, ((PMF.pure πInit).toProbDist π') * dHat π' i) =
+        dHat (greedy (PMF.pure πInit)) i := by
+      rw [Fintype.sum_subsingleton _ πInit, PMF.toProbDist_apply, PMF.pure_apply_self,
+        ENNReal.toReal_one, one_mul, Subsingleton.elim (greedy (PMF.pure πInit)) πInit]
+    rw [hsum, div_self (by linarith [hd (greedy (PMF.pure πInit)) i])]
   simp only [hterm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
   linarith [Nat.cast_nonneg (α := ℝ) (Fintype.card ℐ)]
 
-private lemma isFrankWolfeStopped_of_eps_eq_one [Nonempty Pol] {dHat : Pol → ℐ → ℝ}
+private lemma isFrankWolfeStoppedWith_of_eps_eq_one {greedy : PMF Pol → Pol} {dHat : Pol → ℐ → ℝ}
     (hd : ∀ π i, 0 ≤ dHat π i) (hd_sum : ∀ π, (∑ i : ℐ, dHat π i) ≤ (Fintype.card ℐ : ℝ))
     (μ : PMF Pol) :
-    IsFrankWolfeStopped 1 dHat μ := by
-  rw [isFrankWolfeStopped_iff_forall_le]
-  intro π
-  rw [logDesignRatioPMF_apply]
+    IsFrankWolfeStoppedWith greedy 1 dHat μ := by
+  rw [isFrankWolfeStoppedWith_def, logDesignRatio_apply]
   calc
-    (∑ i : ℐ, (1 + dHat π i) / (1 + ∑ π' : Pol, (μ π').toReal * dHat π' i))
-        ≤ ∑ i : ℐ, (1 + dHat π i) := by
-          refine Finset.sum_le_sum fun i _ ↦ div_le_self (by linarith [hd π i]) ?_
-          have hnn : 0 ≤ ∑ π' : Pol, (μ π').toReal * dHat π' i :=
-            Finset.sum_nonneg fun π' _ ↦ mul_nonneg ENNReal.toReal_nonneg (hd π' i)
+    (∑ i : ℐ, (1 + dHat (greedy μ) i) / (1 + ∑ π' : Pol, (μ.toProbDist π') * dHat π' i))
+        ≤ ∑ i : ℐ, (1 + dHat (greedy μ) i) := by
+          refine Finset.sum_le_sum fun i _ ↦ div_le_self (by linarith [hd (greedy μ) i]) ?_
+          have hnn : 0 ≤ ∑ π' : Pol, (μ.toProbDist π') * dHat π' i :=
+            Finset.sum_nonneg fun π' _ ↦ mul_nonneg (μ.toProbDist_nonneg π') (hd π' i)
           linarith
-    _ = (Fintype.card ℐ : ℝ) + ∑ i : ℐ, dHat π i := by simp [Finset.sum_add_distrib]
-    _ ≤ 2 * (Fintype.card ℐ : ℝ) := by linarith [hd_sum π]
+    _ = (Fintype.card ℐ : ℝ) + ∑ i : ℐ, dHat (greedy μ) i := by simp [Finset.sum_add_distrib]
+    _ ≤ 2 * (Fintype.card ℐ : ℝ) := by linarith [hd_sum (greedy μ)]
 
 end FrankWolfeProcedure
 
@@ -767,7 +867,7 @@ noncomputable def algSubroutineStepTmax (K H : ℕ) (S A : Type*) [Fintype S] [F
 /-- Unfolding formula for `Papers.arxiv_2304_07278.algSubroutineStepTmax`. -/
 lemma algSubroutineStepTmax_def (K H : ℕ) (S A : Type*) [Fintype S] [Fintype A] :
     algSubroutineStepTmax K H S A =
-      ⌊50 * ((Fintype.card S : ℝ) * (Fintype.card A : ℝ)) * Real.log ((K : ℝ) * (H : ℝ))⌋₊ :=
+      ⌊50 * ((Fintype.card S : ℝ) * (Fintype.card A : ℝ)) * Real.log ((K : ℝ) * (H : ℝ))⌋₊ := by
   rfl
 
 /-- Iteration budget `⌊50 * |S| * |A| * H * Real.log (K * H)⌋₊` of the full-horizon behavior
@@ -781,40 +881,143 @@ noncomputable def algSubroutineBehaviorTmax (K H : ℕ) (S A : Type*) [Fintype S
 lemma algSubroutineBehaviorTmax_def (K H : ℕ) (S A : Type*) [Fintype S] [Fintype A] :
     algSubroutineBehaviorTmax K H S A =
       ⌊50 * ((Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ)) *
-        Real.log ((K : ℝ) * (H : ℝ))⌋₊ :=
+        Real.log ((K : ℝ) * (H : ℝ))⌋₊ := by
   rfl
 
 variable {S A : Type*} [Fintype S] [Fintype A] [DecidableEq S]
+
+/-- Step-wise Frank–Wolfe exploration subroutine parameterized by a greedy policy oracle
+`greedy`, returning `μ̂^h : PMF (Fin H → S → A)`. -/
+noncomputable def algSubroutineStepWith [Nonempty A] (K H : ℕ)
+    (greedy : PMF (Fin H → S → A) → (Fin H → S → A))
+    (dHatStep : (Fin H → S → A) → S → A → ℝ) : PMF (Fin H → S → A) :=
+  frankWolfeRunWith greedy (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
+    (algSubroutineStepTmax K H S A) (Classical.arbitrary (Fin H → S → A))
+
+/-- Unfolding formula for `Papers.arxiv_2304_07278.algSubroutineStepWith`. -/
+lemma algSubroutineStepWith_def [Nonempty A] (K H : ℕ)
+    (greedy : PMF (Fin H → S → A) → (Fin H → S → A))
+    (dHatStep : (Fin H → S → A) → S → A → ℝ) :
+    algSubroutineStepWith K H greedy dHatStep =
+      frankWolfeRunWith greedy (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
+        (algSubroutineStepTmax K H S A) (Classical.arbitrary (Fin H → S → A)) := by
+  rfl
 
 /-- Executable step-wise Frank–Wolfe exploration subroutine returning
 `μ̂^h : PMF (Fin H → S → A)`. -/
 noncomputable def algSubroutineStep [Nonempty A] (K H : ℕ)
     (dHatStep : (Fin H → S → A) → S → A → ℝ) : PMF (Fin H → S → A) :=
-  frankWolfeRun (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
-    (algSubroutineStepTmax K H S A) (Classical.arbitrary (Fin H → S → A))
+  algSubroutineStepWith K H
+    (fun μ ↦ frankWolfeGreedyPolicy (1 / ((K : ℝ) * (H : ℝ)))
+      (stepOccupancyPair dHatStep) μ.toProbDist)
+    dHatStep
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.algSubroutineStep`. -/
 lemma algSubroutineStep_def [Nonempty A] (K H : ℕ)
     (dHatStep : (Fin H → S → A) → S → A → ℝ) :
     algSubroutineStep K H dHatStep =
       frankWolfeRun (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
-        (algSubroutineStepTmax K H S A) (Classical.arbitrary (Fin H → S → A)) :=
+        (algSubroutineStepTmax K H S A) (Classical.arbitrary (Fin H → S → A)) := by
+  rfl
+
+/-- Full-horizon Frank–Wolfe behavior-policy subroutine parameterized by a greedy policy oracle
+`greedy`, returning `μ̂_b : PMF (Fin H → S → A)`. -/
+noncomputable def algSubroutineBehaviorWith [Nonempty A] (K H : ℕ)
+    (greedy : PMF (Fin H → S → A) → (Fin H → S → A))
+    (dHat : Fin H → (Fin H → S → A) → S → A → ℝ) : PMF (Fin H → S → A) :=
+  frankWolfeRunWith greedy (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
+    (algSubroutineBehaviorTmax K H S A) (Classical.arbitrary (Fin H → S → A))
+
+/-- Unfolding formula for `Papers.arxiv_2304_07278.algSubroutineBehaviorWith`. -/
+lemma algSubroutineBehaviorWith_def [Nonempty A] (K H : ℕ)
+    (greedy : PMF (Fin H → S → A) → (Fin H → S → A))
+    (dHat : Fin H → (Fin H → S → A) → S → A → ℝ) :
+    algSubroutineBehaviorWith K H greedy dHat =
+      frankWolfeRunWith greedy (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
+        (algSubroutineBehaviorTmax K H S A) (Classical.arbitrary (Fin H → S → A)) := by
   rfl
 
 /-- Executable full-horizon Frank–Wolfe behavior-policy subroutine returning
 `μ̂_b : PMF (Fin H → S → A)`. -/
 noncomputable def algSubroutineBehavior [Nonempty A] (K H : ℕ)
     (dHat : Fin H → (Fin H → S → A) → S → A → ℝ) : PMF (Fin H → S → A) :=
-  frankWolfeRun (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
-    (algSubroutineBehaviorTmax K H S A) (Classical.arbitrary (Fin H → S → A))
+  algSubroutineBehaviorWith K H
+    (fun μ ↦ frankWolfeGreedyPolicy (1 / ((K : ℝ) * (H : ℝ)))
+      (mdpOccupancyTriple dHat) μ.toProbDist)
+    dHat
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.algSubroutineBehavior`. -/
 lemma algSubroutineBehavior_def [Nonempty A] (K H : ℕ)
     (dHat : Fin H → (Fin H → S → A) → S → A → ℝ) :
     algSubroutineBehavior K H dHat =
       frankWolfeRun (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
-        (algSubroutineBehaviorTmax K H S A) (Classical.arbitrary (Fin H → S → A)) :=
+        (algSubroutineBehaviorTmax K H S A) (Classical.arbitrary (Fin H → S → A)) := by
   rfl
+
+/-- **Termination of `algSubroutineStepWith`** within `algSubroutineStepTmax K H S A`
+iterations, together with `IsFrankWolfeStoppedWith` at its returned mixture. -/
+private lemma fw_tmax_bound {D M K H : ℝ} (hD : 0 < D) (hM : 0 ≤ M) (hMD : 2 * M ≤ D)
+    (hKH : 2 ≤ K * H) :
+    (100 / 9 : ℝ) * D * (Real.log (1 / (1 / (K * H))) + Real.log (1 / (K * H) + M / D)) ≤
+      50 * D * Real.log (K * H) := by
+  have hε : 1 / (K * H) ≤ 1 / 2 := one_div_le_one_div_of_le zero_lt_two hKH
+  have hMD' : M / D ≤ 1 / 2 := (div_le_iff₀ hD).mpr (by linarith)
+  have hlog1 : Real.log (1 / (K * H) + M / D) ≤ 0 :=
+    Real.log_nonpos (by positivity) (by linarith)
+  have hlog2 : 0 ≤ Real.log (K * H) := Real.log_nonneg (by linarith)
+  rw [one_div_one_div]
+  calc (100 / 9 : ℝ) * D * (Real.log (K * H) + Real.log (1 / (K * H) + M / D))
+      ≤ (100 / 9 : ℝ) * D * Real.log (K * H) :=
+        mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+    _ ≤ 50 * D * Real.log (K * H) := mul_le_mul_of_nonneg_right (by linarith) hlog2
+
+/-- **Termination of `algSubroutineStepWith`** within `algSubroutineStepTmax K H S A`
+iterations, together with `IsFrankWolfeStoppedWith` at its returned mixture. -/
+theorem algSubroutineStepWith_terminates [Nonempty S] [Nonempty A] {K H : ℕ}
+    (greedy : PMF (Fin H → S → A) → (Fin H → S → A))
+    (hK : 1 ≤ K) (hH : 1 ≤ H) {dHatStep : (Fin H → S → A) → S → A → ℝ}
+    (hd : ∀ π s a, 0 ≤ dHatStep π s a)
+    (hd_sum : ∀ π, (∑ s : S, ∑ a : A, dHatStep π s a) ≤ 1) :
+    (∃ t ≤ algSubroutineStepTmax K H S A,
+      IsFrankWolfeStoppedWith greedy (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
+        (frankWolfeStateWith greedy (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
+          (Classical.arbitrary (Fin H → S → A)) t)) ∧
+      IsFrankWolfeStoppedWith greedy (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
+        (algSubroutineStepWith K H greedy dHatStep) := by
+  let ε := 1 / ((K : ℝ) * (H : ℝ))
+  let π₀ := Classical.arbitrary (Fin H → S → A)
+  have hε : 0 < ε := by positivity
+  have hd' : ∀ π p, 0 ≤ stepOccupancyPair dHatStep π p := fun π p ↦ by simp [hd]
+  have hsuff : ∃ t ≤ algSubroutineStepTmax K H S A,
+      IsFrankWolfeStoppedWith greedy ε (stepOccupancyPair dHatStep)
+        (frankWolfeStateWith greedy ε (stepOccupancyPair dHatStep) π₀ t) := by
+    by_cases hA2 : 2 ≤ Fintype.card A
+    · have hS1 : 1 ≤ Fintype.card S := Fintype.card_pos
+      have hSA2 : 2 ≤ Fintype.card (S × A) := by rw [Fintype.card_prod]; nlinarith
+      by_cases hKH2 : 2 ≤ K * H
+      · have hsum' : ∀ π, (∑ p : S × A, stepOccupancyPair dHatStep π p) ≤ 1 := fun π ↦ by
+          simp [Fintype.sum_prod_type, hd_sum]
+        obtain ⟨t, ht, hstop⟩ := exists_le_isFrankWolfeStoppedWith_frankWolfeStateWith greedy
+          hSA2 hε zero_le_one hd' hsum' π₀
+        refine ⟨t, ht.trans (Nat.floor_mono ?_), hstop⟩
+        have hSA_cast : (2 : ℝ) ≤ Fintype.card (S × A) := Nat.ofNat_le_cast.mpr hSA2
+        have hKH_cast : (2 : ℝ) ≤ (K : ℝ) * (H : ℝ) := by exact_mod_cast hKH2
+        simpa [ε, Fintype.card_prod] using
+          fw_tmax_bound (D := (Fintype.card (S × A) : ℝ)) (by positivity) zero_le_one
+            (by linarith) hKH_cast
+      · have hKH1 : K * H = 1 := by nlinarith
+        have hε1 : ε = 1 := by simp [ε, (show (K : ℝ) * H = 1 by exact_mod_cast hKH1)]
+        refine ⟨0, Nat.zero_le _, ?_⟩
+        rw [frankWolfeStateWith_zero, hε1]
+        refine isFrankWolfeStoppedWith_of_eps_eq_one hd' (fun π ↦ ?_) (PMF.pure π₀)
+        simp only [Fintype.sum_prod_type, stepOccupancyPair_apply]
+        exact (hd_sum π).trans (by exact_mod_cast (show 1 ≤ Fintype.card (S × A) by omega))
+    · have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+      refine ⟨0, Nat.zero_le _, ?_⟩
+      rw [frankWolfeStateWith_zero]
+      exact isFrankWolfeStoppedWith_pure_of_subsingleton hε hd' π₀
+  obtain ⟨t, ht, hstop⟩ := hsuff
+  exact ⟨⟨t, ht, hstop⟩, isFrankWolfeStoppedWith_frankWolfeStateWith_of_le hstop ht⟩
 
 /-- **Termination of the step-wise Frank–Wolfe subroutine** within `algSubroutineStepTmax K H S A`
 iterations, together with `IsFrankWolfeStopped` at its returned mixture. -/
@@ -827,76 +1030,34 @@ theorem algSubroutineStep_terminates [Nonempty S] [Nonempty A] {K H : ℕ}
         (frankWolfeState (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
           (Classical.arbitrary (Fin H → S → A)) t)) ∧
       IsFrankWolfeStopped (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
-        (algSubroutineStep K H dHatStep) := by
-  let ε := 1 / ((K : ℝ) * (H : ℝ))
-  let π₀ := Classical.arbitrary (Fin H → S → A)
-  have hε : 0 < ε := by positivity
-  have hd' : ∀ π (p : S × A), 0 ≤ stepOccupancyPair dHatStep π p := fun π p ↦ hd π p.1 p.2
-  have hsuff : ∃ t ≤ algSubroutineStepTmax K H S A,
-      IsFrankWolfeStopped ε (stepOccupancyPair dHatStep)
-        (frankWolfeState ε (stepOccupancyPair dHatStep) π₀ t) := by
-    by_cases hA2 : 2 ≤ Fintype.card A
-    · have hS1 : 1 ≤ Fintype.card S := Fintype.card_pos
-      have hSA2 : 2 ≤ Fintype.card (S × A) := by
-        rw [Fintype.card_prod]
-        nlinarith
-      by_cases hKH2 : 2 ≤ K * H
-      · have hsum' : ∀ π, (∑ p : S × A, stepOccupancyPair dHatStep π p) ≤ 1 := fun π ↦ by
-          rw [Fintype.sum_prod_type]; exact hd_sum π
-        obtain ⟨t, ht, hstop⟩ := exists_le_isFrankWolfeStopped_frankWolfeState hSA2 hε
-          zero_le_one hd' hsum' π₀
-        refine ⟨t, ht.trans (Nat.floor_mono ?_), hstop⟩
-        have hKH_cast : (2 : ℝ) ≤ (K : ℝ) * (H : ℝ) := by exact_mod_cast hKH2
-        have hSA_cast : (2 : ℝ) ≤ Fintype.card (S × A) := Nat.ofNat_le_cast.mpr hSA2
-        have hε_half : ε ≤ 1 / 2 := by
-          simp only [ε]; exact one_div_le_one_div_of_le zero_lt_two hKH_cast
-        have hinv_half : (1 : ℝ) / Fintype.card (S × A) ≤ 1 / 2 :=
-          one_div_le_one_div_of_le zero_lt_two hSA_cast
-        have hlog_neg : Real.log (ε + 1 / (Fintype.card (S × A) : ℝ)) ≤ 0 :=
-          Real.log_nonpos (by positivity) (by linarith)
-        have hlog_inv : Real.log (1 / ε) = Real.log ((K : ℝ) * (H : ℝ)) := by
-          simp only [ε, one_div_one_div]
-        have hlog_nn : 0 ≤ Real.log ((K : ℝ) * (H : ℝ)) :=
-          Real.log_nonneg (by linarith)
-        have hcard_SA : (Fintype.card (S × A) : ℝ) =
-            (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
-          simp [Fintype.card_prod]
-        have hsum_log : Real.log (1 / ε) + Real.log (ε + 1 / (Fintype.card (S × A) : ℝ)) ≤
-            Real.log ((K : ℝ) * (H : ℝ)) := by
-          rw [hlog_inv]; linarith
-        have hstep_bound :
-            (100 / 9 : ℝ) * (Fintype.card (S × A) : ℝ) *
-                (Real.log (1 / ε) + Real.log (ε + 1 / (Fintype.card (S × A) : ℝ))) ≤
-              (100 / 9 : ℝ) * (Fintype.card (S × A) : ℝ) * Real.log ((K : ℝ) * (H : ℝ)) :=
-          mul_le_mul_of_nonneg_left hsum_log (by positivity)
-        have hconst_bound :
-            (100 / 9 : ℝ) * (Fintype.card (S × A) : ℝ) * Real.log ((K : ℝ) * (H : ℝ)) ≤
-              50 * ((Fintype.card S : ℝ) * (Fintype.card A : ℝ)) *
-                Real.log ((K : ℝ) * (H : ℝ)) := by
-          rw [hcard_SA]
-          have h50 : (100 / 9 : ℝ) * ((Fintype.card S : ℝ) * (Fintype.card A : ℝ)) ≤
-              50 * ((Fintype.card S : ℝ) * (Fintype.card A : ℝ)) := by
-            have : (0 : ℝ) ≤ (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by positivity
-            linarith
-          exact mul_le_mul_of_nonneg_right h50 hlog_nn
-        exact hstep_bound.trans hconst_bound
-      · have hKH1 : K * H = 1 := by nlinarith
-        have hε1 : ε = 1 := by
-          simp only [ε]
-          have : (K : ℝ) * (H : ℝ) = 1 := by exact_mod_cast hKH1
-          rw [this, div_one]
-        refine ⟨0, Nat.zero_le _, ?_⟩
-        rw [frankWolfeState_zero, hε1]
-        refine isFrankWolfeStopped_of_eps_eq_one hd' (fun π ↦ ?_) (PMF.pure π₀)
-        rw [Fintype.sum_prod_type]
-        exact (hd_sum π).trans (by exact_mod_cast (show 1 ≤ Fintype.card (S × A) by omega))
-    · have hA1 : Fintype.card A ≤ 1 := by omega
-      have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.mp hA1
-      refine ⟨0, Nat.zero_le _, ?_⟩
-      rw [frankWolfeState_zero]
-      exact isFrankWolfeStopped_pure_of_subsingleton hε hd' π₀
-  obtain ⟨t, ht, hstop⟩ := hsuff
-  exact ⟨⟨t, ht, hstop⟩, isFrankWolfeStopped_frankWolfeState_of_le hstop ht⟩
+        (algSubroutineStep K H dHatStep) :=
+  algSubroutineStepWith_terminates _ hK hH hd hd_sum
+
+/-- **Step-wise near-optimality ratio bound** for `algSubroutineStepWith`: whenever `greedy`
+attains the maximum of `logDesignFirstVar` at the returned mixture, `g(π, dHatStep, μ̂^h) ≤ 2|S||A|`
+for every deterministic policy `π`. -/
+theorem algSubroutineStepWith_ratio_le [Nonempty S] [Nonempty A] {K H : ℕ}
+    (greedy : PMF (Fin H → S → A) → (Fin H → S → A))
+    (hK : 1 ≤ K) (hH : 1 ≤ H) {dHatStep : (Fin H → S → A) → S → A → ℝ}
+    (hd : ∀ π s a, 0 ≤ dHatStep π s a)
+    (hd_sum : ∀ π, (∑ s : S, ∑ a : A, dHatStep π s a) ≤ 1)
+    (hgreedy : ∀ π : Fin H → S → A,
+      logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
+          (algSubroutineStepWith K H greedy dHatStep).toProbDist π ≤
+        logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
+          (algSubroutineStepWith K H greedy dHatStep).toProbDist
+          (greedy (algSubroutineStepWith K H greedy dHatStep)))
+    (π : Fin H → S → A) :
+    (∑ s : S, ∑ a : A,
+      (1 / ((K : ℝ) * (H : ℝ)) + dHatStep π s a) /
+        (1 / ((K : ℝ) * (H : ℝ)) +
+          ∑ π' : Fin H → S → A,
+            ((algSubroutineStepWith K H greedy dHatStep) π').toReal * dHatStep π' s a)) ≤
+      2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
+  have hstop := (algSubroutineStepWith_terminates greedy hK hH hd hd_sum).2
+  have hle := (isFrankWolfeStoppedWith_iff_forall_le hgreedy |>.mp hstop) π
+  rw [logDesignRatioPMF_stepOccupancyPair, Fintype.card_prod, Nat.cast_mul, ← mul_assoc] at hle
+  exact hle
 
 /-- **Step-wise near-optimality ratio bound**: the exploration distribution
 `μ̂^h = algSubroutineStep K H dHatStep` satisfies `g(π, dHatStep, μ̂^h) ≤ 2 * |S| * |A|` for every
@@ -911,11 +1072,37 @@ theorem algSubroutineStep_ratio_le [Nonempty S] [Nonempty A] {K H : ℕ}
         (1 / ((K : ℝ) * (H : ℝ)) +
           ∑ π' : Fin H → S → A,
             ((algSubroutineStep K H dHatStep) π').toReal * dHatStep π' s a)) ≤
+      2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) :=
+  algSubroutineStepWith_ratio_le _ hK hH hd hd_sum
+    (le_logDesignFirstVar_frankWolfeGreedyPolicy _ _ _) π
+
+/-- **Step-wise first-variation bound** for `algSubroutineStepWith`:
+`δf(μ̂^h)(π) ≤ 2 * |S| * |A|` for every deterministic policy `π`. -/
+theorem algSubroutineStepWith_firstVar_le [Nonempty S] [Nonempty A] {K H : ℕ}
+    (greedy : PMF (Fin H → S → A) → (Fin H → S → A))
+    (hK : 1 ≤ K) (hH : 1 ≤ H) {dHatStep : (Fin H → S → A) → S → A → ℝ}
+    (hd : ∀ π s a, 0 ≤ dHatStep π s a)
+    (hd_sum : ∀ π, (∑ s : S, ∑ a : A, dHatStep π s a) ≤ 1)
+    (hgreedy : ∀ π : Fin H → S → A,
+      logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
+          (algSubroutineStepWith K H greedy dHatStep).toProbDist π ≤
+        logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ))) (stepOccupancyPair dHatStep)
+          (algSubroutineStepWith K H greedy dHatStep).toProbDist
+          (greedy (algSubroutineStepWith K H greedy dHatStep)))
+    (π : Fin H → S → A) :
+    (∑ s : S, ∑ a : A,
+      dHatStep π s a /
+        (1 / ((K : ℝ) * (H : ℝ)) +
+          ∑ π' : Fin H → S → A,
+            ((algSubroutineStepWith K H greedy dHatStep) π').toReal * dHatStep π' s a)) ≤
       2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
-  have hstop := (algSubroutineStep_terminates hK hH hd hd_sum).2
-  have hle := (isFrankWolfeStopped_iff_forall_le.mp hstop) π
-  rw [logDesignRatioPMF_stepOccupancyPair, Fintype.card_prod, Nat.cast_mul, ← mul_assoc] at hle
-  exact hle
+  have hε : 0 ≤ 1 / ((K : ℝ) * (H : ℝ)) := by positivity
+  have hle := logDesignFirstVar_le_logDesignRatio hε
+    (algSubroutineStepWith K H greedy dHatStep).toProbDist_nonneg
+    (dHat := stepOccupancyPair dHatStep) (fun π' p ↦ by simp [hd]) π
+  rw [← logDesignFirstVarPMF_def, ← logDesignRatioPMF_def,
+    logDesignFirstVarPMF_stepOccupancyPair, logDesignRatioPMF_stepOccupancyPair] at hle
+  exact hle.trans (algSubroutineStepWith_ratio_le greedy hK hH hd hd_sum hgreedy π)
 
 /-- **Step-wise first-variation bound**: `μ̂^h = algSubroutineStep K H dHatStep` satisfies
 `δf(μ̂^h)(π) ≤ 2 * |S| * |A|` for every deterministic policy `π`. -/
@@ -929,14 +1116,73 @@ theorem algSubroutineStep_firstVar_le [Nonempty S] [Nonempty A] {K H : ℕ}
         (1 / ((K : ℝ) * (H : ℝ)) +
           ∑ π' : Fin H → S → A,
             ((algSubroutineStep K H dHatStep) π').toReal * dHatStep π' s a)) ≤
-      2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
-  have hε : 0 ≤ 1 / ((K : ℝ) * (H : ℝ)) := by positivity
-  have hle := logDesignFirstVar_le_logDesignRatio hε
-    (algSubroutineStep K H dHatStep).toProbDist_nonneg
-    (dHat := stepOccupancyPair dHatStep) (fun π' p ↦ hd π' p.1 p.2) π
-  rw [← logDesignFirstVarPMF_def, ← logDesignRatioPMF_def,
-    logDesignFirstVarPMF_stepOccupancyPair, logDesignRatioPMF_stepOccupancyPair] at hle
-  exact hle.trans (algSubroutineStep_ratio_le hK hH hd hd_sum π)
+      2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) :=
+  algSubroutineStepWith_firstVar_le _ hK hH hd hd_sum
+    (le_logDesignFirstVar_frankWolfeGreedyPolicy _ _ _) π
+
+/-- **Termination of `algSubroutineBehaviorWith`** within `algSubroutineBehaviorTmax K H S A`
+iterations, together with `IsFrankWolfeStoppedWith` at its returned behavior policy mixture. -/
+theorem algSubroutineBehaviorWith_terminates [Nonempty S] [Nonempty A] {K H : ℕ}
+    (greedy : PMF (Fin H → S → A) → (Fin H → S → A))
+    (hK : 1 ≤ K) (hH : 1 ≤ H) {dHat : Fin H → (Fin H → S → A) → S → A → ℝ}
+    (hd : ∀ h π s a, 0 ≤ dHat h π s a)
+    (hd_sum : ∀ h π, (∑ s : S, ∑ a : A, dHat h π s a) ≤ 1) :
+    (∃ t ≤ algSubroutineBehaviorTmax K H S A,
+      IsFrankWolfeStoppedWith greedy (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
+        (frankWolfeStateWith greedy (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
+          (Classical.arbitrary (Fin H → S → A)) t)) ∧
+      IsFrankWolfeStoppedWith greedy (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
+        (algSubroutineBehaviorWith K H greedy dHat) := by
+  let ε := 1 / ((K : ℝ) * (H : ℝ))
+  let π₀ := Classical.arbitrary (Fin H → S → A)
+  have hε : 0 < ε := by positivity
+  have hd' : ∀ π (x : Fin H × S × A), 0 ≤ mdpOccupancyTriple dHat π x :=
+    fun π x ↦ by simp [hd]
+  have hsum_H : ∀ π, (∑ x : Fin H × S × A, mdpOccupancyTriple dHat π x) ≤ (H : ℝ) := fun π ↦ by
+    simp only [Fintype.sum_prod_type, mdpOccupancyTriple_apply]
+    calc (∑ h : Fin H, ∑ s : S, ∑ a : A, dHat h π s a) ≤ ∑ _h : Fin H, (1 : ℝ) :=
+          Finset.sum_le_sum fun h _ ↦ hd_sum h π
+      _ = (H : ℝ) := by simp
+  have hsuff : ∃ t ≤ algSubroutineBehaviorTmax K H S A,
+      IsFrankWolfeStoppedWith greedy ε (mdpOccupancyTriple dHat)
+        (frankWolfeStateWith greedy ε (mdpOccupancyTriple dHat) π₀ t) := by
+    by_cases hA2 : 2 ≤ Fintype.card A
+    · have hS1 : 1 ≤ Fintype.card S := Fintype.card_pos
+      have hSA2 : 2 ≤ Fintype.card (S × A) := by rw [Fintype.card_prod]; nlinarith
+      have hHSA2 : 2 ≤ Fintype.card (Fin H × S × A) := by
+        rw [Fintype.card_prod, Fintype.card_fin]; nlinarith
+      by_cases hKH2 : 2 ≤ K * H
+      · obtain ⟨t, ht, hstop⟩ := exists_le_isFrankWolfeStoppedWith_frankWolfeStateWith greedy
+          hHSA2 hε (Nat.cast_nonneg H) hd' hsum_H π₀
+        refine ⟨t, ht.trans (Nat.floor_mono ?_), hstop⟩
+        have hSA_cast : (2 : ℝ) ≤ Fintype.card (S × A) := Nat.ofNat_le_cast.mpr hSA2
+        have hcard : (Fintype.card (Fin H × S × A) : ℝ) =
+            (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ) := by
+          simp [Fintype.card_prod]; ring
+        have h2H : 2 * (H : ℝ) ≤ (Fintype.card (Fin H × S × A) : ℝ) := by
+          rw [hcard, show (Fintype.card S : ℝ) * (Fintype.card A : ℝ) =
+              (Fintype.card (S × A) : ℝ) by simp [Fintype.card_prod]]
+          exact mul_le_mul_of_nonneg_right hSA_cast (Nat.cast_nonneg H)
+        have hbw := fw_tmax_bound (D := (Fintype.card (Fin H × S × A) : ℝ))
+          (by positivity) (Nat.cast_nonneg H) h2H
+          (by exact_mod_cast hKH2 : (2 : ℝ) ≤ (K : ℝ) * (H : ℝ))
+        simpa [ε] using hbw.trans_eq (by rw [hcard])
+      · have hKH1 : K * H = 1 := by nlinarith
+        have hK1 : K = 1 := by nlinarith
+        have hH1 : H = 1 := by nlinarith
+        refine ⟨0, Nat.zero_le _, ?_⟩
+        rw [frankWolfeStateWith_zero, show ε = 1 by simp [ε, hK1, hH1]]
+        refine isFrankWolfeStoppedWith_of_eps_eq_one hd' (fun π ↦ ?_) (PMF.pure π₀)
+        calc (∑ x : Fin H × S × A, mdpOccupancyTriple dHat π x) ≤ (H : ℝ) := hsum_H π
+          _ = 1 := by simp [hH1]
+          _ ≤ (Fintype.card (Fin H × S × A) : ℝ) := by
+              exact_mod_cast (show 1 ≤ Fintype.card (Fin H × S × A) by omega)
+    · have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+      refine ⟨0, Nat.zero_le _, ?_⟩
+      rw [frankWolfeStateWith_zero]
+      exact isFrankWolfeStoppedWith_pure_of_subsingleton hε hd' π₀
+  obtain ⟨t, ht, hstop⟩ := hsuff
+  exact ⟨⟨t, ht, hstop⟩, isFrankWolfeStoppedWith_frankWolfeStateWith_of_le hstop ht⟩
 
 /-- **Termination of the full-horizon Frank–Wolfe subroutine** within
 `algSubroutineBehaviorTmax K H S A` iterations, together with `IsFrankWolfeStopped` at its
@@ -950,94 +1196,35 @@ theorem algSubroutineBehavior_terminates [Nonempty S] [Nonempty A] {K H : ℕ}
         (frankWolfeState (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
           (Classical.arbitrary (Fin H → S → A)) t)) ∧
       IsFrankWolfeStopped (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
-        (algSubroutineBehavior K H dHat) := by
-  let ε := 1 / ((K : ℝ) * (H : ℝ))
-  let π₀ := Classical.arbitrary (Fin H → S → A)
-  have hε : 0 < ε := by positivity
-  have hd' : ∀ π (x : Fin H × S × A), 0 ≤ mdpOccupancyTriple dHat π x :=
-    fun π x ↦ hd x.1 π x.2.1 x.2.2
-  have hsum_H : ∀ π, (∑ x : Fin H × S × A, mdpOccupancyTriple dHat π x) ≤ (H : ℝ) := fun π ↦ by
-    simp only [Fintype.sum_prod_type, mdpOccupancyTriple_apply]
-    calc
-      (∑ h : Fin H, ∑ s : S, ∑ a : A, dHat h π s a) ≤ ∑ _h : Fin H, (1 : ℝ) :=
-        Finset.sum_le_sum fun h _ ↦ hd_sum h π
-      _ = (H : ℝ) := by simp
-  have hsuff : ∃ t ≤ algSubroutineBehaviorTmax K H S A,
-      IsFrankWolfeStopped ε (mdpOccupancyTriple dHat)
-        (frankWolfeState ε (mdpOccupancyTriple dHat) π₀ t) := by
-    by_cases hA2 : 2 ≤ Fintype.card A
-    · have hS1 : 1 ≤ Fintype.card S := Fintype.card_pos
-      have hSA2 : 2 ≤ Fintype.card (S × A) := by
-        rw [Fintype.card_prod]
-        nlinarith
-      have hHSA2 : 2 ≤ Fintype.card (Fin H × S × A) := by
-        rw [Fintype.card_prod, Fintype.card_fin]
-        nlinarith
-      by_cases hKH2 : 2 ≤ K * H
-      · obtain ⟨t, ht, hstop⟩ := exists_le_isFrankWolfeStopped_frankWolfeState hHSA2 hε
-          (Nat.cast_nonneg H) hd' hsum_H π₀
-        refine ⟨t, ht.trans (Nat.floor_mono ?_), hstop⟩
-        have hKH_cast : (2 : ℝ) ≤ (K : ℝ) * (H : ℝ) := by exact_mod_cast hKH2
-        have hSA_cast : (2 : ℝ) ≤ Fintype.card (S × A) := Nat.ofNat_le_cast.mpr hSA2
-        have hH_pos : (0 : ℝ) < H := Nat.cast_pos.mpr hH
-        have hε_half : ε ≤ 1 / 2 := by
-          simp only [ε]; exact one_div_le_one_div_of_le zero_lt_two hKH_cast
-        have hcard_eq : (Fintype.card (Fin H × S × A) : ℝ) =
-            (H : ℝ) * (Fintype.card (S × A) : ℝ) := by
-          simp [Fintype.card_prod]
-        have hdiv_half : (H : ℝ) / (Fintype.card (Fin H × S × A) : ℝ) ≤ 1 / 2 := by
-          rw [hcard_eq, div_mul_eq_div_div, div_self hH_pos.ne']
-          exact one_div_le_one_div_of_le zero_lt_two hSA_cast
-        have hlog_neg : Real.log (ε + (H : ℝ) / (Fintype.card (Fin H × S × A) : ℝ)) ≤ 0 :=
-          Real.log_nonpos (by positivity) (by linarith)
-        have hlog_inv : Real.log (1 / ε) = Real.log ((K : ℝ) * (H : ℝ)) := by
-          simp only [ε, one_div_one_div]
-        have hlog_nn : 0 ≤ Real.log ((K : ℝ) * (H : ℝ)) := Real.log_nonneg (by linarith)
-        have hcard_HSA : (Fintype.card (Fin H × S × A) : ℝ) =
-            (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ) := by
-          simp only [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul]; ring
-        have hsum_log :
-            Real.log (1 / ε) + Real.log (ε + (H : ℝ) / (Fintype.card (Fin H × S × A) : ℝ)) ≤
-              Real.log ((K : ℝ) * (H : ℝ)) := by
-          rw [hlog_inv]; linarith
-        have hstep_bound :
-            (100 / 9 : ℝ) * (Fintype.card (Fin H × S × A) : ℝ) *
-                (Real.log (1 / ε) +
-                  Real.log (ε + (H : ℝ) / (Fintype.card (Fin H × S × A) : ℝ))) ≤
-              (100 / 9 : ℝ) * (Fintype.card (Fin H × S × A) : ℝ) *
-                Real.log ((K : ℝ) * (H : ℝ)) :=
-          mul_le_mul_of_nonneg_left hsum_log (by positivity)
-        have hconst_bound :
-            (100 / 9 : ℝ) * (Fintype.card (Fin H × S × A) : ℝ) * Real.log ((K : ℝ) * (H : ℝ)) ≤
-              50 * ((Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ)) *
-                Real.log ((K : ℝ) * (H : ℝ)) := by
-          rw [hcard_HSA]
-          have h50 : (100 / 9 : ℝ) * ((Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ)) ≤
-              50 * ((Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ)) := by
-            have : (0 : ℝ) ≤ (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ) := by
-              positivity
-            linarith
-          exact mul_le_mul_of_nonneg_right h50 hlog_nn
-        exact hstep_bound.trans hconst_bound
-      · have hKH1 : K * H = 1 := by nlinarith
-        have hK1 : K = 1 := by nlinarith
-        have hH1 : H = 1 := by nlinarith
-        have hε1 : ε = 1 := by simp only [ε, hK1, hH1, Nat.cast_one, mul_one, div_one]
-        refine ⟨0, Nat.zero_le _, ?_⟩
-        rw [frankWolfeState_zero, hε1]
-        refine isFrankWolfeStopped_of_eps_eq_one hd' (fun π ↦ ?_) (PMF.pure π₀)
-        calc
-          (∑ x : Fin H × S × A, mdpOccupancyTriple dHat π x) ≤ (H : ℝ) := hsum_H π
-          _ = 1 := by simp [hH1]
-          _ ≤ (Fintype.card (Fin H × S × A) : ℝ) := by
-              exact_mod_cast (show 1 ≤ Fintype.card (Fin H × S × A) by omega)
-    · have hA1 : Fintype.card A ≤ 1 := by omega
-      have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.mp hA1
-      refine ⟨0, Nat.zero_le _, ?_⟩
-      rw [frankWolfeState_zero]
-      exact isFrankWolfeStopped_pure_of_subsingleton hε hd' π₀
-  obtain ⟨t, ht, hstop⟩ := hsuff
-  exact ⟨⟨t, ht, hstop⟩, isFrankWolfeStopped_frankWolfeState_of_le hstop ht⟩
+        (algSubroutineBehavior K H dHat) :=
+  algSubroutineBehaviorWith_terminates _ hK hH hd hd_sum
+
+/-- **Full-horizon near-optimality ratio bound** for `algSubroutineBehaviorWith`: whenever
+`greedy` attains the maximum of `logDesignFirstVar` at the returned mixture,
+`g(π, dHat, μ̂_b) ≤ 2 * H * |S| * |A|` for every deterministic policy `π`. -/
+theorem algSubroutineBehaviorWith_ratio_le [Nonempty S] [Nonempty A] {K H : ℕ}
+    (greedy : PMF (Fin H → S → A) → (Fin H → S → A))
+    (hK : 1 ≤ K) (hH : 1 ≤ H) {dHat : Fin H → (Fin H → S → A) → S → A → ℝ}
+    (hd : ∀ h π s a, 0 ≤ dHat h π s a)
+    (hd_sum : ∀ h π, (∑ s : S, ∑ a : A, dHat h π s a) ≤ 1)
+    (hgreedy : ∀ π : Fin H → S → A,
+      logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
+          (algSubroutineBehaviorWith K H greedy dHat).toProbDist π ≤
+        logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
+          (algSubroutineBehaviorWith K H greedy dHat).toProbDist
+          (greedy (algSubroutineBehaviorWith K H greedy dHat)))
+    (π : Fin H → S → A) :
+    (∑ h : Fin H, ∑ s : S, ∑ a : A,
+      (1 / ((K : ℝ) * (H : ℝ)) + dHat h π s a) /
+        (1 / ((K : ℝ) * (H : ℝ)) +
+          ∑ π' : Fin H → S → A,
+            ((algSubroutineBehaviorWith K H greedy dHat) π').toReal * dHat h π' s a)) ≤
+      2 * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
+  have hstop := (algSubroutineBehaviorWith_terminates greedy hK hH hd hd_sum).2
+  have hle := (isFrankWolfeStoppedWith_iff_forall_le hgreedy |>.mp hstop) π
+  rw [logDesignRatioPMF_mdpOccupancyTriple, Fintype.card_prod, Fintype.card_prod, Fintype.card_fin,
+    Nat.cast_mul, Nat.cast_mul] at hle
+  linarith
 
 /-- **Full-horizon near-optimality ratio bound**: the behavior distribution
 `μ̂_b = algSubroutineBehavior K H dHat` satisfies `g(π, dHat, μ̂_b) ≤ 2 * H * |S| * |A|` for every
@@ -1052,12 +1239,37 @@ theorem algSubroutineBehavior_ratio_le [Nonempty S] [Nonempty A] {K H : ℕ}
         (1 / ((K : ℝ) * (H : ℝ)) +
           ∑ π' : Fin H → S → A,
             ((algSubroutineBehavior K H dHat) π').toReal * dHat h π' s a)) ≤
+      2 * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) :=
+  algSubroutineBehaviorWith_ratio_le _ hK hH hd hd_sum
+    (le_logDesignFirstVar_frankWolfeGreedyPolicy _ _ _) π
+
+/-- **Full-horizon first-variation bound** for `algSubroutineBehaviorWith`:
+`δf(μ̂_b)(π) ≤ 2 * H * |S| * |A|` for every deterministic policy `π`. -/
+theorem algSubroutineBehaviorWith_firstVar_le [Nonempty S] [Nonempty A] {K H : ℕ}
+    (greedy : PMF (Fin H → S → A) → (Fin H → S → A))
+    (hK : 1 ≤ K) (hH : 1 ≤ H) {dHat : Fin H → (Fin H → S → A) → S → A → ℝ}
+    (hd : ∀ h π s a, 0 ≤ dHat h π s a)
+    (hd_sum : ∀ h π, (∑ s : S, ∑ a : A, dHat h π s a) ≤ 1)
+    (hgreedy : ∀ π : Fin H → S → A,
+      logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
+          (algSubroutineBehaviorWith K H greedy dHat).toProbDist π ≤
+        logDesignFirstVar (1 / ((K : ℝ) * (H : ℝ))) (mdpOccupancyTriple dHat)
+          (algSubroutineBehaviorWith K H greedy dHat).toProbDist
+          (greedy (algSubroutineBehaviorWith K H greedy dHat)))
+    (π : Fin H → S → A) :
+    (∑ h : Fin H, ∑ s : S, ∑ a : A,
+      dHat h π s a /
+        (1 / ((K : ℝ) * (H : ℝ)) +
+          ∑ π' : Fin H → S → A,
+            ((algSubroutineBehaviorWith K H greedy dHat) π').toReal * dHat h π' s a)) ≤
       2 * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
-  have hstop := (algSubroutineBehavior_terminates hK hH hd hd_sum).2
-  have hle := (isFrankWolfeStopped_iff_forall_le.mp hstop) π
-  rw [logDesignRatioPMF_mdpOccupancyTriple, Fintype.card_prod, Fintype.card_prod, Fintype.card_fin,
-    Nat.cast_mul, Nat.cast_mul] at hle
-  linarith
+  have hε : 0 ≤ 1 / ((K : ℝ) * (H : ℝ)) := by positivity
+  have hle := logDesignFirstVar_le_logDesignRatio hε
+    (algSubroutineBehaviorWith K H greedy dHat).toProbDist_nonneg
+    (dHat := mdpOccupancyTriple dHat) (fun π' x ↦ by simp [hd]) π
+  rw [← logDesignFirstVarPMF_def, ← logDesignRatioPMF_def,
+    logDesignFirstVarPMF_mdpOccupancyTriple, logDesignRatioPMF_mdpOccupancyTriple] at hle
+  exact hle.trans (algSubroutineBehaviorWith_ratio_le greedy hK hH hd hd_sum hgreedy π)
 
 /-- **Full-horizon first-variation bound**: `μ̂_b = algSubroutineBehavior K H dHat` satisfies
 `δf(μ̂_b)(π) ≤ 2 * H * |S| * |A|` for every deterministic policy `π`. -/
@@ -1071,14 +1283,9 @@ theorem algSubroutineBehavior_firstVar_le [Nonempty S] [Nonempty A] {K H : ℕ}
         (1 / ((K : ℝ) * (H : ℝ)) +
           ∑ π' : Fin H → S → A,
             ((algSubroutineBehavior K H dHat) π').toReal * dHat h π' s a)) ≤
-      2 * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
-  have hε : 0 ≤ 1 / ((K : ℝ) * (H : ℝ)) := by positivity
-  have hle := logDesignFirstVar_le_logDesignRatio hε
-    (algSubroutineBehavior K H dHat).toProbDist_nonneg
-    (dHat := mdpOccupancyTriple dHat) (fun π' x ↦ hd x.1 π' x.2.1 x.2.2) π
-  rw [← logDesignFirstVarPMF_def, ← logDesignRatioPMF_def,
-    logDesignFirstVarPMF_mdpOccupancyTriple, logDesignRatioPMF_mdpOccupancyTriple] at hle
-  exact hle.trans (algSubroutineBehavior_ratio_le hK hH hd hd_sum π)
+      2 * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) :=
+  algSubroutineBehaviorWith_firstVar_le _ hK hH hd hd_sum
+    (le_logDesignFirstVar_frankWolfeGreedyPolicy _ _ _) π
 
 end MDPSubroutines
 
@@ -1097,29 +1304,24 @@ noncomputable def lowerSampleBoundReal (K N : ℕ) (ξ δ : ℝ) (H S A : ℕ)
 lemma lowerSampleBoundReal_def (K N : ℕ) (ξ δ : ℝ) (H S A : ℕ) (meanDHat : ℝ) :
     lowerSampleBoundReal K N ξ δ H S A meanDHat =
       max ((K : ℝ) / 4 * meanDHat - (K : ℝ) * ξ / (8 * (N : ℝ)) -
-        3 * Real.log ((H * S * A : ℝ) / δ)) 0 :=
-  rfl
+        3 * Real.log ((H * S * A : ℝ) / δ)) 0 := by rfl
 
 /-- Natural-number floor of `Papers.arxiv_2304_07278.lowerSampleBoundReal`. -/
-noncomputable def lowerSampleBoundNat (K N : ℕ) (ξ δ : ℝ) (H S A : ℕ)
-    (meanDHat : ℝ) : ℕ :=
+noncomputable def lowerSampleBoundNat (K N : ℕ) (ξ δ : ℝ) (H S A : ℕ) (meanDHat : ℝ) : ℕ :=
   ⌊lowerSampleBoundReal K N ξ δ H S A meanDHat⌋₊
 
 /-- Unfolding formula for `Papers.arxiv_2304_07278.lowerSampleBoundNat`. -/
 lemma lowerSampleBoundNat_def (K N : ℕ) (ξ δ : ℝ) (H S A : ℕ) (meanDHat : ℝ) :
     lowerSampleBoundNat K N ξ δ H S A meanDHat =
-      ⌊lowerSampleBoundReal K N ξ δ H S A meanDHat⌋₊ :=
-  rfl
+      ⌊lowerSampleBoundReal K N ξ δ H S A meanDHat⌋₊ := by rfl
 
 lemma lowerSampleBoundReal_nonneg (K N : ℕ) (ξ δ : ℝ) (H S A : ℕ) (meanDHat : ℝ) :
-    0 ≤ lowerSampleBoundReal K N ξ δ H S A meanDHat :=
-  le_max_right _ _
+    0 ≤ lowerSampleBoundReal K N ξ δ H S A meanDHat := le_max_right _ _
 
 /-- Monotonicity of `lowerSampleBoundReal` in `meanDHat`. -/
 theorem lowerSampleBoundReal_mono {K N : ℕ} {ξ δ : ℝ} {H S A : ℕ} {x y : ℝ} (hxy : x ≤ y) :
-    lowerSampleBoundReal K N ξ δ H S A x ≤ lowerSampleBoundReal K N ξ δ H S A y := by
-  simp only [lowerSampleBoundReal_def]
-  exact max_le_max_right 0 (by gcongr)
+    lowerSampleBoundReal K N ξ δ H S A x ≤ lowerSampleBoundReal K N ξ δ H S A y :=
+  max_le_max_right 0 (by gcongr)
 
 /-- Monotonicity of `lowerSampleBoundNat` in `meanDHat`. -/
 theorem lowerSampleBoundNat_mono {K N : ℕ} {ξ δ : ℝ} {H S A : ℕ} {x y : ℝ} (hxy : x ≤ y) :
@@ -1130,13 +1332,11 @@ theorem lowerSampleBoundNat_mono {K N : ℕ} {ξ δ : ℝ} {H S A : ℕ} {x y : 
 `0 ≤ ξ`, `0 < δ ≤ 1`, and `1 ≤ H * S * A`. -/
 theorem lowerSampleBoundReal_le_mul {K N : ℕ} {ξ δ : ℝ} {H S A : ℕ}
     (hξ : 0 ≤ ξ) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hHSA : 1 ≤ H * S * A) (meanDHat : ℝ) :
-    lowerSampleBoundReal K N ξ δ H S A meanDHat ≤
-      max ((K : ℝ) / 4 * meanDHat) 0 := by
+    lowerSampleBoundReal K N ξ δ H S A meanDHat ≤ max ((K : ℝ) / 4 * meanDHat) 0 := by
   have h1_le_HSA : (1 : ℝ) ≤ H * S * A := by exact_mod_cast hHSA
-  have hdiv_ge_one : 1 ≤ (H * S * A : ℝ) / δ := (one_le_div hδ0).mpr (hδ1.trans h1_le_HSA)
-  have hlog_nn : 0 ≤ Real.log ((H * S * A : ℝ) / δ) := Real.log_nonneg hdiv_ge_one
+  have hlog_nn : 0 ≤ Real.log ((H * S * A : ℝ) / δ) :=
+    Real.log_nonneg ((one_le_div hδ0).mpr (hδ1.trans h1_le_HSA))
   have hxi_nn : 0 ≤ (K : ℝ) * ξ / (8 * (N : ℝ)) := by positivity
-  rw [lowerSampleBoundReal_def]
   exact max_le_max_right 0 (by linarith)
 
 /-- If `1 ≤ lowerSampleBoundNat K N ξ δ H S A meanDHat` (under `0 ≤ ξ`, `0 < δ ≤ 1`,
@@ -1148,9 +1348,7 @@ theorem one_le_quarter_mul_of_one_le_lowerSampleBoundNat {K N : ℕ} {ξ δ : �
   have hreal : (1 : ℝ) ≤ lowerSampleBoundReal K N ξ δ H S A meanDHat := by
     exact_mod_cast (Nat.le_floor_iff (lowerSampleBoundReal_nonneg K N ξ δ H S A meanDHat)).mp h1
   have hle := hreal.trans (lowerSampleBoundReal_le_mul hξ hδ0 hδ1 hHSA meanDHat)
-  rcases max_choice ((K : ℝ) / 4 * meanDHat) 0 with hmax | hmax
-  · linarith
-  · linarith
+  rcases max_choice ((K : ℝ) / 4 * meanDHat) 0 with hmax | hmax <;> linarith
 
 /-- **Active-triple cardinality bound**: under `0 ≤ ξ`, `0 < δ ≤ 1`, `1 ≤ H * S * A`,
 `0 ≤ meanDHat`, and `∀ h, ∑ s, ∑ a, meanDHat h s a ≤ 1`, the number of triples `(h, s, a)` with
@@ -1168,30 +1366,21 @@ theorem card_activeTriples_le {K N H : ℕ} {S A : Type*} [Fintype S] [Fintype A
     1 ≤ lowerSampleBoundNat K N ξ δ H (Fintype.card S) (Fintype.card A)
       (meanDHat x.1 x.2.1 x.2.2))
   have hcard_le : (sAct.card : ℝ) ≤ (K : ℝ) / 4 * (H : ℝ) := by
-    calc
-      (sAct.card : ℝ) = ∑ _x ∈ sAct, (1 : ℝ) := by simp
-      _ ≤ ∑ x ∈ sAct, (K : ℝ) / 4 * meanDHat x.1 x.2.1 x.2.2 := by
-          refine Finset.sum_le_sum fun x hx ↦ ?_
-          have h1 := (Finset.mem_filter.mp hx).2
-          exact one_le_quarter_mul_of_one_le_lowerSampleBoundNat hξ hδ0 hδ1 hHSA h1
+    calc (sAct.card : ℝ) = ∑ _x ∈ sAct, (1 : ℝ) := by simp
+      _ ≤ ∑ x ∈ sAct, (K : ℝ) / 4 * meanDHat x.1 x.2.1 x.2.2 := Finset.sum_le_sum fun x hx ↦
+          one_le_quarter_mul_of_one_le_lowerSampleBoundNat hξ hδ0 hδ1 hHSA
+            (Finset.mem_filter.mp hx).2
       _ ≤ ∑ x : Fin H × S × A, (K : ℝ) / 4 * meanDHat x.1 x.2.1 x.2.2 :=
-          Finset.sum_le_univ_sum_of_nonneg fun x ↦
-            mul_nonneg (by positivity) (hnn x.1 x.2.1 x.2.2)
+          Finset.sum_le_univ_sum_of_nonneg fun x ↦ mul_nonneg (by positivity) (hnn x.1 x.2.1 x.2.2)
       _ = (K : ℝ) / 4 * ∑ h : Fin H, ∑ s : S, ∑ a : A, meanDHat h s a := by
           rw [← Finset.mul_sum, Fintype.sum_prod_type]
-          congr 1
-          refine Finset.sum_congr rfl fun h _ ↦ ?_
-          rw [Fintype.sum_prod_type]
-      _ ≤ (K : ℝ) / 4 * (H : ℝ) := by
-          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          calc
-            (∑ h : Fin H, ∑ s : S, ∑ a : A, meanDHat h s a) ≤ ∑ _h : Fin H, (1 : ℝ) :=
+          exact congr_arg _ (Finset.sum_congr rfl fun h _ ↦ Fintype.sum_prod_type _)
+      _ ≤ (K : ℝ) / 4 * (H : ℝ) := mul_le_mul_of_nonneg_left
+          (calc (∑ h : Fin H, ∑ s : S, ∑ a : A, meanDHat h s a) ≤ ∑ _h : Fin H, (1 : ℝ) :=
               Finset.sum_le_sum fun h _ ↦ hsum h
-            _ = (H : ℝ) := by simp
+            _ = (H : ℝ) := by simp) (by positivity)
   have h4 : 4 * sAct.card ≤ K * H := by
-    have hreal : ((4 * sAct.card : ℕ) : ℝ) ≤ ((K * H : ℕ) : ℝ) := by
-      push_cast; linarith
-    exact_mod_cast hreal
+    exact_mod_cast (show ((4 * sAct.card : ℕ) : ℝ) ≤ ((K * H : ℕ) : ℝ) by push_cast; linarith)
   exact Nat.le_div_iff_mul_le (by norm_num) |>.mpr (by rw [mul_comm]; exact h4)
 
 /-- Corollary of `card_activeTriples_le`: the number of active triples is at most `K * H`. -/
@@ -1211,20 +1400,14 @@ theorem nine_le_of_lowerSampleBoundReal_pos {K N H S A : ℕ} {ξ δ meanDHat : 
     (hHSA : 2 ≤ H * S * A) (hξ : 0 ≤ ξ) (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (hm : meanDHat ≤ 1) (hpos : 0 < lowerSampleBoundReal K N ξ δ H S A meanDHat) :
     9 ≤ K := by
-  have h2_lt : (2 : ℝ) < (H * S * A : ℝ) / δ := by
-    have h2_le : (2 : ℝ) ≤ H * S * A := by exact_mod_cast hHSA
-    rw [lt_div_iff₀ hδ0]
-    nlinarith
+  have h2_le : (2 : ℝ) ≤ H * S * A := by exact_mod_cast hHSA
   have hlog_gt : 3 * Real.log 2 < 3 * Real.log ((H * S * A : ℝ) / δ) :=
-    mul_lt_mul_of_pos_left (Real.log_lt_log zero_lt_two h2_lt) (by norm_num)
+    mul_lt_mul_of_pos_left (Real.log_lt_log zero_lt_two (by rw [lt_div_iff₀ hδ0]; nlinarith))
+      (by norm_num)
   have hxi_nn : 0 ≤ (K : ℝ) * ξ / (8 * (N : ℝ)) := by positivity
-  rw [lowerSampleBoundReal_def, lt_max_iff] at hpos
-  rcases hpos with hpos | h0
-  · have hK4 : (K : ℝ) / 4 * meanDHat ≤ (K : ℝ) / 4 :=
-      mul_le_of_le_one_right (by positivity) hm
-    have hK_gt : (8 : ℝ) < K := by
-      have hlog2 := Real.log_two_gt_d9
-      linarith
+  rcases lt_max_iff.mp hpos with hpos | h0
+  · have hK4 : (K : ℝ) / 4 * meanDHat ≤ (K : ℝ) / 4 := mul_le_of_le_one_right (by positivity) hm
+    have hK_gt : (8 : ℝ) < K := by linarith [Real.log_two_gt_d9]
     by_contra! hle
     have hK8 : (K : ℝ) ≤ 8 := by exact_mod_cast Nat.lt_succ_iff.mp hle
     linarith
@@ -1238,20 +1421,14 @@ theorem twelve_le_of_one_le_lowerSampleBoundNat {K N H S A : ℕ} {ξ δ meanDHa
     12 ≤ K := by
   have hreal : (1 : ℝ) ≤ lowerSampleBoundReal K N ξ δ H S A meanDHat := by
     exact_mod_cast (Nat.le_floor_iff (lowerSampleBoundReal_nonneg K N ξ δ H S A meanDHat)).mp h1
-  have h2_lt : (2 : ℝ) < (H * S * A : ℝ) / δ := by
-    have h2_le : (2 : ℝ) ≤ H * S * A := by exact_mod_cast hHSA
-    rw [lt_div_iff₀ hδ0]
-    nlinarith
+  have h2_le : (2 : ℝ) ≤ H * S * A := by exact_mod_cast hHSA
   have hlog_gt : 3 * Real.log 2 < 3 * Real.log ((H * S * A : ℝ) / δ) :=
-    mul_lt_mul_of_pos_left (Real.log_lt_log zero_lt_two h2_lt) (by norm_num)
+    mul_lt_mul_of_pos_left (Real.log_lt_log zero_lt_two (by rw [lt_div_iff₀ hδ0]; nlinarith))
+      (by norm_num)
   have hxi_nn : 0 ≤ (K : ℝ) * ξ / (8 * (N : ℝ)) := by positivity
-  rw [lowerSampleBoundReal_def, le_max_iff] at hreal
-  rcases hreal with hreal | h0
-  · have hK4 : (K : ℝ) / 4 * meanDHat ≤ (K : ℝ) / 4 :=
-      mul_le_of_le_one_right (by positivity) hm
-    have hK_gt : (11 : ℝ) < K := by
-      have hlog2 := Real.log_two_gt_d9
-      linarith
+  rcases le_max_iff.mp hreal with hreal | h0
+  · have hK4 : (K : ℝ) / 4 * meanDHat ≤ (K : ℝ) / 4 := mul_le_of_le_one_right (by positivity) hm
+    have hK_gt : (11 : ℝ) < K := by linarith [Real.log_two_gt_d9]
     by_contra! hle
     have hK11 : (K : ℝ) ≤ 11 := by exact_mod_cast Nat.lt_succ_iff.mp hle
     linarith
@@ -1271,19 +1448,14 @@ theorem exists_nontrivial_isFrankWolfeStopped_and_not :
   let μGood : PMF (Fin 2) := (isProbDist_binaryPrior (p := 1 / 2) (by norm_num) (by norm_num)).toPMF
   let μBad : PMF (Fin 2) := PMF.pure 0
   refine ⟨Fin 2, Fin 2, inferInstance, inferInstance, inferInstance, inferInstance,
-    1 / 4, d, μGood, μBad, by norm_num, fun π i ↦ ?_, ?_, ?_⟩
-  · dsimp [d]; split_ifs <;> norm_num
+    1 / 4, d, μGood, μBad, by norm_num, fun π i ↦ by dsimp [d]; split_ifs <;> norm_num, ?_, ?_⟩
   · rw [isFrankWolfeStopped_iff_forall_le]
-    intro π
-    fin_cases π <;>
+    intro π; fin_cases π <;>
     · simp only [logDesignRatioPMF_apply, d, μGood, IsProbDist.toPMF_apply,
-        Fin.sum_univ_two, binaryPrior_zero, binaryPrior_one]
-      norm_num
-  · rw [isFrankWolfeStopped_iff_forall_le]
-    push Not
+        Fin.sum_univ_two, binaryPrior_zero, binaryPrior_one]; norm_num
+  · rw [isFrankWolfeStopped_iff_forall_le]; push Not
     refine ⟨1, ?_⟩
-    simp only [logDesignRatioPMF_apply, d, μBad, PMF.pure_apply, Fin.sum_univ_two]
-    norm_num
+    simp only [logDesignRatioPMF_apply, d, μBad, PMF.pure_apply, Fin.sum_univ_two]; norm_num
 
 /-- Nontrivial witness for active and inactive lower sample bounds (`1 ≤ lowerSampleBoundNat` vs
 `lowerSampleBoundNat = 0`) on `Fin 2` state and action spaces. -/
@@ -1308,24 +1480,17 @@ theorem exists_nontrivial_lowerSampleBoundNat_witness :
       lowerSampleBoundReal_def, le_max_iff]
     left
     have hlog8 : Real.log 8 < 3 := by
-      have : Real.log 8 = 3 * Real.log 2 := by
-        rw [show (8 : ℝ) = 2 ^ (3 : ℕ) by norm_num, Real.log_pow]; norm_num
-      linarith [Real.log_two_lt_d9]
-    have hnum : ((1 : ℝ) * 2 * 2) / (1 / 2 : ℝ) = 8 := by norm_num
+      rw [show (8 : ℝ) = 2 ^ (3 : ℕ) by norm_num, Real.log_pow]
+      norm_num; linarith [Real.log_two_lt_d9]
     have hm0 : m ⟨0, by decide⟩ 0 0 = 1 := rfl
-    simp only [Fintype.card_fin, hm0, Nat.cast_ofNat, Nat.cast_one, hnum]
-    norm_num
-    linarith
+    simp only [Fintype.card_fin, hm0, Nat.cast_ofNat, Nat.cast_one,
+      show ((1 : ℝ) * 2 * 2) / (1 / 2 : ℝ) = 8 by norm_num]
+    norm_num; linarith
   · rw [lowerSampleBoundNat_def, Nat.floor_eq_zero, lowerSampleBoundReal_def]
-    have hlog8 : 0 ≤ Real.log ((1 * 2 * 2 : ℝ) / (1 / 2 : ℝ)) :=
-      Real.log_nonneg (by norm_num)
+    have hlog8 : 0 ≤ Real.log ((1 * 2 * 2 : ℝ) / (1 / 2 : ℝ)) := Real.log_nonneg (by norm_num)
     have hm1 : m ⟨0, by decide⟩ 1 1 = 0 := by simp [m]
     simp only [Fintype.card_fin, hm1, Nat.cast_ofNat, Nat.cast_one]
-    have hneg : (80 : ℝ) / 4 * 0 - 80 * 1 / (8 * 100) -
-        3 * Real.log ((1 * 2 * 2 : ℝ) / (1 / 2 : ℝ)) ≤ 0 := by
-      linarith
-    rw [max_eq_right hneg]
-    exact zero_lt_one
+    rw [max_eq_right (by linarith)]; exact zero_lt_one
 
 end LowerSampleBounds
 

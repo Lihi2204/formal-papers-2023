@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaozhou Li, "Efficient Time Discretization
    for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods", arXiv:2312.09592
-   (v1), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -41,7 +41,7 @@ All declarations below are in `namespace Papers.«arxiv-2312.09592»`:
 
 ## Source correspondence
 
-* `TimeDG_PP2023.tex` (`arXiv:2312.09592v1`, Section 4):
+* `TimeDG_PP2023.tex` (`arXiv:2312.09592v2`, Section 4):
   - Theorem 4.1 (`thm:SDG`, lines 444–449): `exSDG_global_error_le`.
   - Theorem 4.2 (`thm:SDC`, lines 492–497): `exSDC_global_error_le`.
   - Section 4.3 (`K = 2p`, line 506): `exSDG_two_mul_global_error_le`,

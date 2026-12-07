@@ -1,5 +1,7 @@
 # Extended Nullstellensatz proof systems (`arXiv:2301.10617v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record typographical, quantitative, and formulation discrepancies noted in the LaTeX source of Jan Krajicek, *"Extended Nullstellensatz proof systems"* (`arXiv:2301.10617v3`), together with compiling Lean 4 counterexamples on the paper's mathematical carriers and the corresponding amended statements.

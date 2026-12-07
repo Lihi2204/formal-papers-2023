@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clément Dallard, Vadim Lozin, Martin
    Milanič, Kenny Štorgel, Viktor Zamaraev, "Functionality of box intersection graphs",
-   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v1, DOI:
+   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v2, DOI:
    https://doi.org/10.1007/s00025-023-02075-2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2301_09493.DegreeAndHypercube
 
 Formalization of the second half of Section 4 of Clément Dallard, Vadim Lozin,
 Martin Milanič, Kenny Štorgel, and Viktor Zamaraev, *Functionality of box intersection graphs*
-(`arXiv:2301.09493v1`), constructing the Basit–Chernikov–Starchenko–Tao–Tran (BCSTT) point–box
+(`arXiv:2301.09493v2`), constructing the Basit–Chernikov–Starchenko–Tao–Tran (BCSTT) point–box
 incidence graphs $H^n_i$, establishing their recursion, counts, regularity, $K_{2,2}$-freeness,
 and planar point–box realizations, and deducing unbounded functionality for
 `pointBoxIncidenceClass` and `boxIntersectionClass d` ($d \ge 3$).

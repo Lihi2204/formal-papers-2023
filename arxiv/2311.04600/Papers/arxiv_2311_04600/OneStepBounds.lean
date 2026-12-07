@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pourya Behmandpoor, Mark Eisen, Panagiotis
    Patrinos, Marc Moonen, "A Deep Learning Based Resource Allocator for Communication Networks
-   with Dynamic User Utility Demands", arXiv:2311.04600 (v1), https://arxiv.org/abs/2311.04600,
+   with Dynamic User Utility Demands", arXiv:2311.04600 (v3), https://arxiv.org/abs/2311.04600,
    DOI: https://doi.org/10.1109/TWC.2025.3592774. Original paper copyright (c) 2025 IEEE / the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 
 This module proves the Hilbert-space, `L²`-integrability, conditional-expectation orthogonality,
 minibatch variance, and stochastic one-step descent bounds used in the convergence proof of ALCOR
-(Appendix A.1, Appendix A.2, and Lemma `lem:onestep_bounding` of `arXiv:2311.04600v1`):
+(Appendix A.1, Appendix A.2, and Lemma `lem:onestep_bounding` of `arXiv:2311.04600v3`):
 
 * `norm_sub_sq_le_young`: Young's inequality in real inner product spaces.
 * `onestep_inner_bound_pointwise`: Pointwise inner product bound (`lem:onestep_bounding`).

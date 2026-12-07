@@ -1006,7 +1006,7 @@ theorem cl3Form_biorthogonal {φ χ : Fin 2 → EuclideanSpace ℂ (Fin 2)}
   refine ⟨hjk, ?_⟩
   rw [← inner_conj_symm, hjk]; split_ifs <;> simp
 
-/-! ### Remark (Section 6.2.2): Invariance groups $\mathfrak{G}$ and $\mathfrak{G}'$ -/
+/-! ### Remark 12 (Section 6.2.2): Invariance groups $\mathfrak{G}$ and $\mathfrak{G}'$ -/
 
 /-- The invariance group `G = {u | matTilde u * u = 1}` equals `Matrix.unitaryGroup (Fin 2) ℂ`. -/
 theorem G_eq_unitaryGroup :

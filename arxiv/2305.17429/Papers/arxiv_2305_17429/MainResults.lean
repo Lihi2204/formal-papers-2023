@@ -9,8 +9,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richeek Das, Aaron Jerry Ninan, Adithya
    Bhaskar, Ajit Rajwade, "Performance Bounds for LASSO under Multiplicative Noise: Applications
-   to Pooled RT-PCR Testing", arXiv:2305.17429v1 (staged May 27, 2023 source),
-   https://arxiv.org/abs/2305.17429v1, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
+   to Pooled RT-PCR Testing", arXiv:2305.17429v2 (staged May 27, 2023 source),
+   https://arxiv.org/abs/2305.17429v2, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,18 +24,18 @@ public import Papers.arxiv_2305_17429.Concentration
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Data-Dependent Weights, Lemma 1, and Propositions 1–2 for RT-PCR Lasso
+# Data-Dependent Weights, Lemma 2.1, and Propositions 1–2 for RT-PCR Lasso
 
-Data-dependent regularization weights, additive restricted eigenvalue lemma (Lemma 1), and
+Data-dependent regularization weights, additive restricted eigenvalue lemma (Lemma 2.1), and
 high-probability dual feasibility bounds (Propositions 1–2) from Das–Ninan–Bhaskar–Rajwade
-(`arXiv:2305.17429v1`), *Performance Bounds for LASSO under Multiplicative LogNormal Noise:
+(`arXiv:2305.17429v2`), *Performance Bounds for LASSO under Multiplicative LogNormal Noise:
 Applications to Pooled RT-PCR Testing*, `main_paper.tex` Sec. 2.3:
 
 1. **Data-dependent regularization weights**:
    `Papers.arxiv_2305_17429.rtPcrLassoWeight` (unweighted RT-PCR Lasso weight `\beta`) and
    `Papers.arxiv_2305_17429.rtPcrWLassoWeights` (weighted RT-PCR Lasso weights `\{\beta_k\}_k`),
    with `_def`, `_apply`, positivity, measurability, and positive scaling homogeneity APIs.
-2. **Restricted eigenvalue lemma (Lemma 1)**:
+2. **Restricted eigenvalue lemma (Lemma 2.1)**:
    `Papers.arxiv_2305_17429.surrogateBernoulliMatrix_additiveREC_lemma1` and
    `Papers.arxiv_2305_17429.exists_surrogateBernoulliMatrix_additiveREC_lemma1`.
 3. **High-probability dual feasibility (Propositions 1 and 2)**:
@@ -74,12 +74,12 @@ in `Papers.arxiv_2305_17429.Recovery`.
 
 Corresponds to `main_paper.tex` (Sec. 2.3):
 
-* `\label{lemma1}`: `Papers.arxiv_2305_17429.surrogateBernoulliMatrix_additiveREC_lemma1`,
+* `Lemma 2.1`: `Papers.arxiv_2305_17429.surrogateBernoulliMatrix_additiveREC_lemma1`,
   `Papers.arxiv_2305_17429.exists_surrogateBernoulliMatrix_additiveREC_lemma1`.
-* `\label{prop1}`: `Papers.arxiv_2305_17429.rtPcrLassoWeight`,
+* `Proposition 1`: `Papers.arxiv_2305_17429.rtPcrLassoWeight`,
   `Papers.arxiv_2305_17429.rtPcrLassoWeight_dualGradientBound_tail`,
   `Papers.arxiv_2305_17429.exists_rtPcrLassoWeight_dualGradientBound_tail`.
-* `\label{prop2}`: `Papers.arxiv_2305_17429.rtPcrWLassoWeights`,
+* `Proposition 2`: `Papers.arxiv_2305_17429.rtPcrWLassoWeights`,
   `Papers.arxiv_2305_17429.rtPcrWLassoWeights_dualGradientBound_tail`,
   `Papers.arxiv_2305_17429.exists_rtPcrWLassoWeights_dualGradientBound_tail`.
 * Comment 4 weight scaling (`main_paper.tex:451-452`):
@@ -352,7 +352,7 @@ lemma rtPcrWLassoWeights_smul_of_nonneg_apply {m J : Type*} [Fintype m] [Fintype
 
 end DataDependentWeights
 
-/-! ### 2. Lemma 1, Propositions 1 and 2, and Measurability Helpers -/
+/-! ### 2. Lemma 2.1, Propositions 1 and 2, and Measurability Helpers -/
 
 section Lemma1AndPropositions12
 

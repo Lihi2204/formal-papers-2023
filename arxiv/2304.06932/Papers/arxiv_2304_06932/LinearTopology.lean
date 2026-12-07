@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathaniel Gallup, "The Grothendieck Ring of
-   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v1),
+   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v2),
    https://arxiv.org/abs/2304.06932. Original paper copyright (c) 2023 Nathaniel Gallup, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Mathlib.Topology.Separation.Hausdorff
 This module formalizes the theory of directed filtrations of `R`-modules, their associated
 `F`-adic topologies, linear topological modules, net and series convergence, Hausdorff criteria,
 continuity of scalar multiplication, and filtered group homomorphism transport from
-`arXiv:2304.06932v1` under standard Lean axioms.
+`arXiv:2304.06932v2` under standard Lean axioms.
 
 ## Main declarations
 

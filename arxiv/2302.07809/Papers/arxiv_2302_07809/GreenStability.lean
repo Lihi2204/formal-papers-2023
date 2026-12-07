@@ -25,7 +25,7 @@ import TauCeti.Analysis.Sobolev.W1p.Interval.Trace
 import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
-# Appendix 7.1: Green's Function Representation and Stability Estimates (`arXiv:2302.07809v2`)
+# Appendix 7.1: Green's Function Representation and Stability Estimates (`arXiv:2302.07809v1`)
 
 Explicit Green's function `G(x, s)` for the 1D convection-diffusion problem `-ε u'' + u' = f` on
 `(0, 1)` with `u(0) = u(1) = 0`, unit-forcing solution `u_1`, uniform bound `G_∞ < 1`, exact
@@ -56,7 +56,7 @@ Theorem 7.1, Theorem 7.2, and Corollary 7.3.
 
 ## Source correspondence
 
-`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v2`):
+`NotesArxivFE4CD-V2.tex` (`arXiv:2302.07809v1`):
 * Appendix Subsection 7.1 (`\eqref{eq:GreensFnc}`–`\eqref{eq:upp}`, lines 1295–1399)
 -/
 

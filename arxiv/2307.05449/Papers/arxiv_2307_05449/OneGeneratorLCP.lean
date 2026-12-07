@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zohreh Aliabadi, Cem Güneri, Tekgül
    Kalaycı, "On the hull and complementarity of one generator quasi-cyclic codes and
-   four-circulant codes", arXiv:2307.05449 (v1), https://arxiv.org/abs/2307.05449. Original
+   four-circulant codes", arXiv:2307.05449 (v2), https://arxiv.org/abs/2307.05449. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,29 +19,28 @@ public import Papers.arxiv_2307_05449.OneGeneratorQC
 This module formalizes the second half of the general 1-generator `ℓ`-QC code theory in Section
 3 of Zohreh Aliabadi, Cem Güneri, and Tekgül Kalaycı, *"On the hull and
 complementarity of one generator quasi-cyclic codes and four-circulant codes"*
-(`arXiv:2307.05449v1`):
+(`arXiv:2307.05449v2`):
 
-1. **Proposition 3.3 (`\label{1GLCDSELF}`, `isSelfReciprocal_oneGenGenPoly_of_isLCD`,
+1. **Proposition 3.3 (`isSelfReciprocal_oneGenGenPoly_of_isLCD`,
    `isSelfReciprocal_oneGenParityPoly_of_isLCD`)**:
    If a 1-generator `ℓ`-QC code `C = ⟨(a₁(x), …, a_ℓ(x))⟩` is LCD, then its generator polynomial
    `g(x)` (and parity-check polynomial `h(x)`) is self-reciprocal.
-2. **Remark 3.4 (`\label{sr not suff}`, `remark3_4_counterexample`)**:
+2. **Remark 3.4 (`remark3_4_counterexample`)**:
    For `ℓ > 1`, the converse of Proposition 3.3 does not hold: over `𝔽₂`, the 1-generator 2-QC code
    `C = ⟨(x^2 + x, x^2 + 1)⟩` of length `6` (`m = 3`) has `g(x) = x + 1` self-reciprocal,
    `h(x) = x^2 + x + 1` self-reciprocal, and `dim C = 2`, yet `h(C) = 2 ≠ 0` so `C` is not LCD.
-3. **Tables 1 and 2 (`\label{tab:table-1}`,
-   `table1_m3_binary_isLCD`, `table2_m4_ternary_isLCD`)**:
+3. **Tables 1 and 2 (`table1_m3_binary_isLCD`, `table2_m4_ternary_isLCD`)**:
    Verified binary (`m = 3`) and ternary (`m = 4`) maximal 1-generator 2-QC LCD code witnesses.
-4. **Lemma 3.5 (`\label{1G constr}`, `lcp_oneGenQCCode_index_le_two`,
+4. **Lemma 3.5 (`lcp_oneGenQCCode_index_le_two`,
    `lcp_oneGenQCCode_eq_two_and_maximal`, `lcp_oneGenQCCode_index_eq_two_and_maximal`)**:
    If `(C, D)` is an LCP of 1-generator `ℓ`-QC codes of length `mℓ` (`ℓ ≥ 2`), then `ℓ = 2` and
    both `C` and `D` are maximal (`dim C = dim D = m`).
-5. **Proposition 3.6 (`\label{1GLCP}`, `isLCP_oneGenQCCode_two_iff`)**:
+5. **Proposition 3.6 (`isLCP_oneGenQCCode_two_iff`)**:
    For 1-generator 2-QC codes `C = ⟨(a₁(x), a₂(x))⟩` and `D = ⟨(b₁(x), b₂(x))⟩`, `(C, D)` is an LCP
    of codes if and only if `gcd(a₁(x) b₂(x) - a₂(x) b₁(x), x^m - 1) = 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_05449
 
@@ -55,8 +54,7 @@ section SelfReciprocalAndTables
 
 variable {F : Type*} [Field F] {m l : ℕ}
 
-/-- **Proposition 3.3 (`\label{1GLCDSELF}`, `arXiv:2307.05449v1`, Section 3, p. 5,
-generator polynomial)**:
+/-- **Proposition 3.3 (`arXiv:2307.05449v2`, Section 3, p. 5, generator polynomial)**:
 If the 1-generator `ℓ`-QC code `C = ⟨(a₁(x), …, a_ℓ(x))⟩` is LCD, then its generator polynomial
 `g(x) = oneGenGenPoly m a` is self-reciprocal (`IsSelfReciprocal (oneGenGenPoly m a)`). -/
 theorem isSelfReciprocal_oneGenGenPoly_of_isLCD (m : ℕ) [NeZero m] (a : Fin l → F[X])
@@ -115,10 +113,9 @@ theorem isSelfReciprocal_oneGenGenPoly_of_isLCD (m : ℕ) [NeZero m] (a : Fin l 
     exact hlc.symm
   have hq1 : q = 1 := Polynomial.eq_one_of_monic_natDegree_zero hq_mon hdeg_q
   rw [hq1, mul_one] at hq
-  exact hq.symm
+  exact (isSelfReciprocal_def g).mpr hq.symm
 
-/-- **Proposition 3.3 (`\label{1GLCDSELF}`, `arXiv:2307.05449v1`, Section 3, p. 5,
-parity-check polynomial)**:
+/-- **Proposition 3.3 (`arXiv:2307.05449v2`, Section 3, p. 5, parity-check polynomial)**:
 If the 1-generator `ℓ`-QC code `C = ⟨(a₁(x), …, a_ℓ(x))⟩` is LCD, then its parity-check polynomial
 `h(x) = oneGenParityPoly m a` is self-reciprocal (`IsSelfReciprocal (oneGenParityPoly m a)`). -/
 theorem isSelfReciprocal_oneGenParityPoly_of_isLCD (m : ℕ) [NeZero m] (a : Fin l → F[X])
@@ -135,7 +132,8 @@ theorem isSelfReciprocal_oneGenParityPoly_of_isLCD (m : ℕ) [NeZero m] (a : Fin
     exact hev
   have hmul_recip : g * monicReciprocal h = g * h := by
     calc
-      g * monicReciprocal h = monicReciprocal g * monicReciprocal h := by rw [hgsr]
+      g * monicReciprocal h = monicReciprocal g * monicReciprocal h := by
+        rw [(isSelfReciprocal_def g).mp hgsr]
       _ = C (g.eval 0 * h.eval 0)⁻¹ * (g * h).reverse := by
         rw [monicReciprocal_def, monicReciprocal_def, reverse_mul_of_domain, _root_.mul_inv_rev,
           map_mul]
@@ -145,10 +143,11 @@ theorem isSelfReciprocal_oneGenParityPoly_of_isLCD (m : ℕ) [NeZero m] (a : Fin
       _ = X ^ m - 1 := by
         rw [inv_neg, inv_one, map_neg, map_one, neg_one_mul, neg_neg]
       _ = g * h := hgh.symm
-  exact mul_left_cancel₀ (monic_oneGenGenPoly m a).ne_zero hmul_recip
+  exact (isSelfReciprocal_def h).mpr
+    (mul_left_cancel₀ (monic_oneGenGenPoly m a).ne_zero hmul_recip)
 
-/-- **Remark 3.4 (`\label{sr not suff}`, `arXiv:2307.05449v1`, Section 3, p. 5 — Counterexample to
-the converse of Proposition 3.3 for `ℓ > 1`)**:
+/-- **Remark 3.4 (`arXiv:2307.05449v2`, Section 3, p. 5 — Counterexample to the converse of
+Proposition 3.3 for `ℓ > 1`)**:
 Over `𝔽₂` (`ZMod 2`), for `m = 3` and `ℓ = 2` with `a = ![X^2 + X, X^2 + 1]`:
 - `g(X) = gcd(X^2 + X, X^2 + 1, X^3 - 1) = X + 1` is self-reciprocal,
 - `h(X) = (X^3 - 1) / (X + 1) = X^2 + X + 1` is self-reciprocal,
@@ -273,7 +272,7 @@ theorem remark3_4_counterexample :
     omega
   exact ⟨hg, hh, hdim, hgsr, hhsr, hhull, hnot_lcd⟩
 
-/-- **Table 1 Witness (`\label{tab:table-1}`, `arXiv:2307.05449v1`, Section 3, p. 5)**:
+/-- **Table 1 Witness (`arXiv:2307.05449v2`, Section 3, p. 5)**:
 Over `𝔽₂` (`ZMod 2`), for `m = 3` and `a = ![X + 1, X^2 + X + 1]`, the 1-generator 2-QC code
 `oneGenQCCode 3 a` of length `6` is maximal (`dim C = 3`) and LCD (`hullDim = 0`). -/
 theorem table1_m3_binary_isLCD :
@@ -331,7 +330,7 @@ theorem table1_m3_binary_isLCD :
   have hm_ne : (3 : ZMod 2) ≠ 0 := by decide
   exact ⟨hmax, (isLCD_oneGenQCCode_iff 3 a hm_ne).mpr hu⟩
 
-/-- **Table 2 Witness (`\label{tab:table-2}`, `arXiv:2307.05449v1`, Section 3, p. 5)**:
+/-- **Table 2 Witness (`arXiv:2307.05449v2`, Section 3, p. 5)**:
 Over `𝔽₃` (`ZMod 3`), for `m = 4` and `a = ![X + 1, X + 2]`, the 1-generator 2-QC code
 `oneGenQCCode 4 a` of length `8` is maximal (`dim C = 4`) and LCD (`hullDim = 0`). -/
 theorem table2_m4_ternary_isLCD :
@@ -392,8 +391,7 @@ section OneGenLCP
 
 variable {F : Type*} [Field F] {m l : ℕ}
 
-/-- **Lemma 3.5 (`\label{1G constr}`, `arXiv:2307.05449v1`, Section 3, p. 5 — General index
-bound)**:
+/-- **Lemma 3.5 (`main.tex:364–370`, General index bound)**:
 If `(C, D)` is an LCP of 1-generator `ℓ`-QC codes of length `mℓ` over `F`, then `ℓ ≤ 2`. -/
 theorem lcp_oneGenQCCode_index_le_two (m : ℕ) [NeZero m] (a b : Fin l → F[X])
     (hlcp : IsLCP (oneGenQCCode m a) (oneGenQCCode m b)) :
@@ -406,8 +404,7 @@ theorem lcp_oneGenQCCode_index_le_two (m : ℕ) [NeZero m] (a b : Fin l → F[X]
   have hml : m * l ≤ m * 2 := by omega
   exact Nat.le_of_mul_le_mul_left hml hm_pos
 
-/-- **Lemma 3.5 (`\label{1G constr}`, `arXiv:2307.05449v1`, Section 3, p. 5 — Non-cyclic QC index
-`ℓ ≥ 2`)**:
+/-- **Lemma 3.5 (`main.tex:364–370`, Non-cyclic QC index `ℓ ≥ 2`)**:
 If `(C, D)` is an LCP of 1-generator `ℓ`-QC codes of length `mℓ` with `ℓ ≥ 2`, then `ℓ = 2` and
 both `C` and `D` are maximal (`dim_F C = m` and `dim_F D = m`). -/
 theorem lcp_oneGenQCCode_index_eq_two_and_maximal (m : ℕ) [NeZero m]
@@ -424,13 +421,108 @@ theorem lcp_oneGenQCCode_index_eq_two_and_maximal (m : ℕ) [NeZero m]
   rw [isMaximalOneGenQC_def, isMaximalOneGenQC_def]
   exact ⟨hl2, by omega, by omega⟩
 
-/-- **Lemma 3.5 (`\label{1G constr}`, `arXiv:2307.05449v1`, Section 3, p. 5 — `ℓ = 2` form)**:
+/-- **Lemma 3.5 (`main.tex:364–370`, `ℓ = 2` form)**:
 If `(C, D)` is an LCP of 1-generator `2`-QC codes of length `2m` over `F`, then both `C` and `D`
 are maximal (`dim_F C = m` and `dim_F D = m`). -/
 theorem lcp_oneGenQCCode_eq_two_and_maximal (m : ℕ) [NeZero m] (a b : Fin 2 → F[X])
     (hlcp : IsLCP (oneGenQCCode m a) (oneGenQCCode m b)) :
     IsMaximalOneGenQC m a ∧ IsMaximalOneGenQC m b :=
   (lcp_oneGenQCCode_index_eq_two_and_maximal m le_rfl a b hlcp).2
+
+/-- **Counterexample to unguarded Lemma 3.5 (`main.tex:364–370`) for cyclic index `ℓ = 1`**:
+Over `𝔽₂` (`ZMod 2`), taking `m = 3`, `ℓ = 1`, `a = ![X + 1]`, and `b = ![X^2 + X + 1]`, the
+1-generator `1`-QC (cyclic) codes `C = oneGenQCCode 3 a` and `D = oneGenQCCode 3 b` satisfy
+`dim C = 2`, `dim D = 1`, and form an LCP (`IsLCP C D`), yet `ℓ = 1 ≠ 2` and neither `C` nor `D`
+is maximal (`dim < 3`). Thus `2 ≤ ℓ` is necessary in `lcp_oneGenQCCode_index_eq_two_and_maximal`. -/
+theorem lemma3_5_cyclic_counterexample :
+    let a : Fin 1 → (ZMod 2)[X] := ![X + 1]
+    let b : Fin 1 → (ZMod 2)[X] := ![X ^ 2 + X + 1]
+    Module.finrank (ZMod 2) (oneGenQCCode 3 a) = 2 ∧
+      Module.finrank (ZMod 2) (oneGenQCCode 3 b) = 1 ∧
+      IsLCP (oneGenQCCode 3 a) (oneGenQCCode 3 b) ∧
+      ¬ ((1 : ℕ) = 2 ∧ IsMaximalOneGenQC 3 a ∧ IsMaximalOneGenQC 3 b) := by
+  intro a b
+  have hchar : ∀ p : (ZMod 2)[X], -p = p := fun p ↦ CharTwo.neg_eq p
+  have h2_zero : (2 : (ZMod 2)[X]) = 0 := CharTwo.two_eq_zero
+  have hxm : (X ^ 3 - 1 : (ZMod 2)[X]) = (X + 1) * (X ^ 2 + X + 1) := by
+    calc
+      (X ^ 3 - 1 : (ZMod 2)[X]) = X ^ 3 + 1 := by rw [sub_eq_add_neg, hchar]
+      _ = (X + 1) * (X ^ 2 + X + 1) - 2 * (X ^ 2 + X) := by ring
+      _ = (X + 1) * (X ^ 2 + X + 1) := by rw [h2_zero, zero_mul, sub_zero]
+  have hx1_mon : (X + 1 : (ZMod 2)[X]).Monic := by
+    rw [← C_1]; exact monic_X_add_C (1 : ZMod 2)
+  have hx2_mon : (X ^ 2 + X + 1 : (ZMod 2)[X]).Monic := by
+    have hmul : ((X + 1) * (X ^ 2 + X + 1) : (ZMod 2)[X]).Monic := by
+      rw [← hxm, ← C_1]; exact monic_X_pow_sub_C (1 : ZMod 2) (by decide)
+    have hlc := hmul.leadingCoeff
+    rw [leadingCoeff_mul, hx1_mon.leadingCoeff, one_mul] at hlc
+    exact hlc
+  have ha_gen : oneGenGenPoly 3 a = X + 1 := by
+    have hd1 : (X + 1 : (ZMod 2)[X]) ∣ oneGenGenPoly 3 a :=
+      dvd_oneGenGenPoly ⟨X ^ 2 + X + 1, hxm⟩ fun i ↦ by fin_cases i; exact ⟨1, by simp [a]⟩
+    have hd2 : oneGenGenPoly 3 a ∣ X + 1 := oneGenGenPoly_dvd_apply 3 a 0
+    exact Polynomial.eq_of_monic_of_associated (monic_oneGenGenPoly 3 a) hx1_mon
+      (associated_of_dvd_dvd hd2 hd1)
+  have hb_gen : oneGenGenPoly 3 b = X ^ 2 + X + 1 := by
+    have hd1 : (X ^ 2 + X + 1 : (ZMod 2)[X]) ∣ oneGenGenPoly 3 b :=
+      dvd_oneGenGenPoly ⟨X + 1, by rw [hxm, mul_comm]⟩
+        fun i ↦ by fin_cases i; exact ⟨1, by simp [b]⟩
+    have hd2 : oneGenGenPoly 3 b ∣ X ^ 2 + X + 1 := oneGenGenPoly_dvd_apply 3 b 0
+    exact Polynomial.eq_of_monic_of_associated (monic_oneGenGenPoly 3 b) hx2_mon
+      (associated_of_dvd_dvd hd2 hd1)
+  have hdeg1 : (X + 1 : (ZMod 2)[X]).natDegree = 1 := by rw [← C_1, natDegree_X_add_C]
+  have hdeg2 : (X ^ 2 + X + 1 : (ZMod 2)[X]).natDegree = 2 := by
+    have hm := natDegree_mul hx1_mon.ne_zero hx2_mon.ne_zero
+    have hdeg3 : (X ^ 3 - 1 : (ZMod 2)[X]).natDegree = 3 := by rw [← C_1, natDegree_X_pow_sub_C]
+    rw [← hxm, hdeg3, hdeg1] at hm; omega
+  have hdim_a : Module.finrank (ZMod 2) (oneGenQCCode 3 a) = 2 := by
+    rw [(finrank_oneGenQCCode 3 a).2, ha_gen, hdeg1]
+  have hdim_b : Module.finrank (ZMod 2) (oneGenQCCode 3 b) = 1 := by
+    rw [(finrank_oneGenQCCode 3 b).2, hb_gen, hdeg2]
+  have hsup : oneGenQCCode 3 a ⊔ oneGenQCCode 3 b = ⊤ := by
+    rw [eq_top_iff]
+    intro c _
+    have hbez : (X : (ZMod 2)[X]) * (X + 1) + (X ^ 2 + X + 1) = 1 := by
+      calc
+        (X : (ZMod 2)[X]) * (X + 1) + (X ^ 2 + X + 1) = 2 * (X ^ 2 + X) + 1 := by ring
+        _ = 1 := by rw [h2_zero, zero_mul, zero_add]
+    set w := qcPolyEquiv (ZMod 2) 3 1 c
+    set c₁ := (qcPolyEquiv (ZMod 2) 3 1).symm ((w 0 * toRm 3 X) • fun i ↦ toRm 3 (a i))
+    set c₂ := (qcPolyEquiv (ZMod 2) 3 1).symm (w 0 • fun i ↦ toRm 3 (b i))
+    have hc₁ : c₁ ∈ oneGenQCCode 3 a := by
+      rw [oneGenQCCode_def, Submodule.mem_map]; refine ⟨_, ?_, rfl⟩
+      change _ ∈ oneGenRmSubmodule 3 a; rw [mem_oneGenRmSubmodule_iff]
+      exact ⟨w 0 * toRm 3 X, rfl⟩
+    have hc₂ : c₂ ∈ oneGenQCCode 3 b := by
+      rw [oneGenQCCode_def, Submodule.mem_map]; refine ⟨_, ?_, rfl⟩
+      change _ ∈ oneGenRmSubmodule 3 b; rw [mem_oneGenRmSubmodule_iff]
+      exact ⟨w 0, rfl⟩
+    have hsum : c₁ + c₂ = c := by
+      apply (qcPolyEquiv (ZMod 2) 3 1).injective
+      rw [map_add]
+      ext i
+      fin_cases i
+      simp only [c₁, c₂, (qcPolyEquiv (ZMod 2) 3 1).apply_symm_apply, Pi.add_apply, Pi.smul_apply,
+        smul_eq_mul, a, b, w]
+      have h1 : toRm 3 (X : (ZMod 2)[X]) * toRm 3 (X + 1) + toRm 3 (X ^ 2 + X + 1) = 1 := by
+        rw [← map_mul (toRm 3), ← map_add (toRm 3), hbez, map_one]
+      calc
+        qcPolyEquiv (ZMod 2) 3 1 c 0 * toRm 3 (X : (ZMod 2)[X]) * toRm 3 (X + 1) +
+            qcPolyEquiv (ZMod 2) 3 1 c 0 * toRm 3 (X ^ 2 + X + 1) =
+            qcPolyEquiv (ZMod 2) 3 1 c 0 *
+              (toRm 3 (X : (ZMod 2)[X]) * toRm 3 (X + 1) + toRm 3 (X ^ 2 + X + 1)) := by ring
+        _ = qcPolyEquiv (ZMod 2) 3 1 c 0 := by rw [h1, mul_one]
+    exact hsum ▸ Submodule.add_mem_sup hc₁ hc₂
+  have hinf : oneGenQCCode 3 a ⊓ oneGenQCCode 3 b = ⊥ := by
+    have hrank := Submodule.finrank_sup_add_finrank_inf_eq (oneGenQCCode 3 a) (oneGenQCCode 3 b)
+    have htop : Module.finrank (ZMod 2) (⊤ : Submodule (ZMod 2) (Fin 3 × Fin 1 → ZMod 2)) = 3 := by
+      rw [finrank_top, Module.finrank_pi_fintype, Fintype.sum_prod_type]; simp
+    rw [hsup, htop, hdim_a, hdim_b] at hrank
+    exact Submodule.finrank_eq_zero.mp (by omega)
+  have hlcp : IsLCP (oneGenQCCode 3 a) (oneGenQCCode 3 b) := by
+    rw [isLCP_def, isCompl_iff, disjoint_iff, codisjoint_iff]
+    exact ⟨hinf, hsup⟩
+  exact ⟨hdim_a, hdim_b, hlcp, fun h ↦ absurd h.1 (by decide)⟩
 
 /-- The joint parameterization `Rm F m × Rm F m →ₗ[F] (Fin 2 → Rm F m)` of two 1-generator 2-QC
 codes `C = ⟨(a₁(x), a₂(x))⟩` and `D = ⟨(b₁(x), b₂(x))⟩`. -/
@@ -459,7 +551,7 @@ theorem range_oneGenTwoJointMap (m : ℕ) (a b : Fin 2 → F[X]) :
   · rintro ⟨u, ⟨r₁, rfl⟩, w, ⟨r₂, rfl⟩, rfl⟩
     exact ⟨(r₁, r₂), rfl⟩
 
-/-- **Proposition 3.6 (`\label{1GLCP}`, `arXiv:2307.05449v1`, Section 3, p. 5)**:
+/-- **Proposition 3.6 (`arXiv:2307.05449v2`, Section 3, p. 5)**:
 Let `C = ⟨(a₁(x), a₂(x))⟩` and `D = ⟨(b₁(x), b₂(x))⟩` be 1-generator 2-QC codes of length `2m`
 over `F`. Then `(C, D)` is an LCP of codes if and only if
 `gcd(a₁(x) b₂(x) - a₂(x) b₁(x), x^m - 1) = 1`. -/

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 This module formalizes the complete characterizations of hypercyclicity and weak mixing for
 backward shifts on the rooted finite-height strip $G_m$ and the unrooted
 finite-height strip $\tilde{G}_m$ over $\ell^p(V, \mu)$ ($1 \le p < \infty$)
-and $c_0(V, \mu)$ (`arXiv:2312.13934v1`, Sections 2–3), together with explicit `Chi^n` and `Par^n`
+and $c_0(V, \mu)$ (`arXiv:2312.13934v2`, Sections 2–3), together with explicit `Chi^n` and `Par^n`
 neighborhood formulas on $G_m$ and concrete non-degenerate intended-domain witnesses on $G_2$ and
 $\tilde{G}_2$. All results are proved under standard Lean axioms.
 
@@ -64,7 +64,7 @@ $\tilde{G}_2$. All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Sections 2–3):
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Sections 2–3):
 
 - Section 3 (`main.tex` lines 528–529, `Chi^n` and `Par^n` on $G_m$):
   `chiPow_rootedStrip_of_le`, `parPow_rootedStrip_shifted_of_le`.

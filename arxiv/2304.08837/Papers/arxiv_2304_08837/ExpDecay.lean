@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 John Cao, Muhammad Umar B. Niazi, Matthieu Barreau, and Karl Henrik Johansson, "Sensor Fault
 Detection and Isolation in Autonomous Nonlinear Systems Using Neural Network-Based Observers",
-arXiv:2304.08837 (v1), https://arxiv.org/abs/2304.08837. Original paper copyright (c) 2023 the
+arXiv:2304.08837 (v2), https://arxiv.org/abs/2304.08837. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -59,7 +59,7 @@ Carathéodory linear error trajectories.
 
 - Paper: John Cao, M. Umar B. Niazi, Matthieu Barreau, and Karl Henrik Johansson,
   "Sensor Fault Detection and Isolation in Autonomous Nonlinear Systems Using Neural Network-Based
-  Observers", `arXiv:2304.08837v1`.
+  Observers", `arXiv:2304.08837v2`.
 - `\label{eq:min_evalue}`: `spectralAbscissaGap`, `spectralAbscissaGap_pos_of_isHurwitzStable`.
 - `\label{lemma:exp_ineq}`: `norm_exp_smul_le_of_diag`,
   `norm_exp_smul_toEuclideanCLM_le_of_diag`, `norm_exp_smul_le_of_real_diag`,

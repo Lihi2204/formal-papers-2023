@@ -1,13 +1,15 @@
 # Set-Valued Analysis of Generalized Barycentric Coordinates and Their Geometric Properties
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Fabio V. Difonzo**, *Set-Valued Analysis of Generalized Barycentric
-Coordinates and Their Geometric Properties* (`arXiv:2306.00710v1`).
+Coordinates and Their Geometric Properties* (`arXiv:2306.00710v2`).
 
 ## Formalization Notes
 
 This document records statement discrepancies, implicit geometric hypotheses, and proof-level notes
 encountered when formalizing Fabio V. Difonzo, *Set-Valued Analysis of Generalized Barycentric
-Coordinates and Their Geometric Properties* (`arXiv:2306.00710v1`,
+Coordinates and Their Geometric Properties* (`arXiv:2306.00710v2`,
 `setValuedAnalysisBC_3.tex`). Every statement-level discrepancy is
 accompanied by a machine-checked counterexample in Lean 4 on genuine polytope carriers satisfying
 the paper's standing assumptions ($d < n$, $\dim \ker \begin{bmatrix} V \\ \mathbf{1}^\top
@@ -20,7 +22,7 @@ the paper's standing assumptions ($d < n$, $\dim \ker \begin{bmatrix} V \\ \math
 ### 1.1 Dependence of the reduced coordinate set $\Gamma(p)$ on the chosen feasible $\tau(p)$
 
 - **Source location**: `setValuedAnalysisBC_3.tex`, Section 2, lines 156–160
-  (`arXiv:2306.00710v1`).
+  (`arXiv:2306.00710v2`).
 - **Source statement**: After defining $\Gamma(p):= \{c \in \mathbb{R}^{n - d - 1}: \tau(p) + N c
   \ge 0\}$ (eq. (2.3)) and $\Lambda(p) := \tau(p) + N \Gamma(p)$ (eq. (2.4)),
   the text states that both $\Lambda(p)$ and $\Gamma(p)$ do not depend on the particular feasible
@@ -52,7 +54,7 @@ the paper's standing assumptions ($d < n$, $\dim \ker \begin{bmatrix} V \\ \math
 ### 1.2 Boundary dimension of $\Lambda(p)$ on non-simplicial facets in dimension $d \ge 3$
 
 - **Source location**: `setValuedAnalysisBC_3.tex`, Section 3, Remark 3.2
-  (line 196, `arXiv:2306.00710v1`).
+  (line 196, `arXiv:2306.00710v2`).
 - **Source statement**: "If $p \in \partial P$ and since facet reducing property is shared by all
   feasible barycentric coordinates, then $\dim \Lambda(p) = 0$."
 - **Note**: By the facet-reducing property, any feasible weight vector for a
@@ -82,7 +84,7 @@ the paper's standing assumptions ($d < n$, $\dim \ker \begin{bmatrix} V \\ \math
 ### 1.3 Invertibility and strict-support hypotheses for stacked simplicial systems
 
 - **Source location**: `setValuedAnalysisBC_3.tex`, Section 3, lines 224–228 and
-  eq. (3.1) (lines 213–223, `arXiv:2306.00710v1`).
+  eq. (3.1) (lines 213–223, `arXiv:2306.00710v2`).
 - **Source statement**: Line 224 states that $\dim \ker \begin{bmatrix} V \\ \mathbf{1}^\top
   \end{bmatrix} = n - d - 1$ alone implies invertibility of $\begin{bmatrix} V \\ \mathbf{1}^\top
   \\ I_i \end{bmatrix}$ for every $i = 1, \dots, n$, and lines 226–227 state $\sigma^i_j(p) \ne 0$
@@ -111,7 +113,7 @@ the paper's standing assumptions ($d < n$, $\dim \ker \begin{bmatrix} V \\ \math
 ### 1.4 Circular zero-set indexing and vertex count of $\Lambda(p)$ (Theorem 3.4 & Abstract)
 
 - **Source location**: `setValuedAnalysisBC_3.tex`, Abstract (line 109) and Section 3,
-  Theorem 3.4 (lines 230–252, `arXiv:2306.00710v1`).
+  Theorem 3.4 (lines 230–252, `arXiv:2306.00710v2`).
 - **Source statement**: The abstract states that $\Lambda(p)$ has at most $n - d - 1$ vertices;
   Theorem 3.4 states that for every $p \in P$, there exists $I(p) \subseteq \{1, \dots, n\}$ with
   $|I(p)| = n - d$ such that the circularly contiguous simplicial vectors $\sigma^i(p) \ge 0$
@@ -153,8 +155,8 @@ the paper's standing assumptions ($d < n$, $\dim \ker \begin{bmatrix} V \\ \math
 ### 1.5 Vertex-ordering assumption in Example 3.5 and prism vertex set in Example 3.7
 
 - **Compiled source locations**:
-  - Example 3.5 (lines 254–271, `arXiv:2306.00710v1`).
-  - Example 3.7 (lines 303–308, `arXiv:2306.00710v1`).
+  - Example 3.5 (lines 254–271, `arXiv:2306.00710v2`).
+  - Example 3.7 (lines 303–308, `arXiv:2306.00710v2`).
 - **Note**:
   1. **Example 3.5 (quadrilateral)**: Assuming only that $v_1, v_2, v_3, v_4 \in \mathbb{R}^2$ are
      in general position and $p \in \mathrm{conv}\{v_1, v_2, v_3\} \cap \mathrm{conv}\{v_1, v_2,
@@ -193,7 +195,7 @@ the paper's standing assumptions ($d < n$, $\dim \ker \begin{bmatrix} V \\ \math
 ### 1.6 Ambient vs. domain-relative Kuratowski–Painlevé semidifferentiability on $\partial P$
 
 - **Source location**: `setValuedAnalysisBC_3.tex`, Section 4, Definition 4.4 and
-  Theorem 4.5 (lines 357–398, `arXiv:2306.00710v1`).
+  Theorem 4.5 (lines 357–398, `arXiv:2306.00710v2`).
 - **Source statement**: Definition 4.4 defines semidifferentiability of $F: X \rightrightarrows
   \mathbb{R}^n$ at $(\bar{x}, \bar{y}) \in \mathrm{Graph}(F)$ on a normed space $X$ by requiring
   existence of the Kuratowski–Painlevé limit of $t_n^{-1}[F(\bar{x} + t_n h_n) - \bar{y}]$ for all
@@ -267,7 +269,7 @@ the paper's standing assumptions ($d < n$, $\dim \ker \begin{bmatrix} V \\ \math
 - **Author**: Fabio V. Difonzo (Istituto per le Applicazioni del Calcolo "Mauro Picone", Consiglio
   Nazionale delle Ricerche, Via G. Amendola 122/I, 70126 Bari, Italy)
 - **Copyright**: Copyright © 2023 Fabio V. Difonzo, retained under the source paper license.
-- **Source**: https://arxiv.org/abs/2306.00710 (`arXiv:2306.00710v1`, `math.MG`, 2023-05-05)
+- **Source**: https://arxiv.org/abs/2306.00710 (`arXiv:2306.00710v2`, `math.MG`, 2023-05-05)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   https://creativecommons.org/licenses/by/4.0/ (legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -277,20 +279,20 @@ the paper's standing assumptions ($d < n$, $\dim \ker \begin{bmatrix} V \\ \math
 - **Modifications / Adaptation Notice**: The Lean 4 files (`Papers/arxiv_2306_00710.lean` and
   `Papers/arxiv_2306_00710/*.lean`), together with `Papers/arxiv_2306_00710/README.md` and
   `## Formalization Notes`, are an AI-generated Lean 4 formalization adapted from
-  `arXiv:2306.00710v1` that translates and formalizes the paper's definitions, theorems, worked
+  `arXiv:2306.00710v2` that translates and formalizes the paper's definitions, theorems, worked
   polytope examples, and proofs (alongside counterexamples and sharp repairs for statement
   discrepancies documented in `## Formalization Notes`). No endorsement by or affiliation with the original
   author or copyright holder is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2306.00710v1` (`setValuedAnalysisBC_3.tex`, Sections 1–5).
+- **Formalized version**: `arXiv:2306.00710v2` (`setValuedAnalysisBC_3.tex`, Sections 1–5).
 - **Coverage**: Every definition, proposition, theorem, corollary, remark, and worked example in
   Sections 2, 3, and 4 is formalized on genuine matrix, convex-polytope, topological, and
   variational-analytic carriers under standard Lean axioms (`propext`, `Classical.choice`,
   `Quot.sound`), with zero custom axioms, zero `megatheorem` imports, and zero unproved conjecture
   hypotheses.
-- **Discrepancies and adjusted formulations**: Source statement discrepancies in `arXiv:2306.00710v1`
+- **Discrepancies and adjusted formulations**: Source statement discrepancies in `arXiv:2306.00710v2`
   (regarding $\tau$-dependence of $\Gamma(p)$, boundary dimension on non-simplicial facets in
   $d \ge 3$, simplicial-system invertibility, circular vertex indexing and extreme-point counts of
   $\Lambda(p)$, worked quadrilateral/prism examples, and boundary vs. interior
@@ -306,9 +308,9 @@ the paper's standing assumptions ($d < n$, $\dim \ker \begin{bmatrix} V \\ \math
 
 ## Section-to-Module Mapping
 
-| Paper section (`arXiv:2306.00710v1`) | Lean module | Main mathematical content |
+| Paper section (`arXiv:2306.00710v2`) | Lean module | Main mathematical content |
 |:--- |:--- |:--- |
-| Umbrella export | `Papers/arxiv_2306_00710.lean` | Re-exports all five modules for `arXiv:2306.00710v1`. |
+| Umbrella export | `Papers/arxiv_2306_00710.lean` | Re-exports all five modules for `arXiv:2306.00710v2`. |
 | Section 2 (`Setting`, lines 122–171) | `Papers/arxiv_2306_00710/Setting.lean` | Stacked system $\begin{bmatrix} V \\ \mathbf{1}^\top \end{bmatrix} w = \begin{bmatrix} p \\ 1 \end{bmatrix}$, vertex polytope $P := \mathrm{conv}\,V$, full-rank equivalences ($\mathrm{aff}\,V = \mathbb{R}^d$, $\mathrm{int}(P) \ne \emptyset$), nullspace matrix $N$, feasible coordinate sets $\Lambda(p) \subseteq [0, 1]^n$ (`Papers.arxiv_2306_00710.gbcSet`) and $\Gamma(p) \subseteq \mathbb{R}^{n - d - 1}$ (`Papers.arxiv_2306_00710.reducedGbcSet`), $\tau$-invariance of $\Lambda(p)$, homeomorphism $\Gamma(p) \simeq_t \Lambda(p)$, exact shift law $\Gamma_{\tau'}(p) = c' + \Gamma_\tau(p)$, and unit-square benchmark. |
 | Section 3 (`Geometric structure of Λ(p) and Γ(p)`, lines 172–253) | `Papers/arxiv_2306_00710/PolytopeStructure.lean` | Polytopality and affine dimension bounds $\le n - d - 1$ for $\Lambda(p)$ and $\Gamma(p)$ (Proposition 3.1, Corollary 3.3), $(n - d)$-vertex Carathéodory representations, facet-reducing property (`Papers.arxiv_2306_00710.facet_reducing_of_supporting_functional`) and boundary zero-dimension theorems vs. 3D pyramid counterexample (Remark 3.2), stacked simplicial systems and four-way invertibility equivalence, extreme-point characterization of $\Lambda(p)$, general-position pentagon disproof (`Papers.arxiv_2306_00710.disproof_thm_LambdaConvVertices`), and repaired simplicial convex-hull theorems (Theorem 3.4). |
 | Section 3 (Examples 3.5–3.6 & lines 254–295, 310–311) | `Papers/arxiv_2306_00710/PlanarExamples.lean` | Affinity, $C^\infty$ smoothness, and shared-face agreement of simplicial coordinates; codimension-one interval formula $\Gamma_\tau(p) = [a, b]$ with $a = 0 \vee b = 0$ at simplicial $\tau$; planar quadrilaterals (Example 3.5); planar pentagon triangular blending (Example 3.6). |

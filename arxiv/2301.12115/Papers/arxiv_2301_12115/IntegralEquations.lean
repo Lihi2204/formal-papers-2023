@@ -51,7 +51,7 @@ closed-form analytic expressions on `[0, 1)`, `[1, 2]`, and `[2, 3]`.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2301.12115v1, Section 3, lines 240–322):
+- `main.tex` (arXiv:2301.12115v2, Section 3, lines 240–322):
   - Section 3.1, Proposition 3 (Equation (11), lines 250–269): `expectedRenyiCount`,
     `expectedRenyiCount_integral_eq`, `integral_renyiCount_eq_expectedRenyiCount`.
   - Section 3.2, Proposition 4 (Equation (12), lines 276–291): `expectedRenyiVectorSum`,

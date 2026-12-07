@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Fabien Le Floc'h,
 "Instabilities of explicit finite difference schemes with ghost points on the diffusion equation",
-arXiv:2308.04629 (v1), https://arxiv.org/abs/2308.04629v1. Original paper copyright (c) 2023 the
+arXiv:2308.04629 (v2), https://arxiv.org/abs/2308.04629v2. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Papers.arxiv_2308_04629.BlackScholesModel
 This module formalizes the ghost-point elimination and operator $\ell^\infty$-norm stability
 characterizations of Section 2 (`explicit_ghost.tex`, lines 105–145) of Fabien Le Floc'h,
 *"Instabilities of explicit finite difference schemes with ghost points on the diffusion equation"*,
-`arXiv:2308.04629v1`.
+`arXiv:2308.04629v2`.
 
 Starting from the uniform spatial grid `uniformGridNode` and explicit Euler tridiagonal stencil
 coefficients `explicitSubDiag`, `explicitDiag`, and `explicitSuperDiag` developed in
@@ -72,7 +72,7 @@ developed in `Papers.arxiv_2308_04629.GhostPointAsymptotics`.
 ## Formalization Notes
 
 See `README.md#formalization-notes` for two statement discrepancies in Section 2 of
-`arXiv:2308.04629v1` verified in this module:
+`arXiv:2308.04629v2` verified in this module:
 1. Row $u$ of $\tilde{A}$ (`explicit_ghost.tex`, line 116) is printed with $\tilde{A}_{u, u} = 1$,
    giving $(I + \tilde{A})_{u, u} = 2$ and $\lVert I + \tilde{A}\rVert_\infty \ge 2 > 1$
    (`two_le_linfty_opNorm_one_add_printedRowU`); setting $\tilde{A}_{i, j} = 0$ on frozen rows

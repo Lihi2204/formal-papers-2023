@@ -1,5 +1,7 @@
 # Optimal Message-Passing with Noisy Beeps (`arXiv:2303.15346`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Peter Davies, *"Optimal Message-Passing with Noisy Beeps"* (`arXiv:2303.15346v1`). Every compiled definition, algorithm, lemma, theorem, and corollary in `main.tex` is formalized in `namespace Papers.arxiv_2303_15346` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorems and zero `sorry` (with one minor typographical slip at `main.tex:517` formally documented, refuted, and repaired in [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution

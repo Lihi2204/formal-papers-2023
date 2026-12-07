@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laszlo E. Szabo, Marton Gomori, Zalan
-   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v1),
-   https://arxiv.org/abs/2309.01928v1. Original paper copyright (c) 2025 the author(s), licensed
+   Gyenis, "Questionable and Unquestionable in Quantum Mechanics", arXiv:2309.01928 (v3),
+   https://arxiv.org/abs/2309.01928v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,11 +19,11 @@ import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
-# Vertex Bundle Projection, Fiber Polytopes, and Continuous Dependence (`arXiv:2309.01928v1`)
+# Vertex Bundle Projection, Fiber Polytopes, and Continuous Dependence (`arXiv:2309.01928v3`)
 
 This module formalizes the first half of Section 3.2 (*The State Space -- Manifold View*) of
 László E. Szabó, Márton Gömöri, and Zalán Gyenis, *Questionable and Unquestionable in Quantum
-Mechanics* (`arXiv:2309.01928v1`):
+Mechanics* (`arXiv:2309.01928v3`):
 
 1. **Canonical standard probability simplex $\Lambda$**: `probSimplex Θ` defined via
    `Convexity.StdSimplex ℝ Θ`, inheriting compactness, closedness, and convexity from `Mathlib` and

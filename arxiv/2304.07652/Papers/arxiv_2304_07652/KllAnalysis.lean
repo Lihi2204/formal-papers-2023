@@ -11,13 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Cslib.Probability.PMF
-public import CslibFrontier.Probability.Azuma
-public import CslibFrontier.Probability.PMF
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Basic.Real.Basic
 public import Papers.arxiv_2304_07652.KllSketch
+import Cslib.Probability.PMF
+import CslibFrontier.Probability.Azuma
+import CslibFrontier.Probability.PMF
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Basic.Real.Basic
 import CslibFrontier.Probability.PMF.Event
 import CslibFrontier.Probability.PMF.EventBind
 import CslibFrontier.Probability.PMF.ToReal
@@ -178,7 +178,7 @@ private def slotOf {L : ℕ} (cap : Fin L → ℕ) (N t : ℕ) (ht : t < totalCo
 
 /-- Uniform distribution over `totalCompactions cap N` independent fair Boolean coins, built as
 a `Cslib.Probability.PMF.seqProcess` so Azuma–Hoeffding applies directly. -/
-@[expose] noncomputable def kllCoinsPMF {L : ℕ} (cap : Fin L → ℕ) (N : ℕ) :
+noncomputable def kllCoinsPMF {L : ℕ} (cap : Fin L → ℕ) (N : ℕ) :
     PMF (Fin (totalCompactions cap N) → Bool) :=
   Cslib.Probability.PMF.seqProcess
     (fun _ _ => Cslib.Probability.PMF.uniformOfFintype Bool)

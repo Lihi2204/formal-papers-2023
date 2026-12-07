@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yael Eisenberg, Itamar Rot, and Muli Safra, "On the Shortest Lattice Vector vs. the Shortest
-Basis", arXiv:2305.19777 (v1), https://arxiv.org/abs/2305.19777v1. Original paper copyright (c) 2023
+Basis", arXiv:2305.19777 (v2), https://arxiv.org/abs/2305.19777v2. Original paper copyright (c) 2023
 Yael Eisenberg, Itamar Rot, and Muli Safra, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 
 This module formalizes Sections 4.1–4.2 (`main.tex:488–572`) and Figure 1 (`draw.tex:1–293`) of
 Yael Eisenberg, Itamar Rot, and Muli Safra, *On the Shortest Lattice Vector vs. the Shortest
-Basis*, `arXiv:2305.19777v1`:
+Basis*, `arXiv:2305.19777v2`:
 - the Section 4.1 failed attempt with `(2, ..., 2, 1)` (`failedAttemptVec`,
   `lqNorm_two_failedAttemptShortVec_lt`);
 - Stage I (`Construction 4.3` `\label{construction: n shorts}` and `Lemma 4.4`), adding `u = (1, σ)`
@@ -37,7 +37,7 @@ Basis*, `arXiv:2305.19777v1`:
 ## Source correspondence
 
 Corresponds to Sections 4.1–4.2 and Figure 1 of `main.tex` and
-`draw.tex` (`arXiv:2305.19777v1`):
+`draw.tex` (`arXiv:2305.19777v2`):
 - `main.tex:514–518` (failed `(2, ..., 2, 1)` attempt): `failedAttemptVec`,
   `failedAttemptShortVec_mem`, `lqNorm_two_failedAttemptShortVec_lt`.
 - `main.tex:548–572` (`\label{construction: n shorts}` and Lemma 4.4): `stageOneVec`,
@@ -47,7 +47,7 @@ Corresponds to Sections 4.1–4.2 and Figure 1 of `main.tex` and
 
 ## Formalization Notes
 
-Minor parameter and proof clarifications in Section 4 of `arXiv:2305.19777v1`:
+Minor parameter and proof clarifications in Section 4 of `arXiv:2305.19777v2`:
 - On `main.tex:583`, the upper bound on `ε` writes `p^q (R^q - p^q) / ((n - 1)(p - 1) + 1)^q`
   (the bound on `ε^q` used on `main.tex:620`), i.e.,
   `0 < ε < p * (R^q - p^q)^(1 / q) / ((n - 1)(p - 1) + 1)`.

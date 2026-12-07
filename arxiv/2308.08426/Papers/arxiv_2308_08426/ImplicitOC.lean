@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Oshin, Hassan Almubarak, Evangelos A.
-   Theodorou, "Differentiable Robust Model Predictive Control", arXiv:2308.08426v2,
-   https://arxiv.org/abs/2308.08426v2. Original paper copyright (c) 2023 the author(s), licensed
+   Theodorou, "Differentiable Robust Model Predictive Control", arXiv:2308.08426v3,
+   https://arxiv.org/abs/2308.08426v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Calculus.Gradient
 Implicit differentiation of parameterized optimal control, singular-Hessian counterexample, and
 Differentiable Optimal Control (DOC) adjoint hypergradient theory from Section 3 and Appendices
 B, D of Oshin, Almubarak, and Theodorou, *Differentiable Robust Model Predictive Control*
-(`arXiv:2308.08426v2`), verified under standard Lean axioms:
+(`arXiv:2308.08426v3`), verified under standard Lean axioms:
 
 1. **Implicit Derivative of Parameterized Optimal Control**: KKT Hessian `ocLagrangianHessianZZ`
    and mixed parameter derivative `ocLagrangianHessianZTheta`, joint $C^1$ smoothness of
@@ -79,7 +79,7 @@ In `sections/3_doc.tex` and
 
 ## Formalization Notes
 
-In `sections/3_doc.tex` (, `arXiv:2308.08426v2`) and
+In `sections/3_doc.tex` (, `arXiv:2308.08426v3`) and
 `supplementary/2_implicit_derivative.tex`:
 - The statement of the implicit derivative proposition omits invertibility of the KKT Hessian
   $\mathcal{L}_{\boldsymbol{z}\boldsymbol{z}}(\boldsymbol{z}^*, \theta)$ (introduced mid-proof in

@@ -46,7 +46,7 @@ uniform compact bounds, and the analyticity on
 $U_0 = \{\mathrm{Re}(s_1) > 1, \mathrm{Re}(s_2) > 1\}$
 and meromorphic continuation to $U_2 = \{\mathrm{Re}(s_1) > 0, \mathrm{Re}(s_2) > 2\}$ of the
 fiber series `fiberSeries` in Eun Hye Lee and Ramin Takloo-Bighash, *A two variable zeta function
-associated to the space of binary forms of degree $d$* (`arXiv:2309.05861v1`), in Lean under
+associated to the space of binary forms of degree $d$* (`arXiv:2309.05861v3`), in Lean under
 standard Lean axioms.
 
 ## Main declarations

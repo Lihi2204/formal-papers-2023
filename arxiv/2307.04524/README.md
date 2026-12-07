@@ -1,5 +1,7 @@
 # Some remarks on expansive mappings in metric spaces (`arXiv:2307.04524`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled source `main.tex` (`arXiv:2307.04524`).
@@ -30,7 +32,7 @@ All references below are to the compiled source `main.tex` (`arXiv:2307.04524`).
 - **Title**: *Some remarks on expansive mappings in metric spaces*
 - **Author(s)**: Ovidiu Popescu, Cristina Maria Pacurar
 - **Copyright**: Copyright © 2023 Ovidiu Popescu, Cristina Maria Pacurar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.04524 (`arXiv:2307.04524`); DOI: https://doi.org/10.37193/CJM.2024.03.11; Carpathian Journal of Mathematics 2024
+- **Source**: https://arxiv.org/abs/2307.04524 (`arXiv:2307.04524v1`); DOI: https://doi.org/10.37193/CJM.2024.03.11; Carpathian Journal of Mathematics 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

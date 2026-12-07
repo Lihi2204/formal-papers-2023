@@ -37,13 +37,13 @@ Risk-Tunable Control Barrier Functions* (`arXiv:2309.10251v1`), built on
 ## Source correspondence
 
 Anchored to `Draft-Safe-RL-Scenario.tex`:
-- Assumption III.1 (`\label{assum:convex}`, `Draft-Safe-RL-Scenario.tex:402–409`):
+- Assumption III.1 (`Draft-Safe-RL-Scenario.tex:402–409`):
   `IsConvexControlDesign`.
 - Remark III.2 (`Draft-Safe-RL-Scenario.tex:412–413`): `remark_ccp_nonconvex`.
-- Definition III.3 (`\label{scn_des}`, `Draft-Safe-RL-Scenario.tex:424–440`):
+- Definition III.3 (`Draft-Safe-RL-Scenario.tex:424–440`):
   `scenarioFeasibleSet`, `IsScenarioFeasible`, `IsScenarioOptimal`,
   `convex_scenarioFeasibleSet`, `isCompact_scenarioFeasibleSet`.
-- Proposition III.4 (`\label{proposition-1}`, `Draft-Safe-RL-Scenario.tex:443–446`, Appendix
+- Proposition III.4 (`Draft-Safe-RL-Scenario.tex:443–446`, Appendix
   `Draft-Safe-RL-Scenario.tex:828–844`): `proposition_1_affine_loss`, `proposition_1`.
 - Sample-complexity bounds (Theorem III.6,
   `Draft-Safe-RL-Scenario.tex:461–463`): `sampleComplexityBoundLiteral`,
@@ -52,8 +52,8 @@ Anchored to `Draft-Safe-RL-Scenario.tex`:
 ## Formalization Notes
 
 - `Draft-Safe-RL-Scenario.tex:462` prints
-  `\frac{2}{\epsilon}\ln\frac{1}{\beta} + 2m + \frac{2m}{\epsilon}\ln\frac{1}{\beta}` with
-  `\ln(1/\beta)` in the third term instead of `\ln(2/\epsilon)` (`\cite{calafiore2006scenario}`).
+  `(2/ε) ln(1/β) + 2m + (2m/ε) ln(1/β)` with `ln(1/β)` in the third term instead of
+  `ln(2/ε)` (Calafiore–Campi, 2006).
 -/
 
 public section
@@ -67,8 +67,8 @@ open scoped ENNReal
 
 section ConvexControlDesign
 
-/-- Assumption `\ref{assum:convex}` (`Draft-Safe-RL-Scenario.tex:402–409`): `U` is convex and
-closed, the cost `C` is convex on `U`, and for each `d ∈ D`, `u ↦ L u d` is continuous and convex
+/-- Assumption III.1 (`Draft-Safe-RL-Scenario.tex:402–409`): `U` is convex and closed,
+the cost `C` is convex on `U`, and for each `d ∈ D`, `u ↦ L u d` is continuous and convex
 on `U`. -/
 def IsConvexControlDesign {U_t D_t : Type*}
     [TopologicalSpace U_t] [AddCommMonoid U_t] [Module ℝ U_t]
@@ -102,7 +102,8 @@ theorem strictConvexOn_sq_norm {E : Type*} [NormedAddCommGroup E] [InnerProductS
   refine ⟨hU, fun u₁ _ u₂ _ hne a b ha hb hab ↦ ?_⟩
   have hdiff_pos : 0 < a * b * ‖u₁ - u₂‖ ^ 2 :=
     mul_pos (mul_pos ha hb) (pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hne)) 2)
-  have hid : a * ‖u₁‖ ^ 2 + b * ‖u₂‖ ^ 2 - ‖a • u₁ + b • u₂‖ ^ 2 = a * b * ‖u₁ - u₂‖ ^ 2 := by
+  have hid :
+      a * ‖u₁‖ ^ 2 + b * ‖u₂‖ ^ 2 - ‖a • u₁ + b • u₂‖ ^ 2 = a * b * ‖u₁ - u₂‖ ^ 2 := by
     have hb_eq : b = 1 - a := eq_sub_of_add_eq' hab
     have hsq1 : ‖a • u₁ + b • u₂‖ ^ 2 =
         a ^ 2 * ‖u₁‖ ^ 2 + 2 * a * b * inner ℝ u₁ u₂ + b ^ 2 * ‖u₂‖ ^ 2 := by
@@ -110,7 +111,8 @@ theorem strictConvexOn_sq_norm {E : Type*} [NormedAddCommGroup E] [InnerProductS
         Real.norm_of_nonneg hb.le, inner_smul_left, inner_smul_right]
       simp only [conj_trivial]
       ring
-    have hsq2 : ‖u₁ - u₂‖ ^ 2 = ‖u₁‖ ^ 2 - 2 * inner ℝ u₁ u₂ + ‖u₂‖ ^ 2 := norm_sub_sq_real u₁ u₂
+    have hsq2 : ‖u₁ - u₂‖ ^ 2 = ‖u₁‖ ^ 2 - 2 * inner ℝ u₁ u₂ + ‖u₂‖ ^ 2 :=
+      norm_sub_sq_real u₁ u₂
     rw [hsq1, hsq2, hb_eq]
     ring
   simp only [smul_eq_mul]
@@ -122,8 +124,9 @@ private lemma dirac_pair_half_apply {α : Type*} [MeasurableSpace α]
       (1 / 2 : ℝ≥0∞) * s.indicator 1 a + (1 / 2 : ℝ≥0∞) * s.indicator 1 b := by
   simp [Measure.dirac_apply' _ hs]
 
-/-- **Remark (`Draft-Safe-RL-Scenario.tex:412–413`)**: even when `IsConvexControlDesign` holds,
-the chance-constrained feasible set `{u | IsCCPFeasible P D L ε U u}` need not be convex. -/
+/-- **Remark III.2 (`Draft-Safe-RL-Scenario.tex:412–413`)**: even when `IsConvexControlDesign`
+holds, the chance-constrained feasible set `{u | IsCCPFeasible P D L ε U u}` need not be
+convex. -/
 theorem remark_ccp_nonconvex :
     ∃ (U D : Set (EuclideanSpace ℝ (Fin 1))) (C : EuclideanSpace ℝ (Fin 1) → ℝ)
       (L : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ)
@@ -149,7 +152,8 @@ theorem remark_ccp_nonconvex :
   have hDesign : IsConvexControlDesign U D C L := by
     refine ⟨convex_controlBox uNeg uPos, isClosed_controlBox uNeg uPos,
       convexOn_const 0 (convex_controlBox uNeg uPos), fun d _ ↦ ⟨?_, ?_⟩⟩
-    · refine ((continuous_const.mul (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0).continuous).add
+    · refine ((continuous_const.mul
+        (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0).continuous).add
         continuous_const).continuousOn
     · refine ⟨convex_controlBox uNeg uPos, fun u₁ _ u₂ _ a b _ _ hab ↦ le_of_eq ?_⟩
       simp only [L, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
@@ -213,7 +217,7 @@ end ConvexControlDesign
 
 section ScenarioProgram
 
-/-- Feasible set of the finite-sample scenario program `RCP^t_N` (`\label{scn_des}`,
+/-- Feasible set of the finite-sample scenario program `RCP^t_N` (Eq. (7),
 `Draft-Safe-RL-Scenario.tex:430–438`), defined on top of `VariationalAnalysis.sampledFeasSet`. -/
 def scenarioFeasibleSet {U_t D_t : Type*} {N : ℕ}
     (U : Set U_t) (L : U_t → D_t → ℝ) (samples : Fin N → D_t) : Set U_t :=
@@ -332,7 +336,7 @@ theorem proposition_1_affine_loss {n m : ℕ}
           b * (-(inner ℝ p (controlAffineStep f g x u₂ d) + q) + (1 - η) * (inner ℝ p x + q)) := by
         ring
 
-/-- **Proposition `\ref{proposition-1}` (`Draft-Safe-RL-Scenario.tex:443–446`)**: for the affine
+/-- **Proposition III.4 (`Draft-Safe-RL-Scenario.tex:443–446`)**: for the affine
 CBF `affineCbf p q` (`Example E1`) and any convex closed admissible set `U` (in particular
 `controlBox uₗ uₕ`) with convex objective `C`, the scenario design problem `RCP^t_N` satisfies
 `IsConvexControlDesign` and has a convex feasible set. -/
@@ -367,13 +371,13 @@ theorem proposition_1 {n m N : ℕ}
 
 end ScenarioProgram
 
-/-! ### 3. Sample-Complexity Lower Bounds (`\ref{thm:num_sample}`) -/
+/-! ### 3. Sample-Complexity Lower Bounds (Theorem III.6) -/
 
 section SampleComplexityBounds
 
-/-- Literally printed sample-complexity lower bound in `\label{thm:num_sample}` and
-`\label{thm:solvability}` (`Draft-Safe-RL-Scenario.tex:462, 495`), containing `\ln(1/\beta)` in the
-third term instead of `\ln(2/\epsilon)`. -/
+/-- Literally printed sample-complexity lower bound in Theorem III.6 and
+Theorem III.8 (`Draft-Safe-RL-Scenario.tex:462, 495`), containing `ln(1/β)` in the
+third term instead of `ln(2/ε)`. -/
 noncomputable def sampleComplexityBoundLiteral (ε β : ℝ) (m : ℕ) : ℝ :=
   2 / ε * Real.log (1 / β) + 2 * (m : ℝ) + 2 * (m : ℝ) / ε * Real.log (1 / β)
 
@@ -390,8 +394,8 @@ theorem sampleComplexityBoundLiteral_apply (ε β : ℝ) (m : ℕ) :
       2 / ε * Real.log (1 / β) + 2 * (m : ℝ) + 2 * (m : ℝ) / ε * Real.log (1 / β) := by
   rfl
 
-/-- Repaired Calafiore–Campi (2006) sample-complexity lower bound with `\ln(2/\epsilon)` in the
-third term (`\cite[Theorem 1]{calafiore2006scenario}`). -/
+/-- Repaired Calafiore–Campi (2006) sample-complexity lower bound with `ln(2/ε)` in the
+third term (Calafiore–Campi, 2006, Theorem 1). -/
 noncomputable def sampleComplexityBoundRepaired (ε β : ℝ) (m : ℕ) : ℝ :=
   2 / ε * Real.log (1 / β) + 2 * (m : ℝ) + 2 * (m : ℝ) / ε * Real.log (2 / ε)
 

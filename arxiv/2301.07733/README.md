@@ -1,12 +1,14 @@
-# Learning-Rate-Free Learning by D-Adaptation (`arXiv:2301.07733v1`)
+# Learning-Rate-Free Learning by D-Adaptation (`arXiv:2301.07733v5`)
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record minor statement discrepancies in `arXiv:2301.07733v1` (`opt2022.tex`) identified during Lean 4 formalization, along with the amended Lean declarations and compiling counterexamples verified under standard Lean axioms.
+The notes below record minor statement discrepancies in `arXiv:2301.07733v5` (`opt2022.tex`) identified during Lean 4 formalization, along with the amended Lean declarations and compiling counterexamples verified under standard Lean axioms.
 
 ### 1. Intermediate Data-Dependent Square-Root Term in Theorem 2
 
-- **Source location**: `arXiv:2301.07733v1`, Theorem 2 (using the regularized step size in Eq. (1)) and its Appendix A restatement and proof.
+- **Source location**: `arXiv:2301.07733v5`, Theorem 2 (using the regularized step size in Eq. (1)) and its Appendix A restatement and proof.
 - **Note**: Theorem 2 modifies the Dual Averaging step size to the regularized form $\gamma_{k+1} = 1 / \sqrt{G^2 + \sum_{i=0}^k \|g_i\|^2}$ (Eq. (1)), so that $1 / \gamma_{t+1} = \sqrt{G^2 + \sum_{k=0}^t \|g_k\|^2}$. In the intermediate data-dependent inequality
   $$f(\hat{x}_t) - f_* \le 16 \frac{\log_{2+}(d_{n+1}/d_0)}{n+1} D \sqrt{\sum_{k=0}^t \|g_k\|^2} \le 16 \frac{D G \log_{2+}(D/d_0)}{\sqrt{n+1}},$$
   the additive $G^2 +$ term under the square root is omitted in the middle expression. When $\|g_k\| \ll G$ over the first $n$ iterations, $\gamma_{k+1} \approx 1/G$ keeps $\hat{x}_t$ near $x_0$, making $f(\hat{x}_t) - f_*$ strictly larger than the unregularized middle expression.
@@ -17,7 +19,7 @@ The notes below record minor statement discrepancies in `arXiv:2301.07733v1` (`o
 
 ### 2. Step Nonnegativity Hypothesis in Lemma 15
 
-- **Source location**: `arXiv:2301.07733v1`, Appendix B, Lemma 15, citing Lemma 4.13 of F. Orabona, *A Modern Introduction to Online Learning* (2019).
+- **Source location**: `arXiv:2301.07733v5`, Appendix B, Lemma 15, citing Lemma 4.13 of F. Orabona, *A Modern Introduction to Online Learning* (2019).
 - **Note**: When quoting Orabona's Lemma 4.13, the hypothesis $a_t \ge 0$ for all $t$ is abbreviated to $a_0 \ge 0$ ("Let $a_t$ be a sequence with $a_0 \ge 0$ and $\phi$ be non-increasing for non-negative values"). Without $a_k \ge 0$ for $1 \le k \le n$, negative increments can move the partial sums $\sum_{i=0}^k a_i$ outside $[0, \infty)$ and violate $\sum_{k=1}^n a_k \phi(\sum_{i=0}^k a_i) \le \int_{a_0}^{\sum_{k=0}^n a_k} \phi(x)\,dx$ even for continuous $\phi$. In addition, Corollary 16 applies Lemma 15 to $\phi(x) = 1/x$, which is non-increasing on $(0, \infty)$ with $a_0 = G^2 > 0$.
 - **Resolution & verification**:
   - **Counterexample**: `Papers.arxiv_2301_07733.exists_counterexample_integral_neg_step` (`GradientDescent.lean`) exhibits $a_0 = 0 \ge 0$, $a_1 = -1$, $n = 1$, and continuous $\phi(x) = \min(0, x)$ (constant $0$ on $[0, \infty)$) for which the sum equals $1$ while the integral equals $1/2$.
@@ -25,7 +27,7 @@ The notes below record minor statement discrepancies in `arXiv:2301.07733v1` (`o
 
 ### 3. Two-Sided Coordinate Magnitude Bound in Proposition 20
 
-- **Source location**: `arXiv:2301.07733v1`, Appendix C, Proposition 20 (Eq. (2)), citing J. Duchi, E. Hazan, and Y. Singer, *Adaptive Subgradient Methods for Online Learning and Stochastic Optimization*, JMLR 12 (2011).
+- **Source location**: `arXiv:2301.07733v5`, Appendix C, Proposition 20 (Eq. (2)), citing J. Duchi, E. Hazan, and Y. Singer, *Adaptive Subgradient Methods for Online Learning and Stochastic Optimization*, JMLR 12 (2011).
 - **Note**: Proposition 20 writes the coordinate condition as one-sided $G \ge g_{ij}$ rather than two-sided $|g_{ij}| \le G$ (equivalently $\|g_i\|_\infty \le G$, matching $G_\infty = \max_x \|\nabla f(x)\|_\infty$ in Theorem 4). Under one-sided $g_{ij} \le G$, large negative coordinates make $g_{ij}^2$ arbitrarily large and violate Eq. (2).
 - **Resolution & verification**:
   - **Counterexample**: `Papers.arxiv_2301_07733.exists_counterexample_coord_bound_one_sided` (`CoordinateAdaGrad.lean`) refutes the one-sided hypothesis at $p = 1$, $n = 0$, $G = 1$, $g_0 = (-2)$.
@@ -34,7 +36,7 @@ The notes below record minor statement discrepancies in `arXiv:2301.07733v1` (`o
 
 ### 4. Initial Condition in Lemma 25 and $\sqrt{\beta_2}$ Prefactor in Appendix F
 
-- **Source location**: `arXiv:2301.07733v1`, Appendix F, Lemma 25 and the Adam EMA weight derivation in Appendix F.
+- **Source location**: `arXiv:2301.07733v5`, Appendix F, Lemma 25 and the Adam EMA weight derivation in Appendix F.
 - **Discrepancies**:
   1. In Lemma 25, for sequences $u_{k+1} = u_k + c^{-k} g_k$ and $\hat{u}_{k+1} = c \hat{u}_k + (1 - c) g_k$ ($c > 0$), the identity $\hat{u}_{k+1} = c^k (1 - c) u_{k+1}$ at $k = 0$ expands to $c \hat{u}_0 + (1 - c) g_0 = (1 - c)(u_0 + g_0)$, which holds if and only if $c \hat{u}_0 = (1 - c) u_0$ rather than $\hat{u}_0 = (1 - c) u_0$. For zero initialization $u_0 = \hat{u}_0 = 0$ (used throughout Algorithm 5 and Appendix F), both conditions coincide.
   2. In Appendix F, $\hat{s}_{k+1} = \beta_2^{k/2} (1 - \sqrt{\beta_2}) s_{k+1}$ gives $\sqrt{\beta_2}\,\hat{s}_k = \beta_2^{k/2} (1 - \sqrt{\beta_2}) s_k$ at index $k$ (for all $k \ge 0$ since $s_0 = \hat{s}_0 = 0$). Applying the index-$(k+1)$ exponent to $s_k$ omits one factor of $\sqrt{\beta_2}$, so the exact accumulator and candidate identities carry a constant factor of $\sqrt{\beta_2}$:
@@ -48,14 +50,14 @@ The notes below record minor statement discrepancies in `arXiv:2301.07733v1` (`o
 - **Title**: *Learning-Rate-Free Learning by D-Adaptation*
 - **Author(s)**: Aaron Defazio, Konstantin Mishchenko
 - **Copyright**: Copyright © 2023 Aaron Defazio, Konstantin Mishchenko (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.07733 (`arXiv:2301.07733v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2301.07733 (`arXiv:2301.07733v5`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Summary
 
-This directory formalizes the mathematical theory, algorithms, convergence rates, and derivations in `arXiv:2301.07733v1` (`opt2022.tex`). Every declaration lives in `namespace Papers.arxiv_2301_07733` and is verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems or custom axioms.
+This directory formalizes the mathematical theory, algorithms, convergence rates, and derivations in `arXiv:2301.07733v5` (`opt2022.tex`). Every declaration lives in `namespace Papers.arxiv_2301_07733` and is verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems or custom axioms.
 
 - **Formalized mathematical content**: Sections 1–4, Section 6 (*Machine Learning Applications*: Algorithm 4, Algorithm 5), Appendix A (*Core Theory*), Appendix B (*Gradient Descent Variant*), Appendix C (*Coordinate-wise setting*), Appendix E (*Additional notes*: Theorem 24 and Subsection E.1 on the tighter hyper-gradient lower bound), and Appendix F (*Adam Derivation*).
 - **Empirical / survey sections without mathematical theorems**: Section 5 (*Related Work*) surveys prior step-size literature, while Section 7 (*Experimental Results*) and Appendix D (*Parameter settings*) consist solely of empirical LIBSVM/deep-learning benchmark curves and hyperparameter tables.

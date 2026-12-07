@@ -25,12 +25,11 @@ import Mathlib.Geometry.Euclidean.Volume.Basic
 # Mixed Raviart–Thomas Scheme for the PME: Formulations, Conservation, Energy Stability & CFL
 
 Semi-discrete and fully discrete mixed $P_0 \times RT_0$ finite element schemes for the porous
-medium equation in potential-velocity form (`\eqref{m:space}`, `\eqref{m:fd}`), static
-condensation (`\eqref{m:Keqn}`), mass conservation and discrete energy dissipation
-(`\label{m:massenergythm}`), and positivity preservation under the CFL time-step condition
-(`\label{cfl}`) from Arjun Vijaywargiya and Guosheng Fu, *Two Finite Element Approaches for the
-Porous Medium Equation that are Positivity Preserving and Energy Stable* (`arXiv:2303.14216`,
-`main.tex`).
+medium equation in potential-velocity form ((28), (30)), static condensation ((41)), mass
+conservation and discrete energy dissipation (Theorem 3.1), and positivity preservation under the
+CFL time-step condition (Theorem 3.2, (40)) from Arjun Vijaywargiya and Guosheng Fu, *Two Finite
+Element Approaches for the Porous Medium Equation that are Positivity Preserving and Energy Stable*
+(`arXiv:2303.14216v1`, `main.tex`).
 
 ## Main declarations
 
@@ -41,23 +40,30 @@ Porous Medium Equation that are Positivity Preserving and Energy Stable* (`arXiv
   `mass_eq_of_isSemiDiscreteMixedRT0`,
   `discreteMixedEnergy`, `discreteMixedEnergy_eq_sum`,
   `discreteMixedEnergy_eq_setIntegral`.
-- **Fully discrete scheme & static condensation**: `IsMixedRT0Step`,
+- **Fully discrete scheme & static condensation**: `IsMixedRT0Step`, `IsMixedRT0Seq`,
+  `isMixedRT0Seq_mem_p0Space`,
   `p0ElemVal_mu_eq_pmePressure_of_isMixedRT0Step`,
   `elem_mass_eqn_of_isMixedRT0Step`,
   `elemVal_eq_of_isMixedRT0Step`, `mixedGradDiv_rt0Basis_right`,
   `totalEdgeWeight_mul_edgeFlux_eq_of_isMixedRT0Step`.
-- **Mass conservation & energy dissipation (`\label{m:massenergythm}`)**:
-  `mass_conservation_of_isMixedRT0Step`,
+- **Mass conservation & energy dissipation (Theorem 3.1)**:
+  `mass_conservation_of_isMixedRT0Step`, `mass_conservation_seq_of_isMixedRT0Seq`,
   `exists_mixedEnergyDensity_taylor`, `mixedEnergyDensity_sub_le`,
   `energy_dissipation_eq_of_isMixedRT0Step`,
   `energy_dissipation_taylor_eq_of_isMixedRT0Step`,
   `energy_dissipation_of_isMixedRT0Step`,
   `energy_dissipation_of_isMixedRT0Step_edges`,
   `energy_dissipation_nonpos_of_isMixedRT0Step`,
-  `energy_dissipation_nonpos_of_isMixedRT0Step_of_cfl`.
-- **CFL positivity preservation (`\label{cfl}`)**: `SatisfiesMixedCFL`,
+  `energy_dissipation_nonpos_of_isMixedRT0Step_of_cfl`,
+  `energy_dissipation_seq_of_isMixedRT0Seq`,
+  `energy_dissipation_seq_of_isMixedRT0Seq_edges`,
+  `energy_antitone_seq_of_isMixedRT0Seq`,
+  `energy_antitone_seq_of_isMixedRT0Seq_of_cfl`.
+- **CFL positivity preservation (Theorem 3.2, (40))**: `SatisfiesMixedCFL`,
   `elemVal_nonneg_of_isMixedRT0Step_of_cfl`,
-  `nonneg_of_isMixedRT0Step_of_cfl`.
+  `nonneg_of_isMixedRT0Step_of_cfl`,
+  `elemVal_nonneg_seq_of_isMixedRT0Seq_of_cfl`,
+  `nonneg_seq_of_isMixedRT0Seq_of_cfl`.
 
 ## Source correspondence
 
@@ -76,7 +82,7 @@ Porous Medium Equation that are Positivity Preserving and Energy Stable* (`arXiv
   $U(\rho) = \rho^m/(m - 1)$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_14216
 
@@ -90,7 +96,7 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin 2))}
 namespace SimplicialMesh
 
 /-- Exact broken $L^2(\Omega)$ velocity pairing
-`∑ K ∈ mesh.elems, ∫ x in K.closedSimplex, ⟪u x, v x⟫` used in `\eqref{m:sd3}`. -/
+`∑ K ∈ mesh.elems, ∫ x in K.closedSimplex, ⟪u x, v x⟫` used in Section 3, Eq. (28c). -/
 noncomputable def exactVelMass (mesh : SimplicialMesh Ω)
     (u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ K ∈ mesh.elems, ∫ x in K.closedSimplex, ⟪u x, v x⟫
@@ -98,24 +104,25 @@ noncomputable def exactVelMass (mesh : SimplicialMesh Ω)
 /-- Definitional unfolding of `SimplicialMesh.exactVelMass`. -/
 theorem exactVelMass_def (mesh : SimplicialMesh Ω)
     (u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
-    mesh.exactVelMass u v = ∑ K ∈ mesh.elems, ∫ x in K.closedSimplex, ⟪u x, v x⟫ := rfl
+    mesh.exactVelMass u v = ∑ K ∈ mesh.elems, ∫ x in K.closedSimplex, ⟪u x, v x⟫ := by rfl
 
 /-- `mesh.exactVelMass` is symmetric in `u` and `v`. -/
 theorem exactVelMass_comm (mesh : SimplicialMesh Ω)
     (u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     mesh.exactVelMass u v = mesh.exactVelMass v u := by
-  simp_rw [exactVelMass_def, real_inner_comm]
+  simp_rw [mesh.exactVelMass_def, real_inner_comm]
 
 /-- `mesh.exactVelMass u u` is always nonnegative. -/
 theorem exactVelMass_self_nonneg (mesh : SimplicialMesh Ω)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
-    0 ≤ mesh.exactVelMass u u :=
-  Finset.sum_nonneg fun K _ ↦
+    0 ≤ mesh.exactVelMass u u := by
+  rw [mesh.exactVelMass_def]
+  exact Finset.sum_nonneg fun K _ ↦
     setIntegral_nonneg K.measurableSet_closedSimplex fun _ _ ↦ real_inner_self_nonneg
 
 end SimplicialMesh
 
-/-- Semi-discrete mixed $P_0 \times RT_0$ scheme `\eqref{m:space}` on a 2D conforming mesh:
+/-- Semi-discrete mixed $P_0 \times RT_0$ scheme (Section 3, Eq. (28)) on a 2D conforming mesh:
 `(ρ t, μ t, vel t) ∈ Q_h × Q_h × V_h` for `t ≥ 0`, element densities `t ↦ p0ElemVal K (ρ t)`
 are differentiable on `(0, ∞)`, and the mixed continuity, Darcy, and pressure equations hold for
 every `t > 0`. -/
@@ -146,15 +153,14 @@ theorem isSemiDiscreteMixedRT0_iff (mesh : SimplicialMesh Ω) (m : ℝ)
       (∀ t, 0 < t → ∀ v ∈ mesh.rt0Space,
         mesh.exactVelMass (vel t) v - mesh.mixedGradDiv (μ t) v = 0) ∧
       ∀ t, 0 < t → ∀ r ∈ mesh.p0Space,
-        mesh.mixedMass (fun x ↦ μ t x - PorousMedium.pmePressure m (ρ t x)) r = 0 :=
-  Iff.rfl
+        mesh.mixedMass (fun x ↦ μ t x - PorousMedium.pmePressure m (ρ t x)) r = 0 := by rfl
 
 /-- Element value of the pointwise time derivative equals the time derivative of `p0ElemVal`. -/
 theorem p0ElemVal_timeDeriv_eq_deriv_p0ElemVal
     (K : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
     (ρ : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ) (t : ℝ) :
-    p0ElemVal K (fun x ↦ deriv (fun s ↦ ρ s x) t) = deriv (fun s ↦ p0ElemVal K (ρ s)) t :=
-  rfl
+    p0ElemVal K (fun x ↦ deriv (fun s ↦ ρ s x) t) = deriv (fun s ↦ p0ElemVal K (ρ s)) t := by
+  simp_rw [p0ElemVal_def]
 
 /-- Pointwise time derivative of `ρ` belongs to `mesh.p0Space` at every `t > 0`. -/
 theorem timeDeriv_mem_p0Space_of_p0Space (mesh : SimplicialMesh Ω)
@@ -164,14 +170,15 @@ theorem timeDeriv_mem_p0Space_of_p0Space (mesh : SimplicialMesh Ω)
   rw [mesh.mem_p0Space_iff]
   refine ⟨fun x hx ↦ ?_, fun K hK ↦ ⟨deriv (fun s ↦ p0ElemVal K (ρ s)) t, fun x hx ↦ ?_⟩⟩
   · have hev : (fun s ↦ ρ s x) =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) :=
-      Filter.Eventually.mono (Ioi_mem_nhds ht) fun s hs ↦ (hρ s hs.le).1 x hx
+      Filter.Eventually.mono (Ioi_mem_nhds ht) fun s hs ↦
+        ((mesh.mem_p0Space_iff _).mp (hρ s hs.le)).1 x hx
     rw [hev.deriv_eq, deriv_const']
   · have hev : (fun s ↦ ρ s x) =ᶠ[𝓝 t] fun s ↦ p0ElemVal K (ρ s) :=
       Filter.Eventually.mono (Ioi_mem_nhds ht) fun s hs ↦
         mesh.eq_p0ElemVal_of_mem_p0Space (hρ s hs.le) hK hx
     exact hev.deriv_eq
 
-/-- Integral form of `mesh.mixedMass _ q` for the time derivative of `ρ` in `\eqref{m:sd2}`. -/
+/-- Integral form of `mesh.mixedMass _ q` for the time derivative of `ρ` in Section 3, Eq. (28a). -/
 theorem mixedMass_timeDeriv_eq_sum_integrals (mesh : SimplicialMesh Ω)
     {ρ : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ} (hρ : ∀ t, 0 ≤ t → ρ t ∈ mesh.p0Space)
     {t : ℝ} (ht : 0 < t) {q : EuclideanSpace ℝ (Fin 2) → ℝ} (hq : q ∈ mesh.p0Space) :
@@ -227,8 +234,9 @@ theorem hasDerivAt_mixedMass_oneP0_zero_of_isSemiDiscreteMixedRT0 (mesh : Simpli
     simp_rw [mesh.mixedMass_def]
     refine HasDerivAt.fun_sum fun K hK ↦ ?_
     have hK_diff : HasDerivAt (fun s ↦ p0ElemVal K (ρ s))
-        (p0ElemVal K (fun x ↦ deriv (fun s ↦ ρ s x) t)) t :=
-      (hsol.2.1 K hK t ht).hasDerivAt
+        (p0ElemVal K (fun x ↦ deriv (fun s ↦ ρ s x) t)) t := by
+      rw [p0ElemVal_timeDeriv_eq_deriv_p0ElemVal]
+      exact (hsol.2.1 K hK t ht).hasDerivAt
     exact ((hK_diff.mul_const (p0ElemVal K mesh.oneP0)).const_mul K.volume).congr_deriv
       (by ring)
   rwa [hsd2] at hsum
@@ -270,6 +278,7 @@ theorem p0ElemVal_mu_eq_pmePressure_of_isSemiDiscreteMixedRT0 (mesh : Simplicial
   rw [mesh.mixedMass_p0Basis_right _ hK, mul_eq_zero] at heq
   have hzero := heq.resolve_left K.volume_pos.ne'
   rw [p0ElemVal_def] at hzero
+  rw [p0ElemVal_def, p0ElemVal_def]
   exact sub_eq_zero.mp hzero
 
 /-- Discrete physical energy $\mathcal{M}_h(U(\rho_h), 1)$ with
@@ -282,7 +291,7 @@ noncomputable def discreteMixedEnergy (mesh : SimplicialMesh Ω) (m : ℝ)
 theorem discreteMixedEnergy_def (mesh : SimplicialMesh Ω) (m : ℝ)
     (ρ : EuclideanSpace ℝ (Fin 2) → ℝ) :
     discreteMixedEnergy mesh m ρ =
-      mesh.mixedMass (fun x ↦ mixedEnergyDensity m (ρ x)) mesh.oneP0 := rfl
+      mesh.mixedMass (fun x ↦ mixedEnergyDensity m (ρ x)) mesh.oneP0 := by rfl
 
 /-- Element-sum expansion of `discreteMixedEnergy`. -/
 theorem discreteMixedEnergy_eq_sum (mesh : SimplicialMesh Ω) (m : ℝ)
@@ -302,7 +311,8 @@ theorem discreteMixedEnergy_eq_setIntegral (mesh : SimplicialMesh Ω) {m : ℝ} 
     rw [mesh.mem_p0Space_iff]
     refine ⟨fun x hx ↦ ?_, fun K hK ↦
       ⟨mixedEnergyDensity m (p0ElemVal K ρ), fun x hx ↦ ?_⟩⟩
-    · rw [hρ.1 x hx, mixedEnergyDensity_def, Real.zero_rpow hm0, zero_div]
+    · rw [((mesh.mem_p0Space_iff _).mp hρ).1 x hx, mixedEnergyDensity_def,
+        Real.zero_rpow hm0, zero_div]
     · rw [mesh.eq_p0ElemVal_of_mem_p0Space hρ hK hx]
   exact (discreteMixedEnergy_def mesh m ρ).trans (mixedMass_oneP0_eq_setIntegral mesh hp0)
 
@@ -312,8 +322,8 @@ section FullyDiscreteScheme
 
 variable {Ω : Set (EuclideanSpace ℝ (Fin 2))}
 
-/-- One step of the fully discrete mixed $P_0 \times RT_0$ scheme `\eqref{m:fd}`
-(`\eqref{m:fd2}`–`\eqref{m:fd1}`). -/
+/-- One step of the fully discrete mixed $P_0 \times RT_0$ scheme (Section 3, Eq. (30),
+(30a)–(30c)). -/
 def IsMixedRT0Step (mesh : SimplicialMesh Ω) (m Δt : ℝ)
     (ρPrev ρNext μNext : EuclideanSpace ℝ (Fin 2) → ℝ)
     (velNext : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) : Prop :=
@@ -341,10 +351,35 @@ theorem isMixedRT0Step_iff (mesh : SimplicialMesh Ω) (m Δt : ℝ)
       (∀ v ∈ mesh.rt0Space,
         mesh.velMass velNext v - mesh.mixedGradDiv μNext v = 0) ∧
       ∀ r ∈ mesh.p0Space,
-        mesh.mixedMass (fun x ↦ μNext x - PorousMedium.pmePressure m (ρNext x)) r = 0 :=
-  Iff.rfl
+        mesh.mixedMass (fun x ↦ μNext x - PorousMedium.pmePressure m (ρNext x)) r = 0 := by rfl
 
-/-- Static elimination of potential (`\eqref{m:fd1}` tested on `mesh.p0Basis K`):
+/-- `ℕ`-indexed sequence of iterates `(ρ n, μ n, vel n)_{n : ℕ}` of the fully discrete mixed
+$P_0 \times RT_0$ scheme starting from `ρ 0 ∈ mesh.p0Space`, where each transition `n ↦ n + 1`
+satisfies `IsMixedRT0Step mesh m Δt (ρ n) (ρ (n + 1)) (μ (n + 1)) (vel (n + 1))`. -/
+def IsMixedRT0Seq (mesh : SimplicialMesh Ω) (m Δt : ℝ)
+    (ρ μ : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ)
+    (vel : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) : Prop :=
+  ρ 0 ∈ mesh.p0Space ∧
+  ∀ n : ℕ, IsMixedRT0Step mesh m Δt (ρ n) (ρ (n + 1)) (μ (n + 1)) (vel (n + 1))
+
+/-- Characterization of `IsMixedRT0Seq`. -/
+@[grind =]
+theorem isMixedRT0Seq_iff (mesh : SimplicialMesh Ω) (m Δt : ℝ)
+    (ρ μ : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ)
+    (vel : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
+    IsMixedRT0Seq mesh m Δt ρ μ vel ↔
+      ρ 0 ∈ mesh.p0Space ∧
+      ∀ n : ℕ, IsMixedRT0Step mesh m Δt (ρ n) (ρ (n + 1)) (μ (n + 1)) (vel (n + 1)) := by rfl
+
+/-- Every iterate `ρ n` of a mixed $P_0 \times RT_0$ sequence lies in `mesh.p0Space`. -/
+theorem isMixedRT0Seq_mem_p0Space {mesh : SimplicialMesh Ω} {m Δt : ℝ}
+    {ρ μ : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ}
+    {vel : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (hseq : IsMixedRT0Seq mesh m Δt ρ μ vel) : ∀ n : ℕ, ρ n ∈ mesh.p0Space
+  | 0 => hseq.1
+  | n + 1 => (hseq.2 n).2.1
+
+/-- Static elimination of potential (Eq. (30c) tested on `mesh.p0Basis K`):
 `p0ElemVal K μNext = PorousMedium.pmePressure m (p0ElemVal K ρNext)` for all `K ∈ mesh.elems`. -/
 theorem p0ElemVal_mu_eq_pmePressure_of_isMixedRT0Step (mesh : SimplicialMesh Ω)
     {m Δt : ℝ} {ρPrev ρNext μNext : EuclideanSpace ℝ (Fin 2) → ℝ}
@@ -356,10 +391,10 @@ theorem p0ElemVal_mu_eq_pmePressure_of_isMixedRT0Step (mesh : SimplicialMesh Ω)
   rw [mesh.mixedMass_p0Basis_right _ hK, mul_eq_zero] at heq
   have hzero := heq.resolve_left K.volume_pos.ne'
   rw [p0ElemVal_def] at hzero
+  rw [p0ElemVal_def, p0ElemVal_def]
   exact sub_eq_zero.mp hzero
 
-/-- Elementwise mass balance `\eqref{m:Keqn}` obtained by testing `\eqref{m:fd2}` against
-`mesh.p0Basis K`. -/
+/-- Elementwise mass balance Eq. (41) obtained by testing Eq. (30a) against `mesh.p0Basis K`. -/
 theorem elem_mass_eqn_of_isMixedRT0Step (mesh : SimplicialMesh Ω)
     {m Δt : ℝ} {ρPrev ρNext μNext : EuclideanSpace ℝ (Fin 2) → ℝ}
     {velNext : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
@@ -374,7 +409,7 @@ theorem elem_mass_eqn_of_isMixedRT0Step (mesh : SimplicialMesh Ω)
   convert heq using 2
   ring
 
-/-- Explicit elementwise update formula solved from `\eqref{m:Keqn}` (`Δt ≠ 0`). -/
+/-- Explicit elementwise update formula solved from Eq. (41) (`Δt ≠ 0`). -/
 theorem elemVal_eq_of_isMixedRT0Step (mesh : SimplicialMesh Ω)
     {m Δt : ℝ} (hdt : Δt ≠ 0) {ρPrev ρNext μNext : EuclideanSpace ℝ (Fin 2) → ℝ}
     {velNext : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
@@ -429,7 +464,7 @@ theorem mixedGradDiv_rt0Basis_right (mesh : SimplicialMesh Ω)
   refine Finset.sum_congr ?_ fun _ _ ↦ rfl
   ext K; simp [mesh.mem_edgeElems_iff]
 
-/-- Static condensation of the interior-edge velocity flux (`\eqref{m:fd3}` tested on
+/-- Static condensation of the interior-edge velocity flux (Eq. (30b) tested on
 `mesh.rt0Basis e₀`):
 `mesh.totalEdgeWeight e₀ * mesh.edgeFlux e₀ velNext =
 ∑ K ∈ mesh.edgeElems e₀, mesh.edgeRelSign K e₀ * p0ElemVal K μNext`. -/
@@ -457,8 +492,8 @@ section MassConservationAndEnergyDissipation
 
 variable {Ω : Set (EuclideanSpace ℝ (Fin 2))}
 
-/-- Discrete mass conservation (`\eqref{m:masscon}`, `\label{m:massenergythm}`): any step of
-`\eqref{m:fd}` with `0 < Δt` conserves total discrete mass:
+/-- Discrete mass conservation (Theorem 3.1, Eq. (35a)): any step of
+Eq. (30) with `0 < Δt` conserves total discrete mass:
 `mesh.mixedMass ρNext mesh.oneP0 = mesh.mixedMass ρPrev mesh.oneP0`. -/
 theorem mass_conservation_of_isMixedRT0Step (mesh : SimplicialMesh Ω)
     {m Δt : ℝ} (hdt : 0 < Δt) {ρPrev ρNext μNext : EuclideanSpace ℝ (Fin 2) → ℝ}
@@ -474,7 +509,7 @@ theorem mass_conservation_of_isMixedRT0Step (mesh : SimplicialMesh Ω)
   have hdiff := heq.resolve_left (inv_ne_zero hdt.ne')
   linarith
 
-/-- Pointwise Taylor expansion (`\eqref{m:taylorexp}`) for the physical energy density
+/-- Pointwise Taylor expansion (Eq. (38)) for the physical energy density
 $U(\rho) = \rho^m / (m - 1)$ with `1 < m` and `0 ≤ a, b`:
 `U'(a) * (a - b) = U(a) - U(b) + (1 / 2) * (m * ξ ^ (m - 2)) * (a - b)^2`
 for some intermediate point `ξ ∈ Set.uIcc a b` (`0 ≤ ξ`, and `0 < ξ` whenever `a ≠ b`). -/
@@ -491,8 +526,9 @@ theorem exists_mixedEnergyDensity_taylor {m : ℝ} (hm : 1 < m) {a b : ℝ}
   have hm0 : 0 ≤ m := (zero_lt_one.trans hm).le
   have hm1 : 0 ≤ m - 1 := (sub_pos.mpr hm).le
   have hφ_cont : Continuous φ := by
-    have hU : Continuous (mixedEnergyDensity m) :=
-      (continuous_id.rpow_const fun _ ↦ Or.inr hm0).div_const (m - 1)
+    have hU : Continuous (mixedEnergyDensity m) := by
+      simp only [funext (mixedEnergyDensity_def m)]
+      exact (continuous_id.rpow_const fun _ ↦ Or.inr hm0).div_const (m - 1)
     have hUp : Continuous (PorousMedium.pmePressure m) :=
       continuous_const.mul (continuous_id.rpow_const fun _ ↦ Or.inr hm1)
     exact (hU.sub continuous_const).sub (hUp.mul (continuous_id.sub continuous_const))
@@ -557,9 +593,8 @@ theorem mixedEnergyDensity_sub_le {m : ℝ} (hm : 1 < m) {a b : ℝ} (ha : 0 ≤
     mul_nonneg (mul_nonneg (by positivity) (mul_nonneg hm0 (Real.rpow_nonneg hξ0 _))) (sq_nonneg _)
   linarith
 
-/-- Variational flux-dissipation identity combining `\eqref{m:fd2}` (`q = μNext`), `\eqref{m:fd3}`
-(`v = rt0FluxEquiv.symm (edgeUpwindDensity * edgeFlux)`), `\eqref{m:Aequality}`, and
-`\eqref{m:velmassml}`:
+/-- Variational flux-dissipation identity combining Eq. (30a) (`q = μNext`), Eq. (30b)
+(`v = rt0FluxEquiv.symm (edgeUpwindDensity * edgeFlux)`), Eq. (36), and Eq. (37):
 `mesh.mixedMass (fun x ↦ ρNext x - ρPrev x) μNext =
 -Δt * ∑ e ∈ mesh.interiorEdges,
   mesh.totalEdgeWeight e * mesh.edgeUpwindDensity velNext ρPrev e * mesh.edgeFlux e velNext ^ 2`. -/
@@ -626,7 +661,7 @@ theorem energy_dissipation_eq_of_isMixedRT0Step (mesh : SimplicialMesh Ω)
     ← hmain, hsum_mu, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun K _ ↦ by ring
 
-/-- Exact intermediate-point Taylor energy dissipation identity (`\eqref{m:taylorexp}`):
+/-- Exact intermediate-point Taylor energy dissipation identity (Eq. (38)):
 assuming `1 < m`, `0 < Δt`, and nonnegative `ρPrev, ρNext`, there exist intermediate values
 `ξ K ∈ Set.uIcc (p0ElemVal K ρNext) (p0ElemVal K ρPrev)` (`0 ≤ ξ K`) such that
 `discreteMixedEnergy mesh m ρNext - discreteMixedEnergy mesh m ρPrev =
@@ -669,7 +704,7 @@ theorem energy_dissipation_taylor_eq_of_isMixedRT0Step (mesh : SimplicialMesh Ω
     congr 1
     linarith [hspec.2.2.2]
 
-/-- Discrete energy dissipation inequality (`\eqref{m:energydiss}`, `\label{m:massenergythm}`):
+/-- Discrete energy dissipation inequality (Theorem 3.1, Eq. (35b)):
 under `1 < m`, `0 < Δt`, and elementwise nonnegativity of `ρPrev, ρNext`,
 `discreteMixedEnergy mesh m ρNext - discreteMixedEnergy mesh m ρPrev ≤
 -Δt * ∑ e ∈ mesh.interiorEdges,
@@ -694,7 +729,7 @@ theorem energy_dissipation_of_isMixedRT0Step (mesh : SimplicialMesh Ω)
       (sub_nonneg.mpr (mixedEnergyDensity_sub_le hm (hNext K hK) (hPrev K hK)))
   linarith
 
-/-- Full-edge-sum form of `\eqref{m:energydiss}` summing over `mesh.edges` (boundary edges vanish
+/-- Full-edge-sum form of Eq. (35b) summing over `mesh.edges` (boundary edges vanish
 because `edgeFlux e velNext = 0`). -/
 theorem energy_dissipation_of_isMixedRT0Step_edges (mesh : SimplicialMesh Ω)
     {m Δt : ℝ} (hm : 1 < m) (hdt : 0 < Δt) {ρPrev ρNext μNext : EuclideanSpace ℝ (Fin 2) → ℝ}
@@ -745,7 +780,7 @@ private lemma edgeUpwindDensity_nonneg (mesh : SimplicialMesh Ω)
   · rw [FiniteElement.upwindTrace_of_neg (not_le.mp hfl)]
     exact hρ _ (edgeNeighbor_mem_elems mesh hKm e)
 
-/-- Energy monotonicity on 2D Delaunay triangulations (`\label{m:massenergythm}`): under
+/-- Energy monotonicity on 2D Delaunay triangulations (Theorem 3.1): under
 `mesh.IsDelaunay`, `1 < m`, `0 < Δt`, and elementwise nonnegativity of `ρPrev, ρNext`, discrete
 physical energy is nonincreasing:
 `discreteMixedEnergy mesh m ρNext ≤ discreteMixedEnergy mesh m ρPrev`. -/
@@ -773,8 +808,8 @@ section CFLPositivity
 
 variable {Ω : Set (EuclideanSpace ℝ (Fin 2))}
 
-/-- CFL time-step condition `\eqref{cfl}` for positivity preservation in the mixed $RT_0$ scheme:
-for every element `K ∈ mesh.elems`,
+/-- CFL time-step condition (Theorem 3.2, Eq. (40)) for positivity preservation in the mixed
+$RT_0$ scheme: for every element `K ∈ mesh.elems`,
 `Δt * (∑_{E ∈ E_K, φ_{E,K}(vel) ≥ 0} |φ_{E,K}(vel)|) / |K| ≤ 1`. -/
 def SatisfiesMixedCFL (mesh : SimplicialMesh Ω) (Δt : ℝ)
     (vel : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) : Prop :=
@@ -789,8 +824,7 @@ theorem satisfiesMixedCFL_iff (mesh : SimplicialMesh Ω) (Δt : ℝ)
     SatisfiesMixedCFL mesh Δt vel ↔
       ∀ K ∈ mesh.elems, Δt * (∑ e ∈ elemEdges K,
         if 0 ≤ mesh.edgeNormalFlux K e vel then |mesh.edgeNormalFlux K e vel| else 0) /
-        K.volume ≤ 1 :=
-  Iff.rfl
+        K.volume ≤ 1 := by rfl
 
 /-- Elementwise CFL form stated directly over the filtered outflow edge set `E_K^-`. -/
 theorem satisfiesMixedCFL_iff_filter (mesh : SimplicialMesh Ω) (Δt : ℝ)
@@ -799,9 +833,9 @@ theorem satisfiesMixedCFL_iff_filter (mesh : SimplicialMesh Ω) (Δt : ℝ)
       ∀ K ∈ mesh.elems, Δt * (∑ e ∈ (elemEdges K).filter (fun e ↦
         0 ≤ mesh.edgeNormalFlux K e vel), |mesh.edgeNormalFlux K e vel|) / K.volume ≤ 1 := by
   classical
-  simp only [satisfiesMixedCFL_iff, Finset.sum_filter]
+  simp only [satisfiesMixedCFL_iff mesh, Finset.sum_filter]
 
-/-- Elementwise positivity preservation under CFL (`\label{cfl}`): assuming `0 < Δt`,
+/-- Elementwise positivity preservation under CFL (Theorem 3.2, Eq. (40)): assuming `0 < Δt`,
 `SatisfiesMixedCFL mesh Δt velNext`, and `∀ K ∈ mesh.elems, 0 ≤ p0ElemVal K ρPrev`, every updated
 element density `p0ElemVal K ρNext` is nonnegative. -/
 theorem elemVal_nonneg_of_isMixedRT0Step_of_cfl (mesh : SimplicialMesh Ω)
@@ -861,16 +895,16 @@ theorem nonneg_of_mem_p0Space_iff (mesh : SimplicialMesh Ω)
     {q : EuclideanSpace ℝ (Fin 2) → ℝ} (hq : q ∈ mesh.p0Space) :
     (∀ x, 0 ≤ q x) ↔ ∀ K ∈ mesh.elems, 0 ≤ p0ElemVal K q := by
   constructor
-  · intro hx K _; exact hx K.centroid
+  · intro hx K _; rw [p0ElemVal_def]; exact hx K.centroid
   · intro hK x
     by_cases hex : ∃ K ∈ mesh.elems, x ∈ interior K.closedSimplex
     · obtain ⟨K, hKm, hxK⟩ := hex
       rw [mesh.eq_p0ElemVal_of_mem_p0Space hq hKm hxK]
       exact hK K hKm
     · push Not at hex
-      rw [hq.1 x hex]
+      rw [((mesh.mem_p0Space_iff _).mp hq).1 x hex]
 
-/-- Pointwise positivity preservation under CFL (`\label{cfl}`): assuming `0 < Δt`,
+/-- Pointwise positivity preservation under CFL (Theorem 3.2, Eq. (40)): assuming `0 < Δt`,
 `SatisfiesMixedCFL mesh Δt velNext`, and `∀ x, 0 ≤ ρPrev x`, the updated piecewise constant
 density satisfies `∀ x, 0 ≤ ρNext x`. -/
 theorem nonneg_of_isMixedRT0Step_of_cfl (mesh : SimplicialMesh Ω)
@@ -881,7 +915,8 @@ theorem nonneg_of_isMixedRT0Step_of_cfl (mesh : SimplicialMesh Ω)
     (hPrev : ∀ x, 0 ≤ ρPrev x) :
     ∀ x, 0 ≤ ρNext x :=
   (nonneg_of_mem_p0Space_iff mesh hstep.2.1).mpr
-    (elemVal_nonneg_of_isMixedRT0Step_of_cfl mesh hdt hstep hcfl fun K _ ↦ hPrev K.centroid)
+    (elemVal_nonneg_of_isMixedRT0Step_of_cfl mesh hdt hstep hcfl fun K _ ↦ by
+      rw [p0ElemVal_def]; exact hPrev K.centroid)
 
 /-- Combined Delaunay energy monotonicity corollary under `SatisfiesMixedCFL` (removing the
 separate `0 ≤ ρNext` assumption). -/
@@ -897,5 +932,102 @@ theorem energy_dissipation_nonpos_of_isMixedRT0Step_of_cfl (mesh : SimplicialMes
     (elemVal_nonneg_of_isMixedRT0Step_of_cfl mesh hdt hstep hcfl hPrev)
 
 end CFLPositivity
+
+/-! ### 4. Discrete Time-Step Sequence Properties (Theorems 3.1 and 3.2) -/
+
+section MixedDiscreteSequences
+
+variable {Ω : Set (EuclideanSpace ℝ (Fin 2))}
+
+/-- Mass conservation across all time levels `n : ℕ` for the fully discrete mixed $P_0 \times RT_0$
+sequence: `mesh.mixedMass (ρ n) mesh.oneP0 = mesh.mixedMass (ρ 0) mesh.oneP0`. -/
+theorem mass_conservation_seq_of_isMixedRT0Seq (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hdt : 0 < Δt) {ρ μ : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ}
+    {vel : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (hseq : IsMixedRT0Seq mesh m Δt ρ μ vel) :
+    ∀ n : ℕ, mesh.mixedMass (ρ n) mesh.oneP0 = mesh.mixedMass (ρ 0) mesh.oneP0 := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ n ih => exact (mass_conservation_of_isMixedRT0Step mesh hdt (hseq.2 n)).trans ih
+
+/-- Stepwise energy dissipation inequality along a discrete mixed $P_0 \times RT_0$ sequence
+(`1 < m`, `0 < Δt`, elementwise nonnegativity). -/
+theorem energy_dissipation_seq_of_isMixedRT0Seq (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hm : 1 < m) (hdt : 0 < Δt) {ρ μ : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ}
+    {vel : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (hseq : IsMixedRT0Seq mesh m Δt ρ μ vel)
+    (hnonneg : ∀ n : ℕ, ∀ K ∈ mesh.elems, 0 ≤ p0ElemVal K (ρ n)) (n : ℕ) :
+    discreteMixedEnergy mesh m (ρ (n + 1)) - discreteMixedEnergy mesh m (ρ n) ≤
+      -Δt * ∑ e ∈ mesh.interiorEdges,
+        mesh.totalEdgeWeight e * mesh.edgeUpwindDensity (vel (n + 1)) (ρ n) e *
+          mesh.edgeFlux e (vel (n + 1)) ^ 2 :=
+  energy_dissipation_of_isMixedRT0Step mesh hm hdt (hseq.2 n) (hnonneg n) (hnonneg (n + 1))
+
+/-- Full-edge-sum trajectory energy dissipation inequality summing over `mesh.edges`
+(boundary edges vanish by `edgeFlux_eq_zero_of_mem_boundaryEdges`). -/
+theorem energy_dissipation_seq_of_isMixedRT0Seq_edges (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hm : 1 < m) (hdt : 0 < Δt) {ρ μ : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ}
+    {vel : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (hseq : IsMixedRT0Seq mesh m Δt ρ μ vel)
+    (hnonneg : ∀ n : ℕ, ∀ K ∈ mesh.elems, 0 ≤ p0ElemVal K (ρ n)) (n : ℕ) :
+    discreteMixedEnergy mesh m (ρ (n + 1)) - discreteMixedEnergy mesh m (ρ n) ≤
+      -Δt * ∑ e ∈ mesh.edges,
+        mesh.totalEdgeWeight e * mesh.edgeUpwindDensity (vel (n + 1)) (ρ n) e *
+          mesh.edgeFlux e (vel (n + 1)) ^ 2 :=
+  energy_dissipation_of_isMixedRT0Step_edges mesh hm hdt (hseq.2 n) (hnonneg n) (hnonneg (n + 1))
+
+/-- Global energy monotonicity across all time levels `n : ℕ` on 2D Delaunay triangulations
+(Theorem 3.1). -/
+theorem energy_antitone_seq_of_isMixedRT0Seq (mesh : SimplicialMesh Ω)
+    (hDel : mesh.IsDelaunay) {m Δt : ℝ} (hm : 1 < m) (hdt : 0 < Δt)
+    {ρ μ : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ}
+    {vel : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (hseq : IsMixedRT0Seq mesh m Δt ρ μ vel)
+    (hnonneg : ∀ n : ℕ, ∀ K ∈ mesh.elems, 0 ≤ p0ElemVal K (ρ n)) :
+    Antitone (fun n : ℕ ↦ discreteMixedEnergy mesh m (ρ n)) :=
+  antitone_nat_of_succ_le fun n ↦
+    energy_dissipation_nonpos_of_isMixedRT0Step mesh hDel hm hdt (hseq.2 n)
+      (hnonneg n) (hnonneg (n + 1))
+
+/-- Elementwise CFL positivity preservation across all time levels `n : ℕ` (Theorem 3.2, (40)). -/
+theorem elemVal_nonneg_seq_of_isMixedRT0Seq_of_cfl (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hdt : 0 < Δt) {ρ μ : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ}
+    {vel : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (hseq : IsMixedRT0Seq mesh m Δt ρ μ vel)
+    (hcfl : ∀ n : ℕ, SatisfiesMixedCFL mesh Δt (vel (n + 1)))
+    (hinit : ∀ K ∈ mesh.elems, 0 ≤ p0ElemVal K (ρ 0)) :
+    ∀ n : ℕ, ∀ K ∈ mesh.elems, 0 ≤ p0ElemVal K (ρ n) := by
+  intro n
+  induction n with
+  | zero => exact hinit
+  | succ n ih => exact elemVal_nonneg_of_isMixedRT0Step_of_cfl mesh hdt (hseq.2 n) (hcfl n) ih
+
+/-- Pointwise CFL positivity preservation across all time levels `n : ℕ` (Theorem 3.2, (40)). -/
+theorem nonneg_seq_of_isMixedRT0Seq_of_cfl (mesh : SimplicialMesh Ω)
+    {m Δt : ℝ} (hdt : 0 < Δt) {ρ μ : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ}
+    {vel : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (hseq : IsMixedRT0Seq mesh m Δt ρ μ vel)
+    (hcfl : ∀ n : ℕ, SatisfiesMixedCFL mesh Δt (vel (n + 1)))
+    (hinit : ∀ x, 0 ≤ ρ 0 x) (n : ℕ) :
+    ∀ x, 0 ≤ ρ n x :=
+  (nonneg_of_mem_p0Space_iff mesh (isMixedRT0Seq_mem_p0Space hseq n)).mpr
+    (elemVal_nonneg_seq_of_isMixedRT0Seq_of_cfl mesh hdt hseq hcfl
+      (fun K _ ↦ by rw [p0ElemVal_def]; exact hinit K.centroid) n)
+
+/-- Combined Delaunay energy monotonicity across all time levels `n : ℕ` under `SatisfiesMixedCFL`
+from initial nonnegativity `0 ≤ p0ElemVal K (ρ 0)` (Theorems 3.1 and 3.2). -/
+theorem energy_antitone_seq_of_isMixedRT0Seq_of_cfl (mesh : SimplicialMesh Ω)
+    (hDel : mesh.IsDelaunay) {m Δt : ℝ} (hm : 1 < m) (hdt : 0 < Δt)
+    {ρ μ : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ}
+    {vel : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (hseq : IsMixedRT0Seq mesh m Δt ρ μ vel)
+    (hcfl : ∀ n : ℕ, SatisfiesMixedCFL mesh Δt (vel (n + 1)))
+    (hinit : ∀ K ∈ mesh.elems, 0 ≤ p0ElemVal K (ρ 0)) :
+    Antitone (fun n : ℕ ↦ discreteMixedEnergy mesh m (ρ n)) :=
+  energy_antitone_seq_of_isMixedRT0Seq mesh hDel hm hdt hseq
+    (elemVal_nonneg_seq_of_isMixedRT0Seq_of_cfl mesh hdt hseq hcfl hinit)
+
+end MixedDiscreteSequences
 
 end Papers.arxiv_2303_14216

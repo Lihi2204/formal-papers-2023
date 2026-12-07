@@ -1,10 +1,12 @@
 # Quantization for a Set of Discrete Distributions on the Set of Natural Numbers
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the results in:
 
 - **Paper**: *Quantization for a set of discrete distributions on the set of natural numbers*
 - **Authors**: Juan Gomez, Haily Martinez, Mrinal K. Roychowdhury, Alexis Salazar, Daniel J. Vallez
-- **Preprint**: `arXiv:2305.02372` (<https://arxiv.org/abs/2305.02372>)
+- **Preprint**: `arXiv:2305.02372v1` (<https://arxiv.org/abs/2305.02372>)
 
 ## Source & Attribution
 

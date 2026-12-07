@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 Formalizes the 1D spatial, phenotype-structured individual-based model of cancer invasion under
 standard Lean axioms from T. Lorenzi, F. R. Macfarlane, and K. J. Painter, *Derivation and
 travelling wave analysis of phenotype-structured haptotaxis models of cancer invasion*
-(`arXiv:2310.19933v2`).
+(`arXiv:2310.19933v3`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
 
 ## Source correspondence
 
-* `Arxiv_Final.tex` (`arXiv:2310.19933v2`):
+* `Arxiv_Final.tex` (`arXiv:2310.19933v3`):
   * Section 2: `latticeTime`, `latticeSpace`, `latticePhenotype`,
     `ibCellPopDensity`, `ibCellDensity`, `ibCellDensity_ibCellPopDensity`.
   * Section 2.1.1: `randMoveLeftProb`, `randMoveRightProb`,
@@ -74,14 +74,14 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
 
 ## Formalization Notes
 
-* Section 2.1.2 (Eq. (2.4), line 201 of `arXiv:2310.19933v2`): the sum of
+* Section 2.1.2 (Eq. (2.4), line 201 of `arXiv:2310.19933v3`): the sum of
   haptotactic movement probabilities satisfies `0 ≤ P_{HL} + P_{HR} ≤ 1` rather than strict
   positivity `0 < P_{HL} + P_{HR}` for all `(i, j, k)`, as it vanishes identically at the
   epithelial boundary `y_0 = 0` (`haptoMoveProb_sum_zero_at_epithelial`) and on spatially uniform
   pre-invasion ECM `E ≡ EMax` (`haptoMoveProb_sum_zero_on_uniform_ecm`); the exact characterization
   is `haptoMoveProb_sum_pos_iff`.
 * Section 2.1.4 (Eq. (2.9)–(2.10), lines 239–248 of
-  `arXiv:2310.19933v2`): while `P_B = 0` holds whenever `ρ_i^k ≥ ρMax`
+  `arXiv:2310.19933v3`): while `P_B = 0` holds whenever `ρ_i^k ≥ ρMax`
   (`cellDivProb_eq_zero_of_ge_rhoMax`), haptotactic influx up an ECM gradient into a local ECM
   peak can drive `ρ_0^1 > ρMax` in one step even when `ρ_i^0 ≤ ρMax` everywhere
   (`ibCellMasterStep_exceeds_rhoMax_counterexample`). Moreover, even on spatially uniform ECM

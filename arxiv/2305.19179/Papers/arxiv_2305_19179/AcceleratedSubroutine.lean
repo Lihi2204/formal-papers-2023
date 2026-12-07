@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,18 +25,18 @@ Formalization under standard Lean axioms of the accelerated estimate-sequence fo
 adaptive subroutine analysis (`missingproofs.tex`, lines 351–550,
 and `accelerated_algorithm_full.tex`, lines 21–42, 88–102) for Damien Scieur, *Adaptive
 Quasi-Newton and Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence
-Rates* (`arXiv:2305.19179v1`).
+Rates* (`arXiv:2305.19179v2`).
 
 ## Main declarations
 
-* Norm-power Bregman divergence (`\label{lem:breg_norm}`): `bregman_norm_sq_eq`,
+* Norm-power Bregman divergence (Lemma 1): `bregman_norm_sq_eq`,
   `bregman_norm_cube_ge`, `bregman_norm_pow_ge`.
-* Estimate-sequence polynomials (`\label{prop:solution_minimizer}`,
-  `\label{eq:lower_bound_phi_star}`): `accelObj`, `accelRadius`, `accelMinimizer`,
+* Estimate-sequence polynomials (Proposition 1,
+  Eq. (65)): `accelObj`, `accelRadius`, `accelMinimizer`,
   `accelMinimizer_norm_sub`, `accelMinimizer_first_order`, `accelObj_first_order`,
   `isMinOn_accelObj`, `eq_accelMinimizer_of_isMinOn`, `lower_bound_accelObj`.
-* Accelerated subroutine model & backtracking acceptance (`\label{prop:condition_M}`,
-  `\label{prop:cond_large_step}`, `\label{prop:termination_algo}`): `accelGamma`, `accelGammaMul`,
+* Accelerated subroutine model & backtracking acceptance (Proposition 11,
+  Proposition 12, Proposition 13): `accelGamma`, `accelGammaMul`,
   `accelSubroutineMatrix`, `accelSubroutineModel`, `isSymm_accelSubroutineMatrix`,
   `exists_isMinOn_accelSubroutineModel`, `accelSubroutineModel_first_order`, `accel_condition_M`,
   `accel_condition_M_mul`, `accel_cond_large_step`, `AccelExitFlag`, `IsAccelLargeStep`,
@@ -46,21 +46,21 @@ Rates* (`arXiv:2305.19179v1`).
 ## Source notes
 
 * `missingproofs.tex:424` (and `545`, `609`, `614`) writes `\|f(x_+)\|^2` and
-  `-\nabla f(x)^T D\alpha` in `\label{prop:condition_M}`, whereas
+  `-\nabla f(x)^T D\alpha` in Proposition 11, whereas
   `accelerated_algorithm_full.tex:35` and `missingproofs.tex:441` prove `\|\nabla f(x_+)\|^2` and
   `-\nabla f(x_+)^T D\alpha`; `accel_condition_M` uses `\nabla f(x_+)`.
-* `accelerated_algorithm_full.tex:35` (`\label{alg:subroutine_acc}`) misprints
+* `accelerated_algorithm_full.tex:35` (Algorithm 6) misprints
   `\|D\alpha\| \le (\sqrt{3} - 1)\gamma_M`, whereas `missingproofs.tex:531`
-  (`\label{prop:termination_algo}`) proves `\|D\alpha\| \le 4\gamma_M / (\sqrt{3} - 1)`;
+  (Proposition 13) proves `\|D\alpha\| \le 4\gamma_M / (\sqrt{3} - 1)`;
   `IsAccelSmallStep` uses `4 * \gamma / (\sqrt{3} - 1)`.
 * `missingproofs.tex:511,515,523` writes `3M^2\|D\alpha\|^4/16` (instead of `M^2\|D\alpha\|^4/16`)
   and drops `3^{1/4}` when evaluating `c_2^{1/4}`; the two slips cancel, leaving
-  `accel_cond_large_step` (`\label{prop:cond_large_step}`) exact.
+  `accel_cond_large_step` (Proposition 12) exact.
 * `accelerated_algorithm_full.tex:98` writes `\|\ell_k\|` and `\lambda_2^{(2)}` instead of
   `\|\ell_t^{(1)}\|` and `\lambda_t^{(2)}`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,7 +107,7 @@ private lemma inner_norm_pow_smul_sub_ge {E : Type*} [NormedAddCommGroup E]
       (‖u‖ ^ m + ‖v‖ ^ m) * ‖u - v‖ ^ 2 := by ring
   linarith only [hpol, hmono, hmul, hlhs, hrhs]
 
-/-- **Bregman divergence of norm powers (`\label{lem:breg_norm}`, Nesterov 2008 Lemma 4):**
+/-- **Bregman divergence of norm powers (Lemma 1, Nesterov 2008 Lemma 4):**
 for any real inner product space `E` and any `i ≥ 2`,
 `‖x‖^i - ‖y‖^i - i * ‖y‖^(i - 2) * ⟪y, x - y⟫ ≥ (1 / 2^(i - 2)) * ‖x - y‖^i`. -/
 theorem bregman_norm_pow_ge {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -179,7 +179,7 @@ theorem bregman_norm_pow_ge {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
       simp [c₀]
     linarith only [himono, hψ_eval, hφ_eval]
 
-/-- Cubic case `i = 3` of `\label{lem:breg_norm}`:
+/-- Cubic case `i = 3` of Lemma 1:
 `‖x‖^3 - ‖y‖^3 - 3 * ‖y‖ * ⟪y, x - y⟫ ≥ (1 / 2) * ‖x - y‖^3`. -/
 theorem bregman_norm_cube_ge {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (x y : E) :
@@ -194,6 +194,7 @@ variable {d : ℕ}
 
 /-- Estimate-sequence objective polynomial
 `φ_t(v) = ℓ₀ + ⟪ℓ₁, v⟫ + (lam₁ / 2) * ‖v - x₀‖^2 + (lam₂ / 6) * ‖v - x₀‖^3`. -/
+@[expose]
 def accelObj (x₀ : EuclideanSpace ℝ (Fin d)) (ℓ₀ : ℝ) (ℓ₁ : EuclideanSpace ℝ (Fin d))
     (lam₁ lam₂ : ℝ) (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ℓ₀ + ⟪ℓ₁, v⟫_ℝ + (lam₁ / 2) * ‖v - x₀‖ ^ 2 + (lam₂ / 6) * ‖v - x₀‖ ^ 3
@@ -201,15 +202,17 @@ def accelObj (x₀ : EuclideanSpace ℝ (Fin d)) (ℓ₀ : ℝ) (ℓ₁ : Euclid
 theorem accelObj_def (x₀ : EuclideanSpace ℝ (Fin d)) (ℓ₀ : ℝ) (ℓ₁ : EuclideanSpace ℝ (Fin d))
     (lam₁ lam₂ : ℝ) (v : EuclideanSpace ℝ (Fin d)) :
     accelObj x₀ ℓ₀ ℓ₁ lam₁ lam₂ v =
-      ℓ₀ + ⟪ℓ₁, v⟫_ℝ + (lam₁ / 2) * ‖v - x₀‖ ^ 2 + (lam₂ / 6) * ‖v - x₀‖ ^ 3 := rfl
+      ℓ₀ + ⟪ℓ₁, v⟫_ℝ + (lam₁ / 2) * ‖v - x₀‖ ^ 2 + (lam₂ / 6) * ‖v - x₀‖ ^ 3 := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem accelObj_apply (x₀ : EuclideanSpace ℝ (Fin d)) (ℓ₀ : ℝ) (ℓ₁ : EuclideanSpace ℝ (Fin d))
     (lam₁ lam₂ : ℝ) (v : EuclideanSpace ℝ (Fin d)) :
     accelObj x₀ ℓ₀ ℓ₁ lam₁ lam₂ v =
-      ℓ₀ + ⟪ℓ₁, v⟫_ℝ + (lam₁ / 2) * ‖v - x₀‖ ^ 2 + (lam₂ / 6) * ‖v - x₀‖ ^ 3 := rfl
+      ℓ₀ + ⟪ℓ₁, v⟫_ℝ + (lam₁ / 2) * ‖v - x₀‖ ^ 2 + (lam₂ / 6) * ‖v - x₀‖ ^ 3 := by
+  with_unfolding_all rfl
 
-/-- Optimal radius `r_t = ‖v_t - x₀‖` in `\label{prop:solution_minimizer}`
+/-- Optimal radius `r_t = ‖v_t - x₀‖` in Proposition 1
 (`accelerated_algorithm_full.tex:95-99`). -/
 def accelRadius (ℓ₁ : EuclideanSpace ℝ (Fin d)) (lam₁ lam₂ : ℝ) : ℝ :=
   @ite _ (0 < lam₂) (Classical.propDecidable _)
@@ -220,7 +223,7 @@ theorem accelRadius_def (ℓ₁ : EuclideanSpace ℝ (Fin d)) (lam₁ lam₂ : �
     accelRadius ℓ₁ lam₁ lam₂ =
       @ite _ (0 < lam₂) (Classical.propDecidable _)
         ((-lam₁ + Real.sqrt (lam₁ ^ 2 + 2 * lam₂ * ‖ℓ₁‖)) / lam₂)
-        (@ite _ (0 < lam₁) (Classical.propDecidable _) (‖ℓ₁‖ / lam₁) 0) := rfl
+        (@ite _ (0 < lam₁) (Classical.propDecidable _) (‖ℓ₁‖ / lam₁) 0) := by with_unfolding_all rfl
 
 @[simp]
 theorem accelRadius_of_pos (ℓ₁ : EuclideanSpace ℝ (Fin d)) (lam₁ : ℝ) {lam₂ : ℝ}
@@ -274,13 +277,14 @@ private lemma accelRadius_quad_eq (ℓ₁ : EuclideanSpace ℝ (Fin d)) {lam₁ 
       _ = ‖ℓ₁‖ := by rw [hs2]; field_simp [h2.ne']; ring
 
 /-- Closed-form minimizer `v_t = x₀ - (r_t / ‖ℓ₁‖) • ℓ₁` of `accelObj`
-(`\label{prop:solution_minimizer}`, defaulting to `x₀` when `ℓ₁ = 0`). -/
+(Proposition 1, defaulting to `x₀` when `ℓ₁ = 0`). -/
 def accelMinimizer (x₀ ℓ₁ : EuclideanSpace ℝ (Fin d)) (lam₁ lam₂ : ℝ) :
     EuclideanSpace ℝ (Fin d) :=
   x₀ - (accelRadius ℓ₁ lam₁ lam₂ / ‖ℓ₁‖) • ℓ₁
 
 theorem accelMinimizer_def (x₀ ℓ₁ : EuclideanSpace ℝ (Fin d)) (lam₁ lam₂ : ℝ) :
-    accelMinimizer x₀ ℓ₁ lam₁ lam₂ = x₀ - (accelRadius ℓ₁ lam₁ lam₂ / ‖ℓ₁‖) • ℓ₁ := rfl
+    accelMinimizer x₀ ℓ₁ lam₁ lam₂ = x₀ - (accelRadius ℓ₁ lam₁ lam₂ / ‖ℓ₁‖) • ℓ₁ := by
+  with_unfolding_all rfl
 
 @[simp]
 theorem accelMinimizer_of_ell_eq_zero (x₀ : EuclideanSpace ℝ (Fin d)) (lam₁ lam₂ : ℝ) :
@@ -393,7 +397,7 @@ private lemma lower_bound_accelObj_of_first_order (x₀ : EuclideanSpace ℝ (Fi
   rw [hb2] at hgap
   linarith only [hgap, hterm3]
 
-/-- **Estimate-sequence quadratic-cubic growth bound (`\label{eq:lower_bound_phi_star}`):**
+/-- **Estimate-sequence quadratic-cubic growth bound (Eq. (65)):**
 any global minimizer `v` of `accelObj` with `0 ≤ lam₂` satisfies
 `φ(v) + (lam₁ / 2) * ‖x - v‖^2 + (lam₂ / 12) * ‖x - v‖^3 ≤ φ(x)` for all `x`. -/
 theorem lower_bound_accelObj (x₀ : EuclideanSpace ℝ (Fin d)) (ℓ₀ : ℝ)
@@ -406,7 +410,7 @@ theorem lower_bound_accelObj (x₀ : EuclideanSpace ℝ (Fin d)) (ℓ₀ : ℝ)
     (accelObj_first_order x₀ ℓ₀ ℓ₁ hmin) x
 
 /-- `accelMinimizer` is a global minimizer of `accelObj` whenever `0 ≤ lam₁`, `0 ≤ lam₂`, and
-`0 < lam₁ ∨ 0 < lam₂ ∨ ℓ₁ = 0` (`\label{prop:solution_minimizer}`). -/
+`0 < lam₁ ∨ 0 < lam₂ ∨ ℓ₁ = 0` (Proposition 1). -/
 theorem isMinOn_accelObj (x₀ : EuclideanSpace ℝ (Fin d)) (ℓ₀ : ℝ)
     (ℓ₁ : EuclideanSpace ℝ (Fin d)) {lam₁ lam₂ : ℝ} (hlam₁ : 0 ≤ lam₁) (hlam₂ : 0 ≤ lam₂)
     (hpos : 0 < lam₁ ∨ 0 < lam₂ ∨ ℓ₁ = 0) :
@@ -420,7 +424,7 @@ theorem isMinOn_accelObj (x₀ : EuclideanSpace ℝ (Fin d)) (ℓ₀ : ℝ)
     accelObj x₀ ℓ₀ ℓ₁ lam₁ lam₂ x
   linarith only [hlb, hnn]
 
-/-- Uniqueness of the minimizer (`\label{prop:solution_minimizer}`): when `0 < lam₁ ∨ 0 < lam₂`,
+/-- Uniqueness of the minimizer (Proposition 1): when `0 < lam₁ ∨ 0 < lam₂`,
 any global minimizer of `accelObj` equals `accelMinimizer x₀ ℓ₁ lam₁ lam₂`. -/
 theorem eq_accelMinimizer_of_isMinOn (x₀ : EuclideanSpace ℝ (Fin d)) (ℓ₀ : ℝ)
     (ℓ₁ : EuclideanSpace ℝ (Fin d)) {lam₁ lam₂ : ℝ} (hlam₁ : 0 ≤ lam₁) (hlam₂ : 0 ≤ lam₂)
@@ -455,7 +459,8 @@ def accelGamma (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin 
 theorem accelGamma_def (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N))
     (M : ℝ) :
     accelGamma D G ε M =
-      (condNumber D / ‖D‖) * ((3 / 2) * ‖ε‖ + 2 * ‖(1 - gramProj D) * G‖ / M) := rfl
+      (condNumber D / ‖D‖) * ((3 / 2) * ‖ε‖ + 2 * ‖(1 - gramProj D) * G‖ / M) := by
+  with_unfolding_all rfl
 
 /-- Division-free form `‖D_†‖ * ((3 / 2) * ‖ε‖ + 2 * ‖(I - P) G‖ / M)` of `accelGamma`. -/
 def accelGammaMul (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N)) (M : ℝ) :
@@ -465,7 +470,8 @@ def accelGammaMul (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (F
 theorem accelGammaMul_def (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N))
     (M : ℝ) :
     accelGammaMul D G ε M =
-      ‖pseudoInvLeft D‖ * ((3 / 2) * ‖ε‖ + 2 * ‖(1 - gramProj D) * G‖ / M) := rfl
+      ‖pseudoInvLeft D‖ * ((3 / 2) * ‖ε‖ + 2 * ‖(1 - gramProj D) * G‖ / M) := by
+  with_unfolding_all rfl
 
 theorem accelGamma_nonneg (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N))
     {M : ℝ} (hM : 0 ≤ M) : 0 ≤ accelGamma D G ε M := by
@@ -492,7 +498,7 @@ def accelSubroutineMatrix (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpac
 theorem accelSubroutineMatrix_def (D G : Matrix (Fin d) (Fin N) ℝ)
     (ε : EuclideanSpace ℝ (Fin N)) (M : ℝ) :
     accelSubroutineMatrix D G ε M =
-      subproblemMatrix D G ((M * accelGamma D G ε M) • (Dᵀ * D)) := rfl
+      subproblemMatrix D G ((M * accelGamma D G ε M) • (Dᵀ * D)) := by with_unfolding_all rfl
 
 /-- Symmetry of `accelSubroutineMatrix`. -/
 theorem isSymm_accelSubroutineMatrix (D G : Matrix (Fin d) (Fin N) ℝ)
@@ -501,7 +507,7 @@ theorem isSymm_accelSubroutineMatrix (D G : Matrix (Fin d) (Fin N) ℝ)
   refine isSymm_subproblemMatrix D G ?_
   rw [Matrix.IsSymm, Matrix.transpose_smul, Matrix.transpose_mul, Matrix.transpose_transpose]
 
-/-- Cubic subspace subproblem objective minimized in `alg:subroutine_acc:30`
+/-- Cubic subspace subproblem objective minimized in Algorithm 6
 (`accelerated_algorithm_full.tex:30`). -/
 def accelSubroutineModel (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N)) (M : ℝ)
@@ -512,7 +518,7 @@ theorem accelSubroutineModel_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N)) (M : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (α : EuclideanSpace ℝ (Fin N)) :
     accelSubroutineModel f D G ε M x α =
-      cubicSubspaceModel f D (accelSubroutineMatrix D G ε M) M x α := rfl
+      cubicSubspaceModel f D (accelSubroutineMatrix D G ε M) M x α := by with_unfolding_all rfl
 
 /-- Existence of a global minimizer for `accelSubroutineModel` whenever `Dᵀ * D` is invertible
 and `0 < M`. -/
@@ -656,7 +662,7 @@ private lemma accel_subproblem_residual_le {L M : ℝ} {f : EuclideanSpace ℝ (
     gcongr
   linarith only [hopt, hproj, hmul]
 
-/-- **Subroutine descent condition (`\label{prop:condition_M}`, division-free form):**
+/-- **Subroutine descent condition (Proposition 11, division-free form):**
 under `2 * L ≤ M`, a minimizer `α` of `accelSubroutineModel` satisfies
 `‖∇f(x_+)‖^2 ≤ M * (γ + ‖D α‖) * (-⟪∇f(x_+), D α⟫)` for `x_+ = x + D α`. -/
 theorem accel_condition_M_mul {L M : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -693,7 +699,7 @@ theorem accel_condition_M_mul {L M : ℝ} {f : EuclideanSpace ℝ (Fin d) → �
   have hgoal : ‖gPlus‖ ^ 2 ≤ 2 * c * (-⟪gPlus, u⟫_ℝ) := by linarith only [hsq]
   simpa [c, show 2 * (M * (γ + ‖u‖) / 2) = M * (γ + ‖u‖) by ring] using hgoal
 
-/-- **Subroutine descent condition (`\label{prop:condition_M}`, divided form):**
+/-- **Subroutine descent condition (Proposition 11, divided form):**
 repairing the `missingproofs.tex:424` typo `f(x_+)` / `∇f(x)` to `∇f(x_+)` per
 `accelerated_algorithm_full.tex:35`. -/
 theorem accel_condition_M {L M : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -738,7 +744,7 @@ private lemma four_term_amgm_inv_cube {c₁ c₂ r : ℝ} (hc₁ : 0 ≤ c₁) (
   rw [← hsum]
   exact le_of_pow_le_pow_left₀ (by norm_num : (4 : ℕ) ≠ 0) (by positivity) (hpowL ▸ hpoly)
 
-/-- **Large-step cubic descent condition (`\label{prop:cond_large_step}`):**
+/-- **Large-step cubic descent condition (Proposition 12):**
 under `2 * L ≤ M` and `γ ≤ (√3 - 1) * ‖D α‖ / 4`,
 `(2 / 3^(3/4)) * (‖∇f(x_+)‖^(3/2) / √M) ≤ -⟪∇f(x_+), D α⟫`. -/
 theorem accel_cond_large_step {L M : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -816,13 +822,14 @@ theorem accel_cond_large_step {L M : ℝ} {f : EuclideanSpace ℝ (Fin d) → �
     conv_rhs at hamgm => rw [div_div]
     linarith only [hcoeff, hamgm, hinv]
 
-/-- Exit flag returned by `alg:subroutine_acc` (`accelerated_algorithm_full.tex:32-37`). -/
+/-- Exit flag returned by Algorithm 6 (`accelerated_algorithm_full.tex:32-37`). -/
 inductive AccelExitFlag : Type
   | largeStep : AccelExitFlag
   | smallStep : AccelExitFlag
   deriving DecidableEq, Repr
 
 /-- Large-step acceptance condition (`accelerated_algorithm_full.tex:32`). -/
+@[expose]
 def IsAccelLargeStep (f : EuclideanSpace ℝ (Fin d) → ℝ) (D : Matrix (Fin d) (Fin N) ℝ)
     (M : ℝ) (x : EuclideanSpace ℝ (Fin d)) (α : EuclideanSpace ℝ (Fin N)) : Prop :=
   let x_plus := x + D.toEuclideanLin α
@@ -836,7 +843,7 @@ theorem isAccelLargeStep_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (D : Matri
       (0 < M ∧
         (2 / (3 : ℝ) ^ ((3 : ℝ) / 4)) *
             (‖gradient f (x + D.toEuclideanLin α)‖ ^ ((3 : ℝ) / 2) / Real.sqrt M) ≤
-          -⟪gradient f (x + D.toEuclideanLin α), D.toEuclideanLin α⟫_ℝ) := rfl
+          -⟪gradient f (x + D.toEuclideanLin α), D.toEuclideanLin α⟫_ℝ) := by with_unfolding_all rfl
 
 @[simp, grind =]
 theorem isAccelLargeStep_iff {f : EuclideanSpace ℝ (Fin d) → ℝ} {D : Matrix (Fin d) (Fin N) ℝ}
@@ -845,11 +852,13 @@ theorem isAccelLargeStep_iff {f : EuclideanSpace ℝ (Fin d) → ℝ} {D : Matri
       0 < M ∧
         (2 / (3 : ℝ) ^ ((3 : ℝ) / 4)) *
             (‖gradient f (x + D.toEuclideanLin α)‖ ^ ((3 : ℝ) / 2) / Real.sqrt M) ≤
-          -⟪gradient f (x + D.toEuclideanLin α), D.toEuclideanLin α⟫_ℝ := Iff.rfl
+          -⟪gradient f (x + D.toEuclideanLin α), D.toEuclideanLin α⟫_ℝ := by
+  with_unfolding_all exact Iff.rfl
 
-/-- Repaired small-step acceptance condition (`\label{prop:termination_algo}`,
-`missingproofs.tex:531`): uses `‖D α‖ ≤ 4 * γ / (√3 - 1)` (correcting the misprinted
-`(\sqrt{3} - 1) γ` in `alg:subroutine_acc:35`) and division-free gradient decrease. -/
+/-- Repaired small-step acceptance condition (Proposition 13, `missingproofs.tex:531`): uses
+`‖D α‖ ≤ 4 * γ / (√3 - 1)` (correcting `(√3 - 1) γ` in Algorithm 6,
+`accelerated_algorithm_full.tex:35`) and division-free gradient decrease. -/
+@[expose]
 def IsAccelSmallStep (f : EuclideanSpace ℝ (Fin d) → ℝ) (D G : Matrix (Fin d) (Fin N) ℝ)
     (ε : EuclideanSpace ℝ (Fin N)) (M : ℝ) (x : EuclideanSpace ℝ (Fin d))
     (α : EuclideanSpace ℝ (Fin N)) : Prop :=
@@ -868,7 +877,8 @@ theorem isAccelSmallStep_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (D G : Mat
         ‖gradient f (x + D.toEuclideanLin α)‖ ^ 2 ≤
           M * (accelGamma D G ε M + ‖D.toEuclideanLin α‖) *
             (-⟪gradient f (x + D.toEuclideanLin α), D.toEuclideanLin α⟫_ℝ) ∧
-        ‖D.toEuclideanLin α‖ ≤ 4 * accelGamma D G ε M / (Real.sqrt 3 - 1)) := rfl
+        ‖D.toEuclideanLin α‖ ≤ 4 * accelGamma D G ε M / (Real.sqrt 3 - 1)) := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem isAccelSmallStep_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -879,7 +889,8 @@ theorem isAccelSmallStep_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
         ‖gradient f (x + D.toEuclideanLin α)‖ ^ 2 ≤
           M * (accelGamma D G ε M + ‖D.toEuclideanLin α‖) *
             (-⟪gradient f (x + D.toEuclideanLin α), D.toEuclideanLin α⟫_ℝ) ∧
-        ‖D.toEuclideanLin α‖ ≤ 4 * accelGamma D G ε M / (Real.sqrt 3 - 1) := Iff.rfl
+        ‖D.toEuclideanLin α‖ ≤ 4 * accelGamma D G ε M / (Real.sqrt 3 - 1) := by
+  with_unfolding_all exact Iff.rfl
 
 /-- Equivalence between `IsAccelSmallStep` and the divided inequality when `0 < γ + ‖D α‖`. -/
 theorem isAccelSmallStep_iff_div {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -895,6 +906,7 @@ theorem isAccelSmallStep_iff_div {f : EuclideanSpace ℝ (Fin d) → ℝ}
     mul_comm (-⟪gradient f (x + D.toEuclideanLin α), D.toEuclideanLin α⟫_ℝ)]
 
 /-- Acceptance predicate dispatched by `AccelExitFlag`. -/
+@[expose]
 def AccelExitFlag.Accepts (flag : AccelExitFlag) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N)) (M : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (α : EuclideanSpace ℝ (Fin N)) : Prop :=
@@ -906,13 +918,15 @@ def AccelExitFlag.Accepts (flag : AccelExitFlag) (f : EuclideanSpace ℝ (Fin d)
 theorem AccelExitFlag.accepts_largeStep (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N)) (M : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (α : EuclideanSpace ℝ (Fin N)) :
-    AccelExitFlag.largeStep.Accepts f D G ε M x α ↔ IsAccelLargeStep f D M x α := Iff.rfl
+    AccelExitFlag.largeStep.Accepts f D G ε M x α ↔ IsAccelLargeStep f D M x α := by
+  with_unfolding_all exact Iff.rfl
 
 @[simp, grind =]
 theorem AccelExitFlag.accepts_smallStep (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N)) (M : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (α : EuclideanSpace ℝ (Fin N)) :
-    AccelExitFlag.smallStep.Accepts f D G ε M x α ↔ IsAccelSmallStep f D G ε M x α := Iff.rfl
+    AccelExitFlag.smallStep.Accepts f D G ε M x α ↔ IsAccelSmallStep f D G ε M x α := by
+  with_unfolding_all exact Iff.rfl
 
 private lemma sqrt_three_sub_one_pos : 0 < Real.sqrt 3 - 1 := by
   have h : (1 : ℝ) < Real.sqrt 3 := by
@@ -938,7 +952,7 @@ theorem isAccelLargeStep_or_isAccelSmallStep_of_two_mul_le {L M : ℝ}
   · refine Or.inr (isAccelSmallStep_iff.mpr ⟨hM, accel_condition_M_mul hf hN hD hM hLM hP hmin, ?_⟩)
     exact (le_div_iff₀ sqrt_three_sub_one_pos).mpr (by linarith only [hge])
 
-/-- **Termination and smoothness bound (`\label{prop:termination_algo}`):**
+/-- **Termination and smoothness bound (Proposition 13):**
 given any sequence `α k` of minimizers at doubling parameters `(2 : ℝ) ^ k * M₀` (`0 < M₀`),
 backtracking terminates at the least accepted step `k` with `M_out < max (2 * M₀) (4 * L)`,
 and `M_out < 4 * L` whenever `M₀ ≤ 2 * L` and `0 < L`. If it exits with `.smallStep`, then

@@ -1,14 +1,16 @@
-# Non-Asymptotic Statistical Test of the Diffusion Coefficient of Stochastic Differential Equations (`arXiv:2307.10888v1`)
+# Non-Asymptotic Statistical Test of the Diffusion Coefficient of Stochastic Differential Equations (`arXiv:2307.10888v2`)
 
-Lean 4 formalization of `arXiv:2307.10888v1` inside `namespace Papers.arxiv_2307_10888`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2307.10888v2` inside `namespace Papers.arxiv_2307_10888`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies identified while formalizing `arXiv:2307.10888v1` (`main_arxiv.tex`) in `namespace Papers.arxiv_2307_10888`. Each item below cites the exact compiled `.tex` location in `arXiv:2307.10888v1` and pairs the formalized positive statement (where applicable) with a compiling counterexample under the paper's standing assumptions.
+The notes below record mathematical statement discrepancies identified while formalizing `arXiv:2307.10888v2` (`main_arxiv.tex`) in `namespace Papers.arxiv_2307_10888`. Each item below cites the exact compiled `.tex` location in `arXiv:2307.10888v2` and pairs the formalized positive statement (where applicable) with a compiling counterexample under the paper's standing assumptions.
 
 ---
 
-### 1. Marcum Q-Function Series Domain (`lemma:properties_xi`, `eq:markum_q_function`, `main_arxiv.tex` L210–219, `arXiv:2307.10888v1`)
+### 1. Marcum Q-Function Series Domain (`lemma:properties_xi`, `eq:markum_q_function`, `main_arxiv.tex` L210–219, `arXiv:2307.10888v2`)
 
 - **Source statement**: Lemma `lemma:properties_xi` (item 3, `L210–219`, `eq:markum_q_function`) states that for all $t > 0$, $\mathbb{P}_{\sigma^2}(S \le t) = 1 - Q_{n/2}(\sqrt{\lambda(\sigma)}, \sqrt{nt / \sigma^2})$, where
   $$Q_m(u, v) = \exp\left(-\frac{u^2 + v^2}{2}\right) \sum_{k = 1 - m}^{\infty} \left(\frac{u}{v}\right)^k I_k(uv).$$
@@ -21,7 +23,7 @@ The notes below record mathematical statement discrepancies identified while for
 
 ---
 
-### 2. Moore–Penrose Condition vs. Isometric Factorization (`lemma:S_hat_dist`, `main_arxiv.tex` L411–428, `arXiv:2307.10888v1`)
+### 2. Moore–Penrose Condition vs. Isometric Factorization (`lemma:S_hat_dist`, `main_arxiv.tex` L411–428, `arXiv:2307.10888v2`)
 
 - **Source statement**: Lemma `lemma:S_hat_dist` (`L420–425`) assumes $C$ is a matrix satisfying $(C^t C)^+ = I - H$, where $H = Z(Z^t Z)^{-1} Z^t \in \mathbb{R}^{n \times n}$, and concludes $\frac{1}{\sigma^2}\|C^t \hat{\xi}\|^2 \sim \chi^2_{n-1}(0)$. Line `428` adds that SVD produces unitary matrices $U, V$ and diagonal $D$ with $n - 1$ non-zero values such that $I - H = U D V^t$, taking $C = U D^{-1/2}$.
 - **Note**:
@@ -33,7 +35,7 @@ The notes below record mathematical statement discrepancies identified while for
 
 ---
 
-### 3. Squared Determinant Formula and Non-Negative Support (`prop:law_of_determinant`, `main_arxiv.tex` L591, L619–625, L794, L988–1011, `arXiv:2307.10888v1`)
+### 3. Squared Determinant Formula and Non-Negative Support (`prop:law_of_determinant`, `main_arxiv.tex` L591, L619–625, L794, L988–1011, `arXiv:2307.10888v2`)
 
 - **Source statement**: Line `591` defines $\dot{s}_i = \dot{\xi}_{i11}^2 \dot{\xi}_{i22}^2 - \dot{\xi}_{i12}^2 \dot{\xi}_{i21}^2$ (and `L794` writes $\tilde{s}_i = \tilde{\xi}_{i1,1}^2 \tilde{\xi}_{i2,2}^2 - \tilde{\xi}_{i1,2}^2 \tilde{\xi}_{i2,1}^2$), while Proposition `prop:law_of_determinant` (`L619–625`) states that for $x \in \mathbb{R}$, $\mathbb{P}(\dot{s}_i \le x) = 1 - \exp(-\sqrt{x / \det(\Sigma \Sigma^T)})$ with $\mathbb{E}[\dot{s}_i] = 2\sigma_1^2\sigma_2^2$ and $\mathrm{Var}(\dot{s}_i) = 20\sigma_1^4\sigma_2^4$.
 - **Note**:
@@ -45,7 +47,7 @@ The notes below record mathematical statement discrepancies identified while for
 
 ---
 
-### 4. Tail-Deviation Sign Guards and Conservative Level in 2D Known-Drift Test (`thm:sub_gaussian`, `thm:chebyshev_bound`, `thm:2d_test`, `main_arxiv.tex` L630–686, `arXiv:2307.10888v1`)
+### 4. Tail-Deviation Sign Guards and Conservative Level in 2D Known-Drift Test (`thm:sub_gaussian`, `thm:chebyshev_bound`, `thm:2d_test`, `main_arxiv.tex` L630–686, `arXiv:2307.10888v2`)
 
 - **Source statement**: Theorem `thm:sub_gaussian` / `thm:chebyshev_bound` (`L630–644`) states for all $t \in \mathbb{R}$ that $\mathbb{P}(\dot{S} - \mathbb{E}[\dot{S}] \le -t) \le \exp(-nt^2 / (96\sigma_1^4\sigma_2^4))$ (`eq:sub_gaussian`, `L636`) and $\mathbb{P}(\dot{S} - \mathbb{E}[\dot{S}] \ge t) \le \frac{1}{n/2}\frac{20\sigma_1^4\sigma_2^4}{t^2}$ (`eq:chebyshev_bound`, `L641`), and Theorem `thm:2d_test` (`L660`) states that $\dot{\Upsilon}$ *"is a test of Type I error $\alpha$ and therefore it is of level $\alpha$"*.
 - **Note**:
@@ -57,7 +59,7 @@ The notes below record mathematical statement discrepancies identified while for
 
 ---
 
-### 5. Out-of-Sample Moment Inflation and Finite-Sample Type I Error in 2D Unknown-Drift Test (`sec:2d_unknown_drift`, `thm:2d_test_unknown drift`, `main_arxiv.tex` L788–824, `arXiv:2307.10888v1`)
+### 5. Out-of-Sample Moment Inflation and Finite-Sample Type I Error in 2D Unknown-Drift Test (`sec:2d_unknown_drift`, `thm:2d_test_unknown drift`, `main_arxiv.tex` L788–824, `arXiv:2307.10888v2`)
 
 - **Source statement**: In Section 3.3, $\hat{\theta}_l$ is estimated on the first $n_e$ increments and substituted into the second subsample ($n_t = n - n_e$). Line `789` shows $\tilde{\xi}_{ij,l} \sim \mathcal{N}(0, \sigma_l^2(1 + h_{ij,l}))$, whereas lines `795–798` write, conditionally on $\hat{\theta}$, $\mathbb{E}[\tilde{s}_i] = 2\sigma_1^2\sigma_2^2(1 - h_{ii,1})(1 - h_{ii,2}) \le 2\sigma_1^2\sigma_2^2$ and $\mathrm{Var}[\tilde{s}_i] = 20\sigma_1^4\sigma_2^4(1 - h_{ii,1})^2(1 - h_{ii,2})^2$. Theorem `thm:2d_test_unknown drift` (`L807–824`) rejects when $\tilde{S} \ge \tilde{z}_\alpha = 2\det(\Sigma_0\Sigma_0^T)(\sqrt{10 / (n_t \alpha)} + 1)$ (`L812–814`), claiming Type I level $\alpha$ (`L815`) and Type II error $\le \beta$ under $n_t > 48(-\log\beta)$ and `eq:cond_2d_power_driftunknown` (`L816–823`).
 - **Note**:
@@ -70,7 +72,7 @@ The notes below record mathematical statement discrepancies identified while for
 
 ---
 
-### 6. Small-$\alpha$ Regime in Appendix Quantile Lower Bounds (`quant_bound`, `main_arxiv.tex` L1105–1128, `arXiv:2307.10888v1`)
+### 6. Small-$\alpha$ Regime in Appendix Quantile Lower Bounds (`quant_bound`, `main_arxiv.tex` L1105–1128, `arXiv:2307.10888v2`)
 
 - **Source statement**: Appendix `quant_bound` (`L1105–1108`) states that for $\alpha \le 1/\sqrt{2\pi} \simeq 0.39$,
   $$q_{\mathcal{N}, 1-\alpha} \ge \sqrt{\log(1/\alpha)} \quad \text{and} \quad q_{\chi^2_n(\lambda), 1-\alpha} \ge n - 1 + 2\sqrt{\log(1/\alpha)}\,\lambda^{1/2} + \lambda + \log(1/\alpha).$$
@@ -88,16 +90,16 @@ The notes below record mathematical statement discrepancies identified while for
 - **Title**: *Non-asymptotic statistical test of the diffusion coefficient of stochastic differential equations* (compiled manuscript title: *Non-asymptotic statistical test for the diffusion coefficient in 2-dimensional stochastic diffusions*)
 - **Author(s)**: Anna Melnykova, Patricia Reynaud-Bouret, Adeline Samson
 - **Copyright**: Copyright © 2023 Anna Melnykova, Patricia Reynaud-Bouret, Adeline Samson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.10888 (`arXiv:2307.10888v1`); arXiv math.ST (2023)
+- **Source**: https://arxiv.org/abs/2307.10888 (`arXiv:2307.10888v2`); arXiv math.ST (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2307.10888v1` (`main_arxiv.tex`).
+- **Formalized version**: `arXiv:2307.10888v2` (`main_arxiv.tex`).
 - **Coverage**: All mathematical definitions, lemmas, propositions, theorems, separation-rate bounds, and appendix quantile inequalities across Sections 1–4 and Appendix `quant_bound` are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` probability and stochastic-process carriers (`ProbabilityTheory.IsPreBrownianReal`, `ProbabilityTheory.IsStandardBrownianVec`, `ProbabilityTheory.pathwiseFlow`, `ProbabilityTheory.gaussianReal`, `TauCeti.Probability.chiSquaredMeasure`, `TauCeti.Probability.noncentralChiSquaredMeasure`, `ProbabilityTheory.expMeasure`, and `MeasureTheory.Measure.quantile`). Section 5 of the manuscript consists of numerical Monte Carlo simulation plots and tables and contains no additional mathematical theorems.
-- **Statement discrepancies**: Where a compiled statement in `arXiv:2307.10888v1` omits a domain hypothesis or differs from its proof (such as the Section 3.3 out-of-sample expectation sign and finite-sample Type I bound, or the Appendix `quant_bound` lower tail regime), both the repaired positive result and an explicit counterexample to the literal unguarded statement under the paper's standing assumptions are proved; see `## Formalization Notes`.
+- **Statement discrepancies**: Where a compiled statement in `arXiv:2307.10888v2` omits a domain hypothesis or differs from its proof (such as the Section 3.3 out-of-sample expectation sign and finite-sample Type I bound, or the Appendix `quant_bound` lower tail regime), both the repaired positive result and an explicit counterexample to the literal unguarded statement under the paper's standing assumptions are proved; see `## Formalization Notes`.
 
 ## Module Structure
 
@@ -117,7 +119,7 @@ The notes below record mathematical statement discrepancies identified while for
 
 ## Typographical Normalizations
 
-In addition to the statement discrepancies documented in `## Formalization Notes`, the following minor typographical slips in `main_arxiv.tex` (`arXiv:2307.10888v1`) are normalized directly to match the surrounding definitions and proofs:
+In addition to the statement discrepancies documented in `## Formalization Notes`, the following minor typographical slips in `main_arxiv.tex` (`arXiv:2307.10888v2`) are normalized directly to match the surrounding definitions and proofs:
 
 - **Argument order in `(eq:xiapproxbX)` (`L492`)**: Equation `(eq:xiapproxbX)` writes `A(X_{iΔ}, X_{(i-1)Δ})`, whereas assumption `(A1)` (`L484`) and the Euler–Maruyama formula (`L488`) write `A(X_t, X_{t+Δ})`. Both `ApproxDriftErrorBound` and `approxCenteredIncr1D` use the forward order `A (X t ω) (X (t + Δ) ω)` (`A (X (i * Δ) ω) (X ((i + 1) * Δ) ω)` in 0-indexed grid notation).
 - **Interval index in proof of `prop:process_dependent_drift` (`L525`)**: The proof display writes `∫_{iΔ}^{(i+1)Δ} b(X_s) ds` for the `i`-th increment `X_{iΔ} - X_{(i-1)Δ}`; `OneDimCentered.lean` uses the matching interval `[iΔ, (i+1)Δ]` for the 0-indexed increment `X_{(i+1)Δ} - X_{iΔ}`.

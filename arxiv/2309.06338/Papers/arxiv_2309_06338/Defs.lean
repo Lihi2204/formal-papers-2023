@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anita Arora, Rajiv Mishra, "Eccentric graph
-   of trees and their Cartesian products", arXiv:2309.06338v2, https://arxiv.org/abs/2309.06338,
+   of trees and their Cartesian products", arXiv:2309.06338v1, https://arxiv.org/abs/2309.06338,
    DOI: https://doi.org/10.1016/j.disc.2024.114062. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ public import PaperLib.Combinatorics.SimpleGraph.SubtreeHull
 
 This module formalizes the foundational paper-specific definitions and structural predicates from
 Anita Arora and Rajiv Mishra, *Eccentric graph of trees and their Cartesian products*
-(`arXiv:2309.06338v2`), stated on canonical `SimpleGraph` and `Matrix` carriers under standard Lean
+(`arXiv:2309.06338v1`), stated on canonical `SimpleGraph` and `Matrix` carriers under standard Lean
 axioms:
 
 1. **Distance matrix**: `distanceMatrix` (`D(G)`) and its entrywise relation to

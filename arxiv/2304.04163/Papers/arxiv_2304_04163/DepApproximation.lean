@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Puguang An, Peng Yang, Xianbin Cao, Kun Guo,
 Yue Gao, and Tony Q. S. Quek, "Energy-Efficient URLLC Service Provision via a Near-Space
-Information Network", arXiv:2304.04163 (v1), https://arxiv.org/abs/2304.04163. Original paper
+Information Network", arXiv:2304.04163 (v6), https://arxiv.org/abs/2304.04163. Original paper
 copyright (c) 2023-2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 
 This module formalizes Section IV.A (Eqs. (30)–(33) in the numbered sequence / lines 874–916)
 of *Energy-Efficient URLLC Service Provision via a Near-Space Information Network*
-(`arXiv:2304.04163v1`), covering:
+(`arXiv:2304.04163v6`), covering:
 
 1. **First-order Taylor parameters of the finite-blocklength URLLC DEP**: the Shannon threshold
    `shannonThreshold R = 2^R - 1`, slope magnitude

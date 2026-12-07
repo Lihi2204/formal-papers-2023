@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.CategoryTheory.Comma.Over.Basic
 This module formalizes Section 3.3, Theorem `thm:weak_univ_prop` (weak universal property of
 `richCompletion P`) and Proposition 3.13 (equivalence of coslice categories induced by
 precomposition with `richCompletionHom P`) of Francesca Guffanti, "Rich doctrines and Henkin's
-Theorem" (`arXiv:2310.08374v1`).
+Theorem" (`arXiv:2310.08374v2`).
 
 In Part 1, given an implicational existential doctrine morphism `H : P → R` into a rich
 implicational existential doctrine `R`, we define the family of witnessing constants

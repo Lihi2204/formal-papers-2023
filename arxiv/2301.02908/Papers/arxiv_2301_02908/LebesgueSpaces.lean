@@ -11,20 +11,22 @@ module
    README.md.
 -/
 
-public import Mathlib.Basic.ENNReal.Real
-public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Monotonicity
-public import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
-public import Mathlib.MeasureTheory.Function.LpSpace.Complete
-public import Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
-public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+public import Mathlib.MeasureTheory.Measure.Count
 public import Mathlib.MeasureTheory.Measure.Regular
 public import Mathlib.MeasureTheory.Measure.WithDensity
-public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-public import Mathlib.Topology.Order.OrderClosed
 public import Papers.arxiv_2301_02908.Porosity
+
+import Mathlib.Basic.ENNReal.Real
+import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
+import Mathlib.MeasureTheory.Function.LpSeminorm.Monotonicity
+import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
+import Mathlib.MeasureTheory.Function.LpSpace.Complete
+import Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
+import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+import Mathlib.Topology.Order.OrderClosed
 
 /-!
 # Non-$\sigma$-Porous Subsets of General Lebesgue Spaces
@@ -60,18 +62,18 @@ $c_0(\Omega) = C_0(\Omega, \mathbb{C})$ are formalized in
 ## Source correspondence
 
 * `main.tex`:
-  * Theorem 2.3 (`\label{thm1}`, lines 101–199)
-  * Remark 2.4 (`\label{alpha}`, lines 201–210)
-  * Corollary 2.5 (`\label{corw}`, lines 215–224)
+  * Theorem 2.3 (lines 101–199)
+  * Remark 2.4 (lines 201–210)
+  * Corollary 2.5 (lines 215–224)
   * Corollary 2.6 (lines 228–232)
-  * Theorem 2.7 (`\label{thm2}`, lines 236–252)
+  * Theorem 2.7 (lines 236–252)
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_02908
 
@@ -87,7 +89,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- The lower-envelope subset
 $\Gamma_g := \{f \in L^p(\Omega, \mu) : |f| \ge |g|\chi_A \text{ a.e.}\}$
 from Theorem 2.3. -/
-def gammaSetLp (p : ℝ≥0∞) (μ : Measure Ω) (A : Set Ω) (g : Ω → ℂ) : Set (Lp ℂ p μ) :=
+@[expose] def gammaSetLp (p : ℝ≥0∞) (μ : Measure Ω) (A : Set Ω) (g : Ω → ℂ) : Set (Lp ℂ p μ) :=
   {f : Lp ℂ p μ | ∀ᵐ x ∂μ, ‖A.indicator g x‖ ≤ ‖f x‖}
 
 /-- Defining formula for `gammaSetLp`. -/
@@ -104,7 +106,7 @@ theorem mem_gammaSetLp_iff {p : ℝ≥0∞} {μ : Measure Ω} {A : Set Ω} {g : 
 /-- The full-space lower-envelope subset
 $\Gamma_g := \{f \in L^p(\Omega, \mu) : |f| \ge |g| \text{ a.e.}\}$ from Corollaries 2.5–2.6 and
 Theorem 2.7. -/
-def gammaSetLpUniv (p : ℝ≥0∞) (μ : Measure Ω) (g : Lp ℂ p μ) : Set (Lp ℂ p μ) :=
+@[expose] def gammaSetLpUniv (p : ℝ≥0∞) (μ : Measure Ω) (g : Lp ℂ p μ) : Set (Lp ℂ p μ) :=
   {f : Lp ℂ p μ | ∀ᵐ x ∂μ, ‖g x‖ ≤ ‖f x‖}
 
 /-- Defining formula for `gammaSetLpUniv`. -/
@@ -126,7 +128,7 @@ theorem gammaSetLpUniv_eq_gammaSetLp (p : ℝ≥0∞) (μ : Measure Ω) (g : Lp 
 
 /-- **Condition (2.1)**: for every $f \in L^p(\Omega, \mu)$,
 $|f|\chi_A \le \|f\|_p$ holds $\mu$-almost everywhere. -/
-def HasPointwiseLpBound (p : ℝ≥0∞) (μ : Measure Ω) (A : Set Ω) : Prop :=
+@[expose] def HasPointwiseLpBound (p : ℝ≥0∞) (μ : Measure Ω) (A : Set Ω) : Prop :=
   ∀ f : Lp ℂ p μ, ∀ᵐ x ∂μ, ‖A.indicator (⇑f) x‖ ≤ ‖f‖
 
 /-- Defining formula for `HasPointwiseLpBound`. -/
@@ -434,7 +436,7 @@ theorem memLp_top_of_hasPointwiseLpBound_univ {p : ℝ≥0∞} {μ : Measure Ω}
   rw [← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal hx
 
-/-- **Remark 2.4** (`\label{alpha}`, Equation (2.3)): If Condition (2.1) holds with $A = \Omega$ for
+/-- **Remark 2.4** (Equation (2.3)): If Condition (2.1) holds with $A = \Omega$ for
 $1 \le p < \infty$, then every measurable subset $E \subseteq \Omega$ with $\mu(E) > 0$ satisfies
 $\mu(E) \ge 1$ (so $\alpha := \inf\{\mu(E) : \mu(E) > 0\} \ge 1 > 0$). -/
 theorem one_le_measure_of_hasPointwiseLpBound_univ {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤)
@@ -1018,7 +1020,7 @@ variable {Ω : Type*} [TopologicalSpace Ω] [DiscreteTopology Ω] [MeasurableSpa
 
 /-- **Corollary 2.5**: The weighted point-mass measure
 $\mu_\varphi := \sum_{j \in \Omega} \varphi_j \delta_j$ on a discrete space $\Omega$. -/
-noncomputable def weightedPointMeasure (φ : Ω → ℝ) : Measure Ω :=
+@[expose] noncomputable def weightedPointMeasure (φ : Ω → ℝ) : Measure Ω :=
   Measure.count.withDensity (fun j ↦ ENNReal.ofReal (φ j))
 
 omit [TopologicalSpace Ω] [DiscreteTopology Ω] [BorelSpace Ω] in
@@ -1068,7 +1070,7 @@ instance innerRegularCompactLTTop_weightedPointMeasure (φ : Ω → ℝ) :
   refine Finset.sum_congr rfl fun x hx ↦ ?_
   rw [Set.indicator_of_mem (Finset.mem_filter.mp hx).2, Measure.count_singleton, mul_one]
 
-/-- Proof of **Corollary 2.5** (`\label{corw}`, lines 221–224): if $\varphi_j \ge 1$ for all
+/-- Proof of **Corollary 2.5** (lines 221–224): if $\varphi_j \ge 1$ for all
 $j \in \Omega$, then `weightedPointMeasure φ` satisfies Condition (2.1) (`HasPointwiseLpBound`)
 on $A = \Omega$. -/
 theorem hasPointwiseLpBound_weightedPointMeasure {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤)

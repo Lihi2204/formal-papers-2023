@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Oussama Sifour, Soulaimane Berkane, and Abdelhamid Tayebi, "Modeling of Four-Winged Micro
-Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187.
+Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Normed.Algebra.Exponential
 /-!
 # Full 18-DOF Dynamical Model: Exact Euler–Lagrange Equivalence
 
-Formalizes Section 5.3 (`\label{eq28}`, lines 350–445) of `arXiv:2301.03187v1`, using only
+Formalizes Section 5.3 (`\label{eq28}`, lines 350–445) of `arXiv:2301.03187v2`, using only
 standard Lean axioms (publicly re-exporting `FullModelMatrices`; see `FullModelPassivity` for
 structural passivity and energy balance):
 
@@ -39,7 +39,7 @@ structural passivity and energy balance):
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2301.03187v1`, lines 396–407), the
+In `main.tex` (`arXiv:2301.03187v2`, lines 396–407), the
 printed formulas for blocks $\mathbf{N}_{31}$, $\mathbf{N}_{32}$, and $\mathbf{N}_{j(k+2)}$
 contain algebraic/indexing discrepancies (spurious sums over `i`, an untransposed `A_i`, a doubled
 centrifugal term, and off-diagonal wing blocks). `FullModelMatrices` defines `coriolisNBlock` with

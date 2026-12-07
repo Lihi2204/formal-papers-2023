@@ -3,7 +3,7 @@ module
 Adapted (AI-generated Lean 4 formalization) from:
 Robert M. Polzin, Ilja Klebanov, Nikolas Nüsken, Péter Koltai,
 "Coherent set identification via direct low rank maximum likelihood estimation",
-arXiv:2308.07663 (v1), https://arxiv.org/abs/2308.07663.
+arXiv:2308.07663 (v3), https://arxiv.org/abs/2308.07663.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 # Courant–Fischer Min–Max Principle, Ky Fan Principle, and Eckart–Young–Mirsky Theorem
 
 This module formalizes the general matrix singular-value theory used in Section 3.2, Section 5,
-Section 6, and Appendix D of `arXiv:2308.07663v1` (*Coherent set identification via direct low rank
+Section 6, and Appendix D of `arXiv:2308.07663v3` (*Coherent set identification via direct low rank
 maximum likelihood estimation* by Robert M. Polzin, Ilja Klebanov, Nikolas Nüsken, and Péter
 Koltai) under standard Lean axioms:
 

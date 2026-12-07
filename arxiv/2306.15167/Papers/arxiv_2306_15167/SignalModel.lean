@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng-Yang Yu, Mingjie Shao, Wei-Kun Chen,
    Ya-Feng Liu, Wing-Kin Ma, "An Efficient Global Algorithm for One-Bit Maximum-Likelihood MIMO
-   Detection", arXiv:2306.15167 (v1), https://arxiv.org/abs/2306.15167v1. Public domain dedication
+   Detection", arXiv:2306.15167 (v2), https://arxiv.org/abs/2306.15167v2. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import Mathlib.Data.Fintype.Pi
 /-!
 # One-Bit Uplink MIMO Signal Model and Maximum-Likelihood Detection
 
-This module formalizes Section II (and the SNR definition of Section IV) of `arXiv:2306.15167v1`,
+This module formalizes Section II (and the SNR definition of Section IV) of `arXiv:2306.15167v2`,
 covering the complex multiuser uplink one-bit MIMO transmission model, componentwise one-bit
 quantization, the Quadrature Phase Shift Keying (QPSK) constellation, the real-valued block-matrix
 and complex-Gaussian noise conversion on canonical `TauCeti` carriers (`TauCeti.complexToRealPi`,
@@ -64,11 +64,11 @@ factor `1 / 2` in the source's Gaussian density/CDF exponent.
 - `Papers.arxiv_2306_15167.unscaledGaussianKernel_integral_ne_one`,
   `Papers.arxiv_2306_15167.unscaledGaussianKernel_ne_stdNormalPDF`:
   counterexamples documenting the omitted factor `1 / 2` in the Gaussian exponent written in
-  Section II and Section III-A of `arXiv:2306.15167v1`.
+  Section II and Section III-A of `arXiv:2306.15167v2`.
 
 ## Source correspondence
 
-- `OneBitMIMO_SPAWC_revision.tex` (`arXiv:2306.15167v1`):
+- `OneBitMIMO_SPAWC_revision.tex` (`arXiv:2306.15167v2`):
   - `\label{eq:model}` (lines 258–279): `oneBitSgn`, `vecSgn`, `complexQuantizer`,
     `vecComplexQuantizer`, `IsQpskSymbol`, `IsQpskVec`.
   - `\label{eq:model_real}` (lines 280–311): `IsSignVec`, `signVecFinset`, `card_signVecFinset`,
@@ -82,7 +82,7 @@ factor `1 / 2` in the source's Gaussian density/CDF exponent.
 
 ## Formalization Notes
 
-- `OneBitMIMO_SPAWC_revision.tex` (lines 317 and 359, `arXiv:2306.15167v1`): the paper writes
+- `OneBitMIMO_SPAWC_revision.tex` (lines 317 and 359, `arXiv:2306.15167v2`): the paper writes
   $\Phi(z) = \int_{-\infty}^z (2\pi)^{-1/2} e^{-t^2}\,\mathrm{d}t$ and
   $\phi(t) = (2\pi)^{-1/2} e^{-t^2}$ while identifying them as the standard Gaussian CDF and PDF.
   The omitted factor $1/2$ in the exponent yields total integral $1/\sqrt{2} \neq 1$
@@ -646,7 +646,7 @@ theorem IsMLOptimal.mlObjective_eq {N K : ℕ} {H : Matrix (Fin N) (Fin K) ℝ} 
 /-! ### 4. Source erratum counterexample: omitted factor `1 / 2` in Gaussian exponent -/
 
 /-- Counterexample for the literal Gaussian density formula $(2\pi)^{-1/2} e^{-t^2}$ written in
-`OneBitMIMO_SPAWC_revision.tex` (lines 317 and 359, `arXiv:2306.15167v1`): its integral over
+`OneBitMIMO_SPAWC_revision.tex` (lines 317 and 359, `arXiv:2306.15167v2`): its integral over
 $\mathbb{R}$ equals $2^{-1/2} \neq 1$, so it is not a probability density function. -/
 theorem unscaledGaussianKernel_integral_ne_one :
     (∫ t : ℝ, (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-t ^ 2)) = (Real.sqrt 2)⁻¹ ∧
@@ -668,7 +668,7 @@ theorem unscaledGaussianKernel_integral_ne_one :
   norm_num at h2
 
 /-- At $t = 1$, the literal formula $(2\pi)^{-1/2} e^{-t^2}$ written in
-`OneBitMIMO_SPAWC_revision.tex` (line 359, `arXiv:2306.15167v1`) differs from the true standard
+`OneBitMIMO_SPAWC_revision.tex` (line 359, `arXiv:2306.15167v2`) differs from the true standard
 Gaussian probability density `ProbabilityTheory.stdNormalPDF 1`. -/
 theorem unscaledGaussianKernel_ne_stdNormalPDF :
     (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(1 : ℝ) ^ 2) ≠ stdNormalPDF 1 := by

@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jobst Ziebell, "$\theta$-splitting
-   Densities and Reflection Positivity", arXiv:2308.01051, https://arxiv.org/abs/2308.01051v1,
+   Densities and Reflection Positivity", arXiv:2308.01051, https://arxiv.org/abs/2308.01051v2,
    DOI: https://doi.org/10.1007/s11005-024-01799-8. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 # Preliminaries: Test-Function Spaces, Strong Duals, Suslin Radon Theory, and Schur's Lemma
 
 Foundational setup and Section 2 preliminaries for Ziebell (*$\theta$-splitting Densities and
-Reflection Positivity*, `arXiv:2308.01051v1`):
+Reflection Positivity*, `arXiv:2308.01051v2`):
 
 * Ambient Euclidean space-time `SpaceTime d := EuclideanSpace ℝ (Fin (d + 1))` and open
   positive-time half-space `posHalfSpace d` ($\mathbb{R}_{> 0} \times \mathbb{R}^d$).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Botao Hao, Rahul Jain, Tor Lattimore,
    Benjamin Van Roy, Zheng Wen, "Leveraging Demonstrations to Improve Online Learning: Quality
-   Matters", arXiv:2302.03319 (v1), https://arxiv.org/abs/2302.03319. Original paper copyright
+   Matters", arXiv:2302.03319 (v4), https://arxiv.org/abs/2302.03319. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Integral.Pi
 Formalizes the complete probabilistic generative model of Informed Thompson Sampling (iTS) on a
 $K$-armed Gaussian linear bandit (`setting.tex`, `algorithm.tex`, `theory.tex` §4.3) of Botao Hao,
 Rahul Jain, Tor Lattimore, Benjamin Van Roy, and Zheng Wen, *"Leveraging Demonstrations to Improve
-Online Learning: Quality Matters"* (`arXiv:2302.03319v1`), together with weighted Gaussian extrema
+Online Learning: Quality Matters"* (`arXiv:2302.03319v4`), together with weighted Gaussian extrema
 inequalities and the unnormalized iTS posterior kernel.
 
 ## Main declarations

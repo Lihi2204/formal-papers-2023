@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanshen Xiao, Jun Wan, Srinivas Devadas,
    "Geometry of Sensitivity: Twice Sampling and Hybrid Clipping in Differential Privacy with
-   Optimal Gaussian Noise and Application to Deep Learning", arXiv:2309.02672 (v1),
-   https://arxiv.org/abs/2309.02672v1. Original paper copyright (c) 2023 the author(s), licensed
+   Optimal Gaussian Noise and Application to Deep Learning", arXiv:2309.02672 (v2),
+   https://arxiv.org/abs/2309.02672v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.GroupTheory.Perm.Fin
 
 This module formalizes Section 4 (Theorems 4.3, 4.5, Corollary 4.4) and Appendices B and C of
 *Geometry of Sensitivity: Twice Sampling and Hybrid Clipping in Differential Privacy with Optimal
-Gaussian Noise and Application to Deep Learning* (`arXiv:2309.02672v1`) under standard Lean axioms.
+Gaussian Noise and Application to Deep Learning* (`arXiv:2309.02672v2`) under standard Lean axioms.
 Theorem 4.6 (hybrid subspace clipping, Appendix D) is formalized in
 `Papers.arxiv_2309_02672.HybridClippingNoise`.
 

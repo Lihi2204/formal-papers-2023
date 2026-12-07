@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rocco Mora, "On the matrix code of
-   quadratic relationships for a Goppa code", arXiv:2310.20497 (v1),
+   quadratic relationships for a Goppa code", arXiv:2310.20497 (v2),
    https://arxiv.org/abs/2310.20497. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 /-!
 # Section 5 Retrieving the Basis of a GRS Code
 
-Formalizes Section 5 of `arXiv:2310.20497v1` under standard Lean axioms: Frobenius-ordered bases
+Formalizes Section 5 of `arXiv:2310.20497v2` under standard Lean axioms: Frobenius-ordered bases
 $\mathcal{B}$, the right $r$-cyclic shift matrix $\mathbf{S}$, shift stability of
 $\mathscr{C}_{\mathrm{mat}}(\mathcal{B})$, adjacent $2 \times 2$ block rank-$2$ matrices, GRS-sum
 inclusions in kernels, $\mathcal{V}^{(q)} \mathbf{S} = \ker(\mathbf{S}^\top \mathbf{B}^{(q)}
@@ -47,7 +47,7 @@ recovery for degree-$2$ GRS and Goppa codes, and a joint $\mathbb{F}_8$ non-vacu
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.20497v1`, Section 5, L875–1065):
+* `main.tex` (`arXiv:2310.20497v2`, Section 5, L875–1065):
   `\label{assumption: rank2}`, Remark 5.6 (L1061–1063), Sidelnikov–Shestakov recovery (L927–932,
   L1059).
 

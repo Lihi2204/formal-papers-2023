@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,9 +18,9 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # Worst-Risk Envelope Decomposition and Proposition 2
 
-Formalization of Proposition 2 (`\label{optimalsol}`, `\eqref{supw}`) in Section 3 of
+Formalization of Proposition 2 (Eq. (3.8)) in Section 3 of
 Philip Kennerberg and Ernst C. Wit, *Optimal worst-risk minimization in structural equation models
-with random coefficients* (`arXiv:2307.15350v1`), including:
+with random coefficients* (`arXiv:2307.15350v3`), including:
 
 1. The general worst-risk supremum equality over $C^{1+\tau}(B)$ without shift orthogonality
    (`worstRisk_sup_general`).
@@ -34,7 +34,7 @@ with random coefficients* (`arXiv:2307.15350v1`), including:
 
 ## Source correspondence
 
-From `arXiv_version.tex` (`arXiv:2307.15350v1`), Section 3
+From `arXiv_version.tex` (`arXiv:2307.15350v3`), Section 3
 (lines 368–466):
 - Proposition 2: `worstRisk_sup_general`, `isMaxOn_riskCombo_iff`,
   `worstRisk_sup_eq_of_riskOrthogonal`, `worstRisk_sup_eq_of_condOrthogonal`,
@@ -42,13 +42,13 @@ From `arXiv_version.tex` (`arXiv:2307.15350v1`), Section 3
 
 ## Formalization Notes
 
-1. Section 3, Proposition 2 `\label{optimalsol}` (lines 369–466): equality `\eqref{supw}`
+1. Section 3, Proposition 2 (lines 369–466): equality in Eq. (3.8)
    requires cross-environment shift orthogonality (`worstRisk_sup_eq_of_condOrthogonal`,
    `worstRisk_sup_eq_of_riskOrthogonal`) and fails in general (`worstRisk_sup_general`,
    `prop2_correlated_shifts_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_15350
 
@@ -237,7 +237,7 @@ theorem isMaxOn_riskCombo_iff (hk : 0 < k) {τ : ℝ} (hτ : -1 / 2 ≤ τ)
       (1 / 2) * riskPlus w R₀ R β + ((1 + 2 * τ) / 2) * riskDelta w R₀ R β
     rw [hw_val]; exact hmax_val u hu
 
-/-- **Repaired Proposition 2 (`\label{optimalsol}`, risk-orthogonal form)**: when shifts across
+/-- **Repaired Proposition 2 (Eq. (3.8), risk-orthogonal form)**: when shifts across
 distinct environments are risk-orthogonal ($\mathbb{E}[(v \cdot A_i)(v \cdot A_j)] = 0$ for
 $i \neq j$), the worst-case risk over $C^{1+\tau}(B)$ equals $\frac{1}{2} R^{w^*}_+(\beta) +
 \frac{1 + 2\tau}{2} R^{w^*}_\Delta(\beta) = \mathrm{worstRiskSup}\,\tau\,R_O\,R\,\beta$. -/
@@ -330,7 +330,7 @@ theorem worstRisk_sup_eq_of_riskOrthogonal [MeasurableSpace Ω] {μ : Measure Ω
     rw [hsup_w, hcombo_w w_star hw_star]; simp only [riskPlus_def, riskDelta_def, worstRiskSup_def,
       h1]; ring
 
-/-- **Repaired Proposition 2 (`\label{optimalsol}`, conditional cross-moment form)**: when shifts
+/-- **Repaired Proposition 2 (Eq. (3.8), conditional cross-moment form)**: when shifts
 across distinct environments satisfy $\mathbb{E}[A_i A_j^\top \mid B] = 0$ a.s. for $i \neq j$,
 the worst-case risk over $C^{1+\tau}(B)$ equals $\frac{1}{2} R^{w^*}_+(\beta) +
 \frac{1 + 2\tau}{2} R^{w^*}_\Delta(\beta) = \mathrm{worstRiskSup}\,\tau\,R_O\,R\,\beta$. -/
@@ -372,8 +372,8 @@ theorem worstRisk_sup_eq_of_condOrthogonal [MeasurableSpace Ω] {μ : Measure Ω
   exact worstRisk_sup_eq_of_riskOrthogonal hk hτ hB β hε₀_comp hε_comp hA_comp hY₀ hX₀ hY hX hlaw
     hεA hε₀A horth_risk
 
-/-- Concrete non-degenerate counterexample refuting unguarded Proposition 2 (`\label{optimalsol}`,
-lines 369–466 of `arXiv:2307.15350v1`) when shifts across environments are correlated: on `Bool`
+/-- Concrete non-degenerate counterexample refuting unguarded Proposition 2 (Eq. (3.8),
+lines 369–466 of `arXiv:2307.15350v3`) when shifts across environments are correlated: on `Bool`
 with uniform probability measure, $p = 1$, $k = 2$, $B \equiv \frac{1}{2} I_2$ ($B \neq 0$),
 $\varepsilon(\mathrm{true}) = (1, 1)$, $\varepsilon(\mathrm{false}) = (-1, -1)$ (so $G^O = [[4]]$
 is positive definite), $A_1 = A_2 = (1/2, 0)$, $\tau = 0$, and $\beta = 0$, the weight

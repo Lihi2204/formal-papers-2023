@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yen-Chi Lee, Yun-Feng Lo, Jen-Ming Wu,
    Min-Hsiu Hsieh, "Characterizing First Arrival Position Channels: Noise Distribution and
-   Capacity Analysis", arXiv:2306.08353 (v1), https://arxiv.org/abs/2306.08353. Original paper
+   Capacity Analysis", arXiv:2306.08353 (v3), https://arxiv.org/abs/2306.08353. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ public import Papers.arxiv_2306_08353.CharacteristicFunction
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
 
 /-!
-# VDFAP Moments, CF Derivatives, and Weak Stability (`arXiv:2306.08353v1`, Section IV-B & IV-C)
+# VDFAP Moments, CF Derivatives, and Weak Stability (`arXiv:2306.08353v3`, Section IV-B & IV-C)
 
 This module formalizes Sections IV-B and IV-C (`section4.tex`, lines 106–510) of Lee, Lo, Wu, and
-Hsieh (`arXiv:2306.08353v1`) under standard Lean axioms:
+Hsieh (`arXiv:2306.08353v3`) under standard Lean axioms:
 
 - Finite `Lᵖ` moments of all finite orders (`memLp_id_vdfapMeasure`,
   `hasFiniteSecondMoment_vdfapPDF`), explicit gradient and Hessian of `vdfapCFReal`, characteristic

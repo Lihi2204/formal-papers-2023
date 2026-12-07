@@ -1,5 +1,7 @@
 # Betweenness Algebras (`arXiv:2309.00159v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Ivo Düntsch, Rafał Gruszczyński, and Paula Menchón**, *Betweenness algebras* (`arXiv:2309.00159v1`). Every definition, construction, lemma, proposition, theorem, corollary, figure, table, and example in Sections 2–8 of the compiled preprint is formalized inside `namespace Papers.arxiv_2309_00159` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom pillars and no unproved conditional hypotheses.
 
 ## Formalization Notes

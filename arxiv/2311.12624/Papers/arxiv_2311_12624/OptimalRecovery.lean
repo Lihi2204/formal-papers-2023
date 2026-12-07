@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boumediene Hamzi, Marcus Hutter, Houman
    Owhadi, "Bridging Algorithmic Information Theory and Machine Learning: A New Approach to
-   Kernel Learning", arXiv:2311.12624 (v1), https://arxiv.org/abs/2311.12624, DOI:
+   Kernel Learning", arXiv:2311.12624 (v3), https://arxiv.org/abs/2311.12624, DOI:
    https://doi.org/10.13140/RG.2.2.36344.01285 10.1016/j.physd.2024.134153. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ public import Papers.arxiv_2311_12624.ReproducingKernels
 Formalization of the optimal recovery and classical representer foundations from Section 2
 (lines 126–155) of Boumediene Hamzi, Marcus Hutter, and Houman Owhadi,
 *"Bridging Algorithmic Information Theory and Machine Learning: A New Approach to Kernel Learning"*
-(`arXiv:2311.12624v1`):
+(`arXiv:2311.12624v3`):
 
 1. **Optimal recovery minimax game and quadratic operator representation**:
    - Interpolation slice `interpSlice`, nullspace `interpNullspace`, relative recovery error

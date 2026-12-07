@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander V. Gheorghiu, David J. Pym,
-   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v1,
-   https://arxiv.org/abs/2301.02125v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v3,
+   https://arxiv.org/abs/2301.02125v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Data.Finsupp.Basic
 This module formalizes the exchange boundary witness (`lbibReduction_evalTree_exch_boundary`),
 Example 4.8 (`exampleRDvBCTautLeaf`), and separation witnesses for the three Figure 2
 rule-notation discrepancies in Gheorghiu and Pym, *"Defining Logical Systems
-via Algebraic Constraints on Proofs"* (`arXiv:2301.02125v1`).
+via Algebraic Constraints on Proofs"* (`arXiv:2301.02125v3`).
 
 ## Main declarations
 

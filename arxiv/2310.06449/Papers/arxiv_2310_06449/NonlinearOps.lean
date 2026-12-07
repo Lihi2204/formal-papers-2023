@@ -22,7 +22,7 @@ Nonlinear decay rate, `WeightedFourierPair` component API, divergence-form and
 Hamilton-Jacobi frequency nonlinearities (`nl1Flux0`, `nl1Flux1`, `nl1Hat`, `nl2HatGen`,
 `nl2Hat`, `nl2HatGH`), conjugate-symmetry preservation, `fbSplitWeight` separation, quartic
 and Lipschitz bounds in $k = 3$, and tame Moser $k = 5$ bounds under standard Lean axioms for
-Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06449v1`, Sections 3.2 and 3.3).
+Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06449v2`, Sections 3.2 and 3.3).
 
 * **Source discrepancies**: Disproves the literal $\min(\varepsilon_1, \varepsilon_2)$ split-weight
   inequality (`PaperStabGMP.tex:1096`, `not_exists_fbSplitWeight_min_bound`).

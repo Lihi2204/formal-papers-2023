@@ -182,7 +182,7 @@ theorem ramseyTuranNumber_le_andrasfaiQuad_four_of_mould {V : Type*} [Fintype V]
   set Wbar : Finset V := Wᶜ
   have hdisj_ψ : Set.PairwiseDisjoint (Finset.univ : Finset (Fin 8)) M.ψ := by
     intro i _ j _ hij
-    exact M.disjoint_ψ hG hij
+    exact M.disjoint_ψ hcf hind hij
   have hW_card : W.card = 8 * m := by
     rw [Finset.card_biUnion hdisj_ψ]
     have hconst : ∀ i ∈ (Finset.univ : Finset (Fin 8)), (M.ψ i).card = m :=
@@ -204,11 +204,11 @@ theorem ramseyTuranNumber_le_andrasfaiQuad_four_of_mould {V : Type*} [Fintype V]
         obtain ⟨j, _, huj⟩ := Finset.mem_biUnion.mp huW
         refine Finset.mem_biUnion.mpr ⟨j, ?_, huj⟩
         rw [SimpleGraph.mem_neighborFinset]
-        exact (M.adj_of_mem_ψ_iff hG h3s hwi huj).mp hadj
+        exact (M.adj_of_mem_ψ_iff hcf hind h3s hwi huj).mp hadj
       · intro hu
         obtain ⟨j, hj, huj⟩ := Finset.mem_biUnion.mp hu
         rw [SimpleGraph.mem_neighborFinset] at hj
-        exact ⟨(M.adj_of_mem_ψ_iff hG h3s hwi huj).mpr hj,
+        exact ⟨(M.adj_of_mem_ψ_iff hcf hind h3s hwi huj).mpr hj,
           Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ j, huj⟩⟩
     rw [hnbr, Finset.card_biUnion (hdisj_ψ.subset (Finset.subset_univ _))]
     have hconst : ∀ j ∈ (SimpleGraph.andrasfaiGraph 3).neighborFinset i, (M.ψ j).card = m :=

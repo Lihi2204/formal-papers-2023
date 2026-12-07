@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xintai Chen, Biqian Feng, Yongpeng Wu,
    Derrick Wing Kwan Ng, Robert Schober, "Joint Beamforming and Antenna Movement Design for
-   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v1),
-   https://arxiv.org/abs/2308.06720v1. Original paper copyright (c) 2023 the author(s), licensed
+   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v2),
+   https://arxiv.org/abs/2308.06720v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.InnerProductSpace.ProdL2
 /-!
 # Problem (23) Compact Convex Geometry and CSSCA Convergence Instantiation
 
-Section IV-C (line 349) of `arXiv:2308.06720v1` cites Liu–Lau–Kananian [14, Thm. 1] without proof
+Section IV-C (line 349) of `arXiv:2308.06720v2` cites Liu–Lau–Kananian [14, Thm. 1] without proof
 for Problems (11) and (23). Building on `cssca_convexConstrained_op_ae_stationarity` in
 `Papers.arxiv_2308_06720.ConvergenceCore` and achievable-rate smoothness in
 `Papers.arxiv_2308_06720.ChannelSmoothness`, this module establishes Problem (23)'s compact

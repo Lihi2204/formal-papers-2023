@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hasan Arslan, Alnour Altoum, and Hilal Karakus
-Arslan, "An Inversion Statistic on the Hyperoctahedral Group", arXiv:2307.05198 (v1),
+Arslan, "An Inversion Statistic on the Hyperoctahedral Group", arXiv:2307.05198 (v2),
 https://arxiv.org/abs/2307.05198. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import PaperLib.Combinatorics.SignedPermutation.Basic
 
 This module formalizes the $q$-integer notation $[m]_q$ and the $B_n$-type mixed-radix number
 system from Section 2 of Hasan Arslan, Alnour Altoum, and Hilal Karakus Arslan,
-*"An Inversion Statistic on the Hyperoctahedral Group"* (`arXiv:2307.05198v1`).
+*"An Inversion Statistic on the Hyperoctahedral Group"* (`arXiv:2307.05198v2`).
 
 In the $B_n$-type number system with radix bases $B_i = 2^i i!$ and bounded digits
 $d_i \in \{0, 1, \dots, 2i + 1\}$ for $0 \le i < n$:
@@ -52,7 +52,7 @@ $d_i \in \{0, 1, \dots, 2i + 1\}$ for $0 \le i < n$:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2307.05198v1`, Section 2):
+Corresponds to `main.tex` (`arXiv:2307.05198v2`, Section 2):
 - Line 141 (`\label{flag2}` $q$-integer notation $[m]_q$): `qNumber`,
   `qNumber_eval_one`, `qNumber_add_pow_mul`,
   `one_sub_mul_qNumber`, `qNumber_eq_div`,

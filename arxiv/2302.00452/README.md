@@ -1,13 +1,15 @@
 # f-Betas and Portfolio Optimization with f-Divergence induced Risk Measures
 
-Lean 4 formalization of `arXiv:2302.00452v1` (*"f-Betas and Portfolio Optimization with f-Divergence
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2302.00452v3` (*"f-Betas and Portfolio Optimization with f-Divergence
 induced Risk Measures"*, Rui Ding), verified end-to-end under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero `megatheorem` axioms.
 
 ## Formalization Notes
 
 This document records formalization notes and exact statement discrepancies encountered while
-formalizing `arXiv:2302.00452v1` (*"f-Betas and Portfolio Optimization with f-Divergence induced
+formalizing `arXiv:2302.00452v3` (*"f-Betas and Portfolio Optimization with f-Divergence induced
 Risk Measures"*, Rui Ding, `main_revised.tex`) in Lean 4 under
 standard Lean axioms. Each item cites the exact compiled location in `main_revised.tex` and links to
 the compiling Lean 4 counterexample or sharpness witness verifying the boundary condition on
@@ -17,7 +19,7 @@ canonical carriers.
 
 ### 1. Affine-Shift Conjugate Sign in Section 2 (`main_revised.tex`, L81)
 
-- **Compiled statement (`arXiv:2302.00452v1`, Section 2, L81)**: For $\tilde{\phi}(z) = \phi(z) +
+- **Compiled statement (`arXiv:2302.00452v3`, Section 2, L81)**: For $\tilde{\phi}(z) = \phi(z) +
   C(z - 1)$ with $C \in \mathbb{R}$, the remark writes the convex conjugate $\tilde{\psi}(x) =
   \sup_{z \in \mathbb{R}} \{xz - \tilde{\phi}(z)\}$ as $\tilde{\psi}(x) = \psi(x + C) - C$.
 - **Exact identity and formalization**: Substituting $\tilde{\phi}(z) = \phi(z) + C z - C$ into the
@@ -38,7 +40,7 @@ canonical carriers.
 
 ### 2. Table 1 $P \leftrightarrow Q$ Orientation, Row 7 Normalization, and Row 8 $\alpha$-Convention (`main_revised.tex`, L92--L108)
 
-- **Compiled statement (`arXiv:2302.00452v1`, Section 2, L68--L72 & Table 1 L92--L108)**: Eq. (1)
+- **Compiled statement (`arXiv:2302.00452v3`, Section 2, L68--L72 & Table 1 L92--L108)**: Eq. (1)
   defines $D_\phi(Q \| P) = \int \phi(q(x)/p(x)) p(x)\,dx$. In Table 1:
   - Rows 2--5 (KL, Reverse KL, Pearson $\chi^2$, Neyman $\chi^2$) list integral formulas with
     $u = p/q$ (evaluating $D(P \| Q)$) alongside generator formulas $\phi(u)$ matching $u = q/p$
@@ -72,7 +74,7 @@ canonical carriers.
 
 ### 3. $[0, \infty)$-Domain Clamping in Table 2 and Hellinger Normalization (`main_revised.tex`, L68, L104, L120--L140, L379)
 
-- **Compiled statements (`arXiv:2302.00452v1`, Section 2, L68 & Table 2 L120--L140; Section 5,
+- **Compiled statements (`arXiv:2302.00452v3`, Section 2, L68 & Table 2 L120--L140; Section 5,
   Eq. (19) L379)**: Section 2 specifies $\mathrm{dom}(\phi) = [0, \infty)$ ($\phi(z) = +\infty$
   for $z < 0$) and $\psi(t) = \sup_{z \in \mathbb{R}} \{t z - \phi(z)\} = \sup_{z \ge 0} \{t z -
   \phi(z)\}$. Table 2 (adapted from Namkoong & Duchi 2016) lists unconstrained Legendre-transform
@@ -111,7 +113,7 @@ canonical carriers.
 
 ### 4. Positivity of Target Return and Risk Budget in Efficient-Frontier Equivalence (`main_revised.tex`, L233--L252)
 
-- **Compiled statement (`arXiv:2302.00452v1`, Section 3, Eqs. (8)--(9),
+- **Compiled statement (`arXiv:2302.00452v3`, Section 3, Eqs. (8)--(9),
   L233--L252)**: States that the risk-minimization problem (8) ($\min_x
   \rho_{\phi,\delta}(l(x))$ s.t. $\mathbb{E}[r(x)] \ge \bar{r}$) and the return-maximization problem
   (9) ($\max_x \mathbb{E}[r(x)]$ s.t. $\rho_{\phi,\delta}(l(x)) \le v$) have coinciding
@@ -135,7 +137,7 @@ canonical carriers.
 
 ### 5. Existential Selection of $q^\star$ and Positive Market Risk/Return in Theorem 1 (`main_revised.tex`, L271--L369)
 
-- **Compiled statement (`arXiv:2302.00452v1`, Section 4, Theorem 1 & Proof, L271--L369)**: Theorem 1
+- **Compiled statement (`arXiv:2302.00452v3`, Section 4, Theorem 1 & Proof, L271--L369)**: Theorem 1
   writes the CAPM equations (10)--(13) in terms of "optimal perturbed
   measure $q^\star \in \mathcal{Q}_{\phi,\delta}$ which maximizes the perturbed market expected loss"
   and divides in (12) and (18) by $\rho_{\phi,\delta}(l^M)$ and
@@ -175,7 +177,7 @@ canonical carriers.
 
 ### 6. Inclusive Peak Summation and Tied-Peak Subdifferentials in Section 7 Drawdown CAPM (`main_revised.tex`, L715--L732)
 
-- **Compiled statement (`arXiv:2302.00452v1`, Section 7, Eqs. (27)--(29),
+- **Compiled statement (`arXiv:2302.00452v3`, Section 7, Eqs. (27)--(29),
   L715--L732)**: Defines uncompounded cumulative market return $w_t^M = \sum_{\tau=1}^t r_\tau^M$,
   market drawdown $dd_t^M = \max_{1 \le \tau \le t} w_\tau^M - w_t^M$, peak time $\tau(t)$ via
   $w_{\tau(t)}^M = \max_{1 \le \tau \le t} w_\tau^M$, individual asset drawdown in Eq. (28)
@@ -220,14 +222,14 @@ canonical carriers.
 - **Title**: *f-Betas and Portfolio Optimization with f-Divergence induced Risk Measures*
 - **Author(s)**: Rui Ding
 - **Copyright**: Copyright © 2023 Rui Ding (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.00452 (`arXiv:2302.00452v1`); arXiv q-fin.PM (2023)
+- **Source**: https://arxiv.org/abs/2302.00452 (`arXiv:2302.00452v3`); arXiv q-fin.PM (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification Summary
 
-- **Formalized version**: `arXiv:2302.00452v1` (`main_revised.tex`).
+- **Formalized version**: `arXiv:2302.00452v3` (`main_revised.tex`).
 - **Axiom profile**: Proved strictly under standard Lean axioms (`propext`, `Classical.choice`,
   `Quot.sound`), with zero `megatheorem` axioms and zero open-conjecture hypotheses.
 - **Coverage**: Every mathematical definition, table entry, equation, remark, lemma, proposition,

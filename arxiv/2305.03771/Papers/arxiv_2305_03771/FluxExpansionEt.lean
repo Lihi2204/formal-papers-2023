@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayak Datta, "Horizon fluxes of binary
-   black holes in eccentric orbits", arXiv:2305.03771 (v1), https://arxiv.org/abs/2305.03771v1.
+   black holes in eccentric orbits", arXiv:2305.03771 (v2), https://arxiv.org/abs/2305.03771v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 Formalizes the intermediate `e_t` Taylor expansions (`O(e_t^6)` at fixed `ξ_ϕ`) of
 `ξ^6 ℳ`, `ξ^5 ℳ_χ`, and `ξ^4 𝒥_χ` from Section 6 (`main.tex:430`) of Sayak Datta,
-*Horizon fluxes of binary black holes in eccentric orbits* (`arXiv:2305.03771v1`), together
+*Horizon fluxes of binary black holes in eccentric orbits* (`arXiv:2305.03771v2`), together
 with their 1.5PN intermediate polynomials `Q₀, Q₂, Q₄` and Newtonian/circular-orbit limits.
 -/
 

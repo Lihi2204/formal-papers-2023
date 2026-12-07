@@ -1,8 +1,10 @@
 # Formalization of `arxiv-2312.17388`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title**: *Restricted slowly growing digits for infinite iterated function systems*
 **Authors**: Gerardo González Robert, Mumtaz Hussain, Nikita Shulga, Hiroki Takahasi
-**Source**: `arXiv:2312.17388` (*J. Math. Anal. Appl.* 542 (2025))
+**Source**: `arXiv:2312.17388v1` (*J. Math. Anal. Appl.* 542 (2025))
 **Umbrella module**: `Papers.arxiv_2312_17388` (`Papers/arxiv_2312_17388.lean`)
 
 ## Formalization Notes

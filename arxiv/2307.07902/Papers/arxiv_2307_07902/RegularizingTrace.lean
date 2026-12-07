@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "On the regularization of
-   sequences and associated weight functions", arXiv:2307.07902 (v1),
+   sequences and associated weight functions", arXiv:2307.07902 (v3),
    https://arxiv.org/abs/2307.07902, DOI: https://doi.org/10.36045/j.bbms.230808. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Real.Sqrt
 # Counting Function `m^φ` and Trace Function `A^φ`
 
 Formalization of Sections 5.7–5.8 of Gerhard Schindl, *"On the regularization of sequences and
-associated weight functions"* (`arXiv:2307.07902v1`) under standard Lean axioms, together with
+associated weight functions"* (`arXiv:2307.07902v3`) under standard Lean axioms, together with
 counterexamples and sharp repairs for the two Section 5.8 discrepancies (Errata 5(a) and 5(b)).
 
 ## Main declarations
@@ -47,19 +47,19 @@ counterexamples and sharp repairs for the two Section 5.8 discrepancies (Errata 
 
 ## Source correspondence
 
-* `arXiv:2307.07902v1`, Section 5.7 (`\label{countfctsect}`, L989–1039):
+* `arXiv:2307.07902v3`, Section 5.7 (`\label{countfctsect}`, L989–1039):
   counting function `m^φ`, domains `(a)`–`(d)`, monotonicity `(x)`, limits `(xx.1)`–`(xx.4)`,
   right-continuity `(xxx)`.
-* `arXiv:2307.07902v1`, Section 5.8 (`\label{tracefctsct}`, L1040–1097): trace function `A^φ`,
+* `arXiv:2307.07902v3`, Section 5.8 (`\label{tracefctsct}`, L1040–1097): trace function `A^φ`,
   monotonicity, right-continuity, jump
   discontinuities, right derivative, and endpoint limits.
 
 ## Formalization Notes
 
-* `arXiv:2307.07902v1`, Section 5.8 (L1056): claims `A^φ` is strictly increasing on `J^φ`, whereas
+* `arXiv:2307.07902v3`, Section 5.8 (L1056): claims `A^φ` is strictly increasing on `J^φ`, whereas
   `A^φ(t) = -a 0` whenever `φ t < 1`; see `not_strictMonoOn_regularizingTrace` and
   `strictMonoOn_regularizingTrace`.
-* `arXiv:2307.07902v1`, Section 5.8, Case `(d.2)` (L1068): claims `lim_{t → a_ι⁻} A^⊤(t) < +∞`,
+* `arXiv:2307.07902v3`, Section 5.8, Case `(d.2)` (L1068): claims `lim_{t → a_ι⁻} A^⊤(t) < +∞`,
   whereas `sqrtNegSeq` (`p ↦ -√p`) satisfies `a_ι = 0` and `lim_{t → 0⁻} A^⊤(t) = +∞`; see
   `tendsto_regularizingTrace_sqrtNegSeq_top_nhdsLT` and `bddAbove_image_regularizingTrace_top_iff`.
 -/

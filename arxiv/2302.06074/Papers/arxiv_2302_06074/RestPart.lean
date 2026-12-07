@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v3, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Improved Decomposition of the Rest Part (Section 4: Lemma 12 and Theorem 13)
 
-This module formalizes Section 4 of arXiv:2302.06074v1 ("Asymptotically optimal synthesis of
+This module formalizes Section 4 of arXiv:2302.06074v3 ("Asymptotically optimal synthesis of
 reversible circuits" by Xian Wu Lvzhou Li): the distinct-pair selection lemma (**Lemma 12**),
 the improved `2^{n/2 - 1} (4n + 64 log n + O(1))` synthesis algorithm
 for the rest part `P_r` with `|S_{P_r}| ≤ 2^{n/2 - 1}` (**Theorem 13**, `main.tex:669-671`),

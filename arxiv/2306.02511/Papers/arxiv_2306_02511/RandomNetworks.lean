@@ -57,7 +57,7 @@ Section 3 and Section 4.
 
 ## Source correspondence
 
-Corresponds to `multiplicative_v5.tex` (`arXiv:2306.02511v5`):
+Corresponds to `multiplicative_v5.tex` (`arXiv:2306.02511v1`):
 - `\label{ER}`, Eqs. (`\ref{k}`)–(`\ref{mIDofGER}`) (Section 3.1): `erExpectedDegree`,
   `nkScaling`–`mulInverseDegreeScaling`, `integral_erdosRenyiMeasure_degree`,
   `integral_erdosRenyiMeasure_card_edgeFinset`, and `IsRegularOfDegree.log_*_div_card`.

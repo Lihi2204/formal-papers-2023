@@ -11,7 +11,6 @@ module
 -/
 
 public import PaperLib.NumericalAnalysis.TimeIntegration.PararealContraction
-public import Papers.arxiv_2304_14074.DiscreteCahnHilliard
 public import Papers.arxiv_2304_14074.NonlinearPararealDefs
 public import Papers.arxiv_2304_14074.NonlinearPararealLTE
 
@@ -19,6 +18,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2304_14074.DiscreteCahnHilliard
 
 /-!
 # Nonlinear Parareal Methods (`NPA-I` and `NPA-II`): Stability, Convergence, and Pure LTE
@@ -55,33 +55,34 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `Parareal_for_CH.tex` (`arXiv:2304.14074v1`, Section 3,
-  lines 449–567):
-  * Theorem `\ref{thm_stab_npa1}` (lines 449–466): `npaI_stability_repaired`,
+* `Parareal_for_CH.tex` (`arXiv:2304.14074v1`, Section 3, `Parareal_for_CH.tex:449–567`):
+  * Theorem 3.15 (`Parareal_for_CH.tex:449–466`): `npaI_stability_repaired`,
     `npaI_stability_order_one_of_bounded`, `npaI_stability_of_lte_bound`
-  * Theorem `\ref{thm_npa1}` (lines 467–504): `npaI_convergence_repaired`,
+  * Theorem 3.16 (`Parareal_for_CH.tex:467–504`): `npaI_convergence_repaired`,
     `npaI_convergence_of_lte_bound`, `npaI_finite_step_convergence`
-  * Lemma `\ref{LTE2}` (lines 533–540): `npaII_pure_lte_quadratic`
-  * Stability of `NPA-II` (lines 542–548): `npaII_stability_repaired`,
+  * Lemma 3.19 (`Parareal_for_CH.tex:533–540`): `npaII_pure_lte_quadratic`
+  * Theorem 3.20 (`Parareal_for_CH.tex:542–548`): `npaII_stability_repaired`,
     `npaII_lit_stability_repaired`, `npaII_stability_order_one_of_bounded`,
     `npaII_stability_of_lte_bound`
-  * Theorem `\ref{thm_npa2}` (lines 549–556): `npaII_convergence_repaired`,
+  * Theorem 3.21 (`Parareal_for_CH.tex:549–556`): `npaII_convergence_repaired`,
     `npaII_convergence_of_lte_bound`, `npaII_finite_step_convergence`
-  * Remark item 4 (lines 564–566): `choose_pred_eq_prod`, `choose_pred_eq_zero_of_le`
+  * Remark item 4 (`Parareal_for_CH.tex:564–566`): `choose_pred_eq_prod`,
+    `choose_pred_eq_zero_of_le`
 
 ## Formalization Notes
 
-* Theorems `\ref{thm_stab_npa1}`, `\ref{thm_npa1}`, Stability of `NPA-II`, and `\ref{thm_npa2}`
-  rely on `O(ΔT²)` defect bounds that hold conditionally (`*_of_lte_bound`) or for the
-  unlinearized coarse operator (`npaII_pure_lte_quadratic`), while the linearized operators `P_1`
-  and `P_3^m` obey repaired `O(ΔT)` / Lipschitz bounds (`*_repaired`, `*_order_one_of_bounded`).
-* Remark item 4 writes `\binom{N-1}{k+1} = \frac{1}{(k+1)!}\prod_{j=0}^{k-1}(N-j)` and states
-  convergence in at most `N + 1` iterations; the corrected identity has `k + 1` factors
-  `(N - 1 - j)` (`choose_pred_eq_prod`), and both the binomial factor and Parareal error already
-  vanish by sweep `k + 1 = N` (`choose_pred_eq_zero_of_le`, `*_finite_step_convergence`).
+* Theorems 3.15, 3.16, 3.20, and 3.21 (`Parareal_for_CH.tex:449–556`) rely on `O(ΔT²)` defect
+  bounds that hold conditionally (`*_of_lte_bound`) or for the unlinearized coarse operator
+  (`npaII_pure_lte_quadratic`), while the linearized operators `P_1` and `P_3^m` obey repaired
+  `O(ΔT)` / Lipschitz bounds (`*_repaired`, `*_order_one_of_bounded`).
+* Remark item 4 (`Parareal_for_CH.tex:564–566`) writes
+  `\binom{N-1}{k+1} = \frac{1}{(k+1)!}\prod_{j=0}^{k-1}(N-j)` and states convergence in at most
+  `N + 1` iterations; the corrected identity has `k + 1` factors `(N - 1 - j)`
+  (`choose_pred_eq_prod`), and both the binomial factor and Parareal error already vanish by sweep
+  `k + 1 = N` (`choose_pred_eq_zero_of_le`, `*_finite_step_convergence`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 
@@ -617,7 +618,7 @@ theorem npaI_convergence_repaired (Nx : ℕ) {h ΔT ε : ℝ} (hh : h ≠ 0) (h�
   exact convergence_repaired_aux hKF_nn (norm_nonneg _)
     (l2_opNorm_coarseAmplification_lt_one Nx hh hΔT hε 1)
     (fun u v ↦ npaILipschitz Nx h ΔT ε u v)
-    (fun u v ↦ by rw [npaIFineOp_def]; exact hKF u v) hN u₀ k
+    (fun u v ↦ by simp only [npaIFineOp_def]; exact hKF u v) hN u₀ k
 
 /-- Conditional `O(ΔT²)` Gander–Vandewalle contraction for `NPA-I` under a quadratic defect
 Lipschitz assumption (`J : ℕ+`). -/
@@ -659,7 +660,7 @@ theorem npaII_convergence_repaired (Nx : ℕ) {h ΔT ε : ℝ} (hh : h ≠ 0) (h
   exact convergence_repaired_aux hKF_nn (norm_nonneg _)
     (l2_opNorm_coarseAmplification_lt_one Nx hh hΔT hε 3)
     (fun u v ↦ npaIILipschitz Nx hh hΔT hε hm u v)
-    (fun u v ↦ by rw [npaIIFineOp_def]; exact hKF u v) hN u₀ k
+    (fun u v ↦ by simp only [npaIIFineOp_def]; exact hKF u v) hN u₀ k
 
 /-- Conditional `O(ΔT²)` Gander–Vandewalle contraction for `NPA-II` under a quadratic defect
 Lipschitz assumption (`J : ℕ+`, `1 ≤ m`, `β = ‖P_3‖`). -/

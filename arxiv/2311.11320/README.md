@@ -1,14 +1,16 @@
 # Equivalence of Lattice Operators and Graph Matrices
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Jun Yumoto and Tatsuhiro Misumi**, *"Equivalence of lattice operators and
-graph matrices"*, `arXiv:2311.11320v1` (*Prog. Theor. Exp. Phys.* **2024**, 023B03;
+graph matrices"*, `arXiv:2311.11320v3` (*Prog. Theor. Exp. Phys.* **2024**, 023B03;
 DOI: https://doi.org/10.1093/ptep/ptae009).
 
 ## Formalization Notes
 
 This file records two mathematical discrepancies encountered when formalizing the compiled source
 `draft_lesson.tex` of Jun Yumoto and Tatsuhiro Misumi, *"Equivalence
-of lattice operators and graph matrices"* (`arXiv:2311.11320v1`), together with their compiling
+of lattice operators and graph matrices"* (`arXiv:2311.11320v3`), together with their compiling
 counterexamples and repairs in `namespace Papers.arxiv_2311_11320`.
 
 ### 1. Face-Augmented Combinatorial Laplacian and First Betti Number
@@ -87,7 +89,7 @@ counterexamples and repairs in `namespace Papers.arxiv_2311_11320`.
 - **Title**: *Equivalence of lattice operators and graph matrices*
 - **Author(s)**: Jun Yumoto, Tatsuhiro Misumi
 - **Copyright**: Copyright © 2023 Jun Yumoto, Tatsuhiro Misumi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.11320 (`arXiv:2311.11320v1`); DOI: https://doi.org/10.1093/ptep/ptae009; *Prog. Theor. Exp. Phys.* 023B03, 2024 (2024)
+- **Source**: https://arxiv.org/abs/2311.11320 (`arXiv:2311.11320v3`); DOI: https://doi.org/10.1093/ptep/ptae009; *Prog. Theor. Exp. Phys.* 023B03, 2024 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -95,7 +97,7 @@ counterexamples and repairs in `namespace Papers.arxiv_2311_11320`.
 ## Mathematical Scope & Verification
 
 All definitions, intermediate spectral and topological lemmas, concrete worked examples, and
-theorems of `arXiv:2311.11320v1` are proved inside `namespace Papers.arxiv_2311_11320` under
+theorems of `arXiv:2311.11320v3` are proved inside `namespace Papers.arxiv_2311_11320` under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom pillars
 or unproved hypotheses. Minor statement/sign discrepancies in the source paper (the off-diagonal
 2-cell coboundary term in the face-augmented combinatorial Laplacian and the hopping sign

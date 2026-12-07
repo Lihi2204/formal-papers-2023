@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -26,7 +26,7 @@ import Mathlib.Probability.ConditionalExpectation
 Formalization of the Section 3 risk and Gram-matrix functionals, quadratic risk expansion,
 SEM risk decomposition, and Gram-matrix definiteness results in Kennerberg and Wit (2023),
 *Optimal worst-risk minimization in structural equation models with random coefficients*
-(`arXiv:2307.15350v1`).
+(`arXiv:2307.15350v3`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ SEM risk decomposition, and Gram-matrix definiteness results in Kennerberg and W
 
 ## Source correspondence
 
-From `arXiv_version.tex` (`arXiv:2307.15350v1`), Section 3
+From `arXiv_version.tex` (`arXiv:2307.15350v3`), Section 3
 (lines 341–473):
 - `unitSphereWeights`, `weightedShift`, `predRisk`, `covSecondMoment`, `crossMoment`,
   `riskPlus`, `riskDelta`, `gramPlus`, `gramDelta`, `crossPlus`, `crossDelta`,
@@ -57,7 +57,7 @@ From `arXiv_version.tex` (`arXiv:2307.15350v1`), Section 3
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_15350
 
@@ -69,14 +69,15 @@ section RiskDefs
 variable {Ω : Type*} {p k : ℕ}
 
 /-- Compact weight sphere $\mathcal{W} = \{w \in \mathbb{R}^k : \sum_{i=1}^k w_i^2 = 1\}$. -/
+@[expose]
 def unitSphereWeights (k : ℕ) : Set (Fin k → ℝ) := {w | ∑ i : Fin k, w i ^ 2 = 1}
 
 lemma unitSphereWeights_def (k : ℕ) :
-    unitSphereWeights k = {w : Fin k → ℝ | ∑ i : Fin k, w i ^ 2 = 1} := rfl
+    unitSphereWeights k = {w : Fin k → ℝ | ∑ i : Fin k, w i ^ 2 = 1} := (rfl)
 
 @[simp]
 lemma mem_unitSphereWeights_iff {w : Fin k → ℝ} :
-    w ∈ unitSphereWeights k ↔ ∑ i : Fin k, w i ^ 2 = 1 := Iff.rfl
+    w ∈ unitSphereWeights k ↔ ∑ i : Fin k, w i ^ 2 = 1 := (Iff.rfl)
 
 lemma single_one_mem_unitSphereWeights (i₀ : Fin k) :
     Pi.single i₀ (1 : ℝ) ∈ unitSphereWeights k := by
@@ -102,7 +103,7 @@ def weightedShift (A : Fin k → Ω → Fin (p + 1) → ℝ) (w : Fin k → ℝ)
     Fin (p + 1) → ℝ := ∑ i : Fin k, w i • A i ω
 
 lemma weightedShift_def (A : Fin k → Ω → Fin (p + 1) → ℝ) (w : Fin k → ℝ) (ω : Ω) :
-    weightedShift A w ω = ∑ i : Fin k, w i • A i ω := rfl
+    weightedShift A w ω = ∑ i : Fin k, w i • A i ω := (rfl)
 
 @[simp, grind =]
 lemma weightedShift_apply (A : Fin k → Ω → Fin (p + 1) → ℝ) (w : Fin k → ℝ) (ω : Ω)
@@ -116,7 +117,7 @@ noncomputable def predRisk [MeasurableSpace Ω] (μ : Measure Ω) (Y : Ω → �
   ∫ ω, (Y ω - β ⬝ᵥ X ω) ^ 2 ∂μ
 
 lemma predRisk_def [MeasurableSpace Ω] (μ : Measure Ω) (Y : Ω → ℝ) (X : Ω → Fin p → ℝ)
-    (β : Fin p → ℝ) : predRisk μ Y X β = ∫ ω, (Y ω - β ⬝ᵥ X ω) ^ 2 ∂μ := rfl
+    (β : Fin p → ℝ) : predRisk μ Y X β = ∫ ω, (Y ω - β ⬝ᵥ X ω) ^ 2 ∂μ := (rfl)
 
 /-- Covariate uncentered second-moment matrix $\mathbb{E}[X X^\top] \in \mathbb{R}^{p \times p}$.
 -/
@@ -125,29 +126,29 @@ noncomputable def covSecondMoment [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω
   Matrix.of fun i j ↦ ∫ ω, X ω i * X ω j ∂μ
 
 lemma covSecondMoment_def [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → Fin p → ℝ) :
-    covSecondMoment μ X = Matrix.of fun i j ↦ ∫ ω, X ω i * X ω j ∂μ := rfl
+    covSecondMoment μ X = Matrix.of fun i j ↦ ∫ ω, X ω i * X ω j ∂μ := (rfl)
 
 @[simp, grind =]
 lemma covSecondMoment_apply [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → Fin p → ℝ)
-    (i j : Fin p) : covSecondMoment μ X i j = ∫ ω, X ω i * X ω j ∂μ := rfl
+    (i j : Fin p) : covSecondMoment μ X i j = ∫ ω, X ω i * X ω j ∂μ := (rfl)
 
 /-- Cross-moment vector $\mathbb{E}[X Y] \in \mathbb{R}^p$. -/
 noncomputable def crossMoment [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → Fin p → ℝ)
     (Y : Ω → ℝ) : Fin p → ℝ := fun i ↦ ∫ ω, X ω i * Y ω ∂μ
 
 lemma crossMoment_def [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → Fin p → ℝ) (Y : Ω → ℝ) :
-    crossMoment μ X Y = fun i ↦ ∫ ω, X ω i * Y ω ∂μ := rfl
+    crossMoment μ X Y = fun i ↦ ∫ ω, X ω i * Y ω ∂μ := (rfl)
 
 @[simp, grind =]
 lemma crossMoment_apply [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → Fin p → ℝ) (Y : Ω → ℝ)
-    (i : Fin p) : crossMoment μ X Y i = ∫ ω, X ω i * Y ω ∂μ := rfl
+    (i : Fin p) : crossMoment μ X Y i = ∫ ω, X ω i * Y ω ∂μ := (rfl)
 
 /-- Plus-risk functional $R^w_+(\beta) = \sum_{i=1}^k w_i^2 R_i(\beta) + R_0(\beta)$. -/
 def riskPlus (w : Fin k → ℝ) (R₀ : (Fin p → ℝ) → ℝ) (R : Fin k → (Fin p → ℝ) → ℝ)
     (β : Fin p → ℝ) : ℝ := (∑ i : Fin k, w i ^ 2 * R i β) + R₀ β
 
 lemma riskPlus_def (w : Fin k → ℝ) (R₀ : (Fin p → ℝ) → ℝ) (R : Fin k → (Fin p → ℝ) → ℝ)
-    (β : Fin p → ℝ) : riskPlus w R₀ R β = (∑ i : Fin k, w i ^ 2 * R i β) + R₀ β := rfl
+    (β : Fin p → ℝ) : riskPlus w R₀ R β = (∑ i : Fin k, w i ^ 2 * R i β) + R₀ β := (rfl)
 
 /-- Difference-risk functional $R^w_\Delta(\beta) = \sum_{i=1}^k w_i^2 R_i(\beta) - R_0(\beta)$.
 -/
@@ -155,7 +156,7 @@ def riskDelta (w : Fin k → ℝ) (R₀ : (Fin p → ℝ) → ℝ) (R : Fin k �
     (β : Fin p → ℝ) : ℝ := (∑ i : Fin k, w i ^ 2 * R i β) - R₀ β
 
 lemma riskDelta_def (w : Fin k → ℝ) (R₀ : (Fin p → ℝ) → ℝ) (R : Fin k → (Fin p → ℝ) → ℝ)
-    (β : Fin p → ℝ) : riskDelta w R₀ R β = (∑ i : Fin k, w i ^ 2 * R i β) - R₀ β := rfl
+    (β : Fin p → ℝ) : riskDelta w R₀ R β = (∑ i : Fin k, w i ^ 2 * R i β) - R₀ β := (rfl)
 
 /-- Plus-Gram matrix $G_+ = \mathbb{E}[(X^O)^\top X^O] + \sum_{i=1}^k w_i^2
 \mathbb{E}[(X^{A_i})^\top X^{A_i}]$. -/
@@ -166,7 +167,7 @@ noncomputable def gramPlus [MeasurableSpace Ω] (μ : Measure Ω) (w : Fin k →
 lemma gramPlus_def [MeasurableSpace Ω] (μ : Measure Ω) (w : Fin k → ℝ) (X₀ : Ω → Fin p → ℝ)
     (X : Fin k → Ω → Fin p → ℝ) :
     gramPlus μ w X₀ X = covSecondMoment μ X₀ + ∑ i : Fin k, (w i ^ 2) • covSecondMoment μ (X i) :=
-  rfl
+  (rfl)
 
 /-- Difference-Gram matrix $G_\Delta = \sum_{i=1}^k w_i^2 \mathbb{E}[(X^{A_i})^\top X^{A_i}] -
 \mathbb{E}[(X^O)^\top X^O]$. -/
@@ -177,7 +178,7 @@ noncomputable def gramDelta [MeasurableSpace Ω] (μ : Measure Ω) (w : Fin k �
 lemma gramDelta_def [MeasurableSpace Ω] (μ : Measure Ω) (w : Fin k → ℝ) (X₀ : Ω → Fin p → ℝ)
     (X : Fin k → Ω → Fin p → ℝ) :
     gramDelta μ w X₀ X =
-      (∑ i : Fin k, (w i ^ 2) • covSecondMoment μ (X i)) - covSecondMoment μ X₀ := rfl
+      (∑ i : Fin k, (w i ^ 2) • covSecondMoment μ (X i)) - covSecondMoment μ X₀ := (rfl)
 
 /-- Plus cross-moment vector $Z_+ = \mathbb{E}[X^O Y^O] + \sum_{i=1}^k w_i^2
 \mathbb{E}[X^{A_i} Y^{A_i}]$. -/
@@ -189,7 +190,7 @@ noncomputable def crossPlus [MeasurableSpace Ω] (μ : Measure Ω) (w : Fin k �
 lemma crossPlus_def [MeasurableSpace Ω] (μ : Measure Ω) (w : Fin k → ℝ) (X₀ : Ω → Fin p → ℝ)
     (Y₀ : Ω → ℝ) (X : Fin k → Ω → Fin p → ℝ) (Y : Fin k → Ω → ℝ) :
     crossPlus μ w X₀ Y₀ X Y =
-      crossMoment μ X₀ Y₀ + ∑ i : Fin k, (w i ^ 2) • crossMoment μ (X i) (Y i) := rfl
+      crossMoment μ X₀ Y₀ + ∑ i : Fin k, (w i ^ 2) • crossMoment μ (X i) (Y i) := (rfl)
 
 /-- Difference cross-moment vector $Z_\Delta = \sum_{i=1}^k w_i^2 \mathbb{E}[X^{A_i} Y^{A_i}] -
 \mathbb{E}[X^O Y^O]$. -/
@@ -201,7 +202,7 @@ noncomputable def crossDelta [MeasurableSpace Ω] (μ : Measure Ω) (w : Fin k �
 lemma crossDelta_def [MeasurableSpace Ω] (μ : Measure Ω) (w : Fin k → ℝ) (X₀ : Ω → Fin p → ℝ)
     (Y₀ : Ω → ℝ) (X : Fin k → Ω → Fin p → ℝ) (Y : Fin k → Ω → ℝ) :
     crossDelta μ w X₀ Y₀ X Y =
-      (∑ i : Fin k, (w i ^ 2) • crossMoment μ (X i) (Y i)) - crossMoment μ X₀ Y₀ := rfl
+      (∑ i : Fin k, (w i ^ 2) • crossMoment μ (X i) (Y i)) - crossMoment μ X₀ Y₀ := (rfl)
 
 /-- Closed-form worst-risk envelope $(1 + \tau) \max_{1 \le i \le k} R_i(\beta) -
 \tau R_0(\beta)$. -/
@@ -212,7 +213,7 @@ def worstRiskSup (τ : ℝ) (R₀ : (Fin p → ℝ) → ℝ) (R : Fin k → (Fin
 lemma worstRiskSup_def (τ : ℝ) (R₀ : (Fin p → ℝ) → ℝ) (R : Fin k → (Fin p → ℝ) → ℝ)
     (hk : 0 < k) (β : Fin p → ℝ) :
     worstRiskSup τ R₀ R hk β =
-      (1 + τ) * (Finset.univ.sup' ⟨⟨0, hk⟩, Finset.mem_univ _⟩ fun i ↦ R i β) - τ * R₀ β := rfl
+      (1 + τ) * (Finset.univ.sup' ⟨⟨0, hk⟩, Finset.mem_univ _⟩ fun i ↦ R i β) - τ * R₀ β := (rfl)
 
 /-- Set of worst-risk minimizers $\mathcal{B}_\gamma = \arg\min_{\beta \in \mathbb{R}^p}
 \mathrm{worstRiskSup}\,\tau\,R_0\,R\,\beta$. -/
@@ -222,7 +223,7 @@ def worstRiskMinimizers (τ : ℝ) (R₀ : (Fin p → ℝ) → ℝ) (R : Fin k �
 
 lemma worstRiskMinimizers_def (τ : ℝ) (R₀ : (Fin p → ℝ) → ℝ) (R : Fin k → (Fin p → ℝ) → ℝ)
     (hk : 0 < k) :
-    worstRiskMinimizers τ R₀ R hk = {β | IsMinOn (worstRiskSup τ R₀ R hk) Set.univ β} := rfl
+    worstRiskMinimizers τ R₀ R hk = {β | IsMinOn (worstRiskSup τ R₀ R hk) Set.univ β} := (rfl)
 
 lemma mem_worstRiskMinimizers_iff (τ : ℝ) (R₀ : (Fin p → ℝ) → ℝ) (R : Fin k → (Fin p → ℝ) → ℝ)
     (hk : 0 < k) (β : Fin p → ℝ) :
@@ -237,7 +238,7 @@ noncomputable def semRiskVec (B : Ω → Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
   Fin.cons (-1 : ℝ) β ᵥ* (1 - B ω)⁻¹
 
 lemma semRiskVec_def (B : Ω → Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
-    (β : Fin p → ℝ) (ω : Ω) : semRiskVec B β ω = Fin.cons (-1 : ℝ) β ᵥ* (1 - B ω)⁻¹ := rfl
+    (β : Fin p → ℝ) (ω : Ω) : semRiskVec B β ω = Fin.cons (-1 : ℝ) β ᵥ* (1 - B ω)⁻¹ := (rfl)
 
 private lemma measurable_matrix_inv {n : ℕ} :
     Measurable (Inv.inv : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ) := by
@@ -272,6 +273,7 @@ lemma semRiskVec_dotProduct_add_sq (B : Ω → Matrix (Fin (p + 1)) (Fin (p + 1)
 
 /-- Admissible out-of-sample shift-noise pairs $(A', \varepsilon')$ in $C^\gamma(B)$ on
 $(\Omega, \mu)$. -/
+@[expose]
 def IsOutOfSampleShift [MeasurableSpace Ω] (μ : Measure Ω)
     (B : Ω → Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) (ε₀ : Ω → Fin (p + 1) → ℝ)
     (A_env : Fin k → Ω → Fin (p + 1) → ℝ) (γ : ℝ)
@@ -292,10 +294,11 @@ lemma isOutOfSampleShift_def [MeasurableSpace Ω] (μ : Measure Ω)
       IdentDistrib (fun ω ↦ (B ω, ε' ω)) (fun ω ↦ (B ω, ε₀ ω)) μ μ ∧
       (∀ r s, μ[fun ω ↦ ε' ω r * A' ω s | sigmaMatrix B] =ᵐ[μ] 0) ∧
       ∃ w ∈ unitSphereWeights k, InShiftSpaceDir μ (sigmaMatrix B) γ (weightedShift A_env w) A' :=
-  Iff.rfl
+  (Iff.rfl)
 
 /-- Set of out-of-sample prediction risks $\{R_{A'}(\beta) : (A', \varepsilon') \in C^\gamma(B)\}$
 on $(\Omega, \mu)$. -/
+@[expose]
 def outOfSampleRisks [MeasurableSpace Ω] (μ : Measure Ω)
     (B : Ω → Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) (ε₀ : Ω → Fin (p + 1) → ℝ)
     (A_env : Fin k → Ω → Fin (p + 1) → ℝ) (γ : ℝ) (β : Fin p → ℝ) : Set ℝ :=
@@ -308,7 +311,7 @@ lemma outOfSampleRisks_def [MeasurableSpace Ω] (μ : Measure Ω)
     outOfSampleRisks μ B ε₀ A_env γ β =
       {r | ∃ A' ε', IsOutOfSampleShift μ B ε₀ A_env γ A' ε' ∧
         r = predRisk μ (semTarget (semSolution B ε' A')) (semCovariate (semSolution B ε' A')) β} :=
-  rfl
+  (rfl)
 
 end RiskDefs
 

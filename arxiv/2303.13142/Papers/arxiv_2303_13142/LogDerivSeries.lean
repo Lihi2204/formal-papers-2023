@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: M. M. Chernyavskij, A. V. Lebedev, Yu. V.
    Trubnikov, "Hadamard and Vandermonde determinants and
    Bernoulli-Euler-Lagrange-Aitken-Nikiporets type numerical method for roots of polynomials",
-   arXiv:2303.13142, https://arxiv.org/abs/2303.13142v1. Original paper copyright (c) 2023 the
+   arXiv:2303.13142, https://arxiv.org/abs/2303.13142v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: M. M. Chernyavskij, A. V. Lebedev, and
 Yu. V. Trubnikov, "Hadamard and Vandermonde determinants and
 Bernoulli-Euler-Lagrange-Aitken-Nikiporets type numerical method for roots of polynomials",
-arXiv:2303.13142 (v1), https://arxiv.org/abs/2303.13142v1. Original paper copyright (c) 2023 the
+arXiv:2303.13142 (v2), https://arxiv.org/abs/2303.13142v2. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -115,7 +115,7 @@ Hadamard-determinant root-finding framework for complex polynomials:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2303.13142v1`):
+* `main.tex` (`arXiv:2303.13142v2`):
   - `\eqref{e-1}`: `Papers.arxiv_2303_13142.HasDistinctRootFactorization`,
     `Papers.arxiv_2303_13142.exists_hasDistinctRootFactorization_monotone_norm`.
   - `\eqref{e-2}` and proof of `\ref{t-1}` (`c_k` formula):

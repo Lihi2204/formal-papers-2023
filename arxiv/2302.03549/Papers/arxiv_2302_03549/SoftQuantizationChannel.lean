@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yi Song, Kai Wan, Zhenyu Liao, Giuseppe
    Caire, "An Achievable and Analytic Solution to Information Bottleneck for Gaussian Mixtures",
-   arXiv:2302.03549 (v1), https://arxiv.org/abs/2302.03549. Original paper copyright (c) 2023
+   arXiv:2302.03549 (v3), https://arxiv.org/abs/2302.03549. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 Nonlinear-plus-Gaussian channel, Bayesian posterior mean $\mathbb{E}[Y \mid X] = \tanh(\beta X)$,
 soft quantization channel $T = \alpha \tanh(\beta X) + \widehat{N}$ with $\widehat{N} \sim
 \mathcal{N}(0, 1)$, density and moments $f(\beta), g(\beta)$ of $\widehat{X} = \tanh(\beta X)$,
-bimodal variational complexity bound, and sign-decoding error from `arXiv:2302.03549v1`.
+bimodal variational complexity bound, and sign-decoding error from `arXiv:2302.03549v3`.
 
 ## Main declarations
 * `additiveGaussianKernel`, `additiveCondDensity`, `ibRelevance_additiveGaussianKernel_eq_integral`,

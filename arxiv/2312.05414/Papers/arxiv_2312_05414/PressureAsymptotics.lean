@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaosong Liu, "Fisher zeros and critical
-   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414,
+   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414v2,
    https://arxiv.org/abs/2312.05414. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -36,7 +36,7 @@ import Mathlib.Topology.UniformSpace.UniformConvergence
 
 Formalization of Section 7 (`The Pressure Function`) and Theorem 1.1 of Shaosong Liu, *Fisher
 Zeros and its Critical Behavior for
-the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414`), under standard Lean axioms.
+the Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v2`), under standard Lean axioms.
 
 We define the finite-stage potential $m_n(x) = \frac{1}{3^n} \log |M_n(x)|$, the limiting
 logarithmic potential $m(x) = \sum_{j=0}^{\infty} \frac{1}{3^{j+1}} \sum_{\omega \in f^{-j}(-1)}
@@ -46,8 +46,8 @@ $p(y) = \lim_{n \to \infty} \frac{1}{4 \cdot 3^n} \log |Z_n(y)| = \frac{1}{4} m(
 $\mathrm{dist}(\overline{\mathfrak{P}}, [0, \infty)) > Q$ from Section 6, we prove pointwise
 convergence $m_n(x) \to m(x)$ outside $\overline{\text{allZerosSet}}$ and
 `finitePressure n y → pressureFun y` on $(0, \infty)$, establish the integral representations
-$m(x) = \int_{\mathbb{C}} \log |x - t| \, d\mu_\infty(t)$ and
-$p(y) = \int_{\mathbb{C}} \log |y - t| \, d\zeta_\infty(t)$ (eqs. (7.2) and (1.6)), establish
+$m(x) = \int_{\mathbb{C}} \log |x - t| \, d\mu_\infty(t)$ (Section 7) and
+$p(y) = \int_{\mathbb{C}} \log |y - t| \, d\zeta_\infty(t)$ (Section 1.4), establish
 real-analyticity of $m(x)$ on $[0, \infty)$ and of $p(y)$ on $(0, \infty)$ together with the
 formal disproof at $y = 0$ ($\lim_{y \to 0^+} p(y) = +\infty$), prove
 $\lim_{x \to \infty} (m(x) - \log x) = 0$, and deduce Theorem 1.1:
@@ -62,8 +62,8 @@ $\lim_{y \to \infty} |p(y) - \frac{3}{4} \log y| = 0$.
 - `Papers.arxiv_2312_05414.pressureFun`: thermodynamic pressure function
   $p(y) = \frac{1}{4} m(y^4) - \frac{1}{4} \log y$ for $y \in (0, \infty)$.
 - `Papers.arxiv_2312_05414.tendsto_finitePotentialM`,
-  `Papers.arxiv_2312_05414.tendsto_finitePressure`: convergence of finite-stage potentials and
-  finite-stage pressures (`\label{def of pressure}`, eq. (7.1)).
+  `Papers.arxiv_2312_05414.tendsto_finitePressure`: convergence of finite-stage potentials
+  (Section 7) and finite-stage pressures (Section 1.3, eq. (1.1)).
 - `Papers.arxiv_2312_05414.analyticOn_potentialM`,
   `Papers.arxiv_2312_05414.analyticOn_pressureFun`: real-analyticity of $m$ on $[0, \infty)$
   and sharp repair of Theorem 1.1 giving real-analyticity of $p$ on $(0, \infty)$.
@@ -74,7 +74,7 @@ $\lim_{y \to \infty} |p(y) - \frac{3}{4} \log y| = 0$.
   Theorem 1.1's literal claim on $[0, \infty)$ at $y = 0$.
 - `Papers.arxiv_2312_05414.potentialM_eq_setIntegral_muLimitMeasure`,
   `Papers.arxiv_2312_05414.pressureFun_eq_setIntegral_zetaLimitMeasure`: integral
-  representations eqs. (7.2) and (1.6) over
+  representations (Section 7 and Section 1.4) over
   $\mathbb{C} = \widehat{\mathbb{C}} \setminus \{\infty\}$.
 - `Papers.arxiv_2312_05414.tendsto_potentialM_sub_log`,
   `Papers.arxiv_2312_05414.tendsto_pressureFun_sub_three_quarters_log`: logarithmic asymptotics
@@ -83,24 +83,25 @@ $\lim_{y \to \infty} |p(y) - \frac{3}{4} \log y| = 0$.
 
 ## Source correspondence
 
-- `\label{def of pressure}` (Section 1.3, eq. (1.1), eq. (1.6)): `finitePressure`, `pressureFun`,
-  `tendsto_finitePressure`, `pressureFun_eq_setIntegral_zetaLimitMeasure`.
-- `\label{pressure function and log}` (Theorem 1.1): `analyticOn_pressureFun`,
+- Section 1.3 (eq. (1.1)) & Section 1.4 (unnumbered pressure integral display): `finitePressure`,
+  `pressureFun`, `tendsto_finitePressure`, `pressureFun_eq_setIntegral_zetaLimitMeasure`.
+- Section 1.4 (Theorem 1.1): `analyticOn_pressureFun`,
   `tendsto_pressureFun_sub_three_quarters_log`, `tendsto_pressureFun_nhdsWithin_zero_atTop`,
   `not_continuousWithinAt_pressureFun_Ici_zero`, `not_analyticOn_pressureFun_Ici_zero`,
   `not_analyticOn_update_pressureFun_Ici_zero`.
-- Section 7 (`The Pressure Function`, eqs. (7.1)–(7.14)): `finitePotentialM`, `potentialM`,
+- Section 7 (`The Pressure Function`): `finitePotentialM`, `potentialM`,
   `tendsto_finitePotentialM`, `potentialM_eq_setIntegral_muLimitMeasure`,
   `analyticOn_potentialM`, `tendsto_potentialM_sub_log`,
   `tendsto_pressureFun_sub_three_quarters_log`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for Theorem 1.1 (`L72`, claiming analyticity on
-$[0, \infty)$ at $y = 0$, and the display typo at `L1277` writing $m(y)$ for $\frac{1}{4} m(y^4)$).
+See `README.md#formalization-notes` for Theorem 1.1 (claiming analyticity on
+$[0, \infty)$ at $y = 0$, and the Section 7 display typo in the proof of
+Theorem 1.1 writing $m(y)$ for $\frac{1}{4} m(y^4)$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_05414
 
@@ -108,16 +109,16 @@ open Complex Filter Metric Set Topology Polynomial
 
 /-! ### Definitions of $m_n$, $m$, and the Thermodynamic Pressure $p$ -/
 
-/-- Finite-stage logarithmic potential $m_n(x) = \frac{1}{3^n} \log |M_n(x)|$ (eq. (7.1)). -/
-noncomputable def finitePotentialM (n : ℕ) (x : ℂ) : ℝ :=
+/-- Finite-stage logarithmic potential $m_n(x) = \frac{1}{3^n} \log |M_n(x)|$ (Section 7). -/
+@[expose] noncomputable def finitePotentialM (n : ℕ) (x : ℂ) : ℝ :=
   (1 / (3 : ℝ) ^ n) * Real.log ‖Polynomial.aeval x (polyM n)‖
 
 theorem finitePotentialM_def (n : ℕ) (x : ℂ) :
     finitePotentialM n x = (1 / (3 : ℝ) ^ n) * Real.log ‖Polynomial.aeval x (polyM n)‖ := rfl
 
 /-- Limiting logarithmic potential $m(x) = \sum_{j=0}^{\infty} \frac{1}{3^{j+1}}
-\sum_{\omega \in f^{-j}(-1)} \log |x - \omega|$ (eqs. (7.2)–(7.3)). -/
-noncomputable def potentialM (x : ℂ) : ℝ :=
+\sum_{\omega \in f^{-j}(-1)} \log |x - \omega|$ (Section 7). -/
+@[expose] noncomputable def potentialM (x : ℂ) : ℝ :=
   ∑' j : ℕ, (1 / (3 : ℝ) ^ (j + 1)) * ∑ ω ∈ fiberF j (-1), Real.log ‖x - ω‖
 
 theorem potentialM_def (x : ℂ) :
@@ -125,8 +126,8 @@ theorem potentialM_def (x : ℂ) :
       ∑' j : ℕ, (1 / (3 : ℝ) ^ (j + 1)) * ∑ ω ∈ fiberF j (-1), Real.log ‖x - ω‖ := rfl
 
 /-- Thermodynamic pressure function $p(y) = \lim_{n \to \infty} \frac{1}{4 \cdot 3^n} \log |Z_n(y)|
-= \frac{1}{4} m(y^4) - \frac{1}{4} \log y$ for $y > 0$ (eqs. (1.1), (1.6), (7.14)). -/
-noncomputable def pressureFun (y : ℝ) : ℝ :=
+= \frac{1}{4} m(y^4) - \frac{1}{4} \log y$ for $y > 0$ (Section 1.3, eq. (1.1), and Section 7). -/
+@[expose] noncomputable def pressureFun (y : ℝ) : ℝ :=
   (1 / 4 : ℝ) * potentialM ((y : ℂ) ^ 4) - (1 / 4 : ℝ) * Real.log y
 
 theorem pressureFun_def (y : ℝ) :
@@ -401,7 +402,7 @@ theorem tendsto_finitePotentialM {x : ℂ} (hx : x ∉ closure allZerosSet) :
   simpa [hdecomp, potentialM_def] using hpole_zero.add hseries
 
 /-- Convergence of the finite-stage Ising pressure $\frac{1}{4 \cdot 3^n} \log \|Z_n(y)\| \to p(y)$
-for every $y \in (0, \infty)$ (`\label{def of pressure}`, eq. (1.1)). -/
+for every $y \in (0, \infty)$ (Section 1.3, eq. (1.1)). -/
 theorem tendsto_finitePressure {y : ℝ} (hy : 0 < y) :
     Tendsto (fun n : ℕ ↦ finitePressure n (y : ℂ)) atTop (nhds (pressureFun y)) := by
   obtain ⟨Q, hQ, hdist⟩ := exists_pos_dist_closure_allZerosSet_nonnegReal
@@ -719,8 +720,7 @@ private lemma abs_realLog_norm_one_sub_le_of_half {w : ℂ} (hw : ‖w‖ ≤ 1 
   · have h1 := Real.log_le_sub_one_of_pos hpos
     linarith [norm_nonneg w]
 
-/-- Asymptotic logarithmic behavior $\lim_{x \to \infty} (m(x) - \log x) = 0$ (Section 7,
-eq. (7.13)). -/
+/-- Asymptotic logarithmic behavior $\lim_{x \to \infty} (m(x) - \log x) = 0$ (Section 7). -/
 theorem tendsto_potentialM_sub_log :
     Tendsto (fun x : ℝ ↦ potentialM (x : ℂ) - Real.log x) atTop (nhds 0) := by
   obtain ⟨Q, hQ, hdist⟩ := exists_pos_dist_closure_allZerosSet_nonnegReal
@@ -1190,7 +1190,7 @@ private lemma setIntegral_sub_toSignedMeasure_compl_infty
     rw [hsum, VectorMeasure.integral_toSignedMeasure]
   rw [h_eq μ₁ h_int₁, h_eq μ₂ h_int₂]
 
-/-- **Section 7 (eq. (7.2))**: integral representation of the logarithmic potential $m(x)$ over
+/-- **Section 7**: integral representation of the logarithmic potential $m(x)$ over
 $\mathbb{C} = \widehat{\mathbb{C}} \setminus \{\infty\}$ against the limiting Laplacian signed
 measure $\mu_\infty$, for every $x \notin \overline{\mathrm{allZerosSet}}$. -/
 theorem potentialM_eq_setIntegral_muLimitMeasure {x : ℂ} (hx : x ∉ closure allZerosSet) :
@@ -1310,7 +1310,7 @@ private lemma sum_quarticFiber_log {u w : ℂ} (hw : w ≠ 0) (hu : u ^ 4 ≠ w)
     exact hu (by rw [h0, hω])
   rw [heval, norm_prod, Real.log_prod hne]
 
-/-- **Section 1.3 (eq. (1.6))**: integral representation of the thermodynamic pressure function
+/-- **Section 1.4**: integral representation of the thermodynamic pressure function
 $p(y)$ over $\mathbb{C} = \widehat{\mathbb{C}} \setminus \{\infty\}$ against the limiting
 Laplacian signed measure $\zeta_\infty$, for every $y \in (0, \infty)$. -/
 theorem pressureFun_eq_setIntegral_zetaLimitMeasure {y : ℝ} (hy : 0 < y) :
@@ -1336,9 +1336,9 @@ theorem pressureFun_eq_setIntegral_zetaLimitMeasure {y : ℝ} (hy : 0 < y) :
       rw [sub_zero, Complex.norm_real, Real.norm_of_nonneg hy.le]
     rw [hg0, mul_zero, add_zero]
   let νj : ℕ → Measure (OnePoint ℂ) := fun j ↦
-    (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZ_neg1 j)
+    (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZNegOne j)
   have hg_j : ∀ j : ℕ, Integrable g (νj j) := fun j ↦
-    (integrable_finsetDiracMeasure g (fiberZ_neg1 j)).smul_measure_nnreal
+    (integrable_finsetDiracMeasure g (fiberZNegOne j)).smul_measure_nnreal
   obtain ⟨Q, hQ, hdist⟩ := exists_pos_dist_closure_allZerosSet_nonnegReal
   obtain ⟨C₀, _, hnorm_le⟩ := exists_const_norm_le_of_mem_preimage_union
   let My : ℝ := y ^ 3 + y ^ 2 * (2 * y + 1) + y * (2 * y + 1) ^ 2 + (2 * y + 1) ^ 3
@@ -1352,10 +1352,10 @@ theorem pressureFun_eq_setIntegral_zetaLimitMeasure {y : ℝ} (hy : 0 < y) :
     rw [integral_smul_nnreal_measure, integral_finsetDiracMeasure, NNReal.smul_def, smul_eq_mul]
     push_cast
     have hsum_le :
-        ∑ ω ∈ fiberZ_neg1 j, ‖g (↑ω : OnePoint ℂ)‖ ≤
+        ∑ ω ∈ fiberZNegOne j, ‖g (↑ω : OnePoint ℂ)‖ ≤
           4 * (2 : ℝ) ^ j * (|Real.log δy| + (y + 1 + C₀) + 5 * (j : ℝ)) := by
-      calc ∑ ω ∈ fiberZ_neg1 j, ‖g (↑ω : OnePoint ℂ)‖
-          ≤ ∑ _ ∈ fiberZ_neg1 j, (|Real.log δy| + (y + 1 + C₀) + 5 * (j : ℝ)) := by
+      calc ∑ ω ∈ fiberZNegOne j, ‖g (↑ω : OnePoint ℂ)‖
+          ≤ ∑ _ ∈ fiberZNegOne j, (|Real.log δy| + (y + 1 + C₀) + 5 * (j : ℝ)) := by
             refine Finset.sum_le_sum fun ω hω ↦ ?_
             rw [fiberZ_neg1_def, Finset.mem_biUnion] at hω
             rcases hω with ⟨w, hw, hωw⟩
@@ -1420,7 +1420,7 @@ theorem pressureFun_eq_setIntegral_zetaLimitMeasure {y : ℝ} (hy : 0 < y) :
           = (1 / (3 : ℝ) ^ (j + 1)) * (2 : ℝ) ^ j := by ring
         _ ≤ ((2 : ℝ) / 3) ^ j := coeff_div_three_pow_le j
     have hnonneg : 0 ≤ |Real.log δy| + (y + 1 + C₀) + 5 * (j : ℝ) := by positivity
-    calc (1 / (4 * (3 : ℝ) ^ (j + 1))) * ∑ ω ∈ fiberZ_neg1 j, ‖g (↑ω : OnePoint ℂ)‖
+    calc (1 / (4 * (3 : ℝ) ^ (j + 1))) * ∑ ω ∈ fiberZNegOne j, ‖g (↑ω : OnePoint ℂ)‖
         ≤ (1 / (4 * (3 : ℝ) ^ (j + 1))) *
             (4 * (2 : ℝ) ^ j * (|Real.log δy| + (y + 1 + C₀) + 5 * (j : ℝ))) :=
           mul_le_mul_of_nonneg_left hsum_le (by positivity)
@@ -1448,7 +1448,7 @@ theorem pressureFun_eq_setIntegral_zetaLimitMeasure {y : ℝ} (hy : 0 < y) :
     rw [integral_smul_nnreal_measure, integral_finsetDiracMeasure, NNReal.smul_def, smul_eq_mul]
     push_cast
     have hsum_q :
-        ∑ ω ∈ fiberZ_neg1 j, g (↑ω : OnePoint ℂ) =
+        ∑ ω ∈ fiberZNegOne j, g (↑ω : OnePoint ℂ) =
           ∑ w ∈ fiberF j (-1), Real.log ‖(y : ℂ) ^ 4 - w‖ := by
       rw [fiberZ_neg1_def, Finset.sum_biUnion (pairwiseDisjoint_quarticFiber_aux _)]
       refine Finset.sum_congr rfl fun w hw ↦ ?_

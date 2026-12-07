@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shital Saha and Suchandan Kayal,
 "Copula-based extropy measures, properties and dependence in bivariate distributions",
-arXiv:2311.08061 (v1), https://arxiv.org/abs/2311.08061.
+arXiv:2311.08061 (v2), https://arxiv.org/abs/2311.08061.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2311_08061.ExtropyDefs
 # Empirical Copula Resubstitution Estimators and Bivariate Ejection-Fraction Dataset
 
 This module formalizes Section 6 ("An application", lines 1178-1240) of Saha and Kayal
-(`arXiv:2311.08061v1`), establishing monotonicity, `[0, 1 / 4]` bounds, and empirical positive
+(`arXiv:2311.08061v2`), establishing monotonicity, `[0, 1 / 4]` bounds, and empirical positive
 quadrant dependence (`PQD`) lower bounds for the resubstitution estimators `resubCumExtropy` and
 `resubSurvExtropy`, together with exact rational evaluations on the 20-patient pre- and
 post-operative ejection-fraction dataset of Kumar (2007).
@@ -170,7 +170,7 @@ theorem resubCumExtropy_ge_of_pqd {n : ℕ} (sample : Fin n → ℝ × ℝ)
 /-! ### 2. Bivariate Pre- and Post-Operative Ejection-Fraction Dataset (Kumar 2007) -/
 
 /-- The 20-patient pre-operative (`X`) and post-operative (`Y`) ejection-fraction dataset from
-Kumar (2007) analyzed in Section 6 of `arXiv:2311.08061v1`. -/
+Kumar (2007) analyzed in Section 6 of `arXiv:2311.08061v2`. -/
 def kumar2007Sample : Fin 20 → ℝ × ℝ :=
   ![(29 / 100, 17 / 100), (36 / 100, 24 / 100), (39 / 100, 26 / 100), (41 / 100, 26 / 100),
     (50 / 100, 27 / 100), (53 / 100, 29 / 100), (54 / 100, 30 / 100), (55 / 100, 32 / 100),

@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 Formalizes the necessity of full core synchrony-breaking for reluctant synchrony-breaking and the
 five-node augmented hypernetwork counterexample with an all-to-all $S_3$-symmetric three-cell core
 from Section 4 of Sören von der Gracht, Eddie Nijholt, and Bob Rink, *Higher order interactions
-lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v2`), under standard Lean axioms.
+lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v3`), under standard Lean axioms.
 
 ## Main declarations
 

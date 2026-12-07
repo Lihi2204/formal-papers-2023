@@ -18,19 +18,18 @@ public import Papers.arxiv_2312_02805.WalkCombinatorics
 import Mathlib.Analysis.Asymptotics.Lemmas
 
 /-!
-# Expected Spectral Moments (Lemma 3.2 and Corollary 3.4)
+# Expected Spectral Moments (Section 3.1 Lemma 1.1 and Corollary 1.5)
 
-Finite-`N` expected spectral moment approximation (`Lemma 3.2`), general sparse scaling limit,
-Corollary 3.4 (`\label{oddmoment}`), and `O(N⁻¹)` rate counterexample under general `N ε_N → λ`
-(`arXiv:2312.02805v1`), proved under standard Lean axioms.
+Finite-`N` expected spectral moment approximation (`Section 3.1 Lemma 1.1`), general sparse scaling
+limit, Corollary 1.5, and `O(N⁻¹)` rate counterexample under general
+`N ε_N → λ` (`arXiv:2312.02805v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2312.02805v1`), Section 3.1
-(`\label{pap1-expectedmoments}`, `\label{oddmoment}`):
-* `expected_moment_sparseScaledAdj_sub_isBigO` (Lemma 3.2 under exact `ε_N = λ / N`).
+`main.tex` (`arXiv:2312.02805v1`), Section 3.1 (Lemma 1.1, Corollary 1.5):
+* `expected_moment_sparseScaledAdj_sub_isBigO` (Lemma 1.1 under exact `ε_N = λ / N`).
 * `tendsto_expected_moment_sparseScaledAdj_sub_zero` (general `IsSparseScaling` asymptotic).
-* `tendsto_expected_odd_moment_sparseScaledAdj` (Corollary 3.4).
+* `tendsto_expected_odd_moment_sparseScaledAdj` (Corollary 1.5).
 * `expected_moment_sparse_rate_counterexample` (sharpness of `ε_N = λ / N` for `O(N⁻¹)` rate).
 -/
 
@@ -42,7 +41,7 @@ namespace Papers.arxiv_2312_02805
 
 open Asymptotics Filter Finset Matrix MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped ENNReal NNReal Topology
-/-! ### 4. Lemma 3.2 (sparse expected moments), Corollary 3.4, and rate counterexample -/
+/-! ### 4. Section 3.1 Lemma 1.1, Corollary 1.5, and sparse rate counterexample -/
 
 private lemma sum_tupleFiber_integral_walkProd_gammaPi {Ω : Type*} [MeasurableSpace Ω]
     {N k : ℕ} (hk : 1 ≤ k) {P : Measure Ω} {M : Ω → Matrix (Fin N) (Fin N) ℝ}
@@ -281,9 +280,9 @@ private lemma abs_expected_moment_zeroDiag_sparseScaledAdj_sub_le
         rw [sum_const, nsmul_eq_mul]; gcongr; exact_mod_cast Finset.card_le_univ remSet
     exact (mul_le_mul_of_nonneg_left hsum_rem (by positivity)).trans_eq (by ring)
 
-/-- Lemma 3.2 (exact `ε_N = lam / N` scaling): the expected `k`-th spectral moment of
-`zeroDiag (sparseScaledAdj lam (M (N + 1) ω))` matches the `specialSymmetricFinset k` finite-`N`
-sum up to `O(lam ^ (k / 2) * N⁻¹)`. -/
+/-- Section 3.1 Lemma 1.1 (`main.tex:1052`, exact `ε_N = lam / N` scaling): the
+expected `k`-th spectral moment of `zeroDiag (sparseScaledAdj lam (M (N + 1) ω))` matches the
+`specialSymmetricFinset k` finite-`N` sum up to `O(lam ^ (k / 2) * N⁻¹)`. -/
 theorem expected_moment_sparseScaledAdj_sub_isBigO
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
@@ -399,8 +398,8 @@ theorem tendsto_expected_moment_sparseScaledAdj_sub_zero
       (add_le_add (sum_le_sum fun _ _ ↦ by rw [← mul_pow]) ?_)
     dsimp [K_rem]; gcongr
 
-/-- Corollary 3.4 (`\label{oddmoment}`): expected odd spectral moments of zero-diagonal sparse
-scaled adjacency matrices vanish as `N → ∞`. -/
+/-- Section 3.1 Corollary 1.5 (`main.tex:1177`): expected odd spectral moments of zero-diagonal
+sparse scaled adjacency matrices vanish as `N → ∞`. -/
 theorem tendsto_expected_odd_moment_sparseScaledAdj
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
@@ -416,8 +415,9 @@ theorem tendsto_expected_odd_moment_sparseScaledAdj
   have hk0 : k ≠ 0 := by rintro rfl; exact absurd hk (by decide)
   simpa [hk0, hk] using tendsto_expected_moment_sparseScaledAdj_sub_zero hε hf hw hM k
 
-/-- Counterexample showing that under general `IsSparseScaling ε 1` (`N * ε N → 1`), the Lemma 3.2
-remainder at `k = 2` need not satisfy the `O(N⁻¹)` rate when `N * ε N - 1 = N⁻¹/²`. -/
+/-- Counterexample showing that under general `IsSparseScaling ε 1` (`N * ε N → 1`), the
+Section 3.1 Lemma 1.1 remainder at `k = 2` need not satisfy `O(N⁻¹)` when `N * ε N - 1 = N⁻¹/²`.
+-/
 theorem expected_moment_sparse_rate_counterexample :
     let ε : ℕ → ℝ := fun N ↦
       if N = 0 then 0 else min 1 ((1 + Real.sqrt ((N : ℝ))⁻¹) / (N : ℝ))

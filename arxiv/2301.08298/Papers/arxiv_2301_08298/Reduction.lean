@@ -24,7 +24,7 @@ This module completes Section 2.1 of Marta Llorente, María Eugenia Mera, and Ma
 2. **Joint continuity of inverse density on $S_{01} \times [\sqrt{3}/16, \sqrt{3}/8]$**:
    `continuous_sierpinskiMeasure_closedBall`, `sierpinskiMeasure_closedBall_pos`, and
    `continuousOn_inv_closedBallDensity`.
-3. **Theorem 7 ($C$-computability of $C^s(S)$, `\label{Reduction1}` / `\label{result-Cs}`)**:
+3. **Theorem 7 ($C$-computability of $C^s(S)$, Eq. (9))**:
    `centeredHausdorffMeasure_sierpinskiGasket_eq_iInf_cylinder_zero_one`,
    `centeredHausdorffMeasure_sierpinskiGasket_eq_iInf_Icc`, and
    `exists_isMinOn_centeredHausdorffMeasure_sierpinskiGasket` (existence of a minimizer
@@ -51,7 +51,7 @@ This module completes Section 2.1 of Marta Llorente, María Eugenia Mera, and Ma
 None in Section 2.1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_08298
 
@@ -378,7 +378,7 @@ private lemma sphere_measure_le_of_exists_disjoint_word (k : ℕ)
         ENNReal.ofReal (((1 / 2 : ℝ) ^ k) ^ sierpinskiDim) *
           sierpinskiMeasure (Metric.sphere y' (r / (1 / 2 : ℝ) ^ k) ∩ sierpinskiGasket) := by
       rw [hinter_eq]
-      refine sierpinskiMeasure_image_of_inter_eq hrw_pos hbij_w hdist_w ?_
+      refine sierpinskiMeasure_image_of_inter_eq hrw_pos hdist_w ?_
       rw [Set.inter_eq_left.mpr inter_subset_right,
         Set.inter_eq_left.mpr ((image_mono inter_subset_right).trans
           (by rw [← sierpinskiCylinder_eq_image_wordMap]
@@ -572,6 +572,7 @@ theorem sierpinskiMeasure_closedBall_pos {x : EuclideanSpace ℝ (Fin 2)}
 
 /-- Real-valued inverse $s$-density $(x, d) \mapsto (\theta_{\mu^*}^s(x, d))^{-1}$ for $x \in S$ and
 $d > 0$. -/
+@[expose]
 noncomputable def invClosedBallDensityReal (p : EuclideanSpace ℝ (Fin 2) × ℝ) : ℝ :=
   ((closedBallDensity sierpinskiMeasure sierpinskiDim p.1 p.2)⁻¹).toReal
 
@@ -636,8 +637,7 @@ private lemma closedBallDensity_sierpinskiReflect (i : Fin 3)
     closedBallDensity sierpinskiMeasure sierpinskiDim (sierpinskiReflect i x) d =
       closedBallDensity sierpinskiMeasure sierpinskiDim x d := by
   have h1 := closedBallDensity_sierpinskiMeasure_eq_of_inter_eq
-    zero_lt_one (bijective_sierpinskiReflect i)
-    (fun u v ↦ by rw [dist_sierpinskiReflect, one_mul])
+    zero_lt_one (fun u v ↦ by rw [dist_sierpinskiReflect, one_mul])
     (x := x) (d := d) (by
       rw [one_mul, image_inter (bijective_sierpinskiReflect i).1,
         image_sierpinskiReflect_closedBall, image_sierpinskiReflect_sierpinskiGasket])
@@ -713,7 +713,7 @@ private lemma reflectH4_step_of_mem_zero_zero {x : EuclideanSpace ℝ (Fin 2)}
   have h0_eq : sierpinskiMeasure (Metric.closedBall (sierpinskiReflectH4 x) d ∩
       sierpinskiCylinder [0]) =
       sierpinskiMeasure (Metric.closedBall x d ∩ sierpinskiCylinder [0]) := by
-    have h1 := sierpinskiMeasure_closedBall_inter_image zero_lt_one bijective_sierpinskiReflectH4
+    have h1 := sierpinskiMeasure_closedBall_inter_image zero_lt_one
       (fun u v ↦ by rw [dist_sierpinskiReflectH4, one_mul])
       (sierpinskiCylinder_subset_sierpinskiGasket [0])
       (by rw [image_sierpinskiReflectH4_zero]; exact sierpinskiCylinder_subset_sierpinskiGasket [0])
@@ -807,8 +807,7 @@ private lemma preimage_sierpinskiSim_zero_step {x : EuclideanSpace ℝ (Fin 2)}
       (inter_subset_inter_right _ (sierpinskiCylinder_subset_sierpinskiGasket _))
       (fun y hy ↦ ⟨hy.1, hsub hy⟩)
   have hdens := closedBallDensity_sierpinskiMeasure_eq_of_inter_eq
-    (by norm_num : (0 : ℝ) < 1 / 2) (bijective_sierpinskiSim 0)
-    (dist_sierpinskiSim 0) hball_eq
+    (by norm_num : (0 : ℝ) < 1 / 2) (dist_sierpinskiSim 0) hball_eq
   rw [hx'eq, h2d] at hdens
   exact ⟨sierpinskiCylinder_subset_sierpinskiGasket [0] hx, hx'S, hdens⟩
 
@@ -854,7 +853,7 @@ private lemma reduce_zero_zero_to_zero_one :
         refine ⟨sierpinskiReflect 0 x', 2 * d, hx'01, by linarith, ?_⟩
         rw [heq1.2.2, closedBallDensity_sierpinskiReflect 0 x' (2 * d)]
 
-/-- Equation `\label{reduction1b}` in Theorem 7: the infimum of inverse closed-ball $s$-densities
+/-- Eq. (10) in Theorem 7: the infimum of inverse closed-ball $s$-densities
 over $x \in S$ and $d > 0$ equals the infimum restricted to centers $x \in S_{01}$ and $d > 0$:
 $C^s(S) = \inf \{ (\theta_{\mu^*}^s(x, d))^{-1} : x \in S_{01},\ d > 0 \}$. -/
 theorem centeredHausdorffMeasure_sierpinskiGasket_eq_iInf_cylinder_zero_one :
@@ -929,7 +928,7 @@ private lemma reduce_large_radius_on_zero_one :
             ENNReal.ofReal ((1 / 2 : ℝ) ^ sierpinskiDim) *
               sierpinskiMeasure (Metric.closedBall x d) := by
           have h1 := sierpinskiMeasure_closedBall_inter_image (by norm_num : (0 : ℝ) < 1 / 2)
-            (bijective_sierpinskiSim 1) (dist_sierpinskiSim 1)
+            (dist_sierpinskiSim 1)
             Subset.rfl (image_sierpinskiSim_sierpinskiGasket_subset 1) x d
           have h2 : (1 / 2 : ℝ) * d = d / 2 := by ring
           rw [h2, ← sierpinskiCylinder_singleton] at h1
@@ -1015,8 +1014,7 @@ private lemma reduce_small_radius_on_zero_one :
           exact (closedBall_inter_eq_zero_union_one_zero
             (sierpinskiHomothety_mem_zero_one hx011) (by linarith)).symm
         have hdens := closedBallDensity_sierpinskiMeasure_eq_of_inter_eq
-          (by norm_num : (0 : ℝ) < 2) bijective_sierpinskiHomothety
-          dist_sierpinskiHomothety hh_img
+          (by norm_num : (0 : ℝ) < 2) dist_sierpinskiHomothety hh_img
         have hk' : Real.sqrt 3 / 16 ≤ (2 : ℝ) ^ k * (2 * d) := by
           rw [pow_succ'] at hk; linarith
         obtain ⟨x₁, d₁, hx₁, hd₁_Icc, hle'⟩ :=
@@ -1068,7 +1066,7 @@ private lemma reduce_small_radius_on_zero_one :
           rw [heq1.2.2, ← hrefl2, ← hrefl0]
           exact hle1
 
-/-- Theorem 7 (`\label{Reduction1}` / `\label{result-Cs}`, infimum formulation): the centered
+/-- Theorem 7 (Eq. (9), infimum formulation): the centered
 Hausdorff $s$-measure $C^s(S)$ of the Sierpinski gasket equals the infimum of the inverse
 closed-ball $s$-density $(\theta_{\mu^*}^s(x, d))^{-1}$ over the compact domain
 $(x, d) \in S_{01} \times [\sqrt{3}/16, \sqrt{3}/8]$. -/
@@ -1113,7 +1111,7 @@ theorem centeredHausdorffMeasure_sierpinskiGasket_eq_iInf_Icc :
                 (closedBallDensity sierpinskiMeasure sierpinskiDim y.1 r.1)⁻¹) ⟨x₁, hx₁⟩)
       _ ≤ (closedBallDensity sierpinskiMeasure sierpinskiDim x.1 d)⁻¹ := hle
 
-/-- Theorem 7 (`\label{Reduction1}` / `\label{result-Cs}`, $C$-computability / attained minimum):
+/-- Theorem 7 (Eq. (9), $C$-computability / attained minimum):
 the real-valued centered Hausdorff measure $(C^s(S))_{\mathbb{R}}$ is the minimum of the
 continuous inverse density function $(\theta_{\mu^*}^s(x, d))^{-1}$ on the nonempty compact
 domain $S_{01} \times [\sqrt{3}/16, \sqrt{3}/8]$, and there exists a minimizer

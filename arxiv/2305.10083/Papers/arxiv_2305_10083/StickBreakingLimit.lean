@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Probability.StrongLaw
 
 This module completes the Pólya sequence characterization (`R = Kernel.id`) and proves the general
 proper regular conditional distribution stick-breaking law and almost-sure total-variation
-predictive convergence in Sariev and Savov (`arXiv:2305.10083v1`) for measure-valued Pólya urn
+predictive convergence in Sariev and Savov (`arXiv:2305.10083v4`) for measure-valued Pólya urn
 sequences, building on `PolyaStickBreaking`.
 
 ## Main declarations
@@ -49,16 +49,15 @@ sequences, building on `PolyaStickBreaking`.
 
 ## Source correspondence
 
-- `\label{example:model:polya_sequence}`, and
-  `\label{result:general:limit:prior}` in
-  `manuscript_submit_arxiv.tex`.
+- Section 2.2, Example 2.2 (lines 178–193) and Section 3.1, Theorem 3.9 (lines 249–255) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -244,23 +243,24 @@ private lemma polya_predictive_prod_identity [StandardBorelSpace 𝕏] {Ω₀ : 
     (Finset.measurable_prod Finset.univ fun r _ ↦ (hgA_m r).comp (measurable_pi_apply r)).fun_mul
       ((measurable_const.add (Finset.measurable_sum Finset.univ fun r _ ↦
         hhB_m.comp (measurable_pi_apply r))).div_const _)
-  rw [show ∫ ω₀, (∏ r : Fin n, gA r (X₀ r.1 ω₀)) * hB_fn (X₀ n ω₀) ∂P₀ =
-    ∫ ω₀, ψ (prefixTuple X₀ n ω₀) ∂P₀ from
-      hcomp.trans (integral_map (μ := P₀) (hMVPS₀.measurable_prefixTuple n).aemeasurable
-        (f := ψ) hψ_m.aestronglyMeasurable)]
-  dsimp only [ψ, prefixTuple_apply]; simp_rw [mul_div_assoc', mul_add, Finset.mul_sum]
+  have hΦ_eq : ∫ ω₀, (∏ r : Fin n, gA r (X₀ r.1 ω₀)) * hB_fn (X₀ n ω₀) ∂P₀ =
+      ∫ ω₀, Φ (prefixTuple X₀ n ω₀, X₀ n ω₀) ∂P₀ :=
+    integral_congr_ae (Eventually.of_forall fun ω₀ ↦ by simp [Φ, prefixTuple_apply])
+  rw [hΦ_eq, hcomp, integral_map (μ := P₀) (hMVPS₀.measurable_prefixTuple n).aemeasurable
+    (f := ψ) hψ_m.aestronglyMeasurable]
+  dsimp only [ψ]; simp_rw [prefixTuple_apply, mul_div_assoc', mul_add, Finset.mul_sum]
   have hint_gA : Integrable (fun ω₀ ↦ ∏ r : Fin n, gA r (X₀ r.1 ω₀)) P₀ :=
     Integrable.of_mem_Icc 0 1 (Finset.measurable_prod Finset.univ fun r _ ↦
       (hgA_m r).comp (hMVPS₀.measurable_coord r.1)).aemeasurable
-      (Eventually.of_forall fun ω₀ ↦ hp_01 (prefixTuple X₀ n ω₀))
+      (Eventually.of_forall fun ω₀ ↦ hp_01 (fun r ↦ X₀ r.1 ω₀))
   have hint_gAh (r : Fin n) :
       Integrable (fun ω₀ ↦ (∏ r' : Fin n, gA r' (X₀ r'.1 ω₀)) * hB_fn (X₀ r.1 ω₀)) P₀ :=
     Integrable.of_mem_Icc 0 1 ((Finset.measurable_prod Finset.univ fun r' _ ↦
       (hgA_m r').comp (hMVPS₀.measurable_coord r'.1)).fun_mul
       (hhB_m.comp (hMVPS₀.measurable_coord r.1))).aemeasurable (Eventually.of_forall fun ω₀ ↦
-      ⟨mul_nonneg (hp_01 (prefixTuple X₀ n ω₀)).1 (hhB_01 _).1,
-        (mul_le_of_le_one_right (hp_01 (prefixTuple X₀ n ω₀)).1 (hhB_01 _).2).trans
-          (hp_01 (prefixTuple X₀ n ω₀)).2⟩)
+      ⟨mul_nonneg (hp_01 (fun r ↦ X₀ r.1 ω₀)).1 (hhB_01 _).1,
+        (mul_le_of_le_one_right (hp_01 (fun r ↦ X₀ r.1 ω₀)).1 (hhB_01 _).2).trans
+          (hp_01 (fun r ↦ X₀ r.1 ω₀)).2⟩)
   rw [MeasureTheory.integral_div,
     integral_add (hint_gA.mul_const _) (integrable_finsetSum _ fun r _ ↦ hint_gAh r),
     integral_mul_const, mul_comm _ (α * ∫ z, hB_fn z ∂ν),
@@ -547,10 +547,13 @@ private lemma ae_tendsto_tvSupDist_of_jointPathLaw_eq [CountablyGenerated 𝕏]
     dsimp only [Pi.zero_apply, Function.comp_apply]
     rw [Measure.dirac_prod, Measure.map_apply measurable_prodMk_left (hJ₁_m hConv_m.compl)]
     rw [ae_iff] at hp; convert hp using 2; ext; simp [J₁, Conv, f_tv]
-  exact (ae_map_iff (hdir.measurable_directing.prodMk
-    (Measurable.of_eval h.measurable_coord)).aemeasurable hConv_m).mp (mem_ae_iff.mpr <| by
-      rw [← TauCeti.Probability.jointPathLaw_def, hjoint, TauCeti.Probability.jointPathLaw_def,
-        Measure.map_apply hJ₁_m hConv_m.compl]; exact hP₁_null)
+  have hae : ∀ᵐ ω ∂P, Tendsto (fun n ↦ f_tv n (P_tilde ω, fun k ↦ X k ω)) atTop (nhds 0) :=
+    (ae_map_iff (hdir.measurable_directing.prodMk
+      (Measurable.of_eval h.measurable_coord)).aemeasurable hConv_m).mp (mem_ae_iff.mpr <| by
+        rw [← TauCeti.Probability.jointPathLaw_def, hjoint, TauCeti.Probability.jointPathLaw_def,
+          Measure.map_apply hJ₁_m hConv_m.compl]; exact hP₁_null)
+  filter_upwards [hae] with ω hω
+  simpa only [f_tv, prefixTuple_def] using hω
 
 private lemma coupled_kds_stickBreaking_and_tv [StandardBorelSpace 𝕏]
     {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ m : ℝ} {ν : Measure 𝕏} {R : Kernel 𝕏 𝕏}
@@ -806,7 +809,7 @@ private lemma coupled_kds_stickBreaking_and_tv [StandardBorelSpace 𝕏]
     have hlhs_exp : ∫ ω₁ in E₁, g_pred (prefixTuple X₁ n ω₁) ∂P₁ =
         (α * ν.real B * P₁.real E₁ +
           ∑ r : Fin n, ∫ ω₁ in E₁, (κ' (X₁ r.1 ω₁)).real B ∂P₁) / (α + n) := by
-      dsimp only [g_pred, prefixTuple_apply]
+      dsimp only [g_pred]; simp_rw [prefixTuple_apply]
       have hind (r : Fin n) : IntegrableOn (fun ω₁ ↦ (κ' (X₁ r.1 ω₁)).real B) E₁ P₁ :=
         (Integrable.of_mem_Icc 0 1
           ((ENNReal.measurable_toReal.comp (κ'.measurable_coe hB)).comp (hX₁_meas r.1)).aemeasurable
@@ -932,7 +935,7 @@ theorem IsMVPS.ae_tendsto_tvSupDist_mvpsPredictiveKernel [StandardBorelSpace �
     (hdir : TauCeti.Probability.ConditionallyIIDWith P X P_tilde) :
     ∀ᵐ ω ∂P, Tendsto (fun n ↦ tvSupDist (mvpsPredictiveKernel θ ν R n (prefixTuple X n ω))
       (P_tilde ω : Measure 𝕏)) atTop (nhds 0) := by
-  rcases hbal with ⟨m, hm_pos, hm⟩
+  rcases isBalancedKernel_iff.mp hbal with ⟨m, hm_pos, hm⟩
   exact (coupled_kds_stickBreaking_and_tv h hm_pos hm h𝒢 hκ hprop hRκ hdir).2
 
 /-- **Sethuraman stick-breaking law for a Pólya sequence**: for any

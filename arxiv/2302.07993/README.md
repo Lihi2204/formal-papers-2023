@@ -1,5 +1,7 @@
 # A Blue Sky Bifurcation in the Dynamics of Political Candidates (`arXiv:2302.07993v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Christoph Börgers, Bruce Boghosian, Natasa Dragovic, and Anna Haensch, *"A blue sky bifurcation in the dynamics of political candidates"* (`BBDH.tex`, `arXiv:2302.07993v2`, submitted 2023-02-15, updated 2023-10-23), inside `namespace Papers.arxiv_2302_07993`.
 
 ## Formalization Notes

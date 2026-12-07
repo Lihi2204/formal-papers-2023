@@ -19,27 +19,27 @@ public import Mathlib.Algebra.Module.ULift
 # Cohomology of Relative Rota–Baxter Operators of Weight One on Lie–Yamaguti Algebras
 
 Formalization of Section 5.1 of Jia Zhao, Senrong Xu, and Yu Qiao, *"Post Lie-Yamaguti algebras,
-relative Rota-Baxter operators of nonzero weights, and their deformations"* (`arXiv:2304.06324`),
+relative Rota-Baxter operators of nonzero weights, and their deformations"* (`arXiv:2304.06324v1`),
 on the canonical bundled `LieYamaguti` carriers under standard Lean axioms:
 
-- **Induced representation (`\label{newrep1}`–`\label{newrepre}`)**: `rboRho`, `rboMu`, `rboDT`,
+- **Induced representation (Lemma 5.1, Proposition 5.2)**: `rboRho`, `rboMu`, `rboDT`,
   `rboDT_eq`, `rboRep`.
-- **Degree-`0` coboundary (`\label{0cochain}`, `\label{0co}`)**: `rboZeroCoboundaryPair`,
+- **Degree-`0` coboundary (Remark 5.3, Proposition 5.4)**: `rboZeroCoboundaryPair`,
   `rboZeroCoboundary`, `rboZeroCoboundaryPair_isCocycle`, `rboZeroCoboundaryPair_mem_cocycles`,
   `coboundary_one_comp_rboZeroCoboundary`, `coboundary_one_rboZeroCoboundary_apply`.
 - **Cochain complex & cohomology**: `RBOCochain`, `rboCoboundary`, `rboCocycles`, `rboCoboundaries`,
   `RBOCohomology`, `mkRBOCohomology`, `rboCohomologySuccSuccEquiv`, `mkRBOCochainTwo`,
   `rboCochain_two_ext`, `mem_rboCocycles_one_iff_expanded`, `mem_rboCocycles_two_iff`.
-- **Functoriality (`\label{pro1}`, `\label{w1}`, `\label{w2}`)**: `rboHomToRepHom`,
+- **Functoriality (Proposition 5.6, Theorem 5.7)**: `rboHomToRepHom`,
   `rboHom_descent_and_rep_intertwine`, `rboHomDescentEquiv`, `rboCochainMap`,
   `rboCoboundary_comp_rboCochainMap`, `rboCohomologyMap`, `rboCohomologyEquiv`.
 - **Non-vacuity witnesses**: `fourDimCohomology_witness`, `fourDimFullRankCohomology_witness`.
 
 ## Formalization notes
 
-- Display typos in `\label{pro1}` (`main.tex:1095`, `\rho_T` for `\mu_T`) and the cochain-map
-  proof (`main.tex:1173`) are repaired in `Papers/arxiv_2304_06324/CohomologyFunctor.lean` and
-  documented in `README.md` (`## Formalization Notes`).
+- The Proposition 5.6 display typo (`main.tex:1095`, `ρ_T` for `μ_T`) is documented in
+  `README.md` (`## Formalization Notes`), and functoriality (`main.tex:1087–1179`) is formalized in
+  `Papers/arxiv_2304_06324/CohomologyFunctor.lean`.
 -/
 
 public section
@@ -225,7 +225,7 @@ private theorem sdProj_triple_right_sdGraph (act : LieYamaguti.Action LYG LYH) (
   simp only [sdProj_apply, sdGraph, sdInl, act.semidirect_triple_apply, map_zero, zero_add,
     add_zero, rboDT_apply]
 
-/-- **Lemma 5.1 (`\label{newrep3}`)**: `D_{ρ_T, μ_T}` agrees with `rboDT act T`. -/
+/-- **Lemma 5.1 (`main.tex:952–980`)**: `D_{ρ_T, μ_T}` agrees with `rboDT act T`. -/
 theorem rboDT_eq (act : LieYamaguti.Action LYG LYH) (T : H →ₗ[R] G)
     (hT : LieYamaguti.IsRelativeRotaBaxterOp act 1 T) (u v : H) (x : G) :
     rboMu act T v u x - rboMu act T u v x + rboRho act T u (rboRho act T v x) -
@@ -244,7 +244,7 @@ theorem rboDT_eq (act : LieYamaguti.Action LYG LYH) (T : H →ₗ[R] G)
         -rboRho act T u (rboRho act T v x) + rboRho act T v (rboRho act T u x) +
         (rboDT act T u v x + -rboMu act T v u x + rboMu act T u v x)) from by abel, h1, neg_zero]
 
-/-- **Proposition 5.2 (`\label{newrepre}`)**: induced representation `(G; ρ_T, μ_T)`. -/
+/-- **Proposition 5.2 (`main.tex:983–1021`)**: induced representation `(G; ρ_T, μ_T)`. -/
 def rboRep (act : LieYamaguti.Action LYG LYH) (T : H →ₗ[R] G)
     (hT : LieYamaguti.IsRelativeRotaBaxterOp act 1 T) :
     LieYamaguti.Representation (act.descentAlgebra T hT) G where
@@ -455,7 +455,8 @@ theorem oneEquiv_rboZeroCoboundary_apply (act : LieYamaguti.Action LYG LYH) (T :
       LieYamaguti.Algebra.liftLeftDeriv_mkPair]
   exact DFunLike.congr_fun (DFunLike.congr_fun hEq X) v
 
-/-- **Proposition 5.4 (`\label{0co}`)**: `δ(x, y)` defines a `1`-cocycle in `rboRep act T hT`. -/
+/-- **Proposition 5.4 (`main.tex:1035–1077`)**: `δ(x, y)` defines a `1`-cocycle in
+`rboRep act T hT`. -/
 theorem rboZeroCoboundaryPair_mem_cocycles (act : LieYamaguti.Action LYG LYH) (T : H →ₗ[R] G)
     (hT : LieYamaguti.IsRelativeRotaBaxterOp act 1 T) (x y : G) :
     (LieYamaguti.Cochain.oneEquiv R H G).symm (rboZeroCoboundaryPair act T x y) ∈

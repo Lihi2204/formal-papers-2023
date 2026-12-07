@@ -18,9 +18,9 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 /-!
 # Residual Norm Bounds and SVD Truncation Error for Extended Global Krylov Lyapunov Equations
 
-This module formalizes Theorem 1 (`\label{theo_tensor_ext}`, lines 820–862 repaired) and the
-SVD rank-truncation error analysis for Remark `\label{keyten_facto}` / Algorithm 3
-(`\label{TLETGAA}`, lines 863–891) of Hamadi, Jbilou, and Ratnani, *A model reduction method for
+This module formalizes Theorem 1 (lines 820–862 repaired) and the
+SVD rank-truncation error analysis for Remark 3 (Eq. (57)) / Algorithm 3
+(lines 863–891) of Hamadi, Jbilou, and Ratnani, *A model reduction method for
 large-scale linear multidimensional dynamical systems* (`arXiv:2305.09361`), inside
 `namespace Papers.arxiv_2305_09361`:
 
@@ -54,11 +54,11 @@ Corresponds to `ML_MOR_arxiv_ver.tex`, Section 5.1 (lines
 
 * Theorem 1 (line 827) prints
   `‖(Y_{2m} E_{(2m)}^m T_{m+1,m}ᵀ)ᵀ Y_{2m} E_{(2m)}^m T_{m+1,m}ᵀ‖_F²` in the second term of
-  `r_m`, omitting the leading `T_{m+1,m}` and squaring `Y_{2m} E_m T_{m+1,m}ᵀ`; repaired here to
-  `‖T_{m+1,m} E_mᵀ Y_{2m} E_m T_{m+1,m}ᵀ‖²`.
+  `r_m`, which equals `‖T_{m+1,m} E_mᵀ Y_{2m}ᵀ Y_{2m} E_m T_{m+1,m}ᵀ‖_F²` (replacing `Y_{2m}` by
+  `Y_{2m}ᵀ Y_{2m}`); repaired here to `‖T_{m+1,m} E_mᵀ Y_{2m} E_m T_{m+1,m}ᵀ‖²`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_09361
 
@@ -474,7 +474,7 @@ private lemma norm_sq_sum_orthonormal_slices {ι : Type*} [Fintype ι] [Decidabl
     simp [heach]
   rw [hsum, sq]
 
-/-- **Theorem 1 (`\label{theo_tensor_ext}`, general asymmetric form)**: when `Y` solves
+/-- **Theorem 1 (general asymmetric form)**: when `Y` solves
 `Y - T_m Y T_mᵀ = B_m B_mᵀ` after `m > 0` non-degenerate steps of TEGA with invertible `A`,
 `‖ℛ_m‖ ≤ √(‖T_m Y E_m T_{m+1,m}ᵀ‖² + ‖T_{m+1,m} E_mᵀ Y T_mᵀ‖² +`
 `‖T_{m+1,m} E_mᵀ Y E_m T_{m+1,m}ᵀ‖²)`.
@@ -668,7 +668,7 @@ theorem extGlobalLyap_res_norm_le {J₁ J₂ K₁ K₂ : ℕ}
     · rw [psiUnfold4_tensor4Inner]; exact hU₂W
   exact (Real.le_sqrt_of_sq_le hsq_le)
 
-/-- **Theorem 1 (`\label{theo_tensor_ext}`, symmetric `Y` form)**:
+/-- **Theorem 1 (symmetric `Y` form)**:
 when `Yᵀ = Y`, the residual satisfies
 `‖ℛ_m‖ ≤ √(2 * ‖T_m Y E_m T_{m+1,m}ᵀ‖² + ‖T_{m+1,m} E_mᵀ Y E_m T_{m+1,m}ᵀ‖²)`. -/
 theorem extGlobalLyap_res_norm_le_symm {J₁ J₂ K₁ K₂ : ℕ}
@@ -694,7 +694,7 @@ theorem extGlobalLyap_res_norm_le_symm {J₁ J₂ K₁ K₂ : ℕ}
   rwa [hnorm_tr, show ∀ x y : ℝ, x ^ 2 + x ^ 2 + y ^ 2 = 2 * x ^ 2 + y ^ 2 from
     fun _ _ ↦ by ring] at hgen
 
-/-- **Theorem 1 (`\label{theo_tensor_ext}`, spectral form)**: when `T_m` satisfies pairwise
+/-- **Theorem 1 (spectral form)**: when `T_m` satisfies pairwise
 eigenvalue non-resonance `∀ μ ν ∈ spec(T_m), μ * ν ≠ 1`, any solution `Y` to
 `Y - T_m Y T_mᵀ = B_m B_mᵀ` is automatically symmetric and satisfies the repaired Theorem 1 bound.
 -/

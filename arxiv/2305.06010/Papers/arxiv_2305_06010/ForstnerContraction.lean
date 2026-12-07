@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jintao Sun, Michael Cantoni, "On
-   receding-horizon approximation in time-varying optimal control", arXiv:2305.06010 (v1),
+   receding-horizon approximation in time-varying optimal control", arXiv:2305.06010 (v2),
    https://arxiv.org/abs/2305.06010. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

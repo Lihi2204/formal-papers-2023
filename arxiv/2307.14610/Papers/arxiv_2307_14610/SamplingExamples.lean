@@ -15,15 +15,15 @@ public import Papers.arxiv_2307_14610.Cubature
 /-!
 # Positive Cluster Sampling Families and Intended-Domain Cubature Witness
 
-This module formalizes the Section 1 sampling examples (`main.tex` lines 57–61) and provides a
+This module formalizes the Section 1 sampling examples (`main.tex` lines 74–82) and provides a
 complete, non-degenerate intended-domain witness verifying the joint consistency of the hypotheses
 and conclusions of Theorem 6.3 from Isaac Pesenson's paper *Exact positive
 cubature formulas via generalized sampling on combinatorial graphs* (`arXiv:2307.14610`):
 
 1. **Dirac cluster sampling** (`diracClusterSampling`, `isNonnegClusterSampling_dirac`,
-   `main.tex` line 57): sampling at a single representative vertex `v_j ∈ S_j` in each cluster.
+   `main.tex` line 74): sampling at a single representative vertex `v_j ∈ S_j` in each cluster.
 2. **Cluster-subset average sampling** (`subsetAverageClusterSampling`,
-   `isNonnegClusterSampling_subsetAverage`, `main.tex` line 61): averaging over a nonempty subset
+   `isNonnegClusterSampling_subsetAverage`, `main.tex` line 78): averaging over a nonempty subset
    `A_j ⊆ S_j` in each cluster.
 3. **Joint intended-domain cubature witness** (`exists_concrete_community_cubature_witness`): on the
    connected two-community graph `communityGraph 2 (63 / 1984)` (`4` vertices, `2` clusters of size
@@ -44,7 +44,7 @@ cubature formulas via generalized sampling on combinatorial graphs* (`arXiv:2307
 
 ## Source correspondence
 
-- Section 1 (`main.tex` lines 57–61): `diracClusterSampling`, `subsetAverageClusterSampling`.
+- Section 1 (`main.tex` lines 74–82): `diracClusterSampling`, `subsetAverageClusterSampling`.
 - Section 6: `exists_concrete_community_cubature_witness`.
 
 ## Formalization Notes
@@ -52,7 +52,7 @@ cubature formulas via generalized sampling on combinatorial graphs* (`arXiv:2307
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Real
 
@@ -62,7 +62,7 @@ section ConcreteExamples
 
 variable {V J : Type*} [Fintype V] [Fintype J]
 
-/-- **Dirac cluster sampling (`main.tex` line 57)**: sample at a chosen representative vertex
+/-- **Dirac cluster sampling (`main.tex` line 74)**: sample at a chosen representative vertex
 `choose j ∈ P.cluster j` in each cluster (`ψ_j = δ_{choose j}`). -/
 noncomputable def diracClusterSampling (P : ClusterPartition V J) [DecidableEq V]
     (choose : ∀ j : J, P.cluster j) : ClusterSampling P where
@@ -112,7 +112,7 @@ theorem isNonnegClusterSampling_dirac (P : ClusterPartition V J) [DecidableEq V]
     div_one]
   exact hf (choose j).1
 
-/-- **Cluster-subset average sampling (`main.tex` line 61)**: average over a nonempty subset
+/-- **Cluster-subset average sampling (`main.tex` line 78)**: average over a nonempty subset
 `A j ⊆ P.cluster j` in each cluster (`ψ_j = 1_{A_j}`). -/
 noncomputable def subsetAverageClusterSampling (P : ClusterPartition V J)
     (A : ∀ j : J, Finset (P.cluster j)) (hA : ∀ j : J, (A j).Nonempty) : ClusterSampling P where

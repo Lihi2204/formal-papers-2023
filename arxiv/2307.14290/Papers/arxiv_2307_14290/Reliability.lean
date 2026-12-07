@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Capaldo, Antonio Di Crescenzo,
    Alessandra Meoli, "Cumulative Information Generating Function and Generalized Gini
-   Functions", arXiv:2307.14290 (v1), https://arxiv.org/abs/2307.14290v1. Original paper copyright
+   Functions", arXiv:2307.14290 (v2), https://arxiv.org/abs/2307.14290v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ stress-strength reliability systems under standard Lean axioms.
 ## Source correspondence
 
 Formalizes Section 4 (`\label{section connections}`, lines 1022–1201) of
-`paper_arXiv.tex` (`arXiv:2307.14290v1`):
+`paper_arXiv.tex` (`arXiv:2307.14290v2`):
 - Eqs. `\eqref{CDF of maximum order statistic}`, `\eqref{SF of minimum order statistic}`:
   `cdf_map_orderStatistic_last`, `survivalFun_map_orderStatistic_zero`.
 - Remark 4.1: `cumInfoGen_map_orderStatistic_last`, `cumResInfoGen_map_orderStatistic_zero`.

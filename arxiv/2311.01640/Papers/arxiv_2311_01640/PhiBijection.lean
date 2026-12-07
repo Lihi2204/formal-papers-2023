@@ -23,7 +23,7 @@ $\phi$ via $\phi^{-1}$, and the bijectivity and image characterizations of $\phi
 $DCF(q, s, k, \ell, m)$ and $DCF^1(q, s, k, \ell, m)$ (Propositions 3.9, 3.10, 5.14, and 5.15)
 from Sections 3 and 5 of Danai Deligeorgaki, Daniel McGinnis, and Andrés R. Vindas-Meléndez,
 *"Ehrhart Bounds for Panhandle and Paving Matroids through Enumeration of Chain Forests"*
-(`arXiv:2311.01640v2`), proved under standard Lean axioms.
+(`arXiv:2311.01640v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ from Sections 3 and 5 of Danai Deligeorgaki, Daniel McGinnis, and Andrés R. Vin
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - Lines 1051–1091 (Lemma 3.7 `\label{lem:ReverseIteration}`): `algRevStep_algIter_succ`,
   `phiInvMap_phiMap`.

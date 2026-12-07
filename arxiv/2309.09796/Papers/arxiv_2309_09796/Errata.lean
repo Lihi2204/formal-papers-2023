@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Yuchen Ding, Wenguang Zhai, and Lilu Zhao,
    "On a conjecture of Ramírez Alfonsín and Skałba II",
-   arXiv:2309.09796 (v1), https://arxiv.org/abs/2309.09796v1.
+   arXiv:2309.09796 (v2), https://arxiv.org/abs/2309.09796v2.
    Copyright (c) 2023 Yuchen Ding, Wenguang Zhai, and Lilu Zhao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -18,11 +18,11 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Exact Decomposition, Disproofs of `+ O(1)`, and Repaired Bounds for
-(`arXiv:2309.09796v1`)
+(`arXiv:2309.09796v2`)
 
 Exact algebraic identities for the three intermediate steps in Equation
 (`main.tex`, lines 481–487) of Yuchen Ding, Wenguang Zhai, and
-Lilu Zhao, *On a conjecture of Ramírez Alfonsín and Skałba II* (`arXiv:2309.09796v1`),
+Lilu Zhao, *On a conjecture of Ramírez Alfonsín and Skałba II* (`arXiv:2309.09796v2`),
 counterexamples disproving the `+ O(1)` claims under all standing assumptions and
 $c \le (\log g_{c,d})^{43}$, and sharp repaired $O((\log g_{c,d})^2)$ bounds.
 
@@ -57,7 +57,7 @@ $c \le (\log g_{c,d})^{43}$, and sharp repaired $O((\log g_{c,d})^2)$ bounds.
 
 ## Formalization Notes
 
-In `arXiv:2309.09796v1`, `main.tex` lines 484–486,
+In `arXiv:2309.09796v2`, `main.tex` lines 484–486,
 all three transitions carry an `+ O(1)` error term under $c \le (\log g)^{43}$:
 1. Line 484 omits representable prime powers $n = p^\alpha \le g$ with $\gcd(n, c) > 1$.
 2. Line 485 equates $\sum_{dy \le n \le g} \Lambda(n)$ with $\psi(g; c, dy) - \psi(dy; c, dy)$,
@@ -467,7 +467,7 @@ private lemma sum_image_prime_pow_vonMangoldt {p : ℕ} (hp : p.Prime) (E : ℕ)
     _ = (E : ℝ) * Real.log p := by simp [Nat.card_Icc]
 
 /-- Counterexample disproving the `+ O(1)` error bound on line 484 of `main.tex`
-(`arXiv:2309.09796v1`) under all standing assumptions and $c \le (\log g_{c,d})^{43}$. -/
+(`arXiv:2309.09796v2`) under all standing assumptions and $c \le (\log g_{c,d})^{43}$. -/
 theorem erratum_eq5_2_line484_not_O1 (M : ℝ) (C₀ : ℕ) :
     ∃ c d : ℕ, C₀ ≤ c ∧ 1 < c ∧ c < d ∧ Nat.Coprime c d ∧
       (c : ℝ) ≤ (Real.log (frobeniusBound c d)) ^ 43 ∧
@@ -526,7 +526,7 @@ theorem erratum_eq5_2_line484_not_O1 (M : ℝ) (C₀ : ℕ) :
   exact ⟨p, d, (le_max_left C₀ 3).trans hp_ge, by omega, hpd_lt, hcop, hregime, hM_lt⟩
 
 /-- Counterexample disproving the `+ O(1)` error bound on line 485 of `main.tex`
-(`arXiv:2309.09796v1`) under all standing assumptions and $c \le (\log g_{c,d})^{43}$. -/
+(`arXiv:2309.09796v2`) under all standing assumptions and $c \le (\log g_{c,d})^{43}$. -/
 theorem erratum_eq5_2_line485_not_O1 (M : ℝ) (C₀ : ℕ) :
     ∃ c d : ℕ, C₀ ≤ c ∧ 1 < c ∧ c < d ∧ Nat.Coprime c d ∧
       (c : ℝ) ≤ (Real.log (frobeniusBound c d)) ^ 43 ∧
@@ -629,7 +629,7 @@ private lemma vonMangoldt_mul_eq_zero_of_not_isPrimePow {d y : ℕ} (hd2 : 2 ≤
   exact hd_not (hi ▸ hq.isPrimePow.pow hi_pos.ne')
 
 /-- Counterexample disproving the `+ O(1)` error bound on line 486 of `main.tex`
-(`arXiv:2309.09796v1`) under all standing assumptions and $c \le (\log g_{c,d})^{43}$. -/
+(`arXiv:2309.09796v2`) under all standing assumptions and $c \le (\log g_{c,d})^{43}$. -/
 theorem erratum_eq5_2_line486_not_O1 (M : ℝ) (C₀ : ℕ) :
     ∃ c d : ℕ, C₀ ≤ c ∧ 1 < c ∧ c < d ∧ Nat.Coprime c d ∧
       (c : ℝ) ≤ (Real.log (frobeniusBound c d)) ^ 43 ∧

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Masha Naslidnyk, Motonobu Kanagawa, Toni
    Karvonen, Maren Mahsereci, "Comparing Scale Parameter Estimators for Gaussian Process
    Interpolation with the Brownian Motion Prior: Leave-One-Out Cross Validation and Maximum
-   Likelihood", arXiv:2307.07466 (v1), https://arxiv.org/abs/2307.07466, DOI:
+   Likelihood", arXiv:2307.07466 (v3), https://arxiv.org/abs/2307.07466, DOI:
    https://doi.org/10.1137/23M1586884. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.ContinuousMap.Compact
 /-!
 # Hölder Spaces, Fractional Brownian Motion Kernels, and Quadratic Variation
 
-This module formalizes Sections 3.3–3.5 of `arXiv:2307.07466v1`: Hölder spaces
+This module formalizes Sections 3.3–3.5 of `arXiv:2307.07466v3`: Hölder spaces
 $C^{l, \alpha}([0, T])$ and their strict inclusion hierarchy, fractional and integrated fractional
 Brownian motion covariance kernels $k_{0, H}$ and $k_{1, H}$ with closed-form double-integral
 evaluation and positive semidefiniteness, and functions of finite quadratic variation along
@@ -52,7 +52,7 @@ partition sequences including vanishing quadratic variation when $l + \alpha > 1
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.07466v1`):
+* `main.tex` (`arXiv:2307.07466v3`):
   * Section 3.3 `\label{def:holder-continuity}`, strict inclusions
     (`main.tex:488-489`), and `\label{eq:smoothness-1037}`.
   * Section 3.4 `\label{eq:fbm-def}` and `\label{eq:iFBM-kernel-explicit}`.

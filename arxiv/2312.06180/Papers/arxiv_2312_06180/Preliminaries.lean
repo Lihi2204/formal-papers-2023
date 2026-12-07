@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.ODE.LogarithmicNorm
 public import Papers.arxiv_2312_06180.Defs
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -92,27 +93,27 @@ of Yin, Jayawardhana, and Trenn
 ## Source correspondence
 
 * `ieeecolor.tex` (`arXiv:2312.06180v1`):
-  - Reduced variational system `\label{eq:re}` (lines 189–192) ↔
+  - Reduced variational system (Eq. (6), lines 189–192) ↔
     `algebraic_eq_of_isVariationalDAESolution`,
     `hasDerivAt_reducedVariational_of_isVariationalDAESolution`.
-  - Counterexample `\label{exam1}` (lines 194–201) ↔
+  - Counterexample Eq. (7) (lines 194–201) ↔
     `timeVaryingCounterexampleDAE`, `isSolution_timeVaryingCounterexampleDAE`,
     `hasDerivAt_reduced_timeVaryingCounterexampleDAE`,
     `not_isContracting_timeVaryingCounterexampleDAE`.
-  - Auxiliary ODE `\label{auxode}`,
-    `\label{auxode0}` and Lemma III.2 (`\label{lemma1}`, lines 587–622, 666–671, 763–771) ↔
+  - Auxiliary ODE (Eq. (28)), rewritten form Eq. (39), and Lemma III.2
+    (lines 587–622, 666–671, 763–771) ↔
     `auxiliaryBlockC`, `auxiliaryBlockD`, `auxiliaryODEMatrix`, `IsAuxiliaryODESolution`,
     `hasDerivAt_residual_of_isAuxiliaryODESolution`,
     `residual_eq_exp_smul_of_isAuxiliaryODESolution`,
     `hasDerivAt_reduced_add_residual_of_isAuxiliaryODESolution`,
     `isAuxiliaryODESolution_of_isVariationalDAESolution`,
     `variationalDAE_exp_stable_of_auxiliaryODE_exp_stable`.
-  - Illustrative example `\label{exam3}`, `\label{exam31}` (lines 628–648) ↔
+  - Illustrative example Eqs. (31)–(33) (lines 628–648) ↔
     `exam3DAE`, `isSolution_exam3DAE`, `exam3_auxODE_gamma_one_solution`,
     `exam3_auxODE_gamma_one_not_tendsto_zero`, `exam3_auxODE_gamma_four_solution`,
     `exam3_auxODE_gamma_four_exp_decay`.
-  - Weighted auxiliary Jacobian `\label{j1}` and Coppel inequality decay `\label{auxode01}`,
-    `\label{dini21}` (lines 772–876) ↔
+  - Weighted auxiliary Jacobian (Eq. (40)) and Coppel inequality decay (Eqs. (41), (43),
+    lines 772–876) ↔
     `weightedAuxiliaryJacobian`, `hasDerivAt_transformed_of_isAuxiliaryODESolution`,
     `auxiliaryODE_exp_decay_of_lpLogNorm_le`.
 
@@ -531,7 +532,7 @@ theorem hasDerivAt_reduced_add_residual_of_isAuxiliaryODESolution
     Matrix.mul_assoc (B t) (F t)⁻¹ (F t), nonsing_inv_mul _ (hF t ht), Matrix.mul_one]
   abel
 
-/-- **Lemma III.2 (`\label{lemma1}`, variational embedding into the auxiliary ODE)**: every
+/-- **Lemma III.2 (variational embedding into the auxiliary ODE)**: every
 solution $(\xi, \nu)$ of the variational DAE system with differentiable algebraic component $\nu$,
 invertible $F(t)$, and differentiable constraint Jacobians $E(t), F(t)$ is a solution of the
 auxiliary ODE system for every $\gamma \in \mathbb{R}$. -/
@@ -582,7 +583,7 @@ theorem isAuxiliaryODESolution_of_isVariationalDAESolution
     exact hmul
   exact hderiv_eq ▸ (hν_diff t ht).hasDerivAt
 
-/-- **Lemma III.2 (`\label{lemma1}`, exponential stability transfer from the auxiliary ODE to the
+/-- **Lemma III.2 (exponential stability transfer from the auxiliary ODE to the
 variational DAE)**: if there exists $\gamma \ge 0$ such that every solution of the auxiliary ODE
 system satisfies an exponential decay bound $\|\Xi_\gamma(t)\|_p \le c e^{-\alpha t}
 \|\Xi_\gamma(t_0)\|_p$ on $[t_0, \infty)$, then every solution $(\xi, \nu)$ of the variational DAE

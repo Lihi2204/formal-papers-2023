@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2312.07690`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes all analytical results of Pedro C. S. Costa, Dong An, Ryan Babbush, and
 Dominic Berry, *"The discrete adiabatic quantum linear system solver has lower constant factors
 than the randomized adiabatic solver"* (`arXiv:2312.07690`), covering Sections 2 and 4 and
@@ -13,7 +15,7 @@ outside the scope of theorem formalization.
 - **Title**: *The discrete adiabatic quantum linear system solver has lower constant factors than the randomized adiabatic solver*
 - **Author(s)**: Pedro C. S. Costa, Dong An, Ryan Babbush, Dominic Berry
 - **Copyright**: Copyright © 2023 Pedro C. S. Costa, Dong An, Ryan Babbush, Dominic Berry (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.07690 (`arXiv:2312.07690`); DOI: https://doi.org/10.22331/q-2025-10-20-1887
+- **Source**: https://arxiv.org/abs/2312.07690 (`arXiv:2312.07690v3`); DOI: https://doi.org/10.22331/q-2025-10-20-1887
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

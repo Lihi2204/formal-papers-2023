@@ -19,21 +19,21 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Hyperuniformity for Activated Random Walk Markov Chains
 
-Formalization of Section 8 (`\label{s:hyperuniformity}`, lines 608–677) of Lionel Levine and
-Vittoria Silvestri, *Universality Conjectures for Activated Random Walk* (`arXiv:2306.01698v1`,
+Formalization of Section 8 (lines 608–677) of Lionel Levine and
+Vittoria Silvestri, *Universality Conjectures for Activated Random Walk* (`arXiv:2306.01698v2`,
 `universality-conjectures-ARW_arxiv_v1.tex`) under standard Lean axioms.
-- **Section 8.1**: `cubeCountVariance`, `WiredHyperuniformityProp`,
+- **Section 8.1 (Conjecture 26)**: `cubeCountVariance`, `WiredHyperuniformityProp`,
   `WiredHyperuniformityProp.sublinear_volume_ratio`, `iidBernoulliLatticeLaw`,
   `cubeCountVariance_iidBernoulliLatticeLaw`.
-- **Section 8.2 (`\label{c:hyperunif_free}` / `\label{c.hyperfree}`)**: `torusBox`,
+- **Section 8.2 (Conjecture 27)**: `torusBox`,
   `card_torusBox`, `torusBoxCount`, `torusBoxVariance`, `FreeChainHyperuniformityProp`.
-- **Section 8.3**: `WakeChainHyperuniformityProp`,
+- **Section 8.3 (Question 28)**: `WakeChainHyperuniformityProp`,
   `torusBoxVariance_univ_eq_zero`, `torusBoxVariance_zero_eq_zero`,
   `torusBoxVariance_pred_oneDim_le_quarter`, `not_unrestricted_subbox_linear_lower_bound`,
   `exists_d2_hyperuniformity_witness`.
 
 Source discrepancies: See `README.md#formalization-notes` — Conjecture 27
-(`\label{c:hyperunif_free}` / `\label{c.hyperfree}`) and Question 28 state `Θ(∏ ℓ_i)` without
+and Question 28 state `Θ(∏ ℓ_i)` without
 bounding `|B|` away from `L^d`, which fails at `B = ℤ_L^d` (`torusBoxVariance_full_eq_zero`) and
 on `B = [0, L - 2] ⊂neq ℤ_L` (`torusBoxVariance_pred_oneDim_le_quarter`,
 `not_unrestricted_subbox_linear_lower_bound`), and are repaired via `2 * (∏ i, ℓ i) ≤ L ^ d`.
@@ -125,7 +125,7 @@ theorem cubeCountVariance_le (d L : ℕ) (μ : Measure ((Fin d → ℤ) → Bool
     rw [sub_zero, div_pow, ← pow_mul, mul_comm d 2]; norm_num
   have hnn : 0 ≤ (L : ℝ) ^ (2 * d) := by positivity
   rw [cubeCountVariance_def]; linarith [hpop, hsq]
-/-- **Hyperuniformity conjecture for the ARW wired chain** (`\label{c.hyperwired}`, Section 8.1):
+/-- **Hyperuniformity conjecture for the ARW wired chain** (Section 8.1, Conjecture 26):
 under the infinite-volume wired limit `π`, `Var_π(|η|_L) = O(L^α)` for some `α < d`. -/
 def WiredHyperuniformityProp (d : ℕ) (lam : ℝ) : Prop :=
   ∃ (π : Measure ((Fin d → ℤ) → Bool)) (α C : ℝ) (L₀ : ℕ), IsWiredInfiniteVolumeLimit d lam π ∧
@@ -346,8 +346,8 @@ theorem torusBoxVariance_le_card_sq {d L : ℕ} (B : Finset (Fin d → ZMod L))
     rw [sub_zero, div_pow]; norm_num
   have hnn : 0 ≤ (B.card : ℝ) ^ 2 := sq_nonneg _
   rw [torusBoxVariance_def]; linarith [hpop, hsq]
-/-- **Onset of hyperuniformity in the free chain** (`\label{c.hyperfree}` /
-`\label{c:hyperunif_free}`, Section 8.2): there exists `ε > 0` such that `Var(|φ_{⌊ζ L^d⌋}|_B)`
+/-- **Onset of hyperuniformity in the free chain** (Section 8.2, Conjecture 27):
+there exists `ε > 0` such that `Var(|φ_{⌊ζ L^d⌋}|_B)`
 is `Θ(∏ ℓ_i)` for `0 < ζ < ζ_c` (`L ≥ max L₀ 2`, `2 * ∏ ℓ_i ≤ L^d`) and `O((∏ ℓ_i)^{1 - ε})`
 for `ζ_c ≤ ζ ≤ 1`. -/
 def FreeChainHyperuniformityProp (d : ℕ) (lam : ℝ) : Prop := ∃ ε : ℝ, 0 < ε ∧
@@ -389,7 +389,7 @@ end Section8_2
 section Section8_3
 
 /-- **Hyperuniformity dichotomy for the ARW wake chain stationary distribution**
-(`\label{q.hyperwake}`, Section 8.3): there exists `ε > 0` such that under
+(Section 8.3, Question 28): there exists `ε > 0` such that under
 `wakeStationaryLaw d L lam ⌊ζ L^d⌋`, `Var(|η|_B)` is `Θ(∏ ℓ_i)` for `0 < ζ < ζ_c`
 (`L ≥ max L₀ 2`, `2 * ∏ ℓ_i ≤ L^d`) and `O((∏ ℓ_i)^{1 - ε})` for `ζ_c ≤ ζ ≤ 1`. -/
 def WakeChainHyperuniformityProp (d : ℕ) (lam : ℝ) : Prop := ∃ ε : ℝ, 0 < ε ∧
@@ -577,9 +577,8 @@ theorem torusBoxVariance_pred_oneDim_le_quarter (L : ℕ) [NeZero L] (hL : 2 ≤
   · exact torusBoxVariance_pred_oneDim_le_of_ae_count hL m
       (ae_freeConfigCount_eq_torusFreeChainLaw 1 L hlam (by simpa [pow_one] using hm))
 
-/-- **Erratum disproof for unrestricted box sizes** (Section 8.2 Conjecture 27
-`\label{c:hyperunif_free}` / `\label{c.hyperfree}` and Section 8.3 Question 28
-`\label{q.hyperwake}`): without keeping `|B|` bounded away from `L^d` (such as
+/-- **Erratum disproof for unrestricted box sizes** (Section 8.2, Conjecture 27 and Section 8.3,
+Question 28): without keeping `|B|` bounded away from `L^d` (such as
 `2 * ∏ ℓ_i ≤ L^d`), even restricting to strict sub-boxes `1 ≤ ℓ i < L` falsifies the
 `Θ(∏ ℓ_i)` variance lower bound in `d = 1` for every `lam > 0` and `ζ ≤ 1`. -/
 theorem not_unrestricted_subbox_linear_lower_bound {lam ζ : ℝ} (hlam : 0 < lam)

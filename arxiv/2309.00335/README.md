@@ -1,20 +1,22 @@
-# Uniqueness of Steady States of Gorini–Kossakowski–Sudarshan–Lindblad Equations (`arXiv:2309.00335v1`)
+# Uniqueness of Steady States of Gorini–Kossakowski–Sudarshan–Lindblad Equations (`arXiv:2309.00335v4`)
 
-A Lean 4 formalization of Hironobu Yoshida, *Uniqueness of steady states of Gorini-Kossakowski-Sudarshan-Lindblad equations: a simple proof* (`arXiv:2309.00335v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+A Lean 4 formalization of Hironobu Yoshida, *Uniqueness of steady states of Gorini-Kossakowski-Sudarshan-Lindblad equations: a simple proof* (`arXiv:2309.00335v4`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Uniqueness of steady states of Gorini-Kossakowski-Sudarshan-Lindblad equations: a simple proof*
 - **Author(s)**: Hironobu Yoshida
 - **Copyright**: Copyright © 2023 Hironobu Yoshida (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.00335 (`arXiv:2309.00335v1`); DOI: https://doi.org/10.1103/PhysRevA.109.022218; Phys. Rev. A 109, 022218 (2024)
+- **Source**: https://arxiv.org/abs/2309.00335 (`arXiv:2309.00335v4`); DOI: https://doi.org/10.1103/PhysRevA.109.022218; Phys. Rev. A 109, 022218 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes every definition, lemma, theorem, corollary, remark, and physical model example in `arXiv:2309.00335v1` (`uniqueness_Lindblad.tex`):
+- **Scope**: Formalizes every definition, lemma, theorem, corollary, remark, and physical model example in `arXiv:2309.00335v4` (`uniqueness_Lindblad.tex`):
   - **Section 1**: Density operators (`IsDensityMatrix`), the GKSL superoperator (`lindbladian`, Eq. `eq:Lindblad_matrix`), non-equilibrium steady states (`IsNESS`), and unconditional existence of at least one NESS in finite dimensions (`exists_isNESS`).
   - **Section 2**: Kernel invariance (`posDef_or_eq_zero_of_lindbladian_eq_zero`, Lemma 2), uniqueness and strict positive definiteness of the NESS (`unique_isNESS_and_posDef`, Theorem 1), invariance of the maximally mixed state under unitary jump relations (Footnote 2, `isNESS_one_div_card_of_unitary_conj`), and uniqueness of $\rho_\infty = \mathbb{I}_d / d$ for Hermitian jump operators (`unique_isNESS_eq_one_div_card_of_isHermitian`, Corollary 3).
   - **Section 3**: Strong symmetry (`IsStrongSymmetry`, Eq. `eq:strong_symmetry`), unitary eigenbasis decomposition and commutant characterization (Footnote 3), Buča–Prosen's theorem on invariant operator blocks $\mathcal{B}_{\alpha,\beta}$ and NESS existence in every diagonal sector $\mathcal{B}_{\alpha,\alpha}$ (`lindbladian_mapsTo_sectorSubmodule`, `exists_isNESS_mem_sectorSubmodule`), and sector-wise uniqueness (`unique_isNESS_in_sector_and_posDef`, Corollary 6; `unique_isNESS_in_sector_eq_projector_div_dim`, Corollary 7).

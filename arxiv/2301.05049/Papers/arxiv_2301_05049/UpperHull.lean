@@ -63,13 +63,15 @@ theorem isNonConcaveTurn_eq_true (T : Terrain n) {a b p : Fin n} :
     T.isNonConcaveTurn a b p = true ↔
       (T.y b - T.y a) * (T.x p - T.x b) ≤ (T.y p - T.y b) * (T.x b - T.x a) := by
   classical
-  simp [isNonConcaveTurn]
+  change decide ((T.y b - T.y a) * (T.x p - T.x b) ≤ (T.y p - T.y b) * (T.x b - T.x a)) = true ↔ _
+  simp only [decide_eq_true_eq]
 
 theorem isNonConcaveTurn_eq_false (T : Terrain n) {a b p : Fin n} :
     T.isNonConcaveTurn a b p = false ↔
       (T.y p - T.y b) * (T.x b - T.x a) < (T.y b - T.y a) * (T.x p - T.x b) := by
   classical
-  simp [isNonConcaveTurn]
+  change decide ((T.y b - T.y a) * (T.x p - T.x b) ≤ (T.y p - T.y b) * (T.x b - T.x a)) = false ↔ _
+  simp only [decide_eq_false_iff_not, not_le]
 
 /-- Pop vertices from the upper-hull stack (stored in decreasing index order) while the last turn
 is non-concave, then push `p`. Each comparison costs 1 tick in `TimeM ℕ`. -/
@@ -85,7 +87,7 @@ noncomputable def hullPush (T : Terrain n) (p : Fin n) : List (Fin n) → TimeM 
 theorem hullPush_time_add_len (T : Terrain n) (p : Fin n) (st : List (Fin n)) :
     (T.hullPush p st).time + (T.hullPush p st).ret.length ≤ st.length + 2 := by
   induction st with
-  | nil => simp [hullPush]
+  | nil => rw [show T.hullPush p [] = TimeM.tick 1 >>= fun _ ↦ pure [p] from rfl]; simp
   | cons b tl ih =>
     cases tl with
     | nil => simp [hullPush]
@@ -118,7 +120,8 @@ theorem hullPush_mem_subset (T : Terrain n) (p : Fin n) (st : List (Fin n)) :
   induction st with
   | nil =>
     intro w hw
-    simp only [hullPush, TimeM.ret_bind, TimeM.ret_pure, List.mem_singleton] at hw
+    rw [show T.hullPush p [] = TimeM.tick 1 >>= fun _ ↦ pure [p] from rfl] at hw
+    simp only [TimeM.ret_bind, TimeM.ret_pure, List.mem_singleton] at hw
     exact Or.inl hw
   | cons b tl ih =>
     cases tl with

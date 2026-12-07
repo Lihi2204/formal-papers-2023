@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: D. R. Heath-Brown, "Bounds for the quartic
-   Weyl sum", arXiv:2312.14531v2, https://arxiv.org/abs/2312.14531v2, DOI:
+   Weyl sum", arXiv:2312.14531v3, https://arxiv.org/abs/2312.14531v3, DOI:
    https://doi.org/10.1016/j.jnt.2024.01.015. Original paper copyright (c) 2023-2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # The van der Corput $A$-Process for the Quartic Weyl Sum
 
 This module formalizes Section 2 of D. R. Heath-Brown, *Bounds for the Quartic Weyl Sum*
-(`arXiv:2312.14531v2`, Journal of Number Theory, 2024), built under standard Lean axioms.
+(`arXiv:2312.14531v3`, Journal of Number Theory, 2024), built under standard Lean axioms.
 
 ## Main declarations
 

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,9 +25,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Swap-and-Move `prev` Complexity Erratum Counterexample
 
-Formalization of the Case-1 complexity erratum for Section 6.2.4 (Algorithm 6, `alg:SwapAndMove`,
+Formalization of the complexity counterexample for Section 6.2.4 (Algorithm 6, `alg:SwapAndMove`,
 `sn-article.tex:410-412, 428`) of da Silva, Borges, and Schouery, *Fast Neighborhood Search
-Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v1`), verified under standard
+Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v2`), verified under standard
 Lean axioms:
 
 1. **Counterexample family (`nonTightPrevInst`, `nonTightPrevPacking`)**: explicit `2 * m + 4`
@@ -49,8 +49,8 @@ Lean axioms:
 
 ## Source correspondence
 
-- `sn-article.tex:410-412, 428` (Section 6.2.4, Algorithm 6 `\label{alg:SwapAndMove}`):
-  Case-1 complexity counterexample to the literal tight-color `prev` table; the repaired
+- `sn-article.tex:410-412, 428` (Section 6.2.4, Algorithm 6 `alg:SwapAndMove`):
+  complexity counterexample to the literal tight-color `prev` table; the repaired
   `swapAndMovePrevByColor` table and its `O(|B_max|)` step bound live in
   `Papers.arxiv_2310_04471.SwapAndMoveSearch`.
 
@@ -527,9 +527,9 @@ private lemma mul_add_lt_pow (C : ℕ) : C * (C + 14) < 2 ^ (C + 10) := by
     have : 2 ^ (k + 1 + 10) = 2 * 2 ^ (k + 10) := by rw [Nat.pow_succ]; ring
     omega
 
-/-- **Case-1 Complexity Erratum (`sn-article.tex:410-412, 428`)**: for every constant `C : ℕ`,
-there exist a CBPP instance, packing `S` with `|B| ≤ 3` for every `B ∈ S.bins`, weight-sorted
-permutation `items` of all items, and valid swap `(i, j)` such that the literal
+/-- **Complexity Discrepancy Counterexample (`sn-article.tex:410-412, 428`)**: for every
+constant `C : ℕ`, there exist a CBPP instance, packing `S` with `|B| ≤ 3` for every `B ∈ S.bins`,
+weight-sorted permutation `items` of all items, and valid swap `(i, j)` such that the literal
 `swapAndMovePrevTight` scan takes strictly more than `C * (Nat.log 2 (items'.length + 1) + 3)`
 steps. -/
 theorem swapAndMove_nonTight_prev_linear_scan (C : ℕ) :

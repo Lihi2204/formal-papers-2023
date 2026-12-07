@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hassan Ou-azzou, Mustapha Najmeddine, Nuh
    Aydin, "On $(n,\sigma)-$equivalence relation between skew constacyclic codes",
-   arXiv:2311.17527 (v1), https://arxiv.org/abs/2311.17527. Public domain dedication under CC0
+   arXiv:2311.17527 (v2), https://arxiv.org/abs/2311.17527. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -56,7 +56,7 @@ $\gcd([n]_s, q - 1) = 1$, and repaired exponent criterion for skew cyclic equiva
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2311.17527v1`, Section 3, `\label{S3}`,
+* `main.tex` (`arXiv:2311.17527v2`, Section 3, `\label{S3}`,
   lines 285–462):
   * Definition 4 (lines 289–291): `IsSkewNEquiv`, `isSkewNEquiv_iff_exists_rightEval_eq_zero`.
   * Proposition 2 (lines 293–309): `equivalence_isSkewNEquiv`, `skewNEquivSetoid`,

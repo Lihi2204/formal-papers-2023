@@ -1,10 +1,10 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Minibatch
-   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307,
+   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Mini-Batch
+   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307v3,
    https://arxiv.org/abs/2306.00307, DOI: https://doi.org/10.1137/23m1576372. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,25 +20,28 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Algorithmic Stability of Mini-Batch Proximal Updates (`arXiv:2306.00307`, Section 3.2)
+# Algorithmic Stability of Mini-Batch Proximal Updates (`arXiv:2306.00307v3`, Section 3.2)
 
-This module formalizes Section 3.2 (the replace-one stability framework) and Appendix Lemma
-`\label{nlstles}` for Xianjin Yang and Houman Owhadi, *A Minibatch Method for Solving Nonlinear PDEs
-with Gaussian Processes* (`arXiv:2306.00307`, `StochasticGP.tex`):
+This module formalizes Section 3.2 (the replace-one stability framework) and Appendix A Lemma 3.6
+for Xianjin Yang and Houman Owhadi, *A Mini-Batch Method for Solving Nonlinear PDEs
+with Gaussian Processes* (`arXiv:2306.00307v3`, `MinibatchGP.tex`):
 
 1. **Uniform single-sample and i.i.d. mini-batch tuple measures**:
    `ProbabilityTheory.uniformFinMeasure N hN`, `uniformBatchMeasure` (`Measure.pi`),
    `replaceEntry` (`Function.update`), `tupleAvgModel`, and `modelProx`.
 2. **Algorithmic stability (`IsModelProxStableAt`, `IsModelProxStable`) and generalization bound
-   (Lemma `\label{mmberdb}`)**:
+   (Lemma 3.2)**:
    `integral_tupleAvgModel_sub_expectation`, `abs_expectation_tupleAvgModel_sub_expectation_le`,
    and `expectation_sub_tupleAvgModel_le`, proved by exact measure-preserving coordinate swap
    on `uniformBatchMeasure N M hN`.
-3. **Stability of the GP mini-batch proximal operator (Lemma `\label{nlstles}`)**:
-   a priori `‖uHat‖` bound (`norm_modelProx_sampleObj_le`), Lipschitz bound on compact
+3. **Stability of the GP mini-batch proximal operator (Lemma 3.6)**:
+   a priori `‖uHat‖` bounds (`norm_modelProx_sampleObj_le`,
+   `norm_modelProx_sampleObj_le_of_zero_mem`), Lipschitz bound on compact
    `B ×ˢ Optimization.productSet X` (`abs_sampleObj_sub_le`), pointwise replace-one stability
    (`norm_modelProx_sub_replaceEntry_le`), and uniform stability
-   `exists_isModelProxStable_sampleObj` (`ε = C / (M * min lam (gamma - U_f * H_f))`).
+   (`isModelProxStable_sampleObj_stabilityConst`, `exists_isModelProxStable_sampleObj`) with
+   `ε = C / (M * min lam (gamma - U_f * H_f))` for `C = stabilityConst lam beta r L U_f G_f`
+   depending only on `(lam, beta, r, L, U_f, G_f)`.
 
 ## Main declarations
 
@@ -46,28 +49,34 @@ with Gaussian Processes* (`arXiv:2306.00307`, `StochasticGP.tex`):
 - `IsModelProxStableAt`, `IsModelProxStable`.
 - `integral_tupleAvgModel_sub_expectation`, `abs_expectation_tupleAvgModel_sub_expectation_le`,
   `expectation_sub_tupleAvgModel_le`.
-- `norm_modelProx_sampleObj_le`, `norm_modelProx_sub_replaceEntry_le`,
-  `exists_isModelProxStable_sampleObj`.
+- `stabilityLipConst`, `stabilityConst`, `norm_modelProx_sampleObj_le`,
+  `norm_modelProx_sampleObj_le_of_zero_mem`, `norm_modelProx_sub_replaceEntry_le`,
+  `isModelProxStable_sampleObj_stabilityConst`, `exists_isModelProxStable_sampleObj`.
 
 ## Source correspondence
 
-- Subsection `\label{subsecStab}` (`lines 550–558`, Eq. `\label{defhprox}`):
+- Subsection 3.2 (`MinibatchGP.tex:564-573`, Eq. (3.6)):
   `uniformBatchMeasure`, `replaceEntry`, `tupleAvgModel`, `modelProx`,
   `IsModelProxStableAt`, `IsModelProxStable`.
-- Lemma `\label{mmberdb}` (`lines 561–588`, Eq. `\label{l23eq00}`):
+- Lemma 3.2 (`MinibatchGP.tex:575-602`, Eq. (3.7)):
   `abs_expectation_tupleAvgModel_sub_expectation_le`.
-- Lemma `\label{nlstles}` (`lines 650–662` & `1193–1246`, Eq. `\label{nonepsdef}`):
-  `norm_modelProx_sub_replaceEntry_le`, `exists_isModelProxStable_sampleObj`.
+- Lemma 3.6 (`MinibatchGP.tex:665-677` & `1229-1281`, Eq. (3.11)):
+  `stabilityConst`, `norm_modelProx_sub_replaceEntry_le`,
+  `isModelProxStable_sampleObj_stabilityConst`, `exists_isModelProxStable_sampleObj`.
 
 ## Formalization Notes
 
-None for these statements, with two faithful generalizations/precisions:
-1. Lemma `\label{nlstles}` in the paper writes `M ≤ N` and (in its proof, line 1199) `γ > 1`;
+1. Lemma 3.6 in `MinibatchGP.tex` writes `M ≤ N` and (in its proof, line 1235) `γ > 1`;
    neither hypothesis is needed for i.i.d. uniform sampling with replacement, so both are dropped,
    yielding a strictly stronger theorem for all `0 < M`, `0 < N`, and `U_f * H_f < γ`.
-2. In the proof of Lemma `\label{nlstles}` (line 1214), Lipschitzness of `f i` on compact convex
-   `X i` uses `ContDiff ℝ 1 (f i)` from Assumption `\label{hypf}` (`RegularObservations`); hence
-   the stability constant `C` naturally depends on `(f, X)` as well as `(β, λ, L, U_f, diam X)`.
+2. In the proof of Lemma 3.6 (`MinibatchGP.tex:1246`), Lipschitzness of `f i` on `X i` is invoked
+   to bound `|f_ξ(z₁,ξ) - f_ξ(z₂,ξ)| ≤ C |z₁ - z₂|`. As proved by the counterexample
+   `counterexample_nlstles_without_lip` in `CounterexampleStability.lean`, Assumptions 1–2 and
+   `diam X ≤ r`
+   alone do not yield a constant `C` independent of the Lipschitz modulus `G_f` of `f` on `X`;
+   explicitly including `(G_f : ℝ)` (which always exists for `C¹` maps on compact convex `X i`)
+   yields `C = stabilityConst lam beta r L U_f G_f` quantified strictly prior to all problem data
+   `(U, N, n, phi, f, y, X)` as well as `(M, gamma, zBar)`.
 -/
 
 public section
@@ -132,7 +141,7 @@ theorem replaceEntry_idem_self {M N : ℕ} (batch : Fin M → Fin N) (i : Fin M)
   · subst hj; simp
   · simp [hj]
 
-/-- Empirical tuple average `ψ(u, z; batch) = M⁻¹ ∑ j, ψ u z (batch j)` (`line 552`). -/
+/-- Empirical tuple average `ψ(u, z; batch) = M⁻¹ ∑ j, ψ u z (batch j)` (`MinibatchGP.tex:566`). -/
 def tupleAvgModel {U : Type*} {N : ℕ} {n : Fin N → ℕ}
     (ψ : U → LatentSpace n → Fin N → ℝ) {M : ℕ} (batch : Fin M → Fin N)
     (u : U) (z : LatentSpace n) : ℝ :=
@@ -155,8 +164,8 @@ theorem tupleAvgModel_sampleObj {U : Type*} [NormedAddCommGroup U] [InnerProduct
       miniBatchTupleObj phi f y lam beta batch u z := by
   rw [tupleAvgModel_def, miniBatchTupleObj_eq_avg_sampleObj phi f y lam beta hM batch u z]
 
-/-- Proximal mini-batch model operator `\widetilde{prox}_{ψ/γ}^I(z̄)` (`\label{defhprox}`,
-line 555): selects a minimizer of `(u, z) ↦ tupleAvgModel ψ batch u z + (γ / 2) * ‖z - z̄‖ ^ 2`
+/-- Proximal mini-batch model operator `\widetilde{prox}_{ψ/γ}^I(z̄)` (`MinibatchGP.tex:567`,
+Eq. (3.6)): selects a minimizer of `(u, z) ↦ tupleAvgModel ψ batch u z + (γ / 2) * ‖z - z̄‖ ^ 2`
 over `Set.univ ×ˢ Optimization.productSet X` whenever one exists, and defaults to `(0, z̄)`
 otherwise. -/
 def modelProx {U : Type*} [NormedAddCommGroup U] {N : ℕ} {n : Fin N → ℕ}
@@ -240,7 +249,7 @@ end SamplingAndProx
 
 section StabilityAndMMBERDB
 
-/-- Pointwise `ε`-stability of `modelProx ψ X gamma` at `zBar` (`lines 556–558`):
+/-- Pointwise `ε`-stability of `modelProx ψ X gamma` at `zBar` (`MinibatchGP.tex:571`):
 `0 < ε` and `|E_{I, I', i}[ψ(uHat_I, zHat_I; ξ'_i) - ψ(uHat_{I_(i)}, zHat_{I_(i)}; ξ'_i)]| ≤ ε`. -/
 def IsModelProxStableAt {U : Type*} [NormedAddCommGroup U] {N : ℕ} {n : Fin N → ℕ}
     (hN : 0 < N) (ψ : U → LatentSpace n → Fin N → ℝ)
@@ -356,9 +365,9 @@ private lemma integral_eval_uniformBatchMeasure {N M : ℕ} (hN : 0 < N) (i : Fi
   rw [← hmp.map_eq,
     integral_map Measurable.of_discrete.aemeasurable Measurable.of_discrete.aestronglyMeasurable]
 
-/-- Exact stability-gap representation (Equation `\label{l23eq0}` and lines 582–585 of
-Lemma `\label{mmberdb}`): the expected difference between the mini-batch empirical value and the
-population expectation at `modelProx` equals the negative of the replace-one stability integral. -/
+/-- Exact stability-gap representation (`MinibatchGP.tex:590`, Eq. (3.8), Lemma 3.2):
+the expected difference between the mini-batch empirical value and the population expectation at
+`modelProx` equals the negative of the replace-one stability integral. -/
 theorem integral_tupleAvgModel_sub_expectation {U : Type*} [NormedAddCommGroup U]
     {N : ℕ} {n : Fin N → ℕ} (hN : 0 < N)
     (ψ : U → LatentSpace n → Fin N → ℝ)
@@ -491,7 +500,7 @@ theorem integral_tupleAvgModel_sub_expectation {U : Type*} [NormedAddCommGroup U
     rw [hneg, mul_neg]
   exact hsum_sub
 
-/-- **Lemma `mmberdb`** (`\label{l23eq00}`, lines 561–588): if `modelProx ψ X gamma` is
+/-- **Lemma 3.2 (`MinibatchGP.tex:575-583`, Eq. (3.7))**: if `modelProx ψ X gamma` is
 `ε`-stable at `zBar`, then
 `|E_I[ψ(uHat, zHat; I) - E_ξ[ψ(uHat, zHat; ξ)]]| ≤ ε`. -/
 theorem abs_expectation_tupleAvgModel_sub_expectation_le {U : Type*} [NormedAddCommGroup U]
@@ -548,6 +557,48 @@ theorem expectation_sub_tupleAvgModel_le {U : Type*} [NormedAddCommGroup U]
 end StabilityAndMMBERDB
 
 /-! ### Stability of GP mini-batch proximal updates (Lemma `nlstles`) -/
+
+section StabilityConstants
+
+/-- Explicit Lipschitz constant `K_lip` of `sampleObj` on `{‖u‖ ≤ B_u} × X`, depending only on
+`(lam, beta, r, L, U_f, G_f)`. -/
+def stabilityLipConst (lam beta r L U_f G_f : ℝ) : ℝ :=
+  let B_u := Real.sqrt ((beta * r ^ 2 + U_f ^ 2) / lam)
+  lam * B_u + beta * (L * B_u + r) * (L + 1) + U_f * G_f
+
+/-- Definitional unfolding of `stabilityLipConst`. -/
+theorem stabilityLipConst_def (lam beta r L U_f G_f : ℝ) :
+    stabilityLipConst lam beta r L U_f G_f =
+      lam * Real.sqrt ((beta * r ^ 2 + U_f ^ 2) / lam) +
+        beta * (L * Real.sqrt ((beta * r ^ 2 + U_f ^ 2) / lam) + r) * (L + 1) +
+        U_f * G_f := by rfl
+
+/-- Nonnegativity of `stabilityLipConst`. -/
+theorem stabilityLipConst_nonneg {lam beta r L U_f G_f : ℝ}
+    (hlam : 0 ≤ lam) (hbeta : 0 ≤ beta) (hr : 0 ≤ r) (hL : 0 ≤ L)
+    (hUf : 0 ≤ U_f) (hGf : 0 ≤ G_f) :
+    0 ≤ stabilityLipConst lam beta r L U_f G_f := by
+  rw [stabilityLipConst_def]
+  have hBu : 0 ≤ Real.sqrt ((beta * r ^ 2 + U_f ^ 2) / lam) := Real.sqrt_nonneg _
+  positivity
+
+/-- Explicit stability constant `C` for Lemma 3.6 (`MinibatchGP.tex:672`, Eq. (3.11)),
+depending only on `(lam, beta, r, L, U_f, G_f)`. -/
+def stabilityConst (lam beta r L U_f G_f : ℝ) : ℝ :=
+  4 * (stabilityLipConst lam beta r L U_f G_f) ^ 2 + 1
+
+/-- Definitional unfolding of `stabilityConst`. -/
+theorem stabilityConst_def (lam beta r L U_f G_f : ℝ) :
+    stabilityConst lam beta r L U_f G_f =
+      4 * (stabilityLipConst lam beta r L U_f G_f) ^ 2 + 1 := by rfl
+
+/-- Strict positivity of `stabilityConst`. -/
+theorem stabilityConst_pos (lam beta r L U_f G_f : ℝ) :
+    0 < stabilityConst lam beta r L U_f G_f := by
+  rw [stabilityConst_def]
+  positivity
+
+end StabilityConstants
 
 section StabilityNLSTLES
 
@@ -663,7 +714,7 @@ private lemma norm_fst_le_of_isMinOn_miniBatchTupleObj
           ≤ ∑ _j : Fin M, U_f ^ 2 := by
             refine Finset.sum_le_sum fun j _ ↦ ?_
             have hbd : |f (batch j) (zBar (batch j)) - y (batch j)| ≤ U_f :=
-              hf.2.2.2.1 (batch j) (zBar (batch j)) (hzBar (batch j))
+              (regularObservations_iff.mp hf).2.2.2.1 (batch j) (zBar (batch j)) (hzBar (batch j))
             have hsq := pow_le_pow_left₀ (abs_nonneg _) hbd 2
             simpa only [sq_abs] using hsq
         _ = (M : ℝ) * U_f ^ 2 := by
@@ -682,7 +733,7 @@ private lemma norm_fst_le_of_isMinOn_miniBatchTupleObj
   exact Real.le_sqrt_of_sq_le hmul
 
 /-- A priori `‖uHat‖` bound for `(uHat, zHat) = modelProx (sampleObj phi f y lam beta) X gamma
-batch zBar` (`\label{bduhnl}`, line 1202), independent of `M`, `batch`, and `gamma ≥ 0`. -/
+batch zBar` (`MinibatchGP.tex:1238`), independent of `M`, `batch`, and `gamma ≥ 0`. -/
 theorem norm_modelProx_sampleObj_le
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
@@ -696,7 +747,8 @@ theorem norm_modelProx_sampleObj_le
         ((beta * (‖(Optimization.nonempty_productSet_iff.mpr hXn).some‖ + Metric.diam
         (Optimization.productSet X)) ^ 2 +
           U_f ^ 2) / lam) := by
-  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf.2.2.1 i).continuous.continuousOn
+  have hcont : ∀ i, ContinuousOn (f i) (X i) :=
+    fun i ↦ ((regularObservations_iff.mp hf).2.2.1 i).continuous.continuousOn
   have hex := norm_modelProx_sampleObj_exists phi f y hlam hbeta gamma hM hXc hXn hcont batch zBar
   refine norm_fst_le_of_isMinOn_miniBatchTupleObj phi hlam hbeta hgamma hM hf batch hzBar
     (norm_le_base_add_diam hXc _ (Optimization.nonempty_productSet_iff.mpr hXn).some_mem hzBar) ?_
@@ -712,7 +764,47 @@ theorem norm_modelProx_sampleObj_le
   rwa [tupleAvgModel_sampleObj phi f y lam beta hM batch _ _,
     tupleAvgModel_sampleObj phi f y lam beta hM batch q.1 q.2] at hm
 
-private lemma exists_f_lip_bound
+/-- A priori `‖uHat‖` bound in terms of the diameter bound `r` of `X` when `0 ∈ X i` for all `i`
+(`MinibatchGP.tex:375, 1238`). -/
+theorem norm_modelProx_sampleObj_le_of_zero_mem
+    (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
+    {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
+    {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {r U_f H_f lam beta gamma : ℝ}
+    (hlam : 0 < lam) (hbeta : 0 < beta) (hgamma : 0 ≤ gamma) {M : ℕ} (hM : 0 < M)
+    (hXc : ∀ i, IsCompact (X i))
+    (hX0 : ∀ i, (0 : EuclideanSpace ℝ (Fin (n i))) ∈ X i)
+    (hdiam : Metric.diam (Optimization.productSet X) ≤ r)
+    (hf : RegularObservations f y X U_f H_f)
+    (batch : Fin M → Fin N) {zBar : LatentSpace n} (hzBar : zBar ∈ Optimization.productSet X) :
+    ‖(modelProx (sampleObj phi f y lam beta) X gamma batch zBar).1‖ ≤
+      Real.sqrt ((beta * r ^ 2 + U_f ^ 2) / lam) := by
+  have hXn : ∀ i, (X i).Nonempty := fun i ↦ ⟨0, hX0 i⟩
+  have hcont : ∀ i, ContinuousOn (f i) (X i) :=
+    fun i ↦ ((regularObservations_iff.mp hf).2.2.1 i).continuous.continuousOn
+  have hex := norm_modelProx_sampleObj_exists phi f y hlam hbeta gamma hM hXc hXn hcont batch zBar
+  have hzBar_le : ‖zBar‖ ≤ r := by
+    have hz0 : (0 : LatentSpace n) ∈ Optimization.productSet X := fun i ↦ hX0 i
+    have hbd : Bornology.IsBounded (Optimization.productSet X) :=
+      (isCompact_productSet hXc).isBounded
+    simpa only [dist_zero_right] using (Metric.dist_le_diam_of_mem hbd hzBar hz0).trans hdiam
+  refine norm_fst_le_of_isMinOn_miniBatchTupleObj phi hlam hbeta hgamma hM hf batch hzBar
+    hzBar_le ?_
+  intro q hq
+  have hm :
+      tupleAvgModel (sampleObj phi f y lam beta) batch
+          (modelProx (sampleObj phi f y lam beta) X gamma batch zBar).1
+          (modelProx (sampleObj phi f y lam beta) X gamma batch zBar).2 +
+        (gamma / 2) *
+          ‖(modelProx (sampleObj phi f y lam beta) X gamma batch zBar).2 - zBar‖ ^ 2 ≤
+      tupleAvgModel (sampleObj phi f y lam beta) batch q.1 q.2 +
+        (gamma / 2) * ‖q.2 - zBar‖ ^ 2 :=
+    isMinOn_modelProx hex hq
+  rwa [tupleAvgModel_sampleObj phi f y lam beta hM batch _ _,
+    tupleAvgModel_sampleObj phi f y lam beta hM batch q.1 q.2] at hm
+
+/-- Every `C¹` family `f` satisfying `RegularObservations` on compact convex sets `X i` admits a
+finite uniform Lipschitz constant `G_f ≥ 0` on `X`. -/
+theorem exists_lip_bound_of_regularObservations
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
     {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {U_f H_f : ℝ}
     (hXconv : ∀ i, Convex ℝ (X i)) (hXc : ∀ i, IsCompact (X i)) (hXn : ∀ i, (X i).Nonempty)
@@ -720,16 +812,17 @@ private lemma exists_f_lip_bound
     ∃ G_f : ℝ, 0 ≤ G_f ∧
       ∀ (i : Fin N) {x w : EuclideanSpace ℝ (Fin (n i))},
         x ∈ X i → w ∈ X i → |f i x - f i w| ≤ G_f * ‖x - w‖ := by
+  have hfC1 := (regularObservations_iff.mp hf).2.2.1
   have hex : ∀ i : Fin N, ∃ G_i : ℝ, 0 ≤ G_i ∧
       ∀ x ∈ X i, ‖fderiv ℝ (f i) x‖ ≤ G_i := fun i ↦ by
     have hcont : Continuous (fun x ↦ ‖fderiv ℝ (f i) x‖) :=
-      continuous_norm.comp ((hf.2.2.1 i).continuous_fderiv one_ne_zero)
+      continuous_norm.comp ((hfC1 i).continuous_fderiv one_ne_zero)
     obtain ⟨x_i, hx_i, hmax⟩ := (hXc i).exists_isMaxOn (hXn i) hcont.continuousOn
     exact ⟨‖fderiv ℝ (f i) x_i‖, norm_nonneg _, fun x hx ↦ hmax hx⟩
   choose G hGnn hGbd using hex
   refine ⟨∑ i : Fin N, G i, Finset.sum_nonneg fun i _ ↦ hGnn i, fun i x w hx hw ↦ ?_⟩
   have hdiff : ∀ z ∈ X i, HasFDerivWithinAt (f i) (fderiv ℝ (f i) z) (X i) z := fun z _ ↦
-    ((hf.2.2.1 i).differentiable one_ne_zero z).hasFDerivAt.hasFDerivWithinAt
+    ((hfC1 i).differentiable one_ne_zero z).hasFDerivAt.hasFDerivWithinAt
   have hmv := Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le hdiff
     (fun z hz ↦ hGbd i z hz) (hXconv i) hw hx
   have hle : G i ≤ ∑ j : Fin N, G j :=
@@ -756,8 +849,10 @@ private lemma abs_sampleObj_sub_le
     |sampleObj phi f y lam beta u₁ z₁ ξ - sampleObj phi f y lam beta u₂ z₂ ξ| ≤
       (lam * B_u + beta * (L * B_u + R_X) * (L + 1) + U_f * G_f) *
         (‖u₁ - u₂‖ + ‖z₁ - z₂‖) := by
-  have hLpos : 0 < L := hL.1
-  have hUf : 0 ≤ U_f := hf.1
+  have hL_pair := boundedDualOps_iff.mp hL
+  have hf_tuple := regularObservations_iff.mp hf
+  have hLpos : 0 < L := hL_pair.1
+  have hUf : 0 ≤ U_f := hf_tuple.1
   have ht1 : |(lam / 2) * ‖u₁‖ ^ 2 - (lam / 2) * ‖u₂‖ ^ 2| ≤ lam * B_u * ‖u₁ - u₂‖ := by
     have heq : (lam / 2) * ‖u₁‖ ^ 2 - (lam / 2) * ‖u₂‖ ^ 2 =
         (lam / 2) * ((‖u₁‖ + ‖u₂‖) * (‖u₁‖ - ‖u₂‖)) := by ring
@@ -780,12 +875,12 @@ private lemma abs_sampleObj_sub_le
         (beta / 2) * ((‖a‖ + ‖b‖) * (‖a‖ - ‖b‖)) := by ring
     have ha : ‖a‖ ≤ L * B_u + R_X := by
       have h1 : ‖evalVec (phi ξ) u₁‖ ≤ L * B_u :=
-        (norm_evalVec_le (phi ξ) u₁).trans (mul_le_mul (hL.2 ξ) hu₁ (norm_nonneg _) hLpos.le)
+        (norm_evalVec_le (phi ξ) u₁).trans (mul_le_mul (hL_pair.2 ξ) hu₁ (norm_nonneg _) hLpos.le)
       have h2 : ‖z₁ ξ‖ ≤ R_X := (norm_coord_le z₁ ξ).trans (hX_bd z₁ hz₁)
       exact (norm_sub_le _ _).trans (add_le_add h1 h2)
     have hb : ‖b‖ ≤ L * B_u + R_X := by
       have h1 : ‖evalVec (phi ξ) u₂‖ ≤ L * B_u :=
-        (norm_evalVec_le (phi ξ) u₂).trans (mul_le_mul (hL.2 ξ) hu₂ (norm_nonneg _) hLpos.le)
+        (norm_evalVec_le (phi ξ) u₂).trans (mul_le_mul (hL_pair.2 ξ) hu₂ (norm_nonneg _) hLpos.le)
       have h2 : ‖z₂ ξ‖ ≤ R_X := (norm_coord_le z₂ ξ).trans (hX_bd z₂ hz₂)
       exact (norm_sub_le _ _).trans (add_le_add h1 h2)
     have hab : ‖a - b‖ ≤ (L + 1) * (‖u₁ - u₂‖ + ‖z₁ - z₂‖) := by
@@ -793,7 +888,7 @@ private lemma abs_sampleObj_sub_le
         dsimp [a, b]; rw [evalVec_sub]; abel
       have h1 : ‖evalVec (phi ξ) (u₁ - u₂)‖ ≤ L * ‖u₁ - u₂‖ :=
         (norm_evalVec_le (phi ξ) (u₁ - u₂)).trans
-          (mul_le_mul_of_nonneg_right (hL.2 ξ) (norm_nonneg _))
+          (mul_le_mul_of_nonneg_right (hL_pair.2 ξ) (norm_nonneg _))
       have h2 : ‖z₁ ξ - z₂ ξ‖ ≤ ‖z₁ - z₂‖ := norm_coord_le (z₁ - z₂) ξ
       have h3 : ‖a - b‖ ≤ L * ‖u₁ - u₂‖ + ‖z₁ - z₂‖ := by
         rw [hsub]; exact (norm_sub_le _ _).trans (add_le_add h1 h2)
@@ -814,8 +909,8 @@ private lemma abs_sampleObj_sub_le
         (1 / 2 : ℝ) * (((f ξ (z₁ ξ) - y ξ) + (f ξ (z₂ ξ) - y ξ)) * (f ξ (z₁ ξ) - f ξ (z₂ ξ))) := by
       ring
     have hs : |(f ξ (z₁ ξ) - y ξ) + (f ξ (z₂ ξ) - y ξ)| ≤ 2 * U_f := by
-      have h1 := hf.2.2.2.1 ξ (z₁ ξ) (hz₁ ξ)
-      have h2 := hf.2.2.2.1 ξ (z₂ ξ) (hz₂ ξ)
+      have h1 := hf_tuple.2.2.2.1 ξ (z₁ ξ) (hz₁ ξ)
+      have h2 := hf_tuple.2.2.2.1 ξ (z₂ ξ) (hz₂ ξ)
       exact (abs_add_le _ _).trans (by linarith)
     have hd : |f ξ (z₁ ξ) - f ξ (z₂ ξ)| ≤ G_f * ‖z₁ - z₂‖ :=
       (hf_lip ξ (hz₁ ξ) (hz₂ ξ)).trans
@@ -874,74 +969,75 @@ private lemma miniBatchTupleObj_sub_replaceEntry
   · intro hi
     exact absurd (Finset.mem_univ i) hi
 
-private lemma exists_sampleObj_lip_const
+private lemma abs_sampleObj_sub_modelProx_le
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
-    {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {L U_f H_f lam beta : ℝ}
-    (hlam : 0 < lam) (hbeta : 0 < beta) (hL : BoundedDualOps phi L)
-    (hXconv : ∀ i, Convex ℝ (X i)) (hXc : ∀ i, IsCompact (X i)) (hXn : ∀ i, (X i).Nonempty)
-    (hf : RegularObservations f y X U_f H_f) :
-    ∃ K_lip : ℝ, 0 ≤ K_lip ∧
-      ∀ {M : ℕ}, 0 < M → ∀ {gamma : ℝ}, 0 ≤ gamma →
-        ∀ {batch₁ batch₂ : Fin M → Fin N} {zBar₁ zBar₂ : LatentSpace n},
-        zBar₁ ∈ Optimization.productSet X → zBar₂ ∈ Optimization.productSet X → ∀ (ξ : Fin N),
-        let p₁ := modelProx (sampleObj phi f y lam beta) X gamma batch₁ zBar₁
-        let p₂ := modelProx (sampleObj phi f y lam beta) X gamma batch₂ zBar₂
-        |sampleObj phi f y lam beta p₁.1 p₁.2 ξ - sampleObj phi f y lam beta p₂.1 p₂.2 ξ| ≤
-          K_lip * (‖p₁.1 - p₂.1‖ + ‖p₁.2 - p₂.2‖) := by
-  obtain ⟨G_f, hGf, hf_lip⟩ := exists_f_lip_bound hXconv hXc hXn hf
-  let R_X := ‖(Optimization.nonempty_productSet_iff.mpr hXn).some‖ +
-    Metric.diam (Optimization.productSet X)
-  let B_u := Real.sqrt ((beta * R_X ^ 2 + U_f ^ 2) / lam)
-  have hz_bd : ∀ z ∈ Optimization.productSet X, ‖z‖ ≤ R_X := fun z hz ↦
-    norm_le_base_add_diam hXc _ (Optimization.nonempty_productSet_iff.mpr hXn).some_mem hz
-  have hRX : 0 ≤ R_X :=
-    (norm_nonneg _).trans (hz_bd _ (Optimization.nonempty_productSet_iff.mpr hXn).some_mem)
-  have hBu : 0 ≤ B_u := Real.sqrt_nonneg _
-  let K_lip := lam * B_u + beta * (L * B_u + R_X) * (L + 1) + U_f * G_f
-  have hKnn : 0 ≤ K_lip :=
-    add_nonneg
-      (add_nonneg (mul_nonneg hlam.le hBu)
-        (mul_nonneg (mul_nonneg hbeta.le (add_nonneg (mul_nonneg hL.1.le hBu) hRX))
-          (add_nonneg hL.1.le zero_le_one)))
-      (mul_nonneg hf.1 hGf)
-  refine ⟨K_lip, hKnn, fun {M} hM {gamma} hgamma {batch₁ batch₂ zBar₁ zBar₂} hz₁ hz₂ ξ ↦ ?_⟩
-  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦
-    (hf.2.2.1 i).continuous.continuousOn
+    {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {r L U_f H_f G_f lam beta : ℝ}
+    (hlam : 0 < lam) (hbeta : 0 < beta) (hr : 0 ≤ r) (hL : BoundedDualOps phi L)
+    (hXc : ∀ i, IsCompact (X i)) (hX0 : ∀ i, (0 : EuclideanSpace ℝ (Fin (n i))) ∈ X i)
+    (hdiam : Metric.diam (Optimization.productSet X) ≤ r)
+    (hf : RegularObservations f y X U_f H_f) (hGf : 0 ≤ G_f)
+    (hf_lip : ∀ (i : Fin N) {x w : EuclideanSpace ℝ (Fin (n i))},
+      x ∈ X i → w ∈ X i → |f i x - f i w| ≤ G_f * ‖x - w‖)
+    {M : ℕ} (hM : 0 < M) {gamma : ℝ} (hgamma : 0 ≤ gamma)
+    {batch₁ batch₂ : Fin M → Fin N} {zBar₁ zBar₂ : LatentSpace n}
+    (hz₁ : zBar₁ ∈ Optimization.productSet X) (hz₂ : zBar₂ ∈ Optimization.productSet X)
+    (ξ : Fin N) :
+    let p₁ := modelProx (sampleObj phi f y lam beta) X gamma batch₁ zBar₁
+    let p₂ := modelProx (sampleObj phi f y lam beta) X gamma batch₂ zBar₂
+    |sampleObj phi f y lam beta p₁.1 p₁.2 ξ - sampleObj phi f y lam beta p₂.1 p₂.2 ξ| ≤
+      stabilityLipConst lam beta r L U_f G_f * (‖p₁.1 - p₂.1‖ + ‖p₁.2 - p₂.2‖) := by
+  have hXn : ∀ i, (X i).Nonempty := fun i ↦ ⟨0, hX0 i⟩
+  have hz_bd : ∀ z ∈ Optimization.productSet X, ‖z‖ ≤ r := fun z hz ↦ by
+    have hz0 : (0 : LatentSpace n) ∈ Optimization.productSet X := fun i ↦ hX0 i
+    have hbd : Bornology.IsBounded (Optimization.productSet X) :=
+      (isCompact_productSet hXc).isBounded
+    simpa only [dist_zero_right] using (Metric.dist_le_diam_of_mem hbd hz hz0).trans hdiam
+  have hBu : 0 ≤ Real.sqrt ((beta * r ^ 2 + U_f ^ 2) / lam) := Real.sqrt_nonneg _
+  have hcont : ∀ i, ContinuousOn (f i) (X i) :=
+    fun i ↦ ((regularObservations_iff.mp hf).2.2.1 i).continuous.continuousOn
   have hex₁ :=
     norm_modelProx_sampleObj_exists phi f y hlam hbeta gamma hM hXc hXn hcont batch₁ zBar₁
   have hex₂ :=
     norm_modelProx_sampleObj_exists phi f y hlam hbeta gamma hM hXc hXn hcont batch₂ zBar₂
-  exact abs_sampleObj_sub_le phi hlam hbeta hL hf hBu hRX hGf hz_bd hf_lip
-    (norm_modelProx_sampleObj_le phi hlam hbeta hgamma hM hXc hXn hf batch₁ hz₁)
-    (norm_modelProx_sampleObj_le phi hlam hbeta hgamma hM hXc hXn hf batch₂ hz₂)
+  rw [stabilityLipConst_def]
+  exact abs_sampleObj_sub_le phi hlam hbeta hL hf hBu hr hGf hz_bd hf_lip
+    (norm_modelProx_sampleObj_le_of_zero_mem phi hlam hbeta hgamma hM hXc hX0 hdiam hf batch₁ hz₁)
+    (norm_modelProx_sampleObj_le_of_zero_mem phi hlam hbeta hgamma hM hXc hX0 hdiam hf batch₂ hz₂)
     (modelProx_snd_mem hex₁) (modelProx_snd_mem hex₂) ξ
 
-/-- Pointwise replace-one sensitivity bound for `modelProx` (`\label{bduuizzinl}`, line 1243):
-there exists `C₀ ≥ 0` independent of `M`, `gamma`, `zBar`, `batch`, `i`, and `ξ'` such that
-`‖uHat - uHat_i‖ + ‖zHat - zHat_i‖ ≤ C₀ / (M * min lam (gamma - U_f * H_f))`. -/
+/-- Pointwise replace-one sensitivity bound for `modelProx` (`MinibatchGP.tex:1278`, Eq. (A.8)):
+with `K_lip = stabilityLipConst lam beta r L U_f G_f` depending only on
+`(lam, beta, r, L, U_f, G_f)`,
+`‖uHat - uHat_i‖ + ‖zHat - zHat_i‖ ≤ 4 * K_lip / (M * min lam (gamma - U_f * H_f))`. -/
 theorem norm_modelProx_sub_replaceEntry_le
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
-    {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {L U_f H_f lam beta : ℝ}
-    (hlam : 0 < lam) (hbeta : 0 < beta) (hL : BoundedDualOps phi L)
-    (hXconv : ∀ i, Convex ℝ (X i)) (hXc : ∀ i, IsCompact (X i)) (hXn : ∀ i, (X i).Nonempty)
-    (hf : RegularObservations f y X U_f H_f) :
-    ∃ C₀ : ℝ, 0 ≤ C₀ ∧
-      ∀ {M : ℕ}, 0 < M → ∀ {gamma : ℝ}, U_f * H_f < gamma →
-        ∀ {zBar : LatentSpace n}, zBar ∈ Optimization.productSet X →
-        ∀ (batch : Fin M → Fin N) (i : Fin M) (ξ' : Fin N),
-          let p := modelProx (sampleObj phi f y lam beta) X gamma batch zBar
-          let p_i := modelProx (sampleObj phi f y lam beta) X gamma
-            (replaceEntry batch i ξ') zBar
-          ‖p.1 - p_i.1‖ + ‖p.2 - p_i.2‖ ≤ C₀ / ((M : ℝ) * min lam (gamma - U_f * H_f)) := by
-  obtain ⟨K_lip, hKnn, hKbd⟩ := exists_sampleObj_lip_const phi hlam hbeta hL hXconv hXc hXn hf
-  refine ⟨4 * K_lip, mul_nonneg (by norm_num) hKnn,
-    fun {M} hM {gamma} hgamma {zBar} hzBar batch i ξ' ↦ ?_⟩
-  have hmu_nn : 0 ≤ U_f * H_f := mul_nonneg hf.1 hf.2.1
+    {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {r L U_f H_f G_f lam beta : ℝ}
+    (hlam : 0 < lam) (hbeta : 0 < beta) (hr : 0 ≤ r) (hL : BoundedDualOps phi L)
+    (hXconv : ∀ i, Convex ℝ (X i)) (hXc : ∀ i, IsCompact (X i))
+    (hX0 : ∀ i, (0 : EuclideanSpace ℝ (Fin (n i))) ∈ X i)
+    (hdiam : Metric.diam (Optimization.productSet X) ≤ r)
+    (hf : RegularObservations f y X U_f H_f) (hGf : 0 ≤ G_f)
+    (hf_lip : ∀ (i : Fin N) {x w : EuclideanSpace ℝ (Fin (n i))},
+      x ∈ X i → w ∈ X i → |f i x - f i w| ≤ G_f * ‖x - w‖)
+    {M : ℕ} (hM : 0 < M) {gamma : ℝ} (hgamma : U_f * H_f < gamma)
+    {zBar : LatentSpace n} (hzBar : zBar ∈ Optimization.productSet X)
+    (batch : Fin M → Fin N) (i : Fin M) (ξ' : Fin N) :
+    let p := modelProx (sampleObj phi f y lam beta) X gamma batch zBar
+    let p_i := modelProx (sampleObj phi f y lam beta) X gamma (replaceEntry batch i ξ') zBar
+    ‖p.1 - p_i.1‖ + ‖p.2 - p_i.2‖ ≤
+      4 * stabilityLipConst lam beta r L U_f G_f / ((M : ℝ) * min lam (gamma - U_f * H_f)) := by
+  have hXn : ∀ j, (X j).Nonempty := fun j ↦ ⟨0, hX0 j⟩
+  set K_lip := stabilityLipConst lam beta r L U_f G_f
+  have hL_pair := boundedDualOps_iff.mp hL
+  have hf_tuple := regularObservations_iff.mp hf
+  have hKnn : 0 ≤ K_lip :=
+    stabilityLipConst_nonneg hlam.le hbeta.le hr hL_pair.1.le hf_tuple.1 hGf
+  have hmu_nn : 0 ≤ U_f * H_f := mul_nonneg hf_tuple.1 hf_tuple.2.1
   have hgamma_pos : 0 < gamma := lt_of_le_of_lt hmu_nn hgamma
   have hcont : ∀ j, ContinuousOn (f j) (X j) := fun j ↦
-    (hf.2.2.1 j).continuous.continuousOn
+    (hf_tuple.2.2.1 j).continuous.continuousOn
   have hex₁ :=
     norm_modelProx_sampleObj_exists phi f y hlam hbeta gamma hM hXc hXn hcont batch zBar
   have hex₂ :=
@@ -1005,15 +1101,15 @@ theorem norm_modelProx_sub_replaceEntry_le
       |sampleObj phi f y lam beta p_i.1 p_i.2 (batch i) -
           sampleObj phi f y lam beta p.1 p.2 (batch i)| ≤
         K_lip * (‖p.1 - p_i.1‖ + ‖p.2 - p_i.2‖) := by
-    have h0 := hKbd hM hgamma_pos.le hzBar hzBar (batch i) (batch₁ := replaceEntry batch i ξ')
-      (batch₂ := batch)
-    simpa [p, p_i, norm_sub_rev] using h0
+    have h0 := abs_sampleObj_sub_modelProx_le phi hlam hbeta hr hL hXc hX0 hdiam hf hGf hf_lip hM
+      hgamma_pos.le hzBar hzBar (batch i) (batch₁ := replaceEntry batch i ξ') (batch₂ := batch)
+    simpa [p, p_i, K_lip, norm_sub_rev] using h0
   have hdiff_xi :
       |sampleObj phi f y lam beta p.1 p.2 ξ' - sampleObj phi f y lam beta p_i.1 p_i.2 ξ'| ≤
         K_lip * (‖p.1 - p_i.1‖ + ‖p.2 - p_i.2‖) := by
-    have h0 := hKbd hM hgamma_pos.le hzBar hzBar ξ' (batch₁ := batch)
-      (batch₂ := replaceEntry batch i ξ')
-    simpa [p, p_i] using h0
+    have h0 := abs_sampleObj_sub_modelProx_le phi hlam hbeta hr hL hXc hX0 hdiam hf hGf hf_lip hM
+      hgamma_pos.le hzBar hzBar ξ' (batch₁ := batch) (batch₂ := replaceEntry batch i ξ')
+    simpa [p, p_i, K_lip] using h0
   have hrhs :
       (M : ℝ)⁻¹ * (sampleObj phi f y lam beta p_i.1 p_i.2 (batch i) -
             sampleObj phi f y lam beta p_i.1 p_i.2 ξ') +
@@ -1079,31 +1175,37 @@ theorem norm_modelProx_sub_replaceEntry_le
         mul_le_mul_of_nonneg_left hcancel (by positivity)
       _ = 4 * K_lip / ((M : ℝ) * m₀) := by field_simp [hm₀_pos.ne', hMpos.ne']; ring
 
-/-- **Lemma `nlstles`** (`\label{nonepsdef}`, lines 650–662 & 1193–1246): under Assumptions
-`\label{hypnlphibd}` and `\label{hypf}`, there exists a positive constant `C` independent of
-`M`, `gamma`, and `zBar` such that for all `0 < M`, `U_f * H_f < gamma`, and
-`zBar ∈ Optimization.productSet X`, `modelProx (sampleObj phi f y lam beta) X gamma` is `ε`-stable
-with
+/-- Explicit stability bound for Lemma 3.6 (`MinibatchGP.tex:665-677`, Eq. (3.11)):
+with `C = stabilityConst lam beta r L U_f G_f` depending only on `(lam, beta, r, L, U_f, G_f)`,
+`modelProx (sampleObj phi f y lam beta) X gamma` is `ε`-stable with
 `ε = C / (M * min lam (gamma - U_f * H_f))`. -/
-theorem exists_isModelProxStable_sampleObj
+theorem isModelProxStable_sampleObj_stabilityConst
     (hN : 0 < N) (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
-    {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {L U_f H_f lam beta : ℝ}
-    (hlam : 0 < lam) (hbeta : 0 < beta) (hL : BoundedDualOps phi L)
-    (hXconv : ∀ i, Convex ℝ (X i)) (hXc : ∀ i, IsCompact (X i)) (hXn : ∀ i, (X i).Nonempty)
-    (hf : RegularObservations f y X U_f H_f) :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ {M : ℕ} (hM : 0 < M) {gamma : ℝ}, U_f * H_f < gamma →
-        IsModelProxStable hN (sampleObj phi f y lam beta) X gamma M hM
-          (C / ((M : ℝ) * min lam (gamma - U_f * H_f))) := by
-  obtain ⟨K_lip, hKnn, hKbd⟩ := exists_sampleObj_lip_const phi hlam hbeta hL hXconv hXc hXn hf
-  obtain ⟨C₀, hC₀, hCbd⟩ := norm_modelProx_sub_replaceEntry_le phi hlam hbeta hL hXconv hXc hXn hf
-  refine ⟨K_lip * C₀ + 1, by positivity, fun {M} hM {gamma} hgamma zBar hzBar ↦ ?_⟩
-  have hmu_nn : 0 ≤ U_f * H_f := mul_nonneg hf.1 hf.2.1
+    {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {r L U_f H_f G_f lam beta : ℝ}
+    (hlam : 0 < lam) (hbeta : 0 < beta) (hr : 0 ≤ r) (hL : BoundedDualOps phi L)
+    (hXconv : ∀ i, Convex ℝ (X i)) (hXc : ∀ i, IsCompact (X i))
+    (hX0 : ∀ i, (0 : EuclideanSpace ℝ (Fin (n i))) ∈ X i)
+    (hdiam : Metric.diam (Optimization.productSet X) ≤ r)
+    (hf : RegularObservations f y X U_f H_f) (hGf : 0 ≤ G_f)
+    (hf_lip : ∀ (i : Fin N) {x w : EuclideanSpace ℝ (Fin (n i))},
+      x ∈ X i → w ∈ X i → |f i x - f i w| ≤ G_f * ‖x - w‖)
+    {M : ℕ} (hM : 0 < M) {gamma : ℝ} (hgamma : U_f * H_f < gamma) :
+    IsModelProxStable hN (sampleObj phi f y lam beta) X gamma M hM
+      (stabilityConst lam beta r L U_f G_f / ((M : ℝ) * min lam (gamma - U_f * H_f))) := by
+  intro zBar hzBar
+  set K_lip := stabilityLipConst lam beta r L U_f G_f
+  have hL_pair := boundedDualOps_iff.mp hL
+  have hf_tuple := regularObservations_iff.mp hf
+  have hKnn : 0 ≤ K_lip :=
+    stabilityLipConst_nonneg hlam.le hbeta.le hr hL_pair.1.le hf_tuple.1 hGf
+  have hmu_nn : 0 ≤ U_f * H_f := mul_nonneg hf_tuple.1 hf_tuple.2.1
   have hgamma_pos : 0 < gamma := lt_of_le_of_lt hmu_nn hgamma
   have hMpos : (0 : ℝ) < M := Nat.cast_pos.mpr hM
   have hm₀_pos : 0 < min lam (gamma - U_f * H_f) := lt_min hlam (sub_pos.mpr hgamma)
-  have heps_pos : 0 < (K_lip * C₀ + 1) / ((M : ℝ) * min lam (gamma - U_f * H_f)) := by
+  have hCpos : 0 < stabilityConst lam beta r L U_f G_f := stabilityConst_pos lam beta r L U_f G_f
+  have heps_pos :
+      0 < stabilityConst lam beta r L U_f G_f / ((M : ℝ) * min lam (gamma - U_f * H_f)) := by
     positivity
   refine ⟨heps_pos, ?_⟩
   let μ := ((uniformBatchMeasure N M hN).prod (uniformBatchMeasure N M hN)).prod
@@ -1118,12 +1220,15 @@ theorem exists_isModelProxStable_sampleObj
         (modelProx (sampleObj phi f y lam beta) X gamma
           (replaceEntry q.1.1 q.2 (q.1.2 q.2)) zBar).2 (q.1.2 q.2)
   have hpt : ∀ q : ((Fin M → Fin N) × (Fin M → Fin N)) × Fin M,
-      ‖g q‖ ≤ (K_lip * C₀ + 1) / ((M : ℝ) * min lam (gamma - U_f * H_f)) := by
+      ‖g q‖ ≤ stabilityConst lam beta r L U_f G_f /
+        ((M : ℝ) * min lam (gamma - U_f * H_f)) := by
     intro q
     rw [Real.norm_eq_abs]
-    have hdiff := hKbd hM hgamma_pos.le hzBar hzBar (q.1.2 q.2)
+    have hdiff := abs_sampleObj_sub_modelProx_le phi hlam hbeta hr hL hXc hX0 hdiam hf hGf hf_lip
+      hM hgamma_pos.le hzBar hzBar (q.1.2 q.2)
       (batch₁ := q.1.1) (batch₂ := replaceEntry q.1.1 q.2 (q.1.2 q.2))
-    have hsens := hCbd hM hgamma hzBar q.1.1 q.2 (q.1.2 q.2)
+    have hsens := norm_modelProx_sub_replaceEntry_le phi hlam hbeta hr hL hXconv hXc hX0 hdiam hf
+      hGf hf_lip hM hgamma hzBar q.1.1 q.2 (q.1.2 q.2)
     have hmul : K_lip *
         (‖(modelProx (sampleObj phi f y lam beta) X gamma q.1.1 zBar).1 -
             (modelProx (sampleObj phi f y lam beta) X gamma
@@ -1131,17 +1236,18 @@ theorem exists_isModelProxStable_sampleObj
           ‖(modelProx (sampleObj phi f y lam beta) X gamma q.1.1 zBar).2 -
             (modelProx (sampleObj phi f y lam beta) X gamma
               (replaceEntry q.1.1 q.2 (q.1.2 q.2)) zBar).2‖) ≤
-        K_lip * (C₀ / ((M : ℝ) * min lam (gamma - U_f * H_f))) :=
+        K_lip * (4 * K_lip / ((M : ℝ) * min lam (gamma - U_f * H_f))) :=
       mul_le_mul_of_nonneg_left hsens hKnn
-    have hfinal : K_lip * (C₀ / ((M : ℝ) * min lam (gamma - U_f * H_f))) ≤
-        (K_lip * C₀ + 1) / ((M : ℝ) * min lam (gamma - U_f * H_f)) := by
-      rw [mul_div_assoc']
-      exact div_le_div_of_nonneg_right (by linarith) (mul_pos hMpos hm₀_pos).le
+    have hfinal : K_lip * (4 * K_lip / ((M : ℝ) * min lam (gamma - U_f * H_f))) ≤
+        stabilityConst lam beta r L U_f G_f / ((M : ℝ) * min lam (gamma - U_f * H_f)) := by
+      rw [stabilityConst_def, mul_div_assoc']
+      refine div_le_div_of_nonneg_right ?_ (mul_pos hMpos hm₀_pos).le
+      nlinarith
     exact (hdiff.trans hmul).trans hfinal
   have hnorm :
       |∫ q, g q ∂μ| ≤
         ∫ _q : ((Fin M → Fin N) × (Fin M → Fin N)) × Fin M,
-          (K_lip * C₀ + 1) / ((M : ℝ) * min lam (gamma - U_f * H_f)) ∂μ := by
+          stabilityConst lam beta r L U_f G_f / ((M : ℝ) * min lam (gamma - U_f * H_f)) ∂μ := by
     refine (norm_integral_le_integral_norm g).trans ?_
     refine integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ norm_nonneg _)
       (integrable_const _) (Eventually.of_forall hpt)
@@ -1149,5 +1255,37 @@ theorem exists_isModelProxStable_sampleObj
   exact hnorm
 
 end StabilityNLSTLES
+
+/-- **Lemma 3.6 (`MinibatchGP.tex:665-677`, Eq. (3.11))**: under Assumptions 1–2, `0 ∈ X`,
+`diam X ≤ r`, and uniform Lipschitz modulus `G_f` of `f` on `X`, there exists a positive constant
+`C` depending only on `(lam, beta, r, L, U_f, G_f)` (quantified strictly prior to all problem data
+`(U, N, n, phi, f, y, X, H_f)` as well as `(M, gamma, zBar)`) such that for all `0 < M`,
+`U_f * H_f < gamma`, and `zBar ∈ Optimization.productSet X`,
+`modelProx (sampleObj phi f y lam beta) X gamma` is `ε`-stable with
+`ε = C / (M * min lam (gamma - U_f * H_f))`. -/
+theorem exists_isModelProxStable_sampleObj
+    {lam beta r L U_f G_f : ℝ}
+    (hlam : 0 < lam) (hbeta : 0 < beta) (hr : 0 ≤ r) (hGf : 0 ≤ G_f) :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+        {N : ℕ} (hN : 0 < N) {n : Fin N → ℕ}
+        (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
+        {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
+        {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {H_f : ℝ},
+        BoundedDualOps phi L →
+        (∀ i, Convex ℝ (X i)) →
+        (∀ i, IsCompact (X i)) →
+        (∀ i, (0 : EuclideanSpace ℝ (Fin (n i))) ∈ X i) →
+        Metric.diam (Optimization.productSet X) ≤ r →
+        RegularObservations f y X U_f H_f →
+        (∀ (i : Fin N) {x w : EuclideanSpace ℝ (Fin (n i))},
+          x ∈ X i → w ∈ X i → |f i x - f i w| ≤ G_f * ‖x - w‖) →
+        ∀ {M : ℕ} (hM : 0 < M) {gamma : ℝ}, U_f * H_f < gamma →
+          IsModelProxStable hN (sampleObj phi f y lam beta) X gamma M hM
+            (C / ((M : ℝ) * min lam (gamma - U_f * H_f))) := by
+  refine ⟨stabilityConst lam beta r L U_f G_f, stabilityConst_pos lam beta r L U_f G_f, ?_⟩
+  intro _ _ _ _ _ hN _ phi _ _ _ _ hL hXconv hXc hX0 hdiam hf hf_lip _ hM _ hgamma
+  exact isModelProxStable_sampleObj_stabilityConst hN phi hlam hbeta hr hL hXconv hXc hX0 hdiam
+    hf hGf hf_lip hM hgamma
 
 end Papers.arxiv_2306_00307

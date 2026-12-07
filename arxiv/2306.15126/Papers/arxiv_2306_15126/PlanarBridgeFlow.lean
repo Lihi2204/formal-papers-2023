@@ -36,7 +36,7 @@ and hyperbolic flow invariance of the stacked bridge surfaces `Σ^l = range (bri
 ## Source correspondence
 
 Auxiliary wave-profile lemmas supporting Example 1 (`\label{first_example}`) and Remark 2
-(`\label{extended}`) in `bridge.tex` (`arXiv:2306.15126v1`).
+(`\label{extended}`) in `bridge.tex` (`arXiv:2306.15126v2`).
 -/
 
 @[expose] public section

@@ -1,10 +1,12 @@
 # $\cal N$=2 SUSY and the Hexipentisteriruncicantitruncated 7-Simplex
 
-Lean 4 formalization of `arXiv:2304.09830v1` (*$\cal N$=2 SUSY and the Hexipentisteriruncicantitruncated 7-Simplex*).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2304.09830v2` (*$\cal N$=2 SUSY and the Hexipentisteriruncicantitruncated 7-Simplex*).
 
 ## Formalization Notes
 
-The notes below record six mathematical discrepancies found while formalizing `arXiv:2304.09830v1` (*$\cal N$=2 SUSY and the Hexipentisteriruncicantitruncated 7-Simplex*) in Lean 4. Every discrepancy below is verified in compiled source text before `\end{document}` and is accompanied by a compiling Lean 4 counterexample theorem and a proved repair under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The notes below record six mathematical discrepancies found while formalizing `arXiv:2304.09830v2` (*$\cal N$=2 SUSY and the Hexipentisteriruncicantitruncated 7-Simplex*) in Lean 4. Every discrepancy below is verified in compiled source text before `\end{document}` and is accompanied by a compiling Lean 4 counterexample theorem and a proved repair under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -77,7 +79,7 @@ The notes below record six mathematical discrepancies found while formalizing `a
 - **Title**: *$\cal N$=2 SUSY and the Hexipentisteriruncicantitruncated 7-Simplex*
 - **Author(s)**: Aleksander J. Cianciara, Zachary Coleman, S. James Gates, Youngik Tom Lee, Ziyang Zhang
 - **Copyright**: Copyright © 2023 Aleksander J. Cianciara, Zachary Coleman, S. James Gates, Youngik Tom Lee, Ziyang Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.09830 (`arXiv:2304.09830v1`); arXiv hep-th (2023)
+- **Source**: https://arxiv.org/abs/2304.09830 (`arXiv:2304.09830v2`); arXiv hep-th (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -86,10 +88,10 @@ The notes below record six mathematical discrepancies found while formalizing `a
 
 All declarations in `Papers.arxiv_2304_09830` are proved completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero custom axioms, and zero external axiomatized theorems.
 
-- **Exact scope**: Formalizes all mathematical definitions, theorems, constructions, computational classifications, and tables across Sections 1.1, 2, 2.1, 2.2, 2.3, 3, 3.1, 3.2, 3.3, 3.4, 4, 4.1, 4.2, 4.3, 5, and Appendix Table 5 of `arXiv:2304.09830v1`.
+- **Exact scope**: Formalizes all mathematical definitions, theorems, constructions, computational classifications, and tables across Sections 1.1, 2, 2.1, 2.2, 2.3, 3, 3.1, 3.2, 3.3, 3.4, 4, 4.1, 4.2, 4.3, 5, and Appendix Table 5 of `arXiv:2304.09830v2`.
 - **Magic Number theorem proved in full generality**: Section 3.4 (`eq:magicnumber`) conjectures that $\mathrm{Intra}_\pi(\mathcal{A}) = \mathrm{Inter}_\pi(\mathcal{A}, \mathcal{B}) = 2^{2n-2}(2^n - 1)$ holds for all $n \ge 1$ under weak Bruhat distance; [`sum_rightCosetSet_permInvDist`](Papers/arxiv_2304_09830/HoppingAndMagicNumber.lean) and [`sum_leftCosetSet_permInvDist`](Papers/arxiv_2304_09830/HoppingAndMagicNumber.lean) prove this formula unconditionally for all $n \in \mathbb{N}$.
 - **Exclusions**: Physics motivation and background commentary outside mathematical statements (4D supergravity component-field variations, four-color/Brooks/Grötzsch background mentions, and future classification programs for $O(2n)$ or harmonic superspaces) are outside the mathematical scope, as are unprinted higher $k$-face entries ($k \ge 7$ or $N > 8$) left for future exploration in Section 5.
-- **Compiled formalization notes and repairs**: Six mathematical discrepancies in `arXiv:2304.09830v1` (involving `BC(4)` union cardinality, swapped $\sigma^- / \sigma^+$ off-diagonal blocks, missing tilde duals $-\mathcal{M}_{(\mathcal{R})}$ in sign recursion, holoraumy commutator factor `4` vs `2`, Hamming vs weak Bruhat coset sums, and 6-face table column headers) are proved false as printed via explicit counterexamples and proved in amended form; see `## Formalization Notes`.
+- **Compiled formalization notes and repairs**: Six mathematical discrepancies in `arXiv:2304.09830v2` (involving `BC(4)` union cardinality, swapped $\sigma^- / \sigma^+$ off-diagonal blocks, missing tilde duals $-\mathcal{M}_{(\mathcal{R})}$ in sign recursion, holoraumy commutator factor `4` vs `2`, Hamming vs weak Bruhat coset sums, and 6-face table column headers) are proved false as printed via explicit counterexamples and proved in amended form; see `## Formalization Notes`.
 
 ## Module Structure
 

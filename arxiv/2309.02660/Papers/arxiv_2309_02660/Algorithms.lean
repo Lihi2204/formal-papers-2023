@@ -3,14 +3,13 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xu Du, Jingzhe Wang, Xiaohua Zhou, Yijie
    Mao, "A Bi-level Globalization Strategy for Non-convex Consensus ADMM and ALADIN",
-   arXiv:2309.02660, https://arxiv.org/abs/2309.02660. Public domain dedication under CC0 1.0
+   arXiv:2309.02660v1, https://arxiv.org/abs/2309.02660. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
    README.md.
 -/
 
-public import PaperLib.Optimization.NonlinearProgramming.QuadraticProgram
 public import Papers.arxiv_2309_02660.Problem
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -18,31 +17,31 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Bi-level Consensus ADMM and ALADIN: Local Updates, Consensus QP, and Algorithms
 
 Formalization of Section 3 and Appendix A of
 Xu Du, Jingzhe Wang, Xiaohua Zhou, and Yijie Mao, *"A Bi-level Globalization Strategy for
-Non-convex Consensus ADMM and ALADIN"* (`arXiv:2309.02660`):
+Non-convex Consensus ADMM and ALADIN"* (`arXiv:2309.02660v1`):
 
 1. **Quadratic form calculus & positive definite helpers**: `quadForm_add_eq`,
    `hasGradientAt_half_quadForm_sub`, `posDef_add_smul_one`, `posDef_sum_add_smul_one`, and
    scalar-identity inverse formulas.
 2. **Local primal updates**: linearized CALADIN-Prox step `localStepCaladin`
-   (`\eqref{eq: local update}`), CADMM-Prox specialization `localStepCadmm`
-   (`\eqref{eq: local update3}`), exact-proximal linearized update `localStepCaladinExactProx`
-   (`\eqref{eq: local update0}`), multi-iteration versions `localStepCaladinIter`
-   (`\eqref{eq: multi1}`), `localStepCadmmExactProx` (`\eqref{eq: local update2}`), and
-   `localStepCadmmIter` (`\eqref{eq: multi2}`), together with subproblem optimality and uniqueness
+   (Eq. (12)), CADMM-Prox specialization `localStepCadmm`
+   (Eq. (13)), exact-proximal linearized update `localStepCaladinExactProx`
+   (Eq. (32)), multi-iteration versions `localStepCaladinIter`
+   (Eq. (33)), `localStepCadmmExactProx` (Eq. (34)), and
+   `localStepCadmmIter` (Eq. (35)), together with subproblem optimality and uniqueness
    theorems.
 3. **Consensus QP & closed-form global updates**: approximate subgradient `approxSubgrad`
-   (`\eqref{eq: BFGS}`), consensus QP objective `consensusQPObj` (`\eqref{eq: consensus QP1}`),
-   closed-form solution `consensusStepCaladin` (`\eqref{eq: y_ALADIN}`), dual multiplier
+   (Eq. (14)), consensus QP objective `consensusQPObj` (Eq. (15)),
+   closed-form solution `consensusStepCaladin` (Eq. (16)), dual multiplier
    `consensusDualCaladin`, unique QP optimality `isMinOn_consensusQPObj_caladin`, dual balance
    identity `sum_consensusDualCaladin`, and CADMM-Prox specialization `consensusStepCadmm`
-   (`\eqref{eq: ADMM global}`).
+   (Eq. (17)).
 4. **Full bi-level algorithms**: penalty update `updatePenaltySigma`, upper-level acceptance rule
    `upperGlobalUpdate`, `IsCaladinProxLowerStep` (Algorithm 1), and `IsCadmmProxLowerStep`
    (Algorithm 2).
@@ -61,19 +60,18 @@ Non-convex Consensus ADMM and ALADIN"* (`arXiv:2309.02660`):
 
 ## Source correspondence
 
-- `\label{eq: local update}`, `\label{eq: local update3}`:
+- Eq. (12), Eq. (13):
   `localStepCaladin`, `localStepCaladin_optimality_eq`, `localStepCadmm`.
-- `\label{app: cmt}` (`\eqref{eq: local update0}`–`\eqref{eq: multi2}`):
+- Appendix A (Eq. (32)–Eq. (35)):
   `localStepCaladinExactProx`, `localStepCaladinIter`, `localStepCadmmExactProx`,
   `localStepCadmmIter`.
-- `\label{eq: BFGS}`,
-  `\label{eq: ADMM global}`: `approxSubgrad`, `consensusQPObj`, `consensusStepCaladin`,
+- Eq. (14)–Eq. (17): `approxSubgrad`, `consensusQPObj`, `consensusStepCaladin`,
   `consensusDualCaladin`, `isMinOn_consensusQPObj_caladin`, `consensusStepCadmm`.
-- `\label{alg: Globalization of ALADIN}`, `\label{alg: Globalization of ADMM}`:
+- Algorithm 1, Algorithm 2:
   `IsCaladinProxLowerStep`, `IsCadmmProxLowerStep`, `upperGlobalUpdate`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_02660
 
@@ -109,7 +107,7 @@ private lemma norm_mulVecLp_le (B : Matrix κ κ ℝ) (h : EuclideanSpace ℝ κ
         ((∑ j : κ, |B i j|) * ‖h‖) ^ 2 := fun i ↦ by
       rw [Real.norm_eq_abs]
       have hrow : |(mulVecLp B h) i| ≤ (∑ j : κ, |B i j|) * ‖h‖ := by
-        change |(B *ᵥ h.ofLp) i| ≤ _
+        rw [ofLp_mulVecLp]
         rw [mulVec, dotProduct, Finset.sum_mul]
         exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦ by
           rw [abs_mul]
@@ -221,7 +219,7 @@ section CadmmLocal
 
 variable {ι κ : Type*} [Fintype κ]
 
-/-- Linearized CADMM-Prox local primal update `\eqref{eq: local update3}`:
+/-- Linearized CADMM-Prox local primal update Eq. (13):
 $x_i^+ = y + \frac{1}{\rho}(\gamma(z - y) - \lambda_i - \nabla f_i(y))$. -/
 noncomputable def localStepCadmm (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ ρ : ℝ) (y : EuclideanSpace ℝ κ) (lam : ι → EuclideanSpace ℝ κ) :
@@ -231,14 +229,14 @@ noncomputable def localStepCadmm (f : ι → EuclideanSpace ℝ κ → ℝ) (z :
 lemma localStepCadmm_def (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ ρ : ℝ) (y : EuclideanSpace ℝ κ) (lam : ι → EuclideanSpace ℝ κ) :
     localStepCadmm f z γ ρ y lam =
-      fun i ↦ y + ρ⁻¹ • (γ • (z - y) - lam i - ∇ (f i) y) := rfl
+      fun i ↦ y + ρ⁻¹ • (γ • (z - y) - lam i - ∇ (f i) y) := by rfl
 
 @[simp, grind =] lemma localStepCadmm_apply (f : ι → EuclideanSpace ℝ κ → ℝ)
     (z : EuclideanSpace ℝ κ) (γ ρ : ℝ) (y : EuclideanSpace ℝ κ)
     (lam : ι → EuclideanSpace ℝ κ) (i : ι) :
-    localStepCadmm f z γ ρ y lam i = y + ρ⁻¹ • (γ • (z - y) - lam i - ∇ (f i) y) := rfl
+    localStepCadmm f z γ ρ y lam i = y + ρ⁻¹ • (γ • (z - y) - lam i - ∇ (f i) y) := by rfl
 
-/-- Appendix A CADMM-Prox local update `\eqref{eq: local update2}`:
+/-- Appendix A CADMM-Prox local update Eq. (34):
 $\frac{1}{\gamma + \rho}(\gamma z + \rho y - \lambda_i - \nabla f_i(y))$. -/
 noncomputable def localStepCadmmExactProx (f : ι → EuclideanSpace ℝ κ → ℝ)
     (z : EuclideanSpace ℝ κ) (γ ρ : ℝ) (y : EuclideanSpace ℝ κ)
@@ -248,23 +246,29 @@ noncomputable def localStepCadmmExactProx (f : ι → EuclideanSpace ℝ κ → 
 lemma localStepCadmmExactProx_def (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ ρ : ℝ) (y : EuclideanSpace ℝ κ) (lam : ι → EuclideanSpace ℝ κ) :
     localStepCadmmExactProx f z γ ρ y lam =
-      fun i ↦ (γ + ρ)⁻¹ • (γ • z + ρ • y - lam i - ∇ (f i) y) := rfl
+      fun i ↦ (γ + ρ)⁻¹ • (γ • z + ρ • y - lam i - ∇ (f i) y) := by rfl
 
 @[simp, grind =] lemma localStepCadmmExactProx_apply (f : ι → EuclideanSpace ℝ κ → ℝ)
     (z : EuclideanSpace ℝ κ) (γ ρ : ℝ) (y : EuclideanSpace ℝ κ)
     (lam : ι → EuclideanSpace ℝ κ) (i : ι) :
     localStepCadmmExactProx f z γ ρ y lam i =
-      (γ + ρ)⁻¹ • (γ • z + ρ • y - lam i - ∇ (f i) y) := rfl
+      (γ + ρ)⁻¹ • (γ • z + ρ • y - lam i - ∇ (f i) y) := by rfl
 
-/-- Multi-iteration Appendix A CADMM-Prox local update `\eqref{eq: multi2}` starting at `y`. -/
+/-- Multi-iteration Appendix A CADMM-Prox local update Eq. (35) starting at `y`. -/
 noncomputable def localStepCadmmIter (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ ρ : ℝ) (y : EuclideanSpace ℝ κ) (lam : ι → EuclideanSpace ℝ κ) (n : ℕ) :
     ι → EuclideanSpace ℝ κ :=
   fun i ↦ (fun xPrev ↦ (γ + ρ)⁻¹ • (γ • z + ρ • y - lam i - ∇ (f i) xPrev))^[n] y
 
+lemma localStepCadmmIter_def (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
+    (γ ρ : ℝ) (y : EuclideanSpace ℝ κ) (lam : ι → EuclideanSpace ℝ κ) (n : ℕ) :
+    localStepCadmmIter f z γ ρ y lam n =
+      fun i ↦ (fun xPrev ↦ (γ + ρ)⁻¹ • (γ • z + ρ • y - lam i - ∇ (f i) xPrev))^[n] y := by
+  rfl
+
 lemma localStepCadmmIter_one (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ ρ : ℝ) (y : EuclideanSpace ℝ κ) (lam : ι → EuclideanSpace ℝ κ) :
-    localStepCadmmIter f z γ ρ y lam 1 = localStepCadmmExactProx f z γ ρ y lam := rfl
+    localStepCadmmIter f z γ ρ y lam 1 = localStepCadmmExactProx f z γ ρ y lam := by rfl
 
 end CadmmLocal
 
@@ -272,7 +276,7 @@ section CaladinLocal
 
 variable {ι κ : Type*} [Fintype κ] [DecidableEq κ]
 
-/-- Linearized CALADIN-Prox local primal update `\eqref{eq: local update}`:
+/-- Linearized CALADIN-Prox local primal update Eq. (12):
 $x_i^+ = y + B_i^{-1}(\gamma(z - y) - \lambda_i - \nabla f_i(y))$. -/
 noncomputable def localStepCaladin (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ : ℝ) (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ)
@@ -282,16 +286,16 @@ noncomputable def localStepCaladin (f : ι → EuclideanSpace ℝ κ → ℝ) (z
 lemma localStepCaladin_def (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ : ℝ) (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ) (lam : ι → EuclideanSpace ℝ κ) :
     localStepCaladin f z γ B y lam =
-      fun i ↦ y + mulVecLp (B i)⁻¹ (γ • (z - y) - lam i - ∇ (f i) y) := rfl
+      fun i ↦ y + mulVecLp (B i)⁻¹ (γ • (z - y) - lam i - ∇ (f i) y) := by rfl
 
 @[simp, grind =] lemma localStepCaladin_apply (f : ι → EuclideanSpace ℝ κ → ℝ)
     (z : EuclideanSpace ℝ κ) (γ : ℝ) (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ)
     (lam : ι → EuclideanSpace ℝ κ) (i : ι) :
     localStepCaladin f z γ B y lam i =
-      y + mulVecLp (B i)⁻¹ (γ • (z - y) - lam i - ∇ (f i) y) := rfl
+      y + mulVecLp (B i)⁻¹ (γ • (z - y) - lam i - ∇ (f i) y) := by rfl
 
-/-- First-order optimality condition `\eqref{eq: equality}` for the linearized CALADIN-Prox
-local update `\eqref{eq: local update}`: $\nabla F_i^z(y) + \lambda_i + B_i \Delta x_i = 0$. -/
+/-- First-order optimality condition Eq. (40) for the linearized CALADIN-Prox
+local update Eq. (12): $\nabla F_i^z(y) + \lambda_i + B_i \Delta x_i = 0$. -/
 theorem localStepCaladin_optimality_eq {f : ι → EuclideanSpace ℝ κ → ℝ}
     {z y : EuclideanSpace ℝ κ} {γ : ℝ} {B : ι → Matrix κ κ ℝ} {lam : ι → EuclideanSpace ℝ κ}
     {i : ι} (hB : (B i).PosDef) (hf : DifferentiableAt ℝ (f i) y) :
@@ -305,7 +309,7 @@ theorem localStepCaladin_optimality_eq {f : ι → EuclideanSpace ℝ κ → ℝ
       = (γ • (y - z) + γ • (z - y)) := by abel
     _ = 0 := hsmul
 
-/-- The linearized CALADIN-Prox local update `\eqref{eq: local update}` uniquely minimizes the
+/-- The linearized CALADIN-Prox local update Eq. (12) uniquely minimizes the
 linearized quadratic subproblem on `Set.univ` when `(B i).PosDef`. -/
 theorem isMinOn_localStepCaladin_subproblem {f : ι → EuclideanSpace ℝ κ → ℝ}
     {z y : EuclideanSpace ℝ κ} {γ : ℝ} {B : ι → Matrix κ κ ℝ} {lam : ι → EuclideanSpace ℝ κ}
@@ -365,7 +369,7 @@ theorem isMinOn_localStepCaladin_subproblem {f : ι → EuclideanSpace ℝ κ �
     linarith
 
 /-- Specialization of `localStepCaladin` to $B_i = \rho I$ ($\rho \ne 0$) yields
-`localStepCadmm` (`\eqref{eq: local update3}`). -/
+`localStepCadmm` (Eq. (13)). -/
 theorem localStepCaladin_smul_one_eq_localStepCadmm (f : ι → EuclideanSpace ℝ κ → ℝ)
     (z : EuclideanSpace ℝ κ) (γ : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) (y : EuclideanSpace ℝ κ)
     (lam : ι → EuclideanSpace ℝ κ) :
@@ -374,7 +378,7 @@ theorem localStepCaladin_smul_one_eq_localStepCadmm (f : ι → EuclideanSpace �
   ext i j
   simp [localStepCaladin_apply, localStepCadmm_apply, mulVecLp_smul_one_inv hρ]
 
-/-- Appendix A CALADIN-Prox local update `\eqref{eq: local update0}` retaining the exact
+/-- Appendix A CALADIN-Prox local update Eq. (32) retaining the exact
 proximal quadratic term: $(B_i + \gamma I)^{-1}(\gamma z + B_i y - \lambda_i - \nabla f_i(y))$. -/
 noncomputable def localStepCaladinExactProx (f : ι → EuclideanSpace ℝ κ → ℝ)
     (z : EuclideanSpace ℝ κ) (γ : ℝ) (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ)
@@ -386,17 +390,17 @@ lemma localStepCaladinExactProx_def (f : ι → EuclideanSpace ℝ κ → ℝ) (
     (γ : ℝ) (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ) (lam : ι → EuclideanSpace ℝ κ) :
     localStepCaladinExactProx f z γ B y lam = fun i ↦
       mulVecLp (B i + γ • (1 : Matrix κ κ ℝ))⁻¹
-        (γ • z + mulVecLp (B i) y - lam i - ∇ (f i) y) := rfl
+        (γ • z + mulVecLp (B i) y - lam i - ∇ (f i) y) := by rfl
 
 @[simp, grind =] lemma localStepCaladinExactProx_apply (f : ι → EuclideanSpace ℝ κ → ℝ)
     (z : EuclideanSpace ℝ κ) (γ : ℝ) (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ)
     (lam : ι → EuclideanSpace ℝ κ) (i : ι) :
     localStepCaladinExactProx f z γ B y lam i =
       mulVecLp (B i + γ • (1 : Matrix κ κ ℝ))⁻¹
-        (γ • z + mulVecLp (B i) y - lam i - ∇ (f i) y) := rfl
+        (γ • z + mulVecLp (B i) y - lam i - ∇ (f i) y) := by rfl
 
 /-- First-order optimality equation for the Appendix A exact-proximal update
-`\eqref{eq: local update0}`: $\nabla f_i(y) + \gamma(x_i^+ - z) + \lambda_i + B_i(x_i^+ - y) = 0$.
+Eq. (32): $\nabla f_i(y) + \gamma(x_i^+ - z) + \lambda_i + B_i(x_i^+ - y) = 0$.
 -/
 theorem localStepCaladinExactProx_optimality_eq {f : ι → EuclideanSpace ℝ κ → ℝ}
     {z y : EuclideanSpace ℝ κ} {γ : ℝ} {B : ι → Matrix κ κ ℝ} {lam : ι → EuclideanSpace ℝ κ}
@@ -419,16 +423,23 @@ theorem localStepCaladinExactProx_optimality_eq {f : ι → EuclideanSpace ℝ �
           (γ • z + mulVecLp (B i) y - lam i - ∇ (f i) y) := by abel
     _ = 0 := sub_eq_zero.mpr hmove
 
-/-- Multi-iteration Appendix A CALADIN-Prox local update `\eqref{eq: multi1}` starting at `y`. -/
+/-- Multi-iteration Appendix A CALADIN-Prox local update Eq. (33) starting at `y`. -/
 noncomputable def localStepCaladinIter (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ : ℝ) (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ)
     (lam : ι → EuclideanSpace ℝ κ) (n : ℕ) : ι → EuclideanSpace ℝ κ :=
   fun i ↦ (fun xPrev ↦ mulVecLp (B i + γ • (1 : Matrix κ κ ℝ))⁻¹
     (γ • z + mulVecLp (B i) y - lam i - ∇ (f i) xPrev))^[n] y
 
+lemma localStepCaladinIter_def (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
+    (γ : ℝ) (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ)
+    (lam : ι → EuclideanSpace ℝ κ) (n : ℕ) :
+    localStepCaladinIter f z γ B y lam n =
+      fun i ↦ (fun xPrev ↦ mulVecLp (B i + γ • (1 : Matrix κ κ ℝ))⁻¹
+        (γ • z + mulVecLp (B i) y - lam i - ∇ (f i) xPrev))^[n] y := by rfl
+
 lemma localStepCaladinIter_one (f : ι → EuclideanSpace ℝ κ → ℝ) (z : EuclideanSpace ℝ κ)
     (γ : ℝ) (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ) (lam : ι → EuclideanSpace ℝ κ) :
-    localStepCaladinIter f z γ B y lam 1 = localStepCaladinExactProx f z γ B y lam := rfl
+    localStepCaladinIter f z γ B y lam 1 = localStepCaladinExactProx f z γ B y lam := by rfl
 
 theorem localStepCaladinExactProx_smul_one (f : ι → EuclideanSpace ℝ κ → ℝ)
     (z : EuclideanSpace ℝ κ) {γ ρ : ℝ} (hsum : γ + ρ ≠ 0) (y : EuclideanSpace ℝ κ)
@@ -453,7 +464,7 @@ section ApproxSubgradAndDual
 
 variable {ι κ : Type*} [Fintype κ]
 
-/-- Approximate subgradient formula from `\eqref{eq: BFGS}` and Step 2 of Algorithm 1:
+/-- Approximate subgradient formula from Eq. (14) and Step 2 of Algorithm 1:
 $g_i = B_i(y - x_i^+) - \lambda_i$. -/
 def approxSubgrad (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ)
     (xPlus lam : ι → EuclideanSpace ℝ κ) : ι → EuclideanSpace ℝ κ :=
@@ -461,11 +472,11 @@ def approxSubgrad (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ)
 
 lemma approxSubgrad_def (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ)
     (xPlus lam : ι → EuclideanSpace ℝ κ) :
-    approxSubgrad B y xPlus lam = fun i ↦ mulVecLp (B i) (y - xPlus i) - lam i := rfl
+    approxSubgrad B y xPlus lam = fun i ↦ mulVecLp (B i) (y - xPlus i) - lam i := by rfl
 
 @[simp, grind =] lemma approxSubgrad_apply (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ)
     (xPlus lam : ι → EuclideanSpace ℝ κ) (i : ι) :
-    approxSubgrad B y xPlus lam i = mulVecLp (B i) (y - xPlus i) - lam i := rfl
+    approxSubgrad B y xPlus lam i = mulVecLp (B i) (y - xPlus i) - lam i := by rfl
 
 /-- When $x_i^+$ is a local minimizer of the exact proximal local subproblem
 $F_i^z(x_i) + \langle \lambda_i, x_i \rangle + \frac{1}{2}\|x_i - y\|_{B_i}^2$ with symmetric
@@ -508,12 +519,12 @@ def consensusDualCaladin (B : ι → Matrix κ κ ℝ) (g : ι → EuclideanSpac
 lemma consensusDualCaladin_def (B : ι → Matrix κ κ ℝ) (g : ι → EuclideanSpace ℝ κ)
     (xPlus : ι → EuclideanSpace ℝ κ) (yPlus : EuclideanSpace ℝ κ) :
     consensusDualCaladin B g xPlus yPlus =
-      fun i ↦ mulVecLp (B i) (xPlus i - yPlus) - g i := rfl
+      fun i ↦ mulVecLp (B i) (xPlus i - yPlus) - g i := by rfl
 
 @[simp, grind =] lemma consensusDualCaladin_apply (B : ι → Matrix κ κ ℝ)
     (g : ι → EuclideanSpace ℝ κ) (xPlus : ι → EuclideanSpace ℝ κ)
     (yPlus : EuclideanSpace ℝ κ) (i : ι) :
-    consensusDualCaladin B g xPlus yPlus i = mulVecLp (B i) (xPlus i - yPlus) - g i := rfl
+    consensusDualCaladin B g xPlus yPlus i = mulVecLp (B i) (xPlus i - yPlus) - g i := by rfl
 
 lemma consensusDualCaladin_smul_one [DecidableEq κ] (ρ : ℝ) (xPlus lam : ι → EuclideanSpace ℝ κ)
     (yPlus : EuclideanSpace ℝ κ) (i : ι) :
@@ -527,7 +538,7 @@ section CadmmGlobal
 
 variable {ι κ : Type*} [Fintype ι]
 
-/-- Closed-form global consensus update `\eqref{eq: ADMM global}` of CADMM-Prox:
+/-- Closed-form global consensus update Eq. (17) of CADMM-Prox:
 $y^+ = \frac{1}{N\rho + \beta}(\beta y^- + \sum_i (\rho x_i^+ + \lambda_i))$. -/
 noncomputable def consensusStepCadmm (ρ β : ℝ) (yPrev : EuclideanSpace ℝ κ)
     (xPlus lam : ι → EuclideanSpace ℝ κ) : EuclideanSpace ℝ κ :=
@@ -536,7 +547,7 @@ noncomputable def consensusStepCadmm (ρ β : ℝ) (yPrev : EuclideanSpace ℝ �
 lemma consensusStepCadmm_def (ρ β : ℝ) (yPrev : EuclideanSpace ℝ κ)
     (xPlus lam : ι → EuclideanSpace ℝ κ) :
     consensusStepCadmm ρ β yPrev xPlus lam =
-      ((Fintype.card ι : ℝ) * ρ + β)⁻¹ • (β • yPrev + ∑ i : ι, (ρ • xPlus i + lam i)) := rfl
+      ((Fintype.card ι : ℝ) * ρ + β)⁻¹ • (β • yPrev + ∑ i : ι, (ρ • xPlus i + lam i)) := by rfl
 
 end CadmmGlobal
 
@@ -544,7 +555,7 @@ section CaladinGlobal
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- Objective of the CALADIN-Prox consensus QP `\eqref{eq: consensus QP1}`:
+/-- Objective of the CALADIN-Prox consensus QP Eq. (15):
 $\sum_i (\frac{1}{2}\Delta\bar{x}_i^\top B_i \Delta\bar{x}_i + g_i^\top \Delta\bar{x}_i) +
 \frac{\beta}{2}\|y - y^-\|^2$. -/
 noncomputable def consensusQPObj (B : ι → Matrix κ κ ℝ) (g : ι → EuclideanSpace ℝ κ) (β : ℝ)
@@ -556,11 +567,11 @@ lemma consensusQPObj_def (B : ι → Matrix κ κ ℝ) (g : ι → EuclideanSpac
     (yPrev : EuclideanSpace ℝ κ) (p : (ι → EuclideanSpace ℝ κ) × EuclideanSpace ℝ κ) :
     consensusQPObj B g β yPrev p =
       ∑ i : ι, ((1 / 2 : ℝ) * quadForm (B i) (p.1 i) + ⟪g i, p.1 i⟫_ℝ) +
-        (β / 2) * ‖p.2 - yPrev‖ ^ 2 := rfl
+        (β / 2) * ‖p.2 - yPrev‖ ^ 2 := by rfl
 
 variable [DecidableEq κ]
 
-/-- Closed-form global consensus update `\eqref{eq: y_ALADIN}` of CALADIN-Prox:
+/-- Closed-form global consensus update Eq. (16) of CALADIN-Prox:
 $y^+ = (\sum_i B_i + \beta I)^{-1}(\beta y^- + \sum_i (B_i x_i^+ - g_i))$. -/
 noncomputable def consensusStepCaladin (B : ι → Matrix κ κ ℝ) (g : ι → EuclideanSpace ℝ κ)
     (β : ℝ) (yPrev : EuclideanSpace ℝ κ) (xPlus : ι → EuclideanSpace ℝ κ) :
@@ -572,10 +583,10 @@ lemma consensusStepCaladin_def (B : ι → Matrix κ κ ℝ) (g : ι → Euclide
     (β : ℝ) (yPrev : EuclideanSpace ℝ κ) (xPlus : ι → EuclideanSpace ℝ κ) :
     consensusStepCaladin B g β yPrev xPlus =
       mulVecLp ((∑ i : ι, B i) + β • (1 : Matrix κ κ ℝ))⁻¹
-        (β • yPrev + ∑ i : ι, (mulVecLp (B i) (xPlus i) - g i)) := rfl
+        (β • yPrev + ∑ i : ι, (mulVecLp (B i) (xPlus i) - g i)) := by rfl
 
-/-- First-order optimality and dual sum identity for the consensus QP `\eqref{eq: consensus QP1}`
-and closed-form solution `\eqref{eq: y_ALADIN}`:
+/-- First-order optimality and dual sum identity for the consensus QP Eq. (15)
+and closed-form solution Eq. (16):
 $B_i(y^+ - x_i^+) + g_i + \lambda_i^+ = 0$ and $\sum_i \lambda_i^+ = \beta(y^+ - y^-)$. -/
 theorem consensusStepCaladin_stationarity [Nonempty ι] {B : ι → Matrix κ κ ℝ}
     (hB : ∀ i, (B i).PosDef) (g : ι → EuclideanSpace ℝ κ) {β : ℝ} (hβ : 0 ≤ β)
@@ -681,7 +692,7 @@ theorem isMinOn_consensusQPObj_caladin [Nonempty ι] {B : ι → Matrix κ κ �
     · exact h2_eq
 
 /-- Specialization of `consensusStepCaladin` to $B_i = \rho I$ and $g_i = -\lambda_i$
-yields `consensusStepCadmm` (`\eqref{eq: ADMM global}`). -/
+yields `consensusStepCadmm` (Eq. (17)). -/
 theorem consensusStepCaladin_smul_one_eq_consensusStepCadmm {ρ β : ℝ}
     (hden : (Fintype.card ι : ℝ) * ρ + β ≠ 0) (yPrev : EuclideanSpace ℝ κ)
     (xPlus lam : ι → EuclideanSpace ℝ κ) :
@@ -713,7 +724,7 @@ noncomputable def updatePenaltySigma (σ : ι → ℝ) (lamPlus : ι → Euclide
 
 lemma updatePenaltySigma_def (σ : ι → ℝ) (lamPlus : ι → EuclideanSpace ℝ κ) :
     updatePenaltySigma σ lamPlus =
-      fun i ↦ if σ i < lInfNorm (lamPlus i) then lInfNorm (lamPlus i) else σ i := rfl
+      fun i ↦ if σ i < lInfNorm (lamPlus i) then lInfNorm (lamPlus i) else σ i := by rfl
 
 @[simp, grind =] lemma updatePenaltySigma_apply (σ : ι → ℝ)
     (lamPlus : ι → EuclideanSpace ℝ κ) (i : ι) :
@@ -744,7 +755,7 @@ lemma upperGlobalUpdate_def (f : ι → EuclideanSpace ℝ κ → ℝ) (z : Eucl
     (γ : ℝ) (σ : ι → ℝ) (y yPlus : EuclideanSpace ℝ κ) :
     upperGlobalUpdate f z γ σ y yPlus =
       if meritFun f z γ σ yPlus (fun _ ↦ yPlus) < meritFun f z γ σ y (fun _ ↦ y) then
-        yPlus else z := rfl
+        yPlus else z := by rfl
 
 /-- The merit-function acceptance test $\Phi^{(z, y^+)}(y^+) < \Phi^{(z, y)}(y)$ in Algorithms 1
 and 2 is equivalent to strict descent of `lowerLevelObj f z γ`. -/
@@ -754,9 +765,8 @@ theorem meritFun_const_lt_iff_lowerLevelObj_lt (f : ι → EuclideanSpace ℝ κ
       lowerLevelObj f z γ yPlus < lowerLevelObj f z γ y := by
   simp only [meritFun_const]
 
-/-- One lower-level iteration of **CADMM-Prox** (Steps 1–3 of Algorithm
-`\ref{alg: Globalization of ADMM}`), using `\eqref{eq: local update3}` and
-`\eqref{eq: ADMM global}`. -/
+/-- One lower-level iteration of **CADMM-Prox** (Steps 1–3 of Algorithm 2), using Eq. (13) and
+Eq. (17). -/
 noncomputable def IsCadmmProxLowerStep (f : ι → EuclideanSpace ℝ κ → ℝ)
     (z : EuclideanSpace ℝ κ) (γ ρ β : ℝ) (y : EuclideanSpace ℝ κ)
     (lam : ι → EuclideanSpace ℝ κ) (σ : ι → ℝ) (xPlus : ι → EuclideanSpace ℝ κ)
@@ -774,7 +784,7 @@ lemma isCadmmProxLowerStep_def (f : ι → EuclideanSpace ℝ κ → ℝ)
       (xPlus = localStepCadmm f z γ ρ y lam ∧
         yPlus = consensusStepCadmm ρ β y xPlus lam ∧
         (∀ i : ι, lamPlus i = lam i + ρ • (xPlus i - yPlus)) ∧
-        σPlus = updatePenaltySigma σ lamPlus) := rfl
+        σPlus = updatePenaltySigma σ lamPlus) := by rfl
 
 end PenaltyAndUpper
 
@@ -782,9 +792,8 @@ section CaladinStepSec
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
 
-/-- One lower-level iteration of **CALADIN-Prox** (Steps 1–4 of Algorithm
-`\ref{alg: Globalization of ALADIN}`), using the linearized local step `\eqref{eq: local update}`.
--/
+/-- One lower-level iteration of **CALADIN-Prox** (Steps 1–4 of Algorithm 1), using the
+linearized local step Eq. (12). -/
 noncomputable def IsCaladinProxLowerStep (f : ι → EuclideanSpace ℝ κ → ℝ)
     (z : EuclideanSpace ℝ κ) (γ β : ℝ) (B : ι → Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ)
     (lam : ι → EuclideanSpace ℝ κ) (σ : ι → ℝ) (xPlus : ι → EuclideanSpace ℝ κ)
@@ -806,7 +815,7 @@ lemma isCaladinProxLowerStep_def (f : ι → EuclideanSpace ℝ κ → ℝ)
         g = approxSubgrad B y xPlus lam ∧
         yPlus = consensusStepCaladin B g β y xPlus ∧
         lamPlus = consensusDualCaladin B g xPlus yPlus ∧
-        σPlus = updatePenaltySigma σ lamPlus) := rfl
+        σPlus = updatePenaltySigma σ lamPlus) := by rfl
 
 /-- Under $B_i = \rho I$ and dual substitution $g_i = -\lambda_i$, the CALADIN-Prox primal
 consensus update `consensusStepCaladin` coincides with CADMM-Prox `consensusStepCadmm`, whereas

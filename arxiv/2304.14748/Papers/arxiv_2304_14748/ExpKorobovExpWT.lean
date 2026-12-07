@@ -41,14 +41,14 @@ bounds for `ExpKorobovSpace d ω₀ a b` under both `abs` and `nor`:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Section 5, Subsection 5.2):
-* Theorem 5.3 Part 2 and Theorem 5.5 Part 4:
+From `main.tex` (`arXiv:2304.14748v1`, Section 5, Subsection 5.2):
+* Theorem 5.4 Part 2 and Theorem 5.6 Part 4:
   `expKorobov_expSTWT_s_ge_one_t_one_of_tendsto`.
-* Theorem 5.5 Part 5 and Theorem 5.7 Part 3 (`main.tex:1812-1817`):
+* Theorem 5.6 Part 5 and Theorem 5.8 Part 3 (`main.tex:1812-1817`):
   `expKorobov_expSTWT_lt_one_s_le_one_t_iff`.
-* Theorem 5.5 Part 6 and Theorem 5.7 Part 4 (`main.tex:1820-1823`):
+* Theorem 5.6 Part 6 and Theorem 5.8 Part 4 (`main.tex:1820-1823`):
   `expKorobov_expSTWT_one_lt_one_of_tendsto`, `expKorobov_expSTWT_one_lt_one_case2_contra`.
-* Theorem 5.5 Part 7 and Theorem 5.7 Part 5 (`main.tex:1826-1830`):
+* Theorem 5.6 Part 7 and Theorem 5.8 Part 5 (`main.tex:1826-1830`):
   `expKorobov_expSTWT_gt_one_lt_one_of_tendsto`.
 -/
 
@@ -307,7 +307,7 @@ end Helpers
 
 section ExpWTSGeOne
 
-/-- **Theorem 5.3 (Part 2) / Theorem 5.5 (Part 4) (Sufficiency)**: if `a j → ∞`, then
+/-- **Theorem 5.4 (Part 2) / Theorem 5.6 (Part 4) (Sufficiency)**: if `a j → ∞`, then
 `ExpKorobovSpace d ω₀ a b` is `EXP-WT` and `EXP-(s, 1)-WT` for all `s ≥ 1`, under both `abs`
 and `nor`. -/
 theorem expKorobov_expSTWT_s_ge_one_t_one_of_tendsto {ω₀ : ℝ} {a b : ℕ → ℝ}
@@ -798,7 +798,7 @@ private lemma expSTWT_lt_one_abs_of_tendsto {ω₀ : ℝ} {a b : ℕ → ℝ}
   change Real.log (nAbs d ε : ℝ) ≤ _ at htr
   dsimp [L] at *; linarith [mul_nonneg (by positivity : 0 ≤ δ / 2) (Real.rpow_nonneg hd_pos.le t)]
 
-/-- **Theorem 5.5 (Part 5) / Theorem 5.7 (Part 3)**: for `0 < s < 1` and `0 < t ≤ 1`,
+/-- **Theorem 5.6 (Part 5) / Theorem 5.8 (Part 3)**: for `0 < s < 1` and `0 < t ≤ 1`,
 `ExpKorobovSpace d ω₀ a b` is `EXP-(s, t)-WT` (under either `abs` or `nor`) iff
 `a_j / j^{(1 - s) / s} → ∞` as `j → ∞`. -/
 theorem expKorobov_expSTWT_lt_one_s_le_one_t_iff {ω₀ : ℝ} {a b : ℕ → ℝ}
@@ -882,7 +882,7 @@ end ExpWTLtOne
 
 section ExpWTOneLtOne
 
-/-- **Theorem 5.5 (Part 6) / Theorem 5.7 (Part 4) (Sufficiency)**: if `0 < t < 1` and
+/-- **Theorem 5.6 (Part 6) / Theorem 5.8 (Part 4) (Sufficiency)**: if `0 < t < 1` and
 `a_j / ln j → ∞`, then `ExpKorobovSpace d ω₀ a b` is `EXP-(1, t)-WT` under `abs` and `nor`. -/
 theorem expKorobov_expSTWT_one_lt_one_of_tendsto {ω₀ : ℝ} {a b : ℕ → ℝ}
     (hp : IsExpKorobovParams ω₀ a b) {t : ℝ} (ht0 : 0 < t) (_ht1 : t < 1)
@@ -945,7 +945,7 @@ private lemma choose_ge_div_pow {d k : ℕ} (hk1 : 1 ≤ k) (hkd : k ≤ d) :
     Nat.descFactorial_self, Nat.cast_mul,
     mul_div_cancel_left₀ _ (Nat.cast_pos.mpr (Nat.factorial_pos k)).ne'] at hprod; exact hprod
 
-/-- **Theorem 5.5 (Part 6) / Theorem 5.7 (Part 4) (Box Lower-Bound Contradiction)**:
+/-- **Theorem 5.6 (Part 6) / Theorem 5.8 (Part 4) (Box Lower-Bound Contradiction)**:
 if `0 < t < 1`, `IsExpSTWT nNor 1 t` is incompatible with having arbitrarily large dimensions `d`
 where `a (d - 1) ≤ K * ln d` and `∑_{j < d} ω₀^{a_j} ≤ ⌊d^{(t + 1)/2}⌋`. -/
 theorem expKorobov_expSTWT_one_lt_one_case2_contra {ω₀ : ℝ} {a b : ℕ → ℝ}
@@ -1292,7 +1292,7 @@ private lemma gt1_lt1_tail_term_le {t C₀ C_log δ' g_val Z_val : ℝ} {d j : �
   exact h1.trans ((mul_le_mul_of_nonneg_left hg_logPlus_le
     (by positivity : 0 ≤ 4 * C₀ * Real.exp 1 * C_log)).trans_eq (by ring))
 
-/-- **Theorem 5.5 (Part 7) / Theorem 5.7 (Part 5) (Sufficiency)**: if `s > 1`, `0 < t < 1`, and
+/-- **Theorem 5.6 (Part 7) / Theorem 5.8 (Part 5) (Sufficiency)**: if `s > 1`, `0 < t < 1`, and
 `j^{1 - t} a_j ω₀^{a_j} → 0` as `j → ∞`, then `ExpKorobovSpace d ω₀ a b` is `EXP-(s, t)-WT` under
 both `abs` and `nor`. -/
 theorem expKorobov_expSTWT_gt_one_lt_one_of_tendsto {ω₀ : ℝ} {a b : ℕ → ℝ}

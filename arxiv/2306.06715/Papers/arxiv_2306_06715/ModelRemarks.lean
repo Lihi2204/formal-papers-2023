@@ -10,10 +10,12 @@ module
    original authors is implied. See README.md.
 -/
 
+public import PaperLib.Probability.MarkovChain.FiniteMixing
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Papers.arxiv_2306_06715.IterateIndependence
 
 import Mathlib.MeasureTheory.Function.L2Space
+import Papers.arxiv_2306_06715.UsefulBounds
 
 /-!
 # System Model Remarks for FedDec

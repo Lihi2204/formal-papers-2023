@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2306.09033"
     source_category: "arxiv"
     arxiv: "2306.09033"
+    arxiv_version: "v2"
     submitted_date: "2024-09-01"
     doi: "10.1016/j.jctb.2024.05.002"
     venue: "Journal of Combinatorial Theory, Series B"

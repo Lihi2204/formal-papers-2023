@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Wang, Huishuai Zhang, Zhi-Ming Ma,
    Wei Chen, "Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed
-   Assumptions", arXiv:2305.18471 (v1), https://arxiv.org/abs/2305.18471. Original paper
+   Assumptions", arXiv:2305.18471 (v2), https://arxiv.org/abs/2305.18471. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,14 +20,14 @@ public import Mathlib.Probability.Process.Filtration
 public import PaperLib.Optimization.FirstOrder.Smoothness
 
 /-!
-# Core Definitions, Algorithms, and Assumptions for `arXiv:2305.18471v1`
+# Core Definitions, Algorithms, and Assumptions for `arXiv:2305.18471v2`
 
 This module formalizes the ambient vector operations, canonical historical-gradient filtration,
 optimization algorithms (Algorithms 1–3: AdaGrad-Norm, AdaGrad, and Randomly-Reshuffled AdaGrad),
 standing and numbered assumptions (Assumptions 1–6), auxiliary potential functions, and convergence
 constants from Bohan Wang, Huishuai Zhang, Zhi-Ming Ma, and Wei Chen,
 *"Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed Assumptions"*
-(`arXiv:2305.18471v1`).
+(`arXiv:2305.18471v2`).
 -/
 
 public section

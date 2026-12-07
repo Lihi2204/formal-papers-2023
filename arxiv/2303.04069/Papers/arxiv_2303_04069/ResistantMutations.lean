@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 /-!
 # Resistant-Origin Site Frequency Spectrum (`Section 4.1`, Eqs. (14)–(17), Lemmas 4.1–4.2)
 
-Formalizes Section 4.1 of `arXiv:2303.04069v1` (`2023-03-07`, `main.tex:461-648`) under standard
+Formalizes Section 4.1 of `arXiv:2303.04069v2` (`2023-03-07`, `main.tex:461-648`) under standard
 Lean axioms: joint measurability and Tonelli integrability of `popSFSResistant` and
 exact decomposition `𝔼[S̄_i^N(t_N)] = P(N, i) + R(N, i)`,
 uniform multi-ancestral bound and `Lemma 4.1`,

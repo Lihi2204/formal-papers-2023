@@ -66,7 +66,7 @@ characteristic `2`. All theorems are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.13873v1`):
+- `main.tex` (`arXiv:2307.13873v7`):
   - Theorem `\label{CriterionPSL}` (lines 757–806).
   - Storage Corollary & Remark (lines 1167–1172, 1360–1362).
   - Corollary `\label{CriterionSL(2,p)}` (lines 1175–1201).

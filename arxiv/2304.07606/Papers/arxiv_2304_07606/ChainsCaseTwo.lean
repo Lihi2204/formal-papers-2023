@@ -17,16 +17,15 @@ import Mathlib.Tactic.FinCases
 /-!
 # Minimum Degree Two Chains: The Family $\mathcal{H}_2^2$
 
-Formalization of Lemma `\label{lemcase2}` (including Claims `\label{c:claimH22a}`, and
-`\label{c:claimH22c}`) from Subsection 4.3 of "Singleton Coalition Graph Chains" by Davood
-Bakhshesh, Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606`), proved under
-standard Lean axioms.
+Formalization of Lemma 2 (including Claims 7--9) from Subsection 4.3 of
+"Singleton Coalition Graph Chains" by Davood Bakhshesh, Michael A. Henning, and Dinabandhu Pradhan
+(`arXiv:2304.07606v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
 - **Finite chain witnesses for `m1Graph` and `m2Graph`**: `m1Graph_chain_props`,
   `m2Graph_chain_props`.
-- **Non-SP witnesses for `\label{lemcase2}` terminals**:
+- **Non-SP witnesses for Lemma 2 terminals**:
   `not_isSingletonPartitionGraph_k3_corona_k1`, `not_isSingletonPartitionGraph_m3Graph`,
   `not_isSingletonPartitionGraph_m4Graph`, `not_isSingletonPartitionGraph_join_top_two_bot`,
   `not_isSingletonPartitionGraph_joinBotPlusEdgeGraph`.
@@ -34,10 +33,9 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Subsection 4.3 (lines 777--937) of `arXiv:2304.07606`
+Corresponds to Subsection 4.3 (lines 777--937) of `arXiv:2304.07606v1`
 (`Singleton_Coalition_15_April_2023.tex`):
-- `\label{lemcase2}`:
-  `scChain_of_isInH22`.
+- Lemma 2 (lines 796--811): `scChain_of_isInH22`.
 
 ## Formalization Notes
 
@@ -50,7 +48,7 @@ namespace Papers.arxiv_2304_07606
 
 open SimpleGraph
 
-/-! ### 1. Finite Chains for $M_1, M_2$ and Non-SP Witnesses for `\label{lemcase2}` Terminals -/
+/-! ### 1. Finite Chains for $M_1, M_2$ and Non-SP Witnesses for Lemma 2 Terminals -/
 
 section CaseH22Helpers
 
@@ -445,9 +443,10 @@ private lemma h22_deg_two_small_case {B : SimpleGraph V} {x' y' z' l₀ r₀ : V
     · exact hM1 x' z' (Or.inl ⟨rfl, rfl⟩) hxr hnzr
     · exact hM1 z' x' (Or.inr ⟨rfl, rfl⟩) hzr hnxr
 
-/-- Helper for Claim `\label{c:claimH22c}`: when `B ∈ H_2^2` (`δ(B) = 2`, `|L₁' ∪ R₁'| ≥ 3`) has a
-single missing edge between `{a', b'} = {x', z'}` and `R₁'` (namely `a' - r₀`), `CG(B, Γ₁)` is
-isomorphic to `m3Graph n` (if `|L₁'| ≥ 2`) or `m4Graph n` (if `|L₁'| = 1`). -/
+/-- Helper for Claim 9 (`Singleton_Coalition_15_April_2023.tex:901-904`): when `B ∈ H_2^2`
+(`δ(B) = 2`, `|L₁' ∪ R₁'| ≥ 3`) has a single missing edge between `{a', b'} = {x', z'}` and
+`R₁'` (namely `a' - r₀`), `CG(B, Γ₁)` is isomorphic to `m3Graph n` (if `|L₁'| ≥ 2`) or
+`m4Graph n` (if `|L₁'| = 1`). -/
 private lemma h22_deg_two_one_missing [Fintype V] {B : SimpleGraph V}
     {a' y' b' r₀ : V} {L₁' R₁' : Set V}
     (hcard6 : 6 ≤ Fintype.card V) (hLR : Disjoint L₁' R₁') (hLne : L₁'.Nonempty)

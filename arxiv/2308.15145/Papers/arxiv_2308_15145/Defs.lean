@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giulia Ferrandi, Michiel E. Hochstenbach,
-   "Limited memory gradient methods for unconstrained optimization", arXiv:2308.15145v1,
-   https://arxiv.org/abs/2308.15145v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Limited memory gradient methods for unconstrained optimization", arXiv:2308.15145v2,
+   https://arxiv.org/abs/2308.15145v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -42,7 +42,7 @@ with the foundational algebraic and spectral identities underlying limited memor
 
 ## Source correspondence
 
-Read against `lmsd2.tex` (`arXiv:2308.15145v1`):
+Read against `lmsd2.tex` (`arXiv:2308.15145v2`):
 - `\label{quad}` (`lmsd2.tex:198-200`): `quadObj`, `quadGrad`, `sdStep`, `quadObjEuclidean`,
   `isStrictMin_quadObj_inv_mulVec`, `hasGradientAt_quadObjEuclidean`, `gradient_quadObjEuclidean`.
 - `\label{eq:bbsteps}` (`lmsd2.tex:263-267`) and scalar BB secant equations (`lmsd2.tex:551-554`):

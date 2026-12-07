@@ -1,10 +1,12 @@
-# Formalization of *Can Continuous Aperture MIMO Achieve Much Better Performance than Discrete MIMO?* (`arXiv:2301.08411v1`)
+# Formalization of *Can Continuous Aperture MIMO Achieve Much Better Performance than Discrete MIMO?* (`arXiv:2301.08411v3`)
 
-Lean 4 formalization of Zhongzhichao Wan, Jieao Zhu, and Linglong Dai, *"Can Continuous Aperture MIMO Achieve Much Better Performance than Discrete MIMO?"* (`arXiv:2301.08411v1`, submitted 2023-01-19, revised 2023-01-31).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Zhongzhichao Wan, Jieao Zhu, and Linglong Dai, *"Can Continuous Aperture MIMO Achieve Much Better Performance than Discrete MIMO?"* (`arXiv:2301.08411v3`, submitted 2023-01-19, revised 2023-01-31).
 
 ## Formalization Notes
 
-All entries below refer to the compiled LaTeX source `continuous_and_discrete.tex` (`arXiv:2301.08411v1`). Each discrepancy is verified by a compiling counterexample on genuine domain carriers in [`WitnessesAndErrata.lean`](Papers/arxiv_2301_08411/WitnessesAndErrata.lean) under standard Lean axioms.
+All entries below refer to the compiled LaTeX source `continuous_and_discrete.tex` (`arXiv:2301.08411v3`). Each discrepancy is verified by a compiling counterexample on genuine domain carriers in [`WitnessesAndErrata.lean`](Papers/arxiv_2301_08411/WitnessesAndErrata.lean) under standard Lean axioms.
 
 ### 1. Sign Reversal in Determinant Series Comparisons (Lemma 2 & Lemma 5 Proof)
 
@@ -36,7 +38,7 @@ All entries below refer to the compiled LaTeX source `continuous_and_discrete.te
 - **Title**: *Can Continuous Aperture MIMO Achieve Much Better Performance than Discrete MIMO?*
 - **Author(s)**: Zhongzhichao Wan, Jieao Zhu, Linglong Dai
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2301.08411 (`arXiv:2301.08411v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2301.08411 (`arXiv:2301.08411v3`); arXiv cs.IT (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

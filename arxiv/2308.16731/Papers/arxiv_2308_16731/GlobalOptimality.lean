@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pierre-David Letourneau, Dalton Jones, Matthew Morse, M. Harper Langston, "An Efficient Framework
 for Global Non-Convex Polynomial Optimization over the Hypercube", arXiv:2308.16731
-(arXiv:2308.16731v1), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
+(arXiv:2308.16731v2), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Papers.arxiv_2308_16731.MeasureExtension
 
 Global optimality characterizations for the finite-dimensional semidefinite product-moment
 reformulation of polynomial optimization over the symmetric unit hypercube `[-1, 1]^D`
-(`arXiv:2308.16731v1`, `main.tex`):
+(`arXiv:2308.16731v2`, `main.tex`):
 
 1. **Elimination of single-slot spurious local minima**:
    Using `polyMinValue_le_momentReformObj` (`MeasureExtension`) together with continuous
@@ -67,7 +67,7 @@ reformulation of polynomial optimization over the symmetric unit hypercube `[-1,
 ## Source correspondence
 
 - `\label{thm:globalmin}`, `\label{eq:reformulationcontinuous}` (and the `L ≥ 2` remark following
-  `\label{thm:globalmin}`, `arXiv:2308.16731v1`):
+  `\label{thm:globalmin}`, `arXiv:2308.16731v2`):
   `Papers.«arxiv-2308.16731».isMinOn_of_isLocalMinOn_singleSlot`,
   `Papers.«arxiv-2308.16731».scaledSingleProductMomentGen`,
   `Papers.«arxiv-2308.16731».isMinOn_momentReformFeasible_iff_forall_localMin`,
@@ -81,7 +81,7 @@ reformulation of polynomial optimization over the symmetric unit hypercube `[-1,
 
 ## Formalization Notes
 
-- In `\label{thm:globalmin}` (`arXiv:2308.16731v1`), the theorem statement quantifies over *all*
+- In `\label{thm:globalmin}` (`arXiv:2308.16731v2`), the theorem statement quantifies over *all*
   `l ∈ {0, 1}` with `α^{(l)} ≠ 0`, whereas the converse proof assumes local optimality for a single
   component `l` (`Papers.«arxiv-2308.16731».counterexample_thm_globalmin_exists` shows that `∃ l`
   does not imply global or local optimality of `μ`). Using

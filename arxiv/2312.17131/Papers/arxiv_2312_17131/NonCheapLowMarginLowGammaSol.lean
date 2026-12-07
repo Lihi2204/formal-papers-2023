@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Mark Kelbert, Harold A. Moreno-Franco,
    Nikolai P. Pogorelov, "Optimal Risk Policies and Periodic Dividend Strategies for an Insurance
    Company" (arXiv: "An Optimal Periodic Dividend and Risk Control Problem for an Insurance
-   Company"), arXiv:2312.17131v1, https://arxiv.org/abs/2312.17131. Copyright (c) 2023 the
+   Company"), arXiv:2312.17131v2, https://arxiv.org/abs/2312.17131. Copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -37,7 +37,7 @@ and `v_{\gamma, 0}` (`\eqref{c8}`, `\eqref{c8.1}`), the coordinate maps `\eqxt`,
 and `\eqxo`, and proves Proposition 3.9 (`pr3`) and its concavity/retention remark (`rem_equ11_2`)
 for Subsection 3.1.2 (`\eta < \mu < 2\eta`, `\gamma \in (0, \gamma_1)`) of Kelbert, Moreno-Franco,
 and Pogorelov, *Optimal Risk Policies and Periodic Dividend Strategies for an Insurance Company*
-(`arXiv:2312.17131v1`), under standard Lean axioms.
+(`arXiv:2312.17131v2`), under standard Lean axioms.
 
 ## Main declarations
 

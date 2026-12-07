@@ -1,5 +1,7 @@
 # Some Identities of Ramanujan's $q$-Continued Fractions of Order Fourteen and Twenty-Eight, and Vanishing Coefficients
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shraddha Rajkhowa and Nipen Saikia, *Some Identities of Ramanujan's q-Continued Fractions of Order Fourteen and Twenty-Eight, and Vanishing Coefficients* (`arXiv:2305.14988v1`, 24 May 2023), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -1,6 +1,8 @@
-# Formalization of `arXiv:2305.17340v2`: Alternating Proximity Mapping Method for Convex-Concave Saddle-Point Problems
+# Formalization of `arXiv:2305.17340v3`: Alternating Proximity Mapping Method for Convex-Concave Saddle-Point Problems
 
-Lean 4 formalization of Hui Ouyang, *Alternating Proximity Mapping Method for Convex-Concave Saddle-Point Problems* (`arXiv:2305.17340v2`, October 30, 2023, `ccspp_proximity.tex`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Hui Ouyang, *Alternating Proximity Mapping Method for Convex-Concave Saddle-Point Problems* (`arXiv:2305.17340v3`, October 30, 2023, `ccspp_proximity.tex`).
 
 ## Scope
 
@@ -11,7 +13,7 @@ Every compiled mathematical definition, fact, example, lemma, proposition, theor
 - **Title**: *Alternating Proximity Mapping Method for Convex-Concave Saddle-Point Problems*
 - **Author(s)**: Hui Ouyang
 - **Copyright**: Copyright © 2023 Hui Ouyang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.17340v2 (`arXiv:2305.17340v2`, October 30, 2023); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2305.17340v3 (`arXiv:2305.17340v3`, October 30, 2023); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -37,11 +39,11 @@ Every compiled mathematical definition, fact, example, lemma, proposition, theor
   - In Lemma 2.2(iii) (`ccspp_proximity.tex:644`), `isSaddlePoint_of_isWeakSeqClusterPoint_of_partialGap_le` relaxes $\limsup t_k = 0$ to $\limsup t_k \le 0$ in `EReal`.
   - In Section 5.1 (`ccspp_proximity.tex:2289–2291`), $f(x, y) = x^T C y$ on $X \subseteq \mathbf{R}^n$, $Y \subseteq \mathbf{R}^m$ uses matrix dimension $n \times m$ so $K = C^T : \mathbf{R}^n \to \mathbf{R}^m$; `matrixGameCLM` aligns dimensions cleanly via `Matrix ι κ ℝ` and `(matrixGameCLM C).adjoint`.
 
-The following subsections record three localized statement discrepancies identified in Hui Ouyang, *Alternating Proximity Mapping Method for Convex-Concave Saddle-Point Problems* (`arXiv:2305.17340v2`, `ccspp_proximity.tex`), together with the corresponding counterexample and repaired Lean 4 declarations in `namespace Papers.arxiv_2305_17340` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The following subsections record three localized statement discrepancies identified in Hui Ouyang, *Alternating Proximity Mapping Method for Convex-Concave Saddle-Point Problems* (`arXiv:2305.17340v3`, `ccspp_proximity.tex`), together with the corresponding counterexample and repaired Lean 4 declarations in `namespace Papers.arxiv_2305_17340` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Proximal Subdifferential Characterization (Fact 3.1)
 
-- **Location**: `ccspp_proximity.tex:793–803` (`arXiv:2305.17340v2`).
+- **Location**: `ccspp_proximity.tex:793–803` (`arXiv:2305.17340v3`).
 - **Discrepancy**: For a proper, convex, and lower semicontinuous function $g$ and a nonempty closed convex set $X \subseteq \mathcal{H}$, the stated equivalence writes
   $$p = \arg\min_{x \in X} \left\{ g(x) + \frac{1}{2}\|x - \bar{x}\|^2 \right\} \iff (\forall x \in X)\ \langle \bar{x} - p, x - p \rangle + g(p) \le g(x),$$
   omitting the membership requirement $p \in X$ on the right-hand side (and writing codomain $\mathbf{R} \cup \{-\infty\}$ instead of $\mathbf{R} \cup \{+\infty\}$ on line 794). Without $p \in X$, any point $p \notin X$ satisfying the variational inequality on $X$ satisfies the literal right-hand side while failing to lie in $\mathrm{dom}(g + \iota_X)$.
@@ -50,14 +52,14 @@ The following subsections record three localized statement discrepancies identif
 
 ### 2. Dual Projection in the Inequality-Form LP Update (Example 4.1(ii))
 
-- **Location**: `ccspp_proximity.tex:1325–1351` (specifically line 1346, `arXiv:2305.17340v2`).
+- **Location**: `ccspp_proximity.tex:1325–1351` (specifically line 1346, `arXiv:2305.17340v3`).
 - **Discrepancy**: For the inequality-form linear program Lagrangian $f(x, y) = y^T A x + c^T x - b^T y$ on $\mathbf{R}^n \times \mathbf{R}^m_+$ ($Y = \mathbf{R}^m_+$, $h(y) = b^T y$), line 1346 writes the unprojected update $y^{k+1} = y^k + \sigma_k A \bar{x}^k - \sigma_k b$, omitting the metric projection onto $Y = \mathbf{R}^m_+$ induced by $\mathrm{prox}_{\sigma_k (h + \iota_Y)}$.
 - **Counterexample**: `Papers.arxiv_2305_17340.not_example_proximity_lp_literal` (`Papers/arxiv_2305_17340/BilinearAlgorithm.lean`) on $\mathbf{R}^1 \times \mathbf{R}^1_+$ with $A = I$, $b = (1)$, $c = (0)$, $x^0 = 0$, $y^0 = 0$, and $\sigma_0 = 1$, where the unprojected vector $y^0 + \sigma_0 A \bar{x}^0 - \sigma_0 b = (-1)$ leaves $Y = \mathbf{R}^1_+$ and differs from $\mathrm{prox}_{\sigma_0(h + \iota_Y)}(y^0 + \sigma_0 A \bar{x}^0) = 0$.
 - **Repair**: `Papers.arxiv_2305_17340.example_proximity_lp_repaired` (`Papers/arxiv_2305_17340/BilinearAlgorithm.lean`) gives the exact equivalence $y^{k+1} = \mathrm{Proj}_{\mathbf{R}^\kappa_+}(y^k + \sigma_k (A \bar{x}^k - b))$ using `BoxProjection.extendedEuclideanBoxProj (fun _ ↦ 0) (fun _ ↦ ⊤)`.
 
 ### 3. Section 5 Step-Size and Extrapolation Schedule
 
-- **Location**: `ccspp_proximity.tex:2247–2255` (repeated at lines 2320–2321, 2350–2352, 2468–2469, 2497–2498, 2594–2595, and 2621–2622, `arXiv:2305.17340v2`).
+- **Location**: `ccspp_proximity.tex:2247–2255` (repeated at lines 2320–2321, 2350–2352, 2468–2469, 2497–2498, 2594–2595, and 2621–2622, `arXiv:2305.17340v3`).
 - **Discrepancy**: The Section 5 numerical-experiment parameter formulas
   $$\tau_k = \sigma_k = \frac{1}{4\|K\|}\left(1 - \frac{1}{k+1}\right), \qquad 1 - \alpha_k = \beta_k = 2\sqrt{\frac{1}{k(k+1)}} \qquad (\forall k \in \mathbf{N})$$
   yield $\tau_0 = \sigma_0 = 0 \notin \mathbf{R}_{++}$ and divide by $0$ in $\beta_0$ and $\alpha_0$ at $k = 0$. Moreover, a single index shift replacing $k + 1$ by $k + 2$ yields $1 - \alpha_{-1} = 2\sqrt{1/2} = \sqrt{2} > 1$, so $\alpha_{-1} = 1 - \sqrt{2} < 0$, violating the standing nonnegativity condition $\alpha_{-1} \in \mathbf{R}_+$ used at $i = 0$ in the recurrence $\|K\|(1 - \alpha_{i-1})^2 = \sigma_i^{-1} - \sigma_{i+1}^{-1}$.

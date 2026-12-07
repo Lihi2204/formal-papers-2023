@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2308.04474v1`: *HMC Real Numbers in Countable Mathematical Analysis*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - In Section 3 (`main.tex`, line 269), Klazar defines $\mathbb{N} := \omega \setminus \{0\} = \{1, 2, \dots\}$ so that reciprocals $1/k$ in the Cauchy, closeness, and strict-order formulas are always well-defined and strictly positive. All sequence indices and rational moduli in `WeakOrderedField.lean` and `WeakLUBP.lean` are typed over `ℕ+` (`PNat`), matching $\omega \setminus \{0\}$ directly without division-by-zero side conditions.

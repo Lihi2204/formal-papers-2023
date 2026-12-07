@@ -1,5 +1,7 @@
 # A Dichotomy in the Complexity of Consistent Query Answering for Two Atom Queries With Self-Join
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the P / coNP-complete complexity dichotomy for consistent query answering (CQA) of Boolean two-atom conjunctive queries with self-join under primary-key constraints, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s (including a disproof and parameter-bound repair for `Lemma 8.3` noted in [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
@@ -7,14 +9,14 @@ Lean 4 formalization of the P / coNP-complete complexity dichotomy for consisten
 - **Title**: *A Dichotomy in the Complexity of Consistent Query Answering for Two Atom Queries With Self-Join*
 - **Author(s)**: Anantha Padmanabha, Luc Segoufin, Cristina Sirangelo
 - **Copyright**: Copyright © 2023 Anantha Padmanabha, Luc Segoufin, Cristina Sirangelo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.12059v1 (`arXiv:2309.12059v1`); DOI: https://doi.org/10.1145/3651137
+- **Source**: https://arxiv.org/abs/2309.12059v2 (`arXiv:2309.12059v2`); DOI: https://doi.org/10.1145/3651137
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2309.12059v1`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2309.12059v2`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-- **`Lemma 8.3` (`lem-k-minimal`, `main.tex:865-875`, `arXiv:2309.12059v1`)**: The literal hypothesis in `main.tex` asks for any $k \ge \kappa$ and any subset $K \subseteq r$ with $\mathrm{rkey}(a, r) \subseteq K$ and $|K| \le k$, concluding either $K \in \Delta_k(q, D)$ or the existence of a repair $r' \supseteq K$ with $q(r') \subsetneq q(r)$. When $k = \kappa$ and $|K| = \kappa$, this fails for a single-key schema ($l = 1$, $\kappa = 1$): for the two-way deterministic query $q = R(\underline{x}, y) \land R(\underline{y}, x)$ on the consistent two-fact database $D = \{a, b\} = \{R(\underline{0}, 1), R(\underline{1}, 0)\}$, $D$ contains no tripath, $r = D$ is the unique repair with $r \models q\{a, b\}$, and $K = \{a\}$ satisfies $\mathrm{rkey}(a, r) \subseteq K$ and $|K| = 1 \le \kappa$, yet $K \notin \Delta_1(q, D)$ (because a two-atom solution requires two facts) and no repair $r' \supseteq K$ has strictly fewer solutions.
+- **`Lemma 8.3` (`lem-k-minimal`, `main.tex:865-875`, `arXiv:2309.12059v2`)**: The literal hypothesis in `main.tex` asks for any $k \ge \kappa$ and any subset $K \subseteq r$ with $\mathrm{rkey}(a, r) \subseteq K$ and $|K| \le k$, concluding either $K \in \Delta_k(q, D)$ or the existence of a repair $r' \supseteq K$ with $q(r') \subsetneq q(r)$. When $k = \kappa$ and $|K| = \kappa$, this fails for a single-key schema ($l = 1$, $\kappa = 1$): for the two-way deterministic query $q = R(\underline{x}, y) \land R(\underline{y}, x)$ on the consistent two-fact database $D = \{a, b\} = \{R(\underline{0}, 1), R(\underline{1}, 0)\}$, $D$ contains no tripath, $r = D$ is the unique repair with $r \models q\{a, b\}$, and $K = \{a\}$ satisfies $\mathrm{rkey}(a, r) \subseteq K$ and $|K| = 1 \le \kappa$, yet $K \notin \Delta_1(q, D)$ (because a two-atom solution requires two facts) and no repair $r' \supseteq K$ has strictly fewer solutions.
   - **Compiling counterexample (standard Lean axioms):** `Papers.arxiv_2309_12059.lem_k_minimal_literal_false` (`Papers/arxiv_2309_12059/NoTripath.lean`).
   - **Repaired lemma and downstream results:** `Papers.arxiv_2309_12059.lem_k_minimal` establishes the claim with $k = 2^{2\kappa + 1} + \kappa - 1$ (`S.certBound`) and $|K| \le \kappa$ (`S.kappa`), which matches the value of $k$ used in `Proposition 8.2` (`lemma_k_minimal_or_tripath`), `Theorem 8.1` (`corollary_no_tripath_implies_cqk`), `Theorem 10.5` (`thm_no_fork_triangle_path`), and `Theorem 2.1` (`main_theorem`). All downstream results hold without modification.
 

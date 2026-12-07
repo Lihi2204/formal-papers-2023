@@ -1,13 +1,15 @@
-# Realizations of the Yang-Poisson Model on Canonical Phase Space (`arXiv:2307.09828v1`)
+# Realizations of the Yang-Poisson Model on Canonical Phase Space (`arXiv:2307.09828v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of S. Meljanac and S. Mignemi, *Realizations of the Yang-Poisson model on
-canonical phase space* (`arXiv:2307.09828v1`), proved under standard Lean axioms (`propext`,
+canonical phase space* (`arXiv:2307.09828v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies in the compiled source of S. Meljanac and
-S. Mignemi, *Realizations of the Yang-Poisson model on canonical phase space* (`arXiv:2307.09828v1`,
+S. Mignemi, *Realizations of the Yang-Poisson model on canonical phase space* (`arXiv:2307.09828v2`,
 `main.tex` up to `\end` at line 348), together with the formal counterexamples and repaired
 theorems proved in `Papers/arxiv_2307_09828/`.
 
@@ -106,7 +108,7 @@ theorems proved in `Papers/arxiv_2307_09828/`.
 - **Title**: *Realizations of the Yang-Poisson model on canonical phase space*
 - **Author(s)**: S. Meljanac, S. Mignemi
 - **Copyright**: Copyright © 2023 S. Meljanac, S. Mignemi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.09828 (`arXiv:2307.09828v1`); arXiv hep-th (2023)
+- **Source**: https://arxiv.org/abs/2307.09828 (`arXiv:2307.09828v2`); arXiv hep-th (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -114,7 +116,7 @@ theorems proved in `Papers/arxiv_2307_09828/`.
 ## Mathematical Scope
 
 All declarations live in `namespace Papers.arxiv_2307_09828` and are exported by
-`Papers/arxiv_2307_09828.lean`, covering Sections 1–5 and Appendices A–B of `arXiv:2307.09828v1`:
+`Papers/arxiv_2307_09828.lean`, covering Sections 1–5 and Appendices A–B of `arXiv:2307.09828v2`:
 
 - **`YangPoissonAlgebra.lean` (Section 1)**: `n`-dimensional Minkowski metric `diag(-1, 1, ..., 1)`,
   the `IsYangPoissonRealization` Poisson-bracket specification, the `(n + 1)(n + 2) / 2`-dimensional

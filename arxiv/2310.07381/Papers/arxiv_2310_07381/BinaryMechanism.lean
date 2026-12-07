@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonhard Grosse, Sara Saeidian, Tobias
-   Oechtering, "Extremal Mechanisms for Pointwise Maximal Leakage", arXiv:2310.07381 (v1),
-   https://arxiv.org/abs/2310.07381v1, DOI: https://doi.org/10.1109/TIFS.2024.3449556. Original
+   Oechtering, "Extremal Mechanisms for Pointwise Maximal Leakage", arXiv:2310.07381 (v3),
+   https://arxiv.org/abs/2310.07381v3, DOI: https://doi.org/10.1109/TIFS.2024.3449556. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Fin.VecNotation
 Closed-form optimal binary privacy mechanism $P^*_{Y|X}$ for binary input alphabets
 $\mathcal{X} = \{x_1, x_2\}$ across all privacy levels
 $0 \le \varepsilon \le \varepsilon_{\max}(P_X)$ and all sub-convex utility functions (Theorem 2,
-`thrm:binarymechanism`), for `arXiv:2310.07381v1` ("Extremal Mechanisms for Pointwise Maximal
+`thrm:binarymechanism`), for `arXiv:2310.07381v3` ("Extremal Mechanisms for Pointwise Maximal
 Leakage", Leonhard Grosse, Sara Saeidian, Tobias Oechtering, 2023; IEEE TIFS 2024, DOI
 `10.1109/TIFS.2024.3449556`).
 
@@ -42,7 +42,7 @@ Leakage", Leonhard Grosse, Sara Saeidian, Tobias Oechtering, 2023; IEEE TIFS 202
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2310.07381v1`):
+From `conference_101719.tex` (`arXiv:2310.07381v3`):
 
 - `sections/binary.tex`: `\label{thrm:binarymechanism}` and `\label{eq:binarymech}`
   (`binaryOptimalMechanism`, `binaryOptimalMechanism_mem_feasibleMechanismsN`,

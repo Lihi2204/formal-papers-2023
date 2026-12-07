@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jingcheng Lu and Eitan Tadmor, "Revisting high-resolution schemes with van Albada slope limiter",
-arXiv:2304.00437 (v1), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
+arXiv:2304.00437 (v2), https://arxiv.org/abs/2304.00437. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Taylor
 
 Formalization of the point-value second-order spatial accuracy analysis, local Taylor remainder
 infrastructure, and smooth-extremum behavior of the simplified van Albada limiter from Sections 1
-and 3.1 of Lu and Tadmor (arXiv:2304.00437v1):
+and 3.1 of Lu and Tadmor (arXiv:2304.00437v2):
 
 1. **Point-value and cell-average van Albada numerical derivatives**: point-value reconstruction
    `vaPointDeriv`, centered cell average `cellAvgCentered`, cell-average reconstruction
@@ -68,7 +68,7 @@ and 3.1 of Lu and Tadmor (arXiv:2304.00437v1):
 
 ## Source correspondence
 
-Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v1):
+Corresponds to `Lu+Tadmor-VA_limiter-r.tex` (arXiv:2304.00437v2):
 - Section 1 and Section 3.1: `vaPointDeriv`, `vaPointDeriv_isBigO_cube`,
   `vanAlbadaEps_sub_vanAlbada_isBigO_cube`, `vaPointDerivEps_isBigO_cube`,
   `vaPointDeriv_second_order`, `musclLinearPoly_point_error_bound`,

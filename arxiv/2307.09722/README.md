@@ -1,5 +1,7 @@
 # Extension of Switch Point Algorithm to Boundary-Value Problems (`arXiv:2307.09722v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of William W. Hager's paper *Extension of Switch Point Algorithm to Boundary-Value Problems* (`arXiv:2307.09722v1`), establishing quantitative nonlinear root existence, terminal-constraint stability, two-mode and general multi-switch stability, and the Hamiltonian-jump formula for the derivative of the terminal cost with respect to every switch point, all verified under standard Lean axioms.
 
 ## Source & Attribution

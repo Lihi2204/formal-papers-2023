@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Szilárd Gy. Révész, "Kahane's upper density and syndetic sets in LCA groups",
-arXiv:2309.06088 (v1), https://arxiv.org/abs/2309.06088v1. Original paper copyright (c) 2023
+arXiv:2309.06088 (v2), https://arxiv.org/abs/2309.06088v2. Original paper copyright (c) 2023
 the author, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -73,16 +73,16 @@ This module formalizes the foundational definitions and basic properties from Sz
     `Papers.arxiv_2309_06088.isCompactAddSyndetic_iff_exists_isCompact_iUnion_vadd`.
   - Section 4 (family $\mathcal{B}_0$): `Papers.arxiv_2309_06088.IsPrecompactOpen` and its
     topological and measure API.
-  - `\label{def:compactdensity}`, `\label{CLdensity}`:
+  - `Definition 2` (`def:compactdensity`), `Eq. (7)` (`CLdensity`):
     `Papers.arxiv_2309_06088.auud`, `Papers.arxiv_2309_06088.auudSet`,
     `Papers.arxiv_2309_06088.auudCount`.
-  - `\label{finitedensity}`, `\label{FLdensity}`:
+  - `Definition 3` (`finitedensity`), `Eq. (12)` (`FLdensity`):
     `Papers.arxiv_2309_06088.finAuud`, `Papers.arxiv_2309_06088.finAuudSet`,
     `Papers.arxiv_2309_06088.finAuudCount`.
-  - `\label{prop:densitycompari}`, `\label{Fd-equivalance-gen}`:
+  - `Proposition 2` (`prop:densitycompari`), `Eq. (13)` (`Fd-equivalance-gen`):
     `Papers.arxiv_2309_06088.auud_le_finAuud`,
     `Papers.arxiv_2309_06088.finAuud_eq_auud_of_discreteTopology`.
-  - `\label{l:subadditivity}`: `Papers.arxiv_2309_06088.auud_add_le`,
+  - `Lemma 6` (`l:subadditivity`): `Papers.arxiv_2309_06088.auud_add_le`,
     `Papers.arxiv_2309_06088.auud_sum_le`,
     `Papers.arxiv_2309_06088.auud_restrict_biUnion_le`,
     `Papers.arxiv_2309_06088.auudSet_biUnion_le`,
@@ -93,7 +93,7 @@ This module formalizes the foundational definitions and basic properties from Sz
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06088
 
@@ -109,7 +109,7 @@ variable {G : Type*} [Add G] [TopologicalSpace G]
 /-- A subset $S \subseteq G$ of a topological additive magma is compactly syndetic if there exists
 a compact subset $K \subseteq G$ such that for every $g \in G$ there exists $k \in K$ with
 $g + k \in S$. -/
-def IsCompactAddSyndetic (S : Set G) : Prop :=
+@[expose] def IsCompactAddSyndetic (S : Set G) : Prop :=
   ∃ K : Set G, IsCompact K ∧ ∀ g : G, ∃ k ∈ K, g + k ∈ S
 
 /-- Definitional unfolding of `Papers.arxiv_2309_06088.IsCompactAddSyndetic`. -/
@@ -216,7 +216,7 @@ variable {G : Type*} [TopologicalSpace G]
 
 /-- A subset $V \subseteq G$ belongs to the family $\mathcal{B}_0$ of precompact open sets if it is
 open, nonempty, and has compact closure. -/
-def IsPrecompactOpen (V : Set G) : Prop :=
+@[expose] def IsPrecompactOpen (V : Set G) : Prop :=
   IsOpen V ∧ V.Nonempty ∧ IsCompact (closure V)
 
 /-- Definitional unfolding of `Papers.arxiv_2309_06088.IsPrecompactOpen`. -/
@@ -370,37 +370,37 @@ variable {G : Type*} [Add G] [TopologicalSpace G] [MeasurableSpace G]
 respect to a reference measure $\mu$:
 $$\overline{D}(\nu) := \inf_{\substack{C \Subset G \\ C \neq \emptyset}}
   \sup_{V \in \mathcal{B}_0} \frac{\nu(V)}{\mu(C + V)}.$$ -/
-noncomputable def auud (μ ν : Measure G) : ℝ≥0∞ :=
+@[expose] noncomputable def auud (μ ν : Measure G) : ℝ≥0∞ :=
   ⨅ (C : Set G) (_ : IsCompact C) (_ : C.Nonempty),
     ⨆ (V : Set G) (_ : IsPrecompactOpen V), ν V / μ (C + V)
 
 /-- The asymptotic uniform upper density $\overline{D}(A) := \overline{D}(\mu|_A)$ of a subset
 $A \subseteq G$ with respect to the restriction of $\mu$ to $A$. -/
-noncomputable def auudSet (μ : Measure G) (A : Set G) : ℝ≥0∞ :=
+@[expose] noncomputable def auudSet (μ : Measure G) (A : Set G) : ℝ≥0∞ :=
   auud μ (μ.restrict A)
 
 /-- The counting-measure asymptotic uniform upper density
 $\overline{D}^{\#}(S) := \overline{D}(\#|_{S})$ of a subset $S \subseteq G$ with respect to the
 reference measure $\mu$. -/
-noncomputable def auudCount (μ : Measure G) (S : Set G) : ℝ≥0∞ :=
+@[expose] noncomputable def auudCount (μ : Measure G) (S : Set G) : ℝ≥0∞ :=
   auud μ (Measure.count.restrict S)
 
 /-- The finite-set asymptotic uniform upper density $\overline{\Delta}(\nu)$ of a measure $\nu$
 with respect to a reference measure $\mu$:
 $$\overline{\Delta}(\nu) := \inf_{\substack{F \subseteq G \text{ finite} \\ F \neq \emptyset}}
   \sup_{V \in \mathcal{B}_0} \frac{\nu(V)}{\mu(F + V)}.$$ -/
-noncomputable def finAuud (μ ν : Measure G) : ℝ≥0∞ :=
+@[expose] noncomputable def finAuud (μ ν : Measure G) : ℝ≥0∞ :=
   ⨅ (F : Finset G) (_ : F.Nonempty),
     ⨆ (V : Set G) (_ : IsPrecompactOpen V), ν V / μ ((F : Set G) + V)
 
 /-- The finite-set asymptotic uniform upper density
 $\overline{\Delta}(A) := \overline{\Delta}(\mu|_A)$ of a subset $A \subseteq G$. -/
-noncomputable def finAuudSet (μ : Measure G) (A : Set G) : ℝ≥0∞ :=
+@[expose] noncomputable def finAuudSet (μ : Measure G) (A : Set G) : ℝ≥0∞ :=
   finAuud μ (μ.restrict A)
 
 /-- The finite-set counting-measure asymptotic uniform upper density
 $\overline{\Delta}^{\#}(S) := \overline{\Delta}(\#|_{S})$ of a subset $S \subseteq G$. -/
-noncomputable def finAuudCount (μ : Measure G) (S : Set G) : ℝ≥0∞ :=
+@[expose] noncomputable def finAuudCount (μ : Measure G) (S : Set G) : ℝ≥0∞ :=
   finAuud μ (Measure.count.restrict S)
 
 /-- Definitional unfolding of `Papers.arxiv_2309_06088.auud`. -/

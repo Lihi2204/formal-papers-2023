@@ -25,7 +25,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 Lean 4 formalization of Sections 4.1–4.2 (Eqs. (62), (64)–(74)) of Es'kin et al., *About optimal
 loss function for training physics-informed neural networks under respecting causality*
-(arXiv:2304.02282).
+(`arXiv:2304.02282v1`).
 
 ## Main declarations
 
@@ -34,17 +34,20 @@ loss function for training physics-informed neural networks under respecting cau
   `allenCahnResidual_zero`, `allenCahnResidual_one`,
   `allenCahnResidual_neg_one`, `allenCahnIC_neg_one_eq_one`,
   `deriv_allenCahnIC_neg_one`, `deriv_allenCahnIC_one`.
-- **Section 4.2 — Korteweg–de Vries & exact soliton (`\label{eq64}`–`\label{eq66}`)**:
+- **Section 4.2 — Korteweg–de Vries & exact soliton (Eqs. (64)–(66))**:
   `kdvResidual`, `kdvIC`, `periodic_kdvIC`,
   `isKdVSolution_iff_kdvResidual_eq_zero`, `kdvSolitonProfile`,
   `kdvResidual_solitonProfile`, `kdvResidual_solitonProfile_eq_zero_iff`,
   `kdvSoliton_eq_kdvSolitonProfile`, `kdvResidual_kdvSoliton_eq_zero`,
   `isKdVSolution_kdvSolitonProfile`, Zabusky–Kruskal specialization (`η = 1, μ = 0.022`).
-- **Section 4.2.1 — Distributional calculus for `U*` & Errata (`\label{eq67}`–`\label{eq73}`)**:
+- **Section 4.2.1 — Distributional calculus for `U*` & Discrepancies
+  (Eqs. (67)–(73))**:
   `piecewiseSpatialExt`, `distUStar`, `lineDerivOp_distUStar`,
   `lineDerivOp_two_distUStar`, `lineDerivOp_three_distUStar`,
+  `contDiff_deriv_of_top`, `contDiff_iteratedDeriv_two_of_top`,
   `lineDerivOp_three_distUStar_eq_eq68_leibniz`,
-  `lineDerivOp_half_sq_distUStar`, `eq70ThirdDerivDist`,
+  `lineDerivOp_half_sq_distUStar`, `lineDerivOp_half_sq_distUStar_sub_eq68`,
+  `eq68_burgers_jump_ne_half_sq_kdvIC`, `eq70ThirdDerivDist`,
   `lineDerivOp_three_distUStar_sub_eq70ThirdDerivDist`,
   `lineDerivOp_three_distUStar_eq_eq70_iff`,
   `eq68_ne_eq70_kdvIC_counterexample`,
@@ -55,24 +58,34 @@ loss function for training physics-informed neural networks under respecting cau
 
 ## Source correspondence
 
-- `\label{eq62}` (4.1): `allenCahnResidual`, `allenCahnIC`, `allenCahnResidual_zero`,
+- Eq. (62) (Sec. 4.1): `allenCahnResidual`, `allenCahnIC`, `allenCahnResidual_zero`,
   `allenCahnResidual_one`, `allenCahnResidual_neg_one`, `allenCahnIC_neg_one_eq_one`,
   `deriv_allenCahnIC_neg_one`, `deriv_allenCahnIC_one`.
-- `\label{eq64}`–`\label{eq66}` (4.2): `kdvResidual`, `kdvIC`, `periodic_kdvIC`,
+- Eqs. (64)–(66) (Sec. 4.2): `kdvResidual`, `kdvIC`, `periodic_kdvIC`,
   `kdvIC_neg_one_eq_one`, `deriv_kdvIC_neg_one`, `deriv_kdvIC_one`,
   `isKdVSolution_iff_kdvResidual_eq_zero`.
-- `\label{eq67}`–`\label{eq73}` (4.2.1): `piecewiseSpatialExt`, `distUStar`,
+- Eqs. (67)–(73) (Sec. 4.2.1): `piecewiseSpatialExt`, `distUStar`,
   `lineDerivOp_distUStar`, `lineDerivOp_two_distUStar`, `lineDerivOp_three_distUStar`,
   `lineDerivOp_three_distUStar_eq_eq68_leibniz`, `lineDerivOp_half_sq_distUStar`,
+  `lineDerivOp_half_sq_distUStar_sub_eq68`, `eq68_burgers_jump_ne_half_sq_kdvIC`,
   `eq70ThirdDerivDist`, `lineDerivOp_three_distUStar_sub_eq70ThirdDerivDist`,
   `lineDerivOp_three_distUStar_eq_eq70_iff`, `eq73_unshifted_cauchy_limit_counterexample`.
-- `\label{eq74}` (4.2.2): `kdvSolitonProfile`, `kdvResidual_solitonProfile`,
+- Eq. (74) (Sec. 4.2.2): `kdvSolitonProfile`, `kdvResidual_solitonProfile`,
   `kdvResidual_solitonProfile_eq_zero_iff`, `kdvSoliton_eq_kdvSolitonProfile`.
 
 ## Formalization Notes
 
-- **Eqs. (68)–(70) third-derivative reduction discrepancy (`\label{eq68}`–`\label{eq70}`,
-  lines 647–664 of `Eskin_PINN_2023.tex`)**: Eq. (68)'s
+- **Eq. (68) conservative Burgers flux vs. non-conservative product (Sec. 4.2.1, lines 645–646
+  and Eq. (72), line 677 of `Eskin_PINN_2023.tex`)**: for the discontinuous spatial extension
+  `U*`, the non-conservative product `U* ∂_x U*` pairs a jump discontinuity at `X₁, X₂` against
+  Dirac masses `(v X₁ - f₁) δ_{X₁} + (f₂ - v X₂) δ_{X₂}` and is undefined in `𝓓'(ℝ)`.
+  `lineDerivOp_half_sq_distUStar` formalizes the well-defined conservative Burgers flux
+  `(1 / 2) ∂_x ((U*)^2)` in `𝓓'(ℝ)`, yielding the Rankine–Hugoniot jump weights
+  `((v X₁ ^ 2 - f₁ ^ 2) / 2) δ_{X₁} + ((f₂ ^ 2 - v X₂ ^ 2) / 2) δ_{X₂}` consistent with
+  `χ(0) = 1 / 2`, rather than Eq. (68)'s printed `f₁ (v - f₁) δ_{X₁} + f₂ (v - f₂) δ_{X₂}`
+  (see `lineDerivOp_half_sq_distUStar_sub_eq68` and `eq68_burgers_jump_ne_half_sq_kdvIC`).
+- **Eqs. (68)–(70) third-derivative reduction discrepancy (Sec. 4.2.1, lines 647–664 of
+  `Eskin_PINN_2023.tex`)**: Eq. (68)'s
   smooth-multiplier form of `∂_x^3 U*` agrees identically with the exact distributional third
   derivative (`lineDerivOp_three_distUStar_eq_eq68_leibniz`), but passing from Eq. (68) to Eq. (70)
   via Eq. (69) omits the test-function derivatives, dropping `v'(X₁) δ'_{X₁} - v'(X₂) δ'_{X₂} +`
@@ -83,14 +96,14 @@ loss function for training physics-informed neural networks under respecting cau
   profile `cos(π x)` with zero exterior padding (`eq68_ne_eq70_kdvIC_counterexample`) and on
   Dirichlet-matched profiles with nonzero boundary slope
   (`eq68_ne_eq70_allenCahnIC_counterexample`).
-- **Eq. (73) unshifted spatial Cauchy kernel discrepancy (`\label{eq73}`, lines 685–686)**:
+- **Eq. (73) unshifted spatial Cauchy kernel discrepancy (Sec. 4.2.1, lines 685–686)**:
   the spatial Dirac approximation `lim_{(x, σ) → (X₁, 0)} σ / (x² + σ²)` omits the shift `x - X₁`
   in the denominator; whenever `X₁ ≠ 0` — in particular at the KdV left boundary `X₁ = -1` — this
   limit is `0` (`eq73_unshifted_cauchy_limit_counterexample`), whereas the shifted denominator
   `(x - X₁)² + σ²` evaluates at `x = X₁` to `σ⁻¹` and diverges to `+∞` as `σ → 0⁺`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_02282
 
@@ -117,23 +130,23 @@ def allenCahnResidual (u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
 /-- Definitional expansion of `allenCahnResidual`. -/
 theorem allenCahnResidual_def (u : ℝ → ℝ → ℝ) : allenCahnResidual u = fun t x ↦
     deriv (fun s ↦ u s x) t - (1 / 10000 : ℝ) * iteratedDeriv 2 (u t) x +
-      5 * (u t x) ^ 3 - 5 * u t x := rfl
+      5 * (u t x) ^ 3 - 5 * u t x := by rfl
 
 /-- Pointwise evaluation of `allenCahnResidual`. -/
 @[simp, grind =]
 theorem allenCahnResidual_apply (u : ℝ → ℝ → ℝ) (t x : ℝ) : allenCahnResidual u t x =
     deriv (fun s ↦ u s x) t - (1 / 10000 : ℝ) * iteratedDeriv 2 (u t) x +
-      5 * (u t x) ^ 3 - 5 * u t x := rfl
+      5 * (u t x) ^ 3 - 5 * u t x := by rfl
 
 /-- Initial condition for the Allen–Cahn benchmark: `x ↦ x^2 cos(π x)`. -/
 def allenCahnIC (x : ℝ) : ℝ := x ^ 2 * Real.cos (Real.pi * x)
 
 /-- Definitional expansion of `allenCahnIC`. -/
-theorem allenCahnIC_def : allenCahnIC = fun x ↦ x ^ 2 * Real.cos (Real.pi * x) := rfl
+theorem allenCahnIC_def : allenCahnIC = fun x ↦ x ^ 2 * Real.cos (Real.pi * x) := by rfl
 
 /-- Pointwise evaluation of `allenCahnIC`. -/
 @[simp, grind =]
-theorem allenCahnIC_apply (x : ℝ) : allenCahnIC x = x ^ 2 * Real.cos (Real.pi * x) := rfl
+theorem allenCahnIC_apply (x : ℝ) : allenCahnIC x = x ^ 2 * Real.cos (Real.pi * x) := by rfl
 
 /-- Allen–Cahn residual evaluated at a constant field `u ≡ c`. -/
 theorem allenCahnResidual_const (c t x : ℝ) :
@@ -234,22 +247,24 @@ def kdvResidual (η μ : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
 
 /-- Definitional expansion of `kdvResidual`. -/
 theorem kdvResidual_def (η μ : ℝ) (u : ℝ → ℝ → ℝ) : kdvResidual η μ u = fun t x ↦
-    deriv (fun s ↦ u s x) t + η * u t x * deriv (u t) x + μ ^ 2 * iteratedDeriv 3 (u t) x := rfl
+    deriv (fun s ↦ u s x) t + η * u t x * deriv (u t) x + μ ^ 2 * iteratedDeriv 3 (u t) x := by
+  rfl
 
 /-- Pointwise evaluation of `kdvResidual`. -/
 @[simp, grind =]
 theorem kdvResidual_apply (η μ : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) : kdvResidual η μ u t x =
-    deriv (fun s ↦ u s x) t + η * u t x * deriv (u t) x + μ ^ 2 * iteratedDeriv 3 (u t) x := rfl
+    deriv (fun s ↦ u s x) t + η * u t x * deriv (u t) x + μ ^ 2 * iteratedDeriv 3 (u t) x := by
+  rfl
 
 /-- Initial condition for the Korteweg–de Vries benchmark: `x ↦ cos(π x)`. -/
 def kdvIC (x : ℝ) : ℝ := Real.cos (Real.pi * x)
 
 /-- Definitional expansion of `kdvIC`. -/
-theorem kdvIC_def : kdvIC = fun x ↦ Real.cos (Real.pi * x) := rfl
+theorem kdvIC_def : kdvIC = fun x ↦ Real.cos (Real.pi * x) := by rfl
 
 /-- Pointwise evaluation of `kdvIC`. -/
 @[simp, grind =]
-theorem kdvIC_apply (x : ℝ) : kdvIC x = Real.cos (Real.pi * x) := rfl
+theorem kdvIC_apply (x : ℝ) : kdvIC x = Real.cos (Real.pi * x) := by rfl
 
 /-- `kdvIC` is spatially `2`-periodic on `ℝ`. -/
 theorem periodic_kdvIC : Function.Periodic kdvIC 2 := fun x ↦ by
@@ -305,12 +320,12 @@ def kdvSolitonProfile (a b c d : ℝ) (x t : ℝ) : ℝ :=
 
 /-- Definitional expansion of `kdvSolitonProfile`. -/
 theorem kdvSolitonProfile_def (a b c d : ℝ) :
-    kdvSolitonProfile a b c d = fun x t ↦ c * (Real.cosh (a * x - b * t - d))⁻¹ ^ 2 := rfl
+    kdvSolitonProfile a b c d = fun x t ↦ c * (Real.cosh (a * x - b * t - d))⁻¹ ^ 2 := by rfl
 
 /-- Pointwise evaluation of `kdvSolitonProfile`. -/
 @[simp, grind =]
 theorem kdvSolitonProfile_apply (a b c d x t : ℝ) :
-    kdvSolitonProfile a b c d x t = c * (Real.cosh (a * x - b * t - d))⁻¹ ^ 2 := rfl
+    kdvSolitonProfile a b c d x t = c * (Real.cosh (a * x - b * t - d))⁻¹ ^ 2 := by rfl
 
 private lemma hasDerivAt_inv_cosh_sq_local (z : ℝ) :
     HasDerivAt (fun y ↦ (Real.cosh y)⁻¹ ^ 2) (-2 * Real.tanh z * (Real.cosh z)⁻¹ ^ 2) z :=
@@ -478,13 +493,13 @@ def piecewiseSpatialExt (v : ℝ → ℝ) (f₁ f₂ X₁ X₂ : ℝ) (x : ℝ) 
 /-- Definitional expansion of `piecewiseSpatialExt`. -/
 theorem piecewiseSpatialExt_def (v : ℝ → ℝ) (f₁ f₂ X₁ X₂ : ℝ) :
     piecewiseSpatialExt v f₁ f₂ X₁ X₂ =
-      fun x ↦ if x < X₁ then f₁ else if x ≤ X₂ then v x else f₂ := rfl
+      fun x ↦ if x < X₁ then f₁ else if x ≤ X₂ then v x else f₂ := by rfl
 
 /-- Pointwise evaluation of `piecewiseSpatialExt`. -/
 @[simp, grind =]
 theorem piecewiseSpatialExt_apply (v : ℝ → ℝ) (f₁ f₂ X₁ X₂ x : ℝ) :
     piecewiseSpatialExt v f₁ f₂ X₁ X₂ x =
-      if x < X₁ then f₁ else if x ≤ X₂ then v x else f₂ := rfl
+      if x < X₁ then f₁ else if x ≤ X₂ then v x else f₂ := by rfl
 
 /-- Left exterior branch of `piecewiseSpatialExt`: for `x < X₁`, `U*(x) = f₁`. -/
 theorem piecewiseSpatialExt_of_lt (v : ℝ → ℝ) (f₁ f₂ : ℝ) {X₁ X₂ x : ℝ} (hx : x < X₁) :
@@ -603,7 +618,7 @@ private lemma lineDerivOp_ofFun_indicator_Ioo {w : ℝ → ℝ} (hw : ContDiff �
     integral_indicator measurableSet_Ioo, neg_integral_Ioo_deriv_mul hw hX φ]
   simp only [smul_eq_mul]
 
-/-- **First-order distributional derivative of `distUStar`** (`\label{eq67}`–`\label{eq68}`):
+/-- **First-order distributional derivative of `distUStar`** (Eqs. (67)–(68)):
 for `v ∈ C¹(ℝ)` and `X₁ < X₂`,
 `∂_1 distUStar = ofFun (1_{(X₁, X₂)} * v') + (v X₁ - f₁) • δ_{X₁} + (f₂ - v X₂) • δ_{X₂}`. -/
 theorem lineDerivOp_distUStar {v : ℝ → ℝ} (hv : ContDiff ℝ 1 v) (f₁ f₂ : ℝ)
@@ -668,7 +683,7 @@ theorem lineDerivOp_distUStar {v : ℝ → ℝ} (hv : ContDiff ℝ 1 v) (f₁ f�
   rw [hlhs_congr, ← hsplit1, hIic, hsplit2, hIoc_eq, hIoi2_eq, hrhs_int]
   simp only [smul_eq_mul]; linarith
 
-/-- **Second-order distributional derivative of `distUStar`** (`\label{eq67}`–`\label{eq68}`):
+/-- **Second-order distributional derivative of `distUStar`** (Eqs. (67)–(68)):
 for `v ∈ C²(ℝ)` and `X₁ < X₂`,
 `∂_1^[2] distUStar = ofFun (1_{(X₁, X₂)} * v'') + v'(X₁) • δ_{X₁} - v'(X₂) • δ_{X₂} +`
 `(v X₁ - f₁) • δ'_{X₁} + (f₂ - v X₂) • δ'_{X₂}`. -/
@@ -693,7 +708,7 @@ theorem lineDerivOp_two_distUStar {v : ℝ → ℝ} (hv : ContDiff ℝ 2 v) (f�
     lineDerivOp_ofFun_indicator_Ioo hdv hX, hd2_eq]
   simp only [← Distribution.lineDerivOp_one_deltaDeriv, Distribution.deltaDeriv_zero]
 
-/-- **Third-order distributional derivative of `distUStar`** (`\label{eq67}`–`\label{eq68}`):
+/-- **Third-order distributional derivative of `distUStar`** (Eqs. (67)–(68)):
 for `v ∈ C³(ℝ)` and `X₁ < X₂`,
 `∂_1^[3] distUStar = ofFun (1_{(X₁, X₂)} * v''') + v''(X₁) • δ_{X₁} - v''(X₂) • δ_{X₂} +`
 `v'(X₁) • δ'_{X₁} - v'(X₂) • δ'_{X₂} + (v X₁ - f₁) • δ''_{X₁} + (f₂ - v X₂) • δ''_{X₂}`. -/
@@ -836,9 +851,62 @@ theorem lineDerivOp_half_sq_distUStar {v : ℝ → ℝ} (hv : ContDiff ℝ 1 v) 
     show w X₁ - (1 / 2 : ℝ) * f₁ ^ 2 = (v X₁ ^ 2 - f₁ ^ 2) / 2 by dsimp [w]; ring,
     show (1 / 2 : ℝ) * f₂ ^ 2 - w X₂ = (f₂ ^ 2 - v X₂ ^ 2) / 2 by dsimp [w]; ring]
 
+/-- Exact jump discrepancy between the conservative Burgers flux `(1 / 2) ∂_x ((U*)^2)` and
+Eq. (68)'s printed boundary-jump terms `f₁ (v - f₁) δ_{X₁} + f₂ (v - f₂) δ_{X₂}`. -/
+theorem lineDerivOp_half_sq_distUStar_sub_eq68 {v : ℝ → ℝ} (hv : ContDiff ℝ 1 v) (f₁ f₂ : ℝ)
+    {X₁ X₂ : ℝ} (hX : X₁ < X₂) :
+    (1 / 2 : ℝ) •
+        ∂_{(1 : ℝ)} (Distribution.ofFun (⊤ : Opens ℝ)
+          (fun x ↦ piecewiseSpatialExt v f₁ f₂ X₁ X₂ x ^ 2) volume ⊤) -
+      (Distribution.ofFun (⊤ : Opens ℝ)
+          (Set.indicator (Set.Ioo X₁ X₂) (fun x ↦ v x * deriv v x)) volume ⊤ +
+        (f₁ * (v X₁ - f₁)) • Distribution.delta X₁ +
+        (f₂ * (v X₂ - f₂)) • Distribution.delta X₂) =
+      ((v X₁ - f₁) ^ 2 / 2) • Distribution.delta X₁ -
+        ((v X₂ - f₂) * (v X₂ + 3 * f₂) / 2) • Distribution.delta X₂ := by
+  rw [lineDerivOp_half_sq_distUStar hv f₁ f₂ hX]
+  ext φ
+  simp only [sub_apply, add_apply, smul_apply, smul_eq_mul]
+  ring
+
+/-- Counterexample on the paper's KdV initial profile `kdvIC` (`X₁ = -1`, `X₂ = 1`, `f₁ = f₂ = 0`)
+showing that the conservative Burgers flux `(1 / 2) ∂_x ((U*)^2)` differs strictly from Eq. (68)'s
+printed `f₁ (v - f₁) δ_{X₁} + f₂ (v - f₂) δ_{X₂}` jump terms. -/
+theorem eq68_burgers_jump_ne_half_sq_kdvIC :
+    (1 / 2 : ℝ) •
+        ∂_{(1 : ℝ)} (Distribution.ofFun (⊤ : Opens ℝ)
+          (fun x ↦ piecewiseSpatialExt kdvIC 0 0 (-1) 1 x ^ 2) volume ⊤) ≠
+      Distribution.ofFun (⊤ : Opens ℝ)
+          (Set.indicator (Set.Ioo (-1) 1) (fun x ↦ kdvIC x * deriv kdvIC x)) volume ⊤ +
+        ((0 : ℝ) * (kdvIC (-1) - 0)) • Distribution.delta (-1) +
+        ((0 : ℝ) * (kdvIC 1 - 0)) • Distribution.delta 1 := by
+  intro heq
+  have hsub := sub_eq_zero.mpr heq
+  rw [lineDerivOp_half_sq_distUStar_sub_eq68 (contDiff_kdvIC (n := 1)) 0 0
+    (by norm_num : (-1 : ℝ) < 1)] at hsub
+  let Ω₁ : Opens ℝ := ⟨Set.Iio 1, isOpen_Iio⟩
+  have hR := congrArg (Distribution.restrictCLM (Ω' := Ω₁)) hsub
+  have hdel : ∀ a : ℝ, (Distribution.restrictCLM (Distribution.delta a : 𝓓'((⊤ : Opens ℝ), ℝ)) :
+      𝓓'(Ω₁, ℝ)) = Distribution.delta a := fun a ↦ by
+    ext φ
+    rw [Distribution.restrictCLM_apply, Distribution.delta_apply, Distribution.delta_apply]
+    simp [TestFunction.monoCLM_apply]
+  rw [map_zero, map_sub, map_smul, map_smul, hdel (-1), hdel 1,
+    Distribution.delta_eq_zero_of_notMem (Ω := Ω₁) (x := 1) (by simp [Ω₁]),
+    smul_zero, sub_zero] at hR
+  have hli := (linearIndependent_iff'.mp
+    (Distribution.linearIndependent_deltaDeriv (Ω := Ω₁) (a := (-1 : ℝ)) (by simp [Ω₁])))
+    ({0} : Finset ℕ) (fun _ ↦ (kdvIC (-1) - 0) ^ 2 / 2)
+  have hsum : ∑ k ∈ ({0} : Finset ℕ),
+      ((kdvIC (-1) - 0) ^ 2 / 2) • (Distribution.deltaDeriv (-1) k : 𝓓'(Ω₁, ℝ)) = 0 := by
+    simpa [Distribution.deltaDeriv_zero] using hR
+  have hc := hli hsum 0 (by simp)
+  rw [kdvIC_neg_one] at hc
+  norm_num at hc
+
 /-! ### 4. Verified Erratum 1: Eq. (68) → Eq. (70) Discrepancy -/
 
-/-- Simplified third-derivative distribution printed in Eq. (70) (`\label{eq70}`, line 663):
+/-- Simplified third-derivative distribution printed in Eq. (70) (Sec. 4.2.1, line 663):
 `ofFun (1_{(X₁, X₂)} * v''') + v''(X₁) • δ_{X₁} - v''(X₂) • δ_{X₂}`. -/
 def eq70ThirdDerivDist (v : ℝ → ℝ) (X₁ X₂ : ℝ) : 𝓓'((⊤ : Opens ℝ), ℝ) :=
   Distribution.ofFun (⊤ : Opens ℝ)
@@ -851,7 +919,7 @@ theorem eq70ThirdDerivDist_def (v : ℝ → ℝ) (X₁ X₂ : ℝ) : eq70ThirdDe
     Distribution.ofFun (⊤ : Opens ℝ) (Set.indicator (Set.Ioo X₁ X₂) (iteratedDeriv 3 v))
         volume ⊤ +
       iteratedDeriv 2 v X₁ • Distribution.delta X₁ -
-      iteratedDeriv 2 v X₂ • Distribution.delta X₂ := rfl
+      iteratedDeriv 2 v X₂ • Distribution.delta X₂ := by rfl
 
 /-- Pointwise evaluation of `eq70ThirdDerivDist` for `C³` profiles `v`. -/
 @[simp, grind =]
@@ -956,10 +1024,10 @@ theorem eq68_ne_eq70_allenCahnIC_counterexample :
     (-1) (-1) (by norm_num : (-1 : ℝ) < 1)).mp heq).2.2.1
   rw [deriv_allenCahnIC_neg_one] at h0; norm_num at h0
 
-/-! ### 5. Verified Erratum 2: Eq. (73) Unshifted Spatial Cauchy Kernel -/
+/-! ### 5. Eq. (73) Unshifted Spatial Cauchy Kernel Discrepancy -/
 
 /-- Whenever `X₁ ≠ 0`, the unshifted spatial Cauchy expression `σ / (x^2 + σ^2)` printed in
-`\label{eq73}` (lines 685–686) tends to `0` as `(x, σ) → (X₁, 0)` rather than approximating
+Eq. (73) (lines 685–686) tends to `0` as `(x, σ) → (X₁, 0)` rather than approximating
 `δ(x - X₁)`. -/
 theorem tendsto_unshifted_cauchy_of_ne_zero {X₁ : ℝ} (hX : X₁ ≠ 0) :
     Tendsto (fun p : ℝ × ℝ ↦ p.2 / (p.1 ^ 2 + p.2 ^ 2)) (𝓝 (X₁, (0 : ℝ))) (𝓝 0) := by
@@ -982,7 +1050,7 @@ theorem tendsto_shifted_cauchy_self_atTop (X₁ : ℝ) :
   tendsto_inv_nhdsGT_zero.congr'
     (Eventually.mono self_mem_nhdsWithin fun _ (hσ : 0 < _) ↦ (shifted_cauchy_self X₁ hσ.ne').symm)
 
-/-- Counterexample for Eq. (73) (`\label{eq73}`, lines 685–686) at the KdV left endpoint
+/-- Counterexample for Eq. (73) (Sec. 4.2.1, lines 685–686) at the KdV left endpoint
 `X₁ = -1`: the printed unshifted quotient `σ / (x^2 + σ^2)` tends to `0` as `(x, σ) → (-1, 0)`,
 whereas the properly shifted quotient `σ / ((x - X₁)^2 + σ^2)` equals `σ⁻¹` at `x = -1` and
 diverges to `+∞` as `σ → 0⁺`. -/

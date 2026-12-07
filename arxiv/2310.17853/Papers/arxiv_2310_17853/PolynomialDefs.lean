@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Rahman polynomials",
-   arXiv:2310.17853 (arXiv:2310.17853v1), https://arxiv.org/abs/2310.17853, DOI:
+   arXiv:2310.17853 (arXiv:2310.17853v2), https://arxiv.org/abs/2310.17853, DOI:
    https://doi.org/10.1007/s11139-024-00966-8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ public import Papers.arxiv_2310_17853.Defs
 Definitions and API lemmas for the terminating $(n+1, 2n+2)$ Aomoto--Gelfand hypergeometric
 polynomials, their canonical `MvPolynomial` lift, Mizukawa's generating function, characteristic
 matrices, system parameter matrices, and multiplicative spectrum in Ryu Sasaki, *Rahman
-polynomials*, `arXiv:2310.17853v1`, formalized under standard Lean axioms.
+polynomials*, `arXiv:2310.17853v2`, formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ polynomials*, `arXiv:2310.17853v1`, formalized under standard Lean axioms.
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2310.17853v1`):
+Source file: `main.tex` (`arXiv:2310.17853v2`):
 
 - `\label{Pm}`, `\label{aurel}` (`main.tex:479-514`, `899-900`):
   `natMatrixSimplex`, `rahmanHypergeom`, `rahmanMvPoly`, `eval_rahmanMvPoly`, `genCoeffMatrix`,

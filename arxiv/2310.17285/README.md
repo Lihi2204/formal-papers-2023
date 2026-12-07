@@ -1,15 +1,17 @@
-# Mixed-Integer Linearity in Nonlinear Optimization: A Trust Region Approach (`arXiv:2310.17285v1`)
+# Mixed-Integer Linearity in Nonlinear Optimization: A Trust Region Approach (`arXiv:2310.17285v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Alberto De Marchi, *Mixed-integer linearity in nonlinear optimization: a
-trust region approach* (`arXiv:2310.17285v1`), carried out under standard Lean axioms (`propext`,
+trust region approach* (`arXiv:2310.17285v3`), carried out under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Reference: Alberto De Marchi, *Mixed-integer linearity in nonlinear optimization: a trust region
-approach*, `arXiv:2310.17285v1` (`manuscript.tex`).
+approach*, `arXiv:2310.17285v3` (`manuscript.tex`).
 
-Four compiled statements in `arXiv:2310.17285v1` require boundary or radius-update hypotheses in
+Four compiled statements in `arXiv:2310.17285v3` require boundary or radius-update hypotheses in
 the mixed-integer or nonconvex setting. Each discrepancy is documented below with a compiling
 counterexample and explicit disproof under all standing hypotheses (`TauCeti.IsConvexPolyhedron`,
 `(A1)`–`(A3)`) in [`Papers/arxiv-2310.17285/ErrataCounterexamples.lean`](Papers/arxiv_2310_17285/ErrataCounterexamples.lean)
@@ -153,7 +155,7 @@ and a sharp amended formulation in the main modules.
 - **Title**: *Mixed-integer linearity in nonlinear optimization: a trust region approach*
 - **Author(s)**: Alberto De Marchi
 - **Copyright**: Copyright © 2023 Alberto De Marchi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.17285 (`arXiv:2310.17285v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2310.17285 (`arXiv:2310.17285v3`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -174,7 +176,7 @@ and a sharp amended formulation in the main modules.
   the purely continuous case), finite $\varepsilon$-critical termination, the Section 2.2
   complementarity analysis, non-vacuity witnesses, and the Section 4 mixed-integer nonlinear
   problem formulations and big-M equivalences are formalized.
-- **Compiled-source statement refinements**: Four compiled statements in `arXiv:2310.17285v1`
+- **Compiled-source statement refinements**: Four compiled statements in `arXiv:2310.17285v3`
   require boundary or radius-update hypotheses in the mixed-integer or nonconvex setting (local
   radius restriction in the criticality sandwich inequality when $\mathcal{I} \neq \emptyset$,
   convexity of $\Omega$ in Lemma 3.2, the boundary case $(\nabla f)_2 = 0$ in the

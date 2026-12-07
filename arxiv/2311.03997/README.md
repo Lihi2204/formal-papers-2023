@@ -1,5 +1,7 @@
 # On a Conjecture of Ramírez Alfonsín and Skałba III
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization under standard Lean axioms of Yuchen Ding and Takao Komatsu,
 *On a conjecture of Ramírez Alfonsín and Skałba III* (`arXiv:2311.03997v1`).
 

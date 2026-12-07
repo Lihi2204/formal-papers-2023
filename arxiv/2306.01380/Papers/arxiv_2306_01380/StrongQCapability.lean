@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emzar Khmaladze, Manuel Ladra, "$q$-crossed
-   modules and $q$-capability of Lie algebras", arXiv:2306.01380v2,
-   https://arxiv.org/abs/2306.01380v2, DOI: https://doi.org/10.1142/s0219498825501233. Original
+   modules and $q$-capability of Lie algebras", arXiv:2306.01380v1,
+   https://arxiv.org/abs/2306.01380v1, DOI: https://doi.org/10.1142/s0219498825501233. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

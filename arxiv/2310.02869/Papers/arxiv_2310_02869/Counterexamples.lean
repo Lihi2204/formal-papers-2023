@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amartya Mukherjee, Ruikun Zhou, Haocheng
    Chang, Jun Liu, "Harmonic Control Lyapunov Barrier Functions for Constrained Optimal Control
-   with Reach-Avoid Specifications", arXiv:2310.02869 (v1), https://arxiv.org/abs/2310.02869.
+   with Reach-Avoid Specifications", arXiv:2310.02869 (v2), https://arxiv.org/abs/2310.02869.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,7 @@ module
 -/
 
 public import Mathlib.Basic.Real.Sign
-public import Papers.arxiv_2310_02869.HarmonicCLBF
+public import Papers.arxiv_2310_02869.ExamplesAndSystems
 
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -20,7 +20,7 @@ import TauCeti.Analysis.InnerProductSpace.Harmonic.LogNorm
 import TauCeti.Analysis.InnerProductSpace.NormPow
 
 /-!
-# Counterexamples and Sharpness Witnesses for `arXiv:2310.02869v1`
+# Counterexamples and Sharpness Witnesses for `arXiv:2310.02869v2`
 
 Executable counterexamples and sharpness witnesses documenting the source discrepancies identified
 in `root.tex` (for `README.md#formalization-notes`). All proofs
@@ -66,6 +66,13 @@ use only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `Papers.arxiv_2310_02869.carRobot_paperFormula_violates_upper_bound`:
   the printed steering-rate formula (`root.tex` line 670) violates the CarRobot control
   constraint $|v| \le |w| \le 1$.
+* `Papers.arxiv_2310_02869.problem1Goal_not_isReachAvoidPartition`,
+  `Papers.arxiv_2310_02869.problem2Goal_not_isReachAvoidPartition`,
+  `Papers.arxiv_2310_02869.quad2dGoal_not_isReachAvoidPartition`,
+  `Papers.arxiv_2310_02869.quad2d_not_exists_isHarmonicCLBFWith`:
+  Section 4's printed closed goal rectangles (`root.tex` lines 390, 479, 537) violate Section 2's
+  `IsOpen SGoal` requirement, and in the 2D Quadrotor benchmark `quad2dGoal` ($= \overline{
+  \mathrm{quad2dGoalOpen}}$) overlaps `quad2dUnsafe`.
 -/
 
 public section
@@ -1013,7 +1020,7 @@ theorem carRobot_paperFormula_violates_lower_bound :
       ¬ (|-Real.sign ((-1 : ℝ) * Real.cos 0 + 1 * Real.sin 0)| ≤ |carRobotPaperW (-1) 1 0 1|) := by
   have hs1 : Real.sign (-1 : ℝ) = -1 := Real.sign_of_neg (by norm_num)
   have hw : carRobotPaperW (-1) 1 0 1 = 0 := by
-    simp [carRobotPaperW_apply, hs1]
+    simp [carRobotPaperW_def, hs1]
   refine ⟨?_, ?_, ?_⟩
   · simp [hs1]
   · rw [hw, abs_zero]
@@ -1028,7 +1035,7 @@ theorem carRobot_paperFormula_violates_upper_bound :
       ¬ (|carRobotPaperW (-1) 1 0 (-1)| ≤ 1) := by
   have hs1 : Real.sign (-1 : ℝ) = -1 := Real.sign_of_neg (by norm_num)
   have hw : carRobotPaperW (-1) 1 0 (-1) = 2 := by
-    simp [carRobotPaperW_apply, hs1]
+    simp [carRobotPaperW_def, hs1]
     norm_num
   refine ⟨?_, ?_⟩
   · rw [hw]
@@ -1037,6 +1044,92 @@ theorem carRobot_paperFormula_violates_upper_bound :
     norm_num
 
 end CarRobotFormula
+
+section Section4BenchmarkDiscrepancies
+
+private lemma not_isOpen_closedRect2 {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
+    ¬ IsOpen (closedRect2 a b c d) := by
+  intro hopen
+  have hmem : WithLp.toLp 2 ![a, c] ∈ closedRect2 a b c d := by
+    refine ⟨⟨le_rfl, hab⟩, ⟨le_rfl, hcd⟩⟩
+  have hint : WithLp.toLp 2 ![a, c] ∈ interior (closedRect2 a b c d) := by
+    rwa [hopen.interior_eq]
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hint)
+  have hsingle0 : ‖(EuclideanSpace.single (0 : Fin 2) (1 : ℝ))‖ = 1 := by simp
+  have hpt : WithLp.toLp 2 ![a, c] - (r / 2) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) ∈
+      closedRect2 a b c d := by
+    refine hball ?_
+    rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul, hsingle0, mul_one,
+      Real.norm_of_nonneg (by positivity)]
+    linarith
+  have ha : a ≤ a - r / 2 := by simpa using hpt.1.1
+  linarith
+
+/-- **Section 4 benchmark discrepancy (Problem I closed goal rectangle)**: the literally printed
+goal set `problem1Goal = [-0.1, 0.1]^2` (`root.tex` line 390) is not open and therefore does not
+satisfy Section 2's standing `IsOpen SGoal` requirement in `IsReachAvoidPartition`. -/
+theorem problem1Goal_not_isReachAvoidPartition :
+    ¬ IsReachAvoidPartition problem1State problem1Goal problem1Unsafe := by
+  intro hpart
+  exact not_isOpen_closedRect2 (by norm_num : (-0.1 : ℝ) ≤ 0.1) (by norm_num : (-0.1 : ℝ) ≤ 0.1)
+    hpart.isOpen_goal
+
+/-- **Section 4 benchmark discrepancy (Problem II closed goal rectangle)**: the literally printed
+goal set `problem2Goal = [-0.1, 0.1]^2` (`root.tex` line 479) is not open and therefore does not
+satisfy Section 2's standing `IsOpen SGoal` requirement in `IsReachAvoidPartition`. -/
+theorem problem2Goal_not_isReachAvoidPartition :
+    ¬ IsReachAvoidPartition problem2State problem2Goal problem2Unsafe := by
+  intro hpart
+  exact not_isOpen_closedRect2 (by norm_num : (-0.1 : ℝ) ≤ 0.1) (by norm_num : (-0.1 : ℝ) ≤ 0.1)
+    hpart.isOpen_goal
+
+/-- **Section 4 benchmark discrepancy (2D Quadrotor closed goal rectangle)**: the literally printed
+goal set `quad2dGoal = [-1, 0.5] × [0.25, 0.75]` (`root.tex` line 537) is not open and therefore
+does not satisfy Section 2's standing `IsOpen SGoal` requirement in `IsReachAvoidPartition`. -/
+theorem quad2dGoal_not_isReachAvoidPartition :
+    ¬ IsReachAvoidPartition quad2dState quad2dGoal quad2dUnsafe := by
+  intro hpart
+  exact not_isOpen_closedRect2 (by norm_num : (-1 : ℝ) ≤ 0.5) (by norm_num : (0.25 : ℝ) ≤ 0.75)
+    hpart.isOpen_goal
+
+/-- **2D Quadrotor boundary overlap**: the printed closed goal rectangle
+`quad2dGoal = [-1, 0.5] × [0.25, 0.75]` (`root.tex` line 537) overlaps `quad2dUnsafe` (for
+instance, at `(0, 0.25) ∈ quad2dGoal ∩ C₈`). -/
+theorem quad2dGoal_not_disjoint_unsafe : ¬ Disjoint quad2dGoal quad2dUnsafe := by
+  intro hdisj
+  let p : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 0.25]
+  have hpG : p ∈ quad2dGoal := by
+    rw [quad2dGoal_def, closedRect2_def]
+    simp only [mem_ofPred_eq, mem_Icc, p]
+    norm_num
+  have hpU : p ∈ quad2dUnsafe := by
+    rw [quad2dUnsafe_def]
+    refine Or.inl (Or.inr ?_)
+    rw [quad2dObstacle2_def, closedRect2_def]
+    simp only [mem_ofPred_eq, mem_Icc, p]
+    norm_num
+  exact Set.disjoint_left.mp hdisj hpG hpU
+
+/-- Because `closure quad2dGoalOpen = quad2dGoal` meets `quad2dUnsafe`, no continuous harmonic
+CLBF exists on `(quad2dState, quad2dGoalOpen, quad2dUnsafe)` (even after replacing `quad2dGoal`
+by its open interior `quad2dGoalOpen`). -/
+theorem quad2d_not_exists_isHarmonicCLBFWith :
+    ¬ ∃ V c, IsHarmonicCLBFWith quad2dState quad2dGoalOpen quad2dUnsafe V c := by
+  rintro ⟨V, c, hV⟩
+  have hdisj : Disjoint (closure quad2dGoalOpen) quad2dUnsafe := hV.disjoint_closure_goal_unsafe
+  rw [closure_quad2dGoalOpen] at hdisj
+  exact quad2dGoal_not_disjoint_unsafe hdisj
+
+/-- Because the printed closed goal set `quad2dGoal` meets `quad2dUnsafe`, no CLBF exists for
+`(quad2dState, quad2dGoal, quad2dUnsafe)`. -/
+theorem quad2d_not_exists_isCLBF {F : Type*}
+    (f : EuclideanSpace ℝ (Fin 2) → F → EuclideanSpace ℝ (Fin 2)) (U : Set F)
+    (V : EuclideanSpace ℝ (Fin 2) → ℝ) :
+    ¬ IsCLBF quad2dState quad2dGoal quad2dUnsafe f U V := by
+  rintro ⟨c, lam, hV⟩
+  exact quad2dGoal_not_disjoint_unsafe hV.disjoint_goal_unsafe
+
+end Section4BenchmarkDiscrepancies
 
 end Papers.arxiv_2310_02869
 

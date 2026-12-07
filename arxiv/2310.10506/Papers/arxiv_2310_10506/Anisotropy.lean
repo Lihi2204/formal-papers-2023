@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yayu Guo, Mejdi Azaïez, and Chuanju Xu,
 "An efficient numerical method for the anisotropic phase field dendritic crystal growth model",
-arXiv:2310.10506 (v11), https://arxiv.org/abs/2310.10506.
+arXiv:2310.10506 (v1), https://arxiv.org/abs/2310.10506.
 Original paper copyright (c) 2023 Yayu Guo, Mejdi Azaïez, and Chuanju Xu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 This file formalizes the continuum nonlinearities and anisotropic surface-energy calculus from
 Section 2 of Yayu Guo, Mejdi Azaïez, and Chuanju Xu, *"An efficient numerical method for the
-anisotropic phase field dendritic crystal growth model"* (`arXiv:2310.10506v11`).
+anisotropic phase field dendritic crystal growth model"* (`arXiv:2310.10506v1`).
 
 For a phase-field variable `φ : ℝ` with interface-width parameter `ε : ℝ` and spatial gradient
 vector `g : EuclideanSpace ℝ (Fin d)`, the free energy combines the Ginzburg–Landau double-well
@@ -46,7 +46,9 @@ Lipschitz continuity of the resulting `1`-homogeneous anisotropic flux.
 * `Papers.arxiv_2310_10506.polarAngle2D`, `Papers.arxiv_2310_10506.anisotropy2D`: the
   two-dimensional polar angle and `β`-fold anisotropy `1 + σ cos(β θ)`, connected to
   `Real.arctan (g 1 / g 0)` via `polarAngle2D_eq_arctan` and `anisotropy2D_eq_arctan_of_even`,
-  with sharp bounds `one_sub_le_anisotropy2D`, `anisotropy2D_le_one_add`, `anisotropy2D_pos`, and
+  vertical-axis evaluations `polarAngle2D_of_fst_zero_pos`, `polarAngle2D_of_fst_zero_neg`, and
+  `anisotropy2D_of_fst_zero_of_even`, with sharp bounds `one_sub_le_anisotropy2D`,
+  `anisotropy2D_le_one_add`, `abs_anisotropy2D_le`, `anisotropy2D_pos`, and
   `one_sub_sq_le_anisotropy2D_sq`.
 * `Papers.arxiv_2310_10506.quarticSum`, `Papers.arxiv_2310_10506.anisotropyFourfold`: the
   `d`-dimensional fourfold anisotropy coefficient, its factored forms
@@ -56,8 +58,11 @@ Lipschitz continuity of the resulting `1`-homogeneous anisotropic flux.
   `norm_pow_four_le_dim_mul_quarticSum`, and sharp 2D/3D lower bounds.
 * `Papers.arxiv_2310_10506.diagVec3`, `Papers.arxiv_2310_10506.anisotropyFourfold_diagVec3`,
   `Papers.arxiv_2310_10506.anisotropyFourfold_diagVec3_sq_lt`,
-  `Papers.arxiv_2310_10506.anisotropyFourfold_three_fifths_smul_diagVec3`: evaluation of the
-  three-dimensional fourfold coefficient along the body diagonal `(1, 1, 1)`.
+  `Papers.arxiv_2310_10506.anisotropyFourfold_three_fifths_smul_diagVec3`,
+  `Papers.arxiv_2310_10506.exists_ne_zero_anisotropyFourfold_three_eq_zero`,
+  `Papers.arxiv_2310_10506.exists_ne_zero_anisotropyFourfold_three_sq_lt`: evaluation and
+  vanishing of the three-dimensional fourfold coefficient along `(1, 1, 1)`, across `[3 / 5, 1)`,
+  and refutation of `(1 - σ)² ≤ m(g)²` for every `0 < σ < 1`.
 * `Papers.arxiv_2310_10506.anisotropyFourfoldGrad`,
   `Papers.arxiv_2310_10506.hasGradientAt_anisotropyFourfold`: the gradient `H(g) = ∇ m(g)` of
   fourfold anisotropy on `g ≠ 0` and its explicit 2D and 3D coordinate formulas.
@@ -71,13 +76,13 @@ Lipschitz continuity of the resulting `1`-homogeneous anisotropic flux.
 
 ## Source correspondence
 
-* Section 2 (`arXiv:2310.10506v11`, eq. `(2.1)`): `doubleWell`, `doubleWellDeriv`,
+* Section 2 (`arXiv:2310.10506v1`, eq. `(2.1)`): `doubleWell`, `doubleWellDeriv`,
   `hasDerivAt_doubleWell`, `surfaceDensity`.
-* Section 2 (`arXiv:2310.10506v11`, unnumbered `β`-fold formula and eqs. `(2.2)`–`(2.3)`):
+* Section 2 (`arXiv:2310.10506v1`, unnumbered `β`-fold formula and eqs. `(2.2)`–`(2.3)`):
   `anisotropy2D`, `anisotropy2D_eq_arctan_of_even`, `anisotropyFourfold`,
   `anisotropyFourfold_two_eq_factored`, `anisotropyFourfold_three_eq_factored`,
   `anisotropyFourfold_two_eq_anisotropy2D`.
-* Section 2 (`arXiv:2310.10506v11`, eq. `(2.4a)` and unnumbered formulas for `δE / δφ` and
+* Section 2 (`arXiv:2310.10506v1`, eq. `(2.4a)` and unnumbered formulas for `δE / δφ` and
   `H(φ)`): `anisotropyFourfoldGrad`, `anisotropyFourfoldGrad_two_zero`,
   `anisotropyFourfoldGrad_two_one`, `anisotropyFourfoldGrad_three_zero`,
   `anisotropyFourfoldGrad_three_one`, `anisotropyFourfoldGrad_three_two`,
@@ -266,6 +271,52 @@ below by `(1 - σ) ^ 2`. -/
 theorem one_sub_sq_le_anisotropy2D_sq {σ : ℝ} (hσ0 : 0 ≤ σ) (hσ1 : σ < 1) (β : ℕ)
     (g : EuclideanSpace ℝ (Fin 2)) :
     (1 - σ) ^ 2 ≤ (anisotropy2D σ β g) ^ 2 := by nlinarith [one_sub_le_anisotropy2D hσ0 β g]
+
+/-- On the positive vertical axis `g 0 = 0`, `0 < g 1`, `polarAngle2D g` equals `π / 2`. -/
+theorem polarAngle2D_of_fst_zero_pos {g : EuclideanSpace ℝ (Fin 2)} (hg0 : g 0 = 0)
+    (hg1 : 0 < g 1) : polarAngle2D g = Real.pi / 2 := by
+  have hz : (⟨g 0, g 1⟩ : ℂ) = (g 1 : ℂ) * Complex.I := by
+    apply Complex.ext <;> simp [hg0]
+  rw [polarAngle2D, hz, Complex.arg_real_mul Complex.I hg1, Complex.arg_I]
+
+/-- On the negative vertical axis `g 0 = 0`, `g 1 < 0`, `polarAngle2D g` equals `-π / 2`. -/
+theorem polarAngle2D_of_fst_zero_neg {g : EuclideanSpace ℝ (Fin 2)} (hg0 : g 0 = 0)
+    (hg1 : g 1 < 0) : polarAngle2D g = -(Real.pi / 2) := by
+  have hz : (⟨g 0, g 1⟩ : ℂ) = ((-g 1 : ℝ) : ℂ) * (-Complex.I) := by
+    apply Complex.ext <;> simp [hg0]
+  have hpos : 0 < -g 1 := neg_pos.mpr hg1
+  rw [polarAngle2D, hz, Complex.arg_real_mul (-Complex.I) hpos, Complex.arg_neg_I]
+
+/-- Along the vertical axis `g 0 = 0`, `g 1 ≠ 0` with even fold number `2 * k`,
+`anisotropy2D σ (2 * k) g = 1 + σ * (-1) ^ k` (giving `1 + σ` for fourfold `β = 4` and `1 - σ`
+for sixfold `β = 6`, matching the true normal limit rather than `arctan(g 1 / 0) = 0`). -/
+theorem anisotropy2D_of_fst_zero_of_even (σ : ℝ) (k : ℕ) {g : EuclideanSpace ℝ (Fin 2)}
+    (hg0 : g 0 = 0) (hg1 : g 1 ≠ 0) :
+    anisotropy2D σ (2 * k) g = 1 + σ * (-1 : ℝ) ^ k := by
+  have hg : g ≠ 0 := fun h ↦ hg1 (by simp [h])
+  rw [anisotropy2D, ite_eq_right hg]
+  rcases lt_or_gt_of_ne hg1 with hneg | hpos
+  · rw [polarAngle2D_of_fst_zero_neg hg0 hneg]
+    have hmul : ((2 * k : ℕ) : ℝ) * -(Real.pi / 2) = -((k : ℝ) * Real.pi) := by
+      push_cast; ring
+    rw [hmul, Real.cos_neg, Real.cos_nat_mul_pi]
+  · rw [polarAngle2D_of_fst_zero_pos hg0 hpos]
+    have hmul : ((2 * k : ℕ) : ℝ) * (Real.pi / 2) = (k : ℝ) * Real.pi := by
+      push_cast; ring
+    rw [hmul, Real.cos_nat_mul_pi]
+
+/-- Uniform bound `|anisotropy2D σ β g| ≤ 1 + |σ|` valid for all `σ : ℝ`, `β : ℕ`, and `g`. -/
+theorem abs_anisotropy2D_le (σ : ℝ) (β : ℕ) (g : EuclideanSpace ℝ (Fin 2)) :
+    |anisotropy2D σ β g| ≤ 1 + |σ| := by
+  rw [anisotropy2D]
+  split_ifs
+  · rw [abs_one]; linarith [abs_nonneg σ]
+  · calc |1 + σ * Real.cos ((β : ℝ) * polarAngle2D g)|
+        ≤ |1| + |σ * Real.cos ((β : ℝ) * polarAngle2D g)| := abs_add_le _ _
+      _ = 1 + |σ| * |Real.cos ((β : ℝ) * polarAngle2D g)| := by rw [abs_one, abs_mul]
+      _ ≤ 1 + |σ| * 1 := by
+        gcongr; exact Real.abs_cos_le_one _
+      _ = 1 + |σ| := by ring
 
 /-! ### `d`-dimensional fourfold anisotropy -/
 
@@ -536,6 +587,57 @@ every nonzero multiple of `diagVec3`. -/
 theorem anisotropyFourfold_three_fifths_smul_diagVec3 {c : ℝ} (hc : c ≠ 0) :
     anisotropyFourfold (3 / 5) (c • diagVec3) = 0 := by
   rw [anisotropyFourfold_smul_diagVec3 hc]; norm_num
+
+/-- For **every** `σ ∈ [3 / 5, 1)`, there exists a nonzero vector `g : EuclideanSpace ℝ (Fin 3)`
+such that `anisotropyFourfold σ g = 0`, showing that no positive coercivity lower bound `cₘ > 0`
+can hold anywhere on `[3 / 5, 1)` in three dimensions. -/
+theorem exists_ne_zero_anisotropyFourfold_three_eq_zero {σ : ℝ} (hσ0 : 3 / 5 ≤ σ) (hσ1 : σ < 1) :
+    ∃ g : EuclideanSpace ℝ (Fin 3), g ≠ 0 ∧ anisotropyFourfold σ g = 0 := by
+  let v : ℝ → EuclideanSpace ℝ (Fin 3) := fun t ↦ (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![1, 1, t]
+  have hv_ne : ∀ t : ℝ, v t ≠ 0 := by
+    intro t h
+    have h0 := congr_arg (fun w : EuclideanSpace ℝ (Fin 3) ↦ w 0) h
+    simp [v] at h0
+  have hv_eval : ∀ t : ℝ, anisotropyFourfold σ (v t) =
+      1 - 3 * σ + 4 * σ * ((2 + t ^ 4) / (2 + t ^ 2) ^ 2) := by
+    intro t
+    have hnorm2 : ‖v t‖ ^ 2 = 2 + t ^ 2 := by
+      rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
+      simp [v]; ring
+    have hnorm4 : ‖v t‖ ^ 4 = (2 + t ^ 2) ^ 2 := by
+      calc ‖v t‖ ^ 4 = (‖v t‖ ^ 2) ^ 2 := by ring
+        _ = (2 + t ^ 2) ^ 2 := by rw [hnorm2]
+    have hq : quarticSum (v t) = 2 + t ^ 4 := by
+      rw [quarticSum_three]
+      simp [v]; ring
+    rw [anisotropyFourfold, ite_eq_right (hv_ne t), hq, hnorm4]
+  let f : ℝ → ℝ := fun t ↦ 1 - 3 * σ + 4 * σ * ((2 + t ^ 4) / (2 + t ^ 2) ^ 2)
+  have hf_cont : ContinuousOn f (Set.Icc 0 1) := by
+    refine Continuous.continuousOn ?_
+    refine continuous_const.add
+      (continuous_const.mul (Continuous.div (by fun_prop) (by fun_prop) ?_))
+    intro t; positivity
+  have hf0 : 0 ≤ f 0 := by
+    have : f 0 = 1 - σ := by dsimp [f]; ring
+    linarith
+  have hf1 : f 1 ≤ 0 := by
+    have : f 1 = 1 - 5 / 3 * σ := by dsimp [f]; ring
+    linarith
+  obtain ⟨t, _, ht⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 1) hf_cont ⟨hf1, hf0⟩
+  exact ⟨v t, hv_ne t, (hv_eval t).trans ht⟩
+
+/-- For **every** `σ ∈ (0, 1)`, there exists a nonzero vector `g : EuclideanSpace ℝ (Fin 3)`
+such that `(anisotropyFourfold σ g)² < (1 - σ)²`, refuting the dimension-independent lower bound
+`m² ≥ (1 - σ)²` (`v11.tex` line 508) across the entire open interval `(0, 1)` in 3D. -/
+theorem exists_ne_zero_anisotropyFourfold_three_sq_lt {σ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1) :
+    ∃ g : EuclideanSpace ℝ (Fin 3), g ≠ 0 ∧ (anisotropyFourfold σ g) ^ 2 < (1 - σ) ^ 2 := by
+  by_cases hlt : σ < 3 / 5
+  · exact ⟨diagVec3, diagVec3_ne_zero,
+      anisotropyFourfold_diagVec3_sq_lt hσ0 (lt_trans hlt (by norm_num))⟩
+  · obtain ⟨g, hg, hzero⟩ := exists_ne_zero_anisotropyFourfold_three_eq_zero (not_lt.mp hlt) hσ1
+    refine ⟨g, hg, ?_⟩
+    rw [hzero, sq, zero_mul]
+    exact sq_pos_of_pos (sub_pos.mpr hσ1)
 
 /-! ### Variational derivative of fourfold anisotropy and surface-energy flux -/
 

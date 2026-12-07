@@ -44,7 +44,7 @@ Cayley sum graphs:
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 1:
+`arXiv:2310.19370v2`, Section 1:
 
 * Section 1 (square-free subsets and inverse automorphism $\iota$): `isSquare_iff_exists_sq`,
   `IsSquareFreeSet`, `IsInvolutory`, `invAut`, `isInvolutory_invAut_iff`.

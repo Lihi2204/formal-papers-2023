@@ -12,6 +12,7 @@ module
 
 public import Mathlib.Data.Fin.Basic
 public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Set.Basic
 import Mathlib.Logic.Equiv.Defs
 
 /-!
@@ -69,7 +70,7 @@ structure RHLStructure (sig : RHLSignature.{u, v}) where
   /-- The carrier set for each sort. -/
   carrier : sig.Sorts → Type w
   /-- The interpretation of each relation symbol. -/
-  interp : (r : sig.Rels) → Tuple sig carrier r → Prop
+  interp : (r : sig.Rels) → Set (Tuple sig carrier r)
 
 /-- A homomorphism of relational structures preserving all relations. -/
 @[ext]
@@ -79,7 +80,7 @@ structure RHLHom {sig : RHLSignature.{u, v}}
   toFun : (s : sig.Sorts) → M.carrier s → N.carrier s
   /-- Relation preservation. -/
   map_rel : ∀ (r : sig.Rels) (t : Tuple sig M.carrier r),
-    M.interp r t → N.interp r (fun i ↦ toFun _ (t i))
+    t ∈ M.interp r → (fun i ↦ toFun _ (t i)) ∈ N.interp r
 
 namespace RHLHom
 
@@ -205,7 +206,7 @@ end RHLAtom
 def SatisfiesAtom {sig : RHLSignature.{u, v}} {α : Type*} {varSort : α → sig.Sorts}
     (M : RHLStructure.{u, v, w} sig) (ρ : ∀ v : α, M.carrier (varSort v)) :
     RHLAtom sig varSort → Prop
-  | .rel r args hargs => M.interp r (fun i ↦ castSort (hargs i) (ρ (args i)))
+  | .rel r args hargs => (fun i ↦ castSort (hargs i) (ρ (args i))) ∈ M.interp r
   | .eq u v heq => castSort heq (ρ u) = ρ v
   | .sort _ => True
 
@@ -215,21 +216,21 @@ theorem satisfiesAtom_rel {sig : RHLSignature.{u, v}} {α : Type*} {varSort : α
     (r : sig.Rels) (args : Fin (sig.arity r).length → α)
     (hargs : ∀ i, varSort (args i) = (sig.arity r)[i]) :
     SatisfiesAtom M ρ (.rel r args hargs) ↔
-      M.interp r (fun i ↦ castSort (hargs i) (ρ (args i))) :=
-  Iff.rfl
+      ((fun i ↦ castSort (hargs i) (ρ (args i))) : Tuple sig M.carrier r) ∈ M.interp r :=
+  by rfl
 
 @[simp]
 theorem satisfiesAtom_eq {sig : RHLSignature.{u, v}} {α : Type*} {varSort : α → sig.Sorts}
     (M : RHLStructure.{u, v, w} sig) (ρ : ∀ v : α, M.carrier (varSort v))
     (u v : α) (heq : varSort u = varSort v) :
     SatisfiesAtom M ρ (.eq u v heq) ↔ castSort heq (ρ u) = ρ v :=
-  Iff.rfl
+  by rfl
 
 @[simp]
 theorem satisfiesAtom_sort {sig : RHLSignature.{u, v}} {α : Type*} {varSort : α → sig.Sorts}
     (M : RHLStructure.{u, v, w} sig) (ρ : ∀ v : α, M.carrier (varSort v)) (v : α) :
     SatisfiesAtom M ρ (.sort v) ↔ True :=
-  Iff.rfl
+  by rfl
 
 /-- Satisfaction of a finite conjunction (list) of RHL atoms. -/
 def SatisfiesFormula {sig : RHLSignature.{u, v}} {α : Type*} {varSort : α → sig.Sorts}
@@ -242,11 +243,12 @@ theorem satisfiesFormula_iff {sig : RHLSignature.{u, v}} {α : Type*} {varSort :
     (M : RHLStructure.{u, v, w} sig) (ρ : ∀ v : α, M.carrier (varSort v))
     (φ : List (RHLAtom sig varSort)) :
     SatisfiesFormula M ρ φ ↔ ∀ a ∈ φ, SatisfiesAtom M ρ a :=
-  Iff.rfl
+  by rfl
 
 theorem satisfiesFormula_nil {sig : RHLSignature.{u, v}} {α : Type*} {varSort : α → sig.Sorts}
     (M : RHLStructure.{u, v, w} sig) (ρ : ∀ v : α, M.carrier (varSort v)) :
     SatisfiesFormula M ρ [] := by
+  change ∀ a ∈ ([] : List (RHLAtom sig varSort)), SatisfiesAtom M ρ a
   intro a ha; cases ha
 
 theorem satisfiesFormula_cons {sig : RHLSignature.{u, v}} {α : Type*} {varSort : α → sig.Sorts}
@@ -298,7 +300,7 @@ theorem satisfiesAtom_mapVars {sig : RHLSignature.{u, v}} {α β : Type*}
       SatisfiesAtom M (fun x ↦ castSort (hf x) (ρ (f x))) a := by
   cases a with
   | rel r args hargs =>
-    simp only [RHLAtom.mapVars, satisfiesAtom_rel]
+    simp only [RHLAtom.mapVars, satisfiesAtom_rel M]
     have hfun : (fun i ↦ castSort ((hf (args i)).trans (hargs i)) (ρ (f (args i)))) =
         (fun i ↦ castSort (hargs i) (castSort (hf (args i)) (ρ (f (args i))))) :=
       funext fun i ↦ (castSort_trans (hf (args i)) (hargs i) (ρ (f (args i)))).symm
@@ -369,7 +371,7 @@ def IsSurjective {sig : RHLSignature.{u, v}} (seq : RHLSequent sig) : Prop :=
 /-- Characterization of surjectivity as having zero existential conclusion variables. -/
 theorem isSurjective_iff {sig : RHLSignature.{u, v}} (seq : RHLSequent sig) :
     seq.IsSurjective ↔ seq.nExt = 0 :=
-  Iff.rfl
+  by rfl
 
 /-- A sequent is equality-free if neither its premise nor its conclusion contains an equality
 atom. -/
@@ -380,7 +382,7 @@ def IsEqualityFree {sig : RHLSignature.{u, v}} (seq : RHLSequent sig) : Prop :=
 theorem isEqualityFree_iff {sig : RHLSignature.{u, v}} (seq : RHLSequent sig) :
     seq.IsEqualityFree ↔
       (∀ a ∈ seq.premise, a.isEq = false) ∧ (∀ a ∈ seq.conclusion, a.isEq = false) :=
-  Iff.rfl
+  by rfl
 
 /-- Split a sequent with `k` conclusion atoms into `k` single-head sequents (`main.tex:80-82`). -/
 @[expose]
@@ -407,7 +409,7 @@ theorem satisfiesSequent_iff {sig : RHLSignature.{u, v}} (M : RHLStructure.{u, v
         SatisfiesFormula M ρ seq.premise →
         ∃ (τ : ∀ w : Fin seq.nExt, M.carrier (seq.extSort w)),
           SatisfiesFormula M (combineAssign ρ τ) seq.conclusion :=
-  Iff.rfl
+  by rfl
 
 /-- Satisfaction of an RHL theory (list of sequents) in a relational structure `M`. -/
 def SatisfiesTheory {sig : RHLSignature.{u, v}} (M : RHLStructure.{u, v, w} sig)
@@ -418,7 +420,7 @@ def SatisfiesTheory {sig : RHLSignature.{u, v}} (M : RHLStructure.{u, v, w} sig)
 theorem satisfiesTheory_iff {sig : RHLSignature.{u, v}} (M : RHLStructure.{u, v, w} sig)
     (T : List (RHLSequent sig)) :
     SatisfiesTheory M T ↔ ∀ seq ∈ T, SatisfiesSequent M seq :=
-  Iff.rfl
+  by rfl
 
 /-- An RHL theory is *strong* if in every model of `T`, the existential witness extending any
 premise match of any sequent in `T` is uniquely determined (`main.tex:131`). -/
@@ -443,7 +445,7 @@ theorem isStrongTheory_iff.{u1, u2, u3} {sig : RHLSignature.{u1, u2}}
             SatisfiesFormula M (combineAssign ρ τ₁) seq.conclusion →
             SatisfiesFormula M (combineAssign ρ τ₂) seq.conclusion →
             τ₁ = τ₂ :=
-  Iff.rfl
+  by rfl
 
 /-- Every surjective RHL theory is strong (`main.tex:199`). -/
 theorem surjective_theory_isStrong {sig : RHLSignature.{u, v}} (T : List (RHLSequent sig))
@@ -472,7 +474,7 @@ theorem isWeaklyFree_iff.{u1, u2, u3, u4, u5} {sig : RHLSignature.{u1, u2}}
       SatisfiesTheory M T ∧
         ∀ (N : RHLStructure.{u1, u2, u5} sig), SatisfiesTheory N T →
           ∀ (f : RHLHom I N), ∃ (g : RHLHom M N), g.comp η = f :=
-  Iff.rfl
+  by rfl
 
 /-- A model `(M, η)` is *(strongly) free* for `T` over `I` if `M ⊨ T` and every homomorphism
 `I → N` into a model `N ⊨ T` extends to a *unique* homomorphism `M → N` (`main.tex:198`). -/
@@ -493,7 +495,7 @@ theorem isStronglyFree_iff.{u1, u2, u3, u4, u5} {sig : RHLSignature.{u1, u2}}
       SatisfiesTheory M T ∧
         ∀ (N : RHLStructure.{u1, u2, u5} sig), SatisfiesTheory N T →
           ∀ (f : RHLHom I N), ∃! (g : RHLHom M N), g.comp η = f :=
-  Iff.rfl
+  by rfl
 
 /-- Strongly free models are unique up to unique isomorphism (`main.tex:198`). -/
 theorem stronglyFree_unique_up_to_iso {sig : RHLSignature.{u, v}}
@@ -594,6 +596,7 @@ across two conclusion atoms (`x : S ⟹ R₁(x, w) ∧ R₂(x, w)`), splitting i
 sequents is strictly weaker (`main.tex:80-82`, see `README.md` `## Formalization Notes`). -/
 theorem satisfies_splitConclusion_not_equiv_non_surjective :
     ∃ (sig : RHLSignature.{0, 0}) (seq : RHLSequent sig) (M : RHLStructure.{0, 0, 0} sig),
+      2 ≤ seq.conclusion.length ∧ (∀ s, Nonempty (M.carrier s)) ∧
       SatisfiesTheory M seq.splitConclusion ∧ ¬ SatisfiesSequent M seq := by
   let sig : RHLSignature.{0, 0} :=
     ⟨Unit, Bool, fun _ ↦ [(), ()]⟩
@@ -618,8 +621,8 @@ theorem satisfies_splitConclusion_not_equiv_non_surjective :
       conclusion := [a0, a1] }
   let M : RHLStructure.{0, 0, 0} sig :=
     { carrier := fun _ ↦ Bool
-      interp := fun r t ↦ t ⟨1, Nat.lt_succ_self 1⟩ = r }
-  refine ⟨sig, seq, M, ?_, ?_⟩
+      interp := fun r ↦ { t | t ⟨1, Nat.lt_succ_self 1⟩ = r } }
+  refine ⟨sig, seq, M, by decide, fun _ ↦ ⟨false⟩, ?_, ?_⟩
   · intro seq' hseq' ρ _
     simp only [RHLSequent.splitConclusion, seq, List.map_cons, List.map_nil,
       List.mem_cons, List.not_mem_nil, or_false] at hseq'

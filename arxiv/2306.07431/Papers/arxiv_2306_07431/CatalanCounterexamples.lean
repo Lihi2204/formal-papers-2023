@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Orozco López, "Deformed Newton's
    $(s,t)$-Binomial Series and Generating Functions of Generalized Central Binomial Coefficients
-   and Generalized Catalan Numbers", arXiv:2306.07431 (v1), https://arxiv.org/abs/2306.07431.
+   and Generalized Catalan Numbers", arXiv:2306.07431 (v3), https://arxiv.org/abs/2306.07431.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2306_07431.CatalanGeneratingFunctions
 import Mathlib.Analysis.Calculus.Deriv.Inv
 
 /-!
-# Section 5 Counterexamples for Source Discrepancies (`arXiv:2306.07431v1`)
+# Section 5 Counterexamples for Source Discrepancies (`arXiv:2306.07431v3`)
 
 Concrete counterexamples on canonical carriers ($\mathbb{C}$, $\mathbb{R}$) under all standing
 assumptions ($s \ne 0$, $t \ne 0$, $\lvert v \rvert \le \lvert t \rvert$, $0 < q < 1$).
@@ -218,7 +218,7 @@ private lemma hasDerivAt_deformedSubRootSeries_zero :
         (by norm_num)) (by positivity) (by norm_num)).trans (by
           simpa using one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 4))
 
-/-! ### Five Counterexamples for Section 5 Source Discrepancies (`arXiv:2306.07431v1`) -/
+/-! ### Five Counterexamples for Section 5 Source Discrepancies (`arXiv:2306.07431v3`) -/
 
 /-- Counterexample 1 (Section 5.1, line 718): substituting $x = 1/4$ into Theorem 8 omits the
 factor $(1/4)^{n+1}$ inside the sum, disproved at $(s, t, v) = (3, -2, 1/256)$. -/

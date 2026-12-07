@@ -1,5 +1,7 @@
 # On the Performance of a Novel Class of Linear System Solvers and Comparison with State-of-The-Art Algorithms (`arXiv:2304.12168v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical theory and algorithms in Chun Lau
 and Bahman Kalantari, *"On the Performance of a Novel Class of Linear System Solvers and Comparison
 with State-of-The-Art Algorithms"* (`arXiv:2304.12168v1`), inside `namespace Papers.arxiv_2304_12168`.

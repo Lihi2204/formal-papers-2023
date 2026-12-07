@@ -25,23 +25,23 @@ real Hilbert spaces verifying joint satisfiability of the hypotheses of all main
 ## Main declarations
 
 - `counterexample_eta1_normSq_literal`: refutes the literal statement of `Lemma 2.2(viii)`
-  (`\label{lemma:infsupconstants:eta1b}`, line 1016).
+  (`ccspp_proximity_stronglyconvex.tex:1016`).
 - `counterexample_eta2_normSq_literal`: refutes the literal statement of `Lemma 2.2(x)`
-  (`\label{lemma:infsupconstants:eta2b}`, line 1033).
+  (`ccspp_proximity_stronglyconvex.tex:1033`).
 - `counterexample_saddleFun_bar_diff_literal`: refutes the literal identity of `Lemma 2.3(vii)`
-  (`\label{lemma:partialinequalities:f}`, lines 1291–1296).
+  (`ccspp_proximity_stronglyconvex.tex:1291-1296`).
 - `counterexample_weightedStepLyapunov_literal`: refutes the literal statement of `Lemma 3.1`
-  (`\label{eq:lemma:ksum}`, line 1693).
+  (Eq. (3.1), `ccspp_proximity_stronglyconvex.tex:1693`).
 - `counterexample_step_lyapunov_normSq_literal`: refutes the literal statement of
-  `Proposition 3.2(i)` (`\label{prop:inequalityx*y*:k}`, line 1878).
+  `Proposition 3.2(i)` (`ccspp_proximity_stronglyconvex.tex:1878`).
 - `counterexample_iterates_linear_conv_unsquared`: refutes the literal unsquared primal norm
   bound of `Theorems 3.1–3.2` and `Corollaries 3.1–3.2`.
 - `counterexample_iterates_linear_conv_uninverted_dual`: refutes the literal uninverted dual
   prefactor of `Theorems 3.1–3.2` and `Corollaries 3.1–3.2` even with squared left-hand side.
 - `counterexample_iterates_proof_step_normSq_factor`: refutes the intermediate proof inequality
-  in `Theorem 3.1` (line 2071).
+  in `Theorem 3.1` (`ccspp_proximity_stronglyconvex.tex:2071`).
 - `counterexample_geom_sum_formula_literal`: refutes the intermediate geometric-sum identity
-  in the proof of `Proposition 4.2` (`\label{eq:prop:linearconvergeineq:xi}`, line 2939).
+  in the proof of `Proposition 4.2` (Eq. (4.4), `ccspp_proximity_stronglyconvex.tex:2939`).
 - `nonvacuity_iterates_linear_conv_norm`, `nonvacuity_iterates_linear_conv_normSq`,
   `nonvacuity_functionValues_linear_conv_norm`, `nonvacuity_functionValues_linear_conv_normSq`:
   polymorphic nontrivial Hilbert-space non-vacuity witnesses instantiating all main theorems

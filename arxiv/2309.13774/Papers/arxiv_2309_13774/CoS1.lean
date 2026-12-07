@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgeny Kozik, "Combinatorial summation of
-   Feynman diagrams: Equation of state of the 2D SU(N) Hubbard model", arXiv:2309.13774 (v1),
+   Feynman diagrams: Equation of state of the 2D SU(N) Hubbard model", arXiv:2309.13774 (v4),
    https://arxiv.org/abs/2309.13774, DOI: https://doi.org/10.1038/s41467-024-52000-6. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -45,7 +45,7 @@ the `SU(N)` multiplicity-weighted sum (`cos1MultGraph_eval_eq_sum`).
 
 ## Formalization Notes
 
-- In `arXiv:2309.13774v1` (`main.tex:80`), the text states that every diagram of the `SU(2)`
+- In `arXiv:2309.13774v4` (`main.tex:80`), the text states that every diagram of the `SU(2)`
   Hubbard model has spin multiplicity `M = 1`. Under the formula
   `M = \sum_{\sigma_1,\dots,\sigma_m} \prod_e (1 - \delta_{\sigma_i,\sigma_j}) / 2` from
   `main.tex:78` at `N = 2`, connected diagrams with `n ≥ 2` interactions generally have `M ≠ 1`

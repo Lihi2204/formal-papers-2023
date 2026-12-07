@@ -1,5 +1,7 @@
 # Local Convergence of an Inexact Proximal Algorithm for Weakly Convex Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of `arXiv:2308.02014v1` (*"Local convergence of an inexact proximal algorithm for weakly convex functions"*), verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

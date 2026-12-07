@@ -48,7 +48,7 @@ arbitrary-$N$-bond extension, symmetric parameter specialization, and concrete n
 ## Source correspondence
 
 - `main.tex` (arXiv:2311.02993):
-  - Section 3 (`\label{nsfeq}`, Theorem 1):
+  - Section 3 (Eq. (7), Theorem 1):
     `IsHomogeneousStarSolutionThree`, `theorem_1`.
   - Section 4: `homogPowerCoeff`, `homogExactSol`, `HomogLengthCompat`,
     `HomogKirchhoffCompat`, `symmetric_homog_exists_solution`.
@@ -56,12 +56,12 @@ arbitrary-$N$-bond extension, symmetric parameter specialization, and concrete n
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` regarding the unsubscripted $\lambda$ in `\label{esol2}`,
-the missing $-\alpha$ in the $L_j$ exponent of `\label{streq2}`, and the implicit compatibility
+See `README.md#formalization-notes` regarding the unsubscripted $\lambda$ in Eq. (12),
+the missing $-\alpha$ in the $L_j$ exponent of Eq. (14), and the implicit compatibility
 hypotheses in Theorem 1.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -72,12 +72,12 @@ section Exponents
 
 /-- Characteristic derivative exponent $\gamma^*(\alpha, \beta, m) =
 \frac{\beta + m \alpha}{1 - m}$. -/
-noncomputable def gammaStar (α β m : ℝ) : ℝ := (β + m * α) / (1 - m)
+@[expose] noncomputable def gammaStar (α β m : ℝ) : ℝ := (β + m * α) / (1 - m)
 
 lemma gammaStar_def (α β m : ℝ) : gammaStar α β m = (β + m * α) / (1 - m) := rfl
 
 /-- Solution power exponent $\gamma(\alpha, \beta, m) = \frac{\beta + \alpha}{1 - m} + 1$. -/
-noncomputable def gammaExp (α β m : ℝ) : ℝ := (β + α) / (1 - m) + 1
+@[expose] noncomputable def gammaExp (α β m : ℝ) : ℝ := (β + α) / (1 - m) + 1
 
 lemma gammaExp_def (α β m : ℝ) : gammaExp α β m = (β + α) / (1 - m) + 1 := rfl
 
@@ -120,7 +120,7 @@ variable {ι : Type*}
 /-- Admissibility conditions for parameters of the homogeneous nonlinear stationary fractional
 star-graph problem: $1 < \alpha < 2$, and on every bond $j$, $m_j \neq 1$,
 $0 < \gamma_j^* - \alpha < 1$, $L_j > 0$, and $\lambda_j > 0$. -/
-def IsAdmissibleHomogParams (α : ℝ) (β m L lam : ι → ℝ) : Prop :=
+@[expose] def IsAdmissibleHomogParams (α : ℝ) (β m L lam : ι → ℝ) : Prop :=
   1 < α ∧ α < 2 ∧ ∀ j : ι, m j ≠ 1 ∧ 0 < gammaStar α (β j) (m j) - α ∧
     gammaStar α (β j) (m j) - α < 1 ∧ 0 < L j ∧ 0 < lam j
 
@@ -132,7 +132,7 @@ def IsAdmissibleHomogParams (α : ℝ) (β m L lam : ι → ℝ) : Prop :=
 /-- Exact power-law coefficient
 $A(\alpha, \beta, m, \lambda) =
 \left[\frac{\Gamma(\gamma)}{\lambda \Gamma(\gamma^* + 1)}\right]^{\frac{1}{m - 1}}$. -/
-noncomputable def homogPowerCoeff (α β m lam : ℝ) : ℝ :=
+@[expose] noncomputable def homogPowerCoeff (α β m lam : ℝ) : ℝ :=
   (Real.Gamma (gammaExp α β m) / (lam * Real.Gamma (gammaStar α β m + 1))) ^ (1 / (m - 1))
 
 lemma homogPowerCoeff_def (α β m lam : ℝ) :
@@ -141,7 +141,7 @@ lemma homogPowerCoeff_def (α β m lam : ℝ) :
         (lam * Real.Gamma (gammaStar α β m + 1))) ^ (1 / (m - 1)) := rfl
 
 /-- Exact power-law bond profile $y_j(x) = A_j x^{\frac{\beta_j + \alpha}{1 - m_j}}$. -/
-noncomputable def homogExactSol (α : ℝ) (β m lam : ι → ℝ) (j : ι) (x : ℝ) : ℝ :=
+@[expose] noncomputable def homogExactSol (α : ℝ) (β m lam : ι → ℝ) (j : ι) (x : ℝ) : ℝ :=
   homogPowerCoeff α (β j) (m j) (lam j) * x ^ (gammaExp α (β j) (m j) - 1)
 
 lemma homogExactSol_def (α : ℝ) (β m lam : ι → ℝ) (j : ι) (x : ℝ) :
@@ -206,7 +206,7 @@ $\left[\frac{\Gamma(\gamma_j)}{\Gamma(\gamma_j^* + 1)}\right]^{\frac{1}{m_j - 1}
 L_j^{\gamma_j - 1} =
 \left[\frac{\Gamma(\gamma_k)}{\Gamma(\gamma_k^* + 1)}\right]^{\frac{1}{m_k - 1}}
 L_k^{\gamma_k - 1}$. -/
-def HomogLengthCompat (α : ℝ) (β m L : ι → ℝ) : Prop :=
+@[expose] def HomogLengthCompat (α : ℝ) (β m L : ι → ℝ) : Prop :=
   ∀ j k : ι,
     (Real.Gamma (gammaExp α (β j) (m j)) /
         Real.Gamma (gammaStar α (β j) (m j) + 1)) ^ (1 / (m j - 1)) *
@@ -227,7 +227,7 @@ def HomogLengthCompat (α : ℝ) (β m L : ι → ℝ) : Prop :=
 
 /-- Repaired generalized Kirchhoff compatibility condition with incoming bond `j₀` (using the
 true derivative order $\alpha - 1$ exponent $\gamma_j^* + 1 = \gamma_j - \alpha$). -/
-def HomogKirchhoffCompat [Fintype ι] [DecidableEq ι] (j₀ : ι)
+@[expose] def HomogKirchhoffCompat [Fintype ι] [DecidableEq ι] (j₀ : ι)
     (α : ℝ) (β m L lam : ι → ℝ) : Prop :=
   (lam j₀ / (gammaStar α (β j₀) (m j₀) + 1)) *
       (Real.Gamma (gammaExp α (β j₀) (m j₀)) /
@@ -255,7 +255,7 @@ def HomogKirchhoffCompat [Fintype ι] [DecidableEq ι] (j₀ : ι)
 /-- Solution predicate for the homogeneous nonlinear fractional star-graph BVP on `ι` with
 incoming bond `j₀`, including interior Riemann–Liouville integrability, $C^2$ regularity of
 $I_{0,x}^{2 - \alpha} y_j$, and real-power domain positivity $y_j(x) > 0$ on $(0, L_j)$. -/
-def IsHomogeneousStarSolution [Fintype ι] [DecidableEq ι] (j₀ : ι)
+@[expose] def IsHomogeneousStarSolution [Fintype ι] [DecidableEq ι] (j₀ : ι)
     (α : ℝ) (β m L lam : ι → ℝ) (y : ι → ℝ → ℝ) : Prop :=
   (∀ j : ι, MemWeightedContinuousOn (gammaStar α (β j) (m j) - α) 0 (L j) (y j)) ∧
   (∀ j : ι, ∀ x ∈ Ioo 0 (L j),
@@ -295,7 +295,7 @@ theorem IsHomogeneousStarSolution.hasGeneralizedKirchhoffFlux [Fintype ι] [Deci
   h.2.2.2.1
 
 /-- Three-bond specialization (`Fin 3`, incoming bond `0`) of `IsHomogeneousStarSolution`. -/
-def IsHomogeneousStarSolutionThree
+@[expose] def IsHomogeneousStarSolutionThree
     (α : ℝ) (β m L lam : Fin 3 → ℝ) (y : Fin 3 → ℝ → ℝ) : Prop :=
   (∀ j : Fin 3, MemWeightedContinuousOn (gammaStar α (β j) (m j) - α) 0 (L j) (y j)) ∧
   (∀ j : Fin 3, ∀ x ∈ Ioo 0 (L j),

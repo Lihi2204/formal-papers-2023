@@ -1,5 +1,7 @@
 # Memory-Efficient Solutions to Large-Graph MST Problems (`arXiv:2305.05121`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, Algorithm 1 (`Bloom MST`), parameter optimality formulas, asymptotic complexity bounds, expectation/variance statistics, error-rate metrics, MST-clustering threshold segmentation, and formal refutations of two false claims in Arjun Bhalla, *"Memory-Efficient Solutions to Large-Graph MST Problems"* (`arXiv:2305.05121`).
 
 All declarations live inside `namespace Papers.arxiv_2305_05121` and are proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero megatheorems. Empirical Python runtime/memory benchmarks and BSDS300 image plots (Sections 4.2 and 5.2, Figures 1–2, Table 1) are outside formal proof scope.

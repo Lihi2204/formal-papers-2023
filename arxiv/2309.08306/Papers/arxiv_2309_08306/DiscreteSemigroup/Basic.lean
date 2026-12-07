@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -73,21 +73,21 @@ K_{\theta \circ \psi}$.
 ## Source correspondence
 
 - `main.tex`, Subsection 2.1 (lines 167–194):
-  - Near $T^{-1}$-invariance (line 100) and `\label{unitary1}` (Eq. 2.1, line 169):
+  - Near $T^{-1}$-invariance (line 100) and Eq. (2.1) (line 169):
     `Papers.arxiv_2309_08306.diskAutomorphismCompositionEquiv`,
     `Papers.arxiv_2309_08306.diskAutomorphismInvCenter`,
     `Papers.arxiv_2309_08306.diskAutomorphismCompositionEquiv_symm_eq`,
     `Papers.arxiv_2309_08306.compositionOp_toeplitz_fourierLp_one_inv_eq`,
     `Papers.arxiv_2309_08306.mem_range_toeplitz_diskAutomorphismMultiplier_iff`,
     `Papers.arxiv_2309_08306.isNearlyInvariant_toeplitz_diskAutomorphismMultiplier_iff_adjoint`.
-  - `\label{thm FG}` (Theorem 2.1, line 171):
+  - Theorem 2.1 (line 171):
     `Papers.arxiv_2309_08306.map_diskAutomorphismCompositionEquiv_ker_toeplitz`.
-  - `\label{cor model case}` (Corollary 2.2, line 185):
+  - Corollary 2.2 (line 185):
     `Papers.arxiv_2309_08306.map_diskAutomorphismCompositionEquiv_modelSpace`.
-  - `\label{unitary}` (Theorem 2.3, line 188):
+  - Theorem 2.3 (line 188):
     `Papers.arxiv_2309_08306.deriv_diskAutomorphism`,
     `Papers.arxiv_2309_08306.exists_sqrtDeriv_modelSpace_linearIsometryEquiv`.
-  - `\label{cor equal}` (Corollary 2.4, line 190) and `\label{CbK}` (Eq. 2.2, line 194):
+  - Corollary 2.4 (line 190) and Eq. (2.2) (line 194):
     `Papers.arxiv_2309_08306.map_diskAutomorphismCompositionEquiv_modelSpace_eq_one_sub`,
     `Papers.arxiv_2309_08306.map_diskAutomorphismCompositionEquiv_modelSpace_eq_inv_sqrtDeriv`.
 -/

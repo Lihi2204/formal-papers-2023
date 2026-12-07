@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pierre Marion, Raphaël Berthier,
    "Leveraging the two timescale regime to demonstrate convergence of neural networks",
-   arXiv:2304.09576 (v1), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
+   arXiv:2304.09576 (v2), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Papers.arxiv_2304_09576.HessianSpectrum
 Exact $u$-gradient formulas at $a_0^*(u)$ (Lemma 4) and perturbation control of
 $\nabla_u L_\eta(a, u)$ around $a_0^*(u)$ (Lemma 6) for Pierre Marion and Raphaël Berthier,
 *"Leveraging the two-timescale regime to demonstrate convergence of neural networks"*
-(`arXiv:2304.09576v1`):
+(`arXiv:2304.09576v2`):
 
 1. **Flank positioning and localized network decomposition**
    (`targetBreakpoints_lt_rightFlankPos_of_leftFlankPos_lt`,
@@ -49,7 +49,7 @@ $\nabla_u L_\eta(a, u)$ around $a_0^*(u)$ (Lemma 6) for Pierre Marion and Rapha�
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.09576v1`): Lemma 4
+- `main.tex` (`arXiv:2304.09576v2`): Lemma 4
   (`\label{lemma:description-gradient}`, `main.tex:751-799`) and Lemma 6
   (`\label{lemma:upper-bound-gradient}`, `main.tex:823-866`).
 

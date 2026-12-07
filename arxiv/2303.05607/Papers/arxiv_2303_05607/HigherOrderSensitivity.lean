@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dinesh Krishnamoorthy, "An Improved Data
    Augmentation Scheme for Model Predictive Control Policy Approximation", arXiv:2303.05607
-   (v1), https://arxiv.org/abs/2303.05607v1, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
+   (v2), https://arxiv.org/abs/2303.05607v2, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Calculus.ImplicitFunctionTheorem
 # Higher-Order Sensitivity, Quadratic Predictor Error, and Algorithm 1 Convergence Basin
 
 Sharp $C^3 \Rightarrow C^2$ implicit sensitivity theory and end-to-end predictor–corrector
-convergence guarantees for Sections II.A and II.C of `arXiv:2303.05607v1`:
+convergence guarantees for Sections II.A and II.C of `arXiv:2303.05607v2`:
 
 1. **Sharp $C^3 \Rightarrow C^2$ local KKT branch (`exists_local_kkt_branch_contDiff2`)**:
    Under joint $C^3$ regularity (`ParametricNLP.HasC3Regularity`) together with KKT optimality,
@@ -51,7 +51,7 @@ convergence guarantees for Sections II.A and II.C of `arXiv:2303.05607v1`:
 
 ## Source correspondence
 
-Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v1`, lines 193–246 and 312–459):
+Anchored to `main_PredCorrDataAug.tex` (`arXiv:2303.05607v2`, lines 193–246 and 312–459):
 `\label{thm:DataAugment}`, `\eqref{Eq:Taylor}`, and `\label{Eq:Errorbound}`. All proofs depend
 only on standard Lean axioms. See `Papers/arxiv_2303_05607/README.md` (`## Formalization Notes`)
 for formalization notes on $C^2$ vs. $C^3$ regularity.

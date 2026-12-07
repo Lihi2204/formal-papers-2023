@@ -21,107 +21,107 @@ This module formalizes the foundational arithmetic and analytic definitions for 
 *On sequences of integers with small prime factors* (`main.tex`),
 under standard Lean axioms:
 
-* `Int.greatestPrimeFactor`: the greatest prime factor $P(n)$ of an integer $n \in \mathbb{Z}$,
+* `greatestPrimeFactor`: the greatest prime factor $P(n)$ of an integer $n \in \mathbb{Z}$,
   with the convention $P(0) = P(\pm 1) = 1$;
-* `Nat.smoothSeqSet`, `Nat.smoothSeq`, and `Nat.IsSmoothSeq`: the set of positive integers $m$
+* `smoothSeqSet`, `smoothSeq`, and `IsSmoothSeq`: the set of positive integers $m$
   satisfying $P(m) \le y(m)$, its $1$-indexed strictly increasing enumeration $(n_i)_{i=1}^\infty$
   (with $n_0 = 0$), and the abstract characterization of such enumerations together with its
   uniqueness and consecutive-term doubling bounds;
-* `Real.iterClipLog` and `Real.stewartDelta`: the $k$-th iterate $\log_k$ of the clipped natural
+* `iterClipLog` and `stewartDelta`: the $k$-th iterate $\log_k$ of the clipped natural
   logarithm $t \mapsto \max(1, \log t)$ and the exponent function
   $\delta(x) = \exp(x \log_2 x / \log x)$.
 
 ## Main declarations
 
-- `Int.greatestPrimeFactor`, `Int.greatestPrimeFactor_natCast_of_pos`,
-  `Int.prime_greatestPrimeFactor_of_one_lt_natAbs`, `Int.greatestPrimeFactor_dvd`,
-  `Int.le_greatestPrimeFactor`, `Int.greatestPrimeFactor_le_iff`: greatest prime factor $P(n)$ on
+- `greatestPrimeFactor`, `greatestPrimeFactor_natCast_of_pos`,
+  `prime_greatestPrimeFactor_of_one_lt_natAbs`, `greatestPrimeFactor_dvd`,
+  `le_greatestPrimeFactor`, `greatestPrimeFactor_le_iff`: greatest prime factor $P(n)$ on
   $\mathbb{Z}$ and its divisibility and upper-bound characterizations.
-- `Nat.smoothSeqSet`, `Nat.mem_smoothSeqSet_iff`, `Nat.mem_smoothSeqSet_iff_prime_dvd`,
-  `Nat.infinite_smoothSeqSet`: the set of $y$-smooth positive integers $m$ with $P(m) \le y(m)$.
-- `Nat.smoothSeq`, `Nat.strictMono_smoothSeq`, `Nat.smoothSeq_mem_smoothSeqSet`,
-  `Nat.mem_smoothSeqSet_iff_exists_smoothSeq`, `Nat.smoothSeq_one`, `Nat.smoothSeq_two`,
-  `Nat.smoothSeq_three`, `Nat.three_le_smoothSeq`: the $1$-indexed increasing sequence
-  $(n_i)_{i=1}^\infty$ of `Nat.smoothSeqSet y` and its initial values and growth properties.
-- `Nat.two_mul_mem_smoothSeqSet`, `Nat.smoothSeq_succ_le_two_mul`, `Nat.smoothSeq_sub_le`,
-  `Nat.smoothSeq_gap_lt_two_mul`: closure under doubling and consecutive-gap upper bounds when $y$
+- `smoothSeqSet`, `mem_smoothSeqSet_iff`, `mem_smoothSeqSet_iff_prime_dvd`,
+  `infinite_smoothSeqSet`: the set of $y$-smooth positive integers $m$ with $P(m) \le y(m)$.
+- `smoothSeq`, `strictMono_smoothSeq`, `smoothSeq_mem_smoothSeqSet`,
+  `mem_smoothSeqSet_iff_exists_smoothSeq`, `smoothSeq_one`, `smoothSeq_two`,
+  `smoothSeq_three`, `three_le_smoothSeq`: the $1$-indexed increasing sequence
+  $(n_i)_{i=1}^\infty$ of `smoothSeqSet y` and its initial values and growth properties.
+- `two_mul_mem_smoothSeqSet`, `smoothSeq_succ_le_two_mul`, `smoothSeq_sub_le`,
+  `smoothSeq_gap_lt_two_mul`: closure under doubling and consecutive-gap upper bounds when $y$
   is nondecreasing on $(0, \infty)$ with $y(x) \ge 2$.
-- `Nat.IsSmoothSeq`, `Nat.isSmoothSeq_smoothSeq`, `Nat.IsSmoothSeq.eq_smoothSeq`: existence and
-  uniqueness of the $1$-indexed strictly increasing enumeration of `Nat.smoothSeqSet y`.
-- `Real.iterClipLog`, `Real.monotoneOn_iterClipLog`, `Real.tendsto_iterClipLog_atTop`,
-  `Real.eventually_iterClipLog_succ_eq_log`: the iterated clipped logarithm $\log_k$ and its
+- `IsSmoothSeq`, `isSmoothSeq_smoothSeq`, `IsSmoothSeq.eq_smoothSeq`: existence and
+  uniqueness of the $1$-indexed strictly increasing enumeration of `smoothSeqSet y`.
+- `iterClipLog`, `monotoneOn_iterClipLog`, `tendsto_iterClipLog_atTop`,
+  `eventually_iterClipLog_succ_eq_log`: the iterated clipped logarithm $\log_k$ and its
   monotonicity and asymptotic behavior.
-- `Real.stewartDelta`, `Real.stewartDelta_pos`, `Real.one_lt_stewartDelta`,
-  `Real.monotoneOn_stewartDelta`: the function $\delta(x) = \exp(x \log_2 x / \log x)$ and its
+- `stewartDelta`, `stewartDelta_pos`, `one_lt_stewartDelta`,
+  `monotoneOn_stewartDelta`: the function $\delta(x) = \exp(x \log_2 x / \log x)$ and its
   positivity and monotonicity on $[e, \infty)$.
 
 ## Source correspondence
 
 - Section 1, p. 2 (line 131, greatest prime factor $P(n)$ on $\mathbb{Z}$ with
-  $P(0) = P(\pm 1) = 1$): `Int.greatestPrimeFactor`, `Int.greatestPrimeFactor_def`,
-  `Int.greatestPrimeFactor_zero`, `Int.greatestPrimeFactor_one`,
-  `Int.greatestPrimeFactor_neg_one`, `Int.greatestPrimeFactor_neg`,
-  `Int.one_le_greatestPrimeFactor`, `Int.greatestPrimeFactor_pos`,
-  `Int.greatestPrimeFactor_natCast_of_pos`, `Int.greatestPrimeFactor_natCast_prime`,
-  `Int.prime_greatestPrimeFactor_of_one_lt_natAbs`, `Int.greatestPrimeFactor_dvd`,
-  `Int.le_greatestPrimeFactor`, `Int.greatestPrimeFactor_le_iff`.
-- Section 1, Eq. `\label{3}` (lines 131–134, increasing sequence $(n_i)_{i=1}^\infty$ of positive
-  integers with $P(n_i) \le y(n_i)$): `Nat.smoothSeqSet`, `Nat.smoothSeqSet_def`,
-  `Nat.mem_smoothSeqSet_iff`, `Nat.mem_smoothSeqSet_iff_prime_dvd`, `Nat.one_mem_smoothSeqSet`,
-  `Nat.two_pow_mem_smoothSeqSet`, `Nat.infinite_smoothSeqSet`, `Nat.smoothSeq`,
-  `Nat.smoothSeq_zero`, `Nat.smoothSeq_succ`, `Nat.strictMono_smoothSeq`,
-  `Nat.smoothSeq_pos_iff`, `Nat.smoothSeq_pos`, `Nat.smoothSeq_mem_smoothSeqSet`,
-  `Nat.mem_smoothSeqSet_iff_exists_smoothSeq`, `Nat.le_smoothSeq`,
-  `Nat.tendsto_smoothSeq_atTop`, `Nat.smoothSeq_one`, `Nat.smoothSeq_two`,
-  `Nat.smoothSeq_three`, `Nat.three_le_smoothSeq`, `Nat.IsSmoothSeq`, `Nat.isSmoothSeq_iff`,
-  `Nat.isSmoothSeq_smoothSeq`, `Nat.IsSmoothSeq.eq_smoothSeq`.
-- Section 3, Eq. `\label{a}` (lines 297–300, $2 n_i$ in the sequence, $n_{i+1} \le 2 n_i$,
-  $n_{i+1} - n_i \le n_i$, and $n_{i+1} - n_i < 2 n_i$): `Nat.two_mul_mem_smoothSeqSet`,
-  `Nat.smoothSeq_succ_le_two_mul`, `Nat.smoothSeq_sub_le`, `Nat.smoothSeq_gap_lt_two_mul`.
+  $P(0) = P(\pm 1) = 1$): `greatestPrimeFactor`, `greatestPrimeFactor_def`,
+  `greatestPrimeFactor_zero`, `greatestPrimeFactor_one`,
+  `greatestPrimeFactor_neg_one`, `greatestPrimeFactor_neg`,
+  `one_le_greatestPrimeFactor`, `greatestPrimeFactor_pos`,
+  `greatestPrimeFactor_natCast_of_pos`, `greatestPrimeFactor_natCast_prime`,
+  `prime_greatestPrimeFactor_of_one_lt_natAbs`, `greatestPrimeFactor_dvd`,
+  `le_greatestPrimeFactor`, `greatestPrimeFactor_le_iff`.
+- Section 1, Eq. `(3)` (lines 131–134, increasing sequence $(n_i)_{i=1}^\infty$ of positive
+  integers with $P(n_i) \le y(n_i)$): `smoothSeqSet`, `smoothSeqSet_def`,
+  `mem_smoothSeqSet_iff`, `mem_smoothSeqSet_iff_prime_dvd`, `one_mem_smoothSeqSet`,
+  `two_pow_mem_smoothSeqSet`, `infinite_smoothSeqSet`, `smoothSeq`,
+  `smoothSeq_zero`, `smoothSeq_succ`, `strictMono_smoothSeq`,
+  `smoothSeq_pos_iff`, `smoothSeq_pos`, `smoothSeq_mem_smoothSeqSet`,
+  `mem_smoothSeqSet_iff_exists_smoothSeq`, `le_smoothSeq`,
+  `tendsto_smoothSeq_atTop`, `smoothSeq_one`, `smoothSeq_two`,
+  `smoothSeq_three`, `three_le_smoothSeq`, `IsSmoothSeq`, `isSmoothSeq_iff`,
+  `isSmoothSeq_smoothSeq`, `IsSmoothSeq.eq_smoothSeq`.
+- Section 3, Eq. `(19)` (lines 297–300, $2 n_i$ in the sequence, $n_{i+1} \le 2 n_i$,
+  $n_{i+1} - n_i \le n_i$, and $n_{i+1} - n_i < 2 n_i$): `two_mul_mem_smoothSeqSet`,
+  `smoothSeq_succ_le_two_mul`, `smoothSeq_sub_le`, `smoothSeq_gap_lt_two_mul`.
 - Section 1, p. 2 (lines 135–148, iterated clipped logarithm $\log_k$ and
-  $\delta(x) = \exp(x \log_2 x / \log x)$): `Real.iterClipLog`, `Real.iterClipLog_def`,
-  `Real.iterClipLog_zero`, `Real.iterClipLog_one`, `Real.iterClipLog_succ`,
-  `Real.iterClipLog_two`, `Real.one_le_iterClipLog`, `Real.iterClipLog_pos`,
-  `Real.monotoneOn_iterClipLog`, `Real.tendsto_iterClipLog_atTop`,
-  `Real.eventually_iterClipLog_succ_eq_log`, `Real.stewartDelta`, `Real.stewartDelta_def`,
-  `Real.stewartDelta_pos`, `Real.one_lt_stewartDelta`, `Real.monotoneOn_stewartDelta`.
+  $\delta(x) = \exp(x \log_2 x / \log x)$): `iterClipLog`, `iterClipLog_def`,
+  `iterClipLog_zero`, `iterClipLog_one`, `iterClipLog_succ`,
+  `iterClipLog_two`, `one_le_iterClipLog`, `iterClipLog_pos`,
+  `monotoneOn_iterClipLog`, `tendsto_iterClipLog_atTop`,
+  `eventually_iterClipLog_succ_eq_log`, `stewartDelta`, `stewartDelta_def`,
+  `stewartDelta_pos`, `one_lt_stewartDelta`, `monotoneOn_stewartDelta`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
-namespace Int
+namespace Papers.arxiv_2308_02444
 
 /-- The greatest prime factor $P(n)$ of an integer $n$, with the convention
 $P(0) = P(\pm 1) = 1$. -/
-def greatestPrimeFactor (n : ℤ) : ℕ :=
+@[expose] def greatestPrimeFactor (n : ℤ) : ℕ :=
   max 1 n.natAbs.maxPrimeFac
 
-/-- Definitional expansion of `Int.greatestPrimeFactor` in terms of `Nat.maxPrimeFac`. -/
+/-- Definitional expansion of `greatestPrimeFactor` in terms of `Nat.maxPrimeFac`. -/
 lemma greatestPrimeFactor_def (n : ℤ) :
     greatestPrimeFactor n = max 1 n.natAbs.maxPrimeFac :=
   rfl
 
-/-- Convention $P(0) = 1$ for `Int.greatestPrimeFactor`. -/
+/-- Convention $P(0) = 1$ for `greatestPrimeFactor`. -/
 @[simp, grind =]
 lemma greatestPrimeFactor_zero : greatestPrimeFactor 0 = 1 := by
   simp [greatestPrimeFactor]
 
-/-- Convention $P(1) = 1$ for `Int.greatestPrimeFactor`. -/
+/-- Convention $P(1) = 1$ for `greatestPrimeFactor`. -/
 @[simp, grind =]
 lemma greatestPrimeFactor_one : greatestPrimeFactor 1 = 1 := by
   simp [greatestPrimeFactor]
 
-/-- Negation invariance $P(-n) = P(n)$ for `Int.greatestPrimeFactor`. -/
+/-- Negation invariance $P(-n) = P(n)$ for `greatestPrimeFactor`. -/
 @[simp, grind =]
 lemma greatestPrimeFactor_neg (n : ℤ) :
     greatestPrimeFactor (-n) = greatestPrimeFactor n := by
   simp [greatestPrimeFactor]
 
-/-- Convention $P(-1) = 1$ for `Int.greatestPrimeFactor`. -/
+/-- Convention $P(-1) = 1$ for `greatestPrimeFactor`. -/
 @[grind =]
 lemma greatestPrimeFactor_neg_one : greatestPrimeFactor (-1) = 1 := by
   simp
@@ -135,11 +135,11 @@ lemma one_le_greatestPrimeFactor (n : ℤ) : 1 ≤ greatestPrimeFactor n :=
 lemma greatestPrimeFactor_pos (n : ℤ) : 0 < greatestPrimeFactor n :=
   Nat.lt_of_lt_of_le Nat.zero_lt_one (one_le_greatestPrimeFactor n)
 
-/-- For a positive natural number $n$, `Int.greatestPrimeFactor (n : ℤ)` agrees with
+/-- For a positive natural number $n$, `greatestPrimeFactor (n : ℤ)` agrees with
 `Nat.maxPrimeFac n`. -/
 lemma greatestPrimeFactor_natCast_of_pos {n : ℕ} (hn : 0 < n) :
     greatestPrimeFactor (n : ℤ) = n.maxPrimeFac := by
-  rw [greatestPrimeFactor_def, natAbs_natCast, max_eq_right]
+  rw [greatestPrimeFactor_def, Int.natAbs_natCast, max_eq_right]
   exact Nat.one_le_maxPrimeFac_iff.2 hn
 
 /-- The greatest prime factor of a prime $p$ cast to $\mathbb{Z}$ is $p$ itself. -/
@@ -159,15 +159,15 @@ lemma prime_greatestPrimeFactor_of_one_lt_natAbs {n : ℤ} (hn : 1 < n.natAbs) :
 lemma greatestPrimeFactor_dvd (n : ℤ) : (greatestPrimeFactor n : ℤ) ∣ n := by
   rcases eq_or_ne n 0 with rfl | hn
   · simp
-  · have h1 : 1 ≤ n.natAbs := Nat.one_le_iff_ne_zero.2 (natAbs_ne_zero.2 hn)
+  · have h1 : 1 ≤ n.natAbs := Nat.one_le_iff_ne_zero.2 (Int.natAbs_ne_zero.2 hn)
     rw [greatestPrimeFactor_def, max_eq_right (Nat.one_le_maxPrimeFac_iff.2 h1)]
-    exact ofNat_dvd_left.2 Nat.maxPrimeFac_dvd
+    exact Int.ofNat_dvd_left.2 Nat.maxPrimeFac_dvd
 
 /-- Every prime $p$ dividing a nonzero integer $n$ is at most $P(n)$. -/
 lemma le_greatestPrimeFactor {n : ℤ} (hn : n ≠ 0) {p : ℕ} (hp : p.Prime)
     (hdvd : (p : ℤ) ∣ n) : p ≤ greatestPrimeFactor n := by
-  refine (Nat.le_maxPrimeFac (natAbs_ne_zero.2 hn) hp ?_).trans (le_max_right 1 _)
-  exact ofNat_dvd_left.1 hdvd
+  refine (Nat.le_maxPrimeFac (Int.natAbs_ne_zero.2 hn) hp ?_).trans (le_max_right 1 _)
+  exact Int.ofNat_dvd_left.1 hdvd
 
 /-- For $B \ge 1$ and $n \ne 0$, $P(n) \le B$ holds if and only if every prime dividing $n$ is at
 most $B$. -/
@@ -179,41 +179,37 @@ lemma greatestPrimeFactor_le_iff {n : ℤ} {B : ℕ} (hB : 1 ≤ B) (hn : n ≠ 
   · intro h
     by_cases hn1 : n.natAbs ≤ 1
     · have habs : n.natAbs = 1 := by
-        have hpos := natAbs_pos.2 hn
+        have hpos := Int.natAbs_pos.2 hn
         omega
       simpa [greatestPrimeFactor_def, habs] using hB
     · push Not at hn1
       exact h _ (prime_greatestPrimeFactor_of_one_lt_natAbs hn1) (greatestPrimeFactor_dvd n)
 
-end Int
-
-namespace Nat
-
 /-- The set of positive integers $m$ whose greatest prime factor satisfies $P(m) \le y(m)$. -/
-def smoothSeqSet (y : ℝ → ℝ) : Set ℕ :=
-  {m : ℕ | 0 < m ∧ (Int.greatestPrimeFactor (m : ℤ) : ℝ) ≤ y m}
+@[expose] def smoothSeqSet (y : ℝ → ℝ) : Set ℕ :=
+  {m : ℕ | 0 < m ∧ (greatestPrimeFactor (m : ℤ) : ℝ) ≤ y m}
 
 /-- The $1$-indexed strictly increasing enumeration $(n_i)_{i=1}^\infty$ of `smoothSeqSet y`,
 extended by $n_0 = 0$. -/
-noncomputable def smoothSeq (y : ℝ → ℝ) : ℕ → ℕ
+@[expose] noncomputable def smoothSeq (y : ℝ → ℝ) : ℕ → ℕ
   | 0 => 0
   | i + 1 => Nat.nth (· ∈ smoothSeqSet y) i
 
 /-- Predicate asserting that $n : \mathbb{N} \to \mathbb{N}$ is a strictly increasing $1$-indexed
 enumeration of `smoothSeqSet y` on $\{1, 2, \dots\}$. -/
-def IsSmoothSeq (y : ℝ → ℝ) (n : ℕ → ℕ) : Prop :=
+@[expose] def IsSmoothSeq (y : ℝ → ℝ) (n : ℕ → ℕ) : Prop :=
   StrictMonoOn n (Set.Ici 1) ∧ n '' Set.Ici 1 = smoothSeqSet y
 
-/-- Definitional expansion of `Nat.smoothSeqSet`. -/
+/-- Definitional expansion of `smoothSeqSet`. -/
 lemma smoothSeqSet_def (y : ℝ → ℝ) :
-    smoothSeqSet y = {m : ℕ | 0 < m ∧ (Int.greatestPrimeFactor (m : ℤ) : ℝ) ≤ y m} :=
+    smoothSeqSet y = {m : ℕ | 0 < m ∧ (greatestPrimeFactor (m : ℤ) : ℝ) ≤ y m} :=
   rfl
 
 /-- Membership in `smoothSeqSet y` in terms of positivity and `Nat.maxPrimeFac`. -/
 @[simp, grind =]
 lemma mem_smoothSeqSet_iff {y : ℝ → ℝ} {m : ℕ} :
     m ∈ smoothSeqSet y ↔ 0 < m ∧ (m.maxPrimeFac : ℝ) ≤ y m :=
-  and_congr_right fun hm ↦ by rw [Int.greatestPrimeFactor_natCast_of_pos hm]
+  and_congr_right fun hm ↦ by rw [greatestPrimeFactor_natCast_of_pos hm]
 
 /-- When $y(m) \ge 1$, a natural number $m$ belongs to `smoothSeqSet y` if and only if $m > 0$
 and every prime factor $p$ of $m$ satisfies $p \le y(m)$. -/
@@ -221,10 +217,10 @@ lemma mem_smoothSeqSet_iff_prime_dvd {y : ℝ → ℝ} {m : ℕ} (hy : 1 ≤ y m
     m ∈ smoothSeqSet y ↔ 0 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → (p : ℝ) ≤ y m := by
   rw [mem_smoothSeqSet_iff]
   refine and_congr_right fun hm ↦ ⟨fun h p hp hdvd ↦ ?_, fun h ↦ ?_⟩
-  · exact (Nat.cast_le.2 (le_maxPrimeFac hm.ne' hp hdvd)).trans h
+  · exact (Nat.cast_le.2 (Nat.le_maxPrimeFac hm.ne' hp hdvd)).trans h
   · obtain rfl | hm1 : m = 1 ∨ 1 < m := by omega
     · simpa using hy
-    · exact h _ (prime_maxPrimeFac_of_one_lt hm1) maxPrimeFac_dvd
+    · exact h _ (Nat.prime_maxPrimeFac_of_one_lt hm1) Nat.maxPrimeFac_dvd
 
 /-- Whenever $y(1) \ge 1$, the integer $1$ belongs to `smoothSeqSet y`. -/
 lemma one_mem_smoothSeqSet {y : ℝ → ℝ} (hy : 1 ≤ y 1) : 1 ∈ smoothSeqSet y := by
@@ -235,7 +231,8 @@ lemma two_pow_mem_smoothSeqSet {y : ℝ → ℝ} (hy : ∀ x > 0, 2 ≤ y x) (k 
     2 ^ k ∈ smoothSeqSet y := by
   rcases eq_or_ne k 0 with rfl | hk
   · exact one_mem_smoothSeqSet (by linarith [hy 1 one_pos])
-  · rw [mem_smoothSeqSet_iff, maxPrimeFac_pow hk, Prime.maxPrimeFac_eq_self prime_two, cast_ofNat]
+  · rw [mem_smoothSeqSet_iff, Nat.maxPrimeFac_pow hk, Nat.Prime.maxPrimeFac_eq_self Nat.prime_two,
+      Nat.cast_ofNat]
     exact ⟨Nat.pos_of_ne_zero (pow_ne_zero k two_ne_zero), hy _ (by positivity)⟩
 
 /-- Whenever $y(x) \ge 2$ for all $x > 0$, the set `smoothSeqSet y` is infinite. -/
@@ -266,10 +263,10 @@ lemma strictMono_smoothSeq {y : ℝ → ℝ} (hy : ∀ x > 0, 2 ≤ y x) :
     cases a with
     | zero =>
       rw [smoothSeq_zero, smoothSeq_succ]
-      exact (mem_smoothSeqSet_iff.1 (nth_mem_of_infinite hinf l)).1
+      exact (mem_smoothSeqSet_iff.1 (Nat.nth_mem_of_infinite hinf l)).1
     | succ k =>
       rw [smoothSeq_succ, smoothSeq_succ]
-      exact nth_strictMono hinf (Nat.succ_lt_succ_iff.1 hab)
+      exact Nat.nth_strictMono hinf (Nat.succ_lt_succ_iff.1 hab)
 
 /-- Whenever $y(x) \ge 2$ for all $x > 0$, `smoothSeq y i` is positive if and only if $i \ge 1$. -/
 lemma smoothSeq_pos_iff {y : ℝ → ℝ} (hy : ∀ x > 0, 2 ≤ y x) {i : ℕ} :
@@ -292,7 +289,7 @@ lemma smoothSeq_mem_smoothSeqSet {y : ℝ → ℝ} (hy : ∀ x > 0, 2 ≤ y x) {
   | zero => omega
   | succ k =>
     rw [smoothSeq_succ]
-    exact nth_mem_of_infinite (infinite_smoothSeqSet hy) k
+    exact Nat.nth_mem_of_infinite (infinite_smoothSeqSet hy) k
 
 /-- Whenever $y(x) \ge 2$ for all $x > 0$, a natural number $m$ belongs to `smoothSeqSet y` if and
 only if $m = \mathrm{smoothSeq}\ y\ i$ for some $i \ge 1$. -/
@@ -300,8 +297,8 @@ lemma mem_smoothSeqSet_iff_exists_smoothSeq {y : ℝ → ℝ} (hy : ∀ x > 0, 2
     m ∈ smoothSeqSet y ↔ ∃ i ≥ 1, smoothSeq y i = m := by
   constructor
   · intro hm
-    have hr := range_nth_of_infinite (p := (· ∈ smoothSeqSet y)) (infinite_smoothSeqSet hy)
-    have hm' : m ∈ Set.range (nth (· ∈ smoothSeqSet y)) := hr.symm ▸ hm
+    have hr := Nat.range_nth_of_infinite (p := (· ∈ smoothSeqSet y)) (infinite_smoothSeqSet hy)
+    have hm' : m ∈ Set.range (Nat.nth (· ∈ smoothSeqSet y)) := hr.symm ▸ hm
     rcases hm' with ⟨k, rfl⟩
     exact ⟨k + 1, Nat.le_add_left 1 k, rfl⟩
   · rintro ⟨i, hi, rfl⟩
@@ -347,7 +344,7 @@ lemma smoothSeq_three {y : ℝ → ℝ} (hy : ∀ x > 0, 3 ≤ y x) :
     smoothSeq y 3 = 3 := by
   have hy2 : ∀ x > 0, 2 ≤ y x := fun x hx ↦ by linarith [hy x hx]
   have h3 : 3 ∈ smoothSeqSet y := by
-    rw [mem_smoothSeqSet_iff, Prime.maxPrimeFac_eq_self prime_three]
+    rw [mem_smoothSeqSet_iff, Nat.Prime.maxPrimeFac_eq_self Nat.prime_three]
     exact ⟨by norm_num, by simpa using hy 3 (by positivity)⟩
   rcases (mem_smoothSeqSet_iff_exists_smoothSeq hy2).1 h3 with ⟨i, hi, hi_eq⟩
   have hs1 : smoothSeq y 1 = 1 := smoothSeq_one hy2
@@ -374,8 +371,8 @@ lemma two_mul_mem_smoothSeqSet {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Io
     2 * m ∈ smoothSeqSet y := by
   rw [mem_smoothSeqSet_iff] at hm ⊢
   refine ⟨by omega, ?_⟩
-  rw [maxPrimeFac_mul two_ne_zero hm.1.ne', Prime.maxPrimeFac_eq_self prime_two, Nat.cast_max,
-    Nat.cast_ofNat]
+  rw [Nat.maxPrimeFac_mul two_ne_zero hm.1.ne', Nat.Prime.maxPrimeFac_eq_self Nat.prime_two,
+    Nat.cast_max, Nat.cast_ofNat]
   have hm_pos : (0 : ℝ) < m := Nat.cast_pos.2 hm.1
   have h2m_pos : (0 : ℝ) < (2 * m : ℕ) := Nat.cast_pos.2 (by omega)
   refine max_le (hy_ge _ h2m_pos) (hm.2.trans (hy_mono hm_pos h2m_pos ?_))
@@ -413,7 +410,7 @@ lemma smoothSeq_gap_lt_two_mul {y : ℝ → ℝ} (hy_mono : MonotoneOn y (Set.Io
   push_cast at hle
   linarith
 
-/-- Definitional characterization of `Nat.IsSmoothSeq`. -/
+/-- Definitional characterization of `IsSmoothSeq`. -/
 lemma isSmoothSeq_iff {y : ℝ → ℝ} {n : ℕ → ℕ} :
     IsSmoothSeq y n ↔ StrictMonoOn n (Set.Ici 1) ∧ n '' Set.Ici 1 = smoothSeqSet y :=
   Iff.rfl
@@ -474,20 +471,16 @@ lemma IsSmoothSeq.eq_smoothSeq {y : ℝ → ℝ} {n : ℕ → ℕ} (hy : ∀ x >
       omega
   simpa [Nat.sub_add_cancel hi] using heq (i - 1)
 
-end Nat
-
-namespace Real
-
 /-- The $k$-th iterate of the clipped natural logarithm $t \mapsto \max(1, \log t)$. -/
-noncomputable def iterClipLog (k : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def iterClipLog (k : ℕ) (x : ℝ) : ℝ :=
   (fun t ↦ max 1 (Real.log t))^[k] x
 
 /-- The exponent function $\delta(x) = \exp(x \log_2 x / \log x)$, where $\log_2$ denotes
-`Real.iterClipLog 2`. -/
-noncomputable def stewartDelta (x : ℝ) : ℝ :=
+`iterClipLog 2`. -/
+@[expose] noncomputable def stewartDelta (x : ℝ) : ℝ :=
   Real.exp (x * iterClipLog 2 x / Real.log x)
 
-/-- Definitional expansion of `Real.iterClipLog`. -/
+/-- Definitional expansion of `iterClipLog`. -/
 lemma iterClipLog_def (k : ℕ) (x : ℝ) :
     iterClipLog k x = (fun t ↦ max 1 (Real.log t))^[k] x :=
   rfl
@@ -502,12 +495,12 @@ lemma iterClipLog_zero (x : ℝ) : iterClipLog 0 x = x :=
 lemma iterClipLog_one (x : ℝ) : iterClipLog 1 x = max 1 (Real.log x) :=
   rfl
 
-/-- Step equation for `Real.iterClipLog`: $\log_{k+1} x = \max(1, \log(\log_k x))$. -/
+/-- Step equation for `iterClipLog`: $\log_{k+1} x = \max(1, \log(\log_k x))$. -/
 lemma iterClipLog_succ (k : ℕ) (x : ℝ) :
     iterClipLog (k + 1) x = max 1 (Real.log (iterClipLog k x)) :=
   Function.iterate_succ_apply' (fun t ↦ max 1 (Real.log t)) k x
 
-/-- Explicit formula for `Real.iterClipLog 2`. -/
+/-- Explicit formula for `iterClipLog 2`. -/
 lemma iterClipLog_two (x : ℝ) :
     iterClipLog 2 x = max 1 (Real.log (max 1 (Real.log x))) :=
   rfl
@@ -560,7 +553,7 @@ lemma eventually_iterClipLog_succ_eq_log (k : ℕ) :
   filter_upwards [hlog.eventually_ge_atTop 1] with x hx
   rw [iterClipLog_succ, max_eq_right hx]
 
-/-- Definitional expansion of `Real.stewartDelta`. -/
+/-- Definitional expansion of `stewartDelta`. -/
 lemma stewartDelta_def (x : ℝ) :
     stewartDelta x = Real.exp (x * iterClipLog 2 x / Real.log x) :=
   rfl
@@ -608,4 +601,4 @@ lemma monotoneOn_stewartDelta : MonotoneOn stewartDelta (Set.Ici (Real.exp 1)) :
     mul_le_mul hdiv hiter (iterClipLog_pos (by omega) a).le (div_nonneg hb0.le hlogb0.le)
   simpa only [div_mul_eq_mul_div] using hprod
 
-end Real
+end Papers.arxiv_2308_02444

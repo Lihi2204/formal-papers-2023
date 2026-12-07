@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Arpan Kanrar and Saikat Panja, "Cycle matrices: A combinatorial
    approach to the solutions of Quantum Yang-Baxter Equations",
-   arXiv:2303.09398 (v1), https://arxiv.org/abs/2303.09398v1.
+   arXiv:2303.09398 (v2), https://arxiv.org/abs/2303.09398v2.
    Copyright (c) 2023 Arpan Kanrar, Saikat Panja. Licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -21,7 +21,7 @@ public import Mathlib.Data.Matrix.Basic
 
 Core types, structures, predicates, and `@[simp]`/`@[ext]` accessors for Arpan Kanrar and
 Saikat Panja, *Cycle matrices: A combinatorial approach to the solutions of Quantum Yang-Baxter
-Equations* (`arXiv:2303.09398v1`), scoped inside `Papers.arxiv_2303_09398`.
+Equations* (`arXiv:2303.09398v2`), scoped inside `Papers.arxiv_2303_09398`.
 -/
 
 public section

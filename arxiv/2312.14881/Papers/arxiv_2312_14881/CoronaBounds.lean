@@ -22,7 +22,7 @@ import Papers.arxiv_2312_14881.Preliminaries
 
 Formalizes the general corona product extension, order/degree upper bounds, sharp attainment
 witness `C_3 ⊙ P_2`, and open problem predicates from Sections 6--7
-(`May_30_Interval_Coloring.tex:1144-1300`) of `arXiv:2312.14881v1`:
+(`May_30_Interval_Coloring.tex:1144-1300`) of `arXiv:2312.14881v2`:
 - Universal-vertex graph model `unitCorona H` isomorphic to `(⊤ : SimpleGraph (Fin 1)).corona H`,
 - General extension `μ_int(G ⊙ H) ≤ max(μ_int(K_1 ⊙ H), μ_int(G))`
   (`May_30_Interval_Coloring.tex:1144-1152`),
@@ -34,7 +34,7 @@ witness `C_3 ⊙ P_2`, and open problem predicates from Sections 6--7
 
 ## Source correspondence
 
-Corresponds to Sections 6--7 (`May_30_Interval_Coloring.tex:1144-1300`) of `arXiv:2312.14881v1`:
+Corresponds to Sections 6--7 (`May_30_Interval_Coloring.tex:1144-1300`) of `arXiv:2312.14881v2`:
 - Universal-vertex corona gluing (`May_30_Interval_Coloring.tex:1144-1152`):
   `unitCorona`, `coronaFinOneIsoUnitCorona`, `intervalColoringImpropriety_corona_le_max`.
 - `\label{thm: corona upper bound}` (`May_30_Interval_Coloring.tex:1225-1238`):

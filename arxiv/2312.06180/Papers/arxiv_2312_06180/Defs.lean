@@ -10,7 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2312_06180.MatrixMeasure
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
@@ -32,10 +37,10 @@ systems*, arXiv:2312.06180v1):
    solutions along a trajectory (`TimeVaryingDAE.IsVariationalSolutionAlong`), uniform global
    exponential stability (`TimeVaryingDAE.IsVariationalUGES`), and the reduced variational matrix
    (`reducedVariationalMatrix`).
-3. **Time-invariant DAE systems and equilibria (`\label{dae}`, Section IV-B)**:
+3. **Time-invariant DAE systems and equilibria (Eq. (47), Section IV-B)**:
    autonomous DAEs (`TimeInvariantDAE`), embedding into `TimeVaryingDAE`
    (`TimeInvariantDAE.toTimeVaryingDAE`), and equilibria (`TimeInvariantDAE.IsEquilibrium`).
-4. **Time-varying ODE plants and state observers (`\label{tvs}`, Section IV-C)**:
+4. **Time-varying ODE plants and state observers (Eq. (51), Section IV-C)**:
    time-varying ODE systems with outputs (`TimeVaryingPlant`, `TimeVaryingPlant.IsSolution`),
    state observers (`TimeVaryingObserver`), and their embedding as time-varying DAE systems
    (`TimeVaryingObserver.toDAE`).
@@ -68,11 +73,11 @@ systems*, arXiv:2312.06180v1):
 ## Source correspondence
 
 * `ieeecolor.tex` (`arXiv:2312.06180v1`):
-  - System `\label{daet}`, initial constraint `\label{ini1}`, Definition `\label{d1}`,
-    variational system `\label{vari}`, Definition `\label{d2}`, and reduced system
-    `\label{eq:re}` (lines 113–192).
-  - Time-invariant DAE `\label{dae}` and variational system `\label{variti}` (lines 982–996).
-  - Time-varying ODE plant `\label{tvs}`, observer `\label{tvo}`, and error bound `\label{tvo1}`
+  - System Eq. (1), initial constraint Eq. (2), Definition II.1 (Eq. (3)),
+    variational system Eq. (4), Definition II.2 (Eq. (5)), and reduced system
+    Eq. (6) (lines 113–192).
+  - Time-invariant DAE Eq. (47) and variational system Eq. (48) (lines 982–996).
+  - Time-varying ODE plant Eq. (51), observer Eq. (52), and error bound Eq. (53)
     (lines 1110–1134).
 
 ## Formalization Notes
@@ -556,7 +561,7 @@ theorem TimeVaryingPlant.isSolution_def {n m : Type*} (sys : TimeVaryingPlant n 
 theorem TimeVaryingPlant.isSolution_iff {n m : Type*} (sys : TimeVaryingPlant n m) (t₀ : ℝ)
     (w : ℝ → n → ℝ) (z : ℝ → m → ℝ) :
     sys.IsSolution t₀ w z ↔
-      ∀ t ≥ t₀, HasDerivAt w (sys.k t (w t)) t ∧ z t = sys.h t (w t) := by exact Iff.rfl
+      ∀ t ≥ t₀, HasDerivAt w (sys.k t (w t)) t ∧ z t = sys.h t (w t) := by rfl
 
 /-- A nonlinear **time-varying state observer**
 $\dot{\hat{w}} = k(t, \hat{w}) + l(t, \hat{z}, z)$, $\hat{z} = h(t, \hat{w})$ with innovation
@@ -568,8 +573,8 @@ structure TimeVaryingObserver (n m : Type*) extends TimeVaryingPlant n m where
   /-- Zero-innovation consistency condition $l(t, z, z) = 0$. -/
   l_diag_zero : ∀ t z, l t z z = 0
 
-/-- Embedding of the observer `\label{tvo}` driven by a measured plant output signal
-$z_{\mathrm{out}}(t)$ as a time-varying DAE system (`\label{daet}`, line 1133) with
+/-- Embedding of the observer (Eq. (52)) driven by a measured plant output signal
+$z_{\mathrm{out}}(t)$ as a time-varying DAE system (Eq. (1), line 1133) with
 $f(t, \hat{w}, \hat{z}) = k(t, \hat{w}) + l(t, \hat{z}, z_{\mathrm{out}}(t))$ and
 $g(t, \hat{w}, \hat{z}) = h(t, \hat{w}) - \hat{z}$. -/
 def TimeVaryingObserver.toDAE {n m : Type*} (obs : TimeVaryingObserver n m)

@@ -19,19 +19,19 @@ This module formalizes Section 5 of Isaac Pesenson's paper *Exact positive
 cubature formulas via generalized sampling on combinatorial graphs* (`arXiv:2307.14610`):
 
 1. **Cluster $\ell^1$ Poincaré constant and inequalities** (Theorem 5.1,
-   Eq. `\label{const}`, and Corollary 5.2): `clusterL1Const`
+   Eq. (5.2), and Corollary 5.1): `clusterL1Const`
    ($C_\Xi = \sqrt{|J| \max_{j \in J} (|S_j| \Theta_j)}$), `cluster_poincare_l1_variation` on
    `G.variationSublevel ω`, and `cluster_poincare_l1_paleyWiener` on `G.paleyWiener ω`.
-2. **Weighted sample space and sampling operator** (Eqs. `\label{space E}`):
+2. **Weighted sample space and sampling operator** (Eq. (5.4)):
    `weightedSampleL1Norm` (`|||\alpha||| = \sum_{j \in J} |\alpha_j| |S_j|`) and
    `sampleOperator`.
-3. **$\ell^1$ Plancherel–Pólya norm equivalence and injectivity** (Lemma 5.3, Eqs.
-`\label{P-Main}`): `norm_sum_sub_sample_weighted_le`, `l1_plancherel_polya_bounds`, and
+3. **$\ell^1$ Plancherel–Pólya norm equivalence and injectivity** (Lemma 5.2, Eq. (5.7)):
+   `norm_sum_sub_sample_weighted_le`, `l1_plancherel_polya_bounds`, and
    `sampleOperator_injective_on_paleyWiener`.
-4. **Inter-cluster edge invariance** (Remark 5.4):
+4. **Inter-cluster edge invariance** (Remark 5.3):
    `interCluster_invariance_clusterL1Const` proving that `C_\Xi` depends only on the induced
    cluster subgraphs.
-5. **Small Laplacian eigenvalues in community graphs** (Lemma 5.5):
+5. **Small Laplacian eigenvalues in community graphs** (Lemma 5.4):
    `exists_communityGraph_many_small_eigenvalues` constructing, for every `N : ℕ` and `ρ > 0`, a
    connected community graph with `N` clusters of size `2` whose Laplacian has at least `N`
    eigenvalues (counted with multiplicity) in `[0, ρ)`.
@@ -40,39 +40,39 @@ cubature formulas via generalized sampling on combinatorial graphs* (`arXiv:2307
 
 - `Papers.arxiv_2307_14610.clusterL1Const`: the constant $C_\Xi$.
 - `Papers.arxiv_2307_14610.cluster_poincare_l1_variation`: Theorem 5.1.
-- `Papers.arxiv_2307_14610.cluster_poincare_l1_paleyWiener`: Corollary 5.2.
+- `Papers.arxiv_2307_14610.cluster_poincare_l1_paleyWiener`: Corollary 5.1.
 - `Papers.arxiv_2307_14610.weightedSampleL1Norm`,
   `Papers.arxiv_2307_14610.sampleOperator`: weighted $\ell^1(\mathbb{R}^{|J|})$ norm and
   sampling operator.
 - `Papers.arxiv_2307_14610.norm_sum_sub_sample_weighted_le`,
   `Papers.arxiv_2307_14610.l1_plancherel_polya_bounds`,
-  `Papers.arxiv_2307_14610.sampleOperator_injective_on_paleyWiener`: Lemma 5.3.
-- `Papers.arxiv_2307_14610.interCluster_invariance_clusterL1Const`: Remark 5.4.
-- `Papers.arxiv_2307_14610.exists_communityGraph_many_small_eigenvalues`: Lemma 5.5.
+  `Papers.arxiv_2307_14610.sampleOperator_injective_on_paleyWiener`: Lemma 5.2.
+- `Papers.arxiv_2307_14610.interCluster_invariance_clusterL1Const`: Remark 5.3.
+- `Papers.arxiv_2307_14610.exists_communityGraph_many_small_eigenvalues`: Lemma 5.4.
 
 ## Source correspondence
 
 - Section 5:
-  - Eq.: `clusterL1Const`.
-  - Theorem 5.1: `cluster_poincare_l1_variation`.
-  - Corollary 5.2:
+  - Eq. (5.2): `clusterL1Const`.
+  - Theorem 5.1 (Eq. (5.1)): `cluster_poincare_l1_variation`.
+  - Corollary 5.1 (Eq. (5.3)):
     `cluster_poincare_l1_paleyWiener`.
-  - Eqs. and: `weightedSampleL1Norm`, `sampleOperator`.
-  - Lemma 5.3: `norm_sum_sub_sample_weighted_le`,
+  - Eq. (5.4): `weightedSampleL1Norm`, `sampleOperator`.
+  - Lemma 5.2 (Eqs. (5.6)–(5.9)): `norm_sum_sub_sample_weighted_le`,
     `l1_plancherel_polya_bounds`.
-  - Remark 5.4: `interCluster_invariance_clusterL1Const`.
-  - Lemma 5.5: `exists_communityGraph_many_small_eigenvalues`.
+  - Remark 5.3: `interCluster_invariance_clusterL1Const`.
+  - Lemma 5.4: `exists_communityGraph_many_small_eigenvalues`.
 
 ## Formalization Notes
 
-- In Section 5 (`main.tex` line 460, Eq. `\label{PP-norm-1}`), the middle term is printed as
+- In Section 5 (`main.tex` line 460, Eq. (5.6)), the middle term is printed as
   `\sum_j \langle \zeta_j, f \rangle ||S_j|` (missing the opening vertical bar around
   `\langle \zeta_j, f \rangle`), whereas lines 482 and 494 in its proof write
   `\sum_j |\langle \zeta_j, f \rangle| |S_j|`. Formalized with `‖⟪ζ_j, f⟫_ℂ‖ * |S_j|` in
   `l1_plancherel_polya_bounds`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Real
 
@@ -86,6 +86,7 @@ variable {V J : Type*} [Fintype V] [Fintype J]
 
 /-- The cluster $\ell^1$ Poincaré constant:
 `C_Ξ = √(|J| * max_{j ∈ J} (|S_j| * Θ_j))`. -/
+@[expose]
 noncomputable def clusterL1Const [Nonempty J] (P : ClusterPartition V J)
     (G : WeightedGraph V) (Ξ : ClusterSampling P) : ℝ :=
   Real.sqrt ((Fintype.card J : ℝ) *
@@ -102,8 +103,9 @@ theorem clusterL1Const_def [Nonempty J] (P : ClusterPartition V J)
 
 theorem clusterL1Const_nonneg [Nonempty J] (P : ClusterPartition V J)
     (G : WeightedGraph V) (Ξ : ClusterSampling P) :
-    0 ≤ clusterL1Const P G Ξ :=
-  Real.sqrt_nonneg _
+    0 ≤ clusterL1Const P G Ξ := by
+  rw [clusterL1Const_def P G Ξ]
+  exact Real.sqrt_nonneg _
 
 theorem le_clusterL1Const_sq [Nonempty J] (P : ClusterPartition V J)
     (G : WeightedGraph V) (Ξ : ClusterSampling P) (j : J) :
@@ -123,7 +125,7 @@ theorem le_clusterL1Const_sq [Nonempty J] (P : ClusterPartition V J)
       (Finset.mem_univ j))
     (Nat.cast_nonneg _)
 
-/-- **Theorem 5.1 (`\label{norm-one}`, Eq. `\label{fla-norm-one}`)**:
+/-- **Theorem 5.1 (Eq. (5.1))**:
 For any `0 ≤ ω` and any `f ∈ G.variationSublevel ω`,
 `∑_{j ∈ J} ∑_{v ∈ S_j} ‖f v - ⟪ζ_j, f⟫_ℂ * χ_j v‖ ≤ √ω * C_Ξ * ‖f‖_{\ell^1(G)}`. -/
 theorem cluster_poincare_l1_variation [Nonempty J] (G : WeightedGraph V)
@@ -132,7 +134,7 @@ theorem cluster_poincare_l1_variation [Nonempty J] (G : WeightedGraph V)
     ∑ j : J, ∑ v ∈ P.cluster j,
         ‖f v - ⟪normalizedSampleVec P Ξ j, f⟫_ℂ * clusterIndicator P j v‖ ≤
       Real.sqrt ω * clusterL1Const P G Ξ * l1Norm f := by
-  -- Step 1: Per-cluster Cauchy–Schwarz and Corollary 3.2 bound.
+  -- Step 1: Per-cluster Cauchy–Schwarz and Corollary 3.1 bound.
   have hcluster_l1 : ∀ j : J,
       (∑ v ∈ P.cluster j, ‖f v - ⟪normalizedSampleVec P Ξ j, f⟫_ℂ * clusterIndicator P j v‖) ≤
         Real.sqrt (((P.cluster j).card : ℝ) * clusterTheta P G Ξ j) *
@@ -274,7 +276,7 @@ theorem cluster_poincare_l1_variation [Nonempty J] (G : WeightedGraph V)
           (clusterL1Const_nonneg P G Ξ)
     _ = Real.sqrt ω * clusterL1Const P G Ξ * l1Norm f := by ring
 
-/-- **Corollary 5.2 (`\label{corollary-gamma}`, Eq. `\label{fla-5.2}`)**:
+/-- **Corollary 5.1 (Eq. (5.3))**:
 For any `0 ≤ ω` and any `f ∈ G.paleyWiener ω`, setting `γ = √ω * C_Ξ`,
 `∑_{j ∈ J} ∑_{v ∈ S_j} ‖f v - ⟪ζ_j, f⟫_ℂ * χ_j v‖ ≤ γ * ‖f‖_{\ell^1(G)}`. -/
 theorem cluster_poincare_l1_paleyWiener [Nonempty J] (G : WeightedGraph V)
@@ -286,10 +288,11 @@ theorem cluster_poincare_l1_paleyWiener [Nonempty J] (G : WeightedGraph V)
   cluster_poincare_l1_variation G P hconn Ξ
     (G.paleyWiener_subset_variationSublevel hω hf)
 
-/-! ### Weighted $\ell^1(\mathbb{R}^{|J|})$ Sample Norm and Lemma 5.3 -/
+/-! ### Weighted $\ell^1(\mathbb{R}^{|J|})$ Sample Norm and Lemma 5.2 -/
 
 /-- The weighted $\ell^1(\mathbb{R}^{|J|})$ norm:
 `|||\alpha||| = \sum_{j \in J} |\alpha_j| \cdot |S_j|`. -/
+@[expose]
 noncomputable def weightedSampleL1Norm (P : ClusterPartition V J) (α : J → ℝ) : ℝ :=
   ∑ j : J, |α j| * ((P.cluster j).card : ℝ)
 
@@ -298,13 +301,14 @@ theorem weightedSampleL1Norm_def (P : ClusterPartition V J) (α : J → ℝ) :
   rfl
 
 theorem weightedSampleL1Norm_nonneg (P : ClusterPartition V J) (α : J → ℝ) :
-    0 ≤ weightedSampleL1Norm P α :=
-  Finset.sum_nonneg fun _ _ ↦ mul_nonneg (abs_nonneg _) (Nat.cast_nonneg _)
+    0 ≤ weightedSampleL1Norm P α := by
+  rw [weightedSampleL1Norm_def P α]
+  exact Finset.sum_nonneg fun _ _ ↦ mul_nonneg (abs_nonneg _) (Nat.cast_nonneg _)
 
 @[simp]
 theorem weightedSampleL1Norm_zero (P : ClusterPartition V J) :
     weightedSampleL1Norm P 0 = 0 := by
-  simp [weightedSampleL1Norm]
+  simp [weightedSampleL1Norm_def P]
 
 theorem weightedSampleL1Norm_eq_zero_iff (P : ClusterPartition V J) (α : J → ℝ) :
     weightedSampleL1Norm P α = 0 ↔ α = 0 := by
@@ -318,7 +322,7 @@ theorem weightedSampleL1Norm_eq_zero_iff (P : ClusterPartition V J) (α : J → 
 
 theorem weightedSampleL1Norm_neg (P : ClusterPartition V J) (α : J → ℝ) :
     weightedSampleL1Norm P (-α) = weightedSampleL1Norm P α := by
-  simp [weightedSampleL1Norm]
+  simp [weightedSampleL1Norm_def P]
 
 theorem weightedSampleL1Norm_add_le (P : ClusterPartition V J) (α β : J → ℝ) :
     weightedSampleL1Norm P (α + β) ≤ weightedSampleL1Norm P α + weightedSampleL1Norm P β := by
@@ -331,7 +335,7 @@ theorem weightedSampleL1Norm_add_le (P : ClusterPartition V J) (α β : J → �
 
 theorem weightedSampleL1Norm_smul (P : ClusterPartition V J) (c : ℝ) (α : J → ℝ) :
     weightedSampleL1Norm P (c • α) = |c| * weightedSampleL1Norm P α := by
-  simp only [weightedSampleL1Norm, Pi.smul_apply, smul_eq_mul, abs_mul, Finset.mul_sum]
+  simp only [weightedSampleL1Norm_def P, Pi.smul_apply, smul_eq_mul, abs_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
 
 theorem abs_mul_card_le_weightedSampleL1Norm (P : ClusterPartition V J) (α : J → ℝ) (j : J) :
@@ -340,11 +344,12 @@ theorem abs_mul_card_le_weightedSampleL1Norm (P : ClusterPartition V J) (α : J 
     (fun _ _ ↦ mul_nonneg (abs_nonneg _) (Nat.cast_nonneg _)) (Finset.mem_univ j)
 
 /-- The sampling operator `Q(f) = {⟪ζ_j, f⟫_ℂ}_{j ∈ J}`. -/
+@[expose]
 noncomputable def sampleOperator (P : ClusterPartition V J) (Ξ : ClusterSampling P)
     (f : EuclideanSpace ℂ V) : J → ℂ :=
   fun j ↦ ⟪normalizedSampleVec P Ξ j, f⟫_ℂ
 
-/-- **Equation**: for `0 ≤ ω`, `γ = √ω * C_Ξ`, and `f ∈ G.paleyWiener ω`,
+/-- **Equation (5.7)**: for `0 ≤ ω`, `γ = √ω * C_Ξ`, and `f ∈ G.paleyWiener ω`,
 `‖∑_{v ∈ V} f(v) - ∑_{j ∈ J} ⟪ζ_j, f⟫_ℂ * |S_j|‖ ≤ γ * ‖f‖_{\ell^1(G)}`. -/
 theorem norm_sum_sub_sample_weighted_le [Nonempty J] (G : WeightedGraph V)
     (P : ClusterPartition V J) (hconn : IsConnectedPartition G P) (Ξ : ClusterSampling P)
@@ -375,7 +380,7 @@ theorem norm_sum_sub_sample_weighted_le [Nonempty J] (G : WeightedGraph V)
     _ ≤ (Real.sqrt ω * clusterL1Const P G Ξ) * l1Norm f :=
           cluster_poincare_l1_paleyWiener G P hconn Ξ hω hf
 
-/-- **Lemma 5.3 (`\label{PP-norm-1}`, Eqs. `\label{PD_1}` and `\label{PD_2}`)**:
+/-- **Lemma 5.2 (Eq. (5.6), proved via Eqs. (5.8) and (5.9))**:
 For `0 ≤ ω`, `γ = √ω * C_Ξ`, and `f ∈ G.paleyWiener ω`,
 `(1 - γ) * ‖f‖_{\ell^1(G)} ≤ ∑_{j ∈ J} ‖⟪ζ_j, f⟫_ℂ‖ * |S_j| ≤ (1 + γ) * ‖f‖_{\ell^1(G)}`. -/
 theorem l1_plancherel_polya_bounds [Nonempty J] (G : WeightedGraph V)
@@ -442,9 +447,9 @@ theorem sampleOperator_injective_on_paleyWiener [Nonempty J] (G : WeightedGraph 
     (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ norm_nonneg _).mp hl1_eq v (Finset.mem_univ v)
   exact sub_eq_zero.mp (norm_eq_zero.mp hv)
 
-/-! ### Inter-Cluster Edge Invariance (Remark 5.4) -/
+/-! ### Inter-Cluster Edge Invariance (Remark 5.3) -/
 
-/-- **Remark 5.4**: if two weighted graphs `G₁, G₂` on `V` have identical edge
+/-- **Remark 5.3**: if two weighted graphs `G₁, G₂` on `V` have identical edge
 weights inside every cluster `P.cluster j`, then they induce identical cluster subgraphs,
 identical cluster constants `Θ_j`, and identical constants `C_Ξ`. -/
 theorem interCluster_invariance_clusterL1Const [Nonempty J] (P : ClusterPartition V J)
@@ -464,12 +469,13 @@ theorem interCluster_invariance_clusterL1Const [Nonempty J] (P : ClusterPartitio
 
 end ClusterL1Poincare
 
-/-! ### Community Graphs with Many Small Laplacian Eigenvalues (Lemma 5.5) -/
+/-! ### Community Graphs with Many Small Laplacian Eigenvalues (Lemma 5.4) -/
 
 section CommunityGraphs
 
 /-- A connected community graph on `N` communities of size `2` (`Fin N × Fin 2`), with unit
 intra-community edge weights and weak inter-community path weights `δ > 0`. -/
+@[expose]
 def communityGraph (N : ℕ) (δ : ℝ) (hδ : 0 ≤ δ) : WeightedGraph (Fin N × Fin 2) where
   weight u v :=
     if u = v then 0
@@ -506,6 +512,7 @@ theorem communityGraph_weight (N : ℕ) (δ : ℝ) (hδ : 0 ≤ δ) (u v : Fin N
   rfl
 
 /-- Partition of `Fin N × Fin 2` into the `N` communities `{i} × Fin 2`. -/
+@[expose]
 def communityPartition (N : ℕ) : ClusterPartition (Fin N × Fin 2) (Fin N) where
   cluster i := Finset.univ.filter fun u : Fin N × Fin 2 ↦ u.1 = i
   pairwiseDisjoint i j hij := by
@@ -586,7 +593,7 @@ theorem connected_communityGraph {N : ℕ} (hN : 1 ≤ N) {δ : ℝ} (hδ : 0 < 
     ((hchain u.1.1 u.1.2).symm.trans
       ((hchain v.1.1 v.1.2).trans (hto0 v).symm))
 
-/-- **Lemma 5.5**: for every `N : ℕ` and every `ρ > 0`, there exist a finite
+/-- **Lemma 5.4**: for every `N : ℕ` and every `ρ > 0`, there exist a finite
 vertex type `V`, a weighted graph `G : WeightedGraph V` (connected whenever `1 ≤ N`), and a
 connected partition `P : ClusterPartition V (Fin N)` into `N` communities of size `2`, such that
 the interval `[0, ρ)` contains at least `N` eigenvalues (counted with multiplicity) of

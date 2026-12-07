@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 
 Formalization of the first variation formula, Theorem 3.6, and Remark 3.7 from Section 3 of
 Zhiqi Chen, Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
-(`arXiv:2301.13203v1`), proved in Lean with standard axioms.
+(`arXiv:2301.13203v3`), proved in Lean with standard axioms.
 
 ## Main declarations
 

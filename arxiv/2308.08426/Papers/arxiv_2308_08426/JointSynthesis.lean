@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Oshin, Hassan Almubarak, Evangelos A.
-   Theodorou, "Differentiable Robust Model Predictive Control", arXiv:2308.08426v2,
-   https://arxiv.org/abs/2308.08426v2. Original paper copyright (c) 2023 the author(s), licensed
+   Theodorou, "Differentiable Robust Model Predictive Control", arXiv:2308.08426v3,
+   https://arxiv.org/abs/2308.08426v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -44,7 +44,7 @@ system (`E := EuclideanSpace ℝ (Fin 2)`, horizon `N := 2`), certifying under s
 
 ## Source correspondence
 
-Integrates Section 2, Section 3, and Section 4 of `arXiv:2308.08426v2`.
+Integrates Section 2, Section 3, and Section 4 of `arXiv:2308.08426v3`.
 
 ## Formalization Notes
 

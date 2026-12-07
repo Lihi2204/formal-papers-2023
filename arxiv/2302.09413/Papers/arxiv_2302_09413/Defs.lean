@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Peregudin, Igor Furtat, "New
    Dualities in Linear Systems and Optimal Output Control under Bounded Disturbances",
-   arXiv:2302.09413 (v1), https://arxiv.org/abs/2302.09413. Original paper copyright (c) 2023
+   arXiv:2302.09413 (v2), https://arxiv.org/abs/2302.09413. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,12 +26,12 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.LinearAlgebra.Matrix.DotProduct
 
 /-!
-# Linear System Reachability, Observability, Ellipsoids, and System Norms (`arXiv:2302.09413v1`)
+# Linear System Reachability, Observability, Ellipsoids, and System Norms (`arXiv:2302.09413v2`)
 
 Foundational definitions and basic API for Section 1.1 (Notation) and Section 2 (Analysis: Easily
 Reachable and Hardly Observable Sets, Ellipsoidal Approximations, and System Norms) of Alexey
 Peregudin and Igor Furtat, *New Dualities in Linear Systems and Optimal Output Control under
-Bounded Disturbances* (`arXiv:2302.09413v1`, `main.tex`).
+Bounded Disturbances* (`arXiv:2302.09413v2`, `main.tex`).
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ Bounded Disturbances* (`arXiv:2302.09413v1`, `main.tex`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2302.09413v1`), Section 1.1 and
+Corresponds to `main.tex` (`arXiv:2302.09413v2`), Section 1.1 and
 Section 2.
 
 ## Formalization notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason M. Klusowski, Jonathan W. Siegel,
-   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v1),
+   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v3),
    https://arxiv.org/abs/2307.07679, DOI: https://doi.org/10.1109/tit.2025.3564227.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2307_07679.Mollification
 # Sharp Lower Bound for Matching Pursuit (`Theorem main-theorem`)
 
 Combines `first_part_main_proposition` and `second_part_main_proposition` to establish the sharp
-worst-case convergence lower bound of Klusowski and Siegel (`arXiv:2307.07679v1`):
+worst-case convergence lower bound of Klusowski and Siegel (`arXiv:2307.07679v3`):
 1. `main_theorem_lp2`: in `SeqL2 = ℓ²(ℕ)`, for every `α > alphaStar` there exist a symmetric unit
    dictionary `D`, nonzero `f ∈ K₁(D)`, `C > 0`, and unique matching pursuit iterates satisfying
    `‖f - fSeq n‖ ≥ C ‖f‖_{K₁(D)} n^{-α}` for all `n ≥ 1`.
@@ -45,7 +45,7 @@ Every result in this module is proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-`matching-pursuit.tex` (`arXiv:2307.07679v1`):
+`matching-pursuit.tex` (`arXiv:2307.07679v3`):
 * `main-theorem` (lines 264–269), `beta-condition` (line 283), `eq-192` (line 287).
 -/
 

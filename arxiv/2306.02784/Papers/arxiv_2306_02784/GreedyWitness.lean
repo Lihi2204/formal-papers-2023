@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salvador Pineda, Juan Miguel Morales,
    Álvaro Porras, Concepción Domínguez, "Tight Big-Ms for Optimal Transmission Switching",
-   arXiv:2306.02784, https://arxiv.org/abs/2306.02784v1. Original paper copyright (c) 2023 the
+   arXiv:2306.02784, https://arxiv.org/abs/2306.02784v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2306_02784.CostBounds
 
 Concrete 4-bus, 5-line DC transmission network (`greedySuboptGrid`) establishing strict
 suboptimality of single-line greedy deactivation heuristics (Section III-C of Pineda, Morales,
-Porras, and Domínguez, `arXiv:2306.02784v1`) under standard Lean axioms: disconnecting either
+Porras, and Domínguez, `arXiv:2306.02784v2`) under standard Lean axioms: disconnecting either
 parallel switchable line `0` or `1` individually raises the fixed-topology DC-OPF cost from `19`
 to `28`, whereas disconnecting both lines simultaneously reduces the optimal DC-OTS cost to `4`.
 
@@ -33,7 +33,7 @@ to `28`, whereas disconnecting both lines simultaneously reduces the optimal DC-
 
 ## Source correspondence
 
-Compiled source `template.tex` (`arXiv:2306.02784v1`, Section III-C):
+Compiled source `template.tex` (`arXiv:2306.02784v2`, Section III-C):
 - Greedy switching heuristic upper bound `\overline{C}^H` vs. global DC-OTS optimum `z^*`:
   `greedySuboptGrid`, `greedySuboptGrid_no_improving_single_erase`,
   `greedySuboptGrid_strict_greedy_suboptimality`.

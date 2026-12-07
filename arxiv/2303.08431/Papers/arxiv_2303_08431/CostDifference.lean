@@ -46,7 +46,7 @@ linear-quadratic regulator under standard Lean axioms.
 ## Source correspondence
 
 * `arxiv.tex`, Lemma 6.5 and
-  Lemma 6.11, `arXiv:2303.08431v1`.
+  Lemma 6.11, `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

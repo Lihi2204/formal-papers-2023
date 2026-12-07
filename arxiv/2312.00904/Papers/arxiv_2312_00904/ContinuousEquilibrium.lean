@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Kühn, Christopher Lorenz,
-   "Insider trading in discrete time Kyle games", arXiv:2312.00904 (v1),
-   https://arxiv.org/abs/2312.00904v1, DOI: https://doi.org/10.1007/s11579-024-00376-w. Original
+   "Insider trading in discrete time Kyle games", arXiv:2312.00904 (v2),
+   https://arxiv.org/abs/2312.00904v2, DOI: https://doi.org/10.1007/s11579-024-00376-w. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Probability.Kernel.MeasurableIntegral
 
 This file formalizes the main continuous-state equilibrium existence theorem (Section 4.1–4.2) and
 the multi-period continuity obstruction remark from Kühn and Lorenz, *Insider trading in discrete
-time Kyle games* (`arXiv:2312.00904v1`):
+time Kyle games* (`arXiv:2312.00904v2`):
 
 - **Existence of continuous Kyle equilibrium**:
   `theorem_continuous_trade`, extracting a Young-measure limit `ξ⋆` via Balder's $ws$-compactness

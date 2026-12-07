@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaojie Tang, Jing Yuan, Twumasi
    Mensah-Boateng, "Achieving Long-term Fairness in Submodular Maximization through
-   Randomization", arXiv:2304.04700, https://arxiv.org/abs/2304.04700. Original paper copyright
+   Randomization", arXiv:2304.04700v1, https://arxiv.org/abs/2304.04700. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,10 +28,10 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Sequences
 
 /-!
-# Continuous Greedy, 3-Phase Pipage Rounding, Theorem 1, and Remark 1 (`arXiv:2304.04700`)
+# Continuous Greedy, 3-Phase Pipage Rounding, Theorem 1, and Remark 1 (`arXiv:2304.04700v1`)
 
-This module formalizes Section 3.1 and Section 3.2 of `arXiv:2304.04700`:
-- **Algorithm 1** (`\label{alg:greedy-peak}`, `main.tex:197-256`): Continuous Greedy over
+This module formalizes Section 3.1 and Section 3.2 of `arXiv:2304.04700v1`:
+- **Algorithm 1** (`main.tex:197-256`): Continuous Greedy over
   polytope `B`, with a compiling witness (`alg1_unscaled_leaves_polytope`) documenting the
   missing `1 / δ` step-size factor in literal line 223 (`y^{l+1} = y^l + z`), together with
   both the repaired discrete `δ`-step algorithm (`y^{l+1} = y^l + (1/δ) z`) and the exact
@@ -39,7 +39,7 @@ This module formalizes Section 3.1 and Section 3.2 of `arXiv:2304.04700`:
 - **3-Phase Deterministic Pipage Rounding** (`main.tex:257-262`): Phase 1 (within each group
   `V_t`), Phase 2 (across remaining fractional coordinates), and Phase 3 (rounding the final
   fractional coordinate up to `1`).
-- **Theorem 1** (`\label{thm:1}`, `main.tex:268-280`) and **Remark 1** (`main.tex:282`).
+- **Theorem 1** (`main.tex:268-280`) and **Remark 1** (`main.tex:282`).
 
 ## Main definitions
 
@@ -391,7 +391,7 @@ theorem continuousGreedyAlg_approx {f : Finset V → ℝ} (hf : IsSubmodular f) 
   linarith
 
 /-- Specialization of `continuousGreedyAlg_approx` to Algorithm 1's parameter `δ = 9 n^2`
-(`n = |V| ≥ 1`): `F(y') ≥ (1 - 1/e - 1 / (9 e n)) F(y*)`. -/
+(`n = |V| ≥ 1`): `F(y') ≥ (1 - exp(-(1 - 1 / (9 n)))) F(y*)`. -/
 theorem continuousGreedyAlg_nineSq_approx {f : Finset V → ℝ} (hf : IsSubmodular f)
     (hmono : Monotone f) (hf0 : 0 ≤ f ∅) {groups : ι → Finset V}
     (hdisj : Pairwise fun t₁ t₂ ↦ Disjoint (groups t₁) (groups t₂))
@@ -489,27 +489,38 @@ theorem continuousGreedyODE_approx {f : Finset V → ℝ} (hf : IsSubmodular f) 
   linarith
 
 /-- **Subsequential limit of Algorithm 1 as `δ → ∞`**: by compactness of `polytopeB`, the
-repaired discrete Continuous Greedy iterates admit a limit point `y' ∈ B` achieving the exact
-`(1 - 1/e) F(y*)` bound without discretization loss. -/
+repaired discrete Continuous Greedy iterates admit a convergent subsequence with limit point
+`y' ∈ B` achieving the exact `(1 - 1/e) F(y*)` bound without discretization loss. -/
 theorem continuousGreedy_limit_exists {f : Finset V → ℝ} (hf : IsSubmodular f) (hmono : Monotone f)
     (hf0 : 0 ≤ f ∅) {groups : ι → Finset V}
     (hdisj : Pairwise fun t₁ t₂ ↦ Disjoint (groups t₁) (groups t₂))
     (hcover : Finset.univ.biUnion groups = Finset.univ) {α β : ι → ℝ} {b : ℕ}
     (hne : (polytopeB groups α β b).Nonempty) {yStar : V → ℝ}
     (hyStar : IsOptimalP1 f groups α β b yStar) :
-    ∃ y' ∈ polytopeB groups α β b,
+    ∃ (y' : V → ℝ) (φ : ℕ → ℕ),
+      StrictMono φ ∧
+      Filter.Tendsto (fun k ↦ continuousGreedyAlg f groups α β b hne (φ k))
+        Filter.atTop (nhds y') ∧
+      y' ∈ polytopeB groups α β b ∧
       (1 - Real.exp (-1)) * multilinearExt f yStar ≤ multilinearExt f y' := by
+  set s : ℕ := min b (Fintype.card V)
   let seq : ℕ → (V → ℝ) := fun k ↦
-    continuousGreedyAlg f groups α β b hne (k + min b (Fintype.card V) + 1)
+    continuousGreedyAlg f groups α β b hne (k + s + 1)
   have hseq_mem : ∀ k, seq k ∈ polytopeB groups α β b := fun k ↦
     continuousGreedyAlg_mem_polytopeB f groups α β b hne (Nat.succ_pos _)
   obtain ⟨y', hy'B, φ, hφ_mono, hφ_tendsto⟩ :=
     (isCompact_polytopeB groups α β b).tendsto_subseq hseq_mem
-  refine ⟨y', hy'B, ?_⟩
+  let ψ : ℕ → ℕ := fun k ↦ φ k + s + 1
+  have hψ_mono : StrictMono ψ := fun i j hij ↦ by
+    have := hφ_mono hij
+    dsimp only [ψ]
+    omega
+  have hψ_tendsto : Filter.Tendsto (fun k ↦ continuousGreedyAlg f groups α β b hne (ψ k))
+      Filter.atTop (nhds y') := hφ_tendsto
+  refine ⟨y', ψ, hψ_mono, hψ_tendsto, hy'B, ?_⟩
   have hF_tendsto : Filter.Tendsto (fun k ↦ multilinearExt f (seq (φ k))) Filter.atTop
       (nhds (multilinearExt f y')) :=
     ((continuous_multilinearExt f).tendsto y').comp hφ_tendsto
-  set s : ℕ := min b (Fintype.card V)
   have hbound : ∀ k,
       (1 - Real.exp (-(1 - (s : ℝ) / ((φ k + s + 1 : ℕ) : ℝ)))) * multilinearExt f yStar ≤
         multilinearExt f (seq (φ k)) := fun k ↦
@@ -901,7 +912,7 @@ theorem pipageRound_fairness [Fintype ι] {f : Finset V → ℝ} (hf : IsSubmodu
     {groups : ι → Finset V} (hdisj : Pairwise fun t₁ t₂ ↦ Disjoint (groups t₁) (groups t₂))
     {α β : ι → ℝ} {b : ℕ} {y : V → ℝ} (hyB : y ∈ polytopeB groups α β b) (t : ι) :
     ⌊α t⌋₊ ≤ (pipageRound f groups y ∩ groups t).card ∧
-      (pipageRound f groups y ∩ groups t).card ≤ ⌈β t⌉₊ := by
+      ((pipageRound f groups y ∩ groups t).card : ℤ) ≤ ⌈β t⌉ := by
   classical
   have hy := (mem_polytopeB_iff.mp hyB).1
   set y1 := pipagePhase1 f groups y
@@ -915,7 +926,7 @@ theorem pipageRound_fairness [Fintype ι] {f : Finset V → ℝ} (hf : IsSubmodu
     pipageReduceInSet_invariants hf Finset.univ (Fintype.card V) y1 hy1'
   have hfix2' : ∀ k, k ∉ Finset.univ ∩ fracSet y1 → y2 k = y1 k := hfix2
   set A := pipagePhase3 y2
-  change ⌊α t⌋₊ ≤ (A ∩ groups t).card ∧ (A ∩ groups t).card ≤ ⌈β t⌉₊
+  change ⌊α t⌋₊ ≤ (A ∩ groups t).card ∧ ((A ∩ groups t).card : ℤ) ≤ ⌈β t⌉
   have hgroup_sum : α t ≤ ∑ i ∈ groups t, y1 i ∧ ∑ i ∈ groups t, y1 i ≤ β t := by
     rw [hsum1' t]
     exact (mem_polytopeB_iff.mp hyB).2.1 t
@@ -979,7 +990,7 @@ theorem pipageRound_fairness [Fintype ι] {f : Finset V → ℝ} (hf : IsSubmodu
     rw [hA_eq]
     constructor
     · exact Nat.floor_le_of_le (by linarith)
-    · exact_mod_cast (by linarith [Nat.le_ceil (β t)] : (ones.card : ℝ) ≤ (⌈β t⌉₊ : ℝ))
+    · exact_mod_cast (by linarith [Int.le_ceil (β t)] : (ones.card : ℝ) ≤ (⌈β t⌉ : ℝ))
   · obtain ⟨j₀, hj₀⟩ := Finset.card_eq_one.mp h1
     rw [hj₀, Finset.sum_singleton] at hsum_eq
     have hj₀f : 0 < y1 j₀ ∧ y1 j₀ < 1 :=
@@ -995,13 +1006,14 @@ theorem pipageRound_fairness [Fintype ι] {f : Finset V → ℝ} (hf : IsSubmodu
         · exact Nat.lt_succ_iff.mp (Nat.floor_lt hα |>.mpr (by push_cast; linarith))
         · simp [Nat.floor_of_nonpos (le_of_not_ge hα)]
       exact hfloor.trans hcard_ge
-    · have hlt : (ones.card : ℝ) < β t := by linarith
-      have hlt_ceil : ones.card < ⌈β t⌉₊ := Nat.lt_ceil.mpr hlt
+    · have hlt : ((ones.card : ℤ) : ℝ) < β t := by
+        simpa using (by linarith : (ones.card : ℝ) < β t)
+      have hlt_ceil : (ones.card : ℤ) < ⌈β t⌉ := Int.lt_ceil.mpr hlt
       omega
 
 end PipageRounding
 
-/-! ## Theorem 1 (`\label{thm:1}`, `main.tex:268-280`) and Remark 1 (`main.tex:282`) -/
+/-! ## Theorem 1 (`main.tex:268-280`) and Remark 1 (`main.tex:282`) -/
 
 section Theorem1AndRemark1
 
@@ -1051,24 +1063,31 @@ theorem theorem_1_discrete {f : Finset V → ℝ} (hf : IsSubmodular f) (hmono :
     _ ≤ multilinearExt f (continuousGreedyAlg f groups α β b hne (9 * (Fintype.card V) ^ 2)) := h2
     _ ≤ f A := h3
 
-/-- **Theorem 1 (Exact Continuous-Time / Limit Form, `main.tex:268-280`)**:
-pipage rounding applied to the continuous-greedy fractional limit `y' ∈ B` (and in fact to
-the output of Algorithm 1 for sufficiently large `δ`) produces a deterministic set `A` with
-`f(A) ≥ (1 - 1/e)^2 OPT`, `|A| ≤ b`, and `⌊α_t⌋ ≤ |A ∩ V_t| ≤ ⌈β_t⌉` for all `t`. -/
+/-- **Theorem 1 (Exact `δ → ∞` Limit Form, `main.tex:268-280`)**:
+pipage rounding applied to a subsequential limit `y' ∈ B` of repaired Algorithm 1
+(`continuousGreedyAlg ... (φ k) → y'`) produces a deterministic set `A` with
+`f(A) ≥ (1 - 1/e)^2 OPT`, `|A| ≤ b`, and `⌊α_t⌋ ≤ |A ∩ V_t| ≤ ⌈β_t⌉`
+for all `t`. -/
 theorem theorem_1 {f : Finset V → ℝ} (hf : IsSubmodular f) (hmono : Monotone f)
     (hf0 : 0 ≤ f ∅) {groups : ι → Finset V}
     (hdisj : Pairwise fun t₁ t₂ ↦ Disjoint (groups t₁) (groups t₂))
     (hcover : Finset.univ.biUnion groups = Finset.univ) {α β : ι → ℝ} {b : ℕ}
     {xStar : Finset V → ℝ} (hx : IsOptimalP0 f groups α β b xStar) :
-    ∃ y' ∈ polytopeB groups α β b,
+    let hne : (polytopeB groups α β b).Nonempty :=
+      ⟨marginalVec b xStar, marginalVec_mem_polytopeB hdisj hx.feasible⟩
+    ∃ (y' : V → ℝ) (φ : ℕ → ℕ),
+      StrictMono φ ∧
+      Filter.Tendsto (fun k ↦ continuousGreedyAlg f groups α β b hne (φ k))
+        Filter.atTop (nhds y') ∧
+      y' ∈ polytopeB groups α β b ∧
       let A := pipageRound f groups y'
       (1 - Real.exp (-1)) ^ 2 * p0Objective f b xStar ≤ f A ∧
         IsFeasibleP2 groups α β b A := by
-  have hne : (polytopeB groups α β b).Nonempty :=
-    ⟨marginalVec b xStar, marginalVec_mem_polytopeB hdisj hx.feasible⟩
+  intro hne
   obtain ⟨yStar, hyStar⟩ := exists_optimal_p1 f groups α β b hne
-  obtain ⟨y', hy'B, hCG⟩ := continuousGreedy_limit_exists hf hmono hf0 hdisj hcover hne hyStar
-  refine ⟨y', hy'B, ?_, ⟨pipageRound_card_le hf hdisj hcover hy'B,
+  obtain ⟨y', φ, hφ_mono, hφ_tendsto, hy'B, hCG⟩ :=
+    continuousGreedy_limit_exists hf hmono hf0 hdisj hcover hne hyStar
+  refine ⟨y', φ, hφ_mono, hφ_tendsto, hy'B, ?_, ⟨pipageRound_card_le hf hdisj hcover hy'B,
     fun t ↦ (pipageRound_fairness hf hdisj hy'B t).1,
     fun t ↦ (pipageRound_fairness hf hdisj hy'B t).2⟩⟩
   have h1 := lemma_1 hf hmono hf0 hdisj hx hyStar
@@ -1081,7 +1100,7 @@ theorem theorem_1 {f : Finset V → ℝ} (hf : IsSubmodular f) (hmono : Monotone
     _ ≤ multilinearExt f y' := hCG
     _ ≤ f (pipageRound f groups y') := h3
 
-/-- **Theorem 1 from any continuous-time ODE trajectory (`\label{thm:1}`, `main.tex:268-280`)**:
+/-- **Theorem 1 from any continuous-time ODE trajectory (`main.tex:268-280`)**:
 pipage rounding of `y(1) ∈ B` gives exact `f(A) ≥ (1 - 1/e)^2 OPT` and **P.2** feasibility. -/
 theorem theorem_1_of_ode {f : Finset V → ℝ} (hf : IsSubmodular f) (hmono : Monotone f)
     (hf0 : 0 ≤ f ∅) {groups : ι → Finset V}
@@ -1136,10 +1155,10 @@ theorem remark_1 {groups : ι → Finset V} {α β : ι → ℝ} {b : ℕ} {A : 
   · obtain ⟨k, hk⟩ := hβ_int t
     rw [expectedGroupCount_diracDist hA.card_le, hk]
     have hhi := hA.group_upper t
-    rw [hk, Nat.ceil_natCast] at hhi
+    rw [hk, Int.ceil_natCast] at hhi
     exact_mod_cast hhi
 
-/-- Unconditional non-degenerate joint-hypothesis witness for Lemma 1 and Theorem 1 on `V = Fin 4`
+/-- Unconditional non-degenerate joint-hypothesis witness for Lemma 2 and Theorem 1 on `V = Fin 4`
 partitioned into two disjoint groups `{0, 1}` and `{2, 3}` with fractional fairness bounds
 `α = (1/2, 1/2)`, `β = (3/2, 3/2)`, budget `b = 2`, and a non-linear monotone submodular coverage
 function. -/

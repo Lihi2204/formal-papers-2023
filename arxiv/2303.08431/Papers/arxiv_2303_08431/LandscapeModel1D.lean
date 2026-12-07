@@ -34,7 +34,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 Defines the explicit 1D system `(leA, leB, leC, leQ, leR)`, sinusoidal feature map `lePhi`,
 symmetric initial distribution `leMu0`, improved policy `leKBetter`, stability-radius clamp
 `le_delta_le_two_fifths`, and the symmetric Stein telescoping expansion `costFun_leMu0_eq` used to
-refute Theorem 4.7(b) of `arXiv:2303.08431v1`.
+refute Theorem 4.7(b) of `arXiv:2303.08431v5`.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ refute Theorem 4.7(b) of `arXiv:2303.08431v1`.
 ## Source correspondence
 
 * `arxiv.tex`, Section 4.2 (`\label{thm: landscape}`, lines
-  489--502), `arXiv:2303.08431v1`.
+  489--502), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

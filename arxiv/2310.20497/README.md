@@ -1,10 +1,12 @@
-# On the matrix code of quadratic relationships for a Goppa code (`arXiv:2310.20497v1`)
+# On the matrix code of quadratic relationships for a Goppa code (`arXiv:2310.20497v2`)
 
-Lean 4 formalization of Rocco Mora, *"On the matrix code of quadratic relationships for a Goppa code"* (`arXiv:2310.20497v1`, Sections 2–5). All paper results and shared coding-theoretic infrastructure are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Rocco Mora, *"On the matrix code of quadratic relationships for a Goppa code"* (`arXiv:2310.20497v2`, Sections 2–5). All paper results and shared coding-theoretic infrastructure are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 ## Formalization Notes
 
-- **Paper**: Rocco Mora, *On the matrix code of quadratic relationships for a Goppa code*, `arXiv:2310.20497v1` (https://arxiv.org/abs/2310.20497)
+- **Paper**: Rocco Mora, *On the matrix code of quadratic relationships for a Goppa code*, `arXiv:2310.20497v2` (https://arxiv.org/abs/2310.20497)
 
 ### 1. Section 4, Type 5 Structured Matrix Rank Bound (`main.tex`, line 781)
 
@@ -35,14 +37,14 @@ In Example 4.6 (`main.tex`), the text specifies $r = 6, u = 2, l = 0, s = 10$, w
 - **Title**: *On the matrix code of quadratic relationships for a Goppa code*
 - **Author(s)**: Rocco Mora
 - **Copyright**: Copyright © 2023 Rocco Mora (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.20497 (`arXiv:2310.20497v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2310.20497 (`arXiv:2310.20497v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Notes
 
-- **Verified scope**: Every compiled mathematical definition, proposition, lemma, theorem, remark, and example in Sections 2–5 of `main.tex` (`arXiv:2310.20497v1`) is formalized under standard Lean axioms, together with a concrete counterexample and adjusted formulation for the Type 5 rank lower bound in Section 4 (`## Formalization Notes`).
+- **Verified scope**: Every compiled mathematical definition, proposition, lemma, theorem, remark, and example in Sections 2–5 of `main.tex` (`arXiv:2310.20497v2`) is formalized under standard Lean axioms, together with a concrete counterexample and adjusted formulation for the Type 5 rank lower bound in Section 4 (`## Formalization Notes`).
 - **Heuristic assumption & empirical tables**: Algorithm 1's structural assumption (Assumption 5.1, `main.tex` lines 894–910) is formalized explicitly via the block-support predicate `IsAdjacentTwoBlock` / `IsAdjacentTwoBlockAt` and quantitative finite-pool sampling hypotheses for `alg1_iteration_success_card_ge` (Proposition 5.2). Experimental MAGMA challenge timings reported in Table 1 (`main.tex` lines 1065–1085) and heuristic observations in Sections 1 and 6 are outside mathematical theorem statements; all underlying algebraic parameters and recovery steps are demonstrated concretely on genuine binary Goppa codes (`GaloisField 2 3` and `GaloisField 2 5`).
 
 ## Module Map

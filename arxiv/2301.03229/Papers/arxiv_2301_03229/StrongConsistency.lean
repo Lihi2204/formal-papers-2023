@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saptarshi Roy, Amit Mitra, and N K Archak,
    "On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for
-   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v1), https://arxiv.org/abs/2301.03229.
+   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v2), https://arxiv.org/abs/2301.03229.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import TauCeti.Probability.Density
 /-!
 # Strong Consistency of 2D Sinusoidal LAD Estimators
 
-Formalization in Lean 4 with standard axioms of Theorems 1 and 3 of `arXiv:2301.03229v1`,
+Formalization in Lean 4 with standard axioms of Theorems 1 and 3 of `arXiv:2301.03229v2`,
 establishing strong consistency as $\min\{T, S\} \to \infty$ of Least Absolute Deviation (LAD)
 estimators for single-component ($p = 1$) and multi-component ($p \ge 1$) 2-dimensional sinusoidal
 models.
@@ -40,10 +40,10 @@ models.
 
 ## Source correspondence
 
-* `SC_AN.tex` (`\label{theorem:1}`, `arXiv:2301.03229v1`): `theorem_1_strong_consistency_one`.
-* `SC_ANmultiple.tex` (`\label{theorem:3}`, `arXiv:2301.03229v1`):
+* `SC_AN.tex` (`\label{theorem:1}`, `arXiv:2301.03229v2`): `theorem_1_strong_consistency_one`.
+* `SC_ANmultiple.tex` (`\label{theorem:3}`, `arXiv:2301.03229v2`):
   `theorem_3_strong_consistency_multi`, `theorem_3_strong_consistency_multi_of_aligned`.
-* `appendix.tex` (`\label{Appendix:1}`, `\label{Appendix:3}`, `arXiv:2301.03229v1`):
+* `appendix.tex` (`\label{Appendix:1}`, `\label{Appendix:3}`, `arXiv:2301.03229v2`):
   `signalDiff`, `ladIncrement`, `centeredLADObj`, `expectation_ladIncrement_eq`,
   `expectation_ladIncrement_nonneg`, `expectation_ladIncrement_ge_sq_sub`,
   `exists_gap_expectation_centeredLADObj`, `ae_uniform_tendsto_centeredLADObj`.

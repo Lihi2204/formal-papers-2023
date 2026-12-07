@@ -52,7 +52,7 @@ Stirling and Eulerian Numbers* (`arXiv:2308.10332`, *Adv. in Appl. Math.* 156 (2
 
 ## Formalization Notes
 
-Two compiled statement discrepancies in `arXiv:2308.10332v1` are formalized with compiling
+Two compiled statement discrepancies in `arXiv:2308.10332v4` are formalized with compiling
 counterexamples and repaired theorems:
 
 * In `main.tex`, lines 1141–1147 (`eq:LDU`), the $(k, k)$ diagonal entry of $\mathcal{D}(\beta)$

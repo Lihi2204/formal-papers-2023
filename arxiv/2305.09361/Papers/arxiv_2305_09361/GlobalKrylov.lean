@@ -23,7 +23,7 @@ This module formalizes Section 2.1.1
 of Hamadi, Jbilou, and Ratnani, *A model reduction method for large-scale linear multidimensional
 dynamical systems* (`arXiv:2305.09361`), inside `namespace Papers.arxiv_2305_09361`:
 
-1. **Products `⊛` and `⋄` (Definition 10, Propositions 2.3–2.4 `\label{npd}`)**:
+1. **Products `⊛` and `⋄` (Definition 10, Propositions 2.3–2.4)**:
    - `circledast`: `P ⊛ 𝒥` (`blockTensorMatrix (fun r s ↦ P r s • 𝒥)`), matching
      `(P ⊛ 𝒥)(i, :, i, :) = P ⊗ 𝒥(i, :, i, :)`, Kronecker specialization when `K₁ = 1`,
      compatibility with matrix multiplication `(P * Q) ⊛ ℐ_K = (P ⊛ ℐ_K) * (Q ⊛ ℐ_K)` and
@@ -31,7 +31,7 @@ dynamical systems* (`arXiv:2305.09361`), inside `namespace Papers.arxiv_2305_093
      `rowBlockSeq V * (P ⊛ ℐ_K) = rowBlockSeq (fun s ↦ ∑ r, P r s • V r)`.
    - `diamondProd` (`Eᵀ ⋄ F`): Gram matrix `[⟨E_i, F_j⟩]` of 2-mode slices, with bilinearity and
      `Eᵀ ⋄ (F * (S ⊛ ℐ_K)) = (Eᵀ ⋄ F) * S`.
-2. **Classic Tensor Global Arnoldi (Section 2.1.1, Algorithm 1 `\label{tengloalgo}`)**:
+2. **Classic Tensor Global Arnoldi (Section 2.1.1, Algorithm 1)**:
    - `tensorKrylovSubspace`, constructive MGS tensor sequence `globalArnoldiTensor` with
      `globalArnoldiTensor_norm_le`, orthonormal basis `globalArnoldiBasis`, upper-Hessenberg
      matrices `globalArnoldiH` and `globalArnoldiHBar`, Arnoldi decomposition `globalArnoldi_decomp`
@@ -53,7 +53,7 @@ Corresponds to `ML_MOR_arxiv_ver.tex`, Section 2.1.1:
   `globalArnoldi_hessenberg_sq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_09361
 
@@ -71,7 +71,7 @@ def circledast {m n K₁ K₂ : ℕ} {R : Type*} [Semiring R]
 
 theorem circledast_def {m n K₁ K₂ : ℕ} {R : Type*} [Semiring R]
     (P : Matrix (Fin m) (Fin n) R) (J : Tensor4 K₁ K₂ K₁ K₂ R) :
-    circledast P J = blockTensorMatrix (fun r s ↦ P r s • J) := rfl
+    circledast P J = blockTensorMatrix (fun r s ↦ P r s • J) := by rfl
 
 @[simp]
 theorem circledast_apply {m n K₁ K₂ : ℕ} {R : Type*} [Semiring R]
@@ -173,7 +173,7 @@ def diamondProd {m n J₁ J₂ K₁ K₂ : ℕ} {R : Type*} [CommSemiring R]
 theorem diamondProd_apply {m n J₁ J₂ K₁ K₂ : ℕ} {R : Type*} [CommSemiring R]
     (E : Tensor4 J₁ J₂ K₁ (m * K₂) R) (F : Tensor4 J₁ J₂ K₁ (n * K₂) R)
     (i : Fin m) (j : Fin n) :
-    diamondProd E F i j = tensor4Inner (rowBlockSlice E i) (rowBlockSlice F j) := rfl
+    diamondProd E F i j = tensor4Inner (rowBlockSlice E i) (rowBlockSlice F j) := by rfl
 
 theorem diamondProd_transpose {m n J₁ J₂ K₁ K₂ : ℕ} {R : Type*} [CommSemiring R]
     (E : Tensor4 J₁ J₂ K₁ (m * K₂) R) (F : Tensor4 J₁ J₂ K₁ (n * K₂) R) :
@@ -202,7 +202,7 @@ theorem diamondProd_smul_right {m n J₁ J₂ K₁ K₂ : ℕ} {R : Type*} [Comm
     diamondProd E (c • F) = c • diamondProd E F := by
   ext i j
   have hslice : rowBlockSlice (c • F) j = c • rowBlockSlice F j := by
-    ext a b; rfl
+    ext a b; simp
   simp [diamondProd_apply, tensor4Inner_def, hslice, Matrix.mul_smul, Matrix.trace_smul]
 
 theorem diamondProd_sub_right {m n J₁ J₂ K₁ K₂ : ℕ} {R : Type*} [CommRing R]
@@ -219,7 +219,7 @@ theorem diamondProd_sum_right {ι : Type*} (s : Finset ι) {m n J₁ J₂ K₁ K
   induction s using Finset.induction_on with
   | empty =>
     ext a b
-    have h0 : rowBlockSlice (0 : Tensor4 J₁ J₂ K₁ (n * K₂) R) b = 0 := by ext j k; rfl
+    have h0 : rowBlockSlice (0 : Tensor4 J₁ J₂ K₁ (n * K₂) R) b = 0 := by ext j k; simp
     simp [diamondProd_apply, h0, tensor4Inner_def]
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, diamondProd_add_right, ih]
@@ -283,7 +283,8 @@ def tensorKrylovSubspace {J₁ J₂ K₁ K₂ : ℕ}
 
 theorem tensorKrylovSubspace_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ) :
-    tensorKrylovSubspace A B m = Submodule.span ℝ ((fun r : ℕ ↦ A ^ r * B) '' Set.Iio m) := rfl
+    tensorKrylovSubspace A B m =
+      Submodule.span ℝ ((fun r : ℕ ↦ A ^ r * B) '' Set.Iio m) := by rfl
 
 theorem pow_mul_mem_tensorKrylovSubspace {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) {r m : ℕ} (hr : r < m) :
@@ -305,13 +306,13 @@ def tensor4EuclideanEquiv (J₁ J₂ K₁ K₂ : ℕ) :
 @[simp]
 theorem tensor4EuclideanEquiv_apply {J₁ J₂ K₁ K₂ : ℕ} (X : Tensor4 J₁ J₂ K₁ K₂ ℝ)
     (j : Fin J₁ × Fin J₂) (k : Fin K₁ × Fin K₂) :
-    tensor4EuclideanEquiv J₁ J₂ K₁ K₂ X (j, k) = X j k := rfl
+    tensor4EuclideanEquiv J₁ J₂ K₁ K₂ X (j, k) = X j k := by rfl
 
 @[simp]
 theorem tensor4EuclideanEquiv_symm_apply {J₁ J₂ K₁ K₂ : ℕ}
     (v : EuclideanSpace ℝ ((Fin J₁ × Fin J₂) × (Fin K₁ × Fin K₂)))
     (j : Fin J₁ × Fin J₂) (k : Fin K₁ × Fin K₂) :
-    (tensor4EuclideanEquiv J₁ J₂ K₁ K₂).symm v j k = v (j, k) := rfl
+    (tensor4EuclideanEquiv J₁ J₂ K₁ K₂).symm v j k = v (j, k) := by rfl
 
 theorem inner_tensor4EuclideanEquiv {J₁ J₂ K₁ K₂ : ℕ} (X Y : Tensor4 J₁ J₂ K₁ K₂ ℝ) :
     inner ℝ (tensor4EuclideanEquiv J₁ J₂ K₁ K₂ X) (tensor4EuclideanEquiv J₁ J₂ K₁ K₂ Y) =
@@ -367,6 +368,7 @@ noncomputable def globalArnoldiTensor {J₁ J₂ K₁ K₂ : ℕ}
 
 /-- Stacked basis tensor `𝒱̃_m = |𝒱_1, …, 𝒱_m|₂ ∈ ℝ^{J₁ × J₂ × K₁ × m K₂}` produced by the
 classic tensor global Arnoldi process. -/
+@[expose]
 noncomputable def globalArnoldiBasis {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ) :
     Tensor4 J₁ J₂ K₁ (m * K₂) ℝ :=
@@ -523,7 +525,8 @@ theorem rowBlockSlice_mul_circledast_one {m n J₁ J₂ K₁ K₂ : ℕ} {R : Ty
 
 theorem rowBlockSlice_add {m J₁ J₂ K₁ K₂ : ℕ} {R : Type*} [Add R]
     (E F : Tensor4 J₁ J₂ K₁ (m * K₂) R) (i : Fin m) :
-    rowBlockSlice (E + F) i = rowBlockSlice E i + rowBlockSlice F i := rfl
+    rowBlockSlice (E + F) i = rowBlockSlice E i + rowBlockSlice F i := by
+  ext j k; simp
 
 theorem rowBlockSlice_sum {ι : Type*} (s : Finset ι) {m J₁ J₂ K₁ K₂ : ℕ} {R : Type*}
     [AddCommMonoid R] (f : ι → Tensor4 J₁ J₂ K₁ (m * K₂) R) (i : Fin m) :

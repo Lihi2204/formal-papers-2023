@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marios Papachristou, M. Amin Rahimian,
-   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v1),
-   https://arxiv.org/abs/2306.15865v1, DOI: https://doi.org/10.1080/24725854.2024.2337068.
+   "Differentially Private Distributed Estimation and Learning", arXiv:2306.15865 (v5),
+   https://arxiv.org/abs/2306.15865v5, DOI: https://doi.org/10.1080/24725854.2024.2337068.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Probability.Independence.InfinitePi
 # Dynamic Online Learning: Divergence Counterexample and Almost-Sure Convergence
 
 Formalization of Appendix C.1 Proposition C.2 of Papachristou
-and Rahimian (*Differentially Private Distributed Estimation and Learning*, `arXiv:2306.15865v1`),
+and Rahimian (*Differentially Private Distributed Estimation and Learning*, `arXiv:2306.15865v5`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-From `linear_updates.tex` (`arXiv:2306.15865v1`), Appendix
+From `linear_updates.tex` (`arXiv:2306.15865v5`), Appendix
 `\label{app:extensions-dynamic}` (`\label{supp:eq:time_varying}`, Prop. C.2, lines 917--933):
 `paperDynamicOnline`, `repairedDynamicOnlineSignal`, `repairedDynamicOnlineNetwork`,
 `repairedDynamicOnline_ae_tendsto`, `repairedDynamicOnlineNetwork_ae_tendsto`.

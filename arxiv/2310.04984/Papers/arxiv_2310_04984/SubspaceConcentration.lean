@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Berk, Simone Brugiapaglia, Yaniv
    Plan, Matthew Scott, Xia Sheng, Ozgur Yilmaz, "Model-adapted Fourier sampling for generative
-   compressed sensing", arXiv:2310.04984 (v1), https://arxiv.org/abs/2310.04984. Original paper
+   compressed sensing", arXiv:2310.04984 (v2), https://arxiv.org/abs/2310.04984. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,33 +11,34 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2310_04984.HermitianMatrixBernstein
 public import Papers.arxiv_2310_04984.RIPRecovery
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Papers.arxiv_2310_04984.HermitianMatrixBernstein
 
 /-!
 # Subspace Restricted Isometry Concentration via Matrix Bernstein
 
-Formalizes Lemma A.4, bounding the restricted-isometry deviation of $\frac{1}{\sqrt{m}} S D F$
-on a linear subspace $\mathcal{U} \subseteq \mathbb{R}^n$ when $S$ is a random sampling matrix
-associated with $\boldsymbol{p} \in \Delta^{n-1}$ and $F \in \mathbb{C}^{n \times n}$ is unitary.
+Formalizes `supp.tex` Lemma 3, bounding the restricted-isometry deviation of
+$\frac{1}{\sqrt{m}} S D F$ on a linear subspace $\mathcal{U} \subseteq \mathbb{R}^n$ when $S$ is
+a random sampling matrix associated with $\boldsymbol{p} \in \Delta^{n-1}$ and $F \in
+\mathbb{C}^{n \times n}$ is unitary.
 
 ## Main declarations
 
 - `Papers.arxiv_2310_04984.subsampled_precond_subspace_rip_tail`: exponential tail bound on
-  the failure probability of `HasRIPOn ((1 / √m) • S D F) U δ` for `δ > 0`.
-- `Papers.arxiv_2310_04984.subsampled_precond_subspace_deviation`: Lemma A.4, establishing
+  the failure probability of `HasRIPOn ((1 / √m) • S D F) U δ` for `δ > 0` with prefactor
+  $2 \dim \mathcal{U}$.
+- `Papers.arxiv_2310_04984.subsampled_precond_subspace_deviation`: Lemma 3, establishing
   that `HasRIPOn ((1 / √m) • S D F) U δ` holds with probability at least $1 - 2 \exp(-t^2)$
   for $\delta = \sqrt{6}\,\frac{\mu_{\mathcal{U}}(F, \boldsymbol{p})}{\sqrt{m}}
-  \sqrt{\log(2 \dim \mathcal{U}) + t^2}$.
+  \sqrt{\log(\dim \mathcal{U}) + t^2}$.
 
 ## Source correspondence
 
-- `supp.tex`: Lemma `\label{deviation_of_unevenly_subsampled_basis_measurements_`
-  `with_replacement_on_incoherent_subspace_from_matrix_bernstein}`.
+- `supp.tex`: Lemma 3 (`supp.tex:88-96`).
 
 ## Formalization Notes
 
@@ -413,12 +414,33 @@ private lemma ae_row_eq_single_and_integral {Ω E : Type*} [MeasurableSpace Ω]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [integral_indicator_const _ (hE_meas j), hE_prob j]
 
+/-- Almost surely, every realization of a sampling matrix `S` is a row-selection matrix
+`rowSelectionMatrix f` for some index map `f : Fin m → Fin n`. -/
+theorem ae_exists_rowSelectionMatrix {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {m n : ℕ}
+    (S : Ω → Matrix (Fin m) (Fin n) ℝ) (p : Fin n → ℝ)
+    (hS_meas : AEMeasurable S P) (hS : IsSamplingMatrix P S p) :
+    ∀ᵐ ω ∂P, ∃ f : Fin m → Fin n, S ω = rowSelectionMatrix f := by
+  obtain ⟨hp_simplex, _, hS_prob⟩ := (isSamplingMatrix_def P S p).mp hS
+  have hrow : ∀ i : Fin m, ∀ᵐ ω ∂P, ∃ j : Fin n, (S ω).row i = Pi.single j (1 : ℝ) := by
+    intro i
+    have hcont : Continuous fun M : Matrix (Fin m) (Fin n) ℝ ↦ M.row i :=
+      continuous_pi fun j ↦ continuous_apply_apply i j
+    exact (ae_row_eq_single_and_integral (E := ℝ) (hcont.measurable.comp_aemeasurable hS_meas)
+      hp_simplex (hS_prob i)).1
+  filter_upwards [ae_all_iff.mpr hrow] with ω hω
+  choose f hf using hω
+  refine ⟨f, ?_⟩
+  ext i j
+  have hi := congr_fun (hf i) j
+  simpa [Matrix.row_apply, rowSelectionMatrix_apply, Pi.single_apply, eq_comm] using hi
+
 /-- **Subspace RIP tail bound**: for any unitary matrix $F \in \mathbb{C}^{n \times n}$, any
 sampling matrix $S \in \mathbb{R}^{m \times n}$ ($m \ge 1$) with probability vector $\boldsymbol{p}
 \in \Delta^{n-1}$, any linear subspace $\mathcal{U} \subseteq \mathbb{R}^n$ of dimension $r$ with
 finite subsampled coherence $\mu = \mu_{\mathcal{U}}(F, \boldsymbol{p})$, and any $\delta > 0$,
 $$\mathbb{P}\left\{\neg\,\mathrm{HasRIPOn}\!\left(\frac{1}{\sqrt{m}} S D F, \mathcal{U},
-\delta\right)\right\} \le 4 r \exp\!\left(-\frac{m \delta^2}{6 \mu^2}\right).$$ -/
+\delta\right)\right\} \le 2 r \exp\!\left(-\frac{m \delta^2}{6 \mu^2}\right).$$ -/
 theorem subsampled_precond_subspace_rip_tail {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {m n : ℕ} (hm : 1 ≤ m)
     (F : Matrix (Fin n) (Fin n) ℂ) (hF : F ∈ Matrix.unitaryGroup (Fin n) ℂ)
@@ -432,7 +454,7 @@ theorem subsampled_precond_subspace_rip_tail {Ω : Type*} [MeasurableSpace Ω]
     P.real {ω | ¬ HasRIPOn (((Real.sqrt (m : ℝ))⁻¹ : ℂ) •
       (realMatToComplex (S ω) * realMatToComplex (precondDiag p) * F))
       (U : Set (EuclideanSpace ℝ (Fin n))) δ} ≤
-      4 * (r : ℝ) * Real.exp (-(m : ℝ) * δ ^ 2 / (6 * μ ^ 2)) := by
+      2 * (r : ℝ) * Real.exp (-(m : ℝ) * δ ^ 2 / (6 * μ ^ 2)) := by
   intro r μ
   obtain ⟨hp_simplex, hS_indep, hS_prob⟩ := (isSamplingMatrix_def P S p).mp hS
   have hp_nonneg : ∀ j, 0 ≤ p j := (mem_probSimplex_iff p).mp hp_simplex |>.1
@@ -970,8 +992,9 @@ theorem subsampled_precond_subspace_rip_tail {Ω : Type*} [MeasurableSpace Ω]
         hsq_ge.trans hquad_bound
       dsimp only [sThr]
       exact (le_inv_mul_iff₀ hm_pos).mp hle_inv
-    have hmb := hermitian_matrix_bernstein_norm hX_ind hX_meas (by positivity : 0 ≤ 3 * μ ^ 2)
-      hX_herm hX_mean hX_bdd (by positivity : 0 ≤ vVar) hV_herm hV_quad hsThr_pos
+    have hmb := hermitian_matrix_bernstein_norm_of_pos hX_ind hX_meas
+      (by positivity : 0 ≤ 3 * μ ^ 2) hX_herm hX_mean hX_bdd (by positivity : 0 ≤ vVar)
+      hV_herm hV_quad hsThr_pos
     have hexp_simpl :
         Real.exp (-(sThr ^ 2 / 2) / (vVar + 3 * μ ^ 2 * sThr / 3)) ≤
           Real.exp (-(m : ℝ) * δ ^ 2 / (6 * μ ^ 2)) := by
@@ -1001,14 +1024,14 @@ theorem subsampled_precond_subspace_rip_tail {Ω : Type*} [MeasurableSpace Ω]
           (U : Set (EuclideanSpace ℝ (Fin n))) δ}
       _ ≤ P.real {ω | sThr ≤ ‖∑ i ∈ (Finset.univ : Finset (Fin m)), X i ω‖} :=
           measureReal_mono hsubset
-      _ ≤ 4 * (r : ℝ) * Real.exp (-(sThr ^ 2 / 2) / (vVar + 3 * μ ^ 2 * sThr / 3)) := hmb
-      _ ≤ 4 * (r : ℝ) * Real.exp (-(m : ℝ) * δ ^ 2 / (6 * μ ^ 2)) :=
+      _ ≤ 2 * (r : ℝ) * Real.exp (-(sThr ^ 2 / 2) / (vVar + 3 * μ ^ 2 * sThr / 3)) := hmb
+      _ ≤ 2 * (r : ℝ) * Real.exp (-(m : ℝ) * δ ^ 2 / (6 * μ ^ 2)) :=
           mul_le_mul_of_nonneg_left hexp_simpl (by positivity)
 
-/-- **Lemma A.4** (`deviation_of_unevenly_subsampled_basis_measurements_with_replacement` +
+/-- **Lemma 3** (`deviation_of_unevenly_subsampled_basis_measurements_with_replacement` +
 `_on_incoherent_subspace_from_matrix_bernstein`): for any $t > 0$, setting
 $\delta = \sqrt{6}\,\frac{\mu_{\mathcal{U}}(F, \boldsymbol{p})}{\sqrt{m}}
-\sqrt{\log(2 \dim \mathcal{U}) + t^2}$, the operator $\frac{1}{\sqrt{m}} S D F$ satisfies
+\sqrt{\log(\dim \mathcal{U}) + t^2}$, the operator $\frac{1}{\sqrt{m}} S D F$ satisfies
 `HasRIPOn` on $\mathcal{U}$ with constant $\delta$ with probability at least $1 - 2 \exp(-t^2)$. -/
 theorem subsampled_precond_subspace_deviation {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {m n : ℕ} (hm : 1 ≤ m)
@@ -1020,7 +1043,7 @@ theorem subsampled_precond_subspace_deviation {Ω : Type*} [MeasurableSpace Ω]
     {t : ℝ} (ht : 0 < t) :
     let r := Module.finrank ℝ U
     let μ := subsampledCoherenceReal (U : Set (EuclideanSpace ℝ (Fin n))) F p
-    let δ := Real.sqrt (6 * μ ^ 2 * (Real.log (2 * (r : ℝ)) + t ^ 2) / (m : ℝ))
+    let δ := Real.sqrt (6 * μ ^ 2 * (Real.log (r : ℝ) + t ^ 2) / (m : ℝ))
     P.real {ω | ¬ HasRIPOn (((Real.sqrt (m : ℝ))⁻¹ : ℂ) •
       (realMatToComplex (S ω) * realMatToComplex (precondDiag p) * F))
       (U : Set (EuclideanSpace ℝ (Fin n))) δ} ≤
@@ -1059,22 +1082,21 @@ theorem subsampled_precond_subspace_deviation {Ω : Type*} [MeasurableSpace Ω]
     have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm
     have hr_pos : 0 < r := Nat.pos_of_ne_zero hr_ne0
     have hr_ge1 : (1 : ℝ) ≤ r := Nat.one_le_cast.mpr hr_pos
-    have h2r_gt1 : (1 : ℝ) < 2 * (r : ℝ) := by linarith
-    have hlog_pos : 0 < Real.log (2 * (r : ℝ)) := Real.log_pos h2r_gt1
-    have hδ_sq : δ ^ 2 = 6 * μ ^ 2 * (Real.log (2 * (r : ℝ)) + t ^ 2) / (m : ℝ) :=
+    have hlog_nonneg : 0 ≤ Real.log (r : ℝ) := Real.log_nonneg hr_ge1
+    have harg_pos : 0 < Real.log (r : ℝ) + t ^ 2 := by positivity
+    have hδ_sq : δ ^ 2 = 6 * μ ^ 2 * (Real.log (r : ℝ) + t ^ 2) / (m : ℝ) :=
       Real.sq_sqrt (by positivity)
     have hδ_pos : 0 < δ := Real.sqrt_pos.mpr (by positivity)
     have htail := subsampled_precond_subspace_rip_tail hm F hF S p hS_meas hS U hp_fin hδ_pos
     have hexp_eq :
-        4 * (r : ℝ) * Real.exp (-(m : ℝ) * δ ^ 2 / (6 * μ ^ 2)) =
+        2 * (r : ℝ) * Real.exp (-(m : ℝ) * δ ^ 2 / (6 * μ ^ 2)) =
           2 * Real.exp (-t ^ 2) := by
-      have harg : -(m : ℝ) * δ ^ 2 / (6 * μ ^ 2) = -Real.log (2 * (r : ℝ)) + (-t ^ 2) := by
+      have harg : -(m : ℝ) * δ ^ 2 / (6 * μ ^ 2) = -Real.log (r : ℝ) + (-t ^ 2) := by
         rw [hδ_sq]
         field_simp [hm_pos.ne', hμ_pos.ne']
         ring
       rw [harg, Real.exp_add, Real.exp_neg, Real.exp_log (by linarith)]
       field_simp [(show (r : ℝ) ≠ 0 by linarith)]
-      ring
     exact htail.trans_eq hexp_eq
 
 end Papers.arxiv_2310_04984

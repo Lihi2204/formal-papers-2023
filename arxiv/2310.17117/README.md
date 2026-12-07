@@ -1,13 +1,15 @@
 # Formalization of `arxiv-2310.17117`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Chenghua Duan, Chun Liu, and Xingye Yue,
 *The Cumulative Distribution Function Based Method for Random Drift Model*
-(`CDF20231015.tex`, `arXiv:2310.17117`), exported via
-`Papers.arxiv_2310_17117`.
+(`CDF20231015.tex`, `arXiv:2310.17117v1`), formalized in
+`Papers/arxiv_2310_17117/*.lean` (`namespace Papers.arxiv_2310_17117`).
 
 ## Formalization Notes
 
-All source locations refer to `CDF20231015.tex` (`arXiv:2310.17117`).
+All source locations refer to `CDF20231015.tex` (`arXiv:2310.17117v1`).
 The substantive statement discrepancies below are accompanied by compiling Lean 4 counterexamples on
 canonical objects satisfying the paper's assumptions, together with the verified formulations proved
 in the formalization.
@@ -57,7 +59,8 @@ in the formalization.
   `Papers.arxiv_2310_17117.kimura_selection_wellPosed` and
   `Papers.arxiv_2310_17117.kimura_pureDrift_wellPosed` make this unit-mass hypothesis explicit via
   `[IsProbabilityMeasure f₀]` (specializing `TauCeti.PDE.chalubSouza_kimura_prob` and
-  `TauCeti.PDE.chalubSouza_kimura_pureDrift`).
+  `TauCeti.PDE.chalubSouza_kimura_pureDrift`, while `TauCeti.PDE.chalubSouza_kimura_weak_solution`
+  handles general finite Borel measures `IsFiniteMeasure f₀`).
 
 ---
 
@@ -116,35 +119,60 @@ in the formalization.
   `Papers.arxiv_2310_17117.boundaryPowerLawExponent` and
   `boundaryPowerLawExponent_eq_of_powerLaw`).
 
+---
+
+### 6. Absorbing-Boundary Time-Dependent Conservation in Case 1 (Section 1, Eq. (1.2)–(1.4))
+
+- **Source location**: `CDF20231015.tex`, Section 1, Eq. (1.2)–(1.4) (lines 325–345).
+- **Note**: For general $C^1$ drift $M$ admitting global smooth zero-flux densities $f(t, x)$
+  (such as two-way mutation $M(x) = (1 - x) - 2x$, witnessed unconditionally by
+  `Papers.arxiv_2310_17117.classicalConservation_nonvacuity_witness`), differentiating under the
+  integral sign and integrating by parts directly yield $\frac{d}{dt}\int_0^1 f(t, x)\,dx = 0$ and
+  $\frac{d}{dt}\int_0^1 f(t, x)\,\theta(x)\,dx = 0$ (`hasDerivAt_integral_of_kimuraForwardPDE`,
+  `hasDerivAt_integral_mul_of_kimuraForwardPDE`, and their integrated forms). In Case 1 (natural
+  selection $M(x) = x(1 - x)(\eta x + \beta)$ and pure drift $M \equiv 0$), however, $M$ vanishes
+  at $x \in \{0, 1\}$, so nontrivial solutions lose mass through boundary fluxes into absorbing
+  Dirac atoms $a(t)\,\delta_0 + b(t)\,\delta_1$ ($a'(t) = -\mathcal{J}_M(r(t))(0)$,
+  $b'(t) = \mathcal{J}_M(r(t))(1)$).
+- **Formalized statements**: Alongside the spatial operator identities
+  (`integral_kimuraForwardOp_eq_zero`, `integral_kimuraForwardOp_mul_fixationProb_eq_zero`,
+  `integral_kimuraForwardOp_mul_id_eq_zero`) and general zero-flux PDE conservation theorems,
+  Case 1 time-dependent conservation is formalized in two non-vacuous forms:
+  1. **Interior density with absorbing boundary atoms**
+     (`hasDerivAt_integral_add_atoms_of_kimuraForwardPDE`,
+     `hasDerivAt_integral_fixationProb_mul_add_atoms_of_kimuraForwardPDE`,
+     `hasDerivAt_integral_id_mul_add_atoms_of_kimuraForwardPDE_pureDrift`, and their integrated
+     counterparts, witnessed by `pureDrift_atoms_nonvacuity_witness`).
+  2. **Global measure-valued weak solution conservation**
+     (`kimura_selection_weakSolution_conservation_hasDerivAt`).
+
 ## Source & Attribution
 
 - **Title**: *The Cumulative Distribution Function Based Method for Random Drift Model*
 - **Author(s)**: Chenghua Duan, Chun Liu, and Xingye Yue
-- **Source**: [https://arxiv.org/abs/2310.17117](https://arxiv.org/abs/2310.17117) (`arXiv:2310.17117`, staged source `CDF20231015.tex`)
+- **Source**: [https://arxiv.org/abs/2310.17117](https://arxiv.org/abs/2310.17117) (`arXiv:2310.17117v1`, staged source `CDF20231015.tex`)
 - **Copyright**: Copyright © 2023 Chenghua Duan, Chun Liu, and Xingye Yue (retained by the original author(s) / copyright holder(s) under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-2310.17117.lean` and `Papers/arxiv-2310.17117/**/*.lean`) and accompanying `README.md` is a modified, adapted work generated autonomously by AI from the source preprint: informal definitions, lemmas, and theorems were translated into Lean 4 declarations with machine-checked proofs (and statement discrepancies recorded in `## Formalization Notes`). Nothing in this formalization implies endorsement by, or affiliation with, the original authors or copyright holders.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2310_17117/*.lean`) and accompanying `README.md` is a modified, adapted work generated autonomously by AI from the source preprint: informal definitions, lemmas, and theorems were translated into Lean 4 declarations with machine-checked proofs (and statement discrepancies recorded in `## Formalization Notes`). Nothing in this formalization implies endorsement by, or affiliation with, the original authors or copyright holders.
 
 ## Scope & Foundations
 
-- **Discrete scheme, conservation laws, and steady states (under standard Lean axioms)**:
-  All results in `RevisedScheme.lean` and `ExamplesAndComparison.lean` (revised finite-difference
-  method `rFDM`, nonsingular M-matrix structure, $\ell_\infty$ stability, positivity and
-  `[0, 1]`-invariance, CDF monotonicity, total probability and pure-drift expectation conservation,
-  Muller's ratchet discrete steady state, standard finite-difference `sFDM` boundary discrepancies
-  $\Lambda_1$/$\Lambda_{K-1}$, and non-existence of interior plateaus in `sFDM`), together with
-  all classical Section 1 conservation laws, the $C^\infty$ counterexample to
-  Definition 1.1, and the existence and uniqueness of Case 2 ($\delta_1$) and
-  Case 3 (Beta distribution) continuous weak steady states in `ContinuousModel.lean`, are proved in
-  Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- **Continuous selection-drift PDE pillar (Section 1, Theorem 1.2)**:
-  `Papers.arxiv_2310_17117.kimura_selection_wellPosed` and
-  `Papers.arxiv_2310_17117.kimura_pureDrift_wellPosed` specialize the allowlisted external
-  pillar `TauCeti.PDE.chalubSouza_kimura_weak_solution` (Chalub–Souza 2009, global measure-valued
-  well-posedness, interior parabolic smoothing, and exponential boundary-Dirac convergence) via
-  `TauCeti.PDE.chalubSouza_kimura_prob` and `TauCeti.PDE.chalubSouza_kimura_pureDrift`
-  (`PaperLib/Analysis/PDE/KimuraDrift/WeakPillar.lean`).
+- **Complete standard-axioms verification**:
+  All formalized results across `ContinuousModel.lean`, `RevisedScheme.lean`, and
+  `ExamplesAndComparison.lean`—including the Section 1 classical conservation laws (spatial
+  operator integrals, time-dependent $\frac{d}{dt}$ / integrated identities for zero-flux classical
+  solutions with general $C^1$ drift, interior densities coupled with boundary fixation atoms, and
+  global measure-valued Case 1 weak solutions), cited background Theorem 1.2 (`kimura_selection_wellPosed` and
+  `kimura_pureDrift_wellPosed`, specializing `TauCeti.PDE.chalubSouza_kimura_prob` and
+  `TauCeti.PDE.chalubSouza_kimura_pureDrift` from `PaperLib/Analysis/PDE/KimuraDrift/WeakPillar.lean`,
+  which are proved unconditionally without axioms beyond standard Lean axioms), the $C^\infty$
+  counterexample to Definition 1.1, Cases 2–3 weak steady-state characterizations, the `rFDM`
+  discrete scheme (Theorems 3.1–3.2: nonsingular M-matrix structure, $\ell_\infty$ stability,
+  positivity and $[0, 1]$-invariance, CDF monotonicity, total probability and pure-drift
+  expectation conservation), Muller's ratchet discrete steady state, and Sections 4–5 analytical
+  comparisons with `sFDM`—are proved in Lean 4 under **standard Lean axioms**
+  (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s.
 - **Numerical simulations**: Empirical floating-point error tables (`Tables 1–6`) and simulation
   plots from Sections 4–5 are formalized via exact symbolic error functionals (`discreteL2Error`,
   `discreteLInfError`, `fixationErrorLeft`, `fixationErrorRight`), analytical $\theta$-moment
@@ -158,20 +186,18 @@ General analytical and matrix-theoretic infrastructure built for this formalizat
 | Module | Topic | Highlights |
 |:--- |:--- |:--- |
 | `PaperLib/Analysis/PDE/KimuraDrift/Basic.lean` | 1D Kimura / Wright–Fisher PDE | Diffusion/selection/mutation operators, formal-adjoint IBP, fixation probability ODE & uniqueness, `IsKimuraWeakSolution`, `IsKimuraWeakSteadyState`, CDF moment IBP, boundary-Dirac witnesses |
-| `PaperLib/Analysis/PDE/KimuraDrift/WeakPillar.lean` | Chalub–Souza pillar & sharpness | Canonical `chalubSouza_kimura_weak_solution` `megatheorem`, `@[megatheorem_corollary]` probability & pure-drift specializations, unconditional boundary-Dirac verification, and wrong-sign & non-vanishing-drift sharpness witnesses |
-| `PaperLib/Analysis/PDE/KimuraDrift.lean` | Topic re-export | Umbrellas `Basic` and `WeakPillar` under `TauCeti.PDE` |
+| `PaperLib/Analysis/PDE/KimuraDrift/WeakPillar.lean` | Chalub–Souza well-posedness & sharpness | Unconditionally proved `chalubSouza_kimura_weak_solution`, probability & pure-drift specializations (`chalubSouza_kimura_prob`, `chalubSouza_kimura_pureDrift`), boundary-Dirac verification, and wrong-sign & non-vanishing-drift sharpness witnesses |
 
-## Paper Submodules (`Papers/arxiv-2310.17117/`)
+## Paper Submodules (`Papers/arxiv_2310_17117/`)
 
 | Module | Source Coverage | Highlights |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2310_17117/ContinuousModel.lean` | Section 1 (Eq. (1.1)–(1.10)) | Mass & $\theta$-moment conservation, Theorem 1.2 (`kimura_selection_wellPosed`, `kimura_pureDrift_wellPosed`), smooth counterexample to Definition 1.1, Case 2 $\delta_1$ iff (`kimura_oneWayMutation_weakSteadyState_iff`), Case 3 Beta existence & moment-recursion uniqueness (`kimura_twoWayMutation_weakSteadyState_iff`) |
+| `Papers/arxiv_2310_17117/ContinuousModel.lean` | Section 1 (Eq. (1.1)–(1.10)) | Spatial & time-dependent classical conservation (`hasDerivAt_integral_of_kimuraForwardPDE`, `hasDerivAt_integral_mul_of_kimuraForwardPDE`, `hasDerivAt_integral_fixationProb_mul_add_atoms_of_kimuraForwardPDE`, `hasDerivAt_integral_id_mul_add_atoms_of_kimuraForwardPDE_pureDrift`, `kimura_selection_weakSolution_conservation_hasDerivAt`) with non-vacuity witnesses, Theorem 1.2 (`kimura_selection_wellPosed`, `kimura_pureDrift_wellPosed`), smooth counterexample to Definition 1.1, Case 2 $\delta_1$ iff (`kimura_oneWayMutation_weakSteadyState_iff`), Case 3 Beta existence & moment-recursion uniqueness (`kimura_twoWayMutation_weakSteadyState_iff`) |
 | `Papers/arxiv_2310_17117/RevisedScheme.lean` | Sections 2–3 | Grid & `rFDM` ($a_{1/2} = a_{K-1/2} = 0$), Z-/P-/nonsingular M-matrix proofs for arbitrary drift $M$, $\ell_\infty$ stability, positivity, `[0, 1]`-invariance, CDF monotonicity via increment M-matrix, zero-entry counterexamples for `B⁻¹`, total probability & pure-drift expectation conservation, interior boundary decoupling, steady-state plateaus |
 | `Papers/arxiv_2310_17117/ExamplesAndComparison.lean` | Sections 4–5 | Discrete error metrics, uniform/Gaussian pure-drift conservation (Examples 1–2), selection $\theta$-moment IBP & unweighted non-conservation witness (Example 3), Muller's ratchet exact discrete steady state (Example 4), two-way recovery & power-law extraction (Example 5), `sFDM` boundary discrepancies $\Lambda_1$/$\Lambda_{K-1}$, pure-drift expectation loss, and strict monotonicity of `sFDM` steady states |
-| `Papers/arxiv_2310_17117.lean` | Umbrella (`Papers.arxiv_2310_17117`) | Re-exports `ContinuousModel`, `RevisedScheme`, and `ExamplesAndComparison` |
 
 ## Verification
 
 Built and checked over Lean `v4.36.0` (`warningAsError = true`, `lake exe runLinter`,
-`lake exe module-system`, and static hygiene checks), with zero `sorry`s. See
+`lake exe module-system`, `lake exe axioms`, and static hygiene checks), with zero `sorry`s. See
 `## Formalization Notes` for documented source discrepancies.

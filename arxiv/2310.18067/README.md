@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2310.18067v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Ivan Eryganov, Jaroslav Hrdina, and Aleš Návrat, *"Quantization of Two- and Three-player Cooperative Games Based on QRA"* (`arXiv:2310.18067v1`).
 
 ## Source & Attribution

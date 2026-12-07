@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Andre Luiz P. de Lima, Andrew K. Harter,
 Michael J. Martin, and Anatoly Zlotnik, "Optimal Ensemble Control of Matter-Wave Splitting in
-Bose-Einstein Condensates", arXiv:2309.08807 (v1), https://arxiv.org/abs/2309.08807.
+Bose-Einstein Condensates", arXiv:2309.08807 (v2), https://arxiv.org/abs/2309.08807.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -37,7 +37,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Formalizes Section V (`\eqref{eq:performance_index}`, `\eqref{eq:moment_optimization}`) and
 Section V.A (Algorithm 1) of de Lima, Harter, Martin, and Zlotnik,
 *"Optimal Ensemble Control of Matter-Wave Splitting in Bose-Einstein Condensates"*,
-`arXiv:2309.08807v1`, under standard Lean axioms.
+`arXiv:2309.08807v2`, under standard Lean axioms.
 
 ## Main declarations
 - **Mask, OCP, & Parseval bound**: `Papers.arxiv_2309_08807.undesiredStateMask`,

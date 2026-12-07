@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts
 # Product of `csb`-Spaces and Uniform Base-Moduli
 
 Formalization of Section 11a ("The product of two `csb`-spaces", lines 4175–4231) of Iosif
-Petrakis, "Topologies of open complemented subsets" (`arXiv:2312.17095v1`), under standard Lean
+Petrakis, "Topologies of open complemented subsets" (`arXiv:2312.17095v2`), under standard Lean
 axioms:
 
 * Unique factorization of inhabited complemented products (`CompSubset.prod_eq_prod_of_mem_pos`),

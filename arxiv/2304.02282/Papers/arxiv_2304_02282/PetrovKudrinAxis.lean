@@ -59,13 +59,13 @@ under respecting causality* (`arXiv:2304.02282v1`).
 ## Source correspondence
 
 * `Eskin_PINN_2023.tex`, Section 4.3.1 (lines 808–825):
-  * `\label{eq75}`, `\label{eq76}` → `\label{eq78}`: `axis_radial_laplacian_initE`,
+  * Eqs. (75)–(76) → Eq. (78): `axis_radial_laplacian_initE`,
     `tendsto_cylindrical_div_zero`, `axis_magnetic_deriv_of_petrovKudrin`,
     `axis_flux_deriv_eq_two_iteratedDeriv`, `axis_flux_deriv_init_eq`.
-  * `\label{eq78}`, `\label{eq79}`: `petrovKudrinApproxE`, `petrovKudrinApproxE_zero`,
+  * Eqs. (78)–(79): `petrovKudrinApproxE`, `petrovKudrinApproxE_zero`,
     `hasDerivAt_petrovKudrinApproxE`, `deriv_petrovKudrinApproxE_zero`,
     `hasDerivAt_petrovKudrinApproxE_ode`, `eqOn_petrovKudrinApproxE_of_ode`.
-  * `\label{eq80}`, `\label{eq81}`: `petrovKudrinDecayTime`, `petrovKudrinDecayTime_pos`,
+  * Eqs. (80)–(81): `petrovKudrinDecayTime`, `petrovKudrinDecayTime_pos`,
     `petrovKudrinDecayTime_lt_quarter_period`, `petrovKudrinApproxE_decayTime`,
     `petrovKudrinDecayTime_unique`, `petrovKudrinDeltaApprox`, `petrovKudrinDeltaApprox_pos`,
     `petrovKudrin_axisBenchmark_alpha_one`.

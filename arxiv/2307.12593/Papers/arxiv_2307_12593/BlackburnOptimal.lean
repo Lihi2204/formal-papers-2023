@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lidija Stanovnik, Miha Moškon, Miha Mraz,
-   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v1),
+   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v2),
    https://arxiv.org/abs/2307.12593, DOI: https://doi.org/10.1007/s10623-023-01344-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Lemma 1 (`\label{lemma:nhalves}`, `lines 853–871`), Proposition 12
 (`\label{proposition:blackburn_optimalsize}`, `lines 873–925`), and Remark 2 (`lines 885–890`)
-of Stanovnik, Moškon, and Mraz (`arXiv:2307.12593v1`), determining the optimal parameter `l`
+of Stanovnik, Moškon, and Mraz (`arXiv:2307.12593v2`), determining the optimal parameter `l`
 maximizing `(q - l) l^{n-1}` in Construction 4 with `k = n - 1`.
 
 ## Main declarations

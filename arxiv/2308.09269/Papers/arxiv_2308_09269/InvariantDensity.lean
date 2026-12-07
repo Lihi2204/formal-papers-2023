@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Yan, Moitrish Majumdar, Stefano Ruffo,
    Yuzuru Sato, Christian Beck, Rainer Klages, "Transition to anomalous dynamics in a simple
-   random map", arXiv:2308.09269 (v1), https://arxiv.org/abs/2308.09269, DOI:
+   random map", arXiv:2308.09269 (v2), https://arxiv.org/abs/2308.09269, DOI:
    https://doi.org/10.1063/5.0176310. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 Exact piecewise-constant invariant density $\rho_p(x)$, recursion relations, normalization
 $\sum_{n=0}^\infty r_n = 1$, Perron–Frobenius invariance $P_p \rho_p = \rho_p$, critical infinite
 invariant density $\rho_{1/2}(x)$, boundedness transition at $p = 2/3$, and symmetric-slope
-generalization $s_1 = s = 1 / s_2$ (`arXiv:2308.09269v1`, Section 2.2, Table I, Section 2.3, and
+generalization $s_1 = s = 1 / s_2$ (`arXiv:2308.09269v2`, Section 2.2, Table I, Section 2.3, and
 Appendices A–B).
 
 ## Main declarations

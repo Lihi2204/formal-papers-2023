@@ -23,7 +23,7 @@ import Mathlib.Tactic.IntervalCases
 Shared singleton coalition chain lifting lemmas, small non-SP witness lemmas, and the
 characterization of $G$-SC chains for SP-graphs with $\delta(G) = 0$ from Section 4.1 of
 "Singleton Coalition Graph Chains" by Davood Bakhshesh, Michael A. Henning, and Dinabandhu Pradhan
-(`arXiv:2304.07606`), proved in Lean under standard Lean axioms.
+(`arXiv:2304.07606v1`), proved in Lean under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,12 +37,14 @@ characterization of $G$-SC chains for SP-graphs with $\delta(G) = 0$ from Sectio
 
 ## Source correspondence
 
-Corresponds to Section 4.1 of `arXiv:2304.07606`
+Corresponds to Section 4.1, Theorem 8 of `arXiv:2304.07606v1`
 (`Singleton_Coalition_15_April_2023.tex`, lines 622--660).
 
 ## Formalization Notes
 
-None for `\label{thmlscc0}`.
+`scChain_minDegree_zero` (Theorem 8, `Singleton_Coalition_15_April_2023.tex:627-640`) adds
+`[Nonempty V]` to guard Mathlib's totalized `SimpleGraph.minDegree` on empty vertex types and
+match the standing graph-theory convention $n \ge 1$.
 -/
 
 public section

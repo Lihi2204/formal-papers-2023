@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 # Ancestral Resistant Cell Kernel, Couplings, and Lemma 3.3
 
 Formalizes the ancestral resistant cell kernel, generation/time laws, and sensitive-phase
-ancestral count expectations of `arXiv:2303.04069v1` (`2023-03-07`) under standard Lean axioms.
+ancestral count expectations of `arXiv:2303.04069v2` (`2023-03-07`) under standard Lean axioms.
 Main sections:
 * Section 1: `ancestralCellKernel`, `sensAncestralCellMeasure`, `ancestralGen`,
   `ancestralTime`, `ancestralDepthSum`, finiteness, and coupling maps.

@@ -1,18 +1,20 @@
-# Modelling the Discretization Error of Initial Value Problems Using the Wishart Distribution (`arXiv:2306.04084v1`)
+# Modelling the Discretization Error of Initial Value Problems Using the Wishart Distribution (`arXiv:2306.04084v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Naoki Marumo, Takeru Matsuda, and Yuto Miyatake, *Modelling the discretization error of initial value problems using the Wishart distribution*, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations live inside `namespace Papers.arxiv_2306_04084`.
 
 ## Formalization Notes
 
-The following statement and proof discrepancies were identified in `arXiv:2306.04084v1` (`arxiv_v2.tex`):
+The following statement and proof discrepancies were identified in `arXiv:2306.04084v2` (`arxiv_v2.tex`):
 
-1. **Section 3.2, Proposition 2 equation reference (`arxiv_v2.tex` line 540, `arXiv:2306.04084v1`)**:
+1. **Section 3.2, Proposition 2 equation reference (`arxiv_v2.tex` line 540, `arXiv:2306.04084v2`)**:
    - **Compiled statement**: *"The optimal solution to the problem `\eqref{sub_opt_problem}` is given by $Y_e = k_j \Gamma^{1/2} \mathrm{proj}_{\mathbb{S}_+^p} \big( I - \Gamma^{-1/2} B \Gamma^{-1/2} \big) \Gamma^{1/2}$."*
    - **Note**: Line 540 cites `\eqref{sub_opt_problem}` (equation `(10)`, the interior-edge block-coordinate subproblem for $e = (i, j)$ with $i \neq 0$ and $j \neq 0$, whose unique optimal solution has prefactor $\frac{k_i k_j}{k_i + k_j}$ and matrix $A$ as established in Proposition 1) rather than `\eqref{sub_opt_problem_0j}` (equation `(11)`, the root-incident edge block-coordinate subproblem introduced immediately before Proposition 2 on lines 530–537 for $e = (0, j)$ with $j \neq 0$).
    - **Lean counterexample**: `Papers.arxiv_2306_04084.subproblemOneSol_ne_subproblemTwoSol_finTwo` in `Papers/arxiv_2306_04084/RootSubproblem.lean` exhibits the $2 \times 2$ instance $\Gamma = A = I_2 \succ O$, $B = 0 \in \mathbb{S}^2$, and $k_i = k_j = 1 > 0$ (where $Y_0 = \frac{1}{2} I_2 \in \mathbb{S}_+^2$ satisfies $-k_j B \prec Y_0 \prec k_i A$ and $Y_1 = I_2 \in \mathbb{S}_+^2$ satisfies $-k_j B \prec Y_1$), for which the unique maximizer of `(10)` (`\eqref{sub_opt_problem}`) is $\frac{1}{2} I_2$ whereas the formula in Proposition 2 evaluates to $I_2 \neq \frac{1}{2} I_2$.
    - **Formalized statement**: The formula in Proposition 2 is the unique global maximizer of problem `(11)` (`\eqref{sub_opt_problem_0j}`), formalized in `Papers.arxiv_2306_04084.subproblemTwoSol_feasible`, `Papers.arxiv_2306_04084.subproblemTwoSol_isMaxOn`, and `Papers.arxiv_2306_04084.eq_subproblemTwoSol_of_isMaxOn` (`Papers/arxiv_2306_04084/RootSubproblem.lean`).
 
-2. **Section 3.2, Proof of Proposition 1 intermediate strict Loewner step (`arxiv_v2.tex` lines 501–503, `arXiv:2306.04084v1`)**:
+2. **Section 3.2, Proof of Proposition 1 intermediate strict Loewner step (`arxiv_v2.tex` lines 501–503, `arXiv:2306.04084v2`)**:
    - **Compiled statement**: To verify the lower feasibility bound $X^* \succ -k_j C$ under $-k_j C \prec k_i I$ (i.e. $I - C \succ -\frac{k_j}{k_i} C - C$), lines 501–503 write:
      $$X^* \succ \frac{k_i k_j}{k_i + k_j} \mathrm{proj}_{\mathbb{S}_+^p}\!\left(-\frac{k_j}{k_i} C - C\right) = \mathrm{proj}_{\mathbb{S}_+^p}(-k_j C) \succeq -k_j C.$$
    - **Note**: For commuting symmetric matrices $U \succ V$, the projection $\mathrm{proj}_{\mathbb{S}_+^p}$ satisfies only the non-strict inequality $\mathrm{proj}_{\mathbb{S}_+^p}(U) \succeq \mathrm{proj}_{\mathbb{S}_+^p}(V)$: whenever $C \succeq I$, both $I - C \preceq O$ and $-\frac{k_j}{k_i} C - C \prec O$ lie in $-\mathbb{S}_+^p$, so both positive-semidefinite projections vanish and the first step holds with equality ($0 = 0$) rather than strict Loewner inequality ($\succ$). The overall conclusion $X^* \succ -k_j C$ remains true in that regime because the second inequality is then strict ($0 = \mathrm{proj}_{\mathbb{S}_+^p}(-k_j C) \succ -k_j I \succeq -k_j C$).
@@ -24,14 +26,14 @@ The following statement and proof discrepancies were identified in `arXiv:2306.0
 - **Title**: Modelling the discretization error of initial value problems using the Wishart distribution
 - **Authors**: Naoki Marumo, Takeru Matsuda, Yuto Miyatake
 - **Copyright**: Copyright © 2023 Naoki Marumo, Takeru Matsuda, and Yuto Miyatake (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2306.04084](https://arxiv.org/abs/2306.04084) (`arXiv:2306.04084v1`)
+- **Source**: [https://arxiv.org/abs/2306.04084](https://arxiv.org/abs/2306.04084) (`arXiv:2306.04084v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adaptation are provided as-is and without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2306_04084/`, `Papers/arxiv_2306_04084.lean`, and this `README.md` are an AI-generated formalization adapted from the source preprint, translating its definitions, propositions, algorithm derivations, and proofs into machine-checked Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers the mathematical models, probability laws, convex optimization problems, Fenchel duality and KKT relations, closed-form block-coordinate subproblem solutions (Propositions 1 and 2), dual block-coordinate ascent steps and fixed-point global optimality (Algorithm 1), and the Section 4 Lorenz system ODE and confidence-ellipse geometry of `arXiv:2306.04084v1` (`arxiv_v2.tex`), proved under standard Lean axioms only (no custom axioms or external postulates), with two minor Section 3.2 statement/proof discrepancies documented in `## Formalization Notes`:
+This formalization covers the mathematical models, probability laws, convex optimization problems, Fenchel duality and KKT relations, closed-form block-coordinate subproblem solutions (Propositions 1 and 2), dual block-coordinate ascent steps and fixed-point global optimality (Algorithm 1), and the Section 4 Lorenz system ODE and confidence-ellipse geometry of `arXiv:2306.04084v2` (`arxiv_v2.tex`), proved under standard Lean axioms only (no custom axioms or external postulates), with two minor Section 3.2 statement/proof discrepancies documented in `## Formalization Notes`:
 
 - **Formalized** (all names in `Papers.arxiv_2306_04084`):
   - **Section 2.1–2.2 (Wishart discretization error model, `(1)`–`(2)`)**: parameterized initial value problems `(1)` (`IsIvpSolution`, `IsIvpSolutionOn`, `IsObsTimeGrid`), exact and approximate solution operators (`solutionMap`, `obsMapAt`), maximum likelihood (`mlObjective`), quasi-maximum likelihood (`qmlObjective`), and discretization-error-aware QML (`errorAwareQmlObjective`) objectives and argmin estimators (`IsMlEstimate`, `IsQmlEstimate`, `IsErrorAwareQmlEstimate`), Gaussian observation laws (`hasLaw_exactObservation`, `hasLaw_errorAwareObservation`), piecewise-constant covariance partitions `(2)` (`IsPiecewiseConstantCov`), Loewner monotonicity equivalences (`IsLoewnerMonotoneCov`, `IsBlockLoewnerMonotone`, `isLoewnerMonotoneCov_comp_finSigmaFinEquiv_iff`), and Wishart and nonsingular Wishart laws of block residual Gram sums (`blockGramSum`, `blockSampleSecondMoment`, `hasLaw_blockGramSum_wishartGramMeasure`, `hasLaw_blockGramSum_nonsingularWishartMeasure`, `errorAwareQmlObjective_eq_sum_trace_blockSampleSecondMoment`).

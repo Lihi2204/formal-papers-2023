@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ the canonical coordinate bijection between geometric/hydrodynamic and particle-o
 space variables, the extended Galilei algebra $\widetilde{\mathcal{G}}_3$ Casimir invariants, and
 the classical single-vortex Hamiltonian from Section 2 of S. V. Talalov, *"The turbulence
 development at its initial stage: a scenario based on the idea of vortices decay"*,
-`arXiv:2303.05908v1`, proved under standard Lean axioms.
+`arXiv:2303.05908v3`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,11 +62,11 @@ development at its initial stage: a scenario based on the idea of vortices decay
 
 ## Source correspondence
 
-- `arXiv:2303.05908v1` (`Talalov_2023_revised2.tex`, Section 2):
-  - `\label{p_and_m}`, `\label{impuls_our1}`:
+- `arXiv:2303.05908v3` (`Talalov_2023_revised2.tex`, Section 2):
+  - Eqs. (3)–(5) (`Talalov_2023_revised2.tex:137-152`):
     `Papers.arxiv_2303_05908.filamentMomentum`, `Papers.arxiv_2303_05908.tildeP`,
     `Papers.arxiv_2303_05908.filamentMomentum_dimCircularFilament`.
-  - `\label{var_in}`, `\label{impuls_our2}`:
+  - Eqs. (6)–(7) (`Talalov_2023_revised2.tex:156-181`):
     `Papers.arxiv_2303_05908.oscVarpi`, `Papers.arxiv_2303_05908.oscChi`,
     `Papers.arxiv_2303_05908.hasDerivAt_oscVarpi`, `Papers.arxiv_2303_05908.hasDerivAt_oscChi`,
     `Papers.arxiv_2303_05908.oscVarpi_sq_add_oscChi_sq`,
@@ -74,7 +74,7 @@ development at its initial stage: a scenario based on the idea of vortices decay
     `Papers.arxiv_2303_05908.physicalMomentum_eq_couplingRatio_smul_tildeP`,
     `Papers.arxiv_2303_05908.canonicalVortexCoordEquiv`.
   - Extended Galilei algebra $\widetilde{\mathcal{G}}_3$ Casimir invariants $C_1, C_2, C_3$,
-    complex amplitude $b$, and classical Hamiltonian $H$:
+    complex amplitude $b$, and classical Hamiltonian $H$ (`Talalov_2023_revised2.tex:190-204`):
     `Papers.arxiv_2303_05908.complexOscAmplitude`, `Papers.arxiv_2303_05908.galileiCasimir1`,
     `Papers.arxiv_2303_05908.galileiCasimir2`, `Papers.arxiv_2303_05908.galileiCasimir3`,
     `Papers.arxiv_2303_05908.classicalInternalEnergy`,

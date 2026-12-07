@@ -84,7 +84,7 @@ and Narayana's cows sequences"* (`arXiv:2307.03919`).
   (`not_isIntegral_kPellBinetCoeff_two`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_03919
 

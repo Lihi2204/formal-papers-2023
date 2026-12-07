@@ -1,5 +1,7 @@
 # Euler and the Duplication Formula for the Gamma-Function
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alexander Aycock's note *Euler and the Duplication Formula for the Gamma-Function* (`arXiv:2307.12043v1`), deriving Legendre's duplication formula for Euler's $\Gamma$-function from Euler's generalized Gamma function $\Gamma_E(x)$ and auxiliary functions $\Delta(x)$ and $\Theta(x)$.
 
 ## Source & Attribution

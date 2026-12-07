@@ -20,9 +20,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Subsections 3.3--3.8 & Section 4: Unramifiedness of $\{\overline{2}, 3\}_\ell$ Families
 
-This module completes the proofs of Lemma 3.1 (`lem:2bar3Motivic`), Lemma 4.1
-(`lem_2bar3_depth_le_three`), and Theorem 1.1 (`thm:2bar3Motivic`) of Ce Xu and Jianqiang Zhao,
-*On some unramified families of motivic Euler sums* (`arXiv:2309.06925v1`).
+This module completes the proofs of Lemma 3.1, Lemma 4.1
+(`lem_2bar3_depth_le_three`), and Theorem 1.1 of Ce Xu and Jianqiang Zhao,
+*On some unramified families of motivic Euler sums* (`arXiv:2309.06925v3`).
 
 ## Main declarations
 
@@ -45,21 +45,19 @@ This module completes the proofs of Lemma 3.1 (`lem:2bar3Motivic`), Lemma 4.1
 ## Source correspondence
 
 Corresponds to Section 1, Subsections 3.3--3.8, and Section 4 of
-`main.tex` (`arXiv:2309.06925v1`):
-- Theorem 1.1 (`\label{thm:2bar3Motivic}`): `thm_2bar3Motivic`
-- Lemma 3.1 (`\label{lem:2bar3Motivic}`): `lem_2bar3Motivic`
-- Subsections 3.4--3.8 (`\label{subsec:2bar3caser=3}`, `\label{subsec:2bar3caser=5}`,
-  `\label{subsec:2bar3caser=7}`, `\label{subsec:bar23bar2}`): `pWord_deriv_mod_three`,
-  `pWord_deriv_mod_five`, `pWord_deriv_mod_seven`, `pWord_isUnramified`
-- Section 4 (`\label{sec:proofOfThm:2bar3Motivic}`), Lemma 4.1 (`main.tex:1485`):
-  `lem_2bar3_depth_le_three`
+`main.tex` (`arXiv:2309.06925v3`):
+- Theorem 1.1: `thm_2bar3Motivic`
+- Lemma 3.1: `lem_2bar3Motivic`
+- Subsections 3.4--3.8: `pWord_deriv_mod_three`, `pWord_deriv_mod_five`,
+  `pWord_deriv_mod_seven`, `pWord_isUnramified`
+- Section 4, Lemma 4.1 (`main.tex:1485`): `lem_2bar3_depth_le_three`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 

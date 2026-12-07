@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abel Douzal and Ferdinand Jacobé de
-   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v1),
+   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v2),
    https://arxiv.org/abs/2306.02041. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 This companion module to `Papers.arxiv-2306.02041.LpBalls` and
 `Papers.arxiv-2306.02041.LpBallsExtremal` formalizes the segment-containment probability
 $m_{\mathrm{prob}}$ from Section 4.2 and Table 1 of Abel Douzal and Ferdinand Jacobé de Naurois,
-*Continuous Convexity Measures* (arXiv:2306.02041v1) on the $\ell^p(\mathbb{R}^2)$ unit balls
+*Continuous Convexity Measures* (arXiv:2306.02041v2) on the $\ell^p(\mathbb{R}^2)$ unit balls
 $L_p = \{(x, y) \in \mathbb{R}^2 : |x|^p + |y|^p \le 1\}$.
 
 ## Main declarations
@@ -33,7 +33,7 @@ $L_p = \{(x, y) \in \mathbb{R}^2 : |x|^p + |y|^p \le 1\}$.
 
 ## Source correspondence
 
-References to arXiv:2306.02041v1 (`main_eng.tex`):
+References to arXiv:2306.02041v2 (`main_eng.tex`):
 - Section 4.2 (line 329) and Table 1 (line 426): behavior and non-monotonicity of
   $m_{\mathrm{prob}}$ on $\ell^p$-balls.
 

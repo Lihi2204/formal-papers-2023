@@ -86,20 +86,20 @@ standard axioms on `EuclideanSpace ℝ (Fin 2)`:
 ## Source correspondence
 
 * `ContainmentRingMoraACC24.tex`:
-  - Section I (`\label{sec:intro}`, line 104) and Section VI (`\label{sec:conclusion}`, line 464):
+  - Section I (line 104) and Section VI (line 464):
     `guaranteedEscapeAimAngle`, `guaranteedEscapeHeading`,
     `guaranteedEscapeHeading_mem_escapeHeadingSet`, `exists_open_interval_subset_escapeHeadingSet`,
     `captureHeadingSet_subset_teamCaptureHeadingSet`, `exists_strict_superset_single_to_twoPursuer`.
-  - Section V (`\label{sec:reachability_analysis}`, lines 435–441):
+  - Section V (lines 435–441):
     `captureHeadingSet`, `escapeHeadingSet`, `isClosed_captureHeadingSet`,
     `isOpen_escapeHeadingSet`, `mem_escapeHeadingSet_of_range_gt_worstCaseRange`,
     `benchmark_single_pursuer_reachability`.
-  - Section V (`\label{sec:reachability_analysis}`, lines 443–449):
+  - Section V (lines 443–449):
     `teamCaptureHeadingSet`, `teamEscapeHeadingSet`, `cwDirs`, `twoPursuerCWAngles`,
     `evenSymmetricAngles`, `twoPursuer_teamCapture_eq_union`, `twoPursuer_teamEscape_eq_inter`,
     `exists_open_interval_teamEscape_consecutive`, `exists_strict_superset_twoPursuer_cw`,
     `exists_strict_superset_twoPursuer_cw_even`.
-  - Section V (`\label{sec:reachability_analysis}`, lines 451–458):
+  - Section V (lines 451–458):
     `capturesBeforeEscape_neg_evaderAxisInit_iff`,
     `oppositeDirs`, `neg_mem_teamCaptureHeadingSet_evenOpposite_iff`,
     `neg_mem_teamEscapeHeadingSet_evenOpposite_iff`, `signedAngularDiff`, `favorableDir`,
@@ -112,7 +112,7 @@ standard axioms on `EuclideanSpace ℝ (Fin 2)`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_01203
 
@@ -220,9 +220,9 @@ private lemma chord_sin_half_le_iff {R ρ φ : ℝ} (hR : 0 < R) (hρ0 : 0 ≤ �
   have hhalf_pi : |φ / 2| ≤ Real.pi := by rw [abs_div, habs_two]; linarith [Real.pi_pos]
   rw [Real.abs_sin_eq_sin_abs_of_abs_le_pi hhalf_pi, abs_div, habs_two]
   have hexc0 : 0 ≤ excOffsetAngle R ρ := by
-    rw [excOffsetAngle_def]; exact chordOffsetAngle_nonneg hR hρ0
+    rw [excOffsetAngle_def]; exact chordOffsetAngle_nonneg hR hρ0 hρ2
   have hexc_pi : excOffsetAngle R ρ ≤ Real.pi := by
-    rw [excOffsetAngle_def]; exact chordOffsetAngle_le_pi hR hρ2
+    rw [excOffsetAngle_def]; exact chordOffsetAngle_le_pi hR hρ0 hρ2
   have hsin_exc : 2 * R * Real.sin (excOffsetAngle R ρ / 2) = ρ := by
     rw [excOffsetAngle_def, chordOffsetAngle_def, show 2 * Real.arcsin (ρ / (2 * R)) / 2 =
       Real.arcsin (ρ / (2 * R)) by ring,
@@ -248,12 +248,12 @@ def captureHeadingSet (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a θP0 : �
 /-- Definitional unfolding of `captureHeadingSet`. -/
 theorem captureHeadingSet_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a θP0 : ℝ) :
     captureHeadingSet pE0 R ρ vP vE a θP0 =
-      {ψE : ℝ | CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0} := rfl
+      {ψE : ℝ | CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0} := by rw [captureHeadingSet]
 /-- Membership characterization for `captureHeadingSet`. -/
 @[simp, grind =] theorem mem_captureHeadingSet_iff {pE0 : EuclideanSpace ℝ (Fin 2)}
     {R ρ vP vE a θP0 ψE : ℝ} :
     ψE ∈ captureHeadingSet pE0 R ρ vP vE a θP0 ↔
-      CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0 := Iff.rfl
+      CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0 := by rw [captureHeadingSet_def]; rfl
 
 /-- Set of viable constant evader escape headings $\psi_E \in \mathbb{R}$ against an orbiting
 pursuer starting at angle `θP0` in direction `a`. -/
@@ -262,16 +262,17 @@ def escapeHeadingSet (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a θP0 : ℝ
 /-- Definitional unfolding of `escapeHeadingSet`. -/
 theorem escapeHeadingSet_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a θP0 : ℝ) :
     escapeHeadingSet pE0 R ρ vP vE a θP0 =
-      {ψE : ℝ | ¬ CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0} := rfl
+      {ψE : ℝ | ¬ CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0} := by rw [escapeHeadingSet]
 /-- Membership characterization for `escapeHeadingSet`. -/
 @[simp, grind =] theorem mem_escapeHeadingSet_iff {pE0 : EuclideanSpace ℝ (Fin 2)}
     {R ρ vP vE a θP0 ψE : ℝ} :
     ψE ∈ escapeHeadingSet pE0 R ρ vP vE a θP0 ↔
-      ¬ CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0 := Iff.rfl
+      ¬ CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0 := by rw [escapeHeadingSet_def]; rfl
 
 /-- `escapeHeadingSet` is the exact set-theoretic complement of `captureHeadingSet`. -/
 theorem escapeHeadingSet_eq_compl (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a θP0 : ℝ) :
-    escapeHeadingSet pE0 R ρ vP vE a θP0 = (captureHeadingSet pE0 R ρ vP vE a θP0)ᶜ := rfl
+    escapeHeadingSet pE0 R ρ vP vE a θP0 = (captureHeadingSet pE0 R ρ vP vE a θP0)ᶜ := by
+  rw [escapeHeadingSet_def, captureHeadingSet_def]; rfl
 /-- `captureHeadingSet` is the exact set-theoretic complement of `escapeHeadingSet`. -/
 theorem captureHeadingSet_eq_compl (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a θP0 : ℝ) :
     captureHeadingSet pE0 R ρ vP vE a θP0 = (escapeHeadingSet pE0 R ρ vP vE a θP0)ᶜ := by
@@ -318,23 +319,25 @@ theorem escapeHeadingSet_add_two_pi_init (pE0 : EuclideanSpace ℝ (Fin 2))
       escapeHeadingSet pE0 R ρ vP vE a θP0 := by
   rw [escapeHeadingSet_eq_compl, escapeHeadingSet_eq_compl, captureHeadingSet_add_two_pi_init]
 
-/-- Speed-normalization invariance of `captureHeadingSet` when `0 < vE`. -/
+/-- Speed-normalization invariance of `captureHeadingSet` when `R ≠ 0` and `0 < vE`. -/
 theorem captureHeadingSet_normalized {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vP vE a θP0 : ℝ}
-    (hvE : 0 < vE) :
+    (hR : R ≠ 0) (hvE : 0 < vE) :
     captureHeadingSet pE0 R ρ vP vE a θP0 =
       captureHeadingSet pE0 R ρ (speedRatio vP vE) 1 a θP0 := by
-  ext ψE; exact capturesBeforeEscape_iff_normalized hvE
-/-- Speed-normalization invariance of `escapeHeadingSet` when `0 < vE`. -/
+  ext ψE; exact capturesBeforeEscape_iff_normalized hR hvE
+/-- Speed-normalization invariance of `escapeHeadingSet` when `R ≠ 0` and `0 < vE`. -/
 theorem escapeHeadingSet_normalized {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vP vE a θP0 : ℝ}
-    (hvE : 0 < vE) :
+    (hR : R ≠ 0) (hvE : 0 < vE) :
     escapeHeadingSet pE0 R ρ vP vE a θP0 =
       escapeHeadingSet pE0 R ρ (speedRatio vP vE) 1 a θP0 := by
-  rw [escapeHeadingSet_eq_compl, escapeHeadingSet_eq_compl, captureHeadingSet_normalized hvE]
+  rw [escapeHeadingSet_eq_compl, escapeHeadingSet_eq_compl, captureHeadingSet_normalized hR hvE]
 /-- Monotonicity of `captureHeadingSet` in the capture radius `ρ`. -/
 theorem captureHeadingSet_mono_rho {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ₁ ρ₂ vP vE a θP0 : ℝ}
     (hρ : ρ₁ ≤ ρ₂) :
-    captureHeadingSet pE0 R ρ₁ vP vE a θP0 ⊆ captureHeadingSet pE0 R ρ₂ vP vE a θP0 :=
-  fun _ ⟨t, ht1, ht2⟩ ↦ ⟨t, ht1, ht2.trans hρ⟩
+    captureHeadingSet pE0 R ρ₁ vP vE a θP0 ⊆ captureHeadingSet pE0 R ρ₂ vP vE a θP0 := by
+  intro _ h; rw [mem_captureHeadingSet_iff, capturesBeforeEscape_iff] at h ⊢
+  obtain ⟨t, ht⟩ := h; rw [capturesAt_iff] at ht
+  exact ⟨t, by rw [capturesAt_iff]; exact ⟨ht.1, ht.2.trans hρ⟩⟩
 /-- Antitonicity of `escapeHeadingSet` in the capture radius `ρ`. -/
 theorem escapeHeadingSet_anti_rho {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ₁ ρ₂ vP vE a θP0 : ℝ}
     (hρ : ρ₁ ≤ ρ₂) :
@@ -366,7 +369,7 @@ theorem isOpen_escapeHeadingSet {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vP vE a
     losDist (pursuerPos R vP a θP0 (q.2 * exitTime pE0 R vE q.1))
       (evaderPos pE0 vE q.1 (q.2 * exitTime pE0 R vE q.1))
   have htime_cont : Continuous (fun q : ℝ × ℝ ↦ q.2 * exitTime pE0 R vE q.1) :=
-    continuous_snd.mul ((continuous_exitTime pE0 R vE).comp continuous_fst)
+    continuous_snd.mul ((continuous_exitTime hp hvE).comp continuous_fst)
   have hP_cont : Continuous (fun q : ℝ × ℝ ↦
       pursuerPos R vP a θP0 (q.2 * exitTime pE0 R vE q.1)) := by
     rw [show (fun q : ℝ × ℝ ↦ pursuerPos R vP a θP0 (q.2 * exitTime pE0 R vE q.1)) =
@@ -423,7 +426,7 @@ noncomputable def guaranteedEscapeAimAngle (a θP0 : ℝ) : ℝ := θP0 - a * (R
 
 /-- Definitional unfolding of `guaranteedEscapeAimAngle`. -/
 theorem guaranteedEscapeAimAngle_def (a θP0 : ℝ) :
-    guaranteedEscapeAimAngle a θP0 = θP0 - a * (Real.pi - 1) := rfl
+    guaranteedEscapeAimAngle a θP0 = θP0 - a * (Real.pi - 1) := by rw [guaranteedEscapeAimAngle]
 
 /-- Explicit constant evader heading pointing from `pE0` directly toward
 `R • unitDir (guaranteedEscapeAimAngle a θP0)` on `containmentRing R`. -/
@@ -435,7 +438,8 @@ noncomputable def guaranteedEscapeHeading (pE0 : EuclideanSpace ℝ (Fin 2)) (R 
 theorem guaranteedEscapeHeading_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R a θP0 : ℝ) :
     guaranteedEscapeHeading pE0 R a θP0 =
       Real.arctan2 (R * Real.sin (guaranteedEscapeAimAngle a θP0) - pE0 1)
-        (R * Real.cos (guaranteedEscapeAimAngle a θP0) - pE0 0) := rfl
+        (R * Real.cos (guaranteedEscapeAimAngle a θP0) - pE0 0) := by
+  rw [guaranteedEscapeHeading]
 
 private lemma exitPoint_arctan2_target {pE0 : EuclideanSpace ℝ (Fin 2)} {R : ℝ}
     (hp : ‖pE0‖ < R) (θF : ℝ) :
@@ -603,15 +607,14 @@ def teamCaptureHeadingSet (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ) 
 theorem teamCaptureHeadingSet_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ)
     (a θP0 : ι → ℝ) :
     teamCaptureHeadingSet pE0 R ρ vP vE a θP0 =
-      ⋃ i, captureHeadingSet pE0 R ρ vP vE (a i) (θP0 i) := rfl
+      ⋃ i, captureHeadingSet pE0 R ρ vP vE (a i) (θP0 i) := by rw [teamCaptureHeadingSet]
 
 /-- Membership characterization for `teamCaptureHeadingSet`. -/
-@[simp, grind =] theorem mem_teamCaptureHeadingSet_iff {pE0 : EuclideanSpace ℝ (Fin 2)}
+@[grind =] theorem mem_teamCaptureHeadingSet_iff {pE0 : EuclideanSpace ℝ (Fin 2)}
     {R ρ vP vE : ℝ} {a θP0 : ι → ℝ} {ψE : ℝ} :
     ψE ∈ teamCaptureHeadingSet pE0 R ρ vP vE a θP0 ↔
       ∃ i, CapturesBeforeEscape pE0 R ρ vP vE (a i) ψE (θP0 i) := by
   simp [teamCaptureHeadingSet_def]
-
 /-- Set of constant evader headings escaping every member of an `ι`-indexed pursuer team. -/
 def teamEscapeHeadingSet (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ) (a θP0 : ι → ℝ) :
     Set ℝ := ⋂ i, escapeHeadingSet pE0 R ρ vP vE (a i) (θP0 i)
@@ -619,21 +622,19 @@ def teamEscapeHeadingSet (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ) (
 /-- Definitional unfolding of `teamEscapeHeadingSet`. -/
 theorem teamEscapeHeadingSet_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ) (a θP0 : ι → ℝ) :
     teamEscapeHeadingSet pE0 R ρ vP vE a θP0 =
-      ⋂ i, escapeHeadingSet pE0 R ρ vP vE (a i) (θP0 i) := rfl
+      ⋂ i, escapeHeadingSet pE0 R ρ vP vE (a i) (θP0 i) := by rw [teamEscapeHeadingSet]
 
 /-- Membership characterization for `teamEscapeHeadingSet`. -/
-@[simp, grind =] theorem mem_teamEscapeHeadingSet_iff {pE0 : EuclideanSpace ℝ (Fin 2)}
+@[grind =] theorem mem_teamEscapeHeadingSet_iff {pE0 : EuclideanSpace ℝ (Fin 2)}
     {R ρ vP vE : ℝ} {a θP0 : ι → ℝ} {ψE : ℝ} :
     ψE ∈ teamEscapeHeadingSet pE0 R ρ vP vE a θP0 ↔
       ∀ i, ¬ CapturesBeforeEscape pE0 R ρ vP vE (a i) ψE (θP0 i) := by
   simp [teamEscapeHeadingSet_def]
-
 /-- De Morgan complement identity between `teamEscapeHeadingSet` and `teamCaptureHeadingSet`. -/
 theorem teamEscapeHeadingSet_eq_compl (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ)
     (a θP0 : ι → ℝ) :
     teamEscapeHeadingSet pE0 R ρ vP vE a θP0 = (teamCaptureHeadingSet pE0 R ρ vP vE a θP0)ᶜ := by
-  ext ψE; simp
-
+  ext ψE; simp [mem_teamEscapeHeadingSet_iff, mem_teamCaptureHeadingSet_iff]
 /-- Disjointness of `teamCaptureHeadingSet` and `teamEscapeHeadingSet`. -/
 theorem disjoint_teamCaptureHeadingSet_teamEscapeHeadingSet (pE0 : EuclideanSpace ℝ (Fin 2))
     (R ρ vP vE : ℝ) (a θP0 : ι → ℝ) :
@@ -659,19 +660,19 @@ theorem teamEscapeHeadingSet_subset_escapeHeadingSet (pE0 : EuclideanSpace ℝ (
     teamEscapeHeadingSet pE0 R ρ vP vE a θP0 ⊆ escapeHeadingSet pE0 R ρ vP vE (a i) (θP0 i) :=
   Set.iInter_subset (fun j ↦ escapeHeadingSet pE0 R ρ vP vE (a j) (θP0 j)) i
 
-/-- Speed-normalization invariance of `teamCaptureHeadingSet` when `0 < vE`. -/
+/-- Speed-normalization invariance of `teamCaptureHeadingSet` when `R ≠ 0` and `0 < vE`. -/
 theorem teamCaptureHeadingSet_normalized {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vP vE : ℝ}
-    {a θP0 : ι → ℝ} (hvE : 0 < vE) :
+    {a θP0 : ι → ℝ} (hR : R ≠ 0) (hvE : 0 < vE) :
     teamCaptureHeadingSet pE0 R ρ vP vE a θP0 =
       teamCaptureHeadingSet pE0 R ρ (speedRatio vP vE) 1 a θP0 := by
-  simp_rw [teamCaptureHeadingSet_def, captureHeadingSet_normalized hvE]
+  simp_rw [teamCaptureHeadingSet_def, captureHeadingSet_normalized hR hvE]
 
-/-- Speed-normalization invariance of `teamEscapeHeadingSet` when `0 < vE`. -/
+/-- Speed-normalization invariance of `teamEscapeHeadingSet` when `R ≠ 0` and `0 < vE`. -/
 theorem teamEscapeHeadingSet_normalized {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vP vE : ℝ}
-    {a θP0 : ι → ℝ} (hvE : 0 < vE) :
+    {a θP0 : ι → ℝ} (hR : R ≠ 0) (hvE : 0 < vE) :
     teamEscapeHeadingSet pE0 R ρ vP vE a θP0 =
       teamEscapeHeadingSet pE0 R ρ (speedRatio vP vE) 1 a θP0 := by
-  simp_rw [teamEscapeHeadingSet_def, escapeHeadingSet_normalized hvE]
+  simp_rw [teamEscapeHeadingSet_def, escapeHeadingSet_normalized hR hvE]
 
 /-- Monotonicity of `teamCaptureHeadingSet` with respect to capture radius `ρ`. -/
 theorem teamCaptureHeadingSet_mono_rho {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ₁ ρ₂ vP vE : ℝ}
@@ -702,43 +703,47 @@ theorem isOpen_teamEscapeHeadingSet [Finite ι] {pE0 : EuclideanSpace ℝ (Fin 2
 /-- Pair of clockwise orbit directions `![-1, -1]` for a two-pursuer clockwise team. -/
 def cwDirs : Fin 2 → ℝ := ![-1, -1]
 /-- Definitional unfolding of `cwDirs`. -/
-theorem cwDirs_def : cwDirs = ![-1, -1] := rfl
+theorem cwDirs_def : cwDirs = ![-1, -1] := by rw [cwDirs]
 /-- First clockwise team direction `cwDirs 0 = -1`. -/
-@[simp, grind =] theorem cwDirs_zero : cwDirs 0 = -1 := rfl
+@[simp, grind =] theorem cwDirs_zero : cwDirs 0 = -1 := by rw [cwDirs_def]; rfl
 /-- Second clockwise team direction `cwDirs 1 = -1`. -/
-@[simp, grind =] theorem cwDirs_one : cwDirs 1 = -1 := rfl
+@[simp, grind =] theorem cwDirs_one : cwDirs 1 = -1 := by rw [cwDirs_def]; rfl
 /-- Every component of `cwDirs` satisfies `cwDirs i ^ 2 = 1`. -/
 theorem cwDirs_sq_eq_one (i : Fin 2) : cwDirs i ^ 2 = 1 := by fin_cases i <;> norm_num
-
 /-- Initial angle pair `![θ₁, θ₂]` for a two-pursuer configuration along `containmentRing R`. -/
 def twoPursuerCWAngles (θ₁ θ₂ : ℝ) : Fin 2 → ℝ := ![θ₁, θ₂]
 /-- Definitional unfolding of `twoPursuerCWAngles`. -/
-theorem twoPursuerCWAngles_def (θ₁ θ₂ : ℝ) : twoPursuerCWAngles θ₁ θ₂ = ![θ₁, θ₂] := rfl
+theorem twoPursuerCWAngles_def (θ₁ θ₂ : ℝ) :
+    twoPursuerCWAngles θ₁ θ₂ = ![θ₁, θ₂] := by rw [twoPursuerCWAngles]
 /-- First initial angle `twoPursuerCWAngles θ₁ θ₂ 0 = θ₁`. -/
-@[simp, grind =] theorem twoPursuerCWAngles_zero (θ₁ θ₂ : ℝ) : twoPursuerCWAngles θ₁ θ₂ 0 = θ₁ :=
-  rfl
+@[simp, grind =] theorem twoPursuerCWAngles_zero (θ₁ θ₂ : ℝ) :
+    twoPursuerCWAngles θ₁ θ₂ 0 = θ₁ := by rw [twoPursuerCWAngles_def]; rfl
 /-- Second initial angle `twoPursuerCWAngles θ₁ θ₂ 1 = θ₂`. -/
-@[simp, grind =] theorem twoPursuerCWAngles_one (θ₁ θ₂ : ℝ) : twoPursuerCWAngles θ₁ θ₂ 1 = θ₂ :=
-  rfl
+@[simp, grind =] theorem twoPursuerCWAngles_one (θ₁ θ₂ : ℝ) :
+    twoPursuerCWAngles θ₁ θ₂ 1 = θ₂ := by rw [twoPursuerCWAngles_def]; rfl
 
 /-- Symmetric initial angle pair `![α, -α]` evenly located with respect to `0` rad. -/
 def evenSymmetricAngles (α : ℝ) : Fin 2 → ℝ := ![α, -α]
 /-- Definitional unfolding of `evenSymmetricAngles`. -/
-theorem evenSymmetricAngles_def (α : ℝ) : evenSymmetricAngles α = ![α, -α] := rfl
+theorem evenSymmetricAngles_def (α : ℝ) :
+    evenSymmetricAngles α = ![α, -α] := by rw [evenSymmetricAngles]
 /-- First symmetric initial angle `evenSymmetricAngles α 0 = α`. -/
-@[simp, grind =] theorem evenSymmetricAngles_zero (α : ℝ) : evenSymmetricAngles α 0 = α := rfl
+@[simp, grind =] theorem evenSymmetricAngles_zero (α : ℝ) :
+    evenSymmetricAngles α 0 = α := by rw [evenSymmetricAngles_def]; rfl
 /-- Second symmetric initial angle `evenSymmetricAngles α 1 = -α`. -/
-@[simp, grind =] theorem evenSymmetricAngles_one (α : ℝ) : evenSymmetricAngles α 1 = -α := rfl
+@[simp, grind =] theorem evenSymmetricAngles_one (α : ℝ) :
+    evenSymmetricAngles α 1 = -α := by rw [evenSymmetricAngles_def]; rfl
 /-- Expressing `evenSymmetricAngles α` as `twoPursuerCWAngles α (-α)`. -/
 theorem evenSymmetricAngles_eq_twoPursuerCWAngles (α : ℝ) :
-    evenSymmetricAngles α = twoPursuerCWAngles α (-α) := rfl
-
+    evenSymmetricAngles α = twoPursuerCWAngles α (-α) := by
+  rw [evenSymmetricAngles_def, twoPursuerCWAngles_def]
 /-- Binary union expansion of `teamCaptureHeadingSet` for a two-pursuer team indexed by `Fin 2`. -/
 theorem twoPursuer_teamCapture_eq_union (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ)
     (a θP0 : Fin 2 → ℝ) :
     teamCaptureHeadingSet pE0 R ρ vP vE a θP0 =
       captureHeadingSet pE0 R ρ vP vE (a 0) (θP0 0) ∪
-        captureHeadingSet pE0 R ρ vP vE (a 1) (θP0 1) := by ext ψE; simp [Fin.exists_fin_two]
+        captureHeadingSet pE0 R ρ vP vE (a 1) (θP0 1) := by
+  ext ψE; simp [mem_teamCaptureHeadingSet_iff, Fin.exists_fin_two]
 
 /-- Binary intersection expansion of `teamEscapeHeadingSet` for a two-pursuer team indexed by
 `Fin 2`. -/
@@ -746,7 +751,8 @@ theorem twoPursuer_teamEscape_eq_inter (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ 
     (a θP0 : Fin 2 → ℝ) :
     teamEscapeHeadingSet pE0 R ρ vP vE a θP0 =
       escapeHeadingSet pE0 R ρ vP vE (a 0) (θP0 0) ∩
-        escapeHeadingSet pE0 R ρ vP vE (a 1) (θP0 1) := by ext ψE; simp [Fin.forall_fin_two]
+        escapeHeadingSet pE0 R ρ vP vE (a 1) (θP0 1) := by
+  ext ψE; simp [mem_teamEscapeHeadingSet_iff, Fin.forall_fin_two]
 
 /-- **General team-extension theorem**: for any single slower pursuer (`‖pE0‖ + ρ < R`, `0 ≤ ρ`,
 `0 ≤ vP`, `vP < vE`, `a ^ 2 = 1`) at initial angle `θ₁`, placing a second same-direction pursuer at
@@ -804,7 +810,8 @@ private lemma unit_ring_capture_of_terminal_angle {pE0 : EuclideanSpace ℝ (Fin
     (hclose : |pursuerAngle 1 vP a θP0 (exitDist pE0 1 ψE) - θF| ≤ ρ) :
     ψE ∈ captureHeadingSet pE0 1 ρ vP 1 a θP0 := by
   rw [mem_captureHeadingSet_iff, capturesBeforeEscape_iff]
-  refine ⟨exitTime pE0 1 1 ψE, ⟨⟨(exitTime_pos hp zero_lt_one ψE).le, le_rfl⟩, ?_⟩⟩
+  refine ⟨exitTime pE0 1 1 ψE, ?_⟩; rw [capturesAt_iff]
+  refine ⟨⟨(exitTime_pos hp zero_lt_one ψE).le, le_rfl⟩, ?_⟩
   rw [losDist_def, evaderPos_exitTime pE0 1 one_ne_zero ψE, hF, pursuerPos_def, dist_comm,
     dist_smul_unitDir zero_le_one, exitTime_def, div_one]
   have habs_two : |(2 : ℝ)| = 2 := by norm_num
@@ -973,14 +980,13 @@ theorem neg_mem_escapeHeadingSet_evaderAxisInit_iff {r R ρ vP vE a θP0 ψE : �
 /-- Opposite-direction orbit pair `![-1, 1]` (first clockwise, second counter-clockwise). -/
 def oppositeDirs : Fin 2 → ℝ := ![-1, 1]
 /-- Definitional unfolding of `oppositeDirs`. -/
-theorem oppositeDirs_def : oppositeDirs = ![-1, 1] := rfl
+theorem oppositeDirs_def : oppositeDirs = ![-1, 1] := by rw [oppositeDirs]
 /-- First opposite-team direction `oppositeDirs 0 = -1`. -/
-@[simp, grind =] theorem oppositeDirs_zero : oppositeDirs 0 = -1 := rfl
+@[simp, grind =] theorem oppositeDirs_zero : oppositeDirs 0 = -1 := by rw [oppositeDirs_def]; rfl
 /-- Second opposite-team direction `oppositeDirs 1 = 1`. -/
-@[simp, grind =] theorem oppositeDirs_one : oppositeDirs 1 = 1 := rfl
+@[simp, grind =] theorem oppositeDirs_one : oppositeDirs 1 = 1 := by rw [oppositeDirs_def]; rfl
 /-- Every component of `oppositeDirs` satisfies `oppositeDirs i ^ 2 = 1`. -/
 theorem oppositeDirs_sq_eq_one (i : Fin 2) : oppositeDirs i ^ 2 = 1 := by fin_cases i <;> norm_num
-
 /-- **Reflection symmetry of `teamCaptureHeadingSet` for evenly located opposite-direction
 pursuers**: when two pursuers are evenly located at `evenSymmetricAngles α = ![α, -α]` and move in
 `oppositeDirs = ![-1, 1]`, the team capture set from `evaderAxisInit r` is invariant under
@@ -1022,7 +1028,8 @@ noncomputable def signedAngularDiff (θ₁ θ₂ : ℝ) : ℝ :=
   Real.arctan2 (Real.sin (θ₁ - θ₂)) (Real.cos (θ₁ - θ₂))
 /-- Definitional unfolding of `signedAngularDiff`. -/
 theorem signedAngularDiff_def (θ₁ θ₂ : ℝ) :
-    signedAngularDiff θ₁ θ₂ = Real.arctan2 (Real.sin (θ₁ - θ₂)) (Real.cos (θ₁ - θ₂)) := rfl
+    signedAngularDiff θ₁ θ₂ =
+      Real.arctan2 (Real.sin (θ₁ - θ₂)) (Real.cos (θ₁ - θ₂)) := by rw [signedAngularDiff]
 /-- Zero angular difference `signedAngularDiff θ θ = 0`. -/
 @[simp, grind =] theorem signedAngularDiff_self (θ : ℝ) : signedAngularDiff θ θ = 0 := by
   rw [signedAngularDiff_def, sub_self, Real.sin_zero, Real.cos_zero]
@@ -1104,12 +1111,11 @@ noncomputable def favorableDir (θP0 θF : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `favorableDir`. -/
 theorem favorableDir_def (θP0 θF : ℝ) :
-    favorableDir θP0 θF = if 0 ≤ signedAngularDiff θP0 θF then -1 else 1 := rfl
+    favorableDir θP0 θF = if 0 ≤ signedAngularDiff θP0 θF then -1 else 1 := by rw [favorableDir]
 
 /-- `favorableDir θP0 θF` always has unit square `1`. -/
 @[simp, grind =] theorem favorableDir_sq_eq_one (θP0 θF : ℝ) : favorableDir θP0 θF ^ 2 = 1 := by
   rw [favorableDir_def]; split_ifs <;> norm_num
-
 /-- `favorableDir` selects `-1` (clockwise) if and only if `0 ≤ signedAngularDiff θP0 θF`. -/
 theorem favorableDir_eq_neg_one_iff {θP0 θF : ℝ} :
     favorableDir θP0 θF = -1 ↔ 0 ≤ signedAngularDiff θP0 θF := by
@@ -1151,31 +1157,32 @@ def favorableCaptureHeadingSet (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : 
     Set ℝ := ⋃ i, {ψE : ℝ |
       CapturesBeforeEscape pE0 R ρ vP vE (favorableDir (θP0 i) (aimAngle pE0 R ψE)) ψE (θP0 i)}
 /-- Definitional unfolding of `favorableCaptureHeadingSet`. -/
-theorem favorableCaptureHeadingSet_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ)
-    (θP0 : ι → ℝ) :
+theorem favorableCaptureHeadingSet_def
+    (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ) (θP0 : ι → ℝ) :
     favorableCaptureHeadingSet pE0 R ρ vP vE θP0 =
       ⋃ i, {ψE : ℝ | CapturesBeforeEscape pE0 R ρ vP vE
-        (favorableDir (θP0 i) (aimAngle pE0 R ψE)) ψE (θP0 i)} := rfl
+        (favorableDir (θP0 i) (aimAngle pE0 R ψE)) ψE (θP0 i)} := by
+  rw [favorableCaptureHeadingSet]
 /-- Membership characterization for `favorableCaptureHeadingSet`. -/
-@[simp, grind =] theorem mem_favorableCaptureHeadingSet_iff {pE0 : EuclideanSpace ℝ (Fin 2)}
+@[grind =] theorem mem_favorableCaptureHeadingSet_iff {pE0 : EuclideanSpace ℝ (Fin 2)}
     {R ρ vP vE : ℝ} {θP0 : ι → ℝ} {ψE : ℝ} :
     ψE ∈ favorableCaptureHeadingSet pE0 R ρ vP vE θP0 ↔
       ∃ i, CapturesBeforeEscape pE0 R ρ vP vE
         (favorableDir (θP0 i) (aimAngle pE0 R ψE)) ψE (θP0 i) := by
   simp [favorableCaptureHeadingSet_def]
-
 /-- Set of constant evader headings escaping every pursuer `i` under `favorableDir`. -/
 def favorableEscapeHeadingSet (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ) (θP0 : ι → ℝ) :
     Set ℝ := ⋂ i, {ψE : ℝ |
       ¬ CapturesBeforeEscape pE0 R ρ vP vE (favorableDir (θP0 i) (aimAngle pE0 R ψE)) ψE (θP0 i)}
 /-- Definitional unfolding of `favorableEscapeHeadingSet`. -/
-theorem favorableEscapeHeadingSet_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ)
-    (θP0 : ι → ℝ) :
+theorem favorableEscapeHeadingSet_def
+    (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ) (θP0 : ι → ℝ) :
     favorableEscapeHeadingSet pE0 R ρ vP vE θP0 =
       ⋂ i, {ψE : ℝ | ¬ CapturesBeforeEscape pE0 R ρ vP vE
-        (favorableDir (θP0 i) (aimAngle pE0 R ψE)) ψE (θP0 i)} := rfl
+        (favorableDir (θP0 i) (aimAngle pE0 R ψE)) ψE (θP0 i)} := by
+  rw [favorableEscapeHeadingSet]
 /-- Membership characterization for `favorableEscapeHeadingSet`. -/
-@[simp, grind =] theorem mem_favorableEscapeHeadingSet_iff {pE0 : EuclideanSpace ℝ (Fin 2)}
+@[grind =] theorem mem_favorableEscapeHeadingSet_iff {pE0 : EuclideanSpace ℝ (Fin 2)}
     {R ρ vP vE : ℝ} {θP0 : ι → ℝ} {ψE : ℝ} :
     ψE ∈ favorableEscapeHeadingSet pE0 R ρ vP vE θP0 ↔
       ∀ i, ¬ CapturesBeforeEscape pE0 R ρ vP vE
@@ -1185,7 +1192,8 @@ theorem favorableEscapeHeadingSet_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ v
 theorem favorableEscapeHeadingSet_eq_compl (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE : ℝ)
     (θP0 : ι → ℝ) :
     favorableEscapeHeadingSet pE0 R ρ vP vE θP0 =
-      (favorableCaptureHeadingSet pE0 R ρ vP vE θP0)ᶜ := by ext ψE; simp
+      (favorableCaptureHeadingSet pE0 R ρ vP vE θP0)ᶜ := by
+  ext ψE; simp [mem_favorableEscapeHeadingSet_iff, mem_favorableCaptureHeadingSet_iff]
 
 private lemma step_le_pi_div_two {pE0 : EuclideanSpace ℝ (Fin 2)} {R vP vE ψE t : ℝ}
     (hp : ‖pE0‖ < R) (hvP0 : 0 ≤ vP) (hvE : 0 < vE) (hγ : 4 * vP ≤ Real.pi * vE)
@@ -1208,9 +1216,10 @@ theorem worstCaseRange_lt_pi_of_four_mul_le {pE0 : EuclideanSpace ℝ (Fin 2)}
     worstCaseRange pE0 R ρ vP vE a ψE < Real.pi := by
   obtain ⟨q, hq, hmax, _⟩ := exists_maximizer_captureConfigSet (vP := vP) (ψE := ψE) h_init hρ
     hvE ha
+  have hq' := mem_captureConfigSet_iff.mp hq
   rw [← hmax, captureConfigObjective_def]
   linarith [(snd_mem_Ioo_of_mem_captureConfigSet h_init hρ hvE ha hq).2,
-    step_le_pi_div_two (by linarith) hvP0 hvE hγ hq.1.2]
+    step_le_pi_div_two (by linarith) hvP0 hvE hγ hq'.1.2]
 
 /-- **Equivalence of `favorableDir` with optimal direction choice outside the near-aim
 half-circle**: when `‖pE0‖ + ρ < R`, `0 ≤ ρ`, `0 ≤ vP`, `0 < vE`, `4 * vP ≤ π * vE`, and
@@ -1287,7 +1296,8 @@ theorem mem_captureHeadingSet_of_abs_sub_pcRange_le {pE0 : EuclideanSpace ℝ (F
   set θF := aimAngle pE0 R ψE; set Δ := signedAngularDiff θP0 θF
   set a := favorableDir θP0 θF
   rw [mem_captureHeadingSet_iff, capturesBeforeEscape_iff]
-  refine ⟨exitTime pE0 R vE ψE, ⟨⟨(exitTime_pos hp hvE ψE).le, le_rfl⟩, ?_⟩⟩
+  refine ⟨exitTime pE0 R vE ψE, ?_⟩; rw [capturesAt_iff]
+  refine ⟨⟨(exitTime_pos hp hvE ψE).le, le_rfl⟩, ?_⟩
   have hshift : θF + Δ = pcInitialAngle pE0 R vP vE a ψE + (Δ + a * pcRange pE0 R vP vE ψE) := by
     rw [pcInitialAngle_eq_sub_mul_pcRange]; ring
   have hpos_eq : pursuerPos R vP a θP0 (exitTime pE0 R vE ψE) =
@@ -1304,7 +1314,7 @@ theorem mem_captureHeadingSet_of_abs_sub_pcRange_le {pE0 : EuclideanSpace ℝ (F
     · rw [abs_of_nonneg h]; congr 1; ring
     · rw [abs_of_neg (not_le.mp h), ← abs_neg (Δ + 1 * pcRange pE0 R vP vE ψE)]; congr 1; ring
   have hexc_pi : excOffsetAngle R ρ ≤ Real.pi := by
-    rw [excOffsetAngle_def]; exact chordOffsetAngle_le_pi hR hρ2
+    rw [excOffsetAngle_def]; exact chordOffsetAngle_le_pi hR hρ0 hρ2
   exact (chord_sin_half_le_iff hR hρ0 hρ2 (by rw [habs_eq]; linarith)).mpr (by rwa [habs_eq])
 
 /-- **Horizontal-axis reflection symmetry of `favorableCaptureHeadingSet`** for
@@ -1477,11 +1487,11 @@ theorem exists_heading_favorable_strict_gain :
         (evaderPos pE0 1 (Real.pi / 2) t) 1,
         le_abs_self (evaderPos pE0 1 (Real.pi / 2) t 1 - pursuerPos 1 (1 / 2) (-1) (-(3 / 10)) t 1)]
   refine ⟨hcap_fav, hcap_fav_neg, ?_, ?_⟩
-  · rw [twoPursuer_teamCapture_eq_union]
-    simp only [oppositeDirs_zero, oppositeDirs_one, evenSymmetricAngles_zero,
-      evenSymmetricAngles_one, Set.mem_union, not_or]; exact ⟨hnot_cw0, hnot_ccw1⟩
-  · rw [twoPursuer_teamCapture_eq_union]
-    simp only [cwDirs_zero, cwDirs_one, evenSymmetricAngles_zero, evenSymmetricAngles_one,
-      Set.mem_union, not_or]; exact ⟨hnot_cw0, hnot_cw1⟩
+  · rw [twoPursuer_teamCapture_eq_union]; simp only [oppositeDirs_zero, oppositeDirs_one,
+      evenSymmetricAngles_zero, evenSymmetricAngles_one, Set.mem_union, not_or]
+    exact ⟨hnot_cw0, hnot_ccw1⟩
+  · rw [twoPursuer_teamCapture_eq_union]; simp only [cwDirs_zero, cwDirs_one,
+      evenSymmetricAngles_zero, evenSymmetricAngles_one, Set.mem_union, not_or]
+    exact ⟨hnot_cw0, hnot_cw1⟩
 
 end Papers.arxiv_2310_01203

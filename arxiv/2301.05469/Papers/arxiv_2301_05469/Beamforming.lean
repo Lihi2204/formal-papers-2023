@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Min Fu, Weidong Mei, Rui Zhang,
    "Multi-Active/Passive-IRS Enabled Wireless Information and Power Transfer: Active IRS
-   Deployment and Performance Analysis", arXiv:2301.05469 (v1),
-   https://arxiv.org/abs/2301.05469v1. Original paper copyright (c) 2023 the author(s), licensed
+   Deployment and Performance Analysis", arXiv:2301.05469 (v2),
+   https://arxiv.org/abs/2301.05469v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Stochastic Signal Model and Optimal Beamforming
 
 This module formalizes the stochastic received-signal expectations and optimal BS/IRS beamforming
-and active-IRS amplification design for `arXiv:2301.05469v1` under standard Lean axioms.
+and active-IRS amplification design for `arXiv:2301.05469v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ and active-IRS amplification design for `arXiv:2301.05469v1` under standard Lean
 ## Source correspondence
 
 Corresponds to Sections II, III.A, and IV.A of
-`Deployment_CL_final.tex` (`arXiv:2301.05469v1`):
+`Deployment_CL_final.tex` (`arXiv:2301.05469v2`):
 * Equations (6)--(7):
   `receivedSignal`, `airsReflectedSignal`, `airsPowerConstraint`, `airsReflectedPower_eq`.
 * Equations (8)--(10):
@@ -63,7 +63,7 @@ Corresponds to Sections II, III.A, and IV.A of
 ## Formalization Notes
 
 * Equation (11) (`\label{Eq:IRS phase}`, line 216 of `Deployment_CL_final.tex`,
-  `arXiv:2301.05469v1`): writes $\theta_{k,n} = \arg([\tilde{\bm s}_{k-1,k,r}]_n
+  `arXiv:2301.05469v2`): writes $\theta_{k,n} = \arg([\tilde{\bm s}_{k-1,k,r}]_n
   [\tilde{\bm s}^{\sf H}_{k,k+1,t}]_n)$ without the minus sign; maximizing $|A_k|$ requires
   $\theta_{k,n} \equiv -\arg([\tilde{\bm s}_{k-1,k,r}]_n
   [\tilde{\bm s}^{\sf H}_{k,k+1,t}]_n) \pmod{2\pi}$. Verified by `steeringAlignment_optimalIrsPhase`

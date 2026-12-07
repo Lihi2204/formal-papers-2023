@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Kon'kov, A. E. Shishkov, "On a Dini
    type blow-up condition for nonlinear higher order differential inequalities",
-   arXiv:2312.17326, https://arxiv.org/abs/2312.17326. Original paper copyright (c) 2023 the
+   arXiv:2312.17326v1, https://arxiv.org/abs/2312.17326. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -46,7 +46,7 @@ integral condition, and the $1 \le n \le m$ blow-up case of Remark 2.1.
 ## Source correspondence
 
 - `main.tex`, Section 2 and Section 3.
-- Target source version: `arXiv:2312.17326`.
+- Target source version: `arXiv:2312.17326v1`.
 
 ## Formalization Notes
 

@@ -1,8 +1,10 @@
-# Geometrical Properties of a Point-like Global Monopole Spacetime (`arXiv:2301.04897v1`)
+# Geometrical Properties of a Point-like Global Monopole Spacetime (`arXiv:2301.04897v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of Absos Ali Shaikh, Faizuddin Ahmed, and
 Biswa Ranjan Datta, *"Geometrical Properties of a Point-like Global Monopole Spacetime"*
-(`arXiv:2301.04897v1`).
+(`arXiv:2301.04897v2`).
 
 **Verification scope**: All declarations in `Papers.arxiv_2301_04897` compile with zero `sorry`
 and pass axiom auditing strictly under **standard Lean axioms** (`propext`, `Classical.choice`,
@@ -24,7 +26,7 @@ global monopole (PGM) manifold `(pgmOpen, pgmMetric α hα)`.
 
 ### 1. Curvature Sign Convention (`I_R` vs. `-I_R`) in Sections 1, 3, 4, and 5
 
-Section 2 of `main.tex` (`arXiv:2301.04897v1`, ll. 120, 128) defines
+Section 2 of `main.tex` (`arXiv:2301.04897v2`, ll. 120, 128) defines
 the curvature operator and lowered Riemann tensor by
 $$\mathcal{I}_R(\eta_1, \eta_2) = [\nabla_{\eta_1}, \nabla_{\eta_2}] - \nabla_{[\eta_1, \eta_2]}, \qquad I(\iota_1, \iota_2, \iota_3, \iota_4) = g(\mathcal{I}(\iota_1, \iota_2)\iota_3, \iota_4).$$
 This convention agrees with the `(1, 3)` curvature displays Eq. (5.1) (,
@@ -149,7 +151,7 @@ Section 4 (`main.tex:699`) specifies $\tau = 8\pi G / c^4$ with natural units $c
 - **Title**: *Geometrical Properties of a Point-like Global Monopole Spacetime*
 - **Author(s)**: Absos Ali Shaikh, Faizuddin Ahmed, Biswa Ranjan Datta
 - **Copyright**: Copyright © 2023 Absos Ali Shaikh, Faizuddin Ahmed, Biswa Ranjan Datta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.04897 (`arXiv:2301.04897v1`); arXiv gr-qc (2023)
+- **Source**: https://arxiv.org/abs/2301.04897 (`arXiv:2301.04897v2`); arXiv gr-qc (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

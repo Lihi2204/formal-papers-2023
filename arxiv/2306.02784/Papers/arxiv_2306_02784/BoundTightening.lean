@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salvador Pineda, Juan Miguel Morales,
    Álvaro Porras, Concepción Domínguez, "Tight Big-Ms for Optimal Transmission Switching",
-   arXiv:2306.02784, https://arxiv.org/abs/2306.02784v1. Original paper copyright (c) 2023 the
+   arXiv:2306.02784, https://arxiv.org/abs/2306.02784v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2306_02784.Model
 
 This module formalizes the bound-tightening operators `linBigM` (Eq. (6)), `ℬℳ` (`bmUpdate`,
 Eqs. (7a)–(7b)), and `ℬℒ` (`blUpdate`, Eqs. (8a)–(8b)) from Pineda, Morales, Porras, and
-Domínguez (`arXiv:2306.02784v1`, Section III-A and Section III-B), together with compactness,
+Domínguez (`arXiv:2306.02784v2`, Section III-A and Section III-B), together with compactness,
 attainment, monotonicity, cross-operator dominance over Fattahi et al.'s shortest-path bounds,
 and cost-sublevel validity under standard Lean axioms.
 
@@ -37,7 +37,7 @@ and cost-sublevel validity under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled source `template.tex` (`arXiv:2306.02784v1`, Section III):
+Compiled source `template.tex` (`arXiv:2306.02784v2`, Section III):
 - `\label{eq:max_lin}` (6a)–(6b): `linBigM`, `optBigM_le_linBigM`, `isValidBigM_linBigM`.
 - `\label{eq:max_cost}` (7a)–(7b): `bmUpdate`, `bmUpdate_le_linBigM`, `bmUpdate_mono_at`,
   `bmUpdate_le_spBounds_at`, `isValidBigMOn_costSublevel_bmUpdate`.

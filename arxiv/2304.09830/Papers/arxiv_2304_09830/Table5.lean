@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksander J. Cianciara, Zachary Coleman,
    S. James Gates, Youngik Tom Lee, Ziyang Zhang, "$\cal N$=2 SUSY and the
-   Hexipentisteriruncicantitruncated 7-Simplex", arXiv:2304.09830 (v1),
-   https://arxiv.org/abs/2304.09830v1. Original paper copyright (c) 2023 the author(s), licensed
+   Hexipentisteriruncicantitruncated 7-Simplex", arXiv:2304.09830 (v2),
+   https://arxiv.org/abs/2304.09830v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import all Papers.arxiv_2304_09830.SupermultipletDefs
 # Appendix Table 5: Complete Verification of the 168 Eight-Color Ab-Normal Cosets
 
 This module explicitly encodes all `168` rows of Appendix Table 5 (`main.tex:2415-2593`) of
-`arXiv:2304.09830v1`, proves under standard Lean axioms that they are ordered strictly by
+`arXiv:2304.09830v2`, proves under standard Lean axioms that they are ordered strictly by
 `bkWeight`, generate all `168` distinct ab-normal right cosets of `ranaSubgroup 3` in $S_8$, and
 verifies the `14` highlighted rows (`1, 5, 25, 29, 49, 53, 73, 77, 97, 101, 121, 125, 145, 149`)
 together with the `6` diagonal 4D $\mathcal{N}=1$ decomposable pairs.

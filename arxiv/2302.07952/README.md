@@ -1,5 +1,7 @@
 # Hyperbolic Axisymmetric Shallow Water Moment Equations (`arXiv:2302.07952v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical derivations, spectral theory, and hyperbolicity analysis in Rik Verbiest and Julian Koellermeier, *Capturing vertical information in radially symmetric flow using hyperbolic shallow water moment equations* (`arXiv:2302.07952v2`, DOI `10.4208/cicp.OA-2024-0047`).
 
 ## Source & Attribution

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baojian Zhou, Yifan Sun, Reza Babanezhad,
-   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v1),
+   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v2),
    https://arxiv.org/abs/2305.16257. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,11 +13,11 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Papers.arxiv_2305_16257.Defs
 
 /-!
-# Local Linear Convergence of Type-`L` `FIFOPush` (`arXiv:2305.16257v1`)
+# Local Linear Convergence of Type-`L` `FIFOPush` (`arXiv:2305.16257v2`)
 
 Formalizes Section 4.1–4.2 and Appendix A.2 (`algo:fifo-push`, `algo:dummy-fifo-push-1`,
 `lemma:A-1`, `inequ:upper-bound-1`, `inequ:34`, `inequ:lower-bound-r`, `thm:local-convergence`)
-of Zhou, Sun, and Babanezhad (`arXiv:2305.16257v1`) under standard Lean axioms.
+of Zhou, Sun, and Babanezhad (`arXiv:2305.16257v2`) under standard Lean axioms.
 
 ## Source correspondence
 

@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Formalizes the band approximation lemmas (`lemma:wor-lemma-2`, `lemma:wor-lemma-3`) and the main
 sampling-without-replacement limiting-width comparison (`prop:wor-limiting-width`) from Shekhar
-and Ramdas (2023, arXiv:2310.01547v1, §6.3 and Appendix F):
+and Ramdas (2023, arXiv:2310.01547v2, §6.3 and Appendix F):
 - Enlarged deterministic-radius band `worBandCI` and a.s.-finite threshold time
   `worFanThresholdTime` beyond which `worFanCI ⊆ worBandCI`.
 - Weighted mean concentration `|μ̃_n - μ_M| ≤ C √(log n / n)` (`lemma_wor_lemma_2`) and uniform

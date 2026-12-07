@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -27,11 +27,11 @@ import TauCeti.MeasureTheory.Function.Coarea.Eilenberg
 import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 
 /-!
-# $C^{1,1}_{\mathrm{loc}}$ Approximation of Line-Free Closed Convex Bodies (`arXiv:2303.06265v1`)
+# $C^{1,1}_{\mathrm{loc}}$ Approximation of Line-Free Closed Convex Bodies (`arXiv:2303.06265v2`)
 
 This module formalizes the geometric core of Section 7 of Daniel Azagra, Anthony Cappello, and
 Piotr Hajłasz, *A geometric approach to second-order differentiability of convex functions*
-(`arXiv:2303.06265v1`), culminating in Remark `\label{R2}`:
+(`arXiv:2303.06265v2`), culminating in Remark `\label{R2}`:
 
 - `Papers.arxiv_2303_06265.containsLine_frontier_iff_containsLine`: for a closed convex body `W`
   with nonempty frontier, `frontier W` contains a line if and only if `W` contains a line.
@@ -51,7 +51,7 @@ low-dimensional regularity lemmas used by `Papers.arxiv_2303_06265.ConvexHypersu
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`):
+Corresponds to `main.tex` (`arXiv:2303.06265v2`):
 - Remark `\label{R2}` (Section 1, lines 272–275; proof Section 7, lines 936–984):
   `Papers.arxiv_2303_06265.exists_closedConvexBody_c11_subset_symmDiff_lt`.
 - Line-free boundary characterization (Section 7, lines 936–984):

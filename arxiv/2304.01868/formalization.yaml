@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2304.01868"
     source_category: "arxiv"
     arxiv: "2304.01868"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     doi: "10.4171/jems/1635"
     venue: "Journal of the European Mathematical Society (arXiv:2304.01868v1)"
 

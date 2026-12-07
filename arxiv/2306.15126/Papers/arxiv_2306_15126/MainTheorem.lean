@@ -16,10 +16,10 @@ public import Papers.arxiv_2306_15126.InfiniteBridgeNonTamability
 import Mathlib.Data.Set.Card
 
 /-!
-# Main Theorem (`\label{claim}`) and Complete Synthesis of `arXiv:2306.15126v1`
+# Main Theorem (`\label{claim}`) and Complete Synthesis of `arXiv:2306.15126v2`
 
 Formalizes the complete proof of Theorem 1 (`\label{claim}`, `bridge.tex` lines 23–29 and
-284–303) of Arathoon–Kvalheim (`arXiv:2306.15126v1`) for all `k ≥ 2` and all `n ≥ 0`, together
+284–303) of Arathoon–Kvalheim (`arXiv:2306.15126v2`) for all `k ≥ 2` and all `n ≥ 0`, together
 with a consolidated summary theorem packaging every main result of the paper:
 
 1. **Base cases `n = 0` and `n = 1` (`zeroEquilibriaFlow`, `oneEquilibriumFlow`)**:
@@ -434,7 +434,7 @@ theorem exists_globalSuperLinearizing_isolatedEquilibria {k n : ℕ} (hk : 2 ≤
       refine ⟨univ, univ_mem, fun x _ hx ↦ (oneEquilibriumFlow_fixed_iff k x).mp hx⟩
   · exact exists_globalSuperLinearizing_isolatedEquilibria_ge_two hk (by omega)
 
-/-- **Master synthesis theorem for `arXiv:2306.15126v1` (Arathoon & Kvalheim)**: packages
+/-- **Master synthesis theorem for `arXiv:2306.15126v2` (Arathoon & Kvalheim)**: packages
 1. Proposition 1 (`\label{only_prop}`): polynomial taming criterion for graphlikeness of
    `veroneseDelta d m ∘ f`;
 2. Example 1 (`\label{first_example}`): planar `C^∞` flow `planarTwoEquilibriaFlow` with two

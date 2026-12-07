@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xi Chen, Cassandra Marcussen, "Uniformity
-   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v1),
+   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v2),
    https://arxiv.org/abs/2302.09013. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2302_09013.GraphOrientation
 
 Formal counterexamples on genuine `PMF (Hypergrid m)` carriers refuting two false claims in
 Section 4.5 (`Case_2_section`) of Xi Chen and Cassandra Marcussen, *"Uniformity Testing over
-Hypergrids with Subcube Conditioning"* (`arXiv:2302.09013v1`), under standard Lean axioms
+Hypergrids with Subcube Conditioning"* (`arXiv:2302.09013v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 - `erratum_lemma3_12_false` (Lemma `\ref{Lemma3.12}`, `main.tex:1286-1289`): exhibits an explicit
@@ -46,7 +46,7 @@ Hypergrids with Subcube Conditioning"* (`arXiv:2302.09013v1`), under standard Le
 ## Formalization Notes
 
 Both declarations formalize genuine-carrier counterexamples demonstrating that Lemma 3.12 and the
-Section 4.5 subtraction bound in `arXiv:2302.09013v1` are mathematically false as stated.
+Section 4.5 subtraction bound in `arXiv:2302.09013v2` are mathematically false as stated.
 -/
 
 public section

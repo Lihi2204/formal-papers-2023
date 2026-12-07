@@ -14,6 +14,8 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Papers.arxiv_2305_18929.MultiNode
 
+import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
+
 /-!
 # Multi-Node `Clip21-GD`: Explicit Complexity Bound and Non-Vacuity Witness
 
@@ -36,20 +38,20 @@ bound for multi-node `Clip21-GD` under the full repaired three-branch stepsize r
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`):
 
-* Section 5.2 (`thm:multinode-clippedEF21`, second displayed rate bound) and Appendix K
-  (proof of `thm:multinode-clippedEF21`): `multiNodeClip21_complexity`.
+* Section 5.2 (Theorem 5.6, second displayed rate bound, lines 522–534) and Appendix K
+  (lines 1681–1735): `multiNodeClip21_complexity`.
 
 ## Formalization Notes
 
-* Because the first branch of `\eqref{eq:stepsize_multi_node_clipped_EF21}` in
-  `arXiv:2305.18929v1` is implicit in `γ` (see `not_exists_pos_stepsize_multiNode_literal` in
+* Because the first branch of Lemma 5.4, Equation (13) (lines 499–506 of `Clip21-neurIPS.tex`,
+  `arXiv:2305.18929v1`) is implicit in `γ` (see `not_exists_pos_stepsize_multiNode_literal` in
   `MultiNodeLyapunov`), `multiNodeClip21_complexity` uses the exact repaired closed-form
   three-branch stepsize from `multiNodeClip21_descent_explicit`, yielding `γ > 0` and the
   `O(((1 + C₁ / τ) * C₂ + LMax^2 * F₀^2 / τ^2) / K)` rate whenever
   `0 < F₀ ∨ B ≤ τ ∨ (B - τ)^2 ≤ c_η * D_0^2` (without extra large-`F₀` restrictions).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -598,7 +600,9 @@ theorem multiNodeClip21_nonvacuity_witness :
   have hB : B = 3 := by
     dsimp only [B]; rw [multiNodeMaxGradNorm_def]
     refine le_antisymm (Finset.sup'_le _ _ fun i _ ↦ ?_)
-      (hg0.symm.trans_le (norm_grad_le_multiNodeMaxGradNorm two_pos f 0 0))
+      (hg0.symm.trans_le (by
+        rw [← multiNodeMaxGradNorm_def]
+        exact norm_grad_le_multiNodeMaxGradNorm two_pos f 0 0))
     fin_cases i <;> [exact hg0.le; exact hg1.le.trans (by norm_num)]
   have hη : η = 1 / 3 := by
     dsimp only [η]
@@ -752,7 +756,9 @@ theorem multiNodeClip21_nonvacuity_witness :
     have hB_inact : B_inact = 3 := by
       dsimp only [B_inact]; rw [multiNodeMaxGradNorm_def]
       refine le_antisymm (Finset.sup'_le _ _ fun i _ ↦ ?_)
-        (hng1.symm.trans_le (norm_grad_le_multiNodeMaxGradNorm two_pos g x₀_inact 1))
+        (hng1.symm.trans_le (by
+          rw [← multiNodeMaxGradNorm_def]
+          exact norm_grad_le_multiNodeMaxGradNorm two_pos g x₀_inact 1))
       fin_cases i <;> [exact hng0.le.trans (by norm_num); exact hng1.le]
     have hB_le : B_inact ≤ τ_inact := by rw [hB_inact]; norm_num [τ_inact]
     have hc_in := fun (K : ℕ) (hK : 0 < K) ↦

@@ -1,13 +1,15 @@
 # Copula-Based Extropy Measures, Properties and Dependence in Bivariate Distributions
 
-Lean 4 formalization of Shital Saha and Suchandan Kayal, *"Copula-based extropy measures, properties and dependence in bivariate distributions"* ([arXiv:2311.08061v1](https://arxiv.org/abs/2311.08061)).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Shital Saha and Suchandan Kayal, *"Copula-based extropy measures, properties and dependence in bivariate distributions"* ([arXiv:2311.08061v2](https://arxiv.org/abs/2311.08061)).
 
 ## Scope and Verification
 
-All mathematical definitions, closed-form evaluations, transformation laws, section and dual extropies, dependence bounds, rank-correlation inequalities, empirical resubstitution estimators, and dataset computations across Sections 1–6 of `arXiv:2311.08061v1` are formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All mathematical definitions, closed-form evaluations, transformation laws, section and dual extropies, dependence bounds, rank-correlation inequalities, empirical resubstitution estimators, and dataset computations across Sections 1–6 of `arXiv:2311.08061v2` are formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - Qualitative parameter-curve figures (Figures 1–4, whose `.eps` sources are omitted from the arXiv tarball) are not rendered; every mathematical formula, monotonicity claim, and bound illustrated by those figures is proved directly.
-- Several closed-form table entries, mixed-monotone transformation branches, and numerical constants in `arXiv:2311.08061v1` contain typographical or algebraic errors under the paper's standing assumptions; each discrepancy is documented with a verified counterexample and sharp repair in [Formalization Notes](#formalization-notes).
+- Several closed-form table entries, mixed-monotone transformation branches, and numerical constants in `arXiv:2311.08061v2` contain typographical or algebraic errors under the paper's standing assumptions; each discrepancy is documented with a verified counterexample and sharp repair in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -35,15 +37,15 @@ All mathematical definitions, closed-form evaluations, transformation laws, sect
 - **Title**: *Copula-based extropy measures, properties and dependence in bivariate distributions*
 - **Authors**: Shital Saha and Suchandan Kayal
 - **Copyright**: Copyright © 2023 Shital Saha and Suchandan Kayal
-- **Source e-print**: `arXiv:2311.08061v1` (<https://arxiv.org/abs/2311.08061>)
+- **Source e-print**: `arXiv:2311.08061v2` (<https://arxiv.org/abs/2311.08061>)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Warranty disclaimer**: This adapted work is provided without warranties or representations of any kind (see Section 5 of <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Adaptation notice**: This directory contains an AI-generated Lean 4 formalization and accompanying documentation adapted from `arXiv:2311.08061v1`, translating the paper's definitions, mathematical statements, proofs, and examples into machine-checked Lean 4.
+- **Adaptation notice**: This directory contains an AI-generated Lean 4 formalization and accompanying documentation adapted from `arXiv:2311.08061v2`, translating the paper's definitions, mathematical statements, proofs, and examples into machine-checked Lean 4.
 - **Non-endorsement**: No endorsement of this formalization by the original authors or licensors is implied.
 
 ## Formalization Notes
 
-This document logs compiled mathematical statements and numerical table entries in Shital Saha and Suchandan Kayal, *"Copula-based extropy measures, properties and dependence in bivariate distributions"* ([arXiv:2311.08061v1](https://arxiv.org/abs/2311.08061), `paper-ss-modified.tex`) that are false or require sharper parameter constraints under the paper's standing assumptions, together with the verified counterexamples and exact formulas established in this formalization.
+This document logs compiled mathematical statements and numerical table entries in Shital Saha and Suchandan Kayal, *"Copula-based extropy measures, properties and dependence in bivariate distributions"* ([arXiv:2311.08061v2](https://arxiv.org/abs/2311.08061), `paper-ss-modified.tex`) that are false or require sharper parameter constraints under the paper's standing assumptions, together with the verified counterexamples and exact formulas established in this formalization.
 
 ### 1. Table 1 (`paper-ss-modified.tex:172–200`, Section 2): Iterated FGM Domain and Nelsen Polynomial `CEx`
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Higher-order
    generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlev\'e equations",
-   arXiv:2304.03467 (v1), https://arxiv.org/abs/2304.03467v1. Original paper copyright (c) 2023
+   arXiv:2304.03467 (v5), https://arxiv.org/abs/2304.03467v5. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Odd Periodic Reduction ($n = 2N + 1$): Birational Representation and Theorem 2
 
 This module formalizes Section 3.3 and Theorem 2 of Nakazono
-(`arXiv:2304.03467v1`, `main.tex` lines 1455–1748).
+(`arXiv:2304.03467v5`, `main.tex` lines 1455–1748).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ This module formalizes Section 3.3 and Theorem 2 of Nakazono
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.03467v1`, Section 3.3):
+- `main.tex` (`arXiv:2304.03467v5`, Section 3.3):
   - Lemma `\label{lemma:n=odd_f_Weyl}` (`\eqref{eqns:WA2N_para}`, `\eqref{eqns:WA2N_f}`):
     `odd_f_action_from_omega`, `oddBiratRep`, and its generator action theorems.
   - JNS2016 Remark (`main.tex:1595-1618`): `jnsOddB0`..`jnsOddF3` and action lemmas.
@@ -533,7 +533,7 @@ lemma oddBiratPi_sq_conj_s_last (K : Type*) [Field K] (N : ℕ) (hN : 1 ≤ N) :
 
 /-- Birational representation of $\widetilde{W}((A_{2N} \rtimes A_1)^{(1)})$ on
 $K(a_0, \dots, a_{2N}, b, c, f_1, \dots, f_{2N})$ for all $N \ge 1$
-(Nakazono `arXiv:2304.03467v1`, Lemma `\label{lemma:n=odd_f_Weyl}`). -/
+(Nakazono `arXiv:2304.03467v5`, Lemma `\label{lemma:n=odd_f_Weyl}`). -/
 noncomputable def oddBiratRep (K : Type*) [Field K] (N : ℕ) (hN : 1 ≤ N) :
     ExtendedAffineAnSemidirectA1Group (2 * N + 1) →*
       (RatFun K (OddVar N) ≃ₐ[K] RatFun K (OddVar N)) :=

@@ -1,10 +1,12 @@
 # An $M$-ary Concentration Shift Keying with Common Detection Thresholds For Multitransmitter Molecular Communication
 
-Lean 4 formalization of the mathematical channel model, closed-form release-concentration and common-threshold derivations, comparative statics, time-complexity asymptotics, and Gaussian symbol error probability analysis of Shitiri and Cho (`arXiv:2310.13991v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical channel model, closed-form release-concentration and common-threshold derivations, comparative statics, time-complexity asymptotics, and Gaussian symbol error probability analysis of Shitiri and Cho (`arXiv:2310.13991v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record localized typographical and notation discrepancies observed in the compiled LaTeX source `main.tex` of Ethungshan Shitiri and Ho-Shin Cho, *"An $M$-ary Concentration Shift Keying with Common Detection Thresholds For Multitransmitter Molecular Communication"* (`arXiv:2310.13991v1`, DOI `10.1109/JIOT.2024.3359999`), together with how each item is handled in the Lean 4 formalization.
+The notes below record localized typographical and notation discrepancies observed in the compiled LaTeX source `main.tex` of Ethungshan Shitiri and Ho-Shin Cho, *"An $M$-ary Concentration Shift Keying with Common Detection Thresholds For Multitransmitter Molecular Communication"* (`arXiv:2310.13991v2`, DOI `10.1109/JIOT.2024.3359999`), together with how each item is handled in the Lean 4 formalization.
 
 ### 1. Display Typo ($4D - i t_{\mathrm{sym}}$ vs. $4D\,i\,t_{\mathrm{sym}}$) in Eq. (6) (`\label{eq_Nrx_ISI}`, `main.tex:241`)
 
@@ -41,7 +43,7 @@ The notes below record localized typographical and notation discrepancies observ
 - **Title**: *An $M$-ary Concentration Shift Keying with Common Detection Thresholds For Multitransmitter Molecular Communication*
 - **Author(s)**: Ethungshan Shitiri, Ho-Shin Cho
 - **Copyright**: Copyright © 2023 Ethungshan Shitiri, Ho-Shin Cho (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.13991 (`arXiv:2310.13991v1`); DOI: https://doi.org/10.1109/JIOT.2024.3359999; arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2310.13991 (`arXiv:2310.13991v2`); DOI: https://doi.org/10.1109/JIOT.2024.3359999; arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -97,4 +99,4 @@ All declarations live inside `namespace Papers.arxiv_2310_13991` and are proved 
 ### Scope Notes
 
 - In Section VI, the paper plots numerical quadrature / Monte Carlo curves for $P_e$ versus $\bar{d}$, $\rho$, and $t_{\mathrm{sym}}$ (Figures 9–13) and displays rounded decimal values in Table II; the analytical model, uniform-grid identities, full ISI-free monotonicity in $\rho$, and joint parameter-regime properties underlying Section VI are formalized in Lean, while Monte Carlo simulation plots and rounded floating-point table printouts are not re-implemented numerically.
-- See `## Formalization Notes` for localized typographical and notation discrepancies identified in `arXiv:2310.13991v1` (including the formally verified counterexample `Papers.arxiv_2310_13991.eq_Nrx_ISI_display_integrand_neg_counterexample` for `main.tex:241`).
+- See `## Formalization Notes` for localized typographical and notation discrepancies identified in `arXiv:2310.13991v2` (including the formally verified counterexample `Papers.arxiv_2310_13991.eq_Nrx_ISI_display_integrand_neg_counterexample` for `main.tex:241`).

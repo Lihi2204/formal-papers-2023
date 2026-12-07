@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauricio Valenzuela, "Quantization of
-   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v1),
+   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v2),
    https://arxiv.org/abs/2306.03080. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalizes the Legendre-transform bridge, canonical orthonormal-coordinate Poisson brackets, total
 Hamiltonian equations of motion `df/dt = {f, H_T}`, and both forward and converse total
 Hamiltonian least-action principles from Section 2 of Mauricio Valenzuela, *Quantization of
-counterexamples to Dirac's conjecture* (`arXiv:2306.03080v1`), under standard Lean axioms.
+counterexamples to Dirac's conjecture* (`arXiv:2306.03080v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ counterexamples to Dirac's conjecture* (`arXiv:2306.03080v1`), under standard Le
 
 ## Source correspondence
 
-`main.tex` (Section 2, `arXiv:2306.03080v1`):
+`main.tex` (Section 2, `arXiv:2306.03080v2`):
 * Eq. (1) (`main.tex:144–146`) and lines 148–156: `canonicalEnergy_eq_legendreHamiltonian_of_path`,
   `canonicalEnergy_eq_legendreHamiltonian`, `hamiltonianVectorField_canonical_eq`,
   `stdSymplecticForm_poissonBracket_eq_sum_orthonormal`.

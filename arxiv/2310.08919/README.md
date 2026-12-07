@@ -1,5 +1,7 @@
 # Formalization of *Elementary Constructions of conic sections* (`arXiv:2310.08919v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ákos G. Horváth, *Elementary Constructions of conic sections* (`arXiv:2310.08919v1`), proving all definitions, equivalence results, inversion/Apollonius constructions, affine constructions, van Yzeren's proof of Pascal's theorem, and the five-point conic construction under standard Lean axioms.
 
 ## Source & Attribution

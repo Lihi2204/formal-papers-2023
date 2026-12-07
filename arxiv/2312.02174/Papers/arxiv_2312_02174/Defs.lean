@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kanel-Belov, Rodion Zaytsev,
-   "Insolvability of $x^x = a$ in elementary functions", arXiv:2312.02174 (v1),
+   "Insolvability of $x^x = a$ in elementary functions", arXiv:2312.02174 (v2),
    https://arxiv.org/abs/2312.02174. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Section 2: Preliminary Observations — Transform and Critical Points
 
 This module formalizes Section 2 ("Preliminary observations") of Alexey Kanel-Belov and
-Rodion Zaytsev, *"Insolvability of $x^x = a$ in elementary functions"* (`arXiv:2312.02174v1`):
+Rodion Zaytsev, *"Insolvability of $x^x = a$ in elementary functions"* (`arXiv:2312.02174v2`):
 
 1. **Section 2.1 (Transform)**:
    - Taking the logarithm twice on $x^x = a$ yields $\ln(x) + \ln\ln(x) = \ln\ln(a)$.

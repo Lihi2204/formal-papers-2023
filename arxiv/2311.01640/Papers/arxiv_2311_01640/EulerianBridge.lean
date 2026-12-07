@@ -23,7 +23,7 @@ simplicial binomial basis `Ring.choose (X + C (k - 1 - c)) (k - 1)`, together wi
 basis expansions `varphiPoly_eq_sum_elemSymRange` and `psiPoly_eq_sum_elemSymRange` reducing
 Ehrhart positivity of panhandle matroids and stressed-hyperplane relaxations to the enumerative
 formulas of Danai Deligeorgaki, Daniel McGinnis, and Andrés R. Vindas-Meléndez, *"Ehrhart Bounds
-for Panhandle and Paving Matroids through Enumeration of Chain Forests"* (`arXiv:2311.01640v2`),
+for Panhandle and Paving Matroids through Enumeration of Chain Forests"* (`arXiv:2311.01640v3`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -34,7 +34,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - Reduction from `\label{conj:main}` (lines 220–225) to `\label{thm:PosMain}` (lines 232–234):
   `eulerianMixedCoeff`, `one_le_eulerianMixedCoeff_sub`, `poly_shift_pow_eq_sum_choose`,

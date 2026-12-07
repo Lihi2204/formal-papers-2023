@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.ExpDecay
 # Large-Family Integral Kernels for the Site Frequency Spectrum
 
 This module formalizes the large-family site-frequency-spectrum integral kernels `K`, `K_lit`,
-`K_pos'`, `L`, and `J = K + L` for `arXiv:2303.04069v1` (`2023-03-07`) together with their `ℝ≥0∞`
+`K_pos'`, `L`, and `J = K + L` for `arXiv:2303.04069v2` (`2023-03-07`) together with their `ℝ≥0∞`
 extensions to `(0, ∞]`, integrability on `(0, ∞)`, positivity, strict antitone monotonicity,
 asymptotic decay at `∞`, and parametric differentiation under the integral sign under standard
 Lean axioms.

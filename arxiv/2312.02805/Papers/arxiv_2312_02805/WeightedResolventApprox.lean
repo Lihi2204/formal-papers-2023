@@ -31,9 +31,8 @@ Establishes vanishing Banach-space recursion residuals in `WeightedContSpace` fo
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2312.02805v1`), Section 4.4:
-* Eq. (4.24) (`\label{pap1-recursionafterconcentration}`), Proposition 4.7
-  (`\label{pap1-Banachconcentration}`), and Eq. (4.31) (Theorem 2.7 intermediate step).
+`main.tex` (`arXiv:2312.02805v1`), Section 4.1:
+* Eq. (4.40) (`main.tex:2044`), Proposition 1.7, and Eq. (4.45) (Theorem 2.9 intermediate step).
 -/
 
 public section

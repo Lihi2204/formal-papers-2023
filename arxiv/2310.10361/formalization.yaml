@@ -22,9 +22,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2310.10361v8"
+    url: "https://arxiv.org/abs/2310.10361v3"
     source_category: "arxiv"
-    arxiv: "2310.10361v8"
+    arxiv: "2310.10361"
+    arxiv_version: "v3"
     doi: "10.1007/s40993-024-00573-y"
     submitted_date: "2023-10-16"
     updated_date: "2024-08-06"

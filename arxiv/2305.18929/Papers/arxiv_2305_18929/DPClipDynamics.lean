@@ -14,6 +14,8 @@ module
 public import PaperLib.Optimization.FirstOrder.ProximalGradient
 public import Papers.arxiv_2305_18929.Basic
 
+import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
+
 /-!
 # DP-Clip21-GD Iterate Dynamics, Control Variates, and Lyapunov Potential
 
@@ -44,21 +46,20 @@ error-feedback gradient clipping (`DP-Clip21-GD`), formalized under standard Lea
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`):
 
-* Section 5.3 and Appendix L (`alg:DP-Clip21-GD`, `\eqref{eq:sigma_min}`,
-  `\eqref{eqn:v_k_DP_equi}`): `dpClip21State`, `dpClip21Iter`, `dpClip21Vel`, `dpClip21PrevVel`,
+* Section 5.3 and Appendix L (Algorithm 3, Equation (65), Equation (70), lines 1741–1783, 1836):
+  `dpClip21State`, `dpClip21Iter`, `dpClip21Vel`, `dpClip21PrevVel`,
   `dpClip21AvgVel`, `dpClip21State_zero_noise`, `dpClip21State_zero_radius`,
   `dpClip21Vel_eq_convex_comb`, `dpClip21MaxGradNorm`, `dpClip21Eta`, `dpClip21ResidualBound`,
-  `dpClip21Lyapunov`, `dpClip21NoiseConst`, `dpClip21SigmaMinSq`. (In `\GG` on lines 1791, 1819,
-  and 1950, `\vert \nabla f_i(x_0) - \tau \vert` denotes `|‖∇ f_i(x_0)‖ - τ|`, as used on lines
-  1966–1967.)
+  `dpClip21Lyapunov`, `dpClip21NoiseConst`, `dpClip21SigmaMinSq`. (In `G₀` on lines 1791, 1819,
+  and 1950, `|∇ f_i(x_0) - τ|` denotes `|‖∇ f_i(x_0)‖ - τ|`, as used on lines 1966–1967.)
 
 ## Formalization Notes
 
-None in the algorithm definitions of this module; stepsize, Lyapunov Case-2, and differential
+None in the algorithm definitions of this module; stepsize, Lyapunov Case (2), and differential
 privacy discrepancies are documented in `DPClipClaims`, `DPClipLyapunov`, and `DPClipPrivacy`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -105,7 +106,7 @@ def dpClip21State {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E
 theorem dpClip21State_zero {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E)
     (vInit : Fin n → E) (ζ : ℕ → Fin n → E) :
     dpClip21State f γ τ ν x₀ vInit ζ 0 =
-      (x₀, fun i ↦ vInit i + clip τ (gradient (f i) x₀ - vInit i) + clip ν (ζ 0 i)) := rfl
+      (x₀, fun i ↦ vInit i + clip τ (gradient (f i) x₀ - vInit i) + clip ν (ζ 0 i)) := by rfl
 
 /-- Unfolding formula for `dpClip21State` at `k + 1`. -/
 @[simp, grind =]
@@ -115,7 +116,7 @@ theorem dpClip21State_succ {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) 
       let st := dpClip21State f γ τ ν x₀ vInit ζ k
       let xNext := st.1 - γ • ((n : ℝ)⁻¹ • ∑ j : Fin n, st.2 j)
       (xNext, fun i ↦ st.2 i + clip τ (gradient (f i) xNext - st.2 i) +
-        clip ν (ζ (k + 1) i)) := rfl
+        clip ν (ζ (k + 1) i)) := by rfl
 
 /-- Model iterate `x_k` of `DP-Clip21-GD`. -/
 def dpClip21Iter {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E) (vInit : Fin n → E)
@@ -125,7 +126,7 @@ def dpClip21Iter {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E)
 /-- Unfolding formula for `dpClip21Iter`. -/
 theorem dpClip21Iter_def {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E) (vInit : Fin n → E)
     (ζ : ℕ → Fin n → E) (k : ℕ) :
-    dpClip21Iter f γ τ ν x₀ vInit ζ k = (dpClip21State f γ τ ν x₀ vInit ζ k).1 := rfl
+    dpClip21Iter f γ τ ν x₀ vInit ζ k = (dpClip21State f γ τ ν x₀ vInit ζ k).1 := by rfl
 
 /-- Per-worker control variate `v_k^i` of `DP-Clip21-GD`. -/
 def dpClip21Vel {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E) (vInit : Fin n → E)
@@ -135,7 +136,7 @@ def dpClip21Vel {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E) 
 /-- Unfolding formula for `dpClip21Vel`. -/
 theorem dpClip21Vel_def {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E) (vInit : Fin n → E)
     (ζ : ℕ → Fin n → E) (k : ℕ) :
-    dpClip21Vel f γ τ ν x₀ vInit ζ k = (dpClip21State f γ τ ν x₀ vInit ζ k).2 := rfl
+    dpClip21Vel f γ τ ν x₀ vInit ζ k = (dpClip21State f γ τ ν x₀ vInit ζ k).2 := by rfl
 
 /-- Average gradient estimator `v_k = (n : ℝ)⁻¹ • ∑ i, v_k^i` of `DP-Clip21-GD`. -/
 def dpClip21AvgVel {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E) (vInit : Fin n → E)
@@ -146,27 +147,27 @@ def dpClip21AvgVel {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : 
 theorem dpClip21AvgVel_def {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E)
     (vInit : Fin n → E) (ζ : ℕ → Fin n → E) (k : ℕ) :
     dpClip21AvgVel f γ τ ν x₀ vInit ζ k =
-      (n : ℝ)⁻¹ • ∑ i : Fin n, dpClip21Vel f γ τ ν x₀ vInit ζ k i := rfl
+      (n : ℝ)⁻¹ • ∑ i : Fin n, dpClip21Vel f γ τ ν x₀ vInit ζ k i := by rfl
 
 /-- Initial iterate `dpClip21Iter ... 0 = x₀`. -/
 @[simp, grind =]
 theorem dpClip21Iter_zero {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E)
     (vInit : Fin n → E) (ζ : ℕ → Fin n → E) :
-    dpClip21Iter f γ τ ν x₀ vInit ζ 0 = x₀ := rfl
+    dpClip21Iter f γ τ ν x₀ vInit ζ 0 = x₀ := by rfl
 
 /-- Iterate recursion `x_{k+1} = x_k - γ • v_k`. -/
 @[simp, grind =]
 theorem dpClip21Iter_succ {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E)
     (vInit : Fin n → E) (ζ : ℕ → Fin n → E) (k : ℕ) :
     dpClip21Iter f γ τ ν x₀ vInit ζ (k + 1) =
-      dpClip21Iter f γ τ ν x₀ vInit ζ k - γ • dpClip21AvgVel f γ τ ν x₀ vInit ζ k := rfl
+      dpClip21Iter f γ τ ν x₀ vInit ζ k - γ • dpClip21AvgVel f γ τ ν x₀ vInit ζ k := by rfl
 
 /-- Initial per-worker control variate `v_0^i`. -/
 @[simp, grind =]
 theorem dpClip21Vel_zero {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E)
     (vInit : Fin n → E) (ζ : ℕ → Fin n → E) (i : Fin n) :
     dpClip21Vel f γ τ ν x₀ vInit ζ 0 i =
-      vInit i + clip τ (gradient (f i) x₀ - vInit i) + clip ν (ζ 0 i) := rfl
+      vInit i + clip τ (gradient (f i) x₀ - vInit i) + clip ν (ζ 0 i) := by rfl
 
 /-- Per-worker shift recursion at `k + 1`. -/
 @[simp, grind =]
@@ -176,7 +177,7 @@ theorem dpClip21Vel_succ {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x
       dpClip21Vel f γ τ ν x₀ vInit ζ k i +
         clip τ (gradient (f i) (dpClip21Iter f γ τ ν x₀ vInit ζ k -
           γ • dpClip21AvgVel f γ τ ν x₀ vInit ζ k) - dpClip21Vel f γ τ ν x₀ vInit ζ k i) +
-        clip ν (ζ (k + 1) i) := rfl
+        clip ν (ζ (k + 1) i) := by rfl
 
 /-- Per-worker shift recursion written in terms of `dpClip21Iter ... (k + 1)`. -/
 theorem dpClip21Vel_succ_apply {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E)
@@ -185,7 +186,7 @@ theorem dpClip21Vel_succ_apply {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : �
       dpClip21Vel f γ τ ν x₀ vInit ζ k i +
         clip τ (gradient (f i) (dpClip21Iter f γ τ ν x₀ vInit ζ (k + 1)) -
           dpClip21Vel f γ τ ν x₀ vInit ζ k i) +
-        clip ν (ζ (k + 1) i) := rfl
+        clip ν (ζ (k + 1) i) := by rfl
 
 /-- Previous worker velocity `v_{k-1}^i` (`vInit` at `k = 0` and `dpClip21Vel ... k` at
 `k + 1`). -/
@@ -205,13 +206,13 @@ theorem dpClip21PrevVel_def {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ)
 @[simp, grind =]
 theorem dpClip21PrevVel_zero {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E)
     (vInit : Fin n → E) (ζ : ℕ → Fin n → E) :
-    dpClip21PrevVel f γ τ ν x₀ vInit ζ 0 = vInit := rfl
+    dpClip21PrevVel f γ τ ν x₀ vInit ζ 0 = vInit := by rfl
 
 /-- Previous worker velocity at `k + 1` equals `dpClip21Vel ... k`. -/
 @[simp, grind =]
 theorem dpClip21PrevVel_succ {n : ℕ} (f : Fin n → E → ℝ) (γ τ ν : ℝ) (x₀ : E)
     (vInit : Fin n → E) (ζ : ℕ → Fin n → E) (k : ℕ) :
-    dpClip21PrevVel f γ τ ν x₀ vInit ζ (k + 1) = dpClip21Vel f γ τ ν x₀ vInit ζ k := rfl
+    dpClip21PrevVel f γ τ ν x₀ vInit ζ (k + 1) = dpClip21Vel f γ τ ν x₀ vInit ζ k := by rfl
 
 /-- Unified worker update identity `v_k^i = v_{k-1}^i + clip τ (∇ f_i(x_k) - v_{k-1}^i) +
 clip ν (ζ k i)` for all `k : ℕ`. -/
@@ -289,7 +290,7 @@ def dpClip21MaxGradNorm {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (x₀ :
 /-- Unfolding formula for `dpClip21MaxGradNorm`. -/
 theorem dpClip21MaxGradNorm_def {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (x₀ : E) :
     dpClip21MaxGradNorm hn f x₀ =
-      Finset.sup' Finset.univ ⟨⟨0, hn⟩, Finset.mem_univ _⟩ fun i ↦ ‖gradient (f i) x₀‖ := rfl
+      Finset.sup' Finset.univ ⟨⟨0, hn⟩, Finset.mem_univ _⟩ fun i ↦ ‖gradient (f i) x₀‖ := by rfl
 
 /-- Every initial local gradient norm is bounded by `dpClip21MaxGradNorm`. -/
 theorem norm_grad_le_dpClip21MaxGradNorm {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (x₀ : E)
@@ -311,7 +312,7 @@ def dpClip21Eta {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (τ : ℝ) (x�
 theorem dpClip21Eta_def {n : ℕ} (hn : 0 < n) (f : Fin n → E → ℝ) (τ : ℝ) (x₀ : E) :
     dpClip21Eta hn f τ x₀ =
       let B := dpClip21MaxGradNorm hn f x₀
-      if B ≤ τ then 1 else τ / B := rfl
+      if B ≤ τ then 1 else τ / B := by rfl
 
 /-- When `B ≤ τ`, `dpClip21Eta` equals `1`. -/
 theorem dpClip21Eta_of_le {n : ℕ} (hn : 0 < n) {f : Fin n → E → ℝ} {τ : ℝ} {x₀ : E}
@@ -376,7 +377,7 @@ def dpClip21ResidualBound {n : ℕ} (f : Fin n → E → ℝ) (τ ν : ℝ) (x�
 /-- Unfolding formula for `dpClip21ResidualBound`. -/
 theorem dpClip21ResidualBound_def {n : ℕ} (f : Fin n → E → ℝ) (τ ν : ℝ) (x₀ : E) :
     dpClip21ResidualBound f τ ν x₀ =
-      Real.sqrt ((n : ℝ)⁻¹ * ∑ i : Fin n, (|‖gradient (f i) x₀‖ - τ| + ν) ^ 2) := rfl
+      Real.sqrt ((n : ℝ)⁻¹ * ∑ i : Fin n, (|‖gradient (f i) x₀‖ - τ| + ν) ^ 2) := by rfl
 
 /-- `dpClip21ResidualBound` is nonnegative. -/
 theorem dpClip21ResidualBound_nonneg {n : ℕ} (f : Fin n → E → ℝ) (τ ν : ℝ) (x₀ : E) :
@@ -417,7 +418,7 @@ theorem dpClip21Lyapunov_def {n : ℕ} (f : Fin n → E → ℝ) (fStar γ τ ν
       let x := dpClip21Iter f γ τ ν x₀ vInit ζ k
       let v := dpClip21Vel f γ τ ν x₀ vInit ζ k
       ((n : ℝ)⁻¹ * ∑ i : Fin n, f i x) - fStar +
-        (2 * γ / η) * ((n : ℝ)⁻¹ * ∑ i : Fin n, ‖gradient (f i) x - v i‖ ^ 2) := rfl
+        (2 * γ / η) * ((n : ℝ)⁻¹ * ∑ i : Fin n, ‖gradient (f i) x - v i‖ ^ 2) := by rfl
 
 /-- Noise amplification constant `A₃ = 2 * (1 + 2 / η) / (η * μ)`. -/
 def dpClip21NoiseConst (η μ : ℝ) : ℝ :=
@@ -425,7 +426,7 @@ def dpClip21NoiseConst (η μ : ℝ) : ℝ :=
 
 /-- Unfolding formula for `dpClip21NoiseConst`. -/
 theorem dpClip21NoiseConst_def (η μ : ℝ) :
-    dpClip21NoiseConst η μ = 2 * (1 + 2 / η) / (η * μ) := rfl
+    dpClip21NoiseConst η μ = 2 * (1 + 2 / η) / (η * μ) := by rfl
 
 /-- Positivity of `dpClip21NoiseConst` for `η > 0` and `μ > 0`. -/
 theorem dpClip21NoiseConst_pos {η μ : ℝ} (hη : 0 < η) (hμ : 0 < μ) :
@@ -441,7 +442,7 @@ def dpClip21SigmaMinSq (τ α ε δ : ℝ) (K : ℕ) : ℝ :=
 /-- Unfolding formula for `dpClip21SigmaMinSq`. -/
 theorem dpClip21SigmaMinSq_def (τ α ε δ : ℝ) (K : ℕ) :
     dpClip21SigmaMinSq τ α ε δ K =
-      12 * τ ^ 2 * Real.sqrt (2 * (K : ℝ) * Real.log (1 / δ)) / ((1 - α) * ε) := rfl
+      12 * τ ^ 2 * Real.sqrt (2 * (K : ℝ) * Real.log (1 / δ)) / ((1 - α) * ε) := by rfl
 
 /-- Nonnegativity of `dpClip21SigmaMinSq` for `α < 1` and `0 < ε` (or `0 ≤ ε`). -/
 theorem dpClip21SigmaMinSq_nonneg (τ : ℝ) {α ε : ℝ} (hα : α < 1) (hε : 0 ≤ ε) (δ : ℝ) (K : ℕ) :

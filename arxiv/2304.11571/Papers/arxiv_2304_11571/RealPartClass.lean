@@ -5,7 +5,7 @@ module
    Abbas Kareem Wanas, Pshtiwan Othman Mohammed, Nejmeddine Chorfi, and Dumitru Baleanu.
    Title: "Some m-Fold Symmetric Bi-Univalent Function Classes and Their Associated
    Taylor-Maclaurin Coefficient Bounds", arXiv:2304.11571 (v1, 2023-04-23),
-   https://arxiv.org/abs/2304.11571v1.
+   https://arxiv.org/abs/2304.11571v4.
    Copyright © 2023 Hari Mohan Srivastava, Pishtiwan Othman Sabir, Sevtap Sümer Eker,
    Abbas Kareem Wanas, Pshtiwan Othman Mohammed, Nejmeddine Chorfi, and Dumitru Baleanu.
    Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
@@ -23,7 +23,7 @@ public import Papers.arxiv_2304_11571.Ruscheweyh
 
 This module formalizes Section 3 and the real-part specializations of Section 4 of Srivastava,
 Sabir, Eker, Wanas, Mohammed, Chorfi, and Baleanu, *Some $m$-Fold Symmetric Bi-Univalent Function
-Classes and Their Associated Taylor-Maclaurin Coefficient Bounds* (`arXiv:2304.11571v1`), covering
+Classes and Their Associated Taylor-Maclaurin Coefficient Bounds* (`arXiv:2304.11571v4`), covering
 (1) the affine Carathéodory real-part inequality, `IsInThetaBiUnivalent`, inversion closure under
 `Complex.biUnivalentInv`, existential inverse-pair characterization, and $\delta = 0$, $\gamma = 0$,
 $\lambda = 1$, $\tau = 1$, $m = 1$ class reductions; (2) the $m$-fold symmetric Carathéodory
@@ -79,7 +79,7 @@ explicit $m = 2$ witness, and a proper-subclass separation witness in $\Sigma_2$
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2304.11571v1`):
+In `main.tex` (`arXiv:2304.11571v4`):
 
 - Introductory observation (lines 452–456): `re_add_one_sub_mul`,
   `lt_re_add_one_sub_mul_of_isNormalizedCaratheodory`.

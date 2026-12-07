@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Reimplementing Mizar in
-   Rust", arXiv:2304.08391, https://arxiv.org/abs/2304.08391. Original paper copyright (c) 2023
+   Rust", arXiv:2304.08391v1, https://arxiv.org/abs/2304.08391. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 # Mizar Requirements and Flex-Conjunction Soundness Metatheorem
 
 This module formalizes Section 3.3 of Mario Carneiro, *Reimplementing Mizar in Rust*
-(`arXiv:2304.08391`, `main.tex:358-402`), covering:
+(`arXiv:2304.08391v1`, `main.tex:358-402`), covering:
 1. The `BOOLE` and `SUBSET` requirement semantics on `ZFSet`, including `Element of A`
    (`main.tex:369-370`).
 2. The explicit **Theorem (sketch)** of Section 3.3.1 (`main.tex:385-395`): syntactic derivability

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Exchangeability.ConditionallyIID.Moments
 # Total-Variation Supremum Distance, Kernel Stick-Breaking Measures, and Pólya Sequences
 
 This module defines the supremum total-variation distance `tvSupDist` between measures used in
-Sariev and Savov (`arXiv:2305.10083v1`) and proves its reduction to a countable generating set
+Sariev and Savov (`arXiv:2305.10083v4`) and proves its reduction to a countable generating set
 algebra and joint Giry measurability on countably generated spaces, defines
 `kernelStickBreakingMeasure` driven by Sethuraman stick proportions, and proves the converse
 Blackwell–MacQueen characterization
@@ -45,15 +45,15 @@ and rectangle conditional-expectation helpers used by `StickBreakingLimit`.
 
 ## Source correspondence
 
-- `\label{example:model:polya_sequence}` and `\label{result:general:limit:prior}` in
-  `manuscript_submit_arxiv.tex`.
+- Section 2.2, Example 2.2 (lines 178–193) and Section 3.1, Theorem 3.9 (lines 249–255) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +76,7 @@ def tvSupDist (μ₁ μ₂ : Measure 𝕏) : ℝ :=
 /-- Unfolding formula for `tvSupDist`. -/
 lemma tvSupDist_def (μ₁ μ₂ : Measure 𝕏) :
     tvSupDist μ₁ μ₂ =
-      sSup { r : ℝ | ∃ B : Set 𝕏, MeasurableSet B ∧ r = |μ₁.real B - μ₂.real B| } := rfl
+      sSup { r : ℝ | ∃ B : Set 𝕏, MeasurableSet B ∧ r = |μ₁.real B - μ₂.real B| } := by rfl
 
 private lemma tvSupDist_set_nonempty (μ₁ μ₂ : Measure 𝕏) :
     { r : ℝ | ∃ B : Set 𝕏, MeasurableSet B ∧ r = |μ₁.real B - μ₂.real B| }.Nonempty :=
@@ -352,7 +352,8 @@ def kernelStickBreakingMeasure (K : Kernel 𝕏 𝕏) (v : ℕ → ℝ) (z : ℕ
 /-- Unfolding formula for `kernelStickBreakingMeasure`. -/
 lemma kernelStickBreakingMeasure_def (K : Kernel 𝕏 𝕏) (v : ℕ → ℝ) (z : ℕ → 𝕏) :
     kernelStickBreakingMeasure K v z =
-      Measure.sum fun j ↦ ENNReal.ofReal (ProbabilityTheory.sethuramanWeight v j) • K (z j) := rfl
+      Measure.sum fun j ↦ ENNReal.ofReal (ProbabilityTheory.sethuramanWeight v j) • K (z j) := by
+  rfl
 
 /-- Evaluation of `kernelStickBreakingMeasure` on a measurable set $B$. -/
 @[simp, grind =]
@@ -771,7 +772,8 @@ theorem condExp_prefixSigma_ae_eq_of_rectangles {P : Measure Ω} [IsProbabilityM
     P⟦X n ⁻¹' B | prefixSigma X n⟧ =ᵐ[P] fun ω ↦ g_pred (prefixTuple X n ω) := by
   let rhs (ω : Ω) : ℝ := g_pred (prefixTuple X n ω)
   have hrhs_sm : StronglyMeasurable[prefixSigma X n] rhs :=
-    hg_meas.stronglyMeasurable.comp_measurable (Measurable.of_comap_le le_rfl)
+    hg_meas.stronglyMeasurable.comp_measurable
+      (Measurable.of_comap_le (le_of_eq (prefixSigma_def X n).symm))
   have hrhs_int : Integrable rhs P :=
     Integrable.of_mem_Icc 0 1 (hg_meas.comp (measurable_prefixTuple hX n)).aemeasurable
       (Eventually.of_forall fun ω ↦ hg_01 (prefixTuple X n ω))
@@ -779,7 +781,9 @@ theorem condExp_prefixSigma_ae_eq_of_rectangles {P : Measure Ω} [IsProbabilityM
   refine ae_eq_condExp_of_forall_setIntegral_eq (prefixSigma_le hX n)
     ((integrable_const (1 : ℝ)).indicator ((hX n) hB))
     (fun _ _ _ ↦ hrhs_int.integrableOn) ?_ hrhs_sm.aestronglyMeasurable
-  rintro S ⟨T, hT, rfl⟩ _
+  intro S hS _
+  rw [prefixSigma_def] at hS
+  rcases hS with ⟨T, hT, rfl⟩
   let μ₁ : Measure (Fin n → 𝕏) :=
     (P.withDensity fun ω ↦ ENNReal.ofReal (rhs ω)).map (prefixTuple X n)
   let μ₂ : Measure (Fin n → 𝕏) := (P.restrict (X n ⁻¹' B)).map (prefixTuple X n)

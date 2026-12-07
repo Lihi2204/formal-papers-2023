@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,15 +16,15 @@ public import Papers.arxiv_2305_19179.AcceleratedAlgorithm
 # Adaptive Accelerated Type I Outer Loop, Termination, and Trajectories
 
 Formalization under standard Lean axioms of the adaptive accelerated Type I outer loop
-(`\label{alg:accelerated_algo}` in `accelerated_algorithm_full.tex:45-85`) for Damien Scieur,
+(Algorithm 7 in `accelerated_algorithm_full.tex:45-85`) for Damien Scieur,
 *Adaptive Quasi-Newton and Anderson Acceleration Framework with Explicit Global (Accelerated)
-Convergence Rates* (`arXiv:2305.19179v1`).
+Convergence Rates* (`arXiv:2305.19179v2`).
 
 ## Main declarations
 
 * `norm_one_sub_gramProj_mul_gradDiffMatrix_div_le`: out-of-subspace secant Hessian error
   `‖(I - P) G‖ / ‖D‖ ≤ (L / 2) δ + ‖(I - P) ∇²f(x) P‖`.
-* `AccelOuterStep`, `AccelOuterStepLiteral`: single outer iteration of `alg:accelerated_algo`;
+* `AccelOuterStep`, `AccelOuterStepLiteral`: single outer iteration of Algorithm 7;
   `AccelOuterStep` uses the repaired `(b_t, B_{t+1})` weight thresholds (`missingproofs.tex:646`,
   `665`), whereas `AccelOuterStepLiteral` uses the literal `(b_{t+1}, B_t)` thresholds printed at
   `accelerated_algorithm_full.tex:74, 76`.
@@ -39,7 +39,7 @@ Convergence Rates* (`arXiv:2305.19179v1`).
   `exists_isAccelTrajectoryLiteral`: structural invariants and infinite trajectory existence.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -285,28 +285,32 @@ def accelLam2Weight (t : ℕ) : ℝ :=
   (4 / Real.sqrt 3) * (accelStepWeight t ^ 3 / accelCumWeight (t + 1) ^ 2)
 
 /-- Literal small-step initialization factor `b_{t+1}^2 / B_t` from
-`accelerated_algorithm_full.tex:76` (`\label{alg:accelerated_algo}`). -/
+`accelerated_algorithm_full.tex:76` (Algorithm 7). -/
 def accelLam1WeightLiteral (t : ℕ) : ℝ :=
   accelStepWeight (t + 1) ^ 2 / accelCumWeight t
 
 /-- Literal large-step initialization factor `(4 / √3) * (b_{t+1}^3 / B_t^2)` from
-`accelerated_algorithm_full.tex:74` (`\label{alg:accelerated_algo}`). -/
+`accelerated_algorithm_full.tex:74` (Algorithm 7). -/
 def accelLam2WeightLiteral (t : ℕ) : ℝ :=
   (4 / Real.sqrt 3) * (accelStepWeight (t + 1) ^ 3 / accelCumWeight t ^ 2)
 
 theorem accelLam1Weight_def (t : ℕ) :
-    accelLam1Weight t = accelStepWeight t ^ 2 / (2 * accelCumWeight (t + 1)) := rfl
+    accelLam1Weight t = accelStepWeight t ^ 2 / (2 * accelCumWeight (t + 1)) := by
+  with_unfolding_all rfl
 
 theorem accelLam2Weight_def (t : ℕ) :
-    accelLam2Weight t = (4 / Real.sqrt 3) * (accelStepWeight t ^ 3 / accelCumWeight (t + 1) ^ 2) :=
-  rfl
+    accelLam2Weight t =
+      (4 / Real.sqrt 3) * (accelStepWeight t ^ 3 / accelCumWeight (t + 1) ^ 2) := by
+  with_unfolding_all rfl
 
 theorem accelLam1WeightLiteral_def (t : ℕ) :
-    accelLam1WeightLiteral t = accelStepWeight (t + 1) ^ 2 / accelCumWeight t := rfl
+    accelLam1WeightLiteral t = accelStepWeight (t + 1) ^ 2 / accelCumWeight t := by
+  with_unfolding_all rfl
 
 theorem accelLam2WeightLiteral_def (t : ℕ) :
     accelLam2WeightLiteral t =
-      (4 / Real.sqrt 3) * (accelStepWeight (t + 1) ^ 3 / accelCumWeight t ^ 2) := rfl
+      (4 / Real.sqrt 3) * (accelStepWeight (t + 1) ^ 3 / accelCumWeight t ^ 2) := by
+  with_unfolding_all rfl
 
 theorem accelLam1Weight_pos (t : ℕ) : 0 < accelLam1Weight t := by
   have hb := accelStepWeight_pos t
@@ -345,6 +349,7 @@ theorem accelLam2WeightLiteral_pos {t : ℕ} (ht : 1 ≤ t) : 0 < accelLam2Weigh
   lt_of_lt_of_le (accelLam2Weight_pos t) (accelLam2Weight_le_literal ht)
 
 /-- Parameterized single outer step `t` with `(w₁ t, w₂ t)` lambda-initialization factors. -/
+@[expose]
 def AccelOuterStepWith (w₁ w₂ : ℕ → ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d)) (t m : ℕ)
     (y_tr : ℕ → EuclideanSpace ℝ (Fin d))
@@ -382,7 +387,7 @@ def AccelOuterStepWith (w₁ w₂ : ℕ → ℝ) (f : EuclideanSpace ℝ (Fin d)
     M_out = M_tr m ∧ lam₁_out = L1 m ∧ lam₂_out = L2 m ∧ x_out = x_tr m
 
 /-- Single outer step `t` of the repaired adaptive accelerated algorithm
-(`\label{alg:accelerated_algo}`, `accelerated_algorithm_full.tex:59-81`, using the proved
+(Algorithm 7, `accelerated_algorithm_full.tex:59-81`, using the proved
 `(b_t, B_{t+1})` weight thresholds from `missingproofs.tex:646, 665`). -/
 abbrev AccelOuterStep (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d)) (t m : ℕ)
@@ -393,8 +398,8 @@ abbrev AccelOuterStep (f : EuclideanSpace ℝ (Fin d) → ℝ)
   AccelOuterStepWith accelLam1Weight accelLam2Weight f x t m y_tr Y_tr Z_tr
     M_in lam₁_in lam₂_in M_out lam₁_out lam₂_out x_out
 
-/-- Single outer step `t` using the literal `alg:accelerated_algo:74, 76` `(b_{t+1}, B_t)`
-lambda-initialization thresholds. -/
+/-- Single outer step `t` using the literal Algorithm 7 (`accelerated_algorithm_full.tex:74, 76`)
+`(b_{t+1}, B_t)` lambda-initialization thresholds. -/
 abbrev AccelOuterStepLiteral (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d)) (t m : ℕ)
     (y_tr : ℕ → EuclideanSpace ℝ (Fin d))
@@ -412,7 +417,7 @@ theorem accelOuterStep_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x_out : EuclideanSpace ℝ (Fin d)) :
     AccelOuterStep f x t m y_tr Y_tr Z_tr M_in lam₁_in lam₂_in M_out lam₁_out lam₂_out x_out =
       AccelOuterStepWith accelLam1Weight accelLam2Weight f x t m y_tr Y_tr Z_tr
-        M_in lam₁_in lam₂_in M_out lam₁_out lam₂_out x_out := rfl
+        M_in lam₁_in lam₂_in M_out lam₁_out lam₂_out x_out := by with_unfolding_all rfl
 
 private lemma accelOuterStepWith_congr {w₁ w₂ : ℕ → ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {x x' : ℕ → EuclideanSpace ℝ (Fin d)} {t m : ℕ}
@@ -1004,7 +1009,8 @@ theorem exists_accelOuterStep {L δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) �
     hM_in hlam₁_in hlam₂_in hpos_lam hlow_t
 
 /-- Finite termination of the inner adjustment loop for `AccelOuterStepLiteral` (`1 ≤ t`,
-using the literal `alg:accelerated_algo:74, 76` `(b_{t+1}, B_t)` thresholds). -/
+using the literal Algorithm 7 (`accelerated_algorithm_full.tex:74, 76`)
+`(b_{t+1}, B_t)` thresholds). -/
 theorem exists_accelOuterStepLiteral {L δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) (hf_conv : ConvexOn ℝ Set.univ f) (hN : 0 < N)
     (dirPair : EuclideanSpace ℝ (Fin d) →
@@ -1034,6 +1040,7 @@ theorem exists_accelOuterStepLiteral {L δ κ : ℝ} {f : EuclideanSpace ℝ (Fi
 /-- Parameterized multi-step adaptive accelerated Type I trajectory: step `0` runs
 `Type1BacktrackStep` with `(M 0)` (`accelerated_algorithm_full.tex:51`), `λ_1^(1) = λ_1^(2) = 0`,
 and each step `1 ≤ i < T` executes `AccelOuterStepWith w₁ w₂`. -/
+@[expose]
 def IsAccelTrajectoryWith (w₁ w₂ : ℕ → ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d))
     (y₀ z₀ : Fin N → EuclideanSpace ℝ (Fin d)) (α₀ : EuclideanSpace ℝ (Fin N)) (k₀ : ℕ)
@@ -1046,7 +1053,7 @@ def IsAccelTrajectoryWith (w₁ w₂ : ℕ → ℝ) (f : EuclideanSpace ℝ (Fin
     AccelOuterStepWith w₁ w₂ f x i (m i) (y_tr i) (Y_tr i) (Z_tr i)
       (M i) (lam₁ i) (lam₂ i) (M (i + 1)) (lam₁ (i + 1)) (lam₂ (i + 1)) (x (i + 1))
 
-/-- Repaired multi-step adaptive accelerated Type I trajectory (`\label{alg:accelerated_algo}`,
+/-- Repaired multi-step adaptive accelerated Type I trajectory (Algorithm 7,
 using the proved `(b_t, B_{t+1})` weight thresholds `accelLam1Weight`, `accelLam2Weight`). -/
 abbrev IsAccelTrajectory (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin d))
@@ -1079,8 +1086,8 @@ theorem isAccelTrajectory_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
         lam₁ 1 = 0 ∧ lam₂ 1 = 0 ∧
         ∀ i : ℕ, 1 ≤ i → i < T →
           AccelOuterStep f x i (m i) (y_tr i) (Y_tr i) (Z_tr i)
-            (M i) (lam₁ i) (lam₂ i) (M (i + 1)) (lam₁ (i + 1)) (lam₂ (i + 1)) (x (i + 1))) :=
-  rfl
+            (M i) (lam₁ i) (lam₂ i) (M (i + 1)) (lam₁ (i + 1)) (lam₂ (i + 1)) (x (i + 1))) := by
+  with_unfolding_all rfl
 
 /-- Strict positivity of `M i` for all `i ≤ T` along an `IsAccelTrajectoryWith`. -/
 theorem IsAccelTrajectoryWith.pos_M {w₁ w₂ : ℕ → ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -1210,7 +1217,7 @@ theorem IsAccelTrajectoryWith.M_le_max {w₁ w₂ : ℕ → ℝ} {L : ℝ}
         simp [show 2 * (M (k + 1) / 2) = M (k + 1) by ring]
       exact (hmax_eq ▸ hsub).le.trans (max_le (ih hk_lt.le) (le_max_right _ _))
 
-/-- Estimate-sequence invariant (`\label{prop:recursion_phi}`) along `IsAccelTrajectoryWith`. -/
+/-- Estimate-sequence invariant (Proposition 14) along `IsAccelTrajectoryWith`. -/
 theorem IsAccelTrajectoryWith.recursion_phi {w₁ w₂ : ℕ → ℝ} {L M₁ δ κ : ℝ}
     {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) (hf_conv : ConvexOn ℝ Set.univ f)
@@ -1436,7 +1443,7 @@ private lemma exists_isAccelTrajectoryWith {w₁ w₂ : ℕ → ℝ} {L δ κ : 
       ← (hi1.1 (i + 1) le_rfl).2.2.1, ← (hi1.1 (i + 1) le_rfl).2.2.2] at hcongr
     exact hcongr
 
-/-- Existence of an infinite `IsAccelTrajectory` (`\label{alg:accelerated_algo}`,
+/-- Existence of an infinite `IsAccelTrajectory` (Algorithm 7,
 `accelerated_algorithm_full.tex:45-85`, repaired weights) for any valid direction-update oracle. -/
 theorem exists_isAccelTrajectory {L δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) (hf_conv : ConvexOn ℝ Set.univ f) (hN : 0 < N)

@@ -3,7 +3,7 @@ module
 Adapted (AI-generated Lean 4 formalization) from:
 Robert M. Polzin, Ilja Klebanov, Nikolas Nüsken, Péter Koltai,
 "Coherent set identification via direct low rank maximum likelihood estimation",
-arXiv:2308.07663 (v1), https://arxiv.org/abs/2308.07663.
+arXiv:2308.07663 (v3), https://arxiv.org/abs/2308.07663.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ public import Mathlib.LinearAlgebra.Matrix.Stochastic
 # Weighted Euclidean Geometry, Stochastic Matrices, and Discrete KL Divergence
 
 This module formalizes the Section 2 foundational notation and algebraic bridges for
-`arXiv:2308.07663v1` (*Coherent set identification via direct low rank maximum likelihood
+`arXiv:2308.07663v3` (*Coherent set identification via direct low rank maximum likelihood
 estimation* by Robert M. Polzin, Ilja Klebanov, Nikolas Nüsken, and Péter Koltai) under
 standard Lean axioms:
 

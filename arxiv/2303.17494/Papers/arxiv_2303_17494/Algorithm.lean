@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,14 +19,14 @@ import Mathlib.Data.Int.Interval
 # Truncated Wavelet Simulation Algorithm, Gauge Invariance, and Parity Analysis
 
 Section 6.1 (`\label{algosec}`, L1162–1188) of Etienne Granet, *"Wavelet representation of hardcore
-bosons"*, `arXiv:2303.17494v1`, under standard Lean axioms: truncated sets `K_⊗^{(P)}` and
+bosons"*, `arXiv:2303.17494v2`, under standard Lean axioms: truncated sets `K_⊗^{(P)}` and
 `K^{(P)}` (`Eqs. 1168, 1172`), QR unitary `truncPhiQR`, step matrix `truncStepMatrix` (`Eq. 1180`),
 iteration `truncPsiIter` (`Eq. 1176`), gauge invariance (`L1184` comment (i)), and parity covariance
 without QR vs QR parity breaking (`L1184–1185` comment (ii)).
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`): `Eqs. 1168, 1172`
+In `main.tex` (`arXiv:2303.17494v2`): `Eqs. 1168, 1172`
 (`truncWaveletFinset`, `truncRingMomentumFinset`), `Eq. 1176` (`truncPsiIter`), `Eq. 1180`
 (`truncStepMatrix`, `truncStepMatrix_mem_unitaryGroup`), L1182 (`truncPhiQR`), L1184 comment (i)
 (`diagCumulObs_truncPsiIter_mul_diagonal`, `truncBoxObservable_truncPsiIter_mul_diagonal`), and

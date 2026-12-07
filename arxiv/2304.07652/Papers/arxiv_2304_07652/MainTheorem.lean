@@ -11,15 +11,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import Cslib.Probability.PMF
 public import CslibFrontier.Computability.Streaming.Basic
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Basic.Real.Basic
 public import Papers.arxiv_2304_07652.KllAnalysis
-public import Papers.arxiv_2304_07652.KllSketch
-public import Papers.arxiv_2304_07652.LinearCompactor
 public import Papers.arxiv_2304_07652.LinearCompactorAnalysis
+import Cslib.Probability.PMF
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Basic.Real.Basic
+import Papers.arxiv_2304_07652.KllSketch
+import Papers.arxiv_2304_07652.LinearCompactor
 import CslibFrontier.Probability.PMF.ToReal
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset

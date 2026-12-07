@@ -1,5 +1,7 @@
 # Formalization of *Games of Nim with Dynamic Restrictions* (`arXiv:2311.18523`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies and formalization notes identified while
@@ -110,7 +112,7 @@ small-weight boundary positions and specific subcases of Lemma 3.2.
 - **Title**: Games of Nim with Dynamic Restrictions
 - **Authors**: Keita Mizugaki, Shoei Takahashi, Hikaru Manabe, Aoi Murakami, and Ryohei Miyadera
 - **Copyright**: Copyright © 2023 Keita Mizugaki, Shoei Takahashi, Hikaru Manabe, Aoi Murakami, and Ryohei Miyadera (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2311.18523 (`arXiv:2311.18523`, 2023-11-30, `icjtemplate.tex`)
+- **Source**: https://arxiv.org/abs/2311.18523 (`arXiv:2311.18523v1`, 2023-11-30, `icjtemplate.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original source work is provided under CC BY 4.0 without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of https://creativecommons.org/licenses/by/4.0/legalcode.
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2311_18523.lean`, `Papers/arxiv_2311_18523/TurnRestrictedNim.lean`, `Papers/arxiv_2311_18523/WeightedNim.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from the source preprint, translating its mathematical definitions, lemmas, theorems, and proofs into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.

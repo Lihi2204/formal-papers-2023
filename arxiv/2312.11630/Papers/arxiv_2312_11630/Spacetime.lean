@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kyriakos Destounis, Valentin Boyanov,
-   Rodrigo Panosso Macedo, "Pseudospectrum of de Sitter black holes", arXiv:2312.11630 (v1),
-   https://arxiv.org/abs/2312.11630v1, DOI: https://doi.org/10.1103/PhysRevD.109.044023. Original
+   Rodrigo Panosso Macedo, "Pseudospectrum of de Sitter black holes", arXiv:2312.11630 (v2),
+   https://arxiv.org/abs/2312.11630v2, DOI: https://doi.org/10.1103/PhysRevD.109.044023. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 ## Source correspondence
 
 Formalizes Sections 2.1–2.2 (`eq:func_MQLambda`, `eq:M`–`eq:Lambda`, `hypercoords`, `eq:x`,
-`eq:funcs_wave`, `eq:func_p`) of `arXiv:2312.11630v1` (`dS_pseudospectrum.tex`).
+`eq:funcs_wave`, `eq:func_p`) of `arXiv:2312.11630v2` (`dS_pseudospectrum.tex`).
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Szilárd Csaba László, "On the convergence
    of an inertial proximal algorithm with a Tikhonov regularization term", arXiv:2302.02115,
-   https://arxiv.org/abs/2302.02115v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.02115v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Papers.arxiv_2302_02115.WeakConvergence
 Formalization of the three-regime model theorem summarizing the behavior of
 (PIATR) with constant unit stepsize ($\lambda_k \equiv 1$, $\delta = 0$) from Szilárd Csaba
 László's preprint *On the convergence of an inertial proximal algorithm with a Tikhonov
-regularization term* (`arXiv:2302.02115v1`), together with concrete Hilbert-space intended-domain
+regularization term* (`arXiv:2302.02115v4`), together with concrete Hilbert-space intended-domain
 non-vacuity checks on $\mathbb{R}$ and $\ell^2(\mathbb{N}, \mathbb{R})$. All results are proved
 under standard Lean axioms.
 

@@ -52,7 +52,8 @@ Hamiltonian Systems with Symmetries* (`arXiv:2308.15349v1`), under standard Lean
 ## Source correspondence
 
 - `Main_Elsarticle.tex` (`arXiv:2308.15349v1`, lines 1460–1566):
-  Section 6, Footnote 8 (line 1494), `\label{rot_angle_G_LPNets}`.
+  Section 6, Footnote 8 (`Main_Elsarticle.tex:1494`), and Eq. (77)
+  (`Main_Elsarticle.tex:1540-1543`).
 
 ## Formalization Notes
 
@@ -650,10 +651,12 @@ theorem lieDualCoordCLE_glpComposedMap_mem_rightCoadjointOrbit
   | nil => exact fun μ ↦ mem_rightCoadjointOrbit_self (lieDualCoordCLE b μ)
   | cons s l ih =>
     intro μ
-    obtain ⟨g₁, hg₁⟩ := (lieDualCoordCLE_glpRateTransform_mem_rightCoadjointOrbit b
-      (glpSigmoidRate (a s) (bias s)) (α s) dt μ).2
-    obtain ⟨g₂, hg₂⟩ := ih (glpSigmoidModule b (a s) (α s) (bias s) dt μ)
-    refine ⟨g₁ * g₂, ?_⟩
+    obtain ⟨g₁, hg₁⟩ := (mem_rightCoadjointOrbit_iff _ _).mp
+      (lieDualCoordCLE_glpRateTransform_mem_rightCoadjointOrbit b
+        (glpSigmoidRate (a s) (bias s)) (α s) dt μ).2
+    obtain ⟨g₂, hg₂⟩ := (mem_rightCoadjointOrbit_iff _ _).mp
+      (ih (glpSigmoidModule b (a s) (α s) (bias s) dt μ))
+    refine (mem_rightCoadjointOrbit_iff _ _).mpr ⟨g₁ * g₂, ?_⟩
     dsimp only [List.foldl]
     rw [rightCoadjoint_mul, hg₁, ← glpSigmoidModule_def, hg₂]
 

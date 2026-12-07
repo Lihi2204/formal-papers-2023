@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 # Ancestral Resistant Cells: Conditional Laws, Moments, and Appendix Lemmas A.1–A.2
 
 Formalizes Proposition 3.1, Lemma 3.2, joint generation-time disintegrations, multi-ancestral
-depth-sum expectations, and Appendix Lemmas A.1–A.2 of `arXiv:2303.04069v1` (`2023-03-07`) under
+depth-sum expectations, and Appendix Lemmas A.1–A.2 of `arXiv:2303.04069v2` (`2023-03-07`) under
 standard Lean axioms.
 -/
 

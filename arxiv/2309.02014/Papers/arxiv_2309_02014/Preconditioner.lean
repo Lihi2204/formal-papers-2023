@@ -82,7 +82,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source correspondence
 
 Formalized from the compiled (`\preprintfalse`) JMLR revision of `arXiv:2309.02014`
-(dated `2023-09-05`; distinct from the longer preprint `arXiv:2309.02014v2` cited in
+(dated `2023-09-05`; distinct from the longer preprint `arXiv:2309.02014v3` cited in
 `main.tex:131`):
 
 * `preconditioners.tex` (compiled): `\label{lemma:ssn_cost}`

@@ -1,5 +1,7 @@
 # Classical Mereology is Axiomatizable Using Primitive Fusion in Two-Sorted Logic
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Marcin Łyczak
 - **Title**: *Classical Mereology is Axiomatizable Using Primitive Fusion in Two-Sorted Logic* (arXiv record title: *Classical Mereology is Axiomatizable Using Primitive Fusion in Two Sorted Logic*)
 - **Source**: `arXiv:2312.15381v1` (`main.tex`, arXiv preprint submitted 2023-12-23 under CC BY 4.0; subsequently published in *Notre Dame Journal of Formal Logic*, 2024, DOI `10.1215/00294527-2024-0024`)

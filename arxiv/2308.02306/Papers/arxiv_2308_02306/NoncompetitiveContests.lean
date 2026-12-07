@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Braden L. Crimmins, J. Alex Halderman,
    Bradley Sturt, "Improving the Security of United States Elections with Robust Optimization",
-   arXiv:2308.02306 (v1), https://arxiv.org/abs/2308.02306v1. Original paper copyright (c) 2023
+   arXiv:2308.02306 (v2), https://arxiv.org/abs/2308.02306v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes Improvement 5 (Section 5.5, Proposition 3 and Example 1, with proof in Appendix F.6)
 and the deck-length comparison quantities `NC`, `H`, and Remark 5 (Section 6.1) from Crimmins,
-Halderman, and Sturt (`arXiv:2308.02306v1`) under standard Lean axioms.
+Halderman, and Sturt (`arXiv:2308.02306v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Halderman, and Sturt (`arXiv:2308.02306v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2308.02306v1`), lines 973–1044, 1093–1118,
+- `main.tex` (`arXiv:2308.02306v2`), lines 973–1044, 1093–1118,
   and 1739–1764.
 
 ## Formalization Notes

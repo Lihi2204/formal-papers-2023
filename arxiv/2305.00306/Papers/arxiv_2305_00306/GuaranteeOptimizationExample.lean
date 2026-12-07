@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Dmitrii A. Serkov, "On a construction of a partially
    non-anticipative multiselector and its applications to dynamic optimization
-   problems", arXiv:2305.00306 (v1), https://arxiv.org/abs/2305.00306.
+   problems", arXiv:2305.00306 (v2), https://arxiv.org/abs/2305.00306.
    Copyright (c) 2023 Dmitrii A. Serkov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of the dynamic guarantee optimization problem on $[0, 3]$ with Borel measurable
 controls in $[-1, 1]$ and a two-element disturbance set, corresponding to Section 5.4 (Example 4)
 of Dmitrii A. Serkov, *On a construction of a partially non-anticipative multiselector and its
-applications to dynamic optimization problems* (`arXiv:2305.00306v1`).
+applications to dynamic optimization problems* (`arXiv:2305.00306v2`).
 
 In this problem, the controlled Cauchy problem $\dot x(t) = u(t) + v(t)$ on $T = [0, 3]$ with
 $x(0) = 0$ is driven by Borel measurable controls $u : [0, 3] \to [-1, 1]$ against two piecewise
@@ -97,7 +97,7 @@ All declarations reside in the `Papers.arxiv_2305_00306` namespace:
 
 ## Source correspondence
 
-Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v1`),
+Anchored to `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v2`),
 Section 5.4 (`\label{ex4}`, lines 1395–1498):
 
 - Controlled Cauchy system $\dot x = u + v$ on $[0, 3]$, Borel measurable controls in $[-1, 1]$,

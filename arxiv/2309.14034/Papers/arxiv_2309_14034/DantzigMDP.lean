@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yann Disser, Nils Mosis, "A unified worst
-   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v1),
+   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v2),
    https://arxiv.org/abs/2309.14034. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_2309_14034.BlandMDP
 /-!
 # The Dantzig MDP Family, Twin Policies, and Reduced-Cost Bounds
 
-This module formalizes Section 4 of Disser and Mosis (`arXiv:2309.14034v1`), constructing the
+This module formalizes Section 4 of Disser and Mosis (`arXiv:2309.14034v2`), constructing the
 combined-bound MDP family `dantzigMDP` (`\mathcal{D}_n`) from `blandMDP` (`\mathcal{B}_n`),
 proving linear size bounds, defining the Bland numbering `dantzigOrder`
 (`\mathcal{N}_{\mathcal{D}_n}`), formalizing orientation (`IsOriented`), twin policies

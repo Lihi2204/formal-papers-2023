@@ -59,10 +59,9 @@ operations under standard Lean axioms:
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Section 1 (Theorem 1.1 `\label{thm:main_krp_res}`, lines 194–203),
-  Appendix A.6, Appendix A.7 (Algorithm 5
-  `\label{alg:singlerow_update}`), and Appendix A.8 (`\label{appendix:sparse_input_extension}`,
-  Corollary A.1 `\label{cor:sparse_inputs}`, lines 1563–1664).
+- `neurips_2023.tex`, Section 1 (Theorem 1.1, lines 194–203),
+  Appendix A.6 (lines 1411–1520), Appendix A.7 (Algorithm 5 `UpdateSampler`, lines 1521–1562),
+  and Appendix A.8 (Corollary A.1, lines 1563–1664).
 
 ## Formalization Notes
 
@@ -211,12 +210,23 @@ theorem SparseKRPSampler.updateFactor_U {N R : ℕ} {I : Fin N → ℕ}
     (ks : SparseKRPSampler I R) (j : Fin N) (U_new : Matrix (Fin (I j)) (Fin R) ℝ) :
     (ks.updateFactor j U_new).U = Function.update ks.U j U_new := by rfl
 
+/-- Mode-`j` sparse row sampler after `ks.updateFactor j U_new`. -/
+@[simp, grind =]
+theorem SparseKRPSampler.updateFactor_Z_self {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (j : Fin N) (U_new : Matrix (Fin (I j)) (Fin R) ℝ) :
+    (ks.updateFactor j U_new).Z j = buildSparseRowSampler U_new (ks.hI j) ks.hR := by
+  rw [show (ks.updateFactor j U_new).Z =
+    Function.update ks.Z j (buildSparseRowSampler U_new (ks.hI j) ks.hR) from rfl,
+    Function.update_self]
+
 /-- Updating factor `j` leaves `ks.Z k` untouched for every mode `k ≠ j`. -/
 theorem SparseKRPSampler.updateFactor_Z_of_ne {N R : ℕ} {I : Fin N → ℕ}
     (ks : SparseKRPSampler I R) {j k : Fin N} (hk : k ≠ j)
     (U_new : Matrix (Fin (I j)) (Fin R) ℝ) :
     (ks.updateFactor j U_new).Z k = ks.Z k := by
-  simp [SparseKRPSampler.updateFactor, Function.update_of_ne hk]
+  rw [show (ks.updateFactor j U_new).Z =
+    Function.update ks.Z j (buildSparseRowSampler U_new (ks.hI j) ks.hR) from rfl,
+    Function.update_of_ne hk]
 
 /-- Single-entry dynamic update on `ks : SparseKRPSampler I R` (Algorithm 5): updates entry `(r, c)`
 of factor `j` to `u_hat` via in-place path update `(ks.Z j).updateEntry r c u_hat` whenever leaf
@@ -246,14 +256,16 @@ theorem SparseKRPSampler.updateEntry_U {N R : ℕ} {I : Fin N → ℕ}
 theorem SparseKRPSampler.updateEntry_Z_self {N R : ℕ} {I : Fin N → ℕ}
     (ks : SparseKRPSampler I R) (j : Fin N) (r : Fin (I j)) (c : Fin R) (u_hat : ℝ) :
     (ks.updateEntry j r c u_hat).Z j = (ks.Z j).updateEntry r c u_hat := by
-  simp [SparseKRPSampler.updateEntry]
+  rw [show (ks.updateEntry j r c u_hat).Z =
+    Function.update ks.Z j ((ks.Z j).updateEntry r c u_hat) from rfl, Function.update_self]
 
 /-- Single-entry update on factor `j` leaves `ks.Z k` untouched for every mode `k ≠ j`. -/
 theorem SparseKRPSampler.updateEntry_Z_of_ne {N R : ℕ} {I : Fin N → ℕ}
     (ks : SparseKRPSampler I R) {j k : Fin N} (hk : k ≠ j)
     (r : Fin (I j)) (c : Fin R) (u_hat : ℝ) :
     (ks.updateEntry j r c u_hat).Z k = ks.Z k := by
-  simp [SparseKRPSampler.updateEntry, Function.update_of_ne hk]
+  rw [show (ks.updateEntry j r c u_hat).Z =
+    Function.update ks.Z j ((ks.Z j).updateEntry r c u_hat) from rfl, Function.update_of_ne hk]
 
 /-- When `ks.U j r c ≠ 0 ∨ u_hat = 0`, `ks.updateEntry j r c u_hat` performs an in-place
 root-to-leaf path update on `ks.Z j` preserving tree depth, leaf count, and segments. -/
@@ -286,8 +298,7 @@ theorem SparseKRPSampler.factorGram_def {N R : ℕ} {I : Fin N → ℕ}
       match (ks.Z j).rootGram with
       | some G => G
       | none =>
-        ((ks.Z j).leafRows.flatten.map fun s ↦ Matrix.vecMulVec (ks.U j s) (ks.U j s)).sum := by
-  rfl
+        ((ks.Z j).leafRows.flatten.map fun s ↦ Matrix.vecMulVec (ks.U j s) (ks.U j s)).sum := by rfl
 
 /-- `ks.factorGram j` recovers `krpFactorGram ks.U j = (U j)ᵀ * U j` in both the multi-leaf
 (`rootGram = some G`) and single-leaf (`rootGram = none`) regimes. -/
@@ -357,6 +368,17 @@ noncomputable def SparseKRPSampler.stage1Sampler {N R : ℕ} {I : Fin N → ℕ}
     (ks.factorGram_posSemidef k)
     Nat.one_pos
     ks.hR
+
+/-- Definitional expansion of `ks.stage1Sampler k`. -/
+theorem SparseKRPSampler.stage1Sampler_def {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (k : Fin N) :
+    ks.stage1Sampler k =
+      buildRowSampler
+        (psdScaledEigTranspose (krpFutureGram_posSemidef ks.U k))
+        (ks.factorGram k)
+        (ks.factorGram_posSemidef k)
+        Nat.one_pos
+        ks.hR := by rfl
 
 /-- Input matrix of `ks.stage1Sampler k`. -/
 @[simp, grind =]
@@ -494,6 +516,17 @@ noncomputable def SparseKRPSampler.krpStepUpdate {N R : ℕ} {I : Fin N → ℕ}
   let u := E_k.querySample st.2 p.1
   let t_k := sparseQuerySample (ks.Z ⟨k, hk⟩) (fun r ↦ psdEigenvectorMatrix hY r u * st.2 r) p.2
   (prefixSnoc hk st.1 t_k, st.2 * ks.U ⟨k, hk⟩ t_k)
+
+/-- Definitional expansion of `SparseKRPSampler.krpStepUpdate`. -/
+theorem SparseKRPSampler.krpStepUpdate_def {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) {k : ℕ} (hk : k < N) (E_k : RowSampler R R 1)
+    (st : KRPPrefix I k × (Fin R → ℝ)) (p : ℝ × ℝ) :
+    ks.krpStepUpdate hk E_k st p =
+      let hY := krpFutureGram_posSemidef ks.U ⟨k, hk⟩
+      let u := E_k.querySample st.2 p.1
+      let t_k := sparseQuerySample (ks.Z ⟨k, hk⟩)
+        (fun r ↦ psdEigenvectorMatrix hY r u * st.2 r) p.2
+      (prefixSnoc hk st.1 t_k, st.2 * ks.U ⟨k, hk⟩ t_k) := by rfl
 
 /-- Sequential `k`-step state `(s_{<k}, h_{<k})` of `SparseKRPSampler` sampling. -/
 noncomputable def SparseKRPSampler.sampleState {N R : ℕ} {I : Fin N → ℕ}
@@ -812,6 +845,26 @@ noncomputable def SparseKRPSampler.sampleBatchLowMem {N R : ℕ} {I : Fin N → 
     (ks : SparseKRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) :
     Fin J → ∀ k : Fin N, Fin (I k) :=
   fun d ↦ prefixFullEquiv (ks.sampleBatchLowMemAux J ω N le_rfl d).1
+
+/-- Zero-step equation for `SparseKRPSampler.sampleBatchLowMemAux`. -/
+@[simp]
+theorem SparseKRPSampler.sampleBatchLowMemAux_zero {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) (h0 : 0 ≤ N) :
+    ks.sampleBatchLowMemAux J ω 0 h0 = fun _ ↦ (prefixZero, 1) := by rfl
+
+/-- Step equation for `SparseKRPSampler.sampleBatchLowMemAux`. -/
+@[simp]
+theorem SparseKRPSampler.sampleBatchLowMemAux_succ {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) (k : ℕ) (hk1 : k + 1 ≤ N) :
+    ks.sampleBatchLowMemAux J ω (k + 1) hk1 =
+      fun d ↦ ks.krpStepUpdate hk1 (ks.stage1Sampler ⟨k, hk1⟩)
+        (ks.sampleBatchLowMemAux J ω k (Nat.le_of_succ_le hk1) d) (ω d ⟨k, hk1⟩) := by rfl
+
+/-- Definitional expansion of `SparseKRPSampler.sampleBatchLowMem`. -/
+theorem SparseKRPSampler.sampleBatchLowMem_def {N R : ℕ} {I : Fin N → ℕ}
+    (ks : SparseKRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ) :
+    ks.sampleBatchLowMem J ω =
+      fun d ↦ prefixFullEquiv (ks.sampleBatchLowMemAux J ω N le_rfl d).1 := by rfl
 
 private lemma sparseSampleBatchLowMemAux_eq_sampleState {N R : ℕ} {I : Fin N → ℕ}
     (ks : SparseKRPSampler I R) (J : ℕ) (ω : Fin J → Fin N → ℝ × ℝ)

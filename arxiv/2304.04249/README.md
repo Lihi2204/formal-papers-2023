@@ -1,5 +1,7 @@
 # Convergent Estimators of Variance of a Spatial Mean in the Presence of Missing Observations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The items below document seven literal expression discrepancies found while formalizing the compiled LaTeX manuscript `manuscript_arXiv.tex` (`arXiv:2304.04249v1`, 2023-04-09). All counterexamples are verified in Lean 4 on canonical Bernoulli product probability spaces satisfying every standing assumption of the paper ($0 < \alpha \le 1$, weights $\beta_i > 0$ with $\sum_i \beta_i = 1$, independent indicators $s_i \in \{0, 1\}$ with $\mathbf{E}[s_i] = \alpha$, and $(r_i)$ independent of $(s_i)$ with $r_i \in L^2$).

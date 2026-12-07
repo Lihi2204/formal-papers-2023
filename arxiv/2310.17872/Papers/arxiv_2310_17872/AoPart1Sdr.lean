@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liangxin Qian, Jun Zhao, "User Association
    and Resource Allocation in Large Language Model Based Mobile Edge Computing System over 6G
-   Wireless Communications", arXiv:2310.17872 (v1), https://arxiv.org/abs/2310.17872v1. Original
+   Wireless Communications", arXiv:2310.17872 (v3), https://arxiv.org/abs/2310.17872v3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # AO Part 1: Semidefinite Relaxation (Theorem 2), SDR Convexity, and Hungarian Matching
 
 This module formalizes the second half of Section III-A of
-`arXiv:2310.17872v1` (Qian and Zhao, 2023):
+`arXiv:2310.17872v3` (Qian and Zhao, 2023):
 
 1. **Homogenized SDR Problem `\mathcal{P}_3` (Theorem 2)**:
    homogenized `(N + NM + 1) × (N + NM + 1)` matrices `sdrObjMatP1` and `sdrBinaryMatP2` through
@@ -92,7 +92,7 @@ All proofs use only standard Lean axioms.
 - Section III-A, Theorem 2 (`\label{prob7}`, constraints
   `\ref{x_constr1_sdr}`–`\ref{S_constr_sdr}`), SDR convexity and lower-bound remark, SDR column
   extraction, row normalization, and Hungarian bipartite matching (`main.tex` lines 305–323 of
-  `arXiv:2310.17872v1`).
+  `arXiv:2310.17872v3`).
 -/
 
 public section

@@ -25,14 +25,14 @@ concrete $\sqrt{2}$ convergent computation and negative-$m$ counterexample witne
 `Papers.arxiv_2312_02577.BasicTools`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_02577
 
 /-- The Dujella–Pethö distance-to-nearest-integer residual
 $\varepsilon = \|\mu q\|_{\mathbb{Z}} - M \|\tau q\|_{\mathbb{Z}}$, where
 $\|x\|_{\mathbb{Z}} = |x - \mathrm{round}(x)|$. -/
-noncomputable def dujellaPethoEps (M : ℕ) (τ μ : ℝ) (q : ℕ) : ℝ :=
+@[expose] noncomputable def dujellaPethoEps (M : ℕ) (τ μ : ℝ) (q : ℕ) : ℝ :=
   |μ * (q : ℝ) - (round (μ * (q : ℝ)) : ℝ)| -
     (M : ℝ) * |τ * (q : ℝ) - (round (τ * (q : ℝ)) : ℝ)|
 

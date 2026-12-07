@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,13 +11,14 @@ module
 -/
 
 public import Papers.arxiv_2306_00196.JointMarkovChain
+public import Papers.arxiv_2306_00196.LeaderFollower
 
 /-!
 # Sample-Path Disagreement Periods and Joint State-Action Markov Chain
 
 This module formalizes sample-path disagreement periods, the joint $N$-arm state-action Markov
 chain, and Palm/excursion disagreement-period work for `FTVA` from Section 4 and Appendix E of
-`arXiv:2306.00196v1`:
+`arXiv:2306.00196v3`:
 
 1. **Sample-path disagreement periods (Definition 1)**: `disagreeTermSet`, `disagreePeriodEnd`,
    `isStoppingTime_disagreePeriodEnd`, `IsDisagreementPeriod`,
@@ -48,7 +49,7 @@ chain, and Palm/excursion disagreement-period work for `FTVA` from Section 4 and
 ## Source correspondence
 
 * `DT-proof-neurips23f.tex`:
-  Definition 1, `\label{lem:disagree-period-length}`.
+  Definition 1, Lemma 4.
 
 ## Formalization notes
 
@@ -56,7 +57,7 @@ See `Papers/arxiv_2306_00196/README.md` (`## Formalization Notes`) and
 `DiscreteCounterexample.lean`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -70,6 +71,7 @@ variable {S : Type*}
 
 /-- Single-arm termination set $\{(s, a, \widehat{s}, \widehat{a}) : a \neq \widehat{a} \vee
 s = \widehat{s}\}$ at which an ongoing disagreement period ends. -/
+@[expose]
 def disagreeTermSet (S : Type*) : Set (LFState S) :=
   {x | x.2.1 ≠ x.2.2.2 ∨ x.1 = x.2.2.1}
 
@@ -99,6 +101,7 @@ theorem syncSet_subset_disagreeTermSet (S : Type*) :
     syncSet S ⊆ disagreeTermSet S := fun _ hx ↦ Or.inr hx.1
 
 /-- First termination time strictly after `tBegin` at which `ω` enters `disagreeTermSet S`. -/
+@[expose]
 noncomputable def disagreePeriodEnd (S : Type*) (ω : ℕ → LFState S) (tBegin : ℕ) : WithTop ℕ :=
   MeasureTheory.hittingAfter (fun n w ↦ w n) (disagreeTermSet S) (tBegin + 1) ω
 
@@ -120,6 +123,7 @@ theorem isStoppingTime_disagreePeriodEnd [Countable S] [MeasurableSpace S]
     (DiscreteMeasurableSpace.forall_measurableSet (disagreeTermSet S))
 
 /-- Predicate asserting that `[tBegin, tEnd - 1]` is a disagreement period of `ω`. -/
+@[expose]
 def IsDisagreementPeriod (ω : ℕ → LFState S) (tBegin tEnd : ℕ) : Prop :=
   (ω tBegin).2.1 ≠ (ω tBegin).2.2.2 ∧ tBegin < tEnd ∧ ω tEnd ∈ disagreeTermSet S ∧
     ∀ t : ℕ, tBegin < t → t < tEnd → ω t ∉ disagreeTermSet S
@@ -209,6 +213,7 @@ section DistDefs
 variable {S : Type*}
 
 /-- Stationary joint state-action distribution on `FTVAStateAction N S` under `FTVA`. -/
+@[expose]
 def ftvaStateActionDist {N : ℕ} (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (μ : (Fin N → S) × (Fin N → S) → ℝ) (z : FTVAStateAction N S) : ℝ :=
@@ -277,6 +282,7 @@ section MatrixAndSurv
 variable {S : Type*} [DecidableEq S]
 
 /-- One-step transition matrix of the joint $N$-arm state-action Markov chain under `FTVA`. -/
+@[expose]
 def ftvaStateActionMatrix {N : ℕ} (P : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2)) :
     Matrix (FTVAStateAction N S) (FTVAStateAction N S) ℝ :=
@@ -405,6 +411,7 @@ theorem isStationaryMeasure_ftvaStateActionDist {N : ℕ} {P : S → Fin 2 → S
   dsimp only [s', a', sHat', aHat', c]; ring
 
 /-- Post-start `k`-step disagreement-period survival probability of arm `i` from `z`. -/
+@[expose]
 def armDisagreeSurv {N : ℕ} (P : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (i : Fin N) : ℕ → FTVAStateAction N S → ℝ
@@ -460,6 +467,7 @@ theorem armDisagreeSurv_succ_eq_zero_of_mem_syncSet {N : ℕ} (P : S → Fin 2 �
 
 /-- Stationary expected sum of lengths of disagreement periods initiated per step across all `N`
 arms. -/
+@[expose]
 noncomputable def totalDisagreePeriodWork {N : ℕ} (P : S → Fin 2 → S → ℝ)
     (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
@@ -489,6 +497,7 @@ theorem totalDisagreePeriodWork_nonneg {N : ℕ} {P : S → Fin 2 → S → ℝ}
 
 /-- Palm/excursion long-run average length $D_{\mathrm{avg}}$ of disagreement periods under
 `FTVA`. -/
+@[expose]
 noncomputable def avgDisagreePeriodLen {N : ℕ} (P : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (ν : S → ℝ) (B : ℕ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
@@ -544,6 +553,7 @@ section SamplePathLaw
 variable {S : Type*} [Fintype S] [MeasurableSpace S]
 
 /-- Discrete measure on `FTVAStateAction N S` associated with `ftvaStateActionDist π sel μ`. -/
+@[expose]
 noncomputable def ftvaStateActionMeasure {N : ℕ} (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (μ : (Fin N → S) × (Fin N → S) → ℝ) : Measure (FTVAStateAction N S) :=
@@ -558,6 +568,7 @@ lemma ftvaStateActionMeasure_def {N : ℕ} (π : Matrix S (Fin 2) ℝ)
 variable [DecidableEq S] [DiscreteMeasurableSpace S]
 
 /-- Canonical Markov kernel associated with `ftvaStateActionMatrix P π sel`. -/
+@[expose]
 noncomputable def ftvaStateActionKernel {N : ℕ} {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2)) :

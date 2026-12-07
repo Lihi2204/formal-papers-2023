@@ -17,12 +17,13 @@ public import Papers.arxiv_2304_14158.LikelihoodsBipotentials
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.TFAE
 
 /-!
 # Dissipative Hamiltonian Dynamics, Equivalent Formulations, and Energy Balance
 
 This module formalizes Section 3 of Marius Buliga, *Dissipation and the information content of the
-deviation from hamiltonian dynamics* (`arXiv:2304.14158v1`, Version: 27.04.2023): dissipative
+deviation from hamiltonian dynamics* (`arXiv:2304.14158v2`, Version: 27.04.2023): dissipative
 Hamiltonian dynamics, `Gap(z, t)`, equivalent TVS formulations (`formclear_tfae`), Bastiani `C¹`
 continuity (`continuousOn_partialT_of_contDiffBastianiOn`,
 `continuousOn_dualitySymplecticForm_sub_symplecticGradient_of_contDiffBastianiOn`), energy balance
@@ -32,28 +33,30 @@ inequality, and minimal information/dissipation principles (`minimal_dissipation
 
 ## Source correspondence
 
-* `\label{mainproblem}`, `\label{likely}` (`main.tex:350-369`):
+* Definition 3.1, Eqs. (4)–(5) (`main.tex:350-369`):
   `isDissipativeSolution_def`, `isDissipativeSolution_iff_{components,velocity}`.
-* `\label{gapeta}`, `\label{formclear}` (`main.tex:383-422`): `mem_gapSet_iff_*`,
+* Eq. (8) and Theorem 3.2 (`main.tex:383-422`): `mem_gapSet_iff_*`,
   `isDissipativeSolution_iff_{rightInclusion,leftInclusion,gapSet,bipotential_eq}`,
   `formclear_tfae`.
-* `\label{defdissip}`,
-  `\label{mindiss}` (`main.tex:430-490`): `dissipationFunctional_eq_realDissipationFunctional`,
-  `energy_balance{,_real}`, `deriv_hamiltonian_sub_partialT_nonpos_of_isDissipativeSolution`,
+* Definition 3.3 (Eq. (14)) and Theorem 3.4 (Eqs. (15)–(18)) (`main.tex:430-490`):
+  `dissipationFunctional_eq_realDissipationFunctional`, `energy_balance{,_real}`,
+  `deriv_hamiltonian_sub_partialT_nonpos_of_isDissipativeSolution`,
   `infoContentGap_eq_dissipationFunctional_add_sub`, `minimal_infoContentGap`,
   `minimal_dissipation_{principle,autonomous}`.
 
 ## Formalization notes
 
-* In `\label{theorembalance}` (`main.tex:454`, `\ref{mindiss}`) and its proof
-  (`main.tex:479`, `488`), the `-\int_0^t \frac{\partial H}{\partial t}(c(\tau), \tau)\, d\tau`
-  term from (`main.tex:448`) is omitted. `minimal_dissipation_principle` restores it for
-  time-dependent `H`, while `minimal_dissipation_autonomous` recovers (\ref{mindiss}) when
-  `∂H/∂t = 0`.
-* In `\label{icgap}` (`main.tex:474`), the momentum slot of `\dot{c} - XH(c, t)` prints
+* In Theorem 3.4(b) (Eq. (16), `main.tex:454`) and its proof (`main.tex:479, 488`), the
+  `-\int_0^t \frac{\partial H}{\partial t}(c(\tau), \tau)\, d\tau` term from Eq. (15)
+  (`main.tex:448`) is omitted. `minimal_dissipation_principle` restores it for time-dependent
+  `H`, while `minimal_dissipation_autonomous` recovers Eq. (16) when `∂H/∂t = 0`.
+* In Eq. (17) (`main.tex:474`), the momentum slot of `\dot{c} - XH(c, t)` prints
   `-\dot{p}(\tau) - \frac{\partial H}{\partial q}(c(\tau), \tau)` instead of
   `\dot{p}(\tau) + \frac{\partial H}{\partial q}(c(\tau), \tau)` (`main.tex:471, 478`).
   Formalized faithfully using `dc τ - symplecticGradient B H (c τ) τ` in `infoContentGap`.
+* Bastiani `C¹` regularity (`LocallyConvex.ContDiffBastianiOn 1`), `HasDerivAt`, and
+  `ContinuousOn dc` are made explicit so partial derivatives, chain rules, and integrals are
+  well-defined on locally convex spaces.
 -/
 
 public section
@@ -694,7 +697,7 @@ theorem infoContentGap_eq_zero_of_isDissipativeSolution
     simp [infoContent3_def, infoContent_eq_zero_iff.2 (hpi τ ⟨hτ.1.le, hτ.2.trans htT⟩)]]
   simp
 
-/-- **Principle of minimal information content (Theorem 3.4 (b), `\ref{minimalinfo}`)**:
+/-- **Principle of minimal information content (Theorem 3.4 (b), Eq. (18))**:
 for any solution `c` and any comparison curve `c'`, `G(c', 0, t) ≥ 0 = G(c, 0, t)`. -/
 theorem minimal_infoContentGap
     [TopologicalSpace Q] [IsTopologicalAddGroup Q] [ContinuousSMul ℝ Q] [T2Space Q]
@@ -708,7 +711,7 @@ theorem minimal_infoContentGap
   rw [infoContentGap_eq_zero_of_isDissipativeSolution hdc hsol htT]
   exact infoContentGap_nonneg B H π c' dc' t
 
-/-- **General minimal dissipation principle (Theorem 3.4 (b), `\ref{mindiss}`)**:
+/-- **General minimal dissipation principle (Theorem 3.4 (b), Eq. (16))**:
 for any solution `c` and admissible `C¹` curve `c'` with `c'(0) = c(0)` and `0 ≤ t ≤ T`,
 `Diss^π(c', 0, t) + H(c'(t), t) - ∫_0^t ∂H/∂t(c', τ) ≥
   Diss^π(c, 0, t) + H(c(t), t) - ∫_0^t ∂H/∂t(c, τ)`. -/
@@ -745,7 +748,7 @@ theorem minimal_dissipation_principle
     congr 1; rw [← EReal.coe_sub, ← EReal.coe_add, EReal.coe_eq_coe_iff]; ring
   rw [hcollapse, hc0] at hadd; rwa [hcollapse] at hadd
 
-/-- **Autonomous minimal dissipation principle (`\ref{mindiss}` verbatim)**:
+/-- **Autonomous minimal dissipation principle (Theorem 3.4 (b), Eq. (16) verbatim)**:
 when `∂H/∂t = 0` along `c` and `c'`, `Diss^π(c, 0, t) + H(c(t), t) ≤
   Diss^π(c', 0, t) + H(c'(t), t)`. -/
 theorem minimal_dissipation_autonomous

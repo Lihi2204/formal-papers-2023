@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2307_16224.SplittingISI
 
 This module formalizes the foundational IFI/IC/strongly-IFI definitions, heredity lemmas, and
 $p^2$-bounded classification machinery from Sections 1 and 2 of Chekhlov and Danchev
-(`arXiv:2307.16224`):
+(`arXiv:2307.16224v1`):
 
 - Section 1 counterexample (`exists_isIC_and_not_isStronglyIC`) and strongly-ISI dichotomy
   (`IsStronglyISI.isAddPGroup_or_isHomogeneous`).
@@ -33,16 +33,16 @@ $p^2$-bounded classification machinery from Sections 1 and 2 of Chekhlov and Dan
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Section 1 (p. 3): `exists_isIC_and_not_isStronglyIC`,
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Section 1 (`main.tex:237, 253`): `exists_isIC_and_not_isStronglyIC`,
     `IsStronglyISI.isAddPGroup_or_isHomogeneous`
-  - Section 2, Proposition `\label{tf}`: `isIFI_iff_isStronglyIFI_of_isAddTorsionFree`
-  - Section 2, Lemma `\label{need}`: `IsIFI.of_isFullyInvariant`,
+  - Section 2, Proposition 2.2 (`main.tex:285-286`): `isIFI_iff_isStronglyIFI_of_isAddTorsionFree`
+  - Section 2, Lemma 2.3 (`main.tex:288-292`): `IsIFI.of_isFullyInvariant`,
     `IsStronglyIFI.of_isFullyInvariant`
-  - Section 2, Proposition (divisible or reduced): `isDivisible_or_isReduced_of_isIFI`
-  - Section 2, Theorem `\label{main}` (bounded-$p^2$ IC/IFI sufficiency and idempotent type):
-    `isIdempotentType_of_isIFI_of_isAddTorsionFree`, `isIC_of_prime_sq_nsmul_eq_zero_of_rank_eq`,
-    `isIFI_of_prime_sq_nsmul_eq_zero_of_rank_eq`
+  - Section 2, Proposition 2.4 (`main.tex:294-295`): `isDivisible_or_isReduced_of_isIFI`
+  - Section 2, Theorem 2.5 (`main.tex:297-313`, bounded-$p^2$ IC/IFI sufficiency and idempotent
+    type): `isIdempotentType_of_isIFI_of_isAddTorsionFree`,
+    `isIC_of_prime_sq_nsmul_eq_zero_of_rank_eq`, `isIFI_of_prime_sq_nsmul_eq_zero_of_rank_eq`
 
 ## Formalization Notes
 
@@ -326,16 +326,18 @@ theorem pGroupRank_directSum.{u, v} {ι : Type u} {G : Type v} [AddCommGroup G] 
     Cardinal.mk_prod, show #κ = pGroupRank p G from b.mk_eq_rank'']
   simp
 
-/-- A group $G$ is *fully transitive* if whenever $h_p^G(x) \le h_p^G(y)$ for all primes $p$,
-there exists an endomorphism $\varphi \in \mathrm{End}(G)$ with $\varphi(x) = y$. -/
+/-- A group $G$ is *fully transitive* if for all non-zero $x \in G$ and $y \in G$ satisfying
+$h_p^G(x) \le h_p^G(y)$ for all primes $p$, there exists an endomorphism
+$\varphi \in \mathrm{End}(G)$ with $\varphi(x) = y$. -/
 @[expose]
 def IsFullyTransitive (G : Type*) [AddCommGroup G] : Prop :=
-  ∀ x y : G, (∀ p : Nat.Primes, pHeight G p.1 x ≤ pHeight G p.1 y) → ∃ φ : G →+ G, φ x = y
+  ∀ x y : G, x ≠ 0 → (∀ p : Nat.Primes, pHeight G p.1 x ≤ pHeight G p.1 y) →
+    ∃ φ : G →+ G, φ x = y
 
 /-- Definitional characterization of `IsFullyTransitive`. -/
 lemma isFullyTransitive_def (G : Type*) [AddCommGroup G] :
     IsFullyTransitive G =
-      (∀ x y : G, (∀ p : Nat.Primes, pHeight G p.1 x ≤ pHeight G p.1 y) →
+      (∀ x y : G, x ≠ 0 → (∀ p : Nat.Primes, pHeight G p.1 x ≤ pHeight G p.1 y) →
         ∃ φ : G →+ G, φ x = y) :=
   rfl
 
@@ -343,9 +345,15 @@ lemma isFullyTransitive_def (G : Type*) [AddCommGroup G] :
 @[simp, grind =]
 theorem isFullyTransitive_iff (G : Type*) [AddCommGroup G] :
     IsFullyTransitive G ↔
-      ∀ x y : G, (∀ p : Nat.Primes, pHeight G p.1 x ≤ pHeight G p.1 y) →
+      ∀ x y : G, x ≠ 0 → (∀ p : Nat.Primes, pHeight G p.1 x ≤ pHeight G p.1 y) →
         ∃ φ : G →+ G, φ x = y :=
   Iff.rfl
+
+/-- Non-vacuity witness: the non-reduced divisible group $\mathbb{Q}$ is fully transitive. -/
+theorem isFullyTransitive_rat : IsFullyTransitive ℚ := fun x y hx _ ↦
+  ⟨{ toFun := fun q ↦ (y / x) * q
+     map_zero' := mul_zero _
+     map_add' := fun a b ↦ mul_add _ a b }, div_mul_cancel₀ y hx⟩
 
 end IntroductoryAndDefinitions
 
@@ -431,7 +439,8 @@ theorem IsIC.congr {G H : Type*} [AddCommGroup G] [AddCommGroup H] (e : G ≃+ H
     (map_addEquiv_ne_top e.symm h2t)
   exact ⟨(e.symm.addSubgroupMap F₁).trans (f.trans (e.symm.addSubgroupMap F₂).symm)⟩
 
-/-- Proposition `\label{tf}`: For a torsion-free group $G$, `IsIFI G ↔ IsStronglyIFI G`. -/
+/-- Proposition 2.2 (`main.tex:285-286`): For a torsion-free group $G$,
+`IsIFI G ↔ IsStronglyIFI G`. -/
 theorem isIFI_iff_isStronglyIFI_of_isAddTorsionFree {G : Type*} [AddCommGroup G]
     [hGtf : IsAddTorsionFree G] :
     IsIFI G ↔ IsStronglyIFI G := by
@@ -496,7 +505,7 @@ private lemma map_subtype_ne_top {G : Type*} [AddCommGroup G] {F : AddSubgroup G
     rcases AddSubgroup.mem_map.mp (htop ▸ trivial : (x : G) ∈ H.map F.subtype) with ⟨y, hy, hyx⟩
     exact (Subtype.ext hyx) ▸ hy
 
-/-- Lemma `\label{need}`(a): A fully invariant subgroup of an IFI-group is an IFI-group. -/
+/-- Lemma 2.3(a) (`main.tex:288`): A fully invariant subgroup of an IFI-group is an IFI-group. -/
 theorem IsIFI.of_isFullyInvariant {G : Type*} [AddCommGroup G] (hG : IsIFI G)
     {F : AddSubgroup G} (hF : IsFullyInvariant F) [Nontrivial F] :
     IsIFI F := by
@@ -507,8 +516,8 @@ theorem IsIFI.of_isFullyInvariant {G : Type*} [AddCommGroup G] (hG : IsIFI G)
     (map_subtype_ne_bot h2b) (map_subtype_ne_top h2t)
   exact ⟨(subgroupMapSubtypeEquiv F H₁).trans (e.trans (subgroupMapSubtypeEquiv F H₂).symm)⟩
 
-/-- Lemma `\label{need}`(b): A fully invariant subgroup of a strongly IFI-group is a strongly
-IFI-group. -/
+/-- Lemma 2.3(b) (`main.tex:290`): A fully invariant subgroup of a strongly IFI-group is a
+strongly IFI-group. -/
 theorem IsStronglyIFI.of_isFullyInvariant {G : Type*} [AddCommGroup G] (hG : IsStronglyIFI G)
     {F : AddSubgroup G} (hF : IsFullyInvariant F) [Nontrivial F] :
     IsStronglyIFI F := by

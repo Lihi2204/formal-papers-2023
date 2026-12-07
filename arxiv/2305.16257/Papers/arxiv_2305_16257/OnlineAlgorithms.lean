@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baojian Zhou, Yifan Sun, Reza Babanezhad,
-   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v1),
+   "Fast Online Node Labeling for Very Large Graphs", arXiv:2305.16257 (v2),
    https://arxiv.org/abs/2305.16257. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Online Algorithms and Theorem 5.1 (`arXiv:2305.16257v1`)
+# Online Algorithms and Theorem 5.1 (`arXiv:2305.16257v2`)
 
 Formalizes Section 3.2 (Algorithm 1 `Relaxation`), Section 5.1 (Theorem 5.1), and Appendix C.1–C.2
 (Algorithm A.2), together with entrywise nonnegativity and trace preservation `tr(M_ε) ≤ tr(M)` for
-Kernel 3 and Kernel 4 approximations of Zhou, Sun, and Babanezhad (`arXiv:2305.16257v1`) under
+Kernel 3 and Kernel 4 approximations of Zhou, Sun, and Babanezhad (`arXiv:2305.16257v2`) under
 standard Lean axioms.
 
 ## Main declarations

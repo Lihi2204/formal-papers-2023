@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Reimplementing Mizar in
-   Rust", arXiv:2304.08391, https://arxiv.org/abs/2304.08391. Original paper copyright (c) 2023
+   Rust", arXiv:2304.08391v1, https://arxiv.org/abs/2304.08391. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 # Mizar Soundness Bugs: Exhibits 3, 4, and 5 (Flex-And Bugs & Non-Existent Attributes)
 
 This module formalizes Sections 5.3, 5.4, and 5.5 of Mario Carneiro, *Reimplementing Mizar in Rust*
-(`arXiv:2304.08391`, `main.tex:502-575`):
+(`arXiv:2304.08391v1`, `main.tex:502-575`):
 
 1. **Exhibit 3 — Flex-and unfolding (`main.tex:502-516`)**:
    - Models Mizar's internal forall-expansion of flex-and
@@ -78,21 +78,23 @@ universe u
 public def natCoreModel : CoreModel ℕ where
   defaultVal := 0
   ofNat := id
-  leNat := fun x y ↦ x ≤ y
+  leNat := { p | p.1 ≤ p.2 }
   funInterp := fun _ id args ↦
     match id, args with
     | 0, [x, y] => x + y
     | _, _ => 0
-  predInterp := fun _ id args ↦
-    match id, args with
-    | 0, [x, y] => x = y
-    | 1, [x, y] => x ≤ y
-    | _, _ => False
-  attrInterp := fun _ _ _ ↦ False
-  baseTypeInterp := fun _ id _ _ ↦
-    match id with
-    | 0 => True
-    | _ => False
+  predInterp := fun _ id ↦
+    { args |
+      match id, args with
+      | 0, [x, y] => x = y
+      | 1, [x, y] => x ≤ y
+      | _, _ => False }
+  attrInterp := fun _ _ ↦ ∅
+  baseTypeInterp := fun _ id _ ↦
+    { _x |
+      match id with
+      | 0 => True
+      | _ => False }
   fraenkelOp := fun _ ↦ 0
 
 /-- Empty evaluation environment on `ℕ`. -/
@@ -132,11 +134,11 @@ private theorem natCoreModel_add (k : FunctorKind) (x y : ℕ) :
 
 @[simp]
 private theorem natCoreModel_eq (k : PredKind) (x y : ℕ) :
-    natCoreModel.predInterp k 0 [x, y] ↔ x = y := Iff.rfl
+    [x, y] ∈ natCoreModel.predInterp k 0 ↔ x = y := Iff.rfl
 
 @[simp]
 private theorem natCoreModel_le (k : PredKind) (x y : ℕ) :
-    natCoreModel.predInterp k 1 [x, y] ↔ x ≤ y := Iff.rfl
+    [x, y] ∈ natCoreModel.predInterp k 1 ↔ x ≤ y := Iff.rfl
 
 @[simp]
 private theorem natCoreModel_natMode (ρ : Env ℕ) (x : ℕ) :
@@ -279,7 +281,7 @@ public theorem exhibit3_soundUnfold_sound (a b : ℕ) (hab : a ≤ b) (φ : Form
           evalFormula natCoreModel (natEmptyEnv.pushBound i) φ := by
       intro i
       rw [evalFormula_instBound0 natCoreModel natEmptyEnv rfl (.numeral i)
-        (termNoBound_numeral i)]
+        (termNoFreeBound_numeral i)]
       simp only [evalTerm_numeral, natCoreModel_ofNat]
       rw [evalFormula_mkNeg, evalFormula_conj, hdrop, evalFormulas_flattenConjList,
         evalFormulas_cons, evalFormulas_nil, and_true, evalFormula_mkNeg, not_not]
@@ -504,5 +506,170 @@ public theorem exhibit5_guarded_requires_boole (env : ReqEnv) :
   by_cases h : env.emptyAttrReq = 0
   · simp [guardedStep2AddNonEmpty, guardedStep3FindsNonEmpty, AllAttrIdsValid, h]
   · simp [guardedStep2AddNonEmpty, guardedStep3FindsNonEmpty, AllAttrIdsValid, h]
+
+/-! ### Full Exhibit 5 requirement-table and equalizer-state model (`main.tex:554-574`) -/
+
+/-- Mizar requirement index table (`.ere`, `main.tex:362, 572`): `0` denotes an unloaded
+requirement; any nonzero value is the constructor/attribute index in the current article. -/
+@[ext]
+public structure MizarReqTable : Type where
+  /-- `HIDDEN` membership relation `∈` (`0` = unavailable). -/
+  memPred : ℕ
+  /-- `SUBSET` mode `Element of` (`0` = unavailable). -/
+  elementOfMode : ℕ
+  /-- `SUBSET` functor `bool B` (`\mathcal{P}(B)`, `0` = unavailable). -/
+  powersetFun : ℕ
+  /-- `BOOLE` attribute `empty` (`0` = unavailable). -/
+  emptyAttr : ℕ
+  deriving DecidableEq, Repr
+
+/-- The `environ` of Exhibit 5 (`main.tex:554-559`): `HIDDEN` (`memPred = 2`) and `SUBSET`
+(`elementOfMode = 1`, `powersetFun = 3`) are loaded, while `BOOLE` (`emptyAttr = 0`) is NOT. -/
+@[expose]
+public def subsetOnlyReqTable : MizarReqTable where
+  memPred := 2
+  elementOfMode := 1
+  powersetFun := 3
+  emptyAttr := 0
+
+/-- Equalizer state over equivalence classes `0..2` (`x`, `A`, `B`, `main.tex:564-568`), tracking
+membership facts `(lhs, rhs) ∈ memFacts`, negated membership `(lhs, rhs) ∈ notMemFacts`,
+`Element of bool B` typings `(term, base) ∈ elemPowersetFacts`, `Element of B` typings
+`(term, base) ∈ elemFacts`, and per-class signed attribute clusters `(pol, attrId)`. -/
+@[ext]
+public structure EqualizerState : Type where
+  /-- Positive membership facts `(x, A)` representing `x ∈ A`. -/
+  memFacts : List (ℕ × ℕ)
+  /-- Negated membership facts `(x, B)` representing `x ∉ B`. -/
+  notMemFacts : List (ℕ × ℕ)
+  /-- Typing facts `(A, B)` representing `A : Element of bool B`. -/
+  elemPowersetFacts : List (ℕ × ℕ)
+  /-- Typing facts `(x, B)` representing `x : Element of B`. -/
+  elemFacts : List (ℕ × ℕ)
+  /-- Per-equivalence-class signed attribute cluster `(pol, attrId)`. -/
+  clusters : ℕ → List (Bool × ℕ)
+
+/-- Initial negated-goal equalizer state of Exhibit 5 (`main.tex:565`) for terms
+`x = 0`, `A = 1`, `B = 2`: `A : Element of bool B`, `x ∈ A`, and `x ∉ B`. -/
+@[expose]
+public def exhibit5InitialState : EqualizerState where
+  memFacts := [(0, 1)]
+  notMemFacts := [(0, 2)]
+  elemPowersetFacts := [(1, 2)]
+  elemFacts := []
+  clusters := fun _ ↦ []
+
+/-- Cluster validity invariant across all equivalence classes in an `EqualizerState`: every
+recorded attribute has a nonzero identifier (`main.tex:572`). -/
+public def EqualizerState.ClustersValid (st : EqualizerState) : Prop :=
+  ∀ c, AllAttrIdsValid (st.clusters c)
+
+/-- Unfolding lemma for `EqualizerState.ClustersValid`. -/
+public theorem EqualizerState.clustersValid_iff (st : EqualizerState) :
+    st.ClustersValid ↔ ∀ c, AllAttrIdsValid (st.clusters c) := by rfl
+
+/-- Attach signed attribute `(pol, attrId)` to equivalence class `target` in an `EqualizerState`. -/
+@[expose]
+public def EqualizerState.addAttr (st : EqualizerState) (target : ℕ) (a : Bool × ℕ) :
+    EqualizerState :=
+  { st with clusters := fun c ↦ if c = target then a :: st.clusters c else st.clusters c }
+
+/-- Add typing fact `(x, B)` (`x : Element of B`) to an `EqualizerState`. -/
+@[expose]
+public def EqualizerState.addElem (st : EqualizerState) (x B : ℕ) : EqualizerState :=
+  { st with elemFacts := (x, B) :: st.elemFacts }
+
+/-- Step 2 of Exhibit 5 (`main.tex:566, 572`): if `A : Element of bool B` and `x ∈ A` and
+`SUBSET`/`HIDDEN` requirements are active, derives `x : Element of B` and (buggily omitting
+`req.emptyAttr ≠ 0`) attaches `(false, req.emptyAttr)` (`¬empty`) to `B`'s cluster. -/
+@[expose]
+public def step2InferBuggy (req : MizarReqTable) (st : EqualizerState)
+    (x A B : ℕ) : EqualizerState :=
+  if req.memPred ≠ 0 ∧ req.elementOfMode ≠ 0 ∧ req.powersetFun ≠ 0 ∧
+      (A, B) ∈ st.elemPowersetFacts ∧ (x, A) ∈ st.memFacts then
+    (st.addElem x B).addAttr B (false, req.emptyAttr)
+  else st
+
+/-- Guarded Step 2 (`main.tex:572`): checks `req.emptyAttr ≠ 0` before attaching `(false,
+req.emptyAttr)` to `B`'s cluster, while still recording `x : Element of B`. -/
+@[expose]
+public def step2InferGuarded (req : MizarReqTable) (st : EqualizerState)
+    (x A B : ℕ) : EqualizerState :=
+  if req.memPred ≠ 0 ∧ req.elementOfMode ≠ 0 ∧ req.powersetFun ≠ 0 ∧
+      (A, B) ∈ st.elemPowersetFacts ∧ (x, A) ∈ st.memFacts then
+    let st' := st.addElem x B
+    if req.emptyAttr ≠ 0 then st'.addAttr B (false, req.emptyAttr) else st'
+  else st
+
+/-- Step 3 of Exhibit 5 (`main.tex:567, 572`): checks `x ∉ B`, `x : Element of B`, and (buggily
+omitting `req.emptyAttr ≠ 0`) checks whether `(false, req.emptyAttr)` is in `B`'s cluster. -/
+@[expose]
+public def step3RefuteBuggy (req : MizarReqTable) (st : EqualizerState)
+    (x B : ℕ) : Bool :=
+  decide (req.memPred ≠ 0 ∧ req.elementOfMode ≠ 0 ∧
+    (x, B) ∈ st.notMemFacts ∧ (x, B) ∈ st.elemFacts ∧
+    (false, req.emptyAttr) ∈ st.clusters B)
+
+/-- Guarded Step 3 (`main.tex:572`): requires `req.emptyAttr ≠ 0` before interpreting
+`(false, req.emptyAttr)` in `B`'s cluster as `B is not empty`. -/
+@[expose]
+public def step3RefuteGuarded (req : MizarReqTable) (st : EqualizerState)
+    (x B : ℕ) : Bool :=
+  decide (req.memPred ≠ 0 ∧ req.elementOfMode ≠ 0 ∧ req.emptyAttr ≠ 0 ∧
+    (x, B) ∈ st.notMemFacts ∧ (x, B) ∈ st.elemFacts ∧
+    (false, req.emptyAttr) ∈ st.clusters B)
+
+/-- **Full Exhibit 5 double-bug cancellation (`main.tex:564-574`)**:
+under `subsetOnlyReqTable` (`BOOLE` absent, `emptyAttr = 0`), buggy Step 2 injects the invalid
+attribute id `0` into `B`'s cluster on `exhibit5InitialState` (violating `ClustersValid`), yet
+buggy Step 3 omits the same `emptyAttr ≠ 0` guard and still refutes the goal. -/
+public theorem exhibit5_full_double_bug_cancellation :
+    let st1 := step2InferBuggy subsetOnlyReqTable exhibit5InitialState 0 1 2
+    ¬ st1.ClustersValid ∧ step3RefuteBuggy subsetOnlyReqTable st1 0 2 = true := by
+  intro st1
+  constructor
+  · intro hvalid
+    have hB := hvalid 2 (false, 0) (by
+      simp [st1, step2InferBuggy, subsetOnlyReqTable, exhibit5InitialState,
+        EqualizerState.addAttr, EqualizerState.addElem])
+    exact hB rfl
+  · simp [step3RefuteBuggy, st1, step2InferBuggy, subsetOnlyReqTable, exhibit5InitialState,
+      EqualizerState.addAttr, EqualizerState.addElem]
+
+/-- **Full Exhibit 5 guarded behavior (`main.tex:572-574`)**:
+for any requirement table with `HIDDEN` (`memPred ≠ 0`) and `SUBSET` (`elementOfMode ≠ 0`,
+`powersetFun ≠ 0`), guarded Step 2 preserves `ClustersValid`, and guarded Step 3 refutes
+`exhibit5InitialState` if and only if `BOOLE` (`emptyAttr ≠ 0`) is loaded. -/
+public theorem exhibit5_full_guarded_requires_boole (req : MizarReqTable)
+    (hmem : req.memPred ≠ 0) (helem : req.elementOfMode ≠ 0) (hpow : req.powersetFun ≠ 0) :
+    let st1 := step2InferGuarded req exhibit5InitialState 0 1 2
+    st1.ClustersValid ∧
+      (step3RefuteGuarded req st1 0 2 = true ↔ req.emptyAttr ≠ 0) := by
+  intro st1
+  have hst1 : st1 =
+      (let st' := exhibit5InitialState.addElem 0 2
+      if req.emptyAttr ≠ 0 then st'.addAttr 2 (false, req.emptyAttr) else st') := by
+    simp [st1, step2InferGuarded, hmem, helem, hpow, exhibit5InitialState]
+  by_cases hboole : req.emptyAttr = 0
+  · refine ⟨?_, ?_⟩
+    · intro c a ha
+      rw [hst1] at ha
+      simp [hboole, EqualizerState.addElem, exhibit5InitialState] at ha
+    · rw [hst1]
+      simp [step3RefuteGuarded, hboole]
+  · refine ⟨?_, ?_⟩
+    · intro c a ha
+      rw [hst1] at ha
+      simp only [ne_eq, hboole, not_false_eq_true, ↓reduceIte, EqualizerState.addAttr,
+        EqualizerState.addElem, exhibit5InitialState] at ha
+      by_cases hc : c = 2
+      · subst hc
+        simp only [↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at ha
+        subst ha
+        exact hboole
+      · simp [hc] at ha
+    · rw [hst1]
+      simp [step3RefuteGuarded, hmem, helem, hboole, EqualizerState.addAttr,
+        EqualizerState.addElem, exhibit5InitialState]
 
 end Papers.arxiv_2304_08391

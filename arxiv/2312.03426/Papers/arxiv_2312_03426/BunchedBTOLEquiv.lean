@@ -20,7 +20,7 @@ import Mathlib.Data.Set.Finite.Basic
 
 This module proves that the `BTOL` translation into repaired `GBI` (`BunchedBTOLDefs.lean`)
 respects `LBI` structural bunch equivalence `BunchEquiv` (supporting the structural equivalence,
-weakening, and contraction steps of Theorem `\label{thm:BI-TranslationThm-BTOL}` in
+weakening, and contraction steps of Theorem `thm:BI-TranslationThm-BTOL` in
 `BunchedTranslation.lean`):
 
 - The hole-context well-formedness invariant `HoleCtx μ S` and its preservation under context
@@ -39,7 +39,7 @@ weakening, and contraction steps of Theorem `\label{thm:BI-TranslationThm-BTOL}`
 
 ## Source correspondence
 
-- `main.tex` (`\label{thm:BI-TranslationThm-BTOL}`, lines 3866–3876): `HoleCtx`,
+- `main_BSL.tex` (§3.6, lines 4152–4158): `HoleCtx`,
   `btolBunch_equiv_holeCtx`, `btol_equiv_iff`.
 
 ## Formalization Notes

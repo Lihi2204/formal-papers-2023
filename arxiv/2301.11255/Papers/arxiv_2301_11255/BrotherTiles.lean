@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -25,8 +25,8 @@ import Papers.arxiv_2301_11255.Mean
 /-!
 # Constructing Independent Brother Tiles with Property $(\star)$
 
-Formalizes Section 7 and Theorem 1.11 of Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
-*Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis
+Formalizes Section 7 and Theorem 1.9 of Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
+*Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis
 2024:13): avoiding finitely many lower-dimensional affine subspaces inside a finite-index
 subgroup of $\mathbb{Z}^d$, shifting tiles by stabilizer elements, projecting perturbed spans
 into $\mathbb{R}^d / W$ with maximal dimension, and constructing $(d - 1)$ brother tiles
@@ -45,21 +45,21 @@ sharing a periodic co-tile with both independence and property $(\star)$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- **Section 1**: `\label{thm:brother_tiles}` (`exists_brother_tiles`).
-- **Section 7**: `\label{lem:lower_dim_subspaces}`
-  (`infinite_finiteIndex_sdiff_affineSubspaces`, `exists_mem_finiteIndex_notMem_affineSubspaces`),
-  `\label{lem:constructing_brothers}` (`shiftedTile`, `isCoTile_shiftedTile`,
-  `isCoTile_image_add_of_stabilizer`), `\label{def:V_W}` (`projectedSpan`),
-  `\label{lem:forcing_hyperplane_property}` (`exists_forcing_hyperplane_map`), and the proof of
-  `\label{thm:brother_tiles}` (`exists_brother_tiles`).
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- **Section 1**: Theorem 1.9 (`main.tex:332-340`, `exists_brother_tiles`).
+- **Section 7**: Lemma 7.1 (`main.tex:1196-1201`,
+  `infinite_finiteIndex_sdiff_affineSubspaces`, `exists_mem_finiteIndex_notMem_affineSubspaces`),
+  Lemma 7.2 (`main.tex:1204-1220`, `shiftedTile`, `isCoTile_shiftedTile`,
+  `isCoTile_image_add_of_stabilizer`), Definition 7.3 (`main.tex:1225-1227`, `projectedSpan`),
+  Lemma 7.4 (`main.tex:1229-1261`, `exists_forcing_hyperplane_map`), and the proof of
+  Theorem 1.9 (`main.tex:1263-1316`, `exists_brother_tiles`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11255
 
@@ -242,10 +242,10 @@ variable {Γ : Type*}
 `f v`. -/
 def shiftedTile [Add Γ] (F : Set Γ) (f : Γ → Γ) : Set Γ := (fun v ↦ v + f v) '' F
 theorem shiftedTile_def [Add Γ] (F : Set Γ) (f : Γ → Γ) :
-    shiftedTile F f = (fun v ↦ v + f v) '' F := rfl
+    shiftedTile F f = (fun v ↦ v + f v) '' F := by rfl
 @[simp, grind =]
 theorem mem_shiftedTile_iff [Add Γ] {F : Set Γ} {f : Γ → Γ} {u : Γ} :
-    u ∈ shiftedTile F f ↔ ∃ v ∈ F, v + f v = u := Iff.rfl
+    u ∈ shiftedTile F f ↔ ∃ v ∈ F, v + f v = u := by exact Iff.rfl
 
 variable [AddCommGroup Γ]
 
@@ -322,7 +322,7 @@ theorem projectedSpan_def {d m : ℕ} (T : Fin m → Fin d → ℤ) (g : Fin m �
     (J : Finset (Fin m)) (W : Submodule ℝ (Fin d → ℝ)) :
     projectedSpan T g J W = Submodule.map W.mkQ
       (Submodule.span ℝ ((fun j : Fin m ↦ fun k : Fin d ↦ ((T j k + g j k : ℤ) : ℝ)) ''
-        (J : Set (Fin m)))) := rfl
+        (J : Set (Fin m)))) := by rfl
 
 theorem projectedSpan_eq_span_image {d m : ℕ} (T : Fin m → Fin d → ℤ) (g : Fin m → Fin d → ℤ)
     (J : Finset (Fin m)) (W : Submodule ℝ (Fin d → ℝ)) :
@@ -479,7 +479,7 @@ theorem exists_forcing_hyperplane_map {d m : ℕ} (T : Fin m → Fin d → ℤ)
 
 end ProjectedSpanAndForcing
 
-/-! ### 4. Constructing independent brother tiles with property `(⋆)` (Theorem 1.11) -/
+/-! ### 4. Constructing independent brother tiles with property `(⋆)` (Theorem 1.9) -/
 
 section BrotherTiles
 

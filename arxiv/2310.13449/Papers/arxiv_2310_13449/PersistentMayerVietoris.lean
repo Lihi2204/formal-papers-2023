@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiquan Ren, "Differential Calculus on
    Hypergraphs and Mayer-Vietoris Sequences for the Constrained Persistent Homology",
-   arXiv:2310.13449 (v1, arXiv:2310.13449v1), https://arxiv.org/abs/2310.13449. Original paper
+   arXiv:2310.13449 (v1, arXiv:2310.13449v2), https://arxiv.org/abs/2310.13449. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ public import Papers.arxiv_2310_13449.HypergraphMayerVietoris
 
 Formalization of Section 5 (`\label{s88908}`, lines 1974–2151) and Section 6.3 (`\label{s5}`,
 lines 2307–2370) of Shiquan Ren, *Differential Calculus on Hypergraphs and Mayer-Vietoris
-Sequences for the Constrained Persistent Homology* (`arXiv:2310.13449v1`). All results are proved
+Sequences for the Constrained Persistent Homology* (`arXiv:2310.13449v2`). All results are proved
 under standard Lean axioms.
 
 ## Main declarations

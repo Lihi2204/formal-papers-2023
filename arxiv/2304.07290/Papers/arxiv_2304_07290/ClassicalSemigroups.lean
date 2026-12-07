@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melanija Mitrovic, Mahouton Norbert
    Hounkonnou, Paula Catarino, "Constructive semigroups with apartness -- a state of the art",
-   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v1. Original paper copyright (c) 2023 the
+   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,16 +33,16 @@ and Catarino, *Constructive semigroups with apartness -- a state of the art* (`a
 * `IsMulLeftCompat`, `IsMulRightCompat`, `IsMulCompat`, `lemma_ch_msart_3_l1`: left, right, and
   two-sided multiplicative compatibility of binary relations and their equivalence for quasiorders.
 * `conOfSetoid`, `conToSetRel`, `thm_sth21`, `conMulLift`, `conKerLift`, `thm_sth2_n_i`,
-  `thm_sth2_n_i_equiv`, `thm_sth2_n_ii`: quotient semigroups and the first and second isomorphism
+  `sth2nEquiv`, `thm_sth2_n_ii`: quotient semigroups and the first and second isomorphism
   theorems for semigroups.
 * `IsQuasiorderedSemigroup`, `IsOrderedSemigroup`, `birkhoffCon`, `birkhoffConOrderRel`,
   `birkhoffConOrderBijection`, `lemma_msart_3_bl`: quasiordered and ordered semigroups and
   Birkhoff's lemma for semigroups.
-* `kerConOrderRel`, `kerConOrderBijection`, `thm_d_msart_3_11_i`, `thm_d_msart_3_11_range_mulEquiv`,
-  `thm_d_msart_3_11_range_orderBijection`, `thm_d_msart_3_11_ii`,
-  `thm_d_msart_3_11_iii_orderBijection`, `thm_d_msart_3_11_iii`: the first isomorphism theorem for
+* `kerConOrderRel`, `kerConOrderBijection`, `thm_d_msart_3_11_i`, `dMsart311RangeMulEquiv`,
+  `dMsart311RangeOrderBijection`, `thm_d_msart_3_11_ii`,
+  `dMsart311OrderBijection`, `thm_d_msart_3_11_iii`: the first isomorphism theorem for
   ordered semigroups.
-* `thm_d_msart_3_111_i`, `thm_d_msart_3_111_lift`, `thm_d_msart_3_111_isotone`,
+* `thm_d_msart_3_111_i`, `dMsart3111Lift`, `thm_d_msart_3_111_isotone`,
   `thm_d_msart_3_111_unique`, `thm_d_msart_3_111_injective_iff`, `thm_d_msart_3_111_repaired`:
   repaired second isomorphism theorem for ordered semigroups.
 
@@ -52,7 +52,7 @@ and Catarino, *Constructive semigroups with apartness -- a state of the art* (`a
   `thm_cayley_group`, `thm_cayley_semigroup`.
 * Section 2.2.2 (`ch-msa-222`, lines 804–855; Appendix lines 2883–2919): `IsMulLeftCompat`,
   `IsMulRightCompat`, `IsMulCompat`, `lemma_ch_msart_3_l1` (`ch-msart-3-l1`), `thm_sth21`
-  (`sth21`), `thm_sth2_n_i`, `thm_sth2_n_i_equiv`, `thm_sth2_n_ii` (`sth2-n`).
+  (`sth21`), `thm_sth2_n_i`, `sth2nEquiv`, `thm_sth2_n_ii` (`sth2-n`).
 * Section 2.2.4 (`ch-msa-224`, lines 860–932; Appendix lines 2921–2948):
   `IsQuasiorderedSemigroup`, `IsOrderedSemigroup`, `birkhoffCon`, `lemma_msart_3_bl`
   (`msart-3-bl`), `thm_d_msart_3_11_i`–`thm_d_msart_3_11_iii` (`d-msart-3-11`),
@@ -67,7 +67,7 @@ and Catarino, *Constructive semigroups with apartness -- a state of the art* (`a
   factorization together with the exact injectivity criterion `Con.ker f ≤ birkhoffCon ρ hρ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07290
 
@@ -81,7 +81,7 @@ universe u
 
 /-- Explicit monoid structure on homogeneous binary relations `SetRel X X` under relational
 composition `SetRel.comp` with identity `SetRel.id`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def relMonoid (X : Type*) : Monoid (SetRel X X) where
   mul := SetRel.comp
   mul_assoc := SetRel.comp_assoc
@@ -103,6 +103,7 @@ theorem prop_ch_msa_200 (X : Type*) :
    fun ρ ↦ (relMonoid X).mul_one ρ⟩
 
 /-- Left regular representation `a ↦ (x ↦ a * x)` of a group `G` into `Equiv.Perm G`. -/
+@[expose]
 def cayleyGroupHom (G : Type*) [Group G] : G →* Equiv.Perm G where
   toFun := Equiv.mulLeft
   map_one' := Equiv.mulLeft_one
@@ -128,6 +129,7 @@ theorem thm_cayley_group (G : Type u) [Group G] :
 
 /-- Left regular representation `a ↦ (x ↦ (a : WithOne S) * x)` of a semigroup `S` into
 `Function.End (WithOne S)`. -/
+@[expose]
 def cayleySemigroupHom (S : Type*) [Semigroup S] : S →ₙ* Function.End (WithOne S) where
   toFun a := fun x ↦ (a : WithOne S) * x
   map_mul' a b := by
@@ -184,6 +186,7 @@ theorem isMulRightCompat_iff [Mul S] (ρ : SetRel S S) :
 
 /-- Two-sided compatibility of `ρ : SetRel S S` with multiplication:
 `(x, y) ∈ ρ → (s, t) ∈ ρ → (x * s, y * t) ∈ ρ`. -/
+@[expose]
 def IsMulCompat [Mul S] (ρ : SetRel S S) : Prop :=
   ∀ ⦃x y s t : S⦄, (x, y) ∈ ρ → (s, t) ∈ ρ → (x * s, y * t) ∈ ρ
 
@@ -219,6 +222,7 @@ theorem lemma_ch_msart_3_l1 [Mul S] (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·
    fun ⟨hl, hr⟩ ↦ isMulCompat_of_left_right hl hr⟩
 
 /-- Builds a `Con S` from a `Setoid S` satisfying multiplicative compatibility. -/
+@[expose]
 def conOfSetoid [Mul S] (ε : Setoid S)
     (h : ∀ ⦃w x y z : S⦄, ε w x → ε y z → ε (w * y) (x * z)) : Con S where
   toSetoid := ε
@@ -269,6 +273,7 @@ theorem thm_sth21 [Semigroup S] (c : Con S) :
 
 /-- Lifts a semigroup homomorphism `f : S →ₙ* T` along a congruence `c : Con S` satisfying
 `c ≤ Con.ker f` to a semigroup homomorphism `c.Quotient →ₙ* T`. -/
+@[expose]
 def conMulLift [Mul S] [Mul T] (c : Con S) (f : S →ₙ* T) (h : c ≤ Con.ker f) :
     c.Quotient →ₙ* T where
   toFun q := Con.liftOn q f fun _ _ hab ↦ h hab
@@ -314,6 +319,7 @@ theorem conMulLift_injective_iff [Mul S] [Mul T] (c : Con S) (f : S →ₙ* T)
 
 /-- The canonical injective semigroup homomorphism `(Con.ker f).Quotient →ₙ* T` factoring
 `f : S →ₙ* T`. -/
+@[expose]
 def conKerLift [Mul S] [Mul T] (f : S →ₙ* T) : (Con.ker f).Quotient →ₙ* T :=
   conMulLift (Con.ker f) f le_rfl
 
@@ -356,14 +362,15 @@ theorem thm_sth2_n_i [Semigroup S] [Semigroup T] (f : S →ₙ* T) :
 
 /-- Isomorphism `(Con.ker f).Quotient ≃* T` induced by a surjective semigroup homomorphism
 `f : S →ₙ* T`. -/
-noncomputable def thm_sth2_n_i_equiv [Semigroup S] [Semigroup T] (f : S →ₙ* T)
+@[expose]
+noncomputable def sth2nEquiv [Semigroup S] [Semigroup T] (f : S →ₙ* T)
     (hf : Function.Surjective f) : (Con.ker f).Quotient ≃* T :=
   MulEquiv.ofBijective (conKerLift f) ((thm_sth2_n_i f).2.2.2.2 hf)
 
 @[simp]
 theorem thm_sth2_n_i_equiv_coe [Semigroup S] [Semigroup T] (f : S →ₙ* T)
     (hf : Function.Surjective f) (x : S) :
-    thm_sth2_n_i_equiv f hf (x : (Con.ker f).Quotient) = f x :=
+    sth2nEquiv f hf (x : (Con.ker f).Quotient) = f x :=
   rfl
 
 /-- Theorem `sth2-n` (ii): if a congruence `c : Con S` satisfies `c ≤ Con.ker f`, then
@@ -399,6 +406,7 @@ theorem isQuasiorderedSemigroup_iff [Semigroup S] (ρ : SetRel S S) :
 
 /-- An ordered semigroup `(S, ·; ρ)` is a semigroup equipped with a compatible partial order
 (reflexive, antisymmetric, transitive, and multiplicatively compatible relation). -/
+@[expose]
 def IsOrderedSemigroup [Semigroup S] (ρ : SetRel S S) : Prop :=
   IsPartialOrder S (· ~[ρ] ·) ∧ IsMulCompat ρ
 
@@ -444,6 +452,7 @@ theorem restrictRel_isOrderedSemigroup [Semigroup T] {σ : SetRel T T}
   ⟨restrictRel_isPartialOrder σ (s : Set T), restrictRel_isMulCompat hσ s⟩
 
 /-- The Birkhoff congruence `ε_ρ = ρ ∩ ρ.inv` associated with a compatible quasiorder `ρ`. -/
+@[expose]
 def birkhoffCon [Mul S] (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
     (hc : IsMulCompat ρ) : Con S :=
   conOfSetoid (birkhoffSetoid ρ) fun {_ _ _ _} h₁ h₂ ↦ by
@@ -462,6 +471,7 @@ theorem birkhoffCon_rel_iff [Mul S] (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·
   birkhoffSetoid_apply ρ
 
 /-- The canonical quotient order `Θ̂_ρ = ρ / ε_ρ` induced on `(birkhoffCon ρ hc).Quotient`. -/
+@[expose]
 def birkhoffConOrderRel [Mul S] (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
     (hc : IsMulCompat ρ) :
     SetRel (birkhoffCon ρ hc).Quotient (birkhoffCon ρ hc).Quotient :=
@@ -482,6 +492,7 @@ theorem mem_birkhoffConOrderRel_mk [Mul S] (ρ : SetRel S S) [IsPreorder S (· ~
 
 /-- Canonical order bijection identifying `((birkhoffCon ρ hc).Quotient, birkhoffConOrderRel ρ hc)`
 with `(Antisymmetrization S (· ~[ρ] ·), birkhoffOrderRel ρ)`. -/
+@[expose]
 def birkhoffConOrderBijection [Mul S] (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
     (hc : IsMulCompat ρ) :
     OrderBijection (birkhoffConOrderRel ρ hc) (birkhoffOrderRel ρ) where
@@ -602,6 +613,7 @@ theorem etaRel_isQuasiorderedSemigroup [Semigroup S] [Semigroup T] (σ : SetRel 
   ⟨thm_d_msart_11_i σ f, etaRel_isMulCompat hσ f⟩
 
 /-- The canonical quotient partial order `Θ_f = η_f / ker f` induced on `(Con.ker f).Quotient`. -/
+@[expose]
 def kerConOrderRel [Mul S] [Mul T] (σ : SetRel T T) (f : S →ₙ* T) :
     SetRel (Con.ker f).Quotient (Con.ker f).Quotient :=
   quotientRelOfInv (Con.ker f).toSetoid (etaRel σ f) (isRelInvariant_ker_etaRel σ f)
@@ -619,6 +631,7 @@ theorem mem_kerConOrderRel_mk [Mul S] [Mul T] (σ : SetRel T T) (f : S →ₙ* T
 
 /-- Canonical order bijection identifying `((Con.ker f).Quotient, kerConOrderRel σ f)` with
 `(Quotient (Setoid.ker f), kerOrderRel σ f)`. -/
+@[expose]
 def kerConOrderBijection [Mul S] [Mul T] (σ : SetRel T T) (f : S →ₙ* T) :
     OrderBijection (kerConOrderRel σ f) (kerOrderRel σ f) where
   toFun q := Quotient.liftOn' q (Quotient.mk (Setoid.ker f)) fun _ _ hab ↦ Quotient.sound hab
@@ -718,7 +731,8 @@ theorem thm_d_msart_3_11_i [Semigroup S] [Semigroup T] (σ : SetRel T T)
 
 /-- Range semigroup isomorphism `(Con.ker f).Quotient ≃* f.srange` in Theorem `d-msart-3-11` (ii).
 -/
-noncomputable def thm_d_msart_3_11_range_mulEquiv [Semigroup S] [Semigroup T]
+@[expose]
+noncomputable def dMsart311RangeMulEquiv [Semigroup S] [Semigroup T]
     (f : S →ₙ* T) : (Con.ker f).Quotient ≃* f.srange :=
   MulEquiv.ofBijective
     ((conKerLift f).codRestrict f.srange fun q ↦
@@ -729,15 +743,16 @@ noncomputable def thm_d_msart_3_11_range_mulEquiv [Semigroup S] [Semigroup T]
 @[simp]
 theorem thm_d_msart_3_11_range_mulEquiv_coe [Semigroup S] [Semigroup T] (f : S →ₙ* T)
     (x : S) :
-    (thm_d_msart_3_11_range_mulEquiv f (x : (Con.ker f).Quotient) : T) = f x :=
+    (dMsart311RangeMulEquiv f (x : (Con.ker f).Quotient) : T) = f x :=
   rfl
 
 /-- Range order bijection `OrderBijection (kerConOrderRel σ f) (restrictRel σ (f.srange : Set T))`
 in Theorem `d-msart-3-11` (ii). -/
-noncomputable def thm_d_msart_3_11_range_orderBijection [Semigroup S] [Semigroup T]
+@[expose]
+noncomputable def dMsart311RangeOrderBijection [Semigroup S] [Semigroup T]
     (σ : SetRel T T) (f : S →ₙ* T) :
     OrderBijection (kerConOrderRel σ f) (restrictRel σ (f.srange : Set T)) where
-  toEquiv := (thm_d_msart_3_11_range_mulEquiv f).toEquiv
+  toEquiv := (dMsart311RangeMulEquiv f).toEquiv
   map_rel_iff' {q₁ q₂} := by
     induction q₁ using Con.induction_on with
     | _ x =>
@@ -748,13 +763,13 @@ noncomputable def thm_d_msart_3_11_range_orderBijection [Semigroup S] [Semigroup
 
 theorem thm_d_msart_3_11_range_orderBijection_coe [Semigroup S] [Semigroup T]
     (σ : SetRel T T) (f : S →ₙ* T) (x : S) :
-    (thm_d_msart_3_11_range_orderBijection σ f (x : (Con.ker f).Quotient) : T) = f x :=
+    (dMsart311RangeOrderBijection σ f (x : (Con.ker f).Quotient) : T) = f x :=
   rfl
 
 /-- First isomorphism theorem for ordered semigroups, part (ii): `((Con.ker f).Quotient,
 kerConOrderRel σ f)` and the range subsemigroup `(f.srange, restrictRel σ f.srange)` are ordered
 semigroups; `conKerLift f` is the unique isotone semigroup homomorphism factoring `f` through
-`Con.mkMulHom (Con.ker f)`, is injective and reverse isotone, and `thm_d_msart_3_11_range_mulEquiv`
+`Con.mkMulHom (Con.ker f)`, is injective and reverse isotone, and `dMsart311RangeMulEquiv`
 gives an order isomorphism onto `f.srange`. -/
 theorem thm_d_msart_3_11_ii [Semigroup S] [Semigroup T] (σ : SetRel T T)
     [IsPartialOrder T (· ~[σ] ·)] (hσ : IsMulCompat σ) (f : S →ₙ* T) :
@@ -768,7 +783,7 @@ theorem thm_d_msart_3_11_ii [Semigroup S] [Semigroup T] (σ : SetRel T T)
         IsIsotone (kerConOrderRel σ f) σ φ →
           φ.comp (Con.mkMulHom (Con.ker f)) = f → φ = conKerLift f) ∧
       IsRelPreserving (kerConOrderRel σ f) (restrictRel σ (f.srange : Set T))
-        (thm_d_msart_3_11_range_mulEquiv f) := by
+        (dMsart311RangeMulEquiv f) := by
   refine ⟨kerConOrderRel_isOrderedSemigroup σ hσ f,
     restrictRel_isOrderedSemigroup hσ f.srange, conKerLift_injective f, ?_, ?_, rfl,
     fun φ _ hφ ↦ conMulLift_unique (Con.ker f) f le_rfl φ hφ, ?_⟩
@@ -783,14 +798,15 @@ theorem thm_d_msart_3_11_ii [Semigroup S] [Semigroup T] (σ : SetRel T T)
       induction q₂ using Con.induction_on with
       | _ y => exact (mem_kerConOrderRel_coe σ f x y).2 hq
   · intro q₁ q₂
-    exact (thm_d_msart_3_11_range_orderBijection σ f).map_rel_iff
+    exact (dMsart311RangeOrderBijection σ f).map_rel_iff
 
 /-- Surjective order bijection `OrderBijection (kerConOrderRel σ f) σ` in Theorem `d-msart-3-11`
-(iii) whose underlying map is `thm_sth2_n_i_equiv f hf` (agreeing with `conKerLift f`). -/
-noncomputable def thm_d_msart_3_11_iii_orderBijection [Semigroup S] [Semigroup T]
+(iii) whose underlying map is `sth2nEquiv f hf` (agreeing with `conKerLift f`). -/
+@[expose]
+noncomputable def dMsart311OrderBijection [Semigroup S] [Semigroup T]
     (σ : SetRel T T) (f : S →ₙ* T) (hf : Function.Surjective f) :
     OrderBijection (kerConOrderRel σ f) σ where
-  toEquiv := (thm_sth2_n_i_equiv f hf).toEquiv
+  toEquiv := (sth2nEquiv f hf).toEquiv
   map_rel_iff' {q₁ q₂} := by
     induction q₁ using Con.induction_on with
     | _ x =>
@@ -802,12 +818,12 @@ noncomputable def thm_d_msart_3_11_iii_orderBijection [Semigroup S] [Semigroup T
 @[simp]
 theorem thm_d_msart_3_11_iii_orderBijection_coe [Semigroup S] [Semigroup T]
     (σ : SetRel T T) (f : S →ₙ* T) (hf : Function.Surjective f) (x : S) :
-    thm_d_msart_3_11_iii_orderBijection σ f hf (x : (Con.ker f).Quotient) = f x :=
+    dMsart311OrderBijection σ f hf (x : (Con.ker f).Quotient) = f x :=
   rfl
 
 /-- First isomorphism theorem for ordered semigroups, part (iii): when `f : S →ₙ* T` is
 surjective, `((Con.ker f).Quotient, kerConOrderRel σ f)` is an ordered semigroup and
-`conKerLift f` (equivalently `thm_sth2_n_i_equiv f hf`) is a bijective relation-preserving
+`conKerLift f` (equivalently `sth2nEquiv f hf`) is a bijective relation-preserving
 semigroup isomorphism onto `(T, σ)`. -/
 theorem thm_d_msart_3_11_iii [Semigroup S] [Semigroup T] (σ : SetRel T T)
     [IsPartialOrder T (· ~[σ] ·)] (hσ : IsMulCompat σ) (f : S →ₙ* T)
@@ -817,7 +833,7 @@ theorem thm_d_msart_3_11_iii [Semigroup S] [Semigroup T] (σ : SetRel T T)
       IsRelPreserving (kerConOrderRel σ f) σ (conKerLift f) := by
   refine ⟨kerConOrderRel_isOrderedSemigroup σ hσ f, (thm_sth2_n_i f).2.2.2.2 hf, ?_⟩
   intro q₁ q₂
-  exact (thm_d_msart_3_11_iii_orderBijection σ f hf).map_rel_iff
+  exact (dMsart311OrderBijection σ f hf).map_rel_iff
 
 /-- Second isomorphism theorem for ordered semigroups, part (i): if `(S, ρ)` is a quasiordered
 semigroup (or compatible quasiorder), `σ` is antisymmetric on `T`, and `ρ ⊆ etaRel σ f` for
@@ -832,7 +848,8 @@ theorem thm_d_msart_3_111_i [Mul S] [Mul T] (ρ : SetRel S S) [IsPreorder S (· 
 
 /-- Canonical lifted semigroup homomorphism `(birkhoffCon ρ hρ).Quotient →ₙ* T` induced by
 `f : S →ₙ* T` when `ρ ⊆ etaRel σ f` and `σ` is antisymmetric. -/
-def thm_d_msart_3_111_lift [Mul S] [Mul T] (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
+@[expose]
+def dMsart3111Lift [Mul S] [Mul T] (ρ : SetRel S S) [IsPreorder S (· ~[ρ] ·)]
     (hρ : IsMulCompat ρ) (σ : SetRel T T) [Std.Antisymm (· ~[σ] ·)] (f : S →ₙ* T)
     (h : ρ ⊆ etaRel σ f) :
     (birkhoffCon ρ hρ).Quotient →ₙ* T :=
@@ -842,21 +859,21 @@ def thm_d_msart_3_111_lift [Mul S] [Mul T] (ρ : SetRel S S) [IsPreorder S (· ~
 theorem thm_d_msart_3_111_lift_coe [Mul S] [Mul T] (ρ : SetRel S S)
     [IsPreorder S (· ~[ρ] ·)] (hρ : IsMulCompat ρ) (σ : SetRel T T)
     [Std.Antisymm (· ~[σ] ·)] (f : S →ₙ* T) (h : ρ ⊆ etaRel σ f) (x : S) :
-    thm_d_msart_3_111_lift ρ hρ σ f h (x : (birkhoffCon ρ hρ).Quotient) = f x :=
+    dMsart3111Lift ρ hρ σ f h (x : (birkhoffCon ρ hρ).Quotient) = f x :=
   rfl
 
 theorem thm_d_msart_3_111_lift_mk [Mul S] [Mul T] (ρ : SetRel S S)
     [IsPreorder S (· ~[ρ] ·)] (hρ : IsMulCompat ρ) (σ : SetRel T T)
     [Std.Antisymm (· ~[σ] ·)] (f : S →ₙ* T) (h : ρ ⊆ etaRel σ f) (x : S) :
-    thm_d_msart_3_111_lift ρ hρ σ f h (Con.mkMulHom (birkhoffCon ρ hρ) x) = f x :=
+    dMsart3111Lift ρ hρ σ f h (Con.mkMulHom (birkhoffCon ρ hρ) x) = f x :=
   rfl
 
-/-- `thm_d_msart_3_111_lift` is isotone from `((birkhoffCon ρ hρ).Quotient,
+/-- `dMsart3111Lift` is isotone from `((birkhoffCon ρ hρ).Quotient,
 birkhoffConOrderRel ρ hρ)` to `(T, σ)`. -/
 theorem thm_d_msart_3_111_isotone [Mul S] [Mul T] (ρ : SetRel S S)
     [IsPreorder S (· ~[ρ] ·)] (hρ : IsMulCompat ρ) (σ : SetRel T T)
     [Std.Antisymm (· ~[σ] ·)] (f : S →ₙ* T) (h : ρ ⊆ etaRel σ f) :
-    IsIsotone (birkhoffConOrderRel ρ hρ) σ (thm_d_msart_3_111_lift ρ hρ σ f h) := by
+    IsIsotone (birkhoffConOrderRel ρ hρ) σ (dMsart3111Lift ρ hρ σ f h) := by
   intro q₁ q₂ hq
   induction q₁ using Con.induction_on with
   | _ x =>
@@ -872,15 +889,15 @@ theorem thm_d_msart_3_111_unique [Mul S] [Mul T] (ρ : SetRel S S)
     [Std.Antisymm (· ~[σ] ·)] (f : S →ₙ* T) (h : ρ ⊆ etaRel σ f)
     (ψ : (birkhoffCon ρ hρ).Quotient →ₙ* T)
     (hψ : ψ.comp (Con.mkMulHom (birkhoffCon ρ hρ)) = f) :
-    ψ = thm_d_msart_3_111_lift ρ hρ σ f h :=
+    ψ = dMsart3111Lift ρ hρ σ f h :=
   conMulLift_unique (birkhoffCon ρ hρ) f (thm_d_msart_3_111_i ρ hρ σ f h) ψ hψ
 
-/-- Exact injectivity criterion for `thm_d_msart_3_111_lift`: it is injective if and only if
+/-- Exact injectivity criterion for `dMsart3111Lift`: it is injective if and only if
 `Con.ker f ≤ birkhoffCon ρ hρ`. -/
 theorem thm_d_msart_3_111_injective_iff [Mul S] [Mul T] (ρ : SetRel S S)
     [IsPreorder S (· ~[ρ] ·)] (hρ : IsMulCompat ρ) (σ : SetRel T T)
     [Std.Antisymm (· ~[σ] ·)] (f : S →ₙ* T) (h : ρ ⊆ etaRel σ f) :
-    Function.Injective (thm_d_msart_3_111_lift ρ hρ σ f h) ↔
+    Function.Injective (dMsart3111Lift ρ hρ σ f h) ↔
       Con.ker f ≤ birkhoffCon ρ hρ :=
   conMulLift_injective_iff (birkhoffCon ρ hρ) f (thm_d_msart_3_111_i ρ hρ σ f h)
 
@@ -888,7 +905,7 @@ theorem thm_d_msart_3_111_injective_iff [Mul S] [Mul T] (ρ : SetRel S S)
 `ρ` on a semigroup `S`, an ordered set `(T, σ)`, and a semigroup homomorphism `f : S →ₙ* T`
 satisfying `ρ ⊆ etaRel σ f`, we have `birkhoffCon ρ hρ ≤ Con.ker f`,
 `((birkhoffCon ρ hρ).Quotient, birkhoffConOrderRel ρ hρ)` is an ordered semigroup, and
-`thm_d_msart_3_111_lift ρ hρ σ f h` is the unique isotone semigroup homomorphism factoring `f`
+`dMsart3111Lift ρ hρ σ f h` is the unique isotone semigroup homomorphism factoring `f`
 through `Con.mkMulHom (birkhoffCon ρ hρ)`; moreover, it is injective if and only if
 `Con.ker f ≤ birkhoffCon ρ hρ`. -/
 theorem thm_d_msart_3_111_repaired [Semigroup S] [Semigroup T] (ρ : SetRel S S)
@@ -896,13 +913,13 @@ theorem thm_d_msart_3_111_repaired [Semigroup S] [Semigroup T] (ρ : SetRel S S)
     [IsPartialOrder T (· ~[σ] ·)] (f : S →ₙ* T) (h : ρ ⊆ etaRel σ f) :
     birkhoffCon ρ hρ ≤ Con.ker f ∧
       IsOrderedSemigroup (birkhoffConOrderRel ρ hρ) ∧
-      IsIsotone (birkhoffConOrderRel ρ hρ) σ (thm_d_msart_3_111_lift ρ hρ σ f h) ∧
-      (thm_d_msart_3_111_lift ρ hρ σ f h).comp (Con.mkMulHom (birkhoffCon ρ hρ)) = f ∧
+      IsIsotone (birkhoffConOrderRel ρ hρ) σ (dMsart3111Lift ρ hρ σ f h) ∧
+      (dMsart3111Lift ρ hρ σ f h).comp (Con.mkMulHom (birkhoffCon ρ hρ)) = f ∧
       (∀ ψ : (birkhoffCon ρ hρ).Quotient →ₙ* T,
         IsIsotone (birkhoffConOrderRel ρ hρ) σ ψ →
           ψ.comp (Con.mkMulHom (birkhoffCon ρ hρ)) = f →
-            ψ = thm_d_msart_3_111_lift ρ hρ σ f h) ∧
-      (Function.Injective (thm_d_msart_3_111_lift ρ hρ σ f h) ↔
+            ψ = dMsart3111Lift ρ hρ σ f h) ∧
+      (Function.Injective (dMsart3111Lift ρ hρ σ f h) ↔
         Con.ker f ≤ birkhoffCon ρ hρ) :=
   ⟨thm_d_msart_3_111_i ρ hρ σ f h, birkhoffConOrderRel_isOrderedSemigroup ρ hρ,
     thm_d_msart_3_111_isotone ρ hρ σ f h, rfl,

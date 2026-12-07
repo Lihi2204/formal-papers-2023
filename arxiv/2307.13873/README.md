@@ -1,24 +1,26 @@
-# Extended Special Linear Group $ESL_2(\mathbb{F})$ and Matrix Roots (`arXiv:2307.13873v1`)
+# Extended Special Linear Group $ESL_2(\mathbb{F})$ and Matrix Roots (`arXiv:2307.13873v7`)
 
-Lean 4 formalization of **Ruslan Skuratovskii**, *"Extended Special Linear group $ESL_2(\mathbb{F})$ and square roots in matrix groups $SL_2(\mathbb{F})$, $SL_2(\mathbb{Z})$, $ESL_2(\mathbb{F})$, $GL_2(\mathbb{F}_p)$"* (`arXiv:2307.13873v1`, `math.GR`).
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Ruslan Skuratovskii**, *"Extended Special Linear group $ESL_2(\mathbb{F})$ and square roots in matrix groups $SL_2(\mathbb{F})$, $SL_2(\mathbb{Z})$, $ESL_2(\mathbb{F})$, $GL_2(\mathbb{F}_p)$"* (`arXiv:2307.13873v7`, `math.GR`).
 
 ## Source & Attribution
 
 - **Title**: *Extended Special Linear group $ESL_2(\mathbb{F})$ and square roots in matrix groups $SL_2(\mathbb{F})$, $SL_2(\mathbb{Z})$, $ESL_2(\mathbb{F})$, $GL_2(\mathbb{F}_p)$*
 - **Author(s)**: Ruslan Skuratovskii
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2307.13873 (`arXiv:2307.13873v1`); arXiv math.GR (2023)
+- **Source**: https://arxiv.org/abs/2307.13873 (`arXiv:2307.13873v7`); arXiv math.GR (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-The formalization covers the mathematical definitions, subgroup and semidirect-product structures, square-root criteria, explicit formulas, Jordan-block and semisimple classifications, cube-root and general $n$-th root theorems, and all ten worked examples in `main.tex` (`arXiv:2307.13873v1`; noting that the source body title is *"Extended Special Linear group $ESL_2(\mathbb{F})$ and matrix equations in $SL_2(\mathbb{F})$, $SL_2(\mathbb{Z})$, $GL_2(\mathbb{F}_p)$, and $M_2(\mathbb{F}_p)$"*). Six statement discrepancies in the compiled preprint are documented collegially below under `## Formalization Notes`, each paired with a machine-checked counterexample to the literal wording and a machine-checked proof of the repaired statement. Motivating topological prose in Section 2.1 referencing leaf-preserving diffeomorphisms of Morse–Bott foliations is captured through the algebraic matrix groups $\mathcal{G} < ESL_2(\mathbb{Z})$, $O_2(R) \simeq SO_2(R) \rtimes C_2$, and $ESp_2(R) \simeq Sp_2(R) \rtimes C_2$ defined in the text, while the prose-only Section 4 (*Conclusion*) restates earlier results without introducing additional claims.
+The formalization covers the mathematical definitions, subgroup and semidirect-product structures, square-root criteria, explicit formulas, Jordan-block and semisimple classifications, cube-root and general $n$-th root theorems, and all ten worked examples in `main.tex` (`arXiv:2307.13873v7`; noting that the source body title is *"Extended Special Linear group $ESL_2(\mathbb{F})$ and matrix equations in $SL_2(\mathbb{F})$, $SL_2(\mathbb{Z})$, $GL_2(\mathbb{F}_p)$, and $M_2(\mathbb{F}_p)$"*). Six statement discrepancies in the compiled preprint are documented collegially below under `## Formalization Notes`, each paired with a machine-checked counterexample to the literal wording and a machine-checked proof of the repaired statement. Motivating topological prose in Section 2.1 referencing leaf-preserving diffeomorphisms of Morse–Bott foliations is captured through the algebraic matrix groups $\mathcal{G} < ESL_2(\mathbb{Z})$, $O_2(R) \simeq SO_2(R) \rtimes C_2$, and $ESp_2(R) \simeq Sp_2(R) \rtimes C_2$ defined in the text, while the prose-only Section 4 (*Conclusion*) restates earlier results without introducing additional claims.
 
 ## Formalization Notes
 
-Every note below records a statement discrepancy in compiled LaTeX (`main.tex`, `arXiv:2307.13873v1`), paired with a public counterexample theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and the corresponding sharp repaired theorem in `namespace Papers.arxiv_2307_13873`:
+Every note below records a statement discrepancy in compiled LaTeX (`main.tex`, `arXiv:2307.13873v7`), paired with a public counterexample theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and the corresponding sharp repaired theorem in `namespace Papers.arxiv_2307_13873`:
 
 1. **Fourth-Root Formula Denominator Factor (`main.tex:1352-1358`, Corollary 16)**:
    - *Compiled statement*: $\sqrt[4]{A} = \frac{A \pm E \pm \sqrt{\mathrm{tr}\,A \pm 2}}{\pm \sqrt{\pm \sqrt{\mathrm{tr}\,A \pm 2} \pm 2}}$.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasmin Fiedler, Christian Weiß, "Weak
-   Poissonian box correlations of higher order", arXiv:2312.11105 (v1),
+   Poissonian box correlations of higher order", arXiv:2312.11105 (v2),
    https://arxiv.org/abs/2312.11105. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Equivalent formulations of $(k, \beta)$-Poissonian correlations via adjacent-dif
 averages and closed axis-aligned rectangle indicators, the implication from $(k, \beta)$-Poissonian
 correlations to $(k, \beta)$-Poissonian box correlations, and the equivalence of classical
 Poissonian pair correlations with $(2, 1)$-Poissonian correlations from Fiedler and Weiß,
-*"Weak Poissonian box correlations of higher order"* (`arXiv:2312.11105v1`), formalized under
+*"Weak Poissonian box correlations of higher order"* (`arXiv:2312.11105v2`), formalized under
 standard Lean axioms.
 
 ## Main declarations
@@ -45,7 +45,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2312.11105v1`, Sections 1–2):
+* `main.tex` (`arXiv:2312.11105v2`, Sections 1–2):
   - Lines 84–88 and 259: `hasPoissonianPairCorr_iff_hasPoissonianCorr`.
   - `\label{prop:equiv_def_poiss_corr}` (lines 212–251): `hasPoissonianCorr_iff_adj`,
     `hasPoissonianCorr_iff_box`, `tfae_hasPoissonianCorr`.

@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shital Saha and Suchandan Kayal,
 "Copula-based extropy measures, properties and dependence in bivariate distributions",
-arXiv:2311.08061 (v1), https://arxiv.org/abs/2311.08061.
+arXiv:2311.08061 (v2), https://arxiv.org/abs/2311.08061.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import Papers.arxiv_2311_08061.CumCopulaExtropy
 # Dependence Bounds and Concordance-Ordered Characterizations for Copula Extropy
 
 This module formalizes Part I of Section 5 ("Dependence measures") of Saha and Kayal
-(`arXiv:2311.08061v1`), connecting cumulative copula extropy (`CCEx`) and survival copula extropy
+(`arXiv:2311.08061v2`), connecting cumulative copula extropy (`CCEx`) and survival copula extropy
 (`SCEx`) to quadrant dependence (`PQD` / `NQD`), concordance-ordered family characterizations, and
 parametric family evaluations (extended FGM, Cuadras--Augé, and Nelsen polynomial). Rank-correlation
 representations and bounds via `ρ`, `τ`, and `η` are formalized in

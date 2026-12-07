@@ -22,7 +22,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2307.06788v1"
     source_category: "arxiv"
-    arxiv: "2307.06788v1"
+    arxiv: "2307.06788"
+    arxiv_version: "v1"
     doi: "10.1214/24-ecp596"
     venue: "Electronic Communications in Probability"
 

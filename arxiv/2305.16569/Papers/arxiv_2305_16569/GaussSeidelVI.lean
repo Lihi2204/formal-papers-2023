@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jongmin Lee, Ernest K. Ryu, "Accelerating
-   Value Iteration with Anchoring", arXiv:2305.16569 (v1), https://arxiv.org/abs/2305.16569v1.
+   Value Iteration with Anchoring", arXiv:2305.16569 (v2), https://arxiv.org/abs/2305.16569v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Gauss--Seidel Anchored Value Iteration: Contraction, Comparison, and `thm::GS-Anc-VI`
 
 Formalization of Section 6 (`sec::GS-Anc-VI`) and Appendix F (`AnchoredVI.tex:690–733`,
-`1784–1982`) of Lee and Ryu (`arXiv:2305.16569v1`) under standard Lean axioms, covering both
+`1784–1982`) of Lee and Ryu (`arXiv:2305.16569v2`) under standard Lean axioms, covering both
 state-value (`V`) and state-action (`Q`) spaces for arbitrary complete coordinate sweep orderings
 and canonical `Fin n` sweeps (`gaussSeidelFin`).
 
@@ -64,7 +64,7 @@ and canonical `Fin n` sweeps (`gaussSeidelFin`).
 
 ## Source correspondence
 
-- `AnchoredVI.tex` (`arXiv:2305.16569v1`):
+- `AnchoredVI.tex` (`arXiv:2305.16569v2`):
   - `Fact lem::GS` (`L699–L701`, `L1793–L1795`): `fact_GS_opt_V`, `fact_GS_antiOpt_V`,
     `fact_GS_opt_Q`, `fact_GS_antiOpt_Q`, `fact_GS_opt_V_fin`, `fact_GS_antiOpt_V_fin`.
   - `lem::GS-Anc-VIC-H1` (`L1799–L1842`): `lem_GS_Anc_VIC_H1_V`, `lem_GS_Anc_VIC_H1_Q`.

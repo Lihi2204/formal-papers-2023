@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Papers.arxiv_2312_03261.IncompleteGamma.BoundsAndMellin
 /-!
 # Convolution Representation (Proposition 1)
 
-Formalizes Proposition 1 of `arXiv:2312.03261v1`: when `b < 0`, the Mellin kernel
+Formalizes Proposition 1 of `arXiv:2312.03261v2`: when `b < 0`, the Mellin kernel
 `mellinKernelLog a g s u` admits a multiplicative convolution representation with the upper
 incomplete Gamma function against a reciprocal-symmetric analytic kernel `f`, using standard Lean
 axioms.
@@ -48,7 +48,7 @@ axioms.
 
 ## Source correspondence
 
-* `arXiv:2312.03261v1`, Section 2 (Proposition 1, eqs. (13)--(15)).
+* `arXiv:2312.03261v2`, Section 2 (Proposition 1, eqs. (13)--(15)).
 
 ## Formalization notes
 
@@ -570,7 +570,7 @@ theorem prop1Kernel_inv {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a 
   rw [prop1Kernel_def, prop1Kernel_def, log_inv_of_slitPlane hx]
   exact prop1KernelLog_neg hg (Complex.log x)
 
-/-- Two-sided exponential bounds (eq. (15) of `arXiv:2312.03261v1`) for `prop1KernelLog g` on
+/-- Two-sided exponential bounds (eq. (15) of `arXiv:2312.03261v2`) for `prop1KernelLog g` on
 any closed sub-strip `|Im u| ≤ |b| - δ`. -/
 theorem exists_norm_prop1KernelLog_le {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g)
     (hb_neg : b < 0) {ε : ℝ} (hε0 : 0 < ε) (hε : ε < a / 2) {δ : ℝ} (hδ0 : 0 < δ) :
@@ -608,7 +608,7 @@ theorem exists_norm_prop1KernelLog_le {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuzn
   rwa [show -γ * -u.re = (a / 2 - ε) * u.re by dsimp only [γ]; ring] at hneg
 
 /-- Forward Mellin transform of `prop1Kernel g` on `|Re w| < a / 2` (eq. (13) of
-`arXiv:2312.03261v1`). -/
+`arXiv:2312.03261v2`). -/
 theorem hasMellin_prop1Kernel {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g)
     (hb_neg : b < 0) {w : ℂ} (hw : |w.re| < a / 2) :
     HasMellin (fun x : ℝ ↦ prop1Kernel g (x : ℂ)) w (prop1MellinWeight g w) := by
@@ -877,7 +877,7 @@ private lemma analyticOnNhd_prop1_conv_integral {a b : ℝ} {g : ℂ → ℂ}
       (C_t * C_d * Real.exp (γ * (|u₀.re| + δ))))
     hdiff).2).differentiableAt.differentiableWithinAt
 
-/-- **Proposition 1** (`arXiv:2312.03261v1`, eq. (14)) on the universal logarithmic covering strip
+/-- **Proposition 1** (`arXiv:2312.03261v2`, eq. (14)) on the universal logarithmic covering strip
 `|Im u| < |b|` for `Re s > -a` and `b < 0`. -/
 theorem proposition_1_log {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g) (hb_neg : b < 0)
     {s u : ℂ} (hs : -a < s.re) (hu : |u.im| < |b|) :
@@ -980,7 +980,7 @@ theorem proposition_1_log {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel 
   exact eqOn_strip_of_eq_ofReal (abs_pos.mpr hb_neg.ne) hK_an hF_an
     (fun r ↦ by simpa [Real.log_exp] using hIoi (Real.exp_pos r)) u hu
 
-/-- **Proposition 1** (`arXiv:2312.03261v1`, eq. (14)) in principal-branch coordinates on the
+/-- **Proposition 1** (`arXiv:2312.03261v2`, eq. (14)) in principal-branch coordinates on the
 slit sector `x ∈ Complex.slitPlane`, `|arg x| < |b|`. -/
 theorem proposition_1_slitPlane {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g)
     (hb_neg : b < 0) {s x : ℂ} (hs : -a < s.re) (hx : x ∈ Complex.slitPlane)
@@ -1029,7 +1029,7 @@ theorem proposition_1_exists_log {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsov
       simpa [prop1MellinWeight_of_ne_zero g hw0] using hasMellin_prop1KernelLog hg hb_neg hw,
     fun _ _ hs hu ↦ proposition_1_log hg hb_neg hs hu⟩
 
-/-- Existential statement of **Proposition 1** (`arXiv:2312.03261v1`) in principal-branch
+/-- Existential statement of **Proposition 1** (`arXiv:2312.03261v2`) in principal-branch
 coordinates on `{x ∈ Complex.slitPlane | |arg x| < |b|}` (valid for all `b < 0`). -/
 theorem proposition_1_exists {a b : ℝ} {g : ℂ → ℂ} (hg : IsKuznetsovKernel a b g)
     (hb_neg : b < 0) :

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Miller, Alexander K. Y. Tam, Robert
    Marangell, Martin Wechselberger, Bronwyn H. Bradshaw-Hajek, "Analytic shock-fronted solutions
-   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v1),
+   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v2),
    https://arxiv.org/abs/2309.00204. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes Section 3 and the maximum-jump-length result in Section 4 of Miller, Tam,
 Marangell, Wechselberger, and Bradshaw-Hajek, *Analytic shock-fronted solutions to a
-reaction--diffusion equation with negative diffusivity* (`arXiv:2309.00204v1`), under standard Lean
+reaction--diffusion equation with negative diffusivity* (`arXiv:2309.00204v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -46,14 +46,14 @@ axioms.
 
 ## Source correspondence
 
-* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v1`):
+* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v2`):
   - Section 3 (`section:Nonsymmetric_diffusion`): eqs. `equation:Equal_area_condition` and
     `equation:quarticD`, symmetric diffusivity analysis, and Fig. 10 (`figures:quartic_RD`).
   - Section 4 (`section:Discussion`): maximum jump-length comparison.
 
 ## Formalization Notes
 
-In Section 3 (`arXiv:2309.00204v1`), the converse claiming that `Φ'`-continuity implies the
+In Section 3 (`arXiv:2309.00204v2`), the converse claiming that `Φ'`-continuity implies the
 equal-area rule for any diffusivity symmetric about `(a + b) / 2` omits an injectivity or
 monotonicity hypothesis outside `[a, b]`. `exists_diffContinuous_not_equalArea_nonMonoSymmD`
 provides a smooth polynomial counterexample and

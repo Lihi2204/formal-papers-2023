@@ -10,12 +10,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Sobolev.LipschitzGaussGreen.Weighted
+public import Mathlib.Analysis.Distribution.Distribution
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
-public import Papers.arxiv_2310_08190.AgmonIdentities
 public import Papers.arxiv_2310_08190.Defs
+public import Papers.arxiv_2310_08190.DistDivergence
 
 import PaperLib.Analysis.HarmonicAnalysis.CliffordAnalysis.BallGaussGreen
+import PaperLib.Analysis.Sobolev.LipschitzGaussGreen.Weighted
+import Papers.arxiv_2310_08190.AgmonIdentities
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -33,7 +35,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Basic.Real.Basic
 
 /-!
-# Lavine--O'Carroll Formula, Logarithmic-Derivative Identity, and Repaired Eq. (7)
+# Lavine--O'Carroll Formula, Logarithmic-Derivative Identity, and Repaired Eq. (11)
 
 This module formalizes Section 2.4 (`JPCS_QTS12_Rouleux.tex`, lines 290–322) of Michel Rouleux,
 *Tunneling for a semi-classical magnetic Schrödinger operator with symmetries*
@@ -43,12 +45,14 @@ This module formalizes Section 2.4 (`JPCS_QTS12_Rouleux.tex`, lines 290–322) o
   $(h D_x - \mu A(x) + i h f(x)) u$.
 * `lavine_ocarroll_domain`, `lavine_ocarroll_eq6`: the Lavine--O'Carroll formula on any
   bounded open Gauss--Green domain (with boundary flux) and on $L^2_{\mathrm{loc}}(\mathbb{R}^d)$
-  for compactly supported $C^1$ wavefunctions (Eq. `(6)`).
+  for $A, f \in L^2_{\mathrm{loc}}(\mathbb{R}^d; \mathbb{R}^d)$ and compactly supported smooth
+  wavefunctions $u \in C^\infty_c(\mathbb{R}^d; \mathbb{C})$ (Eq. (10), lines 292–297), together
+  with $C^1_c$, weak-divergence, and classical $C^1$ variants.
 * `logDeriv_potential_identity`: logarithmic-derivative identity
   $h^2(\mathrm{div}(\nabla u_0 / u_0) + |\nabla u_0 / u_0|^2) = V - \lambda_0(h)$ for a
   nonvanishing real eigenfunction $u_0$ of $P_0$.
 * `weighted_lavine_ocarroll_repaired`, `weighted_lavine_ocarroll_complex_invariance`: exact
-  weighted Lavine--O'Carroll identity for Lipschitz weights $\Phi_R$ (repairing Eq. `(7)` in
+  weighted Lavine--O'Carroll identity for Lipschitz weights $\Phi_R$ (repairing Eq. (11) in
   Proposition 3 by correcting $e^{2\Phi/h}$ to $e^{2\Phi_R/h}$ on $\partial\Omega$, restoring
   $\mu^2 |A|^2$ and $\mu A$, and showing that every $\Phi_I$ contribution cancels identically).
 -/
@@ -59,8 +63,8 @@ noncomputable section
 
 namespace Papers.arxiv_2310_08190
 
-open Filter Metric MeasureTheory Set
-open scoped ContDiff ENNReal InnerProductSpace NNReal Topology
+open Filter Metric MeasureTheory Set TopologicalSpace
+open scoped ContDiff Distributions ENNReal InnerProductSpace NNReal Topology
 
 private abbrev Euc (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
@@ -355,7 +359,7 @@ private lemma continuousOn_fderivDivergence {d : ℕ} {U : Set (Euc d)} (hU : Is
 
 end Helpers
 
-/-! ### 1. Lavine--O'Carroll Identity on Domains and Whole Space (Eq. `(6)`) -/
+/-! ### 1. Lavine--O'Carroll Identity on Domains and Whole Space (Eq. `(10)`) -/
 
 section LavineOCarroll
 
@@ -416,76 +420,233 @@ theorem lavine_ocarroll_domain {d : ℕ} {Ω U : Set (EuclideanSpace ℝ (Fin d)
     integral_add hm_int (hf_int.const_mul (h ^ 2)), integral_const_mul, integral_const_mul,
     hdiv_eq]
 
-/-- **Lavine--O'Carroll identity on $\mathbb{R}^d$ (Eq. `(6)`, lines 292–297)**: for $A \in
-L^2_{\mathrm{loc}}(\mathbb{R}^d)$, $f \in C^1(\mathbb{R}^d)$, and compactly supported
-$u \in C^1_c(\mathbb{R}^d; \mathbb{C})$,
+private lemma pointwise_lavine_ocarroll_L2 {d : ℕ} (h μ : ℝ) (A f : Euc d → Euc d)
+    {u : Euc d → ℂ} (hu : ContDiff ℝ 1 u) (x : Euc d) :
+    ‖shiftedMagMomentum h μ A f u x‖ ^ 2 +
+        h ^ 2 * ⟪f x, gradient (fun y ↦ ‖u y‖ ^ 2) x⟫_ℝ =
+      ‖magMomentum h μ A u x‖ ^ 2 + h ^ 2 * (‖f x‖ ^ 2 * ‖u x‖ ^ 2) := by
+  rw [shiftedMagMomentum_apply, EuclideanSpace.norm_sq_eq, norm_sq_magMomentum,
+    EuclideanSpace.norm_sq_eq, PiLp.inner_apply, Finset.mul_sum]
+  simp only [WithLp.ofLp_toLp, magMomentum_apply, Real.norm_eq_abs, sq_abs, RCLike.inner_apply,
+    conj_trivial, gradient_apply_eq_fderiv_single,
+    fderiv_norm_sq_complex isOpen_univ hu.contDiffOn (mem_univ x)]
+  have hterm (j : Fin d) :
+      ‖(-Complex.I * (h : ℂ)) * fderiv ℝ u x (EuclideanSpace.single j 1) -
+          ((μ * A x j : ℝ) : ℂ) * u x + Complex.I * (h : ℂ) * (f x j : ℂ) * u x‖ ^ 2 +
+        h ^ 2 * ((2 * (fderiv ℝ u x (EuclideanSpace.single j 1) *
+          starRingEnd ℂ (u x)).re) * f x j) =
+      ‖(-Complex.I * (h : ℂ)) * fderiv ℝ u x (EuclideanSpace.single j 1) -
+          ((μ * A x j : ℝ) : ℂ) * u x‖ ^ 2 + h ^ 2 * f x j ^ 2 * ‖u x‖ ^ 2 := by
+    rw [mul_comm _ (f x j)]
+    exact pointwise_lavine_ocarroll_coord h μ (A x j) (f x j) (u x)
+      (fderiv ℝ u x (EuclideanSpace.single j 1))
+  have hsum := Finset.sum_congr rfl fun j (_ : j ∈ Finset.univ) ↦ hterm j
+  simp only [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, mul_assoc] at hsum ⊢
+  exact hsum
+
+/-- **$C^1_c$ Lavine--O'Carroll identity on $\mathbb{R}^d$**: for locally square-integrable
+real vector fields $A, f \in L^2_{\mathrm{loc}}(\mathbb{R}^d; \mathbb{R}^d)$ and compactly
+supported wavefunctions $u \in C^1_c(\mathbb{R}^d; \mathbb{C})$,
 $\int_{\mathbb{R}^d} \|(h D_x - \mu A + i h f) u\|^2 = \int_{\mathbb{R}^d} \|(h D_x - \mu A) u\|^2
-+ h^2 \int_{\mathbb{R}^d} (\mathrm{div}\,f + |f|^2) |u|^2$. -/
++ h^2 \bigl(-\int_{\mathbb{R}^d} \langle f, \nabla(|u|^2)\rangle +
+\int_{\mathbb{R}^d} |f|^2 |u|^2\bigr)$. -/
+theorem lavine_ocarroll_eq6_c1 {d : ℕ} (h μ : ℝ)
+    {A : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    (hA_meas : AEStronglyMeasurable A volume)
+    (hA_loc : LocallyIntegrable (fun x ↦ ‖A x‖ ^ 2) volume)
+    {f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    (hf_meas : AEStronglyMeasurable f volume)
+    (hf_loc : LocallyIntegrable (fun x ↦ ‖f x‖ ^ 2) volume)
+    {u : EuclideanSpace ℝ (Fin d) → ℂ} (hu : ContDiff ℝ 1 u) (hu_cs : HasCompactSupport u) :
+    Integrable (fun x ↦ ‖shiftedMagMomentum h μ A f u x‖ ^ 2) volume ∧
+    Integrable (fun x ↦ ‖magMomentum h μ A u x‖ ^ 2) volume ∧
+    Integrable (fun x ↦ ‖f x‖ ^ 2 * ‖u x‖ ^ 2) volume ∧
+    Integrable (fun x ↦ ⟪f x, gradient (fun y ↦ ‖u y‖ ^ 2) x⟫_ℝ) volume ∧
+    ∫ x, ‖shiftedMagMomentum h μ A f u x‖ ^ 2 =
+      (∫ x, ‖magMomentum h μ A u x‖ ^ 2) +
+        h ^ 2 * ((-∫ x, ⟪f x, gradient (fun y ↦ ‖u y‖ ^ 2) x⟫_ℝ) +
+          ∫ x, ‖f x‖ ^ 2 * ‖u x‖ ^ 2) := by
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · have hz {g : Euc 0 → ℝ} (hg : ∀ x, g x = 0) : Integrable g volume :=
+      (integrable_zero _ _ _).congr (Eventually.of_forall fun x ↦ (hg x).symm)
+    have hsm : ∀ x : Euc 0, ‖shiftedMagMomentum h μ A f u x‖ ^ 2 = 0 := fun x ↦ by
+      rw [Subsingleton.elim (shiftedMagMomentum h μ A f u x) 0, norm_zero, zero_pow two_ne_zero]
+    have hmm : ∀ x : Euc 0, ‖magMomentum h μ A u x‖ ^ 2 = 0 := fun x ↦ by
+      rw [Subsingleton.elim (magMomentum h μ A u x) 0, norm_zero, zero_pow two_ne_zero]
+    have hff : ∀ x : Euc 0, ‖f x‖ ^ 2 * ‖u x‖ ^ 2 = 0 := fun x ↦ by simp [Subsingleton.elim (f x) 0]
+    have hfg : ∀ x : Euc 0, ⟪f x, gradient (fun y ↦ ‖u y‖ ^ 2) x⟫_ℝ = 0 := fun x ↦ by
+      simp [Subsingleton.elim (f x) 0]
+    refine ⟨hz hsm, hz hmm, hz hff, hz hfg, ?_⟩; simp only [hsm, hmm, hff, hfg]; simp
+  · obtain ⟨r, hr⟩ := (isBounded_iff_subset_ball (0 : Euc d)).mp hu_cs.isCompact.isBounded
+    let R : ℝ := max r 1
+    have hzero_out : ∀ x ∉ ball (0 : Euc d) R,
+        u x = 0 ∧ fderiv ℝ u x = 0 ∧ gradient (fun y ↦ ‖u y‖ ^ 2) x = 0 := fun x hx ↦ by
+      have hev : u =ᶠ[𝓝 x] 0 := notMem_tsupport_iff_eventuallyEq.mp
+        fun hm ↦ hx (hr.trans (ball_subset_ball (le_max_left _ _)) hm)
+      have hev2 : (fun y ↦ ‖u y‖ ^ 2) =ᶠ[𝓝 x] 0 := hev.mono fun y hy ↦ by simp [hy]
+      refine ⟨hev.eq_of_nhds, by rw [hev.fderiv_eq]; simp, ?_⟩
+      ext j; rw [gradient_apply_eq_fderiv_single, hev2.fderiv_eq]; simp
+    have hA_int : IntegrableOn (fun x ↦ ‖A x‖ ^ 2) (ball 0 R) volume :=
+      (hA_loc.integrableOn_isCompact (isCompact_closedBall 0 R)).mono_set ball_subset_closedBall
+    have hm_on := integrableOn_magMomentum_norm_sq_of_L2 isOpen_ball isBounded_ball isOpen_univ
+      (subset_univ _) h μ hA_meas.restrict hA_int hu.contDiffOn
+    have hf2_on : IntegrableOn (fun x ↦ ‖f x‖ ^ 2) (ball 0 R) volume :=
+      (hf_loc.integrableOn_isCompact (isCompact_closedBall 0 R)).mono_set ball_subset_closedBall
+    obtain ⟨Bu, _, hBu⟩ := exists_bound_compact (isCompact_closedBall (0 : Euc d) R)
+      hu.continuous.continuousOn
+    have hff_on : IntegrableOn (fun x ↦ ‖f x‖ ^ 2 * ‖u x‖ ^ 2) (ball 0 R) volume := by
+      refine (hf2_on.bdd_mul (c := Bu ^ 2)
+        ((hu.continuous.norm.pow 2).aestronglyMeasurable.restrict) ?_).congr
+        (Eventually.of_forall fun x ↦ by dsimp only [Pi.pow_apply]; ring)
+      filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+      dsimp only [Pi.pow_apply]; rw [Real.norm_of_nonneg (sq_nonneg _)]
+      exact pow_le_pow_left₀ (norm_nonneg _) (hBu x (ball_subset_closedBall hx)) 2
+    have hg_cont : Continuous (gradient (fun y : Euc d ↦ ‖u y‖ ^ 2)) :=
+      (InnerProductSpace.toDual ℝ (Euc d)).symm.continuous.comp
+        ((hu.norm_sq ℝ).continuous_fderiv one_ne_zero)
+    obtain ⟨Bg, _, hBg⟩ := exists_bound_compact (isCompact_closedBall (0 : Euc d) R)
+      hg_cont.continuousOn
+    have hfg_on : IntegrableOn (fun x ↦ ⟪f x, gradient (fun y ↦ ‖u y‖ ^ 2) x⟫_ℝ) (ball 0 R)
+        volume := by
+      have hf_on :=
+        ((locallyIntegrable_of_sq_locallyIntegrable hf_meas hf_loc).integrableOn_isCompact
+          (isCompact_closedBall 0 R)).mono_set ball_subset_closedBall
+      refine (hf_on.norm.const_mul Bg).mono'
+        ((continuous_inner (𝕜 := ℝ)).comp_aestronglyMeasurable
+          (hf_meas.restrict.prodMk hg_cont.aestronglyMeasurable.restrict)) ?_
+      filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+      rw [Real.norm_eq_abs]; exact (abs_real_inner_le_norm _ _).trans (by
+        rw [mul_comm]; exact mul_le_mul_of_nonneg_right (hBg x (ball_subset_closedBall hx))
+          (norm_nonneg _))
+    have hsm_on : IntegrableOn (fun x ↦ ‖shiftedMagMomentum h μ A f u x‖ ^ 2) (ball 0 R)
+        volume := by
+      have hcoord (j : Fin d) : AEStronglyMeasurable (fun x ↦
+          shiftedMagMomentum h μ A f u x j) (volume.restrict (ball 0 R)) := by
+        have hfd : AEStronglyMeasurable
+            (fun x ↦ fderiv ℝ u x (EuclideanSpace.single j (1 : ℝ)))
+            (volume.restrict (ball 0 R)) :=
+          ((ContinuousLinearMap.apply ℝ ℂ (EuclideanSpace.single j (1 : ℝ))).continuous.comp
+            (hu.continuous_fderiv one_ne_zero)).aestronglyMeasurable
+        have hAf : AEStronglyMeasurable (fun x ↦ f x j) (volume.restrict (ball 0 R)) :=
+          (EuclideanSpace.proj j : Euc d →L[ℝ] ℝ).continuous.comp_aestronglyMeasurable
+            hf_meas.restrict
+        have hAA : AEStronglyMeasurable (fun x ↦ A x j) (volume.restrict (ball 0 R)) :=
+          (EuclideanSpace.proj j : Euc d →L[ℝ] ℝ).continuous.comp_aestronglyMeasurable
+            hA_meas.restrict
+        have hu_m : AEStronglyMeasurable u (volume.restrict (ball 0 R)) :=
+          hu.continuous.aestronglyMeasurable
+        exact (((hfd.const_mul (-Complex.I * (h : ℂ))).sub
+          ((Complex.continuous_ofReal.comp_aestronglyMeasurable (hAA.const_mul μ)).mul hu_m)).add
+          (((Complex.continuous_ofReal.comp_aestronglyMeasurable hAf).const_mul
+            (Complex.I * (h : ℂ))).mul hu_m)).congr
+          (Eventually.of_forall fun x ↦ by simp [shiftedMagMomentum_apply, magMomentum_apply])
+      have hsm_meas : AEStronglyMeasurable (fun x ↦ ‖shiftedMagMomentum h μ A f u x‖ ^ 2)
+          (volume.restrict (ball 0 R)) := by
+        have heq : shiftedMagMomentum h μ A f u = fun x ↦ ∑ j : Fin d,
+            shiftedMagMomentum h μ A f u x j • EuclideanSpace.single j (1 : ℂ) :=
+          funext fun x ↦ by ext k; simp [WithLp.ofLp_sum, Finset.sum_apply, Pi.single_apply]
+        rw [heq]
+        exact (Finset.aestronglyMeasurable_fun_sum Finset.univ fun j _ ↦
+          (hcoord j).smul aestronglyMeasurable_const).norm.pow 2
+      refine ((hm_on.fun_add (hff_on.const_mul (h ^ 2))).fun_sub
+        (hfg_on.const_mul (h ^ 2))).congr_fun
+        (fun x _ ↦ by linear_combination -(pointwise_lavine_ocarroll_L2 h μ A f hu x))
+        measurableSet_ball
+    have hext {g : Euc d → ℝ} (hg : IntegrableOn g (ball 0 R) volume)
+        (hout : ∀ x ∉ ball (0 : Euc d) R, g x = 0) : Integrable g volume :=
+      (integrableOn_iff_integrable_of_support_subset (Function.support_subset_iff.mpr
+        fun x hx ↦ by_contra fun hn ↦ hx (hout x hn))).mp hg
+    have hs_int := hext hsm_on fun x hx ↦ by
+      obtain ⟨hu0, hfd0, -⟩ := hzero_out x hx
+      rw [shiftedMagMomentum_apply, EuclideanSpace.norm_sq_eq]; simp [magMomentum_apply, hu0, hfd0]
+    have hm_int := hext hm_on fun x hx ↦ by
+      obtain ⟨hu0, hfd0, -⟩ := hzero_out x hx; rw [norm_sq_magMomentum]; simp [hu0, hfd0]
+    have hff_int := hext hff_on fun x hx ↦ by simp [(hzero_out x hx).1]
+    have hfg_int := hext hfg_on fun x hx ↦ by simp [(hzero_out x hx).2.2]
+    refine ⟨hs_int, hm_int, hff_int, hfg_int, ?_⟩
+    have hid_int := integral_congr_ae (μ := volume) (Eventually.of_forall fun x ↦
+      pointwise_lavine_ocarroll_L2 h μ A f hu x)
+    rw [integral_add hs_int (hfg_int.const_mul _), integral_add hm_int (hff_int.const_mul _),
+      integral_const_mul, integral_const_mul] at hid_int
+    linarith
+
+/-- **Lavine--O'Carroll identity on $\mathbb{R}^d$ (Eq. (10), lines 292–297)**: for locally
+square-integrable real vector fields $A, f \in L^2_{\mathrm{loc}}(\mathbb{R}^d; \mathbb{R}^d)$
+and compactly supported smooth wavefunctions $u \in C^\infty_c(\mathbb{R}^d; \mathbb{C})$,
+$\int_{\mathbb{R}^d} \|(h D_x - \mu A + i h f) u\|^2 = \int_{\mathbb{R}^d} \|(h D_x - \mu A) u\|^2
++ h^2 \bigl(\langle \nabla \cdot f, |u|^2 \rangle + \int_{\mathbb{R}^d} |f|^2 |u|^2\bigr)$,
+where $\nabla \cdot f = \mathrm{distDivergence}\,f \in \mathcal{D}'(\mathbb{R}^d)$ is the
+distributional divergence of $f$. -/
 theorem lavine_ocarroll_eq6 {d : ℕ} (h μ : ℝ)
     {A : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     (hA_meas : AEStronglyMeasurable A volume)
     (hA_loc : LocallyIntegrable (fun x ↦ ‖A x‖ ^ 2) volume)
-    {f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} (hf : ContDiff ℝ 1 f)
-    {u : EuclideanSpace ℝ (Fin d) → ℂ} (hu : ContDiff ℝ 1 u) (hu_cs : HasCompactSupport u) :
+    {f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    (hf_meas : AEStronglyMeasurable f volume)
+    (hf_loc : LocallyIntegrable (fun x ↦ ‖f x‖ ^ 2) volume)
+    {u : EuclideanSpace ℝ (Fin d) → ℂ} (hu : ContDiff ℝ ∞ u) (hu_cs : HasCompactSupport u) :
     Integrable (fun x ↦ ‖shiftedMagMomentum h μ A f u x‖ ^ 2) volume ∧
     Integrable (fun x ↦ ‖magMomentum h μ A u x‖ ^ 2) volume ∧
+    Integrable (fun x ↦ ‖f x‖ ^ 2 * ‖u x‖ ^ 2) volume ∧
+    ∫ x, ‖shiftedMagMomentum h μ A f u x‖ ^ 2 =
+      (∫ x, ‖magMomentum h μ A u x‖ ^ 2) +
+        h ^ 2 * (distDivergence f (normSqTestFunction u hu hu_cs) +
+          ∫ x, ‖f x‖ ^ 2 * ‖u x‖ ^ 2) := by
+  obtain ⟨hs, hm, hff, _, hid⟩ := lavine_ocarroll_eq6_c1 h μ hA_meas hA_loc hf_meas hf_loc
+    (hu.of_le (mod_cast le_top)) hu_cs
+  refine ⟨hs, hm, hff, ?_⟩
+  have hcoe : (normSqTestFunction u hu hu_cs : Euc d → ℝ) = fun y ↦ ‖u y‖ ^ 2 :=
+    funext fun y ↦ normSqTestFunction_apply u hu hu_cs y
+  rw [distDivergence_apply_of_locallyIntegrable
+    (locallyIntegrable_of_sq_locallyIntegrable hf_meas hf_loc), hcoe]
+  exact hid
+
+/-- **Weak-divergence form of the Lavine--O'Carroll identity (Eq. (10))**: when
+`distDivergence f = Distribution.ofFun ⊤ g volume ⊤` for some $g \in L^1_{\mathrm{loc}}$, the
+distribution pairing reduces to $\int_{\mathbb{R}^d} (g + |f|^2) |u|^2 \, dx$. -/
+theorem lavine_ocarroll_eq6_of_weakDiv {d : ℕ} (h μ : ℝ)
+    {A : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    (hA_meas : AEStronglyMeasurable A volume)
+    (hA_loc : LocallyIntegrable (fun x ↦ ‖A x‖ ^ 2) volume)
+    {f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    (hf_meas : AEStronglyMeasurable f volume)
+    (hf_loc : LocallyIntegrable (fun x ↦ ‖f x‖ ^ 2) volume)
+    {g : EuclideanSpace ℝ (Fin d) → ℝ} (hg_loc : LocallyIntegrable g volume)
+    (hg_div : distDivergence f = Distribution.ofFun ⊤ g volume ⊤)
+    {u : EuclideanSpace ℝ (Fin d) → ℂ} (hu : ContDiff ℝ ∞ u) (hu_cs : HasCompactSupport u) :
+    Integrable (fun x ↦ (g x + ‖f x‖ ^ 2) * ‖u x‖ ^ 2) volume ∧
+    ∫ x, ‖shiftedMagMomentum h μ A f u x‖ ^ 2 =
+      (∫ x, ‖magMomentum h μ A u x‖ ^ 2) +
+        h ^ 2 * ∫ x, (g x + ‖f x‖ ^ 2) * ‖u x‖ ^ 2 := by
+  obtain ⟨_, _, hff, hid⟩ := lavine_ocarroll_eq6 h μ hA_meas hA_loc hf_meas hf_loc hu hu_cs
+  have hgu : Integrable (fun x ↦ g x * ‖u x‖ ^ 2) volume :=
+    ((normSqTestFunction u hu hu_cs).integrable_smul (hg_loc.locallyIntegrableOn _)).congr
+      (Eventually.of_forall fun x ↦ by simp [smul_eq_mul, mul_comm])
+  refine ⟨(hgu.add hff).congr (Eventually.of_forall fun x ↦ by dsimp; ring), ?_⟩
+  have hpair : distDivergence f (normSqTestFunction u hu hu_cs) = ∫ x, g x * ‖u x‖ ^ 2 := by
+    rw [hg_div, Distribution.ofFun_apply (hg_loc.locallyIntegrableOn _)]
+    exact integral_congr_ae (Eventually.of_forall fun x ↦ by simp [smul_eq_mul, mul_comm])
+  rw [hpair, ← integral_add hgu hff] at hid
+  exact hid.trans (by
+    congr 2; exact integral_congr_ae (Eventually.of_forall fun x ↦ by dsimp; ring))
+
+/-- Classical $C^1$-drift specialization of `lavine_ocarroll_eq6`: when $f \in C^1(\mathbb{R}^d)$,
+`distDivergence f` agrees with `fderivDivergence f`. -/
+theorem lavine_ocarroll_eq6_of_contDiff {d : ℕ} (h μ : ℝ)
+    {A : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    (hA_meas : AEStronglyMeasurable A volume)
+    (hA_loc : LocallyIntegrable (fun x ↦ ‖A x‖ ^ 2) volume)
+    {f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} (hf : ContDiff ℝ 1 f)
+    {u : EuclideanSpace ℝ (Fin d) → ℂ} (hu : ContDiff ℝ ∞ u) (hu_cs : HasCompactSupport u) :
     Integrable (fun x ↦ (fderivDivergence f x + ‖f x‖ ^ 2) * ‖u x‖ ^ 2) volume ∧
     ∫ x, ‖shiftedMagMomentum h μ A f u x‖ ^ 2 =
       (∫ x, ‖magMomentum h μ A u x‖ ^ 2) +
-        h ^ 2 * ∫ x, (fderivDivergence f x + ‖f x‖ ^ 2) * ‖u x‖ ^ 2 := by
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · have hsm : ∀ x : Euc 0, ‖shiftedMagMomentum h μ A f u x‖ ^ 2 = 0 := fun x ↦ by
-      rw [Subsingleton.elim (shiftedMagMomentum h μ A f u x) 0, norm_zero, zero_pow two_ne_zero]
-    have hmm : ∀ x : Euc 0, ‖magMomentum h μ A u x‖ ^ 2 = 0 := fun x ↦ by
-      rw [Subsingleton.elim (magMomentum h μ A u x) 0, norm_zero, zero_pow two_ne_zero]
-    have hff : ∀ x : Euc 0, (fderivDivergence f x + ‖f x‖ ^ 2) * ‖u x‖ ^ 2 = 0 := fun x ↦ by
-      simp [fderivDivergence_apply, Subsingleton.elim (f x) 0]
-    refine ⟨(integrable_zero _ _ _).congr (Eventually.of_forall fun x ↦ (hsm x).symm),
-      (integrable_zero _ _ _).congr (Eventually.of_forall fun x ↦ (hmm x).symm),
-      (integrable_zero _ _ _).congr (Eventually.of_forall fun x ↦ (hff x).symm), ?_⟩
-    simp only [hsm, hmm, hff]; simp
-  · obtain ⟨r, hr⟩ := (isBounded_iff_subset_ball (0 : Euc d)).mp hu_cs.isCompact.isBounded
-    let R : ℝ := max r 1
-    have hR : 0 < R := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-    have hts_sub : tsupport u ⊆ ball (0 : Euc d) R :=
-      hr.trans (ball_subset_ball (le_max_left _ _))
-    have hzero_out : ∀ x ∉ ball (0 : Euc d) R, u x = 0 ∧ fderiv ℝ u x = 0 := fun x hx ↦ by
-      have hnt : x ∉ tsupport u := fun hmem ↦ hx (hts_sub hmem)
-      have hev : u =ᶠ[𝓝 x] 0 := notMem_tsupport_iff_eventuallyEq.mp hnt
-      exact ⟨hev.eq_of_nhds, by rw [hev.fderiv_eq]; simp⟩
-    have hA_int : IntegrableOn (fun x ↦ ‖A x‖ ^ 2) (ball 0 R) volume :=
-      (hA_loc.integrableOn_isCompact (isCompact_closedBall 0 R)).mono_set ball_subset_closedBall
-    obtain ⟨hs_on, hm_on, hf_on, hid⟩ := lavine_ocarroll_domain
-      (PaperLib.MeasureTheory.isGaussGreenBoundaryDomain_ball hd 0 hR)
-      isOpen_ball isBounded_ball isOpen_univ (subset_univ _) h μ hA_meas.restrict hA_int
-      hf.contDiffOn hu.contDiffOn
-    have hbdry : ∫ x in frontier (ball (0 : Euc d) R), ‖u x‖ ^ 2 *
-        ⟪f x, (PaperLib.MeasureTheory.ballGaussGreenBundle d 0 R).outwardNormal x⟫_ℝ
-        ∂(PaperLib.MeasureTheory.ballGaussGreenBundle d 0 R).boundaryMeasure = 0 :=
-      setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by
-        rw [frontier_ball 0 hR.ne', mem_sphere_zero_iff_norm] at hx
-        have hx_out : x ∉ ball (0 : Euc d) R := by simp [hx]
-        simp [(hzero_out x hx_out).1]
-    have hs_out : ∀ x ∉ ball (0 : Euc d) R, ‖shiftedMagMomentum h μ A f u x‖ ^ 2 = 0 :=
-      fun x hx ↦ by
-        obtain ⟨hu0, hfd0⟩ := hzero_out x hx
-        rw [shiftedMagMomentum_apply, EuclideanSpace.norm_sq_eq]
-        simp [magMomentum_apply, hu0, hfd0]
-    have hm_out : ∀ x ∉ ball (0 : Euc d) R, ‖magMomentum h μ A u x‖ ^ 2 = 0 := fun x hx ↦ by
-      obtain ⟨hu0, hfd0⟩ := hzero_out x hx
-      rw [norm_sq_magMomentum]; simp [hu0, hfd0]
-    have hf_out : ∀ x ∉ ball (0 : Euc d) R,
-        (fderivDivergence f x + ‖f x‖ ^ 2) * ‖u x‖ ^ 2 = 0 := fun x hx ↦ by
-      simp [(hzero_out x hx).1]
-    refine ⟨(integrableOn_iff_integrable_of_support_subset (Function.support_subset_iff.mpr
-        fun x hx ↦ by_contra fun hnot ↦ hx (hs_out x hnot))).mp hs_on,
-      (integrableOn_iff_integrable_of_support_subset (Function.support_subset_iff.mpr
-        fun x hx ↦ by_contra fun hnot ↦ hx (hm_out x hnot))).mp hm_on,
-      (integrableOn_iff_integrable_of_support_subset (Function.support_subset_iff.mpr
-        fun x hx ↦ by_contra fun hnot ↦ hx (hf_out x hnot))).mp hf_on, ?_⟩
-    rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hs_out,
-      ← setIntegral_eq_integral_of_forall_compl_eq_zero hm_out,
-      ← setIntegral_eq_integral_of_forall_compl_eq_zero hf_out, hid, hbdry, mul_zero, sub_zero]
+        h ^ 2 * ∫ x, (fderivDivergence f x + ‖f x‖ ^ 2) * ‖u x‖ ^ 2 :=
+  lavine_ocarroll_eq6_of_weakDiv h μ hA_meas hA_loc hf.continuous.aestronglyMeasurable
+    (hf.continuous.norm.pow 2).locallyIntegrable
+    (continuousOn_univ.mp
+      (continuousOn_fderivDivergence isOpen_univ hf.contDiffOn)).locallyIntegrable
+    (distDivergence_eq_ofFun_of_contDiff hf) hu hu_cs
 
 end LavineOCarroll
 
@@ -519,24 +680,22 @@ theorem logDeriv_potential_identity {d : ℕ} {U : Set (EuclideanSpace ℝ (Fin 
   have huc : ContDiffAt ℝ 2 (fun y : Euc d ↦ (u₀ y : ℂ)) x :=
     Complex.ofRealCLM.contDiff.contDiffAt.comp x hux
   rw [magSchrodingerOp_zero_A h 0 V huc] at heig
-  have hfd_re : ∀ (y : Euc d) (j : Fin d),
+  have hfd_re : ∀ (j : Fin d), ∀ y ∈ U,
       fderiv ℝ (fun z ↦ (u₀ z : ℂ)) y (EuclideanSpace.single j 1) =
-        ((fderiv ℝ u₀ y (EuclideanSpace.single j 1) : ℝ) : ℂ) := by
-    intro y j; by_cases hy : DifferentiableAt ℝ u₀ y
-    · have hcd : HasFDerivAt (fun z ↦ (u₀ z : ℂ)) (Complex.ofRealCLM.comp (fderiv ℝ u₀ y)) y :=
-        Complex.ofRealCLM.hasFDerivAt.comp y hy.hasFDerivAt
-      rw [hcd.fderiv]; rfl
-    · have hnd : ¬ DifferentiableAt ℝ (fun z ↦ (u₀ z : ℂ)) y := fun hc ↦
-        hy (Complex.reCLM.differentiableAt.comp y hc)
-      simp [fderiv_zero_of_not_differentiableAt hy, fderiv_zero_of_not_differentiableAt hnd]
+        ((fderiv ℝ u₀ y (EuclideanSpace.single j 1) : ℝ) : ℂ) := fun j y hy ↦ by
+    have hdu : DifferentiableAt ℝ u₀ y :=
+      (hu₀.contDiffAt (hU.mem_nhds hy)).differentiableAt (by norm_num)
+    have hcd : HasFDerivAt (fun z ↦ (u₀ z : ℂ)) (Complex.ofRealCLM.comp (fderiv ℝ u₀ y)) y :=
+      Complex.ofRealCLM.hasFDerivAt.comp y hdu.hasFDerivAt
+    rw [hcd.fderiv]; rfl
   have hlap : complexLaplacian (fun y : Euc d ↦ (u₀ y : ℂ)) x =
       ((∑ j : Fin d, fderiv ℝ (fun y ↦ fderiv ℝ u₀ y (EuclideanSpace.single j 1)) x
         (EuclideanSpace.single j 1) : ℝ) : ℂ) := by
     rw [complexLaplacian_eq_sum_fderiv huc, Complex.ofReal_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    have heq : (fun y ↦ fderiv ℝ (fun z ↦ (u₀ z : ℂ)) y (EuclideanSpace.single j 1)) =
+    have heq : (fun y ↦ fderiv ℝ (fun z ↦ (u₀ z : ℂ)) y (EuclideanSpace.single j 1)) =ᶠ[𝓝 x]
         fun y ↦ ((fderiv ℝ u₀ y (EuclideanSpace.single j 1) : ℝ) : ℂ) :=
-      funext fun y ↦ hfd_re y j
+      eventually_of_mem (hU.mem_nhds hx) (hfd_re j)
     have hdj : DifferentiableAt ℝ (fun y ↦ fderiv ℝ u₀ y (EuclideanSpace.single j 1)) x :=
       ((ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single j (1 : ℝ))).contDiff.comp_contDiffAt x
         (hux.fderiv_right (m := 1) (by norm_num))).differentiableAt one_ne_zero
@@ -544,7 +703,7 @@ theorem logDeriv_potential_identity {d : ℕ} {U : Set (EuclideanSpace ℝ (Fin 
         (Complex.ofRealCLM.comp
           (fderiv ℝ (fun y ↦ fderiv ℝ u₀ y (EuclideanSpace.single j 1)) x)) x :=
       Complex.ofRealCLM.hasFDerivAt.comp x hdj.hasFDerivAt
-    rw [heq, hcd.fderiv]; rfl
+    rw [heq.fderiv_eq, hcd.fderiv]; rfl
   rw [hlap, ← Complex.ofReal_pow] at heig
   have heig_re := congrArg Complex.re heig
   simp only [Complex.add_re, Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.ofReal_re,
@@ -936,7 +1095,7 @@ private lemma pointwise_weighted_lavine_ocarroll_identity {d : ℕ} {h : ℝ} (h
   linear_combination hsum_id + hfn_sum -
     Real.exp (2 * Φ_R x / h) * u₀ x ^ 2 * ‖v x‖ ^ 2 * hpot_id
 
-/-- **Repaired weighted Lavine--O'Carroll identity (repair of Proposition 3, Eq. `(7)`, lines
+/-- **Repaired weighted Lavine--O'Carroll identity (repair of Proposition 3, Eq. `(11)`, lines
 312–322)**: on a bounded open Gauss--Green domain $(\Omega, D)$ with $\overline{\Omega} \subseteq
 U$, if $u_0 > 0$ (nonvanishing real $C^2$ function on $U$) solves $(-h^2 \Delta + V) u_0 =
 \lambda_0 u_0$ on $\Omega$, $u_A = u_0 v$ with $v \in C^2(U; \mathbb{C})$ solves $P_A u_A =

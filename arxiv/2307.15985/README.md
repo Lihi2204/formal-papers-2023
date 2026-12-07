@@ -1,5 +1,7 @@
 # Inequalities among Two-Rowed Immanants of the $q$-Laplacian of Trees and Odd-Height Peaks in Generalized Dyck Paths (`arXiv:2307.15985`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Arbind Kumar Lal, Mukesh Kumar Nagar, and Sivaramakrishnan Sivasubramanian,
 *Inequalities among two rowed immanants of the $q$-Laplacian of Trees and Odd height peaks in generalized Dyck paths*
 (`arXiv:2307.15985`, J. Difference Equ. Appl. 28(2) (2022), 198–221).
@@ -133,7 +135,7 @@ Formalization notes for Arbind Kumar Lal, Mukesh Kumar Nagar, and Sivaramakrishn
 - **Title**: *Inequalities among two rowed immanants of the $q$-Laplacian of Trees and Odd height peaks in generalized Dyck paths*
 - **Author(s)**: Arbind Kumar Lal, Mukesh Kumar Nagar, Sivaramakrishnan Sivasubramanian
 - **Copyright**: Copyright © 2023 Arbind Kumar Lal, Mukesh Kumar Nagar, Sivaramakrishnan Sivasubramanian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.15985 (`arXiv:2307.15985`); DOI: https://doi.org/10.1080/10236198.2022.2035727; Journal of Difference Equations and Applications (2022), 28(2) 198-221
+- **Source**: https://arxiv.org/abs/2307.15985 (`arXiv:2307.15985v1`); DOI: https://doi.org/10.1080/10236198.2022.2035727; Journal of Difference Equations and Applications (2022), 28(2) 198-221
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

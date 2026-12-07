@@ -1,5 +1,7 @@
 # A Mathematical Analysis of Benford's Law and its Generalization (`arXiv:2308.07773v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, distribution models, periodized log-density bounds,
 and Fourier-analytic compliance characterization of **Alex E. Kossovsky** and **Wayne M. Lawton**,
 *A Mathematical Analysis of Benford's Law and its Generalization* (`arXiv:2308.07773v1`), proved

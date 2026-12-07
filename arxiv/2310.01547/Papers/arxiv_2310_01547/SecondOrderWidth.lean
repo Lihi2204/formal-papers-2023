@@ -31,7 +31,7 @@ import Papers.arxiv_2310_01547.LimitingWidth
 
 Formalizes the second-order limiting width framework and the Hoeffding, Bernstein, and
 Maurer–Pontil empirical Bernstein (MP-EB) results from Shekhar and Ramdas (2023,
-arXiv:2310.01547v1, Section 6.4 and Appendix G) under standard Lean axioms (see
+arXiv:2310.01547v2, Section 6.4 and Appendix G) under standard Lean axioms (see
 `Papers.arxiv_2310_01547.SecondOrderPrPl` for the PrPl-EB second-order expansion):
 - Second-order width statistic `secondOrderStat w γ₁ n ω = n * (w n ω - γ₁ / √n)` matching the
   full-width convention of `Defs.lean` and Appendix G (`newMain.tex:2007, 2025`).

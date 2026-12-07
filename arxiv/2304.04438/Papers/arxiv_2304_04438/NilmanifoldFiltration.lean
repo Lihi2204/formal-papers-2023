@@ -31,7 +31,7 @@ Deconinck and Karel Dekimpe, *Nielsen numbers of affine $n$-valued maps on nilma
    for endomorphisms $\varphi$ and differentials $\varphi_*$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Manifold Set TopologicalSpace Topology
 open scoped ContDiff Manifold Pointwise commutatorElement
@@ -60,6 +60,7 @@ variable {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
 /-- Block matrix $M_i \in \mathbb{R}^{k_i \times k_i}$ induced by $\varphi_*$ on
 $\gamma_i(\mathfrak{g})/\gamma_{i+1}(\mathfrak{g})$ (and $\varphi$ on
 $\gamma_i(G)/\gamma_{i+1}(G)$). -/
+@[expose]
 noncomputable def AdaptedMalcevData.inducedBlockMatrix (φ : G →* G) (hφ : Continuous φ)
     (i : ℕ) : Matrix (B.blockIdx i) (B.blockIdx i) ℝ :=
   fun r a ↦ B.basis.repr (LieGroup.differentialEnd φ hφ (B.basis a.1)) r.1
@@ -158,7 +159,7 @@ theorem AdaptedMalcevData.inducedBlockMatrix_conj_eq_one (g : G) (i : ℕ)
   · subst h; simp
   · simp [h, show a.1 ≠ r.1 from fun h1 ↦ h (Subtype.ext h1.symm)]
 
-/-- **Theorem 3.2 (`\label{veel veeltermen}`)**: Lie-algebra filtration basis, polynomial
+/-- **Theorem 3.2**: Lie-algebra filtration basis, polynomial
 $\exp/\log$ coordinate changes $r_i, s_i$, and block-triangular matrix/polynomial form of
 $\varphi$ and $\varphi_*$. -/
 theorem thm_lieAlgebra_malcev_poly :

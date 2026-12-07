@@ -23,19 +23,27 @@ Top-level assembly under standard Lean axioms (`propext`, `Classical.choice`, `Q
 main results in *A sufficient condition for a hypergraph to have a Berge-$k$-factor*
 (`arXiv:2304.14172v3`, 2026-01-05, by Yuping Gao, Songling Shan, and Gexin Yu):
 
-- `thm2_2_kano_matsuda`: 1:1 recall of Theorem 2.1 (`\label{partial}`, Kano–Matsuda 2001).
-- `thm2_bipartite_two_k_factor`, `thm2_bipartite_two_k_factor_of_yToughness`: Theorem 1.1,
-  existence of a bipartite `({0,2}, k)`-factor under `τ_Y(G) ≥ k`
+- `thm2_2_kano_matsuda`: 1:1 recall of Theorem 2.1 (`arxiv.tex:246-254`, Kano–Matsuda 2001).
+- `thm2_bipartite_two_k_factor`, `thm2_bipartite_two_k_factor_of_yToughness`: Theorem 1.1
+  (`arxiv.tex:191-194`), existence of a bipartite `({0,2}, k)`-factor under `τ_Y(G) ≥ k`
   (`IsYTough G Y k` / `(k : EReal) ≤ yToughness G Y`), no isolated `X`-vertices, even `k * |Y|`,
   and `|Y| ≥ k + 1`.
-- `thm2_k_factor_in_hypergraph`, `thm2_k_factor_in_hypergraph_multi`: Corollary 1.2, existence
-  of a Berge-`k`-factor (`HasBergeKFactor H k`
-  and `HasBergeKFactorMulti H k` allowing loops and parallel edges) in any `k`-tough hypergraph
-  with finite vertex set, `k ≥ 1`, `Even (k * |V(H)|)`, and `k + 1 ≤ |V(H)|`.
+- `thm2_k_factor_in_hypergraph`, `thm2_k_factor_in_hypergraph_of_hypergraphToughness`,
+  `thm2_k_factor_in_hypergraph_multi`,
+  `thm2_k_factor_in_hypergraph_multi_of_multiHypergraphToughness`:
+  Corollary 1.2 (`arxiv.tex:198-200`), existence of a Berge-`k`-factor (`HasBergeKFactor H k` and
+  `HasBergeKFactorMulti H k` allowing loops and parallel edges) in any `k`-tough or
+  `τ(H) ≥ k` hypergraph with finite vertex set, `k ≥ 1`, `Even (k * |V(H)|)`, and
+  `k + 1 ≤ |V(H)|`.
 - `thm2_k_factor_in_hypergraph_simple_one`, `thm2_k_factor_in_hypergraph_simple_of_isLinear`,
-  `thm2_k_factor_in_hypergraph_simple_of_complete`, `thm2_k_factor_in_hypergraph_multi_of_complete`,
-  `thm2_k_factor_in_hypergraph_multi_simple_of_complete`: specializations for `k = 1`, linear
-  hypergraphs, and Berge-complete hypergraphs (`ContainsSimpleBerge H ⊤`).
+  `thm2_k_factor_in_hypergraph_simple_of_complete`,
+  `thm2_k_factor_in_hypergraph_simple_of_le_two_mul_add_one`,
+  `thm2_k_factor_in_hypergraph_multi_simple_one`,
+  `thm2_k_factor_in_hypergraph_multi_simple_of_isLinear`,
+  `thm2_k_factor_in_hypergraph_multi_simple_of_le_two_mul_add_one`,
+  `thm2_k_factor_in_hypergraph_multi_of_complete`,
+  `thm2_k_factor_in_hypergraph_multi_simple_of_complete`: simple-graph Berge-`k`-factor
+  specializations for `k = 1`, linear hypergraphs, Berge-complete hypergraphs, and `|V| ≤ 2k + 1`.
 - `thm1_k_factor_in_graph`: Enomoto–Jackson–Katerinis–Saito (1985) graph corollary
   (`arxiv.tex:202-203`) on canonical `SimpleGraph.IsTough`, deduced from Corollary 1.2.
 -/
@@ -50,7 +58,7 @@ section MainTheorems
 
 variable {V : Type*}
 
-/-- Theorem 2.1 (`\label{partial}` of `arXiv:2304.14172v3`, Kano–Matsuda 2001): necessary and
+/-- Theorem 2.1 (`arxiv.tex:246-254` of `arXiv:2304.14172v3`, Kano–Matsuda 2001): necessary and
 sufficient condition for a finite simple graph to admit a partial parity `(g, f)`-factor with
 respect to `W`. 1:1 recall from `PaperLib.Combinatorics.GraphFactor.KanoMatsuda`. -/
 theorem thm2_2_kano_matsuda [Finite V] {G : SimpleGraph V} {W : Set V} {g f : V → ℤ}
@@ -59,8 +67,8 @@ theorem thm2_2_kano_matsuda [Finite V] {G : SimpleGraph V} {W : Set V} {g f : V 
       ∀ A B : Finset V, Disjoint A B → 0 ≤ G.partialParityDelta W g f A B :=
   SimpleGraph.hasPartialParityFactor_iff_forall_partialParityDelta_nonneg hgf hmod
 
-/-- Theorem 1.1 (`\label{thm2}` of `arXiv:2304.14172v3`): let `G[X, Y]` be a finite bipartite graph
-with partition `X ∪ Y = Set.univ`, no isolated vertices from `X`, and `k ≥ 1`. If `G` is
+/-- Theorem 1.1 (`arxiv.tex:191-194` of `arXiv:2304.14172v3`): let `G[X, Y]` be a finite bipartite
+graph with partition `X ∪ Y = Set.univ`, no isolated vertices from `X`, and `k ≥ 1`. If `G` is
 `k`-`Y`-tough, `k * |Y|` is even, and `|Y| ≥ k + 1`, then `G` has a `({0,2}, k)`-factor. -/
 theorem thm2_bipartite_two_k_factor [Finite V] {G : SimpleGraph V} {X Y : Set V}
     (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) (hno : NoIsolatedX G X)
@@ -81,7 +89,7 @@ theorem thm2_bipartite_two_k_factor [Finite V] {G : SimpleGraph V} {X Y : Set V}
     · exact case_two_contradiction hXY hcov hno hk2 htough hcut heven hB
   · exact hasTwoKFactor_of_not_exists_isYCutset hXY hk heven hYcard hcut
 
-/-- Theorem 1.1 (`\label{thm2}` of `arXiv:2304.14172v3`), formulated directly with the
+/-- Theorem 1.1 (`arxiv.tex:191-194` of `arXiv:2304.14172v3`), formulated directly with the
 `EReal`-valued `Y`-toughness `yToughness G Y` (`τ_Y(G) ≥ k`). -/
 theorem thm2_bipartite_two_k_factor_of_yToughness [Finite V] {G : SimpleGraph V} {X Y : Set V}
     (hXY : G.IsBipartiteWith X Y) (hcov : X ∪ Y = Set.univ) (hno : NoIsolatedX G X)
@@ -90,13 +98,13 @@ theorem thm2_bipartite_two_k_factor_of_yToughness [Finite V] {G : SimpleGraph V}
     HasTwoKFactor G X Y k :=
   thm2_bipartite_two_k_factor hXY hcov hno hk (coe_le_yToughness_iff.mp htough) heven hYcard
 
-/-- Every hypergraph `H` with no cutset (`∀ S ⊆ V(H), c(H - S) < 2`) contains every `2`-element
-subset of `V(H)` as a hyperedge and is `t`-tough for all `t : ℝ`. -/
-theorem HasNoHypergraphCutset.twoEdges {H : Hypergraph V} (hc : HasNoHypergraphCutset H)
-    (hVfin : V(H).Finite) {u v : V(H)} (huv : u ≠ v) :
+/-- If deleting `V(H) \ {u, v}` leaves strictly fewer than `2` components, then `{u, v}` is a
+hyperedge of `H`. -/
+theorem twoEdges_of_delete_lt_two {H : Hypergraph V} (hVfin : V(H).Finite) {u v : V(H)}
+    (huv : u ≠ v) (hcomp_lt : (hypergraphDelete H (V(H) \ {u.1, v.1})).componentCount < 2) :
     ({u.1, v.1} : Set V) ∈ E(H) := by
   let S : Set V := V(H) \ {u.1, v.1}
-  have hSV : S ⊆ V(H) := Set.sdiff_subset
+  change (hypergraphDelete H S).componentCount < 2 at hcomp_lt
   have hsub2 : ({u.1, v.1} : Set V) ⊆ V(H) := by
     rintro z (rfl | rfl)
     · exact u.2
@@ -105,7 +113,6 @@ theorem HasNoHypergraphCutset.twoEdges {H : Hypergraph V} (hc : HasNoHypergraphC
   have hVK : V(hypergraphDelete H S) = {u.1, v.1} := by
     rw [hypergraphDelete_vertexSet, Set.sdiff_sdiff_right, Set.sdiff_self, Set.empty_union,
       Set.inter_eq_right.mpr hsub2]
-  have hcomp_lt := (hasNoHypergraphCutset_iff.mp hc) S hSV
   have hcomp_pos : 0 < (hypergraphDelete H S).componentCount := by
     rw [Hypergraph.componentCount_def]
     refine (Set.ncard_pos (Hypergraph.finite_components
@@ -146,6 +153,51 @@ theorem HasNoHypergraphCutset.twoEdges {H : Hypergraph V} (hc : HasNoHypergraphC
         exact he_eq ▸ heH
   exact key hr hune (Set.mem_insert _ _) (Set.mem_insert_of_mem _ rfl)
 
+/-- Every finite-vertex `k`-tough hypergraph with `|V(H)| ≤ 2 * k + 1` contains every `2`-element
+subset of `V(H)` as a hyperedge. -/
+theorem twoEdges_of_isHypergraphTough_le_two_mul_add_one {H : Hypergraph V} (hVfin : V(H).Finite)
+    {k : ℕ} (htough : IsHypergraphTough H k) (hVle : V(H).ncard ≤ 2 * k + 1)
+    {u v : V(H)} (huv : u ≠ v) :
+    ({u.1, v.1} : Set V) ∈ E(H) := by
+  refine twoEdges_of_delete_lt_two hVfin huv ?_
+  by_contra hnot
+  have hcomp : 2 ≤ (hypergraphDelete H (V(H) \ {u.1, v.1})).componentCount := by omega
+  have hSV : V(H) \ {u.1, v.1} ⊆ V(H) := Set.sdiff_subset
+  have hsub2 : ({u.1, v.1} : Set V) ⊆ V(H) := by
+    rintro z (rfl | rfl)
+    · exact u.2
+    · exact v.2
+  have hune : u.1 ≠ v.1 := fun h ↦ huv (Subtype.ext h)
+  have hnc_add := Set.ncard_sdiff_add_ncard_of_subset hsub2 hVfin
+  rw [Set.ncard_pair hune] at hnc_add
+  have hineq := (isHypergraphTough_iff.mp htough) (V(H) \ {u.1, v.1}) hSV hcomp
+  have hk_le : (2 * k : ℝ) ≤
+      ((k : ℝ) * ((hypergraphDelete H (V(H) \ {u.1, v.1})).componentCount : ℝ)) := by
+    have hcR : (2 : ℝ) ≤ ((hypergraphDelete H (V(H) \ {u.1, v.1})).componentCount : ℝ) := by
+      exact_mod_cast hcomp
+    nlinarith [show (0 : ℝ) ≤ (k : ℝ) from Nat.cast_nonneg k]
+  have hS_lt : ((V(H) \ {u.1, v.1}).ncard : ℝ) < (2 * k : ℝ) := by
+    exact_mod_cast (by omega : (V(H) \ {u.1, v.1}).ncard < 2 * k)
+  linarith
+
+/-- Every finite-vertex `k`-tough hypergraph with `1 ≤ k`, `Even (k * |V(H)|)`, and
+`k + 1 ≤ |V(H)| ≤ 2 * k + 1` admits a simple-graph Berge-`k`-factor
+(`HasSimpleBergeKFactor H k`). -/
+theorem hasSimpleBergeKFactor_of_isHypergraphTough_le_two_mul_add_one {H : Hypergraph V}
+    (hVfin : V(H).Finite) {k : ℕ} (hk : 1 ≤ k) (htough : IsHypergraphTough H k)
+    (heven : Even (k * V(H).ncard)) (hVcard : k + 1 ≤ V(H).ncard)
+    (hVle : V(H).ncard ≤ 2 * k + 1) :
+    HasSimpleBergeKFactor H k :=
+  hasSimpleBergeKFactor_of_twoEdges hVfin hk hVcard heven
+    fun _ _ huv ↦ twoEdges_of_isHypergraphTough_le_two_mul_add_one hVfin htough hVle huv
+
+/-- Every hypergraph `H` with no cutset (`∀ S ⊆ V(H), c(H - S) < 2`) contains every `2`-element
+subset of `V(H)` as a hyperedge and is `t`-tough for all `t : ℝ`. -/
+theorem HasNoHypergraphCutset.twoEdges {H : Hypergraph V} (hc : HasNoHypergraphCutset H)
+    (hVfin : V(H).Finite) {u v : V(H)} (huv : u ≠ v) :
+    ({u.1, v.1} : Set V) ∈ E(H) :=
+  twoEdges_of_delete_lt_two hVfin huv ((hasNoHypergraphCutset_iff.mp hc) _ Set.sdiff_subset)
+
 /-- Every hypergraph with no cutset is vacuously `t`-tough for all `t : ℝ`. -/
 theorem HasNoHypergraphCutset.isHypergraphTough {H : Hypergraph V}
     (hc : HasNoHypergraphCutset H) (t : ℝ) :
@@ -154,9 +206,9 @@ theorem HasNoHypergraphCutset.isHypergraphTough {H : Hypergraph V}
   intro S hSV hcomp
   exact absurd ((hasNoHypergraphCutset_iff.mp hc) S hSV) (by omega)
 
-/-- Corollary 1.2 (`\label{thm2:k-factor-in-hypergraph}` of `arXiv:2304.14172v3`): for any
-integer `k ≥ 1`, every finite-vertex `k`-tough hypergraph `H` has a Berge-`k`-factor
-(`HasBergeKFactor H k`) if `k * |V(H)|` is even and `|V(H)| ≥ k + 1`. -/
+/-- Corollary 1.2 (`arxiv.tex:198-200` of `arXiv:2304.14172v3`): for any integer `k ≥ 1`, every
+finite-vertex `k`-tough hypergraph `H` has a Berge-`k`-factor (`HasBergeKFactor H k`) if
+`k * |V(H)|` is even and `|V(H)| ≥ k + 1`. -/
 theorem thm2_k_factor_in_hypergraph {H : Hypergraph V} (hVfin : V(H).Finite) {k : ℕ}
     (hk : 1 ≤ k) (htough : IsHypergraphTough H k) (heven : Even (k * V(H).ncard))
     (hVcard : k + 1 ≤ V(H).ncard) :
@@ -179,7 +231,7 @@ theorem thm2_k_factor_in_hypergraph {H : Hypergraph V} (hVfin : V(H).Finite) {k 
   rw [← hasBergeKFactor_stripEmptyEdges_iff H k]
   exact (hasBergeKFactor_iff_leviGraph_hasTwoKFactor H' k).mpr h2k
 
-/-- Corollary 1.2 (`\label{thm2:k-factor-in-hypergraph}` of `arXiv:2304.14172v3`) on
+/-- Corollary 1.2 (`arxiv.tex:198-200` of `arXiv:2304.14172v3`) on
 `MultiHypergraph V E` allowing loops and parallel hyperedges (`arxiv.tex:136-138, 149`). -/
 theorem thm2_k_factor_in_hypergraph_multi {E : Type*} {H : MultiHypergraph V E} {k : ℕ}
     (hk : 1 ≤ k) (htough : IsMultiHypergraphTough H k) (heven : Even (k * H.verts.card))
@@ -235,6 +287,27 @@ theorem thm2_k_factor_in_hypergraph_simple_of_complete {H : Hypergraph V}
     ⟨K, SimpleGraph.isKFactor_top_iff.mp hKk,
       containsSimpleBerge_iff.mpr ⟨emb.trans φ, fun e v hv ↦ hφ (emb e) v hv⟩⟩
 
+/-- Corollary 1.2 (`arxiv.tex:175-176, 198-200`) formulated directly with `τ(H) ≥ k`
+(`hypergraphToughness H`), unifying cutset-based `IsHypergraphTough` and the `τ(H) = ∞`
+convention for Berge-complete hypergraphs. -/
+theorem thm2_k_factor_in_hypergraph_of_hypergraphToughness {H : Hypergraph V}
+    (hVfin : V(H).Finite) {k : ℕ} (hk : 1 ≤ k)
+    (htough : ((k : ℝ) : EReal) ≤ hypergraphToughness H) (heven : Even (k * V(H).ncard))
+    (hVcard : k + 1 ≤ V(H).ncard) :
+    HasBergeKFactor H k := by
+  rcases coe_le_hypergraphToughness_iff.mp htough with hc | ht
+  · exact (thm2_k_factor_in_hypergraph_simple_of_complete
+      hVfin hc hk heven hVcard).toHasBergeKFactor
+  · exact thm2_k_factor_in_hypergraph hVfin hk ht heven hVcard
+
+/-- Simple-graph Berge-`k`-factor for `k`-tough hypergraphs of order `|V(H)| ≤ 2 * k + 1`. -/
+theorem thm2_k_factor_in_hypergraph_simple_of_le_two_mul_add_one {H : Hypergraph V}
+    (hVfin : V(H).Finite) {k : ℕ} (hk : 1 ≤ k) (htough : IsHypergraphTough H k)
+    (heven : Even (k * V(H).ncard)) (hVcard : k + 1 ≤ V(H).ncard)
+    (hVle : V(H).ncard ≤ 2 * k + 1) :
+    HasSimpleBergeKFactor H k :=
+  hasSimpleBergeKFactor_of_isHypergraphTough_le_two_mul_add_one hVfin hk htough heven hVcard hVle
+
 /-- Simple-graph Berge-`k`-factor for Berge-complete `MultiHypergraph`s. -/
 theorem thm2_k_factor_in_hypergraph_multi_simple_of_complete {E : Type*}
     {H : MultiHypergraph V E} (hc : IsCompleteMultiHypergraph H) {k : ℕ} (hk : 1 ≤ k)
@@ -248,6 +321,133 @@ theorem thm2_k_factor_in_hypergraph_multi_of_complete {E : Type*}
     (heven : Even (k * H.verts.card)) (hVcard : k + 1 ≤ H.verts.card) :
     HasBergeKFactorMulti H k :=
   hasBergeKFactorMulti_of_isCompleteMultiHypergraph hc hk heven hVcard
+
+/-- Corollary 1.2 (`arxiv.tex:175-176, 198-200`) on `MultiHypergraph V E` formulated directly with
+`τ(H) ≥ k` (`multiHypergraphToughness H`). -/
+theorem thm2_k_factor_in_hypergraph_multi_of_multiHypergraphToughness {E : Type*}
+    {H : MultiHypergraph V E} {k : ℕ} (hk : 1 ≤ k)
+    (htough : ((k : ℝ) : EReal) ≤ multiHypergraphToughness H)
+    (heven : Even (k * H.verts.card)) (hVcard : k + 1 ≤ H.verts.card) :
+    HasBergeKFactorMulti H k := by
+  rcases coe_le_multiHypergraphToughness_iff.mp htough with hc | ht
+  · exact thm2_k_factor_in_hypergraph_multi_of_complete hc hk heven hVcard
+  · exact thm2_k_factor_in_hypergraph_multi hk ht heven hVcard
+
+/-- Simple-graph Berge-`1`-factor for `1`-tough `MultiHypergraph`s (`k = 1`). -/
+theorem thm2_k_factor_in_hypergraph_multi_simple_one {E : Type*}
+    {H : MultiHypergraph V E} (htough : IsMultiHypergraphTough H 1)
+    (heven : Even H.verts.card) (hVcard : 2 ≤ H.verts.card) :
+    HasSimpleBergeKFactorMulti H 1 :=
+  (hasSimpleBergeKFactorMulti_one_iff_hasBergeKFactorMulti_one H).mpr
+    (thm2_k_factor_in_hypergraph_multi le_rfl (by simpa using htough)
+      (by simpa using heven) (by simpa using hVcard))
+
+/-- Simple-graph Berge-`k`-factor for `k`-tough `MultiHypergraph`s with injective incidence map
+and linear simple projection. -/
+theorem thm2_k_factor_in_hypergraph_multi_simple_of_isLinear {E : Type*}
+    {H : MultiHypergraph V E}
+    (hinj : ∀ e₁ ∈ H.edges, ∀ e₂ ∈ H.edges, H.inc e₁ = H.inc e₂ → e₁ = e₂)
+    (hlin : (toSimpleHypergraph H).IsLinear) {k : ℕ} (hk : 1 ≤ k)
+    (htough : IsMultiHypergraphTough H k) (heven : Even (k * H.verts.card))
+    (hVcard : k + 1 ≤ H.verts.card) :
+    HasSimpleBergeKFactorMulti H k :=
+  (hasSimpleBergeKFactorMulti_iff_hasBergeKFactorMulti_of_inc_inj_isLinear hinj hlin k).mpr
+    (thm2_k_factor_in_hypergraph_multi hk htough heven hVcard)
+
+/-- Simple-graph Berge-`k`-factor for `k`-tough `MultiHypergraph`s of order
+`|V(H)| ≤ 2 * k + 1`. -/
+theorem thm2_k_factor_in_hypergraph_multi_simple_of_le_two_mul_add_one {E : Type*}
+    {H : MultiHypergraph V E} {k : ℕ} (hk : 1 ≤ k) (htough : IsMultiHypergraphTough H k)
+    (heven : Even (k * H.verts.card)) (hVcard : k + 1 ≤ H.verts.card)
+    (hVle : H.verts.card ≤ 2 * k + 1) :
+    HasSimpleBergeKFactorMulti H k := by
+  have hVfin : V(toSimpleHypergraph H).Finite := Finset.finite_toSet H.verts
+  have hnc : V(toSimpleHypergraph H).ncard = H.verts.card := by
+    rw [toSimpleHypergraph_vertexSet, Set.ncard_coe_finset]
+  exact (hasSimpleBergeKFactor_of_isHypergraphTough_le_two_mul_add_one hVfin hk
+    ((isMultiHypergraphTough_iff_toSimpleHypergraph H k).mp htough)
+    (hnc.symm ▸ heven) (hnc.symm ▸ hVcard) (hnc.symm ▸ hVle)).toMulti
+
+/-- Simple-graph Berge-`k`-factor for `k`-tough `MultiHypergraph`s whose simple projection
+`toSimpleHypergraph H` is linear (no `H.inc`-injectivity assumption needed). -/
+theorem thm2_k_factor_in_hypergraph_multi_simple_of_toSimpleHypergraph_isLinear {E : Type*}
+    {H : MultiHypergraph V E} (hlin : (toSimpleHypergraph H).IsLinear) {k : ℕ} (hk : 1 ≤ k)
+    (htough : IsMultiHypergraphTough H k) (heven : Even (k * H.verts.card))
+    (hVcard : k + 1 ≤ H.verts.card) :
+    HasSimpleBergeKFactorMulti H k := by
+  have hVfin : V(toSimpleHypergraph H).Finite := Finset.finite_toSet H.verts
+  have hnc : V(toSimpleHypergraph H).ncard = H.verts.card := by
+    rw [toSimpleHypergraph_vertexSet, Set.ncard_coe_finset]
+  exact (thm2_k_factor_in_hypergraph_simple_of_isLinear hVfin hlin hk
+    ((isMultiHypergraphTough_iff_toSimpleHypergraph H k).mp htough)
+    (hnc.symm ▸ heven) (hnc.symm ▸ hVcard)).toMulti
+
+/-- Simple-graph Berge-`1`-factor from `τ(H) ≥ 1` (`hypergraphToughness H`). -/
+theorem thm2_k_factor_in_hypergraph_simple_of_hypergraphToughness_one {H : Hypergraph V}
+    (hVfin : V(H).Finite) (htough : ((1 : ℝ) : EReal) ≤ hypergraphToughness H)
+    (heven : Even V(H).ncard) (hVcard : 2 ≤ V(H).ncard) :
+    HasSimpleBergeKFactor H 1 := by
+  rcases coe_le_hypergraphToughness_iff.mp htough with hc | ht
+  · exact thm2_k_factor_in_hypergraph_simple_of_complete hVfin hc le_rfl
+      (by simpa using heven) (by simpa using hVcard)
+  · exact thm2_k_factor_in_hypergraph_simple_one hVfin ht heven hVcard
+
+/-- Simple-graph Berge-`k`-factor for linear hypergraphs from `τ(H) ≥ k`
+(`hypergraphToughness H`). -/
+theorem thm2_k_factor_in_hypergraph_simple_of_hypergraphToughness_of_isLinear {H : Hypergraph V}
+    (hVfin : V(H).Finite) (hlin : H.IsLinear) {k : ℕ} (hk : 1 ≤ k)
+    (htough : ((k : ℝ) : EReal) ≤ hypergraphToughness H) (heven : Even (k * V(H).ncard))
+    (hVcard : k + 1 ≤ V(H).ncard) :
+    HasSimpleBergeKFactor H k := by
+  rcases coe_le_hypergraphToughness_iff.mp htough with hc | ht
+  · exact thm2_k_factor_in_hypergraph_simple_of_complete hVfin hc hk heven hVcard
+  · exact thm2_k_factor_in_hypergraph_simple_of_isLinear hVfin hlin hk ht heven hVcard
+
+/-- Simple-graph Berge-`k`-factor for hypergraphs of order `|V(H)| ≤ 2 * k + 1` from `τ(H) ≥ k`
+(`hypergraphToughness H`). -/
+theorem thm2_k_factor_in_hypergraph_simple_of_hypergraphToughness_le_two_mul_add_one
+    {H : Hypergraph V} (hVfin : V(H).Finite) {k : ℕ} (hk : 1 ≤ k)
+    (htough : ((k : ℝ) : EReal) ≤ hypergraphToughness H) (heven : Even (k * V(H).ncard))
+    (hVcard : k + 1 ≤ V(H).ncard) (hVle : V(H).ncard ≤ 2 * k + 1) :
+    HasSimpleBergeKFactor H k := by
+  rcases coe_le_hypergraphToughness_iff.mp htough with hc | ht
+  · exact thm2_k_factor_in_hypergraph_simple_of_complete hVfin hc hk heven hVcard
+  · exact thm2_k_factor_in_hypergraph_simple_of_le_two_mul_add_one hVfin hk ht heven hVcard hVle
+
+/-- Simple-graph Berge-`1`-factor for `MultiHypergraph`s from `τ(H) ≥ 1`
+(`multiHypergraphToughness H`). -/
+theorem thm2_k_factor_in_hypergraph_multi_simple_of_multiHypergraphToughness_one {E : Type*}
+    {H : MultiHypergraph V E} (htough : ((1 : ℝ) : EReal) ≤ multiHypergraphToughness H)
+    (heven : Even H.verts.card) (hVcard : 2 ≤ H.verts.card) :
+    HasSimpleBergeKFactorMulti H 1 := by
+  rcases coe_le_multiHypergraphToughness_iff.mp htough with hc | ht
+  · exact thm2_k_factor_in_hypergraph_multi_simple_of_complete hc le_rfl
+      (by simpa using heven) (by simpa using hVcard)
+  · exact thm2_k_factor_in_hypergraph_multi_simple_one ht heven hVcard
+
+/-- Simple-graph Berge-`k`-factor for `MultiHypergraph`s with linear simple projection from
+`τ(H) ≥ k` (`multiHypergraphToughness H`). -/
+theorem thm2_k_factor_in_hypergraph_multi_simple_of_multiHypergraphToughness_of_isLinear
+    {E : Type*} {H : MultiHypergraph V E} (hlin : (toSimpleHypergraph H).IsLinear)
+    {k : ℕ} (hk : 1 ≤ k) (htough : ((k : ℝ) : EReal) ≤ multiHypergraphToughness H)
+    (heven : Even (k * H.verts.card)) (hVcard : k + 1 ≤ H.verts.card) :
+    HasSimpleBergeKFactorMulti H k := by
+  rcases coe_le_multiHypergraphToughness_iff.mp htough with hc | ht
+  · exact thm2_k_factor_in_hypergraph_multi_simple_of_complete hc hk heven hVcard
+  · exact thm2_k_factor_in_hypergraph_multi_simple_of_toSimpleHypergraph_isLinear
+      hlin hk ht heven hVcard
+
+/-- Simple-graph Berge-`k`-factor for `MultiHypergraph`s of order `|V(H)| ≤ 2 * k + 1` from
+`τ(H) ≥ k` (`multiHypergraphToughness H`). -/
+theorem thm2_k_factor_in_hypergraph_multi_simple_of_multiHypergraphToughness_le_two_mul_add_one
+    {E : Type*} {H : MultiHypergraph V E} {k : ℕ} (hk : 1 ≤ k)
+    (htough : ((k : ℝ) : EReal) ≤ multiHypergraphToughness H)
+    (heven : Even (k * H.verts.card)) (hVcard : k + 1 ≤ H.verts.card)
+    (hVle : H.verts.card ≤ 2 * k + 1) :
+    HasSimpleBergeKFactorMulti H k := by
+  rcases coe_le_multiHypergraphToughness_iff.mp htough with hc | ht
+  · exact thm2_k_factor_in_hypergraph_multi_simple_of_complete hc hk heven hVcard
+  · exact thm2_k_factor_in_hypergraph_multi_simple_of_le_two_mul_add_one hk ht heven hVcard hVle
 
 private def simpleGraphToHypergraph (G : SimpleGraph V) : Hypergraph V where
   vertexSet := Set.univ

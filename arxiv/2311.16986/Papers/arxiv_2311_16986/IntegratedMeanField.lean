@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tigran Bakaryan, Yuliang Gu, Naira
    Hovakimyan, Tarek Abdelzaher, Christian Lebiere, "Multi-population opinion dynamics model",
-   arXiv:2311.16986 (v2), https://arxiv.org/abs/2311.16986v2. Original paper copyright (c) 2023 the
+   arXiv:2311.16986 (v1), https://arxiv.org/abs/2311.16986v1. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -39,7 +39,7 @@ import PaperLib.MeasureTheory.OptimalTransport.TransportFlow
 Formalizes the well-posedness and distributional continuity-equation theory for the integrated
 single-population and multi-population mean-field opinion dynamics models on `Ω = [-1, 1]` from
 Tigran Bakaryan, Yuliang Gu, Naira Hovakimyan, Tarek Abdelzaher, and Christian Lebiere,
-*Multi-population opinion dynamics model* (`arXiv:2311.16986v2`), under standard Lean axioms.
+*Multi-population opinion dynamics model* (`arXiv:2311.16986v1`), under standard Lean axioms.
 
 ## Main declarations
 

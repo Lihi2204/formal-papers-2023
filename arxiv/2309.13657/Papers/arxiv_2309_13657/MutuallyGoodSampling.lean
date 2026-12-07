@@ -19,7 +19,8 @@ This module formalizes the probabilistic method argument for Lemma 2
 from Ghurumuruhan Ganesan, *"A Probabilistic Model for Data Redundancy in the Feature Domain"*
 (`arXiv:2309.13657v1`, lines 384–458), under standard Lean axioms:
 
-1. **Uniform `L`-tuple recursion (`\label{plb}`–`\label{pc_L}`)**:
+1. **Uniform `L`-tuple recursion (displays `(2.15)` and `(2.20)`–`(2.23)`, `main.tex`,
+   lines 407–456)**:
    - `validSampleTupleSet_step_measureReal_ge`: step recursion
      $\mathbb{P}(J_{j+1}) \ge (p_j - q_j)\mathbb{P}(J_j)$.
    - `validSampleTupleSet_measureReal_ge_prod` and
@@ -43,7 +44,7 @@ open Finset MeasureTheory ProbabilityTheory
 
 variable {U E : Type*}
 
-/-! ### Section 1: Uniform Tuple Sampling Recursion (`\label{plb}`–`\label{pc_L}`) -/
+/-! ### Section 1: Uniform Tuple Sampling Recursion (displays (2.15), (2.20)–(2.23)) -/
 
 private noncomputable def validSampleTupleFinset [Fintype U] [DecidableEq U]
     (f : Finset U → Finset U) (g : U → Finset U → E) (B : Set E) (k : ℕ) :
@@ -86,7 +87,7 @@ private lemma injective_fin_cons {j : ℕ} {x : U} {X : Fin j → U} (hX : Funct
     (fun i ↦ Fin.cases (fun hab ↦ (hx i hab).elim) (fun _ hab ↦ congrArg Fin.succ (hX hab)))
 
 /-- Probabilistic step recursion for the valid sample event `J_{j+1}` under the uniform measure on
-`Fin (j + 1) → U` (`\label{plb}`–`\label{pcL}`): `ℙ(J_{j+1}) ≥ (p_j - q_j) * ℙ(J_j)`. -/
+`Fin (j + 1) → U` (displays (2.15), (2.20)–(2.23)): `ℙ(J_{j+1}) ≥ (p_j - q_j) * ℙ(J_j)`. -/
 theorem validSampleTupleSet_step_measureReal_ge [Fintype U] [DecidableEq U] [MeasurableSpace U]
     [MeasurableSingletonClass U] [Nonempty U] {f : Finset U → Finset U}
     {g : U → Finset U → E} {B : Set E} (hf : IsGoodnessFunction f)
@@ -214,7 +215,7 @@ theorem validSampleTupleSet_measureReal_ge_one_sub_mul_prod_Ico [Fintype U] [Dec
 
 /-! ### Section 2: Lemma 2 and Sharpness Counterexamples -/
 
-/-- **Lemma 2** (`\label{good_thm_main}`, `main.tex`, lines 384–394): if `q_{L-1} < p_{L-1}` for
+/-- **Lemma 2** (`main.tex`, lines 384–394): if `q_{L-1} < p_{L-1}` for
 the constrained fractions, under step-extensibility and exteriority, there exists a mutually good
 `B`-constrained subset `S ⊆ U` of cardinality `L`. -/
 theorem exists_mutuallyGood_constrained_of_goodFractionConstrained_gt [Fintype U] [DecidableEq U]

@@ -22,9 +22,9 @@ import Mathlib.Tactic.Ring
 Formalization of the explicit gauging examples (Section 3.3.1, Examples 1--4), their 3d quiver
 reduction and Gaiotto--Witten ugly-duality matches, explicit Coulomb branch spectra, and the
 diagrammatic two-step decomposition of $D_9(\mathfrak{sl}_{30}, [8, 6, 5^2, 3, 1^3])$
-(Section 3.3.2) from Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`).
+(Section 3.3.2) from Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v2`).
 
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 
 - `subsec:typeIEMCex` (`eq:gaugingex1`--`eq:gaugingex4extra`, `eq:gaugingex1CB`--`eq:gaugingex4CB`,
   L1485--2036): `example1_gauging`, `example2_gauging`, `example3_gauging`,

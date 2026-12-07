@@ -15,9 +15,9 @@ public import Mathlib.NumberTheory.Real.GoldenRatio
 public import Papers.arxiv_2307_03919.LogBounds
 public import Papers.arxiv_2307_03919.LogTaylor
 public import Papers.arxiv_2307_03919.Narayana
-public import Papers.arxiv_2307_03919.ReductionLemmas
 
 import Mathlib.Tactic
+import Papers.arxiv_2307_03919.ReductionLemmas
 
 /-!
 # Certified 240-Digit Logarithm Enclosures and Large-$k$ Step 1 Reduction

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Capaldo, Antonio Di Crescenzo,
    Alessandra Meoli, "Cumulative Information Generating Function and Generalized Gini
-   Functions", arXiv:2307.14290 (v1), https://arxiv.org/abs/2307.14290v1. Original paper copyright
+   Functions", arXiv:2307.14290 (v2), https://arxiv.org/abs/2307.14290v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Inequalities for the CIGF: Chernoff, Bernoulli, and Minkowski Bounds
 
 Formalizes the first half of Section 3 of
-`paper_arXiv.tex` (`arXiv:2307.14290v1`), deriving upper and
+`paper_arXiv.tex` (`arXiv:2307.14290v2`), deriving upper and
 lower bounds for the cumulative information generating function (CIGF) $G_X(\alpha, \beta)$ under
 standard Lean axioms (Propositions 3.4–3.6 appear in `InequalitiesRepresentations.lean`):
 

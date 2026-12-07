@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea I. Luppi, Eckehard Olbrich, Conor
    Finn, Laura E. Suárez, Fernando E. Rosas, Pedro A. M. Mediano, Jürgen Jost, "Quantifying
-   synergy and redundancy in multiplex networks", arXiv:2306.01645 (v1),
+   synergy and redundancy in multiplex networks", arXiv:2306.01645 (v2),
    https://arxiv.org/abs/2306.01645. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2306_01645.Efficiency
 # Two-Layer Partial Network Decomposition and Shortest-Path Mode Classification
 
 This module formalizes the two-layer Partial Network Decomposition (PND) of Luppi et al.,
-*Quantifying synergy and redundancy in multiplex networks* (`arXiv:2306.01645v1`):
+*Quantifying synergy and redundancy in multiplex networks* (`arXiv:2306.01645v2`):
 
 - **Pointwise two-layer atoms** (Eqs. (3)–(5)): redundant efficiency
   $r(v_1, v_2; \mathcal{M}) = \min_i f(v_1, v_2; \mathcal{E}_i)$ (`twoLayerRedundancy`),
@@ -54,7 +54,7 @@ This module formalizes the two-layer Partial Network Decomposition (PND) of Lupp
 
 ## Source correspondence
 
-- `arXiv_version_UPDATED.tex` (`arXiv:2306.01645v1`):
+- `arXiv_version_UPDATED.tex` (`arXiv:2306.01645v2`):
   - Results, Conceptualising synergy and redundancy of networks, and Footnote 3: `TwoLayerMode`,
     `classifyTwoLayerPair`, `classifyTwoLayerPair_eq_synergistic_iff`,
     `classifyTwoLayerPair_eq_uniqueFirst_iff`, `classifyTwoLayerPair_eq_uniqueSecond_iff`,

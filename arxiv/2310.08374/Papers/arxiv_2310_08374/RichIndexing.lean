@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.SetTheory.Ordinal.Basic
 
 This module formalizes the cardinal-indexed setup of Section 3.2 ("The construction of the
 directed colimit `P⃗`") of Francesca Guffanti, "Rich doctrines and Henkin's Theorem"
-(`arXiv:2310.08374v1`), lines 476–522.
+(`arXiv:2310.08374v2`), lines 476–522.
 
 Note on the cardinal choice: the paper sets `Λ = card(⨆_{X ∈ ob C} P(X))`, which is not
 guaranteed to be infinite or regular (so the recursive choice of fresh witness indices `d^B_j < Λ`

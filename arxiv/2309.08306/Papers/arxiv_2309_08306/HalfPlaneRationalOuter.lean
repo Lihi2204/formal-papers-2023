@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,10 +27,10 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Half-Plane Rational Outer Functions, Boundary-Zero Corrections, and Shift-Cyclic Examples
 
-Formalization of Proposition 4.9 (`\label{mn}`), Theorem 4.10 (`\label{thm generalC+G}`), and
+Formalization of Proposition 4.9, Theorem 4.10, and
 Example 4.12(1)–(2) from Section 4 of Y. Liang and J. R. Partington, *Cyclic nearly invariant
 subspaces for semigroups of isometries* (`main.tex`, lines
-476–508, arXiv:2309.08306v1), with sharp repairs and disproof witnesses, under standard
+476–508, arXiv:2309.08306v2), with sharp repairs and disproof witnesses, under standard
 Lean axioms.
 -/
 
@@ -926,40 +926,23 @@ theorem map_halfLineLaplace_cyclicShiftSubspace_ex411f (m : ℕ) {δ : ℝ} (hδ
     (by rw [halfLineLaplace_ex411f hδ.le m, ex411F_eq_halfPlaneToeplitz_ex411FTilde])
   rwa [← ex411F_eq_halfPlaneToeplitz_ex411FTilde] at h
 
-/-- **Disproof witness for Example 4.12(1)**:
-`halfPlaneInvOneAdd` ($F_0$) is not a unit in $L^\infty(\mathbb{R})$. -/
-theorem not_isUnit_halfPlaneInvOneAdd : ¬ IsUnit halfPlaneInvOneAdd :=
-  not_isUnit_of_small_on_Ioo fun ε hε ↦ ⟨ε⁻¹ + 1, ε⁻¹ + 2, by linarith, by
-    filter_upwards [ae_restrict_mem measurableSet_Ioo, ae_restrict_of_ae ae_halfPlaneInvOneAdd]
-      with y hy hf
-    rw [hf, norm_div, norm_one]
-    have hden : ε⁻¹ < ‖(1 : ℂ) + Complex.I * (y : ℂ)‖ := by
-      have hy1 : ε⁻¹ < y := by linarith [hy.1]
-      have hsq : ε⁻¹ ^ 2 < ‖(1 : ℂ) + Complex.I * (y : ℂ)‖ ^ 2 := by
-        rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
-        have hpos : 0 < ε⁻¹ := inv_pos.mpr hε
-        have hy_pos : 0 < y := lt_trans hpos hy1
-        have h1 : (1 : ℝ) + (Complex.I * (y : ℂ)).re = 1 := by simp
-        have h2 : (0 : ℝ) + (Complex.I * (y : ℂ)).im = y := by simp
-        simp only [Complex.add_re, Complex.one_re, Complex.add_im, Complex.one_im]
-        rw [h1, h2]
-        nlinarith [sq_lt_sq' (by linarith) hy1]
-      nlinarith [norm_nonneg ((1 : ℂ) + Complex.I * (y : ℂ)), inv_pos.mpr hε]
-    rw [div_lt_iff₀ (lt_trans (inv_pos.mpr hε) hden)]
-    exact (inv_lt_iff_one_lt_mul₀' hε).mp hden⟩
+/-- Bounded multiplier $F_m(s) = \sum_{k=0}^m (1 + s)^{-(k+1)} = (1 + s)^{-1} \widetilde{F}_m(s)$
+in $H^\infty(\mathbb{C}_+)$ of Ex. 4.12(1). -/
+def ex411FLinf (m : ℕ) : Lp ℂ ∞ (volume : Measure ℝ) :=
+  halfPlaneInvOneAdd * ex411FTilde m
 
-/-- **Disproof witness for Example 4.12(1)**: for $\delta > 0$,
-$F_0 K_{\frac{1-s}{1+s} e^{-\delta s}} \neq N(F_0)$. -/
-theorem ex411F_zero_map_ne_halfPlaneSpanN {δ : ℝ} (hδ : 0 < δ) :
-    (halfPlaneModelSpace (halfPlaneCayleyInner * halfPlaneExpInner δ)).map
-      (halfPlaneToeplitz halfPlaneInvOneAdd).toLinearMap ≠ halfPlaneSpanN δ (ex411F 0) := by
-  intro heq
-  have hmem : halfPlaneRationalPower 0 ∈
-      (halfPlaneModelSpace (halfPlaneCayleyInner * halfPlaneExpInner δ)).map
-        (halfPlaneToeplitz halfPlaneInvOneAdd).toLinearMap := by
-    rw [heq]; simpa [ex411F_def] using self_mem_halfPlaneSpanN hδ.le (halfPlaneRationalPower 0)
-  rcases hmem with ⟨g, _, hge⟩
-  rw [ContinuousLinearMap.coe_coe] at hge
+/-- Definitional formula for `ex411FLinf`. -/
+theorem ex411FLinf_def (m : ℕ) :
+    ex411FLinf m = halfPlaneInvOneAdd * ex411FTilde m := by rfl
+
+/-- `ex411FLinf m` belongs to `Hardy.halfPlaneMultiplierAlgebra`. -/
+theorem ex411FLinf_mem_halfPlaneMultiplierAlgebra (m : ℕ) :
+    ex411FLinf m ∈ halfPlaneMultiplierAlgebra :=
+  mul_mem halfPlaneInvOneAdd_mem_halfPlaneMultiplierAlgebra
+    (ex411FTilde_mem_halfPlaneMultiplierAlgebra m)
+
+private lemma halfPlaneToeplitz_invOneAdd_ne_rationalPower_zero (g : HalfPlaneHardy)
+    (hge : halfPlaneToeplitz halfPlaneInvOneAdd g = halfPlaneRationalPower 0) : False := by
   have hgae : ((g : L2R) : ℝ → ℂ) =ᵐ[volume] fun _ ↦ (1 : ℂ) := by
     have hmul : ((halfPlaneToeplitz halfPlaneInvOneAdd g : HalfPlaneHardy) : L2R) =ᵐ[volume]
         fun y ↦ halfPlaneInvOneAdd y * (g : L2R) y := by
@@ -972,6 +955,85 @@ theorem ex411F_zero_map_ne_halfPlaneSpanN {δ : ℝ} (hδ : 0 < δ) :
   exact not_integrable_const_one
     (((Lp.memLp (g : L2R)).integrable_norm_pow two_ne_zero).congr
       (hgae.mono fun _ hy ↦ by simp [hy]))
+
+/-- **Disproof witness for Example 4.12(1)**: for every $m \in \mathbb{N}_0$ (in particular all
+$m \ge 1$), `ex411FLinf m` ($F_m$) is not a unit in $L^\infty(\mathbb{R})$. -/
+theorem not_isUnit_ex411FLinf (m : ℕ) : ¬ IsUnit (ex411FLinf m) :=
+  not_isUnit_of_small_on_Ioo fun ε hε ↦ by
+    let C : ℝ := ‖ex411FTilde m‖ + 1
+    have hC_pos : 0 < C := by positivity
+    refine ⟨C * ε⁻¹ + 1, C * ε⁻¹ + 2, by linarith, ?_⟩
+    filter_upwards [ae_restrict_mem measurableSet_Ioo,
+      ae_restrict_of_ae (Lp.coeFn_mul halfPlaneInvOneAdd (ex411FTilde m)),
+      ae_restrict_of_ae ae_halfPlaneInvOneAdd,
+      ae_restrict_of_ae (ae_norm_le_norm_LinfR (ex411FTilde m))] with y hy hm hf hnt
+    rw [ex411FLinf_def, hm, Pi.mul_apply, norm_mul, hf, norm_div, norm_one]
+    have hden : C * ε⁻¹ < ‖(1 : ℂ) + Complex.I * (y : ℂ)‖ := by
+      have hy1 : C * ε⁻¹ < y := by linarith [hy.1]
+      have hsq : (C * ε⁻¹) ^ 2 < ‖(1 : ℂ) + Complex.I * (y : ℂ)‖ ^ 2 := by
+        rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+        have hpos : 0 < C * ε⁻¹ := by positivity
+        have hy_pos : 0 < y := lt_trans hpos hy1
+        have h1 : (1 : ℝ) + (Complex.I * (y : ℂ)).re = 1 := by simp
+        have h2 : (0 : ℝ) + (Complex.I * (y : ℂ)).im = y := by simp
+        simp only [Complex.add_re, Complex.one_re, Complex.add_im, Complex.one_im]
+        rw [h1, h2]
+        nlinarith [sq_lt_sq' (by linarith) hy1]
+      nlinarith [norm_nonneg ((1 : ℂ) + Complex.I * (y : ℂ)), mul_pos hC_pos (inv_pos.mpr hε)]
+    have hden_pos : 0 < ‖(1 : ℂ) + Complex.I * (y : ℂ)‖ := lt_trans (by positivity) hden
+    have hinv_lt : 1 / ‖(1 : ℂ) + Complex.I * (y : ℂ)‖ < ε / C := by
+      rw [div_lt_div_iff₀ hden_pos hC_pos, one_mul, mul_comm ε]
+      calc C = C * ε⁻¹ * ε := by field_simp [hε.ne']
+        _ < ‖(1 : ℂ) + Complex.I * (y : ℂ)‖ * ε := mul_lt_mul_of_pos_right hden hε
+    have hle_C : ‖(ex411FTilde m : ℝ → ℂ) y‖ ≤ C := hnt.trans (by simp [C])
+    calc (1 / ‖(1 : ℂ) + Complex.I * (y : ℂ)‖) * ‖(ex411FTilde m : ℝ → ℂ) y‖
+        ≤ (1 / ‖(1 : ℂ) + Complex.I * (y : ℂ)‖) * C :=
+          mul_le_mul_of_nonneg_left hle_C (by positivity)
+      _ < (ε / C) * C := mul_lt_mul_of_pos_right hinv_lt hC_pos
+      _ = ε := div_mul_cancel₀ ε hC_pos.ne'
+
+/-- **Disproof witness for Example 4.12(1)** ($m = 0$):
+`halfPlaneInvOneAdd` ($F_0$) is not a unit in $L^\infty(\mathbb{R})$. -/
+theorem not_isUnit_halfPlaneInvOneAdd : ¬ IsUnit halfPlaneInvOneAdd := by
+  simpa [ex411FLinf_def, ex411FTilde_def] using not_isUnit_ex411FLinf 0
+
+/-- **Disproof witness for Example 4.12(1)**: for every $m \in \mathbb{N}_0$ (in particular all
+$m \ge 1$) and $\delta > 0$,
+$F_m K_{\frac{1-s}{1+s} e^{-\delta s}} \neq N(F_m)$. -/
+theorem ex411FLinf_map_ne_halfPlaneSpanN (m : ℕ) {δ : ℝ} (hδ : 0 < δ) :
+    (halfPlaneModelSpace (halfPlaneCayleyInner * halfPlaneExpInner δ)).map
+      (halfPlaneToeplitz (ex411FLinf m)).toLinearMap ≠ halfPlaneSpanN δ (ex411F m) := by
+  intro heq
+  have hr0_mem : halfPlaneRationalPower 0 ∈
+      halfPlaneModelSpace (halfPlaneCayleyInner * halfPlaneExpInner δ) := by
+    have h0 := (map_halfLineLaplace_cyclicShiftSubspace_ex411f 0 hδ).2
+    have hFT0 : ex411FTilde 0 = 1 := by simp [ex411FTilde_def]
+    have hF0 : ex411F 0 = halfPlaneRationalPower 0 := by simp [ex411F_def]
+    rw [hFT0, halfPlaneToeplitz_one, ContinuousLinearMap.coe_id, Submodule.map_id, hF0] at h0
+    rw [← h0]
+    exact self_mem_halfPlaneSpanN hδ.le (halfPlaneRationalPower 0)
+  have hr_mem : halfPlaneToeplitz (ex411FTilde m) (halfPlaneRationalPower 0) ∈
+      halfPlaneSpanN δ (ex411F m) := by
+    rw [(map_halfLineLaplace_cyclicShiftSubspace_ex411f m hδ).2]
+    exact ⟨halfPlaneRationalPower 0, hr0_mem, rfl⟩
+  rw [← heq] at hr_mem
+  rcases hr_mem with ⟨g, _, hge⟩
+  rw [ContinuousLinearMap.coe_coe] at hge
+  obtain ⟨G_inv, _, hG_mul⟩ := exists_inv_ex411FTilde m
+  have hinv_eq : G_inv * ex411FTilde m = 1 := by rw [mul_comm, hG_mul]
+  have happ := congrArg (halfPlaneToeplitz G_inv) hge
+  rw [← hpt_mul (ex411FLinf_mem_halfPlaneMultiplierAlgebra m),
+    ← hpt_mul (ex411FTilde_mem_halfPlaneMultiplierAlgebra m), hinv_eq,
+    halfPlaneToeplitz_one, ContinuousLinearMap.id_apply, ex411FLinf_def,
+    mul_comm halfPlaneInvOneAdd (ex411FTilde m), ← mul_assoc, hinv_eq, one_mul] at happ
+  exact halfPlaneToeplitz_invOneAdd_ne_rationalPower_zero g happ
+
+/-- **Disproof witness for Example 4.12(1)** ($m = 0$): for $\delta > 0$,
+$F_0 K_{\frac{1-s}{1+s} e^{-\delta s}} \neq N(F_0)$. -/
+theorem ex411F_zero_map_ne_halfPlaneSpanN {δ : ℝ} (hδ : 0 < δ) :
+    (halfPlaneModelSpace (halfPlaneCayleyInner * halfPlaneExpInner δ)).map
+      (halfPlaneToeplitz halfPlaneInvOneAdd).toLinearMap ≠ halfPlaneSpanN δ (ex411F 0) := by
+  simpa [ex411FLinf_def, ex411FTilde_def] using ex411FLinf_map_ne_halfPlaneSpanN 0 hδ
 
 /-- Half-line generator $g_m(\zeta) = \sum_{k=0}^m e_{\delta_k}(\zeta) \in L^2(0, \infty)$
 of Ex. 4.12(2). -/

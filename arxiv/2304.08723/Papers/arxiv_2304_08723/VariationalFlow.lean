@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stephen Ebert, Christian Ferko, Zhengdi
    Sun, "Root-$T \overline{T}$ Deformed Boundary Conditions in Holography", arXiv:2304.08723
-   (v1), https://arxiv.org/abs/2304.08723, DOI: https://doi.org/10.1103/PhysRevD.107.126022.
+   (v3), https://arxiv.org/abs/2304.08723, DOI: https://doi.org/10.1103/PhysRevD.107.126022.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Variational Flow Identities for $T\overline{T}$ and Root-$T\overline{T}$
 
 This module formalizes the variational identities from Section 2.3 of Ebert, Ferko, and Sun
-(`arXiv:2304.08723v1`), proving that the $T\overline{T}$ deformation generates the double-trace
+(`arXiv:2304.08723v3`), proving that the $T\overline{T}$ deformation generates the double-trace
 variation $\delta(\sqrt{-\det\gamma^{(\lambda)}}\,\mathcal{O}_{T\overline{T}}^{(\lambda)})$ at
 any nondegenerate $\lambda \in \mathbb{R}$ (via the $T\overline{T}$ semigroup composition laws)
 and that the root-$T\overline{T}$ deformation leaves

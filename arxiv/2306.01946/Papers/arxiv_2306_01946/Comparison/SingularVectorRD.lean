@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dirk A Lorenz, Felix Schneppe, Lionel
    Tondji, "Linearly convergent adjoint free solution of least squares problems by random
-   descent", arXiv:2306.01946v2, https://arxiv.org/abs/2306.01946, DOI:
+   descent", arXiv:2306.01946v3, https://arxiv.org/abs/2306.01946, DOI:
    https://doi.org/10.1088/1361-6420/ad08ed. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,7 +23,7 @@ public import Papers.arxiv_2306_01946.RandomDescent.RefinedConvergence
 # Random Descent Singular-Vector Convergence and Landweber Speed Comparison
 
 Formalization of Theorem `\label{thm:conv-singvec-rd}` and the semiconvergence speed comparison
-against Landweber iteration in Section 4 of `arXiv:2306.01946v2`:
+against Landweber iteration in Section 4 of `arXiv:2306.01946v3`:
 
 1. **One-step and trajectory singular-vector recurrences**:
    exact one-step expectation formula `integral_inner_rdStep_sub_eq`, singular-triple recurrence

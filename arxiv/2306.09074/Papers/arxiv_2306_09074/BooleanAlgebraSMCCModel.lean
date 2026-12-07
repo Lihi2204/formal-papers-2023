@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonas Bayer, Aleksey Gonus, Christoph
    Benzmüller, Dana S. Scott, "Category Theory in Isabelle/HOL as a Basis for Meta-logical
-   Investigation", arXiv:2306.09074 (v1), https://arxiv.org/abs/2306.09074, DOI:
+   Investigation", arXiv:2306.09074 (v2), https://arxiv.org/abs/2306.09074, DOI:
    https://doi.org/10.1007/978-3-031-42753-4_5. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2306_09074.SetToposModel
 
 Constructs concrete, non-degenerate instances of the monoidal, braided, symmetric, left-closed, and
 symmetric monoidal closed category hierarchy from Section 4 of Bayer, Gonus, Benzmüller, and Scott
-(`arXiv:2306.09074v1`) on the one-sorted poset category `FreeMor P` of any Boolean algebra `P` (in
+(`arXiv:2306.09074v2`) on the one-sorted poset category `FreeMor P` of any Boolean algebra `P` (in
 particular `FreeMor Bool`):
 - **Monoidal, Braided, and Symmetric Monoidal Structure (`Definitions 5–7`, `paper.tex:245-276`)**:
   Instantiates `FreeMonoidalCategory (FreeMor P)`, `FreeBraidedMonoidalCategory (FreeMor P)`, and

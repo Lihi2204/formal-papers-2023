@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladyslav Oles, "Computing the
-   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v1),
+   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v4),
    https://arxiv.org/abs/2307.13660. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 This module formalizes three explicit mathematical counterexamples demonstrating why the repairs
 incorporated into `Papers.arxiv_2307_13660.StationaryPoints`,
 `Papers.arxiv_2307_13660.Nonconvexity`, and `Papers.arxiv_2307_13660.ModelSpaces` are
-necessary for `arXiv:2307.13660v1`:
+necessary for `arXiv:2307.13660v4`:
 
 1. **Unguarded Theorem 3 (`sections/3_minimization.tex` lines 22--27)**:
    Without a non-degeneracy hypothesis such as `NonDegenerateGradDiff` on

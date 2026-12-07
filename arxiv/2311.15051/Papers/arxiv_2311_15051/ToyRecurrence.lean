@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prin Phunyaphibarn, Junghyun Lee, Bohan
    Wang, Huishuai Zhang, Chulhee Yun, "Gradient Descent with Polyak's Momentum Finds Flatter
-   Minima via Large Catapults", arXiv:2311.15051 (v1), https://arxiv.org/abs/2311.15051v1.
+   Minima via Large Catapults", arXiv:2311.15051 (v3), https://arxiv.org/abs/2311.15051v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,14 +16,14 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
-# Rescaled Heavy-Ball Dynamics, Stopping Times, and `u`-Monotonicity for `arXiv:2311.15051v1`
+# Rescaled Heavy-Ball Dynamics, Stopping Times, and `u`-Monotonicity for `arXiv:2311.15051v3`
 
 Rescaled Polyak heavy-ball and gradient descent discrete dynamical systems for the ReLU scalar
 network, stopping times `τ₀` and `τ_u`, catapult summary quantities `C_u`, `C_v`, `ū_∞`, `ΔS_∞`,
 elliptical energy `P_t`, and monotonicity, convergence, and negative-overshoot limit formulas for
 `u_t` from Prin Phunyaphibarn, Junghyun Lee, Bohan Wang, Huishuai Zhang, and Chulhee Yun,
 *Gradient Descent with Polyak's Momentum Finds Flatter Minima via Large Catapults*
-(`arXiv:2311.15051v1`).
+(`arXiv:2311.15051v3`).
 
 ## Main declarations
 

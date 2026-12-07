@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liangxin Qian, Jun Zhao, "User Association
    and Resource Allocation in Large Language Model Based Mobile Edge Computing System over 6G
-   Wireless Communications", arXiv:2310.17872 (v1), https://arxiv.org/abs/2310.17872v1. Original
+   Wireless Communications", arXiv:2310.17872 (v3), https://arxiv.org/abs/2310.17872v3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Alternating Optimization Part 2: Quadratic-Transform Fractional Programming
 
 This module formalizes the fractional-programming reformulation of Section III-B in
-`arXiv:2310.17872v1` (Qian and Zhao, 2023), covering:
+`arXiv:2310.17872v3` (Qian and Zhao, 2023), covering:
 
 1. Fractional-programming numerators `χ_1`, `χ_2`, the AO Part 2 objective `aoPart2Objective`,
    and its exact equality with `dinkelbachObjective` under `\sum_m x_{n,m} = 1`.
@@ -75,7 +75,7 @@ This module formalizes the fractional-programming reformulation of Section III-B
 - Section III-B, numerators `χ_1, χ_2` (`main.tex` line 326),
   Problem (`\ref{prob8}`) (`main.tex` lines 331–335), auxiliary weights and transformed objective
   eq. (`\ref{fp_trans_prob}`) (`main.tex` lines 336–339), and Problem (`\ref{prob9}`)
-  (`main.tex` lines 340–346) in `main.tex` (`arXiv:2310.17872v1`).
+  (`main.tex` lines 340–346) in `main.tex` (`arXiv:2310.17872v3`).
 -/
 
 public section

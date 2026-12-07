@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bikash Bhattacharjya, Hermie Monterde,
-   Hiranmoy Pal, "Quantum walks on blow-up graphs", arXiv:2308.13887 (v1),
+   Hiranmoy Pal, "Quantum walks on blow-up graphs", arXiv:2308.13887 (v2),
    https://arxiv.org/abs/2308.13887. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.Real.Irrational
 # Blow-Ups of Paths: `P_{11}`, Conjecture 1 Disproof, Remark 1, and Periodicity/PST (Section 8)
 
 This module formalizes the second half of Section 8 of Bikash Bhattacharjya, Hermie Monterde, and
-Hiranmoy Pal, *Quantum walks on blow-up graphs* (`arXiv:2308.13887v1`), under standard Lean axioms.
+Hiranmoy Pal, *Quantum walks on blow-up graphs* (`arXiv:2308.13887v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Hiranmoy Pal, *Quantum walks on blow-up graphs* (`arXiv:2308.13887v1`), under st
 
 ## Source correspondence
 
-Corresponds to `arXiv_Version_2.tex` (`arXiv:2308.13887v1`),
+Corresponds to `arXiv_Version_2.tex` (`arXiv:2308.13887v2`),
 Section 8, lines 454–475 (`P_{11}` discussion, Conjecture `\label{con}`, Remark `\label{rem3}`,
 and Theorem 10).
 

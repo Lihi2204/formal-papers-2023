@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2304_07278.OfflineRL
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
@@ -28,9 +29,7 @@ occupancy measures (`stateOcc`, `occ`, `detStateOcc`, `detOcc`), multi-step tran
 ## Source correspondence
 
 - `background.tex` (ll. 35–78).
-- `analysis.tex` (`\label{lem:model-based-offline-prior}`
-  eqs. (104)–(108), ll. 501–514, 780,
-  869).
+- `analysis.tex`: Lemma 3 (ll. 98–129, 501–514, 780, 869).
 
 ## Formalization Notes
 

@@ -28,8 +28,8 @@ This module formalizes Subsection 7.1 (lines 862–929) and the main contextual-
 - Relativized equational consequence `EqConsequence K Φ ε δ` (`Φ ⊨_K ε ≈ δ`), general
   2-contextual translations `IsTwoContextualTranslation` (conditions (1) and (2), lines 912–924),
   and `IsNontrivialTwoContextualTranslation` (lines 925–928).
-- Explicit 2-translation `kalmanTwoTranslation : TwoTranslation tDRLLang tICRLLang` (`τ`, Lemma 44
-  `\label{lem: 2-translation}`, lines 1017–1084), together with the proof `kalman_diagram_commutes`
+- Explicit 2-translation `kalmanTwoTranslation : TwoTranslation tDRLLang tICRLLang` (`τ`, Lemma 44,
+  lines 1017–1084), together with the proof `kalman_diagram_commutes`
   that `τ(ψ)` makes the adjunction diagram `π_n ∘ τ(ψ) = C(ψ) ∘ h` commute for every function symbol
   `ψ` of `tDRLLang` (lines 1007–1084), plus coordinatewise evaluation in `KalmanAlgebra L`
   (`realize_kalmanAlgebra_eq_onTerm`).
@@ -64,12 +64,12 @@ Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 7
   `TwoTranslation.onEqSet`.
 - 2-contextual translations and nontriviality (lines 912–928): `EqConsequence`,
   `IsTwoContextualTranslation`, `IsNontrivialTwoContextualTranslation`.
-- Lemma 44 (`\label{lem: 2-translation}`, lines 1017–1084): `kalmanTwoTranslation`,
+- Lemma 44 (lines 1017–1084): `kalmanTwoTranslation`,
   `kalman_diagram_commutes`, `realize_kalmanAlgebra_eq_onTerm`.
 - Theorem 45 (lines 1089–1095): `kalman_equational_consequence_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10876
 
@@ -81,7 +81,7 @@ universe u v w u₁ v₁ u₂ v₂
 
 /-- The 2-matrix power language `L^2`: an algebraic language whose `n`-ary function symbols are
 pairs `(t₁, t₂)` of `L`-terms over `Fin n × Fin 2` (`X_n = {x_j¹, x_j² : 1 ≤ j ≤ n}`). -/
-def LangPow2 (L : Language.{u, v}) : Language.{u, 0} where
+@[expose] def LangPow2 (L : Language.{u, v}) : Language.{u, 0} where
   Functions n := L.Term (Fin n × Fin 2) × L.Term (Fin n × Fin 2)
   Relations _ := Empty
 
@@ -109,7 +109,7 @@ instance instStructure : (LangPow2 L).Structure (MatrixPower2 L A) where
 
 /-- Functorial action `h^{[2]} := h × h` of an `L`-homomorphism `h : A →[L] B` on 2-matrix
 powers. -/
-def map (h : A →[L] B) : MatrixPower2 L A →[LangPow2 L] MatrixPower2 L B where
+@[expose] def map (h : A →[L] B) : MatrixPower2 L A →[LangPow2 L] MatrixPower2 L B where
   toFun p := (h p.1, h p.2)
   map_fun' {_} f xs := by
     change (h (f.1.realize _), h (f.2.realize _)) = (f.1.realize _, f.2.realize _)
@@ -146,7 +146,7 @@ section
 variable {L₁ L₂ : Language}
 
 /-- Helper substituting pairs `(s_i¹, s_i²)` of `L₂`-terms into a term over `Fin n × Fin 2`. -/
-def substPair {α : Type*} {n : ℕ} (t : L₂.Term (Fin n × Fin 2))
+@[expose] def substPair {α : Type*} {n : ℕ} (t : L₂.Term (Fin n × Fin 2))
     (children : Fin n → L₂.Term (α × Fin 2) × L₂.Term (α × Fin 2)) :
     L₂.Term (α × Fin 2) :=
   t.subst fun p ↦ if p.2 = 0 then (children p.1).1 else (children p.1).2
@@ -159,7 +159,7 @@ private lemma subst_var_id {L : Language} {γ : Type*} (s : L.Term γ) :
 
 /-- Recursive extension `τ_* : L₁.Term α → L₂.Term (α × Fin 2) × L₂.Term (α × Fin 2)` of a
 2-translation `τ`. -/
-def onTerm (τ : TwoTranslation L₁ L₂) {α : Type*} :
+@[expose] def onTerm (τ : TwoTranslation L₁ L₂) {α : Type*} :
     L₁.Term α → L₂.Term (α × Fin 2) × L₂.Term (α × Fin 2)
   | .var j => (.var (j, 0), .var (j, 1))
   | .func f ts =>
@@ -177,12 +177,12 @@ def onTerm (τ : TwoTranslation L₁ L₂) {α : Type*} :
 
 /-- Coordinatewise translation of a single `L₁`-equation `(ε, δ)` into its two `L₂`-equations
 `(τ_*(ε).1, τ_*(δ).1)` and `(τ_*(ε).2, τ_*(δ).2)`. -/
-def onEq (τ : TwoTranslation L₁ L₂) {α : Type*} (eq : L₁.Equation α) :
+@[expose] def onEq (τ : TwoTranslation L₁ L₂) {α : Type*} (eq : L₁.Equation α) :
     Set (L₂.Equation (α × Fin 2)) :=
   {((τ.onTerm eq.1).1, (τ.onTerm eq.2).1), ((τ.onTerm eq.1).2, (τ.onTerm eq.2).2)}
 
 /-- Equation-set map `τ^* : Set (L₁.Equation α) → Set (L₂.Equation (α × Fin 2))`. -/
-def onEqSet (τ : TwoTranslation L₁ L₂) {α : Type*} (Φ : Set (L₁.Equation α)) :
+@[expose] def onEqSet (τ : TwoTranslation L₁ L₂) {α : Type*} (Φ : Set (L₁.Equation α)) :
     Set (L₂.Equation (α × Fin 2)) :=
   {e | ∃ eq ∈ Φ, e ∈ τ.onEq eq}
 
@@ -192,26 +192,26 @@ end TwoTranslation
 
 /-- Relativized equational consequence `Φ ⊨_K ε ≈ δ`: for every structure `A ∈ K` and valuation
 `v : α → A` satisfying all equations in `Φ`, `ε.realize v = δ.realize v`. -/
-def EqConsequence {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) {α : Type*}
+@[expose] def EqConsequence {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) {α : Type*}
     (Φ : Set (L.Equation α)) (ε δ : L.Term α) : Prop :=
   ∀ A ∈ K, ∀ v : α → A,
     (∀ eq ∈ Φ, eq.1.realize v = eq.2.realize v) → ε.realize v = δ.realize v
 
 /-- Set-level relativized equational consequence `Φ ⊨_K Ψ`: every equation in `Ψ` is an equational
 consequence of `Φ` relative to `K`. -/
-def EqConsequenceSet {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) {α : Type*}
-    (Φ Ψ : Set (L.Equation α)) : Prop :=
+@[expose] def EqConsequenceSet {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
+    {α : Type*} (Φ Ψ : Set (L.Equation α)) : Prop :=
   ∀ eq ∈ Ψ, EqConsequence K Φ eq.1 eq.2
 
 /-- Instantiating a 2-variable context `Θ ⊆ Eq(L₂, Fin 2)` at a pair of terms `(t₁, t₂)`. -/
-def instantiateContext {L₂ : Language} {α : Type*}
+@[expose] def instantiateContext {L₂ : Language} {α : Type*}
     (Θ : Set (L₂.Equation (Fin 2))) (t₁ t₂ : L₂.Term α) : Set (L₂.Equation α) :=
   {e | ∃ θ ∈ Θ,
     let σ : Fin 2 → L₂.Term α := ![t₁, t₂]
     e = (θ.1.subst σ, θ.2.subst σ)}
 
 /-- Indexed union `⋃_{j : α} Θ(x_j¹, x_j²)` of context equations over `α × Fin 2`. -/
-def indexedContext {L₂ : Language} (Θ : Set (L₂.Equation (Fin 2))) (α : Type*) :
+@[expose] def indexedContext {L₂ : Language} (Θ : Set (L₂.Equation (Fin 2))) (α : Type*) :
     Set (L₂.Equation (α × Fin 2)) :=
   ⋃ j : α, instantiateContext Θ (.var (j, 0)) (.var (j, 1))
 
@@ -234,7 +234,7 @@ structure IsTwoContextualTranslation
 /-- Nontriviality of a 2-contextual translation `(τ, Θ)`: there exists a pair `(φ₁, φ₂)` of closed
 `L₂`-terms valid for `Θ` in `W`, together with an index `i₀ ∈ Fin 2` such that
 `Θ(x¹, x²) ∪ Θ(y¹, y²) ⊭_W x^{i₀} ≈ y^{i₀}`. -/
-def IsNontrivialTwoContextualTranslation
+@[expose] def IsNontrivialTwoContextualTranslation
     {L₁ : Language.{u₁, v₁}} {L₂ : Language.{u₂, v₂}}
     (V : Set (Bundled.{w} L₁.Structure)) (W : Set (Bundled.{w} L₂.Structure))
     (τ : TwoTranslation L₁ L₂) (Θ : Set (L₂.Equation (Fin 2))) : Prop :=
@@ -247,7 +247,7 @@ def IsNontrivialTwoContextualTranslation
 /-! ### Explicit 2-Translation `τ` Induced by `C ⊣ K` (Lemma 44) -/
 
 /-- The 2-translation `τ : L_{tDRL} → L_{tICRL}^2` induced by the adjunction `C ⊣ K`. -/
-def kalmanTwoTranslation : TwoTranslation tDRLLang tICRLLang where
+@[expose] def kalmanTwoTranslation : TwoTranslation tDRLLang tICRLLang where
   onFunc {n} f :=
     match n, f with
     | 0, .center => (ticrlBot, ticrlBot)
@@ -282,7 +282,7 @@ private lemma liftTense_quotMk {α : Type u} {M : Type u} [StrongTenseICRDLAlgeb
 /-- Endomorphism `ψ_hom : FreeTenseDRL (ULift (Fin 1)) → FreeTenseDRL (ULift (Fin n))`
 representing an `n`-ary function symbol `ψ`, sending the single generator `z` to
 `ψ(x_1, …, x_n)`. -/
-def symbolHom {n : ℕ} (ψ : tDRLLang.Functions n) :
+@[expose] def symbolHom {n : ℕ} (ψ : tDRLLang.Functions n) :
     TenseDRLHom (FreeTenseDRL (ULift.{u} (Fin 1))) (FreeTenseDRL (ULift.{u} (Fin n))) :=
   FreeTenseDRL.liftTense fun _ ↦
     @Structure.funMap tDRLLang (FreeTenseDRL (ULift.{u} (Fin n)))
@@ -291,7 +291,7 @@ def symbolHom {n : ℕ} (ψ : tDRLLang.Functions n) :
 /-- Homomorphism
 `τ(ψ) : FreeTenseICRL (ULift (Fin 1) × Fin 2) → FreeTenseICRL (ULift (Fin n) × Fin 2)` induced on
 free algebras by `kalmanTwoTranslation.onFunc ψ`. -/
-def tauSymbolHom {n : ℕ} (ψ : tDRLLang.Functions n) :
+@[expose] def tauSymbolHom {n : ℕ} (ψ : tDRLLang.Functions n) :
     TenseICRDLHom
       (FreeTenseICRL (ULift.{u} (Fin 1) × Fin 2))
       (FreeTenseICRL (ULift.{u} (Fin n) × Fin 2)) :=
@@ -521,7 +521,7 @@ end DiagramAndEvaluation
 /-! ### Orthogonality Context `Θ` and Theorem 45 -/
 
 /-- The orthogonality context `Θ := {(x₁ * x₂, 0)}` in `Eq(L_{tICRL}, Fin 2)`. -/
-def kalmanContext : Set (tICRLLang.Equation (Fin 2)) :=
+@[expose] def kalmanContext : Set (tICRLLang.Equation (Fin 2)) :=
   {(ticrlMul (.var 0) (.var 1), ticrlBot)}
 
 lemma satisfies_instantiate_kalmanContext_iff {L : Type u} [StrongTenseICRDLAlgebra L]

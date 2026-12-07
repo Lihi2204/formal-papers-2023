@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2311_15746.NoncanonicalPoisson
+public import PaperLib.Dynamics.Hamiltonian.NoncanonicalPoisson.Basic
 public import Papers.arxiv_2311_15746.HeisenbergContact
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -45,19 +45,19 @@ and cylindrical-to-Cartesian coordinate pushforward.
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`):
-- `\label{SecKepler}`: `cartHamiltonian`, `cartKeplerField`, `cylHamiltonian`, `cylToCart`.
-- `\label{EqCylindrical}`: `cylKeplerField`, `cylKeplerField_eq_hamiltonian`.
+- Section 3: `cartHamiltonian`, `cartKeplerField`, `cylHamiltonian`, `cylToCart`.
+- Eq. (3.1): `cylKeplerField`, `cylKeplerField_eq_hamiltonian`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
-open Set
+open PaperLib Set
 open scoped Topology
 
 namespace HeisenbergKepler
@@ -111,19 +111,19 @@ def cartPY (q : Fin 5 → ℝ) : ℝ := q 4
 /-- Configuration projection `(x, y, z) : ℝ × ℝ × ℝ` from Cartesian phase space `Fin 5 → ℝ`. -/
 def cartPos (q : Fin 5 → ℝ) : ℝ × ℝ × ℝ := (q 0, q 1, q 2)
 
-lemma cartX_def (q : Fin 5 → ℝ) : cartX q = q 0 := rfl
-lemma cartY_def (q : Fin 5 → ℝ) : cartY q = q 1 := rfl
-lemma cartZ_def (q : Fin 5 → ℝ) : cartZ q = q 2 := rfl
-lemma cartPX_def (q : Fin 5 → ℝ) : cartPX q = q 3 := rfl
-lemma cartPY_def (q : Fin 5 → ℝ) : cartPY q = q 4 := rfl
-lemma cartPos_def (q : Fin 5 → ℝ) : cartPos q = (q 0, q 1, q 2) := rfl
+lemma cartX_def (q : Fin 5 → ℝ) : cartX q = q 0 := by rfl
+lemma cartY_def (q : Fin 5 → ℝ) : cartY q = q 1 := by rfl
+lemma cartZ_def (q : Fin 5 → ℝ) : cartZ q = q 2 := by rfl
+lemma cartPX_def (q : Fin 5 → ℝ) : cartPX q = q 3 := by rfl
+lemma cartPY_def (q : Fin 5 → ℝ) : cartPY q = q 4 := by rfl
+lemma cartPos_def (q : Fin 5 → ℝ) : cartPos q = (q 0, q 1, q 2) := by rfl
 
-@[simp, grind =] lemma cartX_apply (q : Fin 5 → ℝ) : cartX q = q 0 := rfl
-@[simp, grind =] lemma cartY_apply (q : Fin 5 → ℝ) : cartY q = q 1 := rfl
-@[simp, grind =] lemma cartZ_apply (q : Fin 5 → ℝ) : cartZ q = q 2 := rfl
-@[simp, grind =] lemma cartPX_apply (q : Fin 5 → ℝ) : cartPX q = q 3 := rfl
-@[simp, grind =] lemma cartPY_apply (q : Fin 5 → ℝ) : cartPY q = q 4 := rfl
-@[simp, grind =] lemma cartPos_apply (q : Fin 5 → ℝ) : cartPos q = (q 0, q 1, q 2) := rfl
+@[simp, grind =] lemma cartX_apply (q : Fin 5 → ℝ) : cartX q = q 0 := by rfl
+@[simp, grind =] lemma cartY_apply (q : Fin 5 → ℝ) : cartY q = q 1 := by rfl
+@[simp, grind =] lemma cartZ_apply (q : Fin 5 → ℝ) : cartZ q = q 2 := by rfl
+@[simp, grind =] lemma cartPX_apply (q : Fin 5 → ℝ) : cartPX q = q 3 := by rfl
+@[simp, grind =] lemma cartPY_apply (q : Fin 5 → ℝ) : cartPY q = q 4 := by rfl
+@[simp, grind =] lemma cartPos_apply (q : Fin 5 → ℝ) : cartPos q = (q 0, q 1, q 2) := by rfl
 
 /-- Cylindrical radial coordinate `r` on phase space `Fin 5 → ℝ`. -/
 def cylR (u : Fin 5 → ℝ) : ℝ := u 0
@@ -136,17 +136,17 @@ def cylPR (u : Fin 5 → ℝ) : ℝ := u 3
 /-- Angular-horizontal momentum `p_S` on cylindrical phase space `Fin 5 → ℝ`. -/
 def cylPS (u : Fin 5 → ℝ) : ℝ := u 4
 
-lemma cylR_def (u : Fin 5 → ℝ) : cylR u = u 0 := rfl
-lemma cylTheta_def (u : Fin 5 → ℝ) : cylTheta u = u 1 := rfl
-lemma cylZ_def (u : Fin 5 → ℝ) : cylZ u = u 2 := rfl
-lemma cylPR_def (u : Fin 5 → ℝ) : cylPR u = u 3 := rfl
-lemma cylPS_def (u : Fin 5 → ℝ) : cylPS u = u 4 := rfl
+lemma cylR_def (u : Fin 5 → ℝ) : cylR u = u 0 := by rfl
+lemma cylTheta_def (u : Fin 5 → ℝ) : cylTheta u = u 1 := by rfl
+lemma cylZ_def (u : Fin 5 → ℝ) : cylZ u = u 2 := by rfl
+lemma cylPR_def (u : Fin 5 → ℝ) : cylPR u = u 3 := by rfl
+lemma cylPS_def (u : Fin 5 → ℝ) : cylPS u = u 4 := by rfl
 
-@[simp, grind =] lemma cylR_apply (u : Fin 5 → ℝ) : cylR u = u 0 := rfl
-@[simp, grind =] lemma cylTheta_apply (u : Fin 5 → ℝ) : cylTheta u = u 1 := rfl
-@[simp, grind =] lemma cylZ_apply (u : Fin 5 → ℝ) : cylZ u = u 2 := rfl
-@[simp, grind =] lemma cylPR_apply (u : Fin 5 → ℝ) : cylPR u = u 3 := rfl
-@[simp, grind =] lemma cylPS_apply (u : Fin 5 → ℝ) : cylPS u = u 4 := rfl
+@[simp, grind =] lemma cylR_apply (u : Fin 5 → ℝ) : cylR u = u 0 := by rfl
+@[simp, grind =] lemma cylTheta_apply (u : Fin 5 → ℝ) : cylTheta u = u 1 := by rfl
+@[simp, grind =] lemma cylZ_apply (u : Fin 5 → ℝ) : cylZ u = u 2 := by rfl
+@[simp, grind =] lemma cylPR_apply (u : Fin 5 → ℝ) : cylPR u = u 3 := by rfl
+@[simp, grind =] lemma cylPS_apply (u : Fin 5 → ℝ) : cylPS u = u 4 := by rfl
 
 /-- Cartesian generalized Kepler Hamiltonian
 `H(x, y, z, p_X, p_Y) = (p_X^2 + p_Y^2) / 2 - k / √((x^2 + y^2)^2 + 16 z^2)`. -/
@@ -154,7 +154,7 @@ noncomputable def cartHamiltonian (k : ℝ) (q : Fin 5 → ℝ) : ℝ :=
   ((q 3) ^ 2 + (q 4) ^ 2) / 2 + keplerPotential k (cartPos q)
 
 lemma cartHamiltonian_def (k : ℝ) (q : Fin 5 → ℝ) :
-    cartHamiltonian k q = ((q 3) ^ 2 + (q 4) ^ 2) / 2 + keplerPotential k (cartPos q) := rfl
+    cartHamiltonian k q = ((q 3) ^ 2 + (q 4) ^ 2) / 2 + keplerPotential k (cartPos q) := by rfl
 
 /-- Nonholonomic Cartesian Kepler vector field on `Fin 5 → ℝ` derived from the generalized
 Hamiltonian equations `q̇_i = ∂H/∂p_i`, `ṗ_i = -X_i(H)`, and `ż = (x p_Y - y p_X) / 2`. -/
@@ -169,24 +169,24 @@ lemma cartKeplerField_def (k : ℝ) (q : Fin 5 → ℝ) :
       let d := ((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2
       ![q 3, q 4, (q 0 * q 4 - q 1 * q 3) / 2,
         (8 * k * q 1 * q 2 - 2 * k * q 0 * ((q 0) ^ 2 + (q 1) ^ 2)) / (d * √d),
-        -(2 * k * q 1 * ((q 0) ^ 2 + (q 1) ^ 2) + 8 * k * q 0 * q 2) / (d * √d)] := rfl
+        -(2 * k * q 1 * ((q 0) ^ 2 + (q 1) ^ 2) + 8 * k * q 0 * q 2) / (d * √d)] := by rfl
 
 @[simp, grind =] lemma cartKeplerField_zero (k : ℝ) (q : Fin 5 → ℝ) :
-    cartKeplerField k q 0 = q 3 := rfl
+    cartKeplerField k q 0 = q 3 := by rfl
 @[simp, grind =] lemma cartKeplerField_one (k : ℝ) (q : Fin 5 → ℝ) :
-    cartKeplerField k q 1 = q 4 := rfl
+    cartKeplerField k q 1 = q 4 := by rfl
 @[simp, grind =] lemma cartKeplerField_two (k : ℝ) (q : Fin 5 → ℝ) :
-    cartKeplerField k q 2 = (q 0 * q 4 - q 1 * q 3) / 2 := rfl
+    cartKeplerField k q 2 = (q 0 * q 4 - q 1 * q 3) / 2 := by rfl
 @[simp, grind =] lemma cartKeplerField_three (k : ℝ) (q : Fin 5 → ℝ) :
     cartKeplerField k q 3 =
       (8 * k * q 1 * q 2 - 2 * k * q 0 * ((q 0) ^ 2 + (q 1) ^ 2)) /
         ((((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2) *
-          √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2)) := rfl
+          √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2)) := by rfl
 @[simp, grind =] lemma cartKeplerField_four (k : ℝ) (q : Fin 5 → ℝ) :
     cartKeplerField k q 4 =
       -(2 * k * q 1 * ((q 0) ^ 2 + (q 1) ^ 2) + 8 * k * q 0 * q 2) /
         ((((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2) *
-          √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2)) := rfl
+          √(((q 0) ^ 2 + (q 1) ^ 2) ^ 2 + 16 * (q 2) ^ 2)) := by rfl
 
 private lemma differentiableAt_cartHamiltonian (k : ℝ) {q : Fin 5 → ℝ} (hq : cartPos q ≠ 0) :
     DifferentiableAt ℝ (cartHamiltonian k) q := by
@@ -266,7 +266,7 @@ noncomputable def cylHamiltonian (k : ℝ) (u : Fin 5 → ℝ) : ℝ :=
 
 lemma cylHamiltonian_def (k : ℝ) (u : Fin 5 → ℝ) :
     cylHamiltonian k u =
-      ((u 3) ^ 2 + (u 4) ^ 2 / (u 0) ^ 2) / 2 - k / √((u 0) ^ 4 + 16 * (u 2) ^ 2) := rfl
+      ((u 3) ^ 2 + (u 4) ^ 2 / (u 0) ^ 2) / 2 - k / √((u 0) ^ 4 + 16 * (u 2) ^ 2) := by rfl
 
 /-- Cylindrical Kepler equations of motion on `Fin 5 → ℝ`:
 `ṙ = p_R`, `θ̇ = p_S / r^2`, `ż = p_S / 2`,
@@ -283,23 +283,23 @@ lemma cylKeplerField_def (k : ℝ) (u : Fin 5 → ℝ) :
       let d := (u 0) ^ 4 + 16 * (u 2) ^ 2
       ![u 3, u 4 / (u 0) ^ 2, u 4 / 2,
         (u 4) ^ 2 / (u 0) ^ 3 - 2 * k * (u 0) ^ 3 / (d * √d),
-        -8 * k * (u 0) ^ 2 * u 2 / (d * √d)] := rfl
+        -8 * k * (u 0) ^ 2 * u 2 / (d * √d)] := by rfl
 
 @[simp, grind =] lemma cylKeplerField_zero (k : ℝ) (u : Fin 5 → ℝ) :
-    cylKeplerField k u 0 = u 3 := rfl
+    cylKeplerField k u 0 = u 3 := by rfl
 @[simp, grind =] lemma cylKeplerField_one (k : ℝ) (u : Fin 5 → ℝ) :
-    cylKeplerField k u 1 = u 4 / (u 0) ^ 2 := rfl
+    cylKeplerField k u 1 = u 4 / (u 0) ^ 2 := by rfl
 @[simp, grind =] lemma cylKeplerField_two (k : ℝ) (u : Fin 5 → ℝ) :
-    cylKeplerField k u 2 = u 4 / 2 := rfl
+    cylKeplerField k u 2 = u 4 / 2 := by rfl
 @[simp, grind =] lemma cylKeplerField_three (k : ℝ) (u : Fin 5 → ℝ) :
     cylKeplerField k u 3 =
       (u 4) ^ 2 / (u 0) ^ 3 -
         2 * k * (u 0) ^ 3 / (((u 0) ^ 4 + 16 * (u 2) ^ 2) * √((u 0) ^ 4 + 16 * (u 2) ^ 2)) :=
-  rfl
+  by rfl
 @[simp, grind =] lemma cylKeplerField_four (k : ℝ) (u : Fin 5 → ℝ) :
     cylKeplerField k u 4 =
       -8 * k * (u 0) ^ 2 * u 2 /
-        (((u 0) ^ 4 + 16 * (u 2) ^ 2) * √((u 0) ^ 4 + 16 * (u 2) ^ 2)) := rfl
+        (((u 0) ^ 4 + 16 * (u 2) ^ 2) * √((u 0) ^ 4 + 16 * (u 2) ^ 2)) := by rfl
 
 private lemma mul_sqrt_eq_rpow_three_halves {x : ℝ} (hx : 0 ≤ x) :
     x * √x = x ^ ((3 : ℝ) / 2) := by
@@ -395,12 +395,12 @@ theorem cylKeplerField_eq_hamiltonian (k : ℝ) {u : Fin 5 → ℝ} (hu : u 0 �
   simp only [Pi.single_apply] at hpd0 hpd1 hpd2 hpd3 hpd4
   norm_num at hpd0 hpd1 hpd2 hpd3 hpd4
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hpd3, cylKeplerField_zero]
-  · rw [hpd4, cylKeplerField_one]; field_simp [hu]
-  · rw [hpd4, cylKeplerField_two]; field_simp [hu]
-  · rw [hpd0, cylKeplerField_three]; field_simp [hu]; ring
-  · rw [hpd1]
-  · rw [hpd1, hpd2, cylKeplerField_four]; ring
+  · rw [Dynamics.partialDeriv_apply, hpd3, cylKeplerField_zero]
+  · rw [Dynamics.partialDeriv_apply, hpd4, cylKeplerField_one]; field_simp [hu]
+  · rw [Dynamics.partialDeriv_apply, hpd4, cylKeplerField_two]; field_simp [hu]
+  · rw [Dynamics.partialDeriv_apply, hpd0, cylKeplerField_three]; field_simp [hu]; ring
+  · rw [Dynamics.partialDeriv_apply, hpd1]
+  · simp only [Dynamics.partialDeriv_apply, hpd1, hpd2, cylKeplerField_four]; ring
 
 end HamiltoniansAndFields
 
@@ -420,17 +420,17 @@ lemma cylToCart_def (u : Fin 5 → ℝ) :
     cylToCart u =
       ![u 0 * Real.cos (u 1), u 0 * Real.sin (u 1), u 2,
         u 3 * Real.cos (u 1) - (u 4 / u 0) * Real.sin (u 1),
-        u 3 * Real.sin (u 1) + (u 4 / u 0) * Real.cos (u 1)] := rfl
+        u 3 * Real.sin (u 1) + (u 4 / u 0) * Real.cos (u 1)] := by rfl
 
 @[simp, grind =] lemma cylToCart_zero (u : Fin 5 → ℝ) :
-    cylToCart u 0 = u 0 * Real.cos (u 1) := rfl
+    cylToCart u 0 = u 0 * Real.cos (u 1) := by rfl
 @[simp, grind =] lemma cylToCart_one (u : Fin 5 → ℝ) :
-    cylToCart u 1 = u 0 * Real.sin (u 1) := rfl
-@[simp, grind =] lemma cylToCart_two (u : Fin 5 → ℝ) : cylToCart u 2 = u 2 := rfl
+    cylToCart u 1 = u 0 * Real.sin (u 1) := by rfl
+@[simp, grind =] lemma cylToCart_two (u : Fin 5 → ℝ) : cylToCart u 2 = u 2 := by rfl
 @[simp, grind =] lemma cylToCart_three (u : Fin 5 → ℝ) :
-    cylToCart u 3 = u 3 * Real.cos (u 1) - (u 4 / u 0) * Real.sin (u 1) := rfl
+    cylToCart u 3 = u 3 * Real.cos (u 1) - (u 4 / u 0) * Real.sin (u 1) := by rfl
 @[simp, grind =] lemma cylToCart_four (u : Fin 5 → ℝ) :
-    cylToCart u 4 = u 3 * Real.sin (u 1) + (u 4 / u 0) * Real.cos (u 1) := rfl
+    cylToCart u 4 = u 3 * Real.sin (u 1) + (u 4 / u 0) * Real.cos (u 1) := by rfl
 
 /-- The cylindrical-to-Cartesian map preserves the Kepler Hamiltonian whenever `u 0 ≠ 0`. -/
 theorem cartHamiltonian_cylToCart (k : ℝ) {u : Fin 5 → ℝ} (hu : u 0 ≠ 0) :

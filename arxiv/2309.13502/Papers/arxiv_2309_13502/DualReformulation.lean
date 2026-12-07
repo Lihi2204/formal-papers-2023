@@ -16,12 +16,12 @@ public import Papers.arxiv_2309_13502.SingleLevelKKT
 import Mathlib.Data.EReal.Operations
 
 /-!
-# Duality-Based Single-Level Reformulation and Relaxation Dominance (`arXiv:2309.13502v1`)
+# Duality-Based Single-Level Reformulation and Relaxation Dominance (`arXiv:2309.13502v3`)
 
 Closed-form follower Lagrangian dual (Lemma 1), exactness of the duality-based single-level
 reformulation (Theorem 1), and dominance of its continuous relaxation over the KKT-based
 continuous relaxation (Lemma 2) for Section 3.1 and Section 3.2 of Goyal and Richard
-(`arXiv:2309.13502v1`).
+(`arXiv:2309.13502v3`).
 
 ## Main declarations
 

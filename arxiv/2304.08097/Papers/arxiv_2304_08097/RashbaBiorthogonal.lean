@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the second half of Section 5 (Proposition 1, bi-orthogonal spinor
 projection operators $\Pi_1^+, \Pi_2^+$, negative-momentum plane-wave eigenspinors
-$|\phi_\pm^{\pm\gamma}\rangle\!\rangle$, and Remark 9 on Brody's associated state, lines 445–514)
-together with Section 6.1 Inference 1 (`\label{inf}`, bi-orthogonal analogue of Kramers' theorem,
+$|\phi_\pm^{\pm\gamma}\rangle\!\rangle$, and Remark 10 on Brody's associated state, lines 445–514)
+together with Section 6.1 Inference 1 (bi-orthogonal analogue of Kramers' theorem,
 lines 611–623) of Arindam Chakraborty, *Bi-orthogonal spinors associated to
 $\mathcal{T}$-pseudo-Hermitian Rashba Hamiltonian : Time reversal in Clifford Algebra
 $Cl_3(\mathbb{R})$ and Pseudo-Supersymmetry* (`arXiv:2304.08097v1`), under standard Lean axioms.
@@ -41,7 +41,7 @@ $Cl_3(\mathbb{R})$ and Pseudo-Supersymmetry* (`arXiv:2304.08097v1`), under stand
 - `counterexample_phi_printed_signs`, `phiSpinorPlus`, `phiSpinorMinus`, `phiSpinorAdjPlus`,
   `phiSpinorAdjMinus`, `phiSpinor_eigen_and_biorthogonal`: sign repair and eigenvalue/bi-orthogonal
   properties for the $e^{-i\mathbf{p}\cdot\mathbf{x}}$ plane-wave ansatz.
-- `brodyAssociatedExpectation`, `brodyAssociatedExpectation_diag`: Remark 9 expectation value in
+- `brodyAssociatedExpectation`, `brodyAssociatedExpectation_diag`: Remark 10 expectation value in
   Brody's associated state.
 - `not_comm_timeRev_rashbaSymbolPlus`, `inference1_pseudoHermitian_eigen`,
   `inference1_timeRev_psiSpinor`, `inference1_timeRev_psiWave`: Section 6.1 Inference 1.
@@ -424,9 +424,9 @@ theorem phiSpinor_eigen_and_biorthogonal {p : Fin 2 → ℝ} {γ : ℝ}
   · rw [eq1, eq4, inner_neg_right, (globalSpinor_biorthogonal (-p) γ).1, neg_zero]
   · rw [eq2, eq3, inner_neg_right, (globalSpinor_biorthogonal (-p) γ).2, neg_zero]
 
-/-! ### Remark 9: Brody associated state and bi-orthogonal expectation value -/
+/-! ### Remark 10: Brody associated state and bi-orthogonal expectation value -/
 
-/-- Remark 9 (lines 506–512): bi-orthogonal expectation value `⟨⟨ψ̃ | K | ψ⟩⟩ / ⟨⟨ψ̃ | ψ⟩⟩` for a
+/-- Remark 10 (lines 506–512): bi-orthogonal expectation value `⟨⟨ψ̃ | K | ψ⟩⟩ / ⟨⟨ψ̃ | ψ⟩⟩` for a
 superposition `ψ = c_+ u_+ + c_- u_-` and its associated state `ψ̃ = c_+ v_+ + c_- v_-`. -/
 noncomputable def brodyAssociatedExpectation {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]

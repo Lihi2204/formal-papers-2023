@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2308.15758`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Brandon Van Over, Bowen Li, Edwin K. P. Chong, and Ali Pezeshki,
 *An Improved Greedy Curvature Bound in Finite-Horizon String Optimization with Application to a
 Sensor Coverage Problem* (`arXiv:2308.15758`).

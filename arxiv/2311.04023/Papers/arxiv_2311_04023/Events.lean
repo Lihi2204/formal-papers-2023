@@ -44,7 +44,7 @@ connection models* (`arXiv:2311.04023`).
 ## Source correspondence
 
 - `Existence_of_subcritical_phase_dichotomy_arxiv_V2.tex`
-  (Sections 2–3, `arXiv:2311.04023v2`):
+  (Sections 2–3, `arXiv:2311.04023v3`):
   - Local annulus-crossing event $G(r, x)$ and $G(r) := G(r, 0)$: `localCrossingEvent`,
     `localCrossingOriginEvent`.
   - Mixing hypothesis `ineq:mixing`: `IsMixing`.
@@ -526,7 +526,7 @@ theorem localCrossingOriginProbReal_le_annulusCrossingProbReal {d : ℕ}
   measureReal_mono (localCrossingOriginEvent_subset_annulusCrossingEvent M r)
 
 /-- Property $H(\lambda, c)$: $\limsup_{r \to \infty} \mathbb{P}_\lambda(L(r, c)) > 0$
-(Section 3 of `arXiv:2311.04023v2`). -/
+(Section 3 of `arXiv:2311.04023v3`). -/
 def HasLongEdgesAt {d : ℕ} (M : GeneralizedWDRCM d) (lam : ℝ≥0) (c : ℝ) : Prop :=
   0 < limsup (fun r : ℝ ↦ longEdgeProbReal M lam r c) atTop
 
@@ -535,7 +535,7 @@ theorem hasLongEdgesAt_iff {d : ℕ} (M : GeneralizedWDRCM d) (lam : ℝ≥0) (c
     HasLongEdgesAt M lam c ↔
       0 < limsup (fun r : ℝ ↦ longEdgeProbReal M lam r c) atTop := Iff.rfl
 
-/-- Property $H(\lambda) := H(\lambda, 1)$ (Section 3 of `arXiv:2311.04023v2`). -/
+/-- Property $H(\lambda) := H(\lambda, 1)$ (Section 3 of `arXiv:2311.04023v3`). -/
 def HasLongEdges {d : ℕ} (M : GeneralizedWDRCM d) (lam : ℝ≥0) : Prop :=
   HasLongEdgesAt M lam 1
 
@@ -543,7 +543,7 @@ def HasLongEdges {d : ℕ} (M : GeneralizedWDRCM d) (lam : ℝ≥0) : Prop :=
 theorem hasLongEdges_iff {d : ℕ} (M : GeneralizedWDRCM d) (lam : ℝ≥0) :
     HasLongEdges M lam ↔ HasLongEdgesAt M lam 1 := Iff.rfl
 
-/-- Mixing hypothesis with index $\zeta > 0$ (Equation `ineq:mixing` of `arXiv:2311.04023v2`):
+/-- Mixing hypothesis with index $\zeta > 0$ (Equation `ineq:mixing` of `arXiv:2311.04023v3`):
 there exists $C_{\mathrm{mix}} > 0$ such that for all $\lambda > 0$, $r > 0$, and $|x| > 6r$,
 $|\mathrm{Cov}(\mathbf{1}_{G(r)}, \mathbf{1}_{G(r, x)})| \le C_{\mathrm{mix}} \lambda r^{-\zeta}$.
 -/
@@ -567,7 +567,7 @@ theorem isMixing_iff {d : ℕ} (M : GeneralizedWDRCM d) (zeta : ℝ) :
 
 /-- Critical annulus-crossing intensity $\widehat{\lambda}_c := \sup\{\lambda > 0 :
 \mathbb{P}_\lambda(B(0, r) \leftrightarrow B(0, 2r)^\complement) \to 0\}$
-(Section 2 of `arXiv:2311.04023v2`). -/
+(Section 2 of `arXiv:2311.04023v3`). -/
 def criticalAnnulusIntensity {d : ℕ} (M : GeneralizedWDRCM d) : ℝ≥0∞ :=
   sSup {t : ℝ≥0∞ | ∃ lam : ℝ≥0, 0 < lam ∧ (lam : ℝ≥0∞) = t ∧
     Tendsto (fun r : ℝ ↦ annulusCrossingProbReal M lam r) atTop (nhds 0)}
@@ -580,7 +580,7 @@ theorem criticalAnnulusIntensity_def {d : ℕ} (M : GeneralizedWDRCM d) :
 
 /-- Dual infimum characterization of $\widehat{\lambda}_c$:
 $\inf\{\lambda > 0 : \limsup_{r \to \infty} \mathbb{P}_\lambda(C(r)) > 0\}$
-(Section 2 of `arXiv:2311.04023v2`). -/
+(Section 2 of `arXiv:2311.04023v3`). -/
 def criticalAnnulusIntensityInf {d : ℕ} (M : GeneralizedWDRCM d) : ℝ≥0∞ :=
   sInf {t : ℝ≥0∞ | ∃ lam : ℝ≥0, 0 < lam ∧ (lam : ℝ≥0∞) = t ∧
     0 < limsup (fun r : ℝ ↦ annulusCrossingProbReal M lam r) atTop}

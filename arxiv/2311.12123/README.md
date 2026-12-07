@@ -1,5 +1,7 @@
 # Simplifying the Type $A$ Argyres--Douglas Landscape (`arXiv:2311.12123v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Christopher Beem, Mario Martone, Matteo Sacchi, Palash Singh, and Jake Stedman, *Simplifying the Type $A$ Argyres--Douglas Landscape* (`arXiv:2311.12123v2`), inside `namespace Papers.arxiv_2311_12123` exported via [Papers/arxiv_2311_12123.lean](Papers/arxiv_2311_12123/).
 
 ## Scope & Carriers

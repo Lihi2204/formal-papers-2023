@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 John Engbers, David Galvin, and Cliff Smyth (Clifford Smyth),
-"Reciprocals of thinned exponential series", arXiv:2303.14057v1 (4-arxiv-submission-2.tex,
-2023-03-24), https://arxiv.org/abs/2303.14057v1. Original paper copyright (c) 2023 the author(s),
+"Reciprocals of thinned exponential series", arXiv:2303.14057v2 (4-arxiv-submission-2.tex,
+2023-03-24), https://arxiv.org/abs/2303.14057v2. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 # Analytic Cases and Reduction Lemmas for Reciprocals of Thinned Exponential Series
 
 This module formalizes (under standard Lean axioms) the analytic reciprocal-positivity results of
-Engbers, Galvin, and Smyth ([arXiv:2303.14057v1](https://arxiv.org/abs/2303.14057v1),
+Engbers, Galvin, and Smyth ([arXiv:2303.14057v2](https://arxiv.org/abs/2303.14057v2),
 `4-arxiv-submission-2.tex`):
 1. **Unthinned exponential reciprocal (Sec. 1)**: reciprocal of `exp (-X)` is `exp X`, which has
    nonnegative coefficients over ordered `ℚ`-algebras (`unthinned_reciprocal_eq_exp`).
@@ -51,7 +51,7 @@ Engbers, Galvin, and Smyth ([arXiv:2303.14057v1](https://arxiv.org/abs/2303.1405
 - `analyticWitnessG5`, `analyticWitnessG5_def`, `coeff_analyticWitnessG5`, `not_exists_a_m_five`:
   parameter obstruction at `m = 5`.
 
-## Source correspondence (`4-arxiv-submission-2.tex`, `arXiv:2303.14057v1`)
+## Source correspondence (`4-arxiv-submission-2.tex`, `arXiv:2303.14057v2`)
 
 - Sec. 1 (ll. 85–89): `unthinned_reciprocal_eq_exp`, `inv_thinnedExp_odds_evens_eq_exp`,
   `hasNonnegCoeffs_invOfUnit_thinnedExp_odds_evens`.
@@ -72,7 +72,7 @@ Engbers, Galvin, and Smyth ([arXiv:2303.14057v1](https://arxiv.org/abs/2303.1405
 
 ## Formalization notes
 
-In `4-arxiv-submission-2.tex` (`arXiv:2303.14057v1`, proof of Theorem 5.4, lines 962, 971, and
+In `4-arxiv-submission-2.tex` (`arXiv:2303.14057v2`, proof of Theorem 5.4, lines 962, 971, and
 980; see `Papers/arxiv_2303_14057/README.md`), the odd-degree remainder bound for
 `[x^(2n+1)] (f(x) g(x))` contains an off-by-one factorial index shift: line 962 prints
 `1 / (3! (2n - 3)!) + 1 / (2n - 1)!` instead of `1 / (3! (2n - 2)!) + 1 / (2n)!` (line 971 uses

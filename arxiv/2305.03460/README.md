@@ -1,5 +1,7 @@
 # On a Polynomial Bound for the Orbital Diameter of Primitive Affine Groups
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Saveliy V. Skresanov
 - **Source**: `arXiv:2305.03460v1` (`main.tex`); published in *Communications in Algebra* (2024), DOI `10.1080/00927872.2024.2412163`
 - **Umbrella module**: `Papers.arxiv_2305_03460` (`Papers/arxiv_2305_03460.lean`)

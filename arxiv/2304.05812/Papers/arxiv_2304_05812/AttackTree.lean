@@ -49,11 +49,11 @@ Formalizes the foundational attack-tree model of Lopuhaä-Zwakenberg and Stoelin
 ## Source correspondence
 
 - `camready_heavy.tex` (`arXiv:2304.05812v1`, Section 3):
-  - `\label{def:at}`: `NodeType`, `AttackTree`, `AttackTree.Bas`, `AttackTree.children`,
-    `AttackTree.IsTreelike`
-  - `\label{def:att}`: `AttackTree.Attack`
-  - `\label{def:sf}`: `AttackTree.structureFun`, `structureFun_bas`, `structureFun_or`,
-    `structureFun_and`
+  - Definition 1 (`camready_heavy.tex:317`): `NodeType`, `AttackTree`, `AttackTree.Bas`,
+    `AttackTree.children`, `AttackTree.IsTreelike`
+  - Definition 2 (`camready_heavy.tex:329`): `AttackTree.Attack`
+  - Definition 3 (`camready_heavy.tex:340`): `AttackTree.structureFun`, `structureFun_bas`,
+    `structureFun_or`, `structureFun_and`
   - Section 6 / Appendix E: `AttackTree.IsBinary`,
     `AttackTree.subtreeNodes`, `AttackTree.subtree`, `disjoint_subtreeNodes_of_isTreelike`
 
@@ -62,7 +62,7 @@ Formalizes the foundational attack-tree model of Lopuhaä-Zwakenberg and Stoelin
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_05812
 
@@ -77,7 +77,7 @@ inductive NodeType : Type
   deriving DecidableEq, Repr
 
 /-- Canonical equivalence between `NodeType` and `Fin 3`. -/
-def nodeTypeEquivFinThree : NodeType ≃ Fin 3 where
+@[expose] def nodeTypeEquivFinThree : NodeType ≃ Fin 3 where
   toFun
     | .bas => 0
     | .or => 1
@@ -142,14 +142,14 @@ theorem nonempty_bas (T : AttackTree V) [Finite V] : Nonempty T.Bas := by
 
 /-- An attack tree is *treelike* when its underlying digraph is an out-forest (equivalently, a
 rooted tree directed away from `root`). -/
-def IsTreelike (T : AttackTree V) : Prop := T.graph.IsOutForest
+@[expose] def IsTreelike (T : AttackTree V) : Prop := T.graph.IsOutForest
 
 /-- Definitional unfolding of `AttackTree.IsTreelike`. -/
-lemma isTreelike_def (T : AttackTree V) : T.IsTreelike = T.graph.IsOutForest := rfl
+lemma isTreelike_def (T : AttackTree V) : T.IsTreelike = T.graph.IsOutForest := by rfl
 
 /-- Characterization of `AttackTree.IsTreelike`. -/
 @[simp, grind =]
-theorem isTreelike_iff {T : AttackTree V} : T.IsTreelike ↔ T.graph.IsOutForest := Iff.rfl
+theorem isTreelike_iff {T : AttackTree V} : T.IsTreelike ↔ T.graph.IsOutForest := by rfl
 
 private lemma reachable_toSimpleGraphInclusive_of_reflTransGen {D : Digraph V} {u v : V}
     (h : ReflTransGen D.Adj u v) : D.toSimpleGraphInclusive.Reachable u v := by
@@ -190,7 +190,7 @@ noncomputable def children [Fintype V] (T : AttackTree V) (v : V) : Finset V :=
 /-- Definitional unfolding of `AttackTree.children`. -/
 lemma children_def [Fintype V] (T : AttackTree V) (v : V) :
     T.children v = @Finset.filter V (fun w ↦ T.graph.Adj v w) (Classical.decPred _) Finset.univ :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `AttackTree.children`. -/
 @[simp, grind =]
@@ -211,17 +211,17 @@ theorem nonempty_children_of_ne_bas [Fintype V] {T : AttackTree V} {v : V}
   exact hv
 
 /-- An attack tree is *binary* if every node has either `0` or `2` children. -/
-def IsBinary [Fintype V] (T : AttackTree V) : Prop :=
+@[expose] def IsBinary [Fintype V] (T : AttackTree V) : Prop :=
   ∀ v : V, (T.children v).card = 0 ∨ (T.children v).card = 2
 
 /-- Definitional unfolding of `AttackTree.IsBinary`. -/
 lemma isBinary_def [Fintype V] (T : AttackTree V) :
-    T.IsBinary = ∀ v : V, (T.children v).card = 0 ∨ (T.children v).card = 2 := rfl
+    T.IsBinary = ∀ v : V, (T.children v).card = 0 ∨ (T.children v).card = 2 := by rfl
 
 /-- Characterization of `AttackTree.IsBinary`. -/
 @[simp, grind =]
 theorem isBinary_iff [Fintype V] {T : AttackTree V} :
-    T.IsBinary ↔ ∀ v : V, (T.children v).card = 0 ∨ (T.children v).card = 2 := Iff.rfl
+    T.IsBinary ↔ ∀ v : V, (T.children v).card = 0 ∨ (T.children v).card = 2 := by rfl
 
 /-- Every internal node of a binary attack tree has two distinct children `v₁ ≠ v₂`. -/
 theorem exists_two_children_of_isBinary [Fintype V] [DecidableEq V] {T : AttackTree V}
@@ -281,7 +281,7 @@ noncomputable def structureFun [Finite V] (T : AttackTree V) (x : T.Attack) (v :
 
 /-- Definitional unfolding of `AttackTree.structureFun`. -/
 lemma structureFun_def [Finite V] (T : AttackTree V) (x : T.Attack) (v : V) :
-    T.structureFun x v = structureFunAux T x v := rfl
+    T.structureFun x v = structureFunAux T x v := by rfl
 
 private lemma structureFunAux_cases [Finite V] (T : AttackTree V) (x : T.Attack) (v : V) :
     (∀ hv : T.nodeType v = .bas, structureFunAux T x v = x ⟨v, hv⟩) ∧
@@ -431,8 +431,9 @@ theorem mem_subtreeNodes_iff {T : AttackTree V} {v w : V} :
     w ∈ T.subtreeNodes v ↔ ReflTransGen T.graph.Adj v w := Iff.rfl
 
 /-- Every node belongs to its own sub-attack tree. -/
-theorem self_mem_subtreeNodes (T : AttackTree V) (v : V) : v ∈ T.subtreeNodes v :=
-  ReflTransGen.refl
+theorem self_mem_subtreeNodes (T : AttackTree V) (v : V) : v ∈ T.subtreeNodes v := by
+  rw [T.subtreeNodes_def]
+  exact ReflTransGen.refl
 
 /-- Directed reachability in the induced subdigraph on `T.subtreeNodes v` from root `v`. -/
 lemma reflTransGen_induce_subtreeNodes {T : AttackTree V} {v w : V}
@@ -444,7 +445,7 @@ lemma reflTransGen_induce_subtreeNodes {T : AttackTree V} {v w : V}
     exact ih.tail (Digraph.induce_adj.mpr hab)
 
 /-- The sub-attack tree `T_v` rooted at node `v : V`. -/
-def subtree (T : AttackTree V) (v : V) : AttackTree (T.subtreeNodes v) where
+@[expose] def subtree (T : AttackTree V) (v : V) : AttackTree (T.subtreeNodes v) where
   graph := T.graph.induce (T.subtreeNodes v)
   root := ⟨v, .refl⟩
   nodeType w := T.nodeType w.1

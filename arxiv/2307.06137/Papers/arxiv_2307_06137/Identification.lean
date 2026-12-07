@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryo Okano, Masaaki Imaizumi,
    "Distribution-on-Distribution Regression with Wasserstein Metric: Multivariate Gaussian
-   Case", arXiv:2307.06137 (v1), https://arxiv.org/abs/2307.06137. Original paper copyright (c)
+   Case", arXiv:2307.06137 (v3), https://arxiv.org/abs/2307.06137. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import PaperLib.LinearAlgebra.PiTensorProduct.KruskalTheorem
 /-!
 # Parameter Identification for Basic and Low-Rank Models
 
-Formalization of Appendix B (Parameter Identification) of `arXiv:2307.06137v1`, establishing
+Formalization of Appendix B (Parameter Identification) of `arXiv:2307.06137v3`, establishing
 parameter identifiability for the basic regression model (`draft_arXiv.tex:1348-1350`, Eq. (47))
 and the rank-$K$ low-rank regression model (`draft_arXiv.tex:1416-1421`), together with genuine
 counterexamples and sharp repairs for both source discrepancies (`draft_arXiv.tex:1319` and

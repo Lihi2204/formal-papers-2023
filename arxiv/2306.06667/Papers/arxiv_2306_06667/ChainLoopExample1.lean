@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Doron Gepner,
    "Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of
-   the same weighted projective space", arXiv:2306.06667 (v1), https://arxiv.org/abs/2306.06667v1,
+   the same weighted projective space", arXiv:2306.06667 (v2), https://arxiv.org/abs/2306.06667v2,
    DOI: https://doi.org/10.1016/j.nuclphysb.2023.116313. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ public import Papers.arxiv_2306_06667.OrbifoldKeyEquation
 /-!
 # Section 5 Chain--Loop Example in $\mathbb{P}_{23,17,41,27,1}$ ($d = 109$)
 
-Formalization of Section 5 of Belavin and Gepner (`arXiv:2306.06667v1`, `main.tex:456-660`),
+Formalization of Section 5 of Belavin and Gepner (`arXiv:2306.06667v2`, `main.tex:456-660`),
 building on `Papers.arxiv_2306_06667.ChainLoopExample1Base`: algebraic elimination of the
 5 + 12 equations, the 4-parameter rational family $(a_3, a_6, a_{12}, a_{13})$, the complex witness
 $a_3 = a_{12} = a_{13} = 1, a_6 = -i$, chiral-ring Key equation (`HasKeyEquationRelation` via
@@ -30,7 +30,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.06667v1`, Section 5, lines 456--660).
+- `main.tex` (`arXiv:2306.06667v2`, Section 5, lines 456--660).
 
 ## Formalization notes
 

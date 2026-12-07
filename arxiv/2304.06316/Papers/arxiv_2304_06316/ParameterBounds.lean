@@ -23,7 +23,7 @@ This module proves the elementary parameter inequalities, Ciolan's inverse-sine 
 the logarithmic growth bound, and the explicit $k = 3$ error-series bounds from Sections 4--5 of
 `main.tex` (`arXiv:2304.06316v1`) under standard Lean axioms:
 
-1. **Exponent Bounds (`\eqref{delta+}`, `\eqref{delta-}`, Section 4)**:
+1. **Exponent Bounds (Eq. (1.2), Eq. (1.3), Section 4)**:
    - `Papers.«arxiv-2304.06316».reducedC1_pos_and_le`,
      `Papers.«arxiv-2304.06316».deltaPlus_le_k_div`,
      `Papers.«arxiv-2304.06316».deltaMinus_lt_k_div`,
@@ -42,7 +42,7 @@ the logarithmic growth bound, and the explicit $k = 3$ error-series bounds from 
      `Papers.«arxiv-2304.06316».deltaZero_pos`,
      `Papers.«arxiv-2304.06316».deltaZero_three_le`, and
      `Papers.«arxiv-2304.06316».sqrt_two_mul_deltaZero_div_three_gt`.
-2. **Ciolan's Inverse-Sine Sum (`\eqref{sin}`) and Logarithmic Bound (`\eqref{b-log}`)**:
+2. **Ciolan's Inverse-Sine Sum (Eq. (4.5)) and Logarithmic Bound (Eq. (5.6))**:
    - `Papers.«arxiv-2304.06316».mul_one_sub_pi_sq_div_le_sin`,
      `Papers.«arxiv-2304.06316».sum_inv_abs_sin_le`, and
      `Papers.«arxiv-2304.06316».one_add_log_div_pi_lt`.
@@ -77,10 +77,10 @@ the logarithmic growth bound, and the explicit $k = 3$ error-series bounds from 
 - `main.tex` (`arXiv:2304.06316v1`):
   - `L802`, `L841--858`: `deltaPlus_le_k_div`, `deltaMinus_lt_k_div`, `deltaPlus_le_deltaZero`,
     `deltaMinus_lt_deltaZero`, `sqrt_two_mul_deltaZero_div_three_gt`.
-  - `\eqref{sin}` (`L897`), `L916`: `sum_inv_abs_sin_le`, `card_filter_deltaPlus_pos_le`,
+  - Eq. (4.5) (`L897`), `L916`: `sum_inv_abs_sin_le`, `card_filter_deltaPlus_pos_le`,
     `card_filter_deltaMinus_pos_le`.
-  - `\eqref{b-log}` (`L1267`): `one_add_log_div_pi_lt`.
-  - Lemma `\ref{b-error-1}` (`L950--962`) & Lemma `\ref{lem-bound-error}` (`L1293--1300`):
+  - Eq. (5.6) (`L1267`): `one_add_log_div_pi_lt`.
+  - Lemma 4.2 (`L950--962`) & Lemma 5.2 (`L1293--1300`):
     `constC1`, `constC2`, `constC3`, `errFunc3`, `constC1_three_lt`, `constC2_lt`,
     `constC3_lt`, `errFunc3_lt`.
 
@@ -453,7 +453,7 @@ theorem sqrt_two_mul_deltaZero_div_three_gt {c k : ℕ}
       div_pos hnum (by positivity)
     linarith
 
-/-! ### 2. Ciolan's Inverse-Sine Sum (`\eqref{sin}`) and Logarithmic Bound (`\eqref{b-log}`) -/
+/-! ### 2. Ciolan's Inverse-Sine Sum (Eq. (4.5)) and Logarithmic Bound (Eq. (5.6)) -/
 
 private lemma one_sub_pi_sq_div_24_pos : 0 < 1 - Real.pi ^ 2 / 24 := by
   have hpi := Real.pi_lt_d4
@@ -473,7 +473,7 @@ theorem mul_one_sub_pi_sq_div_le_sin {t : ℝ} (ht0 : 0 ≤ t) (htpi : t ≤ Rea
     linarith
   linarith
 
-/-- Ciolan's inverse-sine harmonic bound (`\eqref{sin}`, `L897`): for $p > 0$, odd $c \ge 3$
+/-- Ciolan's inverse-sine harmonic bound (Eq. (4.5), `L897`): for $p > 0$, odd $c \ge 3$
 dividing $p$,
 $\sum_{h \in (\mathbb{Z}/p\mathbb{Z})^\times} |\sin(\pi h / c)|^{-1} \le
 \frac{2 p (1 + \log((c - 1)/2))}{\pi (1 - \pi^2 / 24)}$. -/
@@ -659,7 +659,7 @@ theorem sum_inv_abs_sin_le {p c : ℕ} (_hp : 0 < p) (hodd : Odd c) (hc : 3 ≤ 
     _ = 2 * (p : ℝ) * (1 + Real.log (m : ℝ)) / (Real.pi * (1 - Real.pi ^ 2 / 24)) := by
         rw [← hp_div]; ring
 
-/-- Logarithmic upper bound (`\eqref{b-log}`, `L1267`):
+/-- Logarithmic upper bound (Eq. (5.6), `L1267`):
 $\frac{1 + \log((c - 1)/2)}{\pi (1 - \pi^2 / 24)} < 0.2704 \, c$ for all real $c \ge 3$. -/
 theorem one_add_log_div_pi_lt {c : ℝ} (hc : 3 ≤ c) :
     (1 + Real.log ((c - 1) / 2)) / (Real.pi * (1 - Real.pi ^ 2 / 24)) < 0.2704 * c := by
@@ -725,7 +725,7 @@ theorem constC3_def :
         Real.exp (-Real.pi * (((m : ℝ) + 2) * ((m : ℝ) + 3) / 2)) /
           (1 - Real.exp (-Real.pi * ((m : ℝ) + 1))) := by rfl
 
-/-- Error function $f(c)$ from Lemma `\ref{b-error-1}` (`L961`) specialized to $k = 3$. -/
+/-- Error function $f(c)$ from Lemma 4.2 (`L961`) specialized to $k = 3$. -/
 noncomputable def errFunc3 (c : ℕ) : ℝ :=
   Real.exp (3 * Real.pi / 24) * (1 + constC1 3 * Real.exp (Real.pi * deltaZero c 3)) /
       (1 - Real.exp (-Real.pi / (c : ℝ))) +
@@ -1096,7 +1096,7 @@ private lemma one_div_one_sub_exp_neg_le {x : ℝ} (hx : 0 < x) :
   have hdiv : 1 / (Real.exp x - 1) ≤ 1 / x := one_div_le_one_div_of_le hx (by linarith)
   linarith
 
-/-- Lemma `\ref{lem-bound-error}` error bound `errFunc3 c < 23.56 * c + 0.035` (`L1300`) for
+/-- Lemma 5.2 error bound `errFunc3 c < 23.56 * c + 0.035` (`L1300`) for
 $c \ge 3$. -/
 theorem errFunc3_lt {c : ℕ} (hc : 3 ≤ c) : errFunc3 c < 23.56 * (c : ℝ) + 0.035 := by
   have hcR : (3 : ℝ) ≤ (c : ℝ) := by exact_mod_cast hc

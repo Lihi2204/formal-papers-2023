@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 This module defines the functions `h_{k,m}`, `g_{k,m}`, the entropy difference functional
 `F_{k,m} : ProbabilityMeasure [0, 1] → ℝ`, and the compact convex moment slice
-`M_φ = {μ : ProbabilityMeasure [0, 1] | ∫ x dμ = φ}` from `arXiv:2305.19338v1` (Sections 1 & 3),
+`M_φ = {μ : ProbabilityMeasure [0, 1] | ∫ x dμ = φ}` from `arXiv:2305.19338v2` (Sections 1 & 3),
 together with continuity, compactness, convexity, and closed-form Dirac / two-point evaluations.
 
 ## Main declarations
@@ -41,9 +41,9 @@ together with continuity, compactness, convexity, and closed-form Dirac / two-po
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2305.19338v1`, lines 266–273): `h_km`, `g_km`, `F_km`, `M_phi`.
-* Section 3 (`arXiv:2305.19338v1`, lines 434–438): `continuous_F_km`, `isCompact_M_phi`.
-* Sections 4–6 (`arXiv:2305.19338v1`, lines 620–624, 690–695, 788–796): `F_km_diracProb`,
+* Section 1 (`arXiv:2305.19338v2`, lines 266–273): `h_km`, `g_km`, `F_km`, `M_phi`.
+* Section 3 (`arXiv:2305.19338v2`, lines 434–438): `continuous_F_km`, `isCompact_M_phi`.
+* Sections 4–6 (`arXiv:2305.19338v2`, lines 620–624, 690–695, 788–796): `F_km_diracProb`,
   `F_km_twoPointProb`.
 
 ## Formalization Notes

@@ -19,7 +19,7 @@ import TauCeti.Probability.Distributions.Rademacher.Basic
 # Uniform Inexact Dual Certificate via Sphere Covering
 
 Uniform dual-certificate construction simultaneously across all `x₀ : Fin n → ℝ` (Section 4.3,
-Lemma 4 `\label{dual1}`):
+Lemma 4 at `Adversarial_PhaseLift.tex:744`):
 
 1. `dualCert_fixed_signal`: fixed-signal specialization combining `dualCert_perp_posDef_fixed_unit`
    and `dualCert_tangent_frob_fixed_unit` (handling both `x₀ = 0` and nonzero `x₀`).
@@ -41,13 +41,13 @@ Lemma 4 `\label{dual1}`):
 
 ## Source correspondence
 
-Corresponds to `Adversarial_PhaseLift.tex`, Section 4
-(`\label{dualcertificate}`, Lemma 4 `\label{dual1}`) and
-Section 4.3 of `arXiv:2311.13219v1`.
+Corresponds to `Adversarial_PhaseLift.tex`, Section 4 (`Adversarial_PhaseLift.tex:700`,
+Lemma 4 at `Adversarial_PhaseLift.tex:744`) and Section 4.3 of `arXiv:2311.13219v1`.
 
 ## Formalization Notes
 
-Lemma 4 (`\label{dual1}`, lines 745–757) and Section 4.2 state the sample complexity as linear in
+Lemma 4 (`Adversarial_PhaseLift.tex:744-758`) and Section 4.2 state the sample complexity as
+linear in
 `Δ⁻¹` and tail exponent `-c₀ m Δ`; the repaired quadratic-in-`Δ` scaling `Δ⁻¹ ^ 2` and tail
 exponent `-dualCertRateConst * m * Δ²` are established here (while preserving Theorems 1 and 2,
 which choose `Δ = Θ(γ)`). See `DualCertificateCounterexample.lean` for the refutation of the
@@ -565,7 +565,7 @@ theorem exists_measurableSet_dual_certificate {m n : ℕ} {s : ℝ}
           (1 - criticalOutlierRatio) * (beta0 - alpha0) - lam by ring] at hq
         simpa [← dualCertMatrix_def] using hq
 
-/-- **Uniform Inexact Dual Certificate (`\label{dual1}`, Lemma 4)**: for
+/-- **Uniform Inexact Dual Certificate (Lemma 4 at `Adversarial_PhaseLift.tex:744`)**: for
 `s < criticalOutlierRatio`, `|S| ≤ s m`, `lam, Δ ∈ (0, 1]`, and
 `m ≥ dualCertSampleConst * max (lam⁻¹ ^ 2) (Δ⁻¹ ^ 2) * (1 + log ((min lam Δ)⁻¹)) * n`, with
 probability at least

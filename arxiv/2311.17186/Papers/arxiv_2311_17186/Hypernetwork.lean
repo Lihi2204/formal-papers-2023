@@ -23,7 +23,7 @@ Formalization of the partial-core and full-core augmented hypernetwork construct
 ($\mathbf{N}^\diamondsuit$), their vertex and hyperedge type consistency, total phase-space
 splitting, and complete characterization of symmetric response families and smooth admissible
 scalar vector fields from Section 3 of Sören von der Gracht, Eddie Nijholt, and Bob Rink,
-*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v2`).
+*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v3`).
 
 ## Main declarations
 

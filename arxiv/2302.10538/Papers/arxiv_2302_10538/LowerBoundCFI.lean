@@ -31,8 +31,8 @@ import Papers.arxiv_2302_10538.HomIndist
 /-!
 # CFI Lower Bound Separating Sherali--Adams and Lasserre (`thm:lower-bound`)
 
-Formalizes Theorem `thm:lower-bound` of `lasserre-arxiv.tex`
-(`arXiv:2302.10538`) unconditionally under standard Lean axioms (`[propext, Classical.choice,
+Formalizes Theorem 4.8 (`thm:lower-bound`) of `final-theoretics.tex`
+(`arXiv:2302.10538v3`) unconditionally under standard Lean axioms (`[propext, Classical.choice,
 Quot.sound]`): for every `t ≥ 1`, there exist finite nonempty simple graphs `G` and `H` such that
 $G \simeq_{3t-1}^{\textup{SA}} H$ yet $G \not\simeq_t^{\textup{L}} H$.
 
@@ -49,28 +49,28 @@ contradicting `clique3t_mem_underlyingLasserre` and
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».CfiVertex`, `Papers.«arxiv-2302.10538».cfiGraph`: CFI vertex type and
+* `Papers.arxiv_2302_10538.CfiVertex`, `Papers.arxiv_2302_10538.cfiGraph`: CFI vertex type and
   graph over $K_n$ with parity charge function `f : Fin n → Bool`.
-* `Papers.«arxiv-2302.10538».cfiG_sheraliAdamsEquiv`: the untwisted and singly-twisted CFI graphs
+* `Papers.arxiv_2302_10538.cfiG_sheraliAdamsEquiv`: the untwisted and singly-twisted CFI graphs
   over $K_{3t}$ are $(3t - 1)$-Sherali--Adams equivalent.
-* `Papers.«arxiv-2302.10538».cfiH_not_lasserreEquiv`: the untwisted and singly-twisted CFI graphs
+* `Papers.arxiv_2302_10538.cfiH_not_lasserreEquiv`: the untwisted and singly-twisted CFI graphs
   over $K_{3t}$ are not $t$-Lasserre equivalent.
-* `Papers.«arxiv-2302.10538».exists_sheraliAdamsEquiv_not_lasserreEquiv`: Theorem
-  `thm:lower-bound` (`arXiv:2302.10538`).
-* `Papers.«arxiv-2302.10538».exists_nonempty_sheraliAdamsEquiv_not_lasserreEquiv`: non-vacuous
+* `Papers.arxiv_2302_10538.exists_sheraliAdamsEquiv_not_lasserreEquiv`: Theorem 4.8
+  (`thm:lower-bound`, `arXiv:2302.10538v3`).
+* `Papers.arxiv_2302_10538.exists_nonempty_sheraliAdamsEquiv_not_lasserreEquiv`: non-vacuous
   version confirming both graphs are nonempty.
 
 ## Source correspondence
 
-Corresponds to Theorem `thm:lower-bound` (Section 5, `sec:lt-ltplus`) of
-`lasserre-arxiv.tex` (`arXiv:2302.10538`).
+Corresponds to Section 4.1 (Theorem 4.8 / `thm:lower-bound`, `sec:lt-ltplus`) of
+`final-theoretics.tex` (`arXiv:2302.10538v3`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -81,7 +81,7 @@ section CFIConstruction
 /-- Vertex type of the Cai--Fürer--Immerman graph over $K_n$ with parity function
 `f : Fin n → Bool`: pairs `(v, S)` with $v \in \mathrm{Fin}\,n$, $S \subseteq \mathrm{Fin}\,n$,
 $v \notin S$, and $|S| \equiv f(v) \pmod 2$. -/
-def CfiVertex (n : ℕ) (f : Fin n → Bool) : Type :=
+@[expose] def CfiVertex (n : ℕ) (f : Fin n → Bool) : Type :=
   Σ v : Fin n, {S : Finset (Fin n) // v ∉ S ∧ S.card % 2 = if f v then 1 else 0}
 
 /-- Fintype instance for `CfiVertex n f`. -/
@@ -104,7 +104,7 @@ private lemma cfiVertex_ext {n : ℕ} {f : Fin n → Bool} {x y : CfiVertex n f}
   rfl
 
 /-- The Cai--Fürer--Immerman graph over $K_n$ with parity charge function `f : Fin n → Bool`. -/
-def cfiGraph (n : ℕ) (f : Fin n → Bool) : SimpleGraph (CfiVertex n f) where
+@[expose] def cfiGraph (n : ℕ) (f : Fin n → Bool) : SimpleGraph (CfiVertex n f) where
   Adj x y := x.1 ≠ y.1 ∧ (y.1 ∈ x.2.1 ↔ x.1 ∈ y.2.1)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩

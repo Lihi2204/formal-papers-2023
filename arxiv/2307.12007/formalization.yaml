@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2307.12007"
     source_category: "arxiv"
     arxiv: "2307.12007"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2023-07-22"
     updated_date: "2023-09-01"
     doi: "10.51483/IJPAMR.4.1.2024.109-125"

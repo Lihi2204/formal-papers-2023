@@ -23,7 +23,7 @@ import Mathlib.Topology.Sequences
 Formalization under standard Lean axioms of optimizing sequences, saddle-point well-posedness,
 and perturbation existence in Section 4 ("Well-posedness of saddle point problems", lines 329–426)
 of Detelina Kamburova, Rumen Marinov, and Nadia Zlateva, *Saddle points in completely regular
-topological spaces* (`arXiv:2306.14001v1`).
+topological spaces* (`arXiv:2306.14001v2`).
 
 For an extended-real-valued function $f : X \times Y \to [-\infty, +\infty]$ on topological spaces
 $X$ and $Y$, we define:
@@ -79,7 +79,7 @@ We establish:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.14001v1`, Section 4,
+Anchored to `main.tex` (`arXiv:2306.14001v2`, Section 4,
 lines 329–426):
 
 - Line 330 (supinf and infsup optimizing sequences):

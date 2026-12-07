@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga,
    Josep Sardanyés, Daniel Pérez-Palau, "Dispersal-enhanced resilience in two-patch
-   metapopulations: origin's instability type matters", arXiv:2308.01364 (v1),
+   metapopulations: origin's instability type matters", arXiv:2308.01364 (v2),
    https://arxiv.org/abs/2308.01364, DOI: https://doi.org/10.1007/s12064-023-00411-2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,12 +20,12 @@ public import Papers.arxiv_2308_01364.Defs
 import Mathlib.Algebra.Polynomial.Roots
 
 /-!
-# Equilibrium Count, Infinite-Dispersal Limit, and Origin Bifurcation (`arXiv:2308.01364v1`)
+# Equilibrium Count, Infinite-Dispersal Limit, and Origin Bifurcation (`arXiv:2308.01364v2`)
 
 This module formalizes the equilibrium reduction, multiplicity, perfect-mixing limit, and origin
 stability bifurcation analysis for the dimensionless two-patch logistic metapopulation ODE studied
 by Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga, Josep Sardanyés, and Daniel Pérez-Palau
-(`arXiv:2308.01364v1`). All results are proved under standard Lean axioms.
+(`arXiv:2308.01364v2`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 

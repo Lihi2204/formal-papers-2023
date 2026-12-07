@@ -2,24 +2,23 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pavel S. Gevorgyan, "Yu. M. Smirnov's
-   General Equivariant Shape Theory", arXiv:2307.06012, https://arxiv.org/abs/2307.06012, DOI:
-   https://doi.org/10.1016/j.topol.2013.04.015. Original paper copyright (c) 2023 the author(s),
-   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   General Equivariant Shape Theory", arXiv:2307.06012 (v4), https://arxiv.org/abs/2307.06012,
+   DOI: https://doi.org/10.1016/j.topol.2013.04.015. Original paper copyright (c) 2023 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2307_06012.EquivariantRetractDefs
 public import PaperLib.Topology.FixedPoint.EquivariantRetract.ArensEells
 public import PaperLib.Topology.FixedPoint.EquivariantRetract.RightShift
-public import Papers.arxiv_2307_06012.EquivariantRetractExtension
+import Papers.arxiv_2307_06012.EquivariantRetractDefs
 
 /-!
 # Invariant Continuous Pseudometrics, Metric Quotients, and Right-Shift Envelopes
 
 This module formalizes Section 4 (lines 320–376) of P. S. Gevorgyan,
-*Yu. M. Smirnov's General Equivariant Shape Theory* (`arXiv:2307.06012v1`):
+*Yu. M. Smirnov's General Equivariant Shape Theory* (`arXiv:2307.06012v4`):
 
 1. **Continuous $G$-invariant pseudometrics** (`ContinuousInvariantPseudometric`):
    the partially ordered lattice `P(X)` of all continuous $G$-invariant pseudometrics on a
@@ -55,7 +54,7 @@ This module formalizes Section 4 (lines 320–376) of P. S. Gevorgyan,
 
 ## Source correspondence
 
-* Source file: `main.tex` (`arXiv:2307.06012v1`):
+* Source file: `main.tex` (`arXiv:2307.06012v4`):
   * Section 4, Proposition 1 (lines 335–338): `ContinuousInvariantPseudometric.MetricQuotient`,
     `MetricQuotient.instMetricSpace`, `MetricQuotient.instIsIsometricSMul`,
     `MetricQuotient.instContinuousSMul`, `quotientMap`, `MetricQuotient.metrizableSpace`.
@@ -76,7 +75,7 @@ $C(G, M(X_\mu^+))$ so open invariant neighborhoods are genuine $G$-ANR spaces fo
 compact groups $G$ (Item 3).
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric MulAction OptimalTransport PaperLib PaperLib.MulAction
   PaperLib.OptimalTransport PaperLib.TopologicalSpace Set TopologicalSpace Topology
@@ -154,12 +153,12 @@ instance instPartialOrder : PartialOrder (ContinuousInvariantPseudometric G X) w
   le_trans _ _ _ h₁₂ h₂₃ x y := (h₁₂ x y).trans (h₂₃ x y)
   le_antisymm _ _ h₁₂ h₂₁ := ext fun x y ↦ le_antisymm (h₁₂ x y) (h₂₁ x y)
 
-@[simp, grind =]
+@[grind =]
 theorem le_iff {μ₁ μ₂ : ContinuousInvariantPseudometric G X} :
     μ₁ ≤ μ₂ ↔ ∀ x y : X, μ₁ x y ≤ μ₂ x y := Iff.rfl
 
 /-- The identically zero continuous invariant pseudometric on `X`. -/
-def zero : ContinuousInvariantPseudometric G X where
+@[expose] def zero : ContinuousInvariantPseudometric G X where
   toFun _ _ := 0
   self_eq_zero _ := rfl
   symm _ _ := rfl
@@ -206,7 +205,7 @@ instance instIsDirectedOrder : IsDirectedOrder (ContinuousInvariantPseudometric 
 
 /-- Pullback continuous $G$-invariant pseudometric $\mu(x, y) = d(f(x), f(y))$ induced by a
 continuous equivariant map $f : X \to Q$ into an invariantly metric $G$-space `Q`. -/
-def comap {Q : Type w} [MetricSpace Q] [SMul G Q] [IsIsometricSMul G Q]
+@[expose] def comap {Q : Type w} [MetricSpace Q] [SMul G Q] [IsIsometricSMul G Q]
     (f : EquivariantMap G X Q) : ContinuousInvariantPseudometric G X where
   toFun x y := dist (f x) (f y)
   self_eq_zero x := dist_self (f x)
@@ -229,7 +228,7 @@ section QuotientBasic
 variable {G : Type v} {X : Type u} [Group G] [TopologicalSpace X] [MulAction G X]
 
 /-- Zero-distance equivalence relation $x \sim_\mu y \iff \mu(x, y) = 0$ on `X`. -/
-def kerSetoid (μ : ContinuousInvariantPseudometric G X) : Setoid X where
+@[expose] def kerSetoid (μ : ContinuousInvariantPseudometric G X) : Setoid X where
   r x y := μ x y = 0
   iseqv :=
     { refl := μ.apply_self
@@ -248,7 +247,7 @@ structure MetricQuotient (μ : ContinuousInvariantPseudometric G X) : Type u whe
   val : _root_.Quotient μ.kerSetoid
 
 /-- Canonical equivalence class $[x]_\mu \in X_\mu$. -/
-def quotMk (μ : ContinuousInvariantPseudometric G X) (x : X) : μ.MetricQuotient :=
+@[expose] def quotMk (μ : ContinuousInvariantPseudometric G X) (x : X) : μ.MetricQuotient :=
   ⟨_root_.Quotient.mk μ.kerSetoid x⟩
 
 namespace MetricQuotient
@@ -371,7 +370,7 @@ theorem continuous_quotMk (μ : ContinuousInvariantPseudometric G X) : Continuou
 
 /-- **Proposition 1 (quotient map part)**: the quotient map $p_\mu : X \to X_\mu$ is a continuous
 $G$-equivariant map into the invariantly metric $G$-space $X_\mu$. -/
-def quotientMap (μ : ContinuousInvariantPseudometric G X) :
+@[expose] def quotientMap (μ : ContinuousInvariantPseudometric G X) :
     EquivariantMap G X μ.MetricQuotient where
   toContinuousMap := ⟨μ.quotMk, μ.continuous_quotMk⟩
   map_smul' g x := (MetricQuotient.smul_quotMk μ g x).symm
@@ -382,7 +381,7 @@ theorem quotientMap_apply (μ : ContinuousInvariantPseudometric G X) (x : X) :
 
 /-- **Proposition 2 (projection construction)**: for $\mu \le \mu'$, the natural projection
 $p_{\mu\mu'} : X_{\mu'} \to X_\mu$ sending $[x]_{\mu'}$ to $[x]_\mu$. -/
-def transitionFun {μ μ' : ContinuousInvariantPseudometric G X} (h : μ ≤ μ')
+@[expose] def transitionFun {μ μ' : ContinuousInvariantPseudometric G X} (h : μ ≤ μ')
     (q : μ'.MetricQuotient) : μ.MetricQuotient :=
   ⟨_root_.Quotient.map' id (fun x y hxy ↦
     have h0 : μ' x y = 0 := hxy
@@ -415,7 +414,7 @@ theorem transitionFun_smul {μ μ' : ContinuousInvariantPseudometric G X} (h : �
 
 /-- **Proposition 2**: bundled continuous $G$-equivariant projection
 $p_{\mu\mu'} : X_{\mu'} \to X_\mu$ for $\mu \le \mu'$. -/
-def transitionMap {μ μ' : ContinuousInvariantPseudometric G X} (h : μ ≤ μ') :
+@[expose] def transitionMap {μ μ' : ContinuousInvariantPseudometric G X} (h : μ ≤ μ') :
     EquivariantMap G μ'.MetricQuotient μ.MetricQuotient where
   toContinuousMap := ⟨transitionFun h, (lipschitzWith_transitionFun h).continuous⟩
   map_smul' := transitionFun_smul h
@@ -453,7 +452,7 @@ theorem transitionMap_comp {μ μ' μ'' : ContinuousInvariantPseudometric G X}
 /-- Factorization of a continuous equivariant map $f : X \to Q$ into an invariantly metric
 $G$-space `Q` through the pullback quotient $X_{\mathrm{comap}(f)}$ as an isometric equivariant
 embedding. -/
-def descendMap {Q : Type w} [MetricSpace Q] [MulAction G Q] [IsIsometricSMul G Q]
+@[expose] def descendMap {Q : Type w} [MetricSpace Q] [MulAction G Q] [IsIsometricSMul G Q]
     (f : EquivariantMap G X Q) : EquivariantMap G (comap f).MetricQuotient Q where
   toContinuousMap :=
     ⟨fun q ↦ _root_.Quotient.lift f (fun _ _ h ↦ dist_eq_zero.mp h) q.val,
@@ -614,7 +613,7 @@ abbrev Envelope (μ : ContinuousInvariantPseudometric G X) : Type (max u v) :=
   RightShiftSpace G (ZeroMassSignedMeasure (FixedBasepoint μ.MetricQuotient))
 
 /-- Closed isometric $G$-equivariant embedding $j_\mu : X_\mu \hookrightarrow E_\mu(X)$. -/
-def embedEquivariantMap (μ : ContinuousInvariantPseudometric G X) :
+@[expose] def embedEquivariantMap (μ : ContinuousInvariantPseudometric G X) :
     EquivariantMap G μ.MetricQuotient μ.Envelope where
   toContinuousMap :=
     ⟨RightShiftSpace.embed (G := G) μ.fixedBasepointMetric
@@ -642,12 +641,12 @@ theorem isClosedEmbedding_embedEquivariantMap (μ : ContinuousInvariantPseudomet
 
 /-- Continuous linear $1$-Lipschitz $G$-equivariant transition map
 $\bar{p}_{\mu\mu'} : E_{\mu'}(X) \to E_\mu(X)$ extending $p_{\mu\mu'}$ for $\mu \le \mu'$. -/
-def envelopeTransitionCLM {μ μ' : ContinuousInvariantPseudometric G X} (h : μ ≤ μ') :
+@[expose] def envelopeTransitionCLM {μ μ' : ContinuousInvariantPseudometric G X} (h : μ ≤ μ') :
     μ'.Envelope →L[ℝ] μ.Envelope :=
   RightShiftSpace.mapCLM (ZeroMassSignedMeasure.mapCLM (lipschitzWith_fixedBasepoint_transition h))
 
 /-- Bundled equivariant transition map $\bar{p}_{\mu\mu'} : E_{\mu'}(X) \to E_\mu(X)$. -/
-def envelopeTransition {μ μ' : ContinuousInvariantPseudometric G X} (h : μ ≤ μ') :
+@[expose] def envelopeTransition {μ μ' : ContinuousInvariantPseudometric G X} (h : μ ≤ μ') :
     EquivariantMap G μ'.Envelope μ.Envelope where
   toContinuousMap := ⟨envelopeTransitionCLM h, (envelopeTransitionCLM h).continuous⟩
   map_smul' h_g φ := RightShiftSpace.mapCLM_smul _ h_g φ

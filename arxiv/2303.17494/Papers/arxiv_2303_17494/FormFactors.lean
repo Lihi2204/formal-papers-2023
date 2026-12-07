@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,11 +26,11 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Form Factors of the Time Evolution Operator (Theorem 1 & Lemma 2)
 
 Formalizes Sections 2.3 and 3.2 of Etienne Granet, *"Wavelet representation of hardcore bosons"*,
-`arXiv:2303.17494v1`, under standard Lean axioms.
+`arXiv:2303.17494v2`, under standard Lean axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`):
+In `main.tex` (`arXiv:2303.17494v2`):
 * §2.3 (`\label{protocol}`, L360–380) & §3.1 (`\label{timeout}`, L396):
   `expectation_wavelet_expansion`.
 * §3.2, Theorem 1 (`\label{eith}`, Eqs. 470–490): `theorem_formFactor_evolution`; Lemma 2

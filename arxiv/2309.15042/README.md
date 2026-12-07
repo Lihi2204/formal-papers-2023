@@ -1,18 +1,20 @@
-# Some Results of Topological Genericity (`arXiv:2309.15042v1`)
+# Some Results of Topological Genericity (`arXiv:2309.15042v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Some results of topological genericity*
 - **Author(s)**: C. Pandis
 - **Copyright**: Copyright © 2023 C. Pandis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.15042 (`arXiv:2309.15042v1`); DOI: https://doi.org/10.1007/s00025-024-02200-9; *Results in Mathematics*
+- **Source**: https://arxiv.org/abs/2309.15042 (`arXiv:2309.15042v2`); DOI: https://doi.org/10.1007/s00025-024-02200-9; *Results in Mathematics*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes `arXiv:2309.15042v1` in Lean 4 inside `namespace Papers.arxiv_2309_15042` (exported via `Papers/arxiv_2309_15042.lean`). Every compiled definition, preliminary proposition, theorem, proof argument, and mathematical remark of the paper is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom megatheorems and zero unproved external hypotheses:
+This directory formalizes `arXiv:2309.15042v2` in Lean 4 inside `namespace Papers.arxiv_2309_15042` (exported via `Papers/arxiv_2309_15042.lean`). Every compiled definition, preliminary proposition, theorem, proof argument, and mathematical remark of the paper is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom megatheorems and zero unproved external hypotheses:
 
 1. **Function-space foundations (`PaperLib`)**:
    - Countable bounded-sum F-metrics, cofinal seminorm towers, completeness, and topological vector space structure (`PaperLib.Topology.Baire.CountableFMetric`), together with the general Siskaki and Nestoridis–Thirios $G_\delta$-density dichotomies (`PaperLib.Topology.Baire.SiskakiUnbounded`).

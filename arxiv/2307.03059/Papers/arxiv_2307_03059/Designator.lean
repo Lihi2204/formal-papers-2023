@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eben Blaisdell, Max I. Kanovich, Stepan L.
    Kuznetsov, Elaine Pimentel, Andre Scedrov, "Explorations in Subexponential non-associative
-   non-commutative Linear Logic (extended version)", arXiv:2307.03059 (v1),
-   https://arxiv.org/abs/2307.03059v1. Original paper copyright (c) 2023 the author(s), licensed
+   non-commutative Linear Logic (extended version)", arXiv:2307.03059 (v2),
+   https://arxiv.org/abs/2307.03059v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2307_03059.Subexponentials
 # Structural Equivalence and the Designator Operation
 
 Formalization of Section 2.1 (`sect:equivalence`) and Appendix A (`app:sec2`) of Blaisdell,
-Kanovich, Kuznetsov, Pimentel, and Scedrov (`arXiv:2307.03059v1`): top-level structural
+Kanovich, Kuznetsov, Pimentel, and Scedrov (`arXiv:2307.03059v2`): top-level structural
 equivalence $\sim$, context structural equivalence, the designator $\widehat{\Gamma\{\ast\}}$,
 correctness and uniqueness of the designator, and independent substructure preservation (for
 single substructures and multi-hole contraction contexts). Proven under standard Lean axioms

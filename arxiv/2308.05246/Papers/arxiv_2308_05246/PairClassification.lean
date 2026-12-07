@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: D. Asrorov, U. Bekbaev, I. Rakhimov,
    "Classification of Frobenius algebra structures on two-dimensional vector space over any base
-   field", arXiv:2308.05246 (v1), https://arxiv.org/abs/2308.05246. Original paper copyright (c)
+   field", arXiv:2308.05246 (v2), https://arxiv.org/abs/2308.05246. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no

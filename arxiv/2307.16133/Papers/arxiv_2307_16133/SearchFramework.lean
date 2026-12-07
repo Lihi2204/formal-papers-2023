@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qingwen Wang, Ying Jiang, Shiguang Feng,
    Lvzhou Li, "Universal approach to deterministic spatial search via alternating quantum
-   walks", arXiv:2307.16133, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
+   walks", arXiv:2307.16133v4, https://arxiv.org/abs/2307.16133. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,27 +25,32 @@ import Mathlib.Tactic.Ring
 # Recursive Search Framework (Lemma 3, Theorem 1, Remark 1)
 
 Formalizes the recursive state-preparation framework of Wang, Jiang, Feng, and Li
-(`arXiv:2307.16133`, `main.tex:240-360`):
-* exact flattening of Eq. (21) with multiplicative step count `2p' + 1 = (2p'' + 1)(2p + 1)`,
-* Lemma 3 (`\label{lm3}`, `main.tex:293-301`) for non-singular splits, plus the unconditional
-  quarter-turn bypass at the final level `k = d_L - 1`,
-* Theorem 1 (`\label{th1}`, `main.tex:240-243`) in three sharp forms (general non-singular splits,
-  separated splits giving `p ≤ (5^{d_L} / 2) √N`, and small splits giving the literal bound
-  `p ≤ 2^{d_L - 1} √N`), together with vertex-transitivity transport making all parameters
-  independent of the marked vertex `m`,
+(`arXiv:2307.16133v4`, `main.tex:240-360`):
+* exact flattening of Eq. (10) with multiplicative step count `2p' + 1 = (2p'' + 1)(2p + 1)`,
+* Lemma 3 (`main.tex:293-301`) for non-singular splits, plus a counterexample showing the fixed-time
+  `t = π / gcd(Λ_i)` step fails at any `1/2` split and the unconditional quarter-turn bypass at
+  the final level `k = d_L - 1`,
+* Theorem 1 (`main.tex:240-243`) in sharp repaired forms (general non-singular splits, uniform
+  bounded-away-from-`1/2` splits, separated splits giving `p ≤ (5^{d_L} / 2) √N`, and small
+  splits giving the literal bound `p ≤ 2^{d_L - 1} √N`), together with vertex-transitivity transport
+  making all parameters independent of the marked vertex `m`,
 * Remark 1 (`main.tex:356-360`) on rational eigenvalues via denominator scaling,
-* concrete witnesses: fixed-time Eq. (16) counterexample on `C_4`, direct deterministic solutions
+* concrete witnesses: fixed-time Eq. (7) counterexample on `C_4`, direct deterministic solutions
   for `K_2` and `C_4`, and joint non-vacuity witnesses on `K_5` and `K_25`.
 
 ## Main results
 
 * `Papers.arxiv_2307_16133.altWalkProd_flattenBlock` /
-  `Papers.arxiv_2307_16133.exists_flattenIterated`: exact flattening of Eq. (21).
-* `Papers.arxiv_2307_16133.lemma3_step`: Lemma 3 for any level `i < d_L` with non-singular split
-  (or the last level unconditionally via the quarter-turn bypass).
+  `Papers.arxiv_2307_16133.exists_flattenIterated`: exact flattening of Eq. (10).
+* `Papers.arxiv_2307_16133.lemma3_of_ne_half` /
+  `Papers.arxiv_2307_16133.lemma3_fixed_time_impossible_of_half_split` /
+  `Papers.arxiv_2307_16133.lemma3_last_level_bypass`: Lemma 3, `1/2`-split impossibility, and
+  last-level bypass.
 * `Papers.arxiv_2307_16133.theorem1_of_split_ne_half`: Theorem 1 qualitative existence.
+* `Papers.arxiv_2307_16133.theorem1_search_of_bounded_away_from_half`: Theorem 1 with explicit
+  uniform constant when every interior split satisfies `||Λ_{k+1}| / |Λ_k| - 1/2| ≥ δ > 0`.
 * `Papers.arxiv_2307_16133.theorem1_of_separated_splits`: Theorem 1 with quantitative bound
-  `p ≤ (5^{d_L} / 2) √N` (used directly for Theorem 2 on Johnson graphs and Rook graphs).
+  `p ≤ (5^{d_L} / 2) √N` (used directly for Theorem 2 on Johnson graphs and large Rook graphs).
 * `Papers.arxiv_2307_16133.theorem1_literal_bound_of_small_splits`: Theorem 1 with the literal
   constant-1 bound `p ≤ 2^{d_L - 1} √N` when `25 |Λ_{k+1}| ≤ |Λ_k|` at every level.
 * `Papers.arxiv_2307_16133.remark1_rational_eigenvalues`: Remark 1 denominator rescaling.
@@ -61,7 +66,7 @@ open Cslib.Quantum
 
 namespace Papers.arxiv_2307_16133
 
-/-! ### 1. Exact Flattening of Eq. (21) into a Single Alternating Walk Product -/
+/-! ### 1. Exact Flattening of Eq. (10) into a Single Alternating Walk Product -/
 
 section Flattening
 
@@ -108,7 +113,7 @@ private lemma altWalkProd_congr {V : Type*} [Fintype V] [DecidableEq V]
   have h2 : t₁ = t₂ := funext ht
   rw [h1, h2]
 
-/-- Exact flattening of the entire Eq. (21) product
+/-- Exact flattening of the entire Eq. (10) product
 `(∏_{k=1}^{p''} A * S(θ''_k) * Aᴴ * W(t_w)) * A` into a single `altWalkProd` of exact length
 `p'' * (2p + 1) + p`, satisfying `2p' + 1 = (2p'' + 1)(2p + 1)`. -/
 theorem exists_flattenIterated {p p'' : ℕ} (θ t : Fin p → ℝ) (θ'' : Fin p'' → ℝ) (t_w : ℝ) :
@@ -143,14 +148,14 @@ theorem exists_flattenIterated {p p'' : ℕ} (θ t : Fin p → ℝ) (θ'' : Fin 
 
 end Flattening
 
-/-! ### 2. Lemma 3 (`\label{lm3}`, `main.tex:293-301`) and Last-Level Bypass -/
+/-! ### 2. Lemma 3 (`main.tex:293-301`) and Last-Level Bypass -/
 
 section Lemma3
 
 /-- Helper: extracting `0 ∈ spectrum` and unit total weight `∑ α_i² = 1` on a connected
 vertex-transitive graph with integer Laplacian eigenvalues. -/
 private lemma vt_spectral_basics {V : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : IsVertexTransitive G)
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : G.IsVertexTransitive)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
     (m : V) :
     let hL := G.isHermitian_lapMatrix ℝ
@@ -221,14 +226,14 @@ private lemma flatten_level_step {V : Type*} [Fintype V] [DecidableEq V]
   rw [harg]
   exact hstep
 
-/-- **Lemma 3 (`\label{lm3}`, `main.tex:293-301`) — Non-singular split**:
+/-- **Lemma 3 (`main.tex:293-301`) — Non-singular split**:
 If `i < d_L`, `2 * |Λ_{i+1}| ≠ |Λ_i|`, and `(p, γ, θ, t)` prepares `|w_i⟩` from `|m⟩`, then there
 exist `(p'', γ', θ', t')` preparing `|w_{i+1}⟩` from `|m⟩` with exact length
 `p' = p'' * (2p + 1) + p` (so `2p' + 1 = (2p'' + 1)(2p + 1)`), together with sharp bounds in both
 the small-split (`4 |Λ_{i+1}| ≤ |Λ_i|`, `25 |Λ_{i+1}| ≤ |Λ_i|`) and large-split
 (`3 |Λ_i| ≤ 4 |Λ_{i+1}|`) regimes. -/
 theorem lemma3_of_ne_half {V : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : IsVertexTransitive G)
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : G.IsVertexTransitive)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
     (m : V) {i : ℕ} (hi : i < spectralDepth lam)
     (hne_half : 2 * (lambdaIdx lam (i + 1)).card ≠ (lambdaIdx lam i).card)
@@ -373,12 +378,12 @@ private lemma card_lambdaIdx_spectralDepth_eq_one {V : Type*} [Fintype V] [Decid
   omega
 
 /-- **Unconditional last-level quarter-turn bypass**: when `i + 1 = spectralDepth lam` and
-`2 * |Λ_{d_L}| = |Λ_{d_L - 1}|` (where Eq. (20) with `t = π / gcd(Λ_{d_L - 1})` fails!), on a
-connected graph `|Λ_{d_L}| = 1`, so `\overline{Λ}_{d_L}` is a singleton `{j_*}` with a single
-nonzero eigenvalue `λ_*`, and taking `t_last = π / (2 λ_*)` and `θ'' = -π / 2` solves the final
-level in `p'' = 1` (`p' = 3p + 1`, `2p' + 1 = 3(2p + 1)`). -/
+`2 * |Λ_{d_L}| = |Λ_{d_L - 1}|` (where the unnumbered Eq. at `main.tex:312` with
+`t = π / gcd(Λ_{d_L - 1})` fails!), on a connected graph `|Λ_{d_L}| = 1`, so `\overline{Λ}_{d_L}`
+is a singleton `{j_*}` with a single nonzero eigenvalue `λ_*`, and taking `t_last = π / (2 λ_*)`
+and `θ'' = -π / 2` solves the final level in `p'' = 1` (`p' = 3p + 1`, `2p' + 1 = 3(2p + 1)`). -/
 theorem lemma3_last_level_bypass {V : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : IsVertexTransitive G)
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : G.IsVertexTransitive)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
     (m : V) {i : ℕ} (hi_eq : i + 1 = spectralDepth lam)
     (hhalf : 2 * (lambdaIdx lam (i + 1)).card = (lambdaIdx lam i).card)
@@ -479,16 +484,151 @@ theorem lemma3_last_level_bypass {V : Type*} [Fintype V] [DecidableEq V]
   obtain ⟨θ', t', hflat⟩ := flatten_level_step hL_herm hAi hstep
   exact ⟨Real.pi / 4 + γ, θ', t', hflat⟩
 
+/-- **Literal Lemma 3 impossibility at any `1/2` split (`main.tex:293-315`)**:
+Whenever `i < d_L` and `2 * |Λ_{i+1}| = |Λ_i|`, no fixed-time dual schedule using the literal walk
+time `t_i = π / gcd(Λ_i)` can prepare `|w_{i+1}⟩` from `|w_i⟩` for any `p, γ, θ`. -/
+theorem lemma3_fixed_time_impossible_of_half_split {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : G.IsVertexTransitive)
+    {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
+    (m : V) {i : ℕ} (hi : i < spectralDepth lam)
+    (hhalf : 2 * (lambdaIdx lam (i + 1)).card = (lambdaIdx lam i).card) :
+    let hL := G.isHermitian_lapMatrix ℝ
+    let η : V → EuclideanSpace ℂ V := fun j ↦ realToComplexVec (hL.eigenvectorBasis j)
+    let α : V → ℝ := fun j ↦ (hL.eigenvectorBasis j).ofLp m
+    let t_i : ℝ := Real.pi / (setGcd ((lambdaIdx lam i).image lam) : ℝ)
+    ∀ (p : ℕ) (γ : ℝ) (θ : Fin p → ℝ),
+      wVec lam η α (i + 1) ≠
+        Complex.exp (-Complex.I * (γ : ℂ)) •
+          Matrix.toEuclideanLin
+            (finProd fun k : Fin p ↦ phaseOp (wVec lam η α i) (θ k) *
+              walkOp (G.lapMatrix ℂ) t_i) (wVec lam η α i) := by
+  intro hL η α t_i p γ θ heq
+  obtain ⟨hnorm, horth, heig_real, _, _⟩ := lemma2_ii_real_eigenbasis G
+  have heig : ∀ j, Matrix.toEuclideanLin (G.lapMatrix ℂ) (η j) = (lam j : ℂ) • η j := fun j ↦ by
+    simpa [hlam j] using heig_real j
+  obtain ⟨h0, hsum1, hw_pos, hwbar_pos⟩ := vt_spectral_basics hconn hvt hlam m
+  have : Nonempty V := hconn.nonempty
+  set w₀ := wVec lam η α i
+  set w₁ := wVec lam η α (i + 1)
+  have hw₀_norm : ‖w₀‖ = 1 := by
+    rw [show w₀ = wVec lam η α i from rfl, wVec_eq_subsetState lam η hsum1 i]
+    exact norm_subsetState hnorm horth (hw_pos i)
+  have hw₁_norm : ‖w₁‖ = 1 := by
+    rw [show w₁ = wVec lam η α (i + 1) from rfl, wVec_eq_subsetState lam η hsum1 (i + 1)]
+    exact norm_subsetState hnorm horth (hw_pos (i + 1))
+  have hR1 := (toEuclideanLin_walkOp_wVec_succ heig α i).1
+  have hRef := toEuclideanLin_walkOp_wVec_reflect hnorm horth heig hsum1 i
+    (hw_pos (i + 1)) (hwbar_pos i hi)
+  set R := walkOp (G.lapMatrix ℂ) t_i
+  have hR_eq_on_span : ∀ a b : ℂ,
+      Matrix.toEuclideanLin R (a • w₀ + b • w₁) =
+        -(Matrix.toEuclideanLin (phaseOp w₁ Real.pi) (a • w₀ + b • w₁)) := by
+    intro a b
+    have hw₁₁ : ⟪w₁, w₁⟫_ℂ = 1 := by rw [inner_self_eq_norm_sq_to_K, hw₁_norm]; norm_num
+    rw [map_add, map_smul, map_smul, hRef, hR1, phaseOp_pi, map_sub, map_smul,
+      LinearMap.sub_apply, LinearMap.smul_apply, toEuclideanLin_one_apply,
+      toEuclideanLin_rankOneOp, inner_add_right, inner_smul_right, inner_smul_right, hw₁₁,
+      mul_one]
+    ext v
+    simp only [WithLp.ofLp_add, WithLp.ofLp_sub, WithLp.ofLp_smul, WithLp.ofLp_neg,
+      Pi.add_apply, Pi.sub_apply, Pi.smul_apply, Pi.neg_apply, smul_eq_mul]
+    ring
+  have hspan_act : ∀ (q : ℕ) (θs : Fin q → ℝ) (a b : ℂ),
+      ∃ a' b' : ℂ,
+        Matrix.toEuclideanLin (finProd fun k ↦ phaseOp w₀ (θs k) * phaseOp w₁ Real.pi)
+            (a • w₀ + b • w₁) = a' • w₀ + b' • w₁ ∧
+        Matrix.toEuclideanLin (finProd fun k ↦ phaseOp w₀ (θs k) * R) (a • w₀ + b • w₁) =
+          ((-1 : ℂ) ^ q) •
+            Matrix.toEuclideanLin (finProd fun k ↦ phaseOp w₀ (θs k) * phaseOp w₁ Real.pi)
+              (a • w₀ + b • w₁) := by
+    intro q
+    induction q with
+    | zero =>
+      intro θs a b
+      exact ⟨a, b, by rw [finProd_zero, toEuclideanLin_one_apply], by simp [finProd_zero]⟩
+    | succ q ih =>
+      intro θs a b
+      obtain ⟨a₁, b₁, hspan₁, hsign₁⟩ := ih (fun k ↦ θs k.succ) a b
+      have hphase_span : ∀ c d : ℂ, ∃ c' d' : ℂ,
+          Matrix.toEuclideanLin (phaseOp w₀ (θs 0)) (c • w₀ + d • w₁) = c' • w₀ + d' • w₁ := by
+        intro c d
+        rw [toEuclideanLin_phaseOp]
+        refine ⟨c - (1 - Complex.exp (-Complex.I * (θs 0 : ℂ))) * ⟪w₀, c • w₀ + d • w₁⟫_ℂ, d, ?_⟩
+        ext v
+        simp only [WithLp.ofLp_sub, WithLp.ofLp_add, WithLp.ofLp_smul, Pi.sub_apply,
+          Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        ring
+      have hpi_span : ∃ c d : ℂ,
+          Matrix.toEuclideanLin (phaseOp w₁ Real.pi) (a₁ • w₀ + b₁ • w₁) = c • w₀ + d • w₁ := by
+        rw [toEuclideanLin_phaseOp]
+        refine ⟨a₁, b₁ - (1 - Complex.exp (-Complex.I * (Real.pi : ℂ))) *
+          ⟪w₁, a₁ • w₀ + b₁ • w₁⟫_ℂ, ?_⟩
+        ext v
+        simp only [WithLp.ofLp_sub, WithLp.ofLp_add, WithLp.ofLp_smul, Pi.sub_apply,
+          Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        ring
+      obtain ⟨c, d, hcd⟩ := hpi_span
+      obtain ⟨c', d', hc'd'⟩ := hphase_span c d
+      refine ⟨c', d', ?_, ?_⟩
+      · rw [finProd_succ, toEuclideanLin_mul_apply, hspan₁, toEuclideanLin_mul_apply, hcd, hc'd']
+      · rw [finProd_succ, finProd_succ, toEuclideanLin_mul_apply, toEuclideanLin_mul_apply,
+          hsign₁, map_smul, toEuclideanLin_mul_apply, toEuclideanLin_mul_apply, hspan₁,
+          hR_eq_on_span, smul_neg, map_neg, map_smul, pow_succ', mul_smul, neg_one_smul]
+  obtain ⟨_, _, _, hsign⟩ := hspan_act p θ 1 0
+  simp only [one_smul, zero_smul, add_zero] at hsign
+  have hpi_prod : (finProd fun k : Fin p ↦ phaseOp w₀ (θ k) * phaseOp w₁ Real.pi) =
+      (groverPhaseProd w₁ w₀ (fun k ↦ -θ k.rev))ᴴ := by
+    rw [groverPhaseProd_conjTranspose]
+    congr 1; funext k; simp
+  rw [hpi_prod] at hsign
+  have hw₁_eq : w₁ = Complex.exp (-Complex.I * ((γ + (p : ℝ) * Real.pi : ℝ) : ℂ)) •
+      Matrix.toEuclideanLin ((groverPhaseProd w₁ w₀ (fun k ↦ -θ k.rev))ᴴ) w₀ := by
+    conv_lhs => rw [heq, hsign]
+    rw [smul_smul]
+    congr 1
+    have hneg1 : Complex.exp (-Complex.I * (((p : ℝ) * Real.pi : ℝ) : ℂ)) = (-1 : ℂ) ^ p := by
+      rw [show -Complex.I * (((p : ℝ) * Real.pi : ℝ) : ℂ) =
+          (p : ℕ) * (-Complex.I * (Real.pi : ℂ)) by push_cast; ring, Complex.exp_nat_mul]
+      congr 1
+      rw [show -Complex.I * (Real.pi : ℂ) = -((Real.pi : ℂ) * Complex.I) by ring,
+        Complex.exp_neg, Complex.exp_pi_mul_I, inv_neg, inv_one]
+    rw [show -Complex.I * ((γ + (p : ℝ) * Real.pi : ℝ) : ℂ) =
+        -Complex.I * (γ : ℂ) + -Complex.I * (((p : ℝ) * Real.pi : ℝ) : ℂ) by push_cast; ring,
+      Complex.exp_add, hneg1]
+  have hU := groverPhaseProd_unitary hw₁_norm hw₀_norm (fun k : Fin p ↦ -θ k.rev)
+  have hback : w₀ = Complex.exp (-Complex.I * ((-(γ + (p : ℝ) * Real.pi) : ℝ) : ℂ)) •
+      Matrix.toEuclideanLin (groverPhaseProd w₁ w₀ (fun k ↦ -θ k.rev)) w₁ := by
+    have hmul := congrArg (Matrix.toEuclideanLin (groverPhaseProd w₁ w₀ (fun k ↦ -θ k.rev))) hw₁_eq
+    rw [map_smul, ← toEuclideanLin_mul_apply, hU.1, toEuclideanLin_one_apply] at hmul
+    have h1 := congrArg (Complex.exp (-Complex.I * ((-(γ + (p : ℝ) * Real.pi) : ℝ) : ℂ)) • ·) hmul
+    rw [smul_smul, ← Complex.exp_add,
+      show -Complex.I * ((-(γ + (p : ℝ) * Real.pi) : ℝ) : ℂ) +
+        -Complex.I * ((γ + (p : ℝ) * Real.pi : ℝ) : ℂ) = 0 by push_cast; ring,
+      Complex.exp_zero, one_smul] at h1
+    exact h1.symm
+  have hinner : ⟪w₀, w₁⟫_ℂ =
+      (Real.sqrt (((lambdaIdx lam (i + 1)).card : ℝ) / ((lambdaIdx lam i).card : ℝ)) : ℂ) :=
+    vertexTransitive_inner_wVec_succ hconn hvt hlam m i
+  have hbad : ‖⟪w₀, w₁⟫_ℂ‖ = (Real.sqrt 2)⁻¹ := by
+    have hcpos : (0 : ℝ) < ((lambdaIdx lam (i + 1)).card : ℝ) :=
+      Nat.cast_pos.mpr (Finset.card_pos.mpr (lambdaIdx_nonempty_of_exists_zero lam h0 (i + 1)))
+    have hratio : ((lambdaIdx lam (i + 1)).card : ℝ) / ((lambdaIdx lam i).card : ℝ) = 2⁻¹ := by
+      rw [← hhalf, Nat.cast_mul, Nat.cast_ofNat, div_eq_iff (mul_ne_zero two_ne_zero hcpos.ne')]
+      ring
+    rw [hinner, hratio, Real.sqrt_inv, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  exact lemma1_impossible_of_inner_eq_inv_sqrt_two hw₁_norm hw₀_norm hbad p
+    (-(γ + (p : ℝ) * Real.pi)) (fun k ↦ -θ k.rev) hback
+
 end Lemma3
 
-/-! ### 3. Theorem 1 (`\label{th1}`, `main.tex:240-355`) and Remark 1 (`main.tex:356-360`) -/
+/-! ### 3. Theorem 1 (`main.tex:240-355`) and Remark 1 (`main.tex:356-360`) -/
 
 section Theorem1
 
 /-- Transport a vertex-specific preparation `|s⟩ = e^{-iγ} altWalkProd L m₀ θ t |m₀⟩` to **every**
 marked vertex `m : V` using vertex-transitivity, keeping `(p, γ, θ, t)` independent of `m`. -/
 theorem transport_altWalkProd_of_vertexTransitive {V : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] (hvt : IsVertexTransitive G)
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hvt : G.IsVertexTransitive)
     {m₀ : V} {p : ℕ} {γ : ℝ} {θ t : Fin p → ℝ}
     (h₀ : uniformState V = Complex.exp (-Complex.I * (γ : ℂ)) •
       Matrix.toEuclideanLin (altWalkProd (G.lapMatrix ℂ) m₀ θ t) (ket m₀)) :
@@ -496,7 +636,7 @@ theorem transport_altWalkProd_of_vertexTransitive {V : Type*} [Fintype V] [Decid
       uniformState V = Complex.exp (-Complex.I * (γ : ℂ)) •
         Matrix.toEuclideanLin (altWalkProd (G.lapMatrix ℂ) m θ t) (ket m) := by
   intro m
-  obtain ⟨φ, hφ⟩ := hvt.exists_iso m₀ m
+  obtain ⟨φ, hφ⟩ := hvt m₀ m
   have hperm := congrArg (permVec φ.toEquiv) h₀
   have hsmul : permVec φ.toEquiv (Complex.exp (-Complex.I * (γ : ℂ)) •
       Matrix.toEuclideanLin (altWalkProd (G.lapMatrix ℂ) m₀ θ t) (ket m₀)) =
@@ -530,14 +670,14 @@ private lemma uniformState_of_sgn_eq {V : Type*} [Fintype V] [DecidableEq V]
     rw [hsplit, mul_smul, ← hA, smul_smul]
     norm_num
 
-/-- **Theorem 1 (`\label{th1}`, `main.tex:240-243`) — General non-singular splits**:
+/-- **Theorem 1 (`main.tex:240-243`) — General non-singular splits**:
 On any connected vertex-transitive graph `G` with integer Laplacian eigenvalues `lam` whose
 interior splits satisfy `2 * |Λ_{k+1}| ≠ |Λ_k|` for all `k < d_L - 1` (the final level `d_L - 1`
 is handled unconditionally via the quarter-turn bypass), there exist marked-vertex-independent
 parameters `(p, γ, θ, t)` preparing `|s⟩` from `|m⟩` (and via reversal, finding `|m⟩` from `|s⟩`
 with probability `1`). -/
 theorem theorem1_of_split_ne_half {V : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : IsVertexTransitive G)
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : G.IsVertexTransitive)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
     (hne_half : ∀ k, k + 1 < spectralDepth lam →
       2 * (lambdaIdx lam (k + 1)).card ≠ (lambdaIdx lam k).card) :
@@ -578,36 +718,71 @@ theorem theorem1_of_split_ne_half {V : Type*} [Fintype V] [DecidableEq V]
   obtain ⟨γ_final, h₀⟩ := uniformState_of_sgn_eq hsgn hw_eq hAd
   exact ⟨p, γ_final, θ, t, transport_altWalkProd_of_vertexTransitive hvt h₀⟩
 
-/-- **Theorem 1 (`\label{th1}`, `main.tex:240-243`) — Quantitative bound for separated splits**:
-If every interior level `k < d_L - 1` has split ratio outside `(1/4, 3/4)` (i.e.
-`4 |Λ_{k+1}| ≤ |Λ_k| ∨ 3 |Λ_k| ≤ 4 |Λ_{k+1}|`), and the final level `d_L - 1` satisfies either the
-same condition or the `1/2` quarter-turn bypass, then there exist marked-vertex-independent
-parameters `(p, γ, θ, t)` with `(p : ℝ) ≤ (5 ^ d_L / 2) * √N` preparing `|s⟩` from `|m⟩` (and via
-time reversal, finding `|m⟩` from `|s⟩` with probability `1`). -/
-theorem theorem1_of_separated_splits {V : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : IsVertexTransitive G)
+private lemma card_lambdaIdx_ratio_pos {V : Type*} [Fintype V] {lam : V → ℤ}
+    (h0 : ∃ i, lam i = 0) (j : ℕ) :
+    (0 : ℝ) < ((lambdaIdx lam j).card : ℝ) :=
+  Nat.cast_pos.mpr (Finset.card_pos.mpr (lambdaIdx_nonempty_of_exists_zero lam h0 j))
+
+private lemma sqrt_lambdaIdx_ratio_le_one {V : Type*} [Fintype V] {lam : V → ℤ}
+    (h0 : ∃ i, lam i = 0) (k : ℕ) :
+    Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) / ((lambdaIdx lam k).card : ℝ)) ≤ 1 := by
+  refine Real.sqrt_le_iff.mpr ⟨by norm_num, ?_⟩
+  rw [one_pow]
+  exact (div_le_one (card_lambdaIdx_ratio_pos h0 k)).mpr
+    (Nat.cast_le.mpr (Finset.card_le_card (lambdaIdx_succ_subset lam k)))
+
+private lemma telescoping_step_mul {N a b C : ℝ} (hN : 0 < N) (ha : 0 < a) (hb : 0 < b)
+    (hC : 0 ≤ C) {k p p'' : ℕ}
+    (hbound : ((2 * p + 1 : ℕ) : ℝ) ≤ C ^ k * Real.sqrt (N / a))
+    (hfac : ((2 * p'' + 1 : ℕ) : ℝ) ≤ C / Real.sqrt (b / a)) :
+    ((2 * (p'' * (2 * p + 1) + p) + 1 : ℕ) : ℝ) ≤ C ^ (k + 1) * Real.sqrt (N / b) := by
+  have hratio_id :
+      Real.sqrt (N / a) * (1 / Real.sqrt (b / a)) = Real.sqrt (N / b) := by
+    rw [Real.sqrt_div hN.le, Real.sqrt_div hb.le, Real.sqrt_div hN.le]
+    have hs0 : Real.sqrt a ≠ 0 := (Real.sqrt_pos.mpr ha).ne'
+    have hs1 : Real.sqrt b ≠ 0 := (Real.sqrt_pos.mpr hb).ne'
+    field_simp
+  have hmult : ((2 * (p'' * (2 * p + 1) + p) + 1 : ℕ) : ℝ) =
+      ((2 * p'' + 1 : ℕ) : ℝ) * ((2 * p + 1 : ℕ) : ℝ) := by push_cast; ring
+  rw [hmult]
+  calc ((2 * p'' + 1 : ℕ) : ℝ) * ((2 * p + 1 : ℕ) : ℝ)
+      ≤ (C / Real.sqrt (b / a)) * (C ^ k * Real.sqrt (N / a)) :=
+        mul_le_mul hfac hbound (by positivity) (by positivity)
+    _ = C ^ (k + 1) * (Real.sqrt (N / a) * (1 / Real.sqrt (b / a))) := by
+        rw [pow_succ]; ring
+    _ = C ^ (k + 1) * Real.sqrt (N / b) := by rw [hratio_id]
+
+private lemma theorem1_telescoping_core {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : G.IsVertexTransitive)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
-    (hsep : ∀ k < spectralDepth lam,
-      4 * (lambdaIdx lam (k + 1)).card ≤ (lambdaIdx lam k).card ∨
-      3 * (lambdaIdx lam k).card ≤ 4 * (lambdaIdx lam (k + 1)).card ∨
-      (k + 1 = spectralDepth lam ∧ 2 * (lambdaIdx lam (k + 1)).card = (lambdaIdx lam k).card)) :
+    (C : ℝ) (hC : 0 ≤ C) (m₀ : V)
+    (hstep : ∀ k < spectralDepth lam, ∀ {p : ℕ} {γ : ℝ} {θ t : Fin p → ℝ},
+      let hL := G.isHermitian_lapMatrix ℝ
+      wVec lam (fun j ↦ realToComplexVec (hL.eigenvectorBasis j))
+        (fun j ↦ (hL.eigenvectorBasis j).ofLp m₀) k =
+        Complex.exp (-Complex.I * (γ : ℂ)) •
+          Matrix.toEuclideanLin (altWalkProd (G.lapMatrix ℂ) m₀ θ t) (ket m₀) →
+      ∃ (p'' : ℕ) (γ' : ℝ) (θ' t' : Fin (p'' * (2 * p + 1) + p) → ℝ),
+        ((2 * p'' + 1 : ℕ) : ℝ) ≤
+          C / Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) / ((lambdaIdx lam k).card : ℝ)) ∧
+        wVec lam (fun j ↦ realToComplexVec (hL.eigenvectorBasis j))
+          (fun j ↦ (hL.eigenvectorBasis j).ofLp m₀) (k + 1) =
+          Complex.exp (-Complex.I * (γ' : ℂ)) •
+            Matrix.toEuclideanLin (altWalkProd (G.lapMatrix ℂ) m₀ θ' t') (ket m₀)) :
     ∃ (p : ℕ) (γ : ℝ) (θ t : Fin p → ℝ),
-      (p : ℝ) ≤ ((5 : ℝ) ^ (spectralDepth lam) / 2) * Real.sqrt (Fintype.card V : ℝ) ∧
+      ((2 * p + 1 : ℕ) : ℝ) ≤ C ^ (spectralDepth lam) * Real.sqrt (Fintype.card V : ℝ) ∧
       ∀ m : V,
         uniformState V = Complex.exp (-Complex.I * (γ : ℂ)) •
           Matrix.toEuclideanLin (altWalkProd (G.lapMatrix ℂ) m θ t) (ket m) := by
-  obtain ⟨m₀⟩ := hconn.nonempty
   have : Nonempty V := hconn.nonempty
   let hL := G.isHermitian_lapMatrix ℝ
   let η : V → EuclideanSpace ℂ V := fun j ↦ realToComplexVec (hL.eigenvectorBasis j)
   let α : V → ℝ := fun j ↦ (hL.eigenvectorBasis j).ofLp m₀
   obtain ⟨h0, _, _, _⟩ := vt_spectral_basics hconn hvt hlam m₀
-  have hcard_pos : ∀ j, (0 : ℝ) < ((lambdaIdx lam j).card : ℝ) := fun j ↦
-    Nat.cast_pos.mpr (Finset.card_pos.mpr (lambdaIdx_nonempty_of_exists_zero lam h0 j))
   have hlevel : ∀ k ≤ spectralDepth lam,
       ∃ (p : ℕ) (γ : ℝ) (θ t : Fin p → ℝ),
         ((2 * p + 1 : ℕ) : ℝ) ≤
-          (5 : ℝ) ^ k * Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam k).card : ℝ)) ∧
+          C ^ k * Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam k).card : ℝ)) ∧
         wVec lam η α k = Complex.exp (-Complex.I * (γ : ℂ)) •
           Matrix.toEuclideanLin (altWalkProd (G.lapMatrix ℂ) m₀ θ t) (ket m₀) := by
     intro k
@@ -622,98 +797,75 @@ theorem theorem1_of_separated_splits {V : Type*} [Fintype V] [DecidableEq V]
     | succ k ih =>
       intro hk
       obtain ⟨p, γ, θ, t, hbound, hAk⟩ := ih (Nat.le_of_succ_le hk)
-      have hratio_id :
-          Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam k).card : ℝ)) *
-            (1 / Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) / ((lambdaIdx lam k).card : ℝ))) =
-          Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam (k + 1)).card : ℝ)) := by
-        have hc0 : 0 < ((lambdaIdx lam k).card : ℝ) := hcard_pos k
-        have hc1 : 0 < ((lambdaIdx lam (k + 1)).card : ℝ) := hcard_pos (k + 1)
-        have hN : (0 : ℝ) < (Fintype.card V : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
-        rw [Real.sqrt_div hN.le, Real.sqrt_div hc1.le, Real.sqrt_div hN.le]
-        have hs0 : Real.sqrt ((lambdaIdx lam k).card : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hc0).ne'
-        have hs1 : Real.sqrt ((lambdaIdx lam (k + 1)).card : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hc1).ne'
-        field_simp
-      have hstep_mul : ∀ (p'' : ℕ),
-          ((2 * p'' + 1 : ℕ) : ℝ) ≤
-            5 / Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) / ((lambdaIdx lam k).card : ℝ)) →
-          ((2 * (p'' * (2 * p + 1) + p) + 1 : ℕ) : ℝ) ≤
-            (5 : ℝ) ^ (k + 1) *
-              Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam (k + 1)).card : ℝ)) := by
-        intro p'' hfac
-        have hmult : ((2 * (p'' * (2 * p + 1) + p) + 1 : ℕ) : ℝ) =
-            ((2 * p'' + 1 : ℕ) : ℝ) * ((2 * p + 1 : ℕ) : ℝ) := by push_cast; ring
-        rw [hmult]
-        calc ((2 * p'' + 1 : ℕ) : ℝ) * ((2 * p + 1 : ℕ) : ℝ)
-            ≤ (5 / Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) / ((lambdaIdx lam k).card : ℝ))) *
-                ((5 : ℝ) ^ k *
-                  Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam k).card : ℝ))) :=
-              mul_le_mul hfac hbound (by positivity) (by positivity)
-          _ = (5 : ℝ) ^ (k + 1) *
-                (Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam k).card : ℝ)) *
-                  (1 / Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
-                    ((lambdaIdx lam k).card : ℝ)))) := by rw [pow_succ]; ring
-          _ = (5 : ℝ) ^ (k + 1) *
-                Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam (k + 1)).card : ℝ)) := by
-              rw [hratio_id]
-      rcases hsep k (Nat.lt_of_succ_le hk) with h4 | h34 | ⟨hlast, hhalf⟩
+      obtain ⟨p'', γ', θ', t', hfac, hAk1⟩ := hstep k (Nat.lt_of_succ_le hk) hAk
+      refine ⟨p'' * (2 * p + 1) + p, γ', θ', t', ?_, hAk1⟩
+      exact telescoping_step_mul (Nat.cast_pos.mpr Fintype.card_pos)
+        (card_lambdaIdx_ratio_pos h0 k) (card_lambdaIdx_ratio_pos h0 (k + 1)) hC hbound hfac
+  obtain ⟨p, γ, θ, t, hbound, hAd⟩ := hlevel (spectralDepth lam) le_rfl
+  rw [card_lambdaIdx_spectralDepth_eq_one hconn hlam, Nat.cast_one, div_one] at hbound
+  obtain ⟨sgn, hsgn, hw_eq⟩ := connected_wVec_spectralDepth_eq_uniformState hconn hlam m₀
+  obtain ⟨γ_final, h₀⟩ := uniformState_of_sgn_eq hsgn hw_eq hAd
+  exact ⟨p, γ_final, θ, t, hbound, transport_altWalkProd_of_vertexTransitive hvt h₀⟩
+
+/-- **Theorem 1 (`main.tex:240-243`) — Quantitative bound for separated splits**:
+If every interior level `k < d_L - 1` has split ratio outside `(1/4, 3/4)` (i.e.
+`4 |Λ_{k+1}| ≤ |Λ_k| ∨ 3 |Λ_k| ≤ 4 |Λ_{k+1}|`), and the final level `d_L - 1` satisfies either the
+same condition or the `1/2` quarter-turn bypass, then there exist marked-vertex-independent
+parameters `(p, γ, θ, t)` with `(p : ℝ) ≤ (5 ^ d_L / 2) * √N` preparing `|s⟩` from `|m⟩` (and via
+time reversal, finding `|m⟩` from `|s⟩` with probability `1`). -/
+theorem theorem1_of_separated_splits {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : G.IsVertexTransitive)
+    {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
+    (hsep : ∀ k < spectralDepth lam,
+      4 * (lambdaIdx lam (k + 1)).card ≤ (lambdaIdx lam k).card ∨
+      3 * (lambdaIdx lam k).card ≤ 4 * (lambdaIdx lam (k + 1)).card ∨
+      (k + 1 = spectralDepth lam ∧ 2 * (lambdaIdx lam (k + 1)).card = (lambdaIdx lam k).card)) :
+    ∃ (p : ℕ) (γ : ℝ) (θ t : Fin p → ℝ),
+      (p : ℝ) ≤ ((5 : ℝ) ^ (spectralDepth lam) / 2) * Real.sqrt (Fintype.card V : ℝ) ∧
+      ∀ m : V,
+        uniformState V = Complex.exp (-Complex.I * (γ : ℂ)) •
+          Matrix.toEuclideanLin (altWalkProd (G.lapMatrix ℂ) m θ t) (ket m) := by
+  obtain ⟨m₀⟩ := hconn.nonempty
+  obtain ⟨h0, _, _, _⟩ := vt_spectral_basics hconn hvt hlam m₀
+  have hhr_pos : ∀ k, 0 < Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
+      ((lambdaIdx lam k).card : ℝ)) := fun k ↦
+    Real.sqrt_pos.mpr
+      (div_pos (card_lambdaIdx_ratio_pos h0 (k + 1)) (card_lambdaIdx_ratio_pos h0 k))
+  obtain ⟨p, γ, θ, t, hbound, hprep⟩ := theorem1_telescoping_core hconn hvt hlam 5 (by norm_num) m₀
+    (fun k hk {p γ θ t} hAk ↦ by
+      rcases hsep k hk with h4 | h34 | ⟨hlast, hhalf⟩
       · have hne : 2 * (lambdaIdx lam (k + 1)).card ≠ (lambdaIdx lam k).card := by
           have : 0 < (lambdaIdx lam (k + 1)).card :=
             Finset.card_pos.mpr (lambdaIdx_nonempty_of_exists_zero lam h0 (k + 1))
           omega
         obtain ⟨p'', γ', θ', t', _, h52, _, _, hAk1⟩ :=
-          lemma3_of_ne_half hconn hvt hlam m₀ (Nat.lt_of_succ_le hk) hne hAk
-        refine ⟨p'' * (2 * p + 1) + p, γ', θ', t', hstep_mul p'' ?_, hAk1⟩
-        have hr_pos : 0 < Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
-            ((lambdaIdx lam k).card : ℝ)) :=
-          Real.sqrt_pos.mpr (div_pos (hcard_pos (k + 1)) (hcard_pos k))
-        calc ((2 * p'' + 1 : ℕ) : ℝ) ≤ 5 / (2 * Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
+          lemma3_of_ne_half hconn hvt hlam m₀ hk hne hAk
+        refine ⟨p'', γ', θ', t', ?_, hAk1⟩
+        calc ((2 * p'' + 1 : ℕ) : ℝ)
+            ≤ 5 / (2 * Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
                 ((lambdaIdx lam k).card : ℝ))) := h52 h4
           _ ≤ 5 / Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
                 ((lambdaIdx lam k).card : ℝ)) := by
-              rw [div_le_div_iff₀ (by positivity) hr_pos]; linarith
+              rw [div_le_div_iff₀ (mul_pos two_pos (hhr_pos k)) (hhr_pos k)]
+              linarith [hhr_pos k]
       · have hne : 2 * (lambdaIdx lam (k + 1)).card ≠ (lambdaIdx lam k).card := by
           have : 0 < (lambdaIdx lam (k + 1)).card :=
             Finset.card_pos.mpr (lambdaIdx_nonempty_of_exists_zero lam h0 (k + 1))
           omega
         obtain ⟨p'', γ', θ', t', _, _, _, hp2, hAk1⟩ :=
-          lemma3_of_ne_half hconn hvt hlam m₀ (Nat.lt_of_succ_le hk) hne hAk
-        refine ⟨p'' * (2 * p + 1) + p, γ', θ', t', hstep_mul p'' ?_, hAk1⟩
-        rw [hp2 h34]
-        have hr_pos : 0 < Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
-            ((lambdaIdx lam k).card : ℝ)) :=
-          Real.sqrt_pos.mpr (div_pos (hcard_pos (k + 1)) (hcard_pos k))
-        have hr_le1 : Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
-            ((lambdaIdx lam k).card : ℝ)) ≤ 1 := by
-          refine Real.sqrt_le_iff.mpr ⟨by norm_num, ?_⟩
-          rw [one_pow]
-          exact (div_le_one (hcard_pos k)).mpr
-            (Nat.cast_le.mpr (Finset.card_le_card (lambdaIdx_succ_subset lam k)))
-        rw [le_div_iff₀ hr_pos]
-        have h5 : ((2 * 2 + 1 : ℕ) : ℝ) = 5 := by norm_num
-        rw [h5]
+          lemma3_of_ne_half hconn hvt hlam m₀ hk hne hAk
+        refine ⟨p'', γ', θ', t', ?_, hAk1⟩
+        rw [hp2 h34, le_div_iff₀ (hhr_pos k)]
+        have hle1 := sqrt_lambdaIdx_ratio_le_one h0 k
+        rw [show ((2 * 2 + 1 : ℕ) : ℝ) = 5 by norm_num]
         linarith
       · obtain ⟨γ', θ', t', hAk1⟩ := lemma3_last_level_bypass hconn hvt hlam m₀ hlast hhalf hAk
-        refine ⟨1 * (2 * p + 1) + p, γ', θ', t', hstep_mul 1 ?_, hAk1⟩
-        have hr_pos : 0 < Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
-            ((lambdaIdx lam k).card : ℝ)) :=
-          Real.sqrt_pos.mpr (div_pos (hcard_pos (k + 1)) (hcard_pos k))
-        have hr_le1 : Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
-            ((lambdaIdx lam k).card : ℝ)) ≤ 1 := by
-          refine Real.sqrt_le_iff.mpr ⟨by norm_num, ?_⟩
-          rw [one_pow]
-          exact (div_le_one (hcard_pos k)).mpr
-            (Nat.cast_le.mpr (Finset.card_le_card (lambdaIdx_succ_subset lam k)))
-        rw [le_div_iff₀ hr_pos]
-        have h3 : ((2 * 1 + 1 : ℕ) : ℝ) = 3 := by norm_num
-        rw [h3]
-        linarith
-  obtain ⟨p, γ, θ, t, hbound, hAd⟩ := hlevel (spectralDepth lam) le_rfl
-  have hcard_d : (lambdaIdx lam (spectralDepth lam)).card = 1 :=
-    card_lambdaIdx_spectralDepth_eq_one hconn hlam
-  rw [hcard_d, Nat.cast_one, div_one] at hbound
-  obtain ⟨sgn, hsgn, hw_eq⟩ := connected_wVec_spectralDepth_eq_uniformState hconn hlam m₀
-  obtain ⟨γ_final, h₀⟩ := uniformState_of_sgn_eq hsgn hw_eq hAd
-  refine ⟨p, γ_final, θ, t, ?_, transport_altWalkProd_of_vertexTransitive hvt h₀⟩
+        refine ⟨1, γ', θ', t', ?_, hAk1⟩
+        rw [le_div_iff₀ (hhr_pos k)]
+        have hle1 := sqrt_lambdaIdx_ratio_le_one h0 k
+        rw [show ((2 * 1 + 1 : ℕ) : ℝ) = 3 by norm_num]
+        linarith)
+  refine ⟨p, γ, θ, t, ?_, hprep⟩
   have hcast : ((2 * p + 1 : ℕ) : ℝ) = 2 * (p : ℝ) + 1 := by push_cast; ring
   linarith
 
@@ -722,7 +874,7 @@ condition, there exist marked-vertex-independent parameters `(p, γ, θ, t)` wit
 `p ≤ (5 ^ d_L / 2) * √N` such that `altSearchProd` deterministically finds every marked vertex `m`
 from `|s⟩` with measurement probability `1`. -/
 theorem theorem1_search_of_separated_splits {V : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : IsVertexTransitive G)
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : G.IsVertexTransitive)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
     (hsep : ∀ k < spectralDepth lam,
       4 * (lambdaIdx lam (k + 1)).card ≤ (lambdaIdx lam k).card ∨
@@ -742,12 +894,96 @@ theorem theorem1_search_of_separated_splits {V : Type*} [Fintype V] [DecidableEq
   have hrev := altSearchProd_of_altWalkProd hL_herm (hprep m)
   exact ⟨hrev, measureProb_singleton_eq_one_of_phase hrev⟩
 
-/-- **Theorem 1 (`\label{th1}`, `main.tex:240-243, 345-353`) — Literal constant-1 bound
+/-- **Time-reversed search form of Theorem 1 for bounded-away-from-`1/2` splits**:
+if `δ > 0` and every level `k < d_L` satisfies either `δ ≤ ||Λ_{k+1}|/|Λ_k| - 1/2|` or the final
+quarter-turn bypass (`k + 1 = d_L` and `2 |Λ_{k+1}| = |Λ_k|`), then there exist
+marked-vertex-independent parameters `(p, γ, θ, t)` with
+`p ≤ ((π / (3 δ) + 5) ^ d_L / 2) * √N` such that `altSearchProd` deterministically finds `m` from
+`|s⟩` with probability `1`. -/
+theorem theorem1_search_of_bounded_away_from_half {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : G.IsVertexTransitive)
+    {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
+    {δ : ℝ} (hδ : 0 < δ)
+    (haway : ∀ k < spectralDepth lam,
+      δ ≤ |(((lambdaIdx lam (k + 1)).card : ℝ) / ((lambdaIdx lam k).card : ℝ)) - 1 / 2| ∨
+      (k + 1 = spectralDepth lam ∧ 2 * (lambdaIdx lam (k + 1)).card = (lambdaIdx lam k).card)) :
+    ∃ (p : ℕ) (γ : ℝ) (θ t : Fin p → ℝ),
+      (p : ℝ) ≤ (((Real.pi / (3 * δ) + 5) ^ (spectralDepth lam)) / 2) *
+        Real.sqrt (Fintype.card V : ℝ) ∧
+      ∀ m : V,
+        let ψ := Matrix.toEuclideanLin (altSearchProd (G.lapMatrix ℂ) m θ t) (uniformState V)
+        ket m = Complex.exp (-Complex.I * (γ : ℂ)) • ψ ∧ measureProb ψ {m} = 1 := by
+  obtain ⟨m₀⟩ := hconn.nonempty
+  have : Nonempty V := hconn.nonempty
+  let hL := G.isHermitian_lapMatrix ℝ
+  let η : V → EuclideanSpace ℂ V := fun j ↦ realToComplexVec (hL.eigenvectorBasis j)
+  let α : V → ℝ := fun j ↦ (hL.eigenvectorBasis j).ofLp m₀
+  obtain ⟨h0, hsum1, hw_pos, hwbar_pos⟩ := vt_spectral_basics hconn hvt hlam m₀
+  obtain ⟨hnorm, horth, heig_real, _, _⟩ := lemma2_ii_real_eigenbasis G
+  have heig : ∀ j, Matrix.toEuclideanLin (G.lapMatrix ℂ) (η j) = (lam j : ℂ) • η j := fun j ↦ by
+    simpa [hlam j] using heig_real j
+  have hL_herm : (G.lapMatrix ℂ).IsHermitian := by
+    rw [← lapMatrix_real_map_ofReal G]
+    ext u v
+    simp [Matrix.conjTranspose_apply, (G.isSymm_lapMatrix ℝ).apply u v]
+  let C : ℝ := Real.pi / (3 * δ) + 5
+  have hC_ge : 5 < C := by
+    have : 0 < Real.pi / (3 * δ) := by positivity
+    linarith
+  obtain ⟨p, γ, θ, t, hbound, hprep⟩ :=
+    theorem1_telescoping_core hconn hvt hlam C (by positivity) m₀
+    (fun k hk {p γ θ t} hAk ↦ by
+      rcases haway k hk with hdelta | ⟨hlast, hhalf⟩
+      · have he1_norm : ‖wVec lam η α (k + 1)‖ = 1 := by
+          rw [wVec_eq_subsetState lam η hsum1 (k + 1)]
+          exact norm_subsetState hnorm horth (hw_pos (k + 1))
+        have he0_norm : ‖wVec lam η α k‖ = 1 := by
+          rw [wVec_eq_subsetState lam η hsum1 k]
+          exact norm_subsetState hnorm horth (hw_pos k)
+        set r : ℝ := Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) / ((lambdaIdx lam k).card : ℝ))
+        have hr_pos : 0 < r :=
+          Real.sqrt_pos.mpr
+            (div_pos (card_lambdaIdx_ratio_pos h0 (k + 1)) (card_lambdaIdx_ratio_pos h0 k))
+        have hinner : ⟪wVec lam η α k, wVec lam η α (k + 1)⟫_ℂ = (r : ℂ) :=
+          vertexTransitive_inner_wVec_succ hconn hvt hlam m₀ k
+        have hnorm_inner : ‖⟪wVec lam η α k, wVec lam η α (k + 1)⟫_ℂ‖ = r := by
+          rw [hinner, Complex.norm_real, Real.norm_of_nonneg hr_pos.le]
+        have haway' : δ ≤ |‖⟪wVec lam η α k, wVec lam η α (k + 1)⟫_ℂ‖ ^ 2 - 1 / 2| := by
+          rw [hnorm_inner, Real.sq_sqrt (div_nonneg (card_lambdaIdx_ratio_pos h0 (k + 1)).le
+            (card_lambdaIdx_ratio_pos h0 k).le)]
+          exact hdelta
+        have hR := toEuclideanLin_walkOp_wVec_succ heig α k
+        have hRef := toEuclideanLin_walkOp_wVec_reflect hnorm horth heig hsum1 k
+          (hw_pos (k + 1)) (hwbar_pos k hk)
+        obtain ⟨p'', γ'', θ'', _, hbd, hstep⟩ := lemma1_dual_of_bounded_away_from_inv_sqrt_two
+          he0_norm he1_norm (hnorm_inner ▸ hr_pos) hδ haway' hR.1 hRef
+        obtain ⟨θ', t', hflat⟩ := flatten_level_step hL_herm hAk hstep
+        refine ⟨p'', γ'' + γ, θ', t', ?_, hflat⟩
+        simpa [hnorm_inner, C] using hbd
+      · obtain ⟨γ', θ', t', hAk1⟩ := lemma3_last_level_bypass hconn hvt hlam m₀ hlast hhalf hAk
+        refine ⟨1, γ', θ', t', ?_, hAk1⟩
+        have hr_pos : 0 < Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
+            ((lambdaIdx lam k).card : ℝ)) :=
+          Real.sqrt_pos.mpr
+            (div_pos (card_lambdaIdx_ratio_pos h0 (k + 1)) (card_lambdaIdx_ratio_pos h0 k))
+        have hle1 := sqrt_lambdaIdx_ratio_le_one h0 k
+        rw [le_div_iff₀ hr_pos]
+        have h3 : ((2 * 1 + 1 : ℕ) : ℝ) = 3 := by norm_num
+        rw [h3]
+        nlinarith)
+  have hp_bd : (p : ℝ) ≤ (C ^ (spectralDepth lam) / 2) * Real.sqrt (Fintype.card V : ℝ) := by
+    have hcast : ((2 * p + 1 : ℕ) : ℝ) = 2 * (p : ℝ) + 1 := by push_cast; ring
+    linarith
+  refine ⟨p, -γ, fun k ↦ -θ k.rev, fun k ↦ -t k.rev, hp_bd, fun m ↦ ?_⟩
+  have hrev := altSearchProd_of_altWalkProd hL_herm (hprep m)
+  exact ⟨hrev, measureProb_singleton_eq_one_of_phase hrev⟩
+
+/-- **Theorem 1 (`main.tex:240-243, 345-353`) — Literal constant-1 bound
 `p ≤ 2^{d_L - 1} √N`**: whenever every split satisfies `25 * |Λ_{k+1}| ≤ |Λ_k|`, the paper's exact
-Eq. (24) telescoping bound `2p + 1 ≤ 2^{d_L} √N` (hence `p ≤ 2^{d_L - 1} √N` for `d_L ≥ 1`) holds
-with constant `1`. -/
+unnumbered telescoping bound (`main.tex:345-353`) `2p + 1 ≤ 2^{d_L} √N` (hence
+`p ≤ 2^{d_L - 1} √N` for `d_L ≥ 1`) holds with constant `1`. -/
 theorem theorem1_literal_bound_of_small_splits {V : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : IsVertexTransitive G)
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hvt : G.IsVertexTransitive)
     {lam : V → ℤ} (hlam : ∀ i, (G.isHermitian_lapMatrix ℝ).eigenvalues i = (lam i : ℝ))
     (hd : 1 ≤ spectralDepth lam)
     (hsmall : ∀ k < spectralDepth lam,
@@ -758,72 +994,18 @@ theorem theorem1_literal_bound_of_small_splits {V : Type*} [Fintype V] [Decidabl
         uniformState V = Complex.exp (-Complex.I * (γ : ℂ)) •
           Matrix.toEuclideanLin (altWalkProd (G.lapMatrix ℂ) m θ t) (ket m) := by
   obtain ⟨m₀⟩ := hconn.nonempty
-  have : Nonempty V := hconn.nonempty
-  let hL := G.isHermitian_lapMatrix ℝ
-  let η : V → EuclideanSpace ℂ V := fun j ↦ realToComplexVec (hL.eigenvectorBasis j)
-  let α : V → ℝ := fun j ↦ (hL.eigenvectorBasis j).ofLp m₀
   obtain ⟨h0, _, _, _⟩ := vt_spectral_basics hconn hvt hlam m₀
-  have hcard_pos : ∀ j, (0 : ℝ) < ((lambdaIdx lam j).card : ℝ) := fun j ↦
-    Nat.cast_pos.mpr (Finset.card_pos.mpr (lambdaIdx_nonempty_of_exists_zero lam h0 j))
-  have hlevel : ∀ k ≤ spectralDepth lam,
-      ∃ (p : ℕ) (γ : ℝ) (θ t : Fin p → ℝ),
-        ((2 * p + 1 : ℕ) : ℝ) ≤
-          (2 : ℝ) ^ k * Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam k).card : ℝ)) ∧
-        wVec lam η α k = Complex.exp (-Complex.I * (γ : ℂ)) •
-          Matrix.toEuclideanLin (altWalkProd (G.lapMatrix ℂ) m₀ θ t) (ket m₀) := by
-    intro k
-    induction k with
-    | zero =>
-      intro _
-      refine ⟨0, 0, Fin.elim0, Fin.elim0, ?_, ?_⟩
-      · simp [lambdaIdx_zero]
-      · rw [altWalkProd_zero, toEuclideanLin_one_apply, wVec_zero]
-        simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, one_smul]
-        exact (ket_eq_sum_real_eigenbasis G m₀).symm
-    | succ k ih =>
-      intro hk
-      obtain ⟨p, γ, θ, t, hbound, hAk⟩ := ih (Nat.le_of_succ_le hk)
-      have h25 := hsmall k (Nat.lt_of_succ_le hk)
+  obtain ⟨p, γ, θ, t, hbound, hprep⟩ := theorem1_telescoping_core hconn hvt hlam 2 (by norm_num) m₀
+    (fun k hk {p γ θ t} hAk ↦ by
+      have h25 := hsmall k hk
       have hne : 2 * (lambdaIdx lam (k + 1)).card ≠ (lambdaIdx lam k).card := by
         have : 0 < (lambdaIdx lam (k + 1)).card :=
           Finset.card_pos.mpr (lambdaIdx_nonempty_of_exists_zero lam h0 (k + 1))
         omega
       obtain ⟨p'', γ', θ', t', _, _, h2, _, hAk1⟩ :=
-        lemma3_of_ne_half hconn hvt hlam m₀ (Nat.lt_of_succ_le hk) hne hAk
-      refine ⟨p'' * (2 * p + 1) + p, γ', θ', t', ?_, hAk1⟩
-      have hmult : ((2 * (p'' * (2 * p + 1) + p) + 1 : ℕ) : ℝ) =
-          ((2 * p'' + 1 : ℕ) : ℝ) * ((2 * p + 1 : ℕ) : ℝ) := by push_cast; ring
-      have hratio_id :
-          Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam k).card : ℝ)) *
-            (1 / Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) / ((lambdaIdx lam k).card : ℝ))) =
-          Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam (k + 1)).card : ℝ)) := by
-        have hc0 : 0 < ((lambdaIdx lam k).card : ℝ) := hcard_pos k
-        have hc1 : 0 < ((lambdaIdx lam (k + 1)).card : ℝ) := hcard_pos (k + 1)
-        have hN : (0 : ℝ) < (Fintype.card V : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
-        rw [Real.sqrt_div hN.le, Real.sqrt_div hc1.le, Real.sqrt_div hN.le]
-        have hs0 : Real.sqrt ((lambdaIdx lam k).card : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hc0).ne'
-        have hs1 : Real.sqrt ((lambdaIdx lam (k + 1)).card : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hc1).ne'
-        field_simp
-      rw [hmult]
-      calc ((2 * p'' + 1 : ℕ) : ℝ) * ((2 * p + 1 : ℕ) : ℝ)
-          ≤ (2 / Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) / ((lambdaIdx lam k).card : ℝ))) *
-              ((2 : ℝ) ^ k *
-                Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam k).card : ℝ))) :=
-            mul_le_mul (h2 h25) hbound (by positivity) (by positivity)
-        _ = (2 : ℝ) ^ (k + 1) *
-              (Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam k).card : ℝ)) *
-                (1 / Real.sqrt (((lambdaIdx lam (k + 1)).card : ℝ) /
-                  ((lambdaIdx lam k).card : ℝ)))) := by rw [pow_succ]; ring
-        _ = (2 : ℝ) ^ (k + 1) *
-              Real.sqrt ((Fintype.card V : ℝ) / ((lambdaIdx lam (k + 1)).card : ℝ)) := by
-            rw [hratio_id]
-  obtain ⟨p, γ, θ, t, hbound, hAd⟩ := hlevel (spectralDepth lam) le_rfl
-  have hcard_d : (lambdaIdx lam (spectralDepth lam)).card = 1 :=
-    card_lambdaIdx_spectralDepth_eq_one hconn hlam
-  rw [hcard_d, Nat.cast_one, div_one] at hbound
-  obtain ⟨sgn, hsgn, hw_eq⟩ := connected_wVec_spectralDepth_eq_uniformState hconn hlam m₀
-  obtain ⟨γ_final, h₀⟩ := uniformState_of_sgn_eq hsgn hw_eq hAd
-  refine ⟨p, γ_final, θ, t, ?_, transport_altWalkProd_of_vertexTransitive hvt h₀⟩
+        lemma3_of_ne_half hconn hvt hlam m₀ hk hne hAk
+      exact ⟨p'', γ', θ', t', h2 h25, hAk1⟩)
+  refine ⟨p, γ, θ, t, ?_, hprep⟩
   have hpow : (2 : ℝ) ^ (spectralDepth lam) = 2 * (2 : ℝ) ^ (spectralDepth lam - 1) := by
     have hsplit : spectralDepth lam = (spectralDepth lam - 1) + 1 := by omega
     conv_lhs => rw [hsplit, pow_succ]
@@ -882,8 +1064,8 @@ theorem connected_completeGraph {n : ℕ} (hn : 0 < n) : (⊤ : SimpleGraph (Fin
 
 /-- The complete graph `⊤ : SimpleGraph (Fin n)` is vertex-transitive. -/
 theorem isVertexTransitive_completeGraph (n : ℕ) :
-    IsVertexTransitive (⊤ : SimpleGraph (Fin n)) := by
-  rw [isVertexTransitive_iff]
+    (⊤ : SimpleGraph (Fin n)).IsVertexTransitive := by
+  rw [SimpleGraph.isVertexTransitive_iff]
   intro u v
   exact ⟨{ toEquiv := Equiv.swap u v, map_rel_iff' := by intro a b; simp }, by simp⟩
 

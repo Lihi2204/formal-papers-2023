@@ -1,5 +1,7 @@
 # Ideals with Approximate Unit in Semicrossed Products
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Charalampos Magiatis, *Ideals with approximate unit in semicrossed products* (`arXiv:2301.04380v1`).
 
 All results in `Papers.arxiv_2301_04380` and its supporting `PaperLib` modules are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

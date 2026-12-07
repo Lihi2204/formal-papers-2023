@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mads J. Damgaard, "Self-adjointness of a
-   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v1),
+   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v4),
    https://arxiv.org/abs/2311.12870. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ identity
 $\int \overline{\hat A^+_n \phi_n}\, \psi_{n+1} = \int \overline{\phi_n}\, \hat A^-_{n+1}
 \psi_{n+1}$ without UV/IR regularization, supporting Section 7 of Mads J. Damgaard,
 *Self-adjointness of a simplified Dirac interaction operator without any cutoffs*
-(`arXiv:2311.12870v1`), under standard Lean axioms.
+(`arXiv:2311.12870v4`), under standard Lean axioms.
 
 ## Main declarations and source correspondence
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v3, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,12 +20,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Asymptotically Optimal Synthesis of Linear Reversible Circuits (`arXiv:2302.06074v1`, Lemma 3)
+# Asymptotically Optimal Synthesis of Linear Reversible Circuits (`arXiv:2302.06074v3`, Lemma 3)
 
 This module gives a self-contained proof under standard Lean axioms of the Patel–Markov–Hayes
 (2008) synthesis theorem cited as Lemma 3 (`main.tex:187-189`) in
 Xian Wu and Lvzhou Li, *Asymptotically Optimal Synthesis of Reversible Circuits*
-(`arXiv:2302.06074v1`).
+(`arXiv:2302.06074v3`).
 
 Every invertible `n × n` matrix over `ZMod 2` (equivalently every `n`-bit linear reversible
 function) is synthesized using only `CNOT` gates with gate count `O(n^2 / log n)` via

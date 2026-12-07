@@ -35,7 +35,7 @@ equivalence for finite sine Galerkin expansions, and exact total energy conserva
 ## Source correspondence
 
 * `main.tex`:
-  * Proposition 1.1 (`\label{energy_cons}`) and Section 4.2 (`\label{twosz}`, application of
+  * Proposition 1.1 and Section 4.2 (Theorem 4.3, application of
     Proposition 1.1 to `(u_n, θ_n)`): `approx_total_energy_conservation`.
 
 -/

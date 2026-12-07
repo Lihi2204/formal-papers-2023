@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ricardo Gutiérrez, Adrián Canella-Ortiz,
    Carlos Pérez-Espigares, "Finding the effective dynamics to make rare events typical in
-   chaotic maps", arXiv:2304.13754 (v1), https://arxiv.org/abs/2304.13754v1, DOI:
+   chaotic maps", arXiv:2304.13754 (v3), https://arxiv.org/abs/2304.13754v3, DOI:
    https://doi.org/10.1103/PhysRevLett.131.227201. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 Formalizes the trajectory Laplace recurrence, dynamical partition function, scaled
 cumulant-generating function (SCGF), and Legendre–Fenchel large-deviation rate function of
 Ricardo Gutiérrez, Adrián Canella-Ortiz, and Carlos Pérez-Espigares, *Finding the effective
-dynamics to make rare events typical in chaotic maps* (`arXiv:2304.13754v1`), under standard Lean
+dynamics to make rare events typical in chaotic maps* (`arXiv:2304.13754v3`), under standard Lean
 axioms:
 
 1. **Joint state-observable Laplace recurrence**: Fixed-horizon joint state and partial average
@@ -61,10 +61,10 @@ axioms:
 
 ## Source correspondence
 
-* SM §S1.2 `\label{twosteps}`, `\label{twosteps-22}`
+* SM §S1.2 Eqs. (S8), (S11)
   (lines 873–896): `jointStateAvg`, `jointStep`, `snd_jointStateAvg_self`, `jointStateAvg_succ`,
   `laplace_jointStep`, `laplace_jointStateAvg`, `laplace_jointStateAvg_succ`.
-* Main text lines 60–73 and SM §S1.2 `\label{Lsrs}`, `\label{Lsls}` (lines 906–916):
+* Main text lines 60–73 and SM §S1.2 Eqs. (S12), (S13) (lines 906–916):
   `partitionFn`, `partitionFn_eq_integral_iterate_tiltedFPOp`,
   `partitionFn_eq_integral_map_timeAvgObservable`, `scgf`, `scgf_zero_of_integral_eq_one`,
   `tendsto_scgf_of_rightEigenfunction`, `rateFunction`, `rateFunction_eq_iSup`,
@@ -79,7 +79,7 @@ axioms:
   convention $I(a) = \sup_s (-s a - \theta(s))$; differentiating $-s(a)\,a - \theta(s(a))$ gives
   $I'(a) = -s(a)$ (`hasDerivAt_legendreRate`), consistent with $s_0 = -1 < 0$ at $a_2 > a_1$
   where $I$ is increasing ($I'(a_2) = -s_0 = +1 > 0$).
-* In SM §S1.2 `\label{twosteps-22}` (line 893), the final integrand contains the dummy-variable
+* In SM §S1.2 Eq. (S11) (line 893), the final integrand contains the dummy-variable
   slip $\tilde{\pi}_{N-1}(x, s)\,\delta(x - f(y))$ in place of
   $\tilde{\pi}_{N-1}(y, s)\,\delta(x - f(y))$, corrected in `laplace_jointStep` and
   `laplace_jointStateAvg_succ`.

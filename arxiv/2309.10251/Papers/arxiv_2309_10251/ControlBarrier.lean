@@ -37,9 +37,9 @@ Formalization of Section 2 of *Safe Control Design through Risk-Tunable Control 
 2. **Safety and nominal/uncertain CBFs (`§2.2–2.3`)**: `domainSafeSet`, `IsSafeTrajectory`,
    `thm_cbc_controlInvariant`, `uncertainCbfLoss`, and both the
    disturbance-dependent and robust versions of `thm_cbc_uncertain`.
-3. **Examples E1 & E2 and concavity (`Remark \ref{rem:cbf_uncertainty}`, `\ref{rem:convex}`)**:
+3. **Examples E1 & E2 and concavity (Remark II.5, Remark III.5)**:
    `affineCbf`, `rem_cbf_uncertainty_e1_eq`, `obstacleCbf`,
-   `rem_cbf_uncertainty_e2_literal_counterexample` (parenthesis omission erratum in E2),
+   `rem_cbf_uncertainty_e2_literal_counterexample` (parenthesis omission discrepancy in E2),
    `rem_cbf_uncertainty_e2_repaired_eq`, `concaveOn_obstacleCbfLoss`, and
    `not_convexOn_obstacleCbfLoss_of_ne_zero`.
 4. **Control design problem (`§2.4`)**: `IsRobustControlProgramFeasible`, `IsOptimalSolution`,
@@ -64,7 +64,7 @@ Anchored to `Draft-Safe-RL-Scenario.tex`:
 ## Formalization Notes
 
 - `Draft-Safe-RL-Scenario.tex:129` writes `d_t ∈ U ⊂ ℝ^n` where `D ⊂ ℝ^n` is intended.
-- `Draft-Safe-RL-Scenario.tex:249–251` (`\label{rem:cbf_uncertainty}`, Example E2) omits
+- `Draft-Safe-RL-Scenario.tex:249–251` (Remark II.5, Example E2) omits
   parentheses around `(‖x_t - x^o_t - d_t‖_2^2 - r_s)` in `(1 - η)(...)`, differing from the true
   loss by `η * r_s` (`rem_cbf_uncertainty_e2_literal_counterexample`).
 -/
@@ -333,7 +333,7 @@ theorem isSafeTrajectory_def {E : Type*} (S : Set E) (traj : ℕ → E) :
 theorem isSafeTrajectory_iff {E : Type*} (S : Set E) (traj : ℕ → E) :
     IsSafeTrajectory S traj ↔ ∀ t : ℕ, traj t ∈ S := Iff.rfl
 
-/-- **Theorem `\ref{thm:cbc}` (control-invariance form)**: for `η ∈ [0, 1]`, if `hBar` satisfies
+/-- **Theorem II.3 (control-invariance form)**: for `η ∈ [0, 1]`, if `hBar` satisfies
 `hBar (step x u) - (1 - η) * hBar x ≥ 0` on `domainSafeSet X hBar` and `step` is forward
 complete into `X` on `domainSafeSet X hBar × U`, then `domainSafeSet X hBar` is a
 `Dynamics.IsControlInvariantSet`. -/
@@ -351,7 +351,7 @@ theorem thm_cbc_controlInvariant {X_t U_t : Type*}
     linarith
   exact ⟨u, huU, hfc x hx u huU, hnext⟩
 
-/-- **Theorem `\ref{thm:cbc}` (trajectory rollout form)**: every initial state
+/-- **Theorem II.3 (trajectory rollout form)**: every initial state
 `x₀ ∈ domainSafeSet X hBar` admits an admissible control sequence `u : ℕ → U_t` (`∀ t, u t ∈ U`)
 keeping `Dynamics.stateRollout` inside `domainSafeSet X hBar` for all `t : ℕ`. -/
 theorem thm_cbc_rollout {X_t U_t : Type*}
@@ -415,7 +415,7 @@ theorem uncertainCbfLoss_le_zero_iff {X_t U_t D_t : Type*}
   rw [uncertainCbfLoss_eq_add_mul]
   constructor <;> intro h <;> linarith
 
-/-- **Theorem `\ref{thm:cbc_uncertain}` (disturbance-dependent quantifier order)**: matching the
+/-- **Theorem II.4 (disturbance-dependent quantifier order)**: matching the
 literal quantifier order of `Draft-Safe-RL-Scenario.tex:192`, if for all `x ∈ domainSafeSet X hBar`
 and all `d ∈ D` there exist `u ∈ U` and `η ∈ (0, 1]` with `uncertainCbfLoss step hBar η x u d ≤ 0`,
 and `step` is forward complete into `X`, then every `x₀ ∈ domainSafeSet X hBar` and admissible
@@ -474,7 +474,7 @@ theorem thm_cbc_uncertain_controlAffine {n m : ℕ}
     (fun x hx u hu d₀ hd₀ ↦ hfc x (domainSafeSet_subset X hBar hx) u hu d₀ hd₀)
     hcbf hx₀ hd
 
-/-- **Theorem `\ref{thm:cbc_uncertain}` (robust control-invariance form)**: when `u ∈ U` and
+/-- **Theorem II.4 (robust control-invariance form)**: when `u ∈ U` and
 `η ∈ (0, 1]` hold uniformly over `d ∈ D` (matching `RCP^t`), `domainSafeSet X hBar` is a
 `Dynamics.IsRobustControlInvariantSet`. -/
 theorem thm_cbc_uncertain_robust {X_t U_t D_t : Type*}
@@ -525,7 +525,7 @@ theorem thm_cbc_uncertain_nonvacuous :
 
 end SafetyAndCBFs
 
-/-! ### 3. Remark `rem:cbf_uncertainty`: Examples E1, E2, Erratum, and Concavity -/
+/-! ### 3. Remark II.5: Examples E1, E2, Discrepancy, and Concavity -/
 
 section ExamplesE1E2
 
@@ -556,7 +556,7 @@ theorem contDiff_affineCbf {n : ℕ} (p : EuclideanSpace ℝ (Fin n)) (q : ℝ) 
   rw [h]
   exact (innerSL ℝ p).contDiff.add contDiff_const
 
-/-- **Remark `\ref{rem:cbf_uncertainty}`, Example E1**: exact identity for `uncertainCbfLoss`
+/-- **Remark II.5, Example E1**: exact identity for `uncertainCbfLoss`
 along `controlAffineStep` with `affineCbf p q`. -/
 theorem rem_cbf_uncertainty_e1_eq {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
@@ -698,7 +698,7 @@ theorem rem_cbf_uncertainty_e2_literal_counterexample :
   simp [uncertainCbfLoss_apply, obstacleCbf_apply, obstacleCbfLossLiteral_apply,
     controlAffineStep_apply]
 
-/-- **Remark III.5 (`\label{rem:convex}`, `Draft-Safe-RL-Scenario.tex:449–452`) & Appendix
+/-- **Remark III.5 (`Draft-Safe-RL-Scenario.tex:449–452`) & Appendix
 (`Draft-Safe-RL-Scenario.tex:828–829`)**: `obstacleCbfLossRepaired` is concave in the control
 input `u`. -/
 theorem concaveOn_obstacleCbfLoss {n m : ℕ}
@@ -756,7 +756,7 @@ theorem concaveOn_obstacleCbfLoss {n m : ℕ}
   linarith
 
 /-- Whenever `Matrix.mulVec (g x) v.ofLp ≠ 0`, `obstacleCbfLossRepaired` is strictly concave along
-`v` and hence fails `ConvexOn ℝ Set.univ` (confirming Remark `\ref{rem:convex}`). -/
+`v` and hence fails `ConvexOn ℝ Set.univ` (confirming Remark III.5). -/
 theorem not_convexOn_obstacleCbfLoss_of_ne_zero {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin m) ℝ)
@@ -973,7 +973,7 @@ theorem IsCCPFeasible.isEpsLevelSolution {U_t D_t : Type*} [MeasurableSpace D_t]
   refine ⟨hccp.1, ?_⟩
   linarith [hccp.2]
 
-/-- Definition `\ref{def:epsilon-safe}` (`\epsilon`-safety, `Draft-Safe-RL-Scenario.tex:363–365`):
+/-- Definition II.8 (`ε`-safety, `Draft-Safe-RL-Scenario.tex:363–365`):
 for all `d ∈ D`, there exists `u ∈ U` solving `CCP^t(ε)`. -/
 def IsEpsSafe {U_t D_t : Type*} [MeasurableSpace D_t]
     (P : Measure D_t) (D : Set D_t) (U : Set U_t)

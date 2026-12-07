@@ -1,10 +1,12 @@
 # On the Role of Volterra Integral Equations in Self-Consistent, Product-Limit, Inverse Probability of Censoring Weighted, and Redistribution-to-the-Right Estimators for the Survival Function
 
-Lean 4 formalization of `arXiv:2301.09020v1` (`main.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2301.09020v4` (`main.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record two statement discrepancies identified in the compiled LaTeX source `main.tex` (`arXiv:2301.09020v1`), together with compiling counterexamples and amended theorems in `Papers/arxiv_2301_09020/RTTR.lean`.
+The notes below record two statement discrepancies identified in the compiled LaTeX source `main.tex` (`arXiv:2301.09020v4`), together with compiling counterexamples and amended theorems in `Papers/arxiv_2301_09020/RTTR.lean`.
 
 ### 1. Omitted Interval-Constancy Hypothesis in the Step-Function Representation (Section 2.4, lines 372–378)
 
@@ -37,14 +39,14 @@ The notes below record two statement discrepancies identified in the compiled La
 - **Title**: *On the Role of Volterra Integral Equations in Self-Consistent, Product-Limit, Inverse Probability of Censoring Weighted, and Redistribution-to-the-Right Estimators for the Survival Function*
 - **Author(s)**: Robert L. Strawderman, Benjamin R. Baer
 - **Copyright**: Copyright © 2023 Robert L. Strawderman, Benjamin R. Baer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.09020 (`arXiv:2301.09020v1`); arXiv stat.ME (2023)
+- **Source**: https://arxiv.org/abs/2301.09020 (`arXiv:2301.09020v4`); arXiv stat.ME (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers every definition, equation, remark, proposition, Appendix proof, and Supplementary Appendix alternative proof in `arXiv:2301.09020v1`, allowing arbitrary ties between failure and censoring times and verified unconditionally under standard Lean axioms:
+This formalization covers every definition, equation, remark, proposition, Appendix proof, and Supplementary Appendix alternative proof in `arXiv:2301.09020v4`, allowing arbitrary ties between failure and censoring times and verified unconditionally under standard Lean axioms:
 
 - **Self-consistency and Rogers convergence (Section 2.1)**: Efron's kernel $\phi_{S(\cdot)}(t; x, d)$ under $0/0 = 0$, the conditional expectation identity $\phi_{S(\cdot)}(t; X, D) = P[T > t \mid X, D]$ and $E[\phi_{S(\cdot)}(t; X, D)] = S(t)$ under independent censoring (holding without requiring $P\{S(U) > 0\} > 0$), Efron's iterative scheme $\widehat{S}_k(t)$, pointwise monotone convergence to $\widehat{S}_{\mathrm{SC}}(t)$, right-continuous and left-continuous self-consistency equations, and vanishing on $\{t : \widehat{S}_0(t) = 0\}$.
 - **Volterra equations and product-limit equivalence (Section 2.2)**: Lebesgue–Stieltjes reformulation of Efron's self-consistency equation, anticipating Volterra equation and product-integral representation for the modified censoring estimator $\widehat{K}(t)$ (`prop_K2`), reduction to the swapped-indicator estimator under $\Delta N(u)\Delta C(u) = 0$ (plus almost-sure disjointness for atomless marginals and a discrete three-point simultaneous-jump counterexample), Gill's finite-sample identity $Y(t+)/n = \widehat{S}_{\mathrm{PL}}(t)\widehat{K}(t)$, uniqueness of the self-consistent solution and identification $\widehat{S}_{\mathrm{SC}}(t) = \widehat{S}_{\mathrm{PL}}(t)\mathbf{1}_{\{t < X_{(m)}\}}$ (`prop_PL_KM`), right-tail comparisons $\widehat{S}_{\mathrm{SC}}(t) \le \widehat{S}_{\mathrm{KM}}(t) \le \widehat{S}_{\mathrm{PL}}(t)$, and verification of Efron's left-continuous self-consistency equation.
@@ -58,4 +60,4 @@ This formalization covers every definition, equation, remark, proposition, Appen
 - `Papers/arxiv_2301_09020/Volterra.lean`: Volterra characterization of $\widehat{K}(t)$ (Proposition 1), simultaneous-jump remarks, Gill's identity, product-limit equivalence (Proposition 2), right-tail comparisons, and left-continuous self-consistency (Section 2.2).
 - `Papers/arxiv_2301_09020/IPCW.lean`: IPCW CDF equivalence (Proposition 3), total IPCW weight identity and direct survival characterization (Proposition 4), and both Supplementary Appendix alternative proofs (Section 2.3 and Supplementary Appendix).
 - `Papers/arxiv_2301_09020/RTTR.lean`: RTTR algorithm with ties, explicit jump formulas, step-function and jump-sum repairs, mass balance, and RTTR–self-consistent–IPCW equivalence (Proposition 5, Section 2.4).
-- `## Formalization Notes`: statement discrepancies in `arXiv:2301.09020v1` with counterexamples and repairs.
+- `## Formalization Notes`: statement discrepancies in `arXiv:2301.09020v4` with counterexamples and repairs.

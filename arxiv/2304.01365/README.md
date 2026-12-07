@@ -1,5 +1,7 @@
 # Finding a Burst of Positives via Nonadaptive Semiquantitative Group Testing (`arXiv:2304.01365v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the problem formulation, information-theoretic lower bounds, and explicit nonadaptive measurement matrix constructions for single-burst semiquantitative group testing (SQGT).
 
 ## Formalization Notes

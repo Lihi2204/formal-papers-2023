@@ -49,7 +49,7 @@ Incorporating Scalable Curvature Estimates*, arXiv:2309.02014.
 ## Source correspondence
 
 Formalized from the compiled (`\preprintfalse`) JMLR revision of `arXiv:2309.02014`
-(dated `2023-09-05`; distinct from `arXiv:2309.02014v2` cited in `main.tex:131`):
+(dated `2023-09-05`; distinct from `arXiv:2309.02014v3` cited in `main.tex:131`):
 
 * `introduction.tex` (compiled): `\label{eq:EmpRiskProb}`
   (`Papers.arxiv_2309_02014.glmObjective`).

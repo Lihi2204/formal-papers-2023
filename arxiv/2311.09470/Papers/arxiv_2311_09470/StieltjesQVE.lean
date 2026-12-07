@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maxime Clenet, François Massol, Jamal
-   Najim, "Impact of a block structure on the Lotka-Volterra model", arXiv:2311.09470 (v1),
+   Najim, "Impact of a block structure on the Lotka-Volterra model", arXiv:2311.09470 (v4),
    https://arxiv.org/abs/2311.09470. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,13 +38,13 @@ solver on the upper half-plane above the spectral radius threshold.
   `Papers.arxiv_2311_09470.tendsto_qveIter_of_im_gt`
 
 ## Source correspondence
-* `arXiv:2311.09470v1` (`Review2_main_maths.tex`): `\label{app:stieljes}` (`L1147–1181`),
+* `arXiv:2311.09470v4` (`Review2_main_maths.tex`): `\label{app:stieljes}` (`L1147–1181`),
   `\label{rem:trace_resolvent}` (`L1161–1172`), `\label{prop:block_stielt_inv}` (`L1173–1180`),
   `\label{eq:QVE}` (`L409–429`), `\label{eq:m-special-form}` (`L1197–1228`),
   `\label{eq:b_block_QVE}` (`L1428–1437`).
 
 ## Formalization Notes
-* In Proposition 4 (`\label{prop:block_stielt_inv}`, `L1178` of `arXiv:2311.09470v1`), the second
+* In Proposition 4 (`\label{prop:block_stielt_inv}`, `L1178` of `arXiv:2311.09470v4`), the second
   displayed formula writes `\nu(\{x\}) = \pi^{-1} \lim_{y \to 0^+} \mathrm{Im}(g_\nu(x + i y))`
   with prefactor `1 / \pi` instead of `y`. This formula fails both for discrete probability
   measures (`ν = δ_0` at `x = 0`, where `\pi^{-1} \mathrm{Im}(g_\nu(i y)) = (\pi y)^{-1}`

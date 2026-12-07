@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovanni F. Gronchi, Giulio Baù, Clara
    Grassi, "Revisiting the computation of the critical points of the Keplerian distance",
-   arXiv:2305.13900 (v1), https://arxiv.org/abs/2305.13900v1. Original paper copyright (c) 2023
+   arXiv:2305.13900 (v2), https://arxiv.org/abs/2305.13900v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Eccentric Anomalies, Trigonometric Polynomials, and Chebyshev Colleague Rootfinding
 
 Formalizes Section 4, Proposition 1, and
-Section 4.1 (`kepdist_new.tex:547-1115`) of Gronchi, Baù, and Grassi (`arXiv:2305.13900v1`).
+Section 4.1 (`kepdist_new.tex:547-1115`) of Gronchi, Baù, and Grassi (`arXiv:2305.13900v2`).
 
 ## Main declarations
 

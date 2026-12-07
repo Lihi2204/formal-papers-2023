@@ -1,10 +1,12 @@
 # Unfolding for Joint Channel Estimation and Symbol Detection in MIMO Communication Systems
 
-Lean 4 formalization of `arXiv:2308.08917v1` (Swati Bhattacharya, K. V. S. Hari, and Yonina C. Eldar).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2308.08917v2` (Swati Bhattacharya, K. V. S. Hari, and Yonina C. Eldar).
 
 ## Formalization Notes
 
-All citations below refer to the compiled LaTeX source `doubleColumn_finalJournal_ver1.tex` of `arXiv:2308.08917v1` (Swati Bhattacharya, K. V. S. Hari, and Yonina C. Eldar, *Unfolding for Joint Channel Estimation and Symbol Detection in MIMO Communication Systems*).
+All citations below refer to the compiled LaTeX source `doubleColumn_finalJournal_ver1.tex` of `arXiv:2308.08917v2` (Swati Bhattacharya, K. V. S. Hari, and Yonina C. Eldar, *Unfolding for Joint Channel Estimation and Symbol Detection in MIMO Communication Systems*).
 
 ### 1. Box Projection Radius ($\sqrt{\beta}$ vs. $\sqrt{\beta} - 1$) for the QAM Convex Hull $\mathcal{C}$
 
@@ -62,14 +64,14 @@ All citations below refer to the compiled LaTeX source `doubleColumn_finalJourna
 - **Title**: *Unfolding for Joint Channel Estimation and Symbol Detection in MIMO Communication Systems*
 - **Author(s)**: Swati Bhattacharya, K. V. S. Hari, Yonina C. Eldar
 - **Copyright**: Copyright © 2023 Swati Bhattacharya, K. V. S. Hari, Yonina C. Eldar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.08917 (`arXiv:2308.08917v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2308.08917 (`arXiv:2308.08917v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized mathematical scope**: Covers all mathematical definitions, optimization formulations, algorithm iterations, subproblem global optimality theorems, complex-to-real unfolding equivalences, parameter-count bijections, FLOPS complexity formulas, orthogonal pilot identities, Kronecker correlated Rayleigh channel second moments, the receive SNR formula $\mathrm{SNR} = E_s / \sigma_v^2$, and $4$-QAM Bit Error Rate (BER) properties across Sections I–VI-A and Section VI-B Experiment 2 of `arXiv:2308.08917v1`.
+- **Formalized mathematical scope**: Covers all mathematical definitions, optimization formulations, algorithm iterations, subproblem global optimality theorems, complex-to-real unfolding equivalences, parameter-count bijections, FLOPS complexity formulas, orthogonal pilot identities, Kronecker correlated Rayleigh channel second moments, the receive SNR formula $\mathrm{SNR} = E_s / \sigma_v^2$, and $4$-QAM Bit Error Rate (BER) properties across Sections I–VI-A and Section VI-B Experiment 2 of `arXiv:2308.08917v2`.
 - **Empirical simulation plots**: The Monte Carlo simulation BER curves plotted in Section VI-B (Experiments 1 and 3–9, generated via PyTorch/Adam over finite random trials) are empirical numerical plots rather than mathematical theorems and are not formalized as theorem statements.
 - **Discrepancies**: Minor formula, projection-radius, dual-minimization, FLOPS-arithmetic, and dimension-indexing discrepancies in the preprint are documented with compiling counterexample witnesses and adjusted formulations in `## Formalization Notes`.
 

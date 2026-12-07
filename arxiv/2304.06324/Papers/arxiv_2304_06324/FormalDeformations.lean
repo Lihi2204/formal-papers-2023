@@ -19,7 +19,7 @@ import TauCeti.Algebra.BigOperators.NatAntidiagonal
 
 This module formalizes formal power-series deformations and Corollary 5.16 from Section 5.2.2 of
 Jia Zhao, Senrong Xu, and Yu Qiao, *"Post Lie-Yamaguti algebras, relative Rota-Baxter operators of
-nonzero weights, and their deformations"* (`arXiv:2304.06324`), under standard Lean axioms:
+nonzero weights, and their deformations"* (`arXiv:2304.06324v1`), under standard Lean axioms:
 
 - **Formal power-series base change (`FormalSeriesYamaguti`, `baseChangeAlgebra`,
   `baseChangeAction`)**:
@@ -37,8 +37,8 @@ nonzero weights, and their deformations"* (`arXiv:2304.06324`), under standard L
 
 ## Formalization notes
 
-- None in the formal-series corollary itself; see `Papers/arxiv-2304.06324/HigherDeformations.lean`
-  and `Papers/arxiv-2304.06324/README.md` for the order-`n` obstruction range note (`\label{ob}`).
+- None in the formal-series corollary itself; see `Papers/arxiv_2304_06324/HigherDeformations.lean`
+  and `README.md` for the order-`n` obstruction range note (Theorem 5.14).
 -/
 
 public section

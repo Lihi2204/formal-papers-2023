@@ -24,9 +24,9 @@ import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
 /-!
 # Main Degree-Reduction Theorems for Forms
 
-Formalization of the main degree-reduction theorems in Section 3 (`\label{main}`, `\label{32}`,
-`\label{34}`, `\label{mainprime}`) and Remark 1.4 (`L382-383`, `L422-423`) of Francesca Balestrieri,
-*Degrees of closed points on hypersurfaces* (`arXiv:2304.04562`), under standard Lean axioms.
+Formalization of the main degree-reduction theorems in Section 3 (Theorem 3.6, Corollary 3.7,
+Theorem 3.8, Corollary 3.10) and Remark 1.4 (`L382-383`, `L422-423`) of Francesca Balestrieri,
+*Degrees of closed points on hypersurfaces* (`arXiv:2304.04562v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,16 +34,16 @@ Formalization of the main degree-reduction theorems in Section 3 (`\label{main}`
   `finrank_tower_two_of_finrank_four_not_isSimpleExtension`: simple field extensions and the
   quadratic tower decomposition of non-simple quartic extensions.
 - `exists_adjoinRoot_of_anisotropic_of_witness`,
-  `exists_isotropic_extension_of_simple_of_badPartitions_eq_empty`: Theorem 3.6 (`\label{main}`),
+  `exists_isotropic_extension_of_simple_of_badPartitions_eq_empty`: Theorem 3.6,
   giving both the explicit quotient-field construction `AdjoinRoot p` from an explicit `K`-solution
   and the existence of an extension `L / k` with `[L : k] ∈ candidateDegrees d n` and `φ_L`
   isotropic.
-- `cubic_isotropic_of_quadratic`: Corollary 3.7 (`\label{32}`), showing a cubic form isotropic
+- `cubic_isotropic_of_quadratic`: Corollary 3.7, showing a cubic form isotropic
   over a quadratic extension is already isotropic over `k`.
 - `cubic_isotropic_deg_one_or_five_of_simple_quartic`,
-  `cubic_isotropic_of_non_simple_quartic`: Theorem 3.8 (`\label{34}`) and the non-simple quartic
+  `cubic_isotropic_of_non_simple_quartic`: Theorem 3.8 and the non-simple quartic
   reduction.
-- `exists_isotropic_extension_of_prime_degrees`: Corollary 3.10 (`\label{mainprime}`), covering
+- `exists_isotropic_extension_of_prime_degrees`: Corollary 3.10, covering
   distinct prime degree `d` and extension degree `n`.
 - `isIsotropicOver_iff_of_odd_finrank_degree_two`,
   `exists_isotropic_extension_of_distinct_primes_symmetric`: Remark 1.4 (`L382-383`, `L422-423`),
@@ -247,7 +247,7 @@ private lemma sum_count_mul_eq_map_sum {α : Type*} [DecidableEq α] (F : Multis
       (hsum F.toFinset _).symm
     _ = (F.map f).sum := by rw [hs]
 
-/-- Explicit quotient-field version of Theorem 3.6 (`\label{main}`): given an anisotropic
+/-- Explicit quotient-field version of Theorem 3.6: given an anisotropic
 degree-`d ≥ 2` form `φ`, a primitive element `α` of `K / k` of degree `n ≥ 2` coprime to `d`, an
 explicit isotropic witness `w : K ⊗[k] V`, and `badPartitions d n (n * d - n - d) = ∅`, the
 reduced polynomial `g = evalScalar k[X] φ s /ₘ minpoly k α` admits a monic irreducible factor `p`
@@ -421,7 +421,7 @@ theorem exists_adjoinRoot_of_anisotropic_of_witness {k : Type u} [Field k] {V : 
     rw [pb.finrank, AdjoinRoot.powerBasis_dim]
   exact ⟨p, hp_irr, hp_monic, hcand, hrank, hiso_p⟩
 
-/-- **Theorem 3.6 (`\label{main}`)** of Balestrieri: let `φ` be a degree-`d ≥ 2` form on a
+/-- **Theorem 3.6** of Balestrieri: let `φ` be a degree-`d ≥ 2` form on a
 finite-dimensional `k`-vector space `V` that is isotropic over a simple extension `K / k` of degree
 `n ≥ 2` coprime to `d`. If `badPartitions d n (n * d - n - d) = ∅`, then `φ` is isotropic over some
 finite extension `L / k` whose degree `[L : k]` belongs to `candidateDegrees d n` (hence
@@ -473,7 +473,7 @@ section CorollariesAndRemark
 
 universe u
 
-/-- **Corollary 3.7 (`\label{32}`)**: any cubic form `φ` on a finite-dimensional `k`-vector space
+/-- **Corollary 3.7**: any cubic form `φ` on a finite-dimensional `k`-vector space
 that is isotropic over a quadratic extension `K / k` is already isotropic over `k`. -/
 theorem cubic_isotropic_of_quadratic {k : Type u} [Field k] {V : Type*} [AddCommGroup V]
     [Module k V] [Module.Finite k V] {φ : V →ₚₗ[k] k} (hφ : φ.IsHomogeneousOfDegree 3)
@@ -493,7 +493,7 @@ theorem cubic_isotropic_of_quadratic {k : Type u} [Field k] {V : Type*} [AddComm
   rw [h2, candidateDegrees_three_two, Finset.mem_singleton] at hcand
   exact (isIsotropicOver_iff_of_finrank_one hcand φ).mp hiso_L
 
-/-- **Theorem 3.8 (`\label{34}`)**: any cubic form `φ` on a finite-dimensional `k`-vector space
+/-- **Theorem 3.8**: any cubic form `φ` on a finite-dimensional `k`-vector space
 that is isotropic over a simple degree-`4` extension `K / k` is isotropic over some finite extension
 `L / k` of degree `1` or `5`. -/
 theorem cubic_isotropic_deg_one_or_five_of_simple_quartic {k : Type u} [Field k] {V : Type*}
@@ -536,7 +536,7 @@ theorem cubic_isotropic_of_non_simple_quartic {k : Type*} [Field k] {V : Type*} 
   have hiso_over_mid : IsIsotropicOver k⟮α⟯ φ := (isIsotropicOver_def k⟮α⟯ φ).mpr hiso_mid
   exact cubic_isotropic_of_quadratic hφ hkα hiso_over_mid
 
-/-- **Corollary 3.10 (`\label{mainprime}`)** (including prime `d = 2` as well as odd primes
+/-- **Corollary 3.10** (including prime `d = 2` as well as odd primes
 `d ≥ 3`): if `φ` is a degree-`d` homogeneous form (`d` prime) isotropic over an extension `K / k` of
 prime degree `n` coprime to `d`, then `φ` is isotropic over a finite extension `L / k` with
 `[L : k] ∈ candidateDegrees d n`, `Nat.Coprime [L : k] (n * d)`, and

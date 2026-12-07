@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Valentini, Marco Chiani, "An
    Implementation of the Optimal Scheme for Energy Efficient Bus Encoding", arXiv:2303.06409
-   (v1), https://arxiv.org/abs/2303.06409. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2303.06409. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -30,7 +30,7 @@ import TauCeti.InformationTheory.Hamming
 # General Framework and Minimum Achievable Average Distance for Bus Encoding
 
 This module formalizes Section II (`sec:preliminary`) of Valentini and Chiani
-(`arXiv:2303.06409v1`):
+(`arXiv:2303.06409v2`):
 - Differential line-encoding framework (`subsec:GenFrame`, `eq:DGenFrame`): invertible encoders
   $f(\cdot; \mathbf{x}_{j-1}) : \{0,1\}^k \to \{0,1\}^n$ and average Hamming transition
   distance $D = \mathbb{E}[d_\mathrm{H}(\mathbf{x}_j, \mathbf{x}_{j-1})]$.

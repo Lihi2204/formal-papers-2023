@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Naoki Marumo, Takeru Matsuda, and Yuto Miyatake, "Modelling the discretization error of initial
-value problems using the Wishart distribution", arXiv:2306.04084 (v1),
-https://arxiv.org/abs/2306.04084v1. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
+value problems using the Wishart distribution", arXiv:2306.04084 (v2),
+https://arxiv.org/abs/2306.04084v2. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
 and Yuto Miyatake, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,13 +19,13 @@ import Mathlib.Probability.Distributions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
-# 2D Confidence Ellipses, Loewner Monotonicity, and `χ²_2` Coverage (`arXiv:2306.04084v1`)
+# 2D Confidence Ellipses, Loewner Monotonicity, and `χ²_2` Coverage (`arXiv:2306.04084v2`)
 
 Formalization of the 2D coordinate projections, Mahalanobis confidence ellipses, Loewner
 monotonicity ellipse-embracing geometry, `χ²_2` coverage probability, and rotated parametric
 ellipses from Section 4 (lines 624–768, Figure 1, and Table 1) of Naoki Marumo, Takeru Matsuda,
 and Yuto Miyatake, *Modelling the discretization error of initial value problems using the Wishart
-distribution* (`arXiv:2306.04084v1`, <https://arxiv.org/abs/2306.04084v1>).
+distribution* (`arXiv:2306.04084v2`, <https://arxiv.org/abs/2306.04084v2>).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ All declarations live in `namespace Papers.arxiv_2306_04084`.
 
 ## Source correspondence
 
-* `arxiv_v2.tex` (`arXiv:2306.04084v1`, Section 4, lines 624–768):
+* `arxiv_v2.tex` (`arXiv:2306.04084v2`, Section 4, lines 624–768):
   * Lines 625–627 (2D coordinate projection of `3 × 3` covariances): `submatrix2x2`,
     `coordProj2`, `map_coordProj2_multivariateGaussian`, `hasLaw_coordProj2_multivariateGaussian`.
   * Lines 628, 632 (68% and 95% confidence ellipses):

@@ -1,10 +1,12 @@
 # Categorical Proof-Theoretic Semantics
 
-Formalization in Lean 4 of David Pym, Eike Ritter, and Edmund Robinson, *Categorical Proof-Theoretic Semantics* (`arXiv:2302.09031v1`, `sn-cpts.tex`), all inside `namespace Papers.arxiv_2302_09031` and proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of David Pym, Eike Ritter, and Edmund Robinson, *Categorical Proof-Theoretic Semantics* (`arXiv:2302.09031v2`, `sn-cpts.tex`), all inside `namespace Papers.arxiv_2302_09031` and proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record verified mathematical discrepancies in David Pym, Eike Ritter, and Edmund Robinson, *Categorical Proof-Theoretic Semantics* (`arXiv:2302.09031v1`, `sn-cpts.tex`) identified while formalizing the paper under its standing assumptions, together with the Lean 4 counterexamples and amended statements proved in `Papers/arxiv_2302_09031/`.
+The notes below record verified mathematical discrepancies in David Pym, Eike Ritter, and Edmund Robinson, *Categorical Proof-Theoretic Semantics* (`arXiv:2302.09031v2`, `sn-cpts.tex`) identified while formalizing the paper under its standing assumptions, together with the Lean 4 counterexamples and amended statements proved in `Papers/arxiv_2302_09031/`.
 
 1. **Definition 2, clause `(Inf)` (`sn-cpts.tex` L509–512)**
    - **Compiled statement**: For $\Theta \neq \emptyset$, $\Theta \Vdash_{\mathcal{B}} \phi$ holds iff for every $\mathcal{C} \supseteq \mathcal{B}$, if $\Vdash_{\mathcal{C}} \theta$ for every $\theta \in \Theta$, then $\Vdash_{\mathcal{B}} \phi$.
@@ -48,7 +50,7 @@ The notes below record verified mathematical discrepancies in David Pym, Eike Ri
 - **Title**: *Categorical Proof-Theoretic Semantics*
 - **Author(s)**: David Pym, Eike Ritter, Edmund Robinson
 - **Copyright**: Copyright © 2023 David Pym, Eike Ritter, Edmund Robinson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.09031 (`arXiv:2302.09031v1`); arXiv math.LO (2023)
+- **Source**: https://arxiv.org/abs/2302.09031 (`arXiv:2302.09031v2`); arXiv math.LO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -72,7 +74,7 @@ Notes on explicit mathematical scope (documented in Lean docstrings and `## Form
 
 | Module | Compiled Source Scope | Key Declarations |
 |:--- |:--- |:--- |
-| [Papers/arxiv_2302_09031.lean](Papers/arxiv_2302_09031/) | Umbrella re-export (`arXiv:2302.09031v1`) | Public imports of all 8 leaf modules |
+| [Papers/arxiv_2302_09031.lean](Papers/arxiv_2302_09031/) | Umbrella re-export (`arXiv:2302.09031v2`) | Public imports of all 8 leaf modules |
 | [BaseExtension.lean](Papers/arxiv_2302_09031/BaseExtension.lean) | Sec. 2 (`L452–589`), Fig. 1, Sec. 3 (`L659–690`) | `BaseRule`, `Base`, `BaseDeriv`, `BValid`, `BConseq`, `Valid`, `NJDeriv`, `FlatteningData`, `baseN`, `bValid_iff_bValid_flat_of_baseN_subset`, `Valid.of_njProvable`, `njProvable_of_valid` |
 | [ConsequenceRelations.lean](Papers/arxiv_2302_09031/ConsequenceRelations.lean) | Sec. 4 (`L1182–1261`), Appendix A (`L2232–2305`) | `KripkeOmega`, `terminalPresheaf`, `kripkeOmegaOrderIsoSubfunctorOne`, `IsFinitaryConseqRel`, `generatedFinitaryConseq_max`, `IsInfinitaryConseqRel`, `maxInfinitaryConseq_max` |
 | [WorldCategory.lean](Papers/arxiv_2302_09031/WorldCategory.lean) | Sec. 3 (`L710–858`), Sec. 4 (`L1269–1300`) | `BaseCtx`, `BaseCtx.instCategory`, `presheafRightAdjointObjEquiv`, `deltaAtomsAdjunction`, `ExtWorldCat`, `ExtWorldCtxCat`, `semObj`, `CatValid`, `CatBValid` |

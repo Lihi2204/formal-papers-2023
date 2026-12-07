@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. A. Hamadi, K. Jbilou, A. Ratnani, "A
    model reduction method for large-scale linear multidimensional dynamical systems",
-   arXiv:2305.09361v1, https://arxiv.org/abs/2305.09361. Public domain dedication under CC0 1.0
+   arXiv:2305.09361v2, https://arxiv.org/abs/2305.09361. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -31,11 +31,11 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 
 This module formalizes Section 2 and the fourth-order MLTI system carrier of
 Sections 3–4 of Hamadi, Jbilou, and Ratnani, *A model reduction method for large-scale linear
-multidimensional dynamical systems* (`arXiv:2305.09361v1`), under standard Lean axioms inside
+multidimensional dynamical systems* (`arXiv:2305.09361v2`), under standard Lean axioms inside
 `namespace Papers.arxiv_2305_09361`:
 
 1. **Discrete-time and continuous-time MLTI systems & transfer functions** (Equations `oryml`,
-   `orymlc`, `tf_mlti`, Proposition 2.1 `\label{TFten}`): `MLTISystem`, `discreteState`,
+   `orymlc`, `tf_mlti`, Proposition 2.1): `MLTISystem`, `discreteState`,
    `discreteOutput`, `discreteState_eq`, `continuousState`, `continuousOutput`,
    `continuousState_zero`, `continuousState_hasDerivAt`, `MLTISystem.tensorTransfer`,
    `MLTISystem.tensorTransferC`, `psiUnfold_tensorTransfer`, `psiUnfold_tensorTransferC`, and
@@ -106,7 +106,7 @@ Corresponds to `ML_MOR_arxiv_ver.tex`, Section 2:
 * Equation (`layptenre`, line 410) writes `B *ₙ Bᵀ` instead of `B *ₘ Bᵀ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_09361
 
@@ -127,14 +127,14 @@ structure MLTISystem {N M L : ℕ} (J : Fin N → ℕ) (K : Fin M → ℕ) (I : 
   C : Tensor I J ℝ
 
 /-- Discrete-time MLTI state evolution `X_{k+1} = A *ₙ X_k + B *ₘ U_k` starting from `X₀`. -/
-def discreteState {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {I : Fin L → ℕ}
+@[expose] def discreteState {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {I : Fin L → ℕ}
     (sys : MLTISystem J K I) (X₀ : StateTensor J ℝ) (u : ℕ → StateTensor K ℝ) :
     ℕ → StateTensor J ℝ
   | 0 => X₀
   | k + 1 => sys.A *ᵥ discreteState sys X₀ u k + sys.B *ᵥ u k
 
 /-- Discrete-time MLTI output `Y_k = C *ₙ X_k`. -/
-def discreteOutput {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {I : Fin L → ℕ}
+@[expose] def discreteOutput {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {I : Fin L → ℕ}
     (sys : MLTISystem J K I) (X₀ : StateTensor J ℝ) (u : ℕ → StateTensor K ℝ) (k : ℕ) :
     StateTensor I ℝ :=
   sys.C *ᵥ discreteState sys X₀ u k
@@ -145,10 +145,12 @@ theorem discreteState_eq {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {
     (sys : MLTISystem J K I) (X₀ : StateTensor J ℝ) (u : ℕ → StateTensor K ℝ) :
     ∀ k : ℕ, discreteState sys X₀ u k =
       (sys.A ^ k) *ᵥ X₀ +
-        ∑ j ∈ Finset.range k, (sys.A ^ (k - 1 - j)) *ᵥ (sys.B *ᵥ u j)
-  | 0 => by simp [discreteState]
-  | k + 1 => by
-    rw [discreteState, discreteState_eq sys X₀ u k, Matrix.mulVec_add, Matrix.mulVec_mulVec,
+        ∑ j ∈ Finset.range k, (sys.A ^ (k - 1 - j)) *ᵥ (sys.B *ᵥ u j) := by
+  intro k
+  induction k with
+  | zero => simp [discreteState]
+  | succ k ih =>
+    rw [discreteState, ih, Matrix.mulVec_add, Matrix.mulVec_mulVec,
       ← pow_succ', Matrix.mulVec_sum, Finset.sum_range_succ]
     simp only [Nat.add_sub_cancel, Nat.sub_self, pow_zero, Matrix.one_mulVec]
     have hcongr :
@@ -163,7 +165,7 @@ theorem discreteState_eq {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {
     abel
 
 /-- Transfer function `F(s) = C *ₙ (s I - A)⁻¹ *ₙ B` of a discrete or continuous MLTI system. -/
-noncomputable def MLTISystem.tensorTransfer {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ}
+@[expose] noncomputable def MLTISystem.tensorTransfer {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ}
     {I : Fin L → ℕ} (sys : MLTISystem J K I) (s : ℝ) : Tensor I K ℝ :=
   sys.C * (s • (1 : Tensor J J ℝ) - sys.A)⁻¹ * sys.B
 
@@ -174,8 +176,8 @@ theorem psiUnfold_tensorTransfer {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M �
       psiUnfold I J ℝ sys.C *
         (s • (1 : Matrix (Fin (∏ i, J i)) (Fin (∏ i, J i)) ℝ) - psiUnfold J J ℝ sys.A)⁻¹ *
         psiUnfold J K ℝ sys.B := by
-  rw [MLTISystem.tensorTransfer, psiUnfold_mul, psiUnfold_mul, psiUnfold_inv, map_sub, map_smul,
-    psiUnfold_one]
+  have hdef : sys.tensorTransfer s = sys.C * (s • (1 : Tensor J J ℝ) - sys.A)⁻¹ * sys.B := rfl
+  rw [hdef, psiUnfold_mul, psiUnfold_mul, psiUnfold_inv, map_sub, map_smul, psiUnfold_one]
 
 /-- Inverse-unfolding form of the transfer function:
 `F(s) = Ψ⁻¹(Ψ(C) (s I - Ψ(A))⁻¹ Ψ(B))`. -/
@@ -187,11 +189,11 @@ theorem tensorTransfer_eq_psiUnfold_symm {N M L : ℕ} {J : Fin N → ℕ} {K : 
           (s • (1 : Matrix (Fin (∏ i, J i)) (Fin (∏ i, J i)) ℝ) - psiUnfold J J ℝ sys.A)⁻¹ *
           psiUnfold J K ℝ sys.B) := by
   apply (psiUnfold I K ℝ).injective
-  rw [psiUnfold_tensorTransfer, (psiUnfold I K ℝ).apply_symm_apply]
+  rw [psiUnfold_tensorTransfer sys s, (psiUnfold I K ℝ).apply_symm_apply]
 
 /-- Complex-frequency transfer function `F(s) = C *ₙ (s I - A)⁻¹ *ₙ B` for `s : ℂ` (used for
 frequency-response / `H_∞` evaluation on `s = exp(i θ)`). -/
-noncomputable def MLTISystem.tensorTransferC {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ}
+@[expose] noncomputable def MLTISystem.tensorTransferC {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ}
     {I : Fin L → ℕ} (sys : MLTISystem J K I) (s : ℂ) : Tensor I K ℂ :=
   sys.C.map Complex.ofRealHom * (s • (1 : Tensor J J ℂ) - sys.A.map Complex.ofRealHom)⁻¹ *
     sys.B.map Complex.ofRealHom
@@ -242,8 +244,8 @@ noncomputable def continuousState {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M �
     ∫ τ in (0 : ℝ)..t, NormedSpace.exp ((t - τ) • sys.A) *ᵥ (sys.B *ᵥ u τ)
 
 /-- Continuous-time MLTI output `Y(t) = C *ₙ X(t)`. -/
-noncomputable def continuousOutput {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {I : Fin L → ℕ}
-    (sys : MLTISystem J K I) (X₀ : StateTensor J ℝ) (u : ℝ → StateTensor K ℝ)
+@[expose] noncomputable def continuousOutput {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ}
+    {I : Fin L → ℕ} (sys : MLTISystem J K I) (X₀ : StateTensor J ℝ) (u : ℝ → StateTensor K ℝ)
     (t : ℝ) : StateTensor I ℝ :=
   sys.C *ᵥ continuousState sys X₀ u t
 
@@ -251,7 +253,9 @@ noncomputable def continuousOutput {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M 
 theorem continuousState_zero {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {I : Fin L → ℕ}
     (sys : MLTISystem J K I) (X₀ : StateTensor J ℝ) (u : ℝ → StateTensor K ℝ) :
     continuousState sys X₀ u 0 = X₀ := by
-  simp [continuousState, NormedSpace.exp_zero]
+  change NormedSpace.exp ((0 : ℝ) • sys.A) *ᵥ X₀ +
+      ∫ τ in (0 : ℝ)..0, NormedSpace.exp (((0 : ℝ) - τ) • sys.A) *ᵥ (sys.B *ᵥ u τ) = X₀
+  simp [NormedSpace.exp_zero]
 
 /-- Continuous-time MLTI differential equation: for any continuous control input `u`,
 `continuousState sys X₀ u` satisfies `d/dt X(t) = A *ᵥ X(t) + B *ᵥ u(t)` everywhere. -/
@@ -664,7 +668,8 @@ theorem isLyapunovStable_iff_eigenvalues {N : ℕ} {J : Fin N → ℕ} (A : Tens
       have hyr := toLp_complex_im_le z
       nlinarith
     refine ⟨fun μ hμ ↦ ?_, fun μ hμ hμ1 ↦ ?_⟩
-    · obtain ⟨v, hv0, hAv⟩ := hμ
+    · rw [isTensorEigenvalue_iff_mem_spectrum, Matrix.mem_spectrum_iff_exists_mulVec_eq_smul] at hμ
+      obtain ⟨v, hv0, hAv⟩ := hμ
       have hfv : f v = μ • v := by simpa [hf_apply, Aℂ] using hAv
       have hv_pos : 0 < ‖WithLp.toLp 2 v‖ := by
         rw [norm_pos_iff]
@@ -942,7 +947,9 @@ theorem prop5_part1_eigenvalue_one_counterexample :
   have huniv : (Finset.univ : Finset (MultiIdx ![2, 1])) = {idx0, idx1} := by
     ext j; simp [hmem j]
   have heig : ∀ μ : ℂ, IsTensorEigenvalue A μ → μ = -1 := by
-    rintro μ ⟨x, hx0, hAx⟩
+    intro μ hμ
+    rw [isTensorEigenvalue_iff_mem_spectrum, Matrix.mem_spectrum_iff_exists_mulVec_eq_smul] at hμ
+    rcases hμ with ⟨x, hx0, hAx⟩
     have hrow0 : -x idx0 + x idx1 = μ * x idx0 := by
       have h := congrFun hAx idx0
       rw [Matrix.mulVec, dotProduct, huniv, Finset.sum_pair hne] at h
@@ -1088,7 +1095,7 @@ theorem psiUnfold_reachGramianFin {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M �
     (sys : MLTISystem J K I) (H : ℕ) :
     psiUnfold J J ℝ (reachGramianFin sys 0 H) =
       Matrix.controllabilityGramian (psiUnfold J J ℝ sys.A) (psiUnfold J K ℝ sys.B) H := by
-  rw [reachGramianFin_eq_controllabilityGramian, Matrix.controllabilityGramian_def,
+  rw [reachGramianFin_eq_controllabilityGramian sys H, Matrix.controllabilityGramian_def,
     Matrix.controllabilityGramian_def, map_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [psiUnfold_mul, psiUnfold_transpose, psiUnfold_mul, psiUnfold_pow]
@@ -1098,7 +1105,7 @@ theorem psiUnfold_obsGramianFin {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M →
     (sys : MLTISystem J K I) (H : ℕ) :
     psiUnfold J J ℝ (obsGramianFin sys 0 H) =
       Matrix.observabilityGramian (psiUnfold J J ℝ sys.A) (psiUnfold I J ℝ sys.C) H := by
-  rw [obsGramianFin_eq_observabilityGramian, Matrix.observabilityGramian_def,
+  rw [obsGramianFin_eq_observabilityGramian sys H, Matrix.observabilityGramian_def,
     Matrix.observabilityGramian_def, map_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [psiUnfold_mul, psiUnfold_transpose, psiUnfold_mul, psiUnfold_pow]
@@ -1200,7 +1207,7 @@ def IsReachableOn {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {I : Fin
 
 theorem isReachableOn_def {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {I : Fin L → ℕ}
     (sys : MLTISystem J K I) (k₀ k₁ : ℕ) :
-    IsReachableOn sys k₀ k₁ ↔ (reachGramianFin sys k₀ k₁).PosDef := Iff.rfl
+    IsReachableOn sys k₀ k₁ ↔ (reachGramianFin sys k₀ k₁).PosDef := by rfl
 
 /-- Finite-horizon observability on `[k₀, k₁]` (Definition 9): the pair `(A, C)` is observable on
 `[k₀, k₁]` iff `obsGramianFin sys k₀ k₁` is positive definite (symmetric positive-definite). -/
@@ -1210,7 +1217,7 @@ def IsObservableOn {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {I : Fi
 
 theorem isObservableOn_def {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M → ℕ} {I : Fin L → ℕ}
     (sys : MLTISystem J K I) (k₀ k₁ : ℕ) :
-    IsObservableOn sys k₀ k₁ ↔ (obsGramianFin sys k₀ k₁).PosDef := Iff.rfl
+    IsObservableOn sys k₀ k₁ ↔ (obsGramianFin sys k₀ k₁).PosDef := by rfl
 
 /-- Shift invariance of the finite-horizon reachability Gramian:
 `P_d(k₀, k₁) = P_d(0, k₁ - k₀)`. -/
@@ -1267,7 +1274,7 @@ theorem psiUnfold_reachGramianFin_general {N M L : ℕ} {J : Fin N → ℕ} {K :
     psiUnfold J J ℝ (reachGramianFin sys k₀ k₁) =
       Matrix.controllabilityGramian (psiUnfold J J ℝ sys.A) (psiUnfold J K ℝ sys.B)
         (k₁ - k₀) := by
-  rw [reachGramianFin_eq_zero_sub, psiUnfold_reachGramianFin]
+  rw [reachGramianFin_eq_zero_sub sys k₀ k₁, psiUnfold_reachGramianFin sys]
 
 /-- Unfolding `Ψ` maps `obsGramianFin sys k₀ k₁` to the unfolded observability Gramian on
 `[0, k₁ - k₀]`. -/
@@ -1276,7 +1283,7 @@ theorem psiUnfold_obsGramianFin_general {N M L : ℕ} {J : Fin N → ℕ} {K : F
     psiUnfold J J ℝ (obsGramianFin sys k₀ k₁) =
       Matrix.observabilityGramian (psiUnfold J J ℝ sys.A) (psiUnfold I J ℝ sys.C)
         (k₁ - k₀) := by
-  rw [obsGramianFin_eq_zero_sub, psiUnfold_obsGramianFin]
+  rw [obsGramianFin_eq_zero_sub sys k₀ k₁, psiUnfold_obsGramianFin sys]
 
 private lemma posDef_iff_posDef_psiUnfold {N : ℕ} {J : Fin N → ℕ} (P : Tensor J J ℝ) :
     P.PosDef ↔ (psiUnfold J J ℝ P).PosDef := by
@@ -1318,7 +1325,7 @@ theorem isReachableOn_iff_psiUnfold {N M L : ℕ} {J : Fin N → ℕ} {K : Fin M
     IsReachableOn sys k₀ k₁ ↔
       (Matrix.controllabilityGramian (psiUnfold J J ℝ sys.A) (psiUnfold J K ℝ sys.B)
         (k₁ - k₀)).PosDef := by
-  rw [isReachableOn_def, posDef_iff_posDef_psiUnfold, psiUnfold_reachGramianFin_general]
+  rw [isReachableOn_def sys, posDef_iff_posDef_psiUnfold, psiUnfold_reachGramianFin_general sys]
 
 /-- Observability on `[k₀, k₁]` is equivalent to positive definiteness of the unfolded matrix
 observability Gramian on `[0, k₁ - k₀]`. -/
@@ -1327,7 +1334,7 @@ theorem isObservableOn_iff_psiUnfold {N M L : ℕ} {J : Fin N → ℕ} {K : Fin 
     IsObservableOn sys k₀ k₁ ↔
       (Matrix.observabilityGramian (psiUnfold J J ℝ sys.A) (psiUnfold I J ℝ sys.C)
         (k₁ - k₀)).PosDef := by
-  rw [isObservableOn_def, posDef_iff_posDef_psiUnfold, psiUnfold_obsGramianFin_general]
+  rw [isObservableOn_def sys, posDef_iff_posDef_psiUnfold, psiUnfold_obsGramianFin_general sys]
 
 /-- Reachability on a horizon of length at least the state dimension is equivalent to
 Kalman controllability `Matrix.IsControllable sys.A sys.B`. -/
@@ -1345,7 +1352,8 @@ theorem isObservableOn_iff_isObservable {N M L : ℕ} {J : Fin N → ℕ} {K : F
     {I : Fin L → ℕ} (sys : MLTISystem J K I) {k₀ k₁ : ℕ}
     (hk : Fintype.card (MultiIdx J) ≤ k₁ - k₀) :
     IsObservableOn sys k₀ k₁ ↔ Matrix.IsObservable sys.A sys.C := by
-  rw [isObservableOn_def, obsGramianFin_eq_zero_sub, obsGramianFin_eq_observabilityGramian,
+  rw [isObservableOn_def sys, obsGramianFin_eq_zero_sub sys,
+    obsGramianFin_eq_observabilityGramian sys,
     Matrix.posDef_observabilityGramian_iff, Matrix.unobservableSubmoduleUpTo_eq_of_card_le hk,
     Matrix.isObservable_iff]
 
@@ -1396,7 +1404,7 @@ theorem dotProduct_obsGramianFin_mulVec {N M L : ℕ} {J : Fin N → ℕ} {K : F
     X₀ ⬝ᵥ (obsGramianFin sys k₀ k₁ *ᵥ X₀) =
       ∑ j ∈ Finset.range (k₁ - k₀),
         discreteOutput sys X₀ 0 j ⬝ᵥ discreteOutput sys X₀ 0 j := by
-  rw [obsGramianFin_eq_zero_sub, obsGramianFin_eq_observabilityGramian,
+  rw [obsGramianFin_eq_zero_sub sys, obsGramianFin_eq_observabilityGramian sys,
     Matrix.dotProduct_observabilityGramian_mulVec]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   simp [discreteOutput, discreteState_eq, Matrix.mulVec_mulVec]
@@ -1462,12 +1470,12 @@ structure MLTISystem4 (J₁ J₂ K₁ K₂ I₁ I₂ : ℕ) where
   C : Tensor4 I₁ I₂ J₁ J₂ ℝ
 
 /-- Transfer function `F(s) = C * (s I - A)⁻¹ * B` of a 4th-order MLTI system. -/
-noncomputable def MLTISystem4.transfer {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
+@[expose] noncomputable def MLTISystem4.transfer {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (s : ℝ) : Tensor4 I₁ I₂ K₁ K₂ ℝ :=
   sys.C * (s • (1 : Tensor4 J₁ J₂ J₁ J₂ ℝ) - sys.A)⁻¹ * sys.B
 
 /-- Complex-frequency transfer function `F(s) = C * (s I - A)⁻¹ * B` of a 4th-order MLTI system. -/
-noncomputable def MLTISystem4.transferC {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
+@[expose] noncomputable def MLTISystem4.transferC {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (s : ℂ) : Tensor4 I₁ I₂ K₁ K₂ ℂ :=
   sys.C.map Complex.ofRealHom * (s • (1 : Tensor4 J₁ J₂ J₁ J₂ ℂ) - sys.A.map Complex.ofRealHom)⁻¹ *
     sys.B.map Complex.ofRealHom

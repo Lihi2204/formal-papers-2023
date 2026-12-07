@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alexey Semenov, Alexander Shen, Nikolay
 Vereshchagin, "Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)",
-arXiv:2303.13185 (v1), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
+arXiv:2303.13185 (v2), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Papers.arxiv_2303_13185.ModelSelection
 Formalization of the Main Theorem of Algorithmic Statistics and domain refinements from Section 4
 (*Равносильность трёх подходов*, lines 577–614, 635) of Alexey Semenov, Alexander Shen, and
 Nikolay Vereshchagin, *Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)*
-(`arXiv:2303.13185v1`), building on `Papers.«arxiv-2303.13185».Curves`, under standard Lean axioms:
+(`arXiv:2303.13185v2`), building on `Papers.«arxiv-2303.13185».Curves`, under standard Lean axioms:
 
 - **Main Theorem of Algorithmic Statistics**
   (`Papers.«arxiv-2303.13185».main_theorem_algorithmic_statistics`): all six directed
@@ -63,7 +63,7 @@ Nikolay Vereshchagin, *Kolmogorov's Last Discovery? (Kolmogorov and algorithmic 
 ## Source correspondence
 
 Corresponds to `kolmogorov-algorithmic-statistics.tex`
-(`arXiv:2303.13185v1`, Section 4, `\section{Равносильность трёх подходов}`, lines 577–614, 635;
+(`arXiv:2303.13185v2`, Section 4, `\section{Равносильность трёх подходов}`, lines 577–614, 635;
 no `\label` macros appear in Section 4):
 - Lines 591–596: `Papers.«arxiv-2303.13185».rawStructureCurve`,
   `Papers.«arxiv-2303.13185».restrictedUpperGraph`,
@@ -74,7 +74,7 @@ no `\label` macros appear in Section 4):
 
 ## Formalization notes
 
-In `arXiv:2303.13185v1`, Section 4 (`kolmogorov-algorithmic-statistics.tex`, lines 591–612),
+In `arXiv:2303.13185v2`, Section 4 (`kolmogorov-algorithmic-statistics.tex`, lines 591–612),
 the second curve is written first as $k \mapsto k + H_k(x) - K(x)$
 (`Papers.«arxiv-2303.13185».rawStructureCurve`) and immediately restated as
 $\min_{C(S) \le k} \delta(x \mid S)$ (`Papers.«arxiv-2303.13185».optCurve`), followed by the

@@ -34,7 +34,7 @@ consumed by `BunchedCutElim.lean`.
 
 ## Source correspondence
 
-- `main.tex` (`\label{fig:gbi-logical-rules}`, lines 3144–3461, 3866–3876): right-premise multicut
+- `main_BSL.tex` (§3.6, lines 3420–3747, 4152–4158): right-premise multicut
   reductions supporting `GBI` cut admissibility.
 -/
 

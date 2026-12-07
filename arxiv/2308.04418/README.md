@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2308.04418v1`: Near-Field 6G Terahertz Bandwidth Bounds
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, Fraunhofer geometry, and far-field bandwidth limits for stationary and mobile terahertz (THz) communication links from Vitaly Petrov, Josep Miquel Jornet, and Arjun Singh, *"Near-field 6G Networks: Why Mobile Terahertz Communications MUST Operate in the Near Field"* (`arXiv:2308.04418v1`).
 
 ## Scope

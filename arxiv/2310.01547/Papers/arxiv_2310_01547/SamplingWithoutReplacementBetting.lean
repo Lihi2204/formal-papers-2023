@@ -17,7 +17,7 @@ public import Papers.arxiv_2310_01547.SamplingWithoutReplacement
 
 Formalizes the asymptotic numerator and denominator limits, WoR PrPl-EB limiting width, and
 scaled Fan-inequality outer enclosure for the WoR betting CI from Shekhar and Ramdas (2023,
-arXiv:2310.01547v1, §6.3 and Appendix F):
+arXiv:2310.01547v2, §6.3 and Appendix F):
 - Numerator limit `4 ∑ (X_i - μ̂_{i-1})² ψ_E(λ_{i,n}) → log(2/α)` a.s. (`lemma_eb_cs_width_3`,
   `lemma_eb_cs_width_3_trunc`) via a unified scaled-`ψ_E` weighted sum limit
   (`wor_psiE_weighted_sum_tendsto_of_event`).

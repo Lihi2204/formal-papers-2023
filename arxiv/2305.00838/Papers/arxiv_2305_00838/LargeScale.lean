@@ -20,7 +20,7 @@ public import Papers.arxiv_2305_00838.ControlLP
 This module formalizes Subsection 3.1 (`Large-scale network`, lines 512–562) and the exact
 parametric benchmark setup of Section 5 (`Numerical analysis`, Table 1 `\label{tbl:data1}`,
 lines 897–918) of Stefanny Ramirez, Maaike Odijk, and Dario Bauso, *Cascading failures: dynamics,
-stability and control* (`arXiv:2305.00838v1`):
+stability and control* (`arXiv:2305.00838v2`):
 
 1. **Homogeneous large-scale network couplings and safety link threshold (Subsection 3.1)**:
    homogeneous healthy-to-failed coupling predicate `IsHomogeneousPosNegCoupling`
@@ -85,7 +85,7 @@ stability and control* (`arXiv:2305.00838v1`):
 
 ## Source correspondence
 
-- `templateArxiv.tex` (`arXiv:2305.00838v1`), Subsection 3.1
+- `templateArxiv.tex` (`arXiv:2305.00838v2`), Subsection 3.1
   (`Large-scale network`, lines 512–562):
   - Homogeneous couplings and safety threshold $\hat{k}_i = \lfloor b_i^{(r)}(X) / (\alpha
     \bar{\xi}) \rfloor$ (lines 514–530): `IsHomogeneousPosNegCoupling`,
@@ -102,7 +102,7 @@ stability and control* (`arXiv:2305.00838v1`):
     `cascadeSizeEstimate`, `cascadeSizeEstimate_le`,
     `cascadeSizeEstimate_le_cascadeExceedanceCount`, `lt_cascadeExceedanceCount_of_gt`,
     `cascadeSizeEstimate_mono_thetaTilde`.
-- `templateArxiv.tex` (`arXiv:2305.00838v1`), Section 5
+- `templateArxiv.tex` (`arXiv:2305.00838v2`), Section 5
   (`\label{sec:num}`, Table 1 `\label{tbl:data1}`, lines 897–918): `benchmarkDim`,
   `benchmarkInitState`, `benchmarkThreshold`, `benchmarkPenalty`, `benchmarkPrices`,
   `benchmarkInvestments`, `benchmarkInitState_bounds`, `benchmark_condition14_split`,

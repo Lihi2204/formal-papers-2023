@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Gabriel Farcas, Rayomand P. Gundevia,
    Ramakanth Munipalli, Karen E. Willcox, "Domain decomposition for data-driven reduced modeling
-   of large-scale systems", arXiv:2311.00883 (v1), https://arxiv.org/abs/2311.00883v1, DOI:
+   of large-scale systems", arXiv:2311.00883 (v2), https://arxiv.org/abs/2311.00883v2, DOI:
    https://doi.org/10.2514/1.J063715. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Single-Domain Physics-Based Operator Inference
 
 This module formalizes the single-domain full-order simulation model and physics-based Operator
-Inference (OpInf) reduced-order modeling framework from `arXiv:2311.00883v1` in Lean with standard
+Inference (OpInf) reduced-order modeling framework from `arXiv:2311.00883v2` in Lean with standard
 axioms: full-order nonlinear ODE trajectories and snapshot matrices; thin SVD existence, POD basis
 truncation, captured Frobenius energy, and tail optimality; quadratic ROMs, Kronecker symmetry
 redundancy, and unique `r(r + 1) / 2` symmetric operators; row-wise decoupled Tikhonov OpInf least

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayak Datta, "Horizon fluxes of binary
-   black holes in eccentric orbits", arXiv:2305.03771 (v1), https://arxiv.org/abs/2305.03771v1.
+   black holes in eccentric orbits", arXiv:2305.03771 (v2), https://arxiv.org/abs/2305.03771v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Post-Newtonian Eccentricity Evolution and 1.5PN Integrating Factors
 
 Formalizes Section 5B (Equations (21) and (28)–(40)) of Sayak Datta,
-*Horizon fluxes of binary black holes in eccentric orbits* (`arXiv:2305.03771v1`), under
+*Horizon fluxes of binary black holes in eccentric orbits* (`arXiv:2305.03771v2`), under
 standard Lean axioms: 1.5PN evolution coefficients `(𝒩_n, 𝒩_1, 𝒩_hered, ℰ_n, ℰ_1, ℰ_hered)`,
 the dissipative ODEs `dn/dt`, `dξ/dt`, `de_t/dt`, partial derivatives of `ξ(e_t, ξ_ϕ)` and
 total chain rule for `de_t/dξ_ϕ`, 1.5PN expansions of `f₁(ξ_ϕ)` and `f₃(ξ_ϕ)`, explicit 1.5PN

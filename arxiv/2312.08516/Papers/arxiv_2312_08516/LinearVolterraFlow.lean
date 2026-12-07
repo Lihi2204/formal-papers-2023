@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luigi Brugnano, Gianmarco Gurioli, Felice
    Iavernaro, "A shooting-Newton procedure for solving fractional terminal value problems",
-   arXiv:2312.08516v1, https://arxiv.org/abs/2312.08516, DOI:
+   arXiv:2312.08516v5, https://arxiv.org/abs/2312.08516, DOI:
    https://doi.org/10.1016/j.amc.2024.129164. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Calculus.ContinuousMap.Local
 # Linear Riemann–Liouville Volterra Operators, Variational Propagators, and Linear Superposition
 
 Develops the Banach-space operator theory for linear Riemann–Liouville fractional Volterra equations
-on $C([0, T], F)$ for `arXiv:2312.08516v1` under standard Lean axioms:
+on $C([0, T], F)$ for `arXiv:2312.08516v5` under standard Lean axioms:
 
 - Continuous linear Riemann–Liouville integration and Volterra multiplication-integration operators
   on $C([0, T], F)$, Mittag-Leffler Neumann-series invertibility of $I - \mathcal{V}_K$, and
@@ -46,7 +46,7 @@ on $C([0, T], F)$ for `arXiv:2312.08516v1` under standard Lean axioms:
 
 ## Source correspondence
 
-- `ShootingNewton5.tex` (`arXiv:2312.08516v1`):
+- `ShootingNewton5.tex` (`arXiv:2312.08516v5`):
   - `\label{varpro}`, `\label{Phi}` (Section 2, Theorem 1, lines 248–254):
     `linearVariationalMatrix`, `existsUnique_linearVolterraVariationalSolution`.
   - `\label{linear}`, `\label{linp}` (Section 2, Theorem 4, lines 355–375):

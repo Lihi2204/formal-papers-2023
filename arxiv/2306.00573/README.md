@@ -1,5 +1,7 @@
 # Checking in Polynomial Time whether or not a Regular Tree Language is Deterministic Top-Down
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all definitions, lemmas, claims, theorems, and examples in
 Sebastian Maneth and Helmut Seidl, *"Checking in Polynomial Time whether or not a Regular Tree
 Language is Deterministic Top-Down"* (`arXiv:2306.00573v1`), proved unconditionally under standard

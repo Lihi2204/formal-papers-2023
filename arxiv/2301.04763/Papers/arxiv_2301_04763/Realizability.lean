@@ -17,10 +17,10 @@ public import Papers.arxiv_2301_04763.Defs
 import Papers.arxiv_2301_04763.LargeIndep
 
 /-!
-# Realizability of $C^*(n)$ by Connected Chordal Graphs (`arXiv:2301.04763v1`, Section 4.1)
+# Realizability of $C^*(n)$ by Connected Chordal Graphs (`arXiv:2301.04763v2`, Section 4.1)
 
 This module formalizes Section 4.1 of Akihiro Higashitani, Akane Kanno, and Ryota Ueji,
-*Behaviors of pairs of dimensions and depths of edge ideals* (`arXiv:2301.04763v1`), proving the
+*Behaviors of pairs of dimensions and depths of edge ideals* (`arXiv:2301.04763v2`), proving the
 inclusion $C^*(n) \subseteq \mathrm{Graph}_{\mathrm{depth},\dim}^{\mathrm{chordal}}(n)$ for all
 $n$ by decomposing $(a, b) \in C^*(n)$ into two regimes:
 
@@ -51,7 +51,7 @@ $n$ by decomposing $(a, b) \in C^*(n)$ into two regimes:
 
 ## Source correspondence
 
-- Source document: `main.tex` (`arXiv:2301.04763v1`).
+- Source document: `main.tex` (`arXiv:2301.04763v2`).
 - Section 4.1 (`The inclusion C^*(n) \subset \gddcc(n)`, lines 690–740):
   - Case (i) $a + b > n$ (lines 700, 704–706, citing `\cite[Construction 2.5, Theorem 2.8]{HKKMV}`):
     `hkkmvGraph`, `connected_hkkmvGraph`, `isChordal_hkkmvGraph`, `indepNum_hkkmvGraph`,
@@ -511,7 +511,7 @@ theorem edgeRingDepth_lowSumChordalGraph (k : Type*) [Field k] {n a b : ℕ} (ha
     Fintype.card_fin, Fintype.card_fin] at hab_eq
   omega
 
-/-- **Proposition 4.1 (`arXiv:2301.04763v1`, Section 4.1)**: for integers `1 ≤ a ≤ b ≤ n - 1`
+/-- **Proposition 4.1 (`arXiv:2301.04763v2`, Section 4.1)**: for integers `1 ≤ a ≤ b ≤ n - 1`
 satisfying `a + b ≤ n`, `(a, b) ∈ chordalGraphDepthDim k n`. -/
 theorem mem_chordalGraphDepthDim_of_add_le (k : Type*) [Field k] {n : ℕ} {a b : ℤ} (ha : 1 ≤ a)
     (hab : a ≤ b) (hb : b ≤ (n : ℤ) - 1) (hsum : a + b ≤ (n : ℤ)) :
@@ -955,7 +955,7 @@ private lemma sup_hkkmvWeights {m q R : ℕ} (hm : 1 ≤ m) (hq : 2 ≤ q) (hR :
     have hle := Finset.le_sup (f := hkkmvWeights m q R) (Finset.mem_univ i₀)
     omega
 
-/-- **Section 4.1(i) (`arXiv:2301.04763v1`)**: every pair `(a, b) ∈ cStar n` with `n < a + b`
+/-- **Section 4.1(i) (`arXiv:2301.04763v2`)**: every pair `(a, b) ∈ cStar n` with `n < a + b`
 belongs to `chordalGraphDepthDim k n`. -/
 theorem mem_chordalGraphDepthDim_of_mem_cStar_of_lt_add (k : Type*) [Field k] {n : ℕ} {a b : ℤ}
     (hmem : (a, b) ∈ cStar n) (hsum : (n : ℤ) < a + b) :
@@ -1005,7 +1005,7 @@ theorem mem_chordalGraphDepthDim_of_mem_cStar_of_lt_add (k : Type*) [Field k] {n
   rw [hdep_eq] at hmem'
   exact hmem'
 
-/-- **Main chordal lower-bound inclusion (`arXiv:2301.04763v1`, Section 4.1)**: for every field `k`
+/-- **Main chordal lower-bound inclusion (`arXiv:2301.04763v2`, Section 4.1)**: for every field `k`
 and vertex count `n`, `cStar n ⊆ chordalGraphDepthDim k n`. -/
 theorem cStar_subset_chordalGraphDepthDim (k : Type*) [Field k] (n : ℕ) :
     cStar n ⊆ chordalGraphDepthDim k n := by

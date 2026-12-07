@@ -1,5 +1,7 @@
 # Matrix Multiplication and Number On the Forehead Communication (`arXiv:2302.11476`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Josh Alman and Jarosław Błasiok, *"Matrix Multiplication and Number On the Forehead Communication"* (`arXiv:2302.11476`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorem axioms.
 
 Every compiled definition, fact, lemma, proposition, theorem, and corollary in `{main,intro,math}.tex` (excluding the inactive `\iffalse...\fi` block at `math.tex:347-360`) is formalized in `namespace Papers.arxiv_2302_11476` and re-exported from [`Papers/arxiv_2302_11476.lean`](Papers/arxiv_2302_11476/), including complete unconditional proofs of all cited external pillars used by the paper (the Egorychev–Falikman proof of the van der Waerden permanent conjecture, Fox's quantitative Ruzsa–Szemerédi theorem, Strassen's matrix multiplication subrank lower bound, and Tao's slice-rank / cap-set bound over $\mathbb{F}_3^N$).
@@ -9,7 +11,7 @@ Every compiled definition, fact, lemma, proposition, theorem, and corollary in `
 - **Title**: *Matrix Multiplication and Number On the Forehead Communication*
 - **Author(s)**: Josh Alman, Jarosław Błasiok
 - **Copyright**: Copyright © 2023 Josh Alman, Jarosław Błasiok (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.11476 (`arXiv:2302.11476`)
+- **Source**: https://arxiv.org/abs/2302.11476 (`arXiv:2302.11476v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

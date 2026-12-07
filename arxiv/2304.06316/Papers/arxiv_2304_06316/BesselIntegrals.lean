@@ -10,8 +10,9 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Papers.arxiv_2304_06316.BesselLaplace
+public import TauCeti.Analysis.SpecialFunctions.BesselI
 
+import Papers.arxiv_2304_06316.BesselLaplace
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import TauCeti.Analysis.Contour.Primitive
 
@@ -22,8 +23,7 @@ This module defines the Hardy--Ramanujan--Rademacher circle-method chord Bessel 
 `Papers.«arxiv-2304.06316».chordBesselIntegral`, its leading modified-Bessel main term
 `Papers.«arxiv-2304.06316».mainBesselTerm`, and proves the explicit small-arc contour-deformation
 remainder bound `Papers.«arxiv-2304.06316».norm_chordBesselError_le` for $k$-colored partition
-$k$-cranks (`main.tex`, `arXiv:2304.06316v1`) under standard Lean
-axioms. It re-exports `Papers.«arxiv-2304.06316».BesselLaplace`.
+$k$-cranks (`main.tex`, `arXiv:2304.06316v1`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ axioms. It re-exports `Papers.«arxiv-2304.06316».BesselLaplace`.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - `\label{hatS11-1}`, `\label{b-error-3}`:
+  - Eq. (3.13), Lemma 4.4:
     `Papers.«arxiv-2304.06316».chordBesselIntegral`,
     `Papers.«arxiv-2304.06316».mainBesselTerm`,
     `Papers.«arxiv-2304.06316».chordBesselError`,

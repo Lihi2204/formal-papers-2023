@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Chopin, Francesca R. Crucinio, Anna
-   Korba, "A connection between Tempering and Entropic Mirror Descent", arXiv:2310.11914 (v1),
+   Korba, "A connection between Tempering and Entropic Mirror Descent", arXiv:2310.11914 (v3),
    https://arxiv.org/abs/2310.11914. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Tempering–Mirror Descent Bridges, Scaling Corollaries, and Sign Errata
 
 Cross-module synthesis for *A connection between Tempering and Entropic Mirror Descent*
-(`arXiv:2310.11914v1`) under standard Lean axioms:
+(`arXiv:2310.11914v3`) under standard Lean axioms:
 
 * Dual-to-primal equivalence (`eq:prox_algo` ↔ `eq:dual_iter`), KL descent (`eq:kl_decrease`)
   from both `IsMirrorDescentStep` and multiplicative KL updates, `n = 0` variational equivalence,

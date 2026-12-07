@@ -1,22 +1,24 @@
 # A Unified Treatment of Tractability for Approximation Problems Defined on Hilbert Spaces
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (under standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`) of:
 
-> Onyekachi Emenike, Fred J. Hickernell, and Peter Kritzer, *A Unified Treatment of Tractability for Approximation Problems Defined on Hilbert Spaces*, `arXiv:2310.17777v1` (2023), `Submission_231023_arxiv.tex`.
+> Onyekachi Emenike, Fred J. Hickernell, and Peter Kritzer, *A Unified Treatment of Tractability for Approximation Problems Defined on Hilbert Spaces*, `arXiv:2310.17777v2` (2023), `Submission_231023_arxiv.tex`.
 
 ## Source & Attribution
 
 - **Title**: *A unified treatment of tractability for approximation problems defined on Hilbert spaces*
 - **Author(s)**: Onyekachi Emenike, Fred J. Hickernell, Peter Kritzer
 - **Copyright**: Copyright © 2023 Onyekachi Emenike, Fred J. Hickernell, Peter Kritzer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.17777 (`arXiv:2310.17777v1`); DOI: https://doi.org/10.1016/j.jco.2024.101856; Elsevier Mathematics Journals (Rank #180)
+- **Source**: https://arxiv.org/abs/2310.17777 (`arXiv:2310.17777v2`); DOI: https://doi.org/10.1016/j.jco.2024.101856; Elsevier Mathematics Journals (Rank #180)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all compiled sections, definitions, theorems, propositions, examples, and appendices of `arXiv:2310.17777v1` (Sections 1–5, Table 2, Examples 1–7, Proposition 1 / Appendix 2, and Appendix 1 on weighted exponential Korobov spaces).
+This formalization covers all compiled sections, definitions, theorems, propositions, examples, and appendices of `arXiv:2310.17777v2` (Sections 1–5, Table 2, Examples 1–7, Proposition 1 / Appendix 2, and Appendix 1 on weighted exponential Korobov spaces).
 
 Solution operators $\mathrm{SOL}_d : \mathcal{F}_d \to \mathcal{G}_d$ are modeled directly as sequences of compact continuous linear operators between Hilbert spaces over $\mathbb{R}$ or $\mathbb{C}$, with information complexity defined via approximation numbers (`ContinuousLinearMap.infoComplexity`) and proven equal to the minimum adaptive linear-information budget (`ContinuousLinearMap.AdaptiveLinearAlgorithm`) achieving worst-case unit-ball error at most $\varepsilon$. The Appendix 1 application instantiates the theory directly on the weighted exponential Korobov Hilbert spaces `QMC.ExponentialKorobov` and their compact $L^2([0, 1]^d)$ embeddings `QMC.korobovToL2`.
 
@@ -39,7 +41,7 @@ Several minor statement discrepancies in the source text—most notably the inco
 
 ## Formalization Notes
 
-All references below refer to the compiled text of `Submission_231023_arxiv.tex` (`arXiv:2310.17777v1`). Each discrepancy is verified with compiling Lean counterexamples on canonical carriers in `Papers/arxiv_2310_17777/Errata.lean` and repaired in the corresponding formalization modules.
+All references below refer to the compiled text of `Submission_231023_arxiv.tex` (`arXiv:2310.17777v2`). Each discrepancy is verified with compiling Lean counterexamples on canonical carriers in `Papers/arxiv_2310_17777/Errata.lean` and repaired in the corresponding formalization modules.
 
 1. **Inconsistency of `\eqref{eq:Tlim}` and `\eqref{eq:ptauassume}` at $\mathbf{p} = \mathbf{0}$ (Section 2.1, lines 240 & 248; Table 2, lines 255–277)**
    - **Discrepancy**: Equation `\eqref{eq:Tlim}` requires $\lim_{\varepsilon \to 0} T(\varepsilon^{-1}, d, \mathbf{p}) = \infty$ for all $\mathbf{p} \in [0, \infty)^s$, while `\eqref{eq:ptauassume}` requires $[T(\varepsilon^{-1}, d, \mathbf{p})]^\tau \le K_{\mathbf{p},\tau}\, T(\varepsilon^{-1}, d, \tau \mathbf{p})$ for all $\mathbf{p} \in [0, \infty)^s$ and $\tau \ge 1$. Taking $\mathbf{p} = \mathbf{0}$ and $\tau = 2$ in `\eqref{eq:ptauassume}` yields $T(\varepsilon^{-1}, d, \mathbf{0}) \le K_{\mathbf{0}, 2}$ uniformly in $\varepsilon > 0$, contradicting `\eqref{eq:Tlim}` at $\mathbf{p} = \mathbf{0}$. Moreover, the polynomial and quasi-polynomial functions in Table 2 and Examples 1, 2, 5, and 6 are constant in $\varepsilon$ when $p = 0$.

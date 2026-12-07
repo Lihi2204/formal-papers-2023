@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fangshuo Liao, Junhyung Lyle Kim, Cruz
    Barnum, Anastasios Kyrillidis, "On the Error-Propagation of Inexact Hotelling's Deflation for
-   Principal Component Analysis", arXiv:2310.04283 (v1), https://arxiv.org/abs/2310.04283.
+   Principal Component Analysis", arXiv:2310.04283 (v2), https://arxiv.org/abs/2310.04283.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 This module formalizes the power iteration dynamics, unperturbed and perturbed power iteration
 eigenvector alignment bounds, weighted geometric-power summation bounds, and uniform unit-sphere
-initialization probability bounds for `arXiv:2310.04283v1` under standard Lean axioms.
+initialization probability bounds for `arXiv:2310.04283v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -83,15 +83,15 @@ initialization probability bounds for `arXiv:2310.04283v1` under standard Lean a
 
 ## Formalization Notes
 
-* In Lemma C.2 (`arXiv:2310.04283v1`), bounding
+* In Lemma C.2 (`arXiv:2310.04283v2`), bounding
   `min_{s ∈ {±1}} ‖s x_t - a_1‖_2^2` requires an initial alignment bound `|⟪x₀, a₁⟫| ≥ c₀⁻¹ > 0`
   (`norm_powerIter_sub_alignedUnitVec_le`); without the `c₀²` factor,
   `counterexample_pw_convergence_without_init_alignment` exhibits a unit vector with strictly
   positive top-eigenvector inner product violating both `2 (σ₂ / σ₁)^t` and `2 (σ₂ / σ₁)^{2 t}`.
-* In Lemma C.5 (`arXiv:2310.04283v1`), the display condition writes the denominator
+* In Lemma C.5 (`arXiv:2310.04283v2`), the display condition writes the denominator
   as `log p_{k'} - log p_{k'+1}` whereas the proof uses `log p_{k'+1} - log p_{k'} > 0`
   (`sum_geo_pow_le_of_log_lt` vs. `counterexample_sum_geo_pow_swapped_log`).
-* In Lemma 4.4 (`arXiv:2310.04283v1`), unrolling the recurrence shifts the
+* In Lemma 4.4 (`arXiv:2310.04283v2`), unrolling the recurrence shifts the
   exponent from `t - 1 - t'` to `t - t'`, introducing a factor `σ_j*` in the numerator of the
   perturbation term (`abs_inner_powerIter_perturbed_eigenvector_le` vs.
   `counterexample_pw_mat_perturb_extra_sigmaStar_factor`).

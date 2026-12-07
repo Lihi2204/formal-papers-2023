@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Greg Bodwin, "An Alternate Proof of
-   Near-Optimal Light Spanners", arXiv:2305.18647, https://arxiv.org/abs/2305.18647v1, DOI:
+   Near-Optimal Light Spanners", arXiv:2305.18647, https://arxiv.org/abs/2305.18647v6, DOI:
    https://doi.org/10.46298/theoretics.25.2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

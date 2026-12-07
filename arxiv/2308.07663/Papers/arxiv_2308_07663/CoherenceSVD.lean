@@ -3,7 +3,7 @@ module
 Adapted (AI-generated Lean 4 formalization) from:
 Robert M. Polzin, Ilja Klebanov, Nikolas Nüsken, Péter Koltai,
 "Coherent set identification via direct low rank maximum likelihood estimation",
-arXiv:2308.07663 (v1), https://arxiv.org/abs/2308.07663.
+arXiv:2308.07663 (v3), https://arxiv.org/abs/2308.07663.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ public import Papers.arxiv_2308_07663.CourantFischer
 
 This module formalizes the normalized transition operators, degree of coherence, classical SVD
 relaxation, contraction theory, complete coherence characterization, and positive-count-matrix
-erratum counterexample from Sections 3.1–3.2 and Appendix D of `arXiv:2308.07663v1` (*Coherent set
+erratum counterexample from Sections 3.1–3.2 and Appendix D of `arXiv:2308.07663v3` (*Coherent set
 identification via direct low rank maximum likelihood estimation* by Robert M. Polzin, Ilja
 Klebanov, Nikolas Nüsken, and Péter Koltai) under standard Lean axioms:
 
@@ -80,7 +80,7 @@ Klebanov, Nikolas Nüsken, and Péter Koltai) under standard Lean axioms:
 
 ## Formalization Notes
 
-- In Equation (8) and Appendix D Theorem 27, Equation (42) (`arXiv:2308.07663v1`), the unsquared
+- In Equation (8) and Appendix D Theorem 27, Equation (42) (`arXiv:2308.07663v3`), the unsquared
   single-family orthonormal sum $\max_{(\tilde{e}_k)} \sum_{k=1}^r \|\widetilde{P} \tilde{e}_k\|_2$
   is equated to $\sum_{k=1}^r \sigma_k(\widetilde{P})$. For the positive count matrix
   $N = \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix}$ (`erratumCountMatrix`),

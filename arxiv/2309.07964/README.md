@@ -1,11 +1,13 @@
 # Improved Shortest Path Restoration Lemmas for Multiple Edge Failures: Trade-offs Between Fault-tolerance and Subpaths
 
-Lean 4 formalization of `arXiv:2309.07964v1` by Greg Bodwin and Lily Wang.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2309.07964v2` by Greg Bodwin and Lily Wang.
 
 ## Formalization Notes
 
 The notes below record a statement discrepancy in the compiled preprint
-`main.tex` (`arXiv:2309.07964v1`, Greg Bodwin and Lily Wang,
+`main.tex` (`arXiv:2309.07964v2`, Greg Bodwin and Lily Wang,
 *"Improved Shortest Path Restoration Lemmas for Multiple Edge Failures: Trade-offs Between
 Fault-tolerance and Subpaths"*, 2023), together with its machine-checked counterexample and the
 repaired construction formalized in `Papers.arxiv_2309_07964`.
@@ -14,7 +16,7 @@ repaired construction formalized in `Papers.arxiv_2309_07964`.
 
 ### 1. Chord Index Bound and Spine Multiplicity in the Section 3 Lower-Bound Graph `G_f`
 
-#### Compiled source location (`arXiv:2309.07964v1`)
+#### Compiled source location (`arXiv:2309.07964v2`)
 
 `main.tex`, Section 3, proof of Proposition
 `\label{2subpath}` (lines 436–445) and Lemma `\label{lem:halfarc}` (lines 501–519).
@@ -94,7 +96,7 @@ In `Papers/arxiv_2309_07964/BlockGadget.lean`, `GluedGadget.lean`, and `LowerBou
 - **Title**: *Improved Shortest Path Restoration Lemmas for Multiple Edge Failures: Trade-offs Between Fault-tolerance and Subpaths*
 - **Author(s)**: Greg Bodwin, Lily Wang
 - **Copyright**: Copyright © 2023 Greg Bodwin, Lily Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.07964 (`arXiv:2309.07964v1`); arXiv cs.DS (2023)
+- **Source**: https://arxiv.org/abs/2309.07964 (`arXiv:2309.07964v2`); arXiv cs.DS (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -102,7 +104,7 @@ In `Papers/arxiv_2309_07964/BlockGadget.lean`, `GluedGadget.lean`, and `LowerBou
 ## Scope
 
 Every definition, intermediate lemma, proposition, theorem, corollary, and algorithm in
-`arXiv:2309.07964v1` is formalized under standard Lean axioms (`propext`, `Classical.choice`,
+`arXiv:2309.07964v2` is formalized under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) inside `namespace Papers.arxiv_2309_07964`, with zero `megatheorem`s and zero open
 conjecture assumptions. All graph-theoretic statements are formulated universe-polymorphically on
 Mathlib's `SimpleGraph`, `SimpleGraph.Walk`, `SimpleGraph.deleteEdges`, Hall's marriage theorem

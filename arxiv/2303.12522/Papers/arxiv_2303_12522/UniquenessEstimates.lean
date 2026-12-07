@@ -37,12 +37,12 @@ Theorem 5.1 of Bies and Cieślak (`arXiv:2303.12522`).
 * `Papers.«arxiv-2303.12522».ibp_theta2_theta_ut`: integration by parts for
   `∫ θ₂ θ u_{tx} dx = -∫ u_t θ_{2,x} θ dx - ∫ u_t θ₂ θ_x dx` (`u_t ∈ H¹₀`).
 * `Papers.«arxiv-2303.12522».energy_deriv_bound_at`: absorbs all `θ_x` terms into `-‖θ_x‖²` to
-  produce the Gronwall differential bound (`\eqref{uniin2}` + `\eqref{prawie}`).
+  produce the Gronwall differential bound (Eqs. (40), (42)).
 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 5, proof of Theorem 5.1, `\eqref{uniin2}`–`\eqref{prawie}`.
+  * Section 5, proof of Theorem 5.1, Eqs. (40)–(42).
 
 -/
 
@@ -490,7 +490,7 @@ private lemma bound_I3_ue {a b μ M_θ2 : ℝ} (hab : a < b)
     nlinarith only [h1,
       sq_nonneg (|(W1p.gradient θ : ℝ → ℝ) x| - 4 * |μ| * M_θ2 * |(W1p.value u_t.1 : ℝ → ℝ) x|)]
 
-/-- Pointwise-in-time energy derivative bound (`\eqref{uniin2}` + `\eqref{prawie}`) absorbing all
+/-- Pointwise-in-time energy derivative bound (Eqs. (40), (42)) absorbing all
 `‖θ_x‖²` terms into `-‖θ_x‖²` for `ϵ = 1/8`. -/
 theorem energy_deriv_bound_at {a b μ M_ut1 M_θ2 C_2 : ℝ} (hab : a < b) (hC2 : 0 ≤ C_2)
     (θ₂ θ : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clément Dallard, Vadim Lozin, Martin
    Milanič, Kenny Štorgel, Viktor Zamaraev, "Functionality of box intersection graphs",
-   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v1, DOI:
+   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v2, DOI:
    https://doi.org/10.1007/s00025-023-02075-2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import PaperLib.Combinatorics.SimpleGraph.BoxIntersection.IntervalGrid
 
 Formalization of Section 3 for Clément Dallard, Vadim Lozin, Martin Milanič,
 Kenny Štorgel, and Viktor Zamaraev, *Functionality of box intersection graphs*
-(`arXiv:2301.09493v1`, `main.tex`).
+(`arXiv:2301.09493v2`, `main.tex`).
 
 Every finite interval graph on `Fin n` admits a canonical distinct-endpoint grid representation
 `SimpleGraph.IntervalGridRepr` in `Fin (2 * n) × Fin (2 * n)` above the diagonal. Measuring pairs

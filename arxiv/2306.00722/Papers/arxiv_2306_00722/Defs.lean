@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sjors Heefer, Christian Pfeifer, Antonio
    Reggio, Andrea Fuster, "A Cosmological Unicorn Solution to Finsler Gravity", arXiv:2306.00722
-   (v1), https://arxiv.org/abs/2306.00722v1, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
+   (v2), https://arxiv.org/abs/2306.00722v2, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.Geometry.Finsler.Cartan
 
 Core Finsler-geometric connections, curvatures, Berwald/Landsberg/unicorn predicates, and Pfeifer
 and Wohlfarth's vacuum field equations for the formalization of Heefer, Pfeifer, Reggio, and Fuster,
-*A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v1`), Sec. 2--3,
+*A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v2`), Sec. 2--3,
 built on canonical `Mathlib` and `FinslerGeometry` carriers on `EuclideanSpace ‚Ñù (Fin 4)`.
 
 ## Main declarations
@@ -39,7 +39,7 @@ built on canonical `Mathlib` and `FinslerGeometry` carriers on `EuclideanSpace ‚
 
 ## Source correspondence
 
-- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v1`):
+- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v2`):
   - Sec. 2, Eqs. (1)--(11) & inclusion chain (lines 146--228): `coordDerivX`, `coordDerivY`,
     `geodesicSpray`, `nonlinearConnCoeff`, `horizDeriv`, `nonlinearCurvature`,
     `finslerRicciScalar`, `finslerRicciTensor`, `IsRicciFlatAt`, `chernRundCoeff`, `IsBerwaldAt`,

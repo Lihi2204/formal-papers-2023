@@ -9,7 +9,7 @@ de Combinatoire 87B, 2023, Article 9), https://arxiv.org/abs/2311.12634. Origina
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md. -/
 
-public import PaperLib.Analysis.QCalculus.Basic
+public import Papers.arxiv_2311_12634.QUniformBivariateOrderLaws
 public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.Topology.Instances.ENat
 
@@ -19,8 +19,9 @@ import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 # The Heine Process and Conditional Joint $q$-Density of Its Waiting Times
 
 Formalization of the Heine process, its independent Bernoulli increments on geometric grid intervals
-$(q^{m+1} t, q^m t]$, the Heine counting distribution, and the conditional joint $q$-density of its
-waiting times from Malvina Vamvakari, *On $q$-Order Statistics* (`arXiv:2311.12634`).
+$(q^{m+1} t, q^m t]$, the Heine counting distribution, and the conditional joint $q$-density and
+marginal $q$-order laws of its waiting times from Malvina Vamvakari, *On $q$-Order Statistics*
+(`arXiv:2311.12634`).
 
 ## Main declarations
 
@@ -45,14 +46,15 @@ waiting times from Malvina Vamvakari, *On $q$-Order Statistics* (`arXiv:2311.126
     `Papers.arxiv_2311_12634.heineProcess_iIndepFun_increments`: increment marginal laws and
     mutual independence.
   - `Papers.arxiv_2311_12634.heineProcess_exact_finset_prob`,
-    `Papers.arxiv_2311_12634.tsum_finset_card_pow_sum`,
     `Papers.arxiv_2311_12634.measurableSet_heineGridCount_zero_eq`,
     `Papers.arxiv_2311_12634.heineProcess_count_pmf`,
     `Papers.arxiv_2311_12634.ae_finite_heineArrivalSet`,
-    `Papers.arxiv_2311_12634.heineProcess_count_grid_pmf`: exact cylinder-limit probability of a
-    finite arrival set, the $k$-subset geometric partition sum, measurability of level sets, the
-    Heine PMF at $t$ and at grid points $q^m t$, and almost-sure finiteness of arrivals.
-* **Waiting times and conditional joint $q$-density**:
+    `Papers.arxiv_2311_12634.heineProcess_count_grid_pmf`,
+    `Papers.arxiv_2311_12634.heineContinuousTime_impossible`: exact cylinder-limit probability of a
+    finite arrival set, measurability of level sets, the Heine PMF at $t$ and at grid points
+    $q^m t$, almost-sure finiteness of arrivals, and impossibility of a single continuous-time
+    process satisfying Definition 2.1 for all $t > 0$ simultaneously.
+* **Waiting times, conditional joint $q$-density, and marginal $q$-order laws**:
   - `Papers.arxiv_2311_12634.heineWaitingTime`,
     `Papers.arxiv_2311_12634.measurable_heineWaitingTime`,
     `Papers.arxiv_2311_12634.heineWaiting_mem_range_strictAnti`,
@@ -62,6 +64,16 @@ waiting times from Malvina Vamvakari, *On $q$-Order Statistics* (`arXiv:2311.126
     `Papers.arxiv_2311_12634.heineWaitingTimes_cond_qDensity_adjacent`: waiting times $T_k$
     ordered from smallest to largest, measurability, grid characterization, and the conditional
     joint $q$-density $[\nu]_q! / (q^{\binom{\nu}{2}} t^\nu)$ given $X(t) = \nu$.
+  - `Papers.arxiv_2311_12634.heineWaitingTimes_cond_isProbabilityMeasure`,
+    `Papers.arxiv_2311_12634.heineWaitingTimes_cond_isMultivariateQContinuousOn`,
+    `Papers.arxiv_2311_12634.heineWaitingTimes_cond_isQContinuousOn_order`,
+    `Papers.arxiv_2311_12634.heineWaitingTimes_cond_isQContinuousOn_max`,
+    `Papers.arxiv_2311_12634.heineWaitingTimes_cond_isQContinuousOn_min`,
+    `Papers.arxiv_2311_12634.heineWaitingTimes_cond_isMultivariateQContinuousOn_minMax`,
+    `Papers.arxiv_2311_12634.heineWaitingTimes_cond_isMultivariateQContinuousOn_kr`: packaging the
+    conditional waiting-time law as `IsMultivariateQContinuousOn` for
+    `qUniformJointOrderClosedQDensity` and deriving all univariate and bivariate marginal laws
+    (Theorems 3.3, 3.6, 3.8, Corollary 3.11, and Theorem 3.12).
   - `Papers.arxiv_2311_12634.basic1_missing_arrival_ratio`,
     `Papers.arxiv_2311_12634.basic1_missing_arrival_ratio_ne`: exact algebraic check of the
     $(\nu - 1)$-arrival proof-step expression in `Vamvakari.tex`.
@@ -69,7 +81,7 @@ waiting times from Malvina Vamvakari, *On $q$-Order Statistics* (`arXiv:2311.126
 ## Source correspondence
 
 * `Vamvakari.tex`:
-  - `\label{HeineProc}`: `Papers.arxiv_2311_12634.qExp`,
+  - Definition 2.1: `Papers.arxiv_2311_12634.qExp`,
     `Papers.arxiv_2311_12634.heineBernoulliProb`,
     `Papers.arxiv_2311_12634.bernoulliBoolMeasure`,
     `Papers.arxiv_2311_12634.heineProcessMeasure`,
@@ -77,41 +89,56 @@ waiting times from Malvina Vamvakari, *On $q$-Order Statistics* (`arXiv:2311.126
     `Papers.arxiv_2311_12634.heineGridCount`, `Papers.arxiv_2311_12634.heineIncrement`,
     `Papers.arxiv_2311_12634.heineProcess_increment_one`,
     `Papers.arxiv_2311_12634.heineProcess_increment_zero`,
-    `Papers.arxiv_2311_12634.heineProcess_iIndepFun_increments`.
-  - `\label{poiss_proc}`: `Papers.arxiv_2311_12634.heineProcess_count_pmf`,
+    `Papers.arxiv_2311_12634.heineProcess_iIndepFun_increments`,
+    `Papers.arxiv_2311_12634.heineContinuousTime_impossible`.
+  - Eq. (16): `Papers.arxiv_2311_12634.heineProcess_count_pmf`,
     `Papers.arxiv_2311_12634.heineProcess_count_grid_pmf`.
-  - `\label{basic1}` and `\label{orderunif}`: `Papers.arxiv_2311_12634.heineWaitingTime`,
+  - Theorem 3.12 and Eq. (76): `Papers.arxiv_2311_12634.heineWaitingTime`,
     `Papers.arxiv_2311_12634.heineWaitingTimes_cond_prob`,
     `Papers.arxiv_2311_12634.heineWaitingTimes_cond_qDensity`,
-    `Papers.arxiv_2311_12634.heineWaitingTimes_cond_qDensity_adjacent`.
+    `Papers.arxiv_2311_12634.heineWaitingTimes_cond_qDensity_adjacent`,
+    `Papers.arxiv_2311_12634.heineWaitingTimes_cond_isMultivariateQContinuousOn`, and its
+    univariate and bivariate marginal theorems.
 
 ## Formalization Notes
 
+* In `Vamvakari.tex`, Definition 2.1 (lines 184–208) states "the following three assumptions hold"
+  while printing only (a) $X(0) = 0$ and (b) $P(X(t) - X(qt) = 1) = p(t)$,
+  $P(X(t) - X(qt) = 0) = 1 - p(t)$, omitting the third assumption of independent increments
+  (used in Eq. (16) and Theorem 3.12). Moreover, no nondecreasing $\mathbb{N}$-valued
+  continuous-time process $\{X(t), t > 0\}$ on a single probability space can satisfy
+  independent increments and assumption (b) simultaneously for all $t > 0$
+  (`Papers.arxiv_2311_12634.heineContinuousTime_impossible`). Consequently,
+  `Papers.arxiv_2311_12634.heineProcessMeasure` constructs the Heine process for each fixed
+  horizon $t > 0$ on the geometric grid $\{q^m t : m \in \mathbb{N}\}$, where all three
+  assumptions hold.
 * In `Vamvakari.tex`, in the statement and proof of
-  `\label{basic1}` (lines 1037 and 1048–1054):
+  Theorem 3.12 (lines 1037 and 1048–1054):
   1. Line 1037 lists $i = 1, \dots, \nu - 1$ for $t_i \in (q^{\nu - i + 1} t, q^{\nu - i} t]$,
      omitting the $\nu$-th arrival $t_\nu \in (qt, t]$ (covered for all $i \in \mathrm{Fin}\,\nu$ in
-     `Papers.arxiv_2311_12634.heineWaitingTimes_cond_qDensity_adjacent`).
+     `Papers.arxiv_2311_12634.heineWaitingTimes_cond_qDensity_adjacent` and
+     `Papers.arxiv_2311_12634.heineWaitingTimes_cond_isMultivariateQContinuousOn`).
   2. Lines 1048–1054 write only $\nu - 1$ arrival factors in $(q^\nu t, q t]$ together with
      $P(X((1-q)t) = 0)$ in $(qt, t]$ and divide by $\prod_{i=1}^{\nu-1} q^i (1-q)t$; as shown in
      `Papers.arxiv_2311_12634.basic1_missing_arrival_ratio`, that intermediate ratio evaluates to
      $[\nu]_q! / (\lambda q^{\binom{\nu}{2}} t^\nu)$, differing by $\lambda^{-1}$ from
-     `\label{orderunif}` whenever $\lambda \ne 1$.
+     Eq. (76) whenever $\lambda \ne 1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_12634
 
 open MeasureTheory ProbabilityTheory Filter
 
-open scoped ENNReal Topology
+open scoped ENNReal Topology ProbabilityTheory
 
 /-! ### Euler $q$-exponential and Heine Bernoulli increments -/
 
 section EulerQExpAndBernoulli
 
 /-- Euler's $q$-exponential $e_q(z) = ((1 - q) z; q)_\infty^{-1}$ over `ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qExp (q z : ℝ) : ℝ := (TauCeti.qPochhammerInf ((1 - q) * z) q)⁻¹
 
 /-- Unfolding identity for `ProbabilityTheory.qExp`. -/
@@ -213,6 +240,7 @@ theorem qExp_neg_mul_prod_range {q lam t : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) 
 
 /-- The Heine Bernoulli increment probability in $(q^{n+1} t, q^n t]$:
 $p_n = \frac{\lambda (1 - q) q^n t}{1 + \lambda (1 - q) q^n t}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def heineBernoulliProb (q lam t : ℝ) (n : ℕ) : ℝ :=
   lam * (1 - q) * q ^ n * t / (1 + lam * (1 - q) * q ^ n * t)
 
@@ -261,6 +289,7 @@ theorem heineBernoulliProb_add (q lam t : ℝ) (m j : ℕ) :
   ring
 
 /-- Bernoulli probability measure on `Bool` with parameter `p` on `true` and `1 - p` on `false`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bernoulliBoolMeasure (p : ℝ) : Measure Bool :=
   ENNReal.ofReal p • Measure.dirac true + ENNReal.ofReal (1 - p) • Measure.dirac false
 
@@ -305,6 +334,7 @@ private lemma isProbabilityMeasure_bernoulliBoolMeasure_heine {q lam t : ℝ} (h
 
 /-- Canonical infinite-product measure on `ℕ → Bool` for the Heine process with parameters
 $0 < q < 1$, $\lambda > 0$, and $t > 0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def heineProcessMeasure (q lam t : ℝ) : Measure (ℕ → Bool) :=
   Measure.infinitePi fun n ↦ bernoulliBoolMeasure (heineBernoulliProb q lam t n)
 
@@ -329,6 +359,7 @@ end EulerQExpAndBernoulli
 section CountingAndPMF
 
 /-- Set of geometric interval indices `n` at which an arrival occurs (`ω n = true`). -/
+@[expose, nolint defsWithUnderscore]
 def heineArrivalSet (ω : ℕ → Bool) : Set ℕ := {n : ℕ | ω n = true}
 
 /-- Unfolding identity for `ProbabilityTheory.heineArrivalSet`. -/
@@ -341,7 +372,7 @@ theorem mem_heineArrivalSet (ω : ℕ → Bool) (n : ℕ) : n ∈ heineArrivalSe
 
 /-- Arrival count $X(q^m t)$ in $(0, q^m t]$, given in `ℕ∞` by summing arrival indicators
 for indices $n \ge m$. -/
-noncomputable def heineGridCount (m : ℕ) (ω : ℕ → Bool) : ℕ∞ :=
+@[expose, nolint defsWithUnderscore] noncomputable def heineGridCount (m : ℕ) (ω : ℕ → Bool) : ℕ∞ :=
   ∑' n : ℕ, if m ≤ n ∧ ω n = true then 1 else 0
 
 /-- Unfolding identity for `ProbabilityTheory.heineGridCount`. -/
@@ -349,6 +380,7 @@ theorem heineGridCount_def (m : ℕ) (ω : ℕ → Bool) :
     heineGridCount m ω = ∑' n : ℕ, if m ≤ n ∧ ω n = true then 1 else 0 := rfl
 
 /-- Unit increment $X(q^m t) - X(q^{m+1} t)$ across the geometric interval $(q^{m+1} t, q^m t]$. -/
+@[expose, nolint defsWithUnderscore]
 def heineIncrement (m : ℕ) (ω : ℕ → Bool) : ℕ := if ω m = true then 1 else 0
 
 /-- Unfolding identity for `ProbabilityTheory.heineIncrement`. -/
@@ -547,169 +579,6 @@ theorem heineProcess_exact_finset_prob {q lam t : ℝ} (hq₀ : 0 < q) (hq₁ : 
   have heq := tendsto_nhds_unique htend_real (hpoch_lim.congr' (hevent.mono fun _ h ↦ h.symm))
   rw [heq]; ring
 
-private noncomputable def finsetCardConsEquiv (k : ℕ) :
-    ℕ × {S' : Finset ℕ // S'.card = k} ≃ {S : Finset ℕ // S.card = k + 1} := by
-  classical
-  refine
-    { toFun := fun ⟨m, S'⟩ ↦ ⟨insert m (S'.1.image (· + (m + 1))), ?_⟩
-      invFun := fun S ↦
-        let m := S.1.min' (Finset.card_pos.mp (by rw [S.2]; exact Nat.succ_pos k))
-        ⟨m, ⟨(S.1.erase m).image (· - (m + 1)), ?_⟩⟩
-      left_inv := ?_
-      right_inv := ?_ }
-  · have hm_not : m ∉ S'.1.image (· + (m + 1)) := by
-      simp only [Finset.mem_image, not_exists, not_and]
-      intro x _ hx; omega
-    have hinj : Function.Injective (· + (m + 1)) := fun a b h ↦ by
-      dsimp at h; omega
-    rw [Finset.card_insert_of_notMem hm_not, Finset.card_image_of_injective _ hinj, S'.2]
-  · set m := S.1.min' (Finset.card_pos.mp (by rw [S.2]; exact Nat.succ_pos k))
-    have hm_mem : m ∈ S.1 := Finset.min'_mem _ _
-    have hinjOn : Set.InjOn (· - (m + 1)) (S.1.erase m : Set ℕ) := by
-      intro a ha b hb hab
-      have ha' : m < a := lt_of_le_of_ne (Finset.min'_le _ _ (Finset.mem_of_mem_erase ha))
-        (Finset.ne_of_mem_erase ha).symm
-      have hb' : m < b := lt_of_le_of_ne (Finset.min'_le _ _ (Finset.mem_of_mem_erase hb))
-        (Finset.ne_of_mem_erase hb).symm
-      dsimp at hab
-      omega
-    rw [Finset.card_image_of_injOn hinjOn, Finset.card_erase_of_mem hm_mem, S.2]
-    exact Nat.add_sub_cancel k 1
-  · intro ⟨m, ⟨S', hS'⟩⟩
-    ext1
-    · dsimp
-      have hne : (insert m (S'.image (· + (m + 1)))).Nonempty := Finset.insert_nonempty _ _
-      refine le_antisymm (Finset.min'_le _ _ (Finset.mem_insert_self _ _))
-        (Finset.le_min' _ _ _ fun y hy ↦ ?_)
-      rcases Finset.mem_insert.mp hy with rfl | hy'
-      · exact le_rfl
-      · obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hy'
-        omega
-    · apply Subtype.ext
-      dsimp
-      have hm_not : m ∉ S'.image (· + (m + 1)) := by
-        simp only [Finset.mem_image, not_exists, not_and]
-        intro x _ hx; omega
-      have hne : (insert m (S'.image (· + (m + 1)))).Nonempty := Finset.insert_nonempty _ _
-      have hmin : (insert m (S'.image (· + (m + 1)))).min' hne = m := by
-        refine le_antisymm (Finset.min'_le _ _ (Finset.mem_insert_self _ _))
-          (Finset.le_min' _ _ _ fun y hy ↦ ?_)
-        rcases Finset.mem_insert.mp hy with rfl | hy'
-        · exact le_rfl
-        · obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hy'
-          omega
-      rw [hmin, Finset.erase_insert hm_not, Finset.image_image]
-      ext x
-      simp only [Finset.mem_image, Function.comp_apply]
-      exact ⟨fun ⟨y, hy, hxy⟩ ↦ by convert hy using 1; omega, fun hx ↦ ⟨x, hx, by omega⟩⟩
-  · intro ⟨S, hS⟩
-    apply Subtype.ext
-    dsimp
-    set m := S.min' (Finset.card_pos.mp (by rw [hS]; exact Nat.succ_pos k))
-    have hm_mem : m ∈ S := Finset.min'_mem _ _
-    rw [Finset.image_image]
-    ext y
-    simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_erase, Function.comp_apply]
-    constructor
-    · rintro (rfl | ⟨x, ⟨hxm, hxS⟩, rfl⟩)
-      · exact hm_mem
-      · have hxgt : m < x := lt_of_le_of_ne (Finset.min'_le _ _ hxS) hxm.symm
-        convert hxS using 1; omega
-    · intro hy
-      rcases eq_or_lt_of_le (Finset.min'_le _ _ hy) with hmy | hmy
-      · exact Or.inl hmy.symm
-      · exact Or.inr ⟨y, ⟨hmy.ne', hy⟩, by omega⟩
-
-private lemma finsetCardConsEquiv_sum (k : ℕ) (m : ℕ) (S' : {S' : Finset ℕ // S'.card = k}) :
-    (∑ n ∈ (finsetCardConsEquiv k (m, S')).1, n) =
-      (k + 1) * m + k + ∑ x ∈ S'.1, x := by
-  classical
-  have hm_not : m ∉ S'.1.image (· + (m + 1)) := by
-    simp only [Finset.mem_image, not_exists, not_and]
-    intro x _ hx; omega
-  have hinj : Function.Injective (· + (m + 1)) := fun a b h ↦ by
-    dsimp at h; omega
-  change (∑ n ∈ insert m (S'.1.image (· + (m + 1))), n) = _
-  rw [Finset.sum_insert hm_not, Finset.sum_image (fun a _ b _ h ↦ hinj h),
-    Finset.sum_add_distrib, Finset.sum_const, S'.2, smul_eq_mul]
-  ring
-
-/-- Summability of $q^{\sum_{n \in S} n}$ over all $k$-element subsets $S \subset \mathbb{N}$
-when $0 < q < 1$. -/
-theorem summable_finset_card_pow_sum {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) :
-    ∀ k : ℕ, Summable fun S : {S : Finset ℕ // S.card = k} ↦ q ^ (∑ n ∈ S.1, n)
-  | 0 => (summable_of_finite_alias : _)
-  | k + 1 => by
-    have ih := summable_finset_card_pow_sum hq₀ hq₁ k
-    rw [← (finsetCardConsEquiv k).summable_iff]
-    have hgeom : Summable fun m : ℕ ↦ ‖(q ^ (k + 1)) ^ m * q ^ k‖ := by
-      have hqk1 : ‖q ^ (k + 1)‖ < 1 := by
-        rw [norm_pow, Real.norm_of_nonneg hq₀.le]
-        exact pow_lt_one₀ hq₀.le hq₁ (Nat.succ_ne_zero k)
-      exact ((summable_geometric_of_lt_one (norm_nonneg _) hqk1).mul_right ‖q ^ k‖).congr
-        fun m ↦ by simp only [norm_mul, norm_pow]
-    have hih_norm : Summable fun S' : {S' : Finset ℕ // S'.card = k} ↦
-        ‖q ^ (∑ n ∈ S'.1, n)‖ :=
-      ih.congr fun S' ↦ (Real.norm_of_nonneg (pow_nonneg hq₀.le _)).symm
-    refine (summable_mul_of_summable_norm hgeom hih_norm).congr fun p ↦ ?_
-    dsimp only [Function.comp_apply]
-    rw [finsetCardConsEquiv_sum, pow_add q ((k + 1) * p.1 + k), pow_add q ((k + 1) * p.1) k,
-      pow_mul]
-where
-  summable_of_finite_alias :
-      Summable fun S : {S : Finset ℕ // S.card = 0} ↦ q ^ (∑ n ∈ S.1, n) := by
-    have : Finite {S : Finset ℕ // S.card = 0} := by
-      refine Finite.of_equiv Unit ⟨fun _ ↦ ⟨∅, rfl⟩, fun _ ↦ (), fun _ ↦ rfl, ?_⟩
-      intro ⟨S, hS⟩; exact Subtype.ext (Finset.card_eq_zero.mp hS).symm
-    exact Summable.of_finite
-
-/-- Exact generating sum over $k$-element subsets of $\mathbb{N}$:
-$\sum_{|S| = k} q^{\sum_{n \in S} n} = \frac{q^{\binom{k}{2}}}{(1 - q)^k [k]_q!}$
-for $0 < q < 1$ and $k \in \mathbb{N}$. -/
-theorem tsum_finset_card_pow_sum {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) :
-    ∀ k : ℕ,
-      (∑' S : {S : Finset ℕ // S.card = k}, q ^ (∑ n ∈ S.1, n)) =
-        q ^ (k.choose 2) / ((1 - q) ^ k * QAnalogue.qFactorial q k)
-  | 0 => by
-    rw [tsum_eq_single (⟨∅, rfl⟩ : {S : Finset ℕ // S.card = 0})
-      fun ⟨S, hS⟩ hne ↦ absurd (Subtype.ext (Finset.card_eq_zero.mp hS)) hne]
-    simp
-  | k + 1 => by
-    have ih := tsum_finset_card_pow_sum hq₀ hq₁ k
-    rw [← (finsetCardConsEquiv k).tsum_eq]
-    have hgeom_val : Summable fun m : ℕ ↦ (q ^ (k + 1)) ^ m * q ^ k := by
-      have hqk1 : 0 ≤ q ^ (k + 1) := pow_nonneg hq₀.le _
-      have hqk1_lt : q ^ (k + 1) < 1 := pow_lt_one₀ hq₀.le hq₁ (Nat.succ_ne_zero k)
-      exact (summable_geometric_of_lt_one hqk1 hqk1_lt).mul_right (q ^ k)
-    have hgeom_norm : Summable fun m : ℕ ↦ ‖(q ^ (k + 1)) ^ m * q ^ k‖ :=
-      hgeom_val.congr fun m ↦ (Real.norm_of_nonneg (by positivity)).symm
-    have hih_norm : Summable fun S' : {S' : Finset ℕ // S'.card = k} ↦
-        ‖q ^ (∑ n ∈ S'.1, n)‖ :=
-      (summable_finset_card_pow_sum hq₀ hq₁ k).congr fun S' ↦
-        (Real.norm_of_nonneg (pow_nonneg hq₀.le _)).symm
-    have hprod := tsum_mul_tsum_of_summable_norm hgeom_norm hih_norm
-    have hcongr : (∑' p : ℕ × {S' : Finset ℕ // S'.card = k},
-        q ^ (∑ n ∈ (finsetCardConsEquiv k p).1, n)) =
-        ∑' p : ℕ × {S' : Finset ℕ // S'.card = k},
-          ((q ^ (k + 1)) ^ p.1 * q ^ k) * q ^ (∑ n ∈ p.2.1, n) := by
-      refine tsum_congr fun p ↦ ?_
-      rw [finsetCardConsEquiv_sum, pow_add q ((k + 1) * p.1 + k), pow_add q ((k + 1) * p.1) k,
-        pow_mul]
-    rw [hcongr, ← hprod, tsum_mul_right,
-      tsum_geometric_of_lt_one (pow_nonneg hq₀.le _) (pow_lt_one₀ hq₀.le hq₁ (Nat.succ_ne_zero k)),
-      ih]
-    have h1q : 1 - q ≠ 0 := (sub_pos.mpr hq₁).ne'
-    have hfac : QAnalogue.qFactorial q k ≠ 0 := (QCalculus.qFactorial_pos hq₀.le k).ne'
-    have h1qk : 1 - q ^ (k + 1) ≠ 0 :=
-      (sub_pos.mpr (pow_lt_one₀ hq₀.le hq₁ (Nat.succ_ne_zero k))).ne'
-    have hch : (k + 1).choose 2 = k.choose 2 + k := by
-      rw [Nat.choose_succ_succ' k 1, Nat.choose_one_right, add_comm]
-    rw [QAnalogue.qFactorial_succ, pow_succ (1 - q) k, hch, pow_add]
-    have hstep : (1 - q) ^ k * (1 - q) * (QAnalogue.qFactorial q k * QAnalogue.qInt q (k + 1)) =
-        ((1 - q) * QAnalogue.qInt q (k + 1)) * ((1 - q) ^ k * QAnalogue.qFactorial q k) := by ring
-    rw [hstep, QAnalogue.one_sub_mul_qInt]
-    field_simp
-
 private lemma heineGridCount_zero_eq_coe_iff (ω : ℕ → Bool) (k : ℕ) :
     heineGridCount 0 ω = (k : ℕ∞) ↔
       ∃ S : {S : Finset ℕ // S.card = k}, ∀ n : ℕ, ω n = decide (n ∈ S.1) := by
@@ -888,6 +757,109 @@ theorem heineProcess_count_grid_pmf {q lam t : ℝ} (hq₀ : 0 < q) (hq₁ : q <
   rw [hmap_real]
   exact heineProcess_count_pmf hq₀ hq₁ hlam (mul_pos (pow_pos hq₀ m) ht) k
 
+/-- Impossibility of a continuous-time Heine process (`Vamvakari.tex` Definition 2.1, lines
+184--208): for any $0 < q < 1$ and $\lambda > 0$, there is no probability space $(\Omega, P)$ and
+nondecreasing $\mathbb{N}$-valued process $\{X(t), t > 0\}$ with independent increments on
+consecutive intervals $(a, b], (b, c]$ satisfying
+$P(X(t) - X(qt) = 1) = \frac{\lambda (1 - q) t}{1 + \lambda (1 - q) t}$ and
+$P(X(t) - X(qt) = 0) = \frac{1}{1 + \lambda (1 - q) t}$ for all $t > 0$. -/
+theorem heineContinuousTime_impossible {q lam : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) (hlam : 0 < lam)
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℝ → Ω → ℕ}
+    (hX_meas : ∀ t > 0, Measurable (X t))
+    (hX_mono : ∀ ⦃a b : ℝ⦄, 0 < a → a ≤ b → ∀ ω, X a ω ≤ X b ω)
+    (hX_indep : ∀ ⦃a b c : ℝ⦄, 0 < a → a < b → b < c →
+      IndepFun (fun ω ↦ X b ω - X a ω) (fun ω ↦ X c ω - X b ω) P)
+    (hX_one : ∀ t > 0,
+      P.real {ω | X t ω - X (q * t) ω = 1} = lam * (1 - q) * t / (1 + lam * (1 - q) * t))
+    (hX_zero : ∀ t > 0,
+      P.real {ω | X t ω - X (q * t) ω = 0} = 1 / (1 + lam * (1 - q) * t)) :
+    False := by
+  have h1q : 0 < 1 - q := sub_pos.mpr hq₁
+  have hdich : ∀ {t u : ℝ}, 0 < t → q * t < u → u < t →
+      (∀ᵐ ω ∂P, X u ω - X (q * t) ω = 0) ∨ (∀ᵐ ω ∂P, X t ω - X u ω = 0) := by
+    intro t u ht hqu hut
+    have hqt_pos : 0 < q * t := mul_pos hq₀ ht
+    have hu_pos : 0 < u := hqt_pos.trans hqu
+    let D : Ω → ℕ := fun ω ↦ X t ω - X (q * t) ω
+    have hDm : Measurable D := (hX_meas t ht).sub (hX_meas (q * t) hqt_pos)
+    have hdisj : Disjoint {ω | D ω = 0} {ω | D ω = 1} :=
+      Set.disjoint_left.mpr fun ω h0 h1 ↦ by simp_all
+    have hu : {ω | D ω ≤ 1} = {ω | D ω = 0} ∪ {ω | D ω = 1} := by ext ω; simp; omega
+    have hsum1 : P.real {ω | D ω ≤ 1} = 1 := by
+      rw [hu, measureReal_union hdisj (hDm (measurableSet_singleton 1)), hX_zero t ht, hX_one t ht]
+      have hden : 1 + lam * (1 - q) * t ≠ 0 := by positivity
+      field_simp [hden]
+    have hge2 : P {ω | 2 ≤ D ω} = 0 := by
+      have hc : {ω | 2 ≤ D ω} = {ω | D ω ≤ 1}ᶜ := by ext ω; simp; omega
+      have hm1 : MeasurableSet {ω | D ω ≤ 1} := hDm measurableSet_Iic
+      have h0 : P.real {ω | 2 ≤ D ω} = 0 := by
+        rw [hc, measureReal_compl hm1, measureReal_def, measure_univ, ENNReal.toReal_one, hsum1,
+          sub_self]
+      exact (measureReal_eq_zero_iff (measure_ne_top P _)).mp h0
+    let f : Ω → ℕ := fun ω ↦ X u ω - X (q * t) ω
+    let g : Ω → ℕ := fun ω ↦ X t ω - X u ω
+    have hsub : f ⁻¹' Set.Ici 1 ∩ g ⁻¹' Set.Ici 1 ⊆ {ω | 2 ≤ D ω} := fun ω ⟨hf, hg⟩ ↦ by
+      have := hX_mono hqt_pos hqu.le ω; have := hX_mono hu_pos hut.le ω
+      simp only [Set.mem_preimage, Set.mem_Ici, f, g, Set.mem_ofPred_eq, D] at *; omega
+    have hind := (hX_indep hqt_pos hqu hut).measure_inter_preimage_eq_mul
+      (Set.Ici 1) (Set.Ici 1) measurableSet_Ici measurableSet_Ici
+    rw [measure_mono_null hsub hge2] at hind
+    rcases mul_eq_zero.mp hind.symm with hf0 | hg0
+    · left; rw [ae_iff]; convert hf0 using 2; ext ω; simp; omega
+    · right; rw [ae_iff]; convert hg0 using 2; ext ω; simp; omega
+  let s : ℝ := (1 + q) / 2
+  have hqs : q < s := by dsimp [s]; linarith
+  have hs1 : s < 1 := by dsimp [s]; linarith
+  have hs_pos : 0 < s := hq₀.trans hqs
+  have hqqs : q * q < q * s := mul_lt_mul_of_pos_left hqs hq₀
+  have hqsq : q * s < q := mul_lt_of_lt_one_right hq₀ hs1
+  have hqs_pos : 0 < q * s := mul_pos hq₀ hs_pos
+  have hqq_pos : 0 < q * q := mul_pos hq₀ hq₀
+  have hp_inj : ∀ {a b : ℝ}, 0 < a → 0 < b →
+      P.real {ω | X a ω - X (q * a) ω = 1} = P.real {ω | X b ω - X (q * b) ω = 1} → a = b := by
+    intro a b ha hb heq
+    rw [hX_one a ha, hX_one b hb] at heq
+    have hda : 1 + lam * (1 - q) * a ≠ 0 := by positivity
+    have hdb : 1 + lam * (1 - q) * b ≠ 0 := by positivity
+    rw [div_eq_div_iff hda hdb] at heq
+    have hmul : lam * (1 - q) * (a - b) = 0 := by linarith
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left (mul_ne_zero hlam.ne' h1q.ne'))
+  have hzero_lt_one : ∀ {a : ℝ}, 0 < a → (∀ᵐ ω ∂P, X a ω - X (q * a) ω = 0) → False := by
+    intro a ha hae
+    have hden : 0 < 1 + lam * (1 - q) * a := by positivity
+    have hm0 : MeasurableSet {ω | X a ω - X (q * a) ω = 0} :=
+      ((hX_meas a ha).sub (hX_meas (q * a) (mul_pos hq₀ ha))) (measurableSet_singleton 0)
+    have h0 : P.real {ω | X a ω - X (q * a) ω = 0}ᶜ = 0 := by
+      rw [show {ω | X a ω - X (q * a) ω = 0}ᶜ = {ω | X a ω - X (q * a) ω ≠ 0} from rfl,
+        measureReal_def, ae_iff.mp hae, ENNReal.toReal_zero]
+    rw [measureReal_compl hm0, measureReal_def, measure_univ, ENNReal.toReal_one,
+      hX_zero a ha] at h0
+    have heq : 1 = 1 + lam * (1 - q) * a := (div_eq_one_iff_eq hden.ne').mp (by linarith)
+    linarith [mul_pos (mul_pos hlam h1q) ha]
+  have hcase_sq : (∀ᵐ ω ∂P, X s ω - X q ω = 0) → False := by
+    intro hsq
+    rcases hdich hq₀ hqqs hqsq with hqsqq | hqqs'
+    · refine hqs.ne (hp_inj hq₀ hs_pos (measureReal_congr ?_))
+      filter_upwards [hsq, hqsqq] with ω h1 h2
+      have m1 := hX_mono hqq_pos hqqs.le ω; have m2 := hX_mono hqs_pos hqsq.le ω
+      have m3 := hX_mono hq₀ hqs.le ω
+      have heq : X q ω - X (q * q) ω = X s ω - X (q * s) ω := by omega
+      simp [heq]
+    · refine hzero_lt_one hs_pos ?_
+      filter_upwards [hsq, hqqs'] with ω h1 h2
+      have m1 := hX_mono hqs_pos hqsq.le ω; have m2 := hX_mono hq₀ hqs.le ω; omega
+  rcases hdich zero_lt_one (by simpa using hqs) hs1 with hsq | h1s
+  · exact hcase_sq (by simpa only [mul_one] using hsq)
+  · rcases hdich hs_pos hqsq hqs with hqqs' | hsq
+    · refine hs1.ne (hp_inj hs_pos zero_lt_one (measureReal_congr ?_))
+      filter_upwards [h1s, hqqs'] with ω h1 h2
+      have m1 := hX_mono hqs_pos hqsq.le ω; have m2 := hX_mono hq₀ hqs.le ω
+      have m3 := hX_mono hs_pos hs1.le ω
+      have heq : X s ω - X (q * s) ω = X 1 ω - X (q * 1) ω := by rw [mul_one]; omega
+      simp [heq]
+    · exact hcase_sq hsq
+
 end CountingAndPMF
 
 /-! ### Waiting times and conditional joint $q$-density -/
@@ -897,6 +869,7 @@ section WaitingTimesAndBasic1
 /-- The $k$-th waiting time $T_{k+1}$ (0-indexed) of the Heine process: when the arrival index set
 is finite with at least `k + 1` elements, it takes the `k`-th largest arrival index `n` (smallest
 waiting time $t q^n$); otherwise `0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def heineWaitingTime (q t : ℝ) (k : ℕ) (ω : ℕ → Bool) : ℝ := by
   classical
   exact if h : (heineArrivalSet ω).Finite then
@@ -1161,7 +1134,7 @@ theorem heineWaitingTimes_cond_prob {q lam t : ℝ} (hq₀ : 0 < q) (hq₁ : q <
   rw [hprod, show lam * (1 - q) * t = (1 - q) * (lam * t) by ring, mul_pow]
   field_simp
 
-/-- Conditional joint $q$-density (`\label{orderunif}` in `\label{basic1}`): dividing the
+/-- Conditional joint $q$-density (Eq. (76) in Theorem 3.12): dividing the
 conditional probability in `ProbabilityTheory.heineWaitingTimes_cond_prob` by the grid cell
 volume $\prod_{i=0}^{\nu-1} (1 - q) t_i$ yields $[\nu]_q! / (q^{\binom{\nu}{2}} t^\nu)$,
 independent of $\lambda$ and of the choice of strictly decreasing grid indices `n`. -/
@@ -1202,6 +1175,198 @@ theorem heineWaitingTimes_cond_qDensity_adjacent {q lam t : ℝ} (hq₀ : 0 < q)
     dsimp; omega
   exact heineWaitingTimes_cond_qDensity hq₀ hq₁ hlam ht hn
 
+/-- The conditional measure `heineProcessMeasure q lam t[| {ω | heineGridCount 0 ω = (ν : ℕ∞)}]`
+is a probability measure for all `0 < q < 1`, `0 < lam`, `0 < t`, and `ν : ℕ`. -/
+theorem heineWaitingTimes_cond_isProbabilityMeasure {q lam t : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1)
+    (hlam : 0 < lam) (ht : 0 < t) (ν : ℕ) :
+    IsProbabilityMeasure
+      ((heineProcessMeasure q lam t)[| {ω | heineGridCount 0 ω = (ν : ℕ∞)}]) := by
+  have hprob := isProbabilityMeasure_heineProcessMeasure hq₀ hq₁ hlam ht
+  have hne_real :
+      (heineProcessMeasure q lam t).real {ω | heineGridCount 0 ω = (ν : ℕ∞)} ≠ 0 := by
+    rw [heineProcess_count_pmf hq₀ hq₁ hlam ht ν]
+    have heq : 0 < qExp q (-(lam * t)) := qExp_neg_pos hq₀ hq₁ hlam ht
+    have hfac : 0 < QAnalogue.qFactorial q ν := QCalculus.qFactorial_pos hq₀.le ν
+    positivity
+  have hne : heineProcessMeasure q lam t {ω | heineGridCount 0 ω = (ν : ℕ∞)} ≠ 0 := by
+    intro h0
+    apply hne_real
+    simp [measureReal_def, h0]
+  exact cond_isProbabilityMeasure hne
+
+/-- Packaging the conditional Heine waiting times given `X(t) = ν` as a multivariate
+$q$-continuous random vector with density `qUniformJointOrderClosedQDensity q t ν`
+(`Vamvakari.tex` Corollary 3.11 and Theorem 3.12). -/
+theorem heineWaitingTimes_cond_isMultivariateQContinuousOn {q lam t : ℝ} (hq₀ : 0 < q)
+    (hq₁ : q < 1) (hlam : 0 < lam) (ht : 0 < t) (ν : ℕ) :
+    IsMultivariateQContinuousOn q t
+      ((heineProcessMeasure q lam t)[| {ω | heineGridCount 0 ω = (ν : ℕ∞)}])
+      (fun i : Fin ν ↦ heineWaitingTime q t i.1)
+      (qUniformJointOrderClosedQDensity q t ν) := by
+  classical
+  let μ := heineProcessMeasure q lam t
+  let B : Set (ℕ → Bool) := {ω | heineGridCount 0 ω = (ν : ℕ∞)}
+  let P := μ[| B]
+  let T : Fin ν → (ℕ → Bool) → ℝ := fun i ω ↦ heineWaitingTime q t i.1 ω
+  have hμprob : IsProbabilityMeasure μ := isProbabilityMeasure_heineProcessMeasure hq₀ hq₁ hlam ht
+  have hPprob : IsProbabilityMeasure P :=
+    heineWaitingTimes_cond_isProbabilityMeasure hq₀ hq₁ hlam ht ν
+  have hBmeas : MeasurableSet B := measurableSet_heineGridCount_zero_eq ν
+  have hTm : AEMeasurable (fun ω i ↦ T i ω) P :=
+    (measurable_pi_iff.mpr fun i : Fin ν ↦ measurable_heineWaitingTime q t i.1).aemeasurable
+  have hgrid_anti_iff : ∀ n : Fin ν → ℕ,
+      (fun i ↦ t * q ^ (n i)) ∈ qorderedClosedSet q t ν ↔ StrictAnti n := by
+    intro n
+    rw [qorderedClosedSet_def]
+    constructor
+    · rintro ⟨_, hstep⟩ i j hij
+      have hsucc : ∀ (a b : ℕ) (hab : a < b) (hb : b < ν),
+          n ⟨b, hb⟩ < n ⟨a, Nat.lt_trans hab hb⟩ := by
+        intro a b hab hb
+        induction b, hab using Nat.le_induction with
+        | base =>
+          have hst := hstep ⟨a, by omega⟩ hb
+          have hpos : 0 < t * q ^ (n ⟨a + 1, hb⟩) := mul_pos ht (pow_pos hq₀ _)
+          have hlt' : t * q ^ (n ⟨a, Nat.lt_trans (Nat.lt_succ_self a) hb⟩) <
+              t * q ^ (n ⟨a + 1, hb⟩) :=
+            hst.trans_lt (mul_lt_of_lt_one_left hpos hq₁)
+          exact (pow_right_strictAnti₀ hq₀ hq₁).lt_iff_gt.mp ((mul_lt_mul_iff_right₀ ht).mp hlt')
+        | succ m hm ih =>
+          have hst := hstep ⟨m, by omega⟩ hb
+          have hpos : 0 < t * q ^ (n ⟨m + 1, hb⟩) := mul_pos ht (pow_pos hq₀ _)
+          have hlt' : t * q ^ (n ⟨m, by omega⟩) < t * q ^ (n ⟨m + 1, hb⟩) :=
+            hst.trans_lt (mul_lt_of_lt_one_left hpos hq₁)
+          exact ((pow_right_strictAnti₀ hq₀ hq₁).lt_iff_gt.mp
+            ((mul_lt_mul_iff_right₀ ht).mp hlt')).trans (ih (by omega))
+      exact hsucc i.1 j.1 hij j.2
+    · intro hn
+      refine ⟨fun i ↦ ⟨mul_pos ht (pow_pos hq₀ _),
+          mul_le_of_le_one_right ht.le (pow_le_one₀ hq₀.le hq₁.le)⟩, fun i hi ↦ ?_⟩
+      have hni : n ⟨i.1 + 1, hi⟩ + 1 ≤ n i := hn (Fin.mk_lt_mk.mpr (Nat.lt_succ_self i.1))
+      have hpow : q ^ (n i) ≤ q ^ (n ⟨i.1 + 1, hi⟩ + 1) :=
+        (pow_right_strictAnti₀ hq₀ hq₁).antitone hni
+      calc t * q ^ (n i) ≤ t * q ^ (n ⟨i.1 + 1, hi⟩ + 1) :=
+            mul_le_mul_of_nonneg_left hpow ht.le
+        _ = q * (t * q ^ (n ⟨i.1 + 1, hi⟩)) := by rw [pow_succ']; ring
+  have hsupp : (P.map fun ω i ↦ T i ω)
+      (Set.range fun n : Fin ν → ℕ ↦ fun i ↦ t * q ^ (n i))ᶜ = 0 := by
+    rw [Measure.map_apply_of_aemeasurable hTm (Set.countable_range _).measurableSet.compl]
+    have hpre_disj :
+        Disjoint ((fun ω i ↦ T i ω) ⁻¹' (Set.range fun n : Fin ν → ℕ ↦ fun i ↦ t * q ^ (n i))ᶜ)
+          B := by
+      rw [Set.disjoint_left]
+      intro ω hω hBmem
+      apply hω
+      obtain ⟨n, _, hn_eq⟩ := heineWaiting_mem_range_strictAnti q t hBmem
+      exact ⟨n, funext fun i ↦ (hn_eq i).symm⟩
+    simp only [P, ProbabilityTheory.cond, smul_apply, smul_eq_mul]
+    rw [Measure.restrict_apply₀' hBmeas.nullMeasurableSet, hpre_disj.inter_eq, measure_empty,
+      mul_zero]
+  refine isMultivariateQContinuousOn_of_singleton_grid hq₀ hq₁ ht hTm hsupp
+    (fun _ ↦ qUniformJointOrderClosedQDensity_nonneg hq₀.le ht.le ν _) (fun n ↦ ?_)
+  · by_cases hn : StrictAnti n
+    · have hmem : (fun i ↦ t * q ^ (n i)) ∈ qorderedClosedSet q t ν :=
+        (hgrid_anti_iff n).mpr hn
+      have hcond_real : P.real {ω | ∀ i : Fin ν, T i ω = t * q ^ (n i)} =
+          μ.real ({ω | ∀ i : Fin ν, T i ω = t * q ^ (n i)} ∩ B) / μ.real B := by
+        dsimp only [P]
+        rw [measureReal_def, ProbabilityTheory.cond, smul_apply, smul_eq_mul,
+          Measure.restrict_apply₀' hBmeas.nullMeasurableSet, ENNReal.toReal_mul,
+          ENNReal.toReal_inv, ← measureReal_def, ← measureReal_def, div_eq_mul_inv, mul_comm]
+      have hinter_eq : {ω | ∀ i : Fin ν, T i ω = t * q ^ (n i)} ∩ B =
+          {ω | heineGridCount 0 ω = (ν : ℕ∞) ∧
+            ∀ i : Fin ν, q * (t * q ^ (n i)) < heineWaitingTime q t i.1 ω ∧
+              heineWaitingTime q t i.1 ω ≤ t * q ^ (n i)} := by
+        rw [heineWaiting_event_eq hq₀ hq₁ ht hn, ← heineWaiting_eq_grid_event hq₀ hq₁ ht hn]
+        ext ω
+        simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, B, T, and_comm]
+      rw [hcond_real, hinter_eq, heineWaitingTimes_cond_prob hq₀ hq₁ hlam ht hn,
+        qUniformJointOrderClosedQDensity_of_mem hmem]
+      have hprod_eq : (∏ i : Fin ν, (1 - q) * (t * q ^ (n i))) =
+          ∏ i : Fin ν, (1 - q) * t * q ^ (n i) :=
+        Finset.prod_congr rfl fun i _ ↦ by ring
+      rw [hprod_eq, mul_comm]
+    · have hinter_empty : {ω | ∀ i : Fin ν, T i ω = t * q ^ (n i)} ∩ B = ∅ := by
+        ext ω
+        simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false,
+          not_and, B, T]
+        intro hT hBmem
+        obtain ⟨n', hn'_anti, hT'⟩ := heineWaiting_mem_range_strictAnti q t hBmem
+        have hn_eq : n = n' := funext fun i ↦ by
+          have hpow : t * q ^ (n i) = t * q ^ (n' i) := (hT i).symm.trans (hT' i)
+          exact (pow_right_strictAnti₀ hq₀ hq₁).injective ((mul_right_injective₀ ht.ne') hpow)
+        exact hn (hn_eq ▸ hn'_anti)
+      have hP0 : P.real {ω | ∀ i : Fin ν, T i ω = t * q ^ (n i)} = 0 := by
+        dsimp only [P]
+        rw [measureReal_def, ProbabilityTheory.cond, smul_apply, smul_eq_mul,
+          Measure.restrict_apply₀' hBmeas.nullMeasurableSet, hinter_empty, measure_empty, mul_zero,
+          ENNReal.toReal_zero]
+      have hnot_mem : (fun i ↦ t * q ^ (n i)) ∉ qorderedClosedSet q t ν := by
+        rwa [hgrid_anti_iff]
+      change P.real {ω | ∀ i : Fin ν, T i ω = t * q ^ (n i)} = _
+      rw [hP0, qUniformJointOrderClosedQDensity_of_notMem hnot_mem, mul_zero]
+
+/-- Conditional $k$-th waiting time marginal law given `X(t) = ν`: matches
+`qUniformOrderQDensity q t ν k` (`Vamvakari.tex` Theorems 3.3 and 3.12). -/
+theorem heineWaitingTimes_cond_isQContinuousOn_order {q lam t : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1)
+    (hlam : 0 < lam) (ht : 0 < t) {ν k : ℕ} (hk1 : 1 ≤ k) (hkν : k ≤ ν) :
+    IsQContinuousOn q t
+      ((heineProcessMeasure q lam t)[| {ω | heineGridCount 0 ω = (ν : ℕ∞)}])
+      (heineWaitingTime q t (k - 1))
+      (qUniformOrderQDensity q t ν k) := by
+  have := heineWaitingTimes_cond_isProbabilityMeasure hq₀ hq₁ hlam ht ν
+  exact IsMultivariateQContinuousOn.qUniformJointOrder_isQContinuousOn_order
+    (heineWaitingTimes_cond_isMultivariateQContinuousOn hq₀ hq₁ hlam ht ν) hq₀ hq₁ ht hk1 hkν
+
+/-- Conditional largest waiting time marginal law given `X(t) = ν`: matches
+`qUniformMaxQDensity q t ν` (`Vamvakari.tex` Eq. (42) and Theorem 3.12). -/
+theorem heineWaitingTimes_cond_isQContinuousOn_max {q lam t : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1)
+    (hlam : 0 < lam) (ht : 0 < t) {ν : ℕ} (hν : 1 ≤ ν) :
+    IsQContinuousOn q t
+      ((heineProcessMeasure q lam t)[| {ω | heineGridCount 0 ω = (ν : ℕ∞)}])
+      (heineWaitingTime q t (ν - 1))
+      (qUniformMaxQDensity q t ν) := by
+  have := heineWaitingTimes_cond_isProbabilityMeasure hq₀ hq₁ hlam ht ν
+  exact IsMultivariateQContinuousOn.qUniformJointOrder_isQContinuousOn_max
+    (heineWaitingTimes_cond_isMultivariateQContinuousOn hq₀ hq₁ hlam ht ν) hq₀ hq₁ ht hν
+
+/-- Conditional smallest waiting time marginal law given `X(t) = ν`: matches
+`qUniformMinQDensity q t ν` (`Vamvakari.tex` Eq. (44) and Theorem 3.12). -/
+theorem heineWaitingTimes_cond_isQContinuousOn_min {q lam t : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1)
+    (hlam : 0 < lam) (ht : 0 < t) {ν : ℕ} (hν : 1 ≤ ν) :
+    IsQContinuousOn q t
+      ((heineProcessMeasure q lam t)[| {ω | heineGridCount 0 ω = (ν : ℕ∞)}])
+      (heineWaitingTime q t 0)
+      (qUniformMinQDensity q t ν) := by
+  have := heineWaitingTimes_cond_isProbabilityMeasure hq₀ hq₁ hlam ht ν
+  exact IsMultivariateQContinuousOn.qUniformJointOrder_isQContinuousOn_min
+    (heineWaitingTimes_cond_isMultivariateQContinuousOn hq₀ hq₁ hlam ht ν) hq₀ hq₁ ht hν
+
+/-- Conditional bivariate extreme waiting-time law `(T₁, T_ν)` given `X(t) = ν`: matches
+`qUniformMinMaxSupportQDensity q t ν` (`Vamvakari.tex` Theorems 3.6 and 3.12). -/
+theorem heineWaitingTimes_cond_isMultivariateQContinuousOn_minMax {q lam t : ℝ} (hq₀ : 0 < q)
+    (hq₁ : q < 1) (hlam : 0 < lam) (ht : 0 < t) {ν : ℕ} (hν : 2 ≤ ν) :
+    IsMultivariateQContinuousOn q t
+      ((heineProcessMeasure q lam t)[| {ω | heineGridCount 0 ω = (ν : ℕ∞)}])
+      ![heineWaitingTime q t 0, heineWaitingTime q t (ν - 1)]
+      (qUniformMinMaxSupportQDensity q t ν) := by
+  have := heineWaitingTimes_cond_isProbabilityMeasure hq₀ hq₁ hlam ht ν
+  exact IsMultivariateQContinuousOn.qUniformJointOrder_isMultivariateQContinuousOn_minMax
+    (heineWaitingTimes_cond_isMultivariateQContinuousOn hq₀ hq₁ hlam ht ν) hq₀ hq₁ ht hν
+
+/-- Conditional bivariate `(k, r)`-th waiting-time law `(T_k, T_r)` given `X(t) = ν`: matches
+`qUniformKRSupportQDensity q t ν k r` (`Vamvakari.tex` Theorems 3.8 and 3.12). -/
+theorem heineWaitingTimes_cond_isMultivariateQContinuousOn_kr {q lam t : ℝ} (hq₀ : 0 < q)
+    (hq₁ : q < 1) (hlam : 0 < lam) (ht : 0 < t) {ν k r : ℕ} (hk1 : 1 ≤ k) (hkr : k < r)
+    (hrν : r ≤ ν) :
+    IsMultivariateQContinuousOn q t
+      ((heineProcessMeasure q lam t)[| {ω | heineGridCount 0 ω = (ν : ℕ∞)}])
+      ![heineWaitingTime q t (k - 1), heineWaitingTime q t (r - 1)]
+      (qUniformKRSupportQDensity q t ν k r) := by
+  have := heineWaitingTimes_cond_isProbabilityMeasure hq₀ hq₁ hlam ht ν
+  exact IsMultivariateQContinuousOn.qUniformJointOrder_isMultivariateQContinuousOn_kr
+    (heineWaitingTimes_cond_isMultivariateQContinuousOn hq₀ hq₁ hlam ht ν) hq₀ hq₁ ht hk1 hkr hrν
+
 private lemma sum_Ico_one_id (ν : ℕ) : ∑ i ∈ Finset.Ico 1 ν, i = ν.choose 2 := by
   rcases eq_or_lt_of_le (Nat.zero_le ν) with rfl | hν
   · simp
@@ -1210,7 +1375,7 @@ private lemma sum_Ico_one_id (ν : ℕ) : ∑ i ∈ Finset.Ico 1 ν, i = ν.choo
     rw [← hsplit, Nat.choose_two_right]
 
 /-- Exact algebraic evaluation of the $(\nu - 1)$-arrival proof-step ratio in `Vamvakari.tex`
-(lines 1048–1054 of `\label{basic1}`): omitting the arrival in $(qt, t]$ and dividing by
+(lines 1048–1054 of Theorem 3.12): omitting the arrival in $(qt, t]$ and dividing by
 $\prod_{i=1}^{\nu-1} (1 - q) q^i t$ produces
 $\frac{[\nu]_q!}{\lambda q^{\binom{\nu}{2}} t^\nu}$. -/
 theorem basic1_missing_arrival_ratio {q lam t : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) (hlam : 0 < lam)

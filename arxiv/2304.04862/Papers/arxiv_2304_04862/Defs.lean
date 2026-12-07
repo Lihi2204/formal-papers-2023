@@ -711,7 +711,7 @@ private lemma dotProduct_shifted_sq_auxFunction {NBar N K : ℕ}
   rw [Finset.sum_congr rfl fun m₂ _ ↦ hinner m₂]
   simp
 
-/-- Spectral diagonalization of the regularization functional (eq. (17)): when
+/-- Spectral diagonalization of the regularization functional (eq. (14)): when
 $\bm{\phi}^{(1)}, \dots, \bm{\phi}^{(K)}$ are orthonormal eigenvectors of a symmetric graph
 Laplacian $\bm{L}$ with eigenvalues $\lambda_1, \dots, \lambda_K$ and $\tau \ne 0$,
 $$\mathsf{J}_{\mathrm{reg}}(\bm{\alpha}) = \frac{1}{K N} \sum_{j=1}^{N} \sum_{m=1}^{K}

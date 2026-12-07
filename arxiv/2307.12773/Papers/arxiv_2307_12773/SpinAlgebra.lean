@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Heson, Shannon Starr, Jacob Thornton,
    "Violation of Ferromagnetic Ordering of Energy Levels in Spin Rings for the Singlet",
-   arXiv:2307.12773 (v1), https://arxiv.org/abs/2307.12773. Original paper copyright (c) 2023
+   arXiv:2307.12773 (v5), https://arxiv.org/abs/2307.12773. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 # Spin-1/2 Operators, Total Spin, and Casimir Algebra
 
 This module formalizes the single-site spin-$1/2$ operators, total spin operators, and total
-spin Casimir operator from Section 1 of Heson, Starr, and Thornton (`arXiv:2307.12773v1`), on the
+spin Casimir operator from Section 1 of Heson, Starr, and Thornton (`arXiv:2307.12773v5`), on the
 canonical multi-qubit Hilbert space
 `QuantumInformation.QubitSpace L = EuclideanSpace ℂ (Fin L → Bool)`.
 

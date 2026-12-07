@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etienne Granet, "Wavelet representation of
-   hardcore bosons", arXiv:2303.17494 (v1), https://arxiv.org/abs/2303.17494, DOI:
+   hardcore bosons", arXiv:2303.17494 (v2), https://arxiv.org/abs/2303.17494, DOI:
    https://doi.org/10.1088/1742-5468/ad082c. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Many-Body Wavefunctions and Overlap Determinant (Lemma 1)
 
 Formalizes the many-body hardcore-boson wavefunctions and Lemma 1 of Etienne
-Granet, *"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v1`, under standard Lean
+Granet, *"Wavelet representation of hardcore bosons"*, `arXiv:2303.17494v2`, under standard Lean
 axioms:
 
 1. **Symmetry and orthonormality**: bosonic permutation symmetry `eigenstateWave_comp_perm` and
@@ -33,7 +33,7 @@ axioms:
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2303.17494v1`):
+In `main.tex` (`arXiv:2303.17494v2`):
 * `\label{chi}` (L234) and `\label{chiwavelet}` (L263): `eigenstateWave_comp_perm`,
   `bosonInner_eigenstateWave`, `bosonInner_waveletStateWave`.
 * Lemma 1 `\label{overlap}` (L399–L459): `bosonInner_eigenstateWave_waveletStateWave`,

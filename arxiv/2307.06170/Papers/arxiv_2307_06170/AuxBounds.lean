@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onur Baysal, Alemdar Hasanov, Alexandre
    Kawano, "Exponential stability of damped Euler-Bernoulli beam controlled by boundary springs
-   and dampers", arXiv:2307.06170 (v1), https://arxiv.org/abs/2307.06170v1, DOI:
+   and dampers", arXiv:2307.06170 (v2), https://arxiv.org/abs/2307.06170v2, DOI:
    https://doi.org/10.1016/j.jmaa.2023.128031. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ This module establishes positivity and monotonicity of the comparison constants 
 `beamBetaOne`, and `beamBetaOneCantilever`, the weighted Young and cantilever trace/Poincaré
 estimates for clamped Sobolev states, and the two-sided energy comparison inequalities bounding the
 auxiliary damping multiplier functional `beamAuxFunctional` in terms of `beamTotalEnergy` for the
-damped Euler--Bernoulli beam model of Baysal, Hasanov, and Kawano (`arXiv:2307.06170v1`).
+damped Euler--Bernoulli beam model of Baysal, Hasanov, and Kawano (`arXiv:2307.06170v2`).
 
 ## Main declarations
 

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eben Blaisdell, Max I. Kanovich, Stepan L.
    Kuznetsov, Elaine Pimentel, Andre Scedrov, "Explorations in Subexponential non-associative
-   non-commutative Linear Logic (extended version)", arXiv:2307.03059 (v1),
-   https://arxiv.org/abs/2307.03059v1. Original paper copyright (c) 2023 the author(s), licensed
+   non-commutative Linear Logic (extended version)", arXiv:2307.03059 (v2),
+   https://arxiv.org/abs/2307.03059v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2307_03059.ClassicalSystem
 Syntactic cut elimination for classical non-associative non-commutative subexponential linear logic
 ($\mathsf{CacLL}_\Sigma$) from Section 2.2 and Appendix B of Eben Blaisdell, Max I. Kanovich,
 Stepan L. Kuznetsov, Elaine Pimentel, and Andre Scedrov, *"Explorations in Subexponential
-non-associative non-commutative Linear Logic (extended version)"* (`arXiv:2307.03059v1`). Proven
+non-associative non-commutative Linear Logic (extended version)"* (`arXiv:2307.03059v2`). Proven
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

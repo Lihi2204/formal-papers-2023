@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chang Liu, Antwan D. Clark,
    "Semi-Analytical Solutions of Shallow Water Waves with Idealised Bottom Topographies",
-   arXiv:2301.02957 (v1), https://arxiv.org/abs/2301.02957v1, DOI:
+   arXiv:2301.02957 (v3), https://arxiv.org/abs/2301.02957v3, DOI:
    https://doi.org/10.1080/03091929.2023.2169283. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -57,10 +57,10 @@ and partial sums, and the relative integral squared error functionals.
 
 - Equations `(1a)`–`(1c)`, `(2)`,
   `(3a)`–`(3c)`, `(4)`,
-  `(5a)`–`(5c)`, `(6)`, and `(7)` in Section 2 of `arXiv:2301.02957v1`
+  `(5a)`–`(5c)`, `(6)`, and `(7)` in Section 2 of `arXiv:2301.02957v3`
   (`GAFD-2022-0015-main.tex`).
 - Equations `(55)`–`(59)` (–) in
-  Section 4 of `arXiv:2301.02957v1`.
+  Section 4 of `arXiv:2301.02957v3`.
 
 ## Formalization notes
 

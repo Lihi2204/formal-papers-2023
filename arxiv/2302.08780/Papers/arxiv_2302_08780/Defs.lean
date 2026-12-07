@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Suk, Christoph Brune, Jelmer M.
    Wolterink, "SE(3) symmetry lets graph neural networks learn arterial velocity estimation from
-   small datasets", arXiv:2302.08780 (v1), https://arxiv.org/abs/2302.08780, DOI:
+   small datasets", arXiv:2302.08780 (v3), https://arxiv.org/abs/2302.08780, DOI:
    https://doi.org/10.1007/978-3-031-35302-4_46. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import PaperLib.NumericalAnalysis.NeuralNetwork.GraphNormalization
 public import PaperLib.NumericalAnalysis.NeuralNetwork.SteerableMessagePassing
 
 /-!
-# Core Definitions and Canonical Carriers for `arXiv:2302.08780v1`
+# Core Definitions and Canonical Carriers for `arXiv:2302.08780v3`
 
 Defines the canonical group carriers ($\mathrm{O}(3)$, $\mathrm{SO}(3)$, $\mathrm{E}(3)$,
 $\mathrm{SE}(3)$), arterial mesh (`ArteryMesh`), 9D nearest-neighbor geometry descriptor

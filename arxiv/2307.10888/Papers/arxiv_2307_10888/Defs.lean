@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anna Melnykova, Patricia Reynaud-Bouret,
    Adeline Samson, "Non-asymptotic statistical test of the diffusion coefficient of stochastic
-   differential equations", arXiv:2307.10888 (v1), https://arxiv.org/abs/2307.10888. Original
+   differential equations", arXiv:2307.10888 (v2), https://arxiv.org/abs/2307.10888. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.Probability.Quantile
 public import PaperLib.Probability.StochasticDifferentialEquation.AdditiveNoise.GaussianMoments
 
 /-!
-# Core Definitions for `arXiv:2307.10888v1`
+# Core Definitions for `arXiv:2307.10888v2`
 
 Canonical SDE specifications, uniform observation grids, 1-dimensional and 2-dimensional test
 statistics, drift OLS estimators, and rejection criteria on `Mathlib`, `TauCeti`, and
@@ -40,7 +40,7 @@ statistics, drift OLS estimators, and rejection criteria on `Mathlib`, `TauCeti`
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2307.10888v1`): Sections 1–3
+* `main_arxiv.tex` (`arXiv:2307.10888v2`): Sections 1–3
   (`eq:1d_SDE`, `eq:xi`, `eq:S_stat1d`, `eq:modified_statistics`, `eq:Sdot_stat1d`, `eq:thetahat`,
   `eq:xibX`, `eq:xiapproxbX`, `eq:S_dot_A`, `eq:2d_model`, `eq:vector_columns`, `eq:S_dot_2d`,
   `eq:xicenteredestimated2D`, `eq:Stilde2D`).

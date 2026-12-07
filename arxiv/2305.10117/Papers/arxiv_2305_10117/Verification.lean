@@ -37,10 +37,10 @@ This module formalizes Section 5 of Masetti
    - Non-vanishing `a 1 ≠ 0` for any nonnegative real solution under $0 < w_b$, $0 < w_f$, and
      $w_b^2 w_f \ne 1$ (`weightedArrival_five_one_ne_zero_of_nonneg`), together with the exact
      canonical evaluation `weightedArrival wb wf 5 1 = wb ^ 4 * wf / (1 - wb ^ 2 * wf)` and
-     `(1 - wb ^ 2 * wf) * weightedArrival wb wf 5 1 = wb ^ 4 * wf` for `‖wb‖ + ‖wf‖ < 1`.
+     `(1 - wb ^ 2 * wf) * weightedArrival wb wf 5 1 = wb ^ 4 * wf` for `max ‖wb‖ ‖wf‖ < 1`.
 2. **Iterative functional operator and finite polynomial approximations**:
-   - The functional iteration operator `functionalStep` (Eq. 11 `\label{eq:functional}`) and
-     finite approximations `iterateApprox` (Eq. 12 `\label{eq:iterate}`).
+   - The functional iteration operator `functionalStep` (Eq. 12) and
+     finite approximations `iterateApprox` (Eq. 13).
    - Exact closed-form expansion
      `iterateApprox wb wf k i z = ∑ m ∈ Finset.range (i + 1), orbitWeight wb wf k m * z ^ d_{k,m}`
      (`iterateApprox_eq_sum`), real-valuedness for real parameters (`iterateApprox_im_eq_zero`),
@@ -57,7 +57,7 @@ This module formalizes Section 5 of Masetti
   `Papers.arxiv_2305_10117.weightedArrival_five_eight_eq`,
   `Papers.arxiv_2305_10117.weightedArrival_five_one_ne_zero_of_nonneg`,
   `Papers.arxiv_2305_10117.weightedArrival_five_one_eq`:
-  verification of $a_{5,1} \ne 0$ under Eq. (10) ($w_b^2 w_f \ne 1$) and exact canonical value.
+  verification of $a_{5,1} \ne 0$ under Eq. (11) ($w_b^2 w_f \ne 1$) and exact canonical value.
 - `Papers.arxiv_2305_10117.functionalStep`, `Papers.arxiv_2305_10117.iterateApprox`,
   `Papers.arxiv_2305_10117.iterateApprox_eq_sum`,
   `Papers.arxiv_2305_10117.deriv_iterateApprox_zero`:
@@ -73,10 +73,10 @@ In `main.tex` (`arXiv:2305.10117v1`):
 
 - Section 5, display equations on lines 324–328:
   `coeff_equations_five`.
-- Line 329 and Eq. (10):
+- Line 329 and Eq. (11):
   `weightedArrival_cycle_elimination`, `weightedArrival_five_eight_eq`,
   `weightedArrival_five_one_ne_zero_of_nonneg`, `weightedArrival_five_one_eq`.
-- Eq. (11) and Eq. (12):
+- Eq. (12) and Eq. (13):
   `functionalStep`, `iterateApprox`, `iterateApprox_eq_sum`, `deriv_iterateApprox_zero`.
 - Figure 2 and lines 380–387:
   `deriv_iterateApprox_five_zero_of_le_four`, `deriv_iterateApprox_five_five_zero`,
@@ -91,7 +91,7 @@ In `main.tex` (`arXiv:2305.10117v1`):
   $(13 - 1) / 3 = 4$ are both even, so the odd-preimage indicator vanishes and
   $a_{5,7} = w_b a_{5,14}$, $a_{5,13} = w_b a_{5,26}$.
 - In `main.tex` lines 381 and 387, the prose states that $A'_{5,i}(0) = 0$ for $i \le 5$ and
-  $A'_{5,i}(0) \ne 0$ for $i \ge 6$; under the paper's own 0-indexed definition Eq. (12)
+  $A'_{5,i}(0) \ne 0$ for $i \ge 6$; under the paper's own 0-indexed definition Eq. (13)
   ($A_{k,0}(x) = x^k$), the transition occurs from $i = 4$ ($A'_{5,4}(0) = 0$) to $i = 5$
   ($A'_{5,5}(0) = w_f w_b^4$), matching Figure 2(a)–(b) and the caption statement
   "$A'_{5,5}(0) \ne 0$".
@@ -101,7 +101,7 @@ In `main.tex` (`arXiv:2305.10117v1`):
   w_b^4 w_f / (1 - w_b^2 w_f)$ rather than the single-visit monomial $w_b^4 w_f$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 
@@ -230,7 +230,7 @@ theorem weightedArrival_five_eight_eq (wb wf : ℂ) (a : ℕ+ → ℂ)
     coeff_equations_five wb wf a hrec
   linear_combination h8 + wb * h16
 
-/-- Verification of Conjecture 3 / Eq. (10) at $k = 5$: for any nonnegative real solution `a`
+/-- Verification of Conjecture 3 / Eq. (11) at $k = 5$: for any nonnegative real solution `a`
 of the weighted recurrence at $k = 5$ with $w_b > 0$, $w_f > 0$, and $w_b^2 w_f \ne 1$, we have
 $a_1 \ne 0$. -/
 theorem weightedArrival_five_one_ne_zero_of_nonneg {wb wf : ℝ} (hwb : 0 < wb) (hwf : 0 < wf)
@@ -279,8 +279,8 @@ private lemma departureSeq_five_succ_ne {n : ℕ+} (hn16 : n ≠ 16)
     rw [show m + 4 + 1 = m + 5 by omega, hshift]
     have hmod : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
     have hdiv : m = 3 * (m / 3) + m % 3 := (Nat.div_add_mod m 3).symm
-    have hper : ∀ q : ℕ, (PNat.collatzStep^[3])^[q] 1 = 1 := fun q ↦
-      Function.iterate_fixed PNat.collatzStep_iterate_three_one q
+    have hper : ∀ q : ℕ, (PaperLib.PNat.collatzStep^[3])^[q] 1 = 1 := fun q ↦
+      Function.iterate_fixed PaperLib.PNat.collatzStep_iterate_three_one q
     rcases hmod with h0 | h1m | h2m
     · have horb : departureSeq 1 m = 1 := by
         rw [departureSeq_def, hdiv, h0, add_zero, Function.iterate_mul, hper]
@@ -296,10 +296,10 @@ private lemma departureSeq_five_succ_ne {n : ℕ+} (hn16 : n ≠ 16)
         decide
       rw [horb]; exact hn2.symm
 
-/-- Exact canonical weighted arrival values at $k = 5$ for `‖wb‖ + ‖wf‖ < 1`:
+/-- Exact canonical weighted arrival values at $k = 5$ for `max ‖wb‖ ‖wf‖ < 1`:
 $(1 - w_b^2 w_f) a_{5,1}(w_b, w_f) = w_b^4 w_f$ and
 $a_{5,1}(w_b, w_f) = w_b^4 w_f / (1 - w_b^2 w_f)$. -/
-theorem weightedArrival_five_one_eq {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) :
+theorem weightedArrival_five_one_eq {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) :
     (1 - wb ^ 2 * wf) * weightedArrival wb wf 5 1 = wb ^ 4 * wf ∧
       weightedArrival wb wf 5 1 = (wb ^ 4 * wf) / (1 - wb ^ 2 * wf) := by
   have ha32 : weightedArrival wb wf 5 32 = 0 := by
@@ -334,10 +334,8 @@ theorem weightedArrival_five_one_eq {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1)
     linear_combination helim
   have hnorm_lt : ‖wb ^ 2 * wf‖ < 1 := by
     rw [norm_mul, norm_pow]
-    have hwb_le : ‖wb‖ ≤ ‖wb‖ + ‖wf‖ := le_add_of_nonneg_right (norm_nonneg wf)
-    have hwf_le : ‖wf‖ ≤ ‖wb‖ + ‖wf‖ := le_add_of_nonneg_left (norm_nonneg wb)
-    have hwb1 : ‖wb‖ < 1 := hwb_le.trans_lt hw
-    have hwf1 : ‖wf‖ < 1 := hwf_le.trans_lt hw
+    have hwb1 : ‖wb‖ < 1 := (le_max_left ‖wb‖ ‖wf‖).trans_lt hw
+    have hwf1 : ‖wf‖ < 1 := (le_max_right ‖wb‖ ‖wf‖).trans_lt hw
     nlinarith [norm_nonneg wb, norm_nonneg wf, sq_nonneg ‖wb‖]
   have hden : 1 - wb ^ 2 * wf ≠ 0 := by
     intro h0
@@ -349,7 +347,7 @@ theorem weightedArrival_five_one_eq {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1)
 
 /-! ### 2. Iterative Functional Operator and Finite Polynomial Approximations -/
 
-/-- One step of the iterative functional operator $F(y, z)$ (Eq. 11 `\label{eq:functional}`):
+/-- One step of the iterative functional operator $F(y, z)$ (Eq. 12):
 $$F(y, z) = \frac{w_b}{2}\big(y(\sqrt{z}) + y(-\sqrt{z})\big) +
   \frac{w_f}{2} z \big(y(z^3) - y(-z^3)\big) + z^k.$$ -/
 noncomputable def functionalStep (wb wf : ℂ) (k : ℕ+) (y : ℂ → ℂ) (z : ℂ) : ℂ :=
@@ -360,10 +358,11 @@ noncomputable def functionalStep (wb wf : ℂ) (k : ℕ+) (y : ℂ → ℂ) (z :
 lemma functionalStep_def (wb wf : ℂ) (k : ℕ+) (y : ℂ → ℂ) (z : ℂ) :
     functionalStep wb wf k y z =
       wb / 2 * (y (Complex.sqrt z) + y (-Complex.sqrt z)) +
-        wf / 2 * z * (y (z ^ 3) - y (-z ^ 3)) + z ^ (k : ℕ) := rfl
+        wf / 2 * z * (y (z ^ 3) - y (-z ^ 3)) + z ^ (k : ℕ) := by
+  unfold functionalStep; rfl
 
 /-- The $i$-th polynomial approximation $A_{k,i}(z)$ defined recursively by $A_{k,0}(z) = z^k$
-and $A_{k,i+1}(z) = F(A_{k,i}, z)$ (Eq. 12 `\label{eq:iterate}`). -/
+and $A_{k,i+1}(z) = F(A_{k,i}, z)$ (Eq. 13). -/
 noncomputable def iterateApprox (wb wf : ℂ) (k : ℕ+) : ℕ → ℂ → ℂ
   | 0, z => z ^ (k : ℕ)
   | i + 1, z => functionalStep wb wf k (iterateApprox wb wf k i) z
@@ -378,17 +377,19 @@ lemma iterateApprox_def (wb wf : ℂ) (k : ℕ+) :
 
 @[simp]
 theorem iterateApprox_zero (wb wf : ℂ) (k : ℕ+) (z : ℂ) :
-    iterateApprox wb wf k 0 z = z ^ (k : ℕ) := rfl
+    iterateApprox wb wf k 0 z = z ^ (k : ℕ) := by
+  unfold iterateApprox; rfl
 
 @[simp]
 theorem iterateApprox_succ (wb wf : ℂ) (k : ℕ+) (i : ℕ) (z : ℂ) :
     iterateApprox wb wf k (i + 1) z =
-      functionalStep wb wf k (iterateApprox wb wf k i) z := rfl
+      functionalStep wb wf k (iterateApprox wb wf k i) z := by
+  conv_lhs => unfold iterateApprox
 
 private lemma functionalStep_monomial (wb wf : ℂ) (d : ℕ+) (z : ℂ) :
     wb / 2 * ((Complex.sqrt z) ^ (d : ℕ) + (-Complex.sqrt z) ^ (d : ℕ)) +
       wf / 2 * z * ((z ^ 3) ^ (d : ℕ) - (-z ^ 3) ^ (d : ℕ)) =
-      (if Even (d : ℕ) then wb else wf) * z ^ (PNat.collatzStep d : ℕ) := by
+      (if Even (d : ℕ) then wb else wf) * z ^ (PaperLib.PNat.collatzStep d : ℕ) := by
   by_cases hev : Even (d : ℕ)
   · have hneg1 : (-Complex.sqrt z) ^ (d : ℕ) = (Complex.sqrt z) ^ (d : ℕ) :=
       hev.neg_pow (Complex.sqrt z)
@@ -399,8 +400,8 @@ private lemma functionalStep_monomial (wb wf : ℂ) (d : ℕ+) (z : ℂ) :
     have hsq : (Complex.sqrt z) ^ 2 = z := by simp [Complex.sqrt]
     have hsqrt_pow : (Complex.sqrt z) ^ (d : ℕ) = z ^ q := by
       rw [hq2, pow_mul, hsq]
-    have hstep : ((PNat.collatzStep d : ℕ+) : ℕ) = q := by
-      rw [PNat.collatzStep_of_even ⟨q, hq⟩, hq2]
+    have hstep : ((PaperLib.PNat.collatzStep d : ℕ+) : ℕ) = q := by
+      rw [PaperLib.PNat.collatzStep_of_even ⟨q, hq⟩, hq2]
       omega
     rw [hneg1, hneg2, sub_self, mul_zero, add_zero, hsqrt_pow, ite_eq_left ⟨q, hq⟩, hstep]
     ring
@@ -409,8 +410,8 @@ private lemma functionalStep_monomial (wb wf : ℂ) (d : ℕ+) (z : ℂ) :
       hodd.neg_pow (Complex.sqrt z)
     have hneg2 : (-z ^ 3) ^ (d : ℕ) = -((z ^ 3) ^ (d : ℕ)) :=
       hodd.neg_pow (z ^ 3)
-    have hstep : ((PNat.collatzStep d : ℕ+) : ℕ) = 3 * (d : ℕ) + 1 :=
-      PNat.collatzStep_of_odd hev
+    have hstep : ((PaperLib.PNat.collatzStep d : ℕ+) : ℕ) = 3 * (d : ℕ) + 1 :=
+      PaperLib.PNat.collatzStep_of_odd hev
     rw [hneg1, add_neg_cancel, mul_zero, zero_add, hneg2, sub_neg_eq_add, ite_eq_right hev, hstep,
       ← pow_mul, mul_comm 3 (d : ℕ), pow_succ']
     ring
@@ -469,7 +470,7 @@ theorem iterateApprox_eq_sum (wb wf : ℂ) (k : ℕ+) (i : ℕ) (z : ℂ) :
                 (-z ^ 3) ^ (departureSeq k m : ℕ))) := by ring
         _ = orbitWeight wb wf k m *
               ((if Even ((departureSeq k m : ℕ+) : ℕ) then wb else wf) *
-                z ^ (PNat.collatzStep (departureSeq k m) : ℕ)) := by rw [hm]
+                z ^ (PaperLib.PNat.collatzStep (departureSeq k m) : ℕ)) := by rw [hm]
         _ = orbitWeight wb wf k (m + 1) * z ^ (departureSeq k (m + 1) : ℕ) := by
               rw [orbitWeight_succ, departureSeq_succ]; ring
     rw [hterm, Finset.sum_range_succ'

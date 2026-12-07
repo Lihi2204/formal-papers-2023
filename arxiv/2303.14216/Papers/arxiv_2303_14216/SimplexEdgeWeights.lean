@@ -25,7 +25,7 @@ import Mathlib.Geometry.Euclidean.Volume.MeasureSimplex
 # Simplicial Barycentric Coordinates and Xu–Zikatan Edge Weights
 
 General $d$-dimensional simplicial geometry and Xu–Zikatan local edge-stiffness identities used by
-the conforming $P_1$ finite element discretization in `arXiv:2303.14216`:
+the conforming $P_1$ finite element discretization in `arXiv:2303.14216v1`:
 1. Barycentric affine reconstruction `eq_sum_barycentricAffine_smul` and characterization of
    `K.closedSimplex` and `interior K.closedSimplex` in barycentric coordinates.
 2. Local $P_1$ gradient `localGrad` and edge-difference expansion
@@ -35,7 +35,7 @@ the conforming $P_1$ finite element discretization in `arXiv:2303.14216`:
 
 ## Main declarations
 
-All declarations reside in `Papers.«arxiv-2303.14216»`:
+All declarations reside in `Papers.arxiv_2303_14216`:
 
 - `eq_sum_barycentricAffine_smul`, `mem_closedSimplex_iff_barycentricAffine_nonneg`,
   `mem_interior_closedSimplex_iff_barycentricAffine_pos`, `interior_closedSimplex_nonempty`,
@@ -48,16 +48,16 @@ All declarations reside in `Papers.«arxiv-2303.14216»`:
 
 ## Source correspondence
 
-- `main.tex` (`\label{sec:notation}`, `\eqref{edgeint}`, lines
-  268–296): local edge weight formula $\omega_E^K = \frac{1}{d(d-1)} |\kappa_E^K| \cot \theta_E^K$.
+- `main.tex` (Section 2.1, Eq. (9), lines 268–296): local edge weight formula
+  $\omega_E^K = \frac{1}{d(d-1)} |\kappa_E^K| \cot \theta_E^K$.
 
 ## Formalization notes
 
-- The cotangent formula in `\eqref{edgeint}` assumes $d \ge 2$; in dimension $d = 1$ the opposite
+- The cotangent formula in Eq. (9) assumes $d \ge 2$; in dimension $d = 1$ the opposite
   codimension-2 simplex $\kappa_E^K$ does not exist and $\omega_E^K = |K|^{-1}$ directly.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_14216
 
@@ -214,7 +214,7 @@ noncomputable def localGrad (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d))
 /-- Definitional unfolding of `localGrad`. -/
 theorem localGrad_def (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     (c : EuclideanSpace ℝ (Fin d) → ℝ) :
-    localGrad K c = ∑ i : Fin (d + 1), c (K.points i) • K.barycentricGrad i := rfl
+    localGrad K c = ∑ i : Fin (d + 1), c (K.points i) • K.barycentricGrad i := by rfl
 
 /-- The local $P_1$ gradient of a constant function vanishes. -/
 @[simp] theorem localGrad_const (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) (a : ℝ) :
@@ -586,7 +586,8 @@ theorem localEdgeWeight_def (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d))
       if hij : i < j ∧ s(K.points i, K.points j) = e then ((d : ℝ) * ((d : ℝ) - 1))⁻¹ *
         (K.face (opp_face_card hd hij.1.ne)).volume * Real.cot (K.dihedralAngle i j) else 0
     else if s(K.points ⟨0, Nat.zero_lt_succ d⟩,
-      K.points ⟨min 1 d, Nat.lt_succ_of_le (min_le_right 1 d)⟩) = e then K.volume⁻¹ else 0 := rfl
+      K.points ⟨min 1 d, Nat.lt_succ_of_le (min_le_right 1 d)⟩) = e then K.volume⁻¹ else 0 :=
+  by rfl
 
 /-- On an edge `s(K.points i, K.points j)` (`i ≠ j`), `localEdgeWeight` equals
 `-K.volume * ⟪K.barycentricGrad i, K.barycentricGrad j⟫`. -/

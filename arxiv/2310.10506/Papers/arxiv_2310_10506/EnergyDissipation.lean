@@ -1,20 +1,10 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Yayu Guo, Mejdi Azaiez, Chuanju Xu, "An
-   efficient numerical method for the anisotropic phase field dendritic crystal growth model",
-   arXiv:2310.10506, https://arxiv.org/abs/2310.10506. Original paper copyright (c) 2023 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yayu Guo, Mejdi Azaïez, and Chuanju Xu,
 "An efficient numerical method for the anisotropic phase field dendritic crystal growth model",
-arXiv:2310.10506 (v11), https://arxiv.org/abs/2310.10506.
+arXiv:2310.10506 (v1), https://arxiv.org/abs/2310.10506.
 Original paper copyright (c) 2023 Yayu Guo, Mejdi Azaïez, and Chuanju Xu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -45,7 +35,7 @@ This file formalizes the continuum free-energy functional, variational derivativ
 integration-by-parts calculus for Lipschitz anisotropic fluxes, continuous energy dissipation law,
 and stabilized scalar auxiliary variable (SAV) reformulation from Section 2 of Yayu Guo, Mejdi
 Azaïez, and Chuanju Xu, *"An efficient numerical method for the anisotropic phase field dendritic
-crystal growth model"* (`arXiv:2310.10506v11`).
+crystal growth model"* (`arXiv:2310.10506v1`).
 
 ## Main declarations
 
@@ -87,14 +77,13 @@ crystal growth model"* (`arXiv:2310.10506v11`).
 
 ## Source correspondence
 
-* Section 2 (`arXiv:2310.10506v11`, eq. `(2.1)` / `\label{energy}` and Remark 2.1 / `\label{rm0}`):
+* Section 2 (`arXiv:2310.10506v1`, eq. `(2.1)` and Remark 2.1):
   `freeEnergy`, `one_le_freeEnergy`, `freeEnergy_pos`, `surface_thermal_add_one_le_freeEnergy`.
-* Section 2 (`arXiv:2310.10506v11`, eqs. `(2.4a)`–`(2.4b)` / `\label{2.1a}`–`\label{2.1b}` and
-  eq. `(2.5)` / `\label{1.5}`): `varDerivE`, `dissipation_integral_eq_of_zero_boundary_flux`,
+* Section 2 (`arXiv:2310.10506v1`, eqs. `(2.4a)`–`(2.4b)` and eq. `(2.5)`):
+  `varDerivE`, `dissipation_integral_eq_of_zero_boundary_flux`,
   `hasDerivAt_freeEnergy_periodicCube_fourfold`, `deriv_freeEnergy_periodicCube_fourfold_nonpos`.
-* Section 2 (`arXiv:2310.10506v11`, eq. `(2.6)` / `\label{reforenergy}`, eqs. `(2.7)`–`(2.9)` /
-  `\label{av}`, and eqs. `(2.10a)`–`(2.10c)` /
-  `\label{reform_1}`–`\label{reform_3}`): `modifiedEnergy1`, `modifiedEnergy2`,
+* Section 2 (`arXiv:2310.10506v1`, eq. `(2.6)`, eqs. `(2.7)`–`(2.9)`, and
+  eqs. `(2.10a)`–`(2.10c)`): `modifiedEnergy1`, `modifiedEnergy2`,
   `freeEnergy_eq_modifiedEnergy1_add_modifiedEnergy2`, `varDerivE1`, `varDerivE2`,
   `stabilized_phase_eq_iff`, `dissipationH`, `auxVar_ode_iff_eq_on_Icc`,
   `sav_reformulation_iff_governing_system`, `sav_reformulation_iff_periodicCube_fourfold`.
@@ -701,7 +690,7 @@ theorem gradL2Norm_const_smul {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) 
     ← gradL2Norm]
 
 /-- The shifted free energy `freeEnergy Ω m ε lam K φ u` is always bounded below by `1` whenever
-`0 ≤ lam`, `0 ≤ ε`, and `0 ≤ K` (Remark 2.1 of `arXiv:2310.10506v11`). -/
+`0 ≤ lam`, `0 ≤ ε`, and `0 ≤ K` (Remark 2.1 of `arXiv:2310.10506v1`). -/
 theorem one_le_freeEnergy {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (m : EuclideanSpace ℝ (Fin d) → ℝ) {ε lam K : ℝ} (hlam : 0 ≤ lam) (hε : 0 ≤ ε) (hK : 0 ≤ K)
     (φ u : EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -1174,7 +1163,7 @@ theorem deriv_freeEnergy_periodicCube_fourfold_nonpos {d : ℕ} (σ : ℝ)
 
 /-! ### Stabilized energy splitting, `𝓗(φ, u)`, and strict SAV reformulation equivalence -/
 
-/-- First part `E₁(φ, u)` of the linear-stabilizer split energy (`\eqref{reforenergy}`):
+/-- First part `E₁(φ, u)` of the linear-stabilizer split energy (`(2.6)`):
 `∫_{Ω} ((1 / 2)(m(∇φ)² - S₁) ‖∇φ‖² + (λ / (2 ε K)) u² + F(φ) - (S₂ / (2 ε²)) φ²) dx`. -/
 noncomputable def modifiedEnergy1 {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (m : EuclideanSpace ℝ (Fin d) → ℝ) (ε lam K S₁ S₂ : ℝ)
@@ -1270,7 +1259,7 @@ theorem stabilized_phase_eq_iff {d : ℕ}
   simp only [varDerivE1, varDerivE]; constructor <;> intro h <;> linarith
 
 /-- The dissipation rate functional `𝓗(φ, u) = (1 / τ) ‖δE / δφ + 4 λ ε F(φ) u‖₀² +
-(λ D / (ε K)) ‖∇u‖₀²` (`\eqref{H}`). -/
+(λ D / (ε K)) ‖∇u‖₀²` (`(2.9)`). -/
 noncomputable def dissipationH {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (m : EuclideanSpace ℝ (Fin d) → ℝ)
     (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))

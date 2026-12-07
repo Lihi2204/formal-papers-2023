@@ -1,24 +1,26 @@
-# Causal Entropy and Information Gain for Measuring Causal Control (`arXiv:2309.07703v1`)
+# Causal Entropy and Information Gain for Measuring Causal Control (`arXiv:2309.07703v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of:
 
 > Francisco Nunes Ferreira Quialheiro Simoes, Mehdi Dastani, and Thijs van Ommen,
 > *Causal Entropy and Information Gain for Measuring Causal Control*,
-> `arXiv:2309.07703v1` (2023), https://arxiv.org/abs/2309.07703.
+> `arXiv:2309.07703v2` (2023), https://arxiv.org/abs/2309.07703.
 
 ## Source & Attribution
 
 - **Title**: *Causal Entropy and Information Gain for Measuring Causal Control*
 - **Authors**: Francisco Nunes Ferreira Quialheiro Simoes, Mehdi Dastani, and Thijs van Ommen (Department of Information and Computing Sciences, Utrecht University)
-- **Source**: https://arxiv.org/abs/2309.07703 (`arXiv:2309.07703v1`, submitted 14 September 2023)
+- **Source**: https://arxiv.org/abs/2309.07703 (`arXiv:2309.07703v2`, submitted 14 September 2023)
 - **Copyright**: Copyright © 2023 Francisco Nunes Ferreira Quialheiro Simoes, Mehdi Dastani, and Thijs van Ommen (retained under the Creative Commons Attribution 4.0 International license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The source work is provided "as-is" and without warranties of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2309_07703/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization in Lean 4 adapted from the source preprint `arXiv:2309.07703v1`. Mathematical definitions, statements, proofs, and worked examples from the preprint have been translated and formalized in Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2309_07703/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization in Lean 4 adapted from the source preprint `arXiv:2309.07703v2`. Mathematical definitions, statements, proofs, and worked examples from the preprint have been translated and formalized in Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, propositions, corollaries, counterexamples, and running-example derivations in `arXiv:2309.07703v1` (Sections 2–6 and Appendices A–B). Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no conditional or open-conjecture hypotheses.
+This formalization covers all definitions, propositions, corollaries, counterexamples, and running-example derivations in `arXiv:2309.07703v2` (Sections 2–6 and Appendices A–B). Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no conditional or open-conjecture hypotheses.
 
 ## Module Structure
 
@@ -49,7 +51,7 @@ This formalization covers all definitions, propositions, corollaries, counterexa
 ## Formalization Notes
 
 Paper: Francisco Nunes Ferreira Quialheiro Simoes, Mehdi Dastani, and Thijs van Ommen,
-*Causal Entropy and Information Gain for Measuring Causal Control* (`arXiv:2309.07703v1`).
+*Causal Entropy and Information Gain for Measuring Causal Control* (`arXiv:2309.07703v2`).
 
 1. **Distinctness hypothesis `X ≠ Y` in Corollary 1 (`ecai23_article.tex:387-390`) and Corollary 2 (`ecai23_article.tex:437-441`)**:
    The source paper's Corollary 1 and Corollary 2 implicitly assume that the two endogenous variables $X$ and $Y$ are distinct (as also invoked for asymmetry of total causal effect at `ecai23_article.tex:384` and `444`). If $X = Y$ and $H(X) > 0$, then for every intervention protocol $X'$, $H_c(X \mid \mathrm{do}(X \sim X')) = 0 \ne H(X)$ and $I_c(X \mid \mathrm{do}(X \sim X')) = H(X) \ne 0$, so both corollaries fail without $X \ne Y$ (or $H(X) = 0$), as formally witnessed by `Papers.arxiv_2309_07703.exists_forall_not_causalEntropy_swap_eq_varEntropy` and `Papers.arxiv_2309_07703.exists_forall_causalInfoGain_ne_zero_and_swap_ne_zero`. The Lean formalization proves both the distinct-variable statements (`causalEntropy_swap_eq_varEntropy_of_ne`, `causalInfoGain_eq_zero_or_swap_eq_zero`) and the sharp characterizations under `X ≠ Y ∨ C.varEntropy X = 0` (`causalEntropy_swap_eq_varEntropy_of_ne_or_varEntropy_eq_zero`, `causalInfoGain_eq_zero_or_swap_eq_zero_of_ne_or_varEntropy_eq_zero`).

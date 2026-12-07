@@ -33,10 +33,8 @@ vertex removal* (`arXiv:2303.16596v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `new.tex` (`arXiv:2303.16596v1`): Definition 1.14
-  (`\label{def-vertex-rem-degree}`), Definition 1.15
-  (`\label{definition: upper and lower removal alpha sequence}`), Corollary 1.16
-  (`\label{alpha critical and size of giant k alpha}`) (lines 289–396).
+- `new.tex` (`arXiv:2303.16596v1`): Definition A.8, Definition A.9, and Corollary A.3
+  (lines 289–396).
 -/
 
 public section

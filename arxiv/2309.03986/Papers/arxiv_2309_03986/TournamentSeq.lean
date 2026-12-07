@@ -13,6 +13,7 @@ public import Papers.arxiv_2309_03986.CheckBit
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
+import Papers.arxiv_2309_03986.SeqCompose
 
 /-!
 # Explicit `SeqStrategy` Knockout Tournaments (`Tournament_OR` and `Tournament_Max`)
@@ -42,15 +43,13 @@ counterexample (`n = 2, x = (1, 0), δ = p = 1/4`).
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 3.2, Algorithm 2 (`\label{alg:tournament_or}`) and Lemma 3.2
-    (`\label{lemma:tournament-or}`).
-  - Section 4.2, Algorithm 5 (`\label{alg:tournament_max}`) and Lemma 4.2
-    (`\label{lemma:tournament}`).
+  - Section 3.2, Algorithm 2 and Lemma 3.2.
+  - Section 4.2, Algorithm 5 and Lemma 4.2.
 
 ## Formalization Notes
 
-- **Section 3.2, Algorithm 2 (`\label{alg:tournament_or}`, lines 360–378) and Lemma 3.2
-  (`\label{lemma:tournament-or}`, lines 348–351)**:
+- **Section 3.2, Algorithm 2 (lines 360–378) and Lemma 3.2
+  (lines 348–351)**:
   Running Algorithm 2 literally with parameter `δ` in both the elimination rounds and the final
   `\textsc{CheckBit}(y, δ, p)` verification fails to achieve worst-case error `≤ δ`: at
   `n = 2, x = (1, 0), δ = p = 1/4`, `tournamentOrSeq` has error probability `15/56 > 1/4 = δ`
@@ -72,8 +71,8 @@ namespace Papers.arxiv_2309_03986
 `outcomes j = false`, while an odd trailing element `r - 1` advances as a bye when `j = r/2`. -/
 def tournamentWinnerIdx (r : ℕ) (outcomes : Fin (r / 2) → Bool)
     (j : Fin ((r + 1) / 2)) : Fin r :=
-  if hj : j.1 < r / 2 then
-    if outcomes ⟨j.1, hj⟩ then ⟨2 * j.1 + 1, by omega⟩ else ⟨2 * j.1, by omega⟩
+  if hj : j.val < r / 2 then
+    if outcomes ⟨j.val, hj⟩ then ⟨2 * j.val + 1, by omega⟩ else ⟨2 * j.val, by omega⟩
   else
     ⟨r - 1, by omega⟩
 
@@ -87,8 +86,8 @@ Lines 5–9): testing `y_{2j}`, `outcomes j = true` (`a = 1`) selects `2*j` and 
 (`a = 0`) selects `2*j + 1`, while an odd trailing element `r - 1` advances as a bye. -/
 def tournamentOrWinnerIdx (r : ℕ) (outcomes : Fin (r / 2) → Bool)
     (j : Fin ((r + 1) / 2)) : Fin r :=
-  if hj : j.1 < r / 2 then
-    if outcomes ⟨j.1, hj⟩ then ⟨2 * j.1, by omega⟩ else ⟨2 * j.1 + 1, by omega⟩
+  if hj : j.val < r / 2 then
+    if outcomes ⟨j.val, hj⟩ then ⟨2 * j.val, by omega⟩ else ⟨2 * j.val + 1, by omega⟩
   else
     ⟨r - 1, by omega⟩
 
@@ -98,24 +97,24 @@ def tournamentOrRoundWinners {α : Type*} (r : ℕ) (ys : Fin r → α)
   fun j ↦ ys (tournamentOrWinnerIdx r outcomes j)
 
 private lemma tournamentWinnerIdx_of_lt {r : ℕ} (outcomes : Fin (r / 2) → Bool)
-    {j : Fin ((r + 1) / 2)} (hj : j.1 < r / 2) :
+    {j : Fin ((r + 1) / 2)} (hj : j.val < r / 2) :
     tournamentWinnerIdx r outcomes j =
-      if outcomes ⟨j.1, hj⟩ then ⟨2 * j.1 + 1, by omega⟩ else ⟨2 * j.1, by omega⟩ := by
+      if outcomes ⟨j.val, hj⟩ then ⟨2 * j.val + 1, by omega⟩ else ⟨2 * j.val, by omega⟩ := by
   simp [tournamentWinnerIdx, hj]
 
 private lemma tournamentWinnerIdx_bye {r : ℕ} (outcomes : Fin (r / 2) → Bool)
-    {j : Fin ((r + 1) / 2)} (hj : ¬ j.1 < r / 2) :
+    {j : Fin ((r + 1) / 2)} (hj : ¬ j.val < r / 2) :
     tournamentWinnerIdx r outcomes j = ⟨r - 1, by omega⟩ := by
   simp [tournamentWinnerIdx, hj]
 
 private lemma tournamentOrWinnerIdx_of_lt {r : ℕ} (outcomes : Fin (r / 2) → Bool)
-    {j : Fin ((r + 1) / 2)} (hj : j.1 < r / 2) :
+    {j : Fin ((r + 1) / 2)} (hj : j.val < r / 2) :
     tournamentOrWinnerIdx r outcomes j =
-      if outcomes ⟨j.1, hj⟩ then ⟨2 * j.1, by omega⟩ else ⟨2 * j.1 + 1, by omega⟩ := by
+      if outcomes ⟨j.val, hj⟩ then ⟨2 * j.val, by omega⟩ else ⟨2 * j.val + 1, by omega⟩ := by
   simp [tournamentOrWinnerIdx, hj]
 
 private lemma tournamentOrWinnerIdx_bye {r : ℕ} (outcomes : Fin (r / 2) → Bool)
-    {j : Fin ((r + 1) / 2)} (hj : ¬ j.1 < r / 2) :
+    {j : Fin ((r + 1) / 2)} (hj : ¬ j.val < r / 2) :
     tournamentOrWinnerIdx r outcomes j = ⟨r - 1, by omega⟩ := by
   simp [tournamentOrWinnerIdx, hj]
 
@@ -133,8 +132,8 @@ private lemma clog_two_eq_succ {r : ℕ} (hr : 2 ≤ r) :
     Nat.clog 2 r = Nat.clog 2 ((r + 1) / 2) + 1 :=
   Nat.clog_of_one_lt (by norm_num) (by omega)
 
-/-- Recursive multi-round implementation of Algorithm 5 (`\textsc{Tournament\_Max}`,
-`\label{alg:tournament_max}`) starting at 0-indexed round `i` on `r ≥ 1` active item indices
+/-- Recursive multi-round implementation of Algorithm 5 (`\textsc{Tournament\_Max}`) starting at
+0-indexed round `i` on `r ≥ 1` active item indices
 `ys : Fin r → Fin n`. -/
 noncomputable def tournamentMaxAux {n : ℕ} (δ p : ℝ) (i : ℕ) :
     (r : ℕ) → 1 ≤ r → (Fin r → Fin n) → SeqStrategy (Fin n × Fin n) (Fin n)
@@ -142,7 +141,7 @@ noncomputable def tournamentMaxAux {n : ℕ} (δ p : ℝ) (i : ℕ) :
     if h2 : 2 ≤ r then
       (SeqStrategy.seqFinM (r / 2) fun j ↦
         noisyCompareSeq (tournamentRoundTol δ i) p
-          (ys ⟨2 * j.1, by omega⟩) (ys ⟨2 * j.1 + 1, by omega⟩)).bind
+          (ys ⟨2 * j.val, by omega⟩) (ys ⟨2 * j.val + 1, by omega⟩)).bind
         fun outcomes ↦
           tournamentMaxAux δ p (i + 1) ((r + 1) / 2) (by omega)
             (tournamentRoundWinners r ys outcomes)
@@ -157,15 +156,15 @@ noncomputable def tournamentMaxSeq {n : ℕ} (δ p : ℝ) {r : ℕ} (hr : 1 ≤ 
     (ys : Fin r → Fin n) : SeqStrategy (Fin n × Fin n) (Fin n) :=
   tournamentMaxAux δ p 0 r hr ys
 
-/-- Recursive multi-round elimination loop (Lines 2–17) of Algorithm 2 (`\textsc{Tournament\_OR}`,
-`\label{alg:tournament_or}`): in each pair `(y_{2j}, y_{2j+1})`, calls `\textsc{CheckBit}` only on
+/-- Recursive multi-round elimination loop (Lines 2–17) of Algorithm 2 (`\textsc{Tournament\_OR}`):
+in each pair `(y_{2j}, y_{2j+1})`, calls `\textsc{CheckBit}` only on
 `y_{2j}` with tolerance `tournamentRoundTol δ i`. -/
 noncomputable def tournamentOrElimAux {n : ℕ} (δ p : ℝ) (i : ℕ) :
     (r : ℕ) → 1 ≤ r → (Fin r → Fin n) → SeqStrategy (Fin n) (Fin n)
   | r, hr, ys =>
     if h2 : 2 ≤ r then
       (SeqStrategy.seqFinM (r / 2) fun j ↦
-        checkBitSeq (tournamentRoundTol δ i) p (ys ⟨2 * j.1, by omega⟩)).bind
+        checkBitSeq (tournamentRoundTol δ i) p (ys ⟨2 * j.val, by omega⟩)).bind
         fun outcomes ↦
           tournamentOrElimAux δ p (i + 1) ((r + 1) / 2) (by omega)
             (tournamentOrRoundWinners r ys outcomes)
@@ -174,7 +173,7 @@ noncomputable def tournamentOrElimAux {n : ℕ} (δ p : ℝ) (i : ℕ) :
 termination_by r _ _ => r
 decreasing_by omega
 
-/-- Literal Algorithm 2 (`\textsc{Tournament\_OR}`, `\label{alg:tournament_or}`) using input
+/-- Literal Algorithm 2 (`\textsc{Tournament\_OR}`) using input
 parameter `δ` in both the elimination rounds and the final verification `\textsc{CheckBit}(y, δ, p)`
 (Line 19). Returns `false` immediately on `r = 0` empty inputs. -/
 noncomputable def tournamentOrSeq {n : ℕ} (δ p : ℝ) :
@@ -342,16 +341,16 @@ private lemma tMaxExpFrom_nonneg {δ p : ℝ} (hδ0 : 0 < δ) (hδ12 : δ < 1 / 
     (hp0 : 0 < p) (hp12 : p < 1 / 2) (i r : ℕ) :
     0 ≤ tMaxExpFrom δ p i r := by
   refine Finset.sum_nonneg fun k _ ↦ ?_
-  have htol := tournamentRoundTol_bounds hδ0 hδ12 (i + k)
-  exact mul_nonneg (Nat.cast_nonneg _)
-    (checkBit_error_and_queries_bounds htol.1 htol.2.2 hp0 hp12).2.2.1
+  obtain ⟨htol0, _, htol12⟩ := tournamentRoundTol_bounds hδ0 hδ12 (i + k)
+  obtain ⟨_, _, hcb_nn, _⟩ := checkBit_error_and_queries_bounds htol0 htol12 hp0 hp12
+  exact mul_nonneg (Nat.cast_nonneg _) hcb_nn
 
 private lemma tMaxErrFrom_nonneg {δ p : ℝ} (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2)
     (hp0 : 0 < p) (hp12 : p < 1 / 2) (i r : ℕ) :
     0 ≤ tMaxErrFrom δ p i r := by
   refine Finset.sum_nonneg fun k _ ↦ ?_
-  have htol := tournamentRoundTol_bounds hδ0 hδ12 (i + k)
-  exact (checkBit_error_and_queries_bounds htol.1 htol.2.2 hp0 hp12).1
+  obtain ⟨htol0, _, htol12⟩ := tournamentRoundTol_bounds hδ0 hδ12 (i + k)
+  exact (checkBit_error_and_queries_bounds htol0 htol12 hp0 hp12).left
 
 private lemma tMaxExpFrom_succ {δ p : ℝ} (i : ℕ) {r : ℕ} (hr : 2 ≤ r) :
     tMaxExpFrom δ p i r =
@@ -388,21 +387,21 @@ private lemma tournamentMaxAux_queries {n : ℕ} {δ p : ℝ} (hδ0 : 0 < δ) (h
       maxQueryEnv_mem_Icc hp0.le (by linarith) x
     unfold tournamentMaxAux
     split_ifs with h2
-    · have htol := tournamentRoundTol_bounds hδ0 hδ12 i
+    · obtain ⟨htol0, _, htol12⟩ := tournamentRoundTol_bounds hδ0 hδ12 i
       let f : Fin (r / 2) → SeqStrategy (Fin n × Fin n) Bool := fun j ↦
         noisyCompareSeq (tournamentRoundTol δ i) p
-          (ys ⟨2 * j.1, by omega⟩) (ys ⟨2 * j.1 + 1, by omega⟩)
+          (ys ⟨2 * j.val, by omega⟩) (ys ⟨2 * j.val + 1, by omega⟩)
       have hf_eq : ∀ j : Fin (r / 2),
           (f j).ennrealExpectedTotalQueries (maxQueryEnv p x) ≠ ⊤ ∧
           (f j).expectedTotalQueries (maxQueryEnv p x) =
             checkBitExpectedQueries (tournamentRoundTol δ i) p := fun j ↦
-        noisyCompareSeq_expectedTotalQueries_eq htol.1 htol.2.2 hp0 hp12 x _ _
+        noisyCompareSeq_expectedTotalQueries_eq htol0 htol12 hp0 hp12 x _ _
       obtain ⟨hseq_fin, hseq_le⟩ :=
-        SeqStrategy.expectedTotalQueries_seqFinM_le (r / 2) f hν (fun j ↦ (hf_eq j).1)
+        SeqStrategy.expectedTotalQueries_seqFinM_le (r / 2) f hν (fun j ↦ (hf_eq j).left)
       have hseq_bound : (SeqStrategy.seqFinM (r / 2) f).expectedTotalQueries (maxQueryEnv p x) ≤
           ((r / 2 : ℕ) : ℝ) * checkBitExpectedQueries (tournamentRoundTol δ i) p := by
         refine hseq_le.trans (le_of_eq ?_)
-        simp_rw [fun j ↦ (hf_eq j).2]
+        simp_rw [fun j ↦ (hf_eq j).right]
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       have hrec : ∀ outcomes : Fin (r / 2) → Bool,
           (tournamentMaxAux δ p (i + 1) ((r + 1) / 2) (by omega)
@@ -413,7 +412,7 @@ private lemma tournamentMaxAux_queries {n : ℕ} {δ p : ℝ} (hδ0 : 0 < δ) (h
             tMaxExpFrom δ p (i + 1) ((r + 1) / 2) := fun outcomes ↦
         tournamentMaxAux_queries hδ0 hδ12 hp0 hp12 x (i + 1) ((r + 1) / 2) (by omega) _
       have hres := bind_expectedTotalQueries_round_le (SeqStrategy.seqFinM (r / 2) f) _ hν
-        hseq_fin (fun o ↦ (hrec o).1) hseq_bound (fun o ↦ (hrec o).2)
+        hseq_fin (fun o ↦ (hrec o).left) hseq_bound (fun o ↦ (hrec o).right)
         (tMaxExpFrom_nonneg hδ0 hδ12 hp0 hp12 (i + 1) ((r + 1) / 2))
       rwa [← tMaxExpFrom_succ i h2] at hres
     · have hr1 : r = 1 := by omega
@@ -428,7 +427,7 @@ theorem tournamentMaxSeq_ennrealExpectedTotalQueries_ne_top {n : ℕ} {δ p : �
     (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2)
     (x : Fin n → ℝ) {r : ℕ} (hr : 1 ≤ r) (ys : Fin r → Fin n) :
     (tournamentMaxSeq δ p hr ys).ennrealExpectedTotalQueries (maxQueryEnv p x) ≠ ⊤ :=
-  (tournamentMaxAux_queries hδ0 hδ12 hp0 hp12 x 0 r hr ys).1
+  (tournamentMaxAux_queries hδ0 hδ12 hp0 hp12 x 0 r hr ys).left
 
 theorem tournamentMaxSeq_expectedTotalQueries_le {n : ℕ} {δ p : ℝ}
     (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2)
@@ -436,7 +435,7 @@ theorem tournamentMaxSeq_expectedTotalQueries_le {n : ℕ} {δ p : ℝ}
     (tournamentMaxSeq δ p hr ys).expectedTotalQueries (maxQueryEnv p x) ≤
       tournamentMaxExpectedQueries r δ p := by
   simpa [tournamentMaxSeq, tMaxExpFrom, tournamentMaxExpectedQueries_def] using
-    (tournamentMaxAux_queries hδ0 hδ12 hp0 hp12 x 0 r hr ys).2
+    (tournamentMaxAux_queries hδ0 hδ12 hp0 hp12 x 0 r hr ys).right
 
 private lemma tournamentMaxAux_outputProb_eq_zero_of_notMem {n : ℕ} (δ p : ℝ)
     (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (x : Fin n → ℝ) (i : ℕ) :
@@ -477,24 +476,24 @@ private lemma tournamentMaxAux_successProb_ge {n : ℕ} {δ p : ℝ}
       maxQueryEnv_mem_Icc hp0.le (by linarith) x
     unfold tournamentMaxAux
     split_ifs with h2
-    · have htol := tournamentRoundTol_bounds hδ0 hδ12 i
+    · obtain ⟨htol0, _, htol12⟩ := tournamentRoundTol_bounds hδ0 hδ12 i
       let f : Fin (r / 2) → SeqStrategy (Fin n × Fin n) Bool := fun j ↦
         noisyCompareSeq (tournamentRoundTol δ i) p
-          (ys ⟨2 * j.1, by omega⟩) (ys ⟨2 * j.1 + 1, by omega⟩)
+          (ys ⟨2 * j.val, by omega⟩) (ys ⟨2 * j.val + 1, by omega⟩)
       have hf_fin : ∀ j : Fin (r / 2),
           (f j).ennrealExpectedTotalQueries (maxQueryEnv p x) ≠ ⊤ := fun j ↦
-        (noisyCompareSeq_expectedTotalQueries_eq htol.1 htol.2.2 hp0 hp12 x _ _).1
+        (noisyCompareSeq_expectedTotalQueries_eq htol0 htol12 hp0 hp12 x _ _).left
       have hseq_fin : (SeqStrategy.seqFinM (r / 2) f).ennrealExpectedTotalQueries
           (maxQueryEnv p x) ≠ ⊤ :=
-        (SeqStrategy.expectedTotalQueries_seqFinM_le (r / 2) f hν hf_fin).1
+        (SeqStrategy.expectedTotalQueries_seqFinM_le (r / 2) f hν hf_fin).left
       obtain ⟨mStar, _, hmStar_max⟩ :=
         Finset.exists_max_image Finset.univ (fun m : Fin r ↦ x (ys m))
           ⟨⟨0, hr⟩, Finset.mem_univ _⟩
       let goodA : Finset (Fin (r / 2) → Bool) :=
-        if hm : mStar.1 / 2 < r / 2 then
-          let j₀ : Fin (r / 2) := ⟨mStar.1 / 2, hm⟩
-          let a₀ := ys ⟨2 * j₀.1, by omega⟩
-          let a₁ := ys ⟨2 * j₀.1 + 1, by omega⟩
+        if hm : mStar.val / 2 < r / 2 then
+          let j₀ : Fin (r / 2) := ⟨mStar.val / 2, hm⟩
+          let a₀ := ys ⟨2 * j₀.val, by omega⟩
+          let a₁ := ys ⟨2 * j₀.val + 1, by omega⟩
           if x a₀ = x a₁ then Finset.univ
           else Finset.univ.filter fun v ↦ v j₀ = decide (x a₀ < x a₁)
         else Finset.univ
@@ -504,15 +503,15 @@ private lemma tournamentMaxAux_successProb_ge {n : ℕ} {δ p : ℝ}
         dsimp only [goodA]
         split_ifs with hm hxeq
         · rw [sum_outputProb_eq_one_of_fin _ hν hseq_fin]
-          linarith [checkBit_error_and_queries_bounds htol.1 htol.2.2 hp0 hp12 |>.1]
-        · let j₀ : Fin (r / 2) := ⟨mStar.1 / 2, hm⟩
+          linarith [(checkBit_error_and_queries_bounds htol0 htol12 hp0 hp12).left]
+        · let j₀ : Fin (r / 2) := ⟨mStar.val / 2, hm⟩
           rw [seqFinM_single_coord_prob_sum f hν hf_fin j₀]
-          have herr := noisyCompareSeq_errorProb_eq htol.1 htol.2.2 hp0 hp12 x
-            (ys ⟨2 * j₀.1, by omega⟩) (ys ⟨2 * j₀.1 + 1, by omega⟩)
+          have herr := noisyCompareSeq_errorProb_eq htol0 htol12 hp0 hp12 x
+            (ys ⟨2 * j₀.val, by omega⟩) (ys ⟨2 * j₀.val + 1, by omega⟩)
           rw [SeqStrategy.errorProb_def] at herr
           linarith
         · rw [sum_outputProb_eq_one_of_fin _ hν hseq_fin]
-          linarith [checkBit_error_and_queries_bounds htol.1 htol.2.2 hp0 hp12 |>.1]
+          linarith [(checkBit_error_and_queries_bounds htol0 htol12 hp0 hp12).left]
       have hrec : ∀ v ∈ goodA,
           1 - tMaxErrFrom δ p (i + 1) ((r + 1) / 2) ≤
             ∑ a : Fin n with (a ∈ Set.range ys ∧ ∀ m : Fin r, x (ys m) ≤ x a),
@@ -529,64 +528,64 @@ private lemma tournamentMaxAux_successProb_ge {n : ℕ} {δ p : ℝ}
           refine le_trans (hmStar_max m (Finset.mem_univ m)) ?_
           dsimp only [goodA] at hv
           split_ifs at hv with hm hxeq
-          · let j₀ : Fin ((r + 1) / 2) := ⟨mStar.1 / 2, by omega⟩
+          · let j₀ : Fin ((r + 1) / 2) := ⟨mStar.val / 2, by omega⟩
             have hxeq' :
-                x (ys ⟨2 * (mStar.1 / 2), by omega⟩) =
-                  x (ys ⟨2 * (mStar.1 / 2) + 1, by omega⟩) := hxeq
+                x (ys ⟨2 * (mStar.val / 2), by omega⟩) =
+                  x (ys ⟨2 * (mStar.val / 2) + 1, by omega⟩) := hxeq
             have hw : x (ys mStar) ≤ x (tournamentRoundWinners r ys v j₀) := by
-              rw [tournamentRoundWinners, tournamentWinnerIdx_of_lt v (hm : j₀.1 < r / 2)]
+              rw [tournamentRoundWinners, tournamentWinnerIdx_of_lt v (hm : j₀.val < r / 2)]
               dsimp only [j₀]
-              have hchoice : mStar.1 = 2 * (mStar.1 / 2) ∨ mStar.1 = 2 * (mStar.1 / 2) + 1 := by
-                omega
+              have hchoice : mStar.val = 2 * (mStar.val / 2) ∨
+                  mStar.val = 2 * (mStar.val / 2) + 1 := by omega
               rcases hchoice with hL | hR
-              · have hm_eq : ys mStar = ys ⟨2 * (mStar.1 / 2), by omega⟩ := by
+              · have hm_eq : ys mStar = ys ⟨2 * (mStar.val / 2), by omega⟩ := by
                   congr 1; exact Fin.ext hL
                 rw [hm_eq]; split_ifs <;> [exact hxeq'.le; exact le_rfl]
-              · have hm_eq : ys mStar = ys ⟨2 * (mStar.1 / 2) + 1, by omega⟩ := by
+              · have hm_eq : ys mStar = ys ⟨2 * (mStar.val / 2) + 1, by omega⟩ := by
                   congr 1; exact Fin.ext hR
                 rw [hm_eq]; split_ifs <;> [exact le_rfl; exact hxeq'.symm.le]
             exact hw.trans (ha_max j₀)
-          · let j₀ : Fin ((r + 1) / 2) := ⟨mStar.1 / 2, by omega⟩
+          · let j₀ : Fin ((r + 1) / 2) := ⟨mStar.val / 2, by omega⟩
             have hxeq' :
-                x (ys ⟨2 * (mStar.1 / 2), by omega⟩) ≠
-                  x (ys ⟨2 * (mStar.1 / 2) + 1, by omega⟩) := hxeq
-            have hvj : v ⟨mStar.1 / 2, hm⟩ =
-                decide (x (ys ⟨2 * (mStar.1 / 2), by omega⟩) <
-                  x (ys ⟨2 * (mStar.1 / 2) + 1, by omega⟩)) := by
-              have := (Finset.mem_filter.mp hv).2; simpa using this
+                x (ys ⟨2 * (mStar.val / 2), by omega⟩) ≠
+                  x (ys ⟨2 * (mStar.val / 2) + 1, by omega⟩) := hxeq
+            have hvj : v ⟨mStar.val / 2, hm⟩ =
+                decide (x (ys ⟨2 * (mStar.val / 2), by omega⟩) <
+                  x (ys ⟨2 * (mStar.val / 2) + 1, by omega⟩)) := by
+              have := (Finset.mem_filter.mp hv).right; simpa using this
             have hw : ys (tournamentWinnerIdx r v j₀) = ys mStar := by
-              rw [tournamentWinnerIdx_of_lt v (hm : j₀.1 < r / 2)]
+              rw [tournamentWinnerIdx_of_lt v (hm : j₀.val < r / 2)]
               dsimp only [j₀]
-              have hchoice : mStar.1 = 2 * (mStar.1 / 2) ∨ mStar.1 = 2 * (mStar.1 / 2) + 1 := by
-                omega
+              have hchoice : mStar.val = 2 * (mStar.val / 2) ∨
+                  mStar.val = 2 * (mStar.val / 2) + 1 := by omega
               rcases hchoice with hL | hR
-              · have hm_eq : ys mStar = ys ⟨2 * (mStar.1 / 2), by omega⟩ := by
+              · have hm_eq : ys mStar = ys ⟨2 * (mStar.val / 2), by omega⟩ := by
                   congr 1; exact Fin.ext hL
-                have hnotlt : ¬ x (ys ⟨2 * (mStar.1 / 2), by omega⟩) <
-                    x (ys ⟨2 * (mStar.1 / 2) + 1, by omega⟩) := by
+                have hnotlt : ¬ x (ys ⟨2 * (mStar.val / 2), by omega⟩) <
+                    x (ys ⟨2 * (mStar.val / 2) + 1, by omega⟩) := by
                   rw [← hm_eq]; exact not_lt.mpr (hmStar_max _ (Finset.mem_univ _))
                 simp [hvj, hnotlt, hm_eq]
-              · have hm_eq : ys mStar = ys ⟨2 * (mStar.1 / 2) + 1, by omega⟩ := by
+              · have hm_eq : ys mStar = ys ⟨2 * (mStar.val / 2) + 1, by omega⟩ := by
                   congr 1; exact Fin.ext hR
-                have hlt' : x (ys ⟨2 * (mStar.1 / 2), by omega⟩) <
-                    x (ys ⟨2 * (mStar.1 / 2) + 1, by omega⟩) := by
-                  have hle' : x (ys ⟨2 * (mStar.1 / 2), by omega⟩) ≤
-                      x (ys ⟨2 * (mStar.1 / 2) + 1, by omega⟩) := by
+                have hlt' : x (ys ⟨2 * (mStar.val / 2), by omega⟩) <
+                    x (ys ⟨2 * (mStar.val / 2) + 1, by omega⟩) := by
+                  have hle' : x (ys ⟨2 * (mStar.val / 2), by omega⟩) ≤
+                      x (ys ⟨2 * (mStar.val / 2) + 1, by omega⟩) := by
                     rw [← hm_eq]; exact hmStar_max _ (Finset.mem_univ _)
                   exact lt_of_le_of_ne hle' hxeq'
                 simp [hvj, hlt', hm_eq]
             exact hw ▸ ha_max j₀
           · let j₀ : Fin ((r + 1) / 2) := ⟨r / 2, by omega⟩
-            have hm_val : mStar.1 = r - 1 := by have := mStar.2; omega
+            have hm_val : mStar.val = r - 1 := by have := mStar.isLt; omega
             have hm_eq : mStar = ⟨r - 1, by omega⟩ := Fin.ext hm_val
-            have hnot : ¬ j₀.1 < r / 2 := by dsimp only [j₀]; exact lt_irrefl _
+            have hnot : ¬ j₀.val < r / 2 := by dsimp only [j₀]; exact lt_irrefl _
             have hw : ys (tournamentWinnerIdx r v j₀) = ys mStar := by
               rw [tournamentWinnerIdx_bye v hnot, hm_eq]
             exact hw ▸ ha_max j₀
         · intro _ _ _; exact SeqStrategy.outputProb_nonneg _ _ _
       have hcomb := bind_good_outputProb_ge (SeqStrategy.seqFinM (r / 2) f) _ hν goodA
         (Finset.univ.filter fun a : Fin n ↦ a ∈ Set.range ys ∧ ∀ m : Fin r, x (ys m) ≤ x a)
-        (checkBit_error_and_queries_bounds htol.1 htol.2.2 hp0 hp12).1
+        (checkBit_error_and_queries_bounds htol0 htol12 hp0 hp12).left
         (tMaxErrFrom_nonneg hδ0 hδ12 hp0 hp12 (i + 1) ((r + 1) / 2))
         hgoodA_prob hrec
       rwa [← tMaxErrFrom_succ i h2] at hcomb
@@ -637,14 +636,14 @@ theorem tournamentMaxSeq_errorProb_le {n : ℕ} {δ p : ℝ}
   have hsub : Finset.univ.filter (fun a : Fin n ↦ a ∈ Set.range ys ∧ ∀ m : Fin r, x (ys m) ≤ x a) ⊆
       {u} := by
     intro a ha
-    rw [Finset.mem_filter] at ha
+    obtain ⟨_, hmem_range, hle_max⟩ := Finset.mem_filter.mp ha
     rw [Finset.mem_singleton]
     by_contra hne
     rcases hu_mem with ⟨m₀, rfl⟩
-    have hlt := hu_strict (Classical.choose ha.2.1) (by
-      rw [Classical.choose_spec ha.2.1]; exact hne)
-    rw [Classical.choose_spec ha.2.1] at hlt
-    linarith [ha.2.2 m₀]
+    have hlt := hu_strict (Classical.choose hmem_range) (by
+      rw [Classical.choose_spec hmem_range]; exact hne)
+    rw [Classical.choose_spec hmem_range] at hlt
+    linarith [hle_max m₀]
   have hsum_le :
       (∑ a ∈ Finset.univ.filter
           (fun a : Fin n ↦ a ∈ Set.range ys ∧ ∀ m : Fin r, x (ys m) ≤ x a),
@@ -665,14 +664,14 @@ theorem tournamentMaxSeq_lemma_tournament {n : ℕ} [NeZero n] {δ p : ℝ}
     (tournamentMaxSeq δ p (NeZero.one_le (n := n)) id).expectedTotalQueries (maxQueryEnv p x) ≤
       tournamentConst *
         ((n : ℝ) / (1 - Real.binEntropy p) + (n : ℝ) * Real.log (1 / δ) / bscKL p) := by
-  have hbd := tournamentMax_error_and_queries_bounds n hδ0 hδ12 hp0 hp12
+  obtain ⟨_, hbd_err, _, hbd_q⟩ := tournamentMax_error_and_queries_bounds n hδ0 hδ12 hp0 hp12
   have herr := tournamentMaxSeq_errorProb_le hδ0 hδ12 hp0 hp12 (NeZero.one_le (n := n)) id
     ⟨maxIndex x, rfl⟩
     (fun m hm ↦ (strictMaxIndex_def x (maxIndex x)).mp
       (strictMaxIndex_maxIndex_of_injective hinj) m hm)
   have hq := tournamentMaxSeq_expectedTotalQueries_le hδ0 hδ12 hp0 hp12 x
     (NeZero.one_le (n := n)) id
-  exact ⟨herr.trans hbd.2.1, hq.trans hbd.2.2.2⟩
+  exact ⟨herr.trans hbd_err, hq.trans hbd_q⟩
 
 /-! ### Algorithm 2 (`Tournament_OR`) Analysis (Lemma 3.2 & Literal-`δ` Discrepancy) -/
 
@@ -687,20 +686,20 @@ private lemma tournamentOrElimAux_queries {n : ℕ} {δ p : ℝ} (hδ0 : 0 < δ)
       orQueryEnv_mem_Icc hp0.le (by linarith) x
     unfold tournamentOrElimAux
     split_ifs with h2
-    · have htol := tournamentRoundTol_bounds hδ0 hδ12 i
+    · obtain ⟨htol0, _, htol12⟩ := tournamentRoundTol_bounds hδ0 hδ12 i
       let f : Fin (r / 2) → SeqStrategy (Fin n) Bool := fun j ↦
-        checkBitSeq (tournamentRoundTol δ i) p (ys ⟨2 * j.1, by omega⟩)
+        checkBitSeq (tournamentRoundTol δ i) p (ys ⟨2 * j.val, by omega⟩)
       have hf_eq : ∀ j : Fin (r / 2),
           (f j).ennrealExpectedTotalQueries (orQueryEnv p x) ≠ ⊤ ∧
           (f j).expectedTotalQueries (orQueryEnv p x) =
             checkBitExpectedQueries (tournamentRoundTol δ i) p := fun j ↦
-        checkBitSeq_expectedTotalQueries_eq htol.1 htol.2.2 hp0 hp12 x _
+        checkBitSeq_expectedTotalQueries_eq htol0 htol12 hp0 hp12 x _
       obtain ⟨hseq_fin, hseq_le⟩ :=
-        SeqStrategy.expectedTotalQueries_seqFinM_le (r / 2) f hν (fun j ↦ (hf_eq j).1)
+        SeqStrategy.expectedTotalQueries_seqFinM_le (r / 2) f hν (fun j ↦ (hf_eq j).left)
       have hseq_bound : (SeqStrategy.seqFinM (r / 2) f).expectedTotalQueries (orQueryEnv p x) ≤
           ((r / 2 : ℕ) : ℝ) * checkBitExpectedQueries (tournamentRoundTol δ i) p := by
         refine hseq_le.trans (le_of_eq ?_)
-        simp_rw [fun j ↦ (hf_eq j).2]
+        simp_rw [fun j ↦ (hf_eq j).right]
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       have hrec : ∀ outcomes : Fin (r / 2) → Bool,
           (tournamentOrElimAux δ p (i + 1) ((r + 1) / 2) (by omega)
@@ -711,7 +710,7 @@ private lemma tournamentOrElimAux_queries {n : ℕ} {δ p : ℝ} (hδ0 : 0 < δ)
             tMaxExpFrom δ p (i + 1) ((r + 1) / 2) := fun outcomes ↦
         tournamentOrElimAux_queries hδ0 hδ12 hp0 hp12 x (i + 1) ((r + 1) / 2) (by omega) _
       have hres := bind_expectedTotalQueries_round_le (SeqStrategy.seqFinM (r / 2) f) _ hν
-        hseq_fin (fun o ↦ (hrec o).1) hseq_bound (fun o ↦ (hrec o).2)
+        hseq_fin (fun o ↦ (hrec o).left) hseq_bound (fun o ↦ (hrec o).right)
         (tMaxExpFrom_nonneg hδ0 hδ12 hp0 hp12 (i + 1) ((r + 1) / 2))
       rwa [← tMaxExpFrom_succ i h2] at hres
     · have hr1 : r = 1 := by omega
@@ -730,13 +729,15 @@ theorem tournamentOrSeq_ennrealExpectedTotalQueries_ne_top {n : ℕ} {δ p : ℝ
   cases r with
   | zero => simp [tournamentOrSeq, SeqStrategy.ennrealExpectedTotalQueries_pure]
   | succ r' =>
+    obtain ⟨helim_fin, helim_le⟩ :=
+      tournamentOrElimAux_queries hδ0 hδ12 hp0 hp12 x 0 (r' + 1) (by omega) ys
+    obtain ⟨_, _, hcb_nn, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
     exact (bind_expectedTotalQueries_round_le (tournamentOrElimAux δ p 0 (r' + 1) (by omega) ys)
-      (fun idx ↦ checkBitSeq δ p idx) hν
-      (tournamentOrElimAux_queries hδ0 hδ12 hp0 hp12 x 0 (r' + 1) (by omega) ys).1
-      (fun idx ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x idx).1)
-      (tournamentOrElimAux_queries hδ0 hδ12 hp0 hp12 x 0 (r' + 1) (by omega) ys).2
-      (fun idx ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x idx).2.le)
-      (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).2.2.1).1
+      (fun idx ↦ checkBitSeq δ p idx) hν helim_fin
+      (fun idx ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x idx).left)
+      helim_le
+      (fun idx ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x idx).right.le)
+      hcb_nn).left
 
 theorem tournamentOrSeq_expectedTotalQueries_le {n : ℕ} {δ p : ℝ}
     (hδ0 : 0 < δ) (hδ12 : δ < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2)
@@ -749,14 +750,16 @@ theorem tournamentOrSeq_expectedTotalQueries_le {n : ℕ} {δ p : ℝ}
   | zero =>
     simp [tournamentOrSeq, SeqStrategy.expectedTotalQueries_pure, tournamentOrExpectedQueries_def]
   | succ r' =>
-    have helim := tournamentOrElimAux_queries hδ0 hδ12 hp0 hp12 x 0 (r' + 1) (by omega) ys
+    obtain ⟨helim_fin, helim_le⟩ :=
+      tournamentOrElimAux_queries hδ0 hδ12 hp0 hp12 x 0 (r' + 1) (by omega) ys
+    obtain ⟨_, _, hcb_nn, _⟩ := checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12
     have hres := (bind_expectedTotalQueries_round_le
       (tournamentOrElimAux δ p 0 (r' + 1) (by omega) ys)
-      (fun idx ↦ checkBitSeq δ p idx) hν helim.1
-      (fun idx ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x idx).1)
-      helim.2
-      (fun idx ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x idx).2.le)
-      (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).2.2.1).2
+      (fun idx ↦ checkBitSeq δ p idx) hν helim_fin
+      (fun idx ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x idx).left)
+      helim_le
+      (fun idx ↦ (checkBitSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x idx).right.le)
+      hcb_nn).right
     simpa [tournamentOrSeq, tournamentOrExpectedQueries_def, tournamentMaxExpectedQueries_def,
       tMaxExpFrom] using hres
 
@@ -797,7 +800,8 @@ theorem tournamentOrSeq_errorProb_false {n : ℕ} {δ p : ℝ}
   | succ r' =>
     simp only [Nat.succ_ne_zero, ↓reduceIte, tournamentOrSeq, SeqStrategy.errorProb_def]
     rw [SeqStrategy.outputProb_bind _ _ hν]
-    have helim_fin := (tournamentOrElimAux_queries hδ0 hδ12 hp0 hp12 x 0 (r' + 1) (by omega) ys).1
+    have helim_fin :=
+      (tournamentOrElimAux_queries hδ0 hδ12 hp0 hp12 x 0 (r' + 1) (by omega) ys).left
     have hsum1 := sum_outputProb_eq_one_of_fin
       (tournamentOrElimAux δ p 0 (r' + 1) (by omega) ys) hν helim_fin
     have hval : ∀ idx : Fin n,
@@ -829,19 +833,19 @@ private lemma tournamentOrElimAux_true_prob_ge {n : ℕ} {δ p : ℝ}
       orQueryEnv_mem_Icc hp0.le (by linarith) x
     unfold tournamentOrElimAux
     split_ifs with h2
-    · have htol := tournamentRoundTol_bounds hδ0 hδ12 i
+    · obtain ⟨htol0, _, htol12⟩ := tournamentRoundTol_bounds hδ0 hδ12 i
       let f : Fin (r / 2) → SeqStrategy (Fin n) Bool := fun j ↦
-        checkBitSeq (tournamentRoundTol δ i) p (ys ⟨2 * j.1, by omega⟩)
+        checkBitSeq (tournamentRoundTol δ i) p (ys ⟨2 * j.val, by omega⟩)
       have hf_fin : ∀ j : Fin (r / 2),
           (f j).ennrealExpectedTotalQueries (orQueryEnv p x) ≠ ⊤ := fun j ↦
-        (checkBitSeq_expectedTotalQueries_eq htol.1 htol.2.2 hp0 hp12 x _).1
+        (checkBitSeq_expectedTotalQueries_eq htol0 htol12 hp0 hp12 x _).left
       have hseq_fin : (SeqStrategy.seqFinM (r / 2) f).ennrealExpectedTotalQueries
           (orQueryEnv p x) ≠ ⊤ :=
-        (SeqStrategy.expectedTotalQueries_seqFinM_le (r / 2) f hν hf_fin).1
+        (SeqStrategy.expectedTotalQueries_seqFinM_le (r / 2) f hν hf_fin).left
       let goodA : Finset (Fin (r / 2) → Bool) :=
-        if hm : mStar.1 / 2 < r / 2 then
-          let j₀ : Fin (r / 2) := ⟨mStar.1 / 2, hm⟩
-          if x (ys ⟨2 * j₀.1, by omega⟩) = true then
+        if hm : mStar.val / 2 < r / 2 then
+          let j₀ : Fin (r / 2) := ⟨mStar.val / 2, hm⟩
+          if x (ys ⟨2 * j₀.val, by omega⟩) = true then
             Finset.univ.filter fun v ↦ v j₀ = true
           else
             Finset.univ.filter fun v ↦ v j₀ = false
@@ -851,21 +855,21 @@ private lemma tournamentOrElimAux_true_prob_ge {n : ℕ} {δ p : ℝ}
             ∑ v ∈ goodA, (SeqStrategy.seqFinM (r / 2) f).outputProb (orQueryEnv p x) v := by
         dsimp only [goodA]
         split_ifs with hm hxL
-        · let j₀ : Fin (r / 2) := ⟨mStar.1 / 2, hm⟩
+        · let j₀ : Fin (r / 2) := ⟨mStar.val / 2, hm⟩
           rw [seqFinM_single_coord_prob_sum f hν hf_fin j₀]
-          have herr := checkBitSeq_errorProb_eq htol.1 htol.2.2 hp0 hp12 x
-            (ys ⟨2 * j₀.1, by omega⟩)
+          have herr := checkBitSeq_errorProb_eq htol0 htol12 hp0 hp12 x
+            (ys ⟨2 * j₀.val, by omega⟩)
           rw [hxL, SeqStrategy.errorProb_def] at herr
           linarith
-        · let j₀ : Fin (r / 2) := ⟨mStar.1 / 2, hm⟩
+        · let j₀ : Fin (r / 2) := ⟨mStar.val / 2, hm⟩
           rw [seqFinM_single_coord_prob_sum f hν hf_fin j₀]
-          have hfalse : x (ys ⟨2 * j₀.1, by omega⟩) = false := Bool.eq_false_iff.mpr hxL
-          have herr := checkBitSeq_errorProb_eq htol.1 htol.2.2 hp0 hp12 x
-            (ys ⟨2 * j₀.1, by omega⟩)
+          have hfalse : x (ys ⟨2 * j₀.val, by omega⟩) = false := Bool.eq_false_iff.mpr hxL
+          have herr := checkBitSeq_errorProb_eq htol0 htol12 hp0 hp12 x
+            (ys ⟨2 * j₀.val, by omega⟩)
           rw [hfalse, SeqStrategy.errorProb_def] at herr
           linarith
         · rw [sum_outputProb_eq_one_of_fin _ hν hseq_fin]
-          linarith [checkBit_error_and_queries_bounds htol.1 htol.2.2 hp0 hp12 |>.1]
+          linarith [(checkBit_error_and_queries_bounds htol0 htol12 hp0 hp12).left]
       have hrec : ∀ v ∈ goodA,
           1 - tMaxErrFrom δ p (i + 1) ((r + 1) / 2) ≤
             ∑ a : Fin n with x a = true,
@@ -875,41 +879,41 @@ private lemma tournamentOrElimAux_true_prob_ge {n : ℕ} {δ p : ℝ}
         apply tournamentOrElimAux_true_prob_ge hδ0 hδ12 hp0 hp12 x (i + 1) ((r + 1) / 2) (by omega)
         dsimp only [goodA] at hv
         split_ifs at hv with hm hxL
-        · let j₀ : Fin ((r + 1) / 2) := ⟨mStar.1 / 2, by omega⟩
-          have hvj : v ⟨mStar.1 / 2, hm⟩ = true := by
-            have := (Finset.mem_filter.mp hv).2; simpa using this
+        · let j₀ : Fin ((r + 1) / 2) := ⟨mStar.val / 2, by omega⟩
+          have hvj : v ⟨mStar.val / 2, hm⟩ = true := by
+            have := (Finset.mem_filter.mp hv).right; simpa using this
           refine ⟨j₀, ?_⟩
-          rw [tournamentOrRoundWinners, tournamentOrWinnerIdx_of_lt v (hm : j₀.1 < r / 2)]
+          rw [tournamentOrRoundWinners, tournamentOrWinnerIdx_of_lt v (hm : j₀.val < r / 2)]
           dsimp only [j₀]
           simp [hvj, hxL]
-        · let j₀ : Fin ((r + 1) / 2) := ⟨mStar.1 / 2, by omega⟩
-          have hvj : v ⟨mStar.1 / 2, hm⟩ = false := by
-            have := (Finset.mem_filter.mp hv).2; simpa using this
-          have hchoice : mStar.1 = 2 * (mStar.1 / 2) ∨ mStar.1 = 2 * (mStar.1 / 2) + 1 := by
-            omega
-          have hmR : mStar.1 = 2 * (mStar.1 / 2) + 1 := by
+        · let j₀ : Fin ((r + 1) / 2) := ⟨mStar.val / 2, by omega⟩
+          have hvj : v ⟨mStar.val / 2, hm⟩ = false := by
+            have := (Finset.mem_filter.mp hv).right; simpa using this
+          have hchoice : mStar.val = 2 * (mStar.val / 2) ∨
+              mStar.val = 2 * (mStar.val / 2) + 1 := by omega
+          have hmR : mStar.val = 2 * (mStar.val / 2) + 1 := by
             rcases hchoice with hL | hR
             · exfalso; apply hxL
-              have : ys ⟨2 * (mStar.1 / 2), by omega⟩ = ys mStar := by
+              have : ys ⟨2 * (mStar.val / 2), by omega⟩ = ys mStar := by
                 congr 1; exact Fin.ext hL.symm
               rwa [this]
             · exact hR
           refine ⟨j₀, ?_⟩
-          rw [tournamentOrRoundWinners, tournamentOrWinnerIdx_of_lt v (hm : j₀.1 < r / 2)]
+          rw [tournamentOrRoundWinners, tournamentOrWinnerIdx_of_lt v (hm : j₀.val < r / 2)]
           dsimp only [j₀]
-          have hidx : ys ⟨2 * (mStar.1 / 2) + 1, by omega⟩ = ys mStar := by
+          have hidx : ys ⟨2 * (mStar.val / 2) + 1, by omega⟩ = ys mStar := by
             congr 1; exact Fin.ext hmR.symm
           simp [hvj, hidx, hmStar]
         · let j₀ : Fin ((r + 1) / 2) := ⟨r / 2, by omega⟩
-          have hm_val : mStar.1 = r - 1 := by have := mStar.2; omega
+          have hm_val : mStar.val = r - 1 := by have := mStar.isLt; omega
           have hm_eq : mStar = ⟨r - 1, by omega⟩ := Fin.ext hm_val
-          have hnot : ¬ j₀.1 < r / 2 := by dsimp only [j₀]; exact lt_irrefl _
+          have hnot : ¬ j₀.val < r / 2 := by dsimp only [j₀]; exact lt_irrefl _
           refine ⟨j₀, ?_⟩
           rw [tournamentOrRoundWinners, tournamentOrWinnerIdx_bye v hnot, ← hm_eq]
           exact hmStar
       have hcomb := bind_good_outputProb_ge (SeqStrategy.seqFinM (r / 2) f) _ hν goodA
         (Finset.univ.filter fun a : Fin n ↦ x a = true)
-        (checkBit_error_and_queries_bounds htol.1 htol.2.2 hp0 hp12).1
+        (checkBit_error_and_queries_bounds htol0 htol12 hp0 hp12).left
         (tMaxErrFrom_nonneg hδ0 hδ12 hp0 hp12 (i + 1) ((r + 1) / 2))
         hgoodA_prob hrec
       rwa [← tMaxErrFrom_succ i h2] at hcomb
@@ -953,11 +957,11 @@ theorem tournamentOrSeq_errorProb_true_le {n : ℕ} {δ p : ℝ}
       (fun idx ↦ checkBitSeq δ p idx) hν
       (Finset.univ.filter fun a : Fin n ↦ x a = true) {true}
       (tMaxErrFrom_nonneg hδ0 hδ12 hp0 hp12 0 (r' + 1))
-      (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).1
+      (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).left
       hge
       (fun idx hidx ↦ by
         rw [Finset.sum_singleton]
-        have hx : x idx = true := (Finset.mem_filter.mp hidx).2
+        have hx : x idx = true := (Finset.mem_filter.mp hidx).right
         have herr := checkBitSeq_errorProb_eq hδ0 hδ12 hp0 hp12 x idx
         rw [hx, SeqStrategy.errorProb_def] at herr
         linarith)
@@ -986,17 +990,19 @@ theorem tournamentOrRescaledSeq_lemma_tournament_or {n : ℕ}
         ((n : ℝ) / (1 - Real.binEntropy p) + (n : ℝ) * Real.log (1 / δ) / bscKL p) := by
   have hδ2_pos : 0 < δ / 2 := by linarith
   have hδ2_lt : δ / 2 < 1 / 2 := by linarith
-  have hbound := tournamentOr_error_and_queries_bounds n hδ2_pos hδ2_lt hp0 hp12
+  obtain ⟨_, _, hbd2_zero, _, hbd2_q⟩ :=
+    tournamentOr_error_and_queries_bounds n hδ2_pos hδ2_lt hp0 hp12
   have herr : (tournamentOrRescaledSeq δ p n id).errorProb (orQueryEnv p x) (noisyOrFun x) ≤ δ := by
     dsimp only [tournamentOrRescaledSeq]
     by_cases hor : noisyOrFun x = true
     · rw [hor]
       obtain ⟨i, hi⟩ := noisyOrFun_eq_true_iff.mp hor
       have hle := tournamentOrSeq_errorProb_true_le hδ2_pos hδ2_lt hp0 hp12 id ⟨i, hi⟩
+      obtain ⟨_, hbd_err, _⟩ := tournamentOr_error_and_queries_bounds n hδ0 hδ12 hp0 hp12
       calc (tournamentOrSeq (δ / 2) p n id).errorProb (orQueryEnv p x) true
         _ ≤ tournamentMaxErrorBound n (δ / 2) p + checkBitErrorProb (δ / 2) p := hle
         _ = tournamentOrErrorBound n δ p := (tournamentOrErrorBound_def n δ p).symm
-        _ ≤ δ := (tournamentOr_error_and_queries_bounds n hδ0 hδ12 hp0 hp12).2.1
+        _ ≤ δ := hbd_err
     · have hf : noisyOrFun x = false := Bool.eq_false_iff.mpr hor
       rw [hf]
       have hall : ∀ m : Fin n, x (id m) = false := noisyOrFun_eq_false_iff.mp hf
@@ -1004,7 +1010,7 @@ theorem tournamentOrRescaledSeq_lemma_tournament_or {n : ℕ}
       rw [hle]
       split_ifs
       · exact hδ0.le
-      · exact hbound.2.2.1.trans (by linarith)
+      · exact hbd2_zero.trans (by linarith)
   have hq1 : (tournamentOrRescaledSeq δ p n id).expectedTotalQueries (orQueryEnv p x) ≤
       tournamentOrExpectedQueries n (δ / 2) p :=
     tournamentOrSeq_expectedTotalQueries_le hδ2_pos hδ2_lt hp0 hp12 x n id
@@ -1021,7 +1027,7 @@ theorem tournamentOrRescaledSeq_lemma_tournament_or {n : ℕ}
   have hq2 : tournamentOrExpectedQueries n (δ / 2) p ≤
       (2 * tournamentConst) *
         ((n : ℝ) / (1 - Real.binEntropy p) + (n : ℝ) * Real.log (1 / δ) / bscKL p) := by
-    refine hbound.2.2.2.2.trans ?_
+    refine hbd2_q.trans ?_
     have hfirst_nn : 0 ≤ (n : ℝ) / (1 - Real.binEntropy p) := by positivity
     have hdiv_le : (n : ℝ) * Real.log (1 / (δ / 2)) / bscKL p ≤
         2 * ((n : ℝ) * Real.log (1 / δ) / bscKL p) := by
@@ -1031,7 +1037,7 @@ theorem tournamentOrRescaledSeq_lemma_tournament_or {n : ℕ}
     nlinarith
   exact ⟨herr, hq1, hq1.trans hq2⟩
 
-/-- **Explicit Counterexample to Literal Algorithm 2 (`\label{alg:tournament_or}`) without
+/-- **Explicit Counterexample to Literal Algorithm 2 without
 `δ / 2` Rescaling**: at `n = 2`, `x = ![true, false]` (`OR(x) = true`), `δ = 1 / 4`, and
 `p = 1 / 4`, `tournamentOrSeq (1 / 4) (1 / 4) 2 id` has exact error probability `15 / 56 > 1 / 4`.
 -/
@@ -1092,7 +1098,7 @@ theorem tournamentOrSeq_literal_delta_counterexample :
     have hfin0 : (checkBitSeq (1 / 16) (1 / 4) (0 : Fin 2)).ennrealExpectedTotalQueries
         (orQueryEnv (1 / 4) x) ≠ ⊤ :=
       (checkBitSeq_expectedTotalQueries_eq (δ := 1 / 16) (p := 1 / 4)
-        (by norm_num) (by norm_num) (by norm_num) (by norm_num) x 0).1
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num) x 0).left
     have hc0 := checkBitSeq_errorProb_eq (δ := 1 / 16) (p := 1 / 4)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) x (0 : Fin 2)
     have hx0 : x (0 : Fin 2) = true := rfl
@@ -1130,18 +1136,18 @@ theorem tournamentOrSeq_literal_delta_counterexample :
       rw [← Equiv.sum_comp hev.symm, Fintype.sum_bool, hsymm, hsymm]
       simp only [one_div] at huniq hT hF hcb_T ⊢
       change ((SeqStrategy.seqFinM 1 fun j : Fin 1 ↦
-            checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.1, by omega⟩)).outputProb
+            checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.val, by omega⟩)).outputProb
               (orQueryEnv (4⁻¹ : ℝ) x) (fun _ ↦ true)) *
           (tournamentOrElimAux (4⁻¹ : ℝ) (4⁻¹ : ℝ) 1 1 (by omega)
             (tournamentOrRoundWinners 2 id fun _ ↦ true)).outputProb
               (orQueryEnv (4⁻¹ : ℝ) x) 0 +
         ((SeqStrategy.seqFinM 1 fun j : Fin 1 ↦
-            checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.1, by omega⟩)).outputProb
+            checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.val, by omega⟩)).outputProb
               (orQueryEnv (4⁻¹ : ℝ) x) (fun _ ↦ false)) *
           (tournamentOrElimAux (4⁻¹ : ℝ) (4⁻¹ : ℝ) 1 1 (by omega)
             (tournamentOrRoundWinners 2 id fun _ ↦ false)).outputProb
               (orQueryEnv (4⁻¹ : ℝ) x) 0 = 27 / 28
-      have hfn : (fun j : Fin 1 ↦ checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.1, by omega⟩)) =
+      have hfn : (fun j : Fin 1 ↦ checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.val, by omega⟩)) =
           fun _ ↦ checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (0 : Fin 2) :=
         funext fun j ↦ by simp [Fin.eq_zero j]
       rw [hfn, hT, hF, huniq, huniq]
@@ -1158,18 +1164,18 @@ theorem tournamentOrSeq_literal_delta_counterexample :
       rw [← Equiv.sum_comp hev.symm, Fintype.sum_bool, hsymm, hsymm]
       simp only [one_div] at huniq hT hF hcb_F ⊢
       change ((SeqStrategy.seqFinM 1 fun j : Fin 1 ↦
-            checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.1, by omega⟩)).outputProb
+            checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.val, by omega⟩)).outputProb
               (orQueryEnv (4⁻¹ : ℝ) x) (fun _ ↦ true)) *
           (tournamentOrElimAux (4⁻¹ : ℝ) (4⁻¹ : ℝ) 1 1 (by omega)
             (tournamentOrRoundWinners 2 id fun _ ↦ true)).outputProb
               (orQueryEnv (4⁻¹ : ℝ) x) 1 +
         ((SeqStrategy.seqFinM 1 fun j : Fin 1 ↦
-            checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.1, by omega⟩)).outputProb
+            checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.val, by omega⟩)).outputProb
               (orQueryEnv (4⁻¹ : ℝ) x) (fun _ ↦ false)) *
           (tournamentOrElimAux (4⁻¹ : ℝ) (4⁻¹ : ℝ) 1 1 (by omega)
             (tournamentOrRoundWinners 2 id fun _ ↦ false)).outputProb
               (orQueryEnv (4⁻¹ : ℝ) x) 1 = 28⁻¹
-      have hfn : (fun j : Fin 1 ↦ checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.1, by omega⟩)) =
+      have hfn : (fun j : Fin 1 ↦ checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (id ⟨2 * j.val, by omega⟩)) =
           fun _ ↦ checkBitSeq (16⁻¹ : ℝ) (4⁻¹ : ℝ) (0 : Fin 2) :=
         funext fun j ↦ by simp [Fin.eq_zero j]
       rw [hfn, hT, hF, huniq, huniq]
@@ -1186,13 +1192,13 @@ theorem tournamentOrSeq_literal_delta_counterexample :
     rw [hx1, SeqStrategy.errorProb_def, herr1] at hc1
     have hfin1 : (checkBitSeq (1 / 4) (1 / 4) (1 : Fin 2)).ennrealExpectedTotalQueries
         (orQueryEnv (1 / 4) x) ≠ ⊤ :=
-      (checkBitSeq_expectedTotalQueries_eq (δ := 1 / 4) (p := 1 / 4) hδ0 hδ12 hp0 hp12 x 1).1
+      (checkBitSeq_expectedTotalQueries_eq (δ := 1 / 4) (p := 1 / 4) hδ0 hδ12 hp0 hp12 x 1).left
     have hsum1 := sum_bool_outputProb_eq_one (checkBitSeq (1 / 4) (1 / 4) (1 : Fin 2)) hν hfin1
     have h0T : (checkBitSeq (1 / 4) (1 / 4) (0 : Fin 2)).outputProb (orQueryEnv (1 / 4) x) true =
         3 / 4 := by linarith
     have h1T : (checkBitSeq (1 / 4) (1 / 4) (1 : Fin 2)).outputProb (orQueryEnv (1 / 4) x) true =
         1 / 4 := by linarith
-    rw [hstep1.1, hstep1.2, h0T, h1T]
+    rw [hstep1.left, hstep1.right, h0T, h1T]
     norm_num
   refine ⟨hδ0, hδ12, hp0, hp12, hor, ?_, ?_⟩
   · rw [hor, hfinal]

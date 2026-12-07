@@ -23,7 +23,7 @@ import PaperLib.NumberTheory.Diophantine.ConsecutivePowers
 This module formalizes the main existence theorems (Theorems 1 and 2) and their corollaries on
 Salem numbers `α` of prescribed even degree `2 * t` for which `α ^ n - 1` is an algebraic unit,
 following Toufik Zaïmi's preprint *On Salem numbers which are exceptional units*
-(`arXiv:2309.07723v1`, `main.tex`, lines 99–103, 137–140, 155–203,
+(`arXiv:2309.07723v2`, `main.tex`, lines 99–103, 137–140, 155–203,
 and 634–731).
 
 ## Main declarations

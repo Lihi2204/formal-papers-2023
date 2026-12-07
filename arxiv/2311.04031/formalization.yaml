@@ -26,8 +26,9 @@ sources:
     url: "https://arxiv.org/abs/2311.04031"
     source_category: "arxiv"
     arxiv: "2311.04031"
+    arxiv_version: "v1"
     submitted_date: "2023-01-01"
-    updated_date: "2023-01-01"
+    updated_date: "2023-11-07"
     venue: "arXiv:2311.04031"
     language: "en"
 

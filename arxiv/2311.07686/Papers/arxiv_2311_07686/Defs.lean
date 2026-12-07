@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dogan Kutay Pekcan, Ender Ayanoglu,
    "Achieving Optimum Received Power with Elementwise Updates in the Least Number of Steps for
-   Discrete-Phase RISs", arXiv:2311.07686 (v1), https://arxiv.org/abs/2311.07686, DOI:
+   Discrete-Phase RISs", arXiv:2311.07686 (v2), https://arxiv.org/abs/2311.07686, DOI:
    https://doi.org/10.1109/OJCOMS.2024.3386559. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Data.Finset.Max
 
 Core mathematical definitions and foundational API for Pekcan and Ayanoglu,
 "Achieving Optimum Received Power for Discrete-Phase RISs with Elementwise Updates in the Least
-Number of Steps" (`arXiv:2311.07686v1`).
+Number of Steps" (`arXiv:2311.07686v2`).
 
 ## Main declarations
 

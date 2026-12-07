@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -681,73 +681,6 @@ theorem bddToBFVD_mem_iff {i : ℕ} (hi : 1 ≤ i) (x : BDDInstance) :
 
 /-! ### Treedepth upper bound: `graphTD (bddToBFVD i x).graph ≤ i * graphTD x.graph + 1` -/
 
-/-- Every finite graph `G.induced` has a trivial chain treedepth decomposition of depth
-`G.distinctVertices.length`. -/
-private lemma hasTreedepthLe_induced_length (G : Graph) :
-    HasTreedepthLe G.induced G.distinctVertices.length := by
-  let V := G.distinctVertices
-  have hmem : ∀ u : { w // w ∈ G.vertices }, u.1 ∈ V := fun u =>
-    Graph.mem_distinctVertices.mpr u.2
-  let parent : { w // w ∈ G.vertices } → Option { w // w ∈ G.vertices } := fun u =>
-    let k := V.idxOf u.1
-    if h : 0 < k ∧ k < V.length then
-      some ⟨V[k - 1]'(Nat.lt_trans (Nat.sub_lt h.1 Nat.zero_lt_one) h.2),
-        Graph.mem_distinctVertices.mp
-          (List.getElem_mem (Nat.lt_trans (Nat.sub_lt h.1 Nat.zero_lt_one) h.2))⟩
-    else none
-  have hreach : ∀ k (u : { w // w ∈ G.vertices }), V.idxOf u.1 ≤ k →
-      ReachesRootIn parent (k + 1) u := by
-    intro k
-    induction k with
-    | zero =>
-      intro u hu
-      rw [reachesRootIn_succ_iff]; left
-      simp [parent, Nat.le_zero.mp hu]
-    | succ k ih =>
-      intro u hu
-      by_cases h0 : V.idxOf u.1 = 0
-      · rw [reachesRootIn_succ_iff]; left; simp [parent, h0]
-      · have hlt : V.idxOf u.1 < V.length := List.idxOf_lt_length_of_mem (hmem u)
-        have hlt1 : V.idxOf u.1 - 1 < V.length := by omega
-        let p : { w // w ∈ G.vertices } :=
-          ⟨V[V.idxOf u.1 - 1]'hlt1, Graph.mem_distinctVertices.mp (List.getElem_mem hlt1)⟩
-        have hp_eq : parent u = some p := by simp [parent, p, hlt, show 0 < V.idxOf u.1 by omega]
-        have hp_idx : V.idxOf p.1 = V.idxOf u.1 - 1 :=
-          List.Nodup.idxOf_getElem (Graph.nodup_distinctVertices G) (V.idxOf u.1 - 1) hlt1
-        rw [reachesRootIn_succ_iff]; right
-        exact ⟨p, hp_eq, ih p (by omega)⟩
-  have hanc : ∀ d (u v : { w // w ∈ G.vertices }), V.idxOf v.1 = V.idxOf u.1 + d →
-      IsForestAncestor parent u v := by
-    intro d
-    induction d with
-    | zero =>
-      intro u v heq
-      have h1 := List.idxOf_lt_length_of_mem (hmem u)
-      have h2 := List.idxOf_lt_length_of_mem (hmem v)
-      have huv : u = v := Subtype.ext (by
-        calc u.1 = V[V.idxOf u.1]'h1 := (List.getElem_idxOf h1).symm
-          _ = V[V.idxOf v.1]'h2 := by simp only [heq, add_zero]
-          _ = v.1 := List.getElem_idxOf h2)
-      subst huv
-      exact isForestAncestor_iff.mpr Relation.ReflTransGen.refl
-    | succ d ih =>
-      intro u v heq
-      have hlt : V.idxOf v.1 < V.length := List.idxOf_lt_length_of_mem (hmem v)
-      have hlt1 : V.idxOf v.1 - 1 < V.length := by omega
-      let p : { w // w ∈ G.vertices } :=
-        ⟨V[V.idxOf v.1 - 1]'hlt1, Graph.mem_distinctVertices.mp (List.getElem_mem hlt1)⟩
-      have hp_eq : parent v = some p := by simp [parent, p, hlt, show 0 < V.idxOf v.1 by omega]
-      have hp_idx : V.idxOf p.1 = V.idxOf v.1 - 1 :=
-        List.Nodup.idxOf_getElem (Graph.nodup_distinctVertices G) (V.idxOf v.1 - 1) hlt1
-      exact isForestAncestor_trans (ih u p (by omega)) (isForestAncestor_of_parent hp_eq)
-  rw [hasTreedepthLe_iff]
-  refine ⟨parent, fun u => ?_, fun u v _ => ?_⟩
-  · have hlt := List.idxOf_lt_length_of_mem (hmem u)
-    exact reachesRootIn_mono (hreach (V.idxOf u.1) u le_rfl) (by dsimp only [V] at hlt ⊢; omega)
-  · by_cases h : V.idxOf u.1 ≤ V.idxOf v.1
-    · left; exact hanc (V.idxOf v.1 - V.idxOf u.1) u v (by omega)
-    · right; exact hanc (V.idxOf u.1 - V.idxOf v.1) v u (by omega)
-
 /-- Parameter bound for `bddToBFVD`: `graphTD (bddToBFVD i x).graph ≤ i * graphTD x.graph + 1`
 (Section 5, lines 691–694). -/
 theorem bddToBFVD_treedepth_le {i : ℕ} (hi : 1 ≤ i) (x : BDDInstance) :
@@ -757,12 +690,10 @@ theorem bddToBFVD_treedepth_le {i : ℕ} (hi : 1 ≤ i) (x : BDDInstance) :
   let t := i * n + i + 1
   let G' := bddToBFVDGraph i x.graph
   let d := graphTD x.graph
-  have htd : HasTreedepthLe x.graph.induced d := by
-    rw [show d = graphTD x.graph from rfl, graphTD_eq, treedepth_eq]
-    have hne : ({ k : ℕ | HasTreedepthLe x.graph.induced k }).Nonempty :=
-      ⟨n, hasTreedepthLe_induced_length x.graph⟩
-    exact Nat.sInf_mem hne
-  obtain ⟨parent, hreach, hadj_anc⟩ := hasTreedepthLe_iff.mp htd
+  have htd : SimpleGraph.HasTreedepthLe x.graph.induced d := by
+    rw [show d = graphTD x.graph from rfl, graphTD_eq]
+    exact SimpleGraph.hasTreedepthLe_treedepth x.graph.induced
+  obtain ⟨parent, hreach, hadj_anc⟩ := hasTreedepthLe_iff_option.mp htd
   have hS_mem : ∀ v (hv : v < n) s (hs : s < i), tdVid 0 v s ∈ G'.vertices := fun v hv s hs =>
     mem_bddToBFVDGraph_vertices.mpr (Or.inl ⟨v, hv, s, hs, rfl⟩)
   let mkS : ∀ v, v < n → ∀ s, s < i → { u // u ∈ G'.vertices } := fun v hv s hs =>
@@ -817,16 +748,17 @@ theorem bddToBFVD_treedepth_le {i : ℕ} (hi : 1 ≤ i) (x : BDDInstance) :
     have hm : tdVid 1 v ℓ % 10 = 1 := tdVid_mod_ten (by omega)
     have hd : tdVid 1 v ℓ / 10 = Nat.pair v ℓ := tdVid_div_ten (by omega)
     simp only [parent', hm, hd, Nat.unpair_pair, hv, one_ne_zero, ↓reduceDIte, ↓reduceIte]
-  -- Chain ancestry inside `S'_v`: `s₁ ≤ s₂ < i → IsForestAncestor parent' (mkS v s₁) (mkS v s₂)`.
+  -- Chain ancestry inside `S'_v`:
+  -- `s₁ ≤ s₂ < i → IsOptionForestAncestor parent' (mkS v s₁) (mkS v s₂)`.
   have hchain_anc : ∀ v (hv : v < n) s₁ s₂ (hs₁ : s₁ < i) (hs₂ : s₂ < i), s₁ ≤ s₂ →
-      IsForestAncestor parent' (mkS v hv s₁ hs₁) (mkS v hv s₂ hs₂) := by
+      IsOptionForestAncestor parent' (mkS v hv s₁ hs₁) (mkS v hv s₂ hs₂) := by
     intro v hv s₁ s₂ hs₁ hs₂ hle
     obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hle
     induction k with
-    | zero => exact isForestAncestor_iff.mpr Relation.ReflTransGen.refl
+    | zero => exact isOptionForestAncestor_iff.mpr Relation.ReflTransGen.refl
     | succ k ih =>
-      exact isForestAncestor_trans (ih (by omega) (by omega))
-        (isForestAncestor_of_parent (hp'_Ssucc v hv (s₁ + k) hs₂))
+      exact isOptionForestAncestor_trans (ih (by omega) (by omega))
+        (isOptionForestAncestor_of_parent (hp'_Ssucc v hv (s₁ + k) hs₂))
   -- Depth inside `S'_v`: if `ReachesRootIn parent' m (mkS v 0)`, then
   -- `ReachesRootIn parent' (m + s) (mkS v s)`.
   have hchain_reach : ∀ v (hv : v < n) m s (hs : s < i),
@@ -864,15 +796,15 @@ theorem bddToBFVD_treedepth_le {i : ℕ} (hi : 1 ≤ i) (x : BDDInstance) :
       have hle : i * k + 1 + s ≤ i * (k + 1) := by
         rw [Nat.mul_succ]; omega
       exact reachesRootIn_mono hms hle
-  -- Lifting `IsForestAncestor parent (mkV u) (mkV v)` to
-  -- `IsForestAncestor parent' (mkS u (i - 1)) (mkS v 0)` when `u ≠ v`.
+  -- Lifting `IsOptionForestAncestor parent (mkV u) (mkV v)` to
+  -- `IsOptionForestAncestor parent' (mkS u (i - 1)) (mkS v 0)` when `u ≠ v`.
   have hanc_lift : ∀ {p q : { w // w ∈ x.graph.vertices }},
-      IsForestAncestor parent p q → p ≠ q →
+      IsOptionForestAncestor parent p q → p ≠ q →
       ∀ (hu : V.idxOf p.1 < n) (hv : V.idxOf q.1 < n),
-        IsForestAncestor parent' (mkS (V.idxOf p.1) hu (i - 1) (by omega))
+        IsOptionForestAncestor parent' (mkS (V.idxOf p.1) hu (i - 1) (by omega))
           (mkS (V.idxOf q.1) hv 0 (by omega)) := by
     intro p q hanc hne
-    have hrtg := isForestAncestor_iff.mp hanc
+    have hrtg := isOptionForestAncestor_iff.mp hanc
     induction hrtg with
     | refl => exact (hne rfl).elim
     | @tail b c hpb hbc ih =>
@@ -880,20 +812,20 @@ theorem bddToBFVD_treedepth_le {i : ℕ} (hi : 1 ≤ i) (x : BDDInstance) :
       have hb_lt : V.idxOf b.1 < n :=
         List.idxOf_lt_length_of_mem (Graph.mem_distinctVertices.mpr b.2)
       have hc_eq : mkV (V.idxOf c.1) hc = c := Subtype.ext (List.getElem_idxOf hc)
-      have hstep : IsForestAncestor parent' (mkS (V.idxOf b.1) hb_lt (i - 1) (by omega))
+      have hstep : IsOptionForestAncestor parent' (mkS (V.idxOf b.1) hb_lt (i - 1) (by omega))
           (mkS (V.idxOf c.1) hc 0 (by omega)) := by
-        refine isForestAncestor_of_parent ?_
+        refine isOptionForestAncestor_of_parent ?_
         rw [hp'_S0 (V.idxOf c.1) hc, hc_eq, hbc]
       by_cases hpb_eq : p = b
       · subst hpb_eq; exact hstep
-      · have h1 := ih (isForestAncestor_iff.mpr hpb) hpb_eq hu hb_lt
+      · have h1 := ih (isOptionForestAncestor_iff.mpr hpb) hpb_eq hu hb_lt
         have h2 := hchain_anc (V.idxOf b.1) hb_lt 0 (i - 1) (by omega) (by omega) (by omega)
-        exact isForestAncestor_trans (isForestAncestor_trans h1 h2) hstep
-  -- Assemble `HasTreedepthLe G'.induced (i * d + 1)`.
+        exact isOptionForestAncestor_trans (isOptionForestAncestor_trans h1 h2) hstep
+  -- Assemble `SimpleGraph.HasTreedepthLe G'.induced (i * d + 1)`.
   rw [bddToBFVD_eq, graphTD_eq]
   dsimp only
-  refine treedepth_le_of_hasTreedepthLe
-    (hasTreedepthLe_iff.mpr ⟨parent', fun u => ?_, fun a b hadj => ?_⟩)
+  refine SimpleGraph.treedepth_le_iff.mpr
+    (hasTreedepthLe_iff_option.mpr ⟨parent', fun u => ?_, fun a b hadj => ?_⟩)
   · rcases mem_bddToBFVDGraph_vertices.mp u.2 with ⟨v, hv, s, hs, hu⟩ | ⟨v, hv, ℓ, hℓ, hu⟩
     · have hueq : u = mkS v hv s hs := Subtype.ext hu
       rw [hueq]
@@ -912,14 +844,14 @@ theorem bddToBFVD_treedepth_le {i : ℕ} (hi : 1 ≤ i) (x : BDDInstance) :
       have haeq : a = mkS v hv s hs := Subtype.ext ha
       have hbeq : b = ⟨tdVid 1 v ℓ, hb ▸ b.2⟩ := Subtype.ext hb
       rw [haeq, hbeq]
-      exact isForestAncestor_trans (hchain_anc v hv s (i - 1) hs (by omega) (by omega))
-        (isForestAncestor_of_parent (hp'_T v hv ℓ hℓ (hb ▸ b.2)))
+      exact isOptionForestAncestor_trans (hchain_anc v hv s (i - 1) hs (by omega) (by omega))
+        (isOptionForestAncestor_of_parent (hp'_T v hv ℓ hℓ (hb ▸ b.2)))
     · right
       have haeq : a = ⟨tdVid 1 v ℓ, ha ▸ a.2⟩ := Subtype.ext ha
       have hbeq : b = mkS v hv s hs := Subtype.ext hb
       rw [haeq, hbeq]
-      exact isForestAncestor_trans (hchain_anc v hv s (i - 1) hs (by omega) (by omega))
-        (isForestAncestor_of_parent (hp'_T v hv ℓ hℓ (ha ▸ a.2)))
+      exact isOptionForestAncestor_trans (hchain_anc v hv s (i - 1) hs (by omega) (by omega))
+        (isOptionForestAncestor_of_parent (hp'_T v hv ℓ hℓ (ha ▸ a.2)))
     · have haeq : a = mkS u hu 0 (by omega) := Subtype.ext ha
       have hbeq : b = mkS v hv s hs := Subtype.ext hb
       rw [list_getD_eq_getElem V _ 0 hu, list_getD_eq_getElem V _ 0 hv] at hadj_uv
@@ -934,14 +866,15 @@ theorem bddToBFVD_treedepth_le {i : ℕ} (hi : 1 ≤ i) (x : BDDInstance) :
       · left
         have hlift := hanc_lift hanc hne_uv (hu_idx.symm ▸ hu) (hv_idx.symm ▸ hv)
         simp only [hu_idx, hv_idx] at hlift
-        exact isForestAncestor_trans
-          (isForestAncestor_trans (hchain_anc u hu 0 (i - 1) (by omega) (by omega) (by omega))
+        exact isOptionForestAncestor_trans
+          (isOptionForestAncestor_trans (hchain_anc u hu 0 (i - 1) (by omega) (by omega) (by omega))
             hlift)
           (hchain_anc v hv 0 s (by omega) hs (by omega))
       · right
         have hlift := hanc_lift hanc hne_uv.symm (hv_idx.symm ▸ hv) (hu_idx.symm ▸ hu)
         simp only [hu_idx, hv_idx] at hlift
-        exact isForestAncestor_trans (hchain_anc v hv s (i - 1) hs (by omega) (by omega)) hlift
+        exact isOptionForestAncestor_trans
+          (hchain_anc v hv s (i - 1) hs (by omega) (by omega)) hlift
     · have haeq : a = mkS v hv s hs := Subtype.ext ha
       have hbeq : b = mkS u hu 0 (by omega) := Subtype.ext hb
       rw [list_getD_eq_getElem V _ 0 hu, list_getD_eq_getElem V _ 0 hv] at hadj_uv
@@ -956,14 +889,15 @@ theorem bddToBFVD_treedepth_le {i : ℕ} (hi : 1 ≤ i) (x : BDDInstance) :
       · right
         have hlift := hanc_lift hanc hne_uv (hu_idx.symm ▸ hu) (hv_idx.symm ▸ hv)
         simp only [hu_idx, hv_idx] at hlift
-        exact isForestAncestor_trans
-          (isForestAncestor_trans (hchain_anc u hu 0 (i - 1) (by omega) (by omega) (by omega))
+        exact isOptionForestAncestor_trans
+          (isOptionForestAncestor_trans (hchain_anc u hu 0 (i - 1) (by omega) (by omega) (by omega))
             hlift)
           (hchain_anc v hv 0 s (by omega) hs (by omega))
       · left
         have hlift := hanc_lift hanc hne_uv.symm (hv_idx.symm ▸ hv) (hu_idx.symm ▸ hu)
         simp only [hu_idx, hv_idx] at hlift
-        exact isForestAncestor_trans (hchain_anc v hv s (i - 1) hs (by omega) (by omega)) hlift
+        exact isOptionForestAncestor_trans
+          (hchain_anc v hv s (i - 1) hs (by omega) (by omega)) hlift
 
 /-! ### Section 5 Theorem: W[1]-hardness of `BFVDFixed i` by treedepth -/
 

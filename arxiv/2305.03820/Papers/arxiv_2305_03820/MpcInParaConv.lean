@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Hanks, Baike She, Matthew Hale, Evan
    Patterson, Matthew Klawonn, James Fairbanks, "Modeling Model Predictive Control: A Category
    Theoretic Framework for Multistage Control Problems", arXiv:2305.03820,
-   https://arxiv.org/abs/2305.03820v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.03820v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2305_03820.ParaConv
 # Multistage MPC Optimization Problems as Parameterized Morphisms
 
 This module formalizes Section 5 (up to Theorem 5.3) and the convexity remark of Section 2.1 of
-Hanks et al. (`arXiv:2305.03820v1`), showing that every convex multistage model predictive control
+Hanks et al. (`arXiv:2305.03820v2`), showing that every convex multistage model predictive control
 (MPC) optimization problem over a finite horizon $N$ is represented by the $N$-fold categorical
 endomorphism power $(U, G)^N$ in $\mathrm{Para}(\mathbf{Conv})$ of its single-stage subproblem
 bifunction $(U, G) : X \to X$.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clément Dallard, Vadim Lozin, Martin
    Milanič, Kenny Štorgel, Viktor Zamaraev, "Functionality of box intersection graphs",
-   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v1, DOI:
+   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v2, DOI:
    https://doi.org/10.1007/s00025-023-02075-2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import PaperLib.Combinatorics.SimpleGraph.HammingGraph
 
 Formalization of the first half of Section 4 of Clément Dallard, Vadim Lozin,
 Martin Milanič, Kenny Štorgel, and Viktor Zamaraev, *Functionality of box intersection graphs*
-(`arXiv:2301.09493v1`), establishing the general degree-growth criterion for unbounded functionality
+(`arXiv:2301.09493v2`), establishing the general degree-growth criterion for unbounded functionality
 in $K_{2,p}$-free triangle-free graph classes and unbounded functionality on the hereditary closure
 $\mathcal{Q}$ of hypercubes.
 

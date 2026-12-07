@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ Formalization of the symmetric $N$-vortex sectors $\boldsymbol{H}_N$, bosonic Fo
 $\mathfrak{H}$, covering Fock space $\mathfrak{H}' = \mathfrak{H}_{pq} \widehat{\otimes}
 \mathfrak{H}_{int}$, unbounded tensor-product operators $A \otimes B$, and covering-space creation
 and annihilation operators from Section 3 of S. V. Talalov, *The turbulence development at its
-initial stage: a scenario based on the idea of vortices decay* (`arXiv:2303.05908v1`,
+initial stage: a scenario based on the idea of vortices decay* (`arXiv:2303.05908v3`,
 https://arxiv.org/abs/2303.05908), verified under standard Lean axioms.
 
 ## Main declarations
@@ -49,7 +49,7 @@ https://arxiv.org/abs/2303.05908), verified under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v1`),
+Corresponds to `Talalov_2023_revised2.tex` (`arXiv:2303.05908v3`),
 Section 3 (covering space $\mathfrak{H}' = \mathfrak{H}_{pq} \otimes \mathfrak{H}_{int}$ and
 mode operators $\hat{a}_{pq}^+, \hat{a}_{pq}, \hat{a}_{int}^+, \hat{a}_{int},
 \hat{\boldsymbol{\mathfrak{a}}}^+, \hat{\boldsymbol{\mathfrak{a}}}$).

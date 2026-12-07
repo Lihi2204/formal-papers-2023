@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Braden L. Crimmins, J. Alex Halderman,
    Bradley Sturt, "Improving the Security of United States Elections with Robust Optimization",
-   arXiv:2308.02306 (v1), https://arxiv.org/abs/2308.02306v1. Original paper copyright (c) 2023
+   arXiv:2308.02306 (v2), https://arxiv.org/abs/2308.02306v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import PaperLib.Optimization.Convex.BallotStyle.Basic
 # Robust Logic and Accuracy Testing: Core Definitions
 
 Formalizes the core ballot-style, voting-machine, and robust optimization definitions of Robust
-Logic and Accuracy Testing (RLAT) from Crimmins, Halderman, and Sturt (`arXiv:2308.02306v1`,
+Logic and Accuracy Testing (RLAT) from Crimmins, Halderman, and Sturt (`arXiv:2308.02306v2`,
 Sections 3.1–3.3 and Section 4.1 problem definitions) under standard Lean axioms, reusing the
 general ballot-style, valid-ballot, and swap-tally library in
 `PaperLib.Optimization.Convex.BallotStyle.Basic`.
@@ -41,7 +41,7 @@ general ballot-style, valid-ballot, and swap-tally library in
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2308.02306v1`), lines 404–534 (`sec:math`,
+- `main.tex` (`arXiv:2308.02306v2`), lines 404–534 (`sec:math`,
   `remark:overvotes`, `prob:robust_general`, `prob:robust`, `remark:uncertainty_set`) and
   lines 589–606 (`prob:robust-subset`, `prob:oracle`).
 

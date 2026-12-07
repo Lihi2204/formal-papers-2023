@@ -14,10 +14,10 @@ public import PaperLib.Combinatorics.Digraph.Acyclic
 public import PaperLib.Statistics.Causal.PotentialOutcome
 
 /-!
-# Core Paper-Specific Definitions for `arXiv:2305.17139v1`
+# Core Paper-Specific Definitions for `arXiv:2305.17139v3`
 
 This module defines the paper-specific structures and predicates for Park, Buchholz, Schölkopf, and
-Muandet, *A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v1`), built directly on
+Muandet, *A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v3`), built directly on
 the canonical shared carriers `ProbabilityTheory.CausalSpace` and `MeasureTheory.cylinderEvents`
 from `PaperLib.Statistics.Causal.CausalSpace`, `Digraph` from
 `PaperLib.Combinatorics.Digraph.Acyclic`, and `ProbabilityTheory.realizedOutcome`,

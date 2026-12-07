@@ -11,7 +11,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.Graph.Biadjacency
+public import TauCeti.Combinatorics.Graph.Connectivity.Walk.Basic
+public import Mathlib.Combinatorics.Graph.Simple
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.CompleteMultipartite
 
@@ -42,10 +43,12 @@ the dynamic graph $G_{\mathrm{dym}}$, Observation 1, and color degrees $\delta_i
 * `colorNeighbors`, `colorDegree`: $i$-th color neighborhood and color degree $\delta_i(x)$.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Graph
+
+namespace Papers.arxiv_2303_02548
 
 /-- An undirected graph on `V` permitting self-loops, represented as a symmetric `Digraph`. -/
 @[ext]
@@ -60,6 +63,7 @@ theorem adj_symm {V : Type*} (H : LoopedGraph V) {x y : V} (h : H.Adj x y) : H.A
   H.symm.symm x y h
 
 /-- The set of vertices of `H` carrying a self-loop. -/
+@[expose]
 def loopSet {V : Type*} (H : LoopedGraph V) : Set V := {x | H.Adj x x}
 
 /-- Membership in `H.loopSet` is equivalent to `H.Adj x x`. -/
@@ -68,6 +72,7 @@ theorem mem_loopSet {V : Type*} (H : LoopedGraph V) (x : V) : x ∈ H.loopSet �
   Iff.rfl
 
 /-- Underlying loopless `SimpleGraph` obtained by deleting all self-loops of `H`. -/
+@[expose]
 def toSimpleGraph {V : Type*} (H : LoopedGraph V) : SimpleGraph V where
   Adj x y := H.Adj x y ∧ x ≠ y
   symm := ⟨fun _ _ h ↦ ⟨H.adj_symm h.1, h.2.symm⟩⟩
@@ -80,37 +85,32 @@ theorem toSimpleGraph_adj {V : Type*} (H : LoopedGraph V) (x y : V) :
 
 end LoopedGraph
 
-namespace SimpleGraph
-
 /-- View a `SimpleGraph` as a loopless `LoopedGraph`. -/
+@[expose]
 def toLoopedGraph {V : Type*} (G : SimpleGraph V) : LoopedGraph V where
   Adj := G.Adj
   symm := G.symm
 
-/-- Adjacency in `G.toLoopedGraph` coincides with adjacency in `G`. -/
+/-- Adjacency in `toLoopedGraph G` coincides with adjacency in `G`. -/
 @[simp]
 theorem toLoopedGraph_adj {V : Type*} (G : SimpleGraph V) (x y : V) :
-    G.toLoopedGraph.Adj x y ↔ G.Adj x y := Iff.rfl
+    (toLoopedGraph G).Adj x y ↔ G.Adj x y := Iff.rfl
 
-/-- `G.toLoopedGraph` has no self-loops. -/
+/-- `toLoopedGraph G` has no self-loops. -/
 @[simp]
 theorem loopSet_toLoopedGraph {V : Type*} (G : SimpleGraph V) :
-    G.toLoopedGraph.loopSet = ∅ := by
+    (toLoopedGraph G).loopSet = ∅ := by
   ext x
   simp only [LoopedGraph.mem_loopSet, toLoopedGraph_adj, Set.mem_empty_iff_false, iff_false]
   exact G.loopless.irrefl x
 
-/-- Converting `G.toLoopedGraph` back to a `SimpleGraph` recovers `G`. -/
+/-- Converting `toLoopedGraph G` back to a `SimpleGraph` recovers `G`. -/
 @[simp]
 theorem toSimpleGraph_toLoopedGraph {V : Type*} (G : SimpleGraph V) :
-    G.toLoopedGraph.toSimpleGraph = G := by
+    (toLoopedGraph G).toSimpleGraph = G := by
   ext x y
   simp only [LoopedGraph.toSimpleGraph_adj, toLoopedGraph_adj, and_iff_left_iff_imp]
   exact G.ne_of_adj
-
-end SimpleGraph
-
-namespace Papers.arxiv_2303_02548
 
 section DynamicWalks
 
@@ -129,16 +129,19 @@ namespace DynamicWalk
 variable {u v w z : V}
 
 /-- Number of vertex transitions `l(W) = n` in a `DynamicWalk`. -/
+@[expose]
 def length : ∀ {u v : V}, DynamicWalk G u v → ℕ
   | _, _, .nil => 0
   | _, _, .cons _ _ _ rest => rest.length + 1
 
 /-- List of vertices visited by a `DynamicWalk`, including both endpoints. -/
+@[expose]
 def support : ∀ {u v : V}, DynamicWalk G u v → List V
   | u, _, .nil => [u]
   | u, _, .cons _ _ _ rest => u :: rest.support
 
 /-- List of all edges traversed by a `DynamicWalk`, in order. -/
+@[expose]
 def edges : ∀ {u v : V}, DynamicWalk G u v → List E
   | _, _, .nil => []
   | _, _, .cons es _ _ rest => es ++ rest.edges
@@ -154,6 +157,7 @@ theorem edges_subset_edgeSet : ∀ {u v : V} (W : DynamicWalk G u v) ⦃e : E⦄
     · exact edges_subset_edgeSet rest hrest
 
 /-- List of traversed edges bundled as elements of `E(G)`. -/
+@[expose]
 def edgesAttach : ∀ {u v : V}, DynamicWalk G u v → List E(G)
   | _, _, .nil => []
   | _, _, .cons es _ hlink rest =>
@@ -169,14 +173,17 @@ theorem edgesAttach_unattach {u v : V} (W : DynamicWalk G u v) :
     simp [edgesAttach, edges, ih, List.unattach_append]
 
 /-- Total number of parallel-edge lane changes `∑ (kᵢ - 1)` along `W`. -/
+@[expose]
 def changes : ∀ {u v : V}, DynamicWalk G u v → ℕ
   | _, _, .nil => 0
   | _, _, .cons es _ _ rest => (es.length - 1) + rest.changes
 
 /-- First actual edge traversed by `W`, or `none` if `W` is `nil`. -/
+@[expose]
 def firstEdge? {u v : V} (W : DynamicWalk G u v) : Option E(G) := W.edgesAttach.head?
 
 /-- Last actual edge traversed by `W`, or `none` if `W` is `nil`. -/
+@[expose]
 def lastEdge? {u v : V} (W : DynamicWalk G u v) : Option E(G) := W.edgesAttach.getLast?
 
 @[simp]
@@ -279,6 +286,7 @@ theorem firstEdge?_cons_eq {es : List E} (hne : es ≠ [])
   | cons e es' => simp [firstEdge?, edgesAttach]
 
 /-- Convert a standard `Graph.Walk G u v` into a `0`-change `DynamicWalk G u v`. -/
+@[expose]
 def ofWalk : ∀ {u v : V}, G.Walk u v → DynamicWalk G u v
   | _, _, .nil => .nil
   | _, _, .cons e h p => .cons [e] (List.cons_ne_nil _ _) (fun _ he ↦ by
@@ -335,6 +343,7 @@ theorem support_subset_vertexSet_of_not_nil {u v : V} (W : DynamicWalk G u v)
 /-- A `DynamicWalk` is a *dynamic $H$-walk* if at every intermediate vertex `vᵢ₊₁`
 (`0 ≤ i ≤ n - 2`), the color of the last edge entering `vᵢ₊₁` and the color of the first edge
 leaving `vᵢ₊₁` are adjacent in `H`. -/
+@[expose]
 def IsDynamicHWalk (H : LoopedGraph C) (c : E(G) → C) :
     ∀ {u v : V}, DynamicWalk G u v → Prop
   | _, _, .nil => True
@@ -357,6 +366,7 @@ theorem isDynamicHWalk_cons (H : LoopedGraph C) (c : E(G) → C) (es : List E)
   Iff.rfl
 
 /-- Concatenate two `DynamicWalk`s. -/
+@[expose]
 def append : ∀ {u v w : V}, DynamicWalk G u v → DynamicWalk G v w → DynamicWalk G u w
   | _, _, _, .nil, q => q
   | _, _, _, .cons es hne hlink rest, q => .cons es hne hlink (rest.append q)
@@ -488,6 +498,7 @@ theorem isDynamicHWalk_append {H : LoopedGraph C} {c : E(G) → C}
 
 /-- A closed dynamic $H$-walk (from `u` to `u`, nonempty, with wrap-around $H$-adjacency between
 last and first edges). -/
+@[expose]
 def IsClosedDynamicHWalk (H : LoopedGraph C) (c : E(G) → C) (W : DynamicWalk G u u) : Prop :=
   W ≠ .nil ∧ W.IsDynamicHWalk H c ∧
     ∀ a ∈ W.lastEdge?, ∀ b ∈ W.firstEdge?, H.Adj (c a) (c b)
@@ -499,6 +510,7 @@ theorem isClosedDynamicHWalk_def (H : LoopedGraph C) (c : E(G) → C) (W : Dynam
         ∀ a ∈ W.lastEdge?, ∀ b ∈ W.firstEdge?, H.Adj (c a) (c b) := Iff.rfl
 
 /-- A dynamic $H$-trail is a dynamic $H$-walk that repeats no edges. -/
+@[expose]
 def IsDynamicHTrail (H : LoopedGraph C) (c : E(G) → C) (W : DynamicWalk G u v) : Prop :=
   W.edges.Nodup ∧ W.IsDynamicHWalk H c
 
@@ -508,6 +520,7 @@ theorem isDynamicHTrail_def (H : LoopedGraph C) (c : E(G) → C) (W : DynamicWal
 
 /-- A dynamic $H$-path is a dynamic $H$-walk that repeats no vertices (and no edges within a
 parallel step). -/
+@[expose]
 def IsDynamicHPath (H : LoopedGraph C) (c : E(G) → C) (W : DynamicWalk G u v) : Prop :=
   W.support.Nodup ∧ W.edges.Nodup ∧ W.IsDynamicHWalk H c
 
@@ -517,6 +530,7 @@ theorem isDynamicHPath_def (H : LoopedGraph C) (c : E(G) → C) (W : DynamicWalk
 
 /-- A dynamic $H$-cycle is a closed dynamic $H$-walk that repeats no edges and repeats no vertices
 except its base vertex. -/
+@[expose]
 def IsDynamicHCycle (H : LoopedGraph C) (c : E(G) → C) (W : DynamicWalk G u u) : Prop :=
   W.IsClosedDynamicHWalk H c ∧ W.edges.Nodup ∧ W.support.tail.Nodup
 
@@ -526,6 +540,7 @@ theorem isDynamicHCycle_def (H : LoopedGraph C) (c : E(G) → C) (W : DynamicWal
       W.IsClosedDynamicHWalk H c ∧ W.edges.Nodup ∧ W.support.tail.Nodup := Iff.rfl
 
 /-- A `DynamicWalk` is *spanning* in `G` if its vertex support contains all vertices of `G`. -/
+@[expose]
 def IsSpanning (W : DynamicWalk G u v) : Prop := ∀ x ∈ V(G), x ∈ W.support
 
 /-- Definitional expansion of `DynamicWalk.IsSpanning`. -/
@@ -533,6 +548,7 @@ theorem isSpanning_def (W : DynamicWalk G u v) :
     W.IsSpanning ↔ ∀ x ∈ V(G), x ∈ W.support := Iff.rfl
 
 /-- A `DynamicWalk` is an $H$-walk iff it is a dynamic $H$-walk with zero changes. -/
+@[expose]
 def IsHWalk (H : LoopedGraph C) (c : E(G) → C) (W : DynamicWalk G u v) : Prop :=
   W.IsDynamicHWalk H c ∧ W.changes = 0
 
@@ -550,6 +566,7 @@ variable {V E C : Type*} {G : Graph V E}
 
 /-- A multigraph walk `p : G.Walk u v` is an *$H$-walk* under `c : E(G) → C` if consecutive
 traversed edges have $H$-adjacent colors. -/
+@[expose]
 def isHWalk {u v : V} (p : G.Walk u v) (H : LoopedGraph C) (c : E(G) → C) : Prop :=
   (p.edgesAttach.map c).IsChain H.Adj
 
@@ -611,6 +628,7 @@ theorem isDynamicHWalk_ofWalk_iff {u v : V} (p : G.Walk u v) (H : LoopedGraph C)
     rfl
 
 /-- A nonempty closed `Graph.Walk` whose edges form a cyclic $H$-chain is a closed $H$-walk. -/
+@[expose]
 def isClosedHWalk {u : V} (p : G.Walk u u) (H : LoopedGraph C) (c : E(G) → C) : Prop :=
   p ≠ .nil ∧ isHWalk p H c ∧
     ∀ a ∈ p.edgesAttach.getLast?, ∀ b ∈ p.edgesAttach.head?, H.Adj (c a) (c b)
@@ -622,6 +640,7 @@ theorem isClosedHWalk_def {u : V} (p : G.Walk u u) (H : LoopedGraph C) (c : E(G)
         ∀ a ∈ p.edgesAttach.getLast?, ∀ b ∈ p.edgesAttach.head?, H.Adj (c a) (c b) := Iff.rfl
 
 /-- A multigraph walk is an *$H$-trail* if it is both a trail and an $H$-walk. -/
+@[expose]
 def isHTrail {u v : V} (p : G.Walk u v) (H : LoopedGraph C) (c : E(G) → C) : Prop :=
   p.IsTrail ∧ isHWalk p H c
 
@@ -630,6 +649,7 @@ theorem isHTrail_def {u v : V} (p : G.Walk u v) (H : LoopedGraph C) (c : E(G) �
     isHTrail p H c ↔ p.IsTrail ∧ isHWalk p H c := Iff.rfl
 
 /-- A multigraph walk is an *$H$-path* if it is both a path and an $H$-walk. -/
+@[expose]
 def isHPath {u v : V} (p : G.Walk u v) (H : LoopedGraph C) (c : E(G) → C) : Prop :=
   p.IsPath ∧ isHWalk p H c
 
@@ -644,6 +664,7 @@ theorem isHPath_reverse {u v : V} (p : G.Walk u v) (H : LoopedGraph C) (c : E(G)
   simp [isHPath_def]
 
 /-- A closed multigraph walk is an *$H$-cycle* if it is a cycle and a closed $H$-walk. -/
+@[expose]
 def isHCycle {u : V} (p : G.Walk u u) (H : LoopedGraph C) (c : E(G) → C) : Prop :=
   p.IsCycle ∧ isClosedHWalk p H c
 
@@ -700,6 +721,7 @@ variable {V E C : Type*} {G : Graph V E}
 
 /-- The simple graph `G_u` (`auxGraph G H c u`) on edges incident to `u`, joining distinct edges
 `a` and `b` iff `H.Adj (c a) (c b)` (`main.tex` Section 3). -/
+@[expose]
 def auxGraph (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C) (u : V) :
     SimpleGraph {e : E(G) // G.Inc e.1 u} where
   Adj a b := a ≠ b ∧ H.Adj (c a.1) (c b.1)
@@ -713,6 +735,7 @@ theorem auxGraph_adj (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C) (u : V
 
 /-- A simple graph `S` is *complete `k`-partite* if its vertices partition onto `Fin k` with
 nonempty parts such that two vertices are adjacent iff they lie in different parts. -/
+@[expose]
 def IsCompleteKPartite {W : Type*} (S : SimpleGraph W) (k : ℕ) : Prop :=
   ∃ P : W → Fin k, Function.Surjective P ∧ ∀ a b : W, S.Adj a b ↔ P a ≠ P b
 
@@ -780,6 +803,7 @@ theorem isCompleteKPartite_iff_exists_iso_completeMultipartiteGraph {W : Type*} 
     · exact e.map_rel_iff.symm
 
 /-- Neighborhood `N_H(x)` of a vertex `x : C` in a `LoopedGraph C`. -/
+@[expose]
 def loopedNeighborSet (H : LoopedGraph C) (x : C) : Set C := {y : C | H.Adj x y}
 
 @[simp]
@@ -789,6 +813,7 @@ theorem mem_loopedNeighborSet (H : LoopedGraph C) (x y : C) :
 /-- Verbatim paper definition (`main.tex` Section 3): `E_{uv}` is a *dynamic edge set* iff there
 exist `e, f ∈ E_{uv}` whose `H`-neighborhoods `N_H(c(e))` and `N_H(c(f))` are distinct and
 incomparable (`¬ (N_H(c(e)) ⊆ N_H(c(f)))` and `¬ (N_H(c(f)) ⊆ N_H(c(e)))`). -/
+@[expose]
 def IsDynamicEdgeSet (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C)
     (u v : V) : Prop :=
   ∃ e f : E(G), G.IsLink e.1 u v ∧ G.IsLink f.1 u v ∧
@@ -807,6 +832,7 @@ theorem isDynamicEdgeSet_def (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C
 
 /-- Repaired *adjacent-dynamic edge set* predicate: `E_{uv}` contains two distinct edges `e ≠ f`
 whose colors are adjacent in `H`. -/
+@[expose]
 def IsAdjDynamicEdgeSet (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C)
     (u v : V) : Prop :=
   ∃ e f : E(G), e ≠ f ∧ G.IsLink e.1 u v ∧ G.IsLink f.1 u v ∧ H.Adj (c e) (c f)
@@ -878,10 +904,12 @@ theorem isDynamicEdgeSet_iff_isAdjDynamicEdgeSet_of_loopless_completeMultipartit
       exact hirr (c e) (hsub (H.adj_symm hadj))
 
 /-- Dynamic neighbors of `u` under the verbatim `IsDynamicEdgeSet` predicate. -/
+@[expose]
 def dynamicNeighbors (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C) (u : V) : Set V :=
   {v : V | IsDynamicEdgeSet G H c u v}
 
 /-- Dynamic degree `δ_{dym}(u)` under the verbatim `IsDynamicEdgeSet` predicate. -/
+@[expose]
 noncomputable def dynamicDegree (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C) (u : V) : ℕ :=
   (dynamicNeighbors G H c u).ncard
 
@@ -890,16 +918,19 @@ theorem dynamicDegree_def (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C) (
     dynamicDegree G H c u = (dynamicNeighbors G H c u).ncard := rfl
 
 /-- Dynamic simple graph `G_{dym}` on `V(G)` under the verbatim `IsDynamicEdgeSet` predicate. -/
+@[expose]
 def dynamicGraph (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C) : SimpleGraph V(G) where
   Adj u v := u ≠ v ∧ IsDynamicEdgeSet G H c u.1 v.1
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
 /-- Dynamic neighbors of `u` under `IsAdjDynamicEdgeSet`. -/
+@[expose]
 def adjDynamicNeighbors (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C) (u : V) : Set V :=
   {v : V | IsAdjDynamicEdgeSet G H c u v}
 
 /-- Adjacent-dynamic degree `δ_{dym}^*(u)` under `IsAdjDynamicEdgeSet`. -/
+@[expose]
 noncomputable def adjDynamicDegree (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C)
     (u : V) : ℕ :=
   (adjDynamicNeighbors G H c u).ncard
@@ -909,6 +940,7 @@ theorem adjDynamicDegree_def (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C
     adjDynamicDegree G H c u = (adjDynamicNeighbors G H c u).ncard := rfl
 
 /-- Adjacent-dynamic simple graph `G_{dym}^*` on `V(G)` under `IsAdjDynamicEdgeSet`. -/
+@[expose]
 def adjDynamicGraph (G : Graph V E) (H : LoopedGraph C) (c : E(G) → C) : SimpleGraph V(G) where
   Adj u v := u ≠ v ∧ IsAdjDynamicEdgeSet G H c u.1 v.1
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
@@ -1116,6 +1148,7 @@ theorem obs1_of_loopless_completeMultipartite (H : LoopedGraph C) (hloop : H.loo
     H hloop hcm c u v).trans (obs1_adjDynamic H c u v P hP)
 
 /-- Color neighborhood `N_i^G(x)` of vertices joined to `x` by an edge of color `i`. -/
+@[expose]
 def colorNeighbors (G : Graph V E) (c : E(G) → C) (i : C) (x : V) : Set V :=
   {y : V | ∃ e : E(G), G.IsLink e.1 x y ∧ c e = i}
 
@@ -1124,6 +1157,7 @@ theorem colorNeighbors_def (G : Graph V E) (c : E(G) → C) (i : C) (x : V) :
     colorNeighbors G c i x = {y : V | ∃ e : E(G), G.IsLink e.1 x y ∧ c e = i} := rfl
 
 /-- Color degree `δ_i^G(x) = |N_i^G(x)|`. -/
+@[expose]
 noncomputable def colorDegree (G : Graph V E) (c : E(G) → C) (i : C) (x : V) : ℕ :=
   (colorNeighbors G c i x).ncard
 

@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2302.11945"
     source_category: "arxiv"
     arxiv: "2302.11945"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1140/epjp/s13360-023-04155-2"
     venue: "European Physical Journal Plus, 138 (6) 537 (2023)"
 

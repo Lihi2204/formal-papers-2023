@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yann Disser, Nils Mosis, "A unified worst
-   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v1),
+   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v2),
    https://arxiv.org/abs/2309.14034. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes the reduction from finite bipartite-graph Markov decision processes (`MDP`)
 to standard-form linear programs and proves Theorem 5 from Disser
-and Mosis (`arXiv:2309.14034v1`, Section 2, `main_arXiv.tex:239-255`), under standard Lean axioms.
+and Mosis (`arXiv:2309.14034v2`, Section 2, `main_arXiv.tex:239-255`), under standard Lean axioms.
 
 ## Main declarations
 

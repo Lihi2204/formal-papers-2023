@@ -1,5 +1,7 @@
 # Homologically Trivial Part of the Turaev–Viro Invariant Order 7 (`arXiv:2310.05802v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Philipp G. Korablev's paper *Homologically trivial part of the
 Turaev -- Viro invariant order 7* (`arXiv:2310.05802v1`).
 

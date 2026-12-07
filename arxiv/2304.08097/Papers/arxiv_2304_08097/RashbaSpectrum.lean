@@ -13,10 +13,11 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Papers.arxiv_2304_08097.BiorthogonalSystem
-public import Papers.arxiv_2304_08097.GalileiGroup
 public import Papers.arxiv_2304_08097.RashbaHamiltonian
 public import Papers.arxiv_2304_08097.TimeReversalClifford
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Add
@@ -47,8 +48,9 @@ under standard Lean axioms.
   Bychkov–Rashba spin-band splitting, and exact spectral equality $\mathrm{Spec}(R_\gamma^+) =
   \mathrm{Spec}(R_{-\gamma}^+) = \mathrm{Spec}(R_0^+) = \mathrm{Spec}(R_\gamma^-)$.
 - `varphiPlus`, `varphiMinus`, `varphi_flip_a`, `varphi_flip_b`, `varphi_flip_c`,
-  `varphiPlus_diag_pos`: the two-parameter real angles $\varphi_\pm(\mathbf{p}, \gamma)$ and all
-  reflection/reversal identities of Remark 6.
+  `varphiPlus_diag_pos`, `varphiPlus_diag_neg`, `counterexample_varphi_diag_sign`: the
+  two-parameter real angles $\varphi_\pm(\mathbf{p}, \gamma)$ and reflection/half-ray identities
+  of Remark 6.
 - `unitPhasePlus`, `unitPhaseMinus`, `psiSpinorPlus`, `psiSpinorMinus`, `psiSpinorAdjPlus`,
   `psiSpinorAdjMinus`, `psiWavePlus`, `psiWaveMinus`, `psiWaveAdjPlus`, `psiWaveAdjMinus`,
   `counterexample_psiSpinorPlus_neg_p2`, `rashba_cl3Form_biorthogonal`: global unit-phase
@@ -289,7 +291,7 @@ theorem varphiPlus_antidiag_pos {t : ℝ} (ht : 0 < t) (γ : ℝ) :
       _ = -(omega γ ^ 2 * Real.sqrt 2 + γ) / (omega γ * (Real.sqrt 2 - γ)) :=
           mul_div_mul_left _ _ ht2
 
-/-- Remark 6, equation (`\ref{flip}`)(a): `φ_∓(p, γ) = φ_±(-p, γ) = φ_±(p, -γ)`. -/
+/-- Remark 6 (`main.tex`, lines 419–423)(a): `φ_∓(p, γ) = φ_±(-p, γ) = φ_±(p, -γ)`. -/
 theorem varphi_flip_a (p : Fin 2 → ℝ) (γ : ℝ) :
     (varphiMinus p γ = varphiPlus (-p) γ ∧ varphiPlus (-p) γ = varphiPlus p (-γ)) ∧
     (varphiPlus p γ = varphiMinus (-p) γ ∧ varphiMinus (-p) γ = varphiMinus p (-γ)) := by
@@ -314,14 +316,64 @@ theorem varphi_flip_a (p : Fin 2 → ℝ) (γ : ℝ) :
   exact ⟨⟨by simp [varphiPlus, varphiMinus, hr1], by simp [varphiPlus, hr1, hr2]⟩,
     ⟨by simp [varphiPlus, varphiMinus, hr3], by simp [varphiMinus, hr3, hr4]⟩⟩
 
-/-- Remark 6, equation (`\ref{flip}`)(b): `φ_±(-p, -γ) = φ_±(p, γ)`. -/
+/-- Remark 6 (negative-ray counterpart): along the negative diagonal ray `p = (t, t)` (`t < 0`),
+`φ_±` are independent of `|t|`, with `φ_+` and `φ_-` swapped relative to `t > 0`. -/
+theorem varphiPlus_diag_neg {t : ℝ} (ht : t < 0) (γ : ℝ) :
+    varphiPlus ![t, t] γ =
+      Real.arctan ((omega γ ^ 2 * Real.sqrt 2 + γ) / (omega γ * (Real.sqrt 2 - γ))) ∧
+    varphiMinus ![t, t] γ =
+      Real.arctan ((omega γ ^ 2 * Real.sqrt 2 - γ) / (omega γ * (Real.sqrt 2 + γ))) := by
+  have hneg : (![t, t] : Fin 2 → ℝ) = -![-t, -t] := by ext i; fin_cases i <;> simp
+  have hflip := varphi_flip_a ![-t, -t] γ
+  have hpos := varphiPlus_diag_pos (neg_pos.mpr ht) γ
+  rw [hneg]
+  exact ⟨hflip.1.1.symm.trans hpos.2, hflip.2.1.symm.trans hpos.1⟩
+
+/-- Remark 6 (negative-ray counterpart): along the negative anti-diagonal ray `p = (t, -t)`
+(`t < 0`), `φ_±` are independent of `|t|`, with `φ_+` and `φ_-` swapped relative to `t > 0`. -/
+theorem varphiPlus_antidiag_neg {t : ℝ} (ht : t < 0) (γ : ℝ) :
+    varphiPlus ![t, -t] γ =
+      Real.arctan (-(omega γ ^ 2 * Real.sqrt 2 + γ) / (omega γ * (Real.sqrt 2 - γ))) ∧
+    varphiMinus ![t, -t] γ =
+      Real.arctan (-(omega γ ^ 2 * Real.sqrt 2 - γ) / (omega γ * (Real.sqrt 2 + γ))) := by
+  have hneg : (![t, -t] : Fin 2 → ℝ) = -![-t, t] := by ext i; fin_cases i <;> simp
+  have hflip := varphi_flip_a ![-t, t] γ
+  have hpos := varphiPlus_antidiag_pos (neg_pos.mpr ht) γ
+  simp only [neg_neg] at hpos
+  rw [hneg]
+  exact ⟨hflip.1.1.symm.trans hpos.2, hflip.2.1.symm.trans hpos.1⟩
+
+/-- Counterexample showing that Remark 6 (`p₁ = ±p₂`) requires fixing the half-ray sign `t > 0`
+(or `t < 0`): for `γ = 1/2`, `φ_+(-1, -1, 1/2) ≠ φ_+(1, 1, 1/2)`. -/
+theorem counterexample_varphi_diag_sign :
+    varphiPlus ![-1, -1] (1 / 2) ≠ varphiPlus ![1, 1] (1 / 2) := by
+  have hpos := (varphiPlus_diag_pos (by norm_num : (0 : ℝ) < 1) (1 / 2)).1
+  have hneg := (varphiPlus_diag_neg (by norm_num : (-1 : ℝ) < 0) (1 / 2)).1
+  rw [hpos, hneg]
+  have hωpos : 0 < omega (1 / 2) := omega_pos (by norm_num)
+  have hωsq : omega (1 / 2) ^ 2 = 3 / 4 := by
+    rw [omega_sq (by norm_num)]; norm_num
+  have hs2 : 1 < Real.sqrt 2 := by
+    rw [← Real.sqrt_one]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hlt : (omega (1 / 2) ^ 2 * Real.sqrt 2 - (1 / 2 : ℝ)) /
+        (omega (1 / 2) * (Real.sqrt 2 + 1 / 2)) <
+      (omega (1 / 2) ^ 2 * Real.sqrt 2 + (1 / 2 : ℝ)) /
+        (omega (1 / 2) * (Real.sqrt 2 - 1 / 2)) := by
+    have hd1 : 0 < omega (1 / 2) * (Real.sqrt 2 + 1 / 2) := mul_pos hωpos (by linarith)
+    have hd2 : 0 < omega (1 / 2) * (Real.sqrt 2 - 1 / 2) := mul_pos hωpos (by linarith)
+    rw [div_lt_div_iff₀ hd1 hd2, hωsq]
+    nlinarith [hs2, hωpos]
+  exact ne_of_gt (Real.arctan_strictMono hlt)
+
+/-- Remark 6 (`main.tex`, lines 419–423)(b): `φ_±(-p, -γ) = φ_±(p, γ)`. -/
 theorem varphi_flip_b (p : Fin 2 → ℝ) (γ : ℝ) :
     varphiPlus (-p) (-γ) = varphiPlus p γ ∧ varphiMinus (-p) (-γ) = varphiMinus p γ := by
   obtain ⟨⟨_, h2⟩, ⟨_, h4⟩⟩ := varphi_flip_a p (-γ)
   rw [neg_neg] at h2 h4
   exact ⟨h2, h4⟩
 
-/-- Remark 6, equation (`\ref{flip}`)(c): opposite reflection laws across the `X₂` and `X₁` axes,
+/-- Remark 6 (`main.tex`, lines 419–423)(c): opposite reflection laws across the `X₂` and `X₁` axes,
 `φ_±(-p₁, p₂, γ) + φ_∓(p₁, p₂, γ) = 0 = φ_±(p₁, -p₂, γ) + φ_±(p₁, p₂, γ)`. -/
 theorem varphi_flip_c (p : Fin 2 → ℝ) (γ : ℝ) :
     varphiPlus ![-p 0, p 1] γ + varphiMinus p γ = 0 ∧
@@ -1059,8 +1111,8 @@ theorem biorthogonal_rashba_continuity {γ : ℝ} (hγ : |γ| < 1) (β : ℝ)
 
 /-- Counterexample to Remark 8 for standard probability density `ρ = ψ† ψ` (`0 < |γ| < 1`, `β ≠ 0`):
 for `ψ(x, 0) = (1 + i x₂, 0)ᵀ` evolving under `R^+_γ ψ = i ∂_t ψ`, `∂_t(ψ† ψ)` at `(0, 0)` equals
-`-2 β γ ω⁻¹ ≠ 0`, whereas `e₁` and `e₂` expectation currents vanish identically and the kinetic
-current has zero divergence, so `∂_t(ψ† ψ) + ∇ · ⟨J⟩ ≠ 0`. -/
+`-2 β γ ω⁻¹ ≠ 0`. See `counterexample_standard_continuity_div_ne_zero` for the full divergence
+check `∇ · ⟨J⟩ = 0` and `∂_t(ψ† ψ) + ∇ · ⟨J⟩ ≠ 0`. -/
 theorem counterexample_standard_continuity_nonHermitian {γ β : ℝ}
     (hγ : |γ| < 1) (hγ0 : γ ≠ 0) (hβ : β ≠ 0) :
     let ψ0 : (Fin 2 → ℝ) → (Fin 2 → ℂ) := fun x ↦ ![1 + I * (x 1 : ℂ), 0]
@@ -1113,5 +1165,147 @@ theorem counterexample_standard_continuity_nonHermitian {γ β : ℝ}
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hβ) hγ0)
     (inv_ne_zero (omega_ne_zero hγ))
 
+/-- The single-state current density `⟨ψ | J | ψ⟩` written in Remark 8 (`main.tex`, line 442),
+with kinetic term `(1/(2i))(ψ† ∂_j ψ - (∂_j ψ)† ψ)` and spin-orbit term
+`β (ω⁻¹ ψ† σ₁ ψ u₂ - ψ† σ₂ ψ u₁)`. -/
+noncomputable def standardPrintedCurrent (γ β : ℝ) (ψ : (Fin 2 → ℝ) → (Fin 2 → ℂ))
+    (j : Fin 2) (x : Fin 2 → ℝ) : ℂ :=
+  let dψ := partialDir2D j ψ x
+  let kin := (1 / (2 * I)) *
+    ((conj (ψ x 0) * dψ 0 + conj (ψ x 1) * dψ 1) -
+      (conj (dψ 0) * ψ x 0 + conj (dψ 1) * ψ x 1))
+  match j with
+  | 0 => kin - (β : ℂ) *
+      (conj (ψ x 0) * ((pauliMat 1 *ᵥ ψ x) 0) + conj (ψ x 1) * ((pauliMat 1 *ᵥ ψ x) 1))
+  | 1 => kin + (β : ℂ) * ((omega γ : ℂ)⁻¹) *
+      (conj (ψ x 0) * ((pauliMat 0 *ᵥ ψ x) 0) + conj (ψ x 1) * ((pauliMat 0 *ᵥ ψ x) 1))
+
+lemma standardPrintedCurrent_def (γ β : ℝ) (ψ : (Fin 2 → ℝ) → (Fin 2 → ℂ))
+    (j : Fin 2) (x : Fin 2 → ℝ) :
+    standardPrintedCurrent γ β ψ j x =
+      let dψ := partialDir2D j ψ x
+      let kin := (1 / (2 * I)) *
+        ((conj (ψ x 0) * dψ 0 + conj (ψ x 1) * dψ 1) -
+          (conj (dψ 0) * ψ x 0 + conj (dψ 1) * ψ x 1))
+      match j with
+      | 0 => kin - (β : ℂ) *
+          (conj (ψ x 0) * ((pauliMat 1 *ᵥ ψ x) 0) + conj (ψ x 1) * ((pauliMat 1 *ᵥ ψ x) 1))
+      | 1 => kin + (β : ℂ) * ((omega γ : ℂ)⁻¹) *
+          (conj (ψ x 0) * ((pauliMat 0 *ᵥ ψ x) 0) + conj (ψ x 1) * ((pauliMat 0 *ᵥ ψ x) 1)) := by
+  rfl
+
+/-- Full Remark 8 continuity counterexample (`0 < |γ| < 1`, `β ≠ 0`): for
+`ψ₀(x) = (1 + i x₂, 0)ᵀ`, the printed single-state current `standardPrintedCurrent` has zero
+divergence identically on `ℝ²`, the single-state evaluation of `biorthogonalCurrent` also has zero
+divergence at `x = 0`, and `∂_t(ψ† ψ) + ∇ · ⟨J⟩ = -2 β γ ω⁻¹ ≠ 0` at `x = 0`. -/
+theorem counterexample_standard_continuity_div_ne_zero {γ β : ℝ}
+    (hγ : |γ| < 1) (hγ0 : γ ≠ 0) (hβ : β ≠ 0) :
+    let ψ0 : (Fin 2 → ℝ) → (Fin 2 → ℂ) := fun x ↦ ![1 + I * (x 1 : ℂ), 0]
+    let dt_ψ0 : Fin 2 → ℂ := (-I) • rashba2DPlus γ β ψ0 0
+    let dt_rho0 : ℂ := conj (dt_ψ0 0) * ψ0 0 0 + conj (ψ0 0 0) * dt_ψ0 0 +
+      (conj (dt_ψ0 1) * ψ0 0 1 + conj (ψ0 0 1) * dt_ψ0 1)
+    let divPrinted := fun x ↦
+      fderiv ℝ (fun y ↦ standardPrintedCurrent γ β ψ0 0 y) x (stdBasis2 0) +
+      fderiv ℝ (fun y ↦ standardPrintedCurrent γ β ψ0 1 y) x (stdBasis2 1)
+    let ψconst : (Fin 2 → ℝ) → ℝ → (Fin 2 → ℂ) := fun y _ ↦ ψ0 y
+    let divBi :=
+      fderiv ℝ (fun y ↦ biorthogonalCurrent γ β ψconst ψconst 0 y 0) 0 (stdBasis2 0) +
+      fderiv ℝ (fun y ↦ biorthogonalCurrent γ β ψconst ψconst 1 y 0) 0 (stdBasis2 1)
+    (∀ x, divPrinted x = 0) ∧
+      dt_rho0 + divPrinted 0 = ((-2 * β * γ * (omega γ)⁻¹ : ℝ) : ℂ) ∧
+      dt_rho0 + divPrinted 0 ≠ 0 ∧
+      divBi = 0 ∧
+      dt_rho0 + divBi ≠ 0 := by
+  intro ψ0 dt_ψ0 dt_rho0 divPrinted ψconst divBi
+  obtain ⟨hdt_eq, hdt_ne⟩ := counterexample_standard_continuity_nonHermitian hγ hγ0 hβ
+  have hy : ∀ y : Fin 2 → ℝ, HasFDerivAt ψ0
+      (ContinuousLinearMap.pi fun b : Fin 2 ↦
+        if b = 0 then
+          I • (Complex.ofRealCLM.comp (ContinuousLinearMap.proj (R := ℝ) (1 : Fin 2)))
+        else 0) y := fun y ↦ by
+    rw [hasFDerivAt_pi]
+    intro b
+    rcases Fin.exists_fin_two.mp ⟨b, rfl⟩ with rfl | rfl
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true rfl)]
+      have h1 := (Complex.ofRealCLM.hasFDerivAt.comp y
+        (ContinuousLinearMap.proj (R := ℝ) (1 : Fin 2)).hasFDerivAt).const_smul I
+      have h2 := (hasFDerivAt_const (1 : ℂ) y).add h1
+      rw [zero_add] at h2
+      exact h2
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false (by decide : (1 : Fin 2) ≠ 0))]
+      exact hasFDerivAt_const (0 : ℂ) y
+  have hp0 : ∀ y, partialDir2D 0 ψ0 y = 0 := fun y ↦ by
+    ext a; rw [partialDir2D_def, (hy y).fderiv]; fin_cases a <;> simp [stdBasis2_apply]
+  have hp1 : ∀ y, partialDir2D 1 ψ0 y = ![I, 0] := fun y ↦ by
+    ext a; rw [partialDir2D_def, (hy y).fderiv]; fin_cases a <;> simp [stdBasis2_apply]
+  have hkin0 : ∀ y,
+      (1 / (2 * I)) *
+        ((conj (ψ0 y 0) * partialDir2D 0 ψ0 y 0 + conj (ψ0 y 1) * partialDir2D 0 ψ0 y 1) -
+          (conj (partialDir2D 0 ψ0 y 0) * ψ0 y 0 + conj (partialDir2D 0 ψ0 y 1) * ψ0 y 1)) = 0 :=
+    fun y ↦ by simp [hp0 y]
+  have hkin1 : ∀ y,
+      (1 / (2 * I)) *
+        ((conj (ψ0 y 0) * partialDir2D 1 ψ0 y 0 + conj (ψ0 y 1) * partialDir2D 1 ψ0 y 1) -
+          (conj (partialDir2D 1 ψ0 y 0) * ψ0 y 0 + conj (partialDir2D 1 ψ0 y 1) * ψ0 y 1)) = 1 :=
+    fun y ↦ by
+      simp only [hp1 y, ψ0, Matrix.cons_val_zero, Matrix.cons_val_one, map_zero, mul_zero,
+        add_zero, map_add, map_one, map_mul, Complex.conj_I, Complex.conj_ofReal]
+      have hnum : (1 + -I * (y 1 : ℂ)) * I - -I * (1 + I * (y 1 : ℂ)) = 2 * I := by ring
+      rw [hnum, one_div, inv_mul_cancel₀ (mul_ne_zero (by norm_num) Complex.I_ne_zero)]
+  have hpr0 : (fun y ↦ standardPrintedCurrent γ β ψ0 0 y) = fun _ ↦ 0 := by
+    ext y
+    dsimp only [standardPrintedCurrent]
+    rw [hkin0 y]
+    simp [ψ0, pauliMat_one, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  have hpr1 : (fun y ↦ standardPrintedCurrent γ β ψ0 1 y) = fun _ ↦ 1 := by
+    ext y
+    dsimp only [standardPrintedCurrent]
+    rw [hkin1 y]
+    simp [ψ0, pauliMat_zero, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  have hdivPrinted : ∀ x, divPrinted x = 0 := fun x ↦ by
+    simp only [divPrinted, hpr0, hpr1, fderiv_const_apply, zero_apply, add_zero]
+  have hbi0 : (fun y ↦ biorthogonalCurrent γ β ψconst ψconst 0 y 0) = fun _ ↦ 0 := by
+    ext y
+    dsimp only [biorthogonalCurrent, ψconst]
+    rw [hkin0 y]
+    simp [ψ0, eGamma_one_eq, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  have hbi1_eq : (fun y ↦ biorthogonalCurrent γ β ψconst ψconst 1 y 0) =
+      fun y ↦ 1 + (-I * (β : ℂ) * (γ : ℂ) * ((omega γ : ℂ)⁻¹)) *
+        ((1 : ℂ) + ((y 1 : ℂ) ^ 2)) := by
+    ext y
+    dsimp only [biorthogonalCurrent, ψconst]
+    rw [hkin1 y]
+    simp only [ψ0, eGamma_zero_eq, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.smul_apply, Matrix.of_apply,
+      smul_eq_mul, mul_zero, add_zero, map_zero, map_add, map_one, map_mul,
+      Complex.conj_I, Complex.conj_ofReal]
+    linear_combination (I * (β : ℂ) * (omega γ : ℂ)⁻¹ * (γ : ℂ) * (y 1 : ℂ) ^ 2) * I_sq
+  have hbi1_deriv : fderiv ℝ (fun y ↦ biorthogonalCurrent γ β ψconst ψconst 1 y 0) 0 (stdBasis2 1) =
+      0 := by
+    rw [hbi1_eq]
+    let c : ℂ := -I * (β : ℂ) * (γ : ℂ) * ((omega γ : ℂ)⁻¹)
+    let p1 : (Fin 2 → ℝ) →L[ℝ] ℂ :=
+      Complex.ofRealCLM.comp (ContinuousLinearMap.proj (R := ℝ) (1 : Fin 2))
+    have hp1_fd : HasFDerivAt (fun y : Fin 2 → ℝ ↦ (y 1 : ℂ)) p1 0 := p1.hasFDerivAt
+    have hsq_fd : HasFDerivAt (fun y : Fin 2 → ℝ ↦ (y 1 : ℂ) * (y 1 : ℂ))
+        (0 : (Fin 2 → ℝ) →L[ℝ] ℂ) 0 := by
+      have hmul : HasFDerivAt (fun y : Fin 2 → ℝ ↦ (y 1 : ℂ) * (y 1 : ℂ))
+          ((p1 0) • p1 + (p1 0) • p1) 0 := hp1_fd.mul hp1_fd
+      convert hmul using 1
+      ext v; simp [p1]
+    have h1 := (hasFDerivAt_const (1 : ℂ) (0 : Fin 2 → ℝ)).add hsq_fd
+    have h2 := h1.const_mul c
+    have hfull_fd := (hasFDerivAt_const (1 : ℂ) (0 : Fin 2 → ℝ)).add h2
+    have hfull_fd' : HasFDerivAt
+        (fun y : Fin 2 → ℝ ↦ 1 + c * ((1 : ℂ) + (y 1 : ℂ) ^ 2))
+        (0 + c • ((0 : (Fin 2 → ℝ) →L[ℝ] ℂ) + 0)) 0 :=
+      hfull_fd.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y ↦ by simp [pow_two])
+    rw [hfull_fd'.fderiv]; simp
+  have hdivBi : divBi = 0 := by
+    simp only [divBi, hbi0, fderiv_const_apply, zero_apply, zero_add, hbi1_deriv]
+  refine ⟨hdivPrinted, ?_, ?_, hdivBi, ?_⟩
+  · rw [hdivPrinted 0, add_zero]; exact hdt_eq
+  · rw [hdivPrinted 0, add_zero]; exact hdt_ne
+  · rw [hdivBi, add_zero]; exact hdt_ne
 
 end Papers.arxiv_2304_08097

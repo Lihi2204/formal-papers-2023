@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yan Sun, Li Shen, Tiansheng Huang, Liang
    Ding, Dacheng Tao, "FedSpeed: Larger Local Interval, Less Communication Round, and Higher
-   Generalization Accuracy", arXiv:2302.10429 (v1), https://arxiv.org/abs/2302.10429v1. Original
+   Generalization Accuracy", arXiv:2302.10429 (v2), https://arxiv.org/abs/2302.10429v2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 # Global and Local Prox-Control Update Recursions
 
 Lemma C.4 and repaired Lemma C.5 from
-`arXiv:2302.10429v1` (`text/convergence_analysis.tex` and `text/appendix.tex`), re-exporting
+`arXiv:2302.10429v2` (`text/convergence_analysis.tex` and `text/appendix.tex`), re-exporting
 `StochasticTrajectory` and `MartingaleNoise`. Verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -38,7 +38,7 @@ Lemma C.4 and repaired Lemma C.5 from
   `repaired_local_update_integral`.
 
 ## Formalization notes
-* Lemma C.5 (`text/appendix.tex:448, 490`, `arXiv:2302.10429v1`): the stated
+* Lemma C.5 (`text/appendix.tex:448, 490`, `arXiv:2302.10429v2`): the stated
   constant `P(12 σ_g^2 + σ_l^2)` omits perturbation-amplified variance from `x̆_{i,k}^t`; under
   `0 ≤ α ≤ 1` and `α^2 L^2 ρ^2 ≤ 1 / 6`, `repaired_local_update_condExp` and
   `repaired_local_update_integral` establish the sharp constant `P(12 σ_g^2 + 3 σ_l^2)`.

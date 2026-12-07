@@ -64,20 +64,20 @@ classical two-term formulas.
 ## Source correspondence
 
 `Machin-three-issues-final.tex` (`arXiv:2302.00154v2`, Section 1):
-* `\label{eq:Machin-intro}`: `machin_two_term_formula`, `isRationalMachinFormula_machin`.
-* `\label{eq:Gregory}`: `hasSum_gregory_arctan`, `tsum_gregory_arctan`.
-* `\label{eq:Euler}`: `euler_two_term_formula`, `isRationalMachinFormula_euler`.
-* `\label{eq:Hermann}`: `hermann_two_term_formula`, `isRationalMachinFormula_hermann`.
-* `\label{eq:Hutton}`: `hutton_two_term_formula`, `isRationalMachinFormula_hutton`.
-* `\label{eq:Fib}` and consecutive-ratio limit: `arctan_fib_div_add_arctan_fib_div`,
+* Equation (1): `machin_two_term_formula`, `isRationalMachinFormula_machin`.
+* Equation (2): `hasSum_gregory_arctan`, `tsum_gregory_arctan`.
+* Equation (3): `euler_two_term_formula`, `isRationalMachinFormula_euler`.
+* Equation (4): `hermann_two_term_formula`, `isRationalMachinFormula_hermann`.
+* Equation (5): `hutton_two_term_formula`, `isRationalMachinFormula_hutton`.
+* Equation (6) and consecutive-ratio limit: `arctan_fib_div_add_arctan_fib_div`,
   `tendsto_fib_div_fib_sub_one`, `isRationalMachinFormula_fib_three`.
-* `\label{eq:phi}`: `arctan_goldenRatio_inv_add_zpow_neg_three`.
-* `\label{eq:Machin-like}`: `IsRationalMachinFormula`, `isRationalMachinFormula_def`,
+* Equation (7): `arctan_goldenRatio_inv_add_zpow_neg_three`.
+* Equation (9): `IsRationalMachinFormula`, `isRationalMachinFormula_def`,
   `isRationalMachinFormula_iff`, `IsRationalMachinFormula.denom_pos`,
   `IsRationalMachinFormula.abs_div_lt_one`, `IsRationalMachinFormula.sum_eq_pi_div_four`,
   `isRationalMachinFormula_of_isMachinRelation`, `not_isRationalMachinFormula_two_halves`,
   `not_isRationalMachinFormula_unit_one`.
-* `\label{eq:Lehmer-orig}` and classical efficiency comparison: `lehmerMeasure`,
+* Equation (10) and classical efficiency comparison: `lehmerMeasure`,
   `lehmerMeasure_def`, `lehmerMeasure_zero`, `lehmerMeasure_two`, `lehmerMeasure_pos`,
   `lehmerMeasureRat`, `lehmerMeasureRat_def`, `lehmerMeasureRat_zero`, `lehmerMeasureRat_two`,
   `lehmerMeasure_eq_lehmerMeasureRat`, `lehmerMeasure_num_den_eq_lehmerMeasureRat`,
@@ -90,7 +90,7 @@ classical two-term formulas.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_00154
 
@@ -201,7 +201,7 @@ theorem arctan_goldenRatio_inv_add_zpow_neg_three :
   rw [harg_one, arctan_one]
 
 /-- Taking `n → ∞` in `arctan (F_n / F_{n + 1}) + arctan (F_{n - 1} / F_{n + 2})` yields
-`arctan φ⁻¹ + arctan φ⁻³` (`\label{eq:Fib}` → `\label{eq:phi}`). -/
+`arctan φ⁻¹ + arctan φ⁻³` (Equation (6) → Equation (7)). -/
 theorem tendsto_arctan_fib_div_add_arctan_fib_div :
     Filter.Tendsto
       (fun n : ℕ ↦
@@ -251,6 +251,7 @@ theorem tendsto_arctan_fib_div_add_arctan_fib_div :
 positive natural denominators `b : Fin N → ℕ` forms a rational Machin-like formula if every node
 satisfies `0 < b k` and `|a k / b k| < 1` (ensuring convergence of Gregory's series) and
 `∑ k, x k * arctan (a k / b k) = π / 4`. -/
+@[expose]
 def IsRationalMachinFormula {N : ℕ} (x : Fin N → ℚ) (a : Fin N → ℤ) (b : Fin N → ℕ) : Prop :=
   (∀ k, 0 < b k ∧ |(a k : ℝ) / (b k : ℝ)| < 1) ∧
     ∑ k : Fin N, (x k : ℝ) * arctan ((a k : ℝ) / (b k : ℝ)) = π / 4
@@ -369,7 +370,7 @@ theorem not_isRationalMachinFormula_unit_one :
 
 /-- D. H. Lehmer's 1938 efficiency measure `∑ k, 1 / log₁₀ (|b_k / a_k|)` associated to the
 rational arguments `a_k / b_k` of a Machin-like formula. -/
-noncomputable def lehmerMeasure {N : ℕ} (a : Fin N → ℤ) (b : Fin N → ℕ) : ℝ :=
+@[expose] noncomputable def lehmerMeasure {N : ℕ} (a : Fin N → ℤ) (b : Fin N → ℕ) : ℝ :=
   ∑ k : Fin N, 1 / logb 10 (|(b k : ℝ) / (a k : ℝ)|)
 
 /-- Definitional unfolding of `lehmerMeasure`. -/
@@ -408,7 +409,7 @@ theorem lehmerMeasure_pos {N : ℕ} {a : Fin N → ℤ} {b : Fin N → ℕ}
 
 /-- Lehmer's efficiency measure `∑ k, 1 / log₁₀ (|1 / z_k|)` expressed directly in terms of a
 family of rational arctangent arguments `z : Fin N → ℚ`. -/
-noncomputable def lehmerMeasureRat {N : ℕ} (z : Fin N → ℚ) : ℝ :=
+@[expose] noncomputable def lehmerMeasureRat {N : ℕ} (z : Fin N → ℚ) : ℝ :=
   ∑ k : Fin N, 1 / logb 10 (|1 / (z k : ℝ)|)
 
 /-- Definitional unfolding of `lehmerMeasureRat`. -/

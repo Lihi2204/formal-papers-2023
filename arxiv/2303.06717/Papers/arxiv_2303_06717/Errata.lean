@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jesse Stern, "On the Number of Distinct
    Tilings of Finite Subsets of $\mathbb{Z}^{d}$ With Tiles of Fixed Size", arXiv:2303.06717,
-   https://arxiv.org/abs/2303.06717v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2303.06717v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Formalization Notes Counterexamples and Non-Vacuity Witnesses
 
-Compiling Lean 4 counterexamples for the five discrepancies identified in `arXiv:2303.06717v1`
+Compiling Lean 4 counterexamples for the five discrepancies identified in `arXiv:2303.06717v2`
 (`main.tex`), together with explicit intended-domain witnesses
 confirming that the main theorems are jointly inhabited on non-degenerate tilings:
 
@@ -64,7 +64,7 @@ open scoped Pointwise BigOperators
 
 namespace Papers.arxiv_2303_06717
 
-/-! ### 1. Five Verified Source Discrepancies (`arXiv:2303.06717v1`) -/
+/-! ### 1. Five Verified Source Discrepancies (`arXiv:2303.06717v2`) -/
 
 /-! #### Erratum 1: Recursive rift index (`main.tex:178`) -/
 

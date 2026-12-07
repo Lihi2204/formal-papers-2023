@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lidija Stanovnik, Miha Moškon, Miha Mraz,
-   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v1),
+   "In search of maximum non-overlapping codes", arXiv:2307.12593 (v2),
    https://arxiv.org/abs/2307.12593, DOI: https://doi.org/10.1007/s10623-023-01344-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 # Containment of Maximal Non-Overlapping Codes in $\mathcal{M}_{q,n}$ and Duality
 
 This module formalizes Proposition 5 (`lines 401–431`, unlabelled) of Stanovnik, Moškon, and Mraz
-(`arXiv:2307.12593v1`), showing that every maximal non-overlapping code of length `n ≥ 3` over a
+(`arXiv:2307.12593v2`), showing that every maximal non-overlapping code of length `n ≥ 3` over a
 finite alphabet of size `q ≥ 2` lies in $\mathcal{M}_{q,n}$, together with prefix/suffix
 characterization lemmas for $\mathcal{M}_{q,n}$.
 

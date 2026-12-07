@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.11983v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Xiutao Zhu and Yaojun Chen, *Extremal problems for a matching and any other graph* (`arXiv:2307.11983v1`, submitted July 2023; subsequently published in *Journal of Graph Theory*, 2024, DOI `10.1002/jgt.23210`).
 
 ## Formalization Notes

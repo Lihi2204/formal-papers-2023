@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Gesine Reinert, David Wipf,
    Mihai Cucuringu, "Robust Angular Synchronization via Directed Graph Neural Networks",
-   arXiv:2310.05842 (v1), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
+   arXiv:2310.05842 (v2), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Papers.arxiv_2310_05842.CycleQuad6Helpers
 import Papers.arxiv_2310_05842.LossStationarity
 
 /-!
-# Cycle-Loss Joint Non-Vacuity Witness and Tie Counterexamples (`arXiv:2310.05842v1`)
+# Cycle-Loss Joint Non-Vacuity Witness and Tie Counterexamples (`arXiv:2310.05842v2`)
 
 This module pairs with `Papers.arxiv_2310_05842.CycleStationarity` to provide:
 
@@ -57,7 +57,7 @@ This module pairs with `Papers.arxiv_2310_05842.CycleStationarity` to provide:
 
 ## Source correspondence
 
-Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`), Section 4.3 and Appendix A.1
+Anchored to `ICLR2024.tex` (`arXiv:2310.05842v2`), Section 4.3 and Appendix A.1
 (Eqs. (4) and (5), Proposition 3, `ICLR2024.tex:270-296, 487-495`).
 -/
 

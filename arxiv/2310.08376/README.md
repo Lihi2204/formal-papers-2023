@@ -1,7 +1,9 @@
-# Wigner Transport in Linear Electromagnetic Fields (`arXiv:2310.08376v1`)
+# Wigner Transport in Linear Electromagnetic Fields (`arXiv:2310.08376v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the paper *Wigner transport in linear electromagnetic fields* by Clemens
-Etl, Mauro Ballicchia, Mihail Nedjalkov, and Josef Weinbub (`arXiv:2310.08376v1`,
+Etl, Mauro Ballicchia, Mihail Nedjalkov, and Josef Weinbub (`arXiv:2310.08376v2`,
 DOI: `10.1088/1751-8121/ad29a8`).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ DOI: `10.1088/1751-8121/ad29a8`).
 - **Author(s)**: Clemens Etl, Mauro Ballicchia, Mihail Nedjalkov, and Josef Weinbub
 - **Copyright**: Copyright © 2023 Clemens Etl, Mauro Ballicchia, Mihail Nedjalkov, and Josef
   Weinbub (retained under CC BY 4.0).
-- **Source**: `https://arxiv.org/abs/2310.08376` (`arXiv:2310.08376v1`;
+- **Source**: `https://arxiv.org/abs/2310.08376` (`arXiv:2310.08376v2`;
   DOI: `https://doi.org/10.1088/1751-8121/ad29a8`; categories `quant-ph`, `math-ph`, `math.MP`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (`https://creativecommons.org/licenses/by/4.0/`, legal code:
@@ -20,13 +22,13 @@ DOI: `10.1088/1751-8121/ad29a8`).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2310_08376.lean` and
   `Papers/arxiv_2310_08376/*.lean`) and the companion [Formalization Notes](#formalization-notes)
   section are an AI-generated mathematical formalization adapted from the source preprint
-  `arXiv:2310.08376v1`. No endorsement by or affiliation with the original authors or copyright
+  `arXiv:2310.08376v2`. No endorsement by or affiliation with the original authors or copyright
   holders is implied.
 
 ## Scope
 
 All compiled mathematical definitions, equations, lemmas, algorithms, and theorems in
-`paper.tex` (`arXiv:2310.08376v1`, compiled body lines 1–1110) are formalized and proved with zero
+`paper.tex` (`arXiv:2310.08376v2`, compiled body lines 1–1110) are formalized and proved with zero
 `sorry`s using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All declarations live strictly inside `namespace Papers.arxiv_2310_08376`. Every analytical claim
@@ -105,7 +107,7 @@ PDE, and `linearLorentzPhaseFlow`.
 ## Formalization Notes
 
 All compiled mathematical statements in Clemens Etl, Mauro Ballicchia, Mihail Nedjalkov, and
-Josef Weinbub, *Wigner transport in linear electromagnetic fields* (`arXiv:2310.08376v1`) hold as
+Josef Weinbub, *Wigner transport in linear electromagnetic fields* (`arXiv:2310.08376v2`) hold as
 intended under the paper's standing assumptions, with standard regularity, integrability, and
 nonzero-parameter hypotheses (such as `m ≠ 0`, `ΔP ≠ 0`, `ΔX ≠ 0`, `0 < T`, `0 < γ`, and
 `P ≠ 0` a.e.) made explicit. During formalization, two minor typographical slips in the source

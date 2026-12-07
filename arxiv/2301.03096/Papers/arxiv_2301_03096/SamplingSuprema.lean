@@ -11,6 +11,8 @@ module
 
 public import Papers.arxiv_2301_03096.SupremumHoeffding
 
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+
 /-!
 # Concentration for Suprema of Empirical Processes Under Sampling Without Replacement
 
@@ -53,14 +55,13 @@ For a set of vectors `X : Set (Fin n → ℝ)` and sample size `m ≤ n`:
 
 ## Source correspondence
 
-* `sampling.tex`, Section 2 (`\label{sec:suprema}`, lines 151–335,
-  1071–1073) and Appendix A (`\label{sec:hoeffding}`, lines 1324–1370):
-  - Suprema definitions (`\label{eq:Z_def}`, lines 155–161) ↔
+* `sampling.tex`, Section 2 (lines 151–335, 1071–1073) and Appendix A (lines 1324–1370):
+  - Suprema definitions (Eq. (2.1), lines 155–161) ↔
     `Papers.arxiv_2301_03096.worSup`, `Papers.arxiv_2301_03096.wrSup`,
     `Papers.arxiv_2301_03096.worSupSq`, `Papers.arxiv_2301_03096.wrSupSq`.
-  - Lemma 2.1 (`\label{L:hoeffding}`, lines 217–223, 1324–1370) ↔
+  - Lemma 2.1 (lines 217–223, 1324–1370) ↔
     `Papers.arxiv_2301_03096.hoeffding_convex_increasing_worSup_le_wrSup`.
-  - Proposition 2.5 (`\label{L:Z-Bernstein-general}`, lines 317–335, 1071–1073) ↔
+  - Proposition 2.5 (lines 317–335, 1071–1073) ↔
     `Papers.arxiv_2301_03096.worSup_bernstein`.
 -/
 

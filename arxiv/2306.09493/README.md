@@ -1,21 +1,23 @@
-# Sums of Frames from the Weyl--Heisenberg Group and Applications to Frame Algorithm (`arXiv:2306.09493v1`)
+# Sums of Frames from the Weyl--Heisenberg Group and Applications to Frame Algorithm (`arXiv:2306.09493v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of Divya Jindal, Jyoti, and Lalit Kumar
 Vashisht, *Sums of Frames from the Weyl--Heisenberg Group and Applications to Frame Algorithm*,
-`arXiv:2306.09493v1`, including a verified disproof of Theorem 3.1 (`LKVashisht.tex:139-170`) for
+`arXiv:2306.09493v2`, including a verified disproof of Theorem 3.1 (`LKVashisht.tex:139-170`) for
 `k ≥ 3` (`Papers.arxiv_2306_09493.WeylHeisenberg.theorem_sfn_finThree_counterexample`; see
 `## Formalization Notes`).
 
 ## Formalization Notes
 
 The notes below record verified statement discrepancies and arithmetic notes encountered while
-formalizing `LKVashisht.tex` (`arXiv:2306.09493v1`), along with
+formalizing `LKVashisht.tex` (`arXiv:2306.09493v2`), along with
 their compiling Lean 4 counterexamples and amended statements (all paper declarations live in
 `Papers.arxiv_2306_09493.WeylHeisenberg`).
 
 ### 1. Section 3, Theorem 3.1 (`LKVashisht.tex:139–170`): Single-index condition for $k \ge 3$
 
-- **Source statement (`arXiv:2306.09493v1`)**: Given $k$ Weyl--Heisenberg frames
+- **Source statement (`arXiv:2306.09493v2`)**: Given $k$ Weyl--Heisenberg frames
   $\{\phi_{m,n,l}^{(i)^{P,Q}}\}$ with bounds $(A_i, B_i)$ and nonzero scalars $c_1, \dots, c_k$,
   assuming for a single index $j \in \{1, \dots, k\}$ that
   $|c_j| A_j + \sum_{i \neq j} |c_i^2 / c_j| A_i > 2 \sqrt{B_j} \sum_{i \neq j} |c_i| \sqrt{B_i}$,
@@ -31,9 +33,11 @@ their compiling Lean 4 counterexamples and amended statements (all paper declara
   all $\sum_{i \neq j} |a_i|^2$ terms and uses $|a_j|^2 - 2 |a_j| \sum_{i \neq j} |a_i|$ directly.
   For $k \ge 3$, destructive interference between two indices $i, s \neq j$ can make the linear
   combination vanish identically even when the single-index inequality holds with large margin.
-- **Lean counterexample**: `WeylHeisenberg.theorem_sfn_finThree_counterexample`
-  (`Papers/arxiv_2306_09493/SumOfFrames.lean`, plus `WeylHeisenberg.exists_counterexample_sum_smul_finThree`
-  in `Papers/arxiv_2306_09493/HilbertFrameSums.lean`) constructs three genuine
+- **Lean counterexample**: `Papers.arxiv_2306_09493.WeylHeisenberg.theorem_sfn_finThree_counterexample`
+  (`Papers/arxiv_2306_09493/SumOfFrames.lean`, plus its finite-dimensional core
+  `Papers.arxiv_2306_09493.WeylHeisenberg.exists_counterexample_sum_smul_finThree`
+  in `Papers/arxiv_2306_09493/HilbertFrameSums.lean`) disproves the literal general-$k$ claim for
+  $k \ge 3$ under standard Lean axioms. It constructs three genuine
   $L^2(\mathbb{R})$ Weyl--Heisenberg frames at $P = 1 \neq 0$, $Q = 0$, $N = 1$, $q_0 = 1$,
   $p_0 = \pi$ ($|p_0 q_0| = \pi < 2\pi$) with nonzero windows $\phi^{(1)} = 2^{-1/2}\mathbf{1}_{(0,1]}$,
   $\phi^{(2)} = 10 \phi^{(1)}$, $\phi^{(3)} = -11 \phi^{(1)}$, tight bounds $(1, 1)$, $(100, 100)$,
@@ -48,10 +52,14 @@ their compiling Lean 4 counterexamples and amended statements (all paper declara
   3. `WeylHeisenberg.theorem_sfn_dominant`: general-$k$ single-index dominant-term criterion
      $|c_j| A_j > 2 \sqrt{B_j} \sum_{i \neq j} |c_i| \sqrt{B_i}$ with lower bound
      $|c_j|^2 A_j - 2 \sum_{i \neq j} |c_j c_i| \sqrt{B_j B_i}$.
+  These amended statements are proved and jointly inhabited on genuine
+  $L^2(\mathbb{R}, \mathbb{C})$ frames (`WeylHeisenberg.witness_sfn_le_two`).
+- **Downstream results not formalized**: None. (All subsequent two-frame examples and applications
+  in Sections 3–4 use $k = 2$, which holds unconditionally via `WeylHeisenberg.theorem_sfn_le_two`.)
 
 ### 2. Section 3, Theorem 3.6 (`LKVashisht.tex:349–396`): Nonnegativity of adjoint lower bounds
 
-- **Source statement (`arXiv:2306.09493v1`)**: Section 2 (line 93) defines an operator $V$ to be
+- **Source statement (`arXiv:2306.09493v2`)**: Section 2 (line 93) defines an operator $V$ to be
   bounded below by a real constant $M_o \in \mathbb{R}$ if $\|V f\| \ge M_o \|f\|$ for all $f$,
   without restricting $M_o \ge 0$. Theorem 3.6 assumes $\Theta_1^*, \Theta_2^*$ are bounded below
   by $m_1, m_2$ and $A_1 m_1^2 + A_2 m_2^2 > 2\sqrt{B_1 B_2}\|\Theta_1\|\|\Theta_2\|$.
@@ -122,7 +130,7 @@ routine algebraic typos in the piecewise window definitions shift the Walnut per
 
 ### 4. Section 4, Example 4.2 (`LKVashisht.tex:505–530`)
 
-- **Source statement (`arXiv:2306.09493v1`)**: Claims $\mathcal{F}_2 = \{(0, 3), (\sqrt{3}, 0), (\sqrt{3}, 0)\} \subset \mathbb{C}^2$
+- **Source statement (`arXiv:2306.09493v2`)**: Claims $\mathcal{F}_2 = \{(0, 3), (\sqrt{3}, 0), (\sqrt{3}, 0)\} \subset \mathbb{C}^2$
   is a $9$-tight frame.
 - **Note**: For $x = (x_0, x_1) \in \mathbb{C}^2$,
   $\sum_{k=1}^3 |\langle x, g_k \rangle|^2 = 9|x_1|^2 + 3|x_0|^2 + 3|x_0|^2 = 6|x_0|^2 + 9|x_1|^2$,
@@ -146,7 +154,7 @@ routine algebraic typos in the piecewise window definitions shift the Walnut per
 - **Copyright**: Copyright © 2023 Divya Jindal, Jyoti, and Lalit Kumar Vashisht (retained under the
   Creative Commons Attribution 4.0 International license)
 - **Source**: [https://arxiv.org/abs/2306.09493](https://arxiv.org/abs/2306.09493)
-  (`arXiv:2306.09493v1`; also published in *Advances in Pure and Applied Mathematics* 2026,
+  (`arXiv:2306.09493v2`; also published in *Advances in Pure and Applied Mathematics* 2026,
   DOI: `10.21494/ISTE.OP.2026.1441`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   canonical URL [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/),
@@ -156,34 +164,17 @@ routine algebraic typos in the piecewise window definitions shift the Walnut per
   [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2306_09493.lean` and
   `Papers/arxiv_2306_09493/*.lean`) together with `README.md` are an AI-generated
-  formalization adapted from the source preprint `arXiv:2306.09493v1` (`LKVashisht.tex`),
+  formalization adapted from the source preprint `arXiv:2306.09493v2` (`LKVashisht.tex`),
   translating mathematical definitions, theorems, proofs, and examples into machine-checked Lean 4
   code and documenting statement discrepancies with verified counterexamples and repairs. No
   endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 3.1 (`LKVashisht.tex:139-170`, `arXiv:2306.09493v1`)**: The literal
-  general-$k$ claim that a single-index dominance inequality (3.1) at one index $j$ gives
-  a Hilbert frame lower bound for $k$ Weyl--Heisenberg frames is disproved for $k \ge 3$ by
-  `Papers.arxiv_2306_09493.WeylHeisenberg.theorem_sfn_finThree_counterexample` (and its
-  finite-dimensional core
-  `Papers.arxiv_2306_09493.WeylHeisenberg.exists_counterexample_sum_smul_finThree`) under
-  standard Lean axioms, while the valid $k \le 2$ theorem (`WeylHeisenberg.theorem_sfn_le_two`),
-  dominant-index theorem (`WeylHeisenberg.theorem_sfn_dominant`), and all-pairs amended theorem
-  (`WeylHeisenberg.theorem_sfn_repaired`) are proved and jointly inhabited on genuine
-  $L^2(\mathbb{R}, \mathbb{C})$ frames (`WeylHeisenberg.witness_sfn_le_two`). See
-  `## Formalization Notes` for the derivation gap and full witness parameters.
-Downstream results not formalized (depend on refuted Theorem 3.1): None. (All subsequent
-two-frame examples and applications in Sections 3–4 use $k = 2$, which holds unconditionally via
-`WeylHeisenberg.theorem_sfn_le_two`.)
 
 ## Scope
 
 - **Scope**: Formalizes the definitions, sound theorems (including cited textbook prerequisites
   Theorem 1.1, Theorem 3.2, and Theorem 4.1 from Christensen's *An Introduction to Frames and Riesz
   Bases* in `PaperLib`), repaired variants, counterexamples, and all worked examples across
-  Sections 1–4 of `LKVashisht.tex` (`arXiv:2306.09493v1`).
+  Sections 1–4 of `LKVashisht.tex` (`arXiv:2306.09493v2`).
   Theorem 3.1 is disproved for $k \ge 3$ and proved in $k \le 2$, dominant-index,
   and all-pairs amended forms. Section 5 (*Discussion and Conclusion*) is narrative prose
   summarizing Sections 3–4 and contains no new mathematical statements. Figures `Finite.png` and

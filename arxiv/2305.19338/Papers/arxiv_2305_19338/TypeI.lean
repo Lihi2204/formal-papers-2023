@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Type I Optimization (`\delta_\phi` Measures)
 
 This module proves positivity of `F_{k,m}(\delta_\phi)` for integers `k \ge 5`,
-`1 \le m \le \sqrt{k}`, and `0 < \phi < 1/2` (Section 4 of `arXiv:2305.19338v1`).
+`1 \le m \le \sqrt{k}`, and `0 < \phi < 1/2` (Section 4 of `arXiv:2305.19338v2`).
 
 ## Main declarations
 
@@ -38,12 +38,12 @@ This module proves positivity of `F_{k,m}(\delta_\phi)` for integers `k \ge 5`,
 
 ## Source correspondence
 
-* Section 4 (`arXiv:2305.19338v1`, lines 617–688): expansion of `F_{k,m}(\delta_\phi)`,
+* Section 4 (`arXiv:2305.19338v2`, lines 617–688): expansion of `F_{k,m}(\delta_\phi)`,
   positivity at `\phi = 1/2`, concavity on `[0, 1/2]`, and positivity for `0 < \phi < 1/2`.
 
 ## Formalization Notes
 
-* In `arXiv:2305.19338v1` (Section 4, lines 662–669), the upper bound on the second derivative
+* In `arXiv:2305.19338v2` (Section 4, lines 662–669), the upper bound on the second derivative
   of `\phi \mapsto F_{k,m}(\delta_\phi)` drops the negative sum
   `-\sum_{j=1}^{k-1} (2/k - 2(2k-j+1)\phi/k^2)^2 / (2\phi/k - (2k-j+1)\phi^2/k^2)` and
   mis-evaluates the Riemann-integral bound; we retain those negative terms and prove concavity

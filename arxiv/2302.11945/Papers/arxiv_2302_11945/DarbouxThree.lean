@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Cubic Symmetry Algebra of the 2D Darboux Space $D_{\mathrm{III}}$ (`arXiv:2302.11945`)
 
 Formalizes the abstract cubic symmetry algebra of Section 3.3 (2D Darboux space
-$D_{\mathrm{III}}$, lines 576–676) of Marquette–Zhang–Zhang (`arXiv:2302.11945v1`), under
+$D_{\mathrm{III}}$, lines 576–676) of Marquette–Zhang–Zhang (`arXiv:2302.11945v2`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 * `IsDarbouxThreeTriple`, `DarbouxThreeAlgebra`, `DarbouxThreeAlgebra.casimir`, and
@@ -71,7 +71,7 @@ open Finset
 section UniversalAlgebra
 
 /-- Repaired physical Casimir value
-$K_3 = \alpha^2 E^2 + (c_3 \alpha - \beta / 4) E + c_3^2 / 4$ (line 592 of `arXiv:2302.11945v1`
+$K_3 = \alpha^2 E^2 + (c_3 \alpha - \beta / 4) E + c_3^2 / 4$ (line 592 of `arXiv:2302.11945v2`
 misprints $c_3^2 / 16$ instead of $c_3^2 / 4$). -/
 @[expose] def casimirParamVal {k : Type*} [Field k] (α β c₃ E : k) : k :=
   α ^ 2 * E ^ 2 + (c₃ * α - β / 4) * E + c₃ ^ 2 / 4
@@ -991,7 +991,7 @@ private lemma end_ne_at (i : ℤ) {T S : Module.End ℂ (ℤ →₀ ℂ)}
     (h : T (Finsupp.single 0 1) i ≠ S (Finsupp.single 0 1) i) : T ≠ S :=
   fun he ↦ h (congrArg (fun M : Module.End ℂ (ℤ →₀ ℂ) ↦ M (Finsupp.single 0 1) i) he)
 
-/-- Counterexample showing line 592 of `arXiv:2302.11945v1` misprints `c₃^2 / 16` for `c₃^2 / 4`. -/
+/-- Counterexample showing line 592 of `arXiv:2302.11945v2` misprints `c₃^2 / 16` for `c₃^2 / 4`. -/
 theorem erratum_line592_casimir_const :
     casimirParamVal (0 : ℂ) 0 2 0 ≠
       (0 : ℂ) ^ 2 * 0 ^ 2 + (2 * 0 - 0 / 4) * 0 + (2 : ℂ) ^ 2 / 16 := by

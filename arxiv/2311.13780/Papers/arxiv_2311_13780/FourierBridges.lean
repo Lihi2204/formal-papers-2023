@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. Areshidze, L. -E. Persson, G. Tephnadze,
    "On the divergence of F\'ejer means with respect to Vilenkin systems on the set of measure
-   zero", arXiv:2311.13780 (v1), https://arxiv.org/abs/2311.13780. Original paper copyright (c)
+   zero", arXiv:2311.13780 (v2), https://arxiv.org/abs/2311.13780. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 
 This module establishes the Vilenkin–Fourier coefficient and Cesàro–Fejér bridges together with
 the Section 3 general remark constructing high-frequency Vilenkin polynomials supported on finite
-unions of Vilenkin cylinders in `arXiv:2311.13780v1`.
+unions of Vilenkin cylinders in `arXiv:2311.13780v2`.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ unions of Vilenkin cylinders in `arXiv:2311.13780v1`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2311.13780v1`):
+Corresponds to `main.tex` (`arXiv:2311.13780v2`):
 - Cesàro–Fejér identities (L259–261) and Cesàro regularity (`Theorem_11111`):
   `Papers.arxiv_2311_13780.fejerMeanMultiplier`,
   `Papers.arxiv_2311_13780.fejerKernelMultiplier`,

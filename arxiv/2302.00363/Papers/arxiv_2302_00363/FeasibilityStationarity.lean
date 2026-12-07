@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto De Marchi, "Implicit augmented
-   Lagrangian and generalized optimization", arXiv:2302.00363, https://arxiv.org/abs/2302.00363v1,
+   Lagrangian and generalized optimization", arXiv:2302.00363, https://arxiv.org/abs/2302.00363v2,
    DOI: https://doi.org/10.23952/jano.6.2024.2.08. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -78,7 +78,7 @@ $\{\varepsilon_k\}$ for $\min_{x \in E} \varphi(x) := f(x) + g(c(x))$:
 
 ## Source correspondence
 
-Anchored to `arXiv:2302.00363v1` (`TeX/Text/ALM/Convergence.tex`):
+Anchored to `arXiv:2302.00363v2` (`TeX/Text/ALM/Convergence.tex`):
 
 - , , ,
   , : `GeneralizedProgram.feasDistSq`,

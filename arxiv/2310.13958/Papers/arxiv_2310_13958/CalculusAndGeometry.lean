@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jesse Leo Kass, "Joseph Carter Corbin:
-   Arkansas's "Profound Mathematician''", arXiv:2310.13958 (v1),
-   https://arxiv.org/abs/2310.13958v1, DOI: https://doi.org/10.1090/noti2612. Original paper
+   Arkansas's "Profound Mathematician''", arXiv:2310.13958 (v2),
+   https://arxiv.org/abs/2310.13958v2, DOI: https://doi.org/10.1090/noti2612. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,7 +63,7 @@ biographical and mathematical survey of Joseph Carter Corbin:
 
 ## Source correspondence
 
-`CorbinToArxiv.tex` (`arXiv:2310.13958v1`), section
+`CorbinToArxiv.tex` (`arXiv:2310.13958v2`), section
 "Corbin's mathematical work":
 * Lines 112–118 (`corbin98a`, `corbin98b`, `corbin98c`): 1898 *Monthly* differential equation
   problem and complete primitive.

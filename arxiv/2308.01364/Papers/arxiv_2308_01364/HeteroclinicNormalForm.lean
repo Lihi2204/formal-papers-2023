@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga,
    Josep Sardanyés, Daniel Pérez-Palau, "Dispersal-enhanced resilience in two-patch
-   metapopulations: origin's instability type matters", arXiv:2308.01364 (v1),
+   metapopulations: origin's instability type matters", arXiv:2308.01364 (v2),
    https://arxiv.org/abs/2308.01364, DOI: https://doi.org/10.1007/s12064-023-00411-2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,11 +32,11 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Normal-Form Coordinates and Unstable-Manifold Jet (`arXiv:2308.01364v1`, Section 2.2)
+# Normal-Form Coordinates and Unstable-Manifold Jet (`arXiv:2308.01364v2`, Section 2.2)
 
 This module formalizes Section 2.2 (`ssec:rhc`) of Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga, Josep
 Sardanyés, and Daniel Pérez-Palau, *Optimal dispersal and diffusion-enhanced robustness in
-two-patch metapopulations: origin's saddle-source nature matters* (`arXiv:2308.01364v1`). For
+two-patch metapopulations: origin's saddle-source nature matters* (`arXiv:2308.01364v2`). For
 `r = 1`, we prove the eigenbasis conjugacy to difference and total-population coordinates
 `(y₁, y₂) = (x₁ - x₂, x₁ + x₂)`, classify all equilibria and saddle Jacobians of the symmetric
 `k = 1` system together with its pitchfork collision at `D = 1 / 2`, establish positive invariance

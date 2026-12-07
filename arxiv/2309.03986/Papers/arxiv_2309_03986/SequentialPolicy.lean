@@ -106,7 +106,8 @@ private lemma measurable_evalTreeAux_step [Countable Q] [Countable α]
 theorem measurable_evalTreeAux_outputProb [Countable Q] [Countable α] [DecidableEq α]
     (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) (a : Option α) :
     ∀ (n : ℕ) (hist : List (Q × Bool)),
-      Measurable (fun ω ↦ ((pol.strategy ω).evalTreeAux hist n).outputProb ν a)
+      Measurable (fun ω ↦ ((pol.strategy ω).evalTreeAux hist n).outputProb ν a) :=
+  fun n hist ↦ match n, hist with
   | 0, hist => by
     simp only [SeqStrategy.evalTreeAux_zero, QueryTree.outputProb_leaf]
     exact measurable_const
@@ -127,7 +128,8 @@ theorem measurable_evalTreeAux_outputProb [Countable Q] [Countable α] [Decidabl
 theorem measurable_evalTreeAux_expectedQueryCount [Countable Q] [Countable α] [DecidableEq Q]
     (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) (q : Q) :
     ∀ (n : ℕ) (hist : List (Q × Bool)),
-      Measurable (fun ω ↦ ((pol.strategy ω).evalTreeAux hist n).expectedQueryCount ν q)
+      Measurable (fun ω ↦ ((pol.strategy ω).evalTreeAux hist n).expectedQueryCount ν q) :=
+  fun n hist ↦ match n, hist with
   | 0, hist => by
     simp only [SeqStrategy.evalTreeAux_zero, QueryTree.expectedQueryCount_leaf]
     exact measurable_const
@@ -152,7 +154,8 @@ theorem measurable_evalTreeAux_expectedQueryCount [Countable Q] [Countable α] [
 theorem measurable_evalTreeAux_expectedTotalQueries [Countable Q] [Countable α]
     (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) :
     ∀ (n : ℕ) (hist : List (Q × Bool)),
-      Measurable (fun ω ↦ ((pol.strategy ω).evalTreeAux hist n).expectedTotalQueries ν)
+      Measurable (fun ω ↦ ((pol.strategy ω).evalTreeAux hist n).expectedTotalQueries ν) :=
+  fun n hist ↦ match n, hist with
   | 0, hist => by
     simp only [SeqStrategy.evalTreeAux_zero, QueryTree.expectedTotalQueries_leaf]
     exact measurable_const
@@ -201,7 +204,7 @@ noncomputable def ennrealOutputProb [DecidableEq α] (pol : RandSeqPolicy Ω Q �
   ∫⁻ ω, (pol.strategy ω).ennrealOutputProb ν a ∂pol.μ
 
 theorem ennrealOutputProb_def [DecidableEq α] (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) (a : α) :
-    pol.ennrealOutputProb ν a = ∫⁻ ω, (pol.strategy ω).ennrealOutputProb ν a ∂pol.μ := (rfl)
+    pol.ennrealOutputProb ν a = ∫⁻ ω, (pol.strategy ω).ennrealOutputProb ν a ∂pol.μ := by rfl
 
 /-- Real-valued output probability $\mathbb{P}_\nu^{\mathrm{pol}}(\hat{\mu} = a)$. -/
 noncomputable def outputProb [DecidableEq α] (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ)
@@ -209,7 +212,7 @@ noncomputable def outputProb [DecidableEq α] (pol : RandSeqPolicy Ω Q α) (ν 
   (pol.ennrealOutputProb ν a).toReal
 
 theorem outputProb_def [DecidableEq α] (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) (a : α) :
-    pol.outputProb ν a = (pol.ennrealOutputProb ν a).toReal := (rfl)
+    pol.outputProb ν a = (pol.ennrealOutputProb ν a).toReal := by rfl
 
 /-- Error probability $\mathbb{P}_\nu^{\mathrm{pol}}(\hat{\mu} \neq y) =
 1 - \mathbb{P}_\nu^{\mathrm{pol}}(\hat{\mu} = y)$ (including any non-termination mass). -/
@@ -218,7 +221,7 @@ noncomputable def errorProb [DecidableEq α] (pol : RandSeqPolicy Ω Q α) (ν :
   1 - pol.outputProb ν target
 
 theorem errorProb_def [DecidableEq α] (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) (target : α) :
-    pol.errorProb ν target = 1 - pol.outputProb ν target := (rfl)
+    pol.errorProb ν target = 1 - pol.outputProb ν target := by rfl
 
 /-- Extended nonnegative expected number of times query $q \in Q$ is submitted under `pol`. -/
 noncomputable def ennrealExpectedQueryCount [DecidableEq Q] (pol : RandSeqPolicy Ω Q α)
@@ -228,7 +231,7 @@ noncomputable def ennrealExpectedQueryCount [DecidableEq Q] (pol : RandSeqPolicy
 theorem ennrealExpectedQueryCount_def [DecidableEq Q] (pol : RandSeqPolicy Ω Q α)
     (ν : Q → ℝ) (q : Q) :
     pol.ennrealExpectedQueryCount ν q =
-      ∫⁻ ω, (pol.strategy ω).ennrealExpectedQueryCount ν q ∂pol.μ := (rfl)
+      ∫⁻ ω, (pol.strategy ω).ennrealExpectedQueryCount ν q ∂pol.μ := by rfl
 
 /-- Real-valued expected number of times query $q \in Q$ is submitted under `pol`. -/
 noncomputable def expectedQueryCount [DecidableEq Q] (pol : RandSeqPolicy Ω Q α)
@@ -236,7 +239,7 @@ noncomputable def expectedQueryCount [DecidableEq Q] (pol : RandSeqPolicy Ω Q �
   (pol.ennrealExpectedQueryCount ν q).toReal
 
 theorem expectedQueryCount_def [DecidableEq Q] (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) (q : Q) :
-    pol.expectedQueryCount ν q = (pol.ennrealExpectedQueryCount ν q).toReal := (rfl)
+    pol.expectedQueryCount ν q = (pol.ennrealExpectedQueryCount ν q).toReal := by rfl
 
 /-- Extended nonnegative expected total number of queries submitted under `pol`. -/
 noncomputable def ennrealExpectedTotalQueries (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) : ℝ≥0∞ :=
@@ -244,14 +247,14 @@ noncomputable def ennrealExpectedTotalQueries (pol : RandSeqPolicy Ω Q α) (ν 
 
 theorem ennrealExpectedTotalQueries_def (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) :
     pol.ennrealExpectedTotalQueries ν =
-      ∫⁻ ω, (pol.strategy ω).ennrealExpectedTotalQueries ν ∂pol.μ := (rfl)
+      ∫⁻ ω, (pol.strategy ω).ennrealExpectedTotalQueries ν ∂pol.μ := by rfl
 
 /-- Real-valued expected total number of queries submitted under `pol`. -/
 noncomputable def expectedTotalQueries (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) : ℝ :=
   (pol.ennrealExpectedTotalQueries ν).toReal
 
 theorem expectedTotalQueries_def (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) :
-    pol.expectedTotalQueries ν = (pol.ennrealExpectedTotalQueries ν).toReal := (rfl)
+    pol.expectedTotalQueries ν = (pol.ennrealExpectedTotalQueries ν).toReal := by rfl
 
 @[simp]
 theorem deterministic_ennrealOutputProb [DecidableEq α] (s : SeqStrategy Q α) (ν : Q → ℝ)
@@ -309,8 +312,9 @@ theorem ennrealOutputProb_ne_top [DecidableEq α] (pol : RandSeqPolicy Ω Q α) 
   ((pol.ennrealOutputProb_le_one hν a).trans_lt ENNReal.one_lt_top).ne
 
 theorem outputProb_nonneg [DecidableEq α] (pol : RandSeqPolicy Ω Q α) (ν : Q → ℝ) (a : α) :
-    0 ≤ pol.outputProb ν a :=
-  ENNReal.toReal_nonneg
+    0 ≤ pol.outputProb ν a := by
+  rw [pol.outputProb_def]
+  exact ENNReal.toReal_nonneg
 
 theorem outputProb_le_one [DecidableEq α] (pol : RandSeqPolicy Ω Q α) {ν : Q → ℝ}
     (hν : ∀ q, ν q ∈ Set.Icc 0 1) (a : α) :
@@ -475,8 +479,8 @@ theorem leCam_bretagnolle_huber_errorProb [Countable Q] [Fintype Q] [DecidableEq
       (1 / 2) * (pol.errorProb ν₀ y₀ + pol.errorProb ν₁ y₁) ∧
     (1 / 2) * (pol.errorProb ν₀ y₀ + pol.errorProb ν₁ y₁) ≤
       max (pol.errorProb ν₀ y₀) (pol.errorProb ν₁ y₁) := by
-  have hν₀_icc : ∀ q, ν₀ q ∈ Set.Icc 0 1 := fun q ↦ ⟨(hν₀ q).1.le, (hν₀ q).2.le⟩
-  have hν₁_icc : ∀ q, ν₁ q ∈ Set.Icc 0 1 := fun q ↦ ⟨(hν₁ q).1.le, (hν₁ q).2.le⟩
+  have hν₀_icc : ∀ q, ν₀ q ∈ Set.Icc 0 1 := fun q ↦ ⟨(hν₀ q).left.le, (hν₀ q).right.le⟩
+  have hν₁_icc : ∀ q, ν₁ q ∈ Set.Icc 0 1 := fun q ↦ ⟨(hν₁ q).left.le, (hν₁ q).right.le⟩
   have hkl_nn : ∀ q : Q, 0 ≤ InformationTheory.binaryKLDiv (ν₀ q) (ν₁ q) := fun q ↦
     InformationTheory.binaryKLDiv_nonneg (hν₀_icc q) (hν₁ q)
   have hq_fin : ∀ q : Q, pol.ennrealExpectedQueryCount ν₀ q ≠ ⊤ := fun q htop ↦ by
@@ -527,7 +531,7 @@ theorem leCam_bretagnolle_huber_errorProb [Countable Q] [Fintype Q] [DecidableEq
           (1 / 2) * ((T_n ω).errorProb ν₀ (some y₀) + (T_n ω).errorProb ν₁ (some y₁)) := by
       intro ω
       have hs := ((T_n ω).leCam_bretagnolle_huber_errorProb hν₀ hν₁
-        (fun h ↦ hne (Option.some.inj h))).1
+        (fun h ↦ hne (Option.some.inj h))).left
       have htan : Real.exp μkl * (1 + (-kl_n ω) - μkl) ≤ Real.exp (-kl_n ω) := by
         have h1 := Real.add_one_le_exp (-kl_n ω - μkl)
         have hmul := mul_le_mul_of_nonneg_left h1 (Real.exp_pos μkl).le
@@ -549,7 +553,7 @@ theorem leCam_bretagnolle_huber_errorProb [Countable Q] [Fintype Q] [DecidableEq
       rw [integral_sub (integrable_const _) (hkl_int.const_mul _), integral_const,
         integral_const_mul]
       simp only [smul_eq_mul, probReal_univ, one_mul]
-      have hkl_val : ∫ ω, kl_n ω ∂pol.μ = -μkl := by dsimp [μkl]; ring
+      have hkl_val : ∫ ω, kl_n ω ∂pol.μ = -μkl := by dsimp only [μkl]; ring
       rw [hkl_val]; ring
     have hrhs_val :
         ∫ ω, (1 / 2) * ((T_n ω).errorProb ν₀ (some y₀) + (T_n ω).errorProb ν₁ (some y₁)) ∂pol.μ =
@@ -592,7 +596,7 @@ theorem one_sub_errorProb_le_ennrealExpectedQueryCount [Countable Q] [DecidableE
     have hpt : ∀ ω : Ω,
         1 - ((T_n ω).errorProb ν₀ (some y₀) + (T_n ω).errorProb ν₁ (some y₁)) ≤ g ω := fun ω ↦ by
       have hlecam := ((T_n ω).leCam_two_point_errorProb hν₀ hν₁
-        (fun h ↦ hne (Option.some.inj h))).1
+        (fun h ↦ hne (Option.some.inj h))).left
       have htv := QueryTree.transcriptTV_le_expectedQueryCount (T_n ω) hν₀ hν₁ h_other
       linarith
     have hadd : Integrable

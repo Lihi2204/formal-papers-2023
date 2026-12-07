@@ -1,10 +1,12 @@
-# Target-based Surrogates for Stochastic Optimization (`arXiv:2302.02607v1`)
+# Target-based Surrogates for Stochastic Optimization (`arXiv:2302.02607v2`)
 
-Lean 4 formalization of *Target-based Surrogates for Stochastic Optimization* (`arXiv:2302.02607v1`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized theorems or unproven conjecture hypotheses.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Target-based Surrogates for Stochastic Optimization* (`arXiv:2302.02607v2`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized theorems or unproven conjecture hypotheses.
 
 ## Formalization Notes
 
-The notes below record compiled mathematical statement discrepancies found in `arXiv:2302.02607v1` (*Target-based Surrogates for Stochastic Optimization* by Jonathan Wilder Lavington, Sharan Vaswani, Reza Babanezhad, Mark Schmidt, and Nicolas Le Roux) during formalization. Each entry cites the exact compiled location in `arXiv:2302.02607v1`, pairs the observation with a Lean-verified counterexample on canonical carriers satisfying the standing assumptions, and identifies the repaired Lean theorem.
+The notes below record compiled mathematical statement discrepancies found in `arXiv:2302.02607v2` (*Target-based Surrogates for Stochastic Optimization* by Jonathan Wilder Lavington, Sharan Vaswani, Reza Babanezhad, Mark Schmidt, and Nicolas Le Roux) during formalization. Each entry cites the exact compiled location in `arXiv:2302.02607v2`, pairs the observation with a Lean-verified counterexample on canonical carriers satisfying the standing assumptions, and identifies the repaired Lean theorem.
 
 Standing domain/positivity conventions left implicit in prose (such as `1 ≤ T`, `0 < β < T` in the exponential step-size schedule so `ln(T / β) > 0`, `0 < α_t` and `c * α_t ≤ 1` as explicitly used in `Appendix/Proofs.tex:398`, and `0 < h_{ii}` / `0 < y_k` where division or logarithms appear) are incorporated into the Lean theorem hypotheses and are not listed below.
 
@@ -12,7 +14,7 @@ Standing domain/positivity conventions left implicit in prose (such as `1 ≤ T`
 
 ### 1. Reversed Inequality Sign in Deterministic Descent (`Appendix/Proofs.tex:6`, `lemma:deterministic-algo`)
 
-- **Compiled statement (`arXiv:2302.02607v1`, `Appendix/Proofs.tex:6`)**: States that under `β`-smoothness of $g_t^z$, $\eta \le 1/L$, and $\alpha = 1/\beta$, each iteration of Algorithm 1 guarantees
+- **Compiled statement (`arXiv:2302.02607v2`, `Appendix/Proofs.tex:6`)**: States that under `β`-smoothness of $g_t^z$, $\eta \le 1/L$, and $\alpha = 1/\beta$, each iteration of Algorithm 1 guarantees
   $$h(\theta_{t+1}) \ge h(\theta_t)$$
   (`h(\thtt) \geq h(\tht)`).
 - **Note**: The paper's own proof (`Appendix/Proofs.tex:22`) establishes descent,
@@ -25,7 +27,7 @@ Standing domain/positivity conventions left implicit in prose (such as `1 ≤ T`
 
 ### 2. Missing Square Root on Contraction Factors in General Step-Size Bound (`Sections/Stochastic.tex:42-44`, `prop:gd_sc_bnd`)
 
-- **Compiled statement (`arXiv:2302.02607v1`, `Sections/Stochastic.tex:43`)**: Prints the projection-error term of the general step-size convergence bound as
+- **Compiled statement (`arXiv:2302.02607v2`, `Sections/Stochastic.tex:43`)**: Prints the projection-error term of the general step-size convergence bound as
   $$+ 2\epsilon \sum_{t=1}^T \prod_{i=t+1}^T \rho_i,$$
   where $\rho_i = 1 - \mu \eta'_i$.
 - **Note**: The proof (`Appendix/Proofs.tex:196`) derives
@@ -38,7 +40,7 @@ Standing domain/positivity conventions left implicit in prose (such as `1 ≤ T`
 
 ### 3. Constant `c_2` in `lemma:C-bound` and Exponential Step-Size Bound (`Appendix/Proofs.tex:509-528`, `Sections/Stochastic.tex:50-54`)
 
-- **Compiled statement (`arXiv:2302.02607v1`, `Appendix/Proofs.tex:512, 527` & `Sections/Stochastic.tex:52-54`)**: In `Appendix/Proofs.tex:527` (`lemma:C-bound`), the $T$-term constant sum is rewritten as
+- **Compiled statement (`arXiv:2302.02607v2`, `Appendix/Proofs.tex:512, 527` & `Sections/Stochastic.tex:52-54`)**: In `Appendix/Proofs.tex:527` (`lemma:C-bound`), the $T$-term constant sum is rewritten as
   $$\sum_{t=1}^T \exp\left(\frac{2\beta}{\zeta \ln(T/\beta)}\right) = \exp\left(\frac{2\beta \ln(T)}{\zeta \ln(T/\beta)}\right),$$
   replacing $T \exp(X) = \exp(\ln(T) + X)$ by $\exp(X \ln(T))$. Applying `lemma:C-bound` at $\zeta = 4\kappa$ (`Appendix/Proofs.tex:285`) propagates this into $c_2 = \exp\bigl(\frac{\beta \ln(T)}{2\kappa \ln(T/\beta)}\bigr)$ in `prop:gd_sc_bnd`, part (b) (`Sections/Stochastic.tex:52-54`).
 - **Note**: For sufficiently large $T$ and $\zeta$ (for instance $T = 4$, $\beta = 1$, $\zeta = 8$), $\exp\bigl(\frac{2\beta \ln(T)}{\zeta \ln(T/\beta)}\bigr) < T \exp\bigl(-\frac{T}{\zeta}\bigr)$ and violates both `lemma:C-bound` and the printed `2 \epsilon c_2` bound of `prop:gd_sc_bnd`(b).
@@ -55,7 +57,7 @@ Standing domain/positivity conventions left implicit in prose (such as `1 ≤ T`
 
 #### 4(a). Second argument of $D_{\phi_j}$ in `eq:fsmd-2` (`Appendix/Algorithms.tex:31`)
 
-- **Compiled statement (`arXiv:2302.02607v1`, `Appendix/Algorithms.tex:31`)**: From `eq:fsmd-1`, writes `eq:fsmd-2` as
+- **Compiled statement (`arXiv:2302.02607v2`, `Appendix/Algorithms.tex:31`)**: From `eq:fsmd-1`, writes `eq:fsmd-2` as
   $$\bar{z}_{t+1} = \argmin_{z \in \mathcal{Z}}\left[\langle \nabla_z \ell_t(z_t), z - z_t\rangle + \frac{1}{\eta_t}\sum_{j=1}^p \mathbb{I}(j = i_t) D_{\phi_j}(z^j, z_{t+1/2}^j)\right].$$
 - **Note**: Substituting $\nabla \phi(z_{t+1/2}) = \nabla \phi(z_t) - \eta_t \nabla_z \ell_t(z_t)$ into $D_{\phi_{i_t}}(z^{i_t}, z_{t+1/2}^{i_t})$ already pulls out $\eta_t \langle \nabla_z \ell_t(z_t), z - z_t\rangle$, so the equivalent proximal objective uses $z_t^j$ (not $z_{t+1/2}^j$) as the second argument of $D_{\phi_j}$; keeping $z_{t+1/2}^j$ double-counts the gradient step.
 - **Counterexample (`MirrorAndNewton.lean`)**: `Papers.arxiv_2302_02607.fsmd_printed_second_arg_counterexample` takes `EuclideanSpace ℝ (Fin 1)`, $\phi(u) = \frac{1}{2} u^2$, $z_t = 0$, $\ell'_0(0) = -1$, $\eta = 1$, and $\mathcal{Z} = \mathbb{R}^1$: `eq:fsmd-1` has unique minimizer `1`, whereas printed `eq:fsmd-2` has unique minimizer `2 ≠ 1`.
@@ -63,7 +65,7 @@ Standing domain/positivity conventions left implicit in prose (such as `1 ≤ T`
 
 #### 4(b). Sign of linear mass terms in negative-entropy Bregman divergence (`Appendix/Algorithms.tex:37`)
 
-- **Compiled statement (`arXiv:2302.02607v1`, `Appendix/Algorithms.tex:37`)**: For $\phi(x) = \sum_{k=1}^K x^k \log(x^k)$, prints
+- **Compiled statement (`arXiv:2302.02607v2`, `Appendix/Algorithms.tex:37`)**: For $\phi(x) = \sum_{k=1}^K x^k \log(x^k)$, prints
   $$D_\phi(x, y) = \sum_{k=1}^K x^k \log\left(\frac{x^k}{y^k}\right) + \sum_{k=1}^K x^k - \sum_{k=1}^K y^k.$$
 - **Note**: Using the paper's definition $D_\phi(x, y) = \phi(x) - \phi(y) - \langle \nabla \phi(y), x - y\rangle$ with $[\nabla \phi(y)]_k = 1 + \log(y^k)$ (`Appendix/Algorithms.tex:28, 41`), the linear terms carry the opposite signs:
   $$D_\phi(x, y) = \sum_{k=1}^K x^k \log\left(\frac{x^k}{y^k}\right) - \sum_{k=1}^K x^k + \sum_{k=1}^K y^k.$$
@@ -76,7 +78,7 @@ Standing domain/positivity conventions left implicit in prose (such as `1 ≤ T`
 - **Title**: *Target-based Surrogates for Stochastic Optimization*
 - **Author(s)**: Jonathan Wilder Lavington, Sharan Vaswani, Reza Babanezhad, Mark Schmidt, Nicolas Le Roux
 - **Copyright**: Copyright © 2023 Jonathan Wilder Lavington, Sharan Vaswani, Reza Babanezhad, Mark Schmidt, Nicolas Le Roux (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.02607 (`arXiv:2302.02607v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2302.02607 (`arXiv:2302.02607v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -120,4 +122,4 @@ All declarations live in `namespace Papers.arxiv_2302_02607`, re-exported by [`P
 lake build
 ```
 
-See `## Formalization Notes` for four compiled statement discrepancies verified against `arXiv:2302.02607v1`.
+See `## Formalization Notes` for four compiled statement discrepancies verified against `arXiv:2302.02607v2`.

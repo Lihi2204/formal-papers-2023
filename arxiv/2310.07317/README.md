@@ -1,12 +1,14 @@
-# Fuss–Catalan Triangles (`arXiv:2310.07317v1`)
+# Fuss–Catalan Triangles (`arXiv:2310.07317v2`)
 
-Lean 4 formalization of Francesca Aicardi, *"Fuss-Catalan Triangles"* (`arXiv:2310.07317v1`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Francesca Aicardi, *"Fuss-Catalan Triangles"* (`arXiv:2310.07317v2`,
 2023/2024).
 
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source
-`fusscatalantrianglesK.tex` (`arXiv:2310.07317v1`).
+`fusscatalantrianglesK.tex` (`arXiv:2310.07317v2`).
 
 ### 1. Section 2: Definition (`E2`) at $p = 1$, Identity (`E4`) at $m = 0$, and $p = 5$ Table
 
@@ -111,7 +113,7 @@ All references below are to the compiled LaTeX source
 - **Title**: *Fuss-Catalan Triangles*
 - **Author(s)**: Francesca Aicardi
 - **Copyright**: Copyright © 2023 Francesca Aicardi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.07317 (`arXiv:2310.07317v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2310.07317 (`arXiv:2310.07317v2`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -120,7 +122,7 @@ All references below are to the compiled LaTeX source
 
 This package formalizes all definitions, recurrences, propositions, remarks, numerical tables,
 and diagram constructions in `fusscatalantrianglesK.tex`
-(`arXiv:2310.07317v1`, latest version on arXiv as of staging) inside
+(`arXiv:2310.07317v2`, latest version on arXiv as of staging) inside
 `namespace Papers.arxiv_2310_07317`. Every theorem is proved under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
 

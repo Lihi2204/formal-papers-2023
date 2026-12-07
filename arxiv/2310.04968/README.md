@@ -1,5 +1,7 @@
 # Multivariate Meixner Polynomials as Birth and Death Polynomials (`arXiv:2310.04968v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies were observed between displayed formulas in the compiled preprint `main.tex` (`arXiv:2310.04968v1`, 2023-10-07) and their mathematical content. Each entry cites the exact compiled location, supplies a formal counterexample verified under standard Lean axioms, and identifies the repaired formal statement.

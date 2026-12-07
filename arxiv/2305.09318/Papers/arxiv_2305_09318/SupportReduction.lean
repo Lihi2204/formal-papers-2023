@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han,
-   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v1),
+   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v2),
    https://arxiv.org/abs/2305.09318. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Provides a Carathéodory cardinality bound for auxiliary variables in the condit
 rate-distortion-perception strong-perception converse (`exists_auxChannels_card_le`) and a
 compactness subsequence extraction theorem on the fixed-cardinality channel-pair simplex
 (`exists_limit_auxChannels_of_seq`). Together with the quantitative product-TV dichotomy
-`pmfTVDist_le_of_pmfTVDist_pi_le`, these allow Theorem 2.2 and Theorem 2.4 of `arXiv:2305.09318v1`
+`pmfTVDist_le_of_pmfTVDist_pi_le`, these allow Theorem 2.2 and Theorem 2.4 of `arXiv:2305.09318v2`
 to hold when $(Y^n, Z^n)$ are jointly i.i.d. with an
 arbitrary $n$-dependent single-letter law $P_{Y_1, Z_1}^{(n)}$.
 

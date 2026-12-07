@@ -1,5 +1,7 @@
 # Stress-strength reliability estimation for type-1 pathway generated exponential distribution with applications to AIDS incubation time
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Gladwin James V., Thomas Xavier, Nicy Sebastian
 - **Preprint**: `arXiv:2303.05060v1` (`stat.ME`, `math.ST`, `stat.TH`, 2023)
 - **Root Module**: `Papers.arxiv_2303_05060` (`Papers/arxiv_2303_05060.lean`)

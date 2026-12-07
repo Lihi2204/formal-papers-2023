@@ -60,20 +60,16 @@ growth assumptions, and continuous parameter-space integral representations for
 
 ## Source correspondence
 
-* `\label{sec:notation}` (`absIntroNotation.tex:132–137`) and `\label{sec:apx:background}`
-  (`background.tex:21–59`): `augInput`, `paramVec`, `paramWeight`, `paramBias`,
-  `IsAdmissibleParamSet`, `uniformProb`, `l2UnifNorm`, `affineShift` (`\label{eq:apx:fshift}` in
-  `application.tex:50–64` via `abs_affineShift_sub_le`), `neuronBasis`, `baseApprox`
-  (`\label{eq:apx:genApx}`, `\label{eq:apx:normBound}`, `\label{eq:apx:baseApx}`,
-  `\label{eq:apx:rndApx}`).
-* `\label{sigAsmpt}` (`background.tex:125–156`): `feasibleInputSet`, `IsNonlinearAct`,
-  `IsBoundedOscOn`, `IsLipschitzActOn`, `shiftedAct`, `scaledStep` (`\label{eq:pe:step}`,
+* Section II (`absIntroNotation.tex:132–137`) and Section III (`background.tex:21–59`):
+  `augInput`, `paramVec`, `paramWeight`, `paramBias`, `IsAdmissibleParamSet`, `uniformProb`,
+  `l2UnifNorm`, `affineShift` (Eq. (25) in `application.tex:50–64` via
+  `abs_affineShift_sub_le`), `neuronBasis`, `baseApprox` (Eq. (1), Eq. (2), Eq. (3), Eq. (4)).
+* Assumption 1 (`background.tex:125–156`): `feasibleInputSet`, `IsNonlinearAct`,
+  `IsBoundedOscOn`, `IsLipschitzActOn`, `shiftedAct`, `scaledStep` (Eq. (5),
   `isBoundedOscOn_scaledStep`, `ae_continuousAt_scaledStep`, `isNonlinearAct_scaledStep`),
-  `relu_eq_ite`, `measurable_relu`, `isLipschitzActOn_relu`, `isNonlinearAct_relu`
-  (`\label{eq:pe:ReLU}`).
-* `\label{eq:apx:revTri}` (`appendix.tex:49–62`): `abs_l2UnifNorm_sub_le`.
-* `\label{eq:apx:intRep}` (`mollified.tex:8–33`): `integralRep`,
-  `integrableOn_abs_coeff_of_isBounded`.
+  `relu_eq_ite`, `measurable_relu`, `isLipschitzActOn_relu`, `isNonlinearAct_relu` (Eq. (7)).
+* Eq. (30) (`appendix.tex:49–62`): `abs_l2UnifNorm_sub_le`.
+* Eq. (9) (`mollified.tex:8–33`): `integralRep`, `integrableOn_abs_coeff_of_isBounded`.
 
 -/
 
@@ -329,41 +325,42 @@ theorem memLp_uniformProb_of_abs_le {n : ℕ} {B : Set (EuclideanSpace ℝ (Fin 
   exact ProbabilityTheory.ae_cond_of_forall_mem hB fun x hx ↦ by
     simpa only [Real.norm_eq_abs] using hC x hx
 
-/-- Pointwise upper bound `|g x| ≤ C` on a measurable set `B` (`0 ≤ C`) implies
-`l2UnifNorm B g ≤ C` unconditionally. -/
+/-- Pointwise upper bound `|g x| ≤ C` on a measurable set `B` (`0 ≤ C`) for an
+`AEStronglyMeasurable` function implies `l2UnifNorm B g ≤ C`. -/
 theorem l2UnifNorm_le_of_abs_le {n : ℕ} {B : Set (EuclideanSpace ℝ (Fin n))}
     {g : EuclideanSpace ℝ (Fin n) → ℝ} {C : ℝ} (hB : MeasurableSet B) (hC0 : 0 ≤ C)
-    (hC : ∀ x ∈ B, |g x| ≤ C) : l2UnifNorm B g ≤ C := by
+    (hg : AEStronglyMeasurable g (uniformProb B)) (hC : ∀ x ∈ B, |g x| ≤ C) :
+    l2UnifNorm B g ≤ C := by
   rw [l2UnifNorm_def]
-  by_cases hint : Integrable (fun x ↦ (g x) ^ 2) (uniformProb B)
-  · have hae : ∀ᵐ x ∂uniformProb B, (g x) ^ 2 ≤ C ^ 2 := by
-      rw [uniformProb_def]; refine ProbabilityTheory.ae_cond_of_forall_mem hB fun x hx ↦ ?_
-      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hC x hx) 2
-    have hprob_le : (uniformProb B).real Set.univ ≤ 1 := by
-      rcases eq_zero_or_isProbabilityMeasure (uniformProb B) with hzero | _ <;> simp [*]
-    have hint_le : ∫ x, (g x) ^ 2 ∂uniformProb B ≤ C ^ 2 :=
-      (integral_mono_ae hint (integrable_const (C ^ 2)) hae).trans <| by
-        simpa only [integral_const, smul_eq_mul, one_mul] using
-          mul_le_mul_of_nonneg_right hprob_le (sq_nonneg C)
-    exact (Real.sqrt_le_sqrt hint_le).trans_eq (Real.sqrt_sq hC0)
-  · rw [integral_undef hint, Real.sqrt_zero]; exact hC0
+  have hint : Integrable (fun x ↦ (g x) ^ 2) (uniformProb B) :=
+    (memLp_uniformProb_of_abs_le hB hg hC).integrable_sq
+  have hae : ∀ᵐ x ∂uniformProb B, (g x) ^ 2 ≤ C ^ 2 := by
+    rw [uniformProb_def]; refine ProbabilityTheory.ae_cond_of_forall_mem hB fun x hx ↦ ?_
+    rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hC x hx) 2
+  have hprob_le : (uniformProb B).real Set.univ ≤ 1 := by
+    rcases eq_zero_or_isProbabilityMeasure (uniformProb B) with hzero | _ <;> simp [*]
+  have hint_le : ∫ x, (g x) ^ 2 ∂uniformProb B ≤ C ^ 2 :=
+    (integral_mono_ae hint (integrable_const (C ^ 2)) hae).trans <| by
+      simpa only [integral_const, smul_eq_mul, one_mul] using
+        mul_le_mul_of_nonneg_right hprob_le (sq_nonneg C)
+  exact (Real.sqrt_le_sqrt hint_le).trans_eq (Real.sqrt_sq hC0)
 
-/-- Pointwise domination `|f x| ≤ C * |g x|` on a measurable set `B` (`0 ≤ C`, `g ∈ L²`) implies
-`l2UnifNorm B f ≤ C * l2UnifNorm B g`. -/
+/-- Pointwise domination `|f x| ≤ C * |g x|` on a measurable set `B` (`0 ≤ C`, `g ∈ L²`) for an
+`AEStronglyMeasurable` function `f` implies `l2UnifNorm B f ≤ C * l2UnifNorm B g`. -/
 theorem l2UnifNorm_le_mul_of_abs_le {n : ℕ} {B : Set (EuclideanSpace ℝ (Fin n))}
     {f g : EuclideanSpace ℝ (Fin n) → ℝ} {C : ℝ} (hB : MeasurableSet B) (hC0 : 0 ≤ C)
-    (hg : MemLp g 2 (uniformProb B)) (hle : ∀ x ∈ B, |f x| ≤ C * |g x|) :
-    l2UnifNorm B f ≤ C * l2UnifNorm B g := by
+    (hf : AEStronglyMeasurable f (uniformProb B)) (hg : MemLp g 2 (uniformProb B))
+    (hle : ∀ x ∈ B, |f x| ≤ C * |g x|) : l2UnifNorm B f ≤ C * l2UnifNorm B g := by
   rw [l2UnifNorm_def, ← abs_of_nonneg hC0, ← l2UnifNorm_const_mul, l2UnifNorm_def]
-  by_cases hint : Integrable (fun x ↦ (f x) ^ 2) (uniformProb B)
-  · have hCg : Integrable (fun x ↦ (C * g x) ^ 2) (uniformProb B) :=
-      (hg.const_mul C).integrable_sq
-    have hae : ∀ᵐ x ∂uniformProb B, (f x) ^ 2 ≤ (C * g x) ^ 2 := by
-      rw [uniformProb_def]; refine ProbabilityTheory.ae_cond_of_forall_mem hB fun x hx ↦ ?_
-      rw [← sq_abs (f x), ← sq_abs (C * g x), abs_mul, abs_of_nonneg hC0]
-      exact pow_le_pow_left₀ (abs_nonneg _) (hle x hx) 2
-    exact Real.sqrt_le_sqrt (integral_mono_ae hint hCg hae)
-  · rw [integral_undef hint, Real.sqrt_zero]; exact Real.sqrt_nonneg _
+  have hCg : Integrable (fun x ↦ (C * g x) ^ 2) (uniformProb B) := (hg.const_mul C).integrable_sq
+  have hae : ∀ᵐ x ∂uniformProb B, (f x) ^ 2 ≤ (C * g x) ^ 2 := by
+    rw [uniformProb_def]; refine ProbabilityTheory.ae_cond_of_forall_mem hB fun x hx ↦ ?_
+    rw [← sq_abs (f x), ← sq_abs (C * g x), abs_mul, abs_of_nonneg hC0]
+    exact pow_le_pow_left₀ (abs_nonneg _) (hle x hx) 2
+  have hint : Integrable (fun x ↦ (f x) ^ 2) (uniformProb B) :=
+    hCg.mono' (hf.pow 2) <| hae.mono fun x hx ↦ by
+      simpa only [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (f x))] using hx
+  exact Real.sqrt_le_sqrt (integral_mono_ae hint hCg hae)
 
 /-- Norm of `hg.toLp g` in `Lp ℝ 2 (uniformProb B)` equals `l2UnifNorm B g`. -/
 theorem norm_toLp_eq_l2UnifNorm {n : ℕ} {B : Set (EuclideanSpace ℝ (Fin n))}

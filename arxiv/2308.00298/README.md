@@ -1,5 +1,7 @@
 # Finite population effects on optimal communication for social foragers (`arXiv:2308.00298v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following minor typographical and boundary-condition discrepancies were identified while formalizing Hyunjoong Kim, Yoichiro Mori, and Joshua B. Plotkin, *Finite population effects on optimal communication for social foragers* (`arXiv:2308.00298v1`, `ex_article_final.tex`):

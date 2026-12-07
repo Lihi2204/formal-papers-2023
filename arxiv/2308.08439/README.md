@@ -1,5 +1,7 @@
 # On Recovering Dirac Operators with Two Delays (`arXiv:2308.08439v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the inverse spectral theory for $2 \times 2$ Dirac-type functional-differential operators with two constant delays on $[0, \pi]$.
 
 ## Formalization Notes

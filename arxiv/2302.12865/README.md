@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2302.12865`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A Lean 4 formalization of Vikhrov A. Anton's preprint *Density of generic metric spaces in the Gromov--Hausdorff class* (`arXiv:2302.12865v1`, 2023-02-24), proving that generic metric spaces (spaces with strictly positive separation radius, triangle defect, and automorphism distortion) are everywhere dense in the Gromov--Hausdorff class $\mathcal{GH}$.
 
 ## Formalization Notes

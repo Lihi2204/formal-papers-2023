@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marwa El Halabi, George Orfanides, Tim
-   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v1),
+   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v2),
    https://arxiv.org/abs/2305.11046. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 
 Formalization of Section 4 (`DSviaCDCA.tex`), the CDCA dual subproblem formulations
 (`preliminaries.tex:199-210`), and Appendix D (`appendix-proofs.tex:340-432`) of El Halabi,
-Orfanides, and Hoheisel (`arXiv:2305.11046v1`) under standard Lean axioms.
+Orfanides, and Hoheisel (`arXiv:2305.11046v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ Orfanides, and Hoheisel (`arXiv:2305.11046v1`) under standard Lean axioms.
 ## Source correspondence
 
 Formalizes `preliminaries.tex:199-210`, Section 4 (`DSviaCDCA.tex`), and Appendix D
-(`appendix-proofs.tex:340-432`) of El Halabi–Orfanides–Hoheisel (`arXiv:2305.11046v1`):
+(`appendix-proofs.tex:340-432`) of El Halabi–Orfanides–Hoheisel (`arXiv:2305.11046v2`):
 
 * `preliminaries.tex` and
   `DSviaCDCA.tex`: `cdcaPhi`, `cdca_dual_eq_on_subdifferential`,

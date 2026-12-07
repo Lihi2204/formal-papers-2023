@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Main Volume Approximation Algorithm and Quasi-Polynomial Time Guarantee
 
-Formalizes Theorem `\label{main result}` (`sections/definitions.tex:31–44`) and its proof
+Formalizes Theorem 1 (`sections/definitions.tex:31–44`) and its proof
 (`sections/volumes.tex:55–77`) from Gamarnik--Smedira (`arXiv:2312.03906v1`) under standard Lean
 axioms, combining `approxZ` (`Counting.lean`) with the lattice-point volume approximation theorem
 (`PolytopeVolume.lean`).
@@ -32,7 +32,7 @@ axioms, combining `approxZ` (`Counting.lean`) with the lattice-point volume appr
   `α < 1 / 2`, along with an explicit work counter.
 - `approxVolume_rel_error_of_bound`: multiplicative `(1 ± ε)` volume error from the `ε / 4`
   counting and discretization error bounds (`sections/volumes.tex:58`).
-- `approxVolume_fqptdas`, `approxVolume_fqptdas_of_two_le`: Theorem `\label{main result}` giving a
+- `approxVolume_fqptdas`, `approxVolume_fqptdas_of_two_le`: Theorem 1 giving a
   `(1 ± ε)` relative approximation for all `α ∈ (alphaThreshold Δ, 1)` and `ε > 0` in
   `(max(|V|, 2) / min(ε, 1)) ^ (K * (Δ + 1) * log(max(|V|, 2) / min(ε, 1)))` work.
 - `approxVolume_one_div_m`: `1 ± 1 / |V|` relative approximation in `|V| ^ (K * (Δ + 1) * log |V|)`
@@ -40,10 +40,8 @@ axioms, combining `approxZ` (`Counting.lean`) with the lattice-point volume appr
 
 ## Source correspondence
 
-- `sections/definitions.tex`: Theorem `\label{main result}`
-  (lines 31–44).
-- `sections/volumes.tex`: proof of Theorem `\label{main result}`
-  (lines 55–77).
+- `sections/definitions.tex`: Theorem 1 (lines 31–44).
+- `sections/volumes.tex`: proof of Theorem 1 (lines 55–77).
 
 ## Formalization Notes
 
@@ -206,8 +204,8 @@ private lemma mul_le_rpow_of_two_le {C X : ℝ} (hC : 2 ≤ C) (hX : 2 ≤ X) :
         add_le_add hlogC_le le_rfl
     _ = Real.log X * (Real.log C / Real.log 2 + 1) := by ring
 
-/-- **Theorem (Approximating the Volume of $\mathcal{P}_{\mathrm{IS}}(G, \alpha)$)**
-(`\label{main result}`, `sections/definitions.tex:31–44`, `sections/volumes.tex:55–77`):
+/-- **Theorem 1 (Approximating the Volume of $\mathcal{P}_{\mathrm{IS}}(G, \alpha)$)**
+(`sections/definitions.tex:31–44`, `sections/volumes.tex:55–77`):
 for any maximum degree `Δ` and `α ∈ (alphaThreshold Δ, 1)`, there exists a constant `K > 0` such
 that for every finite graph `G` with maximum degree `≤ Δ` and every `ε > 0`, `approxVolume`
 outputs a `(1 ± ε)` relative approximation to `polytopeVolume (restrictedIndepSetPolytope G α)`
@@ -285,10 +283,9 @@ theorem approxVolume_fqptdas (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α
       by_cases hΔ : Δ = 0
       · subst hΔ; rwa [alphaThreshold_zero] at hα
       · exact lt_trans (alphaThreshold_pos (Nat.pos_of_ne_zero hΔ)) hα
-    obtain ⟨N₀, hN₀2, K₁, hK₁pos, hcount⟩ := approxZ_eps Δ hα hα_lt.le
-    let C : ℝ := max (N₀ : ℝ) (4 / α + 1)
-    have hN₀R : (2 : ℝ) ≤ (N₀ : ℝ) := by exact_mod_cast hN₀2
-    have hC2 : 2 ≤ C := le_trans hN₀R (le_max_left _ _)
+    obtain ⟨K₁, hK₁pos, hcount⟩ := approxZ_eps Δ hα hα_lt.le
+    let C : ℝ := max (2 : ℝ) (4 / α + 1)
+    have hC2 : 2 ≤ C := le_max_left _ _
     have h4C8 : 8 ≤ 4 * C := by linarith
     let A : ℝ := Real.log C / Real.log 2 + 1
     let B : ℝ := Real.log (4 * C) / Real.log 2 + 2
@@ -310,9 +307,8 @@ theorem approxVolume_fqptdas (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α
       have hm2_le_X : m₂ ≤ X := le_div_self (by linarith) hε₀pos hε₀1
       exact le_trans hm2 hm2_le_X
     have hXpos : 0 < X := by linarith
-    let N : ℕ := max N₀ (Nat.ceil (4 * X / α))
-    have hN₀N : N₀ ≤ N := le_max_left _ _
-    have hN2 : 2 ≤ N := le_trans hN₀2 hN₀N
+    let N : ℕ := max 2 (Nat.ceil (4 * X / α))
+    have hN2 : 2 ≤ N := le_max_left _ _
     have hN1 : 1 ≤ N := by omega
     have hNpos : 0 < N := by omega
     have hNR_ge1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN1
@@ -320,7 +316,7 @@ theorem approxVolume_fqptdas (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α
       have hceil_le : 4 * X / α ≤ (N : ℝ) := by
         have h1 : 4 * X / α ≤ (Nat.ceil (4 * X / α) : ℝ) := Nat.le_ceil _
         have h2 : (Nat.ceil (4 * X / α) : ℝ) ≤ (N : ℝ) := by
-          exact_mod_cast le_max_right N₀ (Nat.ceil (4 * X / α))
+          exact_mod_cast le_max_right 2 (Nat.ceil (4 * X / α))
         exact le_trans h1 h2
       have hm_le_m2 : (Fintype.card V : ℝ) ≤ m₂ := le_max_left _ _
       have hprod : 4 * m₂ ≤ α * (N : ℝ) * ε₀ := by
@@ -337,7 +333,7 @@ theorem approxVolume_fqptdas (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α
       linarith
     have hδpos : 0 < ε₀ / 4 := by positivity
     have hδ1 : ε₀ / 4 ≤ 1 := by linarith
-    obtain ⟨k, _, hZpos, hZlow, hZhigh, hZwork⟩ := hcount G hΔ N hN₀N hδpos
+    obtain ⟨k, _, hZpos, hZlow, hZhigh, hZwork⟩ := hcount G hΔ N hN2 hδpos
     have hmin_eq : min (ε₀ / 4) 1 = ε₀ / 4 := min_eq_left hδ1
     obtain ⟨hvol_pos, hVlow, hVhigh⟩ :=
       approxVolume_rel_error_of_bound G k hα0 hα_lt hNpos hε₀pos hε₀1 hmN hZpos hZlow hZhigh
@@ -348,10 +344,9 @@ theorem approxVolume_fqptdas (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α
         approxVolume G k α N / polytopeVolume (restrictedIndepSetPolytope G α) ≤ 1 + ε :=
       le_trans hVhigh (by linarith [min_le_left ε 1])
     have hNR_le_CX : (N : ℝ) ≤ C * X := by
-      have h1 : (N₀ : ℝ) ≤ C * X := by
-        have hN₀_le_C : (N₀ : ℝ) ≤ C := le_max_left _ _
+      have h1 : (2 : ℝ) ≤ C * X := by
         have hX1 : 1 ≤ X := by linarith
-        nlinarith [hN₀R]
+        nlinarith [hC2]
       have h2 : (Nat.ceil (4 * X / α) : ℝ) ≤ C * X := by
         have hceil_lt : (Nat.ceil (4 * X / α) : ℝ) < 4 * X / α + 1 :=
           Nat.ceil_lt_add_one (by positivity)
@@ -364,7 +359,7 @@ theorem approxVolume_fqptdas (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α
         have hC_ge : 4 / α + 1 ≤ C := le_max_right _ _
         have hmul : (4 / α + 1) * X ≤ C * X := mul_le_mul_of_nonneg_right hC_ge hXpos.le
         linarith
-      have hmax : (N : ℝ) = max (N₀ : ℝ) (Nat.ceil (4 * X / α) : ℝ) := by
+      have hmax : (N : ℝ) = max (2 : ℝ) (Nat.ceil (4 * X / α) : ℝ) := by
         dsimp only [N]
         push_cast
         rfl
@@ -450,7 +445,7 @@ theorem approxVolume_fqptdas (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α
             congr 1; dsimp only [K]; ring
     exact ⟨k, N, hN1, hvol_pos, hVlow', hVhigh', hwork_bound⟩
 
-/-- Exact `(|V| / ε) ^ (K * (Δ + 1) * log(|V| / ε))` specialization of Theorem `\label{main result}`
+/-- Exact `(|V| / ε) ^ (K * (Δ + 1) * log(|V| / ε))` specialization of Theorem 1
 when `2 ≤ |V|` and `0 < ε ≤ 1`. -/
 theorem approxVolume_fqptdas_of_two_le (Δ : ℕ) {α : ℝ} (hα : alphaThreshold Δ < α) (hα1 : α < 1) :
     ∃ K : ℝ, 0 < K ∧

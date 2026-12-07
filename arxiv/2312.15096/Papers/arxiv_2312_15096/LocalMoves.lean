@@ -18,7 +18,7 @@ import Mathlib.Tactic
 # Local Z-Reduction Move Sequences and Unlocking Potential Note
 
 Explicit valid sliding-cube move sequences for operations (a)–(d) (`main.tex:250-293`), together
-with the Case-1 counterexample (`main.tex:573`) showing that under the paper's exact potential
+with the concrete counterexample (`main.tex:573`) showing that under the paper's exact potential
 $\Pi_c = w_c (c_x + 2 c_y + 4 c_z)$ unlocking a locked pillar can leave $\Pi_\C$ unchanged, and
 the sharp repair showing all operations (a)–(d) strictly decrease the equivalent potential
 $\tilde\Pi_c = w_c (c_x + 3 c_y + 9 c_z)$.
@@ -28,8 +28,8 @@ $\tilde\Pi_c = w_c (c_x + 3 c_y + 9 c_z)$.
 * `operationA_move`, `operationB_move`, `operationC_move`, `operationD_move`: valid `≤ 3`-move
   sequences decreasing `coordSumZ` by `1` and strictly decreasing `repairedConfigPotential`.
 * `counterexample_unlock_potential_unchanged`: 3-cube witness for operation (d) with unlocking
-  having `configPotential C' = configPotential C` (`165 = 165`) and
-  `repairedConfigPotential C' < repairedConfigPotential C` (`355 < 370`).
+  having `configPotential C' = configPotential C` (`210 = 210`) and
+  `repairedConfigPotential C' < repairedConfigPotential C` (`450 < 465`).
 -/
 
 namespace Papers.arxiv_2312_15096
@@ -124,17 +124,23 @@ theorem operationA_move {C : Finset Coord} (hval : IsValidConfig C)
     omega
   exact ⟨applyMove C c c', hmove.toSeq, hnn', hz_eq, hpot, hrpot⟩
 
-/-- Case-1 counterexample (`main.tex:573`, `enum:pillar_e`): on the 3-cube valid nonnegative
-configuration `C = {(0, 0, 3), (0, 0, 4), (0, 1, 3)}`, the locked non-cut pillar
+/-- Unlocking-potential counterexample (`main.tex:573`, `enum:pillar_e`): on the 3-cube valid
+nonnegative configuration `C = {(0, 0, 3), (0, 0, 4), (0, 1, 3)}`, the locked non-cut pillar
 `P = ⟨0, 0, 3, 4⟩` satisfies operation (d), and executing the unlocking slide
 `(0, 0, 4) → (0, 1, 4)` followed by the convex transition `(0, 0, 3) → (0, 1, 2)` is a valid
 2-move sequence reducing `coordSumZ` by `1` whose result `C' = {(0, 1, 2), (0, 1, 3), (0, 1, 4)}`
-has the **same** paper potential `configPotential C' = configPotential C = 165`, whereas the
-repaired potential strictly decreases (`355 < 370`). -/
+has the **same** paper potential `configPotential C' = configPotential C = 210`, whereas the
+repaired potential strictly decreases (`450 < 465`). -/
 theorem counterexample_unlock_potential_unchanged :
-    ∃ (C C' : Finset Coord) (P : Subpillar),
-      IsValidConfig C ∧ ¬ IsFinished C ∧
-      IsMaxSubpillar C P ∧ IsNonCutSet C P.cubes ∧ IsLocked C P ∧ AppliesD C P ∧
+    ∃ (C C₁ C' : Finset Coord) (P P' : Subpillar),
+      IsValidConfig C ∧ C.card = 3 ∧ ¬ IsFinished C ∧
+      IsMaxSubpillar C P ∧ IsNonCutSet C P.cubes ∧ IsLocked C P ∧
+      ¬ AppliesA C P ∧ ¬ AppliesB C P ∧ ¬ AppliesC C P ∧ AppliesD C P ∧
+      IsBottommostAdjSubpillar C P P' ∧ P.zb = P'.zb ∧ 0 < P.zb ∧
+      IsMove C (P.x, P.y, P.zt) (P'.x, P'.y, P.zt) ∧
+      C₁ = applyMove C (P.x, P.y, P.zt) (P'.x, P'.y, P.zt) ∧
+      IsMove C₁ (P.x, P.y, P.zb) (P'.x, P'.y, P'.zb - 1) ∧
+      C' = applyMove C₁ (P.x, P.y, P.zb) (P'.x, P'.y, P'.zb - 1) ∧
       IsMoveSeq 2 C C' ∧ IsNonneg C' ∧
       coordSumZ C' = coordSumZ C - 1 ∧
       configPotential C' = configPotential C ∧
@@ -155,6 +161,7 @@ theorem counterexample_unlock_potential_unchanged :
     | i + 2 => exfalso; simp at hi; omega
   have hC_val : IsValidConfig C :=
     isValidConfig_iff.mpr ⟨hC_conn, by decide, by rw [isNonneg_iff]; decide⟩
+  have hC_card : C.card = 3 := by decide
   have hC_unfin : ¬ IsFinished C := by
     rw [isFinished_iff]; push Not
     refine ⟨(0, 0, 3), by decide, ?_⟩
@@ -172,10 +179,11 @@ theorem counterexample_unlock_potential_unchanged :
   have hPp : IsMaxSubpillar C P := isPillar_iff.mpr ⟨by rw [hPcubes]; decide, by decide, by decide⟩
   have hP'p : IsMaxSubpillar C P' :=
     isPillar_iff.mpr ⟨by rw [hP'cubes]; decide, by decide, by decide⟩
+  have hsdiff : C \ P.cubes = {(0, 1, 3)} := by rw [hPcubes]; decide
   have hPnc : IsNonCutSet C P.cubes := by
-    rw [isNonCutSet_iff]; right
-    have hsdiff : C \ P.cubes = {(0, 1, 3)} := by rw [hPcubes]; decide
-    rw [hsdiff]; exact isConnected_singleton _
+    rw [isNonCutSet_iff, hsdiff]
+    right
+    exact isConnected_singleton _
   have hPlocked : IsLocked C P := by
     rw [isLocked_iff]; intro c hc hadj
     rw [Subpillar.mem_support_iff, hPcubes]
@@ -185,18 +193,40 @@ theorem counterexample_unlock_potential_unchanged :
     · decide
     · exfalso; rw [Subpillar.head_eq] at hadj; exact gridAdj_irrefl _ hadj
     · exfalso; rw [Subpillar.head_eq, gridAdj_iff] at hadj; dsimp [P] at hadj; norm_num at hadj
+  have hQ_eq : ∀ Q : Subpillar, IsSideAdjSubpillar C P Q → Q.zb = 3 ∧ Q.zt = 3 := by
+    intro Q hQ
+    have hQp := (isSideAdjPillar_iff.mp hQ).1
+    have hbot : (Q.x, Q.y, Q.zb) ∈ C \ P.cubes := Finset.mem_sdiff.mpr
+      ⟨hQp.subset Q.bottom_mem_cubes, Finset.disjoint_right.mp (sideAdj_disjoint hQ)
+        Q.bottom_mem_cubes⟩
+    have htop : (Q.x, Q.y, Q.zt) ∈ C \ P.cubes := Finset.mem_sdiff.mpr
+      ⟨hQp.subset Q.top_mem_cubes, Finset.disjoint_right.mp (sideAdj_disjoint hQ)
+        Q.top_mem_cubes⟩
+    rw [hsdiff, Finset.mem_singleton] at hbot htop
+    exact ⟨(congrArg (fun p : Coord ↦ p.2.2) hbot), (congrArg (fun p : Coord ↦ p.2.2) htop)⟩
+  have hnotA : ¬ AppliesA C P := by
+    intro hA
+    obtain ⟨Q, htop, hzt⟩ := appliesA_iff.mp hA
+    have := (hQ_eq Q (isTopmostAdjPillar_iff.mp htop).1).2
+    dsimp [P] at hzt; omega
+  have hnotB : ¬ AppliesB C P := by
+    intro hB
+    obtain ⟨Q, hQ, hzb, _⟩ := appliesB_iff.mp hB
+    have := (hQ_eq Q hQ).1
+    dsimp [P] at hzb; omega
+  have hnotC : ¬ AppliesC C P := by
+    intro hC
+    obtain ⟨_, Q, hQ, hzb⟩ := appliesC_iff.mp hC
+    have := (hQ_eq Q hQ).1
+    dsimp [P] at hzb; omega
   have hP'side : IsSideAdjSubpillar C P P' := isSideAdjPillar_iff_overlap.mpr
     ⟨hP'p, by rw [isSide_iff]; dsimp [P, P']; norm_num, by dsimp [P, P']; omega⟩
-  have hD : AppliesD C P := by
-    rw [appliesD_iff]
-    refine ⟨by decide, P', isBottommostAdjPillar_iff.mpr ⟨hP'side, fun Q hQ hQx hQy ↦ ?_⟩,
-      rfl, by dsimp [P]; omega⟩
-    have hQp := (isSideAdjPillar_iff.mp hQ).1
-    have hQmem : (Q.x, Q.y, Q.zb) ∈ C := hQp.subset Q.bottom_mem_cubes
-    have : (Q.x, Q.y, Q.zb) = (0, 0, 3) ∨ (Q.x, Q.y, Q.zb) = (0, 0, 4) ∨
-        (Q.x, Q.y, Q.zb) = (0, 1, 3) := by simpa [C] using hQmem
-    dsimp [P'] at hQx hQy ⊢
-    rcases this with h | h | h <;> (simp only [Prod.mk.injEq] at h; omega)
+  have hP'bot : IsBottommostAdjSubpillar C P P' := by
+    refine isBottommostAdjPillar_iff.mpr ⟨hP'side, fun Q hQ _ _ ↦ ?_⟩
+    have := (hQ_eq Q hQ).1
+    dsimp [P']; omega
+  have hD : AppliesD C P :=
+    appliesD_iff.mpr ⟨by decide, P', hP'bot, rfl, by dsimp [P]; omega⟩
   have hm1_conn : IsConnected (C.erase (0, 0, 4)) := by
     have heq : C.erase (0, 0, 4) = [(0, 0, 3), (0, 1, 3)].toFinset := by decide
     rw [heq]
@@ -258,13 +288,15 @@ theorem counterexample_unlock_potential_unchanged :
     rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton,
       Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
     simp only [repairedCubePotential_eq, cubeWeight_eval]; norm_num
-  exact ⟨C, C', P, hC_val, hC_unfin, hPp, hPnc, hPlocked, hD, hseq, hC'_nn, hZ, hpot, hrpot⟩
+  exact ⟨C, C₁, C', P, P', hC_val, hC_card, hC_unfin, hPp, hPnc, hPlocked,
+    hnotA, hnotB, hnotC, hD, hP'bot, rfl, by dsimp [P]; omega,
+    hm1, hC1_eq.symm, hm2, hC'_eq.symm, hseq, hC'_nn, hZ, hpot, hrpot⟩
 
 /-- Operation (b) (`enum:pillar_c`, `main.tex:265-268`), with unlocking when locked, yields a valid
 move sequence of length `2` or `3` preserving nonnegativity and strictly decreasing `coordSumZ`
 and `repairedConfigPotential` (provided operation (a) does not apply). -/
 theorem operationB_move {C : Finset Coord} (hval : IsValidConfig C)
-    {P : Subpillar} (hP : IsMaxSubpillar C P) (hPnc : IsNonCutSet C P.cubes)
+    {P : Subpillar} (hP : IsSubpillar C P) (hPnc : IsNonCutSet C P.cubes)
     (hnotA : ¬ AppliesA C P) (hB : AppliesB C P) :
     ∃ (m : ℕ) (C' : Finset Coord), m ≤ 3 ∧ IsMoveSeq m C C' ∧ IsNonneg C' ∧
       coordSumZ C' = coordSumZ C - 1 ∧
@@ -770,7 +802,7 @@ theorem operationB_move {C : Finset Coord} (hval : IsValidConfig C)
 `b = (P.x, P.y, P.zb)` disconnects `C`, then `P` has height 2 (`P.zt = P.zb + 1`) and sliding the
 head `(P.x, P.y, P.zt)` to `(P'.x, P'.y, P.zt)` unlocks `b`. -/
 private theorem unlock_head_for_bottom {C : Finset Coord}
-    {P P' : Subpillar} (hP : IsMaxSubpillar C P) (hPnc : IsNonCutSet C P.cubes)
+    {P P' : Subpillar} (hP : IsSubpillar C P) (hPnc : IsNonCutSet C P.cubes)
     (hnotA : ¬ AppliesA C P) (hP'adj : IsSideAdjSubpillar C P P') (hP'zb : P'.zb ≤ P.zb)
     (hcut : ¬ IsConnected (C.erase (P.x, P.y, P.zb))) :
     P.zt = P.zb + 1 ∧
@@ -919,7 +951,7 @@ private theorem unlock_head_for_bottom {C : Finset Coord}
 move sequence of length `1` or `2` preserving nonnegativity and strictly decreasing `coordSumZ`
 and `repairedConfigPotential` (provided operation (a) does not apply). -/
 theorem operationC_move {C : Finset Coord} (hval : IsValidConfig C)
-    {P : Subpillar} (hP : IsMaxSubpillar C P) (hPnc : IsNonCutSet C P.cubes)
+    {P : Subpillar} (hP : IsSubpillar C P) (hPnc : IsNonCutSet C P.cubes)
     (hnotA : ¬ AppliesA C P) (hC : AppliesC C P) :
     ∃ (m : ℕ) (C' : Finset Coord), m ≤ 2 ∧ IsMoveSeq m C C' ∧ IsNonneg C' ∧
       coordSumZ C' = coordSumZ C - 1 ∧
@@ -1045,7 +1077,7 @@ theorem operationC_move {C : Finset Coord} (hval : IsValidConfig C)
 move sequence of length `1` or `2` preserving nonnegativity and strictly decreasing `coordSumZ`
 and `repairedConfigPotential` (provided operation (a) does not apply). -/
 theorem operationD_move {C : Finset Coord} (hval : IsValidConfig C)
-    {P : Subpillar} (hP : IsMaxSubpillar C P) (hPnc : IsNonCutSet C P.cubes)
+    {P : Subpillar} (hP : IsSubpillar C P) (hPnc : IsNonCutSet C P.cubes)
     (hnotA : ¬ AppliesA C P) (hD : AppliesD C P) :
     ∃ (m : ℕ) (C' : Finset Coord), m ≤ 2 ∧ IsMoveSeq m C C' ∧ IsNonneg C' ∧
       coordSumZ C' = coordSumZ C - 1 ∧

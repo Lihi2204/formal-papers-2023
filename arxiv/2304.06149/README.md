@@ -1,5 +1,7 @@
 # Generalized Inverses, Ideals, and Projectors in Rings
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Patricia Mariela Morillas, *"Generalized inverses, ideals, and projectors in rings"* (`arXiv:2304.06149v4`, *Filomat* 38(19):6715–6741, 2024, `DOI: 10.2298/FIL2419715M`).
 
 ## Scope & Canonical Carriers

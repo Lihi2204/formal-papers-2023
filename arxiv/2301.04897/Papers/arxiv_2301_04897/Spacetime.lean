@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Faizuddin Ahmed, Biswa
    Ranjan Datta, "Geometrical Properties of a Point-like Global Monopole Spacetime",
-   arXiv:2301.04897 (v1), https://arxiv.org/abs/2301.04897v1. Original paper copyright (c) 2023
+   arXiv:2301.04897 (v2), https://arxiv.org/abs/2301.04897v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,7 +36,7 @@ connection `leviCivitaConnection_pgmCoordVec`, splitting `pgmProj0 ⊕ pgmProj1`
 `ricciOp_pgmMetric_eq`, and `scalarCurvature_pgmMetric`.
 
 ## Source correspondence & errata
-`main.tex` (`arXiv:2301.04897v1`): Eq. (1.1), Eq. (3.1),  (ll. 300–303), Eqs. (3.2)–(3.3), Eq.
+`main.tex` (`arXiv:2301.04897v2`): Eq. (1.1), Eq. (3.1),  (ll. 300–303), Eqs. (3.2)–(3.3), Eq.
 (5.1).
 Section 2 (l. 120) defines `I_R(X, Y) = [∇_X, ∇_Y] - ∇_{[X, Y]}`, matching Eq. (5.1); Eqs.
 (3.2)–(3.3) use `-I_R` (`riemannTensor_pgmCoordVec_two_three_ne_paper_display`; see

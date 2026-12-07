@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Shirandami, "Dense forests
-   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v1),
+   constructed from grids", arXiv:2303.14719 (arXiv:2303.14719v2),
    https://arxiv.org/abs/2303.14719, DOI: https://doi.org/10.1007/s00209-023-03331-5. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Papers.arxiv_2303_14719.TorusLinearFlow
 
 Complete, `sorry`-free Lean 4 formalization under standard Lean axioms of the unipotent-shear
 metrical visibility engine and both sharp repairs of `\label{metrical theorem'}` from Victor
-Shirandami, *Dense Forests Constructed from Grids* (`arXiv:2303.14719v1`,
+Shirandami, *Dense Forests Constructed from Grids* (`arXiv:2303.14719v2`,
 `main.tex`, lines 144–178), building on
 `Papers.arxiv_2303_14719.UnipotentShear`.
 
@@ -35,7 +35,7 @@ Shirandami, *Dense Forests Constructed from Grids* (`arXiv:2303.14719v1`,
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2303.14719v1`, lines 144–178):
+Anchored to `main.tex` (`arXiv:2303.14719v2`, lines 144–178):
 - `\label{metrical theorem'}` (lines 163–176): repaired for right-sheared grids under hyperplane
   avoidance by `metrical_theorem'_right_shear` and `metrical_theorem'_right_shear_isBigO` (holding
   unconditionally for `d = 1` in `metrical_theorem'_dim_one` and for hyperplane-preserving `M_i` in

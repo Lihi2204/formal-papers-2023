@@ -9,7 +9,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Malong Ke, Zhen Gao, Mingyu Zhou, Dezhi
    Zheng, Derrick Wing Kwan Ng, H. Vincent Poor, "Next-Generation URLLC with Massive Devices: A
    Unified Semi-Blind Detection Framework for Sourced and Unsourced Random Access",
-   arXiv:2303.04414 (v1), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
+   arXiv:2303.04414 (v2), https://arxiv.org/abs/2303.04414. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 /-!
 # Bayesian JCSE Updates, Conjugate Posteriors, and Constellation Inference
 
-Formalization of Section V-B of arXiv:2303.04414v1 (`manuscript.tex:581–759`): factorized complex
+Formalization of Section V-B of arXiv:2303.04414v2 (`manuscript.tex:581–759`): factorized complex
 AWGN likelihood (`Eq_likelihood`), scalar complex Gaussian conjugacy (`Eq_postVarRx`,
 `Eq_postMeanRx`), spike-and-slab channel prior (`Eq_chPri`) and posterior moments
 (`Eq_varD`–`Eq_postVarCh`), and discrete constellation Bayes updates (`Eq_sigPri`,

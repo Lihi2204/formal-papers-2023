@@ -1,4 +1,6 @@
-# Formalization of Savchenko–Skrypnik–Yevgenieva (`arXiv:2304.04499v1`)
+# Formalization of Savchenko–Skrypnik–Yevgenieva (`arXiv:2304.04499v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the weak Harnack inequality for functions in generalized Orlicz De Giorgi classes $DG^-_{\Phi}(\Omega)$ with local $L^s$-integrability ($s > 0$).
 
@@ -7,7 +9,7 @@ Lean 4 formalization of the weak Harnack inequality for functions in generalized
 - **Title**: *A note on the weak Harnack inequality for unbounded minimizers of elliptic functionals with generalized Orlicz growth*
 - **Author(s)**: Mariia O. Savchenko, Igor I. Skrypnik, Yevgeniia A. Yevgenieva
 - **Copyright**: Copyright © 2025 Mariia O. Savchenko, Igor I. Skrypnik, Yevgeniia A. Yevgenieva (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.04499 (`arXiv:2304.04499v1`); DOI: https://doi.org/10.1007/s10231-025-01553-4; Annali di Matematica Pura ed Applicata
+- **Source**: https://arxiv.org/abs/2304.04499 (`arXiv:2304.04499v2`); DOI: https://doi.org/10.1007/s10231-025-01553-4; Annali di Matematica Pura ed Applicata
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,7 +56,7 @@ Statements that required minor guard hypotheses or adjusted constants relative t
 
 ## Formalization Notes
 
-This document records statement discrepancies, missing regularity/positivity hypotheses, and scaling/covering adjustments identified during the Lean 4 formalization of `main.tex` (`arXiv:2304.04499v1`, *Annali di Matematica Pura ed Applicata*, DOI `10.1007/s10231-025-01553-4`). Every substantive discrepancy is witnessed by a compiling Lean counterexample theorem under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This document records statement discrepancies, missing regularity/positivity hypotheses, and scaling/covering adjustments identified during the Lean 4 formalization of `main.tex` (`arXiv:2304.04499v2`, *Annali di Matematica Pura ed Applicata*, DOI `10.1007/s10231-025-01553-4`). Every substantive discrepancy is witnessed by a compiling Lean counterexample theorem under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 

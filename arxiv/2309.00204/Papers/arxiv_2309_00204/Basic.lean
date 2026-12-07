@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Miller, Alexander K. Y. Tam, Robert
    Marangell, Martin Wechselberger, Bronwyn H. Bradshaw-Hajek, "Analytic shock-fronted solutions
-   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v1),
+   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v2),
    https://arxiv.org/abs/2309.00204. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes Sections 1, 2, and 2.1 of Miller, Tam, Marangell, Wechselberger, and
 Bradshaw-Hajek, *Analytic shock-fronted solutions to a reaction--diffusion equation with negative
-diffusivity* (`arXiv:2309.00204v1`).
+diffusivity* (`arXiv:2309.00204v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ diffusivity* (`arXiv:2309.00204v1`).
 
 ## Source correspondence
 
-* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v1`):
+* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v2`):
   - Section 1 (`section:Introduction`): eqs. `equation:Reaction_diffusion`, `equation:Reaction`,
     `equation:Helmholtz`, `equation:Transformation`, `equation:Psi`.
   - Section 2 (`section:ExampleSolution`): eqs. `equation:Diffusion`, `equation:Implicit_solution`.
@@ -294,7 +294,7 @@ theorem quadD_symm (a b s : ℝ) :
   ring
 
 /-- The cubic Kirchhoff flux potential `Φ(u) = ∫_1^u (s - a)(s - b) ds` in factored form
-(eq. (7) of `arXiv:2309.00204v1`). -/
+(eq. (7) of `arXiv:2309.00204v2`). -/
 def quadPhi (a b u : ℝ) : ℝ :=
   (1 / 6 : ℝ) * (u - 1) *
     (2 * u ^ 2 + (2 - 3 * a - 3 * b) * u + (2 - 3 * a - 3 * b + 6 * a * b))

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong-fu Chou, "Early-Stopped Technique for
-   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v1),
+   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v4),
    https://arxiv.org/abs/2306.08533. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -24,7 +24,7 @@ This module proves certified rational and scientific-notation two-sided bounds o
 early-stopped Berlekamp--Massey malfunction approximations `malfunctionKLApprox` and
 `malfunctionBinomialApprox` across all code lengths, field degrees, consecutive-zero window
 sizes, and hardware test-sample regimes reported in Hong-fu Chou, *Early-Stopped Technique for
-BCH Decoding Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v1`), under standard
+BCH Decoding Algorithm Under Tolerant Fault Probability* (`arXiv:2306.08533v4`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -71,7 +71,7 @@ Lean axioms.
 ## Source correspondence
 
 Formalizes all numerical malfunction evaluations and FPGA reliability bounds in
-`esbm010821.tex` (`arXiv:2306.08533v1`), Abstract (line 64),
+`esbm010821.tex` (`arXiv:2306.08533v4`), Abstract (line 64),
 Section 4 (lines 188–225, Figures 2–4: `BCHt4.eps`, `ESBM1.eps`, `ESBM.eps`), and Conclusion
 (line 230).
 

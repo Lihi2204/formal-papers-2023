@@ -1,17 +1,19 @@
 # On the Minimum Distance, Minimum Weight Codewords, and the Dimension of Projective Reed-Muller Codes
 
-Formalization in Lean 4 of Sudhir R. Ghorpade and Rati Ludhani, *"On the Minimum Distance, Minimum Weight Codewords, and the Dimension of Projective Reed-Muller Codes"* (`arXiv:2309.10196v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Sudhir R. Ghorpade and Rati Ludhani, *"On the Minimum Distance, Minimum Weight Codewords, and the Dimension of Projective Reed-Muller Codes"* (`arXiv:2309.10196v2`).
 
 ## Formalization Notes
 
 - In Theorem 5.1 (`thm:enum`), the paper comments out an earlier claim that $N_s = \frac{1}{s+1}\binom{q}{s}\binom{m-t}{1}_q$ is always an integer (`main.tex:1185`); indeed for $q = 3, m = 2, t = 1, s = 1$, $N_1 = 3/2 \notin \mathbb{Z}$, whereas the full count $(q^{m+1}-1)\binom{m}{t}_q N_s$ is always an integer (`dvd_prmMinWeightNumerator`, `prmMinWeightCount_pos_eq_div`), giving $156$ for $\mathsf{PRM}_3(4, 2)$ (`joint_nonvacuity_benchmark_zmod3`).
 - All modules build cleanly under Lean 4 (`lake build`), pass `lake exe runLinter`, `lake exe module-system`, and `lake exe axioms --module` under standard Lean axioms.
 
-Statement discrepancies and proof notes observed while formalizing Sudhir R. Ghorpade and Rati Ludhani, *"On the Minimum Distance, Minimum Weight Codewords, and the Dimension of Projective Reed-Muller Codes"* (`arXiv:2309.10196v1`, `main.tex`). All main theorem statements of the paper hold under standard reading of the definitions; the items below affect Lemma 3.1, an intermediate bound inside the proof of Theorem 3.2, a minor notation point in the proof of Theorem 4.3, and the fixed-lower-index binomial sums in Sections 2 and 6.
+Statement discrepancies and proof notes observed while formalizing Sudhir R. Ghorpade and Rati Ludhani, *"On the Minimum Distance, Minimum Weight Codewords, and the Dimension of Projective Reed-Muller Codes"* (`arXiv:2309.10196v2`, `main.tex`). All main theorem statements of the paper hold under standard reading of the definitions; the items below affect Lemma 3.1, an intermediate bound inside the proof of Theorem 3.2, a minor notation point in the proof of Theorem 4.3, and the fixed-lower-index binomial sums in Sections 2 and 6.
 
 ### 1. Lemma 3.1 (`lem:newlem3`, `main.tex:444-456`): divisibility fails for $d \ge q + 1$
 
-- **Compiled claim (`arXiv:2309.10196v1`, `main.tex:444-449`)**:
+- **Compiled claim (`arXiv:2309.10196v2`, `main.tex:444-449`)**:
   > Let $F$ be a nonzero projectively reduced polynomial in $\mathbb{F}_q[X_0, \dots, X_m]_d$. Suppose $L$ is a nonzero homogeneous linear polynomial in $\mathbb{F}_q[X_0, \dots, X_m]$ such that the hyperplane $V(L)$ is contained in $V(F)$. Then $L$ divides $F$.
 - **Why the statement and proof (`main.tex:451-456`) do not hold for $d \ge q + 1$**:
   The proof performs a linear change of coordinates sending $L$ to $X_m$ and writes $F = X_m G + R$ with $R \in \mathbb{F}_q[X_0, \dots, X_{m-1}]_d$. However, projective reduction is coordinate-dependent: a monomial such as $X_0 X_1^q$ in $C_q(q + 1, m)$ is projectively reduced in the original coordinates (since the variable $X_1$ is the last variable appearing with positive exponent), yet after substituting $X_m \mapsto -X_0 + X_m'$ its pullback can introduce powers $\ge q$ in $X_1$ alongside nonzero $X_2$ or higher variables, so the remainder $R$ after setting $X_m = 0$ need no longer be projectively reduced in $\mathbb{F}_q[X_0, \dots, X_{m-1}]_d$. Consequently Lemma 2.1 (`lemp3`) does not force $R = 0$.
@@ -26,7 +28,7 @@ Statement discrepancies and proof notes observed while formalizing Sudhir R. Gho
 
 ### 2. Theorem 3.2 (`maxzero`) proof step (`main.tex:529`): $|\Gamma| \le d$ can fail for $d \ge q + 1$
 
-- **Compiled proof step (`arXiv:2309.10196v1`, `main.tex:524-533`)**:
+- **Compiled proof step (`arXiv:2309.10196v2`, `main.tex:524-533`)**:
   Letting $\Gamma := \{H \in \widehat{\mathbb{P}^m} : H \subseteq V(F)\}$ for $F \in C_q(d, m) \setminus \{0\}$, the proof writes at line 529:
   > In view of Lemma 3.1 (`lem:newlem3`), we see that $\Gamma$ can contain at most $d$ distinct hyperplanes in $\mathbb{P}^m(\mathbb{F}_q)$.
 - **Why this step does not hold**:
@@ -42,7 +44,7 @@ Statement discrepancies and proof notes observed while formalizing Sudhir R. Gho
 
 ### 4. Fixed-Lower-Index Binomial Sums in Sections 2 and 6 (`main.tex:255, 1601, 1743, 1759, 1854`)
 
-- **Compiled expressions (`arXiv:2309.10196v1`, `main.tex:206-213, 255, 1601, 1743, 1759, 1854`)**:
+- **Compiled expressions (`arXiv:2309.10196v2`, `main.tex:206-213, 255, 1601, 1743, 1759, 1854`)**:
   Section 2 (`main.tex:206-213`) defines the binomial coefficient $\binom{a}{b}$ to vanish when $b < 0$ and to equal $\frac{a(a-1)\cdots(a-b+1)}{b!}$ when $b \ge 0$ (modeled by `Combinatorics.intChoose`). Under this convention:
   - The right-hand side of `(2.1)` (`eq:dimRM`, `main.tex:255`) and the display for $\rho_q(\nu, m)$ (`main.tex:1743`) write $\sum_{j=0}^{m} (-1)^j \binom{m}{j} \binom{m+\nu-jq}{m}$ with fixed lower index $m \ge 0$. Because the lower index $m$ is nonnegative, terms with $m + \nu - jq < 0$ do not vanish (contrary to the signed lower index $\nu - jq$, which reflects the conditional symmetry `binom2` only when $m + \nu - jq \ge 0$), so the $m$-th finite difference of a degree-$m$ polynomial evaluates identically to $q^m$ for all $\nu \in \mathbb{Z}$.
   - Equation `(6.3)` (`eq:RTdimPRM`, `main.tex:1601`) and the middle sum of `(6.11)` (`eq:deltaq`, `main.tex:1759`) write $\sum_{i=0}^{m} \sum_{j=0}^{i} (-1)^j \binom{i}{j} \binom{i+d-1-jq}{i}$ with fixed lower index $i \ge 0$, which evaluates identically to $\sum_{i=0}^{m} q^i = p_m$ for all $d \in \mathbb{Z}$.
@@ -61,14 +63,14 @@ Statement discrepancies and proof notes observed while formalizing Sudhir R. Gho
 - **Title**: *On the Minimum Distance, Minimum Weight Codewords, and the Dimension of Projective Reed-Muller Codes*
 - **Author(s)**: Sudhir R. Ghorpade, Rati Ludhani
 - **Copyright**: Copyright © 2023 Sudhir R. Ghorpade, Rati Ludhani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.10196 (`arXiv:2309.10196v1`); DOI: https://doi.org/10.3934/amc.2023035; arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2309.10196 (`arXiv:2309.10196v2`); DOI: https://doi.org/10.3934/amc.2023035; arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All compiled definitions, lemmas, propositions, theorems, corollaries, and mathematical remarks across Sections 2–6 and the Appendix of `arXiv:2309.10196v1` are formalized unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero external axioms, and zero conjecture assumptions. Two proof-level discrepancies identified during formalization (compiled Lemma 3.1 `lem:newlem3` for degrees $d \ge q + 1$, and the $|\Gamma| \le d$ bound cited in Theorem 3.2's proof) and the fixed-lower-index binomial expressions in Section 2/6 (`eq:dimRM` RHS, `eq:RTdimPRM`, $\rho_q$, `eq:deltaq`, and $A(-1, i) = 0$) are documented with explicit finite-field counterexamples and adjusted formulations in `## Formalization Notes` and [`Errata.lean`](Papers/arxiv_2309_10196/Errata.lean).
+All compiled definitions, lemmas, propositions, theorems, corollaries, and mathematical remarks across Sections 2–6 and the Appendix of `arXiv:2309.10196v2` are formalized unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero external axioms, and zero conjecture assumptions. Two proof-level discrepancies identified during formalization (compiled Lemma 3.1 `lem:newlem3` for degrees $d \ge q + 1$, and the $|\Gamma| \le d$ bound cited in Theorem 3.2's proof) and the fixed-lower-index binomial expressions in Section 2/6 (`eq:dimRM` RHS, `eq:RTdimPRM`, $\rho_q$, `eq:deltaq`, and $A(-1, i) = 0$) are documented with explicit finite-field counterexamples and adjusted formulations in `## Formalization Notes` and [`Errata.lean`](Papers/arxiv_2309_10196/Errata.lean).
 
 ## Module Map
 

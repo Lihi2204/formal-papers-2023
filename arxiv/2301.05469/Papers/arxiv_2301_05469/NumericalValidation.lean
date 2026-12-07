@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Min Fu, Weidong Mei, Rui Zhang,
    "Multi-Active/Passive-IRS Enabled Wireless Information and Power Transfer: Active IRS
-   Deployment and Performance Analysis", arXiv:2301.05469 (v1),
-   https://arxiv.org/abs/2301.05469v1. Original paper copyright (c) 2023 the author(s), licensed
+   Deployment and Performance Analysis", arXiv:2301.05469 (v2),
+   https://arxiv.org/abs/2301.05469v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Section V Numerical Setup Instantiation and Concrete Deployment Witnesses
 
-This module instantiates the full system model and optimization theorems of `arXiv:2301.05469v1`
+This module instantiates the full system model and optimization theorems of `arXiv:2301.05469v2`
 at the Section V benchmark parameters ($J = 7$, $d_B = 4\text{ m}$, $d_U = 4\text{ m}$,
 $d_I = 10\text{ m}$, $\lambda = 0.087\text{ m}$, $\beta_0 = (\lambda / (4\pi))^2$, $\alpha = 2$,
 $M = 10$, $N_a = 150$, $P_t = 30\text{ dBm} = 1\text{ W}$,
@@ -61,7 +61,7 @@ standard Lean axioms, proving:
 ## Source correspondence
 
 Corresponds to Section V (`\label{Section:results}`, lines 510--535) of
-`Deployment_CL_final.tex` (`arXiv:2301.05469v1`), instantiating
+`Deployment_CL_final.tex` (`arXiv:2301.05469v2`), instantiating
 the end-to-end physical channel, Gaussian noise, beamforming, and deployment optimization model
 of Sections II--IV at $N_p = 100$.
 

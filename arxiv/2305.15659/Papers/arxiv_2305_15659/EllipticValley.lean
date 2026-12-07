@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ali Jadbabaie, Suvrit Sra,
-   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v1),
-   https://arxiv.org/abs/2305.15659v1. Original paper copyright (c) 2023 the author(s), licensed
+   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v3),
+   https://arxiv.org/abs/2305.15659v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -51,9 +51,9 @@ Perturbation under standard Lean axioms.
 - `Papers.arxiv_2305_15659.ellipsePhi`: closed-form negative gradient-flow limit map on
   `{x | x ≠ 0}`.
 - `Papers.arxiv_2305_15659.localMinimaNeighborhood_ellipse`,
-  `Papers.arxiv_2305_15659.smoothnessBounds_ellipse`,
+  `Papers.arxiv_2305_15659.smoothnessBoundsEllipse`,
   `Papers.arxiv_2305_15659.empiricalRiskLoss_ellipse`,
-  `Papers.arxiv_2305_15659.sampleSmoothnessBounds_ellipse`: joint Theorem 1 & Theorem 2
+  `Papers.arxiv_2305_15659.sampleSmoothnessBoundsEllipse`: joint Theorem 1 & Theorem 2
   witnesses.
 - `Papers.arxiv_2305_15659.isFlatLocalMin_ellipseFlatPos`,
   `Papers.arxiv_2305_15659.not_isFlatLocalMin_ellipseSharp`: flatness classification.
@@ -84,7 +84,8 @@ namespace Papers.arxiv_2305_15659
 section Definitions
 
 /-- Quadratic form `q(x) = x₁² + 2 x₂²` defining the elliptic valley. -/
-@[expose] def ellipseQ (x : EuclideanSpace ℝ (Fin 2)) : ℝ := x.ofLp 0 ^ 2 + 2 * x.ofLp 1 ^ 2
+@[expose]
+def ellipseQ (x : EuclideanSpace ℝ (Fin 2)) : ℝ := x.ofLp 0 ^ 2 + 2 * x.ofLp 1 ^ 2
 /-- Unfolding lemma for `ellipseQ`. -/
 theorem ellipseQ_def :
     ellipseQ = fun x : EuclideanSpace ℝ (Fin 2) ↦ x.ofLp 0 ^ 2 + 2 * x.ofLp 1 ^ 2 := rfl
@@ -93,7 +94,8 @@ theorem ellipseQ_def :
     ellipseQ x = x.ofLp 0 ^ 2 + 2 * x.ofLp 1 ^ 2 := rfl
 
 /-- Model prediction functions `p₀(x) = q(x)` and `p₁(x) = 2 q(x) + 1`. -/
-@[expose] def ellipsePred (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose]
+def ellipsePred (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   if i = 0 then ellipseQ x else 2 * ellipseQ x + 1
 /-- Unfolding lemma for `ellipsePred`. -/
 theorem ellipsePred_def : ellipsePred = fun (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) ↦
@@ -106,7 +108,8 @@ theorem ellipsePred_def : ellipsePred = fun (i : Fin 2) (x : EuclideanSpace ℝ 
     ellipsePred 1 x = 2 * ellipseQ x + 1 := rfl
 
 /-- Training labels `y₀ = 2` and `y₁ = 5`. -/
-@[expose] def ellipseLabel (i : Fin 2) : ℝ := if i = 0 then 2 else 5
+@[expose]
+def ellipseLabel (i : Fin 2) : ℝ := if i = 0 then 2 else 5
 /-- Unfolding lemma for `ellipseLabel`. -/
 theorem ellipseLabel_def : ellipseLabel = fun i : Fin 2 ↦ if i = 0 then (2 : ℝ) else 5 := rfl
 /-- Value of `ellipseLabel 0`. -/
@@ -115,7 +118,8 @@ theorem ellipseLabel_def : ellipseLabel = fun i : Fin 2 ↦ if i = 0 then (2 : �
 @[simp] theorem ellipseLabel_one : ellipseLabel 1 = 5 := rfl
 
 /-- Quadratic scalar loss `ℓ(z, y₀) = (1 / 2) * (z - y₀)²`. -/
-@[expose] def ellipseScalarLoss (z y0 : ℝ) : ℝ := (1 / 2) * (z - y0) ^ 2
+@[expose]
+def ellipseScalarLoss (z y0 : ℝ) : ℝ := (1 / 2) * (z - y0) ^ 2
 /-- Unfolding lemma for `ellipseScalarLoss`. -/
 theorem ellipseScalarLoss_def : ellipseScalarLoss = fun z y0 : ℝ ↦ (1 / 2) * (z - y0) ^ 2 := rfl
 /-- Evaluation of `ellipseScalarLoss`. -/
@@ -123,7 +127,8 @@ theorem ellipseScalarLoss_def : ellipseScalarLoss = fun z y0 : ℝ ↦ (1 / 2) *
     ellipseScalarLoss z y0 = (1 / 2) * (z - y0) ^ 2 := rfl
 
 /-- Per-sample loss `fᵢ(x) = ℓ(pᵢ(x), yᵢ)`. -/
-@[expose] def ellipseSampleLoss (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose]
+def ellipseSampleLoss (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ellipseScalarLoss (ellipsePred i x) (ellipseLabel i)
 /-- Unfolding lemma for `ellipseSampleLoss`. -/
 theorem ellipseSampleLoss_def : ellipseSampleLoss = fun (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) ↦
@@ -137,7 +142,8 @@ theorem ellipseSampleLoss_def : ellipseSampleLoss = fun (i : Fin 2) (x : Euclide
   simp only [ellipseSampleLoss, ellipseScalarLoss_apply, ellipsePred_one, ellipseLabel_one]; ring
 
 /-- Overall empirical risk loss `f(x) = (1 / 2) * (f₀(x) + f₁(x))`. -/
-@[expose] def ellipseLoss (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose]
+def ellipseLoss (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2) * (ellipseSampleLoss 0 x + ellipseSampleLoss 1 x)
 /-- Unfolding lemma for `ellipseLoss`. -/
 theorem ellipseLoss_def : ellipseLoss = fun x : EuclideanSpace ℝ (Fin 2) ↦
@@ -148,7 +154,8 @@ theorem ellipseLoss_def : ellipseLoss = fun x : EuclideanSpace ℝ (Fin 2) ↦
   simp only [ellipseLoss, ellipseSampleLoss_zero, ellipseSampleLoss_one]; ring
 
 /-- Global minima ellipse `X⋆ = {x | x₁² + 2 x₂² = 2}`. -/
-@[expose] def ellipseXStar : Set (EuclideanSpace ℝ (Fin 2)) := {x | ellipseQ x = 2}
+@[expose]
+def ellipseXStar : Set (EuclideanSpace ℝ (Fin 2)) := {x | ellipseQ x = 2}
 /-- Unfolding lemma for `ellipseXStar`. -/
 theorem ellipseXStar_def : ellipseXStar = {x : EuclideanSpace ℝ (Fin 2) | ellipseQ x = 2} := rfl
 /-- Membership characterization for `ellipseXStar`. -/
@@ -156,7 +163,8 @@ theorem ellipseXStar_def : ellipseXStar = {x : EuclideanSpace ℝ (Fin 2) | elli
     x ∈ ellipseXStar ↔ ellipseQ x = 2 := Iff.rfl
 
 /-- Flat local minimum `(√2, 0)` on `ellipseXStar`. -/
-@[expose] def ellipseFlatPos : EuclideanSpace ℝ (Fin 2) := !₂[Real.sqrt 2, 0]
+@[expose]
+def ellipseFlatPos : EuclideanSpace ℝ (Fin 2) := !₂[Real.sqrt 2, 0]
 /-- Unfolding lemma for `ellipseFlatPos`. -/
 theorem ellipseFlatPos_def : ellipseFlatPos = !₂[Real.sqrt 2, 0] := rfl
 /-- First coordinate of `ellipseFlatPos`. -/
@@ -165,7 +173,8 @@ theorem ellipseFlatPos_def : ellipseFlatPos = !₂[Real.sqrt 2, 0] := rfl
 @[simp] theorem ellipseFlatPos_ofLp_one : ellipseFlatPos.ofLp 1 = 0 := rfl
 
 /-- Sharp (non-flat) local minimum `(1, 1 / √2)` on `ellipseXStar`. -/
-@[expose] def ellipseSharp : EuclideanSpace ℝ (Fin 2) := !₂[1, 1 / Real.sqrt 2]
+@[expose]
+def ellipseSharp : EuclideanSpace ℝ (Fin 2) := !₂[1, 1 / Real.sqrt 2]
 /-- Unfolding lemma for `ellipseSharp`. -/
 theorem ellipseSharp_def : ellipseSharp = !₂[1, 1 / Real.sqrt 2] := rfl
 /-- First coordinate of `ellipseSharp`. -/
@@ -180,7 +189,8 @@ theorem ellipseSharp_mem_ellipseXStar : ellipseSharp ∈ ellipseXStar := by
   rw [mem_ellipseXStar_iff, ellipseQ_apply, ellipseSharp_ofLp_zero, ellipseSharp_ofLp_one]; norm_num
 
 /-- Closed-form negative gradient-flow limit map `Φ(x)` for `ellipseLoss` on `{x | x ≠ 0}`. -/
-@[expose] def ellipsePhi (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose]
+def ellipsePhi (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   let D := x.ofLp 0 ^ 2 + Real.sqrt (x.ofLp 0 ^ 4 + 16 * x.ofLp 1 ^ 2)
   !₂[2 * x.ofLp 0 / Real.sqrt D, 4 * x.ofLp 1 / D]
 /-- Unfolding lemma for `ellipsePhi`. -/
@@ -1063,18 +1073,18 @@ private def mkSmoothnessBoundsOfContDiff {g : E2 → ℝ} (hg : ContDiff ℝ ∞
     h2_cd.continuous.continuousOn
   { beta := Classical.choose hB1, beta_pos := (Classical.choose_spec hB1).1
     lipschitz_gradient := (Classical.choose_spec hB1).2.2
-    bound_dPhi := Classical.choose phi_bounds.1
+    boundDPhi := Classical.choose phi_bounds.1
     bound_dPhi_pos := (Classical.choose_spec phi_bounds.1).1
     norm_fderiv_Phi_le := fun x hx ↦
       (Classical.choose_spec phi_bounds.1).2 x (thickening_subset_ellipseAnnulus hx)
-    bound_d2Phi := Classical.choose phi_bounds.2
+    boundD2Phi := Classical.choose phi_bounds.2
     bound_d2Phi_pos := (Classical.choose_spec phi_bounds.2).1
     lipschitz_fderiv_Phi := (Classical.choose_spec phi_bounds.2).2
-    bound_d3f := max (Classical.choose hC3_ex) 1
+    boundD3f := max (Classical.choose hC3_ex) 1
     bound_d3f_pos := lt_of_lt_of_le (by norm_num) (le_max_right _ 1)
     norm_fderiv2_gradient_le := fun x hx ↦
       (Classical.choose_spec hC3_ex x (thickening_subset_closedBall2 hx)).trans (le_max_left _ 1)
-    bound_d4f := Classical.choose hB2, bound_d4f_pos := (Classical.choose_spec hB2).1
+    boundD4f := Classical.choose hB2, bound_d4f_pos := (Classical.choose_spec hB2).1
     lipschitz_fderiv2_gradient := (Classical.choose_spec hB2).2.2 }
 
 private def sampleBounds0 := mkSmoothnessBoundsOfContDiff (contDiff_ellipseSampleLoss 0)
@@ -1083,23 +1093,23 @@ private def rawLossBounds := mkSmoothnessBoundsOfContDiff contDiff_ellipseLoss
 
 /-- Concrete `SmoothnessBounds` witness for `ellipseLoss` on
 `Metric.thickening (1 / 4) ellipseXStar` with `beta ≥ 64` and `beta ≥ (sampleBounds i).beta`. -/
-def smoothnessBounds_ellipse : SmoothnessBounds ellipseLoss ellipsePhi ellipseXStar (1 / 4) :=
+def smoothnessBoundsEllipse : SmoothnessBounds ellipseLoss ellipsePhi ellipseXStar (1 / 4) :=
   let B := max 64 (max rawLossBounds.beta (max sampleBounds0.beta sampleBounds1.beta))
   have hB : rawLossBounds.beta ≤ B := (le_max_left _ _).trans (le_max_right _ _)
   { beta := B, beta_pos := lt_of_lt_of_le rawLossBounds.beta_pos hB
     lipschitz_gradient := fun x hx y hy ↦ (rawLossBounds.lipschitz_gradient x hx y hy).trans
       (mul_le_mul_of_nonneg_right hB (norm_nonneg _))
-    bound_dPhi := rawLossBounds.bound_dPhi, bound_dPhi_pos := rawLossBounds.bound_dPhi_pos
+    boundDPhi := rawLossBounds.boundDPhi, bound_dPhi_pos := rawLossBounds.bound_dPhi_pos
     norm_fderiv_Phi_le := rawLossBounds.norm_fderiv_Phi_le
-    bound_d2Phi := rawLossBounds.bound_d2Phi, bound_d2Phi_pos := rawLossBounds.bound_d2Phi_pos
+    boundD2Phi := rawLossBounds.boundD2Phi, bound_d2Phi_pos := rawLossBounds.bound_d2Phi_pos
     lipschitz_fderiv_Phi := rawLossBounds.lipschitz_fderiv_Phi
-    bound_d3f := rawLossBounds.bound_d3f, bound_d3f_pos := rawLossBounds.bound_d3f_pos
+    boundD3f := rawLossBounds.boundD3f, bound_d3f_pos := rawLossBounds.bound_d3f_pos
     norm_fderiv2_gradient_le := rawLossBounds.norm_fderiv2_gradient_le
-    bound_d4f := rawLossBounds.bound_d4f, bound_d4f_pos := rawLossBounds.bound_d4f_pos
+    boundD4f := rawLossBounds.boundD4f, bound_d4f_pos := rawLossBounds.bound_d4f_pos
     lipschitz_fderiv2_gradient := rawLossBounds.lipschitz_fderiv2_gradient }
 
-/-- `64 ≤ smoothnessBounds_ellipse.beta`. -/
-theorem sixtyFour_le_smoothnessBounds_ellipse_beta : 64 ≤ smoothnessBounds_ellipse.beta :=
+/-- `64 ≤ smoothnessBoundsEllipse.beta`. -/
+theorem sixtyFour_le_smoothnessBounds_ellipse_beta : 64 ≤ smoothnessBoundsEllipse.beta :=
   le_max_left 64 _
 
 private theorem gradient_ellipsePred_ne_zero_of_ne_zero (i : Fin 2) {z : E2} (hz : z ≠ 0) :
@@ -1152,10 +1162,10 @@ private theorem contDiffAt_unitGrad (i : Fin 2) {z : E2} (hz : z ≠ 0) :
   exact ((hgrad2.norm ℝ hne).inv (norm_ne_zero_iff.mpr hne)).smul hgrad2
 
 /-- Concrete `SampleSmoothnessBounds` witness for `ellipsePred`, `ellipseLabel`,
-`ellipseScalarLoss`, `ellipseSampleLoss`, and `smoothnessBounds_ellipse`. -/
-def sampleSmoothnessBounds_ellipse :
+`ellipseScalarLoss`, `ellipseSampleLoss`, and `smoothnessBoundsEllipse`. -/
+def sampleSmoothnessBoundsEllipse :
     SampleSmoothnessBounds 2 ellipsePred ellipseLabel ellipseScalarLoss ellipseSampleLoss
-      smoothnessBounds_ellipse :=
+      smoothnessBoundsEllipse :=
   let hD0 := isCompact_ellipseAnnulus.exists_bound_of_continuousOn fun z hz ↦
     ((contDiffAt_unitGrad 0 (ellipseAnnulus_ne_zero hz)).continuousAt_fderiv
       (by decide)).continuousWithinAt
@@ -1174,7 +1184,7 @@ def sampleSmoothnessBounds_ellipse :
       fin_cases i
       · exact (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right 64 _))
       · exact (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right 64 _))
-    bound_du := max 1 (max D0 D1), bound_du_pos := lt_of_lt_of_le (by norm_num) (le_max_left 1 _)
+    boundDu := max 1 (max D0 D1), bound_du_pos := lt_of_lt_of_le (by norm_num) (le_max_left 1 _)
     differentiableAt_unitGrad_p := fun i x hx ↦
       (contDiffAt_unitGrad i (ne_zero_of_mem_thickening hx)).differentiableAt (by decide)
     norm_fderiv_unitGrad_p_le := fun i x hx ↦ by
@@ -1325,8 +1335,8 @@ theorem ellipticValley_joint_witness :
             t ht
           xt ∈ Metric.thickening (1 / 4) ellipseXStar ∧
             ∀ i : Fin 2, gradient (ellipseSampleLoss i) xt ≠ 0 := by
-  refine ⟨smoothnessBounds_ellipse, localMinimaNeighborhood_ellipse, empiricalRiskLoss_ellipse,
-    ⟨sampleSmoothnessBounds_ellipse⟩, isFlatLocalMin_ellipseFlatPos,
+  refine ⟨smoothnessBoundsEllipse, localMinimaNeighborhood_ellipse, empiricalRiskLoss_ellipse,
+    ⟨sampleSmoothnessBoundsEllipse⟩, isFlatLocalMin_ellipseFlatPos,
     ⟨ellipseSharp_mem_ellipseXStar, not_isFlatLocalMin_ellipseSharp⟩, !₂[Real.sqrt 2 + 1 / 8, 0],
     ?_, ?_⟩
   · rw [Metric.mem_thickening_iff]
@@ -1338,7 +1348,7 @@ theorem ellipticValley_joint_witness :
   · intro T samples t ht
     have hβ := sixtyFour_le_smoothnessBounds_ellipse_beta
     exact samIterate_sampleGrad_ne_zero_ellipse (by norm_num) le_rfl
-      (div_pos (by norm_num) smoothnessBounds_ellipse.beta_pos)
+      (div_pos (by norm_num) smoothnessBoundsEllipse.beta_pos)
       (div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith))
       (by linarith) le_rfl samples t ht
 

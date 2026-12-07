@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ineke van der Berg, Andrea De Domenico,
    Giuseppe Greco, Krishna B. Manoorkar, Alessandra Palmigiano, Mattia Panettiere,
-   "Non-distributive description logic", arXiv:2307.09561 (v1), https://arxiv.org/abs/2307.09561v1.
+   "Non-distributive description logic", arXiv:2307.09561 (v3), https://arxiv.org/abs/2307.09561v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,15 +35,14 @@ model expansion.
 
 ## Source correspondence
 
-- `samplepaper.tex` (`arXiv:2307.09561v1`), Section 2.1
-  (`\label{ssec:Description logic ALC}`, lines 88–136).
+- `samplepaper.tex` (`arXiv:2307.09561v3`), Section 2.1 (lines 88–136).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_09561
 
@@ -71,7 +70,7 @@ instance instInhabited (C : Type u) (R : Type v) : Inhabited (ALCConcept C R) :=
 instance instNontrivial (C : Type u) (R : Type v) : Nontrivial (ALCConcept C R) :=
   ⟨⟨.top, .bot, by rintro ⟨⟩⟩⟩
 /-- Structural size of an $\mathcal{ALC}$ concept description. -/
-def size {C : Type u} {R : Type v} : ALCConcept C R → ℕ
+@[expose] def size {C : Type u} {R : Type v} : ALCConcept C R → ℕ
   | .atom _ | .top | .bot => 1
   | .and C₁ C₂ | .or C₁ C₂ => size C₁ + size C₂ + 1
   | .neg C₁ | .existsRel _ C₁ | .forallRel _ C₁ => size C₁ + 1
@@ -92,7 +91,7 @@ structure ALCInterpretation (C : Type u) (R : Type v) : Type (max u v (w + 1)) w
   conceptVal : C → Set domain
   /-- Role interpretation $r^{\mathrm{I}} \subseteq \Delta^{\mathrm{I}} \times \Delta^{\mathrm{I}}$.
   -/
-  roleVal : R → domain → domain → Prop
+  roleVal : R → Set (domain × domain)
 
 /-- Non-emptiness instance for the domain of an `ALCInterpretation`. -/
 instance ALCInterpretation.instNonemptyDomain {C : Type u} {R : Type v}
@@ -104,19 +103,19 @@ variable {C : Type u} {R : Type v} (I : ALCInterpretation.{u, v, w} C R)
 
 /-- Extension $C^{\mathrm{I}} \subseteq \Delta^{\mathrm{I}}$ of an $\mathcal{ALC}$ concept $C$ in
 $\mathrm{I}$. -/
-def eval : ALCConcept C R → Set I.domain
+@[expose] def eval : ALCConcept C R → Set I.domain
   | .atom A => I.conceptVal A | .top => Set.univ | .bot => ∅
   | .and C₁ C₂ => eval C₁ ∩ eval C₂ | .or C₁ C₂ => eval C₁ ∪ eval C₂
   | .neg C₁ => (eval C₁)ᶜ
-  | .existsRel r C₁ => {d : I.domain | ∃ e : I.domain, I.roleVal r d e ∧ e ∈ eval C₁}
-  | .forallRel r C₁ => {d : I.domain | ∀ e : I.domain, I.roleVal r d e → e ∈ eval C₁}
+  | .existsRel r C₁ => {d : I.domain | ∃ e : I.domain, (d, e) ∈ I.roleVal r ∧ e ∈ eval C₁}
+  | .forallRel r C₁ => {d : I.domain | ∀ e : I.domain, (d, e) ∈ I.roleVal r → e ∈ eval C₁}
 /-- Structural match expansion of `ALCConcept.eval`. -/
 lemma eval_def (C₁ : ALCConcept C R) : C₁.eval I = match C₁ with
     | .atom A => I.conceptVal A | .top => Set.univ | .bot => ∅
     | .and D₁ D₂ => D₁.eval I ∩ D₂.eval I | .or D₁ D₂ => D₁.eval I ∪ D₂.eval I
     | .neg D₁ => (D₁.eval I)ᶜ
-    | .existsRel r D₁ => {d : I.domain | ∃ e : I.domain, I.roleVal r d e ∧ e ∈ D₁.eval I}
-    | .forallRel r D₁ => {d : I.domain | ∀ e : I.domain, I.roleVal r d e → e ∈ D₁.eval I} := by
+    | .existsRel r D₁ => {d : I.domain | ∃ e : I.domain, (d, e) ∈ I.roleVal r ∧ e ∈ D₁.eval I}
+    | .forallRel r D₁ => {d : I.domain | ∀ e : I.domain, (d, e) ∈ I.roleVal r → e ∈ D₁.eval I} := by
   cases C₁ <;> rfl
 /-- Semantic clause for atomic concepts: $A^{\mathrm{I}} = \mathrm{I}.\mathrm{conceptVal}(A)$. -/
 @[simp, grind =] theorem eval_atom (A : C) :
@@ -136,17 +135,17 @@ lemma eval_def (C₁ : ALCConcept C R) : C₁.eval I = match C₁ with
 /-- Semantic clause for existential restriction $\exists r. C_1$. -/
 @[simp, grind =] theorem eval_existsRel (r : R) (C₁ : ALCConcept C R) :
     (C₁.existsRel r).eval I =
-      {d : I.domain | ∃ e : I.domain, I.roleVal r d e ∧ e ∈ C₁.eval I} := rfl
+      {d : I.domain | ∃ e : I.domain, (d, e) ∈ I.roleVal r ∧ e ∈ C₁.eval I} := rfl
 /-- Semantic clause for universal restriction $\forall r. C_1$. -/
 @[simp, grind =] theorem eval_forallRel (r : R) (C₁ : ALCConcept C R) :
     (C₁.forallRel r).eval I =
-      {d : I.domain | ∀ e : I.domain, I.roleVal r d e → e ∈ C₁.eval I} := rfl
+      {d : I.domain | ∀ e : I.domain, (d, e) ∈ I.roleVal r → e ∈ C₁.eval I} := rfl
 /-- Membership characterization for existential restrictions. -/
 theorem mem_eval_existsRel {r : R} {C₁ : ALCConcept C R} {d : I.domain} :
-    d ∈ (C₁.existsRel r).eval I ↔ ∃ e : I.domain, I.roleVal r d e ∧ e ∈ C₁.eval I := Iff.rfl
+    d ∈ (C₁.existsRel r).eval I ↔ ∃ e : I.domain, (d, e) ∈ I.roleVal r ∧ e ∈ C₁.eval I := Iff.rfl
 /-- Membership characterization for universal restrictions. -/
 theorem mem_eval_forallRel {r : R} {C₁ : ALCConcept C R} {d : I.domain} :
-    d ∈ (C₁.forallRel r).eval I ↔ ∀ e : I.domain, I.roleVal r d e → e ∈ C₁.eval I := Iff.rfl
+    d ∈ (C₁.forallRel r).eval I ↔ ∀ e : I.domain, (d, e) ∈ I.roleVal r → e ∈ C₁.eval I := Iff.rfl
 
 end ALCConcept
 
@@ -191,23 +190,23 @@ variable (indVal : S → I.domain)
 
 /-- Satisfaction of an ABox assertion $\alpha$ in $\mathrm{I}$ under `indVal : S → I.domain`.
 -/
-def SatisfiesAssertion : ALCAssertion S C R → Prop
+@[expose] def SatisfiesAssertion : ALCAssertion S C R → Prop
   | .conceptAssertion a C₁ => indVal a ∈ C₁.eval I
-  | .roleAssertion a b r => I.roleVal r (indVal a) (indVal b)
+  | .roleAssertion a b r => (indVal a, indVal b) ∈ I.roleVal r
 /-- Definitional expansion of `ALCInterpretation.SatisfiesAssertion`. -/
 lemma satisfiesAssertion_def (α : ALCAssertion S C R) : I.SatisfiesAssertion indVal α =
     match α with
     | .conceptAssertion a C₁ => indVal a ∈ C₁.eval I
-    | .roleAssertion a b r => I.roleVal r (indVal a) (indVal b) := by cases α <;> rfl
+    | .roleAssertion a b r => (indVal a, indVal b) ∈ I.roleVal r := by cases α <;> rfl
 /-- Satisfaction of $a : C_1$ iff $a^{\mathrm{I}} \in C_1^{\mathrm{I}}$. -/
 @[simp, grind =] theorem satisfiesAssertion_conceptAssertion (a : S) (C₁ : ALCConcept C R) :
     I.SatisfiesAssertion indVal (.conceptAssertion a C₁) ↔ indVal a ∈ C₁.eval I := Iff.rfl
 /-- Satisfaction of $(a, b) : r$ iff $(a^{\mathrm{I}}, b^{\mathrm{I}}) \in r^{\mathrm{I}}$. -/
 @[simp, grind =] theorem satisfiesAssertion_roleAssertion (a b : S) (r : R) :
-    I.SatisfiesAssertion indVal (.roleAssertion a b r) ↔ I.roleVal r (indVal a) (indVal b) :=
+    I.SatisfiesAssertion indVal (.roleAssertion a b r) ↔ (indVal a, indVal b) ∈ I.roleVal r :=
   Iff.rfl
 /-- Satisfaction of an ABox $\mathcal{A}$ in $(\mathrm{I}, \mathrm{indVal})$. -/
-def SatisfiesABox (abox : ALCABox S C R) : Prop :=
+@[expose] def SatisfiesABox (abox : ALCABox S C R) : Prop :=
   ∀ α ∈ abox, I.SatisfiesAssertion indVal α
 /-- Definitional expansion of `ALCInterpretation.SatisfiesABox`. -/
 lemma satisfiesABox_def (abox : ALCABox S C R) :
@@ -222,7 +221,8 @@ end ABoxSatisfaction
 
 /-- Satisfaction of a TBox axiom $C_1 \equiv C_2$ in $\mathrm{I}$:
 $C_1^{\mathrm{I}} = C_2^{\mathrm{I}}$. -/
-def SatisfiesTBoxAxiom (ax : ALCTBoxAxiom C R) : Prop := ax.lhs.eval I = ax.rhs.eval I
+@[expose] def SatisfiesTBoxAxiom (ax : ALCTBoxAxiom C R) : Prop :=
+  ax.lhs.eval I = ax.rhs.eval I
 /-- Definitional expansion of `ALCInterpretation.SatisfiesTBoxAxiom`. -/
 lemma satisfiesTBoxAxiom_def (ax : ALCTBoxAxiom C R) :
     I.SatisfiesTBoxAxiom ax = (ax.lhs.eval I = ax.rhs.eval I) := rfl
@@ -230,7 +230,7 @@ lemma satisfiesTBoxAxiom_def (ax : ALCTBoxAxiom C R) :
 @[simp, grind =] theorem satisfiesTBoxAxiom_iff (C₁ C₂ : ALCConcept C R) :
     I.SatisfiesTBoxAxiom ⟨C₁, C₂⟩ ↔ C₁.eval I = C₂.eval I := Iff.rfl
 /-- Satisfaction of a TBox $\mathcal{T}$ in $\mathrm{I}$. -/
-def SatisfiesTBox (tbox : ALCTBox C R) : Prop := ∀ ax ∈ tbox, I.SatisfiesTBoxAxiom ax
+@[expose] def SatisfiesTBox (tbox : ALCTBox C R) : Prop := ∀ ax ∈ tbox, I.SatisfiesTBoxAxiom ax
 /-- Definitional expansion of `ALCInterpretation.SatisfiesTBox`. -/
 lemma satisfiesTBox_def (tbox : ALCTBox C R) :
     I.SatisfiesTBox tbox = ∀ ax ∈ tbox, I.SatisfiesTBoxAxiom ax := rfl
@@ -241,19 +241,19 @@ lemma satisfiesTBox_def (tbox : ALCTBox C R) :
 theorem satisfiesTBox_empty : I.SatisfiesTBox (∅ : ALCTBox C R) := by simp
 /-- $(\mathrm{I}, \mathrm{indVal})$ is a model of $(\mathcal{A}, \mathcal{T})$ iff it satisfies
 all members of $\mathcal{A}$ and $\mathcal{T}$. -/
-def IsModel (indVal : S → I.domain) (kb : ALCKnowledgeBase S C R) : Prop :=
+@[expose] def IsModel (indVal : S → I.domain) (kb : ALCKnowledgeBase S C R) : Prop :=
   I.SatisfiesABox indVal kb.abox ∧ I.SatisfiesTBox kb.tbox
 /-- Definitional expansion of `ALCInterpretation.IsModel`. -/
 lemma isModel_def (indVal : S → I.domain) (kb : ALCKnowledgeBase S C R) :
     I.IsModel indVal kb = (I.SatisfiesABox indVal kb.abox ∧ I.SatisfiesTBox kb.tbox) := rfl
 /-- Unfolding characterization of `ALCInterpretation.IsModel`. -/
-@[simp, grind =] theorem isModel_iff (indVal : S → I.domain) (kb : ALCKnowledgeBase S C R) :
+@[grind =] theorem isModel_iff (indVal : S → I.domain) (kb : ALCKnowledgeBase S C R) :
     I.IsModel indVal kb ↔ I.SatisfiesABox indVal kb.abox ∧ I.SatisfiesTBox kb.tbox := Iff.rfl
 
 end ALCInterpretation
 
 /-- A knowledge base $(\mathcal{A}, \mathcal{T})$ is consistent iff it has a model. -/
-def ALCIsConsistentKB (kb : ALCKnowledgeBase S C R) : Prop :=
+@[expose] def ALCIsConsistentKB (kb : ALCKnowledgeBase S C R) : Prop :=
   ∃ (I : ALCInterpretation.{u, v, max u v x} C R) (indVal : S → I.domain), I.IsModel indVal kb
 /-- Definitional expansion of `ALCIsConsistentKB`. -/
 lemma alcIsConsistentKB_def (kb : ALCKnowledgeBase S C R) : ALCIsConsistentKB kb =
@@ -265,7 +265,7 @@ lemma alcIsConsistentKB_def (kb : ALCKnowledgeBase S C R) : ALCIsConsistentKB kb
       ∃ (I : ALCInterpretation.{u, v, max u v x} C R) (indVal : S → I.domain),
         I.IsModel indVal kb := Iff.rfl
 /-- An ABox $\mathcal{A}$ is consistent iff $(\mathcal{A}, \varnothing)$ is consistent. -/
-def ALCIsConsistentABox (abox : ALCABox S C R) : Prop :=
+@[expose] def ALCIsConsistentABox (abox : ALCABox S C R) : Prop :=
   ∃ (I : ALCInterpretation.{u, v, max u v x} C R) (indVal : S → I.domain),
     I.SatisfiesABox indVal abox
 /-- Definitional expansion of `ALCIsConsistentABox`. -/
@@ -279,9 +279,10 @@ lemma alcIsConsistentABox_def (abox : ALCABox S C R) : ALCIsConsistentABox abox 
         I.SatisfiesABox indVal abox := Iff.rfl
 /-- An ABox $\mathcal{A}$ is consistent iff $(\mathcal{A}, \varnothing)$ is consistent. -/
 theorem alcIsConsistentABox_iff_alcIsConsistentKB (abox : ALCABox S C R) :
-    ALCIsConsistentABox abox ↔ ALCIsConsistentKB (⟨abox, ∅⟩ : ALCKnowledgeBase S C R) := by simp
+    ALCIsConsistentABox abox ↔ ALCIsConsistentKB (⟨abox, ∅⟩ : ALCKnowledgeBase S C R) := by
+  simp [ALCInterpretation.isModel_iff]
 /-- A TBox $\mathcal{T}$ is consistent iff $(\varnothing, \mathcal{T})$ is consistent. -/
-def ALCIsConsistentTBox (tbox : ALCTBox C R) : Prop :=
+@[expose] def ALCIsConsistentTBox (tbox : ALCTBox C R) : Prop :=
   ∃ (I : ALCInterpretation.{u, v, max u v} C R), I.SatisfiesTBox tbox
 /-- Definitional expansion of `ALCIsConsistentTBox`. -/
 lemma alcIsConsistentTBox_def (tbox : ALCTBox C R) : ALCIsConsistentTBox tbox =
@@ -295,7 +296,7 @@ private def alcUliftInterp (I : ALCInterpretation.{u, v, w} C R) :
   domain := ULift.{x, w} I.domain
   nonempty_domain := I.nonempty_domain.map ULift.up
   conceptVal A := ULift.up '' I.conceptVal A
-  roleVal r d e := I.roleVal r d.down e.down
+  roleVal r := {p | (p.1.down, p.2.down) ∈ I.roleVal r}
 
 private lemma mem_eval_alcUliftInterp (I : ALCInterpretation.{u, v, w} C R)
     (C₁ : ALCConcept C R) (d : I.domain) :
@@ -330,8 +331,8 @@ private def alcCollapseInterp (I : ALCInterpretation.{u, v, w} C R) :
     let d₀ := Classical.choice I.nonempty_domain
     ⟨⟨alcTypeOf I d₀, d₀, rfl⟩⟩
   conceptVal A := {s | s.1 (.atom A)}
-  roleVal r s₁ s₂ := ∃ d₁ d₂ : I.domain,
-    alcTypeOf I d₁ = s₁.1 ∧ alcTypeOf I d₂ = s₂.1 ∧ I.roleVal r d₁ d₂
+  roleVal r := {p | ∃ d₁ d₂ : I.domain,
+    alcTypeOf I d₁ = p.1.1 ∧ alcTypeOf I d₂ = p.2.1 ∧ (d₁, d₂) ∈ I.roleVal r}
 
 private lemma mem_eval_alcCollapseInterp (I : ALCInterpretation.{u, v, w} C R)
     (C₁ : ALCConcept C R) (s : (alcCollapseInterp I).domain) :
@@ -409,7 +410,7 @@ variable {C : Type u} {R : Type v}
 namespace ALCConcept
 
 /-- Occurrence predicate `C₁.Mentions B`: atomic concept `B` occurs in `C₁`. -/
-def Mentions : ALCConcept C R → C → Prop
+@[expose] def Mentions : ALCConcept C R → C → Prop
   | .atom A, B => A = B | .top, _ | .bot, _ => False
   | .and C₁ C₂, B | .or C₁ C₂, B => Mentions C₁ B ∨ Mentions C₂ B
   | .neg C₁, B | .existsRel _ C₁, B | .forallRel _ C₁, B => Mentions C₁ B
@@ -450,7 +451,7 @@ instance instDecidableMentions [DecidableEq C] (C₁ : ALCConcept C R) (B : C) :
   | .neg D₁ | .existsRel _ D₁ | .forallRel _ D₁ => instDecidableMentions D₁ B
 /-- Coincidence lemma: two interpretations sharing domain and roles agree on `C₁` whenever they
 agree on all atomic concepts mentioned in `C₁`. -/
-theorem eval_eq_of_forall_mentions {D : Type w} (hne : Nonempty D) (rVal : R → D → D → Prop)
+theorem eval_eq_of_forall_mentions {D : Type w} (hne : Nonempty D) (rVal : R → Set (D × D))
     (cVal₁ cVal₂ : C → Set D) (C₁ : ALCConcept C R)
     (hagree : ∀ A : C, C₁.Mentions A → cVal₁ A = cVal₂ A) :
     C₁.eval ⟨D, hne, cVal₁, rVal⟩ = C₁.eval ⟨D, hne, cVal₂, rVal⟩ := by
@@ -465,7 +466,7 @@ end ALCConcept
 
 /-- Atomic concept `A` directly uses `B` in `T` if there is a definition `A ≡ C` in `T` such that
 `B` occurs in `C`. -/
-def DirectlyUses (T : ALCTBoxOfDefs C R) (A B : C) : Prop :=
+@[expose] def DirectlyUses (T : ALCTBoxOfDefs C R) (A B : C) : Prop :=
   ∃ d ∈ T, d.lhs = A ∧ d.rhs.Mentions B
 /-- Definitional expansion of `DirectlyUses`. -/
 lemma directlyUses_def (T : ALCTBoxOfDefs C R) (A B : C) :
@@ -474,7 +475,8 @@ lemma directlyUses_def (T : ALCTBoxOfDefs C R) (A B : C) :
 @[simp, grind =] theorem directlyUses_iff (T : ALCTBoxOfDefs C R) (A B : C) :
     DirectlyUses T A B ↔ ∃ d ∈ T, d.lhs = A ∧ d.rhs.Mentions B := Iff.rfl
 /-- Atomic concept `A` uses `B` in `T` (`Relation.TransGen (DirectlyUses T) A B`). -/
-def Uses (T : ALCTBoxOfDefs C R) (A B : C) : Prop := Relation.TransGen (DirectlyUses T) A B
+@[expose] def Uses (T : ALCTBoxOfDefs C R) (A B : C) : Prop :=
+  Relation.TransGen (DirectlyUses T) A B
 /-- Definitional expansion of `Uses`. -/
 lemma uses_def (T : ALCTBoxOfDefs C R) (A B : C) :
     Uses T A B = Relation.TransGen (DirectlyUses T) A B := rfl
@@ -490,13 +492,13 @@ theorem Uses.trans {T : ALCTBoxOfDefs C R} {A B B' : C} (h₁ : Uses T A B) (h�
 
 /-- A finite collection `T` of concept definitions is an *acyclic* TBox if no concept uses itself
 and no concept occurs more than once on the left-hand side of a definition in `T`. -/
-def IsAcyclicTBox (T : ALCTBoxOfDefs C R) : Prop :=
+@[expose] def IsAcyclicTBox (T : ALCTBoxOfDefs C R) : Prop :=
   (∀ A : C, ¬ Uses T A A) ∧ (T.map ALCConceptDef.lhs).Nodup
 /-- Definitional expansion of `IsAcyclicTBox`. -/
 lemma isAcyclicTBox_def (T : ALCTBoxOfDefs C R) :
     IsAcyclicTBox T = ((∀ A : C, ¬ Uses T A A) ∧ (T.map ALCConceptDef.lhs).Nodup) := rfl
 /-- Unfolding characterization of `IsAcyclicTBox`. -/
-@[simp, grind =] theorem isAcyclicTBox_iff (T : ALCTBoxOfDefs C R) :
+@[grind =] theorem isAcyclicTBox_iff (T : ALCTBoxOfDefs C R) :
     IsAcyclicTBox T ↔ (∀ A : C, ¬ Uses T A A) ∧ (T.map ALCConceptDef.lhs).Nodup := Iff.rfl
 /-- Index-based characterization of unique left-hand sides in `T`. -/
 theorem nodup_map_lhs_iff (T : ALCTBoxOfDefs C R) :
@@ -511,13 +513,13 @@ theorem nodup_map_lhs_iff (T : ALCTBoxOfDefs C R) :
 /-- A finite collection `T` of concept definitions is a *completely unravelled* TBox if it is
 acyclic and no left-hand side of a definition in `T` is mentioned in the right-hand side of any
 definition in `T`. -/
-def IsCompletelyUnravelledTBox (T : ALCTBoxOfDefs C R) : Prop :=
+@[expose] def IsCompletelyUnravelledTBox (T : ALCTBoxOfDefs C R) : Prop :=
   IsAcyclicTBox T ∧ ∀ d₁ ∈ T, ∀ d₂ ∈ T, ¬ d₂.rhs.Mentions d₁.lhs
 /-- Definitional expansion of `IsCompletelyUnravelledTBox`. -/
 lemma isCompletelyUnravelledTBox_def (T : ALCTBoxOfDefs C R) : IsCompletelyUnravelledTBox T =
     (IsAcyclicTBox T ∧ ∀ d₁ ∈ T, ∀ d₂ ∈ T, ¬ d₂.rhs.Mentions d₁.lhs) := rfl
 /-- Unfolding characterization of `IsCompletelyUnravelledTBox`. -/
-@[simp, grind =] theorem isCompletelyUnravelledTBox_iff (T : ALCTBoxOfDefs C R) :
+@[grind =] theorem isCompletelyUnravelledTBox_iff (T : ALCTBoxOfDefs C R) :
     IsCompletelyUnravelledTBox T ↔
       IsAcyclicTBox T ∧ ∀ d₁ ∈ T, ∀ d₂ ∈ T, ¬ d₂.rhs.Mentions d₁.lhs := Iff.rfl
 /-- Every completely unravelled TBox is acyclic. -/
@@ -689,7 +691,7 @@ theorem isAcyclicTBox_unravelTBox [DecidableEq C] (T : ALCTBoxOfDefs C R)
 
 /-- Satisfaction of a TBox of concept definitions `T` in `I`: $A^{\mathrm{I}} = C^{\mathrm{I}}$
 for every $A \equiv C$ in `T`. -/
-def ALCInterpretation.SatisfiesTBoxOfDefs (I : ALCInterpretation.{u, v, w} C R)
+@[expose] def ALCInterpretation.SatisfiesTBoxOfDefs (I : ALCInterpretation.{u, v, w} C R)
     (T : ALCTBoxOfDefs C R) : Prop := ∀ d ∈ T, I.conceptVal d.lhs = d.rhs.eval I
 /-- Definitional expansion of `ALCInterpretation.SatisfiesTBoxOfDefs`. -/
 lemma ALCInterpretation.satisfiesTBoxOfDefs_def (I : ALCInterpretation.{u, v, w} C R)
@@ -775,7 +777,7 @@ theorem satisfiesTBoxOfDefs_expandWithTBox [DecidableEq C] (I : ALCInterpretatio
 theorem isConsistentTBoxOfDefs_of_isAcyclicTBox (T : ALCTBoxOfDefs C R) (hT : IsAcyclicTBox T) :
     ∃ I : ALCInterpretation.{u, v, 0} C R, I.SatisfiesTBoxOfDefs T := by
   classical
-  exact ⟨(⟨Unit, ⟨()⟩, fun _ ↦ Set.univ, fun _ _ _ ↦ False⟩ :
+  exact ⟨(⟨Unit, ⟨()⟩, fun _ ↦ Set.univ, fun _ ↦ ∅⟩ :
     ALCInterpretation.{u, v, 0} C R).expandWithTBox T hT, satisfiesTBoxOfDefs_expandWithTBox _ T hT⟩
 
 end ConceptDefinitionsAndUnravelling
@@ -874,7 +876,7 @@ def sampleConsistentKB : ALCKnowledgeBase SampleIndividual SampleConcept SampleR
 theorem alcIsConsistentKB_sampleConsistentKB : ALCIsConsistentKB sampleConsistentKB := by
   refine ⟨⟨SampleIndividual, ⟨.alice⟩,
     fun | .Mother | .Female | .Parent => {.alice} | .Human => {.alice, .bob},
-    fun .hasChild x y ↦ x = .alice ∧ y = .bob⟩, id, fun α hα ↦ ?_, fun ax hax ↦ ?_⟩
+    fun .hasChild => {(.alice, .bob)}⟩, id, fun α hα ↦ ?_, fun ax hax ↦ ?_⟩
   · rcases (by simpa [sampleConsistentKB] using hα :
       α = .conceptAssertion .alice (.atom .Mother) ∨ α = .roleAssertion .alice .bob .hasChild ∨
         α = .conceptAssertion .bob (.atom .Human)) with rfl | rfl | rfl <;> simp

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinyan Guo, Chenchen Mou, Xianjin Yang,
    Chao Zhou, "Decoding Mean Field Games from Population and Environment Observations By
-   Gaussian Processes", arXiv:2312.06625 (v1), https://arxiv.org/abs/2312.06625. Original paper
+   Gaussian Processes", arXiv:2312.06625 (v2), https://arxiv.org/abs/2312.06625. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ mixed forward-backward time discretization scheme, the time-sliced reproducing k
 space (RKHS) optimal recovery formulation, the linear-operator factorization, the equivalent
 compact and finite-dimensional Gram-matrix problems, and the existence of minimizers from
 Section 4 (`\ref{secTimDep}`) of Guo, Mou, Yang, and Zhou, "Decoding Mean Field Games from
-Population and Environment Observations By Gaussian Processes" (`arXiv:2312.06625v1`), under
+Population and Environment Observations By Gaussian Processes" (`arXiv:2312.06625v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Subsections `\ref{sub:tdprb}` and `\ref{subsec:tdgp}` (`arXiv:2312.06625v1`,
+* Subsections `\ref{sub:tdprb}` and `\ref{subsec:tdgp}` (`arXiv:2312.06625v2`,
   `\eqref{gtdmfgs}`, `Problem \ref{td_prob}`, `\eqref{tdgtdmfgs}`, `\eqref{OptTDGPProb}`,
   `Assumption \ref{hyp_tdpb}`, `\eqref{OptGPtdProb_Cpt}`, `\eqref{OptGPProb_Cpttltd}`, and
   `\eqref{OptGPProb_tdCpttl_fin}`).

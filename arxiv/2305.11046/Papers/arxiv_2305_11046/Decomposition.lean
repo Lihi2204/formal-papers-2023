@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marwa El Halabi, George Orfanides, Tim
-   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v1),
+   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v2),
    https://arxiv.org/abs/2305.11046. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of the DS-to-DC decomposition from Section 3 (`DSviaDCA.tex:1-41`)
 quadratic regularization transfer (`Lemma lem:eps-subdiff-reg`, `appendix-proofs.tex:201-226`),
 and the identification of the SubSup procedure as an exact instance of DCA at `ρ = εx = 0`
 (Appendix A, `appendix-exps.tex:1-14`) of El Halabi, Orfanides, and Hoheisel
-(`arXiv:2305.11046v1`) under standard Lean axioms.
+(`arXiv:2305.11046v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ and the identification of the SubSup procedure as an exact instance of DCA at `�
 ## Source correspondence
 
 Formalizes Section 3 (`DSviaDCA.tex:1-41`), Lemma C.3 (`appendix-proofs.tex:201-226`), and
-Appendix A (`appendix-exps.tex:1-14`) of El Halabi–Orfanides–Hoheisel (`arXiv:2305.11046v1`):
+Appendix A (`appendix-exps.tex:1-14`) of El Halabi–Orfanides–Hoheisel (`arXiv:2305.11046v2`):
 
 * `DSviaDCA.tex`: `dsG0`, `dsG`, `dsH`,
   `dsF`, `inGamma0_dsG0`, `inGamma0_dsG`, `inGamma0_dsH`, `isStronglyConvexEReal_dsG`,

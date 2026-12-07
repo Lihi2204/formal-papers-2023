@@ -1,10 +1,12 @@
 # Topology and Spectral Interconnectivities of Higher-Order Multilayer Networks
 
-Lean 4 formalization of Elkaïoum M. Moutuou, Obaï B. K. Ali, and Habib Benali, *"Topology and spectral interconnectivities of higher-order multilayer networks"*, `arXiv:2305.05860v1` (2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Elkaïoum M. Moutuou, Obaï B. K. Ali, and Habib Benali, *"Topology and spectral interconnectivities of higher-order multilayer networks"*, `arXiv:2305.05860v2` (2023).
 
 ## Formalization Notes
 
-During the formalization of Elkaïoum M. Moutuou, Obaï B. K. Ali, and Habib Benali, *"Topology and spectral interconnectivities of higher-order multilayer networks"* (`arXiv:2305.05860v1`, 2023), the following eleven statement, sign, index, caption, and numerical discrepancies were identified in the compiled LaTeX source. Each item is documented below together with its verified Lean 4 counterexample or exact calculation inside `namespace Papers.arxiv_2305_05860`.
+During the formalization of Elkaïoum M. Moutuou, Obaï B. K. Ali, and Habib Benali, *"Topology and spectral interconnectivities of higher-order multilayer networks"* (`arXiv:2305.05860v2`, 2023), the following eleven statement, sign, index, caption, and numerical discrepancies were identified in the compiled LaTeX source. Each item is documented below together with its verified Lean 4 counterexample or exact calculation inside `namespace Papers.arxiv_2305_05860`.
 
 ---
 
@@ -116,7 +118,7 @@ During the formalization of Elkaïoum M. Moutuou, Obaï B. K. Ali, and Habib Ben
 - **Title**: *Topology and spectral interconnectivities of higher-order multilayer networks*
 - **Author(s)**: Elkaïoum M. Moutuou, Obaï B. K. Ali, Habib Benali
 - **Copyright**: Copyright © 2023 Elkaïoum M. Moutuou, Obaï B. K. Ali, Habib Benali (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.05860 (`arXiv:2305.05860v1`); arXiv math.AT (2023)
+- **Source**: https://arxiv.org/abs/2305.05860 (`arXiv:2305.05860v2`); arXiv math.AT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -127,7 +129,7 @@ During the formalization of Elkaïoum M. Moutuou, Obaï B. K. Ali, and Habib Ben
 - **Formalization boundaries**: Schematic Figure 1 and Table `SI_cross_Betti_table.tex` (`intro.tex:16`, `tables/SI_cross_Betti_table.tex`, whose underlying 30-node simplicial incidence list is omitted from the source) and the 450-airport empirical ATN dataset (`mplex.tex:44-55`, `SI_ATN_PCH.tex`, `SI_ATN_ranking.tex`, derived from external airline data) lie outside the source mathematical specifications; the abstract `CrossMulticomplex`, `crossBettiTable`, `diffusionBicomplex`, and tie-broken spectral persistence score (`topPersistenceScore`, `botPersistenceScore`) definitions are formalized in full.
 - **Namespace**: All declarations are isolated inside `namespace Papers.arxiv_2305_05860` and exported via [`Papers/arxiv_2305_05860.lean`](Papers/arxiv_2305_05860/).
 - **Canonical carriers**: Built directly over `AbstractSimplicialComplex` and `OrderedSimplicialChain` (`TauCeti.AlgebraicTopology.SimplicialComplex`), `SimpleGraph` and clique complexes (`Mathlib.Combinatorics.SimpleGraph`, `PaperLib.AlgebraicTopology.SimplicialComplex.CliqueComplex`), inner-product spaces and self-adjoint endomorphisms (`Mathlib.Analysis.InnerProductSpace`), and `HodgeLaplacian` (`TauCeti.Analysis.InnerProductSpace.HodgeLaplacian`, `PaperLib.AlgebraicTopology.SimplicialComplex.Hodge`).
-- **Source notes**: Eleven statement, sign, index, caption, and numerical discrepancies in the compiled TeX of `arXiv:2305.05860v1` are documented with verified counterexamples and exact Lean calculations in `## Formalization Notes`.
+- **Source notes**: Eleven statement, sign, index, caption, and numerical discrepancies in the compiled TeX of `arXiv:2305.05860v2` are documented with verified counterexamples and exact Lean calculations in `## Formalization Notes`.
 
 ## Module Overview
 

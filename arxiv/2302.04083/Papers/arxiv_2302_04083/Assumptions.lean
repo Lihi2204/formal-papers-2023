@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 
 Gossip-matrix predicates, spectral gap, client gradient homogeneity, Lipschitz smoothness, bounded
 local/global variance assumptions, stochastic sampling assumptions, and network topology metrics
-for `arXiv:2302.04083v1` (*Improving the Model Consistency of Decentralized Federated Learning*).
+for `arXiv:2302.04083v2` (*Improving the Model Consistency of Decentralized Federated Learning*).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ for `arXiv:2302.04083v1` (*Improving the Model Consistency of Decentralized Fede
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2302.04083v1`):
+From `main.tex` (`arXiv:2302.04083v2`):
 
 * Unlabelled gossip-matrix definition (`main.tex:341-348`): `IsGossipMatrix`, `spectralParam`,
   `spectralGap`.
@@ -73,7 +73,7 @@ From `main.tex` (`arXiv:2302.04083v1`):
 
 ## Formalization notes
 
-In `arXiv:2302.04083v1`, Assumption `\label{Bounded_variance}` (`main.tex:370`) prints two free
+In `arXiv:2302.04083v2`, Assumption `\label{Bounded_variance}` (`main.tex:370`) prints two free
 points `y` and `x` in `E_{ξ_i} ‖∇ F_i(y; ξ_i) - ∇ f_i(x)‖^2 ≤ σ_l^2`, which excludes non-affine
 smooth objectives; `HasBoundedVariance` formalizes the standard single-point condition `y = x`
 while `HasPrintedTwoPointVariance` records the literal printed formula for disproof in

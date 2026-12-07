@@ -41,7 +41,7 @@ Section 2.6 of Lyon et al. (`arXiv:2312.03426`):
 
 ## Source correspondence
 
-- `main.tex`: `TenseFormula`,
+- `main_BSL.tex` (§2.6, lines 1742–1862): `TenseFormula`,
   `tenseDisplayCalculus`, `tenseDisplayCalculus_hasDisplayProperty`,
   `tenseDisplayCalculus_belnapConditions`, `tenseDisplayCalculus_cut_elimination`.
 
@@ -50,7 +50,7 @@ Section 2.6 of Lyon et al. (`arXiv:2312.03426`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -94,7 +94,7 @@ lemma size_def (A : TenseFormula P) :
 def IsProperSub (B A : TenseFormula P) : Prop := B.size < A.size
 
 /-- Definitional expansion of `TenseFormula.IsProperSub`. -/
-lemma isProperSub_def (B A : TenseFormula P) : IsProperSub B A = (B.size < A.size) := rfl
+lemma isProperSub_def (B A : TenseFormula P) : IsProperSub B A = (B.size < A.size) := by rfl
 
 @[simp, grind =] lemma isProperSub_iff (B A : TenseFormula P) :
     IsProperSub B A ↔ B.size < A.size := Iff.rfl
@@ -137,65 +137,65 @@ inductive TenseRuleTag (P : Type u) : Type u where
 
 /-- Map each `TenseRuleTag P` to its schematic `DisplayRuleSchema (TenseFormula P) SV3 FV3`. -/
 def tenseRuleSchema {P : Type u} : TenseRuleTag P → DisplayRuleSchema (TenseFormula P) SV3 FV3
-  | .idAtom p => ⟨[], ⟨.fvar .a, .fvar .a⟩, fun τ ↦ τ .a = .atom p⟩
-  | .starAnt => ⟨[⟨.star (.svar .x), .svar .y⟩], ⟨.star (.svar .y), .svar .x⟩, fun _ ↦ True⟩
-  | .starSuc => ⟨[⟨.svar .x, .star (.svar .y)⟩], ⟨.svar .y, .star (.svar .x)⟩, fun _ ↦ True⟩
-  | .starStarAntI => ⟨[⟨.svar .x, .svar .y⟩], ⟨.star (.star (.svar .x)), .svar .y⟩, fun _ ↦ True⟩
-  | .starStarAntE => ⟨[⟨.star (.star (.svar .x)), .svar .y⟩], ⟨.svar .x, .svar .y⟩, fun _ ↦ True⟩
-  | .starStarSucI => ⟨[⟨.svar .x, .svar .y⟩], ⟨.svar .x, .star (.star (.svar .y))⟩, fun _ ↦ True⟩
-  | .starStarSucE => ⟨[⟨.svar .x, .star (.star (.svar .y))⟩], ⟨.svar .x, .svar .y⟩, fun _ ↦ True⟩
-  | .bulletF => ⟨[⟨.bullet (.svar .x), .svar .y⟩], ⟨.svar .x, .bullet (.svar .y)⟩, fun _ ↦ True⟩
-  | .bulletB => ⟨[⟨.svar .x, .bullet (.svar .y)⟩], ⟨.bullet (.svar .x), .svar .y⟩, fun _ ↦ True⟩
+  | .idAtom p => ⟨[], ⟨.fvar .a, .fvar .a⟩, {τ | τ .a = .atom p}⟩
+  | .starAnt => ⟨[⟨.star (.svar .x), .svar .y⟩], ⟨.star (.svar .y), .svar .x⟩, Set.univ⟩
+  | .starSuc => ⟨[⟨.svar .x, .star (.svar .y)⟩], ⟨.svar .y, .star (.svar .x)⟩, Set.univ⟩
+  | .starStarAntI => ⟨[⟨.svar .x, .svar .y⟩], ⟨.star (.star (.svar .x)), .svar .y⟩, Set.univ⟩
+  | .starStarAntE => ⟨[⟨.star (.star (.svar .x)), .svar .y⟩], ⟨.svar .x, .svar .y⟩, Set.univ⟩
+  | .starStarSucI => ⟨[⟨.svar .x, .svar .y⟩], ⟨.svar .x, .star (.star (.svar .y))⟩, Set.univ⟩
+  | .starStarSucE => ⟨[⟨.svar .x, .star (.star (.svar .y))⟩], ⟨.svar .x, .svar .y⟩, Set.univ⟩
+  | .bulletF => ⟨[⟨.bullet (.svar .x), .svar .y⟩], ⟨.svar .x, .bullet (.svar .y)⟩, Set.univ⟩
+  | .bulletB => ⟨[⟨.svar .x, .bullet (.svar .y)⟩], ⟨.bullet (.svar .x), .svar .y⟩, Set.univ⟩
   | .circAntLF =>
     ⟨[⟨.circ (.svar .x) (.svar .y), .svar .z⟩],
-     ⟨.svar .x, .circ (.svar .z) (.star (.svar .y))⟩, fun _ ↦ True⟩
+     ⟨.svar .x, .circ (.svar .z) (.star (.svar .y))⟩, Set.univ⟩
   | .circAntLB =>
     ⟨[⟨.svar .x, .circ (.svar .z) (.star (.svar .y))⟩],
-     ⟨.circ (.svar .x) (.svar .y), .svar .z⟩, fun _ ↦ True⟩
+     ⟨.circ (.svar .x) (.svar .y), .svar .z⟩, Set.univ⟩
   | .circAntRF =>
     ⟨[⟨.circ (.svar .x) (.svar .y), .svar .z⟩],
-     ⟨.svar .y, .circ (.star (.svar .x)) (.svar .z)⟩, fun _ ↦ True⟩
+     ⟨.svar .y, .circ (.star (.svar .x)) (.svar .z)⟩, Set.univ⟩
   | .circAntRB =>
     ⟨[⟨.svar .y, .circ (.star (.svar .x)) (.svar .z)⟩],
-     ⟨.circ (.svar .x) (.svar .y), .svar .z⟩, fun _ ↦ True⟩
+     ⟨.circ (.svar .x) (.svar .y), .svar .z⟩, Set.univ⟩
   | .circSucLF =>
     ⟨[⟨.svar .x, .circ (.svar .y) (.svar .z)⟩],
-     ⟨.circ (.svar .x) (.star (.svar .z)), .svar .y⟩, fun _ ↦ True⟩
+     ⟨.circ (.svar .x) (.star (.svar .z)), .svar .y⟩, Set.univ⟩
   | .circSucLB =>
     ⟨[⟨.circ (.svar .x) (.star (.svar .z)), .svar .y⟩],
-     ⟨.svar .x, .circ (.svar .y) (.svar .z)⟩, fun _ ↦ True⟩
+     ⟨.svar .x, .circ (.svar .y) (.svar .z)⟩, Set.univ⟩
   | .circSucRF =>
     ⟨[⟨.svar .x, .circ (.svar .y) (.svar .z)⟩],
-     ⟨.circ (.star (.svar .y)) (.svar .x), .svar .z⟩, fun _ ↦ True⟩
+     ⟨.circ (.star (.svar .y)) (.svar .x), .svar .z⟩, Set.univ⟩
   | .circSucRB =>
     ⟨[⟨.circ (.star (.svar .y)) (.svar .x), .svar .z⟩],
-     ⟨.svar .x, .circ (.svar .y) (.svar .z)⟩, fun _ ↦ True⟩
-  | .wkL => ⟨[⟨.svar .x, .svar .z⟩], ⟨.circ (.svar .x) (.svar .y), .svar .z⟩, fun _ ↦ True⟩
+     ⟨.svar .x, .circ (.svar .y) (.svar .z)⟩, Set.univ⟩
+  | .wkL => ⟨[⟨.svar .x, .svar .z⟩], ⟨.circ (.svar .x) (.svar .y), .svar .z⟩, Set.univ⟩
   | .commL =>
     ⟨[⟨.circ (.svar .y) (.svar .x), .svar .z⟩],
-     ⟨.circ (.svar .x) (.svar .y), .svar .z⟩, fun _ ↦ True⟩
-  | .unitLI => ⟨[⟨.svar .x, .svar .y⟩], ⟨.circ .unit (.svar .x), .svar .y⟩, fun _ ↦ True⟩
-  | .unitLE => ⟨[⟨.circ .unit (.svar .x), .svar .y⟩], ⟨.svar .x, .svar .y⟩, fun _ ↦ True⟩
-  | .unitRI => ⟨[⟨.svar .x, .svar .y⟩], ⟨.svar .x, .circ (.svar .y) .unit⟩, fun _ ↦ True⟩
-  | .unitRE => ⟨[⟨.svar .x, .circ (.svar .y) .unit⟩], ⟨.svar .x, .svar .y⟩, fun _ ↦ True⟩
-  | .negL => ⟨[⟨.star (.fvar .a), .svar .x⟩], ⟨.fvar .c, .svar .x⟩, fun τ ↦ τ .c = .neg (τ .a)⟩
-  | .negR => ⟨[⟨.svar .x, .star (.fvar .a)⟩], ⟨.svar .x, .fvar .c⟩, fun τ ↦ τ .c = .neg (τ .a)⟩
+     ⟨.circ (.svar .x) (.svar .y), .svar .z⟩, Set.univ⟩
+  | .unitLI => ⟨[⟨.svar .x, .svar .y⟩], ⟨.circ .unit (.svar .x), .svar .y⟩, Set.univ⟩
+  | .unitLE => ⟨[⟨.circ .unit (.svar .x), .svar .y⟩], ⟨.svar .x, .svar .y⟩, Set.univ⟩
+  | .unitRI => ⟨[⟨.svar .x, .svar .y⟩], ⟨.svar .x, .circ (.svar .y) .unit⟩, Set.univ⟩
+  | .unitRE => ⟨[⟨.svar .x, .circ (.svar .y) .unit⟩], ⟨.svar .x, .svar .y⟩, Set.univ⟩
+  | .negL => ⟨[⟨.star (.fvar .a), .svar .x⟩], ⟨.fvar .c, .svar .x⟩, {τ | τ .c = .neg (τ .a)}⟩
+  | .negR => ⟨[⟨.svar .x, .star (.fvar .a)⟩], ⟨.svar .x, .fvar .c⟩, {τ | τ .c = .neg (τ .a)}⟩
   | .andL =>
     ⟨[⟨.circ (.fvar .a) (.fvar .b), .svar .x⟩], ⟨.fvar .c, .svar .x⟩,
-     fun τ ↦ τ .c = .and (τ .a) (τ .b)⟩
+     {τ | τ .c = .and (τ .a) (τ .b)}⟩
   | .andR =>
     ⟨[⟨.svar .x, .fvar .a⟩, ⟨.svar .y, .fvar .b⟩], ⟨.circ (.svar .x) (.svar .y), .fvar .c⟩,
-     fun τ ↦ τ .c = .and (τ .a) (τ .b)⟩
-  | .boxL => ⟨[⟨.fvar .a, .svar .x⟩], ⟨.fvar .c, .bullet (.svar .x)⟩, fun τ ↦ τ .c = .box (τ .a)⟩
-  | .boxR => ⟨[⟨.bullet (.svar .x), .fvar .a⟩], ⟨.svar .x, .fvar .c⟩, fun τ ↦ τ .c = .box (τ .a)⟩
+     {τ | τ .c = .and (τ .a) (τ .b)}⟩
+  | .boxL => ⟨[⟨.fvar .a, .svar .x⟩], ⟨.fvar .c, .bullet (.svar .x)⟩, {τ | τ .c = .box (τ .a)}⟩
+  | .boxR => ⟨[⟨.bullet (.svar .x), .fvar .a⟩], ⟨.svar .x, .fvar .c⟩, {τ | τ .c = .box (τ .a)}⟩
   | .pastDiaL =>
-    ⟨[⟨.bullet (.fvar .a), .svar .x⟩], ⟨.fvar .c, .svar .x⟩, fun τ ↦ τ .c = .pastDia (τ .a)⟩
+    ⟨[⟨.bullet (.fvar .a), .svar .x⟩], ⟨.fvar .c, .svar .x⟩, {τ | τ .c = .pastDia (τ .a)}⟩
   | .pastDiaR =>
-    ⟨[⟨.svar .x, .fvar .a⟩], ⟨.bullet (.svar .x), .fvar .c⟩, fun τ ↦ τ .c = .pastDia (τ .a)⟩
+    ⟨[⟨.svar .x, .fvar .a⟩], ⟨.bullet (.svar .x), .fvar .c⟩, {τ | τ .c = .pastDia (τ .a)}⟩
 
 /-- Concrete instantiation of `DisplayCalculus` for classical tense logic $\mathsf{D2(Kt)}$. -/
 def tenseDisplayCalculus (P : Type u) : DisplayCalculus (TenseFormula P) SV3 FV3 where
-  IsProperSub := TenseFormula.IsProperSub
+  properSubSet := {p | TenseFormula.IsProperSub p.1 p.2}
   wfProperSub := TenseFormula.wf_isProperSub
   rules := {r | ∃ tag : TenseRuleTag P, tenseRuleSchema tag = r}
 
@@ -474,28 +474,45 @@ theorem tenseDisplayCalculus_belnapConditions (P : Type u) :
     intro r hr τ hside p hp fv hfv
     obtain ⟨tag, rfl⟩ := hr
     cases tag with
-    | negL | negR | boxL | boxR | pastDiaL | pastDiaR =>
-      simp only [tenseRuleSchema, List.mem_singleton] at hp hside; subst hp
-      simp only [SeqPat.fvars_mk, StructPat.fvars_star, StructPat.fvars_bullet,
-        StructPat.fvars_fvar, StructPat.fvars_svar, List.append_nil, List.nil_append,
-        List.mem_singleton] at hfv; subst hfv
-      refine ⟨.c, by simp [tenseRuleSchema], DisplayCalculus.isSub_of_proper ?_⟩
-      simp [hside]
+    | negL | negR =>
+      simp only [tenseRuleSchema, List.mem_singleton] at hp; subst hp
+      have hside' : τ .c = .neg (τ .a) := hside
+      simp only [SeqPat.fvars_mk, StructPat.fvars_star, StructPat.fvars_fvar,
+        StructPat.fvars_svar, List.append_nil, List.nil_append, List.mem_singleton] at hfv
+      subst hfv
+      exact ⟨.c, by simp [tenseRuleSchema], DisplayCalculus.isSub_of_proper (by simp [hside'])⟩
+    | boxL | boxR =>
+      simp only [tenseRuleSchema, List.mem_singleton] at hp; subst hp
+      have hside' : τ .c = .box (τ .a) := hside
+      simp only [SeqPat.fvars_mk, StructPat.fvars_bullet, StructPat.fvars_fvar,
+        StructPat.fvars_svar, List.append_nil, List.nil_append, List.mem_singleton] at hfv
+      subst hfv
+      exact ⟨.c, by simp [tenseRuleSchema], DisplayCalculus.isSub_of_proper (by simp [hside'])⟩
+    | pastDiaL | pastDiaR =>
+      simp only [tenseRuleSchema, List.mem_singleton] at hp; subst hp
+      have hside' : τ .c = .pastDia (τ .a) := hside
+      simp only [SeqPat.fvars_mk, StructPat.fvars_bullet, StructPat.fvars_fvar,
+        StructPat.fvars_svar, List.append_nil, List.nil_append, List.mem_singleton] at hfv
+      subst hfv
+      exact ⟨.c, by simp [tenseRuleSchema], DisplayCalculus.isSub_of_proper (by simp [hside'])⟩
     | andL =>
-      simp only [tenseRuleSchema, List.mem_singleton] at hp hside; subst hp
+      simp only [tenseRuleSchema, List.mem_singleton] at hp; subst hp
+      have hside' : τ .c = .and (τ .a) (τ .b) := hside
       simp only [SeqPat.fvars_mk, StructPat.fvars_circ, StructPat.fvars_fvar,
         StructPat.fvars_svar, List.append_nil, List.mem_append, List.mem_singleton] at hfv
       rcases hfv with rfl | rfl <;>
         { refine ⟨.c, by simp [tenseRuleSchema], DisplayCalculus.isSub_of_proper ?_⟩
-          simp [hside]; omega }
+          simp [hside']; omega }
     | andR =>
-      simp only [tenseRuleSchema, List.mem_cons, List.not_mem_nil, or_false] at hp hside
+      simp only [tenseRuleSchema, List.mem_cons, List.not_mem_nil, or_false] at hp
+      have hside' : τ .c = .and (τ .a) (τ .b) := by
+        rcases hp with rfl | rfl <;> exact hside
       rcases hp with rfl | rfl <;>
         { simp only [SeqPat.fvars_mk, StructPat.fvars_svar, StructPat.fvars_fvar,
             List.nil_append, List.mem_singleton] at hfv
           subst hfv
           refine ⟨.c, by simp [tenseRuleSchema], DisplayCalculus.isSub_of_proper ?_⟩
-          simp [hside]; omega }
+          simp [hside']; omega }
     | idAtom _ => simp [tenseRuleSchema] at hp
     | _ =>
       simp only [tenseRuleSchema, List.mem_singleton] at hp

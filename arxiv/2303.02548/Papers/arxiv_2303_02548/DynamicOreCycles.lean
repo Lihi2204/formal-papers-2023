@@ -11,12 +11,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_02548.HamiltonianDynamic
+public import Papers.arxiv_2303_02548.Basic
 
+import Papers.arxiv_2303_02548.HamiltonianDynamic
+import Papers.arxiv_2303_02548.WalkLifting
 import Mathlib.Tactic.Abel
 
 /-!
-# Ore Theorem for Spanning $H$-Cycles (`theo:Dynamic Ore` (b))
+# Ore Theorem for Spanning $H$-Cycles (Theorem 9(b))
 
 This module proves part (b) of the dynamic Ore theorem of Galeana-Sánchez and Vilchis-Alfaro
 (`arXiv:2303.02548`): if every `auxGraph G H c u` is complete $k_u$-partite with `2 ≤ k_u`, at
@@ -34,8 +36,7 @@ Spanning $H$-path theorems and Dirac corollaries live in
 
 ## Source correspondence
 
-Corresponds to Section 3 (`theo:Dynamic Ore` (b)) of
-`main.tex` (`arXiv:2303.02548`, lines 283–315).
+Corresponds to Section 3 Theorem 9(b) (`main.tex:288-289`).
 
 ## Formalization Notes
 

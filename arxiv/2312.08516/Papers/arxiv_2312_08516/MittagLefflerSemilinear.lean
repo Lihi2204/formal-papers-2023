@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luigi Brugnano, Gianmarco Gurioli, Felice
    Iavernaro, "A shooting-Newton procedure for solving fractional terminal value problems",
-   arXiv:2312.08516v1, https://arxiv.org/abs/2312.08516, DOI:
+   arXiv:2312.08516v5, https://arxiv.org/abs/2312.08516, DOI:
    https://doi.org/10.1016/j.amc.2024.129164. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ Develops the scalar and matrix Mittag-Leffler fractional calculus identities, st
 the one-parameter Mittag-Leffler function $E_\alpha(x)$ across all $x \in \mathbb{R}$ for
 $0 < \alpha < 1$, quantitative truncation error bounds, and matrix/vector Mittag-Leffler
 variational and state propagators for the simplified semilinear shooting-Newton method in
-`arXiv:2312.08516v1` under standard Lean axioms.
+`arXiv:2312.08516v5` under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ variational and state propagators for the simplified semilinear shooting-Newton 
 
 ## Source correspondence
 
-- `ShootingNewton5.tex` (`arXiv:2312.08516v1`):
+- `ShootingNewton5.tex` (`arXiv:2312.08516v5`):
   - `\label{semilin}`, `\label{semi}`, `\label{hPhi}` (Section 3.3, lines 662–677):
     `summable_norm_matrixMittagLeffler_term`, `tendsto_matrixMittagLefflerPartial`,
     `hasSum_matrixMittagLefflerOne_apply`, `matrixMittagLefflerOne_smul_one`,

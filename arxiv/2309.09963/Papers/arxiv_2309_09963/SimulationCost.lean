@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuanqiang Zhao, Lei Zhang, Benchi Zhao, Xin
    Wang, "Power of quantum measurement in simulating unphysical operations", arXiv:2309.09963
-   (v1), https://arxiv.org/abs/2309.09963, DOI:
+   (v2), https://arxiv.org/abs/2309.09963, DOI:
    https://doi.org/10.1103/PhysRevResearch.7.013334. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -61,7 +61,7 @@ measurement in simulating unphysical operations"*, `arXiv:2309.09963` (`v1`), Ph
 
 ## Source correspondence
 
-Formalized from `manuscript.tex` (`arXiv:2309.09963v1`):
+Formalized from `manuscript.tex` (`arXiv:2309.09963v2`):
 - Simulation cost $\gamma_{\mathrm{TC}}$ (lines 167–170): `simulationCost`, `simulationCost_def`,
   `simulationCost_nonneg`, `simulationCost_le_of_eq_smul`.
 - Theorem 3 (`\label{theorem:diamond_norm}`, lines 187–198 & 334–371):

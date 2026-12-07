@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Du, Philip B. Zhang, "Enumerations of
    some pattern-avoiding Fishburn permutations", arXiv:2302.13767,
-   https://arxiv.org/abs/2302.13767v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2302.13767v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2302_13767.InsertionHelpers
 # Quadratic Enumerations of Fishburn Permutations Avoiding `321` and `1243` or `2134`
 
 Formalization of Subsections 2.1 and 2.2 of Yujie Du and Philip B. Zhang, *Enumerations of some
-pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v1`, staged in
+pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v3`, staged in
 `Fishburn.tex`), proved under standard Lean axioms:
 
 - **Subsection 2.1 (`F_n(321, 1243)`)**: Classifies `F_n^{(2)}(321, 1243)` by `π_1 = k` and `π_3`,
@@ -33,7 +33,7 @@ pattern-avoiding Fishburn permutations* (`arXiv:2302.13767v1`, staged in
 
 ## Source correspondence
 
-- `Fishburn.tex` (`arXiv:2302.13767v1`):
+- `Fishburn.tex` (`arXiv:2302.13767v3`):
   - Subsection 2.1:  (line 260) → `prop_1243_2`, `prop_1243_2_nat`;
      (line 241) → `thm_1243`, `thm_1243_nat`.
   - Subsection 2.2: Proposition (line 326) → `prop_2134_2`;

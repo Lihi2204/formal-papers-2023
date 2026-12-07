@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 Formalization of the affine and projective varieties $\mathscr{L}_n, \mathscr{S}_n \subseteq V_n$
 and $L_n, S_n \subseteq \mathbb{P}V_n$ from Section 4 (`\label{section4}`, lines 366--375) of Zhiqi
 Chen, Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
-(`arXiv:2301.13203v1`), together with the `BracketAlg μ` bridge to Section 2 and multiplication
+(`arXiv:2301.13203v3`), together with the `BracketAlg μ` bridge to Section 2 and multiplication
 derivation identities, proved in Lean with standard axioms.
 
 ## Main declarations

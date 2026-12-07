@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luigi Brugnano, Gianmarco Gurioli, Felice
    Iavernaro, "A shooting-Newton procedure for solving fractional terminal value problems",
-   arXiv:2312.08516v1, https://arxiv.org/abs/2312.08516, DOI:
+   arXiv:2312.08516v5, https://arxiv.org/abs/2312.08516, DOI:
    https://doi.org/10.1016/j.amc.2024.129164. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Papers.arxiv_2312_08516.QuasiPolynomialFHBVM
 
 Formalizes the $2\nu$-dimensional coupled semilinear fractional benchmark family and proves
 global well-posedness on $[0, 5]$ together with simultaneous multi-dimensional joint
-satisfiability of the continuous and discretized shooting-Newton theory for `arXiv:2312.08516v1`
+satisfiability of the continuous and discretized shooting-Newton theory for `arXiv:2312.08516v5`
 under standard Lean axioms:
 
 - Block skew-symmetric linear coupling matrix `example6LinearMat`, inverse-index diagonal scaling
@@ -64,7 +64,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `ShootingNewton5.tex` (`arXiv:2312.08516v1`):
+- `ShootingNewton5.tex` (`arXiv:2312.08516v5`):
   - Section 4.6, Example 6 (`\label{ex6}`, `\label{ex6y0}`, lines 869–896):
     `example6LinearMat`, `example6DiagInv`, `example6Nonlinear`, `example6Nonlinear_eq_diagInv`,
     `example6Field`, `example6Init`, `contDiff_example6Field`, `lipschitzWith_example6Field`,

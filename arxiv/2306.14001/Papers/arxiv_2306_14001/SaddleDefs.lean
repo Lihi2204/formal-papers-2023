@@ -21,7 +21,7 @@ import Mathlib.Topology.ContinuousMap.Bounded.Normed
 Formalization under standard Lean axioms of the foundational minimax definitions, standing
 assumptions `(A1)`–`(A4)`, duality-gap finiteness, and zero-gap non-existence example in Section 3
 ("Variational principle for saddle points", lines 196–248) of Detelina Kamburova, Rumen Marinov,
-and Nadia Zlateva, *Saddle points in completely regular topological spaces* (`arXiv:2306.14001v1`).
+and Nadia Zlateva, *Saddle points in completely regular topological spaces* (`arXiv:2306.14001v2`).
 
 For an extended-real-valued function $f : X \times Y \to [-\infty, +\infty]$ on topological spaces
 $X$ and $Y$, we define:
@@ -59,7 +59,7 @@ $X$ and $Y$, we define:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.14001v1`, Section 3,
+Anchored to `main.tex` (`arXiv:2306.14001v2`, Section 3,
 lines 196–248 and line 313):
 
 - Lines 197–212 (supinf and infsup solutions): `Papers.arxiv_2306_14001.IsSupInfSol`,

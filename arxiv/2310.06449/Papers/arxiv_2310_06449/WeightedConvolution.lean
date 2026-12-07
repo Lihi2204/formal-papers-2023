@@ -20,7 +20,7 @@ import TauCeti.Analysis.SpecialFunctions.JapaneseBracket.Basic
 # Weighted Fourier Banach Algebra and Japanese-Bracket Convolutions
 
 Forward-backward weighted $L^\infty(\mathbb{R}^2)$ Fourier algebra and Japanese-bracket convolution
-estimates on $\mathbb{R}^2$ for Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06449v1`).
+estimates on $\mathbb{R}^2$ for Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.06449v2`).
 
 ## Main declarations
 
@@ -30,12 +30,16 @@ estimates on $\mathbb{R}^2$ for Ghattassi, Masmoudi, and Pacherie (`arXiv:2310.0
   `weightedFourierNorm_freqConv_le`, `weightedFourierNorm_fourierHat_mul_le`,
   `weightedFourierNorm_five_freqConv_le`.
 
-## Source correspondence & errata
+## Source correspondence
 
-Corresponds to `PaperStabGMP.tex` (`arXiv:2310.06449v1`), Sections
-3.2, 3.3.3 (`1091-1098`), and 4.2 (`1367-1389`). In line
-1096, $\min(\varepsilon_1, \varepsilon_2)$ vanishes when $\varepsilon_2 = 0 < \varepsilon_1$;
-`fbSplitWeight_mul_le` uses $\varepsilon_1 + \varepsilon_2$ ($\varepsilon_1, \varepsilon_2 \ge 0$).
+Corresponds to `PaperStabGMP.tex` (`arXiv:2310.06449v2`), Sections
+3.2, 3.3.3 (`1091-1098`), and 4.2 (`1367-1389`).
+
+## Formalization Notes
+
+In line 1096, $\min(\varepsilon_1, \varepsilon_2)$ vanishes when
+$\varepsilon_2 = 0 < \varepsilon_1$; `fbSplitWeight_mul_le` uses $\varepsilon_1 + \varepsilon_2$
+($\varepsilon_1, \varepsilon_2 \ge 0$).
 -/
 
 public section

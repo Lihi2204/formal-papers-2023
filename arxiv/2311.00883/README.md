@@ -1,21 +1,23 @@
-# Domain Decomposition for Data-Driven Reduced Modeling of Large-Scale Systems (`arXiv:2311.00883v1`)
+# Domain Decomposition for Data-Driven Reduced Modeling of Large-Scale Systems (`arXiv:2311.00883v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical formulations, variational Operator Inference (OpInf)
 least-squares structure, overlapping partition-of-unity reconstruction, variable-scaling
-transformations, and reduced-dimension bounds of `arXiv:2311.00883v1`.
+transformations, and reduced-dimension bounds of `arXiv:2311.00883v2`.
 
 ## Formalization Notes
 
 The notes below record compiled-source mathematical statement discrepancies encountered while
 formalizing Ionuț-Gabriel Farcaș, Rayomand P. Gundevia, Ramakanth Munipalli, and Karen E. Willcox,
 *"Domain decomposition for data-driven reduced modeling of large-scale systems"*,
-`arXiv:2311.00883v1` (`arXiv:2311.00883v1`, submitted 2023-11-01; DOI `10.2514/1.J063715`).
+`arXiv:2311.00883v2` (`arXiv:2311.00883v2`, submitted 2023-11-01; DOI `10.2514/1.J063715`).
 
 ### 1. Reversed Strict Inequality Bounds in the Third Piecewise Branch of Eq. (9)
 
 - **Source location**: `DD_OpInf_final.tex`, Section 3.2.3
   (`Obtaining the full-domain solution using the domain-decomposed reduced solutions`), Eq. (9) (`\label{eq:DD_recon_func}`, lines 318–327 of
-  `arXiv:2311.00883v1`).
+  `arXiv:2311.00883v2`).
 - **Printed statement**: To smoothly combine overlapping degrees of freedom across three ordered
   subdomains $\Omega_1, \Omega_2, \Omega_3 \subset \mathbb{R}$ while keeping interior values in
   $[x^{(i)}_{\mathrm{left}}, x^{(i)}_{\mathrm{right}}]$ unchanged, Eq. (9) defines
@@ -83,7 +85,7 @@ formalizing Ionuț-Gabriel Farcaș, Rayomand P. Gundevia, Ramakanth Munipalli, a
 
 - **Source location**: `DD_OpInf_final.tex`, Section 4.3
   (`Results using domain-decomposed Operator Inference`,
-  lines 450–453 of `arXiv:2311.00883v1`, referencing lines 163–166 and Eqs. (4) and (8)).
+  lines 450–453 of `arXiv:2311.00883v2`, referencing lines 163–166 and Eqs. (4) and (8)).
 - **Printed statement**: Using $n_t = 375$ training snapshots, lines 450–453 state:
   - *"The maximum reduced dimension for a quadratic SD OpInf ROM is $r=24$. This value also
     represents the maximum reduced dimension for each sector in DD$-4$ OpInf with linear coupling
@@ -128,7 +130,7 @@ formalizing Ionuț-Gabriel Farcaș, Rayomand P. Gundevia, Ramakanth Munipalli, a
 - **Title**: *Domain decomposition for data-driven reduced modeling of large-scale systems*
 - **Author(s)**: Ionuț-Gabriel Farcaș, Rayomand P. Gundevia, Ramakanth Munipalli, Karen E. Willcox
 - **Copyright**: Copyright © 2023 Ionuț-Gabriel Farcaș, Rayomand P. Gundevia, Ramakanth Munipalli, Karen E. Willcox (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.00883 (`arXiv:2311.00883v1`, `arXiv:2311.00883v1`, submitted 2023-11-01); DOI: https://doi.org/10.2514/1.J063715; Published (`math.NA`, AIAA Journal, DOI `10.2514/1.J063715`)
+- **Source**: https://arxiv.org/abs/2311.00883 (`arXiv:2311.00883v2`, `arXiv:2311.00883v2`, submitted 2023-11-01); DOI: https://doi.org/10.2514/1.J063715; Published (`math.NA`, AIAA Journal, DOI `10.2514/1.J063715`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -139,7 +141,7 @@ All declarations in `Papers/arxiv_2311_00883/` and `Papers/arxiv_2311_00883.lean
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero
 imported external megatheorems, and zero conditional open-conjecture hypotheses.
 
-Because `arXiv:2311.00883v1` is a numerical analysis and scientific machine learning methodology
+Because `arXiv:2311.00883v2` is a numerical analysis and scientific machine learning methodology
 paper combining analytical reduced-order modeling formulations with supercomputer computational
 fluid dynamics benchmarks, this formalization covers the analytical, algebraic, variational, and
 geometric content across Sections 2–4:

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex J. Best, Christopher Birkbeck,
    Riccardo Brasca, Eric Rodriguez Boidi, "Fermat's Last Theorem for regular primes",
-   arXiv:2305.08955 (v1), https://arxiv.org/abs/2305.08955v1. Original paper copyright (c) 2023
+   arXiv:2305.08955 (v2), https://arxiv.org/abs/2305.08955v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
 
 This module formalizes the cyclotomic-field foundations and algebraic identities from Section 2
 and the unit-coercion preamble of Section 3 of Best, Birkbeck, Brasca, and Rodriguez Boidi,
-*Fermat's Last Theorem for regular primes* (`arXiv:2305.08955v1`):
+*Fermat's Last Theorem for regular primes* (`arXiv:2305.08955v2`):
 
 1. **Cyclotomic factorization of Fermat's sum of powers**:
    - `pow_sub_pow_eq_prod_sub_zeta_pow_mul`: for any positive $n$ and primitive $n$-th root of
@@ -70,7 +70,7 @@ and the unit-coercion preamble of Section 3 of Best, Birkbeck, Brasca, and Rodri
 
 ## Source correspondence
 
-Citing `main.tex` (`arXiv:2305.08955v1`):
+Citing `main.tex` (`arXiv:2305.08955v2`):
 
 - Section 2, display equation (lines 131–133):
   `pow_sub_pow_eq_prod_sub_zeta_pow_mul`, `pow_add_pow_eq_prod_add_zeta_pow_mul`,

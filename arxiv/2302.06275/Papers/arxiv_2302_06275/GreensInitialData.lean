@@ -31,21 +31,21 @@ Min-Gi Lee, *Random walk with heterogeneous sojourn time* (`arXiv:2302.06275v1`,
 - **Integrability and total probability mass**:
   `integrable_greensG`, `integral_greensG_zero_eq_one`.
 - **Dirac-delta initial convergence as `t → 0⁺`**:
-  `tendsto_integral_greensG_nhdsGT_zero` (`\eqref{GV}`),
+  `tendsto_integral_greensG_nhdsGT_zero` (`(5.1)`),
   `tendsto_integral_tau_mul_greensW_nhdsGT_zero`,
-  `tendsto_integral_greensW_nhdsGT_zero_of_ne` (`\eqref{5.2}` for `a ≠ 0`),
-  `tendsto_integral_greensW_zero_nhdsGT_zero` (`\eqref{w0}` for `a = 0`),
-  `tendsto_integral_greensGRescaled_nhdsGT_zero` (`\eqref{GVD}`).
+  `tendsto_integral_greensW_nhdsGT_zero_of_ne` (`(5.3)` for `a ≠ 0`),
+  `tendsto_integral_greensW_zero_nhdsGT_zero` (`(5.4)` for `a = 0`),
+  `tendsto_integral_greensGRescaled_nhdsGT_zero` (`(5.11)`).
 
 ## Source correspondence
 
 - `SojournTime_arxiv.tex` (Section 5, lines 630–784).
-- `\eqref{GV}` (`G(0, x; a) = δ_a(x)`): `tendsto_integral_greensG_nhdsGT_zero`.
-- `\eqref{5.2}` (`W(0, y; a) = γ(a) δ_a(y)` for `a ≠ 0`):
+- `(5.1)` (`G(0, x; a) = δ_a(x)`): `tendsto_integral_greensG_nhdsGT_zero`.
+- `(5.3)` (`W(0, y; a) = γ(a) δ_a(y)` for `a ≠ 0`):
   `tendsto_integral_greensW_nhdsGT_zero_of_ne`.
-- `\eqref{w0}` (`W(0, y; 0) = (√2 / 2) δ_0(y)`):
+- `(5.4)` (`W(0, y; 0) = (√2 / 2) δ_0(y)`):
   `tendsto_integral_greensW_zero_nhdsGT_zero`.
-- `\eqref{GVD}` (`G_D(0, x; a) = δ_a(x)`):
+- `(5.11)` (`G_D(0, x; a) = δ_a(x)`):
   `tendsto_integral_greensGRescaled_nhdsGT_zero`.
 
 ## Formalization Notes
@@ -440,7 +440,7 @@ private lemma tendsto_exp_neg_div_nhdsGT_zero {C : ℝ} (hC : 0 < C) :
   refine hneg.congr fun t ↦ ?_
   ring
 
-/-- **Dirac-delta initial convergence of `G(t, x; a)` (`\eqref{GV}`, line 634)**: for every
+/-- **Dirac-delta initial convergence of `G(t, x; a)` (`(5.1)`, line 634)**: for every
 source location `a : ℝ` and every compactly supported continuous test function `ψ ∈ C_c(ℝ)`,
 `∫ x, G(t, x; a) ψ(x) dx → ψ(a)` as `t → 0⁺`. -/
 theorem tendsto_integral_greensG_nhdsGT_zero (a : ℝ) {ψ : ℝ → ℝ}
@@ -1049,15 +1049,15 @@ theorem tendsto_integral_greensG_nhdsGT_zero (a : ℝ) {ψ : ℝ → ℝ}
     rw [zero_add, sub_zero] at hcomb
     exact hcomb.congr' (hsplit.mono fun _ h ↦ h.symm)
 
-/-- Weighted `τ`-form of the Dirac-delta initial convergence for `W(t, y; a)` (`\eqref{GV}`,
-`\eqref{5.2}`): `∫ y, τ(y) W(t, y; a) ψ(y) dy → ψ(a)` as `t → 0⁺` for every `a : ℝ`. -/
+/-- Weighted `τ`-form of the Dirac-delta initial convergence for `W(t, y; a)` (`(5.1)`,
+`(5.3)`): `∫ y, τ(y) W(t, y; a) ψ(y) dy → ψ(a)` as `t → 0⁺` for every `a : ℝ`. -/
 theorem tendsto_integral_tau_mul_greensW_nhdsGT_zero (a : ℝ) {ψ : ℝ → ℝ}
     (hψ_cont : Continuous ψ) (hψ_supp : HasCompactSupport ψ) :
     Tendsto (fun t ↦ ∫ y, tauSojourn y * greensW t y a * ψ y) (𝓝[>] 0) (𝓝 (ψ a)) := by
   simpa only [← greensG_def] using tendsto_integral_greensG_nhdsGT_zero a hψ_cont hψ_supp
 
 /-- **Dirac-delta initial convergence of `W(t, y; a)` away from the interface
-(`\eqref{5.2}`, line 648)**: for `a ≠ 0` and `ψ ∈ C_c(ℝ)`,
+(`(5.3)`, line 648)**: for `a ≠ 0` and `ψ ∈ C_c(ℝ)`,
 `∫ y, W(t, y; a) ψ(y) dy → γ(a) ψ(a)` as `t → 0⁺`. -/
 theorem tendsto_integral_greensW_nhdsGT_zero_of_ne {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ}
     (hψ_cont : Continuous ψ) (hψ_supp : HasCompactSupport ψ) :
@@ -1152,7 +1152,7 @@ theorem tendsto_integral_greensW_nhdsGT_zero_of_ne {a : ℝ} (ha : a ≠ 0) {ψ 
   rw [zero_add] at hsum
   exact hsum.congr fun t ↦ sub_add_cancel _ _
 
-/-- **Interface initial limit of `W(t, y; 0)` (`\eqref{w0}`)**: when the point source sits on the
+/-- **Interface initial limit of `W(t, y; 0)` (`(5.4)`)**: when the point source sits on the
 interface `a = 0`, `∫ y, W(t, y; 0) ψ(y) dy → (√2 / 2) ψ(0)` as `t → 0⁺` for every `ψ ∈ C_c(ℝ)`. -/
 theorem tendsto_integral_greensW_zero_nhdsGT_zero {ψ : ℝ → ℝ}
     (hψ_cont : Continuous ψ) (hψ_supp : HasCompactSupport ψ) :
@@ -1210,7 +1210,7 @@ theorem tendsto_integral_greensW_zero_nhdsGT_zero {ψ : ℝ → ℝ}
   exact hdct.congr' (hrew.mono fun _ h ↦ h.symm)
 
 /-- **Dirac-delta initial convergence for the rescaled Green's function `greensGRescaled`
-(`\eqref{GVD}`, line 781)**: for `D > 0`, `a : ℝ`, and `ψ ∈ C_c(ℝ)`,
+(`(5.11)`, line 781)**: for `D > 0`, `a : ℝ`, and `ψ ∈ C_c(ℝ)`,
 `∫ x, G_D(t, x; a) ψ(x) dx → ψ(a)` as `t → 0⁺`. -/
 theorem tendsto_integral_greensGRescaled_nhdsGT_zero {D : ℝ} (hD : 0 < D) (a : ℝ) {ψ : ℝ → ℝ}
     (hψ_cont : Continuous ψ) (hψ_supp : HasCompactSupport ψ) :

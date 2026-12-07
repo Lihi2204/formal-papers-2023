@@ -8,7 +8,9 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2303_15478.QuadraticBinomialSums
+public import Papers.arxiv_2303_15478.FloorGenerating
+
+import Papers.arxiv_2303_15478.QuadraticBinomialSums
 
 /-!
 # Shifted-Index Quadratic Floor Binomial Sums and $\mathbb{Q}(\sqrt{5})$ Evaluations
@@ -43,8 +45,8 @@ shifted-binomial evaluations in terms of Fibonacci and Lucas numbers.
 
 * `main.tex` (`arXiv:2303.15478v1`), Section 4:
   * Unweighted and alternating quadratic floor sums (lines 1083–1092).
-  * `\label{eq.f7u15am}`, special-value identities, parity-split `j ^ 2` sums, and `5 ^ j j ^ 2`
-    Fibonacci–Lucas evaluations (lines 1093–1147).
+  * Corollary 30 (Equation (34)), special-value identities, parity-split `j ^ 2` sums, and
+    `5 ^ j j ^ 2` Fibonacci–Lucas evaluations (lines 1093–1147).
 
 ## Formalization Notes
 

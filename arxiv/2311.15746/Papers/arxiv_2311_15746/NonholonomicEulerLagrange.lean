@@ -38,15 +38,15 @@ $\partial L / \partial \dot{q}^{m+j} = 0$.
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`,
-Section `\label{SecToHamilton}`):
-- `\eqref{EqEulerLagrange}`: `IsGeneralizedEulerLagrangeOn`, `IsRestrictedEulerLagrangeOn`,
+Section 2):
+- Proposition 2.1 (Eq. (2.6)): `IsGeneralizedEulerLagrangeOn`, `IsRestrictedEulerLagrangeOn`,
   repaired in `isLagrangeDalembertSolvedOn_iff_eqEulerLagrange` and
   `isLagrangeDalembertSolvedOn_iff_hamelEulerLagrange`.
 
 ## Formalization Notes
 
 In `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 2), the
-generalized Euler--Lagrange equivalence (`\eqref{EqEulerLagrange}`) omits the hypothesis that $L$
+generalized Euler--Lagrange equivalence (Proposition 2.1, Eq. (2.6)) omits the hypothesis that $L$
 is independent of the dependent velocities $\dot{q}^{m+j}$
 (i.e. $\partial L / \partial \dot{q}^{m+j} = 0$). Differentiating $P\langle X_i \rangle$ along
 a trajectory introduces the Hamel curvature term involving
@@ -57,9 +57,11 @@ $\forall x\, v\, t\, j,\; \partial L / \partial \dot{q}^{m+j} = 0$ is included
 unconditionally (`isLagrangeDalembertSolvedOn_iff_hamelEulerLagrange`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
+
+open PaperLib
 
 namespace Nonholonomic
 
@@ -77,12 +79,12 @@ def restrictedLagrangian {m k : ℕ} (L : (Fin (m + k) → ℝ) → (Fin (m + k)
 
 theorem restrictedLagrangian_def {m k : ℕ} (L : (Fin (m + k) → ℝ) → (Fin (m + k) → ℝ) → ℝ → ℝ)
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (q : Fin (m + k) → ℝ) (vD : Fin m → ℝ)
-    (t : ℝ) : restrictedLagrangian L f q vD t = L q (distVelocity f q vD) t := rfl
+    (t : ℝ) : restrictedLagrangian L f q vD t = L q (distVelocity f q vD) t := by rfl
 
 @[simp, grind =] theorem restrictedLagrangian_apply {m k : ℕ}
     (L : (Fin (m + k) → ℝ) → (Fin (m + k) → ℝ) → ℝ → ℝ)
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (q : Fin (m + k) → ℝ) (vD : Fin m → ℝ)
-    (t : ℝ) : restrictedLagrangian L f q vD t = L q (distVelocity f q vD) t := rfl
+    (t : ℝ) : restrictedLagrangian L f q vD t = L q (distVelocity f q vD) t := by rfl
 
 /-- Fréchet derivative of `distVelocity f q` with respect to independent velocity components. -/
 theorem hasFDerivAt_distVelocity {m k : ℕ}
@@ -109,7 +111,7 @@ theorem partialDeriv_restrictedLagrangian {m k : ℕ}
     sum_apply, ContinuousLinearMap.smulRight_apply, Pi.single_apply, eq_comm,
     momentumForm_eq_fderiv] using congrArg (fun M ↦ M (Pi.single i (1 : ℝ))) hcomp
 
-/-- Unqualified generalized Euler--Lagrange equations (`\eqref{EqEulerLagrange}`), with $X_i L$
+/-- Unqualified generalized Euler--Lagrange equations (Proposition 2.1, Eq. (2.6)), with $X_i L$
 evaluated at fixed full velocity `deriv q t`. -/
 def IsGeneralizedEulerLagrangeOn {m k : ℕ} (L : (Fin (m + k) → ℝ) → (Fin (m + k) → ℝ) → ℝ → ℝ)
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (q : ℝ → Fin (m + k) → ℝ) (s : Set ℝ) : Prop :=
@@ -123,17 +125,17 @@ theorem isGeneralizedEulerLagrangeOn_def {m k : ℕ}
     IsGeneralizedEulerLagrangeOn L f q s =
       (∀ t ∈ s, DifferentiableAt ℝ q t ∧ IsConstrainedVelocity f (q t) (deriv q t) ∧
         ∀ i : Fin m, HasDerivAt (fun τ ↦ momentumForm L (q τ) (deriv q τ) τ (frameVector f i (q τ)))
-          (frameDeriv f (fun x ↦ L x (deriv q t) t) (q t) i) t) := rfl
+          (frameDeriv f (fun x ↦ L x (deriv q t) t) (q t) i) t) := by rfl
 
-@[simp, grind =] theorem isGeneralizedEulerLagrangeOn_iff {m k : ℕ}
+@[grind =] theorem isGeneralizedEulerLagrangeOn_iff {m k : ℕ}
     (L : (Fin (m + k) → ℝ) → (Fin (m + k) → ℝ) → ℝ → ℝ)
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (q : ℝ → Fin (m + k) → ℝ) (s : Set ℝ) :
     IsGeneralizedEulerLagrangeOn L f q s ↔
       ∀ t ∈ s, DifferentiableAt ℝ q t ∧ IsConstrainedVelocity f (q t) (deriv q t) ∧
         ∀ i : Fin m, HasDerivAt (fun τ ↦ momentumForm L (q τ) (deriv q τ) τ (frameVector f i (q τ)))
-          (frameDeriv f (fun x ↦ L x (deriv q t) t) (q t) i) t := Iff.rfl
+          (frameDeriv f (fun x ↦ L x (deriv q t) t) (q t) i) t := by rfl
 
-/-- Restricted-Lagrangian reading of `\eqref{EqEulerLagrange}`, with $X_i (L|_{\mathcal{D}})$
+/-- Restricted-Lagrangian reading of Proposition 2.1 (Eq. (2.6)), with $X_i (L|_{\mathcal{D}})$
 evaluated at fixed independent velocities `deriv q t ∘ Fin.castAdd k`. -/
 def IsRestrictedEulerLagrangeOn {m k : ℕ} (L : (Fin (m + k) → ℝ) → (Fin (m + k) → ℝ) → ℝ → ℝ)
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (q : ℝ → Fin (m + k) → ℝ) (s : Set ℝ) : Prop :=
@@ -150,9 +152,9 @@ theorem isRestrictedEulerLagrangeOn_def {m k : ℕ}
         ∀ i : Fin m, HasDerivAt (fun τ ↦ momentumForm L (q τ) (deriv q τ) τ (frameVector f i (q τ)))
           (frameDeriv f (fun x ↦
             restrictedLagrangian L f x (fun r ↦ deriv q t (Fin.castAdd k r)) t) (q t) i) t) :=
-  rfl
+  by rfl
 
-@[simp, grind =] theorem isRestrictedEulerLagrangeOn_iff {m k : ℕ}
+@[grind =] theorem isRestrictedEulerLagrangeOn_iff {m k : ℕ}
     (L : (Fin (m + k) → ℝ) → (Fin (m + k) → ℝ) → ℝ → ℝ)
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (q : ℝ → Fin (m + k) → ℝ) (s : Set ℝ) :
     IsRestrictedEulerLagrangeOn L f q s ↔
@@ -160,7 +162,7 @@ theorem isRestrictedEulerLagrangeOn_def {m k : ℕ}
         ∀ i : Fin m, HasDerivAt (fun τ ↦ momentumForm L (q τ) (deriv q τ) τ (frameVector f i (q τ)))
           (frameDeriv f (fun x ↦
             restrictedLagrangian L f x (fun r ↦ deriv q t (Fin.castAdd k r)) t) (q t) i) t :=
-  Iff.rfl
+  by rfl
 
 private lemma hasDerivAt_f_dep_sum {m k : ℕ}
     {L : (Fin (m + k) → ℝ) → (Fin (m + k) → ℝ) → ℝ → ℝ}
@@ -271,7 +273,7 @@ theorem isLagrangeDalembertSolvedOn_iff_hamelEulerLagrange {m k : ℕ}
           ∑ j : Fin k, lam t j * f (q t) j i := by rw [← hamel_sum_cancel (lam := lam)]; ring
     rwa [hfn, hrhs] at hdiff
 
-/-- Repaired generalized Euler--Lagrange equivalence (`\eqref{EqEulerLagrange}`): when
+/-- Repaired generalized Euler--Lagrange equivalence (Proposition 2.1, Eq. (2.6)): when
 $\partial L / \partial \dot{q}^{m+j} = 0$, solved Lagrange--d'Alembert equations are equivalent to
 `IsGeneralizedEulerLagrangeOn`. -/
 theorem isLagrangeDalembertSolvedOn_iff_eqEulerLagrange {m k : ℕ}

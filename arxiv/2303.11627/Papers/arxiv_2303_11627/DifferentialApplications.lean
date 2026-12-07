@@ -26,7 +26,7 @@ axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 1. **Connected 1D Dirichlet Sturm–Liouville (`main.tex` lines 660--671, `μ = 2`, `ξ = 1/2`)**:
    explicit differential operator `sturmLiouvilleRawOp a₀` (`-u'' + a₀ u`) on the smooth core
-   `M_SL ⊆ L²(0, π)`, wired through `dirichletSinBasis` to `(H1)`/`(H2)`, `sectorialFormInv`
+   `MSL ⊆ L²(0, π)`, wired through `dirichletSinBasis` to `(H1)`/`(H2)`, `sectorialFormInv`
    (`MemSchattenStar (1/2)` for `-u''`), and—for the shifted operator `-u'' + 16u` whose spectrum
    exceeds $e^e$ (whereas `phiFun (1/2) κ 1 = 0`)—directly to `theorem3_abelLidskii_with_gaps`
    (`sturmLiouville_subtle_theorem3` and `sturmLiouville_subtle_theorem3_concrete`).
@@ -256,27 +256,27 @@ section SturmLiouvilleFull
 
 /-- Smooth boundary-vanishing dense core $\mathfrak{M}_{\mathrm{SL}} = \mathrm{span}\{e_n\}
 \subseteq L^2(0, \pi)$ for the Dirichlet Sturm–Liouville problem (`main.tex` lines 661–671). -/
-noncomputable def M_SL : Submodule ℂ H_SL :=
+noncomputable def MSL : Submodule ℂ HSL :=
   Submodule.span ℂ (Set.range dirichletSinLp)
 
-private theorem M_SL_eq_span_basis :
-    M_SL = Submodule.span ℂ (Set.range dirichletSinBasis) := by
-  unfold M_SL; rw [coe_dirichletSinBasis]
+private theorem MSL_eq_span_basis :
+    MSL = Submodule.span ℂ (Set.range dirichletSinBasis) := by
+  unfold MSL; rw [coe_dirichletSinBasis]
 
-/-- Density of `M_SL` in $L^2(0, \pi)$. -/
-theorem dense_M_SL : Dense (M_SL : Set H_SL) := by
-  rw [M_SL_eq_span_basis]; exact sl_dense_span_hilbertBasis dirichletSinBasis
+/-- Density of `MSL` in $L^2(0, \pi)$. -/
+theorem dense_M_SL : Dense (MSL : Set HSL) := by
+  rw [MSL_eq_span_basis]; exact sl_dense_span_hilbertBasis dirichletSinBasis
 
 /-- Canonical smooth representative of $f \in \mathfrak{M}_{\mathrm{SL}}$ on $\mathbb{R}$. -/
-noncomputable def slSmoothRep (f : M_SL) (x : ℝ) : ℂ :=
+noncomputable def slSmoothRep (f : MSL) (x : ℝ) : ℂ :=
   ∑' k : ℕ, ⟪dirichletSinBasis k, f.1⟫_ℂ * dirichletSin k x
 
-private theorem slSmoothRep_finSupport (f : M_SL) :
+private theorem slSmoothRep_finSupport (f : MSL) :
     (Function.support (fun k : ℕ ↦ ⟪dirichletSinBasis k, f.1⟫_ℂ)).Finite :=
   sl_span_coeff_support_finite dirichletSinBasis dirichletSinBasis.orthonormal
-    (M_SL_eq_span_basis ▸ f.2)
+    (MSL_eq_span_basis ▸ f.2)
 
-private theorem slSmoothRep_eq_finset_sum (f : M_SL) :
+private theorem slSmoothRep_eq_finset_sum (f : MSL) :
     slSmoothRep f = fun x ↦
       ∑ k ∈ (slSmoothRep_finSupport f).toFinset,
         ⟪dirichletSinBasis k, f.1⟫_ℂ * dirichletSin k x := funext fun x ↦ by
@@ -306,7 +306,7 @@ private theorem sl_deriv_dirichletSin_hasDerivAt (m : ℕ) (t : ℝ) :
     (Real.sqrt (2 / Real.pi) * (m + 1 : ℝ))).ofReal_comp
   refine hr.congr_deriv ?_; rw [dirichletSin_def, sturmLiouvilleEig_def]; push_cast; ring
 
-private theorem sl_neg_deriv_deriv_smoothRep (f : M_SL) (x : ℝ) :
+private theorem sl_neg_deriv_deriv_smoothRep (f : MSL) (x : ℝ) :
     -deriv (deriv (slSmoothRep f)) x =
       ∑ k ∈ (slSmoothRep_finSupport f).toFinset,
         ((sturmLiouvilleEig k : ℝ) : ℂ) * ⟪dirichletSinBasis k, f.1⟫_ℂ * dirichletSin k x := by
@@ -328,7 +328,7 @@ private theorem sl_neg_deriv_deriv_smoothRep (f : M_SL) (x : ℝ) :
   rw [hd2.deriv, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun k _ ↦ by ring
 
-private theorem slSmoothRep_differentiableAt (f : M_SL) (x : ℝ) :
+private theorem slSmoothRep_differentiableAt (f : MSL) (x : ℝ) :
     DifferentiableAt ℝ (slSmoothRep f) x ∧
       DifferentiableAt ℝ (deriv (slSmoothRep f)) x := by
   let s := (slSmoothRep_finSupport f).toFinset
@@ -365,7 +365,7 @@ private theorem memLp_dirichletSin' (m : ℕ) :
     abs_of_nonneg (Real.sqrt_nonneg _)]
   exact mul_le_of_le_one_right (Real.sqrt_nonneg _) (Real.abs_sin_le_one _)
 
-private theorem memLp_slRawFun (a₀ : ℝ) (f : M_SL) :
+private theorem memLp_slRawFun (a₀ : ℝ) (f : MSL) :
     MemLp (fun x ↦ -deriv (deriv (slSmoothRep f)) x + (a₀ : ℂ) * slSmoothRep f x) 2
       (volume.restrict (Ioo (0 : ℝ) Real.pi)) := by
   have heq : (fun x ↦ -deriv (deriv (slSmoothRep f)) x + (a₀ : ℂ) * slSmoothRep f x) =
@@ -378,9 +378,9 @@ private theorem memLp_slRawFun (a₀ : ℝ) (f : M_SL) :
   rw [heq]
   exact MeasureTheory.memLp_finsetSum _ fun k _ ↦ (memLp_dirichletSin' k).const_mul _
 
-/-- Differential Sturm–Liouville operator $(L_{a_0} u)(x) = -u''(x) + a_0 u(x)$ on `M_SL`
+/-- Differential Sturm–Liouville operator $(L_{a_0} u)(x) = -u''(x) + a_0 u(x)$ on `MSL`
 (`main.tex` line 662 corresponds to `a₀ = 0`). -/
-noncomputable def sturmLiouvilleRawOp (a₀ : ℝ) : M_SL →ₗ[ℂ] H_SL where
+noncomputable def sturmLiouvilleRawOp (a₀ : ℝ) : MSL →ₗ[ℂ] HSL where
   toFun f := (memLp_slRawFun a₀ f).toLp _
   map_add' f g := by
     have hadd_fn : slSmoothRep (f + g) = slSmoothRep f + slSmoothRep g := funext fun x ↦ by
@@ -389,7 +389,7 @@ noncomputable def sturmLiouvilleRawOp (a₀ : ℝ) : M_SL →ₗ[ℂ] H_SL where
       dsimp only
       let S := (slSmoothRep_finSupport (f + g)).toFinset ∪
         (slSmoothRep_finSupport f).toFinset ∪ (slSmoothRep_finSupport g).toFinset
-      have hsub (h : M_SL) (hs : (slSmoothRep_finSupport h).toFinset ⊆ S) :
+      have hsub (h : MSL) (hs : (slSmoothRep_finSupport h).toFinset ⊆ S) :
           ∑ k ∈ (slSmoothRep_finSupport h).toFinset,
             ⟪dirichletSinBasis k, h.1⟫_ℂ * dirichletSin k x =
           ∑ k ∈ S, ⟪dirichletSinBasis k, h.1⟫_ℂ * dirichletSin k x :=
@@ -449,13 +449,13 @@ noncomputable def sturmLiouvilleRawOp (a₀ : ℝ) : M_SL →ₗ[ℂ] H_SL where
     rw [h1, hd2_smul x, h2, Pi.smul_apply, smul_eq_mul, h3]
 
 /-- A.e. differential formula `(sturmLiouvilleRawOp a₀ f) x = -f''(x) + a₀ f(x)`. -/
-theorem sturmLiouvilleRawOp_ae_eq (a₀ : ℝ) (f : M_SL) :
+theorem sturmLiouvilleRawOp_ae_eq (a₀ : ℝ) (f : MSL) :
     (sturmLiouvilleRawOp a₀ f : ℝ → ℂ) =ᵐ[volume.restrict (Ioo (0 : ℝ) Real.pi)]
       fun x ↦ -deriv (deriv (slSmoothRep f)) x + (a₀ : ℂ) * slSmoothRep f x :=
   MemLp.coeFn_toLp (memLp_slRawFun a₀ f)
 
 private theorem sum_smul_dirichletSin_coeFn (s : Finset ℕ) (c : ℕ → ℂ) :
-    ((∑ j ∈ s, c j • dirichletSinBasis j : H_SL) : ℝ → ℂ) =ᵐ[
+    ((∑ j ∈ s, c j • dirichletSinBasis j : HSL) : ℝ → ℂ) =ᵐ[
       volume.restrict (Ioo (0 : ℝ) Real.pi)] fun x ↦
         ∑ j ∈ s, c j * dirichletSin j x := by
   induction s using Finset.induction_on with
@@ -473,7 +473,7 @@ private theorem sum_smul_dirichletSin_coeFn (s : Finset ℕ) (c : ℕ → ℂ) :
     rw [hadd, Pi.add_apply, hsmul, Pi.smul_apply, smul_eq_mul, hbasis, hx, Finset.sum_insert hj]
 
 /-- Spectral inner product identity `⟪e_k, L_{a₀} f⟫ = (λ_k + a₀) ⟪e_k, f⟫`. -/
-theorem sturmLiouvilleRawOp_repr (a₀ : ℝ) (f : M_SL) (k : ℕ) :
+theorem sturmLiouvilleRawOp_repr (a₀ : ℝ) (f : MSL) (k : ℕ) :
     ⟪dirichletSinBasis k, sturmLiouvilleRawOp a₀ f⟫_ℂ =
       ((sturmLiouvilleEig k + a₀ : ℝ) : ℂ) * ⟪dirichletSinBasis k, f.1⟫_ℂ := by
   let s := (slSmoothRep_finSupport f).toFinset
@@ -506,7 +506,7 @@ theorem sturmLiouvilleRawOp_repr (a₀ : ℝ) (f : M_SL) (k : ℕ) :
       by_contra h; exact hk ((slSmoothRep_finSupport f).mem_toFinset.mpr h)
     rw [h0, mul_zero]
 
-private theorem sturmLiouvilleRawOp_basis (a₀ : ℝ) (k : ℕ) (hk : dirichletSinBasis k ∈ M_SL) :
+private theorem sturmLiouvilleRawOp_basis (a₀ : ℝ) (k : ℕ) (hk : dirichletSinBasis k ∈ MSL) :
     sturmLiouvilleRawOp a₀ ⟨dirichletSinBasis k, hk⟩ =
       ((sturmLiouvilleEig k + a₀ : ℝ) : ℂ) • dirichletSinBasis k := by
   refine dirichletSinBasis.repr.injective ?_
@@ -537,25 +537,25 @@ private theorem slUnshiftedLam_props :
       (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
 
 /-- Compact embedding $\mathfrak{H}_+ \subset\subset L^2(0, \pi)$ for $L u = -u''$. -/
-noncomputable def slEmbedOp : H_SL →L[ℂ] H_SL :=
+noncomputable def slEmbedOp : HSL →L[ℂ] HSL :=
   dirichletSinBasis.repr.symm.toLinearIsometry.toContinuousLinearMap ∘L
     diagWeightOp slUnshiftedLam slUnshiftedLam_props.2.2 ∘L
     dirichletSinBasis.repr.toLinearIsometry.toContinuousLinearMap
 
-private theorem slEmbedOp_mem (f : M_SL) : slEmbedOp f.1 ∈ M_SL := by
+private theorem slEmbedOp_mem (f : MSL) : slEmbedOp f.1 ∈ MSL := by
   have hmem : slEmbedOp f.1 ∈ Submodule.span ℂ (Set.range dirichletSinBasis) := by
     rw [sl_mem_span_range_basis_iff_finSupp]
     have hf_fin := (sl_mem_span_range_basis_iff_finSupp dirichletSinBasis f.1).mp
-      ((SetLike.ext_iff.mp M_SL_eq_span_basis f.1).mp f.2)
+      ((SetLike.ext_iff.mp MSL_eq_span_basis f.1).mp f.2)
     rw [mem_finSuppSubmodule_iff] at hf_fin ⊢
     refine hf_fin.subset fun k hk ↦ ?_
     simp only [Function.mem_support, ne_eq] at hk ⊢
     intro hfk; apply hk
     rw [slEmbedOp]; simp [diagWeightOp_apply, hfk]
-  exact (SetLike.ext_iff.mp M_SL_eq_span_basis _).mpr hmem
+  exact (SetLike.ext_iff.mp MSL_eq_span_basis _).mpr hmem
 
-/-- Transported Dirichlet Sturm–Liouville operator $L u = -u''$ on `M_SL →ₗ[ℂ] H_SL`. -/
-noncomputable def slFormOp : M_SL →ₗ[ℂ] H_SL where
+/-- Transported Dirichlet Sturm–Liouville operator $L u = -u''$ on `MSL →ₗ[ℂ] HSL`. -/
+noncomputable def slFormOp : MSL →ₗ[ℂ] HSL where
   toFun f := sturmLiouvilleRawOp 0 ⟨slEmbedOp f.1, slEmbedOp_mem f⟩
   map_add' f g := by
     have h := (sturmLiouvilleRawOp 0).map_add
@@ -571,7 +571,7 @@ theorem sl_satisfies_H1_H2 :
   have hp := slUnshiftedLam_props
   refine ⟨sl_isCompactEmbedding_conj dirichletSinBasis hp.2.1 hp.2.2,
     sl_satisfiesH2_of_repr_diag dirichletSinBasis le_rfl Real.pi_div_two_pos hp.1 hp.2.1 hp.2.2 rfl
-      M_SL_eq_span_basis slFormOp fun f ↦ ?_⟩
+      MSL_eq_span_basis slFormOp fun f ↦ ?_⟩
   ext k; rw [dirichletSinBasis.repr_apply_apply]
   change ⟪dirichletSinBasis k, sturmLiouvilleRawOp 0 ⟨slEmbedOp f.1, slEmbedOp_mem f⟩⟫_ℂ =
     diagWeightedOp slUnshiftedLam ⟨dirichletSinBasis.repr f.1, _⟩ k
@@ -852,31 +852,31 @@ private theorem slSubtleEig_props {κ : ℝ} (hκ : 0 < κ) :
   exact ⟨hpos, hsec, hstrict, htend, hasymp⟩
 
 /-- Compact embedding for the subtle symbol `φ(L₁₆)` of `-u'' + 16 u` (`0 < κ`). -/
-noncomputable def slSubtleEmbed (κ : ℝ) (hκ : 0 < κ) : H_SL →L[ℂ] H_SL :=
+noncomputable def slSubtleEmbed (κ : ℝ) (hκ : 0 < κ) : HSL →L[ℂ] HSL :=
   dirichletSinBasis.repr.symm.toLinearIsometry.toContinuousLinearMap ∘L
     diagWeightOp (slSubtleEig κ) (slSubtleEig_props hκ).2.2.2.1 ∘L
     dirichletSinBasis.repr.toLinearIsometry.toContinuousLinearMap
 
-private theorem slSubtleEmbed_mem (κ : ℝ) (hκ : 0 < κ) (f : M_SL) :
-    slSubtleEmbed κ hκ f.1 ∈ M_SL := by
+private theorem slSubtleEmbed_mem (κ : ℝ) (hκ : 0 < κ) (f : MSL) :
+    slSubtleEmbed κ hκ f.1 ∈ MSL := by
   have hmem : slSubtleEmbed κ hκ f.1 ∈ Submodule.span ℂ (Set.range dirichletSinBasis) := by
     rw [sl_mem_span_range_basis_iff_finSupp]
     have hf_fin := (sl_mem_span_range_basis_iff_finSupp dirichletSinBasis f.1).mp
-      ((SetLike.ext_iff.mp M_SL_eq_span_basis f.1).mp f.2)
+      ((SetLike.ext_iff.mp MSL_eq_span_basis f.1).mp f.2)
     rw [mem_finSuppSubmodule_iff] at hf_fin ⊢
     refine hf_fin.subset fun k hk ↦ ?_
     simp only [Function.mem_support, ne_eq] at hk ⊢
     intro hfk; apply hk
     rw [slSubtleEmbed]; simp [diagWeightOp_apply, hfk]
-  exact (SetLike.ext_iff.mp M_SL_eq_span_basis _).mpr hmem
+  exact (SetLike.ext_iff.mp MSL_eq_span_basis _).mpr hmem
 
-private theorem sl_mem_finSupp (f : M_SL) :
+private theorem sl_mem_finSupp (f : MSL) :
     dirichletSinBasis.repr f.1 ∈ finSuppSubmodule :=
   (sl_mem_span_range_basis_iff_finSupp dirichletSinBasis f.1).mp
-    ((SetLike.ext_iff.mp M_SL_eq_span_basis f.1).mp f.2)
+    ((SetLike.ext_iff.mp MSL_eq_span_basis f.1).mp f.2)
 
-/-- Functional-calculus operator $\varphi(-u'' + 16 u)$ acting on `M_SL →ₗ[ℂ] H_SL`. -/
-noncomputable def slSubtleFormOp (κ : ℝ) (_hκ : 0 < κ) : M_SL →ₗ[ℂ] H_SL where
+/-- Functional-calculus operator $\varphi(-u'' + 16 u)$ acting on `MSL →ₗ[ℂ] HSL`. -/
+noncomputable def slSubtleFormOp (κ : ℝ) (_hκ : 0 < κ) : MSL →ₗ[ℂ] HSL where
   toFun f := dirichletSinBasis.repr.symm
     (diagWeightedOp (slSubtleEig κ) ⟨dirichletSinBasis.repr f.1, sl_mem_finSupp f⟩)
   map_add' f g := by
@@ -900,11 +900,11 @@ theorem slSubtle_satisfies_H1_H2 {κ : ℝ} (hκ : 0 < κ) :
     lt_of_lt_of_le (hp.1 n) ((le_abs_self _).trans (Complex.abs_re_le_norm _))
   refine ⟨sl_isCompactEmbedding_conj dirichletSinBasis hpos_norm hp.2.2.2.1,
     sl_satisfiesH2_of_repr_diag dirichletSinBasis le_rfl Real.pi_div_two_pos hp.2.1 hpos_norm
-      hp.2.2.2.1 rfl M_SL_eq_span_basis (slSubtleFormOp κ hκ) fun f ↦ ?_⟩
+      hp.2.2.2.1 rfl MSL_eq_span_basis (slSubtleFormOp κ hκ) fun f ↦ ?_⟩
   change dirichletSinBasis.repr (dirichletSinBasis.repr.symm _) = _
   rw [dirichletSinBasis.repr.apply_symm_apply]
 
-/-- **Connected 1D Dirichlet Sturm–Liouville Theorem 3 (`main.tex` lines 660–671 & `\label{T3}`)**:
+/-- **Connected 1D Dirichlet Sturm–Liouville Theorem 3 (`main.tex` lines 660–671 & Theorem 3)**:
 for every $0 < \kappa < 1$ such that $\alpha = 1/\kappa \notin \mathbb{N}$, the shifted Dirichlet
 Sturm–Liouville operator $L_{16} u = -u'' + 16 u$ satisfies $L_{16} e_n = \lambda_n e_n$ with
 $\lambda_n = (n + 1)^2 + 16 > e^e$, and the form-theoretic inverse $B_{\mathrm{SL}} =
@@ -916,7 +916,7 @@ theorem sturmLiouville_subtle_theorem3 {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1
     (hα_nonint : ∀ k : ℕ, 1 / κ ≠ (k : ℝ)) :
     let hH2 := (slSubtle_satisfies_H1_H2 hκ0).2
     let B_SL := sectorialFormInv (slSubtleEmbed κ hκ0) dense_M_SL (slSubtleFormOp κ hκ0) hH2
-    (∀ (n : ℕ) (hn : dirichletSinBasis n ∈ M_SL),
+    (∀ (n : ℕ) (hn : dirichletSinBasis n ∈ MSL),
       sturmLiouvilleRawOp 16 ⟨dirichletSinBasis n, hn⟩ =
         (slShiftedEig n : ℂ) • dirichletSinBasis n) ∧
     IsCompactOperator B_SL ∧
@@ -952,13 +952,13 @@ theorem sturmLiouville_subtle_theorem3 {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1
         lp.single_apply]
       by_cases hkn : k = n <;> simp [hkn]
     rw [hdiag, map_smul, dirichletSinBasis.repr_symm_single]
-  have hL_b : ∀ (n : ℕ) (hn : dirichletSinBasis n ∈ M_SL),
+  have hL_b : ∀ (n : ℕ) (hn : dirichletSinBasis n ∈ MSL),
       slSubtleFormOp κ hκ0 ⟨dirichletSinBasis n, hn⟩ =
         (slSubtleEig κ n * ((‖slSubtleEig κ n‖ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ)) •
           dirichletSinBasis n := fun n hn ↦ by
     let b₀ : finSuppSubmodule := ⟨dirichletSinBasis.repr (dirichletSinBasis n),
       (sl_mem_span_range_basis_iff_finSupp dirichletSinBasis _).mp
-        ((SetLike.ext_iff.mp M_SL_eq_span_basis _).mp hn)⟩
+        ((SetLike.ext_iff.mp MSL_eq_span_basis _).mp hn)⟩
     change dirichletSinBasis.repr.symm (diagWeightedOp (slSubtleEig κ) b₀) = _
     have hdiag : diagWeightedOp (slSubtleEig κ) b₀ =
         (slSubtleEig κ n * ((‖slSubtleEig κ n‖ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ)) •
@@ -988,7 +988,7 @@ theorem sturmLiouville_subtle_theorem3 {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1
   have hB_eq : B_SL =
       dirichletSinBasis.repr.symm.toLinearIsometry.toContinuousLinearMap ∘L D ∘L
         dirichletSinBasis.repr.toLinearIsometry.toContinuousLinearMap :=
-    sl_sectorialFormInv_diag_conj dirichletSinBasis M_SL_eq_span_basis dense_M_SL hH2
+    sl_sectorialFormInv_diag_conj dirichletSinBasis MSL_eq_span_basis dense_M_SL hH2
       hι_b hL_b hpos_norm D hD_b
   have hB_sv : ∀ n : ℕ, (B_SL.singularValue n : ℝ) = ((slSubtleEig κ n).re)⁻¹ := fun n ↦ by
     rw [hB_eq, ContinuousLinearMap.singularValue_comp_linearIsometryEquiv D

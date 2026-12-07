@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaosong Liu, "Fisher zeros and critical
-   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414,
+   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414v2,
    https://arxiv.org/abs/2312.05414. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,14 +21,14 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 /-!
 # Section 5 (Part II): Dynamical Performance of the Inverse Branch
 
-Formalization of the second half of Section 5 (Lemma 5.4 and Theorem 5.1) of Shaosong Liu,
+Formalization of the second half of Section 5 (Lemma 5.5 and Theorem 5.1) of Shaosong Liu,
 *Fisher Zeros and its Critical Behavior for the Ising Model on Sierpinski Gasket*
-(`arXiv:2312.05414`), under standard Lean axioms.
+(`arXiv:2312.05414v2`), under standard Lean axioms.
 
 Building on `Papers.arxiv_2312_05414.HarmonicEstimates`, we construct the principal inverse
 branch $h$ of the renormalization rational map $f(x) = (x^2 - x + 4)/(x + 3)$ on
 $\mathbb{C} \setminus [-15, 1]$ satisfying $h(x) - x - 4 \to 0$ as $x \to \infty$, prove its
-uniqueness (Lemma 5.4), and establish forward invariance of
+uniqueness (Lemma 5.5), and establish forward invariance of
 $\mathbb{H}_0 = \{\Re(x) > 10\}$, linear real-part drift $\Re(h^{\circ n}(x)) > \Re(x) + 3n$,
 the logarithmic error bound
 $|h^{\circ n}(x) - x - 4n + 4\log((x + 4n)/x)| < C \log \Re(x) / \Re(x)$, and
@@ -38,7 +38,7 @@ $\lim_{n \to \infty} \Im(\log(h^{\circ n}(x))) = 0$ (Theorem 5.1).
 
 - `Papers.arxiv_2312_05414.invBranchH` and `eq_invBranchH_of_right_inv`: construction,
   holomorphicity, right-inverse property, asymptotic translation behavior, and uniqueness of $h$
-  (Lemma 5.4).
+  (Lemma 5.5).
 - `Papers.arxiv_2312_05414.iterate_invBranchH_mem_rightHalfPlaneTen`,
   `re_iterate_invBranchH_gt`, `exists_const_iterate_invBranchH_bound`,
   `tendsto_im_log_iterate_invBranchH`: forward invariance, drift, logarithmic error bound,
@@ -47,10 +47,10 @@ $\lim_{n \to \infty} \Im(\log(h^{\circ n}(x))) = 0$ (Theorem 5.1).
 
 ## Source correspondence
 
-- `\label{iteration of h}` (Theorem 5.1, eqs. (5.1)–(5.2)):
+- Theorem 5.1 (eqs. (5.1)–(5.2)):
   `iterate_invBranchH_mem_rightHalfPlaneTen`, `re_iterate_invBranchH_gt`,
   `exists_const_iterate_invBranchH_bound`, `tendsto_im_log_iterate_invBranchH`.
-- `\label{def of h}` (Lemma 5.4): `invBranchH`, `differentiableOn_invBranchH`,
+- Lemma 5.5: `invBranchH`, `differentiableOn_invBranchH`,
   `invBranchH_ne_neg_three`, `ratF_invBranchH`, `tendsto_invBranchH_sub_add_four`,
   `eq_invBranchH_of_right_inv`.
 
@@ -59,23 +59,23 @@ $\lim_{n \to \infty} \Im(\log(h^{\circ n}(x))) = 0$ (Theorem 5.1).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_05414
 
 open Complex Filter Topology Set
 
-/-! ### Lemma 5.4: Construction, Right-Inverse Property, and Uniqueness of $h$ -/
+/-! ### Lemma 5.5: Construction, Right-Inverse Property, and Uniqueness of $h$ -/
 
 /-- The principal inverse branch $h(x) = \frac{x + 1 + (x + 7) s(\mathfrak{a}(x))}{2}$ of $f$. -/
-noncomputable def invBranchH (x : ℂ) : ℂ :=
+@[expose] noncomputable def invBranchH (x : ℂ) : ℂ :=
   (x + 1 + (x + 7) * principalSqrt (quadDiscrA x)) / 2
 
 theorem invBranchH_def (x : ℂ) :
     invBranchH x = (x + 1 + (x + 7) * principalSqrt (quadDiscrA x)) / 2 := rfl
 
 /-- `invBranchH` is complex-differentiable on $\mathbb{C} \setminus [-15, 1]$
-(Lemma 5.4). -/
+(Lemma 5.5). -/
 theorem differentiableOn_invBranchH :
     DifferentiableOn ℂ invBranchH closedSegmentNegFifteenOneᶜ := by
   have ha_diff : DifferentiableOn ℂ quadDiscrA closedSegmentNegFifteenOneᶜ := fun x hx ↦
@@ -94,7 +94,7 @@ theorem differentiableOn_invBranchH :
     ((differentiableAt_id.add (differentiableAt_const 7)).differentiableWithinAt).mul (hcomp x hx)
   exact (hd1.add hd2).div_const 2
 
-/-- For $x \in \mathbb{C} \setminus [-15, 1]$, $h(x) \neq -3$ (Lemma 5.4). -/
+/-- For $x \in \mathbb{C} \setminus [-15, 1]$, $h(x) \neq -3$ (Lemma 5.5). -/
 theorem invBranchH_ne_neg_three {x : ℂ} (hx : x ∉ closedSegmentNegFifteenOne) :
     invBranchH x ≠ -3 := by
   intro h
@@ -107,7 +107,7 @@ theorem invBranchH_ne_neg_three {x : ℂ} (hx : x ∉ closedSegmentNegFifteenOne
     linarith [principalSqrt_re_pos (quadDiscrA_mem_slitPlane hx)]
 
 /-- $h$ is a right inverse of $f$ on $\mathbb{C} \setminus [-15, 1]$: $f(h(x)) = x$
-(Lemma 5.4). -/
+(Lemma 5.5). -/
 theorem ratF_invBranchH {x : ℂ} (hx : x ∉ closedSegmentNegFifteenOne) :
     ratF (invBranchH x) = x := by
   have hx7 : x + 7 ≠ 0 := add_seven_ne_zero_of_notMem hx
@@ -136,7 +136,7 @@ private lemma invBranchH_sub_add_four_eq {x : ℂ} (hx : x ∉ closedSegmentNegF
   rw [invBranchH_def, eq_div_iff (mul_ne_zero hx7 hs1)]
   linear_combination (1 / 2 : ℂ) * hdiff
 
-/-- $h(x) - x - 4 \to 0$ as $x \to \infty$ (Lemma 5.4). -/
+/-- $h(x) - x - 4 \to 0$ as $x \to \infty$ (Lemma 5.5). -/
 theorem tendsto_invBranchH_sub_add_four :
     Filter.Tendsto (fun x : ℂ ↦ invBranchH x - x - 4) (Bornology.cobounded ℂ) (nhds 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -165,7 +165,7 @@ theorem tendsto_invBranchH_sub_add_four :
 /-- Uniqueness of the inverse branch $h$ on $\mathbb{C} \setminus [-15, 1]$: any holomorphic right
 inverse $g$ of $f$ on $\mathbb{C} \setminus [-15, 1]$ satisfying $g(x) - x - 4 \to 0$ as
 $x \to \infty$ coincides with `invBranchH` everywhere on $\mathbb{C} \setminus [-15, 1]$
-(Lemma 5.4). -/
+(Lemma 5.5). -/
 theorem eq_invBranchH_of_right_inv {g : ℂ → ℂ}
     (hg_diff : DifferentiableOn ℂ g closedSegmentNegFifteenOneᶜ)
     (hg_inv : ∀ x ∉ closedSegmentNegFifteenOne, ratF (g x) = x)
@@ -273,7 +273,7 @@ theorem iterate_invBranchH_mem_rightHalfPlaneTen {x : ℂ} (hx : x ∈ rightHalf
   | succ k ih => rw [Function.iterate_succ_apply']; exact invBranchH_mem_rightHalfPlaneTen ih
 
 /-- Strict linear growth of $\Re(h^{\circ n}(x))$ on $\mathbb{H}_0$ for $n \ge 1$
-(Theorem 5.1, eq. (5.12)). -/
+(Theorem 5.1, eq. (5.9)). -/
 theorem re_iterate_invBranchH_gt {x : ℂ} (hx : x ∈ rightHalfPlaneTen) {n : ℕ} (hn : 1 ≤ n) :
     x.re + 3 * n < (invBranchH^[n] x).re := by
   induction n, hn using Nat.le_induction with

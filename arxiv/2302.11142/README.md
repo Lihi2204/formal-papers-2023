@@ -1,5 +1,7 @@
 # Rough Statistical Convergence of Double Sequences in Probabilistic Normed Spaces
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Rahul Mondal and Nesar Hossain, *Rough Statistical Convergence of Double Sequences in Probabilistic Normed Spaces* (`arXiv:2302.11142`, submitted `2023-02-21`, updated `2023-03-17`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Rahul Mondal and Nesar Hossain, *Rough Statistical Conve
 - **Title**: *Rough Statistical Convergence of Double Sequences in Probabilistic Normed Spaces*
 - **Author(s)**: Rahul Mondal, Nesar Hossain
 - **Copyright**: Copyright © 2023 Rahul Mondal, Nesar Hossain (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.11142 (`arXiv:2302.11142`, submitted `2023-02-21`, updated `2023-03-17`)
+- **Source**: https://arxiv.org/abs/2302.11142 (`arXiv:2302.11142v2`, submitted `2023-02-21`, updated `2023-03-17`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2302_11142.lean` and `Papers/arxiv_2302_11142/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,18 +20,6 @@ This formalization covers all definitions, remarks, examples, and theorems of Se
 
 - **Sound theorems proved as stated**: Theorems 3.1 (dense subsequences), 3.4 (closedness of $st_2^\vartheta\text{-}LIM^r$), 3.5 (convexity of $st_2^\vartheta\text{-}LIM^r$), 3.6 (approximation sufficiency), 3.7 (diameter bound), 3.8 (closedness of $\Lambda^r$), and 3.13 ($\Lambda^r = st_2^\vartheta\text{-}LIM^r$ under statistical convergence), as well as the converse of Theorem 3.2 and the second equality of Theorem 3.11(2).
 - **Refuted literal claims and sharp repairs**: Several literal statements in Section 3 (Examples 3.1–3.2 under $\vartheta(x; t) = t / (t + \|x\|)$, the forward implication of Theorem 3.2, fixed-radius closure in Theorem 3.3, and the $\lambda$-dependent closed-ball cluster characterizations in Theorems 3.9–3.12) do not hold across arbitrary Šerstnev probabilistic normed spaces. Each is refuted by a public compiling counterexample theorem on a genuine probabilistic normed space (`normProbNorm ℝ`, `heavisideProbNorm ℝ`, or `heavisideProbNorm (lp (fun _ : ℕ ↦ ℝ) 2)`) and accompanied by a sharp repaired theorem, with no downstream theorems omitted (`Downstream results not formalized: None`).
-
-## Refuted Key Results
-
-- **Examples 3.1–3.2** (`main.tex:163-182`, , , `arXiv:2302.11142`): refuted under `normProbNorm ℝ` by `Papers.arxiv_2302_11142.not_pnsRoughStatDoubleLimSet_normProbNorm_ex31Seq_eq_Icc` (alongside `Papers.arxiv_2302_11142.pnsRoughStatDoubleLimSet_normProbNorm_ex31Seq_empty`) and `Papers.arxiv_2302_11142.not_pnsRoughStatDoubleLimSet_normProbNorm_ex32Seq_eq_Icc` (alongside `Papers.arxiv_2302_11142.pnsRoughStatDoubleLimSet_normProbNorm_ex32Seq_eq`); repaired under `heavisideProbNorm ℝ` in [Examples.lean](Papers/arxiv_2302_11142/Examples.lean).
-- **Theorem 3.2 (forward implication)** (`main.tex:202-204`, `arXiv:2302.11142`): refuted by `Papers.arxiv_2302_11142.not_forall_pns_isPnsStatBounded_imp_exists_pos_nonempty` (witnessed by `Papers.arxiv_2302_11142.exists_isPnsStatBounded_and_forall_pnsRoughStatDoubleLimSet_empty`); repaired via `IsPnsUniformStatBounded` and `heavisideProbNorm` in [Properties.lean](Papers/arxiv_2302_11142/Properties.lean).
-- **Theorem 3.3 (same-radius addition and scalar multiplication)** (`main.tex:214-220`, `arXiv:2302.11142`): refuted by `Papers.arxiv_2302_11142.not_pnsRoughStatDoubleTendsto_add_same_radius` and `Papers.arxiv_2302_11142.not_pnsRoughStatDoubleTendsto_smul_same_radius`; repaired with scaled roughness radii `r₁ + r₂` and `|α| * r` in [Properties.lean](Papers/arxiv_2302_11142/Properties.lean).
-- **Theorem 3.9** (`main.tex:289-291`, , `arXiv:2302.11142`): refuted by `Papers.arxiv_2302_11142.not_forall_pns_mem_pnsStatClusterSet_lt` (and `Papers.arxiv_2302_11142.exists_mem_pnsStatClusterSet_mem_pnsRoughStatClusterSet_not_lt`); repaired reverse implication proved in [ClusterPoints.lean](Papers/arxiv_2302_11142/ClusterPoints.lean).
-- **Theorem 3.10** (`main.tex:298-300`, , `arXiv:2302.11142`): refuted for all `r > 0` and `λ ∈ (0, 1)` (and in infinite dimensions) by `Papers.arxiv_2302_11142.not_iUnion_pnsClosedBall_subset_pnsRoughStatClusterSet_normProbNorm`, `Papers.arxiv_2302_11142.not_pnsRoughStatClusterSet_subset_iUnion_pnsClosedBall_heaviside`, and `Papers.arxiv_2302_11142.exists_empty_pnsStatClusterSet_nonempty_pnsRoughStatClusterSet_lpTwo`; repaired general inclusion and finite-dimensional `heavisideProbNorm` equality proved in [ClusterPoints.lean](Papers/arxiv_2302_11142/ClusterPoints.lean).
-- **Theorem 3.11 (parts 1 and 2a)** (`main.tex:308-314`, , `arXiv:2302.11142`): refuted for all `r > 0` and `λ ∈ (0, 1)` by `Papers.arxiv_2302_11142.not_pnsRoughStatDoubleLimSet_subset_pnsClosedBall_heaviside`, `Papers.arxiv_2302_11142.not_iInter_pnsClosedBall_subset_pnsRoughStatDoubleLimSet_normProbNorm`, and `Papers.arxiv_2302_11142.not_iInter_pnsClosedBall_subset_pnsRoughStatDoubleLimSet_unbounded`; repaired general inclusions, unconditional second equality, and finite-dimensional statistically-bounded `heavisideProbNorm` equality proved in [ClusterPoints.lean](Papers/arxiv_2302_11142/ClusterPoints.lean).
-- **Theorem 3.12** (`main.tex:324-326`, , `arXiv:2302.11142`): refuted for all `r > 0` and `λ ∈ (0, 1)` by `Papers.arxiv_2302_11142.not_pnsRoughStatDoubleLimSet_eq_pnsClosedBall_normProbNorm` and `Papers.arxiv_2302_11142.not_pnsRoughStatDoubleLimSet_eq_pnsClosedBall_heaviside`; repaired characterizations proved in [ClusterPoints.lean](Papers/arxiv_2302_11142/ClusterPoints.lean).
-
-Downstream results not formalized: None (Theorem 3.13 holds unconditionally and is proved directly in `Papers.arxiv_2302_11142.pnsRoughStatClusterSet_eq_pnsRoughStatDoubleLimSet_of_pnsStatDoubleTendsto` without relying on the refuted closed-ball identities of Theorems 3.10 and 3.12).
 
 ## Formalization Notes
 

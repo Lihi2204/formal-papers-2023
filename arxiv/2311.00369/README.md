@@ -1,10 +1,12 @@
 # Direct System Identification of Dynamical Networks with Partial Measurements: a Maximum Likelihood Approach
 
-Lean 4 formalization of *Direct System Identification of Dynamical Networks with Partial Measurements: a Maximum Likelihood Approach* by João Victor Galvão da Mata, Anders Hansson, and Martin S. Andersen (`arXiv:2311.00369v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Direct System Identification of Dynamical Networks with Partial Measurements: a Maximum Likelihood Approach* by João Victor Galvão da Mata, Anders Hansson, and Martin S. Andersen (`arXiv:2311.00369v3`).
 
 ## Formalization Notes
 
-The notes below record two algebraic discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2311.00369v1`) during formalization, along with their amended statements and compiling Lean 4 counterexamples in `Papers.arxiv_2311_00369`.
+The notes below record two algebraic discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2311.00369v3`) during formalization, along with their amended statements and compiling Lean 4 counterexamples in `Papers.arxiv_2311_00369`.
 
 ### 1. Variance-Logarithm Coefficient in the Marginal Negative Log-Likelihood (Section 2, eq. `(2)`)
 
@@ -35,14 +37,14 @@ The notes below record two algebraic discrepancies identified in the compiled La
 - **Title**: *Direct System Identification of Dynamical Networks with Partial Measurements: a Maximum Likelihood Approach*
 - **Author(s)**: João Victor Galvão da Mata, Anders Hansson, Martin S. Andersen
 - **Copyright**: Copyright © 2023 João Victor Galvão da Mata, Anders Hansson, Martin S. Andersen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.00369 (`arXiv:2311.00369v1`); DOI: https://doi.org/10.23919/ECC64448.2024.10590797; arXiv eess.SY (2023)
+- **Source**: https://arxiv.org/abs/2311.00369 (`arXiv:2311.00369v3`); DOI: https://doi.org/10.23919/ECC64448.2024.10590797; arXiv eess.SY (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, algebraic derivations, matrix factorizations, and probability-law identities across Sections 2, 3, 4, and 5.1–5.3 of `arXiv:2311.00369v1` are formalized in Lean 4 inside `namespace Papers.arxiv_2311_00369` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All mathematical definitions, algebraic derivations, matrix factorizations, and probability-law identities across Sections 2, 3, 4, and 5.1–5.3 of `arXiv:2311.00369v3` are formalized in Lean 4 inside `namespace Papers.arxiv_2311_00369` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 2 & Section 5.1 (`NonsingularGaussian.lean`)**: Nonsingular linear-Gaussian model $\Phi x + \Gamma = e$, joint Gaussian law $\mathcal{N}(-\Phi^{-1}\Gamma, \lambda(\Phi^T\Phi)^{-1})$ and probability density, orthogonal complement projector $\Pi = I - \Phi_m(\Phi_m^T\Phi_m)^{-1}\Phi_m^T$, Schur-complement determinant and marginal covariance identities, comparison between the paper's negative log-likelihood objective $L(\lambda, \theta)$ and the exact marginal negative log-likelihood $-\ln p(x_o; \lambda, \theta)$, and global minimization over $\lambda > 0$ at $\lambda^\star$.
 - **Section 3 (`SingularReduction.lean`)**: Reduction of singular linear-Gaussian models $Ax + b = [e; 0]$ with full row-rank $A$ via two orthogonal block compressions (block SVDs of $A_{2m}$ and $\bar{A}_{2o2}$), decoupling into the nonsingular stochastic equation $\Phi[\bar{x}_{o2}; \bar{x}_{m2}] + \Gamma = e$ and the invertible auxiliary deterministic block equation, full row-rank and square invertibility of $\Phi$, explicit parameter-independent linear transformations expressing $(\Phi, \Gamma)$ in terms of $(A_1, b_1)$, and pushforward Gaussian distribution law.
@@ -58,4 +60,4 @@ Empirical simulation runs, gradient-descent trajectories in JAX, MATLAB System I
 - `Papers/arxiv_2311_00369/SingularReduction.lean`: Section 3 block-SVD reduction of singular linear-Gaussian models.
 - `Papers/arxiv_2311_00369/DynamicNetwork.lean`: Section 4 ARMAX Toeplitz and Kronecker-product dynamic network reduction.
 - `Papers/arxiv_2311_00369/ThreeNodeExample.lean`: Section 5 three-node network analysis, indirect method algebra, goodness-of-fit metric, and formalization notes counterexamples.
-- `## Formalization Notes`: Formalization notes documenting two algebraic statement discrepancies in `arXiv:2311.00369v1` together with compiling Lean counterexamples and amended statements.
+- `## Formalization Notes`: Formalization notes documenting two algebraic statement discrepancies in `arXiv:2311.00369v3` together with compiling Lean counterexamples and amended statements.

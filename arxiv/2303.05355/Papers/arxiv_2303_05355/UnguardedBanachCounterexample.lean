@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffry L. Hirst, Carl Mummert, "Banach's
-   theorem in higher order reverse mathematics", arXiv:2303.05355 (v1),
+   theorem in higher order reverse mathematics", arXiv:2303.05355 (v2),
    https://arxiv.org/abs/2303.05355, DOI: https://doi.org/10.3233/COM-230453. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.Computability.SingleOracle.Primrec
 This module formalizes the genuine-model counterexample to the literal unguarded statement of
 Theorem 7.3 (`\label{7C1}`, `main.tex` lines 1562–1566) of Jeffry L. Hirst and Carl Mummert,
 *Banach's theorem in higher order reverse mathematics* (`main.tex`,
-`arXiv:2303.05355v1`), over Kohlenbach's base system $\mathsf{RCA}_0^\omega$:
+`arXiv:2303.05355v2`), over Kohlenbach's base system $\mathsf{RCA}_0^\omega$:
 
 - In Theorem 7.3, the authors state that Kleene's $(\exists^2)$ is equivalent over
   $\mathsf{RCA}_0^\omega$ to the existence on every compact coded complete separable metric space
@@ -53,7 +53,7 @@ Theorem 7.3 (`\label{7C1}`, `main.tex` lines 1562–1566) of Jeffry L. Hirst and
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.05355v1`, Section 7, lines 1562–1575):
+- `main.tex` (`arXiv:2303.05355v2`, Section 7, lines 1562–1575):
   literal unguarded statement of `Theorem \ref{7C1}` (repaired in
   `Papers.arxiv_2303_05355.UniformContinuityModuli`). See `README.md#formalization-notes`.
 -/

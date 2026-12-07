@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cristina Ballantine, "Combinatorial proofs
    of theorems of Merca on the sum of different parts congruent to $r$ modulo $m$ in all
-   partitions of $n$", arXiv:2303.06764v1 (arXiv:2303.06764), https://arxiv.org/abs/2303.06764v1.
+   partitions of $n$", arXiv:2303.06764v2 (arXiv:2303.06764), https://arxiv.org/abs/2303.06764v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ partition counts $R(n)$, and Garden of Eden partition counts $G(n)$, under stand
 
 Corresponds to Section 2, Theorems , , and
 (covering Corollaries 5.2, 5.3, 6.2, and 6.3 of Merca) of
-`main.tex` (`arXiv:2303.06764v1`, `arXiv:2303.06764`).
+`main.tex` (`arXiv:2303.06764v2`, `arXiv:2303.06764`).
 
 ## Formalization Notes
 

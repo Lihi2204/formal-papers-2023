@@ -18,13 +18,13 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
-# Mean Weighted Resolvent Elements and Derivative-Free Lemma 4.6 Bounds
+# Mean Weighted Resolvent Elements and Derivative-Free Section 4.1 Lemma 1.6 Bounds
 
 Mean `WeightedContSpace` elements (`meanWeightedResolventElem`, `meanConstResolventElem`),
 pointwise and Banach-norm bounds, equicontinuity in the first coordinate, a non-differentiable
 Lipschitz kernel witness (`lipschitzIERKernel_not_differentiableAt_witness`), and derivative-free
-Lemma 4.6 (`\label{pap1-gyLipschitz}`) Lipschitz bounds for Bessel–Khorunzhy integrands, proved
-under standard Lean axioms.
+Section 4.1 Lemma 1.6 Lipschitz bounds for Bessel–Khorunzhy
+integrands, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,10 +39,10 @@ under standard Lean axioms.
   `norm_kernel_mul_expectedExpBessel_le`, `norm_kernel_mul_expectedExpBessel_sub_le`,
   `norm_expDegree_bessel_exp_le`, `norm_expDegree_bessel_exp_sub_le`.
 
-## Source correspondence & errata
+## Source correspondence
 
-`main.tex` (`arXiv:2312.02805v1`), Section 4.1 & Section 4.4:
-* Eq. (4.17), Lemma 4.6 (`\label{pap1-gyLipschitz}`), and Eq. (4.31).
+`main.tex` (`arXiv:2312.02805v1`), Section 4.1:
+* Eq. (4.23), Lemma 1.6, and Eq. (4.45).
 * `lipschitzIERKernel_not_differentiableAt_witness` records that `main.tex:1882` assumes
   `∂_y f(x, y)` exists everywhere under Lipschitz Assumption A.4; Section 2 avoids derivatives.
 -/
@@ -270,7 +270,7 @@ theorem norm_meanConstResolventElem_le_one {Ω : ℕ → Type*} [∀ N, Measurab
   exact (norm_meanConstResolventElem_apply_le_one hM N hz p).trans
     (Real.one_le_sqrt.mpr (by linarith [p.2.coe_nonneg]))
 
-/-! ### Section 2: Lemma 4.6 (`\label{pap1-gyLipschitz}`) and differentiability witness -/
+/-! ### Section 2: Section 4.1 Lemma 1.6 (`main.tex:1863`) and kernel witness -/
 
 /-- Counterexample witnessing that Assumption A.4 (`IsLipschitzIERKernel`) does not imply
 everywhere partial differentiability `∂_y f(x, y)` (literal gap in `main.tex:1882`). -/
@@ -434,7 +434,8 @@ private lemma norm_expectedExp_sub_le {Ω : Type*} [MeasurableSpace Ω] {P : Mea
           (by positivity)
     _ = _ := by ring
 
-/-- Uniform `O(√u)` bound on `[0, ∞)` for the `E[exp(λ g_N)]` Bessel integrand (Lemma 4.6). -/
+/-- Uniform `O(√u)` bound on `[0, ∞)` for the `E[exp(λ g_N)]` Bessel integrand
+(`Section 4.1 Lemma 1.6`). -/
 theorem norm_expectedExpBessel_le {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {lam C_f : ℝ} {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}
@@ -482,7 +483,7 @@ theorem norm_expectedExpBessel_sub_le {Ω : ℕ → Type*} [∀ N, MeasurableSpa
     (fun y₁' y₂' v hy₁' hy₂' hv ↦ norm_expectedExp_sub_le (hM.symmBernoulli (N + 1)) hlam hCf hCL
       hf hf_bdd hf_lip (hw (N + 1)) hz hy₁' hy₂' hv.le) hy₁ hy₂ u).trans_eq (by ring)
 
-/-- Uniform `O(√u)` bound on `[0, ∞)` for `I_g(y)` (Lemma 4.6). -/
+/-- Uniform `O(√u)` bound on `[0, ∞)` for `I_g(y)` (`Section 4.1 Lemma 1.6`). -/
 theorem norm_kernel_mul_expectedExpBessel_le {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {lam C_f : ℝ} {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}
@@ -500,8 +501,8 @@ theorem norm_kernel_mul_expectedExpBessel_le {Ω : ℕ → Type*} [∀ N, Measur
     (norm_expectedExpBessel_le hlam hz hμ hf hCf hf_bdd hw hM N hy)
     (norm_nonneg _) hCf).trans_eq (by ring)
 
-/-- Derivative-free Lemma 4.6 (`\label{pap1-gyLipschitz}`): `I_g(y)` is uniformly `O(√u)`
-Lipschitz on `[0, ∞)` in `y`, independently of `N`, `x ≥ 0`, and `u ≥ 0`. -/
+/-- Derivative-free Section 4.1 Lemma 1.6 (`main.tex:1863`): `I_g(y)` is uniformly
+`O(√u)` Lipschitz on `[0, ∞)` in `y`, independently of `N`, `x ≥ 0`, and `u ≥ 0`. -/
 theorem norm_kernel_mul_expectedExpBessel_sub_le {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {lam C_f C_L : ℝ} {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}

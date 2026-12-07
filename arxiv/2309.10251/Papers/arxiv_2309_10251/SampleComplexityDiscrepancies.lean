@@ -20,10 +20,9 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 # Sample-Complexity Statement Discrepancies
 
 Genuine-carrier counterexamples under standard Lean axioms establishing four distinct
-discrepancies in the literal statement of Theorem III.6 (`\label{thm:num_sample}`,
-`Draft-Safe-RL-Scenario.tex:457–471`):
+discrepancies in the literal statement of Theorem III.6 (`Draft-Safe-RL-Scenario.tex:457–471`):
 
-1. `thm_num_sample_bound_typo_counterexample`: substituting `\ln(1/\beta)` for `\ln(2/\epsilon)` in
+1. `thm_num_sample_bound_typo_counterexample`: substituting `ln(1/β)` for `ln(2/ε)` in
    the third term of `sampleComplexityBoundLiteral` fails for `ε = 1/1000`, `β = 99/100`, `m = 2`,
    `N = 65` even on a compact convex box with strictly convex `C(u) = ‖u‖^2` and unique
    minimizers on every `ω ∈ D^65`.
@@ -43,7 +42,7 @@ Anchored to `Draft-Safe-RL-Scenario.tex:457–471`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for full documentation of all four `\label{thm:num_sample}`
+See `README.md#formalization-notes` for full documentation of all four Theorem III.6
 discrepancies.
 -/
 
@@ -78,7 +77,7 @@ private lemma dirac_pair_apply {α : Type*} [MeasurableSpace α]
       w₀ * s.indicator 1 a + w₁ * s.indicator 1 b := by
   simp [Measure.dirac_apply' _ hs]
 
-/-- **Discrepancy 1 for `\label{thm:num_sample}` (`\ln(1/\beta)` typo)**: at `ε = 1/1000`,
+/-- **Discrepancy 1 for Theorem III.6 (`ln(1/β)` typo)**: at `ε = 1/1000`,
 `β = 99/100`, `m = 2`, `N = 65` satisfies `(N : ℝ) ≥ sampleComplexityBoundLiteral ε β 2`, yet on
 the compact convex box `U = [0, 1]^2` with strictly convex `C(u) = ‖u‖^2`, affine `L`, and unique
 minimizer for every sample tuple in `D^65`, the good event has probability `< 1 - β`. -/
@@ -374,7 +373,7 @@ theorem thm_num_sample_bound_typo_counterexample :
   have hnum : (4225 : ℝ) * (p * p) < 1 - 99 / 100 := by norm_num [p]
   exact hreal_le.trans_lt hnum
 
-/-- **Discrepancy 2 for `\label{thm:num_sample}` (omitted minimizer uniqueness)**: when `C = 0`,
+/-- **Discrepancy 2 for Theorem III.6 (omitted minimizer uniqueness)**: when `C = 0`,
 even if `N = 12` exceeds both `sampleComplexityBoundLiteral` and `sampleComplexityBoundRepaired`
 at `ε = 3/4, β = 3/4, m = 2`, there exists an optimal choice `uStar ω` for every `ω ∈ D^12` with
 `violationProb P D L (uStar ω) ≥ 4/5 > ε`. -/
@@ -710,7 +709,7 @@ theorem thm_num_sample_nonuniqueness_counterexample :
     ⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩, hbound_lit, hbound_rep,
     hopt_viol, hbad_zero⟩
 
-/-- **Discrepancy 3 for `\label{thm:num_sample}` (conditional vs unconditional feasibility)**:
+/-- **Discrepancy 3 for Theorem III.6 (conditional vs unconditional feasibility)**:
 when `RCP^t_N` is infeasible on an event of probability `1 - 2^(-N)` and feasible on an event
 `F_s` of positive probability `2^(-N) ≤ β`, both the unconditional probability
 `P^N {∃ u, optimal ∧ V(u) < ε}` and the conditional probability `P^N(V(u) < ε | F_s)` equal
@@ -851,19 +850,22 @@ theorem thm_num_sample_conditional_prob_counterexample :
   · rw [hempty2, measureReal_empty, zero_div]
     norm_num
 
-/-- **Discrepancy 4 for `\label{thm:num_sample}` (`\label{def:epsilon-safe}` optimality vs
+/-- **Discrepancy 4 for Theorem III.6 (Definition II.8 optimality vs
 feasibility)**: even when `N = 200` satisfies the repaired Calafiore–Campi bound for `ε = 1/10`,
-`β = 1/2`, `m = 1`, `u_t^*` solving `RCP^t_N` fails with probability `> 1 - β` to minimize `C`
-over the `CCP^t(ε)` feasible set (`IsEpsSafe`). -/
+`β = 1/2`, `m = 1`, `C(u) = ‖u‖^2` is continuous and strictly convex on `U`, and `RCP^t_N`
+admits a unique optimal solution for every `ω ∈ D^N`, `u_t^*` fails with probability `> 1 - β` to
+minimize `C` over the `CCP^t(ε)` feasible set (`IsEpsSafe`). -/
 theorem thm_num_sample_eps_safe_counterexample :
     ∃ (U D : Set (EuclideanSpace ℝ (Fin 1))) (C : EuclideanSpace ℝ (Fin 1) → ℝ)
       (L : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ)
       (P : Measure (EuclideanSpace ℝ (Fin 1))) (ε β : ℝ) (N : ℕ),
       IsProbabilityMeasure P ∧ P Dᶜ = 0 ∧ IsCompact U ∧ Convex ℝ U ∧ U.Nonempty ∧
-        IsConvexControlDesign U D C L ∧
+        IsConvexControlDesign U D C L ∧ ContinuousOn C U ∧ StrictConvexOn ℝ U C ∧
         ε ∈ Set.Ioo (0 : ℝ) 1 ∧ β ∈ Set.Ioo (0 : ℝ) 1 ∧
         sampleComplexityBoundLiteral ε β 1 ≤ (N : ℝ) ∧
         sampleComplexityBoundRepaired ε β 1 ≤ (N : ℝ) ∧
+        (∀ ω : Fin N → EuclideanSpace ℝ (Fin 1), (∀ i, ω i ∈ D) →
+          ∃! u, IsScenarioOptimal U C L ω u) ∧
         IsEpsSafe P D U C L ε ∧
         (Measure.pi fun _ : Fin N ↦ P).real
           {ω | ∃ u, IsScenarioOptimal U C L ω u ∧
@@ -872,7 +874,7 @@ theorem thm_num_sample_eps_safe_counterexample :
   let one1 : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
   let U : Set (EuclideanSpace ℝ (Fin 1)) := controlBox zero1 one1
   let D : Set (EuclideanSpace ℝ (Fin 1)) := {zero1, one1}
-  let C : EuclideanSpace ℝ (Fin 1) → ℝ := fun u ↦ u 0
+  let C : EuclideanSpace ℝ (Fin 1) → ℝ := fun u ↦ ‖u‖ ^ 2
   let L : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ :=
     fun u d ↦ if d 0 = 0 then -u 0 else 1 / 2 - u 0
   let p₀ : ℝ≥0∞ := ENNReal.ofReal (99 / 100)
@@ -894,11 +896,12 @@ theorem thm_num_sample_eps_safe_counterexample :
     have h0 : zero1 ∉ Dᶜ := fun h ↦ h (by simp [D])
     have h1 : one1 ∉ Dᶜ := fun h ↦ h (by simp [D])
     simp [h0, h1]
+  have hC_strict : StrictConvexOn ℝ U C := strictConvexOn_sq_norm (convex_controlBox zero1 one1)
+  have hC_cont : ContinuousOn C U := (continuous_norm.pow 2).continuousOn
   have hDesign : IsConvexControlDesign U D C L := by
     rw [isConvexControlDesign_iff]
     refine ⟨convex_controlBox zero1 one1, isClosed_controlBox zero1 one1,
-      ⟨convex_controlBox zero1 one1, fun u₁ _ u₂ _ a b _ _ _ ↦ by
-        simp [C, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]⟩, fun d _ ↦ ⟨?_, ?_⟩⟩
+      hC_strict.convexOn, fun d _ ↦ ⟨?_, ?_⟩⟩
     · by_cases hd : d 0 = 0
       · simp only [L, hd, ↓reduceIte]
         exact (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0).continuous.neg.continuousOn
@@ -914,6 +917,31 @@ theorem thm_num_sample_eps_safe_counterexample :
           1 / 2 - (a * u₁ 0 + b * u₂ 0) = (a + b) * (1 / 2) - (a * u₁ 0 + b * u₂ 0) := by
               rw [hab, one_mul]
           _ = a * (1 / 2 - u₁ 0) + b * (1 / 2 - u₂ 0) := by ring
+  have hfeas_uniq : ∀ ω : Fin 200 → EuclideanSpace ℝ (Fin 1), (∀ i, ω i ∈ D) →
+      ∃! u, IsScenarioOptimal U C L ω u := by
+    intro ω hω
+    have hcomp : IsCompact (scenarioFeasibleSet U L ω) :=
+      isCompact_scenarioFeasibleSet (isCompact_controlBox zero1 one1)
+        (fun i ↦ ((isConvexControlDesign_iff U D C L).mp hDesign).2.2.2 (ω i) (hω i) |>.1)
+    have hconv : Convex ℝ (scenarioFeasibleSet U L ω) :=
+      convex_scenarioFeasibleSet_of_design hDesign hω
+    have hne_feas : (scenarioFeasibleSet U L ω).Nonempty := by
+      refine ⟨one1, (mem_scenarioFeasibleSet_iff U L ω one1).mpr
+        ⟨(mem_controlBox_iff zero1 one1 one1).mpr
+          fun j ↦ by fin_cases j; simp [zero1, one1], fun i ↦ ?_⟩⟩
+      rcases hω i with h | h
+      · simp [L, one1, zero1, h]
+      · rw [mem_singleton_iff] at h
+        simp [L, one1, h]
+        norm_num
+    have hC_cont_feas : ContinuousOn C (scenarioFeasibleSet U L ω) :=
+      (continuous_norm.pow 2).continuousOn
+    have hsubU : scenarioFeasibleSet U L ω ⊆ U := by
+      rw [scenarioFeasibleSet_eq_sampledFeasSet]
+      exact VariationalAnalysis.sampledFeasSet_subset
+    simpa [isScenarioOptimal_def, isOptimalSolution_def]
+      using VariationalAnalysis.existsUnique_isMinOn_strictConvexOn hcomp hconv hne_feas
+        hC_cont_feas (hC_strict.subset hsubU hconv)
   have hbound_lit : sampleComplexityBoundLiteral (1 / 10) (1 / 2) 1 ≤ (200 : ℕ) := by
     have hlog : Real.log (1 / (1 / 2 : ℝ)) ≤ 1 := by
       linarith [Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1 / (1 / 2 : ℝ) by norm_num)]
@@ -964,11 +992,10 @@ theorem thm_num_sample_eps_safe_counterexample :
     intro _ _
     refine ⟨zero1, ?_⟩
     rw [isOptimalSolution_iff]
-    refine ⟨h0_ccp, fun v hv ↦ ?_⟩
-    change IsCCPFeasible P D L (1 / 10) U v at hv
-    rw [isCCPFeasible_iff, mem_controlBox_iff] at hv
-    have hv0 : 0 ≤ v 0 := (hv.1 0).1
-    simpa [C, zero1] using hv0
+    refine ⟨h0_ccp, fun v _ ↦ ?_⟩
+    have hC0 : C zero1 = 0 := by simp [C, zero1]
+    rw [hC0]
+    exact sq_nonneg ‖v‖
   have hsub : {ω : Fin 200 → EuclideanSpace ℝ (Fin 1) |
       ∃ u, IsScenarioOptimal U C L ω u ∧
         IsOptimalSolution C {v | IsCCPFeasible P D L (1 / 10) U v} u} ⊆
@@ -981,8 +1008,10 @@ theorem thm_num_sample_eps_safe_counterexample :
     have hle : L u one1 ≤ 0 := hi ▸ hu_scn.1.2 i
     have hL1 : L u one1 = 1 / 2 - u 0 := by simp [L, one1]
     have hmin_ccp : C u ≤ C zero1 := hu_ccp.2 h0_ccp
-    have hCu : C u = u 0 := rfl
+    have hCu : C u = (u 0) ^ 2 := by
+      simp [C, EuclideanSpace.norm_sq_eq]
     have hC0 : C zero1 = 0 := by simp [C, zero1]
+    have hu0 : u 0 = 0 := by nlinarith
     linarith
   have hpi_compl : (Measure.pi fun _ : Fin 200 ↦ P)
       (Set.univ.pi fun _ ↦ ({one1} : Set (EuclideanSpace ℝ (Fin 1)))ᶜ) = p₀ ^ 200 := by
@@ -1014,7 +1043,7 @@ theorem thm_num_sample_eps_safe_counterexample :
   exact ⟨U, D, C, L, P, 1 / 10, 1 / 2, 200, hP_prob, hPDc,
     isCompact_controlBox zero1 one1, convex_controlBox zero1 one1,
     ⟨zero1, (mem_controlBox_iff zero1 one1 zero1).mpr fun i ↦ by fin_cases i; simp [zero1, one1]⟩,
-    hDesign, ⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩, hbound_lit, hbound_rep,
-    hEpsSafe, hreal_lt⟩
+    hDesign, hC_cont, hC_strict, ⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩,
+    hbound_lit, hbound_rep, hfeas_uniq, hEpsSafe, hreal_lt⟩
 
 end Papers.arxiv_2309_10251

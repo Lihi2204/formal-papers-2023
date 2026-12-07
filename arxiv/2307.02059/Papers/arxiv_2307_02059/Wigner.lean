@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fattah Sakuldee, Behnam Tonekaboni, "Noise
-   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v1),
-   https://arxiv.org/abs/2307.02059v1. Original paper copyright (c) 2023 the author(s), licensed
+   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v4),
+   https://arxiv.org/abs/2307.02059v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import PaperLib.Analysis.Gabor.ShortTimeFourier
 /-!
 # Phase-Space Wigner Representation and Unitary Channel Covariance
 
-Phase-space Wigner representation on `TraceClassEnd CVHilbert` for `arXiv:2307.02059v1`:
+Phase-space Wigner representation on `TraceClassEnd CVHilbert` for `arXiv:2307.02059v4`:
 
 * Displaced parity operator `parityDisplaced x p = D̂(α) Π̂ D̂(α)†` at `α = (x + i p) / √2`, Wigner
   function `wignerOp ρ x p = (1/π) Tr(ρ D̂(α) Π̂ D̂(α)†)`, complex-coordinate `wignerOpℂ`, and dual

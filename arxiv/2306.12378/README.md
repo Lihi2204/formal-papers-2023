@@ -1,7 +1,9 @@
 # Boundedness in $L_p$ Spaces for the Hartley–Fourier Convolutions Operator and Their Applications
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Trinh Tuan, *"Boundedness in $L_p$ spaces for the Hartley-Fourier
-convolutions operator and their applications"*, `arXiv:2306.12378v2` (compiled LaTeX source
+convolutions operator and their applications"*, `arXiv:2306.12378v3` (compiled LaTeX source
 `edited_Boundedness_Lp_for_Hartley_Fourier_convolutions.tex`).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ convolutions operator and their applications"*, `arXiv:2306.12378v2` (compiled L
 - **Title**: *Boundedness in $L_p$ spaces for the Hartley-Fourier convolutions operator and their applications*
 - **Author(s)**: Trinh Tuan
 - **Copyright**: Copyright © 2023 Trinh Tuan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.12378 (`arXiv:2306.12378v2`); DOI: https://doi.org/10.1007/s10958-023-06422-0; Journal of Mathematical Sciences (2023)
+- **Source**: https://arxiv.org/abs/2306.12378 (`arXiv:2306.12378v3`); DOI: https://doi.org/10.1007/s10958-023-06422-0; Journal of Mathematical Sciences (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,7 +22,7 @@ convolutions operator and their applications"*, `arXiv:2306.12378v2` (compiled L
   reusable library module `PaperLib/Analysis/Fourier/WienerResolvent.lean` relies strictly on
   standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Coverage**: All compiled definitions, propositions, lemmas, theorems, corollaries, remarks,
-  and Section 5 numerical examples in `arXiv:2306.12378v2` are formalized on canonical
+  and Section 5 numerical examples in `arXiv:2306.12378v3` are formalized on canonical
   `Mathlib`, `TauCeti`, and `PaperLib` carriers (`MeasureTheory.Lp`, `MeasureTheory.MemLp`,
   `MeasureTheory.eLpNorm`, `MeasureTheory.Integrable`, `Measure.withDensity`, `Real.fourierIntegral`,
   `TauCeti.Analysis.Convolution.Young`, `TauCeti.Analysis.Fourier.ExpNegAbs`,
@@ -67,7 +69,7 @@ convolutions operator and their applications"*, `arXiv:2306.12378v2` (compiled L
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source of `arXiv:2306.12378v2`
+All references below are to the compiled LaTeX source of `arXiv:2306.12378v3`
 (`edited_Boundedness_Lp_for_Hartley_Fourier_convolutions.tex`). Each source discrepancy has a
 compiling Lean counterexample or disproof on genuine function-space carriers satisfying the
 paper's standing assumptions, together with a sharp repaired theorem proved under standard Lean
@@ -75,7 +77,7 @@ axioms; all downstream results and Section 5 examples are proved.
 
 ### 1. Theorem 3.5 (Eq. `(3.14)`)
 
-- **Source location (`arXiv:2306.12378v2`)**: Section 3.3, Theorem 3.5, Eq. `(3.14)`
+- **Source location (`arXiv:2306.12378v3`)**: Section 3.3, Theorem 3.5, Eq. `(3.14)`
   (`edited_Boundedness_Lp_for_Hartley_Fourier_convolutions.tex:400–405`; proof Eq. `(3.15)` at
   line 412, Eq. `(3.16)` at line 431, and final step at lines 441–443).
 - **Mathematical note**:
@@ -107,7 +109,7 @@ axioms; all downstream results and Section 5 examples are proved.
 
 ### 2. Corollary 3.3 (Eq. `(3.17)`), Remark 4, and Example 5.2 (intermediate display)
 
-- **Source location (`arXiv:2306.12378v2`)**: Section 3.3, Corollary 3.3, Eq. `(3.17)`
+- **Source location (`arXiv:2306.12378v3`)**: Section 3.3, Corollary 3.3, Eq. `(3.17)`
   (`edited_Boundedness_Lp_for_Hartley_Fourier_convolutions.tex:449–454`); Section 4.3, Remark 4
   (`edited_Boundedness_Lp_for_Hartley_Fourier_convolutions.tex:636–639`); and Section 5,
   Example 5.2 (`edited_Boundedness_Lp_for_Hartley_Fourier_convolutions.tex:765–767`).
@@ -153,7 +155,7 @@ axioms; all downstream results and Section 5 examples are proved.
 
 ### 3. Theorem 4.1 and the Commutativity Claim for $\ast_H$ (Section 4.1)
 
-- **Source location (`arXiv:2306.12378v2`)**: Section 4.1, Definition 3 and Theorem 4.1
+- **Source location (`arXiv:2306.12378v3`)**: Section 4.1, Definition 3 and Theorem 4.1
   (`edited_Boundedness_Lp_for_Hartley_Fourier_convolutions.tex:460–465`), and the closing paragraph
   of the normed-ring subsection (`edited_Boundedness_Lp_for_Hartley_Fourier_convolutions.tex:488`).
 - **Mathematical note**:
@@ -183,7 +185,7 @@ axioms; all downstream results and Section 5 examples are proved.
 
 ### 4. Example 5.3 ($C^2$ Regularity of $\sqrt{\pi/2}\,e^{-|x|}$)
 
-- **Source location (`arXiv:2306.12378v2`)**: Section 5, Example 5.3
+- **Source location (`arXiv:2306.12378v3`)**: Section 5, Example 5.3
   (`edited_Boundedness_Lp_for_Hartley_Fourier_convolutions.tex:770–771`).
 - **Mathematical note**: Example 5.3 takes $g(x) = h(x) = \sqrt{\pi/2}\,e^{-|x|}$ and states
   $h \in C^2(\mathbb{R}) \cap L_1(\mathbb{R})$ with $h', h'' \in L_1(\mathbb{R})$ in order to

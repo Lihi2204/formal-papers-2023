@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonhard Grosse, Sara Saeidian, Tobias
-   Oechtering, "Extremal Mechanisms for Pointwise Maximal Leakage", arXiv:2310.07381 (v1),
-   https://arxiv.org/abs/2310.07381v1, DOI: https://doi.org/10.1109/TIFS.2024.3449556. Original
+   Oechtering, "Extremal Mechanisms for Pointwise Maximal Leakage", arXiv:2310.07381 (v3),
+   https://arxiv.org/abs/2310.07381v3, DOI: https://doi.org/10.1109/TIFS.2024.3449556. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 Feasible mechanism sets $\mathcal{M}_{N,M}(\varepsilon)$ and $\mathcal{M}_N(\varepsilon)$,
 smallest privacy level $\varepsilon_m(\bm P)$, data-processing monotonicity of the privacy-utility
 tradeoff, the output alphabet cardinality bound (Theorem 1), and the closed bounded polytope
-characterization with extreme-point attainment (Lemma 1) for `arXiv:2310.07381v1`
+characterization with extreme-point attainment (Lemma 1) for `arXiv:2310.07381v3`
 ("Extremal Mechanisms for Pointwise Maximal Leakage", Leonhard Grosse, Sara Saeidian, Tobias
 Oechtering, 2023; IEEE TIFS 2024, DOI `10.1109/TIFS.2024.3449556`).
 
@@ -52,7 +52,7 @@ Oechtering, 2023; IEEE TIFS 2024, DOI `10.1109/TIFS.2024.3449556`).
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2310.07381v1`):
+From `conference_101719.tex` (`arXiv:2310.07381v3`):
 
 - `sections/tradeoff_problem.tex`: `\label{eq:generalOPTproblem}` (`feasibleMechanismsNM`,
   `minPML`), `\label{thrm:cardinality}` (`exists_card_le_ge_subconvexUtility`),

@@ -1,5 +1,7 @@
 # Formalization of *An $\tilde\Omega\big(\sqrt{\log |T|}\big)$ Lower Bound for Steiner Point Removal*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yu Chen and Zihan Tan, *"An $\tilde\Omega\big(\sqrt{\log |T|}\big)$ Lower Bound for Steiner Point Removal"* (`arXiv:2310.07862`), proving unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) that for every sufficiently large integer $k$ (both even and odd), there exists a connected positively weighted graph $(G, w_G)$ and a $k$-element terminal set $T \subseteq V(G)$ such that every Steiner point removal (SPR) solution $(H, w_H)$ of $(G, w_G)$ with respect to $T$ has multiplicative stretch at least $\frac{1}{300}\sqrt{\log_2 k / \log_2 \log_2 k}$.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Yu Chen and Zihan Tan, *"An $\tilde\Omega\big(\sqrt{\log
 - **Title**: *An $\tilde\Omega\big(\sqrt{\log |T|}\big)$ Lower Bound for Steiner Point Removal*
 - **Author(s)**: Yu Chen, Zihan Tan
 - **Copyright**: Copyright © 2023 Yu Chen, Zihan Tan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.07862 (`arXiv:2310.07862`)
+- **Source**: https://arxiv.org/abs/2310.07862 (`arXiv:2310.07862v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

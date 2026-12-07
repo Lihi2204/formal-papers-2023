@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 Formalization of the weakened detectability condition in Remark 3.1 (`\label{rem:detectable}`,
 `paper.tex:516-518`) of Robert D. McAllister and Peyman Mohajerin Esfahani, *Distributionally
 Robust Model Predictive Control: Closed-loop Guarantees and Scalable Algorithms*,
-`arXiv:2309.12758v1`, together with the proof that Assumption 3.2 implies `DetectableStageCost`
+`arXiv:2309.12758v2`, together with the proof that Assumption 3.2 implies `DetectableStageCost`
 and the explicit discrete-Stein quadratic input-output-to-state stability (IOSS) Lyapunov
 construction `exists_ioss_lyapunov`, all under standard Lean axioms.
 
@@ -39,7 +39,7 @@ construction `exists_ioss_lyapunov`, all under standard Lean axioms.
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 - Section 3.3, Remark 3.1 (`516-518`): `DetectableStageCost`,
   `posDefStageCost_imp_detectableStageCost`, `exists_ioss_lyapunov`.
 

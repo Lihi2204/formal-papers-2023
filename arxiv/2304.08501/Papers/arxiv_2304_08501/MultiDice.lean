@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shamil Asgarli, Michael Hartglass, Daniel
    Ostrov, Byron Walden, "A Fair Shake: How close can the sum of $n$-sided dice be to a uniform
-   distribution?", arXiv:2304.08501 (v1), https://arxiv.org/abs/2304.08501v1. Original paper
+   distribution?", arXiv:2304.08501 (v2), https://arxiv.org/abs/2304.08501v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2304_08501.OptimalTwoDice
 # Section 5 Candidate Multiple-Dice Family, $m = 3, n = 5$ Example, and Open Questions
 
 This module formalizes Section 5 of Asgarli, Hartglass, Ostrov, and
-Walden (`arXiv:2304.08501v1`):
+Walden (`arXiv:2304.08501v2`):
 
 - **Minimizers for $m$ $n$-sided dice**: `IsMultiDiceMinimizer m n w`.
 - **First Open Question (`FirstOpenQuestion`)**: whether every minimizer $w$ of

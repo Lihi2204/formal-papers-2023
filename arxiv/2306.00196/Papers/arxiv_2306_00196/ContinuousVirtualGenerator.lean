@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2306_00196.ContinuousSynchronization
-public import Papers.arxiv_2306_00196.JointMarkovChain
+public import Papers.arxiv_2306_00196.VirtualAdvice
+
+import Papers.arxiv_2306_00196.JointMarkovChain
 
 /-!
 # Continuous-Time `FTVA-CT` Coupled Generators and Virtual Marginal Balance
@@ -19,7 +21,7 @@ public import Papers.arxiv_2306_00196.JointMarkovChain
 This module formalizes the rate-independent continuous-time coupled Markov generators for
 Algorithm 2 (`FTVA-CT`) and generator-level virtual process
 independence and stationarity (Lemma 6) from
-Section 5 and Appendix F of `arXiv:2306.00196v1`:
+Section 5 and Appendix F of `arXiv:2306.00196v3`:
 
 1. **Single-arm coupled generator**: `ctCoupledArmGenerator`,
    `ctCoupledArmStep_eq_ite_add_inv_mul_ctCoupledArmGenerator`,
@@ -51,16 +53,16 @@ Section 5 and Appendix F of `arXiv:2306.00196v1`:
 
 ## Source correspondence
 
-* `RB-Break-UGAP-neurips23f.tex`: `\label{alg:main-alg-cont}`.
+* `RB-Break-UGAP-neurips23f.tex`: Algorithm 2.
 * `CT-proof-neurips23f.tex`:
-  `\label{lem:cont-markovian-and-virtual-process-distr}`.
+  Lemma 6.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -75,6 +77,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- Rate-independent single-arm coupled continuous-time transition generator on `S × S`: when
 `(s, a) = (sHat, aHat)`, real and virtual states jump together at rate `G s a s'`; otherwise they
 jump independently without simultaneous jumps at rates `G s a s'` and `G sHat aHat sHat'`. -/
+@[expose]
 def ctCoupledArmGenerator (G : S → Fin 2 → S → ℝ) (s : S) (a : Fin 2)
     (sHat : S) (aHat : Fin 2) (s' sHat' : S) : ℝ :=
   if s = sHat ∧ a = aHat then if s' = sHat' then G s a s' else 0
@@ -218,6 +221,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Single-arm component of the $N$-armed coupled continuous-time generator: arm `i` evolves under
 `ctCoupledArmGenerator G` while all other arms `j ≠ i` remain unchanged. -/
+@[expose]
 def ftvaCTCoupledArmGenerator {N : ℕ} (G : S → Fin 2 → S → ℝ) (i : Fin N)
     (s : Fin N → S) (a : Fin N → Fin 2) (sHat : Fin N → S) (aHat : Fin N → Fin 2)
     (s' sHat' : Fin N → S) : ℝ :=
@@ -401,6 +405,7 @@ theorem sum_ftvaCTCoupledArmGenerator_eq_zero {N : ℕ} {G : S → Fin 2 → S �
 
 /-- Rate-independent $N$-armed coupled continuous-time state generator obtained by summing the
 single-arm components `ftvaCTCoupledArmGenerator G i` over all arms `i : Fin N`. -/
+@[expose]
 def ftvaCTCoupledStateGenerator {N : ℕ} (G : S → Fin 2 → S → ℝ)
     (s : Fin N → S) (a : Fin N → Fin 2) (sHat : Fin N → S) (aHat : Fin N → Fin 2)
     (s' sHat' : Fin N → S) : ℝ :=
@@ -455,6 +460,7 @@ theorem sum_ftvaCTCoupledStateGenerator_eq_zero {N : ℕ} {G : S → Fin 2 → S
 /-- Rate-independent continuous-time Markov generator matrix of the joint real-and-virtual state
 process $\{(\mathbf{S}(t), \widehat{\mathbf{S}}(t))\}_{t \ge 0}$ under Algorithm 2 (`FTVA-CT`,
 Lemma 6(1)). -/
+@[expose]
 def ftvaCTGenerator {N : ℕ} (G : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2)) :
     Matrix ((Fin N → S) × (Fin N → S)) ((Fin N → S) × (Fin N → S)) ℝ :=
@@ -552,7 +558,7 @@ theorem departureRate_ftvaCTGenerator_le {N : ℕ} {G : S → Fin 2 → S → �
     _ = 2 * (N : ℝ) * maxExitRate G := by
         rw [(isProbDist_virtualActionDist hπ ssHat.2).sum_eq_one, one_mul]
 
-/-- **Lemma 6(2) (`\label{lem:cont-markovian-and-virtual-process-distr}`, generator-level virtual
+/-- **Lemma 6(2) (generator-level virtual
 marginal):** summing `ftvaCTGenerator G π sel (s, sHat) (s', sHat')` over the real next state `s'`
 yields the $N$-arm independent product generator of `ctPolicyGenerator G π`, independent of `s`
 and `sel`. -/

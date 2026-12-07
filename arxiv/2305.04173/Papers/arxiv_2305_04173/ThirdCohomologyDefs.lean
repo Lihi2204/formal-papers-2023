@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahico Saito, Emanuele Zappala,
-   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v3, https://arxiv.org/abs/2305.04173v3.
+   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v5, https://arxiv.org/abs/2305.04173v5.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ axioms.
 
 ## Formalization Notes
 
-In `YBHoch_arXiv_v3.tex` (`arXiv:2305.04173v3`), Section 6.1 (lines 1300–1354), the printed display
+In `YBHoch_arXiv_v3.tex` (`arXiv:2305.04173v5`), Section 6.1 (lines 1300–1354), the printed display
 formulas for $\delta^{3,1}_{\mathrm{YI}}$, $\delta^{3,2}_{\mathrm{YI}}$, and
 $\delta^{3,3}_{\mathrm{YI}}$ omit several identity tensor factors on cochain maps, write
 $\mathrm{IY}$-type legs under $\delta^{3,1}_{\mathrm{YI}}$ with
